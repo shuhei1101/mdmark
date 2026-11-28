@@ -107,7 +107,7 @@
         const sample = tools.querySelector("button");
         const toggle = document.createElement("button");
         toggle.type = "button";
-        toggle.className = sample ? sample.className : "";
+        toggle.className = `${sample ? sample.className : ""} raw-toggle-839`;
         toggle.setAttribute("aria-pressed", "true");
         toggle.textContent = "Raw";
         tools.prepend(toggle);

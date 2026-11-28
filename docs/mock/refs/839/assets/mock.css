@@ -453,4 +453,16 @@ td.is-dirty {
 }
 .raw-839.in-frame {
   margin: 0 16px 12px;
+  padding-top: 48px; /* 右上のボタンのパネルの下から記法を始め、パネルで記法を隠さない */
+}
+
+/* map: 右上のパネルの Raw の切り替え（文字のボタン。押した状態は面の色と文字の色で示す） */
+.mdmark-diagram-tools .raw-toggle-839 {
+  width: auto;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.mdmark-diagram-tools .raw-toggle-839[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--mdmark-color-link) 14%, transparent);
+  color: var(--mdmark-color-link);
 }
