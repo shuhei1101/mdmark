@@ -92,6 +92,38 @@ flows:
       - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`items`・`items[1].key`・`group`）を `code` 要素で持つ
       - 後ろの段落が表示されている。正しい指定を代入し直すと通知ブロックが消えてビューが描かれる
     test: test_error_when_data_invalid
+  - name: 正常系（カードの中身を差し替えて選択中の項目を示す）
+    summary: カードの中身をアプリの関数が描き、選択中の項目をカードと行で示す。カードの中のボタンでは項目の押下を送信しない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する
+      - name: 列名と項目
+        description: 正常系と同じ。`renderCard` は class `app-card` の `div` の中にタイトルと class `app-star` の `button` を返却する。`selected` は `T2`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: renderCard・selected を指定する
+        V->>A: renderCard(item) をカードごとに呼ぶ
+        A-->>V: div.app-card
+        V->>A: 差し替えたカードと選択中の T2
+        A->>V: T1 のカードの app-star を押す
+        A->>V: selected を T3 に代入する
+        V->>A: 選択中が T3 に移ったボード
+      ```
+
+      <!-- /map -->
+    expected:
+      - 5 件のカードがそれぞれ class `app-card` の `div` を 1 つ持ち、`renderCard` の引数がその項目の `{ key, values }` と同じ値
+      - '`T2` のカードだけが `aria-selected="true"`。表形式に切り替えると `T2` の行が `aria-selected="true"`'
+      - '`T1` のカードの `app-star` を押しても `mdmark-item-click` は届かない'
+      - '`selected` を `T3` に代入すると `T3` だけが `aria-selected="true"` になり、表示していたビューが変わらない'
+    test: test_normal_when_card_rendered
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -146,6 +178,20 @@ request:
     default: なし（既定の対応）
     location: argument
     description: ボードの列の見出しの値からアイコンの名前を参照する対応
+  - name: renderCard
+    type: '(item: MdmarkViewItem) => Node | string'
+    required: false
+    default: なし（今と同じカードの中身を描く）
+    location: argument
+    description: ボードのカードの中身の描き方（要素のプロパティ）。返却した `Node` をカードの中に配置し、文字列は文字のまま出す。カードの枠線・列・件数は部品が描く
+    notes: 表形式の行には使用しない。並べ替え・絞り込み・列への振り分けは `items[].values` で動く。表のカスタム要素の `columns[].render` と同じ考え方
+  - name: selected
+    type: string
+    required: false
+    default: なし（選択中の項目を出さない）
+    location: argument
+    description: 選択中の項目の `items[].key`（要素のプロパティ）。ボードのそのカードと表形式のその行を選択中として出す。無いキーは選択中の項目を出さない
+    example: T2
 response:
   - name: mdmark-item-click.detail.key
     type: string
@@ -155,7 +201,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してビューを描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる'
+    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: ビューの部品のモジュールを読み込めない
@@ -177,7 +223,11 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-view`、`HTMLElementEventMap` に `mdmark-item-click` を加える'
+    constraint: '`MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-view`、`HTMLElementEventMap` に `mdmark-item-click` を加える'
+  - item: カードの中身の差し替え
+    constraint: '`renderCard` を持つときは、カードの中身だけを返却した値にする。カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す'
+  - item: 選択中の項目
+    constraint: '`selected` の項目のカードと表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す。`selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ'
 refs:
   - DATA-797-1#
   - IF-472-30#
