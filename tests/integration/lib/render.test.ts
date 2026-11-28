@@ -601,10 +601,10 @@ test("test_normal_when_table_feature_errors", async () => {
     "",
   ];
   const markdown = [
-    "<!-- table: data +total +columns total=数量:max,価格:sum,単価:avg hide=備考,名前 -->",
+    '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "max"}]}, "価格": {"total": [{"calc": "sum"}]}, "単価": {"total": [{"calc": "avg"}]}, "備考": {"hidden": true}, "名前": {"hidden": true}}} -->',
     "",
     ...table,
-    "<!-- table: data total=数量:sum hide=単価 -->",
+    '<!-- table: {"kind": "data", "features": {"total": {"enabled": false}, "columns": {"enabled": false}}, "columns": {"数量": {"total": [{"calc": "sum"}]}, "単価": {"hidden": true}}} -->',
     "",
     ...table,
     '<!-- table: {"kind": "data", "features": {"total": {}}} -->',
@@ -622,7 +622,7 @@ test("test_normal_when_table_feature_errors", async () => {
   expect(wrapperTag(a)).toContain('data-total="2:avg"');
   expect(wrapperTag(a)).not.toContain("data-hide");
   const warnings = html.split('<div class="mdmark-syntax-warning"');
-  expect(warnings).toHaveLength(6);
+  expect(warnings).toHaveLength(5);
   // 警告の本文: 先頭の `<code>` はマーカーの文字なので、取り除いた本文だけを確認する
   const bodyOf = (warning: string | undefined): string =>
     (warning ?? "").replace(/<code>.*?<\/code>/, "");
@@ -637,18 +637,16 @@ test("test_normal_when_table_feature_errors", async () => {
   expect(noteBody).toContain("備考");
   expect(firstBody).toContain("<code>名前</code>");
   expect(firstBody).toContain("先頭の列");
-  // 表 B: 機能の無い表のキーは当てず、機能が要ることを通知する
+  // 表 B: 削除した機能の列の設定は警告にせず適用しない
   expect(wrapperTag(b)).not.toContain("data-total");
   expect(wrapperTag(b)).not.toContain("data-hide");
-  const warningB = warnings[5] ?? "";
-  expect(warningB).toContain("+total");
-  expect(warningB).toContain("+columns");
+  expect(wrapperTag(b)).not.toMatch(/data-features="[^"]*\b(total|columns)\b/);
   // 表 C: total= の無い +total は警告も集計の行も出さない
   expect(wrapperTag(c)).toContain("total");
   expect(wrapperTag(c)).not.toContain("data-total");
   expect(
     html.match(/<div class="mdmark-syntax-warning" role="note">/g),
-  ).toHaveLength(5);
+  ).toHaveLength(4);
 });
 
 // pin=・wide=・check= の列の位置を data-* にコピーし、広く取る列のセルに class を付け、真偽値のセルを ✓ と空欄にする（正常系）

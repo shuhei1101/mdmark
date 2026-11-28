@@ -1147,15 +1147,24 @@ test("test_normal_when_document_marks_migrated", async () => {
   const { render } = (await import(
     pathToFileURL(join(pkg, "dist", "index.js")).href
   )) as {
-    render: (markdown: string, opts?: { config?: unknown }) => string;
+    render: (
+      markdown: string,
+      opts?: { config?: unknown; includes?: Record<string, string> },
+    ) => string;
   };
   const config = { libraries: { "test-lib": "lib/test-lib.js" } };
-  /** 記載の警告を除いた描いた文字列 */
-  const rendered = (markdown: string): string =>
-    render(markdown, { config }).replace(
+  /** 取り込む文書の表（b.md の include の取り込み先） */
+  const includes = {
+    "src/app.ts": Array.from(
+      { length: 6 },
+      (_, index) => `const v${index} = ${index};`,
+    ).join("\n"),
+  };
+  /** 描いた文字列の記載の警告 */
+  const warningsOf = (markdown: string): string[] =>
+    render(markdown, { config, includes }).match(
       /<div[^>]*class="mdmark-syntax-warning"[\s\S]*?<\/div>/g,
-      "",
-    );
+    ) ?? [];
   // 実行
   const result = await runUpgrade(pkg, { args: ["--yes"], cwd: dir });
   // 検証
@@ -1203,11 +1212,13 @@ test("test_normal_when_document_marks_migrated", async () => {
       `${file} ${name} ${text}`,
     ).toHaveLength(1);
   }
-  for (const path of ["docs/a.md", "docs/b.md", "docs/c.md"] as const) {
-    expect(rendered(await read(path)), path).toBe(
-      rendered(LEGACY_MARK_DOCS[path]),
-    );
-  }
+  // 書き換えた記法のマーカーの記載の警告は無く、書き換えない拡張・libraries のマーカーの警告だけが残る
+  expect(warningsOf(a)).toEqual([]);
+  expect(warningsOf(b)).toEqual([]);
+  // render は拡張を登録しないため、残るのは libraries の test-lib の警告だけ
+  const remaining = warningsOf(c);
+  expect(remaining).toHaveLength(1);
+  expect(remaining[0]).toContain("&lt;!-- test-lib: a b --&gt;");
   expect(parse(await read("mdmark.config.yaml")).version).toBe("v0.5.0");
 });
 
