@@ -20,12 +20,12 @@ fields:
   - key: options
     title: map の設定
     type: object
-    description: map のマーカーの設定の `title`・`focus` と同じキーと意味。`collapse` は受け付けず、要素の場所に誤りの通知を出す
+    description: '`title`・`focus` は map のマーカーの設定と同じキーと意味。ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す'
     example: '{"title": "全体の構成"}'
   - key: options.before
     title: 変更前の Mermaid
     type: string
-    description: 指定すると、`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す。削除したノード・線も配置に残す。補足の計画した変更と同じノードを指すときは、補足の指定を優先する。省くと差分を出さない
+    description: 指定すると、`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す。削除したノード・線も配置に残す。補足の計画した変更と同じノードを指すときは、補足の指定を優先する。Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、要素の場所の上に差分を出せない理由の警告を出す。省くと差分を出さない
     example: |-
       flowchart LR
         api[API] --> db[(DB)]
