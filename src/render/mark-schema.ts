@@ -614,7 +614,7 @@ export const markOptionNotes = (options: {
         kind: "legacy_mark",
         message: options.isExtension
           ? `${name} のマーカーの引数が今の書き方です。拡張と libraries のマーカーは、今の書き方の引数では描かないため、描くときに描きません。mdmark upgrade は書き換えずに移行の報告に挙げるので、引数を JSON のオブジェクトで記載し直してください。`
-          : `${name} のマーカーの引数が今の書き方です。引数を JSON のオブジェクトで記載してください。mdmark upgrade で書き換えられます。`,
+          : `${name} のマーカーの引数が今の書き方のため、描くときに引数を適用しません。引数を JSON のオブジェクトで記載してください。mdmark upgrade で書き換えられます。`,
       },
     ];
   }

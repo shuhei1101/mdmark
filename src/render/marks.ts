@@ -9,7 +9,6 @@ import {
   type SyntaxWarning,
   warningBlock,
 } from "../shared/syntax-warning.syntax.ts";
-import { convertLegacyArgs } from "./legacy-marks.ts";
 import {
   hasUnclosedString,
   type MarkOptions,
@@ -65,6 +64,27 @@ export const SYNTAX_MARKS: Readonly<Record<string, string>> = {
   "map-data": "map",
 };
 
+/** 記法・機能・ページのマーカーの名前から、今の書き方の記載の警告に添える JSON のオブジェクトの固定の例。表に無い名前（引数を持たないマーカー）は `<!-- {名前} -->` */
+const LEGACY_EXAMPLES: Readonly<Record<string, string>> = {
+  table: '<!-- table: {"kind": "data"} -->',
+  tabs: '<!-- tabs: {"group": "os"} -->',
+  steps: '<!-- steps: {"collapse": {"open": true}} -->',
+  tree: '<!-- tree: {"depth": 2} -->',
+  section: '<!-- section: {"open": false} -->',
+  "row-detail": '<!-- row-detail: {"at": 1} -->',
+  fig: '<!-- fig: {"id": "flow"} -->',
+  glossary:
+    '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
+  view: '<!-- view: {"board": {"group": {"column": "状態"}}} -->',
+  code: '<!-- code: {"title": "app.ts"} -->',
+  gallery: '<!-- gallery: {"columns": 3} -->',
+  details: '<!-- details: {"title": "補足"} -->',
+  include: '<!-- include: {"path": "a.md"} -->',
+  wide: '<!-- wide: {"open": false} -->',
+  features: '<!-- features: {"toc": false} -->',
+  page: '<!-- page: {"scheme": "dark"} -->',
+};
+
 /** 図の部品のマーカーの名前。同じ名前の拡張と対応表が先に使用される */
 const DIAGRAM_MARKS = ["flow", "sequence", "chart", "param", "er"];
 
@@ -75,7 +95,7 @@ export const MARK_TOKEN = "mdmark_mark";
 export type Mark = {
   /** マーカーの名前 */
   name: string;
-  /** 引数の JSON のオブジェクト。今の書き方の引数は同じオブジェクトにしたもの。引数が無い・読めないときは `{}` */
+  /** 引数の JSON のオブジェクト。引数が無い・今の書き方・読めないときは `{}` */
   options: MarkOptions;
   /** 引数の記載方法 */
   source: "none" | "json" | "legacy" | "invalid";
@@ -91,27 +111,8 @@ export type Mark = {
   rest?: string;
 };
 
-/** 今の書き方の引数を判別した値 */
-export type LegacyMarkArgs = {
-  /** `キー=値` でない引数を記載した順に */
-  args: string[];
-  /** `キー=値` の引数。同じキーは後に記載した値 */
-  keys: Record<string, string>;
-};
-
-/** 今の書き方の引数の文字を空白で区切り、`キー=値` を `keys`、それ以外を記載した順に `args` に入れる */
-export function parseMarkArgs(text: string): LegacyMarkArgs {
-  const value: LegacyMarkArgs = { args: [], keys: {} };
-  for (const part of text.split(/\s+/).filter(Boolean)) {
-    const pair = /^([^\s=]+)=(.*)$/.exec(part);
-    if (pair?.[1] !== undefined) {
-      value.keys[pair[1]] = pair[2] ?? "";
-    } else {
-      value.args.push(part);
-    }
-  }
-  return value;
-}
+/** 必須のキーを持ち、今の書き方の引数のままでは記法にできないマーカー */
+const REQUIRED_KEY_MARKS = new Set(["include", "fig", "row-detail"]);
 
 /** 検証しないマーカー（map の範囲が今の読み方で読む） */
 const UNVALIDATED_MARKS = new Set(["map", "map-data"]);
@@ -124,7 +125,7 @@ function isEmbedMark(name: string, env: RenderEnv | undefined): boolean {
   );
 }
 
-/** 記法・機能・ページのマーカーか（JSON Schema で検証し、今の書き方を JSON のオブジェクトにする） */
+/** 記法・機能・ページのマーカーか（JSON Schema で検証し、今の書き方は引数を適用せずに記載の警告にする） */
 function isOwnMark(name: string): boolean {
   return (
     name === FEATURES_MARK ||
@@ -139,26 +140,6 @@ type MarkBase = Pick<Mark, "name" | "raw" | "closing" | "rest">;
 /** 引数を持たないマーカー */
 function emptyMark(base: MarkBase, source: Mark["source"]): Mark {
   return { ...base, options: {}, source, problems: [], unknownKeys: [] };
-}
-
-/** 今の書き方の引数を JSON のオブジェクトにして検証したマーカー（記法・機能・ページのマーカーのほかは引数を持たない） */
-function legacyMark(base: MarkBase, text: string): Mark {
-  const { name } = base;
-  if (!isOwnMark(name) || UNVALIDATED_MARKS.has(name)) {
-    return emptyMark(base, "legacy");
-  }
-  const converted = convertLegacyArgs({ name, text });
-  const checked = validateMarkOptions({ name, options: converted.options });
-  return {
-    ...base,
-    options: checked.options,
-    source: "legacy",
-    problems: converted.dropped.map((item) => ({
-      path: item.text,
-      message: item.reason,
-    })),
-    unknownKeys: [],
-  };
 }
 
 /** JSON のオブジェクトの引数を検証したマーカー（記法・機能・ページのマーカーのほかは検証しない） */
@@ -202,7 +183,7 @@ function toMark(
         problems: [{ path: "", message: args.message }],
       };
     case "legacy":
-      return legacyMark(base, args.text);
+      return emptyMark(base, "legacy");
     case "json":
       return jsonMark(base, args.options);
     default:
@@ -220,19 +201,16 @@ function withLine(
 
 /** マーカーの誤りを記載の警告にする。誤りが無ければ `undefined` */
 function markProblemWarning(mark: Mark): SyntaxWarning | undefined {
+  if (
+    mark.source === "legacy" &&
+    isOwnMark(mark.name) &&
+    !UNVALIDATED_MARKS.has(mark.name)
+  ) {
+    return legacySyntaxWarning(mark);
+  }
   const [first, ...others] = mark.problems;
   if (first === undefined) {
     return undefined;
-  }
-  if (mark.source === "legacy") {
-    return {
-      mark: mark.raw,
-      message: "の読み込めない指定を当てずに描いています。",
-      items: mark.problems.map((problem) => ({
-        label: problem.path,
-        message: problem.message,
-      })),
-    };
   }
   if (others.length === 0) {
     return { mark: mark.raw, message: first.message };
@@ -283,6 +261,16 @@ function notesOf(mark: Mark, env: RenderEnv): MarkNote[] {
   });
 }
 
+/** 今の書き方の記法・機能・ページのマーカーの記載の警告 */
+function legacySyntaxWarning(mark: Mark): SyntaxWarning {
+  const example = LEGACY_EXAMPLES[mark.name] ?? `<!-- ${mark.name} -->`;
+  return {
+    mark: mark.raw,
+    message: `の引数は今の書き方のため、当てずに描いています。\`mdmark upgrade\` で JSON のオブジェクトへ書き換えるか、JSON のオブジェクトで記載してください（例: \`${example}\`）。`,
+    legacySyntax: true,
+  };
+}
+
 /** 今の書き方の拡張と対応表のマーカーの記載の警告 */
 function legacyEmbedWarning(mark: Mark): SyntaxWarning {
   const example = mark.rest
@@ -291,6 +279,7 @@ function legacyEmbedWarning(mark: Mark): SyntaxWarning {
   return {
     mark: mark.raw,
     message: `の引数は JSON のオブジェクトで記載してください（例:${example}）。拡張 \`${mark.name}\` の部品は描いていません。\`mdmark upgrade\` の移行の報告で、記載し直す箇所を確かめられます。`,
+    legacySyntax: true,
   };
 }
 
@@ -661,6 +650,10 @@ function takeSyntaxMark(
   }
   if (line !== undefined) {
     recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
+  }
+  // 必須のキーを持つ記法は、引数を適用しないと記法にできないため、マーカーのトークンにしない
+  if (mark.source === "legacy" && REQUIRED_KEY_MARKS.has(mark.name)) {
+    return true;
   }
   token.type = MARK_TOKEN;
   token.meta = mark;

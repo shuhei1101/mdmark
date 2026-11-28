@@ -51,15 +51,14 @@ export const findIncludeMarkers = (
       if (match[1] !== undefined || match[2] !== "include") {
         continue;
       }
-      const before = token.content.slice(0, match.index);
       const args = readMarkArgs(match[3] ?? "");
+      // 描く処理は今の書き方の引数を適用せず取り込まないため、取り込み先にしない
+      if (args.kind === "legacy") {
+        continue;
+      }
+      const before = token.content.slice(0, match.index);
       found.push({
-        written:
-          args.kind === "json"
-            ? writtenOf(args.options)
-            : args.kind === "legacy"
-              ? args.text
-              : "",
+        written: args.kind === "json" ? writtenOf(args.options) : "",
         line: token.map[0] + 1 + (before.split("\n").length - 1),
       });
     }
@@ -70,23 +69,14 @@ export const findIncludeMarkers = (
 /** `features` のマーカーの引数が取り込みを切り替えるなら、取り込むか（切り替えなければ `undefined`。後に記載した切り替えが勝つ） */
 const includeSwitch = (argsText: string): boolean | undefined => {
   const args = readMarkArgs(argsText);
-  if (args.kind === "json") {
-    const { include } = args.options;
-    return typeof include === "boolean" ? include : undefined;
-  }
-  if (args.kind !== "legacy") {
+  if (args.kind !== "json") {
     return undefined;
   }
-  let include: boolean | undefined;
-  for (const arg of args.text.split(/\s+/)) {
-    if (arg === "-include" || arg === "+include") {
-      include = arg === "+include";
-    }
-  }
-  return include;
+  const { include } = args.options;
+  return typeof include === "boolean" ? include : undefined;
 };
 
-/** 文書が `<!-- features: {"include": false} -->`（今の書き方の `-include`）で取り込みを削除しているか */
+/** 文書が `<!-- features: {"include": false} -->` で取り込みを削除しているか */
 const includeDisabled = (markdown: string): boolean => {
   let disabled = false;
   for (const match of markdown.matchAll(MARK_PATTERN)) {
