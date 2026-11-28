@@ -1,0 +1,54 @@
+use_cases:
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: changed
+    detail: 開き直したときに並べ替え・絞り込み・ピン止め・列の表示・列の幅が戻る流れと、編集できない行・画面の別の場所から行へ移る流れ・行追加で行のキーを入力して誤りを直す流れを追加する。どの幅で開いても表が応答する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 行の単位の指定・行へのフォーカス・行追加の行のキーの入力と検査・状態のイベントと状態の指定・配列の値の列と絞り込みを追加し、入力欄を返す列の幅の見積もりと 900px 付近の応答なしを修正する
+    depends_on:
+      - docs/scenario/SC-793-1.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: changed
+    detail: 溜めたコメントを文書をまたいだ一覧で選んで操作し箇所へ移る流れと、ビューのカードに選択中の表示とアプリの中身を出す流れ、map の図で差分と記法を確認する流れを追加する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: コメントの一覧の部品と、ビューのカードの中身の差し替え・選択中の項目、map の差分・Raw の切り替え・ホイールでの拡大縮小・描かない種類の図の扱いを追加する
+    depends_on:
+      - docs/scenario/SC-797-1.yaml
+docs:
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 行の単位の指定（rows[].editable・className・cellClassNames）・focusRow・行追加の行のキーの入力と validateKey・mdmark-row-add の preventDefault・状態のイベントと状態のプロパティ・絞り込みの値の指定・配列の値の列と絞り込みの方法の使い方を追加する
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: コメントの一覧のカスタム要素の使い方と、ビューのカードの中身の関数・選択中の項目、map の差分・Raw の切り替え・ホイールでの拡大縮小・描かない種類の図の扱いの使い方を追加する
+    status: todo
+  - page: docs/guide/コアコンセプト-部品をカスタム要素で配る仕組み.md
+    new: false
+    change: 配るカスタム要素にコメントの一覧の要素を加え、状態を利用側へ渡して戻す流れを追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: カスタム要素の一覧にコメントの一覧の要素を追加し、各要素のプロパティ・メソッド・イベントの追加分を記載する
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: コメントの一覧のカスタム要素と、表の状態（並べ替え・絞り込み・ピン止め・列の表示・列の幅）の用語を追加し、表のカスタム要素・部品のカスタム要素・行のデータの説明を追加分に合わせる
+    status: todo
+scope_out:
+  - item: タグの列を式の条件で絞る機能（#836）
+    reason: '#836 の本文が「式の条件はアプリが絞った行を rows に指定する形でもよい」としており、部品はどれかを含む・全てを含むの絞り込みだけを持ち、式の条件はアプリが rows を絞って指定する形にする。確定はインターフェース定義設計のレビューへ持ち越す'
+    plan: none
+  - item: 部品設計書・画面設計書の記載し直し
+    reason: 要望に含まれない。本 PR は表・ビュー・map の部品設計書に項目を追加するだけで、記載し直しは別の行が持つ
+    plan: '#832'
+  - item: 行ごとの見た目（取り下げた行を薄くする・追加した行を強調する）の専用の指定
+    reason: '#836 の本文が #833 の rows[].className で足りるとして除いている。本 PR は rows[].className を追加する'
+    plan: none
