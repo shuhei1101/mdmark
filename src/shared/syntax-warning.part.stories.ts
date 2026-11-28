@@ -198,3 +198,13 @@ export const CsvColumns: Story = {
       "CSV の 2 行目・3 行目の列の数が、見出しの行の 3 列と違います。見出しの列の数にそろえて表示しています。",
   },
 };
+
+export const LegacySyntax: Story = {
+  name: "LegacySyntax",
+  parameters: { server: { id: "syntax-warning" } },
+  args: {
+    mark: "<!-- table: data +total total=数量:sum -->",
+    message:
+      'の引数は今の書き方のため、当てずに描いています。`mdmark upgrade` で JSON のオブジェクトへ書き換えるか、JSON のオブジェクトで記載してください（例: `<!-- table: {"kind": "data"} -->`）。',
+  },
+};
