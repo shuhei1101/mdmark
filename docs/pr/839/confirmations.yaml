@@ -1,0 +1,7 @@
+confirmations:
+  - topic: コメントの一覧のカスタム要素の要素名
+    decision: <mdmark-comment-list> を新設する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/839#discussion_r4728603835

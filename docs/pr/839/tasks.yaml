@@ -39,8 +39,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-11-28T15:18:58.320542+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: コメントの一覧のカスタム要素（#834）・ビューのカードの中身の差し替えと選択中の項目・map の差分と Raw の表示（#836）・表の行追加の行のキーの入力とエラーの表示（#833）
+    updated_by: planner
+    updated_at: '2026-11-28T20:13:31.704966+00:00'
   - process: データ設計
     status: todo
   - process: インターフェース定義設計
