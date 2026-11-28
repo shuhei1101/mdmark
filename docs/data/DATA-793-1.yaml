@@ -69,7 +69,7 @@ fields:
     title: 列ごとの値
     type: object
     required: true
-    description: '`columns[].key` をキーにした値の組。値は文字列・数値・`null` のどれかで、文字にして出し HTML として解釈しない。`null` と列のキーが無い値は空のセルにする。並べ替えと絞り込みはこの値で動き、数値は数値のまま比べる。セルの編集のイベントは、前の値を指定された型のまま、確定した値を入力欄の文字列で通知する'
+    description: '`columns[].key` をキーにした値の組。値は文字列・数値・`null`・文字列の配列のどれかで、文字にして出し HTML として解釈しない。文字列の配列は、値ごとのチップにして並べる。`null` と列のキーが無い値は空のセルにする。並べ替えと絞り込みはこの値で動き、数値は数値のまま比べる。セルの編集のイベントは、前の値を指定された型のまま、確定した値を入力欄の文字列で通知する'
     example: '{"title": "列の幅を広げる", "owner": "佐藤"}'
   - key: features
     title: 表の機能
@@ -81,6 +81,78 @@ fields:
     type: object
     description: キーを記載すると、表の下の左端に「行追加」のボタンを配置する。押すと行の追加のイベントを通知し、行はアプリが行のデータに追加する
     example: '{}'
+  - key: columns[].filter.match
+    title: 配列の値の絞り込みの方法
+    type: enum
+    description: 値が文字列の配列の列で、描いた直後の絞り込みの方法。`any`（選んだ値のどれかを含む行）/ `all`（選んだ値を全て含む行）。利用者は絞り込みのドロワーで切り替えられる。省くと `any`
+    example: all
+  - key: rows[].editable
+    title: 編集できる行
+    type: bool
+    description: '`false` の行は、`columns[].editable` が `true` の列のセルでも編集を始めず、編集できるセルの目印を出さない。省くと `true`'
+    example: 'false'
+  - key: rows[].className
+    title: 行の class
+    type: string
+    description: 行の要素に付ける class。空白で区切って複数を指定できる。見た目はアプリの CSS が決める
+    example: is-withdrawn
+  - key: rows[].cellClassNames
+    title: セルの class
+    type: object
+    description: '`columns[].key` をキーにした、セルの要素（余白を含むセル全体）に付ける class の組。無い列のキーは無視する'
+    example: '{"owner": "is-dirty"}'
+  - key: features.add.keyTitle
+    title: 行のキーの列名
+    type: string
+    description: 記載すると、行の追加の入力行の先頭に、この列名で行のキーの入力欄を出す。入力した行のキーは行の追加のイベントで通知する。省くと行のキーの入力欄を出さない
+    example: 行のキー
+  - key: state
+    title: 表の状態
+    type: object
+    description: 利用者が表で変える並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅の今の値。指定すると描いた直後にその状態にする。表の部品は利用者の操作で状態が変わるたびに今の値を通知し、アプリが参照できるようにする。省いたキーは今と同じ既定にする
+    example: '{"sort": {"key": "updated", "direction": "desc"}, "pinned": ["title"]}'
+  - key: state.sort
+    title: 並べ替え
+    type: object
+    description: 並べ替えている列と向き。`null` は並べ替えていない状態
+    example: '{"key": "updated", "direction": "desc"}'
+  - key: state.sort.key
+    title: 並べ替えの列
+    type: string
+    required: true
+    description: 並べ替えている列の `columns[].key`
+    example: updated
+  - key: state.sort.direction
+    title: 並べ替えの向き
+    type: enum
+    required: true
+    description: '`asc`（昇順）/ `desc`（降順）'
+    example: desc
+  - key: state.filters
+    title: 絞り込みの値
+    type: object
+    description: '`columns[].key` をキーにした、列ごとの絞り込みの値。`columns[].filter` を持たない列のキーは無視する。値の構造は絞り込みの種類ごとに次のとおり（`select` は選んだ値の配列、`text` は文字列、`date` は `from`・`to` の組。値が文字列の配列の列は `values`（選んだ値の配列）と `match` の組）'
+    example: '{"state": ["未着手"], "tags": {"values": ["表"], "match": "all"}}'
+  - key: state.pinned
+    title: ピン止めの列
+    type: array
+    description: ピン止めしている列の `columns[].key` の並び
+    example: '["title"]'
+  - key: state.hidden
+    title: 隠した列
+    type: array
+    description: 隠している列の `columns[].key` の並び
+    example: '["updated"]'
+  - key: state.order
+    title: 列の並び
+    type: array
+    description: 列の `columns[].key` を今の並びの順にした配列。無い列のキーは無視し、並びに無い列は末尾に `columns[]` の順で並べる
+    example: '["title", "owner", "state"]'
+  - key: state.widths
+    title: 列の幅
+    type: object
+    description: '`columns[].key` をキーにした、利用者が変えた列の幅（文字の幅を単位にした数値）。変えていない列は含めない'
+    example: '{"title": 18}'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'
@@ -97,8 +169,11 @@ usage:
       - columns[]
       - rows[]
       - features
+      - state
 notes:
   セルの中身の差し替え: セルの中身の描き方（スロットか描画の関数）は、データでなく JavaScript の関数や要素になるため、インターフェース定義設計で決める。並べ替えと絞り込みは、差し替えた中身でなく `rows[].values` の値で動く
+  行のキーの検査: 行の追加の入力行で入力した行のキーの検査（`validateKey`）は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める
+  状態の通知: 状態が変わったときのイベントの名前と `detail` の構造は、インターフェース定義設計で決める。`detail` は `state` と同じキーと構造にする
 decisions:
   - D-869
 refs:
