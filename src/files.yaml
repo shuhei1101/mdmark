@@ -1748,9 +1748,7 @@ files:
   - path: render/legacy-marks.ts
     description: モジュール構成『ライブラリ本体 / 描画』のうち「今の書き方の引数の JSON のオブジェクトへの変換と、文書の書き換え」を受け持つ。今の書き方の読み方と移行の書き換えを変えるときに参照する。
     tags: [topic:markdown, topic:マーカー, topic:移行]
-    related:
-      - to: MOD-477-3
-        type: implements
+    related: []
   - path: frontmatter/frontmatter.syntax.ts
     description: モジュール構成『ライブラリ本体 / フロントマター』のうち「フロントマターの表示を差し込むコアルールの insertFrontmatter」を受け持つ。フロントマターの表示の差し込みを変えるときに参照する。
     tags: [topic:markdown, topic:構文, tool:markdown-it, topic:フロントマター]

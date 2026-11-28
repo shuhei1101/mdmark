@@ -37,7 +37,8 @@ functions:
       文書の include のマーカー（コードブロックとインラインコードの中を除く）を `resolveIncludePath` で解き、根のフォルダ（設定ファイルのフォルダ。無ければ文書のフォルダ）の中のファイルだけを読み込んで、キーを文書のフォルダからのパスにした取り込む文書の表を作る。
       取り込んだ Markdown の中のマーカーもたどり、同じファイルは 1 回だけ読み込む。
       根の外を指すパス・無いファイル・無い見出し・行の数を越える範囲・循環を、マーカーの文書と行を持つ問題として返却する。
-      `<!-- features: {"include": false} -->` の文書は読み込まない
+      `<!-- features: {"include": false} -->` の文書は読み込まない。
+      描く処理が今の書き方の引数を適用しないため、今の書き方の include のマーカーはたどらず、`features` のマーカーの今の書き方（`-include`）は取り込みを切り替えない
     kind: 関数
     scope: internal
     args:
@@ -64,6 +65,12 @@ functions:
         expected: '`missing`・`heading`・`lines`（行の数 5）・`outside`・`circular`（順 `a.md → b.md → a.md`）の問題が 1 件ずつで、`outside.md` を読み込んでいない'
         mock: 一時フォルダに文書を配置する
         summary: 取り込めないものを種類ごとの問題にする
+      - name: test_collect_includes_when_legacy
+        case: 正常
+        summary: 今の書き方のマーカーで取り込みを切り替えず、たどらない
+        condition: '`<!-- features: -include -->`・`<!-- include: missing.md -->`・`<!-- include: {"path": "共通/手順.md"} -->` を持つ `guide.md`'
+        expected: 表のキーが `共通/手順.md` だけで、問題が 0 件
+        mock: 一時フォルダに文書を配置する
 lead: '取り込む文書の表の組み立てと、取り込めない問題の抽出を受け持ち、CLI の取り込みの扱いを変えるときに参照する。'
 tags:
   - name: topic:ファイル

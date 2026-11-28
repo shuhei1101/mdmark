@@ -279,7 +279,7 @@ functions:
     scope: public
     is_async: true
     summary: '`src/map/convert.ts` の `convertRetiredDiagrams`・`convertRetiredEr` と、`src/cli/check.ts` の `loadExtensionDirectives`・`src/cli/config.ts` の `loadConfig` を、Node で動く 1 つのファイルにまとめ、`unreleasedMigrationFolders` が返却する `retired-diagrams.mjs` か `retired-er.mjs` を持つ出していないバージョンのフォルダごとに `retired-diagrams.js` として書き込み、まとめた依存のライセンスを同じフォルダの `LICENSES_FILE` に書き込む'
-    description: 'esbuild の `stdin`（4 つの関数を re-export する文字）・`bundle: true`・`minify: true`・`format: esm`・`platform: node`・`target: NODE_TARGET`・`plugins: [postcssStubPlugin]`・`define`・`metafile: true`・`external: ["esbuild", "yaml"]`（拡張をまとめる esbuild と YAML の読み取り・書き込みは、`npx` が入れた依存をそのまま import する）で、フォルダごとに `outfile` を変えてまとめ、その `metafile` を `writeThirdPartyLicenses` に指定する（同じフォルダが `marker-json.mjs` も持つときは、`buildLegacyMarks` の `metafile` と合わせて書き込む）。`src/map/convert.ts` か `migrations/` が無ければ何も書き込まない。書き込んだファイルは移行の手順と一緒に commit する。配布物ではないため、配布ファイル 1 つの上限を検めない'
+    description: 'esbuild の `stdin`（4 つの関数を re-export する文字）・`bundle: true`・`minify: true`・`format: esm`・`platform: node`・`target: NODE_TARGET`・`plugins: [postcssStubPlugin]`・`define`・`metafile: true`・`external: ["esbuild", "yaml"]`（拡張をまとめる esbuild と YAML の読み取り・書き込みは、`npx` が入れた依存をそのまま import する）で、フォルダごとに `outfile` を変えてまとめ、その `metafile` を `writeThirdPartyLicenses` に指定する（同じフォルダが `marker-json.mjs` も持ち、`src/render/legacy-marks.ts` があるときだけ、`buildLegacyMarks` と同じまとめ方の `metafile` と合わせて書き込む）。`src/map/convert.ts` か `migrations/` が無ければ何も書き込まない。書き込んだファイルは移行の手順と一緒に commit する。配布物ではないため、配布ファイル 1 つの上限を検めない'
     side_effects: '出していないバージョンの `migrations/{フォルダ}/retired-diagrams.js` と `migrations/{フォルダ}/{LICENSES_FILE}` を書き換える'
     args:
       - name: version
@@ -316,6 +316,12 @@ functions:
         condition: '`src/map/convert.ts` があり、`migrations/v0.13.0/` と `migrations/next/` が `retired-diagrams.mjs` を持ち、`migrations/v0.13.0/` は書き込み済みの `retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` も持つ。`v0.13.0` のタグがある'
         mock: 一時フォルダの git のリポジトリ
         expected: 戻り値が `["migrations/next/retired-diagrams.js"]` で、`migrations/v0.13.0/` の `retired-diagrams.js`・`THIRD_PARTY_LICENSES.txt` の中身が変わらない
+      - name: test_build_retired_diagrams_when_legacy_source_removed
+        case: 正常
+        summary: 今の書き方のソースが無ければ、廃止した図の書き換えの処理のライセンスだけを記載する
+        condition: '`src/map/convert.ts` があり `src/render/legacy-marks.ts` が無く、`migrations/next/` が `retired-diagrams.mjs` と `marker-json.mjs` を持つ'
+        mock: 一時フォルダ
+        expected: 戻り値が `["migrations/next/retired-diagrams.js"]` で、`migrations/next/THIRD_PARTY_LICENSES.txt` があり、`migrations/next/legacy-marks.js` が無い
   - name: writeThirdPartyLicenses
     title: まとめた依存のライセンスを記載する
     container: scripts/build.ts

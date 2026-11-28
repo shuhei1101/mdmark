@@ -24,7 +24,7 @@ data_models:
         description: '`kind` が `json` のときの JSON のオブジェクト'
       - name: text
         type: string
-        description: '`kind` が `legacy` のときの引数の文字（`convertLegacyArgs` に指定する）'
+        description: '`kind` が `legacy` のときの引数の文字（描く処理は適用せず、点検の `legacy_mark` に使用する）'
       - name: message
         type: string
         description: '`kind` が `invalid` のときの記載の警告の本文（`jsonErrorMessage` の文）'

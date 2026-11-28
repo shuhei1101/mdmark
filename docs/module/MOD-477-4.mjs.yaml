@@ -36,8 +36,7 @@ functions:
       type: 'Promise<{ changed: string[]; report: string[]; problems: string[] }>'
       description: 書き換えた文書の相対パス・移行の報告の行・読み込めない文書の修正方法
     side_effects: 文書を書き換える
-    callees:
-      - MOD-477-3#functions[rewriteLegacyMarks]
+    callees: []
     refs:
       - IF-472-28#constraints[スクリプトの呼び方]
       - IF-472-28#constraints[文書のマーカーの移行]
