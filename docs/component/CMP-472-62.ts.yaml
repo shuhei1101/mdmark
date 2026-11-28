@@ -158,7 +158,7 @@ states:
       - name: mark
         value: '<!-- table: data +total total=数量:sum -->'
       - name: message
-        value: 'の引数は JSON のオブジェクトで記載してください（例: `<!-- table: {"kind": "data"} -->`）。引数を当てずに描いています。`mdmark upgrade` で JSON のオブジェクトへ書き換えられます。'
+        value: 'の引数は今の書き方のため、当てずに描いています。`mdmark upgrade` で JSON のオブジェクトへ書き換えるか、JSON のオブジェクトで記載してください（例: `<!-- table: {"kind": "data"} -->`）。'
 lead: 記法のマーカーや拡張の引数に読み込めない指定がある箇所に配置し、作成者へ読み込めない指定と修正方法を通知する枠。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。
 args:
   - name: mark
