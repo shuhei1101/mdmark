@@ -4817,7 +4817,7 @@ test("test_normal_when_legacy_embed_args", async () => {
   expect(html).toContain("<p>後の段落</p>");
 });
 
-// 今の書き方の記法のマーカーを、同じ設定の JSON のオブジェクトと同じ HTML に描く（正常系）
+// 今の書き方の記法のマーカーを、引数を適用せずに引数の無いマーカーとして描き、記載の警告を配置する（正常系）
 test("test_normal_when_legacy_marks", async () => {
   // 準備
   const render = await loadRender();
@@ -4850,18 +4850,32 @@ test("test_normal_when_legacy_marks", async () => {
     "<!-- code: title=app.ts lines highlight=2,4-6 -->",
     "<!-- details: 実行の例 open -->",
   );
-  const json = body(
-    '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}, "collapse": {"open": false}} -->',
-    '<!-- code: {"title": "app.ts", "lines": {}, "highlight": [2, {"from": 4, "to": 6}]} -->',
-    '<!-- details: {"title": "実行の例", "open": true} -->',
-  );
+  const bare = body("<!-- table -->", "<!-- code -->", "<!-- details -->");
   // 実行
   const legacyHtml = render(legacy);
-  const jsonHtml = render(json);
+  const bareHtml = render(bare);
   // 検証
-  expect(legacyHtml).toBe(jsonHtml);
-  expect(legacyHtml).not.toContain("mdmark-syntax-warning");
-  expect(jsonHtml).not.toContain("mdmark-syntax-warning");
+  const warnings =
+    legacyHtml.match(/<div class="mdmark-syntax-warning"[^>]*>.*?<\/div>/gs) ??
+    [];
+  expect(
+    legacyHtml.replace(
+      /<div class="mdmark-syntax-warning"[^>]*>.*?<\/div>/gs,
+      "",
+    ),
+  ).toBe(bareHtml);
+  expect(warnings).toHaveLength(3);
+  for (const warning of warnings) {
+    expect(warning).toContain("JSON のオブジェクトで記載");
+    expect(warning).toContain("mdmark upgrade");
+  }
+  const [table, code, details] = warnings.map((warning) =>
+    legacyHtml.indexOf(warning),
+  );
+  expect(table).toBeLessThan(legacyHtml.indexOf("<table"));
+  expect(code).toBeLessThan(legacyHtml.indexOf("<pre"));
+  expect(details).toBeLessThan(legacyHtml.indexOf("<details"));
+  expect(bareHtml).not.toContain("mdmark-syntax-warning");
 });
 
 // 複数行に分けた JSON のマーカーを、1 行で記載したマーカーと同じ HTML に描く（正常系）
