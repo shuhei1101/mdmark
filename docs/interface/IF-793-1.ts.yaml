@@ -287,8 +287,8 @@ flows:
 
       <!-- /map -->
     expected:
-      - 「行追加」を押すと `mdmark-row-add` は届かず、行のキー・表示している列ごとの入力欄と「キャンセル」「追加」のボタンが出て、行のキーの入力欄がフォーカスを持つ
-      - '`T-3` で「追加」を押すと、イベントは届かず、行のキーの入力欄が `aria-invalid="true"` で、`aria-describedby` が指す要素に既にあるキーの誤りの文言が出る。入力した値は残る'
+      - 「行追加」を押すと `mdmark-row-add` は届かず、行のキー・表示している列ごとの入力欄と「キャンセル」「追加」のボタンが出て、行のキーの入力欄がフォーカスを持つ。入力欄の見えるラベルが `行のキー`・`タイトル`・`状態`・`担当`・`更新日`。行のキーを空のまま「追加」を押すと、イベントは届かず文字 `行のキーが空のため追加できませんでした。行のキーを入力してください。` が出る
+      - '`T-3` で「追加」を押すと、イベントは届かず、行のキーの入力欄が `aria-invalid="true"` で、`aria-describedby` が指す要素に文字 `行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。` が出る。入力した値は残る'
       - '`X-1` で「追加」を押すと、誤りの文言が `T- で始めてください。` になる'
       - '`T-6` で「追加」を押すと `mdmark-row-add` が届き、`detail.key` が `T-6`、`detail.values.title` が入力したタイトル。`preventDefault()` したので入力行が残る'
       - もう一度「追加」を押すとイベントが届き、入力行が閉じる
@@ -568,8 +568,8 @@ response:
     type: string
     description: 確定した入力欄の文字列
   - name: mdmark-row-add.detail
-    type: '{}'
-    description: 空のオブジェクト。行はアプリが `rows` に加えて指定し直す
+    type: '{ key?: string; values?: Record<string, string> }'
+    description: '`features.add.keyTitle` を持たないときは空のオブジェクト。行はアプリが `rows` に加えて指定し直す'
   - name: mdmark-row-add.detail.key
     type: string
     description: 行の追加の入力行で入力した行のキー
@@ -609,7 +609,7 @@ constraints:
   - item: セルの編集
     constraint: 編集できる列のセルを押すか、行にフォーカスして F2 を押すと（行の中の最初の編集できる列のセル）、セルを `input type="text"`（`aria-label` は `{列名}（{表示している行の番号} 行目）を編集する`）と案内 `Enter で確定・Esc で取り消す` にしてフォーカスを移す。Enter とフォーカスが外れたときに確定し、Esc で取り消して行へフォーカスを戻す。値が変わったときだけ `mdmark-cell-edit` を送信する。同時に編集するセルは 1 つだけ
   - item: 行の追加
-    constraint: '`features.add` を持つ表は、表の下の左端に文字 `行追加` のボタンを配置し、押すと `mdmark-row-add` を送信する'
+    constraint: '`features.add` を持つ表は、表の下の左端に文字 `行追加` のボタンを配置し、`features.add.keyTitle` を持たない表は、押すと `mdmark-row-add` を送信する（持つ表は制約「行のキーの入力」）'
   - item: セルの中身の描き方の例外
     constraint: '`render` が例外を投げたか `Node`・文字列でない値を返却したときは、そのセルに値を文字で出し、元のエラーを `console.error` に出す'
   - item: 行の数
@@ -629,7 +629,7 @@ constraints:
   - item: 行ごとの指定
     constraint: '`rows[].className` を行の `tr`、`rows[].cellClassNames` をセルの `td` に付ける。並べ替え・絞り込み・列の並びの変更で行とセルが移っても、同じ行のキーと列のキーの要素に付けたままにする'
   - item: 行のキーの入力
-    constraint: '`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。入力した値は消さない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す'
+    constraint: '`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。部品が出す誤りの文言は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、`rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）。入力した値は削除しない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す'
   - item: 表の状態
     constraint: 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する
   - item: 配列の値の列
