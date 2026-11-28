@@ -37,4 +37,3 @@ test("test_read_collapse_when_open", async () => {
   expect(spec.collapse).toBe("open");
   expect(spec.title).toBeUndefined();
 });
-

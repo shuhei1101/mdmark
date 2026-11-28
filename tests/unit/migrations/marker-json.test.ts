@@ -166,4 +166,3 @@ test("test_migrate_document_marks_when_rerun", async () => {
   expect(result.changed).toEqual([]);
   expect(after.mtimeMs).toBe(before.mtimeMs);
 });
-

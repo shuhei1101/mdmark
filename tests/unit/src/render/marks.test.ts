@@ -159,14 +159,18 @@ test("test_take_marks_when_legacy_syntax_mark", async () => {
     source: "legacy",
     problems: [],
   });
-  expect(tableMark?.meta.options).toEqual({});
+  expect(tableMark?.meta?.options).toEqual({});
   const tableWarnings = tableTokens.filter((token) =>
     token.content.includes("mdmark-syntax-warning"),
   );
   expect(tableWarnings).toHaveLength(1);
   const [warning] = tableWarnings;
-  expect(tableTokens.findIndex((token) => token === warning)).toBeLessThan(
-    tableTokens.findIndex((token) => token === tableMark),
+  expect(
+    tableTokens.findIndex((token) =>
+      token.content.includes("mdmark-syntax-warning"),
+    ),
+  ).toBeLessThan(
+    tableTokens.findIndex((token) => token.type === "mdmark_mark"),
   );
   expect(warning?.content).toContain(
     "の引数は今の書き方のため、当てずに描いています。",
