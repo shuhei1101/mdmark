@@ -62,6 +62,93 @@ flows:
       - 要素の中にタイトル `この図を表示できません` の通知ブロックがあり、本文が誤った指定の名前（`source`・`options.collapse`）を `code` 要素で持つ
       - 後ろの `p` が表示されている
     test: test_error_when_data_invalid
+  - name: 正常系（差分を出す）
+    summary: 変更前の Mermaid を指定すると、追加・削除したノードと線を差分の外観で描き、図の枠の中に凡例を出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 図のデータ
+        description: '`source` は `screen --> api`・`api --> cache` の `flowchart LR`。`options.before` は `screen --> api`・`api --> db`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: source と options.before を指定する
+        M->>M: 変更前と今のノード・線を比べる
+        M->>A: 追加の cache・削除の db と凡例を持つ図
+        A->>M: 種類が違う before（sequenceDiagram）を指定する
+        M->>A: 差分の無い図と警告
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`cache` のノードと `api --> cache` の線が、補足の計画した変更の追加と同じ外観で描かれる'
+      - '`db` のノードと `api --> db` の線が配置に残り、削除と同じ外観（破線の枠線と取り消し線）で描かれる'
+      - 図の枠の中の図の下に、追加と削除の 2 つを並べた凡例がある
+      - 種類が違う `before` を指定すると、差分の外観と凡例は無く、図の枠の上に差分を出せない理由の警告が出て、今の図は描かれる
+    test: test_normal_when_diff_given
+  - name: 正常系（Raw とホイールの拡大）
+    summary: Raw のボタンで図と記法を切り替え、ホイールで拡大・縮小する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。要素の後ろに高さ 2000px の `div` を持ち、ページをスクロールできる
+      - name: 図のデータ
+        description: '正常系と同じ。`options` は `{ "title": "全体の構成", "raw": true, "wheelZoom": true }`。比べる 2 つ目の要素は `raw`・`wheelZoom` を省く'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: Raw を押す
+        M->>A: 図の代わりに記法
+        A->>M: もう一度 Raw を押す
+        M->>A: 図に戻る
+        A->>M: 図の上でホイールを回す
+        M->>A: 拡大した図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 右上のボタンのパネルの倍率の前に文字 `Raw` のボタンがあり、押すと `aria-pressed="true"` になって、図の枠の中に `source` と同じ文字の `pre` が出て図が隠れる
+      - もう一度押すと `aria-pressed="false"` になり、図が戻って `pre` が無くなる
+      - 図の上でホイールを上へ回すと倍率の表示が 100% より大きくなり、ページはスクロールしない
+      - '`raw`・`wheelZoom` を省いた要素には Raw のボタンが無く、図の上のホイールでページがスクロールして倍率は 100% のまま'
+    test: test_normal_when_raw_and_wheel_enabled
+  - name: 正常系（描かない種類を Mermaid で描く）
+    summary: map が描かない種類を、代わりの表示に Mermaid を指定したときは mermaid の図で描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 図のデータ
+        description: '`source` は 3 つの項目の `pie`。`options` は `{ "unsupported": "mermaid" }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: pie と unsupported: mermaid を指定する
+        M->>M: mermaid の部品で描く
+        M->>A: 円グラフの図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 要素の中に、同じ `pie` を mermaid のコードブロックで描いたときと同じ図の枠と 3 つの扇形がある
+      - 描ける図の種類の通知ブロックが無い
+    test: test_normal_when_unsupported_drawn_by_mermaid
 idempotent: true
 side_effects: 要素の中身を書き換え、map の図の操作を付ける。初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む。要素から `mdmark-node-click` を送信する。指定された文字列とオブジェクトは書き換えない
 callers:
@@ -82,12 +169,37 @@ request:
     location: argument
     description: 補足。map の範囲の補足と同じキーと検査
   - name: options
-    type: '{ title?: string; focus?: string }'
+    type: '{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; unsupported?: "notice" | "mermaid" }'
     required: false
     default: なし（map のマーカーの引数を省いたときと同じ）
     location: argument
-    description: map の設定。map のマーカーの `title`・`focus` と同じ
+    description: map の設定。`title`・`focus` は map のマーカーと同じで、ほかにこの要素だけの `before`・`raw`・`wheelZoom`・`unsupported` を受け付ける
     constraints: '`collapse` は受け付けない'
+  - name: options.before
+    type: string
+    required: false
+    default: なし（差分を出さない）
+    location: argument
+    description: 変更前の Mermaid。`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す
+    notes: 補足の `changes` と同じノード・線を指すときは、補足の指定を優先する
+  - name: options.raw
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` のとき、図の右上のボタンのパネルの倍率の前に、押した状態（`aria-pressed`）を持つ Raw の切り替えのボタンを出す'
+  - name: options.wheelZoom
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` のとき、図の上のホイールで拡大・縮小する。省くとホイールはページをスクロールする'
+  - name: options.unsupported
+    type: '"notice" | "mermaid"'
+    required: false
+    default: '`"notice"`'
+    location: argument
+    description: map が描かない種類の `source` を受けたときの表示。`notice` は描ける図の種類を並べた通知、`mermaid` は mermaid のコードブロックと同じ図
 response:
   - name: mdmark-node-click.detail.id
     type: string
@@ -97,7 +209,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して図を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`source` が文字列でないか map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つ'
+    condition: '`source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom` が真偽値でない、`unsupported` が `notice`・`mermaid` でない'
     notes: プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません`
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: map の部品のモジュールを読み込めない
@@ -118,6 +230,14 @@ constraints:
     decided_by: NFR-472-1#
   - item: 型の配布
     constraint: '`MdmarkMapElement`・`MdmarkNodeClickDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-map`、`HTMLElementEventMap` に `mdmark-node-click` を加える'
+  - item: 差分
+    constraint: '`options.before` を持つときは、変更前と今のノード・線を ID で比べ、今にだけあるものを追加、変更前にだけあるものを削除として配置に含めて描く。図の枠の中の図の下に追加・削除の凡例を並べる。`before` を Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、図の枠の上に差分を出せない理由の警告を出す'
+  - item: Raw の切り替え
+    constraint: Raw のボタンを押すと、図の枠の中で図を隠して `source` を `pre` で出し、ボタンを `aria-pressed="true"` にする。もう一度押すと図に戻し、倍率・移動・中へ入ったグループを保つ。記法はパネルの下から始め、パネルで隠さない
+  - item: ホイールでの拡大・縮小
+    constraint: '`options.wheelZoom` が `true` のときだけ、図の上の `wheel` でページのスクロールを止め、ポインターの位置を中心に拡大・縮小する。倍率の範囲は拡大・縮小のボタンと同じ'
+  - item: 描かない種類の図
+    constraint: '`options.unsupported` が `mermaid` のとき、map が描かない種類の `source` は mermaid のコードブロックを描くときと同じ部品と図の枠で描き、描ける図の種類の通知は出さない。`mdmark-node-click` は送信しない'
 refs:
   - DATA-797-4#
   - IF-655-1#
