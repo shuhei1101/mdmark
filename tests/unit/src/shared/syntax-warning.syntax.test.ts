@@ -100,9 +100,16 @@ test("test_collect_warnings_rule_when_mark_notes", () => {
   // 実行
   const { warnings } = renderDoc(markdown);
   // 検証
-  expect(warnings.map(({ line, kind }) => ({ line, kind }))).toEqual([
-    { line: 5, kind: "unknown_mark_arg" },
-    { line: 17, kind: "legacy_mark" },
+  expect(
+    warnings.map(({ line, kind, legacySyntax }) => ({
+      line,
+      kind,
+      legacySyntax,
+    })),
+  ).toEqual([
+    { line: 5, kind: "unknown_mark_arg", legacySyntax: undefined },
+    { line: 17, kind: "syntax_warning", legacySyntax: true },
+    { line: 17, kind: "legacy_mark", legacySyntax: undefined },
   ]);
   expect(warnings[0]?.message).toContain("grop");
   expect(warnings[0]?.message).toContain("group");

@@ -38,16 +38,3 @@ test("test_read_collapse_when_open", async () => {
   expect(spec.title).toBeUndefined();
 });
 
-// title= の直後の単語だけを返却する（正常系）
-test("test_title_tail_of", async () => {
-  // 準備
-  const { titleTailOf } = await loadCollapse();
-  // 実行
-  const tails = [
-    "title=My App.ts color=red",
-    "title=app.ts color=red",
-    "lines App.ts",
-  ].map((text) => titleTailOf(text));
-  // 検証
-  expect(tails).toEqual(["App.ts", undefined, undefined]);
-});

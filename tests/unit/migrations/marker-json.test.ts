@@ -3,18 +3,23 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
-import { rewriteLegacyMarks } from "../../../src/render/legacy-marks.ts";
 import { migrationsDirOf } from "../../migrations-dir.ts";
 import { useTempDirs, writeFiles } from "../helpers/cli.ts";
 
 /** 文書のマーカーを書き換える移行のスクリプトのファイル名 */
 const SCRIPT = "marker-json.mjs";
 
+/** 文書の本文の今の書き方のマーカーを書き換える関数の型 */
+type RewriteLegacyMarks = (options: { markdown: string }) => {
+  markdown: string;
+  report: unknown[];
+};
+
 /** 移行の手順のスクリプトの関数の型 */
 type MigrateDocumentMarks = (options: {
   config: unknown;
   configDir: string;
-  rewrite: typeof rewriteLegacyMarks;
+  rewrite: RewriteLegacyMarks;
 }) => Promise<{ changed: string[]; report: string[]; problems: string[] }>;
 
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -23,6 +28,16 @@ const loadMigrateDocumentMarks = async (): Promise<MigrateDocumentMarks> => {
     /* @vite-ignore */ pathToFileURL(join(migrationsDirOf(SCRIPT), SCRIPT)).href
   )) as { migrateDocumentMarks: MigrateDocumentMarks };
   return module.migrateDocumentMarks;
+};
+
+/** スクリプトと同じフォルダにまとめた書き換えの処理を読み込む */
+const loadRewriteLegacyMarks = async (): Promise<RewriteLegacyMarks> => {
+  const module = (await import(
+    /* @vite-ignore */ pathToFileURL(
+      join(migrationsDirOf(SCRIPT), "legacy-marks.js"),
+    ).href
+  )) as { rewriteLegacyMarks: RewriteLegacyMarks };
+  return module.rewriteLegacyMarks;
 };
 
 const createTempDir = useTempDirs();
@@ -93,6 +108,7 @@ async function createFolder(): Promise<{ config: unknown; configDir: string }> {
 test("test_migrate_document_marks", async () => {
   // 準備
   const migrateDocumentMarks = await loadMigrateDocumentMarks();
+  const rewriteLegacyMarks = await loadRewriteLegacyMarks();
   const { config, configDir } = await createFolder();
   // 実行
   const result = await migrateDocumentMarks({
@@ -131,6 +147,7 @@ test("test_migrate_document_marks", async () => {
 test("test_migrate_document_marks_when_rerun", async () => {
   // 準備
   const migrateDocumentMarks = await loadMigrateDocumentMarks();
+  const rewriteLegacyMarks = await loadRewriteLegacyMarks();
   const { config, configDir } = await createFolder();
   await migrateDocumentMarks({
     config,
@@ -150,31 +167,3 @@ test("test_migrate_document_marks_when_rerun", async () => {
   expect(after.mtimeMs).toBe(before.mtimeMs);
 });
 
-// 移行の手順のフォルダにまとめた書き換えの処理で、ソースの処理と同じに書き換える（正常系）
-test("test_migrate_document_marks_when_bundled", async () => {
-  // 準備
-  const migrateDocumentMarks = await loadMigrateDocumentMarks();
-  const bundled = (await import(
-    /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf(SCRIPT), "legacy-marks.js"),
-    ).href
-  )) as { rewriteLegacyMarks: typeof rewriteLegacyMarks };
-  const fromSource = await createFolder();
-  const fromBundle = await createFolder();
-  // 実行
-  const expected = await migrateDocumentMarks({
-    ...fromSource,
-    rewrite: rewriteLegacyMarks,
-  });
-  const result = await migrateDocumentMarks({
-    ...fromBundle,
-    rewrite: bundled.rewriteLegacyMarks,
-  });
-  // 検証
-  expect(result).toEqual(expected);
-  for (const path of ["docs/stock.md", "notes/extra.md"]) {
-    expect(await readFile(join(fromBundle.configDir, path), "utf8")).toBe(
-      await readFile(join(fromSource.configDir, path), "utf8"),
-    );
-  }
-});

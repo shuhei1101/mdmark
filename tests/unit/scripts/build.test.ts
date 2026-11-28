@@ -1071,3 +1071,32 @@ test("test_emit_declarations_when_type_error", async () => {
   // 実行・検証
   await expect(emitDeclarations(root)).rejects.toThrow("TS2322");
 });
+
+// 今の書き方のソースが無ければ、廃止した図の書き換えの処理のライセンスだけを記載する（正常系）
+test("test_build_retired_diagrams_when_legacy_source_removed", async () => {
+  // 準備
+  const { buildRetiredDiagrams } = await loadBuild();
+  const root = await createRoot("v0.0.0\n");
+  const sources: Record<string, string> = {
+    ...retiredSources(),
+    "migrations/next/retired-diagrams.mjs": "\n",
+    "migrations/next/marker-json.mjs": "\n",
+  };
+  for (const [path, text] of Object.entries(sources)) {
+    await mkdir(join(root, path, ".."), { recursive: true });
+    await writeFile(join(root, path), text);
+  }
+  // 実行
+  const written = await buildRetiredDiagrams("v0.0.1", root);
+  // 検証
+  expect(existsSync(join(root, "src", "render", "legacy-marks.ts"))).toBe(
+    false,
+  );
+  expect(written).toEqual(["migrations/next/retired-diagrams.js"]);
+  expect(
+    existsSync(join(root, "migrations", "next", "THIRD_PARTY_LICENSES.txt")),
+  ).toBe(true);
+  expect(existsSync(join(root, "migrations", "next", "legacy-marks.js"))).toBe(
+    false,
+  );
+});
