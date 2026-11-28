@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mdmark-view（ビューのカスタム要素のカードの中身） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- #839 のカタログの並びと、まだ部品に無い状態の規則 -->
+  <link rel="stylesheet" href="../../refs/839/assets/mock.css">
+</head>
+<body>
+  <!-- モック専用の操作列: 明暗の切り替え -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="明暗">
+      <span class="mock-bar-label">明暗</span>
+      <a class="mock-bar-item" href="?scheme=light">明るい配色</a>
+      <a class="mock-bar-item" href="?scheme=dark">ダーク</a>
+    </div>
+  </div>
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / mdmark-view
+  </nav>
+  <main class="catalog-839">
+    <h1>mdmark-view</h1>
+    <p class="state-note">アプリの画面が <code>&lt;mdmark-view&gt;</code> にカードの中身の描き方と選択中の項目を指定したボード表示（#836）。カードの枠線・列・件数は部品が描き、カードの中身だけをアプリの関数が描く</p>
+
+    <h2>今のカード（指定しないとき）</h2>
+    <p class="state-note">カードの中身の描き方も選択中の項目も指定しないとき。今のバージョンと同じ</p>
+    <div class="slot-839" data-scene="plain"></div>
+
+    <h2>カードの中身を差し替える・選択中の項目</h2>
+    <p class="state-note">アプリの関数が、タイトルの中の ID のマーカー・お気に入りの星のボタン・日時・押して絞り込めるタグのボタンを描く。選択中の項目（2 件目）はカードの枠線で示す。カードの中のボタンを押しても項目の押下は通知せず、アプリのボタンの処理だけが動く</p>
+    <div class="slot-839" data-scene="custom"></div>
+
+    <h2>長い値</h2>
+    <p class="state-note">長いタイトル・切れ目の無い ID・タグの多いカードは、カードの幅で折り返す</p>
+    <div class="slot-839" data-scene="long"></div>
+
+    <h2>狭い幅</h2>
+    <p class="state-note">幅 390px。ボードは今と同じく横にスクロールする</p>
+    <div class="slot-839 narrow" data-scene="custom"></div>
+  </main>
+  <script type="module">
+    import "../../../../dist/index.js";
+
+    // 明暗: ?scheme=dark でページ全体をダークにする
+    const scheme = new URLSearchParams(location.search).get("scheme") === "dark" ? "dark" : "light";
+    document.body.classList.add(`mdmark-theme-${scheme}`);
+    document.querySelector(`.mock-bar-item[href="?scheme=${scheme}"]`)?.setAttribute("aria-current", "page");
+
+    /** アプリの項目（カードの中身の描き方が使用する ID・日時・タグ・お気に入りを持つ） */
+    const ITEMS = [
+      { key: "T1", values: { タイトル: "設計", 状態: "未着手", 担当: "佐藤" }, id: "D-101", at: "11/20 10:12", tags: ["表"], star: false },
+      { key: "T2", values: { タイトル: "実装", 状態: "進行中", 担当: "鈴木" }, id: "D-102", at: "11/22 09:40", tags: ["表", "ビュー"], star: true },
+      { key: "T3", values: { タイトル: "確認", 状態: "未着手", 担当: "田中" }, id: "D-103", at: "11/21 15:05", tags: ["map"], star: false },
+      { key: "T4", values: { タイトル: "公開", 状態: "完了", 担当: "佐藤" }, id: "D-104", at: "11/15 18:30", tags: [], star: false },
+      { key: "T5", values: { タイトル: "整理", 状態: "進行中", 担当: "鈴木" }, id: "D-105", at: "11/23 11:00", tags: ["コメント"], star: false },
+    ];
+    const LONG_ITEMS = [
+      {
+        key: "L1",
+        values: { タイトル: "表のカスタム要素の列の幅の見積もりで、入力欄と選択欄の中身を数えるように修正する", 状態: "進行中", 担当: "鈴木" },
+        id: "DECISION-20261128-0000000001",
+        at: "11/28 12:40",
+        tags: ["表", "列の幅", "入力欄", "選択欄", "見積もり", "応答なし", "900px"],
+        star: true,
+      },
+      ...ITEMS.slice(1),
+    ];
+    const escape = (text) =>
+      text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    /** アプリのカードの中身の描き方（モックでは描いた後のカードに重ねる） */
+    const appCard = (item) => `<div class="card-839">
+      <div class="card-839-head">
+        <span><span class="card-839-id">${escape(item.id)}</span>${escape(item.values.タイトル)}</span>
+        <button type="button" class="card-839-star" aria-pressed="${item.star}" aria-label="お気に入り" title="お気に入り">${item.star ? "★" : "☆"}</button>
+      </div>
+      <span class="card-839-time">${item.at}</span>
+      <div class="card-839-tags">${item.tags.map((t) => `<button type="button">${escape(t)}</button>`).join("")}</div>
+    </div>`;
+
+    async function draw(slot) {
+      const scene = slot.dataset.scene;
+      const items = scene === "long" ? LONG_ITEMS : ITEMS;
+      const element = document.createElement("mdmark-view");
+      slot.append(element);
+      element.columns = ["タイトル", "状態", "担当"];
+      element.items = items.map(({ key, values }) => ({ key, values }));
+      element.group = "状態";
+      if (scene === "plain") return;
+      // 描き終えるまで待ってから、カードの中身と選択中の表示を重ねる
+      for (let i = 0; i < 50 && !element.querySelector(".mdmark-view-card"); i++) await new Promise((r) => setTimeout(r, 50));
+      const cards = [...element.querySelectorAll(".mdmark-view-card")];
+      for (const card of cards) {
+        const item = items.find((i) => card.textContent.includes(i.values.タイトル));
+        if (!item) continue;
+        card.innerHTML = appCard(item);
+        card.classList.toggle("is-selected-839", item.key === "T2");
+      }
+    }
+    for (const slot of document.querySelectorAll("[data-scene]")) draw(slot);
+  </script>
+</body>
+</html>

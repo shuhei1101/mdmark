@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="../../refs/287/assets/scene.css">
   <!-- #795 のカタログの並びと、まだ表の部品に無い状態の規則 -->
   <link rel="stylesheet" href="../../refs/795/assets/mock.css">
+  <!-- #839 の行ごとの指定・行のキーの入力・配列の値の列の規則 -->
+  <link rel="stylesheet" href="../../refs/839/assets/mock.css">
 </head>
 <body class="mdmark-theme-light">
   <div class="mock-bar" role="navigation" aria-label="モックの切り替え">
@@ -64,7 +66,29 @@
     <h2>データの誤り</h2>
     <p class="state-note">行のデータに配列でない値を指定したとき、表の場所に誤りの通知を出す。ページのほかの要素は動く。通知のタイトルは文言の論点（既存の「この箇所を表示できません」を使うか、新規に「この表を表示できません」を追加するか）で、本文のプロパティ名（<code>rows</code>）はインターフェース定義設計で決定した名前に後で差し替える</p>
     <div class="app-slot" data-mock-scene="error"></div>
+    <h2>行ごとの指定（#833）</h2>
+    <p class="state-note">2 行目は編集できない行（担当のセルを押しても編集を始めない）。3 行目はアプリが行に付けた class（見本は取り下げた行を薄くする）、4 行目の担当のセルはアプリがセルに付けた class（見本は未保存のセルの面の色。余白を含むセル全体を塗る）。class の見た目はアプリの CSS が決める</p>
+    <div class="app-slot" data-scene-839="row-options"></div>
+
+    <h2>行へのフォーカス（#833）</h2>
+    <p class="state-note">画面の別の場所（見本はレビュー中のパネル）を押したとき、アプリが行のキーを指定して表の行へフォーカスを移した状態。その行が画面に入るまでスクロールし、↑↓ で移る行のフォーカスがその行になる</p>
+    <div class="app-slot" data-scene-839="row-focus"></div>
+
+    <h2>行のキーを入力して行を追加する（#833）</h2>
+    <p class="state-note">「行追加」を押すと、表の下に行のキーの入力欄を持つ入力行を出す。「追加」で確定すると行の追加のイベントを通知し、Esc と「キャンセル」で閉じる。アプリが既定の動作を取り消したときは入力行を残す</p>
+    <div class="app-slot" data-scene-839="add-input"></div>
+    <p class="state-note">検査が文字列を返却したとき: 入力欄の下に誤りの文言を出し、確定させない（読み上げは入力欄の説明として読む）</p>
+    <div class="app-slot" data-scene-839="add-error"></div>
+
+    <h2>複数の値を持つ列（#836）</h2>
+    <p class="state-note">行の値に文字列の配列を指定した列は、値をチップで並べる。絞り込みのドロワーに「どれかを含む」「全てを含む」の切り替えを出す（見本は表の上に切り替えだけを出している）</p>
+    <div class="app-slot" data-scene-839="array-filter"></div>
+
+    <h2>入力欄を返却する列（#835）</h2>
+    <p class="state-note">列の幅を指定せず、<code>render</code> が入力欄・選択欄を返却する列。列の幅は入力欄・選択欄が収まる幅に見積もる。表が横にはみ出すかどうかの境目の幅でも、表示・ピン止め・列の幅の変更でページが応答する</p>
+    <div class="app-slot" data-scene-839="input-cells"></div>
   </main>
   <script type="module" src="../../refs/795/assets/scene.js"></script>
+  <script type="module" src="../../refs/839/assets/table-scene.js"></script>
 </body>
 </html>

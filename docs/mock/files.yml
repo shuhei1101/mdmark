@@ -1516,6 +1516,30 @@ files:
     visibility: internal
     description: '#801 のモックが共通で読み込む素材: その場に出すものを押したときの再生のダイアログの開閉と、閉じたときの再生の停止とフォーカスの戻し。複数のモックに有効になる動きを変えるときに参照する。'
     tags: [topic:モック, topic:動画, tool:javascript]
+  - path: refs/839/index.md
+    visibility: internal
+    description: '#839（表・ビュー・map・コメントのカスタム要素の改善）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック]
+  - path: refs/839/assets/mock.css
+    visibility: internal
+    description: '#839 のモックの規則: 配布物の CSS の上に、カタログの並びと、まだ部品に無い状態（コメントの一覧・行のキーの入力・行ごとの指定・配列の値の列・ビューのカードの中身・map の Raw）を重ねる。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック, topic:表, topic:コメント]
+  - path: refs/839/assets/table-scene.js
+    visibility: internal
+    description: '#839 のモックの動き: 配布物が登録した <mdmark-table> を描き、行ごとの指定・行へのフォーカス・行のキーの入力・配列の値の列・入力欄の列をモックだけの要素で重ねる。このモックの動きを変えるときに参照する。'
+    tags: [topic:モック, topic:表]
+  - path: components/mdmark-comment-list/index.html
+    visibility: internal
+    description: '部品『コメントの一覧』のモック: アプリの画面が文書をまたいだコメントを指定して描くコメントの一覧のカスタム要素の、通常・選択・本文の修正中・空・長い値・狭い幅を並べる。コメントの一覧の見せ方を決めるときに参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: components/mdmark-view/index.html
+    visibility: internal
+    description: '部品『ビュー』のモック: アプリの画面が <mdmark-view> に指定したカードの中身の描き方と選択中の項目のボード表示を並べる。ビューのカスタム要素のカードの見せ方を決めるときに参照する。'
+    tags: [topic:モック, topic:ビュー]
+  - path: components/mdmark-map/index.html
+    visibility: internal
+    description: '部品『mapの構成図』のモック: アプリの画面が <mdmark-map> に指定した差分・Raw・描かない種類の図の代わりの表示と、指定しないときの通知を並べる。map の図のカスタム要素の見せ方を決めるときに参照する。'
+    tags: [topic:モック, topic:図]
   - path: refs/795/index.md
     visibility: internal
     description: '#795（アプリの画面で使用する表のカスタム要素）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
