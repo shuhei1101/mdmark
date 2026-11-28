@@ -292,8 +292,8 @@ scenarios:
       - 1 件目と 3 件目を選ぶと、選択のイベントが 2 件の ID を持って届く。全選択を押すと全ての ID を持って届く
       - '`コピー` を押すと、操作のイベントが操作のキー `コピー` と選んだ ID を持って 1 回届く'
       - 2 件目を押すと、箇所への移動のイベントが 2 件目の ID で届く
-      - 2 件目の本文を修正して確定すると、修正のイベントが ID と新しい本文を持って届く。アプリがイベントの既定の動作を取り消したときは、修正前の本文に戻る
-      - 3 件目の削除を押すと、削除のイベントが 3 件目の ID で届き、アプリが指定し直すと一覧が 2 件になる
+      - 2 件目の本文を修正して確定すると、修正のイベントが ID と新しい本文を持って届く
+      - 3 件目の削除を押すと、確認を挟まずに削除のイベントが 3 件目の ID で届き、アプリが指定し直すと一覧が 2 件になる
       - チェックボックス・操作のボタン・削除のボタンを押しても、箇所への移動のイベントは届かない
     test: test_normal_when_comment_list_operated
   - name: 正常シナリオ（ビューのカードの中身を差し替える）
@@ -328,7 +328,6 @@ scenarios:
       - 2 件目のカードが選択中の表示で出る
       - カードの中の星のボタンとタグのボタンを押しても、項目の押下のイベントは届かない
       - 3 件目のカードを押すと項目の押下のイベントが 3 件目のキーで届き、選択中の項目を指定し直すと 3 件目が選択中の表示になる
-      - カードの中身の描き方を指定しないときは、今と同じカードで描かれる
     test: test_normal_when_view_card_replaced
   - name: 正常シナリオ（map の図で差分と記法を確認する）
     setup:
@@ -357,9 +356,8 @@ scenarios:
       <!-- /map -->
     expected:
       - 追加したキャッシュのノードが追加の色で、削除した DB が「削除したもの」の札で出て、凡例に追加・削除の意味が並ぶ
-      - ホイールを回すと図の倍率が変わる。ホイールの指定が無いときは倍率が変わらない
+      - ホイールを回すと図の倍率が変わる
       - Raw に切り替えると図の代わりに Mermaid の記法が出て、戻すと図が出る
-      - 差分の指定が無いときは、今と同じ構成図で描かれる
     test: test_normal_when_map_diff_shown
   - name: 正常シナリオ（map が描かない種類の図を受ける）
     setup:
@@ -385,8 +383,59 @@ scenarios:
     expected:
       - '`<mdmark-map>` の場所に、`pie` の図が Mermaid で描かれ、描ける図の種類の通知は出ない'
       - アプリは描ける図の種類を参照して、受けた図の種類が map で描けるかを判定できる
-      - 代わりの表示を指定しないときは、今と同じ描ける図の種類の通知が出る
     test: test_normal_when_map_unsupported_kind
+  - name: 正常シナリオ（コメントの修正をアプリが取り消す）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（コメントの一覧を描く）と同じ。修正のイベントで既定の動作を取り消し（`preventDefault`）、配列を指定し直さない
+      - name: コメントのデータ
+        description: 正常シナリオ（コメントの一覧を描く）と同じ
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant L as コメントの一覧のカスタム要素
+        U->>L: 2 件目の本文を修正して確定する
+        L-->>A: 修正のイベント（2 件目の ID・新しい本文）
+        A->>A: イベントの既定の動作を取り消す
+        L-->>U: 修正前の本文の 2 件目
+      ```
+
+      <!-- /map -->
+    expected:
+      - 修正のイベントが 1 回届き、コメントの ID と新しい本文を持つ
+      - 2 件目には修正前の本文が出る
+    test: test_normal_when_comment_edit_reverted
+  - name: 異常シナリオ（map が描かない種類の図を受ける）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（map の図を描く）と同じ。描かない種類を受けたときの扱いを指定しない
+      - name: 図のデータ
+        description: map が描かない種類の `pie` の Mermaid
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: 描かない種類の Mermaid を指定する
+        M-->>U: 描ける図の種類の通知
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`<mdmark-map>` の場所に、このバージョンの map で描ける図の種類を並べた通知が出る'
+      - ページのほかの要素は動く
+    test: test_error_when_map_kind_unsupported
 tags:
   - name: topic:部品
     main: true

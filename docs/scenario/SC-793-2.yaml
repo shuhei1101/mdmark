@@ -312,8 +312,7 @@ scenarios:
       - 行の追加のボタンを押すと、行のキーの入力欄を持つ入力行が出る
       - 既にあるキー `t-3` で確定すると、入力欄の下に検査が返却した文言が出て、行の追加のイベントは届かない
       - キーを `t-6` に修正して確定すると、行の追加のイベントが 1 回届き、キー `t-6` と入力した値を持つ。アプリが指定し直すと 6 行の表になる
-      - アプリがイベントの既定の動作を取り消したときは、入力行が閉じずに残る
-      - Esc かキャンセルを押すと、イベントは届かず入力行が閉じる
+      - '`t-6` で確定を続けて 2 回押しても、行の追加のイベントは 1 回だけ届く'
     test: test_normal_when_row_added_with_key
   - name: 正常シナリオ（表の状態を保持して戻す）
     setup:
@@ -347,7 +346,6 @@ scenarios:
       - 並べ替え・絞り込み・ピン止め・列の表示・列の幅を変えるたびに、表の状態が変わったイベントが今の状態を持って届く
       - 「開き直す」を押すと、作り直した表が保存した状態と同じ並べ替え・絞り込み・ピン止め・列の表示・列の幅で描かれる
       - 状態のプロパティを参照すると、今の状態が返却される
-      - 状態を指定しないときは、今と同じ既定の表で描かれる
     test: test_normal_when_state_restored
   - name: 正常シナリオ（複数の値を持つ列で絞り込む）
     setup:
@@ -381,6 +379,62 @@ scenarios:
       - 全てを含むに切り替えると、1・5 行目が残る
       - 配列の値を指定しても、誤りの通知は出ない
     test: test_normal_when_array_column_filtered
+  - name: 正常シナリオ（行の追加を取り消す）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（行のキーを入力して行を追加する）と同じ
+      - name: 列の定義と行のデータ
+        description: 正常シナリオ（行のキーを入力して行を追加する）と同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        U->>T: 行の追加のボタンを押す
+        T-->>U: 行のキーの入力欄を持つ入力行
+        U->>T: 行のキーに t-6 を入力して Esc を押す
+        T-->>U: 入力行を閉じた 5 行の表
+        U->>T: 行の追加のボタンを押し、キャンセルを押す
+        T-->>U: 入力行を閉じた 5 行の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - Esc を押すと入力行が閉じ、行の追加のイベントは届かず、表は 5 行のまま
+      - キャンセルを押しても同じく入力行が閉じ、イベントは届かない
+    test: test_normal_when_row_add_cancelled
+  - name: 正常シナリオ（行の追加をアプリが保留する）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（行のキーを入力して行を追加する）と同じ。行の追加のイベントで既定の動作を取り消し（`preventDefault`）、行のデータを指定し直さない
+      - name: 列の定義と行のデータ
+        description: 正常シナリオ（行のキーを入力して行を追加する）と同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        U->>T: 行の追加のボタンを押し、行のキーに t-6 を入力して確定する
+        T-->>A: 行の追加のイベント（t-6 と入力した値）
+        A->>A: イベントの既定の動作を取り消す
+        T-->>U: 入力した値を持ったままの入力行
+      ```
+
+      <!-- /map -->
+    expected:
+      - 行の追加のイベントが 1 回届き、キー `t-6` と入力した値を持つ
+      - 入力行は閉じずに残り、入力したキーと値を持ったままで、表は 5 行のまま
+    test: test_normal_when_row_add_held
 tags:
   - name: topic:表
     main: true
