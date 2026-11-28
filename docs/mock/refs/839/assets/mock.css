@@ -1,0 +1,394 @@
+/* #839 のモックだけの規則: 配布物の CSS の上に、カタログの並びと、まだ部品に無い状態（コメントの一覧・行のキーの入力・行ごとの指定・配列の値の列・ビューのカードの中身・map の Raw）を重ねる */
+
+/* カタログの並び: 場面ごとに見出しと見本を縦に並べる */
+.catalog-839 {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+
+  & h2 {
+    margin: 48px 0 8px;
+    font-size: 22px;
+  }
+  & p.state-note {
+    max-width: 75ch;
+    margin: 0 0 8px;
+    color: var(--mdmark-color-muted);
+    font-size: 13px;
+  }
+}
+
+/* アプリの画面の中の部品の場所 */
+.slot-839 {
+  box-sizing: border-box;
+  width: min(800px, 100%);
+  padding: 12px;
+  border: 1px dashed var(--mdmark-color-border);
+  border-radius: 6px;
+}
+.slot-839.narrow {
+  width: min(390px, 100%);
+}
+
+/* ---- コメントの一覧 ---- */
+.cl {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--mdmark-color-text);
+  font-size: 14px;
+}
+
+/* 一覧の上の帯: 全選択・選択の件数・操作のボタン */
+.cl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--mdmark-color-border);
+}
+.cl-count {
+  color: var(--mdmark-color-muted);
+  font-size: 13px;
+}
+.cl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* 文字のボタン（操作）とアイコンだけのボタン（修正・削除） */
+.cl-button,
+.cl-icon {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 6px;
+  background: var(--mdmark-color-surface);
+  color: var(--mdmark-color-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cl-icon {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--mdmark-color-muted);
+}
+.cl-button:disabled {
+  color: var(--mdmark-color-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.cl-button.primary:not(:disabled) {
+  border-color: var(--mdmark-color-accent);
+  background: var(--mdmark-color-accent);
+  color: var(--mdmark-color-surface);
+}
+.cl-icon svg,
+.cl-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 文書ごとのまとまり */
+.cl-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cl-doc-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cl-doc-count {
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* コメント 1 件: チェックボックス・中身（押すと箇所へ移る）・修正と削除 */
+.cl-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: start;
+  padding: 8px;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 6px;
+}
+.cl-item.is-selected {
+  border-color: var(--mdmark-color-accent);
+  background: color-mix(in srgb, var(--mdmark-color-accent) 8%, transparent);
+}
+.cl-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+.cl-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.cl-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cl-main:hover,
+.cl-main.mock-hover {
+  background: var(--mdmark-color-surface-raised, rgb(0 0 0 / 4%));
+}
+.cl-main:focus-visible,
+.cl-main.mock-focus {
+  outline: 2px solid var(--mdmark-color-accent);
+  outline-offset: 2px;
+}
+.cl-quote {
+  padding-left: 8px;
+  border-left: 3px solid var(--mdmark-color-border);
+  color: var(--mdmark-color-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.cl-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cl-time {
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+}
+.cl-item-actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* 本文の修正中: 入力欄と確定・取り消し */
+.cl-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 2 / 4;
+}
+.cl-edit textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--mdmark-color-accent);
+  border-radius: 6px;
+  background: var(--mdmark-color-surface);
+  color: var(--mdmark-color-text);
+  font: inherit;
+}
+.cl-edit-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* 空の表示 */
+.cl-empty {
+  padding: 24px 8px;
+  color: var(--mdmark-color-muted);
+  text-align: center;
+}
+
+/* ---- 表: 行ごとの指定（アプリが付ける class の見本） ---- */
+.slot-839 tr.is-withdrawn > td {
+  opacity: 0.5;
+}
+.slot-839 td.is-dirty {
+  background: color-mix(in srgb, #e5a50a 22%, transparent);
+}
+.mock-row-locked > td {
+  cursor: default;
+}
+.mock-row-focus {
+  outline: 2px solid var(--mdmark-color-accent);
+  outline-offset: -2px;
+}
+
+/* 表: 行の追加の入力行（行のキーの入力欄・誤りの文言・確定・キャンセル） */
+.add-row-839 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  align-items: start;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--mdmark-color-accent);
+  border-radius: 6px;
+
+  & label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--mdmark-color-muted);
+  }
+  & input {
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: 6px;
+    background: var(--mdmark-color-surface);
+    color: var(--mdmark-color-text);
+    font: inherit;
+    font-size: 14px;
+  }
+  & input[aria-invalid="true"] {
+    border-color: var(--mdmark-color-danger, #c01c28);
+  }
+  & .add-row-error {
+    color: var(--mdmark-color-danger, #c01c28);
+    font-size: 12px;
+  }
+  & .add-row-actions {
+    display: flex;
+    gap: 6px;
+    align-items: end;
+    justify-content: flex-end;
+    grid-column: 1 / -1;
+  }
+}
+
+/* 表: 配列の値の列のチップと、絞り込みの方法の切り替え */
+.chips-839 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chip-839 {
+  padding: 0 8px;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 22px;
+}
+.filter-mode-839 {
+  display: inline-flex;
+  margin: 8px 0;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 6px;
+  overflow: hidden;
+
+  & button {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    background: var(--mdmark-color-surface);
+    color: var(--mdmark-color-text);
+    font: inherit;
+    font-size: 13px;
+  }
+  & button[aria-pressed="true"] {
+    background: var(--mdmark-color-accent);
+    color: var(--mdmark-color-surface);
+  }
+}
+
+/* ---- ビュー: アプリが描くカードの中身と選択中のカード ---- */
+.card-839 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.card-839-head {
+  display: flex;
+  gap: 4px;
+  align-items: start;
+  justify-content: space-between;
+}
+.card-839-id {
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--mdmark-color-surface-raised, rgb(0 0 0 / 6%));
+  font-family: var(--mdmark-font-mono);
+  font-size: 12px;
+}
+.card-839-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--mdmark-color-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.card-839-star[aria-pressed="true"] {
+  color: #e5a50a;
+}
+.card-839-time {
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+}
+.card-839-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  & button {
+    min-height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mdmark-color-text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+}
+.mdmark-view-card.is-selected-839 {
+  outline: 2px solid var(--mdmark-color-accent);
+  outline-offset: -2px;
+}
+
+/* ---- map: Raw の記法 ---- */
+.raw-839 {
+  box-sizing: border-box;
+  max-height: 360px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 6px;
+  overflow: auto;
+  background: var(--mdmark-color-surface-raised, rgb(0 0 0 / 4%));
+  font-family: var(--mdmark-font-mono);
+  font-size: 13px;
+  white-space: pre;
+}
