@@ -104,7 +104,7 @@
 .cl-doc {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
 }
 .cl-doc-head {
   display: flex;
@@ -129,13 +129,11 @@
   grid-template-columns: 32px minmax(0, 1fr) auto;
   gap: 4px 8px;
   align-items: start;
-  padding: 8px;
-  border: 1px solid var(--mdmark-color-border);
-  border-radius: 6px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--mdmark-color-border);
 }
 .cl-item.is-selected {
-  border-color: var(--mdmark-color-link);
-  background: color-mix(in srgb, var(--mdmark-color-link) 8%, transparent);
+  background: color-mix(in srgb, var(--mdmark-color-link) 10%, transparent);
 }
 .cl-check {
   display: inline-flex;
