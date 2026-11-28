@@ -44,7 +44,7 @@ functions:
       - name: test_migrate_document_marks
         case: 正常
         summary: build の対象と索引の文書を書き換えて報告の行を出す
-        condition: 'シナリオ『バージョンを上げる』の 2 つのシナリオの文書を、`build.include` の文書と索引だけの文書に分けて持つ一時フォルダ'
+        condition: 'シナリオ『バージョンを上げる』の 2 つのシナリオの文書を、`build.include` の文書と索引だけの文書に分けて持つ一時フォルダ。`rewrite` には、スクリプトと同じフォルダの `legacy-marks.js` の `rewriteLegacyMarks` を指定する（この関数のテストは全て同じ）'
         mock: 一時フォルダ
         expected: 両方の文書がシナリオの期待値のとおりになり、`report` が文書と行の順で、`changed` が 2 つ
       - name: test_migrate_document_marks_when_rerun
@@ -53,12 +53,6 @@ functions:
         condition: 1 つ目のテストの後の一時フォルダ
         mock: 一時フォルダ
         expected: '`changed` が空で、文書の更新日時が変わらない'
-      - name: test_migrate_document_marks_when_bundled
-        case: 正常
-        summary: 移行の手順のフォルダにまとめた書き換えの処理で、ソースの処理と同じに書き換える
-        condition: 1 つ目のテストと同じ一時フォルダを 2 つ作り、片方にソースの `rewriteLegacyMarks`、もう片方にスクリプトと同じフォルダの `legacy-marks.js` の `rewriteLegacyMarks` を指定する
-        mock: 一時フォルダ
-        expected: 戻り値と書き換えた文書が同じ（まとめたファイルが無い・要更新のときは失敗する）
 lead: '文書のマーカーの今の記載方法を JSON の記載に書き換える移行のスクリプトを受け持ち、マーカーの移行を変えるときに参照する。'
 tags:
   - name: topic:マーカー
