@@ -97,7 +97,7 @@
         toggle.textContent = "Raw";
         slot.append(toggle, pre);
       },
-      fallback: (slot) => mount(slot, "```mermaid\n" + PIE + "\n```\n"),
+      fallback: (slot) => mount(slot, { markdown: "```mermaid\n" + PIE + "\n```\n" }),
       unsupported: (slot) => slot.append(mapElement(PIE)),
     };
     for (const slot of document.querySelectorAll("[data-scene]")) scenes[slot.dataset.scene](slot);

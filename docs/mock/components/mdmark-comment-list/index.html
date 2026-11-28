@@ -127,10 +127,10 @@
             ${main}
           </li>`;
         });
-        return `<section class="cl-doc" aria-label="${escape(doc)}">
+        return `<div class="cl-doc" role="group" aria-label="${escape(doc)}">
           <h3 class="cl-doc-head">${escape(doc)}<span class="cl-doc-count">${items.length} 件</span></h3>
           <ul class="cl-doc" role="list" style="margin:0;padding:0;list-style:none">${items.join("")}</ul>
-        </section>`;
+        </div>`;
       });
       return `<div class="cl">${bar}${groups.join("")}</div>`;
     }

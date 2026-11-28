@@ -145,4 +145,4 @@ const scenes = {
   },
 };
 
-for (const slot of document.querySelectorAll("[data-scene-839]")) scenes[slot.dataset.scene839](slot);
+for (const slot of document.querySelectorAll("[data-scene-839]")) scenes[slot.getAttribute("data-scene-839")](slot);
