@@ -17423,9 +17423,7 @@ var DEFAULT_PACKET_STYLE = {
 };
 
 // src/table/table.logic.ts
-var FILTER_KINDS = ["select", "text", "date"];
 var collator = new Intl.Collator("ja", { numeric: true });
-var TOTAL_CALCS = ["sum", "avg", "count"];
 var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
 var DEFAULT_LONG_COLUMN_MIN_EM = 45;
 
@@ -17695,672 +17693,6 @@ function markOwn(html, nonce) {
     `<$1 data-mdmark-own="${nonce}"`
   );
 }
-
-// src/shared/collapse.logic.ts
-function titleTailOf(text2) {
-  const tail = /(?:^|\s)title=\S*\s+(\S+)/.exec(text2)?.[1];
-  return tail === void 0 || tail.includes("=") ? void 0 : tail;
-}
-
-// src/shared/colors.logic.ts
-var COLOR_NAMES = [
-  "blue",
-  "red",
-  "green",
-  "yellow",
-  "orange",
-  "purple",
-  "gray"
-];
-function isColorName(value) {
-  return COLOR_NAMES.includes(value);
-}
-
-// src/footnote/footnote.syntax.ts
-var DEF_OPEN = "mdmark_footnote_def_open";
-var DEF_CLOSE = "mdmark_footnote_def_close";
-var ANNOTATION_DEF_OPEN = "mdmark_annotation_def_open";
-var ANNOTATION_DEF_CLOSE = "mdmark_annotation_def_close";
-var DEFINITION_CLOSES = {
-  [DEF_OPEN]: DEF_CLOSE,
-  [ANNOTATION_DEF_OPEN]: ANNOTATION_DEF_CLOSE
-};
-
-// src/table/table.syntax.ts
-var TABLE_KINDS = {
-  default: ["sort", "pin", "resize"],
-  data: ["sort", "pin", "filter", "resize"],
-  plain: []
-};
-var TABLE_FEATURES = [
-  "sort",
-  "pin",
-  "filter",
-  "resize",
-  "count",
-  "columns",
-  "reorder",
-  "total",
-  "copy",
-  "rowlink"
-];
-
-// src/render/legacy-marks.ts
-var PAGE_VALUES = {
-  scheme: COLOR_SCHEMES,
-  theme: COLOR_THEMES,
-  toc: ["hover", "fixed"]
-};
-var rangesOf = (key, value, dropped) => {
-  const out = [];
-  for (const part of value.split(",")) {
-    const range = /^(\d+)-(\d+)$/.exec(part);
-    if (range) {
-      out.push({ from: Number(range[1]), to: Number(range[2]) });
-    } else if (/^\d+$/.test(part)) {
-      out.push(Number(part));
-    } else {
-      dropped.push({
-        text: `${key}=${part}`,
-        reason: `\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u884C\u306E\u6307\u5B9A\u3067\u3059\u30022\u30FB4-6 \u306E\u3088\u3046\u306B\u3001\u884C\u306E\u756A\u53F7\u3068\u7BC4\u56F2\u3092\u30B3\u30F3\u30DE\u3067\u4E26\u3079\u3066\u304F\u3060\u3055\u3044`
-      });
-    }
-  }
-  return out;
-};
-var collapseOf = (flags, title) => {
-  if (flags.length === 0) {
-    return void 0;
-  }
-  const collapse = { open: !flags.includes("closed") };
-  if (title) {
-    collapse.title = title;
-  }
-  return collapse;
-};
-var TITLE_SPACE_REASON = "\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u306F\u7A7A\u767D\u3067\u533A\u5207\u308B\u305F\u3081\u3001title= \u306E\u5024\u306B\u7A7A\u767D\u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093";
-var unknownWord = (text2) => ({
-  text: text2,
-  reason: "\u3053\u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u306E mdmark \u304C\u77E5\u3089\u306A\u3044\u6307\u5B9A\u3067\u3059"
-});
-var droppedArg = (arg, tail) => arg === tail ? { text: arg, reason: TITLE_SPACE_REASON } : unknownWord(arg);
-var collapseInto = (converted, context) => {
-  const { flags, title, scope } = context;
-  const collapse = collapseOf(flags, title);
-  if (collapse) {
-    converted.options.collapse = collapse;
-  } else if (title !== void 0) {
-    converted.dropped.push({
-      text: `title=${title}`,
-      reason: `closed \u304B open \u3068\u4E00\u7DD2\u306B\u8A18\u8F09\u3057\u305F${scope}\u3067\u3060\u3051\u4F7F\u7528\u3067\u304D\u308B\u305F\u3081\u3001\u4ECA\u306E\u5B9F\u88C5\u306F\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093`
-    });
-  }
-};
-var isFeatureToggle = (arg) => /^[+-]/.test(arg) && TABLE_FEATURES.includes(arg.slice(1));
-var readTableArgs = (args, context) => {
-  let kind = "default";
-  const flags = [];
-  const features = {};
-  args.forEach((arg, index) => {
-    if (index === 0 && (arg === "data" || arg === "plain")) {
-      kind = arg;
-    } else if (arg === "closed" || arg === "open") {
-      flags.push(arg);
-    } else if (isFeatureToggle(arg)) {
-      features[arg.slice(1)] = arg.startsWith("+") ? {} : { enabled: false };
-    } else {
-      context.dropped.push(droppedArg(arg, context.tail));
-    }
-  });
-  return { kind, flags, features };
-};
-var enabledOf = (kind, features) => {
-  const enabled = new Set(
-    TABLE_KINDS[kind]
-  );
-  for (const [name, value] of Object.entries(features)) {
-    if (value.enabled === false) {
-      enabled.delete(name);
-    } else {
-      enabled.add(name);
-    }
-  }
-  return enabled;
-};
-var tableColumn = (conv, name) => {
-  conv.columns[name] ??= {};
-  return conv.columns[name];
-};
-var needsFeature = (conv, entry) => {
-  const { key, value, feature } = entry;
-  if (conv.enabled.has(feature)) {
-    return true;
-  }
-  conv.dropped.push({
-    text: `${key}=${value}`,
-    reason: `+${feature} \u3092\u8A18\u8F09\u3057\u305F\u8868\u3067\u3060\u3051\u4F7F\u7528\u3067\u304D\u308B\u305F\u3081\u3001\u4ECA\u306E\u5B9F\u88C5\u306F\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093`
-  });
-  return false;
-};
-var setColumns = (conv, entry) => {
-  for (const name of entry.value.split(",")) {
-    tableColumn(conv, name)[entry.key] = entry.setting;
-  }
-};
-var readFilterKey = (conv, entry) => {
-  if (!needsFeature(conv, { ...entry, feature: "filter" })) return;
-  for (const item of entry.value.split(",")) {
-    const [name = "", type] = item.split(":");
-    if (type !== void 0 && !FILTER_KINDS.includes(type)) {
-      conv.dropped.push({
-        text: `filter=${item}`,
-        reason: `\u7D5E\u308A\u8FBC\u307F\u306E\u7A2E\u985E ${type} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u7A2E\u985E\u306F select\u30FBtext\u30FBdate \u3067\u3059`
-      });
-      continue;
-    }
-    tableColumn(conv, name).filter = type === void 0 ? {} : { type };
-  }
-};
-var readTotalKey = (conv, entry) => {
-  if (!needsFeature(conv, { ...entry, feature: "total" })) return;
-  for (const item of entry.value.split(",")) {
-    const [name = "", calc = ""] = item.split(":");
-    if (!TOTAL_CALCS.includes(calc)) {
-      conv.dropped.push({
-        text: `total=${item}`,
-        reason: `\u8A08\u7B97 ${calc} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u8A08\u7B97\u306F sum\u30FBavg\u30FBcount \u3067\u3059`
-      });
-      continue;
-    }
-    const settings = tableColumn(conv, name);
-    settings.total = [...settings.total ?? [], { calc }];
-  }
-};
-var isColorName2 = (color) => COLOR_NAMES.includes(color);
-var readHighlightKey = (conv, entry) => {
-  for (const item of entry.value.split(",")) {
-    const [name = "", color] = item.split(":");
-    if (color !== void 0 && !isColorName2(color)) {
-      conv.dropped.push({
-        text: `highlight=${item}`,
-        reason: `\u8272\u306E\u540D\u524D ${color} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093`
-      });
-      continue;
-    }
-    tableColumn(conv, name).highlight = color === void 0 ? {} : { color };
-  }
-};
-var readRowColorKey = (conv, entry) => {
-  const [name = "", pairs2 = ""] = entry.value.split(/:(.*)/s);
-  for (const pair of pairs2.split(",")) {
-    const [cell = "", color = ""] = pair.split("=");
-    if (!isColorName2(color)) {
-      conv.dropped.push({
-        text: `row-color=${name}:${pair}`,
-        reason: `\u8272\u306E\u540D\u524D ${color} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093`
-      });
-      continue;
-    }
-    conv.colors.push({ column: name, value: cell, color });
-  }
-};
-var rowAtOf = (position) => {
-  const range = /^(\d+)-(\d+)$/.exec(position);
-  if (range) {
-    return { from: Number(range[1]), to: Number(range[2]) };
-  }
-  return /^\d+$/.test(position) ? Number(position) : void 0;
-};
-var readRowAtKey = (conv, entry) => {
-  for (const pair of entry.value.split(",")) {
-    const [position = "", color = ""] = pair.split("=");
-    const at = rowAtOf(position);
-    if (at === void 0 || !isColorName2(color)) {
-      conv.dropped.push({
-        text: `row-at=${pair}`,
-        reason: "\u884C\u306E\u4F4D\u7F6E\u304B\u8272\u306E\u540D\u524D\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093"
-      });
-      continue;
-    }
-    conv.atColors.push({ at, color });
-  }
-};
-var readHeaderKey = (conv, entry) => {
-  const { key, value } = entry;
-  const rows = key === "header-rows";
-  const count = Number(value);
-  if (!/^\d+$/.test(value) || count < (rows ? 1 : 0)) {
-    conv.dropped.push({
-      text: `${key}=${value}`,
-      reason: "\u6570\u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093"
-    });
-    return;
-  }
-  conv.header[rows ? "rows" : "columns"] = count;
-};
-var readTreeKey = (conv, entry) => {
-  conv.tree[entry.key === "tree" ? "key" : entry.key] = { column: entry.value };
-};
-var TABLE_KEY_READERS = {
-  filter: readFilterKey,
-  hide: (conv, entry) => {
-    if (!needsFeature(conv, { ...entry, feature: "columns" })) return;
-    setColumns(conv, { value: entry.value, key: "hidden", setting: true });
-  },
-  total: readTotalKey,
-  pin: (conv, entry) => {
-    if (!needsFeature(conv, { ...entry, feature: "pin" })) return;
-    setColumns(conv, { value: entry.value, key: "pinned", setting: true });
-  },
-  wide: (conv, entry) => setColumns(conv, {
-    value: entry.value,
-    key: "width",
-    setting: { mode: "nowrap" }
-  }),
-  check: (conv, entry) => setColumns(conv, {
-    value: entry.value,
-    key: "format",
-    setting: { type: "check" }
-  }),
-  highlight: readHighlightKey,
-  "row-color": readRowColorKey,
-  "row-at": readRowAtKey,
-  "header-rows": readHeaderKey,
-  "row-header": readHeaderKey,
-  tree: readTreeKey,
-  type: readTreeKey,
-  required: readTreeKey,
-  default: readTreeKey,
-  example: (conv, entry) => {
-    conv.tree.example = { heading: entry.value };
-  },
-  title: () => {
-  }
-};
-var dropOrphanTree = (conv) => {
-  if (Object.keys(conv.tree).length === 0 || conv.tree.key !== void 0) {
-    return;
-  }
-  for (const key of Object.keys(conv.tree)) {
-    conv.dropped.push({
-      text: `${key === "key" ? "tree" : key}=`,
-      reason: "tree= \u3068\u4E00\u7DD2\u306B\u8A18\u8F09\u3057\u305F\u8868\u3067\u3060\u3051\u4F7F\u7528\u3067\u304D\u308B\u305F\u3081\u3001\u4ECA\u306E\u5B9F\u88C5\u306F\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093"
-    });
-    delete conv.tree[key];
-  }
-};
-var dropColumnFeatures = (features, columns) => {
-  const fromColumns = /* @__PURE__ */ new Set();
-  for (const settings of Object.values(columns)) {
-    if (settings.filter !== void 0) fromColumns.add("filter");
-    if (settings.hidden !== void 0) fromColumns.add("columns");
-    if (settings.pinned !== void 0) fromColumns.add("pin");
-    if (settings.total !== void 0) fromColumns.add("total");
-  }
-  for (const name of fromColumns) {
-    if (features[name] !== void 0 && features[name].enabled !== false) {
-      delete features[name];
-    }
-  }
-};
-var assembleTable = (options, context) => {
-  const { conv, features } = context;
-  if (Object.keys(features).length > 0) options.features = features;
-  if (Object.keys(conv.columns).length > 0) options.columns = conv.columns;
-  if (Object.keys(conv.header).length > 0) options.header = conv.header;
-  if (conv.colors.length + conv.atColors.length > 0)
-    options.rows = { colors: [...conv.colors, ...conv.atColors] };
-  if (Object.keys(conv.tree).length > 0) options.tree = conv.tree;
-};
-var convertTable = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const dropped = [];
-  const tail = keys.title === void 0 ? void 0 : titleTailOf(text2);
-  const { kind, flags, features } = readTableArgs(args, { tail, dropped });
-  const options = kind === "default" ? {} : { kind };
-  const conv = {
-    dropped,
-    enabled: enabledOf(kind, features),
-    columns: {},
-    header: {},
-    colors: [],
-    atColors: [],
-    tree: {}
-  };
-  for (const [key, value] of Object.entries(keys)) {
-    if (Object.hasOwn(TABLE_KEY_READERS, key)) {
-      TABLE_KEY_READERS[key]?.(conv, { key, value });
-    } else {
-      dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  dropOrphanTree(conv);
-  dropColumnFeatures(features, conv.columns);
-  assembleTable(options, { conv, features });
-  const converted = { options, dropped };
-  collapseInto(converted, { flags, title: keys.title, scope: "\u8868" });
-  return converted;
-};
-var convertCollapseRange = (text2, withGroup) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const dropped = [];
-  const options = {};
-  const flags = args.filter((arg) => arg === "closed" || arg === "open");
-  const tail = keys.title === void 0 ? void 0 : titleTailOf(text2);
-  for (const arg of args.filter((arg2) => arg2 !== "closed" && arg2 !== "open")) {
-    dropped.push(droppedArg(arg, tail));
-  }
-  for (const [key, value] of Object.entries(keys)) {
-    if (withGroup && key === "group") {
-      readGroupKey({ options, dropped }, value);
-    } else if (key !== "title") {
-      dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  const converted = { options, dropped };
-  collapseInto(converted, { flags, title: keys.title, scope: "\u7BC4\u56F2" });
-  return converted;
-};
-var readGroupKey = (converted, value) => {
-  if (value === "") {
-    converted.dropped.push({ text: "group=", reason: "\u7D44\u306E\u540D\u524D\u304C\u3042\u308A\u307E\u305B\u3093" });
-  } else {
-    converted.options.group = value;
-  }
-};
-var readCodeArg = (converted, context) => {
-  const { arg, tail } = context;
-  if (arg === "lines") converted.options.lines = {};
-  else if (arg === "wrap") converted.options.wrap = true;
-  else converted.dropped.push(droppedArg(arg, tail));
-};
-var readCodeKey = (converted, entry) => {
-  const { key, value } = entry;
-  if (key === "highlight" || key === "fold") {
-    const ranges = rangesOf(key, value, converted.dropped);
-    if (ranges.length > 0) converted.options[key] = ranges;
-  } else if (key === "wrap") {
-    converted.dropped.push({
-      text: `wrap=${value}`,
-      reason: "wrap \u306F\u5024\u3092\u6301\u3061\u307E\u305B\u3093"
-    });
-  } else if (key !== "title") {
-    converted.dropped.push(unknownWord(`${key}=`));
-  }
-};
-var convertCode = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const converted = { options: {}, dropped: [] };
-  const tail = keys.title === void 0 ? void 0 : titleTailOf(text2);
-  if (keys.title === "") {
-    converted.dropped.push({ text: "title=", reason: "\u30BF\u30A4\u30C8\u30EB\u304C\u3042\u308A\u307E\u305B\u3093" });
-  } else if (keys.title !== void 0) {
-    converted.options.title = keys.title;
-  }
-  for (const arg of args) readCodeArg(converted, { arg, tail });
-  for (const [key, value] of Object.entries(keys))
-    readCodeKey(converted, { key, value });
-  const ordered = {};
-  for (const key of ["title", "lines", "highlight", "fold", "wrap"]) {
-    if (converted.options[key] !== void 0)
-      ordered[key] = converted.options[key];
-  }
-  return { options: ordered, dropped: converted.dropped };
-};
-var readTreeOpenKey = (converted, entry) => {
-  const { key, value } = entry;
-  if (key === "open" && (value === "all" || /^[1-9]\d*$/.test(value))) {
-    converted.options.depth = value === "all" ? "all" : Number(value);
-  } else if (key === "open") {
-    converted.dropped.push({
-      text: `open=${value}`,
-      reason: "\u8A18\u8F09\u3067\u304D\u308B\u5024\u306F all \u3068\u968E\u5C64\u306E\u6570\u3067\u3059"
-    });
-  } else if (key === "wrap") {
-    converted.dropped.push({
-      text: `wrap=${value}`,
-      reason: "wrap \u306F\u5024\u3092\u6301\u3061\u307E\u305B\u3093"
-    });
-  } else {
-    converted.dropped.push(unknownWord(`${key}=`));
-  }
-};
-var convertTree = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const converted = { options: {}, dropped: [] };
-  for (const [key, value] of Object.entries(keys))
-    readTreeOpenKey(converted, { key, value });
-  for (const arg of args) {
-    if (arg === "wrap") converted.options.wrap = true;
-    else converted.dropped.push(unknownWord(arg));
-  }
-  return converted;
-};
-var readViewFilterKey = (conv, value) => {
-  for (const item of value.split(",")) {
-    const [name = "", type] = item.split(":");
-    if (type !== void 0 && !FILTER_KINDS.includes(type)) {
-      conv.dropped.push({
-        text: `filter=${item}`,
-        reason: `\u7D5E\u308A\u8FBC\u307F\u306E\u7A2E\u985E ${type} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093`
-      });
-      continue;
-    }
-    conv.columns[name] = { filter: type === void 0 ? {} : { type } };
-  }
-};
-var VIEW_KEY_READERS = {
-  group: (conv, value) => {
-    conv.board.group = { column: value };
-  },
-  default: (conv, value) => {
-    if (value === "board" || value === "table") conv.options.initial = value;
-    else
-      conv.dropped.push({
-        text: `default=${value}`,
-        reason: "\u8A18\u8F09\u3067\u304D\u308B\u5024\u306F board \u3068 table \u3067\u3059"
-      });
-  },
-  filter: readViewFilterKey,
-  icons: (conv, value) => {
-    const values = {};
-    for (const item of value.split(",")) {
-      const [cell = "", icon = ""] = item.split(":");
-      values[cell] = { icon };
-    }
-    conv.board.values = values;
-  }
-};
-var convertView = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const conv = {
-    options: {},
-    dropped: args.map(unknownWord),
-    board: {},
-    columns: {}
-  };
-  for (const [key, value] of Object.entries(keys)) {
-    if (Object.hasOwn(VIEW_KEY_READERS, key)) {
-      VIEW_KEY_READERS[key]?.(conv, value);
-    } else {
-      conv.dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  const { board, columns, options } = conv;
-  const ordered = {};
-  if (Object.keys(board).length > 0) {
-    ordered.board = {
-      ...board.group === void 0 ? {} : { group: board.group },
-      ...board.values === void 0 ? {} : { values: board.values }
-    };
-  }
-  if (options.initial !== void 0) ordered.initial = options.initial;
-  if (Object.keys(columns).length > 0) ordered.columns = columns;
-  return { options: ordered, dropped: conv.dropped };
-};
-var convertInclude = (text2) => {
-  const [target = "", ...extra] = text2.split(/\s+/).filter(Boolean);
-  const dropped = extra.map(unknownWord);
-  const [path = "", anchor] = target.split("#");
-  const options = { path };
-  if (anchor !== void 0 && anchor !== "") {
-    const lines = /^L(\d+)-L(\d+)$/.exec(anchor);
-    if (lines && !/\.md$/i.test(path)) {
-      options.lines = { from: Number(lines[1]), to: Number(lines[2]) };
-    } else {
-      options.heading = anchor;
-    }
-  }
-  return { options, dropped };
-};
-var convertLegacyArgs = (options) => {
-  const converted = convertByName(options);
-  const at = (item) => {
-    const index = options.text.indexOf(item.text.replace(/=$/, "="));
-    return index < 0 ? options.text.length : index;
-  };
-  return {
-    options: converted.options,
-    dropped: [...converted.dropped].sort((x, y) => at(x) - at(y))
-  };
-};
-var convertSection = (text2) => {
-  const [first] = parseMarkArgs(text2).args;
-  if (first === "closed" || first === "open") {
-    return { options: { open: first === "open" }, dropped: [] };
-  }
-  return {
-    options: {},
-    dropped: first === void 0 ? [] : [unknownWord(first)]
-  };
-};
-var convertWide = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  return {
-    options: args.includes("closed") ? { open: false } : {},
-    dropped: [
-      ...args.filter((arg) => arg !== "closed").map(unknownWord),
-      ...Object.keys(keys).map((key) => unknownWord(`${key}=`))
-    ]
-  };
-};
-var convertDetails = (text2) => {
-  const words = text2.trim().split(/\s+/).filter(Boolean);
-  const open = words.at(-1) === "open";
-  const title = (open ? words.slice(0, -1) : words).join(" ");
-  return {
-    options: {
-      ...title === "" ? {} : { title },
-      ...open ? { open: true } : {}
-    },
-    dropped: []
-  };
-};
-var convertFig = (text2) => {
-  const { args } = parseMarkArgs(text2);
-  return {
-    options: args[0] === void 0 ? {} : { id: args[0] },
-    dropped: args.slice(1).map(unknownWord)
-  };
-};
-var convertRowDetail = (text2) => {
-  const { args } = parseMarkArgs(text2);
-  const at = Number(args[0]);
-  if (Number.isInteger(at) && at >= 1) {
-    return { options: { at }, dropped: [] };
-  }
-  return {
-    options: {},
-    dropped: [
-      { text: args[0] ?? "", reason: "\u884C\u306E\u4F4D\u7F6E\u3092\u6570\u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093" }
-    ]
-  };
-};
-var convertGallery = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const dropped = args.map(unknownWord);
-  const options = {};
-  for (const [key, value] of Object.entries(keys)) {
-    const count = Number(value);
-    if (key !== "cols") {
-      dropped.push(unknownWord(`${key}=`));
-    } else if (Number.isInteger(count) && count >= 1 && count <= 6) {
-      options.columns = count;
-    } else {
-      dropped.push({
-        text: `cols=${value}`,
-        reason: "\u5217\u306E\u6570\u306F 1\u301C6 \u306E\u6574\u6570\u3067\u3059"
-      });
-    }
-  }
-  return { options, dropped };
-};
-var convertFeatures = (text2) => {
-  const options = {};
-  const dropped = [];
-  for (const arg of parseMarkArgs(text2).args) {
-    if (/^[+-][a-z]/.test(arg)) options[arg.slice(1)] = arg.startsWith("+");
-    else dropped.push(unknownWord(arg));
-  }
-  return { options, dropped };
-};
-var convertPage = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const options = {};
-  const dropped = args.map(unknownWord);
-  for (const [key, value] of Object.entries(keys)) {
-    const values = PAGE_VALUES[key];
-    if (values === void 0) {
-      dropped.push(unknownWord(`${key}=`));
-    } else if (!values.includes(value)) {
-      dropped.push({
-        text: `${key}=${value}`,
-        reason: `\u8A18\u8F09\u3067\u304D\u308B\u5024\u306F ${values.join("\u30FB")} \u3067\u3059`
-      });
-    } else {
-      options[key] = key === "toc" ? { mode: value } : value;
-    }
-  }
-  return { options, dropped };
-};
-var convertGlossary = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const options = {};
-  const dropped = args.map(unknownWord);
-  for (const [key, value] of Object.entries(keys)) {
-    if (["term", "meaning", "aliases", "avoid"].includes(key)) {
-      options[key] = { column: value };
-    } else {
-      dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  return { options, dropped };
-};
-var converters;
-var convertersOf = () => converters ??= {
-  table: convertTable,
-  tabs: (text2) => convertCollapseRange(text2, true),
-  steps: (text2) => convertCollapseRange(text2, false),
-  code: convertCode,
-  tree: convertTree,
-  view: convertView,
-  include: convertInclude,
-  section: convertSection,
-  wide: convertWide,
-  details: convertDetails,
-  fig: convertFig,
-  "row-detail": convertRowDetail,
-  gallery: convertGallery,
-  [FEATURES_MARK]: convertFeatures,
-  [PAGE_MARK]: convertPage,
-  glossary: convertGlossary
-};
-var convertByName = (options) => {
-  const { name, text: text2 } = options;
-  const table2 = convertersOf();
-  const convert = Object.hasOwn(table2, name) ? table2[name] : void 0;
-  return convert ? convert(text2) : { options: {}, dropped: [] };
-};
 
 // src/render/mark-options.ts
 var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -19529,7 +18861,7 @@ var markOptionNotes = (options) => {
     return [
       {
         kind: "legacy_mark",
-        message: options.isExtension ? `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u62E1\u5F35\u3068 libraries \u306E\u30DE\u30FC\u30AB\u30FC\u306F\u3001\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u5F15\u6570\u3067\u306F\u63CF\u304B\u306A\u3044\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u63CF\u304D\u307E\u305B\u3093\u3002mdmark upgrade \u306F\u66F8\u304D\u63DB\u3048\u305A\u306B\u79FB\u884C\u306E\u5831\u544A\u306B\u6319\u3052\u308B\u306E\u3067\u3001\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002mdmark upgrade \u3067\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u3059\u3002`
+        message: options.isExtension ? `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u62E1\u5F35\u3068 libraries \u306E\u30DE\u30FC\u30AB\u30FC\u306F\u3001\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u5F15\u6570\u3067\u306F\u63CF\u304B\u306A\u3044\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u63CF\u304D\u307E\u305B\u3093\u3002mdmark upgrade \u306F\u66F8\u304D\u63DB\u3048\u305A\u306B\u79FB\u884C\u306E\u5831\u544A\u306B\u6319\u3052\u308B\u306E\u3067\u3001\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u5F15\u6570\u3092\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002mdmark upgrade \u3067\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u3059\u3002`
       }
     ];
   }
@@ -19583,20 +18915,27 @@ var SYNTAX_MARKS = {
   map: "map",
   "map-data": "map"
 };
+var LEGACY_EXAMPLES = {
+  table: '<!-- table: {"kind": "data"} -->',
+  tabs: '<!-- tabs: {"group": "os"} -->',
+  steps: '<!-- steps: {"collapse": {"open": true}} -->',
+  tree: '<!-- tree: {"depth": 2} -->',
+  section: '<!-- section: {"open": false} -->',
+  "row-detail": '<!-- row-detail: {"at": 1} -->',
+  fig: '<!-- fig: {"id": "flow"} -->',
+  glossary: '<!-- glossary: {"term": {"column": "\u7528\u8A9E"}, "meaning": {"column": "\u610F\u5473"}} -->',
+  view: '<!-- view: {"board": {"group": {"column": "\u72B6\u614B"}}} -->',
+  code: '<!-- code: {"title": "app.ts"} -->',
+  gallery: '<!-- gallery: {"columns": 3} -->',
+  details: '<!-- details: {"title": "\u88DC\u8DB3"} -->',
+  include: '<!-- include: {"path": "a.md"} -->',
+  wide: '<!-- wide: {"open": false} -->',
+  features: '<!-- features: {"toc": false} -->',
+  page: '<!-- page: {"scheme": "dark"} -->'
+};
 var DIAGRAM_MARKS = ["flow", "sequence", "chart", "param", "er"];
 var MARK_TOKEN = "mdmark_mark";
-function parseMarkArgs(text2) {
-  const value = { args: [], keys: {} };
-  for (const part of text2.split(/\s+/).filter(Boolean)) {
-    const pair = /^([^\s=]+)=(.*)$/.exec(part);
-    if (pair?.[1] !== void 0) {
-      value.keys[pair[1]] = pair[2] ?? "";
-    } else {
-      value.args.push(part);
-    }
-  }
-  return value;
-}
+var REQUIRED_KEY_MARKS = /* @__PURE__ */ new Set(["include", "fig", "row-detail"]);
 var UNVALIDATED_MARKS = /* @__PURE__ */ new Set(["map", "map-data"]);
 function isEmbedMark(name, env) {
   return extensionFor(name) !== void 0 || env !== void 0 && Object.hasOwn(env.libraries, name);
@@ -19606,24 +18945,6 @@ function isOwnMark(name) {
 }
 function emptyMark(base2, source) {
   return { ...base2, options: {}, source, problems: [], unknownKeys: [] };
-}
-function legacyMark(base2, text2) {
-  const { name } = base2;
-  if (!isOwnMark(name) || UNVALIDATED_MARKS.has(name)) {
-    return emptyMark(base2, "legacy");
-  }
-  const converted = convertLegacyArgs({ name, text: text2 });
-  const checked = validateMarkOptions({ name, options: converted.options });
-  return {
-    ...base2,
-    options: checked.options,
-    source: "legacy",
-    problems: converted.dropped.map((item) => ({
-      path: item.text,
-      message: item.reason
-    })),
-    unknownKeys: []
-  };
 }
 function jsonMark(base2, options) {
   const { name } = base2;
@@ -19655,7 +18976,7 @@ function toMark(raw, parts) {
         problems: [{ path: "", message: args.message }]
       };
     case "legacy":
-      return legacyMark(base2, args.text);
+      return emptyMark(base2, "legacy");
     case "json":
       return jsonMark(base2, args.options);
     default:
@@ -19666,19 +18987,12 @@ function withLine(warning, line) {
   return { ...warning, ...line === void 0 ? {} : { line } };
 }
 function markProblemWarning(mark) {
+  if (mark.source === "legacy" && isOwnMark(mark.name) && !UNVALIDATED_MARKS.has(mark.name)) {
+    return legacySyntaxWarning(mark);
+  }
   const [first, ...others] = mark.problems;
   if (first === void 0) {
     return void 0;
-  }
-  if (mark.source === "legacy") {
-    return {
-      mark: mark.raw,
-      message: "\u306E\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u6307\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002",
-      items: mark.problems.map((problem) => ({
-        label: problem.path,
-        message: problem.message
-      }))
-    };
   }
   if (others.length === 0) {
     return { mark: mark.raw, message: first.message };
@@ -19721,11 +19035,20 @@ function notesOf(mark, env) {
     isExtension
   });
 }
+function legacySyntaxWarning(mark) {
+  const example = LEGACY_EXAMPLES[mark.name] ?? `<!-- ${mark.name} -->`;
+  return {
+    mark: mark.raw,
+    message: `\u306E\u5F15\u6570\u306F\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u305F\u3081\u3001\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002\`mdmark upgrade\` \u3067 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3078\u66F8\u304D\u63DB\u3048\u308B\u304B\u3001JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B: \`${example}\`\uFF09\u3002`,
+    legacySyntax: true
+  };
+}
 function legacyEmbedWarning(mark) {
   const example = mark.rest ? ` \`<!-- ${mark.name}: {"\u2026": "${mark.rest.replaceAll('"', "'").split(/\s+/)[0] ?? ""}"} -->\`` : "";
   return {
     mark: mark.raw,
-    message: `\u306E\u5F15\u6570\u306F JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B:${example}\uFF09\u3002\u62E1\u5F35 \`${mark.name}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002\`mdmark upgrade\` \u306E\u79FB\u884C\u306E\u5831\u544A\u3067\u3001\u8A18\u8F09\u3057\u76F4\u3059\u7B87\u6240\u3092\u78BA\u304B\u3081\u3089\u308C\u307E\u3059\u3002`
+    message: `\u306E\u5F15\u6570\u306F JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B:${example}\uFF09\u3002\u62E1\u5F35 \`${mark.name}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002\`mdmark upgrade\` \u306E\u79FB\u884C\u306E\u5831\u544A\u3067\u3001\u8A18\u8F09\u3057\u76F4\u3059\u7B87\u6240\u3092\u78BA\u304B\u3081\u3089\u308C\u307E\u3059\u3002`,
+    legacySyntax: true
   };
 }
 function replaceMarks(html, env, context) {
@@ -19993,6 +19316,9 @@ function takeSyntaxMark(state, block2) {
   if (line !== void 0) {
     recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
   }
+  if (mark.source === "legacy" && REQUIRED_KEY_MARKS.has(mark.name)) {
+    return true;
+  }
   token.type = MARK_TOKEN;
   token.meta = mark;
   token.content = "";
@@ -20089,7 +19415,12 @@ function plainMessage(warning) {
   ].join(" ");
 }
 function makeWarningToken(state, warning, source) {
-  const { kind = "syntax_warning", includeTarget, ...view } = warning;
+  const {
+    kind = "syntax_warning",
+    includeTarget,
+    legacySyntax,
+    ...view
+  } = warning;
   delete view.line;
   const line = warning.line ?? source?.map?.[0];
   const token = ownBlock(state, renderSyntaxWarning(view));
@@ -20097,7 +19428,8 @@ function makeWarningToken(state, warning, source) {
     kind,
     message: plainMessage(warning),
     ...line === void 0 ? {} : { line },
-    ...includeTarget ? { includeTarget } : {}
+    ...includeTarget ? { includeTarget } : {},
+    ...legacySyntax ? { legacySyntax } : {}
   };
   token.meta = { ...token.meta ?? {}, warning: meta };
   return token;
@@ -20173,6 +19505,16 @@ var parseCsv = (text2) => {
     endRow(reader);
   }
   return reader.rows;
+};
+
+// src/footnote/footnote.syntax.ts
+var DEF_OPEN = "mdmark_footnote_def_open";
+var DEF_CLOSE = "mdmark_footnote_def_close";
+var ANNOTATION_DEF_OPEN = "mdmark_annotation_def_open";
+var ANNOTATION_DEF_CLOSE = "mdmark_annotation_def_close";
+var DEFINITION_CLOSES = {
+  [DEF_OPEN]: DEF_CLOSE,
+  [ANNOTATION_DEF_OPEN]: ANNOTATION_DEF_CLOSE
 };
 
 // src/footnote/annotations.syntax.ts
@@ -21937,6 +21279,20 @@ var renderRowDetail = (options) => {
     )
   };
 };
+
+// src/shared/colors.logic.ts
+var COLOR_NAMES = [
+  "blue",
+  "red",
+  "green",
+  "yellow",
+  "orange",
+  "purple",
+  "gray"
+];
+function isColorName(value) {
+  return COLOR_NAMES.includes(value);
+}
 
 // src/inline/badge.syntax.ts
 function splitBadgeColor(text2) {
@@ -24525,7 +23881,7 @@ var rowLines = (options) => {
 var ROW_TOGGLE_TEXT = "[ \u25B8 ] ";
 var hasInline = (cell, context) => context.parts.inline && splitInlineMarks(cell).some((segment) => segment.kind !== "text");
 var cellText = (cell, context) => context.parts.inline ? inlinePlainText(splitInlineMarks(cell)) : cell;
-var renderTable2 = (block2, context) => {
+var renderTable = (block2, context) => {
   const table2 = block2.table;
   const { Box, Text: Text3 } = context.elements;
   if (table2 === void 0) {
@@ -24802,7 +24158,7 @@ var renderBlock = (options) => {
   const { Box, Text: Text3 } = context.elements;
   switch (block2.kind) {
     case "table":
-      return renderTable2(block2, context);
+      return renderTable(block2, context);
     case "heading": {
       const text2 = block2.heading?.text ?? "";
       const props = {

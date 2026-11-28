@@ -23,6 +23,8 @@ export type SyntaxWarning = {
     line?: number;
     /** include のマーカーの取り込み先が無い警告か（`mdmark check --text`・`--file` が除く） */
     includeTarget?: boolean;
+    /** 今の書き方のマーカーの記載の警告か（`mdmark check --text`・`--file` が `legacy_mark` と別のずれに数えないように除く） */
+    legacySyntax?: boolean;
 };
 /** トークンの `meta.warning` に入れる、集める警告の種類・文・マーカーの行 */
 export type WarningMeta = {
@@ -30,6 +32,7 @@ export type WarningMeta = {
     message: string;
     line?: number;
     includeTarget?: boolean;
+    legacySyntax?: boolean;
 };
 /** 記載の警告の HTML にマーカーを掛けて `html_block` にし、`index` の位置に差し込む。`warning.source` は警告の元になったマーカーのトークン（範囲なら開きのマーカー）で、その行を警告の場所にする */
 export declare function pushWarning(state: StateCore, index: number, warning: SyntaxWarning & {
@@ -44,6 +47,8 @@ export type CollectedWarning = {
     message: string;
     /** include のマーカーの取り込み先が無い警告か */
     includeTarget?: boolean;
+    /** 今の書き方のマーカーの記載の警告か */
+    legacySyntax?: boolean;
 };
 /** コアルール（最後に走る）: `meta.warning`（埋め込んだ HTML の範囲は `meta.warnings`）を持つトークンごとに、警告の元の行を 1 からの行番号にして `env.warnings` に集める */
 export declare function collectWarningsRule(state: StateCore): void;

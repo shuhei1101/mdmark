@@ -15,7 +15,7 @@ export declare const MARK_TOKEN = "mdmark_mark";
 export type Mark = {
     /** マーカーの名前 */
     name: string;
-    /** 引数の JSON のオブジェクト。今の書き方の引数は同じオブジェクトにしたもの。引数が無い・読めないときは `{}` */
+    /** 引数の JSON のオブジェクト。引数が無い・今の書き方・読めないときは `{}` */
     options: MarkOptions;
     /** 引数の記載方法 */
     source: "none" | "json" | "legacy" | "invalid";
@@ -30,15 +30,6 @@ export type Mark = {
     /** マーカーの引数の文字（コロンの後ろ）。map の範囲が読む */
     rest?: string;
 };
-/** 今の書き方の引数を判別した値 */
-export type LegacyMarkArgs = {
-    /** `キー=値` でない引数を記載した順に */
-    args: string[];
-    /** `キー=値` の引数。同じキーは後に記載した値 */
-    keys: Record<string, string>;
-};
-/** 今の書き方の引数の文字を空白で区切り、`キー=値` を `keys`、それ以外を記載した順に `args` に入れる */
-export declare function parseMarkArgs(text: string): LegacyMarkArgs;
 /** マーカーを取得し、`features` は設定を環境へ追加し、`page` は文書の先頭なら環境へ追加し、対応表と拡張の名前はマーカーの場所の要素にし、記法のマーカーはマーカーのトークンにし、それ以外は取り除く。引数の誤りは記載の警告にしてマーカーの前に差し込み、注記を記録する */
 export declare function takeMarks(state: StateCore): void;
 /** `takeMarks` の後に、設定の `features` に文書の `features` のマーカーを重ねて `env.features` に入れる */

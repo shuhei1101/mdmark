@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.29eb084";
+  return "v0.15.0+develop.a40388d";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -66793,7 +66793,6 @@ var PACKET_SHAPES = [
 ];
 
 // src/table/table.logic.ts
-var FILTER_KINDS = ["select", "text", "date"];
 function parseNumberCell(text2) {
   const normalized = text2.replaceAll(",", "").trim();
   if (normalized === "" || !Number.isFinite(Number(normalized))) {
@@ -73445,7 +73444,12 @@ function plainMessage(warning) {
   ].join(" ");
 }
 function makeWarningToken(state, warning, source) {
-  const { kind = "syntax_warning", includeTarget, ...view } = warning;
+  const {
+    kind = "syntax_warning",
+    includeTarget,
+    legacySyntax,
+    ...view
+  } = warning;
   delete view.line;
   const line = warning.line ?? source?.map?.[0];
   const token = ownBlock(state, renderSyntaxWarning(view));
@@ -73453,7 +73457,8 @@ function makeWarningToken(state, warning, source) {
     kind,
     message: plainMessage(warning),
     ...line === void 0 ? {} : { line },
-    ...includeTarget ? { includeTarget } : {}
+    ...includeTarget ? { includeTarget } : {},
+    ...legacySyntax ? { legacySyntax } : {}
   };
   token.meta = { ...token.meta ?? {}, warning: meta2 };
   return token;
@@ -73488,7 +73493,8 @@ function collectWarningsRule(state) {
         line: warningLine(state.tokens, index, meta2) + 1,
         kind: meta2.kind,
         message: meta2.message,
-        ...meta2.includeTarget ? { includeTarget: true } : {}
+        ...meta2.includeTarget ? { includeTarget: true } : {},
+        ...meta2.legacySyntax ? { legacySyntax: true } : {}
       });
     }
   });
@@ -73520,32 +73526,3383 @@ function unclosedWarning(mark) {
   };
 }
 
-// src/shared/collapse.logic.ts
-function titleTailOf(text2) {
-  const tail = /(?:^|\s)title=\S*\s+(\S+)/.exec(text2)?.[1];
-  return tail === void 0 || tail.includes("=") ? void 0 : tail;
-}
-function readCollapse(options) {
-  const collapse = options.collapse;
-  if (collapse === void 0) {
-    return { collapse: "none" };
+// src/render/mark-options.ts
+var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var jsonErrorIndex = (text2) => {
+  let index = 0;
+  const fail = (at) => {
+    throw at;
+  };
+  const skip = () => {
+    while (/\s/.test(text2[index] ?? "")) {
+      index++;
+    }
+  };
+  const literal3 = (word) => {
+    for (const char of word) {
+      if (text2[index] !== char) {
+        fail(index);
+      }
+      index++;
+    }
+  };
+  const string4 = () => {
+    index++;
+    while (index < text2.length && text2[index] !== '"') {
+      index += text2[index] === "\\" ? 2 : 1;
+    }
+    if (index >= text2.length) {
+      fail(text2.length);
+    }
+    index++;
+  };
+  const number4 = () => {
+    const match = /^-?\d+(\.\d+)?([eE][+-]?\d+)?/.exec(text2.slice(index));
+    if (!match) {
+      fail(index);
+    }
+    index += match?.[0].length ?? 0;
+  };
+  const value = () => {
+    skip();
+    const char = text2[index];
+    if (char === "{") {
+      container("}", true);
+    } else if (char === "[") {
+      container("]", false);
+    } else if (char === '"') {
+      string4();
+    } else if (char === "t") {
+      literal3("true");
+    } else if (char === "f") {
+      literal3("false");
+    } else if (char === "n") {
+      literal3("null");
+    } else {
+      number4();
+    }
+  };
+  const container = (close, keyed) => {
+    index++;
+    skip();
+    if (text2[index] === close) {
+      index++;
+      return;
+    }
+    for (; ; ) {
+      skip();
+      if (keyed) {
+        if (text2[index] !== '"') {
+          fail(index);
+        }
+        string4();
+        skip();
+        if (text2[index] !== ":") {
+          fail(index);
+        }
+        index++;
+      }
+      value();
+      skip();
+      if (text2[index] === ",") {
+        index++;
+        continue;
+      }
+      if (text2[index] === close) {
+        index++;
+        return;
+      }
+      fail(index);
+    }
+  };
+  try {
+    value();
+    skip();
+    return index < text2.length ? index : text2.length;
+  } catch (at) {
+    return typeof at === "number" ? Math.min(at, text2.length) : text2.length;
   }
-  const title = typeof collapse.title === "string" && collapse.title !== "" ? collapse.title : void 0;
-  return { collapse: collapse.open === true ? "open" : "closed", title };
+};
+var isUnquotedValue = (text2, position) => {
+  const before = text2.slice(0, position).trimEnd();
+  const char = text2[position] ?? "";
+  return (before.endsWith(":") || before.endsWith(",") || before.endsWith("[")) && !/["\d{[\]tfn-]/.test(char);
+};
+var hasUnclosedString = (text2) => {
+  let quotes = 0;
+  for (let index = 0; index < text2.length; index++) {
+    if (text2[index] === "\\") {
+      index++;
+      continue;
+    }
+    if (text2[index] === '"') {
+      quotes++;
+    }
+  }
+  return quotes % 2 === 1;
+};
+var jsonErrorMessage = (options) => {
+  const { text: text2 } = options;
+  if (hasUnclosedString(text2)) {
+    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u6587\u5B57\u306E\u5024\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306B `-->` \u3092\u8A18\u8F09\u3059\u308B\u3068\u3001\u30B3\u30E1\u30F3\u30C8\u304C\u305D\u3053\u3067\u9589\u3058\u307E\u3059\u3002`>` \u3092 `\\u003e` \u306B\u3057\u305F `--\\u003e` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
+  }
+  const position = jsonErrorIndex(text2);
+  if (position >= text2.length) {
+    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002`{` \u3068 `}` \u306E\u5BFE\u5FDC\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
+  }
+  const char = text2[position] ?? "";
+  const where = `${position + 1} \u6587\u5B57\u76EE\u306E \`${char}\``;
+  if (isUnquotedValue(text2, position)) {
+    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u3067\u3001\u5024\u306E\u6587\u5B57\u3092 \`"\` \u3067\u56F2\u3093\u3067\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306E\u6587\u5B57\u306F \`"\` \u3067\u56F2\u3093\u3067\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+  }
+  if (char === "}" || char === "]") {
+    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u306E\u524D\u306B\u3001\u4F59\u5206\u306A \`,\` \u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u6700\u5F8C\u306E\u5024\u306E\u5F8C\u308D\u306E \`,\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+  }
+  return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where}\uFF09\u3002JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306E\u8A18\u8F09\u65B9\u6CD5\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+};
+var readMarkArgs = (text2) => {
+  const trimmed = text2.trim();
+  if (trimmed === "") {
+    return { kind: "none" };
+  }
+  if (!trimmed.startsWith("{")) {
+    return { kind: "legacy", text: trimmed };
+  }
+  let value;
+  try {
+    value = JSON.parse(trimmed);
+  } catch (error2) {
+    return {
+      kind: "invalid",
+      message: jsonErrorMessage({ text: trimmed, error: error2 })
+    };
+  }
+  if (!isMarkOptions(value)) {
+    return {
+      kind: "invalid",
+      message: "\u306E\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\u3002`{` \u3068 `}` \u3067\u56F2\u3093\u3060\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002"
+    };
+  }
+  return { kind: "json", options: value };
+};
+
+// schemas/marks/code.schema.json
+var code_schema_default = {
+  $id: "code.schema.json",
+  type: "object",
+  properties: {
+    title: {
+      type: "string"
+    },
+    lines: {
+      type: "object",
+      properties: {
+        start: {
+          type: "integer",
+          minimum: 0
+        }
+      },
+      additionalProperties: false
+    },
+    highlight: {
+      type: "array",
+      items: {
+        anyOf: [
+          {
+            type: "integer",
+            minimum: 1
+          },
+          {
+            $ref: "common.schema.json#/$defs/line_range"
+          }
+        ]
+      }
+    },
+    fold: {
+      type: "array",
+      items: {
+        anyOf: [
+          {
+            type: "integer",
+            minimum: 1
+          },
+          {
+            $ref: "common.schema.json#/$defs/line_range"
+          }
+        ]
+      }
+    },
+    wrap: {
+      type: "boolean"
+    },
+    tree_warning: {
+      type: "boolean"
+    },
+    raw: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/common.schema.json
+var common_schema_default = {
+  $id: "common.schema.json",
+  $defs: {
+    collapse: {
+      type: "object",
+      properties: {
+        open: {
+          type: "boolean"
+        },
+        title: {
+          type: "string"
+        }
+      },
+      additionalProperties: false
+    },
+    line_range: {
+      type: "object",
+      properties: {
+        from: {
+          type: "integer",
+          minimum: 1
+        },
+        to: {
+          type: "integer",
+          minimum: 1
+        }
+      },
+      required: ["from"],
+      additionalProperties: false
+    },
+    column_ref: {
+      type: "object",
+      properties: {
+        column: {
+          type: "string",
+          minLength: 1
+        }
+      },
+      required: ["column"],
+      additionalProperties: false
+    },
+    feature: {
+      type: "object",
+      properties: {
+        enabled: {
+          type: "boolean"
+        }
+      },
+      additionalProperties: false
+    }
+  }
+};
+
+// schemas/marks/details.schema.json
+var details_schema_default = {
+  $id: "details.schema.json",
+  type: "object",
+  properties: {
+    title: {
+      type: "string"
+    },
+    open: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/features.schema.json
+var features_schema_default = {
+  $id: "features.schema.json",
+  type: "object",
+  properties: {},
+  additionalProperties: {
+    type: "boolean"
+  }
+};
+
+// schemas/marks/fig.schema.json
+var fig_schema_default = {
+  $id: "fig.schema.json",
+  type: "object",
+  properties: {
+    id: {
+      type: "string"
+    }
+  },
+  additionalProperties: false,
+  required: ["id"]
+};
+
+// schemas/marks/gallery.schema.json
+var gallery_schema_default = {
+  $id: "gallery.schema.json",
+  type: "object",
+  properties: {
+    columns: {
+      type: "integer",
+      minimum: 1,
+      maximum: 6
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/glossary.schema.json
+var glossary_schema_default = {
+  $id: "glossary.schema.json",
+  type: "object",
+  properties: {
+    term: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    meaning: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    aliases: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    avoid: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    alias_row: {
+      type: "string",
+      minLength: 1
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/include.schema.json
+var include_schema_default = {
+  $id: "include.schema.json",
+  type: "object",
+  properties: {
+    path: {
+      type: "string"
+    },
+    heading: {
+      type: "string"
+    },
+    lines: {
+      $ref: "common.schema.json#/$defs/line_range"
+    }
+  },
+  additionalProperties: false,
+  required: ["path"]
+};
+
+// schemas/marks/page.schema.json
+var page_schema_default = {
+  $id: "page.schema.json",
+  type: "object",
+  properties: {
+    scheme: {
+      type: "string",
+      enum: ["light", "dark", "auto"]
+    },
+    theme: {
+      type: "string",
+      enum: ["dev-swiss", "theme-paper", "theme-slate", "theme-contrast"]
+    },
+    toc: {
+      type: "object",
+      properties: {
+        mode: {
+          type: "string",
+          enum: ["hover", "fixed"]
+        }
+      },
+      additionalProperties: false
+    },
+    media: {
+      type: "object",
+      properties: {
+        width: {
+          type: "string",
+          pattern: "^(?:100|[1-9][0-9]?)%$",
+          examples: ["80%"]
+        }
+      },
+      additionalProperties: false
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/row-detail.schema.json
+var row_detail_schema_default = {
+  $id: "row-detail.schema.json",
+  type: "object",
+  properties: {
+    at: {
+      type: "integer",
+      minimum: 1
+    }
+  },
+  additionalProperties: false,
+  required: ["at"]
+};
+
+// schemas/marks/section.schema.json
+var section_schema_default = {
+  $id: "section.schema.json",
+  type: "object",
+  properties: {
+    open: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/steps.schema.json
+var steps_schema_default = {
+  $id: "steps.schema.json",
+  type: "object",
+  properties: {
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/table.schema.json
+var table_schema_default = {
+  $id: "table.schema.json",
+  type: "object",
+  properties: {
+    kind: {
+      type: "string",
+      enum: ["data", "plain"]
+    },
+    features: {
+      type: "object",
+      properties: {
+        sort: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        pin: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        filter: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        resize: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        count: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        columns: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        reorder: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        total: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        copy: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        rowlink: {
+          $ref: "common.schema.json#/$defs/feature"
+        }
+      },
+      additionalProperties: false
+    },
+    columns: {
+      type: "object",
+      properties: {},
+      additionalProperties: {
+        type: "object",
+        properties: {
+          filter: {
+            type: "object",
+            properties: {
+              type: {
+                type: "string",
+                enum: ["select", "text", "date"]
+              }
+            },
+            additionalProperties: false
+          },
+          hidden: {
+            type: "boolean"
+          },
+          pinned: {
+            type: "boolean"
+          },
+          sort: {
+            type: "boolean"
+          },
+          total: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                calc: {
+                  type: "string",
+                  enum: ["sum", "avg", "count"]
+                }
+              },
+              additionalProperties: false,
+              required: ["calc"]
+            }
+          },
+          width: {
+            type: "object",
+            properties: {
+              mode: {
+                type: "string",
+                enum: ["auto", "nowrap"]
+              },
+              min: {
+                type: "number",
+                minimum: 0
+              },
+              max: {
+                type: "number",
+                minimum: 0
+              }
+            },
+            additionalProperties: false
+          },
+          format: {
+            type: "object",
+            properties: {
+              type: {
+                type: "string",
+                enum: ["check"]
+              }
+            },
+            additionalProperties: false,
+            required: ["type"]
+          },
+          highlight: {
+            type: "object",
+            properties: {
+              color: {
+                type: "string",
+                enum: [
+                  "blue",
+                  "red",
+                  "green",
+                  "yellow",
+                  "orange",
+                  "purple",
+                  "gray"
+                ]
+              }
+            },
+            additionalProperties: false
+          }
+        },
+        additionalProperties: false
+      }
+    },
+    header: {
+      type: "object",
+      properties: {
+        rows: {
+          type: "integer",
+          minimum: 1
+        },
+        columns: {
+          type: "integer",
+          minimum: 0
+        }
+      },
+      additionalProperties: false
+    },
+    rows: {
+      type: "object",
+      properties: {
+        colors: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              column: {
+                type: "string"
+              },
+              value: {
+                type: "string"
+              },
+              at: {
+                anyOf: [
+                  {
+                    type: "integer",
+                    minimum: 1
+                  },
+                  {
+                    $ref: "common.schema.json#/$defs/line_range"
+                  }
+                ]
+              },
+              color: {
+                type: "string",
+                enum: [
+                  "blue",
+                  "red",
+                  "green",
+                  "yellow",
+                  "orange",
+                  "purple",
+                  "gray"
+                ]
+              }
+            },
+            additionalProperties: false,
+            required: ["color"]
+          }
+        }
+      },
+      additionalProperties: false
+    },
+    tree: {
+      type: "object",
+      properties: {
+        key: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        type: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        required: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        default: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        example: {
+          type: "object",
+          properties: {
+            heading: {
+              type: "string"
+            }
+          },
+          additionalProperties: false,
+          required: ["heading"]
+        }
+      },
+      additionalProperties: false,
+      required: ["key"]
+    },
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/tabs.schema.json
+var tabs_schema_default = {
+  $id: "tabs.schema.json",
+  type: "object",
+  properties: {
+    group: {
+      type: "string",
+      minLength: 1
+    },
+    wrap: {
+      type: "boolean"
+    },
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/tree.schema.json
+var tree_schema_default = {
+  $id: "tree.schema.json",
+  type: "object",
+  properties: {
+    depth: {
+      anyOf: [
+        {
+          type: "string",
+          enum: ["all"]
+        },
+        {
+          type: "integer",
+          minimum: 1
+        }
+      ]
+    },
+    wrap: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/view.schema.json
+var view_schema_default = {
+  $id: "view.schema.json",
+  type: "object",
+  properties: {
+    board: {
+      type: "object",
+      properties: {
+        group: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        values: {
+          type: "object",
+          properties: {},
+          additionalProperties: {
+            type: "object",
+            properties: {
+              icon: {
+                type: "string",
+                enum: [
+                  "circle-dashed",
+                  "circle-dot",
+                  "circle-pause",
+                  "circle-check",
+                  "circle-x",
+                  "circle",
+                  "inbox",
+                  "archive",
+                  "clock",
+                  "flag",
+                  "star",
+                  "bug",
+                  "eye",
+                  "lock",
+                  "zap",
+                  "ban"
+                ]
+              }
+            },
+            additionalProperties: false
+          }
+        }
+      },
+      additionalProperties: false,
+      required: ["group"]
+    },
+    initial: {
+      type: "string",
+      enum: ["board", "table"]
+    },
+    columns: {
+      type: "object",
+      properties: {},
+      additionalProperties: {
+        type: "object",
+        properties: {
+          filter: {
+            type: "object",
+            properties: {
+              type: {
+                type: "string",
+                enum: ["select", "text", "date"]
+              }
+            },
+            additionalProperties: false
+          },
+          sort: {
+            type: "boolean"
+          }
+        },
+        additionalProperties: false
+      }
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/wide.schema.json
+var wide_schema_default = {
+  $id: "wide.schema.json",
+  type: "object",
+  properties: {
+    open: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// src/render/mark-schema.ts
+var withCommon = (schema) => ({
+  ...schema,
+  $defs: common_schema_default.$defs ?? {}
+});
+var MARK_SCHEMAS = {
+  code: withCommon(code_schema_default),
+  details: withCommon(details_schema_default),
+  features: withCommon(features_schema_default),
+  fig: withCommon(fig_schema_default),
+  gallery: withCommon(gallery_schema_default),
+  glossary: withCommon(glossary_schema_default),
+  include: withCommon(include_schema_default),
+  page: withCommon(page_schema_default),
+  "row-detail": withCommon(row_detail_schema_default),
+  section: withCommon(section_schema_default),
+  steps: withCommon(steps_schema_default),
+  table: withCommon(table_schema_default),
+  tabs: withCommon(tabs_schema_default),
+  tree: withCommon(tree_schema_default),
+  view: withCommon(view_schema_default),
+  wide: withCommon(wide_schema_default)
+};
+var REMOVED = /* @__PURE__ */ Symbol("removed");
+var resolve3 = (node2, root2) => {
+  if (node2.$ref === void 0) {
+    return node2;
+  }
+  const name = node2.$ref.replace(/^.*#\/\$defs\//, "");
+  const target = root2.$defs?.[name];
+  if (target === void 0) {
+    throw new Error(
+      `\u30DE\u30FC\u30AB\u30FC\u306E JSON Schema \u306E $ref \u3092\u89E3\u3051\u307E\u305B\u3093: ${node2.$ref}`
+    );
+  }
+  return resolve3(target, root2);
+};
+var childPath = (path, key) => typeof key === "number" ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`;
+var show = (value) => JSON.stringify(value);
+var showChoice = (value) => typeof value === "string" ? value : JSON.stringify(value);
+var DECIDING_KEYS = {
+  filter: ["type"]
+};
+var exampleObject = (resolved, root2) => {
+  const [first] = Object.entries(resolved.properties ?? {});
+  return first ? { [first[0]]: exampleOf(first[1], root2) } : {};
+};
+var exampleOfType = (resolved, root2) => {
+  switch (resolved.type) {
+    case "object":
+      return exampleObject(resolved, root2);
+    case "array":
+      return resolved.items ? [exampleOf(resolved.items, root2)] : [];
+    case "string":
+      return "\u6587\u5B57";
+    case "integer":
+    case "number":
+      return Math.max(resolved.minimum ?? 1, 1);
+    case "boolean":
+      return false;
+    default:
+      return null;
+  }
+};
+var exampleOf = (node2, root2) => {
+  const resolved = resolve3(node2, root2);
+  if (resolved.anyOf?.[0]) {
+    return exampleOf(resolved.anyOf[0], root2);
+  }
+  if (resolved.enum?.[0] !== void 0) {
+    return resolved.enum[0];
+  }
+  if (resolved.examples?.[0] !== void 0) {
+    return resolved.examples[0];
+  }
+  return exampleOfType(resolved, root2);
+};
+var expectedInteger = (resolved) => {
+  const { minimum, maximum } = resolved;
+  if (minimum !== void 0 && maximum !== void 0) {
+    return `${minimum}\u301C${maximum} \u306E\u6574\u6570`;
+  }
+  return minimum !== void 0 ? `${minimum} \u4EE5\u4E0A\u306E\u6574\u6570` : "\u6574\u6570";
+};
+var expectedObject = (resolved) => {
+  const keys = Object.keys(resolved.properties ?? {});
+  return keys.length > 0 ? `${keys.map((key) => `\`${key}\``).join("\u30FB")} \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8` : "\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8";
+};
+var expectedString = (resolved) => {
+  if (resolved.pattern !== void 0 && resolved.examples?.[0] !== void 0) {
+    return `\`${showChoice(resolved.examples[0])}\` \u306E\u66F8\u5F0F\u306E\u6587\u5B57`;
+  }
+  return resolved.minLength !== void 0 && resolved.minLength > 0 ? `${resolved.minLength} \u6587\u5B57\u4EE5\u4E0A\u306E\u6587\u5B57` : "\u6587\u5B57";
+};
+var expectedOfType = (resolved) => {
+  switch (resolved.type) {
+    case "object":
+      return expectedObject(resolved);
+    case "array":
+      return "\u914D\u5217";
+    case "string":
+      return expectedString(resolved);
+    case "integer":
+      return expectedInteger(resolved);
+    case "number":
+      return resolved.minimum !== void 0 ? `${resolved.minimum} \u4EE5\u4E0A\u306E\u6570` : "\u6570";
+    case "boolean":
+      return "`true` \u304B `false`";
+    default:
+      return "\u5024";
+  }
+};
+var expectedOf = (node2, root2) => {
+  const resolved = resolve3(node2, root2);
+  if (resolved.anyOf) {
+    return resolved.anyOf.map((item) => expectedOf(item, root2)).join("\u304B\u3001");
+  }
+  if (resolved.enum) {
+    return `${resolved.enum.map((value) => `\`${show(value)}\``).join("\u30FB")} \u306E\u3069\u308C\u304B`;
+  }
+  return expectedOfType(resolved);
+};
+var matchesType2 = (type, value) => {
+  switch (type) {
+    case void 0:
+      return true;
+    case "object":
+      return isMarkOptions(value);
+    case "array":
+      return Array.isArray(value);
+    case "integer":
+      return Number.isInteger(value);
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "string":
+      return typeof value === "string";
+    case "boolean":
+      return typeof value === "boolean";
+    default:
+      return false;
+  }
+};
+var mismatchMessage = (node2, at) => {
+  const { root: root2, value, path } = at;
+  const resolved = resolve3(node2, root2);
+  if (resolved.enum && matchesType2(resolved.type, value)) {
+    const values = resolved.enum.map((item) => `\`${showChoice(item)}\``).join("\u30FB");
+    return `\u306E \`${path}\` \u306E \`${showChoice(value)}\` \u306F\u9078\u3079\u308B\u5024\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u9078\u3079\u308B\u5024\u306F ${values} \u3067\u3059\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+  }
+  return `\u306E \`${path}\` \u306B\u306F ${expectedOf(node2, root2)} \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B \`${show(exampleOf(node2, root2))}\`\uFF09\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+};
+var invalidResult = (node2, at) => ({
+  value: REMOVED,
+  problems: [{ path: at.path, message: mismatchMessage(node2, at) }],
+  unknownKeys: []
+});
+var outOfRange2 = (resolved, value) => {
+  if (typeof value === "number") {
+    return resolved.minimum !== void 0 && value < resolved.minimum || resolved.maximum !== void 0 && value > resolved.maximum;
+  }
+  return typeof value === "string" && (resolved.minLength !== void 0 && value.length < resolved.minLength || resolved.pattern !== void 0 && !new RegExp(resolved.pattern, "u").test(value));
+};
+var violates = (resolved, value) => !matchesType2(resolved.type, value) || resolved.enum !== void 0 && !resolved.enum.includes(value) || resolved.const !== void 0 && resolved.const !== value || outOfRange2(resolved, value);
+var checkAnyOf = (node2, context) => {
+  for (const alternative of context.alternatives) {
+    const result = check(alternative, context.at);
+    if (result.value !== REMOVED && result.problems.length === 0) {
+      return result;
+    }
+  }
+  return invalidResult(node2, context.at);
+};
+var check = (node2, at) => {
+  const { root: root2, value, path } = at;
+  const resolved = resolve3(node2, root2);
+  if (resolved.anyOf) {
+    return checkAnyOf(node2, { alternatives: resolved.anyOf, at });
+  }
+  if (violates(resolved, value)) {
+    return invalidResult(node2, at);
+  }
+  if (Array.isArray(value)) {
+    return checkArray(resolved, { root: root2, value, path });
+  }
+  if (isMarkOptions(value) && resolved.type === "object") {
+    return checkObject(resolved, { root: root2, value, path });
+  }
+  return { value, problems: [], unknownKeys: [] };
+};
+var checkArray = (node2, at) => {
+  const { root: root2, value, path } = at;
+  const out = [];
+  const problems = [];
+  const unknownKeys = [];
+  value.forEach((item, index) => {
+    const result = node2.items ? check(node2.items, { root: root2, value: item, path: childPath(path, index) }) : { value: item, problems: [], unknownKeys: [] };
+    problems.push(...result.problems);
+    unknownKeys.push(...result.unknownKeys);
+    if (result.value !== REMOVED) {
+      out.push(result.value);
+    }
+  });
+  return { value: out, problems, unknownKeys };
+};
+var propertySchemaOf = (node2, key) => node2.properties?.[key] ?? (typeof node2.additionalProperties === "object" ? node2.additionalProperties : void 0);
+var checkProperties = (node2, at) => {
+  const { root: root2, value, path } = at;
+  const out = {};
+  const problems = [];
+  const unknownKeys = [];
+  const removed = /* @__PURE__ */ new Set();
+  for (const [key, child] of Object.entries(value)) {
+    const schema = propertySchemaOf(node2, key);
+    if (schema === void 0) {
+      unknownKeys.push(childPath(path, key));
+      continue;
+    }
+    const result = check(schema, {
+      root: root2,
+      value: child,
+      path: childPath(path, key)
+    });
+    problems.push(...result.problems);
+    unknownKeys.push(...result.unknownKeys);
+    if (result.value === REMOVED) {
+      removed.add(key);
+    } else {
+      out[key] = result.value;
+    }
+  }
+  return { value: out, problems, unknownKeys, removed };
+};
+var missingProblems = (node2, at) => {
+  const { root: root2, value, path } = at;
+  return (node2.required ?? []).filter((key) => !Object.hasOwn(value, key)).map((key) => {
+    const property = node2.properties?.[key];
+    const example = property ? ` \`${show({ [key]: exampleOf(property, root2) })}\` \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : "";
+    const owner = path === "" ? "" : `\u306E \`${path}\` `;
+    return {
+      path: childPath(path, key),
+      message: `${owner}\u306B\u5FC5\u9808\u306E \`${key}\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002${example}\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+    };
+  });
+};
+var removesOwner = (node2, context) => {
+  const { path, removed } = context;
+  if (path === "") {
+    return false;
+  }
+  const owner = path.split(/\.|\[\d+\]/).filter(Boolean).at(-1) ?? "";
+  return [...node2.required ?? [], ...DECIDING_KEYS[owner] ?? []].some(
+    (key) => removed.has(key)
+  );
+};
+var checkObject = (node2, at) => {
+  const { path } = at;
+  const { removed, ...checked } = checkProperties(node2, at);
+  const missing = missingProblems(node2, at);
+  checked.problems.push(...missing);
+  if (missing.length > 0 && path !== "" || removesOwner(node2, { path, removed })) {
+    return { ...checked, value: REMOVED };
+  }
+  return checked;
+};
+var validateMarkOptions = (options) => {
+  const schema = MARK_SCHEMAS[options.name];
+  if (schema === void 0) {
+    return { options: options.options, problems: [], unknownKeys: [] };
+  }
+  const result = checkObject(resolve3(schema, schema), {
+    root: schema,
+    value: options.options,
+    path: ""
+  });
+  const checked = isMarkOptions(result.value) ? result.value : {};
+  if (options.name === "features") {
+    for (const key of Object.keys(checked)) {
+      if (!Object.hasOwn(DEFAULT_FEATURES, key)) {
+        delete checked[key];
+        result.unknownKeys.push(key);
+      }
+    }
+  }
+  return {
+    options: checked,
+    problems: result.problems,
+    unknownKeys: result.unknownKeys
+  };
+};
+var segmentSchemaOf = (node2, context) => {
+  const resolved = resolve3(node2, context.schema);
+  const child = resolved.properties?.[context.segment] ?? (typeof resolved.additionalProperties === "object" ? resolved.additionalProperties : resolved.items);
+  return child?.items && !child.properties ? child.items : child;
+};
+var usableKeysAt = (schema, path) => {
+  const segments = path.split(/\.|\[\d+\]/).filter(Boolean);
+  segments.pop();
+  let node2 = resolve3(schema, schema);
+  for (const segment of segments) {
+    if (node2 === void 0) {
+      return [];
+    }
+    node2 = segmentSchemaOf(node2, { schema, segment });
+  }
+  if (node2 === void 0) {
+    return [];
+  }
+  const resolved = resolve3(node2, schema);
+  return Object.keys(resolved.properties ?? {});
+};
+var COLUMN_FEATURES = {
+  filter: "filter",
+  hidden: "columns",
+  pinned: "pin",
+  total: "total"
+};
+var unappliedTableNotes = (options) => {
+  const notes = [];
+  const features = isMarkOptions(options.features) ? options.features : {};
+  const disabled = new Set(
+    Object.entries(features).filter(([, value]) => isMarkOptions(value) && value.enabled === false).map(([name]) => name)
+  );
+  const columns = isMarkOptions(options.columns) ? options.columns : {};
+  for (const [column, settings] of Object.entries(columns)) {
+    if (!isMarkOptions(settings)) {
+      continue;
+    }
+    for (const key of Object.keys(settings)) {
+      const feature = COLUMN_FEATURES[key];
+      if (feature !== void 0 && disabled.has(feature)) {
+        notes.push({
+          kind: "mark_option_unapplied",
+          message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E columns.${column}.${key} \u306F\u3001features.${feature}.enabled \u3092 false \u306B\u3057\u305F\u6A5F\u80FD\u306E\u8A2D\u5B9A\u306E\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u6A5F\u80FD\u3092\u524A\u9664\u3057\u306A\u3044\u304B\u3001\u5217\u306E\u8A2D\u5B9A\u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        });
+      }
+    }
+  }
+  const rows = isMarkOptions(options.rows) ? options.rows : {};
+  const colors = Array.isArray(rows.colors) ? rows.colors : [];
+  colors.forEach((item, index) => {
+    if (!isMarkOptions(item)) {
+      return;
+    }
+    const hasColumn = item.column !== void 0;
+    const hasValue = item.value !== void 0;
+    if (hasColumn !== hasValue || !hasColumn && item.at === void 0) {
+      notes.push({
+        kind: "mark_option_unapplied",
+        message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${index}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      });
+    }
+  });
+  return notes;
+};
+var markOptionNotes = (options) => {
+  const { name } = options;
+  if (options.source === "legacy") {
+    return [
+      {
+        kind: "legacy_mark",
+        message: options.isExtension ? `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u62E1\u5F35\u3068 libraries \u306E\u30DE\u30FC\u30AB\u30FC\u306F\u3001\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u5F15\u6570\u3067\u306F\u63CF\u304B\u306A\u3044\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u63CF\u304D\u307E\u305B\u3093\u3002mdmark upgrade \u306F\u66F8\u304D\u63DB\u3048\u305A\u306B\u79FB\u884C\u306E\u5831\u544A\u306B\u6319\u3052\u308B\u306E\u3067\u3001\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u5F15\u6570\u3092\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002mdmark upgrade \u3067\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u3059\u3002`
+      }
+    ];
+  }
+  if (options.isExtension) {
+    return [];
+  }
+  const schema = MARK_SCHEMAS[name];
+  const notes = options.unknownKeys.map((path) => {
+    const usable = name === "features" ? Object.keys(DEFAULT_FEATURES).join("\u30FB") : schema === void 0 ? "" : usableKeysAt(schema, path).join("\u30FB");
+    return {
+      kind: "unknown_mark_arg",
+      message: `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E ${path} \u306F\u3053\u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u306E mdmark \u304C\u77E5\u3089\u306A\u3044\u30AD\u30FC\u3067\u3001\u63CF\u304F\u3068\u304D\u306F\u7121\u8996\u3057\u3066\u3044\u307E\u3059\u3002\u3053\u306E\u5834\u6240\u3067\u4F7F\u7528\u3067\u304D\u308B\u30AD\u30FC\u306F ${usable} \u3067\u3059\u3002\u8AA4\u8A18\u306A\u3089\u30AD\u30FC\u3092\u4FEE\u6B63\u3057\u3001\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u30AD\u30FC\u306A\u3089 mdmark \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u3092\u4E0A\u3052\u3066\u304F\u3060\u3055\u3044\u3002`
+    };
+  });
+  if (name === "table") {
+    notes.push(...unappliedTableNotes(options.options));
+  }
+  return notes;
+};
+
+// src/render/page.ts
+var readPageSettings = (options) => {
+  const settings = {};
+  for (const option of options) {
+    if (typeof option.scheme === "string") {
+      settings.scheme = option.scheme;
+    }
+    if (typeof option.theme === "string") {
+      settings.theme = option.theme;
+    }
+    const toc = option.toc;
+    if (typeof toc?.mode === "string") {
+      settings.toc = toc.mode;
+    }
+    const media = option.media;
+    if (typeof media?.width === "string") {
+      settings.mediaWidth = media.width;
+    }
+  }
+  return settings;
+};
+
+// src/render/marks.ts
+var MARK_PATTERN = /<!--\s*(\/)?([a-z][a-z0-9-]*)(?::\s*(.*?))?\s*-->/gs;
+var FEATURES_MARK = "features";
+var PAGE_MARK = "page";
+var SYNTAX_MARKS = {
+  table: "table",
+  tabs: "tabs",
+  steps: "steps",
+  tree: "tree",
+  section: "sections",
+  "row-detail": "row-details",
+  fig: "figures",
+  toc: "toc",
+  glossary: "glossary",
+  view: "views",
+  flow: "diagrams",
+  sequence: "diagrams",
+  chart: "diagrams",
+  param: "diagrams",
+  er: "diagrams",
+  html: "html",
+  code: "code",
+  gallery: "gallery",
+  columns: "columns",
+  column: "columns",
+  details: "details",
+  pagebreak: "pagebreak",
+  include: "include",
+  wide: "wide",
+  cards: "card-grid",
+  map: "map",
+  "map-data": "map"
+};
+var LEGACY_EXAMPLES = {
+  table: '<!-- table: {"kind": "data"} -->',
+  tabs: '<!-- tabs: {"group": "os"} -->',
+  steps: '<!-- steps: {"collapse": {"open": true}} -->',
+  tree: '<!-- tree: {"depth": 2} -->',
+  section: '<!-- section: {"open": false} -->',
+  "row-detail": '<!-- row-detail: {"at": 1} -->',
+  fig: '<!-- fig: {"id": "flow"} -->',
+  glossary: '<!-- glossary: {"term": {"column": "\u7528\u8A9E"}, "meaning": {"column": "\u610F\u5473"}} -->',
+  view: '<!-- view: {"board": {"group": {"column": "\u72B6\u614B"}}} -->',
+  code: '<!-- code: {"title": "app.ts"} -->',
+  gallery: '<!-- gallery: {"columns": 3} -->',
+  details: '<!-- details: {"title": "\u88DC\u8DB3"} -->',
+  include: '<!-- include: {"path": "a.md"} -->',
+  wide: '<!-- wide: {"open": false} -->',
+  features: '<!-- features: {"toc": false} -->',
+  page: '<!-- page: {"scheme": "dark"} -->'
+};
+var DIAGRAM_MARKS = ["flow", "sequence", "chart", "param", "er"];
+var MARK_TOKEN = "mdmark_mark";
+var REQUIRED_KEY_MARKS = /* @__PURE__ */ new Set(["include", "fig", "row-detail"]);
+var UNVALIDATED_MARKS = /* @__PURE__ */ new Set(["map", "map-data"]);
+function isEmbedMark(name, env) {
+  return extensionFor(name) !== void 0 || env !== void 0 && Object.hasOwn(env.libraries, name);
+}
+function isOwnMark(name) {
+  return name === FEATURES_MARK || name === PAGE_MARK || Object.hasOwn(SYNTAX_MARKS, name);
+}
+function emptyMark(base, source) {
+  return { ...base, options: {}, source, problems: [], unknownKeys: [] };
+}
+function jsonMark(base, options) {
+  const { name } = base;
+  if (UNVALIDATED_MARKS.has(name) || !isOwnMark(name)) {
+    return { ...base, options, source: "json", problems: [], unknownKeys: [] };
+  }
+  const checked = validateMarkOptions({ name, options });
+  return {
+    ...base,
+    options: checked.options,
+    source: "json",
+    problems: checked.problems,
+    unknownKeys: checked.unknownKeys
+  };
+}
+function toMark(raw, parts) {
+  const { closing, name, rest: rest2 } = parts;
+  const base = { name, raw, closing: closing === "/", rest: rest2 ?? "" };
+  if (base.closing || UNVALIDATED_MARKS.has(name)) {
+    return emptyMark(base, "none");
+  }
+  const args = readMarkArgs(rest2 ?? "");
+  switch (args.kind) {
+    case "none":
+      return emptyMark(base, "none");
+    case "invalid":
+      return {
+        ...emptyMark(base, "invalid"),
+        problems: [{ path: "", message: args.message }]
+      };
+    case "legacy":
+      return emptyMark(base, "legacy");
+    case "json":
+      return jsonMark(base, args.options);
+    default:
+      return args;
+  }
+}
+function withLine(warning, line) {
+  return { ...warning, ...line === void 0 ? {} : { line } };
+}
+function markProblemWarning(mark) {
+  if (mark.source === "legacy" && isOwnMark(mark.name) && !UNVALIDATED_MARKS.has(mark.name)) {
+    return legacySyntaxWarning(mark);
+  }
+  const [first, ...others] = mark.problems;
+  if (first === void 0) {
+    return void 0;
+  }
+  if (others.length === 0) {
+    return { mark: mark.raw, message: first.message };
+  }
+  const items = mark.problems.map((problem) => ({
+    label: problem.path,
+    message: problem.message.replace(
+      /^(?:の `[^`]*` (?:の |には |に)?|に)/,
+      ""
+    )
+  }));
+  return {
+    mark: mark.raw,
+    message: "\u306E\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u6307\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002",
+    items
+  };
+}
+function featureOptionsOf(text2, mark) {
+  const args = readMarkArgs(text2);
+  const options = args.kind === "json" ? args.options : mark.options;
+  return Object.fromEntries(
+    Object.entries(options).filter(
+      (entry) => typeof entry[1] === "boolean"
+    )
+  );
+}
+function notesOf(mark, env) {
+  if (mark.closing) {
+    return [];
+  }
+  const isExtension = isEmbedMark(mark.name, env) && !isOwnMark(mark.name);
+  if (!isExtension && (!isOwnMark(mark.name) || UNVALIDATED_MARKS.has(mark.name))) {
+    return [];
+  }
+  return markOptionNotes({
+    name: mark.name,
+    source: mark.source,
+    options: mark.options,
+    unknownKeys: mark.unknownKeys,
+    isExtension
+  });
+}
+function legacySyntaxWarning(mark) {
+  const example = LEGACY_EXAMPLES[mark.name] ?? `<!-- ${mark.name} -->`;
+  return {
+    mark: mark.raw,
+    message: `\u306E\u5F15\u6570\u306F\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u305F\u3081\u3001\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002\`mdmark upgrade\` \u3067 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3078\u66F8\u304D\u63DB\u3048\u308B\u304B\u3001JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B: \`${example}\`\uFF09\u3002`,
+    legacySyntax: true
+  };
+}
+function legacyEmbedWarning(mark) {
+  const example = mark.rest ? ` \`<!-- ${mark.name}: {"\u2026": "${mark.rest.replaceAll('"', "'").split(/\s+/)[0] ?? ""}"} -->\`` : "";
+  return {
+    mark: mark.raw,
+    message: `\u306E\u5F15\u6570\u306F JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B:${example}\uFF09\u3002\u62E1\u5F35 \`${mark.name}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002\`mdmark upgrade\` \u306E\u79FB\u884C\u306E\u5831\u544A\u3067\u3001\u8A18\u8F09\u3057\u76F4\u3059\u7B87\u6240\u3092\u78BA\u304B\u3081\u3089\u308C\u307E\u3059\u3002`,
+    legacySyntax: true
+  };
+}
+function replaceMarks(html, env, context) {
+  return html.replace(
+    MARK_PATTERN,
+    (raw, ...groups) => {
+      const [closing, name = "", rest2] = groups;
+      const mark = toMark(raw, { closing, name, rest: rest2 });
+      if (mark.closing) {
+        return "";
+      }
+      if (context.line !== void 0) {
+        recordMarkNotes(env, {
+          notes: notesOf(mark, env),
+          line: context.line + 1
+        });
+      }
+      return replacementOf(mark, { env, warnings: context.warnings });
+    }
+  );
+}
+function replacementOf(mark, context) {
+  const { env, warnings } = context;
+  if (mark.name === FEATURES_MARK) {
+    env.featureOptions.push(featureOptionsOf(mark.rest ?? "", mark));
+    const warning = markProblemWarning(mark);
+    if (warning) {
+      warnings.push(warning);
+    }
+    return "";
+  }
+  return isEmbedMark(mark.name, env) ? embedOf(mark, context) : "";
+}
+function embedOf(mark, context) {
+  if (mark.source === "legacy") {
+    context.warnings.push(legacyEmbedWarning(mark));
+    return "";
+  }
+  if (mark.source === "invalid") {
+    const warning = markProblemWarning(mark);
+    if (warning) {
+      context.warnings.push(warning);
+    }
+    return "";
+  }
+  return markOwn(
+    renderEmbed({ name: mark.name, options: mark.options }),
+    context.env.nonce
+  );
+}
+function soleMark(content) {
+  const matches = [...content.matchAll(MARK_PATTERN)];
+  const [only] = matches;
+  if (matches.length !== 1 || !only || content.replace(MARK_PATTERN, "").trim()) {
+    return void 0;
+  }
+  return toMark(only[0], {
+    closing: only[1],
+    name: only[2] ?? "",
+    rest: only[3]
+  });
+}
+function soleSyntaxMark(content, env) {
+  const mark = soleMark(content);
+  if (!mark || !Object.hasOwn(SYNTAX_MARKS, mark.name)) {
+    return void 0;
+  }
+  const overridden = DIAGRAM_MARKS.includes(mark.name) && (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
+  return overridden ? void 0 : mark;
+}
+function isJsonFence(token) {
+  return token.type === "fence" && token.info.trim().split(/\s+/)[0] === "json";
+}
+function closeOf(tokens, index, mark) {
+  const level = tokens[index]?.level;
+  return tokens.findIndex((token, position) => {
+    if (position <= index || token.type !== "html_block") {
+      return false;
+    }
+    const other = soleMark(token.content);
+    return token.level === level && other?.closing === true && other.name === mark.name;
+  });
+}
+function isHandledMark(name, env) {
+  return name === FEATURES_MARK || name === PAGE_MARK || Object.hasOwn(SYNTAX_MARKS, name) || Object.hasOwn(env.libraries, name);
+}
+function ownHtmlBlock(state, html) {
+  const token = new state.Token("html_block", "", 0);
+  token.block = true;
+  token.content = markOwn(html, state.env.nonce);
+  return token;
+}
+function readFence(fences, extensionName) {
+  const [fence2] = fences;
+  if (!fence2 || fences.length > 1) {
+    return {
+      ok: false,
+      message: `\u306E\u7BC4\u56F2\u306B json \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${fences.length} \u3064\u3042\u308A\u307E\u3059\u3002\u90E8\u54C1\u306E\u5B9A\u7FA9\u306F 1 \u3064\u3060\u3051\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
+    };
+  }
+  const parsed = parseDefinitionJson(fence2.content);
+  if (parsed.ok) {
+    return { ok: true, value: parsed.value };
+  }
+  const after = parsed.after.replaceAll("`", "'");
+  const where = `${parsed.line} \u884C\u76EE\u306E ${after} \u306E\u5F8C`;
+  const detail = parsed.missing === "" ? `${where}\u304C\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093` : `${where}\u306B ${parsed.missing} \u304C\u3042\u308A\u307E\u305B\u3093`;
+  return {
+    ok: false,
+    message: `\u306E\u90E8\u54C1\u306E\u5B9A\u7FA9\u3092 JSON \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${detail}\uFF09\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
+  };
+}
+function extensionSlot(options) {
+  const { state, mark, fences, extensionName, line } = options;
+  const env = state.env;
+  const read = readFence(fences, extensionName);
+  if (!read.ok) {
+    return warningBlock(
+      state,
+      withLine({ mark: mark.raw, message: read.message }, line)
+    );
+  }
+  if (mark.source === "legacy" || mark.source === "invalid") {
+    return warningBlock(
+      state,
+      withLine(markProblemWarning(mark) ?? legacyEmbedWarning(mark), line)
+    );
+  }
+  env.extensionDefinitions ??= [];
+  const definition = env.extensionDefinitions.push(read.value) - 1;
+  return ownHtmlBlock(
+    state,
+    renderEmbed({ name: mark.name, options: mark.options, definition })
+  );
+}
+function takeDefinitionRanges(state) {
+  const env = state.env;
+  const tokens = state.tokens;
+  const out = [];
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    if (!token) {
+      continue;
+    }
+    const mark = token.type === "html_block" ? soleMark(token.content) : void 0;
+    const extension = mark ? extensionFor(mark.name) : void 0;
+    if (!mark || mark.closing || !extension && isHandledMark(mark.name, env)) {
+      out.push(token);
+      continue;
+    }
+    index = takeDefinitionRange(state, {
+      tokens,
+      index,
+      mark,
+      extension,
+      out
+    });
+  }
+  state.tokens = out;
+}
+function takeDefinitionRange(state, range2) {
+  const { tokens, index, mark, extension, out } = range2;
+  const token = tokens[index];
+  const closeIndex = closeOf(tokens, index, mark);
+  const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
+  const fences = inner.filter(isJsonFence);
+  if (extension && fences.length > 0) {
+    out.push(
+      extensionSlot({
+        state,
+        mark,
+        fences,
+        extensionName: extension.name,
+        line: token.map?.[0]
+      })
+    );
+    return closeIndex;
+  }
+  if (!extension && inner.length > 0 && fences.length === inner.length) {
+    return closeIndex;
+  }
+  out.push(token);
+  return index;
+}
+function isMarksOnly(token) {
+  return token.type === "html_block" && token.content.replace(MARK_PATTERN, "").trim() === "";
+}
+function takePageMarks(state) {
+  let atTop = true;
+  state.tokens = state.tokens.map((token) => {
+    const mark = token.type === "html_block" ? soleMark(token.content) : void 0;
+    if (mark?.name !== PAGE_MARK || mark.closing) {
+      atTop &&= isMarksOnly(token);
+      return token;
+    }
+    return takePageMark(state, { token, mark, atTop });
+  });
+}
+function takePageMark(state, page) {
+  const env = state.env;
+  const { token, mark, atTop } = page;
+  const line = token.map?.[0];
+  if (line !== void 0) {
+    recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
+  }
+  if (!atTop) {
+    return warningBlock(
+      state,
+      withLine(
+        {
+          mark: mark.raw,
+          message: "\u306F\u6587\u66F8\u306E\u5148\u982D\uFF08\u6700\u521D\u306E\u898B\u51FA\u3057\u30FB\u6BB5\u843D\u30FB\u8868\u30FB\u30EA\u30B9\u30C8\u30FB\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3088\u308A\u524D\uFF09\u306B\u8A18\u8F09\u3057\u307E\u3059\u3002\u3053\u306E\u5834\u6240\u306E\u30DE\u30FC\u30AB\u30FC\u306F\u4F7F\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002"
+        },
+        line
+      )
+    );
+  }
+  env.pageOptions ??= [];
+  env.pageOptions.push({ raw: mark.raw, options: mark.options });
+  const warning = markProblemWarning(mark);
+  if (warning) {
+    return warningBlock(state, withLine(warning, line));
+  }
+  token.content = "";
+  return token;
+}
+function splitEarlyClosedMarks(state) {
+  const out = [];
+  for (const token of state.tokens) {
+    const match = token.type === "html_block" ? /^(<!--\s*[a-z][a-z0-9-]*:\s*(\{.*?)-->)(.*\S.*)$/s.exec(
+      token.content.trimEnd()
+    ) : null;
+    const [, mark = "", args = "", rest2 = ""] = match ?? [];
+    if (!match || !hasUnclosedString(args)) {
+      out.push(token);
+      continue;
+    }
+    token.content = `${mark}
+`;
+    out.push(token);
+    const open2 = new state.Token("paragraph_open", "p", 1);
+    const inline2 = new state.Token("inline", "", 0);
+    const text2 = new state.Token("text", "", 0);
+    const close = new state.Token("paragraph_close", "p", -1);
+    open2.map = token.map;
+    inline2.map = token.map;
+    inline2.content = rest2;
+    text2.content = rest2;
+    inline2.children = [text2];
+    out.push(open2, inline2, close);
+  }
+  state.tokens = out;
+}
+function takeSyntaxMark(state, block2) {
+  const env = state.env;
+  const { token, line, out } = block2;
+  const mark = soleSyntaxMark(token.content, env);
+  if (!mark) {
+    return false;
+  }
+  const warning = markProblemWarning(mark);
+  if (warning) {
+    out.push(warningBlock(state, withLine(warning, line)));
+  }
+  if (line !== void 0) {
+    recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
+  }
+  if (mark.source === "legacy" && REQUIRED_KEY_MARKS.has(mark.name)) {
+    return true;
+  }
+  token.type = MARK_TOKEN;
+  token.meta = mark;
+  token.content = "";
+  out.push(token);
+  return true;
+}
+function replaceInlineMarks(token, context) {
+  const warnings = [];
+  for (const child of token.children ?? []) {
+    if (child.type === "html_inline") {
+      child.content = replaceMarks(child.content, context.env, {
+        line: context.line,
+        warnings
+      });
+    }
+  }
+  return warnings;
+}
+function takeMarks(state) {
+  const env = state.env;
+  splitEarlyClosedMarks(state);
+  takeDefinitionRanges(state);
+  takePageMarks(state);
+  const out = [];
+  for (const token of state.tokens) {
+    const line = token.map?.[0];
+    if (token.type === "html_block") {
+      if (takeSyntaxMark(state, { token, line, out })) {
+        continue;
+      }
+      const warnings = [];
+      token.content = replaceMarks(token.content, env, { line, warnings });
+      for (const warning of warnings) {
+        out.push(warningBlock(state, withLine(warning, line)));
+      }
+    }
+    for (const warning of replaceInlineMarks(token, { env, line })) {
+      out.push(warningBlock(state, withLine(warning, line)));
+    }
+    out.push(token);
+  }
+  state.tokens = out;
+}
+function resolveDocumentFeatures(state) {
+  const env = state.env;
+  env.features = resolveFeatures2({
+    defaults: env.defaults,
+    marks: env.featureOptions
+  });
+}
+function resolvePageSettings(state) {
+  const env = state.env;
+  env.page = readPageSettings(
+    (env.pageOptions ?? []).map((mark) => mark.options)
+  );
+}
+function dropMarks(state) {
+  state.tokens = state.tokens.filter((token) => token.type !== MARK_TOKEN);
 }
 
-// src/shared/colors.logic.ts
-var COLOR_NAMES = [
-  "blue",
-  "red",
-  "green",
-  "yellow",
-  "orange",
-  "purple",
-  "gray"
+// src/knowledge/aliases.ts
+var ALIAS_TYPES = [
+  "term",
+  "doc",
+  "command",
+  "url",
+  "skill",
+  "tool",
+  "path",
+  "env",
+  "avoid"
 ];
-function isColorName(value) {
-  return COLOR_NAMES.includes(value);
+var ALIAS_KEYS = [
+  "id",
+  "name",
+  "aliases",
+  "description",
+  "related",
+  "command",
+  "cwd",
+  "url",
+  "avoid",
+  "skill",
+  "tool",
+  "path",
+  "port",
+  "replacement"
+];
+var ALIAS_REQUIRED_KEYS = {
+  term: ["description"],
+  doc: ["description"],
+  command: ["command"],
+  url: ["url"],
+  skill: ["skill"],
+  tool: ["tool"],
+  path: ["path"],
+  avoid: ["replacement"],
+  env: []
+};
+var ALIAS_KEY_LABELS = {
+  id: "ID",
+  name: "\u540D\u524D",
+  description: "\u8AAC\u660E",
+  command: "\u30B3\u30DE\u30F3\u30C9",
+  url: "URL",
+  skill: "\u30B9\u30AD\u30EB\u540D",
+  tool: "\u30C4\u30FC\u30EB\u540D",
+  path: "\u30D1\u30B9",
+  replacement: "\u7F6E\u304D\u63DB\u3048\u5148"
+};
+var LIST_KEYS = /* @__PURE__ */ new Set(["aliases", "avoid", "related"]);
+var DEFAULT_CONFIG_FILE = "mdmark.config.yaml";
+function isRecord5(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isFilled(value) {
+  return typeof value === "string" && value !== "";
+}
+function toText(value) {
+  if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
+    return void 0;
+  }
+  const text2 = String(value).trim();
+  return text2 === "" ? void 0 : text2;
+}
+function toList(value) {
+  if (typeof value === "string") {
+    const text2 = value.trim();
+    return text2 === "" ? void 0 : [text2];
+  }
+  if (Array.isArray(value)) {
+    return value.filter((item) => typeof item === "string").map((item) => item.trim()).filter((item) => item !== "");
+  }
+  return void 0;
+}
+function readColumn(record2, column) {
+  let current = record2;
+  for (const part of column.split(".")) {
+    if (!isRecord5(current) || !Object.hasOwn(current, part)) {
+      return { found: false, value: void 0 };
+    }
+    current = current[part];
+  }
+  return { found: true, value: current };
+}
+function readAliasKey(options) {
+  const { record: record2, column, key } = options;
+  if (isFilled(column)) {
+    const read = readColumn(record2, column);
+    return read.found ? { present: true, raw: read.value } : { present: false, missing: column };
+  }
+  return Object.hasOwn(record2, key) ? { present: true, raw: record2[key] } : { present: false };
+}
+function toAliasValue(key, raw) {
+  return LIST_KEYS.has(key) ? toList(raw) : toText(raw);
+}
+function nameOf(options) {
+  const { record: record2, bodyFile, fallbackName } = options;
+  const bodyPath = bodyFile === void 0 ? void 0 : toText(readColumn(record2, bodyFile).value);
+  return bodyPath === void 0 ? fallbackName : baseName(bodyPath);
+}
+function readAliasRecord(options) {
+  const { record: record2, metadata, bodyFile, fallbackName } = options;
+  const values = {};
+  const missing = [];
+  for (const key of ALIAS_KEYS) {
+    const read = readAliasKey({ record: record2, column: metadata[key], key });
+    if (read.missing !== void 0) {
+      missing.push({ key, field: read.missing });
+    }
+    const value = read.present ? toAliasValue(key, read.raw) : void 0;
+    if (value !== void 0) {
+      values[key] = value;
+    }
+  }
+  if (values.name === void 0) {
+    const name = nameOf({ record: record2, bodyFile, fallbackName });
+    if (name !== "") {
+      values.name = name;
+    }
+  }
+  return { values, missing };
+}
+function checkAliasFields(options) {
+  const { aliasType, values } = options;
+  const keys = [
+    "id",
+    "name",
+    ...ALIAS_REQUIRED_KEYS[aliasType]
+  ].filter((key) => !isFilled(values[key]));
+  if (aliasType === "env" && !isFilled(values.url) && !isFilled(values.port)) {
+    keys.push("url");
+  }
+  return keys.length === 0 ? void 0 : { kind: "alias_required_empty", keys };
+}
+function usableType(item, seen) {
+  const type = ALIAS_TYPES.find((candidate) => candidate === item.alias_type);
+  if (type === void 0 || type === "env") {
+    return void 0;
+  }
+  if (!isFilled(item.id) || !isFilled(item.name) || seen.has(item.id)) {
+    return void 0;
+  }
+  return ALIAS_REQUIRED_KEYS[type].every((key) => isFilled(item[key])) ? type : void 0;
+}
+function toUsableAlias(item, type) {
+  const list3 = (value) => Array.isArray(value) ? value.filter(isFilled) : [];
+  const alias = {
+    alias_type: type,
+    id: item.id,
+    name: item.name,
+    aliases: list3(item.aliases),
+    avoid: list3(item.avoid)
+  };
+  for (const key of [
+    "description",
+    "command",
+    "cwd",
+    "url",
+    "skill",
+    "tool",
+    "path",
+    "replacement"
+  ]) {
+    const value = item[key];
+    if (typeof value === "string") {
+      alias[key] = value;
+    }
+  }
+  if (Array.isArray(item.related)) {
+    alias.related = list3(item.related);
+  }
+  if (typeof item.row === "string") {
+    alias.row = item.row;
+  }
+  const details = Array.isArray(item.details) ? item.details.filter(isDetail) : [];
+  if (details.length > 0) {
+    alias.details = details;
+  }
+  return alias;
+}
+function isDetail(value) {
+  return isRecord5(value) && isFilled(value.title) && isFilled(value.href);
+}
+var SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+function normalizePath2(path) {
+  const parts = [];
+  for (const part of path.split("/")) {
+    if (part === "" || part === ".") {
+      continue;
+    }
+    if (part === ".." && parts.length > 0 && parts.at(-1) !== "..") {
+      parts.pop();
+    } else {
+      parts.push(part);
+    }
+  }
+  return parts.join("/");
+}
+function readAliasDetails(options) {
+  const { value, sourcePath } = options;
+  if (!Array.isArray(value)) {
+    return void 0;
+  }
+  const folder = sourcePath.includes("/") ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : "";
+  const details = value.filter(isDetail).map(({ title, href }) => {
+    if (SCHEME.test(href) || href.startsWith("#")) {
+      return { title, href };
+    }
+    const hash = href.indexOf("#");
+    const path = hash === -1 ? href : href.slice(0, hash);
+    const anchor2 = hash === -1 ? "" : href.slice(hash);
+    const joined = folder === "" ? path : `${folder}/${path}`;
+    return { title, href: `${normalizePath2(joined)}${anchor2}` };
+  });
+  return details.length > 0 ? details : void 0;
+}
+function usableAliases(aliases) {
+  const seen = /* @__PURE__ */ new Set();
+  const usable = [];
+  for (const item of aliases) {
+    const type = isRecord5(item) ? usableType(item, seen) : void 0;
+    if (!isRecord5(item) || type === void 0) {
+      continue;
+    }
+    const row2 = item;
+    seen.add(row2.id);
+    usable.push(toUsableAlias(row2, type));
+  }
+  return usable;
+}
+function toAlias(values, aliasType, extra) {
+  const text2 = (key) => typeof values[key] === "string" ? values[key] : void 0;
+  const list3 = (key) => Array.isArray(values[key]) ? values[key] : void 0;
+  const alias = {
+    alias_type: aliasType,
+    id: values.id,
+    name: values.name,
+    aliases: list3("aliases") ?? []
+  };
+  for (const key of [
+    "description",
+    "command",
+    "cwd",
+    "url",
+    "skill",
+    "tool",
+    "path",
+    "replacement"
+  ]) {
+    const value = text2(key);
+    if (value !== void 0) {
+      alias[key] = value;
+    }
+  }
+  const related = list3("related");
+  if (related !== void 0) {
+    alias.related = related;
+  }
+  const avoid = list3("avoid");
+  if (avoid !== void 0) {
+    alias.avoid = avoid;
+  }
+  alias.row = extra.row;
+  if (extra.details !== void 0) {
+    alias.details = extra.details;
+  }
+  return alias;
+}
+function baseName(path) {
+  const name = path.split("/").pop() ?? path;
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(0, dot) : name;
+}
+function joinWhere(recordPath, key) {
+  return recordPath === "" ? key : `${recordPath}.${key}`;
+}
+function columnOf(row2, key) {
+  const column = row2.metadata[key];
+  return isFilled(column) ? column : key;
+}
+function isEnabledRow(row2) {
+  return isRecord5(row2) && isFilled(row2.id) && Array.isArray(row2.paths) && typeof row2.alias_type === "string" && row2.enabled !== false;
+}
+function acceptRow(build6, row2, rowPosition) {
+  if (!isEnabledRow(row2)) {
+    return void 0;
+  }
+  if (build6.rowIds.has(row2.id)) {
+    build6.problems.push({
+      file: build6.configFile,
+      where: `aliases[${rowPosition}].id`,
+      kind: "duplicate_alias_row_id",
+      message: `\u884C\u306E \`id\` \`${row2.id}\` \u304C\u524D\u306E\u884C\u3068\u540C\u3058\u3067\u3059\u3002\`id\` \u3092\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
+    });
+    return void 0;
+  }
+  build6.rowIds.add(row2.id);
+  const aliasType = ALIAS_TYPES.find(
+    (candidate) => candidate === row2.alias_type
+  );
+  if (aliasType === void 0) {
+    build6.problems.push({
+      file: build6.configFile,
+      where: `aliases[${rowPosition}].alias_type`,
+      kind: "alias_unknown_type",
+      message: `\`alias_type\` \u306E \`${row2.alias_type}\` \u306F\u7A2E\u985E\u306B\u3042\u308A\u307E\u305B\u3093\u3002\`term\`\u30FB\`doc\`\u30FB\`command\`\u30FB\`url\`\u30FB\`skill\`\u30FB\`tool\`\u30FB\`path\`\u30FB\`env\`\u30FB\`avoid\` \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    });
+    return void 0;
+  }
+  return {
+    id: row2.id,
+    aliasType,
+    metadata: isRecord5(row2.metadata) ? row2.metadata : {},
+    recordsKey: isFilled(row2.records) ? row2.records : void 0,
+    bodyFile: isFilled(row2.body_file) ? row2.body_file : void 0
+  };
+}
+function recordsOf(build6, row2, source) {
+  const { recordsKey } = row2;
+  if (recordsKey === void 0) {
+    return [{ record: source.data, path: "" }];
+  }
+  const list3 = isRecord5(source.data) ? source.data[recordsKey] : void 0;
+  if (!Array.isArray(list3)) {
+    build6.problems.push({
+      file: source.path,
+      where: "",
+      kind: "alias_records_missing",
+      message: `\`${recordsKey}\` \u306E\u914D\u5217\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u30D5\u30A1\u30A4\u30EB\u306B \`${recordsKey}\` \u306E\u914D\u5217\u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\`records\` \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    });
+    return void 0;
+  }
+  return list3.map((record2, position) => ({
+    record: record2,
+    path: `${recordsKey}[${position}]`
+  }));
+}
+function pushRequiredProblems(build6, row2, at) {
+  const { source, path, keys } = at;
+  const head = path === "" ? `\`${source.path}\`` : `\`${source.path}\` \u306E \`${path}\``;
+  for (const key of keys) {
+    const column = columnOf(row2, key);
+    const sentence = key === "url" && row2.aliasType === "env" ? `${head} \u306E \`url\` \u3068 \`port\` \u304C\u4E21\u65B9\u7A7A\u3067\u3059\u3002URL \u304B\u30DD\u30FC\u30C8\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${head} \u306E \`${column}\` \u304C\u7A7A\u3067\u3059\u3002${ALIAS_KEY_LABELS[key] ?? key}\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
+    build6.problems.push({
+      file: source.path,
+      where: joinWhere(path, column),
+      kind: "alias_required_empty",
+      message: sentence
+    });
+  }
+}
+function takeRecord(build6, row2, at) {
+  const { source, record: record2, path } = at;
+  const fallbackName = row2.recordsKey === void 0 ? baseName(source.path) : toText(record2.id) ?? "";
+  const { values, missing } = readAliasRecord({
+    record: record2,
+    metadata: row2.metadata,
+    bodyFile: row2.bodyFile,
+    fallbackName
+  });
+  for (const { key, field } of missing) {
+    build6.problems.push({
+      file: source.path,
+      where: joinWhere(path, field),
+      kind: "alias_field_missing",
+      message: `\`metadata.${key}\` \u304C\u6307\u3059\u5217 \`${field}\` \u304C\u30EC\u30B3\u30FC\u30C9\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u5217\u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\`metadata.${key}\` \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    });
+  }
+  if (missing.length > 0) {
+    return;
+  }
+  const checked = checkAliasFields({ aliasType: row2.aliasType, values });
+  if (checked !== void 0) {
+    pushRequiredProblems(build6, row2, { source, path, keys: checked.keys });
+    return;
+  }
+  const id = values.id;
+  if (build6.aliasIds.has(id)) {
+    build6.problems.push({
+      file: source.path,
+      where: joinWhere(path, columnOf(row2, "id")),
+      kind: "duplicate_alias_id",
+      message: `\u30A8\u30A4\u30EA\u30A2\u30B9\u306E \`id\` \`${id}\` \u304C\u524D\u306E\u30A8\u30A4\u30EA\u30A2\u30B9\u3068\u540C\u3058\u3067\u3059\u3002\`id\` \u3092\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
+    });
+    return;
+  }
+  build6.aliasIds.add(id);
+  if (row2.aliasType !== "env") {
+    const details = readAliasDetails({
+      value: readColumn(record2, columnOf(row2, "details")).value,
+      sourcePath: source.path
+    });
+    build6.aliases.push(
+      toAlias(values, row2.aliasType, { row: row2.id, details })
+    );
+  }
+}
+function buildAliases(input) {
+  const { rows, sources, configFile = DEFAULT_CONFIG_FILE } = input;
+  const build6 = {
+    aliases: [],
+    problems: [],
+    rowIds: /* @__PURE__ */ new Set(),
+    aliasIds: /* @__PURE__ */ new Set(),
+    configFile
+  };
+  rows.forEach((item, rowPosition) => {
+    const row2 = acceptRow(build6, item, rowPosition);
+    if (!row2) {
+      return;
+    }
+    for (const source of sources.filter((entry) => entry.rowId === row2.id)) {
+      for (const { record: record2, path } of recordsOf(build6, row2, source) ?? []) {
+        if (isRecord5(record2)) {
+          takeRecord(build6, row2, { source, record: record2, path });
+        }
+      }
+    }
+  });
+  return { aliases: build6.aliases, problems: build6.problems };
+}
+
+// src/knowledge/dictionary.ts
+var segmenter;
+var FALLBACK_WORD = /[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+|[\s\S]/gu;
+function normalizeWord(word) {
+  return word.normalize("NFKC").toLowerCase().trim();
+}
+function addTerm(maps2, words, value) {
+  const { id, meaning, alias } = value;
+  for (const word of words) {
+    const key = normalizeWord(word);
+    if (key === "") {
+      continue;
+    }
+    if (alias === void 0 && !maps2.plainTerms.has(key)) {
+      maps2.plainTerms.set(key, { id, meaning });
+    }
+    if (!maps2.terms.has(key)) {
+      maps2.terms.set(key, value);
+      maps2.written.set(key, word);
+    }
+  }
+}
+function addAvoided(maps2, words, value) {
+  for (const word of words) {
+    const key = normalizeWord(word);
+    if (key !== "" && !maps2.terms.has(key) && !maps2.avoided.has(key)) {
+      maps2.avoided.set(key, value);
+      maps2.written.set(key, word);
+    }
+  }
+}
+var glossaryId = (entry) => `glossary:${entry.docId}:${entry.term}`;
+function docOrder(index) {
+  return (id) => {
+    const position = index?.docs.findIndex((doc) => doc.id === id) ?? -1;
+    return position === -1 ? Number.MAX_SAFE_INTEGER : position;
+  };
+}
+function addAllTerms(maps2, sources) {
+  const { index, usable, ownGlossary, others } = sources;
+  for (const term of index?.terms ?? []) {
+    addTerm(maps2, [term.term, ...term.aliases ?? []], {
+      id: term.id,
+      meaning: term.meaning
+    });
+  }
+  for (const alias of usable) {
+    if (alias.alias_type !== "avoid") {
+      addTerm(maps2, [alias.name, ...alias.aliases], {
+        id: `alias:${alias.id}`,
+        meaning: alias.description ?? "",
+        alias
+      });
+    }
+  }
+  for (const entry of [...ownGlossary, ...others]) {
+    addTerm(maps2, [entry.term, ...entry.aliases], {
+      id: glossaryId(entry),
+      meaning: entry.meaning
+    });
+  }
+}
+function addAliasAvoided(maps2, usable) {
+  for (const alias of usable) {
+    if (alias.alias_type === "avoid") {
+      addAvoided(maps2, [alias.name, ...alias.aliases], {
+        id: `alias:${alias.id}`,
+        term: alias.replacement ?? "",
+        alias
+      });
+    } else if (alias.alias_type === "term") {
+      addAvoided(maps2, alias.avoid ?? [], {
+        id: `alias:${alias.id}`,
+        term: alias.name,
+        meaning: alias.description ?? "",
+        alias
+      });
+    }
+  }
+}
+function addAllAvoided(maps2, sources) {
+  const { index, usable, tables } = sources;
+  for (const term of index?.terms ?? []) {
+    addAvoided(maps2, term.avoid ?? [], {
+      id: term.id,
+      term: term.term,
+      meaning: term.meaning
+    });
+  }
+  addAliasAvoided(maps2, usable);
+  const sorted = [...tables].sort((a, b) => a.position - b.position);
+  for (const { entry } of sorted) {
+    addAvoided(maps2, entry.avoid ?? [], {
+      id: glossaryId(entry),
+      term: entry.term,
+      meaning: entry.meaning
+    });
+  }
+}
+function addDocAliases(maps2, index, docId) {
+  for (const doc of index?.docs ?? []) {
+    if (doc.id === docId) {
+      continue;
+    }
+    for (const alias of doc.aliases ?? []) {
+      const key = normalizeWord(alias);
+      if (key === "") {
+        continue;
+      }
+      maps2.docs.set(key, [...maps2.docs.get(key) ?? [], doc]);
+      if (!maps2.written.has(key)) {
+        maps2.written.set(key, alias);
+      }
+    }
+  }
+}
+function addGlossary(maps2, sources) {
+  const { index, docId, ownGlossary, references, usable } = sources;
+  const order = docOrder(index);
+  const others = (references?.glossary ?? []).filter((entry) => docId === void 0 || entry.docId !== docId).sort((a, b) => order(a.docId) - order(b.docId));
+  addAllTerms(maps2, { index, usable, ownGlossary, others });
+  const ownPosition = docId !== void 0 && order(docId) !== Number.MAX_SAFE_INTEGER ? order(docId) : -1;
+  addAllAvoided(maps2, {
+    index,
+    usable,
+    tables: [
+      ...ownGlossary.map((entry) => ({ entry, position: ownPosition })),
+      ...others.map((entry) => ({ entry, position: order(entry.docId) }))
+    ]
+  });
+}
+function buildDictionary(options) {
+  const { index, docId, ownGlossary, references, features } = options;
+  const usable = usableAliases(options.aliases ?? []);
+  const maps2 = {
+    terms: /* @__PURE__ */ new Map(),
+    plainTerms: /* @__PURE__ */ new Map(),
+    docs: /* @__PURE__ */ new Map(),
+    avoided: /* @__PURE__ */ new Map(),
+    written: /* @__PURE__ */ new Map()
+  };
+  if (features.glossary !== false) {
+    addGlossary(maps2, { index, docId, ownGlossary, references, usable });
+  }
+  if (features.backlinks !== false) {
+    addDocAliases(maps2, index, docId);
+  }
+  const words = [.../* @__PURE__ */ new Set([...maps2.terms.keys(), ...maps2.docs.keys()])].sort(
+    (a, b) => b.length - a.length
+  );
+  const { terms, docs, avoided, written, plainTerms } = maps2;
+  return {
+    words,
+    terms,
+    docs,
+    avoided,
+    written,
+    term: (word) => plainTerms.get(normalizeWord(word))
+  };
+}
+function wordStarts(text2) {
+  if (typeof Intl.Segmenter !== "undefined") {
+    segmenter ??= new Intl.Segmenter("ja", { granularity: "word" });
+    return [...segmenter.segment(text2)].map((segment) => segment.index);
+  }
+  return [...text2.matchAll(FALLBACK_WORD)].map((match) => match.index);
+}
+function findWords(text2, words) {
+  const passed = /* @__PURE__ */ new Map();
+  for (const word of words) {
+    const key = normalizeWord(word);
+    if (key !== "" && !passed.has(key)) {
+      passed.set(key, word);
+    }
+  }
+  const longestFirst = [...passed.keys()].sort((a, b) => b.length - a.length);
+  const starts = wordStarts(text2);
+  const folded = starts.map(
+    (start, position) => text2.slice(start, starts[position + 1] ?? text2.length).normalize("NFKC").toLowerCase()
+  );
+  const normalized = folded.join("");
+  const originals = /* @__PURE__ */ new Map([[normalized.length, text2.length]]);
+  const heads = [];
+  let head = 0;
+  starts.forEach((start, position) => {
+    heads.push(head);
+    originals.set(head, start);
+    head += folded[position].length;
+  });
+  const found = [];
+  let skipTo = 0;
+  starts.forEach((start, position) => {
+    if (start < skipTo) {
+      return;
+    }
+    const from = heads[position];
+    const key = longestFirst.find(
+      (candidate) => normalized.startsWith(candidate, from) && originals.has(from + candidate.length)
+    );
+    if (key !== void 0) {
+      const end = originals.get(from + key.length);
+      found.push({ start, end, word: passed.get(key) });
+      skipTo = end;
+    }
+  });
+  return found;
+}
+function forEachInline(tokens, callback) {
+  let section = 0;
+  let inHeading = false;
+  for (const token of tokens) {
+    if (token.type === "heading_open") {
+      inHeading = true;
+      if (/^h[234]$/.test(token.tag)) {
+        section += 1;
+      }
+    } else if (token.type === "heading_close") {
+      inHeading = false;
+    } else if (token.type === "inline" && !inHeading) {
+      callback(token, section);
+    }
+  }
+}
+function matchableChildren(inline2) {
+  const positions = [];
+  let linkDepth = 0;
+  (inline2.children ?? []).forEach((child, position) => {
+    if (child.type === "link_open") {
+      linkDepth += 1;
+    } else if (child.type === "link_close") {
+      linkDepth -= 1;
+    } else if (child.type === "text" && linkDepth === 0 && child.meta?.mdmarkNoTerms !== true) {
+      positions.push(position);
+    }
+  });
+  return positions;
+}
+
+// src/knowledge/glossary.syntax.ts
+var ALIAS_SEPARATOR = /[、,]/;
+function splitCell(cell) {
+  return cell.split(ALIAS_SEPARATOR).map((word) => word.trim()).filter(Boolean);
+}
+function readStructure(reader, token) {
+  switch (token.type) {
+    case "table_open":
+      reader.table = { columns: [], rows: [] };
+      reader.tables.push(reader.table);
+      return true;
+    case "thead_open":
+      reader.inHead = true;
+      return true;
+    case "thead_close":
+      reader.inHead = false;
+      return true;
+    case "tr_open":
+      if (!reader.inHead) {
+        reader.row = { cells: [], line: (token.map?.[0] ?? 0) + 1 };
+        reader.table?.rows.push(reader.row);
+      }
+      return true;
+    default:
+      return false;
+  }
+}
+function readCell(reader, token, inline2) {
+  if (token.type !== "th_open" && token.type !== "td_open") {
+    return;
+  }
+  const text2 = inline2 ? textOf(inline2).trim() : "";
+  if (token.type === "th_open") {
+    reader.table?.columns.push(text2);
+  } else {
+    reader.row?.cells.push(text2);
+  }
+}
+function readTables(tokens) {
+  const reader = {
+    tables: [],
+    table: void 0,
+    inHead: false,
+    row: void 0
+  };
+  for (const [position, token] of tokens.entries()) {
+    if (!readStructure(reader, token)) {
+      readCell(reader, token, tokens[position + 1]);
+    }
+  }
+  return reader.tables;
+}
+function unknownColumnMessage(argName, name, columns) {
+  const list3 = columns.map((column) => `\`${column}\``).join("\u30FB");
+  return `\u306E \`${argName}.column\` \u306E\u5217 \`${name}\` \u304C\u8868\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306E\u5217\u306F ${list3} \u3067\u3059\u3002\u5217\u540D\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u3053\u306E\u8868\u304B\u3089\u306F\u7528\u8A9E\u3092\u5165\u308C\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+}
+var GLOSSARY_COLUMNS = [
+  ["term", true],
+  ["meaning", true],
+  ["aliases", false],
+  ["avoid", false]
+];
+function columnPositions(spec, columns) {
+  const positions = {};
+  let problem;
+  for (const [argName, required2] of GLOSSARY_COLUMNS) {
+    const name = spec[argName]?.column;
+    if (typeof name !== "string" || name === "") {
+      if (required2) {
+        problem ??= "";
+      }
+      continue;
+    }
+    const position = columns.indexOf(name);
+    if (position === -1) {
+      problem ??= unknownColumnMessage(argName, name, columns);
+    } else {
+      positions[argName] = position;
+    }
+  }
+  return problem === void 0 ? { positions } : { problem };
+}
+function tableRows(table2, positions, docId) {
+  const cellOf2 = (cells, argName) => cells[positions[argName] ?? -1] ?? "";
+  return table2.rows.flatMap((row2) => {
+    const term = cellOf2(row2.cells, "term");
+    const meaning = cellOf2(row2.cells, "meaning");
+    if (term === "" || meaning === "") {
+      return [];
+    }
+    return [
+      {
+        entry: {
+          term,
+          aliases: splitCell(cellOf2(row2.cells, "aliases")),
+          meaning,
+          docId,
+          avoid: splitCell(cellOf2(row2.cells, "avoid"))
+        },
+        line: row2.line
+      }
+    ];
+  });
+}
+function readGlossaryRows(options) {
+  const { options: spec, tokens, docId } = options;
+  const rows = [];
+  let warning;
+  for (const table2 of readTables(tokens)) {
+    const read = columnPositions(spec, table2.columns);
+    if ("problem" in read) {
+      if (read.problem !== "") {
+        warning ??= read.problem;
+      }
+      continue;
+    }
+    rows.push(...tableRows(table2, read.positions, docId));
+  }
+  return warning === void 0 ? { rows } : { rows, warning };
+}
+function collectGlossary(state, range2) {
+  const env = envOf(state);
+  const { token, mark, tokens, closed } = range2;
+  const { rows, warning } = readGlossaryRows({
+    options: mark.options,
+    tokens,
+    docId: env.docId ?? ""
+  });
+  const out = [];
+  if (!closed) {
+    out.push(warningBlock(state, unclosedWarning(mark), token));
+  }
+  if (warning !== void 0) {
+    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
+  }
+  for (const row2 of rows) {
+    env.ownGlossary.push(row2.entry);
+    env.glossaryLines?.push(row2.line);
+  }
+  for (const inline2 of tokens) {
+    for (const child of inline2.children ?? []) {
+      child.meta = { ...child.meta, mdmarkNoTerms: true };
+    }
+  }
+  return out;
+}
+var ALIAS_TABLE_COLUMNS = [
+  "\u7528\u8A9E",
+  "\u5225\u540D",
+  "\u4F7F\u7528\u3057\u306A\u3044\u8A00\u3044\u65B9",
+  "\u610F\u5473",
+  "\u8A73\u7D30"
+];
+var COLUMN_KEYS = ["term", "meaning", "aliases", "avoid"];
+var SCHEME2 = /^[a-z][a-z0-9+.-]*:/i;
+function cellOf(text2) {
+  return text2.replaceAll("|", "\\|").replaceAll(/\r?\n/g, " ");
+}
+function relativeFrom(from, to) {
+  const fromParts = from.split("/").slice(0, -1);
+  const toParts = to.split("/");
+  let common = 0;
+  while (common < fromParts.length && common < toParts.length - 1 && fromParts[common] === toParts[common]) {
+    common++;
+  }
+  return [
+    ...fromParts.slice(common).map(() => ".."),
+    ...toParts.slice(common)
+  ].join("/");
+}
+function detailHref(href, path) {
+  if (path === void 0 || SCHEME2.test(href) || href.startsWith("#")) {
+    return href;
+  }
+  const hash = href.indexOf("#");
+  const target = hash === -1 ? href : href.slice(0, hash);
+  const anchor2 = hash === -1 ? "" : href.slice(hash);
+  return `${relativeFrom(path, target)}${anchor2}`;
+}
+function aliasRowLine(alias, path) {
+  const details = (alias.details ?? []).map(
+    ({ title, href }) => `[${cellOf(title).replaceAll(/[[\]]/g, "\\$&")}](<${detailHref(href, path).replaceAll(">", "%3E")}>)`
+  ).join("\u30FB");
+  const cells = [
+    cellOf(alias.name),
+    cellOf(alias.aliases.join("\u3001")),
+    cellOf((alias.avoid ?? []).join("\u3001")),
+    cellOf(alias.description ?? ""),
+    details
+  ];
+  return `| ${cells.join(" | ")} |`;
+}
+function tableMarkTokens(state, source) {
+  const make = (closing) => {
+    const token = new state.Token(MARK_TOKEN, "", 0);
+    token.block = true;
+    token.level = source.level;
+    token.map = source.map;
+    const raw = closing ? "<!-- /table -->" : '<!-- table: {"kind": "data"} -->';
+    const mark = {
+      name: "table",
+      options: closing ? {} : { kind: "data" },
+      source: closing ? "none" : "json",
+      problems: [],
+      unknownKeys: [],
+      raw,
+      closing
+    };
+    token.meta = mark;
+    return token;
+  };
+  return [make(false), make(true)];
+}
+function aliasGlossaryTokens(options) {
+  const { options: spec, state } = options;
+  const env = envOf(state);
+  const row2 = String(spec.alias_row);
+  const mixed = COLUMN_KEYS.filter((key) => Object.hasOwn(spec, key));
+  const aliases = usableAliases(env.aliases ?? []).filter(
+    (alias) => alias.alias_type === "term" && alias.row === row2
+  );
+  if (aliases.length === 0) {
+    return {
+      tokens: [],
+      warning: `\u306E \`alias_row\` \u306E\u884C \`${row2}\` \u304B\u3089\u4F5C\u3063\u305F\u7528\u8A9E\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8A2D\u5B9A\u306E \`aliases\` \u306B \`alias_type\` \u304C \`term\` \u306E\u884C \`${row2}\` \u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\`alias_row\` \u3092\u884C\u306E \`id\` \u306B\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7528\u8A9E\u96C6\u306E\u8868\u3092\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
+    };
+  }
+  const markdown = [
+    `| ${ALIAS_TABLE_COLUMNS.join(" | ")} |`,
+    `| ${ALIAS_TABLE_COLUMNS.map(() => "---").join(" | ")} |`,
+    ...aliases.map((alias) => aliasRowLine(alias, env.path)),
+    ""
+  ].join("\n");
+  const parsed = [];
+  state.md.block.parse(markdown, state.md, state.env, parsed);
+  for (const token of parsed) {
+    if (token.type === "inline") {
+      token.children = [];
+      state.md.inline.parse(token.content, state.md, state.env, token.children);
+      for (const child of token.children) {
+        child.meta = { ...child.meta, mdmarkNoTerms: true };
+      }
+    }
+  }
+  const tokens = parsed;
+  const keys = mixed.map((key) => `\`${key}\``).join("\u30FB");
+  return mixed.length === 0 ? { tokens } : {
+    tokens,
+    warning: `\u306F \`alias_row\` \u3068 ${keys} \u3092\u4E00\u7DD2\u306B\u8A18\u8F09\u3057\u3066\u3044\u307E\u3059\u3002\`alias_row\` \u3092\u4F7F\u7528\u3059\u308B\u3068\u304D\u306F ${keys} \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002\`alias_row\` \u306E\u884C\u306E\u7528\u8A9E\u3067\u8868\u3092\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
+  };
+}
+function aliasGlossary(state, token, mark) {
+  const { tokens, warning } = aliasGlossaryTokens({
+    options: mark.options,
+    mark: mark.raw,
+    state
+  });
+  for (const item of tokens) {
+    item.map = token.map;
+    item.level += token.level;
+  }
+  const out = [];
+  if (warning !== void 0) {
+    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
+  }
+  if (tokens.length > 0) {
+    const [open2, close] = tableMarkTokens(state, token);
+    out.push(open2, ...tokens, close);
+  }
+  return out;
+}
+function glossaryRule(state) {
+  const enabled = featureOn(state, "glossary");
+  const tokens = state.tokens;
+  const out = [];
+  for (let position = 0; position < tokens.length; position++) {
+    const token = tokens[position];
+    const mark = markOf(token);
+    if (!token || mark?.name !== "glossary") {
+      if (token) {
+        out.push(token);
+      }
+      continue;
+    }
+    if (mark.closing) {
+      continue;
+    }
+    if (Object.hasOwn(mark.options, "alias_row")) {
+      out.push(...aliasGlossary(state, token, mark));
+      continue;
+    }
+    const close = findClose(tokens, position, "glossary");
+    const end = close === -1 ? tokens.length : close;
+    const range2 = tokens.slice(position + 1, end);
+    if (enabled) {
+      out.push(
+        ...collectGlossary(state, {
+          token,
+          mark,
+          tokens: range2,
+          closed: close !== -1
+        })
+      );
+    }
+    out.push(...range2);
+    position = end;
+  }
+  state.tokens = out;
+}
+
+// src/knowledge/index-shape.ts
+var RELATION_TYPES = [
+  "requires",
+  "references",
+  "replaces",
+  "part_of",
+  "change_together"
+];
+var INDEX_SHAPE = {
+  root: {
+    schema: { type: "integer", required: true },
+    docs: { type: "array", required: true },
+    terms: { type: "array", required: false }
+  },
+  doc: {
+    id: { type: "string", required: true },
+    path: { type: "string", required: true },
+    title: { type: "string", required: false },
+    description: { type: "string", required: false },
+    aliases: { type: "string[]", required: false },
+    tags: { type: "doc_tags", required: false },
+    related: { type: "doc_related", required: false }
+  },
+  term: {
+    id: { type: "string", required: true },
+    term: { type: "string", required: true },
+    meaning: { type: "string", required: true },
+    aliases: { type: "string[]", required: false },
+    avoid: { type: "string[]", required: false }
+  }
+};
+var DOC_TAG_SHAPE = {
+  name: { type: "string", required: true },
+  main: { type: "boolean", required: false }
+};
+var DOC_RELATED_SHAPE = {
+  to: { type: "string", required: true },
+  type: { type: "string", required: true },
+  when: { type: "string", required: true },
+  paths: { type: "string[]", required: false }
+};
+var EMPTY_ALLOWED = /* @__PURE__ */ new Set(["description"]);
+var CURRENT_SCHEMA = 2;
+function isRecord6(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function checkString(key, value) {
+  if (typeof value !== "string") {
+    return `${key} \u306F\u6587\u5B57\u5217\u306B\u3057\u307E\u3059`;
+  }
+  return value === "" && !EMPTY_ALLOWED.has(key) ? `${key} \u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093` : void 0;
+}
+function checkType(key, value, shape) {
+  if (shape.type === "integer") {
+    return Number.isInteger(value) ? void 0 : `${key} \u306F\u6574\u6570\u306B\u3057\u307E\u3059`;
+  }
+  if (shape.type === "array") {
+    return Array.isArray(value) ? void 0 : `${key} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059`;
+  }
+  if (shape.type === "boolean") {
+    return typeof value === "boolean" ? void 0 : `${key} \u306F\u771F\u507D\u5024\u306B\u3057\u307E\u3059`;
+  }
+  if (shape.type === "string") {
+    return checkString(key, value);
+  }
+  const ok = Array.isArray(value) && value.every((item) => typeof item === "string" && item !== "");
+  return ok ? void 0 : `${key} \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u306E\u4E26\u3073\u306B\u3057\u307E\u3059`;
+}
+function checkDocTags(options) {
+  const { value, where, problems } = options;
+  if (!Array.isArray(value)) {
+    problems.push({ where, message: "tags \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
+    return false;
+  }
+  let valid = true;
+  value.forEach((tag, position) => {
+    const tagWhere = `${where}[${position}]`;
+    if (typeof tag === "string") {
+      if (tag === "") {
+        problems.push({
+          where: tagWhere,
+          message: "tags \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
+        });
+        valid = false;
+      }
+      return;
+    }
+    if (!isRecord6(tag)) {
+      problems.push({
+        where: tagWhere,
+        message: "tags \u306E\u8981\u7D20\u306F\u30BF\u30B0\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u304B\u3001name \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
+      });
+      valid = false;
+      return;
+    }
+    if (!checkItem({ item: tag, shape: DOC_TAG_SHAPE, where: tagWhere, problems })) {
+      valid = false;
+    }
+  });
+  return valid;
+}
+function checkDocRelated(options) {
+  const { value, where, problems } = options;
+  if (!Array.isArray(value)) {
+    problems.push({ where, message: "related \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
+    return false;
+  }
+  let valid = true;
+  value.forEach((related, position) => {
+    const relatedWhere = `${where}[${position}]`;
+    if (typeof related === "string") {
+      if (related === "") {
+        problems.push({
+          where: relatedWhere,
+          message: "related \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
+        });
+        valid = false;
+      }
+      return;
+    }
+    if (!isRecord6(related)) {
+      problems.push({
+        where: relatedWhere,
+        message: "related \u306E\u8981\u7D20\u306F\u6587\u66F8\u306E id \u306E\u6587\u5B57\u5217\u304B\u3001to\u30FBtype\u30FBwhen \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
+      });
+      valid = false;
+      return;
+    }
+    if (!checkItem({
+      item: related,
+      shape: DOC_RELATED_SHAPE,
+      where: relatedWhere,
+      problems
+    })) {
+      valid = false;
+    }
+    const { type } = related;
+    if (typeof type === "string" && type !== "" && !RELATION_TYPES.includes(type)) {
+      problems.push({
+        where: `${relatedWhere}.type`,
+        message: `type \u306F ${RELATION_TYPES.join("\u30FB")} \u306E\u3069\u308C\u304B\u306B\u3057\u307E\u3059`
+      });
+      valid = false;
+    }
+  });
+  return valid;
+}
+function checkKey(options) {
+  const { value, key, shape, where, problems } = options;
+  if (value === void 0) {
+    if (shape.required) {
+      problems.push({ where, message: `${key} \u304C\u3042\u308A\u307E\u305B\u3093` });
+    }
+    return !shape.required;
+  }
+  if (shape.type === "doc_tags") {
+    return checkDocTags({ value, where, problems });
+  }
+  if (shape.type === "doc_related") {
+    return checkDocRelated({ value, where, problems });
+  }
+  const message = checkType(key, value, shape);
+  if (message) {
+    problems.push({ where, message });
+  }
+  return message === void 0;
+}
+function checkItem(options) {
+  const { item, shape, where, problems } = options;
+  if (!isRecord6(item)) {
+    problems.push({ where, message: `${where} \u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059` });
+    return false;
+  }
+  let valid = true;
+  for (const [key, keyShape] of Object.entries(shape)) {
+    const checked = checkKey({
+      value: item[key],
+      key,
+      shape: keyShape,
+      where: `${where}.${key}`,
+      problems
+    });
+    valid = checked && valid;
+  }
+  for (const key of Object.keys(item)) {
+    if (!Object.hasOwn(shape, key)) {
+      problems.push({
+        where: `${where}.${key}`,
+        message: `${key} \u306F\u7D22\u5F15\u306B\u8A18\u8F09\u3067\u304D\u306A\u3044\u30AD\u30FC\u3067\u3059`
+      });
+      valid = false;
+    }
+  }
+  return valid;
+}
+function checkList(options) {
+  const { list: list3, name, shape, unique, problems } = options;
+  const seen = new Map(
+    unique.map((key) => [key, /* @__PURE__ */ new Set()])
+  );
+  const items = [];
+  list3.forEach((item, position) => {
+    const where = `${name}[${position}]`;
+    if (!checkItem({ item, shape, where, problems })) {
+      return;
+    }
+    const record2 = item;
+    const duplicated = unique.filter((key) => seen.get(key)?.has(record2[key]));
+    for (const key of duplicated) {
+      problems.push({
+        where: `${where}.${key}`,
+        message: `${key} \u304C\u5148\u306E\u8981\u7D20\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059`
+      });
+    }
+    if (duplicated.length) {
+      return;
+    }
+    for (const key of unique) {
+      seen.get(key)?.add(record2[key]);
+    }
+    items.push(item);
+  });
+  return items;
+}
+function normalizeIndex(value) {
+  const problems = [];
+  const index = { schema: CURRENT_SCHEMA, docs: [] };
+  if (!isRecord6(value)) {
+    problems.push({ where: "", message: "\u7D22\u5F15\u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059" });
+    return { index, problems };
+  }
+  if (value.schema !== CURRENT_SCHEMA && Number.isInteger(value.schema)) {
+    problems.push({
+      where: "schema",
+      message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
+    });
+  }
+  const root2 = [];
+  checkItem({
+    item: { ...value, docs: [], terms: [] },
+    shape: INDEX_SHAPE.root,
+    where: "",
+    problems: root2
+  });
+  for (const problem of root2) {
+    const key = problem.where.slice(1);
+    if (key !== "docs" && key !== "terms") {
+      problems.push({ where: key, message: problem.message });
+    }
+  }
+  index.docs = checkTop({
+    list: value.docs,
+    name: "docs",
+    shape: INDEX_SHAPE.doc,
+    unique: ["id", "path"],
+    required: true,
+    problems
+  });
+  if (value.terms !== void 0) {
+    index.terms = checkTop({
+      list: value.terms,
+      name: "terms",
+      shape: INDEX_SHAPE.term,
+      unique: ["id"],
+      required: false,
+      problems
+    });
+  }
+  return { index, problems };
+}
+function checkTop(options) {
+  const { list: list3, name, required: required2, problems } = options;
+  if (list3 === void 0) {
+    if (required2) {
+      problems.push({ where: name, message: `${name} \u304C\u3042\u308A\u307E\u305B\u3093` });
+    }
+    return [];
+  }
+  if (!Array.isArray(list3)) {
+    problems.push({ where: name, message: `${name} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059` });
+    return [];
+  }
+  return checkList({ ...options, list: list3 });
+}
+function readRelated(item) {
+  if (typeof item === "string") {
+    return { to: item, type: null, when: null };
+  }
+  return item.paths === void 0 ? { to: item.to, type: item.type, when: item.when } : { to: item.to, type: item.type, when: item.when, paths: item.paths };
+}
+
+// src/knowledge/references.ts
+var FRONTMATTER_KEYS = ["title", "description", "aliases", "tags"];
+function isFilledString(value) {
+  return typeof value === "string" && value !== "";
+}
+function readFrontmatterMetadata(value) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+  const record2 = value;
+  const metadata = {};
+  if (isFilledString(record2.title)) {
+    metadata.title = record2.title;
+  }
+  if (isFilledString(record2.description)) {
+    metadata.description = record2.description;
+  }
+  const { aliases, tags } = record2;
+  if (Array.isArray(aliases) && aliases.every(isFilledString)) {
+    metadata.aliases = aliases;
+  }
+  if (Array.isArray(tags) && normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags }] }).problems.length === 0) {
+    metadata.tags = tags;
+  }
+  return metadata;
+}
+function firstHeading(markdown) {
+  let fence2;
+  for (const line of splitFrontmatter(markdown).body.split("\n")) {
+    const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+    if (fenceMatch?.[1]) {
+      const marker = fenceMatch[1].charAt(0);
+      fence2 = fence2 === void 0 ? marker : fence2 === marker ? void 0 : fence2;
+      continue;
+    }
+    if (fence2 !== void 0) {
+      continue;
+    }
+    const heading2 = /^ {0,3}#\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
+    if (heading2?.[1]) {
+      return heading2[1];
+    }
+  }
+  return void 0;
+}
+function resolveDocTitle(doc) {
+  return doc.indexTitle ?? doc.frontmatterTitle ?? firstHeading(doc.markdown) ?? fileTitle(doc.path);
+}
+function supplementIndexDocs(input) {
+  const bodies = new Map(
+    Object.entries(input.documents).map(([path, body]) => [
+      normalizePath(path),
+      body
+    ])
+  );
+  const metadata = new Map(
+    Object.entries(input.frontmatter ?? {}).map(([path, value]) => [
+      normalizePath(path),
+      readFrontmatterMetadata(value)
+    ])
+  );
+  const docs = input.index.docs.map((doc) => {
+    const path = normalizePath(doc.path);
+    const found = metadata.get(path) ?? {};
+    const filled = { ...doc };
+    for (const key of FRONTMATTER_KEYS) {
+      if (filled[key] === void 0 && found[key] !== void 0) {
+        Object.assign(filled, { [key]: found[key] });
+      }
+    }
+    filled.title ??= resolveDocTitle({
+      path: doc.path,
+      markdown: bodies.get(path) ?? ""
+    });
+    return filled;
+  });
+  const indexedPaths = new Set(docs.map((doc) => normalizePath(doc.path)));
+  const ids2 = new Set(docs.map((doc) => doc.id));
+  const added = /* @__PURE__ */ new Set();
+  for (const path of bodies.keys()) {
+    const found = metadata.get(path);
+    if (found?.title === void 0 || indexedPaths.has(path) || ids2.has(path)) {
+      continue;
+    }
+    docs.push({ id: path, path, ...found, title: found.title });
+    added.add(path);
+  }
+  return { docs, added, metadata };
+}
+var parser;
+function parseDocument(options) {
+  if (!parser) {
+    parser = new MarkdownItCallable({ html: true });
+    parser.core.ruler.push("mdmark_take_marks", takeMarks);
+    parser.core.ruler.push("mdmark_resolve_features", resolveDocumentFeatures);
+    parser.core.ruler.push("mdmark_glossary", glossaryRule);
+  }
+  const env = {
+    libraries: {},
+    defaults: options.defaults,
+    featureOptions: [],
+    markNotes: [],
+    features: {},
+    headings: [],
+    nonce: "",
+    docId: options.docId,
+    ownGlossary: [],
+    glossaryLines: []
+  };
+  const tokens = parser.parse(splitFrontmatter(options.body).body, env);
+  const glossary = env.ownGlossary.map((entry, position) => ({
+    entry,
+    line: env.glossaryLines?.[position] ?? 0
+  }));
+  return { tokens, features: env.features, glossary };
+}
+function linkedPaths(doc, tokens) {
+  const paths = /* @__PURE__ */ new Set();
+  for (const token of tokens) {
+    for (const child of token.children ?? []) {
+      const href = child.type === "link_open" ? child.attrGet("href") : null;
+      const path = typeof href === "string" ? resolveLink(doc.path, href) : void 0;
+      if (path !== void 0) {
+        paths.add(path);
+      }
+    }
+  }
+  return paths;
+}
+function matchedAliases(tokens, aliases) {
+  const matched = /* @__PURE__ */ new Set();
+  if (aliases.length === 0) {
+    return matched;
+  }
+  forEachInline(tokens, (inline2) => {
+    for (const position of matchableChildren(inline2)) {
+      const content = inline2.children?.[position]?.content ?? "";
+      for (const found of findWords(content, aliases)) {
+        matched.add(found.word);
+      }
+    }
+  });
+  return matched;
+}
+function aliasOwnersOf(scanned) {
+  const aliasOwners = /* @__PURE__ */ new Map();
+  for (const { doc } of scanned) {
+    for (const alias of doc.aliases ?? []) {
+      const key = normalizeWord(alias);
+      aliasOwners.set(key, [...aliasOwners.get(key) ?? [], doc]);
+    }
+  }
+  return aliasOwners;
+}
+function targetsOf(source, lookup) {
+  const { byPath, byId, aliasOwners } = lookup;
+  const tokens = source.parsed?.tokens ?? [];
+  const found = [
+    ...(source.doc.related ?? []).map((item) => byId.get(readRelated(item).to)),
+    ...[...linkedPaths(source.doc, tokens)].map((path) => byPath.get(path)),
+    ...[...matchedAliases(tokens, [...aliasOwners.keys()])].flatMap(
+      (word) => aliasOwners.get(word) ?? []
+    )
+  ];
+  return new Set(
+    found.filter((target) => target !== void 0)
+  );
+}
+function collectReferences(input) {
+  const normalized = normalizeIndex(input.index).index;
+  const { docs } = supplementIndexDocs({
+    index: normalized,
+    documents: input.documents,
+    frontmatter: input.frontmatter
+  });
+  const index = { ...normalized, docs };
+  const defaults = resolveConfig({ config: input.config }).features;
+  const bodies = new Map(
+    Object.entries(input.documents).map(([path, body]) => [
+      normalizePath(path),
+      body
+    ])
+  );
+  const scanned = index.docs.map((doc) => {
+    const body = bodies.get(normalizePath(doc.path));
+    return {
+      doc,
+      parsed: body === void 0 ? void 0 : parseDocument({ body, docId: doc.id, defaults })
+    };
+  });
+  const featureOn3 = (item, name) => (item.parsed?.features ?? defaults)[name] !== false;
+  const lookup = {
+    byPath: new Map(index.docs.map((doc) => [normalizePath(doc.path), doc])),
+    byId: new Map(index.docs.map((doc) => [doc.id, doc])),
+    aliasOwners: aliasOwnersOf(scanned)
+  };
+  const receives = (target) => {
+    const targetItem = scanned.find((item) => item.doc === target);
+    return targetItem !== void 0 && featureOn3(targetItem, "backlinks");
+  };
+  const referenced = new Map(
+    index.docs.map((doc) => [doc.id, /* @__PURE__ */ new Set()])
+  );
+  for (const source of scanned.filter((item) => featureOn3(item, "backlinks"))) {
+    for (const target of targetsOf(source, lookup)) {
+      if (target !== source.doc && receives(target)) {
+        referenced.get(target.id)?.add(source.doc.id);
+      }
+    }
+  }
+  const backlinks = {};
+  for (const [id, sources] of referenced) {
+    backlinks[id] = [...sources];
+  }
+  const glossary = scanned.flatMap(
+    (item) => (item.parsed?.glossary ?? []).map((row2) => row2.entry)
+  );
+  return { backlinks, glossary, docs };
+}
+
+// src/cli/documents.ts
+var MARKDOWN_EXTENSION = ".md";
+function toPosix(path) {
+  return path.split(sep2).join("/");
+}
+async function globFiles(options) {
+  const found = [];
+  for await (const entry of glob(options.pattern, {
+    cwd: options.cwd,
+    exclude: options.exclude,
+    withFileTypes: true
+  })) {
+    if (entry.isFile()) {
+      found.push(
+        toPosix(relative2(options.cwd, join4(entry.parentPath, entry.name)))
+      );
+    }
+  }
+  return found.sort();
+}
+async function collectBuildDocuments(dir, build6) {
+  const seen = /* @__PURE__ */ new Set();
+  for (const pattern of build6.include) {
+    const files = await globFiles({
+      cwd: dir,
+      pattern,
+      exclude: build6.exclude ?? []
+    });
+    for (const file of files) {
+      if (extname(file) === MARKDOWN_EXTENSION) {
+        seen.add(file);
+      }
+    }
+  }
+  return [...seen];
+}
+async function readIndexWithDocuments(loaded) {
+  const index = loaded.config.index;
+  if (index === void 0) {
+    return void 0;
+  }
+  const indexPath = resolve4(loaded.dir, index);
+  const indexFile = toPosix(relative2(loaded.dir, indexPath));
+  let raw;
+  try {
+    raw = parse6(await readFile3(indexPath, "utf8"));
+  } catch (error2) {
+    const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
+    throw new CliError(
+      `\u7D22\u5F15 ${indexFile} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u8A2D\u5B9A\u306E index \u306E\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u3001\u7D22\u5F15\u3092\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    );
+  }
+  const indexDir = dirname3(indexPath);
+  const indexDirFromConfig = toPosix(relative2(loaded.dir, indexDir));
+  const files = await globFiles({
+    cwd: loaded.dir,
+    pattern: indexDirFromConfig === "" ? `**/*${MARKDOWN_EXTENSION}` : `${indexDirFromConfig}/**/*${MARKDOWN_EXTENSION}`,
+    exclude: loaded.config.build?.exclude ?? []
+  });
+  const documents = {};
+  for (const file of files) {
+    const key = toPosix(relative2(indexDir, join4(loaded.dir, file)));
+    documents[key] = await readFile3(join4(loaded.dir, file), "utf8");
+  }
+  return { indexFile, indexDir, raw, documents };
+}
+function documentTitle(doc) {
+  return resolveDocTitle(doc);
+}
+function readFrontmatterValues(markdowns) {
+  const values = {};
+  for (const [path, markdown] of Object.entries(markdowns)) {
+    const { content } = splitFrontmatter(markdown);
+    if (content === void 0) {
+      continue;
+    }
+    try {
+      values[path] = parse6(content);
+    } catch {
+    }
+  }
+  return values;
+}
+
+// src/cli/embed.ts
+import { readFile as readFile5 } from "node:fs/promises";
+import { dirname as dirname6, extname as extname4 } from "node:path";
+import { build as build2, transform as transform2 } from "esbuild";
+
+// src/bundle-module.ts
+import { readFile as readFile4 } from "node:fs/promises";
+import { dirname as dirname4, extname as extname2, isAbsolute as isAbsolute2, resolve as resolve5 } from "node:path";
+var BROWSER_TARGETS = ["chrome99", "firefox98", "safari16.4"];
+var URL_NAMESPACE = "http-url";
+var LOCAL_NAMESPACE = "local";
+var HTTP_PATTERN2 = /^https?:\/\//i;
+var PATH_PATTERN = /^(?:\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/])/;
+var TS_LOADERS = {
+  ".ts": "ts",
+  ".mts": "ts",
+  ".cts": "ts",
+  ".tsx": "tsx"
+};
+var fetchByUrl = async (url2) => {
+  const response = await fetch(url2);
+  if (!response.ok) {
+    throw new Error(`${url2} \u306F ${response.status} \u3092\u8FD4\u5374\u3057\u307E\u3057\u305F`);
+  }
+  return response.text();
+};
+function urlPlugin(fetchText) {
+  return {
+    name: URL_NAMESPACE,
+    setup(pluginBuild) {
+      pluginBuild.onResolve({ filter: HTTP_PATTERN2 }, (args) => ({
+        path: args.path,
+        namespace: URL_NAMESPACE
+      }));
+      pluginBuild.onResolve(
+        { filter: /.*/, namespace: URL_NAMESPACE },
+        (args) => ({
+          path: new URL(args.path, args.importer).href,
+          namespace: URL_NAMESPACE
+        })
+      );
+      pluginBuild.onLoad(
+        { filter: /.*/, namespace: URL_NAMESPACE },
+        async (args) => ({
+          contents: await fetchText(args.path),
+          loader: "js"
+        })
+      );
+    }
+  };
+}
+var localPlugin = {
+  name: LOCAL_NAMESPACE,
+  setup(pluginBuild) {
+    pluginBuild.onResolve({ filter: PATH_PATTERN }, (args) => ({
+      path: args.kind === "entry-point" || isAbsolute2(args.path) ? args.path : resolve5(args.resolveDir, args.path),
+      namespace: LOCAL_NAMESPACE
+    }));
+    pluginBuild.onLoad(
+      { filter: /.*/, namespace: LOCAL_NAMESPACE },
+      async (args) => ({
+        contents: await readFile4(args.path, "utf8"),
+        loader: TS_LOADERS[extname2(args.path)] ?? "js",
+        resolveDir: dirname4(args.path)
+      })
+    );
+  }
+};
+async function bundleModule(entry, baseDir, deps) {
+  const { fetchText, build: build6 } = deps;
+  try {
+    const result = await build6({
+      absWorkingDir: baseDir,
+      entryPoints: [HTTP_PATTERN2.test(entry) ? entry : resolve5(baseDir, entry)],
+      bundle: true,
+      format: "esm",
+      platform: "browser",
+      target: BROWSER_TARGETS,
+      minify: true,
+      write: false,
+      outfile: "bundle.js",
+      plugins: [urlPlugin(fetchText ?? fetchByUrl), localPlugin],
+      logLevel: "silent"
+    });
+    const code2 = result.outputFiles?.[0]?.text;
+    if (code2 === void 0) {
+      return { error: `${entry}: \u307E\u3068\u3081\u305F\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093` };
+    }
+    return { code: code2 };
+  } catch (error2) {
+    const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
+    return { error: `${entry}: ${reason}` };
+  }
+}
+function cacheFetchText(fetchText = fetchByUrl) {
+  const cache = /* @__PURE__ */ new Map();
+  return (url2) => {
+    let pending = cache.get(url2);
+    if (!pending) {
+      pending = fetchText(url2);
+      cache.set(url2, pending);
+    }
+    return pending;
+  };
 }
 
 // src/shared/icons.part.ts
@@ -74230,6 +77587,16 @@ function assignHeadingIds(state) {
       inline2.children?.push(anchor2);
     }
   }
+}
+
+// src/shared/collapse.logic.ts
+function readCollapse(options) {
+  const collapse = options.collapse;
+  if (collapse === void 0) {
+    return { collapse: "none" };
+  }
+  const title = typeof collapse.title === "string" && collapse.title !== "" ? collapse.title : void 0;
+  return { collapse: collapse.open === true ? "open" : "closed", title };
 }
 
 // src/shared/collapsible.part.ts
@@ -76082,7 +79449,7 @@ function unknownColumn(path, name, headers) {
     message: `\u306E\u5217 \`${name}\` \u306F\u8868\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306E\u5217\u306F ${codes(headers)} \u3067\u3059\u3002\u5217\u540D\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
   };
 }
-var COLUMN_FEATURES = {
+var COLUMN_FEATURES2 = {
   filter: "filter",
   hidden: "columns",
   pinned: "pin",
@@ -76208,13 +79575,13 @@ function readColumns(specs, context) {
       continue;
     }
     for (const key of Object.keys(settings)) {
-      const feature = COLUMN_FEATURES[key];
+      const feature = COLUMN_FEATURES2[key];
       if (feature !== void 0 && key !== "pinned") {
         add(feature);
       }
     }
     const on = (key) => {
-      const feature = COLUMN_FEATURES[key];
+      const feature = COLUMN_FEATURES2[key];
       return feature === void 0 || !disabled.has(feature);
     };
     const columnContext = { column, name, settings, on, add, disabled };
@@ -77177,4008 +80544,6 @@ function decorateTables(state) {
   }
   state.tokens = context.out;
   decorateTreeTables(state, context.out);
-}
-
-// src/render/legacy-marks.ts
-var PAGE_VALUES = {
-  scheme: COLOR_SCHEMES,
-  theme: COLOR_THEMES,
-  toc: ["hover", "fixed"]
-};
-var rangesOf = (key, value, dropped) => {
-  const out = [];
-  for (const part of value.split(",")) {
-    const range2 = /^(\d+)-(\d+)$/.exec(part);
-    if (range2) {
-      out.push({ from: Number(range2[1]), to: Number(range2[2]) });
-    } else if (/^\d+$/.test(part)) {
-      out.push(Number(part));
-    } else {
-      dropped.push({
-        text: `${key}=${part}`,
-        reason: `\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u884C\u306E\u6307\u5B9A\u3067\u3059\u30022\u30FB4-6 \u306E\u3088\u3046\u306B\u3001\u884C\u306E\u756A\u53F7\u3068\u7BC4\u56F2\u3092\u30B3\u30F3\u30DE\u3067\u4E26\u3079\u3066\u304F\u3060\u3055\u3044`
-      });
-    }
-  }
-  return out;
-};
-var collapseOf = (flags, title) => {
-  if (flags.length === 0) {
-    return void 0;
-  }
-  const collapse = { open: !flags.includes("closed") };
-  if (title) {
-    collapse.title = title;
-  }
-  return collapse;
-};
-var TITLE_SPACE_REASON = "\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u306F\u7A7A\u767D\u3067\u533A\u5207\u308B\u305F\u3081\u3001title= \u306E\u5024\u306B\u7A7A\u767D\u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093";
-var unknownWord = (text2) => ({
-  text: text2,
-  reason: "\u3053\u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u306E mdmark \u304C\u77E5\u3089\u306A\u3044\u6307\u5B9A\u3067\u3059"
-});
-var droppedArg = (arg, tail) => arg === tail ? { text: arg, reason: TITLE_SPACE_REASON } : unknownWord(arg);
-var collapseInto = (converted, context) => {
-  const { flags, title, scope } = context;
-  const collapse = collapseOf(flags, title);
-  if (collapse) {
-    converted.options.collapse = collapse;
-  } else if (title !== void 0) {
-    converted.dropped.push({
-      text: `title=${title}`,
-      reason: `closed \u304B open \u3068\u4E00\u7DD2\u306B\u8A18\u8F09\u3057\u305F${scope}\u3067\u3060\u3051\u4F7F\u7528\u3067\u304D\u308B\u305F\u3081\u3001\u4ECA\u306E\u5B9F\u88C5\u306F\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093`
-    });
-  }
-};
-var isFeatureToggle = (arg) => /^[+-]/.test(arg) && TABLE_FEATURES.includes(arg.slice(1));
-var readTableArgs = (args, context) => {
-  let kind = "default";
-  const flags = [];
-  const features = {};
-  args.forEach((arg, index) => {
-    if (index === 0 && (arg === "data" || arg === "plain")) {
-      kind = arg;
-    } else if (arg === "closed" || arg === "open") {
-      flags.push(arg);
-    } else if (isFeatureToggle(arg)) {
-      features[arg.slice(1)] = arg.startsWith("+") ? {} : { enabled: false };
-    } else {
-      context.dropped.push(droppedArg(arg, context.tail));
-    }
-  });
-  return { kind, flags, features };
-};
-var enabledOf = (kind, features) => {
-  const enabled = new Set(
-    TABLE_KINDS[kind]
-  );
-  for (const [name, value] of Object.entries(features)) {
-    if (value.enabled === false) {
-      enabled.delete(name);
-    } else {
-      enabled.add(name);
-    }
-  }
-  return enabled;
-};
-var tableColumn = (conv, name) => {
-  conv.columns[name] ??= {};
-  return conv.columns[name];
-};
-var needsFeature = (conv, entry) => {
-  const { key, value, feature } = entry;
-  if (conv.enabled.has(feature)) {
-    return true;
-  }
-  conv.dropped.push({
-    text: `${key}=${value}`,
-    reason: `+${feature} \u3092\u8A18\u8F09\u3057\u305F\u8868\u3067\u3060\u3051\u4F7F\u7528\u3067\u304D\u308B\u305F\u3081\u3001\u4ECA\u306E\u5B9F\u88C5\u306F\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093`
-  });
-  return false;
-};
-var setColumns = (conv, entry) => {
-  for (const name of entry.value.split(",")) {
-    tableColumn(conv, name)[entry.key] = entry.setting;
-  }
-};
-var readFilterKey = (conv, entry) => {
-  if (!needsFeature(conv, { ...entry, feature: "filter" })) return;
-  for (const item of entry.value.split(",")) {
-    const [name = "", type] = item.split(":");
-    if (type !== void 0 && !FILTER_KINDS.includes(type)) {
-      conv.dropped.push({
-        text: `filter=${item}`,
-        reason: `\u7D5E\u308A\u8FBC\u307F\u306E\u7A2E\u985E ${type} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u7A2E\u985E\u306F select\u30FBtext\u30FBdate \u3067\u3059`
-      });
-      continue;
-    }
-    tableColumn(conv, name).filter = type === void 0 ? {} : { type };
-  }
-};
-var readTotalKey = (conv, entry) => {
-  if (!needsFeature(conv, { ...entry, feature: "total" })) return;
-  for (const item of entry.value.split(",")) {
-    const [name = "", calc = ""] = item.split(":");
-    if (!TOTAL_CALCS.includes(calc)) {
-      conv.dropped.push({
-        text: `total=${item}`,
-        reason: `\u8A08\u7B97 ${calc} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u3002\u4F7F\u7528\u3067\u304D\u308B\u8A08\u7B97\u306F sum\u30FBavg\u30FBcount \u3067\u3059`
-      });
-      continue;
-    }
-    const settings = tableColumn(conv, name);
-    settings.total = [...settings.total ?? [], { calc }];
-  }
-};
-var isColorName2 = (color) => COLOR_NAMES.includes(color);
-var readHighlightKey = (conv, entry) => {
-  for (const item of entry.value.split(",")) {
-    const [name = "", color] = item.split(":");
-    if (color !== void 0 && !isColorName2(color)) {
-      conv.dropped.push({
-        text: `highlight=${item}`,
-        reason: `\u8272\u306E\u540D\u524D ${color} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093`
-      });
-      continue;
-    }
-    tableColumn(conv, name).highlight = color === void 0 ? {} : { color };
-  }
-};
-var readRowColorKey = (conv, entry) => {
-  const [name = "", pairs = ""] = entry.value.split(/:(.*)/s);
-  for (const pair of pairs.split(",")) {
-    const [cell = "", color = ""] = pair.split("=");
-    if (!isColorName2(color)) {
-      conv.dropped.push({
-        text: `row-color=${name}:${pair}`,
-        reason: `\u8272\u306E\u540D\u524D ${color} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093`
-      });
-      continue;
-    }
-    conv.colors.push({ column: name, value: cell, color });
-  }
-};
-var rowAtOf = (position) => {
-  const range2 = /^(\d+)-(\d+)$/.exec(position);
-  if (range2) {
-    return { from: Number(range2[1]), to: Number(range2[2]) };
-  }
-  return /^\d+$/.test(position) ? Number(position) : void 0;
-};
-var readRowAtKey = (conv, entry) => {
-  for (const pair of entry.value.split(",")) {
-    const [position = "", color = ""] = pair.split("=");
-    const at = rowAtOf(position);
-    if (at === void 0 || !isColorName2(color)) {
-      conv.dropped.push({
-        text: `row-at=${pair}`,
-        reason: "\u884C\u306E\u4F4D\u7F6E\u304B\u8272\u306E\u540D\u524D\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093"
-      });
-      continue;
-    }
-    conv.atColors.push({ at, color });
-  }
-};
-var readHeaderKey = (conv, entry) => {
-  const { key, value } = entry;
-  const rows = key === "header-rows";
-  const count = Number(value);
-  if (!/^\d+$/.test(value) || count < (rows ? 1 : 0)) {
-    conv.dropped.push({
-      text: `${key}=${value}`,
-      reason: "\u6570\u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093"
-    });
-    return;
-  }
-  conv.header[rows ? "rows" : "columns"] = count;
-};
-var readTreeKey = (conv, entry) => {
-  conv.tree[entry.key === "tree" ? "key" : entry.key] = { column: entry.value };
-};
-var TABLE_KEY_READERS = {
-  filter: readFilterKey,
-  hide: (conv, entry) => {
-    if (!needsFeature(conv, { ...entry, feature: "columns" })) return;
-    setColumns(conv, { value: entry.value, key: "hidden", setting: true });
-  },
-  total: readTotalKey,
-  pin: (conv, entry) => {
-    if (!needsFeature(conv, { ...entry, feature: "pin" })) return;
-    setColumns(conv, { value: entry.value, key: "pinned", setting: true });
-  },
-  wide: (conv, entry) => setColumns(conv, {
-    value: entry.value,
-    key: "width",
-    setting: { mode: "nowrap" }
-  }),
-  check: (conv, entry) => setColumns(conv, {
-    value: entry.value,
-    key: "format",
-    setting: { type: "check" }
-  }),
-  highlight: readHighlightKey,
-  "row-color": readRowColorKey,
-  "row-at": readRowAtKey,
-  "header-rows": readHeaderKey,
-  "row-header": readHeaderKey,
-  tree: readTreeKey,
-  type: readTreeKey,
-  required: readTreeKey,
-  default: readTreeKey,
-  example: (conv, entry) => {
-    conv.tree.example = { heading: entry.value };
-  },
-  title: () => {
-  }
-};
-var dropOrphanTree = (conv) => {
-  if (Object.keys(conv.tree).length === 0 || conv.tree.key !== void 0) {
-    return;
-  }
-  for (const key of Object.keys(conv.tree)) {
-    conv.dropped.push({
-      text: `${key === "key" ? "tree" : key}=`,
-      reason: "tree= \u3068\u4E00\u7DD2\u306B\u8A18\u8F09\u3057\u305F\u8868\u3067\u3060\u3051\u4F7F\u7528\u3067\u304D\u308B\u305F\u3081\u3001\u4ECA\u306E\u5B9F\u88C5\u306F\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093"
-    });
-    delete conv.tree[key];
-  }
-};
-var dropColumnFeatures = (features, columns) => {
-  const fromColumns = /* @__PURE__ */ new Set();
-  for (const settings of Object.values(columns)) {
-    if (settings.filter !== void 0) fromColumns.add("filter");
-    if (settings.hidden !== void 0) fromColumns.add("columns");
-    if (settings.pinned !== void 0) fromColumns.add("pin");
-    if (settings.total !== void 0) fromColumns.add("total");
-  }
-  for (const name of fromColumns) {
-    if (features[name] !== void 0 && features[name].enabled !== false) {
-      delete features[name];
-    }
-  }
-};
-var assembleTable = (options, context) => {
-  const { conv, features } = context;
-  if (Object.keys(features).length > 0) options.features = features;
-  if (Object.keys(conv.columns).length > 0) options.columns = conv.columns;
-  if (Object.keys(conv.header).length > 0) options.header = conv.header;
-  if (conv.colors.length + conv.atColors.length > 0)
-    options.rows = { colors: [...conv.colors, ...conv.atColors] };
-  if (Object.keys(conv.tree).length > 0) options.tree = conv.tree;
-};
-var convertTable = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const dropped = [];
-  const tail = keys.title === void 0 ? void 0 : titleTailOf(text2);
-  const { kind, flags, features } = readTableArgs(args, { tail, dropped });
-  const options = kind === "default" ? {} : { kind };
-  const conv = {
-    dropped,
-    enabled: enabledOf(kind, features),
-    columns: {},
-    header: {},
-    colors: [],
-    atColors: [],
-    tree: {}
-  };
-  for (const [key, value] of Object.entries(keys)) {
-    if (Object.hasOwn(TABLE_KEY_READERS, key)) {
-      TABLE_KEY_READERS[key]?.(conv, { key, value });
-    } else {
-      dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  dropOrphanTree(conv);
-  dropColumnFeatures(features, conv.columns);
-  assembleTable(options, { conv, features });
-  const converted = { options, dropped };
-  collapseInto(converted, { flags, title: keys.title, scope: "\u8868" });
-  return converted;
-};
-var convertCollapseRange = (text2, withGroup) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const dropped = [];
-  const options = {};
-  const flags = args.filter((arg) => arg === "closed" || arg === "open");
-  const tail = keys.title === void 0 ? void 0 : titleTailOf(text2);
-  for (const arg of args.filter((arg2) => arg2 !== "closed" && arg2 !== "open")) {
-    dropped.push(droppedArg(arg, tail));
-  }
-  for (const [key, value] of Object.entries(keys)) {
-    if (withGroup && key === "group") {
-      readGroupKey({ options, dropped }, value);
-    } else if (key !== "title") {
-      dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  const converted = { options, dropped };
-  collapseInto(converted, { flags, title: keys.title, scope: "\u7BC4\u56F2" });
-  return converted;
-};
-var readGroupKey = (converted, value) => {
-  if (value === "") {
-    converted.dropped.push({ text: "group=", reason: "\u7D44\u306E\u540D\u524D\u304C\u3042\u308A\u307E\u305B\u3093" });
-  } else {
-    converted.options.group = value;
-  }
-};
-var readCodeArg = (converted, context) => {
-  const { arg, tail } = context;
-  if (arg === "lines") converted.options.lines = {};
-  else if (arg === "wrap") converted.options.wrap = true;
-  else converted.dropped.push(droppedArg(arg, tail));
-};
-var readCodeKey = (converted, entry) => {
-  const { key, value } = entry;
-  if (key === "highlight" || key === "fold") {
-    const ranges = rangesOf(key, value, converted.dropped);
-    if (ranges.length > 0) converted.options[key] = ranges;
-  } else if (key === "wrap") {
-    converted.dropped.push({
-      text: `wrap=${value}`,
-      reason: "wrap \u306F\u5024\u3092\u6301\u3061\u307E\u305B\u3093"
-    });
-  } else if (key !== "title") {
-    converted.dropped.push(unknownWord(`${key}=`));
-  }
-};
-var convertCode = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const converted = { options: {}, dropped: [] };
-  const tail = keys.title === void 0 ? void 0 : titleTailOf(text2);
-  if (keys.title === "") {
-    converted.dropped.push({ text: "title=", reason: "\u30BF\u30A4\u30C8\u30EB\u304C\u3042\u308A\u307E\u305B\u3093" });
-  } else if (keys.title !== void 0) {
-    converted.options.title = keys.title;
-  }
-  for (const arg of args) readCodeArg(converted, { arg, tail });
-  for (const [key, value] of Object.entries(keys))
-    readCodeKey(converted, { key, value });
-  const ordered = {};
-  for (const key of ["title", "lines", "highlight", "fold", "wrap"]) {
-    if (converted.options[key] !== void 0)
-      ordered[key] = converted.options[key];
-  }
-  return { options: ordered, dropped: converted.dropped };
-};
-var readTreeOpenKey = (converted, entry) => {
-  const { key, value } = entry;
-  if (key === "open" && (value === "all" || /^[1-9]\d*$/.test(value))) {
-    converted.options.depth = value === "all" ? "all" : Number(value);
-  } else if (key === "open") {
-    converted.dropped.push({
-      text: `open=${value}`,
-      reason: "\u8A18\u8F09\u3067\u304D\u308B\u5024\u306F all \u3068\u968E\u5C64\u306E\u6570\u3067\u3059"
-    });
-  } else if (key === "wrap") {
-    converted.dropped.push({
-      text: `wrap=${value}`,
-      reason: "wrap \u306F\u5024\u3092\u6301\u3061\u307E\u305B\u3093"
-    });
-  } else {
-    converted.dropped.push(unknownWord(`${key}=`));
-  }
-};
-var convertTree = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const converted = { options: {}, dropped: [] };
-  for (const [key, value] of Object.entries(keys))
-    readTreeOpenKey(converted, { key, value });
-  for (const arg of args) {
-    if (arg === "wrap") converted.options.wrap = true;
-    else converted.dropped.push(unknownWord(arg));
-  }
-  return converted;
-};
-var readViewFilterKey = (conv, value) => {
-  for (const item of value.split(",")) {
-    const [name = "", type] = item.split(":");
-    if (type !== void 0 && !FILTER_KINDS.includes(type)) {
-      conv.dropped.push({
-        text: `filter=${item}`,
-        reason: `\u7D5E\u308A\u8FBC\u307F\u306E\u7A2E\u985E ${type} \u306F\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093`
-      });
-      continue;
-    }
-    conv.columns[name] = { filter: type === void 0 ? {} : { type } };
-  }
-};
-var VIEW_KEY_READERS = {
-  group: (conv, value) => {
-    conv.board.group = { column: value };
-  },
-  default: (conv, value) => {
-    if (value === "board" || value === "table") conv.options.initial = value;
-    else
-      conv.dropped.push({
-        text: `default=${value}`,
-        reason: "\u8A18\u8F09\u3067\u304D\u308B\u5024\u306F board \u3068 table \u3067\u3059"
-      });
-  },
-  filter: readViewFilterKey,
-  icons: (conv, value) => {
-    const values = {};
-    for (const item of value.split(",")) {
-      const [cell = "", icon = ""] = item.split(":");
-      values[cell] = { icon };
-    }
-    conv.board.values = values;
-  }
-};
-var convertView = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const conv = {
-    options: {},
-    dropped: args.map(unknownWord),
-    board: {},
-    columns: {}
-  };
-  for (const [key, value] of Object.entries(keys)) {
-    if (Object.hasOwn(VIEW_KEY_READERS, key)) {
-      VIEW_KEY_READERS[key]?.(conv, value);
-    } else {
-      conv.dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  const { board, columns, options } = conv;
-  const ordered = {};
-  if (Object.keys(board).length > 0) {
-    ordered.board = {
-      ...board.group === void 0 ? {} : { group: board.group },
-      ...board.values === void 0 ? {} : { values: board.values }
-    };
-  }
-  if (options.initial !== void 0) ordered.initial = options.initial;
-  if (Object.keys(columns).length > 0) ordered.columns = columns;
-  return { options: ordered, dropped: conv.dropped };
-};
-var convertInclude = (text2) => {
-  const [target = "", ...extra] = text2.split(/\s+/).filter(Boolean);
-  const dropped = extra.map(unknownWord);
-  const [path = "", anchor2] = target.split("#");
-  const options = { path };
-  if (anchor2 !== void 0 && anchor2 !== "") {
-    const lines = /^L(\d+)-L(\d+)$/.exec(anchor2);
-    if (lines && !/\.md$/i.test(path)) {
-      options.lines = { from: Number(lines[1]), to: Number(lines[2]) };
-    } else {
-      options.heading = anchor2;
-    }
-  }
-  return { options, dropped };
-};
-var convertLegacyArgs = (options) => {
-  const converted = convertByName(options);
-  const at = (item) => {
-    const index = options.text.indexOf(item.text.replace(/=$/, "="));
-    return index < 0 ? options.text.length : index;
-  };
-  return {
-    options: converted.options,
-    dropped: [...converted.dropped].sort((x, y) => at(x) - at(y))
-  };
-};
-var convertSection = (text2) => {
-  const [first] = parseMarkArgs(text2).args;
-  if (first === "closed" || first === "open") {
-    return { options: { open: first === "open" }, dropped: [] };
-  }
-  return {
-    options: {},
-    dropped: first === void 0 ? [] : [unknownWord(first)]
-  };
-};
-var convertWide = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  return {
-    options: args.includes("closed") ? { open: false } : {},
-    dropped: [
-      ...args.filter((arg) => arg !== "closed").map(unknownWord),
-      ...Object.keys(keys).map((key) => unknownWord(`${key}=`))
-    ]
-  };
-};
-var convertDetails = (text2) => {
-  const words = text2.trim().split(/\s+/).filter(Boolean);
-  const open2 = words.at(-1) === "open";
-  const title = (open2 ? words.slice(0, -1) : words).join(" ");
-  return {
-    options: {
-      ...title === "" ? {} : { title },
-      ...open2 ? { open: true } : {}
-    },
-    dropped: []
-  };
-};
-var convertFig = (text2) => {
-  const { args } = parseMarkArgs(text2);
-  return {
-    options: args[0] === void 0 ? {} : { id: args[0] },
-    dropped: args.slice(1).map(unknownWord)
-  };
-};
-var convertRowDetail = (text2) => {
-  const { args } = parseMarkArgs(text2);
-  const at = Number(args[0]);
-  if (Number.isInteger(at) && at >= 1) {
-    return { options: { at }, dropped: [] };
-  }
-  return {
-    options: {},
-    dropped: [
-      { text: args[0] ?? "", reason: "\u884C\u306E\u4F4D\u7F6E\u3092\u6570\u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093" }
-    ]
-  };
-};
-var convertGallery = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const dropped = args.map(unknownWord);
-  const options = {};
-  for (const [key, value] of Object.entries(keys)) {
-    const count = Number(value);
-    if (key !== "cols") {
-      dropped.push(unknownWord(`${key}=`));
-    } else if (Number.isInteger(count) && count >= 1 && count <= 6) {
-      options.columns = count;
-    } else {
-      dropped.push({
-        text: `cols=${value}`,
-        reason: "\u5217\u306E\u6570\u306F 1\u301C6 \u306E\u6574\u6570\u3067\u3059"
-      });
-    }
-  }
-  return { options, dropped };
-};
-var convertFeatures = (text2) => {
-  const options = {};
-  const dropped = [];
-  for (const arg of parseMarkArgs(text2).args) {
-    if (/^[+-][a-z]/.test(arg)) options[arg.slice(1)] = arg.startsWith("+");
-    else dropped.push(unknownWord(arg));
-  }
-  return { options, dropped };
-};
-var convertPage = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const options = {};
-  const dropped = args.map(unknownWord);
-  for (const [key, value] of Object.entries(keys)) {
-    const values = PAGE_VALUES[key];
-    if (values === void 0) {
-      dropped.push(unknownWord(`${key}=`));
-    } else if (!values.includes(value)) {
-      dropped.push({
-        text: `${key}=${value}`,
-        reason: `\u8A18\u8F09\u3067\u304D\u308B\u5024\u306F ${values.join("\u30FB")} \u3067\u3059`
-      });
-    } else {
-      options[key] = key === "toc" ? { mode: value } : value;
-    }
-  }
-  return { options, dropped };
-};
-var convertGlossary = (text2) => {
-  const { args, keys } = parseMarkArgs(text2);
-  const options = {};
-  const dropped = args.map(unknownWord);
-  for (const [key, value] of Object.entries(keys)) {
-    if (["term", "meaning", "aliases", "avoid"].includes(key)) {
-      options[key] = { column: value };
-    } else {
-      dropped.push(unknownWord(`${key}=`));
-    }
-  }
-  return { options, dropped };
-};
-var converters;
-var convertersOf = () => converters ??= {
-  table: convertTable,
-  tabs: (text2) => convertCollapseRange(text2, true),
-  steps: (text2) => convertCollapseRange(text2, false),
-  code: convertCode,
-  tree: convertTree,
-  view: convertView,
-  include: convertInclude,
-  section: convertSection,
-  wide: convertWide,
-  details: convertDetails,
-  fig: convertFig,
-  "row-detail": convertRowDetail,
-  gallery: convertGallery,
-  [FEATURES_MARK]: convertFeatures,
-  [PAGE_MARK]: convertPage,
-  glossary: convertGlossary
-};
-var convertByName = (options) => {
-  const { name, text: text2 } = options;
-  const table2 = convertersOf();
-  const convert = Object.hasOwn(table2, name) ? table2[name] : void 0;
-  return convert ? convert(text2) : { options: {}, dropped: [] };
-};
-
-// src/render/mark-options.ts
-var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var jsonErrorIndex = (text2) => {
-  let index = 0;
-  const fail = (at) => {
-    throw at;
-  };
-  const skip = () => {
-    while (/\s/.test(text2[index] ?? "")) {
-      index++;
-    }
-  };
-  const literal3 = (word) => {
-    for (const char of word) {
-      if (text2[index] !== char) {
-        fail(index);
-      }
-      index++;
-    }
-  };
-  const string4 = () => {
-    index++;
-    while (index < text2.length && text2[index] !== '"') {
-      index += text2[index] === "\\" ? 2 : 1;
-    }
-    if (index >= text2.length) {
-      fail(text2.length);
-    }
-    index++;
-  };
-  const number4 = () => {
-    const match = /^-?\d+(\.\d+)?([eE][+-]?\d+)?/.exec(text2.slice(index));
-    if (!match) {
-      fail(index);
-    }
-    index += match?.[0].length ?? 0;
-  };
-  const value = () => {
-    skip();
-    const char = text2[index];
-    if (char === "{") {
-      container("}", true);
-    } else if (char === "[") {
-      container("]", false);
-    } else if (char === '"') {
-      string4();
-    } else if (char === "t") {
-      literal3("true");
-    } else if (char === "f") {
-      literal3("false");
-    } else if (char === "n") {
-      literal3("null");
-    } else {
-      number4();
-    }
-  };
-  const container = (close, keyed) => {
-    index++;
-    skip();
-    if (text2[index] === close) {
-      index++;
-      return;
-    }
-    for (; ; ) {
-      skip();
-      if (keyed) {
-        if (text2[index] !== '"') {
-          fail(index);
-        }
-        string4();
-        skip();
-        if (text2[index] !== ":") {
-          fail(index);
-        }
-        index++;
-      }
-      value();
-      skip();
-      if (text2[index] === ",") {
-        index++;
-        continue;
-      }
-      if (text2[index] === close) {
-        index++;
-        return;
-      }
-      fail(index);
-    }
-  };
-  try {
-    value();
-    skip();
-    return index < text2.length ? index : text2.length;
-  } catch (at) {
-    return typeof at === "number" ? Math.min(at, text2.length) : text2.length;
-  }
-};
-var isUnquotedValue = (text2, position) => {
-  const before = text2.slice(0, position).trimEnd();
-  const char = text2[position] ?? "";
-  return (before.endsWith(":") || before.endsWith(",") || before.endsWith("[")) && !/["\d{[\]tfn-]/.test(char);
-};
-var hasUnclosedString = (text2) => {
-  let quotes = 0;
-  for (let index = 0; index < text2.length; index++) {
-    if (text2[index] === "\\") {
-      index++;
-      continue;
-    }
-    if (text2[index] === '"') {
-      quotes++;
-    }
-  }
-  return quotes % 2 === 1;
-};
-var jsonErrorMessage = (options) => {
-  const { text: text2 } = options;
-  if (hasUnclosedString(text2)) {
-    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u6587\u5B57\u306E\u5024\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306B `-->` \u3092\u8A18\u8F09\u3059\u308B\u3068\u3001\u30B3\u30E1\u30F3\u30C8\u304C\u305D\u3053\u3067\u9589\u3058\u307E\u3059\u3002`>` \u3092 `\\u003e` \u306B\u3057\u305F `--\\u003e` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
-  }
-  const position = jsonErrorIndex(text2);
-  if (position >= text2.length) {
-    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002`{` \u3068 `}` \u306E\u5BFE\u5FDC\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
-  }
-  const char = text2[position] ?? "";
-  const where = `${position + 1} \u6587\u5B57\u76EE\u306E \`${char}\``;
-  if (isUnquotedValue(text2, position)) {
-    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u3067\u3001\u5024\u306E\u6587\u5B57\u3092 \`"\` \u3067\u56F2\u3093\u3067\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306E\u6587\u5B57\u306F \`"\` \u3067\u56F2\u3093\u3067\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-  }
-  if (char === "}" || char === "]") {
-    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u306E\u524D\u306B\u3001\u4F59\u5206\u306A \`,\` \u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u6700\u5F8C\u306E\u5024\u306E\u5F8C\u308D\u306E \`,\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-  }
-  return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where}\uFF09\u3002JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306E\u8A18\u8F09\u65B9\u6CD5\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-};
-var readMarkArgs = (text2) => {
-  const trimmed = text2.trim();
-  if (trimmed === "") {
-    return { kind: "none" };
-  }
-  if (!trimmed.startsWith("{")) {
-    return { kind: "legacy", text: trimmed };
-  }
-  let value;
-  try {
-    value = JSON.parse(trimmed);
-  } catch (error2) {
-    return {
-      kind: "invalid",
-      message: jsonErrorMessage({ text: trimmed, error: error2 })
-    };
-  }
-  if (!isMarkOptions(value)) {
-    return {
-      kind: "invalid",
-      message: "\u306E\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\u3002`{` \u3068 `}` \u3067\u56F2\u3093\u3060\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002"
-    };
-  }
-  return { kind: "json", options: value };
-};
-
-// schemas/marks/code.schema.json
-var code_schema_default = {
-  $id: "code.schema.json",
-  type: "object",
-  properties: {
-    title: {
-      type: "string"
-    },
-    lines: {
-      type: "object",
-      properties: {
-        start: {
-          type: "integer",
-          minimum: 0
-        }
-      },
-      additionalProperties: false
-    },
-    highlight: {
-      type: "array",
-      items: {
-        anyOf: [
-          {
-            type: "integer",
-            minimum: 1
-          },
-          {
-            $ref: "common.schema.json#/$defs/line_range"
-          }
-        ]
-      }
-    },
-    fold: {
-      type: "array",
-      items: {
-        anyOf: [
-          {
-            type: "integer",
-            minimum: 1
-          },
-          {
-            $ref: "common.schema.json#/$defs/line_range"
-          }
-        ]
-      }
-    },
-    wrap: {
-      type: "boolean"
-    },
-    tree_warning: {
-      type: "boolean"
-    },
-    raw: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/common.schema.json
-var common_schema_default = {
-  $id: "common.schema.json",
-  $defs: {
-    collapse: {
-      type: "object",
-      properties: {
-        open: {
-          type: "boolean"
-        },
-        title: {
-          type: "string"
-        }
-      },
-      additionalProperties: false
-    },
-    line_range: {
-      type: "object",
-      properties: {
-        from: {
-          type: "integer",
-          minimum: 1
-        },
-        to: {
-          type: "integer",
-          minimum: 1
-        }
-      },
-      required: ["from"],
-      additionalProperties: false
-    },
-    column_ref: {
-      type: "object",
-      properties: {
-        column: {
-          type: "string",
-          minLength: 1
-        }
-      },
-      required: ["column"],
-      additionalProperties: false
-    },
-    feature: {
-      type: "object",
-      properties: {
-        enabled: {
-          type: "boolean"
-        }
-      },
-      additionalProperties: false
-    }
-  }
-};
-
-// schemas/marks/details.schema.json
-var details_schema_default = {
-  $id: "details.schema.json",
-  type: "object",
-  properties: {
-    title: {
-      type: "string"
-    },
-    open: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/features.schema.json
-var features_schema_default = {
-  $id: "features.schema.json",
-  type: "object",
-  properties: {},
-  additionalProperties: {
-    type: "boolean"
-  }
-};
-
-// schemas/marks/fig.schema.json
-var fig_schema_default = {
-  $id: "fig.schema.json",
-  type: "object",
-  properties: {
-    id: {
-      type: "string"
-    }
-  },
-  additionalProperties: false,
-  required: ["id"]
-};
-
-// schemas/marks/gallery.schema.json
-var gallery_schema_default = {
-  $id: "gallery.schema.json",
-  type: "object",
-  properties: {
-    columns: {
-      type: "integer",
-      minimum: 1,
-      maximum: 6
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/glossary.schema.json
-var glossary_schema_default = {
-  $id: "glossary.schema.json",
-  type: "object",
-  properties: {
-    term: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    meaning: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    aliases: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    avoid: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    alias_row: {
-      type: "string",
-      minLength: 1
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/include.schema.json
-var include_schema_default = {
-  $id: "include.schema.json",
-  type: "object",
-  properties: {
-    path: {
-      type: "string"
-    },
-    heading: {
-      type: "string"
-    },
-    lines: {
-      $ref: "common.schema.json#/$defs/line_range"
-    }
-  },
-  additionalProperties: false,
-  required: ["path"]
-};
-
-// schemas/marks/page.schema.json
-var page_schema_default = {
-  $id: "page.schema.json",
-  type: "object",
-  properties: {
-    scheme: {
-      type: "string",
-      enum: ["light", "dark", "auto"]
-    },
-    theme: {
-      type: "string",
-      enum: ["dev-swiss", "theme-paper", "theme-slate", "theme-contrast"]
-    },
-    toc: {
-      type: "object",
-      properties: {
-        mode: {
-          type: "string",
-          enum: ["hover", "fixed"]
-        }
-      },
-      additionalProperties: false
-    },
-    media: {
-      type: "object",
-      properties: {
-        width: {
-          type: "string",
-          pattern: "^(?:100|[1-9][0-9]?)%$",
-          examples: ["80%"]
-        }
-      },
-      additionalProperties: false
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/row-detail.schema.json
-var row_detail_schema_default = {
-  $id: "row-detail.schema.json",
-  type: "object",
-  properties: {
-    at: {
-      type: "integer",
-      minimum: 1
-    }
-  },
-  additionalProperties: false,
-  required: ["at"]
-};
-
-// schemas/marks/section.schema.json
-var section_schema_default = {
-  $id: "section.schema.json",
-  type: "object",
-  properties: {
-    open: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/steps.schema.json
-var steps_schema_default = {
-  $id: "steps.schema.json",
-  type: "object",
-  properties: {
-    collapse: {
-      $ref: "common.schema.json#/$defs/collapse"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/table.schema.json
-var table_schema_default = {
-  $id: "table.schema.json",
-  type: "object",
-  properties: {
-    kind: {
-      type: "string",
-      enum: ["data", "plain"]
-    },
-    features: {
-      type: "object",
-      properties: {
-        sort: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        pin: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        filter: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        resize: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        count: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        columns: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        reorder: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        total: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        copy: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        rowlink: {
-          $ref: "common.schema.json#/$defs/feature"
-        }
-      },
-      additionalProperties: false
-    },
-    columns: {
-      type: "object",
-      properties: {},
-      additionalProperties: {
-        type: "object",
-        properties: {
-          filter: {
-            type: "object",
-            properties: {
-              type: {
-                type: "string",
-                enum: ["select", "text", "date"]
-              }
-            },
-            additionalProperties: false
-          },
-          hidden: {
-            type: "boolean"
-          },
-          pinned: {
-            type: "boolean"
-          },
-          sort: {
-            type: "boolean"
-          },
-          total: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                calc: {
-                  type: "string",
-                  enum: ["sum", "avg", "count"]
-                }
-              },
-              additionalProperties: false,
-              required: ["calc"]
-            }
-          },
-          width: {
-            type: "object",
-            properties: {
-              mode: {
-                type: "string",
-                enum: ["auto", "nowrap"]
-              },
-              min: {
-                type: "number",
-                minimum: 0
-              },
-              max: {
-                type: "number",
-                minimum: 0
-              }
-            },
-            additionalProperties: false
-          },
-          format: {
-            type: "object",
-            properties: {
-              type: {
-                type: "string",
-                enum: ["check"]
-              }
-            },
-            additionalProperties: false,
-            required: ["type"]
-          },
-          highlight: {
-            type: "object",
-            properties: {
-              color: {
-                type: "string",
-                enum: [
-                  "blue",
-                  "red",
-                  "green",
-                  "yellow",
-                  "orange",
-                  "purple",
-                  "gray"
-                ]
-              }
-            },
-            additionalProperties: false
-          }
-        },
-        additionalProperties: false
-      }
-    },
-    header: {
-      type: "object",
-      properties: {
-        rows: {
-          type: "integer",
-          minimum: 1
-        },
-        columns: {
-          type: "integer",
-          minimum: 0
-        }
-      },
-      additionalProperties: false
-    },
-    rows: {
-      type: "object",
-      properties: {
-        colors: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              column: {
-                type: "string"
-              },
-              value: {
-                type: "string"
-              },
-              at: {
-                anyOf: [
-                  {
-                    type: "integer",
-                    minimum: 1
-                  },
-                  {
-                    $ref: "common.schema.json#/$defs/line_range"
-                  }
-                ]
-              },
-              color: {
-                type: "string",
-                enum: [
-                  "blue",
-                  "red",
-                  "green",
-                  "yellow",
-                  "orange",
-                  "purple",
-                  "gray"
-                ]
-              }
-            },
-            additionalProperties: false,
-            required: ["color"]
-          }
-        }
-      },
-      additionalProperties: false
-    },
-    tree: {
-      type: "object",
-      properties: {
-        key: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        type: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        required: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        default: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        example: {
-          type: "object",
-          properties: {
-            heading: {
-              type: "string"
-            }
-          },
-          additionalProperties: false,
-          required: ["heading"]
-        }
-      },
-      additionalProperties: false,
-      required: ["key"]
-    },
-    collapse: {
-      $ref: "common.schema.json#/$defs/collapse"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/tabs.schema.json
-var tabs_schema_default = {
-  $id: "tabs.schema.json",
-  type: "object",
-  properties: {
-    group: {
-      type: "string",
-      minLength: 1
-    },
-    wrap: {
-      type: "boolean"
-    },
-    collapse: {
-      $ref: "common.schema.json#/$defs/collapse"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/tree.schema.json
-var tree_schema_default = {
-  $id: "tree.schema.json",
-  type: "object",
-  properties: {
-    depth: {
-      anyOf: [
-        {
-          type: "string",
-          enum: ["all"]
-        },
-        {
-          type: "integer",
-          minimum: 1
-        }
-      ]
-    },
-    wrap: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/view.schema.json
-var view_schema_default = {
-  $id: "view.schema.json",
-  type: "object",
-  properties: {
-    board: {
-      type: "object",
-      properties: {
-        group: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        values: {
-          type: "object",
-          properties: {},
-          additionalProperties: {
-            type: "object",
-            properties: {
-              icon: {
-                type: "string",
-                enum: [
-                  "circle-dashed",
-                  "circle-dot",
-                  "circle-pause",
-                  "circle-check",
-                  "circle-x",
-                  "circle",
-                  "inbox",
-                  "archive",
-                  "clock",
-                  "flag",
-                  "star",
-                  "bug",
-                  "eye",
-                  "lock",
-                  "zap",
-                  "ban"
-                ]
-              }
-            },
-            additionalProperties: false
-          }
-        }
-      },
-      additionalProperties: false,
-      required: ["group"]
-    },
-    initial: {
-      type: "string",
-      enum: ["board", "table"]
-    },
-    columns: {
-      type: "object",
-      properties: {},
-      additionalProperties: {
-        type: "object",
-        properties: {
-          filter: {
-            type: "object",
-            properties: {
-              type: {
-                type: "string",
-                enum: ["select", "text", "date"]
-              }
-            },
-            additionalProperties: false
-          },
-          sort: {
-            type: "boolean"
-          }
-        },
-        additionalProperties: false
-      }
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/wide.schema.json
-var wide_schema_default = {
-  $id: "wide.schema.json",
-  type: "object",
-  properties: {
-    open: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// src/render/mark-schema.ts
-var withCommon = (schema) => ({
-  ...schema,
-  $defs: common_schema_default.$defs ?? {}
-});
-var MARK_SCHEMAS = {
-  code: withCommon(code_schema_default),
-  details: withCommon(details_schema_default),
-  features: withCommon(features_schema_default),
-  fig: withCommon(fig_schema_default),
-  gallery: withCommon(gallery_schema_default),
-  glossary: withCommon(glossary_schema_default),
-  include: withCommon(include_schema_default),
-  page: withCommon(page_schema_default),
-  "row-detail": withCommon(row_detail_schema_default),
-  section: withCommon(section_schema_default),
-  steps: withCommon(steps_schema_default),
-  table: withCommon(table_schema_default),
-  tabs: withCommon(tabs_schema_default),
-  tree: withCommon(tree_schema_default),
-  view: withCommon(view_schema_default),
-  wide: withCommon(wide_schema_default)
-};
-var REMOVED = /* @__PURE__ */ Symbol("removed");
-var resolve3 = (node2, root2) => {
-  if (node2.$ref === void 0) {
-    return node2;
-  }
-  const name = node2.$ref.replace(/^.*#\/\$defs\//, "");
-  const target = root2.$defs?.[name];
-  if (target === void 0) {
-    throw new Error(
-      `\u30DE\u30FC\u30AB\u30FC\u306E JSON Schema \u306E $ref \u3092\u89E3\u3051\u307E\u305B\u3093: ${node2.$ref}`
-    );
-  }
-  return resolve3(target, root2);
-};
-var childPath = (path, key) => typeof key === "number" ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`;
-var show = (value) => JSON.stringify(value);
-var showChoice = (value) => typeof value === "string" ? value : JSON.stringify(value);
-var DECIDING_KEYS = {
-  filter: ["type"]
-};
-var exampleObject = (resolved, root2) => {
-  const [first] = Object.entries(resolved.properties ?? {});
-  return first ? { [first[0]]: exampleOf(first[1], root2) } : {};
-};
-var exampleOfType = (resolved, root2) => {
-  switch (resolved.type) {
-    case "object":
-      return exampleObject(resolved, root2);
-    case "array":
-      return resolved.items ? [exampleOf(resolved.items, root2)] : [];
-    case "string":
-      return "\u6587\u5B57";
-    case "integer":
-    case "number":
-      return Math.max(resolved.minimum ?? 1, 1);
-    case "boolean":
-      return false;
-    default:
-      return null;
-  }
-};
-var exampleOf = (node2, root2) => {
-  const resolved = resolve3(node2, root2);
-  if (resolved.anyOf?.[0]) {
-    return exampleOf(resolved.anyOf[0], root2);
-  }
-  if (resolved.enum?.[0] !== void 0) {
-    return resolved.enum[0];
-  }
-  if (resolved.examples?.[0] !== void 0) {
-    return resolved.examples[0];
-  }
-  return exampleOfType(resolved, root2);
-};
-var expectedInteger = (resolved) => {
-  const { minimum, maximum } = resolved;
-  if (minimum !== void 0 && maximum !== void 0) {
-    return `${minimum}\u301C${maximum} \u306E\u6574\u6570`;
-  }
-  return minimum !== void 0 ? `${minimum} \u4EE5\u4E0A\u306E\u6574\u6570` : "\u6574\u6570";
-};
-var expectedObject = (resolved) => {
-  const keys = Object.keys(resolved.properties ?? {});
-  return keys.length > 0 ? `${keys.map((key) => `\`${key}\``).join("\u30FB")} \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8` : "\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8";
-};
-var expectedString = (resolved) => {
-  if (resolved.pattern !== void 0 && resolved.examples?.[0] !== void 0) {
-    return `\`${showChoice(resolved.examples[0])}\` \u306E\u66F8\u5F0F\u306E\u6587\u5B57`;
-  }
-  return resolved.minLength !== void 0 && resolved.minLength > 0 ? `${resolved.minLength} \u6587\u5B57\u4EE5\u4E0A\u306E\u6587\u5B57` : "\u6587\u5B57";
-};
-var expectedOfType = (resolved) => {
-  switch (resolved.type) {
-    case "object":
-      return expectedObject(resolved);
-    case "array":
-      return "\u914D\u5217";
-    case "string":
-      return expectedString(resolved);
-    case "integer":
-      return expectedInteger(resolved);
-    case "number":
-      return resolved.minimum !== void 0 ? `${resolved.minimum} \u4EE5\u4E0A\u306E\u6570` : "\u6570";
-    case "boolean":
-      return "`true` \u304B `false`";
-    default:
-      return "\u5024";
-  }
-};
-var expectedOf = (node2, root2) => {
-  const resolved = resolve3(node2, root2);
-  if (resolved.anyOf) {
-    return resolved.anyOf.map((item) => expectedOf(item, root2)).join("\u304B\u3001");
-  }
-  if (resolved.enum) {
-    return `${resolved.enum.map((value) => `\`${show(value)}\``).join("\u30FB")} \u306E\u3069\u308C\u304B`;
-  }
-  return expectedOfType(resolved);
-};
-var matchesType2 = (type, value) => {
-  switch (type) {
-    case void 0:
-      return true;
-    case "object":
-      return isMarkOptions(value);
-    case "array":
-      return Array.isArray(value);
-    case "integer":
-      return Number.isInteger(value);
-    case "number":
-      return typeof value === "number" && Number.isFinite(value);
-    case "string":
-      return typeof value === "string";
-    case "boolean":
-      return typeof value === "boolean";
-    default:
-      return false;
-  }
-};
-var mismatchMessage = (node2, at) => {
-  const { root: root2, value, path } = at;
-  const resolved = resolve3(node2, root2);
-  if (resolved.enum && matchesType2(resolved.type, value)) {
-    const values = resolved.enum.map((item) => `\`${showChoice(item)}\``).join("\u30FB");
-    return `\u306E \`${path}\` \u306E \`${showChoice(value)}\` \u306F\u9078\u3079\u308B\u5024\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u9078\u3079\u308B\u5024\u306F ${values} \u3067\u3059\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-  }
-  return `\u306E \`${path}\` \u306B\u306F ${expectedOf(node2, root2)} \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B \`${show(exampleOf(node2, root2))}\`\uFF09\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-};
-var invalidResult = (node2, at) => ({
-  value: REMOVED,
-  problems: [{ path: at.path, message: mismatchMessage(node2, at) }],
-  unknownKeys: []
-});
-var outOfRange2 = (resolved, value) => {
-  if (typeof value === "number") {
-    return resolved.minimum !== void 0 && value < resolved.minimum || resolved.maximum !== void 0 && value > resolved.maximum;
-  }
-  return typeof value === "string" && (resolved.minLength !== void 0 && value.length < resolved.minLength || resolved.pattern !== void 0 && !new RegExp(resolved.pattern, "u").test(value));
-};
-var violates = (resolved, value) => !matchesType2(resolved.type, value) || resolved.enum !== void 0 && !resolved.enum.includes(value) || resolved.const !== void 0 && resolved.const !== value || outOfRange2(resolved, value);
-var checkAnyOf = (node2, context) => {
-  for (const alternative of context.alternatives) {
-    const result = check(alternative, context.at);
-    if (result.value !== REMOVED && result.problems.length === 0) {
-      return result;
-    }
-  }
-  return invalidResult(node2, context.at);
-};
-var check = (node2, at) => {
-  const { root: root2, value, path } = at;
-  const resolved = resolve3(node2, root2);
-  if (resolved.anyOf) {
-    return checkAnyOf(node2, { alternatives: resolved.anyOf, at });
-  }
-  if (violates(resolved, value)) {
-    return invalidResult(node2, at);
-  }
-  if (Array.isArray(value)) {
-    return checkArray(resolved, { root: root2, value, path });
-  }
-  if (isMarkOptions(value) && resolved.type === "object") {
-    return checkObject(resolved, { root: root2, value, path });
-  }
-  return { value, problems: [], unknownKeys: [] };
-};
-var checkArray = (node2, at) => {
-  const { root: root2, value, path } = at;
-  const out = [];
-  const problems = [];
-  const unknownKeys = [];
-  value.forEach((item, index) => {
-    const result = node2.items ? check(node2.items, { root: root2, value: item, path: childPath(path, index) }) : { value: item, problems: [], unknownKeys: [] };
-    problems.push(...result.problems);
-    unknownKeys.push(...result.unknownKeys);
-    if (result.value !== REMOVED) {
-      out.push(result.value);
-    }
-  });
-  return { value: out, problems, unknownKeys };
-};
-var propertySchemaOf = (node2, key) => node2.properties?.[key] ?? (typeof node2.additionalProperties === "object" ? node2.additionalProperties : void 0);
-var checkProperties = (node2, at) => {
-  const { root: root2, value, path } = at;
-  const out = {};
-  const problems = [];
-  const unknownKeys = [];
-  const removed = /* @__PURE__ */ new Set();
-  for (const [key, child] of Object.entries(value)) {
-    const schema = propertySchemaOf(node2, key);
-    if (schema === void 0) {
-      unknownKeys.push(childPath(path, key));
-      continue;
-    }
-    const result = check(schema, {
-      root: root2,
-      value: child,
-      path: childPath(path, key)
-    });
-    problems.push(...result.problems);
-    unknownKeys.push(...result.unknownKeys);
-    if (result.value === REMOVED) {
-      removed.add(key);
-    } else {
-      out[key] = result.value;
-    }
-  }
-  return { value: out, problems, unknownKeys, removed };
-};
-var missingProblems = (node2, at) => {
-  const { root: root2, value, path } = at;
-  return (node2.required ?? []).filter((key) => !Object.hasOwn(value, key)).map((key) => {
-    const property = node2.properties?.[key];
-    const example = property ? ` \`${show({ [key]: exampleOf(property, root2) })}\` \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : "";
-    const owner = path === "" ? "" : `\u306E \`${path}\` `;
-    return {
-      path: childPath(path, key),
-      message: `${owner}\u306B\u5FC5\u9808\u306E \`${key}\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002${example}\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
-    };
-  });
-};
-var removesOwner = (node2, context) => {
-  const { path, removed } = context;
-  if (path === "") {
-    return false;
-  }
-  const owner = path.split(/\.|\[\d+\]/).filter(Boolean).at(-1) ?? "";
-  return [...node2.required ?? [], ...DECIDING_KEYS[owner] ?? []].some(
-    (key) => removed.has(key)
-  );
-};
-var checkObject = (node2, at) => {
-  const { path } = at;
-  const { removed, ...checked } = checkProperties(node2, at);
-  const missing = missingProblems(node2, at);
-  checked.problems.push(...missing);
-  if (missing.length > 0 && path !== "" || removesOwner(node2, { path, removed })) {
-    return { ...checked, value: REMOVED };
-  }
-  return checked;
-};
-var validateMarkOptions = (options) => {
-  const schema = MARK_SCHEMAS[options.name];
-  if (schema === void 0) {
-    return { options: options.options, problems: [], unknownKeys: [] };
-  }
-  const result = checkObject(resolve3(schema, schema), {
-    root: schema,
-    value: options.options,
-    path: ""
-  });
-  const checked = isMarkOptions(result.value) ? result.value : {};
-  if (options.name === "features") {
-    for (const key of Object.keys(checked)) {
-      if (!Object.hasOwn(DEFAULT_FEATURES, key)) {
-        delete checked[key];
-        result.unknownKeys.push(key);
-      }
-    }
-  }
-  return {
-    options: checked,
-    problems: result.problems,
-    unknownKeys: result.unknownKeys
-  };
-};
-var segmentSchemaOf = (node2, context) => {
-  const resolved = resolve3(node2, context.schema);
-  const child = resolved.properties?.[context.segment] ?? (typeof resolved.additionalProperties === "object" ? resolved.additionalProperties : resolved.items);
-  return child?.items && !child.properties ? child.items : child;
-};
-var usableKeysAt = (schema, path) => {
-  const segments = path.split(/\.|\[\d+\]/).filter(Boolean);
-  segments.pop();
-  let node2 = resolve3(schema, schema);
-  for (const segment of segments) {
-    if (node2 === void 0) {
-      return [];
-    }
-    node2 = segmentSchemaOf(node2, { schema, segment });
-  }
-  if (node2 === void 0) {
-    return [];
-  }
-  const resolved = resolve3(node2, schema);
-  return Object.keys(resolved.properties ?? {});
-};
-var COLUMN_FEATURES2 = {
-  filter: "filter",
-  hidden: "columns",
-  pinned: "pin",
-  total: "total"
-};
-var unappliedTableNotes = (options) => {
-  const notes = [];
-  const features = isMarkOptions(options.features) ? options.features : {};
-  const disabled = new Set(
-    Object.entries(features).filter(([, value]) => isMarkOptions(value) && value.enabled === false).map(([name]) => name)
-  );
-  const columns = isMarkOptions(options.columns) ? options.columns : {};
-  for (const [column, settings] of Object.entries(columns)) {
-    if (!isMarkOptions(settings)) {
-      continue;
-    }
-    for (const key of Object.keys(settings)) {
-      const feature = COLUMN_FEATURES2[key];
-      if (feature !== void 0 && disabled.has(feature)) {
-        notes.push({
-          kind: "mark_option_unapplied",
-          message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E columns.${column}.${key} \u306F\u3001features.${feature}.enabled \u3092 false \u306B\u3057\u305F\u6A5F\u80FD\u306E\u8A2D\u5B9A\u306E\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u6A5F\u80FD\u3092\u524A\u9664\u3057\u306A\u3044\u304B\u3001\u5217\u306E\u8A2D\u5B9A\u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-        });
-      }
-    }
-  }
-  const rows = isMarkOptions(options.rows) ? options.rows : {};
-  const colors = Array.isArray(rows.colors) ? rows.colors : [];
-  colors.forEach((item, index) => {
-    if (!isMarkOptions(item)) {
-      return;
-    }
-    const hasColumn = item.column !== void 0;
-    const hasValue = item.value !== void 0;
-    if (hasColumn !== hasValue || !hasColumn && item.at === void 0) {
-      notes.push({
-        kind: "mark_option_unapplied",
-        message: `\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u306E rows.colors[${index}] \u306F\u3001column \u3068 value \u306E\u4E21\u65B9\u304B at \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u305F\u3081\u9069\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002column \u3068 value \u3092\u4E21\u65B9\u8A18\u8F09\u3059\u308B\u304B\u3001at \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-      });
-    }
-  });
-  return notes;
-};
-var markOptionNotes = (options) => {
-  const { name } = options;
-  if (options.source === "legacy") {
-    return [
-      {
-        kind: "legacy_mark",
-        message: options.isExtension ? `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u62E1\u5F35\u3068 libraries \u306E\u30DE\u30FC\u30AB\u30FC\u306F\u3001\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u5F15\u6570\u3067\u306F\u63CF\u304B\u306A\u3044\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u63CF\u304D\u307E\u305B\u3093\u3002mdmark upgrade \u306F\u66F8\u304D\u63DB\u3048\u305A\u306B\u79FB\u884C\u306E\u5831\u544A\u306B\u6319\u3052\u308B\u306E\u3067\u3001\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002mdmark upgrade \u3067\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u3059\u3002`
-      }
-    ];
-  }
-  if (options.isExtension) {
-    return [];
-  }
-  const schema = MARK_SCHEMAS[name];
-  const notes = options.unknownKeys.map((path) => {
-    const usable = name === "features" ? Object.keys(DEFAULT_FEATURES).join("\u30FB") : schema === void 0 ? "" : usableKeysAt(schema, path).join("\u30FB");
-    return {
-      kind: "unknown_mark_arg",
-      message: `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E ${path} \u306F\u3053\u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u306E mdmark \u304C\u77E5\u3089\u306A\u3044\u30AD\u30FC\u3067\u3001\u63CF\u304F\u3068\u304D\u306F\u7121\u8996\u3057\u3066\u3044\u307E\u3059\u3002\u3053\u306E\u5834\u6240\u3067\u4F7F\u7528\u3067\u304D\u308B\u30AD\u30FC\u306F ${usable} \u3067\u3059\u3002\u8AA4\u8A18\u306A\u3089\u30AD\u30FC\u3092\u4FEE\u6B63\u3057\u3001\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u30AD\u30FC\u306A\u3089 mdmark \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u3092\u4E0A\u3052\u3066\u304F\u3060\u3055\u3044\u3002`
-    };
-  });
-  if (name === "table") {
-    notes.push(...unappliedTableNotes(options.options));
-  }
-  return notes;
-};
-
-// src/render/page.ts
-var readPageSettings = (options) => {
-  const settings = {};
-  for (const option of options) {
-    if (typeof option.scheme === "string") {
-      settings.scheme = option.scheme;
-    }
-    if (typeof option.theme === "string") {
-      settings.theme = option.theme;
-    }
-    const toc = option.toc;
-    if (typeof toc?.mode === "string") {
-      settings.toc = toc.mode;
-    }
-    const media = option.media;
-    if (typeof media?.width === "string") {
-      settings.mediaWidth = media.width;
-    }
-  }
-  return settings;
-};
-
-// src/render/marks.ts
-var MARK_PATTERN = /<!--\s*(\/)?([a-z][a-z0-9-]*)(?::\s*(.*?))?\s*-->/gs;
-var FEATURES_MARK = "features";
-var PAGE_MARK = "page";
-var SYNTAX_MARKS = {
-  table: "table",
-  tabs: "tabs",
-  steps: "steps",
-  tree: "tree",
-  section: "sections",
-  "row-detail": "row-details",
-  fig: "figures",
-  toc: "toc",
-  glossary: "glossary",
-  view: "views",
-  flow: "diagrams",
-  sequence: "diagrams",
-  chart: "diagrams",
-  param: "diagrams",
-  er: "diagrams",
-  html: "html",
-  code: "code",
-  gallery: "gallery",
-  columns: "columns",
-  column: "columns",
-  details: "details",
-  pagebreak: "pagebreak",
-  include: "include",
-  wide: "wide",
-  cards: "card-grid",
-  map: "map",
-  "map-data": "map"
-};
-var DIAGRAM_MARKS = ["flow", "sequence", "chart", "param", "er"];
-var MARK_TOKEN = "mdmark_mark";
-function parseMarkArgs(text2) {
-  const value = { args: [], keys: {} };
-  for (const part of text2.split(/\s+/).filter(Boolean)) {
-    const pair = /^([^\s=]+)=(.*)$/.exec(part);
-    if (pair?.[1] !== void 0) {
-      value.keys[pair[1]] = pair[2] ?? "";
-    } else {
-      value.args.push(part);
-    }
-  }
-  return value;
-}
-var UNVALIDATED_MARKS = /* @__PURE__ */ new Set(["map", "map-data"]);
-function isEmbedMark(name, env) {
-  return extensionFor(name) !== void 0 || env !== void 0 && Object.hasOwn(env.libraries, name);
-}
-function isOwnMark(name) {
-  return name === FEATURES_MARK || name === PAGE_MARK || Object.hasOwn(SYNTAX_MARKS, name);
-}
-function emptyMark(base, source) {
-  return { ...base, options: {}, source, problems: [], unknownKeys: [] };
-}
-function legacyMark(base, text2) {
-  const { name } = base;
-  if (!isOwnMark(name) || UNVALIDATED_MARKS.has(name)) {
-    return emptyMark(base, "legacy");
-  }
-  const converted = convertLegacyArgs({ name, text: text2 });
-  const checked = validateMarkOptions({ name, options: converted.options });
-  return {
-    ...base,
-    options: checked.options,
-    source: "legacy",
-    problems: converted.dropped.map((item) => ({
-      path: item.text,
-      message: item.reason
-    })),
-    unknownKeys: []
-  };
-}
-function jsonMark(base, options) {
-  const { name } = base;
-  if (UNVALIDATED_MARKS.has(name) || !isOwnMark(name)) {
-    return { ...base, options, source: "json", problems: [], unknownKeys: [] };
-  }
-  const checked = validateMarkOptions({ name, options });
-  return {
-    ...base,
-    options: checked.options,
-    source: "json",
-    problems: checked.problems,
-    unknownKeys: checked.unknownKeys
-  };
-}
-function toMark(raw, parts) {
-  const { closing, name, rest: rest2 } = parts;
-  const base = { name, raw, closing: closing === "/", rest: rest2 ?? "" };
-  if (base.closing || UNVALIDATED_MARKS.has(name)) {
-    return emptyMark(base, "none");
-  }
-  const args = readMarkArgs(rest2 ?? "");
-  switch (args.kind) {
-    case "none":
-      return emptyMark(base, "none");
-    case "invalid":
-      return {
-        ...emptyMark(base, "invalid"),
-        problems: [{ path: "", message: args.message }]
-      };
-    case "legacy":
-      return legacyMark(base, args.text);
-    case "json":
-      return jsonMark(base, args.options);
-    default:
-      return args;
-  }
-}
-function withLine(warning, line) {
-  return { ...warning, ...line === void 0 ? {} : { line } };
-}
-function markProblemWarning(mark) {
-  const [first, ...others] = mark.problems;
-  if (first === void 0) {
-    return void 0;
-  }
-  if (mark.source === "legacy") {
-    return {
-      mark: mark.raw,
-      message: "\u306E\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u6307\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002",
-      items: mark.problems.map((problem) => ({
-        label: problem.path,
-        message: problem.message
-      }))
-    };
-  }
-  if (others.length === 0) {
-    return { mark: mark.raw, message: first.message };
-  }
-  const items = mark.problems.map((problem) => ({
-    label: problem.path,
-    message: problem.message.replace(
-      /^(?:の `[^`]*` (?:の |には |に)?|に)/,
-      ""
-    )
-  }));
-  return {
-    mark: mark.raw,
-    message: "\u306E\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u6307\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002",
-    items
-  };
-}
-function featureOptionsOf(text2, mark) {
-  const args = readMarkArgs(text2);
-  const options = args.kind === "json" ? args.options : mark.options;
-  return Object.fromEntries(
-    Object.entries(options).filter(
-      (entry) => typeof entry[1] === "boolean"
-    )
-  );
-}
-function notesOf(mark, env) {
-  if (mark.closing) {
-    return [];
-  }
-  const isExtension = isEmbedMark(mark.name, env) && !isOwnMark(mark.name);
-  if (!isExtension && (!isOwnMark(mark.name) || UNVALIDATED_MARKS.has(mark.name))) {
-    return [];
-  }
-  return markOptionNotes({
-    name: mark.name,
-    source: mark.source,
-    options: mark.options,
-    unknownKeys: mark.unknownKeys,
-    isExtension
-  });
-}
-function legacyEmbedWarning(mark) {
-  const example = mark.rest ? ` \`<!-- ${mark.name}: {"\u2026": "${mark.rest.replaceAll('"', "'").split(/\s+/)[0] ?? ""}"} -->\`` : "";
-  return {
-    mark: mark.raw,
-    message: `\u306E\u5F15\u6570\u306F JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B:${example}\uFF09\u3002\u62E1\u5F35 \`${mark.name}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002\`mdmark upgrade\` \u306E\u79FB\u884C\u306E\u5831\u544A\u3067\u3001\u8A18\u8F09\u3057\u76F4\u3059\u7B87\u6240\u3092\u78BA\u304B\u3081\u3089\u308C\u307E\u3059\u3002`
-  };
-}
-function replaceMarks(html, env, context) {
-  return html.replace(
-    MARK_PATTERN,
-    (raw, ...groups) => {
-      const [closing, name = "", rest2] = groups;
-      const mark = toMark(raw, { closing, name, rest: rest2 });
-      if (mark.closing) {
-        return "";
-      }
-      if (context.line !== void 0) {
-        recordMarkNotes(env, {
-          notes: notesOf(mark, env),
-          line: context.line + 1
-        });
-      }
-      return replacementOf(mark, { env, warnings: context.warnings });
-    }
-  );
-}
-function replacementOf(mark, context) {
-  const { env, warnings } = context;
-  if (mark.name === FEATURES_MARK) {
-    env.featureOptions.push(featureOptionsOf(mark.rest ?? "", mark));
-    const warning = markProblemWarning(mark);
-    if (warning) {
-      warnings.push(warning);
-    }
-    return "";
-  }
-  return isEmbedMark(mark.name, env) ? embedOf(mark, context) : "";
-}
-function embedOf(mark, context) {
-  if (mark.source === "legacy") {
-    context.warnings.push(legacyEmbedWarning(mark));
-    return "";
-  }
-  if (mark.source === "invalid") {
-    const warning = markProblemWarning(mark);
-    if (warning) {
-      context.warnings.push(warning);
-    }
-    return "";
-  }
-  return markOwn(
-    renderEmbed({ name: mark.name, options: mark.options }),
-    context.env.nonce
-  );
-}
-function soleMark(content) {
-  const matches = [...content.matchAll(MARK_PATTERN)];
-  const [only] = matches;
-  if (matches.length !== 1 || !only || content.replace(MARK_PATTERN, "").trim()) {
-    return void 0;
-  }
-  return toMark(only[0], {
-    closing: only[1],
-    name: only[2] ?? "",
-    rest: only[3]
-  });
-}
-function soleSyntaxMark(content, env) {
-  const mark = soleMark(content);
-  if (!mark || !Object.hasOwn(SYNTAX_MARKS, mark.name)) {
-    return void 0;
-  }
-  const overridden = DIAGRAM_MARKS.includes(mark.name) && (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
-  return overridden ? void 0 : mark;
-}
-function isJsonFence(token) {
-  return token.type === "fence" && token.info.trim().split(/\s+/)[0] === "json";
-}
-function closeOf(tokens, index, mark) {
-  const level = tokens[index]?.level;
-  return tokens.findIndex((token, position) => {
-    if (position <= index || token.type !== "html_block") {
-      return false;
-    }
-    const other = soleMark(token.content);
-    return token.level === level && other?.closing === true && other.name === mark.name;
-  });
-}
-function isHandledMark(name, env) {
-  return name === FEATURES_MARK || name === PAGE_MARK || Object.hasOwn(SYNTAX_MARKS, name) || Object.hasOwn(env.libraries, name);
-}
-function ownHtmlBlock(state, html) {
-  const token = new state.Token("html_block", "", 0);
-  token.block = true;
-  token.content = markOwn(html, state.env.nonce);
-  return token;
-}
-function readFence(fences, extensionName) {
-  const [fence2] = fences;
-  if (!fence2 || fences.length > 1) {
-    return {
-      ok: false,
-      message: `\u306E\u7BC4\u56F2\u306B json \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u304C ${fences.length} \u3064\u3042\u308A\u307E\u3059\u3002\u90E8\u54C1\u306E\u5B9A\u7FA9\u306F 1 \u3064\u3060\u3051\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
-    };
-  }
-  const parsed = parseDefinitionJson(fence2.content);
-  if (parsed.ok) {
-    return { ok: true, value: parsed.value };
-  }
-  const after = parsed.after.replaceAll("`", "'");
-  const where = `${parsed.line} \u884C\u76EE\u306E ${after} \u306E\u5F8C`;
-  const detail = parsed.missing === "" ? `${where}\u304C\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093` : `${where}\u306B ${parsed.missing} \u304C\u3042\u308A\u307E\u305B\u3093`;
-  return {
-    ok: false,
-    message: `\u306E\u90E8\u54C1\u306E\u5B9A\u7FA9\u3092 JSON \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${detail}\uFF09\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
-  };
-}
-function extensionSlot(options) {
-  const { state, mark, fences, extensionName, line } = options;
-  const env = state.env;
-  const read = readFence(fences, extensionName);
-  if (!read.ok) {
-    return warningBlock(
-      state,
-      withLine({ mark: mark.raw, message: read.message }, line)
-    );
-  }
-  if (mark.source === "legacy" || mark.source === "invalid") {
-    return warningBlock(
-      state,
-      withLine(markProblemWarning(mark) ?? legacyEmbedWarning(mark), line)
-    );
-  }
-  env.extensionDefinitions ??= [];
-  const definition = env.extensionDefinitions.push(read.value) - 1;
-  return ownHtmlBlock(
-    state,
-    renderEmbed({ name: mark.name, options: mark.options, definition })
-  );
-}
-function takeDefinitionRanges(state) {
-  const env = state.env;
-  const tokens = state.tokens;
-  const out = [];
-  for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
-    if (!token) {
-      continue;
-    }
-    const mark = token.type === "html_block" ? soleMark(token.content) : void 0;
-    const extension = mark ? extensionFor(mark.name) : void 0;
-    if (!mark || mark.closing || !extension && isHandledMark(mark.name, env)) {
-      out.push(token);
-      continue;
-    }
-    index = takeDefinitionRange(state, {
-      tokens,
-      index,
-      mark,
-      extension,
-      out
-    });
-  }
-  state.tokens = out;
-}
-function takeDefinitionRange(state, range2) {
-  const { tokens, index, mark, extension, out } = range2;
-  const token = tokens[index];
-  const closeIndex = closeOf(tokens, index, mark);
-  const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
-  const fences = inner.filter(isJsonFence);
-  if (extension && fences.length > 0) {
-    out.push(
-      extensionSlot({
-        state,
-        mark,
-        fences,
-        extensionName: extension.name,
-        line: token.map?.[0]
-      })
-    );
-    return closeIndex;
-  }
-  if (!extension && inner.length > 0 && fences.length === inner.length) {
-    return closeIndex;
-  }
-  out.push(token);
-  return index;
-}
-function isMarksOnly(token) {
-  return token.type === "html_block" && token.content.replace(MARK_PATTERN, "").trim() === "";
-}
-function takePageMarks(state) {
-  let atTop = true;
-  state.tokens = state.tokens.map((token) => {
-    const mark = token.type === "html_block" ? soleMark(token.content) : void 0;
-    if (mark?.name !== PAGE_MARK || mark.closing) {
-      atTop &&= isMarksOnly(token);
-      return token;
-    }
-    return takePageMark(state, { token, mark, atTop });
-  });
-}
-function takePageMark(state, page) {
-  const env = state.env;
-  const { token, mark, atTop } = page;
-  const line = token.map?.[0];
-  if (line !== void 0) {
-    recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
-  }
-  if (!atTop) {
-    return warningBlock(
-      state,
-      withLine(
-        {
-          mark: mark.raw,
-          message: "\u306F\u6587\u66F8\u306E\u5148\u982D\uFF08\u6700\u521D\u306E\u898B\u51FA\u3057\u30FB\u6BB5\u843D\u30FB\u8868\u30FB\u30EA\u30B9\u30C8\u30FB\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3088\u308A\u524D\uFF09\u306B\u8A18\u8F09\u3057\u307E\u3059\u3002\u3053\u306E\u5834\u6240\u306E\u30DE\u30FC\u30AB\u30FC\u306F\u4F7F\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002"
-        },
-        line
-      )
-    );
-  }
-  env.pageOptions ??= [];
-  env.pageOptions.push({ raw: mark.raw, options: mark.options });
-  const warning = markProblemWarning(mark);
-  if (warning) {
-    return warningBlock(state, withLine(warning, line));
-  }
-  token.content = "";
-  return token;
-}
-function splitEarlyClosedMarks(state) {
-  const out = [];
-  for (const token of state.tokens) {
-    const match = token.type === "html_block" ? /^(<!--\s*[a-z][a-z0-9-]*:\s*(\{.*?)-->)(.*\S.*)$/s.exec(
-      token.content.trimEnd()
-    ) : null;
-    const [, mark = "", args = "", rest2 = ""] = match ?? [];
-    if (!match || !hasUnclosedString(args)) {
-      out.push(token);
-      continue;
-    }
-    token.content = `${mark}
-`;
-    out.push(token);
-    const open2 = new state.Token("paragraph_open", "p", 1);
-    const inline2 = new state.Token("inline", "", 0);
-    const text2 = new state.Token("text", "", 0);
-    const close = new state.Token("paragraph_close", "p", -1);
-    open2.map = token.map;
-    inline2.map = token.map;
-    inline2.content = rest2;
-    text2.content = rest2;
-    inline2.children = [text2];
-    out.push(open2, inline2, close);
-  }
-  state.tokens = out;
-}
-function takeSyntaxMark(state, block2) {
-  const env = state.env;
-  const { token, line, out } = block2;
-  const mark = soleSyntaxMark(token.content, env);
-  if (!mark) {
-    return false;
-  }
-  const warning = markProblemWarning(mark);
-  if (warning) {
-    out.push(warningBlock(state, withLine(warning, line)));
-  }
-  if (line !== void 0) {
-    recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
-  }
-  token.type = MARK_TOKEN;
-  token.meta = mark;
-  token.content = "";
-  out.push(token);
-  return true;
-}
-function replaceInlineMarks(token, context) {
-  const warnings = [];
-  for (const child of token.children ?? []) {
-    if (child.type === "html_inline") {
-      child.content = replaceMarks(child.content, context.env, {
-        line: context.line,
-        warnings
-      });
-    }
-  }
-  return warnings;
-}
-function takeMarks(state) {
-  const env = state.env;
-  splitEarlyClosedMarks(state);
-  takeDefinitionRanges(state);
-  takePageMarks(state);
-  const out = [];
-  for (const token of state.tokens) {
-    const line = token.map?.[0];
-    if (token.type === "html_block") {
-      if (takeSyntaxMark(state, { token, line, out })) {
-        continue;
-      }
-      const warnings = [];
-      token.content = replaceMarks(token.content, env, { line, warnings });
-      for (const warning of warnings) {
-        out.push(warningBlock(state, withLine(warning, line)));
-      }
-    }
-    for (const warning of replaceInlineMarks(token, { env, line })) {
-      out.push(warningBlock(state, withLine(warning, line)));
-    }
-    out.push(token);
-  }
-  state.tokens = out;
-}
-function resolveDocumentFeatures(state) {
-  const env = state.env;
-  env.features = resolveFeatures2({
-    defaults: env.defaults,
-    marks: env.featureOptions
-  });
-}
-function resolvePageSettings(state) {
-  const env = state.env;
-  env.page = readPageSettings(
-    (env.pageOptions ?? []).map((mark) => mark.options)
-  );
-}
-function dropMarks(state) {
-  state.tokens = state.tokens.filter((token) => token.type !== MARK_TOKEN);
-}
-
-// src/knowledge/aliases.ts
-var ALIAS_TYPES = [
-  "term",
-  "doc",
-  "command",
-  "url",
-  "skill",
-  "tool",
-  "path",
-  "env",
-  "avoid"
-];
-var ALIAS_KEYS = [
-  "id",
-  "name",
-  "aliases",
-  "description",
-  "related",
-  "command",
-  "cwd",
-  "url",
-  "avoid",
-  "skill",
-  "tool",
-  "path",
-  "port",
-  "replacement"
-];
-var ALIAS_REQUIRED_KEYS = {
-  term: ["description"],
-  doc: ["description"],
-  command: ["command"],
-  url: ["url"],
-  skill: ["skill"],
-  tool: ["tool"],
-  path: ["path"],
-  avoid: ["replacement"],
-  env: []
-};
-var ALIAS_KEY_LABELS = {
-  id: "ID",
-  name: "\u540D\u524D",
-  description: "\u8AAC\u660E",
-  command: "\u30B3\u30DE\u30F3\u30C9",
-  url: "URL",
-  skill: "\u30B9\u30AD\u30EB\u540D",
-  tool: "\u30C4\u30FC\u30EB\u540D",
-  path: "\u30D1\u30B9",
-  replacement: "\u7F6E\u304D\u63DB\u3048\u5148"
-};
-var LIST_KEYS = /* @__PURE__ */ new Set(["aliases", "avoid", "related"]);
-var DEFAULT_CONFIG_FILE = "mdmark.config.yaml";
-function isRecord5(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function isFilled(value) {
-  return typeof value === "string" && value !== "";
-}
-function toText(value) {
-  if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
-    return void 0;
-  }
-  const text2 = String(value).trim();
-  return text2 === "" ? void 0 : text2;
-}
-function toList(value) {
-  if (typeof value === "string") {
-    const text2 = value.trim();
-    return text2 === "" ? void 0 : [text2];
-  }
-  if (Array.isArray(value)) {
-    return value.filter((item) => typeof item === "string").map((item) => item.trim()).filter((item) => item !== "");
-  }
-  return void 0;
-}
-function readColumn(record2, column) {
-  let current = record2;
-  for (const part of column.split(".")) {
-    if (!isRecord5(current) || !Object.hasOwn(current, part)) {
-      return { found: false, value: void 0 };
-    }
-    current = current[part];
-  }
-  return { found: true, value: current };
-}
-function readAliasKey(options) {
-  const { record: record2, column, key } = options;
-  if (isFilled(column)) {
-    const read = readColumn(record2, column);
-    return read.found ? { present: true, raw: read.value } : { present: false, missing: column };
-  }
-  return Object.hasOwn(record2, key) ? { present: true, raw: record2[key] } : { present: false };
-}
-function toAliasValue(key, raw) {
-  return LIST_KEYS.has(key) ? toList(raw) : toText(raw);
-}
-function nameOf(options) {
-  const { record: record2, bodyFile, fallbackName } = options;
-  const bodyPath = bodyFile === void 0 ? void 0 : toText(readColumn(record2, bodyFile).value);
-  return bodyPath === void 0 ? fallbackName : baseName(bodyPath);
-}
-function readAliasRecord(options) {
-  const { record: record2, metadata, bodyFile, fallbackName } = options;
-  const values = {};
-  const missing = [];
-  for (const key of ALIAS_KEYS) {
-    const read = readAliasKey({ record: record2, column: metadata[key], key });
-    if (read.missing !== void 0) {
-      missing.push({ key, field: read.missing });
-    }
-    const value = read.present ? toAliasValue(key, read.raw) : void 0;
-    if (value !== void 0) {
-      values[key] = value;
-    }
-  }
-  if (values.name === void 0) {
-    const name = nameOf({ record: record2, bodyFile, fallbackName });
-    if (name !== "") {
-      values.name = name;
-    }
-  }
-  return { values, missing };
-}
-function checkAliasFields(options) {
-  const { aliasType, values } = options;
-  const keys = [
-    "id",
-    "name",
-    ...ALIAS_REQUIRED_KEYS[aliasType]
-  ].filter((key) => !isFilled(values[key]));
-  if (aliasType === "env" && !isFilled(values.url) && !isFilled(values.port)) {
-    keys.push("url");
-  }
-  return keys.length === 0 ? void 0 : { kind: "alias_required_empty", keys };
-}
-function usableType(item, seen) {
-  const type = ALIAS_TYPES.find((candidate) => candidate === item.alias_type);
-  if (type === void 0 || type === "env") {
-    return void 0;
-  }
-  if (!isFilled(item.id) || !isFilled(item.name) || seen.has(item.id)) {
-    return void 0;
-  }
-  return ALIAS_REQUIRED_KEYS[type].every((key) => isFilled(item[key])) ? type : void 0;
-}
-function toUsableAlias(item, type) {
-  const list3 = (value) => Array.isArray(value) ? value.filter(isFilled) : [];
-  const alias = {
-    alias_type: type,
-    id: item.id,
-    name: item.name,
-    aliases: list3(item.aliases),
-    avoid: list3(item.avoid)
-  };
-  for (const key of [
-    "description",
-    "command",
-    "cwd",
-    "url",
-    "skill",
-    "tool",
-    "path",
-    "replacement"
-  ]) {
-    const value = item[key];
-    if (typeof value === "string") {
-      alias[key] = value;
-    }
-  }
-  if (Array.isArray(item.related)) {
-    alias.related = list3(item.related);
-  }
-  if (typeof item.row === "string") {
-    alias.row = item.row;
-  }
-  const details = Array.isArray(item.details) ? item.details.filter(isDetail) : [];
-  if (details.length > 0) {
-    alias.details = details;
-  }
-  return alias;
-}
-function isDetail(value) {
-  return isRecord5(value) && isFilled(value.title) && isFilled(value.href);
-}
-var SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-function normalizePath2(path) {
-  const parts = [];
-  for (const part of path.split("/")) {
-    if (part === "" || part === ".") {
-      continue;
-    }
-    if (part === ".." && parts.length > 0 && parts.at(-1) !== "..") {
-      parts.pop();
-    } else {
-      parts.push(part);
-    }
-  }
-  return parts.join("/");
-}
-function readAliasDetails(options) {
-  const { value, sourcePath } = options;
-  if (!Array.isArray(value)) {
-    return void 0;
-  }
-  const folder = sourcePath.includes("/") ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : "";
-  const details = value.filter(isDetail).map(({ title, href }) => {
-    if (SCHEME.test(href) || href.startsWith("#")) {
-      return { title, href };
-    }
-    const hash = href.indexOf("#");
-    const path = hash === -1 ? href : href.slice(0, hash);
-    const anchor2 = hash === -1 ? "" : href.slice(hash);
-    const joined = folder === "" ? path : `${folder}/${path}`;
-    return { title, href: `${normalizePath2(joined)}${anchor2}` };
-  });
-  return details.length > 0 ? details : void 0;
-}
-function usableAliases(aliases) {
-  const seen = /* @__PURE__ */ new Set();
-  const usable = [];
-  for (const item of aliases) {
-    const type = isRecord5(item) ? usableType(item, seen) : void 0;
-    if (!isRecord5(item) || type === void 0) {
-      continue;
-    }
-    const row2 = item;
-    seen.add(row2.id);
-    usable.push(toUsableAlias(row2, type));
-  }
-  return usable;
-}
-function toAlias(values, aliasType, extra) {
-  const text2 = (key) => typeof values[key] === "string" ? values[key] : void 0;
-  const list3 = (key) => Array.isArray(values[key]) ? values[key] : void 0;
-  const alias = {
-    alias_type: aliasType,
-    id: values.id,
-    name: values.name,
-    aliases: list3("aliases") ?? []
-  };
-  for (const key of [
-    "description",
-    "command",
-    "cwd",
-    "url",
-    "skill",
-    "tool",
-    "path",
-    "replacement"
-  ]) {
-    const value = text2(key);
-    if (value !== void 0) {
-      alias[key] = value;
-    }
-  }
-  const related = list3("related");
-  if (related !== void 0) {
-    alias.related = related;
-  }
-  const avoid = list3("avoid");
-  if (avoid !== void 0) {
-    alias.avoid = avoid;
-  }
-  alias.row = extra.row;
-  if (extra.details !== void 0) {
-    alias.details = extra.details;
-  }
-  return alias;
-}
-function baseName(path) {
-  const name = path.split("/").pop() ?? path;
-  const dot = name.lastIndexOf(".");
-  return dot > 0 ? name.slice(0, dot) : name;
-}
-function joinWhere(recordPath, key) {
-  return recordPath === "" ? key : `${recordPath}.${key}`;
-}
-function columnOf(row2, key) {
-  const column = row2.metadata[key];
-  return isFilled(column) ? column : key;
-}
-function isEnabledRow(row2) {
-  return isRecord5(row2) && isFilled(row2.id) && Array.isArray(row2.paths) && typeof row2.alias_type === "string" && row2.enabled !== false;
-}
-function acceptRow(build6, row2, rowPosition) {
-  if (!isEnabledRow(row2)) {
-    return void 0;
-  }
-  if (build6.rowIds.has(row2.id)) {
-    build6.problems.push({
-      file: build6.configFile,
-      where: `aliases[${rowPosition}].id`,
-      kind: "duplicate_alias_row_id",
-      message: `\u884C\u306E \`id\` \`${row2.id}\` \u304C\u524D\u306E\u884C\u3068\u540C\u3058\u3067\u3059\u3002\`id\` \u3092\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
-    });
-    return void 0;
-  }
-  build6.rowIds.add(row2.id);
-  const aliasType = ALIAS_TYPES.find(
-    (candidate) => candidate === row2.alias_type
-  );
-  if (aliasType === void 0) {
-    build6.problems.push({
-      file: build6.configFile,
-      where: `aliases[${rowPosition}].alias_type`,
-      kind: "alias_unknown_type",
-      message: `\`alias_type\` \u306E \`${row2.alias_type}\` \u306F\u7A2E\u985E\u306B\u3042\u308A\u307E\u305B\u3093\u3002\`term\`\u30FB\`doc\`\u30FB\`command\`\u30FB\`url\`\u30FB\`skill\`\u30FB\`tool\`\u30FB\`path\`\u30FB\`env\`\u30FB\`avoid\` \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    });
-    return void 0;
-  }
-  return {
-    id: row2.id,
-    aliasType,
-    metadata: isRecord5(row2.metadata) ? row2.metadata : {},
-    recordsKey: isFilled(row2.records) ? row2.records : void 0,
-    bodyFile: isFilled(row2.body_file) ? row2.body_file : void 0
-  };
-}
-function recordsOf(build6, row2, source) {
-  const { recordsKey } = row2;
-  if (recordsKey === void 0) {
-    return [{ record: source.data, path: "" }];
-  }
-  const list3 = isRecord5(source.data) ? source.data[recordsKey] : void 0;
-  if (!Array.isArray(list3)) {
-    build6.problems.push({
-      file: source.path,
-      where: "",
-      kind: "alias_records_missing",
-      message: `\`${recordsKey}\` \u306E\u914D\u5217\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u30D5\u30A1\u30A4\u30EB\u306B \`${recordsKey}\` \u306E\u914D\u5217\u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\`records\` \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    });
-    return void 0;
-  }
-  return list3.map((record2, position) => ({
-    record: record2,
-    path: `${recordsKey}[${position}]`
-  }));
-}
-function pushRequiredProblems(build6, row2, at) {
-  const { source, path, keys } = at;
-  const head = path === "" ? `\`${source.path}\`` : `\`${source.path}\` \u306E \`${path}\``;
-  for (const key of keys) {
-    const column = columnOf(row2, key);
-    const sentence = key === "url" && row2.aliasType === "env" ? `${head} \u306E \`url\` \u3068 \`port\` \u304C\u4E21\u65B9\u7A7A\u3067\u3059\u3002URL \u304B\u30DD\u30FC\u30C8\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${head} \u306E \`${column}\` \u304C\u7A7A\u3067\u3059\u3002${ALIAS_KEY_LABELS[key] ?? key}\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
-    build6.problems.push({
-      file: source.path,
-      where: joinWhere(path, column),
-      kind: "alias_required_empty",
-      message: sentence
-    });
-  }
-}
-function takeRecord(build6, row2, at) {
-  const { source, record: record2, path } = at;
-  const fallbackName = row2.recordsKey === void 0 ? baseName(source.path) : toText(record2.id) ?? "";
-  const { values, missing } = readAliasRecord({
-    record: record2,
-    metadata: row2.metadata,
-    bodyFile: row2.bodyFile,
-    fallbackName
-  });
-  for (const { key, field } of missing) {
-    build6.problems.push({
-      file: source.path,
-      where: joinWhere(path, field),
-      kind: "alias_field_missing",
-      message: `\`metadata.${key}\` \u304C\u6307\u3059\u5217 \`${field}\` \u304C\u30EC\u30B3\u30FC\u30C9\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u5217\u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\`metadata.${key}\` \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    });
-  }
-  if (missing.length > 0) {
-    return;
-  }
-  const checked = checkAliasFields({ aliasType: row2.aliasType, values });
-  if (checked !== void 0) {
-    pushRequiredProblems(build6, row2, { source, path, keys: checked.keys });
-    return;
-  }
-  const id = values.id;
-  if (build6.aliasIds.has(id)) {
-    build6.problems.push({
-      file: source.path,
-      where: joinWhere(path, columnOf(row2, "id")),
-      kind: "duplicate_alias_id",
-      message: `\u30A8\u30A4\u30EA\u30A2\u30B9\u306E \`id\` \`${id}\` \u304C\u524D\u306E\u30A8\u30A4\u30EA\u30A2\u30B9\u3068\u540C\u3058\u3067\u3059\u3002\`id\` \u3092\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
-    });
-    return;
-  }
-  build6.aliasIds.add(id);
-  if (row2.aliasType !== "env") {
-    const details = readAliasDetails({
-      value: readColumn(record2, columnOf(row2, "details")).value,
-      sourcePath: source.path
-    });
-    build6.aliases.push(
-      toAlias(values, row2.aliasType, { row: row2.id, details })
-    );
-  }
-}
-function buildAliases(input) {
-  const { rows, sources, configFile = DEFAULT_CONFIG_FILE } = input;
-  const build6 = {
-    aliases: [],
-    problems: [],
-    rowIds: /* @__PURE__ */ new Set(),
-    aliasIds: /* @__PURE__ */ new Set(),
-    configFile
-  };
-  rows.forEach((item, rowPosition) => {
-    const row2 = acceptRow(build6, item, rowPosition);
-    if (!row2) {
-      return;
-    }
-    for (const source of sources.filter((entry) => entry.rowId === row2.id)) {
-      for (const { record: record2, path } of recordsOf(build6, row2, source) ?? []) {
-        if (isRecord5(record2)) {
-          takeRecord(build6, row2, { source, record: record2, path });
-        }
-      }
-    }
-  });
-  return { aliases: build6.aliases, problems: build6.problems };
-}
-
-// src/knowledge/dictionary.ts
-var segmenter;
-var FALLBACK_WORD = /[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+|[\s\S]/gu;
-function normalizeWord(word) {
-  return word.normalize("NFKC").toLowerCase().trim();
-}
-function addTerm(maps2, words, value) {
-  const { id, meaning, alias } = value;
-  for (const word of words) {
-    const key = normalizeWord(word);
-    if (key === "") {
-      continue;
-    }
-    if (alias === void 0 && !maps2.plainTerms.has(key)) {
-      maps2.plainTerms.set(key, { id, meaning });
-    }
-    if (!maps2.terms.has(key)) {
-      maps2.terms.set(key, value);
-      maps2.written.set(key, word);
-    }
-  }
-}
-function addAvoided(maps2, words, value) {
-  for (const word of words) {
-    const key = normalizeWord(word);
-    if (key !== "" && !maps2.terms.has(key) && !maps2.avoided.has(key)) {
-      maps2.avoided.set(key, value);
-      maps2.written.set(key, word);
-    }
-  }
-}
-var glossaryId = (entry) => `glossary:${entry.docId}:${entry.term}`;
-function docOrder(index) {
-  return (id) => {
-    const position = index?.docs.findIndex((doc) => doc.id === id) ?? -1;
-    return position === -1 ? Number.MAX_SAFE_INTEGER : position;
-  };
-}
-function addAllTerms(maps2, sources) {
-  const { index, usable, ownGlossary, others } = sources;
-  for (const term of index?.terms ?? []) {
-    addTerm(maps2, [term.term, ...term.aliases ?? []], {
-      id: term.id,
-      meaning: term.meaning
-    });
-  }
-  for (const alias of usable) {
-    if (alias.alias_type !== "avoid") {
-      addTerm(maps2, [alias.name, ...alias.aliases], {
-        id: `alias:${alias.id}`,
-        meaning: alias.description ?? "",
-        alias
-      });
-    }
-  }
-  for (const entry of [...ownGlossary, ...others]) {
-    addTerm(maps2, [entry.term, ...entry.aliases], {
-      id: glossaryId(entry),
-      meaning: entry.meaning
-    });
-  }
-}
-function addAliasAvoided(maps2, usable) {
-  for (const alias of usable) {
-    if (alias.alias_type === "avoid") {
-      addAvoided(maps2, [alias.name, ...alias.aliases], {
-        id: `alias:${alias.id}`,
-        term: alias.replacement ?? "",
-        alias
-      });
-    } else if (alias.alias_type === "term") {
-      addAvoided(maps2, alias.avoid ?? [], {
-        id: `alias:${alias.id}`,
-        term: alias.name,
-        meaning: alias.description ?? "",
-        alias
-      });
-    }
-  }
-}
-function addAllAvoided(maps2, sources) {
-  const { index, usable, tables } = sources;
-  for (const term of index?.terms ?? []) {
-    addAvoided(maps2, term.avoid ?? [], {
-      id: term.id,
-      term: term.term,
-      meaning: term.meaning
-    });
-  }
-  addAliasAvoided(maps2, usable);
-  const sorted = [...tables].sort((a, b) => a.position - b.position);
-  for (const { entry } of sorted) {
-    addAvoided(maps2, entry.avoid ?? [], {
-      id: glossaryId(entry),
-      term: entry.term,
-      meaning: entry.meaning
-    });
-  }
-}
-function addDocAliases(maps2, index, docId) {
-  for (const doc of index?.docs ?? []) {
-    if (doc.id === docId) {
-      continue;
-    }
-    for (const alias of doc.aliases ?? []) {
-      const key = normalizeWord(alias);
-      if (key === "") {
-        continue;
-      }
-      maps2.docs.set(key, [...maps2.docs.get(key) ?? [], doc]);
-      if (!maps2.written.has(key)) {
-        maps2.written.set(key, alias);
-      }
-    }
-  }
-}
-function addGlossary(maps2, sources) {
-  const { index, docId, ownGlossary, references, usable } = sources;
-  const order = docOrder(index);
-  const others = (references?.glossary ?? []).filter((entry) => docId === void 0 || entry.docId !== docId).sort((a, b) => order(a.docId) - order(b.docId));
-  addAllTerms(maps2, { index, usable, ownGlossary, others });
-  const ownPosition = docId !== void 0 && order(docId) !== Number.MAX_SAFE_INTEGER ? order(docId) : -1;
-  addAllAvoided(maps2, {
-    index,
-    usable,
-    tables: [
-      ...ownGlossary.map((entry) => ({ entry, position: ownPosition })),
-      ...others.map((entry) => ({ entry, position: order(entry.docId) }))
-    ]
-  });
-}
-function buildDictionary(options) {
-  const { index, docId, ownGlossary, references, features } = options;
-  const usable = usableAliases(options.aliases ?? []);
-  const maps2 = {
-    terms: /* @__PURE__ */ new Map(),
-    plainTerms: /* @__PURE__ */ new Map(),
-    docs: /* @__PURE__ */ new Map(),
-    avoided: /* @__PURE__ */ new Map(),
-    written: /* @__PURE__ */ new Map()
-  };
-  if (features.glossary !== false) {
-    addGlossary(maps2, { index, docId, ownGlossary, references, usable });
-  }
-  if (features.backlinks !== false) {
-    addDocAliases(maps2, index, docId);
-  }
-  const words = [.../* @__PURE__ */ new Set([...maps2.terms.keys(), ...maps2.docs.keys()])].sort(
-    (a, b) => b.length - a.length
-  );
-  const { terms, docs, avoided, written, plainTerms } = maps2;
-  return {
-    words,
-    terms,
-    docs,
-    avoided,
-    written,
-    term: (word) => plainTerms.get(normalizeWord(word))
-  };
-}
-function wordStarts(text2) {
-  if (typeof Intl.Segmenter !== "undefined") {
-    segmenter ??= new Intl.Segmenter("ja", { granularity: "word" });
-    return [...segmenter.segment(text2)].map((segment) => segment.index);
-  }
-  return [...text2.matchAll(FALLBACK_WORD)].map((match) => match.index);
-}
-function findWords(text2, words) {
-  const passed = /* @__PURE__ */ new Map();
-  for (const word of words) {
-    const key = normalizeWord(word);
-    if (key !== "" && !passed.has(key)) {
-      passed.set(key, word);
-    }
-  }
-  const longestFirst = [...passed.keys()].sort((a, b) => b.length - a.length);
-  const starts = wordStarts(text2);
-  const folded = starts.map(
-    (start, position) => text2.slice(start, starts[position + 1] ?? text2.length).normalize("NFKC").toLowerCase()
-  );
-  const normalized = folded.join("");
-  const originals = /* @__PURE__ */ new Map([[normalized.length, text2.length]]);
-  const heads = [];
-  let head = 0;
-  starts.forEach((start, position) => {
-    heads.push(head);
-    originals.set(head, start);
-    head += folded[position].length;
-  });
-  const found = [];
-  let skipTo = 0;
-  starts.forEach((start, position) => {
-    if (start < skipTo) {
-      return;
-    }
-    const from = heads[position];
-    const key = longestFirst.find(
-      (candidate) => normalized.startsWith(candidate, from) && originals.has(from + candidate.length)
-    );
-    if (key !== void 0) {
-      const end = originals.get(from + key.length);
-      found.push({ start, end, word: passed.get(key) });
-      skipTo = end;
-    }
-  });
-  return found;
-}
-function forEachInline(tokens, callback) {
-  let section = 0;
-  let inHeading = false;
-  for (const token of tokens) {
-    if (token.type === "heading_open") {
-      inHeading = true;
-      if (/^h[234]$/.test(token.tag)) {
-        section += 1;
-      }
-    } else if (token.type === "heading_close") {
-      inHeading = false;
-    } else if (token.type === "inline" && !inHeading) {
-      callback(token, section);
-    }
-  }
-}
-function matchableChildren(inline2) {
-  const positions = [];
-  let linkDepth = 0;
-  (inline2.children ?? []).forEach((child, position) => {
-    if (child.type === "link_open") {
-      linkDepth += 1;
-    } else if (child.type === "link_close") {
-      linkDepth -= 1;
-    } else if (child.type === "text" && linkDepth === 0 && child.meta?.mdmarkNoTerms !== true) {
-      positions.push(position);
-    }
-  });
-  return positions;
-}
-
-// src/knowledge/glossary.syntax.ts
-var ALIAS_SEPARATOR = /[、,]/;
-function splitCell(cell) {
-  return cell.split(ALIAS_SEPARATOR).map((word) => word.trim()).filter(Boolean);
-}
-function readStructure(reader, token) {
-  switch (token.type) {
-    case "table_open":
-      reader.table = { columns: [], rows: [] };
-      reader.tables.push(reader.table);
-      return true;
-    case "thead_open":
-      reader.inHead = true;
-      return true;
-    case "thead_close":
-      reader.inHead = false;
-      return true;
-    case "tr_open":
-      if (!reader.inHead) {
-        reader.row = { cells: [], line: (token.map?.[0] ?? 0) + 1 };
-        reader.table?.rows.push(reader.row);
-      }
-      return true;
-    default:
-      return false;
-  }
-}
-function readCell(reader, token, inline2) {
-  if (token.type !== "th_open" && token.type !== "td_open") {
-    return;
-  }
-  const text2 = inline2 ? textOf(inline2).trim() : "";
-  if (token.type === "th_open") {
-    reader.table?.columns.push(text2);
-  } else {
-    reader.row?.cells.push(text2);
-  }
-}
-function readTables(tokens) {
-  const reader = {
-    tables: [],
-    table: void 0,
-    inHead: false,
-    row: void 0
-  };
-  for (const [position, token] of tokens.entries()) {
-    if (!readStructure(reader, token)) {
-      readCell(reader, token, tokens[position + 1]);
-    }
-  }
-  return reader.tables;
-}
-function unknownColumnMessage(argName, name, columns) {
-  const list3 = columns.map((column) => `\`${column}\``).join("\u30FB");
-  return `\u306E \`${argName}.column\` \u306E\u5217 \`${name}\` \u304C\u8868\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306E\u5217\u306F ${list3} \u3067\u3059\u3002\u5217\u540D\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u3053\u306E\u8868\u304B\u3089\u306F\u7528\u8A9E\u3092\u5165\u308C\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-}
-var GLOSSARY_COLUMNS = [
-  ["term", true],
-  ["meaning", true],
-  ["aliases", false],
-  ["avoid", false]
-];
-function columnPositions(spec, columns) {
-  const positions = {};
-  let problem;
-  for (const [argName, required2] of GLOSSARY_COLUMNS) {
-    const name = spec[argName]?.column;
-    if (typeof name !== "string" || name === "") {
-      if (required2) {
-        problem ??= "";
-      }
-      continue;
-    }
-    const position = columns.indexOf(name);
-    if (position === -1) {
-      problem ??= unknownColumnMessage(argName, name, columns);
-    } else {
-      positions[argName] = position;
-    }
-  }
-  return problem === void 0 ? { positions } : { problem };
-}
-function tableRows(table2, positions, docId) {
-  const cellOf2 = (cells, argName) => cells[positions[argName] ?? -1] ?? "";
-  return table2.rows.flatMap((row2) => {
-    const term = cellOf2(row2.cells, "term");
-    const meaning = cellOf2(row2.cells, "meaning");
-    if (term === "" || meaning === "") {
-      return [];
-    }
-    return [
-      {
-        entry: {
-          term,
-          aliases: splitCell(cellOf2(row2.cells, "aliases")),
-          meaning,
-          docId,
-          avoid: splitCell(cellOf2(row2.cells, "avoid"))
-        },
-        line: row2.line
-      }
-    ];
-  });
-}
-function readGlossaryRows(options) {
-  const { options: spec, tokens, docId } = options;
-  const rows = [];
-  let warning;
-  for (const table2 of readTables(tokens)) {
-    const read = columnPositions(spec, table2.columns);
-    if ("problem" in read) {
-      if (read.problem !== "") {
-        warning ??= read.problem;
-      }
-      continue;
-    }
-    rows.push(...tableRows(table2, read.positions, docId));
-  }
-  return warning === void 0 ? { rows } : { rows, warning };
-}
-function collectGlossary(state, range2) {
-  const env = envOf(state);
-  const { token, mark, tokens, closed } = range2;
-  const { rows, warning } = readGlossaryRows({
-    options: mark.options,
-    tokens,
-    docId: env.docId ?? ""
-  });
-  const out = [];
-  if (!closed) {
-    out.push(warningBlock(state, unclosedWarning(mark), token));
-  }
-  if (warning !== void 0) {
-    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
-  }
-  for (const row2 of rows) {
-    env.ownGlossary.push(row2.entry);
-    env.glossaryLines?.push(row2.line);
-  }
-  for (const inline2 of tokens) {
-    for (const child of inline2.children ?? []) {
-      child.meta = { ...child.meta, mdmarkNoTerms: true };
-    }
-  }
-  return out;
-}
-var ALIAS_TABLE_COLUMNS = [
-  "\u7528\u8A9E",
-  "\u5225\u540D",
-  "\u4F7F\u7528\u3057\u306A\u3044\u8A00\u3044\u65B9",
-  "\u610F\u5473",
-  "\u8A73\u7D30"
-];
-var COLUMN_KEYS = ["term", "meaning", "aliases", "avoid"];
-var SCHEME2 = /^[a-z][a-z0-9+.-]*:/i;
-function cellOf(text2) {
-  return text2.replaceAll("|", "\\|").replaceAll(/\r?\n/g, " ");
-}
-function relativeFrom(from, to) {
-  const fromParts = from.split("/").slice(0, -1);
-  const toParts = to.split("/");
-  let common = 0;
-  while (common < fromParts.length && common < toParts.length - 1 && fromParts[common] === toParts[common]) {
-    common++;
-  }
-  return [
-    ...fromParts.slice(common).map(() => ".."),
-    ...toParts.slice(common)
-  ].join("/");
-}
-function detailHref(href, path) {
-  if (path === void 0 || SCHEME2.test(href) || href.startsWith("#")) {
-    return href;
-  }
-  const hash = href.indexOf("#");
-  const target = hash === -1 ? href : href.slice(0, hash);
-  const anchor2 = hash === -1 ? "" : href.slice(hash);
-  return `${relativeFrom(path, target)}${anchor2}`;
-}
-function aliasRowLine(alias, path) {
-  const details = (alias.details ?? []).map(
-    ({ title, href }) => `[${cellOf(title).replaceAll(/[[\]]/g, "\\$&")}](<${detailHref(href, path).replaceAll(">", "%3E")}>)`
-  ).join("\u30FB");
-  const cells = [
-    cellOf(alias.name),
-    cellOf(alias.aliases.join("\u3001")),
-    cellOf((alias.avoid ?? []).join("\u3001")),
-    cellOf(alias.description ?? ""),
-    details
-  ];
-  return `| ${cells.join(" | ")} |`;
-}
-function tableMarkTokens(state, source) {
-  const make = (closing) => {
-    const token = new state.Token(MARK_TOKEN, "", 0);
-    token.block = true;
-    token.level = source.level;
-    token.map = source.map;
-    const raw = closing ? "<!-- /table -->" : '<!-- table: {"kind": "data"} -->';
-    const mark = {
-      name: "table",
-      options: closing ? {} : { kind: "data" },
-      source: closing ? "none" : "json",
-      problems: [],
-      unknownKeys: [],
-      raw,
-      closing
-    };
-    token.meta = mark;
-    return token;
-  };
-  return [make(false), make(true)];
-}
-function aliasGlossaryTokens(options) {
-  const { options: spec, state } = options;
-  const env = envOf(state);
-  const row2 = String(spec.alias_row);
-  const mixed = COLUMN_KEYS.filter((key) => Object.hasOwn(spec, key));
-  const aliases = usableAliases(env.aliases ?? []).filter(
-    (alias) => alias.alias_type === "term" && alias.row === row2
-  );
-  if (aliases.length === 0) {
-    return {
-      tokens: [],
-      warning: `\u306E \`alias_row\` \u306E\u884C \`${row2}\` \u304B\u3089\u4F5C\u3063\u305F\u7528\u8A9E\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8A2D\u5B9A\u306E \`aliases\` \u306B \`alias_type\` \u304C \`term\` \u306E\u884C \`${row2}\` \u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\`alias_row\` \u3092\u884C\u306E \`id\` \u306B\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u7528\u8A9E\u96C6\u306E\u8868\u3092\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
-    };
-  }
-  const markdown = [
-    `| ${ALIAS_TABLE_COLUMNS.join(" | ")} |`,
-    `| ${ALIAS_TABLE_COLUMNS.map(() => "---").join(" | ")} |`,
-    ...aliases.map((alias) => aliasRowLine(alias, env.path)),
-    ""
-  ].join("\n");
-  const parsed = [];
-  state.md.block.parse(markdown, state.md, state.env, parsed);
-  for (const token of parsed) {
-    if (token.type === "inline") {
-      token.children = [];
-      state.md.inline.parse(token.content, state.md, state.env, token.children);
-      for (const child of token.children) {
-        child.meta = { ...child.meta, mdmarkNoTerms: true };
-      }
-    }
-  }
-  const tokens = parsed;
-  const keys = mixed.map((key) => `\`${key}\``).join("\u30FB");
-  return mixed.length === 0 ? { tokens } : {
-    tokens,
-    warning: `\u306F \`alias_row\` \u3068 ${keys} \u3092\u4E00\u7DD2\u306B\u8A18\u8F09\u3057\u3066\u3044\u307E\u3059\u3002\`alias_row\` \u3092\u4F7F\u7528\u3059\u308B\u3068\u304D\u306F ${keys} \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002\`alias_row\` \u306E\u884C\u306E\u7528\u8A9E\u3067\u8868\u3092\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
-  };
-}
-function aliasGlossary(state, token, mark) {
-  const { tokens, warning } = aliasGlossaryTokens({
-    options: mark.options,
-    mark: mark.raw,
-    state
-  });
-  for (const item of tokens) {
-    item.map = token.map;
-    item.level += token.level;
-  }
-  const out = [];
-  if (warning !== void 0) {
-    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
-  }
-  if (tokens.length > 0) {
-    const [open2, close] = tableMarkTokens(state, token);
-    out.push(open2, ...tokens, close);
-  }
-  return out;
-}
-function glossaryRule(state) {
-  const enabled = featureOn(state, "glossary");
-  const tokens = state.tokens;
-  const out = [];
-  for (let position = 0; position < tokens.length; position++) {
-    const token = tokens[position];
-    const mark = markOf(token);
-    if (!token || mark?.name !== "glossary") {
-      if (token) {
-        out.push(token);
-      }
-      continue;
-    }
-    if (mark.closing) {
-      continue;
-    }
-    if (Object.hasOwn(mark.options, "alias_row")) {
-      out.push(...aliasGlossary(state, token, mark));
-      continue;
-    }
-    const close = findClose(tokens, position, "glossary");
-    const end = close === -1 ? tokens.length : close;
-    const range2 = tokens.slice(position + 1, end);
-    if (enabled) {
-      out.push(
-        ...collectGlossary(state, {
-          token,
-          mark,
-          tokens: range2,
-          closed: close !== -1
-        })
-      );
-    }
-    out.push(...range2);
-    position = end;
-  }
-  state.tokens = out;
-}
-
-// src/knowledge/index-shape.ts
-var RELATION_TYPES = [
-  "requires",
-  "references",
-  "replaces",
-  "part_of",
-  "change_together"
-];
-var INDEX_SHAPE = {
-  root: {
-    schema: { type: "integer", required: true },
-    docs: { type: "array", required: true },
-    terms: { type: "array", required: false }
-  },
-  doc: {
-    id: { type: "string", required: true },
-    path: { type: "string", required: true },
-    title: { type: "string", required: false },
-    description: { type: "string", required: false },
-    aliases: { type: "string[]", required: false },
-    tags: { type: "doc_tags", required: false },
-    related: { type: "doc_related", required: false }
-  },
-  term: {
-    id: { type: "string", required: true },
-    term: { type: "string", required: true },
-    meaning: { type: "string", required: true },
-    aliases: { type: "string[]", required: false },
-    avoid: { type: "string[]", required: false }
-  }
-};
-var DOC_TAG_SHAPE = {
-  name: { type: "string", required: true },
-  main: { type: "boolean", required: false }
-};
-var DOC_RELATED_SHAPE = {
-  to: { type: "string", required: true },
-  type: { type: "string", required: true },
-  when: { type: "string", required: true },
-  paths: { type: "string[]", required: false }
-};
-var EMPTY_ALLOWED = /* @__PURE__ */ new Set(["description"]);
-var CURRENT_SCHEMA = 2;
-function isRecord6(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function checkString(key, value) {
-  if (typeof value !== "string") {
-    return `${key} \u306F\u6587\u5B57\u5217\u306B\u3057\u307E\u3059`;
-  }
-  return value === "" && !EMPTY_ALLOWED.has(key) ? `${key} \u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093` : void 0;
-}
-function checkType(key, value, shape) {
-  if (shape.type === "integer") {
-    return Number.isInteger(value) ? void 0 : `${key} \u306F\u6574\u6570\u306B\u3057\u307E\u3059`;
-  }
-  if (shape.type === "array") {
-    return Array.isArray(value) ? void 0 : `${key} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059`;
-  }
-  if (shape.type === "boolean") {
-    return typeof value === "boolean" ? void 0 : `${key} \u306F\u771F\u507D\u5024\u306B\u3057\u307E\u3059`;
-  }
-  if (shape.type === "string") {
-    return checkString(key, value);
-  }
-  const ok = Array.isArray(value) && value.every((item) => typeof item === "string" && item !== "");
-  return ok ? void 0 : `${key} \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u306E\u4E26\u3073\u306B\u3057\u307E\u3059`;
-}
-function checkDocTags(options) {
-  const { value, where, problems } = options;
-  if (!Array.isArray(value)) {
-    problems.push({ where, message: "tags \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
-    return false;
-  }
-  let valid = true;
-  value.forEach((tag, position) => {
-    const tagWhere = `${where}[${position}]`;
-    if (typeof tag === "string") {
-      if (tag === "") {
-        problems.push({
-          where: tagWhere,
-          message: "tags \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
-        });
-        valid = false;
-      }
-      return;
-    }
-    if (!isRecord6(tag)) {
-      problems.push({
-        where: tagWhere,
-        message: "tags \u306E\u8981\u7D20\u306F\u30BF\u30B0\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u304B\u3001name \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
-      });
-      valid = false;
-      return;
-    }
-    if (!checkItem({ item: tag, shape: DOC_TAG_SHAPE, where: tagWhere, problems })) {
-      valid = false;
-    }
-  });
-  return valid;
-}
-function checkDocRelated(options) {
-  const { value, where, problems } = options;
-  if (!Array.isArray(value)) {
-    problems.push({ where, message: "related \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
-    return false;
-  }
-  let valid = true;
-  value.forEach((related, position) => {
-    const relatedWhere = `${where}[${position}]`;
-    if (typeof related === "string") {
-      if (related === "") {
-        problems.push({
-          where: relatedWhere,
-          message: "related \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
-        });
-        valid = false;
-      }
-      return;
-    }
-    if (!isRecord6(related)) {
-      problems.push({
-        where: relatedWhere,
-        message: "related \u306E\u8981\u7D20\u306F\u6587\u66F8\u306E id \u306E\u6587\u5B57\u5217\u304B\u3001to\u30FBtype\u30FBwhen \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
-      });
-      valid = false;
-      return;
-    }
-    if (!checkItem({
-      item: related,
-      shape: DOC_RELATED_SHAPE,
-      where: relatedWhere,
-      problems
-    })) {
-      valid = false;
-    }
-    const { type } = related;
-    if (typeof type === "string" && type !== "" && !RELATION_TYPES.includes(type)) {
-      problems.push({
-        where: `${relatedWhere}.type`,
-        message: `type \u306F ${RELATION_TYPES.join("\u30FB")} \u306E\u3069\u308C\u304B\u306B\u3057\u307E\u3059`
-      });
-      valid = false;
-    }
-  });
-  return valid;
-}
-function checkKey(options) {
-  const { value, key, shape, where, problems } = options;
-  if (value === void 0) {
-    if (shape.required) {
-      problems.push({ where, message: `${key} \u304C\u3042\u308A\u307E\u305B\u3093` });
-    }
-    return !shape.required;
-  }
-  if (shape.type === "doc_tags") {
-    return checkDocTags({ value, where, problems });
-  }
-  if (shape.type === "doc_related") {
-    return checkDocRelated({ value, where, problems });
-  }
-  const message = checkType(key, value, shape);
-  if (message) {
-    problems.push({ where, message });
-  }
-  return message === void 0;
-}
-function checkItem(options) {
-  const { item, shape, where, problems } = options;
-  if (!isRecord6(item)) {
-    problems.push({ where, message: `${where} \u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059` });
-    return false;
-  }
-  let valid = true;
-  for (const [key, keyShape] of Object.entries(shape)) {
-    const checked = checkKey({
-      value: item[key],
-      key,
-      shape: keyShape,
-      where: `${where}.${key}`,
-      problems
-    });
-    valid = checked && valid;
-  }
-  for (const key of Object.keys(item)) {
-    if (!Object.hasOwn(shape, key)) {
-      problems.push({
-        where: `${where}.${key}`,
-        message: `${key} \u306F\u7D22\u5F15\u306B\u8A18\u8F09\u3067\u304D\u306A\u3044\u30AD\u30FC\u3067\u3059`
-      });
-      valid = false;
-    }
-  }
-  return valid;
-}
-function checkList(options) {
-  const { list: list3, name, shape, unique, problems } = options;
-  const seen = new Map(
-    unique.map((key) => [key, /* @__PURE__ */ new Set()])
-  );
-  const items = [];
-  list3.forEach((item, position) => {
-    const where = `${name}[${position}]`;
-    if (!checkItem({ item, shape, where, problems })) {
-      return;
-    }
-    const record2 = item;
-    const duplicated = unique.filter((key) => seen.get(key)?.has(record2[key]));
-    for (const key of duplicated) {
-      problems.push({
-        where: `${where}.${key}`,
-        message: `${key} \u304C\u5148\u306E\u8981\u7D20\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059`
-      });
-    }
-    if (duplicated.length) {
-      return;
-    }
-    for (const key of unique) {
-      seen.get(key)?.add(record2[key]);
-    }
-    items.push(item);
-  });
-  return items;
-}
-function normalizeIndex(value) {
-  const problems = [];
-  const index = { schema: CURRENT_SCHEMA, docs: [] };
-  if (!isRecord6(value)) {
-    problems.push({ where: "", message: "\u7D22\u5F15\u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059" });
-    return { index, problems };
-  }
-  if (value.schema !== CURRENT_SCHEMA && Number.isInteger(value.schema)) {
-    problems.push({
-      where: "schema",
-      message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
-    });
-  }
-  const root2 = [];
-  checkItem({
-    item: { ...value, docs: [], terms: [] },
-    shape: INDEX_SHAPE.root,
-    where: "",
-    problems: root2
-  });
-  for (const problem of root2) {
-    const key = problem.where.slice(1);
-    if (key !== "docs" && key !== "terms") {
-      problems.push({ where: key, message: problem.message });
-    }
-  }
-  index.docs = checkTop({
-    list: value.docs,
-    name: "docs",
-    shape: INDEX_SHAPE.doc,
-    unique: ["id", "path"],
-    required: true,
-    problems
-  });
-  if (value.terms !== void 0) {
-    index.terms = checkTop({
-      list: value.terms,
-      name: "terms",
-      shape: INDEX_SHAPE.term,
-      unique: ["id"],
-      required: false,
-      problems
-    });
-  }
-  return { index, problems };
-}
-function checkTop(options) {
-  const { list: list3, name, required: required2, problems } = options;
-  if (list3 === void 0) {
-    if (required2) {
-      problems.push({ where: name, message: `${name} \u304C\u3042\u308A\u307E\u305B\u3093` });
-    }
-    return [];
-  }
-  if (!Array.isArray(list3)) {
-    problems.push({ where: name, message: `${name} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059` });
-    return [];
-  }
-  return checkList({ ...options, list: list3 });
-}
-function readRelated(item) {
-  if (typeof item === "string") {
-    return { to: item, type: null, when: null };
-  }
-  return item.paths === void 0 ? { to: item.to, type: item.type, when: item.when } : { to: item.to, type: item.type, when: item.when, paths: item.paths };
-}
-
-// src/knowledge/references.ts
-var FRONTMATTER_KEYS = ["title", "description", "aliases", "tags"];
-function isFilledString(value) {
-  return typeof value === "string" && value !== "";
-}
-function readFrontmatterMetadata(value) {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return {};
-  }
-  const record2 = value;
-  const metadata = {};
-  if (isFilledString(record2.title)) {
-    metadata.title = record2.title;
-  }
-  if (isFilledString(record2.description)) {
-    metadata.description = record2.description;
-  }
-  const { aliases, tags } = record2;
-  if (Array.isArray(aliases) && aliases.every(isFilledString)) {
-    metadata.aliases = aliases;
-  }
-  if (Array.isArray(tags) && normalizeIndex({ schema: 2, docs: [{ id: "_", path: "_", tags }] }).problems.length === 0) {
-    metadata.tags = tags;
-  }
-  return metadata;
-}
-function firstHeading(markdown) {
-  let fence2;
-  for (const line of splitFrontmatter(markdown).body.split("\n")) {
-    const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
-    if (fenceMatch?.[1]) {
-      const marker = fenceMatch[1].charAt(0);
-      fence2 = fence2 === void 0 ? marker : fence2 === marker ? void 0 : fence2;
-      continue;
-    }
-    if (fence2 !== void 0) {
-      continue;
-    }
-    const heading2 = /^ {0,3}#\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
-    if (heading2?.[1]) {
-      return heading2[1];
-    }
-  }
-  return void 0;
-}
-function resolveDocTitle(doc) {
-  return doc.indexTitle ?? doc.frontmatterTitle ?? firstHeading(doc.markdown) ?? fileTitle(doc.path);
-}
-function supplementIndexDocs(input) {
-  const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
-      normalizePath(path),
-      body
-    ])
-  );
-  const metadata = new Map(
-    Object.entries(input.frontmatter ?? {}).map(([path, value]) => [
-      normalizePath(path),
-      readFrontmatterMetadata(value)
-    ])
-  );
-  const docs = input.index.docs.map((doc) => {
-    const path = normalizePath(doc.path);
-    const found = metadata.get(path) ?? {};
-    const filled = { ...doc };
-    for (const key of FRONTMATTER_KEYS) {
-      if (filled[key] === void 0 && found[key] !== void 0) {
-        Object.assign(filled, { [key]: found[key] });
-      }
-    }
-    filled.title ??= resolveDocTitle({
-      path: doc.path,
-      markdown: bodies.get(path) ?? ""
-    });
-    return filled;
-  });
-  const indexedPaths = new Set(docs.map((doc) => normalizePath(doc.path)));
-  const ids2 = new Set(docs.map((doc) => doc.id));
-  const added = /* @__PURE__ */ new Set();
-  for (const path of bodies.keys()) {
-    const found = metadata.get(path);
-    if (found?.title === void 0 || indexedPaths.has(path) || ids2.has(path)) {
-      continue;
-    }
-    docs.push({ id: path, path, ...found, title: found.title });
-    added.add(path);
-  }
-  return { docs, added, metadata };
-}
-var parser;
-function parseDocument(options) {
-  if (!parser) {
-    parser = new MarkdownItCallable({ html: true });
-    parser.core.ruler.push("mdmark_take_marks", takeMarks);
-    parser.core.ruler.push("mdmark_resolve_features", resolveDocumentFeatures);
-    parser.core.ruler.push("mdmark_glossary", glossaryRule);
-  }
-  const env = {
-    libraries: {},
-    defaults: options.defaults,
-    featureOptions: [],
-    markNotes: [],
-    features: {},
-    headings: [],
-    nonce: "",
-    docId: options.docId,
-    ownGlossary: [],
-    glossaryLines: []
-  };
-  const tokens = parser.parse(splitFrontmatter(options.body).body, env);
-  const glossary = env.ownGlossary.map((entry, position) => ({
-    entry,
-    line: env.glossaryLines?.[position] ?? 0
-  }));
-  return { tokens, features: env.features, glossary };
-}
-function linkedPaths(doc, tokens) {
-  const paths = /* @__PURE__ */ new Set();
-  for (const token of tokens) {
-    for (const child of token.children ?? []) {
-      const href = child.type === "link_open" ? child.attrGet("href") : null;
-      const path = typeof href === "string" ? resolveLink(doc.path, href) : void 0;
-      if (path !== void 0) {
-        paths.add(path);
-      }
-    }
-  }
-  return paths;
-}
-function matchedAliases(tokens, aliases) {
-  const matched = /* @__PURE__ */ new Set();
-  if (aliases.length === 0) {
-    return matched;
-  }
-  forEachInline(tokens, (inline2) => {
-    for (const position of matchableChildren(inline2)) {
-      const content = inline2.children?.[position]?.content ?? "";
-      for (const found of findWords(content, aliases)) {
-        matched.add(found.word);
-      }
-    }
-  });
-  return matched;
-}
-function aliasOwnersOf(scanned) {
-  const aliasOwners = /* @__PURE__ */ new Map();
-  for (const { doc } of scanned) {
-    for (const alias of doc.aliases ?? []) {
-      const key = normalizeWord(alias);
-      aliasOwners.set(key, [...aliasOwners.get(key) ?? [], doc]);
-    }
-  }
-  return aliasOwners;
-}
-function targetsOf(source, lookup) {
-  const { byPath, byId, aliasOwners } = lookup;
-  const tokens = source.parsed?.tokens ?? [];
-  const found = [
-    ...(source.doc.related ?? []).map((item) => byId.get(readRelated(item).to)),
-    ...[...linkedPaths(source.doc, tokens)].map((path) => byPath.get(path)),
-    ...[...matchedAliases(tokens, [...aliasOwners.keys()])].flatMap(
-      (word) => aliasOwners.get(word) ?? []
-    )
-  ];
-  return new Set(
-    found.filter((target) => target !== void 0)
-  );
-}
-function collectReferences(input) {
-  const normalized = normalizeIndex(input.index).index;
-  const { docs } = supplementIndexDocs({
-    index: normalized,
-    documents: input.documents,
-    frontmatter: input.frontmatter
-  });
-  const index = { ...normalized, docs };
-  const defaults = resolveConfig({ config: input.config }).features;
-  const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
-      normalizePath(path),
-      body
-    ])
-  );
-  const scanned = index.docs.map((doc) => {
-    const body = bodies.get(normalizePath(doc.path));
-    return {
-      doc,
-      parsed: body === void 0 ? void 0 : parseDocument({ body, docId: doc.id, defaults })
-    };
-  });
-  const featureOn3 = (item, name) => (item.parsed?.features ?? defaults)[name] !== false;
-  const lookup = {
-    byPath: new Map(index.docs.map((doc) => [normalizePath(doc.path), doc])),
-    byId: new Map(index.docs.map((doc) => [doc.id, doc])),
-    aliasOwners: aliasOwnersOf(scanned)
-  };
-  const receives = (target) => {
-    const targetItem = scanned.find((item) => item.doc === target);
-    return targetItem !== void 0 && featureOn3(targetItem, "backlinks");
-  };
-  const referenced = new Map(
-    index.docs.map((doc) => [doc.id, /* @__PURE__ */ new Set()])
-  );
-  for (const source of scanned.filter((item) => featureOn3(item, "backlinks"))) {
-    for (const target of targetsOf(source, lookup)) {
-      if (target !== source.doc && receives(target)) {
-        referenced.get(target.id)?.add(source.doc.id);
-      }
-    }
-  }
-  const backlinks = {};
-  for (const [id, sources] of referenced) {
-    backlinks[id] = [...sources];
-  }
-  const glossary = scanned.flatMap(
-    (item) => (item.parsed?.glossary ?? []).map((row2) => row2.entry)
-  );
-  return { backlinks, glossary, docs };
-}
-
-// src/cli/documents.ts
-var MARKDOWN_EXTENSION = ".md";
-function toPosix(path) {
-  return path.split(sep2).join("/");
-}
-async function globFiles(options) {
-  const found = [];
-  for await (const entry of glob(options.pattern, {
-    cwd: options.cwd,
-    exclude: options.exclude,
-    withFileTypes: true
-  })) {
-    if (entry.isFile()) {
-      found.push(
-        toPosix(relative2(options.cwd, join4(entry.parentPath, entry.name)))
-      );
-    }
-  }
-  return found.sort();
-}
-async function collectBuildDocuments(dir, build6) {
-  const seen = /* @__PURE__ */ new Set();
-  for (const pattern of build6.include) {
-    const files = await globFiles({
-      cwd: dir,
-      pattern,
-      exclude: build6.exclude ?? []
-    });
-    for (const file of files) {
-      if (extname(file) === MARKDOWN_EXTENSION) {
-        seen.add(file);
-      }
-    }
-  }
-  return [...seen];
-}
-async function readIndexWithDocuments(loaded) {
-  const index = loaded.config.index;
-  if (index === void 0) {
-    return void 0;
-  }
-  const indexPath = resolve4(loaded.dir, index);
-  const indexFile = toPosix(relative2(loaded.dir, indexPath));
-  let raw;
-  try {
-    raw = parse6(await readFile3(indexPath, "utf8"));
-  } catch (error2) {
-    const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
-    throw new CliError(
-      `\u7D22\u5F15 ${indexFile} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${reason}\uFF09\u3002\u8A2D\u5B9A\u306E index \u306E\u30D1\u30B9\u3092\u4FEE\u6B63\u3059\u308B\u304B\u3001\u7D22\u5F15\u3092\u914D\u7F6E\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    );
-  }
-  const indexDir = dirname3(indexPath);
-  const indexDirFromConfig = toPosix(relative2(loaded.dir, indexDir));
-  const files = await globFiles({
-    cwd: loaded.dir,
-    pattern: indexDirFromConfig === "" ? `**/*${MARKDOWN_EXTENSION}` : `${indexDirFromConfig}/**/*${MARKDOWN_EXTENSION}`,
-    exclude: loaded.config.build?.exclude ?? []
-  });
-  const documents = {};
-  for (const file of files) {
-    const key = toPosix(relative2(indexDir, join4(loaded.dir, file)));
-    documents[key] = await readFile3(join4(loaded.dir, file), "utf8");
-  }
-  return { indexFile, indexDir, raw, documents };
-}
-function documentTitle(doc) {
-  return resolveDocTitle(doc);
-}
-function readFrontmatterValues(markdowns) {
-  const values = {};
-  for (const [path, markdown] of Object.entries(markdowns)) {
-    const { content } = splitFrontmatter(markdown);
-    if (content === void 0) {
-      continue;
-    }
-    try {
-      values[path] = parse6(content);
-    } catch {
-    }
-  }
-  return values;
-}
-
-// src/cli/embed.ts
-import { readFile as readFile5 } from "node:fs/promises";
-import { dirname as dirname6, extname as extname4 } from "node:path";
-import { build as build2, transform as transform2 } from "esbuild";
-
-// src/bundle-module.ts
-import { readFile as readFile4 } from "node:fs/promises";
-import { dirname as dirname4, extname as extname2, isAbsolute as isAbsolute2, resolve as resolve5 } from "node:path";
-var BROWSER_TARGETS = ["chrome99", "firefox98", "safari16.4"];
-var URL_NAMESPACE = "http-url";
-var LOCAL_NAMESPACE = "local";
-var HTTP_PATTERN2 = /^https?:\/\//i;
-var PATH_PATTERN = /^(?:\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/])/;
-var TS_LOADERS = {
-  ".ts": "ts",
-  ".mts": "ts",
-  ".cts": "ts",
-  ".tsx": "tsx"
-};
-var fetchByUrl = async (url2) => {
-  const response = await fetch(url2);
-  if (!response.ok) {
-    throw new Error(`${url2} \u306F ${response.status} \u3092\u8FD4\u5374\u3057\u307E\u3057\u305F`);
-  }
-  return response.text();
-};
-function urlPlugin(fetchText) {
-  return {
-    name: URL_NAMESPACE,
-    setup(pluginBuild) {
-      pluginBuild.onResolve({ filter: HTTP_PATTERN2 }, (args) => ({
-        path: args.path,
-        namespace: URL_NAMESPACE
-      }));
-      pluginBuild.onResolve(
-        { filter: /.*/, namespace: URL_NAMESPACE },
-        (args) => ({
-          path: new URL(args.path, args.importer).href,
-          namespace: URL_NAMESPACE
-        })
-      );
-      pluginBuild.onLoad(
-        { filter: /.*/, namespace: URL_NAMESPACE },
-        async (args) => ({
-          contents: await fetchText(args.path),
-          loader: "js"
-        })
-      );
-    }
-  };
-}
-var localPlugin = {
-  name: LOCAL_NAMESPACE,
-  setup(pluginBuild) {
-    pluginBuild.onResolve({ filter: PATH_PATTERN }, (args) => ({
-      path: args.kind === "entry-point" || isAbsolute2(args.path) ? args.path : resolve5(args.resolveDir, args.path),
-      namespace: LOCAL_NAMESPACE
-    }));
-    pluginBuild.onLoad(
-      { filter: /.*/, namespace: LOCAL_NAMESPACE },
-      async (args) => ({
-        contents: await readFile4(args.path, "utf8"),
-        loader: TS_LOADERS[extname2(args.path)] ?? "js",
-        resolveDir: dirname4(args.path)
-      })
-    );
-  }
-};
-async function bundleModule(entry, baseDir, deps) {
-  const { fetchText, build: build6 } = deps;
-  try {
-    const result = await build6({
-      absWorkingDir: baseDir,
-      entryPoints: [HTTP_PATTERN2.test(entry) ? entry : resolve5(baseDir, entry)],
-      bundle: true,
-      format: "esm",
-      platform: "browser",
-      target: BROWSER_TARGETS,
-      minify: true,
-      write: false,
-      outfile: "bundle.js",
-      plugins: [urlPlugin(fetchText ?? fetchByUrl), localPlugin],
-      logLevel: "silent"
-    });
-    const code2 = result.outputFiles?.[0]?.text;
-    if (code2 === void 0) {
-      return { error: `${entry}: \u307E\u3068\u3081\u305F\u7D50\u679C\u304C\u3042\u308A\u307E\u305B\u3093` };
-    }
-    return { code: code2 };
-  } catch (error2) {
-    const reason = error2 instanceof Error ? error2.message.split("\n")[0] : String(error2);
-    return { error: `${entry}: ${reason}` };
-  }
-}
-function cacheFetchText(fetchText = fetchByUrl) {
-  const cache = /* @__PURE__ */ new Map();
-  return (url2) => {
-    let pending = cache.get(url2);
-    if (!pending) {
-      pending = fetchText(url2);
-      cache.set(url2, pending);
-    }
-    return pending;
-  };
 }
 
 // src/media/image.part.ts
@@ -84310,6 +83675,20 @@ function buildCodeBlocks(state) {
     );
   }
   state.tokens = out;
+}
+
+// src/shared/colors.logic.ts
+var COLOR_NAMES = [
+  "blue",
+  "red",
+  "green",
+  "yellow",
+  "orange",
+  "purple",
+  "gray"
+];
+function isColorName(value) {
+  return COLOR_NAMES.includes(value);
 }
 
 // src/diagram/geometry.ts
@@ -90423,7 +89802,7 @@ var CODE_PREFIXES = {
 function featureOn2(features, name) {
   return features[name] !== false;
 }
-function convertCode2(ticks, content, features) {
+function convertCode(ticks, content, features) {
   for (const [prefix, feature] of Object.entries(CODE_PREFIXES)) {
     const escaped = `${prefix.slice(0, -1)}\\:`;
     if (content.startsWith(escaped) && featureOn2(features, feature)) {
@@ -90479,7 +89858,7 @@ function convertPureInline(options) {
       features,
       lineHead: last === 0
     });
-    converted += convertCode2(match[1] ?? "", match[2] ?? "", features);
+    converted += convertCode(match[1] ?? "", match[2] ?? "", features);
     last = at + match[0].length;
   }
   converted += convertText({
@@ -90747,7 +90126,7 @@ function includedFileLines(file) {
     "```"
   ];
 }
-async function convertInclude2(block2, context) {
+async function convertInclude(block2, context) {
   const written = writtenOf(block2.mark.options);
   const { key, target } = resolveIncludePath(
     context.chain[context.chain.length - 1] ?? "",
@@ -90796,7 +90175,7 @@ async function convertMarkBlock(block2, context) {
     return convertLines(convertPureBlock({ block: block2, headings: [] }), context);
   }
   if (name === "include") {
-    return convertInclude2(block2, context);
+    return convertInclude(block2, context);
   }
   if (name === "fig") {
     const id = typeof options.id === "string" ? `fig-${options.id}` : "";
@@ -95319,10 +94698,13 @@ var findIncludeMarkers = (markdown) => {
       if (match[1] !== void 0 || match[2] !== "include") {
         continue;
       }
-      const before = token.content.slice(0, match.index);
       const args = readMarkArgs(match[3] ?? "");
+      if (args.kind === "legacy") {
+        continue;
+      }
+      const before = token.content.slice(0, match.index);
       found.push({
-        written: args.kind === "json" ? writtenOf(args.options) : args.kind === "legacy" ? args.text : "",
+        written: args.kind === "json" ? writtenOf(args.options) : "",
         line: token.map[0] + 1 + (before.split("\n").length - 1)
       });
     }
@@ -95331,20 +94713,11 @@ var findIncludeMarkers = (markdown) => {
 };
 var includeSwitch = (argsText) => {
   const args = readMarkArgs(argsText);
-  if (args.kind === "json") {
-    const { include: include2 } = args.options;
-    return typeof include2 === "boolean" ? include2 : void 0;
-  }
-  if (args.kind !== "legacy") {
+  if (args.kind !== "json") {
     return void 0;
   }
-  let include;
-  for (const arg of args.text.split(/\s+/)) {
-    if (arg === "-include" || arg === "+include") {
-      include = arg === "+include";
-    }
-  }
-  return include;
+  const { include } = args.options;
+  return typeof include === "boolean" ? include : void 0;
 };
 var includeDisabled = (markdown) => {
   let disabled = false;
@@ -95676,7 +95049,7 @@ function markdownWarnings(options) {
       ...config3.libraries ? { libraries: config3.libraries } : {}
     }
   }).flatMap(
-    (warning) => warning.includeTarget || warning.kind === "map" ? [] : [
+    (warning) => warning.includeTarget || warning.legacySyntax || warning.kind === "map" ? [] : [
       {
         file,
         where: String(warning.line),
