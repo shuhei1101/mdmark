@@ -172,8 +172,10 @@
   outline-offset: 2px;
 }
 .cl-quote {
-  padding-left: 8px;
-  border-left: 3px solid var(--mdmark-color-border);
+  align-self: flex-start;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--mdmark-color-current-bg);
   color: var(--mdmark-color-muted);
   font-size: 13px;
   overflow-wrap: anywhere;
@@ -208,11 +210,19 @@
   background: var(--mdmark-color-bg);
   color: var(--mdmark-color-text);
   font: inherit;
+  font-size: 16px;
 }
 .cl-edit-actions {
   display: flex;
   gap: 6px;
   justify-content: flex-end;
+}
+
+/* 文書ごとのコメントの並び */
+.cl-doc-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* 空の表示 */
@@ -223,10 +233,10 @@
 }
 
 /* ---- 表: 行ごとの指定（アプリが付ける class の見本） ---- */
-.slot-839 tr.is-withdrawn > td {
+tr.is-withdrawn > td {
   opacity: 0.5;
 }
-.slot-839 td.is-dirty {
+td.is-dirty {
   background: color-mix(in srgb, #e5a50a 22%, transparent);
 }
 .mock-row-locked > td {
@@ -264,7 +274,7 @@
     background: var(--mdmark-color-bg);
     color: var(--mdmark-color-text);
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
   }
   & input[aria-invalid="true"] {
     border-color: var(--mdmark-color-error);
@@ -349,6 +359,13 @@
   font-size: 16px;
   cursor: pointer;
 }
+.card-839-star svg {
+  width: 16px;
+  height: 16px;
+}
+.card-839-star[aria-pressed="true"] svg {
+  fill: currentColor;
+}
 .card-839-star[aria-pressed="true"] {
   color: #e5a50a;
 }
@@ -398,7 +415,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin: 8px 0 0;
+  margin: 8px 16px 12px;
   padding: 0;
   color: var(--mdmark-color-muted);
   font-size: 13px;
@@ -420,4 +437,19 @@
   & .legend-839-removed {
     border: 2px dashed var(--mdmark-color-diff-del-sign);
   }
+}
+
+/* 表: 行のキーの入力欄と、その下の誤りの文言 */
+.add-row-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* map: Raw のときに図の代わりに出す記法（図の枠の中） */
+.mdmark-diagram-viewport.is-raw-839 {
+  display: none;
+}
+.raw-839.in-frame {
+  margin: 0 16px 12px;
 }

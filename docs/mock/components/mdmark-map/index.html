@@ -30,11 +30,11 @@
     <p class="state-note">アプリの画面が <code>&lt;mdmark-map&gt;</code> に差分・Raw・描かない種類の扱いを指定した図（#836）。差分の色・バッジ・凡例は、補足の <code>changes</code>（計画した変更）の外観と同じにする</p>
 
     <h2>差分</h2>
-    <p class="state-note">変更前の Mermaid を指定すると、部品が変更前と今のノード・線を比べ、追加したキャッシュを追加の色、削除した DB を削除の色の破線の枠線と取り消し線で描く。削除したノードも配置に残し、凡例に追加・削除の意味を並べる</p>
+    <p class="state-note">変更前の Mermaid を指定すると、部品が変更前と今のノード・線を比べ、追加したキャッシュを追加の色、削除した DB を削除の色の破線の枠線と取り消し線で描く。削除したノードも配置に残し、図の枠の中の図の下の凡例に追加・削除の意味を並べる</p>
     <div class="slot-839" data-scene="diff"></div>
 
     <h2>Raw</h2>
-    <p class="state-note">Raw に切り替えた状態。図の代わりに Mermaid の記法を出し、もう一度押すと図に戻す。切り替えのボタンは図の右上のボタンのパネルに追加する（コードブロックのヘッダーの Raw のボタンと同じ名前）</p>
+    <p class="state-note">Raw に切り替えた状態。図の代わりに Mermaid の記法を出し、もう一度押すと図に戻す。切り替えのボタンは図の右上のボタンのパネル（倍率・メニューの前）に追加し、押した状態で示す（コードブロックのヘッダーの Raw のボタンと同じ名前）。記法は図の枠の中で図と入れ替える</p>
     <div class="slot-839" data-scene="raw"></div>
 
     <h2>描かない種類の図（代わりの表示を指定したとき）</h2>
@@ -78,31 +78,45 @@
       return element;
     }
 
+    /** 図を描き終えるまで待つ */
+    async function settled(element) {
+      for (let i = 0; i < 100 && !element.querySelector(".mdmark-diagram-tools"); i++) await new Promise((r) => setTimeout(r, 50));
+    }
+
     const scenes = {
-      diff: (slot) => {
-        slot.append(
-          mapElement(SOURCE_WITH_REMOVED, {
-            version: 1,
-            changes: { cache: { type: "added" }, db: { type: "removed" }, "api->cache": { type: "added" }, "api->db": { type: "removed" } },
-          }),
-        );
-        // 差分の凡例（今の部品は計画した変更の凡例を持たないため、モックだけの要素で重ねる）
+      diff: async (slot) => {
+        const element = mapElement(SOURCE_WITH_REMOVED, {
+          version: 1,
+          changes: { cache: { type: "added" }, db: { type: "removed" }, "api->cache": { type: "added" }, "api->db": { type: "removed" } },
+        });
+        slot.append(element);
+        await settled(element);
+        // 差分の凡例（今の部品は計画した変更の凡例を持たないため、モックだけの要素で図の枠の中の図の下に重ねる）
         const legend = document.createElement("ul");
         legend.className = "legend-839";
         legend.setAttribute("aria-label", "差分の凡例");
         legend.innerHTML = '<li><span class="legend-839-added"></span>追加したもの</li><li><span class="legend-839-removed"></span>削除したもの</li>';
-        slot.append(legend);
+        element.querySelector(".mdmark-diagram-viewport").after(legend);
       },
-      raw: (slot) => {
-        const pre = document.createElement("pre");
-        pre.className = "raw-839";
-        pre.textContent = SOURCE;
+      raw: async (slot) => {
+        const element = mapElement(SOURCE);
+        slot.append(element);
+        await settled(element);
+        // 右上のボタンのパネルに Raw の切り替え（押した状態）を重ね、図の代わりに枠の中へ記法を出す
+        const tools = element.querySelector(".mdmark-diagram-tools");
+        const sample = tools.querySelector("button");
         const toggle = document.createElement("button");
         toggle.type = "button";
-        toggle.className = "cl-button";
+        toggle.className = sample ? sample.className : "";
         toggle.setAttribute("aria-pressed", "true");
         toggle.textContent = "Raw";
-        slot.append(toggle, pre);
+        tools.prepend(toggle);
+        const viewport = element.querySelector(".mdmark-diagram-viewport");
+        viewport.classList.add("is-raw-839");
+        const pre = document.createElement("pre");
+        pre.className = "raw-839 in-frame";
+        pre.textContent = SOURCE;
+        viewport.after(pre);
       },
       fallback: (slot) => mount(slot, { markdown: "```mermaid\n" + PIE + "\n```\n" }),
       unsupported: (slot) => slot.append(mapElement(PIE)),

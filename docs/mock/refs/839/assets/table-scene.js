@@ -50,8 +50,8 @@ function addRow({ key, error }) {
   form.setAttribute("aria-label", "行を追加する");
   const errorId = `add-row-error-${Math.random().toString(36).slice(2)}`;
   form.innerHTML = `
-    <label>行のキー<input type="text" value="${key}" ${error ? `aria-invalid="true" aria-describedby="${errorId}"` : ""}>
-      ${error ? `<span class="add-row-error" id="${errorId}">${error}</span>` : ""}</label>
+    <div class="add-row-field"><label>行のキー<input type="text" value="${key}" ${error ? `aria-invalid="true" aria-describedby="${errorId}"` : ""}></label>
+      ${error ? `<span class="add-row-error" id="${errorId}">${error}</span>` : ""}</div>
     <label>タイトル<input type="text" value="列の幅を見積もる"></label>
     <label>状態<input type="text" value="未着手"></label>
     <label>担当<input type="text" value="田中"></label>
@@ -66,7 +66,10 @@ const scenes = {
   // 行ごとの指定: 2 行目は編集できない行、3 行目に行の class、4 行目の担当のセルにセルの class
   "row-options": async (slot) => {
     const element = await drawTable(slot);
-    rowOf(element, "t-2").classList.add("mock-row-locked");
+    const locked = rowOf(element, "t-2");
+    locked.classList.add("mock-row-locked");
+    // 編集できない行のセルには、編集できるセルの目印（点線の下線）を出さない
+    for (const cell of locked.querySelectorAll("td.mdmark-cell-editable")) cell.classList.remove("mdmark-cell-editable");
     rowOf(element, "t-3").classList.add("is-withdrawn");
     rowOf(element, "t-4").children[2].classList.add("is-dirty");
   },
@@ -87,7 +90,7 @@ const scenes = {
   },
   "add-error": async (slot) => {
     await drawTable(slot, { features: { ...FEATURES, add: {} } });
-    slot.append(addRow({ key: "t-3", error: "行のキー t-3 は既にあります" }));
+    slot.append(addRow({ key: "t-3", error: "行のキー t-3 は既にあるため追加できませんでした。別のキーを入力してください。" }));
   },
   // 配列の値の列: チップで並べ、絞り込みのドロワーに「どれかを含む・全てを含む」の切り替えを出す
   "array-filter": async (slot) => {
@@ -113,14 +116,14 @@ const scenes = {
       box.type = "text";
       box.value = value;
       box.setAttribute("aria-label", label);
-      box.style.cssText = "box-sizing:border-box;width:100%;min-height:32px";
+      box.style.cssText = "box-sizing:border-box;width:100%;min-height:32px;font-size:16px";
       return box;
     };
     const select = () => {
       const box = document.createElement("select");
       box.setAttribute("aria-label", "品詞");
       box.innerHTML = "<option>名詞</option><option>動詞</option><option>固有名詞（人名）</option>";
-      box.style.cssText = "box-sizing:border-box;width:100%;min-height:32px";
+      box.style.cssText = "box-sizing:border-box;width:100%;min-height:32px;font-size:16px";
       return box;
     };
     const columns = [
