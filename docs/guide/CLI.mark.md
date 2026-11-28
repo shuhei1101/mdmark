@@ -289,7 +289,7 @@ mdmark.config.yaml:build: schema: `build.out` がありません。書き出す 
 | `annotation_duplicate` | 同じ ID の注記の定義が 2 つ以上ある。2 つ目以降の定義ごとに 1 件。場所はその定義の行。内容は最初の定義を使用していることと、ID を変えるか定義を削除する修正方法 |
 | `syntax_warning` | `--text`・`--file` で指定した Markdown を描いたときに出る記載の警告のうち、`unknown_mark`・`diagram_invalid`・`retired_diagram`・`annotation_*` に該当しないもの。include の取り込み先が無い警告は、取り込み先を読み込まないため出さない（取り込み先は設定の文書の点検の `include_target_missing`・`include_circular` で確認する）。内容は記載の警告の文と同じ。場所は警告の元のマーカーの行 |
 | `unknown_mark_arg` | 設定の文書と `--text`・`--file` で指定した Markdown の記法のマーカーに、描くときに警告を出さずに無視する知らないキーがある。1 つにつき 1 件で、内容は無視したキー・その場所で使用できるキー・修正方法。場所はマーカーの行 |
-| `legacy_mark` | 記法・拡張・`libraries` のマーカーの引数が、JSON でない前の書き方（`キー=値`・`+機能` など）。内容は JSON での記載方法と、`mdmark upgrade` で書き換えられるか。場所はマーカーの行 |
+| `legacy_mark` | 記法・拡張・`libraries` のマーカーの引数が、JSON でない前の書き方（`キー=値`・`+機能` など）。内容は JSON での記載方法と、`mdmark upgrade` で書き換えられるかと、描くときの扱い（記法・`features`・`page` のマーカーは引数を適用しない。拡張と `libraries` のマーカーは描かない）。描いたときにそのマーカーに出る記載の警告は、`syntax_warning` に数えない。場所はマーカーの行 |
 | `mark_option_invalid` | マーカーの引数を JSON のオブジェクトとして読み取れないか、値の型・選べる値・必須のキーが合わない。内容は描いたときに出す記載の警告と同じ文。場所はマーカーの行 |
 | `mark_option_unapplied` | マーカーに記載した設定が該当しない（`{"enabled": false}` にした機能の列の設定、`column` と `value` の片方だけの `rows.colors` の要素など）。場所はマーカーの行 |
 | `map_invalid` | map の範囲の Mermaid に読み取れない行・閉じの無い `subgraph` かブロックがあるか、範囲の中の mermaid のブロックが 0 か 2 つ以上・補足が 2 つ以上・描けない図の種類（`flowchart`・`sequenceDiagram` 以外）。場所は Mermaid の行（範囲の全体なら範囲の開きのマーカーの行） |

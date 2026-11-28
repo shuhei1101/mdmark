@@ -47,39 +47,57 @@ docs:
   - page: docs/guide/記法.mark.md
     new: false
     change: 名前の後ろが `{` で始まらない引数をこのマイナーバージョンの間だけ参照する記述を、適用せずに記載の警告で JSON のオブジェクトと `mdmark upgrade` を案内する記述に変え、点検のずれの記述を合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/guide/CLI.mark.md
     new: false
     change: '`mdmark check` のずれの種類の `legacy_mark` の説明を、決めた扱いに合わせる'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/guide/書き出す-点検する.mark.md
     new: false
     change: '`legacy_mark` の修正方法の記述を、決めた扱いに合わせる'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/guide/導入-バージョンを上げる.md
     new: false
     change: 今の書き方のマーカーを点検が通知する記述と、移行の前の文書の描画の記述を合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/guide/カスタマイズ-拡張を登録する.md
     new: false
     change: 前の書き方の拡張のマーカーの記載の警告の記述を、記法のマーカーと同じ扱いになったことに合わせて見直す
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/guide/設定.mark.md
     new: false
     change: 前の書き方の `libraries` のマーカーの記載の警告の記述を見直す
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: 用語「今の書き方」の説明の「JSON の記載方法を入れたマイナーバージョンの間だけ参照し」を、描くときに適用せず点検が通知する説明に変える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/dev-command/CMD-472-1.yaml
     new: false
     change: ビルドが `legacy-marks.js` を書き換える記述を、`src/render/legacy-marks.ts` が無いときの扱いに合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
   - page: docs/guide/コアコンセプト-文書を描く仕組み.md
     new: false
     change: 「前の書き方の引数は JSON に変換して読み取る。」を、前の書き方の引数を変換せず、記載の警告で JSON のオブジェクトと `mdmark upgrade` を案内する記述に変える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T13:51:55.313543+00:00'
 scope_out:
   - item: '`migrations/v0.11.0/legacy-marks.js`・`marker-json.mjs` の削除'
     reason: '`v0.11.0` より前の手元のバージョンから `mdmark upgrade` で上げる利用者の移行に要るため残す'
