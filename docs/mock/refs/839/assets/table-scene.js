@@ -106,14 +106,14 @@ const scenes = {
       cell.innerHTML = `<span class="chips-839">${TAGS[key].map((t) => `<span class="chip-839">${t}</span>`).join("")}</span>`;
     }
   },
-  // 入力欄を返却する列: 列の幅を指定せず、render の入力欄・選択欄が列に収まる幅を見積もった後の見え方
+  // 入力欄を返却する列: 列の幅を指定しない列で、部品が入力欄・選択欄の収まる幅を見積もった後の見え方（今の部品は見積もらないため、モックでは見積もった幅を列の幅に指定して描く）
   "input-cells": async (slot) => {
     const input = (value, label) => () => {
       const box = document.createElement("input");
       box.type = "text";
       box.value = value;
       box.setAttribute("aria-label", label);
-      box.style.cssText = "box-sizing:border-box;width:100%;min-width:8em;min-height:32px";
+      box.style.cssText = "box-sizing:border-box;width:100%;min-height:32px";
       return box;
     };
     const select = () => {
@@ -124,10 +124,10 @@ const scenes = {
       return box;
     };
     const columns = [
-      { key: "word", title: "見出し", pinned: true, render: input("表示", "見出し") },
-      { key: "reading", title: "読み", render: input("ひょうじ", "読み") },
-      { key: "pos", title: "品詞", render: select },
-      { key: "priority", title: "優先度", render: input("5", "優先度") },
+      { key: "word", title: "見出し", pinned: true, width: { min: 9, max: 14 }, render: input("表示", "見出し") },
+      { key: "reading", title: "読み", width: { min: 9, max: 14 }, render: input("ひょうじ", "読み") },
+      { key: "pos", title: "品詞", width: { min: 10, max: 12 }, render: select },
+      { key: "priority", title: "優先度", width: { min: 5, max: 6 }, render: input("5", "優先度") },
       {
         key: "op",
         title: "削除",

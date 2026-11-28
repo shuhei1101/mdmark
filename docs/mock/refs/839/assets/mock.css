@@ -72,7 +72,7 @@
   padding: 0 10px;
   border: 1px solid var(--mdmark-color-border);
   border-radius: 6px;
-  background: var(--mdmark-color-surface);
+  background: var(--mdmark-color-bg);
   color: var(--mdmark-color-text);
   font: inherit;
   font-size: 13px;
@@ -90,9 +90,9 @@
   opacity: 0.55;
 }
 .cl-button.primary:not(:disabled) {
-  border-color: var(--mdmark-color-accent);
-  background: var(--mdmark-color-accent);
-  color: var(--mdmark-color-surface);
+  border-color: var(--mdmark-color-link);
+  background: var(--mdmark-color-link);
+  color: var(--mdmark-color-bg);
 }
 .cl-icon svg,
 .cl-button svg {
@@ -116,6 +116,8 @@
   overflow-wrap: anywhere;
 }
 .cl-doc-count {
+  flex: none;
+  white-space: nowrap;
   color: var(--mdmark-color-muted);
   font-size: 12px;
   font-weight: 400;
@@ -132,8 +134,8 @@
   border-radius: 6px;
 }
 .cl-item.is-selected {
-  border-color: var(--mdmark-color-accent);
-  background: color-mix(in srgb, var(--mdmark-color-accent) 8%, transparent);
+  border-color: var(--mdmark-color-link);
+  background: color-mix(in srgb, var(--mdmark-color-link) 8%, transparent);
 }
 .cl-check {
   display: inline-flex;
@@ -164,11 +166,11 @@
 }
 .cl-main:hover,
 .cl-main.mock-hover {
-  background: var(--mdmark-color-surface-raised, rgb(0 0 0 / 4%));
+  background: var(--mdmark-color-current-bg);
 }
 .cl-main:focus-visible,
 .cl-main.mock-focus {
-  outline: 2px solid var(--mdmark-color-accent);
+  outline: 2px solid var(--mdmark-color-link);
   outline-offset: 2px;
 }
 .cl-quote {
@@ -203,9 +205,9 @@
   width: 100%;
   min-height: 72px;
   padding: 6px 8px;
-  border: 1px solid var(--mdmark-color-accent);
+  border: 1px solid var(--mdmark-color-link);
   border-radius: 6px;
-  background: var(--mdmark-color-surface);
+  background: var(--mdmark-color-bg);
   color: var(--mdmark-color-text);
   font: inherit;
 }
@@ -233,7 +235,7 @@
   cursor: default;
 }
 .mock-row-focus {
-  outline: 2px solid var(--mdmark-color-accent);
+  outline: 2px solid var(--mdmark-color-link);
   outline-offset: -2px;
 }
 
@@ -245,7 +247,7 @@
   align-items: start;
   margin-top: 8px;
   padding: 8px;
-  border: 1px solid var(--mdmark-color-accent);
+  border: 1px solid var(--mdmark-color-link);
   border-radius: 6px;
 
   & label {
@@ -261,16 +263,16 @@
     padding: 4px 8px;
     border: 1px solid var(--mdmark-color-border);
     border-radius: 6px;
-    background: var(--mdmark-color-surface);
+    background: var(--mdmark-color-bg);
     color: var(--mdmark-color-text);
     font: inherit;
     font-size: 14px;
   }
   & input[aria-invalid="true"] {
-    border-color: var(--mdmark-color-danger, #c01c28);
+    border-color: var(--mdmark-color-error);
   }
   & .add-row-error {
-    color: var(--mdmark-color-danger, #c01c28);
+    color: var(--mdmark-color-error);
     font-size: 12px;
   }
   & .add-row-actions {
@@ -306,14 +308,14 @@
     min-height: 32px;
     padding: 0 12px;
     border: 0;
-    background: var(--mdmark-color-surface);
+    background: var(--mdmark-color-bg);
     color: var(--mdmark-color-text);
     font: inherit;
     font-size: 13px;
   }
   & button[aria-pressed="true"] {
-    background: var(--mdmark-color-accent);
-    color: var(--mdmark-color-surface);
+    background: var(--mdmark-color-link);
+    color: var(--mdmark-color-bg);
   }
 }
 
@@ -333,7 +335,7 @@
   margin-right: 4px;
   padding: 0 4px;
   border-radius: 4px;
-  background: var(--mdmark-color-surface-raised, rgb(0 0 0 / 6%));
+  background: var(--mdmark-color-current-bg);
   font-family: var(--mdmark-font-mono);
   font-size: 12px;
 }
@@ -374,7 +376,7 @@
   }
 }
 .mdmark-view-card.is-selected-839 {
-  outline: 2px solid var(--mdmark-color-accent);
+  outline: 2px solid var(--mdmark-color-link);
   outline-offset: -2px;
 }
 
@@ -387,8 +389,37 @@
   border: 1px solid var(--mdmark-color-border);
   border-radius: 6px;
   overflow: auto;
-  background: var(--mdmark-color-surface-raised, rgb(0 0 0 / 4%));
+  background: var(--mdmark-color-current-bg);
   font-family: var(--mdmark-font-mono);
   font-size: 13px;
   white-space: pre;
+}
+
+/* ---- map: 差分の凡例 ---- */
+.legend-839 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--mdmark-color-muted);
+  font-size: 13px;
+  list-style: none;
+
+  & li {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  & span {
+    width: 20px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  & .legend-839-added {
+    border: 2px solid var(--mdmark-color-diff-add-sign);
+  }
+  & .legend-839-removed {
+    border: 2px dashed var(--mdmark-color-diff-del-sign);
+  }
 }

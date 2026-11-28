@@ -79,13 +79,20 @@
     }
 
     const scenes = {
-      diff: (slot) =>
+      diff: (slot) => {
         slot.append(
           mapElement(SOURCE_WITH_REMOVED, {
             version: 1,
             changes: { cache: { type: "added" }, db: { type: "removed" }, "api->cache": { type: "added" }, "api->db": { type: "removed" } },
           }),
-        ),
+        );
+        // 差分の凡例（今の部品は計画した変更の凡例を持たないため、モックだけの要素で重ねる）
+        const legend = document.createElement("ul");
+        legend.className = "legend-839";
+        legend.setAttribute("aria-label", "差分の凡例");
+        legend.innerHTML = '<li><span class="legend-839-added"></span>追加したもの</li><li><span class="legend-839-removed"></span>削除したもの</li>';
+        slot.append(legend);
+      },
       raw: (slot) => {
         const pre = document.createElement("pre");
         pre.className = "raw-839";
