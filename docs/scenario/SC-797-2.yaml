@@ -171,9 +171,9 @@ scenarios:
   - name: 異常シナリオ（データの誤り）
     setup:
       - name: アプリの画面
-        description: 正常シナリオ（ビューを描く）と同じ配布物を読み込み、`<mdmark-view>`・グラフのカスタム要素・`<mdmark-map>` を 1 つずつと、その後ろに段落を 1 つ持つ HTML
+        description: 正常シナリオ（ビューを描く）と同じ配布物を読み込み、`<mdmark-view>`・グラフのカスタム要素・`<mdmark-map>`・`<mdmark-comment-list>` を 1 つずつと、その後ろに段落を 1 つ持つ HTML
       - name: 誤ったデータ
-        description: ビューの項目に配列でないもの、グラフの定義に知らないグラフの種類、map の Mermaid に読み込めない記載を指定する
+        description: ビューの項目に配列でないもの、グラフの定義に知らないグラフの種類、map の Mermaid に読み込めない記載、コメントの一覧のコメントに配列でないものを指定する
       - name: Mock
         description: 正常シナリオ（ビューを描く）と同じ
     flow: |-
@@ -190,7 +190,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 3 つの要素の場所に、誤った指定の名前を記載した誤りの通知が出る
+      - 4 つの要素の場所に、誤った指定の名前を記載した誤りの通知が出る
       - 要素の後ろの段落が表示されている
     test: test_error_when_data_invalid
   - name: 正常シナリオ（コメントを編集・削除する）
