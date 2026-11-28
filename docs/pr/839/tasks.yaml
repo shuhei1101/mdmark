@@ -20,7 +20,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-11-28T14:58:22.913926+00:00'
   - process: 複合ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-11-28T15:18:58.320542+00:00'
   - process: デザインスタイル選定
     status: skipped
     reason: デザイン方針（docs/design-policy.md）があり、変更は見た目の方向を変えない
@@ -32,7 +34,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-11-28T14:58:22.913926+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    note: 複合ユースケースの `uses` が指す単一ユースケースのシナリオの実在を検査が求めるため、複合ユースケース設計と同じ commit で確定した
+    updated_by: planner
+    updated_at: '2026-11-28T15:18:58.320542+00:00'
   - process: モック作成
     status: todo
     note: コメントの一覧のカスタム要素（#834）・ビューのカードの中身の差し替えと選択中の項目・map の差分と Raw の表示（#836）・表の行追加の行のキーの入力とエラーの表示（#833）
