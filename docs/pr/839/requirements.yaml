@@ -55,3 +55,6 @@ scope_out:
   - item: '表のモックの #795 の場面で、幅 390px のとき「表示と並び順」のパネルが開いたまま固定され、見出しと表を隠す'
     reason: チェックシート『モック HTML のレビュー観点』の aspect-review-mock-html-17 から逸脱している。#839 の差分より前（6d7bbb8c）から起きており、今回の要望に含まれない
     plan: '#841'
+  - item: project-index の write_docs で、set に配列の位置（fields[7] など）で要素を渡すと、既存の要素へのキーの追加として書き込まれる
+    reason: 今回の要望に含まれない。project-index は要素を置き換える手順をインターフェース定義（IF-6）とガイドに記載済み（shuhei1101/project-index#183）で、今回の事象はその手順でない使い方による。差分は 9d3c2b04 で元に戻した
+    plan: none
