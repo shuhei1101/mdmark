@@ -2963,12 +2963,6 @@ files:
     related:
       - to: src/plugin/setup/write.ts
         type: tests
-  - path: unit/src/render/legacy-marks.test.ts
-    description: 'src/render/legacy-marks.ts（「今の書き方の引数の JSON のオブジェクトへの変換と、文書の書き換え」）を確認する単体テスト。legacy-marks.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
-    tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:マーカー, topic:移行]
-    related:
-      - to: src/render/legacy-marks.ts
-        type: tests
   - path: unit/src/render/mark-options.test.ts
     description: 'src/render/mark-options.ts（「マーカーの引数の JSON の読み取りと、読めない JSON の警告の文」）を確認する単体テスト。mark-options.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:markdown, topic:マーカー, topic:json]

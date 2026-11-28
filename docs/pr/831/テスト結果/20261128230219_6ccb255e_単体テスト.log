@@ -1,0 +1,145 @@
+$ npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-render-remove-legacy-marks
+
+ ❯ |unit| tests/unit/src/render/mark-schema.test.ts (9 tests | 1 failed) 3219ms
+   × test_mark_option_notes_when_legacy 11ms
+ ❯ |unit| tests/unit/src/cli/includes.test.ts (3 tests | 1 failed) 6752ms
+   × test_collect_includes_when_legacy 13ms
+ ❯ |unit| tests/unit/src/shared/syntax-warning.syntax.test.ts (4 tests | 1 failed) 228ms
+   × test_collect_warnings_rule_when_mark_notes 22ms
+ ❯ |unit| tests/unit/src/render/marks.test.ts (14 tests | 1 failed) 8084ms
+   × test_take_marks_when_legacy_syntax_mark 56ms
+ ❯ |unit| tests/unit/scripts/build.test.ts (35 tests | 1 failed) 12034ms
+   × test_build_retired_diagrams_when_legacy_source_removed 133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_build_retired_diagrams_when_legacy_source_removed
+Error: Build failed with 1 error:
+error: Could not resolve "src/render/legacy-marks.ts"
+ ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1752:15
+ ❯ node_modules/esbuild/lib/main.js:1211:25
+ ❯ runOnEndCallbacks node_modules/esbuild/lib/main.js:1592:45
+ ❯ buildResponseToResult node_modules/esbuild/lib/main.js:1209:7
+ ❯ node_modules/esbuild/lib/main.js:1236:16
+ ❯ responseCallbacks.<computed> node_modules/esbuild/lib/main.js:886:9
+ ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:941:12
+ ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:864:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |unit| tests/unit/src/cli/includes.test.ts > test_collect_includes_when_legacy
+AssertionError: expected [] to deeply equal [ '共通/手順.md' ]
+
+- Expected
++ Received
+
+- [
+-   "共通/手順.md",
+- ]
++ []
+
+ ❯ tests/unit/src/cli/includes.test.ts:111:40
+    109|   });
+    110|   // 検証
+    111|   expect(Object.keys(result.includes)).toEqual(["共通/手順.md"]);
+       |                                        ^
+    112|   expect(result.problems).toEqual([]);
+    113| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |unit| tests/unit/src/render/mark-schema.test.ts > test_mark_option_notes_when_legacy
+AssertionError: expected 'tabs のマーカーの引数が今の書き方です。引数を JSON のオブジェク…' to contain '描くときに引数を適用しません'
+
+Expected: "描くときに引数を適用しません"
+Received: "tabs のマーカーの引数が今の書き方です。引数を JSON のオブジェクトで記載してください。mdmark upgrade で書き換えられます。"
+
+ ❯ tests/unit/src/render/mark-schema.test.ts:399:28
+    397|   expect(tabs.map((note) => note.kind)).toEqual(["legacy_mark"]);
+    398|   expect(tabs[0]?.message).toContain("mdmark upgrade");
+    399|   expect(tabs[0]?.message).toContain("描くときに引数を適用しません");
+       |                            ^
+    400|   expect(greet.map((note) => note.kind)).toEqual(["legacy_mark"]);
+    401|   expect(greet[0]?.message).toMatch(/描かない|描きません|描いていません/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |unit| tests/unit/src/render/marks.test.ts > test_take_marks_when_legacy_syntax_mark
+AssertionError: expected { kind: 'data', …(2) } to deeply equal {}
+
+- Expected
++ Received
+
+- {}
++ {
++   "collapse": {
++     "open": false,
++   },
++   "columns": {
++     "数量": {
++       "total": [
++         {
++           "calc": "sum",
++         },
++       ],
++     },
++   },
++   "kind": "data",
++ }
+
+ ❯ tests/unit/src/render/marks.test.ts:162:35
+    160|     problems: [],
+    161|   });
+    162|   expect(tableMark?.meta.options).toEqual({});
+       |                                   ^
+    163|   const tableWarnings = tableTokens.filter((token) =>
+    164|     token.content.includes("mdmark-syntax-warning"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |unit| tests/unit/src/shared/syntax-warning.syntax.test.ts > test_collect_warnings_rule_when_mark_notes
+AssertionError: expected [ { line: 5, …(2) }, …(1) ] to deeply equal [ { line: 5, …(2) }, …(2) ]
+
+- Expected
++ Received
+
+@@ -3,15 +3,10 @@
+      "kind": "unknown_mark_arg",
+      "legacySyntax": undefined,
+      "line": 5,
+    },
+    {
+-     "kind": "syntax_warning",
+-     "legacySyntax": true,
+-     "line": 17,
+-   },
+-   {
+      "kind": "legacy_mark",
+      "legacySyntax": undefined,
+      "line": 17,
+    },
+  ]
+
+ ❯ tests/unit/src/shared/syntax-warning.syntax.test.ts:109:5
+    107|       legacySyntax,
+    108|     })),
+    109|   ).toEqual([
+       |     ^
+    110|     { line: 5, kind: "unknown_mark_arg", legacySyntax: undefined },
+    111|     { line: 17, kind: "syntax_warning", legacySyntax: true },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  5 failed | 344 passed (349)
+      Tests  5 failed | 2999 passed (3004)
+   Start at  23:01:31
+   Duration  39.24s (worker 84%, tests 11%, import 4%, transform 1%)
+
+exit=1
