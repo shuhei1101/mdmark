@@ -42,6 +42,8 @@ export type SyntaxWarning = {
   line?: number;
   /** include のマーカーの取り込み先が無い警告か（`mdmark check --text`・`--file` が除く） */
   includeTarget?: boolean;
+  /** 今の書き方のマーカーの記載の警告か（`mdmark check --text`・`--file` が `legacy_mark` と別のずれに数えないように除く） */
+  legacySyntax?: boolean;
 };
 
 /** トークンの `meta.warning` に入れる、集める警告の種類・文・マーカーの行 */
@@ -50,6 +52,7 @@ export type WarningMeta = {
   message: string;
   line?: number;
   includeTarget?: boolean;
+  legacySyntax?: boolean;
 };
 
 /** 警告の本文と項目を、HTML のタグを除いた文字にして空白 1 つでつなぐ */
@@ -69,7 +72,12 @@ function makeWarningToken(
   warning: SyntaxWarning,
   source: Token | undefined,
 ) {
-  const { kind = "syntax_warning", includeTarget, ...view } = warning;
+  const {
+    kind = "syntax_warning",
+    includeTarget,
+    legacySyntax,
+    ...view
+  } = warning;
   delete view.line;
   const line = warning.line ?? source?.map?.[0];
   const token = ownBlock(state, renderSyntaxWarning(view));
@@ -78,6 +86,7 @@ function makeWarningToken(
     message: plainMessage(warning),
     ...(line === undefined ? {} : { line }),
     ...(includeTarget ? { includeTarget } : {}),
+    ...(legacySyntax ? { legacySyntax } : {}),
   };
   token.meta = { ...(token.meta ?? {}), warning: meta };
   return token;
@@ -109,6 +118,8 @@ export type CollectedWarning = {
   message: string;
   /** include のマーカーの取り込み先が無い警告か */
   includeTarget?: boolean;
+  /** 今の書き方のマーカーの記載の警告か */
+  legacySyntax?: boolean;
 };
 
 /** 警告の元の行（0 から）: マーカーの行、無ければ後ろで最初に `map` を持つトークンの開始の行、それも無ければ前で最後に `map` を持つトークンの終わりの行 */
@@ -145,6 +156,7 @@ export function collectWarningsRule(state: StateCore): void {
         kind: meta.kind,
         message: meta.message,
         ...(meta.includeTarget ? { includeTarget: true } : {}),
+        ...(meta.legacySyntax ? { legacySyntax: true } : {}),
       });
     }
   });

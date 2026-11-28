@@ -1455,6 +1455,11 @@ test("test_normal_when_legacy_mark", async () => {
   expect(lines.find((line) => line.startsWith("b.mark.md:5:"))).toContain(
     "描くときに描きません",
   );
+  for (const head of ["a.mark.md:3:", "b.mark.md:1:"]) {
+    expect(lines.find((line) => line.startsWith(head))).toContain(
+      "描くときに引数を適用しません",
+    );
+  }
   expect(lines.at(-1)).toBe("ずれ 3 件");
   expect(await snapshot(dir)).toEqual(before);
 });

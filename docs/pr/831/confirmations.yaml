@@ -1,0 +1,7 @@
+confirmations:
+  - topic: 今の書き方の記法・機能・ページのマーカーに出す記載の警告の文言
+    decision: '`{mark} の引数は今の書き方のため、当てずに描いています。mdmark upgrade で JSON のオブジェクトへ書き換えるか、JSON のオブジェクトで記載してください（例: {例}）。`（推奨案 B）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 26caa30d
+    thread: https://github.com/shuhei1101/mdmark/pull/831#discussion_r4726807096

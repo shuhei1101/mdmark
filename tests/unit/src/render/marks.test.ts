@@ -140,32 +140,52 @@ test("test_take_marks_when_syntax_mark", async () => {
   ]);
 });
 
-// 今の書き方の記法のマーカーを、同じ JSON のオブジェクトにしたマーカーのトークンにする（正常系）
+// 今の書き方の記法のマーカーを、引数を適用しないマーカーのトークンと記載の警告 1 つにする（正常系）
 test("test_take_marks_when_legacy_syntax_mark", async () => {
   // 準備
   const { takeMarks } = await loadMarks();
-  const { renderDoc } = await loadRenderHelper();
-  const markdown = "<!-- table: data +total total=数量:sum closed -->\n";
+  const table = "<!-- table: data +total total=数量:sum closed -->\n";
+  const include = "<!-- include: a.md -->\n";
   // マーカーのトークンは最後のコアルールが取り除くため、マーカーを取得するルールだけで解析する
   const parser = new MarkdownIt({ html: true });
   parser.core.ruler.push("take_marks", takeMarks);
   // 実行
-  const tokens = parser.parse(markdown, createEnv());
-  const { html } = renderDoc(markdown);
+  const tableTokens = parser.parse(table, createEnv());
+  const includeTokens = parser.parse(include, createEnv());
   // 検証
-  const marks = tokens.filter((token) => token.type === "mdmark_mark");
-  expect(marks.map((token) => token.meta)).toMatchObject([
-    {
-      name: "table",
-      source: "legacy",
-      options: {
-        kind: "data",
-        columns: { 数量: { total: [{ calc: "sum" }] } },
-        collapse: { open: false },
-      },
-    },
-  ]);
-  expect(html).not.toContain("mdmark-syntax-warning");
+  const tableMark = tableTokens.find((token) => token.type === "mdmark_mark");
+  expect(tableMark?.meta).toMatchObject({
+    name: "table",
+    source: "legacy",
+    problems: [],
+  });
+  expect(tableMark?.meta?.options).toEqual({});
+  const tableWarnings = tableTokens.filter((token) =>
+    token.content.includes("mdmark-syntax-warning"),
+  );
+  expect(tableWarnings).toHaveLength(1);
+  const [warning] = tableWarnings;
+  expect(
+    tableTokens.findIndex((token) =>
+      token.content.includes("mdmark-syntax-warning"),
+    ),
+  ).toBeLessThan(
+    tableTokens.findIndex((token) => token.type === "mdmark_mark"),
+  );
+  expect(warning?.content).toContain(
+    "の引数は今の書き方のため、当てずに描いています。",
+  );
+  expect(warning?.content).toContain(
+    "&lt;!-- table: {&quot;kind&quot;: &quot;data&quot;} --&gt;",
+  );
+  expect(
+    includeTokens.filter((token) => token.type === "mdmark_mark"),
+  ).toHaveLength(0);
+  expect(
+    includeTokens.filter((token) =>
+      token.content.includes("mdmark-syntax-warning"),
+    ),
+  ).toHaveLength(1);
 });
 
 // JSON として読めない引数と型の合わない値を記載の警告にし、知らないキーを空のトークンにする（異常系）
@@ -238,29 +258,6 @@ test("test_take_marks_when_extension_mark", async () => {
   } finally {
     resetExtensions();
   }
-});
-
-// 種類・機能・キー・開閉を判別しる（正常系）
-test("test_parse_mark_args", async () => {
-  // 準備
-  const { parseMarkArgs } = await loadMarks();
-  // 実行
-  const args = parseMarkArgs("data +sort -pin filter=名前:text closed");
-  // 検証
-  expect(args).toEqual({
-    args: ["data", "+sort", "-pin", "closed"],
-    keys: { filter: "名前:text" },
-  });
-});
-
-// 引数が無ければ空にする（正常系）
-test("test_parse_mark_args_when_empty", async () => {
-  // 準備
-  const { parseMarkArgs } = await loadMarks();
-  // 実行
-  const args = parseMarkArgs("");
-  // 検証
-  expect(args).toEqual({ args: [], keys: {} });
 });
 
 // オフの記法のマーカーを取り除き、囲んだ Markdown は残す（正常系）

@@ -271,7 +271,7 @@ function markdownWarnings(options: {
       ...(config.libraries ? { libraries: config.libraries } : {}),
     },
   }).flatMap((warning) =>
-    warning.includeTarget || warning.kind === "map"
+    warning.includeTarget || warning.legacySyntax || warning.kind === "map"
       ? []
       : [
           {

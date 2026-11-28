@@ -80,3 +80,34 @@ test("test_collect_includes_when_problems", async () => {
   expect(circular?.chain).toEqual(["a.md", "b.md", "a.md"]);
   expect(Object.values(result.includes)).not.toContain("外\n");
 });
+
+// 今の書き方のマーカーで取り込みを切り替えず、たどらない（正常系）
+test("test_collect_includes_when_legacy", async () => {
+  // 準備
+  const { collectIncludes } = await loadIncludes();
+  const root = await createTempDir();
+  const markdown = [
+    "<!-- features: -include -->",
+    "",
+    "# 案内",
+    "",
+    "<!-- include: missing.md -->",
+    "",
+    '<!-- include: {"path": "共通/手順.md"} -->',
+    "",
+  ].join("\n");
+  await writeFiles(root, {
+    "mdmark.config.yaml": "",
+    "docs/guide.md": markdown,
+    "docs/共通/手順.md": "## 実行\n\nA\n",
+  });
+  // 実行
+  const result = await collectIncludes({
+    docPath: join(root, "docs/guide.md"),
+    markdown,
+    root,
+  });
+  // 検証
+  expect(Object.keys(result.includes)).toEqual(["共通/手順.md"]);
+  expect(result.problems).toEqual([]);
+});

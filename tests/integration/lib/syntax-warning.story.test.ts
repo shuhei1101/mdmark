@@ -82,6 +82,24 @@ test("test_legacy_extension", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
+// 記法のマーカーの引数が今の書き方のときは、当てずに描いたことと mdmark upgrade を先に案内し、固定の例を出す（LegacySyntax）
+test("test_legacy_syntax", async () => {
+  // 準備・実行
+  const { page, warning } = await open("legacy-syntax");
+  // 検証
+  await expectFrame(warning);
+  await expect(warning.locator("p code").first().innerText()).resolves.toBe(
+    "<!-- table: data +total total=数量:sum -->",
+  );
+  const text = await warning.innerText();
+  expect(text).toContain("の引数は今の書き方のため、当てずに描いています。");
+  expect(text.indexOf("mdmark upgrade")).toBeLessThan(
+    text.indexOf('<!-- table: {"kind": "data"} -->'),
+  );
+  await expect(warning.locator("ul").count()).resolves.toBe(0);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
 // 表のマーカーに読み込めない指定を複数記載したときは、本文の後に項目を並べる（Items）
 test("test_items", async () => {
   // 準備・実行

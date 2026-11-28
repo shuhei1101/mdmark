@@ -15,13 +15,13 @@ data_models:
         description: マーカーの名前
       - name: options
         type: MarkOptions
-        description: 引数の JSON のオブジェクト。今の書き方の引数は `convertLegacyArgs` で同じオブジェクトにしたもの。引数が無い・読み取れないときは `{}`
+        description: 引数の JSON のオブジェクト。引数が無い・今の書き方・読み取れないときは `{}`
       - name: source
         type: '"none" | "json" | "legacy" | "invalid"'
-        description: 引数の記載方法（`readMarkArgs` の `kind`）。点検の `legacy_mark` と、拡張・`libraries` のマーカーの今の書き方の記載の警告に使用する
+        description: 引数の記載方法（`readMarkArgs` の `kind`）。点検の `legacy_mark` と、今の書き方のマーカーの記載の警告に使用する
       - name: problems
         type: MarkProblem[]
-        description: 引数を読み取って検証したときの、JSON として読み取れない・型と選べる値と必須に合わない値（記載の警告にする）と、今の書き方の中の読み取れない単語（今の実装のとおりの記載の警告にする）
+        description: 引数を読み取って検証したときの、JSON として読み取れない・型と選べる値と必須に合わない値（記載の警告にする）。今の書き方の引数のマーカーは空
       - name: unknownKeys
         type: string[]
         description: 無視した知らないキーのパス（`features.unknown` など。点検の `unknown_mark_arg`）
@@ -102,6 +102,45 @@ constants:
         value: include
       - key: wide
         value: wide
+      - key: tree
+        value: tree
+  - name: LEGACY_EXAMPLES
+    title: 今の書き方の記載の警告の例
+    container: src/render/marks.ts
+    summary: 記法・機能・ページのマーカーの名前から、今の書き方の記載の警告に添える JSON のオブジェクトの固定の例を参照する。表に無い名前（引数を持たないマーカー）は `<!-- {名前} -->`
+    entries:
+      - key: table
+        value: '<!-- table: {"kind": "data"} -->'
+      - key: tabs
+        value: '<!-- tabs: {"group": "os"} -->'
+      - key: steps
+        value: '<!-- steps: {"collapse": {"open": true}} -->'
+      - key: section
+        value: '<!-- section: {"open": false} -->'
+      - key: row-detail
+        value: '<!-- row-detail: {"at": 1} -->'
+      - key: fig
+        value: '<!-- fig: {"id": "flow"} -->'
+      - key: glossary
+        value: '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->'
+      - key: view
+        value: '<!-- view: {"board": {"group": {"column": "状態"}}} -->'
+      - key: code
+        value: '<!-- code: {"title": "app.ts"} -->'
+      - key: gallery
+        value: '<!-- gallery: {"columns": 3} -->'
+      - key: details
+        value: '<!-- details: {"title": "補足"} -->'
+      - key: include
+        value: '<!-- include: {"path": "a.md"} -->'
+      - key: wide
+        value: '<!-- wide: {"open": false} -->'
+      - key: features
+        value: '<!-- features: {"toc": false} -->'
+      - key: page
+        value: '<!-- page: {"scheme": "dark"} -->'
+      - key: tree
+        value: '<!-- tree: {"depth": 2} -->'
 functions:
   - name: takeMarks
     title: マーカーを取得して置き換える
@@ -110,7 +149,7 @@ functions:
     scope: internal
     summary: コアルール。`html_block`・`html_inline` のトークンのマーカーを取得し、マーカーの種類ごとに置き換える
     description: |-
-      引数を `readMarkArgs` で読み取り、記法のマーカーは `validateMarkOptions` でマーカーの JSON Schema に通して `Mark` にする（`map`・`map-data` は検証せず、今の `src/map/map.syntax.ts` の解釈のまま）。
+      引数を `readMarkArgs` で読み取り、記法のマーカーは `validateMarkOptions` でマーカーの JSON Schema に通して `Mark` にする（`map`・`map-data` は検証せず、今の `src/map/map.syntax.ts` の解釈のまま）。今の書き方の引数は読み取らず、検証もしない。
 
       | マーカー | 扱い |
       | --- | --- |
@@ -119,6 +158,9 @@ functions:
       | 対応表と登録した拡張の名前 | 引数が JSON のオブジェクトか無いときだけ `renderEmbed` の HTML（`markOwn` を掛ける）に置き換え、今の書き方のときはマーカーの場所に移行を案内する記載の警告を差し込む |
       | マーカーだけの `html_block` の記法のマーカー | マーカーのトークン（type `mdmark_mark`、`meta` に `Mark`）に替え、`problems` を記載の警告にして差し込み、`markOptionNotes` の注記を `recordMarkNotes` で記録する |
       | それ以外 | 取り除く |
+
+      記法・機能・ページのマーカーの引数が今の書き方のときは、引数を適用せず `options` を `{}` にし、マーカーの場所に部品設計『記載の警告』の `LegacySyntax` の記載の警告を 1 つだけ差し込む（`legacySyntax` を付ける。例は `LEGACY_EXAMPLES` のそのマーカーの名前の例）。
+      必須のキーを持つ `include`・`fig`・`row-detail` は、マーカーのトークンにせず記載の警告だけにする（開きの無い閉じのマーカーは、残ったマーカーを取り除くコアルールが取り除く）。
 
       コードブロックと行内のコードは `html_*` のトークンにならないため、中のマーカーのような文字はそのまま残る。
       記法のマーカーは機能のオン・オフによらずマーカーのトークンにし、オフの記法のマーカーは `dropMarks` が取り除く
@@ -134,7 +176,6 @@ functions:
       - MOD-472-201#functions[extensionFor]
       - MOD-477-1#functions[readMarkArgs]
       - MOD-477-2#functions[validateMarkOptions]
-      - MOD-477-3#functions[convertLegacyArgs]
       - MOD-477-2#functions[markOptionNotes]
       - MOD-472-213#functions[recordMarkNotes]
     unit_tests:
@@ -170,10 +211,10 @@ functions:
         expected: 'マーカーのトークンが 3 つで、`meta` が `{ name: "table", closing: false, options: { kind: "data" }, source: "json" }`・`{ name: "table", closing: true }`・`{ name: "tabs", options: {}, source: "none" }`'
       - name: test_take_marks_when_legacy_syntax_mark
         case: 正常
-        summary: 今の書き方の記法のマーカーを、同じ JSON のオブジェクトにしたマーカーのトークンにする
-        condition: '`<!-- table: data +total total=数量:sum closed -->`'
+        summary: 今の書き方の記法のマーカーを、引数を適用しないマーカーのトークンと記載の警告 1 つにする
+        condition: '`<!-- table: data +total total=数量:sum closed -->` と `<!-- include: a.md -->`'
         mock: なし
-        expected: '`meta` が `{ name: "table", source: "legacy", options: { kind: "data", columns: { 数量: { total: [{ calc: "sum" }] } }, collapse: { open: false } } }` で、記載の警告が無い'
+        expected: '表は `meta` が `{ name: "table", source: "legacy", options: {} }` のトークンの前に、例が `<!-- table: {"kind": "data"} -->` の `LegacySyntax` の記載の警告が 1 つあり、`problems` が空。`include` はマーカーのトークンが無く、記載の警告が 1 つだけある'
       - name: test_take_marks_when_invalid_options
         case: 異常
         summary: JSON として読み取れない引数と型の合わない値を記載の警告にし、知らないキーを空のトークンにする
@@ -186,33 +227,6 @@ functions:
         condition: '`greet` を登録し、`<!-- greet: {"target": "world", "lang": "ja"} -->`'
         mock: なし（テストの前後で `resetExtensions`）
         expected: '`renderEmbed({ name: "greet", options: { target: "world", lang: "ja" } })` の HTML が入る'
-  - name: parseMarkArgs
-    title: 今の書き方の引数を判別する
-    container: src/render/marks.ts
-    kind: 関数
-    scope: internal
-    summary: 今の書き方の引数の文字を空白で区切り、`キー=値` を `keys`（同じキーは後の値）、それ以外を記載した順に `args` に入れる。`convertLegacyArgs` だけが使用し、今の書き方を参照しなくなるバージョンで削除する
-    args:
-      - name: text
-        type: string
-        required: true
-        description: マーカーの `:` の後ろの文字（無ければ空）
-    returns:
-      type: LegacyMarkArgs
-      description: '判別した引数（`{ args: string[]; keys: Record<string, string> }`。公開の型ではない）'
-    unit_tests:
-      - name: test_parse_mark_args
-        case: 正常
-        summary: 種類・機能・キー・開閉を判別しる
-        condition: '`data +sort -pin filter=名前:text closed`'
-        mock: なし
-        expected: '`{ args: ["data", "+sort", "-pin", "closed"], keys: { filter: "名前:text" } }`'
-      - name: test_parse_mark_args_when_empty
-        case: 正常
-        summary: 引数が無ければ空
-        condition: 空の文字
-        mock: なし
-        expected: '`{ args: [], keys: {} }`'
   - name: resolveDocumentFeatures
     title: 文書の機能を決める
     container: src/render/marks.ts

@@ -338,21 +338,23 @@ export async function buildRetiredDiagrams(
       logLevel: "silent",
     });
     // 同じフォルダに今の書き方のマーカーの書き換えの処理もあれば、そのライセンスと合わせて記載する
-    const legacy = existsSync(join(root, folder, LEGACY_MIGRATION_SCRIPT))
-      ? await build({
-          absWorkingDir: root,
-          entryPoints: ["src/render/legacy-marks.ts"],
-          bundle: true,
-          write: false,
-          format: "esm",
-          platform: "node",
-          target: NODE_TARGET,
-          plugins: [postcssStubPlugin],
-          define: bundleDefines(version),
-          metafile: true,
-          logLevel: "silent",
-        })
-      : undefined;
+    const legacy =
+      existsSync(join(root, folder, LEGACY_MIGRATION_SCRIPT)) &&
+      existsSync(join(root, "src", "render", "legacy-marks.ts"))
+        ? await build({
+            absWorkingDir: root,
+            entryPoints: ["src/render/legacy-marks.ts"],
+            bundle: true,
+            write: false,
+            format: "esm",
+            platform: "node",
+            target: NODE_TARGET,
+            plugins: [postcssStubPlugin],
+            define: bundleDefines(version),
+            metafile: true,
+            logLevel: "silent",
+          })
+        : undefined;
     await writeThirdPartyLicenses({
       metafiles: [result.metafile, ...(legacy ? [legacy.metafile] : [])],
       root,

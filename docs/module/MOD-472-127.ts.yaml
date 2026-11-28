@@ -16,7 +16,7 @@ functions:
       設定ファイルは `config` か、`cwd` から上へ `CONFIG_FILE` を探して見つかったものを使用し、見つからなければ既定の設定で点検する（`config` を指定して無いときだけ `CliError`）。
       `file` のときは `readYamlKey` で値と行の置き換えを得る。
       ずれは `collectWarnings` の警告（設定の `features`・`libraries` を適用する。include の取り込み先が無い警告（`includeTarget` を持つもの）と、種類が `map` の警告は除く）、`checkMaps`（map の範囲の項目ごとのずれ）、`checkUnknownMarks`（`loadExtensionDirectives` の `directive` と `check.ignore` を知っているマーカーに入れる）、を合わせ（図の定義の誤りと廃止した図の範囲は `collectWarnings` が返却するため、`checkDiagrams` は呼ばない）、行の順（同じ行は警告・知らないマーカーと注記・配置のずれの順）に並べる。
-      `collectWarnings` の `unknown_mark_arg`・`legacy_mark`・`mark_option_unapplied` はそのままその種類のずれにする。
+      `collectWarnings` の `unknown_mark_arg`・`legacy_mark`・`mark_option_unapplied` はそのままその種類のずれにし、`legacySyntax` を持つ警告（今の書き方のマーカーの記載の警告）はずれにしない（同じマーカーの `legacy_mark` の 1 件にまとめる）。
       `file` は `text` のとき `-`、`file` のとき設定ファイルのフォルダ（無ければ `cwd`）からの相対パス。
       `where` は文字列の行を `file` のとき `readYamlKey` の `lineOf` で YAML のファイルの行に置き換えた番号の文字
     args:

@@ -97,7 +97,7 @@ functions:
     scope: internal
     summary: '描くときは画面に出さず点検だけがずれにする注記を作る'
     description: |-
-      今の書き方の引数は `legacy_mark` の 1 つ、`unknownKeys` は 1 つにつき `unknown_mark_arg`、表のマーカーの `features.{機能}.enabled` が `false` の機能の列の設定（`filter`・`hidden`・`pinned`・`total`）と、`rows.colors` の `column` と `value` の片方だけの要素・`column`・`at` のどちらも無い要素は 1 つにつき `mark_option_unapplied` にする。
+      今の書き方の引数は `legacy_mark` の 1 つ（記法・機能・ページのマーカーは、描くときに引数を適用しないことと、JSON のオブジェクトで記載することと、`mdmark upgrade` で書き換えられること）、`unknownKeys` は 1 つにつき `unknown_mark_arg`、表のマーカーの `features.{機能}.enabled` が `false` の機能の列の設定（`filter`・`hidden`・`pinned`・`total`）と、`rows.colors` の `column` と `value` の片方だけの要素・`column`・`at` のどちらも無い要素は 1 つにつき `mark_option_unapplied` にする。
       文はインターフェース定義『設定と索引を点検する』の制約「マーカーの設定の点検」の内容（使用できるキーは `MARK_SCHEMAS` の、そのパスの場所のキー）。
       拡張・`libraries` のマーカーは `legacy_mark` だけを作る
     args:
@@ -120,7 +120,7 @@ functions:
         summary: 今の書き方の引数を 1 つの legacy_mark にする
         condition: '`source` が `legacy` の `tabs` と、`isExtension` が `true` の `greet`'
         mock: なし
-        expected: どちらも `legacy_mark` の 1 つで、`greet` の文に描かないことと移行の報告に挙がることがある
+        expected: どちらも `legacy_mark` の 1 つで、`tabs` の文に描くときに引数を適用しないことと `mdmark upgrade` が、`greet` の文に描かないことと移行の報告に挙がることがある
 refs:
   - IF-472-34#constraints[作成者の誤り]
   - ER-477-1#

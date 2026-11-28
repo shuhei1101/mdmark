@@ -828,8 +828,6 @@ items:
   summary: ライブラリ本体 / 描画 / mark-options.ts
 - page: MOD-477-2.ts.yaml
   summary: ライブラリ本体 / 描画 / mark-schema.ts
-- page: MOD-477-3.ts.yaml
-  summary: ライブラリ本体 / 描画 / legacy-marks.ts
 - page: MOD-477-4.mjs.yaml
   summary: ライブラリ本体 / バージョンを上げる / marker-json.mjs
 - page: MOD-477-5.ts.yaml

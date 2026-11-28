@@ -396,6 +396,7 @@ test("test_mark_option_notes_when_legacy", async () => {
   // 検証
   expect(tabs.map((note) => note.kind)).toEqual(["legacy_mark"]);
   expect(tabs[0]?.message).toContain("mdmark upgrade");
+  expect(tabs[0]?.message).toContain("描くときに引数を適用しません");
   expect(greet.map((note) => note.kind)).toEqual(["legacy_mark"]);
   expect(greet[0]?.message).toMatch(/描かない|描きません|描いていません/);
   expect(greet[0]?.message).toContain("移行の報告");

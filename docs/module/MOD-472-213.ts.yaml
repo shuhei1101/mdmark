@@ -18,6 +18,9 @@ data_models:
       - name: message
         type: string
         description: 警告の本文と項目を、HTML のタグを除いた文字にして空白 1 つでつないだもの（画面で読み込む文と同じ順）
+      - name: legacySyntax
+        type: boolean | undefined
+        description: 今の書き方のマーカーの記載の警告か（`mdmark check --text`・`--file` が `legacy_mark` と別のずれに数えないように除く）。記載の警告の `legacySyntax` をそのまま入れる
   - name: MarkNote
     title: マーカーの注記
     container: src/shared/syntax-warning.syntax.ts
@@ -97,7 +100,7 @@ functions:
         summary: マーカーの注記を、マーカーの行でその種類にして集める
         condition: '5 行目の `<!-- tabs: {"grop": "os"} -->` と `### macOS`・`### Windows` の範囲、17 行目の今の書き方の `<!-- section: closed -->`'
         mock: なし
-        expected: '`env.warnings` が `{ line: 5, kind: "unknown_mark_arg" }`（`message` に `grop` と `group`・`collapse` を含む）と `{ line: 17, kind: "legacy_mark" }` の 2 件'
+        expected: '`env.warnings` が `{ line: 5, kind: "unknown_mark_arg" }`（`message` に `grop` と `group`・`collapse` を含む）と、`{ line: 17, kind: "syntax_warning", legacySyntax: true }`・`{ line: 17, kind: "legacy_mark" }` の 3 件'
     status: planned
   - name: recordMarkNotes
     title: マーカーの注記を記録する
