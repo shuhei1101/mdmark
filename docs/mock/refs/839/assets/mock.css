@@ -234,7 +234,8 @@
 
 /* ---- 表: 行ごとの指定（アプリが付ける class の見本） ---- */
 tr.is-withdrawn > td {
-  opacity: 0.5;
+  color: var(--mdmark-color-muted);
+  text-decoration: line-through;
 }
 td.is-dirty {
   background: color-mix(in srgb, #e5a50a 22%, transparent);
