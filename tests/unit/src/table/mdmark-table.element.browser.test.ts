@@ -408,3 +408,161 @@ test("test_define_table_element", async () => {
   expect(define).toHaveBeenCalledTimes(1);
   expect(define).toHaveBeenCalledWith("mdmark-table", MdmarkTableElement);
 });
+
+/** 状態と行の操作を持つ <mdmark-table> */
+type StatefulTable = TableElement & {
+  state?: unknown;
+  focusRow?: (key: string) => void;
+};
+
+/** 代入する表の状態 */
+const assignedState = () => ({
+  sort: { key: "updated", direction: "desc" },
+  filters: { state: ["進行中"] },
+  pinned: ["title"],
+  hidden: ["updated"],
+  order: ["title", "state", "owner", "updated"],
+  widths: { owner: 10 },
+});
+
+// 代入した状態で描き、操作ごとに mdmark-table-state を送信する（正常系）
+test("test_render_now_when_state_assigned", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable() as StatefulTable;
+  const details: unknown[] = [];
+  element.addEventListener("mdmark-table-state", (event) => {
+    details.push((event as CustomEvent).detail);
+  });
+  element.columns = columns();
+  element.rows = rows();
+  // 実行
+  element.state = assignedState();
+  const readImmediately = element.state;
+  await flush();
+  // 検証
+  expect(readImmediately).toEqual(assignedState());
+  expect(details).toHaveLength(0);
+  expect(shownKeys(element)).toEqual(["R2", "R3"]);
+  expect(element.state).toEqual(assignedState());
+  // 実行
+  sortButton(element, 0).click();
+  // 検証
+  expect(details).toHaveLength(1);
+  expect(Object.keys(details[0] as object).sort()).toEqual(
+    ["filters", "hidden", "order", "pinned", "sort", "widths"].sort(),
+  );
+});
+
+/** 行のキーの入力を持つ 5 行の表（行のキーは T-1〜T-5） */
+function createKeyedTable(
+  validateKey: (key: string, values: Record<string, string>) => string | null,
+): TableElement {
+  const element = createTable();
+  element.columns = columns();
+  element.rows = rows().map((row, index) => ({ ...row, key: `T-${index + 1}` }));
+  element.features = { add: { keyTitle: "行のキー", validateKey } };
+  return element;
+}
+
+/** 入力行を開き、行のキーを入れて「追加」を押す */
+function submitKey(element: HTMLElement, key: string): void {
+  if (!element.querySelector(".mdmark-table-add-input")) {
+    element.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
+  }
+  const input = element.querySelector<HTMLInputElement>(".mdmark-table-add-key");
+  if (!input) {
+    throw new Error("行のキーの入力欄がありません");
+  }
+  input.value = key;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  element
+    .querySelector<HTMLButtonElement>('.mdmark-table-add-input [data-add-action="submit"]')
+    ?.click();
+}
+
+/** 入力行の誤りの文言（無ければ null） */
+const addError = (element: HTMLElement): string | null =>
+  element.querySelector(".mdmark-table-add-error")?.textContent ?? null;
+
+// 行のキーを検査し、取り消されたら入力行を残す（正常系）
+test("test_render_now_when_row_added_with_key", async () => {
+  // 準備
+  await loadElement();
+  const element = createKeyedTable((key) =>
+    key.startsWith("T-") ? null : "T- で始めてください。",
+  );
+  await flush();
+  const details: unknown[] = [];
+  let first = true;
+  element.addEventListener("mdmark-row-add", (event) => {
+    details.push((event as CustomEvent).detail);
+    if (first) {
+      first = false;
+      event.preventDefault();
+    }
+  });
+  // 実行・検証: 空のキー
+  submitKey(element, "");
+  expect(details).toHaveLength(0);
+  expect(addError(element)).toBe(
+    "行のキーが空のため追加できませんでした。行のキーを入力してください。",
+  );
+  // 実行・検証: 既にあるキー
+  submitKey(element, "T-3");
+  expect(details).toHaveLength(0);
+  expect(addError(element)).toBe(
+    "行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。",
+  );
+  // 実行・検証: 取り消される
+  submitKey(element, "T-6");
+  expect(details).toEqual([
+    { key: "T-6", values: { title: "", state: "", owner: "", updated: "" } },
+  ]);
+  expect(element.querySelector(".mdmark-table-add-input")).not.toBeNull();
+  // 実行・検証: 取り消されない
+  element
+    .querySelector<HTMLButtonElement>('.mdmark-table-add-input [data-add-action="submit"]')
+    ?.click();
+  expect(details).toHaveLength(2);
+  expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
+});
+
+// validateKey の例外では確定せず console.error に出す（異常系）
+test("test_render_now_when_validate_key_throws", async () => {
+  // 準備
+  await loadElement();
+  const error = new Error("検査の失敗");
+  const element = createKeyedTable(() => {
+    throw error;
+  });
+  await flush();
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  const added = vi.fn();
+  element.addEventListener("mdmark-row-add", added);
+  // 実行
+  submitKey(element, "T-6");
+  // 検証
+  expect(added).not.toHaveBeenCalled();
+  expect(element.querySelector(".mdmark-table-add-input")).not.toBeNull();
+  expect(consoleError).toHaveBeenCalledTimes(1);
+  expect(consoleError).toHaveBeenCalledWith(error);
+  consoleError.mockRestore();
+});
+
+// 行のキーで行へフォーカスを移し、無いキーでは何もしない（正常系）
+test("test_focus_row", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable() as StatefulTable;
+  element.columns = columns();
+  element.rows = rows().map((row, index) => ({ ...row, key: `T-${index + 1}` }));
+  await flush();
+  // 実行
+  element.focusRow?.("T-4");
+  const focused = document.activeElement;
+  element.focusRow?.("X");
+  // 検証
+  expect(focused).toBe(element.querySelector('tr[data-key="T-4"]'));
+  expect(document.activeElement).toBe(focused);
+});

@@ -696,7 +696,7 @@ test("test_attach_auto_column_widths_when_head_tools_wider", async () => {
   expectHeadToolsFit(headCells);
 });
 
-// ピン止めのボタンが hidden の間に測った最小幅も、ボタンを含む幅にする（正常系）
+// ピン止めのボタンが hidden でも最小幅をボタンを含む幅にし、ボタンの出し入れでは測り直さない（正常系）
 test("test_attach_auto_column_widths_when_pin_hidden", async () => {
   // 準備
   addStyles();
@@ -711,37 +711,36 @@ test("test_attach_auto_column_widths_when_pin_hidden", async () => {
     ),
   ).toBe(true);
   const onApply = vi.fn();
+  const onDecided = vi.fn();
   const handle = attachAutoColumnWidths(table, {
     wrapper,
     scroller,
     headCells,
     longColumnMin: 45,
     onApply,
+    onDecided,
   });
   detachers.push(handle.detach);
   await vi.waitFor(() => {
     expect(table.hasAttribute("data-auto-width")).toBe(true);
   });
-  // 検証: ボタンを出す前の最小幅は、ボタンを含まない
-  const before = headCells.map((cell) =>
-    Number.parseFloat(
-      cell.style.getPropertyValue("--mdmark-column-head-width"),
-    ),
-  );
-  // 実行: はみ出させてから、ピン止めのボタンを出す
   onApply.mockClear();
   setRootWidth(root, 120);
   await vi.waitFor(() => {
     expect(onApply).toHaveBeenCalled();
   });
+  await nextFrames();
+  const headWidth = (cell: HTMLElement): string =>
+    cell.style.getPropertyValue("--mdmark-column-head-width");
+  const before = headCells.map(headWidth);
+  const decided = onDecided.mock.calls.length;
+  // 実行
   showPins(root);
-  // 検証: 測り直し、最小幅がボタンを含む
-  await vi.waitFor(() => {
-    expectHeadToolsFit(headCells);
-  });
-  headCells.forEach((cell, index) => {
-    expect(before[index]).toBeLessThan(Math.floor(headContentWidth(cell)));
-  });
+  await nextFrames();
+  // 検証
+  expect(headCells.map(headWidth)).toEqual(before);
+  expect(onDecided.mock.calls.length).toBe(decided);
+  expectHeadToolsFit(headCells);
 });
 
 // 描いたときの 1 回の決定で、計測用の要素の配置と幅の取得を交互にしない（正常系）
@@ -865,10 +864,136 @@ test("test_attach_auto_column_widths_when_decided", async () => {
   await vi.waitFor(() => {
     expect(calls.filter((call) => call === "decided")).toHaveLength(1);
   });
-  // 実行・検証: ピン止めのボタンの hidden を変えた後に 1 回呼ぶ
+  // 実行・検証: ピン止めのボタンの hidden を変えた後は呼ばない
   calls.length = 0;
   showPins(root);
-  await vi.waitFor(() => {
-    expect(calls.filter((call) => call === "decided")).toHaveLength(1);
+  await nextFrames();
+  expect(calls.filter((call) => call === "decided")).toHaveLength(0);
+});
+
+/** 部品設計の状態 InputCells の 1 行の表（`autoWidths` を除く） */
+const INPUT_CELLS_TABLE = [
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "| 見出し | 読み | 品詞 | 優先度 |",
+  "| --- | --- | --- | --- |",
+  "| x | x | x | x |",
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** InputCells の行の入力欄・選択欄 */
+const INPUT_CELLS = [
+  '<input type="text" value="表示" aria-label="見出し">',
+  '<input type="text" value="ひょうじ" aria-label="読み">',
+  '<select aria-label="品詞"><option>名詞</option><option>動詞</option><option>固有名詞（人名）</option></select>',
+  '<input type="text" value="5" aria-label="優先度">',
+];
+
+// 入力欄の列は値と選択肢の文字の幅を測る（正常系）
+test("test_measure_columns_when_input_cells", async () => {
+  // 準備
+  addStyles();
+  const { measureColumns } = await loadTableWidth();
+  const { root } = createRoot(INPUT_CELLS_TABLE);
+  const style = document.createElement("style");
+  style.textContent = ".mdmark td input, .mdmark td select { width: 400px; }";
+  document.head.append(style);
+  const { table, headCells } = tableParts(root);
+  const cells = table.tBodies[0]?.rows[0]?.cells;
+  if (!cells) {
+    throw new Error("本文のセルが無い");
+  }
+  INPUT_CELLS.forEach((html, index) => {
+    const cell = cells[index];
+    if (cell) {
+      cell.innerHTML = html;
+    }
   });
+  const select = cells[2]?.querySelector("select");
+  if (!cells[2] || !select) {
+    throw new Error("選択欄が無い");
+  }
+  const selectStyle = getComputedStyle(select);
+  const control =
+    Number.parseFloat(selectStyle.paddingLeft) +
+    Number.parseFloat(selectStyle.paddingRight) +
+    Number.parseFloat(selectStyle.borderLeftWidth) +
+    Number.parseFloat(selectStyle.borderRightWidth);
+  const expected = expectedWidth(cells[2], "固有名詞（人名）") + control;
+  // 実行
+  const columns = measureColumns(table, headCells);
+  style.remove();
+  // 検証
+  const longest = columns.find((column) => column.column === 2)?.longest ?? 0;
+  expect(longest).toBeGreaterThanOrEqual(Math.floor(expected) - 1);
+  expect(longest).toBeLessThanOrEqual(Math.ceil(expected) + 1);
+  expect(longest).toBeLessThan(400);
+});
+
+// ピン止めのボタンが hidden でも見出しの幅にボタンを含める（正常系）
+test("test_measure_columns_when_pin_hidden", async () => {
+  // 準備
+  addStyles();
+  const { measureColumns } = await loadTableWidth();
+  const hiddenRoot = createRoot(plainTable(3)).root;
+  const shownRoot = createRoot(plainTable(3)).root;
+  const hiddenParts = tableParts(hiddenRoot);
+  const shownParts = tableParts(shownRoot);
+  insertHeadTools(hiddenParts.headCells);
+  insertHeadTools(shownParts.headCells);
+  showPins(shownRoot);
+  // 実行
+  const hiddenHeads = measureColumns(hiddenParts.table, hiddenParts.headCells).map(
+    (column) => column.head,
+  );
+  const shownHeads = measureColumns(shownParts.table, shownParts.headCells).map(
+    (column) => column.head,
+  );
+  // 検証
+  expect(hiddenHeads).toEqual(shownHeads);
+  expect(
+    [...hiddenRoot.querySelectorAll<HTMLElement>(".mdmark-pin")].every(
+      (pin) => pin.hidden,
+    ),
+  ).toBe(true);
+});
+
+// 表がはみ出すかどうかの境目の幅でも計算を繰り返さない（正常系）
+test("test_attach_auto_column_widths_when_boundary_width", async () => {
+  // 準備
+  addStyles();
+  const { attachAutoColumnWidths, measureColumns } = await loadTableWidth();
+  const { root } = createRoot(plainTable(6));
+  const { wrapper, table, scroller, headCells } = tableParts(root);
+  insertHeadTools(headCells);
+  const minimum = measureColumns(table, headCells).reduce(
+    (sum, column) => sum + column.head,
+    0,
+  );
+  setRootWidth(root, minimum + 2);
+  const onDecided = vi.fn();
+  // 実行
+  const handle = attachAutoColumnWidths(table, {
+    wrapper,
+    scroller,
+    headCells,
+    longColumnMin: 45,
+    onDecided,
+  });
+  detachers.push(handle.detach);
+  await vi.waitFor(() => {
+    expect(onDecided).toHaveBeenCalledTimes(1);
+  });
+  for (const step of [1, 2, 3]) {
+    setRootWidth(root, minimum + 2 + step);
+    await vi.waitFor(() => {
+      expect(onDecided).toHaveBeenCalledTimes(1 + step);
+    });
+  }
+  await nextFrames();
+  await nextFrames();
+  // 検証
+  expect(onDecided).toHaveBeenCalledTimes(4);
 });
