@@ -129,7 +129,6 @@ refs:
   - IF-834-1#constraints[選んだコメントへの操作]
   - IF-834-1#constraints[本文の修正]
   - DATA-834-1#
-status: planned
 notes:
   HTML: '`<div class="mdmark-comment-list"><div class="mdmark-comment-list-bar"><label class="mdmark-comment-list-check"><input type="checkbox" data-select-all aria-label="すべて選択"></label><span class="mdmark-comment-list-count" id="{id}-count" aria-live="polite">{件数} 件選択中</span><div class="mdmark-comment-list-actions"><button type="button" data-action="{key}" aria-describedby="{id}-count">{label}</button></div></div><div class="mdmark-comment-list-doc" role="group" aria-label="{docTitle}"><h3 class="mdmark-comment-list-doc-head">{docTitle}<span class="mdmark-comment-list-doc-count">{件数} 件</span></h3><ul class="mdmark-comment-list-items"><li class="mdmark-comment-list-item"><label class="mdmark-comment-list-check"><input type="checkbox" data-id="{id}" aria-label="{quote} のコメントを選ぶ"></label><button type="button" class="mdmark-comment-list-main" data-id="{id}" aria-label="{quote} のコメントの箇所へ移る"><span class="mdmark-comment-quote">{quote}</span><span class="mdmark-comment-body">{body}</span><time datetime="{createdAt}">{createdAtText}</time></button><div class="mdmark-comment-list-item-actions">{修正のボタン}{削除のボタン}</div></li></ul></div></div>`。選んだ文字はコメントの吹き出しと同じ class の引用の外観。タイトル・選んだ文字・本文は `overflow-wrap: anywhere` で折り返す。モックは `docs/mock/components/mdmark-comment-list/`'
   再利用と新規作成の判定: |-

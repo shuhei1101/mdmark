@@ -1822,40 +1822,34 @@ args:
   - name: rowClasses
     type: 配列
     required: false
-    status: planned
     default: '`[]`（class を付けない）'
     description: 本文の行ごとに `tr` へ付ける class（`<mdmark-table>` の `rows[].className`。`rows` と同じ並びで、空の文字は付けない）。並べ替え・絞り込み・列の並べ替えの後も同じ行に付いたまま動く。外観は利用側の CSS が決める
   - name: cellClasses
     type: オブジェクトの配列
     required: false
-    status: planned
     default: '`[]`（class を付けない）'
     description: セルの `td` へ付ける class（`{ row, column, className }`。`row` は本文の行の位置、`column` は列の位置。`<mdmark-table>` の `rows[].cellClassNames`）。列の並べ替えの後も同じ列のセルに付いたまま動く。外観は利用側の CSS が決める
   - name: lockedRows
     type: 整数の配列
     required: false
-    status: planned
     default: '`[]`'
     enabled_when: '`editable` を指定したとき'
     description: 編集できない本文の行の位置（`<mdmark-table>` の `rows[].editable` が `false` の行）。その行の `editable` の列の `td` に `mdmark-cell-editable` を付けず、下線もポインターの文字の形状も出さない
   - name: selectedRow
     type: 整数
     required: false
-    status: planned
     default: なし（選択中の行を出さない）
     enabled_when: '`pressable` が `true` のとき'
     description: 選択中の本文の行の位置（ビューのカスタム要素の `selected` の表形式）。その行の `tr` に `aria-selected="true"` を付け、面を `--mdmark-color-accent-blue-bg`、内側に `--mdmark-color-accent` の 2px の枠線を出す。フォーカスの枠線と重なったときもこの面で選択中が分かる
   - name: addInput
     type: オブジェクト
     required: false
-    status: planned
     default: なし（入力行を閉じる）
     enabled_when: '`addRow` が `true` のとき'
     description: 開いている行の追加の入力行（`{ id, keyTitle, key, fields, error }`。`fields` は表示している列ごとの `{ label, value }`、`error` は誤りの文言で空なら出さない）。表の下に `role="group"`・`aria-label="行を追加する"` の入力行を配置し、先頭に `keyTitle` をラベルにした行のキーの入力欄、続けて `fields` のラベルの入力欄、右端に「キャンセル」「追加」のボタンを並べる。`error` があるときは行のキーの入力欄の下に `id` が `{id}-error` の文言を `--mdmark-color-error` の 12px で出し、入力欄を `aria-invalid="true"`・`aria-describedby="{id}-error"` にする。入力欄は高さ 32px 以上・文字の大きさ 16px。入力行を開いている間は「行追加」のボタンを出さない
   - name: filters[].match
     type: 列挙
     required: false
-    status: planned
     choices: '`any`・`all`'
     default: なし（配列の値の列でない）
     enabled_when: '`kind` が `select` で、`arrayColumns` に含む列のとき'
@@ -1863,7 +1857,6 @@ args:
   - name: filterValues[].match
     type: 列挙
     required: false
-    status: planned
     choices: '`any`・`all`'
     default: '`filters[].match` の値'
     enabled_when: '`filters[].match` を持つ列のとき'
@@ -1871,7 +1864,6 @@ args:
   - name: arrayColumns
     type: 整数の配列
     required: false
-    status: planned
     default: '`[]`（配列の値の列を持たない）'
     description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）。その列のセルは値ごとの `span.mdmark-cell-chip` を並べた HTML で受け、`mount` はチップ 1 つの文字を 1 つの値として、`select` の絞り込みの候補（重なりを除き、先に出た順）と照合に使用する。空の配列のセルはチップを持たない空のセルで、値を持たない行として照合する。チップの外観は注記「配列の値のチップ」
 events:

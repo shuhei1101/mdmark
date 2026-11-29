@@ -374,27 +374,23 @@ args:
   - name: rawable
     type: 真偽値
     required: false
-    status: planned
     default: 'false'
     description: パネルの倍率のボタンの前に、コードブロックの Raw のボタンと同じアイコンと文字 `Raw` のボタン（`aria-pressed` に `rawShown` を入れる）を配置するか。`map` のカスタム要素の `options.raw` が `true` のときだけ `true`。畳んだパネルでも押した Raw のボタンは隠さない
   - name: rawShown
     type: 真偽値
     required: false
-    status: planned
     default: 'false'
     enabled_when: '`rawable` が `true` のとき'
     description: 表示する枠の中を図から記法（`rawSource`）に替えているか。`true` のときは図を `hidden` にし、表示する枠の中に `pre.mdmark-diagram-raw` を出す。記法はパネルの下から始め（上の余白をパネルの高さ分とる）、長い行は折り返さず表示する枠の中で横にスクロールする。倍率・位置・開閉は保つ
   - name: rawSource
     type: 文字列
     required: false
-    status: planned
     default: '`""`'
     enabled_when: '`rawable` が `true` のとき'
     description: Raw で出す記法（`map` のカスタム要素の `source`）。文字として出し、HTML として解釈しない
   - name: legend[].sample
     type: 列挙
     required: true
-    status: planned
     choices: ノードの種類・線の種類・系列・`change-added`・`change-removed`
     description: '凡例の項目の見本。`change-added` は `--mdmark-color-diff-add-sign` の 2px の実線の枚、`change-removed` は `--mdmark-color-diff-del-sign` の 2px の破線の枚で描き、map の計画した変更の追加・削除の外観と統一する。`map` のカスタム要素は `options.before` で差分を出したとき、`{ sample: "change-added", label: "追加したもの" }`・`{ sample: "change-removed", label: "削除したもの" }` を指定する'
 slots:

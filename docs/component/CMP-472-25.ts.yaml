@@ -295,14 +295,12 @@ args:
   - name: cardSlots
     type: 真偽値
     required: false
-    status: planned
     default: 'false'
     enabled_when: '`keys` を指定したとき'
     description: '`true` のとき、ボードのカードの中身（先頭の列の値と `dl`）を描かず、カードの中に空の `div.mdmark-view-card-body` だけを配置する。ビューのカスタム要素が `renderCard` を持つときに指定し、その要素へ `renderCard` の返却した値を入れる。カードの枠線・列・件数と表形式は今と同じ'
   - name: selected
     type: 文字列
     required: false
-    status: planned
     default: なし（選択中の項目を出さない）
     enabled_when: '`keys` を指定したとき'
     description: 選択中の項目のキー（`keys` の値）。そのカードの `li` と表形式の行（表の部品の `selectedRow`）に `aria-selected="true"` を付け、カードは内側に `--mdmark-color-accent` の 2px の枠線の全体を出す。`keys` に無い値は選択中の項目を出さない
