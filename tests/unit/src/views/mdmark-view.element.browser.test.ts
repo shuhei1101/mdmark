@@ -392,7 +392,7 @@ test("test_render_now_when_render_card_invalid", async () => {
   await flush();
   const selectedNotice = element.querySelector(".mdmark-notice");
   // 検証
-  expect(element.querySelector(".mdmark-notice")?.textContent).toContain(
+  expect(element.querySelector(".mdmark-notice")?.textContent ?? "").toContain(
     "この箇所を表示できません",
   );
   expect(cardNotice).toContain("<code>renderCard</code>");

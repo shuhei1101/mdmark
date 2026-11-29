@@ -974,12 +974,20 @@ test("test_attach_auto_column_widths_when_boundary_width", async () => {
   );
   setRootWidth(root, minimum + 2);
   const onDecided = vi.fn();
+  // 表の操作と同じく、幅を入れた後に表がはみ出すかでピン止めのボタンを出し入れする
+  const onApply = (): void => {
+    const overflow = scroller.scrollWidth > scroller.clientWidth;
+    for (const pin of root.querySelectorAll<HTMLElement>(".mdmark-pin")) {
+      pin.hidden = !overflow;
+    }
+  };
   // 実行
   const handle = attachAutoColumnWidths(table, {
     wrapper,
     scroller,
     headCells,
     longColumnMin: 45,
+    onApply,
     onDecided,
   });
   detachers.push(handle.detach);
