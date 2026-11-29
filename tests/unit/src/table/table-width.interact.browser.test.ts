@@ -972,15 +972,16 @@ test("test_attach_auto_column_widths_when_boundary_width", async () => {
     (sum, column) => sum + column.head,
     0,
   );
-  setRootWidth(root, minimum + 2);
+  // 最小の幅の合計より 1px 狭くし、描いた直後に表がはみ出してピン止めのボタンが出る幅にする
+  setRootWidth(root, minimum - 1);
   const onDecided = vi.fn();
   // 表の操作と同じく、幅を入れた後に表がはみ出すかでピン止めのボタンを出し入れする
-  const onApply = (): void => {
+  const onApply = vi.fn((): void => {
     const overflow = scroller.scrollWidth > scroller.clientWidth;
     for (const pin of root.querySelectorAll<HTMLElement>(".mdmark-pin")) {
       pin.hidden = !overflow;
     }
-  };
+  });
   // 実行
   const handle = attachAutoColumnWidths(table, {
     wrapper,
@@ -994,14 +995,16 @@ test("test_attach_auto_column_widths_when_boundary_width", async () => {
   await vi.waitFor(() => {
     expect(onDecided).toHaveBeenCalledTimes(1);
   });
+  await nextFrames();
   for (const step of [1, 2, 3]) {
-    setRootWidth(root, minimum + 2 + step);
+    setRootWidth(root, minimum - 1 - step);
     await vi.waitFor(() => {
-      expect(onDecided).toHaveBeenCalledTimes(1 + step);
+      expect(onDecided.mock.calls.length).toBeGreaterThanOrEqual(1 + step);
     });
   }
   await nextFrames();
   await nextFrames();
   // 検証
   expect(onDecided).toHaveBeenCalledTimes(4);
+  expect(onApply).toHaveBeenCalledTimes(4);
 });
