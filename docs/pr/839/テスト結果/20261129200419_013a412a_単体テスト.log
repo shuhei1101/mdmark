@@ -1,0 +1,2908 @@
+# 単体テストの作成（Red）
+# 回したコマンド（テスト実行方法 TL-5 の run_runner。実行 46255150469・回した commit 013a412a）
+run_url=$(gh workflow run test.yml --ref "$(git branch --show-current)" -f layer=unit | grep -o 'https://[^ ]*/actions/runs/[0-9]*') && run_id=${run_url##*/} && ... && gh run view "$run_id" --log
+
+# 結果: 72 failed | 3005 passed。fail は全て実装の無いことによる（関数・要素・モジュールが無い、または追加した振る舞いが無い）
+
+# 実装の前から通った追加のテスト（確認する振る舞いが作業ブランチのコードに既にある）
+# - test_attach_auto_column_widths_when_boundary_width: src/table/table-width.interact.ts の attachAutoColumnWidths の ResizeObserver（527 行目 `width === 0 || width === lastWidth` で前回と同じ幅では再計算しない）。4c455f92 で入った
+# - test_render_now_when_options_invalid（map の要素）: src/map/mdmark-map.element.ts の OPTION_KEYS の検査が、受け付けないキーとして options.raw・options.unsupported の通知ブロックを出す。de9f7a45 で入った
+# - test_render_view_when_selected_unknown: src/views/view.part.ts の renderView が aria-selected を出さない。de9f7a45 で入った
+
+﻿2026-11-29T11:02:12.7437100Z ##[group]Run npm run test:unit 2>&1 | tee test.log
+npm run test:unit 2>&1 | tee test.log
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  LAYER: unit
+  PATHS: 
+##[endgroup]
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/runner/work/mdmark/mdmark
+
+ ✓  unit  tests/unit/src/map/layout.test.ts (42 tests) 1289ms
+   ✓ test_layout_map 1154ms
+ ❯  unit  tests/unit/src/table/table.part.test.ts (53 tests | 6 failed) 1463ms
+   ✓ test_render_table 1363ms
+   ✓ test_render_table_when_closed 1ms
+   ✓ test_render_table_when_filtered 9ms
+   ✓ test_render_table_when_feature_attributes 2ms
+   ✓ test_render_table_when_all_features 8ms
+   ✓ test_render_table_menu 5ms
+   ✓ test_render_table_menu_when_copy_failed 1ms
+   ✓ test_render_table_menu_when_totals 1ms
+   ✓ test_render_table_menu_when_copy_menu_open 1ms
+   ✓ test_render_table_menu_when_count_only 1ms
+   ✓ test_render_table_menu_when_raw 1ms
+   ✓ test_render_total_rows 1ms
+   ✓ test_render_total_rows_when_shown 0ms
+   ✓ test_render_copy_panel 1ms
+   ✓ test_render_table_tools 1ms
+   ✓ test_render_table_tools_when_pin_mode 0ms
+   ✓ test_render_table_tools_when_unpinned 1ms
+   ✓ test_render_table_tools_when_date 1ms
+   ✓ test_render_table_tools_when_not_sortable 0ms
+   ✓ test_render_table_when_totals_unreadable 2ms
+   ✓ test_render_table_when_totals_hidden 1ms
+   ✓ test_render_table_when_copy_fallback 1ms
+   ✓ test_render_table_when_row_link_notice 2ms
+   ✓ test_render_table_when_title 0ms
+   ✓ test_render_table_when_long_columns 2ms
+   ✓ test_render_copy_panel_when_tree 0ms
+   ✓ test_render_table_when_colors 1ms
+   ✓ test_render_table_when_merged 2ms
+   ✓ test_render_table_when_merged_sorted 6ms
+   ✓ test_render_table_when_columns_specified 2ms
+   ✓ test_render_check_cell 2ms
+   ✓ test_render_table_settings 2ms
+   ✓ test_render_table_settings_when_reorder_only 0ms
+   ✓ test_render_table_settings_when_groups 1ms
+   ✓ test_render_table_settings_when_move_menu 2ms
+   ✓ test_render_tree_key_cell 1ms
+   ✓ test_render_type_cell 0ms
+   ✓ test_render_tree_tools 0ms
+   ✓ test_render_raw_toggle 1ms
+   ✓ test_render_table_when_raw_shown 1ms
+   ✓ test_render_table_when_tree_counted 2ms
+   ✓ test_render_table_tools_when_resize 1ms
+   ✓ test_render_table_tools_when_resize_values 0ms
+   ✓ test_render_table_when_resized 1ms
+   ✓ test_render_copy_panel_when_document_with_reason 0ms
+   ✓ test_render_cell_editor 0ms
+   ✓ test_render_add_row 0ms
+   × test_render_table_when_row_options 21ms
+   × test_render_table_when_array_columns 2ms
+   × test_render_table_when_add_input 5ms
+   × test_render_add_input 1ms
+   × test_render_add_input_when_error 0ms
+   × test_render_filter_match 0ms
+ ✓  unit  tests/unit/src/map/map.part.test.ts (74 tests) 3483ms
+   ✓ test_render_map_flow 1535ms
+   ✓ test_render_map_sequence_when_wire_hit_segments 562ms
+ ✓  unit  tests/unit/src/table/table.syntax.test.ts (34 tests) 264ms
+ ✓  unit  tests/unit/src/cli/check.test.ts (38 tests) 3929ms
+   ✓ test_run_check 2917ms
+ ✓  unit-browser (chromium)  tests/unit/src/mount.browser.test.ts (58 tests) 4075ms
+   ✓ test_mount 385ms
+   ✓ test_mount_when_mermaid 1033ms
+   ✓ test_mount_when_plain_mermaid_styled 340ms
+ ✓  unit  tests/unit/src/config-files.test.ts (45 tests) 384ms
+stderr | tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_closed_group_measured
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ❯  unit-browser (chromium)  tests/unit/src/table/table.interact.browser.test.ts (92 tests | 3 failed) 4547ms
+   ✓ test_compare_cells 191ms
+   ✓ test_compare_cells_when_text 1ms
+   ✓ test_matches_filter 1ms
+   ✓ test_matches_filter_when_open_range 1ms
+   ✓ test_compute_total 1ms
+   ✓ test_compute_total_when_rounded 0ms
+   ✓ test_compute_total_when_empty 0ms
+   ✓ test_table_to_tsv 1ms
+   ✓ test_table_to_tsv_when_cell_has_tab 0ms
+   ✓ test_parse_number_cell 2ms
+   ✓ test_find_unreadable_totals 1ms
+   ✓ test_find_unreadable_totals_when_all_readable 0ms
+   ✓ test_table_to_markdown 1ms
+   ✓ test_is_compact_cell_text 1ms
+   ✓ test_find_long_columns 0ms
+   ✓ test_find_long_columns_when_head 0ms
+   ✓ test_find_no_sort_columns 1ms
+   ✓ test_find_no_sort_columns_when_empty 0ms
+   ✓ test_default_filter_kind 0ms
+   ✓ test_column_bounds 0ms
+   ✓ test_column_bounds_when_range 0ms
+   ✓ test_column_bounds_when_long_word 0ms
+   ✓ test_distribute_column_widths 1ms
+   ✓ test_distribute_column_widths_when_fixed 0ms
+   ✓ test_sticky_shift 1ms
+   ✓ test_sticky_shift_when_at_edge 0ms
+   ✓ test_sticky_shift_when_no_foot 0ms
+   ✓ test_sticky_range 0ms
+   ✓ test_attach_tables_when_sorted 75ms
+   ✓ test_attach_tables_when_no_sort 20ms
+   ✓ test_attach_tables_when_filtered 26ms
+   ✓ test_attach_tables_when_escape 18ms
+   ✓ test_attach_tables_when_pinned 138ms
+   ✓ test_attach_tables_when_pin_specified 130ms
+   ✓ test_attach_tables_when_check_column 60ms
+   ✓ test_attach_tables_when_detached 27ms
+   ✓ test_attach_tables_when_attached_after_render 108ms
+   ✓ test_attach_tables_when_overflow_after_narrowed 74ms
+   ✓ test_attach_tables_when_resized_without_width_change 94ms
+   ✓ test_attach_tables_when_cell_has_term 179ms
+   ✓ test_attach_tables_when_counted 69ms
+   ✓ test_attach_tables_when_columns_toggled 69ms
+   ✓ test_attach_tables_when_copied 42ms
+   ✓ test_attach_tables_when_copied_markdown 72ms
+   ✓ test_attach_tables_when_copied_after_sorted 43ms
+   ✓ test_attach_tables_when_copy_denied 51ms
+   ✓ test_attach_tables_when_row_linked 151ms
+   ✓ test_attach_tables_when_totals_unreadable 90ms
+   ✓ test_attach_tables_when_totals_toggled 28ms
+   ✓ test_attach_tables_when_row_link_copied 52ms
+   ✓ test_attach_tables_when_nested_table 116ms
+   ✓ test_attach_tables_when_nested_table_sorted 33ms
+   ✓ test_attach_tables_when_merged_sorted 79ms
+   ✓ test_attach_tables_when_row_header_pinned 89ms
+   ✓ test_attach_tables_when_pinned_at_end 73ms
+   ✓ test_attach_tables_when_pinned_through 54ms
+   ✓ test_attach_tables_when_pinned_exceed_visible_width 156ms
+   ✓ test_attach_tables_when_pinned_through_exceed_visible_width 61ms
+   ✓ test_attach_tables_when_resized_with_unpinned 105ms
+   ✓ test_attach_tables_when_pinned_under_merged_header 42ms
+   ✓ test_initial_pinned_columns 1ms
+   ✓ test_initial_pinned_columns_when_not_pin_default 2ms
+   ✓ test_toggle_pinned_column 1ms
+   ✓ test_pin_offsets 2ms
+   ✓ test_fit_pinned_columns 1ms
+   ✓ test_fit_pinned_columns_when_later_column_narrow 1ms
+   ✓ test_can_move_column 1ms
+   ✓ test_move_column 1ms
+   ✓ test_bottom_head_cells 0ms
+   ✓ test_bottom_head_cells_when_spanning 0ms
+   ✓ test_merge_spans 3ms
+   ✓ test_merge_spans_when_left_breaks 1ms
+   ✓ test_attach_tables_when_tree_copied 44ms
+   ✓ test_attach_tables_when_columns_notified 79ms
+   ✓ test_attach_tables_when_columns_callback_throws 59ms
+   ✓ test_attach_tables_when_columns_badge 55ms
+   ✓ test_attach_tables_when_scroll_wrapper 67ms
+   ✓ test_clamp_column_width 2ms
+   ✓ test_column_width_limit 1ms
+   ✓ test_attach_tables_when_column_resized 101ms
+   ✓ test_attach_tables_when_resize_off 15ms
+   ✓ test_attach_tables_when_auto_width 37ms
+   ✓ test_attach_tables_when_column_hidden_keeps_widths 46ms
+   ✓ test_attach_tables_when_resized_refreshes_width 62ms
+   ✓ test_capture_table_state 79ms
+   ✓ test_restore_table_state 139ms
+   ✓ test_restore_table_state_when_column_removed 25ms
+   ✓ test_attach_tables_when_menu_opened 91ms
+   ✓ test_attach_tables_when_menu_space_moved 45ms
+   × test_attach_tables_when_array_column_filtered 417ms
+   × test_attach_tables_when_state_changed 264ms
+   × test_capture_table_state_when_array_column 276ms
+stderr | tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_content_in_bottom_padding
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_centered_content_overflows
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓  unit  tests/unit/src/knowledge/check.test.ts (27 tests) 72ms
+ ✓  unit-browser (chromium)  tests/unit/src/section/side-toc.interact.browser.test.ts (31 tests) 1253ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/flow-view.browser.test.ts (28 tests) 5025ms
+   ✓ test_attach_map_flow_when_toggle 409ms
+   ✓ test_attach_map_flow_when_walk_keeps_zoom 2574ms
+ ✓  unit-browser (chromium)  tests/unit/src/shared/zoom.interact.browser.test.ts (30 tests) 287ms
+ ❯  unit-browser (chromium)  tests/unit/src/table/table-width.interact.browser.test.ts (18 tests | 4 failed) 2066ms
+   ✓ test_measure_columns 41ms
+   ✓ test_measure_columns_when_rows_limited 99ms
+   ✓ test_measure_columns_when_hidden_text 52ms
+   ✓ test_measure_columns_when_inline_code 19ms
+   ✓ test_measure_columns_when_batched 14ms
+   ✓ test_attach_auto_column_widths 37ms
+   ✓ test_attach_auto_column_widths_when_resized_container 84ms
+   ✓ test_attach_auto_column_widths_when_columns_toggled 23ms
+   ✓ test_attach_auto_column_widths_when_hidden 65ms
+   ✓ test_attach_auto_column_widths_when_detached 42ms
+   ✓ test_attach_auto_column_widths_when_head_tools_wider 19ms
+   × test_attach_auto_column_widths_when_pin_hidden 362ms
+   ✓ test_attach_auto_column_widths_when_batched 38ms
+   ✓ test_attach_auto_column_widths_when_content_width 28ms
+   × test_attach_auto_column_widths_when_decided 394ms
+   × test_measure_columns_when_input_cells 283ms
+   × test_measure_columns_when_pin_hidden 251ms
+   ✓ test_attach_auto_column_widths_when_boundary_width 215ms
+ ✓  unit-browser (chromium)  tests/unit/src/tabs/tabs.interact.browser.test.ts (26 tests) 489ms
+ ✓  unit-browser (chromium)  tests/unit/src/diff/blocks.browser.test.ts (22 tests) 178ms
+ ✓  unit  tests/unit/scripts/build.test.ts (35 tests) 10597ms
+   ✓ test_main 3146ms
+   ✓ test_main_when_version_given 319ms
+   ✓ test_main_when_api_missing_in_baseline_browser 371ms
+   ✓ test_build_dist 353ms
+   ✓ test_build_dist_when_nested_css 349ms
+   ✓ test_build_dist_when_cli_bundles_package 520ms
+   ✓ test_emit_declarations 3402ms
+   ✓ test_emit_declarations_when_type_error 382ms
+ ✓  unit  tests/unit/src/cli/export.test.ts (29 tests) 5914ms
+   ✓ test_prepare_embeds 4149ms
+   ✓ test_run_export_when_document_missing 909ms
+ ❯  unit-browser (chromium)  tests/unit/src/diagram/diagram.interact.browser.test.ts (20 tests | 2 failed) 893ms
+   ✓ test_attach_diagrams 78ms
+   ✓ test_attach_diagrams_when_max 16ms
+   ✓ test_attach_diagrams_when_panned 38ms
+   ✓ test_attach_diagrams_when_zoom_button 35ms
+   ✓ test_attach_diagrams_when_wheel 7ms
+   ✓ test_attach_diagrams_when_tall 4ms
+   ✓ test_attach_diagrams_when_resized 36ms
+   ✓ test_attach_diagrams_when_cleaned_up 4ms
+   ✓ test_open_diagram_dialog 29ms
+   ✓ test_open_diagram_dialog_when_attach_modal 60ms
+   ✓ test_open_diagram_dialog_when_tip_open 96ms
+   ✓ test_attach_diagrams_when_handle_resized 33ms
+   ✓ test_attach_diagrams_when_figures_given 17ms
+   ✓ test_attach_diagrams_when_page_scrolled 7ms
+   ✓ test_attach_diagrams_when_modal_heads 13ms
+   ✓ test_attach_diagrams_when_mermaid_text_drag 5ms
+   ✓ test_attach_diagrams_when_panel_toggled 4ms
+   ✓ test_renumber_ids 1ms
+   × test_attach_diagrams_when_raw_toggled 272ms
+   × test_attach_diagrams_when_wheel_zoom 129ms
+ ✓  unit  tests/unit/src/cli/upgrade.test.ts (26 tests) 3870ms
+   ✓ test_write_config_version 1523ms
+   ✓ test_run_upgrade_when_local_newer 1376ms
+ ✓  unit-browser (chromium)  tests/unit/src/comments/index.browser.test.ts (19 tests) 1074ms
+ ✓  unit  tests/unit/src/knowledge/matches.test.ts (20 tests) 375ms
+   ✓ test_collect_matches_ignores_avoided_terms 317ms
+ ❯  unit  tests/unit/src/diagram/diagram.part.test.ts (23 tests | 2 failed) 232ms
+   ✓ test_render_diagram_frame 25ms
+   ✓ test_render_diagram_frame_when_modal 1ms
+   ✓ test_render_flow 167ms
+   ✓ test_render_flow_when_text_escaped 1ms
+   ✓ test_render_diagram_tip 1ms
+   ✓ test_render_diagram_tip_when_hint 3ms
+   ✓ test_render_diagram_tip_when_annotations 1ms
+   ✓ test_render_diagram_frame_when_zoom_button 2ms
+   ✓ test_render_flow_when_hint 1ms
+   ✓ test_legend_for_when_chart_types_added 1ms
+   ✓ test_render_flow_when_node_link 1ms
+   ✓ test_render_diagram_frame_when_resizable 1ms
+   ✓ test_render_diagram_frame_when_no_legend 0ms
+   ✓ test_render_diagram_frame_when_mermaid 0ms
+   ✓ test_render_diagram_frame_when_map 1ms
+   ✓ test_render_diagram_frame_when_resize_strip 1ms
+   ✓ test_render_diagram_tip_when_item 0ms
+   ✓ test_render_diagram_frame_when_panel_open 0ms
+   ✓ test_render_diagram_frame_when_bounds 1ms
+   ✓ test_render_diagram_frame_when_exportable 5ms
+   ✓ test_render_diagram_frame_when_listable 1ms
+   × test_render_diagram_frame_when_raw 11ms
+   × test_render_diagram_frame_when_diff_legend 1ms
+ ✓  unit  tests/unit/src/code-block/code-block.syntax.test.ts (36 tests) 159ms
+ ✓  unit-browser (chromium)  tests/unit/src/section/section.interact.browser.test.ts (21 tests) 427ms
+ ✓  unit-browser (chromium)  tests/unit/src/diff/panel.browser.test.ts (14 tests) 857ms
+ ✓  unit  tests/unit/src/plugin/templates.test.ts (30 tests) 285ms
+ ✓  unit  tests/unit/src/map/convert.test.ts (22 tests) 841ms
+   ✓ test_convert_retired_diagrams 760ms
+ ✓  unit  tests/unit/src/code-block/code-block.part.test.ts (22 tests) 34ms
+ ✓  unit-browser (chromium)  tests/unit/src/mermaid.browser.test.ts (24 tests) 4756ms
+   ✓ test_attach_mermaid 2308ms
+   ✓ test_attach_mermaid_when_scheme_changed 482ms
+   ✓ test_draw_mermaid_diagram_when_end_in_name 321ms
+ ✓  unit-browser (chromium)  tests/unit/src/footnote/footnote.interact.browser.test.ts (12 tests) 267ms
+ ✓  unit  tests/unit/src/map/check.test.ts (25 tests) 404ms
+ ✓  unit  tests/unit/src/knowledge/dictionary.test.ts (19 tests) 229ms
+ ✓  unit-browser (chromium)  tests/unit/src/knowledge/term.interact.browser.test.ts (12 tests) 323ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/drag.browser.test.ts (21 tests) 110ms
+ ✓  unit  tests/unit/src/cli/embed.test.ts (25 tests) 743ms
+   ✓ test_used_parts 364ms
+ ❯  unit-browser (chromium)  tests/unit/src/table/mdmark-table.interact.browser.test.ts (15 tests | 5 failed) 1066ms
+   ✓ test_attach_table_rows_when_row_clicked 92ms
+   ✓ test_attach_table_rows_when_keyboard 9ms
+   ✓ test_attach_table_rows_when_hidden_by_filter 11ms
+   ✓ test_attach_table_rows_when_cell_edited 16ms
+   ✓ test_attach_table_rows_when_edit_cancelled 9ms
+   ✓ test_attach_table_rows_when_edit_rejected 5ms
+   ✓ test_attach_table_rows_when_row_added 2ms
+   ✓ test_attach_table_rows_when_detached 5ms
+   ✓ test_apply_cell_renderers 5ms
+   ✓ test_apply_cell_renderers_when_render_throws 2ms
+   × test_attach_table_rows_when_add_input 315ms
+   × test_attach_table_rows_when_add_input_cancelled 155ms
+   × test_attach_table_rows_when_row_locked 165ms
+   × test_focus_row_by_key 157ms
+   × test_focus_row_by_key_when_missing 116ms
+ ✓  unit-browser (chromium)  tests/unit/src/diagram/diagram-tips.interact.browser.test.ts (13 tests) 205ms
+ ✓  unit  tests/unit/src/plugin/setup/server.test.ts (17 tests) 3678ms
+   ✓ test_build_tmux_args 1036ms
+   ✓ test_start_with_tmux 1417ms
+   ✓ test_list_tool_names 753ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx (15 tests) 2654ms
+   ✓ test_panel_screen_when_rendered 682ms
+   ✓ test_panel_screen_when_reload_clicked 448ms
+ ✓  unit  tests/unit/src/plugin/tools.test.ts (21 tests) 1678ms
+   ✓ test_call_tool 910ms
+ ✓  unit  tests/unit/vscode/src/config.test.ts (24 tests) 550ms
+   ✓ test_resolve_config_path 313ms
+ ✓  unit  tests/unit/src/knowledge/aliases.test.ts (15 tests) 105ms
+stderr | tests/unit/src/render/sanitize.test.ts > test_resolve_id_href
+[mdmark] resolveIdLink が例外を投げました Error: boom
+    at resolveIdLink (/home/runner/work/mdmark/mdmark/tests/unit/src/render/sanitize.test.ts:474:35)
+    at resolveIdHref (/home/runner/work/mdmark/mdmark/src/render/sanitize.ts:354:16)
+    at /home/runner/work/mdmark/mdmark/tests/unit/src/render/sanitize.test.ts:486:19
+    at Array.map (<anonymous>)
+    at /home/runner/work/mdmark/mdmark/tests/unit/src/render/sanitize.test.ts:486:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/runner/work/mdmark/mdmark/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+ ✓  unit  tests/unit/src/render/sanitize.test.ts (24 tests) 243ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/sequence-view.browser.test.ts (15 tests) 949ms
+ ✓  unit  tests/unit/src/diagram/chart.part.test.ts (15 tests) 189ms
+ ✓  unit  tests/unit/src/cli/migrations.test.ts (23 tests) 1338ms
+   ✓ test_load_migration_versions_when_steps_invalid 998ms
+ ✓  unit  tests/unit/src/config.test.ts (21 tests) 136ms
+ ❯  unit  tests/unit/src/table/mdmark-table.logic.test.ts (22 tests | 10 failed) 85ms
+   ✓ test_check_table_spec 45ms
+   ✓ test_check_table_spec_when_rows_not_array 1ms
+   ✓ test_check_table_spec_when_title_duplicated 1ms
+   ✓ test_check_table_spec_when_feature_unknown 1ms
+   ✓ test_check_table_spec_when_feature_enabled_invalid 1ms
+   ✓ test_check_table_spec_when_value_invalid 1ms
+   ✓ test_check_table_spec_when_first_column_hidden 0ms
+   ✓ test_check_table_spec_when_row_key_duplicated 0ms
+   ✓ test_to_table_options 4ms
+   ✓ test_to_table_options_when_html 1ms
+   ✓ test_to_table_options_when_feature_removed 1ms
+   ✓ test_cell_text 0ms
+   × test_check_table_spec_when_row_options 16ms
+   × test_check_table_spec_when_row_options_invalid 5ms
+   × test_to_table_options_when_row_options 1ms
+   × test_check_table_state 1ms
+   × test_check_table_state_when_invalid 1ms
+   × test_to_internal_state 0ms
+   × test_to_public_state 0ms
+   × test_check_new_row_key 0ms
+   × test_check_new_row_key_when_invalid 2ms
+   × test_cell_html 0ms
+ ✓  unit  tests/unit/src/knowledge/term.syntax.test.ts (14 tests) 152ms
+ ❯  unit-browser (chromium)  tests/unit/src/table/mdmark-table.element.browser.test.ts (14 tests | 4 failed) 1743ms
+   ✓ test_connected_callback_when_upgraded 127ms
+   ✓ test_disconnected_callback 121ms
+   ✓ test_schedule_render 58ms
+   ✓ test_render_now 37ms
+   ✓ test_render_now_when_invalid 29ms
+   ✓ test_render_now_when_rows_reassigned 104ms
+   ✓ test_render_now_when_cell_edit_cancelled 46ms
+   ✓ test_render_now_when_cell_edit_after_reorder 109ms
+   ✓ test_render_now_when_events 61ms
+   ✓ test_define_table_element 2ms
+   × test_render_now_when_state_assigned 331ms
+   × test_render_now_when_row_added_with_key 162ms
+   × test_render_now_when_validate_key_throws 199ms
+   × test_focus_row 188ms
+ ❯  unit-browser (chromium)  tests/unit/src/map/index.browser.test.ts (19 tests | 5 failed) 1776ms
+   ✓ test_attach_map 395ms
+   ✓ test_attach_map_when_collapse 47ms
+   ✓ test_attach_map_when_problems 14ms
+   ✓ test_attach_map_when_annotation_undefined 118ms
+   ✓ test_attach_map_when_missing_participant 40ms
+   ✓ test_attach_map_when_played_follow 98ms
+   ✓ test_attach_map_when_plain 14ms
+   ✓ test_attach_map_when_plain_styled 18ms
+   ✓ test_attach_map_when_mindmap 52ms
+   ✓ test_attach_map_when_axis_grid 70ms
+   ✓ test_attach_map_when_id_link 19ms
+   ✓ test_attach_map_when_class_id_link 13ms
+   ✓ test_attach_map_when_export 45ms
+   ✓ test_attach_map_when_node_clicked 7ms
+   × test_attach_map_when_before_given 237ms
+   × test_attach_map_when_before_unavailable 172ms
+   × test_attach_map_when_raw_and_wheel 164ms
+   × test_diff_map_sources 118ms
+   × test_diff_map_sources_when_kind_differs 134ms
+ ✓  unit  tests/unit/src/map/class-diagram.test.ts (15 tests) 256ms
+ ✓  unit  tests/unit/src/media/image.syntax.test.ts (19 tests) 147ms
+ ✓  unit  tests/unit/src/knowledge/term-tip.part.test.ts (10 tests) 85ms
+ ✓  unit-browser (chromium)  tests/unit/src/table/table-resize.interact.browser.test.ts (11 tests) 127ms
+ ✓  unit-browser (chromium)  tests/unit/src/mount-parts.browser.test.ts (15 tests) 719ms
+ ✓  unit  tests/unit/src/mdmark-style/reply.test.ts (17 tests) 2160ms
+   ✓ test_render_reply_when_disabled 861ms
+   ✓ test_render_reply_when_over_limit 1260ms
+ ✓  unit  tests/unit/src/render/marks.test.ts (14 tests) 377ms
+   ✓ test_take_marks 315ms
+ ✓  unit  tests/unit/src/knowledge/glossary.syntax.test.ts (13 tests) 519ms
+   ✓ test_read_glossary_table 453ms
+ ✓  unit  tests/unit/src/render/mark-schema.test.ts (9 tests) 147ms
+ ✓  unit  tests/unit/src/footnote/footnote.syntax.test.ts (16 tests) 202ms
+ ❯  unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts (15 tests | 15 failed) 2829ms
+   × test_check_comment_list 256ms
+   × test_check_comment_list_when_invalid 102ms
+   × test_define_comment_list_element 179ms
+   × test_connected_callback_when_upgraded 146ms
+   × test_disconnected_callback 153ms
+   × test_schedule_render 208ms
+   × test_render_now 170ms
+   × test_render_now_when_invalid 233ms
+   × test_render_now_when_reassigned 110ms
+   × test_handle_click_when_action 237ms
+   × test_handle_click_when_located_and_deleted 162ms
+   × test_handle_click_when_edited 302ms
+   × test_handle_click_when_edited_and_redrawn 167ms
+   × test_handle_change 176ms
+   × test_handle_keydown_when_escape 203ms
+ ✓  unit-browser (chromium)  tests/unit/src/libraries.browser.test.ts (12 tests) 56ms
+ ✓  unit  tests/unit/src/knowledge/references.test.ts (17 tests) 189ms
+ ❯  unit-browser (chromium)  tests/unit/src/views/index.browser.test.ts (10 tests | 4 failed) 1164ms
+   ✓ test_draw_view 145ms
+   ✓ test_draw_view_when_filtered 12ms
+   ✓ test_draw_view_when_destroyed 4ms
+   ✓ test_attach_view 2ms
+   ✓ test_attach_view_when_board_disabled 1ms
+   ✓ test_draw_view_when_item_clicked 7ms
+   × test_draw_view_when_card_rendered 348ms
+   × test_fill_card_slots 202ms
+   × test_fill_card_slots_when_failed 222ms
+   × test_select_view_item 221ms
+ ✓  unit  tests/unit/src/mdmark-style/blocks.test.ts (18 tests) 215ms
+ ✓  unit-browser (chromium)  tests/unit/src/table/table-sticky.interact.browser.test.ts (9 tests) 1259ms
+ ✓  unit  tests/unit/src/embedded-html/embedded-html.syntax.test.ts (14 tests) 184ms
+ ✓  unit  tests/unit/scripts/storybook-render.test.ts (17 tests) 2171ms
+   ✓ test_render_part_when_notice 1519ms
+   ✓ test_create_render_server_when_media_resize_script 400ms
+ ✓  unit  tests/unit/scripts/baseline.test.ts (19 tests) 764ms
+ ✓  unit  tests/unit/src/knowledge/index-shape.test.ts (12 tests) 30ms
+ ❯  unit-browser (chromium)  tests/unit/src/views/mdmark-view.element.browser.test.ts (11 tests | 3 failed) 1247ms
+   ✓ test_connected_callback_when_upgraded 62ms
+   ✓ test_disconnected_callback 43ms
+   ✓ test_schedule_render 30ms
+   ✓ test_render_now 23ms
+   ✓ test_render_now_when_invalid 66ms
+   ✓ test_render_now_when_item_clicked 23ms
+   ✓ test_render_now_when_items_reassigned 68ms
+   ✓ test_define_view_element 4ms
+   × test_render_now_when_card_rendered 334ms
+   × test_render_now_when_selected_reassigned 307ms
+   × test_render_now_when_render_card_invalid 174ms
+ ✓  unit  tests/unit/src/render/index.test.ts (13 tests) 474ms
+   ✓ test_render 351ms
+ ✓  unit-browser (chromium)  tests/unit/src/media/lightbox.interact.browser.test.ts (10 tests) 1274ms
+   ✓ test_attach_lightbox_when_closed 337ms
+ ✓  unit  tests/unit/src/footnote/annotations.syntax.test.ts (13 tests) 169ms
+ ✓  unit  tests/unit/src/tree/tree.part.test.ts (9 tests) 203ms
+ ✓  unit-browser (chromium)  tests/unit/src/viewer/bundle.browser.test.ts (12 tests) 974ms
+   ✓ test_start_bundle 334ms
+ ✓  unit-browser (chromium)  tests/unit/src/code-block/code-block.interact.browser.test.ts (10 tests) 123ms
+ ✓  unit  tests/unit/src/tabs/tabs.syntax.test.ts (15 tests) 136ms
+ ✓  unit  tests/unit/src/map/axis-grid.test.ts (11 tests) 71ms
+ ✓  unit  tests/unit/src/comments/comment.part.test.ts (14 tests) 91ms
+ ✓  unit  tests/unit/src/map/flowchart.test.ts (14 tests) 203ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts (14 tests) 1239ms
+   ✓ test_inspect_when_play 1025ms
+ ✓  unit-browser (chromium)  tests/unit/src/tree/tree.interact.browser.test.ts (8 tests) 194ms
+ ✓  unit-browser (chromium)  tests/unit/src/interact.browser.test.ts (9 tests) 372ms
+ ✓  unit-browser (chromium)  tests/unit/src/comments/bubble.browser.test.ts (8 tests) 308ms
+ ✓  unit  tests/unit/src/cli/build.test.ts (11 tests) 1361ms
+   ✓ test_run_build 872ms
+ ✓  unit  tests/unit/src/render/parser.test.ts (18 tests) 442ms
+   ✓ test_create_parser_when_task_list 343ms
+ ✓  unit  tests/unit/src/diff/compute.test.ts (10 tests) 113ms
+ ✓  unit  tests/unit/src/tree/tree.syntax.test.ts (14 tests) 200ms
+ ✓  unit  tests/unit/src/footnote/footnote.part.test.ts (9 tests) 112ms
+ ✓  unit-browser (chromium)  tests/unit/src/highlight.browser.test.ts (9 tests) 95ms
+ ✓  unit-browser (chromium)  tests/unit/src/diff/minimap.browser.test.ts (7 tests) 324ms
+ ✓  unit  tests/unit/src/section/side-toc.part.test.ts (9 tests) 68ms
+ ✓  unit  tests/unit/src/knowledge/positions.test.ts (5 tests) 237ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/c4-view.browser.test.ts (11 tests) 645ms
+ ✓  unit  tests/unit/scripts/build-plugin.test.ts (11 tests) 133ms
+ ✓  unit  tests/unit/src/map/packet.test.ts (10 tests) 25ms
+ ✓  unit  tests/unit/src/cli/traces.test.ts (10 tests) 38ms
+ ✓  unit  tests/unit/src/cli/markdown-check.test.ts (10 tests) 907ms
+   ✓ test_check_markdown_source 754ms
+ ✓  unit-browser (chromium)  tests/unit/src/code-block/code-fold.interact.browser.test.ts (7 tests) 106ms
+ ✓  unit  tests/unit/src/map/map.syntax.test.ts (10 tests) 254ms
+ ✓  unit-browser (chromium)  tests/unit/src/table/table-settings.interact.browser.test.ts (6 tests) 636ms
+ ✓  unit  tests/unit/src/markdown/pure-markdown.test.ts (8 tests) 604ms
+   ✓ test_to_pure_markdown 497ms
+ ✓  unit  tests/unit/vscode/src/export/html.test.ts (9 tests) 64ms
+ ✓  unit  tests/unit/src/part-modules.test.ts (11 tests) 34ms
+ ✓  unit  tests/unit/src/map/state.test.ts (12 tests) 35ms
+ ✓  unit  tests/unit/src/diagram/definition.test.ts (11 tests) 46ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/class-view.browser.test.ts (7 tests) 316ms
+ ✓  unit  tests/unit/vscode/src/version.test.ts (13 tests) 127ms
+ ✓  unit  tests/unit/src/plugin/guide-notice.test.ts (9 tests) 192ms
+ ✓  unit  tests/unit/src/mdmark-style/user-message.test.ts (8 tests) 381ms
+   ✓ test_render_user_message 355ms
+ ✓  unit  tests/unit/migrations/retired-diagrams.test.ts (5 tests) 2242ms
+   ✓ test_migrate_retired_diagrams 531ms
+   ✓ test_migrate_retired_diagrams_when_kind_defined 379ms
+   ✓ test_migrate_retired_diagrams_when_rerun 307ms
+   ✓ test_migrate_retired_diagrams_when_bundled 989ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/export.browser.test.ts (11 tests) 2617ms
+   ✓ test_export_map_svg 854ms
+   ✓ test_export_map_svg_when_pseudo_element 418ms
+   ✓ test_export_map_svg_when_inherited_color 439ms
+   ✓ test_attach_map_export 376ms
+   ✓ test_attach_map_export_when_png_unavailable 348ms
+ ✓  unit  tests/unit/src/map/structure.test.ts (13 tests) 53ms
+ ❯  unit  tests/unit/src/views/view.part.test.ts (9 tests | 2 failed) 233ms
+   ✓ test_render_view 204ms
+   ✓ test_render_view_when_values_have_html 1ms
+   ✓ test_render_view_when_table_only 1ms
+   ✓ test_render_view_switch_when_board_disabled 1ms
+   ✓ test_render_view_board_icons 2ms
+   ✓ test_render_view_board_when_empty_value 1ms
+   × test_render_view_when_selected 14ms
+   ✓ test_render_view_when_selected_unknown 3ms
+   × test_render_view_board_when_card_slots 2ms
+ ✓  unit-browser (chromium)  tests/unit/src/html-scripts.browser.test.ts (9 tests) 3061ms
+   ✓ test_run_html_scripts 3001ms
+ ✓  unit  tests/unit/vscode/src/export/embed.test.ts (7 tests) 642ms
+   ✓ test_embed_local_libraries 603ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/mindmap-view.browser.test.ts (9 tests) 537ms
+ ✓  unit  tests/unit/scripts/migrations.test.ts (9 tests) 729ms
+ ✓  unit  tests/unit/src/map/er.test.ts (10 tests) 282ms
+ ✓  unit  tests/unit/src/cli/export-markdown.test.ts (8 tests) 1114ms
+   ✓ test_run_export_markdown 748ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts (12 tests) 115ms
+ ✓  unit-browser (chromium)  tests/unit/src/media/media-resize.interact.browser.test.ts (7 tests) 242ms
+ ✓  unit  tests/unit/migrations/alias-rows.test.ts (6 tests) 141ms
+ ✓  unit  tests/unit/src/extensions.test.ts (10 tests) 94ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/band.browser.test.ts (10 tests) 86ms
+ ✓  unit  tests/unit/src/plugin/http.test.ts (8 tests) 1001ms
+   ✓ test_route_request 732ms
+ ✓  unit-browser (chromium)  tests/unit/src/shared/part-states.interact.browser.test.ts (9 tests) 29ms
+ ✓  unit  tests/unit/src/map/c4.test.ts (11 tests) 280ms
+ ✓  unit  tests/unit/src/mdmark-style/document-parts.test.ts (5 tests) 292ms
+ ✓  unit-browser (chromium)  tests/unit/src/shared/step-menu.interact.browser.test.ts (9 tests) 318ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/axis-grid-view.browser.test.ts (5 tests) 323ms
+ ✓  unit  tests/unit/src/plugin/setup/write.test.ts (9 tests) 400ms
+ ✓  unit-browser (chromium)  tests/unit/src/code-block/code-preview.interact.browser.test.ts (6 tests) 46ms
+ ✓  unit  tests/unit/vscode/src/preview/html.test.ts (7 tests) 34ms
+ ✓  unit  tests/unit/src/map/axis-grid-layout.test.ts (6 tests) 100ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/move-button.browser.test.ts (5 tests) 436ms
+ ✓  unit  tests/unit/migrations/retired-er.test.ts (4 tests) 1738ms
+   ✓ test_migrate_retired_er 557ms
+   ✓ test_migrate_retired_er_when_bundled 799ms
+ ✓  unit  tests/unit/src/cli/assets.test.ts (8 tests) 239ms
+ ✓  unit-browser (chromium)  tests/unit/src/table/table-tree.interact.browser.test.ts (6 tests) 547ms
+ ✓  unit  tests/unit/vscode/src/export/dist.test.ts (5 tests) 2611ms
+   ✓ test_extension_bundle_keeps_dynamic_import 2503ms
+ ✓  unit  tests/unit/src/media/media.part.test.ts (7 tests) 71ms
+ ✓  unit  tests/unit/src/plugin/prompt.test.ts (9 tests) 73ms
+ ✓  unit-browser (chromium)  tests/unit/src/diagram/diagram-resize.interact.browser.test.ts (8 tests) 241ms
+ ✓  unit  tests/unit/src/map/data.test.ts (10 tests) 22ms
+ ✓  unit-browser (chromium)  tests/unit/src/print.browser.test.ts (6 tests) 132ms
+ ✓  unit-browser (chromium)  tests/unit/src/section/back-to-top.interact.browser.test.ts (5 tests) 366ms
+ ✓  unit  tests/unit/src/views/view.syntax.test.ts (7 tests) 132ms
+ ✓  unit  tests/unit/src/render/used.test.ts (8 tests) 430ms
+   ✓ test_used_library_marks 310ms
+ ✓  unit  tests/unit/src/plugin/mcp.test.ts (5 tests) 824ms
+   ✓ test_create_mcp_server 753ms
+ ✓  unit-browser (chromium)  tests/unit/src/viewer/view-state.browser.test.ts (9 tests) 345ms
+ ✓  unit  tests/unit/src/render/includes.test.ts (7 tests) 96ms
+ ✓  unit  tests/unit/src/diagram/diagram.syntax.test.ts (7 tests) 153ms
+ ❯  unit  tests/unit/src/comments/comment-list.part.test.ts (4 tests | 4 failed) 49ms
+   × test_render_comment_list 38ms
+   × test_render_comment_list_when_selected 4ms
+   × test_render_comment_list_when_editing 3ms
+   × test_render_comment_list_when_empty 3ms
+ ✓  unit-browser (chromium)  tests/unit/src/comments/margin.browser.test.ts (5 tests) 381ms
+ ✓  unit  tests/unit/src/map/mindmap-layout.test.ts (5 tests) 100ms
+ ✓  unit-browser (chromium)  tests/unit/src/comments/mdmark-comments.element.browser.test.ts (5 tests) 273ms
+ ✓  unit  tests/unit/migrations/marker-json.test.ts (2 tests) 216ms
+ ✓  unit  tests/unit/src/table/table-tree.syntax.test.ts (4 tests) 141ms
+ ✓  unit  tests/unit/src/plugin/session-start.test.ts (6 tests) 178ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/list.browser.test.ts (4 tests) 343ms
+ ✓  unit-browser (chromium)  tests/unit/src/diagram/mdmark-graph.element.browser.test.ts (5 tests) 307ms
+ ✓  unit  tests/unit/scripts/skill-md.test.ts (5 tests) 79ms
+ ✓  unit  tests/unit/src/plugin/arguments.test.ts (11 tests) 710ms
+   ✓ test_check_arguments 704ms
+ ✓  unit  tests/unit/src/markdown/pure-blocks.logic.test.ts (8 tests) 179ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/assets.browser.test.ts (6 tests) 120ms
+ ✓  unit  tests/unit/migrations/retired-map-options.test.ts (4 tests) 126ms
+ ✓  unit  tests/unit/src/cli/html.test.ts (5 tests) 30ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/er-view.browser.test.ts (4 tests) 232ms
+ ✓  unit  tests/unit/src/shared/notice.part.test.ts (8 tests) 19ms
+ ✓  unit  tests/unit/src/viewer/modules.test.ts (4 tests) 345ms
+   ✓ test_prepare_modules 329ms
+ ✓  unit  tests/unit/src/tabs/tabs.part.test.ts (7 tests) 19ms
+stderr | tests/unit/src/inline-icons.browser.test.ts > test_load_inline_icons_when_offline
+mdmark: Lucide のアイコンを読み込めません: https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/sailboat.mjs
+stderr | tests/unit/src/inline-icons.browser.test.ts > test_load_inline_icons_when_offline
+mdmark: Lucide のアイコンを読み込めません: https://cdn.jsdelivr.net/npm/lucide@1.59.0/dist/esm/icons/anchor.mjs
+ ✓  unit-browser (chromium)  tests/unit/src/inline-icons.browser.test.ts (5 tests) 87ms
+ ✓  unit  tests/unit/src/cli/documents.test.ts (10 tests) 910ms
+   ✓ test_read_index_with_documents_when_missing 709ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/architecture-view.browser.test.ts (3 tests) 198ms
+ ✓  unit  tests/unit/src/map/mindmap.test.ts (6 tests) 106ms
+ ✓  unit  tests/unit/src/cli/aliases.test.ts (5 tests) 378ms
+   ✓ test_load_aliases 327ms
+ ✓  unit  tests/unit/src/callout/callout.syntax.test.ts (5 tests) 74ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/state-view.browser.test.ts (3 tests) 214ms
+ ✓  unit  tests/unit/src/plugin/setup/systemd.test.ts (8 tests) 38ms
+ ✓  unit  tests/unit/src/mdmark-style/settings.test.ts (9 tests) 72ms
+ ✓  unit  tests/unit/src/map/sequence.test.ts (7 tests) 99ms
+ ✓  unit-browser (chromium)  tests/unit/src/viewer/index.browser.test.ts (3 tests) 236ms
+ ✓  unit  tests/unit/migrations/drop-tag-vocabulary.test.ts (6 tests) 80ms
+ ✓  unit  tests/unit/src/figure/figure.syntax.test.ts (4 tests) 147ms
+ ✓  unit  tests/unit/src/media/gallery.syntax.test.ts (4 tests) 75ms
+ ✓  unit  tests/unit/src/map/list.part.test.ts (3 tests) 167ms
+ ✓  unit-browser (chromium)  tests/unit/src/media/gif.interact.browser.test.ts (3 tests) 122ms
+ ✓  unit  tests/unit/src/cli/init.test.ts (5 tests) 43ms
+ ✓  unit  tests/unit/src/media/lightbox.part.test.ts (5 tests) 76ms
+ ✓  unit-browser (chromium)  tests/unit/src/media/media-modal.interact.browser.test.ts (4 tests) 1439ms
+   ✓ test_attach_media_modal 505ms
+   ✓ test_attach_media_modal_when_closed 387ms
+   ✓ test_attach_media_modal_when_cleaned_up 335ms
+ ✓  unit  tests/unit/src/mdmark-style/inline-marks.test.ts (8 tests) 96ms
+ ✓  unit  tests/unit/src/media/image.part.test.ts (6 tests) 84ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/shared/components/preview-status.browser.test.tsx (5 tests) 370ms
+ ✓  unit  tests/unit/src/shared/syntax-warning.syntax.test.ts (4 tests) 108ms
+ ✓  unit-browser (chromium)  tests/unit/src/shared/text.interact.browser.test.ts (4 tests) 12ms
+ ✓  unit  tests/unit/src/diagram/geometry.test.ts (8 tests) 23ms
+ ✓  unit  tests/unit/src/cli/figure-svg.test.ts (4 tests) 112ms
+ ✓  unit-browser (chromium)  tests/unit/src/comments/anchor.browser.test.ts (4 tests) 14ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-link-clicks.browser.test.tsx (3 tests) 799ms
+   ✓ test_use_link_clicks 537ms
+ ✓  unit-browser (chromium)  tests/unit/src/diagram/param.interact.browser.test.ts (2 tests) 139ms
+ ✓  unit  tests/unit/src/steps/steps.syntax.test.ts (6 tests) 97ms
+ ✓  unit  tests/unit/src/card/card-grid.syntax.test.ts (5 tests) 96ms
+ ✓  unit  tests/unit/src/table/table-tree.logic.test.ts (6 tests) 29ms
+ ✓  unit-browser (chromium)  tests/unit/src/map/annotations.browser.test.ts (2 tests) 8ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-load-mdmark.browser.test.tsx (3 tests) 330ms
+ ✓  unit-browser (chromium)  tests/unit/src/layout/wide.interact.browser.test.ts (2 tests) 108ms
+ ✓  unit-browser (chromium)  tests/unit/src/embedded-html/embedded-html.interact.browser.test.ts (1 test) 152ms
+ ✓  unit  tests/unit/src/cli/backup.test.ts (4 tests) 1135ms
+   ✓ test_take_backup_when_outside 1045ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/shared/components/config-band.browser.test.tsx (3 tests) 508ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx (1 test) 118ms
+ ✓  unit  tests/unit/src/cli/main.test.ts (6 tests) 1536ms
+   ✓ test_main 1087ms
+   ✓ test_main_when_keep_traces 332ms
+ ✓  unit-browser (chromium)  tests/unit/src/shared/clipboard.interact.browser.test.ts (3 tests) 7ms
+ ✓  unit-browser (chromium)  tests/unit/src/shared/sticky-top.browser.test.ts (3 tests) 7ms
+ ✓  unit  tests/unit/src/cli/includes.test.ts (3 tests) 356ms
+ ✓  unit  tests/unit/src/cli/git.test.ts (4 tests) 504ms
+ ✓  unit-browser (chromium)  tests/unit/src/table/csv.interact.browser.test.ts (1 test) 87ms
+ ✓  unit  tests/unit/src/map/state-diagram.test.ts (4 tests) 206ms
+ ✓  unit  tests/unit/vscode/scripts/build.test.ts (2 tests) 4370ms
+   ✓ test_build_extension 2752ms
+   ✓ test_build_extension_when_tests 1616ms
+ ❯  unit-browser (chromium)  tests/unit/src/elements.browser.test.ts (3 tests | 1 failed) 847ms
+   ✓ test_define_elements 505ms
+   ✓ test_define_elements_when_no_registry 5ms
+   × test_define_elements_when_comment_list 334ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts (2 tests) 12ms
+ ✓  unit-browser (chromium)  tests/unit/src/shared/scroller.interact.browser.test.ts (2 tests) 8ms
+ ✓  unit  tests/unit/src/code-block/code-fold.logic.test.ts (9 tests) 44ms
+ ✓  unit  tests/unit/src/section/section.syntax.test.ts (5 tests) 62ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-host-messages.browser.test.tsx (2 tests) 14ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/features/preview/panel/hooks/use-document-view.browser.test.tsx (1 test) 26ms
+ ✓  unit-browser (chromium)  tests/unit/src/viewer/route.browser.test.ts (1 test) 7ms
+ ✓  unit  tests/unit/src/mdmark-style/terms.test.ts (6 tests) 442ms
+   ✓ test_load_glossary 383ms
+ ✓  unit-browser (chromium)  tests/unit/src/knowledge/dictionary.browser.test.ts (2 tests) 29ms
+ ✓  unit  tests/unit/src/plugin/pre-tool-use.test.ts (4 tests) 688ms
+   ✓ test_run_pre_tool_use_when_matcher 664ms
+ ✓  unit  tests/unit/src/render/mark-options.test.ts (7 tests) 14ms
+ ✓  unit  tests/unit/src/cli/config.test.ts (6 tests) 884ms
+   ✓ test_find_config_file_when_missing 733ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/main.browser.test.tsx (1 test) 151ms
+ ✓  unit-browser (chromium)  tests/unit/vscode/src/webview/app/app.browser.test.tsx (1 test) 548ms
+   ✓ test_app_when_render_error 548ms
+ ✓  unit  tests/unit/src/diff/diff-side-by-side.part.test.ts (2 tests) 10ms
+ ✓  unit  tests/unit/src/plugin/setup/status.test.ts (3 tests) 106ms
+ ✓  unit  tests/unit/src/table/table-cells.logic.test.ts (5 tests) 31ms
+ ✓  unit  tests/unit/src/embedded-html/scope-css.logic.test.ts (5 tests) 10ms
+ ✓  unit  tests/unit/src/frontmatter/frontmatter.logic.test.ts (6 tests) 7ms
+ ✓  unit  tests/unit/src/shared/style-tokens.logic.test.ts (4 tests) 9ms
+ ✓  unit  tests/unit/src/comments/spec.test.ts (4 tests) 11ms
+ ✓  unit  tests/unit/vscode/src/webview/features/preview/panel/load-mdmark.test.ts (5 tests) 48ms
+ ✓  unit  tests/unit/src/cli/alias-schema.test.ts (4 tests) 129ms
+ ✓  unit  tests/unit/src/diff/revision-picker.part.test.ts (1 test) 68ms
+ ✓  unit  tests/unit/src/map/architecture.test.ts (4 tests) 150ms
+ ✓  unit  tests/unit/src/cli/versions.test.ts (8 tests) 11ms
+ ✓  unit  tests/unit/src/plugin/setup/paths.test.ts (7 tests) 84ms
+ ✓  unit  tests/unit/src/plugin/port.test.ts (5 tests) 22ms
+ ✓  unit  tests/unit/src/diff/diff-blocks.part.test.ts (3 tests) 6ms
+ ✓  unit  tests/unit/src/highlight-lines.test.ts (4 tests) 12ms
+ ✓  unit  tests/unit/scripts/eslint.test.ts (3 tests) 37ms
+ ✓  unit  tests/unit/src/shared/icons.part.test.ts (2 tests) 161ms
+ ✓  unit  tests/unit/vscode/src/extensions-bundle.test.ts (2 tests) 621ms
+   ✓ test_bundle_extensions 560ms
+ ✓  unit  tests/unit/src/comments/anchor.test.ts (4 tests) 15ms
+ ✓  unit  tests/unit/src/mermaid-source.test.ts (5 tests) 14ms
+ ✓  unit  tests/unit/src/diff/diff-html.part.test.ts (3 tests) 9ms
+ ✓  unit  tests/unit/src/map/spec.test.ts (6 tests) 9ms
+ ✓  unit  tests/unit/src/media/media-modal.part.test.ts (2 tests) 51ms
+ ✓  unit  tests/unit/src/plugin/guide.test.ts (5 tests) 10ms
+ ✓  unit  tests/unit/src/table/csv.syntax.test.ts (4 tests) 55ms
+ ✓  unit  tests/unit/src/card/card.syntax.test.ts (5 tests) 53ms
+ ✓  unit  tests/unit/src/knowledge/paths.test.ts (6 tests) 7ms
+ ✓  unit  tests/unit/src/map/mermaid-style.test.ts (3 tests) 11ms
+ ✓  unit  tests/unit/src/diff/diff-lines.part.test.ts (2 tests) 8ms
+ ✓  unit  tests/unit/src/section/heading.syntax.test.ts (5 tests) 42ms
+ ✓  unit  tests/unit/src/knowledge/backlinks.syntax.test.ts (3 tests) 57ms
+ ✓  unit  tests/unit/src/inline/text-color.syntax.test.ts (5 tests) 61ms
+ ✓  unit  tests/unit/src/markdown/pure-inline.logic.test.ts (7 tests) 41ms
+ ✓  unit  tests/unit/src/diff/source.test.ts (6 tests) 9ms
+ ✓  unit  tests/unit/src/mdmark-style/table-layout.test.ts (7 tests) 17ms
+ ✓  unit  tests/unit/src/frontmatter/frontmatter.syntax.test.ts (3 tests) 230ms
+ ✓  unit  tests/unit/src/inline/badge.syntax.test.ts (5 tests) 36ms
+ ✓  unit  tests/unit/src/viewer/doc-list.part.test.ts (2 tests) 30ms
+ ✓  unit  tests/unit/src/shared/stored-size.logic.test.ts (5 tests) 8ms
+ ✓  unit  tests/unit/src/mdmark-style/marker-guide.test.ts (4 tests) 48ms
+ ✓  unit  tests/unit/src/media/gif.part.test.ts (3 tests) 60ms
+ ✓  unit  tests/unit/src/diagram/param.part.test.ts (3 tests) 96ms
+ ✓  unit  tests/unit/src/views/spec.test.ts (2 tests) 27ms
+ ✓  unit  tests/unit/src/card/card.part.test.ts (3 tests) 8ms
+ ✓  unit  tests/unit/vscode/src/settings.test.ts (3 tests) 12ms
+ ✓  unit  tests/unit/src/map/sequence-rows.test.ts (4 tests) 60ms
+ ✓  unit  tests/unit/src/section/section.part.test.ts (3 tests) 6ms
+ ✓  unit  tests/unit/src/layout/wide.syntax.test.ts (3 tests) 56ms
+ ✓  unit  tests/unit/src/layout/details.syntax.test.ts (3 tests) 63ms
+ ✓  unit  tests/unit/scripts/test-mdmark-style.test.ts (2 tests) 50ms
+ ✓  unit  tests/unit/src/layout/layout-columns.syntax.test.ts (2 tests) 42ms
+ ✓  unit  tests/unit/src/callout/callout.part.test.ts (4 tests) 4ms
+ ✓  unit  tests/unit/src/plugin/setup/keys.test.ts (2 tests) 14ms
+ ✓  unit  tests/unit/vscode/src/export/write.test.ts (2 tests) 22ms
+ ✓  unit  tests/unit/migrations-dir.test.ts (4 tests) 14ms
+ ✓  unit  tests/unit/src/card/card-grid.part.test.ts (2 tests) 90ms
+ ✓  unit  tests/unit/src/shared/placement.logic.test.ts (3 tests) 13ms
+ ✓  unit  tests/unit/src/diagram/mermaid.part.test.ts (1 test) 7ms
+ ✓  unit  tests/unit/src/viewer/route.test.ts (4 tests) 9ms
+ ✓  unit  tests/unit/vscode/src/preview/diff-target.test.ts (3 tests) 7ms
+ ✓  unit  tests/unit/src/features.test.ts (4 tests) 5ms
+ ✓  unit  tests/unit/src/inline/inline-icon.syntax.test.ts (3 tests) 42ms
+ ✓  unit  tests/unit/src/shared/collapsible.part.test.ts (3 tests) 6ms
+ ✓  unit  tests/unit/vscode/src/preview/scroll-guard.test.ts (3 tests) 9ms
+ ✓  unit  tests/unit/src/shared/syntax-warning.part.test.ts (2 tests) 6ms
+ ✓  unit  tests/unit/src/cli/changelog.test.ts (1 test) 7ms
+ ✓  unit  tests/unit/vscode/scripts/release-check.test.ts (3 tests) 12ms
+ ✓  unit  tests/unit/src/plugin/setup/main.test.ts (2 tests) 244ms
+ ✓  unit  tests/unit/src/comments/margin.test.ts (3 tests) 69ms
+ ✓  unit  tests/unit/src/diagram/hint.part.test.ts (1 test) 66ms
+ ✓  unit  tests/unit/src/table/row-detail.syntax.test.ts (2 tests) 43ms
+ ✓  unit  tests/unit/src/cli/prompt.test.ts (2 tests) 8ms
+ ✓  unit  tests/unit/src/steps/steps.part.test.ts (2 tests) 7ms
+ ✓  unit  tests/unit/src/viewer/options.test.ts (1 test) 487ms
+   ✓ test_rendered_options 485ms
+ ✓  unit  tests/unit/src/knowledge/backlinks.part.test.ts (2 tests) 5ms
+ ✓  unit  tests/unit/src/diff/diff-minimap.part.test.ts (1 test) 6ms
+ ✓  unit  tests/unit/src/render/page.test.ts (3 tests) 6ms
+ ✓  unit  tests/unit/src/diff/diff-message.part.test.ts (1 test) 5ms
+ ✓  unit  tests/unit/src/section/back-to-top.part.test.ts (2 tests) 45ms
+ ✓  unit  tests/unit/vscode/src/preview/links.test.ts (2 tests) 10ms
+ ✓  unit  tests/unit/src/cli/issues.test.ts (2 tests) 11ms
+ ✓  unit  tests/unit/vscode/src/preview/includes.test.ts (1 test) 9ms
+ ✓  unit  tests/unit/src/shared/collapse.logic.test.ts (3 tests) 6ms
+ ✓  unit  tests/unit/src/shared/embed.part.test.ts (2 tests) 4ms
+ ✓  unit  tests/unit/vscode/src/webview/features/preview/panel/diff-source.test.ts (1 test) 9ms
+ ✓  unit  tests/unit/src/figure/figure.part.test.ts (1 test) 6ms
+ ✓  unit  tests/unit/src/layout/wide.part.test.ts (1 test) 44ms
+ ✓  unit  tests/unit/vscode/src/preview/assets.test.ts (2 tests) 7ms
+ ✓  unit  tests/unit/src/media/gallery.part.test.ts (1 test) 5ms
+ ✓  unit  tests/unit/src/inline/kbd.syntax.test.ts (2 tests) 51ms
+ ✓  unit  tests/unit/src/inline/highlight.syntax.test.ts (2 tests) 43ms
+ ✓  unit  tests/unit/vscode/src/webview/shared/lib/media-error.test.ts (1 test) 5ms
+ ✓  unit  tests/unit/src/inline/inline-icon.part.test.ts (1 test) 6ms
+ ✓  unit  tests/unit/src/section/toc.part.test.ts (1 test) 6ms
+ ✓  unit  tests/unit/src/inline/badge.part.test.ts (2 tests) 6ms
+ ✓  unit  tests/unit/src/layout/layout-columns.part.test.ts (1 test) 6ms
+ ✓  unit  tests/unit/src/mdmark-style/mod.test.ts (1 test) 255ms
+ ✓  unit  tests/unit/vscode/src/webview/shared/adapters/vscode-api.test.ts (1 test) 9ms
+ ✓  unit  tests/unit/src/section/toc.syntax.test.ts (1 test) 47ms
+ ✓  unit  tests/unit/src/diff/diff-toggle.part.test.ts (1 test) 41ms
+ ✓  unit  tests/unit/src/table/row-detail.part.test.ts (1 test) 5ms
+ ✓  unit  tests/unit/src/shared/icon-node.logic.test.ts (1 test) 29ms
+ ✓  unit  tests/unit/src/inline/highlight.part.test.ts (1 test) 5ms
+ ✓  unit  tests/unit/src/cli/icons.test.ts (1 test) 77ms
+ ✓  unit  tests/unit/src/frontmatter/frontmatter.part.test.ts (1 test) 5ms
+ ✓  unit  tests/unit/git-env.test.ts (1 test) 9ms
+ ✓  unit  tests/unit/src/shared/own.logic.test.ts (1 test) 27ms
+ ✓  unit  tests/unit/src/shared/row-hash.logic.test.ts (1 test) 5ms
+ ✓  unit  tests/unit/src/inline/text-color.part.test.ts (1 test) 4ms
+ ✓  unit  tests/unit/src/inline/kbd.part.test.ts (1 test) 4ms
+ ✓  unit  tests/unit/src/shared/colors.logic.test.ts (1 test) 4ms
+ ✓  unit  tests/unit/src/shared/escape.logic.test.ts (1 test) 3ms
+ ✓  unit  tests/unit/src/layout/pagebreak.syntax.test.ts (1 test) 37ms
+ ✓  unit  tests/unit/src/index.test.ts (1 test) 342ms
+   ✓ test_version 341ms
+ ❯  unit-browser (chromium)  tests/unit/src/map/mdmark-map.element.browser.test.ts (9 tests | 2 failed) 61144ms
+   ✓ test_render_now 309ms
+   ✓ test_render_now_when_invalid 67ms
+   ✓ test_render_now_when_data_has_comment_end 55ms
+   ✓ test_render_now_when_data_has_negative_number 63ms
+   ✓ test_render_now_when_source_has_fence 57ms
+   ✓ test_define_map_element 3ms
+   × test_render_now_when_options_extended 353ms
+   × test_render_now_when_unsupported_drawn_by_mermaid 60061ms
+   ✓ test_render_now_when_options_invalid 103ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 72 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/elements.browser.test.ts > test_define_elements_when_comment_list
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_check_comment_list
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_check_comment_list_when_invalid
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_define_comment_list_element
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_connected_callback_when_upgraded
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_disconnected_callback
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_schedule_render
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_render_now
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_render_now_when_invalid
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_render_now_when_reassigned
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_click_when_action
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_click_when_located_and_deleted
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_click_when_edited
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_click_when_edited_and_redrawn
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_change
+ FAIL   unit-browser (chromium)  tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_keydown_when_escape
+TypeError: Failed to fetch dynamically imported module: http://localhost:63317/src/comments/mdmark-comment-list.element.ts
+
+Failure screenshots:
+  - .vitest/attachments/failure-screenshots/elements.browser.test.ts/test_define_elements_when_comment_list.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_check_comment_list.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_check_comment_list_when_invalid.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_define_comment_list_element.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_connected_callback_when_upgraded.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_disconnected_callback.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_schedule_render.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_render_now.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_render_now_when_invalid.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_render_now_when_reassigned.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_click_when_action.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_click_when_located_and_deleted.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_click_when_edited.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_click_when_edited_and_redrawn.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_change.png
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_keydown_when_escape.png
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/diagram/diagram.interact.browser.test.ts > test_attach_diagrams_when_raw_toggled
+AssertionError: expected undefined to be 'true' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/diagram.interact.browser.test.ts/test_attach_diagrams_when_raw_toggled.png
+
+- Expected:
+"true"
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/diagram/diagram.interact.browser.test.ts:677:19
+    675|   raw?.click();
+    676|   // 検証
+    677|   expect(pressed).toBe("true");
+       |                   ^
+    678|   expect(preShown).toBe(true);
+    679|   expect(sizerHidden).toBe(true);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/diagram/diagram.interact.browser.test.ts > test_attach_diagrams_when_wheel_zoom
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/diagram.interact.browser.test.ts/test_attach_diagrams_when_wheel_zoom.png
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/src/diagram/diagram.interact.browser.test.ts:719:49
+    717|   const secondEvent = wheel(second);
+    718|   // 検証
+    719|   expect(first.hasAttribute("data-wheel-zoom")).toBe(true);
+       |                                                 ^
+    720|   expect(firstEvent.defaultPrevented).toBe(true);
+    721|   expect(percent(first)).toBeGreaterThan(100);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/map/index.browser.test.ts > test_attach_map_when_before_given
+AssertionError: expected undefined to be 'removed' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_attach_map_when_before_given.png
+
+- Expected:
+"removed"
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/map/index.browser.test.ts:434:5
+    432|   expect(
+    433|     root.querySelector('[data-node="db"]')?.getAttribute("data-change"…
+    434|   ).toBe("removed");
+       |     ^
+    435|   expect(
+    436|     root.querySelector('[data-wire="api->db"]')?.getAttribute("data-ch…
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/map/index.browser.test.ts > test_attach_map_when_before_unavailable
+AssertionError: expected null not to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_attach_map_when_before_unavailable.png
+
+ ❯ tests/unit/src/map/index.browser.test.ts:456:23
+    454|   const warning = root.querySelector(".mdmark-syntax-warning");
+    455|   expect(figure).not.toBeNull();
+    456|   expect(warning).not.toBeNull();
+       |                       ^
+    457|   expect(
+    458|     warning && figure
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/map/index.browser.test.ts > test_attach_map_when_raw_and_wheel
+AssertionError: expected null not to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_attach_map_when_raw_and_wheel.png
+
+ ❯ tests/unit/src/map/index.browser.test.ts:476:79
+    474|   // 検証
+    475|   const figure = root.querySelector('figure.mdmark-diagram[data-diagra…
+    476|   expect(figure?.querySelector(".mdmark-diagram-tools .mdmark-code-raw…
+       |                                                                               ^
+    477|   expect(figure?.hasAttribute("data-wheel-zoom")).toBe(true);
+    478| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/map/index.browser.test.ts > test_diff_map_sources
+TypeError: diffMapSources is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_diff_map_sources.png
+
+ ❯ tests/unit/src/map/index.browser.test.ts:485:18
+    483|   const { diffMapSources } = await loadMap();
+    484|   // 実行
+    485|   const result = diffMapSources({ before: DIFF_BEFORE, source: DIFF_SO…
+       |                  ^
+    486|   // 検証
+    487|   expect(result.kind).toBe("diff");
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/map/index.browser.test.ts > test_diff_map_sources_when_kind_differs
+TypeError: diffMapSources is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_diff_map_sources_when_kind_differs.png
+
+ ❯ tests/unit/src/map/index.browser.test.ts:506:5
+    504|   // 実行
+    505|   const results = [
+    506|     diffMapSources({ before: "sequenceDiagram\n  A->>B: 呼ぶ\n", source:…
+       |     ^
+    507|     diffMapSources({ before: "flowchart LR\n  a[開いた --> b\n", source: …
+    508|   ];
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now_when_options_extended
+AssertionError: expected [] to have a length of 1 but got +0
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-map.element.browser.test.ts/test_render_now_when_options_extended.png
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2635:20
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2435:14
+ ❯ tests/unit/src/map/mdmark-map.element.browser.test.ts:252:17
+    250|   await settled(element);
+    251|   // 検証
+    252|   expect(calls).toHaveLength(1);
+       |                 ^
+    253|   expect(calls[0]?.hooks).toMatchObject({
+    254|     before: "flowchart LR\n  a --> b",
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/map/mdmark-map.element.browser.test.ts > test_render_now_when_unsupported_drawn_by_mermaid
+AssertionError: expected null not to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-map.element.browser.test.ts/test_render_now_when_unsupported_drawn_by_mermaid.png
+
+ ❯ vi.waitFor.timeout tests/unit/src/map/mdmark-map.element.browser.test.ts:278:15
+    276|         expect(
+    277|           element.querySelector('figure.mdmark-diagram[data-diagram="m…
+    278|         ).not.toBeNull(),
+       |               ^
+    279|       { timeout: MERMAID_WAIT_MS },
+    280|     );
+ ❯ checkCallback node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:6076:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_state_assigned
+AssertionError: expected [ 'R1', 'R2', 'R3', 'R4', 'R5' ] to deeply equal [ 'R2', 'R3' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_state_assigned.png
+
+- Expected
++ Received
+
+  [
++   "R1",
+    "R2",
+    "R3",
++   "R4",
++   "R5",
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:446:30
+    444|   expect(readImmediately).toEqual(assignedState());
+    445|   expect(details).toHaveLength(0);
+    446|   expect(shownKeys(element)).toEqual(["R2", "R3"]);
+       |                              ^
+    447|   expect(element.state).toEqual(assignedState());
+    448|   // 実行
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_row_added_with_key
+Error: 行のキーの入力欄がありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_row_added_with_key.png
+
+ ❯ submitKey tests/unit/src/table/mdmark-table.element.browser.test.ts:475:11
+    473|   const input = element.querySelector<HTMLInputElement>(".mdmark-table…
+    474|   if (!input) {
+    475|     throw new Error("行のキーの入力欄がありません");
+       |           ^
+    476|   }
+    477|   input.value = key;
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:506:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_validate_key_throws
+Error: 行のキーの入力欄がありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_validate_key_throws.png
+
+ ❯ submitKey tests/unit/src/table/mdmark-table.element.browser.test.ts:475:11
+    473|   const input = element.querySelector<HTMLInputElement>(".mdmark-table…
+    474|   if (!input) {
+    475|     throw new Error("行のキーの入力欄がありません");
+       |           ^
+    476|   }
+    477|   input.value = key;
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:544:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.element.browser.test.ts > test_focus_row
+AssertionError: expected <body>…(1)</body> to be <tr data-key="T-4" …(2)>…(4)</tr> // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_focus_row.png
+
+- Expected
++ Received
+
+@@ -1,7 +1,297 @@
++ <body>
++   
++   
++
++
++   <mdmark-table>
++     <div
++       class="mdmark"
++     >
++       <div
++         class="mdmark-table"
++         data-features="sort pin filter resize"
++         data-filter="1:select"
++         data-kind="data"
++         data-pin="0"
++       >
++         <div
++           class="mdmark-table-scroll"
++           data-mdmark-sticky="timeline"
++         >
++           <table
++             aria-label="表"
++             data-auto-width=""
++             style="--mdmark-auto-table-width: 543px; --mdmark-sticky-head-start: 1px; --mdmark-sticky-head-max: 193.90625px;"
++             tabindex="0"
++           >
++             <thead>
++               <tr>
++                 <th
++                   class="is-pinned-col is-pinned-edge"
++                   data-col="0"
++                   data-column-key="title"
++                   style="--mdmark-column-head-width: 146px; --mdmark-column-content-width: 122px; --mdmark-auto-width: 146px; left: 0px; right: 0px; --mdmark-column-min-width: 124px;"
++                 >
++                   <span
++                     class="mdmark-th"
++                   >
++                     <button
++                       class="mdmark-sort"
++                       type="button"
++                     >
++                       タイトル
++                     </button>
++                     <span
++                       class="mdmark-th-tools"
++                     >
++                       <button
++                         aria-label="「タイトル」の列をピン止め"
++                         aria-pressed="true"
++                         class="mdmark-pin"
++                         type="button"
++                       />
++                     </span>
++                   </span>
++                   <span
++                     aria-label="「タイトル」の列の幅"
++                     aria-orientation="vertical"
++                     aria-valuemax="366"
++                     aria-valuemin="146"
++                     aria-valuenow="146"
++                     aria-valuetext="146px"
++                     class="mdmark-col-resize"
++                     role="separator"
++                     tabindex="0"
++                   />
++                 </th>
++                 <th
++                   data-col="1"
++                   data-column-key="state"
++                   style="--mdmark-column-head-width: 145px; --mdmark-column-content-width: 119px; --mdmark-auto-width: 145px; --mdmark-column-min-width: 125px;"
++                 >
++                   <span
++                     class="mdmark-th"
++                   >
++                     <button
++                       class="mdmark-sort"
++                       type="button"
++                     >
++                       状態
++                     </button>
++                     <span
++                       class="mdmark-th-tools"
++                     >
++                       <button
++                         aria-controls="mdmark-table-15-drawer-1"
++                         aria-expanded="false"
++                         aria-label="「状態」で絞り込む"
++                         class="mdmark-filter"
++                         type="button"
++                       >
++                         <span
++                           class="mdmark-visually-hidden"
++                         />
++                       </button>
++                       <button
++                         aria-label="「状態」の列をピン止め"
++                         aria-pressed="false"
++                         class="mdmark-pin"
++                         type="button"
++                       />
++                     </span>
++                   </span>
++                   <span
++                     aria-label="「状態」の列の幅"
++                     aria-orientation="vertical"
++                     aria-valuemax="220"
++                     aria-valuemin="145"
++                     aria-valuenow="145"
++                     aria-valuetext="145px"
++                     class="mdmark-col-resize"
++                     role="separator"
++                     tabindex="0"
++                   />
++                 </th>
++                 <th
++                   data-col="2"
++                   data-column-key="owner"
++                   style="--mdmark-column-head-width: 119px; --mdmark-column-content-width: 95px; --mdmark-auto-width: 119px; --mdmark-column-min-width: 125px;"
++                 >
++                   <span
++                     class="mdmark-th"
++                   >
++                     <button
++                       class="mdmark-sort"
++                       type="button"
++                     >
++                       担当
++                     </button>
++                     <span
++                       class="mdmark-th-tools"
++                     >
++                       <button
++                         aria-label="「担当」の列をピン止め"
++                         aria-pressed="false"
++                         class="mdmark-pin"
++                         type="button"
++                       />
++                     </span>
++                   </span>
++                   <span
++                     aria-label="「担当」の列の幅"
++                     aria-orientation="vertical"
++                     aria-valuemax="220"
++                     aria-valuemin="119"
++                     aria-valuenow="119"
++                     aria-valuetext="119px"
++                     class="mdmark-col-resize"
++                     role="separator"
++                     tabindex="0"
++                   />
++                 </th>
++                 <th
++                   data-col="3"
++                   data-column-key="updated"
++                   style="--mdmark-column-head-width: 133px; --mdmark-column-content-width: 110px; --mdmark-auto-width: 133px; --mdmark-column-min-width: 125px;"
++                 >
++                   <span
++                     class="mdmark-th"
++                   >
++                     <button
++                       class="mdmark-sort"
++                       type="button"
++                     >
++                       更新日
++                     </button>
++                     <span
++                       class="mdmark-th-tools"
++                     >
++                       <button
++                         aria-label="「更新日」の列をピン止め"
++                         aria-pressed="false"
++                         class="mdmark-pin"
++                         type="button"
++                       />
++                     </span>
++                   </span>
++                   <span
++                     aria-label="「更新日」の列の幅"
++                     aria-orientation="vertical"
++                     aria-valuemax="220"
++                     aria-valuemin="133"
++                     aria-valuenow="133"
++                     aria-valuetext="133px"
++                     class="mdmark-col-resize"
++                     role="separator"
++                     tabindex="0"
++                   />
++                 </th>
++               </tr>
++             </thead>
++             <tbody>
+                <tr
+                  class="mdmark-row-pressable"
++                 data-key="T-1"
++                 tabindex="0"
++               >
++                 <td
++                   class="is-pinned-col is-pinned-edge"
++                   data-col="0"
++                   data-label="タイトル"
++                   style="left: 0px; right: 0px;"
++                 >
++                   設計
++                 </td>
++                 <td
++                   data-col="1"
++                   data-label="状態"
++                 >
++                   未着手
++                 </td>
++                 <td
++                   class="mdmark-cell-editable"
++                   data-col="2"
++                   data-label="担当"
++                 >
++                   佐藤
++                 </td>
++                 <td
++                   data-col="3"
++                   data-label="更新日"
++                 >
++                   2026-11-20
++                 </td>
++               </tr>
++               <tr
++                 class="mdmark-row-pressable"
++                 data-key="T-2"
++                 tabindex="-1"
++               >
++                 <td
++                   class="is-pinned-col is-pinned-edge"
++                   data-col="0"
++                   data-label="タイトル"
++                   style="left: 0px; right: 0px;"
++                 >
++                   列の幅
++                 </td>
++                 <td
++                   data-col="1"
++                   data-label="状態"
++                 >
++                   進行中
++                 </td>
++                 <td
++                   class="mdmark-cell-editable"
++                   data-col="2"
++                   data-label="担当"
++                 >
++                   鈴木
++                 </td>
++                 <td
++                   data-col="3"
++                   data-label="更新日"
++                 >
++                   2026-11-22
++                 </td>
++               </tr>
++               <tr
++                 class="mdmark-row-pressable"
++                 data-key="T-3"
++                 tabindex="-1"
++               >
++                 <td
++                   class="is-pinned-col is-pinned-edge"
++                   data-col="0"
++                   data-label="タイトル"
++                   style="left: 0px; right: 0px;"
++                 >
++                   並べ替え
++                 </td>
++                 <td
++                   data-col="1"
++                   data-label="状態"
++                 >
++                   進行中
++                 </td>
++                 <td
++                   class="mdmark-cell-editable"
++                   data-col="2"
++                   data-label="担当"
++                 >
++                   佐藤
++                 </td>
++                 <td
++                   data-col="3"
++                   data-label="更新日"
++                 >
++                   2026-11-18
++                 </td>
++               </tr>
++               <tr
++                 class="mdmark-row-pressable"
+                  data-key="T-4"
+                  tabindex="-1"
+                >
+                  <td
+                    class="is-pinned-col is-pinned-edge"
+@@ -29,5 +319,122 @@
+                    data-label="更新日"
+                  >
+                    2026-11-15
+                  </td>
+                </tr>
++               <tr
++                 class="mdmark-row-pressable"
++                 data-key="T-5"
++                 tabindex="-1"
++               >
++                 <td
++                   class="is-pinned-col is-pinned-edge"
++                   data-col="0"
++                   data-label="タイトル"
++                   style="left: 0px; right: 0px;"
++                 >
++                   行を押す
++                 </td>
++                 <td
++                   data-col="1"
++                   data-label="状態"
++                 >
++                   未着手
++                 </td>
++                 <td
++                   class="mdmark-cell-editable"
++                   data-col="2"
++                   data-label="担当"
++                 >
++                   鈴木
++                 </td>
++                 <td
++                   data-col="3"
++                   data-label="更新日"
++                 >
++                   2026-11-21
++                 </td>
++               </tr>
++               <tr
++                 class="mdmark-table-empty"
++                 hidden=""
++               >
++                 <td
++                   colspan="4"
++                 >
++                   一致する行がありません
++                 </td>
++               </tr>
++             </tbody>
++           </table>
++         </div>
++         <div
++           aria-label="「状態」で絞り込む"
++           class="mdmark-filter-drawer"
++           data-column="1"
++           data-filter-kind="select"
++           hidden=""
++           id="mdmark-table-15-drawer-1"
++           role="dialog"
++         >
++           <p
++             class="mdmark-filter-title"
++           >
++             「状態」で絞り込む
++           </p>
++           <label
++             class="mdmark-filter-field"
++           >
++             候補を検索
++             <input
++               class="mdmark-filter-search"
++               type="search"
++             />
++           </label>
++           <ul
++             class="mdmark-filter-options"
++           >
++             <li>
++               <label>
++                 <input
++                   type="checkbox"
++                   value="未着手"
++                 />
++                 未着手
++               </label>
++             </li>
++             <li>
++               <label>
++                 <input
++                   type="checkbox"
++                   value="進行中"
++                 />
++                 進行中
++               </label>
++             </li>
++             <li>
++               <label>
++                 <input
++                   type="checkbox"
++                   value="完了"
++                 />
++                 完了
++               </label>
++             </li>
++           </ul>
++           <p
++             class="mdmark-filter-none"
++             hidden=""
++           >
++             一致する候補がありません
++           </p>
++           <button
++             class="mdmark-filter-clear"
++             type="button"
++           >
++             絞り込みを解除
++           </button>
++         </div>
++       </div>
++     </div>
++   </mdmark-table>
++ </body>
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:566:19
+    564|   element.focusRow?.("X");
+    565|   // 検証
+    566|   expect(focused).toBe(element.querySelector('tr[data-key="T-4"]'));
+       |                   ^
+    567|   expect(document.activeElement).toBe(focused);
+    568| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_attach_table_rows_when_add_input
+Error: 入力行の .mdmark-table-add-key がありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_attach_table_rows_when_add_input.png
+
+ ❯ addInputPart tests/unit/src/table/mdmark-table.interact.browser.test.ts:347:11
+    345|   const element = root.querySelector<T>(`.mdmark-table-add-input ${sel…
+    346|   if (!element) {
+    347|     throw new Error(`入力行の ${selector} がありません`);
+       |           ^
+    348|   }
+    349|   return element;
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:381:15
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_attach_table_rows_when_add_input_cancelled
+Error: 入力行の [data-add-action="cancel"] がありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_attach_table_rows_when_add_input_cancelled.png
+
+ ❯ addInputPart tests/unit/src/table/mdmark-table.interact.browser.test.ts:347:11
+    345|   const element = root.querySelector<T>(`.mdmark-table-add-input ${sel…
+    346|   if (!element) {
+    347|     throw new Error(`入力行の ${selector} がありません`);
+       |           ^
+    348|   }
+    349|   return element;
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:422:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_attach_table_rows_when_row_locked
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_attach_table_rows_when_row_locked.png
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:477:31
+    475|   press(row ?? root, "F2");
+    476|   // 検証
+    477|   expect(handlers.onRowClick).toHaveBeenCalledTimes(1);
+       |                               ^
+    478|   expect(handlers.onRowClick).toHaveBeenCalledWith("R2");
+    479|   expect(root.querySelector("td input")).toBeNull();
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_focus_row_by_key
+TypeError: focusRowByKey is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_focus_row_by_key.png
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:522:17
+    520|   detachers.push(attachTableRows(wrapper, createHandlers()));
+    521|   // 実行
+    522|   const moved = focusRowByKey(wrapper, "T-25");
+       |                 ^
+    523|   // 検証
+    524|   const target = root.querySelector('tr[data-key="T-25"]');
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_focus_row_by_key_when_missing
+TypeError: focusRowByKey is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_focus_row_by_key_when_missing.png
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:548:20
+    546|   const tabIndexes = bodyRows(root).map((row) => row.tabIndex);
+    547|   // 実行
+    548|   const results = [focusRowByKey(wrapper, "X"), focusRowByKey(wrapper,…
+       |                    ^
+    549|   // 検証
+    550|   expect(results).toEqual([false, false]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_pin_hidden
+AssertionError: expected [ '119px', '120px', '120px' ] to deeply equal [ '95px', '96px', '96px' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_pin_hidden.png
+
+- Expected
++ Received
+
+  [
+-   "95px",
+-   "96px",
+-   "96px",
++   "119px",
++   "120px",
++   "120px",
+  ]
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:741:36
+    739|   await nextFrames();
+    740|   // 検証
+    741|   expect(headCells.map(headWidth)).toEqual(before);
+       |                                    ^
+    742|   expect(onDecided.mock.calls.length).toBe(decided);
+    743|   expectHeadToolsFit(headCells);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_decided
+AssertionError: expected [ 'decided' ] to have a length of +0 but got 1
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_decided.png
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2635:20
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2435:14
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:871:54
+    869|   showPins(root);
+    870|   await nextFrames();
+    871|   expect(calls.filter((call) => call === "decided")).toHaveLength(0);
+       |                                                      ^
+    872| });
+    873|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_input_cells
+AssertionError: expected 429 to be less than or equal to 144
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_measure_columns_when_input_cells.png
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:931:19
+    929|   const longest = columns.find((column) => column.column === 2)?.longe…
+    930|   expect(longest).toBeGreaterThanOrEqual(Math.floor(expected) - 1);
+    931|   expect(longest).toBeLessThanOrEqual(Math.ceil(expected) + 1);
+       |                   ^
+    932|   expect(longest).toBeLessThan(400);
+    933| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/table-width.interact.browser.test.ts > test_measure_columns_when_pin_hidden
+AssertionError: expected [ 95, 96, 96 ] to deeply equal [ 119, 120, 120 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_measure_columns_when_pin_hidden.png
+
+- Expected
++ Received
+
+  [
+-   119,
+-   120,
+-   120,
++   95,
++   96,
++   96,
+  ]
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:955:23
+    953|   );
+    954|   // 検証
+    955|   expect(hiddenHeads).toEqual(shownHeads);
+       |                       ^
+    956|   expect(
+    957|     [...hiddenRoot.querySelectorAll<HTMLElement>(".mdmark-pin")].every(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_array_column_filtered
+Error: ボタンが無い: .mdmark-filter-match [data-match="all"]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_array_column_filtered.png
+
+ ❯ findButton tests/unit/src/table/table.interact.browser.test.ts:167:11
+    165|   const button = root.querySelector<HTMLButtonElement>(selector);
+    166|   if (!button) {
+    167|     throw new Error(`ボタンが無い: ${selector}`);
+       |           ^
+    168|   }
+    169|   return button;
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3418:15
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_state_changed
+AssertionError: expected +0 to be 5 // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_state_changed.png
+
+- Expected
++ Received
+
+- 5
++ 0
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3466:27
+    3464|   restoreTableState(wrapper, captureTableState(wrapper));
+    3465|   // 検証
+    3466|   expect(afterOperations).toBe(5);
+       |                           ^
+    3467|   expect(onStateChange).toHaveBeenCalledTimes(5);
+    3468| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state_when_array_column
+Error: ボタンが無い: .mdmark-filter-match [data-match="all"]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_capture_table_state_when_array_column.png
+
+ ❯ findButton tests/unit/src/table/table.interact.browser.test.ts:167:11
+    165|   const button = root.querySelector<HTMLButtonElement>(selector);
+    166|   if (!button) {
+    167|     throw new Error(`ボタンが無い: ${selector}`);
+       |           ^
+    168|   }
+    169|   return button;
+ ❯ filterTagsAll tests/unit/src/table/table.interact.browser.test.ts:3402:3
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3475:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/views/index.browser.test.ts > test_draw_view_when_card_rendered
+AssertionError: expected null not to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_draw_view_when_card_rendered.png
+
+ ❯ tests/unit/src/views/index.browser.test.ts:291:66
+    289|   // 検証
+    290|   for (const key of KEYS) {
+    291|     expect(boardCard(el, key).querySelector("div.app-card")).not.toBeN…
+       |                                                                  ^
+    292|   }
+    293|   expect(boardCard(el, "T2").getAttribute("aria-selected")).toBe("true…
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/views/index.browser.test.ts > test_fill_card_slots
+TypeError: fillCardSlots is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_fill_card_slots.png
+
+ ❯ tests/unit/src/views/index.browser.test.ts:339:3
+    337|   };
+    338|   // 実行
+    339|   fillCardSlots({
+       |   ^
+    340|     view,
+    341|     columns: COLUMNS,
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/views/index.browser.test.ts > test_fill_card_slots_when_failed
+TypeError: fillCardSlots is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_fill_card_slots_when_failed.png
+
+ ❯ tests/unit/src/views/index.browser.test.ts:367:3
+    365|   };
+    366|   // 実行
+    367|   fillCardSlots({
+       |   ^
+    368|     view,
+    369|     columns: COLUMNS,
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/views/index.browser.test.ts > test_select_view_item
+TypeError: selectViewItem is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_select_view_item.png
+
+ ❯ tests/unit/src/views/index.browser.test.ts:409:3
+    407|   const shownBefore = visibleRows(el);
+    408|   // 実行
+    409|   selectViewItem(el, "T3");
+       |   ^
+    410|   // 検証
+    411|   expect(selectedKeys(el).sort()).toEqual(["li:T3", "tr:T3"]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_card_rendered
+AssertionError: expected null not to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_render_now_when_card_rendered.png
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:327:52
+    325|   expect(cards).toHaveLength(3);
+    326|   for (const card of cards) {
+    327|     expect(card.querySelector("div.app-card")).not.toBeNull();
+       |                                                    ^
+    328|   }
+    329|   expect(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_selected_reassigned
+AssertionError: expected [] to deeply equal [ 'T3' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_render_now_when_selected_reassigned.png
+
+- Expected
++ Received
+
+- [
+-   "T3",
+- ]
++ []
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:369:24
+    367|     ...element.querySelectorAll<HTMLElement>('.mdmark-view-table tr[ar…
+    368|   ].map((row) => row.dataset.key);
+    369|   expect(selectedRows).toEqual(["T3"]);
+       |                        ^
+    370|   expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hid…
+    371| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/72]⎯
+
+ FAIL   unit-browser (chromium)  tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_render_card_invalid
+AssertionError: expected '' to contain 'この箇所を表示できません'
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_render_now_when_render_card_invalid.png
+
+- Expected
++ Received
+
+- この箇所を表示できません
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:395:70
+    393|   const selectedNotice = element.querySelector(".mdmark-notice");
+    394|   // 検証
+    395|   expect(element.querySelector(".mdmark-notice")?.textContent ?? "").t…
+       |                                                                      ^
+    396|     "この箇所を表示できません",
+    397|   );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/72]⎯
+
+ FAIL   unit  tests/unit/src/comments/comment-list.part.test.ts > test_render_comment_list
+Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:66:33
+     64| test("test_render_comment_list", async () => {
+     65|   // 準備
+     66|   const { renderCommentList } = await loadCommentList();
+       |                                 ^
+     67|   // 実行
+     68|   const html = renderCommentList({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/72]⎯
+
+ FAIL   unit  tests/unit/src/comments/comment-list.part.test.ts > test_render_comment_list_when_selected
+Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:102:33
+    100| test("test_render_comment_list_when_selected", async () => {
+    101|   // 準備
+    102|   const { renderCommentList } = await loadCommentList();
+       |                                 ^
+    103|   // 実行
+    104|   const some = renderCommentList({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/72]⎯
+
+ FAIL   unit  tests/unit/src/comments/comment-list.part.test.ts > test_render_comment_list_when_editing
+Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:134:33
+    132| test("test_render_comment_list_when_editing", async () => {
+    133|   // 準備
+    134|   const { renderCommentList } = await loadCommentList();
+       |                                 ^
+    135|   // 実行
+    136|   const html = renderCommentList({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/72]⎯
+
+ FAIL   unit  tests/unit/src/comments/comment-list.part.test.ts > test_render_comment_list_when_empty
+Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:158:33
+    156| test("test_render_comment_list_when_empty", async () => {
+    157|   // 準備
+    158|   const { renderCommentList } = await loadCommentList();
+       |                                 ^
+    159|   // 実行
+    160|   const html = renderCommentList({ comments: [], id: "story-comment-li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/72]⎯
+
+ FAIL   unit  tests/unit/src/diagram/diagram.part.test.ts > test_render_diagram_frame_when_raw
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/src/diagram/diagram.part.test.ts:779:72
+    777|   for (const html of [shown, off]) {
+    778|     const tools = outerHtml(html, 'class="mdmark-diagram-tools"');
+    779|     expect(inOrder(tools, ["mdmark-code-raw", "mdmark-diagram-zoom"]))…
+       |                                                                        ^
+    780|   }
+    781|   expect(findTag(shown, "mdmark-code-raw")).toContain('aria-pressed="t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/72]⎯
+
+ FAIL   unit  tests/unit/src/diagram/diagram.part.test.ts > test_render_diagram_frame_when_diff_legend
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/src/diagram/diagram.part.test.ts:815:5
+    813|       "削除したもの",
+    814|     ]),
+    815|   ).toBe(true);
+       |     ^
+    816| });
+    817|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_spec_when_row_options
+AssertionError: expected { path: 'rows[0].values.tags', …(1) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "path": "rows[0].values.tags",
+  "reason": " に文字列・有限の数値・`null` のどれかを指定してください。",
+}
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:295:17
+    293|   const issue = checkTableSpec(rowOptionsSpec());
+    294|   // 検証
+    295|   expect(issue).toBeUndefined();
+       |                 ^
+    296| });
+    297|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_spec_when_row_options_invalid
+AssertionError: expected [ 'rows[0].values.tags', …(2) ] to deeply equal [ 'rows[1].editable', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "rows[1].editable",
+    "rows[0].values.tags",
+-   "features.add.validateKey",
++   "rows[0].values.tags",
++   "rows[0].values.tags",
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:313:17
+    311|   );
+    312|   // 検証
+    313|   expect(paths).toEqual([
+       |                 ^
+    314|     "rows[1].editable",
+    315|     "rows[0].values.tags",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_to_table_options_when_row_options
+AssertionError: expected undefined to deeply equal [ 4 ]
+
+- Expected:
+[
+  4,
+]
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:344:32
+    342|   const options = toTableOptions(spec);
+    343|   // 検証
+    344|   expect(options.arrayColumns).toEqual([4]);
+       |                                ^
+    345|   expect(options.editable).not.toContain(4);
+    346|   expect(options.filters).toContainEqual({ column: 4, kind: "select", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_state
+TypeError: checkTableState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:372:17
+    370|   };
+    371|   // 実行
+    372|   const issue = checkTableState(state);
+       |                 ^
+    373|   // 検証
+    374|   expect(issue).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_state_when_invalid
+TypeError: checkTableState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:383:5
+    381|   // 実行
+    382|   const paths = [
+    383|     checkTableState({ sort: { key: "title", direction: "up" } })?.path,
+       |     ^
+    384|     checkTableState({ widths: { title: 0 } })?.path,
+    385|   ];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_to_internal_state
+TypeError: toInternalState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:413:17
+    411|   const { toInternalState } = await loadLogic();
+    412|   // 実行
+    413|   const state = toInternalState({
+       |                 ^
+    414|     state: publicState(),
+    415|     columns: stateColumns(),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_to_public_state
+TypeError: toInternalState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:432:20
+    430|   // 準備
+    431|   const { toInternalState, toPublicState } = await loadLogic();
+    432|   const internal = toInternalState({
+       |                    ^
+    433|     state: publicState(),
+    434|     columns: stateColumns(),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_check_new_row_key
+TypeError: checkNewRowKey is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:466:19
+    464|   const { checkNewRowKey } = await loadLogic();
+    465|   // 実行
+    466|   const message = checkNewRowKey({
+       |                   ^
+    467|     key: "T-6",
+    468|     values: { title: "追加" },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_check_new_row_key_when_invalid
+TypeError: checkNewRowKey is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:482:5
+    480|   // 実行
+    481|   const messages = ["", "T-3", "X-1"].map((key) =>
+    482|     checkNewRowKey({ key, values: {}, rows: keyedRows(), validateKey }…
+       |     ^
+    483|   );
+    484|   // 検証
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:481:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/72]⎯
+
+ FAIL   unit  tests/unit/src/table/mdmark-table.logic.test.ts > test_cell_html
+TypeError: cellHtml is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:497:18
+    495|   const { cellHtml } = await loadLogic();
+    496|   // 実行
+    497|   const htmls = [cellHtml(["設計", "<b>"]), cellHtml([]), cellHtml("<i>"…
+       |                  ^
+    498|   // 検証
+    499|   expect(htmls).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/72]⎯
+
+ FAIL   unit  tests/unit/src/table/table.part.test.ts > test_render_table_when_row_options
+AssertionError: expected '<tr data-key="t-3" class="mdmark-row-…' to contain 'is-withdrawn'
+
+Expected: "is-withdrawn"
+Received: "<tr data-key="t-3" class="mdmark-row-pressable" tabindex="-1">"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1527:46
+    1525|   const selected = bodyRowsOf(renderTable(selectedArgs));
+    1526|   // 検証
+    1527|   expect(rows[2]?.match(/<tr\b[^>]*>/)?.[0]).toContain("is-withdrawn");
+       |                                              ^
+    1528|   expect(cellTagOf(rows[3] ?? "", 2)).toContain("is-dirty");
+    1529|   expect(cellTagOf(rows[1] ?? "", 2)).not.toContain("mdmark-cell-edita…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/72]⎯
+
+ FAIL   unit  tests/unit/src/table/table.part.test.ts > test_render_table_when_array_columns
+AssertionError: expected '<div class="mdmark-table" data-kind="…' to contain 'data-array-columns="4"'
+
+Expected: "data-array-columns="4""
+Received: "<div class="mdmark-table" data-kind="data" data-features="sort pin filter" data-filter="4:select">"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1561:49
+    1559|   const html = renderTable(args);
+    1560|   // 検証
+    1561|   expect(findTag(html, 'class="mdmark-table"')).toContain('data-array-…
+       |                                                 ^
+    1562|   const match = outerHtml(html, "mdmark-filter-match");
+    1563|   expect(findTag(match, 'data-match="all"')).toContain('aria-pressed="…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/72]⎯
+
+ FAIL   unit  tests/unit/src/table/table.part.test.ts > test_render_table_when_add_input
+AssertionError: expected '<div class="mdmark-table" data-kind="…' to contain 'class="mdmark-table-add-input"'
+
+Expected: "class="mdmark-table-add-input""
+Received: "<div class="mdmark-table" data-kind="data" data-features="sort pin filter"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="表"><thead><tr><th><span class="mdmark-th"><button class="mdmark-sort" type="button">タイトル</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「タイトル」の列をピン止め" aria-pressed="false" hidden></button></span></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">状態</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「状態」の列をピン止め" aria-pressed="false" hidden></button></span></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">担当</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「担当」の列をピン止め" aria-pressed="false" hidden></button></span></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">更新日</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「更新日」の列をピン止め" aria-pressed="false" hidden></button></span></span></th></tr></thead><tbody><tr data-key="t-1"><td data-label="タイトル">設計</td><td data-label="状態">未着手</td><td data-label="担当">佐藤</td><td data-label="更新日">2026-11-20</td></tr><tr data-key="t-2"><td data-label="タイトル">実装</td><td data-label="状態">進行中</td><td data-label="担当">鈴木</td><td data-label="更新日">2026-11-22</td></tr><tr class="mdmark-table-empty" hidden><td colspan="4">一致する行がありません</td></tr></tbody></table></div><div class="mdmark-table-add"><button class="mdmark-table-add-button" type="button"><svg class="mdmark-diagram-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>行追加</button></div></div>"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1590:16
+    1588|   const html = renderTable(args);
+    1589|   // 検証
+    1590|   expect(html).toContain('class="mdmark-table-add-input"');
+       |                ^
+    1591|   expect(html).not.toContain('class="mdmark-table-add-button"');
+    1592| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/72]⎯
+
+ FAIL   unit  tests/unit/src/table/table.part.test.ts > test_render_add_input
+TypeError: renderAddInput is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:1599:16
+    1597|   const { renderAddInput } = await loadTable();
+    1598|   // 実行
+    1599|   const html = renderAddInput(addInputArgs("t-6", ""));
+       |                ^
+    1600|   // 検証
+    1601|   const labels = (html.match(/<label\b[\s\S]*?<\/label>/g) ?? []).map(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/72]⎯
+
+ FAIL   unit  tests/unit/src/table/table.part.test.ts > test_render_add_input_when_error
+TypeError: renderAddInput is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:1617:16
+    1615|     "行のキー <b>t-2</b> は既にあるため追加できませんでした。別のキーを入力してください。";
+    1616|   // 実行
+    1617|   const html = renderAddInput(addInputArgs("t-2", error));
+       |                ^
+    1618|   // 検証
+    1619|   const key = findTag(html, 'class="mdmark-table-add-key"');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/72]⎯
+
+ FAIL   unit  tests/unit/src/table/table.part.test.ts > test_render_filter_match
+TypeError: renderFilterMatch is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:1632:16
+    1630|   const { renderFilterMatch } = await loadTable();
+    1631|   // 実行
+    1632|   const html = renderFilterMatch({ label: "タグ", match: "all" });
+       |                ^
+    1633|   // 検証
+    1634|   expect(findTag(html, 'class="mdmark-filter-match"')).toContain(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/72]⎯
+
+ FAIL   unit  tests/unit/src/views/view.part.test.ts > test_render_view_when_selected
+AssertionError: expected [] to deeply equal [ 'li:T2', 'tr:T2' ]
+
+- Expected
++ Received
+
+- [
+-   "li:T2",
+-   "tr:T2",
+- ]
++ []
+
+ ❯ tests/unit/src/views/view.part.test.ts:171:37
+    169|   } as Parameters<typeof renderView>[0]);
+    170|   // 検証
+    171|   expect(selectedKeys(html).sort()).toEqual(["li:T2", "tr:T2"]);
+       |                                     ^
+    172| });
+    173|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/72]⎯
+
+ FAIL   unit  tests/unit/src/views/view.part.test.ts > test_render_view_board_when_card_slots
+AssertionError: expected '<p class="mdmark-view-card-title">設計<…' to match /^<div class="mdmark-view-card-bo…/div>$
+
+- Expected:
+/^<div class="mdmark-view-card-body" data-key="T\d"><\/div>$/
+
++ Received:
+"<p class=\"mdmark-view-card-title\">設計</p><dl class=\"mdmark-view-fields\"><div><dt>担当</dt><dd>佐藤</dd></div></dl>"
+
+ ❯ tests/unit/src/views/view.part.test.ts:212:19
+    210|   for (const card of cards) {
+    211|     const inner = card.replace(/^<li\b[^>]*>/, "").replace(/<\/li>$/, …
+    212|     expect(inner).toMatch(
+       |                   ^
+    213|       /^<div class="mdmark-view-card-body" data-key="T\d"><\/div>$/,
+    214|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/72]⎯
+
+
+ Test Files  16 failed | 335 passed (351)
+      Tests  72 failed | 3005 passed (3077)
+   Start at  11:02:13
+   Duration  90.43s (worker 91%, tests 7%, import 2%)
+
+
+##[error]AssertionError: expected undefined to be 'true' // Object.is equality
+
+- Expected:
+"true"
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/diagram/diagram.interact.browser.test.ts:677:19
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/src/diagram/diagram.interact.browser.test.ts:719:49
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected undefined to be 'removed' // Object.is equality
+
+- Expected:
+"removed"
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/map/index.browser.test.ts:434:5
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected null not to be null
+ ❯ tests/unit/src/map/index.browser.test.ts:456:23
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected null not to be null
+ ❯ tests/unit/src/map/index.browser.test.ts:476:79
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]TypeError: diffMapSources is not a function
+ ❯ tests/unit/src/map/index.browser.test.ts:485:18
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]TypeError: diffMapSources is not a function
+ ❯ tests/unit/src/map/index.browser.test.ts:506:5
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2635:20
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2435:14
+ ❯ tests/unit/src/map/mdmark-map.element.browser.test.ts:252:17
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected null not to be null
+ ❯ vi.waitFor.timeout tests/unit/src/map/mdmark-map.element.browser.test.ts:278:15
+ ❯ checkCallback node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:6076:20
+
+
+
+##[error]AssertionError: expected [ 'R1', 'R2', 'R3', 'R4', 'R5' ] to deeply equal [ 'R2', 'R3' ]
+
+- Expected
++ Received
+
+  [
++   "R1",
+    "R2",
+    "R3",
++   "R4",
++   "R5",
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:446:30
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]Error: 行のキーの入力欄がありません
+ ❯ submitKey tests/unit/src/table/mdmark-table.element.browser.test.ts:475:11
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:506:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]Error: 行のキーの入力欄がありません
+ ❯ submitKey tests/unit/src/table/mdmark-table.element.browser.test.ts:475:11
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:544:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected <body>…(1)</body> to be <tr data-key="T-4" …(2)>…(4)</tr> // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,7 +1,297 @@
++ <body>
++   
++   
++
++
++   <mdmark-table>
++     <div
++       class="mdmark"
++     >
++       <div
++         class="mdmark-table"
++         data-features="sort pin filter resize"
++         data-filter="1:select"
++         data-kind="data"
++         data-pin="0"
++       >
++         <div
++           class="mdmark-table-scroll"
++           data-mdmark-sticky="timeline"
++         >
++           <table
++             aria-label="表"
++             data-auto-width=""
++             style="--mdmark-auto-table-width: 543px; --mdmark-sticky-head-start: 1px; --mdmark-sticky-head-max: 193.90625px;"
++             tabindex="0"
++           >
++             <thead>
++               <tr>
++                 <th
++                   class="is-pinned-col is-pinned-edge"
++                   data-col="0"
++                   data-column-key="title"
++                   style="--mdmark-column-head-width: 146px; --mdmark-column-content-width: 122px; --mdmark-auto-width: 146px; left: 0px; right: 0px; --mdmark-column-min-width: 124px;"
++                 >
++                   <span
++                     class="mdmark-th"
++                   >
++                     <button
++                       class="mdmark-sort"
++                       type="button"
++                     >
++                       タイトル
++                     </button>
++                     <span
++                       class="mdmark-th-tools"
++                     >
++                       <button
++                         aria-label="「タイトル」の列をピン止め"
++                         aria-pressed="true"
++                         class="mdmark-pin"
++                         type="button"
++                       />
++                     </span>
++                   </span>
++                   <span
++                     aria-label="「タイトル」の列の幅"
++                     aria-orientation="vertical"
++                     aria-valuemax="366"
++                     aria-valuemin="146"
++                     aria-valuenow="146"
++                     aria-valuetext="146px"
++                     class="mdmark-col-resize"
++                     role="separator"
++                     tabindex="0"
++                   />
++                 </th>
++                 <th
++                   data-col="1"
++                   data-column-key="state"
++                   style="--mdmark-column-head-width: 145px; --mdmark-column-content-width: 119px; --mdmark-auto-width: 145px; --mdmark-column-min-width: 125px;"
++                 >
++                   <span
++                     class="mdmark-th"
++                   >
++                     <button
++                       class="mdmark-sort"
++                       type="button"
++                     >
++                       状態
++                     </button>
++                     <span
++                       class="mdmark-th-tools"
++                     >
++                       <button
++                         aria-controls="mdmark-table-15-drawer-1"
++                         aria-expanded="false"
++                         aria-label="「状態」で絞り込む"
++                         class="mdmark-filter"
++                         type="button"
++                       >
++                         <span
++                           class="mdmark-visually-hidden"
++                         />
++                       </button>
++                       <button
++                         aria-label="「状態」の列をピン止め"
++                         aria-pressed="false"
++                         class="mdmark-pin"
++                         type="button"
++                       />
++                     </span>
++                   </span>
++                   <span
++                     aria-label="「状態」の列の幅"
++                     aria-orientation="vertical"
++                     aria-valuemax="220"
++                     aria-valuemin="145"
++                     aria-valuenow="145"
++                     aria-valuetext="145px"
++                     class="mdmark-col-resize"
+
+##[error]Error: 入力行の .mdmark-table-add-key がありません
+ ❯ addInputPart tests/unit/src/table/mdmark-table.interact.browser.test.ts:347:11
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:381:15
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]Error: 入力行の [data-add-action="cancel"] がありません
+ ❯ addInputPart tests/unit/src/table/mdmark-table.interact.browser.test.ts:347:11
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:422:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:477:31
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]TypeError: focusRowByKey is not a function
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:522:17
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]TypeError: focusRowByKey is not a function
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:548:20
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected [ '119px', '120px', '120px' ] to deeply equal [ '95px', '96px', '96px' ]
+
+- Expected
++ Received
+
+  [
+-   "95px",
+-   "96px",
+-   "96px",
++   "119px",
++   "120px",
++   "120px",
+  ]
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:741:36
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected [ 'decided' ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2635:20
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=c1eeb056:2435:14
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:871:54
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected 429 to be less than or equal to 144
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:931:19
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected [ 95, 96, 96 ] to deeply equal [ 119, 120, 120 ]
+
+- Expected
++ Received
+
+  [
+-   119,
+-   120,
+-   120,
++   95,
++   96,
++   96,
+  ]
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:955:23
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]Error: ボタンが無い: .mdmark-filter-match [data-match="all"]
+ ❯ findButton tests/unit/src/table/table.interact.browser.test.ts:167:11
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3418:15
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected +0 to be 5 // Object.is equality
+
+- Expected
++ Received
+
+- 5
++ 0
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3466:27
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]Error: ボタンが無い: .mdmark-filter-match [data-match="all"]
+ ❯ findButton tests/unit/src/table/table.interact.browser.test.ts:167:11
+ ❯ filterTagsAll tests/unit/src/table/table.interact.browser.test.ts:3402:3
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3475:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected null not to be null
+ ❯ tests/unit/src/views/index.browser.test.ts:291:66
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]TypeError: fillCardSlots is not a function
+ ❯ tests/unit/src/views/index.browser.test.ts:339:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]TypeError: fillCardSlots is not a function
+ ❯ tests/unit/src/views/index.browser.test.ts:367:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]TypeError: selectViewItem is not a function
+ ❯ tests/unit/src/views/index.browser.test.ts:409:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected null not to be null
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:327:52
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected [] to deeply equal [ 'T3' ]
+
+- Expected
++ Received
+
+- [
+-   "T3",
+- ]
++ []
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:369:24
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]AssertionError: expected '' to contain 'この箇所を表示できません'
+
+- Expected
++ Received
+
+- この箇所を表示できません
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:395:70
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=c1eeb056:5230:20
+
+
+
+##[error]Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:66:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+
+
+##[error]Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:102:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+
+
+##[error]Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:134:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+
+
+##[error]Error: Cannot find module 'file:///home/runner/work/mdmark/mdmark/src/comments/comment-list.part.ts' imported from /home/runner/work/mdmark/mdmark/tests/unit/src/comments/comment-list.part.test.ts
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:158:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+
+
+##[error]AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/src/diagram/diagram.part.test.ts:779:72
+
+
+
+##[error]AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/src/diagram/diagram.part.test.ts:815:5
+
+
+
+##[error]AssertionError: expected { path: 'rows[0].values.tags', …(1) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "path": "rows[0].values.tags",
+  "reason": " に文字列・有限の数値・`null` のどれかを指定してください。",
+}
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:295:17
+
+
+
+##[error]AssertionError: expected [ 'rows[0].values.tags', …(2) ] to deeply equal [ 'rows[1].editable', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "rows[1].editable",
+    "rows[0].values.tags",
+-   "features.add.validateKey",
++   "rows[0].values.tags",
++   "rows[0].values.tags",
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:313:17
+
+
+
+##[error]AssertionError: expected undefined to deeply equal [ 4 ]
+
+- Expected:
+[
+  4,
+]
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:344:32
+
+
+
+##[error]TypeError: checkTableState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:372:17
+
+
+
+##[error]TypeError: checkTableState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:383:5
+
+
+
+##[error]TypeError: toInternalState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:413:17
+
+
+
+##[error]TypeError: toInternalState is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:432:20
+
+
+
+##[error]TypeError: checkNewRowKey is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:466:19
+
+
+
+##[error]TypeError: checkNewRowKey is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:482:5
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:481:39
+
+
+
+##[error]TypeError: cellHtml is not a function
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:497:18
+
+
+
+##[error]AssertionError: expected '<tr data-key="t-3" class="mdmark-row-…' to contain 'is-withdrawn'
+
+Expected: "is-withdrawn"
+Received: "<tr data-key="t-3" class="mdmark-row-pressable" tabindex="-1">"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1527:46
+
+
+
+##[error]AssertionError: expected '<div class="mdmark-table" data-kind="…' to contain 'data-array-columns="4"'
+
+Expected: "data-array-columns="4""
+Received: "<div class="mdmark-table" data-kind="data" data-features="sort pin filter" data-filter="4:select">"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1561:49
+
+
+
+##[error]AssertionError: expected '<div class="mdmark-table" data-kind="…' to contain 'class="mdmark-table-add-input"'
+
+Expected: "class="mdmark-table-add-input""
+Received: "<div class="mdmark-table" data-kind="data" data-features="sort pin filter"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="表"><thead><tr><th><span class="mdmark-th"><button class="mdmark-sort" type="button">タイトル</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「タイトル」の列をピン止め" aria-pressed="false" hidden></button></span></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">状態</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「状態」の列をピン止め" aria-pressed="false" hidden></button></span></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">担当</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「担当」の列をピン止め" aria-pressed="false" hidden></button></span></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">更新日</button><span class="mdmark-th-tools"><button class="mdmark-pin" type="button" aria-label="「更新日」の列をピン止め" aria-pressed="false" hidden></button></span></span></th></tr></thead><tbody><tr data-key="t-1"><td data-label="タイトル">設計</td><td data-label="状態">未着手</td><td data-label="担当">佐藤</td><td data-label="更新日">2026-11-20</td></tr><tr data-key="t-2"><td data-label="タイトル">実装</td><td data-label="状態">進行中</td><td data-label="担当">鈴木</td><td data-label="更新日">2026-11-22</td></tr><tr class="mdmark-table-empty" hidden><td colspan="4">一致する行がありません</td></tr></tbody></table></div><div class="mdmark-table-add"><button class="mdmark-table-add-button" type="button"><svg class="mdmark-diagram-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>行追加</button></div></div>"
+
+ ❯ tests/unit/src/table/table.part.test.ts:1590:16
+
+
+
+##[error]TypeError: renderAddInput is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:1599:16
+
+
+
+##[error]TypeError: renderAddInput is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:1617:16
+
+
+
+##[error]TypeError: renderFilterMatch is not a function
+ ❯ tests/unit/src/table/table.part.test.ts:1632:16
+
+
+
+##[error]AssertionError: expected [] to deeply equal [ 'li:T2', 'tr:T2' ]
+
+- Expected
++ Received
+
+- [
+-   "li:T2",
+-   "tr:T2",
+- ]
++ []
+
+ ❯ tests/unit/src/views/view.part.test.ts:171:37
+
+
+
+##[error]AssertionError: expected '<p class="mdmark-view-card-title">設計<…' to match /^<div class="mdmark-view-card-bo…/div>$
+
+- Expected:
+/^<div class="mdmark-view-card-body" data-key="T\d"><\/div>$/
+
++ Received:
+"<p class=\"mdmark-view-card-title\">設計</p><dl class=\"mdmark-view-fields\"><div><dt>担当</dt><dd>佐藤</dd></div></dl>"
+
+ ❯ tests/unit/src/views/view.part.test.ts:212:19
+
+
+##[error]Process completed with exit code 1.
