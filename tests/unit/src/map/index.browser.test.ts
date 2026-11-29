@@ -428,7 +428,7 @@ test("test_attach_map_when_before_given", async () => {
   const root = await attachWithHooks(
     mapRange({
       mermaid: DIFF_SOURCE,
-      data: '{"version": 1, "changes": {"cache": "changed"}}',
+      data: '{"version": 1, "changes": {"cache": {"type": "changed"}}}',
     }),
     { before: DIFF_BEFORE },
   );
