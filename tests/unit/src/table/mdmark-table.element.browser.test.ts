@@ -460,7 +460,10 @@ function createKeyedTable(
 ): TableElement {
   const element = createTable();
   element.columns = columns();
-  element.rows = rows().map((row, index) => ({ ...row, key: `T-${index + 1}` }));
+  element.rows = rows().map((row, index) => ({
+    ...row,
+    key: `T-${index + 1}`,
+  }));
   element.features = { add: { keyTitle: "行のキー", validateKey } };
   return element;
 }
@@ -468,16 +471,22 @@ function createKeyedTable(
 /** 入力行を開き、行のキーを入れて「追加」を押す */
 function submitKey(element: HTMLElement, key: string): void {
   if (!element.querySelector(".mdmark-table-add-input")) {
-    element.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
+    element
+      .querySelector<HTMLButtonElement>(".mdmark-table-add-button")
+      ?.click();
   }
-  const input = element.querySelector<HTMLInputElement>(".mdmark-table-add-key");
+  const input = element.querySelector<HTMLInputElement>(
+    ".mdmark-table-add-key",
+  );
   if (!input) {
     throw new Error("行のキーの入力欄がありません");
   }
   input.value = key;
   input.dispatchEvent(new Event("input", { bubbles: true }));
   element
-    .querySelector<HTMLButtonElement>('.mdmark-table-add-input [data-add-action="submit"]')
+    .querySelector<HTMLButtonElement>(
+      '.mdmark-table-add-input [data-add-action="submit"]',
+    )
     ?.click();
 }
 
@@ -522,7 +531,9 @@ test("test_render_now_when_row_added_with_key", async () => {
   expect(element.querySelector(".mdmark-table-add-input")).not.toBeNull();
   // 実行・検証: 取り消されない
   element
-    .querySelector<HTMLButtonElement>('.mdmark-table-add-input [data-add-action="submit"]')
+    .querySelector<HTMLButtonElement>(
+      '.mdmark-table-add-input [data-add-action="submit"]',
+    )
     ?.click();
   expect(details).toHaveLength(2);
   expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
@@ -556,7 +567,10 @@ test("test_focus_row", async () => {
   await loadElement();
   const element = createTable() as StatefulTable;
   element.columns = columns();
-  element.rows = rows().map((row, index) => ({ ...row, key: `T-${index + 1}` }));
+  element.rows = rows().map((row, index) => ({
+    ...row,
+    key: `T-${index + 1}`,
+  }));
   await flush();
   // 実行
   element.focusRow?.("T-4");

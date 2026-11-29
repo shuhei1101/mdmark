@@ -265,7 +265,10 @@ test(
     // 準備
     await loadElement();
     const { setPartModuleLoader } = await loadPartModules();
-    setPartModuleLoader("mermaid", () => import(/* @vite-ignore */ MERMAID_URL));
+    setPartModuleLoader(
+      "mermaid",
+      () => import(/* @vite-ignore */ MERMAID_URL),
+    );
     const element = createMap();
     // 実行
     element.source = 'pie\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
@@ -274,7 +277,9 @@ test(
     await vi.waitFor(
       () =>
         expect(
-          element.querySelector('figure.mdmark-diagram[data-diagram="mermaid"]'),
+          element.querySelector(
+            'figure.mdmark-diagram[data-diagram="mermaid"]',
+          ),
         ).not.toBeNull(),
       { timeout: MERMAID_WAIT_MS },
     );
@@ -300,7 +305,9 @@ test("test_render_now_when_options_invalid", async () => {
     notices.push(element.querySelector(".mdmark-notice")?.innerHTML ?? "");
   }
   // 検証
-  expect(notices.every((html) => html.includes("この図を表示できません"))).toBe(true);
+  expect(notices.every((html) => html.includes("この図を表示できません"))).toBe(
+    true,
+  );
   expect(notices[0]).toContain("<code>options.raw</code>");
   expect(notices[1]).toContain("<code>options.unsupported</code>");
 });

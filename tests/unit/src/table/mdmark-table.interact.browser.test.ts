@@ -341,7 +341,10 @@ function createAddHandlers(
 }
 
 /** 入力行の中の要素 */
-function addInputPart<T extends Element>(root: HTMLElement, selector: string): T {
+function addInputPart<T extends Element>(
+  root: HTMLElement,
+  selector: string,
+): T {
   const element = root.querySelector<T>(`.mdmark-table-add-input ${selector}`);
   if (!element) {
     throw new Error(`入力行の ${selector} がありません`);
@@ -357,7 +360,9 @@ function typeInto(input: HTMLInputElement, value: string): void {
 
 /** 行追加のボタン */
 function addButton(root: HTMLElement): HTMLButtonElement {
-  const button = root.querySelector<HTMLButtonElement>(".mdmark-table-add-button");
+  const button = root.querySelector<HTMLButtonElement>(
+    ".mdmark-table-add-button",
+  );
   if (!button) {
     throw new Error("行追加のボタンがありません");
   }
@@ -383,7 +388,10 @@ test("test_attach_table_rows_when_add_input", async () => {
   expect(handlers.onRowAdd).not.toHaveBeenCalled();
   // 実行: 1 回目（誤り）
   typeInto(key, "R4");
-  typeInto(addInputPart<HTMLInputElement>(root, 'input[data-field="0"]'), "追加");
+  typeInto(
+    addInputPart<HTMLInputElement>(root, 'input[data-field="0"]'),
+    "追加",
+  );
   addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
   // 検証
   expect(handlers.addInput.onSubmit).toHaveBeenCalledWith({
@@ -395,14 +403,16 @@ test("test_attach_table_rows_when_add_input", async () => {
       "aria-invalid",
     ),
   ).toBe("true");
-  expect(addInputPart(root, ".mdmark-table-add-error").textContent).toBe("誤り");
+  expect(addInputPart(root, ".mdmark-table-add-error").textContent).toBe(
+    "誤り",
+  );
   // 実行: 2 回目（残す）
   addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
   // 検証
   expect(root.querySelector(".mdmark-table-add-error")).toBeNull();
-  expect(addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key").value).toBe(
-    "R4",
-  );
+  expect(
+    addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key").value,
+  ).toBe("R4");
   // 実行: 3 回目（閉じる）
   addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
   // 検証
@@ -509,7 +519,9 @@ async function createLongTable(): Promise<{
 function isInside(row: Element, root: HTMLElement): boolean {
   const rowRect = row.getBoundingClientRect();
   const rootRect = root.getBoundingClientRect();
-  return rowRect.top >= rootRect.top - 1 && rowRect.bottom <= rootRect.bottom + 1;
+  return (
+    rowRect.top >= rootRect.top - 1 && rowRect.bottom <= rootRect.bottom + 1
+  );
 }
 
 // 画面に入っていない行へフォーカスを移し、↑↓ の起点にする（正常系）
@@ -529,7 +541,9 @@ test("test_focus_row_by_key", async () => {
   // 実行
   press(document.activeElement ?? root, "ArrowDown");
   // 検証
-  expect(document.activeElement).toBe(root.querySelector('tr[data-key="T-26"]'));
+  expect(document.activeElement).toBe(
+    root.querySelector('tr[data-key="T-26"]'),
+  );
 });
 
 // 無いキーと絞り込みで隠れた行では何もしない（異常系）

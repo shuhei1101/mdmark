@@ -776,7 +776,9 @@ test("test_render_diagram_frame_when_raw", async () => {
   // 検証
   for (const html of [shown, off]) {
     const tools = outerHtml(html, 'class="mdmark-diagram-tools"');
-    expect(inOrder(tools, ["mdmark-code-raw", "mdmark-diagram-zoom"])).toBe(true);
+    expect(inOrder(tools, ["mdmark-code-raw", "mdmark-diagram-zoom"])).toBe(
+      true,
+    );
   }
   expect(findTag(shown, "mdmark-code-raw")).toContain('aria-pressed="true"');
   const raw = outerHtml(shown, "mdmark-diagram-raw");
@@ -802,7 +804,10 @@ test("test_render_diagram_frame_when_diff_legend", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame as Parameters<typeof renderDiagramFrame>[0], BODY);
+  const html = renderDiagramFrame(
+    frame as Parameters<typeof renderDiagramFrame>[0],
+    BODY,
+  );
   // 検証
   const legend = outerHtml(html, 'class="mdmark-diagram-legend"');
   expect(

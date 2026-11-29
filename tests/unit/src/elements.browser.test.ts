@@ -63,5 +63,7 @@ test("test_define_elements_when_comment_list", async () => {
   // 実行
   defineElements();
   // 検証
-  expect(customElements.get("mdmark-comment-list")).toBe(MdmarkCommentListElement);
+  expect(customElements.get("mdmark-comment-list")).toBe(
+    MdmarkCommentListElement,
+  );
 });

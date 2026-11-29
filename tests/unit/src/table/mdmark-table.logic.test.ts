@@ -324,7 +324,12 @@ test("test_to_table_options_when_row_options", async () => {
   const spec = {
     columns: [
       ...columns(),
-      { key: "tags", title: "タグ", filter: { type: "select" as const }, editable: true },
+      {
+        key: "tags",
+        title: "タグ",
+        filter: { type: "select" as const },
+        editable: true,
+      },
     ],
     rows: [
       { key: "R1", values: { title: "a", tags: ["設計"] } },
@@ -343,7 +348,11 @@ test("test_to_table_options_when_row_options", async () => {
   // 検証
   expect(options.arrayColumns).toEqual([4]);
   expect(options.editable).not.toContain(4);
-  expect(options.filters).toContainEqual({ column: 4, kind: "select", match: "any" });
+  expect(options.filters).toContainEqual({
+    column: 4,
+    kind: "select",
+    match: "any",
+  });
   expect(options.lockedRows).toEqual([1]);
   expect(options.rowClasses?.[2]).toBe("is-withdrawn");
   expect(options.cellClasses).toEqual([
@@ -494,7 +503,12 @@ test("test_cell_html", async () => {
   // 準備
   const { cellHtml } = await loadLogic();
   // 実行
-  const htmls = [cellHtml(["設計", "<b>"]), cellHtml([]), cellHtml("<i>"), cellHtml(3)];
+  const htmls = [
+    cellHtml(["設計", "<b>"]),
+    cellHtml([]),
+    cellHtml("<i>"),
+    cellHtml(3),
+  ];
   // 検証
   expect(htmls).toEqual([
     '<span class="mdmark-cell-chip">設計</span><span class="mdmark-cell-chip">&lt;b&gt;</span>',

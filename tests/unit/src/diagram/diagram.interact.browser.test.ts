@@ -670,14 +670,18 @@ test("test_attach_diagrams_when_raw_toggled", async () => {
   raw?.click();
   const pressed = raw?.getAttribute("aria-pressed");
   const pre = root.querySelector<HTMLElement>("pre.mdmark-diagram-raw");
-  const sizerHidden = root.querySelector<HTMLElement>(".mdmark-diagram-sizer")?.hidden;
+  const sizerHidden = root.querySelector<HTMLElement>(
+    ".mdmark-diagram-sizer",
+  )?.hidden;
   const preShown = pre !== null && !pre.hidden;
   raw?.click();
   // 検証
   expect(pressed).toBe("true");
   expect(preShown).toBe(true);
   expect(sizerHidden).toBe(true);
-  expect(root.querySelector<HTMLElement>(".mdmark-diagram-sizer")?.hidden).toBe(false);
+  expect(root.querySelector<HTMLElement>(".mdmark-diagram-sizer")?.hidden).toBe(
+    false,
+  );
   expect(zoomText(root)).toBe(zoomed);
   expect(zoomed).not.toBe("100%");
 });
@@ -698,7 +702,9 @@ test("test_attach_diagrams_when_wheel_zoom", async () => {
     throw new Error("図が 2 つ無い");
   }
   const wheel = (figure: HTMLElement): WheelEvent => {
-    const viewport = figure.querySelector<HTMLElement>(".mdmark-diagram-viewport");
+    const viewport = figure.querySelector<HTMLElement>(
+      ".mdmark-diagram-viewport",
+    );
     const rect = viewport?.getBoundingClientRect();
     const event = new WheelEvent("wheel", {
       deltaY: -100,

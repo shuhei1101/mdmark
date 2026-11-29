@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { findTag, findTags, matches, outerHtml, plainText } from "../../helpers/html.ts";
+import {
+  findTag,
+  findTags,
+  matches,
+  outerHtml,
+  plainText,
+} from "../../helpers/html.ts";
 
 /** コメントの一覧の部品を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadCommentList = (): Promise<

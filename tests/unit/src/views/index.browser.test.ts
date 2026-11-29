@@ -262,7 +262,8 @@ function boardCard(el: HTMLElement, key: string): HTMLElement {
 /** `aria-selected="true"` を持つカードと表形式の行の `data-key` */
 function selectedKeys(el: HTMLElement): string[] {
   return [...el.querySelectorAll<HTMLElement>('[aria-selected="true"]')].map(
-    (element) => `${element.tagName.toLowerCase()}:${element.dataset.key ?? ""}`,
+    (element) =>
+      `${element.tagName.toLowerCase()}:${element.dataset.key ?? ""}`,
   );
 }
 
@@ -274,16 +275,12 @@ test("test_draw_view_when_card_rendered", async () => {
   const clicked: string[] = [];
   // 実行
   detachers.push(
-    drawView(
-      el,
-      { columns: COLUMNS, items: ITEMS, group: "状態" },
-      {
-        keys: KEYS,
-        renderCard: starCard,
-        selected: "T2",
-        onItemClick: (key: string) => clicked.push(key),
-      } as Parameters<typeof drawView>[2],
-    ),
+    drawView(el, { columns: COLUMNS, items: ITEMS, group: "状態" }, {
+      keys: KEYS,
+      renderCard: starCard,
+      selected: "T2",
+      onItemClick: (key: string) => clicked.push(key),
+    } as Parameters<typeof drawView>[2]),
   );
   boardCard(el, "T1").querySelector<HTMLButtonElement>(".app-star")?.click();
   // 検証
@@ -300,7 +297,9 @@ async function slotView(): Promise<HTMLElement> {
   const el = createHost(
     renderView({
       columns: COLUMNS,
-      items: ITEMS.map((item) => COLUMNS.map((column) => item[column as keyof typeof item])),
+      items: ITEMS.map((item) =>
+        COLUMNS.map((column) => item[column as keyof typeof item]),
+      ),
       group: "状態",
       keys: KEYS.slice(0, 3),
       cardSlots: true,
@@ -331,7 +330,10 @@ test("test_fill_card_slots", async () => {
   const { fillCardSlots } = await loadViews();
   const view = await slotView();
   const calls: unknown[] = [];
-  const renderCard = (item: { key: string; values: Record<string, string> }) => {
+  const renderCard = (item: {
+    key: string;
+    values: Record<string, string>;
+  }) => {
     calls.push(item);
     return item.key === "T1" ? starCard(item) : "<b>x</b>";
   };
@@ -357,7 +359,10 @@ test("test_fill_card_slots_when_failed", async () => {
   const { fillCardSlots } = await loadViews();
   const view = await slotView();
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-  const renderCard = (item: { key: string; values: Record<string, string> }) => {
+  const renderCard = (item: {
+    key: string;
+    values: Record<string, string>;
+  }) => {
     if (item.key === "T1") {
       throw new Error("描けない");
     }
@@ -374,7 +379,9 @@ test("test_fill_card_slots_when_failed", async () => {
   });
   // 検証
   for (const key of ["T1", "T2"]) {
-    expect(cardBody(view, key).querySelector("p.mdmark-view-card-title")).not.toBeNull();
+    expect(
+      cardBody(view, key).querySelector("p.mdmark-view-card-title"),
+    ).not.toBeNull();
     expect(cardBody(view, key).querySelector("dl")).not.toBeNull();
   }
   expect(consoleError).toHaveBeenCalledTimes(2);
@@ -390,18 +397,25 @@ test("test_select_view_item", async () => {
   detachers.push(
     drawView(
       el,
-      { columns: COLUMNS, items: ITEMS, group: "状態", filter: { 状態: "select" } },
+      {
+        columns: COLUMNS,
+        items: ITEMS,
+        group: "状態",
+        filter: { 状態: "select" },
+      },
       { keys: KEYS, selected: "T2" } as Parameters<typeof drawView>[2],
     ),
   );
   switchButton(el, "table").click();
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
-  const label = [...(drawer?.querySelectorAll("label") ?? [])].find((candidate) =>
-    candidate.textContent?.includes("未着手"),
+  const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
+    (candidate) => candidate.textContent?.includes("未着手"),
   );
   (label?.control as HTMLInputElement | undefined)?.click();
-  const row = el.querySelector<HTMLElement>('.mdmark-view-table tr[data-key="T3"]');
+  const row = el.querySelector<HTMLElement>(
+    '.mdmark-view-table tr[data-key="T3"]',
+  );
   row?.focus();
   const root = el.querySelector(":scope > .mdmark");
   const shownBefore = visibleRows(el);

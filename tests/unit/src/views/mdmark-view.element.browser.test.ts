@@ -321,7 +321,9 @@ test("test_render_now_when_card_rendered", async () => {
     .querySelector('.mdmark-view-board li[data-key="T1"] .app-star')
     ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   // 検証
-  const cards = [...element.querySelectorAll(".mdmark-view-board li[data-key]")];
+  const cards = [
+    ...element.querySelectorAll(".mdmark-view-board li[data-key]"),
+  ];
   expect(cards).toHaveLength(3);
   for (const card of cards) {
     expect(card.querySelector("div.app-card")).not.toBeNull();
@@ -356,7 +358,9 @@ test("test_render_now_when_selected_reassigned", async () => {
   element.selected = "T2";
   await flush();
   element
-    .querySelector<HTMLButtonElement>('.mdmark-view-switch button[data-mode="table"]')
+    .querySelector<HTMLButtonElement>(
+      '.mdmark-view-switch button[data-mode="table"]',
+    )
     ?.click();
   // 実行
   element.selected = "T3";
@@ -364,10 +368,14 @@ test("test_render_now_when_selected_reassigned", async () => {
   // 検証
   expect(draws).toBe(1);
   const selectedRows = [
-    ...element.querySelectorAll<HTMLElement>('.mdmark-view-table tr[aria-selected="true"]'),
+    ...element.querySelectorAll<HTMLElement>(
+      '.mdmark-view-table tr[aria-selected="true"]',
+    ),
   ].map((row) => row.dataset.key);
   expect(selectedRows).toEqual(["T3"]);
-  expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(false);
+  expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
+    false,
+  );
 });
 
 // 関数でない renderCard と文字列でない selected は通知ブロックにする（異常系）

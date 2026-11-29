@@ -945,9 +945,10 @@ test("test_measure_columns_when_pin_hidden", async () => {
   insertHeadTools(shownParts.headCells);
   showPins(shownRoot);
   // 実行
-  const hiddenHeads = measureColumns(hiddenParts.table, hiddenParts.headCells).map(
-    (column) => column.head,
-  );
+  const hiddenHeads = measureColumns(
+    hiddenParts.table,
+    hiddenParts.headCells,
+  ).map((column) => column.head);
   const shownHeads = measureColumns(shownParts.table, shownParts.headCells).map(
     (column) => column.head,
   );

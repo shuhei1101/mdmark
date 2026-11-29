@@ -3357,7 +3357,9 @@ async function arrayTable(
   );
   const { attachTables } = await loadTables();
   const chips = (values: string[]) =>
-    values.map((value) => `<span class="mdmark-cell-chip">${value}</span>`).join("");
+    values
+      .map((value) => `<span class="mdmark-cell-chip">${value}</span>`)
+      .join("");
   const tableOptions = {
     kind: "data" as const,
     features: ["sort", "pin", "filter", "columns"],
@@ -3436,7 +3438,10 @@ test("test_attach_tables_when_state_changed", async () => {
     expect(table?.hasAttribute("data-auto-width")).toBe(true);
   });
   // 実行: 並べ替え・絞り込み・ピン止め・列を隠す
-  root.querySelectorAll("thead th")[3]?.querySelector<HTMLButtonElement>(".mdmark-sort")?.click();
+  root
+    .querySelectorAll("thead th")[3]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
   const { drawer } = openDrawer(root);
   findCheckbox(drawer, "設計").click();
   root.querySelector<HTMLButtonElement>("thead th .mdmark-pin")?.click();
@@ -3445,19 +3450,34 @@ test("test_attach_tables_when_state_changed", async () => {
     .querySelector<HTMLButtonElement>('[data-column="2"] button[aria-pressed]')
     ?.click();
   // 実行: 列の幅のつまみをドラッグする
-  const handle = root.querySelector<HTMLElement>("thead th > .mdmark-col-resize");
+  const handle = root.querySelector<HTMLElement>(
+    "thead th > .mdmark-col-resize",
+  );
   if (handle) {
     const rect = handle.getBoundingClientRect();
-    const init = { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse" };
+    const init = {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      pointerType: "mouse",
+    };
     const y = rect.top + rect.height / 2;
     const x = rect.left + rect.width / 2;
-    handle.dispatchEvent(new PointerEvent("pointerdown", { ...init, clientX: x, clientY: y }));
+    handle.dispatchEvent(
+      new PointerEvent("pointerdown", { ...init, clientX: x, clientY: y }),
+    );
     for (const step of [1, 2, 3]) {
       handle.dispatchEvent(
-        new PointerEvent("pointermove", { ...init, clientX: x + step * 10, clientY: y }),
+        new PointerEvent("pointermove", {
+          ...init,
+          clientX: x + step * 10,
+          clientY: y,
+        }),
       );
     }
-    handle.dispatchEvent(new PointerEvent("pointerup", { ...init, clientX: x + 30, clientY: y }));
+    handle.dispatchEvent(
+      new PointerEvent("pointerup", { ...init, clientX: x + 30, clientY: y }),
+    );
   }
   const afterOperations = onStateChange.mock.calls.length;
   // 実行: 状態を戻す

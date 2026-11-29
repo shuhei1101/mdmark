@@ -1529,7 +1529,9 @@ test("test_render_table_when_row_options", async () => {
   expect(cellTagOf(rows[1] ?? "", 2)).not.toContain("mdmark-cell-editable");
   expect(cellTagOf(rows[0] ?? "", 2)).toContain("mdmark-cell-editable");
   expect(
-    selected.map((row) => row.match(/<tr\b[^>]*>/)?.[0].includes('aria-selected="true"')),
+    selected.map((row) =>
+      row.match(/<tr\b[^>]*>/)?.[0].includes('aria-selected="true"'),
+    ),
   ).toEqual([false, true, false]);
 });
 
@@ -1538,7 +1540,9 @@ test("test_render_table_when_array_columns", async () => {
   // 準備
   const { renderTable } = await loadTable();
   const chips = (values: string[]) =>
-    values.map((value) => `<span class="mdmark-cell-chip">${value}</span>`).join("");
+    values
+      .map((value) => `<span class="mdmark-cell-chip">${value}</span>`)
+      .join("");
   const args = {
     kind: "data",
     features: ["sort", "pin", "filter"],
@@ -1558,7 +1562,9 @@ test("test_render_table_when_array_columns", async () => {
   // 実行
   const html = renderTable(args);
   // 検証
-  expect(findTag(html, 'class="mdmark-table"')).toContain('data-array-columns="4"');
+  expect(findTag(html, 'class="mdmark-table"')).toContain(
+    'data-array-columns="4"',
+  );
   const match = outerHtml(html, "mdmark-filter-match");
   expect(findTag(match, 'data-match="all"')).toContain('aria-pressed="true"');
   const drawer = outerHtml(html, "mdmark-filter-drawer");
@@ -1602,7 +1608,9 @@ test("test_render_add_input", async () => {
     plainText(label.replace(/<input\b[^>]*>/g, "")).trim(),
   );
   expect(labels).toEqual(["行のキー", "タイトル", "状態", "担当", "更新日"]);
-  expect(findTag(html, 'class="mdmark-table-add-key"')).toContain('value="t-6"');
+  expect(findTag(html, 'class="mdmark-table-add-key"')).toContain(
+    'value="t-6"',
+  );
   expect(html).not.toContain("aria-invalid");
   expect(html).not.toContain("mdmark-table-add-error");
 });
