@@ -194,6 +194,55 @@ states:
         value: table
       - name: id
         value: story-view
+  - name: CardSlots
+    description: ビューのカスタム要素の `renderCard` で中身を差し替えるボード。カードは枠線だけを持ち、中に空の `div.mdmark-view-card-body` があり、ストーリーがアプリの見本の中身（タイトル・星のボタン・タグのボタン）を入れている
+    args:
+      - name: columns
+        value: '["タイトル","状態","担当"]'
+      - name: items
+        value: '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]'
+      - name: keys
+        value: '["T1","T2","T3"]'
+      - name: group
+        value: 状態
+      - name: cardSlots
+        value: 'true'
+      - name: id
+        value: story-view
+    notes:
+      定義: カードの中身はモック `docs/mock/components/mdmark-view/` の「カードの中身を差し替える・選択中の項目」のアプリの関数と同じ中身を、ストーリーが `div.mdmark-view-card-body` に入れる
+  - name: BoardSelected
+    description: ボードで `T2` の項目が選択中。`T2` のカードだけが `aria-selected="true"` で、枠線の全体が出ている
+    args:
+      - name: columns
+        value: '["タイトル","状態","担当"]'
+      - name: items
+        value: '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]'
+      - name: keys
+        value: '["T1","T2","T3"]'
+      - name: group
+        value: 状態
+      - name: selected
+        value: T2
+      - name: id
+        value: story-view
+  - name: TableSelected
+    description: 表形式で `T2` の項目が選択中。`T2` の行が `aria-selected="true"` で、表の部品の選択中の行の外観になっている
+    args:
+      - name: columns
+        value: '["タイトル","状態","担当"]'
+      - name: items
+        value: '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]'
+      - name: keys
+        value: '["T1","T2","T3"]'
+      - name: group
+        value: 状態
+      - name: mode
+        value: table
+      - name: selected
+        value: T2
+      - name: id
+        value: story-view
 lead: 項目の表を、`group` の列の値ごとに並べたボードと、記法の表と同じ表形式で切り替えて出す。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。切り替え・並べ替え・絞り込みは `mount` と `mountView` の操作が付ける。
 args:
   - name: columns
@@ -243,6 +292,20 @@ args:
     type: 配列
     default: なし（項目を押せない）
     description: 項目ごとのキー（`items` と同じ並び）。あるとき、ボードの項目と表形式の行に `data-key` を付けて押せる項目にする。ビューのカスタム要素だけが指定し、文書のマーカーと `mountView` は指定しない
+  - name: cardSlots
+    type: 真偽値
+    required: false
+    status: planned
+    default: 'false'
+    enabled_when: '`keys` を指定したとき'
+    description: '`true` のとき、ボードのカードの中身（先頭の列の値と `dl`）を描かず、カードの中に空の `div.mdmark-view-card-body` だけを配置する。ビューのカスタム要素が `renderCard` を持つときに指定し、その要素へ `renderCard` の返却した値を入れる。カードの枠線・列・件数と表形式は今と同じ'
+  - name: selected
+    type: 文字列
+    required: false
+    status: planned
+    default: なし（選択中の項目を出さない）
+    enabled_when: '`keys` を指定したとき'
+    description: 選択中の項目のキー（`keys` の値）。そのカードの `li` と表形式の行（表の部品の `selectedRow`）に `aria-selected="true"` を付け、カードは内側に `--mdmark-color-accent` の 2px の枠線の全体を出す。`keys` に無い値は選択中の項目を出さない
 events:
   - name: 切り替える
     when: 切り替えの「ボード」「表」のボタンを押す
@@ -268,16 +331,29 @@ accessibility:
   - ボードにできないとき、ボードのボタンは `disabled` で、`aria-describedby` で理由の記載の警告を指す
   - 表形式のアクセシビリティは表の部品のとおり
   - '`keys` を指定したボードの項目は、先頭の項目だけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で同じ列の項目、←・→ で隣の列の項目へフォーカスを移す。表形式の行は表のカスタム要素の押せる行と同じキー操作にする'
+  - 選択中のカードは `aria-selected="true"` と枠線の全体で示し、色だけに頼らない
+  - '`renderCard` が描いたカードの中のボタン・入力欄・リンクは、カードの中で通常の Tab の順にフォーカスでき、押しても項目を押したことにしない'
 refs:
   - IF-472-35#constraints[ビューの操作]
   - IF-472-35#constraints[ボードの列の見出しのアイコン]
   - IF-472-30#
+  - IF-797-1#constraints[カードの中身の差し替え]
+  - IF-797-1#constraints[選択中の項目]
 status: planned
 notes:
   HTML: '`<div class="mdmark-view"><div class="mdmark-view-switch" role="group" aria-label="ビューの表示"><button class="mdmark-view-switch-item" type="button" data-mode="board" aria-pressed="true">{board のアイコン}ボード</button><button class="mdmark-view-switch-item" type="button" data-mode="table" aria-pressed="false">{table のアイコン}表</button></div><div class="mdmark-view-board" role="group" aria-label="ボード" tabindex="0"><div class="mdmark-view-column"><p class="mdmark-view-column-head">{値のアイコン}<span class="mdmark-view-column-name">{値}</span><span class="mdmark-view-column-count">{項目の数}</span></p><ul class="mdmark-view-cards" aria-label="{値}"><li class="mdmark-view-card"><p class="mdmark-view-card-title">{先頭の列の値}</p><dl class="mdmark-view-fields"><div><dt>{列名}</dt><dd>{値}</dd></div></dl></li></ul></div></div><div class="mdmark-view-table" hidden>{表の部品}</div></div>`。ボードの列は値が表に出た順、項目は表の行の順。`group` の列と空の値は項目に出さない。外観は確認ログの決定（ビューの切り替えとボードの外観・ボードの列の見出しの既定のアイコン）。モックは `docs/mock/components/view/`'
   印刷: 今のビューを出し、切り替えと絞り込みのボタンを出さない
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | カードの中身の差し替え（`cardSlots`・スロット `card`） | カード・中身・差し替え・render | 表の部品のセルの中身の描き方（`<mdmark-table>` の `columns[].render`）・部品『カード』 | 別に新規作成する。`render` は表のカスタム要素がセルに入れる仕組みで、ビューの部品の HTML には差し込む場所が無い。部品『カード』はリンクのカードで意味が違う |
+    | 選択中の項目（`selected`） | 選択・selected・aria-selected | 表の部品の選択中の行（`selectedRow`） | 既存を使用する（表形式）。ボードのカードには同じ外観の枠線を新規に付ける |
 test_file: tests/integration/lib/view.story.test.ts
 tags:
   - name: topic:ビュー
     main: true
   - name: topic:部品
+slots:
+  - name: card
+    description: '`cardSlots` が `true` のボードのカードの中身。ビューのカスタム要素が `renderCard(item)` の返却した `Node` か文字（文字のまま）を `div.mdmark-view-card-body` に入れる'
+    passes: カードの項目の `{ key, values }`（`div.mdmark-view-card-body` の `data-key` で項目を指す）
