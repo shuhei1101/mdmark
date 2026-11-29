@@ -1502,9 +1502,11 @@ const addInputArgs = (key: string, error: string) => ({
   error,
 });
 
-/** HTML の本文の `tr`（見出しの行を除く） */
+/** HTML の本文の `tr`（見出しの行と `一致する行がありません` の行を除く） */
 const bodyRowsOf = (html: string): string[] =>
-  rowsOf(innerHtml(html, "<tbody"));
+  rowsOf(innerHtml(html, "<tbody")).filter(
+    (row) => !row.includes("mdmark-table-empty"),
+  );
 
 /** `tr` の n 番目の `td` の開始タグ */
 const cellTagOf = (row: string, column: number): string =>
