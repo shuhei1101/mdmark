@@ -203,3 +203,9 @@ tags:
   - name: topic:ビュー
     main: true
   - name: topic:コメント
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `fillCardSlots` | 中身・差し替え・render | `applyCellRenderers`・`renderCellContent`（`mdmark-table.interact.ts`） | 別に新規作成する。似た処理はこの 2 か所で、共通化する 3 か所目ではない。引数（セルと列の値・カードと項目）と失敗したときの既定の中身が違う |
+    | `selectViewItem` | 選択・selected・aria-selected | 階層の表の行の選択（`table-tree.interact.ts`） | 別に新規作成する。階層の表の選択は読者の操作でパスを選ぶ処理で、利用側がキーを指定する選択と意味が違う |

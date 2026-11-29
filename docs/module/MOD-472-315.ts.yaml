@@ -710,3 +710,9 @@ tags:
   - name: tool:html
   - name: action:描画
   - name: action:コピー
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `renderAddInput` | 入力行・入力欄・追加 | `renderCellEditor`・`renderAddRow` | 別に新規作成する。`renderCellEditor` はセル 1 つの入力欄と案内で、ラベル・誤りの文言・複数の入力欄を持たない。`renderAddRow` はそのまま使用し、入力行を開いている間だけ出さない |
+    | `renderFilterMatch` | 切り替え・aria-pressed・ボタンの組 | `renderViewSwitch`（`view.part.ts`） | 別に新規作成する。表の部品からビューの部品を参照すると依存の向きが逆になる。ボタンの中身（アイコンの有無）も違う |

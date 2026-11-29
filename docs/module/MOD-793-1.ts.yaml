@@ -467,3 +467,14 @@ function_types:
       description: 誤りの文言。`null` で確定する
     refs:
       - IF-793-1#request[features.add.validateKey]
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MdmarkTableAddFeature` | add・機能・features | `MdmarkTableFeatures` の値 `{ enabled?: boolean }` | 既存を広げる。`features.add` の値の型だけを `enabled` に `keyTitle`・`validateKey` を加えた型にする |
+    | `MdmarkTableValidateKey` | validate・検査・関数の型 | `MdmarkTableColumn` の `render` | 別に新規作成する。引数と戻り値が違う |
+    | `MdmarkTableState` | 状態・state | `TableState`（`table.interact.ts`） | 別に新規作成する。公開の型は列の幅を em、向きを `asc`・`desc`、絞り込みを種類ごとの値で持ち、`TableState`（px・`ascending`・`FilterValue`）と表現が違う。`TableState` はそのまま使用し、変換だけを新規作成する |
+    | `toInternalState`・`toPublicState` | 状態・変換・capture・restore | `captureTableState`・`restoreTableState` | 既存を使用する（記録と適用はこの 2 つ）。公開の型との変換だけを新規作成する |
+    | `checkTableState` | 確認・check・state | `checkTableSpec` | 既存を広げる。`checkTableSpec` の手順 3-2 から呼ぶ。`state` の確認の手順が長いため関数を分ける |
+    | `checkNewRowKey`・`EMPTY_ROW_KEY_MESSAGE` | 行のキー・重なる・検査 | `checkTableSpec` の `rows[].key` の重なりの確認 | 別に新規作成する。`checkTableSpec` は指定の誤りを通知ブロックにする確認で、利用者の入力へ画面の文言を返却する検査と意味が違う |
+    | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |

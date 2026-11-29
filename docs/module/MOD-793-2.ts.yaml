@@ -239,3 +239,9 @@ tags:
   - name: topic:dom
   - name: topic:イベント
   - name: action:操作
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `TableRowAddResult` | 結果・確定・戻り値 | `onCellEdit` の戻り値（`boolean`） | 別に新規作成する。誤り・残す・閉じるの 3 つを分けるため、真偽値では表せない |
+    | `focusRowByKey` | 行・フォーカス・スクロール・scrollIntoView | `attachTables` の行へのリンクの `revealTarget`（`table.interact.ts`）・`attachTableRows` の ↑↓ の `tabindex` の移動 | 別に新規作成する。`revealTarget` は `#ID` の行を強調し、閉じた表を開き、絞り込みを解除して中央へ移る処理で、隠れた行では何もしない `focusRow` と振る舞いが違う。`tabindex` を移す処理は `attachTableRows` のものを使用する |

@@ -141,6 +141,10 @@ classes:
         type: (() => void) | undefined
         access: private
         description: 要素に付けた `click`・`change`・`keydown` の受け取りを解除する関数
+      - name: savedBodies
+        type: Map<string, string>
+        access: private
+        description: 修正を保存して取り消されなかった本文（キーはコメントの `id`）。`comments` を代入し直すと空にする（アプリが指定し直した値を正にする）。ほかのプロパティの代入では保つ
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -196,7 +200,7 @@ classes:
           1. `pending` を `false` にし、要素がページに無いか `comments` が `undefined` なら何もしない
           2. `checkCommentList` が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
           3. 今フォーカスを持つ要素の `data-id`・`data-action`・`data-select-all` とその種類を記録する
-          4. `createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id })` を `div.mdmark` に入れる。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
+          4. `body` を `savedBodies` にあればその値で上書きし、`createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id })` を `div.mdmark` に入れる。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
           5. `data-indeterminate` のチェックボックスを `indeterminate` にし、記録したフォーカスを同じ `data-*` の要素へ戻す。`editing` があれば `textarea` へフォーカスを移す
         unit_tests:
           - name: test_render_now
@@ -240,8 +244,8 @@ classes:
         process: |-
           1. `button.mdmark-comment-list-main` は `mdmark-comment-locate`（`{ id }`）を送信する
           2. `data-action` のボタンは `mdmark-comments-action`（`{ action, ids: selected }`）を送信し、選択は変えない
-          3. 修正のボタンは `editing` を `{ id, value: body }` にして描き直す（ほかを修正中なら取り消す）
-          4. 「保存」は `textarea` の値が `body` と違うときだけ `cancelable` の `mdmark-comment-edit`（`{ id, body }`）を送信し、取り消されなければそのコメントの本文を保存した値にして表示する（指定された配列は書き換えず、要素の中の表示だけを変える）。どちらも `editing` を除いて描き直す
+          3. 修正のボタンは `editing` を `{ id, value: 今の本文 }`（`savedBodies` にあればその値、無ければ `body`）にして描き直す（ほかを修正中なら取り消す）
+          4. 「保存」は `textarea` の値が今の本文と違うときだけ `cancelable` の `mdmark-comment-edit`（`{ id, body }`）を送信し、取り消されなければ `savedBodies` にその `id` の値として入れる（指定された配列は書き換えない）。どちらも `editing` を除いて描き直す
           5. 「キャンセル」は送信せずに `editing` を除いて描き直し、修正のボタンへフォーカスを戻す
           6. 削除のボタンは確認を挟まずに `mdmark-comment-delete`（`{ id }`）を送信し、一覧は変えない
           7. イベントは全て `bubbles`・`composed` の `CustomEvent`
@@ -264,6 +268,12 @@ classes:
             condition: '`mdmark-comment-edit` を 2 回目だけ `preventDefault()` する。`c-2` を修正して保存し、もう一度修正して保存し、値を変えずに保存する'
             mock: なし（ブラウザ）
             expected: 1 回目は保存した本文が出て、2 回目は 1 回目の本文に戻る。値を変えない保存では届かない。`mdmark-comment-edit` は 2 回
+          - name: test_handle_click_when_edited_and_redrawn
+            case: 正常
+            summary: 保存した本文は描き直しても残り、comments の代入で指定した値に戻る
+            condition: '`c-2` を修正して保存し、`selected` を代入して描き直し、もう一度修正を始めてから取り消し、最後に同じ `comments` を代入する'
+            mock: なし（ブラウザ）
+            expected: '`selected` の代入の後も保存した本文が出て、修正を始めた `textarea` の値も保存した本文。`comments` を代入すると指定した `body` が出る'
         refs:
           - IF-834-1#constraints[選んだコメントへの操作]
           - IF-834-1#constraints[箇所への移動]

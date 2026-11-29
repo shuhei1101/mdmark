@@ -93,7 +93,7 @@ classes:
       - name: state
         type: MdmarkTableState | undefined
         access: public
-        description: 表の状態。代入すると `assignedState` に入れて `scheduleRender` を呼ぶ。読み取ると、表を描いていれば `toPublicState(captureTableState(wrapper))` のコピーを、描いていなければ最後に代入した値を返却する
+        description: 表の状態。代入すると `assignedState` に入れて `scheduleRender` を呼ぶ。読み取ると、`assignedState` があればそのコピー、表を描いていれば `toPublicState(captureTableState(wrapper))` のコピー、どちらも無ければ `undefined` を返却する
       - name: assignedState
         type: MdmarkTableState | undefined
         access: private
@@ -196,9 +196,9 @@ classes:
           - name: test_render_now_when_state_assigned
             case: 正常
             summary: 代入した状態で描き、操作ごとに mdmark-table-state を送信する
-            condition: '`state` に並べ替え・絞り込み・ピン止め・隠す列・列の幅を代入して描き、利用者として列の見出しを押して並べ替える'
+            condition: '`state` に並べ替え・絞り込み・ピン止め・隠す列・列の幅を代入して同じタスクの中で `state` を読み取り、描いた後、利用者として列の見出しを押して並べ替える'
             mock: なし（ブラウザ）
-            expected: 描いた直後は代入した状態で `mdmark-table-state` は届かず、`state` を読み取ると代入した値と同じ。並べ替えると `mdmark-table-state` が 1 回届き、`detail` が全てのキーを持つ
+            expected: 代入直後の読み取りが代入した値と同じ。描いた直後は代入した状態で `mdmark-table-state` は届かず、`state` を読み取ると代入した値と同じ。並べ替えると `mdmark-table-state` が 1 回届き、`detail` が全てのキーを持つ
           - name: test_render_now_when_row_added_with_key
             case: 正常
             summary: 行のキーを検査し、取り消されたら入力行を残す
@@ -280,3 +280,9 @@ tags:
   - name: topic:api
   - name: topic:イベント
   - name: action:描画
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MdmarkTableRowAddDetail` | イベントの値・detail・行の追加 | `MdmarkTableRowClickDetail` | 別に新規作成する。行の押下は行のキーだけを持ち、入力欄の値を持たない |
+    | `focusRow`（メソッド） | 行・フォーカス | `focusRowByKey`（`mdmark-table.interact.ts`） | 既存を使用する。要素のメソッドは描いた表を指定して呼ぶだけにする |

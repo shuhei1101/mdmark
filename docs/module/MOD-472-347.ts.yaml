@@ -70,6 +70,12 @@ functions:
         condition: 部品設計の状態 InputCells の表（`autoWidths` を除く）。入力欄に CSS で幅 400px を付ける
         mock: なし（ブラウザ）
         expected: 品詞の列の最も長い行の幅が文字 `固有名詞（人名）` の幅に入力欄の余白と枠線を加えた幅で、400px より狭い
+      - name: test_measure_columns_when_pin_hidden
+        case: 正常
+        summary: ピン止めのボタンが hidden でも見出しの幅にボタンを含める
+        condition: ピン止めのボタンが `hidden` の表と、同じ表でボタンの `hidden` を除いた表を測る
+        mock: なし（ブラウザ）
+        expected: 両方の列ごとの `head` が同じ値で、表の中のボタンは `hidden` のまま
     status: planned
     callees:
       - MOD-472-229#functions[removeHiddenText]
@@ -92,13 +98,13 @@ functions:
       CSS は `data-auto-width` の表を `table-layout: fixed` にして、この 2 つの変数を `width` に使用する（印刷の媒体では使用しない）。
       読者がつまみで入れたインラインの `width` は変数より優先される。
 
-      見出しのセルの中のピン止めのボタンの `hidden` が変わったとき（表がはみ出してボタンを出したとき・収まって隠したとき）は、`MutationObserver` で受けて見出しの中身の幅だけを再計測し（全ての列の見出しの計測用の要素を配置してから幅をまとめて取得する）、`--mdmark-column-head-width` を再設定して列の幅を再計算する（ボタンを出して広げた表ははみ出したまま、隠して狭めた表は収まったままで、出し入れを繰り返さない）。
+      `measureColumns` の `head` は、見出しのセルの中のピン止めのボタンが `hidden` でもボタンを出したときの幅を含めて測る（計測用の要素の中ではボタンの `hidden` を除く）。そのため見出しの最小の幅は表がはみ出すかどうかで変わらず、ピン止めのボタンの出し入れでは測り直さず、列の幅も再計算しない（`MutationObserver` は付けない）。
       表を包む要素を `ResizeObserver` で見、`contentRect.width` が前と変わったときだけ再計算する（高さだけの変化・並べ替え・絞り込み・列の表示の切り替えでは再計算しない）。
       戻り値の `columnsChanged` は、列の表示を切り替えた後に呼び、再計測せず、表示している列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅の合計にする。
       後から表示した列は、前に決めた幅があればその幅、無ければその時点で測って `columnBounds` の `min`（`is-resized` の列は `offsetWidth`）を入れる。
       戻り値の `refresh` は、列の幅のつまみで幅を入れた後と戻した後に呼び、再計測せず、ほかの列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅（`is-resized` の列はインラインの `width` に余白と罫線を追加した外側の幅）の合計にする（つまみで戻した列は、前に自動で決めた幅に戻る）。
       まだ幅を決めていない表では、`refresh` は決め、`columnsChanged` は何もしない。
-            `onApply` は列の幅を決めた後と、`refresh`・`columnsChanged` で表の幅を合わせた後に呼ぶ。`onDecided` は、描いた直後・`ResizeObserver`・`MutationObserver`・まだ幅を決めていない表の `refresh` で列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ（測り直さずに表の幅だけを合わせた後には呼ばない）。
+            `onApply` は列の幅を決めた後と、`refresh`・`columnsChanged` で表の幅を合わせた後に呼ぶ。`onDecided` は、描いた直後・`ResizeObserver`・まだ幅を決めていない表の `refresh` で列の幅を決めた（決め直した）後だけ、`onApply` の後に呼ぶ（測り直さずに表の幅だけを合わせた後には呼ばない）。
       描いたときに表が `display: none` の祖先（選ばれていないタブなど）の中にあり `clientWidth` が 0 のときは決めず、見えて幅が 0 でなくなったときに `ResizeObserver` で決める（閉じた `details`・`hidden="until-found"` の中は幅を測れるので、そのまま決める）
     args:
       - name: table
@@ -111,8 +117,8 @@ functions:
         description: '表の囲み（`div.mdmark-table`）、表を包む要素（`div.mdmark-table-scroll`）、列ごとの最下段の見出しのセル、長文の列の最小の幅（em）、幅を入れた後に呼ぶ関数（ピン止めの位置を再計算する）、列の幅を決めた（決め直した）後だけに呼ぶ関数（列の幅のつまみの値を更新する）'
     returns:
       type: '{ refresh: () => void; columnsChanged: () => void; detach: () => void }'
-      description: 再計測せずに再計算する関数と、列の表示を切り替えた後に表の幅を表示している列の幅の合計にする関数と、`ResizeObserver` と `MutationObserver` を止めて入れた変数と `data-auto-width` を取り除く関数
-    side_effects: 見出しのセルと表の `style` の CSS 変数と表の `data-auto-width` を書き換え、表を包む要素に `ResizeObserver`、見出しのセルのピン止めのボタンの `hidden` に `MutationObserver` を付ける
+      description: 再計測せずに再計算する関数と、列の表示を切り替えた後に表の幅を表示している列の幅の合計にする関数と、`ResizeObserver` を止めて入れた変数と `data-auto-width` を取り除く関数
+    side_effects: 見出しのセルと表の `style` の CSS 変数と表の `data-auto-width` を書き換え、表を包む要素に `ResizeObserver` を付ける
     callees:
       - '#functions[measureColumns]'
       - MOD-472-218#functions[columnBounds]
@@ -156,10 +162,10 @@ functions:
         expected: 各列の見出しのセルの `offsetWidth` が、その `.mdmark-th` の `scrollWidth` に左右の余白と罫線を追加した幅以上で、ピン止めのボタンの右端がそのセルの右端を越えない。`--mdmark-column-head-width` がその幅以上
       - name: test_attach_auto_column_widths_when_pin_hidden
         case: 正常
-        summary: ピン止めのボタンの `hidden` が解除されたら再計測し、最小幅をボタンを含む幅にする
+        summary: ピン止めのボタンが `hidden` でも最小幅をボタンを含む幅にし、ボタンの出し入れでは測り直さない
         condition: 幅 1200px の要素に、幅に収まる `data-features="sort pin resize"` の 3 列の表（列名 `列 1`〜`列 3`、ピン止めのボタンが `hidden`）を付け、包む要素の幅を 120px にしてはみ出させ、ピン止めのボタンの `hidden` を解除する
         mock: なし
-        expected: ボタンを出す前の `--mdmark-column-head-width` がボタンを含まない幅で、出した後に、各列の見出しのセルの `--mdmark-column-head-width` と `offsetWidth` が、ピン止めのボタンを含む `.mdmark-th` の `scrollWidth` に左右の余白と罫線を追加した幅以上で、ピン止めのボタンの右端がそのセルの右端を越えない
+        expected: ボタンを出す前の `--mdmark-column-head-width` がボタンを含む幅で、出した後も値が変わらず `onDecided` が増えない。出した後に、各列の見出しのセルの `--mdmark-column-head-width` と `offsetWidth` が、ピン止めのボタンを含む `.mdmark-th` の `scrollWidth` に左右の余白と罫線を追加した幅以上で、ピン止めのボタンの右端がそのセルの右端を越えない
       - name: test_attach_auto_column_widths_when_batched
         case: 正常
         summary: 描いたときの 1 回の決定で、計測用の要素の配置と幅の取得を交互にしない
@@ -177,7 +183,7 @@ functions:
         summary: onDecided は列の幅を決めた後だけ呼び、refresh・columnsChanged で表の幅だけを合わせた後には呼ばない
         condition: 幅 1280px の要素に `test_attach_auto_column_widths` の表を `onApply`・`onDecided` を指定して付け、`refresh` と `columnsChanged` を呼び、続けて包む要素の幅を 900px にし、ピン止めのボタンの `hidden` を変える
         mock: なし
-        expected: 付けた直後に `onDecided` が 1 回呼ばれ `onApply` の後。`refresh`・`columnsChanged` の後は `onApply` だけが呼ばれ `onDecided` は増えない。900px にした後とボタンの `hidden` を変えた後に、それぞれ `onDecided` が 1 回ずつ呼ばれる
+        expected: 付けた直後に `onDecided` が 1 回呼ばれ `onApply` の後。`refresh`・`columnsChanged` の後は `onApply` だけが呼ばれ `onDecided` は増えない。900px にした後に `onDecided` が 1 回呼ばれ、ボタンの `hidden` を変えた後は増えない
       - name: test_attach_auto_column_widths_when_boundary_width
         case: 正常
         summary: 表がはみ出すかどうかの境目の幅でも計算を繰り返さない

@@ -226,3 +226,8 @@ tags:
   - name: topic:map
     main: true
   - name: topic:図
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `diffMapSources` | 差分・diff・比べる・changes | 文書の差分の行の比較（`diff` のモジュール）・補足の `changes` の読み込み | 別に新規作成する。文書の差分は Markdown の行を比べる処理で、ノード・線の ID で比べる map と比べる単位が違う。結果は補足の `changes` と同じ形式にし、描き方は計画した変更の処理を使用する |
