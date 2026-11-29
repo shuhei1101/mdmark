@@ -1,0 +1,139 @@
+# lint（テスト実行方法 TL-8 の run_all。回した commit 67fb4c2e）
+(rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; actionlint || rc=1; exit $rc)
+
+# 結果: Biome は警告 1 件・情報 1 件（どちらも base と同じで、作業 PR の変更ファイルの外）。ESLint・vscode の tsc・actionlint は違反なし。
+# ルートの tsc の 29 件は、単体テストが参照する未実装の関数・型・モジュール（checkTableState・renderAddInput・diffMapSources・src/comments/comment-list.part.ts など）によるもので、単体テスト作成の工程では残してよい違反。base では 0 件
+
+## 作業ブランチの出力
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+plugin/bin/setup.js check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The size of the file is 1.5 MiB, which exceeds the configured maximum of 1.0 MiB for this project.
+    Use the `files.maxSize` configuration to change the maximum size of files processed, or `files.includes` to ignore the file.
+  
+
+Checked 1034 files in 3s. No fixes applied.
+Found 1 warning.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/comments/comment-list.part.test.ts(12,17): error TS2307: Cannot find module '../../../../src/comments/comment-list.part.ts' or its corresponding type declarations.
+tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts(6,17): error TS2307: Cannot find module '../../../../src/comments/mdmark-comment-list.element.ts' or its corresponding type declarations.
+tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts(17,17): error TS2307: Cannot find module '../../../../src/comments/comment-list.part.ts' or its corresponding type declarations.
+tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts(274,5): error TS2345: Argument of type 'typeof (Anonymous class)' is not assignable to parameter of type 'CustomElementConstructor'.
+  Type '(Anonymous class)' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more.
+tests/unit/src/map/index.browser.test.ts(496,11): error TS2339: Property 'diffMapSources' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/map/index")'.
+tests/unit/src/map/index.browser.test.ts(516,11): error TS2339: Property 'diffMapSources' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/map/index")'.
+tests/unit/src/table/mdmark-table.interact.browser.test.ts(530,28): error TS2339: Property 'focusRowByKey' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.interact")'.
+tests/unit/src/table/mdmark-table.interact.browser.test.ts(552,28): error TS2339: Property 'focusRowByKey' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.interact")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(347,34): error TS2345: Argument of type '{ columns: ({ key: string; title: string; } | { key: string; title: string; filter: { type: "select"; }; editable: boolean; })[]; rows: ({ editable?: undefined; className?: undefined; cellClassNames?: undefined; key: string; values: { title: string; tags: string[]; }; } | { ...; } | { ...; } | { ...; })[]; features:...' is not assignable to parameter of type 'TableSpec'.
+  Types of property 'rows' are incompatible.
+    Type '({ editable?: undefined; className?: undefined; cellClassNames?: undefined; key: string; values: { title: string; tags: string[]; }; } | { className?: undefined; cellClassNames?: undefined; key: string; values: { ...; }; editable: boolean; } | { ...; } | { ...; })[]' is not assignable to type 'MdmarkTableRow[]'.
+      Type '{ editable?: undefined; className?: undefined; cellClassNames?: undefined; key: string; values: { title: string; tags: string[]; }; } | { className?: undefined; cellClassNames?: undefined; key: string; values: { ...; }; editable: boolean; } | { ...; } | { ...; }' is not assignable to type 'MdmarkTableRow'.
+        Type '{ editable?: undefined; className?: undefined; cellClassNames?: undefined; key: string; values: { title: string; tags: string[]; }; }' is not assignable to type 'MdmarkTableRow'.
+          Types of property 'values' are incompatible.
+            Type '{ title: string; tags: string[]; }' is not assignable to type 'Record<string, MdmarkTableValue>'.
+              Property 'tags' is incompatible with index signature.
+                Type 'string[]' is not assignable to type 'MdmarkTableValue'.
+tests/unit/src/table/mdmark-table.logic.test.ts(349,18): error TS2339: Property 'arrayColumns' does not exist on type 'TableOptions'.
+tests/unit/src/table/mdmark-table.logic.test.ts(356,18): error TS2339: Property 'lockedRows' does not exist on type 'TableOptions'.
+tests/unit/src/table/mdmark-table.logic.test.ts(357,18): error TS2339: Property 'rowClasses' does not exist on type 'TableOptions'.
+tests/unit/src/table/mdmark-table.logic.test.ts(358,18): error TS2339: Property 'cellClasses' does not exist on type 'TableOptions'.
+tests/unit/src/table/mdmark-table.logic.test.ts(366,11): error TS2339: Property 'checkTableState' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(389,11): error TS2339: Property 'checkTableState' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(420,11): error TS2339: Property 'toInternalState' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(440,11): error TS2339: Property 'toInternalState' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(440,28): error TS2339: Property 'toPublicState' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(473,11): error TS2339: Property 'checkNewRowKey' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(488,11): error TS2339: Property 'checkNewRowKey' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/mdmark-table.logic.test.ts(504,11): error TS2339: Property 'cellHtml' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/mdmark-table.logic")'.
+tests/unit/src/table/table.interact.browser.test.ts(3384,37): error TS2559: Type '{ onStateChange?: (() => void) | undefined; }' has no properties in common with type '{ onColumnsChange?: ((event: MdmarkColumnsChange) => void) | undefined; pinMode?: TablePinMode | undefined; pinDefault?: boolean | undefined; longColumnMin?: number | undefined; partStates?: PartStates | undefined; followHash?: boolean | undefined; }'.
+tests/unit/src/table/table.part.test.ts(1603,11): error TS2339: Property 'renderAddInput' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/table.part")'.
+tests/unit/src/table/table.part.test.ts(1607,72): error TS7006: Parameter 'label' implicitly has an 'any' type.
+tests/unit/src/table/table.part.test.ts(1621,11): error TS2339: Property 'renderAddInput' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/table.part")'.
+tests/unit/src/table/table.part.test.ts(1638,11): error TS2339: Property 'renderFilterMatch' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/table/table.part")'.
+tests/unit/src/views/index.browser.test.ts(330,11): error TS2339: Property 'fillCardSlots' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/views/index")'.
+tests/unit/src/views/index.browser.test.ts(359,11): error TS2339: Property 'fillCardSlots' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/views/index")'.
+tests/unit/src/views/index.browser.test.ts(395,21): error TS2339: Property 'selectViewItem' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-view-map-comments-improvements/src/views/index")'.
+
+> mdmark-vscode@0.2.0 typecheck
+> tsc --noEmit
+
+
+## base（develop dd33e97b）で同じコマンドを回した出力
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+plugin/bin/setup.js check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The size of the file is 1.5 MiB, which exceeds the configured maximum of 1.0 MiB for this project.
+    Use the `files.maxSize` configuration to change the maximum size of files processed, or `files.includes` to ignore the file.
+  
+
+Checked 1032 files in 2s. No fixes applied.
+Found 1 warning.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+
+> mdmark-vscode@0.2.0 typecheck
+> tsc --noEmit
+
