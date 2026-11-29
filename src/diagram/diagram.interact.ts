@@ -162,6 +162,76 @@ function attachPanelToggle(figure: HTMLElement, signal: AbortSignal): void {
   );
 }
 
+/** `data-wheel-zoom` の図: 図の上のホイールでページのスクロールを止め、ポインターの位置を中心に拡大・縮小する（倍率の範囲はボタンと同じ） */
+function attachWheelZoom(options: {
+  figure: HTMLElement;
+  viewport: HTMLElement;
+  zoom: ReturnType<typeof attachZoom>;
+  signal: AbortSignal;
+}): void {
+  const { figure, viewport, zoom, signal } = options;
+  if (!figure.hasAttribute("data-wheel-zoom")) {
+    return;
+  }
+  viewport.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.deltaY === 0) {
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const rect = viewport.getBoundingClientRect();
+      const offsetX = event.clientX - rect.left;
+      const offsetY = event.clientY - rect.top;
+      const before = zoom.ratio() * zoom.fit();
+      const px = (viewport.scrollLeft + offsetX) / before;
+      const py = (viewport.scrollTop + offsetY) / before;
+      zoom.setRatio(zoom.ratio() * (event.deltaY < 0 ? ZOOM.step : 1 / ZOOM.step));
+      const after = zoom.ratio() * zoom.fit();
+      viewport.scrollLeft = px * after - offsetX;
+      viewport.scrollTop = py * after - offsetY;
+    },
+    { passive: false, capture: true, signal },
+  );
+}
+
+/** Raw のボタン: 押すたびに図と記法（`data-raw-source`）を切り替える。倍率・位置・開閉は保つ */
+function attachRawToggle(options: {
+  figure: HTMLElement;
+  viewport: HTMLElement;
+  signal: AbortSignal;
+}): void {
+  const { figure, viewport, signal } = options;
+  const button = figure.querySelector<HTMLButtonElement>(
+    ".mdmark-diagram-tools .mdmark-code-raw",
+  );
+  const sizer = viewport.querySelector<HTMLElement>(".mdmark-diagram-sizer");
+  if (!button || !sizer) {
+    return;
+  }
+  button.addEventListener(
+    "click",
+    () => {
+      const shown = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(shown));
+      sizer.hidden = shown;
+      viewport.querySelector(".mdmark-diagram-raw")?.remove();
+      if (shown) {
+        const pre = document.createElement("pre");
+        pre.className = "mdmark-diagram-raw";
+        pre.tabIndex = 0;
+        pre.setAttribute("aria-label", "元の記法");
+        const code = document.createElement("code");
+        code.textContent = figure.dataset.rawSource ?? "";
+        pre.append(code);
+        viewport.append(pre);
+      }
+    },
+    { signal },
+  );
+}
+
 /** 図 1 つの倍率と位置の操作（右上のボタン・キー・ドラッグ・リサイズハンドル）と、グループのタイトルを上端に留める処理を付け、操作と監視を解除する関数を返却する */
 function attachView(
   figure: HTMLElement,
@@ -287,6 +357,8 @@ function attachView(
   }
 
   attachPanelToggle(figure, controller.signal);
+  attachWheelZoom({ figure, viewport, zoom, signal: controller.signal });
+  attachRawToggle({ figure, viewport, signal: controller.signal });
 
   return () => {
     detachResize();
