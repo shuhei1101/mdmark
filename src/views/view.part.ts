@@ -102,8 +102,20 @@ function renderCard(options: {
   key?: string | undefined;
   /** 押せる項目のうち、Tab でフォーカスが入る項目か */
   first?: boolean;
+  /** 中身を描かず、差し込む場所だけを持つか */
+  cardSlots?: boolean;
+  /** 選択中の項目か */
+  selected?: boolean;
 }): string {
-  const { columns, row, group, key, first = false } = options;
+  const {
+    columns,
+    row,
+    group,
+    key,
+    first = false,
+    cardSlots = false,
+    selected = false,
+  } = options;
   const fields = columns
     .map((name, index) => ({ name, value: row[index] ?? "", index }))
     .filter(
@@ -119,7 +131,12 @@ function renderCard(options: {
     key === undefined
       ? ""
       : ` data-key="${escapeHtml(key)}" tabindex="${first ? 0 : -1}"`;
-  return `<li class="mdmark-view-card"${pressable}><p class="mdmark-view-card-title">${escapeHtml(row[0] ?? "")}</p>${list}</li>`;
+  const selectedAttribute = selected ? ' aria-selected="true"' : "";
+  const content =
+    cardSlots && key !== undefined
+      ? `<div class="mdmark-view-card-body" data-key="${escapeHtml(key)}"></div>`
+      : `<p class="mdmark-view-card-title">${escapeHtml(row[0] ?? "")}</p>${list}`;
+  return `<li class="mdmark-view-card"${pressable}${selectedAttribute}>${content}</li>`;
 }
 
 /** 値ごとの列に項目を並べたボードの HTML を返却する。`group` が列の位置でなければ空のボード */
@@ -136,8 +153,21 @@ export function renderViewBoard(props: {
   hidden?: boolean;
   /** 項目ごとのキー（`items` と同じ並び）。あれば項目を押せるようにする */
   keys?: string[] | undefined;
+  /** カードの中身を描かず、差し込む場所だけを持たせるか */
+  cardSlots?: boolean | undefined;
+  /** 選択中の項目のキー */
+  selected?: string | undefined;
 }): string {
-  const { columns, items, group, icons, hidden = false, keys } = props;
+  const {
+    columns,
+    items,
+    group,
+    icons,
+    hidden = false,
+    keys,
+    cardSlots = false,
+    selected,
+  } = props;
   const open = `<div class="mdmark-view-board" role="group" aria-label="ボード" tabindex="0"${hidden ? " hidden" : ""}>`;
   if (group < 0 || group >= columns.length) {
     return `${open}</div>`;
@@ -164,6 +194,8 @@ export function renderViewBoard(props: {
           group,
           key: keys?.[index],
           first: value === firstValue && position === 0,
+          cardSlots,
+          selected: selected !== undefined && keys?.[index] === selected,
         }),
       )
       .join("");
@@ -205,10 +237,18 @@ export function renderView(props: {
   boardDisabled?: string | undefined;
   /** 項目ごとのキー（`items` と同じ並び）。あればボードの項目と表形式の行を押せるようにする */
   keys?: string[] | undefined;
+  /** ボードのカードの中身を描かず、差し込む場所だけを持たせるか */
+  cardSlots?: boolean | undefined;
+  /** 選択中の項目のキー（`keys` に無いキーは選択中を出さない） */
+  selected?: string | undefined;
   /** ビューの要素の `id` の頭 */
   id: string;
 }): string {
   const { columns, items, group, filters = [], icons = {}, id, keys } = props;
+  const selected =
+    props.selected !== undefined && keys?.includes(props.selected)
+      ? props.selected
+      : undefined;
   const groupIndex = group === undefined ? -1 : columns.indexOf(group);
   const switchable = group !== undefined;
   const boardUsable = groupIndex >= 0 && !props.boardDisabled;
@@ -223,6 +263,8 @@ export function renderView(props: {
         icons,
         hidden: mode !== "board",
         keys,
+        cardSlots: props.cardSlots,
+        selected,
       })
     : "";
   const table = renderTable({
@@ -235,6 +277,9 @@ export function renderView(props: {
     ...(keys === undefined
       ? {}
       : { rowKeys: keys, pressable: true, columnKeys: columns }),
+    ...(selected === undefined || keys === undefined
+      ? {}
+      : { selectedRow: keys.indexOf(selected) }),
     id: `${id}-table`,
   });
   return `<div class="mdmark-view">${head}<div class="mdmark-view-table"${hiddenIf(mode !== "table")}>${table}</div></div>`;
