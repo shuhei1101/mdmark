@@ -31,6 +31,10 @@ import {
   renderCommentMarker,
   renderCommentOrphans,
 } from "../src/comments/comment.part.ts";
+import {
+  type CommentListEntry,
+  renderCommentList,
+} from "../src/comments/comment-list.part.ts";
 import type { SideTocMode } from "../src/config.ts";
 import {
   type DiagramDirective,
@@ -1519,6 +1523,10 @@ const mapFrame = (
       ...(frame.exportOpen === true ? { exportOpen: true } : {}),
       ...(frame.listable === true ? { listable: true } : {}),
       ...(frame.listView === true ? { listView: true } : {}),
+      ...(frame.legend === undefined ? {} : { legend: frame.legend }),
+      ...(frame.rawable === true ? { rawable: true } : {}),
+      ...(frame.rawShown === true ? { rawShown: true } : {}),
+      ...(frame.rawSource === undefined ? {} : { rawSource: frame.rawSource }),
       id: "story-map",
     },
     { ...part, width: frame.width, height: frame.height },
@@ -1549,6 +1557,12 @@ type MapStoryExtras = {
   listView?: boolean;
   /** 一覧の表示で表示する枠に入れる部品『mapの一覧』の HTML */
   list?: string;
+  /** 凡例の項目（変更前との差分の凡例） */
+  legend?: Array<{ sample: string; label: string }>;
+  /** Raw のボタンを出すか・押した状態か・元の記法 */
+  rawable?: boolean;
+  rawShown?: boolean;
+  rawSource?: string;
 };
 
 /** ストーリーの引数 `exportable`・`exportOpen`・`exportFailed`・`listable`・`listView`・`list` から、図の枠の書き出しと一覧の表示を決める */
@@ -1562,6 +1576,12 @@ const mapStoryExtras = (args: PartArgs): MapStoryExtras => ({
       }
     : {}),
   ...(args.listable === true ? { listable: true } : {}),
+  ...(Array.isArray(args.legend) && args.legend.length > 0
+    ? { legend: args.legend as Array<{ sample: string; label: string }> }
+    : {}),
+  ...(args.rawable === true ? { rawable: true } : {}),
+  ...(args.rawShown === true ? { rawShown: true } : {}),
+  ...(typeof args.rawSource === "string" ? { rawSource: args.rawSource } : {}),
   ...(args.listView === true
     ? {
         listView: true,
@@ -2057,6 +2077,33 @@ function plainTipStory(args: PartArgs, open: boolean): string {
   return `<div style="padding-block-start:${open ? "11rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${placedTip}</div></div>`;
 }
 
+/** 表の行ごとの指定のストーリーが持つ、利用側の見本の CSS（モック `docs/mock/refs/839/assets/mock.css` と同じ規則） */
+const STORY_ROW_CLASS_STYLE =
+  "<style>tr.is-withdrawn > td { color: var(--mdmark-color-muted); text-decoration: line-through; } td.is-dirty { background: color-mix(in srgb, #e5a50a 22%, transparent); }</style>";
+
+/** ビューのカードの中身のストーリーで、アプリが `div.mdmark-view-card-body` に入れる見本の中身（モック `docs/mock/components/mdmark-view/` の関数と同じ中身） */
+const STORY_CARD_STYLE =
+  "<style>.story-card { display: flex; flex-direction: column; gap: 4px; } .story-card-head { display: flex; gap: 4px; align-items: start; justify-content: space-between; } .story-card-id { margin-right: 4px; padding: 0 4px; border-radius: 4px; background: var(--mdmark-color-current-bg); font-family: var(--mdmark-font-mono); font-size: 12px; } .story-card-star { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; border: 0; background: transparent; color: var(--mdmark-color-muted); } .story-card-star svg { width: 16px; height: 16px; } .story-card-tags { display: flex; flex-wrap: wrap; gap: 4px; } .story-card-tags button { min-height: 24px; padding: 0 8px; border: 1px solid var(--mdmark-color-border); border-radius: 999px; background: transparent; color: var(--mdmark-color-text); font: inherit; font-size: 12px; }</style>";
+
+/** 見本の中身の星のボタンのアイコン（Lucide の star） */
+const STORY_STAR_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>';
+
+/** ビューのカードの中身のストーリーで、空の `div.mdmark-view-card-body` にアプリの見本の中身を入れる */
+const fillStoryCards = (html: string, items: string[][]): string => {
+  const titles = new Map(
+    items.map((values, index) => [`T${index + 1}`, values[0] ?? ""]),
+  );
+  return (
+    STORY_CARD_STYLE +
+    html.replace(
+      /<div class="mdmark-view-card-body" data-key="([^"]*)"><\/div>/g,
+      (_, key: string) =>
+        `<div class="mdmark-view-card-body" data-key="${key}"><div class="story-card"><div class="story-card-head"><span><span class="story-card-id">${escapeHtml(key)}</span>${escapeHtml(titles.get(key) ?? "")}</span><button type="button" class="story-card-star" aria-pressed="false" aria-label="お気に入り" title="お気に入り">${STORY_STAR_SVG}</button></div><div class="story-card-tags"><button type="button">設計</button><button type="button">表</button></div></div></div>`,
+    )
+  );
+};
+
 const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-flow": mapFlowStories,
   "map-er": (args) => {
@@ -2524,10 +2571,34 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const warnings = warningsOf("<!-- table: data -->", plan.warnings).map(
       (warning) => renderSyntaxWarning(warning),
     );
-    return warnings.join("") + renderTable(options);
+    const style =
+      options.rowClasses !== undefined || options.cellClasses !== undefined
+        ? STORY_ROW_CLASS_STYLE
+        : "";
+    return style + warnings.join("") + renderTable(options);
   },
-  view: (args) =>
-    renderView(args as unknown as Parameters<typeof renderView>[0]),
+  view: (args) => {
+    const html = renderView(
+      args as unknown as Parameters<typeof renderView>[0],
+    );
+    return args.cardSlots === true
+      ? fillStoryCards(html, args.items as string[][])
+      : html;
+  },
+  "comment-list": (args) =>
+    renderCommentList({
+      comments: args.comments as CommentListEntry[],
+      ...(Array.isArray(args.selected)
+        ? { selected: args.selected as string[] }
+        : {}),
+      ...(Array.isArray(args.actions)
+        ? { actions: args.actions as Array<{ key: string; label: string }> }
+        : {}),
+      ...(typeof args.editing === "object" && args.editing !== null
+        ? { editing: args.editing as { id: string; value: string } }
+        : {}),
+      id: String(args.id ?? ""),
+    }),
   "comment-button": () => STATIC_POPOVER_STYLE + renderCommentButton(),
   "comment-form": (args) =>
     STATIC_POPOVER_STYLE +

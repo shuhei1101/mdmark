@@ -1224,3 +1224,107 @@ export const AddRow: Story = {
     addRow: true,
   },
 };
+
+export const RowOptions: Story = {
+  name: "RowOptions",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"],["取り下げた案","完了","佐藤","2026-11-18"],["ピン止め","完了","田中","2026-11-15"]]',
+    rowKeys: '["t-1","t-2","t-3","t-4"]',
+    pressable: "true",
+    editable: "[2]",
+    lockedRows: "[1]",
+    rowClasses: '["","","is-withdrawn",""]',
+    cellClasses: '[{"row":3,"column":2,"className":"is-dirty"}]',
+  },
+};
+
+export const RowSelected: Story = {
+  name: "RowSelected",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"],["取り下げた案","完了","佐藤","2026-11-18"]]',
+    rowKeys: '["t-1","t-2","t-3"]',
+    pressable: "true",
+    selectedRow: "1",
+  },
+};
+
+export const AddInput: Story = {
+  name: "AddInput",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"]]',
+    rowKeys: '["t-1","t-2"]',
+    addRow: "true",
+    addInput:
+      '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}',
+  },
+};
+
+export const AddInputDuplicateKey: Story = {
+  name: "AddInputDuplicateKey",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"]]',
+    rowKeys: '["t-1","t-2"]',
+    addRow: "true",
+    addInput:
+      '{"id":"story-add","keyTitle":"行のキー","key":"t-2","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":"行のキー t-2 は既にあるため追加できませんでした。別のキーを入力してください。"}',
+  },
+};
+
+export const AddInputEmptyKey: Story = {
+  name: "AddInputEmptyKey",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"]]',
+    rowKeys: '["t-1","t-2"]',
+    addRow: "true",
+    addInput:
+      '{"id":"story-add","keyTitle":"行のキー","key":"","fields":[{"label":"タイトル","value":""},{"label":"状態","value":""},{"label":"担当","value":""},{"label":"更新日","value":""}],"error":"行のキーが空のため追加できませんでした。行のキーを入力してください。"}',
+  },
+};
+
+export const ArrayValues: Story = {
+  name: "ArrayValues",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日","タグ"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20","<span class=\\"mdmark-cell-chip\\">設計</span><span class=\\"mdmark-cell-chip\\">表</span>"],["実装","進行中","鈴木","2026-11-22","<span class=\\"mdmark-cell-chip\\">表</span>"],["取り下げた案","完了","佐藤","2026-11-18","<span class=\\"mdmark-cell-chip\\">設計</span>"],["ピン止め","完了","田中","2026-11-15",""],["行を押す","未着手","鈴木","2026-11-21","<span class=\\"mdmark-cell-chip\\">設計</span><span class=\\"mdmark-cell-chip\\">表</span><span class=\\"mdmark-cell-chip\\">図</span>"]]',
+    filters: '[{"column":4,"kind":"select","match":"any"}]',
+    filterValues: '[{"column":4,"values":["設計","表"],"match":"all"}]',
+    openFilter: "4",
+    arrayColumns: "[4]",
+  },
+};
+
+export const InputCells: Story = {
+  name: "InputCells",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["pin","resize"]',
+    columns: '["見出し","読み","品詞","優先度"]',
+    rows: '[["<input type=\\"text\\" value=\\"表示\\" aria-label=\\"見出し\\">","<input type=\\"text\\" value=\\"ひょうじ\\" aria-label=\\"読み\\">","<select aria-label=\\"品詞\\"><option>名詞</option><option>動詞</option><option>固有名詞（人名）</option></select>","<input type=\\"text\\" value=\\"5\\" aria-label=\\"優先度\\">"]]',
+    autoWidths:
+      '[{"column":0,"width":120},{"column":1,"width":120},{"column":2,"width":190},{"column":3,"width":96}]',
+  },
+};

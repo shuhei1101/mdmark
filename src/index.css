@@ -5239,8 +5239,6 @@
     /* 右上のパネルの Raw のボタン: ほかのボタンと高さをそろえる */
     .mdmark-diagram-tools-group[data-group="raw"] .mdmark-code-raw {
       min-height: 1.75rem;
-      border-color: var(--mdmark-color-border);
-      background: var(--mdmark-color-bg-opaque);
     }
 
     /* 狭い図の枠（スマホ幅の文書）: 凡例の文字と間隔を詰める */
@@ -5287,11 +5285,12 @@
         background: transparent;
       }
 
-      /* 畳んだパネル: 倍率のボタン・開閉のボタン・押せる外へ戻るのボタン・押した一覧の表示のボタンのほかを隠す */
+      /* 畳んだパネル: 倍率のボタン・開閉のボタン・Raw のボタン・押せる外へ戻るのボタン・押した一覧の表示のボタンのほかを隠す */
       &:not([data-open]) {
         .mdmark-diagram-tools-group:not(
             [data-group="zoom"],
             [data-group="map"],
+            [data-group="raw"],
             [data-group="more"]
           ),
         [data-group="zoom"] .mdmark-diagram-tool:not(.mdmark-diagram-zoom),
@@ -7543,7 +7542,10 @@
     }
 
     .mdmark-comment-quote {
+      display: block;
       align-self: flex-start;
+      overflow: visible;
+      -webkit-line-clamp: unset;
       padding: 0 6px;
       border-radius: 4px;
       background: var(--mdmark-color-current-bg);
@@ -7602,6 +7604,9 @@
     gap: 6px;
 
     .mdmark-comment-quote {
+      display: block;
+      overflow: visible;
+      -webkit-line-clamp: unset;
       overflow-wrap: anywhere;
     }
   }
