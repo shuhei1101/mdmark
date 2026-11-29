@@ -355,5 +355,5 @@ tags:
   - name: topic:部品
 slots:
   - name: card
-    description: '`cardSlots` が `true` のボードのカードの中身。ビューのカスタム要素が `renderCard(item)` の返却した `Node` か文字（文字のまま）を `div.mdmark-view-card-body` に入れる'
+    description: '`cardSlots` が `true` のボードのカードの中身。ビューのカスタム要素が `renderCard(item)` の返却した `Node` か文字（文字のまま）を `div.mdmark-view-card-body` に入れる。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したカードは、`cardSlots` を指定しないときと同じそのカードの中身（`p.mdmark-view-card-title` と `dl.mdmark-view-fields`）を、そのカードの `div.mdmark-view-card-body` に入れる'
     passes: カードの項目の `{ key, values }`（`div.mdmark-view-card-body` の `data-key` で項目を指す）

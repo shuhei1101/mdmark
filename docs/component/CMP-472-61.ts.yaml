@@ -1446,7 +1446,7 @@ states:
       - name: addInput
         value: '{"id":"story-add","keyTitle":"行のキー","key":"","fields":[{"label":"タイトル","value":""},{"label":"状態","value":""},{"label":"担当","value":""},{"label":"更新日","value":""}],"error":"行のキーが空のため追加できませんでした。行のキーを入力してください。"}'
   - name: ArrayValues
-    description: 値の配列のタグの列。セルが値ごとのチップ（`span.mdmark-cell-chip`）を並べ、4 行目のセルは空。タグの絞り込みのドロワーを開き、「全てを含む」が押された状態で `設計`・`表` を選び、1 行目と 5 行目だけが残っている
+    description: 値の配列のタグの列。セルが値ごとのチップ（`span.mdmark-cell-chip`）を並べ、4 行目のセルは空。タグの絞り込みのドロワーを開き、候補が `設計`・`表`・`図` の 3 つで、「全てを含む」が押された状態で `設計`・`表` を選び、1 行目と 5 行目だけが残っている
     args:
       - name: kind
         value: data
@@ -1462,6 +1462,8 @@ states:
         value: '[{"column":4,"values":["設計","表"],"match":"all"}]'
       - name: openFilter
         value: '4'
+      - name: arrayColumns
+        value: '[4]'
   - name: InputCells
     description: 列の幅を指定せず、セルが入力欄・選択欄の列。`mount` が見積もった幅で、見出しの列は値 `表示`、品詞の列は最も長い選択肢 `固有名詞（人名）` が収まり、入力欄はセルの幅いっぱいに描かれている
     args:
@@ -1856,7 +1858,7 @@ args:
     status: planned
     choices: '`any`・`all`'
     default: なし（配列の値の列でない）
-    enabled_when: '`kind` が `select` で、本文のセルが値の配列の列のとき'
+    enabled_when: '`kind` が `select` で、`arrayColumns` に含む列のとき'
     description: 配列の値の列の、描いた直後の絞り込みの方法（`<mdmark-table>` の `columns[].filter.match`。省いた配列の値の列は `any`）。指定した列の絞り込みのドロワーの候補の上に、`role="group"`・`aria-label="{列名}の絞り込みの方法"` の「どれかを含む」「全てを含む」のボタンの組を出す
   - name: filterValues[].match
     type: 列挙
@@ -1865,7 +1867,13 @@ args:
     choices: '`any`・`all`'
     default: '`filters[].match` の値'
     enabled_when: '`filters[].match` を持つ列のとき'
-    description: 適用している配列の値の列の絞り込みの方法。押したボタンを `aria-pressed="true"` にする。`any` は選んだ値のどれかを含む行、`all` は全てを含む行を残す
+    description: 適用している配列の値の列の絞り込みの方法。押したボタンを `aria-pressed="true"` にする。`any` は選んだ値のどれかと同じ文字のチップを持つ行、`all` は選んだ値の全てと同じ文字のチップを持つ行を残す
+  - name: arrayColumns
+    type: 整数の配列
+    required: false
+    status: planned
+    default: '`[]`（配列の値の列を持たない）'
+    description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）。その列のセルは値ごとの `span.mdmark-cell-chip` を並べた HTML で受け、`mount` はチップ 1 つの文字を 1 つの値として、`select` の絞り込みの候補（重なりを除き、先に出た順）と照合に使用する。空の配列のセルはチップを持たない空のセルで、値を持たない行として照合する。チップの外観は注記「配列の値のチップ」
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -2156,6 +2164,7 @@ notes:
     | 行とセルの class（`rowClasses`・`cellClasses`） | class・className・行の色 | 行の色（`rowColors`） | 別に新規作成する。`rowColors` は色のプリセットの名前を適用する記法の指定で、利用側の CSS の class を付ける意味ではない |
     | 編集できない行（`lockedRows`） | 編集・editable・readonly | 編集できる列（`editable`） | 既存を広げる。`editable` の列の中で行ごとに除く指定で、編集できるセルという同じ知識 |
     | 配列の値の絞り込みの方法（`filters[].match`） | 絞り込み・match・filter | 絞り込み（`filters`・`filterValues`） | 既存を広げる。`select` の絞り込みの値の合わせ方で、同じ知識 |
+  配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
 tags:
   - name: topic:テーブル
     main: true
