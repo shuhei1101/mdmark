@@ -49,3 +49,19 @@ test("test_define_elements_when_no_registry", async () => {
     }
   }
 });
+
+// ページでは mdmark-comment-list も登録する（正常系）
+test("test_define_elements_when_comment_list", async () => {
+  // 準備
+  const { defineElements } = await loadElements();
+  const { MdmarkCommentListElement } = await import(
+    /* @vite-ignore */ new URL(
+      "../../../src/comments/mdmark-comment-list.element.ts",
+      import.meta.url,
+    ).href
+  );
+  // 実行
+  defineElements();
+  // 検証
+  expect(customElements.get("mdmark-comment-list")).toBe(MdmarkCommentListElement);
+});

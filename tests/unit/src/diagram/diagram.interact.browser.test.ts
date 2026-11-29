@@ -637,3 +637,88 @@ test("test_renumber_ids", async () => {
     "map-1-modal-tip-0",
   );
 });
+
+/** 幅 1100 の mermaid の図を、図の枠の追加の引数を付けて描いた HTML */
+function framedFigure(extra: Record<string, unknown>, id: string): string {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="400" viewBox="0 0 1100 400"><rect width="1100" height="400" fill="none"></rect></svg>';
+  return renderDiagramFrame(
+    {
+      kind: "mermaid",
+      title: "大きさを決めた図",
+      legend: [],
+      id,
+      ...extra,
+    } as Parameters<typeof renderDiagramFrame>[0],
+    renderMermaidDiagram({ svg, width: 1100, height: 400 }),
+  );
+}
+
+// Raw のボタンで図と記法を切り替え、倍率を保つ（正常系）
+test("test_attach_diagrams_when_raw_toggled", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const root = createRootFromHtml(
+    framedFigure({ rawable: true, rawSource: "flowchart LR\n  a --> b" }, "d1"),
+  );
+  root.style.width = "600px";
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  button(root, "拡大").click();
+  const zoomed = zoomText(root);
+  const raw = root.querySelector<HTMLButtonElement>(".mdmark-code-raw");
+  // 実行
+  raw?.click();
+  const pressed = raw?.getAttribute("aria-pressed");
+  const pre = root.querySelector<HTMLElement>("pre.mdmark-diagram-raw");
+  const sizerHidden = root.querySelector<HTMLElement>(".mdmark-diagram-sizer")?.hidden;
+  const preShown = pre !== null && !pre.hidden;
+  raw?.click();
+  // 検証
+  expect(pressed).toBe("true");
+  expect(preShown).toBe(true);
+  expect(sizerHidden).toBe(true);
+  expect(root.querySelector<HTMLElement>(".mdmark-diagram-sizer")?.hidden).toBe(false);
+  expect(zoomText(root)).toBe(zoomed);
+  expect(zoomed).not.toBe("100%");
+});
+
+// data-wheel-zoom の図だけホイールで拡大し、ほかの図はページをスクロールさせる（正常系）
+test("test_attach_diagrams_when_wheel_zoom", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const root = createRootFromHtml(
+    `${framedFigure({ wheelZoom: true }, "d1")}${framedFigure({}, "d2")}`,
+  );
+  root.style.width = "600px";
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  const [first, second] = [
+    ...root.querySelectorAll<HTMLElement>("figure.mdmark-diagram"),
+  ];
+  if (!first || !second) {
+    throw new Error("図が 2 つ無い");
+  }
+  const wheel = (figure: HTMLElement): WheelEvent => {
+    const viewport = figure.querySelector<HTMLElement>(".mdmark-diagram-viewport");
+    const rect = viewport?.getBoundingClientRect();
+    const event = new WheelEvent("wheel", {
+      deltaY: -100,
+      bubbles: true,
+      cancelable: true,
+      clientX: (rect?.left ?? 0) + 10,
+      clientY: (rect?.top ?? 0) + 10,
+    });
+    viewport?.dispatchEvent(event);
+    return event;
+  };
+  const percent = (figure: HTMLElement): number =>
+    Number.parseFloat(zoomText(figure));
+  // 実行
+  const firstEvent = wheel(first);
+  const secondEvent = wheel(second);
+  // 検証
+  expect(first.hasAttribute("data-wheel-zoom")).toBe(true);
+  expect(firstEvent.defaultPrevented).toBe(true);
+  expect(percent(first)).toBeGreaterThan(100);
+  expect(secondEvent.defaultPrevented).toBe(false);
+  expect(percent(second)).toBe(100);
+});

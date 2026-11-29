@@ -742,3 +742,75 @@ test("test_render_diagram_frame_when_listable", async () => {
     'data-tool="list"',
   );
 });
+
+/** 部品設計『図の枠』の状態 MapRaw・MapRawOff の引数 */
+const rawFrame = (rawShown: boolean, rawSource: string) => ({
+  kind: "map" as const,
+  title: "全体の構成",
+  legend: [],
+  wide: true,
+  exportable: true,
+  rawable: true,
+  ...(rawShown ? { rawShown: true } : {}),
+  rawSource,
+  id: "d1",
+});
+
+// Raw のボタンと記法を描く（正常系）
+test("test_render_diagram_frame_when_raw", async () => {
+  // 準備
+  const { renderDiagramFrame } = await loadDiagram();
+  const source =
+    "flowchart LR\n  screen[<b>画面</b>] --> api[API]\n  api --> cache[(キャッシュ)]";
+  // 実行
+  const shown = renderDiagramFrame(
+    rawFrame(true, source) as Parameters<typeof renderDiagramFrame>[0],
+    BODY,
+  );
+  const off = renderDiagramFrame(
+    rawFrame(false, "flowchart LR\n  screen[画面] --> api[API]") as Parameters<
+      typeof renderDiagramFrame
+    >[0],
+    BODY,
+  );
+  // 検証
+  for (const html of [shown, off]) {
+    const tools = outerHtml(html, 'class="mdmark-diagram-tools"');
+    expect(inOrder(tools, ["mdmark-code-raw", "mdmark-diagram-zoom"])).toBe(true);
+  }
+  expect(findTag(shown, "mdmark-code-raw")).toContain('aria-pressed="true"');
+  const raw = outerHtml(shown, "mdmark-diagram-raw");
+  expect(plainText(raw)).toBe(source);
+  expect(raw).not.toContain("<b>");
+  expect(findTag(shown, "mdmark-diagram-sizer")).toMatch(/\shidden\b/);
+  expect(off).not.toContain("mdmark-diagram-raw");
+});
+
+// 差分の凡例の見本を描く（正常系）
+test("test_render_diagram_frame_when_diff_legend", async () => {
+  // 準備
+  const { renderDiagramFrame } = await loadDiagram();
+  const frame = {
+    kind: "map" as const,
+    title: "全体の構成",
+    legend: [
+      { sample: "change-added", label: "追加したもの" },
+      { sample: "change-removed", label: "削除したもの" },
+    ],
+    wide: true,
+    exportable: true,
+    id: "d1",
+  };
+  // 実行
+  const html = renderDiagramFrame(frame as Parameters<typeof renderDiagramFrame>[0], BODY);
+  // 検証
+  const legend = outerHtml(html, 'class="mdmark-diagram-legend"');
+  expect(
+    inOrder(legend, [
+      'data-sample="change-added"',
+      "追加したもの",
+      'data-sample="change-removed"',
+      "削除したもの",
+    ]),
+  ).toBe(true);
+});

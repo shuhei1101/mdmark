@@ -217,3 +217,90 @@ test("test_define_map_element", async () => {
   expect(define).toHaveBeenCalledTimes(1);
   expect(define).toHaveBeenCalledWith("mdmark-map", MdmarkMapElement);
 });
+
+/** 手元の mermaid のモジュール */
+const MERMAID_URL = "/node_modules/mermaid/dist/mermaid.esm.min.mjs";
+
+/** mermaid の図を描き終えるまでの待ちの上限（5MB の mermaid のモジュールの読み込みを待つ） */
+const MERMAID_WAIT_MS = 60_000;
+
+// before・raw・wheelZoom を attachMap に指定する（正常系）
+test("test_render_now_when_options_extended", async () => {
+  // 準備
+  await loadElement();
+  const map = await loadMap();
+  const { partModules, setPartModuleLoader } = await loadPartModules();
+  partModules.clear();
+  const calls: Array<{ html: string; hooks: unknown }> = [];
+  setPartModuleLoader("map", async () => ({
+    ...map,
+    attachMap: (...args: Parameters<typeof map.attachMap>) => {
+      calls.push({ html: args[0].innerHTML, hooks: args[2] });
+      return map.attachMap(...args);
+    },
+  }));
+  const element = createMap();
+  // 実行
+  element.source = SOURCE;
+  element.options = {
+    before: "flowchart LR\n  a --> b",
+    raw: true,
+    wheelZoom: true,
+  };
+  await settled(element);
+  // 検証
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.hooks).toMatchObject({
+    before: "flowchart LR\n  a --> b",
+    raw: true,
+    wheelZoom: true,
+  });
+  expect(calls[0]?.html).not.toContain("before");
+});
+
+// 描かない種類を unsupported: mermaid では mermaid の図で描く（正常系）
+test(
+  "test_render_now_when_unsupported_drawn_by_mermaid",
+  async () => {
+    // 準備
+    await loadElement();
+    const { setPartModuleLoader } = await loadPartModules();
+    setPartModuleLoader("mermaid", () => import(/* @vite-ignore */ MERMAID_URL));
+    const element = createMap();
+    // 実行
+    element.source = 'pie\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
+    element.options = { unsupported: "mermaid" };
+    // 検証
+    await vi.waitFor(
+      () =>
+        expect(
+          element.querySelector('figure.mdmark-diagram[data-diagram="mermaid"]'),
+        ).not.toBeNull(),
+      { timeout: MERMAID_WAIT_MS },
+    );
+    expect(element.querySelector(".mdmark-notice")).toBeNull();
+  },
+  MERMAID_WAIT_MS + 5_000,
+);
+
+// 追加した指定の型の誤りは通知ブロックにする（異常系）
+test("test_render_now_when_options_invalid", async () => {
+  // 準備
+  await loadElement();
+  const notices: string[] = [];
+  // 実行
+  for (const options of [{ raw: "yes" }, { unsupported: "image" }]) {
+    const element = createMap();
+    const assign = () => {
+      element.source = SOURCE;
+      element.options = options;
+    };
+    expect(assign).not.toThrow();
+    await settled(element);
+    notices.push(element.querySelector(".mdmark-notice")?.innerHTML ?? "");
+  }
+  // 検証
+  expect(notices.every((html) => html.includes("この図を表示できません"))).toBe(true);
+  expect(notices[0]).toContain("<code>options.raw</code>");
+  expect(notices[1]).toContain("<code>options.unsupported</code>");
+});

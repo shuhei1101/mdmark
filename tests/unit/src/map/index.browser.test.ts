@@ -396,3 +396,122 @@ test("test_attach_map_when_node_clicked", async () => {
   expect(onNodeClick).toHaveBeenCalledTimes(1);
   expect(onNodeClick).toHaveBeenCalledWith("api");
 });
+
+/** test_diff_map_sources の今の Mermaid */
+const DIFF_SOURCE =
+  "flowchart LR\n  screen[画面] --> api[API]\n  api --> cache[(キャッシュ)]\n";
+/** test_diff_map_sources の変更前の Mermaid */
+const DIFF_BEFORE = "flowchart LR\n  screen[画面] --> api[API]\n  api --> db[(DB)]\n";
+
+/** 指定と hooks を付けて map の範囲を描く */
+async function attachWithHooks(markdown: string, hooks: Record<string, unknown>) {
+  const { attachMap } = await loadMap();
+  const { resolveConfig } = await loadConfig();
+  const root = createRootFromHtml(renderDoc(markdown).html);
+  detachers.push(
+    attachMap(
+      root,
+      resolveConfig({ config: { map: CONFIG } }),
+      hooks as Parameters<typeof attachMap>[2],
+    ),
+  );
+  return root;
+}
+
+// 差分を計画した変更の外観と凡例で描き、補足の changes を優先する（正常系）
+test("test_attach_map_when_before_given", async () => {
+  // 準備・実行
+  const root = await attachWithHooks(
+    mapRange({
+      mermaid: DIFF_SOURCE,
+      data: '{"version": 1, "changes": {"cache": "changed"}}',
+    }),
+    { before: DIFF_BEFORE },
+  );
+  // 検証
+  expect(
+    root.querySelector('[data-node="db"]')?.getAttribute("data-change"),
+  ).toBe("removed");
+  expect(
+    root.querySelector('[data-wire="api->db"]')?.getAttribute("data-change"),
+  ).toBe("removed");
+  expect(
+    root.querySelector('[data-node="cache"]')?.getAttribute("data-change"),
+  ).toBe("changed");
+  const legend = root.querySelector(".mdmark-diagram-legend");
+  expect(legend?.querySelector('[data-sample="change-added"]')).not.toBeNull();
+  expect(legend?.querySelector('[data-sample="change-removed"]')).not.toBeNull();
+});
+
+// 差分を出せないときは図の枠の上に記載の警告を出し、今の図を描く（異常系）
+test("test_attach_map_when_before_unavailable", async () => {
+  // 準備・実行
+  const root = await attachWithHooks(mapRange({ mermaid: DIFF_SOURCE }), {
+    before: "sequenceDiagram\n  A->>B: 呼ぶ\n",
+  });
+  // 検証
+  const figure = root.querySelector('figure.mdmark-diagram[data-diagram="map"]');
+  const warning = root.querySelector(".mdmark-syntax-warning");
+  expect(figure).not.toBeNull();
+  expect(warning).not.toBeNull();
+  expect(
+    warning && figure
+      ? warning.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING
+      : 0,
+  ).toBeTruthy();
+  expect(root.querySelector("[data-change]")).toBeNull();
+  expect(root.querySelector('[data-sample="change-added"]')).toBeNull();
+  expect(root.querySelector('[data-node="cache"]')).not.toBeNull();
+});
+
+// raw と wheelZoom を図の枠に指定する（正常系）
+test("test_attach_map_when_raw_and_wheel", async () => {
+  // 準備・実行
+  const root = await attachWithHooks(mapRange({ mermaid: DIFF_SOURCE }), {
+    raw: true,
+    wheelZoom: true,
+  });
+  // 検証
+  const figure = root.querySelector('figure.mdmark-diagram[data-diagram="map"]');
+  expect(figure?.querySelector(".mdmark-diagram-tools .mdmark-code-raw")).not.toBeNull();
+  expect(figure?.hasAttribute("data-wheel-zoom")).toBe(true);
+});
+
+// 追加・削除したノードと線を返却する（正常系）
+test("test_diff_map_sources", async () => {
+  // 準備
+  const { diffMapSources } = await loadMap();
+  // 実行
+  const result = diffMapSources({ before: DIFF_BEFORE, source: DIFF_SOURCE });
+  // 検証
+  expect(result.kind).toBe("diff");
+  if (result.kind !== "diff") {
+    return;
+  }
+  expect(result.changes).toEqual({
+    cache: "added",
+    "api->cache": "added",
+    db: "removed",
+    "api->db": "removed",
+  });
+  expect(result.removedSource).toMatch(/api --> db/);
+});
+
+// 種類が違う・読み込めない before は差分を出さない（異常系）
+test("test_diff_map_sources_when_kind_differs", async () => {
+  // 準備
+  const { diffMapSources } = await loadMap();
+  // 実行
+  const results = [
+    diffMapSources({ before: "sequenceDiagram\n  A->>B: 呼ぶ\n", source: DIFF_SOURCE }),
+    diffMapSources({ before: "flowchart LR\n  a[開いた --> b\n", source: DIFF_SOURCE }),
+  ];
+  // 検証
+  expect(results.map((result) => result.kind)).toEqual(["unavailable", "unavailable"]);
+  const reasons = results.map((result) =>
+    result.kind === "unavailable" ? result.reason : "",
+  );
+  expect(reasons[0]).not.toBe("");
+  expect(reasons[1]).toBe("変更前の Mermaid を読み込めないため、差分を表示できません。");
+  expect(reasons[0]).not.toBe(reasons[1]);
+});

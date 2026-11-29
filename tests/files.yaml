@@ -1436,6 +1436,18 @@ files:
     related:
       - to: src/comments/comment.part.ts
         type: tests
+  - path: unit/src/comments/comment-list.part.test.ts
+    description: src/comments/comment-list.part.ts（「文書をまたいだコメントの一覧の HTML」）を確認する単体テスト。comment-list.part.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:コメント, topic:一覧]
+    related:
+      - to: src/comments/comment-list.part.ts
+        type: tests
+  - path: unit/src/comments/mdmark-comment-list.element.browser.test.ts
+    description: src/comments/mdmark-comment-list.element.ts（「コメントの一覧のカスタム要素 <mdmark-comment-list>」）を確認するブラウザで実行する単体テスト。mdmark-comment-list.element.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:コメント, topic:一覧, topic:カスタム要素]
+    related:
+      - to: src/comments/mdmark-comment-list.element.ts
+        type: tests
   - path: unit/src/diagram/diagram.part.test.ts
     description: src/diagram/diagram.part.ts（「図の枠・フロー図・シーケンス図・グラフ・図のツールチップ・凡例」）を確認する単体テスト。diagram.part.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]

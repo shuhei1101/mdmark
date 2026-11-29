@@ -139,3 +139,83 @@ test("test_render_view_board_when_empty_value", async () => {
   expect(card).toContain("印刷を修正する");
   expect(card).not.toContain("<dt>担当</dt>");
 });
+
+/** 状態が未着手・進行中・完了の 3 件 */
+const KEYED_ITEMS = [
+  ["設計", "未着手", "佐藤"],
+  ["実装", "進行中", "鈴木"],
+  ["確認", "完了", "田中"],
+];
+
+/** `aria-selected="true"` を持つ開始タグの `data-key` を、タグの名前ごとに返却する */
+function selectedKeys(html: string): string[] {
+  return matches(html, /<(li|tr)\b[^>]*aria-selected="true"[^>]*>/g).map(
+    (tag) => `${tag.slice(1, 3)}:${/data-key="([^"]*)"/.exec(tag)?.[1] ?? ""}`,
+  );
+}
+
+// 選択中の項目をボードのカードと表形式の行で示す（正常系）
+test("test_render_view_when_selected", async () => {
+  // 準備
+  const { renderView } = await loadView();
+  // 実行
+  const html = renderView({
+    columns: COLUMNS,
+    items: KEYED_ITEMS,
+    group: "状態",
+    keys: ["T1", "T2", "T3"],
+    selected: "T2",
+    id: "story-view",
+  } as Parameters<typeof renderView>[0]);
+  // 検証
+  expect(selectedKeys(html).sort()).toEqual(["li:T2", "tr:T2"]);
+});
+
+// keys に無い selected は選択中を出さない（正常系）
+test("test_render_view_when_selected_unknown", async () => {
+  // 準備
+  const { renderView } = await loadView();
+  // 実行
+  const html = renderView({
+    columns: COLUMNS,
+    items: KEYED_ITEMS,
+    group: "状態",
+    keys: ["T1", "T2", "T3"],
+    selected: "X",
+    id: "story-view",
+  } as Parameters<typeof renderView>[0]);
+  // 検証
+  expect(html).not.toContain("aria-selected");
+});
+
+// cardSlots のカードは中身を描かず差し込む場所だけを持つ（正常系）
+test("test_render_view_board_when_card_slots", async () => {
+  // 準備
+  const { renderViewBoard } = await loadView();
+  const base = {
+    columns: COLUMNS,
+    items: KEYED_ITEMS,
+    group: 1,
+    icons: {},
+    keys: ["T1", "T2", "T3"],
+  };
+  // 実行
+  const slots = renderViewBoard({ ...base, cardSlots: true } as Parameters<
+    typeof renderViewBoard
+  >[0]);
+  const plain = renderViewBoard(base);
+  // 検証
+  const cards = matches(slots, /<li\b[^>]*>[\s\S]*?<\/li>/g);
+  expect(cards).toHaveLength(3);
+  for (const card of cards) {
+    const inner = card.replace(/^<li\b[^>]*>/, "").replace(/<\/li>$/, "");
+    expect(inner).toMatch(
+      /^<div class="mdmark-view-card-body" data-key="T\d"><\/div>$/,
+    );
+  }
+  expect(slots).not.toContain("mdmark-view-card-title");
+  expect(slots).not.toContain("<dl");
+  const heads = (html: string) =>
+    matches(html, /mdmark-view-column-(name|count)">[^<]*/g);
+  expect(heads(slots)).toEqual(heads(plain));
+});

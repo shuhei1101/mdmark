@@ -284,3 +284,117 @@ test("test_define_view_element", async () => {
   expect(define).toHaveBeenCalledTimes(1);
   expect(define).toHaveBeenCalledWith("mdmark-view", MdmarkViewElement);
 });
+
+/** カードの中身と選択中の項目を持つ <mdmark-view> */
+type CardViewElement = ViewElement & {
+  renderCard?: unknown;
+  selected?: unknown;
+};
+
+/** `div.app-card` の中に `button.app-star` を持つカードの中身 */
+const starCard = (item: { key: string }) => {
+  const card = document.createElement("div");
+  card.className = "app-card";
+  card.dataset.item = item.key;
+  const star = document.createElement("button");
+  star.type = "button";
+  star.className = "app-star";
+  card.append(star);
+  return card;
+};
+
+// renderCard と selected を drawView に指定し、カードの中のボタンでは項目の押下を送信しない（正常系）
+test("test_render_now_when_card_rendered", async () => {
+  // 準備
+  await loadElement();
+  const element = createView() as CardViewElement;
+  const clicked = vi.fn();
+  element.addEventListener("mdmark-item-click", clicked);
+  // 実行
+  element.columns = columns();
+  element.items = items();
+  element.group = "状態";
+  element.renderCard = starCard;
+  element.selected = "T2";
+  await flush();
+  element
+    .querySelector('.mdmark-view-board li[data-key="T1"] .app-star')
+    ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  // 検証
+  const cards = [...element.querySelectorAll(".mdmark-view-board li[data-key]")];
+  expect(cards).toHaveLength(3);
+  for (const card of cards) {
+    expect(card.querySelector("div.app-card")).not.toBeNull();
+  }
+  expect(
+    element
+      .querySelector('.mdmark-view-board li[data-key="T2"]')
+      ?.getAttribute("aria-selected"),
+  ).toBe("true");
+  expect(clicked).not.toHaveBeenCalled();
+});
+
+// selected の代入し直しは描き直さずに選択中を移す（正常系）
+test("test_render_now_when_selected_reassigned", async () => {
+  // 準備
+  await loadElement();
+  const views = await loadViews();
+  const { partModules, setPartModuleLoader } = await loadPartModules();
+  partModules.clear();
+  let draws = 0;
+  setPartModuleLoader("view", async () => ({
+    ...views,
+    drawView: (...args: Parameters<typeof views.drawView>) => {
+      draws += 1;
+      return views.drawView(...args);
+    },
+  }));
+  const element = createView() as CardViewElement;
+  element.columns = columns();
+  element.items = items();
+  element.group = "状態";
+  element.selected = "T2";
+  await flush();
+  element
+    .querySelector<HTMLButtonElement>('.mdmark-view-switch button[data-mode="table"]')
+    ?.click();
+  // 実行
+  element.selected = "T3";
+  await flush();
+  // 検証
+  expect(draws).toBe(1);
+  const selectedRows = [
+    ...element.querySelectorAll<HTMLElement>('.mdmark-view-table tr[aria-selected="true"]'),
+  ].map((row) => row.dataset.key);
+  expect(selectedRows).toEqual(["T3"]);
+  expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(false);
+});
+
+// 関数でない renderCard と文字列でない selected は通知ブロックにする（異常系）
+test("test_render_now_when_render_card_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element = createView() as CardViewElement;
+  element.columns = columns();
+  element.items = items();
+  // 実行
+  const assignCard = () => {
+    element.renderCard = "card";
+  };
+  expect(assignCard).not.toThrow();
+  await flush();
+  const cardNotice = element.querySelector(".mdmark-notice")?.innerHTML ?? "";
+  element.renderCard = undefined;
+  const assignSelected = () => {
+    element.selected = 3;
+  };
+  expect(assignSelected).not.toThrow();
+  await flush();
+  const selectedNotice = element.querySelector(".mdmark-notice");
+  // 検証
+  expect(element.querySelector(".mdmark-notice")?.textContent).toContain(
+    "この箇所を表示できません",
+  );
+  expect(cardNotice).toContain("<code>renderCard</code>");
+  expect(selectedNotice?.innerHTML).toContain("<code>selected</code>");
+});
