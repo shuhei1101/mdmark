@@ -2085,6 +2085,105 @@
     .mdmark-table-add {
       margin-top: 8px;
     }
+
+    /* 行の追加の入力行: 行のキーと列の値の入力欄を幅に応じて並べ、確定とキャンセルを右下に配置する */
+    .mdmark-table-add-input {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 8px;
+      align-items: start;
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid var(--mdmark-color-link);
+      border-radius: 6px;
+    }
+    .mdmark-table-add-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mdmark-table-add-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--mdmark-color-muted);
+      font-size: 12px;
+    }
+
+    /* 入力欄: スマホで拡大されない 16px の文字 */
+    :is(.mdmark-table-add-key, .mdmark-table-add-value) {
+      box-sizing: border-box;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: 6px;
+      background: var(--mdmark-color-bg-opaque);
+      color: var(--mdmark-color-text);
+      font: inherit;
+      font-size: 16px;
+
+      &:focus-visible {
+        border-color: var(--mdmark-color-link);
+        outline: 2px solid var(--mdmark-color-link);
+        outline-offset: 0;
+      }
+
+      &[aria-invalid="true"] {
+        border-color: var(--mdmark-color-error);
+      }
+    }
+
+    /* 行のキーの誤りの文言: 入力欄の下に出す */
+    .mdmark-table-add-error {
+      color: var(--mdmark-color-error);
+      font-size: 12px;
+    }
+    .mdmark-table-add-actions {
+      display: flex;
+      grid-column: 1 / -1;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    :is(.mdmark-table-add-cancel, .mdmark-table-add-submit) {
+      min-height: 32px;
+      padding: 4px 12px;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: 6px;
+      background: var(--mdmark-color-surface);
+      color: var(--mdmark-color-text);
+      font: inherit;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--mdmark-color-link);
+        outline-offset: 2px;
+      }
+    }
+    .mdmark-table-add-submit {
+      border-color: var(--mdmark-color-link);
+      background: var(--mdmark-color-link);
+      color: var(--mdmark-color-bg-opaque);
+    }
+
+    /* 配列の値の列: 値ごとのチップを折り返して並べる */
+    .mdmark-cell-chip {
+      display: inline-block;
+      margin: 1px 4px 1px 0;
+      padding: 0 8px;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 22px;
+      overflow-wrap: anywhere;
+    }
+
+    /* 選択中の行（表のカスタム要素の state の selectedRow）: 行の面と左端の線で示す */
+    .mdmark-table tbody tr[aria-selected="true"] > td {
+      background: var(--mdmark-color-current-bg);
+    }
+    .mdmark-table tbody tr[aria-selected="true"] > td:first-child {
+      box-shadow: inset 3px 0 0 var(--mdmark-color-link);
+    }
     .mdmark-table-add-button {
       display: inline-flex;
       gap: 4px;
@@ -2764,6 +2863,37 @@
       /* チェックボックス: 差し色で選んだ状態を示す */
       input {
         accent-color: var(--mdmark-color-link);
+      }
+    }
+
+    /* 配列の値の列の絞り込みの方法（どれかを含む・全てを含む）: 押した方を面の色で示す */
+    .mdmark-filter-match {
+      display: inline-flex;
+      overflow: hidden;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: calc(var(--mdmark-radius) - 2px);
+    }
+    .mdmark-filter-match-button {
+      min-height: 2rem;
+      padding: 0 0.75em;
+      border: 0;
+      background: var(--mdmark-color-surface);
+      color: var(--mdmark-color-text);
+      font: inherit;
+      cursor: pointer;
+
+      & + & {
+        border-inline-start: 1px solid var(--mdmark-color-border);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--mdmark-color-link);
+        outline-offset: -2px;
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--mdmark-color-link);
+        color: var(--mdmark-color-bg-opaque);
       }
     }
 
@@ -5074,6 +5204,45 @@
       text-underline-offset: 0.3em;
     }
 
+    /* 凡例の変更前との差分の見本: 追加は差分の色の枠線、削除は破線 */
+    .mdmark-diagram-legend-change {
+      box-sizing: border-box;
+      flex: none;
+      width: 20px;
+      height: 12px;
+      border: 2px solid var(--mdmark-color-diff-add-sign);
+      border-radius: 3px;
+
+      &[data-change="removed"] {
+        border-style: dashed;
+        border-color: var(--mdmark-color-diff-del-sign);
+      }
+    }
+
+    /* Raw のときに図の代わりに出す元の記法: 右上のパネルの下から始め、横に長い行はスクロールする */
+    .mdmark-diagram-raw {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 48px 12px 12px;
+      overflow: auto;
+      background: var(--mdmark-color-current-bg);
+      font-family: var(--mdmark-font-mono);
+      font-size: 13px;
+      white-space: pre;
+
+      &:focus-visible {
+        outline: 2px solid var(--mdmark-color-link);
+        outline-offset: -2px;
+      }
+    }
+
+    /* 右上のパネルの Raw のボタン: ほかのボタンと高さをそろえる */
+    .mdmark-diagram-tools-group[data-group="raw"] .mdmark-code-raw {
+      min-height: 1.75rem;
+      border-color: var(--mdmark-color-border);
+      background: var(--mdmark-color-bg-opaque);
+    }
+
     /* 狭い図の枠（スマホ幅の文書）: 凡例の文字と間隔を詰める */
     @container (width < 30rem) {
       .mdmark-diagram-legend {
@@ -6924,6 +7093,18 @@
       outline-offset: 2px;
     }
 
+    /* 選択中の項目（ビューのカスタム要素の selected）: 差し色の枠線で示す */
+    .mdmark-view-card[aria-selected="true"] {
+      border-color: var(--mdmark-color-link);
+      box-shadow: inset 0 0 0 1px var(--mdmark-color-link);
+    }
+
+    /* 利用側が描く項目の中身を入れる場所 */
+    .mdmark-view-card-body {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
     /* 項目のタイトル（先頭の列の値） */
     .mdmark-view-card-title {
       margin: 0;
@@ -7225,7 +7406,7 @@
   }
 
   /* 吹き出しの中の複数のコメント: 区切り線で分ける */
-  .mdmark-comment-list {
+  ul.mdmark-comment-list {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -7235,6 +7416,240 @@
       padding-block-start: 0.6rem;
       border-block-start: 1px solid var(--mdmark-color-border);
     }
+  }
+
+  /* 文書をまたいだコメントの一覧（<mdmark-comment-list>）: 選択のバー・文書ごとのまとまりを縦に並べる */
+  div.mdmark-comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--mdmark-color-text);
+    font-size: 14px;
+
+    button {
+      font: inherit;
+    }
+  }
+
+  /* 選択のバー: すべて選択・件数・選んだコメントへの操作 */
+  .mdmark-comment-list-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding-block-end: 8px;
+    border-block-end: 1px solid var(--mdmark-color-border);
+  }
+  .mdmark-comment-list-count {
+    color: var(--mdmark-color-muted);
+    font-size: 13px;
+  }
+  .mdmark-comment-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-inline-start: auto;
+
+    button {
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: 6px;
+      background: var(--mdmark-color-bg-opaque);
+      color: var(--mdmark-color-text);
+      font-size: 13px;
+      cursor: pointer;
+
+      &:disabled {
+        color: var(--mdmark-color-muted);
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+    }
+  }
+
+  /* 文書ごとのまとまりの見出し: タイトルと件数 */
+  .mdmark-comment-list-doc-head {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin: 0;
+    color: var(--mdmark-color-heading);
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .mdmark-comment-list-doc-count {
+    flex: none;
+    color: var(--mdmark-color-muted);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .mdmark-comment-list-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* コメント 1 件: チェックボックス・中身（押すと箇所へ移る）・修正と削除 */
+  .mdmark-comment-list-item {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    align-items: start;
+    padding: 8px 4px;
+    border-block-end: 1px solid var(--mdmark-color-border);
+
+    &.is-selected {
+      background: color-mix(in srgb, var(--mdmark-color-link) 10%, transparent);
+    }
+  }
+  .mdmark-comment-list-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+
+    input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--mdmark-color-link);
+    }
+  }
+  .mdmark-comment-list-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--mdmark-color-current-bg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: 2px;
+    }
+
+    .mdmark-comment-quote {
+      align-self: flex-start;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: var(--mdmark-color-current-bg);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .mdmark-comment-body {
+      overflow-wrap: anywhere;
+    }
+
+    time {
+      color: var(--mdmark-color-muted);
+      font-size: 12px;
+    }
+  }
+  .mdmark-comment-list-item-actions {
+    display: flex;
+    gap: 2px;
+  }
+
+  /* 修正と削除: アイコンだけのボタン */
+  .mdmark-comment-list-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--mdmark-color-muted);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--mdmark-color-border);
+      color: var(--mdmark-color-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: 1px;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  /* 本文の修正中: 入力欄と「キャンセル」「保存」 */
+  .mdmark-comment-list-editor {
+    display: flex;
+    flex-direction: column;
+    grid-column: 2 / 4;
+    gap: 6px;
+
+    .mdmark-comment-quote {
+      overflow-wrap: anywhere;
+    }
+  }
+  .mdmark-comment-list-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 72px;
+    padding: 6px 8px;
+    border: 1px solid var(--mdmark-color-link);
+    border-radius: 6px;
+    background: var(--mdmark-color-bg-opaque);
+    color: var(--mdmark-color-text);
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+  }
+  .mdmark-comment-list-editor-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  :is(.mdmark-comment-list-cancel, .mdmark-comment-list-save) {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: 6px;
+    background: var(--mdmark-color-bg-opaque);
+    color: var(--mdmark-color-text);
+    font-size: 13px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: 2px;
+    }
+  }
+  .mdmark-comment-list-save {
+    border-color: var(--mdmark-color-link);
+    background: var(--mdmark-color-link);
+    color: var(--mdmark-color-bg-opaque);
+  }
+
+  /* コメントが 0 件のとき */
+  .mdmark-comment-list-empty {
+    margin: 0;
+    padding: 24px 8px;
+    color: var(--mdmark-color-muted);
+    text-align: center;
   }
 
   /* 入力欄のラベルと入力欄: ラベルを上に常に出す */

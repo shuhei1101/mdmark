@@ -394,7 +394,7 @@ export class MdmarkCommentListElement extends BaseElement {
   handleChange(event: Event): void {
     const input =
       event.target instanceof HTMLInputElement ? event.target : null;
-    if (!input || input.type !== "checkbox" || !this.#comments) {
+    if (input?.type !== "checkbox" || !this.#comments) {
       return;
     }
     const all = this.#comments.map((item) => item.id);

@@ -1,7 +1,6 @@
 import type { CommentsPartModule } from "./comments/index.ts";
 import type { ResolvedConfig } from "./config.ts";
 import type { MapHooks } from "./map/index.ts";
-import type { ResolveIdLink } from "./render/sanitize.ts";
 import type { ViewPartModule } from "./views/index.ts";
 
 /** 部品のモジュールの名前 */

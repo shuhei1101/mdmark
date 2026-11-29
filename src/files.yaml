@@ -377,6 +377,20 @@ files:
     related:
       - to: MOD-797-2
         type: implements
+  - path: comments/mdmark-comment-list.element.ts
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「カスタム要素 `<mdmark-comment-list>` のプロパティ・描画・操作・イベントの送信と登録」を受け持つ。`<mdmark-comment-list>` の振る舞いを変えるときに参照する。
+    tags: [topic:dom, topic:イベント, topic:コメント, topic:一覧, topic:api]
+    related:
+      - to: MOD-834-2
+        type: implements
+  - path: comments/comment-list.part.ts
+    description: モジュール構成『ライブラリ本体 / ビューとコメント』のうち「文書をまたいだコメントの一覧の HTML」を受け持つ。コメントの一覧の外観を変えるときに参照する。
+    tags: [topic:コメント, topic:部品, topic:一覧]
+    related:
+      - to: MOD-834-1
+        type: implements
+      - to: CMP-834-1
+        type: implements
   - path: diagram/mdmark-graph.element.ts
     description: モジュール構成『ライブラリ本体 / 図』のうち「カスタム要素 `<mdmark-graph>`・`<mdmark-param-graph>` のプロパティ・描画・描き直し・イベントの送信・登録」を受け持つ。グラフと操作できる部品のカスタム要素の振る舞いを変えるときに参照する。
     tags: [topic:dom, topic:イベント, topic:グラフ, topic:図, topic:api]
