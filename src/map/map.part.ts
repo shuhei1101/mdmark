@@ -779,6 +779,13 @@ const markChanges = (html: string, args: MapFlowArgs): string => {
     out = addClass(out, { attribute: "data-wire", id, name });
     out = out.replace(
       new RegExp(
+        `<([a-z]+) class="([^"]*\\b${name}\\b[^"]*)"([^>]*\\sdata-(?:node|group|wire)="${value}")`,
+        "g",
+      ),
+      `<$1 class="$2" data-change="${change}"$3`,
+    );
+    out = out.replace(
+      new RegExp(
         `(<div class="[^"]*\\bmdmark-diagram-node\\b[^"]*"[^>]*\\sdata-(?:node|group)="${value}"[^>]*>|<div class="[^"]*\\bmap-group\\b[^"]*"[^>]*\\sdata-group="${value}"[^>]*>)`,
         "g",
       ),

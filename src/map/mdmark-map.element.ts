@@ -1,7 +1,9 @@
 import { resolveConfig } from "../config.ts";
+import { attachMermaid } from "../mermaid.ts";
 import { loadPartModule } from "../part-modules.ts";
 import { collectWarnings, render } from "../render/index.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import { mapKindOf } from "./structure.ts";
 
 /** ノードの押下のイベントの値 */
 export type MdmarkNodeClickDetail = {
@@ -15,6 +17,14 @@ export type MdmarkMapOptions = {
   title?: string;
   /** 描いた直後に強調するノード */
   focus?: string;
+  /** 変更前の Mermaid。差分を計画した変更として描く */
+  before?: string;
+  /** 図の右上のパネルに Raw の切り替えのボタンを出すか */
+  raw?: boolean;
+  /** 図の上のホイールで拡大・縮小するか */
+  wheelZoom?: boolean;
+  /** map が描かない種類の図の表示（`notice` は描ける図の種類の通知、`mermaid` は mermaid のコードブロックと同じ図） */
+  unsupported?: "notice" | "mermaid";
 };
 
 /** カスタム要素の名前 */
@@ -24,7 +34,17 @@ export const MAP_ELEMENT_NAME = "mdmark-map";
 const PROPERTIES = ["source", "data", "options"] as const;
 
 /** `options` が受け付けるキー */
-const OPTION_KEYS: readonly string[] = ["title", "focus"];
+const OPTION_KEYS: readonly string[] = [
+  "title",
+  "focus",
+  "before",
+  "raw",
+  "wheelZoom",
+  "unsupported",
+];
+
+/** mermaid の図の `render` の id を重ならせないための通し番号 */
+let mermaidCounter = 0;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
@@ -56,10 +76,18 @@ const mapMarkdown = (options: {
   settings: MdmarkMapOptions | undefined;
 }): string => {
   const { source, data, settings } = options;
-  const open =
+  const markerArgs =
     settings === undefined
+      ? undefined
+      : Object.fromEntries(
+          Object.entries(settings).filter(
+            ([key]) => key === "title" || key === "focus",
+          ),
+        );
+  const open =
+    markerArgs === undefined || Object.keys(markerArgs).length === 0
       ? "<!-- map -->"
-      : `<!-- map: ${commentJson(settings)} -->`;
+      : `<!-- map: ${commentJson(markerArgs)} -->`;
   const supplement =
     data === undefined ? "" : `\n<!-- map-data: ${commentJson(data)} -->\n`;
   return `${open}\n\n${fencedMermaid(source)}\n${supplement}\n<!-- /map -->\n`;
@@ -92,7 +120,33 @@ const checkSpec = (source: unknown, options: unknown): MapIssue | undefined => {
   if (unknownKey !== undefined) {
     return {
       name: `options.${unknownKey}`,
-      reason: "は指定できません。title・focus だけを指定してください。",
+      reason: `は指定できません。${OPTION_KEYS.join("・")} だけを指定してください。`,
+    };
+  }
+  return optionValueIssue(options as Record<string, unknown>);
+};
+
+/** `options` の値の型の誤り */
+const optionValueIssue = (
+  options: Record<string, unknown>,
+): MapIssue | undefined => {
+  if (options.before !== undefined && typeof options.before !== "string") {
+    return { name: "options.before", reason: "は変更前の Mermaid の文字列で指定してください。" };
+  }
+  const flag = (["raw", "wheelZoom"] as const).find(
+    (key) => options[key] !== undefined && typeof options[key] !== "boolean",
+  );
+  if (flag) {
+    return { name: `options.${flag}`, reason: "は真偽値で指定してください。" };
+  }
+  if (
+    options.unsupported !== undefined &&
+    options.unsupported !== "notice" &&
+    options.unsupported !== "mermaid"
+  ) {
+    return {
+      name: "options.unsupported",
+      reason: "は notice・mermaid のどちらかで指定してください。",
     };
   }
   return undefined;
@@ -176,6 +230,14 @@ export class MdmarkMapElement extends BaseElement {
     }
     this.#renders += 1;
     const renderId = this.#renders;
+    if (
+      this.#options?.unsupported === "mermaid" &&
+      checkSpec(this.#source, this.#options) === undefined &&
+      mapKindOf(this.#source) === undefined
+    ) {
+      this.#drawMermaid(this.#source, renderId);
+      return;
+    }
     const markdown = this.#markdownOrNotice(this.#source);
     if (markdown === undefined) {
       return;
@@ -198,6 +260,9 @@ export class MdmarkMapElement extends BaseElement {
     const root = this.#container(render(markdown));
     this.replaceChildren(root);
     this.#detach = module.attachMap(root, resolveConfig({}), {
+      before: this.#options?.before,
+      raw: this.#options?.raw,
+      wheelZoom: this.#options?.wheelZoom,
       onNodeClick: (id) => {
         this.dispatchEvent(
           new CustomEvent<MdmarkNodeClickDetail>("mdmark-node-click", {
@@ -208,6 +273,25 @@ export class MdmarkMapElement extends BaseElement {
         );
       },
     });
+  }
+
+  /** map が描かない種類の `source` を、mermaid のコードブロックを描くときと同じ部品と図の枠で描く（ノードの押下は送信しない） */
+  #drawMermaid(source: string, renderId: number): void {
+    this.#detach?.();
+    const config = resolveConfig({});
+    const root = this.#container(render(fencedMermaid(source)));
+    this.replaceChildren(root);
+    mermaidCounter += 1;
+    const attached = attachMermaid({
+      root,
+      scope: this,
+      config,
+      mountId: mermaidCounter,
+      isCurrent: () => renderId === this.#renders && this.isConnected,
+      modules: new Map(),
+      placement: config.tooltips.diagramPlacement,
+    });
+    this.#detach = attached.detach;
   }
 
   /** 指定を確認して map の範囲の Markdown を返却する。誤りがあれば通知ブロックにして `undefined` を返却する */

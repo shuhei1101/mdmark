@@ -170,13 +170,11 @@ function attachWheelZoom(options: {
   signal: AbortSignal;
 }): void {
   const { figure, viewport, zoom, signal } = options;
-  if (!figure.hasAttribute("data-wheel-zoom")) {
-    return;
-  }
   viewport.addEventListener(
     "wheel",
     (event) => {
-      if (event.deltaY === 0) {
+      // 図を描いた後に `data-wheel-zoom` を付ける図（map の図のカスタム要素）もあるため、受け取るたびに確かめる
+      if (event.deltaY === 0 || !figure.hasAttribute("data-wheel-zoom")) {
         return;
       }
       event.preventDefault();
@@ -203,16 +201,23 @@ function attachRawToggle(options: {
   signal: AbortSignal;
 }): void {
   const { figure, viewport, signal } = options;
-  const button = figure.querySelector<HTMLButtonElement>(
-    ".mdmark-diagram-tools .mdmark-code-raw",
-  );
   const sizer = viewport.querySelector<HTMLElement>(".mdmark-diagram-sizer");
-  if (!button || !sizer) {
+  if (!sizer) {
     return;
   }
-  button.addEventListener(
+  // 図を描いた後に Raw のボタンを足す図（map の図のカスタム要素）もあるため、押下を図で受け取る
+  figure.addEventListener(
     "click",
-    () => {
+    (event) => {
+      const button =
+        event.target instanceof Element
+          ? event.target.closest<HTMLButtonElement>(
+              ".mdmark-diagram-tools .mdmark-code-raw",
+            )
+          : null;
+      if (!button || !figure.contains(button)) {
+        return;
+      }
       const shown = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(shown));
       sizer.hidden = shown;
