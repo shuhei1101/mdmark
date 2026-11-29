@@ -58,9 +58,25 @@ export type TableFilter = {
   column: number;
   /** 絞り込みの種類 */
   kind: FilterKind;
+  /** 値の配列の列の、描いた直後の絞り込みの方法 */
+  match?: "any" | "all";
 };
 
-/** 表の部品の引数 */
+/** 開いている行の追加の入力行 */
+export type TableAddInput = {
+  /** 誤りの文言の要素の `id` の頭 */
+  id: string;
+  /** 行のキーの入力欄のラベル */
+  keyTitle: string;
+  /** 行のキーの入力欄の値 */
+  key: string;
+  /** 表示している列ごとのラベルと値 */
+  fields: Array<{ label: string; value: string }>;
+  /** 誤りの文言（空なら出さない） */
+  error: string;
+};
+
+/** 表の部品の引数
 export type TableOptions = {
   /** 表の種類（既定 `default`） */
   kind?: TableKind;
@@ -202,6 +218,18 @@ export type TableOptions = {
   editing?: { row: number; column: number; value: string };
   /** 表の下の左端に `行追加` のボタンを配置するか */
   addRow?: boolean;
+  /** 本文の行ごとに `tr` へ付ける class（空の文字は付けない） */
+  rowClasses?: string[];
+  /** セルの `td` へ付ける class */
+  cellClasses?: Array<{ row: number; column: number; className: string }>;
+  /** 編集できない本文の行の位置 */
+  lockedRows?: number[];
+  /** 選択中の本文の行の位置 */
+  selectedRow?: number;
+  /** 開いている行の追加の入力行 */
+  addInput?: TableAddInput;
+  /** 本文のセルが値の配列の列の位置 */
+  arrayColumns?: number[];
 };
 
 /** 元の CSV の右上に重ねる「表で表示」のボタンの HTML を返却する（元の CSV を出していなければ `hidden` を付ける） */

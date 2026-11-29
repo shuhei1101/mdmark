@@ -6,6 +6,7 @@ import {
   findLongColumns,
   findNoSortColumns,
 } from "./table.logic.ts";
+import type { TableState } from "./table.interact.ts";
 import type { TableFilter, TableOptions } from "./table.part.ts";
 
 /** 行の値の型 */
@@ -21,8 +22,8 @@ export type MdmarkTableColumn = {
   pinned?: boolean;
   /** 描いた直後に隠す */
   hidden?: boolean;
-  /** 絞り込み */
-  filter?: { type?: FilterKind };
+  /** 絞り込み（`match` は値の配列の列の描いた直後の絞り込みの方法） */
+  filter?: { type?: FilterKind; match?: "any" | "all" };
   /** 列の幅。意味は表のマーカーの設定の `columns.{列名}.width` */
   width?: { mode?: "auto" | "wrap" | "nowrap"; min?: number; max?: number };
   /** 編集できる列 */
@@ -36,7 +37,13 @@ export type MdmarkTableRow = {
   /** 行のキー */
   key: string;
   /** 列のキーごとの値 */
-  values: Record<string, MdmarkTableValue>;
+  values: Record<string, MdmarkTableValue | string[]>;
+  /** `false` の行は編集できる列のセルでも編集を始めない */
+  editable?: boolean;
+  /** 行の `tr` に付ける class */
+  className?: string;
+  /** 列のキーごとのセルの `td` に付ける class */
+  cellClassNames?: Record<string, string>;
 };
 
 /** 受け付ける機能 */
@@ -54,10 +61,53 @@ export const TABLE_ELEMENT_FEATURES = [
 /** 機能の名前 */
 export type MdmarkTableFeatureName = (typeof TABLE_ELEMENT_FEATURES)[number];
 
+/** 入力した行のキーと入力欄の値を受け、誤りの文言か `null` を返却する */
+export type MdmarkTableValidateKey = (
+  key: string,
+  values: Record<string, string>,
+) => string | null;
+
+/** 行の追加の指定（`features.add`） */
+export type MdmarkTableAddFeature = {
+  /** `false` で機能を除く */
+  enabled?: boolean;
+  /** 行のキーの入力欄のラベル。あると「行追加」で入力行を開く */
+  keyTitle?: string;
+  /** 入力した行のキーの検査 */
+  validateKey?: MdmarkTableValidateKey;
+};
+
 /** 表の機能（`<mdmark-table>` の `features`） */
 export type MdmarkTableFeatures = Partial<
-  Record<MdmarkTableFeatureName, { enabled?: boolean }>
->;
+  Record<Exclude<MdmarkTableFeatureName, "add">, { enabled?: boolean }>
+> & { add?: MdmarkTableAddFeature };
+
+/** 列 1 つの絞り込みの値（`select` は配列、`text` は文字列、`date` は `from`・`to`、値の配列の列は `values` と `match`） */
+export type MdmarkTableFilterValue =
+  | string[]
+  | string
+  | { from?: string; to?: string }
+  | { values: string[]; match: "any" | "all" };
+
+/** 表の状態（`state` と `mdmark-table-state` の `detail`） */
+export type MdmarkTableState = {
+  /** 並べ替えている列と向き。`null` は並べ替えていない */
+  sort?: { key: string; direction: "asc" | "desc" } | null;
+  /** 列のキーごとの絞り込みの値 */
+  filters?: Record<string, MdmarkTableFilterValue>;
+  /** ピン止めしている列のキー */
+  pinned?: string[];
+  /** 隠している列のキー */
+  hidden?: string[];
+  /** 今の列の並び */
+  order?: string[];
+  /** 利用者が変えた列の幅（em） */
+  widths?: Record<string, number>;
+};
+
+/** 行のキーが空のときに入力欄の下に出す誤りの文言 */
+export const EMPTY_ROW_KEY_MESSAGE =
+  "行のキーが空のため追加できませんでした。行のキーを入力してください。";
 
 /** 指定の誤り */
 export type TableSpecIssue = {
@@ -96,7 +146,15 @@ const isOptionalBoolean = (value: unknown): boolean =>
 const isTableValue = (value: unknown): boolean =>
   value === null ||
   typeof value === "string" ||
-  (typeof value === "number" && Number.isFinite(value));
+  (typeof value === "number" && Number.isFinite(value)) ||
+  isTextArray(value);
+
+/** 文字列の配列か */
+const isTextArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+/** 絞り込みの方法の値か */
+const isMatch = (value: unknown): boolean => value === "any" || value === "all";
 
 /** 誤りを作る */
 const issueOf = (path: string, reason: string): TableSpecIssue => ({
@@ -190,12 +248,14 @@ const filterIssue = (
       " にオブジェクトでない値が指定されています。`{}` か `{ type }` で指定してください。",
     );
   }
-  return filter.type !== undefined &&
-    !FILTER_KINDS.includes(String(filter.type))
-    ? issueOf(
-        `${path}.type`,
-        " に `select`・`text`・`date` のどれかを指定してください。",
-      )
+  if (filter.type !== undefined && !FILTER_KINDS.includes(String(filter.type))) {
+    return issueOf(
+      `${path}.type`,
+      " に `select`・`text`・`date` のどれかを指定してください。",
+    );
+  }
+  return filter.match !== undefined && !isMatch(filter.match)
+    ? issueOf(`${path}.match`, " に `any`・`all` のどちらかを指定してください。")
     : undefined;
 };
 
@@ -280,12 +340,52 @@ const rowsIssue = (rows: unknown): TableSpecIssue | undefined => {
       if (!isTableValue(value)) {
         return issueOf(
           `${path}.values.${key}`,
-          " に文字列・有限の数値・`null` のどれかを指定してください。",
+          " に文字列・有限の数値・`null`・文字列の配列のどれかを指定してください。",
         );
       }
     }
+    const optionIssue = rowOptionsIssue(row, path);
+    if (optionIssue) {
+      return optionIssue;
+    }
   }
   return undefined;
+};
+
+/** 行ごとの指定（編集の可否・行とセルの class）の誤り */
+const rowOptionsIssue = (
+  row: Record<string, unknown>,
+  path: string,
+): TableSpecIssue | undefined => {
+  if (!isOptionalBoolean(row.editable)) {
+    return issueOf(`${path}.editable`, " に真偽値を指定してください。");
+  }
+  if (row.className !== undefined && typeof row.className !== "string") {
+    return issueOf(`${path}.className`, " に文字列を指定してください。");
+  }
+  const cells = row.cellClassNames;
+  if (
+    cells !== undefined &&
+    !(isObject(cells) && Object.values(cells).every((value) => typeof value === "string"))
+  ) {
+    return issueOf(
+      `${path}.cellClassNames`,
+      " に列のキーごとの class の文字列のオブジェクトを指定してください。",
+    );
+  }
+  return undefined;
+};
+
+/** 行の追加の指定（`features.add`）の誤り */
+const addFeatureIssue = (
+  add: Record<string, unknown>,
+): TableSpecIssue | undefined => {
+  if (add.keyTitle !== undefined && !isFilledText(add.keyTitle)) {
+    return issueOf("features.add.keyTitle", " に空でない文字列を指定してください。");
+  }
+  return add.validateKey !== undefined && typeof add.validateKey !== "function"
+    ? issueOf("features.add.validateKey", " に関数を指定してください。")
+    : undefined;
 };
 
 /** 表の機能の誤り */
@@ -319,8 +419,94 @@ const featuresIssue = (features: unknown): TableSpecIssue | undefined => {
         " に真偽値を指定してください。",
       );
     }
+    const addIssue = name === "add" ? addFeatureIssue(value) : undefined;
+    if (addIssue) {
+      return addIssue;
+    }
   }
   return undefined;
+};
+
+/** 状態の誤り */
+const stateIssue = (path: string): TableSpecIssue =>
+  issueOf(path, " の指定が表の状態として読み込めません。`state` の書式で指定してください。");
+
+/** 絞り込みの値 1 つが状態として読み込めるか */
+const isFilterStateValue = (value: unknown): boolean => {
+  if (typeof value === "string" || isTextArray(value)) {
+    return true;
+  }
+  if (!isObject(value)) {
+    return false;
+  }
+  if (value.values !== undefined) {
+    return isTextArray(value.values) && isMatch(value.match);
+  }
+  return (
+    (value.from === undefined || typeof value.from === "string") &&
+    (value.to === undefined || typeof value.to === "string")
+  );
+};
+
+/** 並べ替えの状態の誤り */
+const sortStateIssue = (sort: unknown): TableSpecIssue | undefined => {
+  if (sort === undefined || sort === null) {
+    return undefined;
+  }
+  if (!isObject(sort) || typeof sort.key !== "string") {
+    return stateIssue("state.sort");
+  }
+  return sort.direction === "asc" || sort.direction === "desc"
+    ? undefined
+    : issueOf("state.sort.direction", " に `asc`・`desc` のどちらかを指定してください。");
+};
+
+/** 列の幅の状態の誤り */
+const widthsStateIssue = (widths: unknown): TableSpecIssue | undefined => {
+  if (widths === undefined) {
+    return undefined;
+  }
+  if (!isObject(widths)) {
+    return stateIssue("state.widths");
+  }
+  const bad = Object.entries(widths).find(
+    ([, width]) => !(typeof width === "number" && Number.isFinite(width) && width > 0),
+  );
+  return bad
+    ? issueOf(`state.widths.${bad[0]}`, " に正の数（em）を指定してください。")
+    : undefined;
+};
+
+/** `state` の構造を確認し、最初に見つけた誤りを返却する。無い列のキーは誤りにしない */
+export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
+  if (state === undefined) {
+    return undefined;
+  }
+  if (!isObject(state)) {
+    return stateIssue("state");
+  }
+  const sortIssue = sortStateIssue(state.sort);
+  if (sortIssue) {
+    return sortIssue;
+  }
+  const list = (["pinned", "hidden", "order"] as const).find(
+    (name) => state[name] !== undefined && !isTextArray(state[name]),
+  );
+  if (list) {
+    return issueOf(`state.${list}`, " に列のキーの配列を指定してください。");
+  }
+  const widthIssue = widthsStateIssue(state.widths);
+  if (widthIssue) {
+    return widthIssue;
+  }
+  if (state.filters === undefined) {
+    return undefined;
+  }
+  if (!isObject(state.filters)) {
+    return stateIssue("state.filters");
+  }
+  const bad = Object.entries(state.filters).find(([, value]) => !isFilterStateValue(value));
+  return bad ? stateIssue(`state.filters.${bad[0]}`) : undefined;
 };
 
 /** `columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する（誤りが無ければ `undefined`） */
@@ -328,14 +514,149 @@ export const checkTableSpec = (spec: {
   columns: unknown;
   rows: unknown;
   features: unknown;
+  state?: unknown;
 }): TableSpecIssue | undefined =>
   columnsIssue(spec.columns) ??
   rowsIssue(spec.rows) ??
-  featuresIssue(spec.features);
+  featuresIssue(spec.features) ??
+  checkTableState(spec.state);
 
-/** 行の値をセルに出す文字にする */
-export const cellText = (value: MdmarkTableValue | undefined): string =>
-  value === null || value === undefined ? "" : String(value);
+/** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
+export const cellText = (
+  value: MdmarkTableValue | string[] | undefined,
+): string =>
+  value === null || value === undefined
+    ? ""
+    : Array.isArray(value)
+      ? value.join(", ")
+      : String(value);
+
+/** 行の値をセルの HTML にする。文字列の配列は値ごとのチップを並べる */
+export const cellHtml = (value: MdmarkTableValue | string[] | undefined): string =>
+  Array.isArray(value)
+    ? value
+        .map((item) => `<span class="mdmark-cell-chip">${escapeHtml(item)}</span>`)
+        .join("")
+    : escapeHtml(cellText(value));
+
+/** 入力した行のキーを、空・既にある・`validateKey` の順に検査し、誤りの文言か `null` を返却する（`validateKey` の例外はそのまま投げる） */
+export const checkNewRowKey = (options: {
+  key: string;
+  values: Record<string, string>;
+  rows: MdmarkTableRow[];
+  validateKey?: MdmarkTableValidateKey | undefined;
+}): string | null => {
+  const { key, values, rows, validateKey } = options;
+  if (key === "") {
+    return EMPTY_ROW_KEY_MESSAGE;
+  }
+  if (rows.some((row) => row.key === key)) {
+    return `行のキー ${key} は既にあるため追加できませんでした。別のキーを入力してください。`;
+  }
+  return validateKey ? validateKey(key, values) : null;
+};
+
+/** 公開の絞り込みの値を、操作の状態の絞り込みの値にする */
+const toInternalFilter = (
+  value: MdmarkTableFilterValue,
+): TableState["filters"][number]["value"] => {
+  if (typeof value === "string") {
+    return { text: value };
+  }
+  if (Array.isArray(value)) {
+    return { values: [...value] };
+  }
+  if ("values" in value) {
+    return { values: [...value.values], match: value.match };
+  }
+  return {
+    ...(value.from === undefined ? {} : { from: value.from }),
+    ...(value.to === undefined ? {} : { to: value.to }),
+  };
+};
+
+/** 公開の `MdmarkTableState` を、`restoreTableState` が受ける `TableState` にする。無い列のキー・絞り込みを持たない列の絞り込みを除く */
+export const toInternalState = (options: {
+  state: MdmarkTableState;
+  columns: MdmarkTableColumn[];
+  emPx: number;
+}): TableState => {
+  const { state, columns, emPx } = options;
+  const keys = columns.map((column) => column.key);
+  const known = (key: string): boolean => keys.includes(key);
+  const filterable = new Set(
+    columns.filter((column) => column.filter !== undefined).map((column) => column.key),
+  );
+  const order = (state.order ?? keys).filter(known);
+  return {
+    sort:
+      state.sort && known(state.sort.key)
+        ? {
+            key: state.sort.key,
+            direction: state.sort.direction === "asc" ? "ascending" : "descending",
+          }
+        : undefined,
+    filters: Object.entries(state.filters ?? {})
+      .filter(([key]) => filterable.has(key))
+      .map(([key, value]) => ({ key, value: toInternalFilter(value) })),
+    hidden: (
+      state.hidden ??
+      columns.filter((column) => column.hidden === true).map((column) => column.key)
+    ).filter(known),
+    order: [...order, ...keys.filter((key) => !order.includes(key))],
+    widths: Object.entries(state.widths ?? {})
+      .filter(([key]) => known(key))
+      .map(([key, width]) => ({ key, width: width * emPx })),
+    pinned: (
+      state.pinned ??
+      columns.filter((column) => column.pinned === true).map((column) => column.key)
+    ).filter(known),
+  };
+};
+
+/** 操作の状態の絞り込みの値を、公開の絞り込みの値にする */
+const toPublicFilter = (
+  value: TableState["filters"][number]["value"],
+): MdmarkTableFilterValue => {
+  if (value.match !== undefined) {
+    return { values: [...(value.values ?? [])], match: value.match };
+  }
+  if (value.values !== undefined) {
+    return [...value.values];
+  }
+  if (value.text !== undefined) {
+    return value.text;
+  }
+  return {
+    ...(value.from === undefined ? {} : { from: value.from }),
+    ...(value.to === undefined ? {} : { to: value.to }),
+  };
+};
+
+/** `captureTableState` の `TableState` を、全てのキーを持つ `MdmarkTableState` にする（幅は小数第 2 位で丸めた em） */
+export const toPublicState = (options: {
+  state: TableState;
+  emPx: number;
+}): Required<MdmarkTableState> => {
+  const { state, emPx } = options;
+  return {
+    sort: state.sort
+      ? {
+          key: state.sort.key,
+          direction: state.sort.direction === "ascending" ? "asc" : "desc",
+        }
+      : null,
+    filters: Object.fromEntries(
+      state.filters.map((filter) => [filter.key, toPublicFilter(filter.value)]),
+    ),
+    pinned: [...state.pinned],
+    hidden: [...state.hidden],
+    order: [...state.order],
+    widths: Object.fromEntries(
+      state.widths.map((entry) => [entry.key, Math.round((entry.width / emPx) * 100) / 100]),
+    ),
+  };
+};
 
 /** 条件に合う列の位置 */
 const positionsOf = (
@@ -381,25 +702,30 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
   const { columns, rows } = spec;
   const features = featuresOf(spec);
   const long = findLongColumns(columnLinesOf(spec));
-  const filters: TableFilter[] = columns.flatMap((column, index) =>
-    column.filter
-      ? [
+  const arrayColumns = positionsOf(columns, (column) =>
+    rows.some((row) => Array.isArray(row.values[column.key])),
+  );
+  const filters: TableFilter[] = columns.flatMap((column, index) => {
+    if (!column.filter) {
+      return [];
+    }
+    return arrayColumns.includes(index)
+      ? [{ column: index, kind: "select" as const, match: column.filter.match ?? "any" }]
+      : [
           {
             column: index,
             kind: column.filter.type ?? defaultFilterKind(long.includes(index)),
           },
-        ]
-      : [],
-  );
+        ];
+  });
   const pin = positionsOf(columns, (column) => column.pinned === true);
+  const keys = columns.map((column) => column.key);
   return {
     kind: "data",
     features,
     columns: columns.map((column) => escapeHtml(column.title)),
     columnKeys: columns.map((column) => column.key),
-    rows: rows.map((row) =>
-      columns.map((column) => escapeHtml(cellText(row.values[column.key]))),
-    ),
+    rows: rows.map((row) => columns.map((column) => cellHtml(row.values[column.key]))),
     rowKeys: rows.map((row) => row.key),
     filters,
     long,
@@ -425,9 +751,21 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
         : [],
     ),
     wide: positionsOf(columns, (column) => column.width?.mode === "nowrap"),
-    editable: positionsOf(columns, (column) => column.editable === true),
+    editable: positionsOf(
+      columns,
+      (column) => column.editable === true,
+    ).filter((index) => !arrayColumns.includes(index)),
     pressable: true,
     addRow:
       spec.features?.add !== undefined && spec.features.add.enabled !== false,
+    ...(arrayColumns.length > 0 ? { arrayColumns } : {}),
+    rowClasses: rows.map((row) => row.className ?? ""),
+    cellClasses: rows.flatMap((row, rowIndex) =>
+      Object.entries(row.cellClassNames ?? {}).flatMap(([key, className]) => {
+        const column = keys.indexOf(key);
+        return column < 0 ? [] : [{ row: rowIndex, column, className }];
+      }),
+    ),
+    lockedRows: rows.flatMap((row, index) => (row.editable === false ? [index] : [])),
   };
 };

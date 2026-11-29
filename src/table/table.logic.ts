@@ -18,6 +18,8 @@ export type FilterValue = {
   from?: string | undefined;
   /** `date` の終了日（`YYYY-MM-DD`） */
   to?: string | undefined;
+  /** 値の配列の列の絞り込みの方法（どれかを含む・全てを含む） */
+  match?: "any" | "all" | undefined;
 };
 
 /** セルの文字の前後の空白と `,` を除いて数にする。空か数として読み込めなければ `undefined` */
