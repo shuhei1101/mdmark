@@ -54,9 +54,9 @@ functions:
         required: true
         description: 描いた要素
       - name: options
-        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean }'
+        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void }'
         required: false
-        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）
+        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）が変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない
     returns:
       type: () => void
       description: ボタン・ドロワー・パネル・受け取り・`ResizeObserver`・タイマー・自動の列の幅を削除する関数
@@ -337,6 +337,18 @@ functions:
         condition: 幅 1280px の要素に描いた `data` の 10 列の表に付けて列の幅を決めた後、要素の幅を表がはみ出す 500px にし、ピン止めのボタンが出て列の幅を決め直し終えるまで待つ
         mock: なし
         expected: ピン止めのボタンが `hidden` を持たず、どの列のつまみもフォーカスせずに `aria-valuenow` がその列の `th` の `offsetWidth` と同じで、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax`
+      - name: test_attach_tables_when_array_column_filtered
+        case: 正常
+        summary: 配列の値の列はチップごとの値を候補にし、どれか・全てで絞り込む
+        condition: 部品設計の状態 ArrayValues の表（`openFilter`・`filterValues` を除く）のタグのドロワーを開き、`設計`・`表` を選んでから「全てを含む」を押す
+        mock: なし（ブラウザ）
+        expected: 候補が `設計`・`表`・`図` の 3 つ。選んだ直後は 4 行、「全てを含む」を押すと 1 行目と 5 行目の 2 行が残り、押したボタンが `aria-pressed="true"`
+      - name: test_attach_tables_when_state_changed
+        case: 正常
+        summary: 利用者の操作ごとに onStateChange を 1 回呼ぶ
+        condition: '`onStateChange` を記録する表で、並べ替え・絞り込み・ピン止め・列を隠す・列の幅のつまみのドラッグ（途中で 3 回動かして離す）をし、最後に `restoreTableState` を呼ぶ'
+        mock: なし（ブラウザ）
+        expected: '`onStateChange` が 5 回呼ばれ、`restoreTableState` では増えない'
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - 'MOD-472-218#functions[computeTotal]'
@@ -349,7 +361,7 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み・列の表示と順・列の幅・ピン止めを `TableState` にする。`data-column-key` を持たない列は記録しない'
+    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止めを `TableState` にする。`data-column-key` を持たない列は記録しない'
     args:
       - name: wrapper
         type: HTMLElement
@@ -365,6 +377,12 @@ functions:
         condition: '`data-column-key` を持つ 4 列の表で、`updated` を降順に並べ替え、`state` を `進行中` に絞り込み、`owner` を隠す'
         mock: なし（ブラウザ）
         expected: '`sort` が `{ key: "updated", direction: "descending" }`、`filters` が `state` の `進行中`、`hidden` が `["owner"]`'
+      - name: test_capture_table_state_when_array_column
+        case: 正常
+        summary: 配列の値の列の絞り込みの方法を記録し、戻す
+        condition: タグを `設計`・`表`・「全てを含む」で絞り込んだ表を記録し、描き直した表に `restoreTableState` で戻す
+        mock: なし（ブラウザ）
+        expected: '記録の `filters` が `[{ key: "tags", value: { values: ["設計", "表"], match: "all" } }]`。戻した表も 2 行で「全てを含む」が押した状態'
     refs:
       - IF-793-1#constraints[描き直し]
   - name: restoreTableState

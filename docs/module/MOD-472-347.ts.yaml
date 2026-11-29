@@ -19,7 +19,7 @@ functions:
     container: src/table/table-width.interact.ts
     kind: 関数
     scope: internal
-    summary: 表示している列ごとに、見出しのセルと先頭から `MEASURE_ROWS` 行までの本文のセルを、セルの中で幅を取らない文字（ツールチップ・スクリーンリーダー用の文字）を除いて改行（`br`・`li`・`p`）で行に分け、最も長い行の幅と最も長い半角の単語の幅を測って返却する
+    summary: 表示している列ごとに（セルの中身が `input`・`select`・`textarea` の列は、入力欄の値と `select` の最も長い選択肢の文字に入力欄の左右の余白と枠線を加えた幅をその行の幅にし、入力欄の今の幅は測らない。配列の値の列は最も長いチップ 1 つを最小の幅にする）、見出しのセルと先頭から `MEASURE_ROWS` 行までの本文のセルを、セルの中で幅を取らない文字（ツールチップ・スクリーンリーダー用の文字）を除いて改行（`br`・`li`・`p`）で行に分け、最も長い行の幅と最も長い半角の単語の幅を測って返却する
     description: '行の分け方は、セルを複製し、複製に `removeHiddenText` を呼んでから改行で分ける（描いたセルは書き換えない）。見出しの中身（`.mdmark-th`）の複製にも `removeHiddenText` を呼んでから配置する。行の文字は、セルの中に `position: absolute`・`visibility: hidden`・`white-space: nowrap` の `span` を一時的に配置して入れ、`getBoundingClientRect().width` で測る（セルの文字の大きさと書体で測るため）。`span` には、複製を改行で分けたその行の子のノード（行内のコード・バッジ・リンクなどの要素をそのまま含む。文字だけにしない）を入れ、行内のコードの書体と左右の余白も含めて測る。半角の単語は、行内のコード（`code`）に入っていない単語は文字だけの `span`、`code` の中の単語はその `code` を複製して中身を単語に差し替えた要素を入れた `span` で測る。1 回の呼び出しの中では、要素の配置と幅の取得を交互にしない。先に全ての測るセル（見出しのセルを含む）の行の分け方と、`getComputedStyle` の左右の余白と罫線の幅・見出しのセルの文字の大きさを取得し、次に全ての計測用の要素を配置し、全ての幅を取得し終えてから全ての計測用の要素を取り除く（レイアウトの計算を 1 回の呼び出しで 1 回にする）。見出しのセルは、中身（`.mdmark-th`。列名とボタン）を同じ見えない要素として折り返さずに配置して測り、その幅に見出しのセルの左右の余白と罫線の幅と端数の 2px を加えて切り上げた値を `head` として返却する（`longest` の下限にもする）。`hidden` のピン止めのボタン（表がはみ出していない間）は幅に含めない。測った幅にセルの左右の余白と罫線の幅と端数の 2px を追加し、切り上げる。半角の単語は `[\x21-\x7e]+` の連なり。行の詳細の行・`一致する行がありません` の行・集計の行のように、列と 1 対 1 でない行は測らない。`hidden` の列は返却しない'
     args:
       - name: table
@@ -64,6 +64,12 @@ functions:
         condition: '`font: 14px/1.5 sans-serif` の表で、列 0 の本文のセルが `font-family: monospace`・左右の `padding: 0 0.4em` の `<code>` に空白を持たない 40 文字を入れたもの、列 1 の本文のセルが `x <code>long_word_in_code</code> y`'
         mock: なし
         expected: '列 0 の `longest` が、`white-space: nowrap` のセルに描いた `<code>` の `getBoundingClientRect().width` にセルの余白と罫線と 2px を追加して切り上げた値以上。列 1 の `longestWord` が、`long_word_in_code` の `<code>` の幅を同じく追加した値以上。測った後に表の中に一時的な `span` が残っていない'
+      - name: test_measure_columns_when_input_cells
+        case: 正常
+        summary: 入力欄の列は値と選択肢の文字の幅を測る
+        condition: 部品設計の状態 InputCells の表（`autoWidths` を除く）。入力欄に CSS で幅 400px を付ける
+        mock: なし（ブラウザ）
+        expected: 品詞の列の最も長い行の幅が文字 `固有名詞（人名）` の幅に入力欄の余白と枠線を加えた幅で、400px より狭い
     status: planned
     callees:
       - MOD-472-229#functions[removeHiddenText]
@@ -72,7 +78,7 @@ functions:
     container: src/table/table-width.interact.ts
     kind: 関数
     scope: internal
-    summary: '測った幅から表の列の幅を決め、見出しのセルと表の CSS 変数に入れる'
+    summary: '測った幅から表の列の幅を決め、見出しのセルと表の CSS 変数に入れる。`ResizeObserver` は表を囲む要素の幅だけを確認し、前回の計算の幅と違うときだけ再計算する（列の幅を入れた後の表の幅の変化とピン止めのボタンの出し入れでは再計算しない）'
     description: |-
       `measureColumns` で測った幅を `columnBounds`・`distributeColumnWidths` に指定して列の幅を決め、見出しのセルの `--mdmark-auto-width`（外側の幅）と表の `--mdmark-auto-table-width` に入れ、表に `data-auto-width` を付ける。
       入れた幅より広く描かれた列（見出しのボタンの幅など）は、描かれた幅を最小の幅にして 1 回だけ再配分する。
@@ -172,6 +178,12 @@ functions:
         condition: 幅 1280px の要素に `test_attach_auto_column_widths` の表を `onApply`・`onDecided` を指定して付け、`refresh` と `columnsChanged` を呼び、続けて包む要素の幅を 900px にし、ピン止めのボタンの `hidden` を変える
         mock: なし
         expected: 付けた直後に `onDecided` が 1 回呼ばれ `onApply` の後。`refresh`・`columnsChanged` の後は `onApply` だけが呼ばれ `onDecided` は増えない。900px にした後とボタンの `hidden` を変えた後に、それぞれ `onDecided` が 1 回ずつ呼ばれる
+      - name: test_attach_auto_column_widths_when_boundary_width
+        case: 正常
+        summary: 表がはみ出すかどうかの境目の幅でも計算を繰り返さない
+        condition: 全ての列の最小の幅の合計と同じ幅の要素にピン止めのある表を描き、要素の幅を 1px ずつ 3 回変える。列の幅の計算の回数を数える
+        mock: なし（ブラウザ）
+        expected: 計算は描いた直後の 1 回と幅を変えた 3 回の計 4 回だけで、次の描画まで待っても増えない
     status: planned
 refs:
   - IF-472-35#constraints[列の幅]

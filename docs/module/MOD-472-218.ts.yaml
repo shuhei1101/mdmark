@@ -24,6 +24,9 @@ data_models:
       - name: to
         type: string | undefined
         description: '`date` の終了日（`YYYY-MM-DD`）'
+      - name: match
+        type: '"any" | "all" | undefined'
+        description: 配列の値の列（部品の `arrayColumns`）の `values` の合わせ方。`any` は選んだ値のどれかと同じチップを持つ行、`all` は全てと同じチップを持つ行を残す。配列の値の列でない列は持たない
 constants:
   - name: FILTER_KINDS
     title: 絞り込みの種類
