@@ -815,7 +815,7 @@ terms:
   - mdmark-graph
   - mdmark-param-graph
   - mdmark-map
-  description: アプリの画面に配置する `<mdmark-view>`・`<mdmark-comments>`・`<mdmark-graph>`・`<mdmark-param-graph>`・`<mdmark-map>`。データを JavaScript のプロパティで指定すると、Markdown の記法で描いたときと同じ外観と操作のビュー・コメント・グラフ・操作できる部品・map の図を描き、項目やノードの押下・コメントの保存・スライダーの値の変更を要素のイベントで通知する。ビューのカードの中身・選択中の項目と、map の差分・Raw の表示も指定できる
+  description: アプリの画面に配置する `<mdmark-view>`・`<mdmark-comments>`・`<mdmark-graph>`・`<mdmark-param-graph>`・`<mdmark-map>`。データを JavaScript のプロパティで指定すると、Markdown の記法で描いたときと同じ外観と操作のビュー・コメント・グラフ・操作できる部品・map の図を描き、項目やノードの押下・コメントの保存・スライダーの値の変更を要素のイベントで通知する。ビューのカードの中身・選択中の項目と、map の差分・Raw の表示も指定できる。文書をまたいだコメントの一覧は、コメントの一覧のカスタム要素 `<mdmark-comment-list>` で描く
   details:
   - title: 部品をカスタム要素で使用する
     href: ./カスタマイズ-部品をカスタム要素で使用する.mark.md
