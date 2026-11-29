@@ -2290,12 +2290,34 @@ const restoreFilter = (
   }
 };
 
-/** 記録した列の幅に、列の幅のつまみの ←・→ キーで近づける */
+/** つまみを `delta` px だけドラッグする（利用者のドラッグと同じ受け取りで幅を変える） */
+const dragHandle = (handle: HTMLElement, delta: number): void => {
+  const rect = handle.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    pointerType: "mouse",
+    clientY: y,
+  };
+  handle.dispatchEvent(new PointerEvent("pointerdown", { ...init, clientX: x }));
+  handle.dispatchEvent(
+    new PointerEvent("pointermove", { ...init, clientX: x + delta }),
+  );
+  handle.dispatchEvent(new PointerEvent("pointerup", { ...init, clientX: x + delta }));
+};
+
+/** 記録した列の幅に、列の幅のつまみのドラッグで合わせる（合わなければ ←・→ キーで近づける） */
 const restoreWidth = (
   head: HTMLTableCellElement | undefined,
   width: number,
 ): void => {
   const handle = head?.querySelector<HTMLElement>(".mdmark-col-resize");
+  if (head && handle) {
+    dragHandle(handle, width - head.offsetWidth);
+  }
   let tries = 200;
   while (
     head &&

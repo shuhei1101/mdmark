@@ -2,16 +2,22 @@ import { renderNotice } from "../shared/notice.part.ts";
 import {
   applyCellRenderers,
   attachTableRows,
+  focusRowByKey,
   type MdmarkTableCellEditDetail,
   renderCellContent,
+  type TableRowAddResult,
 } from "./mdmark-table.interact.ts";
 import {
+  checkNewRowKey,
   checkTableSpec,
   type MdmarkTableColumn,
   type MdmarkTableFeatures,
   type MdmarkTableRow,
+  type MdmarkTableState,
   type MdmarkTableValue,
   type TableSpec,
+  toInternalState,
+  toPublicState,
   toTableOptions,
 } from "./mdmark-table.logic.ts";
 import {
@@ -31,15 +37,26 @@ export type MdmarkTableRowClickDetail = {
   key: string;
 };
 
+/** 行の追加のイベントの値（`features.add.keyTitle` を持たないときは空のオブジェクト） */
+export type MdmarkTableRowAddDetail = {
+  /** 入力した行のキー */
+  key?: string;
+  /** 列のキーごとの入力欄の文字 */
+  values?: Record<string, string>;
+};
+
 /** カスタム要素の名前 */
 export const TABLE_ELEMENT_NAME = "mdmark-table";
 
 /** 代入を受け取るプロパティ */
-const PROPERTIES = ["columns", "rows", "features"] as const;
+const PROPERTIES = ["columns", "rows", "features", "state"] as const;
 
 /** 編集した値の上書きのキー */
 const editKey = (row: string, column: string): string =>
   `${row}\u0000${column}`;
+
+/** 入力行の誤りの文言の要素の id を重ならせないための通し番号 */
+let addInputCounter = 0;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
@@ -55,6 +72,8 @@ export class MdmarkTableElement extends BaseElement {
   #pending = false;
   #detach: (() => void) | undefined;
   #edits = new Map<string, string>();
+  /** 代入されて、まだ表に当てていない表の状態 */
+  #assignedState: MdmarkTableState | undefined;
 
   /** 列の定義 */
   get columns(): MdmarkTableColumn[] | undefined {
@@ -85,6 +104,30 @@ export class MdmarkTableElement extends BaseElement {
   set features(value: MdmarkTableFeatures | undefined) {
     this.#features = value;
     this.scheduleRender();
+  }
+
+  /** 表の状態。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する（返却する値はコピー） */
+  get state(): MdmarkTableState | undefined {
+    if (this.#assignedState) {
+      return structuredClone(this.#assignedState);
+    }
+    const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+    return wrapper
+      ? toPublicState({ state: captureTableState(wrapper), emPx: this.#emPx() })
+      : undefined;
+  }
+
+  set state(value: MdmarkTableState | undefined) {
+    this.#assignedState = value === undefined ? undefined : structuredClone(value);
+    this.scheduleRender();
+  }
+
+  /** その行を画面に入れてフォーカスを移す。表を描いていないときと無いキーは何もしない */
+  focusRow(key: string): void {
+    const wrapper = this.querySelector<HTMLElement>(".mdmark-table");
+    if (wrapper) {
+      focusRowByKey(wrapper, key);
+    }
   }
 
   /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、描画を予約する */
@@ -124,17 +167,25 @@ export class MdmarkTableElement extends BaseElement {
     ) {
       return;
     }
-    const previous = this.querySelector<HTMLElement>(".mdmark-table");
-    const state: TableState | undefined = previous
-      ? captureTableState(previous)
-      : undefined;
-    this.#detach?.();
-    this.#detach = undefined;
     const issue = checkTableSpec({
       columns: this.#columns,
       rows: this.#rows,
       features: this.#features,
+      state: this.#assignedState,
     });
+    const previous = this.querySelector<HTMLElement>(".mdmark-table");
+    const state: TableState | undefined =
+      this.#assignedState && !issue
+        ? toInternalState({
+            state: this.#assignedState,
+            columns: this.#columns,
+            emPx: this.#emPx(),
+          })
+        : previous
+          ? captureTableState(previous)
+          : undefined;
+    this.#detach?.();
+    this.#detach = undefined;
     if (issue) {
       this.replaceChildren(
         this.#container(
@@ -153,6 +204,10 @@ export class MdmarkTableElement extends BaseElement {
       features: this.#features,
     };
     const options = toTableOptions(spec);
+    // 状態で列を隠すときは、隠す操作を持たない表でもテーブル設定の機能を付ける
+    if (state && state.hidden.length > 0 && !options.features.includes("columns")) {
+      options.features = [...options.features, "columns"];
+    }
     const root = this.#container(
       renderTable({ ...options, body: renderPlainTable(options) }),
     );
@@ -163,18 +218,41 @@ export class MdmarkTableElement extends BaseElement {
     }
     applyCellRenderers(wrapper, spec);
     const detachers = [
-      attachTables(root, { pinMode: "each" }),
+      attachTables(root, {
+        pinMode: "each",
+        onStateChange: () => this.#sendState(wrapper),
+      }),
       attachStickyRows(root),
       attachTableRows(wrapper, this.#handlers(spec)),
     ];
     if (state) {
       restoreTableState(wrapper, state);
     }
+    this.#assignedState = undefined;
     this.#detach = () => {
       for (const detach of detachers.reverse()) {
         detach();
       }
     };
+  }
+
+  /** 要素の 1em の px */
+  #emPx(): number {
+    return Number.parseFloat(getComputedStyle(this).fontSize) || 16;
+  }
+
+  /** 今の表の状態を `mdmark-table-state` で送信する */
+  #sendState(wrapper: HTMLElement): void {
+    this.dispatchEvent(
+      new CustomEvent<MdmarkTableState>("mdmark-table-state", {
+        detail: toPublicState({
+          state: captureTableState(wrapper),
+          emPx: this.#emPx(),
+        }),
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   /** class `mdmark` の要素に HTML を入れて返却する */
@@ -198,8 +276,50 @@ export class MdmarkTableElement extends BaseElement {
           values[column] = value;
         }
       }
-      return { key: row.key, values };
+      return { ...row, values };
     });
+  }
+
+  /** 行のキーの入力行の指定（`features.add.keyTitle` を持たなければ `undefined`） */
+  #addInput(spec: TableSpec) {
+    const add = spec.features?.add;
+    if (!add?.keyTitle) {
+      return undefined;
+    }
+    return {
+      id: `${TABLE_ELEMENT_NAME}-add-${++addInputCounter}`,
+      keyTitle: add.keyTitle,
+      fields: shownFields(spec),
+      onSubmit: (input: {
+        key: string;
+        values: Record<string, string>;
+      }): TableRowAddResult => {
+        let message: string | null;
+        try {
+          message = checkNewRowKey({
+            key: input.key,
+            values: input.values,
+            rows: spec.rows,
+            validateKey: add.validateKey,
+          });
+        } catch (error) {
+          console.error(error);
+          return { kind: "kept" };
+        }
+        if (message !== null) {
+          return { kind: "error", message };
+        }
+        const accepted = this.dispatchEvent(
+          new CustomEvent<MdmarkTableRowAddDetail>("mdmark-row-add", {
+            detail: { key: input.key, values: input.values },
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+          }),
+        );
+        return { kind: accepted ? "added" : "kept" };
+      },
+    };
   }
 
   /** 行とセルの操作の通知先（要素のイベントを送信する） */
@@ -236,13 +356,14 @@ export class MdmarkTableElement extends BaseElement {
       },
       onRowAdd: () => {
         this.dispatchEvent(
-          new CustomEvent<Record<string, never>>("mdmark-row-add", {
+          new CustomEvent<MdmarkTableRowAddDetail>("mdmark-row-add", {
             detail: {},
             bubbles: true,
             composed: true,
           }),
         );
       },
+      addInput: this.#addInput(spec),
       renderCell: (cell: HTMLTableCellElement, key: string, column: number) => {
         const definition = spec.columns[column];
         const row = rowOf.get(key);
@@ -260,6 +381,14 @@ export class MdmarkTableElement extends BaseElement {
     };
   }
 }
+
+/** 表示している列のキーと列名 */
+const shownFields = (
+  spec: TableSpec,
+): Array<{ key: string; title: string }> =>
+  spec.columns
+    .filter((column) => column.hidden !== true)
+    .map((column) => ({ key: column.key, title: column.title }));
 
 /** 登録先に `mdmark-table` が登録されていなければ `MdmarkTableElement` を登録する */
 export const defineTableElement = (registry: CustomElementRegistry): void => {
