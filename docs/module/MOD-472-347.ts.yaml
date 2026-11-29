@@ -198,3 +198,8 @@ tags:
   - name: action:操作
     main: true
   - name: topic:部品
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `controlTextsOf`・`cellMeasureOf`（内部の関数） | input・select・測る・幅 | 行の分け方（`removeHiddenText` と改行で分ける処理） | 別に新規作成する。今の処理はセルの文字を測り、入力欄の値と `select` の選択肢の文字を持たない。入力欄の列だけ文字を取り出して、同じ計測用の要素で測る |

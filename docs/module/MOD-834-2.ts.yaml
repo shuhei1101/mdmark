@@ -186,8 +186,8 @@ classes:
             case: 正常
             summary: 同じマイクロタスクの代入を 1 回にまとめる
             condition: '`comments`・`actions`・`selected` を続けて代入する'
-            mock: '`renderCommentList` を呼ばれた回数を記録する代役'
-            expected: '`renderCommentList` が 1 回だけ呼ばれる'
+            mock: '要素の中身を入れ替えた回数を `MutationObserver` で数える（ESM の名前空間は書き換えられないため、`renderCommentList` を代役にしない）'
+            expected: '要素の中身の入れ替えが 1 回だけ起きる'
       - name: renderNow
         title: 描く
         kind: メソッド

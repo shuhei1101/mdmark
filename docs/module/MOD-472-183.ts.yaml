@@ -242,3 +242,9 @@ tags:
   - name: action:移動
   - name: action:拡大
   - name: action:付与
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachWheelZoom`（内部の関数） | wheel・ホイール・拡大 | `attachZoom` の `wheelToScroller`（ホイールを文書かスクロールする祖先へ指定する） | 別に新規作成する。`attachZoom` のホイールは倍率を変えない約束で、`data-wheel-zoom` の図だけ倍率を変える処理は持たない。倍率の変更は `attachZoom` が返却する操作の `ratio`・`setRatio` を使用し、倍率の範囲を拡大・縮小のボタンとそろえる |
+    | `attachRawToggle`（内部の関数） | Raw・mdmark-code-raw・切り替え | コードブロックの Raw のボタン（`code-preview.interact.ts`）・表の元の CSV の切り替え（`table.interact.ts`） | 別に新規作成する。どちらも中身の要素の差し替えが部品ごとに違い、図の枠の表示する枠の `pre` と大きさのノードの `hidden` の切り替えには使用できない。ボタンの外観は `renderCodeRaw` を使用する |

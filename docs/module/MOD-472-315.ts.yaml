@@ -716,3 +716,4 @@ notes:
     | --- | --- | --- | --- |
     | `renderAddInput` | 入力行・入力欄・追加 | `renderCellEditor`・`renderAddRow` | 別に新規作成する。`renderCellEditor` はセル 1 つの入力欄と案内で、ラベル・誤りの文言・複数の入力欄を持たない。`renderAddRow` はそのまま使用し、入力行を開いている間だけ出さない |
     | `renderFilterMatch` | 切り替え・aria-pressed・ボタンの組 | `renderViewSwitch`（`view.part.ts`） | 別に新規作成する。表の部品からビューの部品を参照すると依存の向きが逆になる。ボタンの中身（アイコンの有無）も違う |
+    | `matchesArrayFilter`（export）・`cellFilterValues`・`addRowArea`（内部の関数） | match・候補・絞り込み・行追加 | `matchesFilter`（`table.logic.ts`）・候補の集め方・`renderAddRow` | 別に新規作成する。`matchesFilter` は 1 つの値と候補を比べ、値の配列の「どれかを含む」「全てを含む」を持たない。`matchesArrayFilter` は描いた HTML と `table.interact.ts` の両方の判定で使用するため export する。候補の集め方と行追加の場所は、配列の値の列を値ごとに分ける・`addInput` で出し分ける分だけ関数に分ける |
