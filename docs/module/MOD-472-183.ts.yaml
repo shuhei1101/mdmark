@@ -9,7 +9,7 @@ functions:
     container: src/diagram/diagram.interact.ts
     kind: 関数
     scope: internal
-    summary: '`root` の中の図ごとに、拡大・縮小・移動・全画面の操作を付ける'
+    summary: '`root` の中の図ごとに、拡大・縮小・移動・全画面の操作を付ける。Raw のボタンを持つ図は、押すと図と `pre.mdmark-diagram-raw` を切り替え（倍率・位置・開閉は保つ）、`data-wheel-zoom` を持つ図だけは図の上の `wheel` でページのスクロールを止めてポインターの位置を中心に拡大・縮小する（倍率の範囲は拡大・縮小のボタンと同じ）'
     description: |-
       `root` の中の `figure.mdmark-diagram` ごとに、`fitScale` で開いたときの倍率を適用する（`data-fit-min` を持つ図は、その値より小さくしない）。
       縮小・拡大・倍率のボタン・`+`・`-`・`0`・矢印キー・余白のドラッグ・全画面のボタンを付ける。
@@ -146,6 +146,18 @@ functions:
         condition: 幅 600px の要素に幅 1100 の mermaid の図。開閉のボタンを 2 回押す
         mock: なし
         expected: 1 回目の後にパネルが `data-open` を持ち、開閉のボタンが `aria-expanded="true"`・`aria-label="表示の操作を閉じる"`。2 回目の後に `data-open` を持たず、`aria-expanded="false"`・`aria-label="表示の操作を開く"`
+      - name: test_attach_diagrams_when_raw_toggled
+        case: 正常
+        summary: Raw のボタンで図と記法を切り替え、倍率を保つ
+        condition: '`rawable` の図を拡大してから Raw を 2 回押す'
+        mock: なし（ブラウザ）
+        expected: 1 回目で `aria-pressed="true"` になり `pre.mdmark-diagram-raw` が出て図が `hidden`。2 回目で図に戻り、倍率の表示が拡大した値のまま
+      - name: test_attach_diagrams_when_wheel_zoom
+        case: 正常
+        summary: data-wheel-zoom の図だけホイールで拡大し、ほかの図はページをスクロールさせる
+        condition: '`data-wheel-zoom` を持つ図と持たない図の上で、それぞれ `deltaY: -100` の `wheel` を送信する'
+        mock: なし（ブラウザ）
+        expected: 1 つ目の図は `wheel` が `defaultPrevented` で倍率の表示が 100% より大きくなり、2 つ目の図は `defaultPrevented` でなく倍率が変わらない
     refs:
       - IF-472-35#constraints[シーケンス図の参加者の行を留める]
   - name: openDiagramDialog

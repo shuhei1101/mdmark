@@ -27,6 +27,15 @@ data_models:
       - name: onNodeClick
         type: '((id: string) => void) | undefined'
         description: map の図のカスタム要素だけが指定する。構成図のノードの押下・Enter で、今の選択と強調に加えてノードの Mermaid の ID で呼ぶ。`mount` は指定しない
+      - name: before
+        type: string | undefined
+        description: 変更前の Mermaid。map のカスタム要素の `options.before`。あると `diffMapSources` の結果を計画した変更として描き、図の枠の凡例に `change-added`・`change-removed` を加える
+      - name: raw
+        type: boolean | undefined
+        description: '`true` のとき図の枠を `rawable: true`・`rawSource` は図の Mermaid で描く'
+      - name: wheelZoom
+        type: boolean | undefined
+        description: '`true` のとき図の枠に `data-wheel-zoom` を付け、`attachDiagrams` がホイールで拡大・縮小する'
 functions:
   - name: attachMap
     title: mapを付ける
@@ -155,11 +164,63 @@ functions:
         condition: ノード `api`・`db` の flowchart の範囲に `hooks.onNodeClick` を指定し、`api` のノードと線を押す
         mock: '`onNodeClick` を記録する関数'
         expected: '`onNodeClick` が `api` で 1 回だけ呼ばれ、線の押下では呼ばれない'
+      - name: test_attach_map_when_before_given
+        case: 正常
+        summary: 差分を計画した変更の外観と凡例で描き、補足の changes を優先する
+        condition: '`hooks.before` を `test_diff_map_sources` と同じにし、補足の `changes` に `cache: changed` を持つ map'
+        mock: なし（ブラウザ）
+        expected: '`db` のノードと `api->db` の線が `data-change="removed"` で配置にあり、`cache` は補足の `changed`。凡例に `change-added`・`change-removed` の項目がある'
+      - name: test_attach_map_when_before_unavailable
+        case: 異常
+        summary: 差分を出せないときは図の枠の上に記載の警告を出し、今の図を描く
+        condition: '`hooks.before` が `sequenceDiagram`'
+        mock: なし（ブラウザ）
+        expected: 図の枠の前に部品『記載の警告』があり、`data-change` を持つ要素と差分の凡例が無く、今の図が描かれている
+      - name: test_attach_map_when_raw_and_wheel
+        case: 正常
+        summary: raw と wheelZoom を図の枠に指定する
+        condition: '`hooks` が `{ raw: true, wheelZoom: true }`'
+        mock: なし（ブラウザ）
+        expected: 図の枠のパネルに `Raw` のボタンがあり、図の枠が `data-wheel-zoom` を持つ
     refs:
       - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
       - IF-472-35#constraints[範囲の外の map の図に付く操作]
     notes:
       書き出し: '範囲ごとに `attachMapExport` を文書の中の map の番号（`data-map`）と今の図の枠のタイトル（`figcaption` の題名。プレーンの map の図の種類の名前はタイトルとして扱う）で付け、片付ける関数を返却する片付けで呼ぶ。全ての種類の map の図が `renderDiagramFrame` に `exportable: true` を指定する'
+  - name: diffMapSources
+    title: 変更前と今の map の図を比べる
+    container: src/map/index.ts
+    kind: 関数
+    scope: internal
+    summary: 変更前と今の Mermaid を同じ種類の定義にし、ノード・線を ID で比べて、今にだけあるものを `added`、変更前にだけあるものを `removed` にした対応と、配置に加える削除したノード・線を返却する
+    args:
+      - name: options
+        type: '{ before: string; source: string }'
+        required: true
+        description: 変更前と今の Mermaid
+    returns:
+      type: '{ kind: "diff"; changes: Record<string, "added" | "removed">; removedSource: string } | { kind: "unavailable"; reason: string }'
+      description: '`removedSource` は今の Mermaid に削除したノード・線の行を加えた Mermaid。`unavailable` は `before` を読み込めないか種類が違うときで、`reason` は差分を出せない理由の文'
+    process: |-
+      1. 両方の 1 行目から図の種類を取得し、違えば `unavailable`（`変更前の図の種類が今の図と違うため、差分を表示できません。`）
+      2. その種類の読み込みで定義にし、`before` が読み込めなければ `unavailable`（`変更前の Mermaid を読み込めないため、差分を表示できません。`）
+      3. ノードは ID、線は補足の `changes` と同じ `{元}->{先}` の ID で比べる
+      4. 変更前にだけあるノード・線の行を今の Mermaid の末尾に加えて `removedSource` にする
+    unit_tests:
+      - name: test_diff_map_sources
+        case: 正常
+        summary: 追加・削除したノードと線を返却する
+        condition: '`source` が `screen --> api`・`api --> cache`、`before` が `screen --> api`・`api --> db` の `flowchart LR`'
+        mock: なし
+        expected: '`changes` が `{ cache: "added", "api->cache": "added", db: "removed", "api->db": "removed" }` で、`removedSource` に `api --> db` の行がある'
+      - name: test_diff_map_sources_when_kind_differs
+        case: 異常
+        summary: 種類が違う・読み込めない before は差分を出さない
+        condition: '`before` が `sequenceDiagram` と、閉じていない括弧を持つ `flowchart`'
+        mock: なし
+        expected: どちらも `kind` が `unavailable` で、`reason` がそれぞれの理由の文
+    refs:
+      - IF-797-5#constraints[差分]
 lead: 'map の部品のモジュールのエントリーポイントを受け持ち、map の図の付け方を変えるときに参照する。'
 tags:
   - name: topic:map
