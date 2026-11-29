@@ -12,17 +12,6 @@ const loadElement = (): Promise<
     ).href
   );
 
-/** コメントの一覧の部品を読み込む */
-const loadPart = (): Promise<
-  typeof import("../../../../src/comments/comment-list.part.ts")
-> =>
-  import(
-    /* @vite-ignore */ new URL(
-      "../../../../src/comments/comment-list.part.ts",
-      import.meta.url,
-    ).href
-  );
-
 const elements: HTMLElement[] = [];
 
 beforeAll(async () => {
@@ -298,18 +287,22 @@ test("test_disconnected_callback", async () => {
 
 // 同じマイクロタスクの代入を 1 回にまとめる（正常系）
 test("test_schedule_render", async () => {
-  // 準備
+  // 準備（ブラウザの ESM の export は差し替えられないため、要素の中身を入れ替えた回数を描いた回数として数える）
   await loadElement();
-  const part = await loadPart();
-  const render = vi.spyOn(part, "renderCommentList");
   const element = createList();
+  const records: MutationRecord[] = [];
+  const watch = new MutationObserver((list) => records.push(...list));
+  watch.observe(element, { childList: true });
   // 実行
   element.comments = comments();
   element.actions = actions();
   element.selected = ["c-1"];
   await flush();
+  watch.disconnect();
   // 検証
-  expect(render).toHaveBeenCalledTimes(1);
+  expect(records.filter((record) => record.addedNodes.length > 0)).toHaveLength(
+    1,
+  );
 });
 
 // コメントを文書ごとに描き、作成日時を利用者の言語の書式にする（正常系）
