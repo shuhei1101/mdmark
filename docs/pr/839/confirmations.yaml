@@ -5,3 +5,9 @@ confirmations:
     approver: shuhei1101
     commit:
     thread: https://github.com/shuhei1101/mdmark/pull/839#discussion_r4728603835
+  - topic: 表の行の追加で行のキーが空のときの誤りの文言
+    decision: 「行のキーが空のため追加できませんでした。行のキーを入力してください。」にする（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: ff24787fd581624b469d3751b8bc361e474ceec2
+    thread: https://github.com/shuhei1101/mdmark/pull/839#discussion_r4729067167
