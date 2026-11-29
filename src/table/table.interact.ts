@@ -823,7 +823,12 @@ function attachTable(
     id,
     headCells,
     features,
-    filter: { kinds: filterKinds, matches: filterMatches, arrayColumns, noSort },
+    filter: {
+      kinds: filterKinds,
+      matches: filterMatches,
+      arrayColumns,
+      noSort,
+    },
     pinMode,
     valuesOf: (column) => [
       ...new Set(
@@ -1059,7 +1064,8 @@ function attachTable(
   /** 絞り込みの方法のボタンを押した状態にして、絞り込みをもう一度当てる */
   const chooseMatch = (button: HTMLElement): void => {
     const group = button.closest(".mdmark-filter-match");
-    for (const other of group?.querySelectorAll<HTMLElement>("[data-match]") ?? []) {
+    for (const other of group?.querySelectorAll<HTMLElement>("[data-match]") ??
+      []) {
       other.setAttribute("aria-pressed", String(other === button));
     }
     applyFilters();
@@ -1951,7 +1957,10 @@ function attachTable(
     });
     cleanups.push(columnResize.detach);
     const onResizeEnd = (): void => {
-      if (resizePending && !wrapper.querySelector(".mdmark-col-resize.is-dragging")) {
+      if (
+        resizePending &&
+        !wrapper.querySelector(".mdmark-col-resize.is-dragging")
+      ) {
         resizePending = false;
         notifyState();
       }
@@ -2302,11 +2311,15 @@ const dragHandle = (handle: HTMLElement, delta: number): void => {
     pointerType: "mouse",
     clientY: y,
   };
-  handle.dispatchEvent(new PointerEvent("pointerdown", { ...init, clientX: x }));
+  handle.dispatchEvent(
+    new PointerEvent("pointerdown", { ...init, clientX: x }),
+  );
   handle.dispatchEvent(
     new PointerEvent("pointermove", { ...init, clientX: x + delta }),
   );
-  handle.dispatchEvent(new PointerEvent("pointerup", { ...init, clientX: x + delta }));
+  handle.dispatchEvent(
+    new PointerEvent("pointerup", { ...init, clientX: x + delta }),
+  );
 };
 
 /** 記録した列の幅に、列の幅のつまみのドラッグで合わせる（合わなければ ←・→ キーで近づける） */

@@ -188,9 +188,9 @@ const controlTextsOf = (
   cell: HTMLElement,
 ): { texts: string[]; padding: number } | undefined => {
   const controls = [
-    ...cell.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-      "input, select, textarea",
-    ),
+    ...cell.querySelectorAll<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >("input, select, textarea"),
   ];
   if (controls.length === 0) {
     return undefined;
@@ -208,7 +208,11 @@ const controlTextsOf = (
 /** セル 1 つの測る行と単語と余白（入力欄のセルは値と選択肢の文字を行にし、入力欄の余白を足す） */
 const cellMeasureOf = (
   cell: HTMLElement,
-): { lines: Array<string | CellLine>; words: Array<string | Element>; padding: number } => {
+): {
+  lines: Array<string | CellLine>;
+  words: Array<string | Element>;
+  padding: number;
+} => {
   const padding = paddingOf(cell) + MEASURE_SLACK_PX;
   const controls = controlTextsOf(cell);
   if (controls) {

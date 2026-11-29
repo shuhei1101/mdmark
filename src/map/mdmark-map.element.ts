@@ -131,7 +131,10 @@ const optionValueIssue = (
   options: Record<string, unknown>,
 ): MapIssue | undefined => {
   if (options.before !== undefined && typeof options.before !== "string") {
-    return { name: "options.before", reason: "は変更前の Mermaid の文字列で指定してください。" };
+    return {
+      name: "options.before",
+      reason: "は変更前の Mermaid の文字列で指定してください。",
+    };
   }
   const flag = (["raw", "wheelZoom"] as const).find(
     (key) => options[key] !== undefined && typeof options[key] !== "boolean",

@@ -110,7 +110,9 @@ export class MdmarkViewElement extends BaseElement {
   /** 選択中の項目のほかの指定が変わり、描き直しが要るか */
   #stale = true;
   /** 描いたときの部品のモジュール（描いていなければ `undefined`） */
-  #module: Awaited<ReturnType<typeof loadPartModule<"view">>>["module"] | undefined;
+  #module:
+    | Awaited<ReturnType<typeof loadPartModule<"view">>>["module"]
+    | undefined;
   #detach: (() => void) | undefined;
   /** 描画の番号。部品のモジュールを待つ間に次の描画が始まったら、前の描画をやめる */
   #renders = 0;
@@ -304,11 +306,17 @@ export class MdmarkViewElement extends BaseElement {
     if (itemsIssue) {
       return itemsIssue;
     }
-    if (this.#renderCard !== undefined && typeof this.#renderCard !== "function") {
+    if (
+      this.#renderCard !== undefined &&
+      typeof this.#renderCard !== "function"
+    ) {
       return { name: "renderCard", reason: "は関数で指定してください。" };
     }
     if (this.#selected !== undefined && typeof this.#selected !== "string") {
-      return { name: "selected", reason: "は項目のキーの文字列で指定してください。" };
+      return {
+        name: "selected",
+        reason: "は項目のキーの文字列で指定してください。",
+      };
     }
     try {
       checkViewOptions(this, this.#options(this.#items ?? []));

@@ -1,4 +1,5 @@
 import { escapeHtml } from "../shared/escape.logic.ts";
+import type { TableState } from "./table.interact.ts";
 import {
   type ColumnLines,
   defaultFilterKind,
@@ -6,7 +7,6 @@ import {
   findLongColumns,
   findNoSortColumns,
 } from "./table.logic.ts";
-import type { TableState } from "./table.interact.ts";
 import type { TableFilter, TableOptions } from "./table.part.ts";
 
 /** 行の値の型 */
@@ -248,14 +248,20 @@ const filterIssue = (
       " にオブジェクトでない値が指定されています。`{}` か `{ type }` で指定してください。",
     );
   }
-  if (filter.type !== undefined && !FILTER_KINDS.includes(String(filter.type))) {
+  if (
+    filter.type !== undefined &&
+    !FILTER_KINDS.includes(String(filter.type))
+  ) {
     return issueOf(
       `${path}.type`,
       " に `select`・`text`・`date` のどれかを指定してください。",
     );
   }
   return filter.match !== undefined && !isMatch(filter.match)
-    ? issueOf(`${path}.match`, " に `any`・`all` のどちらかを指定してください。")
+    ? issueOf(
+        `${path}.match`,
+        " に `any`・`all` のどちらかを指定してください。",
+      )
     : undefined;
 };
 
@@ -366,7 +372,10 @@ const rowOptionsIssue = (
   const cells = row.cellClassNames;
   if (
     cells !== undefined &&
-    !(isObject(cells) && Object.values(cells).every((value) => typeof value === "string"))
+    !(
+      isObject(cells) &&
+      Object.values(cells).every((value) => typeof value === "string")
+    )
   ) {
     return issueOf(
       `${path}.cellClassNames`,
@@ -381,7 +390,10 @@ const addFeatureIssue = (
   add: Record<string, unknown>,
 ): TableSpecIssue | undefined => {
   if (add.keyTitle !== undefined && !isFilledText(add.keyTitle)) {
-    return issueOf("features.add.keyTitle", " に空でない文字列を指定してください。");
+    return issueOf(
+      "features.add.keyTitle",
+      " に空でない文字列を指定してください。",
+    );
   }
   return add.validateKey !== undefined && typeof add.validateKey !== "function"
     ? issueOf("features.add.validateKey", " に関数を指定してください。")
@@ -429,7 +441,10 @@ const featuresIssue = (features: unknown): TableSpecIssue | undefined => {
 
 /** 状態の誤り */
 const stateIssue = (path: string): TableSpecIssue =>
-  issueOf(path, " の指定が表の状態として読み込めません。`state` の書式で指定してください。");
+  issueOf(
+    path,
+    " の指定が表の状態として読み込めません。`state` の書式で指定してください。",
+  );
 
 /** 絞り込みの値 1 つが状態として読み込めるか */
 const isFilterStateValue = (value: unknown): boolean => {
@@ -458,7 +473,10 @@ const sortStateIssue = (sort: unknown): TableSpecIssue | undefined => {
   }
   return sort.direction === "asc" || sort.direction === "desc"
     ? undefined
-    : issueOf("state.sort.direction", " に `asc`・`desc` のどちらかを指定してください。");
+    : issueOf(
+        "state.sort.direction",
+        " に `asc`・`desc` のどちらかを指定してください。",
+      );
 };
 
 /** 列の幅の状態の誤り */
@@ -470,7 +488,8 @@ const widthsStateIssue = (widths: unknown): TableSpecIssue | undefined => {
     return stateIssue("state.widths");
   }
   const bad = Object.entries(widths).find(
-    ([, width]) => !(typeof width === "number" && Number.isFinite(width) && width > 0),
+    ([, width]) =>
+      !(typeof width === "number" && Number.isFinite(width) && width > 0),
   );
   return bad
     ? issueOf(`state.widths.${bad[0]}`, " に正の数（em）を指定してください。")
@@ -505,7 +524,9 @@ export const checkTableState = (state: unknown): TableSpecIssue | undefined => {
   if (!isObject(state.filters)) {
     return stateIssue("state.filters");
   }
-  const bad = Object.entries(state.filters).find(([, value]) => !isFilterStateValue(value));
+  const bad = Object.entries(state.filters).find(
+    ([, value]) => !isFilterStateValue(value),
+  );
   return bad ? stateIssue(`state.filters.${bad[0]}`) : undefined;
 };
 
@@ -532,10 +553,14 @@ export const cellText = (
       : String(value);
 
 /** 行の値をセルの HTML にする。文字列の配列は値ごとのチップを並べる */
-export const cellHtml = (value: MdmarkTableValue | string[] | undefined): string =>
+export const cellHtml = (
+  value: MdmarkTableValue | string[] | undefined,
+): string =>
   Array.isArray(value)
     ? value
-        .map((item) => `<span class="mdmark-cell-chip">${escapeHtml(item)}</span>`)
+        .map(
+          (item) => `<span class="mdmark-cell-chip">${escapeHtml(item)}</span>`,
+        )
         .join("")
     : escapeHtml(cellText(value));
 
@@ -585,7 +610,9 @@ export const toInternalState = (options: {
   const keys = columns.map((column) => column.key);
   const known = (key: string): boolean => keys.includes(key);
   const filterable = new Set(
-    columns.filter((column) => column.filter !== undefined).map((column) => column.key),
+    columns
+      .filter((column) => column.filter !== undefined)
+      .map((column) => column.key),
   );
   const order = (state.order ?? keys).filter(known);
   return {
@@ -593,7 +620,8 @@ export const toInternalState = (options: {
       state.sort && known(state.sort.key)
         ? {
             key: state.sort.key,
-            direction: state.sort.direction === "asc" ? "ascending" : "descending",
+            direction:
+              state.sort.direction === "asc" ? "ascending" : "descending",
           }
         : undefined,
     filters: Object.entries(state.filters ?? {})
@@ -601,7 +629,9 @@ export const toInternalState = (options: {
       .map(([key, value]) => ({ key, value: toInternalFilter(value) })),
     hidden: (
       state.hidden ??
-      columns.filter((column) => column.hidden === true).map((column) => column.key)
+      columns
+        .filter((column) => column.hidden === true)
+        .map((column) => column.key)
     ).filter(known),
     order: [...order, ...keys.filter((key) => !order.includes(key))],
     widths: Object.entries(state.widths ?? {})
@@ -609,7 +639,9 @@ export const toInternalState = (options: {
       .map(([key, width]) => ({ key, width: width * emPx })),
     pinned: (
       state.pinned ??
-      columns.filter((column) => column.pinned === true).map((column) => column.key)
+      columns
+        .filter((column) => column.pinned === true)
+        .map((column) => column.key)
     ).filter(known),
   };
 };
@@ -653,7 +685,10 @@ export const toPublicState = (options: {
     hidden: [...state.hidden],
     order: [...state.order],
     widths: Object.fromEntries(
-      state.widths.map((entry) => [entry.key, Math.round((entry.width / emPx) * 100) / 100]),
+      state.widths.map((entry) => [
+        entry.key,
+        Math.round((entry.width / emPx) * 100) / 100,
+      ]),
     ),
   };
 };
@@ -710,7 +745,13 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
       return [];
     }
     return arrayColumns.includes(index)
-      ? [{ column: index, kind: "select" as const, match: column.filter.match ?? "any" }]
+      ? [
+          {
+            column: index,
+            kind: "select" as const,
+            match: column.filter.match ?? "any",
+          },
+        ]
       : [
           {
             column: index,
@@ -725,7 +766,9 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
     features,
     columns: columns.map((column) => escapeHtml(column.title)),
     columnKeys: columns.map((column) => column.key),
-    rows: rows.map((row) => columns.map((column) => cellHtml(row.values[column.key]))),
+    rows: rows.map((row) =>
+      columns.map((column) => cellHtml(row.values[column.key])),
+    ),
     rowKeys: rows.map((row) => row.key),
     filters,
     long,
@@ -751,10 +794,9 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
         : [],
     ),
     wide: positionsOf(columns, (column) => column.width?.mode === "nowrap"),
-    editable: positionsOf(
-      columns,
-      (column) => column.editable === true,
-    ).filter((index) => !arrayColumns.includes(index)),
+    editable: positionsOf(columns, (column) => column.editable === true).filter(
+      (index) => !arrayColumns.includes(index),
+    ),
     pressable: true,
     addRow:
       spec.features?.add !== undefined && spec.features.add.enabled !== false,
@@ -766,6 +808,8 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
         return column < 0 ? [] : [{ row: rowIndex, column, className }];
       }),
     ),
-    lockedRows: rows.flatMap((row, index) => (row.editable === false ? [index] : [])),
+    lockedRows: rows.flatMap((row, index) =>
+      row.editable === false ? [index] : [],
+    ),
   };
 };

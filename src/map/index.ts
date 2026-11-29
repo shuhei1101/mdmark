@@ -1,7 +1,7 @@
-import type { ResolvedConfig } from "../config.ts";
-import type { ResolveIdLink } from "../render/sanitize.ts";
 import { renderCodeRaw } from "../code-block/code-block.part.ts";
+import type { ResolvedConfig } from "../config.ts";
 import { renderLegendItems } from "../diagram/diagram.part.ts";
+import type { ResolveIdLink } from "../render/sanitize.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
 import { attachMapArchitecture } from "./architecture-view.ts";
 import { attachMapAxisGrid } from "./axis-grid-view.ts";
@@ -12,6 +12,7 @@ import {
   mermaidIdsOf,
 } from "./check.ts";
 import { attachMapClass } from "./class-view.ts";
+import { parseMapData } from "./data.ts";
 import { attachMapEr } from "./er-view.ts";
 import { attachMapExport } from "./export.ts";
 import { attachMapFlow, type MapFlowHandle } from "./flow-view.ts";
@@ -20,7 +21,6 @@ import { attachMapMindmap } from "./mindmap-view.ts";
 import { parseSequence, type SequenceMessage } from "./sequence.ts";
 import { attachMapSequence } from "./sequence-view.ts";
 import { parseMapArgs } from "./spec.ts";
-import { parseMapData } from "./data.ts";
 import { attachMapState } from "./state-view.ts";
 import {
   collectMapStructure,
@@ -453,7 +453,9 @@ const applyDiff = (range: HTMLElement, before: string): boolean => {
   let dataElement = range.querySelector<HTMLElement>(".mdmark-map-data");
   const data = readDataObject(dataElement?.textContent ?? "");
   const given = (
-    typeof data.changes === "object" && data.changes !== null ? data.changes : {}
+    typeof data.changes === "object" && data.changes !== null
+      ? data.changes
+      : {}
   ) as Record<string, unknown>;
   const merged: Record<string, unknown> = {};
   for (const [id, type] of Object.entries(diff.changes)) merged[id] = { type };
@@ -464,7 +466,11 @@ const applyDiff = (range: HTMLElement, before: string): boolean => {
     dataElement.hidden = true;
     range.append(dataElement);
   }
-  dataElement.textContent = JSON.stringify({ version: 1, ...data, changes: merged });
+  dataElement.textContent = JSON.stringify({
+    version: 1,
+    ...data,
+    changes: merged,
+  });
   return true;
 };
 
@@ -516,7 +522,8 @@ export const attachMap = (
   };
   for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
     const source = range.querySelector("code")?.textContent ?? "";
-    const diff = hooks.before === undefined ? false : applyDiff(range, hooks.before);
+    const diff =
+      hooks.before === undefined ? false : applyDiff(range, hooks.before);
     attachRange(context, range);
     decorateFrame(range, {
       diff,

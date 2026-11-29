@@ -1415,11 +1415,13 @@ function rowKeyAttributes(options: TableOptions, rowIndex: number): string {
   ];
   const classAttribute =
     classes.length > 0 ? ` class="${escapeHtml(classes.join(" "))}"` : "";
-  const keyAttribute = key === undefined ? "" : ` data-key="${escapeHtml(key)}"`;
+  const keyAttribute =
+    key === undefined ? "" : ` data-key="${escapeHtml(key)}"`;
   const tabindex = pressable
     ? ` tabindex="${rowIndex === (options.focusRow ?? 0) ? 0 : -1}"`
     : "";
-  const selected = options.selectedRow === rowIndex ? ' aria-selected="true"' : "";
+  const selected =
+    options.selectedRow === rowIndex ? ' aria-selected="true"' : "";
   return `${keyAttribute}${classAttribute}${tabindex}${selected}`;
 }
 
@@ -1563,7 +1565,9 @@ function headToolsOptions(
       kind: filter.kind,
       values: [
         ...new Set(
-          rows.flatMap((row) => cellFilterValues(context, row[index] ?? "", index)),
+          rows.flatMap((row) =>
+            cellFilterValues(context, row[index] ?? "", index),
+          ),
         ),
       ],
       match: (options.arrayColumns ?? []).includes(index)
@@ -1633,9 +1637,9 @@ function cellFilterValues(
   if (!(context.options.arrayColumns ?? []).includes(column)) {
     return [plainText(html)];
   }
-  return [...html.matchAll(/<span class="mdmark-cell-chip">([\s\S]*?)<\/span>/g)].map(
-    (match) => plainText(match[1] ?? ""),
-  );
+  return [
+    ...html.matchAll(/<span class="mdmark-cell-chip">([\s\S]*?)<\/span>/g),
+  ].map((match) => plainText(match[1] ?? ""));
 }
 
 /** 本文の行が絞り込みに合うか */
@@ -1651,12 +1655,19 @@ function rowMatches(context: BodyContext, row: string[]): boolean {
         value,
       );
     }
-    return matchesFilter(plainText(row[value.column] ?? ""), filter.kind, value);
+    return matchesFilter(
+      plainText(row[value.column] ?? ""),
+      filter.kind,
+      value,
+    );
   });
 }
 
 /** 値の配列の行が絞り込みに合うか（`all` は選んだ全ての値、`any` はどれかを持つ） */
-export function matchesArrayFilter(chips: string[], value: FilterValue): boolean {
+export function matchesArrayFilter(
+  chips: string[],
+  value: FilterValue,
+): boolean {
   const selected = value.values ?? [];
   if (selected.length === 0) {
     return true;
@@ -1765,8 +1776,16 @@ function renderBodyCell(
   const { spanAttribute, mergedHidden } = mergeAttributes(context, cell);
   const classes = cellClass(context, index, [
     ...(spanAttribute ? ["is-merged"] : []),
-    ...editableClasses(context.options, index, editing !== undefined, cell.rowIndex),
-    ...cellExtraClasses(context.options, { rowIndex: cell.rowIndex, column: index }),
+    ...editableClasses(
+      context.options,
+      index,
+      editing !== undefined,
+      cell.rowIndex,
+    ),
+    ...cellExtraClasses(context.options, {
+      rowIndex: cell.rowIndex,
+      column: index,
+    }),
   ]);
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";

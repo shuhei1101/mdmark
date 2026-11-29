@@ -34,7 +34,7 @@ export type TableRowHandlers = {
   /** 編集を確定したセルをもう一度描く */
   renderCell: (cell: HTMLTableCellElement, key: string, column: number) => void;
   /** 編集する前の値 */
-  valueOf: (key: string, column: number) => MdmarkTableValue;
+  valueOf: (key: string, column: number) => MdmarkTableValue | string[];
   /** 行のキーを入力して行を追加するときだけ指定する。あると「行追加」は入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ */
   addInput?:
     | {
@@ -156,7 +156,7 @@ export const attachTableRows = (
       const accepted = handlers.onCellEdit({
         key,
         column: headOf(wrapper, positionOf(current.cell)).key,
-        oldValue,
+        oldValue: Array.isArray(oldValue) ? cellText(oldValue) : oldValue,
         value,
       });
       if (accepted) {
@@ -261,10 +261,11 @@ export const attachTableRows = (
         : undefined;
     return {
       key:
-        input?.querySelector<HTMLInputElement>(".mdmark-table-add-key")?.value ??
-        "",
+        input?.querySelector<HTMLInputElement>(".mdmark-table-add-key")
+          ?.value ?? "",
       values: [
-        ...(input?.querySelectorAll<HTMLInputElement>("input[data-field]") ?? []),
+        ...(input?.querySelectorAll<HTMLInputElement>("input[data-field]") ??
+          []),
       ].map((element) => element.value),
       focus: field === undefined ? "key" : Number(field),
     };
@@ -295,7 +296,10 @@ export const attachTableRows = (
     const result = config.onSubmit({
       key: state.key,
       values: Object.fromEntries(
-        config.fields.map((field, index) => [field.key, state.values[index] ?? ""]),
+        config.fields.map((field, index) => [
+          field.key,
+          state.values[index] ?? "",
+        ]),
       ),
     });
     if (result.kind === "added") {
@@ -458,7 +462,9 @@ export const attachTableRows = (
 
 /** 表示している行のうち `data-key` が `key` の行へフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと隠れた行は何もしない） */
 export const focusRowByKey = (wrapper: HTMLElement, key: string): boolean => {
-  const row = shownRows(wrapper).find((candidate) => candidate.dataset.key === key);
+  const row = shownRows(wrapper).find(
+    (candidate) => candidate.dataset.key === key,
+  );
   if (!row) {
     return false;
   }
@@ -473,7 +479,7 @@ export const renderCellContent = (options: {
   cell: HTMLTableCellElement;
   column: MdmarkTableColumn;
   row: MdmarkTableRow;
-  value: MdmarkTableValue;
+  value: MdmarkTableValue | string[];
 }): void => {
   const { cell, column, row, value } = options;
   const text = cellText(value);
@@ -482,7 +488,7 @@ export const renderCellContent = (options: {
     return;
   }
   try {
-    const content = column.render(value, row);
+    const content = column.render(Array.isArray(value) ? text : value, row);
     if (content instanceof Node) {
       cell.replaceChildren(content);
     } else if (typeof content === "string") {

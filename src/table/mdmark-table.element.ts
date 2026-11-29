@@ -118,7 +118,8 @@ export class MdmarkTableElement extends BaseElement {
   }
 
   set state(value: MdmarkTableState | undefined) {
-    this.#assignedState = value === undefined ? undefined : structuredClone(value);
+    this.#assignedState =
+      value === undefined ? undefined : structuredClone(value);
     this.scheduleRender();
   }
 
@@ -205,7 +206,11 @@ export class MdmarkTableElement extends BaseElement {
     };
     const options = toTableOptions(spec);
     // 状態で列を隠すときは、隠す操作を持たない表でもテーブル設定の機能を付ける
-    if (state && state.hidden.length > 0 && !options.features.includes("columns")) {
+    if (
+      state &&
+      state.hidden.length > 0 &&
+      !options.features.includes("columns")
+    ) {
       options.features = [...options.features, "columns"];
     }
     const root = this.#container(
@@ -325,7 +330,10 @@ export class MdmarkTableElement extends BaseElement {
   /** 行とセルの操作の通知先（要素のイベントを送信する） */
   #handlers(spec: TableSpec) {
     const rowOf = new Map(spec.rows.map((row) => [row.key, row]));
-    const readValue = (key: string, column: number): MdmarkTableValue => {
+    const readValue = (
+      key: string,
+      column: number,
+    ): MdmarkTableValue | string[] => {
       const columnKey = spec.columns[column]?.key ?? "";
       const edited = this.#edits.get(editKey(key, columnKey));
       return edited ?? rowOf.get(key)?.values[columnKey] ?? null;
@@ -383,9 +391,7 @@ export class MdmarkTableElement extends BaseElement {
 }
 
 /** 表示している列のキーと列名 */
-const shownFields = (
-  spec: TableSpec,
-): Array<{ key: string; title: string }> =>
+const shownFields = (spec: TableSpec): Array<{ key: string; title: string }> =>
   spec.columns
     .filter((column) => column.hidden !== true)
     .map((column) => ({ key: column.key, title: column.title }));

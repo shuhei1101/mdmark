@@ -65,6 +65,13 @@ export type { StandardSchemaV1 } from "./standard-schema.ts";
 export type { MdmarkViewHandle, MdmarkViewOptions } from "./views/spec.ts";
 
 import type {
+  MdmarkCommentDeleteDetail,
+  MdmarkCommentListElement,
+  MdmarkCommentLocateDetail,
+  MdmarkCommentsActionDetail,
+  MdmarkCommentsSelectDetail,
+} from "./comments/mdmark-comment-list.element.ts";
+import type {
   MdmarkCommentEditDetail,
   MdmarkCommentRemoveDetail,
   MdmarkCommentsElement,
@@ -83,13 +90,24 @@ import type {
 import type {
   MdmarkTableCellEditDetail,
   MdmarkTableElement,
+  MdmarkTableRowAddDetail,
   MdmarkTableRowClickDetail,
 } from "./table/mdmark-table.element.ts";
+import type { MdmarkTableState } from "./table/mdmark-table.logic.ts";
 import type {
   MdmarkViewElement,
   MdmarkViewItemClickDetail,
 } from "./views/mdmark-view.element.ts";
 
+export type {
+  MdmarkCommentDeleteDetail,
+  MdmarkCommentListAction,
+  MdmarkCommentListElement,
+  MdmarkCommentListItem,
+  MdmarkCommentLocateDetail,
+  MdmarkCommentsActionDetail,
+  MdmarkCommentsSelectDetail,
+} from "./comments/mdmark-comment-list.element.ts";
 export type {
   MdmarkCommentEditDetail,
   MdmarkCommentRemoveDetail,
@@ -107,18 +125,23 @@ export type {
 export type {
   MdmarkTableCellEditDetail,
   MdmarkTableElement,
+  MdmarkTableRowAddDetail,
   MdmarkTableRowClickDetail,
 } from "./table/mdmark-table.element.ts";
 export type {
+  MdmarkTableAddFeature,
   MdmarkTableColumn,
   MdmarkTableFeatures,
   MdmarkTableRow,
+  MdmarkTableState,
+  MdmarkTableValidateKey,
   MdmarkTableValue,
 } from "./table/mdmark-table.logic.ts";
 export type {
   MdmarkViewElement,
   MdmarkViewItem,
   MdmarkViewItemClickDetail,
+  MdmarkViewRenderCard,
 } from "./views/mdmark-view.element.ts";
 
 declare global {
@@ -126,6 +149,7 @@ declare global {
     "mdmark-table": MdmarkTableElement;
     "mdmark-view": MdmarkViewElement;
     "mdmark-comments": MdmarkCommentsElement;
+    "mdmark-comment-list": MdmarkCommentListElement;
     "mdmark-graph": MdmarkGraphElement;
     "mdmark-param-graph": MdmarkParamGraphElement;
     "mdmark-map": MdmarkMapElement;
@@ -133,13 +157,18 @@ declare global {
   interface HTMLElementEventMap {
     "mdmark-row-click": CustomEvent<MdmarkTableRowClickDetail>;
     "mdmark-cell-edit": CustomEvent<MdmarkTableCellEditDetail>;
-    "mdmark-row-add": CustomEvent<Record<string, never>>;
+    "mdmark-row-add": CustomEvent<MdmarkTableRowAddDetail>;
+    "mdmark-table-state": CustomEvent<MdmarkTableState>;
     "mdmark-item-click": CustomEvent<MdmarkViewItemClickDetail>;
     "mdmark-comment-save": CustomEvent<MdmarkCommentDraft>;
     "mdmark-comment-edit": CustomEvent<MdmarkCommentEditDetail>;
     "mdmark-comment-remove": CustomEvent<MdmarkCommentRemoveDetail>;
     "mdmark-param-change": CustomEvent<MdmarkParamChangeDetail>;
     "mdmark-node-click": CustomEvent<MdmarkNodeClickDetail>;
+    "mdmark-comments-select": CustomEvent<MdmarkCommentsSelectDetail>;
+    "mdmark-comments-action": CustomEvent<MdmarkCommentsActionDetail>;
+    "mdmark-comment-locate": CustomEvent<MdmarkCommentLocateDetail>;
+    "mdmark-comment-delete": CustomEvent<MdmarkCommentDeleteDetail>;
   }
 }
 

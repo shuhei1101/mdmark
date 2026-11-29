@@ -185,7 +185,9 @@ function attachWheelZoom(options: {
       const before = zoom.ratio() * zoom.fit();
       const px = (viewport.scrollLeft + offsetX) / before;
       const py = (viewport.scrollTop + offsetY) / before;
-      zoom.setRatio(zoom.ratio() * (event.deltaY < 0 ? ZOOM.step : 1 / ZOOM.step));
+      zoom.setRatio(
+        zoom.ratio() * (event.deltaY < 0 ? ZOOM.step : 1 / ZOOM.step),
+      );
       const after = zoom.ratio() * zoom.fit();
       viewport.scrollLeft = px * after - offsetX;
       viewport.scrollTop = py * after - offsetY;
