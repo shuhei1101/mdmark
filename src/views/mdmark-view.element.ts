@@ -238,49 +238,30 @@ export class MdmarkViewElement extends BaseElement {
   /** 指定を確認し、誤りがあれば通知ブロックを、無ければビューの部品のモジュールの `drawView` で描く */
   async renderNow(): Promise<void> {
     this.#pending = false;
+    const items = this.#items;
     if (
       !this.isConnected ||
       this.#columns === undefined ||
-      this.#items === undefined
+      items === undefined
     ) {
       return;
     }
     const issue = this.#check();
-    if (!issue && !this.#stale && this.#module && this.#detach) {
-      this.#module.selectViewItem(this, this.#selected);
+    if (!issue && this.#selectOnly()) {
       return;
     }
     this.#renders += 1;
     const render = this.#renders;
     if (issue) {
-      this.#detach?.();
-      this.#detach = undefined;
-      this.#stale = true;
-      this.#showNotice(
-        renderNotice({
-          name: issue.name,
-          figure: false,
-          source: "data",
-          reason: issue.reason,
-        }),
-      );
+      this.#showIssue(issue);
       return;
     }
-    let module: Awaited<ReturnType<typeof loadPartModule<"view">>>["module"];
-    try {
-      ({ module } = await loadPartModule("view"));
-    } catch {
-      this.#showNotice(
-        renderNotice({ name: "view", figure: false, source: "part" }),
-      );
-      return;
-    }
-    if (render !== this.#renders || !this.isConnected) {
+    const module = await this.#loadViewModule();
+    if (!module || !this.#isCurrent(render)) {
       return;
     }
     const state = this.#captureState();
     this.#detach?.();
-    const items = this.#items;
     this.#module = module;
     this.#stale = false;
     this.#detach = module.drawView(this, this.#options(items), {
@@ -298,6 +279,49 @@ export class MdmarkViewElement extends BaseElement {
       },
     });
     this.#restoreState(state);
+  }
+
+  /** 描画の番号 `render` が最後の描画で、要素が文書の中にあるか */
+  #isCurrent(render: number): boolean {
+    return render === this.#renders && this.isConnected;
+  }
+
+  /** 選択中の項目のほかの指定が変わっていなければ、描き直さずに選択中の項目だけを切り替え、切り替えたかを返却する */
+  #selectOnly(): boolean {
+    if (this.#stale || !this.#module || !this.#detach) {
+      return false;
+    }
+    this.#module.selectViewItem(this, this.#selected);
+    return true;
+  }
+
+  /** 描いていたビューを外し、指定の誤りの通知ブロックを描く */
+  #showIssue(issue: ViewIssue): void {
+    this.#detach?.();
+    this.#detach = undefined;
+    this.#stale = true;
+    this.#showNotice(
+      renderNotice({
+        name: issue.name,
+        figure: false,
+        source: "data",
+        reason: issue.reason,
+      }),
+    );
+  }
+
+  /** ビューの部品のモジュールを読み込む。読み込めなければ通知ブロックを描いて `undefined` を返却する */
+  async #loadViewModule(): Promise<
+    Awaited<ReturnType<typeof loadPartModule<"view">>>["module"] | undefined
+  > {
+    try {
+      return (await loadPartModule("view")).module;
+    } catch {
+      this.#showNotice(
+        renderNotice({ name: "view", figure: false, source: "part" }),
+      );
+      return undefined;
+    }
   }
 
   /** 指定を確認し、最初の誤りを返却する */

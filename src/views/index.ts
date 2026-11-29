@@ -167,23 +167,21 @@ function attachTableItems(
   });
 }
 
-/** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
-export function drawView(
-  el: HTMLElement,
+/** ビューの HTML を入れた class `mdmark` の要素。操作が自分で追加する絞り込みのドロワーと一致なしの行は取り除く */
+function viewRoot(
   opts: MdmarkViewOptions,
-  hooks: ViewHooks = {},
-): () => void {
+  hooks: ViewHooks,
+  mode: "board" | "table",
+): HTMLElement {
   const { columns, group, filter = {}, icons } = opts;
-  const items = opts.items.map((item) =>
-    columns.map((column) => item[column] ?? ""),
-  );
   viewCounter += 1;
-  const mode = opts.default ?? (group === undefined ? "table" : "board");
   const root = document.createElement("div");
   root.className = "mdmark";
   root.innerHTML = renderView({
     columns,
-    items,
+    items: opts.items.map((item) =>
+      columns.map((column) => item[column] ?? ""),
+    ),
     group,
     mode,
     filters: Object.entries(filter).map(([name, kind]) => ({
@@ -202,6 +200,26 @@ export function drawView(
   )) {
     part.remove();
   }
+  return root;
+}
+
+/** `hooks.keys` と `onItemClick` があれば、ボードの項目と表形式の行に押下を付け、解除の関数を返却する */
+function attachItems(view: HTMLElement, hooks: ViewHooks): Array<() => void> {
+  const { onItemClick } = hooks;
+  return hooks.keys && onItemClick
+    ? [attachBoardItems(view, onItemClick), attachTableItems(view, onItemClick)]
+    : [];
+}
+
+/** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
+export function drawView(
+  el: HTMLElement,
+  opts: MdmarkViewOptions,
+  hooks: ViewHooks = {},
+): () => void {
+  const { columns, group } = opts;
+  const mode = opts.default ?? (group === undefined ? "table" : "board");
+  const root = viewRoot(opts, hooks, mode);
   el.replaceChildren(root);
   const view = root.querySelector<HTMLElement>(".mdmark-view");
   if (view && hooks.renderCard && hooks.keys) {
@@ -216,14 +234,7 @@ export function drawView(
   }
   const detachTables = attachTables(root);
   const detachSwitch = view ? attachSwitch({ view, mode }) : noop;
-  const { onItemClick } = hooks;
-  const detachItems =
-    view && hooks.keys && onItemClick
-      ? [
-          attachBoardItems(view, onItemClick),
-          attachTableItems(view, onItemClick),
-        ]
-      : [];
+  const detachItems = view ? attachItems(view, hooks) : [];
   return () => {
     for (const detach of detachItems) {
       detach();

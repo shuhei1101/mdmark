@@ -3,6 +3,7 @@ import { attachMermaid } from "../mermaid.ts";
 import { loadPartModule } from "../part-modules.ts";
 import { collectWarnings, render } from "../render/index.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import type { MapHooks } from "./index.ts";
 import { mapKindOf } from "./structure.ts";
 
 /** ノードの押下のイベントの値 */
@@ -233,11 +234,7 @@ export class MdmarkMapElement extends BaseElement {
     }
     this.#renders += 1;
     const renderId = this.#renders;
-    if (
-      this.#options?.unsupported === "mermaid" &&
-      checkSpec(this.#source, this.#options) === undefined &&
-      mapKindOf(this.#source) === undefined
-    ) {
+    if (this.#drawsMermaid(this.#source)) {
       this.#drawMermaid(this.#source, renderId);
       return;
     }
@@ -245,24 +242,44 @@ export class MdmarkMapElement extends BaseElement {
     if (markdown === undefined) {
       return;
     }
-    let module: Awaited<ReturnType<typeof loadPartModule<"map">>>["module"];
+    const module = await this.#loadMapModule();
+    if (!module || renderId !== this.#renders || !this.isConnected) {
+      return;
+    }
+    this.#detach?.();
+    const root = this.#container(render(markdown));
+    this.replaceChildren(root);
+    this.#detach = module.attachMap(root, resolveConfig({}), this.#mapHooks());
+  }
+
+  /** `unsupported: "mermaid"` で、指定に誤りが無く map が描かない種類の `source` か */
+  #drawsMermaid(source: string): boolean {
+    return (
+      this.#options?.unsupported === "mermaid" &&
+      checkSpec(source, this.#options) === undefined &&
+      mapKindOf(source) === undefined
+    );
+  }
+
+  /** map の部品のモジュールを読み込む。読み込めなければ通知ブロックを描いて `undefined` を返却する */
+  async #loadMapModule(): Promise<
+    Awaited<ReturnType<typeof loadPartModule<"map">>>["module"] | undefined
+  > {
     try {
-      ({ module } = await loadPartModule("map"));
+      return (await loadPartModule("map")).module;
     } catch {
       this.#detach?.();
       this.#detach = undefined;
       this.replaceChildren(
         this.#container(renderNotice({ name: "map", source: "part" })),
       );
-      return;
+      return undefined;
     }
-    if (renderId !== this.#renders || !this.isConnected) {
-      return;
-    }
-    this.#detach?.();
-    const root = this.#container(render(markdown));
-    this.replaceChildren(root);
-    this.#detach = module.attachMap(root, resolveConfig({}), {
+  }
+
+  /** `attachMap` に指定する変更前・Raw・ホイールの指定と、ノードの押下の送信 */
+  #mapHooks(): MapHooks {
+    return {
       before: this.#options?.before,
       raw: this.#options?.raw,
       wheelZoom: this.#options?.wheelZoom,
@@ -275,7 +292,7 @@ export class MdmarkMapElement extends BaseElement {
           }),
         );
       },
-    });
+    };
   }
 
   /** map が描かない種類の `source` を、mermaid のコードブロックを描くときと同じ部品と図の枠で描く（ノードの押下は送信しない） */

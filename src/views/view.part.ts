@@ -22,7 +22,11 @@ import {
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeBody, iconSvgOf } from "../shared/icon-node.logic.ts";
 import type { FilterValue } from "../table/table.logic.ts";
-import { renderTable, type TableFilter } from "../table/table.part.ts";
+import {
+  renderTable,
+  type TableFilter,
+  type TableOptions,
+} from "../table/table.part.ts";
 import {
   DEFAULT_VALUE_ICONS,
   FALLBACK_VALUE_ICON,
@@ -93,6 +97,21 @@ export function renderViewSwitch(props: {
   return `<div class="mdmark-view-switch" role="group" aria-label="ビューの表示">${switchButton({ mode: "board", label: "ボード", current: mode, disabledBy: boardDisabled })}${switchButton({ mode: "table", label: "表", current: mode })}</div>`;
 }
 
+/** ボードの項目の残りの列（先頭の列・`group` の列・空の値を除く）の列名と値の組（無ければ空） */
+function cardFields(columns: string[], row: string[], group: number): string {
+  const fields = columns
+    .map((name, index) => ({ name, value: row[index] ?? "", index }))
+    .filter(
+      ({ index, value }) => index !== 0 && index !== group && value !== "",
+    )
+    .map(
+      ({ name, value }) =>
+        `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`,
+    )
+    .join("");
+  return fields ? `<dl class="mdmark-view-fields">${fields}</dl>` : "";
+}
+
 /** ボードの項目 1 つの HTML を返却する: 先頭の列の値をタイトルにし、`group` の列と空の値を除いた列を列名と値の組で並べる */
 function renderCard(options: {
   columns: string[];
@@ -116,17 +135,6 @@ function renderCard(options: {
     cardSlots = false,
     selected = false,
   } = options;
-  const fields = columns
-    .map((name, index) => ({ name, value: row[index] ?? "", index }))
-    .filter(
-      ({ index, value }) => index !== 0 && index !== group && value !== "",
-    )
-    .map(
-      ({ name, value }) =>
-        `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`,
-    )
-    .join("");
-  const list = fields ? `<dl class="mdmark-view-fields">${fields}</dl>` : "";
   const pressable =
     key === undefined
       ? ""
@@ -135,7 +143,7 @@ function renderCard(options: {
   const content =
     cardSlots && key !== undefined
       ? `<div class="mdmark-view-card-body" data-key="${escapeHtml(key)}"></div>`
-      : `<p class="mdmark-view-card-title">${escapeHtml(row[0] ?? "")}</p>${list}`;
+      : `<p class="mdmark-view-card-title">${escapeHtml(row[0] ?? "")}</p>${cardFields(columns, row, group)}`;
   return `<li class="mdmark-view-card"${pressable}${selectedAttribute}>${content}</li>`;
 }
 
@@ -215,6 +223,33 @@ function tableFilterState(props: {
   };
 }
 
+/** `keys` にある選択中の項目のキー（無ければ `undefined`） */
+function selectedKeyOf(
+  selected: string | undefined,
+  keys: string[] | undefined,
+): string | undefined {
+  return selected !== undefined && keys?.includes(selected)
+    ? selected
+    : undefined;
+}
+
+/** 表形式の行のキー・押せる行・選択中の行の指定（`keys` が無ければ空） */
+function tableKeyOptions(
+  columns: string[],
+  keys: string[] | undefined,
+  selected: string | undefined,
+): Partial<TableOptions> {
+  if (keys === undefined) {
+    return {};
+  }
+  return {
+    rowKeys: keys,
+    pressable: true,
+    columnKeys: columns,
+    ...(selected === undefined ? {} : { selectedRow: keys.indexOf(selected) }),
+  };
+}
+
 /** 項目の表を、`group` の列の値ごとに並べたボードと、表形式で切り替えて出す HTML を返却する */
 export function renderView(props: {
   /** 列名 */
@@ -245,10 +280,7 @@ export function renderView(props: {
   id: string;
 }): string {
   const { columns, items, group, filters = [], icons = {}, id, keys } = props;
-  const selected =
-    props.selected !== undefined && keys?.includes(props.selected)
-      ? props.selected
-      : undefined;
+  const selected = selectedKeyOf(props.selected, keys);
   const groupIndex = group === undefined ? -1 : columns.indexOf(group);
   const switchable = group !== undefined;
   const boardUsable = groupIndex >= 0 && !props.boardDisabled;
@@ -274,12 +306,7 @@ export function renderView(props: {
     rows: items.map((row) => row.map(escapeHtml)),
     filters,
     ...tableFilterState(props),
-    ...(keys === undefined
-      ? {}
-      : { rowKeys: keys, pressable: true, columnKeys: columns }),
-    ...(selected === undefined || keys === undefined
-      ? {}
-      : { selectedRow: keys.indexOf(selected) }),
+    ...tableKeyOptions(columns, keys, selected),
     id: `${id}-table`,
   });
   return `<div class="mdmark-view">${head}<div class="mdmark-view-table"${hiddenIf(mode !== "table")}>${table}</div></div>`;

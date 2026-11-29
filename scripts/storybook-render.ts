@@ -1523,10 +1523,7 @@ const mapFrame = (
       ...(frame.exportOpen === true ? { exportOpen: true } : {}),
       ...(frame.listable === true ? { listable: true } : {}),
       ...(frame.listView === true ? { listView: true } : {}),
-      ...(frame.legend === undefined ? {} : { legend: frame.legend }),
-      ...(frame.rawable === true ? { rawable: true } : {}),
-      ...(frame.rawShown === true ? { rawShown: true } : {}),
-      ...(frame.rawSource === undefined ? {} : { rawSource: frame.rawSource }),
+      ...mapFrameRaw(frame),
       id: "story-map",
     },
     { ...part, width: frame.width, height: frame.height },
@@ -1565,6 +1562,30 @@ type MapStoryExtras = {
   rawSource?: string;
 };
 
+/** 図の枠のストーリーの、凡例と Raw の指定 */
+type MapStoryRaw = Pick<
+  MapStoryExtras,
+  "legend" | "rawable" | "rawShown" | "rawSource"
+>;
+
+/** ストーリーの引数 `legend`・`rawable`・`rawShown`・`rawSource` から、図の枠の凡例と Raw を決める */
+const mapStoryRaw = (args: PartArgs): MapStoryRaw => ({
+  ...(Array.isArray(args.legend) && args.legend.length > 0
+    ? { legend: args.legend as Array<{ sample: string; label: string }> }
+    : {}),
+  ...(args.rawable === true ? { rawable: true } : {}),
+  ...(args.rawShown === true ? { rawShown: true } : {}),
+  ...(typeof args.rawSource === "string" ? { rawSource: args.rawSource } : {}),
+});
+
+/** 図の枠に指定する凡例と Raw（指定の無いキーは持たない） */
+const mapFrameRaw = (frame: MapStoryRaw): MapStoryRaw => ({
+  ...(frame.legend === undefined ? {} : { legend: frame.legend }),
+  ...(frame.rawable === true ? { rawable: true } : {}),
+  ...(frame.rawShown === true ? { rawShown: true } : {}),
+  ...(frame.rawSource === undefined ? {} : { rawSource: frame.rawSource }),
+});
+
 /** ストーリーの引数 `exportable`・`exportOpen`・`exportFailed`・`listable`・`listView`・`list` から、図の枠の書き出しと一覧の表示を決める */
 const mapStoryExtras = (args: PartArgs): MapStoryExtras => ({
   ...(args.exportable === true ? { exportable: true } : {}),
@@ -1576,12 +1597,7 @@ const mapStoryExtras = (args: PartArgs): MapStoryExtras => ({
       }
     : {}),
   ...(args.listable === true ? { listable: true } : {}),
-  ...(Array.isArray(args.legend) && args.legend.length > 0
-    ? { legend: args.legend as Array<{ sample: string; label: string }> }
-    : {}),
-  ...(args.rawable === true ? { rawable: true } : {}),
-  ...(args.rawShown === true ? { rawShown: true } : {}),
-  ...(typeof args.rawSource === "string" ? { rawSource: args.rawSource } : {}),
+  ...mapStoryRaw(args),
   ...(args.listView === true
     ? {
         listView: true,

@@ -440,6 +440,25 @@ const readDataObject = (text: string): Record<string, unknown> => {
   }
 };
 
+/** 補足の `changes`（オブジェクトでなければ空） */
+const changesOf = (data: Record<string, unknown>): Record<string, unknown> =>
+  typeof data.changes === "object" && data.changes !== null
+    ? (data.changes as Record<string, unknown>)
+    : {};
+
+/** 範囲の補足の要素。無ければ隠した `pre.mdmark-map-data` を範囲の末尾に作る */
+const mapDataElementOf = (range: HTMLElement): HTMLElement => {
+  const found = range.querySelector<HTMLElement>(".mdmark-map-data");
+  if (found) {
+    return found;
+  }
+  const created = document.createElement("pre");
+  created.className = "mdmark-map-data";
+  created.hidden = true;
+  range.append(created);
+  return created;
+};
+
 /** 差分を計画した変更として範囲の Mermaid と補足に入れる（補足の `changes` が同じ ID を指せば補足を優先する）。差分を出せなければ理由を範囲の前の記載の警告にする。差分を入れたかを返却する */
 const applyDiff = (range: HTMLElement, before: string): boolean => {
   const code = range.querySelector("code");
@@ -450,22 +469,11 @@ const applyDiff = (range: HTMLElement, before: string): boolean => {
     return false;
   }
   if (code) code.textContent = diff.removedSource;
-  let dataElement = range.querySelector<HTMLElement>(".mdmark-map-data");
-  const data = readDataObject(dataElement?.textContent ?? "");
-  const given = (
-    typeof data.changes === "object" && data.changes !== null
-      ? data.changes
-      : {}
-  ) as Record<string, unknown>;
+  const dataElement = mapDataElementOf(range);
+  const data = readDataObject(dataElement.textContent ?? "");
   const merged: Record<string, unknown> = {};
   for (const [id, type] of Object.entries(diff.changes)) merged[id] = { type };
-  Object.assign(merged, given);
-  if (!dataElement) {
-    dataElement = document.createElement("pre");
-    dataElement.className = "mdmark-map-data";
-    dataElement.hidden = true;
-    range.append(dataElement);
-  }
+  Object.assign(merged, changesOf(data));
   dataElement.textContent = JSON.stringify({
     version: 1,
     ...data,

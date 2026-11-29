@@ -964,24 +964,15 @@ function attachTable(
     drawer: HTMLElement,
   ): FilterValue => {
     if (kind === "select") {
-      const values = [
-        ...drawer.querySelectorAll<HTMLInputElement>(
-          ".mdmark-filter-options input:checked",
-        ),
-      ].map((input) => input.value);
-      if (!arrayColumns.has(column)) {
-        return { column, values };
-      }
-      const pressed = drawer.querySelector<HTMLElement>(
-        '.mdmark-filter-match [aria-pressed="true"]',
-      )?.dataset.match;
-      return { column, values, match: pressed === "all" ? "all" : "any" };
+      const values = inputValues(
+        drawer,
+        ".mdmark-filter-options input:checked",
+      );
+      return arrayColumns.has(column)
+        ? { column, values, match: pressedMatch(drawer) ?? "any" }
+        : { column, values };
     }
-    const inputs = [...drawer.querySelectorAll<HTMLInputElement>("input")];
-    if (kind === "text") {
-      return { column, text: inputs[0]?.value.trim() ?? "" };
-    }
-    return { column, from: inputs[0]?.value ?? "", to: inputs[1]?.value ?? "" };
+    return { column, ...typedFilterValue(kind, drawer) };
   };
   /** 絞り込みを適用しているか */
   const isActive = (value: FilterValue): boolean =>
@@ -2148,20 +2139,44 @@ const inputValues = (drawer: HTMLElement, selector: string): string[] =>
     (input) => input.value,
   );
 
+/** ドロワーの絞り込みの方法のボタンで押している方（ボタンが無ければ `undefined`） */
+const pressedMatch = (drawer: HTMLElement): "any" | "all" | undefined => {
+  const match = drawer.querySelector<HTMLElement>(
+    '.mdmark-filter-match [aria-pressed="true"]',
+  )?.dataset.match;
+  return match === "any" || match === "all" ? match : undefined;
+};
+
+/** 文字か日付の絞り込みのドロワーの入力欄の値（空の入力も含める） */
+const typedFilterValue = (
+  kind: FilterKind,
+  drawer: HTMLElement,
+): Omit<FilterValue, "column"> => {
+  const inputs = [...drawer.querySelectorAll<HTMLInputElement>("input")];
+  return kind === "text"
+    ? { text: inputs[0]?.value.trim() ?? "" }
+    : { from: inputs[0]?.value ?? "", to: inputs[1]?.value ?? "" };
+};
+
+/** 候補の絞り込みのドロワーで選んだ値と方法（選んでいなければ `undefined`） */
+const selectDrawerValue = (
+  drawer: HTMLElement,
+): Omit<FilterValue, "column"> | undefined => {
+  const values = inputValues(drawer, "input[type=checkbox]:checked");
+  if (values.length === 0) {
+    return undefined;
+  }
+  const match = pressedMatch(drawer);
+  return match === undefined ? { values } : { values, match };
+};
+
 /** 絞り込みのドロワーに入れた値（絞り込んでいなければ `undefined`） */
 const drawerValue = (
   drawer: HTMLElement,
 ): Omit<FilterValue, "column"> | undefined => {
   const kind = drawer.dataset.filterKind;
   if (kind === "select") {
-    const values = inputValues(drawer, "input[type=checkbox]:checked");
-    if (values.length === 0) {
-      return undefined;
-    }
-    const match = drawer.querySelector<HTMLElement>(
-      '.mdmark-filter-match [aria-pressed="true"]',
-    )?.dataset.match;
-    return match === "any" || match === "all" ? { values, match } : { values };
+    return selectDrawerValue(drawer);
   }
   if (kind === "text") {
     const [text = ""] = inputValues(drawer, "input[type=text]");

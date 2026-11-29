@@ -336,26 +336,35 @@ const rowsIssue = (rows: unknown): TableSpecIssue | undefined => {
       );
     }
     keys.add(row.key);
-    if (!isObject(row.values)) {
-      return issueOf(
-        `${path}.values`,
-        " に列のキーごとの値のオブジェクトを指定してください。",
-      );
-    }
-    for (const [key, value] of Object.entries(row.values)) {
-      if (!isTableValue(value)) {
-        return issueOf(
-          `${path}.values.${key}`,
-          " に文字列・有限の数値・`null`・文字列の配列のどれかを指定してください。",
-        );
-      }
-    }
-    const optionIssue = rowOptionsIssue(row, path);
-    if (optionIssue) {
-      return optionIssue;
+    const issue =
+      rowValuesIssue(row.values, path) ?? rowOptionsIssue(row, path);
+    if (issue) {
+      return issue;
     }
   }
   return undefined;
+};
+
+/** 行の `values` の誤り */
+const rowValuesIssue = (
+  values: unknown,
+  path: string,
+): TableSpecIssue | undefined => {
+  if (!isObject(values)) {
+    return issueOf(
+      `${path}.values`,
+      " に列のキーごとの値のオブジェクトを指定してください。",
+    );
+  }
+  const invalid = Object.entries(values).find(
+    ([, value]) => !isTableValue(value),
+  );
+  return invalid === undefined
+    ? undefined
+    : issueOf(
+        `${path}.values.${invalid[0]}`,
+        " に文字列・有限の数値・`null`・文字列の配列のどれかを指定してください。",
+      );
 };
 
 /** 行ごとの指定（編集の可否・行とセルの class）の誤り */

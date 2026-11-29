@@ -26,7 +26,11 @@ import {
   restoreTableState,
   type TableState,
 } from "./table.interact.ts";
-import { renderPlainTable, renderTable } from "./table.part.ts";
+import {
+  renderPlainTable,
+  renderTable,
+  type TableOptions,
+} from "./table.part.ts";
 import { attachStickyRows } from "./table-sticky.interact.ts";
 
 export type { MdmarkTableCellEditDetail };
@@ -158,6 +162,22 @@ export class MdmarkTableElement extends BaseElement {
     queueMicrotask(() => this.renderNow());
   }
 
+  /** 描いた後に当てる状態。代入した `state` があれば内部の状態にし、無ければ描いていた表の状態を記録する */
+  #stateToApply(
+    columns: MdmarkTableColumn[],
+    valid: boolean,
+  ): TableState | undefined {
+    const previous = this.querySelector<HTMLElement>(".mdmark-table");
+    if (this.#assignedState && valid) {
+      return toInternalState({
+        state: this.#assignedState,
+        columns,
+        emPx: this.#emPx(),
+      });
+    }
+    return previous ? captureTableState(previous) : undefined;
+  }
+
   /** 指定を確認して、表か通知ブロックを描く */
   renderNow(): void {
     this.#pending = false;
@@ -174,17 +194,7 @@ export class MdmarkTableElement extends BaseElement {
       features: this.#features,
       state: this.#assignedState,
     });
-    const previous = this.querySelector<HTMLElement>(".mdmark-table");
-    const state: TableState | undefined =
-      this.#assignedState && !issue
-        ? toInternalState({
-            state: this.#assignedState,
-            columns: this.#columns,
-            emPx: this.#emPx(),
-          })
-        : previous
-          ? captureTableState(previous)
-          : undefined;
+    const state = this.#stateToApply(this.#columns, issue === undefined);
     this.#detach?.();
     this.#detach = undefined;
     if (issue) {
@@ -204,15 +214,7 @@ export class MdmarkTableElement extends BaseElement {
       rows: this.#editedRows(this.#rows),
       features: this.#features,
     };
-    const options = toTableOptions(spec);
-    // 状態で列を隠すときは、隠す操作を持たない表でもテーブル設定の機能を付ける
-    if (
-      state &&
-      state.hidden.length > 0 &&
-      !options.features.includes("columns")
-    ) {
-      options.features = [...options.features, "columns"];
-    }
+    const options = withColumnsFeature(toTableOptions(spec), state);
     const root = this.#container(
       renderTable({ ...options, body: renderPlainTable(options) }),
     );
@@ -402,3 +404,12 @@ export const defineTableElement = (registry: CustomElementRegistry): void => {
     registry.define(TABLE_ELEMENT_NAME, MdmarkTableElement);
   }
 };
+
+/** 状態で列を隠すときは、隠す操作を持たない表でもテーブル設定の機能を付ける */
+const withColumnsFeature = (
+  options: TableOptions,
+  state: TableState | undefined,
+): TableOptions =>
+  state && state.hidden.length > 0 && !options.features.includes("columns")
+    ? { ...options, features: [...options.features, "columns"] }
+    : options;

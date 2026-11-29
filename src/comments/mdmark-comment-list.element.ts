@@ -339,6 +339,11 @@ export class MdmarkCommentListElement extends BaseElement {
       id: this.#id,
     });
     this.replaceChildren(this.#container(html));
+    this.#restoreControls(focus);
+  }
+
+  /** 描き直した後に、途中の状態のチェックボックスと、修正中の入力欄か描く前のフォーカスを戻す */
+  #restoreControls(focus: string | undefined): void {
     for (const box of this.querySelectorAll<HTMLInputElement>(
       "input[data-indeterminate]",
     )) {
@@ -372,9 +377,16 @@ export class MdmarkCommentListElement extends BaseElement {
     const button = target?.closest<HTMLButtonElement>(
       "button[data-item-action]",
     );
-    const id = button?.dataset.id ?? "";
+    if (button) {
+      this.#runItemAction(button);
+    }
+  }
+
+  /** コメント 1 件のボタンの修正の開始・保存・取り消し・削除を実行する */
+  #runItemAction(button: HTMLButtonElement): void {
+    const id = button.dataset.id ?? "";
     const item = this.#comments?.find((entry) => entry.id === id);
-    if (!button || !item) {
+    if (!item) {
       return;
     }
     const kind = button.dataset.itemAction;

@@ -799,6 +799,13 @@ function renderLegendItem(id: string, item: DiagramLegendItem): string {
   return `<li class="mdmark-diagram-legend-item"${sampleAttribute}>${legendSample(id, item.sample)}<span>${label}</span></li>`;
 }
 
+/** パネルの Raw のボタンのまとまり（`rawable` でなければ空） */
+function rawTool(frame: DiagramFrame): string {
+  return frame.rawable === true
+    ? `<div class="mdmark-diagram-tools-group" data-group="raw">${renderCodeRaw({ pressed: frame.rawShown === true })}</div>`
+    : "";
+}
+
 /** 右上に重ねるパネル（map のボタン・縮小と倍率と拡大・全画面・開閉のボタン）。モーダルの中では全画面のボタンの代わりに閉じるボタンを配置する */
 function renderTools(frame: DiagramFrame): string {
   const zoom = frame.zoom ?? 1;
@@ -829,10 +836,7 @@ function renderTools(frame: DiagramFrame): string {
   const more = `<button class="mdmark-diagram-tool" type="button" data-tool="more" aria-expanded="${open}" aria-label="${open ? PANEL_CLOSE_LABEL : PANEL_OPEN_LABEL}">${iconSvg("ellipsis")}</button>`;
   const atMin = zoom <= fit * ZOOM.minRatio + ZOOM_EPSILON;
   const atMax = zoom >= fit * ZOOM.maxRatio - ZOOM_EPSILON;
-  const raw =
-    frame.rawable === true
-      ? `<div class="mdmark-diagram-tools-group" data-group="raw">${renderCodeRaw({ pressed: frame.rawShown === true })}</div>`
-      : "";
+  const raw = rawTool(frame);
   return `<div class="mdmark-diagram-tools" role="toolbar" aria-label="「${escapeHtml(frame.title)}」の表示"${open ? " data-open" : ""}>${extra}${raw}<div class="mdmark-diagram-tools-group" data-group="zoom">${tool("out", { label: "縮小", icon: "minus" }, atMin)}${zoomButton}${tool("in", { label: "拡大", icon: "plus" }, atMax)}</div><div class="mdmark-diagram-tools-group" data-group="screen">${screen}</div><div class="mdmark-diagram-tools-group" data-group="more">${more}</div></div>`;
 }
 

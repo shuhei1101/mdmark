@@ -315,14 +315,18 @@ function renderFilterFields(options: TableToolsOptions): string {
   if (filter?.kind === "date") {
     return renderDateFields(value);
   }
-  const match =
-    filter?.match === undefined
-      ? ""
-      : renderFilterMatch({
-          label: options.label,
-          match: value.match ?? filter.match,
-        });
-  return `${match}${renderValueFields({ candidates: filter?.values ?? [], value })}`;
+  return `${filterMatchOf(options, value)}${renderValueFields({ candidates: filter?.values ?? [], value })}`;
+}
+
+/** 値の配列の列なら絞り込みの方法のボタンの組（ほかの列は空） */
+function filterMatchOf(
+  options: TableToolsOptions,
+  value: Partial<FilterValue>,
+): string {
+  const match = options.filter?.match;
+  return match === undefined
+    ? ""
+    : renderFilterMatch({ label: options.label, match: value.match ?? match });
 }
 
 /** 値の配列の列の絞り込みのドロワーの候補の上に配置する「どれかを含む」「全てを含む」のボタンの組の HTML を返却する */
@@ -1409,12 +1413,6 @@ function columnKeyAttribute(options: TableOptions, column: number): string {
 function rowKeyAttributes(options: TableOptions, rowIndex: number): string {
   const key = options.rowKeys?.[rowIndex];
   const pressable = key !== undefined && options.pressable === true;
-  const classes = [
-    ...(pressable ? ["mdmark-row-pressable"] : []),
-    ...(options.rowClasses?.[rowIndex] ?? "").split(/\s+/).filter(Boolean),
-  ];
-  const classAttribute =
-    classes.length > 0 ? ` class="${escapeHtml(classes.join(" "))}"` : "";
   const keyAttribute =
     key === undefined ? "" : ` data-key="${escapeHtml(key)}"`;
   const tabindex = pressable
@@ -1422,7 +1420,20 @@ function rowKeyAttributes(options: TableOptions, rowIndex: number): string {
     : "";
   const selected =
     options.selectedRow === rowIndex ? ' aria-selected="true"' : "";
-  return `${keyAttribute}${classAttribute}${tabindex}${selected}`;
+  return `${keyAttribute}${rowClassAttribute(options, rowIndex, pressable)}${tabindex}${selected}`;
+}
+
+/** 本文の行の class 属性（押せる行の class と利用側の class。どちらも無ければ空） */
+function rowClassAttribute(
+  options: TableOptions,
+  rowIndex: number,
+  pressable: boolean,
+): string {
+  const classes = [
+    ...(pressable ? ["mdmark-row-pressable"] : []),
+    ...(options.rowClasses?.[rowIndex] ?? "").split(/\s+/).filter(Boolean),
+  ];
+  return classes.length > 0 ? ` class="${escapeHtml(classes.join(" "))}"` : "";
 }
 
 /** セルに付ける利用側の class */
@@ -1438,10 +1449,9 @@ function cellExtraClasses(
 /** 編集できる列のセルのクラス（編集できない行のセルは付けない） */
 function editableClasses(
   options: TableOptions,
-  column: number,
-  editing: boolean,
-  rowIndex?: number,
+  cell: { column: number; editing: boolean; rowIndex?: number | undefined },
 ): string[] {
+  const { column, editing, rowIndex } = cell;
   if (
     !(options.editable ?? []).includes(column) ||
     (rowIndex !== undefined && (options.lockedRows ?? []).includes(rowIndex))
@@ -1776,12 +1786,11 @@ function renderBodyCell(
   const { spanAttribute, mergedHidden } = mergeAttributes(context, cell);
   const classes = cellClass(context, index, [
     ...(spanAttribute ? ["is-merged"] : []),
-    ...editableClasses(
-      context.options,
-      index,
-      editing !== undefined,
-      cell.rowIndex,
-    ),
+    ...editableClasses(context.options, {
+      column: index,
+      editing: editing !== undefined,
+      rowIndex: cell.rowIndex,
+    }),
     ...cellExtraClasses(context.options, {
       rowIndex: cell.rowIndex,
       column: index,
@@ -2413,7 +2422,11 @@ export function renderPlainTable(options: TableOptions): string {
       const cells = row
         .map((cell, index) => {
           const classes = [
-            ...editableClasses(options, index, false, rowIndex),
+            ...editableClasses(options, {
+              column: index,
+              editing: false,
+              rowIndex,
+            }),
             ...cellExtraClasses(options, { rowIndex, column: index }),
           ];
           const classAttribute =

@@ -312,26 +312,31 @@ export const attachTableRows = (
     });
   };
 
-  const onClick = (event: MouseEvent): void => {
-    const target = event.target;
-    if (!(target instanceof Element)) {
-      return;
-    }
+  /** 行追加のボタンと入力行の「追加」「キャンセル」の押下を処理し、処理したかを返却する */
+  const onAddClick = (target: Element): boolean => {
     if (target.closest(".mdmark-table-add-button")) {
       if (handlers.addInput) {
         drawAddInput({ key: "", values: [], error: "", focus: "key" });
       } else {
         handlers.onRowAdd();
       }
-      return;
+      return true;
     }
     const addAction = target.closest<HTMLElement>("[data-add-action]");
-    if (addAction && addInputOf()?.contains(addAction)) {
-      if (addAction.dataset.addAction === "submit") {
-        submitAddInput();
-      } else {
-        closeAddInput(true);
-      }
+    if (!addAction || !addInputOf()?.contains(addAction)) {
+      return false;
+    }
+    if (addAction.dataset.addAction === "submit") {
+      submitAddInput();
+    } else {
+      closeAddInput(true);
+    }
+    return true;
+  };
+
+  const onClick = (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element) || onAddClick(target)) {
       return;
     }
     if (target.closest(INTERACTIVE)) {
@@ -390,17 +395,26 @@ export const attachTableRows = (
     }
   };
 
-  const onKeydown = (event: KeyboardEvent): void => {
+  /** 入力行の中のキーで Esc は閉じ、入力欄の Enter は確定し、入力行の中のキーだったかを返却する */
+  const onAddKey = (event: KeyboardEvent): boolean => {
     const target = event.target;
     const input = addInputOf();
-    if (input && target instanceof Node && input.contains(target)) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeAddInput(true);
-      } else if (event.key === "Enter" && target instanceof HTMLInputElement) {
-        event.preventDefault();
-        submitAddInput();
-      }
+    if (!input || !(target instanceof Node) || !input.contains(target)) {
+      return false;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeAddInput(true);
+    } else if (event.key === "Enter" && target instanceof HTMLInputElement) {
+      event.preventDefault();
+      submitAddInput();
+    }
+    return true;
+  };
+
+  const onKeydown = (event: KeyboardEvent): void => {
+    const target = event.target;
+    if (onAddKey(event)) {
       return;
     }
     if (editing && target === editing.input) {
