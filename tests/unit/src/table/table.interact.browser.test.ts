@@ -3362,7 +3362,7 @@ async function arrayTable(
       .join("");
   const tableOptions = {
     kind: "data" as const,
-    features: ["sort", "pin", "filter", "columns"],
+    features: ["sort", "pin", "filter", "columns", "resize"],
     columns: ["タイトル", "状態", "担当", "更新日", "タグ"],
     columnKeys: ["title", "state", "owner", "updated", "tags"],
     rows: [
@@ -3411,9 +3411,9 @@ test("test_attach_tables_when_array_column_filtered", async () => {
   const { root } = await arrayTable();
   // 実行
   const { drawer } = openDrawer(root);
-  const candidates = [...drawer.querySelectorAll("label")].map((label) =>
-    label.textContent?.trim(),
-  );
+  const candidates = [
+    ...drawer.querySelectorAll(".mdmark-filter-options label"),
+  ].map((label) => label.textContent?.trim());
   findCheckbox(drawer, "設計").click();
   findCheckbox(drawer, "表").click();
   const anyRows = shownTitles(root);
