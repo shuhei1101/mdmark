@@ -115,3 +115,7 @@ entries:
     schema: mdmark.config.schema.json
     sha256: 561901a155bd6fd4c30cc60ae595e436278cfb03a250e16e855d63e269fb9851
     reason: 省いてよい code（wrap）を足しただけで、古い設定もそのまま新しい Schema に合う
+  - version: next
+    schema: mdmark.config.schema.json
+    sha256: 58d40b518d82e094d1dc6e497405e55f39072eca93f00beec9a68758c69adf48
+    reason: media に省いてよい max-height を足しただけで、古い設定もそのまま新しい Schema に合う
