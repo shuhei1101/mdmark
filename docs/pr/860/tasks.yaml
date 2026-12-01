@@ -67,7 +67,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-01T15:43:55.019955+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T16:32:33.364428+00:00'
   - process: 画面設計
     status: todo
   - process: モジュール構成設計
