@@ -339,6 +339,7 @@ export async function attachComments(options: {
     }
     const { range, block } = selectedBlock(root);
     if (!range || !block) {
+      quoted = undefined;
       // ボタンにフォーカスがあるうちは隠さない
       if (document.activeElement !== addButton) {
         addButton.hidden = true;
