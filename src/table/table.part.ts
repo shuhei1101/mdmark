@@ -2480,6 +2480,9 @@ export function renderPlainTable(options: TableOptions): string {
               rowIndex,
             }),
             ...cellExtraClasses(options, { rowIndex, column: index }),
+            ...((options.valignTop ?? []).includes(index)
+              ? ["mdmark-cell-top"]
+              : []),
           ];
           const classAttribute =
             classes.length > 0 ? ` class="${classes.join(" ")}"` : "";

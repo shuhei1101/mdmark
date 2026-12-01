@@ -349,6 +349,8 @@ export const attachAutoColumnWidths = (
 ): {
   refresh: () => void;
   columnsChanged: () => void;
+  /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */
+  redistribute: () => void;
   detach: () => void;
 } => {
   const { wrapper, scroller, headCells, longColumnMin, onApply, onDecided } =
@@ -602,6 +604,7 @@ export const attachAutoColumnWidths = (
   return {
     refresh,
     columnsChanged,
+    redistribute: apply,
     detach: () => {
       observer.disconnect();
       for (const head of headCells) {

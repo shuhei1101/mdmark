@@ -2066,7 +2066,7 @@ function attachTable(
       current: narrowHidden,
       apply: (next) => {
         applyNarrowHidden(next);
-        autoWidths.columnsChanged();
+        autoWidths.redistribute();
         if (pinned.length > 0) {
           pinColumns(pinned);
         }
