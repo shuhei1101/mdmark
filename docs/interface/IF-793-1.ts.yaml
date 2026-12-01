@@ -362,9 +362,9 @@ flows:
     summary: 入力欄を返却する列の幅を見積もり、表がはみ出すかどうかの境目の幅でもページが応答する
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。要素の幅を 760px・表がはみ出すかどうかの境目の幅・900px に変えられる
+        description: 正常系と同じ。入力欄・選択欄の左右の余白と枠線を広げる利用側の CSS（表の DOM の構造は変えない）を読み込む。要素の幅を 760px・900px と、表ごとの境目の幅 W とその ±1px・±10px（W−10・W−1・W・W+1・W+10）に変えられる
       - name: 列の定義と行のデータ
-        description: '見出し・読み（`input`）・品詞（選択肢の最も長い文字が `固有名詞（人名）` の `select`）・優先度（`input`）・削除（`button`）を `render` で返却する 5 列と 5 行。どの列も `width` を持たない。`features` は `{ pin: {}, resize: {}, columns: {}, reorder: {} }`'
+        description: '見出し・読み（`input`）・品詞（選択肢の最も長い文字が `固有名詞（人名）` の `select`）・優先度（`input`）・削除（`button`）を `render` で返却する 5 列と 5 行。どの列も `width` を持たない表と、見出し・読みの列に `width: { min, max }` を持つ表の 2 通り。`features` は `{ pin: {}, resize: {}, columns: {}, reorder: {} }`'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -383,8 +383,8 @@ flows:
       <!-- /map -->
     expected:
       - 品詞の列の幅が、`select` の選択肢 `固有名詞（人名）` が省略されずに収まる幅以上。どの入力欄もセルの矩形からはみ出さない
-      - 760px・境目の幅・900px のそれぞれで、表を描き、見出しをピン止めし、読みの幅を変える操作が 1 秒以内に終わり、その後にページの別のボタンを押すと反応する
-      - 境目の幅で、列の幅の計算がその計算による大きさの変化でもう一度走らない（列の幅が 2 回以上入れ替わらない）
+      - 2 通りの表と、760px・900px・表ごとの W とその ±1px・±10px の全ての組み合わせで、表を描き、見出しをピン止めし、読みの幅を変える操作が 1 秒以内に終わり、その後にページの別のボタンを押すと反応する
+      - 2 通りの表とも W とその ±1px で、列の幅の計算がその計算による大きさの変化でもう一度走らない（列の幅が 2 回以上入れ替わらない）
     test: test_normal_when_input_cells_rendered
   - name: 正常系（狭い幅で列を隠す）
     summary: 要素の幅がしきい値以下の間だけ列を隠し、表の状態と利用者が隠した列とは分けて扱う
@@ -486,6 +486,37 @@ flows:
       - 1 つ目の要素の見出しのセルの縦の位置は、2 つ目の要素の見出しのセルと同じ
       - 更新日で並べ替えた後も、1 つ目の要素の 200 文字の行の状態・担当・更新日のセルの中身が行の上端にある
     test: test_normal_when_cells_aligned_top
+  - name: 正常系（行の追加で入力欄を出さない列）
+    summary: '`addInput` が `false` の列は行の追加の入力行で空のセルにし、行の追加のイベントの値にその列のキーを含めない'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ配布物を読み込み、`<mdmark-table>` を 2 つ持つページ。どちらの要素も `features` に `add: { keyTitle: "行のキー" }` を加え、`mdmark-row-add` を受けて `detail` を要素ごとの配列に記録する'
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列に、`render` で削除の `button` を返却する `actions`（操作）を加えた 5 列と 5 行。1 つ目の要素の `actions` は `addInput: false`、2 つ目の要素の `actions` は `addInput` を持たない。行のキーは上から `T-1`〜`T-5`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 1 つ目の要素で 行追加 を押す
+        T->>A: actions が空のセルの入力行
+        A->>T: T-6 とタイトル 設計 を入れて 追加 を押す
+        T-->>A: mdmark-row-add（key: T-6・values に actions が無い）
+        A->>T: 2 つ目の要素で 行追加 を押す
+        T->>A: actions にも入力欄がある入力行
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の要素の入力行で、`title`・`state`・`owner`・`updated` のセルが `input` を 1 つずつ持ち、`actions` のセルは `input`・`select`・`textarea`・`button` を持たず、文字も持たない
+      - 確定すると `mdmark-row-add` が 1 回届き、`detail.values` のキーが `title`・`state`・`owner`・`updated` の 4 つで `actions` を持たない
+      - 2 つ目の要素の入力行では、`actions` を含む 5 列のセルが `input` を 1 つずつ持つ
+      - 入力行のセルの数は、どちらの要素も見出し行の列の数と同じ（行のキーの入力欄のセルを除く）
+    test: test_normal_when_row_add_skips_columns
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -656,6 +687,13 @@ request:
     default: '`"middle"`'
     location: argument
     description: その列のセルの中身の縦の位置。`top` は行の上端、`middle` は行の高さの中央
+  - name: columns[].addInput
+    type: boolean
+    required: false
+    default: '`true`'
+    location: argument
+    description: '`false` の列は、行の追加の入力行で入力欄を出さず空のセルにし、`mdmark-row-add` の `detail.values` にその列のキーを含めない'
+    notes: '`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない'
 request_example: |-
   ```json
   {
@@ -707,7 +745,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -761,6 +799,8 @@ constraints:
     constraint: '`columns[].sortable` が `false` の列は、見出しに並べ替えのボタンを出さず、見出しを押しても並べ替えない。`state.sort.key` がその列を指す `state` を代入したときは、通知ブロックを出さずに並べ替えていない状態で描き、`state` を読み取ると `sort` が `null`'
   - item: セルの縦の位置
     constraint: '`columns[].verticalAlign` が `top` の列は、本文の行のセルの中身を行の上端に配置する。見出しのセルと行の追加の入力行には適用しない。並べ替え・絞り込み・列の並びの変更の後も同じ列のセルに適用したままにする'
+  - item: 行の追加で入力欄を出さない列
+    constraint: '`columns[].addInput` が `false` の列は、行の追加の入力行に入力欄も `render` の中身も持たない空のセルを配置し（列の並びと幅は保つ）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない'
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]

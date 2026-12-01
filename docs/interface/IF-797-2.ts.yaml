@@ -94,8 +94,40 @@ flows:
       - 要素の中の先頭にタイトル `この箇所を表示できません` の通知ブロックがあり、本文が誤った指定の名前（`comments`・`comments[1].id`）を `code` 要素で持つ
       - 要素の中の `p` は残り、コメントのボタンは出ない
     test: test_error_when_data_invalid
+  - name: 正常系（入力欄を出さずに選んだ箇所を送信する）
+    summary: '`externalForm` を指定すると、ボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で 1 回送信する'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ配布物を読み込み、`導入の手順を整える。` の `p` を持つ `<mdmark-comments>` を 2 つ持つページ。1 つ目は `externalForm: true`、2 つ目は `externalForm` を持たない。要素ごとに `mdmark-comment-quote` と `mdmark-comment-save` の `detail` を配列に記録する'
+      - name: コメント
+        description: どちらの要素も空の配列
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: 1 つ目の要素で 導入の手順 を選び、ボタンをダブルクリックする
+        C-->>A: mdmark-comment-quote（quote・prefix・suffix）
+        A->>C: コメントを追加した comments を指定し直す
+        C->>A: 選んだ文字のマーカー
+        A->>C: 2 つ目の要素で 導入の手順 を選び、ボタンを押す
+        C->>A: 入力欄
+      ```
+
+      <!-- /map -->
+    expected:
+      - '1 つ目の要素でボタンをダブルクリックすると、`mdmark-comment-quote` が 1 回だけ届き、`detail` が `quote: "導入の手順"`・`prefix`・`suffix` を持ち、`body`・`id` を持たない'
+      - 1 つ目の要素に入力欄（`mdmark-comment-form`）が無く、コメントのボタンが隠れていて、`mdmark-comment-save` は届かない
+      - '`comments` を指定し直すと `導入の手順` にマーカーが付き、押すと吹き出しが開く'
+      - 2 つ目の要素でボタンを押すと入力欄が開き、2 つ目の要素から `mdmark-comment-quote` は届かない
+      - 要素の外の文字を選んでも、コメントのボタンは出ない
+    test: test_normal_when_quote_sent
 idempotent: true
-side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove` を送信する。保存はしない
+side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote` を送信する。保存はしない
 callers:
   - SC-797-2#
   - SC-797-1#
@@ -119,6 +151,12 @@ request:
     default: '`false`'
     location: argument
     description: 吹き出しに「削除」を出す
+  - name: externalForm
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` のとき、コメントのボタンを押しても要素の入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。データ『コメントのカスタム要素の指定』の `externalForm`'
 response:
   - name: mdmark-comment-save.detail
     type: MdmarkCommentDraft
@@ -132,12 +170,15 @@ response:
   - name: mdmark-comment-remove.detail.id
     type: string
     description: 削除するコメントの `id`
-response_notes: 3 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない。保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える
+  - name: mdmark-comment-quote.detail
+    type: MdmarkCommentQuoteDetail
+    description: 選んだ箇所の `quote`・`prefix`・`suffix`。値は `mdmark-comment-save.detail` の同じキーと同じ決め方で、`body` と `id` を持たない
+response_notes: 4 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない。保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える。`mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-save` は `externalForm` が `true` の要素では送信しない
 exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してコメントを付けられるようにする
   - name: なし（通知ブロック・データの誤り）
-    condition: '`comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable` が真偽値でない'
+    condition: '`comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない'
     notes: プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない
 constraints:
   - item: 要素の登録
@@ -154,9 +195,11 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comments`、`HTMLElementEventMap` に 3 つのイベントを加える'
+    constraint: '`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comments`、`HTMLElementEventMap` に 4 つのイベントを加える'
   - item: イベントを送信した後の表示
     constraint: 今のコメントの処理（`src/comments/`）は、保存・編集・削除の関数の戻り値でマーカーを付ける・吹き出しを書き換える・失敗の表示を出す。カスタム要素から付けるときは、戻り値を待たずに入力欄・編集欄・削除の確認を閉じ、表示を変えない指定を今のコメントの処理に追加する。`mountComments` と文書のコメントは今の扱いのまま
+  - item: アプリの入力欄
+    constraint: '`externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ'
 refs:
   - DATA-797-2#
   - IF-472-27#
