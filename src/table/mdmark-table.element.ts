@@ -393,10 +393,10 @@ export class MdmarkTableElement extends BaseElement {
   }
 }
 
-/** 表示している列のキーと列名 */
+/** 表示している列のうち、行の追加の入力行に欄を配置する列のキーと列名 */
 const shownFields = (spec: TableSpec): Array<{ key: string; title: string }> =>
   spec.columns
-    .filter((column) => column.hidden !== true)
+    .filter((column) => column.hidden !== true && column.addInput !== false)
     .map((column) => ({ key: column.key, title: column.title }));
 
 /** 登録先に `mdmark-table` が登録されていなければ `MdmarkTableElement` を登録する */

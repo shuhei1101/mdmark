@@ -22,6 +22,9 @@ export type MdmarkCommentRemoveDetail = {
   id: string;
 };
 
+/** 選んだ箇所のイベントの値 */
+export type MdmarkCommentQuoteDetail = Omit<MdmarkCommentDraft, "body">;
+
 /** カスタム要素の名前 */
 export const COMMENTS_ELEMENT_NAME = "mdmark-comments";
 
@@ -29,7 +32,12 @@ export const COMMENTS_ELEMENT_NAME = "mdmark-comments";
 const ELEMENT_DOC_ID = "element";
 
 /** 代入を受け取るプロパティ */
-const PROPERTIES = ["comments", "editable", "removable"] as const;
+const PROPERTIES = [
+  "comments",
+  "editable",
+  "removable",
+  "externalForm",
+] as const;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
@@ -40,13 +48,14 @@ const BaseElement: typeof HTMLElement =
 /** 指定の誤り */
 type CommentsIssue = { name: string; reason: string };
 
-/** `comments`・`editable`・`removable` を確かめ、誤りがあれば最初の 1 つを返却する */
+/** `comments`・`editable`・`removable`・`externalForm` を確かめ、誤りがあれば最初の 1 つを返却する */
 const checkComments = (options: {
   comments: unknown;
   editable: unknown;
   removable: unknown;
+  externalForm: unknown;
 }): CommentsIssue | undefined => {
-  const { comments, editable, removable } = options;
+  const { comments, editable, removable, externalForm } = options;
   if (!Array.isArray(comments)) {
     return {
       name: "comments",
@@ -74,6 +83,7 @@ const checkComments = (options: {
   for (const [name, value] of [
     ["editable", editable],
     ["removable", removable],
+    ["externalForm", externalForm],
   ] as const) {
     if (typeof value !== "boolean") {
       return { name, reason: "は true か false で指定してください。" };
@@ -87,6 +97,7 @@ export class MdmarkCommentsElement extends BaseElement {
   #comments: MdmarkComment[] | undefined;
   #editable: boolean = false;
   #removable: boolean = false;
+  #externalForm: boolean = false;
   #pending = false;
   #controller: CommentsController | undefined;
   #notice: HTMLElement | undefined;
@@ -120,6 +131,16 @@ export class MdmarkCommentsElement extends BaseElement {
 
   set removable(value: boolean) {
     this.#removable = value;
+    this.scheduleAttach();
+  }
+
+  /** コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信するか */
+  get externalForm(): boolean {
+    return this.#externalForm;
+  }
+
+  set externalForm(value: boolean) {
+    this.#externalForm = value;
     this.scheduleAttach();
   }
 
@@ -169,6 +190,7 @@ export class MdmarkCommentsElement extends BaseElement {
       comments: this.#comments,
       editable: this.#editable,
       removable: this.#removable,
+      externalForm: this.#externalForm,
     });
     if (issue) {
       this.#showNotice(
@@ -204,6 +226,18 @@ export class MdmarkCommentsElement extends BaseElement {
         store: this.#store(comments),
         docId: ELEMENT_DOC_ID,
         closeOnEvent: true,
+        ...(this.#externalForm
+          ? {
+              onQuote: (quote: MdmarkCommentQuoteDetail) => {
+                this.dispatchEvent(
+                  new CustomEvent<MdmarkCommentQuoteDetail>(
+                    "mdmark-comment-quote",
+                    { detail: quote, bubbles: true, composed: true },
+                  ),
+                );
+              },
+            }
+          : {}),
       });
     } catch {
       this.#showNotice(

@@ -36,6 +36,8 @@ export type MdmarkTableColumn = {
   sortable?: boolean;
   /** 本文のセルの中身の縦の位置 */
   verticalAlign?: "top" | "middle";
+  /** `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `values` に含めない */
+  addInput?: boolean;
 };
 
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
@@ -246,7 +248,7 @@ const displayIssue = (
   path: string,
   index: number,
 ): TableSpecIssue | undefined => {
-  const { hideMaxWidth, sortable, verticalAlign } = column;
+  const { hideMaxWidth, sortable, verticalAlign, addInput } = column;
   if (
     hideMaxWidth !== undefined &&
     !(Number.isInteger(hideMaxWidth) && (hideMaxWidth as number) >= 1)
@@ -274,6 +276,9 @@ const displayIssue = (
       `${path}.verticalAlign`,
       " に `top` か `middle` を指定してください。",
     );
+  }
+  if (!isOptionalBoolean(addInput)) {
+    return issueOf(`${path}.addInput`, " に真偽値を指定してください。");
   }
   return undefined;
 };

@@ -18,8 +18,16 @@ import { attachMarginMarkers } from "./margin.ts";
 import {
   isComment,
   type MdmarkComment,
+  type MdmarkCommentDraft,
   type MdmarkCommentStore,
 } from "./spec.ts";
+
+/** 2 つの範囲が同じ始まりと終わりを持つか */
+const sameRange = (a: Range, b: Range): boolean =>
+  a.startContainer === b.startContainer &&
+  a.startOffset === b.startOffset &&
+  a.endContainer === b.endContainer &&
+  a.endOffset === b.endOffset;
 
 /** `attachComments` の Promise の値 */
 export type CommentsController = {
@@ -41,8 +49,14 @@ export type CommentsPartModule = {
     reveal?: (element: HTMLElement) => void;
     margin?: boolean;
     closeOnEvent?: boolean;
+    onQuote?: CommentQuoteHandler;
   }) => Promise<CommentsController>;
 };
+
+/** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る関数 */
+export type CommentQuoteHandler = (
+  draft: Omit<MdmarkCommentDraft, "body">,
+) => void;
 
 /** 選んだ文字の始まりと終わりが同じ 1 つに入っていればボタンを出すブロック */
 const COMMENT_BLOCKS = "p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote";
@@ -201,6 +215,8 @@ export async function attachComments(options: {
   margin?: boolean;
   /** 保存・修正・削除の関数の戻り値を待たずに閉じ、表示を変えないか（既定 `false`。コメントのカスタム要素だけが `true` を指定する） */
   closeOnEvent?: boolean;
+  /** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る（`externalForm` のコメントのカスタム要素だけが指定する） */
+  onQuote?: CommentQuoteHandler;
 }): Promise<CommentsController> {
   const {
     root,
@@ -209,6 +225,7 @@ export async function attachComments(options: {
     reveal,
     margin = false,
     closeOnEvent = false,
+    onQuote,
   } = options;
   let destroyed = false;
   let comments: MdmarkComment[] = [];
@@ -218,6 +235,8 @@ export async function attachComments(options: {
   // 開いている吹き出しの修正と削除の操作
   let actions: { cancel: () => boolean } | undefined;
   let pending: Range | undefined;
+  // onQuote に渡した範囲。同じ範囲を選んでいる間はボタンを出し直さない
+  let quoted: Range | undefined;
   let frame = 0;
   // 再読み込みの番号。後から再読み込みしたら前の再読み込みの結果を捨てる
   let reloadCount = 0;
@@ -326,6 +345,10 @@ export async function attachComments(options: {
       }
       return;
     }
+    if (quoted && sameRange(quoted, range)) {
+      return;
+    }
+    quoted = undefined;
     pending = range.cloneRange();
     // 表のセルのときは、ボタンが行の子にならないよう表の直後に配置する
     const table = block.matches("td, th") ? block.closest("table") : null;
@@ -646,9 +669,24 @@ export async function attachComments(options: {
     }
   };
   const onButtonClick = (): void => {
-    if (pending) {
-      openForm(pending);
+    if (!pending) {
+      return;
     }
+    if (onQuote) {
+      if (addButton.hidden) {
+        return;
+      }
+      addButton.hidden = true;
+      quoted = pending;
+      const { quote, prefix, suffix } = draftFromRange({
+        root,
+        range: pending,
+        body: "",
+      });
+      onQuote({ quote, prefix, suffix });
+      return;
+    }
+    openForm(pending);
   };
   addButton.addEventListener("click", onButtonClick);
   addButton.addEventListener("focusout", scheduleSync);
