@@ -37,7 +37,9 @@ const MIC_ICON =
 
 /** 要素が一覧を描き終えるまで待つ */
 async function rendered(element) {
-  for (let i = 0; i < 60 && !element.querySelector(".mdmark-comment-list-item, .mdmark-comment-list-empty"); i++) {
+  // 配布物は要素を遅れて登録するので、登録を待ってから描き終えるまで待つ
+  await customElements.whenDefined("mdmark-comment-list");
+  for (let i = 0; i < 200 && !element.querySelector(".mdmark-comment-list-item, .mdmark-comment-list-empty"); i++) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 }
@@ -103,7 +105,7 @@ function applyUnanchored(element) {
 
 /** 場面ごとの一覧を描く */
 async function draw(slot) {
-  const scene = slot.dataset.scene866;
+  const scene = slot.getAttribute("data-scene-866");
   const element = document.createElement("mdmark-comment-list");
   slot.append(element);
   element.actions = [

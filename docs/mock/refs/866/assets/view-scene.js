@@ -16,7 +16,9 @@ const EMPTY_TEXT = { 進行中: "状態の条件で外しています。" };
 
 /** 要素がボードを描き終えるまで待つ */
 async function rendered(element) {
-  for (let i = 0; i < 60 && !element.querySelector(".mdmark-view-column"); i++) {
+  // 配布物は要素を遅れて登録するので、登録を待ってから描き終えるまで待つ
+  await customElements.whenDefined("mdmark-view");
+  for (let i = 0; i < 200 && !element.querySelector(".mdmark-view-column"); i++) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 }
@@ -72,7 +74,7 @@ function enableDrag(element) {
 
 /** 場面ごとのボードを描く */
 async function draw(slot) {
-  const scene = slot.dataset.scene866;
+  const scene = slot.getAttribute("data-scene-866");
   const element = document.createElement("mdmark-view");
   slot.append(element);
   element.columns = ["タイトル", "状態", "担当"];
