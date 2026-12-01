@@ -7,6 +7,8 @@ export type MdmarkViewItem = {
     /** 列名をキーにした値の組 */
     values: Record<string, string>;
 };
+/** ボードのカードの中身の描き方。返却した `Node` をカードの中に配置し、文字列は文字のまま出す */
+export type MdmarkViewRenderCard = (item: MdmarkViewItem) => Node | string;
 /** 項目の押下のイベントの値 */
 export type MdmarkViewItemClickDetail = {
     /** 押した項目の `items[].key` */
@@ -37,6 +39,12 @@ export declare class MdmarkViewElement extends BaseElement {
     /** ボードの列の見出しのアイコンの対応 */
     get icons(): Record<string, ViewIconName> | undefined;
     set icons(value: Record<string, ViewIconName> | undefined);
+    /** ボードのカードの中身の描き方 */
+    get renderCard(): MdmarkViewRenderCard | undefined;
+    set renderCard(value: MdmarkViewRenderCard | undefined);
+    /** 選択中の項目のキー。代入し直すと、描き直さずに選択中の表示だけを書き換える */
+    get selected(): string | undefined;
+    set selected(value: string | undefined);
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、描画を予約する */
     connectedCallback(): void;
     /** `document` の受け取りを解除する（プロパティは残し、ページへ戻すと描き直す） */

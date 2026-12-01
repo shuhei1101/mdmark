@@ -42,6 +42,7 @@ declare const ICONS: {
     user: IconNode;
     "octagon-alert": IconNode;
     pencil: IconNode;
+    "trash-2": IconNode;
     pin: IconNode;
     "panel-right": IconNode;
     "panel-right-dashed": IconNode;

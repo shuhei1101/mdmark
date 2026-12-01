@@ -1,6 +1,6 @@
 import type { CommentsPartModule } from "./comments/index.ts";
 import type { ResolvedConfig } from "./config.ts";
-import type { ResolveIdLink } from "./render/sanitize.ts";
+import type { MapHooks } from "./map/index.ts";
 import type { ViewPartModule } from "./views/index.ts";
 /** 部品のモジュールの名前 */
 export type PartName = "view" | "comments" | "map";
@@ -8,10 +8,7 @@ export type PartName = "view" | "comments" | "map";
 export type PartLoaderName = PartName | "mermaid";
 /** map の部品のモジュール（`dist/map.js`）の構造 */
 export type MapPartModule = {
-    attachMap: (root: HTMLElement, config: ResolvedConfig, hooks?: {
-        resolveIdLink?: ResolveIdLink;
-        onNodeClick?: (id: string) => void;
-    }) => () => void;
+    attachMap: (root: HTMLElement, config: ResolvedConfig, hooks?: MapHooks) => () => void;
 };
 /** 部品の名前ごとのモジュールの構造 */
 type PartModules = {

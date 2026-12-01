@@ -9,6 +9,14 @@ export type MdmarkMapOptions = {
     title?: string;
     /** 描いた直後に強調するノード */
     focus?: string;
+    /** 変更前の Mermaid。差分を計画した変更として描く */
+    before?: string;
+    /** 図の右上のパネルに Raw の切り替えのボタンを出すか */
+    raw?: boolean;
+    /** 図の上のホイールで拡大・縮小するか */
+    wheelZoom?: boolean;
+    /** map が描かない種類の図の表示（`notice` は描ける図の種類の通知、`mermaid` は mermaid のコードブロックと同じ図） */
+    unsupported?: "notice" | "mermaid";
 };
 /** カスタム要素の名前 */
 export declare const MAP_ELEMENT_NAME = "mdmark-map";

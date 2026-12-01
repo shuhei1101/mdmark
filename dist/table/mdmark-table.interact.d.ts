@@ -21,16 +21,36 @@ export type TableRowHandlers = {
     /** 編集を確定したセルをもう一度描く */
     renderCell: (cell: HTMLTableCellElement, key: string, column: number) => void;
     /** 編集する前の値 */
-    valueOf: (key: string, column: number) => MdmarkTableValue;
+    valueOf: (key: string, column: number) => MdmarkTableValue | string[];
+    /** 行のキーを入力して行を追加するときだけ指定する。あると「行追加」は入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ */
+    addInput?: {
+        id: string;
+        keyTitle: string;
+        fields: Array<{
+            key: string;
+            title: string;
+        }>;
+        onSubmit: (input: {
+            key: string;
+            values: Record<string, string>;
+        }) => TableRowAddResult;
+    } | undefined;
+};
+/** 行のキーの入力行の確定の結果（`error` は誤りを出し、`kept` は入力行を残し、`added` は閉じる） */
+export type TableRowAddResult = {
+    kind: "error" | "kept" | "added";
+    message?: string | undefined;
 };
 /** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す関数を返却する */
 export declare const attachTableRows: (wrapper: HTMLElement, handlers: TableRowHandlers) => (() => void);
+/** 表示している行のうち `data-key` が `key` の行へフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと隠れた行は何もしない） */
+export declare const focusRowByKey: (wrapper: HTMLElement, key: string) => boolean;
 /** セル 1 つの中身を `render(value, row)` の返却値に置き換える（例外のときは値を文字で出す） */
 export declare const renderCellContent: (options: {
     cell: HTMLTableCellElement;
     column: MdmarkTableColumn;
     row: MdmarkTableRow;
-    value: MdmarkTableValue;
+    value: MdmarkTableValue | string[];
 }) => void;
 /** `render` を持つ列のセルに `data-value` を付け、中身を `render(value, row)` の返却値に置き換える */
 export declare const applyCellRenderers: (wrapper: HTMLElement, spec: {

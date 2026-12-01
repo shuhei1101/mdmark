@@ -21,6 +21,8 @@ export declare function attachTables(root: HTMLElement, options?: {
     partStates?: PartStates | undefined;
     /** URL の `#ID` を追うか。`false` なら `#ID` の指す行へ移らない（既定 `true`） */
     followHash?: boolean | undefined;
+    /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */
+    onStateChange?: (() => void) | undefined;
 }): () => void;
 /** 表の操作の状態（列を列のキーで指す） */
 export type TableState = {

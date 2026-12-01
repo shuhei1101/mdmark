@@ -1,10 +1,17 @@
 import { type MdmarkTableCellEditDetail } from "./mdmark-table.interact.ts";
-import { type MdmarkTableColumn, type MdmarkTableFeatures, type MdmarkTableRow } from "./mdmark-table.logic.ts";
+import { type MdmarkTableColumn, type MdmarkTableFeatures, type MdmarkTableRow, type MdmarkTableState } from "./mdmark-table.logic.ts";
 export type { MdmarkTableCellEditDetail };
 /** 行の押下のイベントの値 */
 export type MdmarkTableRowClickDetail = {
     /** 押した行の行のキー */
     key: string;
+};
+/** 行の追加のイベントの値（`features.add.keyTitle` を持たないときは空のオブジェクト） */
+export type MdmarkTableRowAddDetail = {
+    /** 入力した行のキー */
+    key?: string;
+    /** 列のキーごとの入力欄の文字 */
+    values?: Record<string, string>;
 };
 /** カスタム要素の名前 */
 export declare const TABLE_ELEMENT_NAME = "mdmark-table";
@@ -22,6 +29,11 @@ export declare class MdmarkTableElement extends BaseElement {
     /** 表の機能 */
     get features(): MdmarkTableFeatures | undefined;
     set features(value: MdmarkTableFeatures | undefined);
+    /** 表の状態。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する（返却する値はコピー） */
+    get state(): MdmarkTableState | undefined;
+    set state(value: MdmarkTableState | undefined);
+    /** その行を画面に入れてフォーカスを移す。表を描いていないときと無いキーは何もしない */
+    focusRow(key: string): void;
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、描画を予約する */
     connectedCallback(): void;
     /** 操作を解除する（要素の中身とプロパティは残す） */

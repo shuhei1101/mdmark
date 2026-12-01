@@ -23,6 +23,10 @@ export declare function renderViewBoard(props: {
     hidden?: boolean;
     /** 項目ごとのキー（`items` と同じ並び）。あれば項目を押せるようにする */
     keys?: string[] | undefined;
+    /** カードの中身を描かず、差し込む場所だけを持たせるか */
+    cardSlots?: boolean | undefined;
+    /** 選択中の項目のキー */
+    selected?: string | undefined;
 }): string;
 /** 項目の表を、`group` の列の値ごとに並べたボードと、表形式で切り替えて出す HTML を返却する */
 export declare function renderView(props: {
@@ -46,6 +50,10 @@ export declare function renderView(props: {
     boardDisabled?: string | undefined;
     /** 項目ごとのキー（`items` と同じ並び）。あればボードの項目と表形式の行を押せるようにする */
     keys?: string[] | undefined;
+    /** ボードのカードの中身を描かず、差し込む場所だけを持たせるか */
+    cardSlots?: boolean | undefined;
+    /** 選択中の項目のキー（`keys` に無いキーは選択中を出さない） */
+    selected?: string | undefined;
     /** ビューの要素の `id` の頭 */
     id: string;
 }): string;

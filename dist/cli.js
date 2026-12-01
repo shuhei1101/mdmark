@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.a40388d";
+  return "v0.15.0+develop.6663951";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -76959,6 +76959,7 @@ var ICONS = {
   user: import_lucide.User,
   "octagon-alert": import_lucide.OctagonAlert,
   pencil: import_lucide.Pencil,
+  "trash-2": import_lucide.Trash2,
   pin: import_lucide.Pin,
   "panel-right": import_lucide.PanelRight,
   "panel-right-dashed": import_lucide.PanelRightDashed,
@@ -77806,7 +77807,15 @@ function renderFilterFields(options) {
   if (filter2?.kind === "date") {
     return renderDateFields(value);
   }
-  return renderValueFields({ candidates: filter2?.values ?? [], value });
+  return `${filterMatchOf(options, value)}${renderValueFields({ candidates: filter2?.values ?? [], value })}`;
+}
+function filterMatchOf(options, value) {
+  const match = options.filter?.match;
+  return match === void 0 ? "" : renderFilterMatch({ label: options.label, match: value.match ?? match });
+}
+function renderFilterMatch(options) {
+  const button = (match, text2) => `<button class="mdmark-filter-match-button" type="button" data-match="${match}" aria-pressed="${options.match === match}">${text2}</button>`;
+  return `<div class="mdmark-filter-match" role="group" aria-label="${escapeHtml2(options.label)}\u306E\u7D5E\u308A\u8FBC\u307F\u306E\u65B9\u6CD5">${button("any", "\u3069\u308C\u304B\u3092\u542B\u3080")}${button("all", "\u5168\u3066\u3092\u542B\u3080")}</div>`;
 }
 function renderDateFields(value) {
   return `<div class="mdmark-filter-range"><label class="mdmark-filter-field">\u958B\u59CB\u65E5<input type="date" value="${escapeHtml2(value.from ?? "")}"></label><label class="mdmark-filter-field">\u7D42\u4E86\u65E5<input type="date" value="${escapeHtml2(value.to ?? "")}"></label></div>`;
@@ -78233,6 +78242,23 @@ function renderCellEditor(options) {
   const hintId = escapeHtml2(options.hintId);
   return `<input class="mdmark-cell-input" type="text" value="${escapeHtml2(options.value)}" aria-label="${escapeHtml2(options.label)}" aria-describedby="${hintId}"><span class="mdmark-cell-hint" id="${hintId}">${CELL_EDITOR_HINT}</span>`;
 }
+function renderAddInput(input) {
+  const errorId = `${input.id}-error`;
+  const invalid3 = input.error === "" ? "" : ` aria-invalid="true" aria-describedby="${escapeHtml2(errorId)}"`;
+  const error2 = input.error === "" ? "" : `<span class="mdmark-table-add-error" id="${escapeHtml2(errorId)}">${escapeHtml2(input.error)}</span>`;
+  const keyField = `<div class="mdmark-table-add-field mdmark-table-add-key-field"><label class="mdmark-table-add-label">${escapeHtml2(input.keyTitle)}<input class="mdmark-table-add-key" type="text" value="${escapeHtml2(input.key)}"${invalid3}></label>${error2}</div>`;
+  const fields = input.fields.map(
+    (field, index) => `<div class="mdmark-table-add-field"><label class="mdmark-table-add-label">${escapeHtml2(field.label)}<input class="mdmark-table-add-value" type="text" data-field="${index}" value="${escapeHtml2(field.value)}"></label></div>`
+  ).join("");
+  const actions = `<div class="mdmark-table-add-actions"><button class="mdmark-table-add-cancel" type="button" data-add-action="cancel">\u30AD\u30E3\u30F3\u30BB\u30EB</button><button class="mdmark-table-add-submit" type="button" data-add-action="submit">\u8FFD\u52A0</button></div>`;
+  return `<div class="mdmark-table-add-input" role="group" aria-label="\u884C\u3092\u8FFD\u52A0\u3059\u308B">${keyField}${fields}${actions}</div>`;
+}
+function addRowArea(options) {
+  if (options.addInput) {
+    return renderAddInput(options.addInput);
+  }
+  return options.addRow ? renderAddRow() : "";
+}
 function renderAddRow() {
   return `<div class="mdmark-table-add"><button class="mdmark-table-add-button" type="button">${iconSvg("plus")}\u884C\u8FFD\u52A0</button></div>`;
 }
@@ -78271,7 +78297,7 @@ function renderTableBody(options, id) {
   const { button, menus } = menuParts(shownRows.length);
   const panel = options.copyFallback ? renderCopyPanel({ id: `${id}-panel`, ...options.copyFallback }) : "";
   const tableHtml = `<table tabindex="0" aria-label="\u8868"${autoWidthAttribute(context.autoWidthOf)}><thead>${head}</thead><tbody>${body}${empty}</tbody>${footer}</table>`;
-  return `${panel}<div class="mdmark-table-scroll">${options.order ? reorderCellsHtml(tableHtml, options.order) : tableHtml}</div>${button}${options.addRow ? renderAddRow() : ""}${menus}${drawers.join("")}`;
+  return `${panel}<div class="mdmark-table-scroll">${options.order ? reorderCellsHtml(tableHtml, options.order) : tableHtml}</div>${button}${addRowArea(options)}${menus}${drawers.join("")}`;
 }
 function lastShownColumn(order, hidden) {
   return order.filter((column) => !hidden.has(column)).at(-1);
@@ -78330,14 +78356,25 @@ function columnKeyAttribute(options, column) {
 }
 function rowKeyAttributes(options, rowIndex) {
   const key = options.rowKeys?.[rowIndex];
-  if (key === void 0) {
-    return "";
-  }
-  const pressable = options.pressable ? ` class="mdmark-row-pressable" tabindex="${rowIndex === (options.focusRow ?? 0) ? 0 : -1}"` : "";
-  return ` data-key="${escapeHtml2(key)}"${pressable}`;
+  const pressable = key !== void 0 && options.pressable === true;
+  const keyAttribute = key === void 0 ? "" : ` data-key="${escapeHtml2(key)}"`;
+  const tabindex = pressable ? ` tabindex="${rowIndex === (options.focusRow ?? 0) ? 0 : -1}"` : "";
+  const selected = options.selectedRow === rowIndex ? ' aria-selected="true"' : "";
+  return `${keyAttribute}${rowClassAttribute(options, rowIndex, pressable)}${tabindex}${selected}`;
 }
-function editableClasses(options, column, editing) {
-  if (!(options.editable ?? []).includes(column)) {
+function rowClassAttribute(options, rowIndex, pressable) {
+  const classes = [
+    ...pressable ? ["mdmark-row-pressable"] : [],
+    ...(options.rowClasses?.[rowIndex] ?? "").split(/\s+/).filter(Boolean)
+  ];
+  return classes.length > 0 ? ` class="${escapeHtml2(classes.join(" "))}"` : "";
+}
+function cellExtraClasses(options, cell) {
+  return (options.cellClasses ?? []).filter((item) => item.row === cell.rowIndex && item.column === cell.column).flatMap((item) => item.className.split(/\s+/).filter(Boolean));
+}
+function editableClasses(options, cell) {
+  const { column, editing, rowIndex } = cell;
+  if (!(options.editable ?? []).includes(column) || rowIndex !== void 0 && (options.lockedRows ?? []).includes(rowIndex)) {
     return [];
   }
   return editing ? ["mdmark-cell-editable", "mdmark-cell-editing"] : ["mdmark-cell-editable"];
@@ -78405,7 +78442,14 @@ function headToolsOptions(context, cell) {
     sortable: !(options.noSort ?? []).includes(index),
     filter: filter2 && {
       kind: filter2.kind,
-      values: [...new Set(rows.map((row2) => plainText2(row2[index] ?? "")))]
+      values: [
+        ...new Set(
+          rows.flatMap(
+            (row2) => cellFilterValues(context, row2[index] ?? "", index)
+          )
+        )
+      ],
+      match: (options.arrayColumns ?? []).includes(index) ? filter2.match ?? "any" : void 0
     },
     active: isActive(value),
     open: options.openFilter === index,
@@ -78447,11 +78491,39 @@ function headWidthStyle(context, index) {
   ];
   return declarations.length === 0 ? "" : ` style="${declarations.join(";")}"`;
 }
+function cellFilterValues(context, html, column) {
+  if (!(context.options.arrayColumns ?? []).includes(column)) {
+    return [plainText2(html)];
+  }
+  return [
+    ...html.matchAll(/<span class="mdmark-cell-chip">([\s\S]*?)<\/span>/g)
+  ].map((match) => plainText2(match[1] ?? ""));
+}
 function rowMatches(context, row2) {
   return context.values.every((value) => {
     const filter2 = context.filters.find((c) => c.column === value.column);
-    return filter2 ? matchesFilter(plainText2(row2[value.column] ?? ""), filter2.kind, value) : true;
+    if (!filter2) {
+      return true;
+    }
+    if ((context.options.arrayColumns ?? []).includes(value.column)) {
+      return matchesArrayFilter(
+        cellFilterValues(context, row2[value.column] ?? "", value.column),
+        value
+      );
+    }
+    return matchesFilter(
+      plainText2(row2[value.column] ?? ""),
+      filter2.kind,
+      value
+    );
   });
+}
+function matchesArrayFilter(chips, value) {
+  const selected = value.values ?? [];
+  if (selected.length === 0) {
+    return true;
+  }
+  return value.match === "all" ? selected.every((item) => chips.includes(item)) : selected.some((item) => chips.includes(item));
 }
 function mergeSpanOf(context, shownOrder) {
   const { rows, mergeColumns } = context;
@@ -78513,7 +78585,15 @@ function renderBodyCell(context, cell) {
   const { spanAttribute, mergedHidden } = mergeAttributes(context, cell);
   const classes = cellClass(context, index, [
     ...spanAttribute ? ["is-merged"] : [],
-    ...editableClasses(context.options, index, editing !== void 0)
+    ...editableClasses(context.options, {
+      column: index,
+      editing: editing !== void 0,
+      rowIndex: cell.rowIndex
+    }),
+    ...cellExtraClasses(context.options, {
+      rowIndex: cell.rowIndex,
+      column: index
+    })
   ]);
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";
@@ -78899,8 +78979,10 @@ function featureAttributes(options) {
   const unpin = has("pin") ? listAttribute("unpin", options.unpin ?? []) : "";
   return `${listAttribute(
     "filter",
-    filters.map((filter2) => `${filter2.column}:${filter2.kind}`)
-  )}${listAttribute("hide", hide2)}${listAttribute(
+    filters.map(
+      (filter2) => filter2.match === void 0 ? `${filter2.column}:${filter2.kind}` : `${filter2.column}:${filter2.kind}:${filter2.match}`
+    )
+  )}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide2)}${listAttribute(
     "total",
     totalsOf(options).map((total) => `${total.column}:${total.calc}`)
   )}${pin}${unpin}`;
@@ -78922,7 +79004,7 @@ function columnAttributes(options) {
   )}`;
 }
 function tableContent(options) {
-  return options.body === void 0 ? renderTableBody(options, options.id ?? "mdmark-table") : `<div class="mdmark-table-scroll">${options.body}</div>${options.addRow ? renderAddRow() : ""}`;
+  return options.body === void 0 ? renderTableBody(options, options.id ?? "mdmark-table") : `<div class="mdmark-table-scroll">${options.body}</div>${addRowArea(options)}`;
 }
 function wrapCollapse(options, content) {
   const collapse = options.collapse ?? "none";
@@ -84642,6 +84724,9 @@ function legendSample(id, sample) {
   if (sample === "underline") {
     return "";
   }
+  if (sample === "change-added" || sample === "change-removed") {
+    return `<span class="mdmark-diagram-legend-change" data-change="${sample.slice("change-".length)}" aria-hidden="true"></span>`;
+  }
   if (sample.startsWith("fill-")) {
     const n = Number(sample.slice("fill-".length));
     return `<svg class="mdmark-diagram-legend-sample" width="18" height="14" aria-hidden="true"><g data-series="${n}"><rect class="mdmark-diagram-bar" x="1" y="1" width="16" height="12" fill="url(#${id}-fill-${n})"></rect></g></svg>`;
@@ -84664,7 +84749,11 @@ function renderLegendItems(id, items) {
 }
 function renderLegendItem(id, item) {
   const label = item.sample === "underline" ? `<span class="mdmark-diagram-legend-term">\u4E0B\u7DDA</span>${escapeHtml2(item.label.slice("\u4E0B\u7DDA".length))}` : escapeHtml2(item.label);
-  return `<li class="mdmark-diagram-legend-item">${legendSample(id, item.sample)}<span>${label}</span></li>`;
+  const sampleAttribute = item.sample.startsWith("change-") ? ` data-sample="${escapeHtml2(item.sample)}"` : "";
+  return `<li class="mdmark-diagram-legend-item"${sampleAttribute}>${legendSample(id, item.sample)}<span>${label}</span></li>`;
+}
+function rawTool(frame) {
+  return frame.rawable === true ? `<div class="mdmark-diagram-tools-group" data-group="raw">${renderCodeRaw({ pressed: frame.rawShown === true })}</div>` : "";
 }
 function renderTools(frame) {
   const zoom = frame.zoom ?? 1;
@@ -84682,7 +84771,8 @@ function renderTools(frame) {
   const more = `<button class="mdmark-diagram-tool" type="button" data-tool="more" aria-expanded="${open2}" aria-label="${open2 ? PANEL_CLOSE_LABEL : PANEL_OPEN_LABEL}">${iconSvg("ellipsis")}</button>`;
   const atMin = zoom <= fit * ZOOM.minRatio + ZOOM_EPSILON;
   const atMax = zoom >= fit * ZOOM.maxRatio - ZOOM_EPSILON;
-  return `<div class="mdmark-diagram-tools" role="toolbar" aria-label="\u300C${escapeHtml2(frame.title)}\u300D\u306E\u8868\u793A"${open2 ? " data-open" : ""}>${extra}<div class="mdmark-diagram-tools-group" data-group="zoom">${tool("out", { label: "\u7E2E\u5C0F", icon: "minus" }, atMin)}${zoomButton}${tool("in", { label: "\u62E1\u5927", icon: "plus" }, atMax)}</div><div class="mdmark-diagram-tools-group" data-group="screen">${screen}</div><div class="mdmark-diagram-tools-group" data-group="more">${more}</div></div>`;
+  const raw = rawTool(frame);
+  return `<div class="mdmark-diagram-tools" role="toolbar" aria-label="\u300C${escapeHtml2(frame.title)}\u300D\u306E\u8868\u793A"${open2 ? " data-open" : ""}>${extra}${raw}<div class="mdmark-diagram-tools-group" data-group="zoom">${tool("out", { label: "\u7E2E\u5C0F", icon: "minus" }, atMin)}${zoomButton}${tool("in", { label: "\u62E1\u5927", icon: "plus" }, atMax)}</div><div class="mdmark-diagram-tools-group" data-group="screen">${screen}</div><div class="mdmark-diagram-tools-group" data-group="more">${more}</div></div>`;
 }
 var exportPanelId = (frame) => `${escapeHtml2(frame.id)}-export`;
 function exportButton(frame) {
@@ -84704,7 +84794,12 @@ function frameMeta(frame) {
 function frameAttributes(frame) {
   const fitMin = frame.fitMin === void 0 ? "" : ` data-fit-min="${num2(frame.fitMin)}"`;
   const wide = frame.wide === true ? ' data-wide="true"' : "";
-  return `${fitMin}${wide}`;
+  const wheel = frame.wheelZoom === true ? " data-wheel-zoom" : "";
+  const raw = frame.rawable === true && frame.rawSource !== void 0 ? ` data-raw-source="${escapeHtml2(frame.rawSource)}"` : "";
+  return `${fitMin}${wide}${wheel}${raw}`;
+}
+function rawBlock(frame) {
+  return frame.rawable === true && frame.rawShown === true ? `<pre class="mdmark-diagram-raw" tabindex="0" aria-label="\u5143\u306E\u8A18\u6CD5"><code>${escapeHtml2(frame.rawSource ?? "")}</code></pre>` : "";
 }
 function renderDiagramFrame(frame, body) {
   const id = escapeHtml2(frame.id);
@@ -84713,7 +84808,7 @@ function renderDiagramFrame(frame, body) {
   const stage = `width:${num2(body.width)}px;height:${num2(body.height)}px${zoom === 1 ? "" : `;transform:scale(${num2(zoom)})`}`;
   const legend = renderLegendItems(id, frame.legend);
   const atFit = zoom <= (frame.fit ?? 1) + ZOOM_EPSILON ? " data-at-fit" : "";
-  return `<figure class="mdmark-diagram" data-diagram="${frame.kind}"${frameAttributes(frame)}><figcaption class="mdmark-diagram-head" id="${id}-title"><span class="mdmark-diagram-title">${escapeHtml2(frame.title)}</span>${frameMeta(frame)}</figcaption><div class="mdmark-diagram-box">${renderTools(frame)}${exportPanel(frame)}<div class="mdmark-diagram-viewport"${atFit} tabindex="0" role="group" aria-roledescription="\u56F3" aria-labelledby="${id}-title" aria-keyshortcuts="${VIEWPORT_KEYS}"><div class="mdmark-diagram-sizer" style="${sizer}"${frame.listView === true ? " hidden" : ""}><div class="mdmark-diagram-stage" style="${stage}">${body.html}</div></div></div>${resizeHandle(frame, body.height * zoom)}${body.tips}</div><ul class="mdmark-diagram-legend" aria-label="\u51E1\u4F8B"${frame.legend.length === 0 ? ' hidden="hidden"' : ""}>${legend}</ul></figure>`;
+  return `<figure class="mdmark-diagram" data-diagram="${frame.kind}"${frameAttributes(frame)}><figcaption class="mdmark-diagram-head" id="${id}-title"><span class="mdmark-diagram-title">${escapeHtml2(frame.title)}</span>${frameMeta(frame)}</figcaption><div class="mdmark-diagram-box">${renderTools(frame)}${exportPanel(frame)}<div class="mdmark-diagram-viewport"${atFit} tabindex="0" role="group" aria-roledescription="\u56F3" aria-labelledby="${id}-title" aria-keyshortcuts="${VIEWPORT_KEYS}"><div class="mdmark-diagram-sizer" style="${sizer}"${frame.listView === true || frame.rawShown === true ? " hidden" : ""}><div class="mdmark-diagram-stage" style="${stage}">${body.html}</div></div>${rawBlock(frame)}</div>${resizeHandle(frame, body.height * zoom)}${body.tips}</div><ul class="mdmark-diagram-legend" aria-label="\u51E1\u4F8B"${frame.legend.length === 0 ? ' hidden="hidden"' : ""}>${legend}</ul></figure>`;
 }
 function renderDiagram(options) {
   const {

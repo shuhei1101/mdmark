@@ -1,0 +1,33 @@
+import type { ResolvedConfig } from "../config.ts";
+import type { ResolveIdLink } from "../render/sanitize.ts";
+export { attachMapFlow } from "./flow-view.ts";
+export { attachMapSequence } from "./sequence-view.ts";
+/** map の図を付けるときに利用側から受け取る関数 */
+export type MapHooks = {
+    /** `mount` の `resolveIdLink`。構成図のノードの `id:` のリンク先を URL に変える */
+    resolveIdLink?: ResolveIdLink;
+    /** map の図のカスタム要素だけが指定する。構成図のノードの押下・Enter で、今の選択と強調に加えてノードの Mermaid の ID で呼ぶ。`mount` は指定しない */
+    onNodeClick?: (id: string) => void;
+    /** map の図のカスタム要素だけが指定する、変更前の Mermaid。差分を計画した変更として描く */
+    before?: string | undefined;
+    /** map の図のカスタム要素だけが指定する。図の枠に Raw の切り替えのボタンを配置する */
+    raw?: boolean | undefined;
+    /** map の図のカスタム要素だけが指定する。図の上のホイールで拡大・縮小する */
+    wheelZoom?: boolean | undefined;
+};
+/** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
+export type MapSourceDiff = {
+    kind: "diff";
+    changes: Record<string, "added" | "removed">;
+    removedSource: string;
+} | {
+    kind: "unavailable";
+    reason: string;
+};
+/** 変更前と今の Mermaid のノード・線を ID で比べ、今にだけあるものを `added`、変更前にだけあるものを `removed` にした対応と、変更前にだけある行を今の Mermaid の末尾に加えた Mermaid を返却する */
+export declare const diffMapSources: (options: {
+    before: string;
+    source: string;
+}) => MapSourceDiff;
+/** `root` の中の `div.mdmark-map` ごとに、種類で構成図かシーケンス図を付け、案内と再生をつなぎ、片付ける関数を返す */
+export declare const attachMap: (root: HTMLElement, config: ResolvedConfig, hooks?: MapHooks) => (() => void);

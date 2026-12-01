@@ -1,0 +1,18 @@
+import type { ResolvedConfig } from "../config.ts";
+import type { MapArgs } from "./spec.ts";
+/** attachMapSequence の戻り値 */
+export type MapSequenceHandle = {
+    /** 補足の plays_over（再生を重ねる構成図の番号） */
+    playsOver: number | undefined;
+    /** 再生の強調を解く（構成図の案内を始めたとき） */
+    clear: () => void;
+    /** 時計と操作を外す */
+    destroy: () => void;
+};
+/** シーケンス図を読み取り、状態を読んで表示する行を決めて描き、ブロックの開閉・中だけを描く・参加者の選択と並べ替えを付ける */
+export declare const attachMapSequence: (range: HTMLElement, config: ResolvedConfig, options: {
+    args: MapArgs;
+    onStep?: (message: number | undefined) => void;
+    /** 再生でメッセージへ移ったときに呼ぶ関数（メッセージの番号） */
+    follow?: (message: number) => void;
+}) => MapSequenceHandle;

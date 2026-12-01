@@ -1,0 +1,103 @@
+import { type AxisGrid, type AxisGridLink, type AxisGridSelection, type AxisGridShape } from "./axis-grid.ts";
+/** 軸と格子の配置の寸法（px）。タスク名の列の幅・記載順の軸の 1 歩・1 日の幅・行の高さ・格子のセルの幅・行の間・外周の余白・項目の間 */
+export declare const AXIS_GRID_LAYOUT: {
+    readonly nameColumn: 200;
+    readonly step: 104;
+    readonly day: 28;
+    readonly row: 32;
+    readonly cellWidth: 156;
+    readonly rowGap: 36;
+    readonly margin: 24;
+    readonly gap: 16;
+};
+/** 項目 1 つの位置と描き方 */
+export type AxisGridPlacement = {
+    /** 項目の `stateKey`（閉じた section は section の `stateKey`） */
+    stateKey: string;
+    shape: AxisGridShape | "collapsed";
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    /** section・ブランチの色の名前 */
+    color: string | undefined;
+    /** 閉じた section・入れ子のブロックの中の項目の数 */
+    count: number | undefined;
+};
+/** 軸の目盛り 1 つ（ガントチャートの日付・ジャーニーの点数） */
+export type AxisGridTick = {
+    /** ガントチャートは `YYYY-MM-DD`、ジャーニーは点数 */
+    value: string;
+    x: number;
+    y: number;
+    /** ガントチャートで土日を数えないときの土日 */
+    weekend: boolean;
+};
+/** section の見出しの行・枠と入れ子のブロックの枠 */
+export type AxisGridFrame = {
+    /** section の `stateKey` */
+    key: string;
+    label: string;
+    /** ガントチャートの行・タイムラインの枠・ジャーニーの帯・ブロック図の入れ子 */
+    kind: "row" | "box" | "band" | "block";
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    color: string | undefined;
+    collapsed: boolean;
+};
+/** Git グラフのブランチの線と、ジャーニーの人のタスクをつなぐ線 */
+export type AxisGridLane = {
+    kind: "branch" | "actor";
+    /** ブランチ名か人の名前 */
+    key: string;
+    /** ブランチの線の y 座標（人の線は 0） */
+    y: number;
+    d: string;
+    color: string | undefined;
+    /** 線の上の項目の `stateKey` */
+    members: string[];
+};
+/** つながりの線 */
+export type AxisGridWire = {
+    from: string;
+    to: string;
+    /** つながりの種類。期間から出来事への線は `stem`、ジャーニーの隣のタスクの線は `step` */
+    kind: AxisGridLink["kind"] | "stem" | "step";
+    d: string;
+    color: string | undefined;
+    /** ブロック図の線のラベル */
+    label: {
+        text: string;
+        x: number;
+        y: number;
+    } | undefined;
+};
+/** `layoutAxisGrid` の戻り値 */
+export type AxisGridLayout = {
+    items: AxisGridPlacement[];
+    ticks: AxisGridTick[];
+    frames: AxisGridFrame[];
+    lanes: AxisGridLane[];
+    links: AxisGridWire[];
+    /** ガントチャートの今日の線の x 座標 */
+    today: number | undefined;
+    /** ガントチャートのタスク名の列・ジャーニーのタスク名の行の上端 */
+    baseline: number;
+    width: number;
+    height: number;
+};
+/** `layoutAxisGrid` の引数 */
+type LayoutOptions = {
+    grid: AxisGrid;
+    entered: string | undefined;
+    collapsed: ReadonlySet<string>;
+    today: string;
+    selected: AxisGridSelection | undefined;
+};
+/** ジャーニーの人の記載順の色の名前 */
+export declare const JOURNEY_ACTOR_COLORS: readonly ["blue", "orange", "green"];
+/** 種類ごとに、日付の軸・記載順の軸・`columns` の格子に項目を配置する */
+export declare const layoutAxisGrid: (options: LayoutOptions) => AxisGridLayout;
+export {};

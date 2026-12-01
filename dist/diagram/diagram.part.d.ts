@@ -51,6 +51,14 @@ export type DiagramFrame = {
     listable?: boolean;
     /** 表示する枠の中を図から一覧に替えた状態で描くか（一覧は呼び出し側が入れる） */
     listView?: boolean;
+    /** パネルの倍率の前に Raw の切り替えのボタンを配置するか（map の図のカスタム要素） */
+    rawable?: boolean;
+    /** 図を隠して記法を出した状態で描くか */
+    rawShown?: boolean;
+    /** Raw で出す記法 */
+    rawSource?: string;
+    /** 図の上のホイールで拡大・縮小するか（`figure` に `data-wheel-zoom`） */
+    wheelZoom?: boolean;
     /** ツールチップと矢じりの `id` の頭 */
     id: string;
 };

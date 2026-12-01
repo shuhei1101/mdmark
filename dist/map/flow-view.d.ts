@@ -1,0 +1,119 @@
+import type { ResolvedConfig } from "../config.ts";
+import type { ResolveIdLink } from "../render/sanitize.ts";
+import { type MapData, type MapStep } from "./data.ts";
+import { type Flowchart } from "./flowchart.ts";
+import { type MapLayout, type MapOverride, type MeasureText } from "./layout.ts";
+import { type MapFlowArgs, type MapPart } from "./map.part.ts";
+import type { MapArgs, MapKind, MapLine } from "./spec.ts";
+/** 強調するときに map-dim を付ける要素のセレクター（ノード・線・ラベル・ライフライン） */
+export declare const DIM_SELECTOR = ".mdmark-diagram-node, .mdmark-diagram-wire, .mdmark-diagram-label, .mdmark-diagram-lifeline";
+/** attachMapFlow の戻り値 */
+export type MapFlowHandle = {
+    /** 外から強調を当てる（シーケンス図の再生） */
+    focus: (target: {
+        nodes: string[];
+        wires: string[];
+    }) => void;
+    /** 外から当てた強調を解く */
+    clearFocus: () => void;
+    /** ノードの中心へ表示する枠をスクロールする（シーケンス図の再生を自動で進めている間） */
+    follow: (nodes: string[]) => void;
+    /** 読者が触って止めたスクロールを再開する */
+    resumeFollow: () => void;
+    /** 時計・観察・操作を外す */
+    destroy: () => void;
+};
+/** 構成図の描画と操作に、ER 図・状態遷移図が追加する処理（attachMapFlow の extension） */
+export type MapFlowExtension = {
+    /** parseFlowchart の代わりに配置するノード・グループ・線 */
+    chart: Flowchart;
+    /** 補足の layout の前に重ねる配置の上書き（ノードの幅・大きさ・上に空ける高さ） */
+    overrides?: (view: {
+        collapsed: ReadonlySet<string>;
+        /** 補足の layout の width を持つ ID から幅 */
+        widths: Record<string, number>;
+        /** layoutMap に指定するのと同じ、名前の 1 行の幅を測る関数 */
+        measureText: MeasureText;
+    }) => Record<string, MapOverride>;
+    /** 補足の walkthroughs の代わりに帯で進める手順 */
+    walkthroughs?: MapStep[] | undefined;
+    /** 帯のモード（既定 walkthrough） */
+    bandMode?: "walkthrough" | "playback";
+    /** 再生で進める単位（既定 message） */
+    bandUnit?: "message" | "transition" | "relation";
+    /** 全て閉じるで閉じる、グループのほかの ID（ER 図のテーブル） */
+    collapsibles?: string[];
+    /** 自動配置の後に、線の経路を引き直す */
+    rewire?: (layout: MapLayout, view: {
+        collapsed: string[];
+    }) => MapLayout["wires"];
+    /** renderMapFlow の代わりに図の中身を描く部品 */
+    render?: (args: MapFlowArgs) => MapPart;
+    /** 強調を当てた後に呼ぶ（行が増える関連のマーカー・同じ状態への遷移を描き直す） */
+    afterRender?: (figure: HTMLElement, layout: MapLayout, view: {
+        selected: Set<string>;
+        step: number | undefined;
+    }) => void;
+    /** 選んだノードから残すノードと線（undefined なら構成図の選び方） */
+    selectionOf?: (selected: Set<string>) => {
+        nodes: Set<string>;
+        wires: Set<string>;
+    } | undefined;
+    /** 閉じたグループの名前の後ろの文字 */
+    collapsedTag?: (groupId: string) => string | undefined;
+    /** 設定の map.kinds に重ねるノードの種類 */
+    kinds?: Record<string, MapKind> | undefined;
+    /** 設定の map.lines に重ねる線の種類 */
+    lines?: Record<string, MapLine> | undefined;
+    /** 印に title が無いときの図の枠のタイトル */
+    title?: string | undefined;
+    /** 選べるノードか（undefined なら全てのノードを選べる） */
+    selectable?: ((id: string) => boolean) | undefined;
+    /** 線ごとのデータの印の向き（undefined なら線の元から先。both の線は両向き） */
+    packetDirection?: ((wireId: string) => "forward" | "backward") | undefined;
+};
+/** 全画面のモーダルに複製した図と、元の図で読み取った定義 */
+type ModalFlow = {
+    figure: HTMLElement;
+    index: number;
+    chart: Flowchart;
+    data: MapData;
+};
+/** 1 つのノードと、そのノードの線と相手のノード */
+export declare const neighborKept: (edges: Array<{
+    id: string;
+    from: string;
+    to: string;
+}>, id: string) => {
+    nodes: Set<string>;
+    wires: Set<string>;
+};
+/** 2 つのノードをつなぐ最短の経路に乗る全てのノードと線（つながらなければ 2 つのノードだけ） */
+export declare const shortestPathKept: (edges: Array<{
+    id: string;
+    from: string;
+    to: string;
+}>, ends: [string, string]) => {
+    nodes: Set<string>;
+    wires: Set<string>;
+};
+/** 範囲の `data-map-terms`（用語から意味の JSON）。無ければ undefined */
+export declare const termsOf: (range: HTMLElement) => Record<string, string> | undefined;
+/** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
+export declare const replaceTips: (figure: HTMLElement, tips: string) => void;
+/** sessionStorage（使えない環境では `undefined`） */
+export declare const sessionStorageOf: () => Storage | undefined;
+/** 動きを減らす設定か */
+export declare const prefersReducedMotion: () => boolean;
+/** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける */
+export declare const attachMapFlow: (range: HTMLElement, config: ResolvedConfig, options: {
+    args: MapArgs;
+    onWalk?: () => void;
+    extension?: MapFlowExtension;
+    resolveIdLink?: ResolveIdLink;
+    /** map の図のカスタム要素だけが指定する。ノードを押す・Enter で、選択に加えてノードの ID で呼ぶ */
+    onNodeClick?: (id: string) => void;
+    /** 全画面のモーダルに複製した図と、元の図で読み取った定義（付け直すとき） */
+    modal?: ModalFlow;
+}) => MapFlowHandle;
+export {};

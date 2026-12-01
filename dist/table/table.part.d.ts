@@ -22,6 +22,24 @@ export type TableFilter = {
     column: number;
     /** 絞り込みの種類 */
     kind: FilterKind;
+    /** 値の配列の列の、描いた直後の絞り込みの方法 */
+    match?: "any" | "all";
+};
+/** 開いている行の追加の入力行 */
+export type TableAddInput = {
+    /** 誤りの文言の要素の `id` の頭 */
+    id: string;
+    /** 行のキーの入力欄のラベル */
+    keyTitle: string;
+    /** 行のキーの入力欄の値 */
+    key: string;
+    /** 表示している列ごとのラベルと値 */
+    fields: Array<{
+        label: string;
+        value: string;
+    }>;
+    /** 誤りの文言（空なら出さない） */
+    error: string;
 };
 /** 表の部品の引数 */
 export type TableOptions = {
@@ -193,6 +211,22 @@ export type TableOptions = {
     };
     /** 表の下の左端に `行追加` のボタンを配置するか */
     addRow?: boolean;
+    /** 本文の行ごとに `tr` へ付ける class（空の文字は付けない） */
+    rowClasses?: string[];
+    /** セルの `td` へ付ける class */
+    cellClasses?: Array<{
+        row: number;
+        column: number;
+        className: string;
+    }>;
+    /** 編集できない本文の行の位置 */
+    lockedRows?: number[];
+    /** 選択中の本文の行の位置 */
+    selectedRow?: number;
+    /** 開いている行の追加の入力行 */
+    addInput?: TableAddInput;
+    /** 本文のセルが値の配列の列の位置 */
+    arrayColumns?: number[];
 };
 /** 元の CSV の右上に重ねる「表で表示」のボタンの HTML を返却する（元の CSV を出していなければ `hidden` を付ける） */
 export declare const renderRawToggle: (shown: boolean) => string;
@@ -219,10 +253,11 @@ export type TableToolsOptions = {
     features: string[];
     /** 並べ替えのボタンにするか（既定 `true`。`false` なら `features` に `sort` があっても列名を文字のままにする） */
     sortable?: boolean;
-    /** 絞り込み（`select` は候補の値） */
+    /** 絞り込み（`select` は候補の値。`match` は値の配列の列の絞り込みの方法） */
     filter?: {
         kind: FilterKind;
         values: string[];
+        match?: "any" | "all" | undefined;
     } | undefined;
     /** 絞り込みを適用しているか */
     active?: boolean;
@@ -241,6 +276,11 @@ export type TableToolsOptions = {
     /** 列の幅のつまみを描く時点の列の幅（px）。無ければ `自動` */
     width?: number;
 };
+/** 値の配列の列の絞り込みのドロワーの候補の上に配置する「どれかを含む」「全てを含む」のボタンの組の HTML を返却する */
+export declare function renderFilterMatch(options: {
+    label: string;
+    match: "any" | "all";
+}): string;
 /** 表の見えている幅に収まらず留まっていない列のピン止めのボタンの名前に付ける文言 */
 export declare const PIN_UNPINNED_SUFFIX = "\uFF08\u8868\u306E\u5E45\u306B\u53CE\u307E\u3089\u306A\u3044\u305F\u3081\u7559\u307E\u3063\u3066\u3044\u307E\u305B\u3093\uFF09";
 /** ピン止めのボタンの名前（`aria-label`）を返却する。留まっていない列は `PIN_UNPINNED_SUFFIX` を付ける */
@@ -475,12 +515,16 @@ export declare function renderCellEditor(options: {
     /** 案内の `id` */
     hintId: string;
 }): string;
+/** 開いている行の追加の入力行の HTML を返却する */
+export declare function renderAddInput(input: TableAddInput): string;
 /** 表の下の左端に配置する `行追加` のボタンの HTML を返却する */
 export declare function renderAddRow(): string;
 /** 編集中のセルの入力欄の名前（`{列名}（{行の番号} 行目）を編集する`） */
 export declare function cellEditorLabel(column: string, rowNumber: number): string;
 /** セルの文字が真偽値か */
 export declare function isCheckValue(text: string): text is "true" | "false";
+/** 値の配列の行が絞り込みに合うか（`all` は選んだ全ての値、`any` はどれかを持つ） */
+export declare function matchesArrayFilter(chips: string[], value: FilterValue): boolean;
 /** 表を囲む HTML を返却する。`body` を指定すると囲みだけを作り、指定しなければ `columns`・`rows` から表を作る */
 export declare function renderTable(options: TableOptions): string;
 /** 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表の HTML を返却する（`<mdmark-table>` が `renderTable` の `body` に指定する） */

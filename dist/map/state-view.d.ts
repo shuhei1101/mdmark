@@ -1,0 +1,9 @@
+import type { ResolvedConfig } from "../config.ts";
+import type { ResolveIdLink } from "../render/sanitize.ts";
+import { type MapFlowHandle } from "./flow-view.ts";
+import type { MapArgs } from "./spec.ts";
+/** `stateDiagram-v2`・`stateDiagram` を構成図の入力にし、構成図と同じ配置と操作に、開始・終了・分岐の形状・同じ状態への遷移・注記・遷移の再生を追加する */
+export declare const attachMapState: (range: HTMLElement, config: ResolvedConfig, options: {
+    args: MapArgs;
+    resolveIdLink?: ResolveIdLink;
+}) => MapFlowHandle;

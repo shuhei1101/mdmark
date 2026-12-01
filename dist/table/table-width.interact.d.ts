@@ -12,6 +12,8 @@ export type ColumnMeasure = {
     em: number;
     /** 見出しのセルの中身（列名とボタン）が収まる外側の幅（px。セルの余白と罫線を含む） */
     head: number;
+    /** 見出しのセルの中身のうち、ピン止めのボタンを除いた中身が収まる外側の幅（px） */
+    headBare: number;
 };
 /** 表示している列ごとに、最も長い行の幅と最も長い半角の単語の幅と見出しの中身が収まる幅を測って返却する */
 export declare const measureColumns: (table: HTMLTableElement, headCells: HTMLTableCellElement[]) => ColumnMeasure[];
