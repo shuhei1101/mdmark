@@ -1525,7 +1525,7 @@ states:
       - name: valignTop
         value: '[0,1,2,3]'
   - name: AddInputSkippedColumn
-    description: 操作の列に入力欄を出さない行の追加の入力行を開いた。タイトル・状態・担当・更新日には入力欄が並び、操作の列のセルは入力欄もラベルも持たない空のセルで、列の並びは見出し行とそろっている
+    description: 操作の列に入力欄を出さない行の追加の入力行を開いた。表は操作の列を含む 5 列で、入力行には行のキーとタイトル・状態・担当・更新日の入力欄だけが並び、操作の欄は無い
     args:
       - name: kind
         value: data
@@ -1540,7 +1540,7 @@ states:
       - name: addRow
         value: 'true'
       - name: addInput
-        value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""},null],"error":""}'
+        value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -1908,7 +1908,7 @@ args:
     required: false
     default: なし（入力行を閉じる）
     enabled_when: '`addRow` が `true` のとき'
-    description: 開いている行の追加の入力行（`{ id, keyTitle, key, fields, error }`。`fields` は表示している列ごとの `{ label, value }` か、入力欄を出さない列（`<mdmark-table>` の `columns[].addInput` が `false`）の `null`、`error` は誤りの文言で空なら出さない）。表の下に `role="group"`・`aria-label="行を追加する"` の入力行を配置し、先頭に `keyTitle` をラベルにした行のキーの入力欄、続けて `fields` のラベルの入力欄（`null` の列は入力欄もラベルも持たない空のセル）、右端に「キャンセル」「追加」のボタンを並べる。`error` があるときは行のキーの入力欄の下に `id` が `{id}-error` の文言を `--mdmark-color-error` の 12px で出し、入力欄を `aria-invalid="true"`・`aria-describedby="{id}-error"` にする。入力欄は高さ 32px 以上・文字の大きさ 16px。入力行を開いている間は「行追加」のボタンを出さない
+    description: 開いている行の追加の入力行（`{ id, keyTitle, key, fields, error }`。`fields` は表示している列のうち入力欄を出す列（`<mdmark-table>` の `columns[].addInput` が `false` でない列）ごとの `{ label, value }`、`error` は誤りの文言で空なら出さない）。表の下に `role="group"`・`aria-label="行を追加する"` の入力行を配置し、先頭に `keyTitle` をラベルにした行のキーの入力欄、続けて `fields` のラベルの入力欄、右端に「キャンセル」「追加」のボタンを並べる。`error` があるときは行のキーの入力欄の下に `id` が `{id}-error` の文言を `--mdmark-color-error` の 12px で出し、入力欄を `aria-invalid="true"`・`aria-describedby="{id}-error"` にする。入力欄は高さ 32px 以上・文字の大きさ 16px。入力行を開いている間は「行追加」のボタンを出さない
   - name: filters[].match
     type: 列挙
     required: false

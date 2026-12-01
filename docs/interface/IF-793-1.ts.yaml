@@ -487,7 +487,7 @@ flows:
       - 更新日で並べ替えた後も、1 つ目の要素の 200 文字の行の状態・担当・更新日のセルの中身が行の上端にある
     test: test_normal_when_cells_aligned_top
   - name: 正常系（行の追加で入力欄を出さない列）
-    summary: '`addInput` が `false` の列は行の追加の入力行で空のセルにし、行の追加のイベントの値にその列のキーを含めない'
+    summary: '`addInput` が `false` の列は行の追加の入力行に欄を配置せず、行の追加のイベントの値にその列のキーを含めない'
     setup:
       - name: 配布物を読み込んだページ
         description: '正常系と同じ配布物を読み込み、`<mdmark-table>` を 2 つ持つページ。どちらの要素も `features` に `add: { keyTitle: "行のキー" }` を加え、`mdmark-row-add` を受けて `detail` を要素ごとの配列に記録する'
@@ -503,19 +503,19 @@ flows:
         participant A as アプリの画面
         participant T as mdmark-table
         A->>T: 1 つ目の要素で 行追加 を押す
-        T->>A: actions が空のセルの入力行
+        T->>A: 操作の欄が無い入力行
         A->>T: T-6 とタイトル 設計 を入れて 追加 を押す
         T-->>A: mdmark-row-add（key: T-6・values に actions が無い）
         A->>T: 2 つ目の要素で 行追加 を押す
-        T->>A: actions にも入力欄がある入力行
+        T->>A: 操作の欄もある入力行
       ```
 
       <!-- /map -->
     expected:
-      - 1 つ目の要素の入力行で、`title`・`state`・`owner`・`updated` のセルが `input` を 1 つずつ持ち、`actions` のセルは `input`・`select`・`textarea`・`button` を持たず、文字も持たない
+      - 1 つ目の要素の入力行が、行のキーの入力欄のほかに列の入力欄（`input.mdmark-table-add-value`）を 4 つ持ち、そのラベルが順に `タイトル`・`状態`・`担当`・`更新日` で、ラベル `操作` を持たない
       - 確定すると `mdmark-row-add` が 1 回届き、`detail.values` のキーが `title`・`state`・`owner`・`updated` の 4 つで `actions` を持たない
-      - 2 つ目の要素の入力行では、`actions` を含む 5 列のセルが `input` を 1 つずつ持つ
-      - 入力行のセルの数は、どちらの要素も見出し行の列の数と同じ（行のキーの入力欄のセルを除く）
+      - 2 つ目の要素の入力行は、ラベル `操作` を含む列の入力欄を 5 つ持つ
+      - どちらの要素も、見出し行の列の数は 5 のまま（表の列は変わらない）
     test: test_normal_when_row_add_skips_columns
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
@@ -692,7 +692,7 @@ request:
     required: false
     default: '`true`'
     location: argument
-    description: '`false` の列は、行の追加の入力行で入力欄を出さず空のセルにし、`mdmark-row-add` の `detail.values` にその列のキーを含めない'
+    description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない'
     notes: '`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない'
 request_example: |-
   ```json
@@ -800,7 +800,7 @@ constraints:
   - item: セルの縦の位置
     constraint: '`columns[].verticalAlign` が `top` の列は、本文の行のセルの中身を行の上端に配置する。見出しのセルと行の追加の入力行には適用しない。並べ替え・絞り込み・列の並びの変更の後も同じ列のセルに適用したままにする'
   - item: 行の追加で入力欄を出さない列
-    constraint: '`columns[].addInput` が `false` の列は、行の追加の入力行に入力欄も `render` の中身も持たない空のセルを配置し（列の並びと幅は保つ）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない'
+    constraint: '`columns[].addInput` が `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない'
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]
