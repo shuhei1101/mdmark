@@ -16,7 +16,7 @@ functions:
       | `render` | 表を `SLOT_MARKER` にして囲みだけを使用する |
       | Storybook | `columns`・`rows` と状態の引数で、操作を付けた後の外観を作る |
 
-      Storybook の状態の引数は `sort`・`overflow`・`pinned`・`unpinned`・`openFilter`・`filterValues`・`hiddenColumns`・`openColumns`・`copyState`・`targetRow`・`shownTotals`・`openTotals`・`openCopy`・`copyFallback`・`rowLinkNotice`・`autoWidths`・`openMenu`・`moveMenu`・`rawShown`。
+      Storybook の状態の引数は `sort`・`overflow`・`pinned`・`unpinned`・`openFilter`・`filterValues`・`hiddenColumns`・`openColumns`・`copyState`・`targetRow`・`shownTotals`・`openTotals`・`openCopy`・`copyFallback`・`rowLinkNotice`・`autoWidths`・`openMenu`・`rawShown`。
 
       折り畳みの見出しは `title` か `表（{`rows` の数か `rowCount`} 行）`。
       表（と `SLOT_MARKER`）は横にスクロールさせる `div.mdmark-table-scroll` で包む（計画書の案 A。表の `tabindex="0"` と `aria-label` は `table` に残す）。
@@ -457,10 +457,10 @@ functions:
     kind: 関数
     scope: internal
     summary: 部品設計『表』のテーブル設定のパネル（タイトル・列名の一覧・案内）の HTML を返却する
-    description: タイトルは `columns` があれば `表示と並び順`、`reorder` だけなら `並び順`。一覧は `order` の順に並べ、`pinned` の列（`through` の表の `pinned` で留めた列）・結合した見出しの範囲ごと・範囲の外の列に分け、分けたまとまりが 2 つ以上あるときだけまとまりの見出しを配置する。各行は `reorder` のときつまみ（どちらの向きにも動かせないとき `disabled`）、`columns` のとき目のアイコン（Markdown に記載した先頭の列は `disabled`）を持つ。`narrowHidden` の列の目のアイコンは `eye-off`・`disabled`・`aria-label="「{列名}」は幅が狭いため隠れています"` で `aria-pressed` を持たず、`narrowHidden` が空でないときは案内の `先頭の列は隠せません` の後ろに `NARROW_HIDDEN_NOTE`（`幅が狭いため隠れている列は、表示を切り替えられません`）を `span.mdmark-table-settings-narrow-note` で並べる。つまみは `aria-expanded`（`moveMenu` の列だけ `true`）と列の移動のメニューを指す `aria-controls` を持つ。パネルは列の移動のメニュー `div.mdmark-table-move-menu`（`aria-label` が `「{列名}」の列の移動`、`data-move` が `before`・`after` の `前へ移す`・`後ろへ移す` のボタン。その向きへ `canMoveColumn` で動かせないボタンは `disabled`）を 1 つ持ち、`moveMenu` があればその列の行（`li`）の中の末尾に `hidden` を付けずに配置し、無ければ一覧（`ul`）の後ろに `hidden` で配置する（`ul` の直下には `li` だけを配置する）。ストーリーと `mount` が同じ HTML を使用する
+    description: タイトルは `columns` があれば `表示と並び順`、`reorder` だけなら `並び順`。一覧は `order` の順に並べ、`pinned` の列（`through` の表の `pinned` で留めた列）・結合した見出しの範囲ごと・範囲の外の列に分け、分けたまとまりが 2 つ以上あるときだけまとまりの見出しを配置する。各行は `reorder` のときつまみ（どちらの向きにも動かせないとき `disabled`）、`columns` のとき目のアイコン（Markdown に記載した先頭の列は `disabled`）を持つ。`narrowHidden` の列の目のアイコンは `eye-off`・`disabled`・`aria-label="「{列名}」は幅が狭いため隠れています"` で `aria-pressed` を持たず、`narrowHidden` が空でないときは案内の `先頭の列は隠せません` の後ろに `NARROW_HIDDEN_NOTE`（`幅が狭いため隠れている列は、表示を切り替えられません`）を `span.mdmark-table-settings-narrow-note` で並べる。つまみは `aria-expanded`・`aria-controls` を持たず、パネルは列の移動のメニューを持たない（`ul` の直下には `li` だけを配置する）。ストーリーと `mount` が同じ HTML を使用する
     args:
       - name: options
-        type: '{ id: string; columns: string[]; order: number[]; hidden: number[]; features: TableFeature[]; groups: Array<string | undefined>; pinned: number; dragging?: { column: number; target: number; side: "before" | "after" }; moveMenu?: number; narrowHidden?: number[] }'
+        type: '{ id: string; columns: string[]; order: number[]; hidden: number[]; features: TableFeature[]; groups: Array<string | undefined>; pinned: number; dragging?: { column: number; target: number; side: "before" | "after" }; narrowHidden?: number[] }'
         required: true
         description: '`columns` は元の列の順の列名、`order` は今の列の順、`groups` は列ごとの結合した見出しの範囲、`pinned` は `through` の表で `columns.{列名}.pinned` で留めた列の数（`each` の表と `pinned` が無い表は 0。`each` の表は留めた列で一覧を分けない）'
     returns:
@@ -485,12 +485,12 @@ functions:
         condition: '`groups` が `[undefined,"0:1","0:1","0:1",undefined]`、`pinned` が 1'
         mock: なし
         expected: '`mdmark-table-settings-group` が 3 つで、名前と備考のつまみが `disabled`'
-      - name: test_render_table_settings_when_move_menu
+      - name: test_render_table_settings_without_move_menu
         case: 正常
-        summary: 開いたつまみの後ろに列の移動のメニューを出し、動かせない向きを `disabled` にする
-        condition: '`columns` が `["名前","型","既定","説明"]`、`order` が `[0,1,2,3]`、`features` に `reorder`、`moveMenu` が 0 と 2'
+        summary: つまみに列の移動のメニューを付けない
+        condition: '`columns` が `["名前","型","既定","説明"]`、`order` が `[0,1,2,3]`、`features` に `reorder`'
         mock: なし
-        expected: '`moveMenu: 0` では名前のつまみだけ `aria-expanded="true"`、その行の `li` の中の `aria-label="「名前」の列の移動"` のメニューが `hidden` を持たず、`前へ移す` が `disabled`。`moveMenu: 2` では `前へ移す`・`後ろへ移す` のどちらも `disabled` を持たない。どの場合も `ul` の直下の要素は `li` だけ。`moveMenu` を省くとメニューが `ul` の後ろで `hidden` で全てのつまみが `aria-expanded="false"`'
+        expected: 'どのつまみも `aria-expanded`・`aria-controls` を持たず、パネルに `div.mdmark-table-move-menu` が無く、`ul` の直下の要素は `li` だけ'
       - name: test_render_table_settings_when_narrow_hidden
         case: 正常
         summary: 狭い幅で隠した列の目のアイコンを押せなくし、案内を加える

@@ -13,10 +13,11 @@ functions:
     description: |-
       `video`・`audio` に `controls`・`preload="metadata"`・`aria-label`（`alt`）を付け、`video` には `playsinline` も付ける。
       `autoplay` のときは `muted` も付ける。
+      `width` を `figure` の `style` の `--mdmark-image-width`、`fixedWidth` が `true` なら `data-fixed-width`、`maxHeight` を `style` の `--mdmark-media-max-height: {数}dvh` にする（`kind` が `audio` のときは `maxHeight` を付けない）。
       `poster` を指定したときは `video` の `poster` と、印刷用の `img.mdmark-media-print`（`alt=""`）を配置する
     args:
       - name: options
-        type: '{ kind: "video" | "audio"; src: string; alt: string; caption?: string; width?: string; poster?: string; autoplay?: boolean; muted?: boolean; loop?: boolean }'
+        type: '{ kind: "video" | "audio"; src: string; alt: string; caption?: string; width?: string; fixedWidth?: boolean; maxHeight?: string; poster?: string; autoplay?: boolean; muted?: boolean; loop?: boolean }'
         required: true
         description: 部品設計の引数
     returns:
@@ -45,6 +46,12 @@ functions:
         condition: 部品設計の `Audio`
         mock: なし
         expected: '`audio` が `controls` を持ち、`playsinline` と `img.mdmark-media-print` を持たない'
+      - case: 正常
+        condition: '部品設計の `VideoPortrait` に `maxHeight: "40%"`。別に `kind: audio` に `maxHeight: "40%"`'
+        expected: '1 つ目の `figure` の `style` が `--mdmark-media-max-height: 40dvh`、2 つ目は持たない'
+        mock: なし
+        name: test_render_media_when_max_height
+        summary: 動画に高さの上限を付け、音声には付けない
     status: planned
   - name: renderMediaOpener
     title: 再生のボタンを描く
@@ -104,3 +111,8 @@ tags:
   - name: tool:html
   - name: topic:動画
   - name: action:描画
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `renderMedia` の `maxHeight`・`fixedWidth` | max-height・高さ・幅・固定 | `renderImageFigure` の同じ引数 | 既存を使用する（同じ名前と意味の引数を、画像の図と同じ書き方で `figure` に付ける） |

@@ -48,13 +48,13 @@ functions:
     scope: internal
     summary: '部品設計『画像の図』の HTML を返却する'
     description: |-
-      `width` を `style` の `--mdmark-image-width`、`align` を `data-align`、`only` を class `mdmark-only-{only}` にし、`caption` か `label` があれば `figcaption` を配置する（`label` は頭の `b`）。
+      `width` を `style` の `--mdmark-image-width`、`fixedWidth` が `true` なら `data-fixed-width`、`maxHeight` を `style` の `--mdmark-media-max-height: {数}dvh`、`align` を `data-align`、`only` を class `mdmark-only-{only}` にし、`caption` か `label` があれば `figcaption` を配置する（`label` は頭の `b`）。
       `lightbox` が `false` のときは `img` に `data-nolightbox` を付ける。
       `opener` が `false` のとき（`render`）は拡大のボタンを付けず `img` だけを配置し、`true` のとき（Storybook）は `lightbox` が `false` でなければ `renderImageOpener` で包む。
       `gif` が `true` のときは `img` に `data-gif` を付ける
     args:
       - name: options
-        type: '{ src: string; alt: string; caption?: string; width?: string; align?: "left" | "center" | "right"; lightbox?: boolean; only?: "light" | "dark"; id?: string; label?: string; opener?: boolean; gif?: boolean }'
+        type: '{ src: string; alt: string; caption?: string; width?: string; fixedWidth?: boolean; maxHeight?: string; align?: "left" | "center" | "right"; lightbox?: boolean; only?: "light" | "dark"; id?: string; label?: string; opener?: boolean; gif?: boolean }'
         required: true
         description: 部品設計の引数と、内部で使用する `opener`（既定 `true`）・`gif`（既定 `false`）
     returns:
@@ -90,6 +90,12 @@ functions:
         condition: 部品設計の `SubFigure`
         mock: なし
         expected: '`figure` が `id="fig-schemes-b"`、`figcaption` が `<b>図 2b</b>暗い配色`'
+      - case: 正常
+        condition: '部品設計の `MaxHeightAttr`（`maxHeight: "40%"`）と、`width: "400px"`・`fixedWidth: true`'
+        expected: '1 つ目の `figure` の `style` が `--mdmark-media-max-height: 40dvh`、2 つ目が `data-fixed-width` と `--mdmark-image-width: 400px` を持つ'
+        mock: なし
+        name: test_render_image_figure_when_max_height
+        summary: 高さの上限と `data-fixed-width` を付ける
     status: planned
 lead: '画像の図と拡大のボタンの HTML を受け持ち、画像の図の外観を変えるときに参照する。'
 tags:
@@ -99,3 +105,9 @@ tags:
   - name: tool:html
   - name: action:描画
   - name: action:拡大
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `renderImageFigure` の `maxHeight` | max-height・高さ | `width`（`--mdmark-image-width`） | 別に新規作成する（意味が幅と高さで違う） |
+    | `renderImageFigure` の `fixedWidth`（`data-fixed-width`） | data-width・幅・固定 | 表の `data-width`（列の幅の範囲） | 別に新規作成する（表の列の幅と意味が違い、名前も重ねない） |

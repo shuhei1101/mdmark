@@ -243,7 +243,7 @@ styles:
         value: '強調した列のセルと色を付けた行のセルの背景を `--mdmark-color-accent-{色}-bg` にし、強調した列の見出しのセルに下端の線、色を付けた行に上下の線（`-text`）を付ける。バッジは背景と文字、`mdmark-color` は文字の色と `font-weight: 700`。`docs/mock/components/table/`・`docs/mock/components/badge/`・`docs/mock/components/color-preset/` の `<style>` から取る'
       - class_name: .mdmark .mdmark-image・.mdmark-image-open・.mdmark-only-*
         target: 画像の図
-        value: '`--mdmark-image-width` を `figure` の幅の上限にし、`data-align` で左・中央・右に配置する。拡大のボタンは枠を持たず、ホバーとフォーカスで右上の `maximize-2` を出す。`mdmark-only-dark` は明るい配色で、`mdmark-only-light` は暗い配色（OS の設定・祖先の class・選んだテーマ）で `display: none`。`docs/mock/components/figure/` の `<style>` から取る'
+        value: '`--mdmark-image-width` を `figure` の幅の上限にし、`img` を `width: auto`・`height: auto`・`max-width: 100%`・`max-height: var(--mdmark-media-max-height, 80dvh)` にして、縦横の比を保って幅と高さの上限の両方に収め、元の大きさより引き延ばさない。`data-fixed-width` の図（`{width=…}` を記載した画像）は `img` の `width` を `var(--mdmark-image-width)` にして元の幅より大きくても指定の幅で出し、高さの上限を超える分は `object-fit: contain` で縦横の比を保つ。表のセル（`td`・`th`）の中とギャラリーの中の画像には `max-height` を適用しない。`data-align` で左・中央・右に配置する。拡大のボタンは枠を持たず、ホバーとフォーカスで右上の `maximize-2` を出す。`mdmark-only-dark` は明るい配色で、`mdmark-only-light` は暗い配色（OS の設定・祖先の class・選んだテーマ）で `display: none`。`docs/mock/components/figure/` の `<style>` から取る'
       - class_name: .mdmark .mdmark-gallery
         target: ギャラリー
         value: '`container-type: inline-size` を持ち、格子を `--mdmark-gallery-cols` 列にする。配置場所の幅が 32rem より狭いときは 2 列まで、20rem より狭いときは 1 列に減らす（`@container`）。画像は切り抜かず縦横比を保つ。`docs/mock/components/figure/` の `<style>` から取る'
@@ -252,7 +252,7 @@ styles:
         value: '`dialog` を画面いっぱいに開き、`::backdrop` を暗くする。帯の送信し・枚数・拡大の操作・閉じるのボタンは図の全画面のボタンと同じ外観にする。`docs/mock/components/media/` の `<style>` から取る'
       - class_name: .mdmark .mdmark-media・.mdmark-media-print
         target: 動画と音声
-        value: '`video` を `--mdmark-image-width` の幅に収め、`audio` は列の幅にする。`mdmark-media-print` は画面では `display: none`。再生のボタン（`.mdmark-media-open`・`.mdmark-media-thumb`・`.mdmark-media-open-caption`・`.mdmark-media-inline-figure`）と再生のダイアログ（`.mdmark-media-modal`。大きさと背面はライトボックスと同じ）の値は `docs/mock/refs/801/assets/media-modal.css`。`docs/mock/components/media/` の `<style>` から取る'
+        value: '再生バーを持つ `video` を `width: auto`・`height: auto`・`max-width: min(100%, var(--mdmark-image-width, 100%))`・`max-height: var(--mdmark-media-max-height, 80dvh)` にして、縦横の比を保って幅の指定と高さの上限の両方に収め、元の大きさより引き延ばさない。`data-fixed-width` の図（`{width=…}` を記載した動画）は `video` の `width` を `var(--mdmark-image-width)` にする（高さの上限を超える分は `video` の既定の `object-fit: contain` で縦横の比を保つ）。`data-media-resized` の図（リサイズハンドルで変えた動画）は `video` を `width: var(--mdmark-image-width)`・`max-height: none` にする。`audio` は列の幅にし、高さの上限を適用しない。`mdmark-media-print` は画面では `display: none`。再生のボタン（`.mdmark-media-open`・`.mdmark-media-thumb`・`.mdmark-media-open-caption`・`.mdmark-media-inline-figure`）と再生のダイアログ（`.mdmark-media-modal`。大きさと背面はライトボックスと同じ）の値は `docs/mock/refs/801/assets/media-modal.css`。`docs/mock/components/media/` の `<style>` から取る'
       - class_name: .mdmark .mdmark-gif・.mdmark-gif-toggle
         target: GIF
         value: '`canvas` を `img` に重ね、`canvas[hidden]` を `display: none` にする。ボタンは画像の右上に配置し、`aria-pressed` で `pause` と `play` のアイコンを出し分ける。`docs/mock/components/media/` の `<style>` から取る'
@@ -261,7 +261,7 @@ styles:
         value: アイコン・タイトル・ドメインと URL を並べる枠。長い URL は折り返す。アイコンは `data-card` と `data-file-kind` ごとに `mask-image` の lucide（`globe`・`file-text`・`file-spreadsheet`・`file-archive`・`file`）で付ける。`docs/mock/components/link-card/` の `<style>` から取る
       - class_name: '@media print（画像と動画）'
         target: 画像・動画・カードの印刷
-        value: 拡大のアイコンと GIF のボタンを隠し、`mdmark-only-light` を出して `mdmark-only-dark` を隠す。`video`・`audio` を隠して `mdmark-media-print` を出す。再生のボタンは枠とアイコンを外してラベルとキャプションを本文の文字で出し（サムネイルは `poster` の画像だけ）、再生のダイアログを隠し、表の行を改ページで割らない（`docs/mock/refs/801/assets/media-modal-print.css`）。カードの後ろにリンク先の URL を出す。色のプリセットは選んだテーマの明るい配色の値で残す
+        value: 拡大のアイコンと GIF のボタンを隠し、`mdmark-only-light` を出して `mdmark-only-dark` を隠す。`video`・`audio` を隠して `mdmark-media-print` を出す。画像と動画の `max-height` を `none` にする。再生のボタンは枠とアイコンを外してラベルとキャプションを本文の文字で出し（サムネイルは `poster` の画像だけ）、再生のダイアログを隠し、表の行を改ページで割らない（`docs/mock/refs/801/assets/media-modal-print.css`）。カードの後ろにリンク先の URL を出す。色のプリセットは選んだテーマの明るい配色の値で残す
       - class_name: .mdmark :is(.mdmark-fn-ref, .mdmark-footnotes)
         target: 脚注の番号・ツールチップ・末尾の一覧
         value: '`docs/mock/refs/311/assets/footnote.css` の `@layer mdmark` の中身と、印刷の `footnote-print.css`（ツールチップと戻るリンクを隠す）。番号の色は `--mdmark-color-footnote-ref`（既定 `var(--mdmark-color-link)`）。ツールチップは、枠線・角丸・背景・高さの上限・スクロールを内側の `.mdmark-fn-tip-frame` に持たせ、`.mdmark-fn-tip` は番号の側の 0.4em の `padding` だけを持つ（モックの透明な線から変えた。用語のツールチップの `.mdmark-term-tip` と `.mdmark-term-tip-frame` も同じ）。狭い画面で余白を上側に移す規則は `:not(.is-open)` に限る'
@@ -403,21 +403,18 @@ styles:
         value: '表の下に `margin-top: 8px`。`.mdmark-table-add-button` は高さ 32px 以上・`--mdmark-color-border` の枠線・角丸 6px・背景 `--mdmark-color-surface`、`:focus-visible` で `--mdmark-color-accent` の 2px の `outline`（`outline-offset: 2px`）。値は `docs/mock/refs/795/assets/mock.css` の `.mock-add-row*`'
       - class_name: .mdmark .mdmark-media-frame・.mdmark-media-resize
         target: 動画のリサイズハンドル
-        value: '入れ物は `position: relative`・`justify-self: stretch`・`padding-block-end: 16px`。ハンドルは入れ物の右下に `position: absolute` で幅と高さ 24px、`cursor: nwse-resize`・`touch-action: none`、`::before` の L 字の 2px の線（18×12、動画の右端に合わせる）は入れ物のホバー・`:focus-visible`・`.is-resizing`・`.is-open` のときだけ `opacity: 1`。値は `docs/mock/refs/805/assets/media-resize.css` の案 D（`data-mock-plan` の属性のセレクタは写さない）'
-      - class_name: .mdmark .mdmark-media-size-menu
-        target: 動画の大きさのメニュー
-        value: 'popover で `position: fixed`・`inset: auto`・`margin: 0`。開いたときは縦に並べ、ボタンは高さ 32px 以上で押せないときは弱めの文字の色。値は `docs/mock/refs/805/assets/media-resize.css`'
+        value: '入れ物は `position: relative`・`justify-self: stretch`・`padding-block-end: 16px`。ハンドルは入れ物の右下に `position: absolute` で幅と高さ 24px、`cursor: nwse-resize`・`touch-action: none`、`::before` の L 字の 2px の線（18×12、動画の右端に合わせる）は入れ物のホバー・`:focus-visible`・`.is-resizing` のときだけ `opacity: 1`。値は `docs/mock/refs/805/assets/media-resize.css` の案 D（`data-mock-plan` の属性のセレクタは写さない）'
       - class_name: '@media print（動画のリサイズハンドル）'
         target: 動画のリサイズハンドルの印刷
-        value: ハンドルと大きさのメニューを隠し、入れ物の `padding-block-end` を 0 にする
-      - class_name: .mdmark .mdmark-table-menu・.mdmark-table-menu-panel・.mdmark-table-submenu・.mdmark-table-move-menu・.mdmark-raw-toggle・.mdmark-th-menu-space
-        target: 表のメニューと列の移動のメニュー・表で表示のボタン
+        value: ハンドルを隠し、入れ物の `padding-block-end` を 0 にする
+      - class_name: .mdmark .mdmark-table-menu・.mdmark-table-menu-panel・.mdmark-table-submenu・.mdmark-raw-toggle・.mdmark-th-menu-space
+        target: 表のメニュー・表で表示のボタン
         value: |-
           表の上のバー（`.mdmark-table-bar`）の規則を削除し、モック `docs/mock/refs/811/assets/table.css` の案 B（`mdmark-811-headmenu`・`mdmark-811-tablemenu`・`mdmark-811-menu`・`mdmark-811-raw-back`）から取る。
 
           表のメニューのボタンは表を囲む要素に `position: absolute` で重ね、見出し行の縦の中央で、表の見えている右端から列の幅のつまみの幅（24px）と 0.125rem だけ左に配置する（見出し行の縦の中央と表の見えている右端は、描く処理が囲む要素の `--mdmark-table-menu-top`・`--mdmark-table-menu-end` に入れる。`z-index` は留めた見出し行より上）。幅・高さとも 24px 以上で、留めた見出し行と同じだけ `translate` で下へずらす（`script` は囲む要素の `--mdmark-sticky-head-shift`、`timeline` は見出し行と同じアニメーション）。`.mdmark-th-menu-space` の `th` はボタンの幅の分の右の余白を取る。
 
-          表のメニューはボタンの下に右端をそろえて開き、テーブル設定のパネルより手前に描く（`z-index: 50`）。ボタンをずらす規則は、`attachStickyRows` が囲む要素に付けた `data-mdmark-sticky-menu` の値で分ける。表のメニュー（中の `.mdmark-table-submenu` を含む）とテーブル設定のパネル（`.mdmark-table-settings`）は `position: fixed` で、描く処理がずらした後のボタンの位置から配置するため、`translate` でずらさずに見出し行を留めている間もボタンの直下に開く。件数と項目の間に線を引き、項目はアイコンと文字の高さ 32px 以上の行にする。`.mdmark-table-submenu` は表のメニューの中の項目の下に字下げして並べる。`.mdmark-table-move-menu` は開いたつまみの行の下に、アイコンと文字の 2 つのボタンを縦に並べる。
+          表のメニューはボタンの下に右端をそろえて開き、テーブル設定のパネルより手前に描く（`z-index: 50`）。ボタンをずらす規則は、`attachStickyRows` が囲む要素に付けた `data-mdmark-sticky-menu` の値で分ける。表のメニュー（中の `.mdmark-table-submenu` を含む）とテーブル設定のパネル（`.mdmark-table-settings`）は `position: fixed` で、描く処理がずらした後のボタンの位置から配置するため、`translate` でずらさずに見出し行を留めている間もボタンの直下に開く。件数と項目の間に線を引き、項目はアイコンと文字の高さ 32px 以上の行にする。`.mdmark-table-submenu` は表のメニューの中の項目の下に字下げして並べる。
 
           `.mdmark-raw-toggle` は `pre.mdmark-raw` の右上に `position: absolute` で重ね、表のメニューのボタンと同じ外観にする。
 
@@ -430,21 +427,18 @@ styles:
       - class_name: .mdmark .mdmark-table[data-tree] .mdmark-tree-toggle・.mdmark-tree-spacer
         target: 表のキーの階層の開閉のボタンと、子を持たない行の空き（#822）
         value: '`flex: none`・`inline-size: 1.25rem`・`block-size: 1.25rem` を `.mdmark-table[data-tree]` の中の開閉のボタンと空きにだけ当てる。ファイルツリーの開閉のボタン（`.mdmark-tree-toggle`）には当てず、`wrap` のツリーで注釈を持つフォルダの名前を 1.25rem の幅に押し込めて 1 文字ずつに折らない'
-      - class_name: .mdmark .map-move・.mdmark-step-menu・.mdmark-lightbox-move
-        target: 移動のボタンと向き・大きさのメニュー
-        value: '移動のボタン（`.map-move`）は図の表示する枠の中に `position: absolute` で配置し、24px 四方で、図のパネルのボタンと同じ面と枠線と影を持ち、`[hidden]` のときは `display: none`。メニュー（`.mdmark-step-menu`）は popover で `position: fixed`・`inset: auto`・`margin: 0`、開いたときはボタンを縦に並べ、ボタンはアイコンと文言で高さ 32px 以上、`disabled` のときは弱めの文字の色（動画の大きさのメニューと同じ）。ライトボックスの移動のボタンはほかの操作のボタンと同じ外観。印刷では隠す。値はモック `docs/mock/refs/820/assets/mock.css` の `.mock820-move`・`.mock820-menu`'
       - class_name: .mdmark .mdmark-media audio
         target: 音声の再生バーの全体
         value: '`audio` に `height`・`max-height` を指定せず、図と入れ物に `overflow: hidden` を当てない。mdmark だけで描いた音声（ストーリー `parts-media--audio`）は 1280px・390px のどちらの幅でも再生バーの全体（高さ 54px）を出し、見切れは MindStella の資料の画面の側にある'
       - class_name: .mdmark-diagram[data-diagram="map"] .map-group-resize
-        target: map のグループの右下の角（大きさのメニューの開き口）
+        target: map のグループの右下の角（ドラッグで大きさを変える角）
         value: '`z-index: 1` で後ろに描く線を押す・指す場所の層（`.map-wire-hits`）より上に重ね、大きさを `max(24px, calc(24px / var(--mdmark-zoom, 1)))` 四方にして、上を通る線や図の倍率によらず 24 CSS px 以上で押せるようにする（axe の `target-size`）'
       - class_name: .mdmark .mdmark-tablist・.mdmark-tablist-wrap・.mdmark-tablist-scroll・.mdmark-tabs[data-wrap]
         target: タブ名の並びの横スクロールと折り返す指定
         value: '並びを折り返さず（`flex-wrap: nowrap`）並びの中で横にスクロールさせ、スクロールバーを出さず、下の線を内側の影で描く。タブは縮めず折り返さない。端のボタンは包みの左右の端に重ね、並びの面の色から透明へのぼかしで下のタブ名と分ける。`data-wrap` のタブ群は並びを折り返し、下の線を罫線に戻してタブの負の余白で重ね、ボタンの幅を並びの幅までにして長いタブ名だけボタンの中で折り返す。値はモック `docs/mock/refs/830/assets/tabs.css`'
       - class_name: mdmark-table
         target: 表のカスタム要素
-        value: '`display: block`（狭い幅で隠す列の判定で要素の `contentRect.width` を測るため。インラインのままだと幅が中身で変わる）'
+        value: '`.mdmark` の入れ子の外（`@layer mdmark` の直下）に `display: block` を配置し、描いた文書の外に配置した要素にも適用する（狭い幅で隠す列の判定で要素の `contentRect.width` を測るため。インラインのままだと幅が中身で変わる）'
       - class_name: .mdmark-table :is(th, td).is-narrow-hidden
         target: 狭い幅で隠した列のセル
         value: '`display: none`'
