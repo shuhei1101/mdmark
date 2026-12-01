@@ -111,6 +111,14 @@ docs:
     new: false
     change: 省いてよい media.max-height を追加しただけで更新前の設定もそのまま合う旨の行を、更新後の Schema のハッシュで配置する
     status: todo
+  - page: schemas/mdmark.config.schema.json
+    new: false
+    change: media に省いてよい max-height（`1%`〜`100%` の整数の %）を追加する
+    status: todo
+  - page: schemas/marks/page.schema.json
+    new: false
+    change: media に省いてよい max-height を追加する
+    status: todo
 scope_out:
   - item: ガイド『HTMLの記載方法』の「操作は全てキーボードでもできる。ドラッグだけの操作にしない」の行の修正
     reason: キーボードでの操作を求める決まりで、ドラッグの代わりのボタン・メニューを求めていない。キー操作は残すので今の決まりと合う
