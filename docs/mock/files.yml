@@ -1516,13 +1516,29 @@ files:
     visibility: internal
     description: '#839 のモックの動き: 配布物が登録した <mdmark-table> を描き、行ごとの指定・行へのフォーカス・行のキーの入力・配列の値の列・入力欄の列をモックだけの要素で重ねる。このモックの動きを変えるときに参照する。'
     tags: [topic:モック, topic:表]
+  - path: refs/866/index.md
+    visibility: internal
+    description: '#866（カスタム要素への指定の追加と浮く部品・留まる部品の背景）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック]
+  - path: refs/866/assets/mock.css
+    visibility: internal
+    description: '#866 のモックの規則: 配布物の CSS の上に、まだ部品に無い状態（コメントの一覧の差し込みと元に戻す行、ボードの 0 件の列・縦の並び・背景のドラッグ）を重ねる。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック, tool:css]
+  - path: refs/866/assets/comment-list-scene.js
+    visibility: internal
+    description: '#866 のモックの動き: 配布物の <mdmark-comment-list> で一覧を描き、行の差し込み・本文の差し替え・アプリの入力欄・元に戻す行・文書を指さないコメントのまとまりをモックだけの要素で重ねる。このモックの動きを変えるときに参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: refs/866/assets/view-scene.js
+    visibility: internal
+    description: '#866 のモックの動き: 配布物の <mdmark-view> でボードを描き、列の並び・0 件の列・切り替えを出さない指定・縦の並び・背景のドラッグをモックだけの要素で重ねる。このモックの動きを変えるときに参照する。'
+    tags: [topic:モック, topic:ビュー]
   - path: components/mdmark-comment-list/index.html
     visibility: internal
-    description: '部品『コメントの一覧』のモック: アプリの画面が文書をまたいだコメントを指定して描くコメントの一覧のカスタム要素の、通常・選択・本文の修正中・空・長い値・狭い幅を並べる。コメントの一覧の見せ方を決めるときに参照する。'
+    description: '部品『コメントの一覧』のモック: アプリの画面が文書をまたいだコメントを指定して描くコメントの一覧のカスタム要素の、通常・選択・本文の修正中・空・長い値・狭い幅と、行の頭と本文の下のアプリの要素の差し込み・アプリの入力欄で受ける修正・元に戻す行・文書を指さないコメントのまとまりの案 A・B を並べる。コメントの一覧の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:コメント]
   - path: components/mdmark-view/index.html
     visibility: internal
-    description: '部品『ビュー』のモック: アプリの画面が <mdmark-view> に指定したカードの中身の描き方と選択中の項目のボード表示を並べる。ビューのカスタム要素のカードの見せ方を決めるときに参照する。'
+    description: '部品『ビュー』のモック: アプリの画面が <mdmark-view> に指定したカードの中身の描き方と選択中の項目のボード表示と、列の並びと 0 件の列の文言・切り替えと絞り込みを出さないボード・狭い幅の縦の並び・背景のドラッグを並べる。ビューのカスタム要素の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:ビュー]
   - path: components/mdmark-map/index.html
     visibility: internal

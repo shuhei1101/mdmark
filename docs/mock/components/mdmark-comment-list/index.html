@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="../../refs/287/assets/scene.css">
   <!-- #839 のカタログの並びと、まだ部品に無い状態の規則 -->
   <link rel="stylesheet" href="../../refs/839/assets/mock.css">
+  <!-- #866 のまだ部品に無い状態の規則 -->
+  <link rel="stylesheet" href="../../refs/866/assets/mock.css">
 </head>
 <body>
   <!-- モック専用の操作列: 明暗の切り替え -->
@@ -60,7 +62,32 @@
     <h2>狭い幅</h2>
     <p class="state-note">幅 390px。操作のボタンはバーの中で折り返す</p>
     <div class="slot-839 narrow" data-scene="selected"></div>
+
+    <h2>行の頭と本文の下にアプリの要素を差し込む（#866）</h2>
+    <p class="state-note">アプリの描画の関数が、行の頭（チェックボックスの後ろ）に反映の状態のバッジを、本文の下に「続きを表示」と「箇所を解除」を描く。2 件目の本文はアプリの本文の関数が 5 行で畳む。差し込んだ要素のボタンを押しても、箇所への移動は通知しない</p>
+    <div class="slot-839" data-scene-866="app-rows"></div>
+
+    <h2>修正をアプリの入力欄で受ける（#866）</h2>
+    <p class="state-note">2 件目の修正のボタンを押した状態。要素は本文の入力欄を開かず、修正のイベントを ID だけで通知する。アプリが本文の下の差し込みに、音声で入力するボタンを持つ自分の入力欄を出す</p>
+    <div class="slot-839" data-scene-866="app-editing"></div>
+
+    <h2>削除した行を元に戻す（#866）</h2>
+    <p class="state-note">アプリが 3 件目を元に戻す行に指定した状態。同じ位置に、本文と選んだ文字の代わりに「削除しました」と「元に戻す」を出す。チェックボックスは持たず、全選択と操作の対象に入らない。「元に戻す」を押すと元に戻すイベントを ID で通知する</p>
+    <div class="slot-839" data-scene-866="removed"></div>
+
+    <h2>文書を指さないコメントのまとまり（#866・案 A / 案 B）</h2>
+    <p class="state-note">文書と選んだ文字を持たないコメント（スレッドへの返信・項目を指さない書き込み）は、引用を出さずに、見出し「文書を指さないコメント」のまとまりに並べる。向けた先（スレッドへの返信など）はアプリが行の頭の差し込みで出す。まとまりを一覧の先頭に置く案 A（推奨）と、末尾に置く案 B</p>
+    <div class="options-866">
+      <figure><figcaption>案 A: 先頭</figcaption><div class="slot-839" data-scene-866="unanchored-first"></div></figure>
+      <figure><figcaption>案 B: 末尾</figcaption><div class="slot-839" data-scene-866="unanchored-last"></div></figure>
+    </div>
+
+    <h2>狭い幅で差し込む（#866）</h2>
+    <p class="state-note">幅 390px。差し込んだ要素は行の中身の幅で折り返す</p>
+    <div class="slot-839 narrow" data-scene-866="app-rows"></div>
   </main>
+  <!-- #866 の場面: 配布物の要素に、まだ部品に無い状態を重ねる -->
+  <script type="module" src="../../refs/866/assets/comment-list-scene.js"></script>
   <script type="module">
     // 明暗: ?scheme=dark でページ全体をダークにする
     const scheme = new URLSearchParams(location.search).get("scheme") === "dark" ? "dark" : "light";

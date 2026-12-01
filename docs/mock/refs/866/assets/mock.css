@@ -1,0 +1,178 @@
+/* #866 のモックだけの規則: 配布物の CSS の上に、まだ部品に無い状態（コメントの一覧の差し込みと元に戻す行・文書を指さないコメントのまとまり、ボードの 0 件の列・縦の並び・背景のドラッグ）を重ねる */
+
+/* ---- コメントの一覧 ---- */
+
+/* 行の中身: 行の頭の差し込み・箇所へ移るボタン・本文の下の差し込みを縦に並べる */
+.mdmark-comment-list-content-866 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* 行の頭の差し込み（アプリの要素） */
+.mdmark-comment-list-lead-866 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+/* 本文の下の差し込み（アプリの要素） */
+.mdmark-comment-list-after-866 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline: 4px;
+}
+
+/* 元に戻す行: チェックボックスの列を空け、文言と「元に戻す」を横に並べる */
+.mdmark-comment-list-item.is-removed-866 {
+  color: var(--mdmark-color-muted);
+}
+.mdmark-comment-list-removed-866 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  grid-column: 2 / -1;
+  min-height: 32px;
+  font-size: 13px;
+
+  button {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: 6px;
+    background: var(--mdmark-color-bg-opaque);
+    color: var(--mdmark-color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+/* ---- アプリが差し込む要素（モックの中のアプリの外観） ---- */
+.app-badge-866 {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--mdmark-color-current-bg);
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+}
+.app-target-866 {
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+}
+.app-warn-866 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+}
+.app-button-866 {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 6px;
+  background: var(--mdmark-color-bg-opaque);
+  color: var(--mdmark-color-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.app-body-866 {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+
+  &.is-clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+  }
+}
+.app-more-866 {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mdmark-color-link);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.app-editor-866 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+
+  textarea {
+    box-sizing: border-box;
+    min-height: 72px;
+    padding: 6px 8px;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: 6px;
+    background: var(--mdmark-color-bg-opaque);
+    color: var(--mdmark-color-text);
+    font: inherit;
+    resize: vertical;
+  }
+  .app-editor-actions-866 {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+}
+
+/* ---- ビューのボード ---- */
+
+/* 項目が 0 件の列の文言 */
+.mdmark-view-column-empty-866 {
+  margin: 0;
+  padding: 0.75rem 0.5rem;
+  border: 1px dashed var(--mdmark-color-border);
+  border-radius: calc(var(--mdmark-radius) - 2px);
+  color: var(--mdmark-color-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* 狭い幅で縦に並べる: 列を縦に 1 列に並べ、ボードの横スクロールをやめる */
+.mdmark-view-board.is-stacked-866 {
+  grid-auto-columns: auto;
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: visible;
+}
+
+/* 背景のドラッグ: カード・ボタンの外で掴める指の形状にする */
+.mdmark-view-board.is-draggable-866 {
+  cursor: grab;
+
+  &.is-dragging-866 {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .mdmark-view-card {
+    cursor: pointer;
+  }
+}
+
+/* 案を横に並べる（狭い幅では縦に並べる） */
+.options-866 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  & > figure {
+    flex: 1 1 360px;
+    margin: 0;
+  }
+  & figcaption {
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+}
