@@ -261,7 +261,7 @@ functions:
         summary: 画像だけの段落を図にし、title をキャプションにする
         condition: '`![グラフ](chart.png "売上の推移"){width=300 align=center}`・`![構成](arch-dark.png#only-dark)` をそれぞれ画像だけの段落に持つ'
         mock: なし
-        expected: '1 つ目が `<figure class="mdmark-figure mdmark-image" data-align="center" style="--mdmark-image-width: 300px">` と `<figcaption class="mdmark-figure-caption">売上の推移</figcaption>`、2 つ目の `figure` が class `mdmark-only-dark` を持ち `src` が `arch-dark.png#only-dark`。どちらも `button` が無い'
+        expected: '1 つ目が `<figure class="mdmark-figure mdmark-image" data-align="center" data-fixed-width style="--mdmark-image-width: 300px">` と `<figcaption class="mdmark-figure-caption">売上の推移</figcaption>`、2 つ目の `figure` が class `mdmark-only-dark` を持ち `src` が `arch-dark.png#only-dark`。どちらも `button` が無い'
       - name: test_build_image_figures_when_media
         case: 正常
         summary: 動画と音声を再生バー付きの図にする
