@@ -68,3 +68,6 @@ scope_out:
   - item: project-index の write_docs で、set に配列の位置（fields[7] など）で要素を渡すと、既存の要素へのキーの追加として書き込まれる
     reason: 今回の要望に含まれない。project-index は要素を置き換える手順をインターフェース定義（IF-6）とガイドに記載済み（shuhei1101/project-index#183）で、今回の事象はその手順でない使い方による。差分は 9d3c2b04 で元に戻した
     plan: none
+  - item: 幅 390px で開いた表の絞り込みのドロワーが画面の高さの 25% を超える（detect_screen_issues の fixed-area-height。ストーリー parts-table--filter-select-open・parts-table--array-values）
+    reason: 画面の固定の領域の高さの検出から逸脱している。#839 の差分より前の parts-table--filter-select-open でも起きており、今回の要望に含まれない（この PR で増えたのは絞り込みの方法のボタンの高さだけ）
+    plan: to_file
