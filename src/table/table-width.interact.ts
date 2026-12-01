@@ -41,6 +41,8 @@ export type ColumnMeasure = {
   em: number;
   /** 見出しのセルの中身（列名とボタン）が収まる外側の幅（px。セルの余白と罫線を含む） */
   head: number;
+  /** 見出しのセルの中身のうち、ピン止めのボタンを除いた中身が収まる外側の幅（px） */
+  headBare: number;
 };
 
 /** 同じ親の要素に配置する計測用の要素のまとまり */
@@ -131,17 +133,20 @@ const probeOf = (content: string | Node | Node[]): HTMLElement => {
   return probe;
 };
 
-/** 見出しのセルの中身（列名とボタン）を折り返さずに配置して幅を測る、計測用の要素。中身が無いセルは行ごとの要素にする */
-const headProbes = (cell: HTMLElement): HTMLElement[] => {
+/** 見出しのセルの中身（列名とボタン）を折り返さずに配置して幅を測る、計測用の要素。中身が無いセルは行ごとの要素にする。ピン止めのボタンは `withPin` のとき出し、そうでなければ除く */
+const headProbes = (cell: HTMLElement, withPin: boolean): HTMLElement[] => {
   const content = cell.querySelector<HTMLElement>(":scope > .mdmark-th");
   if (!content) {
     return linesOf(cell).map(probeOf);
   }
   const probe = content.cloneNode(true) as HTMLElement;
   removeHiddenText(probe);
-  // ピン止めのボタンは、表がはみ出していない間も出したときの幅を含めて測る
   for (const pin of probe.querySelectorAll<HTMLElement>(".mdmark-pin")) {
-    pin.hidden = false;
+    if (withPin) {
+      pin.hidden = false;
+    } else {
+      pin.remove();
+    }
   }
   probe.style.cssText =
     "position:absolute;visibility:hidden;white-space:nowrap;width:max-content";
@@ -269,7 +274,8 @@ export const measureColumns = (
     ];
   });
   const groups = columns.flatMap(({ head, cells }) => [
-    { parent: head, probes: headProbes(head) },
+    { parent: head, probes: headProbes(head, true) },
+    { parent: head, probes: headProbes(head, false) },
     ...cells.flatMap(({ cell, lines, words }) => [
       { parent: cell, probes: lines.map((line) => probeOf(line)) },
       { parent: cell, probes: words.map(probeOf) },
@@ -280,13 +286,14 @@ export const measureColumns = (
   const take = (): number[] => widths[next++] ?? [];
   return columns.map(({ column, headPadding, em, cells }) => {
     const head = headOuterWidth(take(), headPadding);
-    let longest = head;
+    const headBare = headOuterWidth(take(), headPadding);
+    let longest = headBare;
     let longestWord = 0;
     for (const { padding } of cells) {
       longest = Math.max(longest, outerWidth(take(), padding));
       longestWord = Math.max(longestWord, outerWidth(take(), padding));
     }
-    return { column, longest, longestWord, em, head };
+    return { column, longest, longestWord, em, head, headBare };
   });
 };
 
@@ -348,6 +355,8 @@ export const attachAutoColumnWidths = (
   const measures = new Map<number, ColumnMeasure>();
   // 元の列の位置ごとの、見出しの中身が収まる外側の幅（px）。列の最小の幅の下限にする
   const headMins = new Map<number, number>();
+  // 元の列の位置ごとの、ピン止めのボタンを除いた見出しの中身が収まる外側の幅（px）。表がボタン無しで収まるときの最小の幅の下限にする
+  const headBareMins = new Map<number, number>();
   // 元の列の位置ごとに自動で決めた幅（外側の幅。px）。つまみで変えた列は、戻したときのために前の幅を残す
   const assigned = new Map<number, number>();
   let lastWidth: number | undefined;
@@ -368,6 +377,7 @@ export const attachAutoColumnWidths = (
         if (!measures.has(measure.column)) {
           measures.set(measure.column, measure);
           writeHeadWidth(measure.column, measure.head);
+          headBareMins.set(measure.column, measure.headBare);
         }
       }
     }
@@ -383,9 +393,10 @@ export const attachAutoColumnWidths = (
     return Number.isNaN(width) ? head.offsetWidth : width + paddingOf(head);
   };
 
-  /** 列ごとの最小の幅と望む幅を、測った値から決める */
+  /** 列ごとの最小の幅と望む幅を、測った値から決める。`withPin` が偽のときは、見出しの下限をピン止めのボタンを除いた幅にする */
   const boundsOf = (
     columns: ColumnMeasure[],
+    withPin = true,
   ): Array<ColumnBounds & { fixed?: boolean }> =>
     columns.map(({ column, longest, longestWord, em }) => {
       const head = headCells[column];
@@ -403,7 +414,8 @@ export const attachAutoColumnWidths = (
         em,
         longColumnMin,
       });
-      const headMin = headMins.get(column) ?? 0;
+      const headMin =
+        (withPin ? headMins.get(column) : headBareMins.get(column)) ?? 0;
       return {
         ...bound,
         min: Math.max(bound.min, headMin),
@@ -463,6 +475,29 @@ export const attachAutoColumnWidths = (
     writeTotal();
   };
 
+  /** ピン止めのボタンを含む見出しの幅で収まらず、ボタンを除いた幅なら収まるときは、ボタンを除いた幅の境界を返却する（表が収まるとボタンは出ないため）。そのときは描いたボタンを先に隠し、描かれた幅にボタンを数えない */
+  const fittingBounds = (
+    columns: ColumnMeasure[],
+    available: number,
+  ): Array<ColumnBounds & { fixed?: boolean }> => {
+    const withPin = boundsOf(columns);
+    const minTotal = (bounds: ColumnBounds[]): number =>
+      bounds.reduce((sum, bound) => sum + bound.min, 0);
+    if (minTotal(withPin) <= available) {
+      return withPin;
+    }
+    const bare = boundsOf(columns, false);
+    if (minTotal(bare) > available) {
+      return withPin;
+    }
+    for (const head of headCells) {
+      for (const pin of head.querySelectorAll<HTMLElement>(".mdmark-pin")) {
+        pin.hidden = true;
+      }
+    }
+    return bare;
+  };
+
   /** 表示している列を測った値で列の幅を決めて入れる。入れた幅より広く描かれた列（見出しのボタンの幅など）は、描かれた幅を最小の幅にして分け直す */
   const apply = (): void => {
     const visible = scroller.clientWidth;
@@ -470,14 +505,14 @@ export const attachAutoColumnWidths = (
       return;
     }
     const columns = shownMeasures();
-    const bounds = boundsOf(columns);
-    writeContentWidths(columns, bounds);
     const tableStyle = getComputedStyle(table);
     const available =
       visible -
       Number.parseFloat(tableStyle.borderLeftWidth) -
       Number.parseFloat(tableStyle.borderRightWidth) -
       columns.length;
+    const bounds = fittingBounds(columns, available);
+    writeContentWidths(columns, bounds);
     const first = distributeColumnWidths(bounds, available);
     table.setAttribute(AUTO_WIDTH_ATTRIBUTE, "");
     write(columns, bounds, first.widths);
