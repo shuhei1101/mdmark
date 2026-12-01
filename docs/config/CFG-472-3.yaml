@@ -1087,7 +1087,6 @@ settings:
     refs:
       - IF-472-34#constraints[動画と音声]
       - IF-472-35#constraints[ページの設定のマーカー]
-    status: planned
 refs:
   - IF-472-35#
 tags:

@@ -28,7 +28,6 @@ functions:
     side_effects: 図の `style` に `--mdmark-media-ratio` を入れる
     refs:
       - IF-472-35#constraints[動画と画像の高さの上限]
-    status: planned
     unit_tests:
       - name: test_attach_media_ratios
         case: 正常

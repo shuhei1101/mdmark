@@ -295,12 +295,10 @@ constants:
     refs:
       - CFG-472-3#settings[media.width]
       - CFG-472-3#settings[media.max-height]
-    status: planned
   - container: src/config.ts
     name: DEFAULT_MEDIA_MAX_HEIGHT
     refs:
       - CFG-472-3#settings[media.max-height]
-    status: planned
     summary: 設定の `media.max-height` の既定。この値のときは描いた HTML に配置せず、CSS の既定 `80dvh` に任せる
     title: 動画と画像の高さの上限の既定
     value: '"80%"'
