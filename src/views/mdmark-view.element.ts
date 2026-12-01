@@ -20,6 +20,9 @@ export type MdmarkViewItem = {
   values: Record<string, string>;
 };
 
+/** ボードのカードの中身の描き方。返却した `Node` をカードの中に配置し、文字列は文字のまま出す */
+export type MdmarkViewRenderCard = (item: MdmarkViewItem) => Node | string;
+
 /** 項目の押下のイベントの値 */
 export type MdmarkViewItemClickDetail = {
   /** 押した項目の `items[].key` */
@@ -37,6 +40,8 @@ const PROPERTIES = [
   "default",
   "filter",
   "icons",
+  "renderCard",
+  "selected",
 ] as const;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -99,7 +104,15 @@ export class MdmarkViewElement extends BaseElement {
   #default: "board" | "table" | undefined;
   #filter: Record<string, FilterKind> | undefined;
   #icons: Record<string, ViewIconName> | undefined;
+  #renderCard: MdmarkViewRenderCard | undefined;
+  #selected: string | undefined;
   #pending = false;
+  /** 選択中の項目のほかの指定が変わり、描き直しが要るか */
+  #stale = true;
+  /** 描いたときの部品のモジュール（描いていなければ `undefined`） */
+  #module:
+    | Awaited<ReturnType<typeof loadPartModule<"view">>>["module"]
+    | undefined;
   #detach: (() => void) | undefined;
   /** 描画の番号。部品のモジュールを待つ間に次の描画が始まったら、前の描画をやめる */
   #renders = 0;
@@ -111,6 +124,7 @@ export class MdmarkViewElement extends BaseElement {
 
   set columns(value: string[] | undefined) {
     this.#columns = value;
+    this.#stale = true;
     this.scheduleRender();
   }
 
@@ -121,6 +135,7 @@ export class MdmarkViewElement extends BaseElement {
 
   set items(value: MdmarkViewItem[] | undefined) {
     this.#items = value;
+    this.#stale = true;
     this.scheduleRender();
   }
 
@@ -131,6 +146,7 @@ export class MdmarkViewElement extends BaseElement {
 
   set group(value: string | undefined) {
     this.#group = value;
+    this.#stale = true;
     this.scheduleRender();
   }
 
@@ -141,6 +157,7 @@ export class MdmarkViewElement extends BaseElement {
 
   set default(value: "board" | "table" | undefined) {
     this.#default = value;
+    this.#stale = true;
     this.scheduleRender();
   }
 
@@ -151,6 +168,7 @@ export class MdmarkViewElement extends BaseElement {
 
   set filter(value: Record<string, FilterKind> | undefined) {
     this.#filter = value;
+    this.#stale = true;
     this.scheduleRender();
   }
 
@@ -161,6 +179,28 @@ export class MdmarkViewElement extends BaseElement {
 
   set icons(value: Record<string, ViewIconName> | undefined) {
     this.#icons = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** ボードのカードの中身の描き方 */
+  get renderCard(): MdmarkViewRenderCard | undefined {
+    return this.#renderCard;
+  }
+
+  set renderCard(value: MdmarkViewRenderCard | undefined) {
+    this.#renderCard = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** 選択中の項目のキー。代入し直すと、描き直さずに選択中の表示だけを書き換える */
+  get selected(): string | undefined {
+    return this.#selected;
+  }
+
+  set selected(value: string | undefined) {
+    this.#selected = value;
     this.scheduleRender();
   }
 
@@ -173,6 +213,7 @@ export class MdmarkViewElement extends BaseElement {
         (this as Record<string, unknown>)[name] = value;
       }
     }
+    this.#stale = true;
     this.scheduleRender();
   }
 
@@ -180,6 +221,7 @@ export class MdmarkViewElement extends BaseElement {
   disconnectedCallback(): void {
     this.#detach?.();
     this.#detach = undefined;
+    this.#stale = true;
   }
 
   /** 描画を次のマイクロタスクに 1 回だけ予約する */
@@ -196,46 +238,36 @@ export class MdmarkViewElement extends BaseElement {
   /** 指定を確認し、誤りがあれば通知ブロックを、無ければビューの部品のモジュールの `drawView` で描く */
   async renderNow(): Promise<void> {
     this.#pending = false;
+    const items = this.#items;
     if (
       !this.isConnected ||
       this.#columns === undefined ||
-      this.#items === undefined
+      items === undefined
     ) {
+      return;
+    }
+    const issue = this.#check();
+    if (!issue && this.#selectOnly()) {
       return;
     }
     this.#renders += 1;
     const render = this.#renders;
-    const issue = this.#check();
     if (issue) {
-      this.#detach?.();
-      this.#detach = undefined;
-      this.#showNotice(
-        renderNotice({
-          name: issue.name,
-          figure: false,
-          source: "data",
-          reason: issue.reason,
-        }),
-      );
+      this.#showIssue(issue);
       return;
     }
-    let module: Awaited<ReturnType<typeof loadPartModule<"view">>>["module"];
-    try {
-      ({ module } = await loadPartModule("view"));
-    } catch {
-      this.#showNotice(
-        renderNotice({ name: "view", figure: false, source: "part" }),
-      );
-      return;
-    }
-    if (render !== this.#renders || !this.isConnected) {
+    const module = await this.#loadViewModule();
+    if (!module || !this.#isCurrent(render)) {
       return;
     }
     const state = this.#captureState();
     this.#detach?.();
-    const items = this.#items;
+    this.#module = module;
+    this.#stale = false;
     this.#detach = module.drawView(this, this.#options(items), {
       keys: items.map((item) => item.key),
+      renderCard: this.#renderCard,
+      selected: this.#selected,
       onItemClick: (key) => {
         this.dispatchEvent(
           new CustomEvent<MdmarkViewItemClickDetail>("mdmark-item-click", {
@@ -249,11 +281,66 @@ export class MdmarkViewElement extends BaseElement {
     this.#restoreState(state);
   }
 
+  /** 描画の番号 `render` が最後の描画で、要素が文書の中にあるか */
+  #isCurrent(render: number): boolean {
+    return render === this.#renders && this.isConnected;
+  }
+
+  /** 選択中の項目のほかの指定が変わっていなければ、描き直さずに選択中の項目だけを切り替え、切り替えたかを返却する */
+  #selectOnly(): boolean {
+    if (this.#stale || !this.#module || !this.#detach) {
+      return false;
+    }
+    this.#module.selectViewItem(this, this.#selected);
+    return true;
+  }
+
+  /** 描いていたビューを外し、指定の誤りの通知ブロックを描く */
+  #showIssue(issue: ViewIssue): void {
+    this.#detach?.();
+    this.#detach = undefined;
+    this.#stale = true;
+    this.#showNotice(
+      renderNotice({
+        name: issue.name,
+        figure: false,
+        source: "data",
+        reason: issue.reason,
+      }),
+    );
+  }
+
+  /** ビューの部品のモジュールを読み込む。読み込めなければ通知ブロックを描いて `undefined` を返却する */
+  async #loadViewModule(): Promise<
+    Awaited<ReturnType<typeof loadPartModule<"view">>>["module"] | undefined
+  > {
+    try {
+      return (await loadPartModule("view")).module;
+    } catch {
+      this.#showNotice(
+        renderNotice({ name: "view", figure: false, source: "part" }),
+      );
+      return undefined;
+    }
+  }
+
   /** 指定を確認し、最初の誤りを返却する */
   #check(): ViewIssue | undefined {
     const itemsIssue = checkItems(this.#items);
     if (itemsIssue) {
       return itemsIssue;
+    }
+    if (
+      this.#renderCard !== undefined &&
+      typeof this.#renderCard !== "function"
+    ) {
+      return { name: "renderCard", reason: "は関数で指定してください。" };
+    }
+    if (this.#selected !== undefined && typeof this.#selected !== "string") {
+      return {
+        name: "selected",
+        reason: "は項目のキーの文字列で指定してください。",
+      };
     }
     try {
       checkViewOptions(this, this.#options(this.#items ?? []));

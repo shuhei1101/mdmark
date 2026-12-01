@@ -24,7 +24,7 @@
 | [拡張を登録する](#拡張を登録する) | `registerExtension(extension)` | 利用側が自分のマーカーと、そのマーカーを描くモジュールの読み込み方を登録する |
 | [ビューを描く](#ビューを描く) | `mountView(el, opts)` | 列名と項目の値から、要素の中にボード表示と表形式のビューを描く |
 | [表をカスタム要素で描く](#表をカスタム要素で描く) | `<mdmark-table>` | 列の定義と行のデータから表を描き、行の押下・セルの編集・行の追加を要素のイベントで通知する |
-| [部品をカスタム要素で描く](#部品をカスタム要素で描く) | `<mdmark-view>`・`<mdmark-comments>`・`<mdmark-graph>`・`<mdmark-param-graph>`・`<mdmark-map>` | ビュー・コメント・グラフ・操作できる部品・map の図を描き、操作を要素のイベントで通知する |
+| [部品をカスタム要素で描く](#部品をカスタム要素で描く) | `<mdmark-view>`・`<mdmark-comments>`・`<mdmark-comment-list>`・`<mdmark-graph>`・`<mdmark-param-graph>`・`<mdmark-map>` | ビュー・コメント・コメントの一覧・グラフ・操作できる部品・map の図を描き、操作を要素のイベントで通知する |
 | [コメントを付ける](#コメントを付ける) | `mountComments(el, opts)` | 利用側の要素の中の選んだ箇所に、コメントを付けられるようにする |
 | [部品のモジュールを指定する](#部品のモジュールを指定する) | `setPartModuleLoader(name, loader)` | map・ビュー・コメントの部品と mermaid のモジュールを返却する関数を指定し、配布物の隣や `mermaid.url` から読み込まずにその関数で読み込ませる |
 | [テーマの CSS 変数](#テーマの-css-変数) | `--mdmark-*` | 外観の値を持つ変数。利用側が上書きする |
@@ -928,16 +928,26 @@ table.features = { count: {}, add: {} };
 | `columns[].title` | `string` | ✓ | 列名。列の定義の中で重ならない |
 | `columns[].pinned` | `boolean` |  | 描いた直後にピン止めする |
 | `columns[].hidden` | `boolean` |  | 描いた直後に列を隠す。先頭の列には指定できない |
-| `columns[].filter` | `{ type?: "select" \| "text" \| "date" }` |  | 絞り込みを付ける |
+| `columns[].filter` | `{ type?: "select" \| "text" \| "date"; match?: "any" \| "all" }` |  | 絞り込みを付ける。`match` は値が文字列の配列の列の描いた直後の絞り込みの方法（既定は `any`） |
 | `columns[].width` | `{ mode?: "auto" \| "wrap" \| "nowrap"; min?: number; max?: number }` |  | 列の幅 |
 | `columns[].editable` | `boolean` |  | セルを押すと入力欄で編集を始める |
 | `columns[].render` | `(value, row) => Node \| string` |  | セルの中身の描き方 |
 | `rows` | `MdmarkTableRow[]` | ✓ | 行のデータ |
 | `rows[].key` | `string` | ✓ | 行のキー。行のデータの中で重ならない |
-| `rows[].values` | `Record<string, string \| number \| null>` | ✓ | 列のキーごとの値 |
+| `rows[].values` | `Record<string, string \| number \| null \| string[]>` | ✓ | 列のキーごとの値。文字列の配列はチップで並べる |
+| `rows[].editable` | `boolean` |  | `false` の行は編集を始めない。既定は `true` |
+| `rows[].className` | `string` |  | 行の `tr` に付ける class |
+| `rows[].cellClassNames` | `Record<string, string>` |  | 列のキーごとのセルの `td` に付ける class |
 | `features` | `MdmarkTableFeatures` |  | 表の機能。キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`。値は `{}` か `{ enabled: false }` |
+| `features.add.keyTitle` | `string` |  | 指定すると、`行追加` で行のキーと値の入力行を開く。行のキーの入力欄のラベルにする |
+| `features.add.validateKey` | `(key: string, values: Record<string, string>) => string \| null` |  | 入力した行のキーの検査。文字列を返却すると誤りとして出し、`null` で確定する |
+| `state` | `MdmarkTableState` |  | 表の状態（`sort`・`filters`・`pinned`・`hidden`・`order`・`widths`）。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する |
 
 <!-- /table -->
+
+| メソッド | 引数 | 説明 |
+| --- | --- | --- |
+| `focusRow(key)` | `key: string` | その行を画面に入るまでスクロールし、行へフォーカスを移す。無いキーと絞り込みで隠れた行は何もしない |
 
 ### レスポンス
 
@@ -948,9 +958,10 @@ table.features = { count: {}, add: {} };
 | --- | --- | --- |
 | `mdmark-row-click` | `{ key }` | 行を押した |
 | `mdmark-cell-edit` | `{ key, column, oldValue, value }` | セルの編集を確定した。`cancelable` で、`preventDefault()` するとセルを前の値に戻す |
-| `mdmark-row-add` | `{}` | `行追加` のボタンを押した |
+| `mdmark-row-add` | `{}`（`features.add.keyTitle` を持つ表は `{ key, values }`） | 行の追加を求めた。`cancelable` で、`preventDefault()` すると行のキーの入力行を閉じずに残す |
+| `mdmark-table-state` | `MdmarkTableState` | 利用者の操作で表の状態が変わった。`state` の代入と `columns`・`rows`・`features` の代入では送信しない |
 
-型 `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`・`MdmarkTableFeatures`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail` は `dist/index.d.ts` から公開し、`HTMLElementTagNameMap` と `HTMLElementEventMap` に加える。
+型 `MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableValue`・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail` は `dist/index.d.ts` から公開し、`HTMLElementTagNameMap` と `HTMLElementEventMap` に加える。
 
 ### エラー
 
@@ -985,14 +996,20 @@ map.options = { title: "全体の構成" };
 | `<mdmark-view>` | `default` | `"board" \| "table"` |  | `mountView` の `opts.default` と同じ |
 | `<mdmark-view>` | `filter` | `Record<string, "select" \| "text" \| "date">` |  | `mountView` の `opts.filter` と同じ |
 | `<mdmark-view>` | `icons` | `Record<string, string>` |  | `mountView` の `opts.icons` と同じ |
+| `<mdmark-view>` | `renderCard` | `(item: MdmarkViewItem) => Node \| string` |  | ボードのカードの中身の描き方 |
+| `<mdmark-view>` | `selected` | `string` |  | 選択中の項目の `items[].key` |
 | `<mdmark-comments>` | `comments` | `MdmarkComment[]` | ✓ | 付いたコメント。`id` は重ならない |
 | `<mdmark-comments>` | `editable` | `boolean` |  | 吹き出しに「編集」を出す。既定は `false` |
 | `<mdmark-comments>` | `removable` | `boolean` |  | 吹き出しに「削除」を出す。既定は `false` |
+| `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない |
+| `<mdmark-comment-list>` | `selected` | `string[]` |  | 選択中のコメントの `id`。読み取ると今の選択を返却する |
+| `<mdmark-comment-list>` | `actions` | `MdmarkCommentListAction[]` |  | 選んだコメントへの操作。`key`（重ならない）と `label` を持つ |
+| `<mdmark-comment-list>` | `emptyText` | `string` |  | コメントが 0 件のときの文言。既定は `コメントはありません。` |
 | `<mdmark-graph>` | `definition` | `object` | ✓ | `chart` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-param-graph>` | `definition` | `object` | ✓ | `param` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-map>` | `source` | `string` | ✓ | Mermaid。map の範囲で描ける種類 |
 | `<mdmark-map>` | `data` | `object` |  | 補足。map の範囲の `map-data` と同じキー |
-| `<mdmark-map>` | `options` | `{ title?: string; focus?: string }` |  | map の設定 |
+| `<mdmark-map>` | `options` | `{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; unsupported?: "notice" \| "mermaid" }` |  | map の設定。`before` は差分を出す変更前の Mermaid、`raw` は Raw の切り替えのボタン、`wheelZoom` はホイールでの拡大・縮小、`unsupported` は map が描かない種類の図の表示 |
 
 <!-- /table -->
 
@@ -1008,10 +1025,15 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comments>` | `mdmark-comment-save` | `{ quote, prefix, suffix, body }` | コメントを保存した。`id` はアプリが振る |
 | `<mdmark-comments>` | `mdmark-comment-edit` | `{ id, body }` | コメントの本文の編集を確定した |
 | `<mdmark-comments>` | `mdmark-comment-remove` | `{ id }` | コメントの削除を確定した |
+| `<mdmark-comment-list>` | `mdmark-comments-select` | `{ ids }` | 選択が変わった |
+| `<mdmark-comment-list>` | `mdmark-comments-action` | `{ action, ids }` | 選んだコメントへの操作を押した |
+| `<mdmark-comment-list>` | `mdmark-comment-locate` | `{ id }` | コメントの中身を押した |
+| `<mdmark-comment-list>` | `mdmark-comment-edit` | `{ id, body }` | 本文の修正を保存した。`cancelable` で、`preventDefault()` すると修正前の本文に戻す |
+| `<mdmark-comment-list>` | `mdmark-comment-delete` | `{ id }` | 削除を押した |
 | `<mdmark-param-graph>` | `mdmark-param-change` | `{ key, value }` | スライダーの値を変えた |
 | `<mdmark-map>` | `mdmark-node-click` | `{ id }` | ノードを押した |
 
-型 `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkGraphElement`・`MdmarkParamGraphElement`・`MdmarkParamChangeDetail`・`MdmarkMapElement`・`MdmarkNodeClickDetail` は `dist/index.d.ts` から公開し、`HTMLElementTagNameMap` と `HTMLElementEventMap` に加える。
+型 `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`・`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkGraphElement`・`MdmarkParamGraphElement`・`MdmarkParamChangeDetail`・`MdmarkMapElement`・`MdmarkNodeClickDetail` は `dist/index.d.ts` から公開し、`HTMLElementTagNameMap` と `HTMLElementEventMap` に加える。
 
 ### エラー
 
@@ -1019,7 +1041,7 @@ map.options = { title: "全体の構成" };
 
 | 起きたこと | 動き |
 | --- | --- |
-| `<mdmark-view>`・`<mdmark-map>` の指定に誤りがある | 要素の中に通知ブロック（ビューは `この箇所を表示できません`、map の図は `この図を表示できません`）を出し、本文に最初に見つけた誤りの指定の名前と修正方法を出す |
+| `<mdmark-view>`・`<mdmark-comment-list>`・`<mdmark-map>` の指定に誤りがある | 要素の中に通知ブロック（ビューとコメントの一覧は `この箇所を表示できません`、map の図は `この図を表示できません`）を出し、本文に最初に見つけた誤りの指定の名前と修正方法を出す |
 | `<mdmark-comments>` の指定に誤りがある | 要素の中の本文を残し、先頭にタイトル `この箇所を表示できません` の通知ブロックを配置する。コメントの操作は付けない |
 | `<mdmark-graph>`・`<mdmark-param-graph>` の定義が構造の確認に通らない | 要素の中にタイトル `この図を表示できません` の通知ブロックを出す |
 | 部品のモジュールを読み込めない | 文書の同じ記法と同じ読み込めない旨の通知ブロックを出す |

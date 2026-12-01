@@ -9,7 +9,7 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: 部品設計『表』の HTML を返却する
+    summary: 部品設計『表』の HTML を返却する。`rowClasses`・`cellClasses`・`lockedRows`・`selectedRow`・`addInput`・`arrayColumns`・`filters[].match`・`filterValues[].match` は部品設計の引数のとおり。`addInput` があるときは `renderAddRow` の代わりに `renderAddInput` を配置し、`arrayColumns` は囲む要素の `data-array-columns` に空白で結んで写す
     description: |-
       | 呼び出し元 | 使い方 |
       | --- | --- |
@@ -186,6 +186,24 @@ functions:
         condition: 部品設計の `Tree` に `features` の `count` を加えたもの
         mock: なし
         expected: '`mdmark-table-bar` が無く、`button.mdmark-table-menu` の `aria-label` とメニューの件数が補った行を除いた行の数で、最後の列の `th` が `mdmark-th-menu-space` を持つ'
+      - name: test_render_table_when_row_options
+        case: 正常
+        summary: 行とセルの class・編集できない行・選択中の行を描く
+        condition: 部品設計の状態 RowOptions と RowSelected の引数
+        mock: なし
+        expected: 3 行目の `tr` が class `is-withdrawn`、4 行目の 3 列目の `td` が class `is-dirty`、2 行目の 3 列目の `td` が `mdmark-cell-editable` を持たず、RowSelected の 2 行目の `tr` だけが `aria-selected="true"`
+      - name: test_render_table_when_array_columns
+        case: 正常
+        summary: 配列の値の列を囲む要素に写し、ドロワーに絞り込みの方法を出す
+        condition: 部品設計の状態 ArrayValues の引数
+        mock: なし
+        expected: 囲む要素の `data-array-columns` が `4`、タグのドロワーに `renderFilterMatch` の HTML があり「全てを含む」が `aria-pressed="true"`、候補が `設計`・`表`・`図`
+      - name: test_render_table_when_add_input
+        case: 正常
+        summary: 行の追加の入力行を開いた表は行追加のボタンを出さない
+        condition: 部品設計の状態 AddInput の引数
+        mock: なし
+        expected: '`div.mdmark-table-add-input` があり、`button.mdmark-table-add-button` が無い'
   - name: renderCheckCell
     title: 真偽値のセルの中身を描く
     container: src/table/table.part.ts
@@ -631,6 +649,59 @@ functions:
     returns:
       type: string
       description: 入力欄のスクリーンリーダー向けの名前
+  - name: renderAddInput
+    title: 行の追加の入力行を描く
+    container: src/table/table.part.ts
+    kind: 関数
+    scope: public
+    summary: 部品設計『表』の `addInput` の入力行（`div.mdmark-table-add-input`）の HTML を返却する
+    args:
+      - name: input
+        type: '{ id: string; keyTitle: string; key: string; fields: Array<{ label: string; value: string }>; error: string }'
+        required: true
+        description: 部品設計の `addInput`
+    returns:
+      type: string
+      description: '`<div class="mdmark-table-add-input" role="group" aria-label="行を追加する">` の中に、行のキーの `label`（`input.mdmark-table-add-key`、誤りがあれば `aria-invalid`・`aria-describedby` と `span.mdmark-table-add-error#{id}-error`）・`fields` ごとの `label`（`input` の `data-field` に位置）・「キャンセル」（`data-add-action="cancel"`）「追加」（`data-add-action="submit"`）のボタンを並べた HTML。ラベル・値・誤りはエスケープする'
+    unit_tests:
+      - name: test_render_add_input
+        case: 正常
+        summary: 誤りが無いときは誤りの要素と aria-invalid を持たない
+        condition: 部品設計の状態 AddInput の `addInput`
+        mock: なし
+        expected: 見えるラベルが `行のキー`・`タイトル`・`状態`・`担当`・`更新日` の順で、行のキーの値が `t-6`。`aria-invalid` と `span.mdmark-table-add-error` が無い
+      - name: test_render_add_input_when_error
+        case: 異常
+        summary: 誤りを行のキーの入力欄の下に出し、入力欄から指す
+        condition: 部品設計の状態 AddInputDuplicateKey の `addInput`（誤りに `<b>` を含める）
+        mock: なし
+        expected: 行のキーの入力欄が `aria-invalid="true"`・`aria-describedby="story-add-error"` を持ち、`#story-add-error` の文字が誤りの文言で `b` 要素が無い
+    refs:
+      - CMP-472-61#args[addInput]
+      - IF-793-1#constraints[行のキーの入力]
+  - name: renderFilterMatch
+    title: 絞り込みの方法の切り替えを描く
+    container: src/table/table.part.ts
+    kind: 関数
+    scope: internal
+    summary: 配列の値の列の絞り込みのドロワーの候補の上に配置する「どれかを含む」「全てを含む」のボタンの組（`div.mdmark-filter-match`）の HTML を返却する
+    args:
+      - name: options
+        type: '{ label: string; match: "any" | "all" }'
+        required: true
+        description: 列名（`aria-label` の `{列名}の絞り込みの方法`）と押した方法
+    returns:
+      type: string
+      description: '`role="group"` の中に `data-match` が `any`・`all` の 2 つの `button`（押した方が `aria-pressed="true"`、高さ 32px 以上）を並べた HTML'
+    unit_tests:
+      - name: test_render_filter_match
+        case: 正常
+        summary: 押した方法のボタンだけが押した状態
+        condition: '`label` が `タグ`、`match` が `all`'
+        mock: なし
+        expected: '`aria-label` が `タグの絞り込みの方法`、`data-match="all"` のボタンだけが `aria-pressed="true"`'
+    refs:
+      - CMP-472-61#args[filters[].match]
 lead: '表・表の上のバー・集計の行・コピーのパネル・畳んだ列の HTML を受け持ち、表の部品の外観を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -639,3 +710,10 @@ tags:
   - name: tool:html
   - name: action:描画
   - name: action:コピー
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `renderAddInput` | 入力行・入力欄・追加 | `renderCellEditor`・`renderAddRow` | 別に新規作成する。`renderCellEditor` はセル 1 つの入力欄と案内で、ラベル・誤りの文言・複数の入力欄を持たない。`renderAddRow` はそのまま使用し、入力行を開いている間だけ出さない |
+    | `renderFilterMatch` | 切り替え・aria-pressed・ボタンの組 | `renderViewSwitch`（`view.part.ts`） | 別に新規作成する。表の部品からビューの部品を参照すると依存の向きが逆になる。ボタンの中身（アイコンの有無）も違う |
+    | `matchesArrayFilter`（export）・`cellFilterValues`・`addRowArea`（内部の関数） | match・候補・絞り込み・行追加 | `matchesFilter`（`table.logic.ts`）・候補の集め方・`renderAddRow` | 別に新規作成する。`matchesFilter` は 1 つの値と候補を比べ、値の配列の「どれかを含む」「全てを含む」を持たない。`matchesArrayFilter` は描いた HTML と `table.interact.ts` の両方の判定で使用するため export する。候補の集め方と行追加の場所は、配列の値の列を値ごとに分ける・`addInput` で出し分ける分だけ関数に分ける |

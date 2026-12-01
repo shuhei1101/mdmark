@@ -1,0 +1,143 @@
+id: CMP-834-1
+visibility: internal
+title: コメントの一覧
+implementation: src/comments/comment-list.part.ts#renderCommentList
+story: Parts/CommentList
+lead: 文書をまたいで溜めたコメントを文書ごとのまとまりに並べ、選択のチェックボックス・箇所へ移るボタン・修正と削除のボタンと、選んだコメントへの操作のバーを出す一覧。HTML 文字列を返却し、選択・修正・イベントの送信は `<mdmark-comment-list>` が付ける。
+args:
+  - name: comments
+    type: オブジェクトの配列
+    required: true
+    description: コメント（`{ id, docId, docTitle, quote, body, createdAt, createdAtText }`。`createdAt` は ISO 8601 の日時で `time` の `datetime` に入れ、`createdAtText` は `<mdmark-comment-list>` が `createdAt` を `Intl.DateTimeFormat` で利用者の言語の書式にした文字で `time` の中に出す）。`docId` ごとに最初に出た順でまとめ、まとまりの中は配列の順に並べる。文字として出し、HTML として解釈しない。空なら `emptyText` だけを出す
+  - name: selected
+    type: 配列
+    required: false
+    default: '`[]`'
+    description: 選択中のコメントの `id`。そのコメントのチェックボックスを `checked`、`li` に `is-selected` を付けて面を `--mdmark-color-accent-blue-bg` にする。バーに `{件数} 件選択中` を出し、一部だけのときは「すべて選択」を `data-indeterminate`（`mount` が `indeterminate` にする）、全てのときは `checked` にする
+  - name: actions
+    type: オブジェクトの配列
+    required: false
+    default: '`[]`（操作のボタンを出さない）'
+    description: 選んだコメントへの操作（`{ key, label }`）。バーの右端に配列の順で `data-action` に `key` を持つボタン（高さ 32px 以上）を並べ、最後のボタンを塗りのボタンにする。選択が 0 件のときは `disabled`。`label` は文字として出す
+  - name: editing
+    type: オブジェクト
+    required: false
+    default: なし（修正していない）
+    description: 修正しているコメント（`{ id, value }`）。そのコメントの本文・作成日時・修正と削除のボタンを、`value` を入れた `textarea`（`aria-label="本文を修正する"`、文字の大きさ 16px）と「キャンセル」「保存」のボタンに置き換える。選んだ文字はそのまま出す
+  - name: emptyText
+    type: 文字列
+    required: false
+    default: '`コメントはありません。`'
+    description: '`comments` が空のときに出す文言。文字として出し、バーとチェックボックスは出さない'
+  - name: id
+    type: 文字列
+    required: true
+    description: 一覧の要素の `id` の頭。件数の要素（`{id}-count`）と操作のボタンの `aria-describedby` に使用する。描くごとにページの中で一意にする
+events:
+  - name: 選択を切り替える
+    when: コメントのチェックボックスか「すべて選択」を押す
+    value: チェックボックスの `data-id`（「すべて選択」は `data-select-all`）
+    description: '`<mdmark-comment-list>` が `selected` を入れて描き直し、`mdmark-comments-select` を送信する。一部だけ選んだときの「すべて選択」は全てを選び、全て選んだときは全ての選択を解除する'
+  - name: 操作を押す
+    when: バーの操作のボタンを押す
+    value: ボタンの `data-action`
+    description: '`<mdmark-comment-list>` が `mdmark-comments-action` を送信する。選択は変えない'
+  - name: 箇所へ移る
+    when: コメントの中身のボタンを押すか、フォーカスして Enter・Space を押す
+    value: ボタンの `data-id`
+    description: '`<mdmark-comment-list>` が `mdmark-comment-locate` を送信する。チェックボックス・修正・削除のボタンでは送信しない'
+  - name: 修正を始める
+    when: 修正のアイコンのボタンを押す
+    value: ボタンの `data-id`
+    description: '`<mdmark-comment-list>` が `editing` を入れて描き直し、`textarea` へフォーカスを移す。ほかのコメントを修正しているときはその修正を取り消す'
+  - name: 修正を保存する
+    when: 「保存」を押す
+    value: '`textarea` の値'
+    description: 値が変わったときだけ `<mdmark-comment-list>` が `mdmark-comment-edit` を送信し、取り消されなければ保存した本文で、取り消されたら修正前の本文で `editing` を除いて描き直す
+  - name: 修正を取り消す
+    when: 「キャンセル」を押すか、`textarea` で Esc を押す
+    value: なし
+    description: '`<mdmark-comment-list>` が送信せずに `editing` を除いて描き直し、修正のボタンへフォーカスを戻す'
+  - name: 削除を押す
+    when: 削除のアイコンのボタンを押す
+    value: ボタンの `data-id`
+    description: '`<mdmark-comment-list>` が確認を挟まずに `mdmark-comment-delete` を送信する。一覧は変えない'
+states:
+  - name: Default
+    description: 2 つの文書の 3 件。導入の手順（2 件）・設定（1 件）の順にまとまり、バーに `0 件選択中` と押せない「コピー」「Issue 起票」がある。1 件目の本文の `<b>3</b>` は文字のまま出ている
+    args:
+      - name: comments
+        value: '[{"id":"c-1","docId":"guide-install","docTitle":"導入の手順","quote":"導入の手順","body":"手順の数を <b>3</b> にする","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"},{"id":"c-2","docId":"guide-install","docTitle":"導入の手順","quote":"配布物を読み込む","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:20:00+09:00","createdAtText":"2026/11/28 10:20"},{"id":"c-3","docId":"settings","docTitle":"設定","quote":"features","body":"既定の値を表にする","createdAt":"2026-11-28T11:02:00+09:00","createdAtText":"2026/11/28 11:02"}]'
+      - name: actions
+        value: '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]'
+      - name: id
+        value: story-comment-list
+  - name: Selected
+    description: 1 件目と 3 件目を選んだ。チェックボックスと面の色で選択を示し、「すべて選択」が途中の状態、バーが `2 件選択中` で操作のボタンを押せる
+    args:
+      - name: comments
+        value: '[{"id":"c-1","docId":"guide-install","docTitle":"導入の手順","quote":"導入の手順","body":"手順の数を <b>3</b> にする","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"},{"id":"c-2","docId":"guide-install","docTitle":"導入の手順","quote":"配布物を読み込む","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:20:00+09:00","createdAtText":"2026/11/28 10:20"},{"id":"c-3","docId":"settings","docTitle":"設定","quote":"features","body":"既定の値を表にする","createdAt":"2026-11-28T11:02:00+09:00","createdAtText":"2026/11/28 11:02"}]'
+      - name: actions
+        value: '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]'
+      - name: selected
+        value: '["c-1","c-3"]'
+      - name: id
+        value: story-comment-list
+  - name: Editing
+    description: 2 件目を修正している。本文が値を入れた `textarea` と「キャンセル」「保存」になり、選んだ文字は残っている
+    args:
+      - name: comments
+        value: '[{"id":"c-1","docId":"guide-install","docTitle":"導入の手順","quote":"導入の手順","body":"手順の数を <b>3</b> にする","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"},{"id":"c-2","docId":"guide-install","docTitle":"導入の手順","quote":"配布物を読み込む","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:20:00+09:00","createdAtText":"2026/11/28 10:20"},{"id":"c-3","docId":"settings","docTitle":"設定","quote":"features","body":"既定の値を表にする","createdAt":"2026-11-28T11:02:00+09:00","createdAtText":"2026/11/28 11:02"}]'
+      - name: actions
+        value: '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]'
+      - name: editing
+        value: '{"id":"c-2","value":"バージョンを固定した URL の例を追加する"}'
+      - name: id
+        value: story-comment-list
+  - name: Empty
+    description: コメントが 0 件。文字 `コメントはありません。` だけがあり、バーとチェックボックスは無い
+    args:
+      - name: comments
+        value: '[]'
+      - name: id
+        value: story-comment-list
+  - name: LongValues
+    description: 100 文字の文書のタイトル・選んだ文字と、切れ目の無い 120 文字の URL を含む本文。幅 390px でも全て要素の幅で折り返し、横のスクロールが出ず、操作のボタンはバーの中で折り返す
+    args:
+      - name: comments
+        value: '[{"id":"c-9","docId":"guide-table-element","docTitle":"表をカスタム要素で使用する（列の定義・行のデータ・行の単位の指定・状態のイベントとプロパティ・配列の値の列）","quote":"列の幅を指定しない列は、render が返却した入力欄・選択欄の中身が収まる幅を見積もる","body":"参考: https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@0/dist/index.js?cache-bust=20261128T110200Z-abcdefghijklmnopqrstuvwxyz","createdAt":"2026-11-28T12:40:00+09:00","createdAtText":"2026/11/28 12:40"}]'
+      - name: actions
+        value: '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]'
+      - name: selected
+        value: '["c-9"]'
+      - name: id
+        value: story-comment-list
+    notes:
+      定義: ストーリーは幅 800px と 390px の 2 つの幅で描く
+uses:
+  - component: CMP-472-8#
+    how: 修正（`pencil`）・削除（`trash-2`）のアイコンのボタンの中身。ボタンは 28px 四方で、ツールチップ（`title`）と `aria-label` に `修正`・`削除` を持つ
+accessibility:
+  - 文書ごとのまとまりは `role="group"` と文書のタイトルの `aria-label` を持ち、見出しは `h3`、コメントは `ul` の `li` にする
+  - コメントのチェックボックスは `aria-label="{選んだ文字} のコメントを選ぶ"`、「すべて選択」は `aria-label="すべて選択"` を持ち、押せる大きさを 24px 四方以上にする
+  - 箇所へ移るボタンは `aria-label="{選んだ文字} のコメントの箇所へ移る"` を持ち、フォーカスしたときに `--mdmark-color-accent` のフォーカスの枠線を出す
+  - 選択の件数は `aria-live="polite"` で読み上げ、`disabled` の操作のボタンは `aria-describedby` で件数を指して押せない理由を伝える
+  - 選んだコメントはチェックボックスと面の色で示し、色だけに頼らない
+refs:
+  - IF-834-1#constraints[一覧の構造]
+  - IF-834-1#constraints[選択]
+  - IF-834-1#constraints[選んだコメントへの操作]
+  - IF-834-1#constraints[本文の修正]
+  - DATA-834-1#
+notes:
+  HTML: '`<div class="mdmark-comment-list"><div class="mdmark-comment-list-bar"><label class="mdmark-comment-list-check"><input type="checkbox" data-select-all aria-label="すべて選択"></label><span class="mdmark-comment-list-count" id="{id}-count" aria-live="polite">{件数} 件選択中</span><div class="mdmark-comment-list-actions"><button type="button" data-action="{key}" aria-describedby="{id}-count">{label}</button></div></div><div class="mdmark-comment-list-doc" role="group" aria-label="{docTitle}"><h3 class="mdmark-comment-list-doc-head">{docTitle}<span class="mdmark-comment-list-doc-count">{件数} 件</span></h3><ul class="mdmark-comment-list-items"><li class="mdmark-comment-list-item"><label class="mdmark-comment-list-check"><input type="checkbox" data-id="{id}" aria-label="{quote} のコメントを選ぶ"></label><button type="button" class="mdmark-comment-list-main" data-id="{id}" aria-label="{quote} のコメントの箇所へ移る"><span class="mdmark-comment-quote">{quote}</span><span class="mdmark-comment-body">{body}</span><time datetime="{createdAt}">{createdAtText}</time></button><div class="mdmark-comment-list-item-actions">{修正のボタン}{削除のボタン}</div></li></ul></div></div>`。選んだ文字はコメントの吹き出しと同じ class の引用の外観。タイトル・選んだ文字・本文は `overflow-wrap: anywhere` で折り返す。モックは `docs/mock/components/mdmark-comment-list/`'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | コメントの一覧（`renderCommentList`） | コメント・一覧・list・選択 | 箇所が見つからないコメントの一覧（部品『箇所が見つからないコメントの一覧』）・コメントの吹き出し（部品『コメントの吹き出し』） | 別に新規作成する。どちらも 1 つの文書の中のコメントを出す部品で、文書ごとのまとまり・選択・操作のバーを持たず、広げると分岐用の引数が増える。選んだ文字・本文の class（`mdmark-comment-quote`・`mdmark-comment-body`）は既存を使用する |
+    | 修正の入力欄（`editing`） | 修正・入力欄・textarea | コメントの入力欄（部品『コメントの入力欄』）・コメントの吹き出しの修正 | 別に新規作成する。入力欄の部品は選んだ文字の下に開く `role="dialog"` で、一覧の行の中で置き換える構造と意味が違う |
+test_file: tests/integration/lib/comment-list.story.test.ts
+tags:
+  - name: topic:コメント
+  - name: topic:部品
+  - name: topic:一覧

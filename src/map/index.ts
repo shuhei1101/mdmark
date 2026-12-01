@@ -1,11 +1,18 @@
+import { renderCodeRaw } from "../code-block/code-block.part.ts";
 import type { ResolvedConfig } from "../config.ts";
+import { renderLegendItems } from "../diagram/diagram.part.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
 import { attachMapArchitecture } from "./architecture-view.ts";
 import { attachMapAxisGrid } from "./axis-grid-view.ts";
 import { attachMapC4 } from "./c4-view.ts";
-import { collectMapProblems, collectPlainMapProblems } from "./check.ts";
+import {
+  collectMapProblems,
+  collectPlainMapProblems,
+  mermaidIdsOf,
+} from "./check.ts";
 import { attachMapClass } from "./class-view.ts";
+import { parseMapData } from "./data.ts";
 import { attachMapEr } from "./er-view.ts";
 import { attachMapExport } from "./export.ts";
 import { attachMapFlow, type MapFlowHandle } from "./flow-view.ts";
@@ -19,6 +26,7 @@ import {
   collectMapStructure,
   type MapKindName,
   type MapRangeSource,
+  mapKindOf,
 } from "./structure.ts";
 
 export { attachMapFlow } from "./flow-view.ts";
@@ -351,6 +359,158 @@ export type MapHooks = {
   resolveIdLink?: ResolveIdLink;
   /** map の図のカスタム要素だけが指定する。構成図のノードの押下・Enter で、今の選択と強調に加えてノードの Mermaid の ID で呼ぶ。`mount` は指定しない */
   onNodeClick?: (id: string) => void;
+  /** map の図のカスタム要素だけが指定する、変更前の Mermaid。差分を計画した変更として描く */
+  before?: string | undefined;
+  /** map の図のカスタム要素だけが指定する。図の枠に Raw の切り替えのボタンを配置する */
+  raw?: boolean | undefined;
+  /** map の図のカスタム要素だけが指定する。図の上のホイールで拡大・縮小する */
+  wheelZoom?: boolean | undefined;
+};
+
+/** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
+export type MapSourceDiff =
+  | {
+      kind: "diff";
+      changes: Record<string, "added" | "removed">;
+      removedSource: string;
+    }
+  | { kind: "unavailable"; reason: string };
+
+/** Mermaid の図の種類のノード・線の ID と読み取りの誤り */
+const idsOfSource = (kind: MapKindName, mermaid: string) =>
+  mermaidIdsOf(kind, {
+    mermaid,
+    line: undefined,
+    data: parseMapData(undefined).data,
+    idLinks: { mode: "skip" },
+  });
+
+/** 変更前と今の Mermaid のノード・線を ID で比べ、今にだけあるものを `added`、変更前にだけあるものを `removed` にした対応と、変更前にだけある行を今の Mermaid の末尾に加えた Mermaid を返却する */
+export const diffMapSources = (options: {
+  before: string;
+  source: string;
+}): MapSourceDiff => {
+  const { before, source } = options;
+  const kind = mapKindOf(source);
+  const beforeKind = mapKindOf(before);
+  if (kind === undefined || beforeKind !== kind) {
+    return {
+      kind: "unavailable",
+      reason: "変更前の図の種類が今の図と違うため、差分を表示できません。",
+    };
+  }
+  const old = idsOfSource(kind, before);
+  if (old.problems.length > 0) {
+    return {
+      kind: "unavailable",
+      reason: "変更前の Mermaid を読み込めないため、差分を表示できません。",
+    };
+  }
+  const now = idsOfSource(kind, source);
+  const changes: Record<string, "added" | "removed"> = {};
+  for (const id of now.ids) {
+    if (!old.ids.has(id)) changes[id] = "added";
+  }
+  const removed = [...old.ids].filter((id) => !now.ids.has(id));
+  for (const id of removed) changes[id] = "removed";
+  const [header = "", ...lines] = before.split(/\r?\n/);
+  const sourceLines = new Set(source.split(/\r?\n/).map((line) => line.trim()));
+  const removedLines = lines.filter((line) => {
+    if (line.trim() === "" || sourceLines.has(line.trim())) return false;
+    const { ids } = idsOfSource(kind, `${header}\n${line}`);
+    return removed.some((id) => ids.has(id));
+  });
+  const removedSource =
+    removedLines.length === 0
+      ? source
+      : `${source.replace(/\s*$/, "")}\n${removedLines.join("\n")}\n`;
+  return { kind: "diff", changes, removedSource };
+};
+
+/** 補足の JSON をオブジェクトとして読む（読めなければ空のオブジェクト） */
+const readDataObject = (text: string): Record<string, unknown> => {
+  if (text.trim() === "") return {};
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+};
+
+/** 補足の `changes`（オブジェクトでなければ空） */
+const changesOf = (data: Record<string, unknown>): Record<string, unknown> =>
+  typeof data.changes === "object" && data.changes !== null
+    ? (data.changes as Record<string, unknown>)
+    : {};
+
+/** 範囲の補足の要素。無ければ隠した `pre.mdmark-map-data` を範囲の末尾に作る */
+const mapDataElementOf = (range: HTMLElement): HTMLElement => {
+  const found = range.querySelector<HTMLElement>(".mdmark-map-data");
+  if (found) {
+    return found;
+  }
+  const created = document.createElement("pre");
+  created.className = "mdmark-map-data";
+  created.hidden = true;
+  range.append(created);
+  return created;
+};
+
+/** 差分を計画した変更として範囲の Mermaid と補足に入れる（補足の `changes` が同じ ID を指せば補足を優先する）。差分を出せなければ理由を範囲の前の記載の警告にする。差分を入れたかを返却する */
+const applyDiff = (range: HTMLElement, before: string): boolean => {
+  const code = range.querySelector("code");
+  const source = code?.textContent ?? "";
+  const diff = diffMapSources({ before, source });
+  if (diff.kind === "unavailable") {
+    addWarnings(range, [diff.reason]);
+    return false;
+  }
+  if (code) code.textContent = diff.removedSource;
+  const dataElement = mapDataElementOf(range);
+  const data = readDataObject(dataElement.textContent ?? "");
+  const merged: Record<string, unknown> = {};
+  for (const [id, type] of Object.entries(diff.changes)) merged[id] = { type };
+  Object.assign(merged, changesOf(data));
+  dataElement.textContent = JSON.stringify({
+    version: 1,
+    ...data,
+    changes: merged,
+  });
+  return true;
+};
+
+/** 描いた図の枠に、差分の凡例・Raw のボタン・ホイールでの拡大縮小を付ける */
+const decorateFrame = (
+  range: HTMLElement,
+  options: { diff: boolean; raw: boolean; wheelZoom: boolean; source: string },
+): void => {
+  const figure = range.querySelector<HTMLElement>("figure.mdmark-diagram");
+  if (!figure) return;
+  if (options.diff) {
+    const legend = figure.querySelector<HTMLElement>(".mdmark-diagram-legend");
+    legend?.insertAdjacentHTML(
+      "beforeend",
+      renderLegendItems("", [
+        { sample: "change-added", label: "追加したもの" },
+        { sample: "change-removed", label: "削除したもの" },
+      ]),
+    );
+    legend?.removeAttribute("hidden");
+  }
+  if (options.wheelZoom) figure.setAttribute("data-wheel-zoom", "");
+  const zoomGroup = figure.querySelector(
+    '.mdmark-diagram-tools [data-group="zoom"]',
+  );
+  if (options.raw && zoomGroup) {
+    figure.dataset.rawSource = options.source;
+    zoomGroup.insertAdjacentHTML(
+      "beforebegin",
+      `<div class="mdmark-diagram-tools-group" data-group="raw">${renderCodeRaw({ pressed: false })}</div>`,
+    );
+  }
 };
 
 /** `root` の中の `div.mdmark-map` ごとに、種類で構成図かシーケンス図を付け、案内と再生をつなぎ、片付ける関数を返す */
@@ -368,8 +528,18 @@ export const attachMap = (
     resolveIdLink: hooks.resolveIdLink,
     onNodeClick: hooks.onNodeClick,
   };
-  for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map"))
+  for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
+    const source = range.querySelector("code")?.textContent ?? "";
+    const diff =
+      hooks.before === undefined ? false : applyDiff(range, hooks.before);
     attachRange(context, range);
+    decorateFrame(range, {
+      diff,
+      raw: hooks.raw === true,
+      wheelZoom: hooks.wheelZoom === true,
+      source,
+    });
+  }
   for (const entry of context.sequences) linkSequence(context, entry);
   return () => {
     for (const destroy of context.destroyers.splice(0)) destroy();

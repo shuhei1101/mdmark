@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { MdmarkTableRow } from "../../../../src/table/mdmark-table.logic.ts";
 
 /** 表のカスタム要素の指定の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLogic = () => import("../../../../src/table/mdmark-table.logic.ts");
@@ -258,4 +259,262 @@ test("test_cell_text", async () => {
   ];
   // 検証
   expect(texts).toEqual(["佐藤", "12.5", "", ""]);
+});
+
+/** 配列の値・行ごとの指定・行の追加の指定・状態を持つ指定 */
+const rowOptionsSpec = () => ({
+  columns: [
+    ...columns(),
+    { key: "tags", title: "タグ", filter: { type: "select", match: "all" } },
+  ],
+  rows: [
+    {
+      key: "R1",
+      values: { title: "設計", state: "未着手", owner: "佐藤", tags: ["表"] },
+      editable: false,
+      className: "is-withdrawn",
+      cellClassNames: { owner: "is-dirty" },
+    },
+    {
+      key: "R2",
+      values: { title: "列の幅", state: "進行中", owner: "鈴木", tags: [] },
+    },
+  ],
+  features: {
+    add: { keyTitle: "行のキー", validateKey: () => null },
+  },
+  state: { sort: { key: "title", direction: "asc" }, pinned: ["title"] },
+});
+
+// 配列の値・行ごとの指定・行の追加の指定・状態を受け付ける（正常系）
+test("test_check_table_spec_when_row_options", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  // 実行
+  const issue = checkTableSpec(rowOptionsSpec());
+  // 検証
+  expect(issue).toBeUndefined();
+});
+
+// 行ごとの指定と行の追加の指定の型の誤り（異常系）
+test("test_check_table_spec_when_row_options_invalid", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const editable = rowOptionsSpec();
+  (editable.rows[1] as Record<string, unknown>).editable = "no";
+  const numbers = rowOptionsSpec();
+  (numbers.rows[0].values as Record<string, unknown>).tags = [1, 2];
+  const validate = rowOptionsSpec();
+  (validate.features.add as Record<string, unknown>).validateKey = "T-";
+  // 実行
+  const paths = [editable, numbers, validate].map(
+    (spec) => checkTableSpec(spec)?.path,
+  );
+  // 検証
+  expect(paths).toEqual([
+    "rows[1].editable",
+    "rows[0].values.tags",
+    "features.add.validateKey",
+  ]);
+});
+
+// 配列の値・行ごとの指定を表の部品の引数にする（正常系）
+test("test_to_table_options_when_row_options", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const spec = {
+    columns: [
+      ...columns(),
+      {
+        key: "tags",
+        title: "タグ",
+        filter: { type: "select" as const },
+        editable: true,
+      },
+    ],
+    rows: [
+      { key: "R1", values: { title: "a", tags: ["設計"] } },
+      { key: "R2", values: { title: "b", tags: [] }, editable: false },
+      { key: "R3", values: { title: "c" }, className: "is-withdrawn" },
+      {
+        key: "R4",
+        values: { title: "d" },
+        cellClassNames: { owner: "is-dirty", gone: "x" },
+      },
+    ] as MdmarkTableRow[],
+    features: undefined,
+  };
+  // 実行
+  const options = toTableOptions(spec);
+  // 検証
+  expect(options.arrayColumns).toEqual([4]);
+  expect(options.editable).not.toContain(4);
+  expect(options.filters).toContainEqual({
+    column: 4,
+    kind: "select",
+    match: "any",
+  });
+  expect(options.lockedRows).toEqual([1]);
+  expect(options.rowClasses?.[2]).toBe("is-withdrawn");
+  expect(options.cellClasses).toEqual([
+    { row: 3, column: 2, className: "is-dirty" },
+  ]);
+});
+
+// 全てのキーを持つ状態と無い列のキーは誤りにしない（正常系）
+test("test_check_table_state", async () => {
+  // 準備
+  const { checkTableState } = await loadLogic();
+  const state = {
+    sort: { key: "updated", direction: "desc" },
+    filters: {
+      state: ["進行中"],
+      title: "設計",
+      updated: { from: "2026-11-01", to: "2026-11-30" },
+      tags: { values: ["表"], match: "all" },
+    },
+    pinned: ["title", "gone"],
+    hidden: ["updated"],
+    order: ["title", "owner", "state", "updated"],
+    widths: { owner: 10 },
+  };
+  // 実行
+  const issue = checkTableState(state);
+  // 検証
+  expect(issue).toBeUndefined();
+});
+
+// 向きと幅の誤りを入れたパスで返却する（異常系）
+test("test_check_table_state_when_invalid", async () => {
+  // 準備
+  const { checkTableState } = await loadLogic();
+  // 実行
+  const paths = [
+    checkTableState({ sort: { key: "title", direction: "up" } })?.path,
+    checkTableState({ widths: { title: 0 } })?.path,
+  ];
+  // 検証
+  expect(paths).toEqual(["state.sort.direction", "state.widths.title"]);
+});
+
+/** 絞り込みを持つ 4 列の列の定義 */
+const stateColumns = () => [
+  { key: "title", title: "タイトル", pinned: true },
+  { key: "state", title: "状態", filter: { type: "select" as const } },
+  { key: "owner", title: "担当" },
+  { key: "updated", title: "更新日" },
+];
+
+/** test_to_internal_state の状態 */
+const publicState = () => ({
+  sort: { key: "updated", direction: "desc" as const },
+  filters: { state: ["進行中"], owner: ["佐藤"] },
+  pinned: ["title", "gone"],
+  hidden: ["updated"],
+  order: ["owner", "title"],
+  widths: { owner: 10 },
+});
+
+// 向き・幅・絞り込みを変換し、無い列のキーを除く（正常系）
+test("test_to_internal_state", async () => {
+  // 準備
+  const { toInternalState } = await loadLogic();
+  // 実行
+  const state = toInternalState({
+    state: publicState(),
+    columns: stateColumns(),
+    emPx: 16,
+  });
+  // 検証
+  expect(state.sort).toEqual({ key: "updated", direction: "descending" });
+  expect(state.widths).toEqual([{ key: "owner", width: 160 }]);
+  expect(state.pinned).not.toContain("gone");
+  expect(state.filters).toEqual([
+    { key: "state", value: { values: ["進行中"] } },
+  ]);
+  expect(state.order).toEqual(["owner", "title", "state", "updated"]);
+});
+
+// toInternalState と往復して同じ値になる（正常系）
+test("test_to_public_state", async () => {
+  // 準備
+  const { toInternalState, toPublicState } = await loadLogic();
+  const internal = toInternalState({
+    state: publicState(),
+    columns: stateColumns(),
+    emPx: 16,
+  });
+  // 実行
+  const state = toPublicState({ state: internal, emPx: 16 });
+  // 検証
+  expect(state).toEqual({
+    sort: { key: "updated", direction: "desc" },
+    filters: { state: ["進行中"] },
+    pinned: ["title"],
+    hidden: ["updated"],
+    order: ["owner", "title", "state", "updated"],
+    widths: { owner: 10 },
+  });
+});
+
+/** T-1〜T-5 の行のデータ */
+const keyedRows = () =>
+  [1, 2, 3, 4, 5].map((index) => ({
+    key: `T-${index}`,
+    values: { title: `項目 ${index}` },
+  }));
+
+/** T- で始まらないキーを誤りにする検査 */
+const validateKey = (key: string): string | null =>
+  key.startsWith("T-") ? null : "T- で始めてください。";
+
+// 誤りが無ければ null（正常系）
+test("test_check_new_row_key", async () => {
+  // 準備
+  const { checkNewRowKey } = await loadLogic();
+  // 実行
+  const message = checkNewRowKey({
+    key: "T-6",
+    values: { title: "追加" },
+    rows: keyedRows(),
+    validateKey,
+  });
+  // 検証
+  expect(message).toBeNull();
+});
+
+// 空・既にある・検査の誤りの文言を順に返却する（異常系）
+test("test_check_new_row_key_when_invalid", async () => {
+  // 準備
+  const { checkNewRowKey } = await loadLogic();
+  // 実行
+  const messages = ["", "T-3", "X-1"].map((key) =>
+    checkNewRowKey({ key, values: {}, rows: keyedRows(), validateKey }),
+  );
+  // 検証
+  expect(messages).toEqual([
+    "行のキーが空のため追加できませんでした。行のキーを入力してください。",
+    "行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。",
+    "T- で始めてください。",
+  ]);
+});
+
+// 配列はチップ、文字はエスケープする（正常系）
+test("test_cell_html", async () => {
+  // 準備
+  const { cellHtml } = await loadLogic();
+  // 実行
+  const htmls = [
+    cellHtml(["設計", "<b>"]),
+    cellHtml([]),
+    cellHtml("<i>"),
+    cellHtml(3),
+  ];
+  // 検証
+  expect(htmls).toEqual([
+    '<span class="mdmark-cell-chip">設計</span><span class="mdmark-cell-chip">&lt;b&gt;</span>',
+    "",
+    "&lt;i&gt;",
+    "3",
+  ]);
 });

@@ -631,3 +631,76 @@ test("test_resize_menu", async () => {
   ).toBeLessThanOrEqual(1);
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+/** パネルの Raw のボタン */
+function rawButton(page: Page) {
+  return page.locator(".mdmark-diagram-tools .mdmark-code-raw");
+}
+
+/** 要素が表示されて高さを持つか */
+function shown(page: Page, selector: string): Promise<boolean> {
+  return page.evaluate((target) => {
+    const element = document.querySelector<HTMLElement>(target);
+    return (
+      element !== null &&
+      !element.closest("[hidden]") &&
+      element.getBoundingClientRect().height > 0
+    );
+  }, selector);
+}
+
+// 種類 map で Raw を押した図の枠で開く（MapRaw）
+test("test_map_raw", async () => {
+  // 準備・実行
+  const page = await openFrame("map-raw", false);
+  // 検証
+  await expect(rawButton(page).getAttribute("aria-pressed")).resolves.toBe(
+    "true",
+  );
+  const before = await rawButton(page).evaluate(
+    (raw) =>
+      raw.compareDocumentPosition(
+        document.querySelector(".mdmark-diagram-zoom") ?? raw,
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+  expect(before).toBeTruthy();
+  await expect(shown(page, "pre.mdmark-diagram-raw")).resolves.toBe(true);
+  await expect(
+    page.locator("pre.mdmark-diagram-raw").innerText(),
+  ).resolves.toContain("api --> cache[(キャッシュ)]");
+  await expect(shown(page, ".mdmark-diagram-stage")).resolves.toBe(false);
+});
+
+// 種類 map で Raw を押していない図の枠で開く（MapRawOff）
+test("test_map_raw_off", async () => {
+  // 準備・実行
+  const page = await openFrame("map-raw-off", false);
+  // 検証
+  await expect(rawButton(page).getAttribute("aria-pressed")).resolves.toBe(
+    "false",
+  );
+  await expect(page.locator("pre.mdmark-diagram-raw").count()).resolves.toBe(0);
+  await expect(shown(page, ".mdmark-diagram-stage")).resolves.toBe(true);
+});
+
+// 種類 map で差分を出した図の枠で開く（MapDiffLegend）
+test("test_map_diff_legend", async () => {
+  // 準備・実行
+  const page = await openFrame("map-diff-legend", false);
+  // 検証
+  const items = await page
+    .locator(".mdmark-diagram-legend .mdmark-diagram-legend-change")
+    .evaluateAll((samples) =>
+      samples.map((sample) => ({
+        change: (sample as HTMLElement).dataset.change,
+        label: sample.parentElement?.textContent?.trim(),
+        style: getComputedStyle(sample).borderTopStyle,
+      })),
+    );
+  expect(items.map(({ change, label }) => ({ change, label }))).toEqual([
+    { change: "added", label: "追加したもの" },
+    { change: "removed", label: "削除したもの" },
+  ]);
+  expect(items[0]?.style).toBe("solid");
+  expect(items[1]?.style).toBe("dashed");
+});

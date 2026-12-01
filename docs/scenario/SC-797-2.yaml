@@ -171,9 +171,9 @@ scenarios:
   - name: 異常シナリオ（データの誤り）
     setup:
       - name: アプリの画面
-        description: 正常シナリオ（ビューを描く）と同じ配布物を読み込み、`<mdmark-view>`・グラフのカスタム要素・`<mdmark-map>` を 1 つずつと、その後ろに段落を 1 つ持つ HTML
+        description: 正常シナリオ（ビューを描く）と同じ配布物を読み込み、`<mdmark-view>`・グラフのカスタム要素・`<mdmark-map>`・`<mdmark-comment-list>` を 1 つずつと、その後ろに段落を 1 つ持つ HTML
       - name: 誤ったデータ
-        description: ビューの項目に配列でないもの、グラフの定義に知らないグラフの種類、map の Mermaid に読み込めない記載を指定する
+        description: ビューの項目に配列でないもの、グラフの定義に知らないグラフの種類、map の Mermaid に読み込めない記載、コメントの一覧のコメントに配列でないものを指定する
       - name: Mock
         description: 正常シナリオ（ビューを描く）と同じ
     flow: |-
@@ -190,7 +190,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 3 つの要素の場所に、誤った指定の名前を記載した誤りの通知が出る
+      - 4 つの要素の場所に、誤った指定の名前を記載した誤りの通知が出る
       - 要素の後ろの段落が表示されている
     test: test_error_when_data_invalid
   - name: 正常シナリオ（コメントを編集・削除する）
@@ -226,6 +226,216 @@ scenarios:
       - 削除を押すと、削除のイベントが `c-1` で 1 回届き、アプリが配列を指定し直すと `導入の手順` のマーカーが消え、本文の文字は変わらない
       - 編集できる・削除できるを指定しないときは、吹き出しに「編集」と「削除」が出ない
     test: test_normal_when_comment_edited_and_removed
+  - name: 正常シナリオ（コメントの一覧を描く）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（ビューを描く）と同じ配布物を読み込み、コメントの一覧のカスタム要素を 1 つ持つ HTML。コメントが 0 件のときの文言に `コメントはありません` を指定する
+      - name: コメントのデータ
+        description: 文書 `導入の手順` に 2 件、文書 `設定` に 1 件のコメント。コメントごとに ID・文書の ID とタイトル・選んだ文字・本文・作成した時刻を持つ
+        notes: 1 件目の本文は `手順の数を <b>3</b> にする`
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant L as コメントの一覧のカスタム要素
+        A->>L: 文書をまたいだコメントをプロパティで指定する
+        L-->>U: 文書ごとにまとめたコメントの一覧
+        A->>L: 空のコメントを指定し直す
+        L-->>U: コメントが 0 件のときの文言
+      ```
+
+      <!-- /map -->
+    expected:
+      - 一覧が文書 `導入の手順`（2 件）と `設定`（1 件）にまとまり、コメントごとに選んだ文字・本文・作成した時刻が出る
+      - 1 件目の本文の `<b>3</b>` は文字のまま出る
+      - 空のコメントを指定し直すと、`コメントはありません` が出る
+    test: test_normal_when_comment_list_drawn
+  - name: 正常シナリオ（コメントの一覧で選んで操作する）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（コメントの一覧を描く）と同じ。操作に `コピー`・`Issue を起票` の 2 つを指定し、選択・操作・箇所への移動・修正・削除のイベントを受けて受け取った値を画面に出す。修正のイベントで本文を書き換えた配列を、削除のイベントでそのコメントを除いた配列をプロパティに指定し直す
+      - name: コメントのデータ
+        description: 正常シナリオ（コメントの一覧を描く）と同じ
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant L as コメントの一覧のカスタム要素
+        U->>L: 1 件目と 3 件目のチェックボックスを選ぶ
+        L-->>A: 選択のイベント（1 件目と 3 件目の ID）
+        U->>L: コピー を押す
+        L-->>A: 操作のイベント（コピー・1 件目と 3 件目の ID）
+        U->>L: 2 件目を押す
+        L-->>A: 箇所への移動のイベント（2 件目の ID）
+        A-->>U: 2 件目の箇所を開く
+        U->>L: 2 件目の本文を修正して確定する
+        L-->>A: 修正のイベント（2 件目の ID・新しい本文）
+        U->>L: 3 件目の削除を押す
+        L-->>A: 削除のイベント（3 件目の ID）
+        A->>L: 修正・削除を反映した配列を指定し直す
+        L-->>U: 2 件のコメントの一覧
+      ```
+
+      <!-- /map -->
+    expected:
+      - 選択が 0 件のときは、`コピー`・`Issue を起票` のボタンを押せない
+      - 1 件目と 3 件目を選ぶと、選択のイベントが 2 件の ID を持って届く。全選択を押すと全ての ID を持って届く
+      - '`コピー` を押すと、操作のイベントが操作のキー `コピー` と選んだ ID を持って 1 回届く'
+      - 2 件目を押すと、箇所への移動のイベントが 2 件目の ID で届く
+      - 2 件目の本文を修正して確定すると、修正のイベントが ID と新しい本文を持って届く
+      - 3 件目の削除を押すと、確認を挟まずに削除のイベントが 3 件目の ID で届き、アプリが指定し直すと一覧が 2 件になる
+      - チェックボックス・操作のボタン・削除のボタンを押しても、箇所への移動のイベントは届かない
+    test: test_normal_when_comment_list_operated
+  - name: 正常シナリオ（ビューのカードの中身を差し替える）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（ビューの項目を押す）と同じ。カードの中身の描き方に、タイトル・お気に入りの星のボタン・日時・タグのボタンを描く関数を指定し、選択中の項目に 2 件目のキーを指定する。星のボタンとタグのボタンの押下はアプリが受ける
+      - name: ビューのデータ
+        description: 正常シナリオ（ビューの項目を押す）と同じ
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: カードの中身の描き方と選択中の項目を指定する
+        V-->>U: アプリの中身のカードと、選択中の 2 件目
+        U->>V: 3 件目の星のボタンを押す
+        V-->>U: 項目の押下のイベントを送信しない
+        U->>V: 3 件目のカードを押す
+        V-->>A: 項目の押下のイベント（3 件目のキー）
+        A->>V: 選択中の項目に 3 件目のキーを指定し直す
+        V-->>U: 選択中の 3 件目
+      ```
+
+      <!-- /map -->
+    expected:
+      - ボード表示のカードが、アプリが描いたタイトル・星・日時・タグで出る
+      - 2 件目のカードが選択中の表示で出る
+      - カードの中の星のボタンとタグのボタンを押しても、項目の押下のイベントは届かない
+      - 3 件目のカードを押すと項目の押下のイベントが 3 件目のキーで届き、選択中の項目を指定し直すと 3 件目が選択中の表示になる
+    test: test_normal_when_view_card_replaced
+  - name: 正常シナリオ（map の図で差分と記法を確認する）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（map の図を描く）と同じ。差分の指定に変更前の Mermaid を、ホイールでの拡大・縮小をオンにする指定を持つ
+      - name: 図のデータ
+        description: 正常シナリオ（map の図を描く）の図から DB のノードを除き、キャッシュのノードを加えた Mermaid。変更前の Mermaid は正常シナリオ（map の図を描く）と同じ
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: Mermaid と変更前の Mermaid とホイールの指定を指定する
+        M-->>U: 差分の色・凡例・削除したものの札を付けた構成図
+        U->>M: 図の上でホイールを回す
+        M-->>U: 拡大した図
+        U->>M: Raw に切り替える
+        M-->>U: 図の代わりの Mermaid の記法
+      ```
+
+      <!-- /map -->
+    expected:
+      - 追加したキャッシュのノードが追加の色で、削除した DB が「削除したもの」の札で出て、凡例に追加・削除の意味が並ぶ
+      - ホイールを回すと図の倍率が変わる
+      - Raw に切り替えると図の代わりに Mermaid の記法が出て、戻すと図が出る
+    test: test_normal_when_map_diff_shown
+  - name: 正常シナリオ（map が描かない種類の図を受ける）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（map の図を描く）と同じ。描かない種類を受けたときの扱いに、Mermaid で描く代わりの表示を指定する
+      - name: 図のデータ
+        description: map が描かない種類の `pie` の Mermaid
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: 描かない種類の Mermaid と代わりの表示の指定を指定する
+        M-->>U: Mermaid で描いた図
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`<mdmark-map>` の場所に、`pie` の図が Mermaid で描かれ、描ける図の種類の通知は出ない'
+      - アプリは描ける図の種類を参照して、受けた図の種類が map で描けるかを判定できる
+    test: test_normal_when_map_unsupported_kind
+  - name: 正常シナリオ（コメントの修正をアプリが取り消す）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（コメントの一覧を描く）と同じ。修正のイベントで既定の動作を取り消し（`preventDefault`）、配列を指定し直さない
+      - name: コメントのデータ
+        description: 正常シナリオ（コメントの一覧を描く）と同じ
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant L as コメントの一覧のカスタム要素
+        U->>L: 2 件目の本文を修正して確定する
+        L-->>A: 修正のイベント（2 件目の ID・新しい本文）
+        A->>A: イベントの既定の動作を取り消す
+        L-->>U: 修正前の本文の 2 件目
+      ```
+
+      <!-- /map -->
+    expected:
+      - 修正のイベントが 1 回届き、コメントの ID と新しい本文を持つ
+      - 2 件目には修正前の本文が出る
+    test: test_normal_when_comment_edit_reverted
+  - name: 異常シナリオ（map が描かない種類の図を受ける）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（map の図を描く）と同じ。描かない種類を受けたときの扱いを指定しない
+      - name: 図のデータ
+        description: map が描かない種類の `pie` の Mermaid
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: 描かない種類の Mermaid を指定する
+        M-->>U: 描ける図の種類の通知
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`<mdmark-map>` の場所に、このバージョンの map で描ける図の種類を並べた通知が出る'
+      - ページのほかの要素は動く
+    test: test_error_when_map_kind_unsupported
 tags:
   - name: topic:部品
     main: true

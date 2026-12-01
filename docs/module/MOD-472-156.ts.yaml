@@ -16,6 +16,9 @@ data_models:
       - name: attachView
         type: '(view: HTMLElement) => () => void'
         description: '`mount` が描いた `div.mdmark-view` ごとに呼ぶ'
+      - name: selectViewItem
+        type: '(el: HTMLElement, key: string | undefined) => void'
+        description: ビューのカスタム要素が `selected` を代入し直したときに呼ぶ。描き直さずに選択中の表示だけを書き換える
 functions:
   - name: drawView
     title: ビューを描く
@@ -34,9 +37,9 @@ functions:
         required: true
         description: 検めた指定
       - name: hooks
-        type: '{ keys?: string[]; onItemClick?: (key: string) => void }'
+        type: '{ keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string }'
         required: false
-        description: ビューのカスタム要素だけが指定する。`keys` を `renderView` の `keys` に指定し、項目を押すと `onItemClick` を呼ぶ。`mountView` は指定しない
+        description: ビューのカスタム要素だけが指定する。`keys` を `renderView` の `keys` に指定し、項目を押すと `onItemClick` を呼ぶ。`renderCard` があれば `renderView` の `cardSlots` を `true` にして `fillCardSlots` でカードの中身を入れ、`selected` を `renderView` の `selected` に指定する。`mountView` は指定しない
     returns:
       type: () => void
       description: 操作を削除し、`el` の中を空にする関数
@@ -70,6 +73,12 @@ functions:
         condition: '`hooks` に `keys`・`onItemClick` を指定し、ボードの 2 件目を押し、表形式の 3 件目で Enter を押す。切り替えのボタンも押す'
         mock: '`onItemClick` を記録する関数'
         expected: '`onItemClick` が 2 件目・3 件目のキーで 1 回ずつ呼ばれ、切り替えのボタンでは呼ばれない'
+      - name: test_draw_view_when_card_rendered
+        case: 正常
+        summary: renderCard と selected を指定するとカードの中身を差し替え、選択中を示す
+        condition: '`hooks` に `keys`・`renderCard`（`div.app-card` の中に `button.app-star` を返却する）・`selected` `T2`・`onItemClick` を指定し、`T1` のカードの `app-star` を押す'
+        mock: なし（ブラウザ）
+        expected: 全てのカードが `div.app-card` を持ち、`T2` のカードが `aria-current="true"`。`app-star` を押しても `onItemClick` は呼ばれない
     refs:
       - IF-472-30#constraints[描くビュー]
       - CMP-472-25#
@@ -126,8 +135,77 @@ functions:
       1. `mode` で `.mdmark-view-board` と `.mdmark-view-table` の `hidden` と、ボタンの `aria-pressed` を記載する
       2. `.mdmark-view-switch` の `click` を受け、押したボタンの `data-mode` で手順 1 をする（`disabled` のボタンは押せない）
     unit_tests: []
+  - name: fillCardSlots
+    title: カードの中身を入れる
+    container: src/views/index.ts
+    kind: 関数
+    scope: internal
+    summary: ボードの `div.mdmark-view-card-body` ごとに `renderCard` を呼び、返却した `Node` か文字を入れる。失敗したカードは既定の中身を入れる
+    args:
+      - name: options
+        type: '{ view: HTMLElement; columns: string[]; items: Array<Record<string, string>>; keys: string[]; group: string | undefined; renderCard: MdmarkViewRenderCard }'
+        required: true
+        description: ビューの要素・列名・項目の値・項目のキー・ボードで分ける列名・カードの中身の描き方
+    returns:
+      type: void
+      description: '-'
+    side_effects: カードの `div.mdmark-view-card-body` の中身を書き換える。失敗したときは `console.error` に元のエラーを出す
+    process: |-
+      1. `div.mdmark-view-card-body` ごとに `data-key` から項目の位置を引き、`renderCard({ key, values })` を呼ぶ
+      2. 返却した値が `Node` ならそのまま、文字列なら `textContent` で入れる
+      3. 例外を投げたか `Node`・文字列でない値を返却したときは、`renderViewBoard` が `cardSlots` を省いたときに描くそのカードの中身（`p.mdmark-view-card-title` と `dl.mdmark-view-fields`）を入れ、例外か返却した値を `console.error` に出す
+    unit_tests:
+      - name: test_fill_card_slots
+        case: 正常
+        summary: 返却した Node と文字をカードに入れる
+        condition: 1 件目は `div.app-card` を、2 件目は文字 `<b>x</b>` を返却する `renderCard`
+        mock: なし（ブラウザ）
+        expected: 1 件目のカードに `div.app-card` があり、2 件目のカードの文字が `<b>x</b>` で `b` 要素が無い。`renderCard` の引数が項目の `{ key, values }`
+      - name: test_fill_card_slots_when_failed
+        case: 異常
+        summary: 例外と不正な戻り値のカードは既定の中身にする
+        condition: 1 件目で例外を投げ、2 件目で数値を返却する `renderCard`
+        mock: '`console.error` を記録する'
+        expected: 2 件のカードが `p.mdmark-view-card-title` と `dl` を持ち、`console.error` が 2 回呼ばれる。3 件目は `renderCard` の中身
+    refs:
+      - IF-797-1#constraints[カードの中身の差し替え]
+      - CMP-472-25#slots[card]
+  - name: selectViewItem
+    title: 選択中の項目を書き換える
+    container: src/views/index.ts
+    kind: 関数
+    scope: public
+    summary: 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く
+    args:
+      - name: el
+        type: HTMLElement
+        required: true
+        description: '`drawView` で描いた先'
+      - name: key
+        type: string | undefined
+        required: true
+        description: 選択中の項目のキー。`undefined` と無いキーは選択中を出さない
+    returns:
+      type: void
+      description: '-'
+    side_effects: カードの `li` の `aria-current` と表形式の `tr` の `aria-selected` を書き換える。表示しているビュー・並べ替え・絞り込み・フォーカスは変えない
+    unit_tests:
+      - name: test_select_view_item
+        case: 正常
+        summary: 描き直さずに選択中を移す
+        condition: '`selected` を `T2` で描いて表形式に切り替え、状態で絞り込み、`T3` の行にフォーカスしてから `selectViewItem(el, "T3")` を呼ぶ'
+        mock: なし（ブラウザ）
+        expected: '`T3` のカードだけが `aria-current="true"`、行だけが `aria-selected="true"`。表形式が出たままで、絞り込みとフォーカスが残り、`div.mdmark` の要素が呼ぶ前と同じ'
+    refs:
+      - IF-797-1#constraints[選択中の項目]
 lead: 'ビューの部品のモジュールのエントリーポイントを受け持ち、ビューの描き方を変えるときに参照する。'
 tags:
   - name: topic:ビュー
     main: true
   - name: topic:コメント
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `fillCardSlots` | 中身・差し替え・render | `applyCellRenderers`・`renderCellContent`（`mdmark-table.interact.ts`） | 別に新規作成する。似た処理はこの 2 か所で、共通化する 3 か所目ではない。引数（セルと列の値・カードと項目）と失敗したときの既定の中身が違う |
+    | `selectViewItem` | 選択・selected・aria-selected | 階層の表の行の選択（`table-tree.interact.ts`） | 別に新規作成する。階層の表の選択は読者の操作でパスを選ぶ処理で、利用側がキーを指定する選択と意味が違う |

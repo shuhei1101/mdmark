@@ -195,8 +195,199 @@ flows:
       - 要素の中に `table` が無く、後ろの段落が表示されている
       - 正しい指定を代入し直すと、通知ブロックが消えて表が描かれる
     test: test_error_when_data_invalid
+  - name: 正常系（行ごとの指定）
+    summary: 行ごとに編集の可否と class を指定し、並べ替えた後も同じ行とセルに付けたままにする
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（セルを編集する）と同じ
+      - name: 列の定義と行のデータ
+        description: '正常系（セルを編集する）と同じ。`R2` は `editable: false`、`R3` は `className: "is-withdrawn"`、`R4` は `cellClassNames: { owner: "is-dirty" }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 行ごとの指定を持つ rows を指定する
+        T->>A: class を付けた行とセル
+        A->>T: 2 行目の担当のセルを押す
+        T-->>A: mdmark-row-click（key: R2）
+        A->>T: 更新日で並べ替える
+        T->>A: class を保った行とセル
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`R3` の `tr` が class `is-withdrawn` を持ち、`R4` の担当の `td` だけが class `is-dirty` を持つ'
+      - '`R2` の担当の `td` は class `mdmark-cell-editable` を持たず、押しても入力欄にならず `mdmark-row-click` が届く。`R2` で F2 を押しても入力欄にならない'
+      - 更新日で並べ替えた後も、`R3` の `tr` と `R4` の担当の `td` が同じ class を持つ
+    test: test_normal_when_row_options_given
+  - name: 正常系（行へフォーカスを移す）
+    summary: '`focusRow(key)` でその行を画面に入れてフォーカスを移し、↑↓ の移動の起点にする'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。要素の高さを 120px にして縦にスクロールさせる
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ。行のキーは上から `R1`〜`R5`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: focusRow("R5")
+        T->>A: 5 行目が画面に入りフォーカスを持つ
+        A->>T: ↑ を押す
+        T->>A: 4 行目にフォーカス
+        A->>T: focusRow("X")
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`focusRow("R5")` の後、`R5` の行が `document.activeElement` で `tabindex="0"`、行の矩形が要素のスクロールの範囲の中にある'
+      - ↑ を押すと `R4` の行にフォーカスが移る
+      - '`focusRow("X")` は例外を投げず、フォーカスを動かさない'
+    test: test_normal_when_row_focused
+  - name: 正常系（行のキーを入力して行を追加する）
+    summary: 行の追加の入力行で行のキーと値を入れ、検査の誤りを出し、確定で行のキーと値を持つ行の追加のイベントを送信する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`features.add` に `keyTitle: "行のキー"` と、`T-` で始まらないキーに `T- で始めてください。` を返却する `validateKey` を指定する。`mdmark-row-add` を受けて `detail` を配列に記録し、1 回目だけ `preventDefault()` する'
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ。行のキーは上から `T-1`〜`T-5`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 行追加 を押す
+        T->>A: 入力行（行のキーにフォーカス）
+        A->>T: T-3 を入れて 追加 を押す
+        T->>A: 誤りの文言（既にあるキー）
+        A->>T: X-1 にして 追加 を押す
+        T->>A: validateKey の誤りの文言
+        A->>T: T-6 とタイトルを入れて 追加 を押す
+        T-->>A: mdmark-row-add（key: T-6・values）
+        A-->>T: preventDefault()
+        T->>A: 入力行を残す
+        A->>T: もう一度 追加 を押す
+        T-->>A: mdmark-row-add
+        T->>A: 入力行を閉じる
+      ```
+
+      <!-- /map -->
+    expected:
+      - 「行追加」を押すと `mdmark-row-add` は届かず、行のキー・表示している列ごとの入力欄と「キャンセル」「追加」のボタンが出て、行のキーの入力欄がフォーカスを持つ。入力欄の見えるラベルが `行のキー`・`タイトル`・`状態`・`担当`・`更新日`。行のキーを空のまま「追加」を押すと、イベントは届かず文字 `行のキーが空のため追加できませんでした。行のキーを入力してください。` が出る
+      - '`T-3` で「追加」を押すと、イベントは届かず、行のキーの入力欄が `aria-invalid="true"` で、`aria-describedby` が指す要素に文字 `行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。` が出る。入力した値は残る'
+      - '`X-1` で「追加」を押すと、誤りの文言が `T- で始めてください。` になる'
+      - '`T-6` で「追加」を押すと `mdmark-row-add` が届き、`detail.key` が `T-6`、`detail.values.title` が入力したタイトル。`preventDefault()` したので入力行が残る'
+      - もう一度「追加」を押すとイベントが届き、入力行が閉じる
+      - 別の回で入力行を開いて Esc を押すと、イベントは届かず入力行が閉じ、「行追加」のボタンがフォーカスを持つ
+    test: test_normal_when_row_added_with_key
+  - name: 正常系（表の状態を保持して戻す）
+    summary: 利用者の操作で状態のイベントを送信し、保存した状態を別の要素に代入すると同じ状態で描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-table-state` を受けて `detail` を配列に記録する。同じ列の定義と行のデータの 2 つ目の `<mdmark-table>` を持つ
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ。`features` に `resize: {}` を加える'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        participant T2 as 2 つ目の mdmark-table
+        A->>T: 更新日で並べ替え、状態で絞り、担当をピン止めし、更新日を隠し、担当の幅を広げる
+        T-->>A: mdmark-table-state（操作ごとに 1 回）
+        A->>T2: 最後の detail を state に代入する
+        T2->>A: 同じ状態の表
+        A->>T2: 無い列のキーを含む state を代入する
+        T2->>A: 無い列のキーを無視した表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 5 つの操作で `mdmark-table-state` が 5 回届き、最後の `detail` が `sort`・`filters`・`pinned`・`hidden`・`order`・`widths` の全てのキーを持つ
+      - 列の幅のつまみのドラッグでは、離したときに 1 回だけ届く
+      - 2 つ目の要素に代入すると、行の順・残った行・ピン止めの列・表示している列・担当の列の幅が 1 つ目の要素と同じになり、`mdmark-table-state` は届かない
+      - 2 つ目の要素の `state` を読み取ると、代入した値と同じキーと値を返却する
+      - '`pinned` に無い列のキー `gone` を含む `state` を代入しても通知ブロックは出ず、`gone` を除いた状態で描く'
+    test: test_normal_when_state_restored
+  - name: 正常系（配列の値の列）
+    summary: 値が文字列の配列の列をチップで並べ、どれかを含む・全てを含むで絞り込む
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列に `tags`（タグ。`filter: { type: "select" }`）を加える。`tags` は上から `["設計", "表"]`・`["表"]`・`["設計"]`・`[]`・`["設計", "表", "図"]`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 配列の値を持つ rows を指定する
+        T->>A: チップを並べたタグの列
+        A->>T: タグで 設計・表 を選ぶ
+        T->>A: どれかを含む行（4 行）
+        A->>T: 全てを含む を押す
+        T->>A: 両方を含む行（2 行）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 行目のタグのセルが class `mdmark-cell-chip` の `span` を 2 つ持ち、4 行目のセルは空
+      - タグの絞り込みの値の候補が `設計`・`表`・`図` の 3 つ
+      - '`設計`・`表` を選ぶと 4 行が残り、「全てを含む」を押すと 1 行目と 5 行目の 2 行が残る。押したボタンが `aria-pressed="true"`'
+      - タグの見出しを押すと、値を `, ` でつないだ文字列の順に並ぶ
+    test: test_normal_when_array_values_given
+  - name: 正常系（入力欄の列をどの幅でも描く）
+    summary: 入力欄を返却する列の幅を見積もり、表がはみ出すかどうかの境目の幅でもページが応答する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。要素の幅を 760px・表がはみ出すかどうかの境目の幅・900px に変えられる
+      - name: 列の定義と行のデータ
+        description: '見出し・読み（`input`）・品詞（選択肢の最も長い文字が `固有名詞（人名）` の `select`）・優先度（`input`）・削除（`button`）を `render` で返却する 5 列と 5 行。どの列も `width` を持たない。`features` は `{ pin: {}, resize: {}, columns: {}, reorder: {} }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: render で入力欄を返却する columns と rows を指定する
+        T->>A: 入力欄が収まる幅の列の表
+        A->>T: 要素の幅を境目の幅にし、見出しをピン止めし、読みの幅を変える
+        T->>A: 応答したままの表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 品詞の列の幅が、`select` の選択肢 `固有名詞（人名）` が省略されずに収まる幅以上。どの入力欄もセルの矩形からはみ出さない
+      - 760px・境目の幅・900px のそれぞれで、表を描き、見出しをピン止めし、読みの幅を変える操作が 1 秒以内に終わり、その後にページの別のボタンを押すと反応する
+      - 境目の幅で、列の幅の計算がその計算による大きさの変化でもう一度走らない（列の幅が 2 回以上入れ替わらない）
+    test: test_normal_when_input_cells_rendered
 idempotent: true
-side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add` を送信する。指定された配列とオブジェクトは書き換えない
+side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
   - SC-793-2#
   - SC-793-1#
@@ -277,11 +468,11 @@ request:
     description: 行のキー。イベントの `key` にし、指定し直したときに同じ行を見分ける
     example: FB-12
   - name: rows[].values
-    type: Record<string, string | number | null>
+    type: Record<string, string | number | null | string[]>
     required: true
     location: argument
     description: '`columns[].key` をキーにした値の組。`null` と列のキーが無い値は空のセルにする'
-    constraints: 値は文字列・有限の数値・`null` のどれか
+    constraints: 値は文字列・有限の数値・`null`・文字列の配列のどれか。文字列の配列の列の並べ替え・編集・絞り込みはデータ『表のカスタム要素の指定』の `rows[].values` に従う
   - name: features
     type: MdmarkTableFeatures
     required: false
@@ -290,6 +481,61 @@ request:
     description: 表の機能（要素のプロパティ）。キーと意味はデータ『表のカスタム要素の指定』の `features`
     constraints: キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add` だけ
     example: '{ "columns": {}, "reorder": {}, "add": {} }'
+  - name: columns[].filter.match
+    type: '"any" | "all"'
+    required: false
+    default: '`"any"`'
+    location: argument
+    description: 値が文字列の配列の列の、描いた直後の絞り込みの方法。絞り込みのドロワーに「どれかを含む」「全てを含む」の切り替えを出す
+  - name: rows[].editable
+    type: boolean
+    required: false
+    default: '`true`'
+    location: argument
+    description: '`false` の行は、編集できる列のセルでも編集を始めず、編集できるセルの目印（class `mdmark-cell-editable`）を付けない。その行のセルを押すと `mdmark-row-click` を送信する'
+  - name: rows[].className
+    type: string
+    required: false
+    default: なし（class を付けない）
+    location: argument
+    description: 行の `tr` に付ける class。空白で区切って複数を指定できる
+    example: is-withdrawn
+  - name: rows[].cellClassNames
+    type: Record<string, string>
+    required: false
+    default: なし（class を付けない）
+    location: argument
+    description: '`columns[].key` をキーにした、セルの `td` に付ける class。無い列のキーは無視する'
+    example: '{ "owner": "is-dirty" }'
+  - name: features.add.keyTitle
+    type: string
+    required: false
+    default: なし（「行追加」を押すとすぐに `mdmark-row-add` を送信する）
+    location: argument
+    description: 記載すると、「行追加」で表の下に行の追加の入力行を開き、先頭にこの列名で行のキーの入力欄、続けて表示している列ごとの入力欄と「キャンセル」「追加」のボタンを出す
+    example: 行のキー
+  - name: features.add.validateKey
+    type: '(key: string, values: Record<string, string>) => string | null'
+    required: false
+    default: なし（空のキーと `rows` にあるキーだけを誤りにする）
+    location: argument
+    description: '`features.add.keyTitle` を持つとき、「追加」を押したときに入力した行のキーを検査する関数。文字列を返却したら、行のキーの入力欄の下にその文字列を誤りとして出し、`mdmark-row-add` を送信しない。`null` で確定する'
+    notes: 空のキーと `rows` にあるキーは、この関数を呼ぶ前に部品が誤りにする。例外を投げたときは確定せず、元のエラーを `console.error` に出す
+  - name: state
+    type: MdmarkTableState
+    required: false
+    default: なし（列の定義と既定の状態で描く）
+    location: argument
+    description: 表の状態（要素のプロパティ）。キーと意味はデータ『表のカスタム要素の指定』の `state`。代入するとその状態にして描き直し、読み取ると今の状態を全てのキーで返却する
+    notes: 代入では `mdmark-table-state` を送信しない。読み取った値は写しで、書き換えても表は変わらない
+    example: '{ "sort": { "key": "updated", "direction": "desc" }, "filters": { "state": ["進行中"] }, "pinned": ["title"] }'
+  - name: focusRow(key)
+    type: '(key: string) => void'
+    required: false
+    default: なし（メソッド）
+    location: argument
+    description: その行を要素の中で画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする。無いキーと、絞り込みで隠れた行のキーは何もしない
+    example: R5
 request_example: |-
   ```json
   {
@@ -322,14 +568,26 @@ response:
     type: string
     description: 確定した入力欄の文字列
   - name: mdmark-row-add.detail
-    type: '{}'
-    description: 空のオブジェクト。行はアプリが `rows` に加えて指定し直す
-response_notes: 3 つのイベントは `<mdmark-table>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-cell-edit` だけは `cancelable` で、受け取った側が `preventDefault()` するとセルを前の値に戻す。戻さなければ、`rows` を指定し直すまでセルに変更後の値を出し、並べ替えと絞り込みもその値で動く
+    type: '{ key?: string; values?: Record<string, string> }'
+    description: '`features.add.keyTitle` を持たないときは空のオブジェクト。行はアプリが `rows` に加えて指定し直す'
+  - name: mdmark-row-add.detail.key
+    type: string
+    description: 行の追加の入力行で入力した行のキー
+    notes: '`features.add.keyTitle` を持たないときは含めない'
+  - name: mdmark-row-add.detail.values
+    type: Record<string, string>
+    description: 行の追加の入力行で入力した、`columns[].key` をキーにした入力欄の文字列の組
+    notes: '`features.add.keyTitle` を持たないときは含めない'
+  - name: mdmark-table-state.detail
+    type: MdmarkTableState
+    description: 利用者の操作（並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅）で変わった後の状態。データ『表のカスタム要素の指定』の `state` と同じキーと構造で、全てのキーを持つ
+    notes: 列の幅のつまみのドラッグは、離したときに 1 回だけ送信する
+response_notes: 4 つのイベントは `<mdmark-table>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-cell-edit` と `mdmark-row-add` は `cancelable` で、受け取った側が `preventDefault()` すると、`mdmark-cell-edit` はセルを前の値に戻し、`mdmark-row-add` は行の追加の入力行を閉じずに残す。戻さなければ、`rows` を指定し直すまでセルに変更後の値を出し、並べ替えと絞り込みもその値で動く
 exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null` でない、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -351,7 +609,7 @@ constraints:
   - item: セルの編集
     constraint: 編集できる列のセルを押すか、行にフォーカスして F2 を押すと（行の中の最初の編集できる列のセル）、セルを `input type="text"`（`aria-label` は `{列名}（{表示している行の番号} 行目）を編集する`）と案内 `Enter で確定・Esc で取り消す` にしてフォーカスを移す。Enter とフォーカスが外れたときに確定し、Esc で取り消して行へフォーカスを戻す。値が変わったときだけ `mdmark-cell-edit` を送信する。同時に編集するセルは 1 つだけ
   - item: 行の追加
-    constraint: '`features.add` を持つ表は、表の下の左端に文字 `行追加` のボタンを配置し、押すと `mdmark-row-add` を送信する'
+    constraint: '`features.add` を持つ表は、表の下の左端に文字 `行追加` のボタンを配置し、`features.add.keyTitle` を持たない表は、押すと `mdmark-row-add` を送信する（持つ表は制約「行のキーの入力」）'
   - item: セルの中身の描き方の例外
     constraint: '`render` が例外を投げたか `Node`・文字列でない値を返却したときは、そのセルに値を文字で出し、元のエラーを `console.error` に出す'
   - item: 行の数
@@ -363,7 +621,19 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableFeatures`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-table`、`HTMLElementEventMap` に 3 つのイベントを加える'
+    constraint: '`MdmarkTableElement`・`MdmarkTableColumn`・`MdmarkTableRow`・`MdmarkTableFeatures`・`MdmarkTableState`・`MdmarkTableRowClickDetail`・`MdmarkTableCellEditDetail`・`MdmarkTableRowAddDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-table`、`HTMLElementEventMap` に 4 つのイベントを加える'
+  - item: どの幅でも応答する
+    constraint: 表が要素の幅からはみ出すかどうかの境目の幅（列の幅の合計と要素の幅が等しいとき）を含むどの幅でも、描画・ピン止め・列の幅の変更で列の幅の計算を 1 回の描画で終える。列の幅の計算がその計算自身の変更でもう一度走らないようにする
+  - item: 入力欄の列の幅の見積もり
+    constraint: '`columns[].width` を持たない列で `render` が `input`・`select`・`textarea` を返却したときは、その入力欄の値と `select` の選択肢の最も長い文字が収まる幅を列の最小の幅にする。入力欄はセルの幅に合わせて縮む（`width: 100%`・`min-width: 0`）'
+  - item: 行ごとの指定
+    constraint: '`rows[].className` を行の `tr`、`rows[].cellClassNames` をセルの `td` に付ける。並べ替え・絞り込み・列の並びの変更で行とセルが移っても、同じ行のキーと列のキーの要素に付けたままにする'
+  - item: 行のキーの入力
+    constraint: '`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。部品が出す誤りの文言は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、`rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）。入力した値は削除しない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す'
+  - item: 表の状態
+    constraint: 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する
+  - item: 配列の値の列
+    constraint: 値が文字列の配列のセルは、値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補は配列の値を 1 つずつにする。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]

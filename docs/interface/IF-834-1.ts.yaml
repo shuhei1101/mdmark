@@ -1,0 +1,292 @@
+id: IF-834-1
+visibility: internal
+title: コメントの一覧をカスタム要素で描く
+entry:
+  kind: operation
+  value: '`<mdmark-comment-list>`（配布物 `dist/index.js` を読み込むと登録するカスタム要素）'
+lead: アプリの画面が、文書をまたいで溜めたコメントを `<mdmark-comment-list>` に JavaScript のプロパティで指定し、文書ごとにまとめた一覧を描く。選択・選んだコメントへの操作・箇所への移動・修正・削除を、要素のイベントで受け取る。
+flows:
+  - name: 正常系
+    summary: コメントを文書ごとにまとめて描き、選択と選んだコメントへの操作をイベントで送信する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、幅 800px の `<mdmark-comment-list>` を 1 つ持つページ。`mdmark-comments-select`・`mdmark-comments-action` を受け、`detail` を配列に記録する
+      - name: コメントと操作
+        description: 2 つの文書（`guide-install`：導入の手順、`settings`：設定）に付いた 3 件（`c-1`・`c-2` が導入の手順、`c-3` が設定）。`actions` は `copy`（コピー）と `issue`（Issue 起票）
+        notes: '`c-1` の本文は `手順の数を <b>3</b> にする`'
+      - name: Mock
+        description: 差し替える依存は無い（手元で配信した配布物をブラウザで読み込む）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant L as mdmark-comment-list
+        A->>L: comments・actions を指定する
+        L->>A: 文書ごとにまとめた一覧
+        A->>L: c-1 と c-3 のチェックボックスを押す
+        L-->>A: mdmark-comments-select（ids）
+        A->>L: Issue 起票 を押す
+        L-->>A: mdmark-comments-action（action: issue・ids）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 要素の中に class `mdmark` の要素が 1 つあり、その中に導入の手順・設定の順に 2 つのまとまりがある。見出しが文書のタイトルと件数（`2 件`・`1 件`）を持つ
+      - コメントごとに選んだ文字・本文・作成日時と修正・削除のアイコンのボタンがあり、`c-1` の本文が文字 `<b>3</b>` のまま出て `b` 要素が無い
+      - 選択が 0 件のとき、バーに `0 件選択中` が出て、「コピー」「Issue 起票」が押せない
+      - '`c-1` と `c-3` を押すと `mdmark-comments-select` が押すたびに届き、最後の `detail.ids` が `["c-1", "c-3"]`。バーが `2 件選択中`、「すべて選択」が途中の状態（`indeterminate`）になる'
+      - '「Issue 起票」を押すと `mdmark-comments-action` が 1 回届き、`detail` が `{ action: "issue", ids: ["c-1", "c-3"] }`'
+      - 「すべて選択」を押すと 3 件が選ばれ、もう一度押すと 0 件になる
+    test: test_normal
+  - name: 正常系（箇所へ移る・修正する・削除する）
+    summary: コメントを押すと箇所への移動、本文を修正して保存すると修正、削除を押すと削除のイベントを送信する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete` を受け、`detail` を配列に記録する。`mdmark-comment-edit` は 2 回目だけ `preventDefault()` する
+      - name: コメントと操作
+        description: 正常系と同じ
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant L as mdmark-comment-list
+        A->>L: c-2 の中身を押す
+        L-->>A: mdmark-comment-locate（id: c-2）
+        A->>L: c-2 の修正を押し、本文を変えて保存する
+        L-->>A: mdmark-comment-edit（id: c-2・body）
+        A->>L: もう一度修正して保存する
+        L-->>A: mdmark-comment-edit
+        A-->>L: preventDefault()
+        L->>A: 修正前の本文
+        A->>L: c-3 の削除を押す
+        L-->>A: mdmark-comment-delete（id: c-3）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`c-2` の中身を押すか、フォーカスして Enter を押すと、`mdmark-comment-locate` が `{ id: "c-2" }` で 1 回届く。チェックボックス・修正・削除のボタンを押しても届かない'
+      - '修正を押すと本文が入力欄になり、「保存」「キャンセル」が出て入力欄がフォーカスを持つ。本文を変えて「保存」を押すと `mdmark-comment-edit` が `{ id: "c-2", body: 新しい本文 }` で届き、入力欄が閉じて新しい本文が出る'
+      - 2 回目は `preventDefault()` したので、本文が修正前の値に戻る
+      - 修正中に Esc か「キャンセル」を押すと、イベントは届かず本文が修正前に戻り、修正のボタンへフォーカスが戻る
+      - '`c-3` の削除を押すと、確認を挟まずに `mdmark-comment-delete` が `{ id: "c-3" }` で 1 回届き、アプリが `comments` を指定し直すまで一覧は変わらない'
+    test: test_normal_when_comment_located_edited_deleted
+  - name: 正常系（空・長い値）
+    summary: コメントが 0 件のときは空の表示だけを出し、長い値は要素の幅で折り返す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。要素の幅を 390px にもできる
+      - name: コメントと操作
+        description: '空の配列と `emptyText: "コメントはありません。"`。次に、100 文字の文書のタイトル・選んだ文字と切れ目の無い 120 文字の URL を含む本文の 1 件'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant L as mdmark-comment-list
+        A->>L: 空の comments と emptyText を指定する
+        L->>A: 空の表示
+        A->>L: 長い値の comments を指定する
+        L->>A: 折り返した一覧
+      ```
+
+      <!-- /map -->
+    expected:
+      - 空のとき、要素の中に文字 `コメントはありません。` だけがあり、バーとチェックボックスは無い
+      - 幅 800px・390px のどちらでも、タイトル・選んだ文字・本文が要素の幅で折り返し、要素に横のスクロールが出ない
+      - 幅 390px で、操作のボタンがバーの中で折り返し、どのボタンも押せる大きさ（24px 以上）を持つ
+    test: test_normal_when_empty_or_long
+  - name: 異常系（データの誤り）
+    summary: 指定に誤りがあると、例外を投げずに要素の中へ通知ブロックを配置する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。要素の後ろに文字 `後ろの段落` の `p` を持つ
+      - name: 誤った指定
+        description: '`comments` に文字列を指定するもの、`comments[].id` が重なるもの、`actions[].key` が重なるものの 3 通り'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant L as mdmark-comment-list
+        A->>L: 誤った指定を代入する
+        L->>L: 指定を確認する
+        L->>A: 要素の中に通知ブロック
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 通りとも、プロパティの代入が例外を投げない
+      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`comments`・`comments[1].id`・`actions[1].key`）を `code` 要素で持つ
+      - 後ろの段落が表示されている。正しい指定を代入し直すと通知ブロックが無くなり一覧が描かれる
+    test: test_error_when_data_invalid
+idempotent: true
+side_effects: 要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
+callers:
+  - SC-797-2#
+  - SC-797-1#
+exclusivity: 要素ごとに独立して描く。同じマイクロタスクの中の複数の代入は、まとめて 1 回だけ描く
+request:
+  - name: comments
+    type: MdmarkCommentListItem[]
+    required: true
+    location: argument
+    description: コメント（要素のプロパティ）。キーと意味はデータ『コメントの一覧のカスタム要素の指定』の `comments[]`
+    constraints: '`id` は重ならない'
+  - name: comments[].id
+    type: string
+    required: true
+    location: argument
+    description: コメントの ID。イベントの `id`・`ids` にする
+    example: c-1
+  - name: comments[].docId
+    type: string
+    required: true
+    location: argument
+    description: 文書の ID。同じ値のコメントを 1 つのまとまりにする
+    example: guide-install
+  - name: comments[].docTitle
+    type: string
+    required: true
+    location: argument
+    description: まとまりの見出しに出す文書のタイトル
+    example: 導入の手順
+  - name: comments[].quote
+    type: string
+    required: true
+    location: argument
+    description: コメントを付けた本文の文字
+    example: 配布物を読み込む
+  - name: comments[].body
+    type: string
+    required: true
+    location: argument
+    description: コメントの本文
+  - name: comments[].createdAt
+    type: string
+    required: true
+    location: argument
+    format: date-time
+    description: コメントを作成した日時。`Intl.DateTimeFormat` で利用者の言語の書式にして出す
+    example: '2026-11-28T10:20:00+09:00'
+  - name: selected
+    type: string[]
+    required: false
+    default: '`[]`'
+    location: argument
+    description: 選択中のコメントの `comments[].id`（要素のプロパティ）。代入するとその選択で描き、読み取ると今の選択を返却する。無い ID は無視する
+    notes: 代入では `mdmark-comments-select` を送信しない
+  - name: actions
+    type: MdmarkCommentListAction[]
+    required: false
+    default: '`[]`（操作のボタンを出さない）'
+    location: argument
+    description: 選んだコメントへの操作（要素のプロパティ）。配列の順にバーの右端へボタンを並べる
+    constraints: '`key` は重ならない'
+  - name: actions[].key
+    type: string
+    required: true
+    location: argument
+    description: 操作のキー。`mdmark-comments-action` の `action` にする
+    example: issue
+  - name: actions[].label
+    type: string
+    required: true
+    location: argument
+    description: ボタンの文言
+    example: Issue 起票
+  - name: emptyText
+    type: string
+    required: false
+    default: '`"コメントはありません。"`'
+    location: argument
+    description: コメントが 0 件のときに出す文言（要素のプロパティ）
+request_example: |-
+  ```json
+  {
+    "comments": [
+      { "id": "c-1", "docId": "guide-install", "docTitle": "導入の手順", "quote": "導入の手順", "body": "手順の数を 3 にする", "createdAt": "2026-11-28T10:12:00+09:00" }
+    ],
+    "selected": [],
+    "actions": [{ "key": "copy", "label": "コピー" }, { "key": "issue", "label": "Issue 起票" }],
+    "emptyText": "コメントはありません。"
+  }
+  ```
+response:
+  - name: mdmark-comments-select.detail.ids
+    type: string[]
+    description: 選択が変わった後の選択中のコメントの `id`。`comments` の順
+  - name: mdmark-comments-action.detail.action
+    type: string
+    description: 押した操作の `actions[].key`
+  - name: mdmark-comments-action.detail.ids
+    type: string[]
+    description: 押したときの選択中のコメントの `id`。`comments` の順
+  - name: mdmark-comment-locate.detail.id
+    type: string
+    description: 押したコメントの `id`
+  - name: mdmark-comment-edit.detail.id
+    type: string
+    description: 修正したコメントの `id`
+  - name: mdmark-comment-edit.detail.body
+    type: string
+    description: 保存した本文
+  - name: mdmark-comment-delete.detail.id
+    type: string
+    description: 削除を押したコメントの `id`
+response_notes: 5 つのイベントは `<mdmark-comment-list>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-comment-edit` だけは `cancelable` で、受け取った側が `preventDefault()` すると本文を修正前の値に戻す。削除は確認を挟まずに送信し、確認と取り消しはアプリが持つ
+exceptions:
+  - name: なし（正常終了）
+    condition: 指定を確認して一覧を描く
+  - name: なし（通知ブロック・データの誤り）
+    condition: '`comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない'
+    notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
+constraints:
+  - item: 要素の登録
+    constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-comment-list` がまだ登録されていなければ登録する'
+  - item: 描く先
+    constraint: Shadow DOM を使用せず、要素の中に class `mdmark` の要素を 1 つ配置して、その中に一覧を描く。ページが読み込んだ `dist/index.css` が該当する
+  - item: 描くとき
+    constraint: 要素がページにあり `comments` が指定されているときに描く。登録する前に代入したプロパティも、登録した後に読み取る
+  - item: 一覧の構造
+    constraint: '文書ごとのまとまりは見出しとコメントの `ul` を持ち、コメントはチェックボックス（`aria-label` は `{選んだ文字} のコメントを選ぶ`）・箇所へ移るボタン（選んだ文字・本文・作成日時）・修正と削除のアイコンのボタン（ツールチップと `aria-label` を持つ）を並べる。選んだ文字・本文・タイトルは文字として出し、`overflow-wrap: anywhere` で折り返す'
+  - item: 選択
+    constraint: バーに「すべて選択」のチェックボックスと `{件数} 件選択中`（`aria-live="polite"`）を出す。一部だけ選んだときは「すべて選択」を `indeterminate` にし、押すと全てを選ぶ。全て選んだ状態で押すと全ての選択を解除する。選択が変わるたびに `mdmark-comments-select` を 1 回送信する。選んだコメントはチェックボックスと面の色で示す
+  - item: 選んだコメントへの操作
+    constraint: 選択が 0 件のときは操作のボタンを `disabled` にし、件数で押せない理由を示す。押すと `mdmark-comments-action` を送信し、選択は変えない
+  - item: 箇所への移動
+    constraint: コメントの中身のボタンを押すか、フォーカスして Enter・Space を押すと `mdmark-comment-locate` を送信する。箇所へ移るのはアプリが行う
+  - item: 本文の修正
+    constraint: 修正のボタンで本文を `textarea`（`aria-label` は `本文を修正する`、文字の大きさ 16px 以上）と「保存」「キャンセル」にしてフォーカスを移す。「保存」で値が変わったときだけ `mdmark-comment-edit` を送信し、取り消されなければ新しい本文を出す。「キャンセル」と Esc は送信せずに戻し、修正のボタンへフォーカスを戻す。同時に修正するコメントは 1 件だけ
+  - item: 削除
+    constraint: 削除のボタンで確認を挟まずに `mdmark-comment-delete` を送信し、アプリが `comments` を指定し直すまで一覧を変えない
+  - item: 描き直し
+    constraint: プロパティを代入し直すと描き直す。同じ `id` のコメントの選択とフォーカスを保ち、修正中の入力欄は取り消す
+  - item: 片付け
+    constraint: 要素をページから取り除いてもプロパティを保持し、ページへ戻すと描き直す
+  - item: 対応ブラウザ
+    constraint: Chrome 99・Firefox 98・Safari 16.4 以上
+    decided_by: NFR-472-1#
+  - item: 型の配布
+    constraint: '`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comment-list`、`HTMLElementEventMap` に 5 つのイベントを加える。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型'
+refs:
+  - DATA-834-1#
+  - IF-797-2#
+  - IF-793-1#
+test_file: tests/integration/lib/mdmark-comment-list.browser.test.ts
+tags:
+  - name: topic:コメント
+  - name: topic:api
+  - name: topic:イベント
+  - name: action:描画

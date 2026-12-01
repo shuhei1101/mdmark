@@ -1352,6 +1352,133 @@ states:
         value: '[["table.pin","string","each","","押した列を留める方法","through","0.9.0","","端末","✓","",""]]'
       - name: openColumns
         value: 'true'
+  - name: RowOptions
+    description: 行ごとの指定。2 行目が編集できない行で担当のセルに下線が無く、3 行目の `tr` に class `is-withdrawn`、4 行目の担当の `td` に class `is-dirty` が付いている
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"],["取り下げた案","完了","佐藤","2026-11-18"],["ピン止め","完了","田中","2026-11-15"]]'
+      - name: rowKeys
+        value: '["t-1","t-2","t-3","t-4"]'
+      - name: pressable
+        value: 'true'
+      - name: editable
+        value: '[2]'
+      - name: lockedRows
+        value: '[1]'
+      - name: rowClasses
+        value: '["","","is-withdrawn",""]'
+      - name: cellClasses
+        value: '[{"row":3,"column":2,"className":"is-dirty"}]'
+    notes:
+      定義: '`is-withdrawn`・`is-dirty` の外観は、ストーリーが持つ利用側の見本の CSS（モック `docs/mock/refs/839/assets/mock.css` と同じ規則）'
+  - name: RowSelected
+    description: 2 行目が選択中。`aria-selected="true"` で、面の色と内側の枠線が出ている
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"],["取り下げた案","完了","佐藤","2026-11-18"]]'
+      - name: rowKeys
+        value: '["t-1","t-2","t-3"]'
+      - name: pressable
+        value: 'true'
+      - name: selectedRow
+        value: '1'
+  - name: AddInput
+    description: 行の追加の入力行を開いた。行のキーの入力欄（ラベル `行のキー`、値 `t-6`）と列ごとの入力欄、「キャンセル」「追加」が並び、「行追加」のボタンが無い
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"]]'
+      - name: rowKeys
+        value: '["t-1","t-2"]'
+      - name: addRow
+        value: 'true'
+      - name: addInput
+        value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}'
+  - name: AddInputDuplicateKey
+    description: 既にある行のキー `t-2` で「追加」を押した。行のキーの入力欄が `aria-invalid="true"` で、その下に `行のキー t-2 は既にあるため追加できませんでした。別のキーを入力してください。` が出て、入力した値が残っている
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"]]'
+      - name: rowKeys
+        value: '["t-1","t-2"]'
+      - name: addRow
+        value: 'true'
+      - name: addInput
+        value: '{"id":"story-add","keyTitle":"行のキー","key":"t-2","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":"行のキー t-2 は既にあるため追加できませんでした。別のキーを入力してください。"}'
+  - name: AddInputEmptyKey
+    description: 行のキーを空のまま「追加」を押した。行のキーの入力欄の下に `行のキーが空のため追加できませんでした。行のキーを入力してください。` が出ている
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20"],["実装","進行中","鈴木","2026-11-22"]]'
+      - name: rowKeys
+        value: '["t-1","t-2"]'
+      - name: addRow
+        value: 'true'
+      - name: addInput
+        value: '{"id":"story-add","keyTitle":"行のキー","key":"","fields":[{"label":"タイトル","value":""},{"label":"状態","value":""},{"label":"担当","value":""},{"label":"更新日","value":""}],"error":"行のキーが空のため追加できませんでした。行のキーを入力してください。"}'
+  - name: ArrayValues
+    description: 値の配列のタグの列。セルが値ごとのチップ（`span.mdmark-cell-chip`）を並べ、4 行目のセルは空。タグの絞り込みのドロワーを開き、候補が `設計`・`表`・`図` の 3 つで、「全てを含む」が押された状態で `設計`・`表` を選び、1 行目と 5 行目だけが残っている
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日","タグ"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20","<span class=\"mdmark-cell-chip\">設計</span><span class=\"mdmark-cell-chip\">表</span>"],["実装","進行中","鈴木","2026-11-22","<span class=\"mdmark-cell-chip\">表</span>"],["取り下げた案","完了","佐藤","2026-11-18","<span class=\"mdmark-cell-chip\">設計</span>"],["ピン止め","完了","田中","2026-11-15",""],["行を押す","未着手","鈴木","2026-11-21","<span class=\"mdmark-cell-chip\">設計</span><span class=\"mdmark-cell-chip\">表</span><span class=\"mdmark-cell-chip\">図</span>"]]'
+      - name: filters
+        value: '[{"column":4,"kind":"select","match":"any"}]'
+      - name: filterValues
+        value: '[{"column":4,"values":["設計","表"],"match":"all"}]'
+      - name: openFilter
+        value: '4'
+      - name: arrayColumns
+        value: '[4]'
+  - name: InputCells
+    description: 列の幅を指定せず、セルが入力欄・選択欄の列。`mount` が見積もった幅で、見出しの列は値 `表示`、品詞の列は最も長い選択肢 `固有名詞（人名）` が収まり、入力欄はセルの幅いっぱいに描かれている
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["pin","resize"]'
+      - name: columns
+        value: '["見出し","読み","品詞","優先度"]'
+      - name: rows
+        value: '[["<input type=\"text\" value=\"表示\" aria-label=\"見出し\">","<input type=\"text\" value=\"ひょうじ\" aria-label=\"読み\">","<select aria-label=\"品詞\"><option>名詞</option><option>動詞</option><option>固有名詞（人名）</option></select>","<input type=\"text\" value=\"5\" aria-label=\"優先度\">"]]'
+      - name: autoWidths
+        value: '[{"column":0,"width":120},{"column":1,"width":120},{"column":2,"width":190},{"column":3,"width":96}]'
+    notes:
+      定義: '`autoWidths` は `mount` が注記「列の幅」の入力欄の見積もりで決めた幅の見本の値'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -1692,6 +1819,53 @@ args:
     default: なし（開いていない）
     enabled_when: '`features` に `reorder` を含み、`openColumns` が `true` のとき'
     description: テーブル設定の一覧で列の移動のメニューを開いているつまみの元の列の位置。そのつまみを `aria-expanded="true"` にし、つまみの近くに `前へ移す`・`後ろへ移す` のボタンを並べ、同じ範囲の中でその向きへ動かせないボタンを `disabled` にする
+  - name: rowClasses
+    type: 配列
+    required: false
+    default: '`[]`（class を付けない）'
+    description: 本文の行ごとに `tr` へ付ける class（`<mdmark-table>` の `rows[].className`。`rows` と同じ並びで、空の文字は付けない）。並べ替え・絞り込み・列の並べ替えの後も同じ行に付いたまま動く。外観は利用側の CSS が決める
+  - name: cellClasses
+    type: オブジェクトの配列
+    required: false
+    default: '`[]`（class を付けない）'
+    description: セルの `td` へ付ける class（`{ row, column, className }`。`row` は本文の行の位置、`column` は列の位置。`<mdmark-table>` の `rows[].cellClassNames`）。列の並べ替えの後も同じ列のセルに付いたまま動く。外観は利用側の CSS が決める
+  - name: lockedRows
+    type: 整数の配列
+    required: false
+    default: '`[]`'
+    enabled_when: '`editable` を指定したとき'
+    description: 編集できない本文の行の位置（`<mdmark-table>` の `rows[].editable` が `false` の行）。その行の `editable` の列の `td` に `mdmark-cell-editable` を付けず、下線もポインターの文字の形状も出さない
+  - name: selectedRow
+    type: 整数
+    required: false
+    default: なし（選択中の行を出さない）
+    enabled_when: '`pressable` が `true` のとき'
+    description: 選択中の本文の行の位置（ビューのカスタム要素の `selected` の表形式）。その行の `tr` に `aria-selected="true"` を付け、面を `--mdmark-color-accent-blue-bg`、内側に `--mdmark-color-accent` の 2px の枠線を出す。フォーカスの枠線と重なったときもこの面で選択中が分かる
+  - name: addInput
+    type: オブジェクト
+    required: false
+    default: なし（入力行を閉じる）
+    enabled_when: '`addRow` が `true` のとき'
+    description: 開いている行の追加の入力行（`{ id, keyTitle, key, fields, error }`。`fields` は表示している列ごとの `{ label, value }`、`error` は誤りの文言で空なら出さない）。表の下に `role="group"`・`aria-label="行を追加する"` の入力行を配置し、先頭に `keyTitle` をラベルにした行のキーの入力欄、続けて `fields` のラベルの入力欄、右端に「キャンセル」「追加」のボタンを並べる。`error` があるときは行のキーの入力欄の下に `id` が `{id}-error` の文言を `--mdmark-color-error` の 12px で出し、入力欄を `aria-invalid="true"`・`aria-describedby="{id}-error"` にする。入力欄は高さ 32px 以上・文字の大きさ 16px。入力行を開いている間は「行追加」のボタンを出さない
+  - name: filters[].match
+    type: 列挙
+    required: false
+    choices: '`any`・`all`'
+    default: なし（配列の値の列でない）
+    enabled_when: '`kind` が `select` で、`arrayColumns` に含む列のとき'
+    description: 配列の値の列の、描いた直後の絞り込みの方法（`<mdmark-table>` の `columns[].filter.match`。省いた配列の値の列は `any`）。指定した列の絞り込みのドロワーの候補の上に、`role="group"`・`aria-label="{列名}の絞り込みの方法"` の「どれかを含む」「全てを含む」のボタンの組を出す
+  - name: filterValues[].match
+    type: 列挙
+    required: false
+    choices: '`any`・`all`'
+    default: '`filters[].match` の値'
+    enabled_when: '`filters[].match` を持つ列のとき'
+    description: 適用している配列の値の列の絞り込みの方法。押したボタンを `aria-pressed="true"` にする。`any` は選んだ値のどれかと同じ文字のチップを持つ行、`all` は選んだ値の全てと同じ文字のチップを持つ行を残す
+  - name: arrayColumns
+    type: 整数の配列
+    required: false
+    default: '`[]`（配列の値の列を持たない）'
+    description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）。その列のセルは値ごとの `span.mdmark-cell-chip` を並べた HTML で受け、`mount` はチップ 1 つの文字を 1 つの値として、`select` の絞り込みの候補（重なりを除き、先に出た順）と照合に使用する。空の配列のセルはチップを持たない空のセルで、値を持たない行として照合する。チップの外観は注記「配列の値のチップ」
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -1780,7 +1954,7 @@ events:
   - name: 行を追加する
     when: '`行追加` のボタンを押す'
     value: なし
-    description: '`<mdmark-table>` が `mdmark-row-add` を送信する'
+    description: '`<mdmark-table>` が `mdmark-row-add` を送信する。`features.add.keyTitle` を持つ `<mdmark-table>` は送信せず、`addInput` を入れて入力行を開き、行のキーの入力欄へフォーカスを移す'
   - name: 表のメニューを開閉する
     when: 表のメニューのボタンを押す。開いている間に Esc を押すか、メニューの外を押す
     value: ボタンの `aria-expanded`
@@ -1793,6 +1967,18 @@ events:
     when: 表のメニューの「元の CSV を表示」か、元の CSV の右上の「表で表示」を押す
     value: なし
     description: '`mount` が表と表のメニューのボタンを隠して `pre.mdmark-raw` と「表で表示」を出し（「表で表示」へフォーカス）、「表で表示」では表に戻して表のメニューのボタンへフォーカスを移す。並べ替え・絞り込み・ピン止めの状態は変えない'
+  - name: 行の追加を確定する
+    when: '`addInput` を開いた表で「追加」を押すか、入力欄で Enter を押す'
+    value: 行のキーの入力欄と列ごとの入力欄の値
+    description: '`<mdmark-table>` が空のキー・`rows` にあるキー・`validateKey` の順に検査し、誤りは `addInput.error` に入れて描き直す。誤りが無ければ `mdmark-row-add` を送信し、`preventDefault()` されなければ `addInput` を除いて入力行を閉じる'
+  - name: 行の追加を取り消す
+    when: '`addInput` を開いた表で「キャンセル」を押すか、入力行の中で Esc を押す'
+    value: なし
+    description: '`<mdmark-table>` が送信せずに `addInput` を除いて入力行を閉じ、「行追加」のボタンへフォーカスを戻す'
+  - name: 絞り込みの方法を切り替える
+    when: 配列の値の列の絞り込みのドロワーで「どれかを含む」「全てを含む」を押す
+    value: 押したボタンの `data-match`
+    description: '`mount` が `filterValues[].match` を入れて行の絞り込みをやり直す'
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
@@ -1850,11 +2036,20 @@ accessibility:
   - 行を押せる表の行は、タブの順に 1 行だけ入り（roving tabindex）、↑・↓ で行を移す。フォーカスした行は 2px の枠線で示し、面の色だけに頼らない
   - 編集できるセルは破線の下線とポインターの形状で示し、色だけに頼らない。入力欄は `{列名}（{表示している行の番号} 行目）を編集する` をスクリーンリーダー向けの名前に持ち、案内を `aria-describedby` で伝える
   - '`行追加` のボタンは文字を持ち、アイコンは `aria-hidden` にする。フォーカスは 2px の `--mdmark-color-accent` の外側の枠線で示す'
+  - 行の追加の入力行の入力欄は全て見えるラベル（`label` 要素）を持つ。誤りの文言は行のキーの入力欄の `aria-describedby` で指し、読み上げは入力欄の説明として読む
+  - 選択中の行は `aria-selected="true"` と面の色・枠線で示し、色だけに頼らない
+  - 配列の値の列の絞り込みの方法のボタンは、押した状態を `aria-pressed` で伝える
 refs:
   - IF-472-34#constraints[表]
   - IF-472-35#constraints[表の操作]
   - IF-472-35#constraints[列の幅]
   - IF-472-34#constraints[表の列と行の色]
+  - IF-793-1#constraints[行ごとの指定]
+  - IF-793-1#constraints[行のキーの入力]
+  - IF-793-1#constraints[配列の値の列]
+  - IF-793-1#constraints[入力欄の列の幅の見積もり]
+  - IF-793-1#constraints[どの幅でも応答する]
+  - IF-797-1#constraints[選択中の項目]
 status: planned
 notes:
   HTML: "`<div class=\"mdmark-table\" data-kind=\"{kind}\" data-features=\"{features}\"><table tabindex=\"0\" aria-label=\"…\"><thead><tr><th><span class=\"mdmark-th\"><button class=\"mdmark-sort\" type=\"button\">{列名}</button><span class=\"mdmark-th-tools\"><button class=\"mdmark-filter\" type=\"button\" aria-expanded=\"false\" aria-controls=\"…\"></button><button class=\"mdmark-pin\" type=\"button\" aria-pressed=\"false\"></button></span></span></th></tr></thead><tbody>…<tr class=\"mdmark-table-empty\" hidden><td colspan=\"…\">一致する行がありません</td></tr></tbody></table><div class=\"mdmark-filter-drawer\" role=\"dialog\" hidden>…</div></div>`。\n`collapse` が `closed`・`open` のときは表を `<details class=\"mdmark-table-details\"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）。\nドロワーは `select` が「候補を検索」の欄・チェックボックス・`一致する候補がありません`、`text` が「キーワード」の欄、`date` が「開始日」「終了日」の欄で、どれもタイトル `「{列名}」で絞り込む` と「絞り込みを解除」を持つ。\n表の外観は確認ログの決定（拡張記法のモック・修正した表のモック）。\nモックは `docs/mock/components/table/`。\n`count`・`columns`・`reorder`・`total`・`copy` の表と `rawCsv` の表は、表の上にバーを配置せず、表を囲む要素の直下（横にスクロールする要素の外）に `<button class=\"mdmark-table-menu\" type=\"button\" data-state=\"idle\" aria-expanded=\"false\" aria-controls title=\"表のメニュー\" aria-label=\"表のメニュー（{表示している行の数} / {全ての行の数} 件・{隠した列の数} 列を非表示）\">{アイコン}<span class=\"mdmark-table-tool-badge\" aria-hidden=\"true\">{隠した列の数}</span></button>`（件数と隠した列が無い表の `aria-label` は `表のメニュー`）と、`<div class=\"mdmark-table-menu-panel\" role=\"group\" aria-label=\"表のメニュー\" hidden>`（`count` のとき先頭に `<p class=\"mdmark-table-count\">{表示している行の数} / {全ての行の数} 件を表示</p>`、続けて機能を持つ表だけに `<button class=\"mdmark-table-menu-item\" type=\"button\" data-action=\"{settings|totals|copy|raw}\">{アイコン}<span>{テーブル設定|集計|表をコピー|元の CSV を表示}</span></button>` をこの順に並べ、`totals`・`copy` の項目は `aria-expanded`・`aria-controls` を持つ。項目が無いときはパネルに `tabindex=\"-1\"` を付ける）を配置する。ボタンは見出し行の右上（最も右の見えている列の列の幅のつまみの左）に重ね、横にスクロールしても表の右端に残し、縦は見出し行と一緒に留める。最も右の見えている列の最下段の `th` は class `mdmark-th-menu-space` を持ち、ボタンの幅の分の右の余白を取る。表を囲む要素は、画面に出さない `<span class=\"mdmark-visually-hidden mdmark-table-count-live\" aria-live=\"polite\"></span>`（`count` のとき）と `<span class=\"mdmark-visually-hidden mdmark-table-status\" role=\"status\"></span>` を持ち、`<table>` の後ろに `<div class=\"mdmark-table-settings\" role=\"dialog\" aria-label=\"テーブル設定\" hidden>`（`mdmark-table-settings-title`・`<ul class=\"mdmark-table-settings-list\">` の列ごとの `<li class=\"mdmark-table-settings-item\" data-column=\"{元の列の位置}\" data-name=\"{列名}\">`（`reorder` のとき `<button class=\"mdmark-table-settings-grip\" aria-label=\"「{列名}」の列を並べ替える\" aria-describedby aria-expanded aria-controls>`、`mdmark-table-settings-name`、`columns` のとき `<button class=\"mdmark-table-settings-eye\" aria-pressed aria-label>`）・ピン止めと結合した見出しの範囲ごとの `<li class=\"mdmark-table-settings-group\">` の見出し・`mdmark-table-settings-note`）、表のメニューの中の `<div class=\"mdmark-totals-menu mdmark-table-submenu\" role=\"dialog\" aria-label=\"表示する集計\" hidden>`（タイトルと、`value` が計算のチェックボックス）、表のメニューの中の `<div class=\"mdmark-copy-menu mdmark-table-submenu\" role=\"dialog\" aria-label=\"コピーの形式\" hidden>`（`<button class=\"mdmark-copy-format\" data-format=\"{markdown|tsv}\">` が `mdmark-copy-format-name` と `mdmark-copy-format-note` を持つ）を配置する。\nテーブル設定のパネルは、つまみの列の移動のメニュー `<div class=\"mdmark-table-move-menu\" role=\"group\" aria-label=\"「{列名}」の列の移動\" hidden>`（`<button type=\"button\" data-move=\"before\">前へ移す</button>`・`<button type=\"button\" data-move=\"after\">後ろへ移す</button>`）を 1 つ持ち、開いたつまみの近くへ移す。\n`rawCsv` の表は `<pre class=\"mdmark-raw\" hidden>` の右上に `<button class=\"mdmark-raw-toggle\" type=\"button\" aria-label=\"表で表示\" title=\"表で表示\" hidden>` を重ね、元の CSV を出している間だけ出す。\nコピーできないときのパネルは表を囲む要素の中の表の前の `<div class=\"mdmark-copy-panel\" role=\"group\" aria-labelledby>`（`mdmark-copy-panel-title`・`mdmark-copy-panel-close`・`mdmark-copy-panel-note`・`<textarea class=\"mdmark-copy-panel-text\" readonly rows=\"6\">`）。\n集計の行は計算ごとの `<tfoot><tr class=\"mdmark-table-total\" data-total-kind=\"{計算}\">` で、先頭のセルに `mdmark-total-name`、集計する列のセルが `data-total=\"{計算}\"` と `mdmark-total-value` を持つ。\n行へのリンクは `<tr id>` の先頭のセルの
@@ -1938,6 +2133,8 @@ notes:
     - 幅の測り方: 最も長い行の幅は、セルの中に `white-space: nowrap` の見えない要素を配置して行の中身（行内のコード・バッジ・リンクなどの要素を複製し、セルと同じ書体・余白で描く。文字だけにしない）を入れ、`getBoundingClientRect().width` に、セルの左右の余白と枠線の幅と端数の 2px を加算して切り上げる。列ごとに切り上げる分（1 列 1px）を表の見える幅から引いてから分ける
     - 測る文字: 行はセルに見えている文字だけで作る。用語・脚注・注記のツールチップ（開いているかに関わらない）と画面に出さないスクリーンリーダー用の文字は、セルの中で幅を取らないため含めない
     - 行の数が多い表は、先頭から 200 行（`MEASURE_ROWS`）までを測る
+    - 入力欄の列: `width` を指定しない列で、セルの中身が `input`・`select`・`textarea` のときは、入力欄の値（`select` は選択肢の最も長い文字）を見えない要素に入れて最も長い行の幅として測り、入力欄の左右の余白と枠線の幅を加算した幅を最小の幅にする。入力欄は `width: 100%`・`min-width: 0` でセルの幅に合わせて縮み、入力欄の今の幅は列の幅の計算に数えない
+    - 決め直しを 1 回で止める: 列の幅を入れた後の表の幅の変化と、ピン止めのボタンの出し入れ（`overflow`）による見出しの幅の変化では再計算しない。再計算するのは表を囲む要素の幅が前回の計算と違うときだけにし、表が要素の幅からはみ出すかどうかの境目の幅でも計算を繰り返さない
     - モックは `docs/mock/pages/document/505/a-auto-width/` と `docs/mock/refs/505/assets/table-width.js`
   階層の表: '`tree` の表は `<div class="mdmark-table" data-tree>` で、本文の行が `<tr class="mdmark-tree-row" data-path data-parent data-depth aria-selected>`（補った行は `is-virtual`、子を持つ行は `has-children`）。
 
@@ -1950,6 +2147,16 @@ notes:
     モックは `docs/mock/components/table/` の `#state-303-*`。
 
     印刷では開閉・コピー・見本の表示の切り替えのボタンを出さない'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 配列の値のチップ（`span.mdmark-cell-chip`） | チップ・chip・札・バッジ | 階層の表の型の札（`mdmark-type-chip`）・バッジ（部品『バッジ』） | 別に新規作成する。型の札は階層の表の型名、バッジは文書の記法の札で、どちらも行のデータの値を表す意味ではない |
+    | 選択中の行（`selectedRow`） | 選択・selected・aria-selected | 階層の表の行の選択（`selectedPath`） | 別に新規作成する。`selectedPath` は階層の表のパスを選ぶ読者の操作で、`selectedRow` は利用側が指定する行のキーの選択で、意味が違う |
+    | 行の追加の入力行（`addInput`） | 入力行・入力欄・編集・add | セルの編集の入力欄（`editing`）・行追加のボタン（`addRow`） | 別に新規作成する。`editing` はセル 1 つの入力欄で、行のキーと複数の列の入力欄・誤りの文言を持たない。`addRow` のボタンは使用し、開いている間は出さない |
+    | 行とセルの class（`rowClasses`・`cellClasses`） | class・className・行の色 | 行の色（`rowColors`） | 別に新規作成する。`rowColors` は色のプリセットの名前を適用する記法の指定で、利用側の CSS の class を付ける意味ではない |
+    | 編集できない行（`lockedRows`） | 編集・editable・readonly | 編集できる列（`editable`） | 既存を広げる。`editable` の列の中で行ごとに除く指定で、編集できるセルという同じ知識 |
+    | 配列の値の絞り込みの方法（`filters[].match`） | 絞り込み・match・filter | 絞り込み（`filters`・`filterValues`） | 既存を広げる。`select` の絞り込みの値の合わせ方で、同じ知識 |
+  配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
 tags:
   - name: topic:テーブル
     main: true

@@ -1,0 +1,391 @@
+id: MOD-834-2
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / mdmark-comment-list.element.ts
+lead: カスタム要素 `<mdmark-comment-list>` のプロパティ・描画・操作・イベントの送信と登録を受け持ち、`<mdmark-comment-list>` の振る舞いを変えるときに参照する。
+test_files:
+  - tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts
+data_models:
+  - name: MdmarkCommentListItem
+    title: 一覧のコメント
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`comments` の要素'
+    properties:
+      - name: id
+        type: string
+        description: コメントの ID
+      - name: docId
+        type: string
+        description: 文書の ID
+      - name: docTitle
+        type: string
+        description: 文書のタイトル
+      - name: quote
+        type: string
+        description: 選んだ文字
+      - name: body
+        type: string
+        description: 本文
+      - name: createdAt
+        type: string
+        description: ISO 8601 の作成日時
+    refs:
+      - IF-834-1#request[comments]
+      - DATA-834-1#
+  - name: MdmarkCommentListAction
+    title: 選んだコメントへの操作
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`actions` の要素'
+    properties:
+      - name: key
+        type: string
+        description: 操作のキー
+      - name: label
+        type: string
+        description: ボタンの文言
+    refs:
+      - IF-834-1#request[actions]
+  - name: MdmarkCommentsSelectDetail
+    title: 選択のイベントの値
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-comments-select` の `detail`'
+    properties:
+      - name: ids
+        type: string[]
+        description: 選択中のコメントの `id`（`comments` の順）
+    refs:
+      - IF-834-1#response[mdmark-comments-select.detail.ids]
+  - name: MdmarkCommentsActionDetail
+    title: 操作のイベントの値
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-comments-action` の `detail`'
+    properties:
+      - name: action
+        type: string
+        description: 押した操作の `actions[].key`
+      - name: ids
+        type: string[]
+        description: 押したときの選択中のコメントの `id`（`comments` の順）
+    refs:
+      - IF-834-1#response[mdmark-comments-action.detail.action]
+  - name: MdmarkCommentLocateDetail
+    title: 箇所への移動のイベントの値
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-comment-locate` の `detail`'
+    properties:
+      - name: id
+        type: string
+        description: 押したコメントの `id`
+    refs:
+      - IF-834-1#response[mdmark-comment-locate.detail.id]
+  - name: MdmarkCommentDeleteDetail
+    title: 削除のイベントの値
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-comment-delete` の `detail`'
+    properties:
+      - name: id
+        type: string
+        description: 削除を押したコメントの `id`
+    refs:
+      - IF-834-1#response[mdmark-comment-delete.detail.id]
+classes:
+  - name: MdmarkCommentListElement
+    title: コメントの一覧のカスタム要素
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: カスタム要素
+    kind: クラス
+    inherits: BaseElement
+    summary: '`comments`・`selected`・`actions`・`emptyText` を代入すると、次のマイクロタスクで確認して一覧か通知ブロックを描き、一覧の操作をイベントで送信する'
+    description: '`dist/index.js` に入れる。一覧の HTML は `renderCommentList`（`comment-list.part.ts`）を直接 import して描き、部品のモジュールは読み込まない。プロパティの代入は例外を投げず、指定された配列とオブジェクトは書き換えない'
+    properties:
+      - name: comments
+        type: MdmarkCommentListItem[] | undefined
+        access: public
+        description: コメント。代入すると `scheduleRender` を呼ぶ
+      - name: selected
+        type: string[]
+        access: public
+        default: '[]'
+        description: 選択中のコメントの `id`。代入すると `scheduleRender` を呼ぶ（`mdmark-comments-select` は送信しない）。読み取ると今の選択のコピー（`comments` の順、無い ID を除く）を返却する
+      - name: actions
+        type: MdmarkCommentListAction[]
+        access: public
+        default: '[]'
+        description: 選んだコメントへの操作。代入すると `scheduleRender` を呼ぶ
+      - name: emptyText
+        type: string | undefined
+        access: public
+        description: 空のときの文言。代入すると `scheduleRender` を呼ぶ
+      - name: editing
+        type: '{ id: string; value: string } | undefined'
+        access: private
+        description: 修正しているコメント。プロパティを代入し直すと `undefined` にする
+      - name: pending
+        type: boolean
+        access: private
+        default: 'false'
+        description: 描画をマイクロタスクに予約したか
+      - name: detach
+        type: (() => void) | undefined
+        access: private
+        description: 要素に付けた `click`・`change`・`keydown` の受け取りを解除する関数
+      - name: savedBodies
+        type: Map<string, string>
+        access: private
+        description: 修正を保存して取り消されなかった本文（キーはコメントの `id`）。`comments` を代入し直すと空にする（アプリが指定し直した値を正にする）。ほかのプロパティの代入では保つ
+    methods:
+      - name: connectedCallback
+        title: ページに入った
+        kind: メソッド
+        summary: 登録する前に代入されていた自身のプロパティを取り出してアクセサーへ設定し、`click`・`change`・`keydown` を付けて `scheduleRender` を呼ぶ
+        returns:
+          type: void
+          description: '-'
+        unit_tests:
+          - name: test_connected_callback_when_upgraded
+            case: 正常
+            summary: 登録する前に代入したプロパティで描く
+            condition: 登録していない名前の要素に `comments` を代入してページに入れ、後から `MdmarkCommentListElement` で登録する
+            mock: なし（ブラウザ）
+            expected: 要素の中に `div.mdmark-comment-list` がある
+      - name: disconnectedCallback
+        title: ページから取り除かれた
+        kind: メソッド
+        summary: '`detach` を呼ぶ。プロパティと中身は残し、ページへ戻すと描き直す'
+        returns:
+          type: void
+          description: '-'
+        unit_tests:
+          - name: test_disconnected_callback
+            case: 正常
+            summary: 取り除くとイベントを送信せず、戻すと描き直す
+            condition: 描いた要素を取り除いて中のチェックボックスを押し、ページへ戻してからもう一度押す
+            mock: なし（ブラウザ）
+            expected: 取り除いた間は `mdmark-comments-select` が届かず、戻した後は 1 回届く
+      - name: scheduleRender
+        title: 描画を予約する
+        kind: メソッド
+        summary: '`pending` が `false` のときだけ `queueMicrotask` で `renderNow` を 1 回予約する'
+        returns:
+          type: void
+          description: '-'
+        unit_tests:
+          - name: test_schedule_render
+            case: 正常
+            summary: 同じマイクロタスクの代入を 1 回にまとめる
+            condition: '`comments`・`actions`・`selected` を続けて代入する'
+            mock: '要素の中身を入れ替えた回数を `MutationObserver` で数える（ESM の名前空間は書き換えられないため、`renderCommentList` を代役にしない）'
+            expected: '要素の中身の入れ替えが 1 回だけ起きる'
+      - name: renderNow
+        title: 描く
+        kind: メソッド
+        summary: 指定を確認し、誤りがあれば通知ブロックを、無ければ一覧を描く
+        returns:
+          type: void
+          description: '-'
+        side_effects: 要素の中身を書き換える
+        process: |-
+          1. `pending` を `false` にし、要素がページに無いか `comments` が `undefined` なら何もしない
+          2. `checkCommentList` が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
+          3. 今フォーカスを持つ要素の `data-id`・`data-action`・`data-select-all` とその種類を記録する
+          4. `body` を `savedBodies` にあればその値で上書きし、`createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id })` を `div.mdmark` に入れる。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
+          5. `data-indeterminate` のチェックボックスを `indeterminate` にし、記録したフォーカスを同じ `data-*` の要素へ戻す。`editing` があれば `textarea` へフォーカスを移す
+        unit_tests:
+          - name: test_render_now
+            case: 正常
+            summary: コメントを文書ごとに描き、作成日時を利用者の言語の書式にする
+            condition: IF-834-1 の正常系の 3 件と 2 つの操作
+            mock: なし（ブラウザ）
+            expected: 要素の子が `div.mdmark` 1 つで、中に 2 つのまとまりがある。`time` の `datetime` が `createdAt` で、文字が `Intl.DateTimeFormat` で書式にした値
+          - name: test_render_now_when_invalid
+            case: 異常
+            summary: 誤った指定は例外を投げずに通知ブロックを描き、正しい指定で一覧に戻る
+            condition: '`comments` に文字列、`comments[1].id` が重なる配列、`actions[1].key` が重なる配列を順に代入し、最後に正しい指定を代入する'
+            mock: なし
+            expected: 代入が例外を投げず、それぞれタイトル `この箇所を表示できません` で本文に `<code>comments</code>`・`<code>comments[1].id</code>`・`<code>actions[1].key</code>` を持つ通知ブロック。最後は一覧
+          - name: test_render_now_when_reassigned
+            case: 正常
+            summary: 代入し直しても選択とフォーカスを保ち、修正中の入力欄は取り消す
+            condition: '`c-1` を選んで `c-3` の中身のボタンにフォーカスし、`c-2` を修正中にしてから 1 件を加えた `comments` を代入する'
+            mock: なし
+            expected: '`c-1` が選ばれたままで、修正中の `textarea` が無くなり、修正前の本文が出る'
+        callees:
+          - MOD-834-1#functions[renderCommentList]
+          - MOD-472-310#functions[renderNotice]
+        refs:
+          - IF-834-1#constraints[描くとき]
+          - IF-834-1#constraints[描き直し]
+          - IF-834-1#exceptions
+      - name: handleClick
+        title: 押下を処理する
+        kind: メソッド
+        summary: 押した要素の種類で、箇所への移動・操作・修正の開始・保存・取り消し・削除を実行する
+        args:
+          - name: event
+            type: MouseEvent
+            required: true
+            description: 要素の `click`
+        returns:
+          type: void
+          description: '-'
+        side_effects: イベントを送信し、`editing` を書き換えて描き直す
+        process: |-
+          1. `button.mdmark-comment-list-main` は `mdmark-comment-locate`（`{ id }`）を送信する
+          2. `data-action` のボタンは `mdmark-comments-action`（`{ action, ids: selected }`）を送信し、選択は変えない
+          3. 修正のボタンは `editing` を `{ id, value: 今の本文 }`（`savedBodies` にあればその値、無ければ `body`）にして描き直す（ほかを修正中なら取り消す）
+          4. 「保存」は `textarea` の値が今の本文と違うときだけ `cancelable` の `mdmark-comment-edit`（`{ id, body }`）を送信し、取り消されなければ `savedBodies` にその `id` の値として入れる（指定された配列は書き換えない）。どちらも `editing` を除いて描き直す
+          5. 「キャンセル」は送信せずに `editing` を除いて描き直し、修正のボタンへフォーカスを戻す
+          6. 削除のボタンは確認を挟まずに `mdmark-comment-delete`（`{ id }`）を送信し、一覧は変えない
+          7. イベントは全て `bubbles`・`composed` の `CustomEvent`
+        unit_tests:
+          - name: test_handle_click_when_action
+            case: 正常
+            summary: 選択して操作を押すと選択中の ID で送信する
+            condition: '`c-3`・`c-1` の順にチェックボックスを押し、「Issue 起票」を押す'
+            mock: なし（ブラウザ）
+            expected: '`mdmark-comments-action` が `{ action: "issue", ids: ["c-1", "c-3"] }` で 1 回届き、選択は 2 件のまま'
+          - name: test_handle_click_when_located_and_deleted
+            case: 正常
+            summary: 中身は箇所への移動、削除は削除を送信し、他のボタンでは箇所へ移らない
+            condition: '`c-2` の中身、チェックボックス、修正のボタン、`c-3` の削除のボタンを押す'
+            mock: なし（ブラウザ）
+            expected: '`mdmark-comment-locate` が `{ id: "c-2" }` で 1 回だけ、`mdmark-comment-delete` が `{ id: "c-3" }` で 1 回届き、一覧の件数は変わらない'
+          - name: test_handle_click_when_edited
+            case: 正常
+            summary: 保存で修正を送信し、取り消されたら修正前の本文に戻す
+            condition: '`mdmark-comment-edit` を 2 回目だけ `preventDefault()` する。`c-2` を修正して保存し、もう一度修正して保存し、値を変えずに保存する'
+            mock: なし（ブラウザ）
+            expected: 1 回目は保存した本文が出て、2 回目は 1 回目の本文に戻る。値を変えない保存では届かない。`mdmark-comment-edit` は 2 回
+          - name: test_handle_click_when_edited_and_redrawn
+            case: 正常
+            summary: 保存した本文は描き直しても残り、comments の代入で指定した値に戻る
+            condition: '`c-2` を修正して保存し、`selected` を代入して描き直し、もう一度修正を始めてから取り消し、最後に同じ `comments` を代入する'
+            mock: なし（ブラウザ）
+            expected: '`selected` の代入の後も保存した本文が出て、修正を始めた `textarea` の値も保存した本文。`comments` を代入すると指定した `body` が出る'
+        refs:
+          - IF-834-1#constraints[選んだコメントへの操作]
+          - IF-834-1#constraints[箇所への移動]
+          - IF-834-1#constraints[本文の修正]
+          - IF-834-1#constraints[削除]
+      - name: handleChange
+        title: 選択の切り替えを処理する
+        kind: メソッド
+        summary: コメントのチェックボックスはその ID を切り替え、「すべて選択」は全て選んでいれば解除し、それ以外は全て選ぶ。描き直して `mdmark-comments-select`（`{ ids }`）を 1 回送信する
+        args:
+          - name: event
+            type: Event
+            required: true
+            description: 要素の `change`
+        returns:
+          type: void
+          description: '-'
+        unit_tests:
+          - name: test_handle_change
+            case: 正常
+            summary: 選択ごとに送信し、すべて選択で全て選んで解除する
+            condition: '`c-1`・`c-3` を押し、「すべて選択」を 2 回押す'
+            mock: なし（ブラウザ）
+            expected: '`mdmark-comments-select` が 4 回届き、`ids` が `["c-1"]`・`["c-1", "c-3"]`・`["c-1", "c-2", "c-3"]`・`[]`。2 回目の後は「すべて選択」が `indeterminate`'
+        refs:
+          - IF-834-1#constraints[選択]
+      - name: handleKeydown
+        title: キー操作を処理する
+        kind: メソッド
+        summary: '`textarea` の Esc は「キャンセル」と同じ処理をする。中身のボタンの Enter・Space はブラウザの `click` に任せる'
+        args:
+          - name: event
+            type: KeyboardEvent
+            required: true
+            description: 要素の `keydown`
+        returns:
+          type: void
+          description: '-'
+        unit_tests:
+          - name: test_handle_keydown_when_escape
+            case: 正常
+            summary: 修正中の Esc は送信せずに戻し、修正のボタンへフォーカスを戻す
+            condition: '`c-2` を修正して本文を変え、Esc を押す'
+            mock: なし（ブラウザ）
+            expected: '`mdmark-comment-edit` が届かず、本文が修正前に戻り、`c-2` の修正のボタンがフォーカスを持つ'
+        refs:
+          - IF-834-1#constraints[本文の修正]
+    refs:
+      - IF-834-1#
+functions:
+  - name: checkCommentList
+    title: コメントの一覧の指定を確認する
+    container: src/comments/mdmark-comment-list.element.ts
+    kind: 関数
+    scope: internal
+    summary: 要素に代入された指定を確認し、最初に見つけた誤り（指定の名前と内容と修正方法）を返却する
+    args:
+      - name: spec
+        type: '{ comments: unknown; selected: unknown; actions: unknown; emptyText: unknown }'
+        required: true
+        description: 要素に代入された値
+    returns:
+      type: '{ name: string; reason: string } | undefined'
+      description: 最初に見つけた誤り。`undefined` は誤りが無い
+    process: IF-834-1 の `exceptions` の「データの誤り」の条件を、`comments`（配列・要素の必須のキーが文字列・`createdAt` が日時として解釈できる・`id` が重ならない）→ `selected` → `actions` → `emptyText` の順に確認し、`comments[1].id` の形式で `name` に入れる
+    unit_tests:
+      - name: test_check_comment_list
+        case: 正常
+        summary: 正しい指定は誤りを返却しない
+        condition: IF-834-1 の正常系の指定と、`selected`・`actions`・`emptyText` を省いた指定
+        mock: なし
+        expected: どちらも `undefined`
+      - name: test_check_comment_list_when_invalid
+        case: 異常
+        summary: 誤りの指定の名前を返却する
+        condition: '`createdAt` が `not-a-date`、`selected` が数値、`actions[0].label` が空の文字の 3 通り'
+        mock: なし
+        expected: '`name` が `comments[0].createdAt`・`selected`・`actions[0].label`'
+    refs:
+      - IF-834-1#exceptions
+  - name: defineCommentListElement
+    title: コメントの一覧のカスタム要素を登録する
+    container: src/comments/mdmark-comment-list.element.ts
+    kind: 関数
+    scope: internal
+    summary: '`registry` に `mdmark-comment-list` が登録されていなければ `MdmarkCommentListElement` を登録する'
+    args:
+      - name: registry
+        type: CustomElementRegistry
+        required: true
+        description: 登録先
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_define_comment_list_element
+        case: 正常
+        summary: 未登録なら登録し、登録済みなら何もしない
+        condition: '`get` と `define` を記録する登録先で 2 回呼ぶ（2 回目は `get` が別のクラスを返却する）'
+        mock: 登録先を記録する代役
+        expected: '`define` が `mdmark-comment-list` と `MdmarkCommentListElement` で 1 回だけ呼ばれる'
+    refs:
+      - IF-834-1#constraints[要素の登録]
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MdmarkCommentListElement` | コメント・カスタム要素・element | `MdmarkCommentsElement`（`mdmark-comments.element.ts`） | 別に新規作成する。`<mdmark-comments>` は子の本文にコメントの操作を付ける要素で、一覧を描かず選択も持たない。共通の `BaseElement` とプロパティの取り出しの決まりは使用する |
+    | `checkCommentList` | 確認・check・comment | `checkComments`（`<mdmark-comments>` の指定の確認） | 別に新規作成する。確認するキー（`docId`・`docTitle`・`actions`）と誤りの名前が違う |
+    | `MdmarkCommentDeleteDetail` | 削除・remove・delete | `MdmarkCommentRemoveDetail`（`mdmark-comment-remove`） | 別に新規作成する。インターフェース定義が別のイベント名と型を定めている。`mdmark-comment-edit` の `detail` は既存の `MdmarkCommentEditDetail` を使用する |
+tags:
+  - name: topic:コメント
+  - name: topic:api
+  - name: topic:イベント
+  - name: action:描画

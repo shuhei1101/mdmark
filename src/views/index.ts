@@ -1,6 +1,7 @@
 import { visibleText } from "../shared/text.interact.ts";
 import { attachTableRows } from "../table/mdmark-table.interact.ts";
 import { attachTables } from "../table/table.interact.ts";
+import type { MdmarkViewRenderCard } from "./mdmark-view.element.ts";
 import type { MdmarkViewOptions, ViewSpec } from "./spec.ts";
 import { renderView, renderViewBoard, renderViewSwitch } from "./view.part.ts";
 
@@ -14,6 +15,8 @@ export type ViewPartModule = {
   ) => () => void;
   /** `mount` が描いた `div.mdmark-view` ごとに呼ぶ */
   attachView: (view: HTMLElement) => () => void;
+  /** ビューのカスタム要素が、描き直さずに選択中の項目を移すときに呼ぶ */
+  selectViewItem: (el: HTMLElement, key: string | undefined) => void;
 };
 
 /** ビューのカスタム要素だけが `drawView` に指定する、項目を押せるようにする指定 */
@@ -22,6 +25,10 @@ export type ViewHooks = {
   keys?: string[] | undefined;
   /** ボードの項目か表形式の行を押したときに、その項目のキーで呼ぶ */
   onItemClick?: ((key: string) => void) | undefined;
+  /** ボードのカードの中身の描き方 */
+  renderCard?: MdmarkViewRenderCard | undefined;
+  /** 選択中の項目のキー */
+  selected?: string | undefined;
 };
 
 /** 押しても項目の押下にしない要素 */
@@ -160,23 +167,21 @@ function attachTableItems(
   });
 }
 
-/** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
-export function drawView(
-  el: HTMLElement,
+/** ビューの HTML を入れた class `mdmark` の要素。操作が自分で追加する絞り込みのドロワーと一致なしの行は取り除く */
+function viewRoot(
   opts: MdmarkViewOptions,
-  hooks: ViewHooks = {},
-): () => void {
+  hooks: ViewHooks,
+  mode: "board" | "table",
+): HTMLElement {
   const { columns, group, filter = {}, icons } = opts;
-  const items = opts.items.map((item) =>
-    columns.map((column) => item[column] ?? ""),
-  );
   viewCounter += 1;
-  const mode = opts.default ?? (group === undefined ? "table" : "board");
   const root = document.createElement("div");
   root.className = "mdmark";
   root.innerHTML = renderView({
     columns,
-    items,
+    items: opts.items.map((item) =>
+      columns.map((column) => item[column] ?? ""),
+    ),
     group,
     mode,
     filters: Object.entries(filter).map(([name, kind]) => ({
@@ -185,6 +190,8 @@ export function drawView(
     })),
     icons,
     keys: hooks.keys,
+    cardSlots: hooks.renderCard !== undefined && hooks.keys !== undefined,
+    selected: hooks.selected,
     id: `mdmark-view-${viewCounter}`,
   });
   // 部品の HTML は操作を付けた後の外観（絞り込みのドロワーと一致なしの行）を持つため、操作が自分で追加する分と重ならないよう取り除く
@@ -193,18 +200,41 @@ export function drawView(
   )) {
     part.remove();
   }
+  return root;
+}
+
+/** `hooks.keys` と `onItemClick` があれば、ボードの項目と表形式の行に押下を付け、解除の関数を返却する */
+function attachItems(view: HTMLElement, hooks: ViewHooks): Array<() => void> {
+  const { onItemClick } = hooks;
+  return hooks.keys && onItemClick
+    ? [attachBoardItems(view, onItemClick), attachTableItems(view, onItemClick)]
+    : [];
+}
+
+/** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
+export function drawView(
+  el: HTMLElement,
+  opts: MdmarkViewOptions,
+  hooks: ViewHooks = {},
+): () => void {
+  const { columns, group } = opts;
+  const mode = opts.default ?? (group === undefined ? "table" : "board");
+  const root = viewRoot(opts, hooks, mode);
   el.replaceChildren(root);
   const view = root.querySelector<HTMLElement>(".mdmark-view");
+  if (view && hooks.renderCard && hooks.keys) {
+    fillCardSlots({
+      view,
+      columns,
+      items: opts.items,
+      keys: hooks.keys,
+      group,
+      renderCard: hooks.renderCard,
+    });
+  }
   const detachTables = attachTables(root);
   const detachSwitch = view ? attachSwitch({ view, mode }) : noop;
-  const { onItemClick } = hooks;
-  const detachItems =
-    view && hooks.keys && onItemClick
-      ? [
-          attachBoardItems(view, onItemClick),
-          attachTableItems(view, onItemClick),
-        ]
-      : [];
+  const detachItems = view ? attachItems(view, hooks) : [];
   return () => {
     for (const detach of detachItems) {
       detach();
@@ -213,6 +243,80 @@ export function drawView(
     detachTables();
     el.replaceChildren();
   };
+}
+
+/** カードの既定の中身（`cardSlots` を省いたボードが描くタイトルと値の並び）の HTML */
+function defaultCardContent(options: {
+  columns: string[];
+  values: string[];
+  group: string | undefined;
+}): string {
+  const { columns, values, group } = options;
+  const html = renderViewBoard({
+    columns,
+    items: [values],
+    group: group === undefined ? 0 : columns.indexOf(group),
+    icons: {},
+  });
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  return template.content.querySelector(".mdmark-view-card")?.innerHTML ?? "";
+}
+
+/** ボードの差し込む場所ごとに `renderCard` を呼び、返却した `Node` か文字を入れる。失敗したカードは既定の中身を入れる */
+export function fillCardSlots(options: {
+  view: HTMLElement;
+  columns: string[];
+  items: Array<Record<string, string>>;
+  keys: string[];
+  group: string | undefined;
+  renderCard: MdmarkViewRenderCard;
+}): void {
+  const { view, columns, items, keys, group, renderCard } = options;
+  for (const slot of view.querySelectorAll<HTMLElement>(
+    ".mdmark-view-card-body",
+  )) {
+    const key = slot.dataset.key ?? "";
+    const index = keys.indexOf(key);
+    const values = items[index] ?? {};
+    const fallback = (problem: unknown): void => {
+      slot.innerHTML = defaultCardContent({
+        columns,
+        values: columns.map((column) => values[column] ?? ""),
+        group,
+      });
+      console.error(problem);
+    };
+    try {
+      const content = renderCard({ key, values });
+      if (content instanceof Node) {
+        slot.replaceChildren(content);
+      } else if (typeof content === "string") {
+        slot.textContent = content;
+      } else {
+        fallback(content);
+      }
+    } catch (error) {
+      fallback(error);
+    }
+  }
+}
+
+/** 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にする（描き直さない） */
+export function selectViewItem(el: HTMLElement, key: string | undefined): void {
+  const targets: [string, string][] = [
+    [".mdmark-view-card[data-key]", "aria-current"],
+    [".mdmark-view-table tr[data-key]", "aria-selected"],
+  ];
+  for (const [selector, attribute] of targets) {
+    for (const item of el.querySelectorAll<HTMLElement>(selector)) {
+      if (key !== undefined && item.dataset.key === key) {
+        item.setAttribute(attribute, "true");
+      } else {
+        item.removeAttribute(attribute);
+      }
+    }
+  }
 }
 
 /** `data-view` を `ViewSpec` として読み込む。読み込めなければ `undefined` */

@@ -1,0 +1,97 @@
+id: MOD-834-1
+visibility: internal
+title: ライブラリ本体 / ビューとコメント / comment-list.part.ts
+lead: 文書をまたいだコメントの一覧の HTML を受け持ち、コメントの一覧の外観を変えるときに参照する。
+test_files:
+  - tests/unit/src/comments/comment-list.part.test.ts
+data_models:
+  - name: CommentListEntry
+    title: 一覧のコメント
+    container: src/comments/comment-list.part.ts
+    usecase: 部品をカスタム要素で描く
+    role: 内部の型
+    summary: '`renderCommentList` の `comments` の要素'
+    properties:
+      - name: id
+        type: string
+        description: コメントの ID
+      - name: docId
+        type: string
+        description: 文書の ID。同じ値のコメントを 1 つのまとまりにする
+      - name: docTitle
+        type: string
+        description: まとまりの見出しに出す文書のタイトル
+      - name: quote
+        type: string
+        description: 選んだ文字
+      - name: body
+        type: string
+        description: コメントの本文
+      - name: createdAt
+        type: string
+        description: ISO 8601 の作成日時（`time` の `datetime`）
+      - name: createdAtText
+        type: string
+        description: 利用者の言語の書式にした作成日時（`time` の中の文字）
+    refs:
+      - CMP-834-1#args[comments]
+functions:
+  - name: renderCommentList
+    title: コメントの一覧を描く
+    container: src/comments/comment-list.part.ts
+    kind: 関数
+    scope: public
+    summary: 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる
+    args:
+      - name: props
+        type: '{ comments: CommentListEntry[]; selected?: string[]; actions?: Array<{ key: string; label: string }>; editing?: { id: string; value: string }; emptyText?: string; id: string }'
+        required: true
+        description: 部品設計の引数
+    returns:
+      type: string
+      description: 部品設計の注記 HTML の構造の HTML。`comments` が空なら `p.mdmark-comment-list-empty` だけを持つ `div.mdmark-comment-list`
+    process: |-
+      1. `comments` が空なら `emptyText`（既定 `コメントはありません。`）だけを返却する
+      2. バーに「すべて選択」（全て選んだら `checked`、一部なら `data-indeterminate`）・`{件数} 件選択中`・`actions` のボタン（選択が 0 件なら `disabled`）を並べる
+      3. `docId` ごとに最初に出た順でまとめ、見出しは最初に出たコメントの `docTitle` と件数
+      4. コメントごとにチェックボックス・箇所へ移るボタン・修正と削除のアイコンのボタン（`iconSvg` の `pencil`・`trash-2`。配布物にまとめていなければ `ICONS` に加える）を並べ、`selected` に含むコメントの `li` に `is-selected` を付ける。`editing` のコメントは本文・作成日時・ボタンを `textarea` と「キャンセル」「保存」に置き換える
+      5. 文字は全てエスケープする
+    unit_tests:
+      - name: test_render_comment_list
+        case: 正常
+        summary: 文書ごとにまとめ、HTML に見える文字は文字のまま出す
+        condition: 部品設計の状態 Default の引数
+        mock: なし
+        expected: '`div.mdmark-comment-list-doc` が導入の手順（2 件）・設定（1 件）の順にあり、バーの文字が `0 件選択中` で 2 つの操作のボタンが `disabled`。1 件目の本文に `&lt;b&gt;3&lt;/b&gt;` があり、`time` の `datetime` が `2026-11-28T10:12:00+09:00` で文字が `2026/11/28 10:12`'
+      - name: test_render_comment_list_when_selected
+        case: 正常
+        summary: 一部を選んだときはすべて選択を途中の状態にし、操作を押せるようにする
+        condition: 部品設計の状態 Selected の引数と、全ての ID を `selected` にした引数
+        mock: なし
+        expected: Selected は「すべて選択」が `data-indeterminate`、`c-1`・`c-3` の `li` が `is-selected`、バーが `2 件選択中` で操作のボタンが `disabled` でない。全てのときは `checked`
+      - name: test_render_comment_list_when_editing
+        case: 正常
+        summary: 修正中のコメントを入力欄に置き換える
+        condition: 部品設計の状態 Editing の引数
+        mock: なし
+        expected: '`c-2` の `li` に `textarea`（`aria-label="本文を修正する"`、値が `editing.value`）と「キャンセル」「保存」があり、箇所へ移るボタン・修正と削除のボタンが無い。選んだ文字は残る'
+      - name: test_render_comment_list_when_empty
+        case: 正常
+        summary: 空のときは空の表示だけを出す
+        condition: '`comments` が空で `emptyText` を省く'
+        mock: なし
+        expected: 文字が `コメントはありません。` だけで、バーとチェックボックスが無い
+    callees:
+      - MOD-472-180#functions[iconSvg]
+    refs:
+      - CMP-834-1#
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `renderCommentList` | コメント・一覧・render・list | `renderCommentOrphans`・`renderCommentBubble`（`comment.part.ts`） | 別に新規作成する。部品設計『コメントの一覧』の判定のとおり、文書ごとのまとまり・選択・操作のバーを持たない |
+    | `CommentListEntry` | コメント・MdmarkComment | `MdmarkComment`（`spec.ts`） | 別に新規作成する。`MdmarkComment` は 1 つの文書の中の箇所（前後の文字）を持ち、文書の ID・タイトルを持たない |
+tags:
+  - name: topic:コメント
+  - name: topic:一覧
+  - name: action:描画

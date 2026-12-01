@@ -31,6 +31,7 @@ import {
   COPY_FORMATS,
   type CopyFormat,
   type CopyState,
+  matchesArrayFilter,
   PIN_UNPINNED_SUFFIX,
   renderCopyPanel,
   renderTableMenu,
@@ -67,7 +68,10 @@ const VIEWPORT_GUTTER = 16;
 // 表の id を文書の中で重ならせないための通し番号
 let tableCounter = 0;
 
-/** 絞り込みを付ける列と種類を、`data-filter`（`0:select 2:date`）から読み込む */
+// 記録した状態を適用している表（適用の間は状態の変化を通知しない）
+const restoringTables = new WeakSet<HTMLElement>();
+
+/** 絞り込みを付ける列と種類を、`data-filter`（`0:select 2:date 4:select:all`）から読み込む */
 function readFilterKinds(value: string | undefined): Map<number, FilterKind> {
   const kinds = new Map<number, FilterKind>();
   for (const item of (value ?? "").split(/\s+/).filter(Boolean)) {
@@ -77,6 +81,29 @@ function readFilterKinds(value: string | undefined): Map<number, FilterKind> {
     }
   }
   return kinds;
+}
+
+/** 値の配列の列の、描いた直後の絞り込みの方法を `data-filter` の 3 つ目の値から読み込む */
+function readFilterMatches(
+  value: string | undefined,
+): Map<number, "any" | "all"> {
+  const matches = new Map<number, "any" | "all">();
+  for (const item of (value ?? "").split(/\s+/).filter(Boolean)) {
+    const [column, , match] = item.split(":");
+    if (match === "any" || match === "all") {
+      matches.set(Number(column), match);
+    }
+  }
+  return matches;
+}
+
+/** セルのチップの文字（値の配列のセル） */
+function chipTexts(cell: Element | undefined): string[] {
+  return cell
+    ? [...cell.querySelectorAll(".mdmark-cell-chip")].map(
+        (chip) => chip.textContent ?? "",
+      )
+    : [];
 }
 
 /** `data-hide`（`1 3`）から隠す列の位置を読み込む */
@@ -430,6 +457,8 @@ function scrollerOf(table: HTMLTableElement): HTMLElement {
 function readTableSpec(wrapper: HTMLElement): {
   features: string[];
   filterKinds: ReturnType<typeof readFilterKinds>;
+  filterMatches: ReturnType<typeof readFilterMatches>;
+  arrayColumns: Set<number>;
   noSort: Set<number>;
   mergeColumns: number[];
   hiddenColumns: Set<number>;
@@ -440,6 +469,8 @@ function readTableSpec(wrapper: HTMLElement): {
   return {
     features,
     filterKinds: readFilterKinds(dataset.filter),
+    filterMatches: readFilterMatches(dataset.filter),
+    arrayColumns: new Set(readColumnList(dataset.arrayColumns)),
     // 並べ替えを付けない列（長文の列と `columns.{列名}.sort` の `false`）
     noSort: new Set(readColumnList(dataset.noSort)),
     mergeColumns: readColumnList(dataset.mergeColumns),
@@ -487,6 +518,8 @@ function insertHeadTools(options: {
   features: string[];
   filter: {
     kinds: ReturnType<typeof readFilterKinds>;
+    matches: ReturnType<typeof readFilterMatches>;
+    arrayColumns: Set<number>;
     noSort: Set<number>;
   };
   pinMode: TablePinMode;
@@ -510,7 +543,13 @@ function insertHeadTools(options: {
       features,
       sortable: !filter.noSort.has(column),
       pinMode,
-      filter: kind && { kind, values: valuesOf(column) },
+      filter: kind && {
+        kind,
+        values: valuesOf(column),
+        match: filter.arrayColumns.has(column)
+          ? (filter.matches.get(column) ?? "any")
+          : undefined,
+      },
     });
     cell.innerHTML = parts.header;
     if (parts.drawer) {
@@ -664,6 +703,7 @@ function attachTable(
     longColumnMin: number;
     partStates: PartStates | undefined;
     followHash: boolean;
+    onStateChange: (() => void) | undefined;
   },
 ): () => void {
   const {
@@ -673,6 +713,7 @@ function attachTable(
     longColumnMin,
     partStates,
     followHash,
+    onStateChange,
   } = options;
   tableCounter += 1;
   const id = `mdmark-table-${tableCounter}`;
@@ -681,6 +722,8 @@ function attachTable(
   const {
     features,
     filterKinds,
+    filterMatches,
+    arrayColumns,
     noSort,
     mergeColumns,
     hiddenColumns,
@@ -780,10 +823,21 @@ function attachTable(
     id,
     headCells,
     features,
-    filter: { kinds: filterKinds, noSort },
+    filter: {
+      kinds: filterKinds,
+      matches: filterMatches,
+      arrayColumns,
+      noSort,
+    },
     pinMode,
     valuesOf: (column) => [
-      ...new Set(originalRows.map((row) => cellText(row, column))),
+      ...new Set(
+        originalRows.flatMap((row) =>
+          arrayColumns.has(column)
+            ? chipTexts(cellAt(row, column))
+            : [cellText(row, column)],
+        ),
+      ),
     ],
   });
   // 絞り込み・並べ替えで列の幅が変わらないよう、描いたときの幅を最小の幅にする（本文の幅に広げる前の幅で測る）
@@ -910,18 +964,15 @@ function attachTable(
     drawer: HTMLElement,
   ): FilterValue => {
     if (kind === "select") {
-      const values = [
-        ...drawer.querySelectorAll<HTMLInputElement>(
-          ".mdmark-filter-options input:checked",
-        ),
-      ].map((input) => input.value);
-      return { column, values };
+      const values = inputValues(
+        drawer,
+        ".mdmark-filter-options input:checked",
+      );
+      return arrayColumns.has(column)
+        ? { column, values, match: pressedMatch(drawer) ?? "any" }
+        : { column, values };
     }
-    const inputs = [...drawer.querySelectorAll<HTMLInputElement>("input")];
-    if (kind === "text") {
-      return { column, text: inputs[0]?.value.trim() ?? "" };
-    }
-    return { column, from: inputs[0]?.value ?? "", to: inputs[1]?.value ?? "" };
+    return { column, ...typedFilterValue(kind, drawer) };
   };
   /** 絞り込みを適用しているか */
   const isActive = (value: FilterValue): boolean =>
@@ -956,7 +1007,9 @@ function attachTable(
     values: ActiveFilter[],
   ): boolean =>
     values.every(({ value, kind }) =>
-      matchesFilter(cellText(row, value.column), kind, value),
+      arrayColumns.has(value.column)
+        ? matchesArrayFilter(chipTexts(cellAt(row, value.column)), value)
+        : matchesFilter(cellText(row, value.column), kind, value),
     );
   /** 階層の表に絞り込みを当て、表示している行の数を返却する。キーの列の文字の絞り込みは、末尾の名前で照合して祖先の行を残す */
   const filterTree = (
@@ -992,6 +1045,22 @@ function attachTable(
     empty.hidden = shown > 0;
     applyMerges();
     updateSummary();
+  };
+  /** 利用者の操作で表の状態が変わったことを通知する */
+  const notifyState = (): void => {
+    if (!restoringTables.has(wrapper)) {
+      onStateChange?.();
+    }
+  };
+  /** 絞り込みの方法のボタンを押した状態にして、絞り込みをもう一度当てる */
+  const chooseMatch = (button: HTMLElement): void => {
+    const group = button.closest(".mdmark-filter-match");
+    for (const other of group?.querySelectorAll<HTMLElement>("[data-match]") ??
+      []) {
+      other.setAttribute("aria-pressed", String(other === button));
+    }
+    applyFilters();
+    notifyState();
   };
   /** 値の候補を、検索欄の文字を含むものだけにする */
   const narrowOptions = (drawer: HTMLElement, query: string): void => {
@@ -1568,6 +1637,7 @@ function attachTable(
     applyColumns();
     autoWidths.columnsChanged();
     notifyHidden();
+    notifyState();
     eye.focus();
   };
   /** 押した要素の selector と、その要素での動き。動きが偽を返却したら、次の selector を探す */
@@ -1580,6 +1650,7 @@ function attachTable(
       run: (_, cell) => {
         if (cell) {
           sortBy(cell);
+          notifyState();
         }
         return cell !== null;
       },
@@ -1602,6 +1673,7 @@ function attachTable(
               mode: pinMode,
             }),
           );
+          notifyState();
         }
         return cell !== null;
       },
@@ -1613,7 +1685,15 @@ function attachTable(
         if (drawer) {
           clearDrawer(drawer);
           applyFilters();
+          notifyState();
         }
+        return true;
+      },
+    },
+    {
+      selector: ".mdmark-filter-match-button",
+      run: (button) => {
+        chooseMatch(button);
         return true;
       },
     },
@@ -1779,6 +1859,7 @@ function attachTable(
       narrowOptions(drawer, input.value);
     } else {
       applyFilters();
+      notifyState();
     }
   };
   if (features.includes("reorder")) {
@@ -1793,6 +1874,7 @@ function attachTable(
           if (pinned.length > 0) {
             pinColumns(pinned);
           }
+          notifyState();
         },
       }),
     );
@@ -1813,6 +1895,8 @@ function attachTable(
   });
   observer.observe(table);
   observer.observe(wrapper);
+  // つまみのドラッグで幅を変え、離したときに通知を待っているか
+  let resizePending = false;
   // 列の幅のつまみの値を書き換える関数（つまみの操作を付ける前は無い）
   let refreshResizeValues: (() => void) | undefined;
   // 列の幅を中身から決め、幅を入れた後に留める位置を、列の幅を決め直した後につまみの値を決め直す
@@ -1854,9 +1938,30 @@ function attachTable(
         if (pinned.length > 0) {
           pinColumns(pinned);
         }
+        // ドラッグの間は離したときに 1 回だけ通知し、キーでの変更はすぐに通知する
+        if (wrapper.querySelector(".mdmark-col-resize.is-dragging")) {
+          resizePending = true;
+        } else {
+          notifyState();
+        }
       },
     });
     cleanups.push(columnResize.detach);
+    const onResizeEnd = (): void => {
+      if (
+        resizePending &&
+        !wrapper.querySelector(".mdmark-col-resize.is-dragging")
+      ) {
+        resizePending = false;
+        notifyState();
+      }
+    };
+    wrapper.addEventListener("pointerup", onResizeEnd);
+    wrapper.addEventListener("lostpointercapture", onResizeEnd);
+    cleanups.push(() => {
+      wrapper.removeEventListener("pointerup", onResizeEnd);
+      wrapper.removeEventListener("lostpointercapture", onResizeEnd);
+    });
     refreshResizeValues = columnResize.refreshValues;
   }
   if (followRows) {
@@ -1940,6 +2045,8 @@ export function attachTables(
     partStates?: PartStates | undefined;
     /** URL の `#ID` を追うか。`false` なら `#ID` の指す行へ移らない（既定 `true`） */
     followHash?: boolean | undefined;
+    /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */
+    onStateChange?: (() => void) | undefined;
   } = {},
 ): () => void {
   const {
@@ -1974,6 +2081,7 @@ export function attachTables(
         longColumnMin,
         partStates,
         followHash: followHash !== false,
+        onStateChange: options.onStateChange,
       }),
     );
   }
@@ -2031,14 +2139,44 @@ const inputValues = (drawer: HTMLElement, selector: string): string[] =>
     (input) => input.value,
   );
 
+/** ドロワーの絞り込みの方法のボタンで押している方（ボタンが無ければ `undefined`） */
+const pressedMatch = (drawer: HTMLElement): "any" | "all" | undefined => {
+  const match = drawer.querySelector<HTMLElement>(
+    '.mdmark-filter-match [aria-pressed="true"]',
+  )?.dataset.match;
+  return match === "any" || match === "all" ? match : undefined;
+};
+
+/** 文字か日付の絞り込みのドロワーの入力欄の値（空の入力も含める） */
+const typedFilterValue = (
+  kind: FilterKind,
+  drawer: HTMLElement,
+): Omit<FilterValue, "column"> => {
+  const inputs = [...drawer.querySelectorAll<HTMLInputElement>("input")];
+  return kind === "text"
+    ? { text: inputs[0]?.value.trim() ?? "" }
+    : { from: inputs[0]?.value ?? "", to: inputs[1]?.value ?? "" };
+};
+
+/** 候補の絞り込みのドロワーで選んだ値と方法（選んでいなければ `undefined`） */
+const selectDrawerValue = (
+  drawer: HTMLElement,
+): Omit<FilterValue, "column"> | undefined => {
+  const values = inputValues(drawer, "input[type=checkbox]:checked");
+  if (values.length === 0) {
+    return undefined;
+  }
+  const match = pressedMatch(drawer);
+  return match === undefined ? { values } : { values, match };
+};
+
 /** 絞り込みのドロワーに入れた値（絞り込んでいなければ `undefined`） */
 const drawerValue = (
   drawer: HTMLElement,
 ): Omit<FilterValue, "column"> | undefined => {
   const kind = drawer.dataset.filterKind;
   if (kind === "select") {
-    const values = inputValues(drawer, "input[type=checkbox]:checked");
-    return values.length > 0 ? { values } : undefined;
+    return selectDrawerValue(drawer);
   }
   if (kind === "text") {
     const [text = ""] = inputValues(drawer, "input[type=text]");
@@ -2167,14 +2305,47 @@ const restoreFilter = (
     drawer.querySelectorAll<HTMLInputElement>("input[type=date]");
   fillInput(from, value.from);
   fillInput(to, value.to);
+  if (value.match !== undefined) {
+    drawer
+      .querySelector<HTMLButtonElement>(
+        `.mdmark-filter-match [data-match="${value.match}"]`,
+      )
+      ?.click();
+  }
 };
 
-/** 記録した列の幅に、列の幅のつまみの ←・→ キーで近づける */
+/** つまみを `delta` px だけドラッグする（利用者のドラッグと同じ受け取りで幅を変える） */
+const dragHandle = (handle: HTMLElement, delta: number): void => {
+  const rect = handle.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    pointerType: "mouse",
+    clientY: y,
+  };
+  handle.dispatchEvent(
+    new PointerEvent("pointerdown", { ...init, clientX: x }),
+  );
+  handle.dispatchEvent(
+    new PointerEvent("pointermove", { ...init, clientX: x + delta }),
+  );
+  handle.dispatchEvent(
+    new PointerEvent("pointerup", { ...init, clientX: x + delta }),
+  );
+};
+
+/** 記録した列の幅に、列の幅のつまみのドラッグで合わせる（合わなければ ←・→ キーで近づける） */
 const restoreWidth = (
   head: HTMLTableCellElement | undefined,
   width: number,
 ): void => {
   const handle = head?.querySelector<HTMLElement>(".mdmark-col-resize");
+  if (head && handle) {
+    dragHandle(handle, width - head.offsetWidth);
+  }
   let tries = 200;
   while (
     head &&
@@ -2258,6 +2429,16 @@ export function restoreTableState(
   wrapper: HTMLElement,
   state: TableState,
 ): void {
+  restoringTables.add(wrapper);
+  try {
+    applyTableState(wrapper, state);
+  } finally {
+    restoringTables.delete(wrapper);
+  }
+}
+
+/** 記録した状態を、利用者の操作と同じ処理で適用する */
+function applyTableState(wrapper: HTMLElement, state: TableState): void {
   const original = keysByOriginal(wrapper);
   restoreOrder(wrapper, state, original);
   restoreHidden(wrapper, state, original);

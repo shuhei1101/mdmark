@@ -94,6 +94,8 @@ items:
   summary: マーカーの下に開き、付いたコメントの本文を並べる枠
 - page: CMP-472-56.ts.yaml
   summary: 付けた箇所が見つからないコメントを文書の末尾に並べる一覧
+- page: CMP-834-1.ts.yaml
+  summary: 文書をまたいだコメントを文書ごとにまとめ、選択と操作のバーを付けた一覧
 - page: CMP-472-33.ts.yaml
   summary: 本文の右の余白の列に、コメントの箇所の行の高さで配置するボタン
 - page: CMP-472-18.ts.yaml

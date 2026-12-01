@@ -9,7 +9,7 @@ constants:
     title: カスタム要素の登録の一覧
     container: src/elements.ts
     summary: 部品ごとの登録する関数の並び。部品のカスタム要素を追加するときは、この並びに 1 つ加える
-    value: '[defineTableElement, defineViewElement, defineCommentsElement, defineGraphElements, defineMapElement]'
+    value: '[defineTableElement, defineViewElement, defineCommentsElement, defineCommentListElement, defineGraphElements, defineMapElement]'
 functions:
   - name: defineElements
     title: カスタム要素を登録する
@@ -33,6 +33,12 @@ functions:
         condition: '`globalThis.customElements` を `undefined` にして呼ぶ'
         mock: '`globalThis.customElements` を一時的に削除する'
         expected: 例外を投げない
+      - name: test_define_elements_when_comment_list
+        case: 正常
+        summary: ページでは mdmark-comment-list も登録する
+        condition: 配布物を読み込んだページ
+        mock: なし（ブラウザ）
+        expected: '`customElements.get("mdmark-comment-list")` が `MdmarkCommentListElement`'
     callees:
       - MOD-793-3#functions[defineTableElement]
       - MOD-797-1#functions[defineViewElement]

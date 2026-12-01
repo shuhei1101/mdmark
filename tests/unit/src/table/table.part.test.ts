@@ -1467,3 +1467,183 @@ test("test_render_add_row", async () => {
   expect(plainText(html)).toContain("行追加");
   expect(html).toContain('aria-hidden="true"');
 });
+
+/** 部品設計の状態 RowOptions の引数 */
+const rowOptionsArgs = () =>
+  ({
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態", "担当", "更新日"],
+    rows: [
+      ["設計", "未着手", "佐藤", "2026-11-20"],
+      ["実装", "進行中", "鈴木", "2026-11-22"],
+      ["取り下げた案", "完了", "佐藤", "2026-11-18"],
+      ["ピン止め", "完了", "田中", "2026-11-15"],
+    ],
+    rowKeys: ["t-1", "t-2", "t-3", "t-4"],
+    pressable: true,
+    editable: [2],
+    lockedRows: [1],
+    rowClasses: ["", "", "is-withdrawn", ""],
+    cellClasses: [{ row: 3, column: 2, className: "is-dirty" }],
+  }) as unknown as TableOptions;
+
+/** 部品設計の状態 AddInput の `addInput` */
+const addInputArgs = (key: string, error: string) => ({
+  id: "story-add",
+  keyTitle: "行のキー",
+  key,
+  fields: [
+    { label: "タイトル", value: "列の幅を見積もる" },
+    { label: "状態", value: "未着手" },
+    { label: "担当", value: "田中" },
+    { label: "更新日", value: "" },
+  ],
+  error,
+});
+
+/** HTML の本文の `tr`（見出しの行と `一致する行がありません` の行を除く） */
+const bodyRowsOf = (html: string): string[] =>
+  rowsOf(innerHtml(html, "<tbody")).filter(
+    (row) => !row.includes("mdmark-table-empty"),
+  );
+
+/** `tr` の n 番目の `td` の開始タグ */
+const cellTagOf = (row: string, column: number): string =>
+  row.match(/<td\b[^>]*>/g)?.[column] ?? "";
+
+// 行とセルの class・編集できない行・選択中の行を描く（正常系）
+test("test_render_table_when_row_options", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const selectedArgs = {
+    ...rowOptionsArgs(),
+    rows: rowOptionsArgs().rows?.slice(0, 3),
+    rowKeys: ["t-1", "t-2", "t-3"],
+    selectedRow: 1,
+  } as unknown as TableOptions;
+  // 実行
+  const rows = bodyRowsOf(renderTable(rowOptionsArgs()));
+  const selected = bodyRowsOf(renderTable(selectedArgs));
+  // 検証
+  expect(rows[2]?.match(/<tr\b[^>]*>/)?.[0]).toContain("is-withdrawn");
+  expect(cellTagOf(rows[3] ?? "", 2)).toContain("is-dirty");
+  expect(cellTagOf(rows[1] ?? "", 2)).not.toContain("mdmark-cell-editable");
+  expect(cellTagOf(rows[0] ?? "", 2)).toContain("mdmark-cell-editable");
+  expect(
+    selected.map((row) =>
+      row.match(/<tr\b[^>]*>/)?.[0].includes('aria-selected="true"'),
+    ),
+  ).toEqual([false, true, false]);
+});
+
+// 配列の値の列を囲む要素に写し、ドロワーに絞り込みの方法を出す（正常系）
+test("test_render_table_when_array_columns", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const chips = (values: string[]) =>
+    values
+      .map((value) => `<span class="mdmark-cell-chip">${value}</span>`)
+      .join("");
+  const args = {
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態", "担当", "更新日", "タグ"],
+    rows: [
+      ["設計", "未着手", "佐藤", "2026-11-20", chips(["設計", "表"])],
+      ["実装", "進行中", "鈴木", "2026-11-22", chips(["表"])],
+      ["取り下げた案", "完了", "佐藤", "2026-11-18", chips(["設計"])],
+      ["ピン止め", "完了", "田中", "2026-11-15", ""],
+      ["行を押す", "未着手", "鈴木", "2026-11-21", chips(["設計", "表", "図"])],
+    ],
+    filters: [{ column: 4, kind: "select", match: "any" }],
+    filterValues: [{ column: 4, values: ["設計", "表"], match: "all" }],
+    openFilter: 4,
+    arrayColumns: [4],
+  } as unknown as TableOptions;
+  // 実行
+  const html = renderTable(args);
+  // 検証
+  expect(findTag(html, 'class="mdmark-table"')).toContain(
+    'data-array-columns="4"',
+  );
+  const match = outerHtml(html, "mdmark-filter-match");
+  expect(findTag(match, 'data-match="all"')).toContain('aria-pressed="true"');
+  const drawer = outerHtml(html, "mdmark-filter-drawer");
+  const options = findTags(drawer, 'type="checkbox"').map(
+    (tag) => tag.match(/value="([^"]*)"/)?.[1],
+  );
+  expect(options).toEqual(["設計", "表", "図"]);
+});
+
+// 行の追加の入力行を開いた表は行追加のボタンを出さない（正常系）
+test("test_render_table_when_add_input", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const args = {
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態", "担当", "更新日"],
+    rows: [
+      ["設計", "未着手", "佐藤", "2026-11-20"],
+      ["実装", "進行中", "鈴木", "2026-11-22"],
+    ],
+    rowKeys: ["t-1", "t-2"],
+    addRow: true,
+    addInput: addInputArgs("t-6", ""),
+  } as unknown as TableOptions;
+  // 実行
+  const html = renderTable(args);
+  // 検証
+  expect(html).toContain('class="mdmark-table-add-input"');
+  expect(html).not.toContain('class="mdmark-table-add-button"');
+});
+
+// 誤りが無いときは誤りの要素と aria-invalid を持たない（正常系）
+test("test_render_add_input", async () => {
+  // 準備
+  const { renderAddInput } = await loadTable();
+  // 実行
+  const html = renderAddInput(addInputArgs("t-6", ""));
+  // 検証
+  const labels = (html.match(/<label\b[\s\S]*?<\/label>/g) ?? []).map((label) =>
+    plainText(label.replace(/<input\b[^>]*>/g, "")).trim(),
+  );
+  expect(labels).toEqual(["行のキー", "タイトル", "状態", "担当", "更新日"]);
+  expect(findTag(html, 'class="mdmark-table-add-key"')).toContain(
+    'value="t-6"',
+  );
+  expect(html).not.toContain("aria-invalid");
+  expect(html).not.toContain("mdmark-table-add-error");
+});
+
+// 誤りを行のキーの入力欄の下に出し、入力欄から指す（異常系）
+test("test_render_add_input_when_error", async () => {
+  // 準備
+  const { renderAddInput } = await loadTable();
+  const error =
+    "行のキー <b>t-2</b> は既にあるため追加できませんでした。別のキーを入力してください。";
+  // 実行
+  const html = renderAddInput(addInputArgs("t-2", error));
+  // 検証
+  const key = findTag(html, 'class="mdmark-table-add-key"');
+  expect(key).toContain('aria-invalid="true"');
+  expect(key).toContain('aria-describedby="story-add-error"');
+  const message = outerHtml(html, 'id="story-add-error"');
+  expect(plainText(message)).toBe(error);
+  expect(message).not.toContain("<b>");
+});
+
+// 押した方法のボタンだけが押した状態（正常系）
+test("test_render_filter_match", async () => {
+  // 準備
+  const { renderFilterMatch } = await loadTable();
+  // 実行
+  const html = renderFilterMatch({ label: "タグ", match: "all" });
+  // 検証
+  expect(findTag(html, 'class="mdmark-filter-match"')).toContain(
+    'aria-label="タグの絞り込みの方法"',
+  );
+  expect(findTag(html, 'data-match="all"')).toContain('aria-pressed="true"');
+  expect(findTag(html, 'data-match="any"')).toContain('aria-pressed="false"');
+});

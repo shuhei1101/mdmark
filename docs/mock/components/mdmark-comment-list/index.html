@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mdmark-comment-list（コメントの一覧のカスタム要素） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- #839 のカタログの並びと、まだ部品に無い状態の規則 -->
+  <link rel="stylesheet" href="../../refs/839/assets/mock.css">
+</head>
+<body>
+  <!-- モック専用の操作列: 明暗の切り替え -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="明暗">
+      <span class="mock-bar-label">明暗</span>
+      <a class="mock-bar-item" href="?scheme=light">明るい配色</a>
+      <a class="mock-bar-item" href="?scheme=dark">ダーク</a>
+    </div>
+  </div>
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / mdmark-comment-list
+  </nav>
+  <main class="catalog-839">
+    <h1>mdmark-comment-list</h1>
+    <p class="state-note">アプリの画面が文書をまたいで溜めたコメントを指定して描く、コメントの一覧のカスタム要素（#834）。要素名は <code>&lt;mdmark-comment-list&gt;</code>。コメントを押すと箇所への移動を、チェックボックスで選択を、上のバーのボタンで選んだコメントへの操作を通知する。点線の枠線はアプリの画面の中の要素の場所</p>
+
+    <h2>通常</h2>
+    <p class="state-note">文書ごとにまとめ、文書のタイトルにコメントの件数を添える。コメントごとに選んだ文字（面の色を付けた引用）・本文・作成した時刻を並べ、右に修正と削除のアイコンのボタンを配置する。選択が 0 件のときは、バーに「0 件選択中」を出して操作のボタンを押せなくする（押せない理由を件数で示す）</p>
+    <div class="slot-839" data-scene="normal"></div>
+
+    <h2>選択とポインター・フォーカス</h2>
+    <p class="state-note">1 件目と 3 件目を選んだ状態。一部だけ選んだときの「すべて選択」は途中の状態で描く。選んだコメントはチェックボックスと面の色で示し、バーに選択の件数を出して操作のボタンを押せるようにする。2 件目はポインターを乗せた状態、3 件目の中身はフォーカスした状態（Enter で箇所への移動）</p>
+    <div class="slot-839" data-scene="selected"></div>
+
+    <h2>本文を修正する</h2>
+    <p class="state-note">2 件目の修正のボタンを押した状態。本文を入力欄にして「保存」と「キャンセル」を配置する。保存で修正のイベントを通知し、アプリが取り消したときは修正前の本文に戻す。Esc とキャンセルは修正前の本文に戻して通知しない</p>
+    <div class="slot-839" data-scene="editing"></div>
+
+    <h2>削除する</h2>
+    <p class="state-note">削除のボタンを押すと、確認を挟まずに削除のイベントを通知する。確認や取り消しはアプリが持つ。アプリが指定し直すまで一覧は変わらない</p>
+    <div class="slot-839" data-scene="normal"></div>
+
+    <h2>空</h2>
+    <p class="state-note">コメントが 0 件のとき、アプリが指定した文言だけを出す。バーは出さない</p>
+    <div class="slot-839" data-scene="empty"></div>
+
+    <h2>データの誤り</h2>
+    <p class="state-note">コメントに配列でない値を指定したとき、要素の場所に誤りの通知を出す（表・ビュー・map のカスタム要素と同じ通知ブロック）。ページのほかの要素は動く。通知の本文のプロパティ名は、インターフェース定義設計で決めた名前に差し替える</p>
+    <div class="slot-839" data-scene="error"></div>
+
+    <h2>長い値</h2>
+    <p class="state-note">長い文書のタイトル・選んだ文字・本文と、切れ目の無い URL は枠の幅で折り返す。<code>&lt;b&gt;</code> などの HTML は文字のまま出す</p>
+    <div class="slot-839" data-scene="long"></div>
+
+    <h2>狭い幅</h2>
+    <p class="state-note">幅 390px。操作のボタンはバーの中で折り返す</p>
+    <div class="slot-839 narrow" data-scene="selected"></div>
+  </main>
+  <script type="module">
+    // 明暗: ?scheme=dark でページ全体をダークにする
+    const scheme = new URLSearchParams(location.search).get("scheme") === "dark" ? "dark" : "light";
+    document.body.classList.add(`mdmark-theme-${scheme}`);
+    document.querySelector(`.mock-bar-item[href="?scheme=${scheme}"]`)?.setAttribute("aria-current", "page");
+
+    /** アイコン（Lucide の pencil・trash-2・copy・circle-dot） */
+    const ICONS = {
+      pencil: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+      copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+      issue: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
+    };
+    const icon = (name) =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+    const escape = (text) =>
+      text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    /** アプリが指定するコメント（文書の ID とタイトル・選んだ文字・本文・作成した時刻） */
+    const COMMENTS = [
+      { id: "c-1", doc: "導入の手順", quote: "導入の手順", body: "手順の数を <b>3</b> にする", at: "2026-11-28 10:12" },
+      { id: "c-2", doc: "導入の手順", quote: "配布物を読み込む", body: "バージョンを固定した URL の例を追加する", at: "2026-11-28 10:20" },
+      { id: "c-3", doc: "設定", quote: "features", body: "既定の値を表にする", at: "2026-11-28 11:02" },
+    ];
+    const LONG_URL = "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark@0/dist/index.js?cache-bust=20261128T110200Z-abcdefghijklmnopqrstuvwxyz";
+    const LONG_COMMENTS = [
+      {
+        id: "c-9",
+        doc: "表をカスタム要素で使用する（列の定義・行のデータ・行の単位の指定・状態のイベントとプロパティ・配列の値の列）",
+        quote: "列の幅を指定しない列は、render が返却した入力欄・選択欄の中身が収まる幅を見積もる",
+        body: `見積もりの対象に <select> の選択肢の最も長い文字を含めるかを決めて、ガイドの例を差し替える。参考: ${LONG_URL}`,
+        at: "2026-11-28 12:40",
+      },
+    ];
+
+    /** コメントの一覧を描く（選択・ポインター・フォーカス・修正中の状態を指定する） */
+    function renderList({ comments, selected = [], hover, focus, editing }) {
+      if (comments.length === 0) return '<div class="cl"><p class="cl-empty">コメントはありません。</p></div>';
+      const docs = [...new Set(comments.map((c) => c.doc))];
+      const count = selected.length;
+      const disabled = count === 0 ? " disabled" : "";
+      const bar = `<div class="cl-bar">
+        <label class="cl-check"><input type="checkbox" aria-label="すべて選択"${count === comments.length ? " checked" : ""}${count > 0 && count < comments.length ? " data-indeterminate" : ""}></label>
+        <span class="cl-count" aria-live="polite">${count} 件選択中</span>
+        <div class="cl-actions">
+          <button type="button" class="cl-button"${disabled}>${icon("copy")}コピー</button>
+          <button type="button" class="cl-button primary"${disabled}>${icon("issue")}Issue 起票</button>
+        </div>
+      </div>`;
+      const groups = docs.map((doc) => {
+        const items = comments.filter((c) => c.doc === doc).map((c) => {
+          const isSelected = selected.includes(c.id);
+          const main = editing === c.id
+            ? `<div class="cl-main"><span class="cl-quote">${escape(c.quote)}</span></div><span></span>
+               <div class="cl-edit"><textarea aria-label="本文を修正する">${escape(c.body)}</textarea>
+                 <div class="cl-edit-actions"><button type="button" class="cl-button">キャンセル</button><button type="button" class="cl-button primary">保存</button></div></div>`
+            : `<button type="button" class="cl-main${hover === c.id ? " mock-hover" : ""}${focus === c.id ? " mock-focus" : ""}" aria-label="${escape(c.quote)} のコメントの箇所へ移る">
+                 <span class="cl-quote">${escape(c.quote)}</span>
+                 <span class="cl-body">${escape(c.body)}</span>
+                 <span class="cl-time">${c.at}</span>
+               </button>
+               <div class="cl-item-actions">
+                 <button type="button" class="cl-icon" aria-label="修正" title="修正">${icon("pencil")}</button>
+                 <button type="button" class="cl-icon" aria-label="削除" title="削除">${icon("trash")}</button>
+               </div>`;
+          return `<li class="cl-item${isSelected ? " is-selected" : ""}">
+            <label class="cl-check"><input type="checkbox" aria-label="${escape(c.quote)} のコメントを選ぶ"${isSelected ? " checked" : ""}></label>
+            ${main}
+          </li>`;
+        });
+        return `<div class="cl-doc" role="group" aria-label="${escape(doc)}">
+          <h3 class="cl-doc-head">${escape(doc)}<span class="cl-doc-count">${items.length} 件</span></h3>
+          <ul class="cl-doc-items" role="list">${items.join("")}</ul>
+        </div>`;
+      });
+      return `<div class="cl">${bar}${groups.join("")}</div>`;
+    }
+
+    /** 場面ごとの指定 */
+    const SCENES = {
+      normal: { comments: COMMENTS },
+      selected: { comments: COMMENTS, selected: ["c-1", "c-3"], hover: "c-2", focus: "c-3" },
+      editing: { comments: COMMENTS, editing: "c-2" },
+      empty: { comments: [] },
+      long: { comments: [...LONG_COMMENTS, ...COMMENTS] },
+    };
+    for (const slot of document.querySelectorAll("[data-scene]")) {
+      if (slot.dataset.scene === "error") {
+        // 指定の誤り: 表・ビュー・map のカスタム要素と同じ通知ブロック
+        slot.innerHTML = '<div class="mdmark"><div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">この箇所を表示できません</strong><p><code>comments</code> に配列を指定してください（文字列を受けました）。</p></div></div>';
+        continue;
+      }
+      slot.innerHTML = renderList(SCENES[slot.dataset.scene]);
+      // 一部だけ選んだときの「すべて選択」は途中の状態で描く
+      for (const box of slot.querySelectorAll("input[data-indeterminate]")) box.indeterminate = true;
+    }
+  </script>
+</body>
+</html>

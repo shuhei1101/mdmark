@@ -231,6 +231,56 @@ states:
       - name: resizeMenu
         value: 'true'
     description: リサイズハンドルを動かさずに押して大きさのメニューを開いた。ハンドルの下に中央を合わせて「低くする」「高くする」「全体が収まる高さにする」を出し、下限・上限・全体が収まる高さのときはそのボタンを押せない（部品設計『動画と音声』の `VideoResizeMenu` と同じ外観）
+  - name: MapRaw
+    description: 種類 `map` で Raw を押した。パネルの倍率の前の `Raw` のボタンが `aria-pressed="true"` で、表示する枠の中に記法がパネルの下から出て図が隠れている
+    args:
+      - name: kind
+        value: map
+      - name: legend
+        value: '[]'
+      - name: wide
+        value: 'true'
+      - name: exportable
+        value: 'true'
+      - name: rawable
+        value: 'true'
+      - name: rawShown
+        value: 'true'
+      - name: rawSource
+        value: |-
+          flowchart LR
+            screen[画面] --> api[API]
+            api --> cache[(キャッシュ)]
+  - name: MapRawOff
+    description: 種類 `map` で Raw を押していない。パネルの倍率の前に `Raw` のボタンが `aria-pressed="false"` であり、図が出ている
+    args:
+      - name: kind
+        value: map
+      - name: legend
+        value: '[]'
+      - name: wide
+        value: 'true'
+      - name: exportable
+        value: 'true'
+      - name: rawable
+        value: 'true'
+      - name: rawSource
+        value: |-
+          flowchart LR
+            screen[画面] --> api[API]
+  - name: MapDiffLegend
+    description: 種類 `map` で差分を出した。図の下の凡例に「追加したもの」（追加の色の実線の枚）と「削除したもの」（削除の色の破線の枚）が並んでいる
+    args:
+      - name: kind
+        value: map
+      - name: legend
+        value: '[{"sample":"change-added","label":"追加したもの"},{"sample":"change-removed","label":"削除したもの"}]'
+      - name: wide
+        value: 'true'
+      - name: exportable
+        value: 'true'
+    notes:
+      定義: 表示する枠には部品『mapの構成図』の PlannedChanges と同じ `changes` を持つ図を差し込む
 lead: |-
   図の部品（グラフ・mermaid の図・map の図）を囲む枠。タイトル（題名・範囲・更新日）・図を出す表示する枠・凡例をこの順に配置し、表示する枠の右上に重ねたボタンのパネルと、拡大・縮小・移動・ピンチ・全画面のモーダルと、表示する枠の高さを変える下端のリサイズハンドルを持つ。
   パネルと表示する枠は、表示するノード（`.mdmark-diagram-box`）にまとめる。ボタンは 1.75rem 四方（図の枠の幅が 30rem 未満のとき 1.5rem）、パネルの余白は 0.125rem。
@@ -321,6 +371,28 @@ args:
     default: 'false'
     enabled_when: '`resizable` が `true` のとき'
     description: リサイズハンドルで開いた大きさのメニュー（「低くする」「高くする」「全体が収まる高さにする」）を出すか
+  - name: rawable
+    type: 真偽値
+    required: false
+    default: 'false'
+    description: パネルの倍率のボタンの前に、コードブロックの Raw のボタンと同じアイコンと文字 `Raw` のボタン（`aria-pressed` に `rawShown` を入れる）を配置するか。`map` のカスタム要素の `options.raw` が `true` のときだけ `true`。畳んだパネルでも押した Raw のボタンは隠さない
+  - name: rawShown
+    type: 真偽値
+    required: false
+    default: 'false'
+    enabled_when: '`rawable` が `true` のとき'
+    description: 表示する枠の中を図から記法（`rawSource`）に替えているか。`true` のときは図を `hidden` にし、表示する枠の中に `pre.mdmark-diagram-raw` を出す。記法はパネルの下から始め（上の余白をパネルの高さ分とる）、長い行は折り返さず表示する枠の中で横にスクロールする。倍率・位置・開閉は保つ
+  - name: rawSource
+    type: 文字列
+    required: false
+    default: '`""`'
+    enabled_when: '`rawable` が `true` のとき'
+    description: Raw で出す記法（`map` のカスタム要素の `source`）。文字として出し、HTML として解釈しない
+  - name: legend[].sample
+    type: 列挙
+    required: true
+    choices: ノードの種類・線の種類・系列・`change-added`・`change-removed`
+    description: '凡例の項目の見本。`change-added` は `--mdmark-color-diff-add-sign` の 2px の実線の枚、`change-removed` は `--mdmark-color-diff-del-sign` の 2px の破線の枚で描き、map の計画した変更の追加・削除の外観と統一する。`map` のカスタム要素は `options.before` で差分を出したとき、`{ sample: "change-added", label: "追加したもの" }`・`{ sample: "change-removed", label: "削除したもの" }` を指定する'
 slots:
   - name: default
     description: 表示する枠の中に配置する図の本体
@@ -388,9 +460,22 @@ accessibility:
   - 書き出すボタンはアイコンだけで、スクリーンリーダー向けの名前を `図を書き出す` にし、`aria-expanded` と、開く要素を指す `aria-controls` を持つ（`aria-haspopup` は付けない）。開く要素の 2 つのボタンは文字「SVG」「PNG」を持ち、Tab で移る
   - 一覧の表示のボタンはアイコンだけで、スクリーンリーダー向けの名前を `一覧で表示` にし、`aria-pressed` で切り替えた状態を伝える
   - '拡大した図の移動のドラッグの代わりは、表示する枠のスクロールバー（`overflow: auto`）で、ポインターで 1 回押して動かせる（WCAG 2.2 の 2.5.7）。リサイズハンドルのドラッグの代わりは、動かさずに押すか Enter・Space で開く大きさのメニュー（`role="group"`・`aria-label="「{題名}」の表示の高さ"`。「低くする」「高くする」「全体が収まる高さにする」）で、開いたら最初の押せるボタンへフォーカスを移し、Esc・外を押して閉じたらハンドルへフォーカスを戻す。押せないボタンは `disabled`（部品設計『動画と音声』の大きさのメニューと同じ構造）'
+  - Raw のボタンは押した状態を `aria-pressed` で伝え、スクリーンリーダー向けの名前を `Raw（元の記法を表示）` にする
+  - 差分の凡例は追加・削除を色と実線・破線の組で示し、色だけに頼らない
 status: planned
 test_file: tests/integration/lib/diagram-frame.story.test.ts
 tags:
   - name: topic:図
     main: true
   - name: topic:枠
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | Raw のボタン（`rawable`） | Raw・記法・元の表示・切り替え | コードブロックの Raw のボタン（`renderCodeRaw`）・表の元の CSV の切り替え（`renderRawToggle`） | 既存を使用する。`renderCodeRaw` と同じアイコン・文字・`aria-pressed` で描き、パネルの高さに合わせる CSS だけを図の枠に追加する |
+    | Raw の記法の表示（`rawShown`・`rawSource`） | 記法・表示する枠・切り替え | 一覧の表示（`listView`） | 既存を広げる。表示する枠の中を図から別の中身に替え、倍率・位置・開閉を保つ同じ知識で、上の余白の取り方を統一する |
+    | 差分の凡例（`legend[].sample` の `change-added`・`change-removed`） | 凡例・差分・追加・削除 | 凡例（`legend`）・map の計画した変更（`changes`） | 既存を広げる。凡例の見本の種類を 2 つ追加し、外観は計画した変更の色と線に統一する |
+refs:
+  - IF-797-5#constraints[差分]
+  - IF-797-5#constraints[Raw の切り替え]
+  - IF-797-5#constraints[ホイールでの拡大・縮小]

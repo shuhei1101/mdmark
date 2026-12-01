@@ -1,3 +1,4 @@
+import { defineCommentListElement } from "./comments/mdmark-comment-list.element.ts";
 import { defineCommentsElement } from "./comments/mdmark-comments.element.ts";
 import { defineGraphElements } from "./diagram/mdmark-graph.element.ts";
 import { defineMapElement } from "./map/mdmark-map.element.ts";
@@ -11,6 +12,7 @@ export const ELEMENT_DEFINERS: ReadonlyArray<
   defineTableElement,
   defineViewElement,
   defineCommentsElement,
+  defineCommentListElement,
   defineGraphElements,
   defineMapElement,
 ];

@@ -206,6 +206,8 @@ items:
   summary: ライブラリ本体 / ビューとコメント / mdmark-view.element.ts
 - page: MOD-797-2.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / mdmark-comments.element.ts
+- page: MOD-834-2.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / mdmark-comment-list.element.ts
 - page: MOD-797-3.ts.yaml
   summary: ライブラリ本体 / 図 / mdmark-graph.element.ts
 - page: MOD-797-4.ts.yaml
@@ -348,6 +350,8 @@ items:
   summary: ライブラリ本体 / 記法の共通 / colors.logic.ts
 - page: MOD-472-163.ts.yaml
   summary: ライブラリ本体 / ビューとコメント / comment.part.ts
+- page: MOD-834-1.ts.yaml
+  summary: ライブラリ本体 / ビューとコメント / comment-list.part.ts
 - page: MOD-472-172.ts.yaml
   summary: ライブラリ本体 / 図 / diagram.part.ts
 - page: MOD-472-200.ts.yaml

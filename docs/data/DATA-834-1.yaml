@@ -1,0 +1,94 @@
+id: DATA-834-1
+visibility: internal
+title: 'データ: コメントの一覧のカスタム要素の指定'
+lead: アプリの画面が `<mdmark-comment-list>` の JavaScript のプロパティで指定する、文書をまたいで溜めたコメント・選んだコメントへの操作・空の表示の文言。アプリが書き込み、コメントの一覧の部品が参照して描く。
+datastore: JSON（アプリの画面のメモリ。mdmark は保存しない）
+fields:
+  - key: comments[]
+    title: コメント
+    type: array
+    required: true
+    description: コメントの並び。文書ごとにまとめ、文書は最初に出た順、文書の中は配列の順に並べる。空の配列は空の表示を描く。配列でない値は要素の場所に誤りの通知を出す
+  - key: comments[].id
+    title: コメントの ID
+    type: string
+    required: true
+    unique: コメントの並びの中
+    description: コメントを特定する値。選択・操作・箇所への移動・修正・削除のイベントでアプリへ通知する
+    example: c-1
+  - key: comments[].docId
+    title: 文書の ID
+    type: string
+    required: true
+    description: コメントを付けた文書を特定する値。同じ値のコメントを 1 つのまとまりにする
+    example: guide-install
+  - key: comments[].docTitle
+    title: 文書のタイトル
+    type: string
+    required: true
+    description: まとまりの見出しに出す文書のタイトル。同じ `docId` で値が違うときは、最初に出たコメントの値を使用する。文字のまま出し、HTML として解釈しない
+    example: 導入の手順
+  - key: comments[].quote
+    title: 選んだ文字
+    type: string
+    required: true
+    description: コメントを付けた本文の文字。コメントのカスタム要素の指定の `comments[].quote` と同じ。文字のまま出し、HTML として解釈しない
+    example: 配布物を読み込む
+  - key: comments[].body
+    title: コメントの本文
+    type: string
+    required: true
+    description: 利用者が記載した本文。文字のまま出し、HTML として解釈しない
+    example: バージョンを固定した URL の例を追加する
+  - key: comments[].createdAt
+    title: 作成日時
+    type: datetime
+    required: true
+    description: コメントを作成した日時（ISO 8601）。利用者の言語の書式で出す
+    example: '2026-11-28T10:20:00+09:00'
+  - key: selected
+    title: 選択中のコメント
+    type: array
+    description: 選択中のコメントの `comments[].id` の並び。指定するとそのコメントを選んだ状態で描く。無い ID は無視する。省くと 0 件
+    example: '["c-1", "c-3"]'
+  - key: actions[]
+    title: 選んだコメントへの操作
+    type: array
+    description: 一覧の上のバーに並べる操作のボタン。配列の順に並べ、選択が 0 件のときは押せない。省くと操作のボタンを出さない
+  - key: actions[].key
+    title: 操作のキー
+    type: string
+    required: true
+    unique: 操作の並びの中
+    description: 操作を特定する値。操作のイベントでアプリへ通知する
+    example: issue
+  - key: actions[].label
+    title: 操作のラベル
+    type: string
+    required: true
+    description: ボタンに出す文言。文字のまま出し、HTML として解釈しない
+    example: Issue 起票
+  - key: emptyText
+    title: 空の表示の文言
+    type: string
+    description: コメントが 0 件のときに出す文言。文字のまま出し、HTML として解釈しない。省くと「コメントはありません。」
+    example: コメントはありません。
+lifecycle:
+  - key: （全体）
+    growth: '`<mdmark-comment-list>` 1 つに 1 件'
+    retention: アプリが指定し直すか、要素がページから削除されるまで
+    deletion: mdmark は保存しない。アプリが自分の保存先で持つ
+  - key: comments[]
+    growth: アプリが溜めたコメントの件数。〜数百件
+    retention: 全体と同じ
+    deletion: アプリがコメントを指定し直すと入れ替わる。削除のイベントを受けても、部品は一覧から除外しない
+usage:
+  - interface: 部品をカスタム要素で描く
+    access: read
+    fields:
+      - comments[]
+      - selected
+      - actions[]
+      - emptyText
+refs:
+  - DATA-797-2#

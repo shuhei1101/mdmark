@@ -1,3 +1,4 @@
+import { renderCodeRaw } from "../code-block/code-block.part.ts";
 import { noteOwnerId } from "../footnote/footnote.part.ts";
 import { isColorName } from "../shared/colors.logic.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
@@ -82,6 +83,14 @@ export type DiagramFrame = {
   listable?: boolean;
   /** 表示する枠の中を図から一覧に替えた状態で描くか（一覧は呼び出し側が入れる） */
   listView?: boolean;
+  /** パネルの倍率の前に Raw の切り替えのボタンを配置するか（map の図のカスタム要素） */
+  rawable?: boolean;
+  /** 図を隠して記法を出した状態で描くか */
+  rawShown?: boolean;
+  /** Raw で出す記法 */
+  rawSource?: string;
+  /** 図の上のホイールで拡大・縮小するか（`figure` に `data-wheel-zoom`） */
+  wheelZoom?: boolean;
   /** ツールチップと矢じりの `id` の頭 */
   id: string;
 };
@@ -749,6 +758,9 @@ function legendSample(id: string, sample: string): string {
   if (sample === "underline") {
     return "";
   }
+  if (sample === "change-added" || sample === "change-removed") {
+    return `<span class="mdmark-diagram-legend-change" data-change="${sample.slice("change-".length)}" aria-hidden="true"></span>`;
+  }
   if (sample.startsWith("fill-")) {
     const n = Number(sample.slice("fill-".length));
     return `<svg class="mdmark-diagram-legend-sample" width="18" height="14" aria-hidden="true"><g data-series="${n}"><rect class="mdmark-diagram-bar" x="1" y="1" width="16" height="12" fill="url(#${id}-fill-${n})"></rect></g></svg>`;
@@ -781,7 +793,17 @@ function renderLegendItem(id: string, item: DiagramLegendItem): string {
     item.sample === "underline"
       ? `<span class="mdmark-diagram-legend-term">下線</span>${escapeHtml(item.label.slice("下線".length))}`
       : escapeHtml(item.label);
-  return `<li class="mdmark-diagram-legend-item">${legendSample(id, item.sample)}<span>${label}</span></li>`;
+  const sampleAttribute = item.sample.startsWith("change-")
+    ? ` data-sample="${escapeHtml(item.sample)}"`
+    : "";
+  return `<li class="mdmark-diagram-legend-item"${sampleAttribute}>${legendSample(id, item.sample)}<span>${label}</span></li>`;
+}
+
+/** パネルの Raw のボタンのまとまり（`rawable` でなければ空） */
+function rawTool(frame: DiagramFrame): string {
+  return frame.rawable === true
+    ? `<div class="mdmark-diagram-tools-group" data-group="raw">${renderCodeRaw({ pressed: frame.rawShown === true })}</div>`
+    : "";
 }
 
 /** 右上に重ねるパネル（map のボタン・縮小と倍率と拡大・全画面・開閉のボタン）。モーダルの中では全画面のボタンの代わりに閉じるボタンを配置する */
@@ -814,7 +836,8 @@ function renderTools(frame: DiagramFrame): string {
   const more = `<button class="mdmark-diagram-tool" type="button" data-tool="more" aria-expanded="${open}" aria-label="${open ? PANEL_CLOSE_LABEL : PANEL_OPEN_LABEL}">${iconSvg("ellipsis")}</button>`;
   const atMin = zoom <= fit * ZOOM.minRatio + ZOOM_EPSILON;
   const atMax = zoom >= fit * ZOOM.maxRatio - ZOOM_EPSILON;
-  return `<div class="mdmark-diagram-tools" role="toolbar" aria-label="「${escapeHtml(frame.title)}」の表示"${open ? " data-open" : ""}>${extra}<div class="mdmark-diagram-tools-group" data-group="zoom">${tool("out", { label: "縮小", icon: "minus" }, atMin)}${zoomButton}${tool("in", { label: "拡大", icon: "plus" }, atMax)}</div><div class="mdmark-diagram-tools-group" data-group="screen">${screen}</div><div class="mdmark-diagram-tools-group" data-group="more">${more}</div></div>`;
+  const raw = rawTool(frame);
+  return `<div class="mdmark-diagram-tools" role="toolbar" aria-label="「${escapeHtml(frame.title)}」の表示"${open ? " data-open" : ""}>${extra}${raw}<div class="mdmark-diagram-tools-group" data-group="zoom">${tool("out", { label: "縮小", icon: "minus" }, atMin)}${zoomButton}${tool("in", { label: "拡大", icon: "plus" }, atMax)}</div><div class="mdmark-diagram-tools-group" data-group="screen">${screen}</div><div class="mdmark-diagram-tools-group" data-group="more">${more}</div></div>`;
 }
 
 /** 書き出すボタンが開く要素の `id` */
@@ -852,7 +875,19 @@ function frameAttributes(frame: DiagramFrame): string {
   const fitMin =
     frame.fitMin === undefined ? "" : ` data-fit-min="${num(frame.fitMin)}"`;
   const wide = frame.wide === true ? ' data-wide="true"' : "";
-  return `${fitMin}${wide}`;
+  const wheel = frame.wheelZoom === true ? " data-wheel-zoom" : "";
+  const raw =
+    frame.rawable === true && frame.rawSource !== undefined
+      ? ` data-raw-source="${escapeHtml(frame.rawSource)}"`
+      : "";
+  return `${fitMin}${wide}${wheel}${raw}`;
+}
+
+/** Raw を出した状態の記法の `pre`（出していなければ空） */
+function rawBlock(frame: DiagramFrame): string {
+  return frame.rawable === true && frame.rawShown === true
+    ? `<pre class="mdmark-diagram-raw" tabindex="0" aria-label="元の記法"><code>${escapeHtml(frame.rawSource ?? "")}</code></pre>`
+    : "";
 }
 
 /** 図の枠を描く: タイトル・表示するノード（パネルと表示する枠）・ツールチップの中身・凡例を並べる */
@@ -866,7 +901,7 @@ export function renderDiagramFrame(
   const stage = `width:${num(body.width)}px;height:${num(body.height)}px${zoom === 1 ? "" : `;transform:scale(${num(zoom)})`}`;
   const legend = renderLegendItems(id, frame.legend);
   const atFit = zoom <= (frame.fit ?? 1) + ZOOM_EPSILON ? " data-at-fit" : "";
-  return `<figure class="mdmark-diagram" data-diagram="${frame.kind}"${frameAttributes(frame)}><figcaption class="mdmark-diagram-head" id="${id}-title"><span class="mdmark-diagram-title">${escapeHtml(frame.title)}</span>${frameMeta(frame)}</figcaption><div class="mdmark-diagram-box">${renderTools(frame)}${exportPanel(frame)}<div class="mdmark-diagram-viewport"${atFit} tabindex="0" role="group" aria-roledescription="図" aria-labelledby="${id}-title" aria-keyshortcuts="${VIEWPORT_KEYS}"><div class="mdmark-diagram-sizer" style="${sizer}"${frame.listView === true ? " hidden" : ""}><div class="mdmark-diagram-stage" style="${stage}">${body.html}</div></div></div>${resizeHandle(frame, body.height * zoom)}${body.tips}</div><ul class="mdmark-diagram-legend" aria-label="凡例"${frame.legend.length === 0 ? ' hidden="hidden"' : ""}>${legend}</ul></figure>`;
+  return `<figure class="mdmark-diagram" data-diagram="${frame.kind}"${frameAttributes(frame)}><figcaption class="mdmark-diagram-head" id="${id}-title"><span class="mdmark-diagram-title">${escapeHtml(frame.title)}</span>${frameMeta(frame)}</figcaption><div class="mdmark-diagram-box">${renderTools(frame)}${exportPanel(frame)}<div class="mdmark-diagram-viewport"${atFit} tabindex="0" role="group" aria-roledescription="図" aria-labelledby="${id}-title" aria-keyshortcuts="${VIEWPORT_KEYS}"><div class="mdmark-diagram-sizer" style="${sizer}"${frame.listView === true || frame.rawShown === true ? " hidden" : ""}><div class="mdmark-diagram-stage" style="${stage}">${body.html}</div></div>${rawBlock(frame)}</div>${resizeHandle(frame, body.height * zoom)}${body.tips}</div><ul class="mdmark-diagram-legend" aria-label="凡例"${frame.legend.length === 0 ? ' hidden="hidden"' : ""}>${legend}</ul></figure>`;
 }
 
 /** 図の種類 */

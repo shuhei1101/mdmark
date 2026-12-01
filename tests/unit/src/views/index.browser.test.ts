@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ビューの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -230,4 +230,205 @@ test("test_draw_view_when_item_clicked", async () => {
   );
   // 検証
   expect(clicks).toEqual(["K2", "K3"]);
+});
+
+/** キーが T1〜T5 の項目 */
+const KEYS = ["T1", "T2", "T3", "T4", "T5"];
+
+/** `div.app-card` の中に `button.app-star` を持つカードの中身を返却する描き方 */
+const starCard = (item: { key: string; values: Record<string, string> }) => {
+  const card = document.createElement("div");
+  card.className = "app-card";
+  card.dataset.item = item.key;
+  const star = document.createElement("button");
+  star.type = "button";
+  star.className = "app-star";
+  star.textContent = "★";
+  card.append(star);
+  return card;
+};
+
+/** ボードのカード（`li`）を項目のキーで返却する */
+function boardCard(el: HTMLElement, key: string): HTMLElement {
+  const card = el.querySelector<HTMLElement>(
+    `.mdmark-view-board li[data-key="${key}"]`,
+  );
+  if (!card) {
+    throw new Error(`カードが無い: ${key}`);
+  }
+  return card;
+}
+
+/** `aria-current="true"` を持つカードと `aria-selected="true"` を持つ表形式の行の `data-key` */
+function selectedKeys(el: HTMLElement): string[] {
+  return [
+    ...el.querySelectorAll<HTMLElement>(
+      'li[aria-current="true"], tr[aria-selected="true"]',
+    ),
+  ].map(
+    (element) =>
+      `${element.tagName.toLowerCase()}:${element.dataset.key ?? ""}`,
+  );
+}
+
+// renderCard と selected を指定するとカードの中身を差し替え、選択中を示す（正常系）
+test("test_draw_view_when_card_rendered", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const el = createHost();
+  const clicked: string[] = [];
+  // 実行
+  detachers.push(
+    drawView(el, { columns: COLUMNS, items: ITEMS, group: "状態" }, {
+      keys: KEYS,
+      renderCard: starCard,
+      selected: "T2",
+      onItemClick: (key: string) => clicked.push(key),
+    } as Parameters<typeof drawView>[2]),
+  );
+  boardCard(el, "T1").querySelector<HTMLButtonElement>(".app-star")?.click();
+  // 検証
+  for (const key of KEYS) {
+    expect(boardCard(el, key).querySelector("div.app-card")).not.toBeNull();
+  }
+  expect(boardCard(el, "T2").getAttribute("aria-current")).toBe("true");
+  expect(clicked).toEqual([]);
+});
+
+/** ボードを描き、カードの中身を差し込む場所だけを持つビューを返却する */
+async function slotView(): Promise<HTMLElement> {
+  const { renderView } = await import("../../../../src/views/view.part.ts");
+  const el = createHost(
+    renderView({
+      columns: COLUMNS,
+      items: ITEMS.map((item) =>
+        COLUMNS.map((column) => item[column as keyof typeof item]),
+      ),
+      group: "状態",
+      keys: KEYS.slice(0, 3),
+      cardSlots: true,
+      id: "slot-view",
+    } as Parameters<typeof renderView>[0]),
+  );
+  const view = el.querySelector<HTMLElement>(".mdmark-view");
+  if (!view) {
+    throw new Error("ビューが無い");
+  }
+  return view;
+}
+
+/** 差し込む場所を項目のキーで返却する */
+function cardBody(view: HTMLElement, key: string): HTMLElement {
+  const body = view.querySelector<HTMLElement>(
+    `.mdmark-view-card-body[data-key="${key}"]`,
+  );
+  if (!body) {
+    throw new Error(`差し込む場所が無い: ${key}`);
+  }
+  return body;
+}
+
+// 返却した Node と文字をカードに入れる（正常系）
+test("test_fill_card_slots", async () => {
+  // 準備
+  const { fillCardSlots } = await loadViews();
+  const view = await slotView();
+  const calls: unknown[] = [];
+  const renderCard = (item: {
+    key: string;
+    values: Record<string, string>;
+  }) => {
+    calls.push(item);
+    return item.key === "T1" ? starCard(item) : "<b>x</b>";
+  };
+  // 実行
+  fillCardSlots({
+    view,
+    columns: COLUMNS,
+    items: ITEMS.slice(0, 3),
+    keys: KEYS.slice(0, 3),
+    group: "状態",
+    renderCard,
+  });
+  // 検証
+  expect(cardBody(view, "T1").querySelector("div.app-card")).not.toBeNull();
+  expect(cardBody(view, "T2").textContent).toBe("<b>x</b>");
+  expect(cardBody(view, "T2").querySelector("b")).toBeNull();
+  expect(calls).toContainEqual({ key: "T1", values: ITEMS[0] });
+});
+
+// 例外と不正な戻り値のカードは既定の中身にする（異常系）
+test("test_fill_card_slots_when_failed", async () => {
+  // 準備
+  const { fillCardSlots } = await loadViews();
+  const view = await slotView();
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  const renderCard = (item: {
+    key: string;
+    values: Record<string, string>;
+  }) => {
+    if (item.key === "T1") {
+      throw new Error("描けない");
+    }
+    return (item.key === "T2" ? 3 : starCard(item)) as unknown as Node;
+  };
+  // 実行
+  fillCardSlots({
+    view,
+    columns: COLUMNS,
+    items: ITEMS.slice(0, 3),
+    keys: KEYS.slice(0, 3),
+    group: "状態",
+    renderCard,
+  });
+  // 検証
+  for (const key of ["T1", "T2"]) {
+    expect(
+      cardBody(view, key).querySelector("p.mdmark-view-card-title"),
+    ).not.toBeNull();
+    expect(cardBody(view, key).querySelector("dl")).not.toBeNull();
+  }
+  expect(consoleError).toHaveBeenCalledTimes(2);
+  expect(cardBody(view, "T3").querySelector("div.app-card")).not.toBeNull();
+  consoleError.mockRestore();
+});
+
+// 描き直さずに選択中を移す（正常系）
+test("test_select_view_item", async () => {
+  // 準備
+  const { drawView, selectViewItem } = await loadViews();
+  const el = createHost();
+  detachers.push(
+    drawView(
+      el,
+      {
+        columns: COLUMNS,
+        items: ITEMS,
+        group: "状態",
+        filter: { 状態: "select" },
+      },
+      { keys: KEYS, selected: "T2" } as Parameters<typeof drawView>[2],
+    ),
+  );
+  switchButton(el, "table").click();
+  el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
+  const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
+  const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
+    (candidate) => candidate.textContent?.includes("未着手"),
+  );
+  (label?.control as HTMLInputElement | undefined)?.click();
+  const row = el.querySelector<HTMLElement>(
+    '.mdmark-view-table tr[data-key="T3"]',
+  );
+  row?.focus();
+  const root = el.querySelector(":scope > .mdmark");
+  const shownBefore = visibleRows(el);
+  // 実行
+  selectViewItem(el, "T3");
+  // 検証
+  expect(selectedKeys(el).sort()).toEqual(["li:T3", "tr:T3"]);
+  expect(switchButton(el, "table").getAttribute("aria-pressed")).toBe("true");
+  expect(visibleRows(el)).toBe(shownBefore);
+  expect(document.activeElement).toBe(row);
+  expect(el.querySelector(":scope > .mdmark")).toBe(root);
 });

@@ -26,6 +26,22 @@ data_models:
       - name: valueOf
         type: '(key: string, column: number) => MdmarkTableValue'
         description: 編集する前の値。`rows` を指定し直してから初めて編集するセルは指定された型のまま、同じ `rows` のまま 2 回目以降に編集するセルは前回確定した文字列（`MdmarkTableElement` の `edits` の値）
+      - name: addInput
+        type: '{ id: string; keyTitle: string; fields: Array<{ key: string; title: string }>; onSubmit: (input: { key: string; values: Record<string, string> }) => TableRowAddResult } | undefined'
+        description: '`features.add.keyTitle` を持つときだけ。あると「行追加」は `onRowAdd` を呼ばずに入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ。`fields` は表示している列のキーと列名'
+  - name: TableRowAddResult
+    title: 行の追加の確定の結果
+    container: src/table/mdmark-table.interact.ts
+    usecase: 表をカスタム要素で描く
+    role: 内部の型
+    summary: '`addInput.onSubmit` の戻り値。`{ kind: "error"; message: string }`（誤りを出して入力行を残す）・`{ kind: "kept" }`（取り消されたので誤りを削除して入力行を残す）・`{ kind: "added" }`（入力行を閉じる）の判別できる union'
+    properties:
+      - name: kind
+        type: '"error" | "kept" | "added"'
+        description: 結果の種類
+      - name: message
+        type: string | undefined
+        description: '`kind` が `error` のときの誤りの文言'
 functions:
   - name: attachTableRows
     title: 行とセルの操作を付ける
@@ -48,11 +64,12 @@ functions:
     side_effects: '`wrapper` に `click`・`keydown`・`focusout` を付け、行の `tabindex` とセルの中身を書き換える'
     process: |-
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）
-      2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ。`行追加` のボタンなら `onRowAdd()` を呼ぶ
+      2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ。`行追加` のボタンなら、`addInput` があれば表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
       3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にしてフォーカスを移す（端では動かない）。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
       4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して全てを選択する。入力欄の値は `cellText(valueOf(key, column))`
       5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは行へフォーカスを戻す
       6. 入力欄の Esc は記録した中身に戻して行へフォーカスを戻す。入力欄の `keydown` は行まで伝えない
+      7. 入力行の「追加」と入力欄の Enter は、行のキーと `fields` の列のキーごとの入力欄の文字で `addInput.onSubmit` を呼ぶ。`error` は入力行を `message` を誤りにした `renderAddInput` で描き直し（入力した値とフォーカスを保つ）、`kept` は誤りを削除して残し、`added` は入力行を除いて「行追加」のボタンを戻す。「キャンセル」と入力行の中の Esc は `onSubmit` を呼ばずに入力行を除き、「行追加」のボタンへフォーカスを戻す
     unit_tests:
       - name: test_attach_table_rows_when_row_clicked
         case: 正常
@@ -102,6 +119,24 @@ functions:
         condition: 編集を始めてから解除する関数を呼び、行を押す
         mock: '`onRowClick`・`onCellEdit` は呼ばれたかを記録する'
         expected: どちらも呼ばれず、セルの中身が編集する前と同じ
+      - name: test_attach_table_rows_when_add_input
+        case: 正常
+        summary: addInput を持つと行追加で入力行を開き、確定の結果で誤り・残す・閉じるを切り替える
+        condition: '`onSubmit` が 1 回目 `{ kind: "error", message: "誤り" }`、2 回目 `{ kind: "kept" }`、3 回目 `{ kind: "added" }` を返却する。「行追加」を押し、行のキーとタイトルを入れて「追加」を 3 回押す'
+        mock: なし（ブラウザ）
+        expected: 開いた直後は行のキーの入力欄がフォーカスを持ち、`onRowAdd` は呼ばれない。`onSubmit` の引数が入れた `key` と `values`。1 回目は誤りの文言が出て `aria-invalid="true"`、2 回目は誤りが無くなり入力行と値が残り、3 回目は入力行が閉じる
+      - name: test_attach_table_rows_when_add_input_cancelled
+        case: 正常
+        summary: キャンセルと Esc は送信せずに閉じ、行追加のボタンへフォーカスを戻す
+        condition: 入力行を開いて「キャンセル」を押し、もう一度開いて入力欄で Esc を押す
+        mock: なし（ブラウザ）
+        expected: どちらも `onSubmit` が呼ばれず、入力行が無くなり「行追加」のボタンがフォーカスを持つ
+      - name: test_attach_table_rows_when_row_locked
+        case: 正常
+        summary: 編集できない行の編集できる列のセルは行の押下になる
+        condition: '`lockedRows` が `[1]` の表で 2 行目の担当のセルを押し、行で F2 を押す'
+        mock: なし（ブラウザ）
+        expected: '`onRowClick` が行のキーで 1 回呼ばれ、入力欄は開かない'
     callees:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]
@@ -164,9 +199,49 @@ functions:
     returns:
       type: void
       description: '-'
+  - name: focusRowByKey
+    title: 行のキーで行へフォーカスを移す
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: public
+    summary: 表示している行のうち `data-key` が `key` の行を `tabindex="0"`（ほかを `-1`）にし、画面に入るまでスクロールしてフォーカスを移す
+    args:
+      - name: wrapper
+        type: HTMLElement
+        required: true
+        description: '`attachTableRows` を付けた `div.mdmark-table`'
+      - name: key
+        type: string
+        required: true
+        description: 行のキー
+    returns:
+      type: boolean
+      description: フォーカスを移したか。無いキーと隠れた行は `false` で何もしない
+    side_effects: '行の `tabindex` を書き換え、`scrollIntoView({ block: "nearest" })` と `focus()` を呼ぶ'
+    unit_tests:
+      - name: test_focus_row_by_key
+        case: 正常
+        summary: 画面に入っていない行へフォーカスを移し、↑↓ の起点にする
+        condition: 高さ 120px で縦にスクロールする場所に 30 行の表を描き、`T-25` で呼んでから ↓ を押す
+        mock: なし（ブラウザ）
+        expected: 戻り値が `true`、`T-25` の行がフォーカスを持ち画面に入っている。↓ で `T-26` へ移る
+      - name: test_focus_row_by_key_when_missing
+        case: 異常
+        summary: 無いキーと絞り込みで隠れた行では何もしない
+        condition: '`X` と、絞り込みで隠した `T-2` で呼ぶ'
+        mock: なし（ブラウザ）
+        expected: どちらも戻り値が `false` で、フォーカスと `tabindex` が変わらない
+    refs:
+      - IF-793-1#constraints[行ごとの指定]
 tags:
   - name: topic:表
     main: true
   - name: topic:dom
   - name: topic:イベント
   - name: action:操作
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `TableRowAddResult` | 結果・確定・戻り値 | `onCellEdit` の戻り値（`boolean`） | 別に新規作成する。誤り・残す・閉じるの 3 つを分けるため、真偽値では表せない |
+    | `focusRowByKey` | 行・フォーカス・スクロール・scrollIntoView | `attachTables` の行へのリンクの `revealTarget`（`table.interact.ts`）・`attachTableRows` の ↑↓ の `tabindex` の移動 | 別に新規作成する。`revealTarget` は `#ID` の行を強調し、閉じた表を開き、絞り込みを解除して中央へ移る処理で、隠れた行では何もしない `focusRow` と振る舞いが違う。`tabindex` を移す処理は `attachTableRows` のものを使用する |

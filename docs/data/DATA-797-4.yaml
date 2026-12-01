@@ -20,8 +20,30 @@ fields:
   - key: options
     title: map の設定
     type: object
-    description: map のマーカーの設定の `title`・`focus` と同じキーと意味。`collapse` は受け付けず、要素の場所に誤りの通知を出す
+    description: '`title`・`focus` は map のマーカーの設定と同じキーと意味。ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す'
     example: '{"title": "全体の構成"}'
+  - key: options.before
+    title: 変更前の Mermaid
+    type: string
+    description: 指定すると、`source` と比べて追加・削除したノード・線を、補足の計画した変更と同じ外観で描き、図の枠の中の図の下に追加・削除の凡例を出す。削除したノード・線も配置に残す。補足の計画した変更と同じノードを指すときは、補足の指定を優先する。Mermaid として読み込めないときと、`source` と図の種類が違うときは、差分を出さずに `source` だけを描き、要素の場所の上に差分を出せない理由の警告を出す。省くと差分を出さない
+    example: |-
+      flowchart LR
+        api[API] --> db[(DB)]
+  - key: options.raw
+    title: Raw の切り替え
+    type: bool
+    description: '`true` のとき、図の右上のボタンのパネルに Raw の切り替えのボタンを出す。押すと図の枠の中で図の代わりに `source` を出し、もう一度押すと図に戻す。省くと `false`'
+    example: 'true'
+  - key: options.wheelZoom
+    title: ホイールでの拡大・縮小
+    type: bool
+    description: '`true` のとき、図の上のホイールで図を拡大・縮小する。省くと `false`（ホイールはページをスクロールする）'
+    example: 'true'
+  - key: options.unsupported
+    title: 描かない種類の図の代わりの表示
+    type: enum
+    description: map が描かない種類の `source` を受けたときの表示。`notice`（描ける図の種類を並べた通知）/ `mermaid`（Mermaid で描いた図）。省くと `notice`
+    example: mermaid
 lifecycle:
   - key: （全体）
     growth: map の図のカスタム要素 1 つに 1 件

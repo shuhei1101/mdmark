@@ -18,7 +18,7 @@ functions:
     scope: public
     args:
       - name: props
-        type: '{ columns: string[]; items: string[][]; group?: string; mode?: "board" | "table"; filters?: TableFilter[]; filterValues?: FilterValue[]; openFilter?: number; icons?: Record<string, string>; boardDisabled?: string; keys?: string[]; id: string }'
+        type: '{ columns: string[]; items: string[][]; group?: string; mode?: "board" | "table"; filters?: TableFilter[]; filterValues?: FilterValue[]; openFilter?: number; icons?: Record<string, string>; boardDisabled?: string; keys?: string[]; cardSlots?: boolean; selected?: string; id: string }'
         required: true
         description: 部品設計の引数
     returns:
@@ -48,6 +48,18 @@ functions:
         condition: 部品設計の `TableOnly` の引数
         mock: なし
         expected: '`mdmark-view-switch` と `mdmark-view-board` を含まない'
+      - name: test_render_view_when_selected
+        case: 正常
+        summary: 選択中の項目をボードのカードと表形式の行で示す
+        condition: '`keys` は `T1`〜`T3`、`selected` は `T2`'
+        mock: なし
+        expected: '`data-key="T2"` のカードの `li` だけが `aria-current="true"`、表形式の `tr` だけが `aria-selected="true"` を持つ'
+      - name: test_render_view_when_selected_unknown
+        case: 正常
+        summary: keys に無い selected は選択中を出さない
+        condition: '`keys` は `T1`〜`T3`、`selected` は `X`'
+        mock: なし
+        expected: '`aria-current` を持つカードと `aria-selected` を持つ行が無い'
     refs:
       - CMP-472-25#
   - name: renderViewSwitch
@@ -80,7 +92,7 @@ functions:
     scope: internal
     args:
       - name: props
-        type: '{ columns: string[]; items: string[][]; group: number; icons: Record<string, string> }'
+        type: '{ columns: string[]; items: string[][]; group: number; icons: Record<string, string>; hidden?: boolean; keys?: string[]; cardSlots?: boolean; selected?: string }'
         required: true
         description: 列名・値・分ける列の位置・上書きのアイコン
     returns:
@@ -102,6 +114,12 @@ functions:
         condition: 担当が空の項目
         mock: なし
         expected: その項目の `dl` に `担当` の `dt` が無い
+      - name: test_render_view_board_when_card_slots
+        case: 正常
+        summary: cardSlots のカードは中身を描かず差し込む場所だけを持つ
+        condition: '`keys` は `T1`〜`T3`、`cardSlots` は `true`'
+        mock: なし
+        expected: 各カードの `li` の子が `div.mdmark-view-card-body`（`data-key` を持ち中身が空）1 つだけで、`p.mdmark-view-card-title` と `dl` が無い。列の見出しと件数は `cardSlots` を省いたときと同じ
 lead: 'ビューの HTML とアイコンの形状を受け持ち、ビューが返却する HTML を変えるときに参照する。'
 tags:
   - name: topic:ビュー

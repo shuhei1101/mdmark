@@ -48,6 +48,11 @@ fields:
     type: object
     description: ボードの列の見出しの値からアイコンの名前を参照する対応。`mountView` の指定の `icons` と同じ
     example: '{"完了": "inbox"}'
+  - key: selected
+    title: 選択中の項目
+    type: string
+    description: 選択中の項目の `items[].key`。ボードのその項目のカードと、表形式のその行を選択中として出す。無いキーと省いたときは、選択中の項目を出さない
+    example: T-3
 lifecycle:
   - key: （全体）
     growth: ビューのカスタム要素 1 つに 1 件
@@ -67,5 +72,8 @@ usage:
       - default
       - filter
       - icons
+      - selected
 refs:
   - DATA-793-1#
+notes:
+  カードの中身の差し替え: カードの中身の描き方は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める（表のカスタム要素のセルの中身の描き方と同じ考え方）

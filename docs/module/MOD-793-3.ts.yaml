@@ -39,6 +39,21 @@ data_models:
         description: 確定した入力欄の文字列
     refs:
       - IF-793-1#response
+  - name: MdmarkTableRowAddDetail
+    title: 行の追加のイベントの値
+    container: src/table/mdmark-table.element.ts
+    usecase: 表をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-row-add` の `detail`。`features.add.keyTitle` を持たないときは空のオブジェクト'
+    properties:
+      - name: key
+        type: string | undefined
+        description: 入力行で入力した行のキー
+      - name: values
+        type: Record<string, string> | undefined
+        description: '`columns[].key` をキーにした入力欄の文字'
+    refs:
+      - IF-793-1#response[mdmark-row-add.detail]
 classes:
   - name: MdmarkTableElement
     title: 表のカスタム要素
@@ -75,6 +90,14 @@ classes:
         type: Map<string, string>
         access: private
         description: 編集を確定して取り消されなかった値（キーは `{行のキー}\u0000{列のキー}`）。`rows` を代入するまで描き直しでも使用する
+      - name: state
+        type: MdmarkTableState | undefined
+        access: public
+        description: 表の状態。代入すると `assignedState` に入れて `scheduleRender` を呼ぶ。読み取ると、`assignedState` があればそのコピー、表を描いていれば `toPublicState(captureTableState(wrapper))` のコピー、どちらも無ければ `undefined` を返却する
+      - name: assignedState
+        type: MdmarkTableState | undefined
+        access: private
+        description: 次の描画で適用する、代入された状態。適用したら `undefined` にする
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -128,11 +151,11 @@ classes:
         side_effects: 要素の中身を書き換え、操作を付ける。`mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add` を送信する関数をつなぐ
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `columns`・`rows` のどちらかが `undefined` なら何もしない
-          2. 前の表があれば `captureTableState(wrapper)` で状態を記録し、`detach` を呼ぶ
+          2. `assignedState` があれば `toInternalState({ state: assignedState, columns, emPx })` を、無ければ前の表の `captureTableState(wrapper)` を戻す状態にし、`detach` を呼ぶ。`emPx` は要素の `font-size` の px
           3. `checkTableSpec` が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
           4. `edits` を重ねた行のデータで `toTableOptions` を呼び、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
-          5. `applyCellRenderers` を呼び、`attachTables`（`pinMode` は `each`。列の幅の自動の計算とつまみも付く）・`attachStickyRows`・`attachTableRows` を付け、記録した状態を `restoreTableState(wrapper, state)` で戻す
-          6. `attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add` を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる
+          5. `applyCellRenderers` を呼び、`attachTables`（`pinMode` は `each`。列の幅の自動の計算とつまみも付く）・`attachStickyRows`・`attachTableRows` を付け、戻す状態を `restoreTableState(wrapper, state)` で戻して `assignedState` を `undefined` にする。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
+          6. `features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`onSubmit` は `checkNewRowKey` が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -170,6 +193,24 @@ classes:
             condition: '`features` に `add: {}`。要素を囲む `div` でイベントを受け、行を押して `行追加` を押す'
             mock: なし（ブラウザ）
             expected: 囲む `div` に `mdmark-row-click`（`detail.key`）と `mdmark-row-add` が 1 回ずつ届く
+          - name: test_render_now_when_state_assigned
+            case: 正常
+            summary: 代入した状態で描き、操作ごとに mdmark-table-state を送信する
+            condition: '`state` に並べ替え・絞り込み・ピン止め・隠す列・列の幅を代入して同じタスクの中で `state` を読み取り、描いた後、利用者として列の見出しを押して並べ替える'
+            mock: なし（ブラウザ）
+            expected: 代入直後の読み取りが代入した値と同じ。描いた直後は代入した状態で `mdmark-table-state` は届かず、`state` を読み取ると代入した値と同じ。並べ替えると `mdmark-table-state` が 1 回届き、`detail` が全てのキーを持つ
+          - name: test_render_now_when_row_added_with_key
+            case: 正常
+            summary: 行のキーを検査し、取り消されたら入力行を残す
+            condition: '`features.add` に `keyTitle` と `validateKey` を持たせ、`mdmark-row-add` を 1 回目だけ `preventDefault()` する。空・`T-3`・`T-6` の順で「追加」を押し、もう一度「追加」を押す'
+            mock: なし（ブラウザ）
+            expected: '空と `T-3` ではイベントが届かず誤りの文言が出る。`T-6` で `detail` が `{ key: "T-6", values }` で届き入力行が残り、もう一度押すと入力行が閉じる'
+          - name: test_render_now_when_validate_key_throws
+            case: 異常
+            summary: validateKey の例外では確定せず console.error に出す
+            condition: 例外を投げる `validateKey` で「追加」を押す
+            mock: '`console.error` を記録する'
+            expected: '`mdmark-row-add` が届かず、入力行が残り、`console.error` が元のエラーで 1 回呼ばれる'
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]
@@ -184,6 +225,29 @@ classes:
           - IF-793-1#constraints[描くとき]
           - IF-793-1#constraints[描き直し]
           - IF-793-1#exceptions
+      - name: focusRow
+        title: 行へフォーカスを移す
+        kind: メソッド
+        summary: 表を描いていれば `focusRowByKey(wrapper, key)` を呼ぶ。描いていないときと無いキーは例外を投げずに何もしない
+        args:
+          - name: key
+            type: string
+            required: true
+            description: 行のキー
+        returns:
+          type: void
+          description: '-'
+        unit_tests:
+          - name: test_focus_row
+            case: 正常
+            summary: 行のキーで行へフォーカスを移し、無いキーでは何もしない
+            condition: 描いた要素で `focusRow("T-4")`、続けて `focusRow("X")` を呼ぶ
+            mock: なし（ブラウザ）
+            expected: '`T-4` の行がフォーカスを持ち、`focusRow("X")` は例外を投げずフォーカスも動かない'
+        callees:
+          - MOD-793-2#functions[focusRowByKey]
+        refs:
+          - IF-793-1#flows[正常系（行へフォーカスを移す）]
     refs:
       - IF-793-1#
 functions:
@@ -216,3 +280,9 @@ tags:
   - name: topic:api
   - name: topic:イベント
   - name: action:描画
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MdmarkTableRowAddDetail` | イベントの値・detail・行の追加 | `MdmarkTableRowClickDetail` | 別に新規作成する。行の押下は行のキーだけを持ち、入力欄の値を持たない |
+    | `focusRow`（メソッド） | 行・フォーカス | `focusRowByKey`（`mdmark-table.interact.ts`） | 既存を使用する。要素のメソッドは描いた表を指定して呼ぶだけにする |

@@ -191,3 +191,46 @@ export const TablePressable: Story = {
     id: "story-view",
   },
 };
+
+export const CardSlots: Story = {
+  name: "CardSlots",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    keys: '["T1","T2","T3"]',
+    group: "状態",
+    cardSlots: "true",
+    id: "story-view",
+  },
+};
+
+export const BoardSelected: Story = {
+  name: "BoardSelected",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    keys: '["T1","T2","T3"]',
+    group: "状態",
+    selected: "T2",
+    id: "story-view",
+  },
+};
+
+export const TableSelected: Story = {
+  name: "TableSelected",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    keys: '["T1","T2","T3"]',
+    group: "状態",
+    mode: "table",
+    selected: "T2",
+    id: "story-view",
+  },
+};

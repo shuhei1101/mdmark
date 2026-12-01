@@ -188,3 +188,47 @@ export const ResizeMenu: Story = {
   parameters: { server: { id: "diagram-frame" } },
   args: { resizeMenu: true },
 };
+
+export const MapRaw: Story = {
+  name: "MapRaw",
+  parameters: { server: { id: "diagram-frame" } },
+  args: {
+    kind: "map",
+    legend: "[]",
+    wide: "true",
+    exportable: "true",
+    rawable: "true",
+    rawShown: "true",
+    rawSource:
+      "flowchart LR\n  screen[画面] --> api[API]\n  api --> cache[(キャッシュ)]",
+  },
+};
+
+export const MapRawOff: Story = {
+  name: "MapRawOff",
+  parameters: { server: { id: "diagram-frame" } },
+  args: {
+    kind: "map",
+    legend: "[]",
+    wide: "true",
+    exportable: "true",
+    rawable: "true",
+    rawSource: "flowchart LR\n  screen[画面] --> api[API]",
+  },
+};
+
+export const MapDiffLegend: Story = {
+  name: "MapDiffLegend",
+  parameters: { server: { id: "diagram-frame" } },
+  args: {
+    // 表示する枠には部品『mapの構成図』の PlannedChanges と同じ図を差し込む
+    source: "flow",
+    changes:
+      '{"user": "added", "user->mount": "added", "mount": "changed", "legacy": "removed", "mount->legacy": "removed"}',
+    kind: "map",
+    legend:
+      '[{"sample":"change-added","label":"追加したもの"},{"sample":"change-removed","label":"削除したもの"}]',
+    wide: "true",
+    exportable: "true",
+  },
+};

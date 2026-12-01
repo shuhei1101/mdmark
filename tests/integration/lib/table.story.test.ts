@@ -2550,3 +2550,206 @@ test("test_long_code_cells", async () => {
   expect(result).toEqual({ overflowing: [], narrower: [], scrolls: true });
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+/** 本文の行（一致なしの行を除く） */
+function bodyRowLocator(page: Page): Locator {
+  return page.locator("#storybook-root tbody tr:not(.mdmark-table-empty)");
+}
+
+// 行ごとの指定を持つ表で開く（RowOptions）
+test("test_row_options", async () => {
+  // 準備・実行
+  const page = await open("row-options");
+  // 検証
+  const rows = await bodyRowLocator(page).evaluateAll((items) =>
+    items.map((row) => ({
+      classes: [...row.classList].filter((name) => name.startsWith("is-")),
+      ownerEditable: row.children[2]?.classList.contains(
+        "mdmark-cell-editable",
+      ),
+      ownerClasses: [...(row.children[2]?.classList ?? [])].filter((name) =>
+        name.startsWith("is-"),
+      ),
+      ownerDecoration: row.children[2]
+        ? getComputedStyle(row.children[2]).textDecorationLine
+        : "",
+    })),
+  );
+  expect(rows[1]?.ownerEditable).toBe(false);
+  expect(rows[1]?.ownerDecoration).toBe("none");
+  expect(rows[0]?.ownerEditable).toBe(true);
+  expect(rows[2]?.classes).toEqual(["is-withdrawn"]);
+  expect(rows[3]?.ownerClasses).toEqual(["is-dirty"]);
+  expect(rows.filter((row) => row.classes.length > 0)).toHaveLength(1);
+});
+
+// 2 行目が選択中の表で開く（RowSelected）
+test("test_row_selected", async () => {
+  // 準備・実行
+  const page = await open("row-selected");
+  // 検証
+  const rows = await bodyRowLocator(page).evaluateAll((items) =>
+    items.map((row) => ({
+      selected: row.getAttribute("aria-selected"),
+      background: row.children[1]
+        ? getComputedStyle(row.children[1]).backgroundColor
+        : "",
+    })),
+  );
+  expect(rows.map((row) => row.selected)).toEqual([null, "true", null]);
+  expect(rows[1]?.background).not.toBe(rows[0]?.background);
+});
+
+/** 行の追加の入力行の見えるラベルと値 */
+function addFields(
+  page: Page,
+): Promise<Array<{ label: string; value: string }>> {
+  return page.locator("label.mdmark-table-add-label").evaluateAll((labels) =>
+    labels.map((label) => ({
+      label: label.childNodes[0]?.textContent?.trim() ?? "",
+      value: label.querySelector("input")?.value ?? "",
+    })),
+  );
+}
+
+// 行の追加の入力行を開いた表で開く（AddInput）
+test("test_add_input", async () => {
+  // 準備・実行
+  const page = await open("add-input");
+  // 検証
+  await expect(addFields(page)).resolves.toEqual([
+    { label: "行のキー", value: "t-6" },
+    { label: "タイトル", value: "列の幅を見積もる" },
+    { label: "状態", value: "未着手" },
+    { label: "担当", value: "田中" },
+    { label: "更新日", value: "" },
+  ]);
+  await expect(
+    page.locator(".mdmark-table-add-actions button").allInnerTexts(),
+  ).resolves.toEqual(["キャンセル", "追加"]);
+  await expect(page.locator(".mdmark-table-add-button").count()).resolves.toBe(
+    0,
+  );
+  await expect(page.locator(".mdmark-table-add-error").count()).resolves.toBe(
+    0,
+  );
+});
+
+/** 行のキーの入力欄の `aria-invalid` と、`aria-describedby` が指す誤りの文言 */
+function keyError(
+  page: Page,
+): Promise<{ invalid: string | null; message: string }> {
+  return page.locator(".mdmark-table-add-key").evaluate((input) => {
+    const id = input.getAttribute("aria-describedby") ?? "";
+    return {
+      invalid: input.getAttribute("aria-invalid"),
+      message: (id && document.getElementById(id)?.textContent) || "",
+    };
+  });
+}
+
+// 既にある行のキーで追加を押した表で開く（AddInputDuplicateKey）
+test("test_add_input_duplicate_key", async () => {
+  // 準備・実行
+  const page = await open("add-input-duplicate-key");
+  // 検証
+  await expect(keyError(page)).resolves.toEqual({
+    invalid: "true",
+    message:
+      "行のキー t-2 は既にあるため追加できませんでした。別のキーを入力してください。",
+  });
+  await expect(addFields(page)).resolves.toContainEqual({
+    label: "タイトル",
+    value: "列の幅を見積もる",
+  });
+  await expect(
+    page.locator(".mdmark-table-add-key").inputValue(),
+  ).resolves.toBe("t-2");
+});
+
+// 行のキーを空のまま追加を押した表で開く（AddInputEmptyKey）
+test("test_add_input_empty_key", async () => {
+  // 準備・実行
+  const page = await open("add-input-empty-key");
+  // 検証
+  await expect(keyError(page)).resolves.toEqual({
+    invalid: "true",
+    message:
+      "行のキーが空のため追加できませんでした。行のキーを入力してください。",
+  });
+});
+
+// 値の配列のタグの列を全てを含むで絞った表で開く（ArrayValues）
+test("test_array_values", async () => {
+  // 準備・実行
+  const page = await open("array-values");
+  // 検証
+  const chips = await bodyRowLocator(page).evaluateAll((rows) =>
+    rows.map(
+      (row) =>
+        row.children[4]?.querySelectorAll("span.mdmark-cell-chip").length,
+    ),
+  );
+  expect(chips).toEqual([2, 1, 1, 0, 3]);
+  const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
+    rows
+      .filter((row) => !(row as HTMLElement).hidden)
+      .map((row) => row.children[0]?.textContent?.trim()),
+  );
+  expect(shownTitles).toEqual(["設計", "行を押す"]);
+  const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
+  await expect(
+    drawer
+      .locator(".mdmark-filter-options input[type=checkbox]")
+      .evaluateAll((inputs) =>
+        inputs.map((input) => ({
+          value: (input as HTMLInputElement).value,
+          checked: (input as HTMLInputElement).checked,
+        })),
+      ),
+  ).resolves.toEqual([
+    { value: "設計", checked: true },
+    { value: "表", checked: true },
+    { value: "図", checked: false },
+  ]);
+  await expect(
+    drawer
+      .locator('.mdmark-filter-match-button[data-match="all"]')
+      .getAttribute("aria-pressed"),
+  ).resolves.toBe("true");
+});
+
+// セルが入力欄・選択欄の列で、見積もった幅の表で開く（InputCells）
+test("test_input_cells", async () => {
+  // 準備・実行
+  const page = await open("input-cells");
+  // 検証
+  const controls = await page
+    .locator("#storybook-root tbody td :is(input, select)")
+    .evaluateAll((items) =>
+      items.map((control) => {
+        const cell = control.closest("td");
+        const box = control.getBoundingClientRect();
+        const cellBox = cell?.getBoundingClientRect();
+        const padding = cell
+          ? Number.parseFloat(getComputedStyle(cell).paddingLeft) +
+            Number.parseFloat(getComputedStyle(cell).paddingRight)
+          : 0;
+        return {
+          fits: cellBox ? box.right <= cellBox.right + 1 : false,
+          fills: cellBox ? box.width >= cellBox.width - padding - 2 : false,
+          clipped:
+            control instanceof HTMLSelectElement
+              ? control.scrollWidth > control.clientWidth + 1
+              : false,
+        };
+      }),
+    );
+  expect(controls).toHaveLength(4);
+  for (const control of controls) {
+    expect(control).toEqual({ fits: true, fills: true, clipped: false });
+  }
+  await expect(
+    page.locator("#storybook-root tbody td input").first().inputValue(),
+  ).resolves.toBe("表示");
+});

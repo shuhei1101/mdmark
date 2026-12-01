@@ -117,7 +117,7 @@ const shiftProblems = (
   );
 
 /** Mermaid が持つ ID と、その読み取りの項目 */
-type MermaidIds = {
+export type MermaidIds = {
   /** ノード・線・グループ・参加者などの ID */
   ids: Set<string>;
   /** 線・関連・遷移の ID */
@@ -328,7 +328,7 @@ const sequenceIds = (mermaid: string, line: number | undefined): MermaidIds => {
 };
 
 /** 図の種類ごとに Mermaid を読み、ID を集める */
-const mermaidIdsOf = (
+export const mermaidIdsOf = (
   kind: MapKindName,
   source: {
     mermaid: string;

@@ -4,7 +4,12 @@ import {
   type MdmarkTableRow,
   type MdmarkTableValue,
 } from "./mdmark-table.logic.ts";
-import { cellEditorLabel, renderCellEditor } from "./table.part.ts";
+import {
+  cellEditorLabel,
+  renderAddInput,
+  renderAddRow,
+  renderCellEditor,
+} from "./table.part.ts";
 
 /** セルの編集のイベントの値 */
 export type MdmarkTableCellEditDetail = {
@@ -29,7 +34,25 @@ export type TableRowHandlers = {
   /** 編集を確定したセルをもう一度描く */
   renderCell: (cell: HTMLTableCellElement, key: string, column: number) => void;
   /** 編集する前の値 */
-  valueOf: (key: string, column: number) => MdmarkTableValue;
+  valueOf: (key: string, column: number) => MdmarkTableValue | string[];
+  /** 行のキーを入力して行を追加するときだけ指定する。あると「行追加」は入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ */
+  addInput?:
+    | {
+        id: string;
+        keyTitle: string;
+        fields: Array<{ key: string; title: string }>;
+        onSubmit: (input: {
+          key: string;
+          values: Record<string, string>;
+        }) => TableRowAddResult;
+      }
+    | undefined;
+};
+
+/** 行のキーの入力行の確定の結果（`error` は誤りを出し、`kept` は入力行を残し、`added` は閉じる） */
+export type TableRowAddResult = {
+  kind: "error" | "kept" | "added";
+  message?: string | undefined;
 };
 
 /** 押しても行の押下にしない要素 */
@@ -133,7 +156,7 @@ export const attachTableRows = (
       const accepted = handlers.onCellEdit({
         key,
         column: headOf(wrapper, positionOf(current.cell)).key,
-        oldValue,
+        oldValue: Array.isArray(oldValue) ? cellText(oldValue) : oldValue,
         value,
       });
       if (accepted) {
@@ -184,13 +207,136 @@ export const attachTableRows = (
     input.select();
   };
 
-  const onClick = (event: MouseEvent): void => {
-    const target = event.target;
-    if (!(target instanceof Element)) {
+  /** 開いている入力行（無ければ `null`） */
+  const addInputOf = (): HTMLElement | null =>
+    wrapper.querySelector<HTMLElement>(".mdmark-table-add-input");
+
+  /** 入力行を、行のキーと値と誤りの文言で描き直す（`focus` の要素へフォーカスを戻す） */
+  const drawAddInput = (state: {
+    key: string;
+    values: string[];
+    error: string;
+    focus: "key" | number | undefined;
+  }): void => {
+    const config = handlers.addInput;
+    const area =
+      addInputOf() ?? wrapper.querySelector<HTMLElement>(".mdmark-table-add");
+    if (!config || !area) {
       return;
     }
+    const html = renderAddInput({
+      id: config.id,
+      keyTitle: config.keyTitle,
+      key: state.key,
+      fields: config.fields.map((field, index) => ({
+        label: field.title,
+        value: state.values[index] ?? "",
+      })),
+      error: state.error,
+    });
+    area.insertAdjacentHTML("afterend", html);
+    area.remove();
+    const target =
+      state.focus === "key"
+        ? addInputOf()?.querySelector<HTMLInputElement>(".mdmark-table-add-key")
+        : state.focus === undefined
+          ? undefined
+          : addInputOf()?.querySelector<HTMLInputElement>(
+              `input[data-field="${state.focus}"]`,
+            );
+    target?.focus();
+  };
+
+  /** 入力行の今の値 */
+  const readAddInput = (): {
+    key: string;
+    values: string[];
+    focus: "key" | number | undefined;
+  } => {
+    const input = addInputOf();
+    const active = document.activeElement;
+    const field =
+      active instanceof HTMLInputElement && input?.contains(active)
+        ? active.dataset.field
+        : undefined;
+    return {
+      key:
+        input?.querySelector<HTMLInputElement>(".mdmark-table-add-key")
+          ?.value ?? "",
+      values: [
+        ...(input?.querySelectorAll<HTMLInputElement>("input[data-field]") ??
+          []),
+      ].map((element) => element.value),
+      focus: field === undefined ? "key" : Number(field),
+    };
+  };
+
+  /** 入力行を閉じ、「行追加」のボタンを戻す（`focus` が真ならボタンへフォーカスを移す） */
+  const closeAddInput = (focus: boolean): void => {
+    const input = addInputOf();
+    if (!input) {
+      return;
+    }
+    input.insertAdjacentHTML("afterend", renderAddRow());
+    input.remove();
+    if (focus) {
+      wrapper
+        .querySelector<HTMLButtonElement>(".mdmark-table-add-button")
+        ?.focus();
+    }
+  };
+
+  /** 入力行の値で確定し、結果で誤り・残す・閉じるを切り替える */
+  const submitAddInput = (): void => {
+    const config = handlers.addInput;
+    if (!config) {
+      return;
+    }
+    const state = readAddInput();
+    const result = config.onSubmit({
+      key: state.key,
+      values: Object.fromEntries(
+        config.fields.map((field, index) => [
+          field.key,
+          state.values[index] ?? "",
+        ]),
+      ),
+    });
+    if (result.kind === "added") {
+      closeAddInput(false);
+      return;
+    }
+    drawAddInput({
+      ...state,
+      error: result.kind === "error" ? (result.message ?? "") : "",
+    });
+  };
+
+  /** 行追加のボタンと入力行の「追加」「キャンセル」の押下を処理し、処理したかを返却する */
+  const onAddClick = (target: Element): boolean => {
     if (target.closest(".mdmark-table-add-button")) {
-      handlers.onRowAdd();
+      if (handlers.addInput) {
+        drawAddInput({ key: "", values: [], error: "", focus: "key" });
+      } else {
+        handlers.onRowAdd();
+      }
+      return true;
+    }
+    const addAction = target.closest<HTMLElement>("[data-add-action]");
+    if (!addAction || !addInputOf()?.contains(addAction)) {
+      return false;
+    }
+    if (addAction.dataset.addAction === "submit") {
+      submitAddInput();
+    } else {
+      closeAddInput(true);
+    }
+    return true;
+  };
+
+  const onClick = (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element) || onAddClick(target)) {
       return;
     }
     if (target.closest(INTERACTIVE)) {
@@ -249,8 +395,28 @@ export const attachTableRows = (
     }
   };
 
+  /** 入力行の中のキーで Esc は閉じ、入力欄の Enter は確定し、入力行の中のキーだったかを返却する */
+  const onAddKey = (event: KeyboardEvent): boolean => {
+    const target = event.target;
+    const input = addInputOf();
+    if (!input || !(target instanceof Node) || !input.contains(target)) {
+      return false;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeAddInput(true);
+    } else if (event.key === "Enter" && target instanceof HTMLInputElement) {
+      event.preventDefault();
+      submitAddInput();
+    }
+    return true;
+  };
+
   const onKeydown = (event: KeyboardEvent): void => {
     const target = event.target;
+    if (onAddKey(event)) {
+      return;
+    }
     if (editing && target === editing.input) {
       onInputKey(event);
       return;
@@ -308,12 +474,26 @@ export const attachTableRows = (
   };
 };
 
+/** 表示している行のうち `data-key` が `key` の行へフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと隠れた行は何もしない） */
+export const focusRowByKey = (wrapper: HTMLElement, key: string): boolean => {
+  const row = shownRows(wrapper).find(
+    (candidate) => candidate.dataset.key === key,
+  );
+  if (!row) {
+    return false;
+  }
+  setFocusRow(wrapper, row);
+  row.scrollIntoView({ block: "nearest", inline: "nearest" });
+  row.focus({ preventScroll: true });
+  return true;
+};
+
 /** セル 1 つの中身を `render(value, row)` の返却値に置き換える（例外のときは値を文字で出す） */
 export const renderCellContent = (options: {
   cell: HTMLTableCellElement;
   column: MdmarkTableColumn;
   row: MdmarkTableRow;
-  value: MdmarkTableValue;
+  value: MdmarkTableValue | string[];
 }): void => {
   const { cell, column, row, value } = options;
   const text = cellText(value);
@@ -322,7 +502,7 @@ export const renderCellContent = (options: {
     return;
   }
   try {
-    const content = column.render(value, row);
+    const content = column.render(Array.isArray(value) ? text : value, row);
     if (content instanceof Node) {
       cell.replaceChildren(content);
     } else if (typeof content === "string") {

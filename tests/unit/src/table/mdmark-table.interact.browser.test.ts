@@ -316,3 +316,252 @@ test("test_apply_cell_renderers_when_render_throws", async () => {
   expect(errorSpy.mock.calls[0]).toContain(failure);
   errorSpy.mockRestore();
 });
+
+/** 行のキーの入力行を開く通知先（`onSubmit` は呼ばれるたびに `results` を順に返却する） */
+function createAddHandlers(
+  results: Array<{ kind: "error" | "kept" | "added"; message?: string }>,
+) {
+  const onSubmit = vi.fn(
+    (_input: { key: string; values: Record<string, string> }) =>
+      results.shift() ?? { kind: "added" as const },
+  );
+  return {
+    ...createHandlers(),
+    addInput: {
+      id: "t-add",
+      keyTitle: "行のキー",
+      fields: [
+        { key: "title", title: "タイトル" },
+        { key: "state", title: "状態" },
+        { key: "owner", title: "担当" },
+      ],
+      onSubmit,
+    },
+  };
+}
+
+/** 入力行の中の要素 */
+function addInputPart<T extends Element>(
+  root: HTMLElement,
+  selector: string,
+): T {
+  const element = root.querySelector<T>(`.mdmark-table-add-input ${selector}`);
+  if (!element) {
+    throw new Error(`入力行の ${selector} がありません`);
+  }
+  return element;
+}
+
+/** 入力欄に文字を入れる */
+function typeInto(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** 行追加のボタン */
+function addButton(root: HTMLElement): HTMLButtonElement {
+  const button = root.querySelector<HTMLButtonElement>(
+    ".mdmark-table-add-button",
+  );
+  if (!button) {
+    throw new Error("行追加のボタンがありません");
+  }
+  return button;
+}
+
+// addInput を持つと行追加で入力行を開き、確定の結果で誤り・残す・閉じるを切り替える（正常系）
+test("test_attach_table_rows_when_add_input", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper } = await createTable();
+  const handlers = createAddHandlers([
+    { kind: "error", message: "誤り" },
+    { kind: "kept" },
+    { kind: "added" },
+  ]);
+  detachers.push(attachTableRows(wrapper, handlers));
+  // 実行: 開く
+  addButton(root).click();
+  // 検証
+  const key = addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key");
+  expect(document.activeElement).toBe(key);
+  expect(handlers.onRowAdd).not.toHaveBeenCalled();
+  // 実行: 1 回目（誤り）
+  typeInto(key, "R4");
+  typeInto(
+    addInputPart<HTMLInputElement>(root, 'input[data-field="0"]'),
+    "追加",
+  );
+  addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
+  // 検証
+  expect(handlers.addInput.onSubmit).toHaveBeenCalledWith({
+    key: "R4",
+    values: { title: "追加", state: "", owner: "" },
+  });
+  expect(
+    addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key").getAttribute(
+      "aria-invalid",
+    ),
+  ).toBe("true");
+  expect(addInputPart(root, ".mdmark-table-add-error").textContent).toBe(
+    "誤り",
+  );
+  // 実行: 2 回目（残す）
+  addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
+  // 検証
+  expect(root.querySelector(".mdmark-table-add-error")).toBeNull();
+  expect(
+    addInputPart<HTMLInputElement>(root, ".mdmark-table-add-key").value,
+  ).toBe("R4");
+  // 実行: 3 回目（閉じる）
+  addInputPart<HTMLButtonElement>(root, '[data-add-action="submit"]').click();
+  // 検証
+  expect(root.querySelector(".mdmark-table-add-input")).toBeNull();
+  expect(root.querySelector(".mdmark-table-add-button")).not.toBeNull();
+});
+
+// キャンセルと Esc は送信せずに閉じ、行追加のボタンへフォーカスを戻す（正常系）
+test("test_attach_table_rows_when_add_input_cancelled", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper } = await createTable();
+  const handlers = createAddHandlers([]);
+  detachers.push(attachTableRows(wrapper, handlers));
+  // 実行: キャンセル
+  addButton(root).click();
+  addInputPart<HTMLButtonElement>(root, '[data-add-action="cancel"]').click();
+  // 検証
+  expect(root.querySelector(".mdmark-table-add-input")).toBeNull();
+  expect(document.activeElement).toBe(addButton(root));
+  // 実行: Esc
+  addButton(root).click();
+  press(addInputPart(root, ".mdmark-table-add-key"), "Escape");
+  // 検証
+  expect(root.querySelector(".mdmark-table-add-input")).toBeNull();
+  expect(document.activeElement).toBe(addButton(root));
+  expect(handlers.addInput.onSubmit).not.toHaveBeenCalled();
+});
+
+/** 2 行目を編集できない行にした 3 行の表 */
+async function createLockedTable(): Promise<{
+  root: HTMLElement;
+  wrapper: HTMLElement;
+}> {
+  const { renderTable } = await loadPart();
+  const html = renderTable({
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態", "担当"],
+    rows: [
+      ["設計", "未着手", "佐藤"],
+      ["列の幅", "進行中", "鈴木"],
+      ["ピン止め", "完了", "佐藤"],
+    ],
+    columnKeys: ["title", "state", "owner"],
+    rowKeys: ["R1", "R2", "R3"],
+    pressable: true,
+    editable: [2],
+    lockedRows: [1],
+  } as Parameters<typeof renderTable>[0]);
+  const root = createRootFromHtml(html);
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  return { root, wrapper };
+}
+
+// 編集できない行の編集できる列のセルは行の押下になる（正常系）
+test("test_attach_table_rows_when_row_locked", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper } = await createLockedTable();
+  const handlers = createHandlers();
+  detachers.push(attachTableRows(wrapper, handlers));
+  // 実行
+  cellAt(root, 1, 2).click();
+  const row = bodyRows(root)[1];
+  row?.focus();
+  press(row ?? root, "F2");
+  // 検証
+  expect(handlers.onRowClick).toHaveBeenCalledTimes(1);
+  expect(handlers.onRowClick).toHaveBeenCalledWith("R2");
+  expect(root.querySelector("td input")).toBeNull();
+});
+
+/** 高さ 120px で縦にスクロールする場所に描いた 30 行の表 */
+async function createLongTable(): Promise<{
+  root: HTMLElement;
+  wrapper: HTMLElement;
+}> {
+  const { renderTable } = await loadPart();
+  const keys = Array.from({ length: 30 }, (_, index) => `T-${index + 1}`);
+  const html = renderTable({
+    kind: "data",
+    features: ["sort"],
+    columns: ["キー"],
+    rows: keys.map((key) => [key]),
+    columnKeys: ["key"],
+    rowKeys: keys,
+    pressable: true,
+  });
+  const root = createRootFromHtml(html);
+  root.style.height = "120px";
+  root.style.overflow = "auto";
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  return { root, wrapper };
+}
+
+/** 行の矩形が描く先の矩形の中にあるか */
+function isInside(row: Element, root: HTMLElement): boolean {
+  const rowRect = row.getBoundingClientRect();
+  const rootRect = root.getBoundingClientRect();
+  return (
+    rowRect.top >= rootRect.top - 1 && rowRect.bottom <= rootRect.bottom + 1
+  );
+}
+
+// 画面に入っていない行へフォーカスを移し、↑↓ の起点にする（正常系）
+test("test_focus_row_by_key", async () => {
+  // 準備
+  const { attachTableRows, focusRowByKey } = await loadRows();
+  const { root, wrapper } = await createLongTable();
+  detachers.push(attachTableRows(wrapper, createHandlers()));
+  // 実行
+  const moved = focusRowByKey(wrapper, "T-25");
+  // 検証
+  const target = root.querySelector('tr[data-key="T-25"]');
+  expect(moved).toBe(true);
+  expect(document.activeElement).toBe(target);
+  expect(target?.getAttribute("tabindex")).toBe("0");
+  expect(target && isInside(target, root)).toBe(true);
+  // 実行
+  press(document.activeElement ?? root, "ArrowDown");
+  // 検証
+  expect(document.activeElement).toBe(
+    root.querySelector('tr[data-key="T-26"]'),
+  );
+});
+
+// 無いキーと絞り込みで隠れた行では何もしない（異常系）
+test("test_focus_row_by_key_when_missing", async () => {
+  // 準備
+  const { attachTableRows, focusRowByKey } = await loadRows();
+  const { root, wrapper } = await createLongTable();
+  detachers.push(attachTableRows(wrapper, createHandlers()));
+  const hidden = root.querySelector<HTMLTableRowElement>('tr[data-key="T-2"]');
+  if (hidden) {
+    hidden.hidden = true;
+  }
+  const before = document.activeElement;
+  const tabIndexes = bodyRows(root).map((row) => row.tabIndex);
+  // 実行
+  const results = [focusRowByKey(wrapper, "X"), focusRowByKey(wrapper, "T-2")];
+  // 検証
+  expect(results).toEqual([false, false]);
+  expect(document.activeElement).toBe(before);
+  expect(bodyRows(root).map((row) => row.tabIndex)).toEqual(tabIndexes);
+});

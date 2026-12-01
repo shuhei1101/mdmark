@@ -25,7 +25,7 @@ data_models:
         type: boolean | undefined
         description: 描いた直後に隠す
       - name: filter
-        type: '{ type?: "select" | "text" | "date" } | undefined'
+        type: '{ type?: "select" | "text" | "date"; match?: "any" | "all" } | undefined'
         description: 絞り込み
       - name: width
         type: '{ mode?: "auto" | "wrap" | "nowrap"; min?: number; max?: number } | undefined'
@@ -50,14 +50,23 @@ data_models:
         type: string
         description: 行のキー
       - name: values
-        type: Record<string, MdmarkTableValue>
+        type: Record<string, MdmarkTableValue | string[]>
         description: 列のキーごとの値
+      - name: editable
+        type: boolean | undefined
+        description: '`false` の行は編集できる列のセルでも編集を始めない。省くと `true`'
+      - name: className
+        type: string | undefined
+        description: 行の `tr` に付ける class（空白で区切って複数）
+      - name: cellClassNames
+        type: Record<string, string> | undefined
+        description: '`columns[].key` をキーにした、セルの `td` に付ける class'
   - name: MdmarkTableFeatures
     title: 表の機能
     container: src/table/mdmark-table.logic.ts
     usecase: 表をカスタム要素で描く
     role: 公開の型
-    summary: '`features`。`Partial<Record<MdmarkTableFeatureName, { enabled?: boolean }>>`'
+    summary: '`features`。`Partial<Record<MdmarkTableFeatureName, { enabled?: boolean }>> & { add?: MdmarkTableAddFeature }`'
     description: '`MdmarkTableFeatureName` は `"sort" | "pin" | "filter" | "resize" | "count" | "columns" | "reorder" | "add"`。値は `{ enabled?: boolean }` で、`enabled` が `false` の機能を種類 `data` の既定の機能から削除し、省くか `true` なら追加する（表のマーカーの設定の `features.{機能}.enabled` と同じ）'
   - name: TableSpecIssue
     title: 指定の誤り
@@ -72,12 +81,66 @@ data_models:
         type: string
         description: 誤りの内容と修正方法の文。通知ブロックの本文にする
         example: に配列でない値が指定されています。行のデータを、行ごとのオブジェクトの配列で指定してください。
+  - name: MdmarkTableAddFeature
+    title: 行の追加の機能
+    container: src/table/mdmark-table.logic.ts
+    usecase: 表をカスタム要素で描く
+    role: 公開の型
+    summary: '`features.add`。`dist/index.d.ts` から公開する'
+    properties:
+      - name: enabled
+        type: boolean | undefined
+        description: '`false` で機能を除く'
+      - name: keyTitle
+        type: string | undefined
+        description: 行のキーの入力欄のラベル。あると「行追加」で入力行を開く
+      - name: validateKey
+        type: MdmarkTableValidateKey | undefined
+        description: 入力した行のキーの検査
+    refs:
+      - IF-793-1#request[features.add.keyTitle]
+      - IF-793-1#request[features.add.validateKey]
+  - name: MdmarkTableState
+    title: 表の状態
+    container: src/table/mdmark-table.logic.ts
+    usecase: 表をカスタム要素で描く
+    role: 公開の型
+    summary: '`state` と `mdmark-table-state` の `detail`。列を `columns[].key` で指し、列の幅を em で持つ。`dist/index.d.ts` から公開する'
+    properties:
+      - name: sort
+        type: '{ key: string; direction: "asc" | "desc" } | null | undefined'
+        description: 並べ替えている列と向き。`null` は並べ替えていない
+      - name: filters
+        type: 'Record<string, string[] | string | { from?: string; to?: string } | { values: string[]; match: "any" | "all" }> | undefined'
+        description: 列のキーごとの絞り込みの値（`select` は配列、`text` は文字列、`date` は `from`・`to`、配列の値の列は `values` と `match`）
+      - name: pinned
+        type: string[] | undefined
+        description: ピン止めしている列のキー
+      - name: hidden
+        type: string[] | undefined
+        description: 隠している列のキー
+      - name: order
+        type: string[] | undefined
+        description: 今の列の並び
+      - name: widths
+        type: Record<string, number> | undefined
+        description: 利用者が変えた列の幅（em）
+    refs:
+      - DATA-793-1#fields[state]
+      - IF-793-1#request[state]
+      - IF-793-1#response[mdmark-table-state.detail]
 constants:
   - name: TABLE_ELEMENT_FEATURES
     title: 受け付ける機能
     container: src/table/mdmark-table.logic.ts
     summary: '`features` のキーの一覧'
     value: '["sort", "pin", "filter", "resize", "count", "columns", "reorder", "add"]'
+  - name: EMPTY_ROW_KEY_MESSAGE
+    title: 空の行のキーの文言
+    container: src/table/mdmark-table.logic.ts
+    summary: 行のキーが空のときに入力欄の下に出す誤りの文言（`行のキーが空のため追加できませんでした。行のキーを入力してください。`）
+    refs:
+      - IF-793-1#constraints[行のキーの入力]
 functions:
   - name: checkTableSpec
     title: 指定を確認する
@@ -87,16 +150,17 @@ functions:
     summary: '`columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する。誤りが無ければ `undefined`'
     args:
       - name: spec
-        type: '{ columns: unknown; rows: unknown; features: unknown }'
+        type: '{ columns: unknown; rows: unknown; features: unknown; state: unknown }'
         required: true
         description: 要素に代入された値（`features` は未指定なら `undefined`）
     returns:
       type: TableSpecIssue | undefined
       description: 最初に見つけた誤り
     process: |-
-      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`render` は関数。先頭の列は `hidden` を `true` にしない
-      2. `rows` が配列。要素はオブジェクトで、`key` は文字列で行のデータの中で重ならず、`values` はオブジェクトで値は文字列・有限の数値・`null`
-      3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値
+      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`render` は関数。先頭の列は `hidden` を `true` にしない
+      2. `rows` が配列。要素はオブジェクトで、`key` は文字列で行のデータの中で重ならず、`values` はオブジェクトで値は文字列・有限の数値・`null`・文字列の配列。`editable` は省くか真偽値、`className` は省くか文字列、`cellClassNames` は省くか値が文字列のオブジェクト
+      3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数
+      3-2. `state` は `checkTableState` で確認する
       4. 合わない最初の指定の名前を `columns[1].title` の形式で `path` に入れ、内容と修正方法を `reason` に入れる
     unit_tests:
       - name: test_check_table_spec
@@ -147,6 +211,18 @@ functions:
         condition: '`rows[0].key` と `rows[1].key` が `R1`'
         mock: なし
         expected: '`path` が `rows[1].key`'
+      - name: test_check_table_spec_when_row_options
+        case: 正常
+        summary: 配列の値・行ごとの指定・行の追加の指定・状態を受け付ける
+        condition: '`values` に文字列の配列、`editable`・`className`・`cellClassNames`、`filter.match`、`features.add` に `keyTitle`・`validateKey`、`state` を持つ指定'
+        mock: なし
+        expected: '`undefined`'
+      - name: test_check_table_spec_when_row_options_invalid
+        case: 異常
+        summary: 行ごとの指定と行の追加の指定の型の誤りを返却する
+        condition: '`rows[1].editable` が文字列、`rows[0].values.tags` が数値の配列、`features.add.validateKey` が文字列の 3 通り'
+        mock: なし
+        expected: '`path` が `rows[1].editable`・`rows[0].values.tags`・`features.add.validateKey`'
     refs:
       - IF-793-1#exceptions
   - name: toTableOptions
@@ -165,8 +241,9 @@ functions:
       description: 表の部品の引数
     process: |-
       1. `kind` を `data` にし、`features` を種類 `data` の既定（`sort`・`pin`・`filter`・`resize`）に、`spec.features` の `enabled` が `false` でないキー（`add` を除く）を加え、`enabled` が `false` のキーを削除した並びにする。`pinned` の列があれば `pin`、`filter` の列があれば `filter`、`hidden` の列があれば `columns` を加える
-      2. `columns` を列名をエスケープした HTML、`columnKeys` を `columns[].key`、`rows` を `cellText` をエスケープした HTML、`rowKeys` を `rows[].key` にする
-      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` の列）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列）を列の位置で入れる。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める
+      2. `columns` を列名をエスケープした HTML、`columnKeys` を `columns[].key`、`rows` を `cellHtml` の HTML、`rowKeys` を `rows[].key` にする。値が文字列の配列の行を 1 つでも持つ列の位置を `arrayColumns` に入れる
+      2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
+      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` の列）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める
       4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
     unit_tests:
       - name: test_to_table_options
@@ -187,6 +264,12 @@ functions:
         condition: '`features` が `{ resize: { enabled: false } }`'
         mock: なし
         expected: '`features` が `resize` を持たない'
+      - name: test_to_table_options_when_row_options
+        case: 正常
+        summary: 配列の値・行ごとの指定を表の部品の引数にする
+        condition: '5 列目 `tags` が配列で `editable` も持つ、2 行目が `editable: false`、3 行目が `className: "is-withdrawn"`、4 行目が `cellClassNames: { owner: "is-dirty", gone: "x" }`'
+        mock: なし
+        expected: '`arrayColumns` が `[4]`、`editable` に `4` を含まず、`filters` の 4 列目が `{ column: 4, kind: "select", match: "any" }`、`lockedRows` が `[1]`、`rowClasses[2]` が `is-withdrawn`、`cellClasses` が `[{ row: 3, column: 2, className: "is-dirty" }]`'
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
@@ -214,8 +297,184 @@ functions:
         expected: '`佐藤`・`12.5`・空・空'
     refs:
       - IF-793-1#constraints[値の出し方]
+  - name: checkTableState
+    title: 表の状態を確認する
+    container: src/table/mdmark-table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`state` の構造を確認し、最初に見つけた誤りを返却する。無い列のキーは誤りにしない'
+    args:
+      - name: state
+        type: unknown
+        required: true
+        description: 要素に代入された `state`
+    returns:
+      type: TableSpecIssue | undefined
+      description: 最初に見つけた誤り。`undefined` は `state` が `undefined` か誤りが無い
+    process: |-
+      1. `undefined` なら誤り無し。オブジェクトでなければ `state` の誤り
+      2. `sort` は省くか `null` か `key` が文字列で `direction` が `asc`・`desc` のオブジェクト
+      3. `pinned`・`hidden`・`order` は省くか文字列の配列、`widths` は省くか値が正の有限の数のオブジェクト
+      4. `filters` は省くかオブジェクトで、値は文字列の配列・文字列・`from`・`to` が文字列のオブジェクト・`values` が文字列の配列で `match` が `any`・`all` のオブジェクトのどれか
+      5. 合わない最初の指定の名前を `state.sort.direction` の形式で `path` に入れる
+    unit_tests:
+      - name: test_check_table_state
+        case: 正常
+        summary: 全てのキーを持つ状態と無い列のキーは誤りにしない
+        condition: '`sort`・`filters`（3 種類と配列の値の列）・`pinned`（無い列のキー `gone` を含む）・`hidden`・`order`・`widths` を持つ状態'
+        mock: なし
+        expected: '`undefined`'
+      - name: test_check_table_state_when_invalid
+        case: 異常
+        summary: 向きと幅の誤りを入れたパスで返却する
+        condition: '`sort.direction` が `up` の状態と、`widths.title` が `0` の状態'
+        mock: なし
+        expected: '`path` が `state.sort.direction`・`state.widths.title`'
+    refs:
+      - DATA-793-1#fields[state]
+      - IF-793-1#exceptions
+  - name: toInternalState
+    title: 表の状態を操作の状態にする
+    container: src/table/mdmark-table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 公開の `MdmarkTableState` を、`restoreTableState` が受ける `TableState` にする。無い列のキー・絞り込みを持たない列の絞り込みを除く
+    args:
+      - name: options
+        type: '{ state: MdmarkTableState; columns: MdmarkTableColumn[]; emPx: number }'
+        required: true
+        description: 確認済みの状態・列の定義・1em の px
+    returns:
+      type: TableState
+      description: 省いたキーは列の定義の既定（`pinned`・`hidden` の列、`columns` の順）
+    process: |-
+      1. `sort` の `asc`・`desc` を `ascending`・`descending` にする
+      2. `widths` を `emPx` を掛けた px にする
+      3. `filters` は `select` の配列を `{ values }`、`text` を `{ text }`、`date` を `{ from, to }`、配列の値の列を `{ values, match }` にする
+      4. 無い列のキーと `filter` を持たない列の絞り込みを除き、`order` に無い列を末尾に `columns` の順で加える
+    unit_tests:
+      - name: test_to_internal_state
+        case: 正常
+        summary: 向き・幅・絞り込みを変換し、無い列のキーを除く
+        condition: '`sort` が `{ key: "updated", direction: "desc" }`、`widths` が `{ owner: 10 }`、`emPx` が `16`、`pinned` に `gone` を含む'
+        mock: なし
+        expected: '`sort` が `{ key: "updated", direction: "descending" }`、`widths` が `[{ key: "owner", width: 160 }]`、`pinned` に `gone` が無い'
+    refs:
+      - IF-793-1#constraints[表の状態]
+      - MOD-472-228#data_models[TableState]
+  - name: toPublicState
+    title: 操作の状態を表の状態にする
+    container: src/table/mdmark-table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`captureTableState` の `TableState` を、全てのキーを持つ `MdmarkTableState` にする'
+    args:
+      - name: options
+        type: '{ state: TableState; emPx: number }'
+        required: true
+        description: 記録した操作の状態と1em の px
+    returns:
+      type: Required<MdmarkTableState>
+      description: '`sort` は並べ替えていなければ `null`。`widths` は小数第 2 位で丸めた em'
+    unit_tests:
+      - name: test_to_public_state
+        case: 正常
+        summary: toInternalState と往復して同じ値になる
+        condition: '`test_to_internal_state` の結果を `emPx` `16` で戻す'
+        mock: なし
+        expected: 無い列のキーを除いた元の状態と同じキーと値で、`order` に全ての列がある
+    refs:
+      - IF-793-1#response[mdmark-table-state.detail]
+  - name: checkNewRowKey
+    title: 追加する行のキーを検査する
+    container: src/table/mdmark-table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 空のキー・`rows` にあるキー・`validateKey` の順に検査し、誤りの文言か `null` を返却する
+    args:
+      - name: options
+        type: '{ key: string; values: Record<string, string>; rows: MdmarkTableRow[]; validateKey?: MdmarkTableValidateKey }'
+        required: true
+        description: 入力した行のキーと値・今の行のデータ・利用側の検査
+    returns:
+      type: string | null
+      description: 誤りの文言
+    process: |-
+      1. `key` が空の文字なら `EMPTY_ROW_KEY_MESSAGE` を返却する
+      2. `rows` に同じ `key` があれば `行のキー {key} は既にあるため追加できませんでした。別のキーを入力してください。`（`{key}` は入力した文字のまま）を返却する
+      3. `validateKey` があれば呼び、返却した文字列か `null` を返却する。例外はそのまま投げる（呼ぶ側が確定せずに `console.error` に出す）
+    unit_tests:
+      - name: test_check_new_row_key
+        case: 正常
+        summary: 誤りが無ければ null
+        condition: '`key` が `T-6`、`rows` に `T-1`〜`T-5`、`validateKey` は `T-` で始まるとき `null`'
+        mock: なし
+        expected: '`null`'
+      - name: test_check_new_row_key_when_invalid
+        case: 異常
+        summary: 空・既にある・検査の誤りの文言を順に返却する
+        condition: '`key` が `""`・`T-3`・`X-1`'
+        mock: なし
+        expected: '`行のキーが空のため追加できませんでした。行のキーを入力してください。`・`行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。`・`T- で始めてください。`'
+    refs:
+      - IF-793-1#constraints[行のキーの入力]
+  - name: cellHtml
+    title: セルの HTML にする
+    container: src/table/mdmark-table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 文字列の配列は値ごとの `span.mdmark-cell-chip`（文字はエスケープ）を並べた HTML、それ以外は `cellText` をエスケープした HTML を返却する。空の配列は空の文字
+    args:
+      - name: value
+        type: MdmarkTableValue | string[] | undefined
+        required: true
+        description: 行の値
+    returns:
+      type: string
+      description: セルの HTML
+    unit_tests:
+      - name: test_cell_html
+        case: 正常
+        summary: 配列はチップ、文字はエスケープする
+        condition: '`["設計", "<b>"]`・`[]`・`"<i>"`・`3`'
+        mock: なし
+        expected: '`<span class="mdmark-cell-chip">設計</span><span class="mdmark-cell-chip">&lt;b&gt;</span>`・`""`・`&lt;i&gt;`・`3`'
+    refs:
+      - IF-793-1#constraints[配列の値の列]
+      - CMP-472-61#notes[配列の値のチップ]
 tags:
   - name: topic:表
     main: true
   - name: topic:api
   - name: action:確認
+function_types:
+  - name: MdmarkTableValidateKey
+    title: 行のキーの検査
+    container: src/table/mdmark-table.logic.ts
+    usecase: 表をカスタム要素で描く
+    summary: 入力した行のキーと入力欄の値を受け、誤りの文言か `null` を返却する。`dist/index.d.ts` から公開する
+    args:
+      - name: key
+        type: string
+        required: true
+        description: 入力した行のキー
+      - name: values
+        type: Record<string, string>
+        required: true
+        description: '`columns[].key` をキーにした入力欄の文字'
+    returns:
+      type: string | null
+      description: 誤りの文言。`null` で確定する
+    refs:
+      - IF-793-1#request[features.add.validateKey]
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MdmarkTableAddFeature` | add・機能・features | `MdmarkTableFeatures` の値 `{ enabled?: boolean }` | 既存を広げる。`features.add` の値の型だけを `enabled` に `keyTitle`・`validateKey` を加えた型にする |
+    | `MdmarkTableValidateKey` | validate・検査・関数の型 | `MdmarkTableColumn` の `render` | 別に新規作成する。引数と戻り値が違う |
+    | `MdmarkTableState` | 状態・state | `TableState`（`table.interact.ts`） | 別に新規作成する。公開の型は列の幅を em、向きを `asc`・`desc`、絞り込みを種類ごとの値で持ち、`TableState`（px・`ascending`・`FilterValue`）と表現が違う。`TableState` はそのまま使用し、変換だけを新規作成する |
+    | `toInternalState`・`toPublicState` | 状態・変換・capture・restore | `captureTableState`・`restoreTableState` | 既存を使用する（記録と適用はこの 2 つ）。公開の型との変換だけを新規作成する |
+    | `checkTableState` | 確認・check・state | `checkTableSpec` | 既存を広げる。`checkTableSpec` の手順 3-2 から呼ぶ。`state` の確認の手順が長いため関数を分ける |
+    | `checkNewRowKey`・`EMPTY_ROW_KEY_MESSAGE` | 行のキー・重なる・検査 | `checkTableSpec` の `rows[].key` の重なりの確認 | 別に新規作成する。`checkTableSpec` は指定の誤りを通知ブロックにする確認で、利用者の入力へ画面の文言を返却する検査と意味が違う |
+    | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |
