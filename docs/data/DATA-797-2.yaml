@@ -50,6 +50,11 @@ fields:
     type: bool
     description: '`true` のとき、吹き出しに「削除」を出し、押されたコメントを削除のイベントで通知する。省くと `false`（`remove` を持たないときと同じ）'
     example: 'true'
+  - key: externalForm
+    title: アプリの入力欄
+    type: bool
+    description: '`true` のとき、本文を選んでコメントのボタンを押しても要素の入力欄を開かず、選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を選んだ箇所のイベントで通知する。コメントの本文はアプリが自分の入力欄で受け、保存した後に `comments` を指定し直す。マーカーと吹き出しは `false` のときと同じ。省くと `false`'
+    example: 'true'
 lifecycle:
   - key: （全体）
     growth: コメントのカスタム要素 1 つに 1 件
@@ -66,3 +71,4 @@ usage:
       - comments[]
       - editable
       - removable
+      - externalForm
