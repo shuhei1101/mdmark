@@ -1328,3 +1328,42 @@ export const InputCells: Story = {
       '[{"column":0,"width":120},{"column":1,"width":120},{"column":2,"width":190},{"column":3,"width":96}]',
   },
 };
+
+export const NarrowHidden: Story = {
+  name: "NarrowHidden",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","columns"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["列の幅を広げる","進行中","佐藤","2026-11-20"],["狭い幅で列を隠す","未着手","鈴木","2026-11-28"]]',
+    narrowHide: '[{"column":2,"maxWidth":767},{"column":3,"maxWidth":767}]',
+    narrowHidden: "[2,3]",
+  },
+};
+
+export const NarrowHiddenSettingsOpen: Story = {
+  name: "NarrowHiddenSettingsOpen",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","columns"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["列の幅を広げる","進行中","佐藤","2026-11-20"],["狭い幅で列を隠す","未着手","鈴木","2026-11-28"]]',
+    narrowHide: '[{"column":2,"maxWidth":767},{"column":3,"maxWidth":767}]',
+    narrowHidden: "[2,3]",
+    openColumns: "true",
+  },
+};
+
+export const CellsTop: Story = {
+  name: "CellsTop",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日"]',
+    rows: '[["列の幅を広げる","進行中","佐藤","2026-11-20"],["管理画面の台本の一覧を表のカスタム要素へ置き換え、狭い幅では今の工程・文字数・更新日時の列を隠し、操作の列を並べ替えないようにする","未着手","鈴木","2026-11-28"]]',
+    valignTop: "[0,1,2,3]",
+  },
+};

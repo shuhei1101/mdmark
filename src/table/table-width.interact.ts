@@ -245,6 +245,10 @@ const measuredRows = (
     )
     .slice(0, MEASURE_ROWS);
 
+/** 列を表示しているか（`hidden` でなく、狭い幅で隠していない） */
+const isShownHead = (head: HTMLTableCellElement): boolean =>
+  !head.hidden && !head.classList.contains("is-narrow-hidden");
+
 /** 表示している列ごとに、最も長い行の幅と最も長い半角の単語の幅と見出しの中身が収まる幅を測って返却する */
 export const measureColumns = (
   table: HTMLTableElement,
@@ -253,7 +257,7 @@ export const measureColumns = (
   const rows = measuredRows(table, headCells.length);
   // 計測用の要素を配置する前に、行の分け方と余白・罫線・文字の大きさを全て取得する
   const columns = headCells.flatMap((head, column) => {
-    if (head.hidden) {
+    if (!isShownHead(head)) {
       return [];
     }
     const cells = rows.flatMap((row) => {
@@ -370,7 +374,7 @@ export const attachAutoColumnWidths = (
   /** 表示している列の測った値を返却する。まだ測っていない列があれば測る */
   const shownMeasures = (): ColumnMeasure[] => {
     const shown = headCells.flatMap((head, column) =>
-      head.hidden ? [] : [column],
+      isShownHead(head) ? [column] : [],
     );
     if (shown.some((column) => !measures.has(column))) {
       for (const measure of measureColumns(table, headCells)) {
@@ -443,7 +447,7 @@ export const attachAutoColumnWidths = (
   /** 表の幅を、表示している列の幅（つまみで変えた列はその幅）の合計にする */
   const writeTotal = (): void => {
     const total = headCells.reduce((sum, head, column) => {
-      if (head.hidden) {
+      if (!isShownHead(head)) {
         return sum;
       }
       return (
@@ -556,7 +560,7 @@ export const attachAutoColumnWidths = (
     });
     headCells.forEach((head, column) => {
       const width = assigned.get(column);
-      if (head.hidden) {
+      if (!isShownHead(head)) {
         return;
       }
       if (head.classList.contains("is-resized") || width === undefined) {
