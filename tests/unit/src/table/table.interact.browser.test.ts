@@ -3508,3 +3508,147 @@ test("test_capture_table_state_when_array_column", async () => {
       ?.getAttribute("aria-pressed"),
   ).toBe("true");
 });
+
+/** 担当と更新日を 767px 以下で隠す 4 列の表を、幅 800px の `narrowTarget` の中で付ける */
+async function narrowTable(
+  options: { onStateChange?: () => void } = {},
+): Promise<{ root: HTMLElement; wrapper: HTMLElement; target: HTMLElement }> {
+  addStyles();
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables } = await loadTables();
+  const tableOptions = {
+    kind: "data" as const,
+    features: ["sort", "pin", "filter", "columns"],
+    columns: ["タイトル", "状態", "担当", "更新日"],
+    columnKeys: ["title", "state", "owner", "updated"],
+    rows: [
+      ["列の幅を広げる", "進行中", "佐藤", "2026-11-20"],
+      ["狭い幅で列を隠す", "未着手", "鈴木", "2026-11-28"],
+    ],
+    narrowHide: [
+      { column: 2, maxWidth: 767 },
+      { column: 3, maxWidth: 767 },
+    ],
+  };
+  const root = createRootFromHtml(
+    renderTable({
+      ...tableOptions,
+      body: renderPlainTable(tableOptions as Parameters<typeof renderTable>[0]),
+    } as Parameters<typeof renderTable>[0]),
+  );
+  setRootWidth(root, 800);
+  detachers.push(attachTables(root, { ...options, narrowTarget: root }));
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  await nextFrames();
+  return { root, wrapper, target: root };
+}
+
+/** 列の位置の見出し・本文のセル */
+function cellsOfColumn(root: HTMLElement, column: number): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      `.mdmark-table table :is(th, td)[data-col="${column}"]`,
+    ),
+  ];
+}
+
+// 要素の幅がしきい値以下の間だけ列を隠し、状態の通知をしない（正常系）
+test("test_attach_tables_when_narrow_hidden", async () => {
+  // 準備
+  const { captureTableState } = await loadTables();
+  const onStateChange = vi.fn();
+  const { root, wrapper } = await narrowTable({ onStateChange });
+  const narrowed = (column: number) =>
+    cellsOfColumn(root, column).every((cell) =>
+      cell.classList.contains("is-narrow-hidden"),
+    );
+  // 検証: 800px では隠さない
+  for (const column of [2, 3]) {
+    expect(cellsOfColumn(root, column).length).toBeGreaterThan(0);
+    expect(
+      cellsOfColumn(root, column).some((cell) =>
+        cell.classList.contains("is-narrow-hidden"),
+      ),
+    ).toBe(false);
+  }
+  // 実行: 390px にしてテーブル設定を開く
+  setRootWidth(root, 390);
+  await vi.waitFor(() => {
+    expect(narrowed(2) && narrowed(3)).toBe(true);
+  });
+  chooseMenuItem(root, "settings");
+  // 検証: 390px
+  const table = root.querySelector<HTMLTableElement>(".mdmark-table table");
+  const scroller = root.querySelector<HTMLElement>(".mdmark-table-scroll");
+  await vi.waitFor(() => {
+    expect(table?.offsetWidth ?? 0).toBeLessThanOrEqual(
+      scroller?.clientWidth ?? 0,
+    );
+  });
+  const eye = (column: number) =>
+    findButton(
+      root,
+      `.mdmark-table-settings-item[data-column="${column}"] button.mdmark-table-settings-eye`,
+    );
+  expect(eye(2).disabled).toBe(true);
+  expect(eye(2).getAttribute("aria-label")).toBe(
+    "「担当」は幅が狭いため隠れています",
+  );
+  expect(eye(3).disabled).toBe(true);
+  expect(
+    root.querySelector(".mdmark-table-settings-note")?.textContent,
+  ).toContain("幅が狭いため隠れている列は、表示を切り替えられません");
+  // 実行: 800px に戻す
+  setRootWidth(root, 800);
+  await vi.waitFor(() => {
+    expect(
+      root.querySelectorAll(".mdmark-table table .is-narrow-hidden"),
+    ).toHaveLength(0);
+  });
+  // 検証: 800px に戻した後
+  expect(eye(2).disabled).toBe(false);
+  expect(eye(3).disabled).toBe(false);
+  expect(onStateChange).not.toHaveBeenCalled();
+  expect(captureTableState(wrapper).hidden).toEqual([]);
+});
+
+// 利用者が隠した列は幅を戻しても隠したままにする（正常系）
+test("test_attach_tables_when_narrow_hidden_with_user_hidden", async () => {
+  // 準備
+  const { root } = await narrowTable();
+  const badge = () =>
+    root.querySelector<HTMLElement>(".mdmark-table-tool-badge")?.textContent;
+  // 実行: 担当を目のアイコンで隠してから 390px にする
+  chooseMenuItem(root, "settings");
+  clickEye(root, 2);
+  setRootWidth(root, 390);
+  await vi.waitFor(() => {
+    expect(
+      cellsOfColumn(root, 3).every((cell) =>
+        cell.classList.contains("is-narrow-hidden"),
+      ),
+    ).toBe(true);
+  });
+  // 検証: 390px の間も隠した列の数は 1
+  expect(badge()).toBe("1");
+  // 実行: 800px に戻す
+  setRootWidth(root, 800);
+  await vi.waitFor(() => {
+    expect(
+      root.querySelectorAll(".mdmark-table table .is-narrow-hidden"),
+    ).toHaveLength(0);
+  });
+  // 検証
+  for (const cell of cellsOfColumn(root, 2)) {
+    expect(cell.hidden).toBe(true);
+  }
+  for (const cell of cellsOfColumn(root, 3)) {
+    expect(cell.hidden).toBe(false);
+  }
+  expect(badge()).toBe("1");
+});

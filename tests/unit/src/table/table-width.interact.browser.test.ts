@@ -1063,3 +1063,23 @@ test("test_attach_auto_column_widths_when_boundary_width", async () => {
   expect(onDecided).toHaveBeenCalledTimes(4);
   expect(onApply).toHaveBeenCalledTimes(4);
 });
+
+// 狭い幅で隠した列を測らない（正常系）
+test("test_measure_columns_when_narrow_hidden", async () => {
+  // 準備
+  addStyles();
+  const { measureColumns } = await loadTableWidth();
+  const { root } = createRoot(
+    ["| 一 | 二 | 三 |", "| --- | --- | --- |", "| a | b | c |", ""].join(
+      "\n",
+    ),
+  );
+  const { table, headCells } = tableParts(root);
+  for (const row of table.rows) {
+    row.cells[1]?.classList.add("is-narrow-hidden");
+  }
+  // 実行
+  const columns = measureColumns(table, headCells);
+  // 検証
+  expect(columns.map((column) => column.column)).toEqual([0, 2]);
+});

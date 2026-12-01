@@ -6,6 +6,7 @@ import {
   innerHtml,
   outerHtml,
   plainText,
+  startTags,
 } from "../../helpers/html.ts";
 
 /** 表の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -1646,4 +1647,113 @@ test("test_render_filter_match", async () => {
   );
   expect(findTag(html, 'data-match="all"')).toContain('aria-pressed="true"');
   expect(findTag(html, 'data-match="any"')).toContain('aria-pressed="false"');
+});
+
+// 狭い幅で隠す列と上揃えの列を属性と class にする（正常系）
+test("test_render_table_when_column_display_options", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const columns = ["タイトル", "状態", "担当", "更新日"];
+  const narrow = {
+    kind: "data",
+    features: ["sort", "pin", "filter", "columns"],
+    columns,
+    rows: [
+      ["列の幅を広げる", "進行中", "佐藤", "2026-11-20"],
+      ["狭い幅で列を隠す", "未着手", "鈴木", "2026-11-28"],
+    ],
+    narrowHide: [
+      { column: 2, maxWidth: 767 },
+      { column: 3, maxWidth: 767 },
+    ],
+    narrowHidden: [2, 3],
+  } as unknown as TableOptions;
+  const top = {
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns,
+    rows: [
+      ["列の幅を広げる", "進行中", "佐藤", "2026-11-20"],
+      [
+        "管理画面の台本の一覧を表のカスタム要素へ置き換え、狭い幅では今の工程・文字数・更新日時の列を隠し、操作の列を並べ替えないようにする",
+        "未着手",
+        "鈴木",
+        "2026-11-28",
+      ],
+    ],
+    valignTop: [0, 1, 2, 3],
+  } as unknown as TableOptions;
+  // 実行
+  const narrowHtml = renderTable(narrow);
+  const topHtml = renderTable(top);
+  // 検証
+  expect(findTag(narrowHtml, 'class="mdmark-table"')).toContain(
+    'data-narrow-hide="2:767 3:767"',
+  );
+  const narrowCells = startTags(narrowHtml).filter(
+    (tag) => /^<t[hd]\b/.test(tag) && tag.includes("is-narrow-hidden"),
+  );
+  expect(narrowCells).toHaveLength(6);
+  for (const cell of narrowCells) {
+    expect(cell).not.toMatch(/\shidden\b/);
+  }
+  expect(findTag(narrowHtml, 'class="mdmark-table-menu"')).not.toContain(
+    "非表示",
+  );
+  expect(findTag(topHtml, 'class="mdmark-table"')).toContain(
+    'data-valign-top="0 1 2 3"',
+  );
+  const cells = startTags(topHtml).filter((tag) => /^<t[hd]\b/.test(tag));
+  const bodyCells = cells.filter((tag) => tag.startsWith("<td"));
+  expect(bodyCells).toHaveLength(8);
+  for (const cell of bodyCells) {
+    expect(cell).toContain("mdmark-cell-top");
+  }
+  for (const cell of cells.filter((tag) => tag.startsWith("<th"))) {
+    expect(cell).not.toContain("mdmark-cell-top");
+  }
+});
+
+// 狭い幅で隠した列の目のアイコンを押せなくし、案内を加える（正常系）
+test("test_render_table_settings_when_narrow_hidden", async () => {
+  // 準備
+  const { renderTableSettings } = await loadTable();
+  const options = {
+    id: "t1",
+    columns: ["タイトル", "状態", "担当", "更新日"],
+    order: [0, 1, 2, 3],
+    hidden: [],
+    features: ["columns"],
+    groups: [undefined, undefined, undefined, undefined],
+    pinned: 0,
+  } as unknown as Parameters<typeof renderTableSettings>[0];
+  // 実行
+  const html = renderTableSettings({
+    ...options,
+    narrowHidden: [2, 3],
+  } as Parameters<typeof renderTableSettings>[0]);
+  const plain = renderTableSettings(options);
+  // 検証
+  const items = findTags(html, "mdmark-table-settings-item");
+  expect(items.map((tag) => /data-column="(\d+)"/.exec(tag)?.[1])).toEqual([
+    "0",
+    "1",
+    "2",
+    "3",
+  ]);
+  const eyes = findTags(html, "mdmark-table-settings-eye");
+  expect(eyes[1]).not.toMatch(/\sdisabled\b/);
+  expect(eyes[1]).toContain('aria-label="「状態」を隠す"');
+  expect(eyes[2]).toMatch(/\sdisabled\b/);
+  expect(eyes[2]).toContain('aria-label="「担当」は幅が狭いため隠れています"');
+  expect(eyes[3]).toMatch(/\sdisabled\b/);
+  expect(eyes[3]).toContain(
+    'aria-label="「更新日」は幅が狭いため隠れています"',
+  );
+  const note = plainText(outerHtml(html, "mdmark-table-settings-note"));
+  expect(note).toContain("先頭の列は隠せません");
+  expect(note).toContain("幅が狭いため隠れている列は、表示を切り替えられません");
+  expect(
+    plainText(outerHtml(plain, "mdmark-table-settings-note")),
+  ).not.toContain("幅が狭いため隠れている列");
 });
