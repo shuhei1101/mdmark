@@ -67,7 +67,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-01T13:49:52.268035+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:20:24.948217+00:00'
   - process: 画面設計
     status: skipped
     reason: '判定フローチャート『画面設計要否』: 変更はライブラリの部品（表・コメントの入力欄とボタン）に閉じ、部品設計（CMP-472-61・CMP-472-14・CMP-472-16）で扱うため'
