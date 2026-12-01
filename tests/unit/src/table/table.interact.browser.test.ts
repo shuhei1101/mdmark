@@ -3720,3 +3720,69 @@ test("test_restore_table_state_when_narrow_hidden", async () => {
     8,
   );
 });
+
+// 狭い幅で隠す列が変わると、表示している列の幅を今の見える幅で決め直す（正常系）
+test("test_attach_tables_when_narrow_hidden_redistributes", async () => {
+  // 準備: 表を描く要素は幅 900px のまま、幅を測る要素（narrowTarget）だけを別に持つ。長文の列（最小の幅 10em）のタイトルは中身の幅が見える幅より広い
+  addStyles();
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables } = await loadTables();
+  const words = "幅を 広げて 並べる 列の 名前の 欄に 入れる 長い 文字 ".repeat(
+    3,
+  );
+  const tableOptions = {
+    kind: "data" as const,
+    features: ["sort", "pin", "filter", "columns"],
+    columns: ["タイトル", "状態", "担当", "更新日"],
+    columnKeys: ["title", "state", "owner", "updated"],
+    rows: [
+      [words, "進行中", "佐藤", "2026-11-20"],
+      [words, "未着手", "鈴木", "2026-11-28"],
+    ],
+    long: [0],
+    narrowHide: [
+      { column: 2, maxWidth: 767 },
+      { column: 3, maxWidth: 767 },
+    ],
+  };
+  const root = createRootFromHtml(
+    renderTable({
+      ...tableOptions,
+      body: renderPlainTable(tableOptions as Parameters<typeof renderTable>[0]),
+    } as Parameters<typeof renderTable>[0]),
+  );
+  setRootWidth(root, 900);
+  const target = document.createElement("div");
+  target.style.width = "900px";
+  document.body.append(target);
+  detachers.push(() => target.remove());
+  detachers.push(
+    attachTables(root, { narrowTarget: target, longColumnMin: 10 }),
+  );
+  const table = root.querySelector<HTMLTableElement>(".mdmark-table table");
+  const scroller = root.querySelector<HTMLElement>(".mdmark-table-scroll");
+  if (!table || !scroller) {
+    throw new Error("表が無い");
+  }
+  await vi.waitFor(() => {
+    expect(table.hasAttribute("data-auto-width")).toBe(true);
+  });
+  const wideTitle = table.querySelector<HTMLElement>("thead th")?.offsetWidth;
+  // 実行: 幅を測る要素だけを 600px（しきい値の 767px 以下）にする（表の見える幅は変わらない）
+  target.style.width = "600px";
+  await vi.waitFor(() => {
+    expect(
+      cellsOfColumn(root, 2).every((cell) =>
+        cell.classList.contains("is-narrow-hidden"),
+      ),
+    ).toBe(true);
+  });
+  await nextFrames();
+  // 検証: 隠した 2 列の空いた幅をタイトルの列が使い、表は見える幅に収まる
+  expect(
+    table.querySelector<HTMLElement>("thead th")?.offsetWidth ?? 0,
+  ).toBeGreaterThan(wideTitle ?? 0);
+  expect(table.offsetWidth).toBeLessThanOrEqual(scroller.clientWidth);
+});

@@ -1081,3 +1081,36 @@ test("test_measure_columns_when_narrow_hidden", async () => {
   // 検証
   expect(columns.map((column) => column.column)).toEqual([0, 2]);
 });
+
+// 隠す列が変わった後に redistribute を呼ぶと、今の見える幅で列の幅を決め直す（正常系）
+test("test_attach_auto_column_widths_when_redistributed", async () => {
+  // 準備: 幅 1280px で長文の列（説明）を広く取って決める
+  addStyles();
+  const { attachAutoColumnWidths } = await loadTableWidth();
+  const { root } = createRoot(CONTENT_TABLE);
+  setRootWidth(root, 1280);
+  const { wrapper, table, scroller, headCells } = tableParts(root);
+  const handle = attachAutoColumnWidths(table, {
+    wrapper,
+    scroller,
+    headCells,
+    longColumnMin: 45,
+  });
+  detachers.push(handle.detach);
+  await vi.waitFor(() => {
+    expect(table.hasAttribute("data-auto-width")).toBe(true);
+  });
+  // 実行: 説明の列を狭い幅で隠し、見える幅を狭めて、ResizeObserver の通知の前に redistribute を呼ぶ
+  for (const row of table.rows) {
+    row.cells[5]?.classList.add("is-narrow-hidden");
+  }
+  setRootWidth(root, 700);
+  handle.redistribute();
+  // 検証: 表の幅の合計が見える幅から枠線と列の数の 1px を引いた幅以下
+  const tableWidth = Number.parseFloat(
+    table.style.getPropertyValue("--mdmark-auto-table-width"),
+  );
+  expect(tableWidth).toBeLessThanOrEqual(
+    scroller.clientWidth - (table.offsetWidth - table.clientWidth) - 5,
+  );
+});

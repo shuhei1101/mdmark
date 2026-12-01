@@ -1762,3 +1762,34 @@ test("test_render_table_settings_when_narrow_hidden", async () => {
     plainText(outerHtml(plain, "mdmark-table-settings-note")),
   ).not.toContain("幅が狭いため隠れている列");
 });
+
+// 上揃えの列の本文の td だけに mdmark-cell-top を付ける（正常系）
+test("test_render_plain_table_when_valign_top", async () => {
+  // 準備
+  const { renderPlainTable } = await loadTable();
+  // 実行
+  const html = renderPlainTable({
+    kind: "data",
+    features: ["sort"],
+    columns: ["タイトル", "状態", "担当"],
+    rows: [
+      ["設計", "未着手", "佐藤"],
+      ["実装", "進行中", "鈴木"],
+    ],
+    valignTop: [0, 2],
+  } as unknown as TableOptions);
+  // 検証
+  const tds = startTags(html).filter((tag) => tag.startsWith("<td"));
+  expect(tds).toHaveLength(6);
+  expect(tds.map((tag) => tag.includes("mdmark-cell-top"))).toEqual([
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+  ]);
+  for (const tag of startTags(html).filter((tag) => tag.startsWith("<th"))) {
+    expect(tag).not.toContain("mdmark-cell-top");
+  }
+});
