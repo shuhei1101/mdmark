@@ -9573,11 +9573,12 @@
     }
 
     /* 幅を記載した画像: 元の幅より大きくても指定の幅で出し、縦横の比が分かったら高さの上限に収まる幅まで縮める */
-    .mdmark-image[data-fixed-width] img {
+    .mdmark-image[data-fixed-width] :is(img, .mdmark-image-open) {
       width: 100%;
     }
 
-    .mdmark-image[data-fixed-width][style*="--mdmark-media-ratio"] img {
+    .mdmark-image[data-fixed-width][style*="--mdmark-media-ratio"]
+      :is(img, .mdmark-image-open) {
       width: min(
         100%,
         calc(var(--mdmark-media-max-height, 80dvh) * var(--mdmark-media-ratio))
@@ -9622,11 +9623,12 @@
       clear: both;
     }
 
-    /* 画像を包む拡大のボタン: 枠を持たず、外観は画像のまま */
+    /* 画像を包む拡大のボタン: 枠を持たず、外観は画像のまま。縮んだ画像の幅に合わせ、拡大のアイコンを画像の右上に付ける */
     .mdmark-image-open {
       position: relative;
       display: block;
-      width: 100%;
+      width: fit-content;
+      max-width: 100%;
       padding: 0;
       border: 0;
       border-radius: var(--mdmark-radius);
