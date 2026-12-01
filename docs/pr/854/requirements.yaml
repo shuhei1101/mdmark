@@ -22,7 +22,7 @@ use_cases:
 docs:
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
-    change: 列の定義の `addInput` と、`false` の列が行の追加の入力行で空のセルになり `mdmark-row-add` の値に含まれないことを追加する
+    change: 列の定義の `addInput` と、`false` の列は行の追加の入力行に欄（列名のラベルと入力欄）を配置せず `mdmark-row-add` の値に含まれないことを追加する
     status: done
     updated_by: planner
     updated_at: '2026-12-01T14:37:31.108630+00:00'
