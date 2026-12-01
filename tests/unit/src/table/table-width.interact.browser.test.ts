@@ -743,6 +743,53 @@ test("test_attach_auto_column_widths_when_pin_hidden", async () => {
   expectHeadToolsFit(headCells);
 });
 
+// ピン止めのボタンを含む見出しの幅では収まらず、ボタンを除けば収まる表は、ボタンを除いた幅で収めてボタンを隠す（正常系）
+test("test_attach_auto_column_widths_when_fits_without_pin", async () => {
+  // 準備
+  addStyles();
+  const { attachAutoColumnWidths, measureColumns } = await loadTableWidth();
+  const { root } = createRoot(plainTable(3));
+  const { wrapper, table, scroller, headCells } = tableParts(root);
+  insertHeadTools(headCells);
+  showPins(root);
+  const measures = measureColumns(table, headCells);
+  const sum = (values: number[]): number =>
+    values.reduce((total, value) => total + value, 0);
+  const withPin = sum(
+    measures.map((measure) => Math.max(measure.head, measure.longest)),
+  );
+  const bare = sum(measures.map((measure) => measure.longest));
+  // 包む要素の幅が、表の左右の枠線と列の数の 1px を足した 2 つの合計の間になる幅
+  const probeWidth = 1000;
+  setRootWidth(root, probeWidth);
+  const outside = probeWidth - scroller.clientWidth;
+  setRootWidth(
+    root,
+    Math.floor((withPin + bare) / 2) + measures.length + 2 + outside,
+  );
+  // 実行
+  const handle = attachAutoColumnWidths(table, {
+    wrapper,
+    scroller,
+    headCells,
+    longColumnMin: 45,
+  });
+  detachers.push(handle.detach);
+  await vi.waitFor(() => {
+    expect(table.hasAttribute("data-auto-width")).toBe(true);
+  });
+  await nextFrames();
+  // 検証
+  expect(table.getBoundingClientRect().width).toBeLessThanOrEqual(
+    scroller.clientWidth + 1,
+  );
+  expect(
+    [...root.querySelectorAll<HTMLElement>(".mdmark-pin")].every(
+      (pin) => pin.hidden,
+    ),
+  ).toBe(true);
+});
+
 // 描いたときの 1 回の決定で、計測用の要素の配置と幅の取得を交互にしない（正常系）
 test("test_attach_auto_column_widths_when_batched", async () => {
   // 準備
@@ -952,8 +999,15 @@ test("test_measure_columns_when_pin_hidden", async () => {
   const shownHeads = measureColumns(shownParts.table, shownParts.headCells).map(
     (column) => column.head,
   );
+  const bareHeads = measureColumns(
+    hiddenParts.table,
+    hiddenParts.headCells,
+  ).map((column) => column.headBare);
   // 検証
   expect(hiddenHeads).toEqual(shownHeads);
+  bareHeads.forEach((bare, index) => {
+    expect(bare).toBeLessThan(hiddenHeads[index] ?? 0);
+  });
   expect(
     [...hiddenRoot.querySelectorAll<HTMLElement>(".mdmark-pin")].every(
       (pin) => pin.hidden,
