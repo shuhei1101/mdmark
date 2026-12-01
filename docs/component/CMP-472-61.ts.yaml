@@ -1915,7 +1915,7 @@ args:
     type: array
     required: false
     default: '[]'
-    description: 狭い幅で隠す列（`{ column, maxWidth }`。`maxWidth` は px の整数）。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。`mount` は表を囲む要素の幅（`ResizeObserver`）が `maxWidth` 以下の列を `narrowHidden` にする。先頭の列（0）は含まない
+    description: '狭い幅で隠す列（`{ column, maxWidth }`。`maxWidth` は px の整数）。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。`mount` は描く先の要素（`<mdmark-table>` はその要素自身）の `ResizeObserver` の `contentRect.width` が `maxWidth` 以下の列を `narrowHidden` にする。表の中身で幅が変わる表を囲む `div` は測らない。測れるように `<mdmark-table>` は `display: block` にする（`src/index.css`）。先頭の列（0）は含まない'
   - name: narrowHidden
     type: array
     required: false
