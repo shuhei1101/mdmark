@@ -78,7 +78,7 @@ functions:
         summary: renderCard と selected を指定するとカードの中身を差し替え、選択中を示す
         condition: '`hooks` に `keys`・`renderCard`（`div.app-card` の中に `button.app-star` を返却する）・`selected` `T2`・`onItemClick` を指定し、`T1` のカードの `app-star` を押す'
         mock: なし（ブラウザ）
-        expected: 全てのカードが `div.app-card` を持ち、`T2` のカードが `aria-selected="true"`。`app-star` を押しても `onItemClick` は呼ばれない
+        expected: 全てのカードが `div.app-card` を持ち、`T2` のカードが `aria-current="true"`。`app-star` を押しても `onItemClick` は呼ばれない
     refs:
       - IF-472-30#constraints[描くビュー]
       - CMP-472-25#
@@ -175,7 +175,7 @@ functions:
     container: src/views/index.ts
     kind: 関数
     scope: public
-    summary: 描いたビューのカードと表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く
+    summary: 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にし、ほかを取り除く
     args:
       - name: el
         type: HTMLElement
@@ -188,14 +188,14 @@ functions:
     returns:
       type: void
       description: '-'
-    side_effects: カードの `li` と表形式の `tr` の `aria-selected` を書き換える。表示しているビュー・並べ替え・絞り込み・フォーカスは変えない
+    side_effects: カードの `li` の `aria-current` と表形式の `tr` の `aria-selected` を書き換える。表示しているビュー・並べ替え・絞り込み・フォーカスは変えない
     unit_tests:
       - name: test_select_view_item
         case: 正常
         summary: 描き直さずに選択中を移す
         condition: '`selected` を `T2` で描いて表形式に切り替え、状態で絞り込み、`T3` の行にフォーカスしてから `selectViewItem(el, "T3")` を呼ぶ'
         mock: なし（ブラウザ）
-        expected: '`T3` のカードと行だけが `aria-selected="true"`。表形式が出たままで、絞り込みとフォーカスが残り、`div.mdmark` の要素が呼ぶ前と同じ'
+        expected: '`T3` のカードだけが `aria-current="true"`、行だけが `aria-selected="true"`。表形式が出たままで、絞り込みとフォーカスが残り、`div.mdmark` の要素が呼ぶ前と同じ'
     refs:
       - IF-797-1#constraints[選択中の項目]
 lead: 'ビューの部品のモジュールのエントリーポイントを受け持ち、ビューの描き方を変えるときに参照する。'

@@ -212,7 +212,7 @@ states:
     notes:
       定義: カードの中身はモック `docs/mock/components/mdmark-view/` の「カードの中身を差し替える・選択中の項目」のアプリの関数と同じ中身を、ストーリーが `div.mdmark-view-card-body` に入れる
   - name: BoardSelected
-    description: ボードで `T2` の項目が選択中。`T2` のカードだけが `aria-selected="true"` で、枠線の全体が出ている
+    description: ボードで `T2` の項目が選択中。`T2` のカードだけが `aria-current="true"` で、枠線の全体が出ている
     args:
       - name: columns
         value: '["タイトル","状態","担当"]'
@@ -303,7 +303,7 @@ args:
     required: false
     default: なし（選択中の項目を出さない）
     enabled_when: '`keys` を指定したとき'
-    description: 選択中の項目のキー（`keys` の値）。そのカードの `li` と表形式の行（表の部品の `selectedRow`）に `aria-selected="true"` を付け、カードは内側に `--mdmark-color-accent` の 2px の枠線の全体を出す。`keys` に無い値は選択中の項目を出さない
+    description: 選択中の項目のキー（`keys` の値）。そのカードの `li` に `aria-current="true"`、表形式の行（表の部品の `selectedRow`）に `aria-selected="true"` を付け、カードは内側に `--mdmark-color-accent` の 2px の枠線の全体を出す。`keys` に無い値は選択中の項目を出さない
 events:
   - name: 切り替える
     when: 切り替えの「ボード」「表」のボタンを押す
@@ -329,7 +329,7 @@ accessibility:
   - ボードにできないとき、ボードのボタンは `disabled` で、`aria-describedby` で理由の記載の警告を指す
   - 表形式のアクセシビリティは表の部品のとおり
   - '`keys` を指定したボードの項目は、先頭の項目だけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で同じ列の項目、←・→ で隣の列の項目へフォーカスを移す。表形式の行は表のカスタム要素の押せる行と同じキー操作にする'
-  - 選択中のカードは `aria-selected="true"` と枠線の全体で示し、色だけに頼らない
+  - 選択中のカードは `aria-current="true"` と枠線の全体で示し、色だけに頼らない
   - '`renderCard` が描いたカードの中のボタン・入力欄・リンクは、カードの中で通常の Tab の順にフォーカスでき、押しても項目を押したことにしない'
 refs:
   - IF-472-35#constraints[ビューの操作]

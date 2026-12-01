@@ -172,7 +172,7 @@ classes:
             summary: renderCard と selected を drawView に指定し、カードの中のボタンでは項目の押下を送信しない
             condition: '`renderCard`（`div.app-card` の中に `button.app-star`）と `selected` `T2` を代入し、`T1` のカードの `app-star` を押す'
             mock: なし（ブラウザ。ビューの部品のモジュールを `setPartModuleLoader` で渡す）
-            expected: 全てのカードが `div.app-card` を持ち、`T2` のカードが `aria-selected="true"`。`mdmark-item-click` は届かない
+            expected: 全てのカードが `div.app-card` を持ち、`T2` のカードが `aria-current="true"`。`mdmark-item-click` は届かない
           - name: test_render_now_when_selected_reassigned
             case: 正常
             summary: selected の代入し直しは描き直さずに選択中を移す

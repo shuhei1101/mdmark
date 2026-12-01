@@ -53,13 +53,13 @@ functions:
         summary: 選択中の項目をボードのカードと表形式の行で示す
         condition: '`keys` は `T1`〜`T3`、`selected` は `T2`'
         mock: なし
-        expected: '`data-key="T2"` のカードの `li` と表形式の `tr` だけが `aria-selected="true"` を持つ'
+        expected: '`data-key="T2"` のカードの `li` だけが `aria-current="true"`、表形式の `tr` だけが `aria-selected="true"` を持つ'
       - name: test_render_view_when_selected_unknown
         case: 正常
         summary: keys に無い selected は選択中を出さない
         condition: '`keys` は `T1`〜`T3`、`selected` は `X`'
         mock: なし
-        expected: '`aria-selected` を持つカードと行が無い'
+        expected: '`aria-current` を持つカードと `aria-selected` を持つ行が無い'
     refs:
       - CMP-472-25#
   - name: renderViewSwitch

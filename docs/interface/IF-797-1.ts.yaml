@@ -120,9 +120,9 @@ flows:
       <!-- /map -->
     expected:
       - 5 件のカードがそれぞれ class `app-card` の `div` を 1 つ持ち、`renderCard` の引数がその項目の `{ key, values }` と同じ値
-      - '`T2` のカードだけが `aria-selected="true"`。表形式に切り替えると `T2` の行が `aria-selected="true"`'
+      - '`T2` のカードだけが `aria-current="true"`。表形式に切り替えると `T2` の行が `aria-selected="true"`'
       - '`T1` のカードの `app-star` を押しても `mdmark-item-click` は届かない'
-      - '`selected` を `T3` に代入すると `T3` だけが `aria-selected="true"` になり、表示していたビューが変わらない'
+      - '`selected` を `T3` に代入すると `T3` のカードだけが `aria-current="true"`、行だけが `aria-selected="true"` になり、表示していたビューが変わらない'
     test: test_normal_when_card_rendered
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
@@ -227,7 +227,7 @@ constraints:
   - item: カードの中身の差し替え
     constraint: '`renderCard` を持つときは、カードの中身だけを返却した値にする。カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す'
   - item: 選択中の項目
-    constraint: '`selected` の項目のカードと表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す。`selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ'
+    constraint: '`selected` の項目のカードに `aria-current="true"`、表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す。`selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ'
 refs:
   - DATA-797-1#
   - IF-472-30#
