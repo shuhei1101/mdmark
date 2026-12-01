@@ -1,8 +1,10 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import type {
   MdmarkComment,
   MdmarkCommentDraft,
   MdmarkCommentEditDetail,
+  MdmarkCommentQuoteDetail,
   MdmarkCommentRemoveDetail,
 } from "../../../src/index.ts";
 
@@ -11,6 +13,7 @@ type CommentsElement = HTMLElement & {
   comments?: unknown;
   editable?: unknown;
   removable?: unknown;
+  externalForm?: unknown;
 };
 
 /** 要素の中の本文 */
@@ -82,10 +85,10 @@ const select = (paragraph: Element, start: number, end: number): void => {
 };
 
 /** 隠れていないコメントのボタン */
-const visibleButton = (): HTMLElement | undefined => {
-  const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
-  return button && !button.hidden ? button : undefined;
-};
+const visibleButton = (): HTMLElement | undefined =>
+  [...document.querySelectorAll<HTMLElement>(".mdmark-comment-add")].find(
+    (button) => !button.hidden,
+  );
 
 /** 付いたマーカー */
 const mark = (element: HTMLElement): HTMLElement | null =>
@@ -263,4 +266,78 @@ test("test_error_when_data_invalid", async () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(visibleButton()).toBeUndefined();
   }
+});
+
+// externalForm を指定すると、ボタンを押しても入力欄を開かず、選んだ箇所を mdmark-comment-quote で 1 回送信する（正常系（入力欄を出さずに選んだ箇所を送信する））
+test("test_normal_when_quote_sent", async () => {
+  // 準備
+  const record = (element: CommentsElement) => {
+    const quotes: MdmarkCommentQuoteDetail[] = [];
+    const saves: MdmarkCommentDraft[] = [];
+    element.addEventListener("mdmark-comment-quote", (event) => {
+      quotes.push((event as CustomEvent<MdmarkCommentQuoteDetail>).detail);
+    });
+    element.addEventListener("mdmark-comment-save", (event) => {
+      saves.push((event as CustomEvent<MdmarkCommentDraft>).detail);
+    });
+    return { quotes, saves };
+  };
+  const external = await createComments();
+  const internal = await createComments();
+  const externalEvents = record(external);
+  const internalEvents = record(internal);
+  external.externalForm = true;
+  external.comments = [];
+  internal.comments = [];
+  const outside = document.createElement("p");
+  outside.textContent = "要素の外の文";
+  place(outside);
+  const paragraphOf = (element: HTMLElement) =>
+    must(element.querySelector(":scope > p"), "段落");
+  // 実行: 1 つ目の要素で 導入の手順 を選び、ボタンをダブルクリックする
+  select(paragraphOf(external), 0, 5);
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  await userEvent.dblClick(must(visibleButton(), "コメントのボタン"));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  // 検証: 選んだ箇所が 1 回だけ届き、入力欄は開かない
+  expect(externalEvents.quotes).toEqual([
+    { quote: "導入の手順", prefix: "", suffix: "を整える。" },
+  ]);
+  expect(externalEvents.quotes[0]).not.toHaveProperty("body");
+  expect(externalEvents.quotes[0]).not.toHaveProperty("id");
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  expect(visibleButton()).toBeUndefined();
+  expect(externalEvents.saves).toEqual([]);
+  // 実行: コメントを追加した comments を指定し直す
+  external.comments = [
+    {
+      id: "c-1",
+      ...must(externalEvents.quotes[0], "箇所"),
+      body: "アプリの入力欄の本文",
+    },
+  ];
+  // 検証: マーカーが付き、押すと吹き出しが開く
+  await vi.waitFor(() =>
+    expect(mark(external)?.textContent).toBe("導入の手順"),
+  );
+  must(mark(external), "マーカー").click();
+  expect(bubbleBody()).toBe("アプリの入力欄の本文");
+  // 実行: 2 つ目の要素で 導入の手順 を選び、ボタンを押す
+  window.getSelection()?.removeAllRanges();
+  document.dispatchEvent(new Event("selectionchange"));
+  select(paragraphOf(internal), 0, 5);
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  must(visibleButton(), "コメントのボタン").click();
+  // 検証: 入力欄が開き、2 つ目の要素から選んだ箇所は届かない
+  await vi.waitFor(() =>
+    expect(document.querySelector(".mdmark-comment-form")).not.toBeNull(),
+  );
+  expect(internalEvents.quotes).toEqual([]);
+  expect(externalEvents.quotes).toHaveLength(1);
+  // 実行: 要素の外の文字を選ぶ
+  document.querySelector(".mdmark-comment-form")?.remove();
+  select(outside, 0, 3);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  // 検証: ボタンは出ない
+  expect(visibleButton()).toBeUndefined();
 });
