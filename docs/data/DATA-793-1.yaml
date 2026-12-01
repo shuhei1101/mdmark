@@ -168,6 +168,11 @@ fields:
     type: enum
     description: その列のセルの中身の縦の位置。`top`（行の上端）/ `middle`（行の高さの中央）。見出しのセルには適用しない。省くと `middle`
     example: top
+  - key: columns[].addInput
+    title: 行の追加の入力欄
+    type: bool
+    description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない。`features.add` を持たない表では参照しない。省くと `true`'
+    example: 'false'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'

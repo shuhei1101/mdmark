@@ -11,6 +11,10 @@ events:
   - name: 入力欄を開く
     when: ボタンを押す
     description: '`mount`・`mountComments` が選んだ文字の下にコメントの入力欄を開き、ボタンを隠す'
+  - name: 選んだ箇所を送信する
+    when: '`externalForm` が `true` の `<mdmark-comments>` の中でボタンを押す'
+    value: 選んだ文字・前の文字・後ろの文字
+    description: '`<mdmark-comments>` が入力欄を開かずにボタンを隠し、`mdmark-comment-quote` を 1 回送信する。隠すまでの間に続けて押しても送信しない'
 accessibility:
   - '`button` で、スクリーンリーダー向けの名前は表示の文字 `コメント`。アイコンは `aria-hidden`'
   - DOM は選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に配置し、選んだ後の Tab で届く

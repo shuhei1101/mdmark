@@ -23,6 +23,10 @@ const TABLE_WIDTH = 800;
 const LONG_TITLE_LENGTH = 200;
 /** 列の幅のつまみをドラッグする量（px） */
 const RESIZE_DX = 80;
+/** 表がはみ出す狭い要素の幅（px）。境目の幅を探す下端 */
+const NARROW_WIDTH = 300;
+/** 表がはみ出さない広い要素の幅（px）。境目の幅を探す上端（#849 の再現の幅の上限） */
+const WIDE_WIDTH = 1600;
 
 const placed: HTMLElement[] = [];
 let built: Promise<unknown> | undefined;
@@ -971,19 +975,55 @@ const watchAutoWidths = (
   return { changes: () => count, stop: () => observer.disconnect() };
 };
 
+/** 要素の幅を変えて描き終えるまで待ち、表が要素の中で横にはみ出すかを返却する */
+const overflowsAt = async (
+  element: HTMLElement,
+  scroller: HTMLElement,
+  width: number,
+): Promise<boolean> => {
+  element.style.width = `${width}px`;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  return scroller.scrollWidth > scroller.clientWidth;
+};
+
+/** 境目の幅 W（表がはみ出さなくなる最小の要素の幅）を、はみ出す狭い幅とはみ出さない広い幅の間を二分して探す */
+const findBoundary = async (
+  overflows: (width: number) => Promise<boolean>,
+): Promise<number> => {
+  let low = NARROW_WIDTH;
+  let high = WIDE_WIDTH;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (await overflows(middle)) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  return high;
+};
+
 // 入力欄を返却する列の幅を見積もり、表がはみ出すかどうかの境目の幅でもページが応答する（正常系（入力欄の列をどの幅でも描く））
 test("test_normal_when_input_cells_rendered", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const appStyle = document.createElement("style");
+  appStyle.textContent =
+    ".app-wide-controls input, .app-wide-controls select { padding: 0 14px; border: 3px solid; }";
+  document.head.append(appStyle);
+  placed.push(appStyle);
   const inputOf = (value: string | number | null): HTMLInputElement => {
     const input = document.createElement("input");
     input.type = "text";
     input.value = String(value ?? "");
     return input;
   };
-  const inputColumns: MdmarkTableColumn[] = [
-    { key: "word", title: "見出し", render: inputOf },
-    { key: "reading", title: "読み", render: inputOf },
+  const inputColumns = (
+    width?: MdmarkTableColumn["width"],
+  ): MdmarkTableColumn[] => [
+    { key: "word", title: "見出し", render: inputOf, width },
+    { key: "reading", title: "読み", render: inputOf, width },
     {
       key: "part",
       title: "品詞",
@@ -1020,7 +1060,6 @@ test("test_normal_when_input_cells_rendered", async () => {
     key: `W${index + 1}`,
     values: { word, reading, part, priority: index + 1, remove: "" },
   }));
-  const element = await placeTable();
   const outside = document.createElement("button");
   outside.type = "button";
   outside.textContent = "ページのボタン";
@@ -1028,59 +1067,92 @@ test("test_normal_when_input_cells_rendered", async () => {
   outside.addEventListener("click", outsideClicks);
   document.body.append(outside);
   placed.push(outside);
-  // 実行
-  element.style.width = "900px";
-  await assign(element, {
-    columns: inputColumns,
-    rows: inputRows,
-    features: { pin: {}, resize: {}, columns: {}, reorder: {} },
-  });
-  await new Promise((resolve) => requestAnimationFrame(resolve));
-  // 検証: 品詞の列は最も長い選択肢が収まり、入力欄はセルからはみ出さない
-  const select = find<HTMLSelectElement>(
-    cellOf(element, "W3", "part"),
-    "select",
-  );
-  expect(select.scrollWidth).toBeLessThanOrEqual(select.clientWidth + 1);
-  for (const row of inputRows) {
-    for (const key of ["word", "reading", "part", "priority"]) {
-      const cell = cellOf(element, row.key, key);
-      const control = find<HTMLElement>(cell, "input, select");
-      expect(control.getBoundingClientRect().right).toBeLessThanOrEqual(
-        cell.getBoundingClientRect().right + 1,
-      );
-    }
-  }
-  const scroller = find<HTMLElement>(element, ".mdmark-table-scroll");
-  const boundary = Math.ceil(
-    find<HTMLTableElement>(element, "table").getBoundingClientRect().width,
-  );
-  for (const width of [760, boundary, 900]) {
-    // 実行: 幅を変え、見出しをピン止めし、読みの幅を変える
-    const watch = watchAutoWidths(element);
-    const started = performance.now();
-    element.style.width = `${width}px`;
+  const tables: Array<{ name: string; width?: MdmarkTableColumn["width"] }> = [
+    { name: "列の幅を指定しない表" },
+    { name: "列の幅を指定する表", width: { min: 4, max: 12 } },
+  ];
+  for (const table of tables) {
+    const element = await placeTable();
+    element.classList.add("app-wide-controls");
+    // 実行
+    element.style.width = "900px";
+    await assign(element, {
+      columns: inputColumns(table.width),
+      rows: inputRows,
+      features: { pin: {}, resize: {}, columns: {}, reorder: {} },
+    });
     await new Promise((resolve) => requestAnimationFrame(resolve));
-    find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
-    dragResizeHandle(
-      find<HTMLElement>(
-        headOf(element, "reading"),
-        ":scope > .mdmark-col-resize",
-      ),
-      RESIZE_DX / 4,
+    // 検証: 品詞の列は最も長い選択肢が収まり、入力欄はセルからはみ出さない
+    const select = find<HTMLSelectElement>(
+      cellOf(element, "W3", "part"),
+      "select",
     );
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    const elapsed = performance.now() - started;
-    outside.click();
-    watch.stop();
-    // 検証
-    expect(elapsed).toBeLessThan(1000);
-    expect(outsideClicks).toHaveBeenCalled();
-    if (width === boundary) {
-      expect(watch.changes()).toBeLessThan(heads(element).length * 2);
+    expect(select.scrollWidth, table.name).toBeLessThanOrEqual(
+      select.clientWidth + 1,
+    );
+    for (const row of inputRows) {
+      for (const key of ["word", "reading", "part", "priority"]) {
+        const cell = cellOf(element, row.key, key);
+        const control = find<HTMLElement>(cell, "input, select");
+        expect(
+          control.getBoundingClientRect().right,
+          `${table.name} ${row.key} ${key}`,
+        ).toBeLessThanOrEqual(cell.getBoundingClientRect().right + 1);
+      }
     }
-    expect(scroller.isConnected).toBe(true);
-    find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
+    const scroller = find<HTMLElement>(element, ".mdmark-table-scroll");
+    const overflows = (width: number): Promise<boolean> =>
+      overflowsAt(element, scroller, width);
+    const pinsShown = (): boolean =>
+      [...element.querySelectorAll<HTMLElement>(".mdmark-pin")].some(
+        (button) => !button.hidden,
+      );
+    expect(
+      await overflows(NARROW_WIDTH),
+      `${table.name} ${NARROW_WIDTH}px`,
+    ).toBe(true);
+    expect(await overflows(WIDE_WIDTH), `${table.name} ${WIDE_WIDTH}px`).toBe(
+      false,
+    );
+    const boundary = await findBoundary(overflows);
+    // 検証: W−1 でははみ出してピン止めのボタンが出て、W・W+1 でははみ出さずボタンが隠れる（W が境目の幅）
+    expect(await overflows(boundary - 1), `${table.name} W−1`).toBe(true);
+    expect(pinsShown(), `${table.name} W−1 のボタン`).toBe(true);
+    expect(await overflows(boundary), `${table.name} W`).toBe(false);
+    expect(await overflows(boundary + 1), `${table.name} W+1`).toBe(false);
+    expect(pinsShown(), `${table.name} W+1 のボタン`).toBe(false);
+    const nearBoundary = [boundary - 1, boundary, boundary + 1];
+    const widths = [760, 900, boundary - 10, ...nearBoundary, boundary + 10];
+    for (const width of widths) {
+      // 実行: 幅を変え、見出しをピン止めし、読みの幅を変える
+      const watch = watchAutoWidths(element);
+      const started = performance.now();
+      element.style.width = `${width}px`;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
+      dragResizeHandle(
+        find<HTMLElement>(
+          headOf(element, "reading"),
+          ":scope > .mdmark-col-resize",
+        ),
+        RESIZE_DX / 4,
+      );
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const elapsed = performance.now() - started;
+      outsideClicks.mockClear();
+      outside.click();
+      watch.stop();
+      // 検証
+      const label = `${table.name} ${width}px（W=${boundary}）`;
+      expect(elapsed, label).toBeLessThan(1000);
+      expect(outsideClicks, label).toHaveBeenCalled();
+      if (nearBoundary.includes(width)) {
+        expect(watch.changes(), label).toBeLessThan(heads(element).length * 2);
+      }
+      expect(scroller.isConnected, label).toBe(true);
+      find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
+    }
+    element.parentElement?.remove();
   }
 });
 
@@ -1314,4 +1386,92 @@ test("test_normal_when_cells_aligned_top", async () => {
       Math.abs(contentRect(cellOf(top, "R2", key)).top - sortedTitleTop),
     ).toBeLessThanOrEqual(1);
   }
+});
+
+// addInput が false の列は行の追加の入力行に欄を配置せず、行の追加のイベントの値にその列のキーを含めない（正常系（行の追加で入力欄を出さない列））
+test("test_normal_when_row_add_skips_columns", async () => {
+  // 準備
+  const actions: MdmarkTableColumn = {
+    key: "actions",
+    title: "操作",
+    render: () => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "削除";
+      return button;
+    },
+  };
+  const data = rows().map((row, index) => ({
+    key: `T-${index + 1}`,
+    values: { ...row.values, actions: "" },
+  }));
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const place = async (column: MdmarkTableColumn) => {
+    const element = await placeTable();
+    const details: MdmarkTableRowAddDetail[] = [];
+    element.addEventListener("mdmark-row-add", (event) => {
+      details.push((event as CustomEvent<MdmarkTableRowAddDetail>).detail);
+    });
+    await assign(element, {
+      columns: [...columns(), column],
+      rows: data,
+      features: features({ add: { keyTitle: "行のキー" } }),
+    });
+    return { element, details };
+  };
+  const valueLabels = (element: Element): Array<string | undefined> =>
+    [
+      ...element.querySelectorAll<HTMLInputElement>(".mdmark-table-add-value"),
+    ].map((input) =>
+      input.closest("label")?.childNodes[0]?.textContent?.trim(),
+    );
+  const skipped = await place({ ...actions, addInput: false });
+  const shown = await place(actions);
+  // 実行: 1 つ目の要素で 行追加 を押し、キーとタイトルを入れて確定する
+  find<HTMLButtonElement>(skipped.element, ".mdmark-table-add-button").click();
+  await flush();
+  // 検証: 操作の欄が無い入力行
+  expect(valueLabels(skipped.element)).toEqual([
+    "タイトル",
+    "状態",
+    "担当",
+    "更新日",
+  ]);
+  await userEvent.fill(
+    find<HTMLInputElement>(skipped.element, ".mdmark-table-add-key"),
+    "T-6",
+  );
+  await userEvent.fill(
+    find<HTMLInputElement>(
+      skipped.element,
+      '.mdmark-table-add-value[data-field="0"]',
+    ),
+    "設計",
+  );
+  find<HTMLButtonElement>(skipped.element, ".mdmark-table-add-submit").click();
+  await flush();
+  // 検証: 値に actions を含まない
+  expect(skipped.details).toHaveLength(1);
+  expect(skipped.details[0]?.key).toBe("T-6");
+  expect(Object.keys(skipped.details[0]?.values ?? {}).sort()).toEqual([
+    "owner",
+    "state",
+    "title",
+    "updated",
+  ]);
+  expect(skipped.details[0]?.values?.title).toBe("設計");
+  // 実行: 2 つ目の要素で 行追加 を押す
+  find<HTMLButtonElement>(shown.element, ".mdmark-table-add-button").click();
+  await flush();
+  // 検証: 操作の欄もある入力行
+  expect(valueLabels(shown.element)).toEqual([
+    "タイトル",
+    "状態",
+    "担当",
+    "更新日",
+    "操作",
+  ]);
+  // 検証: どちらも見出し行の列は 5 のまま
+  expect(heads(skipped.element)).toHaveLength(5);
+  expect(heads(shown.element)).toHaveLength(5);
 });

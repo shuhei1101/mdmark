@@ -684,3 +684,65 @@ test("test_attach_comments_when_root_in_table", async () => {
   // 検証
   expect(document.querySelector(".mdmark-comment-add")).toBeNull();
 });
+
+// onQuote を指定すると、ボタンで入力欄を開かずに選んだ箇所で onQuote を 1 回呼ぶ（正常系）
+test("test_attach_comments_when_quote_handler", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const store = createStore();
+  const onQuote = vi.fn();
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, onQuote })).detach,
+  );
+  const paragraph = root.querySelector("p");
+  if (!paragraph) {
+    throw new Error("段落が無い");
+  }
+  select(paragraph, 0, 5);
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
+  // 実行
+  button?.click();
+  button?.click();
+  await settle();
+  // 検証
+  expect(onQuote).toHaveBeenCalledTimes(1);
+  expect(onQuote).toHaveBeenCalledWith({
+    quote: "導入の手順",
+    prefix: "",
+    suffix: "を整える。",
+  });
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  expect(button?.hidden).toBe(true);
+  expect(store.save).not.toHaveBeenCalled();
+});
+
+// onQuote を呼んだ後に選択を解除して同じ範囲を選び直すと、ボタンをまた出す（正常系）
+test("test_attach_comments_when_quote_reselected", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const store = createStore();
+  const onQuote = vi.fn();
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, onQuote })).detach,
+  );
+  const paragraph = root.querySelector("p");
+  if (!paragraph) {
+    throw new Error("段落が無い");
+  }
+  select(paragraph, 0, 5);
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  visibleButton()?.click();
+  window.getSelection()?.removeAllRanges();
+  document.dispatchEvent(new Event("selectionchange"));
+  await settle();
+  // 実行
+  select(paragraph, 0, 5);
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  visibleButton()?.click();
+  await settle();
+  // 検証
+  expect(onQuote).toHaveBeenCalledTimes(2);
+});

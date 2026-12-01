@@ -57,6 +57,7 @@ type CommentsElement = HTMLElement & {
   comments?: unknown;
   editable?: unknown;
   removable?: unknown;
+  externalForm?: unknown;
 };
 
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> をページに配置する */
@@ -162,6 +163,79 @@ test("test_attach_now_when_invalid", async () => {
   expect(notice?.classList.contains("mdmark-notice")).toBe(true);
   expect(notice?.innerHTML).toContain("この箇所を表示できません");
   expect(notice?.innerHTML).toContain("<code>comments</code>");
+  expect(element.querySelector(":scope > p")?.textContent).toBe(TEXT);
+});
+
+/** 段落の最初の 5 文字（`導入の手順`）を選び、コメントのボタンが出るまで待って返却する */
+async function selectQuote(element: HTMLElement): Promise<HTMLElement> {
+  const textNode = element.querySelector("p")?.firstChild;
+  if (!textNode) {
+    throw new Error("選ぶ文字が無い");
+  }
+  const range = document.createRange();
+  range.setStart(textNode, 0);
+  range.setEnd(textNode, 5);
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+  document.dispatchEvent(new Event("selectionchange"));
+  await vi.waitFor(() => {
+    const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
+    expect(button && !button.hidden).toBe(true);
+  });
+  const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
+  if (!button) {
+    throw new Error("コメントのボタンが無い");
+  }
+  return button;
+}
+
+// externalForm のときは入力欄を開かずに選んだ箇所を 1 回送信する（正常系）
+test("test_attach_now_when_external_form", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  element.externalForm = true;
+  element.comments = [];
+  await flush();
+  const quotes = vi.fn();
+  const saves = vi.fn();
+  element.addEventListener("mdmark-comment-quote", (event) =>
+    quotes((event as CustomEvent).detail),
+  );
+  element.addEventListener("mdmark-comment-save", saves);
+  const button = await selectQuote(element);
+  // 実行
+  button.click();
+  button.click();
+  await flush();
+  // 検証
+  expect(quotes).toHaveBeenCalledTimes(1);
+  expect(quotes).toHaveBeenCalledWith({
+    quote: "導入の手順",
+    prefix: "",
+    suffix: "を整える。",
+  });
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  expect(saves).not.toHaveBeenCalled();
+});
+
+// 真偽値でない externalForm は通知ブロックを配置する（異常系）
+test("test_attach_now_when_external_form_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  // 実行
+  const assign = () => {
+    element.externalForm = "yes";
+    element.comments = [];
+  };
+  expect(assign).not.toThrow();
+  await flush();
+  // 検証
+  const notice = element.firstElementChild;
+  expect(notice?.classList.contains("mdmark-notice")).toBe(true);
+  expect(notice?.innerHTML).toContain("<code>externalForm</code>");
   expect(element.querySelector(":scope > p")?.textContent).toBe(TEXT);
 });
 

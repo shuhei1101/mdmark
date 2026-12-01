@@ -73,6 +73,7 @@ import type {
 } from "./comments/mdmark-comment-list.element.ts";
 import type {
   MdmarkCommentEditDetail,
+  MdmarkCommentQuoteDetail,
   MdmarkCommentRemoveDetail,
   MdmarkCommentsElement,
 } from "./comments/mdmark-comments.element.ts";
@@ -110,6 +111,7 @@ export type {
 } from "./comments/mdmark-comment-list.element.ts";
 export type {
   MdmarkCommentEditDetail,
+  MdmarkCommentQuoteDetail,
   MdmarkCommentRemoveDetail,
   MdmarkCommentsElement,
 } from "./comments/mdmark-comments.element.ts";
@@ -163,6 +165,7 @@ declare global {
     "mdmark-comment-save": CustomEvent<MdmarkCommentDraft>;
     "mdmark-comment-edit": CustomEvent<MdmarkCommentEditDetail>;
     "mdmark-comment-remove": CustomEvent<MdmarkCommentRemoveDetail>;
+    "mdmark-comment-quote": CustomEvent<MdmarkCommentQuoteDetail>;
     "mdmark-param-change": CustomEvent<MdmarkParamChangeDetail>;
     "mdmark-node-click": CustomEvent<MdmarkNodeClickDetail>;
     "mdmark-comments-select": CustomEvent<MdmarkCommentsSelectDetail>;

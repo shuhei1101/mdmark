@@ -1,0 +1,56 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 行の追加の入力行で、入力欄を出さない列を列の定義で選べるようにし、その列の値を行の追加の通知に含めない流れを追加する。表が横にはみ出すかどうかの境目の幅で開いても、表が応答することを期待に加える
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: コメントの入力欄を出さないオプションを指定すると、本文を選んでコメントのボタンを押したときに入力欄を開かず、選んだ箇所をアプリへ通知する流れを追加する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を探して編集する流れは変わらないが、表の列の幅とピン止めの処理を直すため回帰を確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 詳細の本文にコメントを付ける流れは変わらないが、コメントの処理にオプションを加えるため回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 列の定義の `addInput` と、`false` の列は行の追加の入力行に欄（列名のラベルと入力欄）を配置せず `mdmark-row-add` の値に含まれないことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`<mdmark-comments>` の入力欄を出さないオプションと、選んだ箇所を受け取るイベントの使い方を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-table>` の `columns[].addInput` と、`<mdmark-comments>` のオプション・イベント・値の型を一覧に追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 用語「列の定義」（`column-definition`）の説明に、行の追加の入力行で入力欄を出すかを加える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
+scope_out:
+  - item: v0.16.0 の公開（タグと配布物）
+    reason: '#848 の「公開されたバージョンで使用できる」は、Sprint の区切りの release で満たす。作業 PR では dist/ を commit しない'
+    plan: none
+  - item: 行の追加の入力行以外（セルの編集）で列ごとに入力欄を出さない指定
+    reason: 要望に含まれない。セルの編集は既に `columns[].editable` で列ごとに選べる
+    plan: none
+  - item: 文書のコメント（`mount`）と `mountComments` への入力欄を出さないオプション
+    reason: 要望は `<mdmark-comments>` だけが対象。共通の処理に加える指定は、カスタム要素から付けるときだけ使用する
+    plan: none

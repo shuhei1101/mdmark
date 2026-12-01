@@ -599,3 +599,20 @@ test("test_to_table_options_when_column_display_options", async () => {
   expect(options.valignTop).toEqual([0, 1]);
   expect(withoutSort.noSort).toEqual([]);
 });
+
+// 真偽値でない addInput を誤りにする（異常系）
+test("test_check_table_spec_when_add_input_invalid", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const specColumns = columns().map((column, position) =>
+    position === 1 ? { ...column, addInput: "no" } : column,
+  );
+  // 実行
+  const issue = checkTableSpec({
+    columns: specColumns,
+    rows: rows(),
+    features: undefined,
+  });
+  // 検証
+  expect(issue?.path).toBe("columns[1].addInput");
+});

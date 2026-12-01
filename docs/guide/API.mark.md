@@ -935,6 +935,7 @@ table.features = { count: {}, add: {} };
 | `columns[].hideMaxWidth` | `number` |  | 要素の幅がこの値（px）以下のとき列を隠す。1 以上の整数。先頭の列には指定できない |
 | `columns[].sortable` | `boolean` |  | `false` で並べ替えのボタンを出さず、その列で並べ替えない（既定は `true`） |
 | `columns[].verticalAlign` | `"top" \| "middle"` |  | 本文のセルの中身の縦の位置（既定は `middle`） |
+| `columns[].addInput` | `boolean` |  | `false` で行の追加の入力行にその列の欄を配置せず、`mdmark-row-add` の `values` にその列のキーを含めない（既定は `true`） |
 | `rows` | `MdmarkTableRow[]` | ✓ | 行のデータ |
 | `rows[].key` | `string` | ✓ | 行のキー。行のデータの中で重ならない |
 | `rows[].values` | `Record<string, string \| number \| null \| string[]>` | ✓ | 列のキーごとの値。文字列の配列はチップで並べる |
@@ -1004,6 +1005,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comments>` | `comments` | `MdmarkComment[]` | ✓ | 付いたコメント。`id` は重ならない |
 | `<mdmark-comments>` | `editable` | `boolean` |  | 吹き出しに「編集」を出す。既定は `false` |
 | `<mdmark-comments>` | `removable` | `boolean` |  | 吹き出しに「削除」を出す。既定は `false` |
+| `<mdmark-comments>` | `externalForm` | `boolean` |  | コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。既定は `false` |
 | `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない |
 | `<mdmark-comment-list>` | `selected` | `string[]` |  | 選択中のコメントの `id`。読み取ると今の選択を返却する |
 | `<mdmark-comment-list>` | `actions` | `MdmarkCommentListAction[]` |  | 選んだコメントへの操作。`key`（重ならない）と `label` を持つ |
@@ -1028,6 +1030,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comments>` | `mdmark-comment-save` | `{ quote, prefix, suffix, body }` | コメントを保存した。`id` はアプリが振る |
 | `<mdmark-comments>` | `mdmark-comment-edit` | `{ id, body }` | コメントの本文の編集を確定した |
 | `<mdmark-comments>` | `mdmark-comment-remove` | `{ id }` | コメントの削除を確定した |
+| `<mdmark-comments>` | `mdmark-comment-quote` | `{ quote, prefix, suffix }` | `externalForm` の要素でコメントのボタンを押した。入力欄は開かない |
 | `<mdmark-comment-list>` | `mdmark-comments-select` | `{ ids }` | 選択が変わった |
 | `<mdmark-comment-list>` | `mdmark-comments-action` | `{ action, ids }` | 選んだコメントへの操作を押した |
 | `<mdmark-comment-list>` | `mdmark-comment-locate` | `{ id }` | コメントの中身を押した |
@@ -1036,7 +1039,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-param-graph>` | `mdmark-param-change` | `{ key, value }` | スライダーの値を変えた |
 | `<mdmark-map>` | `mdmark-node-click` | `{ id }` | ノードを押した |
 
-型 `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`・`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkGraphElement`・`MdmarkParamGraphElement`・`MdmarkParamChangeDetail`・`MdmarkMapElement`・`MdmarkNodeClickDetail` は `dist/index.d.ts` から公開し、`HTMLElementTagNameMap` と `HTMLElementEventMap` に加える。
+型 `MdmarkViewElement`・`MdmarkViewItem`・`MdmarkViewItemClickDetail`・`MdmarkViewRenderCard`・`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail`・`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkGraphElement`・`MdmarkParamGraphElement`・`MdmarkParamChangeDetail`・`MdmarkMapElement`・`MdmarkNodeClickDetail` は `dist/index.d.ts` から公開し、`HTMLElementTagNameMap` と `HTMLElementEventMap` に加える。
 
 ### エラー
 

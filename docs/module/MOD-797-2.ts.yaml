@@ -32,6 +32,24 @@ data_models:
         description: 削除するコメントの `id`
     refs:
       - IF-797-2#response
+  - name: MdmarkCommentQuoteDetail
+    title: 選んだ箇所のイベントの値
+    container: src/comments/mdmark-comments.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-comment-quote` の `detail`。`Omit<MdmarkCommentDraft, "body">` で導出する'
+    properties:
+      - name: quote
+        type: string
+        description: 選んだ文字
+      - name: prefix
+        type: string
+        description: 選んだ文字の直前の文字
+      - name: suffix
+        type: string
+        description: 選んだ文字の直後の文字
+    refs:
+      - IF-797-2#response
 classes:
   - name: MdmarkCommentsElement
     title: コメントのカスタム要素
@@ -40,7 +58,7 @@ classes:
     role: カスタム要素
     kind: クラス
     inherits: HTMLElement
-    summary: '`comments`・`editable`・`removable` を代入すると、次のマイクロタスクで確認して子の本文にコメントの操作を付け直す'
+    summary: '`comments`・`editable`・`removable`・`externalForm` を代入すると、次のマイクロタスクで確認して子の本文にコメントの操作を付け直す'
     description: '`dist/index.js` に入れる。コメントの部品のモジュール（`dist/comments.js`）は `loadPartModule("comments")` で読み込む。要素の子の本文はアプリが配置し、書き換えない（誤りのときは先頭に通知ブロックを追加するだけ）'
     properties:
       - name: comments
@@ -61,6 +79,11 @@ classes:
         type: CommentsController | undefined
         access: private
         description: 今付けているコメントの操作
+      - name: externalForm
+        type: boolean
+        access: public
+        default: 'false'
+        description: ボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。代入すると `scheduleAttach` を呼ぶ
     methods:
       - name: attachNow
         title: 付ける
@@ -69,12 +92,12 @@ classes:
         returns:
           type: Promise<void>
           description: '-'
-        side_effects: 本文にマーカー・ボタン・入力欄・吹き出しを配置する。`mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove` を送信する
+        side_effects: 本文にマーカー・ボタン・入力欄・吹き出しを配置する。`mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote` を送信する
         process: |-
           1. 要素がページに無いか `comments` が `undefined` なら何もしない
           2. 前の通知ブロックを取り除き、`controller` があれば `destroy` を呼ぶ
-          3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable` が真偽値でないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置して終える
-          4. `loadPartModule("comments")` でモジュールを読み込み、`attachComments({ root: this, store, docId: "element", closeOnEvent: true })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する
+          3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置して終える
+          4. `loadPartModule("comments")` でモジュールを読み込み、`attachComments({ root: this, store, docId: "element", closeOnEvent: true })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する
         unit_tests:
           - name: test_attach_now
             case: 正常
@@ -94,6 +117,18 @@ classes:
             condition: '`comments` に文字列を代入する'
             mock: なし
             expected: 代入が例外を投げず、先頭に本文に `<code>comments</code>` を持つ通知ブロックがあり、`p` が残る
+          - name: test_attach_now_when_external_form
+            case: 正常
+            summary: '`externalForm` のときは入力欄を開かずに選んだ箇所を 1 回送信する'
+            condition: '`externalForm: true` の要素で `導入の手順` を選び、ボタンを 2 回続けて押す'
+            mock: なし（コメントの部品のモジュールを `setPartModuleLoader` で指定する）
+            expected: '`mdmark-comment-quote` が `detail.quote` `導入の手順` で 1 回だけ届き、`mdmark-comment-form` が無く、`mdmark-comment-save` は届かない'
+          - name: test_attach_now_when_external_form_invalid
+            case: 異常
+            summary: 真偽値でない `externalForm` は通知ブロックを配置する
+            condition: '`externalForm` に `"yes"` を代入する'
+            mock: なし
+            expected: 代入が例外を投げず、先頭に本文に `<code>externalForm</code>` を持つ通知ブロックがある
         callees:
           - MOD-472-155#functions[checkCommentOptions]
           - MOD-472-159#functions[loadPartModule]
@@ -148,3 +183,9 @@ tags:
     main: true
   - name: topic:api
   - name: topic:イベント
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MdmarkCommentQuoteDetail` | quote・箇所・選んだ文字・prefix・suffix | `MdmarkCommentDraft`（`src/comments/spec.ts`） | 既存を使用する。`quote`・`prefix`・`suffix` は下書きと意味が同じなので `Omit<MdmarkCommentDraft, "body">` で導出し、公開の名前だけを付ける |
+    | `MdmarkCommentsElement` の `externalForm` | 入力欄・form・外部・開かない | `editable`・`removable` | 別に新規作成する。`editable`・`removable` は吹き出しのボタンの有無で、ボタンの押下で入力欄を開くかは扱わない |

@@ -36,6 +36,8 @@ export type MdmarkTableColumn = {
   sortable?: boolean;
   /** 本文のセルの中身の縦の位置 */
   verticalAlign?: "top" | "middle";
+  /** `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `values` に含めない */
+  addInput?: boolean;
 };
 
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
@@ -240,27 +242,40 @@ const flagsIssue = (
     : undefined;
 };
 
-/** 狭い幅で隠すしきい値・並べ替え・縦の位置の指定の誤り */
-const displayIssue = (
-  column: Record<string, unknown>,
+/** 狭い幅で隠すしきい値の指定の誤り */
+const hideMaxWidthIssue = (
+  hideMaxWidth: unknown,
   path: string,
   index: number,
 ): TableSpecIssue | undefined => {
-  const { hideMaxWidth, sortable, verticalAlign } = column;
-  if (
-    hideMaxWidth !== undefined &&
-    !(Number.isInteger(hideMaxWidth) && (hideMaxWidth as number) >= 1)
-  ) {
+  if (hideMaxWidth === undefined) {
+    return undefined;
+  }
+  if (!(Number.isInteger(hideMaxWidth) && (hideMaxWidth as number) >= 1)) {
     return issueOf(
       `${path}.hideMaxWidth`,
       " に 1 以上の整数（px）を指定してください。",
     );
   }
-  if (hideMaxWidth !== undefined && index === 0) {
+  if (index === 0) {
     return issueOf(
       `${path}.hideMaxWidth`,
       " は先頭の列に指定できません。先頭の列は隠せません。",
     );
+  }
+  return undefined;
+};
+
+/** 狭い幅で隠すしきい値・並べ替え・縦の位置・行の追加の入力欄の指定の誤り */
+const displayIssue = (
+  column: Record<string, unknown>,
+  path: string,
+  index: number,
+): TableSpecIssue | undefined => {
+  const { hideMaxWidth, sortable, verticalAlign, addInput } = column;
+  const hideIssue = hideMaxWidthIssue(hideMaxWidth, path, index);
+  if (hideIssue) {
+    return hideIssue;
   }
   if (!isOptionalBoolean(sortable)) {
     return issueOf(`${path}.sortable`, " に真偽値を指定してください。");
@@ -274,6 +289,9 @@ const displayIssue = (
       `${path}.verticalAlign`,
       " に `top` か `middle` を指定してください。",
     );
+  }
+  if (!isOptionalBoolean(addInput)) {
+    return issueOf(`${path}.addInput`, " に真偽値を指定してください。");
   }
   return undefined;
 };
