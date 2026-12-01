@@ -451,6 +451,9 @@ styles:
       - class_name: .mdmark-table :is(th, td).mdmark-cell-top
         target: 上揃えの列の本文のセル
         value: '`vertical-align: top`。中身の `.mdmark-th`・チップの並びも上端から並べる'
+      - class_name: .mdmark-table-settings-narrow-note
+        target: テーブル設定の案内の、狭い幅で隠している列の文
+        value: '`display: block`（前の文 `先頭の列は隠せません` と別の行に描く）'
     refs:
       - SCR-472-4#
       - CMP-472-65#

@@ -47,7 +47,7 @@ functions:
 
       列の幅は、`attachColumnResize` に、列の幅の上限を返却する関数（`columnWidthLimit` に、表を包む要素の `clientWidth`・はみ出しているか・列ごとの幅・`fitPinnedColumns` の `fitted`（実際に留まっている列）を指定する）と、幅を変えた後の処理と、幅を入れた後・測る前に `attachAutoColumnWidths` の `refresh` を呼ぶ関数を指定する。幅を変えた後と戻した後は、`refresh` で表の幅を列の幅の合計にし、留める列があれば `pinColumns` で留める位置と境の線をもう一度決める。`attachAutoColumnWidths` が列の幅を決めた（決め直した）後（`onDecided`。描く先の要素を document に取り付けて表を包む要素の見える幅が 0 から変わったとき・見える幅が変わったとき・ピン止めのボタンを出し入れして決め直したとき。`onApply` で留める位置を決めた後に呼ばれる）は、`attachColumnResize` の戻り値の `refreshValues` を呼び、全ての列のつまみの値を更新する。つまみで幅を変えた後の `refresh` では `onDecided` が呼ばれないため更新せず、幅を変えた列の値は `attachColumnResize` が入れる。片付けでは戻り値の `detach` を呼ぶ。
 
-      `data-narrow-hide` の表は、`narrowTarget`（省くと `root`）の幅を `ResizeObserver` で確認し、`contentRect.width` が `maxWidth` 以下の列を狭い幅で隠す列にする（付けた直後の通知でも判定する）。
+      `data-narrow-hide` の表は、`narrowTarget`（省くと `root`）の幅を `ResizeObserver` で確認し、`contentRect.width` が `maxWidth` 以下の列を狭い幅で隠す列にする（最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に同期では判定しない。付けた直後に続けて呼ぶ `restoreTableState` を、全ての列を表示した状態で適用させるため）。
       隠す列の集まりが変わったときだけ `applyNarrowHidden` を呼び、見出し・本文・集計のセル（`data-col` の列の位置）の class `is-narrow-hidden` を付けては解除し、全ての列にまたがる行の `colSpan` を `hideColumnCells` で利用者が隠した列と狭い幅で隠した列を除いた数にし（`colSpan` の計算は `hideColumnCells` の 1 か所にする）、テーブル設定の目のアイコンを `updateEyeButton` で書き換え、パネルの案内の `span.mdmark-table-settings-narrow-note` を出し入れし、`mdmark-th-menu-space` を付け直し、`attachAutoColumnWidths` の `columnsChanged` を呼び、留める列があれば `pinColumns` を呼ぶ。
       並べ替え・絞り込み・ピン止め・列の幅・列の並びと `hiddenColumns` は変えず、`onStateChange`・`onColumnsChange` は呼ばない。
       `data-valign-top` の表は操作で何もしない（`mdmark-cell-top` はセルに付いたまま行・列と一緒に動く）。
@@ -357,15 +357,15 @@ functions:
       - name: test_attach_tables_when_narrow_hidden
         case: 正常
         summary: 要素の幅がしきい値以下の間だけ列を隠し、状態の通知をしない
-        condition: 部品設計の状態 NarrowHidden の囲み（`narrowHidden` を除く。`features` に `columns`）を幅 800px の `narrowTarget` の中で付け、`onStateChange` を記録して、幅を 390px にしてから 800px に戻す。390px の間にテーブル設定のパネルを開く
+        condition: 部品設計の状態 NarrowHidden の囲み（`narrowHidden` を除く。`features` に `columns`）を幅 900px（描く先の左右の余白を除いても中身の幅が 767px を超える）の `narrowTarget` の中で付け、`onStateChange` を記録して、幅を 390px にしてから 900px に戻す。390px の間にテーブル設定のパネルを開く
         mock: なし（ブラウザ）
-        expected: 800px では担当・更新日のセルが `is-narrow-hidden` を持たない。390px では担当・更新日の見出し・本文のセルが `is-narrow-hidden` で、表の `offsetWidth` が表を包む要素の `clientWidth` 以下、パネルの担当・更新日の目のアイコンが `disabled` で `aria-label` が `「担当」は幅が狭いため隠れています`、案内に `幅が狭いため隠れている列は、表示を切り替えられません` がある。800px に戻すとどのセルも `is-narrow-hidden` を持たず、目のアイコンが `disabled` を持たない。`onStateChange` は 0 回で、`captureTableState` の `hiddenColumns` は空
+        expected: 900px では担当・更新日のセルが `is-narrow-hidden` を持たない。390px では担当・更新日の見出し・本文のセルが `is-narrow-hidden` で、表の `offsetWidth` が表を包む要素の `clientWidth` 以下、パネルの担当・更新日の目のアイコンが `disabled` で `aria-label` が `「担当」は幅が狭いため隠れています`、案内に `幅が狭いため隠れている列は、表示を切り替えられません` がある。900px に戻すとどのセルも `is-narrow-hidden` を持たず、目のアイコンが `disabled` を持たない。`onStateChange` は 0 回で、`captureTableState` の `hiddenColumns` は空
       - name: test_attach_tables_when_narrow_hidden_with_user_hidden
         case: 正常
         summary: 利用者が隠した列は幅を戻しても隠したままにする
-        condition: '`test_attach_tables_when_narrow_hidden` の表を 800px で付け、担当の列を目のアイコンで隠してから幅を 390px にし、800px に戻す'
+        condition: '`test_attach_tables_when_narrow_hidden` の表を 900px で付け、担当の列を目のアイコンで隠してから幅を 390px にし、900px に戻す'
         mock: なし（ブラウザ）
-        expected: 800px に戻した後、担当の列のセルが `hidden` を持ち、更新日の列のセルは `hidden` も `is-narrow-hidden` も持たない。表のメニューのボタンの隠した列の数は 390px の間も 1
+        expected: 900px に戻した後、担当の列のセルが `hidden` を持ち、更新日の列のセルは `hidden` も `is-narrow-hidden` も持たない。表のメニューのボタンの隠した列の数は 390px の間も 1
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - 'MOD-472-218#functions[computeTotal]'
@@ -433,6 +433,12 @@ functions:
         condition: '`updated` で並べ替えた状態を、`updated` の列が無い表に戻す'
         mock: なし（ブラウザ）
         expected: 例外を投げず、行が元の並び
+      - name: test_restore_table_state_when_narrow_hidden
+        case: 正常
+        summary: 狭い幅で隠れている列を hidden・widths に持つ状態を戻すと、幅を広げても隠したまま・記録した幅になる
+        condition: '`test_attach_tables_when_narrow_hidden` の表に `resize` を加えて幅 390px の `narrowTarget` の中で付け、付けた直後（`ResizeObserver` の通知の前）に `hidden: ["owner"]`・`widths: [{ key: "updated", width: 200 }]` の状態を戻し、更新日の列が狭い幅で隠れた後に幅を 900px にする'
+        mock: なし（ブラウザ）
+        expected: 900px にした後、担当の列のセルが `hidden` を持ち、更新日の列の見出しの `offsetWidth` が 200px（差が 8px 以内）
     refs:
       - IF-793-1#constraints[描き直し]
   - name: placeTableMenuButton
