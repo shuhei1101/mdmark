@@ -144,6 +144,15 @@ new MutationObserver(async () => {
   }
 }).observe(document.documentElement, { childList: true, subtree: true });
 
+// コメントの一覧のストーリーは、`data-indeterminate` の「すべて選択」を途中の状態にする（`<mdmark-comment-list>` が入れるのと同じ）
+new MutationObserver(() => {
+  for (const box of document.querySelectorAll<HTMLInputElement>(
+    "input[data-indeterminate]",
+  )) {
+    box.indeterminate = true;
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 // GIF の止めたストーリー（隠していない `canvas` を持つもの）は、画像を読み込んだ後に最初のフレームを `canvas` に描く（`mount` が描くのと同じ）
 const drawn = new WeakSet<Element>();
 new MutationObserver(() => {
