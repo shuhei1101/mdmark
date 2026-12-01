@@ -1704,7 +1704,10 @@ test("test_render_table_when_column_display_options", async () => {
     'data-valign-top="0 1 2 3"',
   );
   const cells = startTags(topHtml).filter((tag) => /^<t[hd]\b/.test(tag));
-  const bodyCells = cells.filter((tag) => tag.startsWith("<td"));
+  // 本文の行のセル（`data-label` を持つ。一致なしの行のセルを除く）
+  const bodyCells = cells.filter(
+    (tag) => tag.startsWith("<td") && tag.includes("data-label="),
+  );
   expect(bodyCells).toHaveLength(8);
   for (const cell of bodyCells) {
     expect(cell).toContain("mdmark-cell-top");

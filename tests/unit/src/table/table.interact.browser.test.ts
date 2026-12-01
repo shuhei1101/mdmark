@@ -3509,7 +3509,7 @@ test("test_capture_table_state_when_array_column", async () => {
   ).toBe("true");
 });
 
-/** 担当と更新日を 767px 以下で隠す 4 列の表を、幅 800px の `narrowTarget` の中で付ける */
+/** 担当と更新日を 767px 以下で隠す 4 列の表を、中身の幅が 767px を超える `narrowTarget`（幅 900px。描く先の余白を除いても広い） の中で付ける */
 async function narrowTable(
   options: { onStateChange?: () => void } = {},
 ): Promise<{ root: HTMLElement; wrapper: HTMLElement; target: HTMLElement }> {
@@ -3538,7 +3538,7 @@ async function narrowTable(
       body: renderPlainTable(tableOptions as Parameters<typeof renderTable>[0]),
     } as Parameters<typeof renderTable>[0]),
   );
-  setRootWidth(root, 800);
+  setRootWidth(root, 900);
   detachers.push(attachTables(root, { ...options, narrowTarget: root }));
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
   if (!wrapper) {
@@ -3567,7 +3567,7 @@ test("test_attach_tables_when_narrow_hidden", async () => {
     cellsOfColumn(root, column).every((cell) =>
       cell.classList.contains("is-narrow-hidden"),
     );
-  // 検証: 800px では隠さない
+  // 検証: 900px では隠さない
   for (const column of [2, 3]) {
     expect(cellsOfColumn(root, column).length).toBeGreaterThan(0);
     expect(
@@ -3603,14 +3603,14 @@ test("test_attach_tables_when_narrow_hidden", async () => {
   expect(
     root.querySelector(".mdmark-table-settings-note")?.textContent,
   ).toContain("幅が狭いため隠れている列は、表示を切り替えられません");
-  // 実行: 800px に戻す
-  setRootWidth(root, 800);
+  // 実行: 900px に戻す
+  setRootWidth(root, 900);
   await vi.waitFor(() => {
     expect(
       root.querySelectorAll(".mdmark-table table .is-narrow-hidden"),
     ).toHaveLength(0);
   });
-  // 検証: 800px に戻した後
+  // 検証: 900px に戻した後
   expect(eye(2).disabled).toBe(false);
   expect(eye(3).disabled).toBe(false);
   expect(onStateChange).not.toHaveBeenCalled();
@@ -3636,8 +3636,8 @@ test("test_attach_tables_when_narrow_hidden_with_user_hidden", async () => {
   });
   // 検証: 390px の間も隠した列の数は 1
   expect(badge()).toBe("1");
-  // 実行: 800px に戻す
-  setRootWidth(root, 800);
+  // 実行: 900px に戻す
+  setRootWidth(root, 900);
   await vi.waitFor(() => {
     expect(
       root.querySelectorAll(".mdmark-table table .is-narrow-hidden"),
