@@ -25,6 +25,7 @@ functions:
       | `lightbox` | `attachLightbox` |
       | `gif` | `attachLightbox` の後に `attachGifs`（GIF の包みが拡大のボタンを含むため） |
       | `media` | `attachMediaModal` |
+      | `images` か `media` | `attachMediaRatios` |
       | `media` と `media-resize` | `attachMediaResizes`（`storage` は `sessionStorage`。参照で例外になるときは `null`） |
 
       `attachSections`・`attachTables`・`attachTabs` をこの順にするのは、付けたときも `hashchange` も、`attachTables` が行へ送信する前に `attachSections` が URL の `#ID` の指す閉じたセクションを開くため。
@@ -54,6 +55,7 @@ functions:
       - MOD-472-348#functions[attachDetailsStates]
       - MOD-801-2#functions[attachMediaModal]
       - MOD-805-2#functions[attachMediaResizes]
+      - MOD-855-1#functions[attachMediaRatios]
     unit_tests:
       - name: test_attach_interactions
         case: 正常
@@ -109,6 +111,12 @@ functions:
         condition: '`code`・`tree` がオンで `codeWrap: true` を渡す。別に `code`・`tree` がオフの場合'
         expected: オンのときはどの帯にも `mdmark-code-wrap-toggle` があり `aria-pressed` が `true`。オフのときはボタンが無い
         mock: なし
+      - case: 正常
+        condition: '`{width=400}` の画像を持つ文書を、`images` がオンと、`images`・`media` がオフで付ける'
+        expected: オンでは `attachMediaRatios` が呼ばれ、オフでは呼ばれない
+        mock: '`attachMediaRatios`'
+        name: test_attach_interactions_when_media_ratio
+        summary: 画像か動画がオンなら縦横の比を付ける
 lead: '描いた文書への記法の操作の付与を受け持ち、描いた文書での読者の操作を追加・変更するときに参照する。'
 tags:
   - name: action:操作

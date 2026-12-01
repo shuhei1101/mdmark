@@ -1,0 +1,54 @@
+id: MOD-855-1
+visibility: internal
+title: ライブラリ本体 / 画像と動画 / media-ratio.interact.ts
+lead: 幅を記載した画像と動画の縦横の比を読み込んで図に入れ、幅の指定と高さの上限の両方に収める処理を受け持ち、その収め方を変えるときに参照する。
+functions:
+  - name: attachMediaRatios
+    title: 幅を記載した画像と動画に縦横の比を付ける
+    kind: 関数
+    container: src/media/media-ratio.interact.ts
+    usecase: 画像・動画・音声を配置する
+    scope: internal
+    summary: '`root` の中の `data-fixed-width` の図の `img` と再生バーを持つ `video` の縦横の比を、図の `style` の `--mdmark-media-ratio` に入れる'
+    description: |-
+      対象は `figure[data-fixed-width]` の直下・入れ物の中の `img`（表のセルとギャラリーの中を除く）と `video`。
+      `img` は `complete` で `naturalWidth` が 0 より大きければすぐに、それ以外は `load` で、`naturalWidth ÷ naturalHeight` を入れる。
+      `video` は `readyState` が 1 以上ならすぐに、それ以外は `loadedmetadata` で、`videoWidth ÷ videoHeight` を入れる。
+      幅か高さが 0 のときは入れない。
+      CSS は `--mdmark-media-ratio` があるときだけ、幅を `min(var(--mdmark-image-width), calc(var(--mdmark-media-max-height, 80dvh) × 比))` にする（無い間は記載した幅で出す）。
+      返却した関数は `load`・`loadedmetadata` の受け取りを解除し、入れた `--mdmark-media-ratio` を削除する
+    args:
+      - name: options
+        type: '{ root: HTMLElement }'
+        required: true
+        description: 描いた文書の根
+    returns:
+      type: () => void
+      description: 受け取りと入れた比を削除する関数
+    side_effects: 図の `style` に `--mdmark-media-ratio` を入れる
+    refs:
+      - IF-472-35#constraints[動画と画像の高さの上限]
+    status: planned
+    unit_tests:
+      - name: test_attach_media_ratios
+        case: 正常
+        summary: 読み込んだ画像と動画の縦横の比を図に入れる
+        condition: '`data-fixed-width` の図の 200×120 の画像（読み込み済み）と 720×1280 の動画（`loadedmetadata` を発火する）、`data-fixed-width` を持たない図の画像'
+        expected: '1 つ目の図が `--mdmark-media-ratio: 1.6666666666666667`、2 つ目が `0.5625`、3 つ目は `--mdmark-media-ratio` を持たない'
+        mock: なし
+      - name: test_attach_media_ratios_when_detached
+        case: 正常
+        summary: 削除で比と受け取りを戻す
+        condition: 読み込んでいない画像の図で、返却した関数を呼んでから `load` を発火する。別に読み込み済みの画像の図で返却した関数を呼ぶ
+        expected: どちらも図が `--mdmark-media-ratio` を持たない
+        mock: なし
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachMediaRatios`（`--mdmark-media-ratio`） | 比・ratio・naturalWidth・videoWidth・loadedmetadata | `attachMediaResize` の縦横の比（`videoHeight ÷ videoWidth`）、ライトボックスの全体が収まる倍率 | 別に新規作成する（`attachMediaResize` は機能 `media-resize` の動画だけで、画像と機能がオフの動画には該当しない。ライトボックスは開いた画像だけを扱う） |
+tags:
+  - name: topic:動画
+  - name: topic:画像
+  - name: topic:dom
+  - name: action:付与
