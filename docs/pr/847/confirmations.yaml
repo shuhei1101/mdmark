@@ -1,0 +1,13 @@
+confirmations:
+  - topic: 狭い幅で隠した列の、テーブル設定の目のアイコンの名前（aria-label）
+    decision: '`「{列名}」は幅が狭いため隠れています`（推奨案 A）'
+    decided_by: 👍
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/847#discussion_r4752353701
+    commit: 63fa3638
+  - topic: 狭い幅で隠した列がある時の、テーブル設定のパネルの案内
+    decision: '`幅が狭いため隠れている列は、表示を切り替えられません`（推奨案 A）'
+    decided_by: 👍
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/847#discussion_r4752354818
+    commit: 63fa3638
