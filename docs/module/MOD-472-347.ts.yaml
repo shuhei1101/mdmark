@@ -75,7 +75,7 @@ functions:
         summary: ピン止めのボタンが hidden でも見出しの幅にボタンを含める
         condition: ピン止めのボタンが `hidden` の表と、同じ表でボタンの `hidden` を除いた表を測る
         mock: なし（ブラウザ）
-        expected: 両方の列ごとの `head` が同じ値で、表の中のボタンは `hidden` のまま
+        expected: 両方の列ごとの `head` が同じ値で、`headBare` が `head` より狭く、表の中のボタンは `hidden` のまま
     status: planned
     callees:
       - MOD-472-229#functions[removeHiddenText]
@@ -98,7 +98,9 @@ functions:
       CSS は `data-auto-width` の表を `table-layout: fixed` にして、この 2 つの変数を `width` に使用する（印刷の媒体では使用しない）。
       読者がつまみで入れたインラインの `width` は変数より優先される。
 
-      `measureColumns` の `head` は、見出しのセルの中のピン止めのボタンが `hidden` でもボタンを出したときの幅を含めて測る（計測用の要素の中ではボタンの `hidden` を除く）。そのため見出しの最小の幅は表がはみ出すかどうかで変わらず、ピン止めのボタンの出し入れでは測り直さず、列の幅も再計算しない（`MutationObserver` は付けない）。
+      `measureColumns` の `head` は、見出しのセルの中のピン止めのボタンが `hidden` でもボタンを出したときの幅を含めて測り（計測用の要素の中ではボタンの `hidden` を除く）、`headBare` はボタンを除いて測る。
+      列の幅を決めるときは、`head` を見出しの下限にした最小の幅の合計が `available` に収まればその下限を使用する。収まらず、`headBare` を下限にすれば収まるときは `headBare` を下限にし、描いたピン止めのボタンを先に `hidden` にする（表が収まるとボタンは出ないため）。どちらでも収まらなければ `head` を下限にする。
+      そのため見出しの最小の幅は描いたボタンの有無で変わらず、ピン止めのボタンの出し入れでは測り直さず、列の幅も再計算しない（`MutationObserver` は付けない）。
       表を包む要素を `ResizeObserver` で見、`contentRect.width` が前と変わったときだけ再計算する（高さだけの変化・並べ替え・絞り込み・列の表示の切り替えでは再計算しない）。
       戻り値の `columnsChanged` は、列の表示を切り替えた後に呼び、再計測せず、表示している列の `--mdmark-auto-width` を変えずに `--mdmark-auto-table-width` を表示している列の幅の合計にする。
       後から表示した列は、前に決めた幅があればその幅、無ければその時点で測って `columnBounds` の `min`（`is-resized` の列は `offsetWidth`）を入れる。
@@ -190,6 +192,12 @@ functions:
         condition: 全ての列の最小の幅の合計と同じ幅の要素にピン止めのある表を描き、要素の幅を 1px ずつ 3 回変える。列の幅の計算の回数を数える
         mock: なし（ブラウザ）
         expected: 計算は描いた直後の 1 回と幅を変えた 3 回の計 4 回だけで、次の描画まで待っても増えない
+      - name: test_attach_auto_column_widths_when_fits_without_pin
+        case: 正常
+        summary: ピン止めのボタンを含む見出しの幅では収まらず、ボタンを除けば収まる表は、ボタンを除いた幅で収めてボタンを隠す
+        condition: '`data-features="sort pin resize"` の 3 列の表（列名 `列 1`〜`列 3`、ピン止めのボタンを出した状態）を、ボタンを含む見出しの幅の合計より狭く、ボタンを除いた幅の合計より広い幅の要素に付ける'
+        mock: なし
+        expected: 表の幅が包む要素の `clientWidth` 以下で、全てのピン止めのボタンが `hidden`
     status: planned
 refs:
   - IF-472-35#constraints[列の幅]
