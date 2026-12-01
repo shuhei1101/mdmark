@@ -34,6 +34,8 @@ export type MdmarkTableColumn = {
     sortable?: boolean;
     /** 本文のセルの中身の縦の位置 */
     verticalAlign?: "top" | "middle";
+    /** `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `values` に含めない */
+    addInput?: boolean;
 };
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
 export type MdmarkTableRow = {

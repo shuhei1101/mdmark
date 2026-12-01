@@ -1,4 +1,4 @@
-import { type MdmarkCommentStore } from "./spec.ts";
+import { type MdmarkCommentDraft, type MdmarkCommentStore } from "./spec.ts";
 /** `attachComments` の Promise の値 */
 export type CommentsController = {
     /** マーカーを削除して文字を元に戻し、配置した要素と受け取りを解除する。2 回目以降は何もしない */
@@ -18,8 +18,11 @@ export type CommentsPartModule = {
         reveal?: (element: HTMLElement) => void;
         margin?: boolean;
         closeOnEvent?: boolean;
+        onQuote?: CommentQuoteHandler;
     }) => Promise<CommentsController>;
 };
+/** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る関数 */
+export type CommentQuoteHandler = (draft: Omit<MdmarkCommentDraft, "body">) => void;
 /** 枠を箇所の下に配置し、下に収まらなければ上に配置し、左右は画面の中に収める */
 export declare function placePopover(options: {
     /** 配置する枠 */
@@ -41,4 +44,6 @@ export declare function attachComments(options: {
     margin?: boolean;
     /** 保存・修正・削除の関数の戻り値を待たずに閉じ、表示を変えないか（既定 `false`。コメントのカスタム要素だけが `true` を指定する） */
     closeOnEvent?: boolean;
+    /** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る（`externalForm` のコメントのカスタム要素だけが指定する） */
+    onQuote?: CommentQuoteHandler;
 }): Promise<CommentsController>;

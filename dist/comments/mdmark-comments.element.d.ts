@@ -1,4 +1,4 @@
-import { type MdmarkComment } from "./spec.ts";
+import { type MdmarkComment, type MdmarkCommentDraft } from "./spec.ts";
 /** コメントの編集のイベントの値 */
 export type MdmarkCommentEditDetail = {
     /** 編集したコメントの `id` */
@@ -11,6 +11,8 @@ export type MdmarkCommentRemoveDetail = {
     /** 削除するコメントの `id` */
     id: string;
 };
+/** 選んだ箇所のイベントの値 */
+export type MdmarkCommentQuoteDetail = Omit<MdmarkCommentDraft, "body">;
 /** カスタム要素の名前 */
 export declare const COMMENTS_ELEMENT_NAME = "mdmark-comments";
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -27,6 +29,9 @@ export declare class MdmarkCommentsElement extends BaseElement {
     /** 吹き出しに「削除」を出すか */
     get removable(): boolean;
     set removable(value: boolean);
+    /** コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信するか */
+    get externalForm(): boolean;
+    set externalForm(value: boolean);
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、付け直しを予約する */
     connectedCallback(): void;
     /** マーカーを削除して文字を元に戻し、`document` の受け取りを解除する */
