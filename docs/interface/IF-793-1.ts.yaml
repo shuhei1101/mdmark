@@ -390,7 +390,7 @@ flows:
     summary: 要素の幅がしきい値以下の間だけ列を隠し、表の状態と利用者が隠した列とは分けて扱う
     setup:
       - name: 配布物を読み込んだページ
-        description: 正常系と同じ。要素の幅を 800px と 390px に変えられる。`mdmark-table-state` を受けて `detail` を配列に記録する
+        description: 正常系と同じ。要素は `.mdmark` の外に配置し、利用側の CSS で `display` を指定しない。要素の幅を 800px と 390px に変えられる。`mdmark-table-state` を受けて `detail` を配列に記録する
       - name: 列の定義と行のデータ
         description: '正常系と同じ列の定義で、行のデータは 1・2 行目の `title` を 20 文字未満（`設計`・`長いタイトル`）にしたもの（`title` を長文の列にしない）。`owner` と `updated` に `hideMaxWidth: 767` を指定する'
         notes: 390px で 4 列の最小の幅の合計は収まらず、`title` と `state` の 2 列の最小の幅の合計は収まる
@@ -420,6 +420,7 @@ flows:
       - 幅を変えても `mdmark-table-state` は届かず、`state.hidden` が空のまま
       - 幅 390px で開いたテーブル設定のパネルで、担当と更新日の行が今の位置にあり、目のアイコンが `disabled`。タイトルと状態の行の目のアイコンは今と同じ
       - 幅を 800px に戻すと、見出しとセルが 4 列に戻る
+      - 要素の `display` の計算値が `block` で、要素の幅（`getBoundingClientRect().width`）が 0 より大きい
     test: test_normal_when_columns_hidden_by_width
   - name: 正常系（列ごとに並べ替えをオフにする）
     summary: 並べ替えをオフにした列だけ並べ替えのボタンを出さず、その列を指す状態の並べ替えも無視する
@@ -793,7 +794,7 @@ constraints:
   - item: 配列の値の列
     constraint: 値が文字列の配列のセルは、値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補は配列の値を 1 つずつにする。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
   - item: 狭い幅で隠す列
-    constraint: 要素の幅が `columns[].hideMaxWidth` 以下の間、その列の見出しとセルを出さない。要素の幅が変わるたびにもう一度判定し、並べ替え・絞り込み・ピン止め・列の幅・列の並びを保ち、`mdmark-table-state` を送信しない。幅で隠した列は `state.hidden` に含めない。テーブル設定のパネルでは今の位置に並べたまま、目のアイコンを `disabled` にし、狭い幅で隠れていることを表すアイコンと文言を付ける。幅がしきい値を超えると、利用者が隠していない列はもう一度出す
+    constraint: '要素は、利用側が `display` を指定しなくても描いた文書（`.mdmark`）の中か外かによらずブロックの要素として描き（配布物の CSS の `@layer mdmark` の `mdmark-table { display: block; }`）、要素の幅を測る。要素の幅が `columns[].hideMaxWidth` 以下の間、その列の見出しとセルを出さない。要素の幅が変わるたびにもう一度判定し、並べ替え・絞り込み・ピン止め・列の幅・列の並びを保ち、`mdmark-table-state` を送信しない。幅で隠した列は `state.hidden` に含めない。テーブル設定のパネルでは今の位置に並べたまま、目のアイコンを `disabled` にし、狭い幅で隠れていることを表すアイコンと文言を付ける。幅がしきい値を超えると、利用者が隠していない列はもう一度出す'
     notes: 比べるのは画面の幅でなく要素の幅。幅で隠れている間も、利用者の操作で隠した列とピン止めは `state` に保つ
   - item: 並べ替えない列
     constraint: '`columns[].sortable` が `false` の列は、見出しに並べ替えのボタンを出さず、見出しを押しても並べ替えない。`state.sort.key` がその列を指す `state` を代入したときは、通知ブロックを出さずに並べ替えていない状態で描き、`state` を読み取ると `sort` が `null`'

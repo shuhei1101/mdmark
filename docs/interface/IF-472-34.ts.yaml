@@ -3251,6 +3251,40 @@ flows:
       - SC-472-23#scenarios[正常シナリオ（折り返す指定のタブ）]
       - SC-472-23#scenarios[異常シナリオ（真偽値でない折り返しの指定）]
       - '#constraints[タブ]'
+  - name: 正常系（動画と画像の高さの上限）
+    summary: 動画と画像ごとの `max-height`・ページの設定のマーカー・設定の `media.max-height` を、この優先の順で `--mdmark-media-max-height` にする
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 動画と画像の Markdown
+        description: '`![素材](clip.mp4)`・`![素材](clip.mp4){max-height=40%}`・`![写真](photo.png)`・`![読み上げ](voice.mp3){max-height=40%}` をそれぞれ画像だけの段落に持つ文書と、同じ本文の先頭に `<!-- page: {"media": {"max-height": "100%"}} -->` を持つ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown, { config: { media: { "max-height": "60%" } } })
+        M-->>C: 属性の無い動画と画像を 60dvh、max-height の動画を 40dvh にした HTML 文字列
+        C->>M: render(page のマーカーを持つ markdown, { config: { media: { "max-height": "60%" } } })
+        M-->>C: 属性の無い動画と画像を 100dvh にした HTML 文字列
+        C->>M: render(markdown)
+        M-->>C: 属性の無い動画と画像に変数を付けない HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - '1 回目の 1 つ目の動画と画像の `figure` が `--mdmark-media-max-height: 60dvh` を持つ'
+      - '2 つ目の動画の `figure` はどの回も `--mdmark-media-max-height: 40dvh` を持つ'
+      - 音声の `max-height` は適用せず、音声の前に記載の警告がある
+      - '2 回目の属性の無い動画と画像の `figure` が `--mdmark-media-max-height: 100dvh` を持ち、本文にマーカーの文字が無い'
+      - 3 回目の属性の無い動画と画像の `figure` は `--mdmark-media-max-height` を持たない
+    test: test_normal_when_media_max_height
+    refs:
+      - SC-472-67#scenarios[正常シナリオ（高さの上限を設定・ページの設定・属性で変える）]
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -3609,15 +3643,19 @@ constraints:
   - item: 画像の属性
     constraint: '`images` がオンのとき、画像（動画・音声を含む）の直後の `{属性 …}` を空白で区切って読み込み、画像に適用して出力から除外する。
 
-      属性は `width=値`（`300` か `300px` の px と、`1`〜`100` の `%`）・`align=left|center|right`・`nolightbox`、動画・音声だけの `autoplay`・`muted`・`loop`・`poster=パス`・`modal`、動画だけの `thumbnail`。
+      属性は `width=値`（`300` か `300px` の px と、`1`〜`100` の `%`）・`max-height=値`（`1`〜`100` の `%`）・`align=left|center|right`・`nolightbox`、動画・音声だけの `autoplay`・`muted`・`loop`・`poster=パス`・`modal`、動画だけの `thumbnail`。
 
       `width` は `--mdmark-image-width: {値}` を、画像だけの段落なら `figure` の `style`、文の中の画像なら `img` の `style` に配置する。
+
+      `max-height` は `--mdmark-media-max-height: {値}dvh` を `width` と同じ場所に配置する。
+
+      `max-height` を記載しない画像（表のセルの中とギャラリーを除く）と再生バーを持つ動画は、ページの設定のマーカーの `media.max-height`、無ければ `opts.config.media.max-height` の値を同じ場所に配置する（どちらも無いか値が `80%` のときは配置せず、`mount` の CSS の既定の `80dvh` に任せる）。
 
       `align` は画像だけの段落の `figure` の `data-align` にする。
 
       `nolightbox` は `img` に `data-nolightbox` を付ける。
 
-      知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した `autoplay`・`muted`・`loop`・`poster`・`modal`・`thumbnail`・音声に記載した `thumbnail`・`poster` を持たない動画の `thumbnail`・制約「動画と音声の再生のボタン」で再生のボタンにする動画・音声の `width`・`align` は適用せずに、画像の前（文の中の画像は段落の前）に記載の警告を配置し、本文に読み込めない属性と記載できる属性を出す。
+      知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した `autoplay`・`muted`・`loop`・`poster`・`modal`・`thumbnail`・音声に記載した `thumbnail`・`max-height`・`poster` を持たない動画の `thumbnail`・制約「動画と音声の再生のボタン」で再生のボタンにする動画・音声の `width`・`align`・`max-height` は適用せずに、画像の前（文の中の画像は段落の前）に記載の警告を配置し、本文に読み込めない属性と記載できる属性を出す。
 
       `images` がオフのときは `{…}` を記載した文字のまま出す'
   - item: 画像の図とキャプション
@@ -3836,7 +3874,7 @@ constraints:
       `csv` がオフのときは制約「コードブロック」のとおり描く'
     notes: 読み取りは自前の同期の処理（ライブラリ選定で決定）。外観はモック `docs/mock/components/csv-table/`
   - item: ページの設定のマーカー
-    constraint: '文書の先頭の `<!-- page: {JSON のオブジェクト} -->` は本文に出さない。記載できるキーの知らない値があるときは文書の先頭に、先頭に無い page のマーカーはその場所に、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」と同じ記載の警告を出す。知らないキーは警告を出さずに無視する。明暗・テーマ・右側の目次の出し方は描く先の要素とページに適用するもので、`render` の文字列には含めない。`media.width` は制約「動画と音声」のとおり `render` の文字列に含める'
+    constraint: '文書の先頭の `<!-- page: {JSON のオブジェクト} -->` は本文に出さない。記載できるキーの知らない値があるときは文書の先頭に、先頭に無い page のマーカーはその場所に、インターフェース定義『文書を描く』の制約「ページの設定のマーカー」と同じ記載の警告を出す。知らないキーは警告を出さずに無視する。明暗・テーマ・右側の目次の出し方は描く先の要素とページに適用するもので、`render` の文字列には含めない。`media.width` は制約「動画と音声」、`media.max-height` は制約「画像の属性」のとおり `render` の文字列に含める'
   - item: カードの格子
     constraint: '`card-grid` がオンのとき、`<!-- cards -->` 〜 `<!-- /cards -->` の中身のリスト 1 つを `<ul class="mdmark-card-grid">` にし、項目ごとの `<li>` に、リンクを持つ項目は `<a class="mdmark-card-grid-item" href="{最初のリンク先}">`、持たない項目は `<div class="mdmark-card-grid-item">` を配置する。
 
