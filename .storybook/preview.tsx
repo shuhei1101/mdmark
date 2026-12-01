@@ -83,8 +83,6 @@ const attachStoryMediaResizes = async (): Promise<void> => {
     );
     if (marker.dataset.storyMediaResize === "focus") {
       handle?.focus();
-    } else if (marker.dataset.storyMediaResize === "menu") {
-      handle?.click();
     }
   }
 };

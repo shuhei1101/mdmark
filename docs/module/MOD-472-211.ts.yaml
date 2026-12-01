@@ -75,6 +75,9 @@ data_models:
       - name: mediaWidth
         type: string | undefined
         description: 既定を適用した設定の `media.width`（`renderDocument` が入れる。`buildImageFigures` が `env.page?.mediaWidth` が無いときに使用する）
+      - description: 既定を適用した設定の `media.max-height`（`renderDocument` が入れる。`buildImageFigures` が `env.page?.mediaMaxHeight` が無いときに使用する。既定の `80%` のときは `undefined`）
+        name: mediaMaxHeight
+        type: string | undefined
   - name: FoundMark
     title: 取得したマーカー
     container: src/render/parser.ts
@@ -316,3 +319,8 @@ tags:
   - name: topic:markdown
   - name: tool:markdown-it
   - name: topic:部品
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `RenderEnv.mediaMaxHeight` | media・maxHeight・高さの上限 | `RenderEnv.mediaWidth` | 別に新規作成する（同じ経路で渡すが、意味が幅と高さで違う） |

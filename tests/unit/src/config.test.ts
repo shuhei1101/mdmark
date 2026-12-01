@@ -84,7 +84,7 @@ test("test_resolve_config", async () => {
     htmlScripts: { url: DEFAULT_HTML_SCRIPTS_URL },
     mermaid: { url: DEFAULT_MERMAID_URL, theme: "mdmark", themeVariables: {} },
     sideToc: { mode: "hover" },
-    media: { width: undefined },
+    media: { width: undefined, maxHeight: undefined },
     code: { wrap: false },
     table: { pin: "each", pinDefault: false, longColumnMin: 45 },
     colorTheme: "dev-swiss",
@@ -481,4 +481,22 @@ test("test_resolve_map_config_when_packets", async () => {
   expect(omitted.packets).toEqual({ fill: "tinted", palette: "accent" });
   expect(given.packets).toEqual({ fill: "ring", palette: "cool" });
   expect(unknown.packets).toEqual({ fill: "tinted", palette: "accent" });
+});
+
+// 高さの上限を書式に合う既定でない値だけ取る（正常系）
+test("test_resolve_config_when_media_max_height_given", async () => {
+  // 準備
+  const { resolveConfig } = await loadConfig();
+  const configs = [
+    { media: { "max-height": "60%" } },
+    { media: { "max-height": "80%" } },
+    { media: { "max-height": "0%" } },
+    { media: { "max-height": "60dvh" } },
+  ] as unknown as MdmarkConfig[];
+  // 実行
+  const result = configs.map(
+    (config) => resolveConfig({ config }).media.maxHeight,
+  );
+  // 検証
+  expect(result).toEqual(["60%", undefined, undefined, undefined]);
 });

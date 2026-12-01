@@ -1500,6 +1500,8 @@ elements:
         value: 属性に `nolightbox` が無く、`lightbox` がオンのとき `true`
       - name: only
         value: '`src` のフラグメントが `#only-light` なら `light`、`#only-dark` なら `dark`'
+      - name: maxHeight
+        value: 属性の `max-height=`。無ければページの設定のマーカーか設定の `media.max-height`（`80%` のときは指定しない）
     position: 描く先の要素
     description: 画像 1 つだけの段落の画像。title をキャプションにし、幅・配置を当て、今の配色に合わない `#only-*` の画像を隠す。拡大できる画像は拡大のボタンで包み、右上に拡大のアイコンを出す
     visible_when: 文書に画像だけの段落があり、`images` がオンのとき
@@ -1508,6 +1510,8 @@ elements:
     refs:
       - IF-472-34#constraints[画像の図とキャプション]
       - IF-472-35#constraints[ライトボックス]
+      - IF-472-35#constraints[動画と画像の高さの上限]
+      - IF-472-34#constraints[画像の属性]
     status: planned
   - name: ギャラリー
     id: gallery
@@ -1541,7 +1545,7 @@ elements:
       - name: total
         value: 同じ文書の拡大できる画像のうち、今の配色で隠れていないものの数
     position: 描く先の要素 > ライトボックス
-    description: 画像の拡大のボタンで開く `dialog` のモーダル。画像を全体が収まる倍率で出し、前後への切り替え・拡大と縮小（ピンチを含む）・移動を図の全画面と同じ操作で行う。拡大中は要素「ライトボックスの移動のボタン」でも動かせる
+    description: 画像の拡大のボタンで開く `dialog` のモーダル。画像を全体が収まる倍率で出し、前後への切り替え・拡大と縮小（ピンチを含む）・移動を図の全画面と同じ操作で行う
     visible_when: 画像の拡大のボタンを押してから閉じるまで
     action: 閉じるボタン・Esc・画像の外の背景で閉じ、フォーカスを押した画像の拡大のボタンへ戻す。文書のスクロールの位置は開く前のまま
     refs:
@@ -1574,15 +1578,16 @@ elements:
       - name: resizable
         value: 機能 `media-resize` がオンで、再生バーを持つ動画のとき `true`
     position: 描く先の要素
-    description: 拡張子が動画・音声の画像を、再生バーを持つ要素にして図に入れる（表のセルの中と属性 `modal`・`thumbnail` のものは要素「動画・音声の再生のボタン」）。文の中に記載しても段落の後ろに配置する。印刷では動画の代わりに `poster` の画像を出す
+    description: 拡張子が動画・音声の画像を、再生バーを持つ要素にして図に入れる（表のセルの中と属性 `modal`・`thumbnail` のものは要素「動画・音声の再生のボタン」）。文の中に記載しても段落の後ろに配置する。再生バーを持つ動画は、高さを `--mdmark-media-max-height`（既定は画面の高さの 80%）に収める。印刷では動画の代わりに `poster` の画像を出す
     visible_when: 文書に拡張子が動画・音声の画像があり、`media` がオンのとき
     tab_order: 0
     refs:
       - IF-472-34#constraints[動画と音声]
       - IF-472-35#constraints[動画の大きさのリサイズハンドル]
       - IF-472-35#constraints[ページの設定のマーカー]
+      - IF-472-35#constraints[動画と画像の高さの上限]
     status: planned
-    action: 再生バーを持つ動画は、右下の角のリサイズハンドルのドラッグと `↑`・`↓` で縦横の比を保って幅を変え、動かさずに押すか Enter・Space で大きさのメニュー（小さくする・大きくする・元の大きさに戻す）を開き、ダブルクリックで記載した幅に戻す。幅は 160px 以上、本文の幅以下
+    action: 再生バーを持つ動画は、右下の角のリサイズハンドルのドラッグと `↑`・`↓` で縦横の比を保って幅を変え、ダブルクリックで開いた直後の大きさに戻す。幅は 160px 以上、本文の幅以下。ハンドルを押してもメニューは開かない
   - name: GIF のボタン
     id: gif-toggle
     kind: button
@@ -1753,13 +1758,13 @@ elements:
     type: 列の順と列ごとの表示・非表示
     visible_when: 表のメニューのテーブル設定の項目で開いたとき
     initial_value: Markdown に記載した列の順で、`columns.{列名}.hidden` の列を隠した状態（順と表示は覚えず、再描画すると戻る）
-    action: つまみをドラッグ＆ドロップするか、つまみにフォーカスして ↑・↓ キーで列を動かす（同じ範囲の中だけ。`through` の表は同じピン止めの側の中だけで、`each` の表は留めているかを列が持ったまま動く）。つまみを動かさずに押すか Enter・Space で表の列の移動のメニューを開く。目のアイコンで列を隠す・出す。Markdown に記載した先頭の列は隠せない
+    action: つまみをドラッグ＆ドロップするか、つまみにフォーカスして ↑・↓ キーで列を動かす（同じ範囲の中だけ。`through` の表は同じピン止めの側の中だけで、`each` の表は留めているかを列が持ったまま動く）。目のアイコンで列を隠す・出す。Markdown に記載した先頭の列は隠せない
     refs:
       - IF-472-35#constraints[列の並べ替え]
       - IF-472-35#constraints[表の操作]
     status: planned
     notes:
-      エラーメッセージ: '案内の文言: `つまみをドラッグするか、つまみを押して開くメニュー・↑・↓ キーで並べ替えます。先頭の列は隠せません`（`reorder` の機能だけの表は後ろの文を出さない。`columns` の機能だけの表は `先頭の列は隠せません` だけ）'
+      エラーメッセージ: '案内の文言: `つまみをドラッグするか、↑・↓ キーで並べ替えます。先頭の列は隠せません`（`reorder` の機能だけの表は後ろの文を出さない。`columns` の機能だけの表は `先頭の列は隠せません` だけ）'
   - name: 階層の表の開閉のボタン
     id: tree-toggle
     kind: button
@@ -2188,17 +2193,6 @@ elements:
       - IF-472-35#constraints[表の操作]
       - IF-472-35#constraints[CSV の表と元の CSV の切り替え]
     status: planned
-  - name: 表の列の移動のメニュー
-    id: table-move-menu
-    kind: group
-    position: 描く先の要素 > 表 > 表のテーブル設定のパネル > 押したつまみの近く
-    description: '`role="group"`・`aria-label="「{列名}」の列の移動"`。`前へ移す`・`後ろへ移す` のボタンを並べる。同じ範囲の中でその向きへ動かせないボタンは `disabled`。開いたら押せる最初のボタンへフォーカスを移し、メニューの外を押すか Esc で閉じる（Esc は開いたつまみへフォーカスを戻す）。つまみは `aria-expanded`・`aria-controls` で開閉を示す'
-    label: 「{列名}」の列の移動
-    visible_when: '`reorder` の表のテーブル設定のパネルで、動かせる列のつまみを 4px 以上動かさずに押すか、つまみにフォーカスして Enter・Space を押したとき'
-    action: ボタンを押すとその列を同じ範囲の中で 1 つ前・後ろへ動かし、メニューを開いたままにする。押したボタンが `disabled` になったらもう一方のボタンへフォーカスを移す
-    refs:
-      - IF-472-35#constraints[列の並べ替え]
-    status: planned
   - id: code-wrap-toggle
     kind: button
     name: 折り返しのボタン
@@ -2211,52 +2205,6 @@ elements:
     visible_when: 帯を持つコードブロックと `mount` が帯を付けたファイルツリーで、印刷していないとき
     refs:
       - IF-472-35#constraints[コードブロックとファイルツリーの折り返しの切り替え]
-    status: planned
-  - id: map-move-button
-    kind: button
-    name: map の移動のボタン
-    label: 「{表示名}」を移動
-    position: 描く先の要素 > map の構成図・map のシーケンス図 > 最後に動かさずに押した要素の内側の右上の角（図のパネルと重なるときは左上）
-    description: lucide の `move` のアイコンだけのボタン（24px 四方以上、`aria-haspopup="true"`・`aria-expanded`、ツールチップ `移動`）。表示名はノード・グループ・参加者の名前、線の区間は両端の名前を `→` でつないだもの
-    initial_state: 活性
-    action: 押すと要素「map の移動のメニュー」を開く
-    visible_when: 構成図のノード・グループのタイトルの行と縁・線の区間か、シーケンス図の参加者の箱を 4px 未満の動きで押した後。選択が解けたときと、メッセージの線で参加者を選んだときは出さない
-    refs:
-      - IF-472-35#constraints[map の要素のドラッグしない移動]
-    status: planned
-  - id: map-move-menu
-    kind: group
-    name: map の移動のメニュー
-    label: 「{表示名}」の移動
-    position: 描く先の要素 > map の構成図・map のシーケンス図 > 動かす要素・移動のボタン・図のパネルと重ならない側（下・上・右・左の順）
-    description: '`role="group"`。ノードとグループは `上へ移す`・`下へ移す`・`左へ移す`・`右へ移す`、線の区間は区間と直角の 2 つの向き、参加者は `左へ移す`・`右へ移す` のボタンを並べる。動かしても位置が変わらない向きは `disabled`。グループの右下の角で開いたときは `「{タイトル}」の大きさ` の名前で `右へ広げる`・`下へ広げる`・`左へ狭める`・`上へ狭める` を並べる'
-    action: ボタンを押すと Alt + その向きの矢印キー（大きさのメニューは角の矢印キー）と同じ刻みで動かし、メニューを開いたまま押した項目にフォーカスを残す。Esc で閉じて移動のボタン（角）へフォーカスを戻す
-    visible_when: 要素「map の移動のボタン」を押したときと、グループの右下の角を 4px 未満の動きで押したとき
-    refs:
-      - IF-472-35#constraints[map の要素のドラッグしない移動]
-    status: planned
-  - id: lightbox-move-button
-    kind: button
-    name: ライトボックスの移動のボタン
-    label: 拡大した画像を移動
-    position: 描く先の要素 > ライトボックス > 上の帯のボタンの並びの先頭
-    description: lucide の `move` のアイコンだけのボタン（`aria-haspopup="true"`・`aria-expanded`、ツールチップ `移動`）。押すと `role="group"`・`aria-label="拡大した画像の移動"` のメニューに `上へ移す`・`下へ移す`・`左へ移す`・`右へ移す` を並べ、端まで動かした向きは `disabled`
-    initial_state: 活性
-    action: メニューの項目を押すと矢印キーと同じだけ画像の場所をスクロールさせ、メニューを開いたままにする。メニューを開いている間の Esc はメニューだけを閉じる。全体が収まる倍率に戻ったらボタンとメニューを取り除き、フォーカスがあれば倍率のボタンへ移す
-    visible_when: 画像が収まらない倍率に拡大している間
-    refs:
-      - IF-472-35#constraints[ライトボックスの拡大・縮小・移動]
-    status: planned
-  - id: diagram-resize-menu
-    kind: group
-    name: 図の高さのメニュー
-    label: 「{図の題名}」の表示の高さ
-    position: 描く先の要素 > 図の部品 > リサイズハンドルの下（入らないときは上）
-    description: '`popover` の `role="group"`。「低くする」「高くする」「全体が収まる高さにする」の 3 つのボタンを並べ、下限・上限・全体が収まる高さのときはそのボタンを `disabled` にする（動画の大きさのメニューと同じ構造）'
-    action: ボタンを押すと `↑`・`↓`（32px）かダブルクリックと同じだけ表示する枠の高さを変え、メニューを開いたままにする。Esc・外を押して閉じたらハンドルへフォーカスを戻す
-    visible_when: 図のリサイズハンドルを 4px 以下の動きで押したときと、ハンドルにフォーカスして Enter・Space を押したとき。全画面のモーダルの中と印刷では出さない
-    refs:
-      - IF-472-35#constraints[図の高さのリサイズハンドル]
     status: planned
 mock: docs/mock/pages/ui-canvas/80/side-by-side/
 lead: mdmark が描く先の要素の中に描く文書。Markdown の本文に加え、mdmark が追加する UI の項目（横スクロールする領域のキー操作・表の列名・タスクのチェックボックス・外部ライブラリと拡張のマーカーの場所・拡張記法の部品・記載の警告）を持つ。

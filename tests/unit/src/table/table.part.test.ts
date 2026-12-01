@@ -1151,11 +1151,12 @@ test("test_render_table_settings_when_groups", async () => {
   ]);
 });
 
-// 開いたつまみの後ろに列の移動のメニューを出し、動かせない向きを `disabled` にする（正常系）
-test("test_render_table_settings_when_move_menu", async () => {
+// つまみに列の移動のメニューを付けない（正常系）
+test("test_render_table_settings_without_move_menu", async () => {
   // 準備
   const { renderTableSettings } = await loadTable();
-  const options = {
+  // 実行
+  const html = renderTableSettings({
     id: "t1",
     columns: ["名前", "型", "既定", "説明"],
     order: [0, 1, 2, 3],
@@ -1163,43 +1164,15 @@ test("test_render_table_settings_when_move_menu", async () => {
     features: ["reorder" as const],
     groups: [undefined, undefined, undefined, undefined],
     pinned: 0,
-  };
-  // 実行
-  const first = renderTableSettings({ ...options, moveMenu: 0 });
-  const middle = renderTableSettings({ ...options, moveMenu: 2 });
-  const closed = renderTableSettings(options);
-  // 検証: 先頭の列のメニュー
-  const grips = findTags(first, "mdmark-table-settings-grip");
-  expect(grips.map((tag) => /aria-expanded="([^"]*)"/.exec(tag)?.[1])).toEqual([
-    "true",
-    "false",
-    "false",
-    "false",
-  ]);
-  // 検証: どの場合も一覧の直下には li だけを配置する
-  for (const html of [first, middle, closed]) {
-    const list = innerHtml(html, 'class="mdmark-table-settings-list"');
-    expect(list.replace(/<li\b[\s\S]*?<\/li>/g, "")).toBe("");
+  });
+  // 検証
+  for (const tag of findTags(html, "mdmark-table-settings-grip")) {
+    expect(tag).not.toContain("aria-expanded");
+    expect(tag).not.toContain("aria-controls");
   }
-  const item = outerHtml(first, 'data-column="0"');
-  expect(item).toContain('<div class="mdmark-table-move-menu"');
-  const menu = findTag(first, "mdmark-table-move-menu");
-  expect(menu).toContain('role="group"');
-  expect(menu).toContain('aria-label="「名前」の列の移動"');
-  expect(menu).not.toMatch(/\shidden\b/);
-  expect(findTag(first, 'data-move="before"')).toMatch(/\sdisabled\b/);
-  expect(findTag(first, 'data-move="after"')).not.toMatch(/\sdisabled\b/);
-  // 検証: 途中の列のメニュー
-  expect(findTag(middle, 'data-move="before"')).not.toMatch(/\sdisabled\b/);
-  expect(findTag(middle, 'data-move="after"')).not.toMatch(/\sdisabled\b/);
-  // 検証: 閉じたメニュー
-  expect(findTag(closed, "mdmark-table-move-menu")).toMatch(/\shidden\b/);
-  expect(closed.indexOf("mdmark-table-move-menu")).toBeGreaterThan(
-    closed.indexOf("</ul>"),
-  );
-  for (const tag of findTags(closed, "mdmark-table-settings-grip")) {
-    expect(tag).toContain('aria-expanded="false"');
-  }
+  expect(html).not.toContain("mdmark-table-move-menu");
+  const list = innerHtml(html, 'class="mdmark-table-settings-list"');
+  expect(list.replace(/<li\b[\s\S]*?<\/li>/g, "")).toBe("");
 });
 
 // 深さの数の縦線と、配列の `[]`・必須の * を配置する（正常系）

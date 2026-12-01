@@ -932,7 +932,7 @@ table.features = { count: {}, add: {} };
 | `columns[].width` | `{ mode?: "auto" \| "wrap" \| "nowrap"; min?: number; max?: number }` |  | 列の幅 |
 | `columns[].editable` | `boolean` |  | セルを押すと入力欄で編集を始める |
 | `columns[].render` | `(value, row) => Node \| string` |  | セルの中身の描き方 |
-| `columns[].hideMaxWidth` | `number` |  | 要素の幅がこの値（px）以下のとき列を隠す。1 以上の整数。先頭の列には指定できない |
+| `columns[].hideMaxWidth` | `number` |  | 要素の幅がこの値（px）以下のとき列を隠す。1 以上の整数。先頭の列には指定できない。要素は `display` を指定しなくてもブロックで描く |
 | `columns[].sortable` | `boolean` |  | `false` で並べ替えのボタンを出さず、その列で並べ替えない（既定は `true`） |
 | `columns[].verticalAlign` | `"top" \| "middle"` |  | 本文のセルの中身の縦の位置（既定は `middle`） |
 | `columns[].addInput` | `boolean` |  | `false` で行の追加の入力行にその列の欄を配置せず、`mdmark-row-add` の `values` にその列のキーを含めない（既定は `true`） |

@@ -10,7 +10,7 @@ functions:
     kind: 関数
     scope: internal
     summary: page のマーカーの JSON のオブジェクト（マーカーの JSON Schema に通した後のもの）を記載した順に重ね、`PageSettings` にする
-    description: 'page のマーカーを複数記載したときと同じキーが何度も出たときは、後に記載した値を使用する。`media.width` は `mediaWidth` に入れる。`scheme`・`theme`・`toc.mode`・`media.width` の選べる値に無い値と知らないキーは、`validateMarkOptions` が `problems`・`unknownKeys` に分けて取り除いた後のため、ここでは扱わない'
+    description: 'page のマーカーを複数記載したときと同じキーが何度も出たときは、後に記載した値を使用する。`media.width` は `mediaWidth`、`media.max-height` は `mediaMaxHeight` に入れる。`scheme`・`theme`・`toc.mode`・`media.width`・`media.max-height` の選べる値に無い値と知らないキーは、`validateMarkOptions` が `problems`・`unknownKeys` に分けて取り除いた後のため、ここでは扱わない'
     args:
       - name: options
         type: MarkOptions[]
@@ -38,6 +38,12 @@ functions:
         condition: '`[{ media: { width: "80%" } }, { scheme: "dark" }]`'
         mock: なし
         expected: '`{ mediaWidth: "80%", scheme: "dark" }`'
+      - case: 正常
+        condition: '`[{ media: { width: "80%", "max-height": "60%" } }, { media: { "max-height": "100%" } }]`'
+        expected: '`{ mediaWidth: "80%", mediaMaxHeight: "100%" }`'
+        mock: なし
+        name: test_read_page_settings_when_media_max_height
+        summary: 動画と画像の高さの上限を読み込み、後に記載した値を使用する
     refs:
       - IF-472-35#constraints[ページの設定のマーカー]
     status: planned

@@ -163,21 +163,10 @@ export function attachTableSettings(options: {
     const item = grip?.closest<HTMLElement>(".mdmark-table-settings-item");
     return grip && item && list.contains(item) ? { grip, item } : undefined;
   };
-  /** つまみの ↑・↓ キーで同じ範囲の隣の列と入れ替え、Enter で列の移動のメニューを開閉する。フォーカスはつまみに残す */
+  /** つまみの ↑・↓ キーで同じ範囲の隣の列と入れ替える。フォーカスはつまみに残す */
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape" && moveOpen()) {
-      event.preventDefault();
-      event.stopPropagation();
-      closeMoveMenu(true);
-      return;
-    }
     const target = gripItemOf(event.target);
     if (!target) {
-      return;
-    }
-    if (event.key === "Enter") {
-      event.preventDefault();
-      toggleMoveMenu(target);
       return;
     }
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
@@ -208,130 +197,13 @@ export function attachTableSettings(options: {
     }
   };
 
-  // ─── 列の移動のメニュー ───
-  const moveMenu = panel.querySelector<HTMLElement>(".mdmark-table-move-menu");
-  let moveTarget: { grip: HTMLButtonElement; item: HTMLElement } | undefined;
-  /** 列の移動のメニューを開いているか */
-  const moveOpen = (): boolean => moveTarget !== undefined;
-  /** 列の移動のメニューのボタン */
-  const moveButton = (
-    side: "before" | "after",
-  ): HTMLButtonElement | null | undefined =>
-    moveMenu?.querySelector<HTMLButtonElement>(`button[data-move="${side}"]`);
-  /** 列の移動のメニューを開いた項目の中の末尾に配置し、動かせない向きのボタンを `disabled` にする */
-  const placeMoveMenu = (item: HTMLElement): void => {
-    if (!moveMenu) {
-      return;
-    }
-    item.append(moveMenu);
-    moveMenu.setAttribute(
-      "aria-label",
-      `「${item.dataset.name ?? ""}」の列の移動`,
-    );
-    for (const side of ["before", "after"] as const) {
-      const button = moveButton(side);
-      if (button) {
-        button.disabled = neighborOf(item, side) === undefined;
-      }
-    }
-  };
-  /** 列の移動のメニューを閉じる。`returnFocus` が真なら開いたつまみへフォーカスを戻す */
-  const closeMoveMenu = (returnFocus: boolean): void => {
-    const target = moveTarget;
-    moveTarget = undefined;
-    if (moveMenu) {
-      moveMenu.hidden = true;
-    }
-    target?.grip.setAttribute("aria-expanded", "false");
-    if (returnFocus) {
-      target?.grip.focus();
-    }
-  };
-  /** つまみの列の移動のメニューを開く（同じつまみで開いていれば閉じる）。開いたら押せる最初のボタンへフォーカスを移す */
-  const toggleMoveMenu = (target: {
-    grip: HTMLButtonElement;
-    item: HTMLElement;
-  }): void => {
-    if (!moveMenu || target.grip.disabled) {
-      return;
-    }
-    const same = moveTarget?.grip === target.grip;
-    closeMoveMenu(same);
-    if (same) {
-      return;
-    }
-    moveTarget = target;
-    placeMoveMenu(target.item);
-    moveMenu.hidden = false;
-    target.grip.setAttribute("aria-expanded", "true");
-    const first = [moveButton("before"), moveButton("after")].find(
-      (button) => button && !button.disabled,
-    );
-    first?.focus();
-  };
-  /** 列の移動のメニューのボタンで列を 1 つ動かし、メニューを開いたまま項目に付けて動かす。押したボタンが押せなくなったら、もう一方へフォーカスを移す */
-  const moveByMenu = (side: "before" | "after"): void => {
-    if (!moveTarget) {
-      return;
-    }
-    moveByKey(moveTarget.item, side);
-    placeMoveMenu(moveTarget.item);
-    const pressed = moveButton(side);
-    const other = moveButton(side === "before" ? "after" : "before");
-    if (pressed?.disabled && other && !other.disabled) {
-      other.focus();
-    } else {
-      pressed?.focus();
-    }
-  };
-  const onClick = (event: MouseEvent): void => {
-    const move = (event.target as Element | null)?.closest<HTMLElement>(
-      ".mdmark-table-move-menu button[data-move]",
-    );
-    if (move && list.contains(move)) {
-      moveByMenu(move.dataset.move === "before" ? "before" : "after");
-      return;
-    }
-    const target = gripItemOf(event.target);
-    if (target) {
-      toggleMoveMenu(target);
-    }
-  };
   list.addEventListener("dragstart", onDragStart);
   list.addEventListener("dragenter", onDragOver);
   list.addEventListener("dragover", onDragOver);
   list.addEventListener("drop", onDrop);
   list.addEventListener("dragend", onDragEnd);
-  /** 列の移動のメニューとそのつまみの外を押したら、メニューを閉じる */
-  const onPointerDown = (event: PointerEvent): void => {
-    const target = event.target as Node | null;
-    if (
-      moveTarget &&
-      target &&
-      !moveMenu?.contains(target) &&
-      !moveTarget.grip.contains(target)
-    ) {
-      closeMoveMenu(false);
-    }
-  };
-  // パネルを閉じたら、列の移動のメニューも閉じる
-  const panelObserver = new MutationObserver(() => {
-    if (panel.hidden && moveOpen()) {
-      closeMoveMenu(false);
-    }
-  });
-  panelObserver.observe(panel, {
-    attributes: true,
-    attributeFilter: ["hidden"],
-  });
   list.addEventListener("keydown", onKeyDown);
-  list.addEventListener("click", onClick);
-  document.addEventListener("pointerdown", onPointerDown);
   return () => {
-    list.removeEventListener("click", onClick);
-    document.removeEventListener("pointerdown", onPointerDown);
-    panelObserver.disconnect();
-    closeMoveMenu(false);
     list.removeEventListener("dragstart", onDragStart);
     list.removeEventListener("dragenter", onDragOver);
     list.removeEventListener("dragover", onDragOver);

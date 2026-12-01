@@ -1,4 +1,5 @@
 import type { StateCore, Token } from "markdown-it";
+import { DEFAULT_MEDIA_MAX_HEIGHT } from "../config.ts";
 import type { WarningItem } from "../extensions.ts";
 import { markOwn } from "../shared/own.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
@@ -21,6 +22,7 @@ export const MEDIA_EXTENSIONS: Readonly<
 /** `{…}` に記載できる属性の名前。`autoplay` から `modal` は動画・音声だけ、`thumbnail` は動画だけ */
 export const IMAGE_ATTRIBUTE_NAMES = [
   "width",
+  "max-height",
   "align",
   "nolightbox",
   "autoplay",
@@ -59,6 +61,8 @@ export type ImageAttributes = {
   kind: MediaKind;
   /** `300px` か `40%` の構造の幅 */
   width?: string | undefined;
+  /** `1`〜`100` の `{整数}%` の高さの上限。表のセルの中の画像・音声・再生のボタンには入れない */
+  maxHeight?: string | undefined;
   /** 配置。文の中の画像には入れない */
   align?: (typeof ALIGNS)[number] | undefined;
   /** `nolightbox` を記載したら `false` */
@@ -117,8 +121,10 @@ type AttributePart = {
   value: string | undefined;
   kind: MediaKind;
   inline: boolean;
-  /** 再生のボタンにする動画・音声か（`width`・`align` を読み込めない） */
+  /** 再生のボタンにする動画・音声か（`width`・`align`・`max-height` を読み込めない） */
   opener: boolean;
+  /** 表のセルの中の画像か（`max-height` を読み込めない） */
+  cell: boolean;
 };
 
 /** 読み込めない属性 */
@@ -155,6 +161,38 @@ const readWidthAttribute = (
     };
   }
   attributes.width = width;
+  return undefined;
+};
+
+/** `max-height=` を高さの上限にする（音声・表のセルの中の画像・再生のボタンには記載できない） */
+const readMaxHeightAttribute = (
+  attributes: ImageAttributes,
+  attribute: AttributePart,
+): Unreadable | undefined => {
+  if (attribute.value === undefined) {
+    return unusable(attribute);
+  }
+  if (attribute.opener) {
+    return openerOnly(attribute);
+  }
+  if (attribute.kind === "audio") {
+    return { label: attribute.part, message: "音声には記載できない属性です。" };
+  }
+  if (attribute.cell) {
+    return {
+      label: attribute.part,
+      message: "表のセルの中の画像には記載できない属性です。",
+    };
+  }
+  const percent = /^(\d+)%$/.exec(attribute.value);
+  const amount = Number(percent?.[1]);
+  if (!percent || amount < 1 || amount > MAX_WIDTH_PERCENT) {
+    return {
+      label: attribute.part,
+      message: `高さの上限は画面の高さに対する \`1%\`〜\`${MAX_WIDTH_PERCENT}%\` で記載してください。`,
+    };
+  }
+  attributes.maxHeight = `${amount}%`;
   return undefined;
 };
 
@@ -208,6 +246,7 @@ const ATTRIBUTE_READERS: Readonly<
   >
 > = {
   width: readWidthAttribute,
+  "max-height": readMaxHeightAttribute,
   align: readAlignAttribute,
   nolightbox: (attributes, attribute) => {
     if (attribute.part !== "nolightbox") {
@@ -285,9 +324,9 @@ function opensOf(
 export function readImageAttributes(
   text: string,
   kind: MediaKind,
-  position: { inline: boolean; opener?: boolean },
+  position: { inline: boolean; opener?: boolean; cell?: boolean },
 ): ImageAttributes {
-  const { inline, opener = false } = position;
+  const { inline, opener = false, cell = false } = position;
   const attributes: ImageAttributes = {
     kind,
     lightbox: true,
@@ -310,6 +349,7 @@ export function readImageAttributes(
       kind,
       inline,
       opener: attributes.opener,
+      cell,
     });
     if (unreadable) {
       attributes.items.push(unreadable);
@@ -387,16 +427,30 @@ function readImage(
   const attributes = readImageAttributes(text, kind, {
     inline,
     opener: cell && media,
+    cell: cell && !media,
   });
   child.meta = { ...(child.meta ?? {}), mdmarkImage: attributes };
+  markImageToken(state, {
+    child,
+    kind,
+    width: inline ? attributes.width : undefined,
+  });
+  return attributes.items;
+}
+
+/** GIF の印と、文の中の画像の幅を画像のトークンに付ける */
+function markImageToken(
+  state: StateCore,
+  image: { child: Token; kind: string; width: string | undefined },
+): void {
+  const { child, kind, width } = image;
   if (kind === "gif") {
     child.attrSet("data-gif", "");
   }
-  if (inline && attributes.width !== undefined) {
-    child.attrSet("style", `--mdmark-image-width: ${attributes.width}`);
+  if (width !== undefined) {
+    child.attrSet("style", `--mdmark-image-width: ${width}`);
     child.attrSet("data-mdmark-own", envOf(state).nonce);
   }
-  return attributes.items;
 }
 
 /** 画像ごとに種類と、`images` がオンなら直後の `{…}` の属性を読み込んで `meta.mdmarkImage` に配置し、`{…}` を削除する。読み込めない属性は段落の前に 1 つの警告を配置する */
@@ -505,10 +559,27 @@ const figureAttributesOf = (
   lightbox: attributes?.lightbox ?? true,
 });
 
-/** 画像のトークンから部品『画像の図』の HTML を作る（`opener: false`） */
+/** 本文の動画と画像に渡す、記載した幅の印と高さの上限（属性、無ければページの設定、無ければ設定の `media.max-height`） */
+const bodySizeOf = (
+  state: StateCore,
+  attributes: ImageAttributes | undefined,
+): { fixedWidth?: boolean; maxHeight?: string } => {
+  const env = envOf(state);
+  const maxHeight =
+    attributes?.maxHeight ?? env.page?.mediaMaxHeight ?? env.mediaMaxHeight;
+  return {
+    ...(attributes?.width === undefined ? {} : { fixedWidth: true }),
+    ...(maxHeight === undefined || maxHeight === DEFAULT_MEDIA_MAX_HEIGHT
+      ? {}
+      : { maxHeight }),
+  };
+};
+
+/** 画像のトークンから部品『画像の図』の HTML を作る（`opener: false`）。本文の画像は `state` を指定して高さの上限と記載した幅の印を付ける（ギャラリーの画像には指定しない） */
 export function imageFigureHtml(
   image: Token,
   extra: { id?: string; label?: string } = {},
+  state?: StateCore,
 ): string {
   const src = String(image.attrGet("src") ?? "");
   const attributes = imageAttributesOf(image);
@@ -518,6 +589,7 @@ export function imageFigureHtml(
     alt: altOf(image),
     ...captionOf(image),
     ...figureAttributesOf(attributes),
+    ...(state === undefined ? {} : bodySizeOf(state, attributes)),
     ...(only === undefined ? {} : { only }),
     ...extra,
     opener: false,
@@ -555,7 +627,8 @@ function mediaHtml(
   image: Token,
   kind: "video" | "audio",
 ): string {
-  const attributes = mediaAttributesOf(imageAttributesOf(image));
+  const own = imageAttributesOf(image);
+  const attributes = mediaAttributesOf(own);
   const env = envOf(state);
   const defaultWidth =
     kind === "video" && attributes.width === undefined
@@ -570,6 +643,7 @@ function mediaHtml(
     ...(defaultWidth === undefined || defaultWidth === "100%"
       ? {}
       : { width: defaultWidth }),
+    ...(kind === "video" ? bodySizeOf(state, own) : {}),
   });
 }
 
@@ -628,7 +702,7 @@ function soleFigure(
     return ownBlock(state, html, token);
   }
   return features.images
-    ? ownBlock(state, imageFigureHtml(sole), token)
+    ? ownBlock(state, imageFigureHtml(sole, {}, state), token)
     : undefined;
 }
 

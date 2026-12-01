@@ -35,7 +35,7 @@ data_models:
         description: 動画だけ。記載したパス
       - name: items
         type: WarningItem[]
-        description: 読み込めなかった属性（知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した動画と音声だけの属性・音声の `thumbnail`・`poster` を持たない動画の `thumbnail`・再生のボタンの `width`・`align`）
+        description: 読み込めなかった属性（知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した動画と音声だけの属性・音声の `thumbnail`・`max-height`・`poster` を持たない動画の `thumbnail`・再生のボタンの `width`・`align`・`max-height`・表のセルの中の画像の `max-height`）
       - name: modal
         type: boolean
         description: 動画・音声だけ。`modal` を記載したら `true`
@@ -45,6 +45,9 @@ data_models:
       - name: opener
         type: boolean
         description: 再生のボタンにするか。`readImageAttributes` が、`position.opener` が `true` か、読み込んだ `modal`・`thumbnail` が `true` のとき `true` にする
+      - description: '`1`〜`100` の `{整数}%` の高さの上限。表のセルの中の画像・音声・再生のボタンには入れない'
+        name: maxHeight
+        type: string | undefined
     refs:
       - IF-472-34#constraints[画像の属性]
     status: planned
@@ -65,7 +68,7 @@ constants:
     title: 画像の属性の名前
     container: src/media/image.syntax.ts
     summary: '`{…}` に記載できる属性の名前。記載の警告の本文に並べる。`autoplay` から `modal` は動画・音声だけ、`thumbnail` は動画だけ'
-    value: '["width", "align", "nolightbox", "autoplay", "muted", "loop", "poster", "modal", "thumbnail"]'
+    value: '["width", "max-height", "align", "nolightbox", "autoplay", "muted", "loop", "poster", "modal", "thumbnail"]'
     status: planned
 functions:
   - name: mediaKindOf
@@ -95,7 +98,7 @@ functions:
     container: src/media/image.syntax.ts
     kind: 関数
     scope: internal
-    summary: '`{` と `}` の中の文字を空白で区切って `ImageAttributes` を作る。`width` は `1` 以上の整数か `{整数}px` を px、`1`〜`100` の `{整数}%` を % にする。`autoplay` に `muted` が無いときは `muted` を `true` にする。`modal`・`thumbnail` は真偽値にし、音声の `thumbnail` と `poster` を持たない動画の `thumbnail` も読み込めない属性にする。`position.opener` が `true` か、読み込んだ `modal`・`thumbnail` が `true` なら `opener` を `true` にし、`width`・`align` を読み込めない属性にする。読み込めない属性は適用せずに `items` に入れる'
+    summary: '`{` と `}` の中の文字を空白で区切って `ImageAttributes` を作る。`width` は `1` 以上の整数か `{整数}px` を px、`1`〜`100` の `{整数}%` を % にし、`max-height` は `1`〜`100` の `{整数}%` を % にする。`autoplay` に `muted` が無いときは `muted` を `true` にする。`modal`・`thumbnail` は真偽値にし、音声の `thumbnail` と `poster` を持たない動画の `thumbnail` も読み込めない属性にする。`position.opener` が `true` か、読み込んだ `modal`・`thumbnail` が `true` なら `opener` を `true` にし、`width`・`align`・`max-height` を読み込めない属性にする。音声の `max-height` と、`position.cell` が `true`（表のセルの中）の画像の `max-height` も読み込めない属性にする。読み込めない属性は適用せずに `items` に入れる'
     args:
       - name: text
         type: string
@@ -106,9 +109,9 @@ functions:
         required: true
         description: 画像の種類（`mediaKindOf`）
       - name: position
-        type: '{ inline: boolean; opener?: boolean }'
+        type: '{ inline: boolean; opener?: boolean; cell?: boolean }'
         required: true
-        description: '`inline` は文の中の画像か（`align` を読み込めない属性にする）、`opener` は表のセルの中の動画・音声か（既定 `false`）'
+        description: '`inline` は文の中の画像か（`align` を読み込めない属性にする）、`opener` は表のセルの中の動画・音声か（既定 `false`）、`cell` は表のセルの中の画像か（`max-height` を読み込めない属性にする。既定 `false`）'
     returns:
       type: ImageAttributes
       description: 画像の属性
@@ -143,6 +146,18 @@ functions:
         condition: '`modal`（`image`）・`thumbnail`（`audio`）・`thumbnail`（`poster` の無い `video`）・`modal width=320 align=center`（`video`）・`align=right`（`video`・`position.opener` が `true`）'
         mock: なし
         expected: 順に `items` が `modal`・`thumbnail`・`thumbnail`・`width=320` と `align=center`・`align=right` で、どれもその属性を適用しない
+      - case: 正常
+        condition: '`max-height=40%`（`image`・段落の画像）と `max-height=40% width=320`（`video`）'
+        expected: 1 つ目の `maxHeight` が `40%`、2 つ目の `maxHeight` が `40%`・`width` が `320px`。どちらも `items` が空
+        mock: なし
+        name: test_read_image_attributes_when_max_height
+        summary: 高さの上限を読み込む
+      - case: 異常
+        condition: '`max-height=0%`・`max-height=101%`・`max-height=40dvh`（`image`）、`max-height=40%`（`audio`）、`max-height=40%`（`image`・`position.cell` が `true`）、`modal max-height=40%`（`video`）'
+        expected: どれも `maxHeight` が無く、`items` の項目がそれぞれの `max-height=…`
+        mock: なし
+        name: test_read_image_attributes_when_max_height_unreadable
+        summary: 読み込めない値と、音声・表のセル・再生のボタンの max-height を項目にする
     status: planned
   - name: readImages
     title: 画像の属性を読み込んで種類を見分ける
@@ -156,7 +171,7 @@ functions:
       読み込めない属性は段落の前に 1 つの記載の警告を差し込む。
       `media` がオフのときは動画・音声も `image` として扱う。
       リンクの中の画像は種類と属性を読み込むが、図にしない。
-      表のセル（`th_open`・`td_open` の後の `inline`）の中の動画・音声は `readImageAttributes` の `position.opener` に `true` を指定する。表のセルの中の記載の警告は表の前に差し込む
+      表のセル（`th_open`・`td_open` の後の `inline`）の中の動画・音声は `readImageAttributes` の `position.opener` に、画像は `position.cell` に `true` を指定する。表のセルの中の記載の警告は表の前に差し込む
     args:
       - name: state
         type: StateCore
@@ -218,7 +233,9 @@ functions:
       `images` がオンなら、画像 1 つだけの段落（前後の空白を除く。図表の番号とギャラリーが図にしたもの・リンクの中の画像を除く）を部品『画像の図』（`opener: false`）の `html_block` に置き換える。
       `media` がオンなら、`video`・`audio` の画像を部品『動画と音声』の `html_block` にし、画像 1 つだけの段落は段落ごと置き換え、文の中のものは段落の後ろに配置する。
       部品へは `meta.mdmarkImage` の属性・`src`・`alt`（子のトークンの文字）・title を指定する。
-      再生バーを持つ動画で属性に `width` が無いときは、`env.page?.mediaWidth`、無ければ `env.mediaWidth` を `width` に指定する（どちらも無ければ指定しない）。音声と再生のボタンには指定しない。
+      再生バーを持つ動画で属性に `width` が無いときは、`env.page?.mediaWidth`、無ければ `env.mediaWidth` を `width` に指定する（どちらも無ければ指定しない）。属性に `width` があるときは `fixedWidth` に `true` を指定する。音声と再生のボタンには指定しない。
+
+      画像の図と再生バーを持つ動画には、属性の `maxHeight`、無ければ `env.page?.mediaMaxHeight`、無ければ `env.mediaMaxHeight` を `maxHeight` に指定する（どれも無ければ指定しない）。音声と再生のボタンには指定しない。
       `#only-dark`・`#only-light` のフラグメントは `only` にする。
       `media` がオンで `meta.mdmarkImage.opener` が `true` の動画・音声は、部品『動画と音声』（`opener` は `thumbnail` と `poster` を持つとき `thumbnail`、それ以外は `button`）の再生のボタンにする。画像 1 つだけの段落は `inline: false` の `html_block` で段落ごと置き換え、表のセルの中と文の途中は `inline: true` の `html_inline` で画像のトークンの場所に置き換える（段落の後ろへ移さない）。
       文の中の `#only-*` の画像は `img` に class `mdmark-only-*` を付ける
@@ -244,7 +261,7 @@ functions:
         summary: 画像だけの段落を図にし、title をキャプションにする
         condition: '`![グラフ](chart.png "売上の推移"){width=300 align=center}`・`![構成](arch-dark.png#only-dark)` をそれぞれ画像だけの段落に持つ'
         mock: なし
-        expected: '1 つ目が `<figure class="mdmark-figure mdmark-image" data-align="center" style="--mdmark-image-width: 300px">` と `<figcaption class="mdmark-figure-caption">売上の推移</figcaption>`、2 つ目の `figure` が class `mdmark-only-dark` を持ち `src` が `arch-dark.png#only-dark`。どちらも `button` が無い'
+        expected: '1 つ目が `<figure class="mdmark-figure mdmark-image" data-align="center" data-fixed-width style="--mdmark-image-width: 300px">` と `<figcaption class="mdmark-figure-caption">売上の推移</figcaption>`、2 つ目の `figure` が class `mdmark-only-dark` を持ち `src` が `arch-dark.png#only-dark`。どちらも `button` が無い'
       - name: test_build_image_figures_when_media
         case: 正常
         summary: 動画と音声を再生バー付きの図にする
@@ -281,6 +298,12 @@ functions:
         condition: '`env.mediaWidth` が `50%`。`![a](clip.mp4)`・`![b](clip.mp4){width=320}`・`![c](voice.mp3)`。別に `env.page.mediaWidth` が `80%`'
         mock: なし
         expected: '1 つ目の `figure` が `--mdmark-image-width: 50%`（ページの設定があるときは `80%`）、2 つ目が `320px`、音声は `--mdmark-image-width` を持たない'
+      - case: 正常
+        condition: '`env.mediaMaxHeight` が `60%`。`![a](clip.mp4)`・`![b](clip.mp4){max-height=40%}`・`![c](photo.png)`・`![d](photo.png){width=400}`・`![e](voice.mp3)`。別に `env.page.mediaMaxHeight` が `100%`。別に `env.mediaMaxHeight` が無い'
+        expected: '1 回目は 1 つ目と 3 つ目の `figure` が `--mdmark-media-max-height: 60dvh`、2 つ目が `40dvh`、4 つ目が `data-fixed-width` と `--mdmark-image-width: 400px` を持ち、音声は `--mdmark-media-max-height` を持たない。2 回目は 1 つ目と 3 つ目が `100dvh`。3 回目は 1 つ目と 3 つ目が `--mdmark-media-max-height` を持たない'
+        mock: なし
+        name: test_build_image_figures_when_media_max_height
+        summary: 高さの上限を属性・ページの設定・設定の順に指定し、幅を記載した図に `data-fixed-width` を付ける
     status: planned
 lead: '画像・動画・音声の属性の読み取りと画像の図を受け持ち、画像と動画の記法を変えるときに参照する。'
 tags:
@@ -291,3 +314,9 @@ tags:
   - name: tool:markdown-it
   - name: topic:画像
   - name: action:読み取り
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `ImageAttributes.maxHeight` | max-height・高さ・上限 | `ImageAttributes.width` | 別に新規作成する（読み込む書式は近いが、意味が幅と高さで違う） |
+    | `readImageAttributes` の `position.cell` | セル・cell・表 | `position.opener`（表のセルの中の動画・音声） | 別に新規作成する（`opener` は再生のボタンにする指定で、画像には該当しない） |

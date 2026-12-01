@@ -15,6 +15,7 @@ import { attachWideToggles } from "./layout/wide.interact.ts";
 import { attachGifs } from "./media/gif.interact.ts";
 import { attachLightbox } from "./media/lightbox.interact.ts";
 import { attachMediaModal } from "./media/media-modal.interact.ts";
+import { attachMediaRatios } from "./media/media-ratio.interact.ts";
 import { attachMediaResizes } from "./media/media-resize.interact.ts";
 import type { MdmarkColumnsChange } from "./mount.ts";
 import {
@@ -143,7 +144,28 @@ const sessionStorageOrNull = (): Storage | null => {
   }
 };
 
-/** 埋め込んだ HTML の幅とヒント・画像の拡大・部品の開閉の記録・GIF の操作を付ける */
+/** 画像の拡大・画像と動画の縦横の比・再生のダイアログ・動画のリサイズハンドルを付ける */
+function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
+  const { root, features } = context;
+  const detachers: Array<() => void> = [];
+  if (features.lightbox === true) {
+    detachers.push(attachLightbox(root));
+  }
+  if (features.images === true || features.media === true) {
+    detachers.push(attachMediaRatios({ root }));
+  }
+  if (features.media === true) {
+    detachers.push(attachMediaModal(root));
+    if (features["media-resize"] === true) {
+      detachers.push(
+        attachMediaResizes({ root, storage: sessionStorageOrNull() }),
+      );
+    }
+  }
+  return detachers;
+}
+
+/** 埋め込んだ HTML の幅とヒント・画像と動画・部品の開閉の記録・GIF の操作を付ける */
 function attachMedia(context: InteractionContext): Array<() => void> {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
@@ -163,17 +185,7 @@ function attachMedia(context: InteractionContext): Array<() => void> {
       }
     }
   }
-  if (features.lightbox === true) {
-    detachers.push(attachLightbox(root));
-  }
-  if (features.media === true) {
-    detachers.push(attachMediaModal(root));
-    if (features["media-resize"] === true) {
-      detachers.push(
-        attachMediaResizes({ root, storage: sessionStorageOrNull() }),
-      );
-    }
-  }
+  detachers.push(...attachImagesAndVideos(context));
   if (partStates !== undefined) {
     detachers.push(attachDetailsStates({ root, states: partStates }));
   }

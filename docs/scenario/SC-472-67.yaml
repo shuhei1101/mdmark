@@ -8,6 +8,7 @@ scenarios:
         description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
       - name: 属性とキャプションを持つ画像の Markdown
         description: 画像だけの段落 `![グラフ](chart.png "売上の推移"){width=300 align=center}` と、本文の段落の前に配置した `![写真](photo.png){width=40% align=left}` を持つ文書
+        notes: '`chart.png` は 800×400、`photo.png` は 1200×800'
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。画像は手元の応答で返却する
     flow: |-
@@ -320,9 +321,10 @@ scenarios:
     setup:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ。設定に、動画の描画時の幅の既定を本文の幅の 50% と記載する
-        notes: キーの名前はインターフェース定義で決める。画面の幅は 1280px
+        notes: キーの名前はインターフェース定義で決める。画面の大きさは 1280×800
       - name: 動画の Markdown
         description: 属性の無い動画だけの段落 `![素材 1](clip.mp4)` と、`![素材 2](clip.mp4){width=320}` の動画だけの段落を持つ文書
+        notes: '`clip.mp4` は 1100×720。2 つ目の `{width=320}` は元の幅より小さい明示の幅'
       - name: Mock
         description: 正常シナリオと同じ。動画は手元の応答で返却する
     flow: |-
@@ -342,7 +344,7 @@ scenarios:
     expected:
       - 1 つ目の動画の幅が本文の幅の 50%
       - 2 つ目の動画の幅は 320px（動画ごとの `{width=…}` を設定より優先する）
-      - 設定に既定の幅を記載しなければ、属性の無い動画は今までどおり本文の幅いっぱいで描かれる
+      - 設定に既定の幅を記載しなければ、属性の無い動画は、幅が本文の幅と元の幅（1100px）の小さいほう以下で、高さが 640px（画面の高さの 80%）以下の、幅と高さの比が 1100:720 のままの大きさで描かれる
       - 記載の警告が出ていない
     test: test_normal_when_default_video_width
   - name: 正常シナリオ（音声の再生バーの全体を出す）
@@ -374,6 +376,127 @@ scenarios:
       - キャプションのある音声は、キャプションが再生バーの下にあり、再生バーと重ならない
       - 同じ文書の動画の図・動画のリサイズハンドル・画像の図の位置と大きさが、修正する前と同じ
     test: test_normal_when_audio_controls_fully_visible
+  - name: 正常シナリオ（動画と画像を画面の高さに収める）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ。設定に高さの上限を記載しない
+        notes: 画面の大きさは 1280×800。既定の高さの上限は画面の高さの 80%（640px）
+      - name: 動画と画像の Markdown
+        description: 縦の動画 `![縦](portrait.mp4)`・横の動画 `![横](landscape.mp4)`・縦長の画像 `![縦長](tall.png)` をそれぞれ画像だけの段落で持つ文書
+        notes: '`portrait.mp4` は 720×1280、`landscape.mp4` は 1920×1080、`tall.png` は 600×1600'
+      - name: Mock
+        description: 正常シナリオと同じ。動画と画像は手元の応答で返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 動画と画像を画面の高さの 80% に収めて描く
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 縦の動画の高さが 640px 以下で、幅と高さの比が 720:1280 のまま
+      - 横の動画は、幅が本文の幅以下で、高さが 640px 以下。幅と高さの比が 1920:1080 のまま
+      - 縦長の画像の高さが 640px 以下で、幅と高さの比が 600:1600 のまま
+      - 動画と画像の下端までが、画面をスクロールせずに 1 画面に入る高さである
+      - 記載の警告が出ていない
+    test: test_normal_when_fit_to_viewport_height
+  - name: 正常シナリオ（元の大きさより引き延ばさない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 画面の大きさは 1280×800
+      - name: 動画と画像の Markdown
+        description: 小さい動画 `![小](small.mp4)` と小さい画像 `![小](small.png)` をそれぞれ画像だけの段落で持つ文書
+        notes: '`small.mp4` は 320×180、`small.png` は 200×120'
+      - name: Mock
+        description: 正常シナリオと同じ。動画と画像は手元の応答で返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 小さい動画と画像を元の大きさで描く
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 動画の幅が 320px、高さが 180px のままで、本文の幅や画面の高さに合わせて引き延ばされない
+      - 画像の幅が 200px、高さが 120px のまま
+    test: test_normal_when_not_upscaled
+  - name: 正常シナリオ（高さの上限を設定・ページの設定・属性で変える）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ。設定に高さの上限を画面の高さの 60% と記載する
+        notes: キーの名前はインターフェース定義で決める。画面の大きさは 1280×800
+      - name: 動画の Markdown
+        description: 2 つの文書。文書 A はページの設定を持たず、縦の動画を 2 つ持ち、2 つ目に動画ごとの高さの上限 40% を記載する。文書 B はページの設定で高さの上限を 100% にし、縦の動画を 1 つ持つ
+        notes: 縦の動画は 720×1280
+      - name: Mock
+        description: 正常シナリオと同じ。動画は手元の応答で返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 高さの上限を持つ設定と文書 A を指定して描かせる
+        M-->>P: 設定と動画ごとの上限で動画を描く
+        P->>M: 同じ設定と文書 B を指定して描かせる
+        M-->>P: ページの設定の上限で動画を描く
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書 A の 1 つ目の動画の高さが 480px（設定の 60%）以下
+      - 文書 A の 2 つ目の動画の高さが 320px（動画ごとの 40% を設定より優先する）以下
+      - 文書 B の動画の高さが 800px（ページの設定の 100% を設定より優先する）以下で、480px を超える
+      - どの動画も幅と高さの比が 720:1280 のまま
+      - 記載の警告が出ていない
+    test: test_normal_when_max_height_overridden
+  - name: 正常シナリオ（幅の指定と高さの上限を組み合わせる）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ。設定に高さの上限を記載しない
+        notes: 画面の大きさは 1280×800。既定の高さの上限は画面の高さの 80%（640px）
+      - name: 動画と画像の Markdown
+        description: 小さい画像に元の幅より大きい幅を指定した `![小](small.png){width=400}` と、縦の動画に本文の幅いっぱいを指定した `![縦](portrait.mp4){width=100%}` をそれぞれ画像だけの段落で持つ文書
+        notes: '`small.png` は 200×120、`portrait.mp4` は 720×1280'
+      - name: Mock
+        description: 正常シナリオと同じ。動画と画像は手元の応答で返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 指定の幅と高さの上限の両方に収めて描く
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 画像の幅が指定した 400px、高さが 240px で、元の幅より大きくても指定の幅で描かれる
+      - 縦の動画の高さが 640px 以下で、幅は高さの上限で決まる 360px 以下。幅の指定（本文の幅いっぱい）より高さの上限が勝ち、幅と高さの比が 720:1280 のまま
+      - 記載の警告が出ていない
+    test: test_normal_when_width_and_max_height_combined
 lead: 文書の作成者が、画像の後ろの属性でサイズと配置を指定し、title をキャプションにし、ギャラリーのマーカーで画像を格子に並べ、テーマごとに出す画像を分け、動画・音声・GIF を画像と同じ記載方法で配置すると、mdmark がそれぞれ図・格子・再生バー・止める・再生するボタンで描く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -383,7 +506,7 @@ trigger: 利用側のページが、画像・動画・音声を持つ文書を�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 画像の属性・ギャラリー・動画・音声・GIF の機能がオン（既定）
-success_guarantee: 属性のとおりの幅と配置で画像が描かれ、title がキャプションになる。ギャラリーは指定した列の格子に並ぶ。動画と音声は再生バー付きで描かれ、GIF は止める・再生するボタンを持つ。GitHub では画像とリンクとして読み込める。
+success_guarantee: 属性のとおりの幅と配置で画像が描かれ、title がキャプションになる。ギャラリーは指定した列の格子に並ぶ。動画と音声は再生バー付きで描かれ、再生バーを持つ動画と本文の画像は画面の高さに対する割合に収まり、`{width=…}` を指定しなければ元の大きさより引き延ばされない。GIF は止める・再生するボタンを持つ。GitHub では画像とリンクとして読み込める。
 minimal_guarantee: 読み込めない属性は記載の警告で通知し、読み込めた属性だけを適用して描く。
 test_file: tests/e2e/単一ユースケース/画像・動画・音声を配置する.spec.ts
 tags:

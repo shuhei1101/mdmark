@@ -105,19 +105,6 @@ export const VideoResizableFocus: Story = {
   },
 };
 
-export const VideoResizeMenu: Story = {
-  name: "VideoResizeMenu",
-  parameters: { server: { id: "media" } },
-  args: {
-    kind: "video",
-    src: "demo.mp4",
-    alt: "素材の確認",
-    poster: "demo-poster.png",
-    resizeState: "menu",
-    resizable: true,
-  },
-};
-
 export const VideoResizableNarrow: Story = {
   name: "VideoResizableNarrow",
   parameters: { server: { id: "media" } },
@@ -126,7 +113,7 @@ export const VideoResizableNarrow: Story = {
     src: "demo.mp4",
     alt: "素材の確認",
     width: "160px",
-    resizeState: "menu",
+    resizeState: "focus",
     resizable: true,
   },
 };
@@ -216,5 +203,26 @@ export const OpenButtonPrint: Story = {
     caption: "保存までの操作",
     opener: "button",
     inline: false,
+  },
+};
+
+export const VideoPortrait: Story = {
+  name: "VideoPortrait",
+  parameters: { server: { id: "media" } },
+  args: {
+    kind: "video",
+    src: "portrait.mp4",
+    alt: "縦の動画",
+    resizable: true,
+  },
+};
+
+export const VideoSmall: Story = {
+  name: "VideoSmall",
+  parameters: { server: { id: "media" } },
+  args: {
+    kind: "video",
+    src: "small.mp4",
+    alt: "小さい動画",
   },
 };

@@ -13611,82 +13611,6 @@ test("test_normal_when_columns_reordered", async () => {
   });
 });
 
-// テーブル設定の一覧のつまみを 1 回押して開くメニューの「前へ移す」「後ろへ移す」で列を動かす（正常系（列をドラッグせずに並べ替える））
-test("test_normal_when_columns_reordered_without_drag", async () => {
-  // 狭い画面ではパネルの高さを抑えて一覧をスクロールさせるため、一覧の全ての項目が見える幅で開く
-  await withViewport(1280, async () => {
-    // 準備
-    const el = createElement();
-    await mountTracked(el, { markdown: REORDER_MARKDOWN });
-    const table = find<HTMLElement>(el, ".mdmark-table");
-    const { panel, grip } = openTableSettings(table);
-    const moveMenu = (): HTMLElement =>
-      find<HTMLElement>(panel, ".mdmark-table-move-menu");
-    const moveButton = (move: "before" | "after"): HTMLButtonElement =>
-      find<HTMLButtonElement>(moveMenu(), `button[data-move="${move}"]`);
-    const order = (): string[] => settingsNames(panel);
-    // 実行・検証: 既定のつまみをクリックする
-    await userEvent.click(grip(2));
-    expect(grip(2).getAttribute("aria-expanded")).toBe("true");
-    const menu = find<HTMLElement>(
-      panel,
-      `#${grip(2).getAttribute("aria-controls")}`,
-    );
-    expect(menu).toBe(moveMenu());
-    expect(menu.getAttribute("role")).toBe("group");
-    expect(menu.getAttribute("aria-label")).toBe("「既定」の列の移動");
-    expect(
-      [...menu.querySelectorAll("button")].map((button) =>
-        button.textContent?.trim(),
-      ),
-    ).toEqual(["前へ移す", "後ろへ移す"]);
-    expect(document.activeElement).toBe(moveButton("before"));
-    expect(await axeViolations(panel)).toEqual([]);
-    // 実行・検証: 前へ移すを押す
-    await userEvent.click(moveButton("before"));
-    expect(headAndRowTexts(table)[0]).toEqual(["名前", "既定", "型", "説明"]);
-    expect(headAndRowTexts(table)[1]).toEqual([
-      "features.table",
-      "true",
-      "bool",
-      "表の機能",
-    ]);
-    expect(order()).toEqual(["名前", "既定", "型", "説明"]);
-    expect(menu.hasAttribute("hidden")).toBe(false);
-    // 実行・検証: Esc でメニューだけを閉じる
-    await userEvent.keyboard("{Escape}");
-    expect(menu.hasAttribute("hidden")).toBe(true);
-    expect(panel.hasAttribute("hidden")).toBe(false);
-    expect(grip(2).getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(grip(2));
-    expect(await axeViolations(panel)).toEqual([]);
-    // 実行・検証: 名前のつまみで Enter を押すと、前へ移すが押せない
-    grip(0).focus();
-    await userEvent.keyboard("{Enter}");
-    expect(moveButton("before").disabled).toBe(true);
-    expect(document.activeElement).toBe(moveButton("after"));
-    await userEvent.keyboard("{Escape}");
-    // 実行・検証: 末尾の説明のメニューでは、後ろへ移すが押せない
-    await userEvent.click(grip(3));
-    expect(moveButton("after").disabled).toBe(true);
-    await userEvent.keyboard("{Escape}");
-    // 実行・検証: 既定を末尾まで動かすと、前へ移すへフォーカスが移る
-    await userEvent.click(grip(2));
-    await userEvent.click(moveButton("after"));
-    await userEvent.click(moveButton("after"));
-    expect(order()).toEqual(["名前", "型", "説明", "既定"]);
-    expect(moveButton("after").disabled).toBe(true);
-    expect(document.activeElement).toBe(moveButton("before"));
-    await userEvent.keyboard("{Escape}");
-    // 実行・検証: つまみをドラッグするとメニューを開かずに列を動かす
-    await userEvent.dragAndDrop(grip(2), grip(0), {
-      targetPosition: { x: 4, y: 1 },
-    });
-    expect(order()).toEqual(["既定", "名前", "型", "説明"]);
-    expect(moveMenu().hasAttribute("hidden")).toBe(true);
-  });
-});
-
 /** 2 行の見出しで名前をピン止めし、設定の範囲を持つ表の文書 */
 const REORDER_GROUPS_MARKDOWN = [
   '<!-- table: {"kind": "data", "features": {"reorder": {}, "columns": {}}, "columns": {"名前": {"pinned": true}}, "header": {"rows": 2}} -->',
@@ -14601,11 +14525,6 @@ test("test_normal_when_diagram_resize_disabled", async () => {
   expect(el3.querySelector(".mdmark-diagram-resize")).toBeNull();
 });
 
-/** 動画の図の幅（px） */
-function figureWidth(figure: Element): number {
-  return figure.getBoundingClientRect().width;
-}
-
 /** 図の動画の大きさが分かるまで待つ */
 async function waitVideoSize(figure: Element): Promise<HTMLVideoElement> {
   const video = find<HTMLVideoElement>(figure, "video");
@@ -14637,7 +14556,19 @@ function dragMediaHandle(handle: HTMLElement, dx: number): void {
   );
 }
 
-// リサイズハンドルのドラッグ・上下キー・メニューで縦横の比を保って動画の幅を変え、sessionStorage に保ち、ダブルクリックで戻す（正常系（動画の大きさを変える））
+/** 幅 1100×720 の見本の動画（本文の幅 800px より広い） */
+const SAMPLE_CLIP_URL = new URL(
+  "../../../docs/mock/refs/263/assets/media/clip.mp4",
+  import.meta.url,
+).href;
+
+/** 動画の描いた幅と高さ */
+function videoBox(video: HTMLVideoElement): { width: number; height: number } {
+  const box = video.getBoundingClientRect();
+  return { width: box.width, height: box.height };
+}
+
+// リサイズハンドルのドラッグ・上下キーで縦横の比を保って動画の幅を変え、sessionStorage に保ち、ダブルクリックで開いた直後の大きさに戻す（正常系（動画の大きさを変える））
 test("test_normal_when_video_resized", async () => {
   // 準備
   sessionStorage.clear();
@@ -14646,7 +14577,7 @@ test("test_normal_when_video_resized", async () => {
   el.style.width = "800px";
   el.style.setProperty("--mdmark-padding", "0");
   const markdown = [
-    `![素材の確認](${SAMPLE_VIDEO_URL})`,
+    `![素材の確認](${SAMPLE_CLIP_URL})`,
     "",
     `![操作](${SAMPLE_VIDEO_URL}#b){width=480}`,
     "",
@@ -14656,12 +14587,13 @@ test("test_normal_when_video_resized", async () => {
   if (!figure || !other) {
     throw new Error("動画の図が 2 つ無い");
   }
-  const video = await waitVideoSize(figure);
-  const ratio = video.videoHeight / video.videoWidth;
+  let video = await waitVideoSize(figure);
+  const otherVideo = await waitVideoSize(other);
+  const opened = videoBox(video);
   const handles = [
     ...el.querySelectorAll<HTMLButtonElement>("button.mdmark-media-resize"),
   ];
-  // 検証: リサイズハンドルの名前と押せる範囲
+  // 検証: リサイズハンドルの名前と押せる範囲。メニューを開く属性を持たない
   expect(handles.map((handle) => handle.getAttribute("aria-label"))).toEqual([
     "「素材の確認」の大きさを変える",
     "「操作」の大きさを変える",
@@ -14670,60 +14602,140 @@ test("test_normal_when_video_resized", async () => {
     const box = handle.getBoundingClientRect();
     expect(box.width).toBeGreaterThanOrEqual(24);
     expect(box.height).toBeGreaterThanOrEqual(24);
+    expect(handle.hasAttribute("aria-haspopup")).toBe(false);
+    expect(handle.hasAttribute("popovertarget")).toBe(false);
   }
   let handle = handles[0] as HTMLButtonElement;
-  expect(figureWidth(figure)).toBeCloseTo(800, 0);
   // 実行・検証: 200px 左へドラッグする
   dragMediaHandle(handle, -200);
-  expect(figureWidth(figure)).toBeCloseTo(600, 0);
+  const dragged = videoBox(video);
+  expect(Math.abs(dragged.width - (opened.width - 200))).toBeLessThanOrEqual(1);
   expect(
-    Math.abs(video.getBoundingClientRect().height - 600 * ratio),
+    Math.abs(dragged.height - (dragged.width * 720) / 1100),
   ).toBeLessThanOrEqual(1);
-  expect(figureWidth(other)).toBeCloseTo(480, 0);
-  // 実行・検証: 動かさずに押すと大きさのメニューを開き、最初のボタンにフォーカスがある
+  expect(Math.abs(videoBox(otherVideo).width - 480)).toBeLessThanOrEqual(1);
+  // 実行・検証: 動かさずに押し、Enter・Space を押しても大きさを変えず、メニューを開かない
   await userEvent.click(handle);
-  const menu = find<HTMLElement>(el, ".mdmark-media-size-menu:popover-open");
-  expect(
-    [...menu.querySelectorAll("button")].map((button) => button.textContent),
-  ).toEqual(["小さくする", "大きくする", "元の大きさに戻す"]);
-  await vi.waitFor(() =>
-    expect(document.activeElement?.textContent).toBe("小さくする"),
-  );
-  // 実行・検証: 「大きくする」を押し、Esc で閉じてハンドルへフォーカスを戻す
-  await userEvent.click(find<HTMLButtonElement>(menu, '[data-size="larger"]'));
-  const larger = 600 + Math.round(32 / ratio);
-  expect(Math.abs(figureWidth(figure) - larger)).toBeLessThanOrEqual(1);
-  await userEvent.keyboard("{Escape}");
-  await vi.waitFor(() => expect(menu.matches(":popover-open")).toBe(false));
-  expect(document.activeElement).toBe(handle);
-  const kept = figureWidth(figure);
+  handle.focus();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard(" ");
+  expect(videoBox(video)).toEqual(dragged);
+  expect(document.querySelector("[popover]")).toBeNull();
+  const kept = videoBox(video).width;
   // 実行・検証: もう一度 mount すると、変えた幅で描く
   first.destroy();
   const second = await mountTracked(el, { markdown });
   figure = find(el, "figure.mdmark-media");
-  await waitVideoSize(figure);
-  expect(Math.abs(figureWidth(figure) - kept)).toBeLessThanOrEqual(1);
+  video = await waitVideoSize(figure);
+  expect(Math.abs(videoBox(video).width - kept)).toBeLessThanOrEqual(1);
   // 実行・検証: ↓ で大きくし、本文の幅を超えない
   handle = find<HTMLButtonElement>(el, "button.mdmark-media-resize");
   handle.focus();
   for (let i = 0; i < 10; i++) {
     await userEvent.keyboard("{ArrowDown}");
   }
-  expect(figureWidth(figure)).toBeCloseTo(800, 0);
+  expect(videoBox(video).width).toBeLessThanOrEqual(800);
+  expect(videoBox(video).width).toBeGreaterThan(kept);
   // 実行・検証: ↑ で小さくし、160px を下回らない
   for (let i = 0; i < 20; i++) {
     await userEvent.keyboard("{ArrowUp}");
   }
-  expect(figureWidth(figure)).toBeCloseTo(160, 0);
-  // 実行・検証: ダブルクリックで本文の幅に戻し、もう一度 mount しても同じ
+  expect(Math.abs(videoBox(video).width - 160)).toBeLessThanOrEqual(1);
+  // 実行・検証: ダブルクリックで開いた直後の大きさに戻し、もう一度 mount しても同じ
   await userEvent.dblClick(handle);
-  expect(figureWidth(figure)).toBeCloseTo(800, 0);
+  const reset = videoBox(video);
+  expect(Math.abs(reset.width - opened.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(reset.height - opened.height)).toBeLessThanOrEqual(1);
   second.destroy();
   await mountTracked(el, { markdown });
   figure = find(el, "figure.mdmark-media");
-  await waitVideoSize(figure);
-  expect(figureWidth(figure)).toBeCloseTo(800, 0);
+  video = await waitVideoSize(figure);
+  expect(Math.abs(videoBox(video).width - opened.width)).toBeLessThanOrEqual(1);
   sessionStorage.clear();
+});
+
+/** 見本の動画と画像の URL */
+const MEDIA_SAMPLE_URL = (name: string): string =>
+  new URL(`../../../docs/mock/refs/263/assets/media/${name}`, import.meta.url)
+    .href;
+
+/** 画像の読み込みを待つ */
+async function waitImageLoaded(image: HTMLImageElement): Promise<void> {
+  await vi.waitFor(
+    () => expect(image.complete && image.naturalWidth > 0).toBe(true),
+    { timeout: 10000 },
+  );
+}
+
+// 再生バーを持つ動画と本文の画像を画面の高さの割合に収め、{width=…} の無い動画と画像は元の大きさより引き延ばさない（正常系（動画と画像を画面の高さに収める））
+test("test_normal_when_media_fit_to_viewport_height", async () => {
+  // 準備
+  sessionStorage.clear();
+  const el = createElement();
+  el.style.width = "800px";
+  el.style.setProperty("--mdmark-padding", "0");
+  const markdown = [
+    `![縦](${MEDIA_SAMPLE_URL("portrait.mp4")})`,
+    `![小](${MEDIA_SAMPLE_URL("small.mp4")})`,
+    `![縦長](${MEDIA_SAMPLE_URL("tall.png")})`,
+    `![小](${MEDIA_SAMPLE_URL("small.png")})`,
+    `![小](${MEDIA_SAMPLE_URL("small.png")}#w){width=400}`,
+    `![縦](${MEDIA_SAMPLE_URL("portrait.mp4")}#h){max-height=40%}`,
+  ].join("\n\n");
+  // 実行
+  await mountTracked(el, { markdown });
+  const figures = [...el.querySelectorAll("figure")];
+  const [portrait, smallVideo, , , , portraitLimited] = await Promise.all(
+    figures.map((figure) =>
+      figure.querySelector("video") ? waitVideoSize(figure) : null,
+    ),
+  );
+  const images = figures.map((figure) => figure.querySelector("img"));
+  const [, , tall, smallImage, smallWide] = images;
+  for (const image of [tall, smallImage, smallWide]) {
+    await waitImageLoaded(image as HTMLImageElement);
+  }
+  const limit = window.innerHeight * 0.8;
+  // 検証: 縦の動画と縦長の画像が高さの上限に収まり、縦横の比を保つ
+  const portraitBox = videoBox(portrait as HTMLVideoElement);
+  expect(portraitBox.height).toBeLessThanOrEqual(limit + 1);
+  const portraitInner = {
+    width: (portrait as HTMLVideoElement).clientWidth,
+    height: (portrait as HTMLVideoElement).clientHeight,
+  };
+  expect(
+    Math.abs(portraitInner.width - (portraitInner.height * 720) / 1280),
+  ).toBeLessThanOrEqual(1);
+  const tallBox = (tall as HTMLImageElement).getBoundingClientRect();
+  expect(tallBox.height).toBeLessThanOrEqual(limit + 1);
+  // 縦横の比は枠線を除いた内寸で比べる
+  const tallInner = {
+    width: (tall as HTMLImageElement).clientWidth,
+    height: (tall as HTMLImageElement).clientHeight,
+  };
+  expect(
+    Math.abs(tallInner.width - (tallInner.height * 600) / 1600),
+  ).toBeLessThanOrEqual(1);
+  // 検証: 小さい動画と画像は引き延ばさない（枠線を除いた幅）
+  expect((smallVideo as HTMLVideoElement).clientWidth).toBe(320);
+  expect((smallImage as HTMLImageElement).clientWidth).toBe(200);
+  // 検証: 幅を記載した画像は指定の幅で出す
+  expect(
+    Math.round((smallWide as HTMLImageElement).getBoundingClientRect().width),
+  ).toBe(400);
+  // 検証: 属性の高さの上限 40% に収める
+  expect(
+    videoBox(portraitLimited as HTMLVideoElement).height,
+  ).toBeLessThanOrEqual(window.innerHeight * 0.4 + 1);
+  // 実行・検証: 印刷のメディアでは高さの上限を外す
+  await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
+  try {
+    for (const element of [portrait, tall] as HTMLElement[]) {
+      expect(getComputedStyle(element).maxHeight).toBe("none");
+    }
+  } finally {
+    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  }
 });
 
 // media-resize がオフの文書と設定では、動画にリサイズハンドルを配置せず、再生のボタン・表のセル・音声・画像には機能によらず配置しない（正常系（動画のリサイズハンドルの機能を解除する））
@@ -17278,7 +17290,7 @@ test("test_normal_when_column_resize_handle_target_size", async () => {
   await userEvent.click(nameHandle);
   expect(
     el.querySelectorAll(
-      ".mdmark-table-menu-panel:not([hidden]), .mdmark-table-move-menu:not([hidden]), .mdmark-table-settings:not([hidden])",
+      ".mdmark-table-menu-panel:not([hidden]), .mdmark-table-settings:not([hidden])",
     ),
   ).toHaveLength(0);
   // 検証: axe-core の target-size の違反が無い
@@ -25666,37 +25678,6 @@ test("test_normal_when_map_fullscreen", async () => {
   await userEvent.keyboard("{Escape}");
 });
 
-/** 動かさずに押す（pointerdown・pointerup・click を要素の中央で送信する） */
-function pressStill(element: Element): void {
-  const [x, y] = mapCenter(element);
-  const point = {
-    bubbles: true,
-    pointerId: 1,
-    button: 0,
-    clientX: x,
-    clientY: y,
-  };
-  element.dispatchEvent(new PointerEvent("pointerdown", point));
-  element.dispatchEvent(new PointerEvent("pointerup", point));
-  element.dispatchEvent(new MouseEvent("click", point));
-}
-
-/** 開いている向き・大きさのメニューの、文言が `label` のボタン（無ければ失敗する） */
-function stepItem(label: string): HTMLButtonElement {
-  const found = [
-    ...document.querySelectorAll<HTMLButtonElement>(".mdmark-step-menu button"),
-  ].find((item) => item.textContent?.trim() === label);
-  if (!found) throw new Error(`メニューの項目が無い: ${label}`);
-  return found;
-}
-
-/** 開いている向き・大きさのメニューの項目の文言 */
-function stepLabels(): string[] {
-  return [
-    ...document.querySelectorAll<HTMLButtonElement>(".mdmark-step-menu button"),
-  ].map((item) => item.textContent?.trim() ?? "");
-}
-
 /** 折り返しの見本: wrap のコードブロック・マーカーの無いコードブロック・注釈を持つフォルダのツリー */
 const WRAP_MARKDOWN = [
   '<!-- code: {"wrap": true} -->',
@@ -25891,377 +25872,6 @@ test("test_normal_when_wrap_default_from_config", async () => {
   }
 });
 
-// map の構成図のノード・区間・グループのタイトルを、移動のボタンと向きのメニューで Alt + 矢印キーと同じだけ動かす（正常系）
-test("test_normal_when_map_items_moved_without_drag", async () => {
-  // 準備: 1 つ目の図は Alt + ↓ で動かした位置を記録する
-  const markdown = mapRange({ mermaid: MAP_FLOW, data: MAP_DATA });
-  const byKey = await mountMap(markdown);
-  const keyFigure = byKey.figures()[0] as HTMLElement;
-  const hit = find<HTMLElement>(
-    mapNode(keyFigure, "data"),
-    ":scope > .mdmark-diagram-node-hit",
-  );
-  hit.focus();
-  hit.dispatchEvent(
-    new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-  );
-  hit.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "ArrowDown",
-      altKey: true,
-      bubbles: true,
-    }),
-  );
-  const expected = mapNode(keyFigure, "data").style.cssText;
-  byKey.el.remove();
-  const { el, figures } = await mountMap(markdown);
-  const figure = () => figures()[0] as HTMLElement;
-  // 実行: ノードを動かさずに押す
-  pressStill(mapNode(figure(), "data"));
-  const move = await vi.waitFor(() => {
-    const found = figure().querySelector<HTMLButtonElement>("button.map-move");
-    expect(found?.hidden).toBe(false);
-    return found as HTMLButtonElement;
-  });
-  // 検証: ノードの内側の右上の角に、ノードの名前を使ったボタン
-  const node = mapNode(figure(), "data").getBoundingClientRect();
-  const button = move.getBoundingClientRect();
-  expect(move.type).toBe("button");
-  expect(move.getAttribute("aria-label")).toBe("「補足の検査」を移動");
-  expect(move.getAttribute("aria-expanded")).toBe("false");
-  expect(button.right).toBeLessThanOrEqual(node.right + 0.5);
-  expect(button.top).toBeGreaterThanOrEqual(node.top - 0.5);
-  // 実行: 移動のボタンを押す
-  move.click();
-  // 検証: 4 つの向きのメニューを、ノード・ボタン・パネルと重ねずに開く
-  const menu = find<HTMLElement>(document.body, ".mdmark-step-menu");
-  expect(move.getAttribute("aria-expanded")).toBe("true");
-  expect(menu.getAttribute("role")).toBe("group");
-  expect(menu.getAttribute("aria-label")).toBe("「補足の検査」の移動");
-  expect(stepLabels()).toEqual([
-    "上へ移す",
-    "下へ移す",
-    "左へ移す",
-    "右へ移す",
-  ]);
-  const menuBox = menu.getBoundingClientRect();
-  expect(rectsOverlap(menuBox, node)).toBe(false);
-  expect(rectsOverlap(menuBox, button)).toBe(false);
-  expect(
-    rectsOverlap(
-      menuBox,
-      find(figure(), ".mdmark-diagram-tools").getBoundingClientRect(),
-    ),
-  ).toBe(false);
-  expect(await axeViolations(figure())).toEqual([]);
-  // 実行: 下へ移すを押す
-  stepItem("下へ移す").click();
-  // 検証: Alt + ↓ と同じ位置で、メニューは開いたまま下へ移すにフォーカスがある
-  await vi.waitFor(() =>
-    expect(mapNode(figure(), "data").style.cssText).toBe(expected),
-  );
-  expect(document.activeElement).toBe(stepItem("下へ移す"));
-  // 実行: Esc で閉じる
-  await userEvent.keyboard("{Escape}");
-  // 検証
-  expect(document.querySelector(".mdmark-step-menu")).toBeNull();
-  expect(move.getAttribute("aria-expanded")).toBe("false");
-  expect(document.activeElement).toBe(move);
-  expect(await axeViolations(figure())).toEqual([]);
-  // 実行・検証: 横の区間と縦の区間を押すと、押した区間と直角の向きだけのメニューを開き、押した区間を動かす
-  for (const [axis, labels, first] of [
-    ["x", ["上へ移す", "下へ移す"], "下へ移す"],
-    ["y", ["左へ移す", "右へ移す"], "右へ移す"],
-  ] as const) {
-    const segment = find<SVGRectElement>(
-      figure(),
-      `.map-wire-hit rect.map-wire-hit-segment[data-axis="${axis}"]:not([aria-hidden])`,
-    );
-    const wire =
-      segment.closest(".map-wire-hit")?.getAttribute("data-wire") ?? "";
-    const index = segment.getAttribute("data-segment") ?? "";
-    const selector = `.map-wire-hit[data-wire="${CSS.escape(wire)}"] rect.map-wire-hit-segment[data-segment="${index}"]`;
-    const attribute = axis === "x" ? "y" : "x";
-    const before = Number(segment.getAttribute(attribute));
-    pressStill(segment);
-    const segmentButton = await vi.waitFor(() => {
-      const found =
-        figure().querySelector<HTMLButtonElement>("button.map-move");
-      expect(found?.hidden).toBe(false);
-      return found as HTMLButtonElement;
-    });
-    // 検証: ボタンは押した区間に重なる
-    expect(
-      rectsOverlap(
-        segmentButton.getBoundingClientRect(),
-        find(figure(), selector).getBoundingClientRect(),
-      ),
-    ).toBe(true);
-    segmentButton.click();
-    expect(stepLabels()).toEqual(labels);
-    stepItem(first).click();
-    // 検証: 押した区間が直角の向きへキーの刻み（8px）だけ動く
-    await vi.waitFor(() =>
-      expect(Number(find(figure(), selector).getAttribute(attribute))).toBe(
-        before + 8,
-      ),
-    );
-    await userEvent.keyboard("{Escape}");
-  }
-  // 実行・検証: グループのタイトルの行を押して右へ移すと、グループと中のノードが同じだけ動く
-  const groupLeft = () =>
-    find(figure(), '[data-group="read"]').getBoundingClientRect().left;
-  const childLeft = () =>
-    mapNode(figure(), "marker").getBoundingClientRect().left;
-  const [groupBefore, childBefore] = [groupLeft(), childLeft()];
-  pressStill(find(figure(), '[data-group="read"] .map-group-bar'));
-  await vi.waitFor(() =>
-    expect(
-      figure().querySelector<HTMLButtonElement>("button.map-move")?.hidden,
-    ).toBe(false),
-  );
-  find<HTMLButtonElement>(figure(), "button.map-move").click();
-  stepItem("右へ移す").click();
-  await vi.waitFor(() => expect(groupLeft()).toBeGreaterThan(groupBefore));
-  expect(groupLeft() - groupBefore).toBeCloseTo(childLeft() - childBefore, 0);
-  await userEvent.keyboard("{Escape}");
-  // 実行・検証: どの向きも、メニューの項目を押せないのは Alt + 矢印キーで位置が変わらないときだけ
-  pressStill(mapNode(figure(), "marker"));
-  await vi.waitFor(() =>
-    expect(
-      figure().querySelector<HTMLButtonElement>("button.map-move")?.hidden,
-    ).toBe(false),
-  );
-  find<HTMLButtonElement>(figure(), "button.map-move").click();
-  const disabledOf = Object.fromEntries(
-    stepLabels().map((label) => [label, stepItem(label).disabled]),
-  );
-  await userEvent.keyboard("{Escape}");
-  const keyOf: Record<string, [string, string]> = {
-    上へ移す: ["ArrowUp", "ArrowDown"],
-    下へ移す: ["ArrowDown", "ArrowUp"],
-    左へ移す: ["ArrowLeft", "ArrowRight"],
-    右へ移す: ["ArrowRight", "ArrowLeft"],
-  };
-  const markerHit = () =>
-    mapNode(figure(), "marker").querySelector<HTMLElement>(
-      ":scope > .mdmark-diagram-node-hit",
-    ) as HTMLElement;
-  for (const [label, [key, back]] of Object.entries(keyOf)) {
-    const before = mapNode(figure(), "marker").style.cssText;
-    markerHit().dispatchEvent(
-      new KeyboardEvent("keydown", { key, altKey: true, bubbles: true }),
-    );
-    const moved = mapNode(figure(), "marker").style.cssText !== before;
-    expect(disabledOf[label]).toBe(!moved);
-    if (moved)
-      markerHit().dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: back,
-          altKey: true,
-          bubbles: true,
-        }),
-      );
-  }
-  // 実行・検証: 空いた場所を押すとボタンが無い
-  pressStill(find(figure(), ".mdmark-diagram-viewport"));
-  await vi.waitFor(() =>
-    expect(find<HTMLButtonElement>(figure(), "button.map-move").hidden).toBe(
-      true,
-    ),
-  );
-  // 実行・検証: もう一度 mount しても、動かした位置のまま描く
-  const moved = mapNode(figure(), "data").style.cssText;
-  await remountMap(el, markdown);
-  await vi.waitFor(() =>
-    expect(mapNode(figures()[0] as HTMLElement, "data").style.cssText).toBe(
-      moved,
-    ),
-  );
-});
-
-// map のグループの右下の角を動かさずに押すと大きさのメニューを開き、角の矢印キーと同じだけ大きさを変える（正常系）
-test("test_normal_when_map_group_resized_without_drag", async () => {
-  // 準備: 1 つ目の図は角で → を 1 回押した幅を記録する
-  const markdown = mapRange({ mermaid: MAP_FLOW, data: MAP_DATA });
-  const byKey = await mountMap(markdown);
-  const keyFigure = byKey.figures()[0] as HTMLElement;
-  const corner = (figure: Element) =>
-    find<HTMLElement>(figure, '[data-group="read"] .map-group-resize');
-  const width = (figure: Element) =>
-    find(figure, '[data-group="read"]').getBoundingClientRect().width;
-  corner(keyFigure).focus();
-  corner(keyFigure).dispatchEvent(
-    new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-  );
-  const expected = await vi.waitFor(() => {
-    const value = width(keyFigure);
-    expect(value).toBeGreaterThan(0);
-    return value;
-  });
-  byKey.el.remove();
-  const { figures } = await mountMap(markdown);
-  const figure = () => figures()[0] as HTMLElement;
-  // 実行: 角を動かさずに押す
-  pressStill(corner(figure()));
-  // 検証
-  expect(stepLabels()).toEqual([
-    "右へ広げる",
-    "下へ広げる",
-    "左へ狭める",
-    "上へ狭める",
-  ]);
-  const menu = find(document.body, ".mdmark-step-menu").getBoundingClientRect();
-  expect(rectsOverlap(menu, corner(figure()).getBoundingClientRect())).toBe(
-    false,
-  );
-  expect(stepItem("左へ狭める").disabled).toBe(true);
-  // 実行: 右へ広げるを押す
-  stepItem("右へ広げる").click();
-  // 検証: 角の → と同じ幅で、メニューは開いたまま
-  await vi.waitFor(() => expect(width(figure())).toBeCloseTo(expected, 0));
-  expect(document.querySelector(".mdmark-step-menu")).not.toBeNull();
-  // 実行・検証: Esc で閉じ、角にフォーカスがある
-  stepItem("右へ広げる").focus();
-  await userEvent.keyboard("{Escape}");
-  expect(document.querySelector(".mdmark-step-menu")).toBeNull();
-  expect(document.activeElement).toBe(corner(figure()));
-  // 実行・検証: 4px 以上のドラッグではメニューを開かず、大きさを変える
-  const before = width(figure());
-  const [x, y] = mapCenter(corner(figure()));
-  const base = { bubbles: true, pointerId: 1, button: 0 };
-  corner(figure()).dispatchEvent(
-    new PointerEvent("pointerdown", { ...base, clientX: x, clientY: y }),
-  );
-  window.dispatchEvent(
-    new PointerEvent("pointermove", { ...base, clientX: x + 40, clientY: y }),
-  );
-  window.dispatchEvent(
-    new PointerEvent("pointerup", { ...base, clientX: x + 40, clientY: y }),
-  );
-  expect(document.querySelector(".mdmark-step-menu")).toBeNull();
-  await vi.waitFor(() => expect(width(figure())).toBeGreaterThan(before));
-});
-
-// シーケンス図の参加者を、移動のボタンと左右のメニューで Alt + 左右の矢印と同じだけ並べ替える（正常系）
-test("test_normal_when_participants_reordered_without_drag", async () => {
-  // 準備
-  const markdown = mapRange({ mermaid: MAP_SEQUENCE });
-  const { el, figures } = await mountMap(markdown);
-  const seq = () => figures()[0] as HTMLElement;
-  const order = () =>
-    [...seq().querySelectorAll<HTMLElement>(".map-participant")].map(
-      (head) => head.dataset.participant,
-    );
-  const openMoveMenu = async (id: string) => {
-    pressStill(mapNode(seq(), id));
-    const move = await vi.waitFor(() => {
-      const found = seq().querySelector<HTMLButtonElement>("button.map-move");
-      expect(found?.hidden).toBe(false);
-      return found as HTMLButtonElement;
-    });
-    return move;
-  };
-  // 実行・検証: 先頭の参加者では左へ移すを押せない
-  const first = await openMoveMenu("user");
-  expect(first.getAttribute("aria-label")).toBe("「利用側のページ」を移動");
-  first.click();
-  expect(stepLabels()).toEqual(["左へ移す", "右へ移す"]);
-  expect(stepItem("左へ移す").disabled).toBe(true);
-  await userEvent.keyboard("{Escape}");
-  // 実行: 2 人目を右へ移す
-  (await openMoveMenu("mount")).click();
-  stepItem("右へ移す").click();
-  // 検証: Alt + → と同じ並びで、再描画した後もメニューが開いて右へ移すにフォーカスがある
-  expect(order().slice(0, 3)).toEqual(["user", "marker", "mount"]);
-  expect(document.activeElement).toBe(stepItem("右へ移す"));
-  await userEvent.keyboard("{Escape}");
-  // 実行・検証: メッセージの線を押すと移動のボタンが無い
-  pressStill(find(seq(), ".mdmark-diagram-wire[data-message]"));
-  await vi.waitFor(() =>
-    expect(find<HTMLButtonElement>(seq(), "button.map-move").hidden).toBe(true),
-  );
-  // 実行・検証: もう一度 mount しても並べ替えた順のまま
-  await remountMap(el, markdown);
-  await vi.waitFor(() => {
-    const heads = [
-      ...(figures()[0] as HTMLElement).querySelectorAll<HTMLElement>(
-        ".map-participant",
-      ),
-    ];
-    expect(heads.map((head) => head.dataset.participant).slice(0, 3)).toEqual([
-      "user",
-      "marker",
-      "mount",
-    ]);
-  });
-});
-
-// ライトボックスで拡大した画像を、移動のボタンと向きのメニューで矢印キーと同じだけ動かす（正常系）
-test("test_normal_when_lightbox_moved_without_drag", async () => {
-  // 準備
-  const a = pngUrl({ width: 1600, height: 1000, color: "#0f766e" });
-  const b = pngUrl({ width: 1600, height: 1000, color: "#b45309" });
-  const el = createElement();
-  await mountTracked(el, { markdown: `![画像 a](${a})\n\n![画像 b](${b})\n` });
-  await userEvent.click(find(el, "button.mdmark-image-open"));
-  const dialog = openLightbox(el) as HTMLDialogElement;
-  const stage = find<HTMLElement>(dialog, ".mdmark-lightbox-stage");
-  const move = find<HTMLButtonElement>(dialog, "button.mdmark-lightbox-move");
-  await vi.waitFor(() =>
-    expect(find(dialog, '[data-tool="fit"]').textContent).not.toBe(""),
-  );
-  // 検証: 全体が収まる倍率では移動のボタンが無い
-  expect(isShown(move)).toBe(false);
-  // 実行: 拡大する
-  for (let count = 0; count < 3; count += 1) await userEvent.keyboard("+");
-  // 検証: 上のバーの先頭に移動のボタン
-  await vi.waitFor(() => expect(isShown(move)).toBe(true));
-  expect(move.type).toBe("button");
-  expect(move.getAttribute("aria-label")).toBe("拡大した画像を移動");
-  expect(find(dialog, '[role="toolbar"] button')).toBe(move);
-  // 実行: 移動のボタンを押す
-  move.click();
-  const menu = find(dialog, ".mdmark-step-menu");
-  expect(menu.getAttribute("role")).toBe("group");
-  expect(menu.getAttribute("aria-label")).toBe("拡大した画像の移動");
-  expect(stepLabels()).toEqual([
-    "上へ移す",
-    "下へ移す",
-    "左へ移す",
-    "右へ移す",
-  ]);
-  // 実行・検証: 右へ移すは → と同じだけ動かし、メニューは開いたまま
-  const keyStart = stage.scrollLeft;
-  stage.focus();
-  await userEvent.keyboard("{ArrowRight}");
-  const step = stage.scrollLeft - keyStart;
-  const beforeMenu = stage.scrollLeft;
-  stepItem("右へ移す").click();
-  expect(step).toBeGreaterThan(0);
-  expect(stage.scrollLeft - beforeMenu).toBe(step);
-  expect(document.querySelector(".mdmark-step-menu")).not.toBeNull();
-  // 実行・検証: 右端まで動かすと右へ移すを押せない
-  stage.scrollLeft = stage.scrollWidth;
-  stepItem("右へ移す").click();
-  expect(stepItem("右へ移す").disabled).toBe(true);
-  // 実行・検証: 1 回目の Esc はメニューだけを閉じ、2 回目でライトボックスを閉じる
-  stepItem("上へ移す").focus();
-  await userEvent.keyboard("{Escape}");
-  expect(document.querySelector(".mdmark-step-menu")).toBeNull();
-  expect(dialog.open).toBe(true);
-  expect(document.activeElement).toBe(move);
-  // 実行・検証: 全体が収まる倍率に戻すと移動のボタンが無い
-  await userEvent.keyboard("0");
-  expect(isShown(move)).toBe(false);
-  // 実行・検証: 次の画像へ切り替えた後も移動のボタンが無い
-  for (let count = 0; count < 3; count += 1) await userEvent.keyboard("+");
-  find<HTMLButtonElement>(dialog, '[data-tool="next"]').click();
-  await vi.waitFor(() => expect(isShown(move)).toBe(false));
-  await userEvent.keyboard("{Escape}");
-  expect(dialog.open).toBe(false);
-});
-
 // 音声の再生バーを、図と祖先の入れ物に見切れずに全体を描く（正常系）
 test("test_normal_when_audio_bar_fully_shown", async () => {
   // 準備・実行
@@ -26294,88 +25904,6 @@ test("test_normal_when_audio_bar_fully_shown", async () => {
   expect(
     el.querySelector("figure.mdmark-media .mdmark-media-resize"),
   ).not.toBeNull();
-});
-
-// 図の高さのリサイズハンドルを動かさずに押すか Enter で大きさのメニューを開き、ボタンで高さを変える（正常系）
-test("test_normal_when_diagram_resized_without_drag", async () => {
-  // 準備
-  sessionStorage.clear();
-  const el = createElement();
-  el.style.width = "600px";
-  await mountTracked(el, {
-    markdown: TALL_MERMAID,
-    config: { mermaid: { url: mermaidUrl("resized-menu") } },
-  });
-  const figure = await waitMermaidFigure(el);
-  const handle = find<HTMLElement>(figure, ".mdmark-diagram-resize");
-  const viewport = find<HTMLElement>(el, ".mdmark-diagram-viewport");
-  // 図の倍率（中身の scale）
-  const scale = () =>
-    find<HTMLElement>(el, ".mdmark-diagram-stage").style.transform;
-  const height = () => Number(handle.getAttribute("aria-valuenow"));
-  // 実行: 動かさずに押す
-  const [x, y] = mapCenter(handle);
-  const base = { bubbles: true, pointerId: 1, button: 0 };
-  handle.dispatchEvent(
-    new PointerEvent("pointerdown", { ...base, clientX: x, clientY: y }),
-  );
-  handle.dispatchEvent(
-    new PointerEvent("pointerup", { ...base, clientX: x, clientY: y }),
-  );
-  // 検証
-  const menu = find<HTMLElement>(el, ".mdmark-step-menu");
-  expect(menu.getAttribute("role")).toBe("group");
-  expect(menu.getAttribute("aria-label")).toBe(
-    "「縦に長いデータ」の表示の高さ",
-  );
-  expect(stepLabels()).toEqual([
-    "低くする",
-    "高くする",
-    "全体が収まる高さにする",
-  ]);
-  expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-    handle.getBoundingClientRect().bottom - 0.5,
-  );
-  expect(await axeViolations(find(el, "figure.mdmark-diagram"))).toEqual([]);
-  // 実行・検証: 高くするは 32 高くし、倍率の文字は変えない
-  const before = height();
-  const zoom = scale();
-  stepItem("高くする").click();
-  expect(height()).toBe(before + 32);
-  expect(Math.round(viewport.getBoundingClientRect().height)).toBe(before + 32);
-  expect(scale()).toBe(zoom);
-  // 実行・検証: 全体が収まる高さにすると、高くする・全体が収まる高さにするを押せない
-  stepItem("全体が収まる高さにする").click();
-  expect(stepItem("高くする").disabled).toBe(true);
-  expect(stepItem("全体が収まる高さにする").disabled).toBe(true);
-  // 実行・検証: Esc で閉じ、ハンドルにフォーカスがある
-  stepItem("低くする").focus();
-  await userEvent.keyboard("{Escape}");
-  expect(el.querySelector(".mdmark-step-menu")).toBeNull();
-  expect(document.activeElement).toBe(handle);
-  expect(await axeViolations(find(el, "figure.mdmark-diagram"))).toEqual([]);
-  // 実行・検証: Enter でも同じメニューが開く
-  await userEvent.keyboard("{Enter}");
-  expect(stepLabels()).toEqual([
-    "低くする",
-    "高くする",
-    "全体が収まる高さにする",
-  ]);
-  await userEvent.keyboard("{Escape}");
-  // 実行・検証: 4px より動かしたドラッグではメニューを開かず、ドラッグした分だけ高さを変える
-  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const dragged = height();
-  handle.dispatchEvent(
-    new PointerEvent("pointerdown", { ...base, clientX: x, clientY: y }),
-  );
-  handle.dispatchEvent(
-    new PointerEvent("pointermove", { ...base, clientX: x, clientY: y - 40 }),
-  );
-  handle.dispatchEvent(
-    new PointerEvent("pointerup", { ...base, clientX: x, clientY: y - 40 }),
-  );
-  expect(el.querySelector(".mdmark-step-menu")).toBeNull();
-  expect(height()).toBe(dragged - 40);
 });
 
 /** 第 1〜7 章の見出しを `open` で囲んだタブの範囲 */

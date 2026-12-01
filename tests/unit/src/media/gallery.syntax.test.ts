@@ -124,3 +124,30 @@ test("test_build_gallery_when_empty_or_too_many", () => {
     '<figcaption class="mdmark-figure-caption">画像 27</figcaption>',
   );
 });
+
+// ギャラリーの画像の max-height を適用せず警告にする（異常系）
+test("test_build_gallery_when_max_height", () => {
+  // 準備
+  const markdown = [
+    "<!-- gallery -->",
+    "",
+    "![a](a.png){max-height=40%}",
+    "",
+    "![b](b.png)",
+    "",
+    "<!-- /gallery -->",
+    "",
+  ].join("\n");
+  // 実行
+  const { html } = renderDoc(markdown);
+  // 検証
+  for (const figure of findTags(html, "mdmark-image")) {
+    expect(figure).not.toContain("--mdmark-media-max-height");
+  }
+  const warning = html.indexOf('class="mdmark-syntax-warning"');
+  expect(warning).toBeGreaterThanOrEqual(0);
+  expect(warning).toBeLessThan(html.indexOf("mdmark-gallery"));
+  expect(html.slice(warning, html.indexOf("mdmark-gallery"))).toContain(
+    "max-height=40%",
+  );
+});

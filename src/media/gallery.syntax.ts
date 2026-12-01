@@ -14,7 +14,11 @@ import {
   ownBlock,
 } from "../shared/tokens.syntax.ts";
 import { renderGallery } from "./gallery.part.ts";
-import { imageFigureHtml } from "./image.syntax.ts";
+import {
+  IMAGE_ATTRIBUTE_NAMES,
+  imageAttributesOf,
+  imageFigureHtml,
+} from "./image.syntax.ts";
 
 /** `columns` に記載できる列の数の範囲と、省いたときの数 */
 export const GALLERY_COLS = { min: 1, max: 6, default: 2 } as const;
@@ -66,6 +70,35 @@ function galleryWarnings(
   return warnings;
 }
 
+/** 範囲の中の画像に記載した `max-height` を適用せず、範囲の前に並べる警告にする（無ければ `undefined`） */
+function maxHeightWarning(
+  mark: Mark,
+  images: Token[],
+): SyntaxWarning | undefined {
+  const items = images.flatMap((image) => {
+    const maxHeight = imageAttributesOf(image)?.maxHeight;
+    return maxHeight === undefined
+      ? []
+      : [
+          {
+            label: `max-height=${maxHeight}`,
+            message: "ギャラリーの画像には記載できない属性です。",
+          },
+        ];
+  });
+  if (items.length === 0) {
+    return undefined;
+  }
+  const names = IMAGE_ATTRIBUTE_NAMES.filter((name) => name !== "max-height")
+    .map((name) => `\`${name}\``)
+    .join("・");
+  return {
+    mark: mark.raw,
+    message: `の範囲の画像に、適用しない属性があります。ギャラリーの画像に記載できる属性は ${names} です。`,
+    items,
+  };
+}
+
 /** 番号を指定されていれば、図表の番号の部品の前と後ろの HTML を返却する。指定が無ければ両方とも空 */
 function figureSlots(figure: GalleryFigure | undefined): [string, string] {
   if (!figure) {
@@ -103,9 +136,11 @@ function galleryTokens(
   range: { token: Token; mark: Mark; images: Token[]; closed: boolean },
 ): Token[] {
   const { token, mark, images, closed } = range;
-  const out = galleryWarnings(mark, { count: images.length, closed }).map(
-    (warning) => warningBlock(state, warning, token),
-  );
+  const maxHeight = maxHeightWarning(mark, images);
+  const out = [
+    ...galleryWarnings(mark, { count: images.length, closed }),
+    ...(maxHeight === undefined ? [] : [maxHeight]),
+  ].map((warning) => warningBlock(state, warning, token));
   const { cols } = readGalleryOptions(mark);
   const figure = (token.meta as { figure?: GalleryFigure }).figure;
   const [figureHead, figureTail] = figureSlots(figure);

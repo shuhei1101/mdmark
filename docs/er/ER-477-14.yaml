@@ -51,6 +51,13 @@ tables:
         description: '`{width=…}` を記載していない動画の幅'
         check: '`^(?:100|[1-9][0-9]?)%$`（`1%`〜`100%` の整数の %）'
         example: '"80%"'
+      - check: '`^(?:100|[1-9][0-9]?)%$`（`1%`〜`100%` の整数の %）'
+        description: '`{max-height=…}` を記載していない再生バーを持つ動画と本文の画像の高さの上限（画面の高さに対する割合）'
+        example: '"60%"'
+        name: media.max-height
+        source: DATA-472-20#fields[media.max-height]
+        title: 動画と画像の高さの上限
+        type: string
     description: '`page` を複数記載したときは、後の値を使用する。'
 notes:
   見本: |-

@@ -848,3 +848,26 @@ test("test_validate_config_when_diagram_placement_invalid", async () => {
   expect(valid.issues).toEqual([]);
   expect(valid.config.tooltips?.diagramPlacement).toBe("top");
 });
+
+// 書式に合わない高さの上限をずれにする（異常系）
+test("test_validate_config_when_media_max_height_invalid", async () => {
+  // 準備
+  const { validateConfig } = await loadModule();
+  // 実行
+  const invalid = validateConfig(
+    { media: { "max-height": "60dvh" } },
+    "mdmark.config.yaml",
+  );
+  const valid = validateConfig(
+    { media: { "max-height": "60%" } },
+    "mdmark.config.yaml",
+  );
+  // 検証
+  expect(invalid.issues).toHaveLength(1);
+  expect(invalid.issues[0]).toMatchObject({
+    where: "media.max-height",
+    kind: "schema",
+  });
+  expect(invalid.issues[0]?.message).toContain("`1%`〜`100%` の整数の %");
+  expect(valid.issues).toEqual([]);
+});

@@ -130,12 +130,16 @@ const features = (extra: MdmarkTableFeatures = {}): MdmarkTableFeatures => ({
   ...extra,
 });
 
-/** 幅 800px の `<mdmark-table>` を配置する（後ろに文字 `後ろの段落` の段落を持つ） */
-const placeTable = async (): Promise<TableElement> => {
+/** 幅 800px の `<mdmark-table>` を配置する（後ろに文字 `後ろの段落` の段落を持つ）。`display` が `false` なら利用側の CSS で `display` を指定しない */
+const placeTable = async (
+  options: { display?: boolean } = {},
+): Promise<TableElement> => {
   await loadBuilt();
   const container = document.createElement("div");
   const element = document.createElement("mdmark-table") as TableElement;
-  element.style.display = "block";
+  if (options.display !== false) {
+    element.style.display = "block";
+  }
   element.style.width = `${TABLE_WIDTH}px`;
   const after = document.createElement("p");
   after.textContent = "後ろの段落";
@@ -1185,8 +1189,8 @@ const shortRows = (): MdmarkTableRow[] =>
 
 // 要素の幅がしきい値以下の間だけ列を隠し、表の状態と利用者が隠した列とは分けて扱う（正常系（狭い幅で列を隠す））
 test("test_normal_when_columns_hidden_by_width", async () => {
-  // 準備
-  const element = (await placeTable()) as TableElement & {
+  // 準備: 要素は `.mdmark` の外に配置し、`display` を指定しない
+  const element = (await placeTable({ display: false })) as TableElement & {
     state?: MdmarkTableState;
   };
   await assign(element, {
@@ -1199,6 +1203,11 @@ test("test_normal_when_columns_hidden_by_width", async () => {
   });
   const states = recordStates(element);
   await nextFrames();
+  // 検証: 要素は mdmark の CSS でブロックになり、幅を持つ
+  expect(element.closest(".mdmark")).toBeNull();
+  expect(element.style.display).toBe("");
+  expect(getComputedStyle(element).display).toBe("block");
+  expect(element.getBoundingClientRect().width).toBeGreaterThan(0);
   // 検証: 幅 800px
   expect(visibleColumnKeys(element)).toEqual([
     "title",

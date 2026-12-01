@@ -116,8 +116,6 @@ export type TableOptions = {
   openColumns?: boolean;
   /** 表のメニューを開いているか */
   openMenu?: boolean;
-  /** テーブル設定の一覧で列の移動のメニューを開いている列（元の列の位置） */
-  moveMenu?: number;
   /** 集計する列（`data-total`） */
   totals?: TableTotal[];
   /** コピーのボタンの状態（既定 `idle`） */
@@ -572,8 +570,6 @@ export type TableMenuOptions = {
   pinned?: number;
   /** ドラッグしている列と、落とす先の列と向き */
   dragging?: { column: number; target: number; side: "before" | "after" };
-  /** 列の移動のメニューを開いている列 */
-  moveMenu?: number;
   /** コピーの結果（既定 `idle`） */
   copyState?: CopyState;
   /** 集計する計算 */
@@ -770,7 +766,6 @@ function renderSettingsPanel(options: TableMenuOptions): string {
     groupLabels: options.groupLabels,
     pinned: options.pinned ?? 0,
     dragging: options.dragging,
-    moveMenu: options.moveMenu,
     narrowHidden: options.narrowHidden,
   }).replace(/^<div /, `<div${open ? "" : " hidden"} `);
 }
@@ -853,8 +848,6 @@ export type TableSettingsOptions = {
   pinned: number;
   /** ドラッグしている列と、落とす先の列と向き */
   dragging?: { column: number; target: number; side: "before" | "after" };
-  /** 列の移動のメニューを開いている列（元の列の位置） */
-  moveMenu?: number | undefined;
   /** 狭い幅で隠している列の位置 */
   narrowHidden?: number[] | undefined;
 };
@@ -871,45 +864,7 @@ export const narrowHiddenEyeLabel = (name: string): string =>
 export const renderNarrowHiddenNote = (): string =>
   `<span class="mdmark-table-settings-narrow-note">${NARROW_HIDDEN_NOTE}</span>`;
 
-/** 列の移動のメニューの id */
-function moveMenuId(id: string): string {
-  return `${id}-move`;
-}
-
-/** 今の列の順で、列 `column` を `side` の向きの隣の列と入れ替えられるか（同じまとまりの隣の列があるか） */
-export function canMoveColumnTo(options: {
-  order: number[];
-  groups: Array<string | undefined>;
-  pinned: number;
-  column: number;
-  side: "before" | "after";
-}): boolean {
-  const { order, groups, pinned, column, side } = options;
-  const index = order.indexOf(column);
-  const neighbor = order[side === "before" ? index - 1 : index + 1];
-  if (index === -1 || neighbor === undefined) {
-    return false;
-  }
-  return (
-    placeKey({ column, groups, pinned }) ===
-    placeKey({ column: neighbor, groups, pinned })
-  );
-}
-
-/** 列の移動のメニュー（`前へ移す`・`後ろへ移す`）の HTML を返却する。`column` が無ければ `hidden` を付ける */
-export function renderMoveMenu(options: {
-  id: string;
-  name: string | undefined;
-  before: boolean;
-  after: boolean;
-}): string {
-  const { id, name, before, after } = options;
-  const open = name !== undefined;
-  const label = open ? `「${escapeHtml(name)}」の列の移動` : "列の移動";
-  return `<div class="mdmark-table-move-menu" id="${escapeHtml(moveMenuId(id))}" role="group" aria-label="${label}"${open ? "" : " hidden"}><button type="button" data-move="before"${before ? "" : " disabled"}>${iconSvg("chevron-up")}前へ移す</button><button type="button" data-move="after"${after ? "" : " disabled"}>${iconSvg("chevron-down")}後ろへ移す</button></div>`;
-}
-
-/** テーブル設定のパネル（タイトル・列名の一覧・列の移動のメニュー・案内）の HTML を返却する。`hidden` は付けない */
+/** テーブル設定のパネル（タイトル・列名の一覧・案内）の HTML を返却する。`hidden` は付けない */
 export function renderTableSettings(options: TableSettingsOptions): string {
   const { id } = options;
   const showing = options.features.includes("columns");
@@ -918,15 +873,13 @@ export function renderTableSettings(options: TableSettingsOptions): string {
   const context = { options, noteId, showing, reordering };
   const items = renderSettingsItems(context);
   const note = [
-    reordering
-      ? "つまみをドラッグするか、つまみを押して開くメニュー・↑・↓ キーで並べ替えます。"
-      : "",
+    reordering ? "つまみをドラッグするか、↑・↓ キーで並べ替えます。" : "",
     showing ? "先頭の列は隠せません" : "",
     showing && (options.narrowHidden ?? []).length > 0
       ? renderNarrowHiddenNote()
       : "",
   ].join("");
-  return `<div class="mdmark-table-settings" id="${escapeHtml(menuId(id))}" role="dialog" aria-label="テーブル設定"><p class="mdmark-table-settings-title">${showing ? "表示と並び順" : "並び順"}</p><ul class="mdmark-table-settings-list">${items}</ul>${renderClosedMoveMenu(context)}<p class="mdmark-table-settings-note" id="${escapeHtml(noteId)}">${note}</p></div>`;
+  return `<div class="mdmark-table-settings" id="${escapeHtml(menuId(id))}" role="dialog" aria-label="テーブル設定"><p class="mdmark-table-settings-title">${showing ? "表示と並び順" : "並び順"}</p><ul class="mdmark-table-settings-list">${items}</ul><p class="mdmark-table-settings-note" id="${escapeHtml(noteId)}">${note}</p></div>`;
 }
 
 /** テーブル設定の一覧の描き方 */
@@ -961,42 +914,9 @@ function renderSettingsItems(context: SettingsListContext): string {
     previous = key;
     const movable = (counts.get(key) ?? 0) > 1;
     const item = renderSettingsItem(context, { column, key, movable });
-    // 開いた列の移動のメニューは、そのつまみの行の中の末尾に配置する
-    items.push(
-      context.reordering && context.options.moveMenu === column
-        ? item.replace(
-            /<\/li>$/,
-            `${renderOpenMoveMenu(context.options, column)}</li>`,
-          )
-        : item,
-    );
+    items.push(item);
   }
   return items.join("");
-}
-
-/** 列の移動のメニューを開いていないときに一覧の後ろに配置する、閉じた列の移動のメニューの HTML を返却する（開いていれば空） */
-function renderClosedMoveMenu(context: SettingsListContext): string {
-  const { moveMenu, order, id } = context.options;
-  const open = moveMenu !== undefined && order.includes(moveMenu);
-  return context.reordering && !open
-    ? renderMoveMenu({ id, name: undefined, before: false, after: false })
-    : "";
-}
-
-/** 列 `column` のつまみで開いた列の移動のメニューの HTML を返却する */
-function renderOpenMoveMenu(
-  options: TableSettingsOptions,
-  column: number,
-): string {
-  const { order, groups, pinned } = options;
-  const can = (side: "before" | "after"): boolean =>
-    canMoveColumnTo({ order, groups, pinned, column, side });
-  return renderMoveMenu({
-    id: options.id,
-    name: options.columns[column] ?? "",
-    before: can("before"),
-    after: can("after"),
-  });
 }
 
 /** テーブル設定の一覧のまとまりの見出しを返却する */
@@ -1023,7 +943,7 @@ function renderSettingsItem(
   const name = options.columns[column] ?? "";
   const draggingClass = settingsDraggingClass(options.dragging, column);
   const grip = reordering
-    ? `<button class="mdmark-table-settings-grip" type="button" aria-label="「${escapeHtml(name)}」の列を並べ替える" aria-describedby="${escapeHtml(noteId)}" aria-expanded="${options.moveMenu === column}" aria-controls="${escapeHtml(moveMenuId(options.id))}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>`
+    ? `<button class="mdmark-table-settings-grip" type="button" aria-label="「${escapeHtml(name)}」の列を並べ替える" aria-describedby="${escapeHtml(noteId)}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>`
     : "";
   const isHidden = options.hidden.includes(column);
   const narrow = (options.narrowHidden ?? []).includes(column);
@@ -1946,7 +1866,6 @@ function tableMenuOptionsOf(
     ...headGroupOptions(options),
     pinned: throughPinnedOf(options),
     dragging: options.dragging,
-    moveMenu: options.moveMenu,
     openMenu: options.openMenu ?? false,
     raw: options.rawCsv !== undefined,
   };

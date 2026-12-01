@@ -1134,12 +1134,6 @@ files:
     related:
       - to: src/shared/clipboard.interact.ts
         type: tests
-  - path: unit/src/shared/step-menu.interact.browser.test.ts
-    description: src/shared/step-menu.interact.ts を確認するブラウザで実行する単体テスト。step-menu.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
-    tags: [topic:単体テスト, tool:vitest, topic:dom, topic:メニュー]
-    related:
-      - to: src/shared/step-menu.interact.ts
-        type: tests
   - path: unit/src/code-block/code-block.interact.browser.test.ts
     description: src/code-block/code-block.interact.ts（「コードブロックのコピー」）を確認するブラウザで実行する単体テスト。code-block.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
@@ -2370,12 +2364,6 @@ files:
     related:
       - to: src/map/drag.ts
         type: tests
-  - path: unit/src/map/move-button.browser.test.ts
-    description: src/map/move-button.ts を確認するブラウザで実行する単体テスト。move-button.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
-    tags: [topic:単体テスト, tool:vitest, topic:図, topic:メニュー]
-    related:
-      - to: src/map/move-button.ts
-        type: tests
   - path: unit/src/map/packet.test.ts
     description: src/map/packet.ts を確認する単体テスト。packet.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
@@ -2799,8 +2787,14 @@ files:
     related:
       - to: src/diagram/diagram-resize.interact.ts
         type: tests
+  - path: unit/src/media/media-ratio.interact.browser.test.ts
+    description: 'src/media/media-ratio.interact.ts（「幅を記載した画像と動画の縦横の比」）を確認するブラウザで実行する単体テスト。media-ratio.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
+    tags: [topic:単体テスト, tool:vitest, topic:動画, topic:画像]
+    related:
+      - to: src/media/media-ratio.interact.ts
+        type: tests
   - path: unit/src/media/media-resize.interact.browser.test.ts
-    description: 'src/media/media-resize.interact.ts（「動画の大きさを変えるリサイズハンドルと大きさのメニュー、幅の保持」）を確認するブラウザで実行する単体テスト。media-resize.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
+    description: 'src/media/media-resize.interact.ts（「動画の大きさを変えるリサイズハンドルと幅の保持」）を確認するブラウザで実行する単体テスト。media-resize.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:動画]
     related:
       - to: src/media/media-resize.interact.ts

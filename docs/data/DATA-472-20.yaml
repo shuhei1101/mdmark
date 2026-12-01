@@ -25,14 +25,19 @@ fields:
   description: 右側の目次の出し方
   example: fixed
 - key: media
-  title: 動画
+  title: 動画と画像
   type: object
-  description: 動画の設定
-  example: '{"width": "80%"}'
+  description: 動画と画像の設定
+  example: '{"width": "80%", "max-height": "60%"}'
 - key: media.width
   title: 動画の既定の幅
   type: string
   description: '`{width=…}` を記載していない動画の幅（本文の幅に対する `1%`〜`100%` の整数の %）'
   example: 80%
+- key: media.max-height
+  title: 動画と画像の高さの上限
+  type: string
+  description: 再生バーを持つ動画と本文の画像の高さの上限（画面の高さに対する `1%`〜`100%` の整数の %）
+  example: 60%
 refs:
 - ER-477-14#tables[page]

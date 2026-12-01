@@ -1715,6 +1715,11 @@
     }
   }
 
+  /* 表のカスタム要素: 狭い幅で隠す列の判定で要素の幅を測るため、描いた文書の外に配置した要素もブロックにする */
+  mdmark-table {
+    display: block;
+  }
+
   .mdmark {
     /* 文書の中の小さな操作ボタン（絞り込み・ピン止め・行の詳細の開閉・見出しのアンカー）: 高さを統一し、地を透明にする */
     :is(.mdmark-filter, .mdmark-pin, .mdmark-row-toggle, .mdmark-anchor) {
@@ -1892,11 +1897,6 @@
 
     /* テーブル設定の案内の、狭い幅で隠している列の文: 前の文と別の行に描く */
     .mdmark-table-settings-narrow-note {
-      display: block;
-    }
-
-    /* 表のカスタム要素: 狭い幅で隠す列の判定で要素の幅を測るため、ブロックにする */
-    mdmark-table {
       display: block;
     }
 
@@ -2438,12 +2438,8 @@
     }
 
     /* 表のメニューのボタンと項目と行へのリンクの lucide のアイコン: 文字の大きさに統一する */
-    :is(
-        .mdmark-table-menu,
-        .mdmark-table-menu-item,
-        .mdmark-table-move-menu button,
-        .mdmark-row-anchor
-      ) .mdmark-diagram-icon {
+    :is(.mdmark-table-menu, .mdmark-table-menu-item, .mdmark-row-anchor)
+      .mdmark-diagram-icon {
       flex: none;
       width: 1em;
       height: 1em;
@@ -9566,10 +9562,32 @@
       max-width: 100%;
       margin-block: var(--mdmark-space);
 
+      /* 画像: 縦横の比を保って図の幅と高さの上限の両方に収め、元の大きさより引き延ばさない */
       img {
         display: block;
-        width: 100%;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: var(--mdmark-media-max-height, 80dvh);
       }
+    }
+
+    /* 幅を記載した画像: 元の幅より大きくても指定の幅で出し、縦横の比が分かったら高さの上限に収まる幅まで縮める */
+    .mdmark-image[data-fixed-width] :is(img, .mdmark-image-open) {
+      width: 100%;
+    }
+
+    .mdmark-image[data-fixed-width][style*="--mdmark-media-ratio"]
+      :is(img, .mdmark-image-open) {
+      width: min(
+        100%,
+        calc(var(--mdmark-media-max-height, 80dvh) * var(--mdmark-media-ratio))
+      );
+    }
+
+    /* 表のセルとギャラリーの中の画像: 高さの上限を適用しない */
+    :is(td, th, .mdmark-gallery) .mdmark-image img {
+      max-height: none;
     }
 
     /* キャプション: 長い単語も図の幅で折り返す */
@@ -9605,11 +9623,12 @@
       clear: both;
     }
 
-    /* 画像を包む拡大のボタン: 枠を持たず、外観は画像のまま */
+    /* 画像を包む拡大のボタン: 枠を持たず、外観は画像のまま。縮んだ画像の幅に合わせ、拡大のアイコンを画像の右上に付ける */
     .mdmark-image-open {
       position: relative;
       display: block;
-      width: 100%;
+      width: fit-content;
+      max-width: 100%;
       padding: 0;
       border: 0;
       border-radius: var(--mdmark-radius);
@@ -9705,12 +9724,14 @@
       display: var(--mdmark-only-light-display, inline);
     }
 
-    /* 動画: 再生バー付き。幅は属性の width、無ければ本文の幅に収める */
+    /* 動画: 再生バー付き。縦横の比を保って幅の指定と高さの上限の両方に収め、元の大きさより引き延ばさない */
     .mdmark-media video {
       display: block;
       box-sizing: border-box;
-      width: 100%;
+      width: auto;
       height: auto;
+      max-width: 100%;
+      max-height: var(--mdmark-media-max-height, 80dvh);
       border: 1px solid var(--mdmark-color-border);
       border-radius: var(--mdmark-radius);
       background: var(--mdmark-color-surface);
@@ -9728,11 +9749,38 @@
     }
 
     /* 動画のリサイズハンドル: `docs/mock/refs/805/assets/media-resize.css` の案 D から取る */
-    /* 動画とハンドルを入れる入れ物。図のグリッドは項目を左に揃えて中身の幅に縮めるため、図の幅いっぱいに広げる。下にハンドルの押せる範囲の 16px を空ける */
+    /* 動画とハンドルを入れる入れ物。動画の幅に縮めてハンドルを動画の角に付け、下にハンドルの押せる範囲の 16px を空ける */
     .mdmark-media-frame {
       position: relative;
-      justify-self: stretch;
+      justify-self: start;
+      max-width: 100%;
       padding-block-end: 16px;
+    }
+
+    /* 幅を記載した動画とリサイズハンドルで変えた動画: 入れ物を図の幅にし、動画をその幅で出す */
+    .mdmark-media:is([data-fixed-width], [data-media-resized]) {
+      .mdmark-media-frame {
+        width: 100%;
+      }
+
+      video {
+        width: 100%;
+      }
+    }
+
+    /* 幅を記載した動画: 縦横の比が分かったら高さの上限に収まる幅まで縮める（リサイズハンドルで変えた後は縮めない） */
+    .mdmark-media[data-fixed-width][style*="--mdmark-media-ratio"]:not(
+        [data-media-resized]
+      ) .mdmark-media-frame {
+      width: min(
+        100%,
+        calc(var(--mdmark-media-max-height, 80dvh) * var(--mdmark-media-ratio))
+      );
+    }
+
+    /* リサイズハンドルで変えた動画: 高さの上限より読者が変えた幅を優先する */
+    .mdmark-media[data-media-resized] video {
+      max-height: none;
     }
 
     /* ハンドル: 札とアイコンを持たず、動画の右下の角に 24×24 の押せる範囲を配置する。範囲の下 16px は動画の下に出し、再生バーとは重ねない */
@@ -9770,8 +9818,7 @@
       }
 
       &:hover,
-      &.is-resizing,
-      &.is-open {
+      &.is-resizing {
         color: var(--mdmark-color-link);
       }
 
@@ -9784,100 +9831,8 @@
 
     .mdmark-media-frame:hover .mdmark-media-resize::before,
     .mdmark-media-resize:focus-visible::before,
-    .mdmark-media-resize.is-resizing::before,
-    .mdmark-media-resize.is-open::before {
+    .mdmark-media-resize.is-resizing::before {
       opacity: 1;
-    }
-
-    /* 大きさのメニューと、向き・大きさのメニュー: ハンドル・移動のボタンを押す（動かさずに離す）か Enter で開く、ドラッグの代わりのボタン。popover で最前面に出し、開いた元の要素のそばに配置する */
-    :is(.mdmark-media-size-menu, .mdmark-step-menu) {
-      position: fixed;
-      inset: auto;
-      margin: 0;
-      padding: 4px;
-      border: 1px solid var(--mdmark-color-border);
-      border-radius: var(--mdmark-radius);
-      background: var(--mdmark-color-bg);
-      color: var(--mdmark-color-text);
-      box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
-
-      &:popover-open {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      button {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 32px;
-        padding: 0 12px;
-        border: 0;
-        border-radius: 4px;
-        background: none;
-        color: inherit;
-        font: inherit;
-        font-size: 0.875rem;
-        text-align: start;
-        white-space: nowrap;
-        cursor: pointer;
-
-        &:hover:not(:disabled) {
-          background: var(--mdmark-color-surface);
-        }
-
-        &:focus-visible {
-          outline: 2px solid var(--mdmark-color-link);
-          outline-offset: -2px;
-        }
-
-        &:disabled {
-          color: var(--mdmark-color-muted);
-          cursor: default;
-        }
-
-        svg {
-          width: 16px;
-          height: 16px;
-        }
-      }
-    }
-
-    /* map の移動のボタン: 動かさずに押した要素の内側の角に重ねる、図のパネルのボタンと同じ面と枠線と影の 24px 四方のボタン（`docs/mock/refs/820/assets/mock.css` の `.mock820-move`） */
-    .map-move {
-      position: absolute;
-      z-index: 5;
-      display: inline-grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      margin: 0;
-      padding: 0;
-      border: 1px solid var(--mdmark-color-border);
-      border-radius: var(--mdmark-radius);
-      background: var(--mdmark-color-bg-opaque);
-      color: var(--mdmark-color-text);
-      box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
-      cursor: pointer;
-
-      &[hidden] {
-        display: none;
-      }
-
-      &:hover {
-        background: var(--mdmark-color-surface);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--mdmark-color-link);
-        outline-offset: 2px;
-      }
-
-      svg {
-        width: 16px;
-        height: 16px;
-      }
     }
 
     /* 再生のボタンと再生のダイアログ: `docs/mock/refs/801/assets/media-modal.css` から取る */
@@ -10353,11 +10308,6 @@
     }
 
     /* ライトボックスのボタン: 図の操作のボタンと同じ四角 */
-    /* 移動のボタン: 全体が収まる倍率では隠す（ボタンの display より優先する） */
-    .mdmark-lightbox-move[hidden] {
-      display: none;
-    }
-
     :is(.mdmark-lightbox-tool, .mdmark-lightbox-zoom) {
       display: inline-grid;
       place-items: center;
@@ -10470,13 +10420,19 @@
         display: none;
       }
 
-      /* 動画のリサイズハンドルとメニュー: 出さず、入れ物の下の余白も外す */
-      .mdmark-media-resize,
-      .mdmark-media-size-menu,
-      .mdmark-step-menu,
-      .map-move,
-      .mdmark-lightbox-move {
+      /* 動画のリサイズハンドル: 出さず、入れ物の下の余白も外す */
+      .mdmark-media-resize {
         display: none;
+      }
+
+      /* 画像と動画: 高さの上限を外し、幅を記載した図は指定の幅で出す */
+      :is(.mdmark-image, .mdmark-media) :is(img, video) {
+        max-height: none;
+      }
+
+      .mdmark-image[data-fixed-width] img,
+      .mdmark-media[data-fixed-width] .mdmark-media-frame {
+        width: 100%;
       }
 
       .mdmark-media-frame {
@@ -10775,52 +10731,6 @@
   }
   .mdmark-table-settings-item.is-drop-after {
     box-shadow: inset 0 -3px 0 var(--mdmark-color-link);
-  }
-
-  /* 列の移動のメニュー: 開いたつまみの行の中で、つまみと列名の下に折り返し、アイコンと文字の 2 つのボタンを縦に並べる */
-  .mdmark-table-move-menu {
-    display: flex;
-    flex: 1 0 calc(100% - 2rem);
-    flex-direction: column;
-    margin: 0 0 0.25rem 2rem;
-    padding: 0.25rem;
-    border: 1px solid var(--mdmark-color-border);
-    border-radius: var(--mdmark-radius);
-    background: var(--mdmark-color-bg);
-
-    &[hidden] {
-      display: none;
-    }
-
-    & button {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      min-block-size: 2rem;
-      padding: 0.25rem 0.5rem;
-      border: 0;
-      border-radius: var(--mdmark-radius);
-      background: transparent;
-      color: var(--mdmark-color-text);
-      font: inherit;
-      font-size: 0.875rem;
-      text-align: start;
-      cursor: pointer;
-
-      &:hover:not(:disabled) {
-        background: var(--mdmark-color-surface);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--mdmark-color-link);
-        outline-offset: -2px;
-      }
-
-      &:disabled {
-        color: var(--mdmark-color-muted);
-        cursor: not-allowed;
-      }
-    }
   }
 
   /* キーボードでの並べ替えの案内 */

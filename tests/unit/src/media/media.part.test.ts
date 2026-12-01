@@ -183,3 +183,27 @@ test("test_render_media_opener_when_autoplay", async () => {
     "demo.mp4",
   );
 });
+
+// 動画に高さの上限を付け、音声には付けない（正常系）
+test("test_render_media_when_max_height", async () => {
+  // 準備
+  const { renderMedia } = await loadMedia();
+  // 実行（部品設計の VideoPortrait に高さの上限を追加する）
+  const video = renderMedia({
+    kind: "video",
+    src: "portrait.mp4",
+    alt: "縦の動画",
+    maxHeight: "40%",
+  });
+  const audio = renderMedia({
+    kind: "audio",
+    src: "voice.mp3",
+    alt: "読み上げ",
+    maxHeight: "40%",
+  });
+  // 検証
+  expect(findTag(video, "<figure")).toContain(
+    "--mdmark-media-max-height: 40dvh",
+  );
+  expect(audio).not.toContain("--mdmark-media-max-height");
+});

@@ -100,6 +100,7 @@ export function renderDocument(options: {
     defaults: options.config.features,
     labels: options.config.labels,
     mediaWidth: options.config.media.width,
+    mediaMaxHeight: options.config.media.maxHeight,
     featureOptions: [],
     markNotes: [],
     features: {},

@@ -1025,32 +1025,6 @@ export const TableMenuOverflow: Story = {
   },
 };
 
-export const ReorderMoveMenu: Story = {
-  name: "ReorderMoveMenu",
-  parameters: { server: { id: "table" } },
-  args: {
-    kind: "data",
-    features: '["sort","pin","filter","columns","reorder"]',
-    columns: '["名前","型","既定","説明"]',
-    rows: '[["features.table","bool","true","表の機能のオン・オフ"]]',
-    openColumns: true,
-    moveMenu: 2,
-  },
-};
-
-export const ReorderMoveMenuFirst: Story = {
-  name: "ReorderMoveMenuFirst",
-  parameters: { server: { id: "table" } },
-  args: {
-    kind: "data",
-    features: '["sort","pin","filter","columns","reorder"]',
-    columns: '["名前","型","既定","説明"]',
-    rows: '[["features.table","bool","true","表の機能のオン・オフ"]]',
-    openColumns: true,
-    moveMenu: 0,
-  },
-};
-
 export const ColumnsButtonA: Story = {
   name: "ColumnsButtonA",
   parameters: { server: { id: "table" } },

@@ -240,3 +240,61 @@ test("test_long_caption", async () => {
   );
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
+
+/** 画像を読み込み終えるまで待ち、画像と拡大のアイコンの位置・元の大きさ・画面の高さを返却する */
+async function readTallImage(id: string) {
+  const { page } = await open(id);
+  await page.waitForFunction(() => {
+    const image = document.querySelector(
+      "figure.mdmark-image img",
+    ) as HTMLImageElement | null;
+    return image?.complete === true && image.naturalWidth > 0;
+  });
+  return page.evaluate(() => {
+    const image = document.querySelector(
+      "figure.mdmark-image img",
+    ) as HTMLImageElement;
+    const box = image.getBoundingClientRect();
+    const icon = document
+      .querySelector(".mdmark-image-open-icon")
+      ?.getBoundingClientRect();
+    return {
+      // 枠線を除いた内寸
+      width: image.clientWidth,
+      height: image.clientHeight,
+      outerHeight: box.height,
+      right: box.right,
+      top: box.top,
+      iconRight: icon?.right ?? 0,
+      iconTop: icon?.top ?? 0,
+      naturalWidth: image.naturalWidth,
+      naturalHeight: image.naturalHeight,
+      viewportHeight: window.innerHeight,
+    };
+  });
+}
+
+// 縦長の画像は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、拡大のアイコンが縮んだ画像の右上に付く（TallImage）
+test("test_tall_image", async () => {
+  // 準備・実行
+  const size = await readTallImage("tall-image");
+  // 検証
+  expect(
+    Math.abs(size.outerHeight - size.viewportHeight * 0.8),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(size.width / size.height - size.naturalWidth / size.naturalHeight),
+  ).toBeLessThanOrEqual(0.02);
+  expect(size.iconRight).toBeLessThanOrEqual(size.right);
+  expect(size.iconTop).toBeGreaterThanOrEqual(size.top);
+});
+
+// {max-height=40%} の画像は高さが画面の高さの 40% に収まる（MaxHeightAttr）
+test("test_max_height_attr", async () => {
+  // 準備・実行
+  const size = await readTallImage("max-height-attr");
+  // 検証
+  expect(
+    Math.abs(size.outerHeight - size.viewportHeight * 0.4),
+  ).toBeLessThanOrEqual(1);
+});

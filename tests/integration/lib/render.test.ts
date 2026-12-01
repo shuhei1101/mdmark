@@ -2228,7 +2228,7 @@ test("test_normal_when_image_attributes", async () => {
   const figures = startTags(html, "figure");
   expect(figures).toHaveLength(3);
   expect(figures[0]).toBe(
-    '<figure class="mdmark-figure mdmark-image" data-align="center" style="--mdmark-image-width: 300px">',
+    '<figure class="mdmark-figure mdmark-image" data-align="center" data-fixed-width style="--mdmark-image-width: 300px">',
   );
   expect(innerHtml(html, 'data-align="center"')).toContain(
     '<figcaption class="mdmark-figure-caption">売上の推移</figcaption>',
@@ -2280,6 +2280,91 @@ test("test_normal_when_image_attribute_invalid", async () => {
   expect(paragraphBox).toContain("画像だけの段落");
   expect(html).not.toContain("{width=big");
   expect(html).not.toContain("{align=left}");
+});
+
+// 動画と画像ごとの max-height・ページの設定・設定の media.max-height を、この優先の順で --mdmark-media-max-height にする（正常系（動画と画像の高さの上限））
+test("test_normal_when_media_max_height", async () => {
+  // 準備
+  const render = await loadRender();
+  const body = [
+    "![素材](clip.mp4)",
+    "",
+    "![素材](clip.mp4#b){max-height=40%}",
+    "",
+    "![写真](photo.png)",
+    "",
+    "![読み上げ](voice.mp3){max-height=40%}",
+    "",
+    "| 手順 | 画面 |",
+    "| --- | --- |",
+    "| 1 | ![セル](cell.png){max-height=40%} |",
+    "",
+    '<!-- gallery: {"columns": 2} -->',
+    "",
+    "![格子](grid.png){max-height=40%}",
+    "",
+    "<!-- /gallery -->",
+  ].join("\n");
+  const paged = `<!-- page: {"media": {"max-height": "100%"}} -->\n\n${body}`;
+  const config = { media: { "max-height": "60%" } };
+  /** `src` の要素を持つ図の開始タグ */
+  const figureOf = (html: string, src: string): string => {
+    const at = html.indexOf(`src="${src}"`);
+    const start = html.lastIndexOf("<figure", at);
+    return html.slice(start, html.indexOf(">", start) + 1);
+  };
+  // 実行
+  const first = render(body, { config });
+  const second = render(paged, { config });
+  const third = render(body);
+  // 検証: 1 回目は属性の無い動画と画像が設定の 60dvh、属性の動画が 40dvh
+  expect(figureOf(first, "clip.mp4")).toContain(
+    "--mdmark-media-max-height: 60dvh",
+  );
+  expect(figureOf(first, "photo.png")).toContain(
+    "--mdmark-media-max-height: 60dvh",
+  );
+  for (const html of [first, second, third]) {
+    expect(figureOf(html, "clip.mp4#b")).toContain(
+      "--mdmark-media-max-height: 40dvh",
+    );
+  }
+  // 検証: 2 回目はページの設定の 100dvh で、マーカーの文字が本文に無い
+  expect(figureOf(second, "clip.mp4")).toContain(
+    "--mdmark-media-max-height: 100dvh",
+  );
+  expect(figureOf(second, "photo.png")).toContain(
+    "--mdmark-media-max-height: 100dvh",
+  );
+  expect(second).not.toContain("page:");
+  // 検証: 3 回目は属性の無い動画と画像に変数を付けない
+  expect(figureOf(third, "clip.mp4")).not.toContain(
+    "--mdmark-media-max-height",
+  );
+  expect(figureOf(third, "photo.png")).not.toContain(
+    "--mdmark-media-max-height",
+  );
+  // 検証: 音声・表のセルの中・ギャラリーの中には適用せず、それぞれの前に記載の警告がある
+  for (const html of [first, second, third]) {
+    expect(figureOf(html, "voice.mp3")).not.toContain(
+      "--mdmark-media-max-height",
+    );
+    expect(findTag(html, 'src="cell.png"')).not.toContain(
+      "--mdmark-media-max-height",
+    );
+    expect(figureOf(html, "grid.png")).not.toContain(
+      "--mdmark-media-max-height",
+    );
+    const boxes = warnings(html);
+    for (const src of ["voice.mp3", "cell.png", "grid.png"]) {
+      const box = boxes.find(
+        (item) =>
+          html.indexOf(item) < html.indexOf(`src="${src}"`) &&
+          item.includes("max-height"),
+      );
+      expect(box, src).toBeDefined();
+    }
+  }
 });
 
 // 表のセルの中の動画・音声と modal・thumbnail の動画を、再生のボタンにする（正常系）
@@ -2458,7 +2543,7 @@ test("test_normal_when_video_audio_gif", async () => {
   const html = render(markdown);
   // 検証
   expect(findTag(html, "mdmark-media")).toBe(
-    '<figure class="mdmark-figure mdmark-media" style="--mdmark-image-width: 480px">',
+    '<figure class="mdmark-figure mdmark-media" data-fixed-width style="--mdmark-image-width: 480px">',
   );
   const video = findTag(html, "<video");
   for (const part of [
@@ -2574,7 +2659,7 @@ test("test_normal_when_default_video_width", async () => {
   );
   for (const html of [first, second, third]) {
     expect(videoFigures(html)[1]).toBe(
-      '<figure class="mdmark-figure mdmark-media" style="--mdmark-image-width: 320px">',
+      '<figure class="mdmark-figure mdmark-media" data-fixed-width style="--mdmark-image-width: 320px">',
     );
   }
   expect(firstSized).toContain("320px");

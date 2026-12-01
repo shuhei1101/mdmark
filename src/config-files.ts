@@ -6,7 +6,7 @@ import { isLocalVersion } from "./cli/versions.ts";
 import {
   MARK_NAME_PATTERN,
   type MdmarkConfig,
-  MEDIA_WIDTH_PATTERN,
+  MEDIA_PERCENT_PATTERN,
 } from "./config.ts";
 
 /** `mdmark build` が読み込む設定の `build` */
@@ -469,7 +469,7 @@ function isValidSideToc(
   return true;
 }
 
-/** 設定の `media` を検める。キーと値の構造でなければ、`width` が `MEDIA_WIDTH_PATTERN` に合う文字列でなければ、`schema` のずれを追加して `false` を返却する */
+/** 設定の `media` を検める。キーと値の構造でなければ、`width`・`max-height` が `MEDIA_PERCENT_PATTERN` に合う文字列でなければ、`schema` のずれを追加して `false` を返却する */
 function isValidMedia(
   value: unknown,
   file: string,
@@ -485,18 +485,24 @@ function isValidMedia(
     );
     return false;
   }
-  if (
-    value.width !== undefined &&
-    !(typeof value.width === "string" && MEDIA_WIDTH_PATTERN.test(value.width))
-  ) {
-    issues.push(
-      schemaIssue(
-        file,
-        "media.width",
-        "`media.width` は `1%`〜`100%` の整数の %（例 `50%`）で記載してください。",
-      ),
-    );
-    return false;
+  for (const [key, example] of [
+    ["width", "50%"],
+    ["max-height", "60%"],
+  ] as const) {
+    const given = value[key];
+    if (
+      given !== undefined &&
+      !(typeof given === "string" && MEDIA_PERCENT_PATTERN.test(given))
+    ) {
+      issues.push(
+        schemaIssue(
+          file,
+          `media.${key}`,
+          `\`media.${key}\` は \`1%\`〜\`100%\` の整数の %（例 \`${example}\`）で記載してください。`,
+        ),
+      );
+      return false;
+    }
   }
   return true;
 }
