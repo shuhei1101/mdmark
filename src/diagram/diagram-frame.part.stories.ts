@@ -183,12 +183,6 @@ export const MapExportFailed: Story = {
   },
 };
 
-export const ResizeMenu: Story = {
-  name: "ResizeMenu",
-  parameters: { server: { id: "diagram-frame" } },
-  args: { resizeMenu: true },
-};
-
 export const MapRaw: Story = {
   name: "MapRaw",
   parameters: { server: { id: "diagram-frame" } },

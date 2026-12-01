@@ -237,10 +237,14 @@ function wrapFigure(
     return [
       ownBlock(
         state,
-        imageFigureHtml(target.image, {
-          ...(figureId === undefined ? {} : { id: `fig-${figureId}` }),
-          label: `図 ${number}`,
-        }),
+        imageFigureHtml(
+          target.image,
+          {
+            ...(figureId === undefined ? {} : { id: `fig-${figureId}` }),
+            label: `図 ${number}`,
+          },
+          state,
+        ),
         token,
       ),
     ];

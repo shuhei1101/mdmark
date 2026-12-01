@@ -53,6 +53,10 @@ const CODE_DIGITS_PATTERN = /^\s*--mdmark-code-digits\s*:\s*(\d+)\s*;?\s*$/;
 const IMAGE_WIDTH_PATTERN =
   /^\s*--mdmark-image-width\s*:\s*(\d+(?:px|%))\s*;?\s*$/;
 
+/** 動画と画像の高さの上限の宣言（`--mdmark-media-max-height: {1〜100}dvh`） */
+const MEDIA_MAX_HEIGHT_PATTERN =
+  /^\s*--mdmark-media-max-height\s*:\s*(100|[1-9]\d?)dvh\s*$/;
+
 /** ギャラリーの列の数の `style`（`--mdmark-gallery-cols: {1〜6}` だけ） */
 const GALLERY_COLS_PATTERN = /^\s*--mdmark-gallery-cols\s*:\s*([1-6])\s*;?\s*$/;
 
@@ -438,17 +442,32 @@ export function filterEmbeddedStyle(style: string): string {
   return kept.join(";");
 }
 
-/** mdmark が出した要素の、1 つの宣言だけを残す CSS 変数（画像の幅・ギャラリーの列の数・コードブロックの行番号の桁の数）。ほかの宣言を重ねたものと読み込めない値は、全て落とす */
+/** 画像と動画の幅と高さの上限の `style`（`--mdmark-image-width` と `--mdmark-media-max-height` の宣言だけ）を残す。読み込めない宣言やほかの宣言を 1 つでも持てば全て落とす */
+function mediaSizeStyle(style: string): string {
+  const kept: string[] = [];
+  for (const declaration of style.split(";")) {
+    if (declaration.trim() === "") {
+      continue;
+    }
+    const width = IMAGE_WIDTH_PATTERN.exec(declaration)?.[1];
+    const maxHeight = MEDIA_MAX_HEIGHT_PATTERN.exec(declaration)?.[1];
+    if (width !== undefined) {
+      kept.push(`--mdmark-image-width: ${width}`);
+    } else if (maxHeight !== undefined) {
+      kept.push(`--mdmark-media-max-height: ${maxHeight}dvh`);
+    } else {
+      return "";
+    }
+  }
+  return kept.join("; ");
+}
+
+/** mdmark が出した要素の、1 つの宣言だけを残す CSS 変数（ギャラリーの列の数・コードブロックの行番号の桁の数）。ほかの宣言を重ねたものと読み込めない値は、全て落とす */
 const OWN_STYLE_VARIABLES: ReadonlyArray<{
   name: string;
   pattern: RegExp;
   format: (value: string) => string;
 }> = [
-  {
-    name: "--mdmark-image-width",
-    pattern: IMAGE_WIDTH_PATTERN,
-    format: (value) => `--mdmark-image-width: ${value}`,
-  },
   {
     name: "--mdmark-gallery-cols",
     pattern: GALLERY_COLS_PATTERN,
@@ -465,6 +484,12 @@ const OWN_STYLE_VARIABLES: ReadonlyArray<{
 function ownStyle(style: string): string {
   if (DIAGRAM_STYLE_PATTERN.test(style)) {
     return style;
+  }
+  if (
+    style.includes("--mdmark-image-width") ||
+    style.includes("--mdmark-media-max-height")
+  ) {
+    return mediaSizeStyle(style);
   }
   const variable = OWN_STYLE_VARIABLES.find((entry) =>
     style.includes(entry.name),

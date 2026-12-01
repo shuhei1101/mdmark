@@ -1,5 +1,6 @@
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { figureSizeAttributes } from "./image.part.ts";
 
 /** 再生の属性（`controls`・`autoplay` など）を、頭に空白を付けて返却する */
 function mediaFlags(options: {
@@ -40,6 +41,10 @@ export function renderMedia(options: {
   caption?: string;
   /** 幅（`300px` か `40%`） */
   width?: string;
+  /** `width` を `{width=…}` で記載したか（`data-fixed-width` を付ける。既定 `false`） */
+  fixedWidth?: boolean;
+  /** 高さの上限（画面の高さに対する `1%`〜`100%`。音声には付けない） */
+  maxHeight?: string;
   /** 再生前と印刷のときに出す画像（動画だけ） */
   poster?: string;
   /** 開いたときに再生する */
@@ -55,6 +60,8 @@ export function renderMedia(options: {
     alt,
     caption,
     width,
+    fixedWidth = false,
+    maxHeight,
     poster,
     autoplay = false,
     muted = false,
@@ -70,11 +77,12 @@ export function renderMedia(options: {
       ? ""
       : `<img class="mdmark-media-print" src="${posterUrl}" alt="">`;
   const figcaption = renderMediaCaption(caption);
-  const style =
-    width === undefined
-      ? ""
-      : ` style="--mdmark-image-width: ${escapeHtml(width)}"`;
-  return `<figure class="mdmark-figure mdmark-media"${style}>${player}${print}${figcaption}</figure>`;
+  const size = figureSizeAttributes({
+    width,
+    fixedWidth,
+    maxHeight: video ? maxHeight : undefined,
+  });
+  return `<figure class="mdmark-figure mdmark-media"${size}>${player}${print}${figcaption}</figure>`;
 }
 
 /** `src` からクエリとフラグメントを除いたファイル名 */

@@ -3,7 +3,6 @@ import {
   findTag,
   findTags,
   innerHtml,
-  outerHtml,
   plainText,
 } from "../../helpers/html.ts";
 

@@ -377,7 +377,8 @@ test("test_attach_interactions_when_code_wrap", async () => {
 test("test_attach_interactions_when_media_ratio", async () => {
   // 準備
   const { attachInteractions } = await loadInteract();
-  const markdown = "![a](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR4nGP4z8AARwzIHABvqgf5gNwAKAAAAABJRU5ErkJggg==){width=400}\n";
+  const markdown =
+    "![a](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR4nGP4z8AARwzIHABvqgf5gNwAKAAAAABJRU5ErkJggg==){width=400}\n";
   const on = createRoot(markdown);
   detachers.push(
     attachInteractions({

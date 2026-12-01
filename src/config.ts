@@ -22,7 +22,7 @@ export type MdmarkConfig = {
   /** 右側の目次の設定。`mode` は出し方（`hover` / `fixed`）。知らない値も受けて `resolveConfig` が `hover` にするため、型は `string` */
   "side-toc"?: { mode?: string };
   /** 動画の設定。`width` は `{width=…}` を記載していない動画の幅の既定（`1%` 〜 `100%`）。知らない値も受けて `resolveConfig` が落とすため、型は `string` */
-  media?: { width?: string };
+  media?: { width?: string; "max-height"?: string };
   /** コードブロックとファイルツリーの設定。`wrap` はマーカーの無いブロックを描いた直後に折り返すか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown` */
   code?: { wrap?: unknown };
   /** 表の設定。`pin` はピン止めの動き（`each` / `through`）。知らない値も受けて `resolveConfig` が `each` にするため、型は `string`。`pin_default` は描いた直後に既定の列を留めるか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown` */
@@ -87,8 +87,10 @@ export type PageSettings = {
   theme?: ColorTheme;
   /** `toc=` の値 */
   toc?: SideTocMode;
-  /** `media.width` の値（`MEDIA_WIDTH_PATTERN` に合うもの） */
+  /** `media.width` の値（`MEDIA_PERCENT_PATTERN` に合うもの） */
   mediaWidth?: string;
+  /** `media.max-height` の値（`MEDIA_PERCENT_PATTERN` に合うもの） */
+  mediaMaxHeight?: string;
 };
 
 /** 対応表の行: マーカー 1 つのモジュールの URL と、図のマーカーか */
@@ -111,8 +113,8 @@ export type ResolvedConfig = {
   syntax: { url: string };
   /** 設定の `side-toc.mode` が `fixed` のときだけ `fixed`、それ以外は `hover` */
   sideToc: { mode: SideTocMode };
-  /** 設定の `media.width` が `MEDIA_WIDTH_PATTERN` に合い `100%` でなければその値、それ以外は `undefined` */
-  media: { width: string | undefined };
+  /** `width` は設定の `media.width` が `MEDIA_PERCENT_PATTERN` に合い `100%` でなければその値、`maxHeight` は設定の `media.max-height` が `MEDIA_PERCENT_PATTERN` に合い `DEFAULT_MEDIA_MAX_HEIGHT` でなければその値。それ以外は `undefined` */
+  media: { width: string | undefined; maxHeight: string | undefined };
   /** `wrap` は設定の `code.wrap` が `true` のときだけ `true`、それ以外は `false` */
   code: { wrap: boolean };
   /** `pin` は設定の `table.pin` が `through` のときだけ `through`、それ以外は `each`。`pinDefault` は設定の `table.pin_default` が `true` のときだけ `true`、それ以外は `false`。`longColumnMin` は設定の `table.long_column_min` が 0 より大きい有限の数ならその値、それ以外は `DEFAULT_LONG_COLUMN_MIN_EM` */
@@ -341,16 +343,33 @@ function resolveLabels(
   };
 }
 
-/** 設定とページの設定の `media.width` が合うべき書式（`1%` 〜 `100%` の整数の %） */
-export const MEDIA_WIDTH_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
+/** 設定とページの設定の `media.width`・`media.max-height` が合うべき書式（`1%` 〜 `100%` の整数の %） */
+export const MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
 
-/** `MEDIA_WIDTH_PATTERN` に合い `100%` でない値だけを返却する（`100%` は既定と同じため指定しない） */
-const resolveMediaWidth = (width: unknown): string | undefined =>
-  typeof width === "string" &&
-  MEDIA_WIDTH_PATTERN.test(width) &&
-  width !== "100%"
-    ? width
+/** 設定の `media.max-height` の既定。この値のときは描いた HTML に配置せず、CSS の既定 `80dvh` に任せる */
+export const DEFAULT_MEDIA_MAX_HEIGHT = "80%";
+
+/** `MEDIA_PERCENT_PATTERN` に合い既定（`fallback`）でない値だけを返却する（既定と同じ値は指定しない） */
+const resolveMediaPercent = (
+  value: unknown,
+  fallback: string,
+): string | undefined =>
+  typeof value === "string" &&
+  MEDIA_PERCENT_PATTERN.test(value) &&
+  value !== fallback
+    ? value
     : undefined;
+
+/** 画像と動画の設定: 既定の幅（`100%`）と既定の高さの上限（`80%`）と同じ値と、割合として読めない値は落とす */
+const resolveMedia = (
+  media: MdmarkConfig["media"],
+): ResolvedConfig["media"] => ({
+  width: resolveMediaPercent(media?.width, "100%"),
+  maxHeight: resolveMediaPercent(
+    media?.["max-height"],
+    DEFAULT_MEDIA_MAX_HEIGHT,
+  ),
+});
 
 /** 利用側の設定に既定を当て、型の合わない値を落とした設定を返却する */
 export function resolveConfig(options: {
@@ -371,7 +390,7 @@ export function resolveConfig(options: {
     mermaid: resolveMermaid(config.mermaid),
     // 右側の目次の出し方は、fixed だけを受け、他の値は hover にする
     sideToc: { mode: config["side-toc"]?.mode === "fixed" ? "fixed" : "hover" },
-    media: { width: resolveMediaWidth(config.media?.width) },
+    media: resolveMedia(config.media),
     code: resolveCode(config.code),
     table: resolveTable(config.table),
     // テーマ・明暗は、COLOR_THEMES・COLOR_SCHEMES にある値だけを受け、他の値は既定にする

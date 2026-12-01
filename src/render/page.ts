@@ -15,9 +15,14 @@ export const readPageSettings = (options: MarkOptions[]): PageSettings => {
     if (typeof toc?.mode === "string") {
       settings.toc = toc.mode as SideTocMode;
     }
-    const media = option.media as { width?: unknown } | undefined;
+    const media = option.media as
+      | { width?: unknown; "max-height"?: unknown }
+      | undefined;
     if (typeof media?.width === "string") {
       settings.mediaWidth = media.width;
+    }
+    if (typeof media?.["max-height"] === "string") {
+      settings.mediaMaxHeight = media["max-height"];
     }
   }
   return settings;

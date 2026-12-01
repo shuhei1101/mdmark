@@ -139,3 +139,15 @@ export const LongCaption: Story = {
     width: "240px",
   },
 };
+
+export const TallImage: Story = {
+  name: "TallImage",
+  parameters: { server: { id: "image-figure" } },
+  args: { src: "tall.png", alt: "縦長の画像" },
+};
+
+export const MaxHeightAttr: Story = {
+  name: "MaxHeightAttr",
+  parameters: { server: { id: "image-figure" } },
+  args: { src: "tall.png", alt: "縦長の画像", maxHeight: "40%" },
+};
