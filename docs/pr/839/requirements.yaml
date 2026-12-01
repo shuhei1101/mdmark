@@ -70,4 +70,4 @@ scope_out:
     plan: none
   - item: 幅 390px で開いた表の絞り込みのドロワーが画面の高さの 25% を超える（detect_screen_issues の fixed-area-height。ストーリー parts-table--filter-select-open・parts-table--array-values）
     reason: 画面の固定の領域の高さの検出から逸脱している。#839 の差分より前の parts-table--filter-select-open でも起きており、今回の要望に含まれない（この PR で増えたのは絞り込みの方法のボタンの高さだけ）
-    plan: to_file
+    plan: '#846'
