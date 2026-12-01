@@ -76,7 +76,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-01T13:49:52.268035+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    note: '#849 は今の配布物で再現するかを実装の工程で測り、往復が残るときだけ table-width.interact.ts・table.interact.ts のモジュール構成を修正する'
+    updated_by: planner
+    updated_at: '2026-12-01T14:30:47.295819+00:00'
   - process: ドキュメント修正
     status: todo
   - process: 単体テスト作成
