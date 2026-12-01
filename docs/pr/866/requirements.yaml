@@ -35,15 +35,21 @@ docs:
   - page: docs/data/DATA-834-1.yaml
     new: false
     change: 行の差し込み・本文の差し替え・アプリの入力欄で受ける修正・元に戻す行のプロパティと、`quote`・`docId` を任意にすることを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T23:50:59.288740+00:00'
   - page: docs/data/DATA-793-1.yaml
     new: false
     change: 表と列の単位の編集を始めるときの入力位置と、`features.add` の空のキー・重なるキーの文言のキーを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T23:50:59.288740+00:00'
   - page: docs/data/DATA-797-1.yaml
     new: false
     change: ボードの列の並び・列ごとの 0 件の文言・切り替えと絞り込みを出さない指定・縦に並べる幅・背景のドラッグのキーを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T23:50:59.288740+00:00'
   - page: docs/interface/IF-834-1.ts.yaml
     new: false
     change: 追加したオプションと、修正・元に戻すイベントの入出力と制約を追加する
