@@ -13,15 +13,21 @@ docs:
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 幅で列を隠す指定・列ごとの並べ替えのオフ・セルの縦の揃えの指定の使い方を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T12:32:55.648491+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-table>` の `columns[]` の追加の指定を記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T12:32:55.648491+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: 列の定義の説明に、幅で隠す指定・並べ替えのオフ・縦の揃えを加える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T12:32:55.648491+00:00'
 scope_out:
   - item: 狭い幅で隠した列の値を、別の列（タイトルの列の下など）にまとめて出す表示
     reason: Issue の本文が要る指定を「しきい値以下のときに列を隠す指定」としている。別の列の下に出すのは aituber の今の表の見せ方で、アプリが `render` で描ける
