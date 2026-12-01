@@ -81,7 +81,7 @@ functions:
       1. `store.load({ docId })` を待つ。reject するか、配列でないか `isComment` でない要素があれば、`load`・`docId`・元のエラーか合わなかった値を `console.error` に出し、コメントを空にする
       2. `commentText(root)` と `locateComments` で箇所を探し、箇所ごとに文字のセクションを分けて `renderCommentMark` の構造の `mark` で包み、付いたコメントを記録する。見つからないコメントがあれば `root` の末尾に `renderCommentOrphans` を配置する。スクリーンリーダーの説明 `コメントが付いた箇所` を `document.body` に 1 つ配置する
       3. `selectionchange` を受け、選びの開始と終了が `root` の中の同じ `COMMENT_BLOCKS` に入り、`COMMENT_EXCLUDED` に入らず、文字が空白だけでないときに、`renderCommentButton` をそのブロックの直後（ブロックが `td`・`th` のときは、そのセルに最も近い `table` の直後。`table` が `root` の外でも同じ）に配置し、選んだ文字の末尾の下（収まらなければ上）に配置する。条件を削除されたらボタンを隠す（フォーカス中は隠さない）
-      4. ボタンを押すと、`onQuote` があるときは入力欄を開かずにボタンを隠し、選んだ範囲の `draftFromRange` の `quote`・`prefix`・`suffix` で `onQuote` を 1 回呼ぶ（隠すまでの続けた押下では呼ばない。選択は解除しない）。無いときは、`renderCommentForm` の入力欄を `document.body` に配置して選んだ範囲の下に配置し、本文の欄へフォーカスを移し、`CSS.highlights` があれば範囲を `PENDING_HIGHLIGHT` に入れる
+      4. ボタンを押すと、`onQuote` があるときは入力欄を開かずにボタンを隠し、選んだ範囲の `draftFromRange` の `quote`・`prefix`・`suffix` で `onQuote` を 1 回呼ぶ（隠すまでの続けた押下では呼ばない。選択は解除しない。呼んだ範囲を選んでいる間は手順 3 でボタンを出し直さず、選択が解除されるか別の範囲を選ぶと、同じ範囲を選び直したときにまたボタンを出す）。無いときは、`renderCommentForm` の入力欄を `document.body` に配置して選んだ範囲の下に配置し、本文の欄へフォーカスを移し、`CSS.highlights` があれば範囲を `PENDING_HIGHLIGHT` に入れる
       5. 保存のボタンで、本文が空なら `state: empty` の通知を出す。空でなければ `state: saving` にして `store.save({ docId, comment: draftFromRange(...) })` を待つ。reject するか `isComment` でなければ `save`・`docId`・元のエラーを `console.error` に出して `state: failed` にし、本文を残す。保存できたら入力欄を閉じ、範囲をマーカーで包んでマーカーへフォーカスを移す
       6. キャンセルと Esc で入力欄を閉じる。本文があれば `window.confirm(DISCARD_MESSAGE)` で確認し、捨てないときは残す。閉じたらボタンへフォーカスを戻す。外側の押下では閉じない
       7. マーカーの押下・Enter・Space で `renderCommentBubble`（`ids`、`canEdit` は `store.update` が関数か、`canRemove` は `store.remove` が関数か）の吹き出しを開いてマーカーの `aria-expanded` を `true` にし、吹き出しへフォーカスを移す。`canEdit` か `canRemove` なら `attachCommentActions` で修正と削除の操作を付ける。閉じるボタンと Esc で閉じてマーカーへフォーカスを戻し、外側の押下でも閉じる。Esc は、`attachCommentActions` の `cancel()` が真を返却したら（入力欄か削除の確認を閉じた・待っている）吹き出しを閉じない
@@ -207,6 +207,12 @@ functions:
         condition: 段落の `導入の手順` を選び、ボタンを 2 回続けて押す
         mock: '`onQuote` は引数を記録する。`store.save` は呼ばれたかを記録する'
         expected: '`onQuote` が `{ quote: "導入の手順", prefix, suffix }` で 1 回だけ呼ばれ、入力欄が無く、ボタンが `hidden` で、`store.save` は呼ばれない'
+      - name: test_attach_comments_when_quote_reselected
+        case: 正常
+        summary: '`onQuote` を呼んだ後に選択を解除して同じ範囲を選び直すと、ボタンをまた出す'
+        condition: 段落の `導入の手順` を選んでボタンを押し、選択を解除してから同じ 5 文字を選び直し、ボタンを押す
+        mock: '`onQuote` は引数を記録する'
+        expected: 選び直した後にボタンが `hidden` でなく、押すと `onQuote` が合わせて 2 回呼ばれる
     refs:
       - IF-472-35#constraints[コメントの操作]
       - IF-472-35#constraints[コメントの修正と削除]
