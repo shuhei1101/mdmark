@@ -1,0 +1,126 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: 利用側が表示の指定をしなくても表のカスタム要素がブロックで描かれ、画面の外側の幅で列を隠す流れを加える
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: アプリの画面に配置した表の描き方が変わるため、一覧を探して編集する流れが壊れないことを確かめる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-67.yaml
+    impact: changed
+    detail: 動画と画像を画面の高さに対する割合に収め、元の大きさより引き延ばさない既定と、設定・ページの設定・動画と画像ごとの指定で割合を変える流れを加える
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-1.yaml
+    impact: changed
+    detail: 大きさのメニューで変える流れを削除し、読者が変えた大きさを高さの上限より優先する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: ドラッグしないでノード・線・グループを動かす流れ（移動のボタンと向き・大きさのメニュー）を削除する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-19.yaml
+    impact: changed
+    detail: ドラッグしないで参加者の並び順を変える流れ（移動のボタン）を削除する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: changed
+    detail: ドラッグしないでリサイズハンドルで高さを変える流れ（大きさのメニュー）を削除する。スクロールバーで図を動かす操作は残す
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-66.yaml
+    impact: changed
+    detail: ドラッグしないで拡大した画像を動かす流れ（移動のボタンとメニュー）を削除する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 列の並べ替えのつまみを押して開く前へ・後ろへ移すメニューを削除する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-801-1.yaml
+    impact: run_only
+    detail: 動画の大きさの決め方が変わるため、再生のダイアログで再生する流れが壊れないことを確かめる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 画像の高さの上限が印刷に持ち込まれないことを確かめる
+    depends_on: []
+docs:
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 利用側が display を指定しなくても要素がブロックになり、要素の幅で hideMaxWidth の列を隠すことを記載する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: columns[].hideMaxWidth の説明に、要素をブロックで描くことを合わせる
+    status: todo
+  - page: docs/guide/記載する-画像と動画を配置する.md
+    new: false
+    change: 動画と画像を画面の高さに収める既定と、割合を変える指定を追加し、動画の大きさのメニューの行を削除する
+    status: todo
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: 動画と画像ごとの高さの上限の属性を追加し、ライトボックスの移動のボタンと列の並べ替えのメニューの記載を削除する
+    status: todo
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: 設定の media.max-height とページの設定の media.max-height を追加する
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: リサイズハンドル・列の並べ替え・ライトボックスの用語から、メニューとボタンの記載を削除する
+    status: todo
+  - page: docs/guide/図を描く-図を描く.md
+    new: false
+    change: 図のリサイズハンドルの大きさのメニューの記載を削除する
+    status: todo
+  - page: docs/guide/図を描く-Mermaidと補足で図を描く.md
+    new: false
+    change: map の移動のボタンとグループの角のメニューの行を削除する
+    status: todo
+  - page: docs/guide/記載する-表に機能を付ける.md
+    new: false
+    change: 列の並べ替えのつまみを押して開くメニューの記載を削除する
+    status: todo
+  - page: docs/guide/構成図の決まり.mark.md
+    new: false
+    change: 操作の表に移動のボタンとメニューの記載があれば削除する
+    status: todo
+  - page: docs/guide/変更履歴.mark.md
+    new: false
+    change: この PR の行を追加する
+    status: todo
+  - page: docs/mock/components/lightbox-move-menu/index.html
+    new: false
+    change: 削除したライトボックスの移動のメニューのモックを削除し、docs/mock/files.yml と目次の行を削除する
+    status: todo
+  - page: docs/mock/components/map-move-menu/index.html
+    new: false
+    change: 削除した map の移動のボタンとメニューのモックを削除し、docs/mock/files.yml と目次の行を削除する
+    status: todo
+  - page: migrations/no-steps.yaml
+    new: false
+    change: 省いてよい media.max-height を追加しただけで更新前の設定もそのまま合う旨の行を、更新後の Schema のハッシュで配置する
+    status: todo
+scope_out:
+  - item: ガイド『HTMLの記載方法』の「操作は全てキーボードでもできる。ドラッグだけの操作にしない」の行の修正
+    reason: キーボードでの操作を求める決まりで、ドラッグの代わりのボタン・メニューを求めていない。キー操作は残すので今の決まりと合う
+    plan: none
+  - item: 差分のミニマップの帯を押してスクロールする操作と、図の表示する枠のスクロールバーで図を動かす操作の削除
+    reason: 'ボタン・メニューを重ねない操作で、Issue #857 の決定事項が残すものに挙げている'
+    plan: none
+  - item: 表のセルの中・ギャラリーの画像と、属性 modal・thumbnail の動画への高さの上限の適用
+    reason: '対象は再生バーを持つ動画と本文の画像（Issue #855 の決定事項）。表のセルとギャラリーは並べる場所の大きさで、modal・thumbnail は再生のダイアログで大きさが決まる。含めるかは判断が分かれるため、インターフェース定義設計のレビューで確定する'
+    plan: none
+  - item: 表のパネル・メニューの浮く部品の背景色
+    reason: 別の要望。この PR が削除するメニューのセレクターを前提に後で対応する
+    plan: '#856'
