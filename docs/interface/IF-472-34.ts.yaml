@@ -3257,7 +3257,7 @@ flows:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
       - name: 動画と画像の Markdown
-        description: '`![素材](clip.mp4)`・`![素材](clip.mp4){max-height=40%}`・`![写真](photo.png)`・`![読み上げ](voice.mp3){max-height=40%}` をそれぞれ画像だけの段落に持つ文書と、同じ本文の先頭に `<!-- page: {"media": {"max-height": "100%"}} -->` を持つ文書'
+        description: '`![素材](clip.mp4)`・`![素材](clip.mp4){max-height=40%}`・`![写真](photo.png)`・`![読み上げ](voice.mp3){max-height=40%}` をそれぞれ画像だけの段落に持ち、`![セル](cell.png){max-height=40%}` をセルに持つ表と、`![格子](grid.png){max-height=40%}` を持つギャラリーを持つ文書と、同じ本文の先頭に `<!-- page: {"media": {"max-height": "100%"}} -->` を持つ文書'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -3282,6 +3282,7 @@ flows:
       - 音声の `max-height` は適用せず、音声の前に記載の警告がある
       - '2 回目の属性の無い動画と画像の `figure` が `--mdmark-media-max-height: 100dvh` を持ち、本文にマーカーの文字が無い'
       - 3 回目の属性の無い動画と画像の `figure` は `--mdmark-media-max-height` を持たない
+      - 表のセルの中とギャラリーの画像は `--mdmark-media-max-height` を持たず、それぞれの前に `max-height` を列挙した記載の警告がある
     test: test_normal_when_media_max_height
     refs:
       - SC-472-67#scenarios[正常シナリオ（高さの上限を設定・ページの設定・属性で変える）]
@@ -3655,7 +3656,7 @@ constraints:
 
       `nolightbox` は `img` に `data-nolightbox` を付ける。
 
-      知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した `autoplay`・`muted`・`loop`・`poster`・`modal`・`thumbnail`・音声に記載した `thumbnail`・`max-height`・`poster` を持たない動画の `thumbnail`・制約「動画と音声の再生のボタン」で再生のボタンにする動画・音声の `width`・`align`・`max-height` は適用せずに、画像の前（文の中の画像は段落の前）に記載の警告を配置し、本文に読み込めない属性と記載できる属性を出す。
+      知らない属性・読み込めない値・文の中の画像の `align`・画像に記載した `autoplay`・`muted`・`loop`・`poster`・`modal`・`thumbnail`・音声に記載した `thumbnail`・`max-height`・`poster` を持たない動画の `thumbnail`・制約「動画と音声の再生のボタン」で再生のボタンにする動画・音声の `width`・`align`・`max-height`・表のセルの中とギャラリーの画像の `max-height` は適用せずに、画像の前（文の中の画像は段落の前）に記載の警告を配置し、本文に読み込めない属性と記載できる属性を出す。
 
       `images` がオフのときは `{…}` を記載した文字のまま出す'
   - item: 画像の図とキャプション
