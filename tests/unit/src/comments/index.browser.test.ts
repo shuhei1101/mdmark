@@ -717,3 +717,32 @@ test("test_attach_comments_when_quote_handler", async () => {
   expect(button?.hidden).toBe(true);
   expect(store.save).not.toHaveBeenCalled();
 });
+
+// onQuote を呼んだ後に選択を解除して同じ範囲を選び直すと、ボタンをまた出す（正常系）
+test("test_attach_comments_when_quote_reselected", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const store = createStore();
+  const onQuote = vi.fn();
+  detachers.push(
+    (await attachComments({ root, store, docId: DOC_ID, onQuote })).detach,
+  );
+  const paragraph = root.querySelector("p");
+  if (!paragraph) {
+    throw new Error("段落が無い");
+  }
+  select(paragraph, 0, 5);
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  visibleButton()?.click();
+  window.getSelection()?.removeAllRanges();
+  document.dispatchEvent(new Event("selectionchange"));
+  await settle();
+  // 実行
+  select(paragraph, 0, 5);
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  visibleButton()?.click();
+  await settle();
+  // 検証
+  expect(onQuote).toHaveBeenCalledTimes(2);
+});
