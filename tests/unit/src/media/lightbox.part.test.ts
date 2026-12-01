@@ -1,10 +1,5 @@
 import { expect, test } from "vitest";
-import {
-  findTag,
-  findTags,
-  innerHtml,
-  plainText,
-} from "../../helpers/html.ts";
+import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 
 /** ライトボックスの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadLightbox = () => import("../../../../src/media/lightbox.part.ts");
