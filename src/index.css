@@ -1890,6 +1890,11 @@
       display: none;
     }
 
+    /* テーブル設定の案内の、狭い幅で隠している列の文: 前の文と別の行に描く */
+    .mdmark-table-settings-narrow-note {
+      display: block;
+    }
+
     /* 表のカスタム要素: 狭い幅で隠す列の判定で要素の幅を測るため、ブロックにする */
     mdmark-table {
       display: block;

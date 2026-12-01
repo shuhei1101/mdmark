@@ -132,16 +132,6 @@ function readNarrowHide(
     });
 }
 
-/** 要素の中身の幅（`ResizeObserver` の `contentRect.width` と同じ。左右の余白を除く） */
-function contentWidthOf(element: HTMLElement): number {
-  const style = getComputedStyle(element);
-  return (
-    element.clientWidth -
-    (Number.parseFloat(style.paddingLeft) || 0) -
-    (Number.parseFloat(style.paddingRight) || 0)
-  );
-}
-
 /** 表の全てのセルに、狭い幅で隠している列かを class `is-narrow-hidden` で付ける */
 function markNarrowHiddenCells(
   table: HTMLTableElement,
@@ -177,7 +167,7 @@ function narrowTargetOf(
   return narrowTarget ?? root;
 }
 
-/** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。付けた直後にも判定する。狭い幅で隠す列が無ければ何もしない。`ResizeObserver` を解除する関数を返却する */
+/** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。`ResizeObserver` を解除する関数を返却する */
 function attachNarrowHide(options: {
   narrowTarget: HTMLElement;
   narrowHide: Array<{ column: number; maxWidth: number }>;
@@ -205,7 +195,6 @@ function attachNarrowHide(options: {
       apply(next);
     }
   };
-  update(contentWidthOf(narrowTarget));
   const observer = new ResizeObserver((entries) => {
     const entry = entries.at(-1);
     if (entry) {
