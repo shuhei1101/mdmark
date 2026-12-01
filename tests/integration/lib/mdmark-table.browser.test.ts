@@ -23,6 +23,10 @@ const TABLE_WIDTH = 800;
 const LONG_TITLE_LENGTH = 200;
 /** 列の幅のつまみをドラッグする量（px） */
 const RESIZE_DX = 80;
+/** 表がはみ出す狭い要素の幅（px）。境目の幅を探す下端 */
+const NARROW_WIDTH = 300;
+/** 表がはみ出さない広い要素の幅（px）。境目の幅を探す上端（#849 の再現の幅の上限） */
+const WIDE_WIDTH = 1600;
 
 const placed: HTMLElement[] = [];
 let built: Promise<unknown> | undefined;
@@ -1036,7 +1040,7 @@ test("test_normal_when_input_cells_rendered", async () => {
   placed.push(outside);
   const tables: Array<{ name: string; width?: MdmarkTableColumn["width"] }> = [
     { name: "列の幅を指定しない表" },
-    { name: "列の幅を指定する表", width: { min: 80, max: 160 } },
+    { name: "列の幅を指定する表", width: { min: 4, max: 12 } },
   ];
   for (const table of tables) {
     const element = await placeTable();
@@ -1068,9 +1072,36 @@ test("test_normal_when_input_cells_rendered", async () => {
       }
     }
     const scroller = find<HTMLElement>(element, ".mdmark-table-scroll");
-    const boundary = Math.ceil(
-      find<HTMLTableElement>(element, "table").getBoundingClientRect().width,
-    );
+    const overflows = async (width: number): Promise<boolean> => {
+      element.style.width = `${width}px`;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      return scroller.scrollWidth > scroller.clientWidth;
+    };
+    const pinsShown = (): boolean =>
+      [...element.querySelectorAll<HTMLElement>(".mdmark-pin")].some(
+        (button) => !button.hidden,
+      );
+    // W: 表がはみ出さなくなる最小の要素の幅（はみ出す狭い幅とはみ出さない広い幅の間を二分して探す）
+    let low = NARROW_WIDTH;
+    let high = WIDE_WIDTH;
+    expect(await overflows(low), `${table.name} ${low}px`).toBe(true);
+    expect(await overflows(high), `${table.name} ${high}px`).toBe(false);
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      if (await overflows(middle)) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+    const boundary = high;
+    // 検証: W−1 でははみ出してピン止めのボタンが出て、W・W+1 でははみ出さずボタンが隠れる（W が境目の幅）
+    expect(await overflows(boundary - 1), `${table.name} W−1`).toBe(true);
+    expect(pinsShown(), `${table.name} W−1 のボタン`).toBe(true);
+    expect(await overflows(boundary), `${table.name} W`).toBe(false);
+    expect(await overflows(boundary + 1), `${table.name} W+1`).toBe(false);
+    expect(pinsShown(), `${table.name} W+1 のボタン`).toBe(false);
     const nearBoundary = [boundary - 1, boundary, boundary + 1];
     const widths = [760, 900, boundary - 10, ...nearBoundary, boundary + 10];
     for (const width of widths) {
