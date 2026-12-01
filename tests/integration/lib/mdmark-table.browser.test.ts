@@ -975,6 +975,35 @@ const watchAutoWidths = (
   return { changes: () => count, stop: () => observer.disconnect() };
 };
 
+/** 要素の幅を変えて描き終えるまで待ち、表が要素の中で横にはみ出すかを返却する */
+const overflowsAt = async (
+  element: HTMLElement,
+  scroller: HTMLElement,
+  width: number,
+): Promise<boolean> => {
+  element.style.width = `${width}px`;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  return scroller.scrollWidth > scroller.clientWidth;
+};
+
+/** 境目の幅 W（表がはみ出さなくなる最小の要素の幅）を、はみ出す狭い幅とはみ出さない広い幅の間を二分して探す */
+const findBoundary = async (
+  overflows: (width: number) => Promise<boolean>,
+): Promise<number> => {
+  let low = NARROW_WIDTH;
+  let high = WIDE_WIDTH;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (await overflows(middle)) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  return high;
+};
+
 // 入力欄を返却する列の幅を見積もり、表がはみ出すかどうかの境目の幅でもページが応答する（正常系（入力欄の列をどの幅でも描く））
 test("test_normal_when_input_cells_rendered", async () => {
   // 準備
@@ -1072,30 +1101,20 @@ test("test_normal_when_input_cells_rendered", async () => {
       }
     }
     const scroller = find<HTMLElement>(element, ".mdmark-table-scroll");
-    const overflows = async (width: number): Promise<boolean> => {
-      element.style.width = `${width}px`;
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      return scroller.scrollWidth > scroller.clientWidth;
-    };
+    const overflows = (width: number): Promise<boolean> =>
+      overflowsAt(element, scroller, width);
     const pinsShown = (): boolean =>
       [...element.querySelectorAll<HTMLElement>(".mdmark-pin")].some(
         (button) => !button.hidden,
       );
-    // W: 表がはみ出さなくなる最小の要素の幅（はみ出す狭い幅とはみ出さない広い幅の間を二分して探す）
-    let low = NARROW_WIDTH;
-    let high = WIDE_WIDTH;
-    expect(await overflows(low), `${table.name} ${low}px`).toBe(true);
-    expect(await overflows(high), `${table.name} ${high}px`).toBe(false);
-    while (high - low > 1) {
-      const middle = Math.floor((low + high) / 2);
-      if (await overflows(middle)) {
-        low = middle;
-      } else {
-        high = middle;
-      }
-    }
-    const boundary = high;
+    expect(
+      await overflows(NARROW_WIDTH),
+      `${table.name} ${NARROW_WIDTH}px`,
+    ).toBe(true);
+    expect(await overflows(WIDE_WIDTH), `${table.name} ${WIDE_WIDTH}px`).toBe(
+      false,
+    );
+    const boundary = await findBoundary(overflows);
     // 検証: W−1 でははみ出してピン止めのボタンが出て、W・W+1 でははみ出さずボタンが隠れる（W が境目の幅）
     expect(await overflows(boundary - 1), `${table.name} W−1`).toBe(true);
     expect(pinsShown(), `${table.name} W−1 のボタン`).toBe(true);
