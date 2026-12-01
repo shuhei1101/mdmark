@@ -47,6 +47,11 @@ functions:
 
       列の幅は、`attachColumnResize` に、列の幅の上限を返却する関数（`columnWidthLimit` に、表を包む要素の `clientWidth`・はみ出しているか・列ごとの幅・`fitPinnedColumns` の `fitted`（実際に留まっている列）を指定する）と、幅を変えた後の処理と、幅を入れた後・測る前に `attachAutoColumnWidths` の `refresh` を呼ぶ関数を指定する。幅を変えた後と戻した後は、`refresh` で表の幅を列の幅の合計にし、留める列があれば `pinColumns` で留める位置と境の線をもう一度決める。`attachAutoColumnWidths` が列の幅を決めた（決め直した）後（`onDecided`。描く先の要素を document に取り付けて表を包む要素の見える幅が 0 から変わったとき・見える幅が変わったとき・ピン止めのボタンを出し入れして決め直したとき。`onApply` で留める位置を決めた後に呼ばれる）は、`attachColumnResize` の戻り値の `refreshValues` を呼び、全ての列のつまみの値を更新する。つまみで幅を変えた後の `refresh` では `onDecided` が呼ばれないため更新せず、幅を変えた列の値は `attachColumnResize` が入れる。片付けでは戻り値の `detach` を呼ぶ。
 
+      `data-narrow-hide` の表は、`narrowTarget`（省くと `root`）の幅を `ResizeObserver` で確認し、`contentRect.width` が `maxWidth` 以下の列を狭い幅で隠す列にする（付けた直後の通知でも判定する）。
+      隠す列の集まりが変わったときだけ `applyNarrowHidden` を呼び、見出し・本文・集計のセル（`data-col` の列の位置）の class `is-narrow-hidden` を付けては解除し、全ての列にまたがる行の `colSpan` を利用者が隠した列と狭い幅で隠した列を除いた数にし、テーブル設定の目のアイコンを `updateEyeButton` で書き換え、パネルの案内の `span.mdmark-table-settings-narrow-note` を出し入れし、`mdmark-th-menu-space` を付け直し、`attachAutoColumnWidths` の `columnsChanged` を呼び、留める列があれば `pinColumns` を呼ぶ。
+      並べ替え・絞り込み・ピン止め・列の幅・列の並びと `hiddenColumns` は変えず、`onStateChange`・`onColumnsChange` は呼ばない。
+      `data-valign-top` の表は操作で何もしない（`mdmark-cell-top` はセルに付いたまま行・列と一緒に動く）。
+
       列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
     args:
       - name: root
@@ -54,9 +59,9 @@ functions:
         required: true
         description: 描いた要素
       - name: options
-        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void }'
+        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement }'
         required: false
-        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）が変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない
+        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）が変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）
     returns:
       type: () => void
       description: ボタン・ドロワー・パネル・受け取り・`ResizeObserver`・タイマー・自動の列の幅を削除する関数
@@ -349,6 +354,18 @@ functions:
         condition: '`onStateChange` を記録する表で、並べ替え・絞り込み・ピン止め・列を隠す・列の幅のつまみのドラッグ（途中で 3 回動かして離す）をし、最後に `restoreTableState` を呼ぶ'
         mock: なし（ブラウザ）
         expected: '`onStateChange` が 5 回呼ばれ、`restoreTableState` では増えない'
+      - name: test_attach_tables_when_narrow_hidden
+        case: 正常
+        summary: 要素の幅がしきい値以下の間だけ列を隠し、状態の通知をしない
+        condition: 部品設計の状態 NarrowHidden の囲み（`narrowHidden` を除く。`features` に `columns`）を幅 800px の `narrowTarget` の中で付け、`onStateChange` を記録して、幅を 390px にしてから 800px に戻す。390px の間にテーブル設定のパネルを開く
+        mock: なし（ブラウザ）
+        expected: 800px では担当・更新日のセルが `is-narrow-hidden` を持たない。390px では担当・更新日の見出し・本文のセルが `is-narrow-hidden` で、表の `offsetWidth` が表を包む要素の `clientWidth` 以下、パネルの担当・更新日の目のアイコンが `disabled` で `aria-label` が `「担当」は幅が狭いため隠れています`、案内に `幅が狭いため隠れている列は、表示を切り替えられません` がある。800px に戻すとどのセルも `is-narrow-hidden` を持たず、目のアイコンが `disabled` を持たない。`onStateChange` は 0 回で、`captureTableState` の `hiddenColumns` は空
+      - name: test_attach_tables_when_narrow_hidden_with_user_hidden
+        case: 正常
+        summary: 利用者が隠した列は幅を戻しても隠したままにする
+        condition: '`test_attach_tables_when_narrow_hidden` の表を 800px で付け、担当の列を目のアイコンで隠してから幅を 390px にし、800px に戻す'
+        mock: なし（ブラウザ）
+        expected: 800px に戻した後、担当の列のセルが `hidden` を持ち、更新日の列のセルは `hidden` も `is-narrow-hidden` も持たない。表のメニューのボタンの隠した列の数は 390px の間も 1
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - 'MOD-472-218#functions[computeTotal]'
@@ -504,4 +521,5 @@ notes:
     | --- | --- | --- | --- |
     | `readFilterMatches`・`chipTexts`（内部の関数） | match・チップ・cellValue | `cellValue`・`readFilterValues` | 別に新規作成する。`cellValue` はセルを 1 つの文字にし、配列の値の列のチップを値ごとに分けない。絞り込みの方法のボタンの押した状態を参照する処理も無い。判定は `table.part.ts` の `matchesArrayFilter` を使用する |
     | `notifyState`・`restoringTables`（内部の関数と集まり） | 通知・onColumnsChange・state | `onColumnsChange` の通知 | 別に新規作成する。`onColumnsChange` は列の表示だけの通知で、並べ替え・絞り込み・幅の変更と、`restoreTableState` の適用中に通知しない区別を持たない |
+    | `applyNarrowHidden`・`readNarrowHide`（内部の関数）、`attachTables` の `narrowTarget` | 隠す・hide・幅・ResizeObserver・data-hide | `hideColumnCells`・`updateEyeButton`・`readColumnList`・`readTableSpec`・ピン止めの `ResizeObserver` | `updateEyeButton`・`hideColumnCells` は既存を広げる（狭い幅で隠した列の集まりを引数に加え、目のアイコンの名前と `colSpan` の数に入れる。列の表示という同じ知識）。セルの class の付け外しは別に新規作成する（`hideColumnCells` は利用者が隠した列の `hidden` を入れ、表の状態に入る列と分けるため）。`data-narrow-hide` の `{位置}:{maxWidth}` の読み取りは、`readColumnList` が位置だけの並びを取り出すため別に新規作成する。幅を測る要素はピン止めの `ResizeObserver`（表と囲み）と違う要素を対象にするため、別の `ResizeObserver` にする |
     | `dragHandle`（内部の関数） | 幅・つまみ・ドラッグ・pointer | 列の幅のつまみのドラッグの処理（`attachColumnResize`） | 新規作成する。`restoreTableState` で記録した幅へ戻すとき、つまみに `pointerdown`・`pointermove`・`pointerup` を送信し、利用者の操作と同じ処理で幅を入れる（届かないときは ←・→ キーで戻す） |
