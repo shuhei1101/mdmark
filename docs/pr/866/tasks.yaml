@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-01T18:58:10.450655+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T19:04:38.256366+00:00'
   - process: モック作成
     status: todo
     note: '判定フローチャート『モック要否』: 変わる部品だけ作る（コメントの一覧の元に戻す行・引用の無いコメントのまとまり、ビューのボードの 0 件の列の文言・狭い幅の縦の並び）'
