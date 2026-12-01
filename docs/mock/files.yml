@@ -1526,7 +1526,7 @@ files:
     tags: [topic:モック, tool:css]
   - path: refs/866/assets/comment-list-scene.js
     visibility: internal
-    description: '#866 のモックの動き: 配布物の <mdmark-comment-list> で一覧を描き、行の差し込み・本文の差し替え・アプリの入力欄・元に戻す行・文書を指さないコメントのまとまりをモックだけの要素で重ねる。このモックの動きを変えるときに参照する。'
+    description: '#866 のモックの動き: 配布物の <mdmark-comment-list> で一覧を描き、行の差し込み・本文の差し替え・アプリの入力欄・元に戻す行・文書と選んだ文字を持たないコメントのまとまりをモックだけの要素で重ねる。このモックの動きを変えるときに参照する。'
     tags: [topic:モック, topic:コメント]
   - path: refs/866/assets/view-scene.js
     visibility: internal
@@ -1534,7 +1534,7 @@ files:
     tags: [topic:モック, topic:ビュー]
   - path: components/mdmark-comment-list/index.html
     visibility: internal
-    description: '部品『コメントの一覧』のモック: アプリの画面が文書をまたいだコメントを指定して描くコメントの一覧のカスタム要素の、通常・選択・本文の修正中・空・長い値・狭い幅と、行の頭と本文の下のアプリの要素の差し込み・アプリの入力欄で受ける修正・元に戻す行・文書を指さないコメントのまとまりの案 A・B を並べる。コメントの一覧の見せ方を決めるときに参照する。'
+    description: '部品『コメントの一覧』のモック: アプリの画面が文書をまたいだコメントを指定して描くコメントの一覧のカスタム要素の、通常・選択・本文の修正中・空・長い値・狭い幅と、行の頭と本文の下のアプリの要素の差し込み・アプリの入力欄で受ける修正・元に戻す行・文書と選んだ文字を持たないコメントのまとまり（一覧の先頭・見出しを指定しないとき・長い見出し・多いとき）を並べる。コメントの一覧の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:コメント]
   - path: components/mdmark-view/index.html
     visibility: internal

@@ -11,3 +11,9 @@ confirmations:
     approver: shuhei1101
     commit:
     thread: https://github.com/shuhei1101/mdmark/pull/866#discussion_r4762570083
+  - topic: quote・docId を持たないコメントのまとまりの見出し
+    decision: アプリが指定できる。指定しないときは見出しを表示せず、まとまりのスクリーンリーダー向けの名前だけ「その他のコメント」にする（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/866#discussion_r4762614767
