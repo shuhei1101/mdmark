@@ -145,6 +145,22 @@ states:
         value: 設定ファイルを読み込めないときに文書の先頭へ帯を出し、設定ファイルを開くボタンから修正できることを示す画面
       - name: width
         value: 240px
+  - name: TallImage
+    description: 縦長の画像（600×1600）。高さが `--mdmark-media-max-height`（既定 `80dvh`）に収まり、幅は縦横の比で縮む。拡大のアイコンは縮んだ画像の右上に付く
+    args:
+      - name: src
+        value: tall.png
+      - name: alt
+        value: 縦長の画像
+  - name: MaxHeightAttr
+    description: '`{max-height=40%}` を持つ縦長の画像。高さが画面の高さの 40% に収まる'
+    args:
+      - name: src
+        value: tall.png
+      - name: alt
+        value: 縦長の画像
+      - name: maxHeight
+        value: 40%
 lead: 画像 1 つだけの段落の画像を図にし、title のキャプション・幅・配置・テーマごとの出し分けを適用する。押すと拡大する画像は、ボタンで包んで右上に拡大のアイコンを出す。
 args:
   - name: src
@@ -195,6 +211,11 @@ args:
     default: '""'
     enabled_when: '`id` を指定したとき'
     description: キャプションの頭に `b` で配置するサブ図の番号（`図 2a`）。`caption` が空でも出す
+  - name: maxHeight
+    type: string
+    required: false
+    default: なし（`--mdmark-media-max-height` の既定）
+    description: '高さの上限（画面の高さに対する `1%`〜`100%`）。`--mdmark-media-max-height: {値}dvh` を `figure` の `style` で指定する'
 events:
   - name: 拡大を開く
     when: 拡大のボタンを押す（Enter・Space を含む）
@@ -209,6 +230,10 @@ css_properties:
     syntax: <color>
     default: '#52525b（ダーク #b4b4bc）'
     description: キャプションの文字の色
+  - name: --mdmark-media-max-height
+    syntax: <length>
+    default: '`80dvh`'
+    description: 本文の画像の高さの上限。`{max-height=…}`・ページの設定・設定の `media.max-height` の値を `figure`（文の中の画像は `img`）の `style` で指定する。幅は縦横の比で縮む。`{width=…}` を持たない画像は元の幅より引き延ばさない。表のセルの中・ギャラリーの画像と印刷には適用しない
 uses:
   - component: CMP-472-40#
     how: '`fig` のマーカーの直後の画像は、図表の番号のスロットにこの部品を入れる'

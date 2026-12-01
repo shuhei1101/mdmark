@@ -201,23 +201,8 @@ states:
         value: 'true'
       - name: resizeState
         value: focus
-  - name: VideoResizeMenu
-    description: 大きさのメニューを開いた状態。ハンドルの下に右端を合わせて「小さくする」「大きくする」「元の大きさに戻す」を出し、元の大きさのときは「元の大きさに戻す」を押せない
-    args:
-      - name: kind
-        value: video
-      - name: src
-        value: demo.mp4
-      - name: alt
-        value: 素材の確認
-      - name: poster
-        value: demo-poster.png
-      - name: resizable
-        value: 'true'
-      - name: resizeState
-        value: menu
   - name: VideoResizableNarrow
-    description: 幅 160px（下限）の動画。ハンドルとメニューが画面の中に収まり、「小さくする」を押せない
+    description: 幅 160px（下限）の動画。ハンドルが画面の中に収まる
     args:
       - name: kind
         value: video
@@ -230,9 +215,9 @@ states:
       - name: resizable
         value: 'true'
       - name: resizeState
-        value: menu
+        value: focus
   - name: VideoResizablePrint
-    description: リサイズハンドルを持つ動画の印刷。ハンドルとメニューを出さず、`poster` の画像とキャプションを出す
+    description: リサイズハンドルを持つ動画の印刷。ハンドルを出さず、`poster` の画像とキャプションを出す
     args:
       - name: kind
         value: video
@@ -248,6 +233,26 @@ states:
         value: 'true'
     notes:
       定義: 'ストーリーは `emulateMedia({ media: "print" })` で確認する'
+  - name: VideoPortrait
+    description: 縦の動画（720×1280）。高さが `--mdmark-media-max-height`（既定 `80dvh`）に収まり、幅は縦横の比で縮む。右下のリサイズハンドルは縮んだ動画の角に付く
+    args:
+      - name: kind
+        value: video
+      - name: src
+        value: portrait.mp4
+      - name: alt
+        value: 縦の動画
+      - name: resizable
+        value: 'true'
+  - name: VideoSmall
+    description: 元の大きさが小さい動画（320×180）。`{width=…}` を持たず、元の大きさのままで引き延ばさない
+    args:
+      - name: kind
+        value: video
+      - name: src
+        value: small.mp4
+      - name: alt
+        value: 小さい動画
 lead: 拡張子が動画・音声の画像を、再生バーを持つ `video`・`audio` にして図に入れ、title をキャプションにする。印刷では動画の代わりに `poster` の画像を出す。
 args:
   - name: kind
@@ -317,9 +322,9 @@ args:
     type: 列挙
     required: false
     default: idle
-    choices: '`idle`・`hover`・`focus`・`menu`'
+    choices: '`idle`・`hover`・`focus`'
     enabled_when: '`resizable` が `true` のとき'
-    description: ストーリーで表示するハンドルの状態。`hover` は動画にポインターを乗せた状態、`focus` はハンドルにフォーカスした状態、`menu` は大きさのメニューを開いた状態
+    description: ストーリーで表示するハンドルの状態。`hover` は動画にポインターを乗せた状態、`focus` はハンドルにフォーカスした状態
 css_properties:
   - name: --mdmark-image-width
     syntax: <length-percentage>
@@ -329,12 +334,15 @@ css_properties:
     syntax: <color>
     default: '#52525b（ダーク #b4b4bc）'
     description: キャプションの文字の色
+  - name: --mdmark-media-max-height
+    syntax: <length>
+    default: '`80dvh`'
+    description: 再生バーを持つ動画の高さの上限。`{max-height=…}`・ページの設定・設定の `media.max-height` の値を `figure` の `style` で指定する。幅は縦横の比で縮む。リサイズハンドルで変えた大きさと印刷には適用しない
 accessibility:
   - 要素は `controls` を持ち、ブラウザの再生バーをキーボードで操作できる。`aria-label` に alt を入れる
   - 自動で再生する動画は `muted` で始め、音を出さない
   - 印刷用の `poster` の画像は `alt=""` で、キャプションが名前を持つ
-  - リサイズハンドルは `button` で Tab でフォーカスでき、名前は `「{alt}」の大きさを変える`（alt が空なら `src` のファイル名）。押せる範囲は 24×24 CSS px で、`↑`・`↓` で大きさを変え、ドラッグの代わりに大きさのメニューを開ける
-  - 大きさのメニューは開いたら最初の押せるボタンへフォーカスを移し、Esc・外を押して閉じたらハンドルへフォーカスを戻す。押せないボタンは `disabled`
+  - リサイズハンドルは `button` で Tab でフォーカスでき、名前は `「{alt}」の大きさを変える`（alt が空なら `src` のファイル名）。押せる範囲は 24×24 CSS px で、`↑`・`↓` で大きさを変え、ダブルクリックで開いた直後の大きさに戻す。押してもメニューを開かず、`aria-haspopup`・`popovertarget` を持たない
 refs:
   - IF-472-34#constraints[動画と音声]
   - IF-472-35#constraints[印刷の画像と動画]
