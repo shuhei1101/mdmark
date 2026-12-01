@@ -44,3 +44,16 @@ test("test_read_page_settings_when_media_width", async () => {
   // 検証
   expect(settings).toEqual({ mediaWidth: "80%", scheme: "dark" });
 });
+
+// 動画と画像の高さの上限を読み込み、後に記載した値を使用する（正常系）
+test("test_read_page_settings_when_media_max_height", async () => {
+  // 準備
+  const { readPageSettings } = await loadPage();
+  // 実行
+  const settings = readPageSettings([
+    { media: { width: "80%", "max-height": "60%" } },
+    { media: { "max-height": "100%" } },
+  ]);
+  // 検証
+  expect(settings).toEqual({ mediaWidth: "80%", mediaMaxHeight: "100%" });
+});

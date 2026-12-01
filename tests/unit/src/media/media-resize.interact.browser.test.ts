@@ -13,9 +13,6 @@ afterEach(() => {
   for (const detach of detachers.splice(0)) {
     detach();
   }
-  for (const menu of document.querySelectorAll(".mdmark-media-size-menu")) {
-    menu.remove();
-  }
   removeRoots();
   vi.restoreAllMocks();
 });
@@ -36,40 +33,37 @@ function setVideoSize(video: HTMLVideoElement): void {
   Object.defineProperty(video, "videoHeight", { value: 720 });
 }
 
-/** 幅 800px の本文に動画の図・リサイズハンドル・大きさのメニューを配置し、操作を付ける */
+/** 幅 800px の本文に動画の図とリサイズハンドルを配置し、操作を付ける */
 async function setUp(
   storage: Storage | null,
   figureStyle?: string,
 ): Promise<{
   figure: HTMLElement;
   handle: HTMLButtonElement;
-  menu: HTMLElement;
   restored: number | null;
 }> {
   const { attachMediaResize } = await loadResize();
   const root = createRootFromHtml(
-    `${figureHtml({ label: "素材の確認", src: "clip.mp4", ...(figureStyle === undefined ? {} : { style: figureStyle }) })}<button type="button" class="mdmark-media-resize" popovertarget="size-menu">ハンドル</button><div id="size-menu" class="mdmark-media-size-menu" popover="auto"><button type="button" data-size="smaller">小さくする</button><button type="button" data-size="larger">大きくする</button><button type="button" data-size="reset">元の大きさに戻す</button></div>`,
+    `${figureHtml({ label: "素材の確認", src: "clip.mp4", ...(figureStyle === undefined ? {} : { style: figureStyle }) })}<button type="button" class="mdmark-media-resize">ハンドル</button>`,
   );
   root.style.width = `${MAX_WIDTH}px`;
   const figure = root.querySelector<HTMLElement>("figure");
   const video = root.querySelector<HTMLVideoElement>("video");
   const handle = root.querySelector<HTMLButtonElement>(".mdmark-media-resize");
-  const menu = root.querySelector<HTMLElement>(".mdmark-media-size-menu");
-  if (!figure || !video || !handle || !menu) {
-    throw new Error("動画の図・ハンドル・メニューが無い");
+  if (!figure || !video || !handle) {
+    throw new Error("動画の図・ハンドルが無い");
   }
   setVideoSize(video);
   const result = attachMediaResize({
     figure,
     video,
     handle,
-    menu,
     key: KEY,
     storage,
     maxWidth: () => MAX_WIDTH,
   });
   detachers.push(result.detach);
-  return { figure, handle, menu, restored: result.restored };
+  return { figure, handle, restored: result.restored };
 }
 
 /** ハンドルを `dx`・`dy` px だけドラッグする */
@@ -98,7 +92,7 @@ function drag(handle: HTMLElement, dx: number, dy = 0): void {
 const widthOf = (figure: HTMLElement): string =>
   figure.style.getPropertyValue("--mdmark-image-width");
 
-// 再生バーを持つ動画だけにハンドルとメニューを配置し、削除で元に戻す（正常系）
+// 再生バーを持つ動画だけにハンドルを配置し、削除で元に戻す（正常系）
 test("test_attach_media_resizes", async () => {
   // 準備
   const { attachMediaResizes } = await loadResize();
@@ -118,7 +112,11 @@ test("test_attach_media_resizes", async () => {
   );
   expect(handles).toHaveLength(2);
   expect(root.querySelectorAll("div.mdmark-media-frame")).toHaveLength(2);
-  expect(root.querySelectorAll(".mdmark-media-size-menu")).toHaveLength(2);
+  for (const handle of handles) {
+    expect(handle.hasAttribute("aria-haspopup")).toBe(false);
+    expect(handle.hasAttribute("popovertarget")).toBe(false);
+  }
+  expect(document.querySelector("[popover]")).toBeNull();
   expect(handles[0]?.getAttribute("aria-label")).toBe(
     "「素材の確認」の大きさを変える",
   );
@@ -133,7 +131,6 @@ test("test_attach_media_resizes", async () => {
   // 検証
   expect(root.querySelectorAll(".mdmark-media-frame")).toHaveLength(0);
   expect(root.querySelectorAll(".mdmark-media-resize")).toHaveLength(0);
-  expect(root.querySelectorAll(".mdmark-media-size-menu")).toHaveLength(0);
   expect(root.querySelectorAll("figure > video")).toHaveLength(2);
 });
 
@@ -147,6 +144,7 @@ test("test_attach_media_resize", async () => {
   drag(handle, -200);
   // 検証
   expect(widthOf(figure)).toBe("600px");
+  expect(figure.hasAttribute("data-media-resized")).toBe(true);
   // 実行: ↓ を押す
   handle.focus();
   await userEvent.keyboard("{ArrowDown}");
@@ -155,34 +153,24 @@ test("test_attach_media_resize", async () => {
   expect(storage.getItem(KEY)).toBe("649");
 });
 
-// 動かさずに押すとメニューを開き、ドラッグした後は開かない（正常系）
+// 動かさずに押しても Enter・Space でも大きさを変えず、メニューを開かない（正常系）
 test("test_attach_media_resize_when_click_without_drag", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const { figure, handle, menu } = await setUp(memoryStorage());
-  // 実行: 3px だけ動かして離す
+  const { figure, handle } = await setUp(memoryStorage());
+  // 実行: 3px だけ動かして離し、Enter・Space を押す
   drag(handle, 3);
   handle.click();
-  // 検証（メニューの toggle のイベントは開いた後に届くため、届くまで待つ）
-  expect(widthOf(figure)).toBe("");
-  expect(menu.matches(":popover-open")).toBe(true);
-  await vi.waitFor(() => {
-    expect(document.activeElement?.getAttribute("data-size")).toBe("smaller");
-  });
-  expect(
-    menu.querySelector<HTMLButtonElement>('[data-size="reset"]')?.disabled,
-  ).toBe(true);
-  // 準備: メニューを閉じる
-  menu.hidePopover();
-  // 実行: 100px 動かして離す
-  drag(handle, -100);
-  handle.click();
+  handle.focus();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard(" ");
   // 検証
-  expect(widthOf(figure)).toBe("700px");
-  expect(menu.matches(":popover-open")).toBe(false);
+  expect(widthOf(figure)).toBe("");
+  expect(figure.hasAttribute("data-media-resized")).toBe(false);
+  expect(document.querySelector("[popover]")).toBeNull();
 });
 
-// ダブルクリックで記載した幅に戻し、キーを削除する（正常系）
+// ダブルクリックで開いた直後の大きさに戻し、キーを削除する（正常系）
 test("test_attach_media_resize_when_reset", async () => {
   // 準備
   const storage = memoryStorage({ [KEY]: "300" });
@@ -192,6 +180,7 @@ test("test_attach_media_resize_when_reset", async () => {
   handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
   // 検証
   expect(widthOf(figure)).toBe("50%");
+  expect(figure.hasAttribute("data-media-resized")).toBe(false);
   expect(storage.getItem(KEY)).toBeNull();
 });
 
@@ -202,6 +191,7 @@ test("test_attach_media_resize_when_restored", async () => {
   // 検証
   expect(kept.restored).toBe(420);
   expect(widthOf(kept.figure)).toBe("420px");
+  expect(kept.figure.hasAttribute("data-media-resized")).toBe(true);
   // 準備: 前の図を片付ける
   for (const detach of detachers.splice(0)) {
     detach();
@@ -212,6 +202,7 @@ test("test_attach_media_resize_when_restored", async () => {
   // 検証
   expect(unreadable.restored).toBeNull();
   expect(widthOf(unreadable.figure)).toBe("");
+  expect(unreadable.figure.hasAttribute("data-media-resized")).toBe(false);
 });
 
 // 下限と本文の幅に収める（正常系）

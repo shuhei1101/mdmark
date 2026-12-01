@@ -428,3 +428,104 @@ test("test_build_image_figures_when_default_video_width", () => {
   expect(pageFigures[1]).toContain("--mdmark-image-width: 320px");
   expect(pageFigures[2]).not.toContain("--mdmark-image-width");
 });
+
+// 高さの上限を読み込む（正常系）
+test("test_read_image_attributes_when_max_height", async () => {
+  // 準備
+  const { readImageAttributes } = await loadImages();
+  // 実行
+  const image = readImageAttributes("max-height=40%", "image", {
+    inline: false,
+  });
+  const video = readImageAttributes("max-height=40% width=320", "video", {
+    inline: false,
+  });
+  // 検証
+  expect(image.maxHeight).toBe("40%");
+  expect(image.items).toEqual([]);
+  expect(video.maxHeight).toBe("40%");
+  expect(video.width).toBe("320px");
+  expect(video.items).toEqual([]);
+});
+
+// 読み込めない値と、音声・表のセル・再生のボタンの max-height を項目にする（異常系）
+test("test_read_image_attributes_when_max_height_unreadable", async () => {
+  // 準備
+  const { readImageAttributes } = await loadImages();
+  const labels = (attributes: ImageAttributes) =>
+    attributes.items.map((item) => item.label);
+  // 実行
+  const cases = [
+    readImageAttributes("max-height=0%", "image", { inline: false }),
+    readImageAttributes("max-height=101%", "image", { inline: false }),
+    readImageAttributes("max-height=40dvh", "image", { inline: false }),
+    readImageAttributes("max-height=40%", "audio", { inline: false }),
+    readImageAttributes("max-height=40%", "image", {
+      inline: false,
+      cell: true,
+    }),
+    readImageAttributes("modal max-height=40%", "video", { inline: false }),
+  ];
+  // 検証
+  expect(cases.map((attributes) => attributes.maxHeight)).toEqual([
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ]);
+  expect(cases.map(labels)).toEqual([
+    ["max-height=0%"],
+    ["max-height=101%"],
+    ["max-height=40dvh"],
+    ["max-height=40%"],
+    ["max-height=40%"],
+    ["max-height=40%"],
+  ]);
+});
+
+// 高さの上限を属性・ページの設定・設定の順に指定し、幅を記載した図に data-fixed-width を付ける（正常系）
+test("test_build_image_figures_when_media_max_height", () => {
+  // 準備
+  const body = [
+    "![a](clip.mp4)",
+    "",
+    "![b](clip.mp4){max-height=40%}",
+    "",
+    "![c](photo.png)",
+    "",
+    "![d](photo.png){width=400}",
+    "",
+    "![e](voice.mp3)",
+    "",
+  ].join("\n");
+  const config = resolveConfig({ config: { media: { "max-height": "60%" } } });
+  // 実行
+  const byConfig = renderDocument({ markdown: body, config }).html;
+  const byPage = renderDocument({
+    markdown: `<!-- page: {"media": {"max-height": "100%"}} -->\n\n${body}`,
+    config,
+  }).html;
+  const byDefault = renderDocument({
+    markdown: body,
+    config: resolveConfig({}),
+  }).html;
+  // 検証: 設定の高さの上限と属性
+  const figures = findTags(byConfig, "<figure");
+  expect(figures[0]).toContain("--mdmark-media-max-height: 60dvh");
+  expect(figures[1]).toContain("--mdmark-media-max-height: 40dvh");
+  expect(figures[2]).toContain("--mdmark-media-max-height: 60dvh");
+  expect(figures[3]).toContain("data-fixed-width");
+  expect(figures[3]).toContain("--mdmark-image-width: 400px");
+  expect(figures[0]).not.toContain("data-fixed-width");
+  expect(figures[4]).not.toContain("--mdmark-media-max-height");
+  // 検証: ページの設定を優先する
+  const pageFigures = findTags(byPage, "<figure");
+  expect(pageFigures[0]).toContain("--mdmark-media-max-height: 100dvh");
+  expect(pageFigures[2]).toContain("--mdmark-media-max-height: 100dvh");
+  // 検証: 既定の 80% は配置しない
+  const defaultFigures = findTags(byDefault, "<figure");
+  expect(defaultFigures[0]).not.toContain("--mdmark-media-max-height");
+  expect(defaultFigures[2]).not.toContain("--mdmark-media-max-height");
+});

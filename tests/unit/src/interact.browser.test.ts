@@ -372,3 +372,38 @@ test("test_attach_interactions_when_code_wrap", async () => {
   // 検証: オフではボタンが無い
   expect(off.root.querySelector(".mdmark-code-wrap-toggle")).toBeNull();
 });
+
+// 画像か動画がオンなら縦横の比を付ける（正常系）
+test("test_attach_interactions_when_media_ratio", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  const markdown = "![a](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR4nGP4z8AARwzIHABvqgf5gNwAKAAAAABJRU5ErkJggg==){width=400}\n";
+  const on = createRoot(markdown);
+  detachers.push(
+    attachInteractions({
+      root: on.root,
+      features: on.features,
+      placement: "top",
+    }),
+  );
+  const off = createRoot(markdown);
+  detachers.push(
+    attachInteractions({
+      root: off.root,
+      features: { ...off.features, images: false, media: false },
+      placement: "top",
+    }),
+  );
+  // 実行・検証: オンでは比が入る
+  await vi.waitFor(() => {
+    expect(
+      on.root
+        .querySelector<HTMLElement>("figure[data-fixed-width]")
+        ?.style.getPropertyValue("--mdmark-media-ratio"),
+    ).toBe("2");
+  });
+  // 検証: オフでは比が入らない
+  for (const figure of off.root.querySelectorAll<HTMLElement>("figure")) {
+    expect(figure.style.getPropertyValue("--mdmark-media-ratio")).toBe("");
+  }
+});

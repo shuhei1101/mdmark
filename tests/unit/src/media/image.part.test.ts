@@ -118,3 +118,28 @@ test("test_render_image_figure_when_sub_figure", async () => {
   expect(findTag(html, "<figure")).toContain('id="fig-schemes-b"');
   expect(innerHtml(html, "<figcaption")).toBe("<b>図 2b</b>暗い配色");
 });
+
+// 高さの上限と data-fixed-width を付ける（正常系）
+test("test_render_image_figure_when_max_height", async () => {
+  // 準備
+  const { renderImageFigure } = await loadImage();
+  // 実行（部品設計の MaxHeightAttr と、幅を記載した図）
+  const limited = renderImageFigure({
+    src: "flow.png",
+    alt: "縦長の図",
+    maxHeight: "40%",
+  });
+  const fixed = renderImageFigure({
+    src: "small.png",
+    alt: "小さい画像",
+    width: "400px",
+    fixedWidth: true,
+  });
+  // 検証
+  const limitedFigure = findTag(limited, "<figure");
+  expect(limitedFigure).toContain("--mdmark-media-max-height: 40dvh");
+  expect(limitedFigure).not.toContain("data-fixed-width");
+  const fixedFigure = findTag(fixed, "<figure");
+  expect(fixedFigure).toContain("data-fixed-width");
+  expect(fixedFigure).toContain("--mdmark-image-width: 400px");
+});

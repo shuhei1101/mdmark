@@ -29,7 +29,7 @@ function resolvedConfig(
       themeVariables: {},
     },
     sideToc: { mode: "hover" },
-    media: { width: undefined },
+    media: { width: undefined, maxHeight: undefined },
     code: { wrap: false },
     colorTheme: "dev-swiss",
     colorScheme: "auto",

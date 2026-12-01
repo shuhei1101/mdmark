@@ -293,7 +293,7 @@ test("test_sanitize_when_media", async () => {
   expect(sanitized).not.toContain("<source");
 });
 
-// 画像の幅とギャラリーの列の数の style だけを残す（正常系）
+// 画像の幅・高さの上限とギャラリーの列の数の style だけを残す（正常系）
 test("test_sanitize_when_image_style", async () => {
   // 準備
   const { sanitize } = await loadSanitize();
@@ -302,6 +302,8 @@ test("test_sanitize_when_image_style", async () => {
     `<figure ${own} style="--mdmark-image-width: 40%">a</figure>`,
     `<div ${own} style="--mdmark-gallery-cols: 3">b</div>`,
     `<figure ${own} style="--mdmark-image-width: calc(1px)">c</figure>`,
+    `<figure ${own} style="--mdmark-media-max-height: 60dvh">e</figure>`,
+    `<figure ${own} style="--mdmark-media-max-height: 101dvh">f</figure>`,
     '<p style="--mdmark-image-width: 10px">d</p>',
   ].join("");
   // 実行
@@ -309,8 +311,10 @@ test("test_sanitize_when_image_style", async () => {
   // 検証
   expect(sanitized).toMatch(/style="--mdmark-image-width:\s?40%"/);
   expect(sanitized).toMatch(/style="--mdmark-gallery-cols:\s?3"/);
+  expect(sanitized).toMatch(/style="--mdmark-media-max-height:\s?60dvh"/);
   expect(sanitized).not.toContain("calc");
-  expect(sanitized.match(/style=/g) ?? []).toHaveLength(2);
+  expect(sanitized).not.toContain("101dvh");
+  expect(sanitized.match(/style=/g) ?? []).toHaveLength(3);
   expect(sanitized).toContain("<p>d</p>");
 });
 
