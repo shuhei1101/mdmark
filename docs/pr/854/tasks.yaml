@@ -1,0 +1,79 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 変える設計書（IF-793-1・IF-797-2 等）が既にあるため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではないため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 既存の表・コメントの処理への指定の追加と不具合の修正で、未検証の技術機構に依存しないため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: SC-793-1・SC-797-1 の流れ（探して編集する・項目にコメントを付ける）は変わらないため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 見た目の変化は入力欄を出さないことだけで、依頼が結果を決めており作る人が決める余地が無く、デザイン方針の方向も変えないため'
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 画面の追加・削除・遷移の変更が無いため'
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+  - process: モック作成
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 依頼が見た目の結果（空のセル・入力欄を開かない）を決めており、作る人が決める余地が無いため'
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: データ設計
+    status: todo
+  - process: インターフェース定義設計
+    status: todo
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを変えないため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼ぶ処理を変えないため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM・意思決定モデルのノードを持たないため
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: 部品設計
+    status: todo
+  - process: 画面設計
+    status: skipped
+    reason: '判定フローチャート『画面設計要否』: 変更はライブラリの部品（表・コメントの入力欄とボタン）に閉じ、部品設計（CMP-472-61・CMP-472-14・CMP-472-16）で扱うため'
+    updated_by: planner
+    updated_at: '2026-12-01T13:49:52.268035+00:00'
+  - process: モジュール構成設計
+    status: todo
+  - process: ドキュメント修正
+    status: todo
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo
