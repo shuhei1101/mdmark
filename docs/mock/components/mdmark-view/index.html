@@ -62,6 +62,22 @@
     <h2>背景のドラッグで横にスクロールする（#866）</h2>
     <p class="state-note">幅 390px でボードが横にはみ出す状態。カード・ボタンの外にポインターを乗せると掴める指の形状になり、ドラッグで横にスクロールする（このモックで動かせる）。ドラッグでは項目の押下を通知しない</p>
     <div class="slot-839 narrow" data-scene-866="drag"></div>
+
+    <h2 id="long">長い列の名前と 0 件の文言（#866）</h2>
+    <p class="state-note">アプリが指定する列の名前と 0 件のときの文言に、切れ目の無い文字と URL を含む長い文字を入れた状態。列の幅で折り返し、件数とカードに重ならない</p>
+    <div class="slot-839" data-scene-866="ordered" data-data-866="long"></div>
+
+    <h2 id="long-stacked">長い列の名前と 0 件の文言（狭い幅の縦の並び・#866）</h2>
+    <p class="state-note">幅 390px の縦の並びで、上と同じ長い文字を入れた状態</p>
+    <div class="slot-839 narrow" data-scene-866="stacked" data-data-866="long"></div>
+
+    <h2 id="many">列の並びが多い（#866）</h2>
+    <p class="state-note">アプリが列の並びに 20 件を指定した状態。横の並びではボードの中で横にスクロールし、ページは横にスクロールしない</p>
+    <div class="slot-839" data-scene-866="ordered" data-data-866="many"></div>
+
+    <h2 id="many-stacked">列の並びが多い（狭い幅の縦の並び・#866）</h2>
+    <p class="state-note">幅 390px の縦の並びで、20 件の列を縦に 1 列に並べる。0 件の列も文言を出して並べる</p>
+    <div class="slot-839 narrow" data-scene-866="stacked" data-data-866="many"></div>
   </main>
   <!-- #866 の場面: 配布物の要素に、まだ部品に無い状態を重ねる -->
   <script type="module" src="../../refs/866/assets/view-scene.js"></script>

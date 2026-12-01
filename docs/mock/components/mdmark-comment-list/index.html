@@ -75,16 +75,28 @@
     <p class="state-note">アプリが 3 件目を元に戻す行に指定した状態。同じ位置に、本文と選んだ文字の代わりに「削除しました」と「元に戻す」を出す。チェックボックスは持たず、全選択と操作の対象に入らない。「元に戻す」を押すと元に戻すイベントを ID で通知する</p>
     <div class="slot-839" data-scene-866="removed"></div>
 
-    <h2>文書を指さないコメントのまとまり（#866・案 A / 案 B）</h2>
-    <p class="state-note">文書と選んだ文字を持たないコメント（スレッドへの返信・項目を指さない書き込み）は、引用を出さずに、見出し「文書を指さないコメント」のまとまりに並べる。向けた先（スレッドへの返信など）はアプリが行の頭の差し込みで出す。まとまりを一覧の先頭に置く案 A（推奨）と、末尾に置く案 B</p>
+    <h2 id="unanchored">文書を指さないコメントのまとまり（#866・案 A / 案 B）</h2>
+    <p class="state-note">文書と選んだ文字を持たないコメント（スレッドへの返信・項目を指さない書き込み）は、引用を出さずに、見出し「文書を指さないコメント」のまとまりに並べる。向けた先（スレッドへの返信など）はアプリが行の頭の差し込みで出す。行の中身はボタンのまま残し、押すと箇所への移動のイベントを ID で通知する（開く先はアプリが決める）。行の名前は本文の先頭 20 文字から作る（「{本文の先頭} のコメントを開く」「{本文の先頭} のコメントを選ぶ」）。まとまりを一覧の先頭に置く案 A（推奨）と、末尾に置く案 B</p>
     <div class="options-866">
       <figure><figcaption>案 A: 先頭</figcaption><div class="slot-839" data-scene-866="unanchored-first"></div></figure>
       <figure><figcaption>案 B: 末尾</figcaption><div class="slot-839" data-scene-866="unanchored-last"></div></figure>
     </div>
 
-    <h2>狭い幅で差し込む（#866）</h2>
+    <h2 id="narrow-app-rows">狭い幅で差し込む（#866）</h2>
     <p class="state-note">幅 390px。差し込んだ要素は行の中身の幅で折り返す</p>
     <div class="slot-839 narrow" data-scene-866="app-rows"></div>
+
+    <h2 id="long">長い見出し・差し込み（#866）</h2>
+    <p class="state-note">アプリが指定するまとまりの見出し・行の頭のバッジ・向けた先と本文に、切れ目の無い ID と URL を含む長い文字を入れた状態。どれも行の幅で折り返し、件数・チェックボックス・修正と削除のボタンに重ならない</p>
+    <div class="slot-839" data-scene-866="unanchored-long"></div>
+
+    <h2 id="long-narrow">長い見出し・差し込み（狭い幅・#866）</h2>
+    <p class="state-note">幅 390px で、上と同じ長い文字を入れた状態</p>
+    <div class="slot-839 narrow" data-scene-866="unanchored-long"></div>
+
+    <h2 id="many">文書を指さないコメントが多い（#866）</h2>
+    <p class="state-note">文書を指さないコメントが 20 件のとき。まとまりの見出しに件数を出し、件数でまとめずに全ての行を並べる（文書ごとのまとまりと同じ）</p>
+    <div class="slot-839" data-scene-866="unanchored-many"></div>
   </main>
   <!-- #866 の場面: 配布物の要素に、まだ部品に無い状態を重ねる -->
   <script type="module" src="../../refs/866/assets/comment-list-scene.js"></script>

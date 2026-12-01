@@ -53,14 +53,18 @@
 
 /* ---- アプリが差し込む要素（モックの中のアプリの外観） ---- */
 .app-badge-866 {
+  max-width: 100%;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
   background: var(--mdmark-color-current-bg);
   color: var(--mdmark-color-muted);
   font-size: 12px;
 }
 .app-target-866 {
+  min-width: 0;
   color: var(--mdmark-color-muted);
+  overflow-wrap: anywhere;
   font-size: 12px;
 }
 .app-warn-866 {
@@ -129,9 +133,16 @@
 
 /* ---- ビューのボード ---- */
 
-/* 項目が 0 件の列の文言 */
+/* 長い列の名前は列の幅で折り返す */
+.mdmark-view-column-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 項目が 0 件の列の文言（アプリが指定する長さの決まらない文字は列の幅で折り返す） */
 .mdmark-view-column-empty-866 {
   margin: 0;
+  overflow-wrap: anywhere;
   padding: 0.75rem 0.5rem;
   border: 1px dashed var(--mdmark-color-border);
   border-radius: calc(var(--mdmark-radius) - 2px);

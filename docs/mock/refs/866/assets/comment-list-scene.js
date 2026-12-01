@@ -29,8 +29,35 @@ const UNANCHORED = [
   { id: "c-9", body: "全体として、画面の文言をそろえてから公開したい", createdAt: "2026-11-28T03:10:00Z", target: "項目を指さない書き込み" },
 ];
 
-/** 文書を指さないコメントのまとまりの見出し */
+/** 長い場面: 切れ目の無い文字を含む、向けた先と本文 */
+const LONG_UNANCHORED = [
+  {
+    id: "c-10",
+    body: "結論: DECISION-20261128-0000000001 の案を採用する。https://mindstella.shuhdev.com/w/mdmark/threads/0000000001?tab=replies&highlight=reply-0000000042",
+    createdAt: "2026-11-28T03:20:00Z",
+    target: "スレッド「表のカスタム要素の列の幅の見積もりで、入力欄と選択欄の中身を数えるように修正する」への返信 https://mindstella.shuhdev.com/w/mdmark/threads/0000000001",
+  },
+  ...UNANCHORED,
+];
+
+/** 多い場面: 文書を指さないコメント 20 件 */
+const MANY_UNANCHORED = Array.from({ length: 20 }, (_, i) => ({
+  id: `c-m${i + 1}`,
+  body: `スレッド ${i + 1} の結論を反映した`,
+  createdAt: `2026-11-28T04:${String(i).padStart(2, "0")}:00Z`,
+  target: i % 2 === 0 ? `スレッド「論点 ${i + 1}」への返信` : "項目を指さない書き込み",
+}));
+
+/** 文書を指さないコメントのまとまりの見出し（アプリが指定する。指定しなければ部品の既定） */
 const UNANCHORED_TITLE = "文書を指さないコメント";
+const LONG_UNANCHORED_TITLE =
+  "mindstella のワークスペース「mdmark のカスタム要素への指定の追加」のスレッドへの返信と、項目を指さない書き込み（WORKSPACE-20261128-mdmark-custom-elements-app-options）";
+
+/** 長い場面の行の頭のバッジ（切れ目の無い commit の ID を含む） */
+const LONG_BADGE = "反映済み（commit 3eb6cffc0123456789abcdef0123456789abcdef）";
+
+/** 部品が本文の先頭から作る名前（20 文字で切る） */
+const bodyHead = (body) => (body.length > 20 ? `${body.slice(0, 20)}…` : body);
 
 const MIC_ICON =
   '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
@@ -59,11 +86,12 @@ function wrapContent(item) {
 }
 
 /** アプリの差し込みと本文の差し替えを重ねる */
-function applyAppRows(element, { editing } = {}) {
+function applyAppRows(element, { editing, badge } = {}) {
   for (const item of element.querySelectorAll(".mdmark-comment-list-item")) {
     const id = item.querySelector(".mdmark-comment-list-main")?.dataset.id;
+    if (!COMMENTS.some((c) => c.id === id)) continue;
     const { lead, main, after } = wrapContent(item);
-    lead.innerHTML = `<span class="app-badge-866">${id === "c-1" ? "反映済み" : "未反映"}</span>`;
+    lead.innerHTML = `<span class="app-badge-866">${badge ?? (id === "c-1" ? "反映済み" : "未反映")}</span>`;
     if (id === "c-2") {
       // 本文の差し替え: アプリが 5 行で畳み、「続きを表示」で開く
       const body = main.querySelector(".mdmark-comment-body");
@@ -92,13 +120,19 @@ function applyRemoved(element, id) {
   item.innerHTML = '<span></span><div class="mdmark-comment-list-removed-866">削除しました<button type="button">元に戻す</button></div>';
 }
 
-/** 文書を指さないコメントの行から、選んだ文字の引用を除き、アプリの差し込みで向けた先を出す */
-function applyUnanchored(element) {
-  for (const comment of UNANCHORED) {
+/**
+ * 文書を指さないコメントの行: 選んだ文字の引用を除き、名前を本文の先頭から作る（部品が作る）。
+ * 中身はボタンのまま残し、押すと mdmark-comment-locate を id で送信する。向けた先はアプリが行の頭に差し込む
+ */
+function applyUnanchored(element, comments) {
+  for (const comment of comments) {
     const main = element.querySelector(`.mdmark-comment-list-main[data-id="${comment.id}"]`);
+    const item = main.closest(".mdmark-comment-list-item");
+    const head = bodyHead(comment.body);
     main.querySelector(".mdmark-comment-quote")?.remove();
-    main.setAttribute("aria-label", `${comment.target}を開く`);
-    const { lead } = wrapContent(main.closest(".mdmark-comment-list-item"));
+    main.setAttribute("aria-label", `${head} のコメントを開く`);
+    item.querySelector(".mdmark-comment-list-check input")?.setAttribute("aria-label", `${head} のコメントを選ぶ`);
+    const { lead } = wrapContent(item);
     lead.innerHTML = `<span class="app-target-866">${comment.target}</span>`;
   }
 }
@@ -112,14 +146,22 @@ async function draw(slot) {
     { key: "copy", label: "コピー" },
     { key: "issue", label: "Issue 起票" },
   ];
-  const unanchored = UNANCHORED.map((c) => ({ ...c, docId: "none", docTitle: UNANCHORED_TITLE, quote: "" }));
-  if (scene === "unanchored-first") element.comments = [...unanchored, ...COMMENTS];
-  else if (scene === "unanchored-last") element.comments = [...COMMENTS, ...unanchored];
-  else element.comments = COMMENTS;
+  // 文書を指さないコメントの場面ごとのコメントと見出し
+  const UNANCHORED_SCENES = {
+    "unanchored-first": { comments: UNANCHORED, title: UNANCHORED_TITLE },
+    "unanchored-last": { comments: UNANCHORED, title: UNANCHORED_TITLE },
+    "unanchored-long": { comments: LONG_UNANCHORED, title: LONG_UNANCHORED_TITLE },
+    "unanchored-many": { comments: MANY_UNANCHORED, title: UNANCHORED_TITLE },
+  };
+  const unanchoredScene = UNANCHORED_SCENES[scene];
+  const unanchored = (unanchoredScene?.comments ?? []).map((c) => ({ ...c, docId: "none", docTitle: unanchoredScene.title, quote: "" }));
+  if (scene === "unanchored-last") element.comments = [...COMMENTS, ...unanchored];
+  else element.comments = [...unanchored, ...COMMENTS];
   await rendered(element);
   if (scene === "app-rows" || scene === "app-editing") applyAppRows(element, { editing: scene === "app-editing" });
+  if (scene === "unanchored-long") applyAppRows(element, { badge: LONG_BADGE });
   if (scene === "removed") applyRemoved(element, "c-3");
-  if (scene === "unanchored-first" || scene === "unanchored-last") applyUnanchored(element);
+  if (unanchoredScene) applyUnanchored(element, unanchoredScene.comments);
 }
 
 for (const slot of document.querySelectorAll("[data-scene-866]")) draw(slot);
