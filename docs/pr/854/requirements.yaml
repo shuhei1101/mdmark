@@ -23,19 +23,27 @@ docs:
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 列の定義の `addInput` と、`false` の列が行の追加の入力行で空のセルになり `mdmark-row-add` の値に含まれないことを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
   - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
     new: false
     change: '`<mdmark-comments>` の入力欄を出さないオプションと、選んだ箇所を受け取るイベントの使い方を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-table>` の `columns[].addInput` と、`<mdmark-comments>` のオプション・イベント・値の型を一覧に追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: 用語「列の定義」（`column-definition`）の説明に、行の追加の入力行で入力欄を出すかを加える
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T14:37:31.108630+00:00'
 scope_out:
   - item: v0.16.0 の公開（タグと配布物）
     reason: '#848 の「公開されたバージョンで使用できる」は、Sprint の区切りの release で満たす。作業 PR では dist/ を commit しない'
