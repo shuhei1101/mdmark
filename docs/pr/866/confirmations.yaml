@@ -1,0 +1,13 @@
+confirmations:
+  - topic: quote・docId を持たないコメントのまとまりの位置
+    decision: コメントの一覧の先頭に並べる（推奨案 A）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/866#discussion_r4762568749
+  - topic: 削除した行の文言
+    decision: 部品の既定の「削除しました」と「元に戻す」に固定する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/866#discussion_r4762570083
