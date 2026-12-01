@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.6663951";
+  return "v0.15.0+develop.9762530";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -78035,7 +78035,8 @@ function renderSettingsPanel(options) {
     groupLabels: options.groupLabels,
     pinned: options.pinned ?? 0,
     dragging: options.dragging,
-    moveMenu: options.moveMenu
+    moveMenu: options.moveMenu,
+    narrowHidden: options.narrowHidden
   }).replace(/^<div /, `<div${open2 ? "" : " hidden"} `);
 }
 function renderTotalsMenu(options) {
@@ -78055,6 +78056,9 @@ function placeKey(options) {
   const { column, groups, pinned } = options;
   return column < pinned ? "pinned" : groups[column] ?? "";
 }
+var NARROW_HIDDEN_NOTE = "\u5E45\u304C\u72ED\u3044\u305F\u3081\u96A0\u308C\u3066\u3044\u308B\u5217\u306F\u3001\u8868\u793A\u3092\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093";
+var narrowHiddenEyeLabel = (name) => `\u300C${name}\u300D\u306F\u5E45\u304C\u72ED\u3044\u305F\u3081\u96A0\u308C\u3066\u3044\u307E\u3059`;
+var renderNarrowHiddenNote = () => `<span class="mdmark-table-settings-narrow-note">${NARROW_HIDDEN_NOTE}</span>`;
 function moveMenuId(id) {
   return `${id}-move`;
 }
@@ -78082,7 +78086,8 @@ function renderTableSettings(options) {
   const items = renderSettingsItems(context);
   const note = [
     reordering ? "\u3064\u307E\u307F\u3092\u30C9\u30E9\u30C3\u30B0\u3059\u308B\u304B\u3001\u3064\u307E\u307F\u3092\u62BC\u3057\u3066\u958B\u304F\u30E1\u30CB\u30E5\u30FC\u30FB\u2191\u30FB\u2193 \u30AD\u30FC\u3067\u4E26\u3079\u66FF\u3048\u307E\u3059\u3002" : "",
-    showing ? "\u5148\u982D\u306E\u5217\u306F\u96A0\u305B\u307E\u305B\u3093" : ""
+    showing ? "\u5148\u982D\u306E\u5217\u306F\u96A0\u305B\u307E\u305B\u3093" : "",
+    showing && (options.narrowHidden ?? []).length > 0 ? renderNarrowHiddenNote() : ""
   ].join("");
   return `<div class="mdmark-table-settings" id="${escapeHtml2(menuId(id))}" role="dialog" aria-label="\u30C6\u30FC\u30D6\u30EB\u8A2D\u5B9A"><p class="mdmark-table-settings-title">${showing ? "\u8868\u793A\u3068\u4E26\u3073\u9806" : "\u4E26\u3073\u9806"}</p><ul class="mdmark-table-settings-list">${items}</ul>${renderClosedMoveMenu(context)}<p class="mdmark-table-settings-note" id="${escapeHtml2(noteId)}">${note}</p></div>`;
 }
@@ -78146,7 +78151,8 @@ function renderSettingsItem(context, item) {
   const draggingClass = settingsDraggingClass(options.dragging, column);
   const grip = reordering ? `<button class="mdmark-table-settings-grip" type="button" aria-label="\u300C${escapeHtml2(name)}\u300D\u306E\u5217\u3092\u4E26\u3079\u66FF\u3048\u308B" aria-describedby="${escapeHtml2(noteId)}" aria-expanded="${options.moveMenu === column}" aria-controls="${escapeHtml2(moveMenuId(options.id))}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>` : "";
   const isHidden = options.hidden.includes(column);
-  const eye = showing ? `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${isHidden}" aria-label="\u300C${escapeHtml2(name)}\u300D\u3092${isHidden ? "\u8868\u793A" : "\u96A0\u3059"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>` : "";
+  const narrow = (options.narrowHidden ?? []).includes(column);
+  const eye = !showing ? "" : narrow ? `<button class="mdmark-table-settings-eye" type="button" aria-label="${escapeHtml2(narrowHiddenEyeLabel(name))}" disabled>${iconSvg("eye-off")}</button>` : `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${isHidden}" aria-label="\u300C${escapeHtml2(name)}\u300D\u3092${isHidden ? "\u8868\u793A" : "\u96A0\u3059"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`;
   return `<li class="mdmark-table-settings-item${draggingClass}" data-column="${column}" data-name="${escapeHtml2(name)}" data-place="${escapeHtml2(key)}">${grip}<span class="mdmark-table-settings-name">${escapeHtml2(name)}</span>${eye}</li>`;
 }
 function settingsDraggingClass(dragging, column) {
@@ -78192,6 +78198,7 @@ function renderTreeTools(options) {
 }
 function renderTotalRows(options) {
   const { columns, totals, shown, hiddenColumns, labels } = options;
+  const narrowHidden = options.narrowHidden ?? [];
   const rows = TOTAL_CALCS.filter(
     (calc) => totals.some((total) => total.calc === calc)
   ).map((calc) => {
@@ -78199,7 +78206,7 @@ function renderTotalRows(options) {
     const cells = Array.from({ length: columns }, (_, column) => {
       const total = own2.find((candidate) => candidate.column === column);
       const hidden = hiddenColumns.includes(column) ? " hidden" : "";
-      const label = ` data-label="${escapeHtml2(labels[column] ?? "")}"`;
+      const label = `${narrowHidden.includes(column) ? ' class="is-narrow-hidden"' : ""} data-label="${escapeHtml2(labels[column] ?? "")}"`;
       const name = column === 0 ? `<span class="mdmark-total-name">${TOTAL_LABELS[calc]}</span>` : "";
       if (!total) {
         return `<td${label}${hidden}>${name}</td>`;
@@ -78275,7 +78282,7 @@ function renderTableBody(options, id) {
   if (menuParts(rows.length).button !== "") {
     context.menuSpace = lastShownColumn(
       options.order ?? columns.map((_, index) => index),
-      hidden
+      /* @__PURE__ */ new Set([...hidden, ...context.narrowHidden])
     );
   }
   const drawers = [];
@@ -78340,6 +78347,8 @@ function columnStateOf(options) {
     hidden: new Set(
       options.features.includes("columns") ? options.hiddenColumns ?? options.hide ?? [] : []
     ),
+    narrowHidden: new Set(options.narrowHidden ?? []),
+    valignTop: new Set(options.valignTop ?? []),
     checkColumns: new Set(options.check ?? []),
     wideColumns: new Set(options.wide ?? []),
     widthOf: new Map(
@@ -78383,6 +78392,9 @@ function editingValue(context, cell) {
   const editing = context.options.editing;
   return editing && editing.row === cell.rowIndex && editing.column === cell.index ? editing.value : void 0;
 }
+function valignClasses(context, column) {
+  return column >= context.rowHeader && context.valignTop.has(column) ? ["mdmark-cell-top"] : [];
+}
 function isStuck(context, column) {
   return context.pinned.has(column) && !context.unpinned.has(column);
 }
@@ -78406,6 +78418,7 @@ function cellClass(context, column, extra = []) {
     ...context.wideColumns.has(column) ? ["mdmark-wide"] : [],
     ...context.checkColumns.has(column) ? ["mdmark-align-center"] : [],
     ...context.widthOf.has(column) ? ["is-resized"] : [],
+    ...context.narrowHidden.has(column) ? ["is-narrow-hidden"] : [],
     ...extra
   ];
   const colorAttribute = color ? ` data-color="${color}"` : "";
@@ -78593,7 +78606,8 @@ function renderBodyCell(context, cell) {
     ...cellExtraClasses(context.options, {
       rowIndex: cell.rowIndex,
       column: index
-    })
+    }),
+    ...valignClasses(context, index)
   ]);
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";
@@ -78652,6 +78666,7 @@ function renderBodyFooter(context, shownRows) {
     })),
     shown: options.shownTotals,
     hiddenColumns: [...hidden],
+    narrowHidden: [...context.narrowHidden],
     labels
   });
 }
@@ -78664,6 +78679,7 @@ function tableMenuOptionsOf(context, shown) {
     shown,
     total: rows.length,
     hiddenColumns: [...hidden],
+    narrowHidden: [...context.narrowHidden],
     openColumns: options.openColumns ?? false,
     copyState: options.copyState ?? "idle",
     totals: totalsOf(options).map((total) => total.calc),
@@ -78997,6 +79013,9 @@ function columnAttributes(options) {
     "no-sort",
     options.noSort ?? []
   )}${listAttribute(
+    "narrow-hide",
+    (options.narrowHide ?? []).map((item) => `${item.column}:${item.maxWidth}`)
+  )}${listAttribute("valign-top", options.valignTop ?? [])}${listAttribute(
     "width",
     ranges.map(
       (range2) => `${range2.column}:${range2.min ?? ""}-${range2.max ?? ""}`

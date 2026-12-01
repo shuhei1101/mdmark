@@ -28,6 +28,12 @@ export type MdmarkTableColumn = {
     editable?: boolean;
     /** セルの中身の描き方 */
     render?: (value: MdmarkTableValue, row: MdmarkTableRow) => Node | string;
+    /** 要素の幅がこの値（px）以下のとき、その列の見出しとセルを隠す */
+    hideMaxWidth?: number;
+    /** `false` の列は並べ替えのボタンを出さず、その列で並べ替えない */
+    sortable?: boolean;
+    /** 本文のセルの中身の縦の位置 */
+    verticalAlign?: "top" | "middle";
 };
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
 export type MdmarkTableRow = {

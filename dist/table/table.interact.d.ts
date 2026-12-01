@@ -19,6 +19,8 @@ export declare function attachTables(root: HTMLElement, options?: {
     longColumnMin?: number | undefined;
     /** 階層の表に指定する部品の開閉の記録（省くと記録しない） */
     partStates?: PartStates | undefined;
+    /** `data-narrow-hide` の表で幅を測る要素（省くと `root`） */
+    narrowTarget?: HTMLElement | undefined;
     /** URL の `#ID` を追うか。`false` なら `#ID` の指す行へ移らない（既定 `true`） */
     followHash?: boolean | undefined;
     /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */

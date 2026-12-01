@@ -36,5 +36,7 @@ export type AutoColumnWidthsOptions = {
 export declare const attachAutoColumnWidths: (table: HTMLTableElement, options: AutoColumnWidthsOptions) => {
     refresh: () => void;
     columnsChanged: () => void;
+    /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */
+    redistribute: () => void;
     detach: () => void;
 };

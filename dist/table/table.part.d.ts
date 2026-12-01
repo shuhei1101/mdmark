@@ -111,6 +111,15 @@ export type TableOptions = {
     long?: number[] | undefined;
     /** 並べ替えを付けない列の位置（`data-no-sort`） */
     noSort?: number[] | undefined;
+    /** 狭い幅で隠す列としきい値（`data-narrow-hide`。px） */
+    narrowHide?: Array<{
+        column: number;
+        maxWidth: number;
+    }> | undefined;
+    /** 今、狭い幅で隠している列の位置 */
+    narrowHidden?: number[] | undefined;
+    /** 本文のセルの中身を行の上端に配置する列の位置（`data-valign-top`） */
+    valignTop?: number[] | undefined;
     /** `width.min`・`width.max` を記載した列（`data-width`。em の数） */
     widthRanges?: Array<{
         column: number;
@@ -329,6 +338,8 @@ export declare const COPY_FORMATS: {
 export type TableMenuOptions = {
     /** メニューの id の頭 */
     id: string;
+    /** 狭い幅で隠している列の位置 */
+    narrowHidden?: number[] | undefined;
     /** 付ける機能 */
     features: string[];
     /** 列名 */
@@ -423,7 +434,15 @@ export type TableSettingsOptions = {
     };
     /** 列の移動のメニューを開いている列（元の列の位置） */
     moveMenu?: number | undefined;
+    /** 狭い幅で隠している列の位置 */
+    narrowHidden?: number[] | undefined;
 };
+/** 狭い幅で隠している列があるときのテーブル設定の案内 */
+export declare const NARROW_HIDDEN_NOTE = "\u5E45\u304C\u72ED\u3044\u305F\u3081\u96A0\u308C\u3066\u3044\u308B\u5217\u306F\u3001\u8868\u793A\u3092\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093";
+/** 狭い幅で隠している列の目のアイコンのスクリーンリーダー向けの名前 */
+export declare const narrowHiddenEyeLabel: (name: string) => string;
+/** テーブル設定の案内の、狭い幅で隠している列の文 */
+export declare const renderNarrowHiddenNote: () => string;
 /** 今の列の順で、列 `column` を `side` の向きの隣の列と入れ替えられるか（同じまとまりの隣の列があるか） */
 export declare function canMoveColumnTo(options: {
     order: number[];
@@ -475,6 +494,8 @@ export declare function renderTotalRows(options: {
     shown?: TotalCalc[];
     /** 隠している列の位置 */
     hiddenColumns: number[];
+    /** 狭い幅で隠している列の位置 */
+    narrowHidden?: number[] | undefined;
     /** 列名（`data-label`） */
     labels: string[];
 }): string;
