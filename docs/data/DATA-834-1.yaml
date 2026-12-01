@@ -8,7 +8,7 @@ fields:
     title: コメント
     type: array
     required: true
-    description: コメントの並び。文書ごとにまとめ、文書は最初に出た順、文書の中は配列の順に並べる。空の配列は空の表示を描く。配列でない値は要素の場所に誤りの通知を出す
+    description: コメントの並び。文書ごとにまとめ、文書は最初に出た順、文書の中は配列の順に並べる。`docId` を持たないコメントは、文書のまとまりより前の 1 つのまとまりに配列の順で並べる。空の配列は空の表示を描く。配列でない値は要素の場所に誤りの通知を出す
   - key: comments[].id
     title: コメントの ID
     type: string
@@ -19,20 +19,17 @@ fields:
   - key: comments[].docId
     title: 文書の ID
     type: string
-    required: true
-    description: コメントを付けた文書を特定する値。同じ値のコメントを 1 つのまとまりにする
+    description: コメントを付けた文書を特定する値。同じ値のコメントを 1 つのまとまりにする。省くと、文書のまとまりに入れず、一覧の先頭のまとまりに並べる
     example: guide-install
   - key: comments[].docTitle
     title: 文書のタイトル
     type: string
-    required: true
-    description: まとまりの見出しに出す文書のタイトル。同じ `docId` で値が違うときは、最初に出たコメントの値を使用する。文字のまま出し、HTML として解釈しない
+    description: '`comments[].docId` を持つコメントでは必須。まとまりの見出しに出す文書のタイトル。同じ `docId` で値が違うときは、最初に出たコメントの値を使用する。文字のまま出し、HTML として解釈しない'
     example: 導入の手順
   - key: comments[].quote
     title: 選んだ文字
     type: string
-    required: true
-    description: コメントを付けた本文の文字。コメントのカスタム要素の指定の `comments[].quote` と同じ。文字のまま出し、HTML として解釈しない
+    description: コメントを付けた本文の文字。コメントのカスタム要素の指定の `comments[].quote` と同じ。文字のまま出し、HTML として解釈しない。省くと引用を出さず、行の名前を本文の先頭から作る
     example: 配布物を読み込む
   - key: comments[].body
     title: コメントの本文
@@ -73,6 +70,21 @@ fields:
     type: string
     description: コメントが 0 件のときに出す文言。文字のまま出し、HTML として解釈しない。省くと「コメントはありません。」
     example: コメントはありません。
+  - key: unanchoredTitle
+    title: 文書に紐付かないまとまりの見出し
+    type: string
+    description: '`docId` を持たないコメントのまとまりの見出しと、まとまりのスクリーンリーダー向けの名前。見出しの後ろに件数を出す。文字のまま出し、HTML として解釈しない。省くと見出しを出さず、まとまりの名前を「その他のコメント」にする'
+    example: スレッドへの返信
+  - key: externalForm
+    title: 修正をアプリの入力欄で受ける
+    type: bool
+    description: '`true` のとき、修正のボタンを押しても要素の入力欄を開かず、修正のイベントをコメントの ID だけで 1 回送信する。コメントのカスタム要素の `externalForm` と同じ考え方。省くと `false`'
+    example: 'true'
+  - key: removed
+    title: 元に戻す行
+    type: array
+    description: 削除した行として描くコメントの `comments[].id` の並び。その行は本文と選んだ文字の代わりに「削除しました」と「元に戻す」のボタンを出し、チェックボックスを持たず、全選択と操作の対象に入らない。無い ID は無視する。省くと 0 件
+    example: '["c-3"]'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-comment-list>` 1 つに 1 件'
@@ -90,5 +102,10 @@ usage:
       - selected
       - actions[]
       - emptyText
+      - unanchoredTitle
+      - externalForm
+      - removed
 refs:
   - DATA-797-2#
+notes:
+  行の差し込みと本文の差し替え: 行の頭・本文の下に差し込む要素と、本文を描く要素は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める（ビューのカスタム要素のカードの中身の描き方と同じ考え方）

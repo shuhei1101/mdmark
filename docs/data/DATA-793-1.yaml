@@ -173,6 +173,26 @@ fields:
     type: bool
     description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、行の追加のイベントで通知する値にその列のキーを含めない。`features.add` を持たない表では参照しない。省くと `true`'
     example: 'false'
+  - key: editCaret
+    title: 編集を始めるときの入力位置
+    type: enum
+    description: 編集できるセルで編集を始めたときの入力位置。`select`（値を全て選ぶ）/ `pointer`（セルを押した位置の文字の間。値の右の余白を押したときと、キーで編集を始めたときは末尾）。`columns[].editCaret` を指定した列はそちらを優先する。省くと `select`
+    example: pointer
+  - key: columns[].editCaret
+    title: 列の編集を始めるときの入力位置
+    type: enum
+    description: その列で編集を始めたときの入力位置。値と意味は `editCaret` と同じ。省くと `editCaret` に従う
+    example: pointer
+  - key: features.add.emptyKeyMessage
+    title: 空のキーの文言
+    type: string
+    description: 行の追加で行のキーが空のときに、部品の文言の代わりに出す文言。文字のまま出し、HTML として解釈しない。省くと部品の文言
+    example: ID を入力してください
+  - key: features.add.duplicateKeyMessage
+    title: 重なるキーの文言
+    type: string
+    description: 行の追加で行のキーが `rows[].key` にあるときに、部品の文言の代わりに出す文言。`{key}` の箇所を入力したキーに置き換える。文字のまま出し、HTML として解釈しない。省くと部品の文言
+    example: '{key} はすでにあります'
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'
@@ -190,6 +210,7 @@ usage:
       - rows[]
       - features
       - state
+      - editCaret
 notes:
   セルの中身の差し替え: セルの中身の描き方（スロットか描画の関数）は、データでなく JavaScript の関数や要素になるため、インターフェース定義設計で決める。並べ替えと絞り込みは、差し替えた中身でなく `rows[].values` の値で動く
   行のキーの検査: 行の追加の入力行で入力した行のキーの検査（`validateKey`）は、データでなく JavaScript の関数になるため、インターフェース定義設計で決める
