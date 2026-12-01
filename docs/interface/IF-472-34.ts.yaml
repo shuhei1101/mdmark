@@ -1318,7 +1318,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - '1 つ目が `<figure class="mdmark-figure mdmark-image" data-align="center" style="--mdmark-image-width: 300px">` に入り、`<figcaption class="mdmark-figure-caption">売上の推移</figcaption>` を持つ'
+      - '1 つ目が `<figure class="mdmark-figure mdmark-image" data-align="center" data-fixed-width style="--mdmark-image-width: 300px">` に入り、`<figcaption class="mdmark-figure-caption">売上の推移</figcaption>` を持つ'
       - '2 つ目の `figure` が `data-align="left"` と `--mdmark-image-width: 40%` を持ち、`figcaption` を持たない。`img` が `data-nolightbox` を持つ'
       - 3 つ目の `figure` が class `mdmark-only-dark` を持ち、`img` の `src` が `arch-dark.png#only-dark`
       - '文の中の `icon.png` の `img` は `figure` に入らず、`style="--mdmark-image-width: 16px"` を持つ'
@@ -1412,7 +1412,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - '1 つ目が `<figure class="mdmark-figure mdmark-media" style="--mdmark-image-width: 480px">` に入り、`src="demo.mp4"`・`controls`・`autoplay`・`muted`・`loop`・`playsinline`・`preload="metadata"`・`poster="demo.png"`・`aria-label="操作の様子"` を持つ `video` と、`<img class="mdmark-media-print" src="demo.png" alt="">` と、`保存までの操作` のキャプションを持つ'
+      - '1 つ目が `<figure class="mdmark-figure mdmark-media" data-fixed-width style="--mdmark-image-width: 480px">` に入り、`src="demo.mp4"`・`controls`・`autoplay`・`muted`・`loop`・`playsinline`・`preload="metadata"`・`poster="demo.png"`・`aria-label="操作の様子"` を持つ `video` と、`<img class="mdmark-media-print" src="demo.png" alt="">` と、`保存までの操作` のキャプションを持つ'
       - 2 つ目が `figure.mdmark-media` の中の、`src="voice.mp3"`・`controls`・`preload="metadata"`・`aria-label="スクリーンリーダー"` を持つ `audio` で、`figcaption` を持たない
       - 3 つ目が `figure.mdmark-image` の中の、`data-gif` を持つ `img`
       - 文字列に `button`・`canvas` が無い（GIF のボタンは `mount` が付ける）
@@ -3646,7 +3646,7 @@ constraints:
 
       属性は `width=値`（`300` か `300px` の px と、`1`〜`100` の `%`）・`max-height=値`（`1`〜`100` の `%`）・`align=left|center|right`・`nolightbox`、動画・音声だけの `autoplay`・`muted`・`loop`・`poster=パス`・`modal`、動画だけの `thumbnail`。
 
-      `width` は `--mdmark-image-width: {値}` を、画像だけの段落なら `figure` の `style`、文の中の画像なら `img` の `style` に配置する。
+      `width` は `--mdmark-image-width: {値}` を、画像だけの段落なら `figure` の `style`、文の中の画像なら `img` の `style` に配置する。画像だけの段落の画像と再生バーを持つ動画の `figure` には `data-fixed-width` も付ける（表のセルの中とギャラリーを除く。設定・ページの設定の `media.width` で入れた幅には付けない）。
 
       `max-height` は `--mdmark-media-max-height: {値}dvh` を `width` と同じ場所に配置する。
 
@@ -3700,7 +3700,7 @@ constraints:
       `cards` がオフのときは今のとおりリンクとして描く'
     notes: 種類のアイコンは CSS で付ける（lucide）。`iframe` の埋め込みとタイトルの取得はしない（D-39）
   - item: 新しい記法の要素と属性
-    constraint: 制約「残す要素・属性」の記法が出した要素だけに、`video`・`audio` と属性の `controls`・`autoplay`・`muted`・`loop`・`playsinline`・`preload`・`poster`、`data-color`・`data-align`・`data-nolightbox`・`data-gif`・`data-card`・`data-file-kind`、`style` の `--mdmark-image-width`・`--mdmark-gallery-cols` を許可する。`poster` の URL は制約「URL のスキーム」と同じ見分けで残す。文書に記載した生の HTML の `video`・`audio`・`source` は残さない
+    constraint: 制約「残す要素・属性」の記法が出した要素だけに、`video`・`audio` と属性の `controls`・`autoplay`・`muted`・`loop`・`playsinline`・`preload`・`poster`、`data-color`・`data-align`・`data-nolightbox`・`data-gif`・`data-card`・`data-file-kind`・`data-fixed-width`、`style` の `--mdmark-image-width`・`--mdmark-media-max-height`・`--mdmark-gallery-cols` を許可する。`poster` の URL は制約「URL のスキーム」と同じ見分けで残す。文書に記載した生の HTML の `video`・`audio`・`source` は残さない
   - item: 脚注
     constraint: '`footnotes` がオンのとき、`[^ラベル]`（ラベルは空白を含まない）、行頭の `[^ラベル]: 中身`（4 文字の字下げで続く段落を含む）、行内の `^[中身]` を脚注として読み込む。
 
