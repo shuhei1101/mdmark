@@ -3652,3 +3652,71 @@ test("test_attach_tables_when_narrow_hidden_with_user_hidden", async () => {
   }
   expect(badge()).toBe("1");
 });
+
+// 狭い幅で隠れている列を hidden・widths に持つ状態を戻すと、幅を広げても隠したまま・記録した幅になる（正常系）
+test("test_restore_table_state_when_narrow_hidden", async () => {
+  // 準備: 幅 390px の描く先に付け、付けた直後（ResizeObserver の通知の前）に状態を戻す
+  addStyles();
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables, restoreTableState } = await loadTables();
+  const tableOptions = {
+    kind: "data" as const,
+    features: ["sort", "pin", "filter", "columns", "resize"],
+    columns: ["タイトル", "状態", "担当", "更新日"],
+    columnKeys: ["title", "state", "owner", "updated"],
+    rows: [
+      ["列の幅を広げる", "進行中", "佐藤", "2026-11-20"],
+      ["狭い幅で列を隠す", "未着手", "鈴木", "2026-11-28"],
+    ],
+    narrowHide: [
+      { column: 2, maxWidth: 767 },
+      { column: 3, maxWidth: 767 },
+    ],
+  };
+  const root = createRootFromHtml(
+    renderTable({
+      ...tableOptions,
+      body: renderPlainTable(tableOptions as Parameters<typeof renderTable>[0]),
+    } as Parameters<typeof renderTable>[0]),
+  );
+  setRootWidth(root, 390);
+  detachers.push(attachTables(root, { narrowTarget: root }));
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  // 実行
+  restoreTableState(wrapper, {
+    sort: undefined,
+    filters: [],
+    hidden: ["owner"],
+    order: ["title", "state", "owner", "updated"],
+    widths: [{ key: "updated", width: 200 }],
+    pinned: [],
+  });
+  await vi.waitFor(() => {
+    expect(
+      cellsOfColumn(root, 3).every((cell) =>
+        cell.classList.contains("is-narrow-hidden"),
+      ),
+    ).toBe(true);
+  });
+  setRootWidth(root, 900);
+  await vi.waitFor(() => {
+    expect(
+      root.querySelectorAll(".mdmark-table table .is-narrow-hidden"),
+    ).toHaveLength(0);
+  });
+  // 検証
+  for (const cell of cellsOfColumn(root, 2)) {
+    expect(cell.hidden).toBe(true);
+  }
+  const updatedHead = cellsOfColumn(root, 3).find(
+    (cell) => cell.tagName === "TH",
+  );
+  expect(Math.abs((updatedHead?.offsetWidth ?? 0) - 200)).toBeLessThanOrEqual(
+    8,
+  );
+});
