@@ -58,67 +58,87 @@ docs:
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 利用側が display を指定しなくても要素がブロックになり、要素の幅で hideMaxWidth の列を隠すことを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: columns[].hideMaxWidth の説明に、要素をブロックで描くことを合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/記載する-画像と動画を配置する.md
     new: false
     change: 動画と画像を画面の高さに収める既定と、割合を変える指定を追加し、動画の大きさのメニューの行を削除する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/記法.mark.md
     new: false
     change: 動画と画像ごとの高さの上限の属性を追加し、ライトボックスの移動のボタンと列の並べ替えのメニューの記載を削除する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/設定.mark.md
     new: false
     change: 設定の media.max-height とページの設定の media.max-height を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: リサイズハンドル・列の並べ替え・ライトボックスの用語から、メニューとボタンの記載を削除する。リサイズハンドルの「動画は元の大きさに戻し」を、開いた直後の大きさ（画面の高さの上限を適用した大きさ）に戻す記載に修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/図を描く-図を描く.md
     new: false
     change: 図のリサイズハンドルの大きさのメニューの記載を削除する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/図を描く-Mermaidと補足で図を描く.md
     new: false
     change: map の移動のボタンとグループの角のメニューの行を削除する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false
     change: 列の並べ替えのつまみを押して開くメニューの記載を削除する
-    status: todo
-  - page: docs/guide/構成図の決まり.mark.md
-    new: false
-    change: 操作の表に移動のボタンとメニューの記載があれば削除する
-    status: todo
-  - page: docs/guide/変更履歴.mark.md
-    new: false
-    change: この PR の行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/mock/components/lightbox-move-menu/index.html
     new: false
     change: 削除したライトボックスの移動のメニューのモックを削除し、docs/mock/files.yml と目次の行を削除する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: docs/mock/components/map-move-menu/index.html
     new: false
     change: 削除した map の移動のボタンとメニューのモックを削除し、docs/mock/files.yml と目次の行を削除する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: migrations/no-steps.yaml
     new: false
     change: 省いてよい media.max-height を追加しただけで更新前の設定もそのまま合う旨の行を、更新後の Schema のハッシュで配置する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: schemas/mdmark.config.schema.json
     new: false
     change: media に省いてよい max-height（`1%`〜`100%` の整数の %）を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
   - page: schemas/marks/page.schema.json
     new: false
     change: media に省いてよい max-height を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-01T17:07:17.186716+00:00'
 scope_out:
   - item: ガイド『HTMLの記載方法』の「操作は全てキーボードでもできる。ドラッグだけの操作にしない」の行の修正
     reason: キーボードでの操作を求める決まりで、ドラッグの代わりのボタン・メニューを求めていない。キー操作は残すので今の決まりと合う
