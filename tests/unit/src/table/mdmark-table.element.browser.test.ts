@@ -539,6 +539,48 @@ test("test_render_now_when_row_added_with_key", async () => {
   expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
 });
 
+// addInput が false の列は行の追加の入力行に欄を配置せず、値に含めない（正常系）
+test("test_render_now_when_add_input_skipped", async () => {
+  // 準備
+  await loadElement();
+  const element = createKeyedTable(() => null);
+  element.columns = [
+    ...columns(),
+    {
+      key: "actions",
+      title: "操作",
+      addInput: false,
+      render: () => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "削除";
+        return button;
+      },
+    },
+  ];
+  await flush();
+  const details: unknown[] = [];
+  element.addEventListener("mdmark-row-add", (event) => {
+    details.push((event as CustomEvent).detail);
+  });
+  // 実行
+  element
+    .querySelector<HTMLButtonElement>(".mdmark-table-add-button")
+    ?.click();
+  const labels = [
+    ...element.querySelectorAll<HTMLInputElement>(
+      ".mdmark-table-add-input input.mdmark-table-add-value",
+    ),
+  ].map((input) => input.closest("label")?.textContent?.trim() ?? "");
+  submitKey(element, "T-6");
+  // 検証
+  expect(labels).toEqual(["タイトル", "状態", "担当", "更新日"]);
+  expect(element.querySelectorAll("thead th")).toHaveLength(5);
+  expect(details).toEqual([
+    { key: "T-6", values: { title: "", state: "", owner: "", updated: "" } },
+  ]);
+});
+
 // validateKey の例外では確定せず console.error に出す（異常系）
 test("test_render_now_when_validate_key_throws", async () => {
   // 準備
