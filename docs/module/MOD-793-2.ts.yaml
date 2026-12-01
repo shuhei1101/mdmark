@@ -28,7 +28,7 @@ data_models:
         description: 編集する前の値。`rows` を指定し直してから初めて編集するセルは指定された型のまま、同じ `rows` のまま 2 回目以降に編集するセルは前回確定した文字列（`MdmarkTableElement` の `edits` の値）
       - name: addInput
         type: '{ id: string; keyTitle: string; fields: Array<{ key: string; title: string }>; onSubmit: (input: { key: string; values: Record<string, string> }) => TableRowAddResult } | undefined'
-        description: '`features.add.keyTitle` を持つときだけ。あると「行追加」は `onRowAdd` を呼ばずに入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ。`fields` は表示している列のキーと列名'
+        description: '`features.add.keyTitle` を持つときだけ。あると「行追加」は `onRowAdd` を呼ばずに入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ。`fields` は表示している列のうち、入力行に欄を配置する列（`columns[].addInput` が `false` でない列）のキーと列名。`onSubmit` の `values` は `fields` の列のキーだけを持つ'
   - name: TableRowAddResult
     title: 行の追加の確定の結果
     container: src/table/mdmark-table.interact.ts

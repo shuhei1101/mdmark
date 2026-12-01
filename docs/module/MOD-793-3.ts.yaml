@@ -155,7 +155,7 @@ classes:
           3. `checkTableSpec` が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice({ name: issue.path, source: "table-data", reason: issue.reason })` にして終える
           4. `edits` を重ねた行のデータで `toTableOptions` を呼び、要素の中を `div.mdmark` の中の `renderTable({ ...options, body: renderPlainTable(options) })` にする（記法の表と同じく、操作を付ける前の表を囲みの中に配置する）
           5. `applyCellRenderers` を呼び、`attachTables`（`pinMode` は `each`、`narrowTarget` は要素自身。列の幅の自動の計算とつまみも付く）・`attachStickyRows`・`attachTableRows` を付け、戻す状態を `restoreTableState(wrapper, state)` で戻して `assignedState` を `undefined` にする。`attachTables` の `onStateChange` は、`toPublicState({ state: captureTableState(wrapper), emPx })` を `detail` にした `mdmark-table-state` を `bubbles`・`composed` で送信する
-          6. `features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`onSubmit` は `checkNewRowKey` が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる
+          6. `features.add.keyTitle` があれば `attachTableRows` に `addInput` を指定する。`addInput.fields` は、`hidden` が `true` でなく `addInput` が `false` でない列のキーと列名を `columns` の順に並べる。`onSubmit` は `checkNewRowKey` が誤りの文言を返却したら `error`、`validateKey` が例外を投げたら `console.error` に出して `kept`、誤りが無ければ `cancelable` の `mdmark-row-add`（`detail` は `{ key, values }`）を送信して取り消されたら `kept`、取り消されなければ `added` を返却する。`attachTableRows` の通知先は、`mdmark-row-click`・`mdmark-row-add`（`keyTitle` を持たないときは `detail` が空のオブジェクト）を `bubbles`・`composed` の `CustomEvent` で送信し、`mdmark-cell-edit` を `cancelable` も付けて送信して `dispatchEvent` の戻り値を返却する。`true` のときは `edits` に入れる
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -211,6 +211,12 @@ classes:
             condition: 例外を投げる `validateKey` で「追加」を押す
             mock: '`console.error` を記録する'
             expected: '`mdmark-row-add` が届かず、入力行が残り、`console.error` が元のエラーで 1 回呼ばれる'
+          - name: test_render_now_when_add_input_skipped
+            case: 正常
+            summary: '`addInput` が `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の値に含めない'
+            condition: '5 列で 5 列目 `actions` が `addInput: false`。`features.add.keyTitle` を持つ。「行追加」を押し、行のキーとタイトルを入れて「追加」を押す'
+            mock: なし（ブラウザ）
+            expected: 入力行の `input.mdmark-table-add-value` が 4 つでラベルに `操作` が無く、`mdmark-row-add` の `detail.values` のキーが `actions` を含まない 4 つ
         callees:
           - MOD-793-1#functions[checkTableSpec]
           - MOD-793-1#functions[toTableOptions]

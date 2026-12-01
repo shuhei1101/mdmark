@@ -45,6 +45,9 @@ data_models:
       - name: verticalAlign
         type: '"top" | "middle" | undefined'
         description: 本文のセルの中身の縦の位置。省くと `middle`
+      - name: addInput
+        type: boolean | undefined
+        description: '`false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない。省くと `true`'
     refs:
       - DATA-793-1#
       - IF-793-1#
@@ -166,7 +169,7 @@ functions:
       type: TableSpecIssue | undefined
       description: 最初に見つけた誤り
     process: |-
-      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`render` は関数。先頭の列は `hidden` を `true` にしない。`hideMaxWidth` は 1 以上の整数（`Number.isInteger`）で先頭の列には指定しない、`sortable` は真偽値、`verticalAlign` は `top`・`middle`
+      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`render` は関数。先頭の列は `hidden` を `true` にしない。`hideMaxWidth` は 1 以上の整数（`Number.isInteger`）で先頭の列には指定しない、`sortable` は真偽値、`verticalAlign` は `top`・`middle`、`addInput` は真偽値
       2. `rows` が配列。要素はオブジェクトで、`key` は文字列で行のデータの中で重ならず、`values` はオブジェクトで値は文字列・有限の数値・`null`・文字列の配列。`editable` は省くか真偽値、`className` は省くか文字列、`cellClassNames` は省くか値が文字列のオブジェクト
       3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数
       3-2. `state` は `checkTableState` で確認する
@@ -244,6 +247,12 @@ functions:
         condition: '`columns[1].hideMaxWidth` が `0`・`1.5`・`"767"`、`columns[0].hideMaxWidth` が `767`、`columns[1].sortable` が `"no"`、`columns[1].verticalAlign` が `bottom` の 6 通り'
         mock: なし
         expected: '`path` が順に `columns[1].hideMaxWidth`（3 通り）・`columns[0].hideMaxWidth`・`columns[1].sortable`・`columns[1].verticalAlign`'
+      - name: test_check_table_spec_when_add_input_invalid
+        case: 異常
+        summary: '`addInput` が真偽値でない列を誤りにする'
+        condition: '`columns[1].addInput` が `"no"`'
+        mock: なし
+        expected: '`path` が `columns[1].addInput` の誤りを 1 つ返却する'
     refs:
       - IF-793-1#exceptions
   - name: toTableOptions
@@ -505,4 +514,5 @@ notes:
     | `checkTableState` | 確認・check・state | `checkTableSpec` | 既存を広げる。`checkTableSpec` の手順 3-2 から呼ぶ。`state` の確認の手順が長いため関数を分ける |
     | `checkNewRowKey`・`EMPTY_ROW_KEY_MESSAGE` | 行のキー・重なる・検査 | `checkTableSpec` の `rows[].key` の重なりの確認 | 別に新規作成する。`checkTableSpec` は指定の誤りを通知ブロックにする確認で、利用者の入力へ画面の文言を返却する検査と意味が違う |
     | `MdmarkTableColumn` の `hideMaxWidth`・`sortable`・`verticalAlign` | 隠す・hide・幅・並べ替え・sort・縦・align | `hidden`・表の部品の `noSort` | `sortable` は既存の `noSort` を使用する（`toTableOptions` で加える）。`hideMaxWidth`・`verticalAlign` は別に新規作成する。判定の理由は部品設計『表』の `notes` の「再利用と新規作成の判定」と同じ |
+    | `MdmarkTableColumn` の `addInput` | 入力行・追加・入力欄・add・input | `editable`・`hidden` | 別に新規作成する。`editable` は本文のセルの編集、`hidden` は表の列の表示で、行の追加の入力行だけから列を除く意味を持たない |
     | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |

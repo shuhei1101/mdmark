@@ -11,7 +11,7 @@ data_models:
     summary: '`dist/comments.js` が export する関数'
     properties:
       - name: attachComments
-        type: '(options: { root: HTMLElement; store: MdmarkCommentStore; docId: string; reveal?: (element: HTMLElement) => void; margin?: boolean }) => Promise<CommentsController>'
+        type: '(options: { root: HTMLElement; store: MdmarkCommentStore; docId: string; reveal?: (element: HTMLElement) => void; margin?: boolean; closeOnEvent?: boolean; onQuote?: (draft: { quote: string; prefix: string; suffix: string }) => void }) => Promise<CommentsController>'
         description: '`mountComments` と `mount` が呼ぶ'
   - name: CommentsController
     title: 付けたコメントの操作
@@ -71,9 +71,9 @@ functions:
     side_effects: '`root` の中の文字をマーカーで包み、ボタン・一覧を配置し、`document` と `window` に受け取りを付ける。`store.load`・`store.save`・`store.update`・`store.remove` を呼ぶ'
     args:
       - name: options
-        type: '{ root: HTMLElement; store: MdmarkCommentStore; docId: string; reveal?: (element: HTMLElement) => void; margin?: boolean; closeOnEvent?: boolean }'
+        type: '{ root: HTMLElement; store: MdmarkCommentStore; docId: string; reveal?: (element: HTMLElement) => void; margin?: boolean; closeOnEvent?: boolean; onQuote?: (draft: { quote: string; prefix: string; suffix: string }) => void }'
         required: true
-        description: 範囲の要素・読み込みと保存の関数・対象の ID・マーカーを囲む閉じたセクションと行の詳細を開く関数（`mount` は `openEnclosing` を指定する。`mountComments` は指定しない）・余白のマーカーを配置するか（`mount` だけが `true` を指定する。既定は `false`）・保存・修正・削除の関数の戻り値を待たずに閉じるか（コメントのカスタム要素だけが `true` を指定する。既定は `false`）
+        description: 範囲の要素・読み込みと保存の関数・対象の ID・マーカーを囲む閉じたセクションと行の詳細を開く関数（`mount` は `openEnclosing` を指定する。`mountComments` は指定しない）・余白のマーカーを配置するか（`mount` だけが `true` を指定する。既定は `false`）・保存・修正・削除の関数の戻り値を待たずに閉じるか（コメントのカスタム要素だけが `true` を指定する。既定は `false`）・ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る関数（`externalForm` のコメントのカスタム要素だけが指定する）
     returns:
       type: Promise<CommentsController>
       description: 削除する関数と、再読み込みする・マーカーへ移る関数
@@ -81,7 +81,7 @@ functions:
       1. `store.load({ docId })` を待つ。reject するか、配列でないか `isComment` でない要素があれば、`load`・`docId`・元のエラーか合わなかった値を `console.error` に出し、コメントを空にする
       2. `commentText(root)` と `locateComments` で箇所を探し、箇所ごとに文字のセクションを分けて `renderCommentMark` の構造の `mark` で包み、付いたコメントを記録する。見つからないコメントがあれば `root` の末尾に `renderCommentOrphans` を配置する。スクリーンリーダーの説明 `コメントが付いた箇所` を `document.body` に 1 つ配置する
       3. `selectionchange` を受け、選びの開始と終了が `root` の中の同じ `COMMENT_BLOCKS` に入り、`COMMENT_EXCLUDED` に入らず、文字が空白だけでないときに、`renderCommentButton` をそのブロックの直後（ブロックが `td`・`th` のときは、そのセルに最も近い `table` の直後。`table` が `root` の外でも同じ）に配置し、選んだ文字の末尾の下（収まらなければ上）に配置する。条件を削除されたらボタンを隠す（フォーカス中は隠さない）
-      4. ボタンを押すと、`renderCommentForm` の入力欄を `document.body` に配置して選んだ範囲の下に配置し、本文の欄へフォーカスを移し、`CSS.highlights` があれば範囲を `PENDING_HIGHLIGHT` に入れる
+      4. ボタンを押すと、`onQuote` があるときは入力欄を開かずにボタンを隠し、選んだ範囲の `draftFromRange` の `quote`・`prefix`・`suffix` で `onQuote` を 1 回呼ぶ（隠すまでの続けた押下では呼ばない。選択は解除しない）。無いときは、`renderCommentForm` の入力欄を `document.body` に配置して選んだ範囲の下に配置し、本文の欄へフォーカスを移し、`CSS.highlights` があれば範囲を `PENDING_HIGHLIGHT` に入れる
       5. 保存のボタンで、本文が空なら `state: empty` の通知を出す。空でなければ `state: saving` にして `store.save({ docId, comment: draftFromRange(...) })` を待つ。reject するか `isComment` でなければ `save`・`docId`・元のエラーを `console.error` に出して `state: failed` にし、本文を残す。保存できたら入力欄を閉じ、範囲をマーカーで包んでマーカーへフォーカスを移す
       6. キャンセルと Esc で入力欄を閉じる。本文があれば `window.confirm(DISCARD_MESSAGE)` で確認し、捨てないときは残す。閉じたらボタンへフォーカスを戻す。外側の押下では閉じない
       7. マーカーの押下・Enter・Space で `renderCommentBubble`（`ids`、`canEdit` は `store.update` が関数か、`canRemove` は `store.remove` が関数か）の吹き出しを開いてマーカーの `aria-expanded` を `true` にし、吹き出しへフォーカスを移す。`canEdit` か `canRemove` なら `attachCommentActions` で修正と削除の操作を付ける。閉じるボタンと Esc で閉じてマーカーへフォーカスを戻し、外側の押下でも閉じる。Esc は、`attachCommentActions` の `cancel()` が真を返却したら（入力欄か削除の確認を閉じた・待っている）吹き出しを閉じない
@@ -201,6 +201,12 @@ functions:
         condition: '`root` に表の `tbody` を指定し、セルの文字を選んでから `detach` を呼ぶ'
         mock: '`store` はメモリーで返却する'
         expected: 選んだ後は `table.nextElementSibling` がボタンで、行の子はセルだけ。`detach` の後はボタンが文書に無い
+      - name: test_attach_comments_when_quote_handler
+        case: 正常
+        summary: '`onQuote` を指定すると、ボタンで入力欄を開かずに選んだ箇所で `onQuote` を 1 回呼ぶ'
+        condition: 段落の `導入の手順` を選び、ボタンを 2 回続けて押す
+        mock: '`onQuote` は引数を記録する。`store.save` は呼ばれたかを記録する'
+        expected: '`onQuote` が `{ quote: "導入の手順", prefix, suffix }` で 1 回だけ呼ばれ、入力欄が無く、ボタンが `hidden` で、`store.save` は呼ばれない'
     refs:
       - IF-472-35#constraints[コメントの操作]
       - IF-472-35#constraints[コメントの修正と削除]
@@ -237,3 +243,8 @@ tags:
   - name: topic:ビュー
     main: true
   - name: topic:コメント
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `attachComments` の `onQuote` | quote・箇所・通知・save・close | `store.save`・`closeOnEvent` | 別に新規作成する。`store.save` は本文を含む下書きを保存してコメントを返却する契約で、入力欄を開かずに箇所だけを通知する用途と入力・出力が違う。`closeOnEvent` は開いた入力欄を閉じる時点の指定で、入力欄を開かない振る舞いを持たない |
