@@ -250,3 +250,69 @@ test("test_table_only", async () => {
   await expect(page.locator(".mdmark-view-board").count()).resolves.toBe(0);
   await expect(visibleRows(page)).resolves.toBe(2);
 });
+
+// カードの中身を差し込む場所に、ストーリーがアプリの見本の中身を入れたボードで開く（CardSlots）
+test("test_card_slots", async () => {
+  // 準備・実行
+  const page = await open("card-slots");
+  // 検証
+  const cards = await page
+    .locator(".mdmark-view-card[data-key]")
+    .evaluateAll((items) =>
+      items.map((card) => ({
+        body: card.querySelectorAll(":scope > .mdmark-view-card-body").length,
+        title: card.querySelector(".mdmark-view-card-title") !== null,
+        star: card.querySelector(".story-card-star") !== null,
+        tags: card.querySelectorAll(".story-card-tags button").length,
+      })),
+    );
+  expect(cards.length).toBeGreaterThan(0);
+  for (const card of cards) {
+    expect(card).toEqual({ body: 1, title: false, star: true, tags: 2 });
+  }
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// ボードで T2 の項目が選択中のビューで開く（BoardSelected）
+test("test_board_selected", async () => {
+  // 準備・実行
+  const page = await open("board-selected");
+  // 検証
+  await expect(
+    page
+      .locator('.mdmark-view-card[aria-current="true"]')
+      .evaluateAll((cards) =>
+        cards.map((card) => (card as HTMLElement).dataset.key),
+      ),
+  ).resolves.toEqual(["T2"]);
+  const [selected, other] = await page.evaluate(() =>
+    ['[data-key="T2"]', '[data-key="T1"]'].map((key) => {
+      const card = document.querySelector(`.mdmark-view-card${key}`);
+      return card ? getComputedStyle(card).boxShadow : "";
+    }),
+  );
+  expect(selected).not.toBe("none");
+  expect(selected).not.toBe(other);
+});
+
+// 表形式で T2 の項目が選択中のビューで開く（TableSelected）
+test("test_table_selected", async () => {
+  // 準備・実行
+  const page = await open("table-selected");
+  // 検証
+  await expect(hiddenView(page)).resolves.toEqual(["mdmark-view-board"]);
+  await expect(
+    page
+      .locator('.mdmark-view-table tr[aria-selected="true"]')
+      .evaluateAll((rows) =>
+        rows.map((row) => (row as HTMLElement).dataset.key),
+      ),
+  ).resolves.toEqual(["T2"]);
+  const [selected, other] = await page.evaluate(() =>
+    ['tr[data-key="T2"] > td', 'tr[data-key="T1"] > td'].map((selector) => {
+      const cell = document.querySelector(`.mdmark-view-table ${selector}`);
+      return cell ? getComputedStyle(cell).backgroundColor : "";
+    }),
+  );
+  expect(selected).not.toBe(other);
+});
