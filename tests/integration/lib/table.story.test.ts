@@ -2753,3 +2753,102 @@ test("test_input_cells", async () => {
     page.locator("#storybook-root tbody td input").first().inputValue(),
   ).resolves.toBe("表示");
 });
+
+/** 画面に出している最下段の見出しの文字（`hidden` と `display: none` を除く） */
+function visibleHeadTexts(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        "#storybook-root thead tr:last-child th",
+      ),
+    ]
+      .filter(
+        (head) => !head.hidden && getComputedStyle(head).display !== "none",
+      )
+      .map((head) => head.textContent?.trim() ?? ""),
+  );
+}
+
+// 狭い幅で担当と更新日の列を隠し、タイトルと状態の 2 列が幅に収まる（NarrowHidden）
+test("test_narrow_hidden", async () => {
+  // 準備・実行
+  const page = await open("narrow-hidden", { width: 390, height: 844 });
+  // 検証
+  await expect(visibleHeadTexts(page)).resolves.toEqual(["タイトル", "状態"]);
+  const shownCells = await bodyRowLocator(page).evaluateAll((rows) =>
+    rows.map(
+      (row) =>
+        [...row.children].filter(
+          (cell) => getComputedStyle(cell).display !== "none",
+        ).length,
+    ),
+  );
+  expect(shownCells).toEqual([2, 2]);
+  await expect(pageOverflows(page)).resolves.toBe(false);
+  await expect(
+    page.locator("button.mdmark-table-menu").getAttribute("aria-label"),
+  ).resolves.not.toContain("非表示");
+  await expect(
+    page.locator(".mdmark-table-menu .mdmark-table-tool-badge").isHidden(),
+  ).resolves.toBe(true);
+});
+
+// テーブル設定のパネルで、狭い幅で隠した列の目のアイコンを押せなくし、案内を別の行に出す（NarrowHiddenSettingsOpen）
+test("test_narrow_hidden_settings_open", async () => {
+  // 準備・実行
+  const page = await open("narrow-hidden-settings-open");
+  // 検証
+  const items = page.locator(".mdmark-table-settings-item");
+  await expect(
+    items.evaluateAll((list) =>
+      list.map((item) => (item as HTMLElement).dataset.column),
+    ),
+  ).resolves.toEqual(["0", "1", "2", "3"]);
+  const eyes = await page
+    .locator(".mdmark-table-settings-eye")
+    .evaluateAll((list) =>
+      list.map((eye) => ({
+        disabled: (eye as HTMLButtonElement).disabled,
+        label: eye.getAttribute("aria-label"),
+      })),
+    );
+  expect(eyes.slice(2)).toEqual([
+    { disabled: true, label: "「担当」は幅が狭いため隠れています" },
+    { disabled: true, label: "「更新日」は幅が狭いため隠れています" },
+  ]);
+  expect(eyes[1]).toEqual({ disabled: false, label: "「状態」を隠す" });
+  const note = page.locator(".mdmark-table-settings-note");
+  await expect(note.textContent()).resolves.toContain("先頭の列は隠せません");
+  const narrowNote = note.locator(".mdmark-table-settings-narrow-note");
+  await expect(narrowNote.textContent()).resolves.toBe(
+    "幅が狭いため隠れている列は、表示を切り替えられません",
+  );
+  await expect(
+    narrowNote.evaluate((el) => getComputedStyle(el).display),
+  ).resolves.toBe("block");
+});
+
+// 全ての列を上揃えにし、長いタイトルが折り返しても他の列の中身が行の上端に並ぶ（CellsTop）
+test("test_cells_top", async () => {
+  // 準備・実行
+  const page = await open("cells-top");
+  // 検証
+  const tops = await bodyRowLocator(page)
+    .nth(1)
+    .evaluate((row) =>
+      [...row.children].map((cell) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        return range.getBoundingClientRect().top;
+      }),
+    );
+  for (const value of tops.slice(1)) {
+    expect(Math.abs(value - (tops[0] ?? 0))).toBeLessThanOrEqual(1);
+  }
+  await expect(
+    page
+      .locator("#storybook-root thead th")
+      .first()
+      .evaluate((el) => el.classList.contains("mdmark-cell-top")),
+  ).resolves.toBe(false);
+});
