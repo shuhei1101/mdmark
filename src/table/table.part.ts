@@ -1514,6 +1514,13 @@ function editingValue(
     : undefined;
 }
 
+/** 上揃えの列の本文のセル（行見出しを除く）のクラス */
+function valignClasses(context: BodyContext, column: number): string[] {
+  return column >= context.rowHeader && context.valignTop.has(column)
+    ? ["mdmark-cell-top"]
+    : [];
+}
+
 /** 列が留まっているか（選んだ列のうち、留めない列を除く） */
 function isStuck(context: BodyContext, column: number): boolean {
   return context.pinned.has(column) && !context.unpinned.has(column);
@@ -1834,9 +1841,7 @@ function renderBodyCell(
       rowIndex: cell.rowIndex,
       column: index,
     }),
-    ...(index >= context.rowHeader && context.valignTop.has(index)
-      ? ["mdmark-cell-top"]
-      : []),
+    ...valignClasses(context, index),
   ]);
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";

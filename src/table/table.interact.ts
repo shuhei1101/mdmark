@@ -142,7 +142,42 @@ function contentWidthOf(element: HTMLElement): number {
   );
 }
 
-/** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。付けた直後にも判定する。`ResizeObserver` を解除する関数を返却する */
+/** 表の全てのセルに、狭い幅で隠している列かを class `is-narrow-hidden` で付ける */
+function markNarrowHiddenCells(
+  table: HTMLTableElement,
+  narrowHidden: Set<number>,
+): void {
+  for (const row of table.rows) {
+    [...row.cells].forEach((cell, index) => {
+      const column =
+        cell.dataset.col === undefined ? index : Number(cell.dataset.col);
+      cell.classList.toggle("is-narrow-hidden", narrowHidden.has(column));
+    });
+  }
+}
+
+/** テーブル設定の案内の、狭い幅で隠している列の文を、隠している列がある間だけ配置する */
+function updateNarrowHiddenNote(
+  menu: HTMLElement | null,
+  shown: boolean,
+): void {
+  menu?.querySelector(".mdmark-table-settings-narrow-note")?.remove();
+  if (shown) {
+    menu
+      ?.querySelector(".mdmark-table-settings-note")
+      ?.insertAdjacentHTML("beforeend", renderNarrowHiddenNote());
+  }
+}
+
+/** 幅を測る要素（`narrowTarget` を省くと描いた要素） */
+function narrowTargetOf(
+  narrowTarget: HTMLElement | undefined,
+  root: HTMLElement,
+): HTMLElement {
+  return narrowTarget ?? root;
+}
+
+/** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。付けた直後にも判定する。狭い幅で隠す列が無ければ何もしない。`ResizeObserver` を解除する関数を返却する */
 function attachNarrowHide(options: {
   narrowTarget: HTMLElement;
   narrowHide: Array<{ column: number; maxWidth: number }>;
@@ -150,6 +185,9 @@ function attachNarrowHide(options: {
   apply: (next: Set<number>) => void;
 }): () => void {
   const { narrowTarget, narrowHide, current, apply } = options;
+  if (narrowHide.length === 0) {
+    return () => {};
+  }
   const update = (width: number): void => {
     // 付ける前（幅 0）は判定しない
     if (width <= 0) {
@@ -1551,13 +1589,7 @@ function attachTable(
     for (const column of next) {
       narrowHidden.add(column);
     }
-    for (const row of table.rows) {
-      [...row.cells].forEach((cell, index) => {
-        const column =
-          cell.dataset.col === undefined ? index : Number(cell.dataset.col);
-        cell.classList.toggle("is-narrow-hidden", narrowHidden.has(column));
-      });
-    }
+    markNarrowHiddenCells(table, narrowHidden);
     hideColumnCells(table, {
       hiddenColumns,
       narrowHidden,
@@ -1569,13 +1601,10 @@ function attachTable(
     ) ?? []) {
       updateEyeButton(eye, hiddenColumns, narrowHidden);
     }
-    // 案内の文は、狭い幅で隠している列がある間だけ配置する
-    menu?.querySelector(".mdmark-table-settings-narrow-note")?.remove();
-    if (narrowHidden.size > 0 && features.includes("columns")) {
-      menu
-        ?.querySelector(".mdmark-table-settings-note")
-        ?.insertAdjacentHTML("beforeend", renderNarrowHiddenNote());
-    }
+    updateNarrowHiddenNote(
+      menu,
+      narrowHidden.size > 0 && features.includes("columns"),
+    );
     placeMenuSpace();
   };
   if (features.includes("columns")) {
@@ -2041,22 +2070,20 @@ function attachTable(
     onDecided: () => refreshResizeValues?.(),
   });
   cleanups.push(autoWidths.detach);
-  if (narrowHide.length > 0) {
-    cleanups.push(
-      attachNarrowHide({
-        narrowTarget,
-        narrowHide,
-        current: narrowHidden,
-        apply: (next) => {
-          applyNarrowHidden(next);
-          autoWidths.columnsChanged();
-          if (pinned.length > 0) {
-            pinColumns(pinned);
-          }
-        },
-      }),
-    );
-  }
+  cleanups.push(
+    attachNarrowHide({
+      narrowTarget,
+      narrowHide,
+      current: narrowHidden,
+      apply: (next) => {
+        applyNarrowHidden(next);
+        autoWidths.columnsChanged();
+        if (pinned.length > 0) {
+          pinColumns(pinned);
+        }
+      },
+    }),
+  );
   updatePinVisibility();
   if (pinned.length > 0) {
     pinColumns(pinned);
@@ -2226,7 +2253,7 @@ export function attachTables(
         partStates,
         followHash: followHash !== false,
         onStateChange: options.onStateChange,
-        narrowTarget: options.narrowTarget ?? root,
+        narrowTarget: narrowTargetOf(options.narrowTarget, root),
       }),
     );
   }
