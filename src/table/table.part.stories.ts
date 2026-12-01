@@ -1323,7 +1323,7 @@ export const InputCells: Story = {
     kind: "data",
     features: '["pin","resize"]',
     columns: '["見出し","読み","品詞","優先度"]',
-    rows: '[["<input type=\\"text\\" value=\\"表示\\" aria-label=\\"見出し\\">","<input type=\\"text\\" value=\\"ひょうじ\\" aria-label=\\"読み\\">","<select aria-label=\\"品詞\\"><option>名詞</option><option>動詞</option><option>固有名詞（人名）</option></select>","<input type=\\"text\\" value=\\"5\\" aria-label=\\"優先度\\">"]]',
+    rows: '[["<input type=\\"text\\" value=\\"表示\\" aria-label=\\"見出し\\">","<input type=\\"text\\" value=\\"ひょうじ\\" aria-label=\\"読み\\">","<select aria-label=\\"品詞\\" style=\\"min-height: 28px\\"><option>名詞</option><option>動詞</option><option>固有名詞（人名）</option></select>","<input type=\\"text\\" value=\\"5\\" aria-label=\\"優先度\\">"]]',
     autoWidths:
       '[{"column":0,"width":120},{"column":1,"width":120},{"column":2,"width":190},{"column":3,"width":96}]',
   },

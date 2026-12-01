@@ -302,15 +302,19 @@ export function fillCardSlots(options: {
   }
 }
 
-/** 描いたビューのカードと表形式の行の `aria-selected` を、`key` の項目だけ `true` にする（描き直さない） */
+/** 描いたビューのカードの `aria-current` と表形式の行の `aria-selected` を、`key` の項目だけ `true` にする（描き直さない） */
 export function selectViewItem(el: HTMLElement, key: string | undefined): void {
-  for (const item of el.querySelectorAll<HTMLElement>(
-    ".mdmark-view-card[data-key], .mdmark-view-table tr[data-key]",
-  )) {
-    if (key !== undefined && item.dataset.key === key) {
-      item.setAttribute("aria-selected", "true");
-    } else {
-      item.removeAttribute("aria-selected");
+  const targets: [string, string][] = [
+    [".mdmark-view-card[data-key]", "aria-current"],
+    [".mdmark-view-table tr[data-key]", "aria-selected"],
+  ];
+  for (const [selector, attribute] of targets) {
+    for (const item of el.querySelectorAll<HTMLElement>(selector)) {
+      if (key !== undefined && item.dataset.key === key) {
+        item.setAttribute(attribute, "true");
+      } else {
+        item.removeAttribute(attribute);
+      }
     }
   }
 }

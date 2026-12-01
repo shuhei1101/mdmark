@@ -139,7 +139,7 @@ function renderCard(options: {
     key === undefined
       ? ""
       : ` data-key="${escapeHtml(key)}" tabindex="${first ? 0 : -1}"`;
-  const selectedAttribute = selected ? ' aria-selected="true"' : "";
+  const selectedAttribute = selected ? ' aria-current="true"' : "";
   const content =
     cardSlots && key !== undefined
       ? `<div class="mdmark-view-card-body" data-key="${escapeHtml(key)}"></div>`
