@@ -2057,6 +2057,13 @@
       cursor: text;
     }
 
+    /* 利用側の render が返却した入力欄: セルの幅に合わせて縮む */
+    .mdmark-table td > :is(input, select, textarea) {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+    }
+
     /* 編集中のセル: 入力欄と案内を出す */
     .mdmark-table td.mdmark-cell-editing {
       padding: 4px;
