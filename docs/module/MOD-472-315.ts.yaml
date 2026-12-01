@@ -52,7 +52,7 @@ functions:
       | `rows` を指定したときの `check` の列の `th`・`td` | class `mdmark-align-center` |
       | `rows` を指定したときの `check` の列の `true`・`false` のセル | `data-value` と `renderCheckCell` の中身にする |
       | `narrowHidden` の列の見出し・本文・集計のセル | class `is-narrow-hidden`（`hidden` は付けない。表のメニューのボタンの隠した列の数と `mdmark-th-menu-space` を付ける列の決め方では、見えていない列として数えるが隠した列の数には含めない） |
-      | `valignTop` の列の本文の `td`・`th`（見出しのセル・集計の行・行の追加の入力行を除く） | class `mdmark-cell-top` |
+      | `valignTop` の列の本文の `td`（見出しのセル・集計の行・行の追加の入力行を除く） | class `mdmark-cell-top` |
 
       `highlight`・`rowColors` は、`render` では記法のコアルールがトークンに付けるため、Storybook の外観にだけ使用する。
 
