@@ -185,7 +185,7 @@ test("test_build_image_figures", () => {
   const { html } = renderDoc(markdown);
   // 検証
   expect(html).toContain(
-    '<figure class="mdmark-figure mdmark-image" data-align="center" style="--mdmark-image-width: 300px">',
+    '<figure class="mdmark-figure mdmark-image" data-align="center" data-fixed-width style="--mdmark-image-width: 300px">',
   );
   expect(html).toContain(
     '<figcaption class="mdmark-figure-caption">売上の推移</figcaption>',

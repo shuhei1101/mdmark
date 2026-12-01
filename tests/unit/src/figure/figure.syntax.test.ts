@@ -129,7 +129,7 @@ test("test_number_figures_when_image_figure", async () => {
   const tokens = parseWithRules(markdown, [readImages, numberFigures]);
   // 検証
   expect(html).toContain(
-    '<figure class="mdmark-figure mdmark-image" id="fig-arch" style="--mdmark-image-width: 300px">',
+    '<figure class="mdmark-figure mdmark-image" id="fig-arch" data-fixed-width style="--mdmark-image-width: 300px">',
   );
   expect(html).toContain("<b>図 1</b>全体");
   const gallery = tokens.find(
