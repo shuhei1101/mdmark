@@ -392,7 +392,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。要素の幅を 800px と 390px に変えられる。`mdmark-table-state` を受けて `detail` を配列に記録する
       - name: 列の定義と行のデータ
-        description: '正常系と同じ。`owner` と `updated` に `hideMaxWidth: 767` を指定する'
+        description: '正常系と同じ列の定義で、行のデータは 1・2 行目の `title` を 20 文字未満（`設計`・`長いタイトル`）にしたもの（`title` を長文の列にしない）。`owner` と `updated` に `hideMaxWidth: 767` を指定する'
         notes: 390px で 4 列の最小の幅の合計は収まらず、`title` と `state` の 2 列の最小の幅の合計は収まる
       - name: Mock
         description: 正常系と同じ
@@ -427,7 +427,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 列の定義と行のデータ
-        description: '正常系の 4 列に、`render` で行のメニューの `button` を返却する `actions`（操作。`sortable: false`）を加える'
+        description: '正常系（狭い幅で列を隠す）と同じ行のデータ（`title` を長文の列にしない）と、正常系の 4 列に、`render` で行のメニューの `button` を返却する `actions`（操作。`sortable: false`）を加える'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -482,7 +482,7 @@ flows:
       <!-- /map -->
     expected:
       - 1 つ目の要素で、2 行目の状態・担当・更新日のセルの中身の矩形の上端と、タイトルのセルの中身の矩形の上端の差が 1px 以内
-      - 2 つ目の要素で、2 行目の状態・担当・更新日のセルの中身の矩形の中心と、行の矩形の中心の差が 1px 以内
+      - 2 つ目の要素で、2 行目の状態・担当・更新日のセルの中身の矩形の中心と、そのセルの罫線を除いた内側の高さの中心の差が 1px 以内
       - 1 つ目の要素の見出しのセルの縦の位置は、2 つ目の要素の見出しのセルと同じ
       - 更新日で並べ替えた後も、1 つ目の要素の 200 文字の行の状態・担当・更新日のセルの中身が行の上端にある
     test: test_normal_when_cells_aligned_top

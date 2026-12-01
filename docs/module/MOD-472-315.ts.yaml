@@ -634,12 +634,12 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: '列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` を持つ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する'
+    summary: '列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` と `valignTop` の列の `mdmark-cell-top` を持つ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する'
     args:
       - name: options
         type: TableOptions
         required: true
-        description: '`columns`・`rows`・`columnKeys`・`rowKeys`・`pressable`・`focusRow`・`editable` を使用する'
+        description: '`columns`・`rows`・`columnKeys`・`rowKeys`・`pressable`・`focusRow`・`editable`・`valignTop` を使用する'
     returns:
       type: string
       description: '`<table tabindex="0" aria-label="表">` で始まる HTML'
