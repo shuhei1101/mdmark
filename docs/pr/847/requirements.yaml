@@ -37,4 +37,4 @@ scope_out:
     plan: none
   - item: 既存のストーリー `parts-table--columns-hidden` などを 390x844（スマホとして開く）で開くと、`openColumns` を持たないストーリーでもテーブル設定のパネルが開いた状態で描かれる
     reason: reviewer の対象外の気づき（https://github.com/shuhei1101/mdmark/pull/847#discussion_r4754402362）。この PR の変更によるものではない
-    plan: issue
+    plan: '#852'
