@@ -1070,9 +1070,7 @@ test("test_measure_columns_when_narrow_hidden", async () => {
   addStyles();
   const { measureColumns } = await loadTableWidth();
   const { root } = createRoot(
-    ["| 一 | 二 | 三 |", "| --- | --- | --- |", "| a | b | c |", ""].join(
-      "\n",
-    ),
+    ["| 一 | 二 | 三 |", "| --- | --- | --- |", "| a | b | c |", ""].join("\n"),
   );
   const { table, headCells } = tableParts(root);
   for (const row of table.rows) {

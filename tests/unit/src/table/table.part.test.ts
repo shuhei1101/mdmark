@@ -1755,7 +1755,9 @@ test("test_render_table_settings_when_narrow_hidden", async () => {
   );
   const note = plainText(outerHtml(html, "mdmark-table-settings-note"));
   expect(note).toContain("先頭の列は隠せません");
-  expect(note).toContain("幅が狭いため隠れている列は、表示を切り替えられません");
+  expect(note).toContain(
+    "幅が狭いため隠れている列は、表示を切り替えられません",
+  );
   expect(
     plainText(outerHtml(plain, "mdmark-table-settings-note")),
   ).not.toContain("幅が狭いため隠れている列");
