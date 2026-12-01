@@ -5,7 +5,9 @@ import type {
   MdmarkTableColumn,
   MdmarkTableFeatures,
   MdmarkTableRow,
+  MdmarkTableRowAddDetail,
   MdmarkTableRowClickDetail,
+  MdmarkTableState,
 } from "../../../src/index.ts";
 
 /** 表のカスタム要素のプロパティ */
@@ -610,5 +612,472 @@ test("test_error_when_data_invalid", async () => {
     await assign(element, { columns: columns(), rows: rows(), features: {} });
     expect(element.querySelector(".mdmark-notice")).toBeNull();
     expect(element.querySelector("table")).not.toBeNull();
+  }
+});
+
+/** 表の状態のイベントの detail を記録する配列を返却する */
+const recordStates = (element: HTMLElement): MdmarkTableState[] => {
+  const states: MdmarkTableState[] = [];
+  element.addEventListener("mdmark-table-state", (event) => {
+    states.push((event as CustomEvent<MdmarkTableState>).detail);
+  });
+  return states;
+};
+
+// 行ごとに編集の可否と class を指定し、並べ替えた後も同じ行とセルに付けたままにする（正常系（行ごとの指定））
+test("test_normal_when_row_options_given", async () => {
+  // 準備
+  const element = await placeTable();
+  const data = rows().map((row) => {
+    if (row.key === "R2") {
+      return { ...row, editable: false };
+    }
+    if (row.key === "R3") {
+      return { ...row, className: "is-withdrawn" };
+    }
+    if (row.key === "R4") {
+      return { ...row, cellClassNames: { owner: "is-dirty" } };
+    }
+    return row;
+  });
+  const clicks: string[] = [];
+  element.addEventListener("mdmark-row-click", (event) => {
+    clicks.push((event as CustomEvent<MdmarkTableRowClickDetail>).detail.key);
+  });
+  // 実行
+  await assign(element, {
+    columns: columns({ owner: { editable: true } }),
+    rows: data,
+    features: features(),
+  });
+  // 検証: 行とセルの class
+  const rowOf = (key: string): HTMLTableRowElement => {
+    const row = bodyRows(element).find((tr) => tr.dataset.key === key);
+    if (!row) {
+      throw new Error(`行が無い: ${key}`);
+    }
+    return row;
+  };
+  expect(rowOf("R3").classList.contains("is-withdrawn")).toBe(true);
+  expect(cellOf(element, "R4", "owner").classList.contains("is-dirty")).toBe(
+    true,
+  );
+  expect(
+    bodyRows(element).filter((row) => row.classList.contains("is-withdrawn")),
+  ).toHaveLength(1);
+  expect(element.querySelectorAll("td.is-dirty")).toHaveLength(1);
+  // 実行・検証: 編集できない行の担当のセルは押しても入力欄にならず、行の押下が届く
+  const locked = cellOf(element, "R2", "owner");
+  expect(locked.classList.contains("mdmark-cell-editable")).toBe(false);
+  locked.click();
+  expect(locked.querySelector("input")).toBeNull();
+  expect(clicks).toEqual(["R2"]);
+  rowOf("R2").focus();
+  press(rowOf("R2"), "F2");
+  expect(cellOf(element, "R2", "owner").querySelector("input")).toBeNull();
+  // 実行: 更新日で並べ替える
+  find<HTMLButtonElement>(headOf(element, "updated"), ".mdmark-sort").click();
+  // 検証
+  expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
+  expect(rowOf("R3").classList.contains("is-withdrawn")).toBe(true);
+  expect(cellOf(element, "R4", "owner").classList.contains("is-dirty")).toBe(
+    true,
+  );
+});
+
+// focusRow(key) でその行を画面に入れてフォーカスを移し、↑↓ の移動の起点にする（正常系（行へフォーカスを移す））
+test("test_normal_when_row_focused", async () => {
+  // 準備
+  const element = await placeTable();
+  element.style.height = "120px";
+  element.style.overflow = "auto";
+  await assign(element, {
+    columns: columns(),
+    rows: rows(),
+    features: features(),
+  });
+  const table = element as TableElement & { focusRow: (key: string) => void };
+  // 実行
+  table.focusRow("R5");
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  // 検証
+  const fifth = bodyRows(element).find((row) => row.dataset.key === "R5");
+  expect(document.activeElement).toBe(fifth);
+  expect(fifth?.getAttribute("tabindex")).toBe("0");
+  const box = element.getBoundingClientRect();
+  const rowBox = fifth?.getBoundingClientRect();
+  expect(rowBox?.top ?? -1).toBeGreaterThanOrEqual(box.top - 1);
+  expect(rowBox?.bottom ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(
+    box.bottom + 1,
+  );
+  // 実行・検証: ↑ で 4 行目へ移る
+  press(document.activeElement ?? element, "ArrowUp");
+  expect((document.activeElement as HTMLElement | null)?.dataset.key).toBe(
+    "R4",
+  );
+  // 実行・検証: 無いキーは例外を投げずフォーカスを動かさない
+  const focusMissing = () => table.focusRow("X");
+  expect(focusMissing).not.toThrow();
+  expect((document.activeElement as HTMLElement | null)?.dataset.key).toBe(
+    "R4",
+  );
+});
+
+// 行の追加の入力行で行のキーと値を入れ、検査の誤りを出し、確定で行のキーと値を持つ行の追加を送信する（正常系（行のキーを入力して行を追加する））
+test("test_normal_when_row_added_with_key", async () => {
+  // 準備
+  const element = await placeTable();
+  const data = rows().map((row, index) => ({ ...row, key: `T-${index + 1}` }));
+  const validateKey = (key: string): string | null =>
+    key.startsWith("T-") ? null : "T- で始めてください。";
+  await assign(element, {
+    columns: columns(),
+    rows: data,
+    features: features({ add: { keyTitle: "行のキー", validateKey } }),
+  });
+  const details: MdmarkTableRowAddDetail[] = [];
+  element.addEventListener("mdmark-row-add", (event) => {
+    details.push((event as CustomEvent<MdmarkTableRowAddDetail>).detail);
+    if (details.length === 1) {
+      event.preventDefault();
+    }
+  });
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const keyInput = () =>
+    find<HTMLInputElement>(element, ".mdmark-table-add-key");
+  const submit = async () => {
+    find<HTMLButtonElement>(element, ".mdmark-table-add-submit").click();
+    await flush();
+  };
+  const errorText = () => {
+    const id = keyInput().getAttribute("aria-describedby") ?? "";
+    return element.querySelector(`#${CSS.escape(id)}`)?.textContent ?? "";
+  };
+  // 実行: 行追加 を押す
+  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  await flush();
+  // 検証: 入力行
+  expect(details).toEqual([]);
+  expect(document.activeElement).toBe(keyInput());
+  expect(
+    [...element.querySelectorAll("label.mdmark-table-add-label")].map((label) =>
+      label.childNodes[0]?.textContent?.trim(),
+    ),
+  ).toEqual(["行のキー", "タイトル", "状態", "担当", "更新日"]);
+  expect(find(element, ".mdmark-table-add-cancel").textContent?.trim()).toBe(
+    "キャンセル",
+  );
+  // 実行・検証: 空のキー
+  await submit();
+  expect(details).toEqual([]);
+  expect(find(element, ".mdmark-table-add-error").textContent).toBe(
+    "行のキーが空のため追加できませんでした。行のキーを入力してください。",
+  );
+  // 実行・検証: 既にあるキー
+  await userEvent.fill(keyInput(), "T-3");
+  await submit();
+  expect(details).toEqual([]);
+  expect(keyInput().getAttribute("aria-invalid")).toBe("true");
+  expect(errorText()).toBe(
+    "行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。",
+  );
+  expect(keyInput().value).toBe("T-3");
+  // 実行・検証: validateKey の誤り
+  await userEvent.fill(keyInput(), "X-1");
+  await submit();
+  expect(details).toEqual([]);
+  expect(errorText()).toBe("T- で始めてください。");
+  // 実行・検証: 確定して preventDefault すると入力行が残る
+  await userEvent.fill(keyInput(), "T-6");
+  await userEvent.fill(
+    find<HTMLInputElement>(element, '.mdmark-table-add-value[data-field="0"]'),
+    "行のキーを入れる",
+  );
+  await submit();
+  expect(details).toHaveLength(1);
+  expect(details[0]?.key).toBe("T-6");
+  expect(details[0]?.values.title).toBe("行のキーを入れる");
+  expect(element.querySelector(".mdmark-table-add-input")).not.toBeNull();
+  // 実行・検証: もう一度押すと入力行が閉じる
+  await submit();
+  expect(details).toHaveLength(2);
+  expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
+  // 実行・検証: Esc で閉じてボタンへフォーカスを戻す
+  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  await flush();
+  press(keyInput(), "Escape");
+  await flush();
+  expect(details).toHaveLength(2);
+  expect(element.querySelector(".mdmark-table-add-input")).toBeNull();
+  expect(document.activeElement).toBe(
+    find(element, ".mdmark-table-add-button"),
+  );
+});
+
+// 利用者の操作で状態のイベントを送信し、保存した状態を別の要素に代入すると同じ状態で描く（正常系（表の状態を保持して戻す））
+test("test_normal_when_state_restored", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const first = await placeTable();
+  const second = (await placeTable()) as TableElement & {
+    state?: MdmarkTableState;
+  };
+  const spec = {
+    columns: columns(),
+    rows: rows(),
+    features: features({ resize: {} }),
+  };
+  await assign(first, spec);
+  await assign(second, spec);
+  const states = recordStates(first);
+  const secondStates = recordStates(second);
+  // 実行: 5 つの操作
+  find<HTMLButtonElement>(headOf(first, "updated"), ".mdmark-sort").click();
+  filterState(first, "進行中");
+  find<HTMLButtonElement>(headOf(first, "owner"), ".mdmark-pin").click();
+  openSettings(first)(3, ".mdmark-table-settings-eye").click();
+  dragResizeHandle(
+    find<HTMLElement>(headOf(first, "owner"), ":scope > .mdmark-col-resize"),
+    RESIZE_DX,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証
+  expect(states).toHaveLength(5);
+  const last = states.at(-1) as MdmarkTableState;
+  expect(Object.keys(last).sort()).toEqual(
+    ["filters", "hidden", "order", "pinned", "sort", "widths"].sort(),
+  );
+  // 実行: 2 つ目の要素に代入する
+  second.state = last;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証
+  expect(shownKeys(second)).toEqual(shownKeys(first));
+  expect(shownColumnKeys(second)).toEqual(shownColumnKeys(first));
+  expect(
+    headOf(second, "owner")
+      .querySelector(".mdmark-pin")
+      ?.getAttribute("aria-pressed"),
+  ).toBe("true");
+  expect(
+    Math.abs(
+      headOf(second, "owner").offsetWidth - headOf(first, "owner").offsetWidth,
+    ),
+  ).toBeLessThan(2);
+  expect(secondStates).toEqual([]);
+  expect(second.state).toEqual(last);
+  // 実行・検証: 無い列のキーは無視する
+  second.state = { ...last, pinned: [...(last.pinned ?? []), "gone"] };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(second.querySelector(".mdmark-notice")).toBeNull();
+  expect(second.state?.pinned ?? []).not.toContain("gone");
+});
+
+// 値が文字列の配列の列をチップで並べ、どれかを含む・全てを含むで絞り込む（正常系（配列の値の列））
+test("test_normal_when_array_values_given", async () => {
+  // 準備
+  const element = await placeTable();
+  const tags = [["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]];
+  const data = rows().map((row, index) => ({
+    ...row,
+    values: { ...row.values, tags: tags[index] ?? [] },
+  }));
+  // 実行
+  await assign(element, {
+    columns: [
+      ...columns(),
+      { key: "tags", title: "タグ", filter: { type: "select" } },
+    ],
+    rows: data,
+    features: features(),
+  });
+  // 検証: チップ
+  expect(
+    cellOf(element, "R1", "tags").querySelectorAll("span.mdmark-cell-chip"),
+  ).toHaveLength(2);
+  expect(cellOf(element, "R4", "tags").textContent).toBe("");
+  // 実行: 絞り込みを開く
+  find<HTMLButtonElement>(headOf(element, "tags"), ".mdmark-filter").click();
+  const drawer = find<HTMLElement>(
+    element,
+    ".mdmark-filter-drawer:not([hidden])",
+  );
+  const options = [
+    ...drawer.querySelectorAll<HTMLInputElement>(
+      ".mdmark-filter-options input[type=checkbox]",
+    ),
+  ];
+  // 検証: 候補
+  expect(new Set(options.map((input) => input.value))).toEqual(
+    new Set(["設計", "表", "図"]),
+  );
+  // 実行・検証: どれかを含む
+  for (const input of options) {
+    if (input.value === "設計" || input.value === "表") {
+      input.click();
+    }
+  }
+  expect(shownKeys(element).sort()).toEqual(["R1", "R2", "R3", "R5"]);
+  // 実行・検証: 全てを含む
+  const all = find<HTMLButtonElement>(
+    drawer,
+    '.mdmark-filter-match-button[data-match="all"]',
+  );
+  all.click();
+  expect(shownKeys(element).sort()).toEqual(["R1", "R5"]);
+  expect(
+    find(
+      element,
+      '.mdmark-filter-drawer:not([hidden]) .mdmark-filter-match-button[data-match="all"]',
+    ).getAttribute("aria-pressed"),
+  ).toBe("true");
+  // 実行・検証: 並べ替えは値を , でつないだ文字列の順
+  press(document.activeElement ?? element, "Escape");
+  find<HTMLButtonElement>(headOf(element, "tags"), ".mdmark-sort").click();
+  const joined = shownKeys(element).map((key) =>
+    (data.find((row) => row.key === key)?.values.tags as string[]).join(", "),
+  );
+  expect(joined).toEqual([...joined].sort((a, b) => b.localeCompare(a, "ja")));
+});
+
+/** 見出しの自動の幅（`--mdmark-auto-width`）の値の移り変わりを、見出しごとに数える */
+const watchAutoWidths = (
+  element: Element,
+): { changes: () => number; stop: () => void } => {
+  const last = new Map<Element, string>();
+  let count = 0;
+  for (const head of heads(element)) {
+    last.set(
+      head,
+      (head as HTMLElement).style.getPropertyValue("--mdmark-auto-width"),
+    );
+  }
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      const head = record.target as HTMLElement;
+      const value = head.style.getPropertyValue("--mdmark-auto-width");
+      if (last.has(head) && last.get(head) !== value) {
+        count += 1;
+      }
+      last.set(head, value);
+    }
+  });
+  observer.observe(element, {
+    attributes: true,
+    attributeFilter: ["style"],
+    subtree: true,
+  });
+  return { changes: () => count, stop: () => observer.disconnect() };
+};
+
+// 入力欄を返却する列の幅を見積もり、表がはみ出すかどうかの境目の幅でもページが応答する（正常系（入力欄の列をどの幅でも描く））
+test("test_normal_when_input_cells_rendered", async () => {
+  // 準備
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
+  const inputOf = (value: string | number | null): HTMLInputElement => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = String(value ?? "");
+    return input;
+  };
+  const inputColumns: MdmarkTableColumn[] = [
+    { key: "word", title: "見出し", render: inputOf },
+    { key: "reading", title: "読み", render: inputOf },
+    {
+      key: "part",
+      title: "品詞",
+      render: (value) => {
+        const select = document.createElement("select");
+        for (const text of ["名詞", "動詞", "固有名詞（人名）"]) {
+          const option = document.createElement("option");
+          option.textContent = text;
+          option.selected = text === value;
+          select.append(option);
+        }
+        return select;
+      },
+    },
+    { key: "priority", title: "優先度", render: inputOf },
+    {
+      key: "remove",
+      title: "削除",
+      render: () => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "削除";
+        return button;
+      },
+    },
+  ];
+  const inputRows: MdmarkTableRow[] = [
+    ["表示", "ひょうじ", "名詞"],
+    ["描く", "えがく", "動詞"],
+    ["佐藤", "さとう", "固有名詞（人名）"],
+    ["表", "ひょう", "名詞"],
+    ["図", "ず", "名詞"],
+  ].map(([word, reading, part], index) => ({
+    key: `W${index + 1}`,
+    values: { word, reading, part, priority: index + 1, remove: "" },
+  }));
+  const element = await placeTable();
+  const outside = document.createElement("button");
+  outside.type = "button";
+  outside.textContent = "ページのボタン";
+  const outsideClicks = vi.fn();
+  outside.addEventListener("click", outsideClicks);
+  document.body.append(outside);
+  placed.push(outside);
+  // 実行
+  element.style.width = "900px";
+  await assign(element, {
+    columns: inputColumns,
+    rows: inputRows,
+    features: { pin: {}, resize: {}, columns: {}, reorder: {} },
+  });
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  // 検証: 品詞の列は最も長い選択肢が収まり、入力欄はセルからはみ出さない
+  const select = find<HTMLSelectElement>(
+    cellOf(element, "W3", "part"),
+    "select",
+  );
+  expect(select.scrollWidth).toBeLessThanOrEqual(select.clientWidth + 1);
+  for (const row of inputRows) {
+    for (const key of ["word", "reading", "part", "priority"]) {
+      const cell = cellOf(element, row.key, key);
+      const control = find<HTMLElement>(cell, "input, select");
+      expect(control.getBoundingClientRect().right).toBeLessThanOrEqual(
+        cell.getBoundingClientRect().right + 1,
+      );
+    }
+  }
+  const scroller = find<HTMLElement>(element, ".mdmark-table-scroll");
+  const boundary = Math.ceil(
+    find<HTMLTableElement>(element, "table").getBoundingClientRect().width,
+  );
+  for (const width of [760, boundary, 900]) {
+    // 実行: 幅を変え、見出しをピン止めし、読みの幅を変える
+    const watch = watchAutoWidths(element);
+    const started = performance.now();
+    element.style.width = `${width}px`;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
+    dragResizeHandle(
+      find<HTMLElement>(
+        headOf(element, "reading"),
+        ":scope > .mdmark-col-resize",
+      ),
+      RESIZE_DX / 4,
+    );
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const elapsed = performance.now() - started;
+    outside.click();
+    watch.stop();
+    // 検証
+    expect(elapsed).toBeLessThan(1000);
+    expect(outsideClicks).toHaveBeenCalled();
+    if (width === boundary) {
+      expect(watch.changes()).toBeLessThan(heads(element).length * 2);
+    }
+    expect(scroller.isConnected).toBe(true);
+    find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
   }
 });
