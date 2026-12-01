@@ -564,9 +564,7 @@ test("test_render_now_when_add_input_skipped", async () => {
     details.push((event as CustomEvent).detail);
   });
   // 実行
-  element
-    .querySelector<HTMLButtonElement>(".mdmark-table-add-button")
-    ?.click();
+  element.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
   const labels = [
     ...element.querySelectorAll<HTMLInputElement>(
       ".mdmark-table-add-input input.mdmark-table-add-value",
