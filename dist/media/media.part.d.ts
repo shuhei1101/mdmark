@@ -10,6 +10,10 @@ export declare function renderMedia(options: {
     caption?: string;
     /** 幅（`300px` か `40%`） */
     width?: string;
+    /** `width` を `{width=…}` で記載したか（`data-fixed-width` を付ける。既定 `false`） */
+    fixedWidth?: boolean;
+    /** 高さの上限（画面の高さに対する `1%`〜`100%`。音声には付けない） */
+    maxHeight?: string;
     /** 再生前と印刷のときに出す画像（動画だけ） */
     poster?: string;
     /** 開いたときに再生する */

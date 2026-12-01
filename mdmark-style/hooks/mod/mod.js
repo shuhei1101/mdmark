@@ -17570,8 +17570,16 @@ function resolveLabels(labels) {
     paramCopy: typeof paramCopy === "string" && paramCopy !== "" ? paramCopy : DEFAULT_LABELS.paramCopy
   };
 }
-var MEDIA_WIDTH_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
-var resolveMediaWidth = (width) => typeof width === "string" && MEDIA_WIDTH_PATTERN.test(width) && width !== "100%" ? width : void 0;
+var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
+var DEFAULT_MEDIA_MAX_HEIGHT = "80%";
+var resolveMediaPercent = (value, fallback) => typeof value === "string" && MEDIA_PERCENT_PATTERN.test(value) && value !== fallback ? value : void 0;
+var resolveMedia = (media) => ({
+  width: resolveMediaPercent(media?.width, "100%"),
+  maxHeight: resolveMediaPercent(
+    media?.["max-height"],
+    DEFAULT_MEDIA_MAX_HEIGHT
+  )
+});
 function resolveConfig(options) {
   const { config: config2 = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
   return {
@@ -17585,7 +17593,7 @@ function resolveConfig(options) {
     mermaid: resolveMermaid(config2.mermaid),
     // 右側の目次の出し方は、fixed だけを受け、他の値は hover にする
     sideToc: { mode: config2["side-toc"]?.mode === "fixed" ? "fixed" : "hover" },
-    media: { width: resolveMediaWidth(config2.media?.width) },
+    media: resolveMedia(config2.media),
     code: resolveCode(config2.code),
     table: resolveTable(config2.table),
     // テーマ・明暗は、COLOR_THEMES・COLOR_SCHEMES にある値だけを受け、他の値は既定にする
@@ -18093,6 +18101,11 @@ var page_schema_default = {
           type: "string",
           pattern: "^(?:100|[1-9][0-9]?)%$",
           examples: ["80%"]
+        },
+        "max-height": {
+          type: "string",
+          pattern: "^(?:100|[1-9][0-9]?)%$",
+          examples: ["60%"]
         }
       },
       additionalProperties: false

@@ -5,7 +5,7 @@ export type MediaKind = "image" | "gif" | "video" | "audio";
 /** 動画と音声の拡張子（小文字） */
 export declare const MEDIA_EXTENSIONS: Readonly<Record<"video" | "audio", readonly string[]>>;
 /** `{…}` に記載できる属性の名前。`autoplay` から `modal` は動画・音声だけ、`thumbnail` は動画だけ */
-export declare const IMAGE_ATTRIBUTE_NAMES: readonly ["width", "align", "nolightbox", "autoplay", "muted", "loop", "poster", "modal", "thumbnail"];
+export declare const IMAGE_ATTRIBUTE_NAMES: readonly ["width", "max-height", "align", "nolightbox", "autoplay", "muted", "loop", "poster", "modal", "thumbnail"];
 /** `align=` に記載できる配置 */
 declare const ALIGNS: readonly ["left", "center", "right"];
 /** 画像の属性 */
@@ -14,6 +14,8 @@ export type ImageAttributes = {
     kind: MediaKind;
     /** `300px` か `40%` の構造の幅 */
     width?: string | undefined;
+    /** `1`〜`100` の `{整数}%` の高さの上限。表のセルの中の画像・音声・再生のボタンには入れない */
+    maxHeight?: string | undefined;
     /** 配置。文の中の画像には入れない */
     align?: (typeof ALIGNS)[number] | undefined;
     /** `nolightbox` を記載したら `false` */
@@ -41,6 +43,7 @@ export declare function mediaKindOf(src: string): MediaKind;
 export declare function readImageAttributes(text: string, kind: MediaKind, position: {
     inline: boolean;
     opener?: boolean;
+    cell?: boolean;
 }): ImageAttributes;
 /** 画像のトークンの属性。`readImages` が `meta.mdmarkImage` に配置する */
 export declare function imageAttributesOf(token: Token): ImageAttributes | undefined;
@@ -54,11 +57,11 @@ export declare function blockStartOf(tokens: Token[], index: number): number;
 export declare function altOf(image: Token): string;
 /** テーマごとの画像のフラグメントから出す配色を返却する */
 export declare function onlyOf(src: string): "dark" | "light" | undefined;
-/** 画像のトークンから部品『画像の図』の HTML を作る（`opener: false`） */
+/** 画像のトークンから部品『画像の図』の HTML を作る（`opener: false`）。本文の画像は `state` を指定して高さの上限と記載した幅の印を付ける（ギャラリーの画像には指定しない） */
 export declare function imageFigureHtml(image: Token, extra?: {
     id?: string;
     label?: string;
-}): string;
+}, state?: StateCore): string;
 /** `images` がオンなら画像 1 つだけの段落を画像の図にし、`media` がオンなら動画と音声を再生バー付きの図にする（文の中のものは段落の後ろに配置する） */
 export declare function buildImageFigures(state: StateCore): void;
 export {};

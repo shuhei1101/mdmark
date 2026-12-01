@@ -15152,8 +15152,8 @@ var mdmark_config_schema_default = {
       }
     },
     media: {
-      title: "\u52D5\u753B\u306E\u8A2D\u5B9A",
-      description: "`{width=\u2026}` \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u518D\u751F\u30D0\u30FC\u3092\u6301\u3064\u52D5\u753B\u306E\u63CF\u304D\u65B9\u3002",
+      title: "\u52D5\u753B\u3068\u753B\u50CF\u306E\u8A2D\u5B9A",
+      description: "`{width=\u2026}`\u30FB`{max-height=\u2026}` \u3092\u8A18\u8F09\u3057\u3066\u3044\u306A\u3044\u518D\u751F\u30D0\u30FC\u3092\u6301\u3064\u52D5\u753B\u3068\u672C\u6587\u306E\u753B\u50CF\u306E\u63CF\u304D\u65B9\u3002",
       type: "object",
       properties: {
         width: {
@@ -15162,6 +15162,13 @@ var mdmark_config_schema_default = {
           type: "string",
           pattern: "^(?:100|[1-9][0-9]?)%$",
           default: "100%"
+        },
+        "max-height": {
+          title: "\u52D5\u753B\u3068\u753B\u50CF\u306E\u9AD8\u3055\u306E\u4E0A\u9650",
+          description: "\u753B\u9762\u306E\u9AD8\u3055\u306B\u5BFE\u3059\u308B %\u3002\u6587\u66F8\u306E\u5148\u982D\u306E page \u306E\u30DE\u30FC\u30AB\u30FC\u306E `media.max-height` \u304C\u305D\u306E\u6587\u66F8\u3060\u3051\u4E0A\u66F8\u304D\u3057\u3001\u52D5\u753B\u3068\u753B\u50CF\u3054\u3068\u306E `{max-height=\u2026}` \u306F\u3069\u3061\u3089\u3088\u308A\u3082\u512A\u5148\u3059\u308B\u3002\u97F3\u58F0\u30FB\u8868\u306E\u30BB\u30EB\u306E\u4E2D\u30FB\u30AE\u30E3\u30E9\u30EA\u30FC\u306E\u753B\u50CF\u30FB\u518D\u751F\u306E\u30DC\u30BF\u30F3\u3068\u3001\u5370\u5237\u306B\u306F\u9069\u7528\u3057\u306A\u3044\u3002`mount`\u30FB`render` \u306F\u4ED6\u306E\u5024\u3092\u7121\u8996\u3057\u3066 `80%` \u306B\u3057\u3001CLI \u306F\u4ED6\u306E\u5024\u3092\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u8AA4\u308A\u306B\u3059\u308B\u3002",
+          type: "string",
+          pattern: "^(?:100|[1-9][0-9]?)%$",
+          default: "80%"
         }
       }
     },
@@ -15943,7 +15950,7 @@ var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
 
 // src/config.ts
 var MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
-var MEDIA_WIDTH_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
+var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
 
 // src/config-files.ts
 function isRecord(value) {
@@ -16268,15 +16275,21 @@ function isValidMedia(value, file, issues) {
     );
     return false;
   }
-  if (value.width !== void 0 && !(typeof value.width === "string" && MEDIA_WIDTH_PATTERN.test(value.width))) {
-    issues.push(
-      schemaIssue(
-        file,
-        "media.width",
-        "`media.width` \u306F `1%`\u301C`100%` \u306E\u6574\u6570\u306E %\uFF08\u4F8B `50%`\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
+  for (const [key, example] of [
+    ["width", "50%"],
+    ["max-height", "60%"]
+  ]) {
+    const given = value[key];
+    if (given !== void 0 && !(typeof given === "string" && MEDIA_PERCENT_PATTERN.test(given))) {
+      issues.push(
+        schemaIssue(
+          file,
+          `media.${key}`,
+          `\`media.${key}\` \u306F \`1%\`\u301C\`100%\` \u306E\u6574\u6570\u306E %\uFF08\u4F8B \`${example}\`\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        )
+      );
+      return false;
+    }
   }
   return true;
 }
@@ -41145,7 +41158,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.15.0+develop.bf15639"),
+    version: localVersionOf("v0.15.0+develop.572e9c6"),
     run: runExternal,
     stdout: (line) => console.log(line),
     stderr: (line) => console.error(line)

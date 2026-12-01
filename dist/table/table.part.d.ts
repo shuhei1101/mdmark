@@ -84,8 +84,6 @@ export type TableOptions = {
     openColumns?: boolean;
     /** 表のメニューを開いているか */
     openMenu?: boolean;
-    /** テーブル設定の一覧で列の移動のメニューを開いている列（元の列の位置） */
-    moveMenu?: number;
     /** 集計する列（`data-total`） */
     totals?: TableTotal[];
     /** コピーのボタンの状態（既定 `idle`） */
@@ -368,8 +366,6 @@ export type TableMenuOptions = {
         target: number;
         side: "before" | "after";
     };
-    /** 列の移動のメニューを開いている列 */
-    moveMenu?: number;
     /** コピーの結果（既定 `idle`） */
     copyState?: CopyState;
     /** 集計する計算 */
@@ -432,8 +428,6 @@ export type TableSettingsOptions = {
         target: number;
         side: "before" | "after";
     };
-    /** 列の移動のメニューを開いている列（元の列の位置） */
-    moveMenu?: number | undefined;
     /** 狭い幅で隠している列の位置 */
     narrowHidden?: number[] | undefined;
 };
@@ -443,22 +437,7 @@ export declare const NARROW_HIDDEN_NOTE = "\u5E45\u304C\u72ED\u3044\u305F\u3081\
 export declare const narrowHiddenEyeLabel: (name: string) => string;
 /** テーブル設定の案内の、狭い幅で隠している列の文 */
 export declare const renderNarrowHiddenNote: () => string;
-/** 今の列の順で、列 `column` を `side` の向きの隣の列と入れ替えられるか（同じまとまりの隣の列があるか） */
-export declare function canMoveColumnTo(options: {
-    order: number[];
-    groups: Array<string | undefined>;
-    pinned: number;
-    column: number;
-    side: "before" | "after";
-}): boolean;
-/** 列の移動のメニュー（`前へ移す`・`後ろへ移す`）の HTML を返却する。`column` が無ければ `hidden` を付ける */
-export declare function renderMoveMenu(options: {
-    id: string;
-    name: string | undefined;
-    before: boolean;
-    after: boolean;
-}): string;
-/** テーブル設定のパネル（タイトル・列名の一覧・列の移動のメニュー・案内）の HTML を返却する。`hidden` は付けない */
+/** テーブル設定のパネル（タイトル・列名の一覧・案内）の HTML を返却する。`hidden` は付けない */
 export declare function renderTableSettings(options: TableSettingsOptions): string;
 /** 階層の表のキーのセルの中身（深さの数の縦線・末尾の名前・配列の `[]`・必須の *）の HTML を返却する */
 export declare function renderTreeKeyCell(options: {

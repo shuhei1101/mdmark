@@ -25,6 +25,7 @@ export type MdmarkConfig = {
     /** 動画の設定。`width` は `{width=…}` を記載していない動画の幅の既定（`1%` 〜 `100%`）。知らない値も受けて `resolveConfig` が落とすため、型は `string` */
     media?: {
         width?: string;
+        "max-height"?: string;
     };
     /** コードブロックとファイルツリーの設定。`wrap` はマーカーの無いブロックを描いた直後に折り返すか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown` */
     code?: {
@@ -86,8 +87,10 @@ export type PageSettings = {
     theme?: ColorTheme;
     /** `toc=` の値 */
     toc?: SideTocMode;
-    /** `media.width` の値（`MEDIA_WIDTH_PATTERN` に合うもの） */
+    /** `media.width` の値（`MEDIA_PERCENT_PATTERN` に合うもの） */
     mediaWidth?: string;
+    /** `media.max-height` の値（`MEDIA_PERCENT_PATTERN` に合うもの） */
+    mediaMaxHeight?: string;
 };
 /** 対応表の行: マーカー 1 つのモジュールの URL と、図のマーカーか */
 export type LibraryEntry = {
@@ -115,9 +118,10 @@ export type ResolvedConfig = {
     sideToc: {
         mode: SideTocMode;
     };
-    /** 設定の `media.width` が `MEDIA_WIDTH_PATTERN` に合い `100%` でなければその値、それ以外は `undefined` */
+    /** `width` は設定の `media.width` が `MEDIA_PERCENT_PATTERN` に合い `100%` でなければその値、`maxHeight` は設定の `media.max-height` が `MEDIA_PERCENT_PATTERN` に合い `DEFAULT_MEDIA_MAX_HEIGHT` でなければその値。それ以外は `undefined` */
     media: {
         width: string | undefined;
+        maxHeight: string | undefined;
     };
     /** `wrap` は設定の `code.wrap` が `true` のときだけ `true`、それ以外は `false` */
     code: {
@@ -176,8 +180,10 @@ export declare const MERMAID_THEMES: readonly MermaidTheme[];
 export declare const DEFAULT_LIBRARIES: Record<string, LibraryEntry>;
 /** マーカーの名前と設定の `libraries` のキーが合うべき書式 */
 export declare const MARK_NAME_PATTERN: RegExp;
-/** 設定とページの設定の `media.width` が合うべき書式（`1%` 〜 `100%` の整数の %） */
-export declare const MEDIA_WIDTH_PATTERN: RegExp;
+/** 設定とページの設定の `media.width`・`media.max-height` が合うべき書式（`1%` 〜 `100%` の整数の %） */
+export declare const MEDIA_PERCENT_PATTERN: RegExp;
+/** 設定の `media.max-height` の既定。この値のときは描いた HTML に配置せず、CSS の既定 `80dvh` に任せる */
+export declare const DEFAULT_MEDIA_MAX_HEIGHT = "80%";
 /** 利用側の設定に既定を当て、型の合わない値を落とした設定を返却する */
 export declare function resolveConfig(options: {
     /** 利用側の設定 */

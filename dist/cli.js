@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.bf15639";
+  return "v0.15.0+develop.572e9c6";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -67100,8 +67100,16 @@ function resolveLabels(labels) {
     paramCopy: typeof paramCopy === "string" && paramCopy !== "" ? paramCopy : DEFAULT_LABELS.paramCopy
   };
 }
-var MEDIA_WIDTH_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
-var resolveMediaWidth = (width) => typeof width === "string" && MEDIA_WIDTH_PATTERN.test(width) && width !== "100%" ? width : void 0;
+var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
+var DEFAULT_MEDIA_MAX_HEIGHT = "80%";
+var resolveMediaPercent = (value, fallback) => typeof value === "string" && MEDIA_PERCENT_PATTERN.test(value) && value !== fallback ? value : void 0;
+var resolveMedia = (media) => ({
+  width: resolveMediaPercent(media?.width, "100%"),
+  maxHeight: resolveMediaPercent(
+    media?.["max-height"],
+    DEFAULT_MEDIA_MAX_HEIGHT
+  )
+});
 function resolveConfig(options) {
   const { config: config3 = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
   return {
@@ -67115,7 +67123,7 @@ function resolveConfig(options) {
     mermaid: resolveMermaid(config3.mermaid),
     // 右側の目次の出し方は、fixed だけを受け、他の値は hover にする
     sideToc: { mode: config3["side-toc"]?.mode === "fixed" ? "fixed" : "hover" },
-    media: { width: resolveMediaWidth(config3.media?.width) },
+    media: resolveMedia(config3.media),
     code: resolveCode(config3.code),
     table: resolveTable(config3.table),
     // テーマ・明暗は、COLOR_THEMES・COLOR_SCHEMES にある値だけを受け、他の値は既定にする
@@ -67512,15 +67520,21 @@ function isValidMedia(value, file, issues) {
     );
     return false;
   }
-  if (value.width !== void 0 && !(typeof value.width === "string" && MEDIA_WIDTH_PATTERN.test(value.width))) {
-    issues.push(
-      schemaIssue(
-        file,
-        "media.width",
-        "`media.width` \u306F `1%`\u301C`100%` \u306E\u6574\u6570\u306E %\uFF08\u4F8B `50%`\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
+  for (const [key, example] of [
+    ["width", "50%"],
+    ["max-height", "60%"]
+  ]) {
+    const given = value[key];
+    if (given !== void 0 && !(typeof given === "string" && MEDIA_PERCENT_PATTERN.test(given))) {
+      issues.push(
+        schemaIssue(
+          file,
+          `media.${key}`,
+          `\`media.${key}\` \u306F \`1%\`\u301C\`100%\` \u306E\u6574\u6570\u306E %\uFF08\u4F8B \`${example}\`\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        )
+      );
+      return false;
+    }
   }
   return true;
 }
@@ -73925,6 +73939,11 @@ var page_schema_default = {
           type: "string",
           pattern: "^(?:100|[1-9][0-9]?)%$",
           examples: ["80%"]
+        },
+        "max-height": {
+          type: "string",
+          pattern: "^(?:100|[1-9][0-9]?)%$",
+          examples: ["60%"]
         }
       },
       additionalProperties: false
@@ -74731,6 +74750,9 @@ var readPageSettings = (options) => {
     const media = option.media;
     if (typeof media?.width === "string") {
       settings.mediaWidth = media.width;
+    }
+    if (typeof media?.["max-height"] === "string") {
+      settings.mediaMaxHeight = media["max-height"];
     }
   }
   return settings;
@@ -78035,7 +78057,6 @@ function renderSettingsPanel(options) {
     groupLabels: options.groupLabels,
     pinned: options.pinned ?? 0,
     dragging: options.dragging,
-    moveMenu: options.moveMenu,
     narrowHidden: options.narrowHidden
   }).replace(/^<div /, `<div${open2 ? "" : " hidden"} `);
 }
@@ -78059,24 +78080,6 @@ function placeKey(options) {
 var NARROW_HIDDEN_NOTE = "\u5E45\u304C\u72ED\u3044\u305F\u3081\u96A0\u308C\u3066\u3044\u308B\u5217\u306F\u3001\u8868\u793A\u3092\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u305B\u3093";
 var narrowHiddenEyeLabel = (name) => `\u300C${name}\u300D\u306F\u5E45\u304C\u72ED\u3044\u305F\u3081\u96A0\u308C\u3066\u3044\u307E\u3059`;
 var renderNarrowHiddenNote = () => `<span class="mdmark-table-settings-narrow-note">${NARROW_HIDDEN_NOTE}</span>`;
-function moveMenuId(id) {
-  return `${id}-move`;
-}
-function canMoveColumnTo(options) {
-  const { order, groups, pinned, column, side } = options;
-  const index = order.indexOf(column);
-  const neighbor = order[side === "before" ? index - 1 : index + 1];
-  if (index === -1 || neighbor === void 0) {
-    return false;
-  }
-  return placeKey({ column, groups, pinned }) === placeKey({ column: neighbor, groups, pinned });
-}
-function renderMoveMenu(options) {
-  const { id, name, before, after } = options;
-  const open2 = name !== void 0;
-  const label = open2 ? `\u300C${escapeHtml2(name)}\u300D\u306E\u5217\u306E\u79FB\u52D5` : "\u5217\u306E\u79FB\u52D5";
-  return `<div class="mdmark-table-move-menu" id="${escapeHtml2(moveMenuId(id))}" role="group" aria-label="${label}"${open2 ? "" : " hidden"}><button type="button" data-move="before"${before ? "" : " disabled"}>${iconSvg("chevron-up")}\u524D\u3078\u79FB\u3059</button><button type="button" data-move="after"${after ? "" : " disabled"}>${iconSvg("chevron-down")}\u5F8C\u308D\u3078\u79FB\u3059</button></div>`;
-}
 function renderTableSettings(options) {
   const { id } = options;
   const showing = options.features.includes("columns");
@@ -78085,11 +78088,11 @@ function renderTableSettings(options) {
   const context = { options, noteId, showing, reordering };
   const items = renderSettingsItems(context);
   const note = [
-    reordering ? "\u3064\u307E\u307F\u3092\u30C9\u30E9\u30C3\u30B0\u3059\u308B\u304B\u3001\u3064\u307E\u307F\u3092\u62BC\u3057\u3066\u958B\u304F\u30E1\u30CB\u30E5\u30FC\u30FB\u2191\u30FB\u2193 \u30AD\u30FC\u3067\u4E26\u3079\u66FF\u3048\u307E\u3059\u3002" : "",
+    reordering ? "\u3064\u307E\u307F\u3092\u30C9\u30E9\u30C3\u30B0\u3059\u308B\u304B\u3001\u2191\u30FB\u2193 \u30AD\u30FC\u3067\u4E26\u3079\u66FF\u3048\u307E\u3059\u3002" : "",
     showing ? "\u5148\u982D\u306E\u5217\u306F\u96A0\u305B\u307E\u305B\u3093" : "",
     showing && (options.narrowHidden ?? []).length > 0 ? renderNarrowHiddenNote() : ""
   ].join("");
-  return `<div class="mdmark-table-settings" id="${escapeHtml2(menuId(id))}" role="dialog" aria-label="\u30C6\u30FC\u30D6\u30EB\u8A2D\u5B9A"><p class="mdmark-table-settings-title">${showing ? "\u8868\u793A\u3068\u4E26\u3073\u9806" : "\u4E26\u3073\u9806"}</p><ul class="mdmark-table-settings-list">${items}</ul>${renderClosedMoveMenu(context)}<p class="mdmark-table-settings-note" id="${escapeHtml2(noteId)}">${note}</p></div>`;
+  return `<div class="mdmark-table-settings" id="${escapeHtml2(menuId(id))}" role="dialog" aria-label="\u30C6\u30FC\u30D6\u30EB\u8A2D\u5B9A"><p class="mdmark-table-settings-title">${showing ? "\u8868\u793A\u3068\u4E26\u3073\u9806" : "\u4E26\u3073\u9806"}</p><ul class="mdmark-table-settings-list">${items}</ul><p class="mdmark-table-settings-note" id="${escapeHtml2(noteId)}">${note}</p></div>`;
 }
 function renderSettingsItems(context) {
   const { order, groups, pinned } = context.options;
@@ -78111,29 +78114,9 @@ function renderSettingsItems(context) {
     previous = key;
     const movable = (counts.get(key) ?? 0) > 1;
     const item = renderSettingsItem(context, { column, key, movable });
-    items.push(
-      context.reordering && context.options.moveMenu === column ? item.replace(
-        /<\/li>$/,
-        `${renderOpenMoveMenu(context.options, column)}</li>`
-      ) : item
-    );
+    items.push(item);
   }
   return items.join("");
-}
-function renderClosedMoveMenu(context) {
-  const { moveMenu, order, id } = context.options;
-  const open2 = moveMenu !== void 0 && order.includes(moveMenu);
-  return context.reordering && !open2 ? renderMoveMenu({ id, name: void 0, before: false, after: false }) : "";
-}
-function renderOpenMoveMenu(options, column) {
-  const { order, groups, pinned } = options;
-  const can = (side) => canMoveColumnTo({ order, groups, pinned, column, side });
-  return renderMoveMenu({
-    id: options.id,
-    name: options.columns[column] ?? "",
-    before: can("before"),
-    after: can("after")
-  });
 }
 function settingsGroupHeading(key, groupLabels) {
   if (key === "pinned") {
@@ -78149,7 +78132,7 @@ function renderSettingsItem(context, item) {
   const { column, key, movable } = item;
   const name = options.columns[column] ?? "";
   const draggingClass = settingsDraggingClass(options.dragging, column);
-  const grip = reordering ? `<button class="mdmark-table-settings-grip" type="button" aria-label="\u300C${escapeHtml2(name)}\u300D\u306E\u5217\u3092\u4E26\u3079\u66FF\u3048\u308B" aria-describedby="${escapeHtml2(noteId)}" aria-expanded="${options.moveMenu === column}" aria-controls="${escapeHtml2(moveMenuId(options.id))}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>` : "";
+  const grip = reordering ? `<button class="mdmark-table-settings-grip" type="button" aria-label="\u300C${escapeHtml2(name)}\u300D\u306E\u5217\u3092\u4E26\u3079\u66FF\u3048\u308B" aria-describedby="${escapeHtml2(noteId)}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>` : "";
   const isHidden = options.hidden.includes(column);
   const narrow = (options.narrowHidden ?? []).includes(column);
   const eye = !showing ? "" : narrow ? `<button class="mdmark-table-settings-eye" type="button" aria-label="${escapeHtml2(narrowHiddenEyeLabel(name))}" disabled>${iconSvg("eye-off")}</button>` : `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${isHidden}" aria-label="\u300C${escapeHtml2(name)}\u300D\u3092${isHidden ? "\u8868\u793A" : "\u96A0\u3059"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`;
@@ -78690,7 +78673,6 @@ function tableMenuOptionsOf(context, shown) {
     ...headGroupOptions(options),
     pinned: throughPinnedOf(options),
     dragging: options.dragging,
-    moveMenu: options.moveMenu,
     openMenu: options.openMenu ?? false,
     raw: options.rawCsv !== void 0
   };
@@ -80653,13 +80635,25 @@ function renderImageOpener(options) {
   const iconHtml = icon ? `<span class="mdmark-image-open-icon" aria-hidden="true">${iconSvg("maximize-2")}</span>` : "";
   return `<button class="mdmark-image-open" type="button" aria-label="\u753B\u50CF\u3092\u62E1\u5927: ${escapeHtml2(alt)}">${img}${iconHtml}</button>`;
 }
+function figureSizeAttributes(options) {
+  const { width, fixedWidth, maxHeight } = options;
+  const declarations = [
+    ...width === void 0 ? [] : [`--mdmark-image-width: ${escapeHtml2(width)}`],
+    ...maxHeight === void 0 ? [] : [
+      `--mdmark-media-max-height: ${escapeHtml2(maxHeight.replace(/%$/, "dvh"))}`
+    ]
+  ];
+  const fixed = fixedWidth ? " data-fixed-width" : "";
+  const style = declarations.length === 0 ? "" : ` style="${declarations.join("; ")}"`;
+  return `${fixed}${style}`;
+}
 function figureAttributes(options) {
-  const { only, id, align, width } = options;
+  const { only, id, align, width, fixedWidth, maxHeight } = options;
   const className = `mdmark-figure mdmark-image${only ? ` mdmark-only-${only}` : ""}`;
   const idAttribute = id === void 0 ? "" : ` id="${escapeHtml2(id)}"`;
   const alignAttribute = align === void 0 ? "" : ` data-align="${align}"`;
-  const style = width === void 0 ? "" : ` style="--mdmark-image-width: ${escapeHtml2(width)}"`;
-  return `class="${className}"${idAttribute}${alignAttribute}${style}`;
+  const size = figureSizeAttributes({ width, fixedWidth, maxHeight });
+  return `class="${className}"${idAttribute}${alignAttribute}${size}`;
 }
 function renderFigcaption(options) {
   const { label, caption } = options;
@@ -80673,6 +80667,8 @@ function renderImageFigure(options) {
     alt,
     caption,
     width,
+    fixedWidth = false,
+    maxHeight,
     align,
     lightbox = true,
     only,
@@ -80681,7 +80677,14 @@ function renderImageFigure(options) {
     opener = true,
     gif = false
   } = options;
-  const attributes = figureAttributes({ only, id, align, width });
+  const attributes = figureAttributes({
+    only,
+    id,
+    align,
+    width,
+    fixedWidth,
+    maxHeight
+  });
   const flags = `${lightbox ? "" : " data-nolightbox"}${gif ? " data-gif" : ""}`;
   const img = `<img src="${escapeHtml2(src)}" alt="${escapeHtml2(alt)}"${flags}>`;
   const body = opener && lightbox ? renderImageOpener({ alt, img, icon: !gif }) : img;
@@ -80710,6 +80713,8 @@ function renderMedia(options) {
     alt,
     caption,
     width,
+    fixedWidth = false,
+    maxHeight,
     poster,
     autoplay = false,
     muted = false,
@@ -80722,8 +80727,12 @@ function renderMedia(options) {
   const player = `<${kind} src="${escapeHtml2(src)}"${flags} preload="metadata" aria-label="${escapeHtml2(alt)}"${posterAttribute}></${kind}>`;
   const print = posterUrl === "" ? "" : `<img class="mdmark-media-print" src="${posterUrl}" alt="">`;
   const figcaption = renderMediaCaption(caption);
-  const style = width === void 0 ? "" : ` style="--mdmark-image-width: ${escapeHtml2(width)}"`;
-  return `<figure class="mdmark-figure mdmark-media"${style}>${player}${print}${figcaption}</figure>`;
+  const size = figureSizeAttributes({
+    width,
+    fixedWidth,
+    maxHeight: video ? maxHeight : void 0
+  });
+  return `<figure class="mdmark-figure mdmark-media"${size}>${player}${print}${figcaption}</figure>`;
 }
 function fileNameOf(src) {
   const path = src.split(/[?#]/)[0] ?? "";
@@ -80789,6 +80798,7 @@ var MEDIA_EXTENSIONS = {
 };
 var IMAGE_ATTRIBUTE_NAMES = [
   "width",
+  "max-height",
   "align",
   "nolightbox",
   "autoplay",
@@ -80860,6 +80870,33 @@ var readWidthAttribute = (attributes, attribute) => {
   attributes.width = width;
   return void 0;
 };
+var readMaxHeightAttribute = (attributes, attribute) => {
+  if (attribute.value === void 0) {
+    return unusable(attribute);
+  }
+  if (attribute.opener) {
+    return openerOnly(attribute);
+  }
+  if (attribute.kind === "audio") {
+    return { label: attribute.part, message: "\u97F3\u58F0\u306B\u306F\u8A18\u8F09\u3067\u304D\u306A\u3044\u5C5E\u6027\u3067\u3059\u3002" };
+  }
+  if (attribute.cell) {
+    return {
+      label: attribute.part,
+      message: "\u8868\u306E\u30BB\u30EB\u306E\u4E2D\u306E\u753B\u50CF\u306B\u306F\u8A18\u8F09\u3067\u304D\u306A\u3044\u5C5E\u6027\u3067\u3059\u3002"
+    };
+  }
+  const percent = /^(\d+)%$/.exec(attribute.value);
+  const amount = Number(percent?.[1]);
+  if (!percent || amount < 1 || amount > MAX_WIDTH_PERCENT) {
+    return {
+      label: attribute.part,
+      message: `\u9AD8\u3055\u306E\u4E0A\u9650\u306F\u753B\u9762\u306E\u9AD8\u3055\u306B\u5BFE\u3059\u308B \`1%\`\u301C\`${MAX_WIDTH_PERCENT}%\` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    };
+  }
+  attributes.maxHeight = `${amount}%`;
+  return void 0;
+};
 var readAlignAttribute = (attributes, attribute) => {
   const { name, value, inline: inline2, part } = attribute;
   if (attribute.opener) {
@@ -80890,6 +80927,7 @@ var readFlagAttribute = (attributes, attribute) => {
 };
 var ATTRIBUTE_READERS = {
   width: readWidthAttribute,
+  "max-height": readMaxHeightAttribute,
   align: readAlignAttribute,
   nolightbox: (attributes, attribute) => {
     if (attribute.part !== "nolightbox") {
@@ -80947,7 +80985,7 @@ function opensOf(parts, media) {
   return opener || parts.includes("modal") || kind === "video" && poster && parts.includes("thumbnail");
 }
 function readImageAttributes(text2, kind, position) {
-  const { inline: inline2, opener = false } = position;
+  const { inline: inline2, opener = false, cell = false } = position;
   const attributes = {
     kind,
     lightbox: true,
@@ -80969,7 +81007,8 @@ function readImageAttributes(text2, kind, position) {
       value: equals < 0 ? void 0 : part.slice(equals + 1),
       kind,
       inline: inline2,
-      opener: attributes.opener
+      opener: attributes.opener,
+      cell
     });
     if (unreadable8) {
       attributes.items.push(unreadable8);
@@ -81023,17 +81062,26 @@ function readImage(state, image2) {
   const media = kind === "video" || kind === "audio";
   const attributes = readImageAttributes(text2, kind, {
     inline: inline2,
-    opener: cell && media
+    opener: cell && media,
+    cell: cell && !media
   });
   child.meta = { ...child.meta ?? {}, mdmarkImage: attributes };
+  markImageToken(state, {
+    child,
+    kind,
+    width: inline2 ? attributes.width : void 0
+  });
+  return attributes.items;
+}
+function markImageToken(state, image2) {
+  const { child, kind, width } = image2;
   if (kind === "gif") {
     child.attrSet("data-gif", "");
   }
-  if (inline2 && attributes.width !== void 0) {
-    child.attrSet("style", `--mdmark-image-width: ${attributes.width}`);
+  if (width !== void 0) {
+    child.attrSet("style", `--mdmark-image-width: ${width}`);
     child.attrSet("data-mdmark-own", envOf(state).nonce);
   }
-  return attributes.items;
 }
 function readImages(state) {
   const images = featureOn(state, "images");
@@ -81111,7 +81159,15 @@ var figureAttributesOf = (attributes) => ({
   ...attributes?.align === void 0 ? {} : { align: attributes.align },
   lightbox: attributes?.lightbox ?? true
 });
-function imageFigureHtml(image2, extra = {}) {
+var bodySizeOf = (state, attributes) => {
+  const env = envOf(state);
+  const maxHeight = attributes?.maxHeight ?? env.page?.mediaMaxHeight ?? env.mediaMaxHeight;
+  return {
+    ...attributes?.width === void 0 ? {} : { fixedWidth: true },
+    ...maxHeight === void 0 || maxHeight === DEFAULT_MEDIA_MAX_HEIGHT ? {} : { maxHeight }
+  };
+};
+function imageFigureHtml(image2, extra = {}, state) {
   const src = String(image2.attrGet("src") ?? "");
   const attributes = imageAttributesOf(image2);
   const only = onlyOf(src);
@@ -81120,6 +81176,7 @@ function imageFigureHtml(image2, extra = {}) {
     alt: altOf(image2),
     ...captionOf(image2),
     ...figureAttributesOf(attributes),
+    ...state === void 0 ? {} : bodySizeOf(state, attributes),
     ...only === void 0 ? {} : { only },
     ...extra,
     opener: false,
@@ -81137,7 +81194,8 @@ var playbackOf = (attributes) => ({
   loop: attributes?.loop ?? false
 });
 function mediaHtml(state, image2, kind) {
-  const attributes = mediaAttributesOf(imageAttributesOf(image2));
+  const own2 = imageAttributesOf(image2);
+  const attributes = mediaAttributesOf(own2);
   const env = envOf(state);
   const defaultWidth = kind === "video" && attributes.width === void 0 ? env.page?.mediaWidth ?? env.mediaWidth : void 0;
   return renderMedia({
@@ -81146,7 +81204,8 @@ function mediaHtml(state, image2, kind) {
     alt: altOf(image2),
     ...captionOf(image2),
     ...attributes,
-    ...defaultWidth === void 0 || defaultWidth === "100%" ? {} : { width: defaultWidth }
+    ...defaultWidth === void 0 || defaultWidth === "100%" ? {} : { width: defaultWidth },
+    ...kind === "video" ? bodySizeOf(state, own2) : {}
   });
 }
 function mediaOpenerHtml(image2, options) {
@@ -81184,7 +81243,7 @@ function soleFigure(state, paragraph2) {
     const html = opensModal(sole) ? mediaOpenerHtml(sole, { kind: soleMedia, inline: false }) : mediaHtml(state, sole, soleMedia);
     return ownBlock(state, html, token);
   }
-  return features.images ? ownBlock(state, imageFigureHtml(sole), token) : void 0;
+  return features.images ? ownBlock(state, imageFigureHtml(sole, {}, state), token) : void 0;
 }
 function splitInlineMedia(state, paragraph2) {
   const { token, inline: inline2, features } = paragraph2;
@@ -81666,6 +81725,7 @@ var DROP_ATTRIBUTE = "data-mdmark-drop";
 var DIAGRAM_STYLE_PATTERN = /^(?:\s*(?:(?:left|top|width|height):-?\d+(?:\.\d+)?px|padding:\d+(?:\.\d+)?px(?: \d+(?:\.\d+)?px)?|transform:scale\(\d+(?:\.\d+)?\))\s*;?)+$/;
 var CODE_DIGITS_PATTERN = /^\s*--mdmark-code-digits\s*:\s*(\d+)\s*;?\s*$/;
 var IMAGE_WIDTH_PATTERN = /^\s*--mdmark-image-width\s*:\s*(\d+(?:px|%))\s*;?\s*$/;
+var MEDIA_MAX_HEIGHT_PATTERN = /^\s*--mdmark-media-max-height\s*:\s*(100|[1-9]\d?)dvh\s*$/;
 var GALLERY_COLS_PATTERN = /^\s*--mdmark-gallery-cols\s*:\s*([1-6])\s*;?\s*$/;
 var MEDIA_TAGS = /* @__PURE__ */ new Set(["video", "audio"]);
 var SOURCE_LINE_ATTRIBUTE = "data-source-line";
@@ -81946,12 +82006,25 @@ function filterEmbeddedStyle(style) {
   }
   return kept2.join(";");
 }
+function mediaSizeStyle(style) {
+  const kept2 = [];
+  for (const declaration of style.split(";")) {
+    if (declaration.trim() === "") {
+      continue;
+    }
+    const width = IMAGE_WIDTH_PATTERN.exec(declaration)?.[1];
+    const maxHeight = MEDIA_MAX_HEIGHT_PATTERN.exec(declaration)?.[1];
+    if (width !== void 0) {
+      kept2.push(`--mdmark-image-width: ${width}`);
+    } else if (maxHeight !== void 0) {
+      kept2.push(`--mdmark-media-max-height: ${maxHeight}dvh`);
+    } else {
+      return "";
+    }
+  }
+  return kept2.join("; ");
+}
 var OWN_STYLE_VARIABLES = [
-  {
-    name: "--mdmark-image-width",
-    pattern: IMAGE_WIDTH_PATTERN,
-    format: (value) => `--mdmark-image-width: ${value}`
-  },
   {
     name: "--mdmark-gallery-cols",
     pattern: GALLERY_COLS_PATTERN,
@@ -81966,6 +82039,9 @@ var OWN_STYLE_VARIABLES = [
 function ownStyle(style) {
   if (DIAGRAM_STYLE_PATTERN.test(style)) {
     return style;
+  }
+  if (style.includes("--mdmark-image-width") || style.includes("--mdmark-media-max-height")) {
+    return mediaSizeStyle(style);
   }
   const variable = OWN_STYLE_VARIABLES.find(
     (entry) => style.includes(entry.name)
@@ -86155,10 +86231,14 @@ function wrapFigure(state, range2, numbered) {
     return [
       ownBlock(
         state,
-        imageFigureHtml(target.image, {
-          ...figureId === void 0 ? {} : { id: `fig-${figureId}` },
-          label: `\u56F3 ${number4}`
-        }),
+        imageFigureHtml(
+          target.image,
+          {
+            ...figureId === void 0 ? {} : { id: `fig-${figureId}` },
+            label: `\u56F3 ${number4}`
+          },
+          state
+        ),
         token
       )
     ];
@@ -87020,6 +87100,26 @@ function galleryWarnings(mark, options) {
   }
   return warnings;
 }
+function maxHeightWarning(mark, images) {
+  const items = images.flatMap((image2) => {
+    const maxHeight = imageAttributesOf(image2)?.maxHeight;
+    return maxHeight === void 0 ? [] : [
+      {
+        label: `max-height=${maxHeight}`,
+        message: "\u30AE\u30E3\u30E9\u30EA\u30FC\u306E\u753B\u50CF\u306B\u306F\u8A18\u8F09\u3067\u304D\u306A\u3044\u5C5E\u6027\u3067\u3059\u3002"
+      }
+    ];
+  });
+  if (items.length === 0) {
+    return void 0;
+  }
+  const names2 = IMAGE_ATTRIBUTE_NAMES.filter((name) => name !== "max-height").map((name) => `\`${name}\``).join("\u30FB");
+  return {
+    mark: mark.raw,
+    message: `\u306E\u7BC4\u56F2\u306E\u753B\u50CF\u306B\u3001\u9069\u7528\u3057\u306A\u3044\u5C5E\u6027\u304C\u3042\u308A\u307E\u3059\u3002\u30AE\u30E3\u30E9\u30EA\u30FC\u306E\u753B\u50CF\u306B\u8A18\u8F09\u3067\u304D\u308B\u5C5E\u6027\u306F ${names2} \u3067\u3059\u3002`,
+    items
+  };
+}
 function figureSlots(figure) {
   if (!figure) {
     return ["", ""];
@@ -87046,9 +87146,11 @@ function subfigureOf(figure, position) {
 }
 function galleryTokens(state, range2) {
   const { token, mark, images, closed } = range2;
-  const out = galleryWarnings(mark, { count: images.length, closed }).map(
-    (warning) => warningBlock(state, warning, token)
-  );
+  const maxHeight = maxHeightWarning(mark, images);
+  const out = [
+    ...galleryWarnings(mark, { count: images.length, closed }),
+    ...maxHeight === void 0 ? [] : [maxHeight]
+  ].map((warning) => warningBlock(state, warning, token));
   const { cols } = readGalleryOptions(mark);
   const figure = token.meta.figure;
   const [figureHead, figureTail] = figureSlots(figure);
@@ -88790,6 +88892,7 @@ function renderDocument(options) {
     defaults: options.config.features,
     labels: options.config.labels,
     mediaWidth: options.config.media.width,
+    mediaMaxHeight: options.config.media.maxHeight,
     featureOptions: [],
     markNotes: [],
     features: {},
@@ -89643,11 +89746,6 @@ var KEY_STEPS2 = {
   ArrowUp: -MEDIA_RESIZE.step,
   ArrowDown: MEDIA_RESIZE.step
 };
-var MENU_HTML = [
-  `<button type="button" data-size="smaller">${iconSvg("minus")}\u5C0F\u3055\u304F\u3059\u308B</button>`,
-  `<button type="button" data-size="larger">${iconSvg("plus")}\u5927\u304D\u304F\u3059\u308B</button>`,
-  `<button type="button" data-size="reset">${iconSvg("rotate-ccw")}\u5143\u306E\u5927\u304D\u3055\u306B\u623B\u3059</button>`
-].join("");
 
 // src/markdown/pure-blocks.logic.ts
 var FIGURE_MARKS = {

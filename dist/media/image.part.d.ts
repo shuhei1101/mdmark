@@ -7,6 +7,12 @@ export declare function renderImageOpener(options: {
     /** 右上に拡大のアイコンを配置するか（既定 `true`） */
     icon?: boolean;
 }): string;
+/** 画像と動画の `figure` の大きさの属性（記載した幅の印 `data-fixed-width` と、幅・高さの上限の `style`）を、先頭に空白を付けて返却する */
+export declare function figureSizeAttributes(options: {
+    width: string | undefined;
+    fixedWidth: boolean;
+    maxHeight: string | undefined;
+}): string;
 /** 画像の図の HTML を返却する */
 export declare function renderImageFigure(options: {
     /** 画像の URL */
@@ -17,6 +23,10 @@ export declare function renderImageFigure(options: {
     caption?: string;
     /** 幅（`300px` か `40%`） */
     width?: string;
+    /** `width` を `{width=…}` で記載したか（`data-fixed-width` を付ける。既定 `false`） */
+    fixedWidth?: boolean;
+    /** 高さの上限（画面の高さに対する `1%`〜`100%`） */
+    maxHeight?: string;
     /** 配置 */
     align?: "left" | "center" | "right";
     /** 押すと拡大するか（既定 `true`） */

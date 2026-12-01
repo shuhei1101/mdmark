@@ -54,29 +54,15 @@ export declare const startDrag: (options: {
 export declare const moveByKey: (options: {
     layout: MapLayout;
     state: MapState;
-    /** 動かすノード・グループ・線。線の `segment` は動かす区間の番号（省くと真ん中の区間） */
+    /** 動かすノード・グループ・線（線は真ん中の区間を動かす） */
     target: {
         node?: string;
         group?: string;
         wire?: string;
-        segment?: number;
     };
     dx: number;
     dy: number;
 }) => MapState | undefined;
-/** 動かす向き */
-export type MoveDirection = "up" | "down" | "left" | "right";
-/** ノード・グループ・線の区間をキーの刻みで動かしたときに位置が変わる向き。線の区間は区間と直角の向きだけになる */
-export declare const movableDirections: (options: {
-    layout: MapLayout;
-    state: MapState;
-    target: {
-        node?: string;
-        group?: string;
-        wire?: string;
-        segment?: number;
-    };
-}) => Set<MoveDirection>;
 /** 線の区間のうち、点に一番近い区間の番号 */
 export declare const nearestSegment: (wire: PlacedWire, point: [number, number] | undefined) => number | undefined;
 /** フォーカスしたグループの角で、グループの幅と高さを (dw, dh) だけ変えた状態を返す。変えられないときは undefined */
