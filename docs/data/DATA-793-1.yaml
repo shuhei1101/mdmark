@@ -153,6 +153,21 @@ fields:
     type: object
     description: '`columns[].key` をキーにした、利用者が変えた列の幅（`em`。表のマーカーの設定の `columns.{列名}.width` と同じ単位）。変えていない列は含めない'
     example: '{"title": 18}'
+  - key: columns[].hideMaxWidth
+    title: 狭い幅で隠すしきい値
+    type: int
+    description: 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す。幅がしきい値を超えるともう一度出す。幅で隠した列は `state.hidden` に含めない。1 以上の整数。`columns[].hidden` と同じく、先頭の列には指定できない。省くとどの幅でも隠さない
+    example: '767'
+  - key: columns[].sortable
+    title: 並べ替え
+    type: bool
+    description: '`false` の列は、`sort` の機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない。`state.sort.key` がこの列を指すときは、並べ替えていない状態として扱う（誤りの通知を出さない）。省くと `true`'
+    example: 'false'
+  - key: columns[].verticalAlign
+    title: 縦の位置
+    type: enum
+    description: その列のセルの中身の縦の位置。`top`（行の上端）/ `middle`（行の高さの中央）。見出しのセルには適用しない。省くと `middle`
+    example: top
 lifecycle:
   - key: （全体）
     growth: '`<mdmark-table>` 1 つに 1 件'

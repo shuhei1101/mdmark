@@ -36,6 +36,15 @@ data_models:
       - name: render
         type: '((value: MdmarkTableValue, row: MdmarkTableRow) => Node | string) | undefined'
         description: セルの中身の描き方
+      - name: hideMaxWidth
+        type: number | undefined
+        description: 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す
+      - name: sortable
+        type: boolean | undefined
+        description: '`false` の列は並べ替えのボタンを出さず、その列で並べ替えない。省くと `true`'
+      - name: verticalAlign
+        type: '"top" | "middle" | undefined'
+        description: 本文のセルの中身の縦の位置。省くと `middle`
     refs:
       - DATA-793-1#
       - IF-793-1#
@@ -157,7 +166,7 @@ functions:
       type: TableSpecIssue | undefined
       description: 最初に見つけた誤り
     process: |-
-      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`render` は関数。先頭の列は `hidden` を `true` にしない
+      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`render` は関数。先頭の列は `hidden` を `true` にしない。`hideMaxWidth` は 1 以上の整数（`Number.isInteger`）で先頭の列には指定しない、`sortable` は真偽値、`verticalAlign` は `top`・`middle`
       2. `rows` が配列。要素はオブジェクトで、`key` は文字列で行のデータの中で重ならず、`values` はオブジェクトで値は文字列・有限の数値・`null`・文字列の配列。`editable` は省くか真偽値、`className` は省くか文字列、`cellClassNames` は省くか値が文字列のオブジェクト
       3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数
       3-2. `state` は `checkTableState` で確認する
@@ -223,6 +232,18 @@ functions:
         condition: '`rows[1].editable` が文字列、`rows[0].values.tags` が数値の配列、`features.add.validateKey` が文字列の 3 通り'
         mock: なし
         expected: '`path` が `rows[1].editable`・`rows[0].values.tags`・`features.add.validateKey`'
+      - name: test_check_table_spec_when_column_display_options
+        case: 正常
+        summary: 狭い幅で隠すしきい値・並べ替えのオフ・縦の位置を受け付ける
+        condition: '`columns[2].hideMaxWidth` が `767`、`columns[3].sortable` が `false`、`columns[0].verticalAlign` が `top`、`columns[1].verticalAlign` が `middle`'
+        mock: なし
+        expected: '`undefined`'
+      - name: test_check_table_spec_when_column_display_options_invalid
+        case: 異常
+        summary: 3 つの指定の型・値の誤りと先頭の列のしきい値を返却する
+        condition: '`columns[1].hideMaxWidth` が `0`・`1.5`・`"767"`、`columns[0].hideMaxWidth` が `767`、`columns[1].sortable` が `"no"`、`columns[1].verticalAlign` が `bottom` の 6 通り'
+        mock: なし
+        expected: '`path` が順に `columns[1].hideMaxWidth`（3 通り）・`columns[0].hideMaxWidth`・`columns[1].sortable`・`columns[1].verticalAlign`'
     refs:
       - IF-793-1#exceptions
   - name: toTableOptions
@@ -243,7 +264,7 @@ functions:
       1. `kind` を `data` にし、`features` を種類 `data` の既定（`sort`・`pin`・`filter`・`resize`）に、`spec.features` の `enabled` が `false` でないキー（`add` を除く）を加え、`enabled` が `false` のキーを削除した並びにする。`pinned` の列があれば `pin`、`filter` の列があれば `filter`、`hidden` の列があれば `columns` を加える
       2. `columns` を列名をエスケープした HTML、`columnKeys` を `columns[].key`、`rows` を `cellHtml` の HTML、`rowKeys` を `rows[].key` にする。値が文字列の配列の行を 1 つでも持つ列の位置を `arrayColumns` に入れる
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
-      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` の列）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める
+      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` の列）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
       4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
     unit_tests:
       - name: test_to_table_options
@@ -270,6 +291,12 @@ functions:
         condition: '5 列目 `tags` が配列で `editable` も持つ、2 行目が `editable: false`、3 行目が `className: "is-withdrawn"`、4 行目が `cellClassNames: { owner: "is-dirty", gone: "x" }`'
         mock: なし
         expected: '`arrayColumns` が `[4]`、`editable` に `4` を含まず、`filters` の 4 列目が `{ column: 4, kind: "select", match: "any" }`、`lockedRows` が `[1]`、`rowClasses[2]` が `is-withdrawn`、`cellClasses` が `[{ row: 3, column: 2, className: "is-dirty" }]`'
+      - name: test_to_table_options_when_column_display_options
+        case: 正常
+        summary: 狭い幅で隠す列・並べ替えない列・上揃えの列を表の部品の引数に写す
+        condition: '5 列で、2 列目と 3 列目が `hideMaxWidth: 767`、5 列目 `actions` が `sortable: false`、1・2 列目が `verticalAlign: "top"`、3 列目が `verticalAlign: "middle"`。別のケースで同じ列に `features` が `{ sort: { enabled: false } }`'
+        mock: なし
+        expected: '`narrowHide` が `[{ column: 1, maxWidth: 767 }, { column: 2, maxWidth: 767 }]`、`noSort` が `[4]`、`valignTop` が `[0, 1]`。`sort` を除いたケースは `noSort` が `[]`'
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
@@ -477,4 +504,5 @@ notes:
     | `toInternalState`・`toPublicState` | 状態・変換・capture・restore | `captureTableState`・`restoreTableState` | 既存を使用する（記録と適用はこの 2 つ）。公開の型との変換だけを新規作成する |
     | `checkTableState` | 確認・check・state | `checkTableSpec` | 既存を広げる。`checkTableSpec` の手順 3-2 から呼ぶ。`state` の確認の手順が長いため関数を分ける |
     | `checkNewRowKey`・`EMPTY_ROW_KEY_MESSAGE` | 行のキー・重なる・検査 | `checkTableSpec` の `rows[].key` の重なりの確認 | 別に新規作成する。`checkTableSpec` は指定の誤りを通知ブロックにする確認で、利用者の入力へ画面の文言を返却する検査と意味が違う |
+    | `MdmarkTableColumn` の `hideMaxWidth`・`sortable`・`verticalAlign` | 隠す・hide・幅・並べ替え・sort・縦・align | `hidden`・表の部品の `noSort` | `sortable` は既存の `noSort` を使用する（`toTableOptions` で加える）。`hideMaxWidth`・`verticalAlign` は別に新規作成する。判定の理由は部品設計『表』の `notes` の「再利用と新規作成の判定」と同じ |
     | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |

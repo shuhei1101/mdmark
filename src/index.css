@@ -1880,6 +1880,26 @@
       vertical-align: top;
     }
 
+    /* 上揃えの列の本文のセル: 中身を行の上端に配置する */
+    .mdmark-table :is(th, td).mdmark-cell-top {
+      vertical-align: top;
+    }
+
+    /* 狭い幅で隠した列のセル: 要素の幅がしきい値以下の間だけ出さない */
+    .mdmark-table :is(th, td).is-narrow-hidden {
+      display: none;
+    }
+
+    /* テーブル設定の案内の、狭い幅で隠している列の文: 前の文と別の行に描く */
+    .mdmark-table-settings-narrow-note {
+      display: block;
+    }
+
+    /* 表のカスタム要素: 狭い幅で隠す列の判定で要素の幅を測るため、ブロックにする */
+    mdmark-table {
+      display: block;
+    }
+
     /* 見出しのセルの最小の幅: 描いたときの幅を描く処理が変数に入れ、絞り込み・並べ替えで列の幅が変わらないようにする（印刷では削除する） */
     .mdmark-table thead th {
       min-width: var(--mdmark-column-min-width, 6em);

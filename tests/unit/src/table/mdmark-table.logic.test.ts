@@ -518,3 +518,84 @@ test("test_cell_html", async () => {
     "3",
   ]);
 });
+
+// 狭い幅で隠すしきい値・並べ替えのオフ・縦の位置を受け付ける（正常系）
+test("test_check_table_spec_when_column_display_options", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const [title, state, owner, updated] = columns();
+  // 実行
+  const issue = checkTableSpec({
+    columns: [
+      { ...title, verticalAlign: "top" },
+      { ...state, verticalAlign: "middle" },
+      { ...owner, hideMaxWidth: 767 },
+      { ...updated, sortable: false },
+    ],
+    rows: rows(),
+    features: undefined,
+  });
+  // 検証
+  expect(issue).toBeUndefined();
+});
+
+// 3 つの指定の型・値の誤りと先頭の列のしきい値を返却する（異常系）
+test("test_check_table_spec_when_column_display_options_invalid", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const withColumn = (index: number, extra: Record<string, unknown>) =>
+    columns().map((column, position) =>
+      position === index ? { ...column, ...extra } : column,
+    );
+  const cases: Array<[Record<string, unknown>[], string]> = [
+    [withColumn(1, { hideMaxWidth: 0 }), "columns[1].hideMaxWidth"],
+    [withColumn(1, { hideMaxWidth: 1.5 }), "columns[1].hideMaxWidth"],
+    [withColumn(1, { hideMaxWidth: "767" }), "columns[1].hideMaxWidth"],
+    [withColumn(0, { hideMaxWidth: 767 }), "columns[0].hideMaxWidth"],
+    [withColumn(1, { sortable: "no" }), "columns[1].sortable"],
+    [withColumn(1, { verticalAlign: "bottom" }), "columns[1].verticalAlign"],
+  ];
+  for (const [specColumns, path] of cases) {
+    // 実行
+    const issue = checkTableSpec({
+      columns: specColumns,
+      rows: rows(),
+      features: undefined,
+    });
+    // 検証
+    expect(issue?.path).toBe(path);
+  }
+});
+
+// 狭い幅で隠す列・並べ替えない列・上揃えの列を表の部品の引数に写す（正常系）
+test("test_to_table_options_when_column_display_options", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const [title, state, owner, updated] = columns();
+  const specColumns = [
+    { ...title, verticalAlign: "top" },
+    { ...state, hideMaxWidth: 767, verticalAlign: "top" },
+    { ...owner, hideMaxWidth: 767, verticalAlign: "middle" },
+    updated,
+    { key: "actions", title: "操作", sortable: false },
+  ] as Parameters<typeof toTableOptions>[0]["columns"];
+  // 実行
+  const options = toTableOptions({
+    columns: specColumns,
+    rows: rows(),
+    features: undefined,
+  });
+  const withoutSort = toTableOptions({
+    columns: specColumns,
+    rows: rows(),
+    features: { sort: { enabled: false } },
+  });
+  // 検証
+  expect(options.narrowHide).toEqual([
+    { column: 1, maxWidth: 767 },
+    { column: 2, maxWidth: 767 },
+  ]);
+  expect(options.noSort).toEqual([4]);
+  expect(options.valignTop).toEqual([0, 1]);
+  expect(withoutSort.noSort).toEqual([]);
+});

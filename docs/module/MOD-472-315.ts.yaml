@@ -51,6 +51,8 @@ functions:
       | `rows` を指定したときの `wide` の列の `th`・`td` | class `mdmark-wide` |
       | `rows` を指定したときの `check` の列の `th`・`td` | class `mdmark-align-center` |
       | `rows` を指定したときの `check` の列の `true`・`false` のセル | `data-value` と `renderCheckCell` の中身にする |
+      | `narrowHidden` の列の見出し・本文・集計のセル | class `is-narrow-hidden`（`hidden` は付けない。表のメニューのボタンの隠した列の数と `mdmark-th-menu-space` を付ける列の決め方では、見えていない列として数えるが隠した列の数には含めない） |
+      | `valignTop` の列の本文の `td`（見出しのセル・集計の行・行の追加の入力行を除く） | class `mdmark-cell-top` |
 
       `highlight`・`rowColors` は、`render` では記法のコアルールがトークンに付けるため、Storybook の外観にだけ使用する。
 
@@ -62,7 +64,7 @@ functions:
       - name: options
         type: TableOptions
         required: true
-        description: 部品設計の引数（`kind`・`features`・`columns`・`rows`・`filters`・`collapse`・`title`・`rowCount`（`rows` を省いたときの本文の行の数）・`hide`・`totals`・`rowIds`・`highlight`・`rowColors`・`pin`（`data-pin` に写す列の位置の並び）・`unpin`（`data-unpin` に写す、既定で留める列から除く列の位置の並び）・`pinMode`（ピン止めのボタンの名前と押した状態を決める。既定 `each`）・`widths`（`{ column, width }` の並び。指定した列の見出しのセルの `width`・`min-width`・`--mdmark-column-min-width` に入れ、セルに `is-resized` を付ける）・`resizing`（つまみの線を出したままにする列の位置）・`long`（`data-long` に写す長文の列の位置の並び）・`noSort`（`data-no-sort` に写す並べ替えを付けない列の位置の並び。空なら属性を付けない）・`widthRanges`（`{ column, min?, max? }` の並び。`data-width` に `{位置}:{min}-{max}` を空白で区切ってコピーし、記載しない側は空にする）・`autoWidths`（`{ column, width }` の並び。表に `data-auto-width` と `--mdmark-auto-table-width`（幅の合計）、見出しのセルに `--mdmark-auto-width` を入れる）・`wide`・`check`・`headRows`・`rowHeader`・`mergeColumns`・状態の引数）。`rows` を省いて `body` に `SLOT_MARKER` を指定すると囲みだけを作る
+        description: 部品設計の引数（`kind`・`features`・`columns`・`rows`・`filters`・`collapse`・`title`・`rowCount`（`rows` を省いたときの本文の行の数）・`hide`・`totals`・`rowIds`・`highlight`・`rowColors`・`pin`（`data-pin` に写す列の位置の並び）・`unpin`（`data-unpin` に写す、既定で留める列から除く列の位置の並び）・`pinMode`（ピン止めのボタンの名前と押した状態を決める。既定 `each`）・`widths`（`{ column, width }` の並び。指定した列の見出しのセルの `width`・`min-width`・`--mdmark-column-min-width` に入れ、セルに `is-resized` を付ける）・`resizing`（つまみの線を出したままにする列の位置）・`long`（`data-long` に写す長文の列の位置の並び）・`noSort`（`data-no-sort` に写す並べ替えを付けない列の位置の並び。空なら属性を付けない）・`narrowHide`（`{ column, maxWidth }` の並び。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。空なら属性を付けない）・`narrowHidden`（狭い幅で隠している列の位置。Storybook の状態の引数）・`valignTop`（`data-valign-top` に写す上揃えの列の位置の並び。空なら属性を付けない）・`widthRanges`（`{ column, min?, max? }` の並び。`data-width` に `{位置}:{min}-{max}` を空白で区切ってコピーし、記載しない側は空にする）・`autoWidths`（`{ column, width }` の並び。表に `data-auto-width` と `--mdmark-auto-table-width`（幅の合計）、見出しのセルに `--mdmark-auto-width` を入れる）・`wide`・`check`・`headRows`・`rowHeader`・`mergeColumns`・状態の引数）。`rows` を省いて `body` に `SLOT_MARKER` を指定すると囲みだけを作る
     returns:
       type: string
       description: '`<div class="mdmark-table"` で始まる HTML'
@@ -204,6 +206,12 @@ functions:
         condition: 部品設計の状態 AddInput の引数
         mock: なし
         expected: '`div.mdmark-table-add-input` があり、`button.mdmark-table-add-button` が無い'
+      - name: test_render_table_when_column_display_options
+        case: 正常
+        summary: 狭い幅で隠す列と上揃えの列を属性と class にする
+        condition: 部品設計の状態 NarrowHidden と CellsTop の引数
+        mock: なし
+        expected: NarrowHidden の囲みが `data-narrow-hide="2:767 3:767"` を持ち、担当・更新日の見出しとセルが `is-narrow-hidden` で `hidden` を持たず、表のメニューのボタンの `aria-label` に `列を非表示` が無い。CellsTop の囲みが `data-valign-top="0 1 2 3"` を持ち、本文の全てのセルが `mdmark-cell-top` で、見出しのセルは持たない
   - name: renderCheckCell
     title: 真偽値のセルの中身を描く
     container: src/table/table.part.ts
@@ -449,10 +457,10 @@ functions:
     kind: 関数
     scope: internal
     summary: 部品設計『表』のテーブル設定のパネル（タイトル・列名の一覧・案内）の HTML を返却する
-    description: タイトルは `columns` があれば `表示と並び順`、`reorder` だけなら `並び順`。一覧は `order` の順に並べ、`pinned` の列（`through` の表の `pinned` で留めた列）・結合した見出しの範囲ごと・範囲の外の列に分け、分けたまとまりが 2 つ以上あるときだけまとまりの見出しを配置する。各行は `reorder` のときつまみ（どちらの向きにも動かせないとき `disabled`）、`columns` のとき目のアイコン（Markdown に記載した先頭の列は `disabled`）を持つ。つまみは `aria-expanded`（`moveMenu` の列だけ `true`）と列の移動のメニューを指す `aria-controls` を持つ。パネルは列の移動のメニュー `div.mdmark-table-move-menu`（`aria-label` が `「{列名}」の列の移動`、`data-move` が `before`・`after` の `前へ移す`・`後ろへ移す` のボタン。その向きへ `canMoveColumn` で動かせないボタンは `disabled`）を 1 つ持ち、`moveMenu` があればその列の行（`li`）の中の末尾に `hidden` を付けずに配置し、無ければ一覧（`ul`）の後ろに `hidden` で配置する（`ul` の直下には `li` だけを配置する）。ストーリーと `mount` が同じ HTML を使用する
+    description: タイトルは `columns` があれば `表示と並び順`、`reorder` だけなら `並び順`。一覧は `order` の順に並べ、`pinned` の列（`through` の表の `pinned` で留めた列）・結合した見出しの範囲ごと・範囲の外の列に分け、分けたまとまりが 2 つ以上あるときだけまとまりの見出しを配置する。各行は `reorder` のときつまみ（どちらの向きにも動かせないとき `disabled`）、`columns` のとき目のアイコン（Markdown に記載した先頭の列は `disabled`）を持つ。`narrowHidden` の列の目のアイコンは `eye-off`・`disabled`・`aria-label="「{列名}」は幅が狭いため隠れています"` で `aria-pressed` を持たず、`narrowHidden` が空でないときは案内の `先頭の列は隠せません` の後ろに `NARROW_HIDDEN_NOTE`（`幅が狭いため隠れている列は、表示を切り替えられません`）を `span.mdmark-table-settings-narrow-note` で並べる。つまみは `aria-expanded`（`moveMenu` の列だけ `true`）と列の移動のメニューを指す `aria-controls` を持つ。パネルは列の移動のメニュー `div.mdmark-table-move-menu`（`aria-label` が `「{列名}」の列の移動`、`data-move` が `before`・`after` の `前へ移す`・`後ろへ移す` のボタン。その向きへ `canMoveColumn` で動かせないボタンは `disabled`）を 1 つ持ち、`moveMenu` があればその列の行（`li`）の中の末尾に `hidden` を付けずに配置し、無ければ一覧（`ul`）の後ろに `hidden` で配置する（`ul` の直下には `li` だけを配置する）。ストーリーと `mount` が同じ HTML を使用する
     args:
       - name: options
-        type: '{ id: string; columns: string[]; order: number[]; hidden: number[]; features: TableFeature[]; groups: Array<string | undefined>; pinned: number; dragging?: { column: number; target: number; side: "before" | "after" }; moveMenu?: number }'
+        type: '{ id: string; columns: string[]; order: number[]; hidden: number[]; features: TableFeature[]; groups: Array<string | undefined>; pinned: number; dragging?: { column: number; target: number; side: "before" | "after" }; moveMenu?: number; narrowHidden?: number[] }'
         required: true
         description: '`columns` は元の列の順の列名、`order` は今の列の順、`groups` は列ごとの結合した見出しの範囲、`pinned` は `through` の表で `columns.{列名}.pinned` で留めた列の数（`each` の表と `pinned` が無い表は 0。`each` の表は留めた列で一覧を分けない）'
     returns:
@@ -483,6 +491,12 @@ functions:
         condition: '`columns` が `["名前","型","既定","説明"]`、`order` が `[0,1,2,3]`、`features` に `reorder`、`moveMenu` が 0 と 2'
         mock: なし
         expected: '`moveMenu: 0` では名前のつまみだけ `aria-expanded="true"`、その行の `li` の中の `aria-label="「名前」の列の移動"` のメニューが `hidden` を持たず、`前へ移す` が `disabled`。`moveMenu: 2` では `前へ移す`・`後ろへ移す` のどちらも `disabled` を持たない。どの場合も `ul` の直下の要素は `li` だけ。`moveMenu` を省くとメニューが `ul` の後ろで `hidden` で全てのつまみが `aria-expanded="false"`'
+      - name: test_render_table_settings_when_narrow_hidden
+        case: 正常
+        summary: 狭い幅で隠した列の目のアイコンを押せなくし、案内を加える
+        condition: 部品設計の状態 NarrowHiddenSettingsOpen の引数（`columns` が `["タイトル","状態","担当","更新日"]`、`narrowHidden` が `[2,3]`、`features` に `columns`）
+        mock: なし
+        expected: 担当・更新日の行が `data-column` の `2`・`3` の位置にあり、目のアイコンが `disabled` で `aria-label` が `「担当」は幅が狭いため隠れています` と `「更新日」は幅が狭いため隠れています`。状態の目のアイコンは `disabled` を持たず `aria-label` が `「状態」を隠す`。案内が `先頭の列は隠せません` と `幅が狭いため隠れている列は、表示を切り替えられません` を持つ。`narrowHidden` を省くと案内に後者が無い
     status: planned
   - name: renderTreeKeyCell
     title: 階層の表のキーのセルを返却する
@@ -620,17 +634,24 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: '列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` を持つ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する'
+    summary: '列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表（`th` の `data-column-key`、`tr` の `data-key`・`mdmark-row-pressable`・`tabindex`、`td` の `mdmark-cell-editable` と `valignTop` の列の `mdmark-cell-top` を持つ）の HTML を返却する。`<mdmark-table>` が `renderTable` の `body` に指定する'
     args:
       - name: options
         type: TableOptions
         required: true
-        description: '`columns`・`rows`・`columnKeys`・`rowKeys`・`pressable`・`focusRow`・`editable` を使用する'
+        description: '`columns`・`rows`・`columnKeys`・`rowKeys`・`pressable`・`focusRow`・`editable`・`valignTop` を使用する'
     returns:
       type: string
       description: '`<table tabindex="0" aria-label="表">` で始まる HTML'
     refs:
       - MOD-793-3#classes[MdmarkTableElement]
+    unit_tests:
+      - name: test_render_plain_table_when_valign_top
+        case: 正常
+        summary: 上揃えの列の本文の td だけに mdmark-cell-top を付ける
+        condition: '3 列・2 行で `valignTop: [0, 2]`'
+        mock: なし
+        expected: 本文の `td` 6 つのうち 1・3 列目だけが `mdmark-cell-top` を持ち、見出しの `th` は持たない
   - name: cellEditorLabel
     title: 編集中のセルの入力欄の名前を返却する
     container: src/table/table.part.ts
@@ -714,6 +735,7 @@ notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
+    | `TableOptions` の `narrowHide`・`narrowHidden`・`valignTop`、`TableSettingsOptions` の `narrowHidden`、定数 `NARROW_HIDDEN_NOTE`・`narrowHiddenEyeLabel`（export） | 隠す・hide・hidden・狭い・上揃え・vertical・案内・eye | `hide`・`hiddenColumns`・`hiddenAttribute`・`is-merged`・案内の `先頭の列は隠せません` | 別に新規作成する。`hide`・`hiddenColumns` は利用者が切り替える表の状態で、要素の幅で隠すかを判定する隠し方と意味が違う（部品設計『表』の `notes`）。目のアイコンの名前と案内の文言は、`renderTableSettings` と `table.interact.ts` の幅の変化の書き換えの 2 か所で使用するため定数と関数で 1 か所にまとめる |
     | `renderAddInput` | 入力行・入力欄・追加 | `renderCellEditor`・`renderAddRow` | 別に新規作成する。`renderCellEditor` はセル 1 つの入力欄と案内で、ラベル・誤りの文言・複数の入力欄を持たない。`renderAddRow` はそのまま使用し、入力行を開いている間だけ出さない |
     | `renderFilterMatch` | 切り替え・aria-pressed・ボタンの組 | `renderViewSwitch`（`view.part.ts`） | 別に新規作成する。表の部品からビューの部品を参照すると依存の向きが逆になる。ボタンの中身（アイコンの有無）も違う |
     | `matchesArrayFilter`（export）・`cellFilterValues`・`addRowArea`（内部の関数） | match・候補・絞り込み・行追加 | `matchesFilter`（`table.logic.ts`）・候補の集め方・`renderAddRow` | 別に新規作成する。`matchesFilter` は 1 つの値と候補を比べ、値の配列の「どれかを含む」「全てを含む」を持たない。`matchesArrayFilter` は描いた HTML と `table.interact.ts` の両方の判定で使用するため export する。候補の集め方と行追加の場所は、配列の値の列を値ごとに分ける・`addInput` で出し分ける分だけ関数に分ける |

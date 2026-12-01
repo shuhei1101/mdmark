@@ -140,6 +140,12 @@ export type TableOptions = {
   long?: number[] | undefined;
   /** 並べ替えを付けない列の位置（`data-no-sort`） */
   noSort?: number[] | undefined;
+  /** 狭い幅で隠す列としきい値（`data-narrow-hide`。px） */
+  narrowHide?: Array<{ column: number; maxWidth: number }> | undefined;
+  /** 今、狭い幅で隠している列の位置 */
+  narrowHidden?: number[] | undefined;
+  /** 本文のセルの中身を行の上端に配置する列の位置（`data-valign-top`） */
+  valignTop?: number[] | undefined;
   /** `width.min`・`width.max` を記載した列（`data-width`。em の数） */
   widthRanges?:
     | Array<{ column: number; min?: number; max?: number }>
@@ -540,6 +546,8 @@ function copyMenuId(id: string): string {
 export type TableMenuOptions = {
   /** メニューの id の頭 */
   id: string;
+  /** 狭い幅で隠している列の位置 */
+  narrowHidden?: number[] | undefined;
   /** 付ける機能 */
   features: string[];
   /** 列名 */
@@ -763,6 +771,7 @@ function renderSettingsPanel(options: TableMenuOptions): string {
     pinned: options.pinned ?? 0,
     dragging: options.dragging,
     moveMenu: options.moveMenu,
+    narrowHidden: options.narrowHidden,
   }).replace(/^<div /, `<div${open ? "" : " hidden"} `);
 }
 
@@ -846,7 +855,21 @@ export type TableSettingsOptions = {
   dragging?: { column: number; target: number; side: "before" | "after" };
   /** 列の移動のメニューを開いている列（元の列の位置） */
   moveMenu?: number | undefined;
+  /** 狭い幅で隠している列の位置 */
+  narrowHidden?: number[] | undefined;
 };
+
+/** 狭い幅で隠している列があるときのテーブル設定の案内 */
+export const NARROW_HIDDEN_NOTE =
+  "幅が狭いため隠れている列は、表示を切り替えられません";
+
+/** 狭い幅で隠している列の目のアイコンのスクリーンリーダー向けの名前 */
+export const narrowHiddenEyeLabel = (name: string): string =>
+  `「${name}」は幅が狭いため隠れています`;
+
+/** テーブル設定の案内の、狭い幅で隠している列の文 */
+export const renderNarrowHiddenNote = (): string =>
+  `<span class="mdmark-table-settings-narrow-note">${NARROW_HIDDEN_NOTE}</span>`;
 
 /** 列の移動のメニューの id */
 function moveMenuId(id: string): string {
@@ -899,6 +922,9 @@ export function renderTableSettings(options: TableSettingsOptions): string {
       ? "つまみをドラッグするか、つまみを押して開くメニュー・↑・↓ キーで並べ替えます。"
       : "",
     showing ? "先頭の列は隠せません" : "",
+    showing && (options.narrowHidden ?? []).length > 0
+      ? renderNarrowHiddenNote()
+      : "",
   ].join("");
   return `<div class="mdmark-table-settings" id="${escapeHtml(menuId(id))}" role="dialog" aria-label="テーブル設定"><p class="mdmark-table-settings-title">${showing ? "表示と並び順" : "並び順"}</p><ul class="mdmark-table-settings-list">${items}</ul>${renderClosedMoveMenu(context)}<p class="mdmark-table-settings-note" id="${escapeHtml(noteId)}">${note}</p></div>`;
 }
@@ -1000,9 +1026,12 @@ function renderSettingsItem(
     ? `<button class="mdmark-table-settings-grip" type="button" aria-label="「${escapeHtml(name)}」の列を並べ替える" aria-describedby="${escapeHtml(noteId)}" aria-expanded="${options.moveMenu === column}" aria-controls="${escapeHtml(moveMenuId(options.id))}"${movable ? ' draggable="true"' : " disabled"}>${iconSvg("grip-vertical")}</button>`
     : "";
   const isHidden = options.hidden.includes(column);
-  const eye = showing
-    ? `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${isHidden}" aria-label="「${escapeHtml(name)}」を${isHidden ? "表示" : "隠す"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`
-    : "";
+  const narrow = (options.narrowHidden ?? []).includes(column);
+  const eye = !showing
+    ? ""
+    : narrow
+      ? `<button class="mdmark-table-settings-eye" type="button" aria-label="${escapeHtml(narrowHiddenEyeLabel(name))}" disabled>${iconSvg("eye-off")}</button>`
+      : `<button class="mdmark-table-settings-eye" type="button" aria-pressed="${isHidden}" aria-label="「${escapeHtml(name)}」を${isHidden ? "表示" : "隠す"}"${column === 0 ? " disabled" : ""}>${iconSvg(isHidden ? "eye-off" : "eye")}</button>`;
   return `<li class="mdmark-table-settings-item${draggingClass}" data-column="${column}" data-name="${escapeHtml(name)}" data-place="${escapeHtml(key)}">${grip}<span class="mdmark-table-settings-name">${escapeHtml(name)}</span>${eye}</li>`;
 }
 
@@ -1090,10 +1119,13 @@ export function renderTotalRows(options: {
   shown?: TotalCalc[];
   /** 隠している列の位置 */
   hiddenColumns: number[];
+  /** 狭い幅で隠している列の位置 */
+  narrowHidden?: number[] | undefined;
   /** 列名（`data-label`） */
   labels: string[];
 }): string {
   const { columns, totals, shown, hiddenColumns, labels } = options;
+  const narrowHidden = options.narrowHidden ?? [];
   const rows = TOTAL_CALCS.filter((calc) =>
     totals.some((total) => total.calc === calc),
   ).map((calc) => {
@@ -1101,7 +1133,7 @@ export function renderTotalRows(options: {
     const cells = Array.from({ length: columns }, (_, column) => {
       const total = own.find((candidate) => candidate.column === column);
       const hidden = hiddenColumns.includes(column) ? " hidden" : "";
-      const label = ` data-label="${escapeHtml(labels[column] ?? "")}"`;
+      const label = `${narrowHidden.includes(column) ? ' class="is-narrow-hidden"' : ""} data-label="${escapeHtml(labels[column] ?? "")}"`;
       const name =
         column === 0
           ? `<span class="mdmark-total-name">${TOTAL_LABELS[calc]}</span>`
@@ -1284,6 +1316,10 @@ type PinState = {
 type ColumnState = {
   /** 隠している列 */
   hidden: Set<number>;
+  /** 狭い幅で隠している列 */
+  narrowHidden: Set<number>;
+  /** 本文のセルを上揃えにする列 */
+  valignTop: Set<number>;
   /** 真偽値の列 */
   checkColumns: Set<number>;
   /** 広く取る列 */
@@ -1303,7 +1339,7 @@ function renderTableBody(options: TableOptions, id: string): string {
   if (menuParts(rows.length).button !== "") {
     context.menuSpace = lastShownColumn(
       options.order ?? columns.map((_, index) => index),
-      hidden,
+      new Set([...hidden, ...context.narrowHidden]),
     );
   }
   const drawers: string[] = [];
@@ -1392,6 +1428,8 @@ function columnStateOf(options: TableOptions): ColumnState {
         ? (options.hiddenColumns ?? options.hide ?? [])
         : [],
     ),
+    narrowHidden: new Set(options.narrowHidden ?? []),
+    valignTop: new Set(options.valignTop ?? []),
     checkColumns: new Set(options.check ?? []),
     wideColumns: new Set(options.wide ?? []),
     widthOf: new Map(
@@ -1476,6 +1514,13 @@ function editingValue(
     : undefined;
 }
 
+/** 上揃えの列の本文のセル（行見出しを除く）のクラス */
+function valignClasses(context: BodyContext, column: number): string[] {
+  return column >= context.rowHeader && context.valignTop.has(column)
+    ? ["mdmark-cell-top"]
+    : [];
+}
+
 /** 列が留まっているか（選んだ列のうち、留めない列を除く） */
 function isStuck(context: BodyContext, column: number): boolean {
   return context.pinned.has(column) && !context.unpinned.has(column);
@@ -1517,6 +1562,7 @@ function cellClass(
     ...(context.wideColumns.has(column) ? ["mdmark-wide"] : []),
     ...(context.checkColumns.has(column) ? ["mdmark-align-center"] : []),
     ...(context.widthOf.has(column) ? ["is-resized"] : []),
+    ...(context.narrowHidden.has(column) ? ["is-narrow-hidden"] : []),
     ...extra,
   ];
   const colorAttribute = color ? ` data-color="${color}"` : "";
@@ -1795,6 +1841,7 @@ function renderBodyCell(
       rowIndex: cell.rowIndex,
       column: index,
     }),
+    ...valignClasses(context, index),
   ]);
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";
@@ -1870,6 +1917,7 @@ function renderBodyFooter(context: BodyContext, shownRows: string[][]): string {
     })),
     shown: options.shownTotals,
     hiddenColumns: [...hidden],
+    narrowHidden: [...context.narrowHidden],
     labels,
   });
 }
@@ -1887,6 +1935,7 @@ function tableMenuOptionsOf(
     shown,
     total: rows.length,
     hiddenColumns: [...hidden],
+    narrowHidden: [...context.narrowHidden],
     openColumns: options.openColumns ?? false,
     copyState: options.copyState ?? "idle",
     totals: totalsOf(options).map((total) => total.calc),
@@ -2350,6 +2399,9 @@ function columnAttributes(options: TableOptions): string {
     "no-sort",
     options.noSort ?? [],
   )}${listAttribute(
+    "narrow-hide",
+    (options.narrowHide ?? []).map((item) => `${item.column}:${item.maxWidth}`),
+  )}${listAttribute("valign-top", options.valignTop ?? [])}${listAttribute(
     "width",
     ranges.map(
       (range) => `${range.column}:${range.min ?? ""}-${range.max ?? ""}`,
@@ -2428,6 +2480,9 @@ export function renderPlainTable(options: TableOptions): string {
               rowIndex,
             }),
             ...cellExtraClasses(options, { rowIndex, column: index }),
+            ...((options.valignTop ?? []).includes(index)
+              ? ["mdmark-cell-top"]
+              : []),
           ];
           const classAttribute =
             classes.length > 0 ? ` class="${classes.join(" ")}"` : "";

@@ -1083,3 +1083,235 @@ test("test_normal_when_input_cells_rendered", async () => {
     find<HTMLButtonElement>(headOf(element, "word"), ".mdmark-pin").click();
   }
 });
+
+/** 画面に出している見出しの列のキー（`hidden` と `display: none` を除く） */
+const visibleColumnKeys = (element: Element): string[] =>
+  heads(element)
+    .filter((head) => !head.hidden && getComputedStyle(head).display !== "none")
+    .map((head) => head.dataset.columnKey ?? "");
+
+/** 画面に出している本文の 1 行目のセルの数 */
+const visibleCellCount = (element: Element): number =>
+  [...(bodyRows(element)[0]?.cells ?? [])].filter(
+    (cell) => !cell.hidden && getComputedStyle(cell).display !== "none",
+  ).length;
+
+/** `ResizeObserver` の通知と描画を待つ */
+const nextFrames = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+
+/** 5 行の行のデータのうち、1・2 行目のタイトルを 20 文字未満にしたもの（タイトルの列を長文の列にしない） */
+const shortRows = (): MdmarkTableRow[] =>
+  rows().map((row) => {
+    const title = { R1: "設計", R2: "長いタイトル" }[row.key];
+    return title === undefined
+      ? row
+      : { ...row, values: { ...row.values, title } };
+  });
+
+// 要素の幅がしきい値以下の間だけ列を隠し、表の状態と利用者が隠した列とは分けて扱う（正常系（狭い幅で列を隠す））
+test("test_normal_when_columns_hidden_by_width", async () => {
+  // 準備
+  const element = (await placeTable()) as TableElement & {
+    state?: MdmarkTableState;
+  };
+  await assign(element, {
+    columns: columns({
+      owner: { hideMaxWidth: 767 },
+      updated: { hideMaxWidth: 767 },
+    }),
+    rows: shortRows(),
+    features: features(),
+  });
+  const states = recordStates(element);
+  await nextFrames();
+  // 検証: 幅 800px
+  expect(visibleColumnKeys(element)).toEqual([
+    "title",
+    "state",
+    "owner",
+    "updated",
+  ]);
+  expect(visibleCellCount(element)).toBe(4);
+  // 実行: 幅を 390px にする
+  element.style.width = "390px";
+  await vi.waitFor(() => {
+    expect(visibleColumnKeys(element)).toEqual(["title", "state"]);
+  });
+  // 検証: 幅 390px
+  expect(visibleCellCount(element)).toBe(2);
+  const table = find<HTMLTableElement>(element, "table");
+  expect(table.getBoundingClientRect().width).toBeLessThanOrEqual(
+    element.getBoundingClientRect().width + 0.5,
+  );
+  const item = openSettings(element);
+  for (const column of [2, 3]) {
+    expect(
+      (item(column, ".mdmark-table-settings-eye") as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  }
+  expect(
+    (item(1, ".mdmark-table-settings-eye") as HTMLButtonElement).disabled,
+  ).toBe(false);
+  expect(
+    find(element, ".mdmark-table-settings").querySelectorAll(
+      ".mdmark-table-settings-item",
+    ),
+  ).toHaveLength(4);
+  // 実行: 幅を 800px に戻す
+  element.style.width = `${TABLE_WIDTH}px`;
+  await vi.waitFor(() => {
+    expect(visibleColumnKeys(element)).toEqual([
+      "title",
+      "state",
+      "owner",
+      "updated",
+    ]);
+  });
+  // 検証
+  expect(visibleCellCount(element)).toBe(4);
+  expect(states).toEqual([]);
+  expect(element.state?.hidden).toEqual([]);
+});
+
+// 並べ替えをオフにした列だけ並べ替えのボタンを出さず、その列を指す状態の並べ替えも無視する（正常系（列ごとに並べ替えをオフにする））
+test("test_normal_when_column_sort_disabled", async () => {
+  // 準備
+  const element = (await placeTable()) as TableElement & {
+    state?: MdmarkTableState;
+  };
+  const actions: MdmarkTableColumn = {
+    key: "actions",
+    title: "操作",
+    sortable: false,
+    render: () => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "メニュー";
+      return button;
+    },
+  };
+  await assign(element, {
+    columns: [...columns(), actions],
+    rows: shortRows(),
+    features: features(),
+  });
+  const clicks = vi.fn();
+  element.addEventListener("mdmark-row-click", clicks);
+  const states = recordStates(element);
+  // 検証: 見出し
+  const actionsHead = headOf(element, "actions");
+  expect(actionsHead.querySelector(".mdmark-sort")).toBeNull();
+  expect(actionsHead.hasAttribute("aria-sort")).toBe(false);
+  for (const key of ["title", "state", "owner", "updated"]) {
+    expect(headOf(element, key).querySelector(".mdmark-sort")).not.toBeNull();
+  }
+  // 実行: 操作の列の見出しを押す
+  find<HTMLElement>(actionsHead, ".mdmark-th-label").click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証
+  expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  expect(clicks).not.toHaveBeenCalled();
+  expect(states).toEqual([]);
+  // 実行: 更新日の見出しを押す
+  find<HTMLButtonElement>(headOf(element, "updated"), ".mdmark-sort").click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証: 更新日の順に並ぶ
+  const updated = shownKeys(element).map(
+    (key) => rows().find((row) => row.key === key)?.values.updated,
+  );
+  // 1 回目の押下は降順
+  expect(updated).toEqual([...updated].map(String).sort().reverse());
+  expect(headOf(element, "updated").getAttribute("aria-sort")).toBe(
+    "descending",
+  );
+  // 実行: 操作の列を指す状態を代入する
+  element.state = { sort: { key: "actions", direction: "asc" } };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証
+  expect(element.querySelector(".mdmark-notice")).toBeNull();
+  expect(shownKeys(element)).toEqual(["R1", "R2", "R3", "R4", "R5"]);
+  expect(element.state?.sort).toBeNull();
+});
+
+/** セルの中身の矩形（`top` は先頭の 1 文字の上端。行の高さの違いを含めない） */
+const contentRect = (cell: HTMLTableCellElement): DOMRect => {
+  const range = document.createRange();
+  range.selectNodeContents(cell);
+  const whole = range.getBoundingClientRect();
+  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  const text = walker.nextNode();
+  if (!text?.textContent) {
+    return whole;
+  }
+  const first = document.createRange();
+  first.setStart(text, 0);
+  first.setEnd(text, 1);
+  const top = first.getBoundingClientRect().top;
+  return new DOMRect(whole.left, top, whole.width, whole.bottom - top);
+};
+
+// 縦の位置を top にした列のセルの中身を行の上端に配置し、指定しない列は今と同じ中央に配置する（正常系（セルを上揃えにする））
+test("test_normal_when_cells_aligned_top", async () => {
+  // 準備
+  const top = await placeTable();
+  const middle = await placeTable();
+  const topColumns = columns({
+    title: { verticalAlign: "top" },
+    state: { verticalAlign: "top" },
+    owner: { verticalAlign: "top" },
+    updated: { verticalAlign: "top" },
+  });
+  // 実行
+  await assign(top, {
+    columns: topColumns,
+    rows: rows(),
+    features: features(),
+  });
+  await assign(middle, {
+    columns: columns(),
+    rows: rows(),
+    features: features(),
+  });
+  await nextFrames();
+  // 検証: 1 つ目の要素は上端にそろう
+  const titleTop = contentRect(cellOf(top, "R2", "title")).top;
+  for (const key of ["state", "owner", "updated"]) {
+    expect(
+      Math.abs(contentRect(cellOf(top, "R2", key)).top - titleTop),
+    ).toBeLessThanOrEqual(1);
+  }
+  // 検証: 2 つ目の要素はセルの内側（罫線を除く）の高さの中央
+  for (const key of ["state", "owner", "updated"]) {
+    const cell = cellOf(middle, "R2", key);
+    const box = cell.getBoundingClientRect();
+    const innerCenter = box.top + cell.clientTop + cell.clientHeight / 2;
+    const rect = contentRect(cell);
+    expect(
+      Math.abs(rect.top + rect.height / 2 - innerCenter),
+    ).toBeLessThanOrEqual(1);
+  }
+  // 検証: 見出しのセルの縦の位置は同じ
+  heads(top).forEach((head, index) => {
+    const other = heads(middle)[index];
+    if (!other) {
+      throw new Error("見出しの数が違う");
+    }
+    expect(getComputedStyle(head).verticalAlign).toBe(
+      getComputedStyle(other).verticalAlign,
+    );
+  });
+  // 実行: 更新日で並べ替える
+  find<HTMLButtonElement>(headOf(top, "updated"), ".mdmark-sort").click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証: 200 文字の行も上端にそろったまま
+  const sortedTitleTop = contentRect(cellOf(top, "R2", "title")).top;
+  for (const key of ["state", "owner", "updated"]) {
+    expect(
+      Math.abs(contentRect(cellOf(top, "R2", key)).top - sortedTitleTop),
+    ).toBeLessThanOrEqual(1);
+  }
+});

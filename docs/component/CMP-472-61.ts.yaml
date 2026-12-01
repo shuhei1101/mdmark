@@ -1479,6 +1479,51 @@ states:
         value: '[{"column":0,"width":120},{"column":1,"width":120},{"column":2,"width":190},{"column":3,"width":96}]'
     notes:
       定義: '`autoWidths` は `mount` が注記「列の幅」の入力欄の見積もりで決めた幅の見本の値'
+  - name: NarrowHidden
+    description: 担当と更新日の列にしきい値 767px を指定した表を幅 390px で描いた。担当と更新日の見出しとセルを出さず、タイトルと状態の 2 列が幅に収まる。表のメニューのボタンに隠した列の数のバッジを出さない
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter","columns"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["列の幅を広げる","進行中","佐藤","2026-11-20"],["狭い幅で列を隠す","未着手","鈴木","2026-11-28"]]'
+      - name: narrowHide
+        value: '[{"column":2,"maxWidth":767},{"column":3,"maxWidth":767}]'
+      - name: narrowHidden
+        value: '[2,3]'
+  - name: NarrowHiddenSettingsOpen
+    description: NarrowHidden の表でテーブル設定のパネルを開いた。担当と更新日の行は今の位置に並び、目のアイコンが `eye-off` で `disabled`。案内に `先頭の列は隠せません` と `幅が狭いため隠れている列は、表示を切り替えられません` を出す
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter","columns"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["列の幅を広げる","進行中","佐藤","2026-11-20"],["狭い幅で列を隠す","未着手","鈴木","2026-11-28"]]'
+      - name: narrowHide
+        value: '[{"column":2,"maxWidth":767},{"column":3,"maxWidth":767}]'
+      - name: narrowHidden
+        value: '[2,3]'
+      - name: openColumns
+        value: 'true'
+  - name: CellsTop
+    description: 全ての列を `valignTop` にした表。2 行目の長いタイトルが折り返しても、状態・担当・更新日の中身が行の上端に並ぶ。見出しのセルは今と同じ
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日"]'
+      - name: rows
+        value: '[["列の幅を広げる","進行中","佐藤","2026-11-20"],["管理画面の台本の一覧を表のカスタム要素へ置き換え、狭い幅では今の工程・文字数・更新日時の列を隠し、操作の列を並べ替えないようにする","未着手","鈴木","2026-11-28"]]'
+      - name: valignTop
+        value: '[0,1,2,3]'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -1653,7 +1698,7 @@ args:
     type: 配列
     default: '[]'
     enabled_when: '`features` に `sort` を含むとき'
-    description: 並べ替えを付けない列の位置（`data-no-sort`）。`render` が、長文の列（`columns.{列名}.sort` が `true` の列を除く）と `columns.{列名}.sort` が `false` の列から決めて写す。この列の見出しは並べ替えのボタンにせず、`span.mdmark-th-label` の文字のままにする（ピン止め・絞り込み・列の幅のつまみは付ける）
+    description: 並べ替えを付けない列の位置（`data-no-sort`）。`render` が、長文の列（`columns.{列名}.sort` が `true` の列を除く）と `columns.{列名}.sort` が `false` の列から決めて写す（`<mdmark-table>` は `columns[].sortable` が `false` の列も加える）。この列の見出しは並べ替えのボタンにせず、`span.mdmark-th-label` の文字のままにする（ピン止め・絞り込み・列の幅のつまみは付ける）
   - name: widthRanges
     type: オブジェクトの配列
     default: '[]'
@@ -1866,6 +1911,22 @@ args:
     required: false
     default: '`[]`（配列の値の列を持たない）'
     description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）。その列のセルは値ごとの `span.mdmark-cell-chip` を並べた HTML で受け、`mount` はチップ 1 つの文字を 1 つの値として、`select` の絞り込みの候補（重なりを除き、先に出た順）と照合に使用する。空の配列のセルはチップを持たない空のセルで、値を持たない行として照合する。チップの外観は注記「配列の値のチップ」
+  - name: narrowHide
+    type: array
+    required: false
+    default: '[]'
+    description: '狭い幅で隠す列（`{ column, maxWidth }`。`maxWidth` は px の整数）。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。`mount` は描く先の要素（`<mdmark-table>` はその要素自身）の `ResizeObserver` の `contentRect.width` が `maxWidth` 以下の列を `narrowHidden` にする。表の中身で幅が変わる表を囲む `div` は測らない。測れるように `<mdmark-table>` は `display: block` にする（`src/index.css`）。先頭の列（0）は含まない'
+  - name: narrowHidden
+    type: array
+    required: false
+    default: '[]'
+    enabled_when: '`narrowHide` が空でないとき'
+    description: 今、狭い幅で隠している列の位置。この列の見出し・セル・集計のセルに class `is-narrow-hidden` を付けて出さず、列の幅の計算で数えない。`hiddenColumns` と表のメニューのボタンの隠した列の数には含めない。テーブル設定のその列の目のアイコンを `eye-off`・`disabled`・`aria-label="「{列名}」は幅が狭いため隠れています"` にし、パネルの案内に `幅が狭いため隠れている列は、表示を切り替えられません` を出す
+  - name: valignTop
+    type: array
+    required: false
+    default: '[]'
+    description: '本文の行のセルの中身を行の上端に配置する列の位置（`data-valign-top`）。この列の本文の `td` に class `mdmark-cell-top`（`vertical-align: top`）を付ける。見出しのセル・集計の行・行の追加の入力行には付けない。列を並べ替えても同じ列のセルに付けたままにする'
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -2039,6 +2100,7 @@ accessibility:
   - 行の追加の入力行の入力欄は全て見えるラベル（`label` 要素）を持つ。誤りの文言は行のキーの入力欄の `aria-describedby` で指し、読み上げは入力欄の説明として読む
   - 選択中の行は `aria-selected="true"` と面の色・枠線で示し、色だけに頼らない
   - 配列の値の列の絞り込みの方法のボタンは、押した状態を `aria-pressed` で伝える
+  - 狭い幅で隠した列のテーブル設定の目のアイコンは `disabled` で、`「{列名}」は幅が狭いため隠れています` をスクリーンリーダー向けの名前に持ち、理由をパネルの案内に出す。利用者が隠した列の目のアイコン（押せる `eye-off`）とは、`disabled` と名前で見分けられる
 refs:
   - IF-472-34#constraints[表]
   - IF-472-35#constraints[表の操作]
@@ -2156,6 +2218,9 @@ notes:
     | 行とセルの class（`rowClasses`・`cellClasses`） | class・className・行の色 | 行の色（`rowColors`） | 別に新規作成する。`rowColors` は色のプリセットの名前を適用する記法の指定で、利用側の CSS の class を付ける意味ではない |
     | 編集できない行（`lockedRows`） | 編集・editable・readonly | 編集できる列（`editable`） | 既存を広げる。`editable` の列の中で行ごとに除く指定で、編集できるセルという同じ知識 |
     | 配列の値の絞り込みの方法（`filters[].match`） | 絞り込み・match・filter | 絞り込み（`filters`・`filterValues`） | 既存を広げる。`select` の絞り込みの値の合わせ方で、同じ知識 |
+    | 狭い幅で隠す列（`narrowHide`・`narrowHidden`） | 隠す・hide・hidden・幅・narrow | 既定で隠す列（`hide`）・今隠している列（`hiddenColumns`） | 別に新規作成する。`hide`・`hiddenColumns` は読者がテーブル設定で切り替え、表の状態に入る列の表示で、幅で決まり表の状態に入らない狭い幅の隠し方とは意味が違う |
+    | 並べ替えない列（`<mdmark-table>` の `columns[].sortable`） | 並べ替え・sort・sortable | 並べ替えを付けない列（`noSort`） | 既存を使用する。同じ役割で、`render` が `noSort` に加える |
+    | 上揃えの列（`valignTop`・`td.mdmark-cell-top`） | 縦・上揃え・vertical-align・top | 縦に結合したセルの上揃え（`is-merged`） | 別に新規作成する。`is-merged` は結合したセルの中身の配置で、列ごとに利用側が選ぶ縦の位置とは意味が違う。同じ見た目の CSS は 2 か所目 |
   配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
 tags:
   - name: topic:テーブル

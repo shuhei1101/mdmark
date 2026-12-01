@@ -228,6 +228,7 @@ export class MdmarkTableElement extends BaseElement {
       attachTables(root, {
         pinMode: "each",
         onStateChange: () => this.#sendState(wrapper),
+        narrowTarget: this,
       }),
       attachStickyRows(root),
       attachTableRows(wrapper, this.#handlers(spec)),

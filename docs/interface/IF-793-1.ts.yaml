@@ -386,6 +386,106 @@ flows:
       - 760px・境目の幅・900px のそれぞれで、表を描き、見出しをピン止めし、読みの幅を変える操作が 1 秒以内に終わり、その後にページの別のボタンを押すと反応する
       - 境目の幅で、列の幅の計算がその計算による大きさの変化でもう一度走らない（列の幅が 2 回以上入れ替わらない）
     test: test_normal_when_input_cells_rendered
+  - name: 正常系（狭い幅で列を隠す）
+    summary: 要素の幅がしきい値以下の間だけ列を隠し、表の状態と利用者が隠した列とは分けて扱う
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。要素の幅を 800px と 390px に変えられる。`mdmark-table-state` を受けて `detail` を配列に記録する
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ列の定義で、行のデータは 1・2 行目の `title` を 20 文字未満（`設計`・`長いタイトル`）にしたもの（`title` を長文の列にしない）。`owner` と `updated` に `hideMaxWidth: 767` を指定する'
+        notes: 390px で 4 列の最小の幅の合計は収まらず、`title` と `state` の 2 列の最小の幅の合計は収まる
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: hideMaxWidth を持つ columns と rows を指定する
+        T->>A: 幅 800px の 4 列の表
+        A->>T: 要素の幅を 390px にする
+        T->>A: 担当と更新日を隠した 2 列の表
+        A->>T: テーブル設定を開く
+        T->>A: 担当と更新日の目のアイコンが押せないパネル
+        A->>T: 要素の幅を 800px に戻す
+        T->>A: 4 列の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 幅 800px で、見出しとセルがタイトル・状態・担当・更新日の 4 列
+      - 幅 390px で、見出しとセルがタイトル・状態の 2 列になり、表の幅が要素の幅以下（横にスクロールしない）
+      - 幅を変えても `mdmark-table-state` は届かず、`state.hidden` が空のまま
+      - 幅 390px で開いたテーブル設定のパネルで、担当と更新日の行が今の位置にあり、目のアイコンが `disabled`。タイトルと状態の行の目のアイコンは今と同じ
+      - 幅を 800px に戻すと、見出しとセルが 4 列に戻る
+    test: test_normal_when_columns_hidden_by_width
+  - name: 正常系（列ごとに並べ替えをオフにする）
+    summary: 並べ替えをオフにした列だけ並べ替えのボタンを出さず、その列を指す状態の並べ替えも無視する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 列の定義と行のデータ
+        description: '正常系（狭い幅で列を隠す）と同じ行のデータ（`title` を長文の列にしない）と、正常系の 4 列に、`render` で行のメニューの `button` を返却する `actions`（操作。`sortable: false`）を加える'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: sortable が false の actions を持つ columns を指定する
+        T->>A: 操作の列だけ並べ替えのボタンが無い表
+        A->>T: 操作の列の見出しを押す
+        T->>A: 並びの変わらない表
+        A->>T: 更新日の見出しを押す
+        T->>A: 更新日の順に並んだ表
+        A->>T: sort.key が actions の state を代入する
+        T->>A: 並べ替えていない表
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`actions` の `th` が並べ替えのボタンと `aria-sort` を持たず、ほかの 4 列の `th` は並べ替えのボタンを持つ'
+      - '`actions` の見出しを押しても行の順が `R1`〜`R5` のままで、`mdmark-row-click` と `mdmark-table-state` は届かない'
+      - 更新日の見出しを押すと、行が更新日の順に並ぶ
+      - '`{ sort: { key: "actions", direction: "asc" } }` を代入すると、通知ブロックは出ずに行が `rows` の順で描かれ、`state` を読み取ると `sort` が `null`'
+    test: test_normal_when_column_sort_disabled
+  - name: 正常系（セルを上揃えにする）
+    summary: 縦の位置を top にした列のセルの中身を行の上端に配置し、指定しない列は今と同じ中央に配置する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。同じ列の定義と行のデータで、縦の位置だけが違う 2 つの `<mdmark-table>` を持つ
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ。1 つ目の要素は 4 列全てに `verticalAlign: "top"` を指定し、2 つ目の要素は指定しない'
+        notes: 2 行目の `title` は 200 文字で、折り返して複数行になる
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: verticalAlign が top の columns と rows を 1 つ目の要素に指定する
+        T->>A: 中身を行の上端に配置した表
+        A->>T: verticalAlign を持たない columns と rows を 2 つ目の要素に指定する
+        T->>A: 中身を行の高さの中央に配置した表
+        A->>T: 1 つ目の要素で更新日の見出しを押す
+        T->>A: 並べ替えた後も上端に配置した表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の要素で、2 行目の状態・担当・更新日のセルの中身の矩形の上端と、タイトルのセルの中身の矩形の上端の差が 1px 以内
+      - 2 つ目の要素で、2 行目の状態・担当・更新日のセルの中身の矩形の中心と、そのセルの罫線を除いた内側の高さの中心の差が 1px 以内
+      - 1 つ目の要素の見出しのセルの縦の位置は、2 つ目の要素の見出しのセルと同じ
+      - 更新日で並べ替えた後も、1 つ目の要素の 200 文字の行の状態・担当・更新日のセルの中身が行の上端にある
+    test: test_normal_when_cells_aligned_top
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -536,6 +636,26 @@ request:
     location: argument
     description: その行を要素の中で画面に入るまでスクロールし、行にフォーカスを移して `tabindex="0"` にする。無いキーと、絞り込みで隠れた行のキーは何もしない
     example: R5
+  - name: columns[].hideMaxWidth
+    type: number
+    required: false
+    default: なし（どの幅でも隠さない）
+    location: argument
+    description: 要素（`<mdmark-table>`）の幅がこの値（px）以下のとき、その列の見出しとセルを隠す
+    constraints: 1 以上の整数。先頭の列には指定できない
+    example: '767'
+  - name: columns[].sortable
+    type: boolean
+    required: false
+    default: '`true`'
+    location: argument
+    description: '`false` の列は、並べ替えの機能を持つ表でも見出しに並べ替えのボタンを出さず、その列で並べ替えない'
+  - name: columns[].verticalAlign
+    type: '"top" | "middle"'
+    required: false
+    default: '`"middle"`'
+    location: argument
+    description: その列のセルの中身の縦の位置。`top` は行の上端、`middle` は行の高さの中央
 request_example: |-
   ```json
   {
@@ -587,7 +707,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -634,6 +754,13 @@ constraints:
     constraint: 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する
   - item: 配列の値の列
     constraint: 値が文字列の配列のセルは、値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補は配列の値を 1 つずつにする。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
+  - item: 狭い幅で隠す列
+    constraint: 要素の幅が `columns[].hideMaxWidth` 以下の間、その列の見出しとセルを出さない。要素の幅が変わるたびにもう一度判定し、並べ替え・絞り込み・ピン止め・列の幅・列の並びを保ち、`mdmark-table-state` を送信しない。幅で隠した列は `state.hidden` に含めない。テーブル設定のパネルでは今の位置に並べたまま、目のアイコンを `disabled` にし、狭い幅で隠れていることを表すアイコンと文言を付ける。幅がしきい値を超えると、利用者が隠していない列はもう一度出す
+    notes: 比べるのは画面の幅でなく要素の幅。幅で隠れている間も、利用者の操作で隠した列とピン止めは `state` に保つ
+  - item: 並べ替えない列
+    constraint: '`columns[].sortable` が `false` の列は、見出しに並べ替えのボタンを出さず、見出しを押しても並べ替えない。`state.sort.key` がその列を指す `state` を代入したときは、通知ブロックを出さずに並べ替えていない状態で描き、`state` を読み取ると `sort` が `null`'
+  - item: セルの縦の位置
+    constraint: '`columns[].verticalAlign` が `top` の列は、本文の行のセルの中身を行の上端に配置する。見出しのセルと行の追加の入力行には適用しない。並べ替え・絞り込み・列の並びの変更の後も同じ列のセルに適用したままにする'
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]

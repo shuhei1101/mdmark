@@ -1,0 +1,83 @@
+# 単体テスト（Red）: テストコード 689dc11b を、実装を 67ff4c51（d1c0eef3 の 1 つ前）に戻した src で実行（手元）
+# 3 件のうち 3 件 fail（redistribute が無い・plain の表に上揃えの class が無い・列を隠した後に幅を決め直さない）
+$ git checkout 67ff4c51 -- src && npx vitest run --project 'unit*' tests/unit/src/table/table.interact.browser.test.ts tests/unit/src/table/table-width.interact.browser.test.ts tests/unit/src/table/table.part.test.ts -t 'redistribut|valign_top'
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-table-column-display-options
+
+ ❯ |unit| tests/unit/src/table/table.part.test.ts (56 tests | 1 failed | 55 skipped) 331ms
+   × test_render_plain_table_when_valign_top 329ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts (21 tests | 1 failed | 20 skipped) 212ms
+   × test_attach_auto_column_widths_when_redistributed 211ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (96 tests | 1 failed | 95 skipped) 283ms
+   × test_attach_tables_when_narrow_hidden_redistributes 281ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-width.interact.browser.test.ts > test_attach_auto_column_widths_when_redistributed
+TypeError: handle.redistribute is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table-width.interact.browser.test.ts/test_attach_auto_column_widths_when_redistributed.png
+
+ ❯ tests/unit/src/table/table-width.interact.browser.test.ts:1108:10
+    1106|   }
+    1107|   setRootWidth(root, 700);
+    1108|   handle.redistribute();
+       |          ^
+    1109|   // 検証: 表の幅の合計が見える幅から枠線と列の数の 1px を引いた幅以下
+    1110|   const tableWidth = Number.parseFloat(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=bd619a0f:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_narrow_hidden_redistributes
+AssertionError: expected 476 to be greater than 476
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_narrow_hidden_redistributes.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3786:5
+    3784|   expect(
+    3785|     table.querySelector<HTMLElement>("thead th")?.offsetWidth ?? 0,
+    3786|   ).toBeGreaterThan(wideTitle ?? 0);
+       |     ^
+    3787|   expect(table.offsetWidth).toBeLessThanOrEqual(scroller.clientWidth);
+    3788| });
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=bd619a0f:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_plain_table_when_valign_top
+AssertionError: expected [ false, false, false, false, …(2) ] to deeply equal [ Array(6) ]
+
+- Expected
++ Received
+
+  [
+-   true,
+    false,
+-   true,
+-   true,
+    false,
+-   true,
++   false,
++   false,
++   false,
++   false,
+  ]
+
+ ❯ tests/unit/src/table/table.part.test.ts:1784:61
+    1782|   const tds = startTags(html).filter((tag) => tag.startsWith("<td"));
+    1783|   expect(tds).toHaveLength(6);
+    1784|   expect(tds.map((tag) => tag.includes("mdmark-cell-top"))).toEqual([
+       |                                                             ^
+    1785|     true,
+    1786|     false,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 170 skipped (173)
+   Start at  22:21:59
+   Duration  1.64s (import 46%, tests 41%, worker 12%, transform 1%)

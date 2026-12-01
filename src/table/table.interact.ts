@@ -32,8 +32,10 @@ import {
   type CopyFormat,
   type CopyState,
   matchesArrayFilter,
+  narrowHiddenEyeLabel,
   PIN_UNPINNED_SUFFIX,
   renderCopyPanel,
+  renderNarrowHiddenNote,
   renderTableMenu,
   renderTableMenuButtonContent,
   renderTableTools,
@@ -113,6 +115,94 @@ function readColumnList(value: string | undefined): number[] {
     .filter(Boolean)
     .map(Number)
     .filter(Number.isInteger);
+}
+
+/** `data-narrow-hide`（`2:767 3:767`）から狭い幅で隠す列としきい値（px）を取り出す */
+function readNarrowHide(
+  value: string | undefined,
+): Array<{ column: number; maxWidth: number }> {
+  return (value ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .flatMap((item) => {
+      const [column, maxWidth] = item.split(":").map(Number);
+      return Number.isInteger(column) && Number.isInteger(maxWidth)
+        ? [{ column: column as number, maxWidth: maxWidth as number }]
+        : [];
+    });
+}
+
+/** 表の全てのセルに、狭い幅で隠している列かを class `is-narrow-hidden` で付ける */
+function markNarrowHiddenCells(
+  table: HTMLTableElement,
+  narrowHidden: Set<number>,
+): void {
+  for (const row of table.rows) {
+    [...row.cells].forEach((cell, index) => {
+      const column =
+        cell.dataset.col === undefined ? index : Number(cell.dataset.col);
+      cell.classList.toggle("is-narrow-hidden", narrowHidden.has(column));
+    });
+  }
+}
+
+/** テーブル設定の案内の、狭い幅で隠している列の文を、隠している列がある間だけ配置する */
+function updateNarrowHiddenNote(
+  menu: HTMLElement | null,
+  shown: boolean,
+): void {
+  menu?.querySelector(".mdmark-table-settings-narrow-note")?.remove();
+  if (shown) {
+    menu
+      ?.querySelector(".mdmark-table-settings-note")
+      ?.insertAdjacentHTML("beforeend", renderNarrowHiddenNote());
+  }
+}
+
+/** 幅を測る要素（`narrowTarget` を省くと描いた要素） */
+function narrowTargetOf(
+  narrowTarget: HTMLElement | undefined,
+  root: HTMLElement,
+): HTMLElement {
+  return narrowTarget ?? root;
+}
+
+/** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。`ResizeObserver` を解除する関数を返却する */
+function attachNarrowHide(options: {
+  narrowTarget: HTMLElement;
+  narrowHide: Array<{ column: number; maxWidth: number }>;
+  current: Set<number>;
+  apply: (next: Set<number>) => void;
+}): () => void {
+  const { narrowTarget, narrowHide, current, apply } = options;
+  if (narrowHide.length === 0) {
+    return () => {};
+  }
+  const update = (width: number): void => {
+    // 付ける前（幅 0）は判定しない
+    if (width <= 0) {
+      return;
+    }
+    const next = new Set(
+      narrowHide
+        .filter((item) => width <= item.maxWidth)
+        .map((item) => item.column),
+    );
+    const same =
+      next.size === current.size &&
+      [...next].every((column) => current.has(column));
+    if (!same) {
+      apply(next);
+    }
+  };
+  const observer = new ResizeObserver((entries) => {
+    const entry = entries.at(-1);
+    if (entry) {
+      update(entry.contentRect.width);
+    }
+  });
+  observer.observe(narrowTarget);
+  return () => observer.disconnect();
 }
 
 /** `data-total`（`2:sum 0:count`）から集計する列と計算を読み込む */
@@ -395,12 +485,18 @@ function updatePinButton(
   }
 }
 
-/** 隠している列のセルを隠す。行の詳細の行と一致なしの行（1 つのセルが全ての列にまたがる）は、表示している列の数にまたがらせる */
+/** 隠している列のセルを隠す。行の詳細の行と一致なしの行（1 つのセルが全ての列にまたがる）は、利用者が隠した列と狭い幅で隠した列を除いた列の数にまたがらせる */
 function hideColumnCells(
   table: HTMLTableElement,
-  options: { hiddenColumns: Set<number>; shownCount: number },
+  options: {
+    hiddenColumns: Set<number>;
+    narrowHidden: Set<number>;
+    columnCount: number;
+  },
 ): void {
-  const { hiddenColumns, shownCount } = options;
+  const { hiddenColumns, narrowHidden, columnCount } = options;
+  const shownCount =
+    columnCount - new Set([...hiddenColumns, ...narrowHidden]).size;
   for (const row of table.rows) {
     if (isWideRow(row)) {
       const cell = row.cells[0];
@@ -417,13 +513,24 @@ function hideColumnCells(
   }
 }
 
-/** 列の表示のメニューの目のボタンに、列を隠しているかを示す。Markdown に記載した先頭の列は隠せない */
+/** 列の表示のメニューの目のボタンに、列を隠しているかを示す。Markdown に記載した先頭の列と、狭い幅で隠している列は切り替えられない */
 function updateEyeButton(
   eye: HTMLButtonElement,
   hiddenColumns: Set<number>,
+  narrowHidden: Set<number>,
 ): void {
   const item = eye.closest<HTMLElement>(".mdmark-table-settings-item");
   const column = Number(item?.dataset.column);
+  if (narrowHidden.has(column)) {
+    eye.removeAttribute("aria-pressed");
+    eye.setAttribute(
+      "aria-label",
+      narrowHiddenEyeLabel(item?.dataset.name ?? ""),
+    );
+    eye.innerHTML = iconSvg("eye-off");
+    eye.disabled = true;
+    return;
+  }
   const hidden = hiddenColumns.has(column);
   eye.setAttribute("aria-pressed", String(hidden));
   eye.setAttribute(
@@ -462,6 +569,7 @@ function readTableSpec(wrapper: HTMLElement): {
   noSort: Set<number>;
   mergeColumns: number[];
   hiddenColumns: Set<number>;
+  narrowHide: ReturnType<typeof readNarrowHide>;
   totalSpecs: ReturnType<typeof readTotalSpecs>;
 } {
   const { dataset } = wrapper;
@@ -477,6 +585,7 @@ function readTableSpec(wrapper: HTMLElement): {
     hiddenColumns: new Set(
       features.includes("columns") ? readColumnList(dataset.hide) : [],
     ),
+    narrowHide: readNarrowHide(dataset.narrowHide),
     totalSpecs: features.includes("total") ? readTotalSpecs(dataset.total) : [],
   };
 }
@@ -704,6 +813,7 @@ function attachTable(
     partStates: PartStates | undefined;
     followHash: boolean;
     onStateChange: (() => void) | undefined;
+    narrowTarget: HTMLElement;
   },
 ): () => void {
   const {
@@ -714,6 +824,7 @@ function attachTable(
     partStates,
     followHash,
     onStateChange,
+    narrowTarget,
   } = options;
   tableCounter += 1;
   const id = `mdmark-table-${tableCounter}`;
@@ -727,8 +838,11 @@ function attachTable(
     noSort,
     mergeColumns,
     hiddenColumns,
+    narrowHide,
     totalSpecs,
   } = readTableSpec(wrapper);
+  // 狭い幅で隠している列（表の状態に入れない）
+  const narrowHidden = new Set<number>();
   const headCells = columnHeadsOf(table);
   const headColumns = headColumnsOf(table);
   /** 見出しのセルの列の位置（`cellIndex` は多段の見出しで列と合わないため使用しない） */
@@ -894,7 +1008,11 @@ function attachTable(
     if (!menuButton) {
       return;
     }
-    const last = order.filter((column) => !hiddenColumns.has(column)).at(-1);
+    const last = order
+      .filter(
+        (column) => !hiddenColumns.has(column) && !narrowHidden.has(column),
+      )
+      .at(-1);
     if (last !== undefined) {
       headCells[last]?.classList.add("mdmark-th-menu-space");
     }
@@ -1374,6 +1492,7 @@ function attachTable(
         })),
         shown: [...shownCalcs],
         hiddenColumns: [...hiddenColumns],
+        narrowHidden: [...narrowHidden],
         labels,
       }),
     );
@@ -1437,13 +1556,14 @@ function attachTable(
   const applyColumns = (): void => {
     hideColumnCells(table, {
       hiddenColumns,
-      shownCount: headCells.length - hiddenColumns.size,
+      narrowHidden,
+      columnCount: headCells.length,
     });
     applyMerges();
     for (const eye of menu?.querySelectorAll<HTMLButtonElement>(
       ".mdmark-table-settings-eye",
     ) ?? []) {
-      updateEyeButton(eye, hiddenColumns);
+      updateEyeButton(eye, hiddenColumns, narrowHidden);
     }
     refreshMenuButton();
     placeMenuSpace();
@@ -1451,6 +1571,30 @@ function attachTable(
     if (pinned.length > 0) {
       pinColumns(pinned);
     }
+  };
+  /** 狭い幅で隠す列を `next` にし、セルの class・列にまたがる行・目のアイコン・案内・表のメニューのボタンの余白を合わせる（表の状態は変えず、通知しない） */
+  const applyNarrowHidden = (next: Set<number>): void => {
+    narrowHidden.clear();
+    for (const column of next) {
+      narrowHidden.add(column);
+    }
+    markNarrowHiddenCells(table, narrowHidden);
+    hideColumnCells(table, {
+      hiddenColumns,
+      narrowHidden,
+      columnCount: headCells.length,
+    });
+    applyMerges();
+    for (const eye of menu?.querySelectorAll<HTMLButtonElement>(
+      ".mdmark-table-settings-eye",
+    ) ?? []) {
+      updateEyeButton(eye, hiddenColumns, narrowHidden);
+    }
+    updateNarrowHiddenNote(
+      menu,
+      narrowHidden.size > 0 && features.includes("columns"),
+    );
+    placeMenuSpace();
   };
   if (features.includes("columns")) {
     applyColumns();
@@ -1915,6 +2059,20 @@ function attachTable(
     onDecided: () => refreshResizeValues?.(),
   });
   cleanups.push(autoWidths.detach);
+  cleanups.push(
+    attachNarrowHide({
+      narrowTarget,
+      narrowHide,
+      current: narrowHidden,
+      apply: (next) => {
+        applyNarrowHidden(next);
+        autoWidths.redistribute();
+        if (pinned.length > 0) {
+          pinColumns(pinned);
+        }
+      },
+    }),
+  );
   updatePinVisibility();
   if (pinned.length > 0) {
     pinColumns(pinned);
@@ -2043,6 +2201,8 @@ export function attachTables(
     longColumnMin?: number | undefined;
     /** 階層の表に指定する部品の開閉の記録（省くと記録しない） */
     partStates?: PartStates | undefined;
+    /** `data-narrow-hide` の表で幅を測る要素（省くと `root`） */
+    narrowTarget?: HTMLElement | undefined;
     /** URL の `#ID` を追うか。`false` なら `#ID` の指す行へ移らない（既定 `true`） */
     followHash?: boolean | undefined;
     /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */
@@ -2082,6 +2242,7 @@ export function attachTables(
         partStates,
         followHash: followHash !== false,
         onStateChange: options.onStateChange,
+        narrowTarget: narrowTargetOf(options.narrowTarget, root),
       }),
     );
   }

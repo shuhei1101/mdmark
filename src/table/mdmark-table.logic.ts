@@ -30,6 +30,12 @@ export type MdmarkTableColumn = {
   editable?: boolean;
   /** セルの中身の描き方 */
   render?: (value: MdmarkTableValue, row: MdmarkTableRow) => Node | string;
+  /** 要素の幅がこの値（px）以下のとき、その列の見出しとセルを隠す */
+  hideMaxWidth?: number;
+  /** `false` の列は並べ替えのボタンを出さず、その列で並べ替えない */
+  sortable?: boolean;
+  /** 本文のセルの中身の縦の位置 */
+  verticalAlign?: "top" | "middle";
 };
 
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
@@ -234,6 +240,44 @@ const flagsIssue = (
     : undefined;
 };
 
+/** 狭い幅で隠すしきい値・並べ替え・縦の位置の指定の誤り */
+const displayIssue = (
+  column: Record<string, unknown>,
+  path: string,
+  index: number,
+): TableSpecIssue | undefined => {
+  const { hideMaxWidth, sortable, verticalAlign } = column;
+  if (
+    hideMaxWidth !== undefined &&
+    !(Number.isInteger(hideMaxWidth) && (hideMaxWidth as number) >= 1)
+  ) {
+    return issueOf(
+      `${path}.hideMaxWidth`,
+      " に 1 以上の整数（px）を指定してください。",
+    );
+  }
+  if (hideMaxWidth !== undefined && index === 0) {
+    return issueOf(
+      `${path}.hideMaxWidth`,
+      " は先頭の列に指定できません。先頭の列は隠せません。",
+    );
+  }
+  if (!isOptionalBoolean(sortable)) {
+    return issueOf(`${path}.sortable`, " に真偽値を指定してください。");
+  }
+  if (
+    verticalAlign !== undefined &&
+    verticalAlign !== "top" &&
+    verticalAlign !== "middle"
+  ) {
+    return issueOf(
+      `${path}.verticalAlign`,
+      " に `top` か `middle` を指定してください。",
+    );
+  }
+  return undefined;
+};
+
 /** 絞り込みの指定の誤り */
 const filterIssue = (
   filter: unknown,
@@ -285,6 +329,7 @@ const columnIssue = (
   return (
     identityIssue(column, path, seen) ??
     flagsIssue(column, path, index) ??
+    displayIssue(column, path, index) ??
     filterIssue(column.filter, `${path}.filter`) ??
     renderIssue ??
     widthIssue(column.width, `${path}.width`)
@@ -741,6 +786,25 @@ const columnLinesOf = (spec: TableSpec): ColumnLines[] =>
     })),
   }));
 
+/** 狭い幅で隠す列と上揃えの列の引数（どちらも無ければ持たない） */
+const narrowOptionsOf = (
+  columns: MdmarkTableColumn[],
+): Pick<TableOptions, "narrowHide" | "valignTop"> => {
+  const narrowHide = columns.flatMap((column, index) =>
+    column.hideMaxWidth === undefined
+      ? []
+      : [{ column: index, maxWidth: column.hideMaxWidth }],
+  );
+  const valignTop = positionsOf(
+    columns,
+    (column) => column.verticalAlign === "top",
+  );
+  return {
+    ...(narrowHide.length > 0 ? { narrowHide } : {}),
+    ...(valignTop.length > 0 ? { valignTop } : {}),
+  };
+};
+
 /** 確認済みの指定を `renderTable` の引数にする */
 export const toTableOptions = (spec: TableSpec): TableOptions => {
   const { columns, rows } = spec;
@@ -782,8 +846,14 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
     filters,
     long,
     noSort: features.includes("sort")
-      ? findNoSortColumns({ long, sorts: [] })
+      ? [
+          ...new Set([
+            ...findNoSortColumns({ long, sorts: [] }),
+            ...positionsOf(columns, (column) => column.sortable === false),
+          ]),
+        ].sort((a, b) => a - b)
       : [],
+    ...narrowOptionsOf(columns),
     ...(pin.length > 0 ? { pin } : {}),
     hide: positionsOf(columns, (column) => column.hidden === true),
     widthRanges: columns.flatMap((column, index) =>
