@@ -5,7 +5,7 @@ lead: アプリの画面が、配布物を読み込んだページに `<mdmark-t
 primary_actor: mdmark を使用するアプリの画面
 stakeholders:
   - name: アプリの画面
-    interest: 表をアプリごとに作らずに、データを指定するだけで Markdown の表と同じ並べ替え・絞り込み・ピン止め・列の表示・列の並べ替え・列の幅の変更・長い文字の折り返しを使用でき、行とセルの操作を自分の処理（詳細を開く・保存する）に結び付けられる
+    interest: 表をアプリごとに作らずに、データを指定するだけで Markdown の表と同じ並べ替え・絞り込み・ピン止め・列の表示・列の並べ替え・列の幅の変更・長い文字の折り返しを使用でき、狭い幅で隠す列・並べ替えない列・セルの縦の位置を列ごとに決められ、行とセルの操作を自分の処理（詳細を開く・保存する）に結び付けられる
   - name: 利用者
     interest: どのアプリの一覧も、mdmark の文書の表と同じ外観と操作で参照でき、長い文字が隣の列に重ならない
 trigger: アプリの画面が、データベースの一覧を表で表示する
@@ -173,7 +173,7 @@ scenarios:
       - name: アプリの画面
         description: 正常シナリオと同じ。`<mdmark-table>` の後ろに段落を 1 つ持つ
       - name: 誤ったデータ
-        description: 行のデータに配列でないものを指定するものと、列の定義に同じ列名を 2 つ指定するものの 2 通り
+        description: 行のデータに配列でないものを指定するもの、列の定義に同じ列名を 2 つ指定するもの、列の定義の狭い幅で隠すしきい値に数でない値を指定するものの 3 通り
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -190,7 +190,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - 2 通りとも、`<mdmark-table>` の場所に誤った指定の名前を記載した誤りの通知が出る
+      - 3 通りとも、`<mdmark-table>` の場所に誤った指定の名前を記載した誤りの通知が出る
       - '`<mdmark-table>` の後ろの段落が表示されている'
     test: test_error_when_data_invalid
   - name: 正常シナリオ（入力欄を返却する列を描く）
@@ -435,6 +435,97 @@ scenarios:
       - 行の追加のイベントが 1 回届き、キー `t-6` と入力した値を持つ
       - 入力行は閉じずに残り、入力したキーと値を持ったままで、表は 5 行のまま
     test: test_normal_when_row_add_held
+  - name: 正常シナリオ（狭い幅で列を隠す）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオと同じ。`<mdmark-table>` の幅を 800px と 390px に切り替えるボタンを持つ
+      - name: 列の定義と行のデータ
+        description: 正常シナリオと同じ 4 列と 5 行。担当と更新日の列に、表の幅が 767px 以下のときに隠すしきい値を指定する
+        notes: 390px で 4 列の最小の幅の合計は収まらず、タイトルと状態の 2 列の最小の幅の合計は収まる
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: しきい値を持つ列の定義と行のデータを指定する
+        T-->>U: 幅 800px の 4 列の表
+        U->>A: 幅を 390px にする
+        A->>T: 要素の幅を 390px にする
+        T-->>U: 担当と更新日の列を隠した 2 列の表
+        U->>A: 幅を 800px に戻す
+        T-->>U: 4 列の表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 幅 800px では、タイトル・状態・担当・更新日の 4 列が描かれる
+      - 幅 390px では、担当と更新日の列の見出しとセルが出ず、タイトルと状態の 2 列が `<mdmark-table>` の幅に収まり、表は横にスクロールしない
+      - 幅を 800px に戻すと、担当と更新日の列がもう一度出る
+      - 幅で隠した列は、利用者がテーブル設定で隠した列として表の状態に含まれない
+      - しきい値を指定しない列は、どの幅でも隠れない
+    test: test_normal_when_columns_hidden_by_width
+  - name: 正常シナリオ（列ごとに並べ替えをオフにする）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオと同じ。並べ替えを付ける
+      - name: 列の定義と行のデータ
+        description: 正常シナリオの 4 列に、行のメニューのボタンを返却する操作の列を加える。操作の列に並べ替えをオフにする指定をする
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 並べ替えをオフにした操作の列を持つ列の定義を指定する
+        T-->>U: 操作の列だけ並べ替えのボタンが無い表
+        U->>T: 操作の列の見出しを押す
+        T-->>U: 並びの変わらない表
+        U->>T: 更新日の列の見出しを押す
+        T-->>U: 更新日の順に並んだ表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 操作の列の見出しに並べ替えのボタンが無く、ほかの 4 列の見出しには並べ替えのボタンがある
+      - 操作の列の見出しを押しても、行の並びは変わらない
+      - 更新日の列の見出しを押すと、行が更新日の順に並ぶ
+      - 表の状態の並べ替えで操作の列を指定しても、行は並べ替えない（誤りの通知も出ない）
+    test: test_normal_when_column_sort_disabled
+  - name: 正常シナリオ（セルを上揃えにする）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオと同じ
+      - name: 列の定義と行のデータ
+        description: 正常シナリオと同じ 4 列と 5 行。セルの縦の位置を上揃えにする指定をする
+        notes: 2 行目のタイトルは列の幅を超える 200 文字で、折り返して複数行になる
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 上揃えの指定を持つ列の定義と行のデータを指定する
+        T-->>U: セルの中身を行の先頭に配置した表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 行目の状態・担当・更新日のセルの中身の上端が、タイトルのセルの 1 行目の文字の上端と同じ高さにある
+      - 上揃えを指定しない表では、今と同じく中身が行の高さの中央に配置される
+    test: test_normal_when_cells_aligned_top
 tags:
   - name: topic:表
     main: true
