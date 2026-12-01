@@ -331,7 +331,7 @@ test("test_render_now_when_card_rendered", async () => {
   expect(
     element
       .querySelector('.mdmark-view-board li[data-key="T2"]')
-      ?.getAttribute("aria-selected"),
+      ?.getAttribute("aria-current"),
   ).toBe("true");
   expect(clicked).not.toHaveBeenCalled();
 });

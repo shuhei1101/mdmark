@@ -259,9 +259,13 @@ function boardCard(el: HTMLElement, key: string): HTMLElement {
   return card;
 }
 
-/** `aria-selected="true"` を持つカードと表形式の行の `data-key` */
+/** `aria-current="true"` を持つカードと `aria-selected="true"` を持つ表形式の行の `data-key` */
 function selectedKeys(el: HTMLElement): string[] {
-  return [...el.querySelectorAll<HTMLElement>('[aria-selected="true"]')].map(
+  return [
+    ...el.querySelectorAll<HTMLElement>(
+      'li[aria-current="true"], tr[aria-selected="true"]',
+    ),
+  ].map(
     (element) =>
       `${element.tagName.toLowerCase()}:${element.dataset.key ?? ""}`,
   );
@@ -287,7 +291,7 @@ test("test_draw_view_when_card_rendered", async () => {
   for (const key of KEYS) {
     expect(boardCard(el, key).querySelector("div.app-card")).not.toBeNull();
   }
-  expect(boardCard(el, "T2").getAttribute("aria-selected")).toBe("true");
+  expect(boardCard(el, "T2").getAttribute("aria-current")).toBe("true");
   expect(clicked).toEqual([]);
 });
 

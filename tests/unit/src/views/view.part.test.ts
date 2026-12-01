@@ -147,9 +147,12 @@ const KEYED_ITEMS = [
   ["確認", "完了", "田中"],
 ];
 
-/** `aria-selected="true"` を持つ開始タグの `data-key` を、タグの名前ごとに返却する */
+/** カードの `aria-current="true"` と行の `aria-selected="true"` を持つ開始タグの `data-key` を、タグの名前ごとに返却する */
 function selectedKeys(html: string): string[] {
-  return matches(html, /<(li|tr)\b[^>]*aria-selected="true"[^>]*>/g).map(
+  return matches(
+    html,
+    /<(li\b[^>]*aria-current|tr\b[^>]*aria-selected)="true"[^>]*>/g,
+  ).map(
     (tag) => `${tag.slice(1, 3)}:${/data-key="([^"]*)"/.exec(tag)?.[1] ?? ""}`,
   );
 }
@@ -186,6 +189,7 @@ test("test_render_view_when_selected_unknown", async () => {
   } as Parameters<typeof renderView>[0]);
   // 検証
   expect(html).not.toContain("aria-selected");
+  expect(html).not.toContain("aria-current");
 });
 
 // cardSlots のカードは中身を描かず差し込む場所だけを持つ（正常系）
