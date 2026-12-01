@@ -139,7 +139,6 @@ test("test_zoomed", async () => {
         buttons.map((button) => button.getAttribute("aria-label")),
       ),
   ).resolves.toEqual([
-    "拡大した画像を移動",
     "縮小",
     "倍率 250%。全体が収まる倍率に戻す",
     "拡大",

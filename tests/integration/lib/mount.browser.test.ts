@@ -14699,13 +14699,22 @@ test("test_normal_when_media_fit_to_viewport_height", async () => {
   // 検証: 縦の動画と縦長の画像が高さの上限に収まり、縦横の比を保つ
   const portraitBox = videoBox(portrait as HTMLVideoElement);
   expect(portraitBox.height).toBeLessThanOrEqual(limit + 1);
+  const portraitInner = {
+    width: (portrait as HTMLVideoElement).clientWidth,
+    height: (portrait as HTMLVideoElement).clientHeight,
+  };
   expect(
-    Math.abs(portraitBox.width - (portraitBox.height * 720) / 1280),
+    Math.abs(portraitInner.width - (portraitInner.height * 720) / 1280),
   ).toBeLessThanOrEqual(1);
   const tallBox = (tall as HTMLImageElement).getBoundingClientRect();
   expect(tallBox.height).toBeLessThanOrEqual(limit + 1);
+  // 縦横の比は枠線を除いた内寸で比べる
+  const tallInner = {
+    width: (tall as HTMLImageElement).clientWidth,
+    height: (tall as HTMLImageElement).clientHeight,
+  };
   expect(
-    Math.abs(tallBox.width - (tallBox.height * 600) / 1600),
+    Math.abs(tallInner.width - (tallInner.height * 600) / 1600),
   ).toBeLessThanOrEqual(1);
   // 検証: 小さい動画と画像は引き延ばさない（動画は枠線を除いた幅）
   expect((smallVideo as HTMLVideoElement).clientWidth).toBe(320);

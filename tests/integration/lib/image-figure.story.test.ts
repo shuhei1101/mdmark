@@ -259,8 +259,10 @@ async function readTallImage(id: string) {
       .querySelector(".mdmark-image-open-icon")
       ?.getBoundingClientRect();
     return {
-      width: box.width,
-      height: box.height,
+      // 枠線を除いた内寸
+      width: image.clientWidth,
+      height: image.clientHeight,
+      outerHeight: box.height,
       right: box.right,
       top: box.top,
       iconRight: icon?.right ?? 0,
@@ -277,9 +279,9 @@ test("test_tall_image", async () => {
   // 準備・実行
   const size = await readTallImage("tall-image");
   // 検証
-  expect(Math.abs(size.height - size.viewportHeight * 0.8)).toBeLessThanOrEqual(
-    1,
-  );
+  expect(
+    Math.abs(size.outerHeight - size.viewportHeight * 0.8),
+  ).toBeLessThanOrEqual(1);
   expect(
     Math.abs(size.width / size.height - size.naturalWidth / size.naturalHeight),
   ).toBeLessThanOrEqual(0.02);
@@ -292,7 +294,7 @@ test("test_max_height_attr", async () => {
   // 準備・実行
   const size = await readTallImage("max-height-attr");
   // 検証
-  expect(Math.abs(size.height - size.viewportHeight * 0.4)).toBeLessThanOrEqual(
-    1,
-  );
+  expect(
+    Math.abs(size.outerHeight - size.viewportHeight * 0.4),
+  ).toBeLessThanOrEqual(1);
 });
