@@ -14716,11 +14716,9 @@ test("test_normal_when_media_fit_to_viewport_height", async () => {
   expect(
     Math.abs(tallInner.width - (tallInner.height * 600) / 1600),
   ).toBeLessThanOrEqual(1);
-  // 検証: 小さい動画と画像は引き延ばさない（動画は枠線を除いた幅）
+  // 検証: 小さい動画と画像は引き延ばさない（枠線を除いた幅）
   expect((smallVideo as HTMLVideoElement).clientWidth).toBe(320);
-  expect(
-    Math.round((smallImage as HTMLImageElement).getBoundingClientRect().width),
-  ).toBe(200);
+  expect((smallImage as HTMLImageElement).clientWidth).toBe(200);
   // 検証: 幅を記載した画像は指定の幅で出す
   expect(
     Math.round((smallWide as HTMLImageElement).getBoundingClientRect().width),
