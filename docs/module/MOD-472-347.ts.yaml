@@ -205,6 +205,12 @@ functions:
         condition: '`data-features="sort pin resize"` の 3 列の表（列名 `列 1`〜`列 3`、ピン止めのボタンを出した状態）を、ボタンを含む見出しの幅の合計より狭く、ボタンを除いた幅の合計より広い幅の要素に付ける'
         mock: なし
         expected: 表の幅が包む要素の `clientWidth` 以下で、全てのピン止めのボタンが `hidden`
+      - name: test_attach_auto_column_widths_when_redistributed
+        case: 正常
+        summary: 隠す列が変わった後に redistribute を呼ぶと、今の見える幅で列の幅を決め直す
+        condition: '`test_attach_auto_column_widths` の表を幅 1280px で付けて列の幅を決めた後、説明の列（長文の列）のセルに `is-narrow-hidden` を付け、描く先を幅 700px にして、`ResizeObserver` の通知の前に `redistribute` を呼ぶ'
+        mock: なし（ブラウザ）
+        expected: 表の `--mdmark-auto-table-width` が、表を包む要素の `clientWidth` から表の左右の枠線と表示している列の数の 1px を引いた幅以下
     status: planned
 refs:
   - IF-472-35#constraints[列の幅]

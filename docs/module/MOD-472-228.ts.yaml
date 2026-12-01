@@ -366,6 +366,12 @@ functions:
         condition: '`test_attach_tables_when_narrow_hidden` の表を 900px で付け、担当の列を目のアイコンで隠してから幅を 390px にし、900px に戻す'
         mock: なし（ブラウザ）
         expected: 900px に戻した後、担当の列のセルが `hidden` を持ち、更新日の列のセルは `hidden` も `is-narrow-hidden` も持たない。表のメニューのボタンの隠した列の数は 390px の間も 1
+      - name: test_attach_tables_when_narrow_hidden_redistributes
+        case: 正常
+        summary: 狭い幅で隠す列が変わると、表示している列の幅を今の見える幅で決め直す
+        condition: '中身の幅が見える幅より広い長文の列（`long: [0]`、`longColumnMin: 10`）と、担当・更新日に `narrowHide`（767px）を持つ 4 列の表を、幅 900px の描く先に付ける。`narrowTarget` は描く先と別の幅 900px の要素にし、列の幅を決めた後に `narrowTarget` だけを 600px にする（表の見える幅は変えない）'
+        mock: なし（ブラウザ）
+        expected: 担当・更新日が狭い幅で隠れた後、タイトルの列の見出しの `offsetWidth` が隠す前より広く（空いた幅を使う）、表の `offsetWidth` が表を包む要素の `clientWidth` 以下
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - 'MOD-472-218#functions[computeTotal]'

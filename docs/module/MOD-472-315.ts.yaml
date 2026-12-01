@@ -645,6 +645,13 @@ functions:
       description: '`<table tabindex="0" aria-label="表">` で始まる HTML'
     refs:
       - MOD-793-3#classes[MdmarkTableElement]
+    unit_tests:
+      - name: test_render_plain_table_when_valign_top
+        case: 正常
+        summary: 上揃えの列の本文の td だけに mdmark-cell-top を付ける
+        condition: '3 列・2 行で `valignTop: [0, 2]`'
+        mock: なし
+        expected: 本文の `td` 6 つのうち 1・3 列目だけが `mdmark-cell-top` を持ち、見出しの `th` は持たない
   - name: cellEditorLabel
     title: 編集中のセルの入力欄の名前を返却する
     container: src/table/table.part.ts
