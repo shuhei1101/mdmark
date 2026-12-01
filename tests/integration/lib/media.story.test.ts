@@ -281,33 +281,12 @@ async function readHandle(page: Page) {
   });
 }
 
-/** 大きさのメニューの出方 */
-async function readMenu(page: Page) {
-  return page.evaluate(() => {
-    const menu = document.querySelector(
-      ".mdmark-media-size-menu",
-    ) as HTMLElement;
-    const box = menu.getBoundingClientRect();
-    const buttons = [...menu.querySelectorAll("button")];
-    const active = document.activeElement as HTMLElement | null;
-    return {
-      menuOpen: menu.matches(":popover-open"),
-      menuInView: box.left >= 0 && box.right <= window.innerWidth,
-      labels: buttons.map((button) => button.textContent),
-      disabled: buttons
-        .filter((button) => button.disabled)
-        .map((button) => button.dataset.size),
-      activeSize: active?.dataset.size,
-    };
-  });
-}
-
-/** リサイズハンドルと大きさのメニューの出方（ハンドルを付け終えるまで待つ） */
+/** リサイズハンドルの出方（ハンドルを付け終えるまで待つ） */
 async function readResize(page: Page) {
   await page.waitForSelector("button.mdmark-media-resize", {
     state: "attached",
   });
-  return { ...(await readHandle(page)), ...(await readMenu(page)) };
+  return readHandle(page);
 }
 
 // 動画の右下の角に 24×24 の押せる範囲があり、L 字の線は出さない（VideoResizable）
@@ -325,7 +304,13 @@ test("test_video_resizable", async () => {
     1,
   );
   expect(resize.line).toBe("0");
-  expect(resize.menuOpen).toBe(false);
+  // 押してもメニューを開かない
+  await expect(
+    page.locator("button.mdmark-media-resize").getAttribute("aria-haspopup"),
+  ).resolves.toBeNull();
+  await expect(
+    page.locator("button.mdmark-media-resize").getAttribute("popovertarget"),
+  ).resolves.toBeNull();
 });
 
 // 動画にポインターを乗せると、角のすぐ下に L 字の線を出す（VideoResizableHover）
@@ -355,35 +340,17 @@ test("test_video_resizable_focus", async () => {
   expect(outline).not.toBe("none");
 });
 
-// 大きさのメニューを開き、元の大きさのときは「元の大きさに戻す」を押せない（VideoResizeMenu）
-test("test_video_resize_menu", async () => {
-  // 準備・実行
-  const page = await open("video-resize-menu");
-  // 検証
-  await expect.poll(async () => (await readResize(page)).menuOpen).toBe(true);
-  const resize = await readResize(page);
-  expect(resize.labels).toEqual([
-    "小さくする",
-    "大きくする",
-    "元の大きさに戻す",
-  ]);
-  expect(resize.disabled).toContain("reset");
-  expect(resize.menuInView).toBe(true);
-  expect(resize.activeSize).toBe("smaller");
-});
-
-// 幅 160px（下限）の動画では、メニューが画面の中に収まり、「小さくする」を押せない（VideoResizableNarrow）
+// 幅 160px（下限）の動画では、ハンドルが画面の中に収まる（VideoResizableNarrow）
 test("test_video_resizable_narrow", async () => {
   // 準備・実行
   const page = await open("video-resizable-narrow");
   // 検証
-  await expect.poll(async () => (await readResize(page)).menuOpen).toBe(true);
+  await expect.poll(async () => (await readResize(page)).focused).toBe(true);
   const resize = await readResize(page);
-  expect(resize.disabled).toContain("smaller");
-  expect(resize.menuInView).toBe(true);
   expect(resize.right).toBeLessThanOrEqual(
     await page.evaluate(() => window.innerWidth),
   );
+  expect(Math.abs(resize.right - resize.videoRight)).toBeLessThanOrEqual(1);
 });
 
 // 印刷では、ハンドルとメニューを出さず、poster の画像とキャプションを出す（VideoResizablePrint）
@@ -401,4 +368,52 @@ test("test_video_resizable_print", async () => {
   const media = await readMedia(page, "figure.mdmark-media video");
   expect(media.printDisplay).toBe("block");
   expect(media.caption).toBe("素材の確認");
+});
+
+/** 動画の描いた大きさと画面の高さ（メタデータを読み込むまで待つ） */
+async function readVideoSize(page: Page) {
+  await page.waitForFunction(
+    () =>
+      (document.querySelector("figure.mdmark-media video") as HTMLVideoElement)
+        ?.readyState >= 1,
+  );
+  return page.evaluate(() => {
+    const video = document.querySelector(
+      "figure.mdmark-media video",
+    ) as HTMLVideoElement;
+    const box = video.getBoundingClientRect();
+    return {
+      width: box.width,
+      height: box.height,
+      naturalWidth: video.videoWidth,
+      naturalHeight: video.videoHeight,
+      viewportHeight: window.innerHeight,
+    };
+  });
+}
+
+// 縦の動画は高さが画面の高さの 80% に収まり、幅は縦横の比で縮み、ハンドルが縮んだ動画の角に付く（VideoPortrait）
+test("test_video_portrait", async () => {
+  // 準備・実行
+  const page = await open("video-portrait");
+  // 検証
+  const size = await readVideoSize(page);
+  expect(Math.abs(size.height - size.viewportHeight * 0.8)).toBeLessThanOrEqual(
+    1,
+  );
+  expect(
+    Math.abs(size.width / size.height - size.naturalWidth / size.naturalHeight),
+  ).toBeLessThanOrEqual(0.02);
+  const resize = await readResize(page);
+  expect(Math.abs(resize.right - resize.videoRight)).toBeLessThanOrEqual(1);
+});
+
+// 元の大きさが小さい動画は、引き延ばさずに元の大きさで出す（VideoSmall）
+test("test_video_small", async () => {
+  // 準備・実行
+  const page = await open("video-small");
+  // 検証（枠線の 1px ずつを除く）
+  const size = await readVideoSize(page);
+  expect(Math.abs(size.width - 2 - size.naturalWidth)).toBeLessThanOrEqual(1);
+  expect(Math.abs(size.height - 2 - size.naturalHeight)).toBeLessThanOrEqual(1);
 });

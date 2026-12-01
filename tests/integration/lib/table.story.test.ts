@@ -2452,54 +2452,6 @@ test("test_table_menu_overflow", async () => {
   ).resolves.toBe(true);
 });
 
-// テーブル設定の既定のつまみの列の移動のメニューを、つまみの行の中に開き、どちらのボタンも押せる（ReorderMoveMenu）
-test("test_reorder_move_menu", async () => {
-  // 準備・実行
-  const page = await open("reorder-move-menu");
-  // 検証
-  const item = page.locator('.mdmark-table-settings-item[data-name="既定"]');
-  await expect(
-    item.locator(".mdmark-table-settings-grip").getAttribute("aria-expanded"),
-  ).resolves.toBe("true");
-  const menu = item.locator(".mdmark-table-move-menu");
-  await expect(menu.isVisible()).resolves.toBe(true);
-  await expect(menu.getAttribute("aria-label")).resolves.toBe(
-    "「既定」の列の移動",
-  );
-  await expect(menu.locator("button").allInnerTexts()).resolves.toEqual([
-    "前へ移す",
-    "後ろへ移す",
-  ]);
-  for (const button of await menu.locator("button").all()) {
-    await expect(button.isDisabled()).resolves.toBe(false);
-  }
-  // 検証: 一覧の直下は li だけ
-  await expect(
-    page
-      .locator(".mdmark-table-settings-list")
-      .evaluate((list) =>
-        [...list.children].every((child) => child.tagName === "LI"),
-      ),
-  ).resolves.toBe(true);
-});
-
-// 先頭の名前の列の移動のメニューは、前へ移すが押せない（ReorderMoveMenuFirst）
-test("test_reorder_move_menu_first", async () => {
-  // 準備・実行
-  const page = await open("reorder-move-menu-first");
-  // 検証
-  const menu = page.locator(
-    '.mdmark-table-settings-item[data-name="名前"] .mdmark-table-move-menu',
-  );
-  await expect(menu.isVisible()).resolves.toBe(true);
-  await expect(
-    menu.locator('button[data-move="before"]').isDisabled(),
-  ).resolves.toBe(true);
-  await expect(
-    menu.locator('button[data-move="after"]').isDisabled(),
-  ).resolves.toBe(false);
-});
-
 // 空白を持たない行内のコードの列と区切りの無い英数字の列は、一番長い行の幅以上で描き、セルの中身が隣の列に重ならず、表の中で横にスクロールする（LongCodeCells）
 test("test_long_code_cells", async () => {
   // 準備・実行
