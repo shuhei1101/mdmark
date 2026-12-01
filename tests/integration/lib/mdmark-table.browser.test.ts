@@ -796,7 +796,7 @@ test("test_normal_when_row_added_with_key", async () => {
   await submit();
   expect(details).toHaveLength(1);
   expect(details[0]?.key).toBe("T-6");
-  expect(details[0]?.values.title).toBe("行のキーを入れる");
+  expect(details[0]?.values?.title).toBe("行のキーを入れる");
   expect(element.querySelector(".mdmark-table-add-input")).not.toBeNull();
   // 実行・検証: もう一度押すと入力行が閉じる
   await submit();
@@ -934,7 +934,9 @@ test("test_normal_when_array_values_given", async () => {
   press(document.activeElement ?? element, "Escape");
   find<HTMLButtonElement>(headOf(element, "tags"), ".mdmark-sort").click();
   const joined = shownKeys(element).map((key) =>
-    (data.find((row) => row.key === key)?.values.tags as string[]).join(", "),
+    ((data.find((row) => row.key === key)?.values.tags ?? []) as string[]).join(
+      ", ",
+    ),
   );
   expect(joined).toEqual([...joined].sort((a, b) => b.localeCompare(a, "ja")));
 });
