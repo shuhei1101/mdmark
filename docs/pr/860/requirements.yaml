@@ -52,7 +52,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-58.yaml
     impact: run_only
-    detail: 画像の高さの上限が印刷に持ち込まれないことを確かめる
+    detail: 画像・動画の大きさの決め方が変わっても、画像・動画を印刷に出す流れが壊れないことを回帰で確かめる
     depends_on: []
 docs:
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
@@ -77,7 +77,7 @@ docs:
     status: todo
   - page: docs/guide/用語集.yaml
     new: false
-    change: リサイズハンドル・列の並べ替え・ライトボックスの用語から、メニューとボタンの記載を削除する
+    change: リサイズハンドル・列の並べ替え・ライトボックスの用語から、メニューとボタンの記載を削除する。リサイズハンドルの「動画は元の大きさに戻し」を、開いた直後の大きさ（画面の高さの上限を適用した大きさ）に戻す記載に修正する
     status: todo
   - page: docs/guide/図を描く-図を描く.md
     new: false
