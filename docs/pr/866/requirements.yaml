@@ -1,0 +1,136 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの画面が、コメントの一覧の行の中身・本文・修正の入力欄・元に戻す行をアプリの要素で描き、項目を指さないコメントも一覧に並べる。ビューのボードの列の並び・0 件の列の文言・狭い幅の縦の並び・背景のドラッグを指定し、切り替えと絞り込みを出さない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: アプリの画面が、セルの編集を始めるときの入力位置と、行の追加のキーが空・重なるときの文言を指定する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: changed
+    detail: 背景を透明にした利用側でも、浮く部品と留まる部品が後ろの本文と重ならずに参照できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: ピン止めした列・見出し行・集計の行の重なりの修正が、表のピン止めと横のスクロールを壊しうる
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: following
+    detail: 部品をカスタム要素で描くの変更に追随する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: following
+    detail: 表をカスタム要素で描くの変更に追随する
+    depends_on:
+      - docs/scenario/SC-793-2.yaml
+docs:
+  - page: docs/data/DATA-834-1.yaml
+    new: false
+    change: 行の差し込み・本文の差し替え・アプリの入力欄で受ける修正・元に戻す行のプロパティと、`quote`・`docId` を任意にすることを追加する
+    status: todo
+  - page: docs/data/DATA-793-1.yaml
+    new: false
+    change: 表と列の単位の編集を始めるときの入力位置と、`features.add` の空のキー・重なるキーの文言のキーを追加する
+    status: todo
+  - page: docs/data/DATA-797-1.yaml
+    new: false
+    change: ボードの列の並び・列ごとの 0 件の文言・切り替えと絞り込みを出さない指定・縦に並べる幅・背景のドラッグのキーを追加する
+    status: todo
+  - page: docs/interface/IF-834-1.ts.yaml
+    new: false
+    change: 追加したオプションと、修正・元に戻すイベントの入出力と制約を追加する
+    status: todo
+  - page: docs/interface/IF-793-1.ts.yaml
+    new: false
+    change: 入力位置の指定と、行の追加のキーの検査の文言の指定を追加する
+    status: todo
+  - page: docs/interface/IF-797-1.ts.yaml
+    new: false
+    change: ボードの列の並び・0 件の列の文言・切り替えと絞り込みを出さない指定・縦の並び・背景のドラッグを追加する
+    status: todo
+  - page: docs/component/CMP-834-1.ts.yaml
+    new: false
+    change: 差し込んだ要素・差し替えた本文・元に戻す行・引用の無いコメントのまとまりの状態を追加する
+    status: todo
+  - page: docs/component/CMP-472-25.ts.yaml
+    new: false
+    change: 0 件の列・切り替えの無いボード・縦の並び・背景のドラッグの状態を追加する
+    status: todo
+  - page: docs/component/CMP-472-61.ts.yaml
+    new: false
+    change: 浮く部品（テーブル設定・ツリーの表のツールチップ）の背景と、ピン止めした列・見出し行・集計の行の重なりを修正する
+    status: todo
+  - page: docs/component/CMP-801-1.ts.yaml
+    new: false
+    change: 再生のダイアログの背景を不透明な色にする
+    status: todo
+  - page: docs/module/MOD-834-1.ts.yaml
+    new: false
+    change: 行の差し込み・本文の差し替え・元に戻す行・引用の無いコメントの描き方を追加する
+    status: todo
+  - page: docs/module/MOD-834-2.ts.yaml
+    new: false
+    change: 追加したプロパティと、修正・元に戻すイベントの送信を追加する
+    status: todo
+  - page: docs/module/MOD-793-1.ts.yaml
+    new: false
+    change: 入力位置と文言の指定の型・確認と、キーの検査の文言の差し替えを追加する
+    status: todo
+  - page: docs/module/MOD-793-2.ts.yaml
+    new: false
+    change: 編集を始めるときの入力位置の決め方を追加する
+    status: todo
+  - page: docs/module/MOD-793-3.ts.yaml
+    new: false
+    change: 入力位置と文言の指定の受け取りと描画を追加する
+    status: todo
+  - page: docs/module/MOD-797-1.ts.yaml
+    new: false
+    change: 追加したオプションの受け取りと背景のドラッグを追加する
+    status: todo
+  - page: docs/module/MOD-472-160.ts.yaml
+    new: false
+    change: 列の並び・0 件の列・切り替えを出さないボードの HTML を追加する
+    status: todo
+  - page: docs/module/MOD-472-154.ts.yaml
+    new: false
+    change: ビューの追加したオプションの型と検査を追加する
+    status: todo
+  - page: docs/module/MOD-472-170.css.yaml
+    new: false
+    change: 浮く部品の背景・留まる部品の重なり・ボードの縦の並び・コメントの一覧の追加した行の規則を追加する
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: コメントの一覧とビューの追加したオプションの使用方法を追加する
+    status: todo
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 入力位置と行の追加のキーの検査の文言の指定の使用方法を追加する
+    status: todo
+  - page: docs/guide/カスタマイズ-テーマを上書きする.md
+    new: false
+    change: '`--mdmark-color-bg-opaque` で塗る浮く部品・留まる部品の説明を今の範囲に合わせる'
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: 3 つのカスタム要素の追加したプロパティ・イベントと公開する型を追加する
+    status: todo
+scope_out:
+  - item: コメントの一覧のコメントごとの場所と、引用を切る行数の指定
+    reason: '要望に含まれない。#864 の後に入れる別の要望で、計画の依存が #864 を指す'
+    plan: '#862'
+  - item: MindStella・dev-docs の CSS で浮く部品を部品ごとに上書きする対応
+    reason: '#856 の決定事項で mdmark の CSS を修正すると決定した'
+    plan: none
+  - item: 利用側（mindstella・dev-docs）の画面を新しいオプションで置き換える作業
+    reason: 要望に含まれない。各利用側の作業 PR（shuhei1101/mindstella#742・shuhei1101/dev-docs#354）が受け持つ
+    plan: none
