@@ -229,3 +229,83 @@ test("test_error_when_data_invalid", async () => {
     expect(element.querySelector(".mdmark-notice")).toBeNull();
   }
 });
+
+// カードの中身をアプリの関数が描き、選択中の項目をカードと行で示す。カードの中のボタンでは項目の押下を送信しない（正常系（カードの中身を差し替えて選択中の項目を示す））
+test("test_normal_when_card_rendered", async () => {
+  // 準備
+  await loadBuilt();
+  const element = place(
+    document.createElement("mdmark-view") as ViewElement & {
+      renderCard?: (item: MdmarkViewItem) => Node | string;
+      selected?: string;
+    },
+  );
+  const rendered: MdmarkViewItem[] = [];
+  const keys: string[] = [];
+  element.addEventListener("mdmark-item-click", (event) => {
+    keys.push((event as CustomEvent<MdmarkViewItemClickDetail>).detail.key);
+  });
+  // 実行
+  element.columns = ["タイトル", "状態", "担当"];
+  element.items = items();
+  element.group = "状態";
+  element.filter = { 担当: "select" };
+  element.renderCard = (item) => {
+    rendered.push(item);
+    const card = document.createElement("div");
+    card.className = "app-card";
+    const title = document.createElement("span");
+    title.textContent = String(item.values.タイトル);
+    const star = document.createElement("button");
+    star.type = "button";
+    star.className = "app-star";
+    star.textContent = "★";
+    card.append(title, star);
+    return card;
+  };
+  element.selected = "T2";
+  await vi.waitFor(() =>
+    expect(element.querySelectorAll("div.app-card")).toHaveLength(5),
+  );
+  const cardOf = (key: string): HTMLElement => {
+    const card = element.querySelector<HTMLElement>(
+      `.mdmark-view-card[data-key="${key}"]`,
+    );
+    if (!card) {
+      throw new Error(`カードが無い: ${key}`);
+    }
+    return card;
+  };
+  const current = (): string[] =>
+    [
+      ...element.querySelectorAll<HTMLElement>(
+        '.mdmark-view-card[aria-current="true"]',
+      ),
+    ].map((card) => card.dataset.key ?? "");
+  const selectedRows = (): string[] =>
+    [
+      ...element.querySelectorAll<HTMLElement>(
+        '.mdmark-view-table tr[aria-selected="true"]',
+      ),
+    ].map((row) => row.dataset.key ?? "");
+  // 検証: 差し替えたカード
+  for (const item of items()) {
+    expect(cardOf(item.key).querySelectorAll("div.app-card")).toHaveLength(1);
+    expect(rendered.find((value) => value.key === item.key)).toEqual(item);
+  }
+  expect(current()).toEqual(["T2"]);
+  // 実行・検証: カードの中のボタンでは項目の押下は届かない
+  cardOf("T1").querySelector<HTMLButtonElement>(".app-star")?.click();
+  expect(keys).toEqual([]);
+  // 実行・検証: 表形式の選択中の行
+  showTable(element);
+  expect(selectedRows()).toEqual(["T2"]);
+  // 実行: 選択中を T3 に移す
+  element.selected = "T3";
+  await vi.waitFor(() => expect(selectedRows()).toEqual(["T3"]));
+  // 検証: 表示していたビューのまま
+  expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
+    false,
+  );
+  expect(current()).toEqual(["T3"]);
+});
