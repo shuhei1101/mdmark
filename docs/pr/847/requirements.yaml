@@ -24,7 +24,7 @@ docs:
     status: todo
 scope_out:
   - item: 狭い幅で隠した列の値を、別の列（タイトルの列の下など）にまとめて出す表示
-    reason: Issue の本文が要る指定を「しきい値以下のときに列を隠す指定」としている。別の列の下に出すのは aituber の今の表の見せ方で、アプリが `render` で描ける。指定に含めるかは判断が分かれるため、インターフェース定義設計のレビューで確定する
+    reason: Issue の本文が要る指定を「しきい値以下のときに列を隠す指定」としている。別の列の下に出すのは aituber の今の表の見せ方で、アプリが `render` で描ける
     plan: none
   - item: Markdown の表のマーカーの設定（DATA-472-25 の `columns.{列名}`）への同じ 3 つの指定の追加
     reason: 要望は `<mdmark-table>` の `columns[]` への追加に限る
