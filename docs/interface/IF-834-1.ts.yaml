@@ -113,7 +113,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。`mdmark-comments-select`・`mdmark-comment-restore` を受け、`detail` を配列に記録する
       - name: コメントと操作
-        description: 正常系と同じ 3 件に、`docId`・`docTitle`・`quote` を持たない `c-4`（本文 `全体の構成を見直す。章の並びを入れ替えて、導入を先にする`）を加える。`removed` は `["c-3"]`、`selected` は `["c-1", "c-3"]`。初めは `unanchoredTitle` を持たない
+        description: 正常系と同じ 3 件に、`docId`・`docTitle`・`quote` を持たない `c-4`（本文 `全体の構成を見直す。章の並びを入れ替えて、導入を先にする`）を加える。`removed` は `["c-3"]`、`selected` は `["c-1", "c-3"]`。`renderRowFooter` は全ての行に `未反映` を返却する。初めは `unanchoredTitle` を持たない
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -134,8 +134,8 @@ flows:
       <!-- /map -->
     expected:
       - 先頭のまとまりが `role="group"`・`aria-label="その他のコメント"` で見出しを持たず、`c-4` を引用なしで持つ。`c-4` のチェックボックスの `aria-label` が `全体の構成を見直す。章の並びを入れ替えて… のコメントを選ぶ`
-      - '`c-3` の行が `削除しました` と「元に戻す」を持ち、チェックボックス・修正・削除のボタンを持たない。バーが `1 件選択中` で、「すべて選択」が途中の状態'
-      - '「元に戻す」を押すと `mdmark-comment-restore` が `{ id: "c-3" }` で 1 回届き、`removed` を指定し直すまで行は変わらない。`mdmark-comments-select` は届かない'
+      - '`c-3` の行が `削除しました` と「元に戻す」を持ち、チェックボックス・修正・削除のボタンと `未反映` を持たない。バーが `1 件選択中` で、「すべて選択」が途中の状態'
+      - '「元に戻す」を押すと `mdmark-comment-restore` が `{ id: "c-3" }` で 1 回届き、`removed` を指定し直すまで行は変わらない。`mdmark-comments-select` は届かない。`removed` を `[]` で指定し直すと `c-3` の行が戻り、フォーカスが `c-3` の削除のボタンへ移る'
       - '`unanchoredTitle: "スレッドへの返信"` を代入すると、先頭のまとまりに見出し `スレッドへの返信` と `1 件` が出て、`aria-label` が `スレッドへの返信` になる'
     test: test_normal_when_removed_and_unanchored
   - name: 正常系（空・長い値）
@@ -386,7 +386,7 @@ constraints:
   - item: アプリの入力欄
     constraint: '`externalForm` が `true` の要素は、修正のボタンを押すと入力欄を開かずに `mdmark-comment-edit-request` を 1 回送信する。本文・フォーカス・選択は変えない'
   - item: 元に戻す行
-    constraint: '`removed` の行は、選んだ文字と本文の代わりに `削除しました` と「元に戻す」のボタンを出し、チェックボックス・修正と削除のボタンを出さない。押しても `mdmark-comment-locate` を送信しない。「すべて選択」と選択の件数と操作の対象に含めず、`selected` にある ID でも選んでいない状態で描く。「元に戻す」を押すと `mdmark-comment-restore` を 1 回送信する。`removed` だけを代入し直したときは、行の表示だけを書き換え、ほかの行の選択とフォーカスを保つ'
+    constraint: '`removed` の行は、選んだ文字と本文の代わりに `削除しました` と「元に戻す」のボタンを出し、チェックボックス・修正と削除のボタンを出さない。押しても `mdmark-comment-locate` を送信しない。「すべて選択」と選択の件数と操作の対象に含めず、`selected` にある ID でも選んでいない状態で描く。`renderRowLead`・`renderRowFooter`・`renderBody` を呼ばない。「元に戻す」を押すと `mdmark-comment-restore` を 1 回送信する。フォーカスがその行の中にあるときに元に戻す行へ変わったら「元に戻す」のボタンへ、元に戻ったらその行の削除のボタンへフォーカスを移す。`removed` だけを代入し直したときは、行の表示だけを書き換え、ほかの行の選択とフォーカスを保つ'
   - item: 描き直し
     constraint: プロパティを代入し直すと描き直す。同じ `id` のコメントの選択とフォーカスを保ち、修正中の入力欄は取り消す
   - item: 片付け
