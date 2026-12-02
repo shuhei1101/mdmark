@@ -109,3 +109,43 @@ test("test_narrow", async () => {
   expect(modal.mediaLeft).toBeGreaterThanOrEqual(modal.dialogLeft);
   expect(modal.mediaRight).toBeLessThanOrEqual(modal.dialogRight);
 });
+
+// --mdmark-color-bg を透明にしたページで動画を開く（TransparentPageBg）
+test("test_transparent_page_bg", async () => {
+  // 準備・実行
+  const page = await open("transparent-page-bg");
+  // 検証: ダイアログ・バー・キャプションに見えている塗りが、縞模様でない不透明な色
+  const painted = await page.evaluate(() =>
+    [
+      ".mdmark-media-modal",
+      ".mdmark-media-modal-head",
+      ".mdmark-media-modal-caption",
+    ].map((selector) => {
+      for (
+        let node: Element | null = document.querySelector(selector);
+        node;
+        node = node.parentElement
+      ) {
+        const style = getComputedStyle(node);
+        const transparent =
+          style.backgroundColor === "transparent" ||
+          /rgba\([^)]*,\s*0\)$/.test(style.backgroundColor);
+        if (!transparent || style.backgroundImage !== "none") {
+          return {
+            selector,
+            color: style.backgroundColor,
+            image: style.backgroundImage,
+          };
+        }
+      }
+      return { selector, color: "transparent", image: "none" };
+    }),
+  );
+  for (const paint of painted) {
+    expect(paint).toEqual({
+      selector: paint.selector,
+      color: expect.stringMatching(/^rgb\(/),
+      image: "none",
+    });
+  }
+});
