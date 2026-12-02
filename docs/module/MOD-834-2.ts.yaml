@@ -477,7 +477,7 @@ functions:
     summary: 要素に代入された指定を確認し、最初に見つけた誤り（指定の名前と内容と修正方法）を返却する
     args:
       - name: spec
-        type: '{ comments: unknown; selected: unknown; actions: unknown; emptyText: unknown; unanchoredTitle: unknown; externalForm: unknown; removed: unknown; renderRowLead: unknown; renderRowFooter: unknown; renderBody: unknown }'
+        type: '{ comments: unknown; selected: unknown; actions: unknown; emptyText: unknown; unanchoredTitle: unknown; externalForm: unknown; removed: unknown; renderRowLead: unknown; renderRowFooter: unknown; renderBody: unknown; quoteLines?: unknown }'
         required: true
         description: 要素に代入された値
     returns:

@@ -896,8 +896,19 @@ test("test_fill_slots_when_function_failed", async () => {
 /** 型 MdmarkCommentListElement の場所と引用を切る行数を持つ要素 */
 type LocatedListElement = ListElement & { quoteLines?: unknown };
 
+/** 場所を持てるコメント */
+type LocatedComment = {
+  id: string;
+  docId?: string;
+  docTitle?: string;
+  quote?: string;
+  location?: string;
+  body: string;
+  createdAt: string;
+};
+
 /** IF-834-1 の正常系（場所と切った引用）の 4 件 */
-const locatedComments = () => {
+const locatedComments = (): LocatedComment[] => {
   const [first, second, third] = comments();
   return [
     {
@@ -954,7 +965,9 @@ test("test_render_now_when_location_and_quote_lines", async () => {
   expect(quote?.textContent).toBe(located[0]?.quote);
   expect(withLocation).toEqual([true, true, false, true]);
   expect(
-    ["c-1", "c-2", "c-3", "c-4"].every((id) => locationOf(element, id) === null),
+    ["c-1", "c-2", "c-3", "c-4"].every(
+      (id) => locationOf(element, id) === null,
+    ),
   ).toBe(true);
   expect(
     element
@@ -971,7 +984,10 @@ test("test_check_comment_list_when_location_invalid", async () => {
     spec: ReturnType<typeof listSpec> & { quoteLines: unknown },
   ) => { name: string } | undefined;
   const numbered = comments();
-  numbered[0] = { ...numbered[0], location: 1 } as unknown as (typeof numbered)[0];
+  numbered[0] = {
+    ...numbered[0],
+    location: 1,
+  } as unknown as (typeof numbered)[0];
   // 実行
   const names = [
     check({ ...listSpec({ comments: numbered }), quoteLines: undefined }),

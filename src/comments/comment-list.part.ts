@@ -17,6 +17,8 @@ export type CommentListEntry = {
   createdAt: string;
   /** 利用者の言語の書式にした作成日時（`time` の中の文字） */
   createdAtText: string;
+  /** コメントを付けた箇所の場所（無いコメントは場所を出さない） */
+  location?: string | undefined;
 };
 
 /** コメントが 0 件のときの既定の文言 */
@@ -56,12 +58,24 @@ const quoteHtml = (entry: CommentListEntry): string =>
     ? ""
     : `<span class="mdmark-comment-quote">${escapeHtml(entry.quote)}</span>`;
 
+/** 場所の `span`（`location` が無ければ空） */
+const locationHtml = (entry: CommentListEntry): string =>
+  entry.location === undefined
+    ? ""
+    : `<span class="mdmark-comment-list-location">${escapeHtml(entry.location)}</span>`;
+
+/** 箇所へ移るボタンの名前（`location` を持つ行は頭に場所を付ける） */
+const locateLabel = (entry: CommentListEntry): string =>
+  entry.location === undefined
+    ? nameOf(entry)
+    : `${entry.location}、${nameOf(entry)}`;
+
 /** 行に配置するスロット */
 type Slots = { lead: boolean; body: boolean; footer: boolean };
 
 /** 修正中のコメントの入力欄と「キャンセル」「保存」 */
 const editor = (entry: CommentListEntry, value: string): string =>
-  `<div class="mdmark-comment-list-editor">${quoteHtml(entry)}<textarea class="mdmark-comment-list-textarea" data-id="${escapeHtml(entry.id)}" aria-label="本文を修正する">${escapeHtml(value)}</textarea><div class="mdmark-comment-list-editor-actions"><button type="button" class="mdmark-comment-list-cancel" data-item-action="cancel" data-id="${escapeHtml(entry.id)}">キャンセル</button><button type="button" class="mdmark-comment-list-save" data-item-action="save" data-id="${escapeHtml(entry.id)}">保存</button></div></div>`;
+  `<div class="mdmark-comment-list-editor">${locationHtml(entry)}${quoteHtml(entry)}<textarea class="mdmark-comment-list-textarea" data-id="${escapeHtml(entry.id)}" aria-label="本文を修正する">${escapeHtml(value)}</textarea><div class="mdmark-comment-list-editor-actions"><button type="button" class="mdmark-comment-list-cancel" data-item-action="cancel" data-id="${escapeHtml(entry.id)}">キャンセル</button><button type="button" class="mdmark-comment-list-save" data-item-action="save" data-id="${escapeHtml(entry.id)}">保存</button></div></div>`;
 
 /** 元に戻す行の `li` */
 const removedItem = (entry: CommentListEntry): string => {
@@ -83,11 +97,11 @@ const slotIf = (
 /** 箇所へ移るボタン（本文のスロットを配置するときは本文を入れない） */
 const mainButton = (entry: CommentListEntry, withBody: boolean): string => {
   const id = escapeHtml(entry.id);
-  const name = escapeHtml(nameOf(entry));
+  const name = escapeHtml(locateLabel(entry));
   const body = withBody
     ? `<span class="mdmark-comment-body">${escapeHtml(entry.body)}</span>`
     : "";
-  return `<button type="button" class="mdmark-comment-list-main" data-id="${id}" aria-label="${name} のコメントの箇所へ移る">${quoteHtml(entry)}${body}<time datetime="${escapeHtml(entry.createdAt)}">${escapeHtml(entry.createdAtText)}</time></button>`;
+  return `<button type="button" class="mdmark-comment-list-main" data-id="${id}" aria-label="${name} のコメントの箇所へ移る">${locationHtml(entry)}${quoteHtml(entry)}${body}<time datetime="${escapeHtml(entry.createdAt)}">${escapeHtml(entry.createdAtText)}</time></button>`;
 };
 
 /** スロットを持つ行の中身（行の頭と、ボタン・本文・本文の下の縦の並び） */
@@ -147,6 +161,12 @@ const bar = (props: {
   return `<div class="mdmark-comment-list-bar">${selectAll}<span class="mdmark-comment-list-count" id="${id}-count" aria-live="polite">${count} 件選択中</span><div class="mdmark-comment-list-actions">${buttons}</div></div>`;
 };
 
+/** 一覧の `div` の開始タグ（`quoteLines` を持つときは選んだ文字を切る行数を付ける） */
+const listOpenTag = (quoteLines: number | undefined): string =>
+  quoteLines === undefined
+    ? `<div class="mdmark-comment-list">`
+    : `<div class="mdmark-comment-list has-quote-lines" style="--mdmark-comment-quote-lines: ${quoteLines}">`;
+
 /** 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる */
 export const renderCommentList = (props: {
   comments: CommentListEntry[];
@@ -165,6 +185,8 @@ export const renderCommentList = (props: {
   bodySlots?: boolean | undefined;
   /** 本文の下のスロットを配置するか */
   footerSlots?: boolean | undefined;
+  /** 一覧の中の選んだ文字を切る行数 */
+  quoteLines?: number | undefined;
 }): string => {
   const { comments, actions = [], editing } = props;
   if (comments.length === 0) {
@@ -218,5 +240,5 @@ export const renderCommentList = (props: {
       return `<div class="mdmark-comment-list-doc" role="group" aria-label="${title}">${head(title, entries.length)}<ul class="mdmark-comment-list-items">${items(entries)}</ul></div>`;
     })
     .join("");
-  return `<div class="mdmark-comment-list">${bar({ count, total: live.length, actions, id: props.id })}${unanchoredHtml}${docs}</div>`;
+  return `${listOpenTag(props.quoteLines)}${bar({ count, total: live.length, actions, id: props.id })}${unanchoredHtml}${docs}</div>`;
 };
