@@ -14,6 +14,8 @@ export type CommentListEntry = {
     createdAt: string;
     /** 利用者の言語の書式にした作成日時（`time` の中の文字） */
     createdAtText: string;
+    /** コメントを付けた箇所の場所（無いコメントは場所を出さない） */
+    location?: string | undefined;
 };
 /** 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる */
 export declare const renderCommentList: (props: {
@@ -39,4 +41,6 @@ export declare const renderCommentList: (props: {
     bodySlots?: boolean | undefined;
     /** 本文の下のスロットを配置するか */
     footerSlots?: boolean | undefined;
+    /** 一覧の中の選んだ文字を切る行数 */
+    quoteLines?: number | undefined;
 }) => string;

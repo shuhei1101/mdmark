@@ -12,6 +12,8 @@ export type MdmarkCommentListItem = {
     body: string;
     /** ISO 8601 の作成日時 */
     createdAt: string;
+    /** コメントを付けた箇所の場所（無いコメントは場所を出さない） */
+    location?: string;
 };
 /** 選んだコメントへの操作（`actions` の要素） */
 export type MdmarkCommentListAction = {
@@ -77,6 +79,7 @@ export declare const checkCommentList: (spec: {
     renderRowLead: unknown;
     renderRowFooter: unknown;
     renderBody: unknown;
+    quoteLines?: unknown;
 }) => ListIssue | undefined;
 /** コメントを代入すると、次のマイクロタスクで文書ごとにまとめた一覧か通知ブロックを描き、一覧の操作をイベントで送信するカスタム要素 */
 export declare class MdmarkCommentListElement extends BaseElement {
@@ -102,6 +105,9 @@ export declare class MdmarkCommentListElement extends BaseElement {
     /** 元に戻す行で描くコメントの `id`。代入しても修正中の入力欄はほかの行で保つ */
     get removed(): string[];
     set removed(value: string[]);
+    /** 一覧の中の選んだ文字を切る行数（`undefined` は切らない） */
+    get quoteLines(): number | undefined;
+    set quoteLines(value: number | undefined);
     /** 行の頭に差し込む中身の描き方 */
     get renderRowLead(): MdmarkCommentListRenderRow | undefined;
     set renderRowLead(value: MdmarkCommentListRenderRow | undefined);
