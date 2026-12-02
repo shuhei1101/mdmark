@@ -192,12 +192,12 @@ test("test_render_comment_list_when_unanchored", async () => {
   const unanchored = renderCommentList({
     comments,
     id: "story-comment-list",
-  } as CommentListProps);
+  } as unknown as CommentListProps);
   const titled = renderCommentList({
     comments,
     unanchoredTitle: "スレッドへの返信",
     id: "story-comment-list",
-  } as CommentListProps);
+  } as unknown as CommentListProps);
   // 検証
   const first = findTags(unanchored, "mdmark-comment-list-doc")[0] ?? "";
   expect(first).toContain("is-unanchored");
@@ -226,7 +226,7 @@ test("test_render_comment_list_when_removed", async () => {
     selected: ["c-1", "c-3"],
     removed: ["c-3"],
     id: "story-comment-list",
-  } as CommentListProps);
+  } as unknown as CommentListProps);
   // 検証
   const item = itemOf(html, "c-3");
   expect(findTag(item, "<li")).toContain("is-removed");
@@ -250,18 +250,18 @@ test("test_render_comment_list_when_slots", async () => {
     comments: COMMENTS,
     id: "story-comment-list",
     ...slots,
-  } as CommentListProps);
+  } as unknown as CommentListProps);
   const removed = renderCommentList({
     comments: COMMENTS,
     removed: ["c-3"],
     id: "story-comment-list",
     ...slots,
-  } as CommentListProps);
+  } as unknown as CommentListProps);
   const footerOnly = renderCommentList({
     comments: COMMENTS,
     footerSlots: true,
     id: "story-comment-list",
-  } as CommentListProps);
+  } as unknown as CommentListProps);
   // 検証
   for (const id of ["c-1", "c-2", "c-3"]) {
     const item = itemOf(all, id);

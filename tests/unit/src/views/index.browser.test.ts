@@ -483,21 +483,19 @@ const WIDE_ITEMS = Array.from({ length: 8 }, (_, index) => ({
 function pointer(
   target: Element,
   type: string,
-  x: number,
-  y: number,
-  pointerType = "mouse",
+  at: { x: number; y: number; pointerType?: string },
 ): void {
   target.dispatchEvent(
     new PointerEvent(type, {
       bubbles: true,
       cancelable: true,
-      clientX: x,
-      clientY: y,
+      clientX: at.x,
+      clientY: at.y,
       button: 0,
       buttons: type === "pointerup" ? 0 : 1,
       pointerId: 1,
       isPrimary: true,
-      pointerType,
+      pointerType: at.pointerType ?? "mouse",
     }),
   );
 }
@@ -507,10 +505,10 @@ function dragLeft(target: Element, dx: number, pointerType = "mouse"): void {
   const rect = target.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
-  pointer(target, "pointerdown", x, y, pointerType);
-  pointer(target, "pointermove", x - dx / 2, y, pointerType);
-  pointer(target, "pointermove", x - dx, y, pointerType);
-  pointer(target, "pointerup", x - dx, y, pointerType);
+  pointer(target, "pointerdown", { x: x, y: y, pointerType });
+  pointer(target, "pointermove", { x: x - dx / 2, y: y, pointerType });
+  pointer(target, "pointermove", { x: x - dx, y: y, pointerType });
+  pointer(target, "pointerup", { x: x - dx, y: y, pointerType });
 }
 
 /** 幅 600px の要素に 8 列のボードを描く */
@@ -598,10 +596,10 @@ test("test_attach_board_drag_scroll", async () => {
     const rect = head.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    pointer(head, "pointerdown", x, y, pointerType);
-    pointer(head, "pointermove", x - 120, y, pointerType);
+    pointer(head, "pointerdown", { x: x, y: y, pointerType });
+    pointer(head, "pointermove", { x: x - 120, y: y, pointerType });
     const dragging = board.hasAttribute("data-dragging");
-    pointer(head, "pointerup", x - 120, y, pointerType);
+    pointer(head, "pointerup", { x: x - 120, y: y, pointerType });
     expect(dragging).toBe(true);
     expect(board.scrollLeft).toBe(120);
     expect(board.hasAttribute("data-dragging")).toBe(false);
