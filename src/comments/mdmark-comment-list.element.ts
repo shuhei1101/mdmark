@@ -104,6 +104,9 @@ type ListIssue = { name: string; reason: string };
 const SLOT_SELECTOR =
   ".mdmark-comment-list-lead, .mdmark-comment-list-body, .mdmark-comment-list-footer";
 
+/** 修正中の行の入力欄 */
+const EDITOR_SELECTOR = "textarea.mdmark-comment-list-textarea";
+
 /** 要素ごとの `id` の通し番号 */
 let listCounter = 0;
 
@@ -625,7 +628,7 @@ export class MdmarkCommentListElement extends BaseElement {
       box.indeterminate = true;
     }
     if (this.#editing) {
-      this.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+      this.querySelector<HTMLTextAreaElement>(EDITOR_SELECTOR)?.focus();
     } else if (focus) {
       this.querySelector<HTMLElement>(focus)?.focus();
     }
@@ -701,7 +704,11 @@ export class MdmarkCommentListElement extends BaseElement {
   handleChange(event: Event): void {
     const input =
       event.target instanceof HTMLInputElement ? event.target : null;
-    if (input?.type !== "checkbox" || !this.#comments) {
+    if (
+      input?.type !== "checkbox" ||
+      input.closest(SLOT_SELECTOR) ||
+      !this.#comments
+    ) {
       return;
     }
     const removed = new Set(this.#removed);
@@ -732,6 +739,7 @@ export class MdmarkCommentListElement extends BaseElement {
     if (
       event.key === "Escape" &&
       event.target instanceof HTMLTextAreaElement &&
+      event.target.matches(EDITOR_SELECTOR) &&
       this.#editing
     ) {
       event.preventDefault();
@@ -747,7 +755,9 @@ export class MdmarkCommentListElement extends BaseElement {
   /** 修正を保存する。値が変わったときだけ送信し、取り消されなければ保存した本文にする */
   #save(item: MdmarkCommentListItem): void {
     const value =
-      this.querySelector<HTMLTextAreaElement>("textarea")?.value ?? "";
+      this.querySelector<HTMLTextAreaElement>(
+        `${EDITOR_SELECTOR}[data-id="${CSS.escape(item.id)}"]`,
+      )?.value ?? "";
     if (value !== this.#bodyOf(item)) {
       const accepted = this.#send<MdmarkCommentEditDetail>(
         "mdmark-comment-edit",
