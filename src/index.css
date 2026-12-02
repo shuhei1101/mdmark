@@ -7452,7 +7452,7 @@
     overflow: hidden;
     color: var(--mdmark-color-muted);
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: var(--mdmark-comment-quote-lines, 2);
   }
 
   /* 閉じるボタン: アイコンだけの四角のボタン */
@@ -7689,6 +7689,24 @@
       color: var(--mdmark-color-muted);
       font-size: 12px;
     }
+  }
+
+  /* コメントを付けた箇所の場所: 選んだ文字の上の行に控えめな小さい文字で出す */
+  .mdmark-comment-list-location {
+    display: block;
+    color: var(--mdmark-color-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  /* 引用を切る行数の指定: 一覧の中の選んだ文字を指定の行数で切る（修正中の入力欄の上は切らない） */
+  .mdmark-comment-list.has-quote-lines
+    .mdmark-comment-list-main
+    .mdmark-comment-quote {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--mdmark-comment-quote-lines);
   }
   .mdmark-comment-list-item-actions {
     display: flex;

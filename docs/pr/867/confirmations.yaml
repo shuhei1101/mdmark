@@ -1,0 +1,13 @@
+confirmations:
+  - topic: コメントの一覧で、コメントごとの場所をどこに出すか
+    decision: 'A: 場所を引用の上の行に、本文より小さく控えめな色で出す'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 43eba8f4
+    thread: https://github.com/shuhei1101/mdmark/pull/867#discussion_r4764274994
+  - topic: '場所を Issue #862 の書式のまま出すと、文書ごとのまとまりの見出しと同じ文書の名前が繰り返される扱い'
+    decision: 'A: 部品は指定された場所をそのまま出す。文書の名前を含めるかは利用側が値で決め、シナリオの例とガイドでは、まとまりの中の場所を文書の名前を省いた値にする'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 43eba8f4
+    thread: https://github.com/shuhei1101/mdmark/pull/867#discussion_r4764275807

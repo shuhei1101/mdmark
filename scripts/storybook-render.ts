@@ -1901,6 +1901,9 @@ const commentListProps = (
   leadSlots: args.leadSlots === true,
   bodySlots: args.bodySlots === true,
   footerSlots: args.footerSlots === true,
+  ...(typeof args.quoteLines === "number"
+    ? { quoteLines: args.quoteLines }
+    : {}),
   id: String(args.id ?? ""),
 });
 

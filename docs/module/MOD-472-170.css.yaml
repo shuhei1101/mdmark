@@ -477,12 +477,20 @@ styles:
       - class_name: .mdmark-comment-list-doc.is-unanchored
         target: 文書と選んだ文字を持たないコメントのまとまり
         value: 文書のまとまり（`.mdmark-comment-list-doc`）の規則をそのまま適用する。`h3` を持たないときは、前のまとまりとの間を文書のまとまりどうしの間隔と同じにする
+      - class_name: .mdmark-comment-list-location
+        target: コメントの一覧の行の場所
+        value: '`display: block`・文字は `--mdmark-color-muted` で `font-size: 12px`・`overflow-wrap: anywhere`。箇所へ移るボタンと修正中の入力欄のまとまりの縦の並びの先頭に配置し、選んだ文字の上の行になる。値は `docs/mock/refs/867/assets/mock.css` の `.mdmark-comment-list-location-867`'
+      - class_name: .mdmark-comment-list.has-quote-lines .mdmark-comment-list-main .mdmark-comment-quote
+        target: 引用を切る行数を指定した一覧の、箇所へ移るボタンの中の選んだ文字
+        value: '`display: -webkit-box`・`overflow: hidden`・`-webkit-box-orient: vertical`・`-webkit-line-clamp: var(--mdmark-comment-quote-lines)` で行数を超えた分を切って `…` を付ける。`.mdmark-comment-list-main .mdmark-comment-quote` の `-webkit-line-clamp: unset` より詳細度を高くし、修正中の入力欄のまとまり（`.mdmark-comment-list-editor`）の選んだ文字には適用しない。コメントの吹き出しの `.mdmark-comment-quote` は `-webkit-line-clamp: var(--mdmark-comment-quote-lines, 2)` にして既定の 2 行を保つ'
+        notes: 部品設計『コメントの一覧』の引数 `quoteLines`
     refs:
       - SCR-472-4#
       - CMP-472-65#
       - CMP-472-64#
       - CMP-472-58#
       - CMP-472-57#
+      - CMP-834-1#args[quoteLines]
 lead: '描いた文書と記法の CSS を受け持ち、配布物の CSS のエントリーポイントを変えるときに参照する。'
 tags:
   - name: topic:api

@@ -188,3 +188,57 @@ export const RowSlotsNarrow: Story = {
     id: "story-comment-list",
   },
 };
+
+export const LocationQuoteLines: Story = {
+  name: "LocationQuoteLines",
+  parameters: { server: { id: "comment-list" } },
+  args: {
+    comments:
+      '[{"id":"u-1","location":"スレッド › 返信","body":"このスレッドの結論は、導入の手順の 2 段目に反映した","createdAt":"2026-11-28T09:40:00+09:00","createdAtText":"2026/11/28 09:40"},{"id":"u-2","body":"用語の表記をそろえる","createdAt":"2026-11-28T09:55:00+09:00","createdAtText":"2026/11/28 09:55"},{"id":"c-1","docId":"guide-install","docTitle":"導入の手順","location":"<b>準備</b>","quote":"配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえる","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"},{"id":"c-2","docId":"guide-install","docTitle":"導入の手順","location":"手順 › 2 段目","quote":"配布物を読み込む","body":"手順の数を 3 にする","createdAt":"2026-11-28T10:20:00+09:00","createdAtText":"2026/11/28 10:20"},{"id":"c-3","docId":"settings","docTitle":"設定","location":"キーの一覧","quote":"features","body":"既定の値を表にする","createdAt":"2026-11-28T11:02:00+09:00","createdAtText":"2026/11/28 11:02"}]',
+    quoteLines: "2",
+    removed: '["c-3"]',
+    unanchoredTitle: "スレッドへの返信",
+    actions:
+      '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]',
+    id: "story-comment-list",
+  },
+};
+
+export const LocationEditing: Story = {
+  name: "LocationEditing",
+  parameters: { server: { id: "comment-list" } },
+  args: {
+    comments:
+      '[{"id":"c-1","docId":"guide-install","docTitle":"導入の手順","location":"<b>準備</b>","quote":"配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえる","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"},{"id":"c-2","docId":"guide-install","docTitle":"導入の手順","location":"手順 › 2 段目","quote":"配布物を読み込む","body":"手順の数を 3 にする","createdAt":"2026-11-28T10:20:00+09:00","createdAtText":"2026/11/28 10:20"}]',
+    quoteLines: "2",
+    editing: '{"id":"c-1","value":"バージョンを固定した URL の例を追加する"}',
+    actions:
+      '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]',
+    id: "story-comment-list",
+  },
+};
+
+export const LocationLongNarrow: Story = {
+  name: "LocationLongNarrow",
+  parameters: {
+    server: { id: "comment-list" },
+    viewport: {
+      options: {
+        phone: {
+          name: "390x844",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  args: {
+    comments:
+      '[{"id":"c-9","docId":"guide-install","docTitle":"導入の手順","location":"設定のキーの一覧 › features › comments › 保存先の関数（WORKSPACE-20261128-mdmark-custom-elements-app-options-0000000001）","quote":"配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"}]',
+    quoteLines: "2",
+    actions:
+      '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]',
+    id: "story-comment-list",
+  },
+};

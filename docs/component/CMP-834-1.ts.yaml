@@ -8,7 +8,7 @@ args:
   - name: comments
     type: オブジェクトの配列
     required: true
-    description: コメント（`{ id, docId, docTitle, quote, body, createdAt, createdAtText }`。`createdAt` は ISO 8601 の日時で `time` の `datetime` に入れ、`createdAtText` は `<mdmark-comment-list>` が `createdAt` を `Intl.DateTimeFormat` で利用者の言語の書式にした文字で `time` の中に出す）。`docId` ごとに最初に出た順でまとめ、まとまりの中は配列の順に並べる。`docId`・`docTitle`・`quote` は任意で、`docId` を持たないコメントは文書のまとまりより前の 1 つのまとまりに並べ、`quote` を持たないコメントは選んだ文字を出さない。文字として出し、HTML として解釈しない。空なら `emptyText` だけを出す
+    description: コメント（`{ id, docId, docTitle, quote, location, body, createdAt, createdAtText }`。`createdAt` は ISO 8601 の日時で `time` の `datetime` に入れ、`createdAtText` は `<mdmark-comment-list>` が `createdAt` を `Intl.DateTimeFormat` で利用者の言語の書式にした文字で `time` の中に出す）。`docId` ごとに最初に出た順でまとめ、まとまりの中は配列の順に並べる。`docId`・`docTitle`・`quote`・`location` は任意で、`location` を持つコメントは箇所へ移るボタン（修正中は入力欄のまとまり）の先頭に `span.mdmark-comment-list-location` で場所を出し、元に戻す行には出さず、`docId` を持たないコメントは文書のまとまりより前の 1 つのまとまりに並べ、`quote` を持たないコメントは選んだ文字を出さない。文字として出し、HTML として解釈しない。空なら `emptyText` だけを出す
   - name: selected
     type: 配列
     required: false
@@ -58,6 +58,17 @@ args:
     required: false
     default: 'false'
     description: '`true` のとき、元に戻す行を除く各行の本文の下に空の `div.mdmark-comment-list-footer` を配置する。`<mdmark-comment-list>` が `renderRowFooter` を持つときに指定する'
+  - name: comments[].location
+    type: string
+    required: false
+    default: なし（場所を出さない）
+    description: コメントを付けた箇所の場所。箇所へ移るボタンの先頭（選んだ文字の上の行。`quote` を持たない行は本文の上の行）に文字として出し、ボタンの `aria-label` の頭にも入れる
+  - name: quoteLines
+    type: integer
+    required: false
+    default: なし（切らない）
+    choices: 1 以上
+    description: 箇所へ移るボタンの中の選んだ文字を出す最大の行数。一覧の要素に `has-quote-lines` と `--mdmark-comment-quote-lines` を付け、超えた分を切って末尾に `…` を付ける。文字は全文のまま出す。修正中の行の選んだ文字と、場所は切らない
 events:
   - name: 選択を切り替える
     when: コメントのチェックボックスか「すべて選択」を押す
@@ -244,6 +255,47 @@ states:
         value: story-comment-list
     notes:
       定義: ストーリーの画面の幅を 390px にする。行の頭・本文・本文の下の中身は、モック docs/mock/refs/866/ の場面 app-rows のアプリの関数と同じ中身を、ストーリーが div.mdmark-comment-list-lead・div.mdmark-comment-list-body・div.mdmark-comment-list-footer に入れる
+  - name: LocationQuoteLines
+    description: 場所を持つ行と持たない行。`quoteLines` は 2。`u-1`・`c-1`・`c-2` は選んだ文字（`u-1` は本文）の上の行に場所を出し、`c-1` の場所 `<b>準備</b>` は文字のまま。`c-1` の長い選んだ文字は 2 行で切れて `…` が付く。`u-2` は場所を持たず、元に戻す行の `c-3` は場所を出さない
+    args:
+      - name: comments
+        value: '[{"id":"u-1","location":"スレッド › 返信","body":"このスレッドの結論は、導入の手順の 2 段目に反映した","createdAt":"2026-11-28T09:40:00+09:00","createdAtText":"2026/11/28 09:40"},{"id":"u-2","body":"用語の表記をそろえる","createdAt":"2026-11-28T09:55:00+09:00","createdAtText":"2026/11/28 09:55"},{"id":"c-1","docId":"guide-install","docTitle":"導入の手順","location":"<b>準備</b>","quote":"配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえる","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"},{"id":"c-2","docId":"guide-install","docTitle":"導入の手順","location":"手順 › 2 段目","quote":"配布物を読み込む","body":"手順の数を 3 にする","createdAt":"2026-11-28T10:20:00+09:00","createdAtText":"2026/11/28 10:20"},{"id":"c-3","docId":"settings","docTitle":"設定","location":"キーの一覧","quote":"features","body":"既定の値を表にする","createdAt":"2026-11-28T11:02:00+09:00","createdAtText":"2026/11/28 11:02"}]'
+      - name: quoteLines
+        value: '2'
+      - name: removed
+        value: '["c-3"]'
+      - name: unanchoredTitle
+        value: スレッドへの返信
+      - name: actions
+        value: '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]'
+      - name: id
+        value: story-comment-list
+  - name: LocationEditing
+    description: LocationQuoteLines で `c-1` を修正している。入力欄のまとまりの先頭に場所を出し、選んだ文字は切らずに全文を出す
+    args:
+      - name: comments
+        value: '[{"id":"c-1","docId":"guide-install","docTitle":"導入の手順","location":"<b>準備</b>","quote":"配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえる","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"},{"id":"c-2","docId":"guide-install","docTitle":"導入の手順","location":"手順 › 2 段目","quote":"配布物を読み込む","body":"手順の数を 3 にする","createdAt":"2026-11-28T10:20:00+09:00","createdAtText":"2026/11/28 10:20"}]'
+      - name: quoteLines
+        value: '2'
+      - name: editing
+        value: '{"id":"c-1","value":"バージョンを固定した URL の例を追加する"}'
+      - name: actions
+        value: '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]'
+      - name: id
+        value: story-comment-list
+  - name: LocationLongNarrow
+    description: 切れ目の無い ID を含む長い場所を幅の狭い画面で描いた。場所は要素の幅で折り返して切らずに全て出し、選んだ文字だけを 2 行で切る。横のスクロールが出ない
+    args:
+      - name: comments
+        value: '[{"id":"c-9","docId":"guide-install","docTitle":"導入の手順","location":"設定のキーの一覧 › features › comments › 保存先の関数（WORKSPACE-20261128-mdmark-custom-elements-app-options-0000000001）","quote":"配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない","body":"バージョンを固定した URL の例を追加する","createdAt":"2026-11-28T10:12:00+09:00","createdAtText":"2026/11/28 10:12"}]'
+      - name: quoteLines
+        value: '2'
+      - name: actions
+        value: '[{"key":"copy","label":"コピー"},{"key":"issue","label":"Issue 起票"}]'
+      - name: id
+        value: story-comment-list
+    notes:
+      定義: ストーリーの画面の幅を 390px にする
 uses:
   - component: CMP-472-8#
     how: 修正（`pencil`）・削除（`trash-2`）のアイコンのボタンの中身。ボタンは 28px 四方で、ツールチップ（`title`）と `aria-label` に `修正`・`削除` を持つ
@@ -258,6 +310,8 @@ accessibility:
   - 「元に戻す」のボタンは `aria-label="{選んだ文字か本文の先頭} のコメントを元に戻す"` を持ち、押せる高さを 32px 以上にする。削除したことは色だけでなく `削除しました` の文言で示す
   - フォーカスが行の中にあるときに元に戻す行へ変わったら「元に戻す」のボタンへ、元に戻ったらその行の削除のボタンへフォーカスを移す
   - スロットの中のボタン・入力欄・リンクは、行の中で通常の Tab の順にフォーカスできる
+  - '`location` を持つ行の箇所へ移るボタンは、`aria-label` の頭に `{場所}、` を付ける（`手順 › 2 段目、配布物を読み込む のコメントの箇所へ移る`）。読点で場所と選んだ文字を区切って読み上げる。チェックボックスの `aria-label` は変えない'
+  - '`quoteLines` で切った選んだ文字は、要素の文字を全文のまま残し、読み上げでは全文を伝える。場所は色だけでなく位置（選んだ文字の上の行）と文字の大きさで選んだ文字と分ける'
 refs:
   - IF-834-1#constraints[一覧の構造]
   - IF-834-1#constraints[選択]
@@ -269,8 +323,10 @@ refs:
   - IF-834-1#constraints[本文の差し替え]
   - IF-834-1#constraints[アプリの入力欄]
   - IF-834-1#constraints[元に戻す行]
+  - IF-834-1#constraints[コメントごとの場所]
+  - IF-834-1#constraints[引用を切る行数]
 notes:
-  HTML: '`<div class="mdmark-comment-list"><div class="mdmark-comment-list-bar"><label class="mdmark-comment-list-check"><input type="checkbox" data-select-all aria-label="すべて選択"></label><span class="mdmark-comment-list-count" id="{id}-count" aria-live="polite">{件数} 件選択中</span><div class="mdmark-comment-list-actions"><button type="button" data-action="{key}" aria-describedby="{id}-count">{label}</button></div></div><div class="mdmark-comment-list-doc" role="group" aria-label="{docTitle}"><h3 class="mdmark-comment-list-doc-head">{docTitle}<span class="mdmark-comment-list-doc-count">{件数} 件</span></h3><ul class="mdmark-comment-list-items"><li class="mdmark-comment-list-item"><label class="mdmark-comment-list-check"><input type="checkbox" data-id="{id}" aria-label="{quote} のコメントを選ぶ"></label><button type="button" class="mdmark-comment-list-main" data-id="{id}" aria-label="{quote} のコメントの箇所へ移る"><span class="mdmark-comment-quote">{quote}</span><span class="mdmark-comment-body">{body}</span><time datetime="{createdAt}">{createdAtText}</time></button><div class="mdmark-comment-list-item-actions">{修正のボタン}{削除のボタン}</div></li></ul></div></div>`。選んだ文字はコメントの吹き出しと同じ class の引用の外観。タイトル・選んだ文字・本文は `overflow-wrap: anywhere` で折り返す。モックは `docs/mock/components/mdmark-comment-list/`。`docId` を持たないまとまりは `<div class="mdmark-comment-list-doc is-unanchored" role="group" aria-label="{unanchoredTitle か その他のコメント}">` で、`unanchoredTitle` があるときだけ `h3` を持つ。スロットを持つ行はチェックボックスの後ろを `<div class="mdmark-comment-list-row"><div class="mdmark-comment-list-lead" data-id="{id}"></div><div class="mdmark-comment-list-stack"><button class="mdmark-comment-list-main">{選んだ文字}{作成日時}</button><div class="mdmark-comment-list-body" data-id="{id}"></div><div class="mdmark-comment-list-footer" data-id="{id}"></div></div></div>` にし、指定の無いスロットの `div` は配置しない。元に戻す行は `<li class="mdmark-comment-list-item is-removed" data-id="{id}"><p class="mdmark-comment-list-removed">削除しました<button type="button" data-restore="{id}">元に戻す</button></p></li>` で、チェックボックスの列を空けて行の幅に配置し、高さを 32px 以上にする。モックは `docs/mock/refs/866/`'
+  HTML: '`<div class="mdmark-comment-list"><div class="mdmark-comment-list-bar"><label class="mdmark-comment-list-check"><input type="checkbox" data-select-all aria-label="すべて選択"></label><span class="mdmark-comment-list-count" id="{id}-count" aria-live="polite">{件数} 件選択中</span><div class="mdmark-comment-list-actions"><button type="button" data-action="{key}" aria-describedby="{id}-count">{label}</button></div></div><div class="mdmark-comment-list-doc" role="group" aria-label="{docTitle}"><h3 class="mdmark-comment-list-doc-head">{docTitle}<span class="mdmark-comment-list-doc-count">{件数} 件</span></h3><ul class="mdmark-comment-list-items"><li class="mdmark-comment-list-item"><label class="mdmark-comment-list-check"><input type="checkbox" data-id="{id}" aria-label="{quote} のコメントを選ぶ"></label><button type="button" class="mdmark-comment-list-main" data-id="{id}" aria-label="{quote} のコメントの箇所へ移る"><span class="mdmark-comment-quote">{quote}</span><span class="mdmark-comment-body">{body}</span><time datetime="{createdAt}">{createdAtText}</time></button><div class="mdmark-comment-list-item-actions">{修正のボタン}{削除のボタン}</div></li></ul></div></div>`。選んだ文字はコメントの吹き出しと同じ class の引用の外観。タイトル・選んだ文字・本文は `overflow-wrap: anywhere` で折り返す。モックは `docs/mock/components/mdmark-comment-list/`。`docId` を持たないまとまりは `<div class="mdmark-comment-list-doc is-unanchored" role="group" aria-label="{unanchoredTitle か その他のコメント}">` で、`unanchoredTitle` があるときだけ `h3` を持つ。スロットを持つ行はチェックボックスの後ろを `<div class="mdmark-comment-list-row"><div class="mdmark-comment-list-lead" data-id="{id}"></div><div class="mdmark-comment-list-stack"><button class="mdmark-comment-list-main">{選んだ文字}{作成日時}</button><div class="mdmark-comment-list-body" data-id="{id}"></div><div class="mdmark-comment-list-footer" data-id="{id}"></div></div></div>` にし、指定の無いスロットの `div` は配置しない。元に戻す行は `<li class="mdmark-comment-list-item is-removed" data-id="{id}"><p class="mdmark-comment-list-removed">削除しました<button type="button" data-restore="{id}">元に戻す</button></p></li>` で、チェックボックスの列を空けて行の幅に配置し、高さを 32px 以上にする。モックは `docs/mock/refs/866/`。`location` を持つ行は、箇所へ移るボタンの中の先頭（修正中は `div.mdmark-comment-list-editor` の先頭）に `<span class="mdmark-comment-list-location">{location}</span>` を配置し、本文より小さい 12px の `--mdmark-color-muted` の文字で、`overflow-wrap: anywhere` で折り返す。`quoteLines` を持つときは一覧の要素を `<div class="mdmark-comment-list has-quote-lines" style="--mdmark-comment-quote-lines: {quoteLines}">` にし、箇所へ移るボタンの中の選んだ文字をコメントの吹き出しと同じ `-webkit-line-clamp` で切る。モックは `docs/mock/refs/867/`'
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
@@ -279,6 +335,9 @@ notes:
     | 元に戻す行（`removed`） | 元に戻す・取り消し・undo・削除しました | 表のカスタム要素・ビューのカスタム要素の行の操作、コメントの吹き出しの削除 | 新規作成する。どの部品も削除した行をその場で残して元に戻す表示を持たない。ボタンの外観は操作のバーのボタンを使用する |
     | `docId` を持たないまとまり（`unanchoredTitle`） | まとまり・グループ・その他 | 文書ごとのまとまり（この部品） | 既存の文書のまとまりの HTML を使用し、見出しの有無と `aria-label` だけを変える |
     | 修正の入力欄（`editing`） | 修正・入力欄・textarea | コメントの入力欄（部品『コメントの入力欄』）・コメントの吹き出しの修正 | 別に新規作成する。入力欄の部品は選んだ文字の下に開く `role="dialog"` で、一覧の行の中で置き換える構造と意味が違う |
+    | 引用を切る行数（`quoteLines`・`--mdmark-comment-quote-lines`） | 切る・clamp・行数・省略・… | コメントの吹き出しの選んだ文字（`.mdmark-comment-quote` を 2 行で切る）、表のセルの省略 | 既存を広げる。選んだ文字を切って `…` を付ける知識は吹き出しと同じで、行数だけが違う。`.mdmark-comment-quote` の行数を `--mdmark-comment-quote-lines`（既定 2）にし、一覧は `has-quote-lines` のときだけ切る。表のセルは 1 行の `text-overflow` で意味が違う |
+    | コメントの場所（`span.mdmark-comment-list-location`） | 場所・見出し・パンくず・breadcrumb・location | サイドバーの今のページ（`aria-current="location"`）、文書のまとまりの見出し（この部品） | 別に新規作成する。どちらもページや文書を指す導線・見出しで、アプリが組み立てた文字を行の中に控えめに出す表示を持たない |
+    | 箇所へ移るボタンの名前の場所 | aria-label・名前・読み上げ | この部品の箇所へ移るボタンの `aria-label` | 既存を広げる。今の名前の頭に `{場所}、` を付ける |
 test_file: tests/integration/lib/comment-list.story.test.ts
 tags:
   - name: topic:コメント

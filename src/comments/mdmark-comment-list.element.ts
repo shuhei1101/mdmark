@@ -16,6 +16,8 @@ export type MdmarkCommentListItem = {
   body: string;
   /** ISO 8601 の作成日時 */
   createdAt: string;
+  /** コメントを付けた箇所の場所（無いコメントは場所を出さない） */
+  location?: string;
 };
 
 /** 選んだコメントへの操作（`actions` の要素） */
@@ -89,6 +91,7 @@ const PROPERTIES = [
   "renderRowLead",
   "renderRowFooter",
   "renderBody",
+  "quoteLines",
 ] as const;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -118,7 +121,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const COMMENT_KEYS = ["id", "body", "createdAt"] as const;
 
 /** コメントの省略できる文字列のキー */
-const OPTIONAL_COMMENT_KEYS = ["docId", "quote"] as const;
+const OPTIONAL_COMMENT_KEYS = ["docId", "quote", "location"] as const;
 
 /** `comments` の誤り */
 const commentsIssue = (comments: unknown): ListIssue | undefined => {
@@ -220,6 +223,7 @@ export const checkCommentList = (spec: {
   renderRowLead: unknown;
   renderRowFooter: unknown;
   renderBody: unknown;
+  quoteLines?: unknown;
 }): ListIssue | undefined => {
   const issue = commentsIssue(spec.comments);
   if (issue) {
@@ -248,7 +252,7 @@ export const checkCommentList = (spec: {
 const isStringArray = (value: unknown): boolean =>
   Array.isArray(value) && value.every((id) => typeof id === "string");
 
-/** `emptyText` から `renderBody` までの指定ごとの、正しい値かの判定と誤りの内容 */
+/** `emptyText` から `quoteLines` までの指定ごとの、正しい値かの判定と誤りの内容 */
 const OPTION_RULES: Array<{
   names: readonly string[];
   valid: (value: unknown) => boolean;
@@ -274,9 +278,14 @@ const OPTION_RULES: Array<{
     valid: (value) => typeof value === "function",
     reason: "は関数で指定してください。",
   },
+  {
+    names: ["quoteLines"],
+    valid: (value) => Number.isInteger(value) && Number(value) >= 1,
+    reason: "は 1 以上の整数で指定してください。",
+  },
 ];
 
-/** `emptyText` から `renderBody` までの指定の誤り */
+/** `emptyText` から `quoteLines` までの指定の誤り */
 const optionsIssue = (spec: Record<string, unknown>): ListIssue | undefined => {
   for (const rule of OPTION_RULES) {
     const name = rule.names.find(
@@ -308,6 +317,7 @@ export class MdmarkCommentListElement extends BaseElement {
   #renderRowLead: MdmarkCommentListRenderRow | undefined;
   #renderRowFooter: MdmarkCommentListRenderRow | undefined;
   #renderBody: MdmarkCommentListRenderBody | undefined;
+  #quoteLines: number | undefined;
   /** 前の描画で元に戻す行にした `id` */
   #renderedRemoved = new Set<string>();
   #editing: { id: string; value: string } | undefined;
@@ -399,6 +409,16 @@ export class MdmarkCommentListElement extends BaseElement {
     this.scheduleRender();
   }
 
+  /** 一覧の中の選んだ文字を切る行数（`undefined` は切らない） */
+  get quoteLines(): number | undefined {
+    return this.#quoteLines;
+  }
+
+  set quoteLines(value: number | undefined) {
+    this.#quoteLines = value;
+    this.scheduleRender();
+  }
+
   /** 行の頭に差し込む中身の描き方 */
   get renderRowLead(): MdmarkCommentListRenderRow | undefined {
     return this.#renderRowLead;
@@ -484,6 +504,7 @@ export class MdmarkCommentListElement extends BaseElement {
       renderRowLead: this.#renderRowLead,
       renderRowFooter: this.#renderRowFooter,
       renderBody: this.#renderBody,
+      quoteLines: this.#quoteLines,
     });
     if (issue) {
       this.replaceChildren(
@@ -522,6 +543,7 @@ export class MdmarkCommentListElement extends BaseElement {
       leadSlots: this.#renderRowLead !== undefined,
       bodySlots: this.#renderBody !== undefined,
       footerSlots: this.#renderRowFooter !== undefined,
+      quoteLines: this.#quoteLines,
     });
     this.replaceChildren(this.#container(html));
     this.#restoreControls(focus);

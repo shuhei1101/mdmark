@@ -1,0 +1,68 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの画面が、コメントの一覧でコメントごとの場所と、引用を切る行数を指定する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: following
+    detail: 部品をカスタム要素で描くの変更に追随する
+    depends_on:
+      - docs/scenario/SC-797-2.yaml
+docs:
+  - page: docs/data/DATA-834-1.yaml
+    new: false
+    change: '`comments[]` のコメントごとの場所と、引用を切る行数のプロパティを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+  - page: docs/interface/IF-834-1.ts.yaml
+    new: false
+    change: コメントごとの場所と引用を切る行数の入力・制約・誤りの通知を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+  - page: docs/component/CMP-834-1.ts.yaml
+    new: false
+    change: 行の場所の表示と、引用を切った状態を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+  - page: docs/module/MOD-834-1.ts.yaml
+    new: false
+    change: '`CommentListEntry` の場所と、引用を切る行数の描き方を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+  - page: docs/module/MOD-834-2.ts.yaml
+    new: false
+    change: 行数のプロパティと、場所・行数の指定の確認を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+  - page: docs/module/MOD-472-170.css.yaml
+    new: false
+    change: 一覧の中の引用を指定した行数で切る規則と、場所の外観を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: コメントの一覧の場所と引用を切る行数の指定方法を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-comment-list>` のプロパティとコメントのキーの一覧に、場所と引用を切る行数を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T03:55:37.133419+00:00'
+scope_out:
+  - item: dev-docs のコメントのパネルを <mdmark-comment-list> に置き換える作業
+    reason: dev-docs のリポジトリの作業で、shuhei1101/dev-docs#354 が持つ
+    plan: none
+  - item: コメントの吹き出し（<mdmark-comments>）の引用の行数の指定
+    reason: 要望は <mdmark-comment-list> だけで、吹き出しの引用は今も 2 行で切る
+    plan: none

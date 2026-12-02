@@ -30,9 +30,13 @@ data_models:
       - name: createdAt
         type: string
         description: ISO 8601 の作成日時
+      - name: location
+        type: string | undefined
+        description: コメントを付けた箇所の場所。省くと場所を出さない
     refs:
       - IF-834-1#request[comments]
       - DATA-834-1#
+      - IF-834-1#request[comments[].location]
   - name: MdmarkCommentListAction
     title: 選んだコメントへの操作
     container: src/comments/mdmark-comment-list.element.ts
@@ -142,7 +146,7 @@ classes:
     role: カスタム要素
     kind: クラス
     inherits: BaseElement
-    summary: '`comments`・`selected`・`actions`・`emptyText`・`unanchoredTitle`・`externalForm`・`removed`・`renderRowLead`・`renderRowFooter`・`renderBody` を代入すると、次のマイクロタスクで確認して一覧か通知ブロックを描き、一覧の操作をイベントで送信する'
+    summary: '`comments`・`selected`・`actions`・`emptyText`・`unanchoredTitle`・`externalForm`・`removed`・`renderRowLead`・`renderRowFooter`・`renderBody`・`quoteLines` を代入すると、次のマイクロタスクで確認して一覧か通知ブロックを描き、一覧の操作をイベントで送信する'
     description: '`dist/index.js` に入れる。一覧の HTML は `renderCommentList`（`comment-list.part.ts`）を直接 import して描き、部品のモジュールは読み込まない。プロパティの代入は例外を投げず、指定された配列とオブジェクトは書き換えない'
     properties:
       - name: comments
@@ -210,6 +214,10 @@ classes:
         type: Set<string>
         access: private
         description: 前の描画で元に戻す行にした `id`。フォーカスを「元に戻す」・削除のボタンへ移すかの判定に使用する
+      - name: quoteLines
+        type: number | undefined
+        access: public
+        description: 箇所へ移るボタンの中の選んだ文字を出す最大の行数。代入すると `scheduleRender` を呼ぶ
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -265,7 +273,7 @@ classes:
           1. `pending` を `false` にし、要素がページに無いか `comments` が `undefined` なら何もしない
           2. `checkCommentList` が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
           3. 今フォーカスを持つ要素の `data-id`・`data-action`・`data-select-all`・`data-restore` とその種類と、フォーカスを持つ行の `id` を記録する
-          4. `body` を `savedBodies` にあればその値で上書きし、`createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id, unanchoredTitle, removed, leadSlots, bodySlots, footerSlots })` を `div.mdmark` に入れる。`leadSlots`・`bodySlots`・`footerSlots` は `renderRowLead`・`renderBody`・`renderRowFooter` を持つときに `true`。`editing` の行が `removed` に入ったら `editing` を除く。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
+          4. `body` を `savedBodies` にあればその値で上書きし、`createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id, unanchoredTitle, removed, leadSlots, bodySlots, footerSlots, quoteLines })` を `div.mdmark` に入れる。`leadSlots`・`bodySlots`・`footerSlots` は `renderRowLead`・`renderBody`・`renderRowFooter` を持つときに `true`。`editing` の行が `removed` に入ったら `editing` を除く。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
           5. `data-indeterminate` のチェックボックスを `indeterminate` にし、記録したフォーカスを同じ `data-*` の要素へ戻す。`editing` があれば `textarea` へフォーカスを移す。記録した行が前の描画で元に戻す行でなく今は元に戻す行なら、その行の「元に戻す」へ、前の描画で元に戻す行で今は戻った行なら、その行の削除のボタンへフォーカスを移す
           6. `fillSlots` を呼び、描いた `removed` を `renderedRemoved` に記録する
         unit_tests:
@@ -299,6 +307,12 @@ classes:
             condition: '`c-2` を修正中にし、`removed` に `["c-3"]` を代入する'
             mock: なし（ブラウザ）
             expected: '`c-2` の `textarea` が残り、`c-3` が元に戻す行になる'
+          - name: test_render_now_when_location_and_quote_lines
+            case: 正常
+            summary: 場所と引用を切る行数で一覧を描き、省いて代入すると今の描き方に戻る
+            condition: IF-834-1 の正常系（場所と切った引用）の指定を代入し、続けて `location` を除いた `comments` と `quoteLines` に `undefined` を代入する
+            mock: なし（ブラウザ）
+            expected: 1 回目は `div.mdmark-comment-list` が `has-quote-lines` を持ち、`c-1` の選んだ文字の高さが 2 行分で `textContent` が全文。`c-1`・`c-2`・`c-4` は `span.mdmark-comment-list-location` を持ち、`c-3` は持たない。2 回目はどの行も `span.mdmark-comment-list-location` を持たず、`has-quote-lines` が無い
         callees:
           - MOD-834-1#functions[renderCommentList]
           - MOD-472-310#functions[renderNotice]
@@ -463,13 +477,13 @@ functions:
     summary: 要素に代入された指定を確認し、最初に見つけた誤り（指定の名前と内容と修正方法）を返却する
     args:
       - name: spec
-        type: '{ comments: unknown; selected: unknown; actions: unknown; emptyText: unknown; unanchoredTitle: unknown; externalForm: unknown; removed: unknown; renderRowLead: unknown; renderRowFooter: unknown; renderBody: unknown }'
+        type: '{ comments: unknown; selected: unknown; actions: unknown; emptyText: unknown; unanchoredTitle: unknown; externalForm: unknown; removed: unknown; renderRowLead: unknown; renderRowFooter: unknown; renderBody: unknown; quoteLines?: unknown }'
         required: true
         description: 要素に代入された値
     returns:
       type: '{ name: string; reason: string } | undefined'
       description: 最初に見つけた誤り。`undefined` は誤りが無い
-    process: IF-834-1 の `exceptions` の「データの誤り」の条件を、`comments`（配列・要素の必須のキーが文字列・`docId`・`quote` が文字列か省略・`docId` を持つ要素の `docTitle` が文字列・`createdAt` が日時として解釈できる・`id` が重ならない）→ `selected` → `actions` → `emptyText` → `unanchoredTitle` → `externalForm` → `removed` → `renderRowLead` → `renderRowFooter` → `renderBody` の順に確認し、`comments[1].id` の形式で `name` に入れる
+    process: IF-834-1 の `exceptions` の「データの誤り」の条件を、`comments`（配列・要素の必須のキーが文字列・`docId`・`quote`・`location` が文字列か省略・`docId` を持つ要素の `docTitle` が文字列・`createdAt` が日時として解釈できる・`id` が重ならない）→ `selected` → `actions` → `emptyText` → `unanchoredTitle` → `externalForm` → `removed` → `renderRowLead` → `renderRowFooter` → `renderBody` → `quoteLines`（1 以上の整数か省略）の順に確認し、`comments[1].id` の形式で `name` に入れる
     unit_tests:
       - name: test_check_comment_list
         case: 正常
@@ -489,6 +503,12 @@ functions:
         condition: '`docId` を持ち `docTitle` を持たない要素、`externalForm` が文字列、`removed` が数値の配列、`renderBody` が文字列の 4 通り'
         mock: なし
         expected: '`name` が `comments[0].docTitle`・`externalForm`・`removed`・`renderBody`'
+      - name: test_check_comment_list_when_location_invalid
+        case: 異常
+        summary: 場所と引用を切る行数の誤りの名前を返却する
+        condition: '`comments[0].location` が数値、`quoteLines` が `0`・`1.5`・文字列 `"2"` の 4 通り'
+        mock: なし
+        expected: '`name` が `comments[0].location`・`quoteLines`・`quoteLines`・`quoteLines`'
     refs:
       - IF-834-1#exceptions
   - name: defineCommentListElement
