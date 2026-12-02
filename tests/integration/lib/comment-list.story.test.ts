@@ -459,29 +459,40 @@ function locationState(
   location: string | null;
   bold: boolean;
   next: string;
-  quote: { height: number; scrollHeight: number; lineHeight: number } | null;
+  quote: QuoteSize | null;
 }> {
   return page.evaluate((target) => {
-    const root = document.querySelector(target);
-    const location = root?.querySelector(".mdmark-comment-list-location");
-    const quote = root?.querySelector<HTMLElement>(".mdmark-comment-quote");
+    const location = document.querySelector(
+      `${target} > .mdmark-comment-list-location:first-child`,
+    );
+    const quote = document.querySelector<HTMLElement>(
+      `${target} .mdmark-comment-quote`,
+    );
+    const size = (element: HTMLElement) => ({
+      height: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+      lineHeight: Number.parseFloat(getComputedStyle(element).lineHeight),
+    });
     return {
-      location:
-        location && location === root?.firstElementChild
-          ? (location.textContent ?? "")
-          : null,
-      bold: location?.querySelector("b") !== null,
+      location: location ? location.textContent : null,
+      bold: Boolean(location?.querySelector("b")),
       next: location?.nextElementSibling?.className ?? "",
-      quote: quote
-        ? {
-            height: quote.clientHeight,
-            scrollHeight: quote.scrollHeight,
-            lineHeight: Number.parseFloat(getComputedStyle(quote).lineHeight),
-          }
-        : null,
+      quote: quote ? size(quote) : null,
     };
   }, selector);
 }
+
+/** 引用の高さ */
+type QuoteSize = { height: number; scrollHeight: number; lineHeight: number };
+
+/** 引用が指定した行数で切れているか確かめる */
+const expectClamped = (quote: QuoteSize | null): void => {
+  expect(quote).not.toBeNull();
+  expect(quote?.height ?? 0).toBeLessThanOrEqual(
+    (quote?.lineHeight ?? 0) * QUOTE_LINES + 1,
+  );
+  expect(quote?.scrollHeight ?? 0).toBeGreaterThan((quote?.height ?? 0) + 1);
+};
 
 /** 箇所へ移るボタンのセレクタ */
 const mainSelector = (id: string): string =>
@@ -516,14 +527,7 @@ test("test_location_quote_lines", async () => {
       .count(),
   ).resolves.toBe(0);
   // 検証: 長い引用は 2 行で切る
-  const quote = first.quote;
-  expect(quote).not.toBeNull();
-  if (quote) {
-    expect(quote.height).toBeLessThanOrEqual(
-      quote.lineHeight * QUOTE_LINES + 1,
-    );
-    expect(quote.scrollHeight).toBeGreaterThan(quote.height + 1);
-  }
+  expectClamped(first.quote);
   const clamp = await page
     .locator(`${mainSelector("c-1")} .mdmark-comment-quote`)
     .evaluate((element) => ({
@@ -541,12 +545,10 @@ test("test_location_editing", async () => {
   const editor = await locationState(page, ".mdmark-comment-list-editor");
   expect(editor.location).toBe("<b>準備</b>");
   expect(editor.next).toContain("mdmark-comment-quote");
-  const quote = editor.quote;
-  expect(quote).not.toBeNull();
-  if (quote) {
-    expect(quote.scrollHeight).toBeLessThanOrEqual(quote.height + 1);
-    expect(quote.height).toBeGreaterThan(quote.lineHeight * QUOTE_LINES + 1);
-  }
+  expect(editor.quote).not.toBeNull();
+  const quote = editor.quote ?? { height: 0, scrollHeight: 0, lineHeight: 0 };
+  expect(quote.scrollHeight).toBeLessThanOrEqual(quote.height + 1);
+  expect(quote.height).toBeGreaterThan(quote.lineHeight * QUOTE_LINES + 1);
 });
 
 // 長い場所のコメントを幅 390px で開く（LocationLongNarrow）
@@ -577,12 +579,5 @@ test("test_location_long_narrow", async () => {
   expect(location.lines).toBeGreaterThan(1);
   expect(location.clipped).toBe(false);
   expect(location.inside).toBe(true);
-  const quote = state.quote;
-  expect(quote).not.toBeNull();
-  if (quote) {
-    expect(quote.height).toBeLessThanOrEqual(
-      quote.lineHeight * QUOTE_LINES + 1,
-    );
-    expect(quote.scrollHeight).toBeGreaterThan(quote.height + 1);
-  }
+  expectClamped(state.quote);
 });
