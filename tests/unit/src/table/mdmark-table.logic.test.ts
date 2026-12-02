@@ -616,3 +616,75 @@ test("test_check_table_spec_when_add_input_invalid", async () => {
   // 検証
   expect(issue?.path).toBe("columns[1].addInput");
 });
+
+// 入力位置とキーの文言の指定を受け付け、誤った値を誤りにする（正常系）
+test("test_check_table_spec_when_edit_caret", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  type Spec = Parameters<typeof checkTableSpec>[0];
+  const caretColumns = (caret: unknown) => {
+    const list: Array<Record<string, unknown>> = columns();
+    list[1] = { ...list[1], editable: true, editCaret: caret };
+    return list;
+  };
+  const messages = {
+    keyTitle: "ID",
+    emptyKeyMessage: "ID を入力してください",
+    duplicateKeyMessage: "{key} はすでにあります",
+  };
+  // 実行
+  const valid = checkTableSpec({
+    columns: caretColumns("select"),
+    rows: rows(),
+    features: { add: messages },
+    editCaret: "pointer",
+  } as Spec);
+  const paths = [
+    {
+      columns: columns(),
+      rows: rows(),
+      features: undefined,
+      editCaret: "caret",
+    },
+    { columns: caretColumns(1), rows: rows(), features: undefined },
+    {
+      columns: columns(),
+      rows: rows(),
+      features: { add: { ...messages, duplicateKeyMessage: "" } },
+    },
+  ].map((spec) => checkTableSpec(spec as Spec)?.path);
+  // 検証
+  expect(valid).toBeUndefined();
+  expect(paths).toEqual([
+    "editCaret",
+    "columns[1].editCaret",
+    "features.add.duplicateKeyMessage",
+  ]);
+});
+
+// 指定した文言を部品の文言の代わりに返却し、{key} を入力したキーにする（正常系）
+test("test_check_new_row_key_when_messages_given", async () => {
+  // 準備
+  const { checkNewRowKey } = await loadLogic();
+  type Options = Parameters<typeof checkNewRowKey>[0];
+  const existing: MdmarkTableRow[] = [
+    { key: "T-3", values: { title: "設計" } },
+    { key: "$&", values: { title: "記号" } },
+  ];
+  // 実行
+  const messages = ["", "T-3", "$&"].map((key) =>
+    checkNewRowKey({
+      key,
+      values: {},
+      rows: existing,
+      emptyKeyMessage: "ID を入力してください",
+      duplicateKeyMessage: "{key} はすでにあります（{key}）",
+    } as Options),
+  );
+  // 検証
+  expect(messages).toEqual([
+    "ID を入力してください",
+    "T-3 はすでにあります（T-3）",
+    "$& はすでにあります（$&）",
+  ]);
+});

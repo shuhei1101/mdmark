@@ -223,3 +223,96 @@ test("test_render_view_board_when_card_slots", async () => {
     matches(html, /mdmark-view-column-(name|count)">[^<]*/g);
   expect(heads(slots)).toEqual(heads(plain));
 });
+
+/** ボードの列の名前を並びの順に返却する */
+function columnNames(html: string): string[] {
+  return matches(html, /mdmark-view-column-name">[^<]*/g).map((name) =>
+    name.replace('mdmark-view-column-name">', ""),
+  );
+}
+
+/** ボードの列の件数を並びの順に返却する */
+function columnCounts(html: string): string[] {
+  return matches(html, /mdmark-view-column-count">[^<]*/g).map((count) =>
+    count.replace('mdmark-view-column-count">', ""),
+  );
+}
+
+// viewSwitch と filterDrawer が false のときは切り替えと絞り込みを出さない（正常系）
+test("test_render_view_when_no_controls", async () => {
+  // 準備
+  const { renderView } = await loadView();
+  // 実行
+  const html = renderView({
+    columns: COLUMNS,
+    items: ITEMS,
+    group: "状態",
+    mode: "board",
+    filters: [{ column: 2, kind: "select" }],
+    viewSwitch: false,
+    filterDrawer: false,
+    id: "story-view",
+  } as Parameters<typeof renderView>[0]);
+  // 検証
+  expect(html).not.toContain("mdmark-view-switch");
+  expect(html).not.toMatch(/class="mdmark-filter( [^"]*)?"/);
+  expect(findTag(html, "mdmark-view-board")).not.toMatch(/\shidden\b/);
+  expect(findTag(html, "mdmark-view-table")).toMatch(/\shidden\b/);
+});
+
+// order の順に列を並べ、0 件の列と文言を出す（正常系）
+test("test_render_view_board_when_ordered", async () => {
+  // 準備
+  const { renderViewBoard } = await loadView();
+  const base = { columns: COLUMNS, items: ITEMS, group: 1, icons: {} };
+  type Props = Parameters<typeof renderViewBoard>[0];
+  // 実行
+  const withEmpty = renderViewBoard({
+    ...base,
+    order: ["未着手", "保留", "進行中", "確認待ち", "完了"],
+    columnEmptyText: { 保留: "保留中の項目はありません" },
+  } as Props);
+  const withExtra = renderViewBoard({ ...base, order: ["完了"] } as Props);
+  const duplicated = renderViewBoard({
+    ...base,
+    order: ["完了", "未着手", "完了"],
+  } as Props);
+  // 検証
+  expect(columnNames(withEmpty)).toEqual([
+    "未着手",
+    "保留",
+    "進行中",
+    "確認待ち",
+    "完了",
+  ]);
+  expect(columnCounts(withEmpty)).toEqual(["2", "0", "2", "0", "1"]);
+  const columns = splitColumns(withEmpty);
+  expect(columns[1]).toContain(
+    '<p class="mdmark-view-column-empty">保留中の項目はありません</p>',
+  );
+  expect(columns[3]).not.toContain("mdmark-view-column-empty");
+  expect(columns[3]).not.toContain("mdmark-view-card");
+  expect(columnNames(withExtra)).toEqual(["完了", "進行中", "未着手"]);
+  expect(columnNames(duplicated)).toEqual(["完了", "未着手", "進行中"]);
+});
+
+// stacked と dragScroll をボードの属性にする（正常系）
+test("test_render_view_board_when_stacked_and_drag_scroll", async () => {
+  // 準備
+  const { renderViewBoard } = await loadView();
+  const base = { columns: COLUMNS, items: ITEMS, group: 1, icons: {} };
+  // 実行
+  const on = renderViewBoard({
+    ...base,
+    stacked: true,
+    dragScroll: true,
+  } as Parameters<typeof renderViewBoard>[0]);
+  const off = renderViewBoard(base);
+  // 検証
+  const board = findTag(on, "mdmark-view-board");
+  expect(board).toMatch(/class="mdmark-view-board[^"]*\bis-stacked\b/);
+  expect(board).toMatch(/\sdata-drag-scroll\b/);
+  const plain = findTag(off, "mdmark-view-board");
+  expect(plain).not.toContain("is-stacked");
+  expect(plain).not.toContain("data-drag-scroll");
+});

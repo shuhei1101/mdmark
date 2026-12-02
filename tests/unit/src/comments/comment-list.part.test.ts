@@ -169,3 +169,119 @@ test("test_render_comment_list_when_empty", async () => {
   expect(html).not.toContain("mdmark-comment-list-bar");
   expect(html).not.toContain('type="checkbox"');
 });
+
+/** 文書と選んだ文字を持たないコメント（本文は 20 文字を超える） */
+const UNANCHORED = {
+  id: "c-4",
+  body: "全体の構成を見直す。章の並びを入れ替えて、導入を先にする",
+  createdAt: "2026-11-28T12:00:00+09:00",
+  createdAtText: "2026/11/28 12:00",
+};
+
+/** 引数の型（追加した指定を持つ） */
+type CommentListProps = Parameters<
+  Awaited<ReturnType<typeof loadCommentList>>["renderCommentList"]
+>[0];
+
+// 文書に紐付かないコメントを先頭のまとまりに並べ、引用の無い行の名前を本文の先頭にする（正常系）
+test("test_render_comment_list_when_unanchored", async () => {
+  // 準備
+  const { renderCommentList } = await loadCommentList();
+  const comments = [...COMMENTS, UNANCHORED];
+  // 実行
+  const unanchored = renderCommentList({
+    comments,
+    id: "story-comment-list",
+  } as CommentListProps);
+  const titled = renderCommentList({
+    comments,
+    unanchoredTitle: "スレッドへの返信",
+    id: "story-comment-list",
+  } as CommentListProps);
+  // 検証
+  const first = findTags(unanchored, "mdmark-comment-list-doc")[0] ?? "";
+  expect(first).toContain("is-unanchored");
+  expect(first).toContain('aria-label="その他のコメント"');
+  const group = outerHtml(unanchored, "is-unanchored");
+  expect(group).not.toContain("<h3");
+  expect(group).not.toContain("mdmark-comment-quote");
+  expect(findTag(itemOf(unanchored, "c-4"), 'type="checkbox"')).toContain(
+    'aria-label="全体の構成を見直す。章の並びを入れ替えて… のコメントを選ぶ"',
+  );
+  const titledGroup = outerHtml(titled, "is-unanchored");
+  expect(findTag(titledGroup, "mdmark-comment-list-doc")).toContain(
+    'aria-label="スレッドへの返信"',
+  );
+  expect(plainText(outerHtml(titledGroup, "<h3"))).toBe("スレッドへの返信1 件");
+});
+
+// 元に戻す行を描き、選択の件数から除く（正常系）
+test("test_render_comment_list_when_removed", async () => {
+  // 準備
+  const { renderCommentList } = await loadCommentList();
+  // 実行
+  const html = renderCommentList({
+    comments: COMMENTS,
+    actions: ACTIONS,
+    selected: ["c-1", "c-3"],
+    removed: ["c-3"],
+    id: "story-comment-list",
+  } as CommentListProps);
+  // 検証
+  const item = itemOf(html, "c-3");
+  expect(findTag(item, "<li")).toContain("is-removed");
+  expect(plainText(item)).toContain("削除しました");
+  expect(item).toContain("data-restore");
+  expect(item).not.toContain('type="checkbox"');
+  expect(item).not.toContain("data-item-action");
+  expect(plainText(outerHtml(html, 'class="mdmark-comment-list-count"'))).toBe(
+    "1 件選択中",
+  );
+  expect(findTag(html, "data-select-all")).toContain("data-indeterminate");
+});
+
+// 指定したスロットの空の div だけを配置する（正常系）
+test("test_render_comment_list_when_slots", async () => {
+  // 準備
+  const { renderCommentList } = await loadCommentList();
+  const slots = { leadSlots: true, bodySlots: true, footerSlots: true };
+  // 実行
+  const all = renderCommentList({
+    comments: COMMENTS,
+    id: "story-comment-list",
+    ...slots,
+  } as CommentListProps);
+  const removed = renderCommentList({
+    comments: COMMENTS,
+    removed: ["c-3"],
+    id: "story-comment-list",
+    ...slots,
+  } as CommentListProps);
+  const footerOnly = renderCommentList({
+    comments: COMMENTS,
+    footerSlots: true,
+    id: "story-comment-list",
+  } as CommentListProps);
+  // 検証
+  for (const id of ["c-1", "c-2", "c-3"]) {
+    const item = itemOf(all, id);
+    for (const slot of ["lead", "body", "footer"]) {
+      expect(
+        findTags(item, `mdmark-comment-list-${slot}"`).map(
+          (tag) => /data-id="([^"]*)"/.exec(tag)?.[1],
+        ),
+      ).toEqual([id]);
+    }
+    expect(outerHtml(item, "mdmark-comment-list-main")).not.toContain(
+      "mdmark-comment-body",
+    );
+  }
+  const restore = itemOf(removed, "c-3");
+  expect(restore).not.toMatch(/mdmark-comment-list-(lead|body|footer)"/);
+  const footerItem = itemOf(footerOnly, "c-1");
+  expect(footerItem).toContain('mdmark-comment-list-footer"');
+  expect(footerItem).not.toMatch(/mdmark-comment-list-(lead|body)"/);
+  expect(outerHtml(footerItem, "mdmark-comment-list-main")).toContain(
+    "mdmark-comment-body",
+  );
+});

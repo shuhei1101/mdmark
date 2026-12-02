@@ -406,3 +406,139 @@ test("test_render_now_when_render_card_invalid", async () => {
   expect(cardNotice).toContain("<code>renderCard</code>");
   expect(selectedNotice?.innerHTML).toContain("<code>selected</code>");
 });
+
+/** 型 MdmarkViewElement の追加した指定を持つ要素 */
+type BoardViewElement = ViewElement & {
+  order?: unknown;
+  columnEmptyText?: unknown;
+  viewSwitch?: unknown;
+  filterDrawer?: unknown;
+  stackMaxWidth?: unknown;
+  dragScroll?: unknown;
+};
+
+/** drawView の hooks を記録する代役をビューの部品のモジュールに重ねる */
+async function recordDrawView() {
+  const views = await loadViews();
+  const { partModules, setPartModuleLoader } = await loadPartModules();
+  partModules.clear();
+  const calls: Array<Record<string, unknown> | undefined> = [];
+  setPartModuleLoader("view", async () => ({
+    ...views,
+    drawView: (...args: Parameters<typeof views.drawView>) => {
+      calls.push(args[2] as Record<string, unknown> | undefined);
+      return views.drawView(...args);
+    },
+  }));
+  return calls;
+}
+
+// 列の並び・0 件の文言・切り替えと絞り込みの有無・ドラッグを drawView に指定する（正常系）
+test("test_render_now_when_board_options", async () => {
+  // 準備
+  await loadElement();
+  const calls = await recordDrawView();
+  const element = createView() as BoardViewElement;
+  element.columns = columns();
+  element.items = items();
+  element.group = "状態";
+  element.filter = { 担当: "select" };
+  // 実行
+  element.order = ["完了", "保留", "進行中", "未着手"];
+  element.columnEmptyText = { 保留: "保留中の項目はありません" };
+  element.viewSwitch = false;
+  element.filterDrawer = false;
+  element.dragScroll = true;
+  await flush();
+  const first = calls.at(-1);
+  element.order = ["未着手", "進行中", "完了"];
+  await flush();
+  // 検証
+  expect(first).toMatchObject({
+    order: ["完了", "保留", "進行中", "未着手"],
+    columnEmptyText: { 保留: "保留中の項目はありません" },
+    viewSwitch: false,
+    filterDrawer: false,
+    dragScroll: true,
+  });
+  expect(calls.at(-1)).toMatchObject({ order: ["未着手", "進行中", "完了"] });
+  expect(
+    [...element.querySelectorAll(".mdmark-view-column-name")].map(
+      (name) => name.textContent,
+    ),
+  ).toEqual(["未着手", "進行中", "完了"]);
+  expect(element.querySelector<HTMLElement>(".mdmark-view-board")?.hidden).toBe(
+    false,
+  );
+});
+
+// 誤った order・stackMaxWidth は通知ブロックにする（異常系）
+test("test_render_now_when_element_options_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element = createView() as BoardViewElement;
+  element.columns = columns();
+  element.items = items();
+  element.group = "状態";
+  // 実行
+  const assignOrder = () => {
+    element.order = "完了";
+  };
+  expect(assignOrder).not.toThrow();
+  await flush();
+  const orderNotice = element.querySelector(".mdmark-notice")?.innerHTML ?? "";
+  element.order = undefined;
+  const assignWidth = () => {
+    element.stackMaxWidth = -1;
+  };
+  expect(assignWidth).not.toThrow();
+  await flush();
+  const widthNotice = element.querySelector(".mdmark-notice")?.innerHTML ?? "";
+  // 検証
+  expect(orderNotice).toContain("この箇所を表示できません");
+  expect(orderNotice).toContain("<code>order</code>");
+  expect(widthNotice).toContain("この箇所を表示できません");
+  expect(widthNotice).toContain("<code>stackMaxWidth</code>");
+});
+
+// 幅の変化で縦の並びを切り替え、描き直さない（正常系）
+test("test_apply_stacked_when_resized", async () => {
+  // 準備
+  await loadElement();
+  const calls = await recordDrawView();
+  const wrapper = document.createElement("div");
+  wrapper.style.width = "800px";
+  document.body.append(wrapper);
+  elements.push(wrapper);
+  const element = createView(wrapper) as BoardViewElement;
+  element.style.display = "block";
+  element.columns = columns();
+  element.items = items();
+  element.group = "状態";
+  element.stackMaxWidth = 600;
+  await flush();
+  const board = () => element.querySelector<HTMLElement>(".mdmark-view-board");
+  const second = () =>
+    element.querySelectorAll<HTMLElement>(".mdmark-view-board li[data-key]")[1];
+  second()?.focus();
+  const focused = document.activeElement;
+  const waitFrames = () =>
+    new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  // 実行
+  wrapper.style.width = "500px";
+  await waitFrames();
+  await flush();
+  const narrow = board()?.classList.contains("is-stacked");
+  wrapper.style.width = "800px";
+  await waitFrames();
+  await flush();
+  const wide = board()?.classList.contains("is-stacked");
+  // 検証
+  expect(narrow).toBe(true);
+  expect(wide).toBe(false);
+  expect(calls).toHaveLength(1);
+  expect(document.activeElement).toBe(focused);
+  expect(focused).not.toBe(document.body);
+});
