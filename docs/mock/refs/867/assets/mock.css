@@ -7,10 +7,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 案 B: 場所を引用と同じ行の頭に出し、区切りの記号で引用と分ける */
-.is-location-inline-867 .mdmark-comment-list-main .mdmark-comment-list-location-867 {
-  display: none;
-}
+/* 案 B: 場所を引用と同じ行の頭に出し、区切りの記号で引用と分ける（選んだ文字を持たないコメントは案 A と同じ位置） */
 .mdmark-comment-list-location-inline-867 {
   color: var(--mdmark-color-muted);
 
