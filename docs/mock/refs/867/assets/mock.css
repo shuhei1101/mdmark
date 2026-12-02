@@ -1,0 +1,40 @@
+/* #867 のモックだけの規則: 配布物の CSS の上に、まだ部品に無いコメントごとの場所と、引用を切る行数を重ねる */
+
+/* 案 A: 場所を引用の上の行に、本文より小さく控えめな色で出す */
+.mdmark-comment-list-location-867 {
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* 案 B: 場所を引用と同じ行の頭に出し、区切りの記号で引用と分ける */
+.is-location-inline-867 .mdmark-comment-list-main .mdmark-comment-list-location-867 {
+  display: none;
+}
+.mdmark-comment-list-location-inline-867 {
+  color: var(--mdmark-color-muted);
+
+  &::after {
+    content: " ｜ ";
+  }
+}
+
+/* 引用を切る行数: 要素に指定した行数（CSS 変数）で、一覧の中の引用を切って … を付ける。DOM の文字は全文のまま */
+.is-quote-lines-867 .mdmark-comment-list-main .mdmark-comment-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--mdmark-comment-list-quote-lines-867);
+}
+
+/* 読み上げの名前の確認: 箇所へ移るボタンの名前を、行の下に小さく出す（モックだけの表示） */
+.aria-name-867 {
+  grid-column: 2 / -1;
+  margin: 2px 4px 0;
+  padding: 2px 6px;
+  border: 1px dashed var(--mdmark-color-border);
+  border-radius: 4px;
+  color: var(--mdmark-color-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

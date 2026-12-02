@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="../../refs/839/assets/mock.css">
   <!-- #866 のまだ部品に無い状態の規則 -->
   <link rel="stylesheet" href="../../refs/866/assets/mock.css">
+  <!-- #867 のまだ部品に無いコメントごとの場所と引用を切る行数の規則 -->
+  <link rel="stylesheet" href="../../refs/867/assets/mock.css">
 </head>
 <body>
   <!-- モック専用の操作列: 明暗の切り替え -->
@@ -94,9 +96,47 @@
     <h2 id="many">文書と選んだ文字を持たないコメントが多い（#866）</h2>
     <p class="state-note">文書と選んだ文字を持たないコメントが 20 件で、アプリが見出し「スレッドへの返信」を指定したとき。見出しに件数を出し、件数でまとめずに全ての行を並べる（文書ごとのまとまりと同じ）</p>
     <div class="slot-839" data-scene-866="unanchored-many"></div>
+    <h2 id="location-a">コメントごとの場所と、引用を切る行数（案 A・推奨・#867）</h2>
+    <p class="state-note">アプリがコメントごとに場所を、要素に引用を切る行数 2 を指定した状態。場所は引用の上の行に、本文より小さく控えめな色で文字のまま出す（<code>&lt;b&gt;準備&lt;/b&gt;</code> も文字のまま）。選んだ文字を持たないコメント（スレッドへの返信）にも出す。場所を指定しないコメント（「設定」の 1 件）は今の描き方のまま。長い引用は 2 行で切って <code>…</code> を付け、DOM の文字は全文のまま残す。場所と引用を別の行に分けるので、引用を切っても場所は切れない</p>
+    <div class="slot-839" data-scene-867="location" data-quote-lines-867="2"></div>
+
+    <h2 id="location-b">コメントごとの場所と、引用を切る行数（案 B・#867）</h2>
+    <p class="state-note">場所を引用の面の中の頭に、区切りの記号を挟んで同じ行に出す案。行の高さは増えないが、場所が長いと引用を切る行数の中に場所が入り、引用の見える文字が減る</p>
+    <div class="slot-839" data-scene-867="inline" data-quote-lines-867="2"></div>
+
+    <h2 id="location-a11y">箇所へ移るボタンの名前（#867）</h2>
+    <p class="state-note">案 A で、行ごとの箇所へ移るボタンの名前（スクリーンリーダーが読み上げる名前）を、点線の枠でモックだけに出した状態。場所を指定したコメントは名前の頭に場所を入れ、選んだ文字を持たないコメントにも「スレッド › 返信」が入る。名前の組み立て方は部品設計で決める</p>
+    <div class="slot-839" data-scene-867="a11y" data-quote-lines-867="2"></div>
+
+    <h2 id="location-lines-1">引用を切る行数 1（#867）</h2>
+    <p class="state-note">要素に引用を切る行数 1 を指定した状態。行数は CSS 変数で指定し、全てのコメントの引用に効く</p>
+    <div class="slot-839" data-scene-867="location" data-quote-lines-867="1"></div>
+
+    <h2 id="location-unset">場所と行数を指定しない（#867）</h2>
+    <p class="state-note">どちらも指定しないときは今の描き方のまま。引用は全文を出す</p>
+    <div class="slot-839" data-scene-867="unset"></div>
+
+    <h2 id="location-editing">本文を修正する（場所と行数を指定・#867）</h2>
+    <p class="state-note">1 件目の修正のボタンを押した状態。入力欄の上の引用は切らずに全文で出し、場所は引用の上に残す</p>
+    <div class="slot-839" data-scene-867="editing" data-quote-lines-867="2"></div>
+
+    <h2 id="location-long">長い場所（#867）</h2>
+    <p class="state-note">場所に切れ目の無い ID を含む長い文字を指定した状態。場所は行の幅で折り返し、切らない。修正と削除のボタンに重ならない</p>
+    <div class="slot-839" data-scene-867="long" data-quote-lines-867="2"></div>
+
+    <h2 id="location-narrow">狭い幅（#867）</h2>
+    <p class="state-note">幅 390px で、長い場所を指定した状態</p>
+    <div class="slot-839 narrow" data-scene-867="long" data-quote-lines-867="2"></div>
+
+    <h2 id="location-error">指定の誤り（#867）</h2>
+    <p class="state-note">場所に文字列でない値（数値 3）を指定したときと、引用を切る行数に 0 を指定したとき。ほかの指定と同じ誤りの通知を要素の場所に出す。通知の本文のプロパティ名は、データ設計とインターフェース定義設計で決めた名前に差し替える</p>
+    <div class="slot-839" data-scene-867="error-location"></div>
+    <div class="slot-839" data-scene-867="error-lines"></div>
   </main>
   <!-- #866 の場面: 配布物の要素に、まだ部品に無い状態を重ねる -->
   <script type="module" src="../../refs/866/assets/comment-list-scene.js"></script>
+  <!-- #867 の場面: 配布物の要素に、まだ部品に無い場所と引用を切る行数を重ねる -->
+  <script type="module" src="../../refs/867/assets/comment-list-scene.js"></script>
   <script type="module">
     // 明暗: ?scheme=dark でページ全体をダークにする
     const scheme = new URLSearchParams(location.search).get("scheme") === "dark" ? "dark" : "light";
