@@ -48,8 +48,8 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
-    description: バーとキャプションの背景色
+    default: '#ffffff（ダーク #131316）。テーマごとに `--mdmark-color-bg` と別に不透明な値を持ち、`--mdmark-color-bg` から求めない'
+    description: ダイアログ・バー・キャプションの背景色。利用側が `--mdmark-color-bg` を透明にしても透けない
   - name: --mdmark-color-border
     syntax: <color>
     default: '#e4e4e7（ダーク #26262b）'
@@ -112,6 +112,19 @@ states:
         value: 操作の画面
     notes:
       定義: ストーリーの画面の幅を 390px にする
+  - name: TransparentPageBg
+    description: 利用側が `--mdmark-color-bg` を透明にしたページで開いた動画。ダイアログ・バー・キャプションを `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    args:
+      - name: kind
+        value: video
+      - name: src
+        value: demo.mp4
+      - name: label
+        value: 素材 2
+      - name: caption
+        value: 操作の画面
+    notes:
+      定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
 accessibility:
   - '`dialog` は上のバーのタイトルを `aria-labelledby` で指し、`showModal()` で開いて、中で Tab のフォーカスを循環させる'
   - 閉じるボタンは `aria-label` と `title` に `再生を閉じる` を持ち、ライトボックスと同じ四角の外観にする

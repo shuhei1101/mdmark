@@ -243,6 +243,83 @@ states:
         value: T2
       - name: id
         value: story-view
+  - name: OrderedWithEmpty
+    description: '`order` に `未着手`・`進行中`・`保留`・`完了` を指定し、`保留` だけに `columnEmptyText` を指定した。列は指定の順に並び、項目の無い `保留` は件数 `0` と破線の枠線の中の `保留中の項目はありません`、`完了` は件数 `0` と空の破線の枠線を出す'
+    args:
+      - name: columns
+        value: '["タイトル","状態","担当"]'
+      - name: items
+        value: '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]'
+      - name: group
+        value: 状態
+      - name: order
+        value: '["未着手","進行中","保留","完了"]'
+      - name: columnEmptyText
+        value: '{"保留":"保留中の項目はありません"}'
+      - name: id
+        value: story-view
+  - name: OrderedWithExtra
+    description: '`order` に無い値 `中止` の項目がある。指定の 2 列の後ろに `中止` の列が並ぶ'
+    args:
+      - name: columns
+        value: '["タイトル","状態","担当"]'
+      - name: items
+        value: '[["ビューを描く","進行中","佐藤"],["下書きをまとめる","中止","高橋"],["コメントを保存する","未着手","鈴木"]]'
+      - name: group
+        value: 状態
+      - name: order
+        value: '["未着手","進行中"]'
+      - name: id
+        value: story-view
+  - name: NoControls
+    description: '`viewSwitch` と `filterDrawer` を `false` にした。切り替えと絞り込みのボタンが無く、ボードだけを出す'
+    args:
+      - name: columns
+        value: '["タイトル","状態","担当"]'
+      - name: items
+        value: '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]'
+      - name: group
+        value: 状態
+      - name: filters
+        value: '[{"column":"担当","kind":"select"}]'
+      - name: viewSwitch
+        value: 'false'
+      - name: filterDrawer
+        value: 'false'
+      - name: id
+        value: story-view
+  - name: Stacked
+    description: '`stacked` を指定し、OrderedWithEmpty の列を幅の狭い画面で縦に 1 列に並べた。列は要素の幅いっぱいで、ボードとページに横のスクロールが出ない'
+    args:
+      - name: columns
+        value: '["タイトル","状態","担当"]'
+      - name: items
+        value: '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]'
+      - name: group
+        value: 状態
+      - name: order
+        value: '["未着手","進行中","保留","完了"]'
+      - name: columnEmptyText
+        value: '{"保留":"保留中の項目はありません"}'
+      - name: stacked
+        value: 'true'
+      - name: id
+        value: story-view
+    notes:
+      定義: ストーリーの画面の幅を 390px にする
+  - name: DragScroll
+    description: '`dragScroll` を指定した、幅からはみ出す 6 列のボード。列の背景と列の見出しの上でカーソルが `grab` になり、カードの上では今のカーソルのまま'
+    args:
+      - name: columns
+        value: '["タイトル","状態"]'
+      - name: items
+        value: '[["A","未着手"],["B","進行中"],["C","保留"],["D","レビュー"],["E","完了"],["F","中止"]]'
+      - name: group
+        value: 状態
+      - name: dragScroll
+        value: 'true'
+      - name: id
+        value: story-view
 lead: 項目の表を、`group` の列の値ごとに並べたボードと、記法の表と同じ表形式で切り替えて出す。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。切り替え・並べ替え・絞り込みは `mount` と `mountView` の操作が付ける。
 args:
   - name: columns
@@ -304,6 +381,41 @@ args:
     default: なし（選択中の項目を出さない）
     enabled_when: '`keys` を指定したとき'
     description: 選択中の項目のキー（`keys` の値）。そのカードの `li` に `aria-current="true"`、表形式の行（表の部品の `selectedRow`）に `aria-selected="true"` を付け、カードは内側に `--mdmark-color-accent` の 2px の枠線の全体を出す。`keys` に無い値は選択中の項目を出さない
+  - name: order
+    type: 配列
+    required: false
+    default: なし（項目の出現順）
+    enabled_when: '`group` があるとき'
+    description: ボードの列の値の並び。配列の値の列を配列の順に並べ、項目が 0 件の値も件数 `0` の列として出す。配列に無い値の項目は、その後ろに項目の出現順で列を作る。同じ値が 2 回あるときは最初の位置に 1 つだけ出す。表形式には適用しない
+  - name: columnEmptyText
+    type: オブジェクト
+    required: false
+    default: '`{}`'
+    enabled_when: '`group` があるとき'
+    description: 列の値 → 項目が 0 件の列に出す文言。文字として出し、HTML として解釈しない。キーの無い列と項目のある列には出さない
+  - name: viewSwitch
+    type: 真偽値
+    required: false
+    default: 'true'
+    enabled_when: '`group` があるとき'
+    description: '`false` のとき「ボード・表」の切り替えを出さず、`mode` のビューだけを描く'
+  - name: filterDrawer
+    type: 真偽値
+    required: false
+    default: 'true'
+    description: '`false` のとき表形式の絞り込みのボタンとドロワーを出さず、`filters`・`filterValues`・`openFilter` を適用しない'
+  - name: stacked
+    type: 真偽値
+    required: false
+    default: 'false'
+    enabled_when: '`group` があるとき'
+    description: '`true` のときボードの列を縦に 1 列に並べ、列を要素の幅いっぱいにして、ボードとページに横のスクロールを出さない。ビューのカスタム要素が要素の幅と `stackMaxWidth` を比べて指定する'
+  - name: dragScroll
+    type: 真偽値
+    required: false
+    default: 'false'
+    enabled_when: '`group` があるとき'
+    description: '`true` のとき、ボードの列の背景と列の見出しの上のカーソルを `grab` にする。ドラッグで横にスクロールする処理はビューのカスタム要素が付ける'
 events:
   - name: 切り替える
     when: 切り替えの「ボード」「表」のボタンを押す
@@ -313,6 +425,10 @@ events:
     when: '`keys` を指定したビューで、ボードの項目か表形式の行を押すか、フォーカスして Enter を押す'
     value: 押した項目の `data-key`
     description: ビューのカスタム要素が `mdmark-item-click` を送信する。切り替え・並べ替え・絞り込みのボタンを押したときは押したことにしない
+  - name: 背景をドラッグする
+    when: '`dragScroll` が `true` のボードで、カード・ボタン・入力欄・リンク以外の列の背景か列の見出しを押し、`DRAG_THRESHOLD`（4px）を超えて動かす'
+    value: ポインターの移動の量
+    description: ビューのカスタム要素が動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。離してもカードの `mdmark-item-click` を送信しない
 css_properties:
   - name: --mdmark-view-column-width
     syntax: <length>
@@ -331,20 +447,31 @@ accessibility:
   - '`keys` を指定したボードの項目は、先頭の項目だけを `tabindex="0"`（ほかは `-1`）にし、↑・↓ で同じ列の項目、←・→ で隣の列の項目へフォーカスを移す。表形式の行は表のカスタム要素の押せる行と同じキー操作にする'
   - 選択中のカードは `aria-current="true"` と枠線の全体で示し、色だけに頼らない
   - '`renderCard` が描いたカードの中のボタン・入力欄・リンクは、カードの中で通常の Tab の順にフォーカスでき、押しても項目を押したことにしない'
+  - 0 件の列も値の `aria-label` と件数 `0` を持ち、`columnEmptyText` の文言は列の中の段落として読み上げる
+  - '`stacked` のときも列の並びとキー操作は変えず、←・→ で前後の列の項目へフォーカスを移す'
+  - 背景のドラッグは補助の操作で、ボードは今までどおりキーボードとスクロールバーで横にスクロールできる
 refs:
   - IF-472-35#constraints[ビューの操作]
   - IF-472-35#constraints[ボードの列の見出しのアイコン]
   - IF-472-30#
   - IF-797-1#constraints[カードの中身の差し替え]
   - IF-797-1#constraints[選択中の項目]
+  - IF-797-1#constraints[ボードの列の並び]
+  - IF-797-1#constraints[0 件の列の文言]
+  - IF-797-1#constraints[切り替えと絞り込みを出さない]
+  - IF-797-1#constraints[縦に並べる]
+  - IF-797-1#constraints[背景のドラッグ]
 status: planned
 notes:
-  HTML: '`<div class="mdmark-view"><div class="mdmark-view-switch" role="group" aria-label="ビューの表示"><button class="mdmark-view-switch-item" type="button" data-mode="board" aria-pressed="true">{board のアイコン}ボード</button><button class="mdmark-view-switch-item" type="button" data-mode="table" aria-pressed="false">{table のアイコン}表</button></div><div class="mdmark-view-board" role="group" aria-label="ボード" tabindex="0"><div class="mdmark-view-column"><p class="mdmark-view-column-head">{値のアイコン}<span class="mdmark-view-column-name">{値}</span><span class="mdmark-view-column-count">{項目の数}</span></p><ul class="mdmark-view-cards" aria-label="{値}"><li class="mdmark-view-card"><p class="mdmark-view-card-title">{先頭の列の値}</p><dl class="mdmark-view-fields"><div><dt>{列名}</dt><dd>{値}</dd></div></dl></li></ul></div></div><div class="mdmark-view-table" hidden>{表の部品}</div></div>`。ボードの列は値が表に出た順、項目は表の行の順。`group` の列と空の値は項目に出さない。外観は確認ログの決定（ビューの切り替えとボードの外観・ボードの列の見出しの既定のアイコン）。モックは `docs/mock/components/view/`'
+  HTML: '`<div class="mdmark-view"><div class="mdmark-view-switch" role="group" aria-label="ビューの表示"><button class="mdmark-view-switch-item" type="button" data-mode="board" aria-pressed="true">{board のアイコン}ボード</button><button class="mdmark-view-switch-item" type="button" data-mode="table" aria-pressed="false">{table のアイコン}表</button></div><div class="mdmark-view-board" role="group" aria-label="ボード" tabindex="0"><div class="mdmark-view-column"><p class="mdmark-view-column-head">{値のアイコン}<span class="mdmark-view-column-name">{値}</span><span class="mdmark-view-column-count">{項目の数}</span></p><ul class="mdmark-view-cards" aria-label="{値}"><li class="mdmark-view-card"><p class="mdmark-view-card-title">{先頭の列の値}</p><dl class="mdmark-view-fields"><div><dt>{列名}</dt><dd>{値}</dd></div></dl></li></ul></div></div><div class="mdmark-view-table" hidden>{表の部品}</div></div>`。ボードの列は値が表に出た順、項目は表の行の順。`group` の列と空の値は項目に出さない。外観は確認ログの決定（ビューの切り替えとボードの外観・ボードの列の見出しの既定のアイコン）。モックは `docs/mock/components/view/`。`order` を持つときの列の並びと 0 件の列は IF の『ボードの列の並び』のとおりで、0 件の列は `ul` の代わりに `<p class="mdmark-view-column-empty">{columnEmptyText の文言}</p>`（破線の枠線）を持ち、文言の無い列は空の破線の枠線だけを持つ。`stacked` のときはボードに `is-stacked` を付け、列を要素の幅いっぱいに縦に並べる。`dragScroll` のときはボードに `data-drag-scroll` を付け、列の背景と列の見出しの上のカーソルを `grab`（ドラッグ中は `grabbing`）にする。モックは `docs/mock/refs/866/`'
   印刷: 今のビューを出し、切り替えと絞り込みのボタンを出さない
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | カードの中身の差し替え（`cardSlots`・スロット `card`） | カード・中身・差し替え・render | 表の部品のセルの中身の描き方（`<mdmark-table>` の `columns[].render`）・部品『カード』 | 別に新規作成する。`render` は表のカスタム要素がセルに入れる仕組みで、ビューの部品の HTML には差し込む場所が無い。部品『カード』はリンクのカードで意味が違う |
+    | 0 件の列の文言（`columnEmptyText`） | 0 件・空・emptyText | 表の部品の一致する行が無いときの文言・コメントの一覧の `emptyText` | 別に新規作成する。どちらも部品全体が空のときの 1 つの文言で、列ごとに値で参照する対応を持たない。文字の色と大きさは表の部品の空の文言と統一する |
+    | 縦の並び（`stacked`） | 縦・stack・狭い幅・レスポンシブ | 表の部品の狭い幅で隠す列（`hideBelow`） | 別に新規作成する。隠す列は表の列の表示を変える仕組みで、ボードの並びの向きを変えない |
+    | 背景のドラッグ（`dragScroll`） | ドラッグ・スクロール・drag | 図の移動（map の全画面のドラッグ）・表の列の並べ替えのつまみ | 新規作成する。図の移動は SVG の変換を変える処理で、横のスクロール位置を動かさない。ドラッグのしきい値 `DRAG_THRESHOLD` は既存の値を使用する |
     | 選択中の項目（`selected`） | 選択・selected・aria-selected | 表の部品の選択中の行（`selectedRow`） | 既存を使用する（表形式）。ボードのカードには同じ外観の枠線を新規に付ける |
 test_file: tests/integration/lib/view.story.test.ts
 tags:

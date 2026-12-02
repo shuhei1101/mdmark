@@ -1511,6 +1511,40 @@ states:
         value: 'true'
       - name: addInput
         value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}'
+  - name: TransparentPageBg
+    description: 利用側が `--mdmark-color-bg` を透明にした表で、表のメニュー・テーブル設定のパネル・絞り込みのドロワーを開いた。本文の行・ピン止めした列・開いたパネルは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter","columns","reorder"]'
+      - name: columns
+        value: '["文書","行数","表","図","Chrome","Edge","Firefox","Safari","iOS Safari","Android Chrome"]'
+      - name: rows
+        value: '[["導入の手順","128","8","0","18","17","23","16","15","16"]]'
+      - name: overflow
+        value: 'true'
+      - name: pinned
+        value: '[0]'
+      - name: openColumns
+        value: 'true'
+    notes:
+      定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
+  - name: PinnedOverTerms
+    description: ピン止めした先頭の列を持つはみ出す表を横にスクロールし、後ろの列の用語の下線（位置を持つ要素）がピン止めした列の後ろへ回った。ピン止めした列の位置に後ろのセルの文字と下線が描かれない
+    args:
+      - name: features
+        value: '["pin"]'
+      - name: columns
+        value: '["文書","説明","表","図","Chrome","Edge","Firefox","Safari"]'
+      - name: rows
+        value: '[["導入の手順","マーカーとテーマの説明","8","0","18","17","23","16"]]'
+      - name: overflow
+        value: 'true'
+      - name: pinned
+        value: '[0]'
+    notes:
+      定義: '`説明` の列の `マーカー` と `テーマ` を用語の下線（`.mdmark-term-wrap`）にし、表を横に 160px スクロールした状態にする。ページの `--mdmark-color-bg` を透明にした場合も描く'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -2020,8 +2054,8 @@ events:
 css_properties:
   - name: --mdmark-color-bg-opaque
     syntax: <color>
-    default: var(--mdmark-color-bg)
-    description: 本文の行の背景、ページのスクロールで留める見出し行とピン止めした列の背景、列のメニュー・表のメニュー・コピーの形式のパネル・行の URL の通知・絞り込みの引き出しの背景色
+    default: '#ffffff（ダーク #131316）。テーマごとに `--mdmark-color-bg` と別に不透明な値を持ち、`--mdmark-color-bg` から求めない'
+    description: 本文の行の背景、ページのスクロールで留める見出し行とピン止めした列の背景、列のメニュー・表のメニュー・コピーの形式のパネル・行の URL の通知・絞り込みの引き出し・テーブル設定のパネル・階層の表のツールチップの背景色。利用側が `--mdmark-color-bg` を透明にしても、これらは透けない
   - name: --mdmark-color-table-head
     syntax: <color>
     default: '#f4f4f5（ダーク #1b1b1f）'
@@ -2199,6 +2233,9 @@ notes:
     | 並べ替えない列（`<mdmark-table>` の `columns[].sortable`） | 並べ替え・sort・sortable | 並べ替えを付けない列（`noSort`） | 既存を使用する。同じ役割で、`render` が `noSort` に加える |
     | 上揃えの列（`valignTop`・`td.mdmark-cell-top`） | 縦・上揃え・vertical-align・top | 縦に結合したセルの上揃え（`is-merged`） | 別に新規作成する。`is-merged` は結合したセルの中身の配置で、列ごとに利用側が選ぶ縦の位置とは意味が違う。同じ見た目の CSS は 2 か所目 |
   配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
+  留まる部品の重なり: |-
+    本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。
+    見出し行・集計の行のピン止めした列のセル（`z-index: 2`）、ページのスクロールで留めた見出し行・集計の行（`z-index: 3`・`4`）、ツールチップを開いたセル（`z-index: 10`）より奥にする。
 tags:
   - name: topic:テーブル
     main: true
