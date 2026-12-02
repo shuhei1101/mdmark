@@ -892,3 +892,98 @@ test("test_fill_slots_when_function_failed", async () => {
     3,
   );
 });
+
+/** 型 MdmarkCommentListElement の場所と引用を切る行数を持つ要素 */
+type LocatedListElement = ListElement & { quoteLines?: unknown };
+
+/** IF-834-1 の正常系（場所と切った引用）の 4 件 */
+const locatedComments = () => {
+  const [first, second, third] = comments();
+  return [
+    {
+      ...first,
+      location: "<b>準備</b>",
+      quote:
+        "配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえる。".repeat(
+          3,
+        ),
+    },
+    { ...second, location: "手順 › 2 段目" },
+    third,
+    {
+      id: "c-4",
+      location: "スレッド › 返信",
+      body: "このスレッドの結論は、導入の手順の 2 段目に反映した",
+      createdAt: "2026-11-28T09:40:00+09:00",
+    },
+  ];
+};
+
+/** コメントの行の場所の要素 */
+const locationOf = (element: HTMLElement, id: string): Element | null =>
+  itemOf(element, id).querySelector(".mdmark-comment-list-location");
+
+// 場所と引用を切る行数で一覧を描き、省いて代入すると今の描き方に戻る（正常系）
+test("test_render_now_when_location_and_quote_lines", async () => {
+  // 準備
+  await loadElement();
+  const element = createList() as LocatedListElement;
+  element.style.width = "800px";
+  const located = locatedComments();
+  // 実行
+  element.comments = located;
+  element.quoteLines = 2;
+  await flush();
+  const list = element.querySelector(".mdmark-comment-list");
+  const quote = itemOf(element, "c-1").querySelector<HTMLElement>(
+    ".mdmark-comment-quote",
+  );
+  const lineHeight = Number.parseFloat(
+    quote ? getComputedStyle(quote).lineHeight : "",
+  );
+  const height = quote?.getBoundingClientRect().height ?? 0;
+  const withLocation = ["c-1", "c-2", "c-3", "c-4"].map(
+    (id) => locationOf(element, id) !== null,
+  );
+  element.comments = located.map(({ location: _location, ...rest }) => rest);
+  element.quoteLines = undefined;
+  await flush();
+  // 検証
+  expect(list?.classList.contains("has-quote-lines")).toBe(true);
+  expect(height).toBeCloseTo(lineHeight * 2, 0);
+  expect(quote?.textContent).toBe(located[0]?.quote);
+  expect(withLocation).toEqual([true, true, false, true]);
+  expect(
+    ["c-1", "c-2", "c-3", "c-4"].every((id) => locationOf(element, id) === null),
+  ).toBe(true);
+  expect(
+    element
+      .querySelector(".mdmark-comment-list")
+      ?.classList.contains("has-quote-lines"),
+  ).toBe(false);
+});
+
+// 場所と引用を切る行数の誤りの名前を返却する（異常系）
+test("test_check_comment_list_when_location_invalid", async () => {
+  // 準備
+  const { checkCommentList } = await loadElement();
+  const check = checkCommentList as (
+    spec: ReturnType<typeof listSpec> & { quoteLines: unknown },
+  ) => { name: string } | undefined;
+  const numbered = comments();
+  numbered[0] = { ...numbered[0], location: 1 } as unknown as (typeof numbered)[0];
+  // 実行
+  const names = [
+    check({ ...listSpec({ comments: numbered }), quoteLines: undefined }),
+    check({ ...listSpec({}), quoteLines: 0 }),
+    check({ ...listSpec({}), quoteLines: 1.5 }),
+    check({ ...listSpec({}), quoteLines: "2" }),
+  ].map((issue) => issue?.name);
+  // 検証
+  expect(names).toEqual([
+    "comments[0].location",
+    "quoteLines",
+    "quoteLines",
+    "quoteLines",
+  ]);
+});

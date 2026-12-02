@@ -285,3 +285,114 @@ test("test_render_comment_list_when_slots", async () => {
     "mdmark-comment-body",
   );
 });
+
+/** 部品設計『コメントの一覧』の状態 LocationQuoteLines のコメント */
+const LOCATED = [
+  {
+    id: "u-1",
+    location: "スレッド › 返信",
+    body: "このスレッドの結論は、導入の手順の 2 段目に反映した",
+    createdAt: "2026-11-28T09:40:00+09:00",
+    createdAtText: "2026/11/28 09:40",
+  },
+  {
+    id: "u-2",
+    body: "用語の表記をそろえる",
+    createdAt: "2026-11-28T09:55:00+09:00",
+    createdAtText: "2026/11/28 09:55",
+  },
+  {
+    id: "c-1",
+    docId: "guide-install",
+    docTitle: "導入の手順",
+    location: "<b>準備</b>",
+    quote:
+      "配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえる",
+    body: "バージョンを固定した URL の例を追加する",
+    createdAt: "2026-11-28T10:12:00+09:00",
+    createdAtText: "2026/11/28 10:12",
+  },
+  {
+    id: "c-2",
+    docId: "guide-install",
+    docTitle: "導入の手順",
+    location: "手順 › 2 段目",
+    quote: "配布物を読み込む",
+    body: "手順の数を 3 にする",
+    createdAt: "2026-11-28T10:20:00+09:00",
+    createdAtText: "2026/11/28 10:20",
+  },
+  {
+    id: "c-3",
+    docId: "settings",
+    docTitle: "設定",
+    location: "キーの一覧",
+    quote: "features",
+    body: "既定の値を表にする",
+    createdAt: "2026-11-28T11:02:00+09:00",
+    createdAtText: "2026/11/28 11:02",
+  },
+];
+
+/** 要素の中の最初の子のタグを返却する（開始タグの直後の要素） */
+const firstChildTag = (html: string, marker: string): string => {
+  const outer = outerHtml(html, marker);
+  const inner = outer.slice(outer.indexOf(">") + 1);
+  return findTag(inner, "<");
+};
+
+// 場所を選んだ文字の上の行に文字のまま出し、箇所へ移るボタンの名前の頭に入れ、引用を切る行数を一覧の要素に付ける（正常系）
+test("test_render_comment_list_when_location", async () => {
+  // 準備
+  const { renderCommentList } = await loadCommentList();
+  // 実行
+  const located = renderCommentList({
+    comments: LOCATED,
+    quoteLines: 2,
+    removed: ["c-3"],
+    unanchoredTitle: "スレッドへの返信",
+    actions: ACTIONS,
+    id: "story-comment-list",
+  } as unknown as CommentListProps);
+  const editing = renderCommentList({
+    comments: LOCATED.slice(2, 4),
+    quoteLines: 2,
+    editing: { id: "c-1", value: "バージョンを固定した URL の例を追加する" },
+    actions: ACTIONS,
+    id: "story-comment-list",
+  } as unknown as CommentListProps);
+  const unclamped = renderCommentList({
+    comments: LOCATED,
+    id: "story-comment-list",
+  } as unknown as CommentListProps);
+  // 検証
+  const root = findTag(located, 'class="mdmark-comment-list');
+  expect(root).toContain("has-quote-lines");
+  expect(root).toContain('style="--mdmark-comment-quote-lines: 2"');
+  for (const id of ["u-1", "c-1", "c-2"]) {
+    expect(
+      firstChildTag(itemOf(located, id), "mdmark-comment-list-main"),
+    ).toContain("mdmark-comment-list-location");
+  }
+  const firstLocation = outerHtml(
+    itemOf(located, "c-1"),
+    "mdmark-comment-list-location",
+  );
+  expect(firstLocation).toContain("&lt;b&gt;準備&lt;/b&gt;");
+  expect(firstLocation).not.toContain("<b>");
+  const second = itemOf(located, "c-2");
+  expect(findTag(second, "mdmark-comment-list-main")).toContain(
+    'aria-label="手順 › 2 段目、配布物を読み込む のコメントの箇所へ移る"',
+  );
+  expect(findTag(second, 'type="checkbox"')).toContain(
+    'aria-label="配布物を読み込む のコメントを選ぶ"',
+  );
+  expect(itemOf(located, "u-2")).not.toContain("mdmark-comment-list-location");
+  expect(itemOf(located, "c-3")).not.toContain("mdmark-comment-list-location");
+  expect(
+    firstChildTag(itemOf(editing, "c-1"), "mdmark-comment-list-editor"),
+  ).toContain("mdmark-comment-list-location");
+  const plain = findTag(unclamped, 'class="mdmark-comment-list');
+  expect(plain).not.toContain("has-quote-lines");
+  expect(plain).not.toContain("style=");
+});
