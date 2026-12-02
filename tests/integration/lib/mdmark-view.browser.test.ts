@@ -309,3 +309,237 @@ test("test_normal_when_card_rendered", async () => {
   );
   expect(current()).toEqual(["T3"]);
 });
+
+/** ボードの列の名前・件数・0 件の文言を、並んだ順に返却する */
+const boardColumns = (
+  element: HTMLElement,
+): Array<{ name: string; count: string; empty: string | undefined }> =>
+  [...element.querySelectorAll<HTMLElement>(".mdmark-view-column")].map(
+    (column) => ({
+      name: column.querySelector(".mdmark-view-column-name")?.textContent ?? "",
+      count:
+        column.querySelector(".mdmark-view-column-count")?.textContent ?? "",
+      empty:
+        column.querySelector(".mdmark-view-column-empty")?.textContent ??
+        undefined,
+    }),
+  );
+
+// 列の値の配列の順に列を並べ、0 件の列と 0 件の文言を出し、配列に無い値の列を後ろに並べる（正常系（列の並びと 0 件の列））
+test("test_normal_when_columns_ordered", async () => {
+  // 準備
+  await loadBuilt();
+  const element = place(
+    document.createElement("mdmark-view") as ViewElement & {
+      order?: string[];
+      columnEmptyText?: Record<string, string>;
+    },
+  );
+  const withHold = [
+    ...items().filter((item) => item.values.状態 !== "進行中"),
+    { key: "T6", values: { タイトル: "待機", 状態: "保留", 担当: "田中" } },
+  ];
+  // 実行
+  element.columns = ["タイトル", "状態", "担当"];
+  element.items = withHold;
+  element.group = "状態";
+  element.order = ["未着手", "進行中", "完了"];
+  element.columnEmptyText = { 進行中: "この工程の項目はありません。" };
+  await vi.waitFor(() =>
+    expect(element.querySelectorAll(".mdmark-view-column")).toHaveLength(4),
+  );
+  // 検証: order の順・0 件の列・order に無い値の列
+  expect(boardColumns(element)).toEqual([
+    { name: "未着手", count: "2", empty: undefined },
+    { name: "進行中", count: "0", empty: "この工程の項目はありません。" },
+    { name: "完了", count: "1", empty: undefined },
+    { name: "保留", count: "1", empty: undefined },
+  ]);
+  // 実行: 表形式に切り替える
+  showTable(element);
+  // 検証: 行は項目の順のまま
+  expect(shownKeys(element)).toEqual(withHold.map((item) => item.key));
+});
+
+// 切り替えと絞り込みのドロワーを出さず、要素の幅がしきい値以下のとき列を縦に並べる（正常系（切り替えと絞り込みを出さない・狭い幅で縦に並べる））
+test("test_normal_when_controls_hidden_and_stacked", async () => {
+  // 準備
+  await loadBuilt();
+  const element = place(
+    document.createElement("mdmark-view") as ViewElement & {
+      viewSwitch?: boolean;
+      filterDrawer?: boolean;
+      stackMaxWidth?: number;
+    },
+  );
+  element.style.display = "block";
+  element.style.width = "1000px";
+  // 実行
+  element.columns = ["タイトル", "状態", "担当"];
+  element.items = items();
+  element.group = "状態";
+  element.filter = { 担当: "select" };
+  element.viewSwitch = false;
+  element.filterDrawer = false;
+  element.stackMaxWidth = 767;
+  await vi.waitFor(() =>
+    expect(element.querySelector(".mdmark-view-board")).not.toBeNull(),
+  );
+  const board = (): HTMLElement => {
+    const found = element.querySelector<HTMLElement>(".mdmark-view-board");
+    if (!found) {
+      throw new Error("ボードが無い");
+    }
+    return found;
+  };
+  const columnTops = (): number[] =>
+    [...element.querySelectorAll<HTMLElement>(".mdmark-view-column")].map(
+      (column) => Math.round(column.getBoundingClientRect().top),
+    );
+  // 検証: 切り替えと絞り込みのボタンが無く、ボードだけがある
+  expect(element.querySelector(".mdmark-view-switch")).toBeNull();
+  expect(element.querySelector(".mdmark-filter")).toBeNull();
+  expect(element.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
+    true,
+  );
+  expect(board().hidden).toBe(false);
+  expect(new Set(columnTops()).size).toBe(1);
+  // 実行: カードにフォーカスして幅を 600px にする
+  const card = element.querySelector<HTMLElement>(
+    '.mdmark-view-card[data-key="T2"]',
+  );
+  card?.focus();
+  element.style.width = "600px";
+  // 検証: 縦に 1 列に並び、横のスクロールが無い
+  await vi.waitFor(() =>
+    expect(board().classList.contains("is-stacked")).toBe(true),
+  );
+  const tops = columnTops();
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(new Set(tops).size).toBe(tops.length);
+  expect(board().scrollWidth).toBeLessThanOrEqual(board().clientWidth);
+  expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+  // 実行: 幅を 1000px に戻す
+  element.style.width = "1000px";
+  // 検証: 横に並び、フォーカスを持ったまま
+  await vi.waitFor(() =>
+    expect(board().classList.contains("is-stacked")).toBe(false),
+  );
+  expect(new Set(columnTops()).size).toBe(1);
+  expect(document.activeElement).toBe(card);
+});
+
+/** `target` の中心から左へ `dx` だけポインターを動かして離す */
+const dragLeft = (target: Element, dx: number): void => {
+  const rect = target.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + Math.min(rect.height / 2, 10);
+  const fire = (type: string, at: number): void => {
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX: at,
+        clientY: y,
+        button: 0,
+        buttons: type === "pointerup" ? 0 : 1,
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: "mouse",
+      }),
+    );
+  };
+  fire("pointerdown", x);
+  fire("pointermove", x - dx / 2);
+  fire("pointermove", x - dx);
+  fire("pointerup", x - dx);
+};
+
+// ボードの背景のドラッグで横にスクロールし、ドラッグでは項目の押下を送信しない（正常系（背景のドラッグで横にスクロールする））
+test("test_normal_when_board_dragged", async () => {
+  // 準備
+  await loadBuilt();
+  const states = [
+    "案",
+    "未着手",
+    "進行中",
+    "確認",
+    "差し戻し",
+    "保留",
+    "完了",
+    "中止",
+  ];
+  const wide = (): MdmarkViewItem[] =>
+    states.map((state, index) => ({
+      key: `T${index + 1}`,
+      values: { タイトル: `項目 ${index + 1}`, 状態: state, 担当: "佐藤" },
+    }));
+  const drawBoard = async (
+    dragScroll: boolean | undefined,
+  ): Promise<{ element: ViewElement; board: HTMLElement; keys: string[] }> => {
+    const element = place(
+      document.createElement("mdmark-view") as ViewElement & {
+        dragScroll?: boolean;
+      },
+    );
+    element.style.display = "block";
+    element.style.width = "600px";
+    const keys: string[] = [];
+    element.addEventListener("mdmark-item-click", (event) => {
+      keys.push((event as CustomEvent<MdmarkViewItemClickDetail>).detail.key);
+    });
+    element.columns = ["タイトル", "状態", "担当"];
+    element.items = wide();
+    element.group = "状態";
+    if (dragScroll !== undefined) {
+      element.dragScroll = dragScroll;
+    }
+    await vi.waitFor(() =>
+      expect(element.querySelector(".mdmark-view-board")).not.toBeNull(),
+    );
+    const board = element.querySelector<HTMLElement>(".mdmark-view-board");
+    if (!board) {
+      throw new Error("ボードが無い");
+    }
+    return { element, board, keys };
+  };
+  const { element, board, keys } = await drawBoard(true);
+  const background = element.querySelector(".mdmark-view-column");
+  if (!background) {
+    throw new Error("列が無い");
+  }
+  expect(board.scrollWidth).toBeGreaterThan(board.clientWidth + 200);
+  // 実行: 列の背景を左へ 200px 動かす
+  dragLeft(background, 200);
+  // 検証
+  expect(board.scrollLeft).toBe(200);
+  // 実行: 3px だけ動かして離す
+  dragLeft(background, 3);
+  // 検証: スクロールしない
+  expect(board.scrollLeft).toBe(200);
+  // 実行: カードを押して 200px 動かして離す（押下はボードへ届く）
+  const card = element.querySelector<HTMLElement>(
+    '.mdmark-view-card[data-key="T5"]',
+  );
+  if (!card) {
+    throw new Error("カードが無い");
+  }
+  dragLeft(card, 200);
+  board.click();
+  // 検証: スクロールせず、項目の押下は届かない
+  expect(board.scrollLeft).toBe(200);
+  expect(keys).toEqual([]);
+  // 実行: 動かさずにカードを押して離す
+  card.click();
+  // 検証: 1 回届く
+  expect(keys).toEqual(["T5"]);
+  // 実行: dragScroll を持たない要素で背景を動かす
+  const plain = await drawBoard(undefined);
+  const plainBackground = plain.element.querySelector(".mdmark-view-column");
+  if (!plainBackground) {
+    throw new Error("列が無い");
+  }
+  dragLeft(plainBackground, 200);
+  // 検証: スクロールしない
+  expect(plain.board.scrollLeft).toBe(0);
+});

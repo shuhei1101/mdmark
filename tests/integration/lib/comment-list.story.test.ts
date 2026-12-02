@@ -201,3 +201,250 @@ test("test_long_values", async () => {
     expect(button.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
   }
 });
+
+/** 文書に紐付かないまとまり（先頭のまとまり）の状態 */
+function unanchoredGroup(page: Page): Promise<{
+  first: boolean;
+  label: string | null;
+  head: string | null;
+  quotes: number;
+  checks: string[];
+}> {
+  return page.evaluate(() => {
+    const group = document.querySelector(
+      ".mdmark-comment-list-doc.is-unanchored",
+    );
+    return {
+      first: group === document.querySelector(".mdmark-comment-list-doc"),
+      label:
+        group?.getAttribute("role") === "group"
+          ? group.getAttribute("aria-label")
+          : null,
+      head:
+        group
+          ?.querySelector(".mdmark-comment-list-doc-head")
+          ?.textContent?.replace(/\s+/g, " ")
+          .trim() ?? null,
+      quotes: group?.querySelectorAll(".mdmark-comment-quote").length ?? -1,
+      checks: [...(group?.querySelectorAll("input[type=checkbox]") ?? [])].map(
+        (input) => input.getAttribute("aria-label") ?? "",
+      ),
+    };
+  });
+}
+
+// docId を持たない 2 件と 2 つの文書の 2 件の一覧で開く（Unanchored）
+test("test_unanchored", async () => {
+  // 準備・実行
+  const page = await open("unanchored");
+  // 検証
+  await expect(unanchoredGroup(page)).resolves.toEqual({
+    first: true,
+    label: "その他のコメント",
+    head: null,
+    quotes: 0,
+    checks: [
+      "このページの手順を 3 つに分けて、最初… のコメントを選ぶ",
+      "用語の表記をそろえる のコメントを選ぶ",
+    ],
+  });
+  await expect(
+    page.locator(".mdmark-comment-list-doc:not(.is-unanchored)").count(),
+  ).resolves.toBe(2);
+});
+
+// docId を持たないまとまりに見出しを指定した一覧で開く（UnanchoredTitled）
+test("test_unanchored_titled", async () => {
+  // 準備・実行
+  const page = await open("unanchored-titled");
+  // 検証
+  const group = await unanchoredGroup(page);
+  expect(group.label).toBe("ページ全体へのコメント");
+  expect(group.head).toMatch(/ページ全体へのコメント.*2 件/);
+  const level = await page
+    .locator(".is-unanchored .mdmark-comment-list-doc-head")
+    .evaluate((head) => head.tagName);
+  expect(level).toBe("H3");
+});
+
+// docId を持たない長い本文の 1 件を幅 390px で開く（UnanchoredLong）
+test("test_unanchored_long", async () => {
+  // 準備・実行
+  const page = await open("unanchored-long", NARROW);
+  // 検証
+  await expect(pageOverflows(page)).resolves.toBe(false);
+  const group = await unanchoredGroup(page);
+  expect(group.checks).toEqual(["参考: https://cdn.jsde… のコメントを選ぶ"]);
+  const outside = await page.evaluate(() => {
+    const root = document.querySelector(".mdmark-comment-list");
+    const right = root?.getBoundingClientRect().right ?? 0;
+    const body = document.querySelector(".mdmark-comment-body");
+    return (body?.getBoundingClientRect().right ?? 0) > right + 1;
+  });
+  expect(outside).toBe(false);
+});
+
+/** 元に戻す行の状態 */
+function removedRow(
+  page: Page,
+  id: string,
+): Promise<{
+  text: string;
+  restore: { label: string | null; height: number } | null;
+  checkbox: boolean;
+  itemButtons: number;
+  slots: number;
+}> {
+  return page.evaluate((key) => {
+    const row = document.querySelector(
+      `li.mdmark-comment-list-item.is-removed[data-id="${key}"]`,
+    );
+    const restore = row?.querySelector<HTMLButtonElement>(
+      "button[data-restore]",
+    );
+    return {
+      text: row?.textContent ?? "",
+      restore: restore
+        ? {
+            label: restore.getAttribute("aria-label"),
+            height: restore.getBoundingClientRect().height,
+          }
+        : null,
+      checkbox: row?.querySelector("input[type=checkbox]") !== null,
+      itemButtons:
+        row?.querySelectorAll("button[data-item-action]").length ?? -1,
+      slots:
+        row?.querySelectorAll(
+          ".mdmark-comment-list-lead, .mdmark-comment-list-body, .mdmark-comment-list-footer",
+        ).length ?? -1,
+    };
+  }, id);
+}
+
+/** 押せる高さの最小（px） */
+const MIN_RESTORE_PX = 32;
+
+// 1・2 件目を選び、2 件目を元に戻す行にした一覧で開く（Removed）
+test("test_removed", async () => {
+  // 準備・実行
+  const page = await open("removed");
+  // 検証
+  const row = await removedRow(page, "c-2");
+  expect(row.text).toContain("削除しました");
+  expect(row.restore?.label).toBe("配布物を読み込む のコメントを元に戻す");
+  expect(row.restore?.height).toBeGreaterThanOrEqual(MIN_RESTORE_PX);
+  expect(row.checkbox).toBe(false);
+  expect(row.itemButtons).toBe(0);
+  await expect(barState(page)).resolves.toMatchObject({
+    count: expect.stringContaining("1 件選択中"),
+    all: { checked: false, indeterminate: true },
+  });
+});
+
+/** スロットを持つ行の中身の状態 */
+function slotRows(page: Page): Promise<
+  Array<{
+    id: string;
+    lead: boolean;
+    body: string;
+    footer: string;
+    mainBody: boolean;
+    mainQuote: boolean;
+  }>
+> {
+  return page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        "li.mdmark-comment-list-item:not(.is-removed)",
+      ),
+    ].map((row) => {
+      const main = row.querySelector(".mdmark-comment-list-main");
+      return {
+        id: row.dataset.id ?? "",
+        lead:
+          (row.querySelector(".mdmark-comment-list-lead")?.childElementCount ??
+            0) > 0,
+        body:
+          row.querySelector(".mdmark-comment-list-body")?.textContent?.trim() ??
+          "",
+        footer:
+          row
+            .querySelector(".mdmark-comment-list-footer")
+            ?.textContent?.trim() ?? "",
+        mainBody: main?.querySelector(".mdmark-comment-body") !== null,
+        mainQuote: main?.querySelector(".mdmark-comment-quote") !== null,
+      };
+    }),
+  );
+}
+
+// 行の頭・本文・本文の下にアプリの見本の中身を入れた一覧で開く（RowSlots）
+test("test_row_slots", async () => {
+  // 準備・実行
+  const page = await open("row-slots");
+  // 検証
+  const rows = await slotRows(page);
+  expect(rows.map((row) => row.id)).toEqual(["c-1", "c-2"]);
+  for (const row of rows) {
+    expect(row.lead).toBe(true);
+    expect(row.body).not.toBe("");
+    expect(row.mainBody).toBe(false);
+    expect(row.mainQuote).toBe(true);
+  }
+  expect(rows.map((row) => row.footer)).toEqual([
+    "",
+    expect.stringContaining("箇所を解除"),
+  ]);
+});
+
+// RowSlots で 2 件目を元に戻す行にした一覧で開く（RowSlotsRemoved）
+test("test_row_slots_removed", async () => {
+  // 準備・実行
+  const page = await open("row-slots-removed");
+  // 検証
+  const row = await removedRow(page, "c-2");
+  expect(row.text).toContain("削除しました");
+  expect(row.slots).toBe(0);
+  expect(row.checkbox).toBe(false);
+  const rows = await slotRows(page);
+  expect(rows.map((item) => item.id)).toEqual(["c-1"]);
+});
+
+// RowSlots を幅 390px で開く（RowSlotsNarrow）
+test("test_row_slots_narrow", async () => {
+  // 準備・実行
+  const page = await open("row-slots-narrow", NARROW);
+  // 検証
+  await expect(pageOverflows(page)).resolves.toBe(false);
+  const boxes = await page.evaluate(() => {
+    const root = document.querySelector(".mdmark-comment-list");
+    const right = root?.getBoundingClientRect().right ?? 0;
+    return [
+      ...document.querySelectorAll<HTMLElement>("li.mdmark-comment-list-item"),
+    ].map((row) => {
+      const check = row
+        .querySelector(".mdmark-comment-list-check")
+        ?.getBoundingClientRect();
+      const lead = row
+        .querySelector(".mdmark-comment-list-lead")
+        ?.getBoundingClientRect();
+      const outside = [
+        ...row.querySelectorAll(
+          ".mdmark-comment-list-lead, .mdmark-comment-list-body, .mdmark-comment-list-footer",
+        ),
+      ].filter((slot) => slot.getBoundingClientRect().right > right + 1).length;
+      return {
+        leadBesideCheck:
+          check !== undefined &&
+          lead !== undefined &&
+          lead.left >= check.right - 1 &&
+          lead.top < check.bottom,
+        outside,
+      };
+    });
+  });
+  expect(boxes).toHaveLength(2);
+  for (const box of boxes) {
+    expect(box).toEqual({ leadBesideCheck: true, outside: 0 });
+  }
+});

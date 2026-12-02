@@ -1484,3 +1484,146 @@ test("test_normal_when_row_add_skips_columns", async () => {
   expect(heads(skipped.element)).toHaveLength(5);
   expect(heads(shown.element)).toHaveLength(5);
 });
+
+/** `cell` の文字の `offset` 文字目の境目から右へ 1px の位置を押す（境目が無いときは値の右の余白を押す） */
+const clickCellAt = (
+  cell: HTMLTableCellElement,
+  offset: number | "padding",
+): void => {
+  // 座標から文字の位置を求める処理は画面の中の点だけを読むため、セルを画面に入れる
+  cell.scrollIntoView({ block: "center", inline: "center" });
+  const cellRect = cell.getBoundingClientRect();
+  const text = [...cell.childNodes].find(
+    (node): node is Text => node.nodeType === Node.TEXT_NODE,
+  );
+  if (!text) {
+    throw new Error("セルの文字が無い");
+  }
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const whole = range.getBoundingClientRect();
+  let x = cellRect.right - 4;
+  if (offset !== "padding") {
+    range.setStart(text, offset - 1);
+    range.setEnd(text, offset);
+    x = range.getBoundingClientRect().right + 1;
+  }
+  cell.dispatchEvent(
+    new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      clientX: x,
+      clientY: whole.top + whole.height / 2,
+    }),
+  );
+};
+
+// pointer の列では、セルを押した位置の文字の間に入力位置を配置して編集を始める（正常系（押した位置に入力位置を配置する））
+test("test_normal_when_edit_caret_pointer", async () => {
+  // 準備
+  const element = await placeTable();
+  const data = rows().map((row) =>
+    row.key === "R2"
+      ? { ...row, values: { ...row.values, owner: "鈴木太郎" } }
+      : row,
+  );
+  Object.assign(element, { editCaret: "select" });
+  await assign(element, {
+    // 画面に入れた担当のセルに留めた列が重ならないよう、タイトルの列を留めない
+    columns: columns({
+      title: { pinned: false },
+      owner: { editable: true, editCaret: "pointer" },
+      updated: { editable: true },
+    }),
+    rows: data,
+    // 狭い画面では閉じたテーブル設定のパネルがセルに重なるため、テーブル設定を持たない機能にする
+    features: { count: {} },
+  });
+  const editor = (rowKey: string, columnKey: string): HTMLInputElement =>
+    find<HTMLInputElement>(cellOf(element, rowKey, columnKey), "input");
+  const caret = (input: HTMLInputElement): [number | null, number | null] => [
+    input.selectionStart,
+    input.selectionEnd,
+  ];
+  // 実行: 鈴木 と 太郎 の間を押す
+  clickCellAt(cellOf(element, "R2", "owner"), 2);
+  // 検証
+  expect(document.activeElement).toBe(editor("R2", "owner"));
+  expect(caret(editor("R2", "owner"))).toEqual([2, 2]);
+  // 実行: Esc を押し、値の右の余白を押す
+  press(editor("R2", "owner"), "Escape");
+  clickCellAt(cellOf(element, "R2", "owner"), "padding");
+  // 検証
+  expect(caret(editor("R2", "owner"))).toEqual([4, 4]);
+  // 実行: Esc を押し、行にフォーカスして F2 を押す
+  press(editor("R2", "owner"), "Escape");
+  const second = bodyRows(element).find((row) => row.dataset.key === "R2");
+  second?.focus();
+  press(second ?? element, "F2");
+  // 検証
+  expect(caret(editor("R2", "owner"))).toEqual([4, 4]);
+  // 実行: Esc を押し、editCaret を持たない列のセルを押す
+  press(editor("R2", "owner"), "Escape");
+  cellOf(element, "R2", "updated").click();
+  // 検証: 値が全て選ばれる
+  expect(caret(editor("R2", "updated"))).toEqual([0, "2026-11-22".length]);
+});
+
+// 空のキーと重なるキーの誤りに、アプリが指定した文言を出す（正常系（行のキーの誤りの文言を指定する））
+test("test_normal_when_key_messages_given", async () => {
+  // 準備
+  const element = await placeTable();
+  const add = {
+    keyTitle: "ID",
+    emptyKeyMessage: "ID を入力してください",
+    duplicateKeyMessage: "{key} はすでにあります",
+  };
+  await assign(element, {
+    columns: columns({ owner: { editable: true } }),
+    rows: rows(),
+    features: features({ add }),
+  });
+  const details: MdmarkTableRowAddDetail[] = [];
+  element.addEventListener("mdmark-row-add", (event) => {
+    details.push((event as CustomEvent<MdmarkTableRowAddDetail>).detail);
+  });
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const keyInput = () =>
+    find<HTMLInputElement>(element, ".mdmark-table-add-key");
+  const submit = async () => {
+    find<HTMLButtonElement>(element, ".mdmark-table-add-submit").click();
+    await flush();
+  };
+  const errorText = () => {
+    const id = keyInput().getAttribute("aria-describedby") ?? "";
+    return element.querySelector(`#${CSS.escape(id)}`)?.textContent ?? "";
+  };
+  // 実行: 行追加を押し、空のまま追加を押す
+  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  await flush();
+  await submit();
+  // 検証
+  expect(errorText()).toBe("ID を入力してください");
+  expect(details).toEqual([]);
+  // 実行: R1 を入れて追加を押す
+  await userEvent.fill(keyInput(), "R1");
+  await submit();
+  // 検証
+  expect(errorText()).toBe("R1 はすでにあります");
+  expect(keyInput().getAttribute("aria-invalid")).toBe("true");
+  expect(details).toEqual([]);
+  // 実行: duplicateKeyMessage を省いて代入し直し、R1 で追加を押す
+  await assign(element, {
+    features: features({
+      add: { keyTitle: add.keyTitle, emptyKeyMessage: add.emptyKeyMessage },
+    }),
+  });
+  find<HTMLButtonElement>(element, ".mdmark-table-add-button").click();
+  await flush();
+  await userEvent.fill(keyInput(), "R1");
+  await submit();
+  // 検証: 部品の文言
+  expect(errorText()).toBe(
+    "行のキー R1 は既にあるため追加できませんでした。別のキーを入力してください。",
+  );
+});
