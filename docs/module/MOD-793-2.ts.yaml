@@ -29,6 +29,9 @@ data_models:
       - name: addInput
         type: '{ id: string; keyTitle: string; fields: Array<{ key: string; title: string }>; onSubmit: (input: { key: string; values: Record<string, string> }) => TableRowAddResult } | undefined'
         description: '`features.add.keyTitle` を持つときだけ。あると「行追加」は `onRowAdd` を呼ばずに入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ。`fields` は表示している列のうち、入力行に欄を配置する列（`columns[].addInput` が `false` でない列）のキーと列名。`onSubmit` の `values` は `fields` の列のキーだけを持つ'
+      - name: editCaretOf
+        type: '(column: number) => MdmarkTableEditCaret'
+        description: 列の番号の入力位置。`<mdmark-table>` が `columns[].editCaret`、無ければ要素の `editCaret`（既定 `select`）を返却する関数を指定する
   - name: TableRowAddResult
     title: 行の追加の確定の結果
     container: src/table/mdmark-table.interact.ts
@@ -66,7 +69,7 @@ functions:
       1. 表示している本文の行（`hidden` と `mdmark-table-empty` を除く）の最初の行を `tabindex="0"`、ほかを `-1` にする。並べ替え・絞り込みで `tabindex="0"` の行が隠れたら、表示している最初の行へ移す（`tbody` の `MutationObserver`）
       2. `click` は、押した要素が表の中の `button`・`input`・`a`・`select`・`textarea` の中なら何もしない。`mdmark-cell-editable` のセルなら編集を始め、それ以外の本文の行のセルならその行を `tabindex="0"` にして `onRowClick(data-key)` を呼ぶ。`行追加` のボタンなら、`addInput` があれば表の下に `renderAddInput` の入力行を開いて行のキーの入力欄へフォーカスを移し、無ければ `onRowAdd()` を呼ぶ
       3. 行の `keydown` は、↑・↓ で表示している前・次の行を `tabindex="0"` にしてフォーカスを移す（端では動かない）。Enter で `onRowClick`、F2 で行の中の最初の `mdmark-cell-editable` のセルの編集を始める（無ければ何もしない）。どれも `preventDefault` する
-      4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して全てを選択する。入力欄の値は `cellText(valueOf(key, column))`
+      4. 編集を始めるときは、ほかのセルを編集していれば確定してから、セルの中身を記録して `renderCellEditor` の HTML に置き換え、入力欄にフォーカスを移して `placeCaret` で入力位置を配置する（押して始めたときは `click` の `clientX`・`clientY` と押した前のセルの文字の位置、F2 のときは位置を指定しない）。入力欄の値は `cellText(valueOf(key, column))`
       5. 入力欄の Enter と `focusout`（セルの外へ移るとき）で確定する。値が前の文字と同じなら記録した中身に戻す。違えば `onCellEdit({ key, column: columnKey, oldValue, value })` を呼び、`true` ならセルの `data-value` と文字を入力欄の値にして `renderCell` を呼び、`false` なら記録した中身に戻す。Enter のときは行へフォーカスを戻す
       6. 入力欄の Esc は記録した中身に戻して行へフォーカスを戻す。入力欄の `keydown` は行まで伝えない
       7. 入力行の「追加」と入力欄の Enter は、行のキーと `fields` の列のキーごとの入力欄の文字で `addInput.onSubmit` を呼ぶ。`error` は入力行を `message` を誤りにした `renderAddInput` で描き直し（入力した値とフォーカスを保つ）、`kept` は誤りを削除して残し、`added` は入力行を除いて「行追加」のボタンを戻す。「キャンセル」と入力行の中の Esc は `onSubmit` を呼ばずに入力行を除き、「行追加」のボタンへフォーカスを戻す
@@ -137,6 +140,12 @@ functions:
         condition: '`lockedRows` が `[1]` の表で 2 行目の担当のセルを押し、行で F2 を押す'
         mock: なし（ブラウザ）
         expected: '`onRowClick` が行のキーで 1 回呼ばれ、入力欄は開かない'
+      - name: test_attach_table_rows_when_edit_caret_pointer
+        case: 正常
+        summary: pointer の列は押した位置、F2 は末尾、select の列は全てを選ぶ
+        condition: '`editCaretOf` が `owner` の列だけ `pointer` を返却する。`R2` の `owner`（`鈴木太郎`）の `鈴木` と `太郎` の間を押し、Esc の後に行で F2、Esc の後に `select` の列のセルを押す'
+        mock: なし（ブラウザ）
+        expected: 入力欄の `selectionStart`・`selectionEnd` が `2`・`2`、`4`・`4`、`0`・値の長さ
     callees:
       - MOD-472-315#functions[renderCellEditor]
       - MOD-793-1#functions[cellText]
@@ -233,6 +242,60 @@ functions:
         expected: どちらも戻り値が `false` で、フォーカスと `tabindex` が変わらない
     refs:
       - IF-793-1#constraints[行ごとの指定]
+  - name: placeCaret
+    title: 入力位置を配置する
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 編集を始めた入力欄に、`select` なら全てを選び、`pointer` なら押した位置の文字の間か末尾に入力位置を配置する
+    args:
+      - name: options
+        type: '{ input: HTMLInputElement; mode: MdmarkTableEditCaret; offset?: number }'
+        required: true
+        description: 入力欄・入力位置の指定・押した位置の文字の番号（`caretOffsetAt` の返却値。無いときは末尾）
+    returns:
+      type: void
+      description: '-'
+    side_effects: 入力欄の選択範囲を書き換える
+    process: |-
+      1. `mode` が `select` なら `input.select()` を呼ぶ
+      2. `pointer` なら `offset`（無ければ値の長さ）を 0 から値の長さの範囲に収め、`setSelectionRange(offset, offset)` を呼ぶ
+    unit_tests:
+      - name: test_place_caret
+        case: 正常
+        summary: 指定ごとに全て選ぶ・位置に配置する・末尾に配置する
+        condition: '値 `鈴木太郎` の入力欄で、`select`・`pointer` と `offset: 2`・`pointer` で `offset` 無し・`pointer` で `offset: 9`'
+        mock: なし（ブラウザ）
+        expected: '`selectionStart`・`selectionEnd` が `0`・`4`、`2`・`2`、`4`・`4`、`4`・`4`'
+    refs:
+      - IF-793-1#constraints[編集を始めるときの入力位置]
+  - name: caretOffsetAt
+    title: 押した位置の文字の番号を求める
+    container: src/table/mdmark-table.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 編集を始める前のセルで、押した座標がセルの文字の何文字目の後ろかを返却する
+    args:
+      - name: options
+        type: '{ cell: HTMLTableCellElement; x: number; y: number }'
+        required: true
+        description: 編集を始める前のセルと、`click` の `clientX`・`clientY`
+    returns:
+      type: number | undefined
+      description: セルの `textContent` の先頭からの文字の番号。文字の上でない（値の右の余白など）・求められないときは `undefined`
+    process: |-
+      1. `document.caretPositionFromPoint(x, y)` で位置を求め、無いブラウザは `document.caretRangeFromPoint(x, y)` を使用する。どちらも無ければ `undefined`
+      2. 位置のノードが `cell` の中の文字のノードでなければ `undefined`
+      3. そのノードより前の文字のノードの長さに位置の `offset` を加えて返却する。最後の文字より右の余白は末尾の番号になる
+    unit_tests:
+      - name: test_caret_offset_at
+        case: 正常
+        summary: 文字の間を押した位置はその番号、右の余白は末尾の番号
+        condition: 値 `鈴木太郎` のセルで、`鈴木` と `太郎` の間の座標と、セルの右端の余白の座標
+        mock: なし（ブラウザ）
+        expected: '`2` と `4`'
+    refs:
+      - IF-793-1#constraints[編集を始めるときの入力位置]
 tags:
   - name: topic:表
     main: true

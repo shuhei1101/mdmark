@@ -84,11 +84,39 @@ classes:
         type: string | undefined
         access: public
         description: 選択中の項目の `items[].key`。代入すると、描いてあればビューの部品のモジュールの `selectViewItem` で選択中の表示だけを書き換え、描いていなければ何もしない（次の描画で使用する）。文字列でない値は `scheduleRender` を呼んで通知ブロックにする
+      - name: order
+        type: string[] | undefined
+        access: public
+        description: ボードの列の並び（`group` の列の値）。代入すると `scheduleRender` を呼ぶ
+      - name: columnEmptyText
+        type: Record<string, string> | undefined
+        access: public
+        description: ボードの列ごとの、項目が 0 件のときの文言。代入すると `scheduleRender` を呼ぶ
+      - name: viewSwitch
+        type: boolean | undefined
+        access: public
+        description: '`false` でボード・表形式の切り替えを出さない。代入すると `scheduleRender` を呼ぶ'
+      - name: filterDrawer
+        type: boolean | undefined
+        access: public
+        description: '`false` で絞り込みのボタンとドロワーを出さない。代入すると `scheduleRender` を呼ぶ'
+      - name: stackMaxWidth
+        type: number | undefined
+        access: public
+        description: 要素の幅がこの値（px）以下のとき、ボードの列を縦に並べる。代入すると、描いてあれば `applyStacked` を呼び、描き直さない。数でない値は `scheduleRender` を呼んで通知ブロックにする
+      - name: dragScroll
+        type: boolean | undefined
+        access: public
+        description: '`true` でボードの列の背景のドラッグで横にスクロールする。代入すると `scheduleRender` を呼ぶ'
+      - name: resizeObserver
+        type: ResizeObserver | undefined
+        access: private
+        description: 自身の幅の変化を受ける受け取り。ページにある間だけ持つ
     methods:
       - name: connectedCallback
         title: ページに入った
         kind: メソッド
-        summary: 登録する前に代入されていた自身のプロパティを取り出してアクセサーへ設定し、`scheduleRender` を呼ぶ
+        summary: 登録する前に代入されていた自身のプロパティを取り出してアクセサーへ設定し、`scheduleRender` を呼ぶ。`ResizeObserver` で自身の幅の変化を受け、変わるたびに `applyStacked` を呼ぶ
         returns:
           type: void
           description: '-'
@@ -102,7 +130,7 @@ classes:
       - name: disconnectedCallback
         title: ページから取り除かれた
         kind: メソッド
-        summary: '`detach` を呼んで `document` の受け取りを解除する。プロパティは残し、ページへ戻すと描き直す'
+        summary: '`detach` を呼んで `document` の受け取りを解除し、`ResizeObserver` を止める。プロパティは残し、ページへ戻すと描き直す'
         returns:
           type: void
           description: '-'
@@ -137,10 +165,10 @@ classes:
         side_effects: 要素の中身を書き換える。`mdmark-item-click` を送信する関数をつなぐ
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `columns`・`items` のどちらかが `undefined` なら何もしない
-          2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、または `checkViewOptions` が `TypeError` を投げたときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
+          2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、`checkViewOptions` が `TypeError` を投げたとき、または `checkViewElementOptions` が誤りを返却したときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
           3. `loadPartModule("view")` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
           4. 前の描画があれば表示しているビュー・並べ替え・絞り込みを記録し、`detach` を呼ぶ
-          5. `drawView(this, { columns, items: items の values, group, default, filter, icons }, { keys: items の key, onItemClick, renderCard, selected })` を呼ぶ。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
+          5. `drawView(this, { columns, items: items の values, group, default, filter, icons }, { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
           6. 記録した状態を、同じ列名について戻す
         unit_tests:
           - name: test_render_now
@@ -185,15 +213,46 @@ classes:
             condition: '`renderCard` に文字列、次に `selected` に数値を代入する'
             mock: なし
             expected: 代入が例外を投げず、どちらもタイトル `この箇所を表示できません` で本文に `<code>renderCard</code>`・`<code>selected</code>` を持つ通知ブロック
+          - name: test_render_now_when_board_options
+            case: 正常
+            summary: 列の並び・0 件の文言・切り替えと絞り込みの有無・ドラッグを drawView に指定する
+            condition: '`order`・`columnEmptyText`・`viewSwitch: false`・`filterDrawer: false`・`dragScroll: true` を代入し、続けて `order` だけを代入し直す'
+            mock: '`drawView` の引数を記録する代役をビューの部品のモジュールに重ねる'
+            expected: '`drawView` の `hooks` が代入した値を持ち、代入し直すと新規の `order` で描き直して表示していたビュー・並べ替えを保つ'
+          - name: test_render_now_when_element_options_invalid
+            case: 異常
+            summary: 誤った order・stackMaxWidth は通知ブロックにする
+            condition: '`order` に文字列、次に `stackMaxWidth` に負の数を代入する'
+            mock: なし
+            expected: 代入が例外を投げず、どちらもタイトル `この箇所を表示できません` で本文に `<code>order</code>`・`<code>stackMaxWidth</code>` を持つ通知ブロック
         callees:
           - MOD-472-154#functions[checkViewOptions]
           - MOD-472-159#functions[loadPartModule]
           - MOD-472-156#functions[drawView]
           - MOD-472-310#functions[renderNotice]
+          - MOD-472-154#functions[checkViewElementOptions]
         refs:
           - IF-797-1#constraints[描くとき]
           - IF-797-1#constraints[描き直し]
           - IF-797-1#exceptions
+      - name: applyStacked
+        title: 縦に並べるかを再判定する
+        kind: メソッド
+        summary: '`stackMaxWidth` と要素の幅を比べ、描いてあればビューの部品のモジュールの `setViewStacked` で切り替える。描き直さないため、表示しているビュー・並べ替え・絞り込み・選択・フォーカスを保つ'
+        returns:
+          type: void
+          description: '-'
+        unit_tests:
+          - name: test_apply_stacked_when_resized
+            case: 正常
+            summary: 幅の変化で縦の並びを切り替え、描き直さない
+            condition: '`stackMaxWidth` を `600` にして幅 800px で描き、表形式に切り替えずにボードの 2 件目へフォーカスしてから、幅を 500px、次に 800px にする'
+            mock: '`drawView` を呼ばれた回数を記録する代役をビューの部品のモジュールに重ねる'
+            expected: 500px でボードが `is-stacked` を持ち、800px で持たない。`drawView` は 1 回だけ呼ばれ、2 件目がフォーカスを持つ
+        callees:
+          - MOD-472-156#functions[setViewStacked]
+        refs:
+          - IF-797-1#constraints[縦に並べる]
     refs:
       - IF-797-1#
 functions:

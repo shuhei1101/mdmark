@@ -16,14 +16,14 @@ data_models:
         type: string
         description: コメントの ID
       - name: docId
-        type: string
-        description: 文書の ID
+        type: string | undefined
+        description: 文書の ID。省くと文書に紐付かないまとまりに並べる
       - name: docTitle
-        type: string
-        description: 文書のタイトル
+        type: string | undefined
+        description: 文書のタイトル。`docId` を持つコメントでは必須
       - name: quote
-        type: string
-        description: 選んだ文字
+        type: string | undefined
+        description: 選んだ文字。省くと引用を出さない
       - name: body
         type: string
         description: 本文
@@ -99,6 +99,41 @@ data_models:
         description: 削除を押したコメントの `id`
     refs:
       - IF-834-1#response[mdmark-comment-delete.detail.id]
+  - name: MdmarkCommentListRender
+    title: 行の中身を返却する関数
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`renderRowLead`・`renderRowFooter`・`renderBody` の型'
+    description: '`(comment: MdmarkCommentListItem) => Node | string | null`。`renderBody` は `null` を返却しない'
+    refs:
+      - IF-834-1#request[renderRowLead]
+      - IF-834-1#request[renderRowFooter]
+      - IF-834-1#request[renderBody]
+  - name: MdmarkCommentEditRequestDetail
+    title: 修正の要求のイベントの値
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-comment-edit-request` の `detail`'
+    properties:
+      - name: id
+        type: string
+        description: 修正を押したコメントの `id`
+    refs:
+      - IF-834-1#response[mdmark-comment-edit-request.detail.id]
+  - name: MdmarkCommentRestoreDetail
+    title: 元に戻すイベントの値
+    container: src/comments/mdmark-comment-list.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-comment-restore` の `detail`'
+    properties:
+      - name: id
+        type: string
+        description: 「元に戻す」を押したコメントの `id`
+    refs:
+      - IF-834-1#response[mdmark-comment-restore.detail.id]
 classes:
   - name: MdmarkCommentListElement
     title: コメントの一覧のカスタム要素
@@ -107,7 +142,7 @@ classes:
     role: カスタム要素
     kind: クラス
     inherits: BaseElement
-    summary: '`comments`・`selected`・`actions`・`emptyText` を代入すると、次のマイクロタスクで確認して一覧か通知ブロックを描き、一覧の操作をイベントで送信する'
+    summary: '`comments`・`selected`・`actions`・`emptyText`・`unanchoredTitle`・`externalForm`・`removed`・`renderRowLead`・`renderRowFooter`・`renderBody` を代入すると、次のマイクロタスクで確認して一覧か通知ブロックを描き、一覧の操作をイベントで送信する'
     description: '`dist/index.js` に入れる。一覧の HTML は `renderCommentList`（`comment-list.part.ts`）を直接 import して描き、部品のモジュールは読み込まない。プロパティの代入は例外を投げず、指定された配列とオブジェクトは書き換えない'
     properties:
       - name: comments
@@ -145,6 +180,36 @@ classes:
         type: Map<string, string>
         access: private
         description: 修正を保存して取り消されなかった本文（キーはコメントの `id`）。`comments` を代入し直すと空にする（アプリが指定し直した値を正にする）。ほかのプロパティの代入では保つ
+      - name: unanchoredTitle
+        type: string | undefined
+        access: public
+        description: 文書に紐付かないまとまりの見出し。代入すると `scheduleRender` を呼ぶ
+      - name: externalForm
+        type: boolean
+        access: public
+        default: 'false'
+        description: '`true` のとき修正のボタンで入力欄を開かず `mdmark-comment-edit-request` を送信する。代入すると `scheduleRender` を呼ぶ'
+      - name: removed
+        type: string[]
+        access: public
+        default: '[]'
+        description: 元に戻す行で描くコメントの `id`。代入すると `scheduleRender` を呼び、`editing` は元に戻す行に入ったときだけ除く（ほかのプロパティと違い修正中の入力欄を保つ）
+      - name: renderRowLead
+        type: MdmarkCommentListRender | undefined
+        access: public
+        description: 行の頭に差し込む中身を返却する関数。代入すると `scheduleRender` を呼ぶ
+      - name: renderRowFooter
+        type: MdmarkCommentListRender | undefined
+        access: public
+        description: 行の本文の下に差し込む中身を返却する関数。代入すると `scheduleRender` を呼ぶ
+      - name: renderBody
+        type: MdmarkCommentListRender | undefined
+        access: public
+        description: 行の本文の代わりに描く中身を返却する関数。代入すると `scheduleRender` を呼ぶ
+      - name: renderedRemoved
+        type: Set<string>
+        access: private
+        description: 前の描画で元に戻す行にした `id`。フォーカスを「元に戻す」・削除のボタンへ移すかの判定に使用する
     methods:
       - name: connectedCallback
         title: ページに入った
@@ -199,9 +264,10 @@ classes:
         process: |-
           1. `pending` を `false` にし、要素がページに無いか `comments` が `undefined` なら何もしない
           2. `checkCommentList` が誤りを返却したら、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
-          3. 今フォーカスを持つ要素の `data-id`・`data-action`・`data-select-all` とその種類を記録する
-          4. `body` を `savedBodies` にあればその値で上書きし、`createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id })` を `div.mdmark` に入れる。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
-          5. `data-indeterminate` のチェックボックスを `indeterminate` にし、記録したフォーカスを同じ `data-*` の要素へ戻す。`editing` があれば `textarea` へフォーカスを移す
+          3. 今フォーカスを持つ要素の `data-id`・`data-action`・`data-select-all`・`data-restore` とその種類と、フォーカスを持つ行の `id` を記録する
+          4. `body` を `savedBodies` にあればその値で上書きし、`createdAt` を `Intl.DateTimeFormat`（`dateStyle: "short"`・`timeStyle: "short"`）で書式にした `createdAtText` を加え、`renderCommentList({ comments, selected, actions, editing, emptyText, id, unanchoredTitle, removed, leadSlots, bodySlots, footerSlots })` を `div.mdmark` に入れる。`leadSlots`・`bodySlots`・`footerSlots` は `renderRowLead`・`renderBody`・`renderRowFooter` を持つときに `true`。`editing` の行が `removed` に入ったら `editing` を除く。`id` は要素ごとの通し番号の `mdmark-comment-list-{番号}`
+          5. `data-indeterminate` のチェックボックスを `indeterminate` にし、記録したフォーカスを同じ `data-*` の要素へ戻す。`editing` があれば `textarea` へフォーカスを移す。記録した行が前の描画で元に戻す行でなく今は元に戻す行なら、その行の「元に戻す」へ、前の描画で元に戻す行で今は戻った行なら、その行の削除のボタンへフォーカスを移す
+          6. `fillSlots` を呼び、描いた `removed` を `renderedRemoved` に記録する
         unit_tests:
           - name: test_render_now
             case: 正常
@@ -221,6 +287,18 @@ classes:
             condition: '`c-1` を選んで `c-3` の中身のボタンにフォーカスし、`c-2` を修正中にしてから 1 件を加えた `comments` を代入する'
             mock: なし
             expected: '`c-1` が選ばれたままで、修正中の `textarea` が無くなり、修正前の本文が出る'
+          - name: test_render_now_when_removed
+            case: 正常
+            summary: 元に戻す行に変わった行と戻った行へフォーカスを移し、ほかの行の選択を保つ
+            condition: '`c-1`・`c-3` を選んで `c-3` の削除のボタンにフォーカスし、`removed` に `["c-3"]` を代入し、続けて `[]` を代入する'
+            mock: なし（ブラウザ）
+            expected: 1 回目の後は `c-3` の「元に戻す」がフォーカスを持ち、バーが `1 件選択中`。2 回目の後は `c-3` の削除のボタンがフォーカスを持ち、`c-1` が選ばれたまま
+          - name: test_render_now_when_removed_while_editing
+            case: 正常
+            summary: removed の代入はほかの行の修正中の入力欄を保つ
+            condition: '`c-2` を修正中にし、`removed` に `["c-3"]` を代入する'
+            mock: なし（ブラウザ）
+            expected: '`c-2` の `textarea` が残り、`c-3` が元に戻す行になる'
         callees:
           - MOD-834-1#functions[renderCommentList]
           - MOD-472-310#functions[renderNotice]
@@ -242,12 +320,13 @@ classes:
           description: '-'
         side_effects: イベントを送信し、`editing` を書き換えて描き直す
         process: |-
-          1. `button.mdmark-comment-list-main` は `mdmark-comment-locate`（`{ id }`）を送信する
+          1. 押した要素がスロット（`div.mdmark-comment-list-lead`・`div.mdmark-comment-list-body`・`div.mdmark-comment-list-footer`）の中にあれば何もしない。`button.mdmark-comment-list-main` は `mdmark-comment-locate`（`{ id }`）を送信する
           2. `data-action` のボタンは `mdmark-comments-action`（`{ action, ids: selected }`）を送信し、選択は変えない
-          3. 修正のボタンは `editing` を `{ id, value: 今の本文 }`（`savedBodies` にあればその値、無ければ `body`）にして描き直す（ほかを修正中なら取り消す）
+          3. 修正のボタンは、`externalForm` が `true` なら入力欄を開かずに `mdmark-comment-edit-request`（`{ id }`）を 1 回送信し、`editing`・選択・フォーカスを変えない。`false` なら `editing` を `{ id, value: 今の本文 }`（`savedBodies` にあればその値、無ければ `body`）にして描き直す（ほかを修正中なら取り消す）
           4. 「保存」は `textarea` の値が今の本文と違うときだけ `cancelable` の `mdmark-comment-edit`（`{ id, body }`）を送信し、取り消されなければ `savedBodies` にその `id` の値として入れる（指定された配列は書き換えない）。どちらも `editing` を除いて描き直す
           5. 「キャンセル」は送信せずに `editing` を除いて描き直し、修正のボタンへフォーカスを戻す
           6. 削除のボタンは確認を挟まずに `mdmark-comment-delete`（`{ id }`）を送信し、一覧は変えない
+          6a. `data-restore` のボタンは `mdmark-comment-restore`（`{ id }`）を 1 回送信し、アプリが `removed` を指定し直すまで一覧は変えない
           7. イベントは全て `bubbles`・`composed` の `CustomEvent`
         unit_tests:
           - name: test_handle_click_when_action
@@ -274,6 +353,24 @@ classes:
             condition: '`c-2` を修正して保存し、`selected` を代入して描き直し、もう一度修正を始めてから取り消し、最後に同じ `comments` を代入する'
             mock: なし（ブラウザ）
             expected: '`selected` の代入の後も保存した本文が出て、修正を始めた `textarea` の値も保存した本文。`comments` を代入すると指定した `body` が出る'
+          - name: test_handle_click_when_external_form
+            case: 正常
+            summary: externalForm の要素は修正のボタンで入力欄を開かずに要求を送信する
+            condition: '`externalForm` を `true` にして `c-2` の修正のボタンを押す'
+            mock: なし（ブラウザ）
+            expected: '`textarea` が無く、`mdmark-comment-edit-request` が `{ id: "c-2" }` で 1 回届き、`mdmark-comment-edit` は届かない'
+          - name: test_handle_click_when_restore
+            case: 正常
+            summary: 元に戻すを押すと送信し、一覧は変えない
+            condition: '`removed` を `["c-3"]` にして「元に戻す」を押す'
+            mock: なし（ブラウザ）
+            expected: '`mdmark-comment-restore` が `{ id: "c-3" }` で 1 回届き、`mdmark-comments-select` は届かず、`c-3` は元に戻す行のまま'
+          - name: test_handle_click_in_slot
+            case: 正常
+            summary: スロットの中の押下では箇所へ移らず選択も変えない
+            condition: '`renderRowLead`・`renderRowFooter`・`renderBody` がボタンを返却する指定で、3 つのボタンを押す'
+            mock: なし（ブラウザ）
+            expected: '`mdmark-comment-locate` と `mdmark-comments-select` が届かない'
         refs:
           - IF-834-1#constraints[選んだコメントへの操作]
           - IF-834-1#constraints[箇所への移動]
@@ -321,6 +418,34 @@ classes:
             expected: '`mdmark-comment-edit` が届かず、本文が修正前に戻り、`c-2` の修正のボタンがフォーカスを持つ'
         refs:
           - IF-834-1#constraints[本文の修正]
+      - name: fillSlots
+        title: スロットを埋める
+        kind: メソッド
+        summary: 描いたスロットの `div` ごとに、その行のコメントで `renderRowLead`・`renderBody`・`renderRowFooter` を呼び、返却値を入れる
+        returns:
+          type: void
+          description: '-'
+        side_effects: スロットの `div` の中身を書き換える。関数の例外は `console.error` に出す
+        process: |-
+          1. `div.mdmark-comment-list-lead`・`-body`・`-footer` の `data-id` のコメント（`body` は `savedBodies` にあればその値）で、対応する関数を呼ぶ
+          2. 返却値が `Node` なら `replaceChildren` で入れ、文字列なら `textContent` に入れる。`renderRowLead`・`renderRowFooter` が `null` を返却したら `div` を取り除く
+          3. 関数が例外を投げたか、`Node`・文字列（頭と下は `null` も）でない値を返却したら、元のエラー（値の誤りは誤りの内容の `TypeError`）を `console.error` に出し、頭と下は `div` を取り除き、本文は `div` に本文を文字として入れる
+        unit_tests:
+          - name: test_fill_slots
+            case: 正常
+            summary: 3 つの関数を行ごとに呼んで返却値を入れる
+            condition: IF-834-1 の正常系の 3 件に、`Node` を返却する `renderRowLead`・`renderBody` と、`c-2` だけ `null`・ほかは文字列を返却する `renderRowFooter` を指定する
+            mock: なし（ブラウザ）
+            expected: 各行の頭と本文に返却した `Node` があり、関数の引数がその行のコメント。`c-2` の行は `div.mdmark-comment-list-footer` を持たず、ほかの行は文字列が文字のまま入る
+          - name: test_fill_slots_when_function_failed
+            case: 異常
+            summary: 関数が例外を投げても描画を続け、エラーを出す
+            condition: '`renderBody` が例外を投げ、`renderRowLead` が数値を返却する指定'
+            mock: '`console.error` を記録する代役'
+            expected: 本文が文字で出て、頭の `div` が無く、`console.error` が元のエラーと `TypeError` で行の数だけ呼ばれる。代入は例外を投げない
+        refs:
+          - IF-834-1#constraints[行の差し込み]
+          - IF-834-1#constraints[本文の差し替え]
     refs:
       - IF-834-1#
 functions:
@@ -332,13 +457,13 @@ functions:
     summary: 要素に代入された指定を確認し、最初に見つけた誤り（指定の名前と内容と修正方法）を返却する
     args:
       - name: spec
-        type: '{ comments: unknown; selected: unknown; actions: unknown; emptyText: unknown }'
+        type: '{ comments: unknown; selected: unknown; actions: unknown; emptyText: unknown; unanchoredTitle: unknown; externalForm: unknown; removed: unknown; renderRowLead: unknown; renderRowFooter: unknown; renderBody: unknown }'
         required: true
         description: 要素に代入された値
     returns:
       type: '{ name: string; reason: string } | undefined'
       description: 最初に見つけた誤り。`undefined` は誤りが無い
-    process: IF-834-1 の `exceptions` の「データの誤り」の条件を、`comments`（配列・要素の必須のキーが文字列・`createdAt` が日時として解釈できる・`id` が重ならない）→ `selected` → `actions` → `emptyText` の順に確認し、`comments[1].id` の形式で `name` に入れる
+    process: IF-834-1 の `exceptions` の「データの誤り」の条件を、`comments`（配列・要素の必須のキーが文字列・`docId`・`quote` が文字列か省略・`docId` を持つ要素の `docTitle` が文字列・`createdAt` が日時として解釈できる・`id` が重ならない）→ `selected` → `actions` → `emptyText` → `unanchoredTitle` → `externalForm` → `removed` → `renderRowLead` → `renderRowFooter` → `renderBody` の順に確認し、`comments[1].id` の形式で `name` に入れる
     unit_tests:
       - name: test_check_comment_list
         case: 正常
@@ -352,6 +477,12 @@ functions:
         condition: '`createdAt` が `not-a-date`、`selected` が数値、`actions[0].label` が空の文字の 3 通り'
         mock: なし
         expected: '`name` が `comments[0].createdAt`・`selected`・`actions[0].label`'
+      - name: test_check_comment_list_when_options_invalid
+        case: 異常
+        summary: 追加した指定の誤りの名前を返却する
+        condition: '`docId` を持ち `docTitle` を持たない要素、`externalForm` が文字列、`removed` が数値の配列、`renderBody` が文字列の 4 通り'
+        mock: なし
+        expected: '`name` が `comments[0].docTitle`・`externalForm`・`removed`・`renderBody`'
     refs:
       - IF-834-1#exceptions
   - name: defineCommentListElement

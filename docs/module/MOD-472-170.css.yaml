@@ -13,13 +13,13 @@ styles:
     values:
       - class_name: :root
         target: 変数の既定
-        value: '`--mdmark-font-body`・`--mdmark-font-heading`・`--mdmark-font-mono`・`--mdmark-font-size`（`0.875rem`）・`--mdmark-line-height`（`1.8`）・`--mdmark-content-width`（`none`。行の長さを抑えたい利用側が上限を指定する）・`--mdmark-space`（`0.875rem`）・`--mdmark-padding`（`1.5rem`）・`--mdmark-radius`（`4px`）・`--mdmark-heading-weight`・`--mdmark-heading-rule-width`（`1px`）・`--mdmark-table-rule-inline`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker`（見出しの前の記号。既定は持たず、規則の側で空の文字列に落とす）と、`--mdmark-color-`（`bg`・`text`・`heading`・`muted`・`link`・`border`・`surface`・`scroll-shadow`・`notice-bg`・`notice-border`・`notice-text`）・`--mdmark-color-bg-opaque`（`var(--mdmark-color-bg)`。配色の規則は配置せず、`:root` の `--mdmark-color-bg` に追従させる）・`--mdmark-color-border-muted`（`color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))`。見出し 1・見出し 2 の下の線の色。配色の規則は配置せず、`.mdmark` で宣言して各テーマのライト・ダークの枠線の色と背景色に追従させる）。値は `docs/mock/assets/style.css` の `:root`（`--mdmark-content-width` だけはモック作成で決めた `none`）'
+        value: '`--mdmark-font-body`・`--mdmark-font-heading`・`--mdmark-font-mono`・`--mdmark-font-size`（`0.875rem`）・`--mdmark-line-height`（`1.8`）・`--mdmark-content-width`（`none`。行の長さを抑えたい利用側が上限を指定する）・`--mdmark-space`（`0.875rem`）・`--mdmark-padding`（`1.5rem`）・`--mdmark-radius`（`4px`）・`--mdmark-heading-weight`・`--mdmark-heading-rule-width`（`1px`）・`--mdmark-table-rule-inline`・`--mdmark-h1-marker`・`--mdmark-h2-marker`・`--mdmark-h3-marker`（見出しの前の記号。既定は持たず、規則の側で空の文字列に落とす）と、`--mdmark-color-`（`bg`・`text`・`heading`・`muted`・`link`・`border`・`surface`・`scroll-shadow`・`notice-bg`・`notice-border`・`notice-text`）・`--mdmark-color-bg-opaque`（`#ffffff`。`--mdmark-color-bg` から求めず、配色の規則ごとに不透明な値を持つ）・`--mdmark-color-border-muted`（`color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))`。見出し 1・見出し 2 の下の線の色。配色の規則は配置せず、`.mdmark` で宣言して各テーマのライト・ダークの枠線の色と背景色に追従させる）。値は `docs/mock/assets/style.css` の `:root`（`--mdmark-content-width` だけはモック作成で決めた `none`）'
       - class_name: :root
         target: ダークの配色（画面で OS の設定がダークのとき）
-        value: '`--mdmark-color-` の 11 個をダークの値にし、`color-scheme: dark`。値は `docs/mock/assets/style.css` の `:root[data-scheme="dark"]`'
+        value: '`--mdmark-color-` の 11 個と `--mdmark-color-bg-opaque`（`#131316`）をダークの値にし、`color-scheme: dark`。値は `docs/mock/assets/style.css` の `:root[data-scheme="dark"]`'
       - class_name: .mdmark
         target: 描く先の要素
-        value: '背景色 `--mdmark-color-bg`・`--mdmark-color-bg-opaque: var(--mdmark-color-bg)` と `--mdmark-color-border-muted: color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))` の宣言（`.mdmark` で上書きした `--mdmark-color-bg`・`--mdmark-color-border` を受ける）・内側の余白 `--mdmark-padding`・角丸 `--mdmark-radius`。枠と影は付けない。行の長さ・書体・行間・ブロックの間隔と、中の見出し・段落・リスト・引用・表・コード・リンク・折り畳み・区切り線・画像・タスクリストの規則。見出し 1・見出し 2 は下に `--mdmark-heading-rule-width` の `--mdmark-color-border-muted` の線を描き、文字と線の間を `0.3em` にする（見出し 3 以降は線を描かない）。区切り線は `0.25em` の `--mdmark-color-border` の線にする（`docs/mock/refs/320/assets/proposal.css`）'
+        value: '背景色 `--mdmark-color-bg` と `--mdmark-color-border-muted: color-mix(in oklab, var(--mdmark-color-border) 70%, var(--mdmark-color-bg))` の宣言（`.mdmark` で上書きした `--mdmark-color-bg`・`--mdmark-color-border` を受ける。`--mdmark-color-bg-opaque` は宣言せず、`:root` の不透明な値のままにする）・内側の余白 `--mdmark-padding`・角丸 `--mdmark-radius`。枠と影は付けない。行の長さ・書体・行間・ブロックの間隔と、中の見出し・段落・リスト・引用・表・コード・リンク・折り畳み・区切り線・画像・タスクリストの規則。見出し 1・見出し 2 は下に `--mdmark-heading-rule-width` の `--mdmark-color-border-muted` の線を描き、文字と線の間を `0.3em` にする（見出し 3 以降は線を描かない）。区切り線は `0.25em` の `--mdmark-color-border` の線にする（`docs/mock/refs/320/assets/proposal.css`）'
       - class_name: .mdmark :is(pre, table)
         target: 横スクロールする表とコードブロック
         value: コードブロックは、続きがある側の端に影を出す背景の重ね合わせ（中身と動く面の `local` を `--mdmark-color-surface` で塗り、端に留まる影の `scroll`）。表は影を出さず、背景を `--mdmark-color-bg-opaque` で塗り、ピン止めした本文のセルも同じ背景にする（見出し行のセルは面の色）。値は `docs/mock/refs/283/assets/table.css`（モックの `--mdmark-color-bg` は `--mdmark-color-bg-opaque` として解釈する）
@@ -448,6 +448,35 @@ styles:
       - class_name: .mdmark-table-settings-narrow-note
         target: テーブル設定の案内の、狭い幅で隠している列の文
         value: '`display: block`（前の文 `先頭の列は隠せません` と別の行に描く）'
+      - class_name: 配色の規則の --mdmark-color-bg-opaque
+        target: 浮く部品と留まる部品の不透明な背景色
+        value: '`--mdmark-color-bg` を配置する全ての配色の規則（`:root` の既定とダーク・`:root:has({class} .mdmark)`・選んだテーマの明るい配色と暗い配色）に、同じ不透明な値の `--mdmark-color-bg-opaque` を並べて配置する。利用側が `.mdmark` や `:root` で `--mdmark-color-bg` を透明にしても、`--mdmark-color-bg-opaque` は変わらない'
+        notes: 部品設計『表』・『動画』の CSS 変数 `--mdmark-color-bg-opaque` の既定。利用側が `--mdmark-color-bg-opaque` そのものを上書きしたときはその値に従う
+      - class_name: 浮く部品の背景
+        target: 列のメニュー・表のメニュー・コピーの形式のパネル・行の URL の通知・絞り込みの引き出し・テーブル設定のパネル・階層の表のツールチップ・動画のダイアログとバーとキャプション
+        value: 背景を `--mdmark-color-bg` でなく `--mdmark-color-bg-opaque` で塗る。中の入力欄・ボタンの背景も同じにする。値は `docs/mock/refs/866/assets/mock.css`
+      - class_name: .mdmark .mdmark-table tbody :is(th, td).is-pinned-col
+        target: 本文の行のピン止めした列のセル
+        value: '`position: sticky` に加えて `z-index: 1` と背景 `--mdmark-color-bg-opaque` を持ち、横にスクロールして後ろへ回った列のセルとその中の位置を持つ要素（`.mdmark-term-wrap` など）より手前に描く。見出し行・集計の行のピン止めした列のセル（`z-index: 2`）・留めた見出し行と集計の行（`3`・`4`）・ツールチップを開いたセル（`10`）は変えず、これより奥にしない'
+        notes: 部品設計『表』の「留まる部品の重なり」
+      - class_name: .mdmark .mdmark-view-column-empty
+        target: 項目が 0 件のボードの列
+        value: '`--mdmark-color-border` の 1px の破線で囲み、角丸 `calc(var(--mdmark-radius) - 2px)`・余白 `0.75rem 0.5rem`・文字は `--mdmark-color-muted` で `0.875rem` の中央揃え・`overflow-wrap: anywhere`。文言が空でも破線の枠線の高さを保つ。列名（`.mdmark-view-column-name`）は `min-width: 0`・`overflow-wrap: anywhere` で列の幅で折り返す。値は `docs/mock/refs/866/assets/mock.css`'
+      - class_name: .mdmark .mdmark-view-board.is-stacked
+        target: 縦に並べたボード
+        value: '`grid-auto-flow: row`・`grid-auto-columns: auto`・`grid-template-columns: minmax(0, 1fr)`・`overflow-x: visible` で列を要素の幅いっぱいに縦に並べ、ボードの横のスクロールをやめる。値は `docs/mock/refs/866/assets/mock.css`'
+      - class_name: .mdmark .mdmark-view-board[data-drag-scroll] と [data-dragging]
+        target: 背景のドラッグで横にスクロールするボード
+        value: '列の背景と列の見出しのカーソルを `grab` にし、カードは `pointer` のままにする。`touch-action: pan-y` でページの縦のスクロールをブラウザに任せ、横の動きをポインターのイベントで受ける。`[data-dragging]` の間はカーソルを `grabbing`、`user-select: none` にする。`.is-stacked` の間は横にスクロールしないため `grab` にしない。値は `docs/mock/refs/866/assets/mock.css`'
+      - class_name: .mdmark-comment-list-row と .mdmark-comment-list-lead・-stack・-body・-footer
+        target: 差し込みを持つコメントの一覧の行
+        value: '`.mdmark-comment-list-row` と `.mdmark-comment-list-stack` は `display: flex`・`flex-direction: column`・`gap: 4px`・`min-width: 0`。`.mdmark-comment-list-lead` は `display: flex`・`flex-wrap: wrap`・`gap: 4px`・`align-items: center`。`.mdmark-comment-list-body` と `.mdmark-comment-list-footer` は `display: flex`・`flex-direction: column`・`gap: 6px`・`padding-inline: 4px`・`overflow-wrap: anywhere`。値は `docs/mock/refs/866/assets/mock.css` の `.mdmark-comment-list-content-866`・`-lead-866`・`-after-866`'
+      - class_name: .mdmark-comment-list-item.is-removed と .mdmark-comment-list-removed
+        target: 元に戻す行
+        value: '行の文字を `--mdmark-color-muted` にし、`.mdmark-comment-list-removed` は `grid-column: 2 / -1` でチェックボックスの列を空け、`display: flex`・`flex-wrap: wrap`・`gap: 8px`・`align-items: center`・`min-height: 32px`・`font-size: 13px`。「元に戻す」のボタンは高さ 32px 以上・1px の `--mdmark-color-border` の枠線・角丸 6px・背景 `--mdmark-color-bg-opaque`。値は `docs/mock/refs/866/assets/mock.css`'
+      - class_name: .mdmark-comment-list-doc.is-unanchored
+        target: 文書と選んだ文字を持たないコメントのまとまり
+        value: 文書のまとまり（`.mdmark-comment-list-doc`）の規則をそのまま適用する。`h3` を持たないときは、前のまとまりとの間を文書のまとまりどうしの間隔と同じにする
     refs:
       - SCR-472-4#
       - CMP-472-65#

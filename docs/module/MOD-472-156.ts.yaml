@@ -19,6 +19,9 @@ data_models:
       - name: selectViewItem
         type: '(el: HTMLElement, key: string | undefined) => void'
         description: ビューのカスタム要素が `selected` を代入し直したときに呼ぶ。描き直さずに選択中の表示だけを書き換える
+      - name: setViewStacked
+        type: '(el: HTMLElement, stacked: boolean) => void'
+        description: ビューのカスタム要素が要素の幅の変化で縦に並べるかを切り替えるときに呼ぶ。描き直さずにボードの `is-stacked` だけを書き換える
 functions:
   - name: drawView
     title: ビューを描く
@@ -37,9 +40,9 @@ functions:
         required: true
         description: 検めた指定
       - name: hooks
-        type: '{ keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string }'
+        type: '{ keys?: string[]; onItemClick?: (key: string) => void; renderCard?: MdmarkViewRenderCard; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean }'
         required: false
-        description: ビューのカスタム要素だけが指定する。`keys` を `renderView` の `keys` に指定し、項目を押すと `onItemClick` を呼ぶ。`renderCard` があれば `renderView` の `cardSlots` を `true` にして `fillCardSlots` でカードの中身を入れ、`selected` を `renderView` の `selected` に指定する。`mountView` は指定しない
+        description: ビューのカスタム要素だけが指定する。`keys` を `renderView` の `keys` に指定し、項目を押すと `onItemClick` を呼ぶ。`renderCard` があれば `renderView` の `cardSlots` を `true` にして `fillCardSlots` でカードの中身を入れ、`selected` を `renderView` の `selected` に指定する。`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stacked`・`dragScroll` は `renderView` にそのまま指定する。`mountView` は指定しない
     returns:
       type: () => void
       description: 操作を削除し、`el` の中を空にする関数
@@ -47,7 +50,8 @@ functions:
       1. 項目を `columns` の並びの値の配列にする（キーが無ければ空の文字）
       2. `el` の中を空にし、class `mdmark` の `div` を配置して、その中に `renderView`（`mode` は `default`、無ければ `group` があれば `board`、`filters` は `filter` の列の位置と種類、`icons` は `icons`、`id` はモジュールの通し番号）を入れる
       3. `attachTables` で表の並べ替えと絞り込みを付け、`attachSwitch` で切り替えを付ける。`hooks.keys` があれば `renderView` に `keys` を指定し、ボードの項目と表形式の行の押下・Enter（ボタン・入力欄・リンクを除く）と部品設計のキー操作で `hooks.onItemClick(data-key)` を呼ぶ
-      4. 削除する関数は、両方を削除して `el` の中を空にする
+      3a. `hooks.dragScroll` が `true` ならボードに `attachBoardDragScroll` を付け、ドラッグで動かした直後の `click` では `hooks.onItemClick` を呼ばない
+      4. 削除する関数は、両方（と `attachBoardDragScroll`）を削除して `el` の中を空にする
     unit_tests:
       - name: test_draw_view
         case: 正常
@@ -79,6 +83,18 @@ functions:
         condition: '`hooks` に `keys`・`renderCard`（`div.app-card` の中に `button.app-star` を返却する）・`selected` `T2`・`onItemClick` を指定し、`T1` のカードの `app-star` を押す'
         mock: なし（ブラウザ）
         expected: 全てのカードが `div.app-card` を持ち、`T2` のカードが `aria-current="true"`。`app-star` を押しても `onItemClick` は呼ばれない
+      - name: test_draw_view_when_board_options
+        case: 正常
+        summary: 列の並び・表示の指定を renderView に指定する
+        condition: '`hooks` に `keys`・`order`・`columnEmptyText`・`viewSwitch: false`・`filterDrawer: false`・`stacked: true` を指定する'
+        mock: なし（ブラウザ）
+        expected: ボードの列が `order` の順で 0 件の列と文言を持ち、切り替えと絞り込みのボタンが無く、ボードが `is-stacked`
+      - name: test_draw_view_when_drag_scroll
+        case: 正常
+        summary: 背景のドラッグで横にスクロールし、動かした後は項目の押下を通知しない
+        condition: '幅 600px の `el` に 8 列のボードを `dragScroll: true` で描き、列の背景を左へ 200px ドラッグし、カードの上から 200px ドラッグし、カードを押す'
+        mock: '`onItemClick` を記録する関数'
+        expected: 背景のドラッグでボードの `scrollLeft` が 200 増え、カードの上のドラッグでは変わらない。`onItemClick` は最後の押下で 1 回だけ呼ばれる
     refs:
       - IF-472-30#constraints[描くビュー]
       - CMP-472-25#
@@ -198,6 +214,63 @@ functions:
         expected: '`T3` のカードだけが `aria-current="true"`、行だけが `aria-selected="true"`。表形式が出たままで、絞り込みとフォーカスが残り、`div.mdmark` の要素が呼ぶ前と同じ'
     refs:
       - IF-797-1#constraints[選択中の項目]
+  - name: attachBoardDragScroll
+    title: ボードの背景のドラッグで横にスクロールする
+    container: src/views/index.ts
+    summary: '`data-drag-scroll` のボードの列の背景と列の見出しで押したポインターを動かすと、動かした分だけボードを横にスクロールする'
+    kind: 関数
+    scope: internal
+    args:
+      - name: board
+        type: HTMLElement
+        required: true
+        description: '`div.mdmark-view-board`'
+    returns:
+      type: '{ detach: () => void; wasDragged: () => boolean }'
+      description: 受け取りを解除する関数と、直前の押下で `DRAG_THRESHOLD` を超えて動かしたかを返却する関数
+    side_effects: '`board` に `pointerdown`・`pointermove`・`pointerup`・`pointercancel` を付け、`scrollLeft` と `data-dragging` を書き換える'
+    process: |-
+      1. `pointerdown` が主ボタンで、押した要素がカード（`li`）・`button`・`input`・`a`・`select`・`textarea` の中でなければ、押した `clientX`・`clientY` と `scrollLeft` を記録する
+      2. `pointermove` で押した位置からの横の移動が `DRAG_THRESHOLD`（`zoom.interact.ts`）を超えたら、`setPointerCapture` して `data-dragging` を付け、以降は `scrollLeft` を記録した値から横の移動の分だけ減らした値にして `preventDefault` する（文字を選ばせない）。縦の移動が横より先に超えたときはその押下をドラッグにしない（ページの縦のスクロールを妨げない）
+      3. `pointerup`・`pointercancel` で記録と `data-dragging` を除く。超えて動かしたときは `wasDragged` が次の `click` まで `true` を返却する
+    unit_tests:
+      - name: test_attach_board_drag_scroll
+        case: 正常
+        summary: 背景のドラッグだけでスクロールし、しきい値以下の動きはドラッグにしない
+        condition: 横にはみ出すボードで、列の背景を 3px と 120px 動かし、カードの上で 120px 動かす。マウスとタッチの `pointerType` で確認する
+        mock: なし（ブラウザ）
+        expected: 3px は `scrollLeft` が変わらず `wasDragged` が `false`。120px は `scrollLeft` が 120 増え、動かしている間は `data-dragging` を持ち、`wasDragged` が `true`。カードの上では変わらない
+    refs:
+      - IF-797-1#constraints[背景のドラッグ]
+    callees:
+      - MOD-472-177#constants[DRAG_THRESHOLD]
+  - name: setViewStacked
+    title: ボードを縦に並べるかを切り替える
+    container: src/views/index.ts
+    summary: '`el` の中のボードの `is-stacked` を `stacked` に合わせる。描き直さないため、表示しているビュー・並べ替え・絞り込み・選択・フォーカスを保つ'
+    kind: 関数
+    scope: public
+    args:
+      - name: el
+        type: HTMLElement
+        required: true
+        description: '`drawView` で描いた先'
+      - name: stacked
+        type: boolean
+        required: true
+        description: 縦に並べるか
+    returns:
+      type: void
+      description: '-'
+    unit_tests:
+      - name: test_set_view_stacked
+        case: 正常
+        summary: 描き直さずに is-stacked を切り替え、フォーカスを保つ
+        condition: ボードの 2 件目にフォーカスし、`true`・`false` の順に呼ぶ
+        mock: なし（ブラウザ）
+        expected: ボードが `is-stacked` を持ち、次に持たない。ボードの要素は同じノードのままで、2 件目がフォーカスを持つ
+    refs:
+      - IF-797-1#constraints[縦に並べる]
 lead: 'ビューの部品のモジュールのエントリーポイントを受け持ち、ビューの描き方を変えるときに参照する。'
 tags:
   - name: topic:ビュー
