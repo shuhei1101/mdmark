@@ -19,7 +19,7 @@
     --mdmark-table-rule-inline: 1px;
     --mdmark-color-bg: #ffffff;
     --mdmark-color-bg-opaque: #ffffff;
-    /* 浮く部品・覆い・混ぜる先の不透明な地。配色の規則は配置せず、:root の --mdmark-color-bg に追従させる */
+    /* 浮く部品・覆い・混ぜる先の不透明な地。配色の規則ごとに --mdmark-color-bg と同じ不透明な値を宣言し、.mdmark では宣言しない */
     --mdmark-color-text: #18181b;
     --mdmark-color-heading: #18181b;
     /* タブ名の強調（見出しの太字）の太さと色 */
