@@ -3010,8 +3010,21 @@ export function renderPart(options: {
     typeof args.frameWidth === "string"
       ? `<div style="width: ${args.frameWidth}; max-width: 100%">${html}</div>`
       : html;
-  return `<div class="${className}">${framed}</div>`;
+  // `scrollLeft` を持つストーリーは、表を描いた後にその量だけ横にスクロールする（`.storybook/preview.tsx`）
+  const scroll =
+    typeof args.scrollLeft === "number"
+      ? ` data-story-scroll-left="${args.scrollLeft}"`
+      : "";
+  if (args.transparentBg !== true) {
+    return `<div class="${className}"${scroll}>${framed}</div>`;
+  }
+  // `transparentBg` のストーリーは、利用側が `--mdmark-color-bg` を透明にした描く先の要素を、縞模様のページの上に描く
+  return `<div style="${STORY_STRIPED_PAGE_STYLE}"><div class="${className}" style="--mdmark-color-bg: transparent"${scroll}>${framed}</div></div>`;
 }
+
+/** 利用側が `--mdmark-color-bg` を透明にしたページの背景。部品の後ろが透けると縞模様が見える */
+const STORY_STRIPED_PAGE_STYLE =
+  "padding: 16px; background: repeating-linear-gradient(45deg, #f59e0b 0 12px, #2563eb 12px 24px)";
 
 /** 操作の処理（`source`）をブラウザの ES モジュールにまとめた文字。経路ごとに、初めて求められたときにまとめる */
 const scriptCodes = new Map<string, Promise<string>>();
