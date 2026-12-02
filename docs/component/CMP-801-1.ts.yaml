@@ -134,7 +134,6 @@ uses:
     how: 閉じるボタンの外観（`mdmark-lightbox-tool`）・ダイアログの大きさと背面をライトボックスと統一する
 refs:
   - IF-472-35#constraints[動画と音声の再生のダイアログ]
-status: planned
 notes:
   HTML: '`<dialog class="mdmark-media-modal" closedby="any" aria-labelledby="{id}"><div class="mdmark-media-modal-head"><p class="mdmark-media-modal-title" id="{id}">{label}</p><button class="mdmark-lightbox-tool" type="button" aria-label="再生を閉じる" title="再生を閉じる">…</button></div><div class="mdmark-media-modal-stage"><video src controls autoplay playsinline aria-label></video></div><p class="mdmark-media-modal-caption">{caption}</p></dialog>`。並びは確認ログのモックへの合意。モックは `docs/mock/components/media/` の再生のダイアログの場面'
 tags:
