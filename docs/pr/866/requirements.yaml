@@ -53,15 +53,21 @@ docs:
   - page: docs/interface/IF-834-1.ts.yaml
     new: false
     change: 追加したオプションと、修正・元に戻すイベントの入出力と制約を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T00:07:03.671424+00:00'
   - page: docs/interface/IF-793-1.ts.yaml
     new: false
     change: 入力位置の指定と、行の追加のキーの検査の文言の指定を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T00:07:03.671424+00:00'
   - page: docs/interface/IF-797-1.ts.yaml
     new: false
     change: ボードの列の並び・0 件の列の文言・切り替えと絞り込みを出さない指定・縦の並び・背景のドラッグを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T00:07:03.671424+00:00'
   - page: docs/component/CMP-834-1.ts.yaml
     new: false
     change: 差し込んだ要素・差し替えた本文・元に戻す行・引用の無いコメントのまとまりの状態を追加する
