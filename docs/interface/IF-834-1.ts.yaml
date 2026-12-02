@@ -172,7 +172,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。要素の後ろに文字 `後ろの段落` の `p` を持つ
       - name: 誤った指定
-        description: '`comments` に文字列を指定するもの、`comments[].id` が重なるもの、`actions[].key` が重なるものの 3 通り'
+        description: '`comments` に文字列を指定するもの、`comments[].id` が重なるもの、`actions[].key` が重なるもの、`comments[].location` に数値を指定するもの、`quoteLines` に `0` を指定するものの 5 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -189,10 +189,43 @@ flows:
 
       <!-- /map -->
     expected:
-      - 3 通りとも、プロパティの代入が例外を投げない
-      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`comments`・`comments[1].id`・`actions[1].key`）を `code` 要素で持つ
+      - 5 通りとも、プロパティの代入が例外を投げない
+      - 要素の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`、本文が誤った指定の名前（`comments`・`comments[1].id`・`actions[1].key`・`comments[0].location`・`quoteLines`）を `code` 要素で持つ
       - 後ろの段落が表示されている。正しい指定を代入し直すと通知ブロックが無くなり一覧が描かれる
     test: test_error_when_data_invalid
+  - name: 正常系（場所と切った引用）
+    summary: コメントごとの場所を選んだ文字の上の行に出し、長い選んだ文字を指定した行数で切る
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: コメントと操作
+        description: 正常系と同じ 3 件に、`docId`・`docTitle`・`quote` を持たない `c-4` を加える。`c-1` は場所 `<b>準備</b>` と、幅 800px で 6 行になる長い選んだ文字を持つ。`c-2` は場所 `手順 › 2 段目`、`c-4` は場所 `スレッド › 返信` を持ち、`c-3` は場所を持たない。`quoteLines` は `2`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant L as mdmark-comment-list
+        A->>L: location を持つ comments と quoteLines を指定する
+        L->>A: 場所と切った引用を持つ一覧
+        A->>L: c-1 の修正を押す
+        L->>A: 切っていない引用と入力欄
+        A->>L: location と quoteLines を除いて指定し直す
+        L->>A: 場所を持たず、引用を全文で出す一覧
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`c-1`・`c-2`・`c-4` の行の箇所へ移るボタンが、選んだ文字の上の行に場所の文字を持つ。`c-4` は選んだ文字を持たず、場所を本文の上の行に持つ。`c-3` の行は場所を持たない'
+      - '`c-1` の場所が文字 `<b>準備</b>` のまま出て、`b` 要素が無い'
+      - '`c-1` の選んだ文字の高さが 2 行分で、末尾に `…` が出る。選んだ文字の要素の `textContent` は全文のまま'
+      - '`c-1`・`c-2`・`c-4` の箇所へ移るボタンの名前が場所を含む'
+      - '`c-1` の修正を押すと、入力欄の上の選んだ文字が切らずに全文の高さで出る'
+      - '`location` と `quoteLines` を除いて指定し直すと、どの行も場所を持たず、`c-1` の選んだ文字が全文の高さで出る'
+    test: test_normal_when_location_and_quote_lines
 idempotent: true
 side_effects: 要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete`・`mdmark-comment-edit-request`・`mdmark-comment-restore` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
 callers:
@@ -312,6 +345,21 @@ request:
     default: なし（本文を文字として出す）
     location: argument
     description: 行の本文の代わりに描く中身を返却する関数（要素のプロパティ）
+  - name: comments[].location
+    type: string
+    required: false
+    location: argument
+    description: コメントを付けた箇所の場所。行の選んだ文字の上の行に文字のまま出し、箇所へ移るボタンの名前にも入れる。省くと場所を出さない
+    example: 手順 › 2 段目
+    notes: 部品は文字を解釈しない。文書の名前を含めるかはアプリが値で決める
+  - name: quoteLines
+    type: number
+    required: false
+    default: なし（切らずに全文を出す）
+    location: argument
+    description: 一覧の行の選んだ文字を出す最大の行数（要素のプロパティ）。超えた分は切って末尾に `…` を付ける
+    constraints: 1 以上の整数
+    example: '2'
 request_example: |-
   ```json
   {
@@ -356,7 +404,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して一覧を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`docId` を持つ要素の `docTitle` が文字列でない、`docId`・`quote` が文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない、`unanchoredTitle` が文字列でない、`externalForm` が真偽値でない、`removed` が文字列の配列でない、`renderRowLead`・`renderRowFooter`・`renderBody` が関数でない'
+    condition: '`comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`docId` を持つ要素の `docTitle` が文字列でない、`docId`・`quote`・`location` が文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない、`quoteLines` が 1 以上の整数でない、`unanchoredTitle` が文字列でない、`externalForm` が真偽値でない、`removed` が文字列の配列でない、`renderRowLead`・`renderRowFooter`・`renderBody` が関数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -396,6 +444,10 @@ constraints:
     decided_by: NFR-472-1#
   - item: 型の配布
     constraint: '`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRender`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comment-list`、`HTMLElementEventMap` に 7 つのイベントを加える。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型'
+  - item: コメントごとの場所
+    constraint: '`location` を持つ行は、箇所へ移るボタンの中の選んだ文字の上の行に、場所を本文より小さく控えめな色の文字で出し、`overflow-wrap: anywhere` で折り返す。`quote` を持たない行も同じ位置に出す。箇所へ移るボタンの名前に場所を入れる。元に戻す行には出さない'
+  - item: 引用を切る行数
+    constraint: '`quoteLines` を持つ要素は、一覧の行の選んだ文字を `quoteLines` 行で切り、末尾に `…` を付ける。選んだ文字の要素の文字は全文のまま残し、読み上げでは全文を伝える。修正の入力欄を開いた行の選んだ文字は切らない。場所は切る行数に含めない'
 refs:
   - DATA-834-1#
   - IF-797-2#
@@ -406,3 +458,5 @@ tags:
   - name: topic:api
   - name: topic:イベント
   - name: action:描画
+notes:
+  契約: この設計書は、`<mdmark-comment-list>` を利用する別のリポジトリの画面（shuhei1101/dev-docs#354 のコメントのパネル）との契約の原本。`comments[].location`・`quoteLines` は、利用する側が要る入出力を記載した shuhei1101/mdmark#862 を拠り所にし、特定の使い手に合わせず、場所の書式を部品で解釈しない汎用の指定にした
