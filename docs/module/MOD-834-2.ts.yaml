@@ -395,6 +395,12 @@ classes:
             condition: '`c-1`・`c-3` を押し、「すべて選択」を 2 回押す'
             mock: なし（ブラウザ）
             expected: '`mdmark-comments-select` が 4 回届き、`ids` が `["c-1"]`・`["c-1", "c-3"]`・`["c-1", "c-2", "c-3"]`・`[]`。2 回目の後は「すべて選択」が `indeterminate`'
+          - name: test_handle_change_and_keydown_in_slot
+            case: 正常
+            summary: スロットの中の入力欄・チェックボックスは修正の保存・選択・Esc の対象にしない
+            condition: '`renderRowLead` が `textarea` とチェックボックスを返却する指定で `c-2` を修正し、`c-1` のスロットのチェックボックスを押し、`c-2` のスロットの `textarea` で Esc を押してから、修正中の入力欄の値を変えて保存する'
+            mock: なし（ブラウザ）
+            expected: '修正を始めた直後は修正中の行の入力欄がフォーカスを持ち、`mdmark-comments-select` が届かず `selected` が `[]` のまま、Esc の後も修正中のまま、`mdmark-comment-edit` が修正中の入力欄の値（`{ id: "c-2", body: "修正した本文" }`）で 1 回届く'
         refs:
           - IF-834-1#constraints[選択]
       - name: handleKeydown
