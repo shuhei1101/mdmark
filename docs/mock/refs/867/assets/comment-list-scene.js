@@ -1,28 +1,28 @@
 // #867 のモックの動き: 配布物の <mdmark-comment-list> で一覧を描き、まだ部品に無いコメントごとの場所と引用を切る行数をモックだけの要素で重ねる
 import "../../../../../dist/index.js";
 
-/** アプリが指定するコメント（location はコメントごとの場所で、`{文書の名前} › {見出し} › {見出し}`。プロパティの名前はデータ設計で決める） */
+/** アプリが指定するコメント（location はコメントごとの場所で、文書ごとのまとまりの中では文書の名前を省いた `{見出し} › {見出し}`。プロパティの名前はデータ設計で決める） */
 const COMMENTS = [
   {
     id: "c-1",
     docId: "d-1",
     docTitle: "導入の手順",
-    location: "導入の手順 › 手順 › 2 段目",
+    location: "手順 › 2 段目",
     quote:
       "配布物は develop かバージョンのタグを指定した URL で読み込む。バージョンを固定すると、利用側の画面が mdmark の更新で変わらない。develop を指す URL は、利用側の画面が更新に追従する場合だけに使用する。CSS と JavaScript は同じバージョンにそろえ、jsDelivr のキャッシュを消す手順はガイド『配布物を読み込む』に従う",
     body: "バージョンを固定した URL の例を追加する",
     createdAt: "2026-11-28T01:20:00Z",
   },
-  { id: "c-2", docId: "d-1", docTitle: "導入の手順", location: "導入の手順 › <b>準備</b>", quote: "導入の手順", body: "手順の数を 3 にする", createdAt: "2026-11-28T01:12:00Z" },
+  { id: "c-2", docId: "d-1", docTitle: "導入の手順", location: "<b>準備</b>", quote: "導入の手順", body: "手順の数を 3 にする", createdAt: "2026-11-28T01:12:00Z" },
   { id: "c-3", docId: "d-2", docTitle: "設定", quote: "features", body: "既定の値を表にする（場所を指定しないコメント）", createdAt: "2026-11-28T02:02:00Z" },
 ];
 
 /** 選んだ文字を持たないコメント（スレッドへの返信）に場所を指定する */
 const UNANCHORED = [{ id: "c-8", location: "スレッド › 返信", body: "このスレッドの結論は、導入の手順の 2 段目に反映した", createdAt: "2026-11-28T03:00:00Z" }];
 
-/** 長い場面: 切れ目の無い ID を含む長い場所（文書の名前から始める） */
+/** 長い場面: 切れ目の無い ID を含む長い場所 */
 const LONG_LOCATION =
-  "導入の手順 › 設定のキーの一覧 › features › comments › 保存先の関数（WORKSPACE-20261128-mdmark-custom-elements-app-options-0000000001）";
+  "設定のキーの一覧 › features › comments › 保存先の関数（WORKSPACE-20261128-mdmark-custom-elements-app-options-0000000001）";
 
 /** 部品が本文の先頭から作る名前（20 文字で切る） */
 const bodyHead = (body) => ([...body].length > 20 ? `${[...body].slice(0, 20).join("")}…` : body);

@@ -39,8 +39,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-02T02:57:02.349980+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: '判定フローチャート『モック要否』: 変わる部品だけ作る（コメントの一覧の行の場所の表示と、引用を切った表示）。場所の文字の大きさ・色・配置は依頼に記載が無く、作る人が決める余地がある'
+    updated_by: planner
+    updated_at: '2026-12-02T03:28:58.470491+00:00'
   - process: データ設計
     status: todo
   - process: インターフェース定義設計
