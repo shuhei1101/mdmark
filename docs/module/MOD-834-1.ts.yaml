@@ -16,14 +16,14 @@ data_models:
         type: string
         description: コメントの ID
       - name: docId
-        type: string
-        description: 文書の ID。同じ値のコメントを 1 つのまとまりにする
+        type: string | undefined
+        description: 文書の ID。同じ値のコメントを 1 つのまとまりにする。`undefined` のコメントは文書に紐付かないまとまりに並べる
       - name: docTitle
-        type: string
+        type: string | undefined
         description: まとまりの見出しに出す文書のタイトル
       - name: quote
-        type: string
-        description: 選んだ文字
+        type: string | undefined
+        description: 選んだ文字。`undefined` の行は引用を出さず、行の名前を本文の先頭 20 文字にする
       - name: body
         type: string
         description: コメントの本文
@@ -44,7 +44,7 @@ functions:
     summary: 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる
     args:
       - name: props
-        type: '{ comments: CommentListEntry[]; selected?: string[]; actions?: Array<{ key: string; label: string }>; editing?: { id: string; value: string }; emptyText?: string; id: string }'
+        type: '{ comments: CommentListEntry[]; selected?: string[]; actions?: Array<{ key: string; label: string }>; editing?: { id: string; value: string }; emptyText?: string; id: string; unanchoredTitle?: string; removed?: string[]; leadSlots?: boolean; bodySlots?: boolean; footerSlots?: boolean }'
         required: true
         description: 部品設計の引数
     returns:
@@ -52,8 +52,11 @@ functions:
       description: 部品設計の注記 HTML の構造の HTML。`comments` が空なら `p.mdmark-comment-list-empty` だけを持つ `div.mdmark-comment-list`
     process: |-
       1. `comments` が空なら `emptyText`（既定 `コメントはありません。`）だけを返却する
-      2. バーに「すべて選択」（全て選んだら `checked`、一部なら `data-indeterminate`）・`{件数} 件選択中`・`actions` のボタン（選択が 0 件なら `disabled`）を並べる
-      3. `docId` ごとに最初に出た順でまとめ、見出しは最初に出たコメントの `docTitle` と件数
+      2. バーに「すべて選択」（全て選んだら `checked`、一部なら `data-indeterminate`）・`{件数} 件選択中`・`actions` のボタン（選択が 0 件なら `disabled`）を並べる。件数と「すべて選択」は `removed` のコメントを除いた数で求め、`removed` のコメントは `selected` にあっても選んでいないものとして数える
+      3. `docId` ごとに最初に出た順でまとめ、見出しは最初に出たコメントの `docTitle` と件数。`docId` を持たないコメントは文書のまとまりより前の `div.mdmark-comment-list-doc.is-unanchored` に配列の順で並べ、`unanchoredTitle` があれば見出しにして `aria-label` にも入れ、無ければ見出しを出さずに `aria-label` を `その他のコメント` にする
+      3a. 行の名前（チェックボックス・箇所へ移るボタン・「元に戻す」の `aria-label`）は `quote`、`quote` が無ければ本文の先頭 20 文字（超えるときは末尾に `…`）。`quote` が無い行は引用の `span` を出さない
+      3b. `removed` のコメントは、部品設計の注記 HTML の元に戻す行（`li.is-removed` と `削除しました`・`data-restore` のボタン）だけを出し、以降の手順を飛ばす
+      3c. `leadSlots`・`bodySlots`・`footerSlots` のどれかが `true` の行は、チェックボックスの後ろを `div.mdmark-comment-list-row` にし、`true` のスロットの空の `div`（`data-id` にコメントの `id`）だけを配置する。`bodySlots` の行は箇所へ移るボタンに本文を入れず、修正中の行は `div.mdmark-comment-list-body` を配置しない
       4. コメントごとにチェックボックス・箇所へ移るボタン・修正と削除のアイコンのボタン（`iconSvg` の `pencil`・`trash-2`。配布物にまとめていなければ `ICONS` に加える）を並べ、`selected` に含むコメントの `li` に `is-selected` を付ける。`editing` のコメントは本文・作成日時・ボタンを `textarea` と「キャンセル」「保存」に置き換える
       5. 文字は全てエスケープする
     unit_tests:
@@ -81,6 +84,24 @@ functions:
         condition: '`comments` が空で `emptyText` を省く'
         mock: なし
         expected: 文字が `コメントはありません。` だけで、バーとチェックボックスが無い
+      - name: test_render_comment_list_when_unanchored
+        case: 正常
+        summary: 文書に紐付かないコメントを先頭のまとまりに並べ、引用の無い行の名前を本文の先頭にする
+        condition: 部品設計の状態 Unanchored・UnanchoredTitled・UnanchoredLong の引数
+        mock: なし
+        expected: Unanchored は最初の `div.mdmark-comment-list-doc` が `is-unanchored`・`aria-label="その他のコメント"` で `h3` を持たず、`span.mdmark-comment-quote` が無い。UnanchoredTitled は `h3` に `unanchoredTitle` と件数を持つ。UnanchoredLong のチェックボックスの `aria-label` が本文の先頭 20 文字と `… のコメントを選ぶ`
+      - name: test_render_comment_list_when_removed
+        case: 正常
+        summary: 元に戻す行を描き、選択の件数から除く
+        condition: 部品設計の状態 Removed の引数
+        mock: なし
+        expected: '`removed` の `li` が `is-removed` で `削除しました` と `data-restore` のボタンだけを持ち、チェックボックス・修正と削除のボタンが無い。バーの件数と「すべて選択」の状態が `removed` を除いた数になる'
+      - name: test_render_comment_list_when_slots
+        case: 正常
+        summary: 指定したスロットの空の div だけを配置する
+        condition: 部品設計の状態 RowSlots・RowSlotsRemoved の引数と、`footerSlots` だけを `true` にした引数
+        mock: なし
+        expected: RowSlots は各行が `div.mdmark-comment-list-lead`・`-body`・`-footer` を 1 つずつ持ち（`data-id` はその行の `id`）、箇所へ移るボタンに `span.mdmark-comment-body` が無い。RowSlotsRemoved の元に戻す行はスロットの div を持たない。`footerSlots` だけのときは `-footer` だけを持ち、本文は箇所へ移るボタンの中にある
     callees:
       - MOD-472-180#functions[iconSvg]
     refs:

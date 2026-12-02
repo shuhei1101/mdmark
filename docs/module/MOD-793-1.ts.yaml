@@ -48,6 +48,9 @@ data_models:
       - name: addInput
         type: boolean | undefined
         description: '`false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない。省くと `true`'
+      - name: editCaret
+        type: MdmarkTableEditCaret | undefined
+        description: その列で編集を始めたときの入力位置。要素の `editCaret` より優先する。省くと要素の `editCaret` に従う
     refs:
       - DATA-793-1#
       - IF-793-1#
@@ -109,9 +112,17 @@ data_models:
       - name: validateKey
         type: MdmarkTableValidateKey | undefined
         description: 入力した行のキーの検査
+      - name: emptyKeyMessage
+        type: string | undefined
+        description: 行のキーが空のときに `EMPTY_ROW_KEY_MESSAGE` の代わりに出す文言
+      - name: duplicateKeyMessage
+        type: string | undefined
+        description: 行のキーが `rows` にあるときに部品の文言の代わりに出す文言。`{key}` を入力したキーに置き換える
     refs:
       - IF-793-1#request[features.add.keyTitle]
       - IF-793-1#request[features.add.validateKey]
+      - IF-793-1#request[features.add.emptyKeyMessage]
+      - IF-793-1#request[features.add.duplicateKeyMessage]
   - name: MdmarkTableState
     title: 表の状態
     container: src/table/mdmark-table.logic.ts
@@ -162,17 +173,18 @@ functions:
     summary: '`columns`・`rows`・`features` を確認し、最初に見つけた誤りを返却する。誤りが無ければ `undefined`'
     args:
       - name: spec
-        type: '{ columns: unknown; rows: unknown; features: unknown; state: unknown }'
+        type: '{ columns: unknown; rows: unknown; features: unknown; state: unknown; editCaret: unknown }'
         required: true
         description: 要素に代入された値（`features` は未指定なら `undefined`）
     returns:
       type: TableSpecIssue | undefined
       description: 最初に見つけた誤り
     process: |-
-      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`render` は関数。先頭の列は `hidden` を `true` にしない。`hideMaxWidth` は 1 以上の整数（`Number.isInteger`）で先頭の列には指定しない、`sortable` は真偽値、`verticalAlign` は `top`・`middle`、`addInput` は真偽値
+      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`render` は関数。先頭の列は `hidden` を `true` にしない。`hideMaxWidth` は 1 以上の整数（`Number.isInteger`）で先頭の列には指定しない、`sortable` は真偽値、`verticalAlign` は `top`・`middle`、`addInput` は真偽値、`editCaret` は `select`・`pointer`
       2. `rows` が配列。要素はオブジェクトで、`key` は文字列で行のデータの中で重ならず、`values` はオブジェクトで値は文字列・有限の数値・`null`・文字列の配列。`editable` は省くか真偽値、`className` は省くか文字列、`cellClassNames` は省くか値が文字列のオブジェクト
-      3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数
+      3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数、`emptyKeyMessage`・`duplicateKeyMessage` は省くか空でない文字列
       3-2. `state` は `checkTableState` で確認する
+      3-3. `editCaret` は省くか `select`・`pointer`
       4. 合わない最初の指定の名前を `columns[1].title` の形式で `path` に入れ、内容と修正方法を `reason` に入れる
     unit_tests:
       - name: test_check_table_spec
@@ -253,6 +265,12 @@ functions:
         condition: '`columns[1].addInput` が `"no"`'
         mock: なし
         expected: '`path` が `columns[1].addInput` の誤りを 1 つ返却する'
+      - name: test_check_table_spec_when_edit_caret
+        case: 正常
+        summary: 入力位置とキーの文言の指定を受け付け、誤った値を誤りにする
+        condition: '`editCaret: "pointer"`・`columns[1].editCaret: "select"`・`features.add` に 2 つの文言を持つ指定と、`editCaret: "caret"`・`columns[1].editCaret: 1`・`features.add.duplicateKeyMessage: ""` の 3 通り'
+        mock: なし
+        expected: 正しい指定は `undefined`。誤りは `path` が `editCaret`・`columns[1].editCaret`・`features.add.duplicateKeyMessage`
     refs:
       - IF-793-1#exceptions
   - name: toTableOptions
@@ -429,15 +447,15 @@ functions:
     summary: 空のキー・`rows` にあるキー・`validateKey` の順に検査し、誤りの文言か `null` を返却する
     args:
       - name: options
-        type: '{ key: string; values: Record<string, string>; rows: MdmarkTableRow[]; validateKey?: MdmarkTableValidateKey }'
+        type: '{ key: string; values: Record<string, string>; rows: MdmarkTableRow[]; validateKey?: MdmarkTableValidateKey; emptyKeyMessage?: string; duplicateKeyMessage?: string }'
         required: true
         description: 入力した行のキーと値・今の行のデータ・利用側の検査
     returns:
       type: string | null
       description: 誤りの文言
     process: |-
-      1. `key` が空の文字なら `EMPTY_ROW_KEY_MESSAGE` を返却する
-      2. `rows` に同じ `key` があれば `行のキー {key} は既にあるため追加できませんでした。別のキーを入力してください。`（`{key}` は入力した文字のまま）を返却する
+      1. `key` が空の文字なら `emptyKeyMessage`、無ければ `EMPTY_ROW_KEY_MESSAGE` を返却する
+      2. `rows` に同じ `key` があれば `duplicateKeyMessage`（無ければ `行のキー {key} は既にあるため追加できませんでした。別のキーを入力してください。`）の `{key}` を全て入力した文字のまま置き換えて返却する（`replaceAll` の置換には関数を指定し、キーの `$` を置換の記号として解釈しない）
       3. `validateKey` があれば呼び、返却した文字列か `null` を返却する。例外はそのまま投げる（呼ぶ側が確定せずに `console.error` に出す）
     unit_tests:
       - name: test_check_new_row_key
@@ -452,6 +470,12 @@ functions:
         condition: '`key` が `""`・`T-3`・`X-1`'
         mock: なし
         expected: '`行のキーが空のため追加できませんでした。行のキーを入力してください。`・`行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。`・`T- で始めてください。`'
+      - name: test_check_new_row_key_when_messages_given
+        case: 正常
+        summary: 指定した文言を部品の文言の代わりに返却し、{key} を入力したキーにする
+        condition: '`emptyKeyMessage: "ID を入力してください"`・`duplicateKeyMessage: "{key} はすでにあります（{key}）"` で、`key` が `""`・`T-3`・`$&`（`rows` に `T-3`・`$&` を持つ）'
+        mock: なし
+        expected: '`ID を入力してください`・`T-3 はすでにあります（T-3）`・`$& はすでにあります（$&）`'
     refs:
       - IF-793-1#constraints[行のキーの入力]
   - name: cellHtml
@@ -515,4 +539,20 @@ notes:
     | `checkNewRowKey`・`EMPTY_ROW_KEY_MESSAGE` | 行のキー・重なる・検査 | `checkTableSpec` の `rows[].key` の重なりの確認 | 別に新規作成する。`checkTableSpec` は指定の誤りを通知ブロックにする確認で、利用者の入力へ画面の文言を返却する検査と意味が違う |
     | `MdmarkTableColumn` の `hideMaxWidth`・`sortable`・`verticalAlign` | 隠す・hide・幅・並べ替え・sort・縦・align | `hidden`・表の部品の `noSort` | `sortable` は既存の `noSort` を使用する（`toTableOptions` で加える）。`hideMaxWidth`・`verticalAlign` は別に新規作成する。判定の理由は部品設計『表』の `notes` の「再利用と新規作成の判定」と同じ |
     | `MdmarkTableColumn` の `addInput` | 入力行・追加・入力欄・add・input | `editable`・`hidden` | 別に新規作成する。`editable` は本文のセルの編集、`hidden` は表の列の表示で、行の追加の入力行だけから列を除く意味を持たない |
+    | `MdmarkTableEditCaret`・`MdmarkTableColumn` の `editCaret` | 入力位置・caret・select・selection | `renderCellEditor`（`table.part.ts`）・`attachTableRows` の `input.select()` | 別に新規作成する。既存は入力欄の HTML と全てを選ぶ処理だけで、入力位置を切り替える指定を持たない |
+    | `MdmarkTableAddFeature` の `emptyKeyMessage`・`duplicateKeyMessage` | 文言・message・キー・誤り | `EMPTY_ROW_KEY_MESSAGE`・`validateKey` | 既存を広げる。`checkNewRowKey` の検査の順は変えず、返却する文言だけを指定で差し替える。`validateKey` は空・重なるキーの後に呼ぶため、代わりにならない |
     | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |
+enums:
+  - name: MdmarkTableEditCaret
+    title: 編集を始めるときの入力位置
+    container: src/table/mdmark-table.logic.ts
+    usecase: 表をカスタム要素で描く
+    role: 公開の型
+    summary: 要素の `editCaret` と `columns[].editCaret` の値。`dist/index.d.ts` から公開する
+    values:
+      - value: select
+        title: 全て選ぶ
+        description: 値を全て選ぶ（既定）
+      - value: pointer
+        title: 押した位置
+        description: セルを押した位置の文字の間。余白を押したときとキーで始めたときは末尾

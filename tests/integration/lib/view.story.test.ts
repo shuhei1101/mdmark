@@ -316,3 +316,130 @@ test("test_table_selected", async () => {
   );
   expect(selected).not.toBe(other);
 });
+
+/** 項目の無い列の空の枠の文言（列の並びの順。空の枠の無い列は `null`） */
+function emptyTexts(page: Page): Promise<Array<string | null>> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".mdmark-view-column")].map((column) => {
+      const empty = column.querySelector(".mdmark-view-column-empty");
+      return empty ? (empty.textContent?.trim() ?? "") : null;
+    }),
+  );
+}
+
+// order と保留の列の空の文言を指定したボードで開く（OrderedWithEmpty）
+test("test_ordered_with_empty", async () => {
+  // 準備・実行
+  const page = await open("ordered-with-empty");
+  // 検証
+  await expect(columnNames(page)).resolves.toEqual([
+    "未着手",
+    "進行中",
+    "保留",
+    "完了",
+  ]);
+  const counts = await columnCounts(page);
+  expect(counts.map((count) => count.trim())).toEqual(["2", "1", "0", "0"]);
+  await expect(emptyTexts(page)).resolves.toEqual([
+    null,
+    null,
+    "保留中の項目はありません",
+    "",
+  ]);
+  const borders = await page
+    .locator(".mdmark-view-column-empty")
+    .evaluateAll((empties) =>
+      empties.map((empty) => getComputedStyle(empty).borderTopStyle),
+    );
+  expect(borders).toEqual(["dashed", "dashed"]);
+});
+
+// order に無い値の項目を持つボードで開く（OrderedWithExtra）
+test("test_ordered_with_extra", async () => {
+  // 準備・実行
+  const page = await open("ordered-with-extra");
+  // 検証
+  await expect(columnNames(page)).resolves.toEqual([
+    "未着手",
+    "進行中",
+    "中止",
+  ]);
+});
+
+// 切り替えと絞り込みのボタンを持たない表形式で開く（NoControls）
+test("test_no_controls", async () => {
+  // 準備・実行
+  const page = await open("no-controls");
+  // 検証
+  await expect(page.locator(".mdmark-view-switch").count()).resolves.toBe(0);
+  await expect(
+    page
+      .locator("#storybook-root .mdmark-filter, .mdmark-filter-button")
+      .count(),
+  ).resolves.toBe(0);
+  await expect(visibleRows(page)).resolves.toBe(3);
+  await expect(hiddenView(page)).resolves.toEqual([
+    expect.stringContaining("mdmark-view-board"),
+  ]);
+});
+
+/** 狭い幅の画面 */
+const NARROW_VIEW = { width: 390, height: 844 };
+
+// stacked のボードを幅 390px で開く（Stacked）
+test("test_stacked", async () => {
+  // 準備・実行
+  const page = await holder.openStory("parts-view--stacked", NARROW_VIEW);
+  // 検証
+  await expect(pageOverflows(page)).resolves.toBe(false);
+  const layout = await page.evaluate(() => {
+    const board = document.querySelector<HTMLElement>(".mdmark-view-board");
+    const boardBox = board?.getBoundingClientRect();
+    const columns = [...document.querySelectorAll(".mdmark-view-column")].map(
+      (column) => column.getBoundingClientRect(),
+    );
+    return {
+      stacked: board?.classList.contains("is-stacked") ?? false,
+      overflows: board ? board.scrollWidth > board.clientWidth : true,
+      tops: columns.map((box) => box.top),
+      widths: columns.map((box) => Math.round(box.width)),
+      boardWidth: Math.round(boardBox?.width ?? 0),
+    };
+  });
+  expect(layout.stacked).toBe(true);
+  expect(layout.overflows).toBe(false);
+  expect(layout.tops).toHaveLength(4);
+  for (let index = 1; index < layout.tops.length; index += 1) {
+    expect(layout.tops[index]).toBeGreaterThan(layout.tops[index - 1] ?? 0);
+  }
+  for (const width of layout.widths) {
+    expect(width).toBeGreaterThanOrEqual(layout.boardWidth - 2);
+  }
+});
+
+// dragScroll の、幅からはみ出す 6 列のボードを幅 800px で開く（DragScroll）
+test("test_drag_scroll", async () => {
+  // 準備・実行
+  const page = await holder.openStory("parts-view--drag-scroll", {
+    width: 800,
+    height: 600,
+  });
+  // 検証
+  const state = await page.evaluate(() => {
+    const board = document.querySelector<HTMLElement>(".mdmark-view-board");
+    const cursor = (selector: string): string => {
+      const target = document.querySelector(selector);
+      return target ? getComputedStyle(target).cursor : "";
+    };
+    return {
+      overflows: board ? board.scrollWidth > board.clientWidth : false,
+      column: cursor(".mdmark-view-column"),
+      head: cursor(".mdmark-view-column-name"),
+      card: cursor(".mdmark-view-card"),
+    };
+  });
+  expect(state.overflows).toBe(true);
+  expect(state.column).toBe("grab");
+  expect(state.head).toBe("grab");
+  expect(state.card).not.toBe("grab");
+});

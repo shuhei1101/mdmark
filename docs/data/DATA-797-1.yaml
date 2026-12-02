@@ -53,6 +53,36 @@ fields:
     type: string
     description: 選択中の項目の `items[].key`。ボードのその項目のカードと、表形式のその行を選択中として出す。無いキーと省いたときは、選択中の項目を出さない
     example: T-3
+  - key: order
+    title: ボードの列の並び
+    type: array
+    description: ボードの列にする `group` の列の値を並べた配列。配列の順に列を並べ、項目が 0 件の値も列として出す。配列に無い値の項目は、配列の列の後ろに今の決め方（項目の出現順）で列を作る。省くと今の決め方だけで列を作り、0 件の列は出さない
+    example: '["未着手", "進行中", "完了"]'
+  - key: columnEmptyText
+    title: 0 件の列の文言
+    type: object
+    description: ボードの列の値をキーにした、項目が 0 件のときに列の中に出す文言の組。文字のまま出し、HTML として解釈しない。無い値の列は 0 件でも文言を出さない
+    example: '{"進行中": "この工程の項目はありません。"}'
+  - key: viewSwitch
+    title: ボード・表の切り替え
+    type: bool
+    description: '`false` のとき「ボード・表」の切り替えを出さず、`default` のビューだけを出す。省くと `true`'
+    example: 'false'
+  - key: filterDrawer
+    title: 絞り込みのドロワー
+    type: bool
+    description: '`false` のとき絞り込みのボタンとドロワーを出さない。省くと `true`'
+    example: 'false'
+  - key: stackMaxWidth
+    title: 縦に並べるしきい値
+    type: int
+    description: 要素の幅がこの値（px）以下のとき、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。幅がしきい値を超えると横の並びに戻す。1 以上の整数。省くとどの幅でも横に並べる
+    example: '767'
+  - key: dragScroll
+    title: 背景のドラッグで横にスクロール
+    type: bool
+    description: '`true` のとき、ボードの背景（カード・ボタンの外）をポインターでドラッグすると、ボードを横にスクロールする。ドラッグしたときは項目の押下のイベントを送信しない。省くと `false`'
+    example: 'true'
 lifecycle:
   - key: （全体）
     growth: ビューのカスタム要素 1 つに 1 件
@@ -73,6 +103,12 @@ usage:
       - filter
       - icons
       - selected
+      - order
+      - columnEmptyText
+      - viewSwitch
+      - filterDrawer
+      - stackMaxWidth
+      - dragScroll
 refs:
   - DATA-793-1#
 notes:

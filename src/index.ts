@@ -66,8 +66,10 @@ export type { MdmarkViewHandle, MdmarkViewOptions } from "./views/spec.ts";
 
 import type {
   MdmarkCommentDeleteDetail,
+  MdmarkCommentEditRequestDetail,
   MdmarkCommentListElement,
   MdmarkCommentLocateDetail,
+  MdmarkCommentRestoreDetail,
   MdmarkCommentsActionDetail,
   MdmarkCommentsSelectDetail,
 } from "./comments/mdmark-comment-list.element.ts";
@@ -102,10 +104,14 @@ import type {
 
 export type {
   MdmarkCommentDeleteDetail,
+  MdmarkCommentEditRequestDetail,
   MdmarkCommentListAction,
   MdmarkCommentListElement,
   MdmarkCommentListItem,
+  MdmarkCommentListRenderBody,
+  MdmarkCommentListRenderRow,
   MdmarkCommentLocateDetail,
+  MdmarkCommentRestoreDetail,
   MdmarkCommentsActionDetail,
   MdmarkCommentsSelectDetail,
 } from "./comments/mdmark-comment-list.element.ts";
@@ -133,6 +139,7 @@ export type {
 export type {
   MdmarkTableAddFeature,
   MdmarkTableColumn,
+  MdmarkTableEditCaret,
   MdmarkTableFeatures,
   MdmarkTableRow,
   MdmarkTableState,
@@ -172,6 +179,8 @@ declare global {
     "mdmark-comments-action": CustomEvent<MdmarkCommentsActionDetail>;
     "mdmark-comment-locate": CustomEvent<MdmarkCommentLocateDetail>;
     "mdmark-comment-delete": CustomEvent<MdmarkCommentDeleteDetail>;
+    "mdmark-comment-edit-request": CustomEvent<MdmarkCommentEditRequestDetail>;
+    "mdmark-comment-restore": CustomEvent<MdmarkCommentRestoreDetail>;
   }
 }
 

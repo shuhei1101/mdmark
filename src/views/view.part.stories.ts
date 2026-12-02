@@ -234,3 +234,98 @@ export const TableSelected: Story = {
     id: "story-view",
   },
 };
+
+export const OrderedWithEmpty: Story = {
+  name: "OrderedWithEmpty",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    group: "状態",
+    order: '["未着手","進行中","保留","完了"]',
+    columnEmptyText: '{"保留":"保留中の項目はありません"}',
+    id: "story-view",
+  },
+};
+
+export const OrderedWithExtra: Story = {
+  name: "OrderedWithExtra",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["下書きをまとめる","中止","高橋"],["コメントを保存する","未着手","鈴木"]]',
+    group: "状態",
+    order: '["未着手","進行中"]',
+    id: "story-view",
+  },
+};
+
+export const NoControls: Story = {
+  name: "NoControls",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    group: "状態",
+    filters: '[{"column":"担当","kind":"select"}]',
+    viewSwitch: "false",
+    filterDrawer: "false",
+    id: "story-view",
+    mode: "table",
+  },
+};
+
+export const Stacked: Story = {
+  name: "Stacked",
+  parameters: {
+    server: { id: "view" },
+    viewport: {
+      options: {
+        phone: {
+          name: "390x844",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"]]',
+    group: "状態",
+    order: '["未着手","進行中","保留","完了"]',
+    columnEmptyText: '{"保留":"保留中の項目はありません"}',
+    stacked: "true",
+    id: "story-view",
+  },
+};
+
+export const DragScroll: Story = {
+  name: "DragScroll",
+  parameters: {
+    server: { id: "view" },
+    viewport: {
+      options: {
+        wide: {
+          name: "800x600",
+          styles: { width: "800px", height: "600px" },
+          type: "desktop",
+        },
+      },
+    },
+  },
+  globals: { viewport: { value: "wide", isRotated: false } },
+  args: {
+    columns: '["タイトル","状態"]',
+    items:
+      '[["A","未着手"],["B","進行中"],["C","保留"],["D","レビュー"],["E","完了"],["F","中止"]]',
+    group: "状態",
+    dragScroll: "true",
+    id: "story-view",
+  },
+};

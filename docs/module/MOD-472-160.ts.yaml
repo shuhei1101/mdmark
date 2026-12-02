@@ -18,15 +18,15 @@ functions:
     scope: public
     args:
       - name: props
-        type: '{ columns: string[]; items: string[][]; group?: string; mode?: "board" | "table"; filters?: TableFilter[]; filterValues?: FilterValue[]; openFilter?: number; icons?: Record<string, string>; boardDisabled?: string; keys?: string[]; cardSlots?: boolean; selected?: string; id: string }'
+        type: '{ columns: string[]; items: string[][]; group?: string; mode?: "board" | "table"; filters?: TableFilter[]; filterValues?: FilterValue[]; openFilter?: number; icons?: Record<string, string>; boardDisabled?: string; keys?: string[]; cardSlots?: boolean; selected?: string; id: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean }'
         required: true
         description: 部品設計の引数
     returns:
       type: string
       description: '`<div class="mdmark-view">` で始まる HTML'
     process: |-
-      1. `group` があれば `renderViewSwitch` と `renderViewBoard` を、無ければどちらも配置しない
-      2. 列名と値をエスケープした表を `renderTable`（`kind: "data"`、`features` は `sort` と、`filters` があれば `filter`）で作り、`div.mdmark-view-table` に入れる
+      1. `group` があれば `renderViewSwitch` と `renderViewBoard`（`order`・`columnEmptyText`・`stacked`・`dragScroll` を指定する）を、無ければどちらも配置しない。`viewSwitch` が `false` のときは `renderViewSwitch` を配置しない
+      2. 列名と値をエスケープした表を `renderTable`（`kind: "data"`、`features` は `sort` と、`filters` があり `filterDrawer` が `false` でなければ `filter`。`filterDrawer` が `false` のときは `filters`・`filterValues`・`openFilter` を指定しない）で作り、`div.mdmark-view-table` に入れる
       3. `mode` で出さない方に `hidden` を付ける
       4. `keys` があれば、ボードの項目と表形式の行に `data-key` を付け、ボードの先頭の項目だけを `tabindex="0"`（ほかは `-1`）にする。表形式の `renderTable` には `rowKeys`（`keys`）・`pressable`・`columnKeys`（列名。描き直しで並べ替えと絞り込みを列のキーで保つため）を指定する
     unit_tests:
@@ -60,6 +60,12 @@ functions:
         condition: '`keys` は `T1`〜`T3`、`selected` は `X`'
         mock: なし
         expected: '`aria-current` を持つカードと `aria-selected` を持つ行が無い'
+      - name: test_render_view_when_no_controls
+        case: 正常
+        summary: viewSwitch と filterDrawer が false のときは切り替えと絞り込みを出さない
+        condition: 部品設計の状態 NoControls の引数（`filters` も持つ）
+        mock: なし
+        expected: '`div.mdmark-view-switch` が無く、表の絞り込みのボタンが無い。`mode` のビューだけが `hidden` でない'
     refs:
       - CMP-472-25#
   - name: renderViewSwitch
@@ -92,15 +98,17 @@ functions:
     scope: internal
     args:
       - name: props
-        type: '{ columns: string[]; items: string[][]; group: number; icons: Record<string, string>; hidden?: boolean; keys?: string[]; cardSlots?: boolean; selected?: string }'
+        type: '{ columns: string[]; items: string[][]; group: number; icons: Record<string, string>; hidden?: boolean; keys?: string[]; cardSlots?: boolean; selected?: string; order?: string[]; columnEmptyText?: Record<string, string>; stacked?: boolean; dragScroll?: boolean }'
         required: true
         description: 列名・値・分ける列の位置・上書きのアイコン
     returns:
       type: string
       description: '`div.mdmark-view-board` の HTML'
     process: |-
-      1. `group` の列の値を出た順に並べ、値ごとに列の見出し（`icons`・`DEFAULT_VALUE_ICONS`・`FALLBACK_VALUE_ICON` の順に参照したアイコン・値・`toLocaleString("ja-JP")` の数）と項目を配置する
+      1. `order` の値（重なる値は最初の位置の 1 つ）を配列の順に、続けて `order` に無い `group` の列の値を出た順に並べ、値ごとに列の見出し（`icons`・`DEFAULT_VALUE_ICONS`・`FALLBACK_VALUE_ICON` の順に参照したアイコン・値・`toLocaleString("ja-JP")` の数）と項目を配置する
       2. 項目は先頭の列の値をタイトルにし、`group` の列と空の値を除いた列を `dl` に並べる
+      3. 項目が 0 件の列（`order` にだけある値）は、件数 `0` の見出しと、部品設計の注記 HTML の破線の枠線を配置する。`columnEmptyText` にその値のキーがあれば、その中に `p.mdmark-view-column-empty` で文言をエスケープして入れる
+      4. `stacked` のときはボードに `is-stacked`、`dragScroll` のときは `data-drag-scroll` を付ける
     unit_tests:
       - name: test_render_view_board_icons
         case: 正常
@@ -120,6 +128,18 @@ functions:
         condition: '`keys` は `T1`〜`T3`、`cardSlots` は `true`'
         mock: なし
         expected: 各カードの `li` の子が `div.mdmark-view-card-body`（`data-key` を持ち中身が空）1 つだけで、`p.mdmark-view-card-title` と `dl` が無い。列の見出しと件数は `cardSlots` を省いたときと同じ
+      - name: test_render_view_board_when_ordered
+        case: 正常
+        summary: order の順に列を並べ、0 件の列と文言を出す
+        condition: 部品設計の状態 OrderedWithEmpty・OrderedWithExtra の引数と、`order` に同じ値を 2 回持つ引数
+        mock: なし
+        expected: OrderedWithEmpty は列が `order` の順で、0 件の列が件数 `0` と `p.mdmark-view-column-empty` を持ち、文言の無い 0 件の列は空の破線の枠線だけ。OrderedWithExtra は `order` に無い値の列が後ろに出現順で並ぶ。重なる値の列は 1 つだけ
+      - name: test_render_view_board_when_stacked_and_drag_scroll
+        case: 正常
+        summary: stacked と dragScroll をボードの属性にする
+        condition: '`stacked: true`・`dragScroll: true` と、どちらも省いた引数'
+        mock: なし
+        expected: 前者は `div.mdmark-view-board` が `is-stacked` と `data-drag-scroll` を持ち、後者はどちらも持たない
 lead: 'ビューの HTML とアイコンの形状を受け持ち、ビューが返却する HTML を変えるときに参照する。'
 tags:
   - name: topic:ビュー

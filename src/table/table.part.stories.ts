@@ -1341,3 +1341,67 @@ export const CellsTop: Story = {
     valignTop: "[0,1,2,3]",
   },
 };
+
+/** 利用側が `--mdmark-color-bg` を透明にした表の共通の引数 */
+const TRANSPARENT_PAGE_BG_ARGS = {
+  kind: "data",
+  features: '["sort","pin","filter","columns","reorder"]',
+  columns:
+    '["文書","行数","表","図","Chrome","Edge","Firefox","Safari","iOS Safari","Android Chrome"]',
+  rows: '[["導入の手順","128","8","0","18","17","23","16","15","16"]]',
+  overflow: true,
+  pinned: "[0]",
+  transparentBg: true,
+};
+
+export const TransparentPageBg: Story = {
+  name: "TransparentPageBg",
+  parameters: { server: { id: "table" } },
+  args: { ...TRANSPARENT_PAGE_BG_ARGS, openColumns: true },
+};
+
+/** 用語の下線（位置を持つ要素）にした単語の HTML */
+const termHtml = (word: string): string =>
+  `<span class="mdmark-term-wrap"><span class="mdmark-term" tabindex="0">${word}</span></span>`;
+
+export const PinnedOverTerms: Story = {
+  name: "PinnedOverTerms",
+  parameters: { server: { id: "table" } },
+  args: {
+    features: '["pin"]',
+    columns: '["文書","説明","表","図","Chrome","Edge","Firefox","Safari"]',
+    rows: JSON.stringify([
+      [
+        "導入の手順",
+        `${termHtml("マーカー")}と${termHtml("テーマ")}の説明`,
+        "8",
+        "0",
+        "18",
+        "17",
+        "23",
+        "16",
+      ],
+    ]),
+    overflow: true,
+    pinned: "[0]",
+    scrollLeft: 160,
+    frameWidth: "640px",
+    transparentBg: true,
+  },
+};
+
+export const TransparentPageBgMenu: Story = {
+  name: "TransparentPageBgMenu",
+  parameters: { server: { id: "table" } },
+  args: { ...TRANSPARENT_PAGE_BG_ARGS, openMenu: true },
+};
+
+export const TransparentPageBgFilter: Story = {
+  name: "TransparentPageBgFilter",
+  parameters: { server: { id: "table" } },
+  args: {
+    ...TRANSPARENT_PAGE_BG_ARGS,
+    filters: '[{"column":4,"kind":"select"}]',
+    openFilter: 4,
+  },
+};

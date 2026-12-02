@@ -936,6 +936,7 @@ table.features = { count: {}, add: {} };
 | `columns[].sortable` | `boolean` |  | `false` で並べ替えのボタンを出さず、その列で並べ替えない（既定は `true`） |
 | `columns[].verticalAlign` | `"top" \| "middle"` |  | 本文のセルの中身の縦の位置（既定は `middle`） |
 | `columns[].addInput` | `boolean` |  | `false` で行の追加の入力行にその列の欄を配置せず、`mdmark-row-add` の `values` にその列のキーを含めない（既定は `true`） |
+| `columns[].editCaret` | `"select" \| "pointer"` |  | その列で編集を始めたときの入力位置。`editCaret` より優先する |
 | `rows` | `MdmarkTableRow[]` | ✓ | 行のデータ |
 | `rows[].key` | `string` | ✓ | 行のキー。行のデータの中で重ならない |
 | `rows[].values` | `Record<string, string \| number \| null \| string[]>` | ✓ | 列のキーごとの値。文字列の配列はチップで並べる |
@@ -945,6 +946,9 @@ table.features = { count: {}, add: {} };
 | `features` | `MdmarkTableFeatures` |  | 表の機能。キーは `sort`・`pin`・`filter`・`resize`・`count`・`columns`・`reorder`・`add`。値は `{}` か `{ enabled: false }` |
 | `features.add.keyTitle` | `string` |  | 指定すると、`行追加` で行のキーと値の入力行を開く。行のキーの入力欄のラベルにする |
 | `features.add.validateKey` | `(key: string, values: Record<string, string>) => string \| null` |  | 入力した行のキーの検査。文字列を返却すると誤りとして出し、`null` で確定する |
+| `features.add.emptyKeyMessage` | `string` |  | 行のキーが空のときに部品の文言の代わりに出す文言 |
+| `features.add.duplicateKeyMessage` | `string` |  | 行のキーが `rows` にあるときに部品の文言の代わりに出す文言。`{key}` を全て入力したキーに置き換える |
+| `editCaret` | `"select" \| "pointer"` |  | 編集を始めたときの入力位置。`select`（既定）は値を全て選び、`pointer` は押した位置の文字の間に配置する |
 | `state` | `MdmarkTableState` |  | 表の状態（`sort`・`filters`・`pinned`・`hidden`・`order`・`widths`）。代入するとその状態で描き直し、読み取ると今の状態を全てのキーで返却する |
 
 <!-- /table -->
@@ -1002,14 +1006,26 @@ map.options = { title: "全体の構成" };
 | `<mdmark-view>` | `icons` | `Record<string, string>` |  | `mountView` の `opts.icons` と同じ |
 | `<mdmark-view>` | `renderCard` | `(item: MdmarkViewItem) => Node \| string` |  | ボードのカードの中身の描き方 |
 | `<mdmark-view>` | `selected` | `string` |  | 選択中の項目の `items[].key` |
+| `<mdmark-view>` | `order` | `string[]` |  | ボードの列にする `group` の列の値の並び。0 件の値も列として出し、配列に無い値は後ろに出現順で並べる |
+| `<mdmark-view>` | `columnEmptyText` | `Record<string, string>` |  | ボードの列の値をキーにした、0 件の列に出す文言 |
+| `<mdmark-view>` | `viewSwitch` | `boolean` |  | `false` で「ボード・表」の切り替えを出さない。既定は `true` |
+| `<mdmark-view>` | `filterDrawer` | `boolean` |  | `false` で絞り込みのボタンとドロワーを出さない。既定は `true` |
+| `<mdmark-view>` | `stackMaxWidth` | `number` |  | 要素の幅がこの値（px）以下のとき、ボードの列を縦に並べる。1 以上の整数 |
+| `<mdmark-view>` | `dragScroll` | `boolean` |  | `true` でボードの背景のドラッグで横にスクロールする。既定は `false` |
 | `<mdmark-comments>` | `comments` | `MdmarkComment[]` | ✓ | 付いたコメント。`id` は重ならない |
 | `<mdmark-comments>` | `editable` | `boolean` |  | 吹き出しに「編集」を出す。既定は `false` |
 | `<mdmark-comments>` | `removable` | `boolean` |  | 吹き出しに「削除」を出す。既定は `false` |
 | `<mdmark-comments>` | `externalForm` | `boolean` |  | コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。既定は `false` |
-| `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない |
+| `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない。`docId`・`quote` は任意で、`docId` を持つコメントは `docTitle` が必須 |
 | `<mdmark-comment-list>` | `selected` | `string[]` |  | 選択中のコメントの `id`。読み取ると今の選択を返却する |
 | `<mdmark-comment-list>` | `actions` | `MdmarkCommentListAction[]` |  | 選んだコメントへの操作。`key`（重ならない）と `label` を持つ |
 | `<mdmark-comment-list>` | `emptyText` | `string` |  | コメントが 0 件のときの文言。既定は `コメントはありません。` |
+| `<mdmark-comment-list>` | `unanchoredTitle` | `string` |  | 文書に紐付かないまとまりの見出し。省くと見出しを出さない |
+| `<mdmark-comment-list>` | `renderRowLead` | `(comment: MdmarkCommentListItem) => Node \| string \| null` |  | 行の頭に差し込む中身 |
+| `<mdmark-comment-list>` | `renderRowFooter` | `(comment: MdmarkCommentListItem) => Node \| string \| null` |  | 行の本文の下に差し込む中身 |
+| `<mdmark-comment-list>` | `renderBody` | `(comment: MdmarkCommentListItem) => Node \| string` |  | 行の本文の代わりに描く中身 |
+| `<mdmark-comment-list>` | `externalForm` | `boolean` |  | 修正のボタンで入力欄を開かず、`mdmark-comment-edit-request` を送信する。既定は `false` |
+| `<mdmark-comment-list>` | `removed` | `string[]` |  | 元に戻す行として描くコメントの `id` |
 | `<mdmark-graph>` | `definition` | `object` | ✓ | `chart` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-param-graph>` | `definition` | `object` | ✓ | `param` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-map>` | `source` | `string` | ✓ | Mermaid。map の範囲で描ける種類 |
@@ -1036,6 +1052,8 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comment-list>` | `mdmark-comment-locate` | `{ id }` | コメントの中身を押した |
 | `<mdmark-comment-list>` | `mdmark-comment-edit` | `{ id, body }` | 本文の修正を保存した。`cancelable` で、`preventDefault()` すると修正前の本文に戻す |
 | `<mdmark-comment-list>` | `mdmark-comment-delete` | `{ id }` | 削除を押した |
+| `<mdmark-comment-list>` | `mdmark-comment-edit-request` | `{ id }` | `externalForm` の要素で修正を押した |
+| `<mdmark-comment-list>` | `mdmark-comment-restore` | `{ id }` | 元に戻す行の「元に戻す」を押した |
 | `<mdmark-param-graph>` | `mdmark-param-change` | `{ key, value }` | スライダーの値を変えた |
 | `<mdmark-map>` | `mdmark-node-click` | `{ id }` | ノードを押した |
 
@@ -1216,7 +1234,7 @@ mdmark.mount(document.querySelector("#doc"), { markdown });
 | 変数 | 明るい配色 | ダークの配色 | 使用する場所 |
 | --- | --- | --- | --- |
 | `--mdmark-color-bg` | `#ffffff` | `#131316` | 描く先の要素とまとめた HTML の背景 |
-| `--mdmark-color-bg-opaque` | `var(--mdmark-color-bg)` | `var(--mdmark-color-bg)` | ツールチップ・メニュー・全画面の図などの浮く部品、表の本文の行・留める見出し・選んだタブの背景、注意書き・図・バッジで色を混ぜる先の色、「コメントを保存」のボタンの文字。`--mdmark-color-bg` を透明にするときは、周りの面の色を指定する |
+| `--mdmark-color-bg-opaque` | `#ffffff` | `#131316` | ツールチップ・メニュー・全画面の図などの浮く部品、表の本文の行・留める見出し・選んだタブの背景、注意書き・図・バッジで色を混ぜる先の色、「コメントを保存」のボタンの文字。`--mdmark-color-bg` を透明にするときは、周りの面の色を指定する |
 | `--mdmark-color-text` | `#18181b` | `#ededef` | 本文の文字と、コメントの入力欄の「コメントを保存」のボタンの背景と線 |
 | `--mdmark-color-heading` | `#18181b` | `#ededef` | 見出しの文字 |
 | `--mdmark-color-muted` | `#52525b` | `#b4b4bc` | 引用・読み込み中のブロックの文字 |

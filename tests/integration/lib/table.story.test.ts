@@ -2804,3 +2804,112 @@ test("test_cells_top", async () => {
       .evaluate((el) => el.classList.contains("mdmark-cell-top")),
   ).resolves.toBe(false);
 });
+
+/** 要素ごとに、自身から祖先へたどって最初に背景を塗る要素の背景（色と画像）。透明な要素は後ろの塗りを見せるため、見えている塗りを返却する */
+function paintedBackgrounds(
+  page: Page,
+  selector: string,
+): Promise<Array<{ color: string; image: string }>> {
+  return page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      for (
+        let node: Element | null = element;
+        node;
+        node = node.parentElement
+      ) {
+        const style = getComputedStyle(node);
+        const transparent =
+          style.backgroundColor === "transparent" ||
+          /rgba\([^)]*,\s*0\)$/.test(style.backgroundColor);
+        if (!transparent || style.backgroundImage !== "none") {
+          return { color: style.backgroundColor, image: style.backgroundImage };
+        }
+      }
+      return { color: "transparent", image: "none" };
+    }),
+  );
+}
+
+/** 本文の行のセル・ピン止めした列・開いた浮く部品に見えている塗りが、縞模様でない不透明な色か */
+async function expectOpaque(page: Page, floating: string): Promise<void> {
+  for (const selector of [
+    "#storybook-root tbody td",
+    "#storybook-root tbody .is-pinned-col",
+    floating,
+  ]) {
+    const painted = await paintedBackgrounds(page, selector);
+    expect(painted.length, selector).toBeGreaterThan(0);
+    for (const paint of painted) {
+      expect(paint, selector).toEqual({
+        color: expect.stringMatching(/^rgb\(/),
+        image: "none",
+      });
+    }
+  }
+}
+
+// --mdmark-color-bg を透明にした表でテーブル設定を開く（TransparentPageBg）
+test("test_transparent_page_bg", async () => {
+  // 準備・実行
+  const page = await open("transparent-page-bg");
+  // 検証
+  await expectOpaque(page, ".mdmark-table-settings:not([hidden])");
+});
+
+// --mdmark-color-bg を透明にした表で表のメニューを開く（TransparentPageBgMenu）
+test("test_transparent_page_bg_menu", async () => {
+  // 準備・実行
+  const page = await open("transparent-page-bg-menu");
+  // 検証
+  await expectOpaque(page, ".mdmark-table-menu-panel:not([hidden])");
+});
+
+// --mdmark-color-bg を透明にした表で絞り込みのドロワーを開く（TransparentPageBgFilter）
+test("test_transparent_page_bg_filter", async () => {
+  // 準備・実行
+  const page = await open("transparent-page-bg-filter");
+  // 検証
+  await expectOpaque(page, ".mdmark-filter-drawer:not([hidden])");
+});
+
+// ピン止めした列を持つ表を横にスクロールし、用語の下線をピン止めした列の後ろへ回す（PinnedOverTerms）
+test("test_pinned_over_terms", async () => {
+  // 準備・実行
+  const page = await open("pinned-over-terms");
+  await page.waitForFunction(
+    () => (document.querySelector(".mdmark-table-scroll")?.scrollLeft ?? 0) > 0,
+  );
+  // 検証: ピン止めした列の範囲の点は、全てピン止めした列のセルの中を指す
+  const result = await page.evaluate(() => {
+    const pinned = document.querySelector<HTMLElement>(
+      "#storybook-root tbody .is-pinned-col",
+    );
+    const terms = [...document.querySelectorAll(".mdmark-term-wrap")];
+    if (!pinned) {
+      return { terms: terms.length, behind: false, covered: [] as boolean[] };
+    }
+    const box = pinned.getBoundingClientRect();
+    const behind = terms.some(
+      (term) => term.getBoundingClientRect().left < box.right,
+    );
+    const covered: boolean[] = [];
+    for (const ratio of [0.1, 0.5, 0.9]) {
+      for (const yRatio of [0.3, 0.9]) {
+        const hit = document.elementFromPoint(
+          box.left + box.width * ratio,
+          box.top + box.height * yRatio,
+        );
+        covered.push(hit !== null && pinned.contains(hit));
+      }
+    }
+    return { terms: terms.length, behind, covered };
+  });
+  expect(result.terms).toBeGreaterThan(0);
+  expect(result.behind).toBe(true);
+  expect(result.covered.every(Boolean)).toBe(true);
+  await expect(
+    paintedBackgrounds(page, "#storybook-root tbody .is-pinned-col"),
+  ).resolves.toEqual([
+    { color: expect.stringMatching(/^rgb\(/), image: "none" },
+  ]);
+});

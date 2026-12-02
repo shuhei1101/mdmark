@@ -620,3 +620,101 @@ test("test_focus_row", async () => {
   expect(focused).toBe(element.querySelector('tr[data-key="T-4"]'));
   expect(document.activeElement).toBe(focused);
 });
+
+/** セルの文字の `offset` 文字目の前を座標つきで押す */
+function clickBefore(cell: HTMLElement, offset: number): void {
+  const node = [...cell.childNodes].find(
+    (child) => child.nodeType === Node.TEXT_NODE,
+  );
+  if (!node) {
+    throw new Error("文字がありません");
+  }
+  const range = document.createRange();
+  range.setStart(node, offset);
+  range.setEnd(node, offset + 1);
+  const rect = range.getBoundingClientRect();
+  cell.dispatchEvent(
+    new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      clientX: rect.left + 1,
+      clientY: rect.top + rect.height / 2,
+    }),
+  );
+}
+
+// 列の editCaret を要素の editCaret より優先する（正常系）
+test("test_render_now_when_edit_caret", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable() as TableElement & { editCaret?: unknown };
+  element.editCaret = "select";
+  element.columns = columns().map((column) =>
+    column.key === "owner"
+      ? { ...column, editCaret: "pointer" }
+      : column.key === "updated"
+        ? { ...column, editable: true }
+        : column,
+  );
+  element.rows = rows().map((row) =>
+    row.key === "R2"
+      ? { ...row, values: { ...row.values, owner: "鈴木太郎" } }
+      : row,
+  );
+  await flush();
+  const cellOf = (key: string, column: number) => {
+    const row = bodyRows(element).find((tr) => tr.dataset.key === key);
+    const cell = row?.children[column];
+    if (!(cell instanceof HTMLElement)) {
+      throw new Error("セルがありません");
+    }
+    return cell;
+  };
+  // 実行
+  clickBefore(cellOf("R2", 2), 2);
+  const owner = cellOf("R2", 2).querySelector("input");
+  const ownerSelection = [owner?.selectionStart, owner?.selectionEnd];
+  owner?.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  clickBefore(cellOf("R2", 3), 2);
+  const updated = cellOf("R2", 3).querySelector("input");
+  // 検証
+  expect(ownerSelection).toEqual([2, 2]);
+  expect([updated?.selectionStart, updated?.selectionEnd]).toEqual([
+    0,
+    "2026-11-22".length,
+  ]);
+});
+
+// features.add の文言を行のキーの誤りに出す（正常系）
+test("test_render_now_when_key_messages_given", async () => {
+  // 準備
+  await loadElement();
+  const element = createTable();
+  element.columns = columns();
+  element.rows = rows();
+  element.features = {
+    add: {
+      keyTitle: "ID",
+      emptyKeyMessage: "ID を入力してください",
+      duplicateKeyMessage: "{key} はすでにあります",
+    },
+  };
+  await flush();
+  const details: unknown[] = [];
+  element.addEventListener("mdmark-row-add", (event) => {
+    details.push((event as CustomEvent).detail);
+  });
+  // 実行
+  submitKey(element, "");
+  const empty = addError(element);
+  submitKey(element, "R1");
+  const duplicated = addError(element);
+  // 検証
+  expect([empty, duplicated]).toEqual([
+    "ID を入力してください",
+    "R1 はすでにあります",
+  ]);
+  expect(details).toHaveLength(0);
+});

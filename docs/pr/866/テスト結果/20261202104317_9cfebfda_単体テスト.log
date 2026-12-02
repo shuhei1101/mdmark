@@ -1,0 +1,15 @@
+# npm run test:unit
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-custom-elements-app-options-and-opaque-floating-parts
+
+
+ Test Files  350 passed (350)
+      Tests  3115 passed (3115)
+   Start at  10:43:18
+   Duration  28.19s (worker 84%, tests 11%, import 5%, transform 1%)
+
+test rc=0

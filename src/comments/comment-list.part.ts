@@ -5,12 +5,12 @@ import { iconSvg } from "../shared/icons.part.ts";
 export type CommentListEntry = {
   /** コメントの ID */
   id: string;
-  /** 文書の ID。同じ値のコメントを 1 つのまとまりにする */
-  docId: string;
+  /** 文書の ID。同じ値のコメントを 1 つのまとまりにする（無いコメントは文書に紐付かないまとまりに並べる） */
+  docId?: string | undefined;
   /** まとまりの見出しに出す文書のタイトル */
-  docTitle: string;
-  /** 選んだ文字 */
-  quote: string;
+  docTitle?: string | undefined;
+  /** 選んだ文字（無いコメントは引用を出さない） */
+  quote?: string | undefined;
   /** コメントの本文 */
   body: string;
   /** ISO 8601 の作成日時（`time` の `datetime`） */
@@ -33,23 +33,97 @@ const itemActions = (entry: CommentListEntry): string => {
   return `<div class="mdmark-comment-list-item-actions">${button("edit", "修正", "pencil")}${button("delete", "削除", "trash-2")}</div>`;
 };
 
+/** 文書に紐付かないまとまりの見出しを持たないときの名前 */
+const UNANCHORED_LABEL = "その他のコメント";
+
+/** 引用の無い行の名前に使う本文の文字数 */
+const LABEL_LENGTH = 20;
+
+/** 行の名前（`quote`、無ければ本文の先頭 20 文字） */
+const nameOf = (entry: CommentListEntry): string => {
+  if (entry.quote !== undefined) {
+    return entry.quote;
+  }
+  const chars = [...entry.body];
+  return chars.length > LABEL_LENGTH
+    ? `${chars.slice(0, LABEL_LENGTH).join("")}…`
+    : entry.body;
+};
+
+/** 引用の `span`（`quote` が無ければ空） */
+const quoteHtml = (entry: CommentListEntry): string =>
+  entry.quote === undefined
+    ? ""
+    : `<span class="mdmark-comment-quote">${escapeHtml(entry.quote)}</span>`;
+
+/** 行に配置するスロット */
+type Slots = { lead: boolean; body: boolean; footer: boolean };
+
 /** 修正中のコメントの入力欄と「キャンセル」「保存」 */
 const editor = (entry: CommentListEntry, value: string): string =>
-  `<div class="mdmark-comment-list-editor"><span class="mdmark-comment-quote">${escapeHtml(entry.quote)}</span><textarea class="mdmark-comment-list-textarea" data-id="${escapeHtml(entry.id)}" aria-label="本文を修正する">${escapeHtml(value)}</textarea><div class="mdmark-comment-list-editor-actions"><button type="button" class="mdmark-comment-list-cancel" data-item-action="cancel" data-id="${escapeHtml(entry.id)}">キャンセル</button><button type="button" class="mdmark-comment-list-save" data-item-action="save" data-id="${escapeHtml(entry.id)}">保存</button></div></div>`;
+  `<div class="mdmark-comment-list-editor">${quoteHtml(entry)}<textarea class="mdmark-comment-list-textarea" data-id="${escapeHtml(entry.id)}" aria-label="本文を修正する">${escapeHtml(value)}</textarea><div class="mdmark-comment-list-editor-actions"><button type="button" class="mdmark-comment-list-cancel" data-item-action="cancel" data-id="${escapeHtml(entry.id)}">キャンセル</button><button type="button" class="mdmark-comment-list-save" data-item-action="save" data-id="${escapeHtml(entry.id)}">保存</button></div></div>`;
+
+/** 元に戻す行の `li` */
+const removedItem = (entry: CommentListEntry): string => {
+  const id = escapeHtml(entry.id);
+  return `<li class="mdmark-comment-list-item is-removed" data-id="${id}"><p class="mdmark-comment-list-removed">削除しました<button type="button" data-restore="${id}" aria-label="${escapeHtml(nameOf(entry))} のコメントを元に戻す">元に戻す</button></p></li>`;
+};
+
+/** スロットの空の `div` */
+const slot = (name: "lead" | "body" | "footer", id: string): string =>
+  `<div class="mdmark-comment-list-${name}" data-id="${id}"></div>`;
+
+/** `show` のときだけスロットの空の `div` */
+const slotIf = (
+  show: boolean,
+  name: "lead" | "body" | "footer",
+  id: string,
+): string => (show ? slot(name, id) : "");
+
+/** 箇所へ移るボタン（本文のスロットを配置するときは本文を入れない） */
+const mainButton = (entry: CommentListEntry, withBody: boolean): string => {
+  const id = escapeHtml(entry.id);
+  const name = escapeHtml(nameOf(entry));
+  const body = withBody
+    ? `<span class="mdmark-comment-body">${escapeHtml(entry.body)}</span>`
+    : "";
+  return `<button type="button" class="mdmark-comment-list-main" data-id="${id}" aria-label="${name} のコメントの箇所へ移る">${quoteHtml(entry)}${body}<time datetime="${escapeHtml(entry.createdAt)}">${escapeHtml(entry.createdAtText)}</time></button>`;
+};
+
+/** スロットを持つ行の中身（行の頭と、ボタン・本文・本文の下の縦の並び） */
+const slottedContent = (
+  entry: CommentListEntry,
+  state: { editing: string | undefined; slots: Slots },
+): string => {
+  const id = escapeHtml(entry.id);
+  const { slots, editing } = state;
+  const stack =
+    editing === undefined
+      ? `${mainButton(entry, !slots.body)}${slotIf(slots.body, "body", id)}${slotIf(slots.footer, "footer", id)}`
+      : `${editor(entry, editing)}${slotIf(slots.footer, "footer", id)}`;
+  const actions = editing === undefined ? itemActions(entry) : "";
+  return `<div class="mdmark-comment-list-row">${slotIf(slots.lead, "lead", id)}<div class="mdmark-comment-list-stack">${stack}</div></div>${actions}`;
+};
 
 /** コメント 1 件の `li` */
 const item = (
   entry: CommentListEntry,
-  state: { selected: boolean; editing: string | undefined },
+  state: { selected: boolean; editing: string | undefined; slots: Slots },
 ): string => {
   const id = escapeHtml(entry.id);
-  const quote = escapeHtml(entry.quote);
-  const check = `<label class="mdmark-comment-list-check"><input type="checkbox" data-id="${id}" aria-label="${quote} のコメントを選ぶ"${state.selected ? " checked" : ""}></label>`;
-  const content =
-    state.editing === undefined
-      ? `<button type="button" class="mdmark-comment-list-main" data-id="${id}" aria-label="${quote} のコメントの箇所へ移る"><span class="mdmark-comment-quote">${quote}</span><span class="mdmark-comment-body">${escapeHtml(entry.body)}</span><time datetime="${escapeHtml(entry.createdAt)}">${escapeHtml(entry.createdAtText)}</time></button>${itemActions(entry)}`
-      : editor(entry, state.editing);
-  return `<li class="mdmark-comment-list-item${state.selected ? " is-selected" : ""}">${check}${content}</li>`;
+  const name = escapeHtml(nameOf(entry));
+  const { slots, editing } = state;
+  const check = `<label class="mdmark-comment-list-check"><input type="checkbox" data-id="${id}" aria-label="${name} のコメントを選ぶ"${state.selected ? " checked" : ""}></label>`;
+  let content: string;
+  if (slots.lead || slots.body || slots.footer) {
+    content = slottedContent(entry, { editing, slots });
+  } else {
+    content =
+      editing === undefined
+        ? `${mainButton(entry, true)}${itemActions(entry)}`
+        : editor(entry, editing);
+  }
+  return `<li class="mdmark-comment-list-item${state.selected ? " is-selected" : ""}" data-id="${id}">${check}${content}</li>`;
 };
 
 /** 選択のバー（すべて選択・件数・選んだコメントへの操作） */
@@ -81,30 +155,68 @@ export const renderCommentList = (props: {
   editing?: { id: string; value: string };
   emptyText?: string;
   id: string;
+  /** 文書に紐付かないまとまりの見出し */
+  unanchoredTitle?: string | undefined;
+  /** 元に戻す行で描くコメントの `id` */
+  removed?: string[] | undefined;
+  /** 行の頭のスロットを配置するか */
+  leadSlots?: boolean | undefined;
+  /** 本文のスロットを配置するか */
+  bodySlots?: boolean | undefined;
+  /** 本文の下のスロットを配置するか */
+  footerSlots?: boolean | undefined;
 }): string => {
   const { comments, actions = [], editing } = props;
   if (comments.length === 0) {
     return `<div class="mdmark-comment-list"><p class="mdmark-comment-list-empty">${escapeHtml(props.emptyText ?? DEFAULT_EMPTY_TEXT)}</p></div>`;
   }
-  const selected = new Set(props.selected ?? []);
-  const count = comments.filter((entry) => selected.has(entry.id)).length;
+  const removed = new Set(props.removed ?? []);
+  const selected = new Set(
+    (props.selected ?? []).filter((id) => !removed.has(id)),
+  );
+  const live = comments.filter((entry) => !removed.has(entry.id));
+  const count = live.filter((entry) => selected.has(entry.id)).length;
+  const slots: Slots = {
+    lead: props.leadSlots === true,
+    body: props.bodySlots === true,
+    footer: props.footerSlots === true,
+  };
+  const unanchored = comments.filter((entry) => entry.docId === undefined);
   const groups = new Map<string, CommentListEntry[]>();
   for (const entry of comments) {
-    groups.set(entry.docId, [...(groups.get(entry.docId) ?? []), entry]);
+    if (entry.docId !== undefined) {
+      groups.set(entry.docId, [...(groups.get(entry.docId) ?? []), entry]);
+    }
   }
+  const items = (entries: CommentListEntry[]): string =>
+    entries
+      .map((entry) =>
+        removed.has(entry.id)
+          ? removedItem(entry)
+          : item(entry, {
+              selected: selected.has(entry.id),
+              editing: editing?.id === entry.id ? editing.value : undefined,
+              slots,
+            }),
+      )
+      .join("");
+  const head = (title: string, total: number): string =>
+    `<h3 class="mdmark-comment-list-doc-head">${title}<span class="mdmark-comment-list-doc-count">${total} 件</span></h3>`;
+  const unanchoredHtml =
+    unanchored.length === 0
+      ? ""
+      : (() => {
+          const title =
+            props.unanchoredTitle === undefined
+              ? undefined
+              : escapeHtml(props.unanchoredTitle);
+          return `<div class="mdmark-comment-list-doc is-unanchored" role="group" aria-label="${title ?? UNANCHORED_LABEL}">${title === undefined ? "" : head(title, unanchored.length)}<ul class="mdmark-comment-list-items">${items(unanchored)}</ul></div>`;
+        })();
   const docs = [...groups.values()]
     .map((entries) => {
       const title = escapeHtml(entries[0]?.docTitle ?? "");
-      const items = entries
-        .map((entry) =>
-          item(entry, {
-            selected: selected.has(entry.id),
-            editing: editing?.id === entry.id ? editing.value : undefined,
-          }),
-        )
-        .join("");
-      return `<div class="mdmark-comment-list-doc" role="group" aria-label="${title}"><h3 class="mdmark-comment-list-doc-head">${title}<span class="mdmark-comment-list-doc-count">${entries.length} 件</span></h3><ul class="mdmark-comment-list-items">${items}</ul></div>`;
+      return `<div class="mdmark-comment-list-doc" role="group" aria-label="${title}">${head(title, entries.length)}<ul class="mdmark-comment-list-items">${items(entries)}</ul></div>`;
     })
     .join("");
-  return `<div class="mdmark-comment-list">${bar({ count, total: comments.length, actions, id: props.id })}${docs}</div>`;
+  return `<div class="mdmark-comment-list">${bar({ count, total: live.length, actions, id: props.id })}${unanchoredHtml}${docs}</div>`;
 };

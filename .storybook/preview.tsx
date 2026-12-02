@@ -115,6 +115,23 @@ const attachStoryTables = async (): Promise<void> => {
         placeOpenTablePanels(wrapper);
       };
       place();
+      // `scrollLeft` を持つストーリーは、ピン止めした列に左の位置（行の中で前にあるピン止めした列の幅の合計）を入れ、表を指定した量だけ横にスクロールした状態にする
+      for (const row of wrapper.querySelectorAll("tr")) {
+        let left = 0;
+        for (const cell of row.querySelectorAll<HTMLElement>(
+          ":scope > .is-pinned-col",
+        )) {
+          cell.style.left = `${left}px`;
+          left += cell.offsetWidth;
+        }
+      }
+      const scrollLeft = wrapper.closest<HTMLElement>(
+        "[data-story-scroll-left]",
+      )?.dataset.storyScrollLeft;
+      const scroller = wrapper.querySelector(".mdmark-table-scroll");
+      if (scrollLeft !== undefined && scroller) {
+        scroller.scrollLeft = Number(scrollLeft);
+      }
       // 画面の幅が変わったら、ボタンと開いたメニュー・パネルの位置を合わせ直す
       new ResizeObserver(place).observe(wrapper);
     }

@@ -3,9 +3,11 @@ import { userEvent } from "vitest/browser";
 import type {
   MdmarkCommentDeleteDetail,
   MdmarkCommentEditDetail,
+  MdmarkCommentEditRequestDetail,
   MdmarkCommentListAction,
   MdmarkCommentListItem,
   MdmarkCommentLocateDetail,
+  MdmarkCommentRestoreDetail,
   MdmarkCommentsActionDetail,
   MdmarkCommentsSelectDetail,
 } from "../../../src/index.ts";
@@ -16,6 +18,12 @@ type CommentListElement = HTMLElement & {
   selected?: unknown;
   actions?: unknown;
   emptyText?: unknown;
+  unanchoredTitle?: unknown;
+  externalForm?: unknown;
+  removed?: unknown;
+  renderRowLead?: unknown;
+  renderRowFooter?: unknown;
+  renderBody?: unknown;
 };
 
 /** 描いた要素の幅（px） */
@@ -338,6 +346,208 @@ test("test_normal_when_comment_located_edited_deleted", async () => {
     element.querySelector('.mdmark-comment-list-main[data-id="c-3"]'),
   ).not.toBeNull();
   expect(located).toHaveLength(2);
+});
+
+// 差し込んだ要素と差し替えた本文を行ごとに描き、修正のボタンで入力欄を開かずにイベントを送信する（正常系（行の差し込み・本文の差し替え・アプリの入力欄））
+test("test_normal_when_rows_rendered_by_app", async () => {
+  // 準備
+  const element = await placeList();
+  const located = record<MdmarkCommentLocateDetail>(
+    element,
+    "mdmark-comment-locate",
+  );
+  const edited = record<MdmarkCommentEditDetail>(
+    element,
+    "mdmark-comment-edit",
+  );
+  const requested = record<MdmarkCommentEditRequestDetail>(
+    element,
+    "mdmark-comment-edit-request",
+  );
+  const selects = record<MdmarkCommentsSelectDetail>(
+    element,
+    "mdmark-comments-select",
+  );
+  const calls: Record<string, MdmarkCommentListItem[]> = {
+    lead: [],
+    footer: [],
+    body: [],
+  };
+  const renderRowLead = (comment: MdmarkCommentListItem): Node => {
+    calls.lead?.push(comment);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "app-lead";
+    button.textContent = "印";
+    return button;
+  };
+  const renderRowFooter = (comment: MdmarkCommentListItem): Node => {
+    calls.footer?.push(comment);
+    const footer = document.createElement("div");
+    footer.className = "app-footer";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "返信";
+    footer.append(button);
+    return footer;
+  };
+  const renderBody = (comment: MdmarkCommentListItem): Node => {
+    calls.body?.push(comment);
+    const details = document.createElement("details");
+    details.className = "app-body";
+    const summary = document.createElement("summary");
+    summary.textContent = "本文";
+    details.append(summary, comment.body);
+    return details;
+  };
+  // 実行
+  await assign(element, {
+    comments: comments(),
+    actions: actions(),
+    renderRowLead,
+    renderRowFooter,
+    renderBody,
+    externalForm: true,
+  });
+  // 検証: 行ごとに 1 つずつ差し込み、関数の引数がその行のコメント
+  const rowOf = (id: string): HTMLElement =>
+    find<HTMLElement>(element, `li.mdmark-comment-list-item[data-id="${id}"]`);
+  for (const comment of comments()) {
+    const row = rowOf(comment.id);
+    for (const name of ["app-lead", "app-footer", "app-body"]) {
+      expect(row.querySelectorAll(`.${name}`)).toHaveLength(1);
+    }
+    const check = find(row, "input[type=checkbox]");
+    const lead = find(row, ".app-lead");
+    expect(
+      check.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const body = find(row, ".app-body");
+    const footer = find(row, ".app-footer");
+    expect(
+      body.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  }
+  for (const list of Object.values(calls)) {
+    expect(list).toEqual(comments());
+  }
+  // 実行: c-1 の差し込んだ要素を押す
+  const first = rowOf("c-1");
+  find<HTMLButtonElement>(first, ".app-lead").click();
+  find<HTMLButtonElement>(first, ".app-footer button").click();
+  find<HTMLElement>(first, ".app-body summary").click();
+  // 検証
+  expect(located).toEqual([]);
+  expect(selects).toEqual([]);
+  expect(checkOf(element, "c-1").checked).toBe(false);
+  // 実行: c-2 の修正を押す
+  itemButton(element, "c-2", "edit").click();
+  // 検証
+  expect(element.querySelector("textarea")).toBeNull();
+  expect(requested).toEqual([{ id: "c-2" }]);
+  expect(edited).toEqual([]);
+  // 実行: renderBody が例外を投げる指定に代入し直す
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const problem = new Error("本文を描けない");
+  try {
+    await assign(element, {
+      renderBody: () => {
+        throw problem;
+      },
+    });
+    // 検証: 本文が文字で出て、元のエラーが出る
+    await vi.waitFor(() =>
+      expect(element.querySelector(".app-body")).toBeNull(),
+    );
+    expect(find(rowOf("c-1"), ".mdmark-comment-list-body").textContent).toBe(
+      "手順の数を <b>3</b> にする",
+    );
+    expect(error).toHaveBeenCalledWith(problem);
+  } finally {
+    error.mockRestore();
+  }
+});
+
+// removed の行を「元に戻す」の行で描き、docId を持たないコメントを先頭のまとまりに並べる（正常系（元に戻す行・文書に紐付かないまとまり））
+test("test_normal_when_removed_and_unanchored", async () => {
+  // 準備
+  const element = await placeList();
+  const selects = record<MdmarkCommentsSelectDetail>(
+    element,
+    "mdmark-comments-select",
+  );
+  const restored = record<MdmarkCommentRestoreDetail>(
+    element,
+    "mdmark-comment-restore",
+  );
+  const unanchored: MdmarkCommentListItem = {
+    id: "c-4",
+    body: "全体の構成を見直す。章の並びを入れ替えて、導入を先にする",
+    createdAt: "2026-11-28T12:00:00+09:00",
+  };
+  const renderRowFooter = (): string => "未反映";
+  // 実行
+  await assign(element, {
+    comments: [...comments(), unanchored],
+    actions: actions(),
+    removed: ["c-3"],
+    selected: ["c-1", "c-3"],
+    renderRowFooter,
+  });
+  // 検証: 先頭のまとまり
+  const group = (): HTMLElement =>
+    find<HTMLElement>(element, ".mdmark-comment-list-doc");
+  expect(group().classList.contains("is-unanchored")).toBe(true);
+  expect(group().getAttribute("role")).toBe("group");
+  expect(group().getAttribute("aria-label")).toBe("その他のコメント");
+  expect(group().querySelector(".mdmark-comment-list-doc-head")).toBeNull();
+  expect(
+    group().querySelector('.mdmark-comment-list-main[data-id="c-4"]'),
+  ).not.toBeNull();
+  expect(group().querySelector(".mdmark-comment-quote")).toBeNull();
+  expect(checkOf(element, "c-4").getAttribute("aria-label")).toBe(
+    "全体の構成を見直す。章の並びを入れ替えて… のコメントを選ぶ",
+  );
+  // 検証: 元に戻す行
+  const removedRow = find<HTMLElement>(
+    element,
+    'li.mdmark-comment-list-item[data-id="c-3"]',
+  );
+  expect(removedRow.textContent).toContain("削除しました");
+  const restore = find<HTMLButtonElement>(
+    removedRow,
+    'button[data-restore="c-3"]',
+  );
+  expect(restore.textContent).toBe("元に戻す");
+  expect(removedRow.querySelector("input[type=checkbox]")).toBeNull();
+  expect(removedRow.querySelector("button[data-item-action]")).toBeNull();
+  expect(removedRow.textContent).not.toContain("未反映");
+  expect(find(element, ".mdmark-comment-list-count").textContent).toContain(
+    "1 件選択中",
+  );
+  expect(selectAll(element).indeterminate).toBe(true);
+  // 実行: 「元に戻す」を押す
+  restore.focus();
+  restore.click();
+  // 検証: アプリが removed を指定し直すまで行は変わらない
+  expect(restored).toEqual([{ id: "c-3" }]);
+  expect(selects).toEqual([]);
+  expect(element.querySelector('button[data-restore="c-3"]')).not.toBeNull();
+  // 実行: removed を [] で指定し直す
+  await assign(element, { removed: [] });
+  // 検証: 行が戻り、削除のボタンへフォーカスが移る
+  await vi.waitFor(() =>
+    expect(document.activeElement).toBe(itemButton(element, "c-3", "delete")),
+  );
+  expect(element.querySelector("button[data-restore]")).toBeNull();
+  // 実行: unanchoredTitle を代入する
+  await assign(element, { unanchoredTitle: "スレッドへの返信" });
+  // 検証
+  await vi.waitFor(() =>
+    expect(group().getAttribute("aria-label")).toBe("スレッドへの返信"),
+  );
+  const head = find(group(), ".mdmark-comment-list-doc-head").textContent;
+  expect(head).toMatch(/スレッドへの返信.*1 件/);
 });
 
 /** 要素が横にはみ出していないか */

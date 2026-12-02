@@ -61,3 +61,15 @@ export const Narrow: Story = {
     frameWidth: "390px",
   },
 };
+
+export const TransparentPageBg: Story = {
+  name: "TransparentPageBg",
+  parameters: { server: { id: "media-modal" } },
+  args: {
+    kind: "video",
+    src: "demo.mp4",
+    label: "素材 2",
+    caption: "操作の画面",
+    transparentBg: true,
+  },
+};

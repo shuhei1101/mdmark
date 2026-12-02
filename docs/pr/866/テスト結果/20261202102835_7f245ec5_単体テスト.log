@@ -1,0 +1,719 @@
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-custom-elements-app-options-and-opaque-floating-parts
+
+ ❯ |unit| tests/unit/src/views/spec.test.ts (4 tests | 2 failed) 54ms
+   × test_check_view_element_options 4ms
+   × test_check_view_element_options_when_invalid 1ms
+ ❯ |unit| tests/unit/src/table/mdmark-table.logic.test.ts (28 tests | 2 failed) 92ms
+   × test_check_table_spec_when_edit_caret 7ms
+   × test_check_new_row_key_when_messages_given 1ms
+ ❯ |unit| tests/unit/src/comments/comment-list.part.test.ts (7 tests | 3 failed) 193ms
+   × test_render_comment_list_when_unanchored 11ms
+   × test_render_comment_list_when_removed 28ms
+   × test_render_comment_list_when_slots 14ms
+ ❯ |unit| tests/unit/src/views/view.part.test.ts (12 tests | 3 failed) 692ms
+   × test_render_view_when_no_controls 16ms
+   × test_render_view_board_when_ordered 3ms
+   × test_render_view_board_when_stacked_and_drag_scroll 1ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/mdmark-table.interact.browser.test.ts (18 tests | 3 failed) 481ms
+   × test_attach_table_rows_when_edit_caret_pointer 175ms
+   × test_place_caret 136ms
+   × test_caret_offset_at 76ms
+ ❯ |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts (14 tests | 4 failed) 1230ms
+   × test_draw_view_when_board_options 198ms
+   × test_draw_view_when_drag_scroll 242ms
+   × test_attach_board_drag_scroll 85ms
+   × test_set_view_stacked 80ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts (17 tests | 2 failed) 719ms
+   × test_render_now_when_edit_caret 124ms
+   × test_render_now_when_key_messages_given 104ms
+ ❯ |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts (14 tests | 3 failed) 905ms
+   × test_render_now_when_board_options 158ms
+   × test_render_now_when_element_options_invalid 108ms
+   × test_apply_stacked_when_resized 167ms
+ ❯ |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts (23 tests | 8 failed) 927ms
+   × test_check_comment_list_when_options_invalid 159ms
+   × test_render_now_when_removed 97ms
+   × test_render_now_when_removed_while_editing 84ms
+   × test_handle_click_when_external_form 88ms
+   × test_handle_click_when_restore 82ms
+   × test_handle_click_in_slot 76ms
+   × test_fill_slots 70ms
+   × test_fill_slots_when_function_failed 65ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 30 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/comments/comment-list.part.test.ts > test_render_comment_list_when_unanchored
+TypeError: Cannot read properties of undefined (reading 'replaceAll')
+ ❯ escapeHtml src/shared/escape.logic.ts:4:6
+      2| export function escapeHtml(text: string): string {
+      3|   return text
+      4|     .replaceAll("&", "&amp;")
+       |      ^
+      5|     .replaceAll("<", "&lt;")
+      6|     .replaceAll(">", "&gt;")
+ ❯ item src/comments/comment-list.part.ts:46:17
+ ❯ src/comments/comment-list.part.ts:100:11
+ ❯ src/comments/comment-list.part.ts:99:10
+ ❯ renderCommentList src/comments/comment-list.part.ts:96:6
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:192:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/30]⎯
+
+ FAIL  |unit| tests/unit/src/comments/comment-list.part.test.ts > test_render_comment_list_when_removed
+AssertionError: expected '<li class="mdmark-comment-list-item i…' to contain 'is-removed'
+
+Expected: "is-removed"
+Received: "<li class="mdmark-comment-list-item is-selected">"
+
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:232:32
+    230|   // 検証
+    231|   const item = itemOf(html, "c-3");
+    232|   expect(findTag(item, "<li")).toContain("is-removed");
+       |                                ^
+    233|   expect(plainText(item)).toContain("削除しました");
+    234|   expect(item).toContain("data-restore");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/30]⎯
+
+ FAIL  |unit| tests/unit/src/comments/comment-list.part.test.ts > test_render_comment_list_when_slots
+AssertionError: expected [] to deeply equal [ 'c-1' ]
+
+- Expected
++ Received
+
+- [
+-   "c-1",
+- ]
++ []
+
+ ❯ tests/unit/src/comments/comment-list.part.test.ts:273:9
+    271|           (tag) => /data-id="([^"]*)"/.exec(tag)?.[1],
+    272|         ),
+    273|       ).toEqual([id]);
+       |         ^
+    274|     }
+    275|     expect(outerHtml(item, "mdmark-comment-list-main")).not.toContain(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/30]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_spec_when_edit_caret
+AssertionError: expected [ undefined, undefined, undefined ] to deeply equal [ 'editCaret', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "editCaret",
+-   "columns[1].editCaret",
+-   "features.add.duplicateKeyMessage",
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:658:17
+    656|   // 検証
+    657|   expect(valid).toBeUndefined();
+    658|   expect(paths).toEqual([
+       |                 ^
+    659|     "editCaret",
+    660|     "columns[1].editCaret",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/30]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_check_new_row_key_when_messages_given
+AssertionError: expected [ …(3) ] to deeply equal [ 'ID を入力してください', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "ID を入力してください",
+-   "T-3 はすでにあります（T-3）",
+-   "$& はすでにあります（$&）",
++   "行のキーが空のため追加できませんでした。行のキーを入力してください。",
++   "行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。",
++   "行のキー $& は既にあるため追加できませんでした。別のキーを入力してください。",
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:685:20
+    683|   );
+    684|   // 検証
+    685|   expect(messages).toEqual([
+       |                    ^
+    686|     "ID を入力してください",
+    687|     "T-3 はすでにあります（T-3）",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/30]⎯
+
+ FAIL  |unit| tests/unit/src/views/spec.test.ts > test_check_view_element_options
+TypeError: checkViewElementOptions is not a function
+ ❯ tests/unit/src/views/spec.test.ts:99:12
+     97|   // 実行・検証
+     98|   for (const opts of cases) {
+     99|     expect(checkViewElementOptions(opts)).toBeUndefined();
+       |            ^
+    100|   }
+    101| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/30]⎯
+
+ FAIL  |unit| tests/unit/src/views/spec.test.ts > test_check_view_element_options_when_invalid
+TypeError: checkViewElementOptions is not a function
+ ❯ tests/unit/src/views/spec.test.ts:117:19
+    115|   // 実行・検証
+    116|   for (const { opts, name } of cases) {
+    117|     const issue = checkViewElementOptions({ ...NO_ELEMENT_OPTIONS, ...…
+       |                   ^
+    118|     expect(issue?.name).toBe(name);
+    119|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/30]⎯
+
+ FAIL  |unit| tests/unit/src/views/view.part.test.ts > test_render_view_when_no_controls
+AssertionError: expected '<div class="mdmark-view"><div class="…' not to contain 'mdmark-view-switch'
+
+Expected: "mdmark-view-switch"
+Received: "<div class="mdmark-view"><div class="mdmark-view-switch" role="group" aria-label="ビューの表示"><button class="mdmark-view-switch-item" type="button" data-mode="board" aria-pressed="true"><svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M8 7v7"></path><path d="M12 7v4"></path><path d="M16 7v9"></path></svg>ボード</button><button class="mdmark-view-switch-item" type="button" data-mode="table" aria-pressed="false"><svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"></path><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>表</button></div><div class="mdmark-view-board" role="group" aria-label="ボード" tabindex="0"><div class="mdmark-view-column"><p class="mdmark-view-column-head"><svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="12" r="10"></circle></svg><span class="mdmark-view-column-name">進行中</span><span class="mdmark-view-column-count">2</span></p><ul class="mdmark-view-cards" aria-label="進行中"><li class="mdmark-view-card"><p class="mdmark-view-card-title">ビューを描く</p><dl class="mdmark-view-fields"><div><dt>担当</dt><dd>佐藤</dd></div></dl></li><li class="mdmark-view-card"><p class="mdmark-view-card-title">印刷を修正する</p></li></ul></div><div class="mdmark-view-column"><p class="mdmark-view-column-head"><svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"></path><path d="M13.9 21.818a10 10 0 0 1-3.8 0"></path><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"></path><path d="M2.182 13.9a10 10 0 0 1 0-3.8"></path><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"></path><path d="M21.818 10.1a10 10 0 0 1 0 3.8"></path><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"></path><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"></path></svg><span class="mdmark-view-column-name">未着手</span><span class="mdmark-view-column-count">2</span></p><ul class="mdmark-view-cards" aria-label="未着手"><li class="mdmark-view-card"><p class="mdmark-view-card-title">コメントを保存する</p><dl class="mdmark-view-fields"><div><dt>担当</dt><dd>鈴木</dd></div></dl></li><li class="mdmark-view-card"><p class="mdmark-view-card-title">表を絞り込む</p><dl class="mdmark-view-fields"><div><dt>担当</dt><dd>佐藤</dd></div></dl></li></ul></div><div class="mdmark-view-column"><p class="mdmark-view-column-head"><svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg><span class="mdmark-view-column-name">完了</span><span class="mdmark-view-column-count">1</span></p><ul class="mdmark-view-cards" aria-label="完了"><li class="mdmark-view-card"><p class="mdmark-view-card-title">アイコンを決める</p><dl class="mdmark-view-fields"><div><dt>担当</dt><dd>高橋</dd></div></dl></li></ul></div></div><div class="mdmark-view-table" hidden><div class="mdmark-table" data-kind="data" data-features="sort filter" data-filter="2:select"><div class="mdmark-table-scroll"><table tabindex="0" aria-label="表"><thead><tr><th><span class="mdmark-th"><button class="mdmark-sort" type="button">タイトル</button></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">状態</button></span></th><th><span class="mdmark-th"><button class="mdmark-sort" type="button">担当</button><span class="mdmark-th-tools"><button class="mdmark-filter" type="button" aria-label="「担当」で絞り込む" aria-expanded="false" aria-controls="story-view-table-drawer-2"><span class="mdmark-visually-hidden"></span></button></span></span></th></tr></thead><tbody><tr><td data-label="タイトル">ビューを描く</td><td data-label="状態">進行中</td><td data-label="担当">佐藤</td></tr><tr><td data-label="タイトル">コメントを保存する</td><td data-label="状態">未着手</td><td data-label="担当">鈴木</td></tr><tr><td data-label="タイトル">表を絞り込む</td><td data-label="状態">未着手</td><td data-label="担当">佐藤</td></tr><tr><td data-label="タイトル">アイコンを決める</td><td data-label="状態">完了</td><td data-label="担当">高橋</td></tr><tr><td data-label="タイトル">印刷を修正する</td><td data-label="状態">進行中</td><td data-label="担当"></td></tr><tr class="mdmark-table-empty" hidden><td colspan="3">一致する行がありません</td></tr></tbody></table></div><div class="mdmark-filter-drawer" id="story-view-table-drawer-2" role="dialog" aria-label="「担当」で絞り込む" data-filter-kind="select" data-column="2" hidden><p class="mdmark-filter-title">「担当」で絞り込む</p><label class="mdmark-filter-field">候補を検索<input class="mdmark-filter-search" type="search"></label><ul class="mdmark-filter-options"><li><label><input type="checkbox" value="佐藤">佐藤</label></li><li><label><input type="checkbox" value="鈴木">鈴木</label></li><li><label><input type="checkbox" value="高橋">高橋</label></li><li><label><input type="checkbox" value=""></label></li></ul><p class="mdmark-filter-none" hidden>一致する候補がありません</p><button class="mdmark-filter-clear" type="button">絞り込みを解除</button></div></div></div></div>"
+
+ ❯ tests/unit/src/views/view.part.test.ts:257:20
+    255|   } as Parameters<typeof renderView>[0]);
+    256|   // 検証
+    257|   expect(html).not.toContain("mdmark-view-switch");
+       |                    ^
+    258|   expect(html).not.toMatch(/class="mdmark-filter( [^"]*)?"/);
+    259|   expect(findTag(html, "mdmark-view-board")).not.toMatch(/\shidden\b/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/30]⎯
+
+ FAIL  |unit| tests/unit/src/views/view.part.test.ts > test_render_view_board_when_ordered
+AssertionError: expected [ '進行中', '未着手', '完了' ] to deeply equal [ '未着手', '保留', '進行中', '確認待ち', '完了' ]
+
+- Expected
++ Received
+
+  [
++   "進行中",
+    "未着手",
+-   "保留",
+-   "進行中",
+-   "確認待ち",
+    "完了",
+  ]
+
+ ❯ tests/unit/src/views/view.part.test.ts:281:34
+    279|   } as Props);
+    280|   // 検証
+    281|   expect(columnNames(withEmpty)).toEqual([
+       |                                  ^
+    282|     "未着手",
+    283|     "保留",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/30]⎯
+
+ FAIL  |unit| tests/unit/src/views/view.part.test.ts > test_render_view_board_when_stacked_and_drag_scroll
+AssertionError: expected '<div class="mdmark-view-board" role="…' to match /class="mdmark-view-board[^"]*\bis-sta…/
+
+- Expected:
+/class="mdmark-view-board[^"]*\bis-stacked\b/
+
++ Received:
+"<div class=\"mdmark-view-board\" role=\"group\" aria-label=\"ボード\" tabindex=\"0\">"
+
+ ❯ tests/unit/src/views/view.part.test.ts:313:17
+    311|   // 検証
+    312|   const board = findTag(on, "mdmark-view-board");
+    313|   expect(board).toMatch(/class="mdmark-view-board[^"]*\bis-stacked\b/);
+       |                 ^
+    314|   expect(board).toMatch(/\sdata-drag-scroll\b/);
+    315|   const plain = findTag(off, "mdmark-view-board");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_check_comment_list_when_options_invalid
+AssertionError: expected [ 'comments[0].docTitle', …(3) ] to deeply equal [ 'comments[0].docTitle', …(3) ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_check_comment_list_when_options_invalid.png
+
+- Expected
++ Received
+
+  [
+    "comments[0].docTitle",
+-   "externalForm",
+-   "removed",
+-   "renderBody",
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:610:17
+    608|   ].map((issue) => issue?.name);
+    609|   // 検証
+    610|   expect(names).toEqual([
+       |                 ^
+    611|     "comments[0].docTitle",
+    612|     "externalForm",
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_render_now_when_removed
+Error: 元に戻すのボタンが無い: c-3
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_render_now_when_removed.png
+
+ ❯ restoreButtonOf tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:585:11
+    583|   );
+    584|   if (!button) {
+    585|     throw new Error(`元に戻すのボタンが無い: ${id}`);
+       |           ^
+    586|   }
+    587|   return button;
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:631:32
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_render_now_when_removed_while_editing
+Error: 元に戻すのボタンが無い: c-3
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_render_now_when_removed_while_editing.png
+
+ ❯ restoreButtonOf tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:585:11
+    583|   );
+    584|   if (!button) {
+    585|     throw new Error(`元に戻すのボタンが無い: ${id}`);
+       |           ^
+    586|   }
+    587|   return button;
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:656:5
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_click_when_external_form
+AssertionError: expected <textarea …(3)></textarea> to be null
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_click_when_external_form.png
+
+- Expected:
+null
+
++ Received:
+<textarea
+  aria-label="本文を修正する"
+  class="mdmark-comment-list-textarea"
+  data-id="c-2"
+>
+  バージョンを固定した URL の例を追加する
+</textarea>
+
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:674:45
+    672|   await flush();
+    673|   // 検証
+    674|   expect(element.querySelector("textarea")).toBeNull();
+       |                                             ^
+    675|   expect(requests).toEqual([{ id: "c-2" }]);
+    676|   expect(edits).toEqual([]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_click_when_restore
+Error: 元に戻すのボタンが無い: c-3
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_click_when_restore.png
+
+ ❯ restoreButtonOf tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:585:11
+    583|   );
+    584|   if (!button) {
+    585|     throw new Error(`元に戻すのボタンが無い: ${id}`);
+       |           ^
+    586|   }
+    587|   return button;
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:688:3
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_handle_click_in_slot
+AssertionError: expected  to have a length of 3 but got +0
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_handle_click_in_slot.png
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=b2de0030:2635:20
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=b2de0030:2435:14
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:729:55
+    727|   await flush();
+    728|   // 検証
+    729|   expect(element.querySelectorAll("button.app-lead")).toHaveLength(3);
+       |                                                       ^
+    730|   expect(located).toEqual([]);
+    731|   expect(selects).toEqual([]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_fill_slots
+AssertionError: expected [] to deeply equal [ 'c-1', 'c-2', 'c-3' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_fill_slots.png
+
+- Expected
++ Received
+
+- [
+-   "c-1",
+-   "c-2",
+-   "c-3",
+- ]
++ []
+
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:760:20
+    758|   await flush();
+    759|   // 検証
+    760|   expect(leadArgs).toEqual(["c-1", "c-2", "c-3"]);
+       |                    ^
+    761|   expect(bodyArgs).toEqual(["c-1", "c-2", "c-3"]);
+    762|   for (const id of ["c-1", "c-2", "c-3"]) {
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts > test_fill_slots_when_function_failed
+AssertionError: expected undefined to be 'バージョンを固定した URL の例を追加する' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-comment-list.element.browser.test.ts/test_fill_slots_when_function_failed.png
+
+- Expected:
+"バージョンを固定した URL の例を追加する"
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/comments/mdmark-comment-list.element.browser.test.ts:802:5
+    800|     itemOf(element, "c-2").querySelector(".mdmark-comment-list-body")
+    801|       ?.textContent,
+    802|   ).toBe("バージョンを固定した URL の例を追加する");
+       |     ^
+    803|   expect(
+    804|     itemOf(element, "c-2").querySelector(".mdmark-comment-list-lead"),
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_board_options
+AssertionError: expected [ '未着手', '進行中', '完了' ] to deeply equal [ '完了', '保留', '進行中', '未着手' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_draw_view_when_board_options.png
+
+- Expected
++ Received
+
+  [
+-   "完了",
+-   "保留",
+-   "進行中",
+    "未着手",
++   "進行中",
++   "完了",
+  ]
+
+ ❯ tests/unit/src/views/index.browser.test.ts:462:27
+    460|   );
+    461|   // 検証
+    462|   expect(columnNames(el)).toEqual(["完了", "保留", "進行中", "未着手"]);
+       |                           ^
+    463|   expect(el.querySelector(".mdmark-view-column-empty")?.textContent).t…
+    464|     "保留中の項目はありません",
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_draw_view_when_drag_scroll
+AssertionError: expected +0 to be 200 // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_draw_view_when_drag_scroll.png
+
+- Expected
++ Received
+
+- 200
++ 0
+
+ ❯ tests/unit/src/views/index.browser.test.ts:563:36
+    561|   card.click();
+    562|   // 検証
+    563|   expect(afterBackground - before).toBe(200);
+       |                                    ^
+    564|   expect(afterCard).toBe(afterBackground);
+    565|   expect(clicks).toEqual(["W1"]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_attach_board_drag_scroll
+TypeError: views.attachBoardDragScroll is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_attach_board_drag_scroll.png
+
+ ❯ tests/unit/src/views/index.browser.test.ts:582:24
+    580|     throw new Error("ボードがありません");
+    581|   }
+    582|   const handle = views.attachBoardDragScroll(board);
+       |                        ^
+    583|   detachers.push(handle.detach);
+    584|   const card = el.querySelector<HTMLElement>(".mdmark-view-board li");
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/index.browser.test.ts > test_set_view_stacked
+TypeError: setViewStacked is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/index.browser.test.ts/test_set_view_stacked.png
+
+ ❯ tests/unit/src/views/index.browser.test.ts:634:3
+    632|   second?.focus();
+    633|   // 実行
+    634|   setViewStacked(el, true);
+       |   ^
+    635|   const stacked = board?.classList.contains("is-stacked");
+    636|   setViewStacked(el, false);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_board_options
+AssertionError: expected { keys: [ 'T1', 'T2', 'T3' ], …(3) } to match object { …(5) }
+(4 matching properties omitted from actual)
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_render_now_when_board_options.png
+
+- Expected
++ Received
+
+  {
+-   "columnEmptyText": {
+-     "保留": "保留中の項目はありません",
+-   },
+-   "dragScroll": true,
+-   "filterDrawer": false,
+-   "order": [
+-     "完了",
+-     "保留",
+-     "進行中",
+-     "未着手",
++   "keys": [
++     "T1",
++     "T2",
++     "T3",
+    ],
+-   "viewSwitch": false,
++   "onItemClick": [Function onItemClick],
++   "renderCard": undefined,
++   "selected": undefined,
+  }
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=b2de0030:2540:10
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=b2de0030:2435:14
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:457:17
+    455|   await flush();
+    456|   // 検証
+    457|   expect(first).toMatchObject({
+       |                 ^
+    458|     order: ["完了", "保留", "進行中", "未着手"],
+    459|     columnEmptyText: { 保留: "保留中の項目はありません" },
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_render_now_when_element_options_invalid
+AssertionError: expected '' to contain 'この箇所を表示できません'
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_render_now_when_element_options_invalid.png
+
+- Expected
++ Received
+
+- この箇所を表示できません
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:498:23
+    496|   const widthNotice = element.querySelector(".mdmark-notice")?.innerHT…
+    497|   // 検証
+    498|   expect(orderNotice).toContain("この箇所を表示できません");
+       |                       ^
+    499|   expect(orderNotice).toContain("<code>order</code>");
+    500|   expect(widthNotice).toContain("この箇所を表示できません");
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/views/mdmark-view.element.browser.test.ts > test_apply_stacked_when_resized
+AssertionError: expected false to be true // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-view.element.browser.test.ts/test_apply_stacked_when_resized.png
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/src/views/mdmark-view.element.browser.test.ts:539:18
+    537|   const wide = board()?.classList.contains("is-stacked");
+    538|   // 検証
+    539|   expect(narrow).toBe(true);
+       |                  ^
+    540|   expect(wide).toBe(false);
+    541|   expect(calls).toHaveLength(1);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_edit_caret
+AssertionError: expected [ +0, 4 ] to deeply equal [ 2, 2 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_edit_caret.png
+
+- Expected
++ Received
+
+  [
+-   2,
+-   2,
++   0,
++   4,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:683:26
+    681|   const updated = cellOf("R2", 3).querySelector("input");
+    682|   // 検証
+    683|   expect(ownerSelection).toEqual([2, 2]);
+       |                          ^
+    684|   expect([updated?.selectionStart, updated?.selectionEnd]).toEqual([
+    685|     0,
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.element.browser.test.ts > test_render_now_when_key_messages_given
+AssertionError: expected [ …(2) ] to deeply equal [ 'ID を入力してください', 'R1 はすでにあります' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.element.browser.test.ts/test_render_now_when_key_messages_given.png
+
+- Expected
++ Received
+
+  [
+-   "ID を入力してください",
+-   "R1 はすでにあります",
++   "行のキーが空のため追加できませんでした。行のキーを入力してください。",
++   "行のキー R1 は既にあるため追加できませんでした。別のキーを入力してください。",
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.element.browser.test.ts:715:31
+    713|   const duplicated = addError(element);
+    714|   // 検証
+    715|   expect([empty, duplicated]).toEqual([
+       |                               ^
+    716|     "ID を入力してください",
+    717|     "R1 はすでにあります",
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_attach_table_rows_when_edit_caret_pointer
+AssertionError: expected [ +0, 4 ] to deeply equal [ 2, 2 ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_attach_table_rows_when_edit_caret_pointer.png
+
+- Expected
++ Received
+
+  [
+-   2,
+-   2,
++   0,
++   4,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:687:19
+    685|   const selected = selection(inputOf(2));
+    686|   // 検証
+    687|   expect(clicked).toEqual([2, 2]);
+       |                   ^
+    688|   expect(byKey).toEqual([4, 4]);
+    689|   expect(selected).toEqual([0, "進行中".length]);
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_place_caret
+TypeError: placeCaret is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_place_caret.png
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:711:5
+    709|   const results = cases.map((options) => {
+    710|     const input = createInput();
+    711|     placeCaret({ input, ...options });
+       |     ^
+    712|     return [input.selectionStart, input.selectionEnd];
+    713|   });
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:709:25
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/30]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/mdmark-table.interact.browser.test.ts > test_caret_offset_at
+TypeError: caretOffsetAt is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mdmark-table.interact.browser.test.ts/test_caret_offset_at.png
+
+ ❯ tests/unit/src/table/mdmark-table.interact.browser.test.ts:736:19
+    734|   const cell = cellAt(root, 1, 1) as HTMLTableCellElement;
+    735|   // 実行
+    736|   const between = caretOffsetAt({ cell, ...pointBefore(cell, 2) });
+       |                   ^
+    737|   const blank = caretOffsetAt({ cell, ...pointRightBlank(cell) });
+    738|   // 検証
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=b2de0030:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/30]⎯
+
+
+ Test Files  9 failed (9)
+      Tests  30 failed | 107 passed (137)
+   Start at  10:28:32
+   Duration  2.40s (tests 60%, import 28%, worker 10%, transform 2%)
+

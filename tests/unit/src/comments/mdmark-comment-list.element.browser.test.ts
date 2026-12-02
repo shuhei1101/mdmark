@@ -165,18 +165,22 @@ test("test_check_comment_list", async () => {
   const { checkCommentList } = await loadElement();
   // 実行
   const issues = [
-    checkCommentList({
-      comments: comments(),
-      selected: ["c-1"],
-      actions: actions(),
-      emptyText: "コメントはありません。",
-    }),
-    checkCommentList({
-      comments: comments(),
-      selected: undefined,
-      actions: undefined,
-      emptyText: undefined,
-    }),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: ["c-1"],
+        actions: actions(),
+        emptyText: "コメントはありません。",
+      }),
+    ),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: undefined,
+        actions: undefined,
+        emptyText: undefined,
+      }),
+    ),
   ];
   // 検証
   expect(issues).toEqual([undefined, undefined]);
@@ -193,24 +197,30 @@ test("test_check_comment_list_when_invalid", async () => {
   } as (typeof badDate)[0];
   // 実行
   const names = [
-    checkCommentList({
-      comments: badDate,
-      selected: undefined,
-      actions: undefined,
-      emptyText: undefined,
-    }),
-    checkCommentList({
-      comments: comments(),
-      selected: 3,
-      actions: undefined,
-      emptyText: undefined,
-    }),
-    checkCommentList({
-      comments: comments(),
-      selected: undefined,
-      actions: [{ key: "copy", label: "" }],
-      emptyText: undefined,
-    }),
+    checkCommentList(
+      listSpec({
+        comments: badDate,
+        selected: undefined,
+        actions: undefined,
+        emptyText: undefined,
+      }),
+    ),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: 3,
+        actions: undefined,
+        emptyText: undefined,
+      }),
+    ),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: undefined,
+        actions: [{ key: "copy", label: "" }],
+        emptyText: undefined,
+      }),
+    ),
   ].map((issue) => issue?.name);
   // 検証
   expect(names).toEqual([
@@ -547,4 +557,338 @@ test("test_handle_keydown_when_escape", async () => {
     "バージョンを固定した URL の例を追加する",
   );
   expect(document.activeElement).toBe(buttonIn(itemOf(element, "c-2"), "修正"));
+});
+
+/** 型 MdmarkCommentListElement の追加した指定を持つ要素 */
+type AppListElement = ListElement & {
+  unanchoredTitle?: unknown;
+  externalForm?: unknown;
+  removed?: unknown;
+  renderRowLead?: unknown;
+  renderRowFooter?: unknown;
+  renderBody?: unknown;
+};
+
+/** checkCommentList の引数（指定していないキーは undefined） */
+function listSpec(spec: Record<string, unknown>) {
+  return {
+    comments: comments(),
+    selected: undefined,
+    actions: undefined,
+    emptyText: undefined,
+    unanchoredTitle: undefined,
+    externalForm: undefined,
+    removed: undefined,
+    renderRowLead: undefined,
+    renderRowFooter: undefined,
+    renderBody: undefined,
+    ...spec,
+  };
+}
+
+/** 元に戻す行の「元に戻す」のボタン */
+function restoreButtonOf(element: HTMLElement, id: string): HTMLButtonElement {
+  const button = element.querySelector<HTMLButtonElement>(
+    `button[data-restore][data-id="${id}"], li[data-id="${id}"] button[data-restore]`,
+  );
+  if (!button) {
+    throw new Error(`元に戻すのボタンが無い: ${id}`);
+  }
+  return button;
+}
+
+// 追加した指定の誤りの名前を返却する（異常系）
+test("test_check_comment_list_when_options_invalid", async () => {
+  // 準備
+  const { checkCommentList } = await loadElement();
+  const check = checkCommentList as (
+    spec: ReturnType<typeof listSpec>,
+  ) => { name: string } | undefined;
+  const noTitle = comments();
+  noTitle[0] = {
+    ...noTitle[0],
+    docTitle: undefined,
+  } as unknown as (typeof noTitle)[0];
+  // 実行
+  const names = [
+    check(listSpec({ comments: noTitle })),
+    check(listSpec({ externalForm: "true" })),
+    check(listSpec({ removed: [1] })),
+    check(listSpec({ renderBody: "<p>本文</p>" })),
+  ].map((issue) => issue?.name);
+  // 検証
+  expect(names).toEqual([
+    "comments[0].docTitle",
+    "externalForm",
+    "removed",
+    "renderBody",
+  ]);
+});
+
+// 元に戻す行に変わった行と戻った行へフォーカスを移し、ほかの行の選択を保つ（正常系）
+test("test_render_now_when_removed", async () => {
+  // 準備
+  const element = (await drawnList()) as AppListElement;
+  checkboxOf(element, "c-1").click();
+  await flush();
+  checkboxOf(element, "c-3").click();
+  await flush();
+  buttonIn(itemOf(element, "c-3"), "削除").focus();
+  // 実行
+  element.removed = ["c-3"];
+  await flush();
+  const restoreFocused =
+    document.activeElement === restoreButtonOf(element, "c-3");
+  const count = element.querySelector(
+    ".mdmark-comment-list-count",
+  )?.textContent;
+  element.removed = [];
+  await flush();
+  // 検証
+  expect(restoreFocused).toBe(true);
+  expect(count).toBe("1 件選択中");
+  expect(document.activeElement).toBe(buttonIn(itemOf(element, "c-3"), "削除"));
+  expect(checkboxOf(element, "c-1").checked).toBe(true);
+});
+
+// removed の代入はほかの行の修正中の入力欄を保つ（正常系）
+test("test_render_now_when_removed_while_editing", async () => {
+  // 準備
+  const element = (await drawnList()) as AppListElement;
+  buttonIn(itemOf(element, "c-2"), "修正").click();
+  await flush();
+  // 実行
+  element.removed = ["c-3"];
+  await flush();
+  // 検証
+  expect(element.querySelector('textarea[data-id="c-2"]')).not.toBeNull();
+  expect(
+    restoreButtonOf(element, "c-3")
+      .closest("li")
+      ?.classList.contains("is-removed"),
+  ).toBe(true);
+});
+
+// externalForm の要素は修正のボタンで入力欄を開かずに要求を送信する（正常系）
+test("test_handle_click_when_external_form", async () => {
+  // 準備
+  const element = (await drawnList()) as AppListElement;
+  element.externalForm = true;
+  await flush();
+  const requests = record(element, "mdmark-comment-edit-request");
+  const edits = record(element, "mdmark-comment-edit");
+  // 実行
+  buttonIn(itemOf(element, "c-2"), "修正").click();
+  await flush();
+  // 検証
+  expect(element.querySelector("textarea")).toBeNull();
+  expect(requests).toEqual([{ id: "c-2" }]);
+  expect(edits).toEqual([]);
+});
+
+// 元に戻すを押すと送信し、一覧は変えない（正常系）
+test("test_handle_click_when_restore", async () => {
+  // 準備
+  const element = (await drawnList()) as AppListElement;
+  element.removed = ["c-3"];
+  await flush();
+  const restores = record(element, "mdmark-comment-restore");
+  const selects = record(element, "mdmark-comments-select");
+  // 実行
+  restoreButtonOf(element, "c-3").click();
+  await flush();
+  // 検証
+  expect(restores).toEqual([{ id: "c-3" }]);
+  expect(selects).toEqual([]);
+  expect(
+    restoreButtonOf(element, "c-3")
+      .closest("li")
+      ?.classList.contains("is-removed"),
+  ).toBe(true);
+});
+
+/** ボタンを返却する描き方 */
+const buttonRenderer = (className: string) => (comment: { id: string }) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.dataset.comment = comment.id;
+  return button;
+};
+
+// スロットの中の押下では箇所へ移らず選択も変えない（正常系）
+test("test_handle_click_in_slot", async () => {
+  // 準備
+  const element = (await drawnList()) as AppListElement;
+  element.renderRowLead = buttonRenderer("app-lead");
+  element.renderRowFooter = buttonRenderer("app-footer");
+  element.renderBody = buttonRenderer("app-body");
+  await flush();
+  const located = record(element, "mdmark-comment-locate");
+  const selects = record(element, "mdmark-comments-select");
+  // 実行
+  for (const className of ["app-lead", "app-footer", "app-body"]) {
+    element
+      .querySelector<HTMLButtonElement>(
+        `button.${className}[data-comment="c-2"]`,
+      )
+      ?.click();
+  }
+  await flush();
+  // 検証
+  expect(element.querySelectorAll("button.app-lead")).toHaveLength(3);
+  expect(located).toEqual([]);
+  expect(selects).toEqual([]);
+});
+
+/** 入力欄とチェックボックスを返却する描き方 */
+const formRenderer = (comment: { id: string }) => {
+  const form = document.createElement("span");
+  const textarea = document.createElement("textarea");
+  textarea.className = "app-note";
+  textarea.dataset.comment = comment.id;
+  textarea.value = `アプリの入力欄 ${comment.id}`;
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "app-check";
+  checkbox.dataset.comment = comment.id;
+  form.append(textarea, checkbox);
+  return form;
+};
+
+// スロットの中の入力欄・チェックボックスは修正の保存・選択・Esc の対象にしない（正常系）
+test("test_handle_change_and_keydown_in_slot", async () => {
+  // 準備
+  const element = (await drawnList()) as AppListElement;
+  element.renderRowLead = formRenderer;
+  await flush();
+  const edits = record(element, "mdmark-comment-edit");
+  const selects = record(element, "mdmark-comments-select");
+  buttonIn(itemOf(element, "c-2"), "修正").click();
+  await flush();
+  const editor = itemOf(element, "c-2").querySelector<HTMLTextAreaElement>(
+    "textarea.mdmark-comment-list-textarea",
+  );
+  const slotNote = element.querySelector<HTMLTextAreaElement>(
+    'textarea.app-note[data-comment="c-2"]',
+  );
+  if (!editor || !slotNote) {
+    throw new Error("入力欄が無い");
+  }
+  const focused = document.activeElement;
+  // 実行: スロットのチェックボックスを切り替える
+  element
+    .querySelector<HTMLInputElement>('input.app-check[data-comment="c-1"]')
+    ?.click();
+  await flush();
+  // 実行: スロットの入力欄で Esc を押す
+  slotNote.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await flush();
+  const stillEditing =
+    itemOf(element, "c-2").querySelector(
+      "textarea.mdmark-comment-list-textarea",
+    ) !== null;
+  // 実行: 修正中の行の入力欄の値で保存する
+  const current = itemOf(element, "c-2").querySelector<HTMLTextAreaElement>(
+    "textarea.mdmark-comment-list-textarea",
+  );
+  if (!current) {
+    throw new Error("入力欄が無い");
+  }
+  current.value = "修正した本文";
+  buttonIn(itemOf(element, "c-2"), "保存").click();
+  await flush();
+  // 検証
+  expect(focused).toBe(editor);
+  expect(selects).toEqual([]);
+  expect(element.selected).toEqual([]);
+  expect(stillEditing).toBe(true);
+  expect(edits).toEqual([{ id: "c-2", body: "修正した本文" }]);
+});
+
+// 3 つの関数を行ごとに呼んで返却値を入れる（正常系）
+test("test_fill_slots", async () => {
+  // 準備
+  await loadElement();
+  const element = createList() as AppListElement;
+  const leadArgs: string[] = [];
+  const bodyArgs: string[] = [];
+  element.comments = comments();
+  element.renderRowLead = (comment: { id: string }) => {
+    leadArgs.push(comment.id);
+    const badge = document.createElement("span");
+    badge.className = "app-badge";
+    return badge;
+  };
+  element.renderBody = (comment: { id: string; body: string }) => {
+    bodyArgs.push(comment.id);
+    const body = document.createElement("p");
+    body.className = "app-body";
+    body.textContent = comment.body;
+    return body;
+  };
+  element.renderRowFooter = (comment: { id: string }) =>
+    comment.id === "c-2" ? null : "<b>未反映</b>";
+  // 実行
+  await flush();
+  // 検証
+  expect(leadArgs).toEqual(["c-1", "c-2", "c-3"]);
+  expect(bodyArgs).toEqual(["c-1", "c-2", "c-3"]);
+  for (const id of ["c-1", "c-2", "c-3"]) {
+    const item = itemOf(element, id);
+    expect(
+      item.querySelector(".mdmark-comment-list-lead .app-badge"),
+    ).not.toBeNull();
+    expect(
+      item.querySelector(".mdmark-comment-list-body .app-body"),
+    ).not.toBeNull();
+  }
+  expect(
+    itemOf(element, "c-2").querySelector(".mdmark-comment-list-footer"),
+  ).toBeNull();
+  const footer = itemOf(element, "c-1").querySelector(
+    ".mdmark-comment-list-footer",
+  );
+  expect(footer?.textContent).toBe("<b>未反映</b>");
+  expect(footer?.querySelector("b")).toBeNull();
+});
+
+// 関数が例外を投げても描画を続け、エラーを出す（異常系）
+test("test_fill_slots_when_function_failed", async () => {
+  // 準備
+  await loadElement();
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  const element = createList() as AppListElement;
+  const failure = new Error("本文を描けません");
+  // 実行
+  const assign = () => {
+    element.comments = comments();
+    element.renderBody = () => {
+      throw failure;
+    };
+    element.renderRowLead = () => 3;
+  };
+  expect(assign).not.toThrow();
+  await flush();
+  // 検証
+  expect(
+    itemOf(element, "c-2").querySelector(".mdmark-comment-list-body")
+      ?.textContent,
+  ).toBe("バージョンを固定した URL の例を追加する");
+  expect(
+    itemOf(element, "c-2").querySelector(".mdmark-comment-list-lead"),
+  ).toBeNull();
+  const reasons = errors.mock.calls.map((call) =>
+    call.find((arg) => arg instanceof Error),
+  );
+  expect(reasons.filter((reason) => reason === failure)).toHaveLength(3);
+  expect(reasons.filter((reason) => reason instanceof TypeError)).toHaveLength(
+    3,
+  );
 });

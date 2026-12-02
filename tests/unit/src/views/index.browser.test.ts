@@ -432,3 +432,211 @@ test("test_select_view_item", async () => {
   expect(document.activeElement).toBe(row);
   expect(el.querySelector(":scope > .mdmark")).toBe(root);
 });
+
+// 列の並び・表示の指定を renderView に指定する（正常系）
+test("test_draw_view_when_board_options", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const el = createHost();
+  // 実行
+  detachers.push(
+    drawView(
+      el,
+      {
+        columns: COLUMNS,
+        items: ITEMS,
+        group: "状態",
+        filter: { 担当: "select" },
+      },
+      {
+        keys: KEYS,
+        order: ["完了", "保留", "進行中", "未着手"],
+        columnEmptyText: { 保留: "保留中の項目はありません" },
+        viewSwitch: false,
+        filterDrawer: false,
+        stacked: true,
+      } as Parameters<typeof drawView>[2],
+    ),
+  );
+  // 検証
+  expect(columnNames(el)).toEqual(["完了", "保留", "進行中", "未着手"]);
+  expect(el.querySelector(".mdmark-view-column-empty")?.textContent).toBe(
+    "保留中の項目はありません",
+  );
+  expect(el.querySelector(".mdmark-view-switch")).toBeNull();
+  expect(
+    el.querySelector(".mdmark-view-table button.mdmark-filter"),
+  ).toBeNull();
+  expect(
+    el.querySelector(".mdmark-view-board")?.classList.contains("is-stacked"),
+  ).toBe(true);
+});
+
+/** 横にはみ出す 8 列のボードの項目（状態ごとに 1 件） */
+const WIDE_ITEMS = Array.from({ length: 8 }, (_, index) => ({
+  タイトル: `項目 ${index + 1}`,
+  状態: `工程 ${index + 1}`,
+  担当: "佐藤",
+}));
+
+/** ポインターのイベントを送る */
+function pointer(
+  target: Element,
+  type: string,
+  at: { x: number; y: number; pointerType?: string },
+): void {
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      clientX: at.x,
+      clientY: at.y,
+      button: 0,
+      buttons: type === "pointerup" ? 0 : 1,
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: at.pointerType ?? "mouse",
+    }),
+  );
+}
+
+/** 押した要素の中心から左へ `dx` だけ動かして放す */
+function dragLeft(target: Element, dx: number, pointerType = "mouse"): void {
+  const rect = target.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  pointer(target, "pointerdown", { x: x, y: y, pointerType });
+  pointer(target, "pointermove", { x: x - dx / 2, y: y, pointerType });
+  pointer(target, "pointermove", { x: x - dx, y: y, pointerType });
+  pointer(target, "pointerup", { x: x - dx, y: y, pointerType });
+}
+
+/** 幅 600px の要素に 8 列のボードを描く */
+async function wideBoard(hooks: Record<string, unknown>): Promise<HTMLElement> {
+  const { addStyles } = await import("../../helpers/dom.ts");
+  addStyles();
+  const { drawView } = await loadViews();
+  const el = createHost();
+  el.style.width = "600px";
+  detachers.push(
+    drawView(
+      el,
+      { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
+      hooks as Parameters<typeof drawView>[2],
+    ),
+  );
+  return el;
+}
+
+/** ボードの列の背景（列の見出し） */
+function columnBackground(el: HTMLElement): HTMLElement {
+  const head = el.querySelector<HTMLElement>(".mdmark-view-column-head");
+  if (!head) {
+    throw new Error("列の見出しがありません");
+  }
+  return head;
+}
+
+// 背景のドラッグで横にスクロールし、動かした後は項目の押下を通知しない（正常系）
+test("test_draw_view_when_drag_scroll", async () => {
+  // 準備
+  const clicks: string[] = [];
+  const el = await wideBoard({
+    keys: WIDE_ITEMS.map((_, index) => `W${index + 1}`),
+    onItemClick: (key: string) => clicks.push(key),
+    dragScroll: true,
+  });
+  const board = el.querySelector<HTMLElement>(".mdmark-view-board");
+  if (!board) {
+    throw new Error("ボードがありません");
+  }
+  const card = boardCard(el, "W1");
+  // 実行
+  const before = board.scrollLeft;
+  dragLeft(columnBackground(el), 200);
+  columnBackground(el).click();
+  const afterBackground = board.scrollLeft;
+  dragLeft(card, 200);
+  const afterCard = board.scrollLeft;
+  card.click();
+  // 検証
+  expect(afterBackground - before).toBe(200);
+  expect(afterCard).toBe(afterBackground);
+  expect(clicks).toEqual(["W1"]);
+});
+
+// 背景のドラッグだけでスクロールし、しきい値以下の動きはドラッグにしない（正常系）
+test("test_attach_board_drag_scroll", async () => {
+  // 準備
+  const views = (await loadViews()) as unknown as {
+    attachBoardDragScroll: (board: HTMLElement) => {
+      detach: () => void;
+      wasDragged: () => boolean;
+    };
+  };
+  const el = await wideBoard({});
+  const board = el.querySelector<HTMLElement>(".mdmark-view-board");
+  if (!board) {
+    throw new Error("ボードがありません");
+  }
+  const handle = views.attachBoardDragScroll(board);
+  detachers.push(handle.detach);
+  const card = el.querySelector<HTMLElement>(".mdmark-view-board li");
+  if (!card) {
+    throw new Error("カードがありません");
+  }
+  for (const pointerType of ["mouse", "touch"]) {
+    board.scrollLeft = 0;
+    // 実行・検証: しきい値以下
+    dragLeft(columnBackground(el), 3, pointerType);
+    expect(board.scrollLeft).toBe(0);
+    expect(handle.wasDragged()).toBe(false);
+    // 実行・検証: 動かしている間と放した後
+    const head = columnBackground(el);
+    const rect = head.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    pointer(head, "pointerdown", { x: x, y: y, pointerType });
+    pointer(head, "pointermove", { x: x - 120, y: y, pointerType });
+    const dragging = board.hasAttribute("data-dragging");
+    pointer(head, "pointerup", { x: x - 120, y: y, pointerType });
+    expect(dragging).toBe(true);
+    expect(board.scrollLeft).toBe(120);
+    expect(board.hasAttribute("data-dragging")).toBe(false);
+    expect(handle.wasDragged()).toBe(true);
+    // 実行・検証: カードの上
+    dragLeft(card, 120, pointerType);
+    expect(board.scrollLeft).toBe(120);
+  }
+});
+
+// 描き直さずに is-stacked を切り替え、フォーカスを保つ（正常系）
+test("test_set_view_stacked", async () => {
+  // 準備
+  const views = await loadViews();
+  const { setViewStacked } = views as unknown as {
+    setViewStacked: (el: HTMLElement, stacked: boolean) => void;
+  };
+  const el = createHost();
+  detachers.push(
+    views.drawView(
+      el,
+      { columns: COLUMNS, items: ITEMS, group: "状態" },
+      { keys: KEYS },
+    ),
+  );
+  const board = el.querySelector(".mdmark-view-board");
+  const second = el.querySelectorAll<HTMLElement>(
+    ".mdmark-view-board li[data-key]",
+  )[1];
+  second?.focus();
+  // 実行
+  setViewStacked(el, true);
+  const stacked = board?.classList.contains("is-stacked");
+  setViewStacked(el, false);
+  // 検証
+  expect(stacked).toBe(true);
+  expect(board?.classList.contains("is-stacked")).toBe(false);
+  expect(el.querySelector(".mdmark-view-board")).toBe(board);
+  expect(document.activeElement).toBe(second);
+});

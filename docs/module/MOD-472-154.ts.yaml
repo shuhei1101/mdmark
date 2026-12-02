@@ -55,6 +55,39 @@ data_models:
       - name: icons
         type: Record<string, ViewIconName>
         description: '`board.values.{値}.icon` の読み込めた対応'
+  - name: ViewElementOptions
+    title: ビューのカスタム要素だけが受け付ける指定
+    container: src/views/spec.ts
+    usecase: 部品をカスタム要素で描く
+    role: 内部の型
+    summary: '`<mdmark-view>` のボードの列の並び・表示の指定。`mountView` は受け付けない'
+    properties:
+      - name: order
+        type: string[] | undefined
+        description: ボードの列の値の並び
+      - name: columnEmptyText
+        type: Record<string, string> | undefined
+        description: 列の値 → 項目が 0 件の列に出す文言
+      - name: viewSwitch
+        type: boolean | undefined
+        description: '`false` で「ボード・表」の切り替えを出さない'
+      - name: filterDrawer
+        type: boolean | undefined
+        description: '`false` で絞り込みのボタンとドロワーを出さない'
+      - name: stackMaxWidth
+        type: number | undefined
+        description: 要素の幅がこの値（px）以下のときボードの列を縦に並べる
+      - name: dragScroll
+        type: boolean | undefined
+        description: '`true` でボードの背景のドラッグで横にスクロールする'
+    refs:
+      - IF-797-1#request[order]
+      - IF-797-1#request[columnEmptyText]
+      - IF-797-1#request[viewSwitch]
+      - IF-797-1#request[filterDrawer]
+      - IF-797-1#request[stackMaxWidth]
+      - IF-797-1#request[dragScroll]
+      - DATA-797-1#
 constants:
   - name: VIEW_ICON_NAMES
     title: 使用できるアイコン
@@ -109,9 +142,49 @@ functions:
         expected: それぞれ `TypeError` を投げ、メッセージに `opts.columns`・`opts.items`・`opts.group`・`opts.filter`・`opts.default`・`opts.icons` のうちの該当する名前を含む
     refs:
       - IF-472-30#exceptions[TypeError]
+  - name: checkViewElementOptions
+    title: ビューのカスタム要素だけの指定を確認する
+    container: src/views/spec.ts
+    summary: '`order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する'
+    kind: 関数
+    scope: internal
+    args:
+      - name: opts
+        type: '{ order: unknown; columnEmptyText: unknown; viewSwitch: unknown; filterDrawer: unknown; stackMaxWidth: unknown; dragScroll: unknown }'
+        required: true
+        description: 要素に代入された値
+    returns:
+      type: '{ name: string; reason: string } | undefined'
+      description: 最初に見つけた誤り。`undefined` は誤りが無い
+    process: |-
+      次の順に確認し、`order[1]` の形式で `name` に入れる。どれも `undefined` は誤りにしない
+      1. `order` は文字列の配列
+      2. `columnEmptyText` は配列でないオブジェクトで、値が文字列
+      3. `viewSwitch`・`filterDrawer`・`dragScroll` は真偽値
+      4. `stackMaxWidth` は 1 以上の整数（`Number.isInteger`）
+    unit_tests:
+      - name: test_check_view_element_options
+        case: 正常
+        summary: 正しい指定と省いた指定は誤りを返却しない
+        condition: IF-797-1 の 3 つの正常系の指定と、6 つとも `undefined` の指定
+        mock: なし
+        expected: どれも `undefined`
+      - name: test_check_view_element_options_when_invalid
+        case: 異常
+        summary: 誤りの指定の名前を返却する
+        condition: '`order` が `["未着手", 1]`、`columnEmptyText` が配列、`viewSwitch` が文字列、`stackMaxWidth` が `0` と `767.5`、`dragScroll` が `1` の 6 通り'
+        mock: なし
+        expected: '`name` が `order[1]`・`columnEmptyText`・`viewSwitch`・`stackMaxWidth`・`stackMaxWidth`・`dragScroll`'
+    refs:
+      - IF-797-1#exceptions
 lead: 'ビューの公開の型・使用できるアイコン・引数の検査を受け持ち、ビューの部品の引数を変えるときに参照する。'
 tags:
   - name: topic:ビュー
     main: true
   - name: topic:コメント
   - name: action:検査
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `ViewElementOptions`・`checkViewElementOptions` | ビュー・指定・確認・check・options | `MdmarkViewOptions`・`checkViewOptions` | 別に新規作成する。`checkViewOptions` は `mountView` の引数の確認で誤りを `TypeError` で投げるが、要素の指定は例外を投げずに通知ブロックにするため誤りを返却する。`mountView` はこの 6 つを受け付けないため `MdmarkViewOptions` に加えない |

@@ -64,3 +64,57 @@ test("test_check_view_options_when_invalid", async () => {
     expect(() => checkViewOptions(el, opts)).toThrow(name);
   }
 });
+
+/** ビューのカスタム要素だけの指定を全て省いた値 */
+const NO_ELEMENT_OPTIONS = {
+  order: undefined,
+  columnEmptyText: undefined,
+  viewSwitch: undefined,
+  filterDrawer: undefined,
+  stackMaxWidth: undefined,
+  dragScroll: undefined,
+};
+
+// 正しい指定と省いた指定は誤りを返却しない（正常系）
+test("test_check_view_element_options", async () => {
+  // 準備
+  const { checkViewElementOptions } = await loadSpec();
+  const cases = [
+    NO_ELEMENT_OPTIONS,
+    {
+      ...NO_ELEMENT_OPTIONS,
+      order: ["未着手", "進行中", "完了"],
+      columnEmptyText: { 進行中: "この工程の項目はありません。" },
+    },
+    {
+      ...NO_ELEMENT_OPTIONS,
+      viewSwitch: false,
+      filterDrawer: false,
+      stackMaxWidth: 767,
+    },
+    { ...NO_ELEMENT_OPTIONS, dragScroll: true },
+  ];
+  // 実行・検証
+  for (const opts of cases) {
+    expect(checkViewElementOptions(opts)).toBeUndefined();
+  }
+});
+
+// 誤りの指定の名前を返却する（異常系）
+test("test_check_view_element_options_when_invalid", async () => {
+  // 準備
+  const { checkViewElementOptions } = await loadSpec();
+  const cases: Array<{ opts: Record<string, unknown>; name: string }> = [
+    { opts: { order: ["未着手", 1] }, name: "order[1]" },
+    { opts: { columnEmptyText: ["進行中"] }, name: "columnEmptyText" },
+    { opts: { viewSwitch: "false" }, name: "viewSwitch" },
+    { opts: { stackMaxWidth: 0 }, name: "stackMaxWidth" },
+    { opts: { stackMaxWidth: 767.5 }, name: "stackMaxWidth" },
+    { opts: { dragScroll: 1 }, name: "dragScroll" },
+  ];
+  // 実行・検証
+  for (const { opts, name } of cases) {
+    const issue = checkViewElementOptions({ ...NO_ELEMENT_OPTIONS, ...opts });
+    expect(issue?.name).toBe(name);
+  }
+});

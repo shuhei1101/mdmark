@@ -565,3 +565,177 @@ test("test_focus_row_by_key_when_missing", async () => {
   expect(document.activeElement).toBe(before);
   expect(bodyRows(root).map((row) => row.tabIndex)).toEqual(tabIndexes);
 });
+
+/** 担当が `鈴木太郎` の行を持つ表（担当と状態の列を編集できる）を描いた要素と、その中の表の囲み */
+async function createCaretTable(): Promise<{
+  root: HTMLElement;
+  wrapper: HTMLElement;
+}> {
+  const { renderTable } = await loadPart();
+  const html = renderTable({
+    kind: "data",
+    features: ["sort"],
+    columns: ["タイトル", "担当", "状態"],
+    rows: [
+      ["設計", "佐藤", "未着手"],
+      ["列の幅", "鈴木太郎", "進行中"],
+    ],
+    columnKeys: ["title", "owner", "state"],
+    rowKeys: ["R1", "R2"],
+    pressable: true,
+    editable: [1, 2],
+  });
+  const root = createRootFromHtml(html);
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  for (const cell of root.querySelectorAll<HTMLElement>("td")) {
+    cell.style.width = "240px";
+  }
+  return { root, wrapper };
+}
+
+/** createCaretTable の行の値 */
+const caretValues: Record<string, string[]> = {
+  R1: ["設計", "佐藤", "未着手"],
+  R2: ["列の幅", "鈴木太郎", "進行中"],
+};
+
+/** セルの文字の `offset` 文字目の前の座標 */
+function pointBefore(
+  cell: HTMLElement,
+  offset: number,
+): { x: number; y: number } {
+  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  let rest = offset;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const length = node.textContent?.length ?? 0;
+    if (rest <= length) {
+      const range = document.createRange();
+      range.setStart(node, rest);
+      range.setEnd(node, Math.min(rest + 1, length));
+      const rect = range.getBoundingClientRect();
+      return { x: rect.left + 1, y: rect.top + rect.height / 2 };
+    }
+    rest -= length;
+  }
+  throw new Error("文字がありません");
+}
+
+/** セルの右端の余白の座標 */
+function pointRightBlank(cell: HTMLElement): { x: number; y: number } {
+  const rect = cell.getBoundingClientRect();
+  return { x: rect.right - 4, y: rect.top + rect.height / 2 };
+}
+
+/** 座標を持つ押下を送る */
+function clickAt(target: Element, point: { x: number; y: number }): void {
+  target.dispatchEvent(
+    new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      clientX: point.x,
+      clientY: point.y,
+    }),
+  );
+}
+
+/** 値 `鈴木太郎` の入力欄をページに配置する */
+function createInput(): HTMLInputElement {
+  const root = createRootFromHtml('<input type="text" value="鈴木太郎">');
+  const input = root.querySelector("input");
+  if (!input) {
+    throw new Error("入力欄がありません");
+  }
+  input.focus();
+  return input;
+}
+
+// pointer の列は押した位置、F2 は末尾、select の列は全てを選ぶ（正常系）
+test("test_attach_table_rows_when_edit_caret_pointer", async () => {
+  // 準備
+  const { attachTableRows } = await loadRows();
+  const { root, wrapper } = await createCaretTable();
+  const handlers = {
+    ...createHandlers(),
+    valueOf: (key: string, column: number) =>
+      caretValues[key]?.[column] ?? null,
+    editCaretOf: (column: number) => (column === 1 ? "pointer" : "select"),
+  };
+  detachers.push(
+    attachTableRows(wrapper, handlers as Parameters<typeof attachTableRows>[1]),
+  );
+  const selection = (input: HTMLInputElement | null | undefined) => [
+    input?.selectionStart,
+    input?.selectionEnd,
+  ];
+  const inputOf = (column: number) =>
+    cellAt(root, 1, column).querySelector<HTMLInputElement>("input");
+  // 実行
+  const owner = cellAt(root, 1, 1);
+  clickAt(owner, pointBefore(owner, 2));
+  const clicked = selection(inputOf(1));
+  press(inputOf(1) ?? root, "Escape");
+  press(bodyRows(root)[1] ?? root, "F2");
+  const byKey = selection(inputOf(1));
+  press(inputOf(1) ?? root, "Escape");
+  const state = cellAt(root, 1, 2);
+  clickAt(state, pointBefore(state, 1));
+  const selected = selection(inputOf(2));
+  // 検証
+  expect(clicked).toEqual([2, 2]);
+  expect(byKey).toEqual([4, 4]);
+  expect(selected).toEqual([0, "進行中".length]);
+});
+
+// 指定ごとに全て選ぶ・位置に配置する・末尾に配置する（正常系）
+test("test_place_caret", async () => {
+  // 準備
+  const { placeCaret } = (await loadRows()) as unknown as {
+    placeCaret: (options: {
+      input: HTMLInputElement;
+      mode: "select" | "pointer";
+      offset?: number;
+    }) => void;
+  };
+  const cases: Array<{ mode: "select" | "pointer"; offset?: number }> = [
+    { mode: "select" },
+    { mode: "pointer", offset: 2 },
+    { mode: "pointer" },
+    { mode: "pointer", offset: 9 },
+  ];
+  // 実行
+  const results = cases.map((options) => {
+    const input = createInput();
+    placeCaret({ input, ...options });
+    return [input.selectionStart, input.selectionEnd];
+  });
+  // 検証
+  expect(results).toEqual([
+    [0, 4],
+    [2, 2],
+    [4, 4],
+    [4, 4],
+  ]);
+});
+
+// 文字の間を押した位置はその番号、右の余白は undefined（正常系）
+test("test_caret_offset_at", async () => {
+  // 準備
+  const { caretOffsetAt } = (await loadRows()) as unknown as {
+    caretOffsetAt: (options: {
+      cell: HTMLTableCellElement;
+      x: number;
+      y: number;
+    }) => number | undefined;
+  };
+  const { root } = await createCaretTable();
+  const cell = cellAt(root, 1, 1) as HTMLTableCellElement;
+  // 実行
+  const between = caretOffsetAt({ cell, ...pointBefore(cell, 2) });
+  const blank = caretOffsetAt({ cell, ...pointRightBlank(cell) });
+  // 検証
+  expect(between).toBe(2);
+  expect(blank).toBeUndefined();
+});

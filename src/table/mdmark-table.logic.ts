@@ -38,7 +38,16 @@ export type MdmarkTableColumn = {
   verticalAlign?: "top" | "middle";
   /** `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `values` に含めない */
   addInput?: boolean;
+  /** 編集を始めたときの入力位置（省くと要素の `editCaret`） */
+  editCaret?: MdmarkTableEditCaret;
 };
+
+/** 編集を始めたときの入力位置（`select` は値を全て選ぶ、`pointer` は押した位置の文字の間に置く） */
+export type MdmarkTableEditCaret = "select" | "pointer";
+
+/** 入力位置の指定が `select`・`pointer` か（省略を含む） */
+const isOptionalEditCaret = (value: unknown): boolean =>
+  value === undefined || value === "select" || value === "pointer";
 
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
 export type MdmarkTableRow = {
@@ -83,6 +92,10 @@ export type MdmarkTableAddFeature = {
   keyTitle?: string;
   /** 入力した行のキーの検査 */
   validateKey?: MdmarkTableValidateKey;
+  /** 空のキーの誤りの文言（省くと部品の文言） */
+  emptyKeyMessage?: string;
+  /** 重なるキーの誤りの文言。`{key}` を入力したキーに置き換える（省くと部品の文言） */
+  duplicateKeyMessage?: string;
 };
 
 /** 表の機能（`<mdmark-table>` の `features`） */
@@ -272,7 +285,7 @@ const displayIssue = (
   path: string,
   index: number,
 ): TableSpecIssue | undefined => {
-  const { hideMaxWidth, sortable, verticalAlign, addInput } = column;
+  const { hideMaxWidth, sortable, verticalAlign, addInput, editCaret } = column;
   const hideIssue = hideMaxWidthIssue(hideMaxWidth, path, index);
   if (hideIssue) {
     return hideIssue;
@@ -292,6 +305,12 @@ const displayIssue = (
   }
   if (!isOptionalBoolean(addInput)) {
     return issueOf(`${path}.addInput`, " に真偽値を指定してください。");
+  }
+  if (!isOptionalEditCaret(editCaret)) {
+    return issueOf(
+      `${path}.editCaret`,
+      " に `select` か `pointer` を指定してください。",
+    );
   }
   return undefined;
 };
@@ -467,9 +486,18 @@ const addFeatureIssue = (
       " に空でない文字列を指定してください。",
     );
   }
-  return add.validateKey !== undefined && typeof add.validateKey !== "function"
-    ? issueOf("features.add.validateKey", " に関数を指定してください。")
-    : undefined;
+  if (add.validateKey !== undefined && typeof add.validateKey !== "function") {
+    return issueOf("features.add.validateKey", " に関数を指定してください。");
+  }
+  for (const name of ["emptyKeyMessage", "duplicateKeyMessage"] as const) {
+    if (add[name] !== undefined && !isFilledText(add[name])) {
+      return issueOf(
+        `features.add.${name}`,
+        " に空でない文字列を指定してください。",
+      );
+    }
+  }
+  return undefined;
 };
 
 /** 表の機能の誤り */
@@ -608,11 +636,15 @@ export const checkTableSpec = (spec: {
   rows: unknown;
   features: unknown;
   state?: unknown;
+  editCaret?: unknown;
 }): TableSpecIssue | undefined =>
   columnsIssue(spec.columns) ??
   rowsIssue(spec.rows) ??
   featuresIssue(spec.features) ??
-  checkTableState(spec.state);
+  checkTableState(spec.state) ??
+  (isOptionalEditCaret(spec.editCaret)
+    ? undefined
+    : issueOf("editCaret", " に `select` か `pointer` を指定してください。"));
 
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export const cellText = (
@@ -642,13 +674,19 @@ export const checkNewRowKey = (options: {
   values: Record<string, string>;
   rows: MdmarkTableRow[];
   validateKey?: MdmarkTableValidateKey | undefined;
+  emptyKeyMessage?: string | undefined;
+  duplicateKeyMessage?: string | undefined;
 }): string | null => {
   const { key, values, rows, validateKey } = options;
   if (key === "") {
-    return EMPTY_ROW_KEY_MESSAGE;
+    return options.emptyKeyMessage ?? EMPTY_ROW_KEY_MESSAGE;
   }
   if (rows.some((row) => row.key === key)) {
-    return `行のキー ${key} は既にあるため追加できませんでした。別のキーを入力してください。`;
+    const template =
+      options.duplicateKeyMessage ??
+      "行のキー {key} は既にあるため追加できませんでした。別のキーを入力してください。";
+    // 置換に関数を指定し、キーの `$` を置換の記号として解釈しない
+    return template.replaceAll("{key}", () => key);
   }
   return validateKey ? validateKey(key, values) : null;
 };

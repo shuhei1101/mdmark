@@ -76,6 +76,68 @@ flows:
       - 修正中に Esc か「キャンセル」を押すと、イベントは届かず本文が修正前に戻り、修正のボタンへフォーカスが戻る
       - '`c-3` の削除を押すと、確認を挟まずに `mdmark-comment-delete` が `{ id: "c-3" }` で 1 回届き、アプリが `comments` を指定し直すまで一覧は変わらない'
     test: test_normal_when_comment_located_edited_deleted
+  - name: 正常系（行の差し込み・本文の差し替え・アプリの入力欄）
+    summary: 差し込んだ要素と差し替えた本文を行ごとに描き、修正のボタンで入力欄を開かずにイベントを送信する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-edit-request` を受け、`detail` を配列に記録する
+      - name: コメントと操作
+        description: 正常系と同じ 3 件。`renderRowLead` は class `app-lead` の `button` を、`renderRowFooter` は class `app-footer` の `div` の中に `button` を、`renderBody` は class `app-body` の `details` を返却する。`externalForm` は `true`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant L as mdmark-comment-list
+        A->>L: renderRowLead・renderRowFooter・renderBody・externalForm を指定する
+        L->>A: 3 つの関数を行ごとに呼ぶ
+        A-->>L: 差し込む中身と本文
+        A->>L: c-1 の app-lead を押す
+        A->>L: c-2 の修正を押す
+        L-->>A: mdmark-comment-edit-request（id: c-2）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 3 件の行がそれぞれ、チェックボックスの後ろに `app-lead`、本文の下に `app-footer`、本文の箇所に `app-body` を 1 つずつ持ち、関数の引数がその行のコメントと同じ値
+      - '`c-1` の `app-lead`・`app-footer` の中のボタン・`app-body` の `summary` を押しても `mdmark-comment-locate` は届かず、選択も変わらない'
+      - '`c-2` の修正を押すと `textarea` は開かず、`mdmark-comment-edit-request` が `{ id: "c-2" }` で 1 回届く。`mdmark-comment-edit` は届かない'
+      - '`renderBody` が例外を投げる指定に代入し直すと、本文が文字で出て、`console.error` に元のエラーが出る'
+    test: test_normal_when_rows_rendered_by_app
+  - name: 正常系（元に戻す行・文書に紐付かないまとまり）
+    summary: '`removed` の行を「元に戻す」の行で描き、`docId` を持たないコメントを先頭のまとまりに並べる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-comments-select`・`mdmark-comment-restore` を受け、`detail` を配列に記録する
+      - name: コメントと操作
+        description: 正常系と同じ 3 件に、`docId`・`docTitle`・`quote` を持たない `c-4`（本文 `全体の構成を見直す。章の並びを入れ替えて、導入を先にする`）を加える。`removed` は `["c-3"]`、`selected` は `["c-1", "c-3"]`。`renderRowFooter` は全ての行に `未反映` を返却する。初めは `unanchoredTitle` を持たない
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant L as mdmark-comment-list
+        A->>L: comments・removed・selected を指定する
+        L->>A: 先頭のまとまりと元に戻す行
+        A->>L: c-3 の「元に戻す」を押す
+        L-->>A: mdmark-comment-restore（id: c-3）
+        A->>L: unanchoredTitle を指定する
+        L->>A: 見出しを持つ先頭のまとまり
+      ```
+
+      <!-- /map -->
+    expected:
+      - 先頭のまとまりが `role="group"`・`aria-label="その他のコメント"` で見出しを持たず、`c-4` を引用なしで持つ。`c-4` のチェックボックスの `aria-label` が `全体の構成を見直す。章の並びを入れ替えて… のコメントを選ぶ`
+      - '`c-3` の行が `削除しました` と「元に戻す」を持ち、チェックボックス・修正・削除のボタンと `未反映` を持たない。バーが `1 件選択中` で、「すべて選択」が途中の状態'
+      - '「元に戻す」を押すと `mdmark-comment-restore` が `{ id: "c-3" }` で 1 回届き、`removed` を指定し直すまで行は変わらない。`mdmark-comments-select` は届かない。`removed` を `[]` で指定し直すと `c-3` の行が戻り、フォーカスが `c-3` の削除のボタンへ移る'
+      - '`unanchoredTitle: "スレッドへの返信"` を代入すると、先頭のまとまりに見出し `スレッドへの返信` と `1 件` が出て、`aria-label` が `スレッドへの返信` になる'
+    test: test_normal_when_removed_and_unanchored
   - name: 正常系（空・長い値）
     summary: コメントが 0 件のときは空の表示だけを出し、長い値は要素の幅で折り返す
     setup:
@@ -132,7 +194,7 @@ flows:
       - 後ろの段落が表示されている。正しい指定を代入し直すと通知ブロックが無くなり一覧が描かれる
     test: test_error_when_data_invalid
 idempotent: true
-side_effects: 要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
+side_effects: 要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete`・`mdmark-comment-edit-request`・`mdmark-comment-restore` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
 callers:
   - SC-797-2#
   - SC-797-1#
@@ -152,21 +214,22 @@ request:
     example: c-1
   - name: comments[].docId
     type: string
-    required: true
+    required: false
     location: argument
-    description: 文書の ID。同じ値のコメントを 1 つのまとまりにする
+    description: 文書の ID。同じ値のコメントを 1 つのまとまりにする。省くと、文書のまとまりより前の、文書に紐付かないまとまりに並べる
     example: guide-install
   - name: comments[].docTitle
     type: string
-    required: true
+    required: false
     location: argument
     description: まとまりの見出しに出す文書のタイトル
     example: 導入の手順
+    notes: '`comments[].docId` を持つコメントでは必須'
   - name: comments[].quote
     type: string
-    required: true
+    required: false
     location: argument
-    description: コメントを付けた本文の文字
+    description: コメントを付けた本文の文字。省くと引用を出さず、行の名前を本文の先頭 20 文字（超えるときは末尾に `…`）にする
     example: 配布物を読み込む
   - name: comments[].body
     type: string
@@ -212,6 +275,43 @@ request:
     default: '`"コメントはありません。"`'
     location: argument
     description: コメントが 0 件のときに出す文言（要素のプロパティ）
+  - name: unanchoredTitle
+    type: string
+    required: false
+    default: なし（見出しを出さず、まとまりの `aria-label` を `その他のコメント` にする）
+    location: argument
+    description: 文書に紐付かないまとまりの見出し（要素のプロパティ）。見出しの後ろに件数を出し、まとまりの `aria-label` にもする
+    example: スレッドへの返信
+  - name: externalForm
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` のとき、修正のボタンを押しても要素の入力欄を開かず、`mdmark-comment-edit-request` を送信する（要素のプロパティ）'
+  - name: removed
+    type: string[]
+    required: false
+    default: '`[]`'
+    location: argument
+    description: 元に戻す行として描くコメントの `comments[].id`（要素のプロパティ）。無い ID は無視する
+  - name: renderRowLead
+    type: '(comment: MdmarkCommentListItem) => Node | string | null'
+    required: false
+    default: なし（差し込まない）
+    location: argument
+    description: 行の頭（チェックボックスの後ろ）に差し込む中身を返却する関数（要素のプロパティ）。`null` を返却した行には差し込まない
+  - name: renderRowFooter
+    type: '(comment: MdmarkCommentListItem) => Node | string | null'
+    required: false
+    default: なし（差し込まない）
+    location: argument
+    description: 行の本文の下に差し込む中身を返却する関数（要素のプロパティ）。`null` を返却した行には差し込まない
+  - name: renderBody
+    type: '(comment: MdmarkCommentListItem) => Node | string'
+    required: false
+    default: なし（本文を文字として出す）
+    location: argument
+    description: 行の本文の代わりに描く中身を返却する関数（要素のプロパティ）
 request_example: |-
   ```json
   {
@@ -245,12 +345,18 @@ response:
   - name: mdmark-comment-delete.detail.id
     type: string
     description: 削除を押したコメントの `id`
-response_notes: 5 つのイベントは `<mdmark-comment-list>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-comment-edit` だけは `cancelable` で、受け取った側が `preventDefault()` すると本文を修正前の値に戻す。削除は確認を挟まずに送信し、確認と取り消しはアプリが持つ
+  - name: mdmark-comment-edit-request.detail.id
+    type: string
+    description: '`externalForm` が `true` の要素で、修正を押したコメントの `id`'
+  - name: mdmark-comment-restore.detail.id
+    type: string
+    description: 元に戻す行の「元に戻す」を押したコメントの `id`
+response_notes: 7 つのイベントは `<mdmark-comment-list>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。`mdmark-comment-edit` だけは `cancelable` で、受け取った側が `preventDefault()` すると本文を修正前の値に戻す。削除は確認を挟まずに送信し、確認と取り消しはアプリが持つ。`mdmark-comment-edit-request` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-edit` は `externalForm` が `true` の要素では送信しない。`mdmark-comment-restore` を送信しても、アプリが `removed` を指定し直すまで行は変えない
 exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して一覧を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない'
+    condition: '`comments` が配列でない、要素がオブジェクトでないか必須のキーが文字列でない、`docId` を持つ要素の `docTitle` が文字列でない、`docId`・`quote` が文字列でない、`createdAt` が日時として解釈できない、`id` が重なる、`selected` が文字列の配列でない、`actions` が配列でないか `key`・`label` が空でない文字列でないか `key` が重なる、`emptyText` が文字列でない、`unanchoredTitle` が文字列でない、`externalForm` が真偽値でない、`removed` が文字列の配列でない、`renderRowLead`・`renderRowFooter`・`renderBody` が関数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -260,7 +366,7 @@ constraints:
   - item: 描くとき
     constraint: 要素がページにあり `comments` が指定されているときに描く。登録する前に代入したプロパティも、登録した後に読み取る
   - item: 一覧の構造
-    constraint: '文書ごとのまとまりは見出しとコメントの `ul` を持ち、コメントはチェックボックス（`aria-label` は `{選んだ文字} のコメントを選ぶ`）・箇所へ移るボタン（選んだ文字・本文・作成日時）・修正と削除のアイコンのボタン（ツールチップと `aria-label` を持つ）を並べる。選んだ文字・本文・タイトルは文字として出し、`overflow-wrap: anywhere` で折り返す'
+    constraint: '文書ごとのまとまりは見出しとコメントの `ul` を持ち、コメントはチェックボックス（`aria-label` は `{選んだ文字} のコメントを選ぶ`。`quote` を持たない行は `{本文の先頭} のコメントを選ぶ`）・箇所へ移るボタン（選んだ文字・本文・作成日時）・修正と削除のアイコンのボタン（ツールチップと `aria-label` を持つ）を並べる。選んだ文字・本文・タイトルは文字として出し、`overflow-wrap: anywhere` で折り返す'
   - item: 選択
     constraint: バーに「すべて選択」のチェックボックスと `{件数} 件選択中`（`aria-live="polite"`）を出す。一部だけ選んだときは「すべて選択」を `indeterminate` にし、押すと全てを選ぶ。全て選んだ状態で押すと全ての選択を解除する。選択が変わるたびに `mdmark-comments-select` を 1 回送信する。選んだコメントはチェックボックスと面の色で示す
   - item: 選んだコメントへの操作
@@ -271,6 +377,16 @@ constraints:
     constraint: 修正のボタンで本文を `textarea`（`aria-label` は `本文を修正する`、文字の大きさ 16px 以上）と「保存」「キャンセル」にしてフォーカスを移す。「保存」で値が変わったときだけ `mdmark-comment-edit` を送信し、取り消されなければ新しい本文を出す。「キャンセル」と Esc は送信せずに戻し、修正のボタンへフォーカスを戻す。同時に修正するコメントは 1 件だけ
   - item: 削除
     constraint: 削除のボタンで確認を挟まずに `mdmark-comment-delete` を送信し、アプリが `comments` を指定し直すまで一覧を変えない
+  - item: 文書に紐付かないまとまり
+    constraint: '`docId` を持たないコメントは、文書のまとまりより前の 1 つのまとまりに配列の順で並べる。まとまりは `role="group"` で、`unanchoredTitle` を持つときは見出し（タイトルと件数）を出して `aria-label` にし、持たないときは見出しを出さずに `aria-label` を `その他のコメント` にする。`docId` を持たないコメントが無いときはまとまりを出さない'
+  - item: 行の差し込み
+    constraint: '`renderRowLead` の返却値をチェックボックスの後ろ、`renderRowFooter` の返却値を本文の下に配置する。差し込んだ中身のボタン・入力欄・リンクを押しても `mdmark-comment-locate` を送信せず、選択も変えない。関数が例外を投げたか `Node`・文字列・`null` でない値を返却したときは、その行に差し込まず、元のエラーを `console.error` に出す'
+  - item: 本文の差し替え
+    constraint: '`renderBody` を持つときは、本文の箇所だけを返却値にし、選んだ文字・作成日時・修正と削除のボタンは今のまま出す。中身のボタン・入力欄・リンクを押しても `mdmark-comment-locate` を送信しない。関数が例外を投げたか `Node`・文字列でない値を返却したときは、その行の本文を文字として出し、元のエラーを `console.error` に出す。修正中は `renderBody` を呼ばずに入力欄を出す'
+  - item: アプリの入力欄
+    constraint: '`externalForm` が `true` の要素は、修正のボタンを押すと入力欄を開かずに `mdmark-comment-edit-request` を 1 回送信する。本文・フォーカス・選択は変えない'
+  - item: 元に戻す行
+    constraint: '`removed` の行は、選んだ文字と本文の代わりに `削除しました` と「元に戻す」のボタンを出し、チェックボックス・修正と削除のボタンを出さない。押しても `mdmark-comment-locate` を送信しない。「すべて選択」と選択の件数と操作の対象に含めず、`selected` にある ID でも選んでいない状態で描く。`renderRowLead`・`renderRowFooter`・`renderBody` を呼ばない。「元に戻す」を押すと `mdmark-comment-restore` を 1 回送信する。フォーカスがその行の中にあるときに元に戻す行へ変わったら「元に戻す」のボタンへ、元に戻ったらその行の削除のボタンへフォーカスを移す。`removed` だけを代入し直したときは、行の表示だけを書き換え、ほかの行の選択とフォーカスを保つ'
   - item: 描き直し
     constraint: プロパティを代入し直すと描き直す。同じ `id` のコメントの選択とフォーカスを保ち、修正中の入力欄は取り消す
   - item: 片付け
@@ -279,7 +395,7 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comment-list`、`HTMLElementEventMap` に 5 つのイベントを加える。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型'
+    constraint: '`MdmarkCommentListElement`・`MdmarkCommentListItem`・`MdmarkCommentListAction`・`MdmarkCommentListRender`・`MdmarkCommentsSelectDetail`・`MdmarkCommentsActionDetail`・`MdmarkCommentLocateDetail`・`MdmarkCommentDeleteDetail`・`MdmarkCommentEditRequestDetail`・`MdmarkCommentRestoreDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comment-list`、`HTMLElementEventMap` に 7 つのイベントを加える。`mdmark-comment-edit` の `detail` は `<mdmark-comments>` の `MdmarkCommentEditDetail` と同じ型'
 refs:
   - DATA-834-1#
   - IF-797-2#
