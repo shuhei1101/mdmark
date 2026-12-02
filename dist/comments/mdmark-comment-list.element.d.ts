@@ -2,12 +2,12 @@
 export type MdmarkCommentListItem = {
     /** コメントの ID */
     id: string;
-    /** 文書の ID */
-    docId: string;
-    /** 文書のタイトル */
-    docTitle: string;
-    /** 選んだ文字 */
-    quote: string;
+    /** 文書の ID（無いコメントは文書に紐付かないまとまりに並べる） */
+    docId?: string;
+    /** 文書のタイトル（`docId` を持つときは必須） */
+    docTitle?: string;
+    /** 選んだ文字（無いコメントは引用を出さない） */
+    quote?: string;
     /** 本文 */
     body: string;
     /** ISO 8601 の作成日時 */
@@ -42,6 +42,20 @@ export type MdmarkCommentDeleteDetail = {
     /** 削除を押したコメントの `id` */
     id: string;
 };
+/** 修正の依頼のイベントの値 */
+export type MdmarkCommentEditRequestDetail = {
+    /** 修正のボタンを押したコメントの `id` */
+    id: string;
+};
+/** 元に戻すイベントの値 */
+export type MdmarkCommentRestoreDetail = {
+    /** 「元に戻す」を押したコメントの `id` */
+    id: string;
+};
+/** 行の頭・本文の下に差し込む中身の描き方。`null` を返却するとその場所を配置しない */
+export type MdmarkCommentListRenderRow = (comment: MdmarkCommentListItem) => Node | string | null;
+/** 本文の描き方 */
+export type MdmarkCommentListRenderBody = (comment: MdmarkCommentListItem) => Node | string;
 /** カスタム要素の名前 */
 export declare const COMMENT_LIST_ELEMENT_NAME = "mdmark-comment-list";
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -57,6 +71,12 @@ export declare const checkCommentList: (spec: {
     selected: unknown;
     actions: unknown;
     emptyText: unknown;
+    unanchoredTitle: unknown;
+    externalForm: unknown;
+    removed: unknown;
+    renderRowLead: unknown;
+    renderRowFooter: unknown;
+    renderBody: unknown;
 }) => ListIssue | undefined;
 /** コメントを代入すると、次のマイクロタスクで文書ごとにまとめた一覧か通知ブロックを描き、一覧の操作をイベントで送信するカスタム要素 */
 export declare class MdmarkCommentListElement extends BaseElement {
@@ -73,6 +93,24 @@ export declare class MdmarkCommentListElement extends BaseElement {
     /** 空のときの文言 */
     get emptyText(): string | undefined;
     set emptyText(value: string | undefined);
+    /** 文書に紐付かないまとまりの見出し */
+    get unanchoredTitle(): string | undefined;
+    set unanchoredTitle(value: string | undefined);
+    /** `true` のとき修正のボタンで入力欄を開かず `mdmark-comment-edit-request` を送信する */
+    get externalForm(): boolean;
+    set externalForm(value: boolean);
+    /** 元に戻す行で描くコメントの `id`。代入しても修正中の入力欄はほかの行で保つ */
+    get removed(): string[];
+    set removed(value: string[]);
+    /** 行の頭に差し込む中身の描き方 */
+    get renderRowLead(): MdmarkCommentListRenderRow | undefined;
+    set renderRowLead(value: MdmarkCommentListRenderRow | undefined);
+    /** 本文の下に差し込む中身の描き方 */
+    get renderRowFooter(): MdmarkCommentListRenderRow | undefined;
+    set renderRowFooter(value: MdmarkCommentListRenderRow | undefined);
+    /** 本文の描き方 */
+    get renderBody(): MdmarkCommentListRenderBody | undefined;
+    set renderBody(value: MdmarkCommentListRenderBody | undefined);
     /** 登録する前に代入されていた自身のプロパティを取り出してアクセサーへ設定し、受け取りを付けて描画を予約する */
     connectedCallback(): void;
     /** 受け取りを解除する。プロパティと中身は残し、ページへ戻すと描き直す */
@@ -81,6 +119,8 @@ export declare class MdmarkCommentListElement extends BaseElement {
     scheduleRender(): void;
     /** 指定を確認し、誤りがあれば通知ブロックを、無ければ一覧を描く */
     renderNow(): void;
+    /** 行の頭・本文・本文の下の場所ごとに描き方の関数を呼び、返却値を入れる */
+    fillSlots(): void;
     /** 押した要素の種類で、箇所への移動・操作・修正の開始・保存・取り消し・削除を実行する */
     handleClick(event: MouseEvent): void;
     /** チェックボックスで選択を切り替え、`mdmark-comments-select` を 1 回送信する */

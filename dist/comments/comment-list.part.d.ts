@@ -2,12 +2,12 @@
 export type CommentListEntry = {
     /** コメントの ID */
     id: string;
-    /** 文書の ID。同じ値のコメントを 1 つのまとまりにする */
-    docId: string;
+    /** 文書の ID。同じ値のコメントを 1 つのまとまりにする（無いコメントは文書に紐付かないまとまりに並べる） */
+    docId?: string | undefined;
     /** まとまりの見出しに出す文書のタイトル */
-    docTitle: string;
-    /** 選んだ文字 */
-    quote: string;
+    docTitle?: string | undefined;
+    /** 選んだ文字（無いコメントは引用を出さない） */
+    quote?: string | undefined;
     /** コメントの本文 */
     body: string;
     /** ISO 8601 の作成日時（`time` の `datetime`） */
@@ -29,4 +29,14 @@ export declare const renderCommentList: (props: {
     };
     emptyText?: string;
     id: string;
+    /** 文書に紐付かないまとまりの見出し */
+    unanchoredTitle?: string | undefined;
+    /** 元に戻す行で描くコメントの `id` */
+    removed?: string[] | undefined;
+    /** 行の頭のスロットを配置するか */
+    leadSlots?: boolean | undefined;
+    /** 本文のスロットを配置するか */
+    bodySlots?: boolean | undefined;
+    /** 本文の下のスロットを配置するか */
+    footerSlots?: boolean | undefined;
 }) => string;

@@ -1,5 +1,5 @@
 import { type MdmarkTableCellEditDetail } from "./mdmark-table.interact.ts";
-import { type MdmarkTableColumn, type MdmarkTableFeatures, type MdmarkTableRow, type MdmarkTableState } from "./mdmark-table.logic.ts";
+import { type MdmarkTableColumn, type MdmarkTableEditCaret, type MdmarkTableFeatures, type MdmarkTableRow, type MdmarkTableState } from "./mdmark-table.logic.ts";
 export type { MdmarkTableCellEditDetail };
 /** 行の押下のイベントの値 */
 export type MdmarkTableRowClickDetail = {
@@ -20,6 +20,9 @@ declare const BaseElement: typeof HTMLElement;
 /** 列の定義と行のデータを代入すると、次のマイクロタスクで表か通知ブロックを描くカスタム要素 */
 export declare class MdmarkTableElement extends BaseElement {
     #private;
+    /** 編集を始めたときの入力位置（列の `editCaret` が優先。既定 `select`） */
+    get editCaret(): MdmarkTableEditCaret | undefined;
+    set editCaret(value: MdmarkTableEditCaret | undefined);
     /** 列の定義 */
     get columns(): MdmarkTableColumn[] | undefined;
     set columns(value: MdmarkTableColumn[] | undefined);

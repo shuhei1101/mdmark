@@ -27,6 +27,14 @@ export declare function renderViewBoard(props: {
     cardSlots?: boolean | undefined;
     /** 選択中の項目のキー */
     selected?: string | undefined;
+    /** 列の値の並び（無い値は後ろに出た順で並べ、`order` にだけある値は 0 件の列にする） */
+    order?: string[] | undefined;
+    /** 0 件の列に出す、値ごとの文言 */
+    columnEmptyText?: Record<string, string> | undefined;
+    /** 列を縦に並べるか */
+    stacked?: boolean | undefined;
+    /** 背景のドラッグで横にスクロールするか */
+    dragScroll?: boolean | undefined;
 }): string;
 /** 項目の表を、`group` の列の値ごとに並べたボードと、表形式で切り替えて出す HTML を返却する */
 export declare function renderView(props: {
@@ -56,4 +64,16 @@ export declare function renderView(props: {
     selected?: string | undefined;
     /** ビューの要素の `id` の頭 */
     id: string;
+    /** ボードの列の値の並び */
+    order?: string[] | undefined;
+    /** ボードの 0 件の列に出す、値ごとの文言 */
+    columnEmptyText?: Record<string, string> | undefined;
+    /** `false` のときはボードと表形式の切り替えを出さない */
+    viewSwitch?: boolean | undefined;
+    /** `false` のときは表形式の絞り込みを出さない */
+    filterDrawer?: boolean | undefined;
+    /** ボードの列を縦に並べるか */
+    stacked?: boolean | undefined;
+    /** ボードの背景のドラッグで横にスクロールするか */
+    dragScroll?: boolean | undefined;
 }): string;

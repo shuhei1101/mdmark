@@ -8,6 +8,8 @@ export type ViewPartModule = {
     attachView: (view: HTMLElement) => () => void;
     /** ビューのカスタム要素が、描き直さずに選択中の項目を移すときに呼ぶ */
     selectViewItem: (el: HTMLElement, key: string | undefined) => void;
+    /** ビューのカスタム要素が、描き直さずにボードを縦に並べるかを切り替えるときに呼ぶ */
+    setViewStacked: (el: HTMLElement, stacked: boolean) => void;
 };
 /** ビューのカスタム要素だけが `drawView` に指定する、項目を押せるようにする指定 */
 export type ViewHooks = {
@@ -19,7 +21,26 @@ export type ViewHooks = {
     renderCard?: MdmarkViewRenderCard | undefined;
     /** 選択中の項目のキー */
     selected?: string | undefined;
+    /** ボードの列の値の並び */
+    order?: string[] | undefined;
+    /** ボードの 0 件の列に出す、値ごとの文言 */
+    columnEmptyText?: Record<string, string> | undefined;
+    /** `false` のときはボードと表形式の切り替えを出さない */
+    viewSwitch?: boolean | undefined;
+    /** `false` のときは表形式の絞り込みを出さない */
+    filterDrawer?: boolean | undefined;
+    /** ボードの列を縦に並べるか */
+    stacked?: boolean | undefined;
+    /** ボードの背景のドラッグで横にスクロールするか */
+    dragScroll?: boolean | undefined;
 };
+/** `data-drag-scroll` のボードの列の背景と列の見出しで押したポインターを動かすと、動かした分だけボードを横にスクロールする */
+export declare function attachBoardDragScroll(board: HTMLElement): {
+    detach: () => void;
+    wasDragged: () => boolean;
+};
+/** `el` の中のボードの `is-stacked` を `stacked` に合わせる（描き直さない） */
+export declare function setViewStacked(el: HTMLElement, stacked: boolean): void;
 /** `mountView` の指定から、`el` の中に class `mdmark` の要素を配置してビューを描き、表の操作と切り替えを付ける。`hooks.keys` があれば項目を押せるようにする */
 export declare function drawView(el: HTMLElement, opts: MdmarkViewOptions, hooks?: ViewHooks): () => void;
 /** ボードの差し込む場所ごとに `renderCard` を呼び、返却した `Node` か文字を入れる。失敗したカードは既定の中身を入れる */

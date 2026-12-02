@@ -24,7 +24,7 @@ export { render } from "./render/index.ts";
 export type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 export type { StandardSchemaV1 } from "./standard-schema.ts";
 export type { MdmarkViewHandle, MdmarkViewOptions } from "./views/spec.ts";
-import type { MdmarkCommentDeleteDetail, MdmarkCommentListElement, MdmarkCommentLocateDetail, MdmarkCommentsActionDetail, MdmarkCommentsSelectDetail } from "./comments/mdmark-comment-list.element.ts";
+import type { MdmarkCommentDeleteDetail, MdmarkCommentEditRequestDetail, MdmarkCommentListElement, MdmarkCommentLocateDetail, MdmarkCommentRestoreDetail, MdmarkCommentsActionDetail, MdmarkCommentsSelectDetail } from "./comments/mdmark-comment-list.element.ts";
 import type { MdmarkCommentEditDetail, MdmarkCommentQuoteDetail, MdmarkCommentRemoveDetail, MdmarkCommentsElement } from "./comments/mdmark-comments.element.ts";
 import type { MdmarkCommentDraft } from "./comments/spec.ts";
 import type { MdmarkGraphElement, MdmarkParamChangeDetail, MdmarkParamGraphElement } from "./diagram/mdmark-graph.element.ts";
@@ -32,12 +32,12 @@ import type { MdmarkMapElement, MdmarkNodeClickDetail } from "./map/mdmark-map.e
 import type { MdmarkTableCellEditDetail, MdmarkTableElement, MdmarkTableRowAddDetail, MdmarkTableRowClickDetail } from "./table/mdmark-table.element.ts";
 import type { MdmarkTableState } from "./table/mdmark-table.logic.ts";
 import type { MdmarkViewElement, MdmarkViewItemClickDetail } from "./views/mdmark-view.element.ts";
-export type { MdmarkCommentDeleteDetail, MdmarkCommentListAction, MdmarkCommentListElement, MdmarkCommentListItem, MdmarkCommentLocateDetail, MdmarkCommentsActionDetail, MdmarkCommentsSelectDetail, } from "./comments/mdmark-comment-list.element.ts";
+export type { MdmarkCommentDeleteDetail, MdmarkCommentEditRequestDetail, MdmarkCommentListAction, MdmarkCommentListElement, MdmarkCommentListItem, MdmarkCommentListRenderBody, MdmarkCommentListRenderRow, MdmarkCommentLocateDetail, MdmarkCommentRestoreDetail, MdmarkCommentsActionDetail, MdmarkCommentsSelectDetail, } from "./comments/mdmark-comment-list.element.ts";
 export type { MdmarkCommentEditDetail, MdmarkCommentQuoteDetail, MdmarkCommentRemoveDetail, MdmarkCommentsElement, } from "./comments/mdmark-comments.element.ts";
 export type { MdmarkGraphElement, MdmarkParamChangeDetail, MdmarkParamGraphElement, } from "./diagram/mdmark-graph.element.ts";
 export type { MdmarkMapElement, MdmarkNodeClickDetail, } from "./map/mdmark-map.element.ts";
 export type { MdmarkTableCellEditDetail, MdmarkTableElement, MdmarkTableRowAddDetail, MdmarkTableRowClickDetail, } from "./table/mdmark-table.element.ts";
-export type { MdmarkTableAddFeature, MdmarkTableColumn, MdmarkTableFeatures, MdmarkTableRow, MdmarkTableState, MdmarkTableValidateKey, MdmarkTableValue, } from "./table/mdmark-table.logic.ts";
+export type { MdmarkTableAddFeature, MdmarkTableColumn, MdmarkTableEditCaret, MdmarkTableFeatures, MdmarkTableRow, MdmarkTableState, MdmarkTableValidateKey, MdmarkTableValue, } from "./table/mdmark-table.logic.ts";
 export type { MdmarkViewElement, MdmarkViewItem, MdmarkViewItemClickDetail, MdmarkViewRenderCard, } from "./views/mdmark-view.element.ts";
 declare global {
     interface HTMLElementTagNameMap {
@@ -65,6 +65,8 @@ declare global {
         "mdmark-comments-action": CustomEvent<MdmarkCommentsActionDetail>;
         "mdmark-comment-locate": CustomEvent<MdmarkCommentLocateDetail>;
         "mdmark-comment-delete": CustomEvent<MdmarkCommentDeleteDetail>;
+        "mdmark-comment-edit-request": CustomEvent<MdmarkCommentEditRequestDetail>;
+        "mdmark-comment-restore": CustomEvent<MdmarkCommentRestoreDetail>;
     }
 }
 /** ビルドで埋めたバージョン（`v{MAJOR}.{MINOR}.{PATCH}`）を返却する */

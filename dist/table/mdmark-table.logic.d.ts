@@ -36,7 +36,11 @@ export type MdmarkTableColumn = {
     verticalAlign?: "top" | "middle";
     /** `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `values` に含めない */
     addInput?: boolean;
+    /** 編集を始めたときの入力位置（省くと要素の `editCaret`） */
+    editCaret?: MdmarkTableEditCaret;
 };
+/** 編集を始めたときの入力位置（`select` は値を全て選ぶ、`pointer` は押した位置の文字の間に置く） */
+export type MdmarkTableEditCaret = "select" | "pointer";
 /** 行のデータ（`<mdmark-table>` の `rows` の要素） */
 export type MdmarkTableRow = {
     /** 行のキー */
@@ -64,6 +68,10 @@ export type MdmarkTableAddFeature = {
     keyTitle?: string;
     /** 入力した行のキーの検査 */
     validateKey?: MdmarkTableValidateKey;
+    /** 空のキーの誤りの文言（省くと部品の文言） */
+    emptyKeyMessage?: string;
+    /** 重なるキーの誤りの文言。`{key}` を入力したキーに置き換える（省くと部品の文言） */
+    duplicateKeyMessage?: string;
 };
 /** 表の機能（`<mdmark-table>` の `features`） */
 export type MdmarkTableFeatures = Partial<Record<Exclude<MdmarkTableFeatureName, "add">, {
@@ -120,6 +128,7 @@ export declare const checkTableSpec: (spec: {
     rows: unknown;
     features: unknown;
     state?: unknown;
+    editCaret?: unknown;
 }) => TableSpecIssue | undefined;
 /** 行の値をセルに出す文字にする（文字列の配列は `, ` でつなぐ） */
 export declare const cellText: (value: MdmarkTableValue | string[] | undefined) => string;
@@ -131,6 +140,8 @@ export declare const checkNewRowKey: (options: {
     values: Record<string, string>;
     rows: MdmarkTableRow[];
     validateKey?: MdmarkTableValidateKey | undefined;
+    emptyKeyMessage?: string | undefined;
+    duplicateKeyMessage?: string | undefined;
 }) => string | null;
 /** 公開の `MdmarkTableState` を、`restoreTableState` が受ける `TableState` にする。無い列のキー・絞り込みを持たない列の絞り込みを除く */
 export declare const toInternalState: (options: {

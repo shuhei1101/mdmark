@@ -45,9 +45,29 @@ export declare class MdmarkViewElement extends BaseElement {
     /** 選択中の項目のキー。代入し直すと、描き直さずに選択中の表示だけを書き換える */
     get selected(): string | undefined;
     set selected(value: string | undefined);
+    /** ボードの列の値の並び */
+    get order(): string[] | undefined;
+    set order(value: string[] | undefined);
+    /** ボードの 0 件の列に出す、値ごとの文言 */
+    get columnEmptyText(): Record<string, string> | undefined;
+    set columnEmptyText(value: Record<string, string> | undefined);
+    /** `false` のときはボードと表形式の切り替えを出さない */
+    get viewSwitch(): boolean | undefined;
+    set viewSwitch(value: boolean | undefined);
+    /** `false` のときは表形式の絞り込みを出さない */
+    get filterDrawer(): boolean | undefined;
+    set filterDrawer(value: boolean | undefined);
+    /** 要素の幅がこの値（px）以下のとき、ボードの列を縦に並べる */
+    get stackMaxWidth(): number | undefined;
+    set stackMaxWidth(value: number | undefined);
+    /** `true` でボードの列の背景のドラッグで横にスクロールする */
+    get dragScroll(): boolean | undefined;
+    set dragScroll(value: boolean | undefined);
+    /** 要素の幅が `stackMaxWidth` 以下かで、描き直さずにボードを縦に並べるかを切り替える */
+    applyStacked(): void;
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、描画を予約する */
     connectedCallback(): void;
-    /** `document` の受け取りを解除する（プロパティは残し、ページへ戻すと描き直す） */
+    /** `document` の受け取りを解除し、幅の受け取りを止める（プロパティは残し、ページへ戻すと描き直す） */
     disconnectedCallback(): void;
     /** 描画を次のマイクロタスクに 1 回だけ予約する */
     scheduleRender(): void;

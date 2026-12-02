@@ -1,4 +1,4 @@
-import { type MdmarkTableColumn, type MdmarkTableRow, type MdmarkTableValue } from "./mdmark-table.logic.ts";
+import { type MdmarkTableColumn, type MdmarkTableEditCaret, type MdmarkTableRow, type MdmarkTableValue } from "./mdmark-table.logic.ts";
 /** セルの編集のイベントの値 */
 export type MdmarkTableCellEditDetail = {
     /** 行のキー */
@@ -35,6 +35,8 @@ export type TableRowHandlers = {
             values: Record<string, string>;
         }) => TableRowAddResult;
     } | undefined;
+    /** 列の番号の入力位置（省くと `select`） */
+    editCaretOf?: ((column: number) => MdmarkTableEditCaret) | undefined;
 };
 /** 行のキーの入力行の確定の結果（`error` は誤りを出し、`kept` は入力行を残し、`added` は閉じる） */
 export type TableRowAddResult = {
@@ -57,3 +59,15 @@ export declare const applyCellRenderers: (wrapper: HTMLElement, spec: {
     columns: MdmarkTableColumn[];
     rows: MdmarkTableRow[];
 }) => void;
+/** 編集を始めた入力欄に、`select` なら全てを選び、`pointer` なら押した位置の文字の間か末尾に入力位置を配置する */
+export declare function placeCaret(options: {
+    input: HTMLInputElement;
+    mode: MdmarkTableEditCaret;
+    offset?: number;
+}): void;
+/** 編集を始める前のセルで、押した座標がセルの文字の何文字目の後ろかを返却する。文字の上でないときは `undefined` */
+export declare function caretOffsetAt(options: {
+    cell: HTMLTableCellElement;
+    x: number;
+    y: number;
+}): number | undefined;

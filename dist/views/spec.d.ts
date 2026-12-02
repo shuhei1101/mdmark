@@ -42,3 +42,20 @@ export type ViewSpec = {
 export declare function isViewIconName(name: string): name is ViewIconName;
 /** `mountView` の引数がインターフェース定義のとおりかを確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
 export declare function checkViewOptions(el: unknown, opts: unknown): asserts opts is MdmarkViewOptions;
+/** ビューのカスタム要素だけの指定 */
+type ViewElementOptions = {
+    order: unknown;
+    columnEmptyText: unknown;
+    viewSwitch: unknown;
+    filterDrawer: unknown;
+    stackMaxWidth: unknown;
+    dragScroll: unknown;
+};
+/** 誤りの指定の名前と内容 */
+type ViewOptionIssue = {
+    name: string;
+    reason: string;
+};
+/** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
+export declare function checkViewElementOptions(opts: ViewElementOptions): ViewOptionIssue | undefined;
+export {};
