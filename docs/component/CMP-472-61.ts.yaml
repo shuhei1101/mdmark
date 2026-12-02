@@ -1512,7 +1512,7 @@ states:
       - name: addInput
         value: '{"id":"story-add","keyTitle":"行のキー","key":"t-6","fields":[{"label":"タイトル","value":"列の幅を見積もる"},{"label":"状態","value":"未着手"},{"label":"担当","value":"田中"},{"label":"更新日","value":""}],"error":""}'
   - name: TransparentPageBg
-    description: 利用側が `--mdmark-color-bg` を透明にした表で、表のメニュー・テーブル設定のパネル・絞り込みのドロワーを開いた。本文の行・ピン止めした列・開いたパネルは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    description: 利用側が `--mdmark-color-bg` を透明にした表で、テーブル設定のパネルを開いた。本文の行・ピン止めした列・開いたパネルは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
     args:
       - name: kind
         value: data
@@ -1545,6 +1545,46 @@ states:
         value: '[0]'
     notes:
       定義: '`説明` の列の `マーカー` と `テーマ` を用語の下線（`.mdmark-term-wrap`）にし、表を横に 160px スクロールした状態にする。ページの `--mdmark-color-bg` を透明にした場合も描く'
+  - name: TransparentPageBgMenu
+    description: TransparentPageBg と同じ表で、表のメニューを開いた。本文の行・ピン止めした列・表のメニューは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter","columns","reorder"]'
+      - name: columns
+        value: '["文書","行数","表","図","Chrome","Edge","Firefox","Safari","iOS Safari","Android Chrome"]'
+      - name: rows
+        value: '[["導入の手順","128","8","0","18","17","23","16","15","16"]]'
+      - name: overflow
+        value: 'true'
+      - name: pinned
+        value: '[0]'
+      - name: openMenu
+        value: 'true'
+    notes:
+      定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
+  - name: TransparentPageBgFilter
+    description: TransparentPageBg と同じ表で、`Chrome` の列の値を選ぶ絞り込みのドロワーを開いた。本文の行・ピン止めした列・ドロワーは `--mdmark-color-bg-opaque` で塗り、後ろの縞模様が透けない
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter","columns","reorder"]'
+      - name: columns
+        value: '["文書","行数","表","図","Chrome","Edge","Firefox","Safari","iOS Safari","Android Chrome"]'
+      - name: rows
+        value: '[["導入の手順","128","8","0","18","17","23","16","15","16"]]'
+      - name: overflow
+        value: 'true'
+      - name: pinned
+        value: '[0]'
+      - name: filters
+        value: '[{"column":4,"kind":"select"}]'
+      - name: openFilter
+        value: '4'
+    notes:
+      定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind

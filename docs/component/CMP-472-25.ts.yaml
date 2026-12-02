@@ -272,7 +272,7 @@ states:
       - name: id
         value: story-view
   - name: NoControls
-    description: '`viewSwitch` と `filterDrawer` を `false` にした。切り替えと絞り込みのボタンが無く、ボードだけを出す'
+    description: '`viewSwitch` と `filterDrawer` を `false` にした。`mode` を `table` にし、`filters` を持つ表形式だけを出す。切り替えのボタンが無く、表の列の見出しに絞り込みのボタンが無い'
     args:
       - name: columns
         value: '["タイトル","状態","担当"]'
@@ -288,6 +288,8 @@ states:
         value: 'false'
       - name: id
         value: story-view
+      - name: mode
+        value: table
   - name: Stacked
     description: '`stacked` を指定し、OrderedWithEmpty の列を幅の狭い画面で縦に 1 列に並べた。列は要素の幅いっぱいで、ボードとページに横のスクロールが出ない'
     args:
@@ -320,6 +322,8 @@ states:
         value: 'true'
       - name: id
         value: story-view
+    notes:
+      定義: ストーリーの画面の幅を 800px にする
 lead: 項目の表を、`group` の列の値ごとに並べたボードと、記法の表と同じ表形式で切り替えて出す。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。切り替え・並べ替え・絞り込みは `mount` と `mountView` の操作が付ける。
 args:
   - name: columns

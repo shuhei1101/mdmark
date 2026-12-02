@@ -206,6 +206,8 @@ states:
         value: 'true'
       - name: id
         value: story-comment-list
+    notes:
+      定義: 行の頭・本文・本文の下の中身は、モック docs/mock/refs/866/ の場面 app-rows のアプリの関数と同じ中身を、ストーリーが div.mdmark-comment-list-lead・div.mdmark-comment-list-body・div.mdmark-comment-list-footer に入れる
   - name: RowSlotsRemoved
     description: RowSlots で 2 件目を `removed` にした。2 件目は元に戻す行で、スロットの `div` を持たない
     args:
@@ -223,6 +225,8 @@ states:
         value: '["c-2"]'
       - name: id
         value: story-comment-list
+    notes:
+      定義: 行の頭・本文・本文の下の中身は、モック docs/mock/refs/866/ の場面 app-rows のアプリの関数と同じ中身を、ストーリーが div.mdmark-comment-list-lead・div.mdmark-comment-list-body・div.mdmark-comment-list-footer に入れる
   - name: RowSlotsNarrow
     description: RowSlots を幅の狭い画面で描いた。行の頭の中身はチェックボックスの横に収まり、本文と本文の下の中身は要素の幅で折り返し、横のスクロールが出ない
     args:
@@ -239,7 +243,7 @@ states:
       - name: id
         value: story-comment-list
     notes:
-      定義: ストーリーの画面の幅を 390px にする
+      定義: ストーリーの画面の幅を 390px にする。行の頭・本文・本文の下の中身は、モック docs/mock/refs/866/ の場面 app-rows のアプリの関数と同じ中身を、ストーリーが div.mdmark-comment-list-lead・div.mdmark-comment-list-body・div.mdmark-comment-list-footer に入れる
 uses:
   - component: CMP-472-8#
     how: 修正（`pencil`）・削除（`trash-2`）のアイコンのボタンの中身。ボタンは 28px 四方で、ツールチップ（`title`）と `aria-label` に `修正`・`削除` を持つ
