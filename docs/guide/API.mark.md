@@ -1016,7 +1016,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comments>` | `editable` | `boolean` |  | 吹き出しに「編集」を出す。既定は `false` |
 | `<mdmark-comments>` | `removable` | `boolean` |  | 吹き出しに「削除」を出す。既定は `false` |
 | `<mdmark-comments>` | `externalForm` | `boolean` |  | コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。既定は `false` |
-| `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない。`docId`・`quote` は任意で、`docId` を持つコメントは `docTitle` が必須 |
+| `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`location`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない。`docId`・`quote`・`location` は任意で、`docId` を持つコメントは `docTitle` が必須。`location` は選んだ文字の上の行と箇所へ移るボタンの名前の頭に出す場所 |
 | `<mdmark-comment-list>` | `selected` | `string[]` |  | 選択中のコメントの `id`。読み取ると今の選択を返却する |
 | `<mdmark-comment-list>` | `actions` | `MdmarkCommentListAction[]` |  | 選んだコメントへの操作。`key`（重ならない）と `label` を持つ |
 | `<mdmark-comment-list>` | `emptyText` | `string` |  | コメントが 0 件のときの文言。既定は `コメントはありません。` |
@@ -1026,6 +1026,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comment-list>` | `renderBody` | `(comment: MdmarkCommentListItem) => Node \| string` |  | 行の本文の代わりに描く中身 |
 | `<mdmark-comment-list>` | `externalForm` | `boolean` |  | 修正のボタンで入力欄を開かず、`mdmark-comment-edit-request` を送信する。既定は `false` |
 | `<mdmark-comment-list>` | `removed` | `string[]` |  | 元に戻す行として描くコメントの `id` |
+| `<mdmark-comment-list>` | `quoteLines` | `number` |  | 選んだ文字を出す最大の行数（1 以上の整数）。超えた分を切って `…` を付ける。修正中の行は切らない。省くと切らない |
 | `<mdmark-graph>` | `definition` | `object` | ✓ | `chart` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-param-graph>` | `definition` | `object` | ✓ | `param` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-map>` | `source` | `string` | ✓ | Mermaid。map の範囲で描ける種類 |
