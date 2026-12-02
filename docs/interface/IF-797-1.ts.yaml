@@ -124,6 +124,94 @@ flows:
       - '`T1` のカードの `app-star` を押しても `mdmark-item-click` は届かない'
       - '`selected` を `T3` に代入すると `T3` のカードだけが `aria-current="true"`、行だけが `aria-selected="true"` になり、表示していたビューが変わらない'
     test: test_normal_when_card_rendered
+  - name: 正常系（列の並びと 0 件の列）
+    summary: '`order` の順に列を並べ、0 件の列に文言を出す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する
+      - name: 列名と項目
+        description: '正常系と同じ 5 件（状態は `未着手`・`完了`・`保留` の 3 種）。`order` は `["未着手", "進行中", "完了"]`、`columnEmptyText` は `{ "進行中": "この工程の項目はありません。" }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: order・columnEmptyText を指定する
+        V->>A: 未着手・進行中・完了・保留の順の列
+        A->>V: 表形式に切り替える
+        V->>A: 項目の順の行
+      ```
+
+      <!-- /map -->
+    expected:
+      - ボードの列が `未着手`・`進行中`・`完了`・`保留` の順に並び、`進行中` の列の件数が `0` で、中に文字 `この工程の項目はありません。` がある
+      - '`保留` の列（`order` に無い値）が最後にあり、項目のある列と `完了` の列には文言が無い'
+      - 表形式に切り替えると、行が項目の順のまま並ぶ
+    test: test_normal_when_columns_ordered
+  - name: 正常系（切り替えと絞り込みを出さない・狭い幅で縦に並べる）
+    summary: 切り替えと絞り込みのドロワーを出さず、要素の幅がしきい値以下のとき列を縦に並べる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する
+      - name: 列名と項目
+        description: 正常系と同じ。`viewSwitch` と `filterDrawer` は `false`、`stackMaxWidth` は `767`。要素の幅を 1000px・600px に変えられる
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: viewSwitch・filterDrawer・stackMaxWidth を指定する
+        V->>A: 切り替えと絞り込みの無いボード
+        A->>V: 要素の幅を 600px にする
+        V->>A: 縦に並べた列
+        A->>V: 要素の幅を 1000px に戻す
+        V->>A: 横に並べた列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 「ボード・表」の切り替えと絞り込みのボタンが無く、ボードだけがある
+      - 幅 600px で列が縦に 1 列に並び、ボードとページに横のスクロールが無い
+      - 幅 1000px に戻すと列が横に並び、フォーカスしていたカードがフォーカスを持ったまま
+    test: test_normal_when_controls_hidden_and_stacked
+  - name: 正常系（背景のドラッグで横にスクロールする）
+    summary: ボードの背景のドラッグで横にスクロールし、ドラッグでは項目の押下を送信しない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`mdmark-item-click` を受け、`detail.key` を配列に記録する
+      - name: 列名と項目
+        description: 正常系と同じ項目を、列が要素の幅からはみ出す 8 種の状態に分ける。`dragScroll` は `true`。要素の幅は 600px
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: dragScroll を指定する
+        A->>V: 列の背景を押して左へ 200px 動かす
+        V->>A: 横にスクロールしたボード
+        A->>V: カードを押して左へ 200px 動かす
+        V-->>A: mdmark-item-click を送信しない
+      ```
+
+      <!-- /map -->
+    expected:
+      - 列の背景を押して左へ 200px 動かすと、ボードの横のスクロールの位置が 200px 増える
+      - 3px だけ動かして離したときはスクロールしない
+      - カードを押して動かしてもスクロールせず、200px 動かして離したときは `mdmark-item-click` が届かない。動かさずに押して離したときは 1 回届く
+      - '`dragScroll` を持たない要素では、背景を動かしてもスクロールしない'
+    test: test_normal_when_board_dragged
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -192,6 +280,46 @@ request:
     location: argument
     description: 選択中の項目の `items[].key`（要素のプロパティ）。ボードのそのカードと表形式のその行を選択中として出す。無いキーは選択中の項目を出さない
     example: T2
+  - name: order
+    type: string[]
+    required: false
+    default: なし（項目の出現順で列を作り、0 件の列を出さない）
+    location: argument
+    description: ボードの列にする `group` の列の値の並び（要素のプロパティ）。配列の順に列を並べ、項目が 0 件の値も列として出す。配列に無い値の項目は、配列の列の後ろに出現順で列を作る
+    example: '["未着手", "進行中", "完了"]'
+  - name: columnEmptyText
+    type: Record<string, string>
+    required: false
+    default: なし（0 件の列に文言を出さない）
+    location: argument
+    description: ボードの列の値をキーにした、項目が 0 件の列の中に出す文言（要素のプロパティ）。文字のまま出す
+    example: '{"進行中": "この工程の項目はありません。"}'
+  - name: viewSwitch
+    type: boolean
+    required: false
+    default: '`true`'
+    location: argument
+    description: '`false` のとき「ボード・表」の切り替えを出さず、`default` のビューだけを出す（要素のプロパティ）'
+  - name: filterDrawer
+    type: boolean
+    required: false
+    default: '`true`'
+    location: argument
+    description: '`false` のとき絞り込みのボタンとドロワーを出さない（要素のプロパティ）'
+  - name: stackMaxWidth
+    type: number
+    required: false
+    default: なし（どの幅でも横に並べる）
+    location: argument
+    description: 要素の幅がこの値（px）以下のとき、ボードの列を縦に 1 列に並べる（要素のプロパティ）
+    constraints: 1 以上の整数
+    example: '767'
+  - name: dragScroll
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` のとき、ボードの背景（カード・ボタンの外）をポインターでドラッグするとボードを横にスクロールする（要素のプロパティ）'
 response:
   - name: mdmark-item-click.detail.key
     type: string
@@ -201,7 +329,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してビューを描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない'
+    condition: '`mountView` の引数の検査で `TypeError` になる指定、`items` が配列でない、`items[].key` が文字列でないか重なる、`renderCard` が関数でない、`selected` が文字列でない、`order` が文字列の配列でない、`columnEmptyText` が値を文字列にしたオブジェクトでない、`viewSwitch`・`filterDrawer`・`dragScroll` が真偽値でない、`stackMaxWidth` が 1 以上の整数でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この箇所を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: ビューの部品のモジュールを読み込めない
@@ -214,7 +342,7 @@ constraints:
   - item: 描くとき
     constraint: 要素がページにあり、`columns` と `items` の両方が指定されているときに描く。登録する前に代入したプロパティも、登録した後に読み取る
   - item: 項目の押下
-    constraint: ボードの項目と表形式の行を押すか、フォーカスして Enter を押すと `mdmark-item-click` を送信する。ボタン・入力欄・リンクを押したときは送信しない。文書のビューのマーカーと `mountView` で描いたビューは、項目を押せるようにしない
+    constraint: ボードの項目と表形式の行を押すか、フォーカスして Enter を押すと `mdmark-item-click` を送信する。ボタン・入力欄・リンクを押したときと、背景のドラッグでスクロールしたときは送信しない。文書のビューのマーカーと `mountView` で描いたビューは、項目を押せるようにしない
   - item: 描き直し
     constraint: プロパティを代入し直すと描き直す。表示しているビュー・並べ替え・絞り込みは、同じ列名について保つ
   - item: 片付け
@@ -228,6 +356,16 @@ constraints:
     constraint: '`renderCard` を持つときは、カードの中身だけを返却した値にする。カードの中のボタン・入力欄・リンクを押しても `mdmark-item-click` を送信しない。`renderCard` が例外を投げたか `Node`・文字列でない値を返却したときは、そのカードを今と同じ中身で描き、元のエラーを `console.error` に出す'
   - item: 選択中の項目
     constraint: '`selected` の項目のカードに `aria-current="true"`、表形式の行に `aria-selected="true"` を付け、枠線の全体で選択中を示す。`selected` を代入し直すと選択中の表示だけを書き換え、ビュー・並べ替え・絞り込み・フォーカスを保つ'
+  - item: ボードの列の並び
+    constraint: '`order` を持つときは、`order` の値の列を配列の順に並べ、項目が 0 件の値も見出し（件数 `0`）を持つ列として出す。`order` に無い値の項目は、その後ろに項目の出現順で列を作る。`order` に同じ値が 2 回あるときは最初の位置に 1 つだけ出す。表形式の行の並びには適用しない'
+  - item: 0 件の列の文言
+    constraint: 項目が 0 件の列に、`columnEmptyText` のその値の文言を文字のまま出す。キーの無い列は 0 件でも文言を出さない。項目のある列には出さない
+  - item: 切り替えと絞り込みを出さない
+    constraint: '`viewSwitch` が `false` のときは「ボード・表」の切り替えを出さず、`default` のビューだけを描く。`filterDrawer` が `false` のときは絞り込みのボタンとドロワーを出さず、`filter` の指定で絞り込まない。どちらも代入し直すと描き直し、表示しているビュー・並べ替えを保つ'
+  - item: 縦に並べる
+    constraint: 要素の幅が `stackMaxWidth` 以下の間は、ボードの列を縦に 1 列に並べ、ボードとページに横のスクロールを出さない。要素の幅が変わるたびに判定し直し、しきい値を超えると横の並びに戻す。表示しているビュー・並べ替え・絞り込み・選択中の項目・フォーカスを保つ。幅は要素自身の幅で判定し、ビューポートの幅は使用しない
+  - item: 背景のドラッグ
+    constraint: '`dragScroll` が `true` のとき、ボードの列の背景と列の見出しをポインターで押し、押した位置から `DRAG_THRESHOLD`（4px）を超えて動かすと、動かした分だけボードを横にスクロールし、ドラッグ中は文字を選ばせない。カード・ボタン・入力欄・リンクの上で押したときはスクロールしない。超えて動かしたときは、離してもカードの `mdmark-item-click` を送信しない。マウスと同じくペン・タッチでも動き、縦にスクロールできるページの縦の移動は妨げない'
 refs:
   - DATA-797-1#
   - IF-472-30#

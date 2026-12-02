@@ -518,6 +518,64 @@ flows:
       - 2 つ目の要素の入力行は、ラベル `操作` を含む列の入力欄を 5 つ持つ
       - どちらの要素も、見出し行の列の数は 5 のまま（表の列は変わらない）
     test: test_normal_when_row_add_skips_columns
+  - name: 正常系（押した位置から編集を始める）
+    summary: '`pointer` の列では、セルを押した位置の文字の間に入力位置を配置して編集を始める'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`owner` の列を `editable: true` にし、`mdmark-cell-edit`・`mdmark-row-add` を受けて `detail` を配列に記録する'
+      - name: 列の定義と行のデータ
+        description: 正常系と同じ。`editCaret` は `select`、`owner` の列の `editCaret` は `pointer`。2 行目（`R2`）の `owner` は `鈴木太郎`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 2 行目の担当のセルの 鈴木 と 太郎 の間を押す
+        T->>A: 入力位置が 2 文字目の後ろの入力欄
+        A->>T: Esc を押し、セルの値の右の余白を押す
+        T->>A: 入力位置が末尾の入力欄
+        A->>T: Esc を押し、F2 を押す
+        T->>A: 入力位置が末尾の入力欄
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`鈴木` と `太郎` の間を押すと入力欄の `selectionStart` と `selectionEnd` が `2`'
+      - 値の右の余白を押したときと、行にフォーカスして F2 を押したときは、`selectionStart` と `selectionEnd` が `4`
+      - '`editCaret` を持たない列の編集できるセルを押すと、値が全て選ばれる（`selectionStart` が `0`、`selectionEnd` が値の長さ）'
+    test: test_normal_when_edit_caret_pointer
+  - name: 正常系（行のキーの誤りの文言を指定する）
+    summary: 空のキーと重なるキーの誤りに、アプリが指定した文言を出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。`owner` の列を `editable: true` にし、`mdmark-cell-edit`・`mdmark-row-add` を受けて `detail` を配列に記録する'
+      - name: 列の定義と行のデータ
+        description: '正常系と同じ。`features.add` は `{ keyTitle: "ID", emptyKeyMessage: "ID を入力してください", duplicateKeyMessage: "{key} はすでにあります" }`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 行追加を押し、空のまま追加を押す
+        T->>A: ID を入力してください
+        A->>T: R1 を入れて追加を押す
+        T->>A: R1 はすでにあります
+      ```
+
+      <!-- /map -->
+    expected:
+      - 空のまま「追加」を押すと、行のキーの入力欄の下に `ID を入力してください` が出て、`mdmark-row-add` は届かない
+      - '`R1` を入れて「追加」を押すと `R1 はすでにあります` が出て、入力欄が `aria-invalid="true"` のまま'
+      - '`features.add.duplicateKeyMessage` を省いて代入し直すと、`R1` の重なりで部品の文言 `行のキー R1 は既にあるため追加できませんでした。別のキーを入力してください。` が出る'
+    test: test_normal_when_key_messages_given
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -695,6 +753,32 @@ request:
     location: argument
     description: '`false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず、`mdmark-row-add` の `detail.values` にその列のキーを含めない'
     notes: '`features.add.keyTitle` を持たない表では入力行を開かないため、振る舞いを変えない'
+  - name: editCaret
+    type: '"select" | "pointer"'
+    required: false
+    default: '`"select"`'
+    location: argument
+    description: 編集できるセルで編集を始めたときの入力位置（要素のプロパティ）。`select` は値を全て選び、`pointer` はセルを押した位置の文字の間に入力位置を配置する
+  - name: columns[].editCaret
+    type: '"select" | "pointer"'
+    required: false
+    default: なし（`editCaret` に従う）
+    location: argument
+    description: その列で編集を始めたときの入力位置。値と意味は `editCaret` と同じで、`editCaret` より優先する
+  - name: features.add.emptyKeyMessage
+    type: string
+    required: false
+    default: なし（部品の文言）
+    location: argument
+    description: '`features.add.keyTitle` を持つとき、行のキーが空のときに部品の文言の代わりに出す文言。文字のまま出す'
+    example: ID を入力してください
+  - name: features.add.duplicateKeyMessage
+    type: string
+    required: false
+    default: なし（部品の文言）
+    location: argument
+    description: '`features.add.keyTitle` を持つとき、行のキーが `rows[].key` にあるときに部品の文言の代わりに出す文言。`{key}` の箇所を全て、入力したキーの文字のまま置き換える'
+    example: '{key} はすでにあります'
 request_example: |-
   ```json
   {
@@ -746,7 +830,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -788,7 +872,7 @@ constraints:
   - item: 行ごとの指定
     constraint: '`rows[].className` を行の `tr`、`rows[].cellClassNames` をセルの `td` に付ける。並べ替え・絞り込み・列の並びの変更で行とセルが移っても、同じ行のキーと列のキーの要素に付けたままにする'
   - item: 行のキーの入力
-    constraint: '`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。部品が出す誤りの文言は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、`rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）。入力した値は削除しない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す'
+    constraint: '`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。部品が出す誤りの文言（制約「キーの誤りの文言」の指定が無いとき）は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、`rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）。入力した値は削除しない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す'
   - item: 表の状態
     constraint: 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する
   - item: 配列の値の列
@@ -802,6 +886,10 @@ constraints:
     constraint: '`columns[].verticalAlign` が `top` の列は、本文の行のセルの中身を行の上端に配置する。見出しのセルと行の追加の入力行には適用しない。並べ替え・絞り込み・列の並びの変更の後も同じ列のセルに適用したままにする'
   - item: 行の追加で入力欄を出さない列
     constraint: '`columns[].addInput` が `false` の列は、行の追加の入力行にその列の欄（列名のラベルと入力欄）を配置せず（他の列の欄は `columns` の順のまま詰めて並べる）、`mdmark-row-add` の `detail.values` と `features.add.validateKey` の `values` にその列のキーを含めない'
+  - item: 編集を始めるときの入力位置
+    constraint: 列の `columns[].editCaret`、無ければ `editCaret` が `pointer` のときは、セルを押した位置を `document.caretPositionFromPoint`（無いブラウザは `document.caretRangeFromPoint`）で入力欄の文字の位置に変え、`setSelectionRange` でその位置に入力位置を配置する。値の右の余白を押したとき・位置を求められないとき・F2 で編集を始めたときは末尾に配置する。`select` のときは値を全て選ぶ
+  - item: キーの誤りの文言
+    constraint: 行のキーの検査の順（空・`rows` にあるキー・`features.add.validateKey`）は変えない。空のキーは `features.add.emptyKeyMessage`、`rows` にあるキーは `features.add.duplicateKeyMessage` を持つときは、部品の文言の代わりにその文言を出す。`{key}` は入力したキーを文字のまま入れ、HTML として解釈しない
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]
