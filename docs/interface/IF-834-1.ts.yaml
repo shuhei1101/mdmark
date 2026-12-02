@@ -225,6 +225,7 @@ flows:
       - '`c-1`・`c-2`・`c-4` の箇所へ移るボタンの名前が場所を含む'
       - '`c-1` の修正を押すと、入力欄の上の選んだ文字が切らずに全文の高さで出る'
       - '`location` と `quoteLines` を除いて指定し直すと、どの行も場所を持たず、`c-1` の選んだ文字が全文の高さで出る'
+      - '`removed` に `c-2` を入れて指定し直すと、`c-2` の行は元に戻す行になり、場所を持たない'
     test: test_normal_when_location_and_quote_lines
 idempotent: true
 side_effects: 要素の中身を書き換え、一覧の操作を要素の中に付ける。要素から `mdmark-comments-select`・`mdmark-comments-action`・`mdmark-comment-locate`・`mdmark-comment-edit`・`mdmark-comment-delete`・`mdmark-comment-edit-request`・`mdmark-comment-restore` を送信する。保存はしない。指定された配列とオブジェクトは書き換えない
