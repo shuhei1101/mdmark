@@ -185,3 +185,6 @@ scope_out:
   - item: 利用側（mindstella・dev-docs）の画面を新しいオプションで置き換える作業
     reason: 要望に含まれない。各利用側の作業 PR（shuhei1101/mindstella#742・shuhei1101/dev-docs#354）が受け持つ
     plan: none
+  - item: '幅 48rem 未満の画面で、閉じたテーブル設定のパネル（`hidden` の `.mdmark-table-settings`）が `display: flex` で表の上に描かれる不具合（`src/index.css` の `@media (width < 48rem)` の `.mdmark-table-settings`）'
+    reason: '要望に含まれない。develop の #824 で入った既存の不具合で、結合テスト `test_normal_when_edit_caret_pointer` はテーブル設定を持たない機能で表を描いて回避した'
+    plan: '#841'
