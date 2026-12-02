@@ -286,14 +286,14 @@ functions:
     process: |-
       1. `document.caretPositionFromPoint(x, y)` で位置を求め、無いブラウザは `document.caretRangeFromPoint(x, y)` を使用する。どちらも無ければ `undefined`
       2. 位置のノードが `cell` の中の文字のノードでなければ `undefined`
-      3. そのノードより前の文字のノードの長さに位置の `offset` を加えて返却する。最後の文字より右の余白は末尾の番号になる
+      3. そのノードより前の文字のノードの長さに位置の `offset` を加えて返却する
     unit_tests:
       - name: test_caret_offset_at
         case: 正常
-        summary: 文字の間を押した位置はその番号、右の余白は末尾の番号
+        summary: 文字の間を押した位置はその番号、右の余白は undefined
         condition: 値 `鈴木太郎` のセルで、`鈴木` と `太郎` の間の座標と、セルの右端の余白の座標
         mock: なし（ブラウザ）
-        expected: '`2` と `4`'
+        expected: '`2` と `undefined`'
     refs:
       - IF-793-1#constraints[編集を始めるときの入力位置]
 tags:

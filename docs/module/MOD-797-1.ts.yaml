@@ -103,7 +103,7 @@ classes:
       - name: stackMaxWidth
         type: number | undefined
         access: public
-        description: 要素の幅がこの値（px）以下のとき、ボードの列を縦に並べる。代入すると、描いてあれば `applyStacked` を呼び、描き直さない。数でない値は `scheduleRender` を呼んで通知ブロックにする
+        description: 要素の幅がこの値（px）以下のとき、ボードの列を縦に並べる。代入すると、`undefined` でも 1 以上の整数でもない値は `scheduleRender` を呼んで通知ブロックにする。前の描画が通知ブロックか、まだ描いていないときも `scheduleRender` を呼ぶ。それ以外は `applyStacked` だけを呼び、描き直さない
       - name: dragScroll
         type: boolean | undefined
         access: public
