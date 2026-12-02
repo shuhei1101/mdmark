@@ -26,6 +26,11 @@ fields:
     type: string
     description: '`comments[].docId` を持つコメントでは必須。まとまりの見出しに出す文書のタイトル。同じ `docId` で値が違うときは、最初に出たコメントの値を使用する。文字のまま出し、HTML として解釈しない'
     example: 導入の手順
+  - key: comments[].location
+    title: コメントの場所
+    type: string
+    description: コメントを付けた箇所の場所としてアプリが組み立てた文字（直前の見出しをつないだ文字など）。行の中の選んだ文字の上の行に出し、選んだ文字を持たないコメントにも出す。箇所へ移るボタンのスクリーンリーダー向けの名前にも入れる。部品は文字を解釈せず、文書の名前を含めるかはアプリが値で決める（文書の名前はまとまりの見出しに出る）。文字のまま出し、HTML として解釈しない。省くと場所を出さない。文字列でない値は要素の場所に誤りの通知を出す
+    example: 手順 › 2 段目
   - key: comments[].quote
     title: 選んだ文字
     type: string
@@ -43,6 +48,11 @@ fields:
     required: true
     description: コメントを作成した日時（ISO 8601）。利用者の言語の書式で出す
     example: '2026-11-28T10:20:00+09:00'
+  - key: quoteLines
+    title: 引用を切る行数
+    type: int
+    description: 一覧の行の選んだ文字を出す最大の行数。超えた分は切って末尾に `…` を付ける。文字は全文のまま持ち、スクリーンリーダーには全文を伝える。修正の入力欄を開いた行の選んだ文字には適用しない。省くと切らずに全文を出す。1 以上の整数でない値は要素の場所に誤りの通知を出す
+    example: '2'
   - key: selected
     title: 選択中のコメント
     type: array
@@ -105,6 +115,7 @@ usage:
       - unanchoredTitle
       - externalForm
       - removed
+      - quoteLines
 refs:
   - DATA-797-2#
 notes:
