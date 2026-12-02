@@ -33,6 +33,9 @@ data_models:
       - name: createdAtText
         type: string
         description: 利用者の言語の書式にした作成日時（`time` の中の文字）
+      - name: location
+        type: string | undefined
+        description: コメントを付けた箇所の場所。`undefined` の行は場所を出さない
     refs:
       - CMP-834-1#args[comments]
 functions:
@@ -44,7 +47,7 @@ functions:
     summary: 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる
     args:
       - name: props
-        type: '{ comments: CommentListEntry[]; selected?: string[]; actions?: Array<{ key: string; label: string }>; editing?: { id: string; value: string }; emptyText?: string; id: string; unanchoredTitle?: string; removed?: string[]; leadSlots?: boolean; bodySlots?: boolean; footerSlots?: boolean }'
+        type: '{ comments: CommentListEntry[]; selected?: string[]; actions?: Array<{ key: string; label: string }>; editing?: { id: string; value: string }; emptyText?: string; id: string; unanchoredTitle?: string; removed?: string[]; leadSlots?: boolean; bodySlots?: boolean; footerSlots?: boolean; quoteLines?: number }'
         required: true
         description: 部品設計の引数
     returns:
@@ -54,9 +57,11 @@ functions:
       1. `comments` が空なら `emptyText`（既定 `コメントはありません。`）だけを返却する
       2. バーに「すべて選択」（全て選んだら `checked`、一部なら `data-indeterminate`）・`{件数} 件選択中`・`actions` のボタン（選択が 0 件なら `disabled`）を並べる。件数と「すべて選択」は `removed` のコメントを除いた数で求め、`removed` のコメントは `selected` にあっても選んでいないものとして数える
       3. `docId` ごとに最初に出た順でまとめ、見出しは最初に出たコメントの `docTitle` と件数。`docId` を持たないコメントは文書のまとまりより前の `div.mdmark-comment-list-doc.is-unanchored` に配列の順で並べ、`unanchoredTitle` があれば見出しにして `aria-label` にも入れ、無ければ見出しを出さずに `aria-label` を `その他のコメント` にする
-      3a. 行の名前（チェックボックス・箇所へ移るボタン・「元に戻す」の `aria-label`）は `quote`、`quote` が無ければ本文の先頭 20 文字（超えるときは末尾に `…`）。`quote` が無い行は引用の `span` を出さない
+      3a. 行の名前（チェックボックス・箇所へ移るボタン・「元に戻す」の `aria-label`）は `quote`、`quote` が無ければ本文の先頭 20 文字（超えるときは末尾に `…`）。`quote` が無い行は引用の `span` を出さない。`location` を持つ行は、箇所へ移るボタンの `aria-label` だけ頭に `{location}、` を付ける
       3b. `removed` のコメントは、部品設計の注記 HTML の元に戻す行（`li.is-removed` と `削除しました`・`data-restore` のボタン）だけを出し、以降の手順を飛ばす
       3c. `leadSlots`・`bodySlots`・`footerSlots` のどれかが `true` の行は、チェックボックスの後ろを `div.mdmark-comment-list-row` にし、`true` のスロットの空の `div`（`data-id` にコメントの `id`）だけを配置する。`bodySlots` の行は箇所へ移るボタンに本文を入れず、修正中の行は `div.mdmark-comment-list-body` を配置しない
+      3d. `location` を持つ行は、箇所へ移るボタン（修正中は `div.mdmark-comment-list-editor`）の最初の子に `span.mdmark-comment-list-location` を配置する
+      3e. `quoteLines` を持つときは、一覧の `div.mdmark-comment-list` に `has-quote-lines` と `style="--mdmark-comment-quote-lines: {quoteLines}"` を付ける
       4. コメントごとにチェックボックス・箇所へ移るボタン・修正と削除のアイコンのボタン（`iconSvg` の `pencil`・`trash-2`。配布物にまとめていなければ `ICONS` に加える）を並べ、`selected` に含むコメントの `li` に `is-selected` を付ける。`editing` のコメントは本文・作成日時・ボタンを `textarea` と「キャンセル」「保存」に置き換える
       5. 文字は全てエスケープする
     unit_tests:
@@ -102,6 +107,12 @@ functions:
         condition: 部品設計の状態 RowSlots・RowSlotsRemoved の引数と、`footerSlots` だけを `true` にした引数
         mock: なし
         expected: RowSlots は各行が `div.mdmark-comment-list-lead`・`-body`・`-footer` を 1 つずつ持ち（`data-id` はその行の `id`）、箇所へ移るボタンに `span.mdmark-comment-body` が無い。RowSlotsRemoved の元に戻す行はスロットの div を持たない。`footerSlots` だけのときは `-footer` だけを持ち、本文は箇所へ移るボタンの中にある
+      - name: test_render_comment_list_when_location
+        case: 正常
+        summary: 場所を選んだ文字の上の行に文字のまま出し、箇所へ移るボタンの名前の頭に入れ、引用を切る行数を一覧の要素に付ける
+        condition: 部品設計の状態 LocationQuoteLines・LocationEditing の引数と、`quoteLines` を省いた引数
+        mock: なし
+        expected: 'LocationQuoteLines は `div.mdmark-comment-list` が `has-quote-lines` と `style="--mdmark-comment-quote-lines: 2"` を持つ。`u-1`・`c-1`・`c-2` の箇所へ移るボタンの最初の子が `span.mdmark-comment-list-location` で、`c-1` の文字が `&lt;b&gt;準備&lt;/b&gt;`。`c-2` の箇所へ移るボタンの `aria-label` が `手順 › 2 段目、配布物を読み込む のコメントの箇所へ移る` で、チェックボックスの `aria-label` は `配布物を読み込む のコメントを選ぶ` のまま。`u-2` と元に戻す行の `c-3` は `span.mdmark-comment-list-location` を持たない。LocationEditing は `div.mdmark-comment-list-editor` の最初の子が `span.mdmark-comment-list-location`。`quoteLines` を省くと `has-quote-lines` と `style` を持たない'
     callees:
       - MOD-472-180#functions[iconSvg]
     refs:
