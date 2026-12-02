@@ -165,6 +165,14 @@ export function renderViewBoard(props: {
   cardSlots?: boolean | undefined;
   /** 選択中の項目のキー */
   selected?: string | undefined;
+  /** 列の値の並び（無い値は後ろに出た順で並べ、`order` にだけある値は 0 件の列にする） */
+  order?: string[] | undefined;
+  /** 0 件の列に出す、値ごとの文言 */
+  columnEmptyText?: Record<string, string> | undefined;
+  /** 列を縦に並べるか */
+  stacked?: boolean | undefined;
+  /** 背景のドラッグで横にスクロールするか */
+  dragScroll?: boolean | undefined;
 }): string {
   const {
     columns,
@@ -175,14 +183,24 @@ export function renderViewBoard(props: {
     keys,
     cardSlots = false,
     selected,
+    order = [],
+    columnEmptyText = {},
   } = props;
-  const open = `<div class="mdmark-view-board" role="group" aria-label="ボード" tabindex="0"${hidden ? " hidden" : ""}>`;
+  const classes = props.stacked
+    ? "mdmark-view-board is-stacked"
+    : "mdmark-view-board";
+  const drag = props.dragScroll ? " data-drag-scroll" : "";
+  const open = `<div class="${classes}" role="group" aria-label="ボード" tabindex="0"${drag}${hidden ? " hidden" : ""}>`;
   if (group < 0 || group >= columns.length) {
     return `${open}</div>`;
   }
-  // 値は表に出た順に並べる
-  const values = [...new Set(items.map((row) => row[group] ?? ""))];
-  const firstValue = values[0];
+  // order の値を配列の順に、続けて order に無い値を表に出た順に並べる
+  const values = [
+    ...new Set([...order, ...items.map((row) => row[group] ?? "")]),
+  ];
+  const firstValue = values.find((value) =>
+    items.some((row) => (row[group] ?? "") === value),
+  );
   const columnsHtml = values.map((value) => {
     const indexes = items
       .map((row, index) => ({ row, index }))
@@ -207,7 +225,11 @@ export function renderViewBoard(props: {
         }),
       )
       .join("");
-    return `<div class="mdmark-view-column"><p class="mdmark-view-column-head">${viewIcon(iconName ?? FALLBACK_VALUE_ICON)}<span class="mdmark-view-column-name">${label}</span><span class="mdmark-view-column-count">${rows.length.toLocaleString("ja-JP")}</span></p><ul class="mdmark-view-cards" aria-label="${label}">${cards}</ul></div>`;
+    const body =
+      rows.length === 0
+        ? `<p class="mdmark-view-column-empty">${Object.hasOwn(columnEmptyText, value) ? escapeHtml(columnEmptyText[value] ?? "") : ""}</p>`
+        : `<ul class="mdmark-view-cards" aria-label="${label}">${cards}</ul>`;
+    return `<div class="mdmark-view-column"><p class="mdmark-view-column-head">${viewIcon(iconName ?? FALLBACK_VALUE_ICON)}<span class="mdmark-view-column-name">${label}</span><span class="mdmark-view-column-count">${rows.length.toLocaleString("ja-JP")}</span></p>${body}</div>`;
   });
   return `${open}${columnsHtml.join("")}</div>`;
 }
@@ -250,6 +272,37 @@ function tableKeyOptions(
   };
 }
 
+/** 切り替えとボードの HTML */
+const viewHead = (options: {
+  props: Parameters<typeof renderView>[0];
+  mode: "board" | "table";
+  groupIndex: number;
+  selected: string | undefined;
+}): string => {
+  const { props, mode, groupIndex, selected } = options;
+  const viewSwitch =
+    props.viewSwitch === false
+      ? ""
+      : renderViewSwitch({ mode, boardDisabled: props.boardDisabled });
+  return (
+    viewSwitch +
+    renderViewBoard({
+      columns: props.columns,
+      items: props.items,
+      group: groupIndex,
+      icons: props.icons ?? {},
+      hidden: mode !== "board",
+      keys: props.keys,
+      cardSlots: props.cardSlots,
+      selected,
+      order: props.order,
+      columnEmptyText: props.columnEmptyText,
+      stacked: props.stacked,
+      dragScroll: props.dragScroll,
+    })
+  );
+};
+
 /** 項目の表を、`group` の列の値ごとに並べたボードと、表形式で切り替えて出す HTML を返却する */
 export function renderView(props: {
   /** 列名 */
@@ -278,34 +331,36 @@ export function renderView(props: {
   selected?: string | undefined;
   /** ビューの要素の `id` の頭 */
   id: string;
+  /** ボードの列の値の並び */
+  order?: string[] | undefined;
+  /** ボードの 0 件の列に出す、値ごとの文言 */
+  columnEmptyText?: Record<string, string> | undefined;
+  /** `false` のときはボードと表形式の切り替えを出さない */
+  viewSwitch?: boolean | undefined;
+  /** `false` のときは表形式の絞り込みを出さない */
+  filterDrawer?: boolean | undefined;
+  /** ボードの列を縦に並べるか */
+  stacked?: boolean | undefined;
+  /** ボードの背景のドラッグで横にスクロールするか */
+  dragScroll?: boolean | undefined;
 }): string {
-  const { columns, items, group, filters = [], icons = {}, id, keys } = props;
+  const { columns, items, group, id, keys } = props;
+  const drawer = props.filterDrawer !== false;
+  const filters = drawer ? (props.filters ?? []) : [];
   const selected = selectedKeyOf(props.selected, keys);
   const groupIndex = group === undefined ? -1 : columns.indexOf(group);
-  const switchable = group !== undefined;
   const boardUsable = groupIndex >= 0 && !props.boardDisabled;
   const mode = boardUsable ? (props.mode ?? "board") : "table";
   const hiddenIf = (hide: boolean): string => (hide ? " hidden" : "");
-  const head = switchable
-    ? renderViewSwitch({ mode, boardDisabled: props.boardDisabled }) +
-      renderViewBoard({
-        columns,
-        items,
-        group: groupIndex,
-        icons,
-        hidden: mode !== "board",
-        keys,
-        cardSlots: props.cardSlots,
-        selected,
-      })
-    : "";
+  const head =
+    group === undefined ? "" : viewHead({ props, mode, groupIndex, selected });
   const table = renderTable({
     kind: "data",
     features: filters.length > 0 ? ["sort", "filter"] : ["sort"],
     columns: columns.map(escapeHtml),
     rows: items.map((row) => row.map(escapeHtml)),
     filters,
-    ...tableFilterState(props),
+    ...(drawer ? tableFilterState(props) : { filterValues: [] }),
     ...tableKeyOptions(columns, keys, selected),
     id: `${id}-table`,
   });

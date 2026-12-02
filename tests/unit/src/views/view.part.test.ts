@@ -290,7 +290,7 @@ test("test_render_view_board_when_ordered", async () => {
   expect(columns[1]).toContain(
     '<p class="mdmark-view-column-empty">保留中の項目はありません</p>',
   );
-  expect(columns[3]).not.toContain("mdmark-view-column-empty");
+  expect(columns[3]).toContain('<p class="mdmark-view-column-empty"></p>');
   expect(columns[3]).not.toContain("mdmark-view-card");
   expect(columnNames(withExtra)).toEqual(["完了", "進行中", "未着手"]);
   expect(columnNames(duplicated)).toEqual(["完了", "未着手", "進行中"]);

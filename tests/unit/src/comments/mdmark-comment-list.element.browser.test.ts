@@ -165,18 +165,22 @@ test("test_check_comment_list", async () => {
   const { checkCommentList } = await loadElement();
   // 実行
   const issues = [
-    checkCommentList({
-      comments: comments(),
-      selected: ["c-1"],
-      actions: actions(),
-      emptyText: "コメントはありません。",
-    }),
-    checkCommentList({
-      comments: comments(),
-      selected: undefined,
-      actions: undefined,
-      emptyText: undefined,
-    }),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: ["c-1"],
+        actions: actions(),
+        emptyText: "コメントはありません。",
+      }),
+    ),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: undefined,
+        actions: undefined,
+        emptyText: undefined,
+      }),
+    ),
   ];
   // 検証
   expect(issues).toEqual([undefined, undefined]);
@@ -193,24 +197,30 @@ test("test_check_comment_list_when_invalid", async () => {
   } as (typeof badDate)[0];
   // 実行
   const names = [
-    checkCommentList({
-      comments: badDate,
-      selected: undefined,
-      actions: undefined,
-      emptyText: undefined,
-    }),
-    checkCommentList({
-      comments: comments(),
-      selected: 3,
-      actions: undefined,
-      emptyText: undefined,
-    }),
-    checkCommentList({
-      comments: comments(),
-      selected: undefined,
-      actions: [{ key: "copy", label: "" }],
-      emptyText: undefined,
-    }),
+    checkCommentList(
+      listSpec({
+        comments: badDate,
+        selected: undefined,
+        actions: undefined,
+        emptyText: undefined,
+      }),
+    ),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: 3,
+        actions: undefined,
+        emptyText: undefined,
+      }),
+    ),
+    checkCommentList(
+      listSpec({
+        comments: comments(),
+        selected: undefined,
+        actions: [{ key: "copy", label: "" }],
+        emptyText: undefined,
+      }),
+    ),
   ].map((issue) => issue?.name);
   // 検証
   expect(names).toEqual([

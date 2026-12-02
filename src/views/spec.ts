@@ -182,3 +182,81 @@ export function checkViewOptions(
     );
   }
 }
+
+/** ビューのカスタム要素だけの指定 */
+type ViewElementOptions = {
+  order: unknown;
+  columnEmptyText: unknown;
+  viewSwitch: unknown;
+  filterDrawer: unknown;
+  stackMaxWidth: unknown;
+  dragScroll: unknown;
+};
+
+/** 誤りの指定の名前と内容 */
+type ViewOptionIssue = { name: string; reason: string };
+
+/** `order` の誤り */
+const orderIssue = (order: unknown): ViewOptionIssue | undefined => {
+  if (order === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(order)) {
+    return {
+      name: "order",
+      reason: "order は group の列の値を並べた文字列の配列で指定してください",
+    };
+  }
+  const index = order.findIndex((value) => typeof value !== "string");
+  return index >= 0
+    ? {
+        name: `order[${index}]`,
+        reason: `order[${index}] は group の列の値を文字列で指定してください`,
+      }
+    : undefined;
+};
+
+/** `columnEmptyText` の誤り */
+const columnEmptyTextIssue = (
+  columnEmptyText: unknown,
+): ViewOptionIssue | undefined =>
+  columnEmptyText === undefined ||
+  (isRecord(columnEmptyText) &&
+    Object.values(columnEmptyText).every((text) => typeof text === "string"))
+    ? undefined
+    : {
+        name: "columnEmptyText",
+        reason:
+          "columnEmptyText は group の列の値をキーに、0 件のときの文言を値にしたオブジェクトで指定してください",
+      };
+
+/** `stackMaxWidth` の誤り */
+const stackMaxWidthIssue = (
+  stackMaxWidth: unknown,
+): ViewOptionIssue | undefined =>
+  stackMaxWidth === undefined ||
+  (typeof stackMaxWidth === "number" &&
+    Number.isInteger(stackMaxWidth) &&
+    stackMaxWidth >= 1)
+    ? undefined
+    : {
+        name: "stackMaxWidth",
+        reason: "stackMaxWidth は 1 以上の整数（px）で指定してください",
+      };
+
+/** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
+export function checkViewElementOptions(
+  opts: ViewElementOptions,
+): ViewOptionIssue | undefined {
+  const issue =
+    orderIssue(opts.order) ?? columnEmptyTextIssue(opts.columnEmptyText);
+  if (issue) {
+    return issue;
+  }
+  for (const name of ["viewSwitch", "filterDrawer", "dragScroll"] as const) {
+    if (opts[name] !== undefined && typeof opts[name] !== "boolean") {
+      return { name, reason: `${name} は true か false で指定してください` };
+    }
+  }
+  return stackMaxWidthIssue(opts.stackMaxWidth);
+}

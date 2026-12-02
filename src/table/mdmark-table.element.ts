@@ -11,6 +11,7 @@ import {
   checkNewRowKey,
   checkTableSpec,
   type MdmarkTableColumn,
+  type MdmarkTableEditCaret,
   type MdmarkTableFeatures,
   type MdmarkTableRow,
   type MdmarkTableState,
@@ -53,7 +54,13 @@ export type MdmarkTableRowAddDetail = {
 export const TABLE_ELEMENT_NAME = "mdmark-table";
 
 /** 代入を受け取るプロパティ */
-const PROPERTIES = ["columns", "rows", "features", "state"] as const;
+const PROPERTIES = [
+  "columns",
+  "rows",
+  "features",
+  "state",
+  "editCaret",
+] as const;
 
 /** 編集した値の上書きのキー */
 const editKey = (row: string, column: string): string =>
@@ -78,6 +85,17 @@ export class MdmarkTableElement extends BaseElement {
   #edits = new Map<string, string>();
   /** 代入されて、まだ表に当てていない表の状態 */
   #assignedState: MdmarkTableState | undefined;
+  #editCaret: MdmarkTableEditCaret | undefined;
+
+  /** 編集を始めたときの入力位置（列の `editCaret` が優先。既定 `select`） */
+  get editCaret(): MdmarkTableEditCaret | undefined {
+    return this.#editCaret;
+  }
+
+  set editCaret(value: MdmarkTableEditCaret | undefined) {
+    this.#editCaret = value;
+    this.scheduleRender();
+  }
 
   /** 列の定義 */
   get columns(): MdmarkTableColumn[] | undefined {
@@ -193,6 +211,7 @@ export class MdmarkTableElement extends BaseElement {
       rows: this.#rows,
       features: this.#features,
       state: this.#assignedState,
+      editCaret: this.#editCaret,
     });
     const state = this.#stateToApply(this.#columns, issue === undefined);
     this.#detach?.();
@@ -309,6 +328,8 @@ export class MdmarkTableElement extends BaseElement {
             values: input.values,
             rows: spec.rows,
             validateKey: add.validateKey,
+            emptyKeyMessage: add.emptyKeyMessage,
+            duplicateKeyMessage: add.duplicateKeyMessage,
           });
         } catch (error) {
           console.error(error);
@@ -389,6 +410,8 @@ export class MdmarkTableElement extends BaseElement {
         }
       },
       valueOf: readValue,
+      editCaretOf: (column: number) =>
+        spec.columns[column]?.editCaret ?? this.#editCaret ?? "select",
     };
   }
 }

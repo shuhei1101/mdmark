@@ -18,8 +18,8 @@
     --mdmark-heading-rule-width: 1px;
     --mdmark-table-rule-inline: 1px;
     --mdmark-color-bg: #ffffff;
+    --mdmark-color-bg-opaque: #ffffff;
     /* 浮く部品・覆い・混ぜる先の不透明な地。配色の規則は配置せず、:root の --mdmark-color-bg に追従させる */
-    --mdmark-color-bg-opaque: var(--mdmark-color-bg);
     --mdmark-color-text: #18181b;
     --mdmark-color-heading: #18181b;
     /* タブ名の強調（見出しの太字）の太さと色 */
@@ -107,6 +107,7 @@
   @media screen and (prefers-color-scheme: dark) {
     :root {
       --mdmark-color-bg: #131316;
+      --mdmark-color-bg-opaque: #131316;
       --mdmark-color-text: #ededef;
       --mdmark-color-heading: #ededef;
       --mdmark-color-muted: #b4b4bc;
@@ -221,6 +222,7 @@
           )
       ) {
       --mdmark-color-bg: #131316;
+      --mdmark-color-bg-opaque: #131316;
       --mdmark-color-text: #ededef;
       --mdmark-color-heading: #ededef;
       --mdmark-color-muted: #b4b4bc;
@@ -325,6 +327,7 @@
           )
       ) {
       --mdmark-color-bg: #ffffff;
+      --mdmark-color-bg-opaque: #ffffff;
       --mdmark-color-text: #18181b;
       --mdmark-color-heading: #18181b;
       --mdmark-color-muted: #52525b;
@@ -397,6 +400,7 @@
   /* 選んだテーマの明るい配色: 印刷でもこの値を使用する */
   :root:has(.mdmark[data-mdmark-color-theme="theme-paper"]) {
     --mdmark-color-bg: #fbf8f1;
+    --mdmark-color-bg-opaque: #fbf8f1;
     --mdmark-color-text: #2a2520;
     --mdmark-color-heading: #1f1a15;
     --mdmark-color-muted: #5c5247;
@@ -460,6 +464,7 @@
 
   :root:has(.mdmark[data-mdmark-color-theme="theme-slate"]) {
     --mdmark-color-bg: #f8fafc;
+    --mdmark-color-bg-opaque: #f8fafc;
     --mdmark-color-text: #0f172a;
     --mdmark-color-heading: #0f172a;
     --mdmark-color-muted: #475569;
@@ -523,6 +528,7 @@
 
   :root:has(.mdmark[data-mdmark-color-theme="theme-contrast"]) {
     --mdmark-color-bg: #ffffff;
+    --mdmark-color-bg-opaque: #ffffff;
     --mdmark-color-text: #000000;
     --mdmark-color-heading: #000000;
     --mdmark-color-muted: #333333;
@@ -588,6 +594,7 @@
   @media screen and (prefers-color-scheme: dark) {
     :root:has(.mdmark[data-mdmark-color-theme="theme-paper"]) {
       --mdmark-color-bg: #1c1915;
+      --mdmark-color-bg-opaque: #1c1915;
       --mdmark-color-text: #e8e0d2;
       --mdmark-color-heading: #f1eadc;
       --mdmark-color-muted: #b8ad9c;
@@ -651,6 +658,7 @@
 
     :root:has(.mdmark[data-mdmark-color-theme="theme-slate"]) {
       --mdmark-color-bg: #0f172a;
+      --mdmark-color-bg-opaque: #0f172a;
       --mdmark-color-text: #e2e8f0;
       --mdmark-color-heading: #f1f5f9;
       --mdmark-color-muted: #a3b1c6;
@@ -714,6 +722,7 @@
 
     :root:has(.mdmark[data-mdmark-color-theme="theme-contrast"]) {
       --mdmark-color-bg: #000000;
+      --mdmark-color-bg-opaque: #000000;
       --mdmark-color-text: #ffffff;
       --mdmark-color-heading: #ffffff;
       --mdmark-color-muted: #d6d6d6;
@@ -825,6 +834,7 @@
           )
       ) {
       --mdmark-color-bg: #1c1915;
+      --mdmark-color-bg-opaque: #1c1915;
       --mdmark-color-text: #e8e0d2;
       --mdmark-color-heading: #f1eadc;
       --mdmark-color-muted: #b8ad9c;
@@ -926,6 +936,7 @@
           )
       ) {
       --mdmark-color-bg: #fbf8f1;
+      --mdmark-color-bg-opaque: #fbf8f1;
       --mdmark-color-text: #2a2520;
       --mdmark-color-heading: #1f1a15;
       --mdmark-color-muted: #5c5247;
@@ -1034,6 +1045,7 @@
           )
       ) {
       --mdmark-color-bg: #0f172a;
+      --mdmark-color-bg-opaque: #0f172a;
       --mdmark-color-text: #e2e8f0;
       --mdmark-color-heading: #f1f5f9;
       --mdmark-color-muted: #a3b1c6;
@@ -1135,6 +1147,7 @@
           )
       ) {
       --mdmark-color-bg: #f8fafc;
+      --mdmark-color-bg-opaque: #f8fafc;
       --mdmark-color-text: #0f172a;
       --mdmark-color-heading: #0f172a;
       --mdmark-color-muted: #475569;
@@ -1243,6 +1256,7 @@
           )
       ) {
       --mdmark-color-bg: #000000;
+      --mdmark-color-bg-opaque: #000000;
       --mdmark-color-text: #ffffff;
       --mdmark-color-heading: #ffffff;
       --mdmark-color-muted: #d6d6d6;
@@ -1344,6 +1358,7 @@
           )
       ) {
       --mdmark-color-bg: #ffffff;
+      --mdmark-color-bg-opaque: #ffffff;
       --mdmark-color-text: #000000;
       --mdmark-color-heading: #000000;
       --mdmark-color-muted: #333333;
@@ -1412,7 +1427,6 @@
     padding: var(--mdmark-padding);
     border-radius: var(--mdmark-radius);
     background: var(--mdmark-color-bg);
-    --mdmark-color-bg-opaque: var(--mdmark-color-bg);
     /* 見出し 1・見出し 2 の下の線の色: 枠線の色を 70% で地の色に混ぜ、区切り線より薄くする */
     --mdmark-color-border-muted: color-mix(
       in oklab,
@@ -2015,6 +2029,11 @@
     .mdmark-table :is(th, td).is-pinned-col {
       position: sticky;
       background: var(--mdmark-color-bg-opaque);
+    }
+
+    /* 本文の行のピン止めした列: 横にスクロールして後ろへ回った列のセルとその中の位置を持つ要素より手前に描く */
+    .mdmark-table tbody :is(th, td).is-pinned-col {
+      z-index: 1;
     }
 
     /* ピン止めした列の見出し: 見出し行と左端の両方に留まるので前に出し、見出しの色を敷く */
@@ -7052,6 +7071,47 @@
       }
     }
 
+    /* 縦に並べたボード: 列を要素の幅いっぱいに縦に並べ、ボードの横のスクロールをやめる */
+    .mdmark-view-board.is-stacked {
+      grid-auto-columns: auto;
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 1fr);
+      overflow-x: visible;
+    }
+
+    /* 背景のドラッグで横にスクロールするボード: 列の背景と見出しは掴める指の形状にし、縦のスクロールはブラウザに任せる */
+    .mdmark-view-board[data-drag-scroll]:not(.is-stacked) {
+      touch-action: pan-y;
+      cursor: grab;
+
+      &[data-dragging] {
+        cursor: grabbing;
+        user-select: none;
+      }
+      .mdmark-view-card {
+        cursor: pointer;
+      }
+    }
+
+    /* 項目が 0 件の列: 破線で囲み、文言が空でも枠の高さを保つ */
+    .mdmark-view-column-empty {
+      min-height: 1.5em;
+      margin: 0;
+      padding: 0.75rem 0.5rem;
+      border: 1px dashed var(--mdmark-color-border);
+      border-radius: calc(var(--mdmark-radius) - 2px);
+      color: var(--mdmark-color-muted);
+      font-size: 0.875rem;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    /* 長い列の名前: 列の幅で折り返す */
+    .mdmark-view-column-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
     /* ボードの列: 地の色を敷かない縦の並び */
     .mdmark-view-column {
       display: grid;
@@ -7486,6 +7546,52 @@
         color: var(--mdmark-color-muted);
         cursor: not-allowed;
       }
+    }
+  }
+
+  /* 差し込みを持つ行: 行の頭・箇所へ移るボタン・本文・本文の下を縦に並べる */
+  :is(.mdmark-comment-list-row, .mdmark-comment-list-stack) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .mdmark-comment-list-lead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  :is(.mdmark-comment-list-body, .mdmark-comment-list-footer) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  /* 元に戻す行: チェックボックスの列を空け、文言と「元に戻す」を横に並べる */
+  .mdmark-comment-list-item.is-removed {
+    color: var(--mdmark-color-muted);
+  }
+  .mdmark-comment-list-removed {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    grid-column: 2 / -1;
+    min-height: 32px;
+    margin: 0;
+    font-size: 13px;
+
+    button {
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: 6px;
+      background: var(--mdmark-color-bg-opaque);
+      color: var(--mdmark-color-text);
+      cursor: pointer;
     }
   }
 
@@ -9941,7 +10047,7 @@
       padding: 0;
       border: 1px solid var(--mdmark-color-border);
       border-radius: var(--mdmark-radius);
-      background: var(--mdmark-color-bg);
+      background: var(--mdmark-color-bg-opaque);
       color: var(--mdmark-color-text);
 
       &[open] {
@@ -10630,7 +10736,7 @@
     padding: calc(var(--mdmark-space) * 0.5);
     border: 1px solid var(--mdmark-color-border);
     border-radius: var(--mdmark-radius);
-    background: var(--mdmark-color-bg);
+    background: var(--mdmark-color-bg-opaque);
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
   }
   .mdmark-table-settings-title {
@@ -10859,7 +10965,7 @@
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--mdmark-color-border);
     border-radius: var(--mdmark-radius);
-    background: var(--mdmark-color-bg);
+    background: var(--mdmark-color-bg-opaque);
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
     font-family: var(--mdmark-font-mono);
     font-size: 0.8125rem;

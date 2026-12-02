@@ -7,6 +7,7 @@ import {
 } from "../table/table.interact.ts";
 import type { FilterKind } from "../table/table.logic.ts";
 import {
+  checkViewElementOptions,
   checkViewOptions,
   type MdmarkViewOptions,
   type ViewIconName,
@@ -42,6 +43,12 @@ const PROPERTIES = [
   "icons",
   "renderCard",
   "selected",
+  "order",
+  "columnEmptyText",
+  "viewSwitch",
+  "filterDrawer",
+  "stackMaxWidth",
+  "dragScroll",
 ] as const;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -106,6 +113,14 @@ export class MdmarkViewElement extends BaseElement {
   #icons: Record<string, ViewIconName> | undefined;
   #renderCard: MdmarkViewRenderCard | undefined;
   #selected: string | undefined;
+  #order: string[] | undefined;
+  #columnEmptyText: Record<string, string> | undefined;
+  #viewSwitch: boolean | undefined;
+  #filterDrawer: boolean | undefined;
+  #stackMaxWidth: number | undefined;
+  #dragScroll: boolean | undefined;
+  /** 自身の幅の変化を受け、縦に並べるかを再判定する */
+  #resizeObserver: ResizeObserver | undefined;
   #pending = false;
   /** 選択中の項目のほかの指定が変わり、描き直しが要るか */
   #stale = true;
@@ -204,6 +219,99 @@ export class MdmarkViewElement extends BaseElement {
     this.scheduleRender();
   }
 
+  /** ボードの列の値の並び */
+  get order(): string[] | undefined {
+    return this.#order;
+  }
+
+  set order(value: string[] | undefined) {
+    this.#order = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** ボードの 0 件の列に出す、値ごとの文言 */
+  get columnEmptyText(): Record<string, string> | undefined {
+    return this.#columnEmptyText;
+  }
+
+  set columnEmptyText(value: Record<string, string> | undefined) {
+    this.#columnEmptyText = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** `false` のときはボードと表形式の切り替えを出さない */
+  get viewSwitch(): boolean | undefined {
+    return this.#viewSwitch;
+  }
+
+  set viewSwitch(value: boolean | undefined) {
+    this.#viewSwitch = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** `false` のときは表形式の絞り込みを出さない */
+  get filterDrawer(): boolean | undefined {
+    return this.#filterDrawer;
+  }
+
+  set filterDrawer(value: boolean | undefined) {
+    this.#filterDrawer = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** 要素の幅がこの値（px）以下のとき、ボードの列を縦に並べる */
+  get stackMaxWidth(): number | undefined {
+    return this.#stackMaxWidth;
+  }
+
+  set stackMaxWidth(value: number | undefined) {
+    this.#stackMaxWidth = value;
+    const valid =
+      value === undefined ||
+      (typeof value === "number" && Number.isInteger(value) && value >= 1);
+    if (!valid || !this.#module || !this.#detach) {
+      // 誤りの通知と、通知ブロックからの戻りと、まだ描いていないときは描画で判定する
+      this.#stale = true;
+      this.scheduleRender();
+      return;
+    }
+    this.applyStacked();
+  }
+
+  /** `true` でボードの列の背景のドラッグで横にスクロールする */
+  get dragScroll(): boolean | undefined {
+    return this.#dragScroll;
+  }
+
+  set dragScroll(value: boolean | undefined) {
+    this.#dragScroll = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** 要素の幅が `stackMaxWidth` 以下かで、描き直さずにボードを縦に並べるかを切り替える */
+  applyStacked(): void {
+    if (!this.#module || !this.#detach) {
+      return;
+    }
+    const stacked = this.#isStacked();
+    if (!stacked && !this.querySelector(".mdmark-view-board.is-stacked")) {
+      // 縦に並べておらず、並べもしないときは部品のモジュールを呼ばない
+      return;
+    }
+    this.#module.setViewStacked(this, stacked);
+  }
+
+  /** 要素の幅が `stackMaxWidth` 以下か */
+  #isStacked(): boolean {
+    const max = this.#stackMaxWidth;
+    return typeof max === "number" && this.getBoundingClientRect().width <= max;
+  }
+
   /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、描画を予約する */
   connectedCallback(): void {
     for (const name of PROPERTIES) {
@@ -215,10 +323,17 @@ export class MdmarkViewElement extends BaseElement {
     }
     this.#stale = true;
     this.scheduleRender();
+    if (typeof ResizeObserver !== "undefined") {
+      this.#resizeObserver ??= new ResizeObserver(() => {
+        this.applyStacked();
+      });
+      this.#resizeObserver.observe(this);
+    }
   }
 
-  /** `document` の受け取りを解除する（プロパティは残し、ページへ戻すと描き直す） */
+  /** `document` の受け取りを解除し、幅の受け取りを止める（プロパティは残し、ページへ戻すと描き直す） */
   disconnectedCallback(): void {
+    this.#resizeObserver?.disconnect();
     this.#detach?.();
     this.#detach = undefined;
     this.#stale = true;
@@ -268,6 +383,12 @@ export class MdmarkViewElement extends BaseElement {
       keys: items.map((item) => item.key),
       renderCard: this.#renderCard,
       selected: this.#selected,
+      order: this.#order,
+      columnEmptyText: this.#columnEmptyText,
+      viewSwitch: this.#viewSwitch,
+      filterDrawer: this.#filterDrawer,
+      stacked: this.#isStacked(),
+      dragScroll: this.#dragScroll,
       onItemClick: (key) => {
         this.dispatchEvent(
           new CustomEvent<MdmarkViewItemClickDetail>("mdmark-item-click", {
@@ -341,6 +462,17 @@ export class MdmarkViewElement extends BaseElement {
         name: "selected",
         reason: "は項目のキーの文字列で指定してください。",
       };
+    }
+    const elementIssue = checkViewElementOptions({
+      order: this.#order,
+      columnEmptyText: this.#columnEmptyText,
+      viewSwitch: this.#viewSwitch,
+      filterDrawer: this.#filterDrawer,
+      stackMaxWidth: this.#stackMaxWidth,
+      dragScroll: this.#dragScroll,
+    });
+    if (elementIssue) {
+      return elementIssue;
     }
     try {
       checkViewOptions(this, this.#options(this.#items ?? []));

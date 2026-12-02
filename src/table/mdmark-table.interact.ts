@@ -1,6 +1,7 @@
 import {
   cellText,
   type MdmarkTableColumn,
+  type MdmarkTableEditCaret,
   type MdmarkTableRow,
   type MdmarkTableValue,
 } from "./mdmark-table.logic.ts";
@@ -47,6 +48,8 @@ export type TableRowHandlers = {
         }) => TableRowAddResult;
       }
     | undefined;
+  /** 列の番号の入力位置（省くと `select`） */
+  editCaretOf?: ((column: number) => MdmarkTableEditCaret) | undefined;
 };
 
 /** 行のキーの入力行の確定の結果（`error` は誤りを出し、`kept` は入力行を残し、`added` は閉じる） */
@@ -174,8 +177,11 @@ export const attachTableRows = (
     }
   };
 
-  /** セルの編集を始める */
-  const startEdit = (cell: HTMLTableCellElement): void => {
+  /** セルの編集を始める（`point` は押して始めたときの座標） */
+  const startEdit = (
+    cell: HTMLTableCellElement,
+    point?: { x: number; y: number },
+  ): void => {
     const row = cell.parentElement;
     if (!(row instanceof HTMLTableRowElement)) {
       return;
@@ -188,6 +194,8 @@ export const attachTableRows = (
     const key = row.dataset.key ?? "";
     const rows = shownRows(wrapper);
     const before = cell.innerHTML;
+    const mode = handlers.editCaretOf?.(column) ?? "select";
+    const offset = pointerOffset({ cell, mode, point });
     cell.classList.add("mdmark-cell-editing");
     cell.innerHTML = renderCellEditor({
       value: cellText(handlers.valueOf(key, column)),
@@ -204,7 +212,7 @@ export const attachTableRows = (
     editing = { cell, row, column, before, input };
     setFocusRow(wrapper, row);
     input.focus();
-    input.select();
+    placeCaret({ input, mode, ...(offset === undefined ? {} : { offset }) });
   };
 
   /** 開いている入力行（無ければ `null`） */
@@ -348,7 +356,7 @@ export const attachTableRows = (
       return;
     }
     if (cell.classList.contains("mdmark-cell-editable")) {
-      startEdit(cell);
+      startEdit(cell, { x: event.clientX, y: event.clientY });
       return;
     }
     commit(false);
@@ -546,3 +554,106 @@ export const applyCellRenderers = (
     }
   }
 };
+
+/** `pointer` で押して始めたときだけ、押した位置の文字の番号を返却する */
+function pointerOffset(options: {
+  cell: HTMLTableCellElement;
+  mode: MdmarkTableEditCaret;
+  point: { x: number; y: number } | undefined;
+}): number | undefined {
+  const { cell, mode, point } = options;
+  return mode === "pointer" && point
+    ? caretOffsetAt({ cell, ...point })
+    : undefined;
+}
+
+/** 編集を始めた入力欄に、`select` なら全てを選び、`pointer` なら押した位置の文字の間か末尾に入力位置を配置する */
+export function placeCaret(options: {
+  input: HTMLInputElement;
+  mode: MdmarkTableEditCaret;
+  offset?: number;
+}): void {
+  const { input, mode } = options;
+  if (mode === "select") {
+    input.select();
+    return;
+  }
+  const length = input.value.length;
+  const offset = Math.min(Math.max(options.offset ?? length, 0), length);
+  input.setSelectionRange(offset, offset);
+}
+
+/** 座標の文字の位置（ノードと、その中の文字の番号） */
+type CaretPoint = { node: Node; offset: number };
+
+/** `caretPositionFromPoint`（無いブラウザは `caretRangeFromPoint`）で座標の文字の位置を求める */
+function caretPointAt(x: number, y: number): CaretPoint | undefined {
+  const doc = document as Document & {
+    caretPositionFromPoint?: (
+      x: number,
+      y: number,
+    ) => { offsetNode: Node; offset: number } | null;
+    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+  };
+  if (typeof doc.caretPositionFromPoint === "function") {
+    const position = doc.caretPositionFromPoint(x, y);
+    return position
+      ? { node: position.offsetNode, offset: position.offset }
+      : undefined;
+  }
+  if (typeof doc.caretRangeFromPoint === "function") {
+    const range = doc.caretRangeFromPoint(x, y);
+    return range
+      ? { node: range.startContainer, offset: range.startOffset }
+      : undefined;
+  }
+  return undefined;
+}
+
+/** 文字のノードの中の `offset` 文字目の前後の文字が、座標の横の位置を含むか */
+function isOverText(text: Text, offset: number, x: number): boolean {
+  const range = document.createRange();
+  for (const [start, end] of [
+    [offset - 1, offset],
+    [offset, offset + 1],
+  ] as const) {
+    if (start < 0 || end > text.length) {
+      continue;
+    }
+    range.setStart(text, start);
+    range.setEnd(text, end);
+    const rect = range.getBoundingClientRect();
+    if (x >= rect.left && x <= rect.right) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** 編集を始める前のセルで、押した座標がセルの文字の何文字目の後ろかを返却する。文字の上でないときは `undefined` */
+export function caretOffsetAt(options: {
+  cell: HTMLTableCellElement;
+  x: number;
+  y: number;
+}): number | undefined {
+  const { cell, x, y } = options;
+  const point = caretPointAt(x, y);
+  if (
+    !point ||
+    !(point.node instanceof Text) ||
+    !cell.contains(point.node) ||
+    !isOverText(point.node, point.offset, x)
+  ) {
+    return undefined;
+  }
+  let offset = point.offset;
+  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  for (
+    let node = walker.nextNode();
+    node && node !== point.node;
+    node = walker.nextNode()
+  ) {
+    offset += node.textContent?.length ?? 0;
+  }
+  return offset;
+}

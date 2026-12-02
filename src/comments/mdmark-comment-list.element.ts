@@ -6,12 +6,12 @@ import type { MdmarkCommentEditDetail } from "./mdmark-comments.element.ts";
 export type MdmarkCommentListItem = {
   /** コメントの ID */
   id: string;
-  /** 文書の ID */
-  docId: string;
-  /** 文書のタイトル */
-  docTitle: string;
-  /** 選んだ文字 */
-  quote: string;
+  /** 文書の ID（無いコメントは文書に紐付かないまとまりに並べる） */
+  docId?: string;
+  /** 文書のタイトル（`docId` を持つときは必須） */
+  docTitle?: string;
+  /** 選んだ文字（無いコメントは引用を出さない） */
+  quote?: string;
   /** 本文 */
   body: string;
   /** ISO 8601 の作成日時 */
@@ -52,11 +52,44 @@ export type MdmarkCommentDeleteDetail = {
   id: string;
 };
 
+/** 修正の依頼のイベントの値 */
+export type MdmarkCommentEditRequestDetail = {
+  /** 修正のボタンを押したコメントの `id` */
+  id: string;
+};
+
+/** 元に戻すイベントの値 */
+export type MdmarkCommentRestoreDetail = {
+  /** 「元に戻す」を押したコメントの `id` */
+  id: string;
+};
+
+/** 行の頭・本文の下に差し込む中身の描き方。`null` を返却するとその場所を配置しない */
+export type MdmarkCommentListRenderRow = (
+  comment: MdmarkCommentListItem,
+) => Node | string | null;
+
+/** 本文の描き方 */
+export type MdmarkCommentListRenderBody = (
+  comment: MdmarkCommentListItem,
+) => Node | string;
+
 /** カスタム要素の名前 */
 export const COMMENT_LIST_ELEMENT_NAME = "mdmark-comment-list";
 
 /** 代入を受け取るプロパティ */
-const PROPERTIES = ["comments", "selected", "actions", "emptyText"] as const;
+const PROPERTIES = [
+  "comments",
+  "selected",
+  "actions",
+  "emptyText",
+  "unanchoredTitle",
+  "externalForm",
+  "removed",
+  "renderRowLead",
+  "renderRowFooter",
+  "renderBody",
+] as const;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
@@ -67,6 +100,10 @@ const BaseElement: typeof HTMLElement =
 /** 指定の誤り */
 type ListIssue = { name: string; reason: string };
 
+/** アプリが中身を入れる場所（中の押下は一覧の操作にしない） */
+const SLOT_SELECTOR =
+  ".mdmark-comment-list-lead, .mdmark-comment-list-body, .mdmark-comment-list-footer";
+
 /** 要素ごとの `id` の通し番号 */
 let listCounter = 0;
 
@@ -75,14 +112,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** コメントの必須のキー */
-const COMMENT_KEYS = [
-  "id",
-  "docId",
-  "docTitle",
-  "quote",
-  "body",
-  "createdAt",
-] as const;
+const COMMENT_KEYS = ["id", "body", "createdAt"] as const;
+
+/** コメントの省略できる文字列のキー */
+const OPTIONAL_COMMENT_KEYS = ["docId", "quote"] as const;
 
 /** `comments` の誤り */
 const commentsIssue = (comments: unknown): ListIssue | undefined => {
@@ -94,15 +127,26 @@ const commentsIssue = (comments: unknown): ListIssue | undefined => {
     if (!isRecord(comment)) {
       return {
         name: `comments[${index}]`,
-        reason:
-          "は id・docId・docTitle・quote・body・createdAt を持つオブジェクトで指定してください。",
+        reason: "は id・body・createdAt を持つオブジェクトで指定してください。",
       };
     }
-    const key = COMMENT_KEYS.find((name) => typeof comment[name] !== "string");
+    const key =
+      COMMENT_KEYS.find((name) => typeof comment[name] !== "string") ??
+      OPTIONAL_COMMENT_KEYS.find(
+        (name) =>
+          comment[name] !== undefined && typeof comment[name] !== "string",
+      );
     if (key) {
       return {
         name: `comments[${index}].${key}`,
         reason: "は文字列で指定してください。",
+      };
+    }
+    if (comment.docId !== undefined && typeof comment.docTitle !== "string") {
+      return {
+        name: `comments[${index}].docTitle`,
+        reason:
+          "は docId を持つコメントでは文書のタイトルの文字列で指定してください。",
       };
     }
     if (Number.isNaN(Date.parse(String(comment.createdAt)))) {
@@ -167,6 +211,12 @@ export const checkCommentList = (spec: {
   selected: unknown;
   actions: unknown;
   emptyText: unknown;
+  unanchoredTitle: unknown;
+  externalForm: unknown;
+  removed: unknown;
+  renderRowLead: unknown;
+  renderRowFooter: unknown;
+  renderBody: unknown;
 }): ListIssue | undefined => {
   const issue = commentsIssue(spec.comments);
   if (issue) {
@@ -188,9 +238,52 @@ export const checkCommentList = (spec: {
   if (actionIssue) {
     return actionIssue;
   }
-  return spec.emptyText !== undefined && typeof spec.emptyText !== "string"
-    ? { name: "emptyText", reason: "は文字列で指定してください。" }
-    : undefined;
+  return optionsIssue(spec);
+};
+
+/** 値が文字列の配列か */
+const isStringArray = (value: unknown): boolean =>
+  Array.isArray(value) && value.every((id) => typeof id === "string");
+
+/** `emptyText` から `renderBody` までの指定ごとの、正しい値かの判定と誤りの内容 */
+const OPTION_RULES: Array<{
+  names: readonly string[];
+  valid: (value: unknown) => boolean;
+  reason: string;
+}> = [
+  {
+    names: ["emptyText", "unanchoredTitle"],
+    valid: (value) => typeof value === "string",
+    reason: "は文字列で指定してください。",
+  },
+  {
+    names: ["externalForm"],
+    valid: (value) => typeof value === "boolean",
+    reason: "は true か false で指定してください。",
+  },
+  {
+    names: ["removed"],
+    valid: isStringArray,
+    reason: "はコメントの id の配列で指定してください。",
+  },
+  {
+    names: ["renderRowLead", "renderRowFooter", "renderBody"],
+    valid: (value) => typeof value === "function",
+    reason: "は関数で指定してください。",
+  },
+];
+
+/** `emptyText` から `renderBody` までの指定の誤り */
+const optionsIssue = (spec: Record<string, unknown>): ListIssue | undefined => {
+  for (const rule of OPTION_RULES) {
+    const name = rule.names.find(
+      (key) => spec[key] !== undefined && !rule.valid(spec[key]),
+    );
+    if (name !== undefined) {
+      return { name, reason: rule.reason };
+    }
+  }
+  return undefined;
 };
 
 /** 作成日時を利用者の言語の書式にする */
@@ -206,6 +299,14 @@ export class MdmarkCommentListElement extends BaseElement {
   #selected: string[] = [];
   #actions: MdmarkCommentListAction[] = [];
   #emptyText: string | undefined;
+  #unanchoredTitle: string | undefined;
+  #externalForm = false;
+  #removed: string[] = [];
+  #renderRowLead: MdmarkCommentListRenderRow | undefined;
+  #renderRowFooter: MdmarkCommentListRenderRow | undefined;
+  #renderBody: MdmarkCommentListRenderBody | undefined;
+  /** 前の描画で元に戻す行にした `id` */
+  #renderedRemoved = new Set<string>();
   #editing: { id: string; value: string } | undefined;
   #savedBodies = new Map<string, string>();
   #pending = false;
@@ -262,6 +363,69 @@ export class MdmarkCommentListElement extends BaseElement {
     this.scheduleRender();
   }
 
+  /** 文書に紐付かないまとまりの見出し */
+  get unanchoredTitle(): string | undefined {
+    return this.#unanchoredTitle;
+  }
+
+  set unanchoredTitle(value: string | undefined) {
+    this.#unanchoredTitle = value;
+    this.scheduleRender();
+  }
+
+  /** `true` のとき修正のボタンで入力欄を開かず `mdmark-comment-edit-request` を送信する */
+  get externalForm(): boolean {
+    return this.#externalForm;
+  }
+
+  set externalForm(value: boolean) {
+    this.#externalForm = value;
+    this.#editing = undefined;
+    this.scheduleRender();
+  }
+
+  /** 元に戻す行で描くコメントの `id`。代入しても修正中の入力欄はほかの行で保つ */
+  get removed(): string[] {
+    return [...(Array.isArray(this.#removed) ? this.#removed : [])];
+  }
+
+  set removed(value: string[]) {
+    this.#removed = Array.isArray(value)
+      ? [...value]
+      : (value as unknown as string[]);
+    this.scheduleRender();
+  }
+
+  /** 行の頭に差し込む中身の描き方 */
+  get renderRowLead(): MdmarkCommentListRenderRow | undefined {
+    return this.#renderRowLead;
+  }
+
+  set renderRowLead(value: MdmarkCommentListRenderRow | undefined) {
+    this.#renderRowLead = value;
+    this.scheduleRender();
+  }
+
+  /** 本文の下に差し込む中身の描き方 */
+  get renderRowFooter(): MdmarkCommentListRenderRow | undefined {
+    return this.#renderRowFooter;
+  }
+
+  set renderRowFooter(value: MdmarkCommentListRenderRow | undefined) {
+    this.#renderRowFooter = value;
+    this.scheduleRender();
+  }
+
+  /** 本文の描き方 */
+  get renderBody(): MdmarkCommentListRenderBody | undefined {
+    return this.#renderBody;
+  }
+
+  set renderBody(value: MdmarkCommentListRenderBody | undefined) {
+    this.#renderBody = value;
+    this.scheduleRender();
+  }
+
   /** 登録する前に代入されていた自身のプロパティを取り出してアクセサーへ設定し、受け取りを付けて描画を予約する */
   connectedCallback(): void {
     for (const name of PROPERTIES) {
@@ -311,6 +475,12 @@ export class MdmarkCommentListElement extends BaseElement {
       selected: this.#selected,
       actions: this.#actions,
       emptyText: this.#emptyText,
+      unanchoredTitle: this.#unanchoredTitle,
+      externalForm: this.#externalForm,
+      removed: this.#removed,
+      renderRowLead: this.#renderRowLead,
+      renderRowFooter: this.#renderRowFooter,
+      renderBody: this.#renderBody,
     });
     if (issue) {
       this.replaceChildren(
@@ -326,6 +496,11 @@ export class MdmarkCommentListElement extends BaseElement {
       return;
     }
     const focus = this.#focusedTarget();
+    const focusedRow = this.#focusedRow();
+    const removed = new Set(this.#removed);
+    if (this.#editing && removed.has(this.#editing.id)) {
+      this.#editing = undefined;
+    }
     const html = renderCommentList({
       comments: this.#comments.map((item) => ({
         ...item,
@@ -337,9 +512,109 @@ export class MdmarkCommentListElement extends BaseElement {
       ...(this.#editing ? { editing: this.#editing } : {}),
       ...(this.#emptyText === undefined ? {} : { emptyText: this.#emptyText }),
       id: this.#id,
+      ...(this.#unanchoredTitle === undefined
+        ? {}
+        : { unanchoredTitle: this.#unanchoredTitle }),
+      removed: this.#removed,
+      leadSlots: this.#renderRowLead !== undefined,
+      bodySlots: this.#renderBody !== undefined,
+      footerSlots: this.#renderRowFooter !== undefined,
     });
     this.replaceChildren(this.#container(html));
     this.#restoreControls(focus);
+    this.#moveFocusOnRemoved(focusedRow, removed);
+    this.fillSlots();
+    this.#renderedRemoved = removed;
+  }
+
+  /** フォーカスを持つ行が元に戻す行に変わったら「元に戻す」へ、元の行に戻ったら削除のボタンへフォーカスを移す */
+  #moveFocusOnRemoved(id: string | undefined, removed: Set<string>): void {
+    if (id === undefined) {
+      return;
+    }
+    const escaped = CSS.escape(id);
+    if (!this.#renderedRemoved.has(id) && removed.has(id)) {
+      this.querySelector<HTMLElement>(
+        `button[data-restore="${escaped}"]`,
+      )?.focus();
+    } else if (this.#renderedRemoved.has(id) && !removed.has(id)) {
+      this.querySelector<HTMLElement>(
+        `button[data-item-action="delete"][data-id="${escaped}"]`,
+      )?.focus();
+    }
+  }
+
+  /** フォーカスを持つ行の `id`（無ければ `undefined`） */
+  #focusedRow(): string | undefined {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement) || !this.contains(active)) {
+      return undefined;
+    }
+    return active.closest<HTMLElement>("li[data-id]")?.dataset.id;
+  }
+
+  /** 行の頭・本文・本文の下の場所ごとに描き方の関数を呼び、返却値を入れる */
+  fillSlots(): void {
+    const byId = new Map((this.#comments ?? []).map((item) => [item.id, item]));
+    const fill = (
+      name: "lead" | "body" | "footer",
+      render: ((comment: MdmarkCommentListItem) => unknown) | undefined,
+    ): void => {
+      if (!render) {
+        return;
+      }
+      for (const slot of this.querySelectorAll<HTMLElement>(
+        `div.mdmark-comment-list-${name}[data-id]`,
+      )) {
+        const item = byId.get(slot.dataset.id ?? "");
+        if (!item) {
+          continue;
+        }
+        const comment = { ...item, body: this.#bodyOf(item) };
+        this.#fillSlot({ slot, name, comment, render });
+      }
+    };
+    fill("lead", this.#renderRowLead);
+    fill("body", this.#renderBody);
+    fill("footer", this.#renderRowFooter);
+  }
+
+  /** 1 つの場所に描き方の関数の返却値を入れる。失敗したら本文は文字を入れ、ほかは場所を除いてエラーを出す */
+  #fillSlot(options: {
+    slot: HTMLElement;
+    name: "lead" | "body" | "footer";
+    comment: MdmarkCommentListItem;
+    render: (comment: MdmarkCommentListItem) => unknown;
+  }): void {
+    const { slot, name, comment, render } = options;
+    const fail = (problem: unknown): void => {
+      if (name === "body") {
+        slot.textContent = comment.body;
+      } else {
+        slot.remove();
+      }
+      console.error(problem);
+    };
+    let content: unknown;
+    try {
+      content = render(comment);
+    } catch (error) {
+      fail(error);
+      return;
+    }
+    if (content instanceof Node) {
+      slot.replaceChildren(content);
+    } else if (typeof content === "string") {
+      slot.textContent = content;
+    } else if (content === null && name !== "body") {
+      slot.remove();
+    } else {
+      fail(
+        new TypeError(
+          `${name === "lead" ? "renderRowLead" : name === "footer" ? "renderRowFooter" : "renderBody"} は Node か文字列を返却してください。`,
+        ),
+      );
+    }
   }
 
   /** 描き直した後に、途中の状態のチェックボックスと、修正中の入力欄か描く前のフォーカスを戻す */
@@ -359,14 +634,29 @@ export class MdmarkCommentListElement extends BaseElement {
   /** 押した要素の種類で、箇所への移動・操作・修正の開始・保存・取り消し・削除を実行する */
   handleClick(event: MouseEvent): void {
     const target = event.target instanceof Element ? event.target : null;
-    const main = target?.closest<HTMLElement>(".mdmark-comment-list-main");
+    if (!target || target.closest(SLOT_SELECTOR)) {
+      return;
+    }
+    const restore = target.closest<HTMLButtonElement>("button[data-restore]");
+    if (restore) {
+      this.#send<MdmarkCommentRestoreDetail>("mdmark-comment-restore", {
+        id: restore.dataset.restore ?? "",
+      });
+      return;
+    }
+    this.#handleItemClick(target);
+  }
+
+  /** 箇所へ移るボタン・バーの操作・コメント 1 件のボタンの押下を実行する */
+  #handleItemClick(target: Element): void {
+    const main = target.closest<HTMLElement>(".mdmark-comment-list-main");
     if (main) {
       this.#send<MdmarkCommentLocateDetail>("mdmark-comment-locate", {
         id: main.dataset.id ?? "",
       });
       return;
     }
-    const action = target?.closest<HTMLButtonElement>("button[data-action]");
+    const action = target.closest<HTMLButtonElement>("button[data-action]");
     if (action) {
       this.#send<MdmarkCommentsActionDetail>("mdmark-comments-action", {
         action: action.dataset.action ?? "",
@@ -374,7 +664,7 @@ export class MdmarkCommentListElement extends BaseElement {
       });
       return;
     }
-    const button = target?.closest<HTMLButtonElement>(
+    const button = target.closest<HTMLButtonElement>(
       "button[data-item-action]",
     );
     if (button) {
@@ -390,7 +680,12 @@ export class MdmarkCommentListElement extends BaseElement {
       return;
     }
     const kind = button.dataset.itemAction;
-    if (kind === "edit") {
+    if (kind === "edit" && this.#externalForm) {
+      this.#send<MdmarkCommentEditRequestDetail>(
+        "mdmark-comment-edit-request",
+        { id },
+      );
+    } else if (kind === "edit") {
       this.#editing = { id, value: this.#bodyOf(item) };
       this.renderNow();
     } else if (kind === "save") {
@@ -409,9 +704,13 @@ export class MdmarkCommentListElement extends BaseElement {
     if (input?.type !== "checkbox" || !this.#comments) {
       return;
     }
-    const all = this.#comments.map((item) => item.id);
+    const removed = new Set(this.#removed);
+    const all = this.#comments
+      .map((item) => item.id)
+      .filter((id) => !removed.has(id));
     if (input.hasAttribute("data-select-all")) {
-      this.#selected = this.selected.length === all.length ? [] : all;
+      const chosen = new Set(this.selected);
+      this.#selected = all.every((id) => chosen.has(id)) ? [] : all;
     } else {
       const id = input.dataset.id ?? "";
       const chosen = new Set(this.selected);
@@ -496,6 +795,7 @@ export class MdmarkCommentListElement extends BaseElement {
       "data-action",
       "data-select-all",
       "data-item-action",
+      "data-restore",
     ]) {
       if (active.hasAttribute(name)) {
         const extra =

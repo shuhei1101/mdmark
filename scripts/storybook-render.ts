@@ -1882,6 +1882,58 @@ const fillStoryCards = (html: string, items: string[][]): string => {
   );
 };
 
+/** ストーリーの引数から、コメントの一覧の部品の引数を作る */
+const commentListProps = (
+  args: PartArgs,
+): Parameters<typeof renderCommentList>[0] => ({
+  comments: args.comments as CommentListEntry[],
+  selected: jsonList(args.selected),
+  ...(Array.isArray(args.actions)
+    ? { actions: args.actions as Array<{ key: string; label: string }> }
+    : {}),
+  ...(typeof args.editing === "object" && args.editing !== null
+    ? { editing: args.editing as { id: string; value: string } }
+    : {}),
+  ...(typeof args.unanchoredTitle === "string"
+    ? { unanchoredTitle: args.unanchoredTitle }
+    : {}),
+  removed: jsonList(args.removed),
+  leadSlots: args.leadSlots === true,
+  bodySlots: args.bodySlots === true,
+  footerSlots: args.footerSlots === true,
+  id: String(args.id ?? ""),
+});
+
+/** コメントの一覧の行の差し込みのストーリーのアプリの外観（モック `docs/mock/refs/866/` の場面 `app-rows`） */
+const STORY_COMMENT_ROW_STYLE =
+  "<style>.story-badge { max-width: 100%; padding: 0 6px; border-radius: 8px; overflow-wrap: anywhere; background: var(--mdmark-color-current-bg); color: var(--mdmark-color-muted); font-size: 12px; } .story-comment-body { overflow-wrap: anywhere; white-space: pre-line; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; } .story-more { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--mdmark-color-link); font: inherit; font-size: 13px; } .story-warn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--mdmark-color-muted); font-size: 12px; } .story-warn button { min-height: 32px; padding: 0 10px; border: 1px solid var(--mdmark-color-border); border-radius: 6px; background: var(--mdmark-color-bg-opaque); color: var(--mdmark-color-text); font: inherit; font-size: 13px; }</style>";
+
+/** コメントの一覧の差し込みのストーリーで、空の行の頭・本文・本文の下にアプリの見本の中身を入れる */
+const fillStoryCommentRows = (
+  html: string,
+  comments: CommentListEntry[],
+): string => {
+  const bodies = new Map(comments.map((entry) => [entry.id, entry.body]));
+  return (
+    STORY_COMMENT_ROW_STYLE +
+    html.replace(
+      /<div class="mdmark-comment-list-(lead|body|footer)" data-id="([^"]*)"><\/div>/g,
+      (_, name: string, id: string) => {
+        const open = `<div class="mdmark-comment-list-${name}" data-id="${id}">`;
+        if (name === "lead") {
+          return `${open}<span class="story-badge">${id === "c-1" ? "反映済み" : "未反映"}</span></div>`;
+        }
+        if (name === "body") {
+          return `${open}<span class="story-comment-body">${escapeHtml(bodies.get(id) ?? "")}</span></div>`;
+        }
+        return id === "c-2"
+          ? `${open}<button type="button" class="story-more">続きを表示</button><div class="story-warn">箇所が本文に合いません<button type="button">箇所を解除</button></div></div>`
+          : `${open}</div>`;
+      },
+    )
+  );
+};
+
 const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "map-flow": mapFlowStories,
   "map-er": (args) => {
@@ -2363,20 +2415,14 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       ? fillStoryCards(html, args.items as string[][])
       : html;
   },
-  "comment-list": (args) =>
-    renderCommentList({
-      comments: args.comments as CommentListEntry[],
-      ...(Array.isArray(args.selected)
-        ? { selected: args.selected as string[] }
-        : {}),
-      ...(Array.isArray(args.actions)
-        ? { actions: args.actions as Array<{ key: string; label: string }> }
-        : {}),
-      ...(typeof args.editing === "object" && args.editing !== null
-        ? { editing: args.editing as { id: string; value: string } }
-        : {}),
-      id: String(args.id ?? ""),
-    }),
+  "comment-list": (args) => {
+    const html = renderCommentList(commentListProps(args));
+    return args.leadSlots === true ||
+      args.bodySlots === true ||
+      args.footerSlots === true
+      ? fillStoryCommentRows(html, args.comments as CommentListEntry[])
+      : html;
+  },
   "comment-button": () => STATIC_POPOVER_STYLE + renderCommentButton(),
   "comment-form": (args) =>
     STATIC_POPOVER_STYLE +
