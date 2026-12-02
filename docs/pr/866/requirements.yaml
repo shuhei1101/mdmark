@@ -71,19 +71,27 @@ docs:
   - page: docs/component/CMP-834-1.ts.yaml
     new: false
     change: 差し込んだ要素・差し替えた本文・元に戻す行・引用の無いコメントのまとまりの状態を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T00:38:00.149171+00:00'
   - page: docs/component/CMP-472-25.ts.yaml
     new: false
     change: 0 件の列・切り替えの無いボード・縦の並び・背景のドラッグの状態を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T00:38:00.149171+00:00'
   - page: docs/component/CMP-472-61.ts.yaml
     new: false
     change: 浮く部品（テーブル設定・ツリーの表のツールチップ）の背景と、ピン止めした列・見出し行・集計の行の重なりを修正する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T00:38:00.149171+00:00'
   - page: docs/component/CMP-801-1.ts.yaml
     new: false
     change: 再生のダイアログの背景を不透明な色にする
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T00:38:00.149171+00:00'
   - page: docs/module/MOD-834-1.ts.yaml
     new: false
     change: 行の差し込み・本文の差し替え・元に戻す行・引用の無いコメントの描き方を追加する
