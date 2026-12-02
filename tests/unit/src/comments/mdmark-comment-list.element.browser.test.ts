@@ -741,6 +741,77 @@ test("test_handle_click_in_slot", async () => {
   expect(selects).toEqual([]);
 });
 
+/** 入力欄とチェックボックスを返却する描き方 */
+const formRenderer = (comment: { id: string }) => {
+  const form = document.createElement("span");
+  const textarea = document.createElement("textarea");
+  textarea.className = "app-note";
+  textarea.dataset.comment = comment.id;
+  textarea.value = `アプリの入力欄 ${comment.id}`;
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "app-check";
+  checkbox.dataset.comment = comment.id;
+  form.append(textarea, checkbox);
+  return form;
+};
+
+// スロットの中の入力欄・チェックボックスは修正の保存・選択・Esc の対象にしない（正常系）
+test("test_handle_change_and_keydown_in_slot", async () => {
+  // 準備
+  const element = (await drawnList()) as AppListElement;
+  element.renderRowLead = formRenderer;
+  await flush();
+  const edits = record(element, "mdmark-comment-edit");
+  const selects = record(element, "mdmark-comments-select");
+  buttonIn(itemOf(element, "c-2"), "修正").click();
+  await flush();
+  const editor = itemOf(element, "c-2").querySelector<HTMLTextAreaElement>(
+    "textarea.mdmark-comment-list-textarea",
+  );
+  const slotNote = element.querySelector<HTMLTextAreaElement>(
+    'textarea.app-note[data-comment="c-2"]',
+  );
+  if (!editor || !slotNote) {
+    throw new Error("入力欄が無い");
+  }
+  const focused = document.activeElement;
+  // 実行: スロットのチェックボックスを切り替える
+  element
+    .querySelector<HTMLInputElement>('input.app-check[data-comment="c-1"]')
+    ?.click();
+  await flush();
+  // 実行: スロットの入力欄で Esc を押す
+  slotNote.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await flush();
+  const stillEditing =
+    itemOf(element, "c-2").querySelector(
+      "textarea.mdmark-comment-list-textarea",
+    ) !== null;
+  // 実行: 修正中の行の入力欄の値で保存する
+  const current = itemOf(element, "c-2").querySelector<HTMLTextAreaElement>(
+    "textarea.mdmark-comment-list-textarea",
+  );
+  if (!current) {
+    throw new Error("入力欄が無い");
+  }
+  current.value = "修正した本文";
+  buttonIn(itemOf(element, "c-2"), "保存").click();
+  await flush();
+  // 検証
+  expect(focused).toBe(editor);
+  expect(selects).toEqual([]);
+  expect(element.selected).toEqual([]);
+  expect(stillEditing).toBe(true);
+  expect(edits).toEqual([{ id: "c-2", body: "修正した本文" }]);
+});
+
 // 3 つの関数を行ごとに呼んで返却値を入れる（正常系）
 test("test_fill_slots", async () => {
   // 準備
