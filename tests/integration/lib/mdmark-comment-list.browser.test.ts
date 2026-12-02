@@ -24,6 +24,7 @@ type CommentListElement = HTMLElement & {
   renderRowLead?: unknown;
   renderRowFooter?: unknown;
   renderBody?: unknown;
+  quoteLines?: unknown;
 };
 
 /** 描いた要素の幅（px） */
@@ -35,6 +36,10 @@ const MIN_TARGET_PX = 24;
 /** 長い値の文字数 */
 const LONG_TITLE_LENGTH = 100;
 const LONG_URL_LENGTH = 120;
+/** 幅 800px で 2 行を超える引用の文の繰り返しの回数 */
+const LONG_QUOTE_REPEAT = 60;
+/** 引用を切る行数 */
+const QUOTE_LINES = 2;
 
 const placed: HTMLElement[] = [];
 let built: Promise<unknown> | undefined;
@@ -550,6 +555,135 @@ test("test_normal_when_removed_and_unanchored", async () => {
   expect(head).toMatch(/スレッドへの返信.*1 件/);
 });
 
+/** 引用の文字の高さと 1 行の高さ（px） */
+const quoteSize = (
+  quote: HTMLElement,
+): { height: number; scrollHeight: number; lineHeight: number } => ({
+  height: quote.clientHeight,
+  scrollHeight: quote.scrollHeight,
+  lineHeight: Number.parseFloat(getComputedStyle(quote).lineHeight),
+});
+
+/** 箇所へ移るボタン */
+const mainOf = (element: Element, id: string): HTMLButtonElement =>
+  find<HTMLButtonElement>(
+    element,
+    `.mdmark-comment-list-main[data-id="${id}"]`,
+  );
+
+// コメントごとの場所を引用の上に描き、一覧の引用を指定した行数で切る（正常系（場所と切った引用））
+test("test_normal_when_location_and_quote_lines", async () => {
+  // 準備
+  const element = await placeList();
+  const longQuote = "配布物を読み込む手順を確認する。".repeat(
+    LONG_QUOTE_REPEAT,
+  );
+  const [first, second, third] = comments();
+  const located = (): MdmarkCommentListItem[] => [
+    { ...first, quote: longQuote, location: "<b>準備</b>" },
+    { ...second, location: "手順 › 2 段目" },
+    third,
+    {
+      id: "c-4",
+      body: "返信の表記をそろえる",
+      createdAt: "2026-11-28T12:00:00+09:00",
+      location: "スレッド › 返信",
+    },
+  ];
+  // 実行
+  await assign(element, {
+    comments: located(),
+    actions: actions(),
+    quoteLines: QUOTE_LINES,
+  });
+  // 検証: 場所は箇所へ移るボタンの先頭で、引用（引用が無いときは本文）の上
+  const expected: Array<[string, string, string]> = [
+    ["c-1", "<b>準備</b>", "mdmark-comment-quote"],
+    ["c-2", "手順 › 2 段目", "mdmark-comment-quote"],
+    ["c-4", "スレッド › 返信", "mdmark-comment-body"],
+  ];
+  for (const [id, text, next] of expected) {
+    const first = mainOf(element, id).firstElementChild;
+    expect(first?.classList.contains("mdmark-comment-list-location")).toBe(
+      true,
+    );
+    expect(first?.textContent).toBe(text);
+    expect(first?.nextElementSibling?.classList.contains(next)).toBe(true);
+    expect(mainOf(element, id).getAttribute("aria-label")).toContain(text);
+  }
+  expect(
+    mainOf(element, "c-3").querySelector(".mdmark-comment-list-location"),
+  ).toBeNull();
+  expect(
+    find(mainOf(element, "c-1"), ".mdmark-comment-list-location").querySelector(
+      "b",
+    ),
+  ).toBeNull();
+  // 検証: c-1 の引用は 2 行で切り、文字は全文を持つ
+  const clamped = find<HTMLElement>(
+    mainOf(element, "c-1"),
+    ".mdmark-comment-quote",
+  );
+  const clampedSize = quoteSize(clamped);
+  expect(clampedSize.height).toBeLessThanOrEqual(
+    clampedSize.lineHeight * QUOTE_LINES + 1,
+  );
+  expect(clampedSize.scrollHeight).toBeGreaterThan(clampedSize.height + 1);
+  expect(getComputedStyle(clamped).webkitLineClamp).toBe(String(QUOTE_LINES));
+  expect(clamped.textContent).toBe(longQuote);
+  // 実行: c-1 の修正を始める
+  itemButton(element, "c-1", "edit").click();
+  const editor = await vi.waitFor(() =>
+    find<HTMLElement>(element, ".mdmark-comment-list-editor"),
+  );
+  // 検証: 入力欄の上の場所と、切らない引用
+  expect(
+    editor.firstElementChild?.classList.contains(
+      "mdmark-comment-list-location",
+    ),
+  ).toBe(true);
+  const editorSize = quoteSize(
+    find<HTMLElement>(editor, ".mdmark-comment-quote"),
+  );
+  expect(editorSize.scrollHeight).toBeLessThanOrEqual(editorSize.height + 1);
+  expect(editorSize.height).toBeGreaterThan(
+    editorSize.lineHeight * QUOTE_LINES + 1,
+  );
+  itemButton(element, "c-1", "cancel").click();
+  await vi.waitFor(() =>
+    expect(element.querySelector(".mdmark-comment-list-editor")).toBeNull(),
+  );
+  // 実行: 場所と行数を省いて代入し直す
+  await assign(element, {
+    comments: located().map(({ location: _location, ...rest }) => rest),
+    quoteLines: undefined,
+  });
+  // 検証: 場所を描かず、引用を切らない
+  await vi.waitFor(() =>
+    expect(element.querySelector(".mdmark-comment-list-location")).toBeNull(),
+  );
+  const fullSize = quoteSize(
+    find<HTMLElement>(mainOf(element, "c-1"), ".mdmark-comment-quote"),
+  );
+  expect(fullSize.scrollHeight).toBeLessThanOrEqual(fullSize.height + 1);
+  expect(fullSize.height).toBeGreaterThan(
+    fullSize.lineHeight * QUOTE_LINES + 1,
+  );
+  // 実行: 場所を持つコメントを元に戻す行にする
+  await assign(element, { comments: located(), removed: ["c-2"] });
+  // 検証: 元に戻す行は場所を描かない
+  const removedRow = await vi.waitFor(() =>
+    find<HTMLElement>(
+      element,
+      'li.mdmark-comment-list-item.is-removed[data-id="c-2"]',
+    ),
+  );
+  expect(removedRow.querySelector(".mdmark-comment-list-location")).toBeNull();
+  expect(
+    mainOf(element, "c-1").querySelector(".mdmark-comment-list-location"),
+  ).not.toBeNull();
+});
+
 /** 要素が横にはみ出していないか */
 const fitsWidth = (element: HTMLElement): boolean =>
   element.scrollWidth <= element.clientWidth + 1;
@@ -650,6 +784,16 @@ test("test_error_when_data_invalid", async () => {
       },
       name: "actions[1].key",
     },
+    {
+      spec: {
+        comments: [{ ...comments()[0], location: 1 }, comments()[1]],
+      },
+      name: "comments[0].location",
+    },
+    {
+      spec: { comments: comments(), quoteLines: 0 },
+      name: "quoteLines",
+    },
   ];
   for (const { spec, name } of invalid) {
     const element = await placeList();
@@ -670,7 +814,11 @@ test("test_error_when_data_invalid", async () => {
     expect(after.textContent).toBe("後ろの段落");
     expect(after.getBoundingClientRect().height).toBeGreaterThan(0);
     // 実行・検証: 正しい指定を代入し直すと一覧を描く
-    await assign(element, { comments: comments(), actions: actions() });
+    await assign(element, {
+      comments: comments(),
+      actions: actions(),
+      quoteLines: undefined,
+    });
     await vi.waitFor(() =>
       expect(element.querySelector(".mdmark-notice")).toBeNull(),
     );

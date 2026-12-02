@@ -447,3 +447,142 @@ test("test_row_slots_narrow", async () => {
     expect(box).toEqual({ leadBesideCheck: true, outside: 0 });
   }
 });
+
+/** 引用を切る行数 */
+const QUOTE_LINES = 2;
+
+/** コメントの場所の文字・場所の次の要素のクラス・引用の高さと行数分の高さ */
+function locationState(
+  page: Page,
+  selector: string,
+): Promise<{
+  location: string | null;
+  bold: boolean;
+  next: string;
+  quote: { height: number; scrollHeight: number; lineHeight: number } | null;
+}> {
+  return page.evaluate((target) => {
+    const root = document.querySelector(target);
+    const location = root?.querySelector(".mdmark-comment-list-location");
+    const quote = root?.querySelector<HTMLElement>(".mdmark-comment-quote");
+    return {
+      location:
+        location && location === root?.firstElementChild
+          ? (location.textContent ?? "")
+          : null,
+      bold: location?.querySelector("b") !== null,
+      next: location?.nextElementSibling?.className ?? "",
+      quote: quote
+        ? {
+            height: quote.clientHeight,
+            scrollHeight: quote.scrollHeight,
+            lineHeight: Number.parseFloat(getComputedStyle(quote).lineHeight),
+          }
+        : null,
+    };
+  }, selector);
+}
+
+/** 箇所へ移るボタンのセレクタ */
+const mainSelector = (id: string): string =>
+  `.mdmark-comment-list-main[data-id="${id}"]`;
+
+// 場所を持つコメントと持たないコメントを、引用を 2 行で切った一覧で開く（LocationQuoteLines）
+test("test_location_quote_lines", async () => {
+  // 準備・実行
+  const page = await open("location-quote-lines");
+  // 検証: 場所は引用の上（引用を持たないコメントは本文の上）
+  const thread = await locationState(page, mainSelector("u-1"));
+  expect(thread.location).toBe("スレッド › 返信");
+  expect(thread.next).toContain("mdmark-comment-body");
+  const first = await locationState(page, mainSelector("c-1"));
+  expect(first.location).toBe("<b>準備</b>");
+  expect(first.bold).toBe(false);
+  expect(first.next).toContain("mdmark-comment-quote");
+  const second = await locationState(page, mainSelector("c-2"));
+  expect(second.location).toBe("手順 › 2 段目");
+  expect(second.next).toContain("mdmark-comment-quote");
+  // 検証: 場所を持たないコメントと元に戻す行は場所を描かない
+  await expect(
+    page
+      .locator(`${mainSelector("u-2")} .mdmark-comment-list-location`)
+      .count(),
+  ).resolves.toBe(0);
+  await expect(
+    page
+      .locator(
+        'li.mdmark-comment-list-item.is-removed[data-id="c-3"] .mdmark-comment-list-location',
+      )
+      .count(),
+  ).resolves.toBe(0);
+  // 検証: 長い引用は 2 行で切る
+  const quote = first.quote;
+  expect(quote).not.toBeNull();
+  if (quote) {
+    expect(quote.height).toBeLessThanOrEqual(
+      quote.lineHeight * QUOTE_LINES + 1,
+    );
+    expect(quote.scrollHeight).toBeGreaterThan(quote.height + 1);
+  }
+  const clamp = await page
+    .locator(`${mainSelector("c-1")} .mdmark-comment-quote`)
+    .evaluate((element) => ({
+      lines: getComputedStyle(element).webkitLineClamp,
+      overflow: getComputedStyle(element).overflow,
+    }));
+  expect(clamp).toEqual({ lines: String(QUOTE_LINES), overflow: "hidden" });
+});
+
+// 場所を持つコメントの修正中の一覧で開く（LocationEditing）
+test("test_location_editing", async () => {
+  // 準備・実行
+  const page = await open("location-editing");
+  // 検証: 場所は入力欄の先頭で、引用は切らない
+  const editor = await locationState(page, ".mdmark-comment-list-editor");
+  expect(editor.location).toBe("<b>準備</b>");
+  expect(editor.next).toContain("mdmark-comment-quote");
+  const quote = editor.quote;
+  expect(quote).not.toBeNull();
+  if (quote) {
+    expect(quote.scrollHeight).toBeLessThanOrEqual(quote.height + 1);
+    expect(quote.height).toBeGreaterThan(quote.lineHeight * QUOTE_LINES + 1);
+  }
+});
+
+// 長い場所のコメントを幅 390px で開く（LocationLongNarrow）
+test("test_location_long_narrow", async () => {
+  // 準備・実行
+  const page = await open("location-long-narrow", NARROW);
+  // 検証: 場所は折り返して全文を描き、引用だけを 2 行で切る
+  await expect(pageOverflows(page)).resolves.toBe(false);
+  const state = await locationState(page, mainSelector("c-9"));
+  expect(state.location).toContain(
+    "WORKSPACE-20261128-mdmark-custom-elements-app-options-0000000001",
+  );
+  const location = await page
+    .locator(`${mainSelector("c-9")} .mdmark-comment-list-location`)
+    .evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const root = document
+        .querySelector(".mdmark-comment-list")
+        ?.getBoundingClientRect();
+      return {
+        lines: Math.round(
+          box.height / Number.parseFloat(getComputedStyle(element).lineHeight),
+        ),
+        clipped: element.scrollHeight > element.clientHeight + 1,
+        inside: box.right <= (root?.right ?? 0) + 1,
+      };
+    });
+  expect(location.lines).toBeGreaterThan(1);
+  expect(location.clipped).toBe(false);
+  expect(location.inside).toBe(true);
+  const quote = state.quote;
+  expect(quote).not.toBeNull();
+  if (quote) {
+    expect(quote.height).toBeLessThanOrEqual(
+      quote.lineHeight * QUOTE_LINES + 1,
+    );
+    expect(quote.scrollHeight).toBeGreaterThan(quote.height + 1);
+  }
+});
