@@ -95,39 +95,57 @@ docs:
   - page: docs/module/MOD-834-1.ts.yaml
     new: false
     change: 行の差し込み・本文の差し替え・元に戻す行・引用の無いコメントの描き方を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-834-2.ts.yaml
     new: false
     change: 追加したプロパティと、修正・元に戻すイベントの送信を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-793-1.ts.yaml
     new: false
     change: 入力位置と文言の指定の型・確認と、キーの検査の文言の差し替えを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-793-2.ts.yaml
     new: false
     change: 編集を始めるときの入力位置の決め方を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-793-3.ts.yaml
     new: false
     change: 入力位置と文言の指定の受け取りと描画を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-797-1.ts.yaml
     new: false
     change: 追加したオプションの受け取りと背景のドラッグを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-472-160.ts.yaml
     new: false
     change: 列の並び・0 件の列・切り替えを出さないボードの HTML を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-472-154.ts.yaml
     new: false
     change: ビューの追加したオプションの型と検査を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/module/MOD-472-170.css.yaml
     new: false
     change: 浮く部品の背景・留まる部品の重なり・ボードの縦の並び・コメントの一覧の追加した行の規則を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
   - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
     new: false
     change: コメントの一覧とビューの追加したオプションの使用方法を追加する
@@ -144,6 +162,11 @@ docs:
     new: false
     change: 3 つのカスタム要素の追加したプロパティ・イベントと公開する型を追加する
     status: todo
+  - page: docs/module/MOD-472-156.ts.yaml
+    change: ボードの列の並び・表示の指定の受け渡しと、背景のドラッグ・縦の並びの切り替えを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-02T01:04:36.549005+00:00'
 scope_out:
   - item: コメントの一覧のコメントごとの場所と、引用を切る行数の指定
     reason: '要望に含まれない。#864 の後に入れる別の要望で、計画の依存が #864 を指す'
