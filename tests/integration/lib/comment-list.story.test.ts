@@ -214,19 +214,19 @@ function unanchoredGroup(page: Page): Promise<{
     const group = document.querySelector(
       ".mdmark-comment-list-doc.is-unanchored",
     );
+    if (!group) {
+      return { first: false, label: null, head: null, quotes: -1, checks: [] };
+    }
+    const head = group.querySelector(".mdmark-comment-list-doc-head");
     return {
       first: group === document.querySelector(".mdmark-comment-list-doc"),
       label:
-        group?.getAttribute("role") === "group"
+        group.getAttribute("role") === "group"
           ? group.getAttribute("aria-label")
           : null,
-      head:
-        group
-          ?.querySelector(".mdmark-comment-list-doc-head")
-          ?.textContent?.replace(/\s+/g, " ")
-          .trim() ?? null,
-      quotes: group?.querySelectorAll(".mdmark-comment-quote").length ?? -1,
-      checks: [...(group?.querySelectorAll("input[type=checkbox]") ?? [])].map(
+      head: head ? (head.textContent ?? "").replace(/\s+/g, " ").trim() : null,
+      quotes: group.querySelectorAll(".mdmark-comment-quote").length,
+      checks: [...group.querySelectorAll("input[type=checkbox]")].map(
         (input) => input.getAttribute("aria-label") ?? "",
       ),
     };
@@ -352,8 +352,14 @@ function slotRows(page: Page): Promise<
     mainQuote: boolean;
   }>
 > {
-  return page.evaluate(() =>
-    [
+  return page.evaluate(() => {
+    /** 行の中の要素の文字（無ければ空） */
+    const textIn = (row: Element, selector: string): string =>
+      row.querySelector(selector)?.textContent?.trim() ?? "";
+    /** 行の中に要素があるか */
+    const has = (root: Element | null, selector: string): boolean =>
+      root?.querySelector(selector) != null;
+    return [
       ...document.querySelectorAll<HTMLElement>(
         "li.mdmark-comment-list-item:not(.is-removed)",
       ),
@@ -361,21 +367,14 @@ function slotRows(page: Page): Promise<
       const main = row.querySelector(".mdmark-comment-list-main");
       return {
         id: row.dataset.id ?? "",
-        lead:
-          (row.querySelector(".mdmark-comment-list-lead")?.childElementCount ??
-            0) > 0,
-        body:
-          row.querySelector(".mdmark-comment-list-body")?.textContent?.trim() ??
-          "",
-        footer:
-          row
-            .querySelector(".mdmark-comment-list-footer")
-            ?.textContent?.trim() ?? "",
-        mainBody: main?.querySelector(".mdmark-comment-body") !== null,
-        mainQuote: main?.querySelector(".mdmark-comment-quote") !== null,
+        lead: has(row, ".mdmark-comment-list-lead > *"),
+        body: textIn(row, ".mdmark-comment-list-body"),
+        footer: textIn(row, ".mdmark-comment-list-footer"),
+        mainBody: has(main, ".mdmark-comment-body"),
+        mainQuote: has(main, ".mdmark-comment-quote"),
       };
-    }),
-  );
+    });
+  });
 }
 
 // 行の頭・本文・本文の下にアプリの見本の中身を入れた一覧で開く（RowSlots）
