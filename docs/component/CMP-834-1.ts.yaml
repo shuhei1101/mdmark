@@ -8,7 +8,7 @@ args:
   - name: comments
     type: オブジェクトの配列
     required: true
-    description: コメント（`{ id, docId, docTitle, quote, body, createdAt, createdAtText }`。`createdAt` は ISO 8601 の日時で `time` の `datetime` に入れ、`createdAtText` は `<mdmark-comment-list>` が `createdAt` を `Intl.DateTimeFormat` で利用者の言語の書式にした文字で `time` の中に出す）。`docId` ごとに最初に出た順でまとめ、まとまりの中は配列の順に並べる。`docId`・`docTitle`・`quote`・`location` は任意で、`location` を持つコメントは箇所へ移るボタン（修正中は入力欄のまとまり）の先頭に `span.mdmark-comment-list-location` で場所を出し、元に戻す行には出さず、`docId` を持たないコメントは文書のまとまりより前の 1 つのまとまりに並べ、`quote` を持たないコメントは選んだ文字を出さない。文字として出し、HTML として解釈しない。空なら `emptyText` だけを出す
+    description: コメント（`{ id, docId, docTitle, quote, location, body, createdAt, createdAtText }`。`createdAt` は ISO 8601 の日時で `time` の `datetime` に入れ、`createdAtText` は `<mdmark-comment-list>` が `createdAt` を `Intl.DateTimeFormat` で利用者の言語の書式にした文字で `time` の中に出す）。`docId` ごとに最初に出た順でまとめ、まとまりの中は配列の順に並べる。`docId`・`docTitle`・`quote`・`location` は任意で、`location` を持つコメントは箇所へ移るボタン（修正中は入力欄のまとまり）の先頭に `span.mdmark-comment-list-location` で場所を出し、元に戻す行には出さず、`docId` を持たないコメントは文書のまとまりより前の 1 つのまとまりに並べ、`quote` を持たないコメントは選んだ文字を出さない。文字として出し、HTML として解釈しない。空なら `emptyText` だけを出す
   - name: selected
     type: 配列
     required: false
