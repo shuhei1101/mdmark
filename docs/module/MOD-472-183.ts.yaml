@@ -184,6 +184,12 @@ functions:
         condition: 幅 600px・高さ 600px で `data-fill` を持つ `div` の中に `mount` で描いた文書の、幅 600・高さ 1200 の mermaid の図
         mock: なし（ブラウザ）
         expected: 図の枠が `data-fill` も `data-fill-fallback` も持たず、リサイズハンドルが `hidden` でなく、表示する枠の `clientHeight` が 576（`test_attach_diagrams_when_tall` と同じ）
+      - name: test_attach_diagrams_when_fill_without_height_after_zoom
+        case: 正常
+        summary: 高さの無い data-fill を持つ mdmark-map の要素では、拡大した後に要素の幅が変わっても表示する枠の高さを保つ
+        condition: 幅 600px で高さを指定しない `data-fill` を持つ `mdmark-map` の要素（タグ名が `mdmark-map` の要素でよい）に、幅 600・高さ 1200 の mermaid の図。拡大を 1 回押してから要素の幅を 500px にする
+        mock: なし（ブラウザ）
+        expected: 図の枠が `data-fill-fallback` を持ち、表示する枠の `style.height` が拡大した直後の値（空でない）のまま
     refs:
       - IF-472-35#constraints[シーケンス図の参加者の行を留める]
       - IF-797-5#constraints[要素の高さいっぱいの表示]
@@ -268,7 +274,7 @@ functions:
     summary: 一番近い `mdmark-map` の要素が `data-fill` を持つ図の枠に `data-fill` を付け、リサイズハンドルを `hidden` にして、要素の大きさが変わるたびに `data-fill-fallback` を確認し直す
     description: |-
       `attachView` から呼ぶ。全画面のモーダルの図と、一番近い `mdmark-map` の要素が `data-fill` を持たない図では、`data-fill` を削除して `enabled: false` を返却する。
-      確認するときは `data-fill-fallback` と表示する枠の `style.height`・`style.maxHeight` を削除して `clientHeight` を読み込み、0 なら `data-fill-fallback` を付ける。削除した高さは、`observe` に指定した `onChange`（`attachZoom` の `refit`）が同じ処理の中で付け直す
+      確認するときは `data-fill-fallback` と表示する枠の `style.height`・`style.maxHeight` を削除して `clientHeight` を読み込み、0 なら `data-fill-fallback` を付ける。`data-fill-fallback` を付けたときは、削除する前の `style.height`・`style.maxHeight` を戻す（拡大・縮小した後の高さを保つ）。高さいっぱいで描くときに削除した高さは、`observe` に指定した `onChange`（`attachZoom` の `refit`）が同じ処理の中で付け直す
 lead: '図の拡大・縮小・移動・全画面の操作の付与を受け持ち、図の表示の操作を変えるときに参照する。'
 tags:
   - name: topic:図
