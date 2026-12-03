@@ -15,6 +15,8 @@ export type MdmarkMapOptions = {
     raw?: boolean;
     /** 図の上のホイールで拡大・縮小するか */
     wheelZoom?: boolean;
+    /** 図の枠を要素の高さいっぱいに広げるか */
+    fill?: boolean;
     /** map が描かない種類の図の表示（`notice` は描ける図の種類の通知、`mermaid` は mermaid のコードブロックと同じ図） */
     unsupported?: "notice" | "mermaid";
 };

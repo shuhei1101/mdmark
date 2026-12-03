@@ -86,8 +86,8 @@ export declare function attachZoom(options: {
     keyTargets?: HTMLElement[];
     /** 倍率の文字の基準（`fit` は全体が収まる倍率、`content` は中身の大きさを 100% とする。既定 `content`） */
     percentBase?: "fit" | "content";
-    /** 全体が収まる倍率の下限（既定は下限なし） */
-    fitMin?: number;
+    /** 全体が収まる倍率の下限（既定は下限なし。関数は全体が収まる倍率を求めるたびに呼ぶ） */
+    fitMin?: number | (() => number);
     /** 指の移動の扱い（`native` は表示する枠のスクロールとしてブラウザに任せ、`pointer` は指もドラッグで動かす。既定 `pointer`） */
     touchPan?: "native" | "pointer";
     /** 拡大して縦にスクロールできる間のホイールを、縦にスクロールする祖先へ渡すか（既定 `false`） */
