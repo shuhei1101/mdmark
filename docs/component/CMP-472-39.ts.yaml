@@ -274,6 +274,24 @@ states:
         value: 'true'
     notes:
       定義: 表示する枠には部品『mapの構成図』の PlannedChanges と同じ `changes` を持つ図を差し込む
+  - name: Fill
+    description: 置き場所の高さいっぱいに広げた。図の枠の上端と下端が置き場所にそろい、表示する枠はタイトルを除いた残りの高さで、縦に長い図の全体が収まる（倍率のボタンは 100%、表示する枠は `data-at-fit` を持つ）。リサイズハンドルが無い
+    args:
+      - name: fill
+        value: "'true'"
+      - name: resizable
+        value: "'false'"
+    notes:
+      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を高さ 480px の `display: block` の要素で包む'
+  - name: FillNoHeight
+    description: 高さの無い置き場所で `fill` を指定した。表示する枠の高さと倍率は FitTall と同じで、リサイズハンドルが無い
+    args:
+      - name: fill
+        value: "'true'"
+      - name: resizable
+        value: "'false'"
+    notes:
+      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を高さを指定しない `display: block` の要素で包む'
 lead: |-
   図の部品（グラフ・mermaid の図・map の図）を囲む枠。タイトル（題名・範囲・更新日）・図を出す表示する枠・凡例をこの順に配置し、表示する枠の右上に重ねたボタンのパネルと、拡大・縮小・移動・ピンチ・全画面のモーダルと、表示する枠の高さを変える下端のリサイズハンドルを持つ。
   パネルと表示する枠は、表示するノード（`.mdmark-diagram-box`）にまとめる。ボタンは 1.75rem 四方（図の枠の幅が 30rem 未満のとき 1.5rem）、パネルの余白は 0.125rem。
@@ -314,7 +332,7 @@ args:
   - name: resizable
     type: 真偽値
     default: "'true'"
-    description: 表示する枠の下端にリサイズハンドルを配置するか。`modal` が `true` のときと、機能 `diagram-resize` がオフのときは `false`
+    description: 表示する枠の下端にリサイズハンドルを配置するか。`modal` が `true` のときと、`fill` が `true` のときと、機能 `diagram-resize` がオフのときは `false`
   - name: height
     type: 数値
     required: false
@@ -380,6 +398,12 @@ args:
     required: true
     choices: ノードの種類・線の種類・系列・`change-added`・`change-removed`
     description: '凡例の項目の見本。`change-added` は `--mdmark-color-diff-add-sign` の 2px の実線の枚、`change-removed` は `--mdmark-color-diff-del-sign` の 2px の破線の枚で描き、map の計画した変更の追加・削除の外観と統一する。`map` のカスタム要素は `options.before` で差分を出したとき、`{ sample: "change-added", label: "追加したもの" }`・`{ sample: "change-removed", label: "削除したもの" }` を指定する'
+  - name: fill
+    type: 真偽値
+    required: false
+    default: "'false'"
+    status: planned
+    description: 図の枠を置き場所の高さいっぱいに広げるか。`true` のときは図の枠に `data-fill` を付け、図の枠・表示するノードを縦の flex にして、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率は幅と高さの両方で求め、リサイズハンドルを配置しない。置き場所に高さが無く表示する枠に割り当てる高さが 0 のときは、`false` と同じ高さと倍率で描く。`map` のカスタム要素の `options.fill` が `true` のときだけ `true`
 slots:
   - name: default
     description: 表示する枠の中に配置する図の本体
@@ -433,7 +457,7 @@ css_properties:
   - name: --mdmark-diagram-max-height
     syntax: <length>
     default: 36rem
-    description: 文書の中の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、高さを定義の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときはこの値で止めない
+    description: 文書の中の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、高さを定義の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときと、`fill` が `true` のときはこの値で止めない
   - name: --mdmark-diagram-box-shadow
     syntax: none | <shadow>
     default: inset 0 0 0 1px var(--mdmark-color-border)
@@ -466,3 +490,4 @@ refs:
   - IF-797-5#constraints[差分]
   - IF-797-5#constraints[Raw の切り替え]
   - IF-797-5#constraints[ホイールでの拡大・縮小]
+  - IF-797-5#constraints[要素の高さいっぱいの表示]
