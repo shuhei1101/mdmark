@@ -20124,12 +20124,7 @@ function wordStarts(text2) {
   }
   return [...text2.matchAll(FALLBACK_WORD)].map((match) => match.index);
 }
-var wordTables = /* @__PURE__ */ new WeakMap();
-function wordTableOf(words) {
-  const cached = wordTables.get(words);
-  if (cached) {
-    return cached;
-  }
+function findWords(text2, words) {
   const passed = /* @__PURE__ */ new Map();
   for (const word of words) {
     const key = normalizeWord(word);
@@ -20137,17 +20132,7 @@ function wordTableOf(words) {
       passed.set(key, word);
     }
   }
-  const byHead = /* @__PURE__ */ new Map();
-  for (const key of [...passed.keys()].sort((a, b) => b.length - a.length)) {
-    const head = key[0];
-    byHead.set(head, [...byHead.get(head) ?? [], key]);
-  }
-  const table2 = { passed, byHead };
-  wordTables.set(words, table2);
-  return table2;
-}
-function findWords(text2, words) {
-  const { passed, byHead } = wordTableOf(words);
+  const longestFirst = [...passed.keys()].sort((a, b) => b.length - a.length);
   const starts = wordStarts(text2);
   const folded = starts.map(
     (start, position) => text2.slice(start, starts[position + 1] ?? text2.length).normalize("NFKC").toLowerCase()
@@ -20168,7 +20153,7 @@ function findWords(text2, words) {
       return;
     }
     const from = heads[position];
-    const key = byHead.get(normalized[from] ?? "")?.find(
+    const key = longestFirst.find(
       (candidate) => normalized.startsWith(candidate, from) && originals.has(from + candidate.length)
     );
     if (key !== void 0) {
@@ -23404,22 +23389,15 @@ function collectMatches(input) {
   const byDocument = {};
   const avoided = {};
   const targets = /* @__PURE__ */ new Map();
-  const shared = /* @__PURE__ */ new Map();
   for (const { doc, body, parsed } of scanned) {
-    const ownGlossary = parsed.glossary.map((row) => row.entry);
-    const sharable = ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
-    const sharedKey = `${parsed.features.glossary !== false}|${parsed.features.backlinks !== false}`;
-    const dictionary = (sharable ? shared.get(sharedKey) : void 0) ?? buildDictionary({
+    const dictionary = buildDictionary({
       index,
-      ...sharable ? {} : { docId: doc.id },
-      ownGlossary,
+      docId: doc.id,
+      ownGlossary: parsed.glossary.map((row) => row.entry),
       references: { backlinks: {}, glossary },
       aliases: input.aliases,
       features: parsed.features
     });
-    if (sharable) {
-      shared.set(sharedKey, dictionary);
-    }
     const lineStarts = lineStartsOf(body);
     const matches2 = [];
     for (const item of documentFound({

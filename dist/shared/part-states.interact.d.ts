@@ -13,8 +13,6 @@ export declare const PART_SELECTORS: {
     readonly code: "pre:has([data-fold-lines])";
     readonly "code-wrap": ".mdmark-code";
     readonly "table-tree": "div.mdmark-table[data-tree]";
-    readonly tabs: ".mdmark-tabs:not([data-group])";
-    readonly table: "div.mdmark-table";
 };
 /** 部品の種類 */
 export type PartKind = keyof typeof PART_SELECTORS;
