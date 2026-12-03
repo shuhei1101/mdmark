@@ -50,6 +50,7 @@ export type CommentsPartModule = {
     margin?: boolean;
     closeOnEvent?: boolean;
     onQuote?: CommentQuoteHandler;
+    matchIgnore?: string;
   }) => Promise<CommentsController>;
 };
 
@@ -217,6 +218,8 @@ export async function attachComments(options: {
   closeOnEvent?: boolean;
   /** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る（`externalForm` のコメントのカスタム要素だけが指定する） */
   onQuote?: CommentQuoteHandler;
+  /** 箇所を探す前に、空白のほかに除外する文字。省くと除外しない */
+  matchIgnore?: string;
 }): Promise<CommentsController> {
   const {
     root,
@@ -226,6 +229,7 @@ export async function attachComments(options: {
     margin = false,
     closeOnEvent = false,
     onQuote,
+    matchIgnore,
   } = options;
   let destroyed = false;
   let comments: MdmarkComment[] = [];
@@ -292,7 +296,11 @@ export async function attachComments(options: {
   const applyMarks = (): void => {
     clearMarks();
     const { text, nodes } = commentText(root);
-    const { anchors, orphans } = locateComments({ text, comments });
+    const { anchors, orphans } = locateComments({
+      text,
+      comments,
+      matchIgnore,
+    });
     // 文字のセクションの位置がずれないよう、後ろの箇所から包む
     for (const anchor of [...anchors].reverse()) {
       for (const { node, start } of [...nodes].reverse()) {

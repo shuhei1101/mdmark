@@ -118,23 +118,72 @@ function findStart(text: string, comment: MdmarkComment): number | undefined {
   return only.length === 1 ? only[0] : undefined;
 }
 
+/** 空白と `ignore` の文字を除いた文字と、除いた文字のコード単位ごとの除く前の位置を返却する */
+export function stripForMatch(options: {
+  /** 除く前の文字 */
+  text: string;
+  /** 空白のほかに除外する文字 */
+  ignore: string;
+}): { text: string; positions: number[] } {
+  const ignored = new Set(options.ignore);
+  const positions: number[] = [];
+  let text = "";
+  let position = 0;
+  for (const char of options.text) {
+    if (!/\s/u.test(char) && !ignored.has(char)) {
+      text += char;
+      for (let unit = 0; unit < char.length; unit++) {
+        positions.push(position + unit);
+      }
+    }
+    position += char.length;
+  }
+  return { text, positions };
+}
+
+/** 比べる前のコメントから、空白と `ignore` の文字を除いたコメントを作る */
+function stripComment(comment: MdmarkComment, ignore: string): MdmarkComment {
+  const strip = (text: string) => stripForMatch({ text, ignore }).text;
+  return {
+    ...comment,
+    prefix: strip(comment.prefix),
+    quote: strip(comment.quote),
+    suffix: strip(comment.suffix),
+  };
+}
+
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
 export function locateComments(options: {
   /** 本文の文字 */
   text: string;
   /** 読み込んだコメント */
   comments: MdmarkComment[];
+  /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
+  matchIgnore?: string;
 }): { anchors: CommentAnchor[]; orphans: MdmarkComment[] } {
-  const { text, comments } = options;
+  const { comments, matchIgnore } = options;
+  const stripped =
+    matchIgnore === undefined
+      ? undefined
+      : stripForMatch({ text: options.text, ignore: matchIgnore });
+  const text = stripped?.text ?? options.text;
   const orphans: MdmarkComment[] = [];
   const found = new Map<string, CommentAnchor>();
   for (const comment of comments) {
-    const start = findStart(text, comment);
-    if (start === undefined) {
+    const target =
+      matchIgnore === undefined ? comment : stripComment(comment, matchIgnore);
+    const foundStart =
+      target.quote === "" ? undefined : findStart(text, target);
+    if (foundStart === undefined) {
       orphans.push(comment);
       continue;
     }
-    const end = start + comment.quote.length;
+    const foundEnd = foundStart + target.quote.length;
+    // 除外した文字の位置を、除外する前の本文の文字の位置に戻す
+    const start = stripped ? (stripped.positions[foundStart] ?? 0) : foundStart;
+    const end = stripped
+      ? (stripped.positions[foundEnd - 1] ?? 0) + 1
+      : foundEnd;
     const key = `${start}:${end}`;
     const anchor = found.get(key);
     if (anchor) {

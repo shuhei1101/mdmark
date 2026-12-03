@@ -37,6 +37,7 @@ const PROPERTIES = [
   "editable",
   "removable",
   "externalForm",
+  "matchIgnore",
 ] as const;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -48,14 +49,15 @@ const BaseElement: typeof HTMLElement =
 /** 指定の誤り */
 type CommentsIssue = { name: string; reason: string };
 
-/** `comments`・`editable`・`removable`・`externalForm` を確かめ、誤りがあれば最初の 1 つを返却する */
+/** `comments`・`editable`・`removable`・`externalForm`・`matchIgnore` を確かめ、誤りがあれば最初の 1 つを返却する */
 const checkComments = (options: {
   comments: unknown;
   editable: unknown;
   removable: unknown;
   externalForm: unknown;
+  matchIgnore: unknown;
 }): CommentsIssue | undefined => {
-  const { comments, editable, removable, externalForm } = options;
+  const { comments, editable, removable, externalForm, matchIgnore } = options;
   if (!Array.isArray(comments)) {
     return {
       name: "comments",
@@ -89,6 +91,9 @@ const checkComments = (options: {
       return { name, reason: "は true か false で指定してください。" };
     }
   }
+  if (matchIgnore !== undefined && typeof matchIgnore !== "string") {
+    return { name: "matchIgnore", reason: "は文字列で指定してください。" };
+  }
   return undefined;
 };
 
@@ -98,6 +103,7 @@ export class MdmarkCommentsElement extends BaseElement {
   #editable: boolean = false;
   #removable: boolean = false;
   #externalForm: boolean = false;
+  #matchIgnore: string | undefined;
   #pending = false;
   #controller: CommentsController | undefined;
   #notice: HTMLElement | undefined;
@@ -141,6 +147,16 @@ export class MdmarkCommentsElement extends BaseElement {
 
   set externalForm(value: boolean) {
     this.#externalForm = value;
+    this.scheduleAttach();
+  }
+
+  /** 箇所を探す前に、空白のほかに除外する文字。省くと除外しない */
+  get matchIgnore(): string | undefined {
+    return this.#matchIgnore;
+  }
+
+  set matchIgnore(value: string | undefined) {
+    this.#matchIgnore = value;
     this.scheduleAttach();
   }
 
@@ -191,6 +207,7 @@ export class MdmarkCommentsElement extends BaseElement {
       editable: this.#editable,
       removable: this.#removable,
       externalForm: this.#externalForm,
+      matchIgnore: this.#matchIgnore,
     });
     if (issue) {
       this.#showNotice(
@@ -226,6 +243,9 @@ export class MdmarkCommentsElement extends BaseElement {
         store: this.#store(comments),
         docId: ELEMENT_DOC_ID,
         closeOnEvent: true,
+        ...(this.#matchIgnore === undefined
+          ? {}
+          : { matchIgnore: this.#matchIgnore }),
         ...(this.#externalForm
           ? {
               onQuote: (quote: MdmarkCommentQuoteDetail) => {

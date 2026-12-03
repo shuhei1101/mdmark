@@ -90,7 +90,7 @@ export function mountView(
 /** 要素の中の選んだ箇所にコメントを付けられるようにする。引数を同期で検め、コメントの部品のモジュールを読み込んで付ける */
 export function mountComments(
   el: HTMLElement,
-  opts: { store: MdmarkCommentStore; docId: string },
+  opts: { store: MdmarkCommentStore; docId: string; matchIgnore?: string },
 ): Promise<MdmarkCommentsHandle> {
   checkCommentOptions(el, opts);
   mountedComments.get(el)?.destroy();
@@ -118,6 +118,9 @@ export function mountComments(
         root: el,
         store: opts.store,
         docId: opts.docId,
+        ...(opts.matchIgnore === undefined
+          ? {}
+          : { matchIgnore: opts.matchIgnore }),
       });
       const detach = once(detachComments);
       // 読み込みを待つ間に片付けたら、付けたマーカーをすぐ削除する
