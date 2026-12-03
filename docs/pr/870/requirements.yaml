@@ -52,7 +52,9 @@ docs:
   - page: docs/nonfunctional/NFR-472-1.yaml
     new: false
     change: 表の多い文書を描き直す所要時間の決定値と計測の区間を追加する（#840）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T14:59:01.498820+00:00'
   - page: project-index.yaml
     new: false
     change: docs/pr/files.yml を原本にする PR ドキュメントの Markdown の行と、docs/pr/*/tasks.yaml の行を追加する（#851）
