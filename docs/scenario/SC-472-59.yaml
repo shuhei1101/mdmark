@@ -476,7 +476,7 @@ scenarios:
       - もう一度描いた文書 A の表が、操作した並べ替えと絞り込みのまま描かれている
       - もう一度描いた文書 A の行の詳細は閉じている（行の詳細・ドロワー・メニュー・ツールチップの開閉は保たない）
     test: test_normal_when_document_key_switched
-  - name: 正常シナリオ（文書のキーを省いて再読み込みする）
+  - name: 正常シナリオ（文書のキーを省いて描き直す）
     setup:
       - name: 配布物を読み込んだページ
         description: 正常シナリオと同じ
@@ -496,17 +496,19 @@ scenarios:
         P->>M: 設定と Markdown を指定して描かせる
         M-->>P: 初めの状態で描く
         U->>P: セクションを開き、2 つ目のタブを選ぶ
-        U->>P: 同じタブでページを再読み込みする
+        P->>M: destroy して同じ要素へ同じ Markdown を描かせる
+        M-->>P: マーカーのとおりの初めの状態で描く
+        U->>P: セクションを開き、同じタブでページを再読み込みする
         P->>M: 同じ Markdown で描かせる
-        M-->>P: ページの URL で保った状態を戻して描く
-        P-->>U: 変えた状態の文書を表示
+        M-->>P: マーカーのとおりの初めの状態で描く
+        P-->>U: 初めの状態の文書を表示
       ```
 
       <!-- /map -->
     expected:
-      - 再読み込みした後、セクションが開き、2 つ目のタブが選ばれている
-      - 別のブラウザのタブで同じページを開くと、マーカーのとおりの初めの状態で描かれる
-    test: test_normal_when_reloaded_without_document_key
+      - '`destroy` して描き直した後、セクションが閉じ、1 つ目のタブが選ばれている'
+      - 再読み込みした後も、セクションが閉じ、1 つ目のタブが選ばれている
+    test: test_normal_when_rerendered_without_document_key
   - name: 異常シナリオ（状態を保存できない）
     setup:
       - name: 配布物を読み込んだページ
@@ -576,7 +578,7 @@ trigger: 利用側のページが、配布物を読み込んだ後に文書を�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - 描く先の要素がページにある
-success_guarantee: 描く先の要素の中に、Markdown を HTML にした本文が出る。文書に記載したスクリプトは実行されない。
+success_guarantee: 描く先の要素の中に、Markdown を HTML にした本文が出る。文書に記載したスクリプトは実行されない。利用側のページが `documentKey` を指定して描き直すと、同じブラウザのタブの中では、読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダの開閉と表の並べ替え・絞り込みが戻る。`documentKey` を省くと、`mount` をまたいで状態を保たない。
 minimal_guarantee: 未知のマーカーや描けない箇所があっても、ほかの本文は描かれる。
 test_file: tests/e2e/単一ユースケース/文書を描く.spec.ts
 tags:

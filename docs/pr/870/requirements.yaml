@@ -36,6 +36,18 @@ use_cases:
     impact: run_only
     detail: 表のパネル・ドロワーの狭い画面の指定と描画の短縮が、カスタム要素の表にも及ぶ
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-17.yaml
+    impact: changed
+    detail: 読者が手で変えたコードの行の畳みが、利用側が文書のキーを指定すると、同じタブの中で別の文書へ移って戻っても戻る
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-20.yaml
+    impact: changed
+    detail: 読者が手で開閉したファイルツリーのフォルダが、利用側が文書のキーを指定すると、同じタブの中で別の文書へ移って戻っても戻る
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
 docs:
   - page: docs/nonfunctional/NFR-472-1.yaml
     new: false

@@ -908,6 +908,40 @@ scenarios:
       - コードブロックのボタンを押すと、そのブロックだけが折り返さずに枠の中で横にスクロールでき、`aria-pressed` が `false` になる。ファイルツリーは折り返したまま
       - 設定に既定の折り返しのキーが無いときと同じ文書を描くと、どちらも折り返さずに描かれる
     test: test_normal_when_wrap_default_from_config
+  - name: 正常シナリオ（別の文書へ移って戻っても畳みを保つ）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: '`mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す'
+      - name: 文書 A の Markdown
+        description: 正常シナリオ（最初から畳む行を指定する）と同じ文書
+      - name: 文書 B の Markdown
+        description: 文書 A と同じ構造で、コードブロックの値の文字だけを変えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: 2 行目と 6 行目を畳んだコードブロックを描く
+        U->>P: 2 行目の ⋯ を押す
+        P->>M: documentKey doc-b で文書 B を描かせる
+        M-->>P: fold のとおりに畳んで描く
+        P->>M: documentKey doc-a で文書 A をもう一度描かせる
+        M-->>P: 2 行目を開き、6 行目を畳んで描く
+        P-->>U: 変えた畳みの文書 A を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書 B は、`fold` のとおり 2 行目と 6 行目を畳んで描かれる
+      - もう一度描いた文書 A で、2 行目の開閉のボタンの `aria-expanded` が `true`、6 行目が `false`
+    test: test_normal_when_document_switched_and_returned
 lead: '文書の作成者が、コードブロックの直前の `<!-- code: {"title": "タイトル", "lines": {}, "highlight": [行]} -->` と、コードの行末の行コメントの `[!code ++]`・`[!code --]`・`[!code highlight]` を記載すると、mdmark がコードブロックにタイトル・行番号・行の強調と、追加した行・削除した行・強調のマーカーを付けて描く。言語の指定があれば言語のラベルを出し、読者はコピーボタンで変更後のコードをコピーする。'
 primary_actor: 文書の作成者
 stakeholders:
@@ -920,7 +954,7 @@ preconditions:
 success_guarantee: |-
   コードブロックの上にタイトルが、各行の左に行番号が出て、指定した行とマーカーを付けた行が色と行頭の `+`・`-` で分かれる。マーカーと、マーカーだけを持つ行コメントの頭は画面に出ない。GitHub ではコードブロックのマーカーが見えず、コードの行のマーカーは行コメントとして読み込める。
 
-  tree を除くコードブロックは、インデントの深い行を畳む・開くことができ、インデントのレベルごとに縦線が参照される。コピーボタンは畳んだ行も含めてコピーする。利用側のページが本文を再描画しても、読者が手で変えた畳みは保たれる。
+  tree を除くコードブロックは、インデントの深い行を畳む・開くことができ、インデントのレベルごとに縦線が参照される。コピーボタンは畳んだ行も含めてコピーする。利用側のページが本文を再描画しても、`documentKey` を指定して別の文書へ移って戻っても、読者が手で変えた畳みは保たれる。
 
   色分けに対応する言語のコードブロックは、タイトル・行番号・行のマーカーを保ったまま中身が言語に応じて色分けされる。色分けのライブラリは、色分けする言語のコードブロックがある文書でだけ、本体と使用する言語の分を読み込む。
 minimal_guarantee: |-
