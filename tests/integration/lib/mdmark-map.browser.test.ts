@@ -181,6 +181,13 @@ test("test_error_when_data_invalid", async () => {
         },
         name: "options.collapse",
       },
+      {
+        assign: (element) => {
+          element.source = SOURCE;
+          element.options = { fill: "yes" };
+        },
+        name: "options.fill",
+      },
     ];
   for (const { assign, name } of cases) {
     const element = place(document.createElement("mdmark-map") as MapElement);
@@ -445,4 +452,182 @@ test(
     }
   },
   MERMAID_WAIT_MS + 10_000,
+);
+
+/** ノード 20 個を一列につないだ縦長の図 */
+const TALL_SOURCE = `flowchart TB\n${Array.from(
+  { length: 19 },
+  (_, index) =>
+    `  n${index}[項目 ${index}] --> n${index + 1}[項目 ${index + 1}]`,
+).join("\n")}\n`;
+
+/** 図の枠の中の表示する枠 */
+const viewportIn = (element: Element): HTMLElement =>
+  must(
+    element.querySelector<HTMLElement>(
+      '[role="group"][aria-roledescription="図"]',
+    ),
+    "表示する枠",
+  );
+
+/** 倍率の表示 */
+const zoomTextIn = (element: Element): string =>
+  must(
+    element.querySelector<HTMLButtonElement>('button[aria-label^="倍率"]'),
+    "倍率のボタン",
+  ).textContent ?? "";
+
+/** 図の中身に掛かる倍率（`transform` の `scale()`） */
+const stageScaleIn = (element: Element): number =>
+  Number.parseFloat(
+    /scale\(([^)]+)\)/.exec(
+      element.querySelector<HTMLElement>(".mdmark-diagram-stage")?.style
+        .transform ?? "",
+    )?.[1] ?? "NaN",
+  );
+
+/** 描き終えた図の枠を、配置と大きさが落ち着くまで待って返す */
+const settledFigure = async (element: HTMLElement): Promise<HTMLElement> => {
+  await settled(element);
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  return must(
+    element.querySelector<HTMLElement>("figure.mdmark-diagram"),
+    "図の枠",
+  );
+};
+
+/** 表示する枠の中に図の全体が収まり、縦にも横にもスクロールできない */
+const expectFits = (element: Element): void => {
+  const viewport = viewportIn(element);
+  const outer = viewport.getBoundingClientRect();
+  const inner = must(
+    viewport.querySelector<HTMLElement>(".mdmark-diagram-stage"),
+    "図の中身",
+  ).getBoundingClientRect();
+  expect(inner.top).toBeGreaterThanOrEqual(outer.top - 1);
+  expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 1);
+  expect(inner.left).toBeGreaterThanOrEqual(outer.left - 1);
+  expect(inner.right).toBeLessThanOrEqual(outer.right + 1);
+  const style = getComputedStyle(viewport);
+  expect(
+    viewport.scrollHeight <= viewport.clientHeight + 1 ||
+      style.overflowY === "hidden",
+  ).toBe(true);
+  expect(
+    viewport.scrollWidth <= viewport.clientWidth + 1 ||
+      style.overflowX === "hidden",
+  ).toBe(true);
+};
+
+// fill: true のとき、図の枠を要素の高さいっぱいに広げ、図の全体を表示する枠の幅と高さの両方で収める倍率で描く（正常系（要素の高さいっぱいに描く））
+test(
+  "test_normal_when_fill_given",
+  async () => {
+    // 準備
+    await loadBuilt();
+    const restore = await serveMermaidLocally();
+    try {
+      for (const source of [SOURCE, TALL_SOURCE]) {
+        const element = place(
+          document.createElement("mdmark-map") as MapElement,
+        );
+        element.style.width = "800px";
+        element.style.height = "600px";
+        // 実行
+        element.source = source;
+        element.options = { fill: true };
+        // 検証
+        const figure = await settledFigure(element);
+        expect(getComputedStyle(element).display).toBe("flex");
+        expect(getComputedStyle(element).flexDirection).toBe("column");
+        const host = element.getBoundingClientRect();
+        const frame = figure.getBoundingClientRect();
+        expect(Math.abs(frame.top - host.top)).toBeLessThanOrEqual(1);
+        expect(Math.abs(frame.bottom - host.bottom)).toBeLessThanOrEqual(1);
+        const viewport = viewportIn(element);
+        const head = figure.querySelector(".mdmark-diagram-head");
+        const legend = figure.querySelector(".mdmark-diagram-legend");
+        const others =
+          (head?.getBoundingClientRect().height ?? 0) +
+          (legend?.getBoundingClientRect().height ?? 0);
+        expect(viewport.getBoundingClientRect().height).toBeLessThanOrEqual(
+          host.height - others,
+        );
+        expect(viewport.clientHeight).toBeGreaterThan(host.height / 2);
+        expectFits(element);
+        expect(zoomTextIn(element)).toBe("100%");
+        expect(
+          element.querySelector(".mdmark-diagram-resize:not([hidden])"),
+        ).toBeNull();
+      }
+      // 実行: 縦長の図の要素の高さを 400px に変える
+      const tall = placed.at(-1)?.querySelector("mdmark-map") as MapElement;
+      const before = stageScaleIn(tall);
+      tall.style.height = "400px";
+      // 検証
+      await vi.waitFor(() => expect(stageScaleIn(tall)).toBeLessThan(before));
+      expect(zoomTextIn(tall)).toBe("100%");
+      expectFits(tall);
+      // 実行: 拡大のボタンを押してから高さを 500px に変える
+      must(
+        tall.querySelector<HTMLButtonElement>('button[aria-label="拡大"]'),
+        "拡大のボタン",
+      ).click();
+      const zoomed = stageScaleIn(tall);
+      tall.style.height = "500px";
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      // 検証: 倍率を保つ
+      expect(stageScaleIn(tall)).toBeCloseTo(zoomed, 5);
+
+      // 実行: 高さを指定しない要素と fill を省いた要素
+      const loose = place(document.createElement("mdmark-map") as MapElement);
+      loose.style.width = "800px";
+      loose.source = TALL_SOURCE;
+      loose.options = { fill: true };
+      const plain = place(document.createElement("mdmark-map") as MapElement);
+      plain.style.width = "800px";
+      plain.source = TALL_SOURCE;
+      // 検証
+      await settledFigure(loose);
+      await settledFigure(plain);
+      expect(viewportIn(loose).clientHeight).toBe(
+        viewportIn(plain).clientHeight,
+      );
+      expect(stageScaleIn(loose)).toBeCloseTo(stageScaleIn(plain), 5);
+
+      // 実行: map が描かない種類
+      const pie = place(document.createElement("mdmark-map") as MapElement);
+      pie.style.width = "800px";
+      pie.style.height = "600px";
+      pie.source = 'pie title 内訳\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
+      pie.options = { fill: true, unsupported: "mermaid" };
+      // 検証
+      await vi.waitFor(
+        () =>
+          expect(
+            pie.querySelectorAll("figure.mdmark-diagram svg path.pieCircle"),
+          ).toHaveLength(3),
+        { timeout: MERMAID_WAIT_MS },
+      );
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const pieFigure = must(
+        pie.querySelector<HTMLElement>("figure.mdmark-diagram"),
+        "図の枠",
+      );
+      expect(
+        Math.abs(
+          pieFigure.getBoundingClientRect().bottom -
+            pie.getBoundingClientRect().bottom,
+        ),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        pie.querySelector(".mdmark-diagram-resize:not([hidden])"),
+      ).toBeNull();
+    } finally {
+      await restore();
+    }
+  },
+  MERMAID_WAIT_MS + 20_000,
 );
