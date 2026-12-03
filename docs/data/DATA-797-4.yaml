@@ -20,7 +20,7 @@ fields:
   - key: options
     title: map の設定
     type: object
-    description: '`title`・`focus` は map のマーカーの設定と同じキーと意味。ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す'
+    description: '`title`・`focus` は map のマーカーの設定と同じキーと意味。ほかに、この要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける。`collapse` は受け付けず、要素の場所に誤りの通知を出す'
     example: '{"title": "全体の構成"}'
   - key: options.before
     title: 変更前の Mermaid
@@ -44,6 +44,11 @@ fields:
     type: enum
     description: map が描かない種類の `source` を受けたときの表示。`notice`（描ける図の種類を並べた通知）/ `mermaid`（Mermaid で描いた図）。省くと `notice`
     example: mermaid
+  - key: options.fill
+    title: 要素の高さいっぱいの表示
+    type: bool
+    description: '`true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率を表示する枠の幅と高さの両方で決め、リサイズハンドルを出さない。`unsupported: "mermaid"` で描く mermaid の図にも適用する。省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう）'
+    example: 'true'
 lifecycle:
   - key: （全体）
     growth: map の図のカスタム要素 1 つに 1 件
