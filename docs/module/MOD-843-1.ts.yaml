@@ -72,6 +72,9 @@ data_models:
       - name: tableStates
         type: TableSortFilterStates
         description: 表の並べ替えと絞り込みの記録
+      - name: flush
+        type: () => void
+        description: 保留した通知があればその場で `onChange` を呼ぶ関数
 functions:
   - name: documentStateKey
     title: 文書の状態のキーを作る
@@ -174,9 +177,10 @@ functions:
     container: src/shared/document-state.logic.ts
     kind: 関数
     scope: internal
-    summary: 読み込んだ状態を入れた 4 つの記録を作り、記録が変わるたびに `onChange` を呼ぶ
+    summary: 読み込んだ状態を入れた 4 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ
     description: |-
-      記録は `Map` を継承し、`set`・`delete`・`clear` の後に `onChange` を呼ぶ。
+      記録は `Map` を継承し、`set`・`delete`・`clear` の後に、通知を保留していなければ `queueMicrotask` で `onChange` の呼び出しを 1 回予約する（右側の目次のボタンや Shift を押した一括開閉でも記載を 1 回にする）。
+      返却する `flush` は、保留した通知があればその場で `onChange` を呼び、予約した呼び出しを何もしないものにする。
       `stored` の中身を入れる間は `onChange` を呼ばない
     args:
       - name: options
@@ -190,9 +194,15 @@ functions:
       - name: test_create_document_states
         case: 正常
         summary: 読み込んだ状態を入れ、変わったときだけ通知する
-        condition: '`sections` に 1 件・`tabs` に 1 件を持つ状態で作り、`partStates` に 1 件 `set` し、`tabStates` を `clear` する'
+        condition: '`sections` に 1 件・`tabs` に 1 件を持つ状態で作り、`partStates` に 1 件 `set` し、`tabStates` を `clear` してからマイクロタスクを待つ'
         mock: '`onChange` を記録する関数'
-        expected: 作った直後の `sectionStates`・`tabStates` が 1 件ずつで `onChange` は 0 回。`set` と `clear` の後に 2 回
+        expected: 作った直後の `sectionStates`・`tabStates` が 1 件ずつで `onChange` は 0 回。`set` と `clear` の直後も 0 回で、マイクロタスクを待った後に 1 回
+      - name: test_create_document_states_when_flushed
+        case: 正常
+        summary: 保留した通知を flush でその場で呼ぶ
+        condition: 空の状態で作り、`sectionStates` に 1 件 `set` してすぐ `flush` を呼び、その後にマイクロタスクを待つ
+        mock: '`onChange` を記録する関数'
+        expected: '`flush` の直後に `onChange` が 1 回で、マイクロタスクを待った後も 1 回のまま'
   - name: documentStateOf
     title: 記録から保つ状態を作る
     container: src/shared/document-state.logic.ts

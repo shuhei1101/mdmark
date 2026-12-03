@@ -171,7 +171,7 @@ functions:
     process: |-
       1. `diffSource` か `commentStore` を指定して `docId` が無ければ `TypeError` を投げる。`commentStore` を `checkCommentStore(commentStore, "commentStore")` で確認する（コメントの読み込みと保存の関数を検める）。`baseMarkdown` を `checkBaseMarkdown` で確認し、`onColumnsChange` を指定して関数でなければ `onColumnsChange` を含む `TypeError` を投げる。比較元（`baseMarkdown` が文字列ならその値、それ以外は無し）を記録する。`mounted` に `el` があれば、その `destroy` を呼ぶ。差分の出し方を `normalizeDiffMode(opts.diffMode)` で決める
       2. 設定に既定を適用する（設定に既定を適用する）
-      3. 描く世代を 0、片付けたマーカーを `false`、操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数を無しにし、右側の目次の状態（`SideTocState`）を `{ open: false, pinned: false }` で作り、セクションの開閉の記録（`SectionStates`）と部品の開閉の記録（`PartStates`）を空の `Map` で作る。`documentKey` が空でない文字列なら、`window.sessionStorage`（参照で例外になるときは `console.warn` に出して `null`）から `documentStateKey`（`location.pathname` と `documentKey`）の状態を `readDocumentState` で読み込み、`createDocumentStates` で作った 4 つの記録をこの 2 つの記録と組の無いタブの選択の記録・表の並べ替えと絞り込みの記録にする。記録が変わるたびに、片付けたマーカーが `false` なら `documentStateOf` の状態を `writeDocumentState`（`limit` は `DOCUMENT_STATE_LIMIT`）で記載する（`destroy` は片付けたマーカーを `true` にしてから記録を空にするため、空にした記録を記載しない）。`documentKey` が無いか空の文字列・文字列でないときは sessionStorage を読み込みも記載もしない
+      3. 描く世代を 0、片付けたマーカーを `false`、操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数を無しにし、右側の目次の状態（`SideTocState`）を `{ open: false, pinned: false }` で作り、セクションの開閉の記録（`SectionStates`）と部品の開閉の記録（`PartStates`）を空の `Map` で作る。`documentKey` が空でない文字列なら、`window.sessionStorage`（参照で例外になるときは `console.warn` に出して `null`）から `documentStateKey`（`location.pathname` と `documentKey`）の状態を `readDocumentState` で読み込み、`createDocumentStates` で作った 4 つの記録をこの 2 つの記録と組の無いタブの選択の記録・表の並べ替えと絞り込みの記録にする。`createDocumentStates` がまとめて呼ぶ `onChange` で、片付けたマーカーが `false` なら `documentStateOf` の状態を `writeDocumentState`（`limit` は `DOCUMENT_STATE_LIMIT`）で記載する（`destroy` は片付けたマーカーを `true` にしてから記録を空にするため、空にした記録を記載しない）。`documentKey` が無いか空の文字列・文字列でないときは sessionStorage を読み込みも記載もしない
       4. 文書を描く。描くたびに次の処理をする
          - 世代を 1 進め、前の操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数があれば呼ぶ
          - 本文の HTML と機能のオン・オフを得て（文書を描く。`opts` の `index`・`docId`・`references`・`aliases` を指定する）、戻りの `page` を既定を適用した設定に重ねてこの描画の設定にする（ページの設定を重ねる）。`el` の中を本文の HTML に置き換え、`el` に `ROOT_CLASS` を付け、`COLOR_THEME_ATTRIBUTE` にこの描画の設定の `colorTheme` を付ける。`COLOR_SCHEME_CLASSES` の 2 つの class を削除してから、この描画の設定の `colorScheme` が `light`・`dark` ならその class を付ける
@@ -192,7 +192,7 @@ functions:
       5. 印刷の受け取りを付ける（印刷の前後で折り畳みと記法を開く）。`isEnabled` は記録した機能のオン・オフの `print` を返却する
       6. `update` は、片付けた後なら何もしない。`options.baseMarkdown` を指定したときは `checkBaseMarkdown` で確認し（投げたら再描画せずにそのまま投げる）、比較元を文字列ならその値、`null` なら無しに差し替える。手順 4 で `update` から始まった描画として再描画する（右側の目次の状態とセクションの開閉の記録と部品の開閉の記録は保つ。`index`・`docId`・`references`・`aliases` は最初に指定したもののまま）
       7. `reloadComments` は、片付けた後なら解決した Promise を返却し、そうでなければ記録した `PartsHandle` の `reloadComments()` を返却する。`focusComment(id)` は、片付けた後なら何もせず、そうでなければ記録した `PartsHandle` の `focusComment(id)` を呼ぶ
-      8. `destroy` は、片付けた後なら何もせず、そうでなければ片付けたマーカーを `true` にし、操作・差分・ビューとコメントの部品・右側の目次・先頭へ戻るボタン・mermaid の図・印刷の受け取りを解除し、セクションの開閉の記録と部品の開閉の記録を空にし、`el` の中を空にして `ROOT_CLASS`・`COLOR_THEME_ATTRIBUTE`・`COLOR_SCHEME_CLASSES` の class を削除し、`mounted` の `el` が自分なら削除する
+      8. `destroy` は、片付けた後なら何もせず、そうでなければ文書の状態の記録の `flush` を呼んで保留した記載を済ませ（`documentKey` を指定したときだけ）、片付けたマーカーを `true` にし、操作・差分・ビューとコメントの部品・右側の目次・先頭へ戻るボタン・mermaid の図・印刷の受け取りを解除し、セクションの開閉の記録と部品の開閉の記録を空にし、`el` の中を空にして `ROOT_CLASS`・`COLOR_THEME_ATTRIBUTE`・`COLOR_SCHEME_CLASSES` の class を削除し、`mounted` の `el` が自分なら削除する
       9. `mounted` に `el` と戻り値を記録して返却する
     callees:
       - MOD-472-304#functions[resolveConfig]
