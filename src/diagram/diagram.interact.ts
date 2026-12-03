@@ -395,7 +395,10 @@ function attachView(
     wheelToScroller: true,
     ...(figure.dataset.fitMin === undefined
       ? {}
-      : { fitMin: Number(figure.dataset.fitMin) }),
+      : {
+          // 高さいっぱいに描く間は、全体を収めるため下限を使用しない
+          fitMin: () => (filling() ? 0 : Number(figure.dataset.fitMin)),
+        }),
   });
 
   // 隠したリサイズハンドル（高さいっぱいの図）には操作を付けない
