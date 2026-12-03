@@ -126,6 +126,36 @@ flows:
       - 2 つ目の要素でボタンを押すと入力欄が開き、2 つ目の要素から `mdmark-comment-quote` は届かない
       - 要素の外の文字を選んでも、コメントのボタンは出ない
     test: test_normal_when_quote_sent
+  - name: 正常系（空白と指定した文字を除外して比べる）
+    summary: '`matchIgnore` を指定すると、空白と指定した文字を本文とコメントの両方から除外して箇所を探し、除外する前の本文の位置にマーカーを付ける'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ配布物を読み込み、`手順を整える。` の `p` と `導入の 手順を「整える」。` の `p` をこの順に持つ `<mdmark-comments>` を 2 つ持つページ。1 つ目は `matchIgnore: "「」"`、2 つ目は `matchIgnore` を持たない'
+      - name: コメント
+        description: 'どちらの要素も同じ 3 件。`c-1`（`quote`: `手順`、`prefix`: `導入の`、`suffix`: `を整える`）、`c-2`（`quote`: `整える`、`prefix`: `導入の手順を`、`suffix`: `。`）、`c-3`（`quote`: `「」`、`prefix`・`suffix` は空）'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: matchIgnore と comments を指定する
+        C->>C: 本文の文字とコメントから空白と「」を除外して箇所を探す
+        C->>A: 除外する前の本文の位置にマーカー
+        C->>A: quote が空になったコメントを見つからないコメントの一覧に出す
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の要素で、`c-1` のマーカーが 2 つ目の `p` の `手順` を包み、1 つ目の `p` にマーカーが無い
+      - 1 つ目の要素で、`c-2` のマーカーの文字が `整える` で、`「`・`」` を含まない
+      - 1 つ目の要素で、`c-3` はマーカーを持たず、要素の末尾の `箇所が見つからないコメント` の一覧に出る
+      - 2 つ目の要素では 3 件ともマーカーを持たず、見つからないコメントの一覧に出る
+      - どちらの要素も `p` の文字は変わらない
+    test: test_normal_when_match_ignored
 idempotent: true
 side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote` を送信する。保存はしない
 callers:
@@ -157,6 +187,14 @@ request:
     default: '`false`'
     location: argument
     description: '`true` のとき、コメントのボタンを押しても要素の入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。データ『コメントのカスタム要素の指定』の `externalForm`'
+  - name: matchIgnore
+    type: string
+    required: false
+    default: なし（除外せずに比べる）
+    location: argument
+    description: 比べる前に、空白と一緒に本文の文字とコメントの `quote`・`prefix`・`suffix` から除外する文字。データ『コメントのカスタム要素の指定』の `matchIgnore`
+    constraints: 空の文字列は空白だけを除外する
+    example: '*_~`#>'
 response:
   - name: mdmark-comment-save.detail
     type: MdmarkCommentDraft
@@ -178,7 +216,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してコメントを付けられるようにする
   - name: なし（通知ブロック・データの誤り）
-    condition: '`comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない'
+    condition: '`comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない
 constraints:
   - item: 要素の登録
@@ -186,7 +224,7 @@ constraints:
   - item: 付ける先
     constraint: Shadow DOM を使用せず、要素の子の本文に `mountComments` と同じ処理でコメントの操作を付ける。保存・編集・削除はイベントにし、送信した後の表示は制約「イベントを送信した後の表示」に従う
   - item: 付け直し
-    constraint: '`comments` を代入し直すとマーカーを付け直す。開いている入力欄は閉じる'
+    constraint: '`comments` か `matchIgnore` を代入し直すとマーカーを付け直す。開いている入力欄は閉じる'
   - item: 本文の変更
     constraint: アプリが要素の中の本文を入れ替えたときは、次に `comments` を代入したときに箇所を探し直す
   - item: 片付け
@@ -200,6 +238,8 @@ constraints:
     constraint: 今のコメントの処理（`src/comments/`）は、保存・編集・削除の関数の戻り値でマーカーを付ける・吹き出しを書き換える・失敗の表示を出す。カスタム要素から付けるときは、戻り値を待たずに入力欄・編集欄・削除の確認を閉じ、表示を変えない指定を今のコメントの処理に追加する。`mountComments` と文書のコメントは今の扱いのまま
   - item: アプリの入力欄
     constraint: '`externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ'
+  - item: 箇所の比べ方
+    constraint: '`matchIgnore` を指定した要素は、インターフェース定義『コメントを付ける』の制約「箇所の比べ方」と同じ比べ方で箇所を探す'
 refs:
   - DATA-797-2#
   - IF-472-27#
