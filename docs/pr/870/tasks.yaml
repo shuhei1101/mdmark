@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-03T14:02:06.812666+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: SC-472-67・SC-805-1・SC-472-73・SC-472-59・SC-472-21・SC-472-23。#843 で保つ状態の範囲をここで決める
+    updated_by: planner
+    updated_at: '2026-12-03T14:15:24.063647+00:00'
   - process: モック作成
     status: skipped
     reason: '判定フローチャート『モック要否』: 見た目の結果（閉じたパネルを出さない・高さを画面の 25% 以下）が終了の条件で決まり、作る人が決める余地が無い'
