@@ -412,6 +412,8 @@ items:
   summary: ライブラリ本体 / 画像と動画 / media-ratio.interact.ts
 - page: MOD-805-3.ts.yaml
   summary: ライブラリ本体 / 記法の共通 / stored-size.logic.ts
+- page: MOD-843-1.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / document-state.logic.ts
 - page: MOD-472-145.ts.yaml
   summary: ライブラリ本体 / 図 / mermaid.part.ts
 - page: MOD-472-310.ts.yaml

@@ -32,6 +32,7 @@ functions:
     description: |-
       各 `mdmark-tabs` の頭にタブの並びを配置し、中身を `role="tabpanel"` にする。
       `data-group` を持つものは `loadTabChoice` のタブ名のタブ、無ければ 1 つ目を選ぶ。
+      `data-group` を持たないものは、`states` を指定したとき、`partKey`（種類 `tabs`）の鍵の記録の `marker` が今のタブ名の並びの `JSON.stringify` と同じで、記録のタブ名が並びにあればそのタブを選ぶ（それ以外は 1 つ目）。読者が押すかキーで選ぶたびに、その鍵へ `{ name, marker }` を書き込む。
       中身の選び方を `tabPanelSelectors` に登録する。
       `followHash` が `false` でなければ、付けたときに URL の `#ID`（`rowIdFromHash` で読み込む）が選ばれていない中身の中を指すなら、残したタブ名より先に `revealTabTarget` でそのタブを選んで要素を `scrollIntoView` する。
 
@@ -56,9 +57,9 @@ functions:
         required: true
         description: 描いた要素
       - name: options
-        type: '{ followHash?: boolean }'
+        type: '{ followHash?: boolean; states?: TabStates }'
         required: false
-        description: URL の `#ID` の指すタブを選ぶか（`followHash`。既定 `true`）
+        description: URL の `#ID` の指すタブを選ぶか（`followHash`。既定 `true`）と、組の無いタブの選択の記録（`states`。省くと記録しない）
     returns:
       type: () => void
       description: タブの並びと `attachTablistScroll` が付けた包み・端のボタンを取り除き、`tabSelectors` と `tabPanelSelectors` から除外し、中身を `render` の構造に戻す関数
@@ -72,6 +73,7 @@ functions:
       - MOD-472-234#functions[findScrollContainer]
       - '#functions[attachTablistScroll]'
       - '#functions[revealSelectedTab]'
+      - MOD-472-348#functions[partKey]
     unit_tests:
       - name: test_attach_tabs
         case: 正常
@@ -145,6 +147,12 @@ functions:
         condition: 幅 320px の `root` に、7 つのタブ名の幅の合計が 320px を超える `data-group="many"` のタブを 2 つと、`data-wrap` を持つ同じタブを 1 つ並べて付け、1 つ目のタブ群の 1 つ目のタブにフォーカスして End を押す
         mock: localStorage を空にしておく
         expected: 1 つ目と 2 つ目の並びが `div.mdmark-tablist-wrap` に包まれ、7 つ目のボタンの左端と右端がそれぞれの並びの見える範囲に入る。3 つ目のタブ群は `mdmark-tablist-wrap` と `mdmark-tablist-scroll` を持たず、並びの `scrollLeft` が 0。`scrollY` は押す前と同じ
+      - name: test_attach_tabs_when_states
+        case: 正常
+        summary: 組の無いタブで選んだタブを記録し、描き直しで戻す
+        condition: 組の無い `macOS`・`Windows` のタブに空の `states` で付けて `Windows` を押し、削除して同じ HTML を描き直した要素に同じ `states` で付ける。別に、タブ名を `macOS`・`Linux` に変えた HTML に同じ `states` で付ける
+        mock: localStorage を空にしておく
+        expected: 同じ HTML では `Windows` を選び、`states` の鍵が `tabs||0`。タブ名を変えたものは `macOS` を選ぶ。localStorage は書き換わらない
   - name: loadTabChoice
     title: 残したタブ名を読み込む
     container: src/tabs/tabs.interact.ts
@@ -327,3 +335,16 @@ tags:
   - name: action:操作
   - name: topic:部品
   - name: action:切り替え
+data_models:
+  - name: TabStates
+    title: 組の無いタブの選択の記録
+    container: src/tabs/tabs.interact.ts
+    usecase: 利用側のページが文書を描く
+    summary: '読者が選んだ組の無いタブのタブ名を、`partKey`（種類 `tabs`）の鍵で参照する `Map<string, { name: string; marker: string }>`'
+    properties:
+      - name: name
+        type: string
+        description: 選んだタブ名
+      - name: marker
+        type: string
+        description: 記録したときのタブ名の並びの `JSON.stringify`

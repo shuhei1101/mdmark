@@ -27,9 +27,12 @@ import {
   type PartStates,
 } from "./shared/part-states.interact.ts";
 import { attachCsvRaw } from "./table/csv.interact.ts";
-import { attachTables } from "./table/table.interact.ts";
+import {
+  attachTables,
+  type TableSortFilterStates,
+} from "./table/table.interact.ts";
 import { attachStickyRows } from "./table/table-sticky.interact.ts";
-import { attachTabs } from "./tabs/tabs.interact.ts";
+import { attachTabs, type TabStates } from "./tabs/tabs.interact.ts";
 import { attachFileTrees } from "./tree/tree.interact.ts";
 
 /** 操作を付ける要素と機能のオン・オフ、既定を適用した設定 */
@@ -46,6 +49,8 @@ type InteractionContext = {
   onColumnsChange: ((event: MdmarkColumnsChange) => void) | undefined;
   sectionStates: SectionStates | undefined;
   partStates: PartStates | undefined;
+  tabStates: TabStates | undefined;
+  tableStates: TableSortFilterStates | undefined;
   revealHash: boolean | undefined;
   followHash: boolean;
 };
@@ -79,6 +84,7 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
         longColumnMin: context.longColumnMin,
         partStates,
         followHash: context.followHash,
+        sortFilterStates: context.tableStates,
       }),
     );
   }
@@ -92,7 +98,12 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
     detachers.push(attachWideToggles(root));
   }
   if (features.tabs === true) {
-    detachers.push(attachTabs(root, { followHash: context.followHash }));
+    detachers.push(
+      attachTabs(root, {
+        followHash: context.followHash,
+        states: context.tabStates,
+      }),
+    );
   }
   return detachers;
 }
@@ -222,6 +233,10 @@ export function attachInteractions(options: {
   sectionStates?: SectionStates;
   /** 部品の開閉の記録（省くと記録しない） */
   partStates?: PartStates;
+  /** 組の無いタブの選択の記録（省くと記録しない） */
+  tabStates?: TabStates;
+  /** 表の並べ替えと絞り込みの記録（省くと記録しない） */
+  tableStates?: TableSortFilterStates;
   /** 付けたときに URL の `#ID` で開くか（既定 `true`） */
   revealHash?: boolean;
   /** URL の `#ID` を追うか。`false` ならセクション・タブ・表の行を `#ID` で開かない（既定 `true`） */
@@ -240,6 +255,8 @@ export function attachInteractions(options: {
     onColumnsChange: options.onColumnsChange,
     sectionStates: options.sectionStates,
     partStates: options.partStates,
+    tabStates: options.tabStates,
+    tableStates: options.tableStates,
     revealHash: options.revealHash,
     followHash: options.followHash !== false,
   };

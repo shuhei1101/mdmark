@@ -26108,3 +26108,220 @@ test("test_normal_when_tablist_wrap_specified", async () => {
   expect(wrapped.scrollLeft).toBe(0);
   expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth);
 });
+
+/** 文書のキーで状態を保つ部品（閉じたセクション・details の範囲・組の無いタブ・畳めるコードブロック・ファイルツリー・並べ替えと絞り込みと行の詳細を持つ表）を持つ文書 */
+const DOCUMENT_KEY_MARKDOWN = [
+  "## 詳細",
+  "",
+  '<!-- section: {"open": false} -->',
+  "",
+  "詳細の段落",
+  "",
+  '<!-- details: {"title": "手順"} -->',
+  "",
+  "手順の段落",
+  "",
+  "<!-- /details -->",
+  "",
+  "<!-- tabs -->",
+  "",
+  "### macOS",
+  "",
+  "macOS の段落",
+  "",
+  "### Windows",
+  "",
+  "Windows の段落",
+  "",
+  "<!-- /tabs -->",
+  "",
+  '<!-- code: {"fold": [2]} -->',
+  "",
+  "```yaml",
+  "a:",
+  "  b:",
+  "    c: 1",
+  "  d: 2",
+  "e:",
+  "  f:",
+  "    g: 3",
+  "  h: 4",
+  "```",
+  "",
+  "```tree",
+  "app/",
+  "├── src/",
+  "│   └── index.ts",
+  "└── docs/",
+  "    └── guide.md",
+  "```",
+  "",
+  '<!-- table: {"kind": "data", "columns": {"状態": {"filter": {"type": "select"}}}} -->',
+  "",
+  "| 名前 | 状態 |",
+  "| --- | --- |",
+  "| あ | 完了 |",
+  "| い | 未着手 |",
+  "| う | 完了 |",
+  "",
+  "<!-- /table -->",
+  "",
+  '<!-- row-detail: {"at": 2} -->',
+  "",
+  "いの詳細",
+  "",
+  "<!-- /row-detail -->",
+  "",
+].join("\n");
+
+/** 文書のキーの状態を保つ部品の要素を、描き直すたびに参照し直す */
+const documentKeyParts = (el: HTMLElement) => {
+  const folderToggle = (name: string): HTMLButtonElement => {
+    const found = [
+      ...el.querySelectorAll<HTMLButtonElement>(
+        ".mdmark-tree button.mdmark-tree-toggle",
+      ),
+    ].find((button) => button.textContent?.trim().startsWith(name));
+    if (!found) {
+      throw new Error(`フォルダが無い: ${name}`);
+    }
+    return found;
+  };
+  const codeToggle = (line: number): HTMLButtonElement =>
+    find<HTMLButtonElement>(
+      [...el.querySelectorAll<HTMLElement>(".mdmark-code-line")][
+        line - 1
+      ] as HTMLElement,
+      "button.mdmark-code-fold",
+    );
+  const tab = (name: string): HTMLElement => {
+    const found = [...el.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (item) => item.textContent?.trim() === name,
+    );
+    if (!found) {
+      throw new Error(`タブが無い: ${name}`);
+    }
+    return found;
+  };
+  const head = (name: string): HTMLElement => {
+    const found = [
+      ...el.querySelectorAll<HTMLElement>(".mdmark-table thead th"),
+    ].find((th) => th.textContent?.includes(name));
+    if (!found) {
+      throw new Error(`列が無い: ${name}`);
+    }
+    return found;
+  };
+  const visibleNames = (): string[] =>
+    [
+      ...el.querySelectorAll<HTMLTableRowElement>(
+        ".mdmark-table tbody tr:not(.mdmark-row-detail):not(.mdmark-table-empty)",
+      ),
+    ]
+      .filter((row) => !row.hidden)
+      .map((row) => row.cells[0]?.textContent?.trim() ?? "");
+  return {
+    sectionToggle: () =>
+      find<HTMLButtonElement>(el, "h2 .mdmark-section-toggle"),
+    steps: () => find<HTMLDetailsElement>(el, "details.mdmark-collapsible"),
+    folderToggle,
+    codeToggle,
+    tab,
+    head,
+    visibleNames,
+    rowToggle: () => find<HTMLButtonElement>(el, "button.mdmark-row-toggle"),
+    rowDetail: () => find<HTMLElement>(el, "tr.mdmark-row-detail"),
+  };
+};
+
+/** details の summary を押し、開閉が終わるまで待つ */
+const toggleDetails = async (details: HTMLDetailsElement): Promise<void> => {
+  const toggled = new Promise((resolve) =>
+    details.addEventListener("toggle", resolve, { once: true }),
+  );
+  details.querySelector("summary")?.click();
+  await toggled;
+};
+
+// opts.documentKey を指定して別の文書へ移って戻ると、読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダと表の並べ替え・絞り込みが戻る（正常系）
+test("test_normal_when_document_key_restores_states", async () => {
+  // 準備
+  sessionStorage.clear();
+  const el = createElement();
+  await mountTracked(el, {
+    markdown: DOCUMENT_KEY_MARKDOWN,
+    documentKey: "a",
+  });
+  const parts = documentKeyParts(el);
+  expect(parts.sectionToggle().getAttribute("aria-expanded")).toBe("false");
+  parts.sectionToggle().click();
+  await toggleDetails(parts.steps());
+  parts.tab("Windows").click();
+  parts.codeToggle(2).click();
+  parts.codeToggle(6).click();
+  parts.folderToggle("src/").click();
+  find<HTMLButtonElement>(parts.head("名前"), "button.mdmark-sort").click();
+  find<HTMLButtonElement>(parts.head("状態"), "button.mdmark-filter").click();
+  const drawer = find<HTMLElement>(el, ".mdmark-filter-drawer:not([hidden])");
+  [...drawer.querySelectorAll<HTMLInputElement>(".mdmark-filter-options input")]
+    .find((input) => input.value === "完了")
+    ?.click();
+  parts.rowToggle().click();
+  // 実行: 別の文書へ移って戻る
+  await mountTracked(el, { markdown: "別の文書の段落", documentKey: "b" });
+  expect(paragraphTexts(el)).toEqual(["別の文書の段落"]);
+  await mountTracked(el, {
+    markdown: DOCUMENT_KEY_MARKDOWN,
+    documentKey: "a",
+  });
+  // 検証: 読者が変えた状態で描く
+  const restored = documentKeyParts(el);
+  expect(restored.sectionToggle().getAttribute("aria-expanded")).toBe("true");
+  expect(restored.steps().open).toBe(true);
+  expect(restored.tab("Windows").getAttribute("aria-selected")).toBe("true");
+  expect(restored.codeToggle(2).getAttribute("aria-expanded")).toBe("true");
+  expect(restored.codeToggle(6).getAttribute("aria-expanded")).toBe("false");
+  expect(restored.folderToggle("src/").getAttribute("aria-expanded")).toBe(
+    "false",
+  );
+  expect(restored.head("名前").getAttribute("aria-sort")).toBe("descending");
+  expect(restored.visibleNames()).toEqual(["う", "あ"]);
+  // 検証: 行の詳細は戻さない
+  expect(restored.rowDetail().hidden).toBe(true);
+  // 実行・検証: 文書のキーを省くと、全ての部品がマーカーのとおりに描かれる
+  handles.at(-1)?.destroy();
+  await mountTracked(el, { markdown: DOCUMENT_KEY_MARKDOWN });
+  const plain = documentKeyParts(el);
+  expect(plain.sectionToggle().getAttribute("aria-expanded")).toBe("false");
+  expect(plain.steps().open).toBe(false);
+  expect(plain.tab("macOS").getAttribute("aria-selected")).toBe("true");
+  expect(plain.codeToggle(2).getAttribute("aria-expanded")).toBe("false");
+  expect(plain.codeToggle(6).getAttribute("aria-expanded")).toBe("true");
+  expect(plain.folderToggle("src/").getAttribute("aria-expanded")).toBe("true");
+  expect(plain.head("名前").hasAttribute("aria-sort")).toBe(false);
+  expect(plain.visibleNames()).toEqual(["あ", "い", "う"]);
+  sessionStorage.clear();
+});
+
+// sessionStorage を読み書きできなくても、opts.documentKey を指定した mount が例外を投げずに描く（正常系）
+test("test_normal_when_document_key_storage_unavailable", async () => {
+  // 準備
+  vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+    throw new DOMException("sessionStorage を使用できない", "SecurityError");
+  });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const el = createElement();
+  // 実行
+  await mountTracked(el, {
+    markdown: DOCUMENT_KEY_MARKDOWN,
+    documentKey: "a",
+  });
+  await toggleDetails(documentKeyParts(el).steps());
+  await mountTracked(el, {
+    markdown: DOCUMENT_KEY_MARKDOWN,
+    documentKey: "a",
+  });
+  // 検証
+  expect(warn).toHaveBeenCalled();
+  expect(documentKeyParts(el).steps().open).toBe(false);
+});

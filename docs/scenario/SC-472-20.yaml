@@ -614,6 +614,41 @@ scenarios:
       - ボタンは Tab でフォーカスでき、Enter と Space でも切り替わる
       - 切り替えてもフォルダの開閉の状態が変わらず、コピーのボタンでコピーした文字に折り返しの改行が入っていない
     test: test_normal_when_tree_wrap_toggled
+  - name: 正常シナリオ（別の文書へ移って戻ってもフォルダの開閉を保つ）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: '`mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す'
+      - name: 文書 A の Markdown
+        description: 正常シナリオ（ファイルツリーのフォルダを開閉する）と同じ文書
+      - name: 文書 B の Markdown
+        description: 文書 A と同じ構造で、ファイルの名前だけを変えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: depth のとおりに開いたツリーを描く
+        U->>P: 1 つ目のツリーの src/ を閉じ、3 つ目のツリーの src/ を開く
+        P->>M: documentKey doc-b で文書 B を描かせる
+        M-->>P: depth のとおりに開いたツリーを描く
+        P->>M: documentKey doc-a で文書 A をもう一度描かせる
+        M-->>P: 手で変えた開閉のまま描く
+        P-->>U: 開閉を変えたツリーの文書 A を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書 B は、`depth` のとおりにフォルダを開いて描かれる
+      - もう一度描いた文書 A で、1 つ目のツリーの `src/` の開閉のボタンの `aria-expanded` が `false`
+      - もう一度描いた文書 A で、3 つ目のツリーの `src/` が開き、`parts/` が表示されている
+    test: test_normal_when_document_switched_and_returned
 lead: 文書の作成者が、`<!-- steps -->` 〜 `<!-- /steps -->` で囲んだ番号付きリスト・罫線でフォルダ構成を記載したコードブロック・頭に `badge:` を付けた行内のコードを記載すると、mdmark がそれぞれ手順・ファイルツリー・バッジに描く。手順は `closed`・`open` で見出し付きの折りたたみに入れられ、ファイルツリーは `#` の後ろの注釈を列に統一し、読者がフォルダを開閉して元の罫線のテキストをコピーできる。
 primary_actor: 文書の作成者
 stakeholders:
@@ -623,7 +658,7 @@ trigger: 利用側のページが、ステップ・ファイルツリー・バ�
 preconditions:
   - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
   - ステップ・ファイルツリー・バッジの機能（`steps`・`tree`・`badge`）がオン（既定）
-success_guarantee: 番号付きリストが番号と線でつないだ手順に、罫線のフォルダ構成が入れ子のツリーに、`badge:` の行内のコードが札になる。利用側のページが本文を再描画しても、読者が手で開閉したフォルダは保たれる。GitHub ではリスト・コードブロック・行内のコードとして読み込める。
+success_guarantee: 番号付きリストが番号と線でつないだ手順に、罫線のフォルダ構成が入れ子のツリーに、`badge:` の行内のコードが札になる。利用側のページが本文を再描画しても、`documentKey` を指定して別の文書へ移って戻っても、読者が手で開閉したフォルダは保たれる。GitHub ではリスト・コードブロック・行内のコードとして読み込める。
 minimal_guarantee: 読み込めない記載方法の部品は、記載したとおりのリスト・コードブロックで描かれ、上に記載の警告が出る。
 test_file: tests/e2e/単一ユースケース/ステップ・ファイルツリー・バッジで本文を組む.spec.ts
 refs:

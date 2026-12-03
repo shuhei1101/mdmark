@@ -1,0 +1,11 @@
+# npx vitest run --project 'unit*'
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs
+
+
+ Test Files  351 passed (351)
+      Tests  3139 passed (3139)
+   Start at  02:07:02
+   Duration  33.28s (worker 84%, tests 11%, import 5%, transform 1%)
+
+exit=0

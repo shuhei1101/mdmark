@@ -463,6 +463,12 @@ files:
     related:
       - to: MOD-472-231
         type: implements
+  - path: shared/document-state.logic.ts
+    description: モジュール構成『ライブラリ本体 / 記法の共通 / document-state.logic.ts』の「読者が変えた部品の状態の、文書のキーでの sessionStorage への記載と読み込み」を受け持つ。描き直しで戻す状態の範囲や保つ文書の数を変えるときに参照する。
+    tags: [topic:保存, action:復元]
+    related:
+      - to: MOD-843-1
+        type: implements
   - path: shared/stored-size.logic.ts
     description: モジュール構成『ライブラリ本体 / 記法の共通 / stored-size.logic.ts』の「リサイズハンドルで変えた大きさの sessionStorage への保存・読み込みとキーの作り方」を受け持つ。図と動画の大きさの保ち方を変えるときに参照する。
     tags: [topic:保存]

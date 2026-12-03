@@ -157,7 +157,7 @@ states:
     notes:
       定義: 'ストーリーは `emulateMedia({ media: "print" })` で確認する'
   - name: VideoResizable
-    description: リサイズハンドルを持つ動画。動画の右下の角の下に 24×24 の押せる範囲があり、L 字の線は出さない
+    description: リサイズハンドルを持つ動画。動画の右下の角の下に 24×24 の押せる範囲があり、L 字の線は出さない。押せる範囲は再生バーに重ならず、再生バーを押しても動画の大きさは変わらない
     args:
       - name: kind
         value: video
@@ -354,3 +354,8 @@ tags:
   - name: topic:動画
     main: true
   - name: topic:音声
+events:
+  - name: 大きさを変える
+    when: リサイズハンドルをドラッグするか、ハンドルにフォーカスして ↑・↓ を押す。ダブルクリックで戻す
+    value: '`figure` の `--mdmark-image-width`'
+    description: '`mount` が縦横の比を保って幅を変え、変えた幅を sessionStorage に記載する。描く先の要素の幅が 0 の間（隠れている間）は幅を記載せず、本文の幅に収めた 0 の幅で描かない。描く先の要素が戻ったら、記載した幅で描く'

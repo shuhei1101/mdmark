@@ -814,3 +814,27 @@ test("test_attach_tabs_when_tablist_overflows", async () => {
   expect(lists[2]?.scrollLeft).toBe(0);
   expect(window.scrollY).toBe(scrollY);
 });
+
+// 組の無いタブで選んだタブを記録し、描き直しで戻す（正常系）
+test("test_attach_tabs_when_states", async () => {
+  // 準備
+  const { attachTabs } = await loadTabs();
+  const states = new Map<string, { name: string; marker: string }>();
+  const first = createRootFromHtml(tabsHtml(["macOS", "Windows"]));
+  const detachFirst = attachTabs(first, { states });
+  tabOf(first, 0, "Windows").click();
+  detachFirst();
+  removeRoots();
+  // 実行: 同じ HTML を描き直して同じ記録で付ける
+  const same = createRootFromHtml(tabsHtml(["macOS", "Windows"]));
+  detachers.push(attachTabs(same, { states }));
+  // 検証
+  expect(selectedTitle(same, 0)).toBe("Windows");
+  expect([...states.keys()]).toEqual(["tabs||0"]);
+  // 実行: タブ名を変えた HTML に同じ記録で付ける
+  const renamed = createRootFromHtml(tabsHtml(["macOS", "Linux"]));
+  detachers.push(attachTabs(renamed, { states }));
+  // 検証
+  expect(selectedTitle(renamed, 0)).toBe("macOS");
+  expect(localStorage.length).toBe(0);
+});

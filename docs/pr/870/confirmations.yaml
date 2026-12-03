@@ -1,0 +1,13 @@
+confirmations:
+  - topic: '#843 で描き直したときに戻す状態の範囲'
+    decision: details の範囲・組の無いタブ・セクションの開閉・コードの行の畳み・ファイルツリーのフォルダの開閉・表の並べ替えと絞り込みを戻し、行の詳細・ドロワー・メニュー・ツールチップは戻さない（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d610512a
+    thread: https://github.com/shuhei1101/mdmark/pull/870#discussion_r4786248664
+  - topic: '#851 で PR ドキュメントを dev-docs の画面で開くときの見え方'
+    decision: PR ドキュメントはタブ・サイドバーに並べず、PR の本文のリンクから開く今の画面で進める（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 281435af
+    thread: https://github.com/shuhei1101/mdmark/pull/870#discussion_r4787933758

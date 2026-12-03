@@ -1,0 +1,237 @@
+id: MOD-843-1
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / document-state.logic.ts
+lead: 読者が変えた部品の状態の、文書のキーでの sessionStorage への記載と読み込みを受け持ち、描き直しで戻す状態の範囲や保つ文書の数を変えるときに参照する。
+test_files:
+  - tests/unit/src/shared/document-state.logic.test.ts
+constants:
+  - name: DOCUMENT_STATE_KEY_PREFIX
+    title: 文書の状態のキーの頭
+    container: src/shared/document-state.logic.ts
+    summary: 文書ごとの状態を記載する sessionStorage のキーの頭
+    value: '"mdmark-document-state:"'
+    refs:
+      - IF-472-35#constraints[文書のキーで状態を保つ]
+  - name: DOCUMENT_STATE_ORDER_KEY
+    title: 書き込んだ順のキー
+    container: src/shared/document-state.logic.ts
+    summary: 状態を書き込んだ文書のキーを、書き込んだ順に並べた JSON の配列を記載する sessionStorage のキー
+    value: '"mdmark-document-state-order"'
+  - name: DOCUMENT_STATE_LIMIT
+    title: 状態を保つ文書の数の上限
+    container: src/shared/document-state.logic.ts
+    summary: 状態を保つ文書のキーの数の上限。超えたら最も前に書き込んだキーから削除する
+    value: '12'
+    refs:
+      - IF-472-35#constraints[文書のキーで状態を保つ]
+    reason: |-
+      規約『資源の値の決め方』（`dev-resource-values`）の外部の上限がある量で決める。
+
+      | 項目 | 値 |
+      | --- | --- |
+      | 外部の上限 | sessionStorage の 1 オリジンの上限 5 MiB |
+      | 文書の状態に割り当てる量 | 上限の 20%（1 MiB）。残りは利用側のアプリと mdmark のほかのキー（図の状態・大きさ・ビュワーの表示の状態）に残す |
+      | 最も大きい 1 件の記録 | リポジトリの最も大きい文書（記法のガイド。見出し 188・コードブロックと details の範囲 132）の全ての部品を変えたときの約 320 件 × 約 100 文字 ≒ 32,000 文字。UTF-16 で約 64 KB |
+      | 安全率 | 20% |
+      | 上限 | 1 MiB × 0.8 ÷ 64 KB = 12.8 → 12 |
+data_models:
+  - name: DocumentState
+    title: 保つ文書の状態
+    container: src/shared/document-state.logic.ts
+    usecase: 利用側のページが文書を描く
+    role: DTO
+    summary: sessionStorage に JSON で記載する、1 つの文書の読者が変えた部品の状態。鍵は `partKey` か、セクションは本文の `id`
+    properties:
+      - name: sections
+        type: 'Record<string, { open: boolean; marker: string }>'
+        description: セクションの開閉（`SectionStates` の中身）
+      - name: parts
+        type: 'Record<string, { open: boolean; marker: string }>'
+        description: 部品の開閉のうち、種類が `details`（details の範囲と `collapse` のタブ・ステップ）・`tree`・`code` のもの（`PartStates` の中身から絞ったもの）
+      - name: tabs
+        type: 'Record<string, { name: string; marker: string }>'
+        description: 組の無いタブの選んだタブ名（`TabStates` の中身）
+      - name: tables
+        type: 'Record<string, { sort: TableState["sort"]; filters: TableState["filters"]; marker: string }>'
+        description: 表の並べ替えと絞り込み（`TableSortFilterStates` の中身）
+  - name: DocumentStates
+    title: 文書の状態の記録
+    container: src/shared/document-state.logic.ts
+    usecase: 利用側のページが文書を描く
+    summary: '`createDocumentStates` が返却する、各部品の操作へ指定する記録の組'
+    properties:
+      - name: sectionStates
+        type: SectionStates
+        description: セクションの開閉の記録
+      - name: partStates
+        type: PartStates
+        description: 部品の開閉の記録
+      - name: tabStates
+        type: TabStates
+        description: 組の無いタブの選択の記録
+      - name: tableStates
+        type: TableSortFilterStates
+        description: 表の並べ替えと絞り込みの記録
+      - name: flush
+        type: () => void
+        description: 保留した通知があればその場で `onChange` を呼ぶ関数
+functions:
+  - name: documentStateKey
+    title: 文書の状態のキーを作る
+    container: src/shared/document-state.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`{DOCUMENT_STATE_KEY_PREFIX}{JSON.stringify([pathname, documentKey])}` を返却する。同じページの同じ文書のキーだけが同じキーになる'
+    args:
+      - name: options
+        type: '{ pathname: string; documentKey: string }'
+        required: true
+        description: ページの `location.pathname` と `mount` の `opts.documentKey`
+    returns:
+      type: string
+      description: sessionStorage のキー
+    unit_tests:
+      - name: test_document_state_key
+        case: 正常
+        summary: ページと文書のキーでキーを作る
+        condition: '`{ pathname: "/docs/a.html", documentKey: "guide/表.md" }` と、`documentKey` に `]` と `"` を含む値'
+        mock: なし
+        expected: 1 つ目が `mdmark-document-state:["/docs/a.html","guide/表.md"]`。2 つ目も 1 つ目と別のキーになり、頭を除いて `JSON.parse` すると元の組に戻る
+  - name: readDocumentState
+    title: 文書の状態を読み込む
+    container: src/shared/document-state.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する'
+    description: |-
+      `storage` が `null`・値が無い・JSON として読み込めない・4 つのキーがオブジェクトでないときは `undefined` を返却する。
+      値の要素のうち `open`・`marker`・`name` の型が合わないものは除いて返却する。
+      `getItem` の例外は `console.warn` に出して `undefined` を返却する
+    args:
+      - name: options
+        type: '{ storage: Storage | null; key: string }'
+        required: true
+        description: 保つ先と、`documentStateKey` のキー
+    returns:
+      type: DocumentState | undefined
+      description: 読み込んだ状態
+    unit_tests:
+      - name: test_read_document_state
+        case: 正常
+        summary: 記載した状態を読み込む
+        condition: '`storage` の `key` に、4 つのキーを持つ状態の JSON'
+        mock: '`Map` で包んだ `Storage` の構造のオブジェクト'
+        expected: 記載した状態と等しい
+      - name: test_read_document_state_when_invalid
+        case: 異常
+        summary: 読み込めない値は使用しない
+        condition: '`storage` の `key` が `abc`・`[]`・`{"sections":1}`、`storage` が `null`'
+        mock: 同上
+        expected: どれも `undefined`
+      - name: test_read_document_state_when_storage_throws
+        case: 異常
+        summary: 読み込みの例外は警告にする
+        condition: '`getItem` が `SecurityError` を投げる `storage`'
+        mock: '`console.warn` を差し替える'
+        expected: 例外を投げず `undefined` を返却し、`console.warn` が 1 回呼ばれる
+  - name: writeDocumentState
+    title: 文書の状態を記載する
+    container: src/shared/document-state.logic.ts
+    kind: 関数
+    scope: internal
+    summary: '`storage` の `key` に状態の JSON を記載し、書き込んだ順を更新して上限を超えた分を前に書き込んだキーから削除する'
+    description: |-
+      `storage` が `null` なら何もしない。
+      `DOCUMENT_STATE_ORDER_KEY` の配列（読み込めなければ空の配列）から `key` を除いて末尾に加え、`limit` を超えた分を前から `removeItem` してから配列を記載する。
+      `setItem`・`removeItem` の例外は `console.warn` に出して続ける
+    args:
+      - name: options
+        type: '{ storage: Storage | null; key: string; state: DocumentState; limit: number }'
+        required: true
+        description: 保つ先・キー・状態・保つ文書の数の上限（`DOCUMENT_STATE_LIMIT`）
+    returns:
+      type: void
+      description: なし
+    side_effects: sessionStorage に記載し、上限を超えたキーを削除する
+    unit_tests:
+      - name: test_write_document_state
+        case: 正常
+        summary: 状態を記載し、書き込んだ順の末尾へ移す
+        condition: 空の `storage` に `a`・`b` を記載し、続けて `a` をもう一度記載する
+        mock: '`Map` で包んだ `Storage` の構造のオブジェクト'
+        expected: '`a`・`b` の値が記載した状態で、`DOCUMENT_STATE_ORDER_KEY` が `["b","a"]`'
+      - name: test_write_document_state_when_over_limit
+        case: 正常
+        summary: 上限を超えたら最も前に書き込んだキーを削除する
+        condition: '`limit` が `2` で `a`・`b`・`c` の順に記載する'
+        mock: 同上
+        expected: '`a` のキーが無く、`b`・`c` が残り、`DOCUMENT_STATE_ORDER_KEY` が `["b","c"]`'
+      - name: test_write_document_state_when_storage_throws
+        case: 異常
+        summary: 記載できなければ警告にして続ける
+        condition: '`setItem` が `QuotaExceededError` を投げる `storage`'
+        mock: '`console.warn` を差し替える'
+        expected: 例外を投げず、`console.warn` が呼ばれる
+  - name: createDocumentStates
+    title: 文書の状態の記録を作る
+    container: src/shared/document-state.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 読み込んだ状態を入れた 4 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ
+    description: |-
+      記録は `Map` を継承し、`set`・`delete`・`clear` の後に、通知を保留していなければ `queueMicrotask` で `onChange` の呼び出しを 1 回予約する（右側の目次のボタンや Shift を押した一括開閉でも記載を 1 回にする）。
+      返却する `flush` は、保留した通知があればその場で `onChange` を呼び、予約した呼び出しを何もしないものにする。
+      `stored` の中身を入れる間は `onChange` を呼ばない
+    args:
+      - name: options
+        type: '{ stored: DocumentState | undefined; onChange: () => void }'
+        required: true
+        description: 読み込んだ状態（無ければ空の記録）と、記録が変わったときに呼ぶ関数
+    returns:
+      type: DocumentStates
+      description: 各部品の操作へ指定する記録の組
+    unit_tests:
+      - name: test_create_document_states
+        case: 正常
+        summary: 読み込んだ状態を入れ、変わったときだけ通知する
+        condition: '`sections` に 1 件・`tabs` に 1 件を持つ状態で作り、`partStates` に 1 件 `set` し、`tabStates` を `clear` してからマイクロタスクを待つ'
+        mock: '`onChange` を記録する関数'
+        expected: 作った直後の `sectionStates`・`tabStates` が 1 件ずつで `onChange` は 0 回。`set` と `clear` の直後も 0 回で、マイクロタスクを待った後に 1 回
+      - name: test_create_document_states_when_flushed
+        case: 正常
+        summary: 保留した通知を flush でその場で呼ぶ
+        condition: 空の状態で作り、`sectionStates` に 1 件 `set` してすぐ `flush` を呼び、その後にマイクロタスクを待つ
+        mock: '`onChange` を記録する関数'
+        expected: '`flush` の直後に `onChange` が 1 回で、マイクロタスクを待った後も 1 回のまま'
+  - name: documentStateOf
+    title: 記録から保つ状態を作る
+    container: src/shared/document-state.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 記録の組を `DocumentState` にする。`partStates` は鍵の種類（最初の `|` の前）が `details`・`tree`・`code` のものだけを入れる
+    args:
+      - name: states
+        type: DocumentStates
+        required: true
+        description: '`createDocumentStates` の記録の組'
+    returns:
+      type: DocumentState
+      description: 保つ状態
+    unit_tests:
+      - name: test_document_state_of
+        case: 正常
+        summary: 保たない種類の部品の開閉を除く
+        condition: '`partStates` に `details|s|0`・`tree|s|0|app`・`code|s|0|3`・`row-detail|s|0|a`・`callout|s|0`・`frontmatter||0`・`table-tree|s|0|a` を持つ記録の組'
+        mock: なし
+        expected: '`parts` の鍵が `details|s|0`・`tree|s|0|app`・`code|s|0|3` の 3 つ'
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `documentStateKey`・`readDocumentState`・`writeDocumentState` | sessionStorage・storage・保つ・key | `stored-size.logic.ts` の `storedSizeKey`・`readStoredSize`・`writeStoredSize`、`viewer/view-state.ts` | 別に新規作成する。`readStoredSize`・`writeStoredSize` は 1 つの数だけを読み込んで記載し、上限を超えたキーの削除を持たない。`view-state.ts` はビュワーの履歴の項目ごとの表示の状態で、持ち主と保つ単位が違う |
+    | `createDocumentStates`・`documentStateOf` | SectionStates・PartStates・Map | `section.interact.ts` の `SectionStates`、`part-states.interact.ts` の `PartStates` | 型は既存を使用し、変わったときに通知する記録と保つ状態への変換を新規作成する。既存の記録は `mount` の中だけの `Map` で、変更を通知しない |
+tags:
+  - name: action:復元
+  - name: topic:部品
+  - name: action:描画
+  - name: action:開閉

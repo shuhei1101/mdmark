@@ -2799,6 +2799,12 @@ files:
     related:
       - to: src/media/media-resize.interact.ts
         type: tests
+  - path: unit/src/shared/document-state.logic.test.ts
+    description: 'src/shared/document-state.logic.ts（「読者が変えた部品の状態の、文書のキーでの sessionStorage への記載と読み込み」）を確認する単体テスト。document-state.logic.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
+    tags: [topic:単体テスト, tool:vitest, topic:保存]
+    related:
+      - to: src/shared/document-state.logic.ts
+        type: tests
   - path: unit/src/shared/stored-size.logic.test.ts
     description: 'src/shared/stored-size.logic.ts（「リサイズハンドルで変えた大きさの保存・読み込みとキー」）を確認する単体テスト。stored-size.logic.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:保存]

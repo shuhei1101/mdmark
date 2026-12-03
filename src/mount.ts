@@ -43,6 +43,15 @@ import {
   attachSideToc,
   type SideTocState,
 } from "./section/side-toc.interact.ts";
+import {
+  createDocumentStates,
+  DOCUMENT_STATE_LIMIT,
+  type DocumentStates,
+  documentStateKey,
+  documentStateOf,
+  readDocumentState,
+  writeDocumentState,
+} from "./shared/document-state.logic.ts";
 import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import type { PartStates } from "./shared/part-states.interact.ts";
@@ -69,6 +78,8 @@ export type MountOptions = {
   index?: MdmarkIndex;
   /** 描く文書の索引の `id`。索引に無い `id` は省いたのと同じ */
   docId?: string;
+  /** 読者が変えた部品の状態を sessionStorage に保つ文書のキー。空でない文字列のときだけ、同じページの同じキーの `mount` で状態を戻す。省くか空の文字列なら保たない */
+  documentKey?: string;
   /** `collectReferences` の戻り値。省くと、関連文書の一覧は索引の `related` だけから出し、他の文書の用語集の表の用語を照合しない */
   references?: MdmarkReferences;
   /** `buildAliases` が作ったエイリアス。`glossary` がオンのとき、名前と別名に下線と種類ごとのツールチップを付ける。使用できないエイリアス（`env` を含む）は照合せず、通知ブロックも出さない */
@@ -316,6 +327,77 @@ function checkRendered(opts: MountOptions): void {
   }
 }
 
+/** sessionStorage（参照で例外になるときは `console.warn` に出して `null`） */
+const sessionStorageOrNull = (): Storage | null => {
+  try {
+    return window.sessionStorage;
+  } catch (error) {
+    console.warn("mdmark: sessionStorage を使用できない", error);
+    return null;
+  }
+};
+
+/** `mount` ごとの部品の状態の記録 */
+type MountStates = {
+  /** セクションの開閉の記録 */
+  sectionStates: SectionStates;
+  /** 部品の開閉の記録 */
+  partStates: PartStates;
+  /** 文書のキーがあるときだけ持つ、組の無いタブの選択と表の並べ替えと絞り込みの記録 */
+  stored: Partial<Pick<DocumentStates, "tabStates" | "tableStates">>;
+  /** 保留した記載をその場で済ませる関数 */
+  flush: () => void;
+};
+
+/** 部品の状態の記録を作る。文書のキーが空でない文字列なら、sessionStorage から読み込んだ状態で作り、記録が変わるたびに記載する（片付けた後は記載しない）。それ以外はその `mount` の中だけの記録にする */
+const createMountStates = (
+  documentKey: unknown,
+  isDestroyed: () => boolean,
+): MountStates => {
+  const states = createStoredStates(documentKey, isDestroyed);
+  if (states === undefined) {
+    return {
+      sectionStates: new Map(),
+      partStates: new Map(),
+      stored: {},
+      flush: () => undefined,
+    };
+  }
+  const { sectionStates, partStates, tabStates, tableStates, flush } = states;
+  return {
+    sectionStates,
+    partStates,
+    stored: { tabStates, tableStates },
+    flush,
+  };
+};
+
+/** 文書のキーが空でない文字列なら、sessionStorage から読み込んだ状態で記録を作り、記録が変わるたびに記載する。片付けた後は記載しない */
+const createStoredStates = (
+  documentKey: unknown,
+  isDestroyed: () => boolean,
+): DocumentStates | undefined => {
+  if (typeof documentKey !== "string" || documentKey === "") {
+    return undefined;
+  }
+  const storage = sessionStorageOrNull();
+  const key = documentStateKey({ pathname: location.pathname, documentKey });
+  const states: DocumentStates = createDocumentStates({
+    stored: readDocumentState({ storage, key }),
+    onChange: () => {
+      if (!isDestroyed()) {
+        writeDocumentState({
+          storage,
+          key,
+          state: documentStateOf(states),
+          limit: DOCUMENT_STATE_LIMIT,
+        });
+      }
+    },
+  });
+  return states;
+};
+
 /** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange` が合わないときは、何も描かずに `TypeError` を投げる */
 export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   const { diffSource, commentStore, docId, onColumnsChange } = opts;
@@ -360,10 +442,12 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   let parts: PartsHandle | undefined;
   // 右側の目次の状態（`mount` ごとに 1 つ。再描画でも保つ）
   const sideTocState: SideTocState = { open: false, pinned: false };
-  // 読者が開閉したセクションの開閉の記録（`mount` ごとに 1 つ。再描画でも保つ）
-  const sectionStates: SectionStates = new Map();
-  // 読者が開閉した部品の開閉の記録（`mount` ごとに 1 つ。再描画でも保つ）
-  const partStates: PartStates = new Map();
+  // 読者が変えた部品の状態の記録（`mount` ごとに 1 つ。再描画でも保ち、文書のキーがあれば sessionStorage にも保つ）
+  const mountStates = createMountStates(opts.documentKey, () => destroyed);
+  // 読者が開閉したセクションの開閉の記録
+  const { sectionStates } = mountStates;
+  // 読者が開閉した部品の開閉の記録
+  const { partStates } = mountStates;
   // 前の描画の右側の目次の出し方（出し方が変わったら目次の状態を戻す）
   let lastTocMode: ResolvedConfig["sideToc"]["mode"] | undefined;
   // 色分けのライブラリのモジュールの記録（`mount` ごとに 1 つ。再描画では再読み込みしない）
@@ -638,6 +722,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       onColumnsChange,
       sectionStates,
       partStates,
+      ...mountStates.stored,
       revealHash: !fromUpdate,
       followHash: !previewTargets.has(el),
     });
@@ -699,6 +784,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       if (destroyed) {
         return;
       }
+      mountStates.flush();
       destroyed = true;
       sectionStates.clear();
       partStates.clear();

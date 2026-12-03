@@ -157,6 +157,39 @@ scenarios:
       - リサイズハンドルのドラッグで、動画の高さが 640px を超えて大きくなる（本文の幅は超えない）
       - ダブルクリックの後、動画が開いた直後と同じ、画面の高さの 80% に収めた大きさに戻る
     test: test_normal_when_resized_beyond_max_height
+  - name: 正常シナリオ（描く先の幅が 0 の間は大きさを保存しない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: '描く先の要素を `display: none` にしてから戻す'
+      - name: 動画の Markdown
+        description: 正常シナリオと同じ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 動画を描く
+        U->>P: リサイズハンドルで幅 400px にする
+        P->>P: 描く先の要素を隠す（本文の幅が 0）
+        P->>P: 描く先の要素を元に戻す
+        P-->>U: 幅 400px の動画を表示
+        P->>P: ページを再読み込みする
+        P-->>U: 幅 400px の動画を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描く先の要素を戻した後、動画の幅が 400px
+      - 本文の幅が 0 の間に、sessionStorage の動画の幅の記録が 0 や 160px 未満に書き換わっていない
+      - 再読み込みした後、動画の幅が 400px
+    test: test_normal_when_container_hidden
 tags:
   - name: topic:動画
     main: true

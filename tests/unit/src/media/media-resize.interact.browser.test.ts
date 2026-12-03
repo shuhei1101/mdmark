@@ -205,6 +205,64 @@ test("test_attach_media_resize_when_restored", async () => {
   expect(unreadable.figure.hasAttribute("data-media-resized")).toBe(false);
 });
 
+// 本文の幅が 0 の間は保った幅の適用を待ち、幅が付いてから適用する（正常系）
+test("test_attach_media_resize_when_restored_before_layout", async () => {
+  // 準備
+  const { attachMediaResize } = await loadResize();
+  /** 幅 0 の親に動画の図とハンドルを配置し、`maxWidth` が親の幅を返却する操作を付ける */
+  const attachHidden = () => {
+    const root = createRootFromHtml(
+      `${figureHtml({ label: "素材の確認", src: "clip.mp4" })}<button type="button" class="mdmark-media-resize">ハンドル</button>`,
+    );
+    root.style.width = "0px";
+    const figure = root.querySelector<HTMLElement>("figure");
+    const video = root.querySelector<HTMLVideoElement>("video");
+    const handle = root.querySelector<HTMLButtonElement>(
+      ".mdmark-media-resize",
+    );
+    if (!figure || !video || !handle) {
+      throw new Error("動画の図・ハンドルが無い");
+    }
+    setVideoSize(video);
+    let maxWidth = 0;
+    const result = attachMediaResize({
+      figure,
+      video,
+      handle,
+      key: KEY,
+      storage: memoryStorage({ [KEY]: "420" }),
+      maxWidth: () => maxWidth,
+    });
+    /** 親の幅を 800px にし、`maxWidth` を 800 にする */
+    const layout = () => {
+      maxWidth = MAX_WIDTH;
+      root.style.width = `${MAX_WIDTH}px`;
+    };
+    return { figure, layout, detach: result.detach };
+  };
+  // 実行: 幅 0 の間に付ける
+  const waiting = attachHidden();
+  detachers.push(waiting.detach);
+  // 検証
+  expect(widthOf(waiting.figure)).not.toBe("0px");
+  expect(waiting.figure.hasAttribute("data-media-resized")).toBe(false);
+  // 実行: 親の幅を付ける
+  waiting.layout();
+  // 検証
+  await expect.poll(() => widthOf(waiting.figure)).toBe("420px");
+  expect(waiting.figure.hasAttribute("data-media-resized")).toBe(true);
+  // 実行: 付けてすぐ detach し、その後に親の幅を付ける
+  const detached = attachHidden();
+  detached.detach();
+  detached.layout();
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  );
+  // 検証
+  expect(widthOf(detached.figure)).toBe("");
+  expect(detached.figure.hasAttribute("data-media-resized")).toBe(false);
+});
+
 // 下限と本文の幅に収める（正常系）
 test("test_clamp_media_width", async () => {
   // 準備

@@ -1,0 +1,357 @@
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs
+
+ ❯ |unit| tests/unit/src/knowledge/matches.test.ts (21 tests | 1 failed) 3634ms
+   × test_collect_matches_when_dictionary_shared 34ms
+ ❯ |unit-browser (chromium)| tests/unit/src/tabs/tabs.interact.browser.test.ts (27 tests | 1 failed) 999ms
+   × test_attach_tabs_when_states 422ms
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (98 tests | 2 failed) 6865ms
+   × test_attach_tables_when_sort_filter_states 1548ms
+   × test_capture_table_state_when_markdown_table 668ms
+ ❯ |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts (61 tests | 2 failed) 8831ms
+   × test_mount_when_document_key 2030ms
+   × test_mount_when_document_key_storage_unavailable 211ms
+ ❯ |unit-browser (chromium)| tests/unit/src/interact.browser.test.ts (11 tests | 1 failed) 1945ms
+   × test_attach_interactions_when_document_states 1195ms
+ ❯ |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts (8 tests | 1 failed) 2523ms
+   × test_attach_media_resize_when_restored_before_layout 964ms
+ ❯ |unit| tests/unit/src/shared/document-state.logic.test.ts (10 tests | 10 failed) 648ms
+   × test_document_state_key 262ms
+   × test_read_document_state 230ms
+   × test_read_document_state_when_invalid 15ms
+   × test_read_document_state_when_storage_throws 33ms
+   × test_write_document_state 17ms
+   × test_write_document_state_when_over_limit 11ms
+   × test_write_document_state_when_storage_throws 26ms
+   × test_create_document_states 25ms
+   × test_create_document_states_when_flushed 8ms
+   × test_document_state_of 20ms
+ ❯ |unit| tests/unit/vscode/src/export/dist.test.ts (5 tests | 1 failed) 1556ms
+   × test_extension_bundle_keeps_dynamic_import 677ms
+ ❯ |unit| tests/unit/vscode/scripts/build.test.ts (2 tests | 2 failed) 1058ms
+   × test_build_extension 579ms
+   × test_build_extension_when_tests 477ms
+ ❯ |unit| tests/unit/vscode/src/extensions-bundle.test.ts (2 tests | 2 skipped) 24ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/vscode/src/extensions-bundle.test.ts [ tests/unit/vscode/src/extensions-bundle.test.ts ]
+Error: Cannot find module 'esbuild-wasm/esbuild.wasm'
+Require stack:
+- /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/vscode/package.json
+ ❯ tests/unit/vscode/src/extensions-bundle.test.ts:24:13
+     22|   );
+     23|   await copyFile(
+     24|     require.resolve("esbuild-wasm/esbuild.wasm"),
+       |             ^
+     25|     join(extensionPath, "dist", "esbuild.wasm"),
+     26|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/22]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension_when_tests
+ FAIL  |unit| tests/unit/vscode/src/export/dist.test.ts > test_extension_bundle_keeps_dynamic_import
+Error: Build failed with 1 error:
+src/extensions-bundle.ts:3:25: ERROR: Could not resolve "esbuild-wasm/lib/browser.js"
+ ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1752:15
+ ❯ node_modules/esbuild/lib/main.js:1211:25
+ ❯ runOnEndCallbacks node_modules/esbuild/lib/main.js:1592:45
+ ❯ buildResponseToResult node_modules/esbuild/lib/main.js:1209:7
+ ❯ node_modules/esbuild/lib/main.js:1236:16
+ ❯ responseCallbacks.<computed> node_modules/esbuild/lib/main.js:886:9
+ ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:941:12
+ ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:864:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯
+
+ FAIL  |unit| tests/unit/src/knowledge/matches.test.ts > test_collect_matches_when_dictionary_shared
+AssertionError: expected "vi.fn()" to be called 3 times, but got 4 times
+ ❯ tests/unit/src/knowledge/matches.test.ts:317:38
+    315|     expect.arrayContaining([...targets.values()]),
+    316|   );
+    317|   expect(vi.mocked(buildDictionary)).toHaveBeenCalledTimes(3);
+       |                                      ^
+    318| });
+    319|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_document_state_key
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:39:32
+     37| test("test_document_state_key", async () => {
+     38|   // 準備
+     39|   const { documentStateKey } = await loadDocumentState();
+       |                                ^
+     40|   // 実行
+     41|   const plain = documentStateKey({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_read_document_state
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:61:33
+     59| test("test_read_document_state", async () => {
+     60|   // 準備
+     61|   const { readDocumentState } = await loadDocumentState();
+       |                                 ^
+     62|   const storage = memoryStorage({ k: JSON.stringify(STATE) });
+     63|   // 実行・検証
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_read_document_state_when_invalid
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:70:33
+     68| test("test_read_document_state_when_invalid", async () => {
+     69|   // 準備
+     70|   const { readDocumentState } = await loadDocumentState();
+       |                                 ^
+     71|   // 実行・検証
+     72|   for (const value of ["abc", "[]", '{"sections":1}']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_read_document_state_when_storage_throws
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:83:33
+     81| test("test_read_document_state_when_storage_throws", async () => {
+     82|   // 準備
+     83|   const { readDocumentState } = await loadDocumentState();
+       |                                 ^
+     84|   const warn = vi.spyOn(console, "warn").mockImplementation(() => unde…
+     85|   const storage = memoryStorage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_write_document_state
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:97:34
+     95| test("test_write_document_state", async () => {
+     96|   // 準備
+     97|   const { writeDocumentState } = await loadDocumentState();
+       |                                  ^
+     98|   const storage = memoryStorage();
+     99|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_write_document_state_when_over_limit
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:112:34
+    110| test("test_write_document_state_when_over_limit", async () => {
+    111|   // 準備
+    112|   const { writeDocumentState } = await loadDocumentState();
+       |                                  ^
+    113|   const storage = memoryStorage();
+    114|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_write_document_state_when_storage_throws
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:128:34
+    126| test("test_write_document_state_when_storage_throws", async () => {
+    127|   // 準備
+    128|   const { writeDocumentState } = await loadDocumentState();
+       |                                  ^
+    129|   const warn = vi.spyOn(console, "warn").mockImplementation(() => unde…
+    130|   const storage = memoryStorage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_create_document_states
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:144:36
+    142| test("test_create_document_states", async () => {
+    143|   // 準備
+    144|   const { createDocumentStates } = await loadDocumentState();
+       |                                    ^
+    145|   const onChange = vi.fn();
+    146|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_create_document_states_when_flushed
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:167:36
+    165| test("test_create_document_states_when_flushed", async () => {
+    166|   // 準備
+    167|   const { createDocumentStates } = await loadDocumentState();
+       |                                    ^
+    168|   const onChange = vi.fn();
+    169|   const states = createDocumentStates({ stored: undefined, onChange });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/22]⎯
+
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_document_state_of
+Error: Cannot find module '/src/shared/document-state.logic.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-elements-media-table-panels-render-state-pr-docs/tests/unit/src/shared/document-state.logic.test.ts
+ ❯ tests/unit/src/shared/document-state.logic.test.ts:182:53
+    180| test("test_document_state_of", async () => {
+    181|   // 準備
+    182|   const { createDocumentStates, documentStateOf } = await loadDocument…
+       |                                                     ^
+    183|   const states = createDocumentStates({
+    184|     stored: undefined,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/interact.browser.test.ts > test_attach_interactions_when_document_states
+AssertionError: expected 'A' to be 'B' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/interact.browser.test.ts/test_attach_interactions_when_document_states.png
+
+Expected: [32m"B"[39m
+Received: [31m"A"[39m
+
+ ❯ tests/unit/src/interact.browser.test.ts:476:5
+    474|   expect(
+    475|     root.querySelector('[role="tab"][aria-selected="true"]')?.textCont…
+    476|   ).toBe("B");
+       |     ^
+    477|   expect(
+    478|     [...root.querySelectorAll("tbody tr")].map(
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=677703a3:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts > test_mount_when_document_key
+AssertionError: expected true to be false // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mount.browser.test.ts/test_mount_when_document_key.png
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+ ❯ tests/unit/src/mount.browser.test.ts:1999:56
+    1997|   });
+    1998|   // 検証
+    1999|   expect(sectionBody(el, "概要").hasAttribute("hidden")).toBe(false);
+       |                                                        ^
+    2000|   expect(
+    2001|     el.querySelector<HTMLDetailsElement>("details.mdmark-collapsible")…
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=677703a3:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts > test_mount_when_document_key_storage_unavailable
+AssertionError: expected "Mock" to be called at least once
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mount.browser.test.ts/test_mount_when_document_key_storage_unavailable.png
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=677703a3:2701:51
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=677703a3:2435:14
+ ❯ tests/unit/src/mount.browser.test.ts:2054:16
+    2052|   // 検証
+    2053|   expect(el.querySelector("h2")?.textContent).toContain("概要");
+    2054|   expect(warn).toHaveBeenCalled();
+       |                ^
+    2055| });
+    2056|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=677703a3:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts > test_attach_media_resize_when_restored_before_layout
+AssertionError: expected '0px' not to be '0px' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/media-resize.interact.browser.test.ts/test_attach_media_resize_when_restored_before_layout.png
+
+ ❯ tests/unit/src/media/media-resize.interact.browser.test.ts:247:39
+    245|   detachers.push(waiting.detach);
+    246|   // 検証
+    247|   expect(widthOf(waiting.figure)).not.toBe("0px");
+       |                                       ^
+    248|   expect(waiting.figure.hasAttribute("data-media-resized")).toBe(false…
+    249|   // 実行: 親の幅を付ける
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=677703a3:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_sort_filter_states
+AssertionError: expected null to be 'descending' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_sort_filter_states.png
+
+[32m- Expected:[39m
+"descending"
+
+[31m+ Received:[39m
+null
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3849:75
+    3847|   detachers.push(attachTables(same, { sortFilterStates }));
+    3848|   // 検証
+    3849|   expect(same.querySelectorAll("thead th")[2]?.getAttribute("aria-sort…
+       |                                                                           ^
+    3850|     "descending",
+    3851|   );
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=677703a3:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_capture_table_state_when_markdown_table
+AssertionError: expected undefined to deeply equal { key: '値', direction: 'descending' }
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_capture_table_state_when_markdown_table.png
+
+[32m- Expected:[39m
+{
+  "direction": "descending",
+  "key": "値",
+}
+
+[31m+ Received:[39m
+undefined
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:3908:22
+    3906|   const state = captureTableState(wrapper);
+    3907|   // 検証
+    3908|   expect(state.sort).toEqual({ key: "値", direction: "descending" });
+       |                      ^
+    3909| });
+    3910|
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=677703a3:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/22]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/tabs/tabs.interact.browser.test.ts > test_attach_tabs_when_states
+AssertionError: expected 'macOS' to be 'Windows' // Object.is equality
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/tabs.interact.browser.test.ts/test_attach_tabs_when_states.png
+
+Expected: [32m"Windows"[39m
+Received: [31m"macOS"[39m
+
+ ❯ tests/unit/src/tabs/tabs.interact.browser.test.ts:832:34
+    830|   detachers.push(attachTabs(same, { states }));
+    831|   // 検証
+    832|   expect(selectedTitle(same, 0)).toBe("Windows");
+       |                                  ^
+    833|   expect([...states.keys()]).toEqual(["tabs||0"]);
+    834|   // 実行: タブ名を変えた HTML に同じ記録で付ける
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=677703a3:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/22]⎯
+
+
+ Test Files  10 failed | 341 passed (351)
+      Tests  21 failed | 3116 passed | 2 skipped (3139)
+   Start at  01:45:07
+   Duration  52.38s (worker 84%, tests 9%, import 5%, transform 2%)
+
+exit=1

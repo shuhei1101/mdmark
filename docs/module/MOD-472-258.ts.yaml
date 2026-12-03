@@ -111,6 +111,9 @@ functions:
 
       辞書の `avoided` が空でない文書は、`words` に `avoided` の単語を加えた辞書で地の文と（`html` がオンなら）埋め込んだ HTML をもう 1 度照合し、`avoided` の単語の一致だけを、`avoided` の用語の `id` で参照した参照先と位置つきで `avoided` に入れる（`byDocument`・`targets` には入れない）。
 
+      文書の用語集の表に用語が無く、索引の `aliases` を持たない文書は、文書のマーカーを重ねた `glossary`・`backlinks` のオン・オフの組ごとに、`docId` を指定せず `ownGlossary` を空にした辞書を 1 つ作って共有する（辞書の中身は文書ごとに作ったときと同じ）。それ以外の文書は文書ごとに作る。
+
+
       `collectReferences` を呼ばず、本文を 2 回解析しない。
 
       一致の `text` は、一致した単語を辞書の `written` で参照した索引・用語集の表に記載した表記'
@@ -222,6 +225,12 @@ functions:
         condition: '索引の `api` が `id`・`path` だけで、`frontmatter` の `api.md` が `{ title: "公開関数の一覧", aliases: ["公開関数"] }`、`arch` の本文に `公開関数`'
         mock: なし
         expected: '`targets` の `api` の `title` が `公開関数の一覧` で、`byDocument.arch` に `公開関数` の一致がある'
+      - name: test_collect_matches_when_dictionary_shared
+        case: 正常
+        summary: 用語集の表と別名を持たない文書が辞書を共有しても、文書ごとに作ったときと同じ一致を返却する
+        condition: '別名を持たない文書 3 つ（1 つは `<!-- features: {"backlinks": false} -->`）と、別名 `公開関数` を持つ文書 `api`、用語 2 つの索引で、全ての本文に用語・別名を記載する'
+        mock: '`buildDictionary` を呼んだ回数を数える（`vi.mock` で元の関数を包む）'
+        expected: '`byDocument`・`targets` が文書を 1 つずつ照合した結果と等しく、`buildDictionary` が 3 回（共有の 2 組と `api`）'
     refs:
       - IF-472-36#
   - name: embeddedHtmlMatches

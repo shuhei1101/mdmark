@@ -2,7 +2,7 @@ import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
 import { iconSvg } from "../shared/icons.part.ts";
-import type { PartStates } from "../shared/part-states.interact.ts";
+import { type PartStates, partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
 import {
@@ -2207,6 +2207,8 @@ export function attachTables(
     followHash?: boolean | undefined;
     /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */
     onStateChange?: (() => void) | undefined;
+    /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
+    sortFilterStates?: TableSortFilterStates | undefined;
   } = {},
 ): () => void {
   const {
@@ -2231,6 +2233,8 @@ export function attachTables(
     if (counted) {
       columnsIndex += 1;
     }
+    // 列のキーは見出しのボタンを配置した後に読み込むため、記録は付けた後に作る
+    let record: ReturnType<typeof sortFilterRecord>;
     detachers.push(
       attachTable(wrapper, table, {
         notifyColumns: counted
@@ -2241,10 +2245,18 @@ export function attachTables(
         longColumnMin,
         partStates,
         followHash: followHash !== false,
-        onStateChange: options.onStateChange,
+        onStateChange: () => {
+          options.onStateChange?.();
+          record?.write();
+        },
         narrowTarget: narrowTargetOf(options.narrowTarget, root),
       }),
     );
+    record = restoredSortFilterRecord({
+      root,
+      wrapper,
+      states: options.sortFilterStates,
+    });
   }
   return () => {
     for (const detach of detachers) {
@@ -2274,9 +2286,68 @@ const keyedHeads = (wrapper: HTMLElement): HTMLTableCellElement[] => [
   ...wrapper.querySelectorAll<HTMLTableCellElement>("thead tr:last-child th"),
 ];
 
-/** 見出しのセルの列のキー */
+/** 見出しのセルの列のキー（`data-column-key` が無ければ、前後の空白を除いた見出しの列名） */
 const keyOf = (head: HTMLTableCellElement | undefined): string =>
-  head?.dataset.columnKey ?? "";
+  head?.dataset.columnKey ??
+  head?.querySelector(".mdmark-sort, .mdmark-th-label")?.textContent?.trim() ??
+  "";
+
+/** 読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する記録 */
+export type TableSortFilterStates = Map<
+  string,
+  {
+    /** 並べ替えた列と向き */
+    sort: TableState["sort"];
+    /** 適用している絞り込み */
+    filters: TableState["filters"];
+    /** 記録したときの元の列の順の列のキーの配列の `JSON.stringify` */
+    marker: string;
+  }
+>;
+
+/** 表 1 つの並べ替えと絞り込みを記録から戻す関数と記録する関数。記録が無いか、列のキーが重なる表は `undefined` */
+const sortFilterRecord = (options: {
+  root: HTMLElement;
+  wrapper: HTMLElement;
+  states: TableSortFilterStates | undefined;
+}): { restore: () => void; write: () => void } | undefined => {
+  const { root, wrapper, states } = options;
+  if (states === undefined || !wrapper.matches("div.mdmark-table")) {
+    return undefined;
+  }
+  const keys = keysByOriginal(wrapper);
+  const named = keys.filter(Boolean);
+  if (new Set(named).size !== named.length) {
+    return undefined;
+  }
+  const key = partKey({ root, part: wrapper, kind: "table" });
+  const marker = JSON.stringify(keys);
+  return {
+    restore: () => {
+      const recorded = states.get(key);
+      if (recorded?.marker === marker) {
+        restoreTableState(wrapper, {
+          ...captureTableState(wrapper),
+          sort: recorded.sort,
+          filters: recorded.filters,
+        });
+      }
+    },
+    write: () => {
+      const { sort, filters } = captureTableState(wrapper);
+      states.set(key, { sort, filters, marker });
+    },
+  };
+};
+
+/** 表 1 つの並べ替えと絞り込みの記録を作り、記録から戻して返却する */
+const restoredSortFilterRecord = (
+  options: Parameters<typeof sortFilterRecord>[0],
+): ReturnType<typeof sortFilterRecord> => {
+  const record = sortFilterRecord(options);
+  record?.restore();
+  return record;
+};
 
 /** 記載した順の列の位置ごとの列のキー（テーブル設定のパネルがあれば、その並びから引く） */
 const keysByOriginal = (wrapper: HTMLElement): string[] => {
@@ -2358,7 +2429,7 @@ const sortStateOf = (heads: HTMLTableCellElement[]): TableState["sort"] => {
 
 /** `attachTables` を付けた表から、並べ替え・絞り込み・列の表示と順・列の幅・ピン止めを記録する */
 export function captureTableState(wrapper: HTMLElement): TableState {
-  const heads = keyedHeads(wrapper).filter((head) => head.dataset.columnKey);
+  const heads = keyedHeads(wrapper).filter((head) => keyOf(head) !== "");
   const original = keysByOriginal(wrapper);
   const filters = [
     ...wrapper.querySelectorAll<HTMLElement>(

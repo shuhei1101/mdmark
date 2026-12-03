@@ -510,3 +510,93 @@ test("test_normal_when_aliases", async () => {
   expect(JSON.stringify(matches)).not.toContain("dev-server");
   expect({ index, documents, aliases }).toEqual(before);
 });
+
+/** 多くの文書と用語の一致を求める時間の上限（ミリ秒） */
+const MANY_DOCUMENTS_MATCH_MS = 150;
+
+/** 一致を求める時間を測る回数 */
+const MEASURE_ROUNDS = 5;
+
+/** 1 つの単語の文書と用語の数 */
+const WORD_COUNT = 676;
+
+/** 単語の頭に並べるかなと漢字 */
+const WORD_CHARS = "かきくけこさしすせそたちつてと漢字表現文書資料用語索引";
+
+/** 表 16 個・本文のセル 480 個の Markdown（6 列 5 行の表を 16 個並べる） */
+function tableHeavyMarkdown(): string {
+  const table = (index: number): string =>
+    [
+      `## 表 ${index + 1}`,
+      "",
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| No | 状態 | 更新日 | 名前 | 手順 | 説明 |",
+      "| --- | --- | --- | --- | --- | --- |",
+      ...[1, 2, 3, 4, 5].map(
+        (no) =>
+          `| ${index * 10 + no} | \`badge:対応中\` | 2026-11-0${no} | ${"あ".repeat(6)} | ${"あ".repeat(10)} run-step-${no}<br>${"あ".repeat(8)} npm test | ${"あ".repeat(120)} |`,
+      ),
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n");
+  return Array.from({ length: 16 }, (_, index) => table(index)).join("\n");
+}
+
+/** `no` 番目の単語（5〜20 文字のかなと漢字の後ろに 3 桁の連番） */
+function word(no: number): string {
+  const length = 5 + (no % 16);
+  const head = Array.from(
+    { length },
+    (_, at) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
+  ).join("");
+  return `${head}${String(no).padStart(3, "0")}`;
+}
+
+// 本文の文書 1 件と、1 つの単語だけを本文に持つ文書・用語を 676 件ずつ指定しても、上限の時間の中で一致を返却する（正常系（多くの文書と用語の一致を求める））
+test("test_normal_when_many_documents_and_terms", async () => {
+  // 準備
+  const { collectMatches } = await loadBuilt();
+  const numbers = Array.from({ length: WORD_COUNT }, (_, at) => at + 1);
+  const index: MdmarkIndex = {
+    schema: 2,
+    docs: [
+      { id: "self", path: "self.md", title: "表の多い文書" },
+      ...numbers.map((no) => ({
+        id: `w${no}`,
+        path: `w${no}.md`,
+        title: word(no),
+      })),
+    ],
+    terms: numbers.map((no) => ({
+      id: `W-${no}`,
+      term: word(no),
+      meaning: word(no),
+    })),
+  };
+  const documents: Record<string, string> = {
+    "self.md": tableHeavyMarkdown(),
+    ...Object.fromEntries(numbers.map((no) => [`w${no}.md`, word(no)])),
+  };
+  // 実行: 初回の呼び出しを除き、並列に動くほかのテストの負荷で延びた分を除くため、測った時間の最小を取る
+  const matches = collectMatches({ index, documents });
+  const elapsed: number[] = [];
+  for (let round = 0; round < MEASURE_ROUNDS; round += 1) {
+    const start = performance.now();
+    collectMatches({ index, documents });
+    elapsed.push(performance.now() - start);
+  }
+  // 検証
+  expect(Math.min(...elapsed)).toBeLessThanOrEqual(MANY_DOCUMENTS_MATCH_MS);
+  for (const no of numbers) {
+    expect(matches.byDocument[`w${no}`]).toContainEqual(
+      expect.objectContaining({
+        id: `W-${no}`,
+        line: 1,
+        start: 0,
+        end: word(no).length,
+      }),
+    );
+  }
+});

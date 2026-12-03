@@ -288,12 +288,23 @@ export function wordStarts(text: string): number[] {
   return [...text.matchAll(FALLBACK_WORD)].map((match) => match.index);
 }
 
-/** 文字列の中で、元の文字列を単語の区切りごとに NFKC と英字の小文字化をかけてつなぎ、始まりと終わりが区切りに一致する辞書の単語（`normalizeWord` で正規化した単語）の位置を、元の文字列の位置で、重ならないよう長い単語を先に、頭から順に返却する。`word` は `words` に指定したままの単語で、正規化した後に同じになる単語は `words` で先の単語 */
-export function findWords(
-  text: string,
-  words: string[],
-): Array<{ start: number; end: number; word: string }> {
-  // 正規化した単語から、指定したままの単語を参照する（同じ単語は先の単語）
+/** `findWords` に指定した単語の配列ごとの、照合に使用する表 */
+type WordTable = {
+  /** 正規化した単語から、指定したままの単語を参照する表（同じ単語は先の単語） */
+  passed: Map<string, string>;
+  /** 正規化した単語を、先頭の文字ごとに長い順に並べた表 */
+  byHead: Map<string, string[]>;
+};
+
+/** 単語の配列から作った照合の表（同じ配列で呼ぶたびに作り直さない） */
+const wordTables = new WeakMap<string[], WordTable>();
+
+/** 単語の配列の照合の表を、記録から参照するか作って記録する */
+function wordTableOf(words: string[]): WordTable {
+  const cached = wordTables.get(words);
+  if (cached) {
+    return cached;
+  }
   const passed = new Map<string, string>();
   for (const word of words) {
     const key = normalizeWord(word);
@@ -301,7 +312,22 @@ export function findWords(
       passed.set(key, word);
     }
   }
-  const longestFirst = [...passed.keys()].sort((a, b) => b.length - a.length);
+  const byHead = new Map<string, string[]>();
+  for (const key of [...passed.keys()].sort((a, b) => b.length - a.length)) {
+    const head = key[0] as string;
+    byHead.set(head, [...(byHead.get(head) ?? []), key]);
+  }
+  const table = { passed, byHead };
+  wordTables.set(words, table);
+  return table;
+}
+
+/** 文字列の中で、元の文字列を単語の区切りごとに NFKC と英字の小文字化をかけてつなぎ、始まりと終わりが区切りに一致する辞書の単語（`normalizeWord` で正規化した単語）の位置を、元の文字列の位置で、重ならないよう長い単語を先に、頭から順に返却する。`word` は `words` に指定したままの単語で、正規化した後に同じになる単語は `words` で先の単語 */
+export function findWords(
+  text: string,
+  words: string[],
+): Array<{ start: number; end: number; word: string }> {
+  const { passed, byHead } = wordTableOf(words);
   const starts = wordStarts(text);
   // 区切りごとに正規化するため、NFKC で長さが変わる文字があっても、正規化した文字の境目は元の区切りに一致する
   const folded = starts.map((start, position) =>
@@ -327,11 +353,14 @@ export function findWords(
       return;
     }
     const from = heads[position] as number;
-    const key = longestFirst.find(
-      (candidate) =>
-        normalized.startsWith(candidate, from) &&
-        originals.has(from + candidate.length),
-    );
+    // その位置の文字で始まる単語だけを長い順に比べる
+    const key = byHead
+      .get(normalized[from] ?? "")
+      ?.find(
+        (candidate) =>
+          normalized.startsWith(candidate, from) &&
+          originals.has(from + candidate.length),
+      );
     if (key !== undefined) {
       const end = originals.get(from + key.length) as number;
       found.push({ start, end, word: passed.get(key) as string });

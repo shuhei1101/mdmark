@@ -82,9 +82,13 @@ export const attachMediaResize = (options: {
     figure.setAttribute(RESIZED_ATTRIBUTE, "");
   };
 
-  /** 幅を範囲に収めて当て、保つ */
+  /** 幅を範囲に収めて当て、保つ。本文の幅がまだ無ければ変えない */
   const setWidth = (width: number): void => {
-    const next = clampMediaWidth({ width, maxWidth: maxWidth() });
+    const limit = maxWidth();
+    if (limit === 0) {
+      return;
+    }
+    const next = clampMediaWidth({ width, maxWidth: limit });
     applyWidth(next);
     writeStoredSize(storage, key, next);
   };
@@ -190,16 +194,32 @@ export const attachMediaResize = (options: {
   // ダブルクリック: 開いた直後の大きさに戻す
   handle.addEventListener("dblclick", reset, { signal });
 
-  // 保った幅は、操作で変えるときと同じく範囲に収めて適用する
+  // 保った幅は、操作で変えるときと同じく範囲に収めて適用する。本文の幅がまだ無ければ、幅が付くまで待つ
   const kept = readStoredSize(storage, key);
-  const restored =
-    kept === null
-      ? null
-      : clampMediaWidth({ width: kept, maxWidth: maxWidth() });
-  if (restored !== null) {
+  let observer: ResizeObserver | undefined;
+  let restored: number | null = null;
+  if (kept !== null && maxWidth() > 0) {
+    restored = clampMediaWidth({ width: kept, maxWidth: maxWidth() });
     applyWidth(restored);
+  } else if (kept !== null) {
+    const target = figure.parentElement ?? figure;
+    observer = new ResizeObserver(() => {
+      const limit = maxWidth();
+      if (target.getBoundingClientRect().width > 0 && limit > 0) {
+        observer?.disconnect();
+        observer = undefined;
+        applyWidth(clampMediaWidth({ width: kept, maxWidth: limit }));
+      }
+    });
+    observer.observe(target);
   }
-  return { restored, detach: () => controller.abort() };
+  return {
+    restored,
+    detach: () => {
+      observer?.disconnect();
+      controller.abort();
+    },
+  };
 };
 
 /** `root` の中の再生バーを持つ動画ごとに、入れ物とリサイズハンドルを配置して操作を付け、配置した要素と操作を削除する関数を返却する */

@@ -1,10 +1,19 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { DEFAULT_FEATURES } from "../../../../src/config.ts";
 import type { MdmarkAlias } from "../../../../src/knowledge/aliases.ts";
 import { buildDictionary } from "../../../../src/knowledge/dictionary.ts";
 import type { MdmarkIndex } from "../../../../src/knowledge/index-shape.ts";
 import { parseDocument } from "../../../../src/knowledge/references.ts";
 import { glossaryDocument } from "../../helpers/index-fixtures.ts";
+
+// 辞書を作った回数を数えるため、元の関数を包む
+vi.mock("../../../../src/knowledge/dictionary.ts", async (importOriginal) => {
+  const original =
+    await importOriginal<
+      typeof import("../../../../src/knowledge/dictionary.ts")
+    >();
+  return { ...original, buildDictionary: vi.fn(original.buildDictionary) };
+});
 
 /** 本文の取り出しの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMatches = () => import("../../../../src/knowledge/matches.ts");
@@ -255,6 +264,57 @@ test("test_collect_matches", async () => {
   });
   expect(index).toEqual(indexBefore);
   expect(documents).toEqual(documentsBefore);
+});
+
+// 用語集の表と別名を持たない文書が辞書を共有しても、文書ごとに作ったときと同じ一致を返却する（正常系）
+test("test_collect_matches_when_dictionary_shared", async () => {
+  // 準備
+  const { collectMatches } = await loadMatches();
+  const index: MdmarkIndex = {
+    schema: 2,
+    docs: [
+      { id: "a", path: "a.md", title: "A" },
+      { id: "b", path: "b.md", title: "B" },
+      { id: "c", path: "c.md", title: "C" },
+      { id: "api", path: "api.md", title: "API", aliases: ["公開関数"] },
+    ],
+    terms: [
+      {
+        id: "ws",
+        term: "ワークスペース",
+        aliases: ["WS"],
+        meaning: "記録の置き場",
+      },
+      { id: "mk", term: "マーカー", meaning: "HTML コメントの指定" },
+    ],
+  };
+  const documents = {
+    "a.md": "# A\n\nワークスペースで公開関数を呼ぶ。",
+    "b.md": "# B\n\nWS にマーカーを書く。",
+    "c.md":
+      '<!-- features: {"backlinks": false} -->\n\n# C\n\nマーカーと公開関数と WS。',
+    "api.md": "# API\n\nワークスペースのマーカー。",
+  };
+  // 文書を 1 つずつ照合した結果をまとめる
+  const byDocument: Record<string, unknown> = {};
+  const targets = new Map<string, unknown>();
+  for (const [path, body] of Object.entries(documents)) {
+    const one = collectMatches({ index, documents: { [path]: body } });
+    Object.assign(byDocument, one.byDocument);
+    for (const target of one.targets) {
+      targets.set(`${target.kind}:${target.id}`, target);
+    }
+  }
+  vi.mocked(buildDictionary).mockClear();
+  // 実行
+  const matches = collectMatches({ index, documents });
+  // 検証
+  expect(matches.byDocument).toEqual(byDocument);
+  expect(matches.targets).toHaveLength(targets.size);
+  expect(matches.targets).toEqual(
+    expect.arrayContaining([...targets.values()]),
+  );
+  expect(vi.mocked(buildDictionary)).toHaveBeenCalledTimes(3);
 });
 
 // 全角と半角・英字の大文字と小文字だけが違う単語の一致を、本文の位置と記載した表記の text で返却する（正常系）

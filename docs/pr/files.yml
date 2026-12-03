@@ -1,0 +1,5036 @@
+files:
+- path: 12/README.md
+  name: 'PR #12 目次と概要'
+  description: 'PR #12「プロジェクトを立ち上げる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 12/ライブラリ本体.md
+  name: 'PR #12 ライブラリ本体の計画書'
+  description: 'PR #12「プロジェクトを立ち上げる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 12/確認ログ.md
+  name: 'PR #12 確認ログ'
+  description: 'PR #12「プロジェクトを立ち上げる」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 12/要件.md
+  name: 'PR #12 要件と変更箇所の由来'
+  description: 'PR #12「プロジェクトを立ち上げる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 16/README.md
+  name: 'PR #16 目次と概要'
+  description: 'PR #16「Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 16/ライブラリ本体.md
+  name: 'PR #16 ライブラリ本体の計画書'
+  description: 'PR #16「Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 16/確認ログ.md
+  name: 'PR #16 確認ログ'
+  description: 'PR #16「Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 16/要件.md
+  name: 'PR #16 要件と変更箇所の由来'
+  description: 'PR #16「Markdown をブラウザで描く土台（mount・render・テーマ・機能のオン・オフ）を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 18/README.md
+  name: 'PR #18 目次と概要'
+  description: 'PR #18「release/v0.1.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 19/README.md
+  name: 'PR #19 目次と概要'
+  description: 'PR #19「HTML コメントの印で表・注意書き・タブなどの表示を付ける拡張記法を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 19/ライブラリ本体.md
+  name: 'PR #19 ライブラリ本体の計画書'
+  description: 'PR #19「HTML コメントの印で表・注意書き・タブなどの表示を付ける拡張記法を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 19/確認ログ.md
+  name: 'PR #19 確認ログ'
+  description: 'PR #19「HTML コメントの印で表・注意書き・タブなどの表示を付ける拡張記法を作る」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 19/要件.md
+  name: 'PR #19 要件と変更箇所の由来'
+  description: 'PR #19「HTML コメントの印で表・注意書き・タブなどの表示を付ける拡張記法を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 26/README.md
+  name: 'PR #26 目次と概要'
+  description: 'PR #26「release/v0.2.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 27/README.md
+  name: 'PR #27 目次と概要'
+  description: 'PR #27「文書の索引・用語のツールチップ・被参照を表示する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 27/ライブラリ本体.md
+  name: 'PR #27 ライブラリ本体の計画書'
+  description: 'PR #27「文書の索引・用語のツールチップ・被参照を表示する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 27/確認ログ.md
+  name: 'PR #27 確認ログ'
+  description: 'PR #27「文書の索引・用語のツールチップ・被参照を表示する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 27/要件.md
+  name: 'PR #27 要件と変更箇所の由来'
+  description: 'PR #27「文書の索引・用語のツールチップ・被参照を表示する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 31/README.md
+  name: 'PR #31 目次と概要'
+  description: 'PR #31「release/v0.3.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 32/README.md
+  name: 'PR #32 目次と概要'
+  description: 'PR #32「サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 32/ライブラリ本体.md
+  name: 'PR #32 ライブラリ本体の計画書'
+  description: 'PR #32「サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 32/確認ログ.md
+  name: 'PR #32 確認ログ'
+  description: 'PR #32「サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 32/要件.md
+  name: 'PR #32 要件と変更箇所の由来'
+  description: 'PR #32「サーバー無しで Markdown を 1 枚で完結する HTML に書き出し、複数の文書を 1 枚にまとめる CLI を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 37/README.md
+  name: 'PR #37 目次と概要'
+  description: 'PR #37「E2E『文書を描く』の test_normal_when_index で本文の段落だけを検証する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 37/ライブラリ本体.md
+  name: 'PR #37 ライブラリ本体の計画書'
+  description: 'PR #37「E2E『文書を描く』の test_normal_when_index で本文の段落だけを検証する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 37/要件.md
+  name: 'PR #37 要件と変更箇所の由来'
+  description: 'PR #37「E2E『文書を描く』の test_normal_when_index で本文の段落だけを検証する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 38/README.md
+  name: 'PR #38 目次と概要'
+  description: 'PR #38「E2E『用語の意味をツールチップで見る』の test_normal_when_keyboard で見出しのボタンとアンカーを越えて用語へフォーカスを届かせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 38/ライブラリ本体.md
+  name: 'PR #38 ライブラリ本体の計画書'
+  description: 'PR #38「E2E『用語の意味をツールチップで見る』の test_normal_when_keyboard で見出しのボタンとアンカーを越えて用語へフォーカスを届かせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 38/要件.md
+  name: 'PR #38 要件と変更箇所の由来'
+  description: 'PR #38「E2E『用語の意味をツールチップで見る』の test_normal_when_keyboard で見出しのボタンとアンカーを越えて用語へフォーカスを届かせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 39/README.md
+  name: 'PR #39 目次と概要'
+  description: 'PR #39「版を上げるときに移行の手順を当てる mdmark upgrade を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 39/ライブラリ本体.md
+  name: 'PR #39 ライブラリ本体の計画書'
+  description: 'PR #39「版を上げるときに移行の手順を当てる mdmark upgrade を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 39/要件.md
+  name: 'PR #39 要件と変更箇所の由来'
+  description: 'PR #39「版を上げるときに移行の手順を当てる mdmark upgrade を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 41/README.md
+  name: 'PR #41 目次と概要'
+  description: 'PR #41「release/v0.4.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 42/README.md
+  name: 'PR #42 目次と概要'
+  description: 'PR #42「図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読む作り方の手順書・図の見た目の決まりを持たせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 42/ライブラリ本体.md
+  name: 'PR #42 ライブラリ本体の計画書'
+  description: 'PR #42「図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読む作り方の手順書・図の見た目の決まりを持たせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 42/確認ログ.md
+  name: 'PR #42 確認ログ'
+  description: 'PR #42「図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読む作り方の手順書・図の見た目の決まりを持たせる」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 42/要件.md
+  name: 'PR #42 要件と変更箇所の由来'
+  description: 'PR #42「図・部品の基盤を TypeScript で点検して配り、ワークスペース固有の定義・AI が読む作り方の手順書・図の見た目の決まりを持たせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 44/README.md
+  name: 'PR #44 目次と概要'
+  description: 'PR #44「release/v0.5.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 45/README.md
+  name: 'PR #45 目次と概要'
+  description: 'PR #45「コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 45/ライブラリ本体.md
+  name: 'PR #45 ライブラリ本体の計画書'
+  description: 'PR #45「コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 45/確認ログ.md
+  name: 'PR #45 確認ログ'
+  description: 'PR #45「コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 45/要件.md
+  name: 'PR #45 要件と変更箇所の由来'
+  description: 'PR #45「コードブロックの HTML を表示し、図・チャートの部品とヒントを持たせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 48/README.md
+  name: 'PR #48 目次と概要'
+  description: 'PR #48「release/v0.6.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 49/README.md
+  name: 'PR #49 目次と概要'
+  description: 'PR #49「文書の変更を行と文字で色分けする差分表示を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 49/ライブラリ本体.md
+  name: 'PR #49 ライブラリ本体の計画書'
+  description: 'PR #49「文書の変更を行と文字で色分けする差分表示を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 49/確認ログ.md
+  name: 'PR #49 確認ログ'
+  description: 'PR #49「文書の変更を行と文字で色分けする差分表示を作る」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 49/要件.md
+  name: 'PR #49 要件と変更箇所の由来'
+  description: 'PR #49「文書の変更を行と文字で色分けする差分表示を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 52/README.md
+  name: 'PR #52 目次と概要'
+  description: 'PR #52「E2E『チャートを描く』の test_error_when_definition_invalid で書き方の警告の外の段落だけを検証する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 52/ライブラリ本体.md
+  name: 'PR #52 ライブラリ本体の計画書'
+  description: 'PR #52「E2E『チャートを描く』の test_error_when_definition_invalid で書き方の警告の外の段落だけを検証する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 52/要件.md
+  name: 'PR #52 要件と変更箇所の由来'
+  description: 'PR #52「E2E『チャートを描く』の test_error_when_definition_invalid で書き方の警告の外の段落だけを検証する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 53/README.md
+  name: 'PR #53 目次と概要'
+  description: 'PR #53「配布物の読み込み時に Intl.Segmenter を作らず、Firefox 98〜124 でも mdmark を動かす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 53/ライブラリ本体.md
+  name: 'PR #53 ライブラリ本体の計画書'
+  description: 'PR #53「配布物の読み込み時に Intl.Segmenter を作らず、Firefox 98〜124 でも mdmark を動かす」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 53/要件.md
+  name: 'PR #53 要件と変更箇所の由来'
+  description: 'PR #53「配布物の読み込み時に Intl.Segmenter を作らず、Firefox 98〜124 でも mdmark を動かす」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 55/README.md
+  name: 'PR #55 目次と概要'
+  description: 'PR #55「ビュー・検索・コメントの部品を文書と使う側の JavaScript・TypeScript から使えるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 55/ライブラリ本体.md
+  name: 'PR #55 ライブラリ本体の計画書'
+  description: 'PR #55「ビュー・検索・コメントの部品を文書と使う側の JavaScript・TypeScript から使えるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 55/確認ログ.md
+  name: 'PR #55 確認ログ'
+  description: 'PR #55「ビュー・検索・コメントの部品を文書と使う側の JavaScript・TypeScript から使えるようにする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 55/要件.md
+  name: 'PR #55 要件と変更箇所の由来'
+  description: 'PR #55「ビュー・検索・コメントの部品を文書と使う側の JavaScript・TypeScript から使えるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 57/README.md
+  name: 'PR #57 目次と概要'
+  description: 'PR #57「拡張記法の表に件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクを追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 57/ライブラリ本体.md
+  name: 'PR #57 ライブラリ本体の計画書'
+  description: 'PR #57「拡張記法の表に件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクを追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 57/確認ログ.md
+  name: 'PR #57 確認ログ'
+  description: 'PR #57「拡張記法の表に件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクを追加する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 57/要件.md
+  name: 'PR #57 要件と変更箇所の由来'
+  description: 'PR #57「拡張記法の表に件数の表示・列の表示の切り替え・集計の行・表のコピー・行へのリンクを追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 58/README.md
+  name: 'PR #58 目次と概要'
+  description: 'PR #58「拡張記法のタブで同じ組のタブの選択を揃え、選んだタブを覚える」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 58/ライブラリ本体.md
+  name: 'PR #58 ライブラリ本体の計画書'
+  description: 'PR #58「拡張記法のタブで同じ組のタブの選択を揃え、選んだタブを覚える」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 58/確認ログ.md
+  name: 'PR #58 確認ログ'
+  description: 'PR #58「拡張記法のタブで同じ組のタブの選択を揃え、選んだタブを覚える」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 58/要件.md
+  name: 'PR #58 要件と変更箇所の由来'
+  description: 'PR #58「拡張記法のタブで同じ組のタブの選択を揃え、選んだタブを覚える」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 61/README.md
+  name: 'PR #61 目次と概要'
+  description: 'PR #61「索引の用語にやめた言い方（avoid）を書けるようにし、本文に出たら点検で知らせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 61/ライブラリ本体.md
+  name: 'PR #61 ライブラリ本体の計画書'
+  description: 'PR #61「索引の用語にやめた言い方（avoid）を書けるようにし、本文に出たら点検で知らせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 61/要件.md
+  name: 'PR #61 要件と変更箇所の由来'
+  description: 'PR #61「索引の用語にやめた言い方（avoid）を書けるようにし、本文に出たら点検で知らせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 64/README.md
+  name: 'PR #64 目次と概要'
+  description: 'PR #64「mdmark check で文書の本文にある知らない印を知らせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 64/ライブラリ本体.md
+  name: 'PR #64 ライブラリ本体の計画書'
+  description: 'PR #64「mdmark check で文書の本文にある知らない印を知らせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 64/確認ログ.md
+  name: 'PR #64 確認ログ'
+  description: 'PR #64「mdmark check で文書の本文にある知らない印を知らせる」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 64/要件.md
+  name: 'PR #64 要件と変更箇所の由来'
+  description: 'PR #64「mdmark check で文書の本文にある知らない印を知らせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 65/README.md
+  name: 'PR #65 目次と概要'
+  description: 'PR #65「拡張記法でコードブロックの題・行番号・行の強調とコードの行の印を書けるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 65/ライブラリ本体.md
+  name: 'PR #65 ライブラリ本体の計画書'
+  description: 'PR #65「拡張記法でコードブロックの題・行番号・行の強調とコードの行の印を書けるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 65/確認ログ.md
+  name: 'PR #65 確認ログ'
+  description: 'PR #65「拡張記法でコードブロックの題・行番号・行の強調とコードの行の印を書けるようにする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 65/要件.md
+  name: 'PR #65 要件と変更箇所の由来'
+  description: 'PR #65「拡張記法でコードブロックの題・行番号・行の強調とコードの行の印を書けるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/README.md
+  name: 'PR #69 目次と概要'
+  description: 'PR #69「VS Code で mdmark のプレビューを出す拡張機能を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/VSCode拡張機能.md
+  name: 'PR #69 VSCode拡張機能の計画書'
+  description: 'PR #69「VS Code で mdmark のプレビューを出す拡張機能を作る」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/ライブラリ本体.md
+  name: 'PR #69 ライブラリ本体の計画書'
+  description: 'PR #69「VS Code で mdmark のプレビューを出す拡張機能を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/確認ログ.md
+  name: 'PR #69 確認ログ'
+  description: 'PR #69「VS Code で mdmark のプレビューを出す拡張機能を作る」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 69/要件.md
+  name: 'PR #69 要件と変更箇所の由来'
+  description: 'PR #69「VS Code で mdmark のプレビューを出す拡張機能を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 71/README.md
+  name: 'PR #71 目次と概要'
+  description: 'PR #71「インターフェース定義『文書を描く』の対応ブラウザを非機能要件の Firefox 98 に合わせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 71/ライブラリ本体.md
+  name: 'PR #71 ライブラリ本体の計画書'
+  description: 'PR #71「インターフェース定義『文書を描く』の対応ブラウザを非機能要件の Firefox 98 に合わせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 71/要件.md
+  name: 'PR #71 要件と変更箇所の由来'
+  description: 'PR #71「インターフェース定義『文書を描く』の対応ブラウザを非機能要件の Firefox 98 に合わせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 72/ClaudeCodeプラグイン.md
+  name: 'PR #72 ClaudeCodeプラグインの計画書'
+  description: 'PR #72「Claude Code のプラグインと MCP で、使い方集の索引と書き出し・点検を渡す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 72/README.md
+  name: 'PR #72 目次と概要'
+  description: 'PR #72「Claude Code のプラグインと MCP で、使い方集の索引と書き出し・点検を渡す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 72/ライブラリ本体.md
+  name: 'PR #72 ライブラリ本体の計画書'
+  description: 'PR #72「Claude Code のプラグインと MCP で、使い方集の索引と書き出し・点検を渡す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 72/確認ログ.md
+  name: 'PR #72 確認ログ'
+  description: 'PR #72「Claude Code のプラグインと MCP で、使い方集の索引と書き出し・点検を渡す」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 72/要件.md
+  name: 'PR #72 要件と変更箇所の由来'
+  description: 'PR #72「Claude Code のプラグインと MCP で、使い方集の索引と書き出し・点検を渡す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 74/README.md
+  name: 'PR #74 目次と概要'
+  description: 'PR #74「本文の用語・文書の別名に一致した参照を、画面なしで取り出す公開関数を出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 74/ライブラリ本体.md
+  name: 'PR #74 ライブラリ本体の計画書'
+  description: 'PR #74「本文の用語・文書の別名に一致した参照を、画面なしで取り出す公開関数を出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 74/要件.md
+  name: 'PR #74 要件と変更箇所の由来'
+  description: 'PR #74「本文の用語・文書の別名に一致した参照を、画面なしで取り出す公開関数を出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 78/README.md
+  name: 'PR #78 目次と概要'
+  description: 'PR #78「用語集の表にやめた言い方の列を指定し、本文に出たら点検で知らせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 78/ライブラリ本体.md
+  name: 'PR #78 ライブラリ本体の計画書'
+  description: 'PR #78「用語集の表にやめた言い方の列を指定し、本文に出たら点検で知らせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 78/要件.md
+  name: 'PR #78 要件と変更箇所の由来'
+  description: 'PR #78「用語集の表にやめた言い方の列を指定し、本文に出たら点検で知らせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 79/README.md
+  name: 'PR #79 目次と概要'
+  description: 'PR #79「描いた文書の本文に出たやめた言い方に、代わりの用語を示す印とツールチップを出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 79/ライブラリ本体.md
+  name: 'PR #79 ライブラリ本体の計画書'
+  description: 'PR #79「描いた文書の本文に出たやめた言い方に、代わりの用語を示す印とツールチップを出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 79/確認ログ.md
+  name: 'PR #79 確認ログ'
+  description: 'PR #79「描いた文書の本文に出たやめた言い方に、代わりの用語を示す印とツールチップを出す」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 79/要件.md
+  name: 'PR #79 要件と変更箇所の由来'
+  description: 'PR #79「描いた文書の本文に出たやめた言い方に、代わりの用語を示す印とツールチップを出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 80/README.md
+  name: 'PR #80 目次と概要'
+  description: 'PR #80「mdmark の見た目を洗い出し、mindstella のデザイントークンに揃える」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 80/ライブラリ本体.md
+  name: 'PR #80 ライブラリ本体の計画書'
+  description: 'PR #80「mdmark の見た目を洗い出し、mindstella のデザイントークンに揃える」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 80/確認ログ.md
+  name: 'PR #80 確認ログ'
+  description: 'PR #80「mdmark の見た目を洗い出し、mindstella のデザイントークンに揃える」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 80/要件.md
+  name: 'PR #80 要件と変更箇所の由来'
+  description: 'PR #80「mdmark の見た目を洗い出し、mindstella のデザイントークンに揃える」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 83/README.md
+  name: 'PR #83 目次と概要'
+  description: 'PR #83「ツールチップを既定で語の上に出し、出す場所を設定で変えられるようにするか決める」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 83/ライブラリ本体.md
+  name: 'PR #83 ライブラリ本体の計画書'
+  description: 'PR #83「ツールチップを既定で語の上に出し、出す場所を設定で変えられるようにするか決める」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 83/確認ログ.md
+  name: 'PR #83 確認ログ'
+  description: 'PR #83「ツールチップを既定で語の上に出し、出す場所を設定で変えられるようにするか決める」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 83/要件.md
+  name: 'PR #83 要件と変更箇所の由来'
+  description: 'PR #83「ツールチップを既定で語の上に出し、出す場所を設定で変えられるようにするか決める」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 85/README.md
+  name: 'PR #85 目次と概要'
+  description: 'PR #85「release/v0.7.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 86/README.md
+  name: 'PR #86 目次と概要'
+  description: 'PR #86「対応ブラウザの下限で配布物を読み込めるかを確かめる仕組みを置く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 86/ライブラリ本体.md
+  name: 'PR #86 ライブラリ本体の計画書'
+  description: 'PR #86「対応ブラウザの下限で配布物を読み込めるかを確かめる仕組みを置く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 86/要件.md
+  name: 'PR #86 要件と変更箇所の由来'
+  description: 'PR #86「対応ブラウザの下限で配布物を読み込めるかを確かめる仕組みを置く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 94/ClaudeCodeプラグイン.md
+  name: 'PR #94 ClaudeCodeプラグインの計画書'
+  description: 'PR #94「E2E『ClaudeCodeにプラグインを入れる』と『文書をHTML文字列にする』のケースを実際の出力に合わせて直す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 94/README.md
+  name: 'PR #94 目次と概要'
+  description: 'PR #94「E2E『ClaudeCodeにプラグインを入れる』と『文書をHTML文字列にする』のケースを実際の出力に合わせて直す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 94/ライブラリ本体.md
+  name: 'PR #94 ライブラリ本体の計画書'
+  description: 'PR #94「E2E『ClaudeCodeにプラグインを入れる』と『文書をHTML文字列にする』のケースを実際の出力に合わせて直す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 94/要件.md
+  name: 'PR #94 要件と変更箇所の由来'
+  description: 'PR #94「E2E『ClaudeCodeにプラグインを入れる』と『文書をHTML文字列にする』のケースを実際の出力に合わせて直す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 95/README.md
+  name: 'PR #95 目次と概要'
+  description: 'PR #95「E2E の VS Code の取得を、ワーカーが並ぶ前に 1 回だけ行う」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 95/VSCode拡張機能.md
+  name: 'PR #95 VSCode拡張機能の計画書'
+  description: 'PR #95「E2E の VS Code の取得を、ワーカーが並ぶ前に 1 回だけ行う」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 95/要件.md
+  name: 'PR #95 要件と変更箇所の由来'
+  description: 'PR #95「E2E の VS Code の取得を、ワーカーが並ぶ前に 1 回だけ行う」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 96/README.md
+  name: 'PR #96 目次と概要'
+  description: 'PR #96「クローン直後の npm ci だけで npm run typecheck が通るようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 96/VSCode拡張機能.md
+  name: 'PR #96 VSCode拡張機能の計画書'
+  description: 'PR #96「クローン直後の npm ci だけで npm run typecheck が通るようにする」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 96/要件.md
+  name: 'PR #96 要件と変更箇所の由来'
+  description: 'PR #96「クローン直後の npm ci だけで npm run typecheck が通るようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 97/README.md
+  name: 'PR #97 目次と概要'
+  description: 'PR #97「コードブロックを言語に応じてシンタックスハイライトする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 97/ライブラリ本体.md
+  name: 'PR #97 ライブラリ本体の計画書'
+  description: 'PR #97「コードブロックを言語に応じてシンタックスハイライトする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 97/確認ログ.md
+  name: 'PR #97 確認ログ'
+  description: 'PR #97「コードブロックを言語に応じてシンタックスハイライトする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 97/要件.md
+  name: 'PR #97 要件と変更箇所の由来'
+  description: 'PR #97「コードブロックを言語に応じてシンタックスハイライトする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 99/ClaudeCodeプラグイン.md
+  name: 'PR #99 ClaudeCodeプラグインの計画書'
+  description: 'PR #99「E2E『ClaudeCodeにプラグインを入れる』で、手元の HEAD と GitHub のブランチの一致を確かめてから入れる」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 99/README.md
+  name: 'PR #99 目次と概要'
+  description: 'PR #99「E2E『ClaudeCodeにプラグインを入れる』で、手元の HEAD と GitHub のブランチの一致を確かめてから入れる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 99/要件.md
+  name: 'PR #99 要件と変更箇所の由来'
+  description: 'PR #99「E2E『ClaudeCodeにプラグインを入れる』で、手元の HEAD と GitHub のブランチの一致を確かめてから入れる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 100/README.md
+  name: 'PR #100 目次と概要'
+  description: 'PR #100「release/v0.7.0 を develop へバックマージする競合の解消」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 106/README.md
+  name: 'PR #106 目次と概要'
+  description: 'PR #106「用語集の表のやめた言い方にも、描いた文書でマーカーと代わりの用語のツールチップを出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 106/ライブラリ本体.md
+  name: 'PR #106 ライブラリ本体の計画書'
+  description: 'PR #106「用語集の表のやめた言い方にも、描いた文書でマーカーと代わりの用語のツールチップを出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 106/要件.md
+  name: 'PR #106 要件と変更箇所の由来'
+  description: 'PR #106「用語集の表のやめた言い方にも、描いた文書でマーカーと代わりの用語のツールチップを出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 109/README.md
+  name: 'PR #109 目次と概要'
+  description: 'PR #109「collectMatches が本文に出たやめた言い方の位置と代わりの用語を返すかを決める」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 109/ライブラリ本体.md
+  name: 'PR #109 ライブラリ本体の計画書'
+  description: 'PR #109「collectMatches が本文に出たやめた言い方の位置と代わりの用語を返すかを決める」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 109/要件.md
+  name: 'PR #109 要件と変更箇所の由来'
+  description: 'PR #109「collectMatches が本文に出たやめた言い方の位置と代わりの用語を返すかを決める」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 113/README.md
+  name: 'PR #113 目次と概要'
+  description: 'PR #113「E2E『VSCodeでプレビューを開く』の test_normal_when_tags_unreachable で、プレビューをフォーカスに依らずに閉じる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 113/VSCode拡張機能.md
+  name: 'PR #113 VSCode拡張機能の計画書'
+  description: 'PR #113「E2E『VSCodeでプレビューを開く』の test_normal_when_tags_unreachable で、プレビューをフォーカスに依らずに閉じる」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 113/要件.md
+  name: 'PR #113 要件と変更箇所の由来'
+  description: 'PR #113「E2E『VSCodeでプレビューを開く』の test_normal_when_tags_unreachable で、プレビューをフォーカスに依らずに閉じる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 114/ClaudeCodeプラグイン.md
+  name: 'PR #114 ClaudeCodeプラグインの計画書'
+  description: 'PR #114「索引のタグにマスターと主題のマーカーを持たせ、find_docs のタグを AND / OR にして返す量を選べるようにする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 114/README.md
+  name: 'PR #114 目次と概要'
+  description: 'PR #114「索引のタグにマスターと主題のマーカーを持たせ、find_docs のタグを AND / OR にして返す量を選べるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 114/ライブラリ本体.md
+  name: 'PR #114 ライブラリ本体の計画書'
+  description: 'PR #114「索引のタグにマスターと主題のマーカーを持たせ、find_docs のタグを AND / OR にして返す量を選べるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 114/要件.md
+  name: 'PR #114 要件と変更箇所の由来'
+  description: 'PR #114「索引のタグにマスターと主題のマーカーを持たせ、find_docs のタグを AND / OR にして返す量を選べるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 126/ClaudeCodeプラグイン.md
+  name: 'PR #126 ClaudeCodeプラグインの計画書'
+  description: 'PR #126「用語・別名の一致の前に NFKC・英字の大文字小文字・前後の空白を正規化する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 126/README.md
+  name: 'PR #126 目次と概要'
+  description: 'PR #126「用語・別名の一致の前に NFKC・英字の大文字小文字・前後の空白を正規化する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 126/ライブラリ本体.md
+  name: 'PR #126 ライブラリ本体の計画書'
+  description: 'PR #126「用語・別名の一致の前に NFKC・英字の大文字小文字・前後の空白を正規化する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 126/要件.md
+  name: 'PR #126 要件と変更箇所の由来'
+  description: 'PR #126「用語・別名の一致の前に NFKC・英字の大文字小文字・前後の空白を正規化する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 127/ClaudeCodeプラグイン.md
+  name: 'PR #127 ClaudeCodeプラグインの計画書'
+  description: 'PR #127「索引の related の要素に関係の種類といつ読むかを持たせ、逆向きの関連と change_together の点検を出す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 127/README.md
+  name: 'PR #127 目次と概要'
+  description: 'PR #127「索引の related の要素に関係の種類といつ読むかを持たせ、逆向きの関連と change_together の点検を出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 127/ライブラリ本体.md
+  name: 'PR #127 ライブラリ本体の計画書'
+  description: 'PR #127「索引の related の要素に関係の種類といつ読むかを持たせ、逆向きの関連と change_together の点検を出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 127/確認ログ.md
+  name: 'PR #127 確認ログ'
+  description: 'PR #127「索引の related の要素に関係の種類といつ読むかを持たせ、逆向きの関連と change_together の点検を出す」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 127/要件.md
+  name: 'PR #127 要件と変更箇所の由来'
+  description: 'PR #127「索引の related の要素に関係の種類といつ読むかを持たせ、逆向きの関連と change_together の点検を出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 141/ClaudeCodeプラグイン.md
+  name: 'PR #141 ClaudeCodeプラグインの計画書'
+  description: 'PR #141「MCP サーバーを stdio から HTTP の常駐サーバーに移す（既定のポート 8782・MDMARK_PORT）」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 141/README.md
+  name: 'PR #141 目次と概要'
+  description: 'PR #141「MCP サーバーを stdio から HTTP の常駐サーバーに移す（既定のポート 8782・MDMARK_PORT）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 141/ライブラリ本体.md
+  name: 'PR #141 ライブラリ本体の計画書'
+  description: 'PR #141「MCP サーバーを stdio から HTTP の常駐サーバーに移す（既定のポート 8782・MDMARK_PORT）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 141/要件.md
+  name: 'PR #141 要件と変更箇所の由来'
+  description: 'PR #141「MCP サーバーを stdio から HTTP の常駐サーバーに移す（既定のポート 8782・MDMARK_PORT）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 144/README.md
+  name: 'PR #144 目次と概要'
+  description: 'PR #144「release/v0.8.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 145/README.md
+  name: 'PR #145 目次と概要'
+  description: 'PR #145「ビルドのテスト（結合 build.test.ts・単体 scripts/build.test.ts）が負荷のばらつきでタイムアウトしないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 145/ライブラリ本体.md
+  name: 'PR #145 ライブラリ本体の計画書'
+  description: 'PR #145「ビルドのテスト（結合 build.test.ts・単体 scripts/build.test.ts）が負荷のばらつきでタイムアウトしないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 145/要件.md
+  name: 'PR #145 要件と変更箇所の由来'
+  description: 'PR #145「ビルドのテスト（結合 build.test.ts・単体 scripts/build.test.ts）が負荷のばらつきでタイムアウトしないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 149/ClaudeCodeプラグイン.md
+  name: 'PR #149 ClaudeCodeプラグインの計画書'
+  description: 'PR #149「Sprint v0.8.0 の E2E の 2 件のテスト不備（find_docs の本文の読み方・has に渡すロケーター）を修正する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 149/README.md
+  name: 'PR #149 目次と概要'
+  description: 'PR #149「Sprint v0.8.0 の E2E の 2 件のテスト不備（find_docs の本文の読み方・has に渡すロケーター）を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 149/ライブラリ本体.md
+  name: 'PR #149 ライブラリ本体の計画書'
+  description: 'PR #149「Sprint v0.8.0 の E2E の 2 件のテスト不備（find_docs の本文の読み方・has に渡すロケーター）を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 149/要件.md
+  name: 'PR #149 要件と変更箇所の由来'
+  description: 'PR #149「Sprint v0.8.0 の E2E の 2 件のテスト不備（find_docs の本文の読み方・has に渡すロケーター）を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 151/README.md
+  name: 'PR #151 目次と概要'
+  description: 'PR #151「描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 151/ライブラリ本体.md
+  name: 'PR #151 ライブラリ本体の計画書'
+  description: 'PR #151「描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 151/確認ログ.md
+  name: 'PR #151 確認ログ'
+  description: 'PR #151「描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 151/要件.md
+  name: 'PR #151 要件と変更箇所の由来'
+  description: 'PR #151「描いた文書の表示を改善する（表の見出し行と幅・表のコピーと集計・コードブロックのラベルとコピー・タブの中の見出しへの移動・空の badge:）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 166/README.md
+  name: 'PR #166 目次と概要'
+  description: 'PR #166「描いた文書の右側に目次を出し、節の開閉を H1 とまとめての操作に広げる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 166/ライブラリ本体.md
+  name: 'PR #166 ライブラリ本体の計画書'
+  description: 'PR #166「描いた文書の右側に目次を出し、節の開閉を H1 とまとめての操作に広げる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 166/確認ログ.md
+  name: 'PR #166 確認ログ'
+  description: 'PR #166「描いた文書の右側に目次を出し、節の開閉を H1 とまとめての操作に広げる」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 166/要件.md
+  name: 'PR #166 要件と変更箇所の由来'
+  description: 'PR #166「描いた文書の右側に目次を出し、節の開閉を H1 とまとめての操作に広げる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 176/README.md
+  name: 'PR #176 目次と概要'
+  description: 'PR #176「エイリアス（用語・文書・コマンド・URL など）を Markdown の用語集に加えて設定の aliases で YAML からも登録できるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 176/ライブラリ本体.md
+  name: 'PR #176 ライブラリ本体の計画書'
+  description: 'PR #176「エイリアス（用語・文書・コマンド・URL など）を Markdown の用語集に加えて設定の aliases で YAML からも登録できるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 176/確認ログ.md
+  name: 'PR #176 確認ログ'
+  description: 'PR #176「エイリアス（用語・文書・コマンド・URL など）を Markdown の用語集に加えて設定の aliases で YAML からも登録できるようにする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 176/要件.md
+  name: 'PR #176 要件と変更箇所の由来'
+  description: 'PR #176「エイリアス（用語・文書・コマンド・URL など）を Markdown の用語集に加えて設定の aliases で YAML からも登録できるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 181/README.md
+  name: 'PR #181 目次と概要'
+  description: 'PR #181「見た目のテーマを選べるようにし、プレビューから設定を開けるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 181/VSCode拡張機能.md
+  name: 'PR #181 VSCode拡張機能の計画書'
+  description: 'PR #181「見た目のテーマを選べるようにし、プレビューから設定を開けるようにする」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 181/ライブラリ本体.md
+  name: 'PR #181 ライブラリ本体の計画書'
+  description: 'PR #181「見た目のテーマを選べるようにし、プレビューから設定を開けるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 181/確認ログ.md
+  name: 'PR #181 確認ログ'
+  description: 'PR #181「見た目のテーマを選べるようにし、プレビューから設定を開けるようにする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 181/要件.md
+  name: 'PR #181 要件と変更箇所の由来'
+  description: 'PR #181「見た目のテーマを選べるようにし、プレビューから設定を開けるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 196/README.md
+  name: 'PR #196 目次と概要'
+  description: 'PR #196「VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 196/VSCode拡張機能.md
+  name: 'PR #196 VSCode拡張機能の計画書'
+  description: 'PR #196「VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 196/ライブラリ本体.md
+  name: 'PR #196 ライブラリ本体の計画書'
+  description: 'PR #196「VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 196/確認ログ.md
+  name: 'PR #196 確認ログ'
+  description: 'PR #196「VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 196/要件.md
+  name: 'PR #196 要件と変更箇所の由来'
+  description: 'PR #196「VS Code の差分ビューで開いた Markdown の変更を、mdmark のプレビューに色分けで表示する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 225/README.md
+  name: 'PR #225 目次と概要'
+  description: 'PR #225「表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 225/ライブラリ本体.md
+  name: 'PR #225 ライブラリ本体の計画書'
+  description: 'PR #225「表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 225/確認ログ.md
+  name: 'PR #225 確認ログ'
+  description: 'PR #225「表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 225/要件.md
+  name: 'PR #225 要件と変更箇所の由来'
+  description: 'PR #225「表・タブ・ステップの折りたたみの title=・closed・open、ファイルツリーの注釈・アイコン・開閉・コピーを追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 226/README.md
+  name: 'PR #226 目次と概要'
+  description: 'PR #226「リポジトリに MIT の LICENSE を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 226/ライブラリ本体.md
+  name: 'PR #226 ライブラリ本体の計画書'
+  description: 'PR #226「リポジトリに MIT の LICENSE を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 226/要件.md
+  name: 'PR #226 要件と変更箇所の由来'
+  description: 'PR #226「リポジトリに MIT の LICENSE を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 227/README.md
+  name: 'PR #227 目次と概要'
+  description: 'PR #227「行の詳細の中に表を置いても、親の表の行が親の表の中に残るようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 227/ライブラリ本体.md
+  name: 'PR #227 ライブラリ本体の計画書'
+  description: 'PR #227「行の詳細の中に表を置いても、親の表の行が親の表の中に残るようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 227/要件.md
+  name: 'PR #227 要件と変更箇所の由来'
+  description: 'PR #227「行の詳細の中に表を置いても、親の表の行が親の表の中に残るようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 229/README.md
+  name: 'PR #229 目次と概要'
+  description: 'PR #229「release/v0.9.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 230/README.md
+  name: 'PR #230 目次と概要'
+  description: 'PR #230「AI Monitor v0.3.0 の配布物へ追従する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 230/ライブラリ本体.md
+  name: 'PR #230 ライブラリ本体の計画書'
+  description: 'PR #230「AI Monitor v0.3.0 の配布物へ追従する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 230/要件.md
+  name: 'PR #230 要件と変更箇所の由来'
+  description: 'PR #230「AI Monitor v0.3.0 の配布物へ追従する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 237/README.md
+  name: 'PR #237 目次と概要'
+  description: 'PR #237「Sprint v0.9.0 の E2E の 2 件のテスト不備（ファイルツリーのロケーターと文言・印刷のタブ名の期待値）を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 237/ライブラリ本体.md
+  name: 'PR #237 ライブラリ本体の計画書'
+  description: 'PR #237「Sprint v0.9.0 の E2E の 2 件のテスト不備（ファイルツリーのロケーターと文言・印刷のタブ名の期待値）を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 237/要件.md
+  name: 'PR #237 要件と変更箇所の由来'
+  description: 'PR #237「Sprint v0.9.0 の E2E の 2 件のテスト不備（ファイルツリーのロケーターと文言・印刷のタブ名の期待値）を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 238/README.md
+  name: 'PR #238 目次と概要'
+  description: 'PR #238「差分ビューの E2E のヘルパーが削除した行の view zone を押してフォーカスを入れられない不備を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 238/VSCode拡張機能.md
+  name: 'PR #238 VSCode拡張機能の計画書'
+  description: 'PR #238「差分ビューの E2E のヘルパーが削除した行の view zone を押してフォーカスを入れられない不備を修正する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 238/確認ログ.md
+  name: 'PR #238 確認ログ'
+  description: 'PR #238「差分ビューの E2E のヘルパーが削除した行の view zone を押してフォーカスを入れられない不備を修正する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 238/要件.md
+  name: 'PR #238 要件と変更箇所の由来'
+  description: 'PR #238「差分ビューの E2E のヘルパーが削除した行の view zone を押してフォーカスを入れられない不備を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 242/README.md
+  name: 'PR #242 目次と概要'
+  description: 'PR #242「E2E の差分ビューの準備で実行するタイムラインのコマンド名を VS Code 1.141 の名前に修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 242/VSCode拡張機能.md
+  name: 'PR #242 VSCode拡張機能の計画書'
+  description: 'PR #242「E2E の差分ビューの準備で実行するタイムラインのコマンド名を VS Code 1.141 の名前に修正する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 242/要件.md
+  name: 'PR #242 要件と変更箇所の由来'
+  description: 'PR #242「E2E の差分ビューの準備で実行するタイムラインのコマンド名を VS Code 1.141 の名前に修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 243/README.md
+  name: 'PR #243 目次と概要'
+  description: 'PR #243「VS Code のプレビューを背面から表に戻したとき、作り直した Webview を前のスクロールの位置へ戻す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 243/VSCode拡張機能.md
+  name: 'PR #243 VSCode拡張機能の計画書'
+  description: 'PR #243「VS Code のプレビューを背面から表に戻したとき、作り直した Webview を前のスクロールの位置へ戻す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 243/要件.md
+  name: 'PR #243 要件と変更箇所の由来'
+  description: 'PR #243「VS Code のプレビューを背面から表に戻したとき、作り直した Webview を前のスクロールの位置へ戻す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 247/README.md
+  name: 'PR #247 目次と概要'
+  description: 'PR #247「VS Code 拡張機能の結合テスト test_normal_when_tags_unreachable の fail を、誤っている側を切り分けて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 247/VSCode拡張機能.md
+  name: 'PR #247 VSCode拡張機能の計画書'
+  description: 'PR #247「VS Code 拡張機能の結合テスト test_normal_when_tags_unreachable の fail を、誤っている側を切り分けて修正する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 247/確認ログ.md
+  name: 'PR #247 確認ログ'
+  description: 'PR #247「VS Code 拡張機能の結合テスト test_normal_when_tags_unreachable の fail を、誤っている側を切り分けて修正する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 247/要件.md
+  name: 'PR #247 要件と変更箇所の由来'
+  description: 'PR #247「VS Code 拡張機能の結合テスト test_normal_when_tags_unreachable の fail を、誤っている側を切り分けて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 252/README.md
+  name: 'PR #252 目次と概要'
+  description: 'PR #252「VS Code のプレビューを背面から表に戻したとき、行の途中の位置まで背面に回す前と同じに戻す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 252/VSCode拡張機能.md
+  name: 'PR #252 VSCode拡張機能の計画書'
+  description: 'PR #252「VS Code のプレビューを背面から表に戻したとき、行の途中の位置まで背面に回す前と同じに戻す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 252/要件.md
+  name: 'PR #252 要件と変更箇所の由来'
+  description: 'PR #252「VS Code のプレビューを背面から表に戻したとき、行の途中の位置まで背面に回す前と同じに戻す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 253/README.md
+  name: 'PR #253 目次と概要'
+  description: 'PR #253「図の表示する枠の高さを、36rem の上限を超えて図の全体が収まる高さまで広げられるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 253/ライブラリ本体.md
+  name: 'PR #253 ライブラリ本体の計画書'
+  description: 'PR #253「図の表示する枠の高さを、36rem の上限を超えて図の全体が収まる高さまで広げられるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 253/要件.md
+  name: 'PR #253 要件と変更箇所の由来'
+  description: 'PR #253「図の表示する枠の高さを、36rem の上限を超えて図の全体が収まる高さまで広げられるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 254/README.md
+  name: 'PR #254 目次と概要'
+  description: 'PR #254「mdmark の既存の文書を dev-docs.yaml に載せ、タグで引けるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 254/要件.md
+  name: 'PR #254 要件と変更箇所の由来'
+  description: 'PR #254「mdmark の既存の文書を dev-docs.yaml に載せ、タグで引けるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 256/Claude Code プラグイン.md
+  name: 'PR #256 Claude Code プラグインの計画書'
+  description: 'PR #256「使い方集の語と文を規約『文章の書き方』に合わせて修正し、『文書の書き方』のページを追加する」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 256/README.md
+  name: 'PR #256 目次と概要'
+  description: 'PR #256「使い方集の語と文を規約『文章の書き方』に合わせて修正し、『文書の書き方』のページを追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 256/確認ログ.md
+  name: 'PR #256 確認ログ'
+  description: 'PR #256「使い方集の語と文を規約『文章の書き方』に合わせて修正し、『文書の書き方』のページを追加する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 256/要件.md
+  name: 'PR #256 要件と変更箇所の由来'
+  description: 'PR #256「使い方集の語と文を規約『文章の書き方』に合わせて修正し、『文書の書き方』のページを追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 257/README.md
+  name: 'PR #257 目次と概要'
+  description: 'PR #257「図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 257/ライブラリ本体.md
+  name: 'PR #257 ライブラリ本体の計画書'
+  description: 'PR #257「図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 257/確認ログ.md
+  name: 'PR #257 確認ログ'
+  description: 'PR #257「図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 257/要件.md
+  name: 'PR #257 要件と変更箇所の由来'
+  description: 'PR #257「図の枠が、枠を持つ面や操作できる部品の枠の中で入れ子の枠にならないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 258/README.md
+  name: 'PR #258 目次と概要'
+  description: 'PR #258「操作できる部品の今の値をコピーするボタンの文言を設定 labels.paramCopy で替えられるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 258/ライブラリ本体.md
+  name: 'PR #258 ライブラリ本体の計画書'
+  description: 'PR #258「操作できる部品の今の値をコピーするボタンの文言を設定 labels.paramCopy で替えられるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 258/要件.md
+  name: 'PR #258 要件と変更箇所の由来'
+  description: 'PR #258「操作できる部品の今の値をコピーするボタンの文言を設定 labels.paramCopy で替えられるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 260/ClaudeCodeプラグイン.md
+  name: 'PR #260 ClaudeCodeプラグインの計画書'
+  description: 'PR #260「MCP から索引の検索・編集のツール（find_docs・list_tags・update_index）を外す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 260/README.md
+  name: 'PR #260 目次と概要'
+  description: 'PR #260「MCP から索引の検索・編集のツール（find_docs・list_tags・update_index）を外す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 260/ライブラリ本体.md
+  name: 'PR #260 ライブラリ本体の計画書'
+  description: 'PR #260「MCP から索引の検索・編集のツール（find_docs・list_tags・update_index）を外す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 260/要件.md
+  name: 'PR #260 要件と変更箇所の由来'
+  description: 'PR #260「MCP から索引の検索・編集のツール（find_docs・list_tags・update_index）を外す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 261/README.md
+  name: 'PR #261 目次と概要'
+  description: 'PR #261「VS Code 拡張機能の ID を ShuheiNishikawa.mdmark-vscode・表示名を mdmark for VS Code に固定する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 261/VSCode拡張機能.md
+  name: 'PR #261 VSCode拡張機能の計画書'
+  description: 'PR #261「VS Code 拡張機能の ID を ShuheiNishikawa.mdmark-vscode・表示名を mdmark for VS Code に固定する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 261/要件.md
+  name: 'PR #261 要件と変更箇所の由来'
+  description: 'PR #261「VS Code 拡張機能の ID を ShuheiNishikawa.mdmark-vscode・表示名を mdmark for VS Code に固定する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 263/ClaudeCodeプラグイン.md
+  name: 'PR #263 ClaudeCodeプラグインの計画書'
+  description: 'PR #263「表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 263/README.md
+  name: 'PR #263 目次と概要'
+  description: 'PR #263「表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 263/VSCode拡張機能.md
+  name: 'PR #263 VSCode拡張機能の計画書'
+  description: 'PR #263「表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 263/ライブラリ本体.md
+  name: 'PR #263 ライブラリ本体の計画書'
+  description: 'PR #263「表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 263/確認ログ.md
+  name: 'PR #263 確認ログ'
+  description: 'PR #263「表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 263/要件.md
+  name: 'PR #263 要件と変更箇所の由来'
+  description: 'PR #263「表の列と行を名前の色で強調し、画像・動画・GIF・音声・リンクと添付のカードを描けるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 268/README.md
+  name: 'PR #268 目次と概要'
+  description: 'PR #268「フロー図の部品に、判定フローチャートの「質問」「結果」のノードの種類を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 268/ライブラリ本体.md
+  name: 'PR #268 ライブラリ本体の計画書'
+  description: 'PR #268「フロー図の部品に、判定フローチャートの「質問」「結果」のノードの種類を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 268/確認ログ.md
+  name: 'PR #268 確認ログ'
+  description: 'PR #268「フロー図の部品に、判定フローチャートの「質問」「結果」のノードの種類を追加する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 268/要件.md
+  name: 'PR #268 要件と変更箇所の由来'
+  description: 'PR #268「フロー図の部品に、判定フローチャートの「質問」「結果」のノードの種類を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 275/ClaudeCodeプラグイン.md
+  name: 'PR #275 ClaudeCodeプラグインの計画書'
+  description: 'PR #275「既存の記法・点検への項目の追加 6 件（グラフの種類・表のセルの結合・図の定義の点検・タブの入れ子・注意書きのタイトル・コードの折りたたみ）」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 275/README.md
+  name: 'PR #275 目次と概要'
+  description: 'PR #275「既存の記法・点検への項目の追加 6 件（グラフの種類・表のセルの結合・図の定義の点検・タブの入れ子・注意書きのタイトル・コードの折りたたみ）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 275/ライブラリ本体.md
+  name: 'PR #275 ライブラリ本体の計画書'
+  description: 'PR #275「既存の記法・点検への項目の追加 6 件（グラフの種類・表のセルの結合・図の定義の点検・タブの入れ子・注意書きのタイトル・コードの折りたたみ）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 275/確認ログ.md
+  name: 'PR #275 確認ログ'
+  description: 'PR #275「既存の記法・点検への項目の追加 6 件（グラフの種類・表のセルの結合・図の定義の点検・タブの入れ子・注意書きのタイトル・コードの折りたたみ）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 275/要件.md
+  name: 'PR #275 要件と変更箇所の由来'
+  description: 'PR #275「既存の記法・点検への項目の追加 6 件（グラフの種類・表のセルの結合・図の定義の点検・タブの入れ子・注意書きのタイトル・コードの折りたたみ）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 277/README.md
+  name: 'PR #277 目次と概要'
+  description: 'PR #277「本文の右の余白に、コメントのある箇所のマーカーを出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 277/ライブラリ本体.md
+  name: 'PR #277 ライブラリ本体の計画書'
+  description: 'PR #277「本文の右の余白に、コメントのある箇所のマーカーを出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 277/確認ログ.md
+  name: 'PR #277 確認ログ'
+  description: 'PR #277「本文の右の余白に、コメントのある箇所のマーカーを出す」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 277/要件.md
+  name: 'PR #277 要件と変更箇所の由来'
+  description: 'PR #277「本文の右の余白に、コメントのある箇所のマーカーを出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 278/README.md
+  name: 'PR #278 目次と概要'
+  description: 'PR #278「フロー図の質問・開始のノードの位置が sanitize で落ちて左上に重なる不具合を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 278/ライブラリ本体.md
+  name: 'PR #278 ライブラリ本体の計画書'
+  description: 'PR #278「フロー図の質問・開始のノードの位置が sanitize で落ちて左上に重なる不具合を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 278/要件.md
+  name: 'PR #278 要件と変更箇所の由来'
+  description: 'PR #278「フロー図の質問・開始のノードの位置が sanitize で落ちて左上に重なる不具合を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 280/README.md
+  name: 'PR #280 目次と概要'
+  description: 'PR #280「mount に比較元の Markdown との差分の強調・列の表示の通知・コメントの修正と削除と移動を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 280/ライブラリ本体.md
+  name: 'PR #280 ライブラリ本体の計画書'
+  description: 'PR #280「mount に比較元の Markdown との差分の強調・列の表示の通知・コメントの修正と削除と移動を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 280/確認ログ.md
+  name: 'PR #280 確認ログ'
+  description: 'PR #280「mount に比較元の Markdown との差分の強調・列の表示の通知・コメントの修正と削除と移動を追加する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 280/要件.md
+  name: 'PR #280 要件と変更箇所の由来'
+  description: 'PR #280「mount に比較元の Markdown との差分の強調・列の表示の通知・コメントの修正と削除と移動を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 281/README.md
+  name: 'PR #281 目次と概要'
+  description: 'PR #281「部品の操作の不具合を修正する（タッチ端末の図のツールチップ・Firefox の用語のツールチップ・拡大した図のドラッグ）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 281/ライブラリ本体.md
+  name: 'PR #281 ライブラリ本体の計画書'
+  description: 'PR #281「部品の操作の不具合を修正する（タッチ端末の図のツールチップ・Firefox の用語のツールチップ・拡大した図のドラッグ）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 281/確認ログ.md
+  name: 'PR #281 確認ログ'
+  description: 'PR #281「部品の操作の不具合を修正する（タッチ端末の図のツールチップ・Firefox の用語のツールチップ・拡大した図のドラッグ）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 281/要件.md
+  name: 'PR #281 要件と変更箇所の由来'
+  description: 'PR #281「部品の操作の不具合を修正する（タッチ端末の図のツールチップ・Firefox の用語のツールチップ・拡大した図のドラッグ）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 282/README.md
+  name: 'PR #282 目次と概要'
+  description: 'PR #282「--mdmark-color-bg を透明にしても、浮く部品と覆いの地を不透明に描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 282/ライブラリ本体.md
+  name: 'PR #282 ライブラリ本体の計画書'
+  description: 'PR #282「--mdmark-color-bg を透明にしても、浮く部品と覆いの地を不透明に描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 282/要件.md
+  name: 'PR #282 要件と変更箇所の由来'
+  description: 'PR #282「--mdmark-color-bg を透明にしても、浮く部品と覆いの地を不透明に描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 283/README.md
+  name: 'PR #283 目次と概要'
+  description: 'PR #283「はみ出す表は既定で先頭の列をピン止めし、pin=・wide= と真偽値の ✓ 表示を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 283/ライブラリ本体.md
+  name: 'PR #283 ライブラリ本体の計画書'
+  description: 'PR #283「はみ出す表は既定で先頭の列をピン止めし、pin=・wide= と真偽値の ✓ 表示を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 283/確認ログ.md
+  name: 'PR #283 確認ログ'
+  description: 'PR #283「はみ出す表は既定で先頭の列をピン止めし、pin=・wide= と真偽値の ✓ 表示を追加する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 283/要件.md
+  name: 'PR #283 要件と変更箇所の由来'
+  description: 'PR #283「はみ出す表は既定で先頭の列をピン止めし、pin=・wide= と真偽値の ✓ 表示を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 287/README.md
+  name: 'PR #287 目次と概要'
+  description: 'PR #287「描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 287/ライブラリ本体.md
+  name: 'PR #287 ライブラリ本体の計画書'
+  description: 'PR #287「描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 287/確認ログ.md
+  name: 'PR #287 確認ログ'
+  description: 'PR #287「描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 287/要件.md
+  name: 'PR #287 要件と変更箇所の由来'
+  description: 'PR #287「描いた文書を一定量スクロールしたら、画面の右下に先頭へ戻るボタンを出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 293/Claude Code プラグイン.md
+  name: 'PR #293 Claude Code プラグインの計画書'
+  description: 'PR #293「使い方集を dev-docs の配信元として配り、read_guide を削除して書く前の参照と書いた後の点検の動線を置く」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 293/README.md
+  name: 'PR #293 目次と概要'
+  description: 'PR #293「使い方集を dev-docs の配信元として配り、read_guide を削除して書く前の参照と書いた後の点検の動線を置く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 293/ライブラリ本体.md
+  name: 'PR #293 ライブラリ本体の計画書'
+  description: 'PR #293「使い方集を dev-docs の配信元として配り、read_guide を削除して書く前の参照と書いた後の点検の動線を置く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 293/確認ログ.md
+  name: 'PR #293 確認ログ'
+  description: 'PR #293「使い方集を dev-docs の配信元として配り、read_guide を削除して書く前の参照と書いた後の点検の動線を置く」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 293/要件.md
+  name: 'PR #293 要件と変更箇所の由来'
+  description: 'PR #293「使い方集を dev-docs の配信元として配り、read_guide を削除して書く前の参照と書いた後の点検の動線を置く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 296/README.md
+  name: 'PR #296 目次と概要'
+  description: 'PR #296「書き出した HTML で blob: URL と動的 import をやめ、1 つの script に束ねる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 296/ライブラリ本体.md
+  name: 'PR #296 ライブラリ本体の計画書'
+  description: 'PR #296「書き出した HTML で blob: URL と動的 import をやめ、1 つの script に束ねる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 296/確認ログ.md
+  name: 'PR #296 確認ログ'
+  description: 'PR #296「書き出した HTML で blob: URL と動的 import をやめ、1 つの script に束ねる」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 296/要件.md
+  name: 'PR #296 要件と変更箇所の由来'
+  description: 'PR #296「書き出した HTML で blob: URL と動的 import をやめ、1 つの script に束ねる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 297/README.md
+  name: 'PR #297 目次と概要'
+  description: 'PR #297「test_build_extension の vscode/ のコピーから .vscode-test/ と out/ を除外する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 297/VSCode拡張機能.md
+  name: 'PR #297 VSCode拡張機能の計画書'
+  description: 'PR #297「test_build_extension の vscode/ のコピーから .vscode-test/ と out/ を除外する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 297/要件.md
+  name: 'PR #297 要件と変更箇所の由来'
+  description: 'PR #297「test_build_extension の vscode/ のコピーから .vscode-test/ と out/ を除外する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 298/README.md
+  name: 'PR #298 目次と概要'
+  description: 'PR #298「ER 図の部品を追加する（テーブル・列・関係を定義から描く）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 298/ライブラリ本体.md
+  name: 'PR #298 ライブラリ本体の計画書'
+  description: 'PR #298「ER 図の部品を追加する（テーブル・列・関係を定義から描く）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 298/確認ログ.md
+  name: 'PR #298 確認ログ'
+  description: 'PR #298「ER 図の部品を追加する（テーブル・列・関係を定義から描く）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 298/要件.md
+  name: 'PR #298 要件と変更箇所の由来'
+  description: 'PR #298「ER 図の部品を追加する（テーブル・列・関係を定義から描く）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 300/ClaudeCodeプラグイン.md
+  name: 'PR #300 ClaudeCodeプラグインの計画書'
+  description: 'PR #300「テストが既定のポート 8782 を使わないようにする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 300/README.md
+  name: 'PR #300 目次と概要'
+  description: 'PR #300「テストが既定のポート 8782 を使わないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 300/要件.md
+  name: 'PR #300 要件と変更箇所の由来'
+  description: 'PR #300「テストが既定のポート 8782 を使わないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 302/Claude Code プラグイン.md
+  name: 'PR #302 Claude Code プラグインの計画書'
+  description: 'PR #302「使い方集 glossary に、タグの付与の前に使われているタグを参照する手順と付与の判定を追加する」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 302/README.md
+  name: 'PR #302 目次と概要'
+  description: 'PR #302「使い方集 glossary に、タグの付与の前に使われているタグを参照する手順と付与の判定を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 302/要件.md
+  name: 'PR #302 要件と変更箇所の由来'
+  description: 'PR #302「使い方集 glossary に、タグの付与の前に使われているタグを参照する手順と付与の判定を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 303/README.md
+  name: 'PR #303 目次と概要'
+  description: 'PR #303「既存の記法への項目の追加 3 件（表の列の並べ替え・コードブロックの HTML の TypeScript と CSS・表のキーの階層）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 303/VSCode拡張機能.md
+  name: 'PR #303 VSCode拡張機能の計画書'
+  description: 'PR #303「既存の記法への項目の追加 3 件（表の列の並べ替え・コードブロックの HTML の TypeScript と CSS・表のキーの階層）」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 303/ライブラリ本体.md
+  name: 'PR #303 ライブラリ本体の計画書'
+  description: 'PR #303「既存の記法への項目の追加 3 件（表の列の並べ替え・コードブロックの HTML の TypeScript と CSS・表のキーの階層）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 303/確認ログ.md
+  name: 'PR #303 確認ログ'
+  description: 'PR #303「既存の記法への項目の追加 3 件（表の列の並べ替え・コードブロックの HTML の TypeScript と CSS・表のキーの階層）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 303/要件.md
+  name: 'PR #303 要件と変更箇所の由来'
+  description: 'PR #303「既存の記法への項目の追加 3 件（表の列の並べ替え・コードブロックの HTML の TypeScript と CSS・表のキーの階層）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 307/ClaudeCodeプラグイン.md
+  name: 'PR #307 ClaudeCodeプラグインの計画書'
+  description: 'PR #307「記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・csv の表）」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 307/README.md
+  name: 'PR #307 目次と概要'
+  description: 'PR #307「記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・csv の表）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 307/VSCode拡張機能.md
+  name: 'PR #307 VSCode拡張機能の計画書'
+  description: 'PR #307「記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・csv の表）」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 307/ライブラリ本体.md
+  name: 'PR #307 ライブラリ本体の計画書'
+  description: 'PR #307「記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・csv の表）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 307/確認ログ.md
+  name: 'PR #307 確認ログ'
+  description: 'PR #307「記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・csv の表）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 307/要件.md
+  name: 'PR #307 要件と変更箇所の由来'
+  description: 'PR #307「記法の新設 8 件（icon:・columns・蛍光ペン・kbd: と ruby・details と pagebreak・include・wide・csv の表）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 308/README.md
+  name: 'PR #308 目次と概要'
+  description: 'PR #308「描いた文書の表示を改善する（グラフの値のツールチップ・表の幅・図の高さのハンドル・表の列のボタン・構成図の見直し）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 308/ライブラリ本体.md
+  name: 'PR #308 ライブラリ本体の計画書'
+  description: 'PR #308「描いた文書の表示を改善する（グラフの値のツールチップ・表の幅・図の高さのハンドル・表の列のボタン・構成図の見直し）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 308/確認ログ.md
+  name: 'PR #308 確認ログ'
+  description: 'PR #308「描いた文書の表示を改善する（グラフの値のツールチップ・表の幅・図の高さのハンドル・表の列のボタン・構成図の見直し）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 308/要件.md
+  name: 'PR #308 要件と変更箇所の由来'
+  description: 'PR #308「描いた文書の表示を改善する（グラフの値のツールチップ・表の幅・図の高さのハンドル・表の列のボタン・構成図の見直し）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 311/README.md
+  name: 'PR #311 目次と概要'
+  description: 'PR #311「脚注（[^1] と行内の ^[…]）をツールチップと末尾の一覧で描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 311/ライブラリ本体.md
+  name: 'PR #311 ライブラリ本体の計画書'
+  description: 'PR #311「脚注（[^1] と行内の ^[…]）をツールチップと末尾の一覧で描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 311/確認ログ.md
+  name: 'PR #311 確認ログ'
+  description: 'PR #311「脚注（[^1] と行内の ^[…]）をツールチップと末尾の一覧で描く」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 311/要件.md
+  name: 'PR #311 要件と変更箇所の由来'
+  description: 'PR #311「脚注（[^1] と行内の ^[…]）をツールチップと末尾の一覧で描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 315/README.md
+  name: 'PR #315 目次と概要'
+  description: 'PR #315「用語集などのページのリードと index.yaml の summary を統一する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 315/要件.md
+  name: 'PR #315 要件と変更箇所の由来'
+  description: 'PR #315「用語集などのページのリードと index.yaml の summary を統一する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 316/README.md
+  name: 'PR #316 目次と概要'
+  description: 'PR #316「markdown-it を 15.0.3 に上げ、15.0.2 の勧告 2 件を解消する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 316/ライブラリ本体.md
+  name: 'PR #316 ライブラリ本体の計画書'
+  description: 'PR #316「markdown-it を 15.0.3 に上げ、15.0.2 の勧告 2 件を解消する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 316/要件.md
+  name: 'PR #316 要件と変更箇所の由来'
+  description: 'PR #316「markdown-it を 15.0.3 に上げ、15.0.2 の勧告 2 件を解消する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 318/README.md
+  name: 'PR #318 目次と概要'
+  description: 'PR #318「記法と本文を部品で組むの「打ち削除した」を「打ち消した」に修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 318/要件.md
+  name: 'PR #318 要件と変更箇所の由来'
+  description: 'PR #318「記法と本文を部品で組むの「打ち削除した」を「打ち消した」に修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 320/README.md
+  name: 'PR #320 目次と概要'
+  description: 'PR #320「描いた文書の表示の改善 2 件（見出し 1・2 の下の区切り線・右側の目次の上端とピン止めと hover の位置）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 320/ライブラリ本体.md
+  name: 'PR #320 ライブラリ本体の計画書'
+  description: 'PR #320「描いた文書の表示の改善 2 件（見出し 1・2 の下の区切り線・右側の目次の上端とピン止めと hover の位置）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 320/確認ログ.md
+  name: 'PR #320 確認ログ'
+  description: 'PR #320「描いた文書の表示の改善 2 件（見出し 1・2 の下の区切り線・右側の目次の上端とピン止めと hover の位置）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 320/要件.md
+  name: 'PR #320 要件と変更箇所の由来'
+  description: 'PR #320「描いた文書の表示の改善 2 件（見出し 1・2 の下の区切り線・右側の目次の上端とピン止めと hover の位置）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 321/README.md
+  name: 'PR #321 目次と概要'
+  description: 'PR #321「sanitize-html を 2.18.1 に上げ、2.18.0 の勧告 GHSA-c9rx-x947-fp3h を解消する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 321/ライブラリ本体.md
+  name: 'PR #321 ライブラリ本体の計画書'
+  description: 'PR #321「sanitize-html を 2.18.1 に上げ、2.18.0 の勧告 GHSA-c9rx-x947-fp3h を解消する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 321/要件.md
+  name: 'PR #321 要件と変更箇所の由来'
+  description: 'PR #321「sanitize-html を 2.18.1 に上げ、2.18.0 の勧告 GHSA-c9rx-x947-fp3h を解消する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 322/README.md
+  name: 'PR #322 目次と概要'
+  description: 'PR #322「右側の目次の、hover で開いた目次に表のヘッダーが重なる不具合と、追従する目次の上端が見切れる不具合を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 322/ライブラリ本体.md
+  name: 'PR #322 ライブラリ本体の計画書'
+  description: 'PR #322「右側の目次の、hover で開いた目次に表のヘッダーが重なる不具合と、追従する目次の上端が見切れる不具合を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 322/要件.md
+  name: 'PR #322 要件と変更箇所の由来'
+  description: 'PR #322「右側の目次の、hover で開いた目次に表のヘッダーが重なる不具合と、追従する目次の上端が見切れる不具合を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 323/README.md
+  name: 'PR #323 目次と概要'
+  description: 'PR #323「右側の目次を、ピン止めしていないときも画面の右端に配置する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 323/ライブラリ本体.md
+  name: 'PR #323 ライブラリ本体の計画書'
+  description: 'PR #323「右側の目次を、ピン止めしていないときも画面の右端に配置する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 323/確認ログ.md
+  name: 'PR #323 確認ログ'
+  description: 'PR #323「右側の目次を、ピン止めしていないときも画面の右端に配置する」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 323/要件.md
+  name: 'PR #323 要件と変更箇所の由来'
+  description: 'PR #323「右側の目次を、ピン止めしていないときも画面の右端に配置する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 328/ClaudeCodeプラグイン.md
+  name: 'PR #328 ClaudeCodeプラグインの計画書'
+  description: 'PR #328「既存の記法・点検への項目の追加 4 件（フロー図の自動配置・記法の点検・コードブロックの折り返し・フロー図のノードのリンク）」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 328/README.md
+  name: 'PR #328 目次と概要'
+  description: 'PR #328「既存の記法・点検への項目の追加 4 件（フロー図の自動配置・記法の点検・コードブロックの折り返し・フロー図のノードのリンク）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 328/ライブラリ本体.md
+  name: 'PR #328 ライブラリ本体の計画書'
+  description: 'PR #328「既存の記法・点検への項目の追加 4 件（フロー図の自動配置・記法の点検・コードブロックの折り返し・フロー図のノードのリンク）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 328/確認ログ.md
+  name: 'PR #328 確認ログ'
+  description: 'PR #328「既存の記法・点検への項目の追加 4 件（フロー図の自動配置・記法の点検・コードブロックの折り返し・フロー図のノードのリンク）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 328/要件.md
+  name: 'PR #328 要件と変更箇所の由来'
+  description: 'PR #328「既存の記法・点検への項目の追加 4 件（フロー図の自動配置・記法の点検・コードブロックの折り返し・フロー図のノードのリンク）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 329/README.md
+  name: 'PR #329 目次と概要'
+  description: 'PR #329「タッチ端末で用語のツールチップを外のタップで閉じられるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 329/ライブラリ本体.md
+  name: 'PR #329 ライブラリ本体の計画書'
+  description: 'PR #329「タッチ端末で用語のツールチップを外のタップで閉じられるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 329/要件.md
+  name: 'PR #329 要件と変更箇所の由来'
+  description: 'PR #329「タッチ端末で用語のツールチップを外のタップで閉じられるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 335/README.md
+  name: 'PR #335 目次と概要'
+  description: 'PR #335「ブロックの色分けで、空行だけが一致する並びを避け、変えていない段落を追加と判定しないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 335/ライブラリ本体.md
+  name: 'PR #335 ライブラリ本体の計画書'
+  description: 'PR #335「ブロックの色分けで、空行だけが一致する並びを避け、変えていない段落を追加と判定しないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 335/要件.md
+  name: 'PR #335 要件と変更箇所の由来'
+  description: 'PR #335「ブロックの色分けで、空行だけが一致する並びを避け、変えていない段落を追加と判定しないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 339/README.md
+  name: 'PR #339 目次と概要'
+  description: 'PR #339「dev/mock/files.yaml で拡張子違いの素材の ID を分ける」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 339/要件.md
+  name: 'PR #339 要件と変更箇所の由来'
+  description: 'PR #339「dev/mock/files.yaml で拡張子違いの素材の ID を分ける」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 340/README.md
+  name: 'PR #340 目次と概要'
+  description: 'PR #340「390px 幅のコメントの吹き出しと入力欄のストーリーに横スクロールが出ないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 340/ライブラリ本体.md
+  name: 'PR #340 ライブラリ本体の計画書'
+  description: 'PR #340「390px 幅のコメントの吹き出しと入力欄のストーリーに横スクロールが出ないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 340/要件.md
+  name: 'PR #340 要件と変更箇所の由来'
+  description: 'PR #340「390px 幅のコメントの吹き出しと入力欄のストーリーに横スクロールが出ないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 342/README.md
+  name: 'PR #342 目次と概要'
+  description: 'PR #342「VS Code の webview の画面を React（Vite + shadcn/ui）へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 342/VSCode拡張機能.md
+  name: 'PR #342 VSCode拡張機能の計画書'
+  description: 'PR #342「VS Code の webview の画面を React（Vite + shadcn/ui）へ移す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 342/ライブラリ本体.md
+  name: 'PR #342 ライブラリ本体の計画書'
+  description: 'PR #342「VS Code の webview の画面を React（Vite + shadcn/ui）へ移す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 342/確認ログ.md
+  name: 'PR #342 確認ログ'
+  description: 'PR #342「VS Code の webview の画面を React（Vite + shadcn/ui）へ移す」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 342/要件.md
+  name: 'PR #342 要件と変更箇所の由来'
+  description: 'PR #342「VS Code の webview の画面を React（Vite + shadcn/ui）へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 347/ClaudeCodeプラグイン.md
+  name: 'PR #347 ClaudeCodeプラグインの計画書'
+  description: 'PR #347「設定ファイルをグローバルの設定と上のフォルダから重ねて読み、CLI・MCP・VS Code 拡張機能で共通にする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 347/README.md
+  name: 'PR #347 目次と概要'
+  description: 'PR #347「設定ファイルをグローバルの設定と上のフォルダから重ねて読み、CLI・MCP・VS Code 拡張機能で共通にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 347/VSCode拡張機能.md
+  name: 'PR #347 VSCode拡張機能の計画書'
+  description: 'PR #347「設定ファイルをグローバルの設定と上のフォルダから重ねて読み、CLI・MCP・VS Code 拡張機能で共通にする」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 347/ライブラリ本体.md
+  name: 'PR #347 ライブラリ本体の計画書'
+  description: 'PR #347「設定ファイルをグローバルの設定と上のフォルダから重ねて読み、CLI・MCP・VS Code 拡張機能で共通にする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 347/確認ログ.md
+  name: 'PR #347 確認ログ'
+  description: 'PR #347「設定ファイルをグローバルの設定と上のフォルダから重ねて読み、CLI・MCP・VS Code 拡張機能で共通にする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 347/要件.md
+  name: 'PR #347 要件と変更箇所の由来'
+  description: 'PR #347「設定ファイルをグローバルの設定と上のフォルダから重ねて読み、CLI・MCP・VS Code 拡張機能で共通にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 352/README.md
+  name: 'PR #352 目次と概要'
+  description: 'PR #352「記法の新設 2 件（文書の先頭のマーカーでページの設定・cards のマーカーでカードの格子）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 352/VSCode拡張機能.md
+  name: 'PR #352 VSCode拡張機能の計画書'
+  description: 'PR #352「記法の新設 2 件（文書の先頭のマーカーでページの設定・cards のマーカーでカードの格子）」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 352/ライブラリ本体.md
+  name: 'PR #352 ライブラリ本体の計画書'
+  description: 'PR #352「記法の新設 2 件（文書の先頭のマーカーでページの設定・cards のマーカーでカードの格子）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 352/確認ログ.md
+  name: 'PR #352 確認ログ'
+  description: 'PR #352「記法の新設 2 件（文書の先頭のマーカーでページの設定・cards のマーカーでカードの格子）」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 352/要件.md
+  name: 'PR #352 要件と変更箇所の由来'
+  description: 'PR #352「記法の新設 2 件（文書の先頭のマーカーでページの設定・cards のマーカーでカードの格子）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 353/ClaudeCodeプラグイン.md
+  name: 'PR #353 ClaudeCodeプラグインの計画書'
+  description: 'PR #353「端末の設定のフォルダに CSS のテンプレートを配置し、MCP で一覧・登録・配置する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 353/README.md
+  name: 'PR #353 目次と概要'
+  description: 'PR #353「端末の設定のフォルダに CSS のテンプレートを配置し、MCP で一覧・登録・配置する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 353/要件.md
+  name: 'PR #353 要件と変更箇所の由来'
+  description: 'PR #353「端末の設定のフォルダに CSS のテンプレートを配置し、MCP で一覧・登録・配置する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 354/ClaudeCodeプラグイン.md
+  name: 'PR #354 ClaudeCodeプラグインの計画書'
+  description: 'PR #354「プラグインに global-setup・setup のスキルを置き、tmux でサーバーを起動して設定を利用者に確認しながら作る」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 354/README.md
+  name: 'PR #354 目次と概要'
+  description: 'PR #354「プラグインに global-setup・setup のスキルを置き、tmux でサーバーを起動して設定を利用者に確認しながら作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 354/ライブラリ本体.md
+  name: 'PR #354 ライブラリ本体の計画書'
+  description: 'PR #354「プラグインに global-setup・setup のスキルを置き、tmux でサーバーを起動して設定を利用者に確認しながら作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 354/確認ログ.md
+  name: 'PR #354 確認ログ'
+  description: 'PR #354「プラグインに global-setup・setup のスキルを置き、tmux でサーバーを起動して設定を利用者に確認しながら作る」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 354/要件.md
+  name: 'PR #354 要件と変更箇所の由来'
+  description: 'PR #354「プラグインに global-setup・setup のスキルを置き、tmux でサーバーを起動して設定を利用者に確認しながら作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 355/ClaudeCodeプラグイン.md
+  name: 'PR #355 ClaudeCodeプラグインの計画書'
+  description: 'PR #355「索引のタグの語彙と、語彙に無いタグの点検をやめる」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 355/README.md
+  name: 'PR #355 目次と概要'
+  description: 'PR #355「索引のタグの語彙と、語彙に無いタグの点検をやめる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 355/ライブラリ本体.md
+  name: 'PR #355 ライブラリ本体の計画書'
+  description: 'PR #355「索引のタグの語彙と、語彙に無いタグの点検をやめる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 355/確認ログ.md
+  name: 'PR #355 確認ログ'
+  description: 'PR #355「索引のタグの語彙と、語彙に無いタグの点検をやめる」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 355/要件.md
+  name: 'PR #355 要件と変更箇所の由来'
+  description: 'PR #355「索引のタグの語彙と、語彙に無いタグの点検をやめる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 360/README.md
+  name: 'PR #360 目次と概要'
+  description: 'PR #360「alias-inject v0.3.0 のエイリアスの元の行のスキーマ（行の alias_type・列名の metadata）を取り込む」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 360/ライブラリ本体.md
+  name: 'PR #360 ライブラリ本体の計画書'
+  description: 'PR #360「alias-inject v0.3.0 のエイリアスの元の行のスキーマ（行の alias_type・列名の metadata）を取り込む」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 360/確認ログ.md
+  name: 'PR #360 確認ログ'
+  description: 'PR #360「alias-inject v0.3.0 のエイリアスの元の行のスキーマ（行の alias_type・列名の metadata）を取り込む」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 360/要件.md
+  name: 'PR #360 要件と変更箇所の由来'
+  description: 'PR #360「alias-inject v0.3.0 のエイリアスの元の行のスキーマ（行の alias_type・列名の metadata）を取り込む」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 369/README.md
+  name: 'PR #369 目次と概要'
+  description: 'PR #369「VS Code 拡張機能の書き出した HTML で、相対パスの libraries と html-scripts.url を Chromium 系のブラウザでも読めるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 369/VSCode拡張機能.md
+  name: 'PR #369 VSCode拡張機能の計画書'
+  description: 'PR #369「VS Code 拡張機能の書き出した HTML で、相対パスの libraries と html-scripts.url を Chromium 系のブラウザでも読めるようにする」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 369/要件.md
+  name: 'PR #369 要件と変更箇所の由来'
+  description: 'PR #369「VS Code 拡張機能の書き出した HTML で、相対パスの libraries と html-scripts.url を Chromium 系のブラウザでも読めるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 370/README.md
+  name: 'PR #370 目次と概要'
+  description: 'PR #370「GitHub の参照から入れたときに prepare の開発用の処理を飛ばし、利用者と同じ入れ方で起動する e2e を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 370/ライブラリ本体.md
+  name: 'PR #370 ライブラリ本体の計画書'
+  description: 'PR #370「GitHub の参照から入れたときに prepare の開発用の処理を飛ばし、利用者と同じ入れ方で起動する e2e を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 370/要件.md
+  name: 'PR #370 要件と変更箇所の由来'
+  description: 'PR #370「GitHub の参照から入れたときに prepare の開発用の処理を飛ばし、利用者と同じ入れ方で起動する e2e を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 371/ClaudeCodeプラグイン.md
+  name: 'PR #371 ClaudeCodeプラグインの計画書'
+  description: 'PR #371「E2E『MCPサーバーを起動・停止する』の test_normal_when_start で、ツールの一覧が 3 つを含むことを確かめる」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 371/README.md
+  name: 'PR #371 目次と概要'
+  description: 'PR #371「E2E『MCPサーバーを起動・停止する』の test_normal_when_start で、ツールの一覧が 3 つを含むことを確かめる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 371/要件.md
+  name: 'PR #371 要件と変更箇所の由来'
+  description: 'PR #371「E2E『MCPサーバーを起動・停止する』の test_normal_when_start で、ツールの一覧が 3 つを含むことを確かめる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 374/README.md
+  name: 'PR #374 目次と概要'
+  description: 'PR #374「配布物のビルドの期待値で、plugin/scripts/session-start.js を生成物として扱う」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 374/ライブラリ本体.md
+  name: 'PR #374 ライブラリ本体の計画書'
+  description: 'PR #374「配布物のビルドの期待値で、plugin/scripts/session-start.js を生成物として扱う」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 374/確認ログ.md
+  name: 'PR #374 確認ログ'
+  description: 'PR #374「配布物のビルドの期待値で、plugin/scripts/session-start.js を生成物として扱う」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 374/要件.md
+  name: 'PR #374 要件と変更箇所の由来'
+  description: 'PR #374「配布物のビルドの期待値で、plugin/scripts/session-start.js を生成物として扱う」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 376/README.md
+  name: 'PR #376 目次と概要'
+  description: 'PR #376「VS Code 拡張機能の E2E の準備で、拡張機能の複製から直下の src/ とその依存を読めるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 376/VSCode拡張機能.md
+  name: 'PR #376 VSCode拡張機能の計画書'
+  description: 'PR #376「VS Code 拡張機能の E2E の準備で、拡張機能の複製から直下の src/ とその依存を読めるようにする」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 376/要件.md
+  name: 'PR #376 要件と変更箇所の由来'
+  description: 'PR #376「VS Code 拡張機能の E2E の準備で、拡張機能の複製から直下の src/ とその依存を読めるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 378/README.md
+  name: 'PR #378 目次と概要'
+  description: 'PR #378「VS Code 拡張機能のプレビューで、設定の aliases のエイリアスのツールチップを出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 378/VSCode拡張機能.md
+  name: 'PR #378 VSCode拡張機能の計画書'
+  description: 'PR #378「VS Code 拡張機能のプレビューで、設定の aliases のエイリアスのツールチップを出す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 378/要件.md
+  name: 'PR #378 要件と変更箇所の由来'
+  description: 'PR #378「VS Code 拡張機能のプレビューで、設定の aliases のエイリアスのツールチップを出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 381/README.md
+  name: 'PR #381 目次と概要'
+  description: 'PR #381「VS Code 拡張機能のプレビューと書き出す HTML へ設定 labels（部品の文言）を通す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 381/VSCode拡張機能.md
+  name: 'PR #381 VSCode拡張機能の計画書'
+  description: 'PR #381「VS Code 拡張機能のプレビューと書き出す HTML へ設定 labels（部品の文言）を通す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 381/要件.md
+  name: 'PR #381 要件と変更箇所の由来'
+  description: 'PR #381「VS Code 拡張機能のプレビューと書き出す HTML へ設定 labels（部品の文言）を通す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 382/README.md
+  name: 'PR #382 目次と概要'
+  description: 'PR #382「mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 382/VSCode拡張機能.md
+  name: 'PR #382 VSCode拡張機能の計画書'
+  description: 'PR #382「mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 382/ライブラリ本体.md
+  name: 'PR #382 ライブラリ本体の計画書'
+  description: 'PR #382「mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 382/確認ログ.md
+  name: 'PR #382 確認ログ'
+  description: 'PR #382「mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 382/要件.md
+  name: 'PR #382 要件と変更箇所の由来'
+  description: 'PR #382「mermaid のコードブロックを VS Code 拡張機能と HTML の書き出しで描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 383/README.md
+  name: 'PR #383 目次と概要'
+  description: 'PR #383「Git フック（lefthook）を除外し、lint・型検査・テストを Git フックで実行しない」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 383/ライブラリ本体.md
+  name: 'PR #383 ライブラリ本体の計画書'
+  description: 'PR #383「Git フック（lefthook）を除外し、lint・型検査・テストを Git フックで実行しない」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 383/要件.md
+  name: 'PR #383 要件と変更箇所の由来'
+  description: 'PR #383「Git フック（lefthook）を除外し、lint・型検査・テストを Git フックで実行しない」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 385/README.md
+  name: 'PR #385 目次と概要'
+  description: 'PR #385「タッチ端末で脚注の番号のツールチップを外のタップで閉じられるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 385/ライブラリ本体.md
+  name: 'PR #385 ライブラリ本体の計画書'
+  description: 'PR #385「タッチ端末で脚注の番号のツールチップを外のタップで閉じられるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 385/確認ログ.md
+  name: 'PR #385 確認ログ'
+  description: 'PR #385「タッチ端末で脚注の番号のツールチップを外のタップで閉じられるようにする」の確認ログを記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 385/要件.md
+  name: 'PR #385 要件と変更箇所の由来'
+  description: 'PR #385「タッチ端末で脚注の番号のツールチップを外のタップで閉じられるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 386/README.md
+  name: 'PR #386 目次と概要'
+  description: 'PR #386「コードブロックとファイルツリーの前に、ほかのブロックと同じ間隔を空ける」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 386/ライブラリ本体.md
+  name: 'PR #386 ライブラリ本体の計画書'
+  description: 'PR #386「コードブロックとファイルツリーの前に、ほかのブロックと同じ間隔を空ける」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 386/要件.md
+  name: 'PR #386 要件と変更箇所の由来'
+  description: 'PR #386「コードブロックとファイルツリーの前に、ほかのブロックと同じ間隔を空ける」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 387/ClaudeCodeプラグイン.md
+  name: 'PR #387 ClaudeCodeプラグインの計画書'
+  description: 'PR #387「マーカーの知らないキー・機能・指定は書き方の警告にせず無視し、知っているキーの値の誤りだけ警告にする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 387/README.md
+  name: 'PR #387 目次と概要'
+  description: 'PR #387「マーカーの知らないキー・機能・指定は書き方の警告にせず無視し、知っているキーの値の誤りだけ警告にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 387/ライブラリ本体.md
+  name: 'PR #387 ライブラリ本体の計画書'
+  description: 'PR #387「マーカーの知らないキー・機能・指定は書き方の警告にせず無視し、知っているキーの値の誤りだけ警告にする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 387/要件.md
+  name: 'PR #387 要件と変更箇所の由来'
+  description: 'PR #387「マーカーの知らないキー・機能・指定は書き方の警告にせず無視し、知っているキーの値の誤りだけ警告にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 393/README.md
+  name: 'PR #393 目次と概要'
+  description: 'PR #393「release/v0.10.0」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 394/ClaudeCodeプラグイン.md
+  name: 'PR #394 ClaudeCodeプラグインの計画書'
+  description: 'PR #394「コードのコメント・文書・UI 文言の単語を、用語の選び方の規約の対応表に合わせて修正する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 394/README.md
+  name: 'PR #394 目次と概要'
+  description: 'PR #394「コードのコメント・文書・UI 文言の単語を、用語の選び方の規約の対応表に合わせて修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 394/VSCode拡張機能.md
+  name: 'PR #394 VSCode拡張機能の計画書'
+  description: 'PR #394「コードのコメント・文書・UI 文言の単語を、用語の選び方の規約の対応表に合わせて修正する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 394/ライブラリ本体.md
+  name: 'PR #394 ライブラリ本体の計画書'
+  description: 'PR #394「コードのコメント・文書・UI 文言の単語を、用語の選び方の規約の対応表に合わせて修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 394/要件.md
+  name: 'PR #394 要件と変更箇所の由来'
+  description: 'PR #394「コードのコメント・文書・UI 文言の単語を、用語の選び方の規約の対応表に合わせて修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 407/README.md
+  name: 'PR #407 目次と概要'
+  description: 'PR #407「リポジトリの移行の手順を参照するテストを、スクリプトを持つ migrations/ のフォルダから参照するようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 407/ライブラリ本体.md
+  name: 'PR #407 ライブラリ本体の計画書'
+  description: 'PR #407「リポジトリの移行の手順を参照するテストを、スクリプトを持つ migrations/ のフォルダから参照するようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 407/要件.md
+  name: 'PR #407 要件と変更箇所の由来'
+  description: 'PR #407「リポジトリの移行の手順を参照するテストを、スクリプトを持つ migrations/ のフォルダから参照するようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 408/README.md
+  name: 'PR #408 目次と概要'
+  description: 'PR #408「ファイルツリーの .mdmark-tree-row の display: flex をファイルツリーの中に限定し、表のキーの階層の折りたたんだ行と絞り込んだ行を隠す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 408/ライブラリ本体.md
+  name: 'PR #408 ライブラリ本体の計画書'
+  description: 'PR #408「ファイルツリーの .mdmark-tree-row の display: flex をファイルツリーの中に限定し、表のキーの階層の折りたたんだ行と絞り込んだ行を隠す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 408/要件.md
+  name: 'PR #408 要件と変更箇所の由来'
+  description: 'PR #408「ファイルツリーの .mdmark-tree-row の display: flex をファイルツリーの中に限定し、表のキーの階層の折りたたんだ行と絞り込んだ行を隠す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 409/Claude Code プラグイン.md
+  name: 'PR #409 Claude Code プラグインの計画書'
+  description: 'PR #409「E2E の 9 件の期待値と準備を、後の PR が変えた出力に合わせる」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 409/README.md
+  name: 'PR #409 目次と概要'
+  description: 'PR #409「E2E の 9 件の期待値と準備を、後の PR が変えた出力に合わせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 409/VS Code 拡張機能.md
+  name: 'PR #409 VS Code 拡張機能の計画書'
+  description: 'PR #409「E2E の 9 件の期待値と準備を、後の PR が変えた出力に合わせる」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 409/ライブラリ本体.md
+  name: 'PR #409 ライブラリ本体の計画書'
+  description: 'PR #409「E2E の 9 件の期待値と準備を、後の PR が変えた出力に合わせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 409/要件.md
+  name: 'PR #409 要件と変更箇所の由来'
+  description: 'PR #409「E2E の 9 件の期待値と準備を、後の PR が変えた出力に合わせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 410/ClaudeCodeプラグイン.md
+  name: 'PR #410 ClaudeCodeプラグインの計画書'
+  description: 'PR #410「E2E の使い方集の 2 ケースで、dev-docs の MCP の呼び出しが既定の時間切れで落ちないようにする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 410/README.md
+  name: 'PR #410 目次と概要'
+  description: 'PR #410「E2E の使い方集の 2 ケースで、dev-docs の MCP の呼び出しが既定の時間切れで落ちないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 410/要件.md
+  name: 'PR #410 要件と変更箇所の由来'
+  description: 'PR #410「E2E の使い方集の 2 ケースで、dev-docs の MCP の呼び出しが既定の時間切れで落ちないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 411/README.md
+  name: 'PR #411 目次と概要'
+  description: 'PR #411「表の操作の E2E 9 件の fail（結合した見出しの絞り込みのボタン・並べ替えの順・ピン止め・はみ出しと幅）を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 411/ライブラリ本体.md
+  name: 'PR #411 ライブラリ本体の計画書'
+  description: 'PR #411「表の操作の E2E 9 件の fail（結合した見出しの絞り込みのボタン・並べ替えの順・ピン止め・はみ出しと幅）を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 411/要件.md
+  name: 'PR #411 要件と変更箇所の由来'
+  description: 'PR #411「表の操作の E2E 9 件の fail（結合した見出しの絞り込みのボタン・並べ替えの順・ピン止め・はみ出しと幅）を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 412/README.md
+  name: 'PR #412 目次と概要'
+  description: 'PR #412「図の操作と表示の E2E 8 件の fail を修正する（ノードのリンク・グラフの項目の上のドラッグ・mermaid の拡大率・ツールチップ・凡例）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 412/ライブラリ本体.md
+  name: 'PR #412 ライブラリ本体の計画書'
+  description: 'PR #412「図の操作と表示の E2E 8 件の fail を修正する（ノードのリンク・グラフの項目の上のドラッグ・mermaid の拡大率・ツールチップ・凡例）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 412/要件.md
+  name: 'PR #412 要件と変更箇所の由来'
+  description: 'PR #412「図の操作と表示の E2E 8 件の fail を修正する（ノードのリンク・グラフの項目の上のドラッグ・mermaid の拡大率・ツールチップ・凡例）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 416/README.md
+  name: 'PR #416 目次と概要'
+  description: 'PR #416「脚注と先頭へ戻るボタンの E2E 5 件の fail（ポインターの操作の時間切れ・戻ったときのフォーカス）を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 416/ライブラリ本体.md
+  name: 'PR #416 ライブラリ本体の計画書'
+  description: 'PR #416「脚注と先頭へ戻るボタンの E2E 5 件の fail（ポインターの操作の時間切れ・戻ったときのフォーカス）を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 416/要件.md
+  name: 'PR #416 要件と変更箇所の由来'
+  description: 'PR #416「脚注と先頭へ戻るボタンの E2E 5 件の fail（ポインターの操作の時間切れ・戻ったときのフォーカス）を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 417/README.md
+  name: 'PR #417 目次と概要'
+  description: 'PR #417「本文の幅とビューの E2E 4 件の fail（wide の広がり・右側の目次との重なり・狭い幅のスクロール・ビューの中の文字の選択）を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 417/ライブラリ本体.md
+  name: 'PR #417 ライブラリ本体の計画書'
+  description: 'PR #417「本文の幅とビューの E2E 4 件の fail（wide の広がり・右側の目次との重なり・狭い幅のスクロール・ビューの中の文字の選択）を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 417/要件.md
+  name: 'PR #417 要件と変更箇所の由来'
+  description: 'PR #417「本文の幅とビューの E2E 4 件の fail（wide の広がり・右側の目次との重なり・狭い幅のスクロール・ビューの中の文字の選択）を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 420/README.md
+  name: 'PR #420 目次と概要'
+  description: 'PR #420「Firefox の E2E で fail する図のリサイズハンドルのドラッグとグラフの項目へのフォーカスの 2 件を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 420/ライブラリ本体.md
+  name: 'PR #420 ライブラリ本体の計画書'
+  description: 'PR #420「Firefox の E2E で fail する図のリサイズハンドルのドラッグとグラフの項目へのフォーカスの 2 件を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 420/要件.md
+  name: 'PR #420 要件と変更箇所の由来'
+  description: 'PR #420「Firefox の E2E で fail する図のリサイズハンドルのドラッグとグラフの項目へのフォーカスの 2 件を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 421/README.md
+  name: 'PR #421 目次と概要'
+  description: 'PR #421「単体テストで先に作った 2 つの Promise を 1 つずつ待ち、全件実行での未処理の拒否を無くす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 421/ライブラリ本体.md
+  name: 'PR #421 ライブラリ本体の計画書'
+  description: 'PR #421「単体テストで先に作った 2 つの Promise を 1 つずつ待ち、全件実行での未処理の拒否を無くす」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 421/要件.md
+  name: 'PR #421 要件と変更箇所の由来'
+  description: 'PR #421「単体テストで先に作った 2 つの Promise を 1 つずつ待ち、全件実行での未処理の拒否を無くす」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 422/README.md
+  name: 'PR #422 目次と概要'
+  description: 'PR #422「文書の先頭の YAML のフロントマターを既定で表示せず、設定で表示に切り替えられるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 422/VSCode拡張機能.md
+  name: 'PR #422 VSCode拡張機能の計画書'
+  description: 'PR #422「文書の先頭の YAML のフロントマターを既定で表示せず、設定で表示に切り替えられるようにする」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 422/ライブラリ本体.md
+  name: 'PR #422 ライブラリ本体の計画書'
+  description: 'PR #422「文書の先頭の YAML のフロントマターを既定で表示せず、設定で表示に切り替えられるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 422/要件.md
+  name: 'PR #422 要件と変更箇所の由来'
+  description: 'PR #422「文書の先頭の YAML のフロントマターを既定で表示せず、設定で表示に切り替えられるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 423/README.md
+  name: 'PR #423 目次と概要'
+  description: 'PR #423「VS Code のプレビューで、折りたたんだセクションの中を編集中にもプレビューが見出しの辺りへ追従するかを確認する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 423/VSCode拡張機能.md
+  name: 'PR #423 VSCode拡張機能の計画書'
+  description: 'PR #423「VS Code のプレビューで、折りたたんだセクションの中を編集中にもプレビューが見出しの辺りへ追従するかを確認する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 423/要件.md
+  name: 'PR #423 要件と変更箇所の由来'
+  description: 'PR #423「VS Code のプレビューで、折りたたんだセクションの中を編集中にもプレビューが見出しの辺りへ追従するかを確認する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 427/README.md
+  name: 'PR #427 目次と概要'
+  description: 'PR #427「差分のパネルとブロックの色分けで、空行の一致による誤った判定を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 427/ライブラリ本体.md
+  name: 'PR #427 ライブラリ本体の計画書'
+  description: 'PR #427「差分のパネルとブロックの色分けで、空行の一致による誤った判定を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 427/要件.md
+  name: 'PR #427 要件と変更箇所の由来'
+  description: 'PR #427「差分のパネルとブロックの色分けで、空行の一致による誤った判定を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 428/README.md
+  name: 'PR #428 目次と概要'
+  description: 'PR #428「まとめた HTML で戻る・進むで文書に戻ったとき、離れたときのスクロール位置から表示する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 428/ライブラリ本体.md
+  name: 'PR #428 ライブラリ本体の計画書'
+  description: 'PR #428「まとめた HTML で戻る・進むで文書に戻ったとき、離れたときのスクロール位置から表示する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 428/要件.md
+  name: 'PR #428 要件と変更箇所の由来'
+  description: 'PR #428「まとめた HTML で戻る・進むで文書に戻ったとき、離れたときのスクロール位置から表示する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 429/README.md
+  name: 'PR #429 目次と概要'
+  description: 'PR #429「master を develop へバックマージする競合の解消」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 430/README.md
+  name: 'PR #430 目次と概要'
+  description: 'PR #430「単体テスト test_to_browserslist が全件実行で 30 秒の時間切れにならないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 430/ライブラリ本体.md
+  name: 'PR #430 ライブラリ本体の計画書'
+  description: 'PR #430「単体テスト test_to_browserslist が全件実行で 30 秒の時間切れにならないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 430/要件.md
+  name: 'PR #430 要件と変更箇所の由来'
+  description: 'PR #430「単体テスト test_to_browserslist が全件実行で 30 秒の時間切れにならないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 435/README.md
+  name: 'PR #435 目次と概要'
+  description: 'PR #435「src/files.yaml に行が無い src/ のファイルの行を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 435/ライブラリ本体.md
+  name: 'PR #435 ライブラリ本体の計画書'
+  description: 'PR #435「src/files.yaml に行が無い src/ のファイルの行を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 435/要件.md
+  name: 'PR #435 要件と変更箇所の由来'
+  description: 'PR #435「src/files.yaml に行が無い src/ のファイルの行を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 438/README.md
+  name: 'PR #438 目次と概要'
+  description: 'PR #438「表のピン止めを選んだ列だけを留める動きにし、留めた列をスクロールの位置で左端か右端に留める」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 438/ライブラリ本体.md
+  name: 'PR #438 ライブラリ本体の計画書'
+  description: 'PR #438「表のピン止めを選んだ列だけを留める動きにし、留めた列をスクロールの位置で左端か右端に留める」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 438/要件.md
+  name: 'PR #438 要件と変更箇所の由来'
+  description: 'PR #438「表のピン止めを選んだ列だけを留める動きにし、留めた列をスクロールの位置で左端か右端に留める」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 439/README.md
+  name: 'PR #439 目次と概要'
+  description: 'PR #439「src/cli/embed.ts の使用していない定数 HTTP_PATTERN と import の resolve を削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 439/ライブラリ本体.md
+  name: 'PR #439 ライブラリ本体の計画書'
+  description: 'PR #439「src/cli/embed.ts の使用していない定数 HTTP_PATTERN と import の resolve を削除する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 439/要件.md
+  name: 'PR #439 要件と変更箇所の由来'
+  description: 'PR #439「src/cli/embed.ts の使用していない定数 HTTP_PATTERN と import の resolve を削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 441/README.md
+  name: 'PR #441 目次と概要'
+  description: 'PR #441「用語集の目次の用語の並びを用語集の冒頭の並びに統一する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 441/要件.md
+  name: 'PR #441 要件と変更箇所の由来'
+  description: 'PR #441「用語集の目次の用語の並びを用語集の冒頭の並びに統一する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 442/README.md
+  name: 'PR #442 目次と概要'
+  description: 'PR #442「結合テスト test_normal_when_range_scripts を通しで実行しても範囲のスクリプトの読み込みを数えられるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 442/ライブラリ本体.md
+  name: 'PR #442 ライブラリ本体の計画書'
+  description: 'PR #442「結合テスト test_normal_when_range_scripts を通しで実行しても範囲のスクリプトの読み込みを数えられるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 442/要件.md
+  name: 'PR #442 要件と変更箇所の由来'
+  description: 'PR #442「結合テスト test_normal_when_range_scripts を通しで実行しても範囲のスクリプトの読み込みを数えられるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 443/README.md
+  name: 'PR #443 目次と概要'
+  description: 'PR #443「390px の枠で描く narrow のストーリーを、390px の画面幅で横にスクロールさせない」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 443/ライブラリ本体.md
+  name: 'PR #443 ライブラリ本体の計画書'
+  description: 'PR #443「390px の枠で描く narrow のストーリーを、390px の画面幅で横にスクロールさせない」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 443/要件.md
+  name: 'PR #443 要件と変更箇所の由来'
+  description: 'PR #443「390px の枠で描く narrow のストーリーを、390px の画面幅で横にスクロールさせない」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 444/ClaudeCodeプラグイン.md
+  name: 'PR #444 ClaudeCodeプラグインの計画書'
+  description: 'PR #444「プラグインの global-setup で MCP の常駐サーバーを systemd --user の unit で起動できるようにする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 444/README.md
+  name: 'PR #444 目次と概要'
+  description: 'PR #444「プラグインの global-setup で MCP の常駐サーバーを systemd --user の unit で起動できるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 444/ライブラリ本体.md
+  name: 'PR #444 ライブラリ本体の計画書'
+  description: 'PR #444「プラグインの global-setup で MCP の常駐サーバーを systemd --user の unit で起動できるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 444/要件.md
+  name: 'PR #444 要件と変更箇所の由来'
+  description: 'PR #444「プラグインの global-setup で MCP の常駐サーバーを systemd --user の unit で起動できるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 445/README.md
+  name: 'PR #445 目次と概要'
+  description: 'PR #445「Mermaid と補足で書き、自動配置で描いて階層を辿れる新しい図（map）を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 445/ライブラリ本体.md
+  name: 'PR #445 ライブラリ本体の計画書'
+  description: 'PR #445「Mermaid と補足で書き、自動配置で描いて階層を辿れる新しい図（map）を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 445/要件.md
+  name: 'PR #445 要件と変更箇所の由来'
+  description: 'PR #445「Mermaid と補足で書き、自動配置で描いて階層を辿れる新しい図（map）を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 448/README.md
+  name: 'PR #448 目次と概要'
+  description: 'PR #448「移行の手順の設計書の食い違い 2 件を修正する（点検する Schema を 4 つに統一する・『バージョンを上げる』の結合テストの準備の記述）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 448/ライブラリ本体.md
+  name: 'PR #448 ライブラリ本体の計画書'
+  description: 'PR #448「移行の手順の設計書の食い違い 2 件を修正する（点検する Schema を 4 つに統一する・『バージョンを上げる』の結合テストの準備の記述）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 448/要件.md
+  name: 'PR #448 要件と変更箇所の由来'
+  description: 'PR #448「移行の手順の設計書の食い違い 2 件を修正する（点検する Schema を 4 つに統一する・『バージョンを上げる』の結合テストの準備の記述）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 449/README.md
+  name: 'PR #449 目次と概要'
+  description: 'PR #449「表の列の幅を、見出しの右端をドラッグして変えられるようにし、ダブルクリックで元の幅に戻す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 449/ライブラリ本体.md
+  name: 'PR #449 ライブラリ本体の計画書'
+  description: 'PR #449「表の列の幅を、見出しの右端をドラッグして変えられるようにし、ダブルクリックで元の幅に戻す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 449/要件.md
+  name: 'PR #449 要件と変更箇所の由来'
+  description: 'PR #449「表の列の幅を、見出しの右端をドラッグして変えられるようにし、ダブルクリックで元の幅に戻す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 452/README.md
+  name: 'PR #452 目次と概要'
+  description: 'PR #452「結合テストの Chromium をプロジェクトで共有し、開いたページを閉じ、並列の上限を設けてメモリの使用を減らす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 452/ライブラリ本体.md
+  name: 'PR #452 ライブラリ本体の計画書'
+  description: 'PR #452「結合テストの Chromium をプロジェクトで共有し、開いたページを閉じ、並列の上限を設けてメモリの使用を減らす」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 452/要件.md
+  name: 'PR #452 要件と変更箇所の由来'
+  description: 'PR #452「結合テストの Chromium をプロジェクトで共有し、開いたページを閉じ、並列の上限を設けてメモリの使用を減らす」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 472/ClaudeCodeプラグイン.md
+  name: 'PR #472 ClaudeCodeプラグインの計画書'
+  description: 'PR #472「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 472/README.md
+  name: 'PR #472 目次と概要'
+  description: 'PR #472「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 472/VSCode拡張機能.md
+  name: 'PR #472 VSCode拡張機能の計画書'
+  description: 'PR #472「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 472/ライブラリ本体.md
+  name: 'PR #472 ライブラリ本体の計画書'
+  description: 'PR #472「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 472/要件.md
+  name: 'PR #472 要件と変更箇所の由来'
+  description: 'PR #472「dev/ を廃止して文書を docs/ 1 つにまとめ、ai-monitor#3307 と同じ構成へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 477/README.md
+  name: 'PR #477 目次と概要'
+  description: 'PR #477「マーカーの設定を JSON で記載できるようにし、マーカーごとに設定の設計書を置く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 477/ライブラリ本体.md
+  name: 'PR #477 ライブラリ本体の計画書'
+  description: 'PR #477「マーカーの設定を JSON で記載できるようにし、マーカーごとに設定の設計書を置く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 477/要件.md
+  name: 'PR #477 要件と変更箇所の由来'
+  description: 'PR #477「マーカーの設定を JSON で記載できるようにし、マーカーごとに設定の設計書を置く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 483/README.md
+  name: 'PR #483 目次と概要'
+  description: 'PR #483「dev-docs が配信から除いている docs/mock/files.yml のバイナリの素材 4 行を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 483/要件.md
+  name: 'PR #483 要件と変更箇所の由来'
+  description: 'PR #483「dev-docs が配信から除いている docs/mock/files.yml のバイナリの素材 4 行を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 484/README.md
+  name: 'PR #484 目次と概要'
+  description: 'PR #484「VS Code 拡張機能のプレビューと書き出す HTML の mount に設定 tooltips と syntax.url を指定する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 484/VSCode拡張機能.md
+  name: 'PR #484 VSCode拡張機能の計画書'
+  description: 'PR #484「VS Code 拡張機能のプレビューと書き出す HTML の mount に設定 tooltips と syntax.url を指定する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 484/ライブラリ本体.md
+  name: 'PR #484 ライブラリ本体の計画書'
+  description: 'PR #484「VS Code 拡張機能のプレビューと書き出す HTML の mount に設定 tooltips と syntax.url を指定する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 484/要件.md
+  name: 'PR #484 要件と変更箇所の由来'
+  description: 'PR #484「VS Code 拡張機能のプレビューと書き出す HTML の mount に設定 tooltips と syntax.url を指定する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 485/README.md
+  name: 'PR #485 目次と概要'
+  description: 'PR #485「結合テストの所要時間を測り、意味の薄い長いテストを削除・軽量化し、ときどき落ちる既存のテストを直す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 485/VSCode拡張機能.md
+  name: 'PR #485 VSCode拡張機能の計画書'
+  description: 'PR #485「結合テストの所要時間を測り、意味の薄い長いテストを削除・軽量化し、ときどき落ちる既存のテストを直す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 485/テスト結果/20261113000000_f844e4e0_結合テストの所要時間の一覧_修正前.md
+  name: 'PR #485 20261113000000_f844e4e0_結合テストの所要時間の一覧_修正前'
+  description: 'PR #485「結合テストの所要時間を測り、意味の薄い長いテストを削除・軽量化し、ときどき落ちる既存のテストを直す」の20261113000000_f844e4e0_結合テストの所要時間の一覧_修正前を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 485/テスト結果/20261113010916_e4879428_結合テストの所要時間の一覧_修正後.md
+  name: 'PR #485 20261113010916_e4879428_結合テストの所要時間の一覧_修正後'
+  description: 'PR #485「結合テストの所要時間を測り、意味の薄い長いテストを削除・軽量化し、ときどき落ちる既存のテストを直す」の20261113010916_e4879428_結合テストの所要時間の一覧_修正後を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 485/ライブラリ本体.md
+  name: 'PR #485 ライブラリ本体の計画書'
+  description: 'PR #485「結合テストの所要時間を測り、意味の薄い長いテストを削除・軽量化し、ときどき落ちる既存のテストを直す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 485/要件.md
+  name: 'PR #485 要件と変更箇所の由来'
+  description: 'PR #485「結合テストの所要時間を測り、意味の薄い長いテストを削除・軽量化し、ときどき落ちる既存のテストを直す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 486/README.md
+  name: 'PR #486 目次と概要'
+  description: 'PR #486「VS Code の結合テスト test_normal_when_range_scripts で CSP の違反が 0 件であることを確認する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 486/VSCode拡張機能.md
+  name: 'PR #486 VSCode拡張機能の計画書'
+  description: 'PR #486「VS Code の結合テスト test_normal_when_range_scripts で CSP の違反が 0 件であることを確認する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 486/要件.md
+  name: 'PR #486 要件と変更箇所の由来'
+  description: 'PR #486「VS Code の結合テスト test_normal_when_range_scripts で CSP の違反が 0 件であることを確認する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 487/README.md
+  name: 'PR #487 目次と概要'
+  description: 'PR #487「モック ui-canvas/80/side-by-side の列ごとのランドマークに列の名前を付け、axe の landmark-unique を無くす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 487/要件.md
+  name: 'PR #487 要件と変更箇所の由来'
+  description: 'PR #487「モック ui-canvas/80/side-by-side の列ごとのランドマークに列の名前を付け、axe の landmark-unique を無くす」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 488/README.md
+  name: 'PR #488 目次と概要'
+  description: 'PR #488「コードブロックのモックの知らないマーカーの例を [!code blink] にし、使用できるマーカーを実装の 6 種類と統一する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 488/ライブラリ本体.md
+  name: 'PR #488 ライブラリ本体の計画書'
+  description: 'PR #488「コードブロックのモックの知らないマーカーの例を [!code blink] にし、使用できるマーカーを実装の 6 種類と統一する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 488/要件.md
+  name: 'PR #488 要件と変更箇所の由来'
+  description: 'PR #488「コードブロックのモックの知らないマーカーの例を [!code blink] にし、使用できるマーカーを実装の 6 種類と統一する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 489/Claude Code プラグイン.md
+  name: 'PR #489 Claude Code プラグインの計画書'
+  description: 'PR #489「src/files.yaml に #352・#354 で追加した行の無い 10 ファイルの行を追加する」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 489/README.md
+  name: 'PR #489 目次と概要'
+  description: 'PR #489「src/files.yaml に #352・#354 で追加した行の無い 10 ファイルの行を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 489/ライブラリ本体.md
+  name: 'PR #489 ライブラリ本体の計画書'
+  description: 'PR #489「src/files.yaml に #352・#354 で追加した行の無い 10 ファイルの行を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 489/要件.md
+  name: 'PR #489 要件と変更箇所の由来'
+  description: 'PR #489「src/files.yaml に #352・#354 で追加した行の無い 10 ファイルの行を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 492/ClaudeCodeプラグイン.md
+  name: 'PR #492 ClaudeCodeプラグインの計画書'
+  description: 'PR #492「プラグインの plugin.json から version を外し、develop に打ったタグで jsDelivr と VS Code 拡張機能を配る」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 492/README.md
+  name: 'PR #492 目次と概要'
+  description: 'PR #492「プラグインの plugin.json から version を外し、develop に打ったタグで jsDelivr と VS Code 拡張機能を配る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 492/VSCode拡張機能.md
+  name: 'PR #492 VSCode拡張機能の計画書'
+  description: 'PR #492「プラグインの plugin.json から version を外し、develop に打ったタグで jsDelivr と VS Code 拡張機能を配る」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 492/ライブラリ本体.md
+  name: 'PR #492 ライブラリ本体の計画書'
+  description: 'PR #492「プラグインの plugin.json から version を外し、develop に打ったタグで jsDelivr と VS Code 拡張機能を配る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 492/要件.md
+  name: 'PR #492 要件と変更箇所の由来'
+  description: 'PR #492「プラグインの plugin.json から version を外し、develop に打ったタグで jsDelivr と VS Code 拡張機能を配る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 494/README.md
+  name: 'PR #494 目次と概要'
+  description: 'PR #494「モジュール構成『ライブラリ本体 / CLI』のフォルダ構成に markdown-check.ts・issues.ts を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 494/ライブラリ本体.md
+  name: 'PR #494 ライブラリ本体の計画書'
+  description: 'PR #494「モジュール構成『ライブラリ本体 / CLI』のフォルダ構成に markdown-check.ts・issues.ts を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 494/要件.md
+  name: 'PR #494 要件と変更箇所の由来'
+  description: 'PR #494「モジュール構成『ライブラリ本体 / CLI』のフォルダ構成に markdown-check.ts・issues.ts を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 497/README.md
+  name: 'PR #497 目次と概要'
+  description: 'PR #497「手で開閉したセクションの開閉を、update で描き直した後も保つ」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 497/ライブラリ本体.md
+  name: 'PR #497 ライブラリ本体の計画書'
+  description: 'PR #497「手で開閉したセクションの開閉を、update で描き直した後も保つ」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 497/要件.md
+  name: 'PR #497 要件と変更箇所の由来'
+  description: 'PR #497「手で開閉したセクションの開閉を、update で描き直した後も保つ」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 505/README.md
+  name: 'PR #505 目次と概要'
+  description: 'PR #505「描いた文書の表示を改善する（表の列の幅の自動計算・ファイルツリーの既定の全開き・コードブロックの帯の線の削除・目次で押した見出しのセクションを開く）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 505/ライブラリ本体.md
+  name: 'PR #505 ライブラリ本体の計画書'
+  description: 'PR #505「描いた文書の表示を改善する（表の列の幅の自動計算・ファイルツリーの既定の全開き・コードブロックの帯の線の削除・目次で押した見出しのセクションを開く）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 505/要件.md
+  name: 'PR #505 要件と変更箇所の由来'
+  description: 'PR #505「描いた文書の表示を改善する（表の列の幅の自動計算・ファイルツリーの既定の全開き・コードブロックの帯の線の削除・目次で押した見出しのセクションを開く）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 506/README.md
+  name: 'PR #506 目次と概要'
+  description: 'PR #506「設計書の記法の説明の icon:名前 を、mdmark の点検で書き方の警告にならない書き方に修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 506/ライブラリ本体.md
+  name: 'PR #506 ライブラリ本体の計画書'
+  description: 'PR #506「設計書の記法の説明の icon:名前 を、mdmark の点検で書き方の警告にならない書き方に修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 506/要件.md
+  name: 'PR #506 要件と変更箇所の由来'
+  description: 'PR #506「設計書の記法の説明の icon:名前 を、mdmark の点検で書き方の警告にならない書き方に修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 508/ClaudeCodeプラグイン.md
+  name: 'PR #508 ClaudeCodeプラグインの計画書'
+  description: 'PR #508「map の図のタッチでのドラッグと、罫線のコードブロックの点検の警告を追加する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 508/README.md
+  name: 'PR #508 目次と概要'
+  description: 'PR #508「map の図のタッチでのドラッグと、罫線のコードブロックの点検の警告を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 508/ライブラリ本体.md
+  name: 'PR #508 ライブラリ本体の計画書'
+  description: 'PR #508「map の図のタッチでのドラッグと、罫線のコードブロックの点検の警告を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 508/要件.md
+  name: 'PR #508 要件と変更箇所の由来'
+  description: 'PR #508「map の図のタッチでのドラッグと、罫線のコードブロックの点検の警告を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 509/README.md
+  name: 'PR #509 目次と概要'
+  description: 'PR #509「公開ドキュメントの Pages を docs/_theme/ のレイアウトで描き、AI Monitor の develop のバージョンへ取り込む」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 509/要件.md
+  name: 'PR #509 要件と変更箇所の由来'
+  description: 'PR #509「公開ドキュメントの Pages を docs/_theme/ のレイアウトで描き、AI Monitor の develop のバージョンへ取り込む」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 510/README.md
+  name: 'PR #510 目次と概要'
+  description: 'PR #510「VS Code 拡張機能の結合テスト『プレビューを再描画する』の test_normal が時間の比較でときどき fail するのを修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 510/VSCode拡張機能.md
+  name: 'PR #510 VSCode拡張機能の計画書'
+  description: 'PR #510「VS Code 拡張機能の結合テスト『プレビューを再描画する』の test_normal が時間の比較でときどき fail するのを修正する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 510/要件.md
+  name: 'PR #510 要件と変更箇所の由来'
+  description: 'PR #510「VS Code 拡張機能の結合テスト『プレビューを再描画する』の test_normal が時間の比較でときどき fail するのを修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 511/README.md
+  name: 'PR #511 目次と概要'
+  description: 'PR #511「develop に入った作業 PR のスクリーンショットとストーリーの画像を削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 511/要件.md
+  name: 'PR #511 要件と変更箇所の由来'
+  description: 'PR #511「develop に入った作業 PR のスクリーンショットとストーリーの画像を削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 512/README.md
+  name: 'PR #512 目次と概要'
+  description: 'PR #512「VS Code 拡張機能を vscode-v* のタグで Marketplace へ公開する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 512/VSCode拡張機能.md
+  name: 'PR #512 VSCode拡張機能の計画書'
+  description: 'PR #512「VS Code 拡張機能を vscode-v* のタグで Marketplace へ公開する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 512/要件.md
+  name: 'PR #512 要件と変更箇所の由来'
+  description: 'PR #512「VS Code 拡張機能を vscode-v* のタグで Marketplace へ公開する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 513/README.md
+  name: 'PR #513 目次と概要'
+  description: 'PR #513「今ある E2E のテストと、E2E だけが使用する部品を develop から削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 513/ライブラリ本体.md
+  name: 'PR #513 ライブラリ本体の計画書'
+  description: 'PR #513「今ある E2E のテストと、E2E だけが使用する部品を develop から削除する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 513/要件.md
+  name: 'PR #513 要件と変更箇所の由来'
+  description: 'PR #513「今ある E2E のテストと、E2E だけが使用する部品を develop から削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 515/README.md
+  name: 'PR #515 目次と概要'
+  description: 'PR #515「VS Code 拡張機能の「HTML に書き出す」で、設定の aliases のエイリアスのツールチップを出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 515/VSCode拡張機能.md
+  name: 'PR #515 VSCode拡張機能の計画書'
+  description: 'PR #515「VS Code 拡張機能の「HTML に書き出す」で、設定の aliases のエイリアスのツールチップを出す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 515/要件.md
+  name: 'PR #515 要件と変更箇所の由来'
+  description: 'PR #515「VS Code 拡張機能の「HTML に書き出す」で、設定の aliases のエイリアスのツールチップを出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 516/README.md
+  name: 'PR #516 目次と概要'
+  description: 'PR #516「side-toc をオフにしたまとめた HTML でも、脚注の番号・戻るリンクで URL の # を書き換えない」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 516/ライブラリ本体.md
+  name: 'PR #516 ライブラリ本体の計画書'
+  description: 'PR #516「side-toc をオフにしたまとめた HTML でも、脚注の番号・戻るリンクで URL の # を書き換えない」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 516/要件.md
+  name: 'PR #516 要件と変更箇所の由来'
+  description: 'PR #516「side-toc をオフにしたまとめた HTML でも、脚注の番号・戻るリンクで URL の # を書き換えない」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 517/Claude Code プラグイン.md
+  name: 'PR #517 Claude Code プラグインの計画書'
+  description: 'PR #517「PreToolUse のフックの出力に permissionDecision を付け、auto モードで入力を書き換えた呼び出しが拒否されないようにする」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 517/README.md
+  name: 'PR #517 目次と概要'
+  description: 'PR #517「PreToolUse のフックの出力に permissionDecision を付け、auto モードで入力を書き換えた呼び出しが拒否されないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 517/要件.md
+  name: 'PR #517 要件と変更箇所の由来'
+  description: 'PR #517「PreToolUse のフックの出力に permissionDecision を付け、auto モードで入力を書き換えた呼び出しが拒否されないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 520/README.md
+  name: 'PR #520 目次と概要'
+  description: 'PR #520「ほかのリポジトリと MindStella のワークスペースの文書のマーカーを JSON の記載へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 520/要件.md
+  name: 'PR #520 要件と変更箇所の由来'
+  description: 'PR #520「ほかのリポジトリと MindStella のワークスペースの文書のマーカーを JSON の記載へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 521/README.md
+  name: 'PR #521 目次と概要'
+  description: 'PR #521「移行の手順のフォルダの legacy-marks.js にまとめた依存のライセンスを表記する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 521/ライブラリ本体.md
+  name: 'PR #521 ライブラリ本体の計画書'
+  description: 'PR #521「移行の手順のフォルダの legacy-marks.js にまとめた依存のライセンスを表記する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 521/要件.md
+  name: 'PR #521 要件と変更箇所の由来'
+  description: 'PR #521「移行の手順のフォルダの legacy-marks.js にまとめた依存のライセンスを表記する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 522/README.md
+  name: 'PR #522 目次と概要'
+  description: 'PR #522「src/files.yaml の config-files.ts の行で重なった MOD-472-116 への implements の 1 つを削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 522/要件.md
+  name: 'PR #522 要件と変更箇所の由来'
+  description: 'PR #522「src/files.yaml の config-files.ts の行で重なった MOD-472-116 への implements の 1 つを削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 523/README.md
+  name: 'PR #523 目次と概要'
+  description: 'PR #523「VS Code 拡張機能の結合テストで、タグ一覧の待ちの経過時間を時計の補正に左右されずに測る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 523/VSCode拡張機能.md
+  name: 'PR #523 VSCode拡張機能の計画書'
+  description: 'PR #523「VS Code 拡張機能の結合テストで、タグ一覧の待ちの経過時間を時計の補正に左右されずに測る」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 523/要件.md
+  name: 'PR #523 要件と変更箇所の由来'
+  description: 'PR #523「VS Code 拡張機能の結合テストで、タグ一覧の待ちの経過時間を時計の補正に左右されずに測る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 531/README.md
+  name: 'PR #531 目次と概要'
+  description: 'PR #531「map で erDiagram・stateDiagram-v2 の Mermaid を、flowchart・シーケンス図と同じ記載方法と操作で描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 531/ライブラリ本体.md
+  name: 'PR #531 ライブラリ本体の計画書'
+  description: 'PR #531「map で erDiagram・stateDiagram-v2 の Mermaid を、flowchart・シーケンス図と同じ記載方法と操作で描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 531/要件.md
+  name: 'PR #531 要件と変更箇所の由来'
+  description: 'PR #531「map で erDiagram・stateDiagram-v2 の Mermaid を、flowchart・シーケンス図と同じ記載方法と操作で描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 533/README.md
+  name: 'PR #533 目次と概要'
+  description: 'PR #533「表の留めた列の幅の合計が見える幅を超えても、留めた列が重なって見えなくならないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 533/ライブラリ本体.md
+  name: 'PR #533 ライブラリ本体の計画書'
+  description: 'PR #533「表の留めた列の幅の合計が見える幅を超えても、留めた列が重なって見えなくならないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 533/要件.md
+  name: 'PR #533 要件と変更箇所の由来'
+  description: 'PR #533「表の留めた列の幅の合計が見える幅を超えても、留めた列が重なって見えなくならないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 534/README.md
+  name: 'PR #534 目次と概要'
+  description: 'PR #534「今の flow・sequence の定義を map へ変換するスクリプトを用意し、flow・sequence を廃止する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 534/ライブラリ本体.md
+  name: 'PR #534 ライブラリ本体の計画書'
+  description: 'PR #534「今の flow・sequence の定義を map へ変換するスクリプトを用意し、flow・sequence を廃止する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 534/要件.md
+  name: 'PR #534 要件と変更箇所の由来'
+  description: 'PR #534「今の flow・sequence の定義を map へ変換するスクリプトを用意し、flow・sequence を廃止する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 536/Claude Code プラグイン.md
+  name: 'PR #536 Claude Code プラグインの計画書'
+  description: 'PR #536「モジュール構成のフォルダ構成（directory）に、どのツリーにも載っていない src/・vscode/src/ のファイルの行を追加する」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 536/README.md
+  name: 'PR #536 目次と概要'
+  description: 'PR #536「モジュール構成のフォルダ構成（directory）に、どのツリーにも載っていない src/・vscode/src/ のファイルの行を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 536/VS Code 拡張機能.md
+  name: 'PR #536 VS Code 拡張機能の計画書'
+  description: 'PR #536「モジュール構成のフォルダ構成（directory）に、どのツリーにも載っていない src/・vscode/src/ のファイルの行を追加する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 536/ライブラリ本体.md
+  name: 'PR #536 ライブラリ本体の計画書'
+  description: 'PR #536「モジュール構成のフォルダ構成（directory）に、どのツリーにも載っていない src/・vscode/src/ のファイルの行を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 536/要件.md
+  name: 'PR #536 要件と変更箇所の由来'
+  description: 'PR #536「モジュール構成のフォルダ構成（directory）に、どのツリーにも載っていない src/・vscode/src/ のファイルの行を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 538/README.md
+  name: 'PR #538 目次と概要'
+  description: 'PR #538「VS Code 拡張機能の結合テスト test_normal_when_library_origin_added のテストの文書の libraries のマーカーを JSON の記載に合わせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 538/VSCode拡張機能.md
+  name: 'PR #538 VSCode拡張機能の計画書'
+  description: 'PR #538「VS Code 拡張機能の結合テスト test_normal_when_library_origin_added のテストの文書の libraries のマーカーを JSON の記載に合わせる」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 538/要件.md
+  name: 'PR #538 要件と変更箇所の由来'
+  description: 'PR #538「VS Code 拡張機能の結合テスト test_normal_when_library_origin_added のテストの文書の libraries のマーカーを JSON の記載に合わせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 540/README.md
+  name: 'PR #540 目次と概要'
+  description: 'PR #540「描き直しで手で変えた部品の開閉を保ち、タブの切り替えで押したタブの見出しの位置を保つ」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 540/ライブラリ本体.md
+  name: 'PR #540 ライブラリ本体の計画書'
+  description: 'PR #540「描き直しで手で変えた部品の開閉を保ち、タブの切り替えで押したタブの見出しの位置を保つ」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 540/要件.md
+  name: 'PR #540 要件と変更箇所の由来'
+  description: 'PR #540「描き直しで手で変えた部品の開閉を保ち、タブの切り替えで押したタブの見出しの位置を保つ」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 541/ClaudeCodeプラグイン.md
+  name: 'PR #541 ClaudeCodeプラグインの計画書'
+  description: 'PR #541「mdmark の記法で記載する文書の拡張子を .mark.md にし、純粋な .md への記法の使用を警告して、記法のルールの参照を 1 セッションに 1 回案内する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 541/README.md
+  name: 'PR #541 目次と概要'
+  description: 'PR #541「mdmark の記法で記載する文書の拡張子を .mark.md にし、純粋な .md への記法の使用を警告して、記法のルールの参照を 1 セッションに 1 回案内する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 541/ライブラリ本体.md
+  name: 'PR #541 ライブラリ本体の計画書'
+  description: 'PR #541「mdmark の記法で記載する文書の拡張子を .mark.md にし、純粋な .md への記法の使用を警告して、記法のルールの参照を 1 セッションに 1 回案内する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 541/要件.md
+  name: 'PR #541 要件と変更箇所の由来'
+  description: 'PR #541「mdmark の記法で記載する文書の拡張子を .mark.md にし、純粋な .md への記法の使用を警告して、記法のルールの参照を 1 セッションに 1 回案内する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 545/README.md
+  name: 'PR #545 目次と概要'
+  description: 'PR #545「ビルドの結合テスト test_normal で、marker-json.mjs を持つ移行の手順のフォルダを名前によらずコピーする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 545/ライブラリ本体.md
+  name: 'PR #545 ライブラリ本体の計画書'
+  description: 'PR #545「ビルドの結合テスト test_normal で、marker-json.mjs を持つ移行の手順のフォルダを名前によらずコピーする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 545/要件.md
+  name: 'PR #545 要件と変更箇所の由来'
+  description: 'PR #545「ビルドの結合テスト test_normal で、marker-json.mjs を持つ移行の手順のフォルダを名前によらずコピーする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 547/README.md
+  name: 'PR #547 目次と概要'
+  description: 'PR #547「結合テスト test_normal_when_unbundled_icons が全件の実行でアイコンの要求を 0 件と記録して fail する原因を特定して修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 547/ライブラリ本体.md
+  name: 'PR #547 ライブラリ本体の計画書'
+  description: 'PR #547「結合テスト test_normal_when_unbundled_icons が全件の実行でアイコンの要求を 0 件と記録して fail する原因を特定して修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 547/要件.md
+  name: 'PR #547 要件と変更箇所の由来'
+  description: 'PR #547「結合テスト test_normal_when_unbundled_icons が全件の実行でアイコンの要求を 0 件と記録して fail する原因を特定して修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 550/README.md
+  name: 'PR #550 目次と概要'
+  description: 'PR #550「比較中に右側の目次の変わったセクションにマーカーを出し、長文の列に表の並べ替えを既定で付けない」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 550/ライブラリ本体.md
+  name: 'PR #550 ライブラリ本体の計画書'
+  description: 'PR #550「比較中に右側の目次の変わったセクションにマーカーを出し、長文の列に表の並べ替えを既定で付けない」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 550/要件.md
+  name: 'PR #550 要件と変更箇所の由来'
+  description: 'PR #550「比較中に右側の目次の変わったセクションにマーカーを出し、長文の列に表の並べ替えを既定で付けない」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 551/README.md
+  name: 'PR #551 目次と概要'
+  description: 'PR #551「配信元の設定に使う場面（when）を記載する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 551/要件.md
+  name: 'PR #551 要件と変更箇所の由来'
+  description: 'PR #551「配信元の設定に使う場面（when）を記載する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 554/Claude Code プラグイン.md
+  name: 'PR #554 Claude Code プラグインの計画書'
+  description: 'PR #554「書き出した HTML から、mdmark を使用していることが読み取れないようにする」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 554/README.md
+  name: 'PR #554 目次と概要'
+  description: 'PR #554「書き出した HTML から、mdmark を使用していることが読み取れないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 554/ライブラリ本体.md
+  name: 'PR #554 ライブラリ本体の計画書'
+  description: 'PR #554「書き出した HTML から、mdmark を使用していることが読み取れないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 554/要件.md
+  name: 'PR #554 要件と変更箇所の由来'
+  description: 'PR #554「書き出した HTML から、mdmark を使用していることが読み取れないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 562/README.md
+  name: 'PR #562 目次と概要'
+  description: 'PR #562「本文・表・図のノードと線から参照でき、ツールチップで出る再利用できる注記の記法を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 562/ライブラリ本体.md
+  name: 'PR #562 ライブラリ本体の計画書'
+  description: 'PR #562「本文・表・図のノードと線から参照でき、ツールチップで出る再利用できる注記の記法を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 562/要件.md
+  name: 'PR #562 要件と変更箇所の由来'
+  description: 'PR #562「本文・表・図のノードと線から参照でき、ツールチップで出る再利用できる注記の記法を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 569/README.md
+  name: 'PR #569 目次と概要'
+  description: 'PR #569「既存の TypeScript 全体に複雑さの lint を error で適用し、違反を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 569/VS Code 拡張機能.md
+  name: 'PR #569 VS Code 拡張機能の計画書'
+  description: 'PR #569「既存の TypeScript 全体に複雑さの lint を error で適用し、違反を修正する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 569/ライブラリ本体.md
+  name: 'PR #569 ライブラリ本体の計画書'
+  description: 'PR #569「既存の TypeScript 全体に複雑さの lint を error で適用し、違反を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 569/要件.md
+  name: 'PR #569 要件と変更箇所の由来'
+  description: 'PR #569「既存の TypeScript 全体に複雑さの lint を error で適用し、違反を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 574/README.md
+  name: 'PR #574 目次と概要'
+  description: 'PR #574「フォルダ構成の設計書（layout）を作成し、今のフォルダ構成をレビューの観点で確認する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 574/リポジトリ全体.md
+  name: 'PR #574 リポジトリ全体の計画書'
+  description: 'PR #574「フォルダ構成の設計書（layout）を作成し、今のフォルダ構成をレビューの観点で確認する」のリポジトリ全体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 574/要件.md
+  name: 'PR #574 要件と変更箇所の由来'
+  description: 'PR #574「フォルダ構成の設計書（layout）を作成し、今のフォルダ構成をレビューの観点で確認する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 577/README.md
+  name: 'PR #577 目次と概要'
+  description: 'PR #577「図の枠のリサイズハンドルに描いた直後から必須の ARIA 属性を持たせ、map の構成図の説明を持つノードのフォーカスできる要素の入れ子を解消する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 577/ライブラリ本体.md
+  name: 'PR #577 ライブラリ本体の計画書'
+  description: 'PR #577「図の枠のリサイズハンドルに描いた直後から必須の ARIA 属性を持たせ、map の構成図の説明を持つノードのフォーカスできる要素の入れ子を解消する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 577/要件.md
+  name: 'PR #577 要件と変更箇所の由来'
+  description: 'PR #577「図の枠のリサイズハンドルに描いた直後から必須の ARIA 属性を持たせ、map の構成図の説明を持つノードのフォーカスできる要素の入れ子を解消する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 578/README.md
+  name: 'PR #578 目次と概要'
+  description: 'PR #578「mdmark のリポジトリの文書（docs/mock・docs/pr・docs/design-policy.md）のマーカーを JSON の記載へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 578/要件.md
+  name: 'PR #578 要件と変更箇所の由来'
+  description: 'PR #578「mdmark のリポジトリの文書（docs/mock・docs/pr・docs/design-policy.md）のマーカーを JSON の記載へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 579/README.md
+  name: 'PR #579 目次と概要'
+  description: 'PR #579「表の設計書から横スクロールの端の影の記述を削除し、影を出さない表の CSS と統一する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 579/ライブラリ本体.md
+  name: 'PR #579 ライブラリ本体の計画書'
+  description: 'PR #579「表の設計書から横スクロールの端の影の記述を削除し、影を出さない表の CSS と統一する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 579/要件.md
+  name: 'PR #579 要件と変更箇所の由来'
+  description: 'PR #579「表の設計書から横スクロールの端の影の記述を削除し、影を出さない表の CSS と統一する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 588/README.md
+  name: 'PR #588 目次と概要'
+  description: 'PR #588「結合テストのタッチの代役が、後のテストに (hover: none)・(pointer: coarse) を残さないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 588/ライブラリ本体.md
+  name: 'PR #588 ライブラリ本体の計画書'
+  description: 'PR #588「結合テストのタッチの代役が、後のテストに (hover: none)・(pointer: coarse) を残さないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 588/要件.md
+  name: 'PR #588 要件と変更箇所の由来'
+  description: 'PR #588「結合テストのタッチの代役が、後のテストに (hover: none)・(pointer: coarse) を残さないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 589/README.md
+  name: 'PR #589 目次と概要'
+  description: 'PR #589「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 4 ファイルに、要素を記載したモジュール構成を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 589/VS Code 拡張機能.md
+  name: 'PR #589 VS Code 拡張機能の計画書'
+  description: 'PR #589「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 4 ファイルに、要素を記載したモジュール構成を作る」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 589/ライブラリ本体.md
+  name: 'PR #589 ライブラリ本体の計画書'
+  description: 'PR #589「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 4 ファイルに、要素を記載したモジュール構成を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 589/要件.md
+  name: 'PR #589 要件と変更箇所の由来'
+  description: 'PR #589「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 4 ファイルに、要素を記載したモジュール構成を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 591/README.md
+  name: 'PR #591 目次と概要'
+  description: 'PR #591「描き直しで手で変えた図のグループ・シーケンス図のブロック・フロントマターの開閉を保つ」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 591/ライブラリ本体.md
+  name: 'PR #591 ライブラリ本体の計画書'
+  description: 'PR #591「描き直しで手で変えた図のグループ・シーケンス図のブロック・フロントマターの開閉を保つ」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 591/要件.md
+  name: 'PR #591 要件と変更箇所の由来'
+  description: 'PR #591「描き直しで手で変えた図のグループ・シーケンス図のブロック・フロントマターの開閉を保つ」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 595/ClaudeCodeプラグイン.md
+  name: 'PR #595 ClaudeCodeプラグインの計画書'
+  description: 'PR #595「記法を含む既存の .md の拡張子を .mark.md へ移し、中身 1 つだけの guide/ のガイドの索引の置き場所を見直す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 595/README.md
+  name: 'PR #595 目次と概要'
+  description: 'PR #595「記法を含む既存の .md の拡張子を .mark.md へ移し、中身 1 つだけの guide/ のガイドの索引の置き場所を見直す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 595/ライブラリ本体.md
+  name: 'PR #595 ライブラリ本体の計画書'
+  description: 'PR #595「記法を含む既存の .md の拡張子を .mark.md へ移し、中身 1 つだけの guide/ のガイドの索引の置き場所を見直す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 595/要件.md
+  name: 'PR #595 要件と変更箇所の由来'
+  description: 'PR #595「記法を含む既存の .md の拡張子を .mark.md へ移し、中身 1 つだけの guide/ のガイドの索引の置き場所を見直す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 596/README.md
+  name: 'PR #596 目次と概要'
+  description: 'PR #596「map で classDiagram・architecture-beta・C4Context の Mermaid を、ER 図・状態遷移図と同じ記載方法と操作で描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 596/ライブラリ本体.md
+  name: 'PR #596 ライブラリ本体の計画書'
+  description: 'PR #596「map で classDiagram・architecture-beta・C4Context の Mermaid を、ER 図・状態遷移図と同じ記載方法と操作で描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 596/要件.md
+  name: 'PR #596 要件と変更箇所の由来'
+  description: 'PR #596「map で classDiagram・architecture-beta・C4Context の Mermaid を、ER 図・状態遷移図と同じ記載方法と操作で描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 600/README.md
+  name: 'PR #600 目次と概要'
+  description: 'PR #600「map の図の説明のツールチップに features.hints と tooltips.diagramPlacement を適用し、ビューの表の長文の列の並べ替えの既定を決める」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 600/ライブラリ本体.md
+  name: 'PR #600 ライブラリ本体の計画書'
+  description: 'PR #600「map の図の説明のツールチップに features.hints と tooltips.diagramPlacement を適用し、ビューの表の長文の列の並べ替えの既定を決める」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 600/要件.md
+  name: 'PR #600 要件と変更箇所の由来'
+  description: 'PR #600「map の図の説明のツールチップに features.hints と tooltips.diagramPlacement を適用し、ビューの表の長文の列の並べ替えの既定を決める」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 610/Claude Code プラグイン.md
+  name: 'PR #610 Claude Code プラグインの計画書'
+  description: 'PR #610「既存の文書を mdmark の書き方と表し方の優先順位（図 → 表 → 箇条書き → 文）に移行する」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 610/README.md
+  name: 'PR #610 目次と概要'
+  description: 'PR #610「既存の文書を mdmark の書き方と表し方の優先順位（図 → 表 → 箇条書き → 文）に移行する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 610/VS Code 拡張機能.md
+  name: 'PR #610 VS Code 拡張機能の計画書'
+  description: 'PR #610「既存の文書を mdmark の書き方と表し方の優先順位（図 → 表 → 箇条書き → 文）に移行する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 610/ライブラリ本体.md
+  name: 'PR #610 ライブラリ本体の計画書'
+  description: 'PR #610「既存の文書を mdmark の書き方と表し方の優先順位（図 → 表 → 箇条書き → 文）に移行する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 610/要件.md
+  name: 'PR #610 要件と変更箇所の由来'
+  description: 'PR #610「既存の文書を mdmark の書き方と表し方の優先順位（図 → 表 → 箇条書き → 文）に移行する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 615/README.md
+  name: 'PR #615 目次と概要'
+  description: 'PR #615「VS Code 拡張機能 mdmark for VS Code にアイコンを付けて Marketplace に表示する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 615/VSCode拡張機能.md
+  name: 'PR #615 VSCode拡張機能の計画書'
+  description: 'PR #615「VS Code 拡張機能 mdmark for VS Code にアイコンを付けて Marketplace に表示する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 615/要件.md
+  name: 'PR #615 要件と変更箇所の由来'
+  description: 'PR #615「VS Code 拡張機能 mdmark for VS Code にアイコンを付けて Marketplace に表示する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 616/README.md
+  name: 'PR #616 目次と概要'
+  description: 'PR #616「ER 図の部品（CMP-472-1）を map の ER 図へ統合して廃止するか決め、統合するなら今の定義を map へ変換する移行の手順を用意する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 616/ライブラリ本体.md
+  name: 'PR #616 ライブラリ本体の計画書'
+  description: 'PR #616「ER 図の部品（CMP-472-1）を map の ER 図へ統合して廃止するか決め、統合するなら今の定義を map へ変換する移行の手順を用意する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 616/要件.md
+  name: 'PR #616 要件と変更箇所の由来'
+  description: 'PR #616「ER 図の部品（CMP-472-1）を map の ER 図へ統合して廃止するか決め、統合するなら今の定義を map へ変換する移行の手順を用意する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 617/README.md
+  name: 'PR #617 目次と概要'
+  description: 'PR #617「Marketplace への公開が一覧に出るまでの待ちを開発コマンドと vsce の設計書に記載する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 617/VS Code 拡張機能.md
+  name: 'PR #617 VS Code 拡張機能の計画書'
+  description: 'PR #617「Marketplace への公開が一覧に出るまでの待ちを開発コマンドと vsce の設計書に記載する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 617/要件.md
+  name: 'PR #617 要件と変更箇所の由来'
+  description: 'PR #617「Marketplace への公開が一覧に出るまでの待ちを開発コマンドと vsce の設計書に記載する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 618/README.md
+  name: 'PR #618 目次と概要'
+  description: 'PR #618「Mermaid の図を securityLevel: "strict" のまま描くときに、click の URL のリンクをノードのリンクにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 618/ライブラリ本体.md
+  name: 'PR #618 ライブラリ本体の計画書'
+  description: 'PR #618「Mermaid の図を securityLevel: "strict" のまま描くときに、click の URL のリンクをノードのリンクにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 618/要件.md
+  name: 'PR #618 要件と変更箇所の由来'
+  description: 'PR #618「Mermaid の図を securityLevel: "strict" のまま描くときに、click の URL のリンクをノードのリンクにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 619/README.md
+  name: 'PR #619 目次と概要'
+  description: 'PR #619「VS Code 拡張機能のビルドのスクリプト（vscode/scripts/）に、複雑さの lint を適用する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 619/ライブラリ本体.md
+  name: 'PR #619 ライブラリ本体の計画書'
+  description: 'PR #619「VS Code 拡張機能のビルドのスクリプト（vscode/scripts/）に、複雑さの lint を適用する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 619/要件.md
+  name: 'PR #619 要件と変更箇所の由来'
+  description: 'PR #619「VS Code 拡張機能のビルドのスクリプト（vscode/scripts/）に、複雑さの lint を適用する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 621/Claude Code プラグイン.md
+  name: 'PR #621 Claude Code プラグインの計画書'
+  description: 'PR #621「ほかのリポジトリが mdmark の develop の最新を参照できるようにする」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 621/README.md
+  name: 'PR #621 目次と概要'
+  description: 'PR #621「ほかのリポジトリが mdmark の develop の最新を参照できるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 621/ライブラリ本体.md
+  name: 'PR #621 ライブラリ本体の計画書'
+  description: 'PR #621「ほかのリポジトリが mdmark の develop の最新を参照できるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 621/要件.md
+  name: 'PR #621 要件と変更箇所の由来'
+  description: 'PR #621「ほかのリポジトリが mdmark の develop の最新を参照できるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 626/Claude Code プラグイン.md
+  name: 'PR #626 Claude Code プラグインの計画書'
+  description: 'PR #626「src/ 以外の管理用の YAML に行の無いファイルの行を追加し、配信元の設定を project-index.yaml へ改名して $schema を差し替える」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 626/README.md
+  name: 'PR #626 目次と概要'
+  description: 'PR #626「src/ 以外の管理用の YAML に行の無いファイルの行を追加し、配信元の設定を project-index.yaml へ改名して $schema を差し替える」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 626/VS Code 拡張機能.md
+  name: 'PR #626 VS Code 拡張機能の計画書'
+  description: 'PR #626「src/ 以外の管理用の YAML に行の無いファイルの行を追加し、配信元の設定を project-index.yaml へ改名して $schema を差し替える」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 626/ライブラリ本体.md
+  name: 'PR #626 ライブラリ本体の計画書'
+  description: 'PR #626「src/ 以外の管理用の YAML に行の無いファイルの行を追加し、配信元の設定を project-index.yaml へ改名して $schema を差し替える」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 626/要件.md
+  name: 'PR #626 要件と変更箇所の由来'
+  description: 'PR #626「src/ 以外の管理用の YAML に行の無いファイルの行を追加し、配信元の設定を project-index.yaml へ改名して $schema を差し替える」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 629/Claude Code プラグイン.md
+  name: 'PR #629 Claude Code プラグインの計画書'
+  description: 'PR #629「develop に v0.14.0 のタグを打つ（#570 を含める）」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 629/README.md
+  name: 'PR #629 目次と概要'
+  description: 'PR #629「develop に v0.14.0 のタグを打つ（#570 を含める）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 629/ライブラリ本体.md
+  name: 'PR #629 ライブラリ本体の計画書'
+  description: 'PR #629「develop に v0.14.0 のタグを打つ（#570 を含める）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 629/要件.md
+  name: 'PR #629 要件と変更箇所の由来'
+  description: 'PR #629「develop に v0.14.0 のタグを打つ（#570 を含める）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 630/README.md
+  name: 'PR #630 目次と概要'
+  description: 'PR #630「純粋な Mermaid のコードブロックにも、記法が無くても付けられるビュワーの操作（シーケンス図の参加者の行の固定・図の中の文字のコピー など）を付ける」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 630/ライブラリ本体.md
+  name: 'PR #630 ライブラリ本体の計画書'
+  description: 'PR #630「純粋な Mermaid のコードブロックにも、記法が無くても付けられるビュワーの操作（シーケンス図の参加者の行の固定・図の中の文字のコピー など）を付ける」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 630/要件.md
+  name: 'PR #630 要件と変更箇所の由来'
+  description: 'PR #630「純粋な Mermaid のコードブロックにも、記法が無くても付けられるビュワーの操作（シーケンス図の参加者の行の固定・図の中の文字のコピー など）を付ける」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 631/README.md
+  name: 'PR #631 目次と概要'
+  description: 'PR #631「map のシーケンス図の参加者の箱で、名前の用語とフォーカスできる要素の入れ子を解消する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 631/ライブラリ本体.md
+  name: 'PR #631 ライブラリ本体の計画書'
+  description: 'PR #631「map のシーケンス図の参加者の箱で、名前の用語とフォーカスできる要素の入れ子を解消する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 631/要件.md
+  name: 'PR #631 要件と変更箇所の由来'
+  description: 'PR #631「map のシーケンス図の参加者の箱で、名前の用語とフォーカスできる要素の入れ子を解消する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 633/README.md
+  name: 'PR #633 目次と概要'
+  description: 'PR #633「dist/index.js を配布ファイルの上限の内に収め、ビルドの結合テストを全 pass に保つ」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 633/ライブラリ本体.md
+  name: 'PR #633 ライブラリ本体の計画書'
+  description: 'PR #633「dist/index.js を配布ファイルの上限の内に収め、ビルドの結合テストを全 pass に保つ」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 633/要件.md
+  name: 'PR #633 要件と変更箇所の由来'
+  description: 'PR #633「dist/index.js を配布ファイルの上限の内に収め、ビルドの結合テストを全 pass に保つ」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 635/README.md
+  name: 'PR #635 目次と概要'
+  description: 'PR #635「VS Code 拡張機能のテストを 1 つの置き場所にまとめ、collectMapStructure の単体テストを structure.ts のテストへ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 635/VSCode拡張機能.md
+  name: 'PR #635 VSCode拡張機能の計画書'
+  description: 'PR #635「VS Code 拡張機能のテストを 1 つの置き場所にまとめ、collectMapStructure の単体テストを structure.ts のテストへ移す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 635/ライブラリ本体.md
+  name: 'PR #635 ライブラリ本体の計画書'
+  description: 'PR #635「VS Code 拡張機能のテストを 1 つの置き場所にまとめ、collectMapStructure の単体テストを structure.ts のテストへ移す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 635/要件.md
+  name: 'PR #635 要件と変更箇所の由来'
+  description: 'PR #635「VS Code 拡張機能のテストを 1 つの置き場所にまとめ、collectMapStructure の単体テストを structure.ts のテストへ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 637/README.md
+  name: 'PR #637 目次と概要'
+  description: 'PR #637「VS Code 拡張機能の結合テスト test_normal_when_map_configured・test_normal_when_version_pinned を、確認する描画・要求を受けるまで待つように修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 637/VSCode拡張機能.md
+  name: 'PR #637 VSCode拡張機能の計画書'
+  description: 'PR #637「VS Code 拡張機能の結合テスト test_normal_when_map_configured・test_normal_when_version_pinned を、確認する描画・要求を受けるまで待つように修正する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 637/要件.md
+  name: 'PR #637 要件と変更箇所の由来'
+  description: 'PR #637「VS Code 拡張機能の結合テスト test_normal_when_map_configured・test_normal_when_version_pinned を、確認する描画・要求を受けるまで待つように修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 641/README.md
+  name: 'PR #641 目次と概要'
+  description: 'PR #641「テストコード（tests/・vscode/tests/）に複雑さの lint を適用し、違反を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 641/VSCode拡張機能.md
+  name: 'PR #641 VSCode拡張機能の計画書'
+  description: 'PR #641「テストコード（tests/・vscode/tests/）に複雑さの lint を適用し、違反を修正する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 641/ライブラリ本体.md
+  name: 'PR #641 ライブラリ本体の計画書'
+  description: 'PR #641「テストコード（tests/・vscode/tests/）に複雑さの lint を適用し、違反を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 641/要件.md
+  name: 'PR #641 要件と変更箇所の由来'
+  description: 'PR #641「テストコード（tests/・vscode/tests/）に複雑さの lint を適用し、違反を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 643/README.md
+  name: 'PR #643 目次と概要'
+  description: 'PR #643「CHANGELOG.md の変更履歴へのリンクを docs/guide/変更履歴.mark.md へ修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 643/要件.md
+  name: 'PR #643 要件と変更箇所の由来'
+  description: 'PR #643「CHANGELOG.md の変更履歴へのリンクを docs/guide/変更履歴.mark.md へ修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 644/README.md
+  name: 'PR #644 目次と概要'
+  description: 'PR #644「AI Monitor v0.4.0 の配布物へ追従する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 644/ライブラリ本体.md
+  name: 'PR #644 ライブラリ本体の計画書'
+  description: 'PR #644「AI Monitor v0.4.0 の配布物へ追従する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 644/要件.md
+  name: 'PR #644 要件と変更箇所の由来'
+  description: 'PR #644「AI Monitor v0.4.0 の配布物へ追従する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 647/README.md
+  name: 'PR #647 目次と概要'
+  description: 'PR #647「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 6 ファイルに、要素を記載したモジュール構成を作る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 647/VS Code 拡張機能.md
+  name: 'PR #647 VS Code 拡張機能の計画書'
+  description: 'PR #647「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 6 ファイルに、要素を記載したモジュール構成を作る」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 647/ライブラリ本体.md
+  name: 'PR #647 ライブラリ本体の計画書'
+  description: 'PR #647「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 6 ファイルに、要素を記載したモジュール構成を作る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 647/要件.md
+  name: 'PR #647 要件と変更箇所の由来'
+  description: 'PR #647「物理ファイルごとのモジュール構成を持たない src/・vscode/src/ の 6 ファイルに、要素を記載したモジュール構成を作る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 648/README.md
+  name: 'PR #648 目次と概要'
+  description: 'PR #648「テスト実行方法の層ごとに実行場所を決め、ランナーで回せる層を GitHub Actions の workflow で回す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 648/ライブラリ本体.md
+  name: 'PR #648 ライブラリ本体の計画書'
+  description: 'PR #648「テスト実行方法の層ごとに実行場所を決め、ランナーで回せる層を GitHub Actions の workflow で回す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 648/要件.md
+  name: 'PR #648 要件と変更箇所の由来'
+  description: 'PR #648「テスト実行方法の層ごとに実行場所を決め、ランナーで回せる層を GitHub Actions の workflow で回す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 649/README.md
+  name: 'PR #649 目次と概要'
+  description: 'PR #649「map で mindmap の Mermaid を、根からの木の配置と、ほかの種類と同じ記載方法と操作で描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 649/ライブラリ本体.md
+  name: 'PR #649 ライブラリ本体の計画書'
+  description: 'PR #649「map で mindmap の Mermaid を、根からの木の配置と、ほかの種類と同じ記載方法と操作で描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 649/要件.md
+  name: 'PR #649 要件と変更箇所の由来'
+  description: 'PR #649「map で mindmap の Mermaid を、根からの木の配置と、ほかの種類と同じ記載方法と操作で描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 653/README.md
+  name: 'PR #653 目次と概要'
+  description: 'PR #653「map に gantt・timeline・gitGraph・journey・block-beta の Mermaid を追加し、flowchart の click で id: のリンク先をノードのリンクにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 653/ライブラリ本体.md
+  name: 'PR #653 ライブラリ本体の計画書'
+  description: 'PR #653「map に gantt・timeline・gitGraph・journey・block-beta の Mermaid を追加し、flowchart の click で id: のリンク先をノードのリンクにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 653/要件.md
+  name: 'PR #653 要件と変更箇所の由来'
+  description: 'PR #653「map に gantt・timeline・gitGraph・journey・block-beta の Mermaid を追加し、flowchart の click で id: のリンク先をノードのリンクにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 654/README.md
+  name: 'PR #654 目次と概要'
+  description: 'PR #654「upgrade の v0.13.0 の変換で map の補足の文字列に `--` があっても、点検のずれで全ての変更を戻さないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 654/ライブラリ本体.md
+  name: 'PR #654 ライブラリ本体の計画書'
+  description: 'PR #654「upgrade の v0.13.0 の変換で map の補足の文字列に `--` があっても、点検のずれで全ての変更を戻さないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 654/要件.md
+  name: 'PR #654 要件と変更箇所の由来'
+  description: 'PR #654「upgrade の v0.13.0 の変換で map の補足の文字列に `--` があっても、点検のずれで全ての変更を戻さないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 655/README.md
+  name: 'PR #655 目次と概要'
+  description: 'PR #655「利用側が dist/index.js を 1 枚の HTML に埋めて Blob の URL から読み込んでも、map・view・comments の部品を読み込めるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 655/ライブラリ本体.md
+  name: 'PR #655 ライブラリ本体の計画書'
+  description: 'PR #655「利用側が dist/index.js を 1 枚の HTML に埋めて Blob の URL から読み込んでも、map・view・comments の部品を読み込めるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 655/要件.md
+  name: 'PR #655 要件と変更箇所の由来'
+  description: 'PR #655「利用側が dist/index.js を 1 枚の HTML に埋めて Blob の URL から読み込んでも、map・view・comments の部品を読み込めるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 657/README.md
+  name: 'PR #657 目次と概要'
+  description: 'PR #657「src/ を層のフォルダから機能ごとのフォルダへ組み直すかを決め、組み直す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 657/VS Code 拡張機能.md
+  name: 'PR #657 VS Code 拡張機能の計画書'
+  description: 'PR #657「src/ を層のフォルダから機能ごとのフォルダへ組み直すかを決め、組み直す」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 657/ライブラリ本体.md
+  name: 'PR #657 ライブラリ本体の計画書'
+  description: 'PR #657「src/ を層のフォルダから機能ごとのフォルダへ組み直すかを決め、組み直す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 657/要件.md
+  name: 'PR #657 要件と変更箇所の由来'
+  description: 'PR #657「src/ を層のフォルダから機能ごとのフォルダへ組み直すかを決め、組み直す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 659/README.md
+  name: 'PR #659 目次と概要'
+  description: 'PR #659「スマホで拡大した図を指で縦横に動かし、ピンチで拡大・縮小し、拡大・縮小・全画面のボタンを図に重ねるパネルにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 659/ライブラリ本体.md
+  name: 'PR #659 ライブラリ本体の計画書'
+  description: 'PR #659「スマホで拡大した図を指で縦横に動かし、ピンチで拡大・縮小し、拡大・縮小・全画面のボタンを図に重ねるパネルにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 659/要件.md
+  name: 'PR #659 要件と変更箇所の由来'
+  description: 'PR #659「スマホで拡大した図を指で縦横に動かし、ピンチで拡大・縮小し、拡大・縮小・全画面のボタンを図に重ねるパネルにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 660/README.md
+  name: 'PR #660 目次と概要'
+  description: 'PR #660「map の順番の再生に手順のバー・手順ごとの再生と速度・なめらかな移動を追加し、C4Container・C4Component・C4Dynamic・C4Deployment を描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 660/ライブラリ本体.md
+  name: 'PR #660 ライブラリ本体の計画書'
+  description: 'PR #660「map の順番の再生に手順のバー・手順ごとの再生と速度・なめらかな移動を追加し、C4Container・C4Component・C4Dynamic・C4Deployment を描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 660/要件.md
+  name: 'PR #660 要件と変更箇所の由来'
+  description: 'PR #660「map の順番の再生に手順のバー・手順ごとの再生と速度・なめらかな移動を追加し、C4Container・C4Component・C4Dynamic・C4Deployment を描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 661/README.md
+  name: 'PR #661 目次と概要'
+  description: 'PR #661「開発ドキュメントのタブの並びとサイドバーのグループを決まりに従って定義し、目次を並べない」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 661/要件.md
+  name: 'PR #661 要件と変更箇所の由来'
+  description: 'PR #661「開発ドキュメントのタブの並びとサイドバーのグループを決まりに従って定義し、目次を並べない」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 663/README.md
+  name: 'PR #663 目次と概要'
+  description: 'PR #663「map の閉じたグループの「{数} 件」をタイトルの行の下に描き、構成図の線が同じ通り道に重ならないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 663/ライブラリ本体.md
+  name: 'PR #663 ライブラリ本体の計画書'
+  description: 'PR #663「map の閉じたグループの「{数} 件」をタイトルの行の下に描き、構成図の線が同じ通り道に重ならないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 663/要件.md
+  name: 'PR #663 要件と変更箇所の由来'
+  description: 'PR #663「map の閉じたグループの「{数} 件」をタイトルの行の下に描き、構成図の線が同じ通り道に重ならないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 665/README.md
+  name: 'PR #665 目次と概要'
+  description: 'PR #665「図のノードとグループの説明のマーカーを、押せる大きさ 24px 以上か隣の押せる要素と間を空けて描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 665/ライブラリ本体.md
+  name: 'PR #665 ライブラリ本体の計画書'
+  description: 'PR #665「図のノードとグループの説明のマーカーを、押せる大きさ 24px 以上か隣の押せる要素と間を空けて描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 665/要件.md
+  name: 'PR #665 要件と変更箇所の由来'
+  description: 'PR #665「図のノードとグループの説明のマーカーを、押せる大きさ 24px 以上か隣の押せる要素と間を空けて描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 668/README.md
+  name: 'PR #668 目次と概要'
+  description: 'PR #668「モジュール構成の functions[].summary・constants[].summary に入った詳細を description へ移し、summary を 1 行の概要にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 668/ライブラリ本体.md
+  name: 'PR #668 ライブラリ本体の計画書'
+  description: 'PR #668「モジュール構成の functions[].summary・constants[].summary に入った詳細を description へ移し、summary を 1 行の概要にする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 668/要件.md
+  name: 'PR #668 要件と変更箇所の由来'
+  description: 'PR #668「モジュール構成の functions[].summary・constants[].summary に入った詳細を description へ移し、summary を 1 行の概要にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 672/ClaudeCodeプラグイン.md
+  name: 'PR #672 ClaudeCodeプラグインの計画書'
+  description: 'PR #672「src/files.yaml に行の無い 17 ファイルを追加し、配信元 mdmark の検索の対象とメタデータを project-index の setup の推奨に合わせて見直す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 672/README.md
+  name: 'PR #672 目次と概要'
+  description: 'PR #672「src/files.yaml に行の無い 17 ファイルを追加し、配信元 mdmark の検索の対象とメタデータを project-index の setup の推奨に合わせて見直す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 672/VSCode拡張機能.md
+  name: 'PR #672 VSCode拡張機能の計画書'
+  description: 'PR #672「src/files.yaml に行の無い 17 ファイルを追加し、配信元 mdmark の検索の対象とメタデータを project-index の setup の推奨に合わせて見直す」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 672/ライブラリ本体.md
+  name: 'PR #672 ライブラリ本体の計画書'
+  description: 'PR #672「src/files.yaml に行の無い 17 ファイルを追加し、配信元 mdmark の検索の対象とメタデータを project-index の setup の推奨に合わせて見直す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 672/要件.md
+  name: 'PR #672 要件と変更箇所の由来'
+  description: 'PR #672「src/files.yaml に行の無い 17 ファイルを追加し、配信元 mdmark の検索の対象とメタデータを project-index の setup の推奨に合わせて見直す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 673/README.md
+  name: 'PR #673 目次と概要'
+  description: 'PR #673「表・コードブロックなど図以外の記法にも、記法が無くても付けられるビュワーの操作を付ける」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 673/ライブラリ本体.md
+  name: 'PR #673 ライブラリ本体の計画書'
+  description: 'PR #673「表・コードブロックなど図以外の記法にも、記法が無くても付けられるビュワーの操作を付ける」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 673/要件.md
+  name: 'PR #673 要件と変更箇所の由来'
+  description: 'PR #673「表・コードブロックなど図以外の記法にも、記法が無くても付けられるビュワーの操作を付ける」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 677/README.md
+  name: 'PR #677 目次と概要'
+  description: 'PR #677「map の C4Dynamic の番号つきの関係を番号の順に手順のバーで再生する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 677/ライブラリ本体.md
+  name: 'PR #677 ライブラリ本体の計画書'
+  description: 'PR #677「map の C4Dynamic の番号つきの関係を番号の順に手順のバーで再生する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 677/要件.md
+  name: 'PR #677 要件と変更箇所の由来'
+  description: 'PR #677「map の C4Dynamic の番号つきの関係を番号の順に手順のバーで再生する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 684/README.md
+  name: 'PR #684 目次と概要'
+  description: 'PR #684「VS Code 拡張機能の mdmark.version で develop を選べるようにし、develop の配布物の作り直しが出したバージョンの migrations/v*/ を書き換えないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 684/VS Code 拡張機能.md
+  name: 'PR #684 VS Code 拡張機能の計画書'
+  description: 'PR #684「VS Code 拡張機能の mdmark.version で develop を選べるようにし、develop の配布物の作り直しが出したバージョンの migrations/v*/ を書き換えないようにする」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 684/ライブラリ本体.md
+  name: 'PR #684 ライブラリ本体の計画書'
+  description: 'PR #684「VS Code 拡張機能の mdmark.version で develop を選べるようにし、develop の配布物の作り直しが出したバージョンの migrations/v*/ を書き換えないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 684/要件.md
+  name: 'PR #684 要件と変更箇所の由来'
+  description: 'PR #684「VS Code 拡張機能の mdmark.version で develop を選べるようにし、develop の配布物の作り直しが出したバージョンの migrations/v*/ を書き換えないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 687/README.md
+  name: 'PR #687 目次と概要'
+  description: 'PR #687「AI Monitor v0.5.0 の配布物へ追従する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 687/ライブラリ本体.md
+  name: 'PR #687 ライブラリ本体の計画書'
+  description: 'PR #687「AI Monitor v0.5.0 の配布物へ追従する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 687/要件.md
+  name: 'PR #687 要件と変更箇所の由来'
+  description: 'PR #687「AI Monitor v0.5.0 の配布物へ追従する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 688/README.md
+  name: 'PR #688 目次と概要'
+  description: 'PR #688「VS Code 拡張機能の結合テストで fail する mermaid の書き出しとプレビューの 2 件を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 688/VS Code 拡張機能.md
+  name: 'PR #688 VS Code 拡張機能の計画書'
+  description: 'PR #688「VS Code 拡張機能の結合テストで fail する mermaid の書き出しとプレビューの 2 件を修正する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 688/要件.md
+  name: 'PR #688 要件と変更箇所の由来'
+  description: 'PR #688「VS Code 拡張機能の結合テストで fail する mermaid の書き出しとプレビューの 2 件を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 689/README.md
+  name: 'PR #689 目次と概要'
+  description: 'PR #689「ER 図 ER-472-3・ER-472-6 の relations に from_column・to_column を追加して設計書の検査に合格させる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 689/ライブラリ本体.md
+  name: 'PR #689 ライブラリ本体の計画書'
+  description: 'PR #689「ER 図 ER-472-3・ER-472-6 の relations に from_column・to_column を追加して設計書の検査に合格させる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 689/要件.md
+  name: 'PR #689 要件と変更箇所の由来'
+  description: 'PR #689「ER 図 ER-472-3・ER-472-6 の relations に from_column・to_column を追加して設計書の検査に合格させる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 690/README.md
+  name: 'PR #690 目次と概要'
+  description: 'PR #690「map のクラス図で、click・link の行のクラスを純粋な Mermaid のコードブロックでもリンクにする（#570 の退行）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 690/ライブラリ本体.md
+  name: 'PR #690 ライブラリ本体の計画書'
+  description: 'PR #690「map のクラス図で、click・link の行のクラスを純粋な Mermaid のコードブロックでもリンクにする（#570 の退行）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 690/要件.md
+  name: 'PR #690 要件と変更箇所の由来'
+  description: 'PR #690「map のクラス図で、click・link の行のクラスを純粋な Mermaid のコードブロックでもリンクにする（#570 の退行）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 691/README.md
+  name: 'PR #691 目次と概要'
+  description: 'PR #691「map のシーケンス図の複合フラグメントのタブの開閉のボタンを、押せる大きさ 24px 以上か、タイトルのボタンと間を空けて描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 691/ライブラリ本体.md
+  name: 'PR #691 ライブラリ本体の計画書'
+  description: 'PR #691「map のシーケンス図の複合フラグメントのタブの開閉のボタンを、押せる大きさ 24px 以上か、タイトルのボタンと間を空けて描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 691/要件.md
+  name: 'PR #691 要件と変更箇所の由来'
+  description: 'PR #691「map のシーケンス図の複合フラグメントのタブの開閉のボタンを、押せる大きさ 24px 以上か、タイトルのボタンと間を空けて描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 692/README.md
+  name: 'PR #692 目次と概要'
+  description: 'PR #692「mdmark upgrade で設定の build がスキーマに合わなくても、手順が書き換える文書をコピーに入れて戻せるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 692/ライブラリ本体.md
+  name: 'PR #692 ライブラリ本体の計画書'
+  description: 'PR #692「mdmark upgrade で設定の build がスキーマに合わなくても、手順が書き換える文書をコピーに入れて戻せるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 692/要件.md
+  name: 'PR #692 要件と変更箇所の由来'
+  description: 'PR #692「mdmark upgrade で設定の build がスキーマに合わなくても、手順が書き換える文書をコピーに入れて戻せるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 694/README.md
+  name: 'PR #694 目次と概要'
+  description: 'PR #694「利用側が dist/index.js を 1 枚の HTML に埋めて使用するときに、mermaid のモジュールも埋めて指定し、jsDelivr へ要求せずに mermaid の図を描けるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 694/ライブラリ本体.md
+  name: 'PR #694 ライブラリ本体の計画書'
+  description: 'PR #694「利用側が dist/index.js を 1 枚の HTML に埋めて使用するときに、mermaid のモジュールも埋めて指定し、jsDelivr へ要求せずに mermaid の図を描けるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 694/要件.md
+  name: 'PR #694 要件と変更箇所の由来'
+  description: 'PR #694「利用側が dist/index.js を 1 枚の HTML に埋めて使用するときに、mermaid のモジュールも埋めて指定し、jsDelivr へ要求せずに mermaid の図を描けるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 695/README.md
+  name: 'PR #695 目次と概要'
+  description: 'PR #695「map のクラス図で、線のラベル・折り返したメンバーの行・図の幅からはみ出るクラスの重なりを修正し、メンバーの型の ~T~ を <T> で描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 695/ライブラリ本体.md
+  name: 'PR #695 ライブラリ本体の計画書'
+  description: 'PR #695「map のクラス図で、線のラベル・折り返したメンバーの行・図の幅からはみ出るクラスの重なりを修正し、メンバーの型の ~T~ を <T> で描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 695/要件.md
+  name: 'PR #695 要件と変更箇所の由来'
+  description: 'PR #695「map のクラス図で、線のラベル・折り返したメンバーの行・図の幅からはみ出るクラスの重なりを修正し、メンバーの型の ~T~ を <T> で描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 696/README.md
+  name: 'PR #696 目次と概要'
+  description: 'PR #696「map のストーリーの結合テスト 7 ファイルの Box・overlaps を、tests/integration/story.ts の共用のものに統一する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 696/ライブラリ本体.md
+  name: 'PR #696 ライブラリ本体の計画書'
+  description: 'PR #696「map のストーリーの結合テスト 7 ファイルの Box・overlaps を、tests/integration/story.ts の共用のものに統一する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 696/要件.md
+  name: 'PR #696 要件と変更箇所の由来'
+  description: 'PR #696「map のストーリーの結合テスト 7 ファイルの Box・overlaps を、tests/integration/story.ts の共用のものに統一する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 698/ClaudeCodeプラグイン.md
+  name: 'PR #698 ClaudeCodeプラグインの計画書'
+  description: 'PR #698「tmux の設計書の前提と実測を、手元の tmux サーバーにつながらない分け方に修正する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 698/README.md
+  name: 'PR #698 目次と概要'
+  description: 'PR #698「tmux の設計書の前提と実測を、手元の tmux サーバーにつながらない分け方に修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 698/要件.md
+  name: 'PR #698 要件と変更箇所の由来'
+  description: 'PR #698「tmux の設計書の前提と実測を、手元の tmux サーバーにつながらない分け方に修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 699/ClaudeCodeプラグイン.md
+  name: 'PR #699 ClaudeCodeプラグインの計画書'
+  description: 'PR #699「Claude Code の画面を mdmark の共通スタイルで描く mod のプラグイン mdmark-style を配置する」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 699/README.md
+  name: 'PR #699 目次と概要'
+  description: 'PR #699「Claude Code の画面を mdmark の共通スタイルで描く mod のプラグイン mdmark-style を配置する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 699/ライブラリ本体.md
+  name: 'PR #699 ライブラリ本体の計画書'
+  description: 'PR #699「Claude Code の画面を mdmark の共通スタイルで描く mod のプラグイン mdmark-style を配置する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 699/要件.md
+  name: 'PR #699 要件と変更箇所の由来'
+  description: 'PR #699「Claude Code の画面を mdmark の共通スタイルで描く mod のプラグイン mdmark-style を配置する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 700/ClaudeCodeプラグイン.md
+  name: 'PR #700 ClaudeCodeプラグインの計画書'
+  description: 'PR #700「mdmark の文書を MCP・CLI・ビュワーのボタンで純粋な Markdown（GFM と Mermaid）に書き出す」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 700/README.md
+  name: 'PR #700 目次と概要'
+  description: 'PR #700「mdmark の文書を MCP・CLI・ビュワーのボタンで純粋な Markdown（GFM と Mermaid）に書き出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 700/ライブラリ本体.md
+  name: 'PR #700 ライブラリ本体の計画書'
+  description: 'PR #700「mdmark の文書を MCP・CLI・ビュワーのボタンで純粋な Markdown（GFM と Mermaid）に書き出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 700/要件.md
+  name: 'PR #700 要件と変更箇所の由来'
+  description: 'PR #700「mdmark の文書を MCP・CLI・ビュワーのボタンで純粋な Markdown（GFM と Mermaid）に書き出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 705/README.md
+  name: 'PR #705 目次と概要'
+  description: 'PR #705「表の見出し行を、mount・VS Code のプレビュー・スクロールする区画の中でも、全ての表で同じ位置に留める」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 705/VS Code 拡張機能.md
+  name: 'PR #705 VS Code 拡張機能の計画書'
+  description: 'PR #705「表の見出し行を、mount・VS Code のプレビュー・スクロールする区画の中でも、全ての表で同じ位置に留める」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 705/ライブラリ本体.md
+  name: 'PR #705 ライブラリ本体の計画書'
+  description: 'PR #705「表の見出し行を、mount・VS Code のプレビュー・スクロールする区画の中でも、全ての表で同じ位置に留める」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 705/要件.md
+  name: 'PR #705 要件と変更箇所の由来'
+  description: 'PR #705「表の見出し行を、mount・VS Code のプレビュー・スクロールする区画の中でも、全ての表で同じ位置に留める」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 707/README.md
+  name: 'PR #707 目次と概要'
+  description: 'PR #707「map の図で薄くした要素の文字のコントラストを 4.5:1 以上にし、表の列の幅のつまみの aria-valuenow を aria-valuemin 以上・aria-valuemax 以下にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 707/ライブラリ本体.md
+  name: 'PR #707 ライブラリ本体の計画書'
+  description: 'PR #707「map の図で薄くした要素の文字のコントラストを 4.5:1 以上にし、表の列の幅のつまみの aria-valuenow を aria-valuemin 以上・aria-valuemax 以下にする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 707/要件.md
+  name: 'PR #707 要件と変更箇所の由来'
+  description: 'PR #707「map の図で薄くした要素の文字のコントラストを 4.5:1 以上にし、表の列の幅のつまみの aria-valuenow を aria-valuemin 以上・aria-valuemax 以下にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 709/README.md
+  name: 'PR #709 目次と概要'
+  description: 'PR #709「map の手順の再生で倍率を変えず、言語が markdown のコードブロックでソースと描画した結果を切り替える」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 709/ライブラリ本体.md
+  name: 'PR #709 ライブラリ本体の計画書'
+  description: 'PR #709「map の手順の再生で倍率を変えず、言語が markdown のコードブロックでソースと描画した結果を切り替える」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 709/要件.md
+  name: 'PR #709 要件と変更箇所の由来'
+  description: 'PR #709「map の手順の再生で倍率を変えず、言語が markdown のコードブロックでソースと描画した結果を切り替える」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 710/README.mark.md
+  name: 'PR #710 目次と概要'
+  description: 'PR #710「map のクラス図などの構成図の上で描く種類でも、click・link の id: のリンク先を resolveIdLink で URL にしてリンクにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 710/ライブラリ本体.mark.md
+  name: 'PR #710 ライブラリ本体の計画書'
+  description: 'PR #710「map のクラス図などの構成図の上で描く種類でも、click・link の id: のリンク先を resolveIdLink で URL にしてリンクにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 710/要件.mark.md
+  name: 'PR #710 要件と変更箇所の由来'
+  description: 'PR #710「map のクラス図などの構成図の上で描く種類でも、click・link の id: のリンク先を resolveIdLink で URL にしてリンクにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 713/README.mark.md
+  name: 'PR #713 目次と概要'
+  description: 'PR #713「map のシーケンス図で、自分へのメッセージのラベルを折り返しの線と重ならない位置に描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 713/ライブラリ本体.mark.md
+  name: 'PR #713 ライブラリ本体の計画書'
+  description: 'PR #713「map のシーケンス図で、自分へのメッセージのラベルを折り返しの線と重ならない位置に描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 713/要件.mark.md
+  name: 'PR #713 要件と変更箇所の由来'
+  description: 'PR #713「map のシーケンス図で、自分へのメッセージのラベルを折り返しの線と重ならない位置に描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 714/README.mark.md
+  name: 'PR #714 目次と概要'
+  description: 'PR #714「モジュール構成の 200 字を超え 2 文以上を持つ summary の詳細を description へ移し、summary を 1 行の概要にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 714/ライブラリ本体.mark.md
+  name: 'PR #714 ライブラリ本体の計画書'
+  description: 'PR #714「モジュール構成の 200 字を超え 2 文以上を持つ summary の詳細を description へ移し、summary を 1 行の概要にする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 714/要件.mark.md
+  name: 'PR #714 要件と変更箇所の由来'
+  description: 'PR #714「モジュール構成の 200 字を超え 2 文以上を持つ summary の詳細を description へ移し、summary を 1 行の概要にする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 715/README.mark.md
+  name: 'PR #715 目次と概要'
+  description: 'PR #715「map のシーケンス図で、参加者のノードとライフラインにポインターを合わせたときに、選んだときと同じ強調を出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 715/ライブラリ本体.mark.md
+  name: 'PR #715 ライブラリ本体の計画書'
+  description: 'PR #715「map のシーケンス図で、参加者のノードとライフラインにポインターを合わせたときに、選んだときと同じ強調を出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 715/要件.mark.md
+  name: 'PR #715 要件と変更箇所の由来'
+  description: 'PR #715「map のシーケンス図で、参加者のノードとライフラインにポインターを合わせたときに、選んだときと同じ強調を出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 716/README.mark.md
+  name: 'PR #716 目次と概要'
+  description: 'PR #716「mdmark-style で、行の詳細・ステップ・ファイルツリー・バッジなど残りの mdmark の機能を Claude Code の画面に描く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 716/mdmark-style.mark.md
+  name: 'PR #716 mdmark-styleの計画書'
+  description: 'PR #716「mdmark-style で、行の詳細・ステップ・ファイルツリー・バッジなど残りの mdmark の機能を Claude Code の画面に描く」のmdmark-styleの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 716/ライブラリ本体.mark.md
+  name: 'PR #716 ライブラリ本体の計画書'
+  description: 'PR #716「mdmark-style で、行の詳細・ステップ・ファイルツリー・バッジなど残りの mdmark の機能を Claude Code の画面に描く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 716/要件.mark.md
+  name: 'PR #716 要件と変更箇所の由来'
+  description: 'PR #716「mdmark-style で、行の詳細・ステップ・ファイルツリー・バッジなど残りの mdmark の機能を Claude Code の画面に描く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 717/README.mark.md
+  name: 'PR #717 目次と概要'
+  description: 'PR #717「map のクラス図で、2 行に折り返したノートの文がノードに収まる高さにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 717/ライブラリ本体.mark.md
+  name: 'PR #717 ライブラリ本体の計画書'
+  description: 'PR #717「map のクラス図で、2 行に折り返したノートの文がノードに収まる高さにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 717/要件.mark.md
+  name: 'PR #717 要件と変更箇所の由来'
+  description: 'PR #717「map のクラス図で、2 行に折り返したノートの文がノードに収まる高さにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 719/README.mark.md
+  name: 'PR #719 目次と概要'
+  description: 'PR #719「map の構成図・状態遷移図で、折り返したノードの名前がノードに収まる大きさにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 719/ライブラリ本体.mark.md
+  name: 'PR #719 ライブラリ本体の計画書'
+  description: 'PR #719「map の構成図・状態遷移図で、折り返したノードの名前がノードに収まる大きさにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 719/要件.mark.md
+  name: 'PR #719 要件と変更箇所の由来'
+  description: 'PR #719「map の構成図・状態遷移図で、折り返したノードの名前がノードに収まる大きさにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 721/README.mark.md
+  name: 'PR #721 目次と概要'
+  description: 'PR #721「map のノードの名前の幅の見積もりを描いたフォントの幅に合わせ、pill の形状の左の余白を見積もりに入れる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 721/ライブラリ本体.mark.md
+  name: 'PR #721 ライブラリ本体の計画書'
+  description: 'PR #721「map のノードの名前の幅の見積もりを描いたフォントの幅に合わせ、pill の形状の左の余白を見積もりに入れる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 721/要件.mark.md
+  name: 'PR #721 要件と変更箇所の由来'
+  description: 'PR #721「map のノードの名前の幅の見積もりを描いたフォントの幅に合わせ、pill の形状の左の余白を見積もりに入れる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 724/README.mark.md
+  name: 'PR #724 目次と概要'
+  description: 'PR #724「用語と脚注のツールチップの 4 辺すべてに枠線を出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 724/ライブラリ本体.mark.md
+  name: 'PR #724 ライブラリ本体の計画書'
+  description: 'PR #724「用語と脚注のツールチップの 4 辺すべてに枠線を出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 724/要件.mark.md
+  name: 'PR #724 要件と変更箇所の由来'
+  description: 'PR #724「用語と脚注のツールチップの 4 辺すべてに枠線を出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 726/README.mark.md
+  name: 'PR #726 目次と概要'
+  description: 'PR #726「表のセルの中の文字を選んでコメントのボタンが出ても、セルと表の幅を変えないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 726/ライブラリ本体.mark.md
+  name: 'PR #726 ライブラリ本体の計画書'
+  description: 'PR #726「表のセルの中の文字を選んでコメントのボタンが出ても、セルと表の幅を変えないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 726/要件.mark.md
+  name: 'PR #726 要件と変更箇所の由来'
+  description: 'PR #726「表のセルの中の文字を選んでコメントのボタンが出ても、セルと表の幅を変えないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 727/README.mark.md
+  name: 'PR #727 目次と概要'
+  description: 'PR #727「表の列の幅の計測で DOM の書き換えと幅の読み取りを交互にせず、表の多い文書を描いても画面を止めないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 727/ライブラリ本体.mark.md
+  name: 'PR #727 ライブラリ本体の計画書'
+  description: 'PR #727「表の列の幅の計測で DOM の書き換えと幅の読み取りを交互にせず、表の多い文書を描いても画面を止めないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 727/要件.mark.md
+  name: 'PR #727 要件と変更箇所の由来'
+  description: 'PR #727「表の列の幅の計測で DOM の書き換えと幅の読み取りを交互にせず、表の多い文書を描いても画面を止めないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 730/README.mark.md
+  name: 'PR #730 目次と概要'
+  description: 'PR #730「ピン止めした列の用語のツールチップを、表の見出し行とピン止めした列より手前に出す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 730/ライブラリ本体.mark.md
+  name: 'PR #730 ライブラリ本体の計画書'
+  description: 'PR #730「ピン止めした列の用語のツールチップを、表の見出し行とピン止めした列より手前に出す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 730/要件.mark.md
+  name: 'PR #730 要件と変更箇所の由来'
+  description: 'PR #730「ピン止めした列の用語のツールチップを、表の見出し行とピン止めした列より手前に出す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 731/Claude Code プラグイン.mark.md
+  name: 'PR #731 Claude Code プラグインの計画書'
+  description: 'PR #731「既存の文書の文を削って『文章の書き方』で点検し、エイリアスと用語を登録する」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 731/README.mark.md
+  name: 'PR #731 目次と概要'
+  description: 'PR #731「既存の文書の文を削って『文章の書き方』で点検し、エイリアスと用語を登録する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 731/VS Code 拡張機能.mark.md
+  name: 'PR #731 VS Code 拡張機能の計画書'
+  description: 'PR #731「既存の文書の文を削って『文章の書き方』で点検し、エイリアスと用語を登録する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 731/ライブラリ本体.mark.md
+  name: 'PR #731 ライブラリ本体の計画書'
+  description: 'PR #731「既存の文書の文を削って『文章の書き方』で点検し、エイリアスと用語を登録する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 731/要件.mark.md
+  name: 'PR #731 要件と変更箇所の由来'
+  description: 'PR #731「既存の文書の文を削って『文章の書き方』で点検し、エイリアスと用語を登録する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 732/README.mark.md
+  name: 'PR #732 目次と概要'
+  description: 'PR #732「表の列の幅をセルに見えている文字だけから決め、用語のツールチップの文字で列を広げないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 732/ライブラリ本体.mark.md
+  name: 'PR #732 ライブラリ本体の計画書'
+  description: 'PR #732「表の列の幅をセルに見えている文字だけから決め、用語のツールチップの文字で列を広げないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 732/要件.mark.md
+  name: 'PR #732 要件と変更箇所の由来'
+  description: 'PR #732「表の列の幅をセルに見えている文字だけから決め、用語のツールチップの文字で列を広げないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 733/README.mark.md
+  name: 'PR #733 目次と概要'
+  description: 'PR #733「map のマーカーの引数 mode（boxes・layers・list の見せ方の切り替え）を追加するかを決める」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 733/ライブラリ本体.mark.md
+  name: 'PR #733 ライブラリ本体の計画書'
+  description: 'PR #733「map のマーカーの引数 mode（boxes・layers・list の見せ方の切り替え）を追加するかを決める」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 733/要件.mark.md
+  name: 'PR #733 要件と変更箇所の由来'
+  description: 'PR #733「map のマーカーの引数 mode（boxes・layers・list の見せ方の切り替え）を追加するかを決める」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 735/README.mark.md
+  name: 'PR #735 目次と概要'
+  description: 'PR #735「はみ出す表の既定をピン止めなしにし、差分のブロックでフロントマターの変更を示す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 735/VS Code 拡張機能.mark.md
+  name: 'PR #735 VS Code 拡張機能の計画書'
+  description: 'PR #735「はみ出す表の既定をピン止めなしにし、差分のブロックでフロントマターの変更を示す」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 735/ライブラリ本体.mark.md
+  name: 'PR #735 ライブラリ本体の計画書'
+  description: 'PR #735「はみ出す表の既定をピン止めなしにし、差分のブロックでフロントマターの変更を示す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 735/要件.mark.md
+  name: 'PR #735 要件と変更箇所の由来'
+  description: 'PR #735「はみ出す表の既定をピン止めなしにし、差分のブロックでフロントマターの変更を示す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 736/README.mark.md
+  name: 'PR #736 目次と概要'
+  description: 'PR #736「文書の先頭のフロントマターの title・tags などの値を、索引・文書の一覧・文書のタイトルに使用する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 736/VSCode拡張機能.mark.md
+  name: 'PR #736 VSCode拡張機能の計画書'
+  description: 'PR #736「文書の先頭のフロントマターの title・tags などの値を、索引・文書の一覧・文書のタイトルに使用する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 736/ライブラリ本体.mark.md
+  name: 'PR #736 ライブラリ本体の計画書'
+  description: 'PR #736「文書の先頭のフロントマターの title・tags などの値を、索引・文書の一覧・文書のタイトルに使用する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 736/要件.mark.md
+  name: 'PR #736 要件と変更箇所の由来'
+  description: 'PR #736「文書の先頭のフロントマターの title・tags などの値を、索引・文書の一覧・文書のタイトルに使用する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 737/README.mark.md
+  name: 'PR #737 目次と概要'
+  description: 'PR #737「表のセルの並べ替え・絞り込み・コピーの値から、脚注・注記のツールチップの定義の文字を除く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 737/ライブラリ本体.mark.md
+  name: 'PR #737 ライブラリ本体の計画書'
+  description: 'PR #737「表のセルの並べ替え・絞り込み・コピーの値から、脚注・注記のツールチップの定義の文字を除く」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 737/要件.mark.md
+  name: 'PR #737 要件と変更箇所の由来'
+  description: 'PR #737「表のセルの並べ替え・絞り込み・コピーの値から、脚注・注記のツールチップの定義の文字を除く」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 740/README.mark.md
+  name: 'PR #740 目次と概要'
+  description: 'PR #740「map に A-35 の No 13〜17（確信度のマーカー・変更の表示・環境とシナリオ・書き出し・一覧の表示）を追加するかを決める」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 740/ライブラリ本体.mark.md
+  name: 'PR #740 ライブラリ本体の計画書'
+  description: 'PR #740「map に A-35 の No 13〜17（確信度のマーカー・変更の表示・環境とシナリオ・書き出し・一覧の表示）を追加するかを決める」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 740/要件.mark.md
+  name: 'PR #740 要件と変更箇所の由来'
+  description: 'PR #740「map に A-35 の No 13〜17（確信度のマーカー・変更の表示・環境とシナリオ・書き出し・一覧の表示）を追加するかを決める」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 747/README.mark.md
+  name: 'PR #747 目次と概要'
+  description: 'PR #747「罫線のコードブロックをファイルツリーで描き、mermaid のライブラリへ戻すコードブロックを map で描き、アーキテクチャ図の guide/ の行を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 747/mdmark-style.mark.md
+  name: 'PR #747 mdmark-styleの計画書'
+  description: 'PR #747「罫線のコードブロックをファイルツリーで描き、mermaid のライブラリへ戻すコードブロックを map で描き、アーキテクチャ図の guide/ の行を修正する」のmdmark-styleの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 747/ライブラリ本体.mark.md
+  name: 'PR #747 ライブラリ本体の計画書'
+  description: 'PR #747「罫線のコードブロックをファイルツリーで描き、mermaid のライブラリへ戻すコードブロックを map で描き、アーキテクチャ図の guide/ の行を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 747/要件.mark.md
+  name: 'PR #747 要件と変更箇所の由来'
+  description: 'PR #747「罫線のコードブロックをファイルツリーで描き、mermaid のライブラリへ戻すコードブロックを map で描き、アーキテクチャ図の guide/ の行を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 751/README.mark.md
+  name: 'PR #751 目次と概要'
+  description: 'PR #751「開発コマンドの配布ファイルの上限を 712KB に合わせ、公開ドキュメントの files.yml の行にエイリアスを持たせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 751/ライブラリ本体.mark.md
+  name: 'PR #751 ライブラリ本体の計画書'
+  description: 'PR #751「開発コマンドの配布ファイルの上限を 712KB に合わせ、公開ドキュメントの files.yml の行にエイリアスを持たせる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 751/要件.mark.md
+  name: 'PR #751 要件と変更箇所の由来'
+  description: 'PR #751「開発コマンドの配布ファイルの上限を 712KB に合わせ、公開ドキュメントの files.yml の行にエイリアスを持たせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 753/README.mark.md
+  name: 'PR #753 目次と概要'
+  description: 'PR #753「用語の YAML から用語集の表を描き、書き出した HTML に元の Markdown を埋め込まず描画した HTML から起動する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 753/mdmark-style.mark.md
+  name: 'PR #753 mdmark-styleの計画書'
+  description: 'PR #753「用語の YAML から用語集の表を描き、書き出した HTML に元の Markdown を埋め込まず描画した HTML から起動する」のmdmark-styleの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 753/ライブラリ本体.mark.md
+  name: 'PR #753 ライブラリ本体の計画書'
+  description: 'PR #753「用語の YAML から用語集の表を描き、書き出した HTML に元の Markdown を埋め込まず描画した HTML から起動する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 753/要件.mark.md
+  name: 'PR #753 要件と変更箇所の由来'
+  description: 'PR #753「用語の YAML から用語集の表を描き、書き出した HTML に元の Markdown を埋め込まず描画した HTML から起動する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 761/README.mark.md
+  name: 'PR #761 目次と概要'
+  description: 'PR #761「map の図の接続線を、ノードの近い辺につなぎ、ほかのノードを避けて通す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 761/ライブラリ本体.mark.md
+  name: 'PR #761 ライブラリ本体の計画書'
+  description: 'PR #761「map の図の接続線を、ノードの近い辺につなぎ、ほかのノードを避けて通す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 761/要件.mark.md
+  name: 'PR #761 要件と変更箇所の由来'
+  description: 'PR #761「map の図の接続線を、ノードの近い辺につなぎ、ほかのノードを避けて通す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 763/README.mark.md
+  name: 'PR #763 目次と概要'
+  description: 'PR #763「map の図の ER 図の開閉のボタン・全画面での線の動き・ER 図の 1 対多の向き・グループの角のドラッグでの大きさの変更を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 763/ライブラリ本体.mark.md
+  name: 'PR #763 ライブラリ本体の計画書'
+  description: 'PR #763「map の図の ER 図の開閉のボタン・全画面での線の動き・ER 図の 1 対多の向き・グループの角のドラッグでの大きさの変更を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 763/要件.mark.md
+  name: 'PR #763 要件と変更箇所の由来'
+  description: 'PR #763「map の図の ER 図の開閉のボタン・全画面での線の動き・ER 図の 1 対多の向き・グループの角のドラッグでの大きさの変更を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 770/README.mark.md
+  name: 'PR #770 目次と概要'
+  description: 'PR #770「ER-472-2 の補足の関連を列を持たない実体の記載方法に修正し、設計書の検証に合格させる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 770/ライブラリ本体.mark.md
+  name: 'PR #770 ライブラリ本体の計画書'
+  description: 'PR #770「ER-472-2 の補足の関連を列を持たない実体の記載方法に修正し、設計書の検証に合格させる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 770/要件.mark.md
+  name: 'PR #770 要件と変更箇所の由来'
+  description: 'PR #770「ER-472-2 の補足の関連を列を持たない実体の記載方法に修正し、設計書の検証に合格させる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 772/README.mark.md
+  name: 'PR #772 目次と概要'
+  description: 'PR #772「map の図の線・文字・マインドマップの見た目と押せる範囲を修正し、VS Code の書き出しを描いた HTML から起動し、カーソル・単語・描く処理を統一する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 772/VS Code 拡張機能.mark.md
+  name: 'PR #772 VS Code 拡張機能の計画書'
+  description: 'PR #772「map の図の線・文字・マインドマップの見た目と押せる範囲を修正し、VS Code の書き出しを描いた HTML から起動し、カーソル・単語・描く処理を統一する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 772/ライブラリ本体.mark.md
+  name: 'PR #772 ライブラリ本体の計画書'
+  description: 'PR #772「map の図の線・文字・マインドマップの見た目と押せる範囲を修正し、VS Code の書き出しを描いた HTML から起動し、カーソル・単語・描く処理を統一する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 772/要件.mark.md
+  name: 'PR #772 要件と変更箇所の由来'
+  description: 'PR #772「map の図の線・文字・マインドマップの見た目と押せる範囲を修正し、VS Code の書き出しを描いた HTML から起動し、カーソル・単語・描く処理を統一する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 774/README.mark.md
+  name: 'PR #774 目次と概要'
+  description: 'PR #774「VS Code 拡張機能の結合テストで再び fail する mermaid の書き出しとプレビューの 2 件を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 774/VS Code 拡張機能.mark.md
+  name: 'PR #774 VS Code 拡張機能の計画書'
+  description: 'PR #774「VS Code 拡張機能の結合テストで再び fail する mermaid の書き出しとプレビューの 2 件を修正する」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 774/要件.mark.md
+  name: 'PR #774 要件と変更箇所の由来'
+  description: 'PR #774「VS Code 拡張機能の結合テストで再び fail する mermaid の書き出しとプレビューの 2 件を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 776/Claude Code プラグイン.mark.md
+  name: 'PR #776 Claude Code プラグインの計画書'
+  description: 'PR #776「MCP サーバーとスキルの設計書を knowledge のテンプレートで作成し、実装を設計書に合わせる」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 776/README.mark.md
+  name: 'PR #776 目次と概要'
+  description: 'PR #776「MCP サーバーとスキルの設計書を knowledge のテンプレートで作成し、実装を設計書に合わせる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 776/要件.mark.md
+  name: 'PR #776 要件と変更箇所の由来'
+  description: 'PR #776「MCP サーバーとスキルの設計書を knowledge のテンプレートで作成し、実装を設計書に合わせる」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 782/Claude Code プラグイン.mark.md
+  name: 'PR #782 Claude Code プラグインの計画書'
+  description: 'PR #782「map の図の線の操作と表示を改善し（ドラッグ中のスクロール・ドラッグ後の経路・線の上の文字・データの印の動き）、フックの注入文をプロンプトファイルへ移す」のClaude Code プラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 782/README.mark.md
+  name: 'PR #782 目次と概要'
+  description: 'PR #782「map の図の線の操作と表示を改善し（ドラッグ中のスクロール・ドラッグ後の経路・線の上の文字・データの印の動き）、フックの注入文をプロンプトファイルへ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 782/ライブラリ本体.mark.md
+  name: 'PR #782 ライブラリ本体の計画書'
+  description: 'PR #782「map の図の線の操作と表示を改善し（ドラッグ中のスクロール・ドラッグ後の経路・線の上の文字・データの印の動き）、フックの注入文をプロンプトファイルへ移す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 782/要件.mark.md
+  name: 'PR #782 要件と変更箇所の由来'
+  description: 'PR #782「map の図の線の操作と表示を改善し（ドラッグ中のスクロール・ドラッグ後の経路・線の上の文字・データの印の動き）、フックの注入文をプロンプトファイルへ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 792/README.mark.md
+  name: 'PR #792 目次と概要'
+  description: 'PR #792「差分の表示（左右に並べる見せ方・変更表示のボタンを出さない指定・箇条書きの記号の位置）と map の図・図の指の操作・表の見出し行・狭い幅の目次を改善する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 792/ライブラリ本体.mark.md
+  name: 'PR #792 ライブラリ本体の計画書'
+  description: 'PR #792「差分の表示（左右に並べる見せ方・変更表示のボタンを出さない指定・箇条書きの記号の位置）と map の図・図の指の操作・表の見出し行・狭い幅の目次を改善する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 792/要件.mark.md
+  name: 'PR #792 要件と変更箇所の由来'
+  description: 'PR #792「差分の表示（左右に並べる見せ方・変更表示のボタンを出さない指定・箇条書きの記号の位置）と map の図・図の指の操作・表の見出し行・狭い幅の目次を改善する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 795/ClaudeCodeプラグイン.mark.md
+  name: 'PR #795 ClaudeCodeプラグインの計画書'
+  description: 'PR #795「表の部品を、アプリの画面からカスタム要素 <mdmark-table> として使用できるようにする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 795/README.mark.md
+  name: 'PR #795 目次と概要'
+  description: 'PR #795「表の部品を、アプリの画面からカスタム要素 <mdmark-table> として使用できるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 795/ライブラリ本体.mark.md
+  name: 'PR #795 ライブラリ本体の計画書'
+  description: 'PR #795「表の部品を、アプリの画面からカスタム要素 <mdmark-table> として使用できるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 795/要件.mark.md
+  name: 'PR #795 要件と変更箇所の由来'
+  description: 'PR #795「表の部品を、アプリの画面からカスタム要素 <mdmark-table> として使用できるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 798/README.mark.md
+  name: 'PR #798 目次と概要'
+  description: 'PR #798「dev-docs のメタデータの画面から直コミットしてよい種類を project-index.yaml の direct_commit に追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 798/要件.mark.md
+  name: 'PR #798 要件と変更箇所の由来'
+  description: 'PR #798「dev-docs のメタデータの画面から直コミットしてよい種類を project-index.yaml の direct_commit に追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 799/ClaudeCodeプラグイン.mark.md
+  name: 'PR #799 ClaudeCodeプラグインの計画書'
+  description: 'PR #799「表のほかの部品（ビュー・コメント・図など）を、<mdmark-table> と同じ方式でカスタム要素として使用できるようにする」のClaudeCodeプラグインの計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 799/README.mark.md
+  name: 'PR #799 目次と概要'
+  description: 'PR #799「表のほかの部品（ビュー・コメント・図など）を、<mdmark-table> と同じ方式でカスタム要素として使用できるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 799/ライブラリ本体.mark.md
+  name: 'PR #799 ライブラリ本体の計画書'
+  description: 'PR #799「表のほかの部品（ビュー・コメント・図など）を、<mdmark-table> と同じ方式でカスタム要素として使用できるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 799/要件.mark.md
+  name: 'PR #799 要件と変更箇所の由来'
+  description: 'PR #799「表のほかの部品（ビュー・コメント・図など）を、<mdmark-table> と同じ方式でカスタム要素として使用できるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 801/README.mark.md
+  name: 'PR #801 目次と概要'
+  description: 'PR #801「表のセルの中の動画をモーダルで再生できるようにし、段落の動画にもモーダルで再生する属性を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 801/VSCode拡張機能.mark.md
+  name: 'PR #801 VSCode拡張機能の計画書'
+  description: 'PR #801「表のセルの中の動画をモーダルで再生できるようにし、段落の動画にもモーダルで再生する属性を追加する」のVSCode拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 801/ライブラリ本体.mark.md
+  name: 'PR #801 ライブラリ本体の計画書'
+  description: 'PR #801「表のセルの中の動画をモーダルで再生できるようにし、段落の動画にもモーダルで再生する属性を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 801/要件.mark.md
+  name: 'PR #801 要件と変更箇所の由来'
+  description: 'PR #801「表のセルの中の動画をモーダルで再生できるようにし、段落の動画にもモーダルで再生する属性を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 805/README.mark.md
+  name: 'PR #805 目次と概要'
+  description: 'PR #805「develop の配布物の再作成の失敗を検知してキャッシュを削除し、埋め込んだ動画に比率を保つリサイズハンドルを付ける」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 805/ライブラリ本体.mark.md
+  name: 'PR #805 ライブラリ本体の計画書'
+  description: 'PR #805「develop の配布物の再作成の失敗を検知してキャッシュを削除し、埋め込んだ動画に比率を保つリサイズハンドルを付ける」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 805/要件.mark.md
+  name: 'PR #805 要件と変更箇所の由来'
+  description: 'PR #805「develop の配布物の再作成の失敗を検知してキャッシュを削除し、埋め込んだ動画に比率を保つリサイズハンドルを付ける」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 809/README.mark.md
+  name: 'PR #809 目次と概要'
+  description: 'PR #809「図の枠のリサイズハンドルの押せる範囲を 24px 以上にし、部品『media』のモックのスクリプトのエラーを修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 809/ライブラリ本体.mark.md
+  name: 'PR #809 ライブラリ本体の計画書'
+  description: 'PR #809「図の枠のリサイズハンドルの押せる範囲を 24px 以上にし、部品『media』のモックのスクリプトのエラーを修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 809/要件.mark.md
+  name: 'PR #809 要件と変更箇所の由来'
+  description: 'PR #809「図の枠のリサイズハンドルの押せる範囲を 24px 以上にし、部品『media』のモックのスクリプトのエラーを修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 811/README.mark.md
+  name: 'PR #811 目次と概要'
+  description: 'PR #811「表の列の幅のつまみの押せる範囲を 24px 以上にし、列の並べ替えにドラッグをしない操作を用意し、表の操作のバーで表の高さが増えないようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 811/ライブラリ本体.mark.md
+  name: 'PR #811 ライブラリ本体の計画書'
+  description: 'PR #811「表の列の幅のつまみの押せる範囲を 24px 以上にし、列の並べ替えにドラッグをしない操作を用意し、表の操作のバーで表の高さが増えないようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 811/要件.mark.md
+  name: 'PR #811 要件と変更箇所の由来'
+  description: 'PR #811「表の列の幅のつまみの押せる範囲を 24px 以上にし、列の並べ替えにドラッグをしない操作を用意し、表の操作のバーで表の高さが増えないようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 820/README.mark.md
+  name: 'PR #820 目次と概要'
+  description: 'PR #820「音声の再生バーを見切れずに出し、コードブロックの折り返しを読者が切り替えられるようにし、表以外の部品のドラッグにドラッグしない操作を用意する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 820/ライブラリ本体.mark.md
+  name: 'PR #820 ライブラリ本体の計画書'
+  description: 'PR #820「音声の再生バーを見切れずに出し、コードブロックの折り返しを読者が切り替えられるようにし、表以外の部品のドラッグにドラッグしない操作を用意する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 820/要件.mark.md
+  name: 'PR #820 要件と変更箇所の由来'
+  description: 'PR #820「音声の再生バーを見切れずに出し、コードブロックの折り返しを読者が切り替えられるようにし、表以外の部品のドラッグにドラッグしない操作を用意する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 824/README.mark.md
+  name: 'PR #824 目次と概要'
+  description: 'PR #824「表の不具合 3 件を修正する（列の幅のつまみの aria-valuenow・スマホ幅のテーブル設定のパネルの高さ・列の中身のはみ出し）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 824/ライブラリ本体.mark.md
+  name: 'PR #824 ライブラリ本体の計画書'
+  description: 'PR #824「表の不具合 3 件を修正する（列の幅のつまみの aria-valuenow・スマホ幅のテーブル設定のパネルの高さ・列の中身のはみ出し）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 824/要件.mark.md
+  name: 'PR #824 要件と変更箇所の由来'
+  description: 'PR #824「表の不具合 3 件を修正する（列の幅のつまみの aria-valuenow・スマホ幅のテーブル設定のパネルの高さ・列の中身のはみ出し）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 826/README.mark.md
+  name: 'PR #826 目次と概要'
+  description: 'PR #826「表とタブの前後に、ほかの要素と区別できる余白を取る」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 826/ライブラリ本体.mark.md
+  name: 'PR #826 ライブラリ本体の計画書'
+  description: 'PR #826「表とタブの前後に、ほかの要素と区別できる余白を取る」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 826/要件.mark.md
+  name: 'PR #826 要件と変更箇所の由来'
+  description: 'PR #826「表とタブの前後に、ほかの要素と区別できる余白を取る」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 828/README.mark.md
+  name: 'PR #828 目次と概要'
+  description: 'PR #828「DOM に取り付ける前に描いた表の列の幅のつまみの aria-valuemin・aria-valuenow・aria-valuemax を、取り付けた後と窓の幅が変わった後に有限の値で更新する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 828/ライブラリ本体.mark.md
+  name: 'PR #828 ライブラリ本体の計画書'
+  description: 'PR #828「DOM に取り付ける前に描いた表の列の幅のつまみの aria-valuemin・aria-valuenow・aria-valuemax を、取り付けた後と窓の幅が変わった後に有限の値で更新する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 828/要件.mark.md
+  name: 'PR #828 要件と変更箇所の由来'
+  description: 'PR #828「DOM に取り付ける前に描いた表の列の幅のつまみの aria-valuemin・aria-valuenow・aria-valuemax を、取り付けた後と窓の幅が変わった後に有限の値で更新する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 830/README.mark.md
+  name: 'PR #830 目次と概要'
+  description: 'PR #830「タブの並びを横幅に入りきらないときに折り返さず横スクロールにし、選んだタブを見える位置へ移す」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 830/ライブラリ本体.mark.md
+  name: 'PR #830 ライブラリ本体の計画書'
+  description: 'PR #830「タブの並びを横幅に入りきらないときに折り返さず横スクロールにし、選んだタブを見える位置へ移す」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 830/要件.mark.md
+  name: 'PR #830 要件と変更箇所の由来'
+  description: 'PR #830「タブの並びを横幅に入りきらないときに折り返さず横スクロールにし、選んだタブを見える位置へ移す」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 831/README.mark.md
+  name: 'PR #831 目次と概要'
+  description: 'PR #831「マーカーの今の書き方を参照する処理を削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 831/ライブラリ本体.mark.md
+  name: 'PR #831 ライブラリ本体の計画書'
+  description: 'PR #831「マーカーの今の書き方を参照する処理を削除する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 831/要件.mark.md
+  name: 'PR #831 要件と変更箇所の由来'
+  description: 'PR #831「マーカーの今の書き方を参照する処理を削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 839/README.mark.md
+  name: 'PR #839 目次と概要'
+  description: 'PR #839「表・ビュー・map・コメントのカスタム要素を改善する（表の応答なしと列の幅の見積もり・表の行の単位の指定・状態と見た目の外からの指定・文書をまたいだコメントの一覧）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 839/ライブラリ本体.mark.md
+  name: 'PR #839 ライブラリ本体の計画書'
+  description: 'PR #839「表・ビュー・map・コメントのカスタム要素を改善する（表の応答なしと列の幅の見積もり・表の行の単位の指定・状態と見た目の外からの指定・文書をまたいだコメントの一覧）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 839/要件.mark.md
+  name: 'PR #839 要件と変更箇所の由来'
+  description: 'PR #839「表・ビュー・map・コメントのカスタム要素を改善する（表の応答なしと列の幅の見積もり・表の行の単位の指定・状態と見た目の外からの指定・文書をまたいだコメントの一覧）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 847/README.mark.md
+  name: 'PR #847 目次と概要'
+  description: 'PR #847「表のカスタム要素に、画面の幅で列を隠す指定・列ごとの並べ替えのオフ・セルの縦の揃えの指定を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 847/ライブラリ本体.mark.md
+  name: 'PR #847 ライブラリ本体の計画書'
+  description: 'PR #847「表のカスタム要素に、画面の幅で列を隠す指定・列ごとの並べ替えのオフ・セルの縦の揃えの指定を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 847/要件.mark.md
+  name: 'PR #847 要件と変更箇所の由来'
+  description: 'PR #847「表のカスタム要素に、画面の幅で列を隠す指定・列ごとの並べ替えのオフ・セルの縦の揃えの指定を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 854/README.mark.md
+  name: 'PR #854 目次と概要'
+  description: 'PR #854「表・コメントのカスタム要素の修正と追加 3 件（ピン止めのボタンと列の幅の往復による応答なし・行の追加の入力欄を出す列の指定・入力欄を出さずに選んだ箇所を送信するオプション）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 854/ライブラリ本体.mark.md
+  name: 'PR #854 ライブラリ本体の計画書'
+  description: 'PR #854「表・コメントのカスタム要素の修正と追加 3 件（ピン止めのボタンと列の幅の往復による応答なし・行の追加の入力欄を出す列の指定・入力欄を出さずに選んだ箇所を送信するオプション）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 854/要件.mark.md
+  name: 'PR #854 要件と変更箇所の由来'
+  description: 'PR #854「表・コメントのカスタム要素の修正と追加 3 件（ピン止めのボタンと列の幅の往復による応答なし・行の追加の入力欄を出す列の指定・入力欄を出さずに選んだ箇所を送信するオプション）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 860/README.mark.md
+  name: 'PR #860 目次と概要'
+  description: 'PR #860「表のカスタム要素をブロックにし、動画と画像を画面の高さに収める既定を持たせ、ドラッグの代わりのボタンとメニューを削除する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 860/ライブラリ本体.mark.md
+  name: 'PR #860 ライブラリ本体の計画書'
+  description: 'PR #860「表のカスタム要素をブロックにし、動画と画像を画面の高さに収める既定を持たせ、ドラッグの代わりのボタンとメニューを削除する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 860/要件.mark.md
+  name: 'PR #860 要件と変更箇所の由来'
+  description: 'PR #860「表のカスタム要素をブロックにし、動画と画像を画面の高さに収める既定を持たせ、ドラッグの代わりのボタンとメニューを削除する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 866/README.mark.md
+  name: 'PR #866 目次と概要'
+  description: 'PR #866「カスタム要素への指定の追加と浮く部品・留まる部品が透ける不具合の修正（コメントの一覧・表・ビュー）」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 866/ライブラリ本体.mark.md
+  name: 'PR #866 ライブラリ本体の計画書'
+  description: 'PR #866「カスタム要素への指定の追加と浮く部品・留まる部品が透ける不具合の修正（コメントの一覧・表・ビュー）」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 866/要件.mark.md
+  name: 'PR #866 要件と変更箇所の由来'
+  description: 'PR #866「カスタム要素への指定の追加と浮く部品・留まる部品が透ける不具合の修正（コメントの一覧・表・ビュー）」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 867/README.mark.md
+  name: 'PR #867 目次と概要'
+  description: 'PR #867「コメントの一覧のカスタム要素で、コメントごとの場所と引用を切る行数を指定できるようにする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 867/ライブラリ本体.mark.md
+  name: 'PR #867 ライブラリ本体の計画書'
+  description: 'PR #867「コメントの一覧のカスタム要素で、コメントごとの場所と引用を切る行数を指定できるようにする」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 867/要件.mark.md
+  name: 'PR #867 要件と変更箇所の由来'
+  description: 'PR #867「コメントの一覧のカスタム要素で、コメントごとの場所と引用を切る行数を指定できるようにする」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 870/README.mark.md
+  name: 'PR #870 目次と概要'
+  description: 'PR #870「埋め込んだ動画の読み込みと巻き戻し・表のパネルとドロワーの狭い画面での表示・表の多い文書の描画時間・描き直しで読者が変えた状態の保持・PR ドキュメントの配信をまとめて対応する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 870/ライブラリ本体.mark.md
+  name: 'PR #870 ライブラリ本体の計画書'
+  description: 'PR #870「埋め込んだ動画の読み込みと巻き戻し・表のパネルとドロワーの狭い画面での表示・表の多い文書の描画時間・描き直しで読者が変えた状態の保持・PR ドキュメントの配信をまとめて対応する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 870/要件.mark.md
+  name: 'PR #870 要件と変更箇所の由来'
+  description: 'PR #870「埋め込んだ動画の読み込みと巻き戻し・表のパネルとドロワーの狭い画面での表示・表の多い文書の描画時間・描き直しで読者が変えた状態の保持・PR ドキュメントの配信をまとめて対応する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr

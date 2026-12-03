@@ -139,7 +139,9 @@ functions:
     kind: 関数
     scope: internal
     summary: 文字列の中で、開始と終了が単語の区切り（`wordStarts`）に一致する辞書の単語の位置を、重ならないよう長い単語を先に返却する
-    description: 区切り方は実行環境の辞書に依るため、要件とシナリオの単語の区切りを Node と対応ブラウザの単体テストで確認する。元の文字列を `wordStarts` の区切りごとに NFKC と英字の小文字化をかけてつなぎ、`normalizeWord` で正規化した辞書の単語が区切りの境目から境目までに一致する箇所を、元の文字列の位置に戻して返却する。区切りごとに正規化するため、NFKC で長さが変わる文字があっても位置は元の区切りに一致する。`word` は `words` に指定したままの単語で、正規化した後に同じになる単語が複数あるときは `words` で先の単語
+    description: |-
+      区切り方は実行環境の辞書に依るため、要件とシナリオの単語の区切りを Node と対応ブラウザの単体テストで確認する。元の文字列を `wordStarts` の区切りごとに NFKC と英字の小文字化をかけてつなぎ、`normalizeWord` で正規化した辞書の単語が区切りの境目から境目までに一致する箇所を、元の文字列の位置に戻して返却する。区切りごとに正規化するため、NFKC で長さが変わる文字があっても位置は元の区切りに一致する。`word` は `words` に指定したままの単語で、正規化した後に同じになる単語が複数あるときは `words` で先の単語。
+      `words` の配列ごとに、正規化した単語から `words` の単語を参照する表と、正規化した単語を先頭の文字ごとに長い順に並べた表を、`words` の配列をキーにした `WeakMap` に作って再利用する（同じ配列で呼ぶたびに作り直さない。呼んだ後に配列を書き換えない）。区切りの境目ごとに、その位置の文字で始まる単語だけを長い順に比べる
     args:
       - name: text
         type: string
@@ -177,6 +179,12 @@ functions:
         condition: 単語 `ワークスペース`・`ws`・`MCP`。文字列 `ﾜｰｸｽﾍﾟｰｽとＷＳ` と `mcp と Mcp`
         mock: なし（Node と対応ブラウザの両方で実行する）
         expected: '1 つ目は `{ start: 0, end: 8, word: "ワークスペース" }` と `{ start: 9, end: 11, word: "ws" }`、2 つ目は `word` が `MCP` の 2 つ（`0`〜`3` と `6`〜`9`）'
+      - name: test_find_words_when_words_reused
+        case: 正常
+        summary: 同じ単語の配列で繰り返し呼んでも、新規の配列で呼んだときと同じ位置を返却する
+        condition: 単語 `マーカー`・`ワークスペース`・`WS` の配列で `test_find_words` の 2 つの文字列を順に照合し、同じ中身の新規の配列でも照合する
+        mock: なし
+        expected: どちらの配列でも `test_find_words` と同じ結果
   - name: wordStarts
     title: 単語の区切りの位置を返却する
     container: src/knowledge/dictionary.ts

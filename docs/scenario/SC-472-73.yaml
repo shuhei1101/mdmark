@@ -2590,6 +2590,102 @@ scenarios:
       - 600px へ狭めた後も、どの列のつまみも `aria-valuenow` がその列の今の幅で、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax`
       - 取り付けた後と 600px へ狭めた後のどちらでも、axe の `aria-valid-attr-value` が出ない
     test: test_normal_when_rendered_before_attached
+  - name: 正常シナリオ（スマホの幅で閉じたテーブル設定を出さない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ。画面は幅 390px・高さ 844px
+      - name: テーブル設定を持つ表の Markdown
+        description: 正常シナリオ（スマホの幅でテーブル設定を開く）と同じ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: テーブル設定のパネルを閉じて描く
+        U->>P: 表のメニューからテーブル設定を開き、閉じる
+        P-->>U: パネルを出さず、見出しと表を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後と閉じた後に、テーブル設定のパネルが `hidden` を持ち、画面に出ていない（高さが 0）
+      - 見出しと表の先頭の行が、パネルに隠されず押せる
+    test: test_normal_when_closed_settings_hidden_in_phone_width
+  - name: 正常シナリオ（スマホの幅で絞り込みのドロワーと表のメニューを高さの 25% に収める）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ。画面は幅 390px・高さ 844px
+      - name: 絞り込みと表のメニューを持つ表の Markdown
+        description: '値が 30 種の列に `{"filter": {"type": "select"}}` を付け、`count`・`columns`・`total`・`copy` の機能を持つ表の文書'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 表を描く
+        U->>P: 列の絞り込みを開く
+        P-->>U: 高さを画面の 25% に収めたドロワーを表示
+        U->>P: ドロワーの中をスクロールして最後の値を選ぶ
+        P-->>U: 絞り込んだ表を表示
+        U->>P: 表のメニューを開く
+        P-->>U: 高さを画面の 25% に収めたメニューを表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 絞り込みのドロワーの高さが 211px（画面の高さの 25%）以下で、中をスクロールして最後の値を選べる
+      - 表のメニューのパネルの高さが 211px 以下で、中をスクロールして全ての項目を押せる
+      - ドロワーとパネルが画面の外にはみ出さない
+      - 幅 1280px では、ドロワーとパネルの高さの上限が今のまま（24rem と画面の高さから 32px を引いた高さの小さい方）
+    test: test_normal_when_panels_fit_quarter_height_in_phone_width
+  - name: 正常シナリオ（別の文書へ移って戻っても並べ替えと絞り込みを保つ）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: '`mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す'
+      - name: 文書 A の Markdown
+        description: 正常シナリオ（列の値を選んで絞り込む）の表を 2 つ並べた文書
+      - name: 文書 B の Markdown
+        description: 文書 A と同じ列の表を 2 つ持ち、行を入れ替えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: 並べ替えも絞り込みも無い表を描く
+        U->>P: 2 つ目の表を列で降順に並べ替え、値を 1 つ選んで絞り込む
+        P->>M: documentKey doc-b で文書 B を描かせる
+        M-->>P: 並べ替えも絞り込みも無い表を描く
+        P->>M: documentKey doc-a で文書 A をもう一度描かせる
+        M-->>P: 2 つ目の表だけ並べ替えと絞り込みを戻して描く
+        P-->>U: 操作した状態の文書 A を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書 B の表は、どちらも並べ替えと絞り込みが無い
+      - もう一度描いた文書 A で、2 つ目の表の列の見出しが `aria-sort="descending"` で、選んだ値の行だけが降順に表示され、件数が絞り込んだ行数
+      - もう一度描いた文書 A の 1 つ目の表は、並べ替えと絞り込みが無い
+      - もう一度描いた文書 A で、絞り込みのドロワーと表のメニューが閉じている
+    test: test_normal_when_sort_and_filter_restored_after_document_switch
 lead: '文書の作成者が `<!-- table: {JSON のオブジェクト} -->` 〜 `<!-- /table -->` で表を囲み、読者が描かれた表を見出し行を見ながらページのスクロールで読み込み、列で並べ替え・絞り込み・ピン止めし、閉じた表を開き、表と行の URL をコピーする。'
 primary_actor: 読者
 stakeholders:

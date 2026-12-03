@@ -285,6 +285,35 @@ flows:
     test: test_normal_when_aliases
     refs:
       - SC-472-60#scenarios[正常シナリオ（エイリアスを指定する）]
+  - name: 正常系（多くの文書と用語の一致を求める）
+    summary: 本文の文書 1 件と、1 つの単語だけを本文に持つ文書・用語を 676 件ずつ指定しても、非機能要件『多くの文書と用語の一致を求める時間』の上限の中で一致を返却する
+    setup:
+      - name: 配布物を読み込む Node の処理
+        description: 正常系と同じ
+      - name: 表の多い本文
+        description: インターフェース定義『文書を描く』の「正常系（表の多い文書の列の幅を決める）」と同じ、表 16 個・本文のセル 480 個の文書（ID `self`）
+      - name: 1 つの単語の文書と用語
+        description: 5〜20 文字のかなと漢字の後ろに連番を付けた単語 676 件。単語ごとに、その単語だけを本文に持つ文書（ID `w{連番}`）と、その単語を `term`・`meaning` に持つ用語（ID `W-{連番}`）を索引に並べる
+        notes: MindStella が描いた本文の単語の位置を求めるときと同じ指定（文書 677 件・用語 676 件）
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: collectMatches({ index: 文書 677 件・用語 676 件, documents })
+        M->>M: 文書ごとに地の文を照合する
+        M-->>C: { byDocument, avoided, targets }
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`collectMatches` を呼んでから返却するまでの時間が、非機能要件『多くの文書と用語の一致を求める時間』の上限以内'
+      - 各 `byDocument.w{連番}` が、`id` が `W-{連番}`・`line` が 1・`start` が 0・`end` が単語の文字数の要素を持つ
+    test: test_normal_when_many_documents_and_terms
 lead: 利用側の処理（AI へ本文を返却する MCP・サーバー）が、索引と文書の本文を指定し、画面を出さずに、本文に出た用語・文書の別名の一致とその参照先を受け取る。一致の規則は描いた文書の用語の下線とツールチップと同じ。
 identifier: collectMatches
 idempotent: true

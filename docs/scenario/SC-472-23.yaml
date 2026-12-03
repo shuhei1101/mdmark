@@ -558,6 +558,41 @@ scenarios:
       - 範囲の上に、`wrap` には `true` か `false` を記載することを記載した記載の警告がある
       - タブ群はタブに描かれ、タブ名の並びは指定の無いタブ群と同じく折り返さない
     test: test_error_when_wrap_not_boolean
+  - name: 正常シナリオ（別の文書へ移って戻っても組の無いタブの選択を保つ）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: '`mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す'
+      - name: 文書 A の Markdown
+        description: '`group` の無い `<!-- tabs -->` の範囲を 2 つ（それぞれタブ `npm`・`pnpm`・`yarn`）並べた文書'
+      - name: 文書 B の Markdown
+        description: 文書 A と同じタブを持ち、中身の文字だけを変えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: どちらのタブも npm を選んで描く
+        U->>P: 2 つ目の範囲で yarn を選ぶ
+        P->>M: documentKey doc-b で文書 B を描かせる
+        M-->>P: どちらのタブも npm を選んで描く
+        P->>M: documentKey doc-a で文書 A をもう一度描かせる
+        M-->>P: 2 つ目の範囲だけ yarn を選んで描く
+        P-->>U: 選んだタブの文書 A を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書 B は、どちらの範囲も `npm` のタブが `aria-selected="true"`
+      - もう一度描いた文書 A で、1 つ目の範囲は `npm`、2 つ目の範囲は `yarn` のタブが `aria-selected="true"` で、その中身だけが表示されている
+      - localStorage に、`group` の無いタブの選択の記録が無い
+    test: test_normal_when_document_switched_and_returned
 lead: '文書の作成者が `<!-- tabs -->` 〜 `<!-- /tabs -->` で見出しごとのセクションを囲むと、mdmark が見出しの文字をタブ名にしたタブに描き、読者がタブを切り替えて 1 つの中身を読み込む。`<!-- tabs: {"group": "名前"} -->` で同じ組にしたタブは選択が一致し、選んだタブ名を覚えて再読み込みしても同じタブで開く。`collapse` を記載したタブは、見出し付きの折りたたみに入る。'
 primary_actor: 読者
 stakeholders:

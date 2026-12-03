@@ -40,6 +40,7 @@ accessibility:
   - '`details` と `summary` の既定の開閉の操作（Enter・Space）と開閉の状態のスクリーンリーダーを使用する'
 refs:
   - IF-472-34#constraints[details の範囲]
+  - IF-472-35#constraints[文書のキーで状態を保つ]
 status: planned
 notes:
   HTML: '`<details class="mdmark-collapsible"><summary>{title}</summary>{html}</details>`。タブ・ステップの `collapse` と同じ部品を使用する。モックは `docs/mock/components/details-range/`'
@@ -47,3 +48,8 @@ tags:
   - name: topic:details
     main: true
   - name: action:開閉
+events:
+  - name: 開閉する
+    when: '`summary` を押すか、`summary` にフォーカスして Enter・Space を押す'
+    value: '`details` の `open`'
+    description: '`opts.documentKey` を指定した `mount` では、開閉した状態を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。タブ・ステップの `collapse` の折りたたみも同じ'
