@@ -1033,7 +1033,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-param-graph>` | `definition` | `object` | ✓ | `param` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-map>` | `source` | `string` | ✓ | Mermaid。map の範囲で描ける種類 |
 | `<mdmark-map>` | `data` | `object` |  | 補足。map の範囲の `map-data` と同じキー |
-| `<mdmark-map>` | `options` | `{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; unsupported?: "notice" \| "mermaid" }` |  | map の設定。`before` は差分を出す変更前の Mermaid、`raw` は Raw の切り替えのボタン、`wheelZoom` はホイールでの拡大・縮小、`unsupported` は map が描かない種類の図の表示 |
+| `<mdmark-map>` | `options` | `{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; unsupported?: "notice" \| "mermaid"; fill?: boolean }` |  | map の設定。`before` は差分を出す変更前の Mermaid、`raw` は Raw の切り替えのボタン、`wheelZoom` はホイールでの拡大・縮小、`unsupported` は map が描かない種類の図の表示、`fill` は要素の高さいっぱいの表示 |
 
 <!-- /table -->
 

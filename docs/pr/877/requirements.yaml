@@ -38,11 +38,15 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-map>` の `options` の表に `fill` を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T21:50:40.828242+00:00'
   - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
     new: false
-    change: '`<mdmark-map>` の `options` の表に `fill` を追加する'
-    status: todo
+    change: '`<mdmark-map>` の `options` の表に `fill` を追加し、要素の高さいっぱいに描く節を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T21:50:40.828242+00:00'
 scope_out:
   - item: 文書の中の map の範囲・mermaid のコードブロック・グラフの図の枠を要素の高さいっぱいに広げる指定
     reason: 要望は `<mdmark-map>` の `options` に限る
