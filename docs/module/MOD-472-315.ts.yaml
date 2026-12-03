@@ -9,7 +9,7 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: 部品設計『表』の HTML を返却する。`rowClasses`・`cellClasses`・`lockedRows`・`selectedRow`・`addInput`・`arrayColumns`・`filters[].match`・`filterValues[].match` は部品設計の引数のとおり。`addInput` があるときは `renderAddRow` の代わりに `renderAddInput` を配置し、`arrayColumns` は囲む要素の `data-array-columns` に空白で結んで写す。`filters[].options` は囲む要素の `data-filter-options` に列の位置をキーにした JSON（`{"1":["未着手","完了"]}`）で付け（`options` を持つ列が無ければ付けない）、`arrayValues` は `arrayColumns` の列の本文の `td` に `data-values`（文字列の配列の JSON）で付ける。属性の値は `escapeHtml` でエスケープする。ドロワーの候補は、`arrayValues` を持つ行ではその値、持たない行ではチップの文字から集め、`orderFilterCandidates` で並べる
+    summary: 部品設計『表』の HTML を返却する。`rowClasses`・`cellClasses`・`lockedRows`・`selectedRow`・`addInput`・`arrayColumns`・`filters[].match`・`filterValues[].match` は部品設計の引数のとおり。`addInput` があるときは `renderAddRow` の代わりに `renderAddInput` を配置し、`arrayColumns` は囲む要素の `data-array-columns` に空白で結んで写す。`filters[].options` は囲む要素の `data-filter-options` に列の位置をキーにした JSON（`{"1":["未着手","完了"]}`）で付け（`options` を持つ列が無ければ付けない）、`arrayValues` は `arrayColumns` の列の本文の `td` に `data-values`（文字列の配列の JSON）で付ける。属性の値は `escapeHtml` でエスケープする。値の配列の列のドロワーの候補と、`filterValues` で本文の行を絞る照合（`rowMatches`）は、`arrayValues` を持つ行ではその値、持たない行ではチップの文字で行う。候補は `orderFilterCandidates` で並べる
     description: |-
       | 呼び出し元 | 使い方 |
       | --- | --- |
@@ -217,7 +217,7 @@ functions:
         summary: チップの無い値の配列の列を、`arrayValues` の値で候補と照合を作る
         condition: 部品設計の状態 ArrayValuesRendered の引数
         mock: なし
-        expected: タグの列の `td` が `data-values`（1 行目は `["設計","表"]`）を持ち、タグのドロワーの候補が `設計`・`表`・`図`
+        expected: タグの列の `td` が `data-values`（1 行目は `["設計","表"]`）を持ち、タグのドロワーの候補が `設計`・`表`・`図`、本文の行は 1 行目と 5 行目だけが `hidden` を持たない
       - name: test_render_table_when_filter_options
         case: 正常
         summary: '`filters[].options` を囲む要素に写し、ドロワーの候補をその順に並べる'
