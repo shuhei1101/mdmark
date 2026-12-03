@@ -26,11 +26,18 @@ functions:
       | --- | --- |
       | 文書の中の表示する枠を開いたときと、開いたときの倍率に戻したとき | `style.height` を、定義の高さ × 全体が収まる倍率と `--mdmark-diagram-max-height` の計算値（`style.maxHeight` を削除して読み込む `getComputedStyle` の `maxHeight`）の小さいほうにする |
       | 倍率を適用するたび | `style.maxHeight` を定義の高さ × 今の倍率にする（利用側が高さを変えたとき、36rem で止めず図の全体が収まる高さまで広げられる） |
+      | 高さいっぱいの図（`data-fill` で `data-fill-fallback` を持たない） | 書き換えず、CSS が決める残りの高さにする |
       | 全画面に写す枠 | `style.height` と `style.maxHeight` を削除する |
       | 印刷 | CSS（`@media print .mdmark`）がインラインの高さと上限を削除する |
 
       表示する枠の大きさを `ResizeObserver` で確認して、開いたときの倍率のままならもう一度求める。
-      `fitHeight` は関数で指定し、リサイズハンドルで高さを変えた後だけ `true` を返却する。
+      `fitHeight` は関数で指定し、リサイズハンドルで高さを変えた後と、高さいっぱいの図である間だけ `true` を返却する。
+
+      全画面のモーダルの外の図で、図の枠かその祖先が `data-fill` を持つとき（map の図のカスタム要素の `options.fill`）は、図の枠に `data-fill` を付け、リサイズハンドルを `hidden` にして `attachDiagramResize` を付けず、保った高さも使用しない。
+      CSS が `data-fill` の要素から表示する枠までを縦の flex にし、表示する枠を `flex: 1 1 0`・`min-height: 0`・`contain: size`・`max-height: none` にする（`contain: size` で図の大きさが要素の高さに加算されず、要素に高さが無いと表示する枠の高さが 0 になる）。
+      付けたときと、`data-fill` の祖先の大きさが変わったとき（`ResizeObserver`）に、図の枠の `data-fill-fallback` を削除して表示する枠の `clientHeight` を読み込み、0 なら `data-fill-fallback` を付ける。
+      `data-fill-fallback` の図は CSS の高さいっぱいの指定を受けず、高さと倍率を `fill` の無い図と同じに決める（リサイズハンドルは出さないまま）。
+      高さいっぱいの図（`data-fill` で `data-fill-fallback` を持たない図）では、倍率を適用しても表示する枠の `style.height`・`style.maxHeight` を書き換えない。
 
       全画面のボタンでは `openDiagramDialog` に `attachModal` を指定する（map の図が全画面のモーダルの図に操作を付け直す）。
       図ごとに `attachDiagramTips` を付け、`attachZoom` の `onPanStart` でその `closeOpen` を呼ぶ。
@@ -158,8 +165,21 @@ functions:
         condition: '`data-wheel-zoom` を持つ図と持たない図の上で、それぞれ `deltaY: -100` の `wheel` を送信する'
         mock: なし（ブラウザ）
         expected: 1 つ目の図は `wheel` が `defaultPrevented` で倍率の表示が 100% より大きくなり、2 つ目の図は `defaultPrevented` でなく倍率が変わらない
+      - name: test_attach_diagrams_when_fill
+        case: 正常
+        summary: data-fill の要素の中の図を高さいっぱいに描き、高さの変化で全体が収まる倍率を求め直す
+        condition: 幅 800px・高さ 600px で `data-fill` を持つ要素に、幅 600・高さ 1200 の mermaid の図。要素の高さを 400px にし、拡大を 1 回押してから高さを 500px にする
+        mock: なし（ブラウザ）
+        expected: 図の枠が `data-fill` を持ち `data-fill-fallback` を持たず、図の枠の下端が要素の下端にそろい、中身の `transform` が `scale({表示する枠の clientHeight} / 1200)`、倍率の表示が `100%`、リサイズハンドルが `hidden`。400px にすると倍率が小さくなり表示は `100%` のまま。拡大の後に 500px にすると倍率の表示が `125%` のまま
+      - name: test_attach_diagrams_when_fill_without_height
+        case: 正常
+        summary: 高さの無い data-fill の要素では fill の無い図と同じ高さと倍率で描く
+        condition: 幅 600px で高さを指定しない `data-fill` の要素に、幅 600・高さ 1200 の mermaid の図。次に要素の高さを 400px にする
+        mock: なし（ブラウザ）
+        expected: 図の枠が `data-fill-fallback` を持ち、表示する枠の `clientHeight` が 576（`test_attach_diagrams_when_tall` と同じ）で、リサイズハンドルが `hidden`。高さを 400px にすると `data-fill-fallback` が無くなり、図の枠の下端が要素の下端にそろう
     refs:
       - IF-472-35#constraints[シーケンス図の参加者の行を留める]
+      - IF-797-5#constraints[要素の高さいっぱいの表示]
   - name: openDiagramDialog
     title: 図を全画面で開く
     container: src/diagram/diagram.interact.ts
