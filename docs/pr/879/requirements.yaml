@@ -19,7 +19,9 @@ docs:
   - page: docs/interface/IF-793-1.ts.yaml
     new: false
     change: '`columns[].filter.options` の入力と、値の配列の列の絞り込みを `render` の有無に依らず行の値で行う制約・テストケースを追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:17:56.699258+00:00'
   - page: docs/component/CMP-472-61.ts.yaml
     new: false
     change: 絞り込みのドロワーの選択肢を、指定された値と並びで作る引数を追加する
