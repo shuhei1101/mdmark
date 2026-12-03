@@ -55,11 +55,15 @@ docs:
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 列の定義の表に `columns[].filter.options` を追加し、`render` のある値の配列の列も行の値で絞り込むことを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:39:59.662917+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-table>` の列の定義の一覧に `columns[].filter.options` を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:39:59.662917+00:00'
 scope_out:
   - item: Markdown の表のマーカーの設定（`columns.{列名}.filter`）で選択肢の並びを指定する
     reason: 要望は表のカスタム要素の列の定義に限り、Markdown の表で選択肢の並びを指定したい要望は無い
