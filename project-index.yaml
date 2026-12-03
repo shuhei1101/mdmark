@@ -293,6 +293,24 @@ documents:
       ref: design-schemas/v8.4.0
     metadata:
       visibility: visibility
+  - id: files_pr
+    title: PR ドキュメントの Markdown
+    paths: [docs/pr/files.yml]
+    exclude: ["*.yaml", "*.log", "*.py", "*.sh", "*.png", "*.svg", "*.tsv", "*.json", "*.html"]
+    records: files
+    body_file: path
+    schema:
+      source: knowledge
+      path: schemas/knowledge-files.schema.yaml
+      ref: design-schemas/v8.4.0
+  - id: pr_tasks
+    title: PR ドキュメントのタスク一覧
+    paths: ["docs/pr/*/tasks.yaml"]
+    schema:
+      source: ai-monitor
+      path: schemas/pr-tasks.schema.yaml
+      ref: develop
+    converter: ai-monitor-pr-tasks
   - id: terms
     title: 用語集
     paths: [docs/guide/用語集.yaml]
@@ -538,6 +556,9 @@ documents:
 converters:
   - id: prompt-doc
     run: [project-index, prompt-doc]
+  # tasks.yaml の書式は ai-monitor が持つため、ai-monitor の変換で Markdown にする
+  - id: ai-monitor-pr-tasks
+    run: [sh, -c, 'cd "$AI_MONITOR_HOME" && PYTHONPATH=src exec uv run python -m ai_monitor.design_docs dev-docs-convert --root "$AI_MONITOR_HOME"']
 # dev-docs の画面のタブとサイドバー。タブの並びとグループは knowledge の規約『開発ドキュメントのナビゲーション』に従う
 nav:
   tabs:
