@@ -94,6 +94,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-03T16:46:25.698187+00:00'
   - process: 実装
-    status: todo
+    status: done
+    note: 単体テスト全 pass（テスト結果/20261204020701_8475058f_単体テスト.log）・lint 違反なし（テスト結果/20261204020525_8475058f_lint.log）
+    updated_by: planner
+    updated_at: '2026-12-03T17:08:46.482671+00:00'
   - process: 結合テスト作成
     status: todo
