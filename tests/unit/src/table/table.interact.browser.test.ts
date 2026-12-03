@@ -3939,11 +3939,35 @@ test("test_attach_tables_when_array_values_rendered", async () => {
     features: ["sort", "pin", "filter"],
     columns: ["タイトル", "状態", "担当", "更新日", "タグ"],
     rows: [
-      ["設計", "未着手", "佐藤", "2026-11-20", '<span class="app-tags">設計 / 表</span>'],
-      ["実装", "進行中", "鈴木", "2026-11-22", '<span class="app-tags">表</span>'],
-      ["取り下げた案", "完了", "佐藤", "2026-11-18", '<span class="app-tags">設計</span>'],
+      [
+        "設計",
+        "未着手",
+        "佐藤",
+        "2026-11-20",
+        '<span class="app-tags">設計 / 表</span>',
+      ],
+      [
+        "実装",
+        "進行中",
+        "鈴木",
+        "2026-11-22",
+        '<span class="app-tags">表</span>',
+      ],
+      [
+        "取り下げた案",
+        "完了",
+        "佐藤",
+        "2026-11-18",
+        '<span class="app-tags">設計</span>',
+      ],
       ["ピン止め", "完了", "田中", "2026-11-15", ""],
-      ["行を押す", "未着手", "鈴木", "2026-11-21", '<span class="app-tags">設計 / 表 / 図</span>'],
+      [
+        "行を押す",
+        "未着手",
+        "鈴木",
+        "2026-11-21",
+        '<span class="app-tags">設計 / 表 / 図</span>',
+      ],
     ],
     filters: [{ column: 4, kind: "select", match: "any" }],
     arrayColumns: [4],
@@ -3989,7 +4013,9 @@ test("test_attach_tables_when_filter_options", async () => {
   // 実行
   const { drawer } = openDrawer(root);
   const opened = drawerCandidates(drawer);
-  const search = drawer.querySelector<HTMLInputElement>(".mdmark-filter-search");
+  const search = drawer.querySelector<HTMLInputElement>(
+    ".mdmark-filter-search",
+  );
   if (!search) {
     throw new Error("候補の検索欄が無い");
   }
