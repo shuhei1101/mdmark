@@ -237,12 +237,7 @@ export class MdmarkMapElement extends BaseElement {
     }
     this.#renders += 1;
     const renderId = this.#renders;
-    // 高さいっぱいの図は attachDiagrams が一番近い mdmark-map の要素の data-fill で決める（通知ブロックにするときは付けない）
-    this.toggleAttribute(
-      "data-fill",
-      this.#options?.fill === true &&
-        checkSpec(this.#source, this.#options) === undefined,
-    );
+    this.#markFill(this.#source);
     if (this.#drawsMermaid(this.#source)) {
       this.#drawMermaid(this.#source, renderId);
       return;
@@ -259,6 +254,15 @@ export class MdmarkMapElement extends BaseElement {
     const root = this.#container(render(markdown));
     this.replaceChildren(root);
     this.#detach = module.attachMap(root, resolveConfig({}), this.#mapHooks());
+  }
+
+  /** 高さいっぱいの図は attachDiagrams が一番近い mdmark-map の要素の `data-fill` で決める（通知ブロックにするときは付けない） */
+  #markFill(source: string): void {
+    this.toggleAttribute(
+      "data-fill",
+      this.#options?.fill === true &&
+        checkSpec(source, this.#options) === undefined,
+    );
   }
 
   /** `unsupported: "mermaid"` で、指定に誤りが無く map が描かない種類の `source` か */

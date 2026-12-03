@@ -402,7 +402,6 @@ args:
     type: 真偽値
     required: false
     default: "'false'"
-    status: planned
     description: 図の枠を置き場所の高さいっぱいに広げるか。`true` のときは図の枠に `data-fill` を付け、図の枠・表示するノードを縦の flex にして、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率は幅と高さの両方で求め、リサイズハンドルを配置しない。置き場所に高さが無く表示する枠に割り当てる高さが 0 のときは、`false` と同じ高さと倍率で描く。`map` のカスタム要素の `options.fill` が `true` のときだけ `true`
 slots:
   - name: default
