@@ -12236,7 +12236,6 @@ request:
     description: 描く文書を見分けるキー。同じキーで `mount` すると、同じブラウザのタブの中で読者が変えた状態を戻す（制約「文書のキーで状態を保つ」）
     example: docs/guide.md
     notes: 空の文字列と文字列でない値は指定しないときと同じに扱う。1 つのページで文書を差し替える利用側が、文書ごとに指定する
-    status: planned
 request_example: |-
   ```json
   {
