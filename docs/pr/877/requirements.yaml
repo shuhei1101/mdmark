@@ -13,7 +13,7 @@ docs:
     updated_at: '2026-12-03T21:14:28.283572+00:00'
   - page: docs/interface/IF-797-5.ts.yaml
     new: false
-    change: '`options.fill` と、要素の高さいっぱいの表示する枠・幅と高さで決める全体が収まる倍率・リサイズハンドルを出さない・高さの変化で求め直す正常系と、真偽値でない値の異常系を追加する'
+    change: '`options.fill` と、要素の高さいっぱいの表示する枠・幅と高さで決める全体が収まる倍率・リサイズハンドルを出さない・高さの変化で求め直す正常系と、要素に高さが無いときに `fill` を省いたときの高さと倍率で描く場合と、真偽値でない値の異常系を追加する'
     status: todo
   - page: docs/component/CMP-472-39.ts.yaml
     new: false
