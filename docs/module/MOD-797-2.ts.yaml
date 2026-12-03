@@ -58,7 +58,7 @@ classes:
     role: カスタム要素
     kind: クラス
     inherits: HTMLElement
-    summary: '`comments`・`editable`・`removable`・`externalForm` を代入すると、次のマイクロタスクで確認して子の本文にコメントの操作を付け直す'
+    summary: '`comments`・`editable`・`removable`・`externalForm`・`matchIgnore` を代入すると、次のマイクロタスクで確認して子の本文にコメントの操作を付け直す'
     description: '`dist/index.js` に入れる。コメントの部品のモジュール（`dist/comments.js`）は `loadPartModule("comments")` で読み込む。要素の子の本文はアプリが配置し、書き換えない（誤りのときは先頭に通知ブロックを追加するだけ）'
     properties:
       - name: comments
@@ -84,6 +84,10 @@ classes:
         access: public
         default: 'false'
         description: ボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。代入すると `scheduleAttach` を呼ぶ
+      - name: matchIgnore
+        type: string | undefined
+        access: public
+        description: 比べる前に空白のほかに除外する文字。省くと除外しない。代入すると `scheduleAttach` を呼ぶ
     methods:
       - name: attachNow
         title: 付ける
@@ -96,8 +100,8 @@ classes:
         process: |-
           1. 要素がページに無いか `comments` が `undefined` なら何もしない
           2. 前の通知ブロックを取り除き、`controller` があれば `destroy` を呼ぶ
-          3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置して終える
-          4. `loadPartModule("comments")` でモジュールを読み込み、`attachComments({ root: this, store, docId: "element", closeOnEvent: true })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する
+          3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が `undefined` でも文字列でもないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置して終える
+          4. `loadPartModule("comments")` でモジュールを読み込み、`attachComments({ root: this, store, docId: "element", closeOnEvent: true, matchIgnore })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する
         unit_tests:
           - name: test_attach_now
             case: 正常
@@ -129,6 +133,18 @@ classes:
             condition: '`externalForm` に `"yes"` を代入する'
             mock: なし
             expected: 代入が例外を投げず、先頭に本文に `<code>externalForm</code>` を持つ通知ブロックがある
+          - name: test_attach_now_when_match_ignored
+            case: 正常
+            summary: matchIgnore で除外して比べた箇所にマーカーを付ける
+            condition: '`手順を整える。` と `導入の 手順を「整える」。` の `p` を持つ要素に、`matchIgnore: "「」"` と `quote` が `手順`・`prefix` が `導入の`・`suffix` が `を整える` のコメント 1 件を代入する'
+            mock: なし（コメントの部品のモジュールを `setPartModuleLoader` で指定する）
+            expected: 2 つ目の `p` の `手順` がコメントのマーカーに包まれ、1 つ目の `p` にマーカーが無い
+          - name: test_attach_now_when_match_ignore_invalid
+            case: 異常
+            summary: 文字列でない matchIgnore は通知ブロックを配置する
+            condition: '`matchIgnore` に `1` を代入する'
+            mock: なし
+            expected: 代入が例外を投げず、先頭に本文に `<code>matchIgnore</code>` を持つ通知ブロックがある
         callees:
           - MOD-472-155#functions[checkCommentOptions]
           - MOD-472-159#functions[loadPartModule]
@@ -189,3 +205,4 @@ notes:
     | --- | --- | --- | --- |
     | `MdmarkCommentQuoteDetail` | quote・箇所・選んだ文字・prefix・suffix | `MdmarkCommentDraft`（`src/comments/spec.ts`） | 既存を使用する。`quote`・`prefix`・`suffix` は下書きと意味が同じなので `Omit<MdmarkCommentDraft, "body">` で導出し、公開の名前だけを付ける |
     | `MdmarkCommentsElement` の `externalForm` | 入力欄・form・外部・開かない | `editable`・`removable` | 別に新規作成する。`editable`・`removable` は吹き出しのボタンの有無で、ボタンの押下で入力欄を開くかは扱わない |
+    | `MdmarkCommentsElement` の `matchIgnore` | 除外・ignore・比べる・箇所 | `comments`・`editable`・`removable`・`externalForm` | 別に新規作成する。どれも箇所の比べ方を扱わない。値の意味は `mountComments` の `opts.matchIgnore` と同じで、`attachComments` へ同じ値を指定する |

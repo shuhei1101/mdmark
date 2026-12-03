@@ -1017,6 +1017,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comments>` | `editable` | `boolean` |  | 吹き出しに「編集」を出す。既定は `false` |
 | `<mdmark-comments>` | `removable` | `boolean` |  | 吹き出しに「削除」を出す。既定は `false` |
 | `<mdmark-comments>` | `externalForm` | `boolean` |  | コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。既定は `false` |
+| `<mdmark-comments>` | `matchIgnore` | `string` |  | 箇所を探す前に、空白とこの文字を本文の文字とコメントの両方から除外する。比べ方は [コメントを付ける](#コメントを付ける) の `opts.matchIgnore` と同じ。省くと除外しない |
 | `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`location`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない。`docId`・`quote`・`location` は任意で、`docId` を持つコメントは `docTitle` が必須。`location` は選んだ文字の上の行と箇所へ移るボタンの名前の頭に出す場所 |
 | `<mdmark-comment-list>` | `selected` | `string[]` |  | 選択中のコメントの `id`。読み取ると今の選択を返却する |
 | `<mdmark-comment-list>` | `actions` | `MdmarkCommentListAction[]` |  | 選んだコメントへの操作。`key`（重ならない）と `label` を持つ |
@@ -1095,6 +1096,7 @@ handle.destroy();
 | `el` | 必須 | コメントを付けられる範囲の要素。中の文字を選ぶとコメントのボタンを出す |
 | `opts.store` | 必須 | コメントの読み込みと保存の関数（`MdmarkCommentStore`）。構造は [文書を描く](#文書を描く) の `opts.commentStore` と同じ |
 | `opts.docId` | 必須 | 読み込みと保存の関数に指定する、コメントを付ける対象の ID。空でない文字列 |
+| `opts.matchIgnore` | 任意 | 箇所を探す前に除外する文字（例: `` *_~`#> ``）。空白（ブロックの間と改行を含む）とこの文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外して比べ、見つけた箇所は除外する前の本文の位置にマーカーを付ける。文字はコードポイントの単位で分ける。空の文字列は空白だけを除外し、除外すると `quote` が空になるコメントは見つからないコメントにする。省くと除外しない |
 
 `opts.store.load` を 1 回呼び、読み込んだコメントの箇所をマーカーで包む。
 `el` の文字は変えない。

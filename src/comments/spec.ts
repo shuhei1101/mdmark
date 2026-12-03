@@ -86,16 +86,24 @@ export function checkCommentStore(
 export function checkCommentOptions(
   el: unknown,
   opts: unknown,
-): asserts opts is { store: MdmarkCommentStore; docId: string } {
+): asserts opts is {
+  store: MdmarkCommentStore;
+  docId: string;
+  matchIgnore?: string;
+} {
   if (!(el instanceof HTMLElement)) {
     throw new TypeError("el は HTMLElement で指定してください");
   }
-  const { store, docId } = (opts ?? {}) as {
+  const { store, docId, matchIgnore } = (opts ?? {}) as {
     store?: unknown;
     docId?: unknown;
+    matchIgnore?: unknown;
   };
   checkCommentStore(store, "opts.store");
   if (!isFilled(docId)) {
     throw new TypeError("opts.docId は空でない文字列で指定してください");
+  }
+  if (matchIgnore !== undefined && typeof matchIgnore !== "string") {
+    throw new TypeError("opts.matchIgnore は文字列で指定してください");
   }
 }

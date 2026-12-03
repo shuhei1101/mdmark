@@ -268,7 +268,7 @@ test("test_error_when_load_rejected", async () => {
   expect(store.save).toHaveBeenCalledTimes(1);
 });
 
-// store が save を持たないときと docId が空のときに、el を書き換えずに TypeError を投げる（異常系）
+// store が save を持たないとき、docId が空のとき、matchIgnore が文字列でないときに、el を書き換えずに TypeError を投げる（異常系）
 test("test_error_when_arguments_invalid", async () => {
   // 準備
   const { mountComments } = await loadBuilt();
@@ -285,6 +285,12 @@ test("test_error_when_arguments_invalid", async () => {
   ).toThrow("store");
   expect(() => mountComments(el, { store, docId: "" })).toThrow(TypeError);
   expect(() => mountComments(el, { store, docId: "" })).toThrow("docId");
+  expect(() =>
+    mountComments(el, { store, docId: DOC_ID, matchIgnore: 1 as never }),
+  ).toThrow(TypeError);
+  expect(() =>
+    mountComments(el, { store, docId: DOC_ID, matchIgnore: 1 as never }),
+  ).toThrow("matchIgnore");
   expect(loadOnly.load).not.toHaveBeenCalled();
   expect(store.load).not.toHaveBeenCalled();
   expect(el.innerHTML).toBe(before);
@@ -351,4 +357,53 @@ test("test_normal_when_table_cell_selected", async () => {
   // 検証
   await vi.waitFor(() => expect(visibleButton()).toBeUndefined());
   expect(tableBoxes(table)).toEqual(before);
+});
+
+/** `手順を整える。` と `導入の 手順を「整える」。` の段落を持つ要素をページに配置する */
+function createMatchHost(): HTMLElement {
+  const el = document.createElement("div");
+  el.innerHTML = "<p>手順を整える。</p><p>導入の 手順を「整える」。</p>";
+  document.body.append(el);
+  elements.push(el);
+  return el;
+}
+
+// opts.matchIgnore を指定すると、空白と指定した文字を除外して比べ、同じ文が複数ある本文で正しい箇所にマーカーを付ける（正常系（空白と指定した文字を除外して比べる））
+test("test_normal_when_match_ignored", async () => {
+  // 準備
+  const { mountComments } = await loadBuilt();
+  const loaded: MdmarkComment[] = [
+    { id: "c1", quote: "手順", prefix: "導入の", suffix: "を整える", body: "" },
+    { id: "c2", quote: "「」", prefix: "", suffix: "", body: "" },
+  ];
+  const ignored = createMatchHost();
+  const plain = createMatchHost();
+  // 実行
+  handles.push(
+    await mountComments(ignored, {
+      store: createStore(loaded),
+      docId: DOC_ID,
+      matchIgnore: "「」",
+    }),
+    await mountComments(plain, { store: createStore(loaded), docId: DOC_ID }),
+  );
+  // 検証
+  const [firstP, secondP] = ignored.querySelectorAll(":scope > p");
+  expect(firstP?.querySelector("mark")).toBeNull();
+  expect(secondP?.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
+    "手順",
+  );
+  expect(ignored.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(1);
+  const ignoredOrphans = ignored.querySelector(".mdmark-comment-orphans");
+  expect(ignoredOrphans?.textContent).toContain("箇所が見つからないコメント");
+  expect(ignoredOrphans?.textContent).toContain("「」");
+  expect(plain.querySelector("mark")).toBeNull();
+  const plainOrphans = plain.querySelector(".mdmark-comment-orphans");
+  expect(plainOrphans?.textContent).toContain("手順");
+  expect(plainOrphans?.textContent).toContain("「」");
+  for (const el of [ignored, plain]) {
+    expect(
+      [...el.querySelectorAll(":scope > p")].map((p) => p.textContent),
+    ).toEqual(["手順を整える。", "導入の 手順を「整える」。"]);
+  }
 });

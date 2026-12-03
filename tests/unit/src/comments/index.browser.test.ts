@@ -157,6 +157,35 @@ test("test_attach_comments_when_loaded", async () => {
   expect(orphans?.textContent).toContain("無い文字");
 });
 
+// matchIgnore を locateComments へ指定し、除外して比べた箇所にマーカーを付ける（正常系）
+test("test_attach_comments_when_match_ignored", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot(
+    "<p>手順を整える。</p><p>導入の 手順を「整える」。</p>",
+  );
+  const store = createStore([
+    { id: "c1", quote: "手順", prefix: "導入の", suffix: "を整える", body: "" },
+  ]);
+  // 実行
+  detachers.push(
+    (
+      await attachComments({
+        root,
+        store,
+        docId: DOC_ID,
+        matchIgnore: "「」",
+      })
+    ).detach,
+  );
+  // 検証
+  const [first, second] = root.querySelectorAll("p");
+  expect(first?.querySelector("mark.mdmark-comment-mark")).toBeNull();
+  expect(second?.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
+    "手順",
+  );
+});
+
 // 選んで記載して保存するとマーカーを付ける（正常系）
 test("test_attach_comments_when_saved", async () => {
   // 準備

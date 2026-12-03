@@ -58,6 +58,7 @@ type CommentsElement = HTMLElement & {
   editable?: unknown;
   removable?: unknown;
   externalForm?: unknown;
+  matchIgnore?: unknown;
 };
 
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> をページに配置する */
@@ -237,6 +238,52 @@ test("test_attach_now_when_external_form_invalid", async () => {
   expect(notice?.classList.contains("mdmark-notice")).toBe(true);
   expect(notice?.innerHTML).toContain("<code>externalForm</code>");
   expect(element.querySelector(":scope > p")?.textContent).toBe(TEXT);
+});
+
+// matchIgnore で除外して比べた箇所にマーカーを付ける（正常系）
+test("test_attach_now_when_match_ignored", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  element.innerHTML = "<p>手順を整える。</p><p>導入の 手順を「整える」。</p>";
+  // 実行
+  element.matchIgnore = "「」";
+  element.comments = [
+    {
+      id: "c-1",
+      quote: "手順",
+      prefix: "導入の",
+      suffix: "を整える",
+      body: "",
+    },
+  ];
+  await flush();
+  // 検証
+  const [first, second] = element.querySelectorAll("p");
+  await vi.waitFor(() =>
+    expect(second?.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
+      "手順",
+    ),
+  );
+  expect(first?.querySelector("mark.mdmark-comment-mark")).toBeNull();
+});
+
+// 文字列でない matchIgnore は通知ブロックを配置する（異常系）
+test("test_attach_now_when_match_ignore_invalid", async () => {
+  // 準備
+  await loadElement();
+  const element = createComments();
+  // 実行
+  const assign = () => {
+    element.matchIgnore = 1;
+    element.comments = [];
+  };
+  expect(assign).not.toThrow();
+  await flush();
+  // 検証
+  const notice = element.firstElementChild;
+  expect(notice?.classList.contains("mdmark-notice")).toBe(true);
+  expect(notice?.innerHTML).toContain("<code>matchIgnore</code>");
 });
 
 // 取り除くとマーカーを削除する（正常系）

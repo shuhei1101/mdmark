@@ -118,23 +118,89 @@ function findStart(text: string, comment: MdmarkComment): number | undefined {
   return only.length === 1 ? only[0] : undefined;
 }
 
+/** 空白と `ignore` の文字を除いた文字と、除いた文字のコード単位ごとの除く前の位置を返却する */
+export function stripForMatch(options: {
+  /** 除く前の文字 */
+  text: string;
+  /** 空白のほかに除外する文字 */
+  ignore: string;
+}): { text: string; positions: number[] } {
+  const ignored = new Set(options.ignore);
+  const positions: number[] = [];
+  let text = "";
+  let position = 0;
+  for (const char of options.text) {
+    if (!/\s/u.test(char) && !ignored.has(char)) {
+      text += char;
+      for (let unit = 0; unit < char.length; unit++) {
+        positions.push(position + unit);
+      }
+    }
+    position += char.length;
+  }
+  return { text, positions };
+}
+
+/** コメント 1 つの箇所を探す。`matchIgnore` があれば、除いた本文の文字 `stripped` の中で、コメントから空白と除外する文字を除いて探し、除く前の位置に戻す。除いた `quote` が空か、見つからなければ `undefined` */
+function findRange(
+  text: string,
+  comment: MdmarkComment,
+  match:
+    | { ignore: string; stripped: { text: string; positions: number[] } }
+    | undefined,
+): { start: number; end: number } | undefined {
+  if (match === undefined) {
+    const start = findStart(text, comment);
+    return start === undefined
+      ? undefined
+      : { start, end: start + comment.quote.length };
+  }
+  const { ignore, stripped } = match;
+  const strip = (value: string) => stripForMatch({ text: value, ignore }).text;
+  const target = {
+    ...comment,
+    prefix: strip(comment.prefix),
+    quote: strip(comment.quote),
+    suffix: strip(comment.suffix),
+  };
+  const start =
+    target.quote === "" ? undefined : findStart(stripped.text, target);
+  if (start === undefined) {
+    return undefined;
+  }
+  const end = start + target.quote.length;
+  return {
+    start: stripped.positions[start] ?? 0,
+    end: (stripped.positions[end - 1] ?? 0) + 1,
+  };
+}
+
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
 export function locateComments(options: {
   /** 本文の文字 */
   text: string;
   /** 読み込んだコメント */
   comments: MdmarkComment[];
+  /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
+  matchIgnore?: string;
 }): { anchors: CommentAnchor[]; orphans: MdmarkComment[] } {
-  const { text, comments } = options;
+  const { text, comments, matchIgnore } = options;
   const orphans: MdmarkComment[] = [];
   const found = new Map<string, CommentAnchor>();
+  const match =
+    matchIgnore === undefined
+      ? undefined
+      : {
+          ignore: matchIgnore,
+          stripped: stripForMatch({ text, ignore: matchIgnore }),
+        };
   for (const comment of comments) {
-    const start = findStart(text, comment);
-    if (start === undefined) {
+    const range = findRange(text, comment, match);
+    if (range === undefined) {
       orphans.push(comment);
       continue;
     }
-    const end = start + comment.quote.length;
+    const { start, end } = range;
     const key = `${start}:${end}`;
     const anchor = found.get(key);
     if (anchor) {

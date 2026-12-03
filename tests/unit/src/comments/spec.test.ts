@@ -34,6 +34,35 @@ test("test_check_comment_options_when_invalid", async () => {
   }
 });
 
+// matchIgnore を省くか文字列で指定すれば投げない（正常系）
+test("test_check_comment_options_when_match_ignore", async () => {
+  // 準備
+  const { checkCommentOptions } = await loadSpec();
+  const el = new HTMLElement();
+  const store = { load: async () => [], save: async () => ({}) };
+  const cases: unknown[] = [
+    { store, docId: "panel-setup" },
+    { store, docId: "panel-setup", matchIgnore: "「」" },
+    { store, docId: "panel-setup", matchIgnore: "" },
+  ];
+  // 実行・検証
+  for (const opts of cases) {
+    expect(() => checkCommentOptions(el, opts)).not.toThrow();
+  }
+});
+
+// 文字列でない matchIgnore は名前を含めて投げる（異常系）
+test("test_check_comment_options_when_match_ignore_invalid", async () => {
+  // 準備
+  const { checkCommentOptions } = await loadSpec();
+  const el = new HTMLElement();
+  const store = { load: async () => [], save: async () => ({}) };
+  const opts = { store, docId: "panel-setup", matchIgnore: 1 };
+  // 実行・検証
+  expect(() => checkCommentOptions(el, opts)).toThrow(TypeError);
+  expect(() => checkCommentOptions(el, opts)).toThrow("opts.matchIgnore");
+});
+
 // 構造の合う値と合わない値を見分ける（正常系）
 test("test_is_comment", async () => {
   // 準備

@@ -238,6 +238,27 @@ test("test_mount_comments", async () => {
   expect(recorder.attachCommentsDetached).toBe(1);
 });
 
+// matchIgnore を attachComments へ指定する（正常系）
+test("test_mount_comments_when_match_ignore", async () => {
+  // 準備
+  const { mountComments } = await loadMountParts();
+  const recorder = await resetParts();
+  await useFakeModule("comments");
+  const el = createHost();
+  const store = { load: vi.fn(async () => []), save: vi.fn() };
+  // 実行
+  const handle = await mountComments(el, {
+    store,
+    docId: "panel-setup",
+    matchIgnore: "「」",
+  });
+  handle.destroy();
+  // 検証
+  expect(recorder.attachComments).toEqual([
+    { root: el, store, docId: "panel-setup", matchIgnore: "「」" },
+  ]);
+});
+
 // 読み込みと保存の関数が無いと同期で投げる（異常系）
 test("test_mount_comments_when_invalid", async () => {
   // 準備

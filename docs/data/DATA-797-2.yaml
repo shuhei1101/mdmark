@@ -55,6 +55,11 @@ fields:
     type: bool
     description: '`true` のとき、本文を選んでコメントのボタンを押しても要素の入力欄を開かず、選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を選んだ箇所のイベントで通知する。コメントの本文はアプリが自分の入力欄で受け、保存した後に `comments` を指定し直す。マーカーと吹き出しは `false` のときと同じ。省くと `false`'
     example: 'true'
+  - key: matchIgnore
+    title: 比べる前に除外する文字
+    type: string
+    description: 指定すると、空白と、この文字列に含む文字を、本文の文字と `comments[].quote`・`prefix`・`suffix` の両方から除外してから箇所を探し、見つけた範囲を除外する前の本文の文字の位置に戻してマーカーを付ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる
+    example: '*_~`#>'
 lifecycle:
   - key: （全体）
     growth: コメントのカスタム要素 1 つに 1 件
@@ -72,3 +77,4 @@ usage:
       - editable
       - removable
       - externalForm
+      - matchIgnore

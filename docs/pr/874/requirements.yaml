@@ -1,0 +1,80 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: コメントのカスタム要素でコメントを付ける流れは変わらないが、箇所の探し方の変更がマーカーの付く箇所を壊しうる
+    depends_on: []
+docs:
+  - page: docs/interface/IF-797-2.ts.yaml
+    new: false
+    change: プロパティ `matchIgnore` と、空白と指定した文字を除外してから箇所を探す正常系・制約を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:41:26.521572+00:00'
+  - page: docs/interface/IF-472-27.ts.yaml
+    new: false
+    change: '`mountComments` のオプション `matchIgnore` と、検査の異常系・除外して比べる制約を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:41:26.521572+00:00'
+  - page: docs/data/DATA-797-2.yaml
+    new: false
+    change: '`<mdmark-comments>` のプロパティ `matchIgnore` のキーを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:33:17.140188+00:00'
+  - page: docs/module/MOD-472-161.ts.yaml
+    new: false
+    change: '`locateComments` の引数に `matchIgnore` を追加し、除外した文字で探して除外する前の位置に戻す処理を記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
+  - page: docs/module/MOD-472-157.ts.yaml
+    new: false
+    change: '`attachComments` の options に `matchIgnore` を追加し、`locateComments` へ指定する処理を記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
+  - page: docs/module/MOD-472-155.ts.yaml
+    new: false
+    change: '`checkCommentOptions` の引数の型と検査に `matchIgnore` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
+  - page: docs/module/MOD-797-2.ts.yaml
+    new: false
+    change: プロパティ `matchIgnore` と、代入したときのマーカーの付け直しを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-comments>` のプロパティと `mountComments` のオプションの表に `matchIgnore` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:59:29.642351+00:00'
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`<mdmark-comments>` のプロパティの表に `matchIgnore` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:59:29.642351+00:00'
+  - page: docs/guide/カスタマイズ-部品をJavaScriptから使用する.mark.md
+    new: false
+    change: '`mountComments` のオプションに `matchIgnore` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:59:29.642351+00:00'
+  - page: docs/module/MOD-472-158.ts.yaml
+    new: false
+    change: '`mountComments` の options に `matchIgnore` を追加し、`attachComments` へ指定する処理を記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:10.205079+00:00'
+scope_out:
+  - item: '`mount` の `commentStore` で付ける文書のコメントの比べ方の指定'
+    reason: 要望に無い。文書のコメントは mdmark が描いた本文の文字から下書きを作って保存するため、除外して比べなくても箇所が一致する
+    plan: none
+  - item: MOD-472-161 の単体テストの行（`test_comment_text`・`test_draft_from_range` ほか 2 件）が `test_files` の外の `anchor.browser.test.ts` のテスト関数を指し、設計書の検証が「テスト関数がありません」を出力する
+    reason: 規約『V字モデル』の単体テストの行とテスト関数の 1:1 の対応から外れているが、develop から残る状態で、matchIgnore の追加の要望に含まれない。スキーマが `test_files` を 1 件に制限するため、この PR の範囲では統一できない
+    plan: '#875'
