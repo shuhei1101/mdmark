@@ -393,7 +393,7 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止めを `TableState` にする。`data-column-key` を持たない列は見出しの `span.mdmark-th-label` の文字（前後の空白を除いたもの）を列のキーにし、どちらも空の列は記録しない'
+    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止めを `TableState` にする。`data-column-key` を持たない列は見出しの列名（並べ替えのボタン `button.mdmark-sort` か `span.mdmark-th-label`）の文字（前後の空白を除いたもの）を列のキーにし、どちらも空の列は記録しない'
     args:
       - name: wrapper
         type: HTMLElement
