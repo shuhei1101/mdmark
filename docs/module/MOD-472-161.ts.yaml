@@ -140,6 +140,7 @@ functions:
         expected: '`orphans` に入る'
     refs:
       - IF-472-35#constraints[コメントの箇所]
+      - IF-472-27#constraints[箇所の比べ方]
   - name: stripForMatch
     title: 比べる文字から除外する
     container: src/comments/anchor.ts
@@ -171,7 +172,7 @@ functions:
         mock: なし
         expected: '`text` が `😁b`、`positions` が `[0, 1, 5]`（`😁` は残る）'
     refs:
-      - IF-472-27#constraints[3]
+      - IF-472-27#constraints[箇所の比べ方]
 notes:
   ブラウザのテストファイル: |-
     - `tests/unit/src/comments/anchor.browser.test.ts`
