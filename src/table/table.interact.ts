@@ -2252,12 +2252,11 @@ export function attachTables(
         narrowTarget: narrowTargetOf(options.narrowTarget, root),
       }),
     );
-    record = sortFilterRecord({
+    record = restoredSortFilterRecord({
       root,
       wrapper,
       states: options.sortFilterStates,
     });
-    record?.restore();
   }
   return () => {
     for (const detach of detachers) {
@@ -2339,6 +2338,15 @@ const sortFilterRecord = (options: {
       states.set(key, { sort, filters, marker });
     },
   };
+};
+
+/** 表 1 つの並べ替えと絞り込みの記録を作り、記録から戻して返却する */
+const restoredSortFilterRecord = (
+  options: Parameters<typeof sortFilterRecord>[0],
+): ReturnType<typeof sortFilterRecord> => {
+  const record = sortFilterRecord(options);
+  record?.restore();
+  return record;
 };
 
 /** 記載した順の列の位置ごとの列のキー（テーブル設定のパネルがあれば、その並びから引く） */

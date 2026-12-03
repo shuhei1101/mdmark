@@ -66,6 +66,31 @@ function syncTabGroup(options: {
   }
 }
 
+/** 組の無いタブの記録したタブ名と、選んだタブ名を記録する関数を返却する。組を持つタブか、記録を指定しないときは何も記録しない */
+function tabRecord(options: {
+  /** 対象のタブ群 */
+  tabs: HTMLElement;
+  /** タブ名の並び */
+  titles: string[];
+  /** 鍵の基準の要素と記録 */
+  record: { root: HTMLElement; states: TabStates } | undefined;
+}): { recorded: string | undefined; save: (name: string) => void } {
+  const { tabs, titles, record } = options;
+  if (record === undefined || tabs.dataset.group !== undefined) {
+    return { recorded: undefined, save: () => undefined };
+  }
+  // タブ名の並びが同じときだけ記録した選択を戻す
+  const marker = JSON.stringify(titles);
+  const key = partKey({ root: record.root, part: tabs, kind: "tabs" });
+  const stored = record.states.get(key);
+  return {
+    recorded: stored?.marker === marker ? stored.name : undefined,
+    save: (name) => {
+      record.states.set(key, { name, marker });
+    },
+  };
+}
+
 /** タブ 1 組に、タブの並びと切り替えを付け、削除する関数を返却する。`record` を指定すると、組の無いタブの選んだタブ名を記録から戻して記録する */
 function attachTabGroup(
   tabs: HTMLElement,
@@ -106,12 +131,7 @@ function attachTabGroup(
   const detachScroll = scrollable ? attachTablistScroll(tablist) : undefined;
   const titles = buttons.map((button) => button.textContent ?? "");
   const group = tabs.dataset.group;
-  // 組の無いタブは、タブ名の並びが同じときだけ記録した選択を戻す
-  const marker = JSON.stringify(titles);
-  const stateKey =
-    record && group === undefined
-      ? partKey({ root: record.root, part: tabs, kind: "tabs" })
-      : undefined;
+  const recorder = tabRecord({ tabs, titles, record });
 
   /** タブを選び、選んだタブの中身だけを出す。`focus` が真ならフォーカスも移す */
   const select = (selected: number, focus: boolean): void => {
@@ -133,12 +153,12 @@ function attachTabGroup(
     const before = pressed?.getBoundingClientRect().top;
     select(selected, true);
     const name = titles[selected];
-    if (group !== undefined && name !== undefined) {
-      syncTabGroup({ tabs, group, name });
-      saveTabChoice({ group, name });
-    }
-    if (stateKey !== undefined && name !== undefined) {
-      record?.states.set(stateKey, { name, marker });
+    if (name !== undefined) {
+      if (group !== undefined) {
+        syncTabGroup({ tabs, group, name });
+        saveTabChoice({ group, name });
+      }
+      recorder.save(name);
     }
     // 押したタブのボタンの画面の位置を、選ぶ前と同じに戻す（戻しきれない分はスクロール位置の上限で止まる）
     if (pressed !== undefined && before !== undefined) {
@@ -191,14 +211,7 @@ function attachTabGroup(
   tablist.addEventListener("click", onClick);
   tablist.addEventListener("keydown", onKeydown);
   // 組を持つタブは残したタブ名のタブ、組の無いタブは記録したタブ名のタブ（無ければ 1 つ目）を選ぶ。描いたときの選択は残さない
-  const recorded =
-    stateKey === undefined ? undefined : record?.states.get(stateKey);
-  const saved =
-    group === undefined
-      ? recorded?.marker === marker
-        ? recorded.name
-        : undefined
-      : loadTabChoice(group);
+  const saved = group === undefined ? recorder.recorded : loadTabChoice(group);
   select(Math.max(0, titles.indexOf(saved ?? "")), false);
   tabPanelSelectors.set(tabs, (panel) => {
     const position = panels.indexOf(panel);
