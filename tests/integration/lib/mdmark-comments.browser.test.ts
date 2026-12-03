@@ -14,6 +14,7 @@ type CommentsElement = HTMLElement & {
   editable?: unknown;
   removable?: unknown;
   externalForm?: unknown;
+  matchIgnore?: unknown;
 };
 
 /** 要素の中の本文 */
@@ -340,4 +341,73 @@ test("test_normal_when_quote_sent", async () => {
   await new Promise((resolve) => setTimeout(resolve, 100));
   // 検証: ボタンは出ない
   expect(visibleButton()).toBeUndefined();
+});
+
+// matchIgnore を指定すると、空白と指定した文字を除外して箇所を探し、除外する前の本文の位置にマーカーを付ける（正常系（空白と指定した文字を除外して比べる））
+test("test_normal_when_match_ignored", async () => {
+  // 準備
+  await loadBuilt();
+  const html = "<p>手順を整える。</p><p>導入の 手順を「整える」。</p>";
+  const comments = [
+    {
+      id: "c-1",
+      quote: "手順",
+      prefix: "導入の",
+      suffix: "を整える",
+      body: "",
+    },
+    {
+      id: "c-2",
+      quote: "整える",
+      prefix: "導入の手順を",
+      suffix: "。",
+      body: "",
+    },
+    { id: "c-3", quote: "「」", prefix: "", suffix: "", body: "" },
+  ];
+  const [ignored, plain] = ["「」", undefined].map((matchIgnore) => {
+    const element = document.createElement(
+      "mdmark-comments",
+    ) as CommentsElement;
+    element.innerHTML = html;
+    place(element);
+    if (matchIgnore !== undefined) {
+      element.matchIgnore = matchIgnore;
+    }
+    element.comments = comments;
+    return element;
+  });
+  const first = must(ignored, "1 つ目の要素");
+  const second = must(plain, "2 つ目の要素");
+  // 実行・検証
+  await vi.waitFor(() =>
+    expect(first.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2),
+  );
+  const [firstP, secondP] = first.querySelectorAll(":scope > p");
+  expect(firstP?.querySelector("mark")).toBeNull();
+  const marks = [...first.querySelectorAll("mark.mdmark-comment-mark")].map(
+    (marker) => marker.textContent,
+  );
+  expect(marks).toEqual(["手順", "整える"]);
+  expect(secondP?.querySelectorAll("mark")).toHaveLength(2);
+  const firstOrphans = must(
+    first.querySelector(".mdmark-comment-orphans"),
+    "1 つ目の要素の見つからないコメントの一覧",
+  );
+  expect(firstOrphans.textContent).toContain("箇所が見つからないコメント");
+  expect(firstOrphans.textContent).toContain("「」");
+  await vi.waitFor(() =>
+    expect(second.querySelector(".mdmark-comment-orphans")).not.toBeNull(),
+  );
+  expect(second.querySelector("mark")).toBeNull();
+  const secondOrphans = second.querySelector(".mdmark-comment-orphans");
+  for (const quote of ["手順", "整える", "「」"]) {
+    expect(secondOrphans?.textContent).toContain(quote);
+  }
+  for (const element of [first, second]) {
+    const texts = [...element.querySelectorAll(":scope > p")].map(
+      (paragraph) => paragraph.textContent,
+    );
+    expect(texts).toEqual(["手順を整える。", "導入の 手順を「整える」。"]);
+  }
 });
