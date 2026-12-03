@@ -116,3 +116,6 @@ scope_out:
   - item: 表のカスタム要素の状態を利用側が指定・受け取るオプション
     reason: '#836（#839 でマージ済み）が扱い、要望に含まれない。本件は Markdown の表の描き直しで状態を戻す範囲に限る'
     plan: none
+  - item: 背景の CSS 変数だけを上書きしたときに浮く部品の背景色が追従しない（結合テスト test_normal_when_bg_overridden の失敗）
+    reason: develop でも失敗する既存の不具合で、#282 の決定（--mdmark-color-bg を上書きすると --mdmark-color-bg-opaque もその色になる）から外れている。今回の要望に含まれず、本 PR の差分は該当箇所を変更していない
+    plan: '#873'

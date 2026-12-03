@@ -1,6 +1,6 @@
 import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
-import type { PartStates } from "../shared/part-states.interact.ts";
+import { type PartStates } from "../shared/part-states.interact.ts";
 import { compareCells, type FilterValue, matchesFilter } from "./table.logic.ts";
 export { compareCells, type FilterValue, matchesFilter };
 /** 囲む要素の中の `hidden` を持たない表のメニューとテーブル設定のパネルを、表のメニューのボタンの下に右端をそろえて配置する。ボタンが無ければ何もしない */
@@ -25,6 +25,8 @@ export declare function attachTables(root: HTMLElement, options?: {
     followHash?: boolean | undefined;
     /** 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わった後に呼ぶ */
     onStateChange?: (() => void) | undefined;
+    /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
+    sortFilterStates?: TableSortFilterStates | undefined;
 }): () => void;
 /** 表の操作の状態（列を列のキーで指す） */
 export type TableState = {
@@ -50,6 +52,15 @@ export type TableState = {
     /** ピン止めのボタンが押された列 */
     pinned: string[];
 };
+/** 読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する記録 */
+export type TableSortFilterStates = Map<string, {
+    /** 並べ替えた列と向き */
+    sort: TableState["sort"];
+    /** 適用している絞り込み */
+    filters: TableState["filters"];
+    /** 記録したときの元の列の順の列のキーの配列の `JSON.stringify` */
+    marker: string;
+}>;
 /** `attachTables` を付けた表から、並べ替え・絞り込み・列の表示と順・列の幅・ピン止めを記録する */
 export declare function captureTableState(wrapper: HTMLElement): TableState;
 /** `attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理で適用する */

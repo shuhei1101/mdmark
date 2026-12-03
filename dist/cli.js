@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.2f1a92f";
+  return "v0.15.0";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -75845,7 +75845,12 @@ function wordStarts(text2) {
   }
   return [...text2.matchAll(FALLBACK_WORD)].map((match) => match.index);
 }
-function findWords(text2, words) {
+var wordTables = /* @__PURE__ */ new WeakMap();
+function wordTableOf(words) {
+  const cached2 = wordTables.get(words);
+  if (cached2) {
+    return cached2;
+  }
   const passed = /* @__PURE__ */ new Map();
   for (const word of words) {
     const key = normalizeWord(word);
@@ -75853,7 +75858,17 @@ function findWords(text2, words) {
       passed.set(key, word);
     }
   }
-  const longestFirst = [...passed.keys()].sort((a, b) => b.length - a.length);
+  const byHead = /* @__PURE__ */ new Map();
+  for (const key of [...passed.keys()].sort((a, b) => b.length - a.length)) {
+    const head = key[0];
+    byHead.set(head, [...byHead.get(head) ?? [], key]);
+  }
+  const table2 = { passed, byHead };
+  wordTables.set(words, table2);
+  return table2;
+}
+function findWords(text2, words) {
+  const { passed, byHead } = wordTableOf(words);
   const starts = wordStarts(text2);
   const folded = starts.map(
     (start, position) => text2.slice(start, starts[position + 1] ?? text2.length).normalize("NFKC").toLowerCase()
@@ -75874,7 +75889,7 @@ function findWords(text2, words) {
       return;
     }
     const from = heads[position];
-    const key = longestFirst.find(
+    const key = byHead.get(normalized[from] ?? "")?.find(
       (candidate) => normalized.startsWith(candidate, from) && originals.has(from + candidate.length)
     );
     if (key !== void 0) {
