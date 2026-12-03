@@ -1,0 +1,81 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-67.yaml
+    impact: changed
+    detail: 埋め込んだ動画を、同じタブで操作を続けた後も読み込んで再生でき、再生位置を前後に移せる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-1.yaml
+    impact: changed
+    detail: 描く先が隠れて幅が 0 の間は動画の大きさを保存せず、戻したときに読み込める大きさで描く
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 狭い画面で、閉じたテーブル設定のパネルを出さず、絞り込みのドロワーと表のメニューのパネルを画面の高さの 25% 以下に収める。描き直した後も、保つと決めた並べ替え・絞り込みが戻る
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: changed
+    detail: 利用側が文書を見分けるキーを指定して描き直すと、読者が変えた状態が戻る。表の多い文書を描き直す時間を決定値の内に収める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: changed
+    detail: 読者が開閉したセクションの状態が、同じタブの中で別の文書へ移って戻っても戻る
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-23.yaml
+    impact: changed
+    detail: 組を指定していないタブで選んだタブが、同じタブの中で別の文書へ移って戻っても戻る
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: 表のパネル・ドロワーの狭い画面の指定と描画の短縮が、カスタム要素の表にも及ぶ
+    depends_on: []
+docs:
+  - page: docs/nonfunctional/NFR-472-1.yaml
+    new: false
+    change: 表の多い文書を描き直す所要時間の決定値と計測の区間を追加する（#840）
+    status: todo
+  - page: project-index.yaml
+    new: false
+    change: docs/pr/files.yml を原本にする PR ドキュメントの Markdown の行と、docs/pr/*/tasks.yaml の行を追加する（#851）
+    status: todo
+  - page: docs/pr/files.yml
+    new: true
+    change: PR ドキュメントの Markdown の管理用の YAML を新設し、既存の PR ドキュメントの行を PR のタイトルから生成する（#851）
+    status: todo
+  - page: docs/guide/導入-文書を描く.md
+    new: false
+    change: mount に文書を見分けるキーを指定して、描き直しで読者が変えた状態を戻す手順を追加する（#843）
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: mount の文書を見分けるキーの引数を追加する（#843）
+    status: todo
+  - page: docs/guide/記載する-本文を部品で組む.mark.md
+    new: false
+    change: 開閉の範囲・タブ・セクション・コードの行の畳み・ファイルツリーの、同じタブの中で保つ状態の記載を合わせる（#843）
+    status: todo
+  - page: docs/guide/記載する-表に機能を付ける.md
+    new: false
+    change: 表の並べ替え・絞り込みを同じタブの中で保つ記載を追加する（#843）
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: タブ・details の範囲・セクションの開閉などの用語の、状態を保つ範囲の記載を合わせる（#843）
+    status: todo
+scope_out:
+  - item: '原因が MindStella・ゲートウェイ側だった場合の #845・#844 の修正'
+    reason: mdmark の外の不具合で、子 Issue の終了の条件のとおり mindstella（ゲートウェイなら shuhdev-gateway）に再起票する
+    plan: to_file
+  - item: 読者が変えた状態をタブやブラウザをまたいで保つ（localStorage・利用側の保存先）
+    reason: 要望は同じブラウザのタブの中に限る。group のあるタブの localStorage は今のまま変えない
+    plan: none
+  - item: 表のカスタム要素の状態を利用側が指定・受け取るオプション
+    reason: '#836（#839 でマージ済み）が扱い、要望に含まれない。本件は Markdown の表の描き直しで状態を戻す範囲に限る'
+    plan: none

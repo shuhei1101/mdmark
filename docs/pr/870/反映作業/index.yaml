@@ -1,0 +1,14 @@
+配信元の設定の再読み込み:
+  説明: develop へ入った project-index.yaml の PR ドキュメントの行を、端末の設定が develop の worktree の project-index.yaml を指す配信元 mdmark へ有効にするため、project-index に配信元の設定を再読み込みさせる
+  タグ: [再読み込み, 配信]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 既定の対処を 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: project-index の search_docs を source mdmark・kind files_pr で呼ぶと、PR ドキュメントの Markdown の文書が 1 件以上返却される
+  状態: skipped
