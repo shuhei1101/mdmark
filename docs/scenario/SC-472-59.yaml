@@ -440,6 +440,131 @@ scenarios:
       - 再描画した後、書き換えた段落が表示されている
       - '`destroy` して同じ文書をもう一度 `mount` すると、フロントマターの表示が閉じて描かれる'
     test: test_normal_when_updated_after_frontmatter_opened
+  - name: 正常シナリオ（文書のキーを指定して別の文書へ移って戻る）
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常シナリオと同じ
+        notes: 1 つの要素に `mount` の `documentKey` を `doc-a`・`doc-b` と変えて、`destroy` してから描き直す
+      - name: 文書 A の Markdown
+        description: '`<!-- section: {"open": false} -->` を持つ見出し・組の無いタブ（2 つ）・`<!-- details -->` の範囲・行の畳みを持つコードブロック・フォルダを持つファイルツリー・並べ替えと絞り込みを持つ表・行の詳細を並べた文書'
+      - name: 文書 B の Markdown
+        description: 文書 A と同じ部品を同じ順に並べ、文字だけを変えた文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M-->>P: マーカーのとおりの初めの状態で描く
+        U->>P: セクションと details を開き、2 つ目のタブを選び、コードの行とフォルダを開閉し、表を並べ替えて絞り込み、2 行目の行の詳細を開く
+        P->>M: documentKey doc-b で文書 B を描かせる
+        M-->>P: マーカーのとおりの初めの状態で描く
+        P->>M: documentKey doc-a で文書 A をもう一度描かせる
+        M-->>P: 保った状態を戻して描く
+        P-->>U: 変えた状態の文書 A を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書 B は、文書 A で変えた状態を引き継がず、マーカーのとおりの初めの状態で描かれる
+      - もう一度描いた文書 A で、セクションと details の範囲が開き、2 つ目のタブが選ばれ、コードの行とファイルツリーのフォルダが操作したとおりに開閉されている
+      - もう一度描いた文書 A の表が、操作した並べ替えと絞り込みのまま描かれている
+      - もう一度描いた文書 A の行の詳細は閉じている（行の詳細・ドロワー・メニュー・ツールチップの開閉は保たない）
+    test: test_normal_when_document_key_switched
+  - name: 正常シナリオ（文書のキーを省いて再読み込みする）
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常シナリオと同じ
+        notes: '`documentKey` を指定しない'
+      - name: 開閉を持つ Markdown
+        description: 正常シナリオ（文書のキーを指定して別の文書へ移って戻る）の文書 A
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 初めの状態で描く
+        U->>P: セクションを開き、2 つ目のタブを選ぶ
+        U->>P: 同じタブでページを再読み込みする
+        P->>M: 同じ Markdown で描かせる
+        M-->>P: ページの URL で保った状態を戻して描く
+        P-->>U: 変えた状態の文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 再読み込みした後、セクションが開き、2 つ目のタブが選ばれている
+      - 別のブラウザのタブで同じページを開くと、マーカーのとおりの初めの状態で描かれる
+    test: test_normal_when_reloaded_without_document_key
+  - name: 異常シナリオ（状態を保存できない）
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常シナリオと同じ
+        notes: '`sessionStorage` の `setItem`・`getItem` が例外を投げるように差し替える'
+      - name: 開閉を持つ Markdown
+        description: 正常シナリオ（文書のキーを指定して別の文書へ移って戻る）の文書 A
+      - name: Mock
+        description: 正常シナリオと同じ。sessionStorage を例外を投げるものに差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 保った状態を取り出せず、初めの状態にする
+        M-->>P: 初めの状態で描く
+        U->>P: セクションを開く
+        P-->>U: セクションを開いて表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 文書がマーカーのとおりの初めの状態で描かれ、記載の警告・通知ブロックが出ていない
+      - セクションの開閉が動き、ページに捕捉されない例外が出ていない
+    test: test_error_when_state_storage_unavailable
+  - name: 正常シナリオ（表の多い文書を描き直す）
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常シナリオと同じ。画面の幅は 1280px
+        notes: '`destroy` してから同じ要素へ `mount` し直す'
+      - name: 表の多い Markdown
+        description: 並べ替え・絞り込みを持つ表 15 個（本文のセル計 480 個）を持つ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 表の多い文書を描かせる
+        M-->>P: 文書を描く
+        P->>M: destroy して同じ文書をもう一度描かせる
+        M-->>P: 全ての表の列の幅を決めて描く
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の `mount` を呼んでから全ての表が `data-auto-width` を持つまでの時間が、非機能要件の『表の多い文書を描き直す時間』の決定値以内
+      - 描いた表の HTML（列の幅を除く）が、1 回目に描いた表の HTML と同じ
+    test: test_normal_when_table_heavy_document_rerendered
 lead: 利用側のページが、要素と Markdown と設定を mdmark に指定し、ブラウザで文書を描く。描いた後に本文だけを差し替えたり、片付けたりできる。
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:
