@@ -31,13 +31,13 @@ docs:
     updated_at: '2026-12-03T21:39:01.613952+00:00'
   - page: docs/module/MOD-472-183.ts.yaml
     new: false
-    change: 祖先が `data-fill` を持つ図の枠で、リサイズハンドルを出さずに表示する枠の高さを書き換えず、幅と高さで全体が収まる倍率を決め、高さが 0 のときは `data-fill-fallback` で `fill` の無い図と同じに描く処理を記載する
+    change: 一番近い `mdmark-map` の要素が `data-fill` を持つ図の枠で、リサイズハンドルを出さずに表示する枠の高さを書き換えず、幅と高さで全体が収まる倍率を決め、高さが 0 のときは `data-fill-fallback` で `fill` の無い図と同じに描く処理を記載する
     status: done
     updated_by: planner
     updated_at: '2026-12-03T21:39:01.613952+00:00'
   - page: docs/guide/API.mark.md
     new: false
-    change: '`<mdmark-map>` の `options` の表に `fill` を追加する'
+    change: '`<mdmark-map>` の `options` の表に `fill` を追加し、CSS 変数の表の `--mdmark-diagram-max-height` に `fill` のときはこの値で止めないことを追加する'
     status: done
     updated_by: planner
     updated_at: '2026-12-03T21:50:40.828242+00:00'
