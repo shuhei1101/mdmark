@@ -20,7 +20,9 @@ docs:
   - page: docs/component/CMP-472-39.ts.yaml
     new: false
     change: 要素の高さいっぱいに広げる状態（`data-fill`）の表示する枠の高さ・倍率・リサイズハンドルを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T21:32:18.007821+00:00'
   - page: docs/module/MOD-797-4.ts.yaml
     new: false
     change: '`OPTION_KEYS`・真偽値の検査に `fill` を追加し、`attachMap` と mermaid の図の枠へ渡す処理を記載する'

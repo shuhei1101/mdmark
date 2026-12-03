@@ -68,7 +68,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-03T21:11:43.914779+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T21:32:20.656831+00:00'
   - process: 画面設計
     status: skipped
     reason: '判定フローチャート『画面設計要否』: 画面の UI 項目は増減しない（図の枠の状態の追加は部品設計が持つ）'
