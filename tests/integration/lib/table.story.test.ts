@@ -1871,6 +1871,80 @@ test("test_settings_open_phone", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
+// テーブル設定のパネルを閉じた 12 列の表は、48rem 未満の画面でもパネルを出さず、見出しと先頭の行がパネルに隠れない（SettingsClosedPhone）
+test("test_settings_closed_phone", async () => {
+  // 準備・実行
+  const page = await open("settings-closed-phone", { width: 390, height: 844 });
+  // 検証
+  const panel = page.locator(".mdmark-table-settings");
+  await expect(panel.boundingBox()).resolves.toBeNull();
+  for (const selector of ["#storybook-root thead th", `${BODY_ROW} td`]) {
+    await expect(
+      page
+        .locator(selector)
+        .first()
+        .evaluate((cell) => {
+          const rect = cell.getBoundingClientRect();
+          const top = document.elementFromPoint(
+            rect.left + 4,
+            rect.top + rect.height / 2,
+          );
+          return top !== null && cell.contains(top);
+        }),
+    ).resolves.toBe(true);
+  }
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 候補が 12 件の値を選ぶドロワーは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（FilterSelectOpenPhone）
+test("test_filter_select_open_phone", async () => {
+  // 準備・実行
+  const page = await open("filter-select-open-phone", {
+    width: 390,
+    height: 844,
+  });
+  // 検証
+  const drawer = page.locator(".mdmark-filter-drawer:not([hidden])");
+  await expect(drawer.locator("input[type='checkbox']").count()).resolves.toBe(
+    12,
+  );
+  const box = await boxOf(drawer);
+  expect(box.height).toBeLessThanOrEqual(Math.floor(844 * 0.25));
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(844);
+  await expect(
+    drawer.evaluate((element) => ({
+      scrolls: element.scrollHeight > element.clientHeight,
+      overflowY: getComputedStyle(element).overflowY,
+    })),
+  ).resolves.toEqual({ scrolls: true, overflowY: "auto" });
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 表のメニューのパネルは、48rem 未満の画面では高さが画面の高さの 25% 以下で、中で縦にスクロールし、画面の外にはみ出さない（TableMenuOpenPhone）
+test("test_table_menu_open_phone", async () => {
+  // 準備・実行
+  const page = await open("table-menu-open-phone", { width: 390, height: 844 });
+  await waitForMenuPlaced(page);
+  // 検証
+  const menu = page.locator(".mdmark-table-menu-panel:not([hidden])");
+  await expect(
+    menu.locator("button.mdmark-table-menu-item").allInnerTexts(),
+  ).resolves.toEqual(["テーブル設定", "集計", "表をコピー"]);
+  const box = await boxOf(menu);
+  expect(box.height).toBeLessThanOrEqual(Math.floor(844 * 0.25));
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(844);
+  await expect(
+    menu.evaluate((element) => getComputedStyle(element).overflowY),
+  ).resolves.toBe("auto");
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
 // `+reorder` だけの表のパネルはタイトルが `並び順` で、目のアイコンを出さない（SettingsReorderOnly）
 test("test_settings_reorder_only", async () => {
   // 準備・実行

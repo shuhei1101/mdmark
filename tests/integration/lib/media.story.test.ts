@@ -289,7 +289,7 @@ async function readResize(page: Page) {
   return readHandle(page);
 }
 
-// 動画の右下の角に 24×24 の押せる範囲があり、L 字の線は出さない（VideoResizable）
+// 動画の右下の角の下に 24×24 の押せる範囲があり、再生バーに重ならず、L 字の線は出さない（VideoResizable）
 test("test_video_resizable", async () => {
   // 準備・実行
   const page = await open("video-resizable");
@@ -299,9 +299,9 @@ test("test_video_resizable", async () => {
   expect(resize.width).toBeGreaterThanOrEqual(24);
   expect(resize.height).toBeGreaterThanOrEqual(24);
   expect(Math.abs(resize.right - resize.videoRight)).toBeLessThanOrEqual(1);
-  // 押せる範囲の下 16px は動画の下に出し、再生バーと重ねない
-  expect(Math.abs(resize.bottom - resize.videoBottom - 16)).toBeLessThanOrEqual(
-    1,
+  // 押せる範囲は動画の下に出し、再生バーと重ねない
+  expect(resize.bottom - resize.height).toBeGreaterThanOrEqual(
+    resize.videoBottom - 1,
   );
   expect(resize.line).toBe("0");
   // 押してもメニューを開かない
