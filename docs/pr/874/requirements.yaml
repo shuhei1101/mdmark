@@ -1,0 +1,51 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: コメントのカスタム要素でコメントを付ける流れは変わらないが、箇所の探し方の変更がマーカーの付く箇所を壊しうる
+    depends_on: []
+docs:
+  - page: docs/interface/IF-797-2.ts.yaml
+    new: false
+    change: プロパティ `matchIgnore` と、空白と指定した文字を除外してから箇所を探す正常系・制約を追加する
+    status: todo
+  - page: docs/interface/IF-472-27.ts.yaml
+    new: false
+    change: '`mountComments` のオプション `matchIgnore` と、検査の異常系・除外して比べる制約を追加する'
+    status: todo
+  - page: docs/data/DATA-797-2.yaml
+    new: false
+    change: '`<mdmark-comments>` のプロパティ `matchIgnore` のキーを追加する'
+    status: todo
+  - page: docs/module/MOD-472-161.ts.yaml
+    new: false
+    change: '`locateComments` の引数に `matchIgnore` を追加し、除外した文字で探して除外する前の位置に戻す処理を記載する'
+    status: todo
+  - page: docs/module/MOD-472-157.ts.yaml
+    new: false
+    change: '`attachComments` の options に `matchIgnore` を追加し、`locateComments` へ指定する処理を記載する'
+    status: todo
+  - page: docs/module/MOD-472-155.ts.yaml
+    new: false
+    change: '`mountComments` の options の型と検査に `matchIgnore` を追加する'
+    status: todo
+  - page: docs/module/MOD-797-2.ts.yaml
+    new: false
+    change: プロパティ `matchIgnore` と、代入したときのマーカーの付け直しを追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-comments>` のプロパティと `mountComments` のオプションの表に `matchIgnore` を追加する'
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`<mdmark-comments>` のプロパティの表に `matchIgnore` を追加する'
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をJavaScriptから使用する.mark.md
+    new: false
+    change: '`mountComments` のオプションに `matchIgnore` を追加する'
+    status: todo
+scope_out:
+  - item: '`mount` の `commentStore` で付ける文書のコメントの比べ方の指定'
+    reason: 要望に無い。文書のコメントは mdmark が描いた本文の文字から下書きを作って保存するため、除外して比べなくても箇所が一致する
+    plan: none
