@@ -434,6 +434,7 @@ refs:
   - IF-472-34#constraints[コードブロック]
   - IF-472-35#constraints[色分けの当て方]
   - IF-472-35#constraints[言語 markdown のコードブロックの描いた結果]
+  - IF-472-35#constraints[文書のキーで状態を保つ]
 status: planned
 notes:
   出す HTML: '構造はインターフェース定義『文書をHTML文字列にする』の制約「コードブロック」。
@@ -484,7 +485,7 @@ events:
   - name: 行を畳む・開く
     when: 開閉のボタンか `⋯` のボタンを押す（Enter・Space を含む）
     value: ボタンの `aria-expanded`
-    description: '`mount` が行の後ろの `foldLines` の行を `hidden` にして `⋯` を配置するか、`hidden` を削除して `⋯` を削除する。開いたとき、畳む前に畳んでいた内側の行は畳んだまま残す。Shift を押しながらなら範囲の中の畳める行も同じ状態にする。畳んだ状態は再読み込みでは覚えず `folded` のとおりに戻し、`update` で再描画すると読者が手で変えた畳みを保つ'
+    description: '`mount` が行の後ろの `foldLines` の行を `hidden` にして `⋯` を配置するか、`hidden` を削除して `⋯` を削除する。開いたとき、畳む前に畳んでいた内側の行は畳んだまま残す。Shift を押しながらなら範囲の中の畳める行も同じ状態にする。畳んだ状態は再読み込みでは覚えず `folded` のとおりに戻し、`update` で再描画すると読者が手で変えた畳みを保つ。`opts.documentKey` を指定した `mount` では、手で変えた畳みを sessionStorage に記載し、同じ文書のキーで描いたとき（再読み込みの後を含む）に戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
   - name: 描いた結果と元の Markdown を切り替える
     when: '`Raw` のボタンを押す（Enter・Space を含む）'
     value: ボタンの `aria-pressed`

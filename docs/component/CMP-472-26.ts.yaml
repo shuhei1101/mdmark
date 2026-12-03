@@ -332,6 +332,7 @@ accessibility:
   - コピーのボタンと折り返しのボタンは、部品設計『コードブロック』と同じ文言を画面に出さないアイコンだけのボタンで、コピーの結果はアイコンとスクリーンリーダー向けの名前と `role="status"` の要素で通知する。折り返しのボタンの名前・`aria-pressed`・押した状態の外観・キー操作はコードブロックと同じ
 refs:
   - IF-472-34#constraints[ステップ・ファイルツリー・バッジ]
+  - IF-472-35#constraints[文書のキーで状態を保つ]
 status: planned
 notes:
   HTML: '`<div class="mdmark-tree" data-open="{open}" data-source="{source}"><ul class="mdmark-tree-list" aria-label="ファイルツリー"><li class="mdmark-tree-folder"><span class="mdmark-tree-row"><span class="mdmark-tree-name">{name}</span><span class="mdmark-tree-note">{note}</span></span><ul>…</ul></li><li class="mdmark-tree-file" data-file-icon="{アイコン}">…</li><li class="mdmark-tree-more">…<span class="mdmark-visually-hidden">ほかにもあります</span></li></ul></div>`。
@@ -357,3 +358,8 @@ tags:
   - name: topic:ファイルツリー
     main: true
   - name: topic:部品
+events:
+  - name: フォルダを開閉する
+    when: 子を持つフォルダの開閉のボタンを押す（Enter・Space を含む）
+    value: ボタンの `aria-expanded`
+    description: '`mount` が入れ子の `ul` の `hidden` を付与・解除する。`opts.documentKey` を指定した `mount` では、フォルダのパスごとの開閉を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'

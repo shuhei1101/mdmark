@@ -102,7 +102,7 @@ events:
   - name: 開閉する
     when: 開閉のボタンを押す、セクションの中を指す URL の `#ID` で開く、またはページ内検索が閉じた中身に該当する
     value: ボタンの `aria-expanded`
-    description: '`mount` が中身の `hidden` を付与・解除する'
+    description: '`mount` が中身の `hidden` を付与・解除する。`opts.documentKey` を指定した `mount` では、開閉した状態を sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
   - name: 入れ子をまとめて開閉する
     when: Shift を押しながら開閉のボタンを押す（クリック、またはボタンにフォーカスがある間の Shift+Enter・Shift+Space）
     value: ボタンの `aria-expanded`
@@ -125,6 +125,7 @@ refs:
   - IF-472-34#constraints[セクション]
   - IF-472-35#constraints[セクションと行の詳細の開閉]
   - IF-472-35#constraints[入れ子をまとめて開閉]
+  - IF-472-35#constraints[文書のキーで状態を保つ]
 status: planned
 notes:
   HTML: '`<h{level} class="mdmark-heading" id="{id}"><button class="mdmark-section-toggle" type="button" aria-expanded="{open}" aria-controls="section-{id}">{title}</button><a class="mdmark-anchor" href="#{id}" aria-label="「{見出しの文字}」へのリンク"></a></h{level}><div class="mdmark-section-body" id="section-{id}" data-section="{open なら open、そうでなければ closed}">{中身}</div>`。`toggle` が `false` のときは `button` を配置せず見出しの文字をそのまま出す。モックは `docs/mock/components/section/`'
