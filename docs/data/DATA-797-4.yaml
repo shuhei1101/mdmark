@@ -47,7 +47,7 @@ fields:
   - key: options.fill
     title: 要素の高さいっぱいの表示
     type: bool
-    description: '`true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率を表示する枠の幅と高さの両方で決め、リサイズハンドルを出さない。`unsupported: "mermaid"` で描く mermaid の図にも適用する。省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう）'
+    description: '`true` のとき、図の枠を要素の高さいっぱいに広げ、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。全体が収まる倍率を表示する枠の幅と高さの両方で決め、リサイズハンドルを出さない。要素は `display: block` にする。要素に高さが無く、表示する枠に割り当てる高さが 0 のときは、省いたときと同じ高さと幅で決める倍率で描く。`unsupported: "mermaid"` で描く mermaid の図にも適用する。省くと `false`（表示する枠の高さは、幅で全体が収まる倍率の図の高さと `--mdmark-diagram-max-height` の小さいほう）'
     example: 'true'
 lifecycle:
   - key: （全体）
