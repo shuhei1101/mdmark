@@ -349,7 +349,9 @@ test(
         { timeout: MERMAID_WAIT_MS },
       );
       expect(element.hasAttribute("data-fill")).toBe(true);
-      await vi.waitFor(() => expect(figure.hasAttribute("data-fill")).toBe(true));
+      await vi.waitFor(() =>
+        expect(figure.hasAttribute("data-fill")).toBe(true),
+      );
       expect(figure.hasAttribute("data-fill-fallback")).toBe(false);
       expect(
         Math.abs(
