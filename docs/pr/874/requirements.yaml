@@ -26,19 +26,27 @@ docs:
   - page: docs/module/MOD-472-161.ts.yaml
     new: false
     change: '`locateComments` の引数に `matchIgnore` を追加し、除外した文字で探して除外する前の位置に戻す処理を記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
   - page: docs/module/MOD-472-157.ts.yaml
     new: false
     change: '`attachComments` の options に `matchIgnore` を追加し、`locateComments` へ指定する処理を記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
   - page: docs/module/MOD-472-155.ts.yaml
     new: false
-    change: '`mountComments` の options の型と検査に `matchIgnore` を追加する'
-    status: todo
+    change: '`checkCommentOptions` の引数の型と検査に `matchIgnore` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
   - page: docs/module/MOD-797-2.ts.yaml
     new: false
     change: プロパティ `matchIgnore` と、代入したときのマーカーの付け直しを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:03.258659+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-comments>` のプロパティと `mountComments` のオプションの表に `matchIgnore` を追加する'
@@ -51,6 +59,12 @@ docs:
     new: false
     change: '`mountComments` のオプションに `matchIgnore` を追加する'
     status: todo
+  - page: docs/module/MOD-472-158.ts.yaml
+    new: false
+    change: '`mountComments` の options に `matchIgnore` を追加し、`attachComments` へ指定する処理を記載する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:54:10.205079+00:00'
 scope_out:
   - item: '`mount` の `commentStore` で付ける文書のコメントの比べ方の指定'
     reason: 要望に無い。文書のコメントは mdmark が描いた本文の文字から下書きを作って保存するため、除外して比べなくても箇所が一致する
