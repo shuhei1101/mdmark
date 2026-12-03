@@ -1,0 +1,260 @@
+import type { SectionStates } from "../section/section.interact.ts";
+import type { TableSortFilterStates } from "../table/table.interact.ts";
+import type { TabStates } from "../tabs/tabs.interact.ts";
+import type { PartStates } from "./part-states.interact.ts";
+
+/** 文書ごとの状態を記載する sessionStorage のキーの頭 */
+export const DOCUMENT_STATE_KEY_PREFIX = "mdmark-document-state:";
+
+/** 状態を書き込んだ文書のキーを、書き込んだ順に並べた JSON の配列を記載する sessionStorage のキー */
+export const DOCUMENT_STATE_ORDER_KEY = "mdmark-document-state-order";
+
+/** 状態を保つ文書のキーの数の上限。超えたら最も前に書き込んだキーから削除する */
+export const DOCUMENT_STATE_LIMIT = 12;
+
+/** 開閉の記録の値 */
+type OpenState = { open: boolean; marker: string };
+
+/** 表の並べ替えと絞り込みの記録の値 */
+type TableSortFilterState =
+  TableSortFilterStates extends Map<string, infer Value> ? Value : never;
+
+/** sessionStorage に JSON で記載する、1 つの文書の読者が変えた部品の状態 */
+export type DocumentState = {
+  /** セクションの開閉 */
+  sections: Record<string, OpenState>;
+  /** 部品の開閉のうち、種類が `details`・`tree`・`code` のもの */
+  parts: Record<string, OpenState>;
+  /** 組の無いタブの選んだタブ名 */
+  tabs: Record<string, { name: string; marker: string }>;
+  /** 表の並べ替えと絞り込み */
+  tables: Record<string, TableSortFilterState>;
+};
+
+/** 各部品の操作へ指定する記録の組 */
+export type DocumentStates = {
+  /** セクションの開閉の記録 */
+  sectionStates: SectionStates;
+  /** 部品の開閉の記録 */
+  partStates: PartStates;
+  /** 組の無いタブの選択の記録 */
+  tabStates: TabStates;
+  /** 表の並べ替えと絞り込みの記録 */
+  tableStates: TableSortFilterStates;
+  /** 保留した通知があればその場で `onChange` を呼ぶ関数 */
+  flush: () => void;
+};
+
+/** 保つ部品の開閉の種類 */
+const KEPT_PART_KINDS = new Set(["details", "tree", "code"]);
+
+/** 同じページの同じ文書のキーだけが同じになる sessionStorage のキー */
+export const documentStateKey = (options: {
+  /** ページの `location.pathname` */
+  pathname: string;
+  /** `mount` の `opts.documentKey` */
+  documentKey: string;
+}): string =>
+  `${DOCUMENT_STATE_KEY_PREFIX}${JSON.stringify([options.pathname, options.documentKey])}`;
+
+/** 配列でないオブジェクトか */
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** オブジェクトの値のうち `accept` に合うものだけを残す */
+const pickEntries = <Value>(
+  record: Record<string, unknown>,
+  accept: (value: Record<string, unknown>) => Value | undefined,
+): Record<string, Value> => {
+  const picked: Record<string, Value> = {};
+  for (const [key, value] of Object.entries(record)) {
+    const accepted = isRecord(value) ? accept(value) : undefined;
+    if (accepted !== undefined) {
+      picked[key] = accepted;
+    }
+  }
+  return picked;
+};
+
+/** 開閉の記録の値として読み込む */
+const toOpenState = (value: Record<string, unknown>): OpenState | undefined =>
+  typeof value.open === "boolean" && typeof value.marker === "string"
+    ? { open: value.open, marker: value.marker }
+    : undefined;
+
+/** タブの選択の記録の値として読み込む */
+const toTabState = (
+  value: Record<string, unknown>,
+): { name: string; marker: string } | undefined =>
+  typeof value.name === "string" && typeof value.marker === "string"
+    ? { name: value.name, marker: value.marker }
+    : undefined;
+
+/** 表の並べ替えと絞り込みの記録の値として読み込む */
+const toTableState = (
+  value: Record<string, unknown>,
+): TableSortFilterState | undefined =>
+  typeof value.marker === "string" &&
+  Array.isArray(value.filters) &&
+  (value.sort === undefined || isRecord(value.sort))
+    ? ({
+        sort: value.sort,
+        filters: value.filters,
+        marker: value.marker,
+      } as TableSortFilterState)
+    : undefined;
+
+/** `storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する */
+export const readDocumentState = (options: {
+  /** 保つ先 */
+  storage: Storage | null;
+  /** `documentStateKey` のキー */
+  key: string;
+}): DocumentState | undefined => {
+  const { storage, key } = options;
+  if (storage === null) {
+    return undefined;
+  }
+  let text: string | null;
+  try {
+    text = storage.getItem(key);
+  } catch (error) {
+    console.warn("mdmark: 文書の状態を読み込めない", error);
+    return undefined;
+  }
+  if (text === null) {
+    return undefined;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (
+    !isRecord(parsed) ||
+    !isRecord(parsed.sections) ||
+    !isRecord(parsed.parts) ||
+    !isRecord(parsed.tabs) ||
+    !isRecord(parsed.tables)
+  ) {
+    return undefined;
+  }
+  return {
+    sections: pickEntries(parsed.sections, toOpenState),
+    parts: pickEntries(parsed.parts, toOpenState),
+    tabs: pickEntries(parsed.tabs, toTabState),
+    tables: pickEntries(parsed.tables, toTableState),
+  };
+};
+
+/** 書き込んだ順のキーの配列を読み込む（読み込めなければ空の配列） */
+const readOrder = (storage: Storage): string[] => {
+  try {
+    const parsed: unknown = JSON.parse(
+      storage.getItem(DOCUMENT_STATE_ORDER_KEY) ?? "[]",
+    );
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string")
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+/** `storage` の `key` に状態の JSON を記載し、書き込んだ順を更新して上限を超えた分を前に書き込んだキーから削除する */
+export const writeDocumentState = (options: {
+  /** 保つ先 */
+  storage: Storage | null;
+  /** `documentStateKey` のキー */
+  key: string;
+  /** 保つ状態 */
+  state: DocumentState;
+  /** 保つ文書の数の上限 */
+  limit: number;
+}): void => {
+  const { storage, key, state, limit } = options;
+  if (storage === null) {
+    return;
+  }
+  try {
+    storage.setItem(key, JSON.stringify(state));
+    const order = [...readOrder(storage).filter((item) => item !== key), key];
+    for (const removed of order.splice(0, Math.max(0, order.length - limit))) {
+      storage.removeItem(removed);
+    }
+    storage.setItem(DOCUMENT_STATE_ORDER_KEY, JSON.stringify(order));
+  } catch (error) {
+    console.warn("mdmark: 文書の状態を記載できない", error);
+  }
+};
+
+/** `set`・`delete`・`clear` の後に `notify` を呼ぶ `Map` */
+const notifyingMap = <Value>(
+  entries: Record<string, Value>,
+  notify: () => void,
+): Map<string, Value> => {
+  const map = new Map<string, Value>(Object.entries(entries));
+  const set = map.set.bind(map);
+  const remove = map.delete.bind(map);
+  const clear = map.clear.bind(map);
+  map.set = (key, value) => {
+    set(key, value);
+    notify();
+    return map;
+  };
+  map.delete = (key) => {
+    const deleted = remove(key);
+    notify();
+    return deleted;
+  };
+  map.clear = () => {
+    clear();
+    notify();
+  };
+  return map;
+};
+
+/** 読み込んだ状態を入れた 4 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ */
+export const createDocumentStates = (options: {
+  /** 読み込んだ状態（無ければ空の記録） */
+  stored: DocumentState | undefined;
+  /** 記録が変わったときに呼ぶ関数 */
+  onChange: () => void;
+}): DocumentStates => {
+  const { stored, onChange } = options;
+  let pending = false;
+  const run = () => {
+    if (!pending) {
+      return;
+    }
+    pending = false;
+    onChange();
+  };
+  const notify = () => {
+    if (pending) {
+      return;
+    }
+    pending = true;
+    queueMicrotask(run);
+  };
+  return {
+    sectionStates: notifyingMap(stored?.sections ?? {}, notify),
+    partStates: notifyingMap(stored?.parts ?? {}, notify),
+    tabStates: notifyingMap(stored?.tabs ?? {}, notify),
+    tableStates: notifyingMap(stored?.tables ?? {}, notify),
+    flush: run,
+  };
+};
+
+/** 記録の組を保つ状態にする。部品の開閉は種類が `details`・`tree`・`code` のものだけを入れる */
+export const documentStateOf = (states: DocumentStates): DocumentState => ({
+  sections: Object.fromEntries(states.sectionStates),
+  parts: Object.fromEntries(
+    [...states.partStates].filter(([key]) =>
+      KEPT_PART_KINDS.has(key.slice(0, key.indexOf("|"))),
+    ),
+  ),
+  tabs: Object.fromEntries(states.tabStates),
+  tables: Object.fromEntries(states.tableStates),
+});

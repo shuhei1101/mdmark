@@ -11,6 +11,8 @@ export const PART_SELECTORS = {
   code: "pre:has([data-fold-lines])",
   "code-wrap": ".mdmark-code",
   "table-tree": "div.mdmark-table[data-tree]",
+  tabs: ".mdmark-tabs:not([data-group])",
+  table: "div.mdmark-table",
 } as const satisfies Record<string, string>;
 
 /** 部品の種類 */

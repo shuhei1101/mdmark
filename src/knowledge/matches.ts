@@ -851,15 +851,26 @@ export function collectMatches(input: {
   const byDocument: Record<string, MdmarkMatch[]> = {};
   const avoided: Record<string, MdmarkAvoidedMatch[]> = {};
   const targets = new Map<string, MdmarkMatchTarget>();
+  // 用語集の表と別名を持たない文書が共有する、`glossary`・`backlinks` のオン・オフの組ごとの辞書
+  const shared = new Map<string, ReturnType<typeof buildDictionary>>();
   for (const { doc, body, parsed } of scanned) {
-    const dictionary = buildDictionary({
-      index,
-      docId: doc.id,
-      ownGlossary: parsed.glossary.map((row) => row.entry),
-      references: { backlinks: {}, glossary },
-      aliases: input.aliases,
-      features: parsed.features,
-    });
+    const ownGlossary = parsed.glossary.map((row) => row.entry);
+    const sharable =
+      ownGlossary.length === 0 && (doc.aliases ?? []).length === 0;
+    const sharedKey = `${parsed.features.glossary !== false}|${parsed.features.backlinks !== false}`;
+    const dictionary =
+      (sharable ? shared.get(sharedKey) : undefined) ??
+      buildDictionary({
+        index,
+        ...(sharable ? {} : { docId: doc.id }),
+        ownGlossary,
+        references: { backlinks: {}, glossary },
+        aliases: input.aliases,
+        features: parsed.features,
+      });
+    if (sharable) {
+      shared.set(sharedKey, dictionary);
+    }
     const lineStarts = lineStartsOf(body);
     const matches: MdmarkMatch[] = [];
     for (const item of documentFound({

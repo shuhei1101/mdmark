@@ -1,4 +1,5 @@
 import { iconSvg } from "../shared/icons.part.ts";
+import { partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { findScrollContainer } from "../shared/scroller.interact.ts";
 
@@ -10,6 +11,9 @@ export const TAB_CHOICE_KEY_PREFIX = "mdmark-tabs:";
 
 // タブの id を文書の中で重ならせないための通し番号
 let tabsCounter = 0;
+
+/** 読者が選んだ組の無いタブのタブ名を、`partKey`（種類 `tabs`）の鍵で参照する記録 */
+export type TabStates = Map<string, { name: string; marker: string }>;
 
 /** 操作を付けた `mdmark-tabs` から、タブ名でタブを選ぶ関数を参照する記録し。別の `mount` のタブも同じ記録しから参照して統一する */
 const tabSelectors = new WeakMap<HTMLElement, (name: string) => void>();
@@ -62,8 +66,11 @@ function syncTabGroup(options: {
   }
 }
 
-/** タブ 1 組に、タブの並びと切り替えを付け、削除する関数を返却する */
-function attachTabGroup(tabs: HTMLElement): () => void {
+/** タブ 1 組に、タブの並びと切り替えを付け、削除する関数を返却する。`record` を指定すると、組の無いタブの選んだタブ名を記録から戻して記録する */
+function attachTabGroup(
+  tabs: HTMLElement,
+  record?: { root: HTMLElement; states: TabStates },
+): () => void {
   tabsCounter += 1;
   const base = `mdmark-tabs-${tabsCounter}`;
   const panels = [
@@ -99,6 +106,12 @@ function attachTabGroup(tabs: HTMLElement): () => void {
   const detachScroll = scrollable ? attachTablistScroll(tablist) : undefined;
   const titles = buttons.map((button) => button.textContent ?? "");
   const group = tabs.dataset.group;
+  // 組の無いタブは、タブ名の並びが同じときだけ記録した選択を戻す
+  const marker = JSON.stringify(titles);
+  const stateKey =
+    record && group === undefined
+      ? partKey({ root: record.root, part: tabs, kind: "tabs" })
+      : undefined;
 
   /** タブを選び、選んだタブの中身だけを出す。`focus` が真ならフォーカスも移す */
   const select = (selected: number, focus: boolean): void => {
@@ -123,6 +136,9 @@ function attachTabGroup(tabs: HTMLElement): () => void {
     if (group !== undefined && name !== undefined) {
       syncTabGroup({ tabs, group, name });
       saveTabChoice({ group, name });
+    }
+    if (stateKey !== undefined && name !== undefined) {
+      record?.states.set(stateKey, { name, marker });
     }
     // 押したタブのボタンの画面の位置を、選ぶ前と同じに戻す（戻しきれない分はスクロール位置の上限で止まる）
     if (pressed !== undefined && before !== undefined) {
@@ -174,8 +190,15 @@ function attachTabGroup(tabs: HTMLElement): () => void {
   };
   tablist.addEventListener("click", onClick);
   tablist.addEventListener("keydown", onKeydown);
-  // 組を持つタブは、残したタブ名のタブ（無ければ 1 つ目）を選ぶ。描いたときの選択は残さない
-  const saved = group === undefined ? undefined : loadTabChoice(group);
+  // 組を持つタブは残したタブ名のタブ、組の無いタブは記録したタブ名のタブ（無ければ 1 つ目）を選ぶ。描いたときの選択は残さない
+  const recorded =
+    stateKey === undefined ? undefined : record?.states.get(stateKey);
+  const saved =
+    group === undefined
+      ? recorded?.marker === marker
+        ? recorded.name
+        : undefined
+      : loadTabChoice(group);
   select(Math.max(0, titles.indexOf(saved ?? "")), false);
   tabPanelSelectors.set(tabs, (panel) => {
     const position = panels.indexOf(panel);
@@ -321,10 +344,14 @@ export function attachTabs(
   options: {
     /** URL の `#ID` を追うか。`false` なら `#ID` の指すタブを選ばない（既定 `true`） */
     followHash?: boolean;
+    /** 組の無いタブの選択の記録（省くと記録しない） */
+    states?: TabStates;
   } = {},
 ): () => void {
+  const { states } = options;
   const detachers = [...root.querySelectorAll<HTMLElement>(".mdmark-tabs")].map(
-    attachTabGroup,
+    (tabs) =>
+      attachTabGroup(tabs, states === undefined ? undefined : { root, states }),
   );
   const id = options.followHash === false ? "" : rowIdFromHash(location.hash);
   const target = id

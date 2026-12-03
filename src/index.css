@@ -2639,6 +2639,13 @@
         outline: 2px solid var(--mdmark-color-link);
         outline-offset: -2px;
       }
+
+      /* 狭い画面（48rem 未満）: 高さを画面の高さの 25% までにし、中でスクロールさせる */
+      @media (width < 48rem) {
+        max-block-size: 25dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
     }
 
     /* 表のメニューの中の集計・コピーの形式のメニュー: 開いた項目の下に字下げして並べる */
@@ -2846,6 +2853,13 @@
       /* ドロワーの中のまとまり同士の間隔 */
       > * + * {
         margin-block-start: 0.6em;
+      }
+
+      /* 狭い画面（48rem 未満）: 高さを画面の高さの 25% までにし、中でスクロールさせる */
+      @media (width < 48rem) {
+        max-block-size: 25dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
     }
 
@@ -9873,12 +9887,12 @@
     }
 
     /* 動画のリサイズハンドル: `docs/mock/refs/805/assets/media-resize.css` の案 D から取る */
-    /* 動画とハンドルを入れる入れ物。動画の幅に縮めてハンドルを動画の角に付け、下にハンドルの押せる範囲の 16px を空ける */
+    /* 動画とハンドルを入れる入れ物。動画の幅に縮めてハンドルを動画の角に付け、下にハンドルの高さの 24px を空けてハンドルを動画に重ねない */
     .mdmark-media-frame {
       position: relative;
       justify-self: start;
       max-width: 100%;
-      padding-block-end: 16px;
+      padding-block-end: 24px;
     }
 
     /* 幅を記載した動画とリサイズハンドルで変えた動画: 入れ物を図の幅にし、動画をその幅で出す */
@@ -10768,12 +10782,15 @@
     list-style: none;
   }
 
-  /* 狭い画面（48rem 未満）: パネルの高さを画面の高さの 25% までにし、列の一覧をパネルの中でスクロールさせる */
+  /* 狭い画面（48rem 未満）: パネルの高さを画面の高さの 25% までにし、列の一覧をパネルの中でスクロールさせる。閉じたパネルは出さない */
   @media (width < 48rem) {
     .mdmark-table-settings {
       display: flex;
       flex-direction: column;
       max-block-size: 25dvh;
+    }
+    .mdmark-table-settings[hidden] {
+      display: none;
     }
     .mdmark-table-settings-list {
       flex: 1 1 auto;
