@@ -77,16 +77,18 @@ functions:
     scope: internal
     args:
       - name: options
-        type: '{ text: string; comments: MdmarkComment[] }'
+        type: '{ text: string; comments: MdmarkComment[]; matchIgnore?: string }'
         required: true
-        description: 本文の文字と読み込んだコメント
+        description: 本文の文字・読み込んだコメント・比べる前に空白のほかに除外する文字（省くと除外しない）
     returns:
       type: '{ anchors: Array<{ start: number; end: number; comments: MdmarkComment[] }>; orphans: MdmarkComment[] }'
       description: 箇所の並び（始まりの順）と見つからないコメント
     process: |-
-      1. `prefix + quote + suffix` が一致する最初の位置があれば、`quote` の開始と終了を箇所にする
-      2. 無ければ `quote` が 1 か所だけ一致すればそこを箇所にし、0 か所か 2 か所以上なら見つからないコメントにする
-      3. 開始と終了が同じ箇所はまとめ（保存の順を保つ）、ほかの箇所と重なる箇所は見つからないコメントにする
+      1. `matchIgnore` があれば、`stripForMatch` で本文の文字と、コメントごとの `prefix`・`quote`・`suffix` から空白と `matchIgnore` の文字を除外し、手順 2・3 を除外した文字で行う。除外した `quote` が空のコメントは見つからないコメントにする
+      2. `prefix + quote + suffix` が一致する最初の位置があれば、`quote` の開始と終了を箇所にする
+      3. 無ければ `quote` が 1 か所だけ一致すればそこを箇所にし、0 か所か 2 か所以上なら見つからないコメントにする
+      4. `matchIgnore` があれば、箇所の開始を `positions[開始]`、終了を `positions[終了 - 1] + 1` にして、除外する前の本文の文字の位置に戻す
+      5. 開始と終了が同じ箇所はまとめ（保存の順を保つ）、ほかの箇所と重なる箇所は見つからないコメントにする
     unit_tests:
       - name: test_locate_comments
         case: 正常
@@ -112,11 +114,71 @@ functions:
         condition: 同じ `quote`・`prefix`・`suffix` のコメント 2 つ
         mock: なし
         expected: 箇所が 1 つで `comments` が 2 つ
+      - name: test_locate_comments_when_match_ignored
+        case: 正常
+        summary: 空白と指定した文字を除外して前後の文字で箇所を決め、除外する前の位置に戻す
+        condition: '本文 `手順を整える。\n導入の 手順を「整える」。`、`matchIgnore: "「」"`、`quote` が `手順`・`prefix` が `導入の`・`suffix` が `を整える` のコメント'
+        mock: なし
+        expected: 箇所が 2 つ目の `手順` の位置（開始 12・終了 14）
+      - name: test_locate_comments_when_match_ignored_end
+        case: 正常
+        summary: 終了の位置を除外した文字の前に戻す
+        condition: 同じ本文と `matchIgnore`、`quote` が `整える`・`prefix` が `導入の手順を`・`suffix` が `。` のコメント
+        mock: なし
+        expected: 箇所が `整える` の位置（開始 16・終了 19）で、`」` を含まない
+      - name: test_locate_comments_when_ignored_quote_empty
+        case: 正常
+        summary: 除外すると空になる quote は見つからないにする
+        condition: 同じ本文と `matchIgnore`、`quote` が `「」`・`prefix` と `suffix` が空のコメント
+        mock: なし
+        expected: '`orphans` に入る'
+      - name: test_locate_comments_without_match_ignore
+        case: 正常
+        summary: matchIgnore を省くと除外せずに比べる
+        condition: 同じ本文で `matchIgnore` を省き、1 件目のコメント
+        mock: なし
+        expected: '`orphans` に入る'
     refs:
       - IF-472-35#constraints[コメントの箇所]
+  - name: stripForMatch
+    title: 比べる文字から除外する
+    container: src/comments/anchor.ts
+    summary: 文字から空白と除外する文字を除き、除いた文字と、除いた文字のコード単位ごとの除く前の位置を返却する
+    kind: 関数
+    scope: internal
+    args:
+      - name: options
+        type: '{ text: string; ignore: string }'
+        required: true
+        description: 除く前の文字と、空白のほかに除外する文字
+    returns:
+      type: '{ text: string; positions: number[] }'
+      description: 除いた文字と、そのコード単位ごとの除く前の位置（`text` と同じ長さ）
+    process: |-
+      1. `ignore` をコードポイントの単位で分けて集合にする
+      2. `text` をコードポイントの単位で辿り、`\s` に該当する文字と集合に入る文字を飛ばし、残る文字をつなぐ。残る文字のコード単位ごとに、除く前の位置を `positions` に入れる
+    unit_tests:
+      - name: test_strip_for_match
+        case: 正常
+        summary: 空白と指定した文字を除き、除く前の位置を残す
+        condition: '`text: "導入の 手順を「整える」。"`・`ignore: "「」"`'
+        mock: なし
+        expected: '`text` が `導入の手順を整える。`、`positions` が `[0, 1, 2, 4, 5, 6, 8, 9, 10, 12]`'
+      - name: test_strip_for_match_when_surrogate
+        case: 正常
+        summary: 除外する文字をコードポイントの単位で比べる
+        condition: '`text: "😁 😀b"`・`ignore: "😀"`'
+        mock: なし
+        expected: '`text` が `😁b`、`positions` が `[0, 1, 5]`（`😁` は残る）'
+    refs:
+      - IF-472-27#constraints[3]
 notes:
   ブラウザのテストファイル: |-
     - `tests/unit/src/comments/anchor.browser.test.ts`
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `stripForMatch` | 除外・空白・正規化・strip・normalize・ignore・位置に戻す | `draftFromRange` の前後の空白を落とす処理（`trimStart`・`trimEnd`） | 別に新規作成する。`draftFromRange` は端の空白だけを落として位置をずらし、文字の途中を除外しない。除いた文字ごとの位置の対応も持たない |
 lead: '選んだ範囲からのコメントの下書きの作成と、本文の文字からの箇所の探索を受け持ち、コメントの箇所の決め方を変えるときに参照する。'
 tags:
   - name: topic:ビュー

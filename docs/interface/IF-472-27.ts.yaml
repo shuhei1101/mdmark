@@ -159,12 +159,12 @@ flows:
       - 文字を選ぶとコメントのボタンが出て、保存できる
     test: test_error_when_load_rejected
   - name: 異常系（引数の誤り・TypeError）
-    summary: '`store` が `save` を持たないときと `docId` が空のときに、`el` を書き換えずに TypeError を投げる'
+    summary: '`store` が `save` を持たないとき、`docId` が空のとき、`matchIgnore` が文字列でないときに、`el` を書き換えずに TypeError を投げる'
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ
       - name: 誤った引数
-        description: '`store` に `load` だけを持つオブジェクトを指定するものと、`docId` に空の文字列を指定するものの 2 通り'
+        description: '`store` に `load` だけを持つオブジェクトを指定するもの、`docId` に空の文字列を指定するもの、`matchIgnore` に数値の `1` を指定するものの 3 通り'
       - name: Mock
         description: 正常系と同じ
     flow: |-
@@ -180,7 +180,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 2 通りとも `mountComments` が同期で `TypeError` を投げ、メッセージに `store`、`docId` を含む
+      - 3 通りとも `mountComments` が同期で `TypeError` を投げ、メッセージに `store`、`docId`、`matchIgnore` を含む
       - '`load` が呼ばれず、`el` の中身が変わらない'
     test: test_error_when_arguments_invalid
   - name: 異常系（部品のモジュールを読み込めない）
@@ -217,7 +217,7 @@ flows:
       - name: 配布物を読み込んだページ
         description: ビルドした `dist/index.js` と `dist/index.css` を読み込み、`手順を整える。` の段落と `導入の 手順を「整える」。` の段落をこの順に持つ要素を 2 つ配置したページ
       - name: コメントの読み込みと保存の関数
-        description: '`load` が `quote`: `手順`、`prefix`: `導入の`、`suffix`: `を整える` のコメント 1 件と、`quote`: `「」` のコメント 1 件を返却する'
+        description: '`load` が `quote`: `手順`、`prefix`: `導入の`、`suffix`: `を整える` のコメント 1 件と、`quote`: `「」`（`prefix`・`suffix` は空）のコメント 1 件を返却する'
         notes: '1 つ目の要素は `matchIgnore: "「」"` で、2 つ目の要素は `matchIgnore` を省いて `mountComments` を呼ぶ'
       - name: Mock
         description: 正常系と同じ
@@ -310,7 +310,7 @@ constraints:
   - item: 型の配布
     constraint: '`mountComments`・`MdmarkCommentStore`（省略可能な `update`・`remove` を含む）・`MdmarkComment`・`MdmarkCommentDraft`・`MdmarkCommentsHandle` を `dist/index.d.ts` に書き出す'
   - item: 箇所の比べ方
-    constraint: '`opts.matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `opts.matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、今と同じ手順（前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置）で箇所を探す。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`opts.matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる'
+    constraint: '`opts.matchIgnore` を指定すると、空白（`\s` に該当する文字。ブロックの間とソフト改行の `\n` を含む）と `opts.matchIgnore` に含む文字を、本文の文字とコメントの `quote`・`prefix`・`suffix` の両方から除外してから、箇所を探す（前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置）。見つけた始まりと終わりは除外する前の本文の文字の位置に戻し、その範囲にマーカーを付ける。`opts.matchIgnore` はコードポイントの単位で文字に分ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる'
 test_file: tests/integration/lib/mount-comments.browser.test.ts
 tags:
   - name: topic:コメント

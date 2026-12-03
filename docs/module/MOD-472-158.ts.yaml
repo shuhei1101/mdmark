@@ -88,9 +88,9 @@ functions:
         required: true
         description: コメントを付けられる範囲の要素
       - name: opts
-        type: '{ store: MdmarkCommentStore; docId: string }'
+        type: '{ store: MdmarkCommentStore; docId: string; matchIgnore?: string }'
         required: true
-        description: 読み込みと保存の関数と対象の ID
+        description: 読み込みと保存の関数・対象の ID・比べる前に空白のほかに除外する文字
     returns:
       type: Promise<MdmarkCommentsHandle>
       description: 読み込んだコメントにマーカーを付けたら解決する
@@ -99,7 +99,7 @@ functions:
         condition: '`checkCommentOptions` が投げる（同期）'
     process: |-
       1. `checkCommentOptions(el, opts)` を呼ぶ（投げたらそのまま同期で投げる）
-      2. `loadPartModule("comments")` を待ち、`module.attachComments({ root: el, store, docId })` が返却した `CommentsController` の `detach` を、2 回目以降は何もしない `destroy` に包んで解決する
+      2. `loadPartModule("comments")` を待ち、`module.attachComments({ root: el, store, docId, matchIgnore })` が返却した `CommentsController` の `detach` を、2 回目以降は何もしない `destroy` に包んで解決する
       3. 読み込めないときは `el` を書き換えず、`load` を呼ばずに元のエラーで reject する
     unit_tests:
       - name: test_mount_comments
@@ -120,6 +120,12 @@ functions:
         condition: 正しい引数
         mock: '`importModule` は reject する。`load` は呼ばれたかを記録する'
         expected: 元のエラーで reject し、`el` の中は変わらず、`load` は呼ばれない
+      - name: test_mount_comments_when_match_ignore
+        case: 正常
+        summary: matchIgnore を attachComments へ指定する
+        condition: '`store`・`docId: "panel-setup"`・`matchIgnore: "「」"`'
+        mock: '`importModule` は、引数を記録して削除する関数で解決する `attachComments` を持つモジュールを返却する'
+        expected: '`attachComments` が `{ root: el, store, docId, matchIgnore: "「」" }` で呼ばれる'
     refs:
       - IF-472-27#
   - name: attachParts

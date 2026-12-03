@@ -74,14 +74,15 @@ functions:
       - name: opts
         type: unknown
         required: true
-        description: '`{ store, docId }`'
+        description: '`{ store, docId, matchIgnore }`'
     returns:
-      type: 'asserts opts is { store: MdmarkCommentStore; docId: string }'
+      type: 'asserts opts is { store: MdmarkCommentStore; docId: string; matchIgnore?: string }'
       description: 合えば何も返却しない
     process: |-
       1. `el` が `HTMLElement` でなければ投げる（`el`）
       2. `checkCommentStore(store, "opts.store")` を呼ぶ
       3. `docId` が空でない文字列でなければ投げる（`opts.docId`）
+      4. `matchIgnore` が `undefined` でも文字列でもなければ、`opts.matchIgnore は文字列で指定してください` で投げる
     unit_tests:
       - name: test_check_comment_options_when_invalid
         case: 異常
@@ -89,6 +90,18 @@ functions:
         condition: '`el` に `{}`・`save` の無い `store`・`docId: ""` をそれぞれ指定する'
         mock: なし
         expected: それぞれ `el`・`opts.store`・`opts.docId` を含む `TypeError`
+      - name: test_check_comment_options_when_match_ignore
+        case: 正常
+        summary: matchIgnore を省くか文字列で指定すれば投げない
+        condition: '`matchIgnore` を省いた引数・`"「」"` の引数・`""` の引数'
+        mock: なし
+        expected: どれも投げない
+      - name: test_check_comment_options_when_match_ignore_invalid
+        case: 異常
+        summary: 文字列でない matchIgnore は名前を含めて投げる
+        condition: '`matchIgnore: 1`'
+        mock: なし
+        expected: '`opts.matchIgnore` を含む `TypeError`'
     refs:
       - IF-472-27#exceptions[TypeError]
   - name: checkCommentStore
