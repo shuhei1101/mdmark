@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type { TableSortFilterStates } from "../../../../src/table/table.interact.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import {
   addStyles,
@@ -3833,10 +3834,7 @@ function visibleColumnTexts(root: HTMLElement, column: number): string[] {
 test("test_attach_tables_when_sort_filter_states", async () => {
   // 準備
   const { attachTables } = await loadTables();
-  const sortFilterStates = new Map<
-    string,
-    { sort: unknown; filters: unknown; marker: string }
-  >();
+  const sortFilterStates: TableSortFilterStates = new Map();
   const first = createRoot(stateTable()).root;
   const detachFirst = attachTables(first, { sortFilterStates });
   sortAndFilterStateTable(first);
@@ -3860,10 +3858,7 @@ test("test_attach_tables_when_sort_filter_states", async () => {
   expect(visibleColumnTexts(added, 2)).toHaveLength(3);
   // 実行: 見出しの文字が同じ列を 2 つ持つ表を並べ替える
   removeRoots();
-  const duplicateStates = new Map<
-    string,
-    { sort: unknown; filters: unknown; marker: string }
-  >();
+  const duplicateStates: TableSortFilterStates = new Map();
   const duplicate = createRoot(
     [
       '<!-- table: {"kind": "data"} -->',

@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { PartStates } from "../../../src/shared/part-states.interact.ts";
+import type { TableSortFilterStates } from "../../../src/table/table.interact.ts";
 import { wrapHtml } from "../helpers/charts.ts";
 import { createRoot, removeRoots } from "../helpers/dom.ts";
 
@@ -438,10 +439,7 @@ test("test_attach_interactions_when_document_states", async () => {
     "",
   ].join("\n");
   const tabStates = new Map<string, { name: string; marker: string }>();
-  const tableStates = new Map<
-    string,
-    { sort: unknown; filters: unknown; marker: string }
-  >();
+  const tableStates: TableSortFilterStates = new Map();
   const first = createRoot(markdown);
   const detachFirst = attachInteractions({
     root: first.root,
