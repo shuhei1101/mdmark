@@ -75,3 +75,6 @@ scope_out:
   - item: '`mount` の `commentStore` で付ける文書のコメントの比べ方の指定'
     reason: 要望に無い。文書のコメントは mdmark が描いた本文の文字から下書きを作って保存するため、除外して比べなくても箇所が一致する
     plan: none
+  - item: MOD-472-161 の単体テストの行（`test_comment_text`・`test_draft_from_range` ほか 2 件）が `test_files` の外の `anchor.browser.test.ts` のテスト関数を指し、設計書の検証が「テスト関数がありません」を出力する
+    reason: 規約『V字モデル』の単体テストの行とテスト関数の 1:1 の対応から外れているが、develop から残る状態で、matchIgnore の追加の要望に含まれない。スキーマが `test_files` を 1 件に制限するため、この PR の範囲では統一できない
+    plan: '#875'
