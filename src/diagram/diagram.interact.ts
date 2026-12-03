@@ -265,12 +265,18 @@ function attachFill(options: {
   if (handle) {
     handle.hidden = true;
   }
-  /** 要素に高さが無く表示する枠の高さが 0 になるときは、`fill` の無い図と同じ高さで描く（`data-fill-fallback`）。確認する間に削除した高さは、呼び出し側が同じ処理の中で付け直す */
+  /** 要素に高さが無く表示する枠の高さが 0 になるときは、`fill` の無い図と同じ高さで描く（`data-fill-fallback`）。高さいっぱいで描くときに削除した高さは、呼び出し側が同じ処理の中で付け直す */
   const check = (): void => {
+    const { height, maxHeight } = viewport.style;
     figure.removeAttribute("data-fill-fallback");
     viewport.style.height = "";
     viewport.style.maxHeight = "";
     figure.toggleAttribute("data-fill-fallback", viewport.clientHeight === 0);
+    // fill の無い図と同じ高さで描く間は、拡大・縮小した後に attachView が付けた高さを保つ
+    if (figure.hasAttribute("data-fill-fallback")) {
+      viewport.style.height = height;
+      viewport.style.maxHeight = maxHeight;
+    }
   };
   check();
   return {
