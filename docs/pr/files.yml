@@ -5039,3 +5039,13 @@ files:
   description: 'PR #874「コメントのカスタム要素・mountComments に、空白と指定した文字を除外してから箇所を比べるオプション matchIgnore を追加する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
+- path: 874/ライブラリ本体.mark.md
+  name: 'PR #874 ライブラリ本体の計画書'
+  description: 'PR #874「コメントのカスタム要素・mountComments に、空白と指定した文字を除外してから箇所を比べるオプション matchIgnore を追加する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+- path: 874/要件.mark.md
+  name: 'PR #874 要件と変更箇所の由来'
+  description: 'PR #874「コメントのカスタム要素・mountComments に、空白と指定した文字を除外してから箇所を比べるオプション matchIgnore を追加する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
