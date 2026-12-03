@@ -149,6 +149,37 @@ flows:
       - 要素の中に、同じ `pie` を mermaid のコードブロックで描いたときと同じ図の枠と 3 つの扇形がある
       - 描ける図の種類の通知ブロックが無い
     test: test_normal_when_unsupported_drawn_by_mermaid
+  - name: 正常系（要素の高さいっぱいに描く）
+    summary: '`fill: true` のとき、図の枠を要素の高さいっぱいに広げ、図の全体を表示する枠の幅と高さの両方で収める倍率で描く'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。幅 800px・高さ 600px を CSS で指定した `<mdmark-map>` と、高さを指定しない `<mdmark-map>` を持つ
+      - name: 図のデータ
+        description: '横長の図はノード 3 つの `flowchart LR`、縦長の図はノード 20 個を一列につないだ `flowchart TB`、map が描かない種類は 3 つの項目の `pie`。`options` は `{ "fill": true }`（`pie` は `"unsupported": "mermaid"` も持つ）'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant M as mdmark-map
+        A->>M: 高さ 600px の要素に source と fill: true を指定する
+        M->>A: 要素の高さいっぱいの図の枠と、全体が収まる倍率の図
+        A->>M: 要素の高さを 400px に変える
+        M->>A: 変わった後の高さで全体が収まる倍率の図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 要素の `display` が `block` で、図の枠の上端と下端が要素の上端と下端にそろい、表示する枠の高さが要素の高さからタイトルと凡例の高さを除いた高さになる
+      - 横長の図も縦長の図も、図の全体が表示する枠の中に収まり、表示する枠を縦にも横にもスクロールできない。倍率の表示は 100%
+      - リサイズハンドルが無い
+      - 要素の高さを 400px に変えると、縦長の図の倍率が小さくなり、全体が変わった後の表示する枠に収まる。拡大のボタンを押した後に高さを変えると、倍率を保つ
+      - 高さを指定しない要素では、表示する枠の高さと倍率が `fill` を省いた要素と同じになる
+      - '`pie` も、図の枠が要素の高さいっぱいに広がり、リサイズハンドルが無い'
+    test: test_normal_when_fill_given
 idempotent: true
 side_effects: 要素の中身を書き換え、map の図の操作を付ける。初めて描くときに map の部品のモジュール（`dist/map.js`）を読み込む。要素から `mdmark-node-click` を送信する。指定された文字列とオブジェクトは書き換えない
 callers:
@@ -169,11 +200,11 @@ request:
     location: argument
     description: 補足。map の範囲の補足と同じキーと検査
   - name: options
-    type: '{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; unsupported?: "notice" | "mermaid" }'
+    type: '{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; fill?: boolean; unsupported?: "notice" | "mermaid" }'
     required: false
     default: なし（map のマーカーの引数を省いたときと同じ）
     location: argument
-    description: map の設定。`title`・`focus` は map のマーカーと同じで、ほかにこの要素だけの `before`・`raw`・`wheelZoom`・`unsupported` を受け付ける
+    description: map の設定。`title`・`focus` は map のマーカーと同じで、ほかにこの要素だけの `before`・`raw`・`wheelZoom`・`fill`・`unsupported` を受け付ける
     constraints: '`collapse` は受け付けない'
   - name: options.before
     type: string
@@ -200,6 +231,13 @@ request:
     default: '`"notice"`'
     location: argument
     description: map が描かない種類の `source` を受けたときの表示。`notice` は描ける図の種類を並べた通知、`mermaid` は mermaid のコードブロックと同じ図
+  - name: options.fill
+    type: boolean
+    required: false
+    default: '`false`'
+    location: argument
+    description: '`true` のとき、図の枠を要素の高さいっぱいに広げ、全体が収まる倍率を表示する枠の幅と高さの両方で決める。リサイズハンドルは出さない'
+    notes: 要素の高さはアプリが CSS で指定する。高さが無いときは `fill` を省いたときと同じ高さと倍率で描く
 response:
   - name: mdmark-node-click.detail.id
     type: string
@@ -209,7 +247,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して図を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom` が真偽値でない、`unsupported` が `notice`・`mermaid` でない'
+    condition: '`source` が文字列でないか、`options.unsupported` が `mermaid` でないときに map が描けない種類、`data` が補足の検査に通らない、`options` が受け付けないキーを持つか、`before` が文字列でない、`raw`・`wheelZoom`・`fill` が真偽値でない、`unsupported` が `notice`・`mermaid` でない'
     notes: プロパティの代入は例外を投げない。通知ブロックのタイトルは `この図を表示できません`
   - name: なし（通知ブロック・モジュールを読み込めない）
     condition: map の部品のモジュールを読み込めない
@@ -238,6 +276,8 @@ constraints:
     constraint: '`options.wheelZoom` が `true` のときだけ、図の上の `wheel` でページのスクロールを止め、ポインターの位置を中心に拡大・縮小する。倍率の範囲は拡大・縮小のボタンと同じ'
   - item: 描かない種類の図
     constraint: '`options.unsupported` が `mermaid` のとき、map が描かない種類の `source` は mermaid のコードブロックを描くときと同じ部品と図の枠で描き、描ける図の種類の通知は出さない。`mdmark-node-click` は送信しない'
+  - item: 要素の高さいっぱいの表示
+    constraint: '`options.fill` が `true` のときだけ、要素を `display: block` にし、図の枠を要素の高さいっぱいに広げて、表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。`--mdmark-diagram-max-height` は適用しない。全体が収まる倍率は全画面のモーダルと同じく幅と高さの両方で決め、リサイズハンドルは出さない。表示する枠の大きさが変わると、全体が収まる倍率で表示しているときは変わった後の大きさで収まる倍率に合わせ直し、拡大・縮小した後は倍率を保つ。表示する枠に割り当てる高さが 0 のときは、`fill` を省いたときの高さと倍率で描く。`options.unsupported` が `mermaid` で mermaid の図を描くときも同じ'
 refs:
   - DATA-797-4#
   - IF-655-1#
