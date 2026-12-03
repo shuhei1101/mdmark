@@ -3907,10 +3907,14 @@ test("test_capture_table_state_when_markdown_table", async () => {
 async function attachedTable(
   tableOptions: Record<string, unknown>,
 ): Promise<{ root: HTMLElement; wrapper: HTMLElement }> {
-  const { renderTable } = await import("../../../../src/table/table.part.ts");
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
   const { attachTables } = await loadTables();
+  const options = tableOptions as Parameters<typeof renderTable>[0];
+  // 記法の表と同じく、操作を付ける前の表を囲みの中に配置する
   const root = createRootFromHtml(
-    renderTable(tableOptions as Parameters<typeof renderTable>[0]),
+    renderTable({ ...options, body: renderPlainTable(options) }),
   );
   detachers.push(attachTables(root));
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
