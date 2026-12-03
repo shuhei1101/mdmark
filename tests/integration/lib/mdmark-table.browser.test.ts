@@ -1627,3 +1627,113 @@ test("test_normal_when_key_messages_given", async () => {
     "行のキー R1 は既にあるため追加できませんでした。別のキーを入力してください。",
   );
 });
+
+// render を持つ配列の値の列を行の値で絞り込み、options の順に候補を並べる（正常系（render のある配列の値の列と選択肢の並び））
+test("test_normal_when_array_column_rendered", async () => {
+  // 準備
+  const first = await placeTable();
+  const second = (await placeTable()) as TableElement & {
+    state?: MdmarkTableState;
+  };
+  const tags = [["設計", "表"], ["表"], ["設計"], [], ["設計", "表", "図"]];
+  const states = ["完了", "blocked", "未着手", "archived", "進行中"];
+  const data = rows().map((row, index) => ({
+    ...row,
+    values: {
+      ...row.values,
+      state: states[index] ?? "",
+      tags: tags[index] ?? [],
+    },
+  }));
+  const render = (value: unknown): HTMLElement => {
+    const span = document.createElement("span");
+    span.className = "app-tags";
+    span.textContent = (value as string[]).join(" / ");
+    return span;
+  };
+  const spec = {
+    columns: [
+      ...columns({
+        state: {
+          filter: {
+            type: "select",
+            options: ["未着手", "停止中", "進行中", "完了"],
+          },
+        },
+      }),
+      {
+        key: "tags",
+        title: "タグ",
+        filter: { type: "select" },
+        render,
+      },
+    ],
+    rows: data,
+    features: features(),
+  };
+  // 実行
+  await assign(first, spec);
+  // 検証: render の中身を描いたタグの列
+  expect(
+    cellOf(first, "R1", "tags").querySelectorAll("span.app-tags"),
+  ).toHaveLength(1);
+  expect(
+    cellOf(first, "R1", "tags").querySelectorAll("span.mdmark-cell-chip"),
+  ).toHaveLength(0);
+  // 実行: タグの絞り込みを開く
+  find<HTMLButtonElement>(headOf(first, "tags"), ".mdmark-filter").click();
+  const drawer = find<HTMLElement>(
+    first,
+    ".mdmark-filter-drawer:not([hidden])",
+  );
+  const options = [
+    ...drawer.querySelectorAll<HTMLInputElement>(
+      ".mdmark-filter-options input[type=checkbox]",
+    ),
+  ];
+  // 検証: 候補
+  expect(new Set(options.map((input) => input.value))).toEqual(
+    new Set(["設計", "表", "図"]),
+  );
+  // 実行・検証: どれかを含む・全てを含む
+  for (const input of options) {
+    if (input.value === "設計" || input.value === "表") {
+      input.click();
+    }
+  }
+  expect(shownKeys(first).sort()).toEqual(["R1", "R2", "R3", "R5"]);
+  find<HTMLButtonElement>(
+    drawer,
+    '.mdmark-filter-match-button[data-match="all"]',
+  ).click();
+  expect(shownKeys(first).sort()).toEqual(["R1", "R5"]);
+  // 実行: 状態の絞り込みを開く
+  press(document.activeElement ?? first, "Escape");
+  find<HTMLButtonElement>(headOf(first, "state"), ".mdmark-filter").click();
+  const stateCandidates = [
+    ...find<HTMLElement>(
+      first,
+      ".mdmark-filter-drawer:not([hidden])",
+    ).querySelectorAll<HTMLInputElement>(
+      ".mdmark-filter-options input[type=checkbox]",
+    ),
+  ].map((input) => input.value);
+  // 検証: options の順の候補
+  expect(stateCandidates).toEqual([
+    "未着手",
+    "進行中",
+    "完了",
+    "archived",
+    "blocked",
+  ]);
+  // 実行: 2 つ目の要素に state を代入する
+  await assign(second, spec);
+  second.state = { filters: { tags: { values: ["表"], match: "any" } } };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証
+  expect(shownKeys(second).sort()).toEqual(["R1", "R2", "R5"]);
+  expect(second.state?.filters?.tags).toEqual({
+    values: ["表"],
+    match: "any",
+  });
+});

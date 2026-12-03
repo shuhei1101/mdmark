@@ -2745,6 +2745,58 @@ test("test_array_values", async () => {
   ).resolves.toBe("true");
 });
 
+// チップの代わりに使用する側の中身を描いたタグの列を、行の値で全てを含むで絞った表で開く（ArrayValuesRendered）
+test("test_array_values_rendered", async () => {
+  // 準備・実行
+  const page = await open("array-values-rendered");
+  // 検証
+  const cells = await bodyRowLocator(page).evaluateAll((rows) =>
+    rows.map((row) => ({
+      chips: row.children[4]?.querySelectorAll("span.mdmark-cell-chip").length,
+      values: (row.children[4] as HTMLElement | undefined)?.dataset.values,
+    })),
+  );
+  expect(cells.map((cell) => cell.chips)).toEqual([0, 0, 0, 0, 0]);
+  expect(cells.map((cell) => JSON.parse(cell.values ?? "null"))).toEqual([
+    ["設計", "表"],
+    ["表"],
+    ["設計"],
+    [],
+    ["設計", "表", "図"],
+  ]);
+  const shownTitles = await bodyRowLocator(page).evaluateAll((rows) =>
+    rows
+      .filter((row) => !(row as HTMLElement).hidden)
+      .map((row) => row.children[0]?.textContent?.trim()),
+  );
+  expect(shownTitles).toEqual(["設計", "行を押す"]);
+  await expect(
+    page
+      .locator(
+        ".mdmark-filter-drawer:not([hidden]) .mdmark-filter-options input[type=checkbox]",
+      )
+      .evaluateAll((inputs) =>
+        inputs.map((input) => (input as HTMLInputElement).value),
+      ),
+  ).resolves.toEqual(["設計", "表", "図"]);
+});
+
+// 状態の列に options を持つ表で、状態の絞り込みのドロワーを開く（FilterOptionsOrder）
+test("test_filter_options_order", async () => {
+  // 準備・実行
+  const page = await open("filter-options-order");
+  // 検証
+  await expect(
+    page
+      .locator(
+        ".mdmark-filter-drawer:not([hidden]) .mdmark-filter-options input[type=checkbox]",
+      )
+      .evaluateAll((inputs) =>
+        inputs.map((input) => (input as HTMLInputElement).value),
+      ),
+  ).resolves.toEqual(["未着手", "進行中", "完了", "archived", "blocked"]);
+});
+
 // セルが入力欄・選択欄の列で、見積もった幅の表で開く（InputCells）
 test("test_input_cells", async () => {
   // 準備・実行
