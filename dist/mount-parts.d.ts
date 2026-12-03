@@ -8,6 +8,7 @@ export declare function mountView(el: HTMLElement, opts: MdmarkViewOptions): Pro
 export declare function mountComments(el: HTMLElement, opts: {
     store: MdmarkCommentStore;
     docId: string;
+    matchIgnore?: string;
 }): Promise<MdmarkCommentsHandle>;
 /** `attachParts` に指定する、`mount` ごとに 1 つ作る記録 */
 export type PartsWarned = {

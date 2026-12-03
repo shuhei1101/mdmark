@@ -50,4 +50,5 @@ export declare function checkCommentStore(store: unknown, name: string): asserts
 export declare function checkCommentOptions(el: unknown, opts: unknown): asserts opts is {
     store: MdmarkCommentStore;
     docId: string;
+    matchIgnore?: string;
 };

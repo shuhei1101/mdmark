@@ -33,12 +33,24 @@ export type CommentAnchor = {
     /** この箇所に付くコメント（保存の順） */
     comments: MdmarkComment[];
 };
+/** 空白と `ignore` の文字を除いた文字と、除いた文字のコード単位ごとの除く前の位置を返却する */
+export declare function stripForMatch(options: {
+    /** 除く前の文字 */
+    text: string;
+    /** 空白のほかに除外する文字 */
+    ignore: string;
+}): {
+    text: string;
+    positions: number[];
+};
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
 export declare function locateComments(options: {
     /** 本文の文字 */
     text: string;
     /** 読み込んだコメント */
     comments: MdmarkComment[];
+    /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
+    matchIgnore?: string;
 }): {
     anchors: CommentAnchor[];
     orphans: MdmarkComment[];

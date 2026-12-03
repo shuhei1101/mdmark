@@ -32,6 +32,9 @@ export declare class MdmarkCommentsElement extends BaseElement {
     /** コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信するか */
     get externalForm(): boolean;
     set externalForm(value: boolean);
+    /** 箇所を探す前に、空白のほかに除外する文字。省くと除外しない */
+    get matchIgnore(): string | undefined;
+    set matchIgnore(value: string | undefined);
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、付け直しを予約する */
     connectedCallback(): void;
     /** マーカーを削除して文字を元に戻し、`document` の受け取りを解除する */

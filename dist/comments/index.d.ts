@@ -19,6 +19,7 @@ export type CommentsPartModule = {
         margin?: boolean;
         closeOnEvent?: boolean;
         onQuote?: CommentQuoteHandler;
+        matchIgnore?: string;
     }) => Promise<CommentsController>;
 };
 /** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る関数 */
@@ -46,4 +47,6 @@ export declare function attachComments(options: {
     closeOnEvent?: boolean;
     /** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る（`externalForm` のコメントのカスタム要素だけが指定する） */
     onQuote?: CommentQuoteHandler;
+    /** 箇所を探す前に、空白のほかに除外する文字。省くと除外しない */
+    matchIgnore?: string;
 }): Promise<CommentsController>;
