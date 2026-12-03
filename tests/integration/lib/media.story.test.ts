@@ -332,8 +332,8 @@ test("test_video_resizable_focus", async () => {
   const page = await open("video-resizable-focus");
   // 検証
   await expect.poll(async () => (await readResize(page)).focused).toBe(true);
-  const resize = await readResize(page);
-  expect(resize.line).not.toBe("0");
+  // L 字の線は opacity の transition で出るため、出るまで待つ
+  await expect.poll(async () => (await readResize(page)).line).not.toBe("0");
   const outline = await page
     .locator("button.mdmark-media-resize")
     .evaluate((element) => getComputedStyle(element).outlineStyle);
