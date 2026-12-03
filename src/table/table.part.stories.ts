@@ -715,11 +715,10 @@ export const LongCodeCells: Story = {
   },
 };
 
-export const SettingsOpenPhone: Story = {
-  name: "SettingsOpenPhone",
+/** 画面の幅が 48rem 未満のときの表を見せる、390x844 の画面の指定 */
+const PHONE_VIEWPORT = {
   parameters: {
     server: { id: "table" },
-    // 画面の幅が 48rem 未満のときのパネルを見せる
     viewport: {
       options: {
         phone: {
@@ -731,6 +730,11 @@ export const SettingsOpenPhone: Story = {
     },
   },
   globals: { viewport: { value: "phone", isRotated: false } },
+} satisfies Pick<Story, "parameters" | "globals">;
+
+export const SettingsOpenPhone: Story = {
+  name: "SettingsOpenPhone",
+  ...PHONE_VIEWPORT,
   args: {
     kind: "data",
     features: '["sort","pin","filter","columns","reorder"]',
@@ -738,6 +742,46 @@ export const SettingsOpenPhone: Story = {
       '["名前","型","既定","必須","説明","例","初出の版","廃止の版","設定の場所","上書き","関連","備考"]',
     rows: '[["table.pin","string","each","","押した列を留める方法","through","0.9.0","","端末","✓","",""]]',
     openColumns: true,
+  },
+};
+
+export const SettingsClosedPhone: Story = {
+  name: "SettingsClosedPhone",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","columns","reorder"]',
+    columns:
+      '["名前","型","既定","必須","説明","例","初出の版","廃止の版","設定の場所","上書き","関連","備考"]',
+    rows: '[["table.pin","string","each","","押した列を留める方法","through","0.9.0","","端末","✓","",""]]',
+  },
+};
+
+export const FilterSelectOpenPhone: Story = {
+  name: "FilterSelectOpenPhone",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["名前","説明"]',
+    rows: '[["りんご","赤い"],["みかん","橙"],["ぶどう","紫"],["もも","桃色"],["なし","黄"],["かき","橙"],["いちご","赤い"],["メロン","緑"],["すいか","緑"],["バナナ","黄"],["キウイ","緑"],["レモン","黄"]]',
+    filters: '[{"column":0,"kind":"select"}]',
+    openFilter: 0,
+  },
+};
+
+export const TableMenuOpenPhone: Story = {
+  name: "TableMenuOpenPhone",
+  ...PHONE_VIEWPORT,
+  args: {
+    kind: "data",
+    features:
+      '["sort","pin","filter","resize","count","columns","total","copy"]',
+    columns: '["名前","説明","更新日"]',
+    rows: '[["りんご","描画を速くする","2026-10-01"],["みかん","印刷を修正する","2026-10-10"],["りんご飴","描画の崩れを修正する","2026-10-20"]]',
+    filters: '[{"column":2,"kind":"date"}]',
+    totals: '[{"column":2,"calc":"count"}]',
+    openMenu: true,
   },
 };
 
