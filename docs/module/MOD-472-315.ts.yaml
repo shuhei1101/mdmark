@@ -9,7 +9,7 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: 部品設計『表』の HTML を返却する。`rowClasses`・`cellClasses`・`lockedRows`・`selectedRow`・`addInput`・`arrayColumns`・`filters[].match`・`filterValues[].match` は部品設計の引数のとおり。`addInput` があるときは `renderAddRow` の代わりに `renderAddInput` を配置し、`arrayColumns` は囲む要素の `data-array-columns` に空白で結んで写す
+    summary: 部品設計『表』の HTML を返却する。`rowClasses`・`cellClasses`・`lockedRows`・`selectedRow`・`addInput`・`arrayColumns`・`filters[].match`・`filterValues[].match` は部品設計の引数のとおり。`addInput` があるときは `renderAddRow` の代わりに `renderAddInput` を配置し、`arrayColumns` は囲む要素の `data-array-columns` に空白で結んで写す。`filters[].options` は囲む要素の `data-filter-options` に列の位置をキーにした JSON（`{"1":["未着手","完了"]}`）で付け（`options` を持つ列が無ければ付けない）、`arrayValues` は `arrayColumns` の列の本文の `td` に `data-values`（文字列の配列の JSON）で付ける。属性の値は `escapeHtml` でエスケープする。ドロワーの候補は、`arrayValues` を持つ行ではその値、持たない行ではチップの文字から集め、`orderFilterCandidates` で並べる
     description: |-
       | 呼び出し元 | 使い方 |
       | --- | --- |
@@ -212,6 +212,18 @@ functions:
         condition: 部品設計の状態 NarrowHidden と CellsTop の引数
         mock: なし
         expected: NarrowHidden の囲みが `data-narrow-hide="2:767 3:767"` を持ち、担当・更新日の見出しとセルが `is-narrow-hidden` で `hidden` を持たず、表のメニューのボタンの `aria-label` に `列を非表示` が無い。CellsTop の囲みが `data-valign-top="0 1 2 3"` を持ち、本文の全てのセルが `mdmark-cell-top` で、見出しのセルは持たない
+      - name: test_render_table_when_array_values_rendered
+        case: 正常
+        summary: チップの無い値の配列の列を、`arrayValues` の値で候補と照合を作る
+        condition: 部品設計の状態 ArrayValuesRendered の引数
+        mock: なし
+        expected: タグの列の `td` が `data-values`（1 行目は `["設計","表"]`）を持ち、タグのドロワーの候補が `設計`・`表`・`図`
+      - name: test_render_table_when_filter_options
+        case: 正常
+        summary: '`filters[].options` を囲む要素に写し、ドロワーの候補をその順に並べる'
+        condition: 部品設計の状態 FilterOptionsOrder の引数
+        mock: なし
+        expected: 囲む要素の `data-filter-options` を JSON として読むと `{"1":["未着手","停止中","進行中","完了"]}`。状態のドロワーの候補が上から `未着手`・`進行中`・`完了`・`archived`・`blocked`
   - name: renderCheckCell
     title: 真偽値のセルの中身を描く
     container: src/table/table.part.ts
@@ -723,6 +735,45 @@ functions:
         expected: '`aria-label` が `タグの絞り込みの方法`、`data-match="all"` のボタンだけが `aria-pressed="true"`'
     refs:
       - CMP-472-61#args[filters[].match]
+  - name: orderFilterCandidates
+    title: 絞り込みの候補を並べる
+    container: src/table/table.part.ts
+    kind: 関数
+    scope: public
+    summary: select の絞り込みの候補を、部品設計の引数 `filters[].options` の並べ方で並べ替えた配列を返却する。`renderTable` と `table.interact.ts` の `attachTables` が使用する
+    description: |-
+      `options` が無ければ `values` をそのまま返却する。
+      あれば、`options` の要素のうち `values` に同じ文字の要素があるものを `options` の順に並べ、続けて `options` に無い `values` の要素を `compareCells`（列の並べ替えと同じ比べ方）の昇順で並べる。
+      `options` にあって `values` に無い要素は含めない。引数の配列は書き換えない
+    args:
+      - name: input
+        type: '{ values: string[]; options?: readonly string[] }'
+        required: true
+        description: '`values` は行に先に出た順の重なりの無い候補（値を文字にした値）、`options` は候補の並び'
+    returns:
+      type: string[]
+      description: 並べ替えた候補。要素の集合は `values` と同じ
+    unit_tests:
+      - name: test_order_filter_candidates
+        case: 正常
+        summary: '`options` にある値をその順で先に、無い値を昇順で後ろに並べる'
+        condition: '`values` が `["完了","blocked","未着手","archived","進行中"]`、`options` が `["未着手","停止中","進行中","完了"]`'
+        mock: なし
+        expected: '`["未着手","進行中","完了","archived","blocked"]`'
+      - name: test_order_filter_candidates_when_numbers
+        case: 正常
+        summary: 数値を文字にした値を `options` の文字と照合し、残りを数の大きさの順に並べる
+        condition: '`values` が `["10","2","3","1"]`、`options` が `["3","1"]`'
+        mock: なし
+        expected: '`["3","1","2","10"]`'
+      - name: test_order_filter_candidates_when_no_options
+        case: 正常
+        summary: '`options` が無いときは先に出た順のまま'
+        condition: '`values` が `["b","a"]`、`options` を省く'
+        mock: なし
+        expected: '`["b","a"]`'
+    refs:
+      - CMP-472-61#args[filters[].options]
 lead: '表・表の上のバー・集計の行・コピーのパネル・畳んだ列の HTML を受け持ち、表の部品の外観を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -739,3 +790,4 @@ notes:
     | `renderAddInput` | 入力行・入力欄・追加 | `renderCellEditor`・`renderAddRow` | 別に新規作成する。`renderCellEditor` はセル 1 つの入力欄と案内で、ラベル・誤りの文言・複数の入力欄を持たない。`renderAddRow` はそのまま使用し、入力行を開いている間だけ出さない |
     | `renderFilterMatch` | 切り替え・aria-pressed・ボタンの組 | `renderViewSwitch`（`view.part.ts`） | 別に新規作成する。表の部品からビューの部品を参照すると依存の向きが逆になる。ボタンの中身（アイコンの有無）も違う |
     | `matchesArrayFilter`（export）・`cellFilterValues`・`addRowArea`（内部の関数） | match・候補・絞り込み・行追加 | `matchesFilter`（`table.logic.ts`）・候補の集め方・`renderAddRow` | 別に新規作成する。`matchesFilter` は 1 つの値と候補を比べ、値の配列の「どれかを含む」「全てを含む」を持たない。`matchesArrayFilter` は描いた HTML と `table.interact.ts` の両方の判定で使用するため export する。候補の集め方と行追加の場所は、配列の値の列を値ごとに分ける・`addInput` で出し分ける分だけ関数に分ける |
+    | `orderFilterCandidates`（export） | 並び・順・options・候補・compare | `compareCells`（`table.logic.ts`）・候補の集め方（`cellFilterValues`） | 新規作成する。`compareCells` は 2 つの値の比べ方で、`options` の順を先に並べる並べ方を持たない。`compareCells` はそのまま使用する。`table.interact.ts` も同じ並べ方を使用するため export する |
