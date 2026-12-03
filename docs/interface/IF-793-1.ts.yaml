@@ -593,7 +593,7 @@ flows:
         participant A as アプリの画面
         participant T as mdmark-table
         A->>T: render を持つ配列の値の列と options を持つ列を指定する
-        T->>A: タグの列がバッジの表
+        T->>A: render の中身を描いたタグの列
         A->>T: タグで 設計・表 を選ぶ
         T->>A: どれかを含む行（4 行）
         A->>T: 状態の絞り込みを開く
