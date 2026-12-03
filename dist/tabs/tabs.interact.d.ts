@@ -1,5 +1,10 @@
 /** 選んだタブ名を残す localStorage のキーの頭。キーは `{頭}{group}` */
 export declare const TAB_CHOICE_KEY_PREFIX = "mdmark-tabs:";
+/** 読者が選んだ組の無いタブのタブ名を、`partKey`（種類 `tabs`）の鍵で参照する記録 */
+export type TabStates = Map<string, {
+    name: string;
+    marker: string;
+}>;
 /** localStorage に残したタブ名を読み込む。取り出しと読み込み出しで例外が出たら `console.warn` に出して `undefined` を返却する */
 export declare function loadTabChoice(group: string): string | undefined;
 /** 選んだタブ名を localStorage に残す。取り出しと書き込みで例外が出たら `console.warn` に出して続ける */
@@ -17,4 +22,6 @@ export declare function revealTabTarget(target: Element): void;
 export declare function attachTabs(root: HTMLElement, options?: {
     /** URL の `#ID` を追うか。`false` なら `#ID` の指すタブを選ばない（既定 `true`） */
     followHash?: boolean;
+    /** 組の無いタブの選択の記録（省くと記録しない） */
+    states?: TabStates;
 }): () => void;

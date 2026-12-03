@@ -25,6 +25,8 @@ export type MountOptions = {
     index?: MdmarkIndex;
     /** 描く文書の索引の `id`。索引に無い `id` は省いたのと同じ */
     docId?: string;
+    /** 読者が変えた部品の状態を sessionStorage に保つ文書のキー。空でない文字列のときだけ、同じページの同じキーの `mount` で状態を戻す。省くか空の文字列なら保たない */
+    documentKey?: string;
     /** `collectReferences` の戻り値。省くと、関連文書の一覧は索引の `related` だけから出し、他の文書の用語集の表の用語を照合しない */
     references?: MdmarkReferences;
     /** `buildAliases` が作ったエイリアス。`glossary` がオンのとき、名前と別名に下線と種類ごとのツールチップを付ける。使用できないエイリアス（`env` を含む）は照合せず、通知ブロックも出さない */
