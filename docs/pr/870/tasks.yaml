@@ -99,4 +99,7 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-03T17:08:46.482671+00:00'
   - process: 結合テスト作成
-    status: todo
+    status: done
+    note: 'ランナーで実行範囲の 9 ファイルを実行し 550 件 pass（テスト結果/20261204024734_21119c66_結合テスト.log）。test_normal_when_bg_overridden は develop でも失敗する既存の不具合で #873。lint 違反なし（テスト結果/20261204024944_9cf8a0fa_lint.log）'
+    updated_by: planner
+    updated_at: '2026-12-03T17:50:27.654721+00:00'
