@@ -17,7 +17,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-59.yaml
     impact: changed
-    detail: 利用側が文書を見分けるキーを指定して描き直すと、読者が変えた状態が戻る。表の多い文書を描き直す時間を決定値の内に収める
+    detail: 利用側が文書を見分けるキーを指定して描き直すと、読者が変えた状態が戻る
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-21.yaml
@@ -48,10 +48,14 @@ use_cases:
     detail: 読者が手で開閉したファイルツリーのフォルダが、利用側が文書のキーを指定すると、同じタブの中で別の文書へ移って戻っても戻る
     depends_on:
       - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-60.yaml
+    impact: run_only
+    detail: 多くの文書と用語を指定したときの一致を求める処理の短縮が、本文の参照の取り出しに及ぶ
 docs:
   - page: docs/nonfunctional/NFR-472-1.yaml
     new: false
-    change: 表の多い文書を描き直す所要時間の決定値と計測の区間を追加する（#840）
+    change: 多くの文書と用語の一致を求める時間（collectMatches）の決定値と計測の区間を追加する（#840）
     status: done
     updated_by: planner
     updated_at: '2026-12-03T14:59:01.498820+00:00'

@@ -513,38 +513,9 @@ scenarios:
     setup:
       - name: 配布物を読み込んだページ
         description: 正常シナリオと同じ
-        notes: '`sessionStorage` の `setItem`・`getItem` が例外を投げるように差し替える'
+        notes: '`mount` の `documentKey` を `doc-a` にする。`mount` の前に、`window.sessionStorage` を読み込むと `SecurityError` を投げるように差し替える'
       - name: 開閉を持つ Markdown
         description: 正常シナリオ（文書のキーを指定して別の文書へ移って戻る）の文書 A
-      - name: Mock
-        description: 正常シナリオと同じ。sessionStorage を例外を投げるものに差し替える
-    flow: |-
-      <!-- map -->
-
-      ```mermaid
-      sequenceDiagram
-        actor U as 利用者
-        participant P as 利用側のページ
-        participant M as mdmark
-        P->>M: 設定と Markdown を指定して描かせる
-        M->>M: 保った状態を取り出せず、初めの状態にする
-        M-->>P: 初めの状態で描く
-        U->>P: セクションを開く
-        P-->>U: セクションを開いて表示
-      ```
-
-      <!-- /map -->
-    expected:
-      - 文書がマーカーのとおりの初めの状態で描かれ、記載の警告・通知ブロックが出ていない
-      - セクションの開閉が動き、ページに捕捉されない例外が出ていない
-    test: test_error_when_state_storage_unavailable
-  - name: 正常シナリオ（表の多い文書を描き直す）
-    setup:
-      - name: 配布物を読み込んだページ
-        description: 正常シナリオと同じ。画面の幅は 1280px
-        notes: '`destroy` してから同じ要素へ `mount` し直す'
-      - name: 表の多い Markdown
-        description: 並べ替え・絞り込みを持つ表 15 個（本文のセル計 480 個）を持つ文書
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -555,18 +526,21 @@ scenarios:
         actor U as 利用者
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: 表の多い文書を描かせる
-        M-->>P: 文書を描く
-        P->>M: destroy して同じ文書をもう一度描かせる
-        M-->>P: 全ての表の列の幅を決めて描く
-        P-->>U: 文書を表示
+        P->>M: documentKey doc-a で文書 A を描かせる
+        M->>M: 保った状態を取り出せず、初めの状態にする
+        M-->>P: 初めの状態で描く
+        U->>P: セクションを開く
+        P-->>U: セクションを開いて表示
+        P->>M: 同じ documentKey doc-a で文書 A をもう一度描かせる
+        M-->>P: 初めの状態で描く
       ```
 
       <!-- /map -->
     expected:
-      - 2 回目の `mount` を呼んでから全ての表が `data-auto-width` を持つまでの時間が、非機能要件の『表の多い文書を描き直す時間』の決定値以内
-      - 描いた表の HTML（列の幅を除く）が、1 回目に描いた表の HTML と同じ
-    test: test_normal_when_table_heavy_document_rerendered
+      - 文書がマーカーのとおりの初めの状態で描かれ、記載の警告・通知ブロックが出ていない
+      - セクションの開閉が動き、ページに捕捉されない例外が出ていない
+      - もう一度描いた文書 A で、開いたセクションが閉じている
+    test: test_error_when_state_storage_unavailable
 lead: 利用側のページが、要素と Markdown と設定を mdmark に指定し、ブラウザで文書を描く。描いた後に本文だけを差し替えたり、片付けたりできる。
 primary_actor: mdmark を使用するアプリのページ
 stakeholders:

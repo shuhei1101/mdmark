@@ -11739,7 +11739,7 @@ flows:
         M->>S: a の状態を読み込む
         S-->>M: 無い
         M->>P: マーカーのとおりの状態で描く
-        P->>M: 詳細・手順を開き、Windows を選び、6 行目を畳み、src/ を閉じ、名前で降順に並べ、状態を完了で絞り込み、2 行目の行の詳細を開く
+        P->>M: 詳細・手順を開き、Windows を選び、2 行目を開き、6 行目を畳み、src/ を閉じ、名前で降順に並べ、状態を完了で絞り込み、2 行目の行の詳細を開く
         M->>S: 変えるたびに a の状態を記載する
         P->>M: mount(el, { markdown: 別の文書, documentKey: b })
         M->>P: 別の文書を描く
@@ -11794,38 +11794,6 @@ flows:
       - '`console.warn` が呼ばれる'
       - 2 回目の `mount` の後、`手順` の `details` が `open` を持たない
     test: test_normal_when_document_key_storage_unavailable
-  - name: 正常系（表の多い文書を描き直す）
-    summary: 表の多い文書を描いた要素へもう一度 `mount` しても、非機能要件『表の多い文書を描き直す時間』の上限の中で描き終え、描いた HTML は別の要素へ描いたときと同じ
-    setup:
-      - name: 配布物を読み込んだページ
-        description: 正常系と同じ。画面と描く先の `div` の幅は 1280px
-      - name: 表を 16 個持つ Markdown
-        description: 正常系（表の多い文書の列の幅を決める）と同じ文書
-      - name: 描き直す Markdown
-        description: 表を 16 個持つ Markdown の各表のセルの文字を書き換えた文書（表と列と行の数は同じ）
-      - name: Mock
-        description: 差し替える依存は無い
-    flow: |-
-      <!-- map -->
-
-      ```mermaid
-      sequenceDiagram
-        participant P as 利用側のページ
-        participant M as mdmark
-        P->>M: mount(el, { markdown: 表を 16 個持つ文書 })
-        M->>P: 16 個の表を描き、列の幅を決める
-        P->>M: mount(el, { markdown: 描き直す文書 })
-        M->>M: 前の描画を片付け、全ての表の列の幅を決める
-        M->>P: 16 個の表を描く
-        P->>M: mount(別の要素, { markdown: 描き直す文書 })
-        M->>P: 16 個の表を描く
-      ```
-
-      <!-- /map -->
-    expected:
-      - 2 回目の `mount` を呼んでから 16 個の全ての表が `data-auto-width` を持つまでの時間が、非機能要件『表の多い文書を描き直す時間』の上限以内
-      - 描き直した `el` の中の HTML が、別の要素へ描いた HTML と同じ
-    test: test_normal_when_many_tables_rerendered
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -13701,7 +13669,9 @@ constraints:
 
       `opts.documentKey` を省いたときと、空の文字列・文字列でない値のときは、記載も読み込みもせず、`mount` をまたいで状態を保たない。
 
-      sessionStorage を読み書きできないときは `console.warn` に出し、状態を保たずに描く（例外を外へ出さない）。キーと値の構造はモジュール構成で決める
+      記載した文書のキーの件数が上限を超えたら、最後に記載してから最も時間の経った文書のキーの状態を削除する。
+
+      sessionStorage を読み書きできないときは `console.warn` に出し、状態を保たずに描く（例外を外へ出さない）。キーと値の構造と件数の上限はモジュール構成で決める
     notes: 保つ範囲は確認ログ『#843 で描き直したときに戻す状態の範囲』（推奨案 A）
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:

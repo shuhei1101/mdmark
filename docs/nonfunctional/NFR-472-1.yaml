@@ -184,17 +184,26 @@ requirements:
       result: 合格
       detail: 修正した後（commit 5393daaa）に 2 回× 6 回描き、mount から全ての表が data-auto-width を持つまでが 356・345・325・348・299・267 / 432・419・537・309・413・522 ms。修正する前（develop の e4aa77ce、負荷の平均 9〜12）は 1,600〜2,444 ms（3 回× 6 回）で、結合テスト test_normal_when_many_tables_column_widths は修正する前の実装で失敗する
   - id: NFR-14
-    name: 表の多い文書を描き直す時間
-    english_name: table_heavy_document_rerender_time
+    name: 多くの文書と用語の一致を求める時間
+    english_name: many_documents_terms_match_time
     category: 性能
-    external_constraint: 文書を描く処理はメインスレッドで動き、その間は利用側のページが操作を受け付けない
+    external_constraint: 本文の一致を求める処理はメインスレッドで動き、その間は利用側のページが操作を受け付けない
     source_kind: ユーザー要望
     source: https://github.com/shuhei1101/mdmark/issues/840
-    value: '500'
-    unit: ミリ秒 以内（表 16 個・本文のセル 480 個の文書を描いた要素へ、同じ規模の文書で `mount` を呼んでから全ての表の列の幅を決定するまで）
-    rationale: '[Issue #840](https://github.com/shuhei1101/mdmark/issues/840) で、MindStella の画面で表 15 個の資料へ切り替えると 1.29〜1.82 秒かかり、CPU のプロファイルでは mdmark の `dist/index.js` の自己時間が約 1,040 ms、ブラウザの処理（スタイル・レイアウト・解析）が約 960 ms、MindStella の画面が約 160 ms だった（2026-11-29、負荷の平均 8〜9 の 8 コアの端末）。利用者の目標は切り替えが 1 秒以内で、mdmark の処理を数百 ms 以内にすることを求めた。mdmark が強制するスタイル・レイアウトの計算を含む区間に、1 秒の半分を割り当てる。読者が変えた状態の保存と復元（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）もこの区間に含める'
-    measurement: 結合テストで、表 16 個の文書を描いた要素へ、セルの文字を書き換えた同じ規模の文書を Playwright 同梱の Chromium で `mount` し、全ての表が `data-auto-width` を持つまでの時間を測る（インターフェース定義『文書を描く』の「正常系（表の多い文書を描き直す）」）
-    overflow: 上限を超えても描き終える。結合テストが失敗し、CPU のプロファイルで時間の掛かる処理を特定して減らす
+    value: '150'
+    unit: ミリ秒 以内（表 16 個・本文のセル 480 個の文書 1 件と、1 つの単語だけを本文に持つ文書 676 件・用語 676 件を `collectMatches` に指定してから返却するまで）
+    rationale: '[Issue #840](https://github.com/shuhei1101/mdmark/issues/840) で、MindStella の画面で表 15 個の資料へ切り替えると 1.29〜1.82 秒かかり、CPU のプロファイルでは mdmark の `dist/index.js` の自己時間が約 1,040 ms だった（2026-11-29、負荷の平均 8〜9 の 8 コアの端末）。表 3 個の資料も 1.34〜1.77 秒で、時間は表の数に比例しない。
+
+
+      MindStella は資料ごとに、機能 `table`・`sections` などを止めた `mount` で本文を描き、続けて本文と、用語・資料・調査の名前と別名の単語 676 件を 1 件ずつ文書にした索引で `collectMatches` を呼ぶ。表 15 個の資料の本文と同じ指定で今の実装を測ると、`mount` が 65〜107 ms、`collectMatches` が 347〜432 ms（表 3 個の資料は 390〜511 ms）で、mdmark の処理の大半は `collectMatches` だった（vitest のブラウザモードの Chromium。#840 で計測した dd33e97b と develop の 8ba48edd で同じ傾向。2026-12-04、負荷の平均 5〜7）。
+
+
+      利用者の目標は切り替えが 1 秒以内で、mdmark の処理を数百 ms 以内にすることを求めた。1 秒の 4 分の 1 の 250 ms を mdmark の処理に割り当て、残りをブラウザのスタイル・レイアウトと MindStella の処理に充てる。`mount` の実測の最大（107 ms）を差し引いた 150 ms を `collectMatches` の上限にする。
+
+
+      結合テストと同じ構成（Node）での実測は、今の実装が 402〜548 ms（上限を超え、結合テストが失敗する）だった。同じ単語 676 件を本文の文書 1 件だけで照合すると 96〜125 ms で、文書ごとに単語の辞書を作成し直す時間が大半を占める'
+    measurement: 結合テストで、Node から配布物の `collectMatches` に表 16 個の本文の文書と、1 つの単語の文書 676 件・用語 676 件を指定し、返却するまでの時間を測る（インターフェース定義『本文の参照を取り出す』の「正常系（多くの文書と用語の一致を求める）」）
+    overflow: 上限を超えても一致は返却する。結合テストが失敗し、CPU のプロファイルで時間の掛かる処理を特定して減らす
     status: planned
 tags:
   - name: topic:要件
