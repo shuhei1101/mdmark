@@ -267,6 +267,28 @@ function attachView(
   let scale = 1;
   // リサイズハンドルで変えた高さ（変えていなければ `null`）
   let userHeight: number | null = null;
+  // 高さいっぱいの図: 一番近い `mdmark-map` の要素が `data-fill` を持つときだけ（ほかの祖先の `data-fill` は参照しない）
+  const fillHost = modal
+    ? null
+    : figure.closest<HTMLElement>("mdmark-map[data-fill]");
+  figure.toggleAttribute("data-fill", fillHost !== null);
+  figure.removeAttribute("data-fill-fallback");
+  /** 高さいっぱいの図として CSS が決める残りの高さで描いている間 */
+  const filling = (): boolean =>
+    fillHost !== null && !figure.hasAttribute("data-fill-fallback");
+  /** 要素に高さが無く表示する枠の高さが 0 になるときは、`fill` の無い図と同じ高さで描く（`data-fill-fallback`）。変わったら真を返す */
+  const checkFill = (): boolean => {
+    if (fillHost === null) {
+      return false;
+    }
+    const before = figure.hasAttribute("data-fill-fallback");
+    figure.removeAttribute("data-fill-fallback");
+    viewport.style.height = "";
+    viewport.style.maxHeight = "";
+    figure.toggleAttribute("data-fill-fallback", viewport.clientHeight === 0);
+    return before !== figure.hasAttribute("data-fill-fallback");
+  };
+  checkFill();
   /** シーケンス図の相手の名前の行を、表示する枠の上端に留める（図の座標で縦に動いた分だけ下げる） */
   const scroller = headsScroller(figure, { modal, heads });
   // 留める位置は付けたときと画面の大きさが変わったときだけ求め、スクロールでは保持した値を使用する
@@ -289,7 +311,7 @@ function attachView(
   /** 倍率が変わったとき: 文書の中では表示する枠の高さを合わせ、相手の名前の行をもう一度留める */
   const onChange = (zoom: number, fit: number): void => {
     scale = zoom;
-    if (!modal) {
+    if (!modal && !filling()) {
       // 全体が収まる倍率では、高さを全体が収まる高さと `--mdmark-diagram-max-height` の小さいほうにする
       if (Math.abs(zoom - fit) < ZOOM_EPSILON && userHeight === null) {
         viewport.style.maxHeight = "";
@@ -326,8 +348,8 @@ function attachView(
     tools: figure,
     onChange,
     ...(onPanStart ? { onPanStart } : {}),
-    // 文書の中は幅だけで決め、リサイズハンドルで高さを変えた後は高さでも決める
-    fitHeight: () => modal || userHeight !== null,
+    // 文書の中は幅だけで決め、リサイズハンドルで高さを変えた後と高さいっぱいの図では高さでも決める
+    fitHeight: () => modal || userHeight !== null || filling(),
     dragIgnore: TEXT_SELECTOR,
     dragOwner: "[data-drag-owner]",
     keyTargets: [box],
@@ -341,7 +363,10 @@ function attachView(
 
   const handle = figure.querySelector<HTMLElement>(".mdmark-diagram-resize");
   let detachResize = (): void => {};
-  if (!modal && handle && resize) {
+  if (handle && fillHost !== null) {
+    handle.hidden = true;
+  }
+  if (!modal && handle && resize && fillHost === null) {
     const attached = attachDiagramResize({
       viewport,
       handle,
@@ -361,6 +386,19 @@ function attachView(
       userHeight = attached.restored;
       zoom.reset();
     }
+  }
+
+  if (fillHost !== null) {
+    // 要素の大きさが変わったとき: 高さいっぱいで描けるかを確かめ直し、倍率と高さを付け直す（確かめる間に戻した高さは同じ処理の中で付け直す）
+    const fillObserver = new ResizeObserver(() => {
+      checkFill();
+      zoom.refit();
+    });
+    fillObserver.observe(fillHost);
+    controller.signal.addEventListener("abort", () =>
+      fillObserver.disconnect(),
+    );
+    zoom.refit();
   }
 
   attachPanelToggle(figure, controller.signal);
