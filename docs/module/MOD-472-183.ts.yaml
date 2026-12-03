@@ -11,7 +11,7 @@ functions:
     scope: internal
     summary: '`root` の中の図ごとに、拡大・縮小・移動・全画面の操作を付ける。Raw のボタンを持つ図は、押すと図と `pre.mdmark-diagram-raw` を切り替え（倍率・位置・開閉は保つ）、`data-wheel-zoom` を持つ図だけは図の上の `wheel` でページのスクロールを止めてポインターの位置を中心に拡大・縮小する（倍率の範囲は拡大・縮小のボタンと同じ）'
     description: |-
-      `root` の中の `figure.mdmark-diagram` ごとに、`fitScale` で開いたときの倍率を適用する（`data-fit-min` を持つ図は、その値より小さくしない）。
+      `root` の中の `figure.mdmark-diagram` ごとに、`fitScale` で開いたときの倍率を適用する（`data-fit-min` を持つ図は、その値より小さくしない。高さいっぱいの図（`data-fill` を持ち `data-fill-fallback` を持たない）である間は、全画面のモーダルと同じく図の全体を収めるため下限を使用しない）。
       縮小・拡大・倍率のボタン・`+`・`-`・`0`・矢印キー・余白のドラッグ・全画面のボタンを付ける。
       倍率のボタンは `0` と同じく開いたときの倍率と位置に戻し、倍率が変わるたびに文字とスクリーンリーダー向けの名前を書き換える。
       倍率は図の中身に `transform: scale()` を掛け、大きさのノードを倍率を掛けた大きさにしてスクロールさせる。
@@ -190,6 +190,12 @@ functions:
         condition: 幅 600px で高さを指定しない `data-fill` を持つ `mdmark-map` の要素（タグ名が `mdmark-map` の要素でよい）に、幅 600・高さ 1200 の mermaid の図。拡大を 1 回押してから要素の幅を 500px にする
         mock: なし（ブラウザ）
         expected: 図の枠が `data-fill-fallback` を持ち、表示する枠の `style.height` が拡大した直後の値（空でない）のまま
+      - name: test_attach_diagrams_when_fill_with_fit_min
+        case: 正常
+        summary: data-fit-min を持つ図も、高さいっぱいに描く間は下限を使用せず全体を収める
+        condition: 幅 800px・高さ 600px で `data-fill` を持つ `mdmark-map` の要素の中の、`data-fit-min="1"` を持つ幅 600・高さ 1200 の mermaid の図
+        mock: なし（ブラウザ）
+        expected: 中身の倍率が 1 より小さく、表示する枠の `clientHeight` ÷ 1200 で、倍率の表示が 100%
     refs:
       - IF-472-35#constraints[シーケンス図の参加者の行を留める]
       - IF-797-5#constraints[要素の高さいっぱいの表示]
