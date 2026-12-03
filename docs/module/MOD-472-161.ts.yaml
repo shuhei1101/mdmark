@@ -180,6 +180,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `stripForMatch` | 除外・空白・正規化・strip・normalize・ignore・位置に戻す | `draftFromRange` の前後の空白を落とす処理（`trimStart`・`trimEnd`） | 別に新規作成する。`draftFromRange` は端の空白だけを落として位置をずらし、文字の途中を除外しない。除いた文字ごとの位置の対応も持たない |
+    | `findRange`（非公開） | 箇所・range・findStart・位置に戻す | `findStart`（`quote` の始まりを探す） | `findStart` を使用し、包む関数を別に新規作成する。`findStart` は除外と位置の対応を扱わない。`locateComments` の複雑さを lint の上限に収めるため、コメント 1 つの除外・探索・位置の戻しを分ける |
 lead: '選んだ範囲からのコメントの下書きの作成と、本文の文字からの箇所の探索を受け持ち、コメントの箇所の決め方を変えるときに参照する。'
 tags:
   - name: topic:ビュー
