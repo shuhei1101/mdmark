@@ -688,3 +688,60 @@ test("test_check_new_row_key_when_messages_given", async () => {
     "$& はすでにあります（$&）",
   ]);
 });
+
+// `filter.options` が文字列の配列でない（異常系）
+test("test_check_table_spec_when_filter_options_invalid", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const invalid = [
+    { key: "title", title: "タイトル" },
+    { key: "state", title: "状態", filter: { options: ["未着手", 1] } },
+  ];
+  // 実行
+  const issue = checkTableSpec({
+    columns: invalid,
+    rows: [],
+    features: undefined,
+  });
+  // 検証
+  expect(issue?.path).toBe("columns[1].filter.options");
+});
+
+// `filter.options` を select の列の `filters` に入れ、配列の値を `arrayValues` にする（正常系）
+test("test_to_table_options_when_filter_options", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const spec = {
+    columns: [
+      { key: "state", title: "状態", filter: { options: ["未着手", "完了"] } },
+      {
+        key: "memo",
+        title: "メモ",
+        filter: { type: "text" as const, options: ["a"] },
+      },
+      {
+        key: "tags",
+        title: "タグ",
+        filter: { options: ["表"] },
+        render: (value: unknown) => String(value),
+      },
+    ],
+    rows: [
+      {
+        key: "R1",
+        values: { state: "未着手", memo: "x", tags: ["設計", "表"] },
+      },
+      { key: "R2", values: { state: "完了", memo: "y", tags: null } },
+    ] as MdmarkTableRow[],
+    features: undefined,
+  };
+  // 実行
+  const options = toTableOptions(spec);
+  // 検証
+  expect(options.filters).toEqual([
+    { column: 0, kind: "select", options: ["未着手", "完了"] },
+    { column: 1, kind: "text" },
+    { column: 2, kind: "select", match: "any", options: ["表"] },
+  ]);
+  expect(options.arrayValues).toEqual([{ 2: ["設計", "表"] }, { 2: [] }]);
+});
