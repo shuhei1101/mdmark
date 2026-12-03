@@ -50,15 +50,21 @@ docs:
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-comments>` のプロパティと `mountComments` のオプションの表に `matchIgnore` を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:59:29.642351+00:00'
   - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
     new: false
     change: '`<mdmark-comments>` のプロパティの表に `matchIgnore` を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:59:29.642351+00:00'
   - page: docs/guide/カスタマイズ-部品をJavaScriptから使用する.mark.md
     new: false
     change: '`mountComments` のオプションに `matchIgnore` を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:59:29.642351+00:00'
   - page: docs/module/MOD-472-158.ts.yaml
     new: false
     change: '`mountComments` の options に `matchIgnore` を追加し、`attachComments` へ指定する処理を記載する'
