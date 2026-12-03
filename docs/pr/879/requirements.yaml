@@ -24,8 +24,10 @@ docs:
     updated_at: '2026-12-03T23:17:56.699258+00:00'
   - page: docs/component/CMP-472-61.ts.yaml
     new: false
-    change: 絞り込みのドロワーの選択肢を、指定された値と並びで作る引数を追加する
-    status: todo
+    change: select の絞り込みの候補の並び（`filters[].options`）と、値の配列の列のセルに行の値を付ける `arrayValues`（`td[data-values]`）の引数・状態を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:22:56.624292+00:00'
   - page: docs/module/MOD-472-228.ts.yaml
     new: false
     change: 値の配列の列の選択肢と照合を、指定された行の値で作る処理と、選択肢の並びを追加する
@@ -40,7 +42,7 @@ docs:
     status: todo
   - page: docs/module/MOD-472-315.ts.yaml
     new: false
-    change: 選択肢の並びを表の HTML の属性へ写す処理を追加する（モジュール構成設計で属性で指定すると決めた場合）
+    change: '`filters[].options` と `arrayValues` を表の HTML（囲みの属性とセルの `data-values`）へ写す処理を追加する'
     status: todo
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
