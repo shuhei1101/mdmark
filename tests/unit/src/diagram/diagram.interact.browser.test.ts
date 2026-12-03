@@ -866,3 +866,18 @@ test("test_attach_diagrams_when_fill_outside_element", async () => {
   expect(handleOf(root).hidden).toBe(false);
   expect(viewportOf(root).clientHeight).toBe(576);
 });
+
+// data-fit-min を持つ図も、高さいっぱいに描く間は下限を使用せず全体を収める（正常系）
+test("test_attach_diagrams_when_fill_with_fit_min", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { root } = createFillHost("mdmark-map", { width: 800, height: 600 });
+  figureOf(root).dataset.fitMin = "1";
+  // 実行
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  // 検証
+  const viewport = viewportOf(root);
+  expect(stageScale(root)).toBeLessThan(1);
+  expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
+  expect(zoomText(root)).toBe("100%");
+});
