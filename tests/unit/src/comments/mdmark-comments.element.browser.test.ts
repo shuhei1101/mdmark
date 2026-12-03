@@ -249,15 +249,21 @@ test("test_attach_now_when_match_ignored", async () => {
   // 実行
   element.matchIgnore = "「」";
   element.comments = [
-    { id: "c-1", quote: "手順", prefix: "導入の", suffix: "を整える", body: "" },
+    {
+      id: "c-1",
+      quote: "手順",
+      prefix: "導入の",
+      suffix: "を整える",
+      body: "",
+    },
   ];
   await flush();
   // 検証
   const [first, second] = element.querySelectorAll("p");
   await vi.waitFor(() =>
-    expect(
-      second?.querySelector("mark.mdmark-comment-mark")?.textContent,
-    ).toBe("手順"),
+    expect(second?.querySelector("mark.mdmark-comment-mark")?.textContent).toBe(
+      "手順",
+    ),
   );
   expect(first?.querySelector("mark.mdmark-comment-mark")).toBeNull();
 });

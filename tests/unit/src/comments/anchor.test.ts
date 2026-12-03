@@ -98,9 +98,7 @@ test("test_locate_comments_when_match_ignored", async () => {
     matchIgnore: MATCH_IGNORE,
   });
   // 検証
-  expect(anchors).toEqual([
-    { start: 12, end: 14, comments: [IGNORED_TARGET] },
-  ]);
+  expect(anchors).toEqual([{ start: 12, end: 14, comments: [IGNORED_TARGET] }]);
   expect(orphans).toEqual([]);
 });
 
@@ -130,15 +128,15 @@ test("test_locate_comments_when_match_ignored_end", async () => {
 test("test_locate_comments_when_ignored_quote_empty", async () => {
   // 準備
   const { locateComments } = await loadAnchor();
-  const target = { id: "c1", quote: "「」", prefix: "", suffix: "", body: "" };
-  // 実行
+  const target = { id: "c2", quote: "「」", prefix: "", suffix: "", body: "" };
+  // 実行（除外して比べたことを、除外しないと見つからないコメントと一緒に渡して確かめる）
   const { anchors, orphans } = locateComments({
     text: IGNORED_TEXT,
-    comments: [target],
+    comments: [IGNORED_TARGET, target],
     matchIgnore: MATCH_IGNORE,
   });
   // 検証
-  expect(anchors).toEqual([]);
+  expect(anchors).toEqual([{ start: 12, end: 14, comments: [IGNORED_TARGET] }]);
   expect(orphans).toEqual([target]);
 });
 
