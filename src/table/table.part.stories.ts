@@ -1334,6 +1334,37 @@ export const ArrayValues: Story = {
   },
 };
 
+export const ArrayValuesRendered: Story = {
+  name: "ArrayValuesRendered",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態","担当","更新日","タグ"]',
+    rows: '[["設計","未着手","佐藤","2026-11-20","<span class=\\"app-tags\\">設計 / 表</span>"],["実装","進行中","鈴木","2026-11-22","<span class=\\"app-tags\\">表</span>"],["取り下げた案","完了","佐藤","2026-11-18","<span class=\\"app-tags\\">設計</span>"],["ピン止め","完了","田中","2026-11-15",""],["行を押す","未着手","鈴木","2026-11-21","<span class=\\"app-tags\\">設計 / 表 / 図</span>"]]',
+    filters: '[{"column":4,"kind":"select","match":"any"}]',
+    filterValues: '[{"column":4,"values":["設計","表"],"match":"all"}]',
+    openFilter: "4",
+    arrayColumns: "[4]",
+    arrayValues:
+      '[{"4":["設計","表"]},{"4":["表"]},{"4":["設計"]},{"4":[]},{"4":["設計","表","図"]}]',
+  },
+};
+
+export const FilterOptionsOrder: Story = {
+  name: "FilterOptionsOrder",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["タイトル","状態"]',
+    rows: '[["設計","完了"],["実装","blocked"],["取り下げた案","未着手"],["ピン止め","archived"],["行を押す","進行中"]]',
+    filters:
+      '[{"column":1,"kind":"select","options":["未着手","停止中","進行中","完了"]}]',
+    openFilter: "1",
+  },
+};
+
 export const InputCells: Story = {
   name: "InputCells",
   parameters: { server: { id: "table" } },
