@@ -33,9 +33,10 @@ functions:
       表示する枠の大きさを `ResizeObserver` で確認して、開いたときの倍率のままならもう一度求める。
       `fitHeight` は関数で指定し、リサイズハンドルで高さを変えた後と、高さいっぱいの図である間だけ `true` を返却する。
 
-      全画面のモーダルの外の図で、図の枠かその祖先が `data-fill` を持つとき（map の図のカスタム要素の `options.fill`）は、図の枠に `data-fill` を付け、リサイズハンドルを `hidden` にして `attachDiagramResize` を付けず、保った高さも使用しない。
-      CSS が `data-fill` の要素から表示する枠までを縦の flex にし、表示する枠を `flex: 1 1 0`・`min-height: 0`・`contain: size`・`max-height: none` にする（`contain: size` で図の大きさが要素の高さに加算されず、要素に高さが無いと表示する枠の高さが 0 になる）。
-      付けたときと、`data-fill` の祖先の大きさが変わったとき（`ResizeObserver`）に、図の枠の `data-fill-fallback` を削除して表示する枠の `clientHeight` を読み込み、0 なら `data-fill-fallback` を付ける。
+      全画面のモーダルの外の図で、一番近い `mdmark-map` の要素（`figure.closest("mdmark-map")`）が `data-fill` を持つとき（map の図のカスタム要素の `options.fill`）だけ、図の枠に `data-fill` を付け、リサイズハンドルを `hidden` にして `attachDiagramResize` を付けず、保った高さも使用しない。
+      そのほかの祖先の `data-fill`（`mount` で描いた文書を包む利用側の要素など）は参照しない。
+      CSS が `mdmark-map[data-fill]` から表示する枠までを縦の flex にし、表示する枠を `flex: 1 1 0`・`min-height: 0`・`contain: size`・`max-height: none` にする（`contain: size` で図の大きさが要素の高さに加算されず、要素に高さが無いと表示する枠の高さが 0 になる）。
+      付けたときと、その `mdmark-map` の要素の大きさが変わったとき（`ResizeObserver`）に、図の枠の `data-fill-fallback` を削除して表示する枠の `clientHeight` を読み込み、0 なら `data-fill-fallback` を付ける。
       `data-fill-fallback` の図は CSS の高さいっぱいの指定を受けず、高さと倍率を `fill` の無い図と同じに決める（リサイズハンドルは出さないまま）。
       高さいっぱいの図（`data-fill` で `data-fill-fallback` を持たない図）では、倍率を適用しても表示する枠の `style.height`・`style.maxHeight` を書き換えない。
 
@@ -177,6 +178,12 @@ functions:
         condition: 幅 600px で高さを指定しない `data-fill` の要素に、幅 600・高さ 1200 の mermaid の図。次に要素の高さを 400px にする
         mock: なし（ブラウザ）
         expected: 図の枠が `data-fill-fallback` を持ち、表示する枠の `clientHeight` が 576（`test_attach_diagrams_when_tall` と同じ）で、リサイズハンドルが `hidden`。高さを 400px にすると `data-fill-fallback` が無くなり、図の枠の下端が要素の下端にそろう
+      - name: test_attach_diagrams_when_fill_outside_element
+        case: 正常
+        summary: mdmark-map の外の祖先の data-fill では今の描き方にする
+        condition: 幅 600px・高さ 600px で `data-fill` を持つ `div` の中に `mount` で描いた文書の、幅 600・高さ 1200 の mermaid の図
+        mock: なし（ブラウザ）
+        expected: 図の枠が `data-fill` も `data-fill-fallback` も持たず、リサイズハンドルが `hidden` でなく、表示する枠の `clientHeight` が 576（`test_attach_diagrams_when_tall` と同じ）
     refs:
       - IF-472-35#constraints[シーケンス図の参加者の行を留める]
       - IF-797-5#constraints[要素の高さいっぱいの表示]
