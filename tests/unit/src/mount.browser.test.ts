@@ -1906,3 +1906,150 @@ test("test_mount_when_code_wrap_given", async () => {
   expect(first).toEqual([true, "true"]);
   expect(states()).toEqual([true, "true"]);
 });
+
+/** 閉じたセクション・details の範囲・組の無いタブ・表を持つ文書 */
+const DOCUMENT_STATE_MARKDOWN = [
+  "## 概要",
+  "",
+  '<!-- section: {"open": false} -->',
+  "",
+  "概要の段落",
+  "",
+  '<!-- details: {"title": "手順"} -->',
+  "",
+  "手順の段落",
+  "",
+  "<!-- /details -->",
+  "",
+  "<!-- tabs -->",
+  "",
+  "### A",
+  "",
+  "a",
+  "",
+  "### B",
+  "",
+  "b",
+  "",
+  "<!-- /tabs -->",
+  "",
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "| 名前 | 値 |",
+  "| --- | --- |",
+  "| a | 10 |",
+  "| b | 2 |",
+  "| c | 33 |",
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** セクションと details を開き、2 つ目のタブを押し、表を値の降順に並べる */
+async function operateDocumentState(el: HTMLElement): Promise<void> {
+  el.querySelector<HTMLButtonElement>(
+    '[aria-controls="section-概要"]',
+  )?.click();
+  const details = el.querySelector<HTMLDetailsElement>(
+    "details.mdmark-collapsible",
+  );
+  details?.querySelector("summary")?.click();
+  await new Promise((resolve) =>
+    details?.addEventListener("toggle", resolve, { once: true }),
+  );
+  [...el.querySelectorAll<HTMLElement>('[role="tab"]')]
+    .find((tab) => tab.textContent === "B")
+    ?.click();
+  el.querySelectorAll("thead th")[1]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
+}
+
+/** 表の値の列の文字 */
+function valueTexts(el: HTMLElement): string[] {
+  return [...el.querySelectorAll("tbody tr")].map(
+    (row) => row.querySelectorAll("td")[1]?.textContent ?? "",
+  );
+}
+
+/** sessionStorage の文書の状態のキー */
+function documentStateKeys(): string[] {
+  return Object.keys(sessionStorage).filter((key) =>
+    key.startsWith("mdmark-document-state:"),
+  );
+}
+
+// 文書のキーで、読者が変えた状態を描き直した mount で戻す（正常系）
+test("test_mount_when_document_key", async () => {
+  // 準備
+  sessionStorage.clear();
+  const el = createElement();
+  const handle = await mountTracked(el, {
+    markdown: DOCUMENT_STATE_MARKDOWN,
+    documentKey: "guide.md",
+  });
+  await operateDocumentState(el);
+  handle.destroy();
+  // 実行
+  await mountTracked(el, {
+    markdown: DOCUMENT_STATE_MARKDOWN,
+    documentKey: "guide.md",
+  });
+  // 検証
+  expect(sectionBody(el, "概要").hasAttribute("hidden")).toBe(false);
+  expect(
+    el.querySelector<HTMLDetailsElement>("details.mdmark-collapsible")?.open,
+  ).toBe(true);
+  expect(
+    el.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+  ).toBe("B");
+  expect(valueTexts(el)).toEqual(["33", "10", "2"]);
+  expect(documentStateKeys()).toHaveLength(1);
+  sessionStorage.clear();
+});
+
+// 文書のキーが無ければ保たない（正常系）
+test("test_mount_when_document_key_omitted", async () => {
+  for (const documentKey of [undefined, ""]) {
+    // 準備
+    sessionStorage.clear();
+    const el = createElement();
+    const options = {
+      markdown: DOCUMENT_STATE_MARKDOWN,
+      ...(documentKey === undefined ? {} : { documentKey }),
+    };
+    const handle = await mountTracked(el, options);
+    await operateDocumentState(el);
+    handle.destroy();
+    // 実行
+    await mountTracked(el, options);
+    // 検証
+    expect(sectionBody(el, "概要").getAttribute("hidden")).toBe("until-found");
+    expect(
+      el.querySelector<HTMLDetailsElement>("details.mdmark-collapsible")?.open,
+    ).toBe(false);
+    expect(
+      el.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+    ).toBe("A");
+    expect(valueTexts(el)).toEqual(["10", "2", "33"]);
+    expect(sessionStorage.length).toBe(0);
+  }
+});
+
+// sessionStorage を使用できなければ状態を保たずに描く（異常系）
+test("test_mount_when_document_key_storage_unavailable", async () => {
+  // 準備
+  vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+    throw new DOMException("denied", "SecurityError");
+  });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const el = createElement();
+  // 実行
+  await mountTracked(el, {
+    markdown: DOCUMENT_STATE_MARKDOWN,
+    documentKey: "guide.md",
+  });
+  // 検証
+  expect(el.querySelector("h2")?.textContent).toContain("概要");
+  expect(warn).toHaveBeenCalled();
+});

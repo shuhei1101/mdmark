@@ -408,3 +408,75 @@ test("test_attach_interactions_when_media_ratio", async () => {
     expect(figure.style.getPropertyValue("--mdmark-media-ratio")).toBe("");
   }
 });
+
+// タブの選択と表の並べ替えの記録を各部品の操作へ指定する（正常系）
+test("test_attach_interactions_when_document_states", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  const markdown = [
+    "<!-- tabs -->",
+    "",
+    "### A",
+    "",
+    "a",
+    "",
+    "### B",
+    "",
+    "b",
+    "",
+    "<!-- /tabs -->",
+    "",
+    '<!-- table: {"kind": "data"} -->',
+    "",
+    "| 名前 | 値 |",
+    "| --- | --- |",
+    "| a | 10 |",
+    "| b | 2 |",
+    "| c | 33 |",
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+  const tabStates = new Map<string, { name: string; marker: string }>();
+  const tableStates = new Map<
+    string,
+    { sort: unknown; filters: unknown; marker: string }
+  >();
+  const first = createRoot(markdown);
+  const detachFirst = attachInteractions({
+    root: first.root,
+    features: first.features,
+    placement: "top",
+    tabStates,
+    tableStates,
+  });
+  [...first.root.querySelectorAll<HTMLElement>('[role="tab"]')]
+    .find((tab) => tab.textContent === "B")
+    ?.click();
+  first.root
+    .querySelectorAll("thead th")[1]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
+  detachFirst();
+  first.root.remove();
+  const { root, features } = createRoot(markdown);
+  // 実行
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      placement: "top",
+      tabStates,
+      tableStates,
+    }),
+  );
+  // 検証
+  expect(
+    root.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+  ).toBe("B");
+  expect(
+    [...root.querySelectorAll("tbody tr")].map(
+      (row) => row.querySelectorAll("td")[1]?.textContent,
+    ),
+  ).toEqual(["33", "10", "2"]);
+});

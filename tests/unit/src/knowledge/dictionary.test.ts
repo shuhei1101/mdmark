@@ -514,6 +514,18 @@ test("test_find_words", async () => {
   expectFindWords(findWords);
 });
 
+// 同じ単語の配列で繰り返し呼んでも、新規の配列で呼んだときと同じ位置を返却する（正常系）
+test("test_find_words_when_words_reused", async () => {
+  // 準備
+  const { findWords } = await loadDictionary();
+  const shared = ["印", "ワークスペース", "WS"];
+  // 実行・検証: 同じ配列を 2 回ずつ渡す
+  expectFindWords((text) => findWords(text, shared));
+  expectFindWords((text) => findWords(text, shared));
+  // 実行・検証: 同じ中身の新規の配列を渡す
+  expectFindWords((text) => findWords(text, [...shared]));
+});
+
 // 重なる単語は長い単語を選ぶ（正常系）
 test("test_find_words_prefers_longer", async () => {
   // 準備

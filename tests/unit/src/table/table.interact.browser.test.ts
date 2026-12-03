@@ -3786,3 +3786,124 @@ test("test_attach_tables_when_narrow_hidden_redistributes", async () => {
   ).toBeGreaterThan(wideTitle ?? 0);
   expect(table.offsetWidth).toBeLessThanOrEqual(scroller.clientWidth);
 });
+
+/** 名前・状態・値の列を持つ data の表（状態の列は絞り込める）。`extra` を指定すると列を 1 つ加える */
+function stateTable(extra?: string): string {
+  const head = extra === undefined ? "" : ` ${extra} |`;
+  const rule = extra === undefined ? "" : " --- |";
+  const cell = extra === undefined ? "" : " - |";
+  return [
+    '<!-- table: {"kind": "data", "columns": {"状態": {"filter": {"type": "select"}}}} -->',
+    "",
+    `| 名前 | 状態 | 値 |${head}`,
+    `| --- | --- | --- |${rule}`,
+    `| a | 進行中 | 10 |${cell}`,
+    `| b | 完了 | 33 |${cell}`,
+    `| c | 進行中 | 2 |${cell}`,
+    "",
+    "<!-- /table -->",
+    "",
+  ].join("\n");
+}
+
+/** 値の列を降順に並べ、状態を 進行中 に絞り込む */
+function sortAndFilterStateTable(root: HTMLElement): void {
+  root
+    .querySelectorAll("thead th")[2]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
+  root.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
+  const drawer = root.querySelector<HTMLElement>(
+    ".mdmark-filter-drawer:not([hidden])",
+  );
+  if (!drawer) {
+    throw new Error("絞り込みのドロワーが無い");
+  }
+  findCheckbox(drawer, "進行中").click();
+}
+
+/** 表示している行のその列の文字 */
+function visibleColumnTexts(root: HTMLElement, column: number): string[] {
+  return bodyRows(root)
+    .filter((row) => !row.hidden)
+    .map((row) => row.cells[column]?.textContent ?? "");
+}
+
+// Markdown の表の並べ替えと絞り込みを記録し、描き直しで戻す（正常系）
+test("test_attach_tables_when_sort_filter_states", async () => {
+  // 準備
+  const { attachTables } = await loadTables();
+  const sortFilterStates = new Map<
+    string,
+    { sort: unknown; filters: unknown; marker: string }
+  >();
+  const first = createRoot(stateTable()).root;
+  const detachFirst = attachTables(first, { sortFilterStates });
+  sortAndFilterStateTable(first);
+  detachFirst();
+  removeRoots();
+  // 実行: 同じ HTML を描き直して同じ記録で付ける
+  const same = createRoot(stateTable()).root;
+  detachers.push(attachTables(same, { sortFilterStates }));
+  // 検証
+  expect(same.querySelectorAll("thead th")[2]?.getAttribute("aria-sort")).toBe(
+    "descending",
+  );
+  expect(visibleColumnTexts(same, 1)).toEqual(["進行中", "進行中"]);
+  expect([...sortFilterStates.keys()]).toEqual(["table||0"]);
+  // 実行: 列を 1 つ加えた HTML に同じ記録で付ける
+  removeRoots();
+  const added = createRoot(stateTable("備考")).root;
+  detachers.push(attachTables(added, { sortFilterStates }));
+  // 検証
+  expect(columnTexts(added, 2)).toEqual(["10", "33", "2"]);
+  expect(visibleColumnTexts(added, 2)).toHaveLength(3);
+  // 実行: 見出しの文字が同じ列を 2 つ持つ表を並べ替える
+  removeRoots();
+  const duplicateStates = new Map<
+    string,
+    { sort: unknown; filters: unknown; marker: string }
+  >();
+  const duplicate = createRoot(
+    [
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| 名前 | 値 | 値 |",
+      "| --- | --- | --- |",
+      "| a | 10 | 1 |",
+      "| b | 33 | 3 |",
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  ).root;
+  detachers.push(
+    attachTables(duplicate, { sortFilterStates: duplicateStates }),
+  );
+  duplicate
+    .querySelectorAll("thead th")[1]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
+  // 検証
+  expect(duplicateStates.size).toBe(0);
+});
+
+// 列のキーの無い表は見出しの文字で記録する（正常系）
+test("test_capture_table_state_when_markdown_table", async () => {
+  // 準備
+  const { attachTables, captureTableState } = await loadTables();
+  const { root } = createRoot(dataTable({ values: ["10", "2", "33"] }));
+  detachers.push(attachTables(root));
+  root
+    .querySelectorAll("thead th")[1]
+    ?.querySelector<HTMLButtonElement>(".mdmark-sort")
+    ?.click();
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表を囲む要素が無い");
+  }
+  // 実行
+  const state = captureTableState(wrapper);
+  // 検証
+  expect(state.sort).toEqual({ key: "値", direction: "descending" });
+});
