@@ -1,0 +1,82 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 変更する表のカスタム要素・表の部品の設計書が全てあるため対象外
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue でないため対象外
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 既にある絞り込みの選択肢の作り方を行の値に替え、列の定義に並びの指定を追加するだけで、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: ユースケースの連鎖は変わらない
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 画面の要素・配置・色は変わらず、絞り込みのドロワーの選択肢の中身と並びだけが変わる'
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 画面の要素・配置・色は変わらない'
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: 単一ユースケース設計
+    status: skipped
+    reason: シナリオ『表をカスタム要素で描く』『アプリの一覧を表のカスタム要素で探して編集する』の操作の流れは変わらず、絞り込みの選択肢の作り方と列の定義の追加はインターフェース定義とデータが持つ
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: モック作成
+    status: skipped
+    reason: '判定フローチャート『モック要否』: 画面の要素・配置・色は変わらない'
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: データ設計
+    status: todo
+  - process: インターフェース定義設計
+    status: todo
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: '判定フローチャート『機能を呼ぶインターフェースの選び方』: エージェント・MCP サーバーを追加・変更しない'
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM を呼ぶ処理を持たない
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: '判定フローチャート『精度評価をするか』: LLM・意思決定モデルのノードを持たない'
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: 部品設計
+    status: todo
+  - process: 画面設計
+    status: skipped
+    reason: '判定フローチャート『画面設計要否』: 画面の UI 項目と操作は増減しない（絞り込みのドロワーの選択肢の作り方は部品設計が持つ）'
+    updated_by: planner
+    updated_at: '2026-12-03T23:03:46.848345+00:00'
+  - process: モジュール構成設計
+    status: todo
+  - process: ドキュメント修正
+    status: todo
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo
