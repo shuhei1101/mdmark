@@ -45,8 +45,11 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-03T14:02:06.812666+00:00'
   - process: データ設計
-    status: todo
+    status: skipped
     note: '#843 で sessionStorage に保つ状態のキーと値の構造'
+    reason: mdmark のデータの設計書（DATA-472-*）はマーカー・設定・カスタム要素の指定だけを持ち、ブラウザの sessionStorage のキーと値はモジュール構成（大きさの保存の MOD-805-3 と同じ）で記載する。#843 の状態のキーと値はモジュール構成設計で決める
+    updated_by: planner
+    updated_at: '2026-12-03T14:52:50.339490+00:00'
   - process: インターフェース定義設計
     status: todo
     note: IF-472-35 の mount の文書のキーと、描き直しで状態を戻す流れ
