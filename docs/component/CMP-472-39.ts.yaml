@@ -279,19 +279,15 @@ states:
     args:
       - name: fill
         value: "'true'"
-      - name: resizable
-        value: "'false'"
     notes:
-      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を高さ 480px の `display: block` の要素で包む'
+      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を、`data-fill` を持つ高さ 480px の `mdmark-map` の要素（カスタム要素は登録しない）で包む'
   - name: FillNoHeight
     description: 高さの無い置き場所で `fill` を指定した。表示する枠の高さと倍率は FitTall と同じで、リサイズハンドルが無い
     args:
       - name: fill
         value: "'true'"
-      - name: resizable
-        value: "'false'"
     notes:
-      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を高さを指定しない `display: block` の要素で包む'
+      定義: 'FitTall と同じ縦に長い図。ストーリーは図の枠を、`data-fill` を持ち高さを指定しない `mdmark-map` の要素（カスタム要素は登録しない）で包む'
 lead: |-
   図の部品（グラフ・mermaid の図・map の図）を囲む枠。タイトル（題名・範囲・更新日）・図を出す表示する枠・凡例をこの順に配置し、表示する枠の右上に重ねたボタンのパネルと、拡大・縮小・移動・ピンチ・全画面のモーダルと、表示する枠の高さを変える下端のリサイズハンドルを持つ。
   パネルと表示する枠は、表示するノード（`.mdmark-diagram-box`）にまとめる。ボタンは 1.75rem 四方（図の枠の幅が 30rem 未満のとき 1.5rem）、パネルの余白は 0.125rem。
