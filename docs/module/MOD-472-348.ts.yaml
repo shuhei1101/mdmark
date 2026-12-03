@@ -13,7 +13,9 @@ constants:
       | --- | --- |
       | `details` | class が `mdmark-collapsible` だけの `details`（details の範囲と、`collapse` で折りたたみに入れたタブ・ステップ） |
       | `frontmatter` | class に `mdmark-frontmatter` を加えたフロントマターの折りたたみ。`details` には該当しない |
-    value: '`{ "row-detail": "table:has(tr.mdmark-row-detail)", details: "details[class=\"mdmark-collapsible\"]", callout: "details.markdown-alert", frontmatter: "details.mdmark-frontmatter", er: "figure.mdmark-diagram[data-diagram=\"er\"]", tree: "div.mdmark-tree", code: "pre:has([data-fold-lines])", "table-tree": "div.mdmark-table[data-tree]" }`'
+      | `tabs` | `data-group` を持たないタブ（選んだタブ名を文書のキーで保つ） |
+      | `table` | 表を囲む要素（並べ替えと絞り込みを文書のキーで保つ） |
+    value: '`{ "row-detail": "table:has(tr.mdmark-row-detail)", details: "details[class=\"mdmark-collapsible\"]", callout: "details.markdown-alert", frontmatter: "details.mdmark-frontmatter", tree: "div.mdmark-tree", code: "pre:has([data-fold-lines])", "code-wrap": ".mdmark-code", "table-tree": "div.mdmark-table[data-tree]", tabs: ".mdmark-tabs:not([data-group])", table: "div.mdmark-table" }`'
     status: planned
 functions:
   - name: partKey

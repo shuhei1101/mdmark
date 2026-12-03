@@ -69,6 +69,7 @@ functions:
       縦横の比は `videoHeight ÷ videoWidth`（読み込んでいないときは描いた `video` の高さ ÷ 幅）。
       幅は `clampMediaWidth` で収め、図の `style` の `--mdmark-image-width` に `{幅}px` で入れ、図に `data-media-resized` を付ける（CSS がその図の `video` の幅を `--mdmark-image-width` にし、高さの上限 `--mdmark-media-max-height` を外す。読者が変えた大きさを高さの上限より優先するため）。
       変えた幅は `writeStoredSize` で `storage` の `key` に記載し、戻したら `null` でキーを削除する。付けたときは `readStoredSize` で読み込み、読み込んだ幅も同じく `data-media-resized` を付けて適用する。
+      `maxWidth()` が 0（描く先が `display: none` の中などで、本文の幅がまだ無い）のときは、読み込んだ幅の適用を待ち、`ResizeObserver` で `figure.parentElement`（無ければ図）の幅が 0 より大きくなったときに `clampMediaWidth` で収めて適用し、`ResizeObserver` を切る。ドラッグ・キーで変えるときも、`maxWidth()` が 0 なら幅を変えず記載しない。
       ドラッグの間はハンドルに class `is-resizing` を付ける
     args:
       - name: options
@@ -107,6 +108,12 @@ functions:
         condition: '`storage` の `key` が `420` のときと `abc` のとき'
         mock: 同上
         expected: '`420` では `restored` が `420` で `--mdmark-image-width` が `420px`、図が `data-media-resized` を持つ。`abc` では `restored` が `null` で幅を変えず、`data-media-resized` を持たない'
+      - name: test_attach_media_resize_when_restored_before_layout
+        case: 正常
+        summary: 本文の幅が 0 の間は保った幅の適用を待ち、幅が付いてから適用する
+        condition: '`storage` の `key` が `420`、`maxWidth` が `0` を返却する間に付け、親の幅を 800px にしてから `maxWidth` を `800` にする'
+        mock: '`storage` に `Map` で包んだ `Storage` の構造のオブジェクトを指定する'
+        expected: 付けた直後は `--mdmark-image-width` が `0px` にならず、図が `data-media-resized` を持たない。親の幅が付いた後は `--mdmark-image-width` が `420px` で、図が `data-media-resized` を持つ
     refs:
       - IF-472-35#constraints[動画の大きさのリサイズハンドル]
     status: planned

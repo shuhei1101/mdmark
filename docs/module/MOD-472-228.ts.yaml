@@ -52,6 +52,8 @@ functions:
       並べ替え・絞り込み・ピン止め・列の幅・列の並びと `hiddenColumns` は変えず、`onStateChange`・`onColumnsChange` は呼ばない。
       `data-valign-top` の表は操作で何もしない（`mdmark-cell-top` はセルに付いたまま行・列と一緒に動く）。
 
+      `sortFilterStates` を指定したときは、囲みごとに `partKey`（種類 `table`）の鍵と、列のキー（`captureTableState` と同じ）を元の列の順に並べた配列の `JSON.stringify` をマーカーにする。付けたときに鍵の記録の `marker` が同じなら、`captureTableState` の今の状態の `sort`・`filters` を記録の値に替えた状態で `restoreTableState` を呼ぶ。利用者の操作で並べ替え・絞り込みが変わった後（`onStateChange` を呼ぶのと同じとき）に、`captureTableState` の `sort`・`filters` とマーカーを鍵へ書き込む。
+
       列の幅を自動で決める処理は、囲みごとに `attachAutoColumnWidths` に、囲み・表を包む要素・最下段の見出しのセル・`longColumnMin` と、幅を入れた後に留める列があれば `pinColumns` を呼ぶ関数を指定して付ける。列の表示を切り替えた後は、戻り値の `columnsChanged` を呼ぶ。ピン止めのボタンを出すかのはみ出しは、幅を入れた後に測る。
     args:
       - name: root
@@ -59,9 +61,9 @@ functions:
         required: true
         description: 描いた要素
       - name: options
-        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement }'
+        type: '{ onColumnsChange?: (event: MdmarkColumnsChange) => void; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; partStates?: PartStates; followHash?: boolean; onStateChange?: () => void; narrowTarget?: HTMLElement; sortFilterStates?: TableSortFilterStates }'
         required: false
-        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）が変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）
+        description: 列の表示の通知と、ピン止めの動き（既定 `each`）と、長文の列の最小の幅（em。既定 `DEFAULT_LONG_COLUMN_MIN_EM`）。`partStates` は階層の表の `attachTableTree` に `states` として指定する部品の開閉の記録。`followHash` は URL の `#ID` の指す行へ移るか（既定 `true`）。`onStateChange` は利用者の操作で並べ替え・絞り込み（絞り込みの方法を含む）・ピン止め・列の表示・列の並び・列の幅（つまみを離したときと元の幅に戻したとき）が変わった後に 1 回呼ぶ。`restoreTableState` の適用では呼ばない。`narrowTarget` は `data-narrow-hide` の表で幅を測る要素（省くと `root`。`<mdmark-table>` は要素自身を指定する）。`sortFilterStates` は文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない）
     returns:
       type: () => void
       description: ボタン・ドロワー・パネル・受け取り・`ResizeObserver`・タイマー・自動の列の幅を削除する関数
@@ -83,6 +85,7 @@ functions:
       - 'MOD-472-226#functions[attachColumnResize]'
       - 'MOD-472-218#functions[columnWidthLimit]'
       - MOD-472-315#functions[renderTableMenu]
+      - MOD-472-348#functions[partKey]
     unit_tests:
       - name: test_attach_tables_when_sorted
         case: 正常
@@ -372,6 +375,12 @@ functions:
         condition: '中身の幅が見える幅より広い長文の列（`long: [0]`、`longColumnMin: 10`）と、担当・更新日に `narrowHide`（767px）を持つ 4 列の表を、幅 900px の描く先に付ける。`narrowTarget` は描く先と別の幅 900px の要素にし、列の幅を決めた後に `narrowTarget` だけを 600px にする（表の見える幅は変えない）'
         mock: なし（ブラウザ）
         expected: 担当・更新日が狭い幅で隠れた後、タイトルの列の見出しの `offsetWidth` が隠す前より広く（空いた幅を使う）、表の `offsetWidth` が表を包む要素の `clientWidth` 以下
+      - name: test_attach_tables_when_sort_filter_states
+        case: 正常
+        summary: Markdown の表の並べ替えと絞り込みを記録し、描き直しで戻す
+        condition: '`data-column-key` を持たない `data` の表（名前・状態・値の列）に空の `sortFilterStates` で付け、値を降順に並べ替えて状態を `進行中` に絞り込み、削除して同じ HTML を描き直した要素に同じ `sortFilterStates` で付ける。別に、列を 1 つ加えた HTML に同じ `sortFilterStates` で付ける'
+        mock: なし（ブラウザ）
+        expected: 同じ HTML では値の `th` が `aria-sort="descending"` で `進行中` の行だけを表示し、鍵が `table||0`。列を加えたものは元の並びで全ての行を表示する
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - 'MOD-472-218#functions[computeTotal]'
@@ -384,7 +393,7 @@ functions:
     container: src/table/table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止めを `TableState` にする。`data-column-key` を持たない列は記録しない'
+    summary: '`attachTables` を付けた `div.mdmark-table` から、並べ替え・絞り込み（配列の値の列は `match` を含む）・列の表示と順・列の幅・ピン止めを `TableState` にする。`data-column-key` を持たない列は見出しの `span.mdmark-th-label` の文字（前後の空白を除いたもの）を列のキーにし、どちらも空の列は記録しない'
     args:
       - name: wrapper
         type: HTMLElement
@@ -406,6 +415,12 @@ functions:
         condition: タグを `設計`・`表`・「全てを含む」で絞り込んだ表を記録し、描き直した表に `restoreTableState` で戻す
         mock: なし（ブラウザ）
         expected: '記録の `filters` が `[{ key: "tags", value: { values: ["設計", "表"], match: "all" } }]`。戻した表も 2 行で「全てを含む」が押した状態'
+      - name: test_capture_table_state_when_markdown_table
+        case: 正常
+        summary: 列のキーの無い表は見出しの文字で記録する
+        condition: '`data-column-key` を持たない表で、`値` の列を降順に並べ替える'
+        mock: なし（ブラウザ）
+        expected: '`sort` が `{ key: "値", direction: "descending" }`'
     refs:
       - IF-793-1#constraints[描き直し]
   - name: restoreTableState
@@ -507,7 +522,7 @@ data_models:
     title: 表の操作の状態
     container: src/table/table.interact.ts
     usecase: 表をカスタム要素で描く
-    summary: '`captureTableState` が記録し `restoreTableState` が戻す、列を列のキー（`th` の `data-column-key`）で指す状態'
+    summary: '`captureTableState` が記録し `restoreTableState` が戻す、列を列のキー（`th` の `data-column-key`。無ければ見出しの文字）で指す状態'
     properties:
       - name: sort
         type: '{ key: string; direction: "ascending" | "descending" } | undefined'
@@ -527,6 +542,21 @@ data_models:
       - name: pinned
         type: string[]
         description: ピン止めのボタンが `aria-pressed="true"` の列
+  - name: TableSortFilterStates
+    title: 表の並べ替えと絞り込みの記録
+    container: src/table/table.interact.ts
+    usecase: 利用側のページが文書を描く
+    summary: '読者が変えた表の並べ替えと絞り込みを、`partKey`（種類 `table`）の鍵で参照する `Map<string, { sort: TableState["sort"]; filters: TableState["filters"]; marker: string }>`'
+    properties:
+      - name: sort
+        type: TableState["sort"]
+        description: 並べ替えた列と向き
+      - name: filters
+        type: TableState["filters"]
+        description: 適用している絞り込み
+      - name: marker
+        type: string
+        description: 記録したときの元の列の順の列のキーの配列の `JSON.stringify`
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

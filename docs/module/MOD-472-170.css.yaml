@@ -403,7 +403,7 @@ styles:
         value: '表の下に `margin-top: 8px`。`.mdmark-table-add-button` は高さ 32px 以上・`--mdmark-color-border` の枠線・角丸 6px・背景 `--mdmark-color-surface`、`:focus-visible` で `--mdmark-color-accent` の 2px の `outline`（`outline-offset: 2px`）。値は `docs/mock/refs/795/assets/mock.css` の `.mock-add-row*`'
       - class_name: .mdmark .mdmark-media-frame・.mdmark-media-resize
         target: 動画のリサイズハンドル
-        value: '入れ物は `position: relative`・`justify-self: stretch`・`padding-block-end: 16px`。ハンドルは入れ物の右下に `position: absolute` で幅と高さ 24px、`cursor: nwse-resize`・`touch-action: none`、`::before` の L 字の 2px の線（18×12、動画の右端に合わせる）は入れ物のホバー・`:focus-visible`・`.is-resizing` のときだけ `opacity: 1`。値は `docs/mock/refs/805/assets/media-resize.css` の案 D（`data-mock-plan` の属性のセレクタは写さない）'
+        value: '入れ物は `position: relative`・`justify-self: stretch`・`padding-block-end: 24px`（ハンドルの高さと同じにし、ハンドルを動画の下に出して動画に重ねない）。ハンドルは入れ物の右下に `position: absolute` で幅と高さ 24px、`cursor: nwse-resize`・`touch-action: none`、`::before` の L 字の 2px の線（18×12、動画の右端に合わせる）は入れ物のホバー・`:focus-visible`・`.is-resizing` のときだけ `opacity: 1`。値は `docs/mock/refs/805/assets/media-resize.css` の案 D（`data-mock-plan` の属性のセレクタは写さない）'
       - class_name: '@media print（動画のリサイズハンドル）'
         target: 動画のリサイズハンドルの印刷
         value: ハンドルを隠し、入れ物の `padding-block-end` を 0 にする
@@ -418,7 +418,7 @@ styles:
 
           `.mdmark-raw-toggle` は `pre.mdmark-raw` の右上に `position: absolute` で重ね、表のメニューのボタンと同じ外観にする。
 
-          画面の幅が 48rem 未満のときは、テーブル設定のパネル（`.mdmark-table-settings`）を `display: flex`・`flex-direction: column`・`max-block-size: 25dvh` にし、列の一覧（`.mdmark-table-settings-list`）を `flex: 1 1 auto`・`min-block-size: 0`・`overflow-y: auto`・`overscroll-behavior: contain` でパネルの中でスクロールさせる（タイトルと案内は縮めない。フォーカスした項目はブラウザの既定のフォーカスのスクロールで一覧の見えている範囲に入る）。
+          画面の幅が 48rem 未満のときは、テーブル設定のパネル（`.mdmark-table-settings`）を `display: flex`・`flex-direction: column`・`max-block-size: 25dvh` にし、列の一覧（`.mdmark-table-settings-list`）を `flex: 1 1 auto`・`min-block-size: 0`・`overflow-y: auto`・`overscroll-behavior: contain` でパネルの中でスクロールさせる（タイトルと案内は縮めない。フォーカスした項目はブラウザの既定のフォーカスのスクロールで一覧の見えている範囲に入る）。`hidden` を持つパネル（`.mdmark-table-settings[hidden]`）は `display: none` にする。絞り込みのドロワー（`.mdmark-filter-drawer`）と表のメニュー（`.mdmark-table-menu-panel`）も `max-block-size: 25dvh`・`overflow-y: auto`・`overscroll-behavior: contain` にする。
 
           列の幅のつまみ（`.mdmark-col-resize`）は `(pointer: coarse)` に限らず押せる幅を 24px、見出しのセルの右の余白を 24px 広げる（線を常に薄く出すのは `(pointer: coarse)` だけ）
       - class_name: .mdmark .mdmark-code-wrap-toggle・.mdmark-code-copy
