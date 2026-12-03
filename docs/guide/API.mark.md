@@ -142,6 +142,7 @@ handle.destroy();
 | `opts.commentStore` | 任意 | コメントを読み込み、保存する関数（`MdmarkCommentStore`）。機能 `comments` がオンのときだけ使用する。`opts.docId` と一緒に指定する。省くと、コメントを付けられない |
 | `opts.baseMarkdown` | 任意 | 比較元の Markdown（文字列か `null`）。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`opts.diffMode` が `blocks` のときと同じ色で塗り分ける。`opts.diffSource` は要らない。`opts.diffSource` も指定したときは、色分けに比較元を使用し、取り出し元は「変更表示」の差分にだけ使用する（`blocks` では取り出し元を呼ばない）。`null` と省いたときは色分けしない。色分けしているときは、右側の目次の変わったセクションの項目に変更のマーカーを出す。`update` の第 2 引数で差し替える |
 | `opts.onColumnsChange` | 任意 | `columns` の機能を持つ表で列の表示を切り替えるたびに呼ぶ関数。`{ tableIndex, hidden }`（`MdmarkColumnsChange`）を受け取る。`tableIndex` は本文の中の `columns` の機能を持つ表の出現順（0 から。削除したブロックの中の表は数えない）、`hidden` は隠している列の見出しの文字を列の順に並べた配列。描いたときの `hidden` の状態と、`update` で再描画したときは呼ばない |
+| `opts.documentKey` | 任意 | 描く文書を見分けるキー（文字列）。空でない文字列を指定すると、読者が変えたセクションと details の範囲の開閉・組を付けないタブ群で選んだタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・表の並べ替えと絞り込みを、ページ（`location.pathname`）とこのキーの組で sessionStorage に保ち、同じタブの中で同じ組の文書をもう一度描いたときにその状態で描く。保つ組は 12 件までで、超えると前に書き込んだ組から削除する。タブ名の並び・表の列・開閉のマーカーが変わった部品は文書に記載したとおりに描く。省くか空の文字列のときは `mount` をまたいで保たない。sessionStorage を使用できないときは `console.warn` に出して、保たずに描く |
 
 <!-- /table -->
 

@@ -70,23 +70,33 @@ docs:
   - page: docs/guide/導入-文書を描く.md
     new: false
     change: mount に文書を見分けるキーを指定して、描き直しで読者が変えた状態を戻す手順を追加する（#843）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T16:15:22.146238+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: mount の文書を見分けるキーの引数を追加する（#843）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T16:15:22.146238+00:00'
   - page: docs/guide/記載する-本文を部品で組む.mark.md
     new: false
     change: 開閉の範囲・タブ・セクション・コードの行の畳み・ファイルツリーの、同じタブの中で保つ状態の記載を合わせる（#843）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T16:15:22.146238+00:00'
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false
     change: 表の並べ替え・絞り込みを同じタブの中で保つ記載を追加する（#843）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T16:15:22.146238+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: タブ・details の範囲・セクションの開閉などの用語の、状態を保つ範囲の記載を合わせる（#843）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T16:15:22.146238+00:00'
 scope_out:
   - item: '原因が MindStella・ゲートウェイ側だった場合の #845・#844 の修正'
     reason: mdmark の外の不具合で、子 Issue の終了の条件のとおり mindstella（ゲートウェイなら shuhdev-gateway）に再起票する
