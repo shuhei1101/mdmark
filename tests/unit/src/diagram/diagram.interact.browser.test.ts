@@ -832,6 +832,26 @@ test("test_attach_diagrams_when_fill_without_height", async () => {
   expect(bottomGap(figure, host)).toBeLessThanOrEqual(1);
 });
 
+// 要素に高さが無い図は、拡大した後に要素の幅が変わっても表示する枠の高さを保つ（正常系）
+test("test_attach_diagrams_when_fill_without_height_after_zoom", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { host, root } = createFillHost("mdmark-map", { width: 600 });
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  const figure = figureOf(root);
+  const viewport = viewportOf(root);
+  button(root, "拡大").click();
+  const height = viewport.style.height;
+  // 実行: 要素の幅を 500px にする
+  host.style.width = "500px";
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  // 検証
+  expect(figure.hasAttribute("data-fill-fallback")).toBe(true);
+  expect(height).not.toBe("");
+  expect(viewport.style.height).toBe(height);
+});
+
 // mdmark-map の外の祖先の data-fill では今の描き方にする（正常系）
 test("test_attach_diagrams_when_fill_outside_element", async () => {
   // 準備
