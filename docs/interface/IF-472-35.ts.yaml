@@ -11716,6 +11716,116 @@ flows:
       - SC-472-67#scenarios[正常シナリオ（動画と画像を画面の高さに収める）]
       - SC-472-67#scenarios[正常シナリオ（元の大きさより引き延ばさない）]
       - SC-472-67#scenarios[正常シナリオ（幅の指定と高さの上限を組み合わせる）]
+  - name: 正常系（文書のキーで別の文書へ移って戻る）
+    summary: '`opts.documentKey` を指定して別の文書へ移って戻ると、読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダと表の並べ替え・絞り込みが戻る'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 状態を保つ部品を持つ Markdown
+        description: '`<!-- section: {"open": false} -->` で閉じた `## 詳細` のセクション、`<!-- details: {"title": "手順"} -->` の範囲、`### macOS`・`### Windows` を `<!-- tabs -->` で囲んだ組の無いタブ、`<!-- code: {"fold": [2]} -->` の後ろの 2 行目と 6 行目が畳める言語 `yaml` のコードブロック、`app/` の下に `src/` を持つファイルツリー、`名前`・`状態` の列に並べ替えと `select` の絞り込みを持ち、2 行目に行の詳細を持つ表を持つ文書'
+      - name: 別の文書の Markdown
+        description: 段落だけの文書
+      - name: Mock
+        description: 差し替える依存は無い。sessionStorage はページのものを使用し、テストの前に空にする
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as sessionStorage
+        P->>M: mount(el, { markdown: 部品の文書, documentKey: a })
+        M->>S: a の状態を読み込む
+        S-->>M: 無い
+        M->>P: マーカーのとおりの状態で描く
+        P->>M: 詳細・手順を開き、Windows を選び、6 行目を畳み、src/ を閉じ、名前で降順に並べ、状態を完了で絞り込み、2 行目の行の詳細を開く
+        M->>S: 変えるたびに a の状態を記載する
+        P->>M: mount(el, { markdown: 別の文書, documentKey: b })
+        M->>P: 別の文書を描く
+        P->>M: mount(el, { markdown: 部品の文書, documentKey: a })
+        M->>S: a の状態を読み込む
+        S-->>M: 記載した状態
+        M->>P: 記載した状態で描く
+        P->>M: destroy() の後に mount(el, { markdown: 部品の文書 })
+        M->>P: マーカーのとおりの状態で描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 戻った後、`詳細` のセクションの開閉のボタンの `aria-expanded` が `true` で、`手順` の `details` が `open` を持ち、`Windows` のタブの `aria-selected` が `true`
+      - 戻った後、コードブロックの 2 行目の開閉のボタンの `aria-expanded` が `true`、6 行目が `false` で、`src/` の開閉のボタンの `aria-expanded` が `false`
+      - 戻った後、`名前` の列の `th` の `aria-sort` が `descending` で、`状態` が `完了` の行だけを表示している
+      - 戻った後、2 行目の行の詳細は閉じている
+      - '`opts.documentKey` を省いて `mount` した後、全ての部品がマーカーのとおりの状態で描かれる'
+    test: test_normal_when_document_key_restores_states
+  - name: 正常系（文書のキーの状態を sessionStorage に保てない）
+    summary: sessionStorage を読み書きできなくても、`opts.documentKey` を指定した `mount` が例外を投げずに描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: sessionStorage が使用できないページ
+        description: '`mount` の前に、`window.sessionStorage` を読み込むと `SecurityError` を投げるように差し替える'
+      - name: 状態を保つ部品を持つ Markdown
+        description: 正常系（文書のキーで別の文書へ移って戻る）と同じ
+      - name: Mock
+        description: '`console.warn` を記録する関数に差し替える'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant S as sessionStorage
+        P->>M: mount(el, { markdown, documentKey: a })
+        M->>S: 取り出す
+        S-->>M: SecurityError
+        M->>P: マーカーのとおりの状態で描く
+        P->>M: 手順を開く
+        M->>P: 手順を開く
+        P->>M: mount(el, { markdown, documentKey: a })
+        M->>P: マーカーのとおりの状態で描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回の `mount` と `手順` の開閉が例外を投げない
+      - '`console.warn` が呼ばれる'
+      - 2 回目の `mount` の後、`手順` の `details` が `open` を持たない
+    test: test_normal_when_document_key_storage_unavailable
+  - name: 正常系（表の多い文書を描き直す）
+    summary: 表の多い文書を描いた要素へもう一度 `mount` しても、非機能要件『表の多い文書を描き直す時間』の上限の中で描き終え、描いた HTML は別の要素へ描いたときと同じ
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。画面と描く先の `div` の幅は 1280px
+      - name: 表を 16 個持つ Markdown
+        description: 正常系（表の多い文書の列の幅を決める）と同じ文書
+      - name: 描き直す Markdown
+        description: 表を 16 個持つ Markdown の各表のセルの文字を書き換えた文書（表と列と行の数は同じ）
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown: 表を 16 個持つ文書 })
+        M->>P: 16 個の表を描き、列の幅を決める
+        P->>M: mount(el, { markdown: 描き直す文書 })
+        M->>M: 前の描画を片付け、全ての表の列の幅を決める
+        M->>P: 16 個の表を描く
+        P->>M: mount(別の要素, { markdown: 描き直す文書 })
+        M->>P: 16 個の表を描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 回目の `mount` を呼んでから 16 個の全ての表が `data-auto-width` を持つまでの時間が、非機能要件『表の多い文書を描き直す時間』の上限以内
+      - 描き直した `el` の中の HTML が、別の要素へ描いた HTML と同じ
+    test: test_normal_when_many_tables_rerendered
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -12150,6 +12260,15 @@ request:
     constraints: 真偽値でない値は無視して `false` にする
     example: 'true'
     notes: '`mdmark.config.yaml` の `code.wrap` と同じ値。読者は制約『コードブロックとファイルツリーの折り返しの切り替え』のボタンでブロックごとに切り替える'
+  - name: opts.documentKey
+    location: argument
+    type: string
+    required: false
+    default: なし（`mount` をまたいで読者が変えた状態を保たない）
+    description: 描く文書を見分けるキー。同じキーで `mount` すると、同じブラウザのタブの中で読者が変えた状態を戻す（制約「文書のキーで状態を保つ」）
+    example: docs/guide.md
+    notes: 空の文字列と文字列でない値は指定しないときと同じに扱う。1 つのページで文書を差し替える利用側が、文書ごとに指定する
+    status: planned
 request_example: |-
   ```json
   {
@@ -12318,7 +12437,7 @@ constraints:
       読者が開閉したセクション（開閉のボタン・Shift での入れ子の開閉・すべて展開・すべて折りたたむ・URL の `#ID`・右側の目次から移る・コメントの箇所へ移る・ページ内検索で開いたもの）の開閉は `mount` ごとに覚え、`update` で再描画すると `mdmark-section-body` の `id` が同じセクションをその開閉で描く。
       覚えていないセクションと、`data-section` が覚えたときと変わったセクションはマーカーのとおりの開閉で描く。
       `update` では URL の `#ID` のセクションを再度開かない。
-      印刷の前後の開閉は覚えず、同じ要素への 2 回目の `mount` と `destroy` で覚えた開閉を捨てる。
+      印刷の前後の開閉は覚えず、同じ要素への 2 回目の `mount` と `destroy` で覚えた開閉を捨てる（制約「文書のキーで状態を保つ」の状態は、同じ `opts.documentKey` の `mount` で戻す）。
       行の詳細は、詳細を持つ行の先頭のセルに `aria-expanded`・`aria-controls` を持つボタンを配置し、`mdmark-row-detail` の行を `hidden` で開閉する（描いた直後は閉じる）
   - item: 再描画で部品の開閉を保つ
     constraint: '読者が手で開閉した行の詳細・details の範囲（`collapse` で折りたたみに入れたタブ・ステップを含み、同じ種類として数える）・折りたたみの注意書き・フロントマターの折りたたみ・ファイルツリーのフォルダ・コードの折りたたみ・階層の表の行の開閉を `mount` ごとに覚え、`update` で再描画すると同じ要素をその開閉で描く。
@@ -12329,7 +12448,7 @@ constraints:
 
       覚えていない要素と、開閉のマーカー（details の `open`・注意書きの `+`/`-`・ファイルツリーの `data-open`・コードの `data-folded`）の指定が覚えたときと変わった要素は、マーカーのとおりの開閉で描く。
 
-      印刷の前後の開閉は覚えず、同じ要素への 2 回目の `mount` と `destroy` で覚えた開閉を捨てる。
+      印刷の前後の開閉は覚えず、同じ要素への 2 回目の `mount` と `destroy` で覚えた開閉を捨てる（制約「文書のキーで状態を保つ」の状態は、同じ `opts.documentKey` の `mount` で戻す）。
 
       map の図のグループ・ブロックの開閉は、この記録ではなく制約「map の状態の保存」のとおりに描く'
   - item: 印刷で記法を開く
@@ -12667,7 +12786,7 @@ constraints:
 
       Shift を押しながらの開閉（制約「入れ子をまとめて開閉」と同じ受け方）は、範囲の中の畳める行も同じ状態にする。
 
-      畳んだ状態は再読み込みでは覚えず `data-folded` のとおりに戻し、`update` では制約「再描画で部品の開閉を保つ」のとおりに描く。
+      畳んだ状態は、`opts.documentKey` を省いたときは再読み込みで覚えず `data-folded` のとおりに戻し（指定したときは制約「文書のキーで状態を保つ」）、`update` では制約「再描画で部品の開閉を保つ」のとおりに描く。
 
       開閉のボタンは、ポインターがその行に乗ったとき、ポインターが開閉のボタンの列（行番号の右の、開閉のボタンを配置する幅。行番号を持たないときは行の頭の同じ幅）のどこかに乗ったとき（そのコードブロックの全てのボタン）、フォーカスしたとき、畳んだ行のときに出し、ほかは透明にして押せる場所は残す。
 
@@ -13563,6 +13682,27 @@ constraints:
 
       読者が動画のリサイズハンドルで変えた大きさ（制約「動画の大きさのリサイズハンドル」）は、高さの上限より優先する。音声・表のセルの中・ギャラリーの画像・属性 `modal`・`thumbnail` の動画と、印刷には適用しない
     notes: '既定の 80% は #855 の決定事項（利用者の指定）。`dvh` はスマホのアドレスバーの出入りでもその時の画面の高さに合わせるため'
+  - item: 文書のキーで状態を保つ
+    constraint: |-
+      `opts.documentKey` が空でない文字列のとき、読者が変えた次の状態を、ページの `location.pathname` と `opts.documentKey` で分けた sessionStorage のキーに、変えるたびに記載する。
+
+      - セクションの開閉（制約「セクションと行の詳細の開閉」の読者が開閉したセクション）
+      - details の範囲（`collapse` で折りたたみに入れたタブ・ステップを含む）の開閉
+      - `group` の無いタブの選んだタブ名
+      - コードの折りたたみの行の開閉
+      - ファイルツリーのフォルダの開閉
+      - 表の並べ替え（並べた列と向き）と絞り込み（列ごとの選んだ値・キーワード・日付の範囲）
+
+      部品は、部品の種類と、文書の中で同じ種類の部品の何番目かで対応を取る。部品の中の要素は、制約「再描画で部品の開閉を保つ」と同じ鍵（セクションは `mdmark-section-body` の `id`、ファイルツリーはフォルダのパス、コードの折りたたみは行番号）で、表の絞り込みは列の見出しの文字で対応を取る。
+
+      同じ `opts.documentKey` で `mount` したとき（同じ要素への 2 回目の `mount`・`destroy` の後の `mount`・再読み込みの後の `mount`）は、記載した状態で描く。開閉のマーカー・タブのマーカー・表の列が記載したときと変わった部品と、見つからない要素は、マーカーのとおりに描く（例外を出さない）。
+
+      行の詳細・絞り込みのドロワー・表のメニュー・テーブル設定のパネル・ツールチップ・折りたたみの注意書き・フロントマターの折りたたみ・階層の表の行・列の表示と並び順・列の幅と、印刷の前後の開閉は記載しない。
+
+      `opts.documentKey` を省いたときと、空の文字列・文字列でない値のときは、記載も読み込みもせず、`mount` をまたいで状態を保たない。
+
+      sessionStorage を読み書きできないときは `console.warn` に出し、状態を保たずに描く（例外を外へ出さない）。キーと値の構造はモジュール構成で決める
+    notes: 保つ範囲は確認ログ『#843 で描き直したときに戻す状態の範囲』（推奨案 A）
 test_file: tests/integration/lib/mount.browser.test.ts
 tags:
   - name: action:描画
