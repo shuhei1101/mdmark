@@ -26195,9 +26195,9 @@ const documentKeyParts = (el: HTMLElement) => {
       "button.mdmark-code-fold",
     );
   const tab = (name: string): HTMLElement => {
-    const found = [
-      ...el.querySelectorAll<HTMLElement>('[role="tab"]'),
-    ].find((item) => item.textContent?.trim() === name);
+    const found = [...el.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (item) => item.textContent?.trim() === name,
+    );
     if (!found) {
       throw new Error(`タブが無い: ${name}`);
     }
@@ -26263,11 +26263,7 @@ test("test_normal_when_document_key_restores_states", async () => {
   find<HTMLButtonElement>(parts.head("名前"), "button.mdmark-sort").click();
   find<HTMLButtonElement>(parts.head("状態"), "button.mdmark-filter").click();
   const drawer = find<HTMLElement>(el, ".mdmark-filter-drawer:not([hidden])");
-  [
-    ...drawer.querySelectorAll<HTMLInputElement>(
-      ".mdmark-filter-options input",
-    ),
-  ]
+  [...drawer.querySelectorAll<HTMLInputElement>(".mdmark-filter-options input")]
     .find((input) => input.value === "完了")
     ?.click();
   parts.rowToggle().click();
