@@ -60,6 +60,8 @@ export type TableFilter = {
   kind: FilterKind;
   /** 値の配列の列の、描いた直後の絞り込みの方法 */
   match?: "any" | "all";
+  /** `select` の候補の並び */
+  options?: readonly string[];
 };
 
 /** 開いている行の追加の入力行 */
@@ -234,6 +236,8 @@ export type TableOptions = {
   addInput?: TableAddInput;
   /** 本文のセルが値の配列の列の位置 */
   arrayColumns?: number[];
+  /** 行ごとの、値の配列の列の位置をキーにした行の値の配列 */
+  arrayValues?: Array<Record<number, readonly string[]>>;
 };
 
 /** 元の CSV の右上に重ねる「表で表示」のボタンの HTML を返却する（元の CSV を出していなければ `hidden` を付ける） */
@@ -1274,7 +1278,7 @@ function renderTableBody(options: TableOptions, id: string): string {
     : `<tr>${columns.map(headCell).join("")}</tr>`;
   const order = sortedIndexes(options);
   const shownOrder = order.filter((rowIndex) =>
-    rowMatches(context, rows[rowIndex] ?? []),
+    rowMatches(context, rows[rowIndex] ?? [], rowIndex),
   );
   const shownRows = shownOrder.map((rowIndex) => rows[rowIndex] ?? []);
   const spanOf = mergeSpanOf(context, shownOrder);
@@ -1539,13 +1543,16 @@ function headToolsOptions(
     sortable: !(options.noSort ?? []).includes(index),
     filter: filter && {
       kind: filter.kind,
-      values: [
-        ...new Set(
-          rows.flatMap((row) =>
-            cellFilterValues(context, row[index] ?? "", index),
+      values: orderFilterCandidates({
+        values: [
+          ...new Set(
+            rows.flatMap((row, rowIndex) =>
+              cellFilterValues(context, { row, rowIndex, column: index }),
+            ),
           ),
-        ),
-      ],
+        ],
+        options: filter.options,
+      }),
       match: (options.arrayColumns ?? []).includes(index)
         ? (filter.match ?? "any")
         : undefined,
@@ -1604,14 +1611,45 @@ function headWidthStyle(context: BodyContext, index: number): string {
   return declarations.length === 0 ? "" : ` style="${declarations.join(";")}"`;
 }
 
-/** セルの絞り込みの値（値の配列の列はチップごとの文字、ほかはセルの文字 1 つ） */
+/** 行の値の配列の列のセルの値（`arrayValues` に無ければ `undefined`） */
+function arrayValuesOf(
+  options: TableOptions,
+  place: { rowIndex: number; column: number },
+): readonly string[] | undefined {
+  return options.arrayValues?.[place.rowIndex]?.[place.column];
+}
+
+/** 候補を `options` にある値をその順で先に、無い値を列の並べ替えと同じ昇順で後ろに並べる（`options` に無ければそのまま） */
+export function orderFilterCandidates(input: {
+  values: string[];
+  options?: readonly string[] | undefined;
+}): string[] {
+  const { values, options } = input;
+  if (!options) {
+    return [...values];
+  }
+  const present = new Set(values);
+  const listed = options.filter((value) => present.has(value));
+  const known = new Set(options);
+  const rest = values
+    .filter((value) => !known.has(value))
+    .sort((a, b) => compareCells(a, b));
+  return [...new Set(listed), ...rest];
+}
+
+/** セルの絞り込みの値（値の配列の列は `arrayValues` かチップごとの文字、ほかはセルの文字 1 つ） */
 function cellFilterValues(
   context: BodyContext,
-  html: string,
-  column: number,
+  cell: { row: string[]; rowIndex: number; column: number },
 ): string[] {
+  const { row, rowIndex, column } = cell;
+  const html = row[column] ?? "";
   if (!(context.options.arrayColumns ?? []).includes(column)) {
     return [plainText(html)];
+  }
+  const values = arrayValuesOf(context.options, { rowIndex, column });
+  if (values) {
+    return [...values];
   }
   return [
     ...html.matchAll(/<span class="mdmark-cell-chip">([\s\S]*?)<\/span>/g),
@@ -1619,7 +1657,11 @@ function cellFilterValues(
 }
 
 /** 本文の行が絞り込みに合うか */
-function rowMatches(context: BodyContext, row: string[]): boolean {
+function rowMatches(
+  context: BodyContext,
+  row: string[],
+  rowIndex: number,
+): boolean {
   return context.values.every((value) => {
     const filter = context.filters.find((c) => c.column === value.column);
     if (!filter) {
@@ -1627,7 +1669,7 @@ function rowMatches(context: BodyContext, row: string[]): boolean {
     }
     if ((context.options.arrayColumns ?? []).includes(value.column)) {
       return matchesArrayFilter(
-        cellFilterValues(context, row[value.column] ?? "", value.column),
+        cellFilterValues(context, { row, rowIndex, column: value.column }),
         value,
       );
     }
@@ -1705,7 +1747,7 @@ function renderBodyRow(
       renderBodyCell(context, { text, index, link, spans, rowIndex }),
     )
     .join("");
-  const hidden = rowMatches(context, row) ? "" : " hidden";
+  const hidden = rowMatches(context, row, rowIndex) ? "" : " hidden";
   return `<tr${rowAttributes(context, { rowIndex, link })}${hidden}>${cells}</tr>`;
 }
 
@@ -1765,7 +1807,26 @@ function renderBodyCell(
   ]);
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";
-  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute} data-label="${escapeHtml(context.labels[index] ?? "")}"${hiddenAttribute(context, index)}${mergedHidden}>${content}</${tag}>`;
+  const values = arrayValuesAttribute(context.options, {
+    rowIndex: cell.rowIndex,
+    column: index,
+  });
+  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml(context.labels[index] ?? "")}"${hiddenAttribute(context, index)}${mergedHidden}>${content}</${tag}>`;
+}
+
+/** 値の配列の列のセルの `data-values` の属性を返却する（`arrayValues` に無ければ空） */
+function arrayValuesAttribute(
+  options: TableOptions,
+  place: { rowIndex: number | undefined; column: number },
+): string {
+  if (place.rowIndex === undefined) {
+    return "";
+  }
+  const values = arrayValuesOf(options, {
+    rowIndex: place.rowIndex,
+    column: place.column,
+  });
+  return values ? ` data-values="${escapeHtml(JSON.stringify(values))}"` : "";
 }
 
 /** 本文のセルの中身（真偽値の列は ✓、先頭のセルは行へのリンク）と値の属性を返却する */
@@ -2284,6 +2345,16 @@ function listAttribute(name: string, values: Array<string | number>): string {
   return values.length ? ` data-${name}="${values.join(" ")}"` : "";
 }
 
+/** 候補の並びを持つ絞り込みの列の位置をキーにした `data-filter-options` の属性を返却する（無ければ空） */
+function filterOptionsAttribute(filters: TableFilter[]): string {
+  const entries = filters.flatMap((filter) =>
+    filter.options ? [[String(filter.column), filter.options] as const] : [],
+  );
+  return entries.length
+    ? ` data-filter-options="${escapeHtml(JSON.stringify(Object.fromEntries(entries)))}"`
+    : "";
+}
+
 /** 機能に付く属性（絞り込み・隠す列・集計・ピン止め・留めない列）を返却する */
 function featureAttributes(options: TableOptions): string {
   const has = (feature: string): boolean => options.features.includes(feature);
@@ -2301,7 +2372,7 @@ function featureAttributes(options: TableOptions): string {
         ? `${filter.column}:${filter.kind}`
         : `${filter.column}:${filter.kind}:${filter.match}`,
     ),
-  )}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide)}${listAttribute(
+  )}${filterOptionsAttribute(filters)}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide)}${listAttribute(
     "total",
     totalsOf(options).map((total) => `${total.column}:${total.calc}`),
   )}${pin}${unpin}`;
@@ -2405,7 +2476,11 @@ export function renderPlainTable(options: TableOptions): string {
           ];
           const classAttribute =
             classes.length > 0 ? ` class="${classes.join(" ")}"` : "";
-          return `<td${classAttribute} data-label="${escapeHtml(labels[index] ?? "")}">${cell}</td>`;
+          const values = arrayValuesAttribute(options, {
+            rowIndex,
+            column: index,
+          });
+          return `<td${classAttribute}${values} data-label="${escapeHtml(labels[index] ?? "")}">${cell}</td>`;
         })
         .join("");
       return `<tr${rowKeyAttributes(options, rowIndex)}>${cells}</tr>`;

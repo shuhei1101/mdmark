@@ -33,6 +33,7 @@ import {
   type CopyState,
   matchesArrayFilter,
   narrowHiddenEyeLabel,
+  orderFilterCandidates,
   PIN_UNPINNED_SUFFIX,
   renderCopyPanel,
   renderNarrowHiddenNote,
@@ -97,6 +98,45 @@ function readFilterMatches(
     }
   }
   return matches;
+}
+
+/** `data-filter-options`（列の位置をキーにした候補の並びの JSON）を読み込む */
+function readFilterOptions(value: string | undefined): Map<number, string[]> {
+  const options = new Map<number, string[]>();
+  if (!value) {
+    return options;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return options;
+  }
+  if (typeof parsed !== "object" || parsed === null) {
+    return options;
+  }
+  for (const [column, list] of Object.entries(parsed)) {
+    if (Array.isArray(list)) {
+      options.set(Number(column), list.map(String));
+    }
+  }
+  return options;
+}
+
+/** 値の配列のセルの値（`data-values` があればその値、無ければチップの文字） */
+function arrayCellValues(cell: HTMLElement | undefined): string[] {
+  const raw = cell?.dataset.values;
+  if (raw !== undefined) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map(String);
+      }
+    } catch {
+      // 読めない属性はチップの文字で照合する
+    }
+  }
+  return chipTexts(cell);
 }
 
 /** セルのチップの文字（値の配列のセル） */
@@ -565,6 +605,7 @@ function readTableSpec(wrapper: HTMLElement): {
   features: string[];
   filterKinds: ReturnType<typeof readFilterKinds>;
   filterMatches: ReturnType<typeof readFilterMatches>;
+  filterOptions: ReturnType<typeof readFilterOptions>;
   arrayColumns: Set<number>;
   noSort: Set<number>;
   mergeColumns: number[];
@@ -578,6 +619,7 @@ function readTableSpec(wrapper: HTMLElement): {
     features,
     filterKinds: readFilterKinds(dataset.filter),
     filterMatches: readFilterMatches(dataset.filter),
+    filterOptions: readFilterOptions(dataset.filterOptions),
     arrayColumns: new Set(readColumnList(dataset.arrayColumns)),
     // 並べ替えを付けない列（長文の列と `columns.{列名}.sort` の `false`）
     noSort: new Set(readColumnList(dataset.noSort)),
@@ -834,6 +876,7 @@ function attachTable(
     features,
     filterKinds,
     filterMatches,
+    filterOptions,
     arrayColumns,
     noSort,
     mergeColumns,
@@ -944,15 +987,19 @@ function attachTable(
       noSort,
     },
     pinMode,
-    valuesOf: (column) => [
-      ...new Set(
-        originalRows.flatMap((row) =>
-          arrayColumns.has(column)
-            ? chipTexts(cellAt(row, column))
-            : [cellText(row, column)],
-        ),
-      ),
-    ],
+    valuesOf: (column) =>
+      orderFilterCandidates({
+        values: [
+          ...new Set(
+            originalRows.flatMap((row) =>
+              arrayColumns.has(column)
+                ? arrayCellValues(cellAt(row, column))
+                : [cellText(row, column)],
+            ),
+          ),
+        ],
+        options: filterOptions.get(column),
+      }),
   });
   // 絞り込み・並べ替えで列の幅が変わらないよう、描いたときの幅を最小の幅にする（本文の幅に広げる前の幅で測る）
   fixMinWidths(table, headCells);
@@ -1126,7 +1173,7 @@ function attachTable(
   ): boolean =>
     values.every(({ value, kind }) =>
       arrayColumns.has(value.column)
-        ? matchesArrayFilter(chipTexts(cellAt(row, value.column)), value)
+        ? matchesArrayFilter(arrayCellValues(cellAt(row, value.column)), value)
         : matchesFilter(cellText(row, value.column), kind, value),
     );
   /** 階層の表に絞り込みを当て、表示している行の数を返却する。キーの列の文字の絞り込みは、末尾の名前で照合して祖先の行を残す */
