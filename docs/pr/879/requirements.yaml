@@ -30,20 +30,28 @@ docs:
     updated_at: '2026-12-03T23:22:56.624292+00:00'
   - page: docs/module/MOD-472-228.ts.yaml
     new: false
-    change: 値の配列の列の選択肢と照合を、指定された行の値で作る処理と、選択肢の並びを追加する
-    status: todo
+    change: 値の配列の列の候補と照合を `td` の `data-values` で作る処理と、`data-filter-options` の並びで候補を並べる処理・単体テストを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
   - page: docs/module/MOD-793-1.ts.yaml
     new: false
-    change: '`filter.options` の検査と、表の部品の引数への変換を追加する'
-    status: todo
+    change: '`filter.options` の検査と、`filters[].options`・`arrayValues` への変換・単体テストを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
   - page: docs/module/MOD-793-3.ts.yaml
     new: false
-    change: 行の値と選択肢の並びを表の操作へ指定する処理を追加する
-    status: todo
+    change: 変更なし（`applyCellRenderers` はセルの中身だけを差し替え、`td` の `data-values` を残すため、行の値は `toTableOptions` の `arrayValues` で表の操作へ渡る）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
   - page: docs/module/MOD-472-315.ts.yaml
     new: false
-    change: '`filters[].options` と `arrayValues` を表の HTML（囲みの属性とセルの `data-values`）へ写す処理を追加する'
-    status: todo
+    change: '`filters[].options` を囲みの `data-filter-options`、`arrayValues` をセルの `data-values` へ付ける処理と、候補を並べる `orderFilterCandidates`・単体テストを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 列の定義の表に `columns[].filter.options` を追加し、`render` のある値の配列の列も行の値で絞り込むことを記載する
