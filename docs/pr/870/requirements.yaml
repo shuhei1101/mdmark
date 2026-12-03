@@ -108,8 +108,8 @@ docs:
     updated_at: '2026-12-03T16:30:21.501267+00:00'
 scope_out:
   - item: '原因が MindStella・ゲートウェイ側だった場合の #845・#844 の修正'
-    reason: mdmark の外の不具合で、子 Issue の終了の条件のとおり mindstella（ゲートウェイなら shuhdev-gateway）に再起票する
-    plan: to_file
+    reason: mdmark の外の不具合で、子 Issue の終了の条件のとおり mindstella（ゲートウェイなら shuhdev-gateway）に再起票する。原因は mdmark の中にあり（本文の幅が付く前に動画の幅を戻す処理と、再生バーに重なるリサイズハンドル）、55b33059 で修正したため、起票しない
+    plan: none
   - item: 読者が変えた状態をタブやブラウザをまたいで保つ（localStorage・利用側の保存先）
     reason: 要望は同じブラウザのタブの中に限る。group のあるタブの localStorage は今のまま変えない
     plan: none
