@@ -135,6 +135,76 @@ test("test_fit_tall", async () => {
   expect(sizes.scroll).toBeGreaterThan(sizes.client);
 });
 
+/** 図の枠を包む `mdmark-map` の要素と図の枠の上端・下端、表示する枠と図の中身の矩形、リサイズハンドルが見えるか */
+function fillLayout(page: Page) {
+  return page.locator("mdmark-map[data-fill]").evaluate((host) => {
+    const figure = host.querySelector<HTMLElement>("figure.mdmark-diagram");
+    const viewport = host.querySelector<HTMLElement>(
+      ".mdmark-diagram-viewport",
+    );
+    const stage = host.querySelector<HTMLElement>(".mdmark-diagram-stage");
+    const handle = host.querySelector<HTMLElement>(".mdmark-diagram-resize");
+    if (!figure || !viewport || !stage) {
+      throw new Error("図の枠が無い");
+    }
+    const hostRect = host.getBoundingClientRect();
+    const figureRect = figure.getBoundingClientRect();
+    const viewportRect = viewport.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+    return {
+      topGap: Math.abs(figureRect.top - hostRect.top),
+      bottomGap: Math.abs(figureRect.bottom - hostRect.bottom),
+      fits:
+        stageRect.top >= viewportRect.top - 1 &&
+        stageRect.bottom <= viewportRect.bottom + 1 &&
+        stageRect.left >= viewportRect.left - 1 &&
+        stageRect.right <= viewportRect.right + 1,
+      client: viewport.clientHeight,
+      scroll: viewport.scrollHeight,
+      fallback: figure.hasAttribute("data-fill-fallback"),
+      handleVisible:
+        handle !== null && !handle.hidden && handle.getClientRects().length > 0,
+    };
+  });
+}
+
+// 置き場所の高さいっぱいに広げた図の枠は、上端と下端が置き場所にそろい、縦に長い図の全体が表示する枠に収まり、リサイズハンドルが無い（Fill）
+test("test_fill", async () => {
+  // 準備・実行
+  const page = await openFrame("fill", true);
+  // 検証
+  const layout = await fillLayout(page);
+  expect(layout.topGap).toBeLessThanOrEqual(1);
+  expect(layout.bottomGap).toBeLessThanOrEqual(1);
+  expect(layout.fits).toBe(true);
+  expect(layout.client).toBeGreaterThan(160);
+  expect(layout.fallback).toBe(false);
+  expect(layout.handleVisible).toBe(false);
+  await expect(viewportState(page)).resolves.toEqual({
+    atFit: true,
+    overflowY: "hidden",
+  });
+  await expect(page.locator('[data-tool="fit"]').textContent()).resolves.toBe(
+    "100%",
+  );
+});
+
+// 高さの無い置き場所で fill を指定した図の枠は、表示する枠の高さと倍率が FitTall と同じで、リサイズハンドルが無い（FillNoHeight）
+test("test_fill_no_height", async () => {
+  // 準備・実行
+  const page = await openFrame("fill-no-height", true);
+  // 検証
+  const layout = await fillLayout(page);
+  expect(layout.fallback).toBe(true);
+  expect(layout.client).toBe(160);
+  expect(layout.scroll).toBeGreaterThan(layout.client);
+  expect(layout.handleVisible).toBe(false);
+  await expect(viewportState(page)).resolves.toEqual({
+    atFit: false,
+    overflowY: "auto",
+  });
+});
+
 // 1 段拡大してパネルを開いた状態は、縮小・倍率・拡大・全画面・開閉のボタンを 1 行に並べ、縦にもスクロールできる（Zoomed）
 test("test_zoomed", async () => {
   // 準備・実行

@@ -728,3 +728,156 @@ test("test_attach_diagrams_when_wheel_zoom", async () => {
   expect(secondEvent.defaultPrevented).toBe(false);
   expect(percent(second)).toBe(100);
 });
+
+/** `tag` の要素（`data-fill` を付ける）の中に、幅 600・高さ 1200 の mermaid の図を描いた描く先の要素を入れる */
+function createFillHost(
+  tag: string,
+  size: { width: number; height?: number },
+): { host: HTMLElement; root: HTMLElement } {
+  const root = createTallDiagramRoot();
+  root.style.removeProperty("width");
+  const host = document.createElement(tag);
+  host.dataset.fill = "";
+  host.style.width = `${size.width}px`;
+  if (size.height !== undefined) {
+    host.style.height = `${size.height}px`;
+  }
+  document.body.append(host);
+  host.append(root);
+  detachers.push(() => host.remove());
+  return { host, root };
+}
+
+/** 図の枠 */
+function figureOf(root: ParentNode): HTMLElement {
+  const found = root.querySelector<HTMLElement>("figure.mdmark-diagram");
+  if (!found) {
+    throw new Error("図の枠が無い");
+  }
+  return found;
+}
+
+/** 図の中身に掛けた倍率（`transform` の `scale()` の値） */
+function stageScale(root: ParentNode): number {
+  const transform =
+    root.querySelector<HTMLElement>(".mdmark-diagram-stage")?.style.transform ??
+    "";
+  return Number.parseFloat(/scale\(([^)]+)\)/.exec(transform)?.[1] ?? "NaN");
+}
+
+/** 図の枠の下端と要素の下端の差 */
+function bottomGap(figure: HTMLElement, host: HTMLElement): number {
+  return Math.abs(
+    figure.getBoundingClientRect().bottom - host.getBoundingClientRect().bottom,
+  );
+}
+
+// data-fill を持つ mdmark-map の要素の中の図を高さいっぱいに描き、高さの変化で全体が収まる倍率を求め直す（正常系）
+test("test_attach_diagrams_when_fill", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { host, root } = createFillHost("mdmark-map", {
+    width: 800,
+    height: 600,
+  });
+  // 実行
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  // 検証
+  const figure = figureOf(root);
+  const viewport = viewportOf(root);
+  expect(figure.hasAttribute("data-fill")).toBe(true);
+  expect(figure.hasAttribute("data-fill-fallback")).toBe(false);
+  expect(bottomGap(figure, host)).toBeLessThanOrEqual(1);
+  expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
+  expect(zoomText(root)).toBe("100%");
+  expect(handleOf(root).hidden).toBe(true);
+  const scaleAt600 = stageScale(root);
+  // 実行: 要素の高さを 400px にする
+  host.style.height = "400px";
+  // 検証: 倍率が小さくなり、表示は 100% のまま
+  await vi.waitFor(() => expect(stageScale(root)).toBeLessThan(scaleAt600));
+  expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
+  expect(zoomText(root)).toBe("100%");
+  expect(bottomGap(figure, host)).toBeLessThanOrEqual(1);
+  // 実行: 拡大してから要素の高さを 500px にする
+  button(root, "拡大").click();
+  expect(zoomText(root)).toBe("125%");
+  host.style.height = "500px";
+  // 検証: 拡大した倍率を保つ
+  await vi.waitFor(() =>
+    expect(bottomGap(figure, host)).toBeLessThanOrEqual(1),
+  );
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  expect(zoomText(root)).toBe("125%");
+});
+
+// 高さの無い data-fill を持つ mdmark-map の要素では fill の無い図と同じ高さと倍率で描く（正常系）
+test("test_attach_diagrams_when_fill_without_height", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { host, root } = createFillHost("mdmark-map", { width: 600 });
+  // 実行
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  // 検証
+  const figure = figureOf(root);
+  expect(figure.hasAttribute("data-fill-fallback")).toBe(true);
+  expect(viewportOf(root).clientHeight).toBe(576);
+  expect(handleOf(root).hidden).toBe(true);
+  // 実行: 要素の高さを 400px にする
+  host.style.height = "400px";
+  // 検証
+  await vi.waitFor(() =>
+    expect(figure.hasAttribute("data-fill-fallback")).toBe(false),
+  );
+  expect(bottomGap(figure, host)).toBeLessThanOrEqual(1);
+});
+
+// 要素に高さが無い図は、拡大した後に要素の幅が変わっても表示する枠の高さを保つ（正常系）
+test("test_attach_diagrams_when_fill_without_height_after_zoom", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { host, root } = createFillHost("mdmark-map", { width: 600 });
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  const figure = figureOf(root);
+  const viewport = viewportOf(root);
+  button(root, "拡大").click();
+  const height = viewport.style.height;
+  // 実行: 要素の幅を 500px にする
+  host.style.width = "500px";
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  // 検証
+  expect(figure.hasAttribute("data-fill-fallback")).toBe(true);
+  expect(height).not.toBe("");
+  expect(viewport.style.height).toBe(height);
+});
+
+// mdmark-map の外の祖先の data-fill では今の描き方にする（正常系）
+test("test_attach_diagrams_when_fill_outside_element", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { root } = createFillHost("div", { width: 600, height: 600 });
+  // 実行
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  // 検証
+  const figure = figureOf(root);
+  expect(figure.hasAttribute("data-fill")).toBe(false);
+  expect(figure.hasAttribute("data-fill-fallback")).toBe(false);
+  expect(handleOf(root).hidden).toBe(false);
+  expect(viewportOf(root).clientHeight).toBe(576);
+});
+
+// data-fit-min を持つ図も、高さいっぱいに描く間は下限を使用せず全体を収める（正常系）
+test("test_attach_diagrams_when_fill_with_fit_min", async () => {
+  // 準備
+  const { attachDiagrams } = await loadDiagrams();
+  const { root } = createFillHost("mdmark-map", { width: 800, height: 600 });
+  figureOf(root).dataset.fitMin = "1";
+  // 実行
+  detachers.push(attachDiagrams({ root, placement: "top" }));
+  // 検証
+  const viewport = viewportOf(root);
+  expect(stageScale(root)).toBeLessThan(1);
+  expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
+  expect(zoomText(root)).toBe("100%");
+});

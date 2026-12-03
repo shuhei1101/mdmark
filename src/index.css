@@ -1734,6 +1734,28 @@
     display: block;
   }
 
+  /* 高さいっぱいの map の図のカスタム要素（options.fill）: 要素から図の枠までを縦の flex にする */
+  mdmark-map[data-fill] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  mdmark-map[data-fill] > .mdmark {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-block: 0;
+
+    > .mdmark-map {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+      margin-block: 0;
+    }
+  }
+
   .mdmark {
     /* 文書の中の小さな操作ボタン（絞り込み・ピン止め・行の詳細の開閉・見出しのアンカー）: 高さを統一し、地を透明にする */
     :is(.mdmark-filter, .mdmark-pin, .mdmark-row-toggle, .mdmark-anchor) {
@@ -5479,6 +5501,30 @@
 
     /* 表示枠: 縦横にスクロールでき、指の移動はブラウザのスクロールに任せる。全体が収まる倍率以下（data-at-fit）の間は縦にスクロールさせず、
        図の上の縦の指の動きを文書のスクロールにする。ホイールは文書のスクロール（拡大中は zoom.interact.ts が祖先へ回す）。余白はつかんで動かす構造、文字は選べない */
+    /* 高さいっぱいの図（map の図のカスタム要素の options.fill）: 表示する枠にタイトルと凡例を除いた残りの高さを全て使用させる。
+       contain: size で図の大きさを要素の高さに加算させず、要素に高さが無いと表示する枠の高さが 0 になる（diagram.interact.ts が data-fill-fallback を付けて fill の無い図と同じ高さに戻す） */
+    .mdmark-diagram[data-fill]:not([data-fill-fallback]) {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+      margin-block: 0;
+
+      > .mdmark-diagram-box {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .mdmark-diagram-viewport {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        contain: size;
+      }
+    }
+
     .mdmark-diagram-viewport {
       position: relative;
       overflow-x: auto;

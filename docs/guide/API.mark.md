@@ -1033,7 +1033,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-param-graph>` | `definition` | `object` | ✓ | `param` のマーカーの範囲に記載する JSON と同じ定義 |
 | `<mdmark-map>` | `source` | `string` | ✓ | Mermaid。map の範囲で描ける種類 |
 | `<mdmark-map>` | `data` | `object` |  | 補足。map の範囲の `map-data` と同じキー |
-| `<mdmark-map>` | `options` | `{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; unsupported?: "notice" \| "mermaid" }` |  | map の設定。`before` は差分を出す変更前の Mermaid、`raw` は Raw の切り替えのボタン、`wheelZoom` はホイールでの拡大・縮小、`unsupported` は map が描かない種類の図の表示 |
+| `<mdmark-map>` | `options` | `{ title?: string; focus?: string; before?: string; raw?: boolean; wheelZoom?: boolean; unsupported?: "notice" \| "mermaid"; fill?: boolean }` |  | map の設定。`before` は差分を出す変更前の Mermaid、`raw` は Raw の切り替えのボタン、`wheelZoom` はホイールでの拡大・縮小、`unsupported` は map が描かない種類の図の表示、`fill` は要素の高さいっぱいの表示 |
 
 <!-- /table -->
 
@@ -1212,7 +1212,7 @@ mdmark.mount(document.querySelector("#doc"), { markdown });
 | `--mdmark-color-avoided-underline` | `var(--mdmark-color-notice-border)` | やめた言い方の単語の、波線の下線の色 |
 | `--mdmark-tooltip-max-width` | `22rem` | ツールチップの幅の上限。画面の幅から `2rem` を参照した幅を超えない |
 | `--mdmark-tooltip-max-height` | `18rem` | ツールチップの高さの上限。画面の高さの 60% を超えない。超える分はツールチップの中でスクロールする |
-| `--mdmark-diagram-max-height` | `36rem` | 文書の中の図の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、図の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときはこの値で止めず、図の高さ × 今の倍率まで広げられる |
+| `--mdmark-diagram-max-height` | `36rem` | 文書の中の図の表示する枠の最初の高さの上限。開いたときと全体が収まる倍率に戻したときは、図の高さ × 全体が収まる倍率とこの値の小さいほうにする（全体が収まる倍率は枠の幅で決める）。利用側が高さを変えたときはこの値で止めず、図の高さ × 今の倍率まで広げられる。`<mdmark-map>` の `options.fill` が `true` のときもこの値で止めず、表示する枠は要素の残りの高さを全て使用する |
 | `--mdmark-diagram-box-shadow` | `inset 0 0 0 1px var(--mdmark-color-border)` | 図の表示するノード（右上に重ねたボタンのパネルと表示する枠をまとめたノード）の線（`box-shadow` の値）。枠を持つ面に文書を描く利用側は、面で `none` を指定して線を削除する。操作できる部品の中の図は線を描かず、全画面のモーダルの中の図はこの値を受け継がず既定の線で描く |
 | `--mdmark-map-packet-1`〜`--mdmark-map-packet-5` | 設定の `map.packets.palette` の色合いの 5 色（既定 `accent` はアクセントの青・緑・橙・紫・赤の文字の色） | 色を指定したノードの無い map の図で、線ごとに順に使うデータの印の色。明るい配色と暗い配色で値が変わる |
 | `--mdmark-map-packet-gray` | `var(--mdmark-color-accent-gray-text)` | 色を指定したノードがある map の図で、色の指定の無いノードから出る線のデータの印の色 |

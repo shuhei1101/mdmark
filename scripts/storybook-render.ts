@@ -523,7 +523,7 @@ function fitted(html: string, args: PartArgs): string {
   return typeof args.zoom === "number" ? html : html + DIAGRAM_FIT_MARKER;
 }
 
-/** 種類 `mermaid` の図の枠のストーリー。`svg` は見本の名前、`maxHeight` は表示する枠の高さの上限（`--mdmark-diagram-max-height`）を縮め、縦に長い図を枠で切る */
+/** 種類 `mermaid` の図の枠のストーリー。`svg` は見本の名前、`maxHeight` は表示する枠の高さの上限（`--mdmark-diagram-max-height`）を縮め、縦に長い図を枠で切る。`fill` は `data-fill` を持つ `mdmark-map` の要素（高さは `fillHeight`）で包む */
 function mermaidFrameStory(args: PartArgs): string {
   const frame = fitted(
     renderMermaidStory({
@@ -532,9 +532,22 @@ function mermaidFrameStory(args: PartArgs): string {
     }) ?? "",
     args,
   );
+  const placed =
+    args.fill === true
+      ? fillHost(`<div class="mdmark">${frame}</div>`, args)
+      : frame;
   return typeof args.maxHeight === "number"
-    ? `<div style="--mdmark-diagram-max-height: ${args.maxHeight}px">${frame}</div>`
-    : frame;
+    ? `<div style="--mdmark-diagram-max-height: ${args.maxHeight}px">${placed}</div>`
+    : placed;
+}
+
+/** `data-fill` を持つ `mdmark-map` の要素（カスタム要素は登録しない）で包む。`fillHeight` が数なら要素の高さにする */
+function fillHost(html: string, args: PartArgs): string {
+  const height =
+    typeof args.fillHeight === "number"
+      ? ` style="height: ${args.fillHeight}px"`
+      : "";
+  return `<mdmark-map data-fill${height}>${html}</mdmark-map>`;
 }
 
 /** 図の部品のストーリーの引数: 見本・状態 */

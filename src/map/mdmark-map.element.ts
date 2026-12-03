@@ -24,6 +24,8 @@ export type MdmarkMapOptions = {
   raw?: boolean;
   /** 図の上のホイールで拡大・縮小するか */
   wheelZoom?: boolean;
+  /** 図の枠を要素の高さいっぱいに広げるか */
+  fill?: boolean;
   /** map が描かない種類の図の表示（`notice` は描ける図の種類の通知、`mermaid` は mermaid のコードブロックと同じ図） */
   unsupported?: "notice" | "mermaid";
 };
@@ -41,6 +43,7 @@ const OPTION_KEYS: readonly string[] = [
   "before",
   "raw",
   "wheelZoom",
+  "fill",
   "unsupported",
 ];
 
@@ -137,7 +140,7 @@ const optionValueIssue = (
       reason: "は変更前の Mermaid の文字列で指定してください。",
     };
   }
-  const flag = (["raw", "wheelZoom"] as const).find(
+  const flag = (["raw", "wheelZoom", "fill"] as const).find(
     (key) => options[key] !== undefined && typeof options[key] !== "boolean",
   );
   if (flag) {
@@ -234,6 +237,7 @@ export class MdmarkMapElement extends BaseElement {
     }
     this.#renders += 1;
     const renderId = this.#renders;
+    this.#markFill(this.#source);
     if (this.#drawsMermaid(this.#source)) {
       this.#drawMermaid(this.#source, renderId);
       return;
@@ -250,6 +254,15 @@ export class MdmarkMapElement extends BaseElement {
     const root = this.#container(render(markdown));
     this.replaceChildren(root);
     this.#detach = module.attachMap(root, resolveConfig({}), this.#mapHooks());
+  }
+
+  /** 高さいっぱいの図は attachDiagrams が一番近い mdmark-map の要素の `data-fill` で決める（通知ブロックにするときは付けない） */
+  #markFill(source: string): void {
+    this.toggleAttribute(
+      "data-fill",
+      this.#options?.fill === true &&
+        checkSpec(source, this.#options) === undefined,
+    );
   }
 
   /** `unsupported: "mermaid"` で、指定に誤りが無く map が描かない種類の `source` か */

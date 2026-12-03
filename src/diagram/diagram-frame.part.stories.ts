@@ -84,6 +84,31 @@ export const FitTall: Story = {
   args: { kind: "mermaid", svg: "er", title: "データの関係", maxHeight: 160 },
 };
 
+export const Fill: Story = {
+  name: "Fill",
+  parameters: { server: { id: "diagram-frame" } },
+  args: {
+    kind: "mermaid",
+    svg: "er",
+    title: "データの関係",
+    maxHeight: 160,
+    fill: true,
+    fillHeight: 480,
+  },
+};
+
+export const FillNoHeight: Story = {
+  name: "FillNoHeight",
+  parameters: { server: { id: "diagram-frame" } },
+  args: {
+    kind: "mermaid",
+    svg: "er",
+    title: "データの関係",
+    maxHeight: 160,
+    fill: true,
+  },
+};
+
 export const Mermaid: Story = {
   name: "Mermaid",
   parameters: { server: { id: "diagram-frame" } },
