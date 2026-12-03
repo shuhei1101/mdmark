@@ -71,8 +71,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-03T14:02:06.812666+00:00'
   - process: 部品設計
-    status: todo
+    status: done
     note: 動画と音声・表・タブ・details の範囲・セクション・コードブロック・ファイルツリー
+    updated_by: planner
+    updated_at: '2026-12-03T15:37:35.763207+00:00'
   - process: 画面設計
     status: skipped
     reason: 変更はライブラリの部品の中に閉じ、部品設計に記載する。画面設計の画面の UI 項目は増減しない
