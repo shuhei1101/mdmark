@@ -311,3 +311,63 @@ test("test_render_now_when_options_invalid", async () => {
   expect(notices[0]).toContain("<code>options.raw</code>");
   expect(notices[1]).toContain("<code>options.unsupported</code>");
 });
+
+// fill で要素に data-fill を付け、図の枠を高さいっぱいに描く（正常系）
+test(
+  "test_render_now_when_fill",
+  async () => {
+    // 準備
+    await loadElement();
+    const { setPartModuleLoader } = await loadPartModules();
+    setPartModuleLoader(
+      "mermaid",
+      () => import(/* @vite-ignore */ MERMAID_URL),
+    );
+    const cases = [
+      { source: SOURCE, options: { fill: true }, kind: "map" },
+      {
+        source: 'pie\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n',
+        options: { fill: true, unsupported: "mermaid" },
+        kind: "mermaid",
+      },
+    ];
+    for (const { source, options, kind } of cases) {
+      const element = createMap();
+      element.style.height = "600px";
+      // 実行
+      element.source = source;
+      element.options = options;
+      // 検証
+      const figure = await vi.waitFor(
+        () => {
+          const found = element.querySelector<HTMLElement>(
+            `figure.mdmark-diagram[data-diagram="${kind}"]`,
+          );
+          expect(found).not.toBeNull();
+          return found as HTMLElement;
+        },
+        { timeout: MERMAID_WAIT_MS },
+      );
+      expect(element.hasAttribute("data-fill")).toBe(true);
+      await vi.waitFor(() => expect(figure.hasAttribute("data-fill")).toBe(true));
+      expect(figure.hasAttribute("data-fill-fallback")).toBe(false);
+      expect(
+        Math.abs(
+          figure.getBoundingClientRect().bottom -
+            element.getBoundingClientRect().bottom,
+        ),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        figure.querySelector<HTMLElement>(".mdmark-diagram-resize")?.hidden ??
+          true,
+      ).toBe(true);
+      // 実行: fill を省いて描き直す
+      element.options = {};
+      // 検証
+      await vi.waitFor(() =>
+        expect(element.hasAttribute("data-fill")).toBe(false),
+      );
+    }
+  },
+  MERMAID_WAIT_MS * 2 + 5_000,
+);
