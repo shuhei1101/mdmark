@@ -1,0 +1,43 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: map の図のカスタム要素で図を描く流れは変わらないが、図の枠の高さと全体が収まる倍率の決め方の変更が今の描き方を壊しうる
+    depends_on: []
+docs:
+  - page: docs/data/DATA-797-4.yaml
+    new: false
+    change: '`options` のキーに `fill` を追加する'
+    status: todo
+  - page: docs/interface/IF-797-5.ts.yaml
+    new: false
+    change: '`options.fill` と、要素の高さいっぱいの表示する枠・幅と高さで決める全体が収まる倍率・リサイズハンドルを出さない・高さの変化で求め直す正常系と、真偽値でない値の異常系を追加する'
+    status: todo
+  - page: docs/component/CMP-472-39.ts.yaml
+    new: false
+    change: 要素の高さいっぱいに広げる状態（`data-fill`）の表示する枠の高さ・倍率・リサイズハンドルを追加する
+    status: todo
+  - page: docs/module/MOD-797-4.ts.yaml
+    new: false
+    change: '`OPTION_KEYS`・真偽値の検査に `fill` を追加し、`attachMap` と mermaid の図の枠へ渡す処理を記載する'
+    status: todo
+  - page: docs/module/MOD-472-128.ts.yaml
+    new: false
+    change: '`MapHooks` に `fill` を追加し、`decorateFrame` が図の枠に `data-fill` を付けてリサイズハンドルを削除する処理を記載する'
+    status: todo
+  - page: docs/module/MOD-472-183.ts.yaml
+    new: false
+    change: '`data-fill` の図の枠で枠の高さを書き換えず、幅と高さで全体が収まる倍率を決め、表示する枠の大きさの変化で求め直す処理を記載する'
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-map>` の `options` の表に `fill` を追加する'
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: '`<mdmark-map>` の `options` の表に `fill` を追加する'
+    status: todo
+scope_out:
+  - item: 文書の中の map の範囲・mermaid のコードブロック・グラフの図の枠を要素の高さいっぱいに広げる指定
+    reason: 要望は `<mdmark-map>` の `options` に限る
+    plan: none
