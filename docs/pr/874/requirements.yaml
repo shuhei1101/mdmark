@@ -16,7 +16,9 @@ docs:
   - page: docs/data/DATA-797-2.yaml
     new: false
     change: '`<mdmark-comments>` のプロパティ `matchIgnore` のキーを追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T18:33:17.140188+00:00'
   - page: docs/module/MOD-472-161.ts.yaml
     new: false
     change: '`locateComments` の引数に `matchIgnore` を追加し、除外した文字で探して除外する前の位置に戻す処理を記載する'
