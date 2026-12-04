@@ -120,13 +120,16 @@ const attachStoryTables = async (): Promise<void> => {
         placeOpenTablePanels(wrapper);
       };
       place();
-      // 見出しが 1 段の表は、`mount` と同じく列の幅を中身から決める（多段の見出しの表は列ごとの見出しのセルを決められないため決めない）
+      // 見出しが 1 段の表は、`mount` と同じく列の幅を中身から決める（多段の見出しの表は列ごとの見出しのセルを決められないため決めない。ストーリーの引数で列の幅を指定した表は、指定した幅のまま描く）
       const table = wrapper.querySelector("table");
       const scroller = wrapper.querySelector<HTMLElement>(
         ".mdmark-table-scroll",
       );
       const headRows = table?.tHead?.rows;
-      if (table && scroller && headRows?.length === 1) {
+      const widthsGiven =
+        table?.hasAttribute("data-auto-width") === true ||
+        table?.querySelector("th.is-resized") !== null;
+      if (table && scroller && headRows?.length === 1 && !widthsGiven) {
         attachAutoColumnWidths(table, {
           wrapper,
           scroller,

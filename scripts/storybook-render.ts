@@ -2990,7 +2990,8 @@ function renderNoticePart(params: URLSearchParams): string {
     requested === "diff-revisions" ||
     requested === "diff-content" ||
     requested === "diff-blocks" ||
-    requested === "icons"
+    requested === "icons" ||
+    requested === "selection-actions"
       ? requested
       : "library";
   return `<div class="mdmark">${renderNotice({ name, figure, source })}</div>`;

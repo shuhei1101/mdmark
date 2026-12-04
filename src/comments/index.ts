@@ -469,6 +469,13 @@ export async function attachComments(options: {
     }px`;
     actionRow.place(addButton);
   };
+  /** 選びが変わらないまま、ボタンか選んだ箇所のボタンにフォーカスがあるか（付け直すとフォーカスが外れる） */
+  const focusedOnSameRange = (range: Range): boolean =>
+    pending !== undefined && sameRange(pending, range) && buttonsFocused();
+  /** ボタンを付け直さずに済む選びか（選んだ箇所を送信した後の同じ選び・フォーカスを持つ同じ選び） */
+  const keepsButtons = (range: Range): boolean =>
+    (quoted !== undefined && sameRange(quoted, range)) ||
+    focusedOnSameRange(range);
   /** 選びに合わせてボタンを出し入れする。ボタンは選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に配置し、Tab で届くようにする */
   const syncButton = (): void => {
     frame = 0;
@@ -484,7 +491,7 @@ export async function attachComments(options: {
       }
       return;
     }
-    if (quoted && sameRange(quoted, range)) {
+    if (keepsButtons(range)) {
       return;
     }
     quoted = undefined;
