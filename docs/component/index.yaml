@@ -86,6 +86,8 @@ items:
   summary: 項目の表をボードと表形式で切り替えて出すビュー
 - page: CMP-472-14.ts.yaml
   summary: 本文の文字を選んだときに出す「コメント」のボタン
+- page: CMP-898-1.ts.yaml
+  summary: 本文の文字を選んだときに、コメントのボタンの右に並べる、利用側が指定したアイコンだけのボタン
 - page: CMP-472-16.ts.yaml
   summary: 選んだ文字の下に開き、コメントを記載して保存する枠
 - page: CMP-472-15.ts.yaml
