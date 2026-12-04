@@ -69,9 +69,9 @@ constraints:
   - item: 描き換える条件
     constraint: '`enabled` が `true` で、`targets` に `assistant` があるときだけ描き換える。そうでなければ `next(e)` を返却する'
   - item: 描き換えるブロック
-    constraint: '表・注意書き（`> [!NOTE]` などの 5 種）・見出し（`#`〜`######`）・コードブロック・開閉の範囲（`<!-- details: タイトル -->`〜`<!-- /details -->`・`<!-- section: closed -->` の付いた見出しのセクション・`closed` の注意書き）・行の詳細（`<!-- row-detail -->`）・ステップ（`<!-- steps -->`）・ファイルツリー（言語 `tree` のコードブロックと、罫線の行を 2 行以上持つ言語が `tree` でないコードブロック。直前の `<!-- code: {"tree_warning": false} -->` を持つものは除く）・縦に並べる範囲（`<!-- tabs -->`・`<!-- columns -->`・`<!-- cards -->`・`<!-- wide -->`・`<!-- view -->`）・言語 `csv` のコードブロック・番号を付けた表（`<!-- fig -->`）。行内の記法（`badge:`・`[文字]{color=色}`・`==文字==`・`kbd:`）は、引用を除くブロックの中で描き換える。`parts` でオフにした種類と、ほかのブロック（段落・箇条書き・引用）は、そのブロックの Markdown を `Markdown` 部品に指定して Claude Code の標準の描き方で描く'
+    constraint: '表・注意書き（`> [!NOTE]` などの 5 種）・見出し（`#`〜`######`）・コードブロック・開閉の範囲（`<!-- details: {"title": "タイトル"} -->`〜`<!-- /details -->`・`<!-- section: {"open": false} -->` の付いた見出しのセクション・`closed` の注意書き）・行の詳細（`<!-- row-detail -->`）・ステップ（`<!-- steps -->`）・ファイルツリー（言語 `tree` のコードブロックと、罫線の行を 2 行以上持つ言語が `tree` でないコードブロック。直前の `<!-- code: {"tree_warning": false} -->` を持つものは除く）・縦に並べる範囲（`<!-- tabs -->`・`<!-- columns -->`・`<!-- cards -->`・`<!-- wide -->`・`<!-- view -->`）・言語 `csv` のコードブロック・番号を付けた表（`<!-- fig -->`）。行内の記法（`badge:`・`[文字]{color=色}`・`==文字==`・`kbd:`）は、引用を除くブロックの中で描き換える。`parts` でオフにした種類と、ほかのブロック（段落・箇条書き・引用）は、そのブロックの Markdown を `Markdown` 部品に指定して Claude Code の標準の描き方で描く'
   - item: マーカー
-    constraint: 単独の行のマーカーと行内のマーカーを描かない。行内のマーカーを削除した後の前後の文字は 1 つの空白でつなぐ。`table` の `kind`・`code` の `title`・`lines`・`highlight`・`row-detail` の `at`・`fig` の `id` を描き方に使用し、知らないマーカー・引数は描かずに無視する
+    constraint: 単独の行のマーカーと行内のマーカーを描かない。行内のマーカーを削除した後の前後の文字は 1 つの空白でつなぐ。`table` の `kind`・`code` の `title`・`lines`・`highlight`・`details` の `title`・`section` の `open`・`row-detail` の `at`・`fig` の `id` を描き方に使用し、知らないマーカー・引数は描かずに無視する。`code`・`details`・`section` は名前の後ろが `{` で始まる JSON の記載だけを読み、ライブラリ本体と同じく今の書き方（名前の後ろが `{` で始まらない引数）は適用しない。今の書き方の `code` は飾りを付けずに描き、`details` は既定のタイトル `詳細` で閉じた範囲にし、`section` は開いたセクションにする
   - item: 描かないブロック
     constraint: 図（言語 `mermaid` のコードブロック・`map` の範囲）と埋め込んだ HTML（`html` の範囲）はコードブロックとして描く
   - item: 表
@@ -226,7 +226,7 @@ flows:
       - name: Mock
         description: 正常系と同じ。テストの `on("ui.copy")` でコピーした文字を受け取る
       - name: 飾りのあるコード
-        description: '`<!-- code: title=a.ts lines -->` の直後に、行末に `// [!code ++]` を持つ行を含む言語 `ts` のコードブロックを持つ返答'
+        description: '`<!-- code: {"title": "a.ts", "lines": true} -->` の直後に、行末に `// [!code ++]` を持つ行を含む言語 `ts` のコードブロックを持つ返答'
     flow: |-
       <!-- map -->
 
@@ -252,7 +252,7 @@ flows:
       - name: Mock
         description: 正常系と同じ。描いた部品の木の Button を `ui.press` で押す
       - name: 開閉の範囲
-        description: '`<!-- details: 用語を読み込む場所 -->` 〜 `<!-- /details -->` の範囲を持つ返答'
+        description: '`<!-- details: {"title": "用語を読み込む場所"} -->` 〜 `<!-- /details -->` の範囲を持つ返答'
     flow: |-
       <!-- map -->
 
@@ -274,6 +274,64 @@ flows:
       - 1 回押すと、ラベルが `▾ 用語を読み込む場所` になり、中身が描かれる
       - 2 回押すと、描いた直後と同じ部品の木に戻る
     test: test_normal_when_fold_pressed
+  - name: 正常系（閉じたセクション）
+    summary: '`<!-- section: {"open": false} -->` の付いた見出しのセクションを閉じた状態で描き、押すと開く'
+    setup:
+      - name: Mock
+        description: 正常系（開閉の範囲を押す）と同じ
+      - name: 閉じたセクション
+        description: '見出し `## 補足` の直後に `<!-- section: {"open": false} -->` を持ち、その下に段落を 1 つ持つ返答'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as Claude Code
+        participant M as mdmark-style
+        C->>M: ui.render（AssistantMessage・本文）
+        M-->>C: 見出し 補足 の Button だけのセクション
+        C->>M: Button の押下
+        M->>C: $.ui.invalidate(ui.render)
+        C->>M: ui.render（同じ requestId）
+        M-->>C: 見出し 補足 の Button と段落
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後は見出し `補足` の Button だけがあり、段落の Text が無い
+      - 1 回押すと段落が描かれる
+      - 画面に `<!--`・`section` の文字が 0 件
+    test: test_normal_when_section_closed
+    refs:
+      - SC-472-97#scenarios[正常シナリオ]
+  - name: 正常系（今の書き方のマーカー）
+    summary: 名前の後ろが `{` で始まらない `code`・`details`・`section` のマーカーの引数を適用せずに描く
+    setup:
+      - name: Mock
+        description: 正常系（開閉の範囲を押す）と同じ
+      - name: 今の書き方のマーカー
+        description: '`<!-- code: title=a.ts lines -->` を付けた言語 `ts` のコードブロックと、`<!-- details: 用語を読み込む場所 -->` 〜 `<!-- /details -->` の範囲と、直後に `<!-- section: closed -->` を付けた見出し `## 補足` とその下の段落を持つ返答'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as Claude Code
+        participant M as mdmark-style
+        C->>M: ui.render（AssistantMessage・本文）
+        M->>M: 名前の後ろが { で始まらない引数を適用しない
+        M-->>C: 飾りの無いコード・既定のタイトルの範囲・開いたセクション
+      ```
+
+      <!-- /map -->
+    expected:
+      - コードの上にタイトル `a.ts` が無く、行の頭に行番号が無い
+      - 開閉の範囲の Button のラベルが `▸ 詳細` で、`用語を読み込む場所` の文字が無い
+      - 見出し `補足` の下の段落が描かれている
+      - 画面に `<!--`・`title=` の文字が 0 件
+    test: test_normal_when_legacy_marker
+    refs:
+      - SC-472-97#scenarios[正常シナリオ（今の書き方のマーカー）]
   - name: 正常系（部品の木の上限を超える）
     summary: 部品の木が上限を超えるとき、`next(e)` を返却する
     setup:

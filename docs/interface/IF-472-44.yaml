@@ -22,8 +22,9 @@ request:
     required: false
     location: argument
     default: なし（層の全件を回す）
-    description: '`integration` で回す結合テストのファイルかフォルダを空白で区切った並び'
-    notes: '`on.workflow_dispatch.inputs.paths` の `type: string`。指定したときは VS Code 拡張機能の結合テストを回さない。`unit` では使用しない'
+    description: '`integration` で回す結合テストのファイルかフォルダを空白で区切った並び。`vscode/` で始まる要素は VS Code 拡張機能の結合テストを回す指定で、それ以外の要素を Vitest の結合テストに渡す'
+    notes: '`on.workflow_dispatch.inputs.paths` の `type: string`。`vscode/` で始まる要素が無ければ VS Code 拡張機能の結合テストを回さず、`vscode/` で始まる要素だけなら Vitest の結合テストを回さない。VS Code 拡張機能の結合テストはファイルで絞らず全件を回す。`unit` では使用しない'
+    example: tests/integration/lib/mount.browser.test.ts vscode/tests/integration
 constraints:
   - item: ランナー
     constraint: '`ubuntu-latest`'
@@ -31,7 +32,7 @@ constraints:
     constraint: 24（`actions/setup-node`）
     notes: '`package.json` の `engines`'
   - item: 層ごとのコマンド
-    constraint: "`unit`: `npm run test:unit` / `integration`: `paths` が無ければ `npm run test:integration` の後に `xvfb-run -a npm --prefix vscode run test:integration`、あれば `npx vitest run --project 'integration*' {paths}`"
+    constraint: "`unit`: `npm run test:unit` / `integration`: `paths` が無ければ `npm run test:integration` の後に `xvfb-run -a npm --prefix vscode run test:integration`、あれば `vscode/` で始まらない要素を `npx vitest run --project 'integration*' {要素}` に渡し（無ければこの step を回さない）、`vscode/` で始まる要素があれば `xvfb-run -a npm --prefix vscode run test:integration` を回す"
     notes: テスト実行方法の層の `run_all`・`run_one` と同じコマンド
   - item: 結合テストの道具
     constraint: '`integration` のときだけ、apt で `tmux`・`xvfb` を入れ、`loginctl enable-linger` で systemd のユーザーのマネージャーを起動して、`XDG_RUNTIME_DIR` を後の step の環境変数に指定する'
@@ -81,8 +82,9 @@ overall_flow: |-
     c -->|"成功・layer が unit"| u
     c -->|"成功・layer が integration"| t
     t -- 成功 --> i
-    i -->|"成功・失敗（paths が空）"| v
-    i -->|"成功・失敗（paths あり）"| l
+    t -->|"成功・paths が vscode/ だけ"| v
+    i -->|"成功・失敗（paths が空か vscode/ を含む）"| v
+    i -->|"成功・失敗（paths が vscode/ を含まない）"| l
     u -->|"成功・失敗（if: always()）"| l
     v -->|"成功・失敗（if: always()）"| l
     a & n & d & c & t -->|"失敗（if: always()）"| l
@@ -163,6 +165,34 @@ flows:
       - 実行の結論が `success`
       - step「VS Code 拡張機能の結合テストを回す」の結論が `skipped`
       - '`test.log` に `paths` に含まれないテストのファイルが無い'
+  - name: 正常系（部分実行に VS Code 拡張機能の結合テストを含める）
+    summary: '`paths` に `vscode/` で始まる要素を含めると、指定した結合テストと VS Code 拡張機能の結合テストを回して成功で終わる'
+    setup:
+      - name: Mock
+        description: なし（本物の GitHub Actions で回す）
+      - name: ブランチ
+        description: 全件が pass するブランチ
+        notes: '`layer: integration`・`paths: tests/integration/ClaudeCodeプラグイン/ vscode/tests/integration`'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([layer: integration と paths で起動]) --> a[ブランチを取得する] --> n[Node をインストールする] --> d[依存をインストールする] --> c[Chromium をインストールする]
+        c -- layer が integration --> t[結合テストの道具を用意する]
+        t -- 成功 --> i[結合テストを回す]
+        i -- 指定したテストが pass・paths が vscode/ を含む --> v[VS Code 拡張機能の結合テストを回す]
+        v -- 全件 pass --> l[ログを成果物に上げる] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success`
+      - step「VS Code 拡張機能の結合テストを回す」の結論が `success` で、`test.log` に mocha の `passing` の行がある
+      - '`test.log` の Vitest の結合テストに `vscode/` のファイルと、`paths` に含まれないテストのファイルが無い'
+      - '`paths` を `vscode/tests/integration` だけにした起動では、step「結合テストを回す」の結論が `skipped` で、step「VS Code 拡張機能の結合テストを回す」の結論が `success`'
+    refs:
+      - SC-472-82#scenarios[正常シナリオ（結合テストの部分実行に VS Code 拡張機能の結合テストを含める）]
   - name: 異常系（テストの失敗・failure）
     summary: 層のテストが fail し、ログを成果物に上げてから失敗で終わる
     setup:
