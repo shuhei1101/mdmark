@@ -42,7 +42,7 @@ docs:
 scope_out:
   - item: ビューのマーカー・`<mdmark-view>` の表形式のビューの列に並べ替えの順の番号を指定すること
     reason: 要望は `<mdmark-table>` と Markdown の表のマーカー。ビューの列の設定は別のマーカーの Schema（`schemas/marks/view.schema.json`）が持つ
-    plan: to_file
+    plan: '#885'
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: release を master へ入れるときに release の作業で記載する
     plan: none
