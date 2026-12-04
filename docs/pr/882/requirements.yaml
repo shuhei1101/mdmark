@@ -1,0 +1,32 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: '`;` で文を区切って書いた Mermaid も、改行で書いたときと同じ図に描く。シナリオの手順は変わらない'
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: map が描ける種類の mermaid のコードブロックを 1 行で書いても、補足の無い map の図に描く
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: map の図のカスタム要素に 1 行で書いた Mermaid を指定しても、ノードと線を描く
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: none
+    detail: 図を辿って読み取る流れは変わらない
+    depends_on: []
+docs: []
+scope_out:
+  - item: map が描かず mermaid で描く種類（`pie` など）の `;` の扱い
+    reason: mermaid のライブラリが読み取るため、map の読み取りの対象外
+    plan: none
+  - item: map が読み取る stateDiagram・erDiagram・classDiagram・architecture-beta・C4・gitGraph・journey・mindmap・timeline・gantt・block-beta の `;` を文の区切りにすること
+    reason: Mermaid がこれらの種類で `;` を文の区切りとして受け付けない（見出しの後ろの `;` は読み取りの誤りになるか、文字として扱う）ため、map も同じく区切りにしない
+    plan: none
+  - item: 'MOD-589-1 の `mermaidMainBranchOf` の `status: planned`'
+    reason: 関数は develop で実装済みだが、設計書の状態が `planned` のまま残っている。この作業 PR が実装した関数ではない
+    plan: none
