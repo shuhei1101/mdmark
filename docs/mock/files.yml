@@ -2222,3 +2222,47 @@ files:
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []
+  - path: components/comment-selection-actions/index.html
+    visibility: internal
+    description: '部品『comment-selection-actions』のモック: <mdmark-comments> の文字を選んだときに、コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べる（動く見本・状態・長い名前・多い件数の折り返し・指定の誤りの通知）。部品の外観や状態を決めるときに参照する。'
+    tags: [topic:モック, topic:コメント]
+  - path: pages/document/898/a-overlay/index.html
+    visibility: internal
+    description: '#898 の画面のモックの案『a-overlay』: 狭い幅で余白の列を幅 0 にして本文の列の右端に重ね、余白のマーカーを本文の右端の内側に出す。先頭へ戻るボタンの位置と表の中の行内のコードの折り返しも重ね、値の量・右側の目次・描く先の要素の幅を切り替える。画面の外観や振る舞いを決めるときに参照する。'
+    tags: [topic:モック]
+  - path: pages/document/898/b-below/index.html
+    visibility: internal
+    description: '#898 の画面のモックの案『b-below』: 狭い幅で余白の列を出さず、余白のマーカーを箇所のブロックの下に出す。ほかは案 A と同じ。画面の外観や振る舞いを決めるときに参照する。'
+    tags: [topic:モック]
+  - path: pages/document/898/index.md
+    visibility: internal
+    description: '#898（狭い幅のコメントの余白の列と表の中の行内のコードの折り返し）の画面のモックの案の一覧。案ごとの違いを見比べるときに参照する。'
+    tags: [topic:モック]
+  - path: refs/898/index.md
+    visibility: internal
+    description: '#898（コメントの選んだ箇所のボタン・表の中の行内のコードの折り返し・狭い幅のコメントの余白の列）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック]
+  - path: refs/898/assets/narrow-margin.css
+    visibility: internal
+    description: '#898 のモックの規則: 描く先の要素が狭い幅のとき、余白の列を本文の列の幅から除外する案 A（本文の右端に重ねる）と案 B（ブロックの下に出す）。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック, tool:css]
+  - path: refs/898/assets/code-wrap.css
+    visibility: internal
+    description: '#898 のモックの規則: 表のセルの中の長い行内のコードを、区切りの記号の後ろか最大の長さで折り返す。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック, tool:css]
+  - path: refs/898/assets/scene.css
+    visibility: internal
+    description: '#898 のモックの使う側のページの外観: 描く先の要素を幅 360px にする場面と案のタブ。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック, tool:css]
+  - path: refs/898/assets/document-scene.js
+    visibility: internal
+    description: '#898 のモックの動き: 配布物の mount でコメント付きの長い文書を描き、狭い幅の属性・案 B のマーカーの行・表の中の行内のコードの折り返しの位置を重ねる。URL の引数で値の量・右側の目次・描く先の要素の幅・明暗を選ぶ。このモックの動きを変えるときに参照する。'
+    tags: [topic:モック, tool:javascript]
+  - path: refs/898/assets/selection-actions.css
+    visibility: internal
+    description: '#898 のモックの規則: 選んだ箇所のボタンの並びと、カタログの見本の並べ方。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック, tool:css]
+  - path: refs/898/assets/selection-actions.js
+    visibility: internal
+    description: '#898 のモックの動き: 配布物の <mdmark-comments> のコメントのボタンの直後に selectionActions のボタンを並べ、指定の誤りの通知と送信するイベントを重ねる。このモックの動きを変えるときに参照する。'
+    tags: [topic:モック, tool:javascript]

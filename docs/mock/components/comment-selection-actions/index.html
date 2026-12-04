@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- color-scheme: 明るい配色とダークの両方を持つことをブラウザへ伝える -->
+  <meta name="color-scheme" content="light dark">
+  <title>comment-selection-actions（選んだ箇所のボタンの並び） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観・モック専用の操作列・カタログの並び（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- この PR で追加する選んだ箇所のボタンの並びの規則（番号で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/898/assets/selection-actions.css">
+  <!-- 見本の描画と、<mdmark-comments> に選んだ箇所のボタンを並べる動き -->
+  <script type="module" src="../../refs/898/assets/selection-actions.js"></script>
+</head>
+<body>
+  <!-- モック専用の操作列: 明暗の切り替え -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="明暗">
+      <span class="mock-bar-label">明暗</span>
+      <a class="mock-bar-item" href="?scheme=light">明るい配色</a>
+      <a class="mock-bar-item" href="?scheme=dark">ダーク</a>
+    </div>
+  </div>
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / comment-selection-actions
+  </nav>
+  <main class="host">
+    <div class="catalog">
+      <h1 class="catalog-title">comment-selection-actions</h1>
+      <p class="catalog-note"><code>&lt;mdmark-comments&gt;</code> のプロパティ <code>selectionActions</code> に指定したアイコンだけのボタンを、文字を選んだときのコメントのボタンの直後に並べる（#888）。押すと <code>mdmark-selection-action</code> で id と選んだ箇所を送信し、並びとコメントのボタンを隠す。名前は読み上げとツールチップに出す</p>
+
+      <section id="live">
+        <h2 class="catalog-label">動く見本</h2>
+        <p class="catalog-note">左の要素は <code>selectionActions</code> に 3 件、右の要素は指定なし。本文の文字を選ぶとボタンが出る。押したときに送信する値を下に出す</p>
+        <mdmark-comments id="with-actions" class="catalog-host" data-mock-actions='[{"id":"ask","label":"AI に質問","icon":"message-circle-question"},{"id":"translate","label":"翻訳","icon":"languages"},{"id":"bookmark","label":"ブックマークに追加","icon":"bookmark"}]'><p>導入の手順を整える。窓口ごとの件数と返信までの時間を並べて、来週の定例で確認する。</p></mdmark-comments>
+        <mdmark-comments id="without-actions" class="catalog-host" data-mock-actions=""><p>導入の手順を整える。指定しない要素は、コメントのボタンだけを出す。</p></mdmark-comments>
+        <pre class="catalog-log" data-event-log>まだ押していません</pre>
+      </section>
+
+      <section id="states">
+        <h2 class="catalog-label">状態</h2>
+        <ul class="catalog-states">
+          <li class="catalog-state"><div class="catalog-stage" data-static-actions="none"></div>指定なし（今と同じ）</li>
+          <li class="catalog-state"><div class="catalog-stage" data-static-actions="one"></div>1 件</li>
+          <li class="catalog-state"><div class="catalog-stage" data-static-actions="three"></div>3 件</li>
+          <li class="catalog-state"><div class="catalog-stage" data-static-actions="three" data-static-state="hover"></div>ポインターを乗せた</li>
+          <li class="catalog-state"><div class="catalog-stage" data-static-actions="three" data-static-state="focus"></div>フォーカス</li>
+        </ul>
+      </section>
+
+      <section id="data">
+        <h2 class="catalog-label">値の量</h2>
+        <p class="catalog-note">長い名前はボタンに出さず、読み上げとツールチップに出す。多い・上限を超える件数は、幅 390px の画面に見立てたブロックの中で折り返す</p>
+        <ul class="catalog-states">
+          <li class="catalog-state"><div class="catalog-stage" data-static-actions="long"></div>長い名前</li>
+          <li class="catalog-state"><div class="catalog-stage catalog-narrow" data-static-actions="many"></div>多い（9 件）</li>
+          <li class="catalog-state"><div class="catalog-stage catalog-narrow" data-static-actions="over"></div>上限を超える（18 件）</li>
+          <li class="catalog-state"><div class="catalog-stage" data-static-actions="none"></div>空の配列（指定なしと同じ）</li>
+        </ul>
+      </section>
+
+      <section id="error">
+        <h2 class="catalog-label">指定の誤り</h2>
+        <p class="catalog-note">左の要素は配列でない値、右の要素は id の無い 1 件と正しい 1 件を指定した。要素の場所に通知を出し、文字を選ぶと正しい指定のボタンだけを並べる。左はコメントのボタンだけになる</p>
+        <mdmark-comments id="invalid-type" class="catalog-host" data-mock-actions='"ask"'><p>導入の手順を整える。</p></mdmark-comments>
+        <mdmark-comments id="invalid-item" class="catalog-host" data-mock-actions='[{"label":"翻訳","icon":"languages"},{"id":"ask","label":"AI に質問","icon":"message-circle-question"}]'><p>導入の手順を整える。</p></mdmark-comments>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

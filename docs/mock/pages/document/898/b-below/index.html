@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- color-scheme: 明るい配色とダークの両方を持つことをブラウザへ伝える -->
+  <meta name="color-scheme" content="light dark">
+  <title>document / b-below（狭い幅で余白のマーカーをブロックの下に出す） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../../../dist/index.css">
+  <!-- この PR で変える規則（番号で共有するアセット）: 狭い幅の余白の列・表の中の行内のコードの折り返し -->
+  <link rel="stylesheet" href="../../../../refs/898/assets/narrow-margin.css">
+  <link rel="stylesheet" href="../../../../refs/898/assets/code-wrap.css">
+  <!-- 利用側のページの外観と、モック専用の操作列 -->
+  <link rel="stylesheet" href="../../../../refs/287/assets/scene.css">
+  <link rel="stylesheet" href="../../../../refs/898/assets/scene.css">
+  <!-- 配布物の mount でコメント付きの長い文書を描き、この PR の規則をモックで重ねる -->
+  <script type="module" src="../../../../refs/898/assets/document-scene.js"></script>
+</head>
+<body data-option="below">
+  <!-- モック専用の操作列: 案のタブと、値の量・右側の目次・描く先の要素の幅・明暗の切り替え。[data-scene-axis] [data-scene-value]: document-scene.js が行き先の URL と今の値の aria-current を適用する -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group mock-bar-tabs" role="group" aria-label="狭い幅の余白のマーカーの案">
+      <a class="mock-bar-item" data-option-tab="a-overlay" data-option-name="overlay">案 A: 本文の右端に重ねる（推奨）</a>
+      <a class="mock-bar-item" data-option-tab="b-below" data-option-name="below">案 B: ブロックの下に出す</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="値の量">
+      <span class="mock-bar-label">値の量</span>
+      <a class="mock-bar-item" data-scene-axis="data" data-scene-value="normal">通常</a>
+      <a class="mock-bar-item" data-scene-axis="data" data-scene-value="long">長い</a>
+      <a class="mock-bar-item" data-scene-axis="data" data-scene-value="many">多い</a>
+      <a class="mock-bar-item" data-scene-axis="data" data-scene-value="over">上限を超える</a>
+      <a class="mock-bar-item" data-scene-axis="data" data-scene-value="empty">空</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="右側の目次">
+      <span class="mock-bar-label">右側の目次</span>
+      <a class="mock-bar-item" data-scene-axis="toc" data-scene-value="hover">あり</a>
+      <a class="mock-bar-item" data-scene-axis="toc" data-scene-value="none">なし</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="描く先の要素の幅">
+      <span class="mock-bar-label">描く先の要素の幅</span>
+      <a class="mock-bar-item" data-scene-axis="width" data-scene-value="full">画面の幅</a>
+      <a class="mock-bar-item" data-scene-axis="width" data-scene-value="box">幅 360px の枠</a>
+    </div>
+    <div class="mock-bar-group" role="group" aria-label="明暗">
+      <span class="mock-bar-label">明暗</span>
+      <a class="mock-bar-item" data-scene-axis="scheme" data-scene-value="light">明るい配色</a>
+      <a class="mock-bar-item" data-scene-axis="scheme" data-scene-value="dark">ダーク</a>
+    </div>
+  </div>
+
+  <!-- 利用側のページのトップバー（mdmark の外） -->
+  <header class="host-bar">利用側のアプリ</header>
+
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../../../index.md">pages</a> / <a href="../../index.md">document</a> / <a href="../index.md">898</a> / b-below
+  </nav>
+
+  <main class="host">
+    <!-- mount で描く先の要素 -->
+    <div id="doc"></div>
+  </main>
+</body>
+</html>

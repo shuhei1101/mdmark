@@ -1,0 +1,111 @@
+/* #888 選んだ箇所のボタンの並び（実装では src/index.css の mdmark の層に入る）。
+   .mock-selection-actions: コメントのボタンの直後に selectionActions のアイコンだけのボタンを並べるバー。selection-actions.js が body に配置し、コメントのボタンの右に留める */
+@layer mdmark {
+  .mock-selection-actions {
+    position: fixed;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    max-inline-size: calc(100vw - 1rem);
+    margin: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* アイコンだけのボタン: コメントのボタンと同じ高さ・線・背景で、正方形にする */
+  .mock-selection-action {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: var(--mdmark-radius);
+    background: var(--mdmark-color-bg-opaque);
+    color: var(--mdmark-color-text);
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover,
+    &.is-hover {
+      border-color: var(--mdmark-color-muted);
+    }
+
+    &:focus-visible,
+    &.is-focus {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: 2px;
+    }
+
+    svg {
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+}
+
+/* カタログの見本: 画面に留めず、並びの中に配置する（mdmark の層の外） */
+.catalog-stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+
+  .mdmark-comment-add,
+  .mock-selection-actions {
+    position: static;
+  }
+
+  .mdmark-comment-add.is-hover {
+    border-color: var(--mdmark-color-muted);
+  }
+}
+
+/* 狭い幅の見本: 幅 390px の画面に見立てたブロックの中で、バーを折り返す */
+.catalog-narrow {
+  box-sizing: border-box;
+  width: min(390px, calc(100vw - 32px));
+  padding: 0.5rem;
+  border: 1px dashed var(--mdmark-color-border);
+  border-radius: 8px;
+
+  .mock-selection-actions {
+    max-inline-size: 100%;
+  }
+}
+
+/* アプリの画面の中の <mdmark-comments>: 点線の枠線で場所を示す */
+.catalog-host {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--mdmark-color-border);
+  border-radius: 8px;
+  background: var(--mdmark-color-bg);
+}
+
+/* 受け取ったイベントの記録 */
+.catalog-log {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: var(--mdmark-color-surface);
+  font-family: var(--mdmark-font-mono, monospace);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* カタログの文字: 描く先の要素の外なので、mdmark の本文の書体の変数が無いときはシステムの書体にする */
+body {
+  font-family: var(--mdmark-font-body, system-ui, sans-serif);
+}
