@@ -217,3 +217,33 @@ test("test_attach_back_to_top_when_detached", async () => {
   expect(el.querySelector("button.mdmark-back-to-top")).toBeNull();
   expect(content.hasAttribute("tabindex")).toBe(false);
 });
+
+// 余白の列を本文に重ねている間は余白の列でずらさない（正常系）
+test("test_attach_back_to_top_when_margin_overlaid", async () => {
+  // 準備
+  const el = createElement();
+  el.style.position = "relative";
+  const margin = document.createElement("div");
+  margin.className = "mdmark-comment-margin";
+  margin.style.position = "absolute";
+  margin.style.top = "0";
+  margin.style.right = "0";
+  margin.style.width = "40px";
+  margin.style.height = "100%";
+  el.append(margin);
+  el.setAttribute("data-comment-margin", "overlay");
+  await attach(el);
+  // 実行
+  await scrollPage(VIEWPORT.height);
+  // 検証
+  expect(
+    findButton(el).style.getPropertyValue("--mdmark-back-to-top-right"),
+  ).toBe(BASE_POSITION);
+  // 実行
+  el.removeAttribute("data-comment-margin");
+  await nextFrames();
+  // 検証
+  expect(
+    findButton(el).style.getPropertyValue("--mdmark-back-to-top-right"),
+  ).toBe(avoidedRight(margin));
+});

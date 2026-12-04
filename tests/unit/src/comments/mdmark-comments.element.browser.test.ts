@@ -323,3 +323,85 @@ test("test_define_comments_element", async () => {
   expect(define).toHaveBeenCalledTimes(1);
   expect(define).toHaveBeenCalledWith("mdmark-comments", MdmarkCommentsElement);
 });
+
+/** 構造を 1 つ持つ Lucide のアイコンのモジュール */
+const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };
+
+/** 選んだ箇所のボタンの指定（`checkSelectionActions` の `actions` の 1 件） */
+const selectionAction = (index: number, icon: string) => ({
+  id: `a${index}`,
+  label: `ボタン ${index}`,
+  icon,
+  index,
+});
+
+// まとめたアイコンは読み込まず、まとめていない名前は 1 回だけ読み込む（正常系）
+test("test_resolve_action_icons", async () => {
+  // 準備
+  const { resolveActionIcons } = await loadElement();
+  const importModule = vi.fn(async (_url: string) => ICON_MODULE);
+  const fetchHead = vi.fn(async (_url: string) => new Response(null));
+  // 実行
+  const result = await resolveActionIcons({
+    actions: [
+      selectionAction(0, "message-circle-question"),
+      selectionAction(1, "sailboat"),
+      selectionAction(2, "sailboat"),
+    ],
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(result.buttons.map((button) => button.svg?.startsWith("<svg"))).toEqual(
+    [true, true, true],
+  );
+  expect(result.buttons.map((button) => button.id)).toEqual(["a0", "a1", "a2"]);
+  expect(importModule).toHaveBeenCalledTimes(1);
+  expect(importModule.mock.calls[0]?.[0]).toMatch(/\/sailboat\.mjs$/);
+  expect(result.missing).toEqual([]);
+});
+
+// Lucide に無い名前は svg を付けずに missing に入れる（異常系）
+test("test_resolve_action_icons_when_not_found", async () => {
+  // 準備
+  const { resolveActionIcons } = await loadElement();
+  const importModule = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch dynamically imported module");
+  });
+  const fetchHead = vi.fn(
+    async (_url: string) => new Response(null, { status: 404 }),
+  );
+  // 実行
+  const result = await resolveActionIcons({
+    actions: [selectionAction(2, "no-such-icon")],
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(result.buttons[0]).not.toHaveProperty("svg");
+  expect(result.missing).toEqual([{ index: 2, name: "no-such-icon" }]);
+});
+
+// 404 でなく読み込めない名前は missing に入れずに console.error に出す（異常系）
+test("test_resolve_action_icons_when_offline", async () => {
+  // 準備
+  const { resolveActionIcons } = await loadElement();
+  const importModule = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch dynamically imported module");
+  });
+  const fetchHead = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch");
+  });
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  // 実行
+  const result = await resolveActionIcons({
+    actions: [selectionAction(0, "sailboat")],
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(result.buttons[0]).not.toHaveProperty("svg");
+  expect(result.missing).toEqual([]);
+  expect(error.mock.calls.flat().join(" ")).toMatch(/sailboat\.mjs/);
+  error.mockRestore();
+});

@@ -254,3 +254,49 @@ test("test_layout_markers_when_overlapping", async () => {
   expect(layout).toHaveLength(2);
   expect(layout[1]?.center).toBe(38);
 });
+
+/** マーカーを 1 つ持つ本文の列を、指定した幅の描く先の要素に入れて返却する */
+const createSizedContent = (width: number): HTMLElement => {
+  const content = createContent(
+    `<p style="${PARAGRAPH_STYLE}">導入の<mark class="mdmark-comment-mark">手順</mark>を整える。</p>`,
+  );
+  const root = content.parentElement as HTMLElement;
+  root.style.boxSizing = "border-box";
+  root.style.width = `${width}px`;
+  return content;
+};
+
+// 描く先の要素がしきい値より狭い間は余白の列を重ねる属性を付け、広げると解除する（正常系）
+test("test_attach_margin_markers_when_narrow", async () => {
+  // 準備
+  const content = createSizedContent(360);
+  const root = content.parentElement as HTMLElement;
+  // 実行
+  await attachTracked(content);
+  await nextFrame();
+  // 検証
+  await vi.waitFor(() =>
+    expect(root.getAttribute("data-comment-margin")).toBe("overlay"),
+  );
+  // 実行
+  root.style.width = "1000px";
+  await nextFrame();
+  // 検証
+  await vi.waitFor(() =>
+    expect(root.hasAttribute("data-comment-margin")).toBe(false),
+  );
+});
+
+// しきい値を CSS 変数で変えられる（正常系）
+test("test_attach_margin_markers_when_threshold_changed", async () => {
+  // 準備
+  const content = createSizedContent(360);
+  const root = content.parentElement as HTMLElement;
+  root.style.setProperty("--mdmark-comment-margin-overlay-below", "20rem");
+  // 実行
+  await attachTracked(content);
+  await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));
+  await nextFrame();
+  // 検証
+  expect(root.hasAttribute("data-comment-margin")).toBe(false);
+});

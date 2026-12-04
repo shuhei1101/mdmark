@@ -130,3 +130,21 @@ test("test_render_notice_when_data", async () => {
     '<strong class="mdmark-notice-title">この図を表示できません</strong>',
   );
 });
+
+// 選んだ箇所のボタンの指定の誤りのタイトルと本文を返却する（正常系）
+test("test_render_notice_when_selection_actions", async () => {
+  // 準備
+  const { renderNotice } = await loadNotice();
+  // 実行
+  const html = renderNotice({
+    name: "selectionActions[0].id",
+    source: "selection-actions",
+  });
+  // 検証
+  expect(html).toContain(
+    '<strong class="mdmark-notice-title">選んだ箇所のボタンを表示できません</strong>',
+  );
+  expect(html).toContain(
+    "<p><code>selectionActions[0].id</code> の指定が正しくありません。",
+  );
+});

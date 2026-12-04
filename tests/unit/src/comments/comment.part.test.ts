@@ -272,3 +272,61 @@ test("test_render_comment_marker_when_merged_and_closed", async () => {
   expect(tag).toContain('data-closed="tab"');
   expect(tag).toMatch(/\sdata-current\b/);
 });
+
+/** アイコンの svg を持つ選んだ箇所のボタンの指定 */
+const SVG = '<svg aria-hidden="true"><path d="M1 1"></path></svg>';
+
+// アイコンだけのボタンを指定の順に並べる（正常系）
+test("test_render_selection_actions", async () => {
+  // 準備
+  const { renderSelectionActions } = await loadComment();
+  // 実行
+  const html = renderSelectionActions({
+    actions: [
+      { id: "ask", label: "AI に質問", icon: "message-circle-question", svg: SVG },
+      { id: "translate", label: "翻訳", icon: "languages", svg: SVG },
+    ],
+  });
+  // 検証
+  const buttons = findTags(html, "mdmark-selection-action\"");
+  expect(buttons.map((tag) => /data-action-id="([^"]*)"/.exec(tag)?.[1])).toEqual(
+    ["ask", "translate"],
+  );
+  expect(buttons[0]).toContain('type="button"');
+  expect(buttons[0]).toContain('aria-label="AI に質問"');
+  expect(buttons[0]).toContain('title="AI に質問"');
+  expect(innerHtml(html, 'data-action-id="ask"')).toBe(SVG);
+  expect(plainText(html)).toBe("");
+  expect(findTag(html, "mdmark-selection-actions")).not.toMatch(
+    /\sdata-wrapped\b/,
+  );
+});
+
+// svg が無ければ label の先頭の 1 文字をエスケープして出す（正常系）
+test("test_render_selection_actions_when_icon_missing", async () => {
+  // 準備
+  const { renderSelectionActions } = await loadComment();
+  // 実行
+  const html = renderSelectionActions({
+    actions: [{ id: "x", label: "<b>x</b>", icon: "no-such-icon" }],
+  });
+  // 検証
+  const tag = findTag(html, 'data-action-id="x"');
+  expect(tag).toContain('aria-label="&lt;b&gt;x&lt;/b&gt;"');
+  expect(innerHtml(html, 'data-action-id="x"')).toBe("&lt;");
+});
+
+// wrapped なら data-wrapped を持つ（正常系）
+test("test_render_selection_actions_when_wrapped", async () => {
+  // 準備
+  const { renderSelectionActions } = await loadComment();
+  // 実行
+  const html = renderSelectionActions({
+    actions: [{ id: "ask", label: "AI に質問", icon: "x", svg: SVG }],
+    wrapped: true,
+  });
+  // 検証
+  expect(findTag(html, "mdmark-selection-actions")).toMatch(
+    /\sdata-wrapped\b/,
+  );
+});
