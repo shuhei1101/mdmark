@@ -352,9 +352,9 @@ test("test_resolve_action_icons", async () => {
     fetchHead,
   });
   // 検証
-  expect(result.buttons.map((button) => button.svg?.startsWith("<svg"))).toEqual(
-    [true, true, true],
-  );
+  expect(
+    result.buttons.map((button) => button.svg?.startsWith("<svg")),
+  ).toEqual([true, true, true]);
   expect(result.buttons.map((button) => button.id)).toEqual(["a0", "a1", "a2"]);
   expect(importModule).toHaveBeenCalledTimes(1);
   expect(importModule.mock.calls[0]?.[0]).toMatch(/\/sailboat\.mjs$/);

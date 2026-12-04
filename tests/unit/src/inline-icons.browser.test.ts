@@ -222,5 +222,9 @@ test("test_missing_icon_message", async () => {
   // 実行
   const message = missingIconMessage("no-such-icon");
   // 検証
-  expect(message.startsWith("の `no-such-icon` は Lucide に無いアイコンの名前です。")).toBe(true);
+  expect(
+    message.startsWith(
+      "の `no-such-icon` は Lucide に無いアイコンの名前です。",
+    ),
+  ).toBe(true);
 });

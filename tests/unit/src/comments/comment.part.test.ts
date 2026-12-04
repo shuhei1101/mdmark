@@ -283,15 +283,20 @@ test("test_render_selection_actions", async () => {
   // 実行
   const html = renderSelectionActions({
     actions: [
-      { id: "ask", label: "AI に質問", icon: "message-circle-question", svg: SVG },
+      {
+        id: "ask",
+        label: "AI に質問",
+        icon: "message-circle-question",
+        svg: SVG,
+      },
       { id: "translate", label: "翻訳", icon: "languages", svg: SVG },
     ],
   });
   // 検証
-  const buttons = findTags(html, "mdmark-selection-action\"");
-  expect(buttons.map((tag) => /data-action-id="([^"]*)"/.exec(tag)?.[1])).toEqual(
-    ["ask", "translate"],
-  );
+  const buttons = findTags(html, 'mdmark-selection-action"');
+  expect(
+    buttons.map((tag) => /data-action-id="([^"]*)"/.exec(tag)?.[1]),
+  ).toEqual(["ask", "translate"]);
   expect(buttons[0]).toContain('type="button"');
   expect(buttons[0]).toContain('aria-label="AI に質問"');
   expect(buttons[0]).toContain('title="AI に質問"');
@@ -326,7 +331,5 @@ test("test_render_selection_actions_when_wrapped", async () => {
     wrapped: true,
   });
   // 検証
-  expect(findTag(html, "mdmark-selection-actions")).toMatch(
-    /\sdata-wrapped\b/,
-  );
+  expect(findTag(html, "mdmark-selection-actions")).toMatch(/\sdata-wrapped\b/);
 });

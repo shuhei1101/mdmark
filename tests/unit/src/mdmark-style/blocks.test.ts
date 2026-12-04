@@ -83,7 +83,8 @@ test("test_split_blocks_when_code_marked", async () => {
       lineNumbers: true,
       lines: [{ text: "const a = 1", mark: "++" }, { mark: "highlight" }, {}],
     },
-  });  expect(block?.code?.lines[0]?.text).not.toContain("[!code");
+  });
+  expect(block?.code?.lines[0]?.text).not.toContain("[!code");
   expect(block?.code?.lines[0]?.text).not.toContain("//");
 });
 
