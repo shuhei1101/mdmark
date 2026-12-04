@@ -265,7 +265,6 @@ functions:
         expected: 並びが `data-wrapped` を持つ
     refs:
       - CMP-898-1#
-    status: planned
 lead: 'コメントのボタン・入力欄・マーカー・吹き出し・箇所が見つからないコメントの一覧の HTML を受け持ち、コメントの部品の HTML を変えるときに参照する。'
 tags:
   - name: topic:ビュー

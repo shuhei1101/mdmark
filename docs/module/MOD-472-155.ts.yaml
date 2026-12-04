@@ -76,7 +76,6 @@ data_models:
         description: アイコンの名前。配布物にまとめたアイコン → Lucide のモジュールの順に探す
     refs:
       - IF-797-2#constraints[選んだ箇所のボタン]
-    status: planned
 functions:
   - name: checkCommentOptions
     title: コメントの引数を検める
@@ -228,7 +227,6 @@ functions:
         expected: '`actions` が 1 件目だけで、`error` が `selectionActions[1].id`'
     refs:
       - IF-797-2#exceptions[なし（通知ブロック・選んだ箇所のボタンの指定の誤り）]
-    status: planned
 lead: 'コメントの公開の型と、引数とコメントの構造の検査を受け持ち、コメントの部品の引数や保存の形式を変えるときに参照する。'
 tags:
   - name: topic:ビュー

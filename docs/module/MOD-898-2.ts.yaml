@@ -12,7 +12,6 @@ constants:
     value: '{ max: 32, start: 16 }'
     refs:
       - IF-472-35#constraints[表の中の行内のコードの折り返し]
-    status: planned
 functions:
   - name: wrapTableCodes
     title: 表の中の長い行内のコードに折り返す位置を入れる
@@ -57,7 +56,6 @@ functions:
     refs:
       - IF-472-35#constraints[表の中の行内のコードの折り返し]
       - CMP-472-61#
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

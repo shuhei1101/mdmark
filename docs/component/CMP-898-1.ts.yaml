@@ -98,7 +98,6 @@ refs:
   - to: CMP-472-14
     type: references
     when: 部品『コメントのボタン』の高さ・枠線・背景を変えるときに、並べるボタンの外観をそろえる。
-status: planned
 notes:
   HTML: '`<div class="mdmark-selection-actions" data-wrapped><button class="mdmark-selection-action" type="button" aria-label="{label}" title="{label}" data-action-id="{id}">{アイコンの svg か label の先頭の 1 文字}</button>…</div>`。位置（`style` の `left`・`top`）は `<mdmark-comments>` が入れる。モックは `docs/mock/components/comment-selection-actions/`'
   外観: ボタンは 2rem 四方で、コメントのボタンと同じ枠線・背景・角丸にする。コメントのボタンとの間とボタンどうしの間は 4px

@@ -67,7 +67,6 @@ constants:
     value: '4'
     refs:
       - IF-797-2#constraints[選んだ箇所のボタン]
-    status: planned
 functions:
   - name: attachComments
     title: コメントを付ける

@@ -71,7 +71,6 @@ data_models:
         description: 選んだ文字の直後の文字
     refs:
       - IF-797-2#response
-    status: planned
 classes:
   - name: MdmarkCommentsElement
     title: コメントのカスタム要素
@@ -301,7 +300,6 @@ functions:
     refs:
       - IF-797-2#exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
       - CMP-898-1#
-    status: planned
 tags:
   - name: topic:コメント
     main: true

@@ -12,7 +12,6 @@ constants:
     value: '"/._-:?&=,"'
     refs:
       - IF-472-35#constraints[表の中の行内のコードの折り返し]
-    status: planned
 functions:
   - name: codeWrapParts
     title: 行内のコードを折り返す位置で区切る
@@ -65,7 +64,6 @@ functions:
         expected: 部分のコードポイントの数が 32・8 で、絵文字を分けない
     refs:
       - IF-472-35#constraints[表の中の行内のコードの折り返し]
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
