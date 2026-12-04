@@ -745,3 +745,61 @@ test("test_to_table_options_when_filter_options", async () => {
   ]);
   expect(options.arrayValues).toEqual([{ 2: ["設計", "表"] }, { 2: [] }]);
 });
+
+// 値ごとの並べ替えの順を受け付け、整数の番号の組でない値を誤りにする（異常系）
+test("test_check_table_spec_when_sort_order", async () => {
+  // 準備
+  const { checkTableSpec } = await loadLogic();
+  const withSortOrder = (sortOrder: unknown) =>
+    columns().map((column, position) =>
+      position === 1 ? { ...column, sortOrder } : column,
+    );
+  const values: unknown[] = [
+    { 未着手: 1, 完了: 4 },
+    { 完了: "4" },
+    ["完了"],
+    { 完了: 1.5 },
+  ];
+  // 実行
+  const issues = values.map((sortOrder) =>
+    checkTableSpec({
+      columns: withSortOrder(sortOrder),
+      rows: rows(),
+      features: undefined,
+    }),
+  );
+  // 検証
+  expect(issues[0]).toBeUndefined();
+  expect(issues.slice(1).map((issue) => issue?.path)).toEqual([
+    "columns[1].sortOrder",
+    "columns[1].sortOrder",
+    "columns[1].sortOrder",
+  ]);
+});
+
+// 値ごとの並べ替えの順を列の位置の組にする（正常系）
+test("test_to_table_options_when_sort_order", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const [title, state, owner, updated] = columns();
+  const specColumns = [
+    title,
+    { ...state, sortOrder: { 未着手: 1, 完了: 4 } },
+    owner,
+    updated,
+  ] as Parameters<typeof toTableOptions>[0]["columns"];
+  // 実行
+  const options = toTableOptions({
+    columns: specColumns,
+    rows: rows(),
+    features: undefined,
+  });
+  const withoutSort = toTableOptions({
+    columns: specColumns,
+    rows: rows(),
+    features: { sort: { enabled: false } },
+  });
+  // 検証
+  expect(options.sortOrder).toEqual({ 1: { 未着手: 1, 完了: 4 } });
+  expect(withoutSort).not.toHaveProperty("sortOrder");
+});

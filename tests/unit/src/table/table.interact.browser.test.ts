@@ -4044,3 +4044,161 @@ test("test_attach_tables_when_filter_options_numbers", async () => {
   // 検証
   expect(drawerCandidates(drawer)).toEqual(["3", "1", "2", "10"]);
 });
+
+/** 値ごとの並べ替えの順の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
+const loadLogic = () => import("../../../../src/table/table.logic.ts");
+
+/** 状態の列の値ごとの並べ替えの順の data-sort-order の値 */
+const STATE_SORT_ORDER = '{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}';
+
+// 整数の番号の組だけを真にする（正常系）
+test("test_is_sort_order", async () => {
+  // 準備
+  const { isSortOrder } = await loadLogic();
+  const values: unknown[] = [
+    { 未着手: 1, 完了: 4 },
+    {},
+    { 完了: "4" },
+    { 完了: 1.5 },
+    [1],
+    null,
+    "未着手",
+  ];
+  // 実行
+  const results = values.map((value) => isSortOrder(value));
+  // 検証
+  expect(results).toEqual([true, true, false, false, false, false, false]);
+});
+
+// 昇順・降順とも番号の順にし、番号の無いセルを後ろに配置する（正常系）
+test("test_compare_sort_cells", async () => {
+  // 準備
+  const { compareSortCells } = await loadLogic();
+  const order = { 未着手: 1, 完了: 4 };
+  const cell = (text: string) => ({ text, values: [text] });
+  const compare = (a: string, b: string, direction: 1 | -1) =>
+    compareSortCells(cell(a), cell(b), { direction, order });
+  // 実行・検証: 番号のあるセルどうしは向きで前後が変わる
+  expect(compare("未着手", "完了", 1)).toBeLessThan(0);
+  expect(compare("未着手", "完了", -1)).toBeGreaterThan(0);
+  // 実行・検証: 番号の無いセルは向きによらず後ろ
+  expect(compare("完了", "保留", 1)).toBeLessThan(0);
+  expect(compare("完了", "保留", -1)).toBeLessThan(0);
+  expect(compare("保留", "完了", 1)).toBeGreaterThan(0);
+  expect(compare("保留", "完了", -1)).toBeGreaterThan(0);
+});
+
+// 番号で前後を決定できないセルは今の比べ方で比べ、値の配列は最も小さい番号で比べる（正常系）
+test("test_compare_sort_cells_when_tie_or_array", async () => {
+  // 準備
+  const { compareSortCells } = await loadLogic();
+  const order = { 未着手: 1, 完了: 4 };
+  // 実行・検証: 両方が番号無しは文字の順
+  expect(
+    compareSortCells(
+      { text: "b", values: ["b"] },
+      { text: "a", values: ["a"] },
+      { direction: 1, order },
+    ),
+  ).toBeGreaterThan(0);
+  // 実行・検証: 値の配列は最も小さい番号、照合は前後の空白を除く
+  expect(
+    compareSortCells(
+      { text: "完了, 未着手", values: ["完了", "未着手"] },
+      { text: " 完了 ", values: [" 完了 "] },
+      { direction: 1, order },
+    ),
+  ).toBeLessThan(0);
+  // 実行・検証: order が無ければ compareCells と同じ
+  expect(
+    compareSortCells(
+      { text: "10", values: ["10"] },
+      { text: "2", values: ["2"] },
+      { direction: 1 },
+    ),
+  ).toBeGreaterThan(0);
+});
+
+// 値ごとの並べ替えの順の列を 3 回の押下で番号の降順・昇順・元の並びにする（正常系）
+test("test_attach_tables_when_sort_order", async () => {
+  // 準備
+  const { attachTables } = await loadTables();
+  const states = ["完了", "保留", "未着手", "進行中", "停止中", "未着手"];
+  const { root } = createRoot(
+    [
+      '<!-- table: {"kind": "data"} -->',
+      "",
+      "| 名前 | 状態 |",
+      "| --- | --- |",
+      ...states.map((state, index) => `| R${index + 1} | ${state} |`),
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n"),
+  );
+  root
+    .querySelector<HTMLElement>(".mdmark-table")
+    ?.setAttribute("data-sort-order", STATE_SORT_ORDER);
+  detachers.push(attachTables(root));
+  const header = root.querySelectorAll("thead th")[1];
+  const button = header?.querySelector<HTMLButtonElement>("button.mdmark-sort");
+  // 実行・検証
+  button?.click();
+  expect(columnTexts(root, 0)).toEqual(["R1", "R4", "R5", "R3", "R6", "R2"]);
+  expect(header?.getAttribute("aria-sort")).toBe("descending");
+  button?.click();
+  expect(columnTexts(root, 0)).toEqual(["R3", "R6", "R5", "R4", "R1", "R2"]);
+  expect(header?.getAttribute("aria-sort")).toBe("ascending");
+  button?.click();
+  expect(columnTexts(root, 0)).toEqual(["R1", "R2", "R3", "R4", "R5", "R6"]);
+  expect(header?.hasAttribute("aria-sort")).toBe(false);
+});
+
+// 値の配列のセルを最も小さい番号で並べ、読み込めない属性は組を持たない列として並べる（正常系）
+test("test_attach_tables_when_sort_order_array_or_invalid", async () => {
+  // 準備: 値の配列の列の表
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables } = await loadTables();
+  const options = {
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["名前", "状態"],
+    rows: [
+      ["A", "完了, 未着手"],
+      ["B", "停止中"],
+      ["C", "完了"],
+    ],
+    arrayColumns: [1],
+    arrayValues: [{ 1: ["完了", "未着手"] }, { 1: ["停止中"] }, { 1: ["完了"] }],
+  } as unknown as Parameters<typeof renderTable>[0];
+  const arrayRoot = createRootFromHtml(
+    renderTable({ ...options, body: renderPlainTable(options) }),
+  );
+  arrayRoot
+    .querySelector<HTMLElement>(".mdmark-table")
+    ?.setAttribute("data-sort-order", STATE_SORT_ORDER);
+  detachers.push(attachTables(arrayRoot));
+  // 準備: 読み込めない属性の表
+  const { root: invalidRoot } = createRoot(
+    dataTable({ values: ["10", "2", "33"] }),
+  );
+  invalidRoot
+    .querySelector<HTMLElement>(".mdmark-table")
+    ?.setAttribute("data-sort-order", "{");
+  detachers.push(attachTables(invalidRoot));
+  // 実行
+  const arrayButton = arrayRoot
+    .querySelectorAll("thead th")[1]
+    ?.querySelector<HTMLButtonElement>("button.mdmark-sort");
+  arrayButton?.click();
+  arrayButton?.click();
+  invalidRoot
+    .querySelectorAll("thead th")[1]
+    ?.querySelector<HTMLButtonElement>("button.mdmark-sort")
+    ?.click();
+  // 検証
+  expect(columnTexts(arrayRoot, 0)).toEqual(["A", "B", "C"]);
+  expect(columnTexts(invalidRoot, 1)).toEqual(["33", "10", "2"]);
+});

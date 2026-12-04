@@ -966,3 +966,71 @@ test("test_decorate_tables_when_view_long_column", () => {
   expect(viewB).toContain('data-no-sort="0"');
   expect(html).not.toContain("mdmark-syntax-warning");
 });
+
+// 列ごとの値の順の組を読み込み、sort の機能を持たない表では入れない（正常系）
+test("test_read_table_spec_when_sort_order", async () => {
+  // 準備
+  const { readTableSpec } = await loadTables();
+  const data = {
+    kind: "data",
+    columns: { 状態: { sort_order: { 未着手: 1, 完了: 4 } } },
+  };
+  const plain = {
+    kind: "plain",
+    columns: { 状態: { sort_order: { 未着手: 1 } } },
+  };
+  // 実行
+  const dataSpec = readTableSpec(data, ["名前", "状態"], 10);
+  const plainSpec = readTableSpec(plain, ["名前", "状態"], 10);
+  // 検証
+  expect(dataSpec.sortOrders).toEqual([
+    { column: 1, order: { 未着手: 1, 完了: 4 } },
+  ]);
+  expect(plainSpec.features).not.toContain("sort");
+  expect(plainSpec.sortOrders).toEqual([]);
+});
+
+// 値ごとの並べ替えの順を data-sort-order に写し、読み込めない指定を記載の警告にする（正常系）
+test("test_decorate_tables_when_sort_order", () => {
+  // 準備: インターフェース定義『文書をHTML文字列にする』の「正常系（値ごとの並べ替えの順）」の表 A〜D の文書
+  const body = [
+    "| 名前 | 状態 |",
+    "| --- | --- |",
+    "| 設計 | 未着手 |",
+    "| 実装 | 完了 |",
+    "",
+  ].join("\n");
+  const table = (mark: string): string =>
+    [`<!-- table: ${mark} -->`, "", body, "<!-- /table -->", ""].join("\n");
+  const markdown = [
+    table('{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}'),
+    table('{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": "4"}}}}'),
+    table('{"kind": "data", "columns": {"状態": {"sort_order": ["未着手", "完了"]}}}'),
+    table('{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}'),
+    '<!-- view: {"board": {"group": {"column": "状態"}}} -->',
+    "",
+    table('{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}'),
+    "<!-- /view -->",
+    "",
+  ].join("\n");
+  // 実行
+  const { html } = renderDoc(markdown);
+  // 検証: 表 A だけが data-sort-order を持つ
+  const wrappers = findTags(html, 'class="mdmark-table"');
+  expect(wrappers).toHaveLength(5);
+  const [a = "", ...rest] = wrappers;
+  const sortOrder = a.match(/data-sort-order="([^"]*)"/)?.[1] ?? "";
+  expect(JSON.parse(sortOrder.replaceAll("&quot;", '"'))).toEqual({
+    1: { 未着手: 1, 完了: 4 },
+  });
+  for (const wrapper of rest) {
+    expect(wrapper).not.toContain("data-sort-order");
+  }
+  // 検証: 表 B・C の前にだけ記載の警告がある
+  const segments = html.split('class="mdmark-table"');
+  const warned = segments
+    .slice(0, 5)
+    .map((segment) => (segment.match(/class="mdmark-syntax-warning"/g) ?? []).length);
+  expect(warned).toEqual([0, 1, 1, 0, 0]);
+  expect(matches(plainText(html), /columns\.状態\.sort_order/g)).toHaveLength(2);
+});

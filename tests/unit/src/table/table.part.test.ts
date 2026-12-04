@@ -1930,3 +1930,54 @@ test("test_order_filter_candidates_when_no_options", async () => {
   // 検証
   expect(ordered).toEqual(["b", "a"]);
 });
+
+// 値ごとの並べ替えの順を囲みに写し、描いた直後の並びを番号の順にする（正常系）
+test("test_render_table_when_sort_order", async () => {
+  // 準備: 部品設計の SortOrderDescending・SortOrderAscending
+  const { renderTable } = await loadTable();
+  const base = {
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["名前", "状態", "更新日"],
+    rows: [
+      ["R1", "完了", "2026-11-01"],
+      ["R2", "保留", "2026-11-02"],
+      ["R3", "未着手", "2026-11-03"],
+      ["R4", "進行中", "2026-11-04"],
+      ["R5", "停止中", "2026-11-05"],
+      ["R6", "未着手", "2026-11-06"],
+    ],
+    sortOrder: { 1: { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 } },
+  };
+  const render = (extra: Record<string, unknown>) =>
+    renderTable({ ...base, ...extra } as unknown as TableOptions);
+  // 実行
+  const descending = render({
+    sort: { column: 1, direction: "descending" },
+  });
+  const ascending = render({ sort: { column: 1, direction: "ascending" } });
+  const noSort = render({
+    sort: { column: 1, direction: "descending" },
+    noSort: [1],
+  });
+  const withoutSort = render({ features: ["pin", "filter"] });
+  // 検証
+  const sortOrderOf = (html: string) =>
+    findTag(html, 'class="mdmark-table"').match(
+      /data-sort-order="([^"]*)"/,
+    )?.[1];
+  const namesOf = (html: string) =>
+    rowsOf(html)
+      .map((row) => row.match(/<td\b[^>]*>([\s\S]*?)<\/td>/)?.[1])
+      .filter((cell) => cell !== undefined)
+      .map((cell) => plainText(cell).trim());
+  for (const html of [descending, ascending]) {
+    expect(JSON.parse(decodeAttribute(sortOrderOf(html) ?? ""))).toEqual({
+      1: { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 },
+    });
+  }
+  expect(namesOf(descending)).toEqual(["R1", "R4", "R5", "R3", "R6", "R2"]);
+  expect(namesOf(ascending)).toEqual(["R3", "R6", "R5", "R4", "R1", "R2"]);
+  expect(sortOrderOf(noSort)).toBeUndefined();
+  expect(sortOrderOf(withoutSort)).toBeUndefined();
+});
