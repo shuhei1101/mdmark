@@ -4045,9 +4045,6 @@ test("test_attach_tables_when_filter_options_numbers", async () => {
   expect(drawerCandidates(drawer)).toEqual(["3", "1", "2", "10"]);
 });
 
-/** 値ごとの並べ替えの順の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
-const loadLogic = () => import("../../../../src/table/table.logic.ts");
-
 /** 状態の列の値ごとの並べ替えの順の data-sort-order の値 */
 const STATE_SORT_ORDER = '{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}';
 
