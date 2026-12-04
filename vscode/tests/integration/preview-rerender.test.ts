@@ -401,7 +401,7 @@ suite("プレビューを再描画する", () => {
     // 準備
     await writeFixture(
       "docs/guide.md",
-      "# 案内\n\n<!-- include: 共通/手順.md#実行 -->\n",
+      '# 案内\n\n<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->\n',
     );
     await writeFixture("docs/共通/手順.md", "## 実行\n\n前の段落\n");
     await writeFixture("docs/other.md", "# 別の文書\n");
