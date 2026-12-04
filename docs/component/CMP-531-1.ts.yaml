@@ -54,54 +54,54 @@ states:
 lead: map の `erDiagram` を、テーブルを列の行を持つノード、補足の `groups` の分類を入れ子のグループにして、構成図の部品の上に描く。関連の端を列の行の高さへ付け替え、両端の多重度とラベル、列の開閉、2 つのテーブルの経路の強調と行が増える関連のマーカーを持つ。
 args:
   - name: layout
-    type: オブジェクト
+    type: object
     required: true
     description: '自動配置の結果（`MapLayout`）。テーブルはノード、分類はグループ。関連の線は、自動配置の経路の両端を、つなぐ列（コメントが `参照: {相手のテーブル}.{列}` の FK の列、相手のテーブル名で始まる名前の FK の列、PK の列の順）の行の縦の中ほどの、左右の辺のうち相手のテーブルの中心に近い方の辺（横の中心の差が無いときは右の辺）へ付け替え、両端のテーブルとその祖先のグループ以外のテーブルを横切らない経路で描く'
   - name: layout.nodes[].columns
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: テーブルの列（`{ name, type, keys, comment, note }`。`keys` は `PK`・`FK`・`UK` の並び）。列ごとにキー・名前・型の行と、`note`（補足の `{テーブル}.{列}` の説明）か `comment` があるときは説明のボタンを描く
+    description: テーブルの列（`{ name, type, keys, comment, note }`。`keys` は `PK`・`FK`・`UK` の並び）。列ごとにキー・名前・型の行と、`note`（補足の `{テーブル}.{列}` の説明）か `comment` があるときは説明のボタンを描く（要素はオブジェクト）
   - name: layout.wires[].cardinality
-    type: オブジェクト
+    type: object
     required: true
     description: 関連の両端の多重度（`{ from, to }`。値は `1`・`0..1`・`1..n`・`0..n`）。端の横の区間の上側に文字で出す
   - name: layout.wires[].dashed
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: '`..` の関連。破線で描く。関連の線はどれも矢じりを持たない'
   - name: collapsed
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 列を閉じたテーブル名と、閉じた分類の ID。閉じたテーブルはテーブル名と右向きの山形の開閉のボタンの 1 行で描き（列の数はボタンのスクリーンリーダー向けの名前に持つ）、閉じた分類は名前の行の下の行に「テーブル {数} 件」を出す
   - name: entered
-    type: 文字列
+    type: string
     required: false
     default: なし（全体）
     description: 中へ入った分類の ID。構成図の部品と同じ
   - name: selected
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 選んだテーブル名。1 つならその関連と相手のテーブル、2 つなら 2 つをつなぐ最短の経路に乗る全ての関連とテーブルを残す
   - name: fanouts
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: 2 つ選んだときに、経路を 1 の側から多の側へたどる関連（`{ wire, from, to }`）。関連の両端を除いた最も長い区間の中ほどの、ラベルの反対側に `button.map-er-fanout`（「×n」）を配置する
+    description: 2 つ選んだときに、経路を 1 の側から多の側へたどる関連（`{ wire, from, to }`）。関連の両端を除いた最も長い区間の中ほどの、ラベルの反対側に `button.map-er-fanout`（「×n」）を配置する（要素はオブジェクト）
   - name: focus
-    type: オブジェクト
+    type: object
     required: false
     default: なし（薄くしない）
     description: 案内・線のホバーで強調するテーブルと関連。構成図の部品と同じ
   - name: packets
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: データの印を流す関連。向きは関連の両端の多重度で決め、多い側（`}|`・`}o`・`|{`・`o{` の端）のテーブルから少ない側のテーブルへ流す（多い側が線の元なら `forward`、先なら `backward`。両端が同じ側の関連は `forward`）。ほかは構成図の部品と同じ
+    description: データの印を流す関連。向きは関連の両端の多重度で決め、多い側（`}|`・`}o`・`|{`・`o{` の端）のテーブルから少ない側のテーブルへ流す（多い側が線の元なら `forward`、先なら `backward`。両端が同じ側の関連は `forward`）。ほかは構成図の部品と同じ（要素はオブジェクト）
   - name: terms
-    type: オブジェクト
+    type: object
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応。テーブル名と列の名前の中の用語を `span.mdmark-term` にする
@@ -133,15 +133,19 @@ uses:
   - component: CMP-472-38#
     how: 列の説明・テーブルと関連の説明・行が増える旨のマーカーの説明
 accessibility:
-  - 列の開閉のボタンは `aria-expanded` と `aria-label="{テーブル}の列を開く"`（開いているときは `閉じる`）を持つ
-  - 列の説明のボタンと行が増える旨のマーカーは `button` で、フォーカスとポインターで図のツールチップを出し、`aria-describedby` でつなぐ。Esc とフォーカスを解除したときに閉じる
-  - テーブルのノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、列の開閉と列の説明のボタンを入れ子にしない。選んだかをスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える
-  - 列の名前の文字は選んでコピーできる
-  - 列の開閉のボタンと列の説明のボタンは、押せる大きさを 24px 四方にする
-  - 行が増える旨のマーカーは色だけでなく「×n」の文字で示す
-  - 列の説明のボタン（`.map-er-note`）の上のポインターの形状は、ほかのボタンと同じ `pointer` にし、`help` にしない
+  rules:
+    - 列の開閉のボタンは `aria-expanded` と `aria-label="{テーブル}の列を開く"`（開いているときは `閉じる`）を持つ
+    - 列の説明のボタンと行が増える旨のマーカーは `button` で、フォーカスとポインターで図のツールチップを出し、`aria-describedby` でつなぐ。Esc とフォーカスを解除したときに閉じる
+    - テーブルのノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、列の開閉と列の説明のボタンを入れ子にしない。選んだかをスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える
+    - 列の名前の文字は選んでコピーできる
+    - 列の開閉のボタンと列の説明のボタンは、押せる大きさを 24px 四方にする
+    - 行が増える旨のマーカーは色だけでなく「×n」の文字で示す
+    - 列の説明のボタン（`.map-er-note`）の上のポインターの形状は、ほかのボタンと同じ `pointer` にし、`help` にしない
 refs:
-  - IF-472-35#constraints[map の ER 図]
+  - to: IF-472-35
+    item: constraints[map の ER 図]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の ER 図」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 test_file: tests/integration/lib/map-er.story.test.ts
 tags:

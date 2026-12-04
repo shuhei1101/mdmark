@@ -15,9 +15,9 @@ states:
 lead: 2 つのリビジョンの Markdown のソースを比べた行を並べ、削除した行を赤・追加した行を緑、対の行で変わった単語を濃い色で出す。HTML 文字列を返却する。
 args:
   - name: blocks
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: '上から順の塊。行の塊は行（`kind`: `same`・`del`・`add` と、単語ごとに変わったかを持つ切れの並び）の配列、埋め込んだ HTML の範囲は部品『埋め込んだ HTML の差分』の引数'
+    description: '上から順の塊。行の塊は行（`kind`: `same`・`del`・`add` と、単語ごとに変わったかを持つ切れの並び）の配列、埋め込んだ HTML の範囲は部品『埋め込んだ HTML の差分』の引数（要素はオブジェクト）'
 slots:
   - name: html
     description: 埋め込んだ HTML の範囲の塊
@@ -46,12 +46,16 @@ uses:
   - component: CMP-472-42#
     how: 埋め込んだ HTML の範囲の塊を描く
 accessibility:
-  - 行の並びは `role="group"`・`aria-label="変更の行"` を持つ
-  - '行頭の `-`・`+` は `aria-hidden` にし、削除した行・追加した行は見えない文字の `削除した行: `・`追加した行: ` を行の頭に持つ（WCAG 1.4.1）'
-  - 変わった単語は、削除した側を `del`、追加した側を `ins` で囲む
-  - 背景色と文字のコントラストはライト・ダークとも 4.5:1 以上
+  rules:
+    - 行の並びは `role="group"`・`aria-label="変更の行"` を持つ
+    - '行頭の `-`・`+` は `aria-hidden` にし、削除した行・追加した行は見えない文字の `削除した行: `・`追加した行: ` を行の頭に持つ（WCAG 1.4.1）'
+    - 変わった単語は、削除した側を `del`、追加した側を `ins` で囲む
+    - 背景色と文字のコントラストはライト・ダークとも 4.5:1 以上
 refs:
-  - IF-472-35#constraints[差分の行]
+  - to: IF-472-35
+    item: constraints[差分の行]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「差分の行」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   モック: '`docs/mock/components/diff-lines/`。色の値は `docs/mock/assets/style.css` の `--mdmark-color-diff-*`'

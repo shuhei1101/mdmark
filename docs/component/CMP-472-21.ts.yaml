@@ -68,30 +68,30 @@ states:
 lead: h1〜h4 の見出しと、次の同じか上の階層の見出しまでの中身。見出しに ID へのアンカーと、中身を開閉するボタンを付ける。
 args:
   - name: level
-    type: 整数
+    type: integer
     required: true
     choices: 1〜4
     description: 見出しの階層
   - name: id
-    type: 文字列
+    type: string
     required: true
     description: 見出しの ID。中身の `id` を `section-{id}` にする
   - name: title
-    type: 文字列
+    type: string
     required: true
     description: 見出しの中身の HTML
   - name: open
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: 中身が開いているか。`toggle` が `true` で `open` が `false` のとき中身を `hidden="until-found"` にする。`toggle` が `false` のときは隠さず、`data-section` だけに写す
   - name: toggle
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: 開閉のボタンを付けるか（`render` は `false` で出し、`mount` が付ける）
   - name: anchor
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: 見出しに ID へのアンカーを付けるか（`anchors` の機能）
@@ -117,15 +117,28 @@ css_properties:
     default: '#52525b（ダーク #b4b4bc）'
     description: 開閉のマーカーとアンカーの色
 accessibility:
-  - 開閉のボタンは見出しの文字をスクリーンリーダー向けの名前にし、`aria-expanded`・`aria-controls` で開閉の状態を示す
-  - 閉じた中身は `hidden="until-found"` で、ページ内検索から開ける
-  - アンカーは `「{見出しの文字}」へのリンク` をスクリーンリーダー向けの名前に持つ
-  - 開閉のボタンで Shift+Enter・Shift+Space を押すと、Shift を押しながらのクリックと同じく入れ子のセクションをまとめて開閉する
+  rules:
+    - 開閉のボタンは見出しの文字をスクリーンリーダー向けの名前にし、`aria-expanded`・`aria-controls` で開閉の状態を示す
+    - 閉じた中身は `hidden="until-found"` で、ページ内検索から開ける
+    - アンカーは `「{見出しの文字}」へのリンク` をスクリーンリーダー向けの名前に持つ
+    - 開閉のボタンで Shift+Enter・Shift+Space を押すと、Shift を押しながらのクリックと同じく入れ子のセクションをまとめて開閉する
 refs:
-  - IF-472-34#constraints[セクション]
-  - IF-472-35#constraints[セクションと行の詳細の開閉]
-  - IF-472-35#constraints[入れ子をまとめて開閉]
-  - IF-472-35#constraints[文書のキーで状態を保つ]
+  - to: IF-472-34
+    item: constraints[セクション]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「セクション」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[セクションと行の詳細の開閉]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「セクションと行の詳細の開閉」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[入れ子をまとめて開閉]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「入れ子をまとめて開閉」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[文書のキーで状態を保つ]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<h{level} class="mdmark-heading" id="{id}"><button class="mdmark-section-toggle" type="button" aria-expanded="{open}" aria-controls="section-{id}">{title}</button><a class="mdmark-anchor" href="#{id}" aria-label="「{見出しの文字}」へのリンク"></a></h{level}><div class="mdmark-section-body" id="section-{id}" data-section="{open なら open、そうでなければ closed}">{中身}</div>`。`toggle` が `false` のときは `button` を配置せず見出しの文字をそのまま出す。モックは `docs/mock/components/section/`'

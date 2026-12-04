@@ -38,12 +38,12 @@ states:
 lead: 本文の `[文字]{color=色}` を、色のプリセットの文字の色と太字で強調する。色だけで意味を伝えない。
 args:
   - name: color
-    type: 列挙
+    type: enum
     required: true
     choices: '`blue`・`red`・`green`・`yellow`・`orange`・`purple`・`gray`'
     description: '`data-color` に入れる色の名前'
   - name: text
-    type: 文字列
+    type: string
     required: true
     description: 強調する文字（行内の Markdown として描く）
 css_properties:
@@ -52,11 +52,18 @@ css_properties:
     default: 値は [デザイン方針](../design-policy.md)
     description: 文字の色。ほかの色の名前も `--mdmark-color-accent-{色}-text` で同じ
 accessibility:
-  - '文字の色に加えて太字（`font-weight: 700`）にし、色だけで意味を伝えない'
-  - 文字と背景色のコントラストを 4.5:1 以上にする
+  rules:
+    - '文字の色に加えて太字（`font-weight: 700`）にし、色だけで意味を伝えない'
+    - 文字と背景色のコントラストを 4.5:1 以上にする
 refs:
-  - IF-472-34#constraints[本文の文字の色]
-  - IF-472-35#constraints[色のプリセット]
+  - to: IF-472-34
+    item: constraints[本文の文字の色]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「本文の文字の色」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[色のプリセット]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「色のプリセット」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<span class="mdmark-color" data-color="{color}">{text}</span>`。色と太字は確認ログの決定（案 A）。モックは `docs/mock/components/color-preset/`'

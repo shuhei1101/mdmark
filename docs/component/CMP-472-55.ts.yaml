@@ -23,9 +23,9 @@ states:
 lead: '`<!-- toc -->` の場所に配置し、文書の h2〜h3 を階層どおりに入れ子にした、各見出しへのリンクを並べる。'
 args:
   - name: headings
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 文書の頭からの h2・h3（`{ level, id, text }`）。h3 は直前の h2 の入れ子にする
+    description: 文書の頭からの h2・h3（`{ level, id, text }`）。h3 は直前の h2 の入れ子にする（要素はオブジェクト）
 css_properties:
   - name: --mdmark-color-link
     syntax: <color>
@@ -36,10 +36,14 @@ css_properties:
     default: '#e4e4e7（ダーク #26262b）'
     description: 目次の枠の線の色
 accessibility:
-  - 目次は `aria-label="目次"` を持つ `nav` で、ランドマークとして飛べる
-  - 入れ子の `ul` で見出しの階層を伝える
+  rules:
+    - 目次は `aria-label="目次"` を持つ `nav` で、ランドマークとして飛べる
+    - 入れ子の `ul` で見出しの階層を伝える
 refs:
-  - IF-472-34#constraints[目次]
+  - to: IF-472-34
+    item: constraints[目次]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「目次」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<nav class="mdmark-toc" aria-label="目次"><p class="mdmark-toc-title">目次</p><ul><li><a href="#{id}">{text}</a><ul>…</ul></li></ul></nav>`。モックは `docs/mock/components/toc/`'

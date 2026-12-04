@@ -21,11 +21,11 @@ states:
 lead: 取り出し元を指定して描いた文書のタイトルの後ろに配置し、押すと差分を開いたり閉じたりする「変更表示」のボタン。HTML 文字列を返却する。
 args:
   - name: controls
-    type: 文字列
+    type: string
     required: true
     description: 開閉する差分の場所の要素の `id`。`aria-controls` に入れる
   - name: expanded
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 差分を開いているか。`aria-expanded` に入れる
@@ -52,10 +52,14 @@ css_properties:
     default: 4px
     description: ボタンの角丸
 accessibility:
-  - '`button` 要素で、`aria-expanded`・`aria-controls` で開閉と開閉する場所を伝える'
-  - アイコンは `aria-hidden` にし、スクリーンリーダー向けの名前は文字の `変更表示`
+  rules:
+    - '`button` 要素で、`aria-expanded`・`aria-controls` で開閉と開閉する場所を伝える'
+    - アイコンは `aria-hidden` にし、スクリーンリーダー向けの名前は文字の `変更表示`
 refs:
-  - IF-472-35#constraints[差分を開く UI]
+  - to: IF-472-35
+    item: constraints[差分を開く UI]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「差分を開く UI」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   モック: '`docs/mock/components/revision-picker/` の「変更表示」（閉じている・開いている）'

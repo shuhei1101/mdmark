@@ -256,70 +256,70 @@ states:
 lead: 拡張子が動画・音声の画像を、再生バーを持つ `video`・`audio` にして図に入れ、title をキャプションにする。印刷では動画の代わりに `poster` の画像を出す。
 args:
   - name: kind
-    type: 列挙
+    type: enum
     required: true
     choices: '`video`・`audio`'
     description: 描く要素
   - name: src
-    type: 文字列
+    type: string
     required: true
     description: 動画・音声の URL
   - name: alt
-    type: 文字列
+    type: string
     required: true
     description: 要素の `aria-label` に入れる名前
   - name: caption
-    type: 文字列
+    type: string
     required: false
     default: '""'
     description: title。空なら `figcaption` を出さない
   - name: width
-    type: 文字列
+    type: string
     required: false
     default: なし（要素の元の幅。本文の幅を超えない）
     choices: '`{数}px`・`{1〜100}%`'
     description: '`figure` の `style` の `--mdmark-image-width` に入れる幅'
   - name: poster
-    type: 文字列
+    type: string
     required: false
     default: なし
     enabled_when: '`kind` が `video` のとき'
     description: 再生前に出す画像の URL。指定したとき、印刷用の `img.mdmark-media-print` も配置する
   - name: autoplay
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 自動で再生するか。`true` のとき `muted` も付ける
   - name: muted
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: ミュートにして始めるか
   - name: loop
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 繰り返し再生するか
   - name: opener
-    type: 列挙
+    type: enum
     required: false
     default: none
     choices: '`none`・`button`・`thumbnail`'
     description: '`none` は再生バーを持つ図。`button` はラベルの文字と再生のアイコンの再生のボタン、`thumbnail` は `poster` の画像に再生のアイコンを重ねた再生のボタンにし、再生バーを出さない（表のセルの中の動画・音声と、属性 `modal`・`thumbnail`）'
   - name: inline
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     enabled_when: '`opener` が `none` 以外のとき'
     description: 文の途中か表のセルの中に配置するか。`false` は画像だけの段落の場所の `div.mdmark-media-inline-figure` に入れ、`true` はボタンとキャプションだけを返す
   - name: resizable
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     enabled_when: '`kind` が `video` で `opener` が `none` のとき'
     description: 動画の右下の角に、縦横の比を保って幅を変えるリサイズハンドルを配置するか（機能 `media-resize`）
   - name: resizeState
-    type: 列挙
+    type: enum
     required: false
     default: idle
     choices: '`idle`・`hover`・`focus`'
@@ -338,15 +338,31 @@ css_properties:
     syntax: <length>
     default: '`80dvh`'
     description: 再生バーを持つ動画の高さの上限。`{max-height=…}`・ページの設定・設定の `media.max-height` の値を `figure` の `style` で指定する。幅は縦横の比で縮む。リサイズハンドルで変えた大きさと印刷には適用しない
+persisted_state:
+  - what: 動画の幅
+    store: session_storage
+    key: mdmark-media-width:{pathname}#{動画の通し番号}:{src}
+    save_on: リサイズハンドルのドラッグ・↑・↓で幅を変えたとき（ダブルクリックで開いた直後の大きさに戻したときはキーを削除する）
+    restore_on: 同じタブで同じページを描き直したとき（再読み込みを含む）
 accessibility:
-  - 要素は `controls` を持ち、ブラウザの再生バーをキーボードで操作できる。`aria-label` に alt を入れる
-  - 自動で再生する動画は `muted` で始め、音を出さない
-  - 印刷用の `poster` の画像は `alt=""` で、キャプションが名前を持つ
-  - リサイズハンドルは `button` で Tab でフォーカスでき、名前は `「{alt}」の大きさを変える`（alt が空なら `src` のファイル名）。押せる範囲は 24×24 CSS px で、`↑`・`↓` で大きさを変え、ダブルクリックで開いた直後の大きさに戻す。押してもメニューを開かず、`aria-haspopup`・`popovertarget` を持たない
+  rules:
+    - 要素は `controls` を持ち、ブラウザの再生バーをキーボードで操作できる。`aria-label` に alt を入れる
+    - 自動で再生する動画は `muted` で始め、音を出さない
+    - 印刷用の `poster` の画像は `alt=""` で、キャプションが名前を持つ
+    - リサイズハンドルは `button` で Tab でフォーカスでき、名前は `「{alt}」の大きさを変える`（alt が空なら `src` のファイル名）。押せる範囲は 24×24 CSS px で、`↑`・`↓` で大きさを変え、ダブルクリックで開いた直後の大きさに戻す。押してもメニューを開かず、`aria-haspopup`・`popovertarget` を持たない
 refs:
-  - IF-472-34#constraints[動画と音声]
-  - IF-472-35#constraints[印刷の画像と動画]
-  - IF-472-35#constraints[動画の大きさのリサイズハンドル]
+  - to: IF-472-34
+    item: constraints[動画と音声]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[印刷の画像と動画]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「印刷の画像と動画」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[動画の大きさのリサイズハンドル]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<figure class="mdmark-figure mdmark-media" style="--mdmark-image-width: {width}"><video src="{src}" controls preload="metadata" playsinline aria-label="{alt}" poster="{poster}"></video><img class="mdmark-media-print" src="{poster}" alt=""><figcaption class="mdmark-figure-caption">{caption}</figcaption></figure>`。音声は `audio`（`playsinline` を持たない）。再生のボタンは `<button class="mdmark-media-open" type="button" aria-haspopup="dialog" data-media-kind data-media-src …>{アイコン}<span class="mdmark-media-open-label">{alt}</span></button><span class="mdmark-media-open-caption">{caption}</span>`（`thumbnail` は class `mdmark-media-thumb`・中身は `<img src="{poster}" alt="">` とアイコン・`aria-label="{alt}"`）。モックは `docs/mock/components/media/`'

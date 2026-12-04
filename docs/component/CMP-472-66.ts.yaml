@@ -28,18 +28,22 @@ states:
 lead: 描いた文書の末尾に、その文書を参照している文書をタイトル「関連文書」のリンクの一覧として配置する。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。
 args:
   - name: id
-    type: 文字列
+    type: string
     required: true
     description: タイトルの要素の `id`。一覧の `aria-labelledby` が指す
   - name: docs
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 並べる文書（`{ title, href }`）。並びの順に出す。空なら空文字を返却する（一覧を配置しない）
+    description: 並べる文書（`{ title, href }`）。並びの順に出す。空なら空文字を返却する（一覧を配置しない）（要素はオブジェクト）
 accessibility:
-  - 一覧は `nav` で、タイトル「関連文書」を `aria-labelledby` でスクリーンリーダー向けの名前にする
-  - 文書は `ul` の項目のリンクで、件数をスクリーンリーダーで伝える
+  rules:
+    - 一覧は `nav` で、タイトル「関連文書」を `aria-labelledby` でスクリーンリーダー向けの名前にする
+    - 文書は `ul` の項目のリンクで、件数をスクリーンリーダーで伝える
 refs:
-  - IF-472-35#constraints[関連文書と被参照の一覧]
+  - to: IF-472-35
+    item: constraints[関連文書と被参照の一覧]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「関連文書と被参照の一覧」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   出力の構造: '`<nav class="mdmark-backlinks" aria-labelledby="{id}"><p class="mdmark-backlinks-title" id="{id}">関連文書</p><ul><li><a href="{href}">{title}</a></li>…</ul></nav>`。タイトルの文言は確認ログの決定。モックは `docs/mock/components/backlinks/`'

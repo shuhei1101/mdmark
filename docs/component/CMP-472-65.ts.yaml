@@ -65,16 +65,16 @@ states:
 lead: 外部ライブラリを読み込めないマーカーの場所に配置する枠。何が起きたかをタイトルに、マーカーの名前と修正方法を本文に出す。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。
 args:
   - name: name
-    type: 文字列
+    type: string
     required: true
     description: 読み込めなかったマーカーの名前。本文の `code` に入れる（HTML として特別な文字はエスケープする）
   - name: figure
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: 図のマーカーか。タイトルを `この図を表示できません`（true）か `この箇所を表示できません`（false）にする
   - name: source
-    type: 列挙
+    type: enum
     required: false
     default: library
     choices: '`library`（本文 `表示に使用するライブラリ（{name}）を…`）・`extension`（本文 `表示に使用する拡張（{name}）を…`）・`diff-revisions`（タイトル `変更の履歴を表示できません`・本文 `リビジョンの一覧を取り出せませんでした。時間をおいて、変更をもう一度開いてください。`）・`diff-content`（タイトル `このリビジョンの本文を表示できません`・本文 `「{name}」の本文を取り出せませんでした。別のリビジョンを選んでください。`）・`diff-blocks`（タイトル `変更を表示できません`・本文 `比べるリビジョンの本文を取り出せませんでした。色分けせずに表示しています。`）・`icons`（タイトル `アイコンを表示できません`・本文 `Lucide のアイコンを読み込めませんでした。アイコンの場所は記載した文字で表示しています。通信を確認してもう一度開いてください。`。`name` と `figure` を使用しない）'
@@ -98,12 +98,19 @@ css_properties:
     default: 4px
     description: 枠の角丸
 accessibility:
-  - 枠は `role="status"` を持ち、スクリーンリーダーがタイトルと本文を伝達する
-  - タイトルは `strong`（class `mdmark-notice-title`）、本文は `p` で、色に頼らず文言で伝える
-  - マーカーの名前は長くても枠の中で折り返し、横スクロールを出さない
+  rules:
+    - 枠は `role="status"` を持ち、スクリーンリーダーがタイトルと本文を伝達する
+    - タイトルは `strong`（class `mdmark-notice-title`）、本文は `p` で、色に頼らず文言で伝える
+    - マーカーの名前は長くても枠の中で折り返し、横スクロールを出さない
 refs:
-  - IF-472-35#constraints[通知ブロック]
-  - IF-472-32#constraints[読み込み]
+  - to: IF-472-35
+    item: constraints[通知ブロック]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「通知ブロック」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-32
+    item: constraints[読み込み]
+    type: references
+    when: インターフェース定義『拡張を登録する』の制約「読み込み」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
   出力: '`<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">{タイトル}</strong><p>表示に使用するライブラリ（<code>{name}</code>）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。</p></div>`。文言は確認ログの決定（通知ブロックの文言）。モックは `docs/mock/components/notice/`'
 test_file: tests/integration/lib/notice.story.test.ts

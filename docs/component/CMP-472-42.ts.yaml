@@ -19,35 +19,35 @@ states:
 lead: 差分の中の `<!-- html -->` の範囲を、右端に「HTML」のラベルを持つ見出しで囲む。変えた範囲は「ソース」「プレビュー」で、行の色分けと前と後の描いた結果を切り替える。HTML 文字列を返却する。
 args:
   - name: changed
-    type: 真偽値
+    type: boolean
     required: true
     description: 前か後で範囲を変えたか。false なら見方の切り替えを付けず、ラベルだけの見出しにする
   - name: view
-    type: 列挙
+    type: enum
     required: false
     default: source
     choices: '`source`（ソースの行の色分け）・`rendered`（前と後の描いた結果）'
     enabled_when: '`changed` が true のとき'
     description: 今の見方
   - name: sides
-    type: 列挙
+    type: enum
     required: false
     default: side
     choices: '`side`（横に並べる）・`stack`（縦に並べる）'
     enabled_when: '`view` が `rendered` のとき'
     description: 前と後の並べ方。幅が狭いときは `stack`
   - name: lines
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 範囲のソースの行。構造は部品『差分の行』の行と同じ
+    description: 範囲のソースの行。構造は部品『差分の行』の行と同じ（要素はオブジェクト）
   - name: before
-    type: オブジェクト
+    type: object
     required: false
     default: なし（前のリビジョンに範囲が無い）
     enabled_when: '`changed` が true のとき'
     description: 前のリビジョンの説明（`label`）と、スクリプトとイベントの属性を落とした範囲の HTML（`html`）
   - name: after
-    type: オブジェクト
+    type: object
     required: false
     default: なし（後のリビジョンに範囲が無い）
     enabled_when: '`changed` が true のとき'
@@ -61,11 +61,15 @@ uses:
   - component: CMP-472-41#
     how: プレビューの前と後の HTML を今の埋め込んだ HTML の描画で出す
 accessibility:
-  - 見方のボタンは `role="group"`・`aria-label="HTML の見方"` の中に配置し、押した状態を `aria-pressed` で伝える
-  - 「HTML」のラベルは文字で、色に頼らない
-  - 前と後の側は `figure` で、`figcaption` に `前`・`後` とリビジョンの説明を出す
+  rules:
+    - 見方のボタンは `role="group"`・`aria-label="HTML の見方"` の中に配置し、押した状態を `aria-pressed` で伝える
+    - 「HTML」のラベルは文字で、色に頼らない
+    - 前と後の側は `figure` で、`figcaption` に `前`・`後` とリビジョンの説明を出す
 refs:
-  - IF-472-35#constraints[埋め込んだ HTML の差分]
+  - to: IF-472-35
+    item: constraints[埋め込んだ HTML の差分]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「埋め込んだ HTML の差分」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   モック: '`docs/mock/components/diff-html-switch/`'

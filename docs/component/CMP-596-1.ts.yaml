@@ -52,66 +52,66 @@ states:
 lead: map の `classDiagram` を、クラスを属性とメソッドの区画を持つノード、namespace をグループにして構成図の部品の上に描き、関係の端の形状・多重度・ラベルとメンバーの開閉を持つ。
 args:
   - name: layout
-    type: オブジェクト
+    type: object
     required: true
     description: 自動配置の結果（`MapLayout`）。クラスとノートはノード、namespace はグループ。ノートのノードは、描くフォントで測った文の幅に左右の余白（左 10px・右 28px）と枠線を加えた幅で、ノードの幅で折り返した文の行が全て入る高さにする。`map.node_fit` が `width` のとき、クラスの幅は描くフォントで測った名前の幅に同じ余白と枠線を加えた幅（下限 220px・上限 360px）とメンバーの行の幅の大きい方にする。関係は矢じりの無い線（`..` は破線）で描く
   - name: layout.nodes[].classMembers
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: クラスのメンバー（`{ visibility, text, method, isStatic, isAbstract, note }`）。属性とメソッドを区切り線で分けた 2 つの区画に並べ、クラスの幅に収まらない行は折り返して、その行を折り返した行の数の高さにする。`text` の型の `~` は読み取りで `<`・`>` にした文字。静的は下線、抽象は斜体。`note` を持つ行に説明のボタンを配置する
+    description: クラスのメンバー（`{ visibility, text, method, isStatic, isAbstract, note }`）。属性とメソッドを区切り線で分けた 2 つの区画に並べ、クラスの幅に収まらない行は折り返して、その行を折り返した行の数の高さにする。`text` の型の `~` は読み取りで `<`・`>` にした文字。静的は下線、抽象は斜体。`note` を持つ行に説明のボタンを配置する（要素はオブジェクト）
   - name: layout.nodes[].annotation
-    type: 文字列
+    type: string
     required: false
     default: なし（出さない）
     description: '`<<…>>` の中身。名前の上に `«…»` で出し、種類の行「クラス」に代える'
   - name: layout.ends
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: 関係の端（`{ wire, at, shape, card }`。`at` は `from`・`to`、`shape` は `triangle`・`diamond-filled`・`diamond-open`・`arrow`）。線の端に形状を、端の近くに多重度を描く。同じ点から出る・入る端は辺に沿って 16px ずつずらす
+    description: 関係の端（`{ wire, at, shape, card }`。`at` は `from`・`to`、`shape` は `triangle`・`diamond-filled`・`diamond-open`・`arrow`）。線の端に形状を、端の近くに多重度を描く。同じ点から出る・入る端は辺に沿って 16px ずつずらす（要素はオブジェクト）
   - name: collapsed
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 閉じた namespace とメンバーを閉じたクラスの ID。閉じた namespace は名前の行の下の行に「クラス {数} 件」、閉じたクラスは名前と右向きの山形の開閉のボタンの 1 行（メンバーの数はボタンのスクリーンリーダー向けの名前に持つ。クラス名の行は種類の行を持たない 1 行で、種類の文字と開閉のボタンを同じ行の右端に置く）
   - name: entered
-    type: 文字列
+    type: string
     required: false
     default: なし（全体）
     description: 中へ入った namespace の ID。構成図の部品と同じ
   - name: selected
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 選んだクラスの ID。1 つなら関係と相手、2 つならつなぐ最短の経路を残す
   - name: focus
-    type: オブジェクト
+    type: object
     required: false
     default: なし（薄くしない）
     description: 案内・線のホバーで強調するクラスと関係。構成図の部品と同じ
   - name: packets
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: データの印を流す関係（線）。構成図の部品と同じ
+    description: データの印を流す関係（線）。構成図の部品と同じ（要素はオブジェクト）
   - name: hints
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: '`false` のとき、クラス・namespace の説明のマーカーとメンバーの説明のボタンを配置せず、関係の押せる帯に `aria-describedby` を付けない'
   - name: terms
-    type: オブジェクト
+    type: object
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応。クラスの名前とノートの文の中の用語を `span.mdmark-term` にする
   - name: links
-    type: オブジェクト
+    type: object
     required: false
     default: '{}'
     description: Mermaid の `click`・`link` の行のクラスの ID からリンク先への対応（許可したものだけ）。構成図の部品の `links` と同じ
   - name: layout.nodes[].style
-    type: オブジェクト
+    type: object
     required: false
     default: なし（map の配色）
     description: Mermaid の `style` と、`cssClass` で当てた `classDef` から読み取った色（`{ fill, stroke, color }`）。部品設計『mapの構成図』の `layout.nodes[].style` と同じく、クラスのノードの面・枠線・文字の色にする
@@ -134,13 +134,17 @@ uses:
   - component: CMP-472-38#
     how: クラス・メンバー・関係の説明
 accessibility:
-  - クラスのノードは構成図のノードと同じく、ノードの全体を覆う押せる要素が `tabindex="0"` を持ってフォーカスを受け、選んだかを `（選択中）` で伝える
-  - メンバーの区画は `role="list"`、行は `role="listitem"` を持ち、可視性の記号も読み上げの対象にする。メンバーの説明のボタンは `aria-label="{メンバー名}の説明"` を持つ
-  - クラスの開閉のボタンは `aria-expanded` と、「{クラス名}のメンバーを開く」「…を閉じる」の名前を持つ
-  - 関係の端の形状と多重度は飾りとして `aria-hidden`、関係の押せる帯は `aria-label="{元}から{先}への{関係の種類}"`（継承・実現・合成・集約・関連・依存・リンク）を持つ
-  - メンバーの説明のボタン（`.map-class-note`）の上のポインターの形状は、ほかのボタンと同じ `pointer` にし、`help` にしない
+  rules:
+    - クラスのノードは構成図のノードと同じく、ノードの全体を覆う押せる要素が `tabindex="0"` を持ってフォーカスを受け、選んだかを `（選択中）` で伝える
+    - メンバーの区画は `role="list"`、行は `role="listitem"` を持ち、可視性の記号も読み上げの対象にする。メンバーの説明のボタンは `aria-label="{メンバー名}の説明"` を持つ
+    - クラスの開閉のボタンは `aria-expanded` と、「{クラス名}のメンバーを開く」「…を閉じる」の名前を持つ
+    - 関係の端の形状と多重度は飾りとして `aria-hidden`、関係の押せる帯は `aria-label="{元}から{先}への{関係の種類}"`（継承・実現・合成・集約・関連・依存・リンク）を持つ
+    - メンバーの説明のボタン（`.map-class-note`）の上のポインターの形状は、ほかのボタンと同じ `pointer` にし、`help` にしない
 refs:
-  - IF-472-35#constraints[map のクラス図]
+  - to: IF-472-35
+    item: constraints[map のクラス図]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map のクラス図」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 test_file: tests/integration/lib/map-class.story.test.ts
 tags:

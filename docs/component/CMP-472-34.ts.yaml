@@ -14,7 +14,7 @@ states:
 lead: 描いた文書をスクロールする場所の高さ分スクロールすると、スクロールする場所の右下に出し、押すと描いた文書の先頭へ戻すボタン。HTML 文字列を返却する。
 args:
   - name: hidden
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: ボタンを隠しているか。`hidden` 属性に写す。`mount` は隠した状態で描き、スクロールの量で付与・解除する
@@ -65,12 +65,16 @@ css_properties:
     default: 4px
     description: ボタンの角丸
 accessibility:
-  - '`button` 要素（`type="button"`）で、`aria-label`・`title` を「先頭へ戻る」にする。アイコンは `aria-hidden` にする'
-  - 隠している間は `hidden` を付け、Tab で届かずスクリーンリーダーにも出さない
-  - キーボードのフォーカスは、`--mdmark-color-link` の 2px の輪郭を 2px 離して出す
-  - 幅と高さは 44×44px 以上にする
+  rules:
+    - '`button` 要素（`type="button"`）で、`aria-label`・`title` を「先頭へ戻る」にする。アイコンは `aria-hidden` にする'
+    - 隠している間は `hidden` を付け、Tab で届かずスクリーンリーダーにも出さない
+    - キーボードのフォーカスは、`--mdmark-color-link` の 2px の輪郭を 2px 離して出す
+    - 幅と高さは 44×44px 以上にする
 refs:
-  - IF-472-35#constraints[先頭へ戻るボタン]
+  - to: IF-472-35
+    item: constraints[先頭へ戻るボタン]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「先頭へ戻るボタン」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 aliases:
   - back-to-top

@@ -8,54 +8,54 @@ status: planned
 test_file: tests/integration/lib/map-list.story.test.ts
 args:
   - name: label
-    type: 文字列
+    type: string
     required: true
     description: 一覧のスクリーンリーダー向けの名前（`「{図の題名}」の一覧`）
   - name: items
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: '一覧の項目。Mermaid の記載順に並べる。構成図はグループを `children` を持つ項目、ノードを項目にした入れ子で、シーケンス図は `name` が「{送信元} → {送信先}: {メッセージ}」の項目だけの並び'
+    description: '一覧の項目。Mermaid の記載順に並べる。構成図はグループを `children` を持つ項目、ノードを項目にした入れ子で、シーケンス図は `name` が「{送信元} → {送信先}: {メッセージ}」の項目だけの並び（要素はオブジェクト）'
   - name: items[].name
-    type: 文字列
+    type: string
     required: true
     description: ノード・グループの名前か、メッセージの項目の文字
   - name: items[].id
-    type: 文字列
+    type: string
     required: true
     description: 項目を一意に指す ID。構成図はノード・グループの ID（補足の `notes` と同じキー）、シーケンス図はメッセージの番号。項目の `data-id` に入れる
   - name: items[].kind
-    type: 文字列
+    type: string
     required: false
     default: なし（種類を出さない）
     description: 種類の名前（設定の `map.kinds` の `label`。グループは `グループ`）
   - name: items[].note
-    type: 文字列
+    type: string
     required: false
     default: なし
     description: 補足の `notes` の説明
   - name: items[].out
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 出る線の文字（「→ {相手の名前}」と、ラベルがあれば「（{ラベル}）」）。名前の行の下に 1 行ずつ並べる
   - name: items[].change
-    type: 列挙
+    type: enum
     required: false
     default: なし
     choices: '`added`・`changed`・`removed`'
     description: 計画した変更。名前の後ろに図と同じ変更のバッジを配置し、`removed` は名前に 2px の取り消し線を引く
   - name: items[].children
-    type: オブジェクトの配列
+    type: array
     required: false
     default: なし（子を持たない項目）
-    description: グループの中の項目（`items` と同じ構造）
+    description: グループの中の項目（`items` と同じ構造）（要素はオブジェクト）
   - name: collapsed
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 閉じた子を持つ項目の ID（`items[].id`）。`aria-expanded="false"` にし、子の項目を隠す
   - name: focused
-    type: 文字列
+    type: string
     required: false
     default: 最初の項目
     description: '`tabindex="0"` を持たせる項目の ID（`items[].id`。ほかの項目は `tabindex="-1"`）'
@@ -96,12 +96,16 @@ uses:
   - component: CMP-472-8#
     how: 子を持つ項目の開閉の山形
 accessibility:
-  - 一覧は `role="tree"` と `aria-label`（`label`）を持ち、項目は `role="treeitem"`・`aria-level`、子を持つ項目は `aria-expanded` と子の `role="group"` を持つ
-  - フォーカスは 1 つの項目にだけ `tabindex="0"` を持たせ（roving tabindex）、フォーカスの枠を項目の行に見せる
-  - 項目のスクリーンリーダー向けの名前は「{名前}、{変更の名前}、{種類}、{説明}、出る線 {数} 本」の順（持たないものは飛ばす）。変更のバッジは色だけで伝えず文字を持ち、`removed` は破線の枠線
-  - 一覧の項目は見出しの要素を使用せず、文書の目次に出ない
+  rules:
+    - 一覧は `role="tree"` と `aria-label`（`label`）を持ち、項目は `role="treeitem"`・`aria-level`、子を持つ項目は `aria-expanded` と子の `role="group"` を持つ
+    - フォーカスは 1 つの項目にだけ `tabindex="0"` を持たせ（roving tabindex）、フォーカスの枠を項目の行に見せる
+    - 項目のスクリーンリーダー向けの名前は「{名前}、{変更の名前}、{種類}、{説明}、出る線 {数} 本」の順（持たないものは飛ばす）。変更のバッジは色だけで伝えず文字を持ち、`removed` は破線の枠線
+    - 一覧の項目は見出しの要素を使用せず、文書の目次に出ない
 refs:
-  - IF-472-35#constraints[map の一覧の表示]
+  - to: IF-472-35
+    item: constraints[map の一覧の表示]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の一覧の表示」を変えるときに、この部品の外観と挙動を突き合わせる。
 tags:
   - name: topic:map
   - name: topic:一覧

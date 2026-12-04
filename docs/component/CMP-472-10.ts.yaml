@@ -7,23 +7,23 @@ story: Parts/CardGrid
 test_file: tests/integration/lib/card-grid.story.test.ts
 args:
   - name: items
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 項目ごとのカード。1 個以上
+    description: 項目ごとのカード。1 個以上（要素はオブジェクト）
   - name: items[].title
-    type: 文字列（HTML）
+    type: string
     required: true
     description: カードのタイトル。項目の最初のリンクの文字（リンクの無い項目は最初の行の文字）
   - name: items[].href
-    type: 文字列
+    type: string
     required: false
     description: リンク先。無いときはリンクではないカード（`div`）にする
   - name: items[].icon
-    type: 文字列
+    type: string
     required: false
     description: アイコンの名前（Lucide の名前。記法の `icon\:名前` の `名前`）。部品が記法のアイコンと同じ要素に class `mdmark-card-grid-icon` を追加して組み立てる。無いときはアイコンを配置せず、タイトルを左端から始める
   - name: items[].description
-    type: 文字列（HTML）
+    type: string
     required: false
     description: タイトルの下に出す説明
 states:
@@ -75,12 +75,18 @@ css_properties:
     default: 4px
     description: カードの角丸
 accessibility:
-  - 格子は `ul`、カードは `li` に入れ、記載した順の DOM の並びのまま並べる
-  - リンクのカードは 1 つの `a` で、Tab で記載した順にフォーカスでき、フォーカスの輪郭を出す。リンクの無いカードは Tab で止まらない
-  - リンクのカードはタイトルをリンクの色と下線にし、色だけでリンクと分からせない。アイコンは `aria-hidden`
+  rules:
+    - 格子は `ul`、カードは `li` に入れ、記載した順の DOM の並びのまま並べる
+    - リンクのカードは 1 つの `a` で、Tab で記載した順にフォーカスでき、フォーカスの輪郭を出す。リンクの無いカードは Tab で止まらない
+    - リンクのカードはタイトルをリンクの色と下線にし、色だけでリンクと分からせない。アイコンは `aria-hidden`
 refs:
-  - IF-472-34#constraints[カードの格子]
-  - CMP-472-9#
+  - to: IF-472-34
+    item: constraints[カードの格子]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「カードの格子」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: CMP-472-9
+    type: references
+    when: 部品『カード』の引数とスロットを変えるときに、この部品から指定する値を突き合わせる。
 status: planned
 notes:
   HTML: '`<ul class="mdmark-card-grid"><li><a class="mdmark-card-grid-item" href="{href}">{icon}<span class="mdmark-card-grid-title">{title}</span><p class="mdmark-card-grid-desc">{description}</p></a></li>…</ul>`（リンクの無い項目は `a` の代わりに `div`）。列は `repeat(auto-fill, minmax(min(100%, 14rem), 1fr))`。モックは `docs/mock/components/card-grid/`（確認ログ）'

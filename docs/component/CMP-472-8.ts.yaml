@@ -7,11 +7,11 @@ story: Parts/InlineIcon
 test_file: tests/integration/lib/inline-icon.story.test.ts
 args:
   - name: name
-    type: 文字列
+    type: string
     required: true
     description: Lucide のアイコンの名前（英小文字か数字で始まり、英小文字・数字・`-` だけ）。`data-icon` に入れる
   - name: node
-    type: 配列
+    type: array
     required: false
     default: なし（中が空の要素）
     description: アイコンの IconNode（`[要素名, 属性][]`）。配布物にまとめた名前と `opts.icons` にある名前で指定し、`svg` の中身にする
@@ -43,10 +43,17 @@ css_properties:
     default: 1em
     description: 行内のアイコンの幅と高さ
 accessibility:
-  - アイコンは `aria-hidden="true"` でスクリーンリーダーから除外し、見出しや段落のスクリーンリーダー向けの名前に名前を含めない
+  rules:
+    - アイコンは `aria-hidden="true"` でスクリーンリーダーから除外し、見出しや段落のスクリーンリーダー向けの名前に名前を含めない
 refs:
-  - IF-472-34#constraints[アイコン]
-  - IF-472-35#constraints[まとめていないアイコンの読み込み]
+  - to: IF-472-34
+    item: constraints[アイコン]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「アイコン」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[まとめていないアイコンの読み込み]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「まとめていないアイコンの読み込み」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<span class="mdmark-inline-icon" data-icon="{name}" aria-hidden="true"><svg class="mdmark-icon" viewBox="0 0 24 24">…</svg></span>`（`node` が無いときは中を空にする）。モックは `docs/mock/components/icon/`'

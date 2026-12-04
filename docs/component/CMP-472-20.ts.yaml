@@ -39,23 +39,23 @@ states:
 lead: '`<!-- steps -->` の範囲の番号付きリストを、番号と項目をつなぐ線を持つ手順にする。'
 args:
   - name: items
-    type: 配列
+    type: array
     required: true
     description: 手順の項目の HTML。記載した順に `li` に入れる
   - name: start
-    type: 整数
+    type: integer
     required: false
     default: '1'
     description: 最初の番号（Markdown の番号付きリストの始まりの番号）。`ol` の `start` に入れる
   - name: collapse
-    type: 列挙
+    type: enum
     required: false
     default: none
     choices: '`none`・`closed`・`open`'
     description: 手順を折り畳みに入れるかと、既定の開閉
     status: planned
   - name: title
-    type: 文字列
+    type: string
     required: false
     default: なし（`手順（{手順の数} ステップ）`）
     enabled_when: '`collapse` が `closed`・`open` のとき'
@@ -67,10 +67,14 @@ css_properties:
     default: '#e4e4e7（ダーク #26262b）'
     description: 番号の丸と、番号をつなぐ線の色
 accessibility:
-  - 手順は `ol` のままで、スクリーンリーダーが項目の数と番号を伝達する
-  - 番号の丸と線は CSS で描き、スクリーンリーダーに含めない
+  rules:
+    - 手順は `ol` のままで、スクリーンリーダーが項目の数と番号を伝達する
+    - 番号の丸と線は CSS で描き、スクリーンリーダーに含めない
 refs:
-  - IF-472-34#constraints[ステップ・ファイルツリー・バッジ]
+  - to: IF-472-34
+    item: constraints[ステップ・ファイルツリー・バッジ]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「ステップ・ファイルツリー・バッジ」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<ol class="mdmark-steps" start="{start}"><li>{項目}</li></ol>`（`start` が 1 のときは属性を省く）。`collapse` が `closed`・`open` のときは `ol` を `<details class="mdmark-collapsible"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）。見出しの外観は表の `mdmark-table-details` と同じ。モックは `docs/mock/components/steps/`'

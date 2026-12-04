@@ -16,10 +16,14 @@ events:
     value: 選んだ文字・前の文字・後ろの文字
     description: '`<mdmark-comments>` が入力欄を開かずにボタンを隠し、`mdmark-comment-quote` を 1 回送信する。隠すまでの間に続けて押しても送信しない'
 accessibility:
-  - '`button` で、スクリーンリーダー向けの名前は表示の文字 `コメント`。アイコンは `aria-hidden`'
-  - DOM は選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に配置し、選んだ後の Tab で届く
+  rules:
+    - '`button` で、スクリーンリーダー向けの名前は表示の文字 `コメント`。アイコンは `aria-hidden`'
+    - DOM は選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に配置し、選んだ後の Tab で届く
 refs:
-  - IF-472-35#constraints[コメントの操作]
+  - to: IF-472-35
+    item: constraints[コメントの操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<button class="mdmark-comment-add" type="button">{message-square-plus のアイコン}コメント</button>`。モックは `docs/mock/components/comment/`'

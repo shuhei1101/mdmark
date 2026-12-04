@@ -135,7 +135,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/component.schema.yaml
-      ref: design-schemas/v8.4.0
+      ref: design-schemas/v12.1.1
     metadata:
       name: title
       description: lead
@@ -149,7 +149,7 @@ documents:
     schema:
       source: knowledge
       path: schemas/design/screen.schema.yaml
-      ref: design-schemas/v8.4.0
+      ref: design-schemas/v12.1.1
     metadata:
       name: title
       description: lead

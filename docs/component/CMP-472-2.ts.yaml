@@ -33,20 +33,20 @@ states:
 lead: GIF の画像に、右上の止める・再生するボタンと、止めたときに重ねる最初のフレームの `canvas` を付ける。
 args:
   - name: src
-    type: 文字列
+    type: string
     required: true
     description: GIF の URL
   - name: alt
-    type: 文字列
+    type: string
     required: true
     description: 画像の代わりの文字
   - name: paused
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: '止めているか。`true` のとき `canvas` を出して `img` を `visibility: hidden` にし、ボタンを `aria-pressed="true"`・`GIF を再生` にする'
   - name: lightbox
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: '`img` を部品『画像の図』の拡大のボタンで包むか'
@@ -65,12 +65,19 @@ css_properties:
     default: '#e4e4e7（ダーク #26262b）'
     description: ボタンの線の色
 accessibility:
-  - ボタンはスクリーンリーダー向けの名前を `GIF を停止`（再生中）・`GIF を再生`（停止中）にし、`aria-pressed` で止めているかを示す。アイコンは lucide の `pause`・`play`
-  - '`prefers-reduced-motion: reduce` のときは止めた状態で始める'
-  - 止めたときの `canvas` は `aria-hidden` で、`img` の `alt` が名前を持つ
+  rules:
+    - ボタンはスクリーンリーダー向けの名前を `GIF を停止`（再生中）・`GIF を再生`（停止中）にし、`aria-pressed` で止めているかを示す。アイコンは lucide の `pause`・`play`
+    - '`prefers-reduced-motion: reduce` のときは止めた状態で始める'
+    - 止めたときの `canvas` は `aria-hidden` で、`img` の `alt` が名前を持つ
 refs:
-  - IF-472-34#constraints[GIF]
-  - IF-472-35#constraints[GIF の止める・再生する]
+  - to: IF-472-34
+    item: constraints[GIF]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「GIF」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[GIF の止める・再生する]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「GIF の止める・再生する」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<span class="mdmark-gif">{画像の図の拡大のボタンで包んだ img}<canvas aria-hidden="true" hidden></canvas><button class="mdmark-gif-toggle" type="button" aria-pressed="false" aria-label="GIF を停止" title="GIF を停止">{lucide の pause}</button></span>`。止め方は PoC 検証の案 A（止めると最初のフレームに戻る）。モックは `docs/mock/components/media/` の GIF の場面'

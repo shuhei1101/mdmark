@@ -90,20 +90,20 @@ states:
 lead: リンク 1 つだけの段落を、アイコン・タイトル・ドメイン・URL を持つカードにする。ファイルへのリンクは種類のアイコンと拡張子を出す添付のカードにする。外へは要求しない。
 args:
   - name: kind
-    type: 列挙
+    type: enum
     required: true
     choices: '`link`（リンクのカード）・`file`（添付のカード）'
     description: '`data-card` に入れるカードの種類'
   - name: href
-    type: 文字列
+    type: string
     required: true
     description: リンク先。`link` はドメインに URL のホスト、URL に記載した URL を出し、`file` はドメインに拡張子の大文字、URL にファイル名を出す
   - name: title
-    type: 文字列
+    type: string
     required: true
     description: タイトル（記載した文字。URL をそのまま記載したときはスキームを除いた URL）
   - name: fileKind
-    type: 列挙
+    type: enum
     required: false
     default: なし
     enabled_when: '`kind` が `file` のとき'
@@ -127,12 +127,19 @@ css_properties:
     default: 4px
     description: カードの角丸は、この値の 2 倍にする
 accessibility:
-  - カードは 1 つの `a` で、スクリーンリーダーはタイトル・ドメイン・URL の順に伝達する。アイコンは `aria-hidden`
-  - ホバーとフォーカスでは線の色を変え、フォーカスの枠を見せる
-  - 長い URL は省略せず折り返し、横スクロールを出さない
+  rules:
+    - カードは 1 つの `a` で、スクリーンリーダーはタイトル・ドメイン・URL の順に伝達する。アイコンは `aria-hidden`
+    - ホバーとフォーカスでは線の色を変え、フォーカスの枠を見せる
+    - 長い URL は省略せず折り返し、横スクロールを出さない
 refs:
-  - IF-472-34#constraints[リンクと添付のカード]
-  - IF-472-35#constraints[印刷の画像と動画]
+  - to: IF-472-34
+    item: constraints[リンクと添付のカード]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[印刷の画像と動画]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「印刷の画像と動画」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<a class="mdmark-card" data-card="{kind}" data-file-kind="{fileKind}" href="{href}"><span class="mdmark-card-icon" aria-hidden="true">{アイコン}</span><span class="mdmark-card-title">{title}</span><span class="mdmark-card-meta"><span class="mdmark-card-domain">{ドメイン}</span><span class="mdmark-card-url">{URL}</span></span></a>`。`iframe` の埋め込みとタイトルの取得はしない（D-39）。モックは `docs/mock/components/link-card/`'

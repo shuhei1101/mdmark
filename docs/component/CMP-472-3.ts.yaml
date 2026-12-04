@@ -7,15 +7,15 @@ story: Parts/DetailsRange
 test_file: tests/integration/lib/details-range.story.test.ts
 args:
   - name: title
-    type: 文字列
+    type: string
     required: true
     description: '`summary` に入れるタイトルの行内の HTML'
   - name: html
-    type: 文字列
+    type: string
     required: true
     description: 折りたたむ中身の HTML
   - name: open
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 開いた状態から始めるか。`true` なら `details` に `open` を付ける
@@ -37,10 +37,17 @@ states:
       - name: open
         value: 'true'
 accessibility:
-  - '`details` と `summary` の既定の開閉の操作（Enter・Space）と開閉の状態のスクリーンリーダーを使用する'
+  rules:
+    - '`details` と `summary` の既定の開閉の操作（Enter・Space）と開閉の状態のスクリーンリーダーを使用する'
 refs:
-  - IF-472-34#constraints[details の範囲]
-  - IF-472-35#constraints[文書のキーで状態を保つ]
+  - to: IF-472-34
+    item: constraints[details の範囲]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「details の範囲」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[文書のキーで状態を保つ]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<details class="mdmark-collapsible"><summary>{title}</summary>{html}</details>`。タブ・ステップの `collapse` と同じ部品を使用する。モックは `docs/mock/components/details-range/`'

@@ -88,57 +88,57 @@ states:
 lead: 図の枠の下に常に出す、案内（構成図）と再生（シーケンス図・状態遷移図・時系列の図・C4Dynamic）の帯。手順の数に区切った手順のバーと左右の矢印のボタンを 1 行に配置し、始めた後はその下に手順のタイトルと説明の文を出す。
 args:
   - name: mode
-    type: 列挙
+    type: enum
     required: false
     default: walkthrough
     choices: '`walkthrough`・`playback`'
     description: 構成図の案内か、シーケンス図などの再生か。`walkthrough` では単位を手順にする
   - name: unit
-    type: 列挙
+    type: enum
     required: false
     default: message
     choices: '`message`・`transition`・`task`・`period`・`commit`・`relation`'
     description: 再生で進める単位。`playback` の単位の名前を、`message` ではメッセージ、`transition`（状態遷移図）では遷移、`task`（ガントチャート・ジャーニー）ではタスク、`period`（タイムライン）では期間、`commit`（Git グラフ）では commit、`relation`（C4Dynamic）では関係にする
   - name: total
-    type: 整数
+    type: integer
     required: true
     choices: 1 以上
     description: 手順かメッセージの数。手順のバーの区切りの数
   - name: index
-    type: 整数
+    type: integer
     required: false
     default: なし（始める前。帯の枠線と面を出さない）
     choices: 0 から `total - 1`
     description: 今の手順かメッセージの番号
   - name: titles
-    type: 文字列の配列
+    type: array
     required: false
     default: '[]'
-    description: 手順ごとのタイトル。区切りの `title` 属性「{番号}. {タイトル}」と、バーの読み上げの値に使用する
+    description: 手順ごとのタイトル。区切りの `title` 属性「{番号}. {タイトル}」と、バーの読み上げの値に使用する（要素は文字列）
   - name: playing
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 今の手順を繰り返しているか。今の区切りの全体を塗る
   - name: fill
-    type: 数値
+    type: number
     required: false
     default: '0'
     choices: 0 から 1
     description: 廃止。今の区切りは 1 周の進みに合わせて塗らず、`playing` のとき全体を塗る
     status: removed
   - name: title
-    type: 文字列
+    type: string
     required: false
     default: 空（タイトルの要素に `hidden`）
     description: 手順の `title` か、メッセージの文
   - name: text
-    type: 文字列
+    type: string
     required: false
     default: 空（文の要素に `hidden`）
     description: 手順の説明の文。改行はそのまま出す
   - name: label
-    type: 文字列
+    type: string
     required: true
     description: 帯のスクリーンリーダー向けの名前（`{図のタイトル}の案内`・`{図のタイトル}の再生`）
 events:
@@ -154,14 +154,18 @@ uses:
   - component: CMP-472-8#
     how: 左右の矢印のアイコン
 accessibility:
-  - 帯は `role="region"` と `aria-label`（引数 `label`）を持ち、文の要素は `aria-live="polite"`
-  - 手順のバーは `role="slider"`・`tabindex="0"`・`aria-label`（単位の名前）・`aria-valuemin` 0・`aria-valuemax`（`total`）・`aria-valuenow`（今の番号。始める前は 0）・`aria-valuetext`（「{単位} {番号}/{total} {タイトル}」。始める前は「始める前」）・`aria-keyshortcuts`（`ArrowLeft ArrowRight Escape`）を持つ
-  - 左右の矢印のボタンは 24px 以上のアイコンだけのボタンで、スクリーンリーダー向けの名前と `title` を `前の{単位}`・`次の{単位}`（案内では `前の手順`・`次の手順`）にする。押した後に再描画しても、フォーカスを同じ向きのボタンに戻す
-  - 今の手順の区切りは面と 1.5px の縁で、済んだ手順と残りの手順の区切りは塗りの色と今の区切りとの位置で描き分ける
-  - 区切りが 12px より細くなる幅では、手順のバーに `is-dense` を付けて今の区切りを 24px にし、ほかの区切りが残りの幅を分ける
-  - 説明の文の行数によらず、バーと矢印のボタンの位置を変えない
+  rules:
+    - 帯は `role="region"` と `aria-label`（引数 `label`）を持ち、文の要素は `aria-live="polite"`
+    - 手順のバーは `role="slider"`・`tabindex="0"`・`aria-label`（単位の名前）・`aria-valuemin` 0・`aria-valuemax`（`total`）・`aria-valuenow`（今の番号。始める前は 0）・`aria-valuetext`（「{単位} {番号}/{total} {タイトル}」。始める前は「始める前」）・`aria-keyshortcuts`（`ArrowLeft ArrowRight Escape`）を持つ
+    - 左右の矢印のボタンは 24px 以上のアイコンだけのボタンで、スクリーンリーダー向けの名前と `title` を `前の{単位}`・`次の{単位}`（案内では `前の手順`・`次の手順`）にする。押した後に再描画しても、フォーカスを同じ向きのボタンに戻す
+    - 今の手順の区切りは面と 1.5px の縁で、済んだ手順と残りの手順の区切りは塗りの色と今の区切りとの位置で描き分ける
+    - 区切りが 12px より細くなる幅では、手順のバーに `is-dense` を付けて今の区切りを 24px にし、ほかの区切りが残りの幅を分ける
+    - 説明の文の行数によらず、バーと矢印のボタンの位置を変えない
 refs:
-  - IF-472-35#constraints[map の案内と再生の帯]
+  - to: IF-472-35
+    item: constraints[map の案内と再生の帯]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の案内と再生の帯」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 test_file: tests/integration/lib/map-band.story.test.ts
 notes:

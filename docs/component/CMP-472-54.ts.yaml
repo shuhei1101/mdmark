@@ -164,49 +164,49 @@ states:
 lead: 画像 1 つだけの段落の画像を図にし、title のキャプション・幅・配置・テーマごとの出し分けを適用する。押すと拡大する画像は、ボタンで包んで右上に拡大のアイコンを出す。
 args:
   - name: src
-    type: 文字列
+    type: string
     required: true
     description: 画像の URL。`#only-dark`・`#only-light` のフラグメントも残す
   - name: alt
-    type: 文字列
+    type: string
     required: true
     description: 画像の代わりの文字。拡大のボタンのスクリーンリーダー向けの名前にも使用する
   - name: caption
-    type: 文字列
+    type: string
     required: false
     default: '""'
     description: 画像の title。空なら `figcaption` を出さない
   - name: width
-    type: 文字列
+    type: string
     required: false
     default: なし（画像の元の幅。本文の幅を超えない）
     choices: '`{数}px`・`{1〜100}%`'
     description: '`figure` の `style` の `--mdmark-image-width` に入れる幅'
   - name: align
-    type: 列挙
+    type: enum
     required: false
     default: なし（本文の左端に配置し、回り込まない）
     choices: '`left`（左に配置し、右を本文が回り込む）・`center`（中央に配置する）・`right`（右に配置し、左を本文が回り込む）'
     description: '`figure` の `data-align` に入れる配置'
   - name: lightbox
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: 押すと拡大するか。`false` のとき `img` に `data-nolightbox` を付け、ボタンで包まない（`nolightbox` の属性と、`lightbox` の機能がオフのとき）
   - name: only
-    type: 列挙
+    type: enum
     required: false
     default: なし（どちらの配色でも出す）
     choices: '`light`（class `mdmark-only-light`）・`dark`（class `mdmark-only-dark`）'
     description: 出す配色。合わない配色では `figure` の `display` を `none` にする。印刷は明るい配色として扱う
   - name: id
-    type: 文字列
+    type: string
     required: false
     default: なし
     enabled_when: 番号を付けたギャラリーの中の画像のとき
     description: '`figure` の `id`（`fig-{ID}-{a, b, …}`）'
   - name: label
-    type: 文字列
+    type: string
     required: false
     default: '""'
     enabled_when: '`id` を指定したとき'
@@ -238,14 +238,27 @@ uses:
   - component: CMP-472-40#
     how: '`fig` のマーカーの直後の画像は、図表の番号のスロットにこの部品を入れる'
 accessibility:
-  - '拡大のボタンは `画像を拡大: {alt}` をスクリーンリーダー向けの名前に持ち、フォーカスの枠を見せる。右上の拡大のアイコンは `aria-hidden`'
-  - 画像の `alt` は文書に記載したまま残し、キャプションは `figcaption` でスクリーンリーダーに伝える
-  - 'テーマで隠す画像は `display: none` で、スクリーンリーダーにも含めない'
+  rules:
+    - '拡大のボタンは `画像を拡大: {alt}` をスクリーンリーダー向けの名前に持ち、フォーカスの枠を見せる。右上の拡大のアイコンは `aria-hidden`'
+    - 画像の `alt` は文書に記載したまま残し、キャプションは `figcaption` でスクリーンリーダーに伝える
+    - 'テーマで隠す画像は `display: none` で、スクリーンリーダーにも含めない'
 refs:
-  - IF-472-34#constraints[画像の属性]
-  - IF-472-34#constraints[画像の図とキャプション]
-  - IF-472-34#constraints[テーマごとの画像]
-  - IF-472-35#constraints[ライトボックス]
+  - to: IF-472-34
+    item: constraints[画像の属性]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「画像の属性」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[画像の図とキャプション]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「画像の図とキャプション」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[テーマごとの画像]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「テーマごとの画像」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[ライトボックス]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「ライトボックス」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<figure class="mdmark-figure mdmark-image" data-align="{align}" style="--mdmark-image-width: {width}"><button class="mdmark-image-open" type="button" aria-label="画像を拡大: {alt}"><img src="{src}" alt="{alt}"><span class="mdmark-image-open-icon" aria-hidden="true">{lucide の maximize-2}</span></button><figcaption class="mdmark-figure-caption">{caption}</figcaption></figure>`。拡大のボタンは `mount` が付ける（`render` は `img` だけを出す）。モックは `docs/mock/components/figure/`'

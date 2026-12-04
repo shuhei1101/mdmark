@@ -162,19 +162,19 @@ states:
 lead: 記法のマーカーや拡張の引数に読み込めない指定がある箇所に配置し、作成者へ読み込めない指定と修正方法を通知する枠。HTML 文字列を返却し、ブラウザと Node で同じ出力になる。
 args:
   - name: mark
-    type: 文字列
+    type: string
     required: false
     default: '""'
     description: '読み込めない指定を記載したマーカーの文字（`<!-- tabs: {"collapse": "closed"} -->` など）。本文の頭の `code` に入れる（HTML として特別な文字はエスケープする）。空ならマーカーを出さない'
   - name: message
-    type: 文字列
+    type: string
     required: true
     description: 何が読み込めず、どう修正し、どう描いたかの本文。行内のコードにする箇所は `` ` `` で囲む
   - name: items
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: 読み込めない指定が複数あるときの項目（`{ label, message }`）。本文の後の `ul` に、`label` を `code` にして並べる。空なら `ul` を出さない
+    description: 読み込めない指定が複数あるときの項目（`{ label, message }`）。本文の後の `ul` に、`label` を `code` にして並べる。空なら `ul` を出さない（要素はオブジェクト）
 css_properties:
   - name: --mdmark-color-notice-border
     syntax: <color>
@@ -189,12 +189,19 @@ css_properties:
     default: 4px
     description: 枠の角丸
 accessibility:
-  - 枠は `role="note"` を持ち、タイトル `記載の警告` の文言で通知する（色とアイコンだけに頼らない）
-  - タイトルのアイコンは CSS で付け、スクリーンリーダーに含めない
-  - マーカーは長くても枠の中で折り返し、横スクロールを出さない
+  rules:
+    - 枠は `role="note"` を持ち、タイトル `記載の警告` の文言で通知する（色とアイコンだけに頼らない）
+    - タイトルのアイコンは CSS で付け、スクリーンリーダーに含めない
+    - マーカーは長くても枠の中で折り返し、横スクロールを出さない
 refs:
-  - IF-472-34#constraints[作成者の誤り]
-  - IF-472-32#constraints[引数の検査]
+  - to: IF-472-34
+    item: constraints[作成者の誤り]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「作成者の誤り」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-32
+    item: constraints[引数の検査]
+    type: references
+    when: インターフェース定義『拡張を登録する』の制約「引数の検査」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p><code>{mark}</code>{message}</p><ul><li><code>{label}</code>: {message}</li></ul></div>`。呼び名は確認ログの決定（記載方法を誤った箇所に出す枠の呼び名）。モックは `docs/mock/components/syntax-warning/`'
