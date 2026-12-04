@@ -26,7 +26,7 @@ args:
     type: string
     required: false
     default: なし（`label` の先頭の 1 文字を出す）
-    description: '`icon` を `opts.icons` → Lucide のモジュールの順に探して見つかったアイコンの SVG。操作が探して指定する'
+    description: '`icon` を配布物にまとめたアイコン → Lucide のモジュールの順に探して見つかったアイコンの SVG。操作が探して指定する'
   - name: wrapped
     type: boolean
     required: false
@@ -77,7 +77,7 @@ states:
       - name: wrapped
         value: 'true'
   - name: IconMissing
-    description: '`opts.icons` にも Lucide にも無いアイコンの名前のボタン。アイコンの代わりに `label` の先頭の 1 文字を出す'
+    description: '配布物にまとめたアイコンにも Lucide にも無いアイコンの名前のボタン。アイコンの代わりに `label` の先頭の 1 文字を出す'
     args:
       - name: actions
         value: '[{"id":"ask","label":"AI に質問","icon":"no-such-icon"}]'
@@ -107,7 +107,7 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | 選んだ箇所のボタンの並び（`div.mdmark-selection-actions`） | 選択・selection・コメントのボタン・ボタン | 部品『コメントのボタン』 | 別に新規作成する。コメントのボタンは文字を持つ 1 つのボタンで入力欄を開き、選んだ箇所のボタンは利用側が指定した ID とアイコンのボタンの並びで入力欄を開かずに送信し、意味が違う |
-    | アイコンだけのボタン（`button.mdmark-selection-action`） | アイコン・icon・ボタン | 部品『アイコン』・部品『先頭へ戻るボタン』 | 別に新規作成する。行内のアイコンは本文の中の押せない札で、先頭へ戻るボタンはアイコンと動作が固定。アイコンの探し方（`opts.icons` → Lucide のモジュール）は行内のアイコンと同じ処理を使用する |
+    | アイコンだけのボタン（`button.mdmark-selection-action`） | アイコン・icon・ボタン | 部品『アイコン』・部品『先頭へ戻るボタン』 | 別に新規作成する。行内のアイコンは本文の中の押せない札で、先頭へ戻るボタンはアイコンと動作が固定。アイコンの探し方（配布物にまとめたアイコン → Lucide のモジュール）は、行内のアイコンの配布物にまとめたアイコンと Lucide のモジュールを探す処理を使用する |
 tags:
   - name: topic:コメント
     main: true

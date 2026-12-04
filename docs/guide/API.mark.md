@@ -1020,7 +1020,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-comments>` | `removable` | `boolean` |  | 吹き出しに「削除」を出す。既定は `false` |
 | `<mdmark-comments>` | `externalForm` | `boolean` |  | コメントのボタンを押しても入力欄を開かず、選んだ箇所を `mdmark-comment-quote` で送信する。既定は `false` |
 | `<mdmark-comments>` | `matchIgnore` | `string` |  | 箇所を探す前に、空白とこの文字を本文の文字とコメントの両方から除外する。比べ方は [コメントを付ける](#コメントを付ける) の `opts.matchIgnore` と同じ。省くと除外しない |
-| `<mdmark-comments>` | `selectionActions` | `MdmarkSelectionAction[]` |  | 本文を選んだときにコメントのボタンの右へ並べるボタン。`id`（重ならない）・`label`（読み上げとツールチップ）・`icon`（アイコンの名前。`opts.icons` → Lucide の順に探す）を持つ。省くと並べない |
+| `<mdmark-comments>` | `selectionActions` | `MdmarkSelectionAction[]` |  | 本文を選んだときにコメントのボタンの右へ並べるボタン。`id`（重ならない）・`label`（読み上げとツールチップ）・`icon`（アイコンの名前。配布物にまとめたアイコン → Lucide のモジュールの順に探す）を持つ。省くと並べない |
 | `<mdmark-comment-list>` | `comments` | `MdmarkCommentListItem[]` | ✓ | コメント。`id`・`docId`・`docTitle`・`quote`・`location`・`body`・`createdAt`（ISO 8601）を持つ。`id` は重ならない。`docId`・`quote`・`location` は任意で、`docId` を持つコメントは `docTitle` が必須。`location` は選んだ文字の上の行と箇所へ移るボタンの名前の頭に出す場所 |
 | `<mdmark-comment-list>` | `selected` | `string[]` |  | 選択中のコメントの `id`。読み取ると今の選択を返却する |
 | `<mdmark-comment-list>` | `actions` | `MdmarkCommentListAction[]` |  | 選んだコメントへの操作。`key`（重ならない）と `label` を持つ |
@@ -1075,7 +1075,7 @@ map.options = { title: "全体の構成" };
 | `<mdmark-view>`・`<mdmark-comment-list>`・`<mdmark-map>` の指定に誤りがある | 要素の中に通知ブロック（ビューとコメントの一覧は `この箇所を表示できません`、map の図は `この図を表示できません`）を出し、本文に最初に見つけた誤りの指定の名前と修正方法を出す |
 | `<mdmark-comments>` の指定に誤りがある | 要素の中の本文を残し、先頭にタイトル `この箇所を表示できません` の通知ブロックを配置する。コメントの操作は付けない |
 | `<mdmark-comments>` の `selectionActions` に誤りがある | 要素の中の本文を残し、先頭にタイトル `選んだ箇所のボタンを表示できません` の通知ブロックを配置する。コメントの操作と正しい指定のボタンは付ける |
-| `<mdmark-comments>` の `selectionActions[].icon` が `opts.icons` にも Lucide にも無い | ボタンにアイコンの代わりに `label` の先頭の 1 文字を出し、要素の先頭に記載の警告を出す |
+| `<mdmark-comments>` の `selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い | ボタンにアイコンの代わりに `label` の先頭の 1 文字を出し、要素の先頭に記載の警告を出す |
 | `<mdmark-graph>`・`<mdmark-param-graph>` の定義が構造の確認に通らない | 要素の中にタイトル `この図を表示できません` の通知ブロックを出す |
 | 部品のモジュールを読み込めない | 文書の同じ記法と同じ読み込めない旨の通知ブロックを出す |
 

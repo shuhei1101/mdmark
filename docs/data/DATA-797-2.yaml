@@ -81,7 +81,7 @@ fields:
     title: ボタンのアイコン
     type: string
     required: true
-    description: ボタンに出す Lucide のアイコンの名前。行内のアイコン（`icon:名前`）と同じく、`opts.icons` に無ければ Lucide のモジュールを読み込む
+    description: ボタンに出す Lucide のアイコンの名前。配布物にまとめたアイコンに無ければ Lucide のモジュールを読み込む
     example: message-circle-question
 lifecycle:
   - key: （全体）
