@@ -1,0 +1,40 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 文書の作成者が表のマーカーで列の値ごとの並べ替えの順の番号を指定でき、読者がその列で並べ替えると番号の順に並ぶ
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: アプリの画面が `<mdmark-table>` の列の定義で列の値ごとの並べ替えの順の番号を指定でき、利用者がその列で並べ替えると番号の順に並ぶ
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を並べ替えて目当ての行を探す流れは変わらない。並べ替えの比べ方を変えるため、回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/guide/記載する-表に機能を付ける.md
+    new: false
+    change: 表のマーカーの `columns.{列名}` に列の値ごとの並べ替えの順の番号を記載する手順と、番号を指定していない値の並び方を追加する
+    status: todo
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 列の定義で列の値ごとの並べ替えの順の番号を指定する手順と、番号を指定していない値の並び方を追加する
+    status: todo
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: 表のマーカーの `columns.{列名}` のキーの一覧に並べ替えの順の番号のキーを追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-table>` の列の定義のキーの一覧に並べ替えの順の番号のキーを追加する'
+    status: todo
+scope_out:
+  - item: ビューのマーカー・`<mdmark-view>` の表形式のビューの列に並べ替えの順の番号を指定すること
+    reason: 要望は `<mdmark-table>` と Markdown の表のマーカー。ビューの列の設定は別のマーカーの Schema（`schemas/marks/view.schema.json`）が持つ
+    plan: to_file
+  - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
+    reason: release を master へ入れるときに release の作業で記載する
+    plan: none
