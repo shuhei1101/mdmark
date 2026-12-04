@@ -33,6 +33,8 @@ export type MdmarkTableColumn = {
     hideMaxWidth?: number;
     /** `false` の列は並べ替えのボタンを出さず、その列で並べ替えない */
     sortable?: boolean;
+    /** 値ごとの並べ替えの順。セルの値をキー、順の番号（整数）を値にする */
+    sortOrder?: Record<string, number> | undefined;
     /** 本文のセルの中身の縦の位置 */
     verticalAlign?: "top" | "middle";
     /** `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `values` に含めない */

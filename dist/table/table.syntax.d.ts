@@ -53,6 +53,11 @@ export type TableSpec = {
         column: number;
         sort: boolean;
     }>;
+    /** `columns.{列名}.sort_order` の列と組（`sort` の機能を持たない表では入れない） */
+    sortOrders: Array<{
+        column: number;
+        order: Record<string, number>;
+    }>;
     /** 階層にするキーの列の位置 */
     tree?: number | undefined;
     /** 型の列の位置 */

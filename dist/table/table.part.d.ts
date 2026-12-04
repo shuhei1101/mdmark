@@ -111,6 +111,8 @@ export type TableOptions = {
     long?: number[] | undefined;
     /** 並べ替えを付けない列の位置（`data-no-sort`） */
     noSort?: number[] | undefined;
+    /** 列の位置をキー、値と並べ替えの順の番号の組を値にしたオブジェクト（`data-sort-order`） */
+    sortOrder?: Record<number, Record<string, number>> | undefined;
     /** 狭い幅で隠す列としきい値（`data-narrow-hide`。px） */
     narrowHide?: Array<{
         column: number;

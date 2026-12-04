@@ -18222,6 +18222,12 @@ var table_schema_default = {
           sort: {
             type: "boolean"
           },
+          sort_order: {
+            type: "object",
+            additionalProperties: {
+              type: "integer"
+            }
+          },
           total: {
             type: "array",
             items: {
@@ -18557,6 +18563,7 @@ var showChoice = (value) => typeof value === "string" ? value : JSON.stringify(v
 var DECIDING_KEYS = {
   filter: ["type"]
 };
+var WHOLE_KEYS = /* @__PURE__ */ new Set(["sort_order"]);
 var exampleObject = (resolved, root) => {
   const [first] = Object.entries(resolved.properties ?? {});
   return first ? { [first[0]]: exampleOf(first[1], root) } : {};
@@ -18764,6 +18771,9 @@ var removesOwner = (node, context) => {
     return false;
   }
   const owner = path.split(/\.|\[\d+\]/).filter(Boolean).at(-1) ?? "";
+  if (WHOLE_KEYS.has(owner) && removed.size > 0) {
+    return true;
+  }
   return [...node.required ?? [], ...DECIDING_KEYS[owner] ?? []].some(
     (key) => removed.has(key)
   );

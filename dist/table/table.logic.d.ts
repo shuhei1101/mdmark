@@ -22,6 +22,20 @@ export type FilterValue = {
 export declare function parseNumberCell(text: string): number | undefined;
 /** 並べ替えの比較。両方が数値なら数の大きさ、それ以外は辞書の順で比べる */
 export declare function compareCells(a: string, b: string): number;
+/** 値ごとの並べ替えの順で比べるセル */
+export type SortCell = {
+    /** セルの文字。順の番号で前後を決定できないときに `compareCells` で比べる */
+    text: string;
+    /** 順の番号と照合するセルの値。前後の空白を除いて照合する */
+    values: string[];
+};
+/** 値が、文字のキーと整数の番号の組のオブジェクトか */
+export declare function isSortOrder(value: unknown): value is Record<string, number>;
+/** 順の番号でセルを比べ、番号の無いセルを向きによらず後ろに配置する */
+export declare function compareSortCells(a: SortCell, b: SortCell, options: {
+    direction: 1 | -1;
+    order?: Record<string, number> | undefined;
+}): number;
 /** セルが絞り込みに合うか。値が空の絞り込みは全てに合う */
 export declare function matchesFilter(cell: string, kind: FilterKind, value: FilterValue): boolean;
 /** 集計の計算 */

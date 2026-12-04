@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.e49b253";
+  return "v0.15.0+develop.6b899e0";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -66808,6 +66808,33 @@ function compareCells(a, b) {
     return left - right;
   }
   return collator.compare(a, b);
+}
+function isSortOrder(value) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  return Object.values(value).every((number4) => Number.isInteger(number4));
+}
+function sortNumberOf(cell, order) {
+  const numbers = cell.values.map((value) => value.trim()).filter((value) => Object.hasOwn(order, value)).map((value) => order[value]);
+  return numbers.length ? Math.min(...numbers) : void 0;
+}
+function compareSortCells(a, b, options) {
+  const { direction, order } = options;
+  if (order) {
+    const left = sortNumberOf(a, order);
+    const right = sortNumberOf(b, order);
+    if (left !== void 0 && right === void 0) {
+      return -1;
+    }
+    if (left === void 0 && right !== void 0) {
+      return 1;
+    }
+    if (left !== void 0 && right !== void 0 && left !== right) {
+      return direction * (left - right);
+    }
+  }
+  return direction * compareCells(a.text, b.text);
 }
 function toIsoDate(text2) {
   const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(text2.trim());
@@ -74060,6 +74087,12 @@ var table_schema_default = {
           sort: {
             type: "boolean"
           },
+          sort_order: {
+            type: "object",
+            additionalProperties: {
+              type: "integer"
+            }
+          },
           total: {
             type: "array",
             items: {
@@ -74395,6 +74428,7 @@ var showChoice = (value) => typeof value === "string" ? value : JSON.stringify(v
 var DECIDING_KEYS = {
   filter: ["type"]
 };
+var WHOLE_KEYS = /* @__PURE__ */ new Set(["sort_order"]);
 var exampleObject = (resolved, root2) => {
   const [first] = Object.entries(resolved.properties ?? {});
   return first ? { [first[0]]: exampleOf(first[1], root2) } : {};
@@ -74602,6 +74636,9 @@ var removesOwner = (node2, context) => {
     return false;
   }
   const owner = path.split(/\.|\[\d+\]/).filter(Boolean).at(-1) ?? "";
+  if (WHOLE_KEYS.has(owner) && removed.size > 0) {
+    return true;
+  }
   return [...node2.required ?? [], ...DECIDING_KEYS[owner] ?? []].some(
     (key) => removed.has(key)
   );
@@ -77934,11 +77971,14 @@ function sortedIndexes(options) {
     return indexes;
   }
   const sign = sort.direction === "ascending" ? 1 : -1;
+  const order = options.sortOrder?.[sort.column];
+  const sortCell = (rowIndex) => {
+    const text2 = plainText2(rows[rowIndex]?.[sort.column] ?? "");
+    const values = (options.arrayColumns ?? []).includes(sort.column) ? arrayValuesOf(options, { rowIndex, column: sort.column }) : void 0;
+    return { text: text2, values: values ? [...values] : [text2] };
+  };
   return indexes.sort(
-    (a, b) => sign * compareCells(
-      plainText2(rows[a]?.[sort.column] ?? ""),
-      plainText2(rows[b]?.[sort.column] ?? "")
-    )
+    (a, b) => compareSortCells(sortCell(a), sortCell(b), { direction: sign, order })
   );
 }
 var COPY_STATES = {
@@ -79027,6 +79067,16 @@ function filterOptionsAttribute(filters) {
   );
   return entries.length ? ` data-filter-options="${escapeHtml2(JSON.stringify(Object.fromEntries(entries)))}"` : "";
 }
+function sortOrderAttribute(options) {
+  if (!options.features.includes("sort")) {
+    return "";
+  }
+  const noSort = new Set(options.noSort ?? []);
+  const entries = Object.entries(options.sortOrder ?? {}).filter(
+    ([column]) => !noSort.has(Number(column))
+  );
+  return entries.length ? ` data-sort-order="${escapeHtml2(JSON.stringify(Object.fromEntries(entries)))}"` : "";
+}
 function featureAttributes(options) {
   const has = (feature) => options.features.includes(feature);
   const filters = has("filter") ? options.filters ?? [] : [];
@@ -79041,7 +79091,7 @@ function featureAttributes(options) {
   )}${filterOptionsAttribute(filters)}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide2)}${listAttribute(
     "total",
     totalsOf(options).map((total) => `${total.column}:${total.calc}`)
-  )}${pin}${unpin}`;
+  )}${pin}${unpin}${sortOrderAttribute(options)}`;
 }
 function columnAttributes(options) {
   const ranges = options.widthRanges ?? [];
@@ -79694,6 +79744,12 @@ function readSortSetting(specs, context) {
   }
   specs.sorts.push({ column, sort: settings.sort });
 }
+function readSortOrderSetting(specs, context) {
+  const { column, settings } = context;
+  if (isSortOrder(settings.sort_order)) {
+    specs.sortOrders.push({ column, order: settings.sort_order });
+  }
+}
 var COLUMN_SETTING_READERS = [
   readFilterSetting,
   readHiddenSetting,
@@ -79701,7 +79757,8 @@ var COLUMN_SETTING_READERS = [
   readPinnedSetting,
   readWidthSetting,
   readCheckSetting,
-  readSortSetting
+  readSortSetting,
+  readSortOrderSetting
 ];
 function readColumns(specs, context) {
   const { spec, headers, disabled, add } = context;
@@ -79770,6 +79827,7 @@ function readTableSpec(options, headers, rowCount) {
     widths: [],
     check: [],
     sorts: [],
+    sortOrders: [],
     warnings
   };
   readColumns(specs, { spec, headers, disabled, add });
@@ -79794,7 +79852,7 @@ function readTableSpec(options, headers, rowCount) {
   features.sort(
     (a, b) => TABLE_FEATURES.indexOf(a) - TABLE_FEATURES.indexOf(b)
   );
-  const { pinned, sorts, ...columnSpecs } = specs;
+  const { pinned, sorts, sortOrders, ...columnSpecs } = specs;
   return {
     ...tree,
     ...columnSpecs,
@@ -79806,7 +79864,8 @@ function readTableSpec(options, headers, rowCount) {
     rowHeader,
     pin: features.includes("pin") && pinned.length > 0 ? [...pinned].sort((a, b) => a - b) : void 0,
     // `sort` の機能を持たない表（階層の表を含む）には列ごとの並べ替えの指定を当てない
-    sorts: features.includes("sort") ? sorts : []
+    sorts: features.includes("sort") ? sorts : [],
+    sortOrders: features.includes("sort") ? sortOrders : []
   };
 }
 function readTree(options) {
@@ -80544,6 +80603,9 @@ function tableOptionsOf(tokens, table2) {
     check: spec.check,
     tree: spec.tree,
     noSort,
+    sortOrder: Object.fromEntries(
+      spec.sortOrders.map(({ column, order }) => [column, order])
+    ),
     body: SLOT_MARKER,
     rawCsv: token.meta?.rawCsv
   };
@@ -88345,6 +88407,7 @@ function viewTableSpec(filters, sorts) {
     widths: [],
     check: [],
     sorts,
+    sortOrders: [],
     collapse: "none",
     warnings: [],
     headRows: 1,
