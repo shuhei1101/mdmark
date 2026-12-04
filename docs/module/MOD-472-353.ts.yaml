@@ -32,15 +32,6 @@ constants:
     refs:
       - IF-472-45#constraints[縦に並べる範囲]
     status: planned
-  - name: DEFAULT_DETAILS_TITLE
-    title: details の範囲の既定のタイトル
-    container: src/mdmark-style/blocks.ts
-    usecase: ClaudeCodeの返答を共通スタイルで描く
-    summary: '`details` のマーカーに JSON の `title` が無いときの `fold` の `title`'
-    value: '"詳細"'
-    refs:
-      - IF-472-45#
-    status: planned
 data_models:
   - name: ReplyBlock
     title: 返答のブロック
@@ -68,7 +59,7 @@ data_models:
         description: '`kind` が `code` のとき。行末のマーカーと、マーカーだけを持つ行コメントの頭は `text` から除く。`code` のマーカーの `highlight` の行は `mark` を `highlight` にする。`title`・`lineNumbers`・`highlight` は `code` のマーカーの JSON の引数だけから決める'
       - name: fold
         type: '{ title: string; index: number; body: ReplyBlock[] }'
-        description: '`kind` が `fold` のとき。details の範囲と、`section` のマーカーの JSON の `open` が `false` の見出しのセクション。details の範囲の `title` は JSON の `title`（無ければ `DEFAULT_DETAILS_TITLE`）。`index` は本文の頭からの開閉の範囲の順番（注意書きの `closed` も数える）'
+        description: '`kind` が `fold` のとき。details の範囲と、`section` のマーカーの JSON の `open` が `false` の見出しのセクション。details の範囲の `title` は JSON の `title`（無ければライブラリ本体の `DEFAULT_DETAILS_TITLE`）。`index` は本文の頭からの開閉の範囲の順番（注意書きの `closed` も数える）'
       - name: markdown
         type: string
         description: '`kind` が `markdown` のとき。マーカーを除いた段落・箇条書き・引用の Markdown'
@@ -105,7 +96,7 @@ functions:
       description: 本文の順のブロック
     process: |-
       1. markdown-it でトークンにし、最上位のトークンを本文の行の範囲（`map`）ごとにまとめる
-      2. 単独の行の HTML コメントのマーカーの引数をライブラリ本体の `readMarkArgs` で読み込み、`table`・`code` は直後のブロックの属性に、`details`〜`/details` と、`section` の JSON の `open` が `false` の見出しのセクションは `fold` のブロックにする。`code`・`details`・`section` は `readMarkArgs` の `kind` が `json` のときだけ引数を適用し、それ以外（今の書き方・JSON として読み込めない引数）は引数を無視する（`code` は飾りを付けず、details の範囲の `title` は `DEFAULT_DETAILS_TITLE`、見出しのセクションは `fold` にしない）。`code` の直後のコードブロックの `title`・`lineNumbers`・`highlight` の行は、ライブラリ本体の `readCodeSpec` に JSON の引数とコードの行の数を指定した値で決める。`fig` は直後の表の `figure` に、ブロックの頭から数えた通し番号を付け、`id` と番号の対応を控える（直後が表でなければ無視する）。`row-detail`〜`/row-detail` は直前の表の `details` にする。直前が表でないか `at` が表の行の数を超えるときは、中身をその位置のブロックとして並べる
+      2. 単独の行の HTML コメントのマーカーの引数をライブラリ本体の `readMarkArgs` で読み込み、`table`・`code` は直後のブロックの属性に、`details`〜`/details` と、`section` の JSON の `open` が `false` の見出しのセクションは `fold` のブロックにする。`code`・`details`・`section` は `readMarkArgs` の `kind` が `json` のときだけ引数を適用し、それ以外（今の書き方・JSON として読み込めない引数）は引数を無視する（`code` は飾りを付けず、details の範囲の `title` はライブラリ本体の `DEFAULT_DETAILS_TITLE`、見出しのセクションは `fold` にしない）。`code` の直後のコードブロックの `title`・`lineNumbers`・`highlight` の行は、ライブラリ本体の `readCodeSpec` に JSON の引数とコードの行の数を指定した値で決める。`fig` は直後の表の `figure` に、ブロックの頭から数えた通し番号を付け、`id` と番号の対応を控える（直後が表でなければ無視する）。`row-detail`〜`/row-detail` は直前の表の `details` にする。直前が表でないか `at` が表の行の数を超えるときは、中身をその位置のブロックとして並べる
       3. 表・見出し・コード・1 行目が `[!種類]` の引用を対応する `kind` にし、それ以外と `parts` でオフの種類は元の行からマーカーを除いた `markdown` にし、各文字の返答の本文の行での位置を `columns` に持たせる。注意書きの中身は `> ` を除いて同じ手順で分け、行は返答の本文の頭から数える
       4. `parts.fold` が偽のときは `fold` を作らず、中身のブロックをその位置に並べる
       5. `steps` の範囲の最初の番号付きリストを、項目ごとのブロックの並びを持つ `steps` にする（`parts.steps` が偽なら番号付きリストの `markdown`）
@@ -264,4 +255,4 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `code`・`details`・`section` の JSON の引数の解釈 | 引数・JSON・code・title・lines・highlight | ライブラリ本体の `readMarkArgs`（`src/render/mark-options.ts`）・`readCodeSpec`（`src/code-block/code-block.syntax.ts`） | 既存を使用する。ライブラリ本体と同じ引数の意味なので、`blocks.ts` の今の書き方の引数を読み込む処理を取り除き、2 つを呼ぶ |
-    | `DEFAULT_DETAILS_TITLE` | 詳細・title・既定 | ライブラリ本体の details の既定のタイトル | 別に新規作成する。mdmark-style はライブラリ本体の描く処理の内部の定数を参照できないため、同じ値を持つ |
+    | details の範囲の既定のタイトル | 詳細・title・既定 | ライブラリ本体の `DEFAULT_DETAILS_TITLE`（`src/layout/details.syntax.ts`） | 既存を使用する。ライブラリ本体と同じ意味の定数なので、`details.syntax.ts` が export する定数を import する（`blocks.ts` は `parseCsv` などライブラリ本体の関数も import している） |

@@ -37,7 +37,7 @@ functions:
     container: src/layout/details.syntax.ts
     kind: 関数
     scope: internal
-    summary: マーカーの設定の `title`（空の文字か省くと `詳細`）と `open`（省くと `false`）を読み込む
+    summary: マーカーの設定の `title`（空の文字か省くと `DEFAULT_DETAILS_TITLE`）と `open`（省くと `false`）を読み込む
     args:
       - name: options
         type: MarkOptions
@@ -60,3 +60,13 @@ tags:
   - name: topic:markdown
   - name: tool:markdown-it
   - name: action:読み取り
+constants:
+  - name: DEFAULT_DETAILS_TITLE
+    title: details の範囲の既定のタイトル
+    container: src/layout/details.syntax.ts
+    usecase: 共通
+    summary: '`details` のマーカーの `title` が空の文字か無いときのタイトル。export し、mdmark-style の `blocks.ts` も同じ定数を参照する'
+    value: '"詳細"'
+    refs:
+      - IF-472-35#
+    status: planned

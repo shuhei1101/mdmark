@@ -57,7 +57,7 @@ docs:
     status: todo
   - page: docs/guide/API.mark.md
     new: false
-    change: '#892: 狭い幅で余白の列を本文の列から外すしきい値の CSS 変数を、CSS 変数の一覧に追加する。#888 で公開の型を追加した場合は型の一覧にも追加する'
+    change: '#892: 狭い幅で余白の列を本文の列から外すしきい値の CSS 変数を、CSS 変数の一覧に追加する。#889: 表の行内のコードを折り返す最大の文字数と開始の文字数の CSS 変数（`--mdmark-table-code-wrap-max`・`--mdmark-table-code-wrap-start`）を CSS 変数の一覧に追加する。#888 で公開の型を追加した場合は型の一覧にも追加する'
     status: todo
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false
@@ -66,6 +66,10 @@ docs:
   - page: docs/guide/記載する-ビューとコメントを使用する.mark.md
     new: false
     change: '#892: 狭い幅で余白のマーカーを出す位置と、しきい値を変える CSS 変数を記載する'
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: '#889: 用語『折り返し』に、機能 `table` がオンの表のセルの長い行内のコードを区切りの記号の後ろか最大の文字数で折り返すことを追加する'
     status: todo
 scope_out:
   - item: mdmark-style の table・fig・row-detail のマーカーの読み取り
