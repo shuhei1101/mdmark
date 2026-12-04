@@ -38,39 +38,57 @@ docs:
   - page: docs/guide/記載する-ビューとコメントを使用する.mark.md
     new: false
     change: ビューのマーカーの列の設定に値ごとの並べ替えの順の記載方法と、表形式のビューでの並び方（番号の無い値は末尾・ボード表示は対象外）を加える（#885）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
     new: false
     change: <mdmark-view> の表形式のビューの列の定義に値ごとの並べ替えの順を加え、map の部品のモジュールを読み込めないときの通知を記載する（#885・#880）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: ビューの列の定義の並べ替えの順（#885）、--mdmark-color-bg-opaque の既定（#873）、表の列の定義と表の状態の pinned の優先順位（#883）を記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: docs/guide/記法.mark.md
     new: false
     change: ビューのマーカーの columns.{列名} の並べ替えの順のキーを加える（#885）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: docs/guide/カスタマイズ-テーマを上書きする.md
     new: false
     change: 背景の色だけを上書きしたときと透明にしたときの浮く部品の背景の決まりを、戻した宣言に合わせる（#873）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 列の定義の pinned を既定のピン止めとし、表の状態の pinned（空の配列を含む）を代入したときはその値を優先する決まりを記載する（#883）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: docs/guide/図を描く-mermaidの図を描く.md
     new: false
     change: map の部品のモジュールを読み込めないときの通知ブロックとコードブロックの残り方を、mermaid を読み込めないときと並べて記載する（#880）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: docs/design-policy.md
     new: false
     change: 不透明な背景の CSS 変数の既定の記述を、修正した src/index.css の宣言と合わせる（#873。今は API.mark.md と食い違う）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
   - page: project-index.yaml
     new: false
     change: 画面設計（screen）・部品設計（component）の行のスキーマの ref を design-schemas/v12.0.0 以上へ上げる（#832）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
 scope_out:
   - item: ビューのボード表示の列・カードの並びを、値ごとの並べ替えの順で並べること
     reason: '#885 がボード表示を対象外と定めている（ボードの列の並びは board の設定が持つ）'
