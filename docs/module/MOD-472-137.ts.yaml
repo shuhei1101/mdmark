@@ -229,7 +229,7 @@ functions:
     role: 処理
     scope: public
     summary: Mermaid の 1 行を、文の区切りの `;` で文に分ける
-    description: 文字の参照（`#quot;`・`#{10 進の番号};` など `#` で始まる英数字の後ろの `;`）と引用符（`"`）の中の `;` は区切りにしない。`nesting` が `true` のときは、ノードの括弧（`[`・`(`・`{` と対の閉じ）・線のラベルの `|`〜`|`・線の文のラベル（`--`・`==`・`-.` の後ろの空白から閉じの矢印まで）の中の `;` も区切りにしない（mermaid の flowchart と同じ）。分けた文の前後の空白を除き、空の文は返却しない
+    description: 文字の参照（`#quot;`・`#{10 進の番号};` など `#` で始まる英数字の後ろの `;`）と引用符（`"`）の中の `;` は区切りにしない。`nesting` が `true` のときは、ノードの括弧（`[`・`(`・`{` と対の閉じ）・線のラベルの `|`〜`|`・線の文のラベル（線の先頭の 2 文字 `--`・`==`・`-.` の直後に空白が続くとき、その空白から閉じの矢印まで。`---`・`===`・`-.-` など 3 文字以上の線はラベルの開きにしない）の中の `;` も区切りにしない（mermaid の flowchart と同じ）。分けた文の前後の空白を除き、空の文は返却しない
     args:
       - name: options
         type: '{ text: string; nesting: boolean }'
@@ -242,9 +242,9 @@ functions:
       - name: test_split_statements
         case: 正常
         summary: 区切りの `;` と区切りにしない `;`
-        condition: '`nesting: true` で `flowchart LR; A["a;b"]-->B;; C-->|c;d| D #59; E`、`nesting: false` で `A->>B: x#59; y; B->>A: ok`'
+        condition: '`nesting: true` で `flowchart LR; A["a;b"]-->B;; C-->|c;d| D #59; E`、`nesting: true` で `A --- B; C-->D` と `A -- x --- B; C-->D`、`nesting: false` で `A->>B: x#59; y; B->>A: ok`'
         mock: なし
-        expected: '1 つ目は `flowchart LR`・`A["a;b"]-->B`・`C-->|c;d| D #59; E`。2 つ目は `A->>B: x#59; y`・`B->>A: ok`'
+        expected: '1 つ目は `flowchart LR`・`A["a;b"]-->B`・`C-->|c;d| D #59; E`。線の 2 つはどちらも `;` の前後の 2 文（`A --- B`・`C-->D` と `A -- x --- B`・`C-->D`）。最後は `A->>B: x#59; y`・`B->>A: ok`'
 lead: 'Mermaid の flowchart の読み取りとノードのリンク先の確認を受け持ち、構成図の記法の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map

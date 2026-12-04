@@ -110,15 +110,15 @@ functions:
       type: MapKindName | undefined
       description: 図の種類。描けない種類のときは無い
     process: |-
-      1. 先頭の空白を除いた最初の単語（空白か `;` の前まで）が `flowchart`・`graph` なら `flowchart`、`sequenceDiagram` なら `sequenceDiagram`、`erDiagram` なら `erDiagram`、`stateDiagram-v2`・`stateDiagram` なら `stateDiagram`、`classDiagram`・`classDiagram-v2` なら `classDiagram`、`architecture-beta` なら `architecture`、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` ならそのまま、`mindmap` なら `mindmap`、`gantt`・`timeline`・`gitGraph`・`journey` ならそのまま、`block-beta` なら `block` を返却する
+      1. 先頭の空白を除いた最初の単語（空白の前まで。`;` を文の区切りにする `flowchart`・`graph`・`sequenceDiagram` は `;` の前でも終える）が `flowchart`・`graph` なら `flowchart`、`sequenceDiagram` なら `sequenceDiagram`、`erDiagram` なら `erDiagram`、`stateDiagram-v2`・`stateDiagram` なら `stateDiagram`、`classDiagram`・`classDiagram-v2` なら `classDiagram`、`architecture-beta` なら `architecture`、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` ならそのまま、`mindmap` なら `mindmap`、`gantt`・`timeline`・`gitGraph`・`journey` ならそのまま、`block-beta` なら `block` を返却する
       2. ほかは無しを返却する
     unit_tests:
       - name: test_map_kind_of_when_semicolon
         case: 正常
-        summary: 見出しの直後の `;` を単語の終わりにする
-        condition: '`flowchart LR; A-->B` と `sequenceDiagram; A->>B: hi`'
+        summary: 見出しの直後の `;` を単語の終わりにするのは flowchart と sequenceDiagram だけ
+        condition: '`flowchart LR; A-->B`・`sequenceDiagram; A->>B: hi`・`erDiagram; A ||--o{ B : has`'
         mock: なし
-        expected: 順に `flowchart`・`sequenceDiagram`
+        expected: 順に `flowchart`・`sequenceDiagram`・無し
   - name: collectMapStructure
     title: 範囲の形を確認する
     kind: 関数
