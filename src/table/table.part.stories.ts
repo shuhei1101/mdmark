@@ -741,6 +741,17 @@ export const LongCodeCells: Story = {
   },
 };
 
+export const LongCodeWrapped: Story = {
+  name: "LongCodeWrapped",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter","resize"]',
+    columns: '["名前","コード"]',
+    rows: '[["列の幅","<code class=\\"mdmark-code-wrap\\"><span class=\\"mdmark-code-wrap-part\\">table.long_column_min_width_em_</span><wbr><span class=\\"mdmark-code-wrap-part\\">value</span></code>"]]',
+  },
+};
+
 /** 画面の幅が 48rem 未満のときの表を見せる、390x844 の画面の指定 */
 const PHONE_VIEWPORT = {
   parameters: {

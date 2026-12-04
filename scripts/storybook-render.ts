@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { runInNewContext } from "node:vm";
 import { build } from "esbuild";
 import type { HLJSApi, LanguageFn } from "highlight.js";
+import { icons as lucideIcons } from "lucide";
 import {
   type CalloutKind,
   renderCallout,
@@ -30,6 +31,7 @@ import {
   renderCommentMark,
   renderCommentMarker,
   renderCommentOrphans,
+  renderSelectionActions,
 } from "../src/comments/comment.part.ts";
 import {
   type CommentListEntry,
@@ -192,7 +194,11 @@ import { renderCollapsible } from "../src/shared/collapsible.part.ts";
 import type { ColorName } from "../src/shared/colors.logic.ts";
 import { renderEmbed } from "../src/shared/embed.part.ts";
 import { escapeHtml } from "../src/shared/escape.logic.ts";
-import type { MdmarkIconNode } from "../src/shared/icon-node.logic.ts";
+import {
+  iconNodeSvg,
+  type MdmarkIconNode,
+} from "../src/shared/icon-node.logic.ts";
+import { bundledIconNode } from "../src/shared/icons.part.ts";
 import { renderNotice } from "../src/shared/notice.part.ts";
 import { renderSyntaxWarning } from "../src/shared/syntax-warning.part.ts";
 import { renderSteps } from "../src/steps/steps.part.ts";
@@ -900,6 +906,20 @@ function storyDiffHtml(args: PartArgs): string {
 }
 
 // コメントのボタン・入力欄・吹き出しのストーリーに追加する規則: 本物は `document.body` の直下で `position: fixed` だが、ストーリーではその場に配置する
+/** 選んだ箇所のボタンのストーリーのアイコン: 配布物にまとめたアイコン → lucide のパッケージの順に探す（ストーリーは Lucide のモジュールを読み込まない） */
+function storyIconSvg(name: string): string | undefined {
+  const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) =>
+    c.toUpperCase(),
+  );
+  const node =
+    bundledIconNode(name) ?? (lucideIcons as Record<string, unknown>)[pascal];
+  return node === undefined ? undefined : iconNodeSvg(node as MdmarkIconNode);
+}
+
+/** ストーリーで余白のマーカーを重ねる本文の段落 */
+const OVERLAID_PARAGRAPH =
+  "テーマの変数は描く先の要素ごとに上書きでき、利用側が層の外で記載した値が mdmark の既定より優先されます。狭い幅では余白のマーカーが本文の右端に重なります。";
+
 const STATIC_POPOVER_STYLE =
   "<style>.mdmark-comment-add,.mdmark-comment-popover{position:static;max-width:100%}</style>";
 
@@ -2440,6 +2460,17 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       : html;
   },
   "comment-button": () => STATIC_POPOVER_STYLE + renderCommentButton(),
+  // 画面に留めず、コメントのボタンと並びを 4px 空けて並べる（折り返すときはボタンの下に並べる）
+  "selection-actions": (args) => {
+    const actions = (
+      (args.actions ?? []) as Array<{ id: string; label: string; icon: string }>
+    ).map((action) => {
+      const svg = storyIconSvg(action.icon);
+      return svg === undefined ? action : { ...action, svg };
+    });
+    const wrapped = args.wrapped === true;
+    return `<style>.mdmark-comment-add,.mdmark-selection-actions{position:static}</style><div style="display:flex;flex-direction:${wrapped ? "column" : "row"};align-items:flex-start;gap:4px">${renderCommentButton()}${renderSelectionActions({ actions, wrapped })}</div>`;
+  },
   "comment-form": (args) =>
     STATIC_POPOVER_STYLE +
     renderCommentForm({
@@ -2481,6 +2512,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           : { closed: args.closed as CommentClosedKind }),
       },
     ).replace("<button ", '<button style="top: 50%" ')}</div>`,
+  // 狭い幅で本文の列の右端に重ねた余白のマーカー: 本文の 1 行目の高さに配置する
+  "comment-marker-overlaid": (args) =>
+    `<div class="mdmark" data-comment-margin="overlay"><div class="mdmark-content"><p>${OVERLAID_PARAGRAPH}</p></div><div class="mdmark-comment-margin">${renderCommentMarker(
+      { quote: String(args.quote ?? "") },
+    ).replace("<button ", '<button style="top: 0.9em" ')}</div></div>`,
   "comment-orphans": (args) =>
     renderCommentOrphans({
       comments: args.comments as Array<{ quote: string; body: string }>,
