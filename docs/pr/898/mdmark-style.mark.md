@@ -49,6 +49,8 @@
 | `tests/integration/ClaudeCodeプラグイン/mdmark-style/render-reply.test.tsx` | `test_normal_when_code_decorated` / `test_normal_when_fold_pressed` | 変更 | ✅ | マーカーを JSON の記載にした |
 | `tests/integration/ClaudeCodeプラグイン/mdmark-style/render-reply.test.tsx` | `test_normal_when_section_closed` / `test_normal_when_legacy_marker` | 新規 | ✅ |  |
 | `tests/integration/ClaudeCodeプラグイン/mdmark-style/inject-marker-guide.test.ts` | `test_normal` | 変更 | ✅ | 説明の上限を 700 文字にし、JSON の記載のマーカーを確かめる |
+| `tests/integration/ClaudeCodeプラグイン/mdmark-style/screen.test.tsx` | `test_reply_elements` ほか | 変更 | ✅ | 開閉の範囲のマーカーを JSON の記載にした |
+| mdmark-style の結合テストの全件 | 全実行 | 実行のみ | ✅ | 4 ファイル・31 テスト pass（手元の `npm run build` の後の `npm run test:mdmark-style`・commit `8c81e02a`）<br>`テスト結果/20261205000749_8c81e02a_結合テスト.log` |
 | 上の 2 ファイル | 全実行 | 実行のみ | ✅ | 19 テスト pass（手元の `npm run build` の後の `npm run test:mdmark-style`・commit `b0ecc640`。ランナーでは回せない）<br>`テスト結果/20261205000215_b0ecc640_結合テスト.log` |
 
 結合テストの実行範囲は [ライブラリ本体](./ライブラリ本体.mark.md) の `### 結合テストの実行範囲` にまとめた。
