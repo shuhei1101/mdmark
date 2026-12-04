@@ -1233,7 +1233,9 @@ test("test_render_tree_tools", async () => {
   const toggleTag = findTag(toggle, "<button");
   expect(toggleTag).toContain('aria-expanded="false"');
   expect(toggleTag).toContain('aria-label="aliases[] を開く"');
+  expect(toggleTag).toContain('title="aliases[] を開く"');
   expect(findTag(copy, "<button")).toContain('aria-label="全体のパスをコピー"');
+  expect(findTag(copy, "<button")).toContain('title="全体のパスをコピー"');
   expect(findTag(example, "<button")).toContain('aria-controls="t-example"');
   expect(plainText(example).trim()).toBe("見本を隠す");
 });

@@ -126,6 +126,36 @@ test("test_draw_view_when_filtered", async () => {
   expect(visibleRows(el)).toBe(2);
 });
 
+// sortOrder の列の見出しを押すと番号の順に並べる（正常系）
+test("test_draw_view_when_sort_order", async () => {
+  // 準備
+  const { drawView } = await loadViews();
+  const el = createHost();
+  detachers.push(
+    drawView(el, {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+      default: "table",
+      sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+    } as Parameters<typeof drawView>[1]),
+  );
+  const wrapper = el.querySelector<HTMLElement>(
+    ".mdmark-view-table .mdmark-table",
+  );
+  const header = el.querySelectorAll(".mdmark-view-table thead th")[1];
+  // 実行
+  header?.querySelector<HTMLButtonElement>("button.mdmark-sort")?.click();
+  // 検証
+  expect(wrapper?.hasAttribute("data-sort-order")).toBe(true);
+  const states = [
+    ...el.querySelectorAll<HTMLTableRowElement>(".mdmark-view-table tbody tr"),
+  ]
+    .filter((row) => !row.classList.contains("mdmark-table-empty"))
+    .map((row) => row.cells[1]?.textContent?.trim() ?? "");
+  expect(states).toEqual(["未着手", "未着手", "進行中", "進行中", "完了"]);
+});
+
 // 削除すると el が空になる（正常系）
 test("test_draw_view_when_destroyed", async () => {
   // 準備

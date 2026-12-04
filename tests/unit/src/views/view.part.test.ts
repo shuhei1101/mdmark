@@ -260,6 +260,26 @@ test("test_render_view_when_no_controls", async () => {
   expect(findTag(html, "mdmark-view-table")).toMatch(/\shidden\b/);
 });
 
+// sortOrder を列の位置に替えて表の data-sort-order に入れる（正常系）
+test("test_render_view_when_sort_order", async () => {
+  // 準備: 部品設計『ビュー』の状態 TableSortOrder の引数
+  const { renderView } = await loadView();
+  // 実行
+  const html = renderView({
+    columns: COLUMNS,
+    items: ITEMS,
+    group: "状態",
+    mode: "table",
+    id: "story-view",
+    sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+  } as Parameters<typeof renderView>[0]);
+  // 検証
+  const table = findTag(html, 'class="mdmark-table"');
+  expect(table).toContain(
+    `data-sort-order="${JSON.stringify({ 1: { 未着手: 1, 進行中: 2, 完了: 3 } }).replaceAll('"', "&quot;")}"`,
+  );
+});
+
 // order の順に列を並べ、0 件の列と文言を出す（正常系）
 test("test_render_view_board_when_ordered", async () => {
   // 準備

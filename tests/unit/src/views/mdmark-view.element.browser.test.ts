@@ -542,3 +542,42 @@ test("test_apply_stacked_when_resized", async () => {
   expect(document.activeElement).toBe(focused);
   expect(focused).not.toBe(document.body);
 });
+
+// sortOrder を drawView に指定し、誤った sortOrder は通知ブロックにする（正常系）
+test("test_render_now_when_sort_order", async () => {
+  // 準備
+  await loadElement();
+  const views = await loadViews();
+  const { partModules, setPartModuleLoader } = await loadPartModules();
+  partModules.clear();
+  const opts: Array<Record<string, unknown>> = [];
+  setPartModuleLoader("view", async () => ({
+    ...views,
+    drawView: (...args: Parameters<typeof views.drawView>) => {
+      opts.push(args[1] as Record<string, unknown>);
+      return views.drawView(...args);
+    },
+  }));
+  const element = createView() as ViewElement & { sortOrder?: unknown };
+  element.columns = columns();
+  element.items = items();
+  // 実行
+  element.sortOrder = { 状態: { 未着手: 1, 完了: 4 } };
+  await flush();
+  const first = opts.at(-1);
+  const invalids = [{ 状態: { 未着手: 1, 完了: "4" } }, { 優先度: { 高: 1 } }];
+  const notices: string[] = [];
+  for (const invalid of invalids) {
+    expect(() => {
+      element.sortOrder = invalid;
+    }).not.toThrow();
+    await flush();
+    notices.push(element.querySelector(".mdmark-notice")?.innerHTML ?? "");
+  }
+  // 検証
+  expect(first?.sortOrder).toEqual({ 状態: { 未着手: 1, 完了: 4 } });
+  for (const notice of notices) {
+    expect(notice).toContain("この箇所を表示できません");
+    expect(notice).toContain("<code>sortOrder</code>");
+  }
+});

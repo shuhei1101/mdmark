@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { findTag, outerHtml, plainText } from "../../helpers/html.ts";
+import { findTag, findTags, outerHtml, plainText } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** タイトル・状態・担当の列と 3 行を持つ表 */
@@ -157,4 +157,44 @@ test("test_build_views_when_sort_columns", () => {
   expect(plainText(html)).toContain("優先度");
   const table = findTag(html, 'class="mdmark-table"');
   expect(table).toContain('data-no-sort="0"');
+});
+
+// columns.{列名}.sort_order の列を表の data-sort-order に入れ、読み込めない指定を警告にする（正常系）
+test("test_build_views_when_sort_order", () => {
+  // 準備: 名前・状態の表を、読み込める組と読み込めない組で囲んだ 2 つのビュー
+  const body = [
+    "| 名前 | 状態 |",
+    "| --- | --- |",
+    "| 設計 | 未着手 |",
+    "| 実装 | 完了 |",
+    "",
+  ].join("\n");
+  const view = (order: Record<string, unknown>): string =>
+    [
+      `<!-- view: ${JSON.stringify({ board: BOARD, columns: { 状態: { sort_order: order } } })} -->`,
+      "",
+      body,
+      "<!-- /view -->",
+      "",
+    ].join("\n");
+  const markdown = [
+    view({ 未着手: 1, 完了: 4 }),
+    view({ 未着手: 1, 完了: "4" }),
+  ].join("\n");
+  // 実行
+  const { html } = renderDoc(markdown);
+  // 検証: 1 つ目の表だけが data-sort-order を持つ
+  const [first = "", second = ""] = findTags(html, 'class="mdmark-table"');
+  const sortOrder = first.match(/data-sort-order="([^"]*)"/)?.[1] ?? "";
+  expect(JSON.parse(sortOrder.replaceAll("&quot;", '"'))).toEqual({
+    1: { 未着手: 1, 完了: 4 },
+  });
+  expect(second).not.toContain("data-sort-order");
+  // 検証: 2 つ目のビューの前にだけ記載の警告がある
+  const [beforeFirst = "", beforeSecond = ""] = html.split(
+    'class="mdmark-view"',
+  );
+  expect(beforeFirst).not.toContain("mdmark-syntax-warning");
+  expect(beforeSecond).toContain("mdmark-syntax-warning");
+  expect(plainText(html)).toContain("columns.状態.sort_order");
 });

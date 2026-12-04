@@ -98,3 +98,180 @@ test("test_comment_text", async () => {
   // 検証
   expect(text).toBe("段落の文字");
 });
+
+/** 「手順」が 2 か所ある本文 */
+const TEXT = "導入の手順を整える。次に実行の手順を確認する。";
+
+/** 本文の中の「手順」の 2 か所目の始まりの位置 */
+const SECOND = TEXT.lastIndexOf("手順");
+
+/** `quote` が「手順」のコメント */
+function comment(id: string, prefix: string, suffix: string) {
+  return { id, quote: "手順", prefix, suffix, body: `本文 ${id}` };
+}
+
+// 前後の文字で箇所を決める（正常系）
+test("test_locate_comments", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const target = comment("c1", "次に実行の", "を確認する。");
+  // 実行
+  const { anchors, orphans } = locateComments({
+    text: TEXT,
+    comments: [target],
+  });
+  // 検証
+  expect(anchors).toEqual([
+    { start: SECOND, end: SECOND + 2, comments: [target] },
+  ]);
+  expect(orphans).toEqual([]);
+});
+
+// 前後が変わっても 1 か所だけなら付く（正常系）
+test("test_locate_comments_when_context_changed", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const text = "導入の手順を整える。";
+  const target = comment("c1", "書き換わった前", "書き換わった後");
+  // 実行
+  const { anchors, orphans } = locateComments({ text, comments: [target] });
+  // 検証
+  const start = text.indexOf("手順");
+  expect(anchors).toEqual([{ start, end: start + 2, comments: [target] }]);
+  expect(orphans).toEqual([]);
+});
+
+// 前後が合わず 2 か所あると見つからないにする（正常系）
+test("test_locate_comments_when_ambiguous", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const target = comment("c1", "書き換わった前", "書き換わった後");
+  // 実行
+  const { anchors, orphans } = locateComments({
+    text: TEXT,
+    comments: [target],
+  });
+  // 検証
+  expect(anchors).toEqual([]);
+  expect(orphans).toEqual([target]);
+});
+
+// 同じ箇所のコメントをまとめる（正常系）
+test("test_locate_comments_when_same_place", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const first = comment("c1", "次に実行の", "を確認する。");
+  const second = comment("c2", "次に実行の", "を確認する。");
+  // 実行
+  const { anchors, orphans } = locateComments({
+    text: TEXT,
+    comments: [first, second],
+  });
+  // 検証
+  expect(anchors).toEqual([
+    { start: SECOND, end: SECOND + 2, comments: [first, second] },
+  ]);
+  expect(orphans).toEqual([]);
+});
+
+/** 2 行目に空白と「」を挟んだ「手順」を持つ本文 */
+const IGNORED_TEXT = "手順を整える。\n導入の 手順を「整える」。";
+
+/** 本文から除外する文字 */
+const MATCH_IGNORE = "「」";
+
+/** 前後の文字で 2 行目の「手順」を指すコメント */
+const IGNORED_TARGET = comment("c1", "導入の", "を整える");
+
+// 空白と指定した文字を除外して前後の文字で箇所を決め、除外する前の位置に戻す（正常系）
+test("test_locate_comments_when_match_ignored", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  // 実行
+  const { anchors, orphans } = locateComments({
+    text: IGNORED_TEXT,
+    comments: [IGNORED_TARGET],
+    matchIgnore: MATCH_IGNORE,
+  });
+  // 検証
+  expect(anchors).toEqual([{ start: 12, end: 14, comments: [IGNORED_TARGET] }]);
+  expect(orphans).toEqual([]);
+});
+
+// 終了の位置を除外した文字の前に戻す（正常系）
+test("test_locate_comments_when_match_ignored_end", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const target = {
+    id: "c1",
+    quote: "整える",
+    prefix: "導入の手順を",
+    suffix: "。",
+    body: "本文 c1",
+  };
+  // 実行
+  const { anchors } = locateComments({
+    text: IGNORED_TEXT,
+    comments: [target],
+    matchIgnore: MATCH_IGNORE,
+  });
+  // 検証
+  expect(anchors).toEqual([{ start: 16, end: 19, comments: [target] }]);
+  expect(IGNORED_TEXT.slice(16, 19)).toBe("整える");
+});
+
+// 除外すると空になる quote は見つからないにする（正常系）
+test("test_locate_comments_when_ignored_quote_empty", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  const target = { id: "c2", quote: "「」", prefix: "", suffix: "", body: "" };
+  // 実行（除外して比べたことを、除外しないと見つからないコメントと一緒に渡して確かめる）
+  const { anchors, orphans } = locateComments({
+    text: IGNORED_TEXT,
+    comments: [IGNORED_TARGET, target],
+    matchIgnore: MATCH_IGNORE,
+  });
+  // 検証
+  expect(anchors).toEqual([{ start: 12, end: 14, comments: [IGNORED_TARGET] }]);
+  expect(orphans).toEqual([target]);
+});
+
+// matchIgnore を省くと除外せずに比べる（正常系）
+test("test_locate_comments_without_match_ignore", async () => {
+  // 準備
+  const { locateComments } = await loadAnchor();
+  // 実行
+  const { anchors, orphans } = locateComments({
+    text: IGNORED_TEXT,
+    comments: [IGNORED_TARGET],
+  });
+  // 検証
+  expect(anchors).toEqual([]);
+  expect(orphans).toEqual([IGNORED_TARGET]);
+});
+
+// 空白と指定した文字を除き、除く前の位置を残す（正常系）
+test("test_strip_for_match", async () => {
+  // 準備
+  const { stripForMatch } = await loadAnchor();
+  // 実行
+  const stripped = stripForMatch({
+    text: "導入の 手順を「整える」。",
+    ignore: MATCH_IGNORE,
+  });
+  // 検証
+  expect(stripped).toEqual({
+    text: "導入の手順を整える。",
+    positions: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12],
+  });
+});
+
+// 除外する文字をコードポイントの単位で比べる（正常系）
+test("test_strip_for_match_when_surrogate", async () => {
+  // 準備
+  const { stripForMatch } = await loadAnchor();
+  // 実行
+  const stripped = stripForMatch({ text: "😁 😀b", ignore: "😀" });
+  // 検証
+  expect(stripped).toEqual({ text: "😁b", positions: [0, 1, 5] });
+});

@@ -118,6 +118,8 @@ test("test_attach_table_tree_when_folded", async () => {
     expect(rowOf(root, path).hidden).toBe(true);
   }
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(toggle.getAttribute("aria-label")).toBe("aliases[] を開く");
+  expect(toggle.getAttribute("title")).toBe("aliases[] を開く");
   // 実行・検証: Shift を押しながら開く
   toggle.dispatchEvent(
     new MouseEvent("click", {
