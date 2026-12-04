@@ -746,7 +746,7 @@ settings:
     file: mdmark.config.yaml
     reload: reload
     status: planned
-    description: '`<!-- details: タイトル -->` の範囲を、タイトルから開閉する折りたたみにする。オフのときはマーカーを取り除き、中身を順に描く'
+    description: '`<!-- details: {"title": "タイトル"} -->` の範囲を、タイトルから開閉する折りたたみにする。オフのときはマーカーを取り除き、中身を順に描く'
     refs:
       - IF-472-34#constraints[details の範囲]
   - key: features.pagebreak
@@ -768,7 +768,7 @@ settings:
     file: mdmark.config.yaml
     reload: reload
     status: planned
-    description: '`<!-- include: パス -->` の場所に、利用側が指定した取り込む文書の全体・見出しの中・行の範囲を描く。オフのときはマーカーを取り除き、取り込まない'
+    description: '`<!-- include: {"path": "パス"} -->` の場所に、利用側が指定した取り込む文書の全体・見出しの中・行の範囲を描く。オフのときはマーカーを取り除き、取り込まない'
     refs:
       - IF-472-34#constraints[取り込み]
   - key: features.wide
