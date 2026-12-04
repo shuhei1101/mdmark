@@ -50,27 +50,39 @@ docs:
   - page: docs/guide/ClaudeCodeで使用する-画面を共通スタイルで描く.md
     new: false
     change: '#896: コードブロックの飾り・開閉の範囲・セクションのマーカーの案内を、ガイド『記法』と同じ JSON の記載（`<!-- code: {"title": "ファイル名", "lines": true} -->`・`<!-- details: {"title": "タイトル"} -->`・`<!-- section: {"open": false} -->`）にする'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T13:21:59.660700+00:00'
   - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
     new: false
     change: '#888: `<mdmark-comments>` のプロパティ `selectionActions` とイベント `mdmark-selection-action` の使用方法を追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T13:21:59.660700+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '#892: 狭い幅で余白の列を本文の列から外すしきい値の CSS 変数を、CSS 変数の一覧に追加する。#889: 表の行内のコードを折り返す最大の文字数と開始の文字数の CSS 変数（`--mdmark-table-code-wrap-max`・`--mdmark-table-code-wrap-start`）を CSS 変数の一覧に追加する。#888 で公開の型を追加した場合は型の一覧にも追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T13:21:59.660700+00:00'
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false
     change: '#889: 表のセルの中の長い行内のコードの折り返し方（区切りの記号の後ろか最大の長さ）を記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T13:21:59.660700+00:00'
   - page: docs/guide/記載する-ビューとコメントを使用する.mark.md
     new: false
     change: '#892: 狭い幅で余白のマーカーを出す位置と、しきい値を変える CSS 変数を記載する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T13:21:59.660700+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: '#889: 用語『折り返し』に、機能 `table` がオンの表のセルの長い行内のコードを区切りの記号の後ろか最大の文字数で折り返すことを追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T13:21:59.660700+00:00'
 scope_out:
   - item: mdmark-style の table・fig・row-detail のマーカーの読み取り
     reason: 既に JSON で読み、案内している（#896 の本文）ため変える必要が無い

@@ -126,7 +126,7 @@ files:
     visibility: public
     category: 使用方法
     description: 表をマーカーで囲み、種類と機能を選ぶ手順を説明し、表に並べ替え・絞り込みなどの機能を付けるときに参照する。
-    tags: [topic:テーブル, topic:マーカー, topic:構文, topic:ガイド]
+    tags: [topic:テーブル, topic:マーカー, topic:構文, topic:ガイド, topic:コード, topic:折り返し]
   - path: 記載する-本文を部品で組む.mark.md
     id: guide-write-components
     name: 本文を部品で組む
@@ -170,7 +170,7 @@ files:
     visibility: public
     category: 使用方法
     description: ビューのマーカーの記載方法・ボードと表形式の切り替え・列の絞り込み・コメントを付ける手順を説明し、文書にビューやコメントを付けるときに参照する。
-    tags: [topic:ビュー, topic:コメント, topic:構文, topic:ガイド]
+    tags: [topic:ビュー, topic:コメント, topic:構文, topic:ガイド, topic:幅, topic:余白]
   - path: 記載する-文書の記載方法.md
     id: guide-write-writing
     name: 文書の記載方法
@@ -289,7 +289,7 @@ files:
     visibility: public
     category: 使用方法
     description: アプリの画面にビュー・コメント・コメントの一覧・グラフ・操作できる部品・map の図のカスタム要素を配置し、プロパティでデータを指定して描き、操作をイベントで受け取る手順を説明し、アプリの画面のデータを mdmark の部品で表示するときに参照する。
-    tags: [topic:部品, topic:ビュー, topic:コメント, topic:グラフ, topic:map, topic:api, topic:イベント, topic:カスタマイズ, topic:ガイド]
+    tags: [topic:部品, topic:ビュー, topic:コメント, topic:グラフ, topic:map, topic:api, topic:イベント, topic:カスタマイズ, topic:ガイド, topic:ボタン, action:選択]
   - path: カスタマイズ-印刷する.mark.md
     id: guide-customize-print
     name: 印刷する
