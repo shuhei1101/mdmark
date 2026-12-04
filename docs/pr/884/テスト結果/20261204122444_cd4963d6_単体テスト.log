@@ -1,0 +1,10 @@
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-table-column-value-sort-order
+
+
+ Test Files  351 passed (351)
+      Tests  3186 passed (3186)
+   Start at  12:24:01
+   Duration  32.76s (worker 84%, tests 10%, import 5%, transform 1%)
+
+EXIT=0
