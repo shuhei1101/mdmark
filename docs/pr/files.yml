@@ -5154,3 +5154,8 @@ files:
   description: 'PR #894「VS Code 拡張機能の結合テスト 5 件の文書のマーカーを JSON の記載へ修正して pass させる」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
+- path: 898/README.mark.md
+  name: 'PR #898 目次と概要'
+  description: 'PR #898「mdmark-style のマーカーの JSON の記載・結合テストの部分実行の範囲・コメントの選択のボタンの追加・表の中の行内のコードの折り返し・狭い幅のコメントの余白の列」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
