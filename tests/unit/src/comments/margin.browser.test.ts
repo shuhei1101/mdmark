@@ -299,4 +299,11 @@ test("test_attach_margin_markers_when_threshold_changed", async () => {
   await nextFrame();
   // 検証
   expect(root.hasAttribute("data-comment-margin")).toBe(false);
+  // 実行
+  root.style.width = "300px";
+  await nextFrame();
+  // 検証
+  await vi.waitFor(() =>
+    expect(root.getAttribute("data-comment-margin")).toBe("overlay"),
+  );
 });
