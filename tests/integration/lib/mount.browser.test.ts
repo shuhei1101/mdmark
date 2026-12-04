@@ -26574,9 +26574,7 @@ test("test_normal_when_margin_overlaid_on_narrow", async () => {
         markdown: MARGIN_MARKDOWN,
         config: configs[index],
         docId: `guide-${index}`,
-        commentStore: createCommentStore([
-          quoteComment("c1", "テーマの変数"),
-        ]),
+        commentStore: createCommentStore([quoteComment("c1", "テーマの変数")]),
       });
     }
     // 検証: 2 つの要素とも余白の列を本文に重ねる
@@ -26686,9 +26684,7 @@ const wrappedCodeLines = (code: Element): string[] => {
     const top = Math.round(part.getBoundingClientRect().top);
     lines.set(top, `${lines.get(top) ?? ""}${part.textContent ?? ""}`);
   }
-  return [...lines.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([, text]) => text);
+  return [...lines.entries()].sort(([a], [b]) => a - b).map(([, text]) => text);
 };
 
 // 表のセルの中の 32 文字より長い行内のコードを区切りの記号の後ろか 32 文字で折り返し、列を折り返した後の幅で決める（正常系（表のセルの中の長い行内のコードを折り返す））
@@ -26702,7 +26698,9 @@ test("test_normal_when_table_code_wrapped", async () => {
   await vi.waitFor(() =>
     expect(el.querySelectorAll("td code.mdmark-code-wrap")).toHaveLength(2),
   );
-  const codes = [...el.querySelectorAll<HTMLElement>("tbody td:nth-child(2) code")];
+  const codes = [
+    ...el.querySelectorAll<HTMLElement>("tbody td:nth-child(2) code"),
+  ];
   const [path, word, short] = codes.map((code) => must(code, "行内のコード"));
   expect(short?.classList.contains("mdmark-code-wrap")).toBe(false);
   const pathLines = wrappedCodeLines(must(path, "パス"));
@@ -26715,9 +26713,9 @@ test("test_normal_when_table_code_wrapped", async () => {
       expect(line.length).toBeGreaterThanOrEqual(16);
     }
   }
-  expect(wrappedCodeLines(must(word, "英数字")).map((line) => line.length)).toEqual([
-    32, 32, 32, 24,
-  ]);
+  expect(
+    wrappedCodeLines(must(word, "英数字")).map((line) => line.length),
+  ).toEqual([32, 32, 32, 24]);
   const shortRects = new Set(
     [...must(short, "短い英数字").getClientRects()].map((rect) =>
       Math.round(rect.top),
@@ -26728,9 +26726,9 @@ test("test_normal_when_table_code_wrapped", async () => {
   const wordCell = must(word?.closest("td"), "英数字のセル");
   const cellStyle = getComputedStyle(wordCell);
   const longestPart = Math.max(
-    ...[...must(word, "英数字").querySelectorAll("span.mdmark-code-wrap-part")].map(
-      (part) => part.getBoundingClientRect().width,
-    ),
+    ...[
+      ...must(word, "英数字").querySelectorAll("span.mdmark-code-wrap-part"),
+    ].map((part) => part.getBoundingClientRect().width),
   );
   const codeStyle = getComputedStyle(must(word, "英数字"));
   const expected =
