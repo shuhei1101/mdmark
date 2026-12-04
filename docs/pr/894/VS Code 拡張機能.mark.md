@@ -47,3 +47,18 @@
 <!-- /table -->
 
 実行するコマンド: VS Code 拡張機能の結合テストはファイルを選んで実行するコマンドを持たず（TP-472-1 の補足「VS Code 拡張機能」）、`run_runner` に `paths` を指定すると VS Code 拡張機能の結合テストを回さない（#895）。そのため、手元で補足のコマンド `xvfb-run -a npm --prefix vscode run test:integration` を実行し、VS Code 拡張機能の結合テストの全件（85 件）で上の 4 ファイルを確認する。Vitest の結合テストは実行しない。
+
+### 結合
+
+| 実行 | commit | 結果 | ログ |
+| --- | --- | --- | --- |
+| 手元の VS Code 拡張機能の結合テスト（2 回） | ec8d15f7 | 対象の 5 件は 2 回とも pass。2 回とも 81 pass・4 fail で、fail は回ごとに顔ぶれが変わる描画の待ちの時間切れ（端末の負荷平均 7〜8） | [結合テスト](./テスト結果/20261204185856_ec8d15f7_結合テスト.log) |
+| ランナーの全件（`run_runner` の `paths` を空、[47309093370](https://github.com/shuhei1101/mdmark/actions/runs/47309093370)） | ec8d15f7 | 全 pass。Vitest の結合テスト 119 ファイル、VS Code 拡張機能の結合テスト 85 件（VS Code 1.141.0 と stable） | 同上 |
+
+手元の揺らぎを受けて、負荷の無いランナーで Vitest の結合テストと合わせた全件を回した。
+
+### lint
+
+| commit | 結果 | ログ |
+| --- | --- | --- |
+| 812e1eed | 全 pass（ec8d15f7 で出た `preview-open.test.ts` の Biome の整形の違反を 812e1eed で修正した） | [lint](./テスト結果/20261204185902_812e1eed_lint.log) |
