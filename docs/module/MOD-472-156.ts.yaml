@@ -67,10 +67,10 @@ functions:
         expected: ボードに 5 件の項目が出る。表に戻すと `佐藤` 以外の行が `hidden`
       - name: test_draw_view_when_sort_order
         case: 正常
-        summary: sortOrder の列の見出しを押すと番号の順に並べる
+        summary: sortOrder の列の見出しを押すと番号の降順に並べる
         condition: '名前・状態の 5 件、`default: "table"`・`sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } }`。状態の列の見出しを押す'
         mock: なし
-        expected: 表の囲みが `data-sort-order` を持ち、状態の列の値が上から `未着手`・`未着手`・`進行中`・`進行中`・`完了`
+        expected: 表の囲みが `data-sort-order` を持ち、状態の列の値が上から `完了`・`進行中`・`進行中`・`未着手`・`未着手`
       - name: test_draw_view_when_destroyed
         case: 正常
         summary: 削除すると el が空になる

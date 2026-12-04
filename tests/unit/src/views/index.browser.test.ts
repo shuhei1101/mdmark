@@ -126,7 +126,7 @@ test("test_draw_view_when_filtered", async () => {
   expect(visibleRows(el)).toBe(2);
 });
 
-// sortOrder の列の見出しを押すと番号の順に並べる（正常系）
+// sortOrder の列の見出しを押すと番号の降順に並べる（正常系）
 test("test_draw_view_when_sort_order", async () => {
   // 準備
   const { drawView } = await loadViews();
@@ -153,7 +153,7 @@ test("test_draw_view_when_sort_order", async () => {
   ]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .map((row) => row.cells[1]?.textContent?.trim() ?? "");
-  expect(states).toEqual(["未着手", "未着手", "進行中", "進行中", "完了"]);
+  expect(states).toEqual(["完了", "進行中", "進行中", "未着手", "未着手"]);
 });
 
 // 削除すると el が空になる（正常系）
