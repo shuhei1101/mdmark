@@ -67,7 +67,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-04T01:57:15.063049+00:00'
   - process: 部品設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T02:39:15.379809+00:00'
   - process: 画面設計
     status: skipped
     reason: UI 項目と操作は変わらない（判定フローチャート『画面設計要否』の Q2 が NO。並べ替えのボタンと押し方は今のまま）
