@@ -2720,6 +2720,7 @@ scenarios:
       - 同じ値の 2 行（`未着手`）は、Markdown に記載した順のまま並ぶ
       - 3 回目に押した後、見出しに `aria-sort` が無く、Markdown に記載した順に戻る
       - '`columns.状態.sort_order` を記載した表の範囲の上に記載の警告が出ない'
+      - 状態の列の絞り込みの選択肢と、ほかの列の並べ替えは、番号を記載しないときと同じ
     test: test_normal_when_sort_order_specified
   - name: 異常シナリオ（読み込めない並べ替えの順）
     setup:
