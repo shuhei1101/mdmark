@@ -3902,3 +3902,145 @@ test("test_capture_table_state_when_markdown_table", async () => {
   // 検証
   expect(state.sort).toEqual({ key: "値", direction: "descending" });
 });
+
+/** 表の部品の引数で描いた表に操作を付け、根と囲みを返却する */
+async function attachedTable(
+  tableOptions: Record<string, unknown>,
+): Promise<{ root: HTMLElement; wrapper: HTMLElement }> {
+  const { renderPlainTable, renderTable } = await import(
+    "../../../../src/table/table.part.ts"
+  );
+  const { attachTables } = await loadTables();
+  const options = tableOptions as Parameters<typeof renderTable>[0];
+  // 記法の表と同じく、操作を付ける前の表を囲みの中に配置する
+  const root = createRootFromHtml(
+    renderTable({ ...options, body: renderPlainTable(options) }),
+  );
+  detachers.push(attachTables(root));
+  const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
+  if (!wrapper) {
+    throw new Error("表の囲みがありません");
+  }
+  return { root, wrapper };
+}
+
+/** ドロワーの候補の文字（`shownOnly` のときは見えている候補だけ）を並んだ順に返却する */
+function drawerCandidates(drawer: HTMLElement, shownOnly = false): string[] {
+  return [...drawer.querySelectorAll<HTMLElement>(".mdmark-filter-options li")]
+    .filter((item) => !shownOnly || !item.hidden)
+    .map((item) => item.textContent?.trim() ?? "");
+}
+
+// チップの無い値の配列の列も `data-values` の値で候補を作り、絞り込む（正常系）
+test("test_attach_tables_when_array_values_rendered", async () => {
+  // 準備
+  const { root } = await attachedTable({
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態", "担当", "更新日", "タグ"],
+    rows: [
+      [
+        "設計",
+        "未着手",
+        "佐藤",
+        "2026-11-20",
+        '<span class="app-tags">設計 / 表</span>',
+      ],
+      [
+        "実装",
+        "進行中",
+        "鈴木",
+        "2026-11-22",
+        '<span class="app-tags">表</span>',
+      ],
+      [
+        "取り下げた案",
+        "完了",
+        "佐藤",
+        "2026-11-18",
+        '<span class="app-tags">設計</span>',
+      ],
+      ["ピン止め", "完了", "田中", "2026-11-15", ""],
+      [
+        "行を押す",
+        "未着手",
+        "鈴木",
+        "2026-11-21",
+        '<span class="app-tags">設計 / 表 / 図</span>',
+      ],
+    ],
+    filters: [{ column: 4, kind: "select", match: "any" }],
+    arrayColumns: [4],
+    arrayValues: [
+      { 4: ["設計", "表"] },
+      { 4: ["表"] },
+      { 4: ["設計"] },
+      { 4: [] },
+      { 4: ["設計", "表", "図"] },
+    ],
+  });
+  // 実行
+  const { drawer } = openDrawer(root);
+  const candidates = drawerCandidates(drawer);
+  findCheckbox(drawer, "表").click();
+  // 検証
+  expect(candidates).toEqual(["設計", "表", "図"]);
+  expect(shownTitles(root)).toEqual(["設計", "実装", "行を押す"]);
+});
+
+// `data-filter-options` の並びで候補を並べ、候補の検索欄で絞っても並びを保つ（正常系）
+test("test_attach_tables_when_filter_options", async () => {
+  // 準備
+  const { root } = await attachedTable({
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態"],
+    rows: [
+      ["設計", "完了"],
+      ["実装", "blocked"],
+      ["取り下げた案", "未着手"],
+      ["ピン止め", "archived"],
+      ["行を押す", "進行中"],
+    ],
+    filters: [
+      {
+        column: 1,
+        kind: "select",
+        options: ["未着手", "停止中", "進行中", "完了"],
+      },
+    ],
+  });
+  // 実行
+  const { drawer } = openDrawer(root);
+  const opened = drawerCandidates(drawer);
+  const search = drawer.querySelector<HTMLInputElement>(
+    ".mdmark-filter-search",
+  );
+  if (!search) {
+    throw new Error("候補の検索欄が無い");
+  }
+  search.value = "中";
+  search.dispatchEvent(new Event("input", { bubbles: true }));
+  // 検証
+  expect(opened).toEqual(["未着手", "進行中", "完了", "archived", "blocked"]);
+  expect(drawerCandidates(drawer, true)).toEqual(["進行中"]);
+});
+
+// 数値の列の候補を、数を文字にした値で `data-filter-options` と照合して並べる（正常系）
+test("test_attach_tables_when_filter_options_numbers", async () => {
+  // 準備
+  const root = createRootFromHtml(
+    [
+      '<div class="mdmark-table" data-kind="data" data-features="sort pin filter" data-filter="0:select" data-filter-options="{&quot;0&quot;:[&quot;3&quot;,&quot;1&quot;]}">',
+      "<table><thead><tr><th>値</th></tr></thead>",
+      "<tbody><tr><td>10</td></tr><tr><td>2</td></tr><tr><td>3</td></tr><tr><td>1</td></tr></tbody>",
+      "</table></div>",
+    ].join(""),
+  );
+  const { attachTables } = await loadTables();
+  detachers.push(attachTables(root));
+  // 実行
+  const { drawer } = openDrawer(root);
+  // 検証
+  expect(drawerCandidates(drawer)).toEqual(["3", "1", "2", "10"]);
+});

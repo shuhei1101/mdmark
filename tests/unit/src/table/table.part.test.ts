@@ -1766,3 +1766,167 @@ test("test_render_plain_table_when_valign_top", async () => {
     expect(tag).not.toContain("mdmark-cell-top");
   }
 });
+
+/** 属性の値の文字参照を元の文字に戻す */
+function decodeAttribute(value: string): string {
+  return value
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+}
+
+/** ドロワーの候補の `value` を、並んだ順に返却する */
+function drawerOptions(html: string): (string | undefined)[] {
+  const drawer = outerHtml(html, "mdmark-filter-drawer");
+  return findTags(drawer, 'type="checkbox"').map(
+    (tag) => tag.match(/value="([^"]*)"/)?.[1],
+  );
+}
+
+// チップの無い値の配列の列を、`arrayValues` の値で候補と照合を作る（正常系）
+test("test_render_table_when_array_values_rendered", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const args = {
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態", "担当", "更新日", "タグ"],
+    rows: [
+      [
+        "設計",
+        "未着手",
+        "佐藤",
+        "2026-11-20",
+        '<span class="app-tags">設計 / 表</span>',
+      ],
+      [
+        "実装",
+        "進行中",
+        "鈴木",
+        "2026-11-22",
+        '<span class="app-tags">表</span>',
+      ],
+      [
+        "取り下げた案",
+        "完了",
+        "佐藤",
+        "2026-11-18",
+        '<span class="app-tags">設計</span>',
+      ],
+      ["ピン止め", "完了", "田中", "2026-11-15", ""],
+      [
+        "行を押す",
+        "未着手",
+        "鈴木",
+        "2026-11-21",
+        '<span class="app-tags">設計 / 表 / 図</span>',
+      ],
+    ],
+    filters: [{ column: 4, kind: "select", match: "any" }],
+    filterValues: [{ column: 4, values: ["設計", "表"], match: "all" }],
+    openFilter: 4,
+    arrayColumns: [4],
+    arrayValues: [
+      { 4: ["設計", "表"] },
+      { 4: ["表"] },
+      { 4: ["設計"] },
+      { 4: [] },
+      { 4: ["設計", "表", "図"] },
+    ],
+  } as unknown as TableOptions;
+  // 実行
+  const html = renderTable(args);
+  // 検証
+  const rows = rowsOf(innerHtml(html, "<tbody")).filter(
+    (row) => !row.includes("mdmark-table-empty"),
+  );
+  expect(rows).toHaveLength(5);
+  const firstTag = findTags(rows[0] ?? "", "<td")[4] ?? "";
+  const values = firstTag.match(/data-values="([^"]*)"/)?.[1];
+  expect(JSON.parse(decodeAttribute(values ?? ""))).toEqual(["設計", "表"]);
+  expect(drawerOptions(html)).toEqual(["設計", "表", "図"]);
+  expect(
+    rows.map((row) => /\shidden\b/.test(row.match(/<tr\b[^>]*>/)?.[0] ?? "")),
+  ).toEqual([false, true, true, true, false]);
+});
+
+// `filters[].options` を囲む要素に写し、ドロワーの候補をその順に並べる（正常系）
+test("test_render_table_when_filter_options", async () => {
+  // 準備
+  const { renderTable } = await loadTable();
+  const args = {
+    kind: "data",
+    features: ["sort", "pin", "filter"],
+    columns: ["タイトル", "状態"],
+    rows: [
+      ["設計", "完了"],
+      ["実装", "blocked"],
+      ["取り下げた案", "未着手"],
+      ["ピン止め", "archived"],
+      ["行を押す", "進行中"],
+    ],
+    filters: [
+      {
+        column: 1,
+        kind: "select",
+        options: ["未着手", "停止中", "進行中", "完了"],
+      },
+    ],
+    openFilter: 1,
+  } as unknown as TableOptions;
+  // 実行
+  const html = renderTable(args);
+  // 検証
+  const wrapper = findTag(html, 'class="mdmark-table"');
+  const options = wrapper.match(/data-filter-options="([^"]*)"/)?.[1];
+  expect(JSON.parse(decodeAttribute(options ?? ""))).toEqual({
+    1: ["未着手", "停止中", "進行中", "完了"],
+  });
+  expect(drawerOptions(html)).toEqual([
+    "未着手",
+    "進行中",
+    "完了",
+    "archived",
+    "blocked",
+  ]);
+});
+
+// `options` にある値をその順で先に、無い値を昇順で後ろに並べる（正常系）
+test("test_order_filter_candidates", async () => {
+  // 準備
+  const { orderFilterCandidates } = await loadTable();
+  const values = ["完了", "blocked", "未着手", "archived", "進行中"];
+  // 実行
+  const ordered = orderFilterCandidates({
+    values,
+    options: ["未着手", "停止中", "進行中", "完了"],
+  });
+  // 検証
+  expect(ordered).toEqual(["未着手", "進行中", "完了", "archived", "blocked"]);
+  expect(values).toEqual(["完了", "blocked", "未着手", "archived", "進行中"]);
+});
+
+// 数値を文字にした値を `options` の文字と照合し、残りを数の大きさの順に並べる（正常系）
+test("test_order_filter_candidates_when_numbers", async () => {
+  // 準備
+  const { orderFilterCandidates } = await loadTable();
+  // 実行
+  const ordered = orderFilterCandidates({
+    values: ["10", "2", "3", "1"],
+    options: ["3", "1"],
+  });
+  // 検証
+  expect(ordered).toEqual(["3", "1", "2", "10"]);
+});
+
+// `options` が無いときは先に出た順のまま（正常系）
+test("test_order_filter_candidates_when_no_options", async () => {
+  // 準備
+  const { orderFilterCandidates } = await loadTable();
+  // 実行
+  const ordered = orderFilterCandidates({ values: ["b", "a"] });
+  // 検証
+  expect(ordered).toEqual(["b", "a"]);
+});

@@ -1628,6 +1628,42 @@ states:
         value: '[{"column":2,"calc":"count"}]'
       - name: openMenu
         value: 'true'
+  - name: ArrayValuesRendered
+    description: 値の配列のタグの列のセルを、チップの代わりに使用する側の中身（`span.app-tags`）に差し替えた表。セルは `data-values` を持ち、タグの絞り込みのドロワーを開くと候補が `設計`・`表`・`図` の 3 つで、「全てを含む」で `設計`・`表` を選び、1 行目と 5 行目だけが残っている
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態","担当","更新日","タグ"]'
+      - name: rows
+        value: '[["設計","未着手","佐藤","2026-11-20","<span class=\"app-tags\">設計 / 表</span>"],["実装","進行中","鈴木","2026-11-22","<span class=\"app-tags\">表</span>"],["取り下げた案","完了","佐藤","2026-11-18","<span class=\"app-tags\">設計</span>"],["ピン止め","完了","田中","2026-11-15",""],["行を押す","未着手","鈴木","2026-11-21","<span class=\"app-tags\">設計 / 表 / 図</span>"]]'
+      - name: filters
+        value: '[{"column":4,"kind":"select","match":"any"}]'
+      - name: filterValues
+        value: '[{"column":4,"values":["設計","表"],"match":"all"}]'
+      - name: openFilter
+        value: '4'
+      - name: arrayColumns
+        value: '[4]'
+      - name: arrayValues
+        value: '[{"4":["設計","表"]},{"4":["表"]},{"4":["設計"]},{"4":[]},{"4":["設計","表","図"]}]'
+  - name: FilterOptionsOrder
+    description: 状態の列に `options`（`未着手`・`停止中`・`進行中`・`完了`）を持つ表で、状態の絞り込みのドロワーを開いた。候補が上から `未着手`・`進行中`・`完了`・`archived`・`blocked` の順で、どの行にも出ない `停止中` は無い
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["タイトル","状態"]'
+      - name: rows
+        value: '[["設計","完了"],["実装","blocked"],["取り下げた案","未着手"],["ピン止め","archived"],["行を押す","進行中"]]'
+      - name: filters
+        value: '[{"column":1,"kind":"select","options":["未着手","停止中","進行中","完了"]}]'
+      - name: openFilter
+        value: '1'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -2003,12 +2039,12 @@ args:
     choices: '`any`・`all`'
     default: '`filters[].match` の値'
     enabled_when: '`filters[].match` を持つ列のとき'
-    description: 適用している配列の値の列の絞り込みの方法。押したボタンを `aria-pressed="true"` にする。`any` は選んだ値のどれかと同じ文字のチップを持つ行、`all` は選んだ値の全てと同じ文字のチップを持つ行を残す
+    description: 適用している配列の値の列の絞り込みの方法。押したボタンを `aria-pressed="true"` にする。`any` は選んだ値のどれかを値に持つ行、`all` は選んだ値の全てを値に持つ行を残す（セルの値は `arrayColumns` の決め方）
   - name: arrayColumns
     type: 整数の配列
     required: false
     default: '`[]`（配列の値の列を持たない）'
-    description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）。その列のセルは値ごとの `span.mdmark-cell-chip` を並べた HTML で受け、`mount` はチップ 1 つの文字を 1 つの値として、`select` の絞り込みの候補（重なりを除き、先に出た順）と照合に使用する。空の配列のセルはチップを持たない空のセルで、値を持たない行として照合する。チップの外観は注記「配列の値のチップ」
+    description: 本文のセルが値の配列の列の位置（`<mdmark-table>` が `rows[].values` に文字列の配列を持つ列）。その列のセルは値ごとの `span.mdmark-cell-chip` を並べた HTML で受ける。`mount` は、`data-values` を持つセルはその配列の要素を、持たないセルはチップ 1 つの文字を 1 つの値として、`select` の絞り込みの候補（重なりを除き、先に出た順。並びは `filters[].options` が変える）と照合に使用する。空の配列のセルはチップを持たない空のセルで、値を持たない行として照合する。チップの外観は注記「配列の値のチップ」
   - name: narrowHide
     type: array
     required: false
@@ -2025,6 +2061,18 @@ args:
     required: false
     default: '[]'
     description: '本文の行のセルの中身を行の上端に配置する列の位置（`data-valign-top`）。この列の本文の `td` に class `mdmark-cell-top`（`vertical-align: top`）を付ける。見出しのセル・集計の行・行の追加の入力行には付けない。列を並べ替えても同じ列のセルに付けたままにする'
+  - name: filters[].options
+    type: array
+    required: false
+    default: なし（候補を行に先に出た順に並べる）
+    enabled_when: '`kind` が `select` の列のとき'
+    description: select の絞り込みのドロワーの候補の並び（文字列の配列。`<mdmark-table>` の `columns[].filter.options`）。行に出る値のうちこの配列にある値をその順で先に並べ、無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。値とこの配列の要素は文字で照合し、どの行にも出ない要素は候補に出さない。候補の検索欄の絞り込みは、この並びを保ったまま行う
+  - name: arrayValues
+    type: array
+    required: false
+    default: '`[]`（セルに `data-values` を付けない）'
+    enabled_when: '`arrayColumns` を指定したとき'
+    description: 本文の行ごとの、`arrayColumns` の列の値の配列（列の位置をキーにした文字列の配列の組の、行の順の配列）。そのセルの `td` に JSON の文字列にした `data-values` を付ける。`<mdmark-table>` が `rows[].values` から指定し、`render` でセルの中身を差し替えても `td` に残るため、チップが無いセルでも絞り込みの候補と照合が同じ値で動く
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -2315,6 +2363,8 @@ notes:
     | 狭い幅で隠す列（`narrowHide`・`narrowHidden`） | 隠す・hide・hidden・幅・narrow | 既定で隠す列（`hide`）・今隠している列（`hiddenColumns`） | 別に新規作成する。`hide`・`hiddenColumns` は読者がテーブル設定で切り替え、表の状態に入る列の表示で、幅で決まり表の状態に入らない狭い幅の隠し方とは意味が違う |
     | 並べ替えない列（`<mdmark-table>` の `columns[].sortable`） | 並べ替え・sort・sortable | 並べ替えを付けない列（`noSort`） | 既存を使用する。同じ役割で、`render` が `noSort` に加える |
     | 上揃えの列（`valignTop`・`td.mdmark-cell-top`） | 縦・上揃え・vertical-align・top | 縦に結合したセルの上揃え（`is-merged`） | 別に新規作成する。`is-merged` は結合したセルの中身の配置で、列ごとに利用側が選ぶ縦の位置とは意味が違う。同じ見た目の CSS は 2 か所目 |
+    | 候補の並び（`filters[].options`） | 並び・順・options・候補 | 絞り込み（`filters`）・列の順（`order`） | 既存を広げる。`select` の絞り込みの候補の作り方で、`filters` と同じ知識。`order` は列の並びで意味が違う |
+    | 配列の値（`arrayValues`・`td[data-values]`） | 値・value・data-value・配列 | セルの値（`td[data-value]`）・チップ（`span.mdmark-cell-chip`） | 別に新規作成する。`data-value` は並べ替えと編集の 1 つの文字で、値を `, ` でつないだ文字を持つため要素を区切れない。チップはセルの中身で、`render` で差し替わる |
   配列の値のチップ: '`span.mdmark-cell-chip` は `--mdmark-color-border` の 1px の枠線・角丸 999px・左右の余白 8px・文字の大きさ 12px・行の高さ 22px で、面はセルと同じ色にする。セルの中で `display: flex`・`flex-wrap: wrap`・間隔 4px で並べ、セルの幅に収まらないチップは次の行へ折り返す。チップの中の文字は折り返さず、列の幅の見積もりは最も長いチップ 1 つの幅を最小の幅にする。並べ替えは値を `, ` でつないだ文字で比べる。モックは `docs/mock/components/mdmark-table/` の「複数の値を持つ列」'
   留まる部品の重なり: |-
     本文の行のピン止めした列のセル（`tbody :is(th, td).is-pinned-col`）は `z-index: 1` を持ち、横にスクロールして後ろへ回った列のセルと、その中の位置を持つ要素（用語の下線 `.mdmark-term-wrap` など）より手前に描く。

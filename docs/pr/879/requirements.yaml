@@ -1,0 +1,73 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: 表の描画と絞り込みの流れは変わらないが、値の配列の列の絞り込みの選択肢の作り方を変えるため回帰を確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 一覧を絞り込んで目当ての行を探す流れは変わらないが、絞り込みの選択肢の作り方を変えるため回帰を確認する
+    depends_on: []
+docs:
+  - page: docs/data/DATA-793-1.yaml
+    new: false
+    change: '`columns[].filter.options`（select の絞り込みの選択肢の並び）を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:06:40.278952+00:00'
+  - page: docs/interface/IF-793-1.ts.yaml
+    new: false
+    change: '`columns[].filter.options` の入力と、値の配列の列の絞り込みを `render` の有無に依らず行の値で行う制約・テストケースを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:17:56.699258+00:00'
+  - page: docs/component/CMP-472-61.ts.yaml
+    new: false
+    change: select の絞り込みの候補の並び（`filters[].options`）と、値の配列の列のセルに行の値を付ける `arrayValues`（`td[data-values]`）の引数・状態を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:22:56.624292+00:00'
+  - page: docs/module/MOD-472-228.ts.yaml
+    new: false
+    change: 値の配列の列の候補と照合を `td` の `data-values` で作る処理と、`data-filter-options` の並びで候補を並べる処理・単体テストを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
+  - page: docs/module/MOD-793-1.ts.yaml
+    new: false
+    change: '`filter.options` の検査と、`filters[].options`・`arrayValues` への変換・単体テストを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
+  - page: docs/module/MOD-793-3.ts.yaml
+    new: false
+    change: 変更なし（`applyCellRenderers` はセルの中身だけを差し替え、`td` の `data-values` を残すため、行の値は `toTableOptions` の `arrayValues` で表の操作へ渡る）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
+  - page: docs/module/MOD-472-315.ts.yaml
+    new: false
+    change: '`filters[].options` を囲みの `data-filter-options`、`arrayValues` をセルの `data-values` へ付ける処理と、候補を並べる `orderFilterCandidates`・単体テストを追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:33:11.425261+00:00'
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 列の定義の表に `columns[].filter.options` を追加し、`render` のある値の配列の列も行の値で絞り込むことを記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:39:59.662917+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: '`<mdmark-table>` の列の定義の一覧に `columns[].filter.options` を追加する'
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-03T23:39:59.662917+00:00'
+scope_out:
+  - item: Markdown の表のマーカーの設定（`columns.{列名}.filter`）で選択肢の並びを指定する
+    reason: 要望は表のカスタム要素の列の定義に限り、Markdown の表で選択肢の並びを指定したい要望は無い
+    plan: none
+  - item: 値の配列の列の `render` の第 1 引数を、値を `, ` でつないだ文字でなく配列のまま指定する
+    reason: 要望に無い。絞り込みは行の値で動くようにするため、`render` の引数を変えなくても要望は満たせる
+    plan: none

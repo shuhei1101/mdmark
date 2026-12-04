@@ -13,6 +13,8 @@ functions:
     description: |-
       各 `mdmark-table` の `data-features`・`data-filter`・`data-hide`・`data-total`・`data-pin`・`data-unpin`・`data-no-sort` を読み込み、見出しに `renderTableTools` のボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。
       `data-no-sort` の列は `renderTableTools` の `sortable` を `false` にして並べ替えのボタンにしない。
+      `data-array-columns` の列は、本文の `td` が `data-values`（文字列の配列の JSON）を持つ行ではその配列、持たない行ではチップの文字を、絞り込みの候補と照合（`matchesArrayFilter`）の値にする。
+      select の絞り込みの候補は、囲みの `data-filter-options`（列の位置をキーにした JSON）にその列の並びがあれば `orderFilterCandidates` で並べ、候補の検索欄で絞ってもその並びを保つ。
 
       | 表の機能・属性 | 付けるもの |
       | --- | --- |
@@ -381,6 +383,24 @@ functions:
         condition: '`data-column-key` を持たない `data` の表（名前・状態・値の列）に空の `sortFilterStates` で付け、値を降順に並べ替えて状態を `進行中` に絞り込み、削除して同じ HTML を描き直した要素に同じ `sortFilterStates` で付ける。別に、列を 1 つ加えた HTML に同じ `sortFilterStates` で付ける。さらに別に、見出しの文字が `値` の列を 2 つ持つ表に空の `sortFilterStates` で付け、1 つ目の `値` を降順に並べ替える'
         mock: なし（ブラウザ）
         expected: 同じ HTML では値の `th` が `aria-sort="descending"` で `進行中` の行だけを表示し、鍵が `table||0`。列を加えたものは元の並びで全ての行を表示する。`値` の列が 2 つある表は `sortFilterStates` が空のまま
+      - name: test_attach_tables_when_array_values_rendered
+        case: 正常
+        summary: チップの無い値の配列の列も `data-values` の値で候補を作り、絞り込む
+        condition: 部品設計の状態 ArrayValuesRendered の表のタグのドロワーを開き、`表` を選ぶ
+        mock: なし（ブラウザ）
+        expected: 候補が `設計`・`表`・`図` の 3 つ。選んだ後はタグの値に `表` を含む行だけが `hidden` を持たない
+      - name: test_attach_tables_when_filter_options
+        case: 正常
+        summary: '`data-filter-options` の並びで候補を並べ、候補の検索欄で絞っても並びを保つ'
+        condition: 部品設計の状態 FilterOptionsOrder の表（`openFilter` を除く）の状態のドロワーを開き、候補の検索欄に `中` を入力する
+        mock: なし（ブラウザ）
+        expected: 開いた直後の候補が上から `未着手`・`進行中`・`完了`・`archived`・`blocked`、入力した後に見えている候補が `進行中` だけ
+      - name: test_attach_tables_when_filter_options_numbers
+        case: 正常
+        summary: 数値の列の候補を、数を文字にした値で `data-filter-options` と照合して並べる
+        condition: "`data-filter=\"0:select\"`・`data-filter-options='{\"0\":[\"3\",\"1\"]}'` の表（列の値が上から `10`・`2`・`3`・`1`）のドロワーを開く"
+        mock: なし（ブラウザ）
+        expected: 候補が上から `3`・`1`・`2`・`10`
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - 'MOD-472-218#functions[computeTotal]'

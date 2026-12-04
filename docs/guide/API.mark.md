@@ -929,7 +929,7 @@ table.features = { count: {}, add: {} };
 | `columns[].title` | `string` | ✓ | 列名。列の定義の中で重ならない |
 | `columns[].pinned` | `boolean` |  | 描いた直後にピン止めする |
 | `columns[].hidden` | `boolean` |  | 描いた直後に列を隠す。先頭の列には指定できない |
-| `columns[].filter` | `{ type?: "select" \| "text" \| "date"; match?: "any" \| "all" }` |  | 絞り込みを付ける。`match` は値が文字列の配列の列の描いた直後の絞り込みの方法（既定は `any`） |
+| `columns[].filter` | `{ type?: "select" \| "text" \| "date"; match?: "any" \| "all"; options?: string[] }` |  | 絞り込みを付ける。`match` は値が文字列の配列の列の描いた直後の絞り込みの方法（既定は `any`）。`options` は `select` の候補の並びで、`options` にある値をその順で先に、無い値を列の並べ替えと同じ昇順で後ろに並べる（省くと行に値が出る順） |
 | `columns[].width` | `{ mode?: "auto" \| "wrap" \| "nowrap"; min?: number; max?: number }` |  | 列の幅 |
 | `columns[].editable` | `boolean` |  | セルを押すと入力欄で編集を始める |
 | `columns[].render` | `(value, row) => Node \| string` |  | セルの中身の描き方 |

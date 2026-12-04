@@ -576,6 +576,40 @@ flows:
       - '`R1` を入れて「追加」を押すと `R1 はすでにあります` が出て、入力欄が `aria-invalid="true"` のまま'
       - '`features.add.duplicateKeyMessage` を省いて代入し直すと、`R1` の重なりで部品の文言 `行のキー R1 は既にあるため追加できませんでした。別のキーを入力してください。` が出る'
     test: test_normal_when_key_messages_given
+  - name: 正常系（render のある配列の値の列と選択肢の並び）
+    summary: '`render` を持つ値が文字列の配列の列を行の値で絞り込み、`filter.options` の順に select の絞り込みの値の候補を並べる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ。同じ列の定義と行のデータの 2 つ目の `<mdmark-table>` を持ち、2 つ目には `state: { filters: { tags: { values: ["表"], match: "any" } } }` を代入する'
+      - name: 列の定義と行のデータ
+        description: '正常系（配列の値の列）と同じ 5 列と 5 行。`tags` の列に、class `app-tags` の `span` を返却する `render` を指定する。`state` の列は `filter: { type: "select", options: ["未着手", "停止中", "進行中", "完了"] }` で、`state` は上から `完了`・`blocked`・`未着手`・`archived`・`進行中`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: render を持つ配列の値の列と options を持つ列を指定する
+        T->>A: render の中身を描いたタグの列
+        A->>T: タグで 設計・表 を選ぶ
+        T->>A: どれかを含む行（4 行）
+        A->>T: 状態の絞り込みを開く
+        T->>A: options の順の候補
+        A->>T: 2 つ目の要素に state を代入する
+        T->>A: 表 を含む行（3 行）
+      ```
+
+      <!-- /map -->
+    expected:
+      - タグの列のセルが class `app-tags` の `span` を持ち、class `mdmark-cell-chip` の `span` を持たない
+      - タグの絞り込みの値の候補が `設計`・`表`・`図` の 3 つ
+      - '`設計`・`表` を選ぶと 4 行が残り、「全てを含む」を押すと 1 行目と 5 行目の 2 行が残る'
+      - 状態の絞り込みの値の候補が上から `未着手`・`進行中`・`完了`・`archived`・`blocked` の順で、`停止中` は無い
+      - '2 つ目の要素は `表` を含む 1・2・5 行目の 3 行だけを描き、`state` を読み取った値の `filters.tags` が `{ values: ["表"], match: "any" }`'
+    test: test_normal_when_array_column_rendered
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -615,7 +649,7 @@ request:
     description: 描いた直後に列を隠す
     constraints: 先頭の列には指定できない
   - name: columns[].filter
-    type: '{ type?: "select" | "text" | "date" }'
+    type: '{ type?: "select" | "text" | "date"; match?: "any" | "all"; options?: string[] }'
     required: false
     default: なし（絞り込みを付けない）
     location: argument
@@ -779,6 +813,14 @@ request:
     location: argument
     description: '`features.add.keyTitle` を持つとき、行のキーが `rows[].key` にあるときに部品の文言の代わりに出す文言。`{key}` の箇所を全て、入力したキーの文字のまま置き換える'
     example: '{key} はすでにあります'
+  - name: columns[].filter.options
+    type: string[]
+    required: false
+    default: なし（行に値が出る順に並べる）
+    location: argument
+    description: select の絞り込みのドロワーの選択肢の並び。並べ方は制約「選択肢の並び」
+    constraints: 文字列の配列。絞り込みの種類が `select` になる列と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない
+    example: '["未着手", "停止中", "進行中", "完了"]'
 request_example: |-
   ```json
   {
@@ -830,7 +872,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -876,7 +918,7 @@ constraints:
   - item: 表の状態
     constraint: 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する
   - item: 配列の値の列
-    constraint: 値が文字列の配列のセルは、値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補は配列の値を 1 つずつにする。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
+    constraint: 値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
   - item: 狭い幅で隠す列
     constraint: '要素は、利用側が `display` を指定しなくても描いた文書（`.mdmark`）の中か外かによらずブロックの要素として描き（配布物の CSS の `@layer mdmark` の `mdmark-table { display: block; }`）、要素の幅を測る。要素の幅が `columns[].hideMaxWidth` 以下の間、その列の見出しとセルを出さない。要素の幅が変わるたびにもう一度判定し、並べ替え・絞り込み・ピン止め・列の幅・列の並びを保ち、`mdmark-table-state` を送信しない。幅で隠した列は `state.hidden` に含めない。テーブル設定のパネルでは今の位置に並べたまま、目のアイコンを `disabled` にし、狭い幅で隠れていることを表すアイコンと文言を付ける。幅がしきい値を超えると、利用者が隠していない列はもう一度出す'
     notes: 比べるのは画面の幅でなく要素の幅。幅で隠れている間も、利用者の操作で隠した列とピン止めは `state` に保つ
@@ -890,6 +932,9 @@ constraints:
     constraint: 列の `columns[].editCaret`、無ければ `editCaret` が `pointer` のときは、セルを押した位置を `document.caretPositionFromPoint`（無いブラウザは `document.caretRangeFromPoint`）で入力欄の文字の位置に変え、`setSelectionRange` でその位置に入力位置を配置する。値の右の余白を押したとき・位置を求められないとき・F2 で編集を始めたときは末尾に配置する。`select` のときは値を全て選ぶ
   - item: キーの誤りの文言
     constraint: 行のキーの検査の順（空・`rows` にあるキー・`features.add.validateKey`）は変えない。空のキーは `features.add.emptyKeyMessage`、`rows` にあるキーは `features.add.duplicateKeyMessage` を持つときは、部品の文言の代わりにその文言を出す。`{key}` は入力したキーを文字のまま入れ、HTML として解釈しない
+  - item: 選択肢の並び
+    constraint: '`columns[].filter.options` を持つ列の select の絞り込みの値の候補は、行の値に出る値のうち `options` にある値をその順で先に並べ、`options` に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値と `options` の値は、値を文字にした値で照合する。`options` にあってどの行の値にも出ない値は候補に出さない。`options` を持たない列は、行に値が出る順に並べる'
+    notes: 選んでも 0 行になる候補を出さず、候補を行の値から作る決め方を保つ
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]

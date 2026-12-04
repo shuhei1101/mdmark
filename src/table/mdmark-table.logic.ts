@@ -22,8 +22,8 @@ export type MdmarkTableColumn = {
   pinned?: boolean;
   /** 描いた直後に隠す */
   hidden?: boolean;
-  /** 絞り込み（`match` は値の配列の列の描いた直後の絞り込みの方法） */
-  filter?: { type?: FilterKind; match?: "any" | "all" };
+  /** 絞り込み（`match` は値の配列の列の描いた直後の絞り込みの方法、`options` は `select` の候補の並び） */
+  filter?: { type?: FilterKind; match?: "any" | "all"; options?: string[] };
   /** 列の幅。意味は表のマーカーの設定の `columns.{列名}.width` */
   width?: { mode?: "auto" | "wrap" | "nowrap"; min?: number; max?: number };
   /** 編集できる列 */
@@ -337,6 +337,15 @@ const filterIssue = (
       `${path}.type`,
       " に `select`・`text`・`date` のどれかを指定してください。",
     );
+  }
+  if (
+    filter.options !== undefined &&
+    !(
+      Array.isArray(filter.options) &&
+      filter.options.every((value) => typeof value === "string")
+    )
+  ) {
+    return issueOf(`${path}.options`, " に文字列の配列を指定してください。");
   }
   return filter.match !== undefined && !isMatch(filter.match)
     ? issueOf(
@@ -861,6 +870,16 @@ const narrowOptionsOf = (
   };
 };
 
+/** 値の配列の列の行の値を文字列の配列にする（配列でない値は文字にした 1 つ、`null`・空文字は空） */
+const arrayValueOf = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.map(String);
+  }
+  return value === null || value === undefined || value === ""
+    ? []
+    : [String(value)];
+};
+
 /** 確認済みの指定を `renderTable` の引数にする */
 export const toTableOptions = (spec: TableSpec): TableOptions => {
   const { columns, rows } = spec;
@@ -873,21 +892,38 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
     if (!column.filter) {
       return [];
     }
-    return arrayColumns.includes(index)
-      ? [
-          {
-            column: index,
-            kind: "select" as const,
-            match: column.filter.match ?? "any",
-          },
-        ]
-      : [
-          {
-            column: index,
-            kind: column.filter.type ?? defaultFilterKind(long.includes(index)),
-          },
-        ];
+    const { options } = column.filter;
+    if (arrayColumns.includes(index)) {
+      return [
+        {
+          column: index,
+          kind: "select" as const,
+          match: column.filter.match ?? "any",
+          ...(options ? { options } : {}),
+        },
+      ];
+    }
+    const kind = column.filter.type ?? defaultFilterKind(long.includes(index));
+    return [
+      {
+        column: index,
+        kind,
+        ...(options && kind === "select" ? { options } : {}),
+      },
+    ];
   });
+  const arrayValues = arrayColumns.length
+    ? {
+        arrayValues: rows.map((row) =>
+          Object.fromEntries(
+            arrayColumns.map((index) => [
+              index,
+              arrayValueOf(row.values[columns[index]?.key ?? ""]),
+            ]),
+          ),
+        ),
+      }
+    : {};
   const pin = positionsOf(columns, (column) => column.pinned === true);
   const keys = columns.map((column) => column.key);
   return {
@@ -900,6 +936,7 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
     ),
     rowKeys: rows.map((row) => row.key),
     filters,
+    ...arrayValues,
     long,
     noSort: features.includes("sort")
       ? [
