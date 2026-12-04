@@ -12480,7 +12480,7 @@ exceptions:
     notes: 何も描かずに投げる
   - name: なし（map の部品を読み込めない）
     condition: map の部品のモジュール（`dist/map.js`）を読み込めない。`setPartModuleLoader` で指定した map の関数が拒否する
-    notes: 例外を投げず、map が描く種類の mermaid のコードブロックごとに（map の範囲の外を含む）、読み込み中のブロックを mermaid を読み込めないときと同じ通知ブロックに替え、コードブロックを出して残す。元のエラーを `console.error` に出す
+    notes: 例外を投げず、map が描く種類の mermaid のコードブロック（map の範囲の外を含む）の前に、mermaid を読み込めないときと同じタイトルと案内の通知ブロックを配置し、コードブロックを残す。元のエラーを `console.error` に出す
 constraints:
   - item: 描く本文
     constraint: '`render(markdown, { config })` が返却する HTML 文字列と同じ'
