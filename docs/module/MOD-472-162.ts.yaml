@@ -86,7 +86,7 @@ functions:
       - name: test_attach_margin_markers_when_threshold_changed
         case: 正常
         summary: しきい値を CSS 変数で変えられる
-        condition: '`content` の親に `--mdmark-comment-margin-overlay-below: 20rem` を指定し、幅を 360px にして付ける'
+        condition: '`content` の親に `--mdmark-comment-margin-overlay-below: 18rem` を指定し、幅を 360px（左右の余白を除いた内側の幅は 312px）にして付ける'
         mock: なし
         expected: 次のフレームで親が `data-comment-margin` を持たない
     refs:

@@ -292,7 +292,7 @@ test("test_attach_margin_markers_when_threshold_changed", async () => {
   // 準備
   const content = createSizedContent(360);
   const root = content.parentElement as HTMLElement;
-  root.style.setProperty("--mdmark-comment-margin-overlay-below", "20rem");
+  root.style.setProperty("--mdmark-comment-margin-overlay-below", "18rem");
   // 実行
   await attachTracked(content);
   await vi.waitFor(() => expect(markersOf(content)).toHaveLength(1));

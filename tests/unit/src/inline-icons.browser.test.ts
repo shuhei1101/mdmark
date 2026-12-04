@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { dependencies } from "../../../package.json";
+import type { MdmarkIconNode } from "../../../src/shared/icon-node.logic.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 
 /** まとめていないアイコンの読み込みを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -149,7 +150,7 @@ test("test_lucide_icon_url", async () => {
 test("test_find_icon_node", async () => {
   // 準備
   const { findIconNode } = await loadInlineIcons();
-  const own = [["circle", { r: "4" }]];
+  const own: MdmarkIconNode = [["circle", { r: "4" }]];
   const importModule = vi.fn(async (_url: string) => ICON_MODULE);
   const fetchHead = vi.fn(async (_url: string) => new Response(null));
   // 実行
