@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.a24344a";
+  return "v0.15.0+develop.e49b253";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -83065,10 +83065,13 @@ var KIND_OF_FIRST_WORD = {
   block: "block"
 };
 var FRONT_MATTER_RE = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+var SEMICOLON_KINDS = /* @__PURE__ */ new Set(["flowchart", "graph", "sequenceDiagram"]);
 var mapKindOf = (mermaid) => {
   const body = mermaid.replace(FRONT_MATTER_RE, "");
   const line = body.split(/\r?\n/).map((text2) => text2.trim()).find((text2) => text2 !== "" && !text2.startsWith("%%")) ?? "";
-  const first = line.split(/\s/, 1)[0] ?? "";
+  const word = line.split(/\s/, 1)[0] ?? "";
+  const head = word.split(";", 1)[0] ?? "";
+  const first = SEMICOLON_KINDS.has(head) ? head : word;
   return Object.hasOwn(KIND_OF_FIRST_WORD, first) ? KIND_OF_FIRST_WORD[first] : void 0;
 };
 var INIT_MAIN_BRANCH_RE = /^%%\{\s*init\s*:[\s\S]*?["']mainBranchName["']\s*:\s*["']([^"']+)["']/m;
@@ -92011,6 +92014,82 @@ var MAP_LAYOUT = {
 };
 
 // src/map/flowchart.ts
+var EDGE_LABEL_CLOSE = {
+  "--": "--",
+  "==": "==",
+  "-.": ".-"
+};
+var edgeLabelCloseAt = (text2, pos) => {
+  const close = EDGE_LABEL_CLOSE[text2.slice(pos, pos + 2)];
+  if (close === void 0) return void 0;
+  if (pos > 0 && /[-=.]/.test(text2[pos - 1] ?? "")) return void 0;
+  return /\s/.test(text2[pos + 2] ?? "") ? close : void 0;
+};
+var skipUnsplittable = (state) => {
+  const { text: text2, pos } = state;
+  if (state.quoted) {
+    if (text2[pos] === '"') state.quoted = false;
+    state.pos += 1;
+    return true;
+  }
+  const entity2 = /^#[A-Za-z0-9]+;/.exec(text2.slice(pos));
+  if (entity2) {
+    state.pos += entity2[0].length;
+    return true;
+  }
+  if (text2[pos] === '"') {
+    state.quoted = true;
+    state.pos += 1;
+    return true;
+  }
+  if (state.labelClose === void 0) return false;
+  if (text2.startsWith(state.labelClose, pos)) {
+    state.pos += state.labelClose.length;
+    state.labelClose = void 0;
+  } else state.pos += 1;
+  return true;
+};
+var readNesting = (state) => {
+  const char = state.text[state.pos] ?? "";
+  if ("[({".includes(char)) state.depth += 1;
+  else if ("])}".includes(char)) state.depth = Math.max(0, state.depth - 1);
+  else if (state.depth === 0 && char === "|") state.piped = !state.piped;
+  else if (state.depth === 0 && !state.piped) {
+    state.labelClose = edgeLabelCloseAt(state.text, state.pos);
+    if (state.labelClose !== void 0) {
+      state.pos += 2;
+      return true;
+    }
+  }
+  return false;
+};
+var splitStatements = (options) => {
+  const state = {
+    ...options,
+    pos: 0,
+    quoted: false,
+    depth: 0,
+    piped: false,
+    labelClose: void 0
+  };
+  const statements = [];
+  let start = 0;
+  const push = (end) => {
+    const statement = options.text.slice(start, end).trim();
+    if (statement !== "") statements.push(statement);
+  };
+  while (state.pos < options.text.length) {
+    if (skipUnsplittable(state)) continue;
+    if (options.nesting && readNesting(state)) continue;
+    if (options.text[state.pos] === ";" && state.depth === 0 && !state.piped) {
+      push(state.pos);
+      start = state.pos + 1;
+    }
+    state.pos += 1;
+  }
+  push(options.text.length);
+  return statements;
+};
 var NAMED_ENTITIES = {
   quot: '"',
   amp: "&",
@@ -92336,8 +92415,13 @@ var unreadable2 = (line, raw) => {
   };
 };
 var parseFlowchart = (source) => {
-  const lines = joinMarkdownStrings(source.split("\n"));
-  const header = /^\s*(flowchart|graph)\s+(\w+)/.exec(lines[0] ?? "");
+  const statements = joinMarkdownStrings(source.split("\n")).flatMap(
+    (raw, line) => splitStatements({ text: raw.replace(/%%.*$/, ""), nesting: true }).map(
+      (text2) => ({ line, text: text2 })
+    )
+  );
+  const head = statements[0]?.line === 0 ? statements.shift() : void 0;
+  const header = /^\s*(flowchart|graph)\s+(\w+)/.exec(head?.text ?? "");
   const direction = toDirection(header?.[2] ?? "TB") ?? "TB";
   const nodes = /* @__PURE__ */ new Map();
   const groups = [];
@@ -92458,15 +92542,12 @@ var parseFlowchart = (source) => {
     }
     return keys.length > 0 && keys.every((key) => EDGE_ATTRIBUTE_KEYS.includes(key));
   };
-  lines.slice(1).forEach((raw, index) => {
-    const line = index + 1;
-    const text2 = raw.replace(/%%.*$/, "").trim().replace(/;$/, "");
-    if (text2 === "") return;
-    if (readAttributeLine(text2) || readSubgraph2(text2) || readEnd(text2, line) || readDirection(text2, { line, raw }) || readClassOrClick(text2, line) || IGNORED_RE.test(text2))
+  statements.forEach(({ line, text: text2 }) => {
+    if (readAttributeLine(text2) || readSubgraph2(text2) || readEnd(text2, line) || readDirection(text2, { line, raw: text2 }) || readClassOrClick(text2, line) || IGNORED_RE.test(text2))
       return;
     const statement = readStatement(text2);
     if (!statement) {
-      problems.push(unreadable2(line, raw));
+      problems.push(unreadable2(line, text2));
       return;
     }
     addStatement(statement);
@@ -92484,7 +92565,10 @@ var parseFlowchart = (source) => {
     edges,
     links,
     linkLines,
-    styles: readMermaidStyles({ lines: lines.slice(1), classTarget: "class" }),
+    styles: readMermaidStyles({
+      lines: statements.map((statement) => statement.text),
+      classTarget: "class"
+    }),
     collapsed,
     problems
   };
@@ -92697,23 +92781,26 @@ var parseSequence = (source) => {
     readNote2,
     readMessage
   ];
-  source.split("\n").slice(1).forEach((raw, index) => {
-    const line = index + 1;
+  source.split("\n").forEach((raw, line) => {
     const block2 = /^\s*%%\s*block:\s*(.*)$/.exec(raw);
     if (block2) {
       pendingBlock = (block2[1] ?? "").trim();
       return;
     }
-    const text2 = raw.replace(/%%.*$/, "").trim();
-    if (text2 === "") return;
-    const blockName = pendingBlock;
-    pendingBlock = void 0;
-    if (text2 === "autonumber") {
-      autonumber = true;
-      return;
+    const texts = splitStatements({
+      text: raw.replace(/%%.*$/, ""),
+      nesting: false
+    });
+    for (const text2 of line === 0 ? texts.slice(1) : texts) {
+      const blockName = pendingBlock;
+      pendingBlock = void 0;
+      if (text2 === "autonumber") {
+        autonumber = true;
+        continue;
+      }
+      const where = { line, raw: text2, blockName };
+      if (!readers.some((read) => read(text2, where))) fail(where);
     }
-    const where = { line, raw, blockName };
-    if (!readers.some((read) => read(text2, where))) fail(where);
   });
   for (const item of open2) {
     item.end = messages.length;

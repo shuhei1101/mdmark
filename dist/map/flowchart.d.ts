@@ -41,6 +41,11 @@ export type FlowEdge = {
     /** 記号の数で指定した線の長さ（2 以上のときだけ持つ） */
     length?: number;
 };
+/** Mermaid の 1 行を、文の区切りの `;` で文に分ける */
+export declare const splitStatements: (options: {
+    text: string;
+    nesting: boolean;
+}) => string[];
 /** parseFlowchart の戻り値 */
 export type Flowchart = {
     direction: Direction;
