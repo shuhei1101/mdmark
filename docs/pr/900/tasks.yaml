@@ -1,0 +1,82 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存リポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: VS Code 拡張機能の設計書があり、棚卸しは要らない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue でない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: Webview のパネルの差し替えと CSS の倍率は VS Code と Web の既知の API で、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 複合ユースケース『VSCodeで記載しながら確認してPDFにする』の流れは変わらず、単一ユースケースの変更に追随するだけ
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: 判定フローチャート『モック要否』で、新しい画面・画面遷移が無く、見た目を作る人が決める余地も無い（倍率の変更とタブのタイトルだけ）ため作らない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 判定フローチャート『モック要否』で、画面の追加・削除と画面遷移の変更が無いため作らない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+  - process: モック作成
+    status: skipped
+    reason: 判定フローチャート『モック要否』で、見た目を作る人が決める余地が無いため作らない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: データ設計
+    status: skipped
+    reason: 保存するデータの構造は変わらない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: インターフェース定義設計
+    status: todo
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP サーバーを扱わない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: LLM の呼び出しを扱わない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM の呼び出しを扱わない
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: 部品設計
+    status: skipped
+    reason: 新しい部品を追加せず、既存のパネルの画面に倍率を適用するだけ
+    updated_by: planner
+    updated_at: '2026-12-04T15:33:12.516422+00:00'
+  - process: 画面設計
+    status: todo
+  - process: モジュール構成設計
+    status: todo
+  - process: ドキュメント修正
+    status: todo
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo

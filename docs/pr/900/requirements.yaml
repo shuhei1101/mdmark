@@ -1,0 +1,68 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: changed
+    detail: プレビューを VS Code の中で 1 つにし、既に開いているときは同じプレビューにアクティブな文書を描いて表に出す
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-77.yaml
+    impact: changed
+    detail: アクティブな Markdown のエディタを切り替えると、プレビューが切り替えた先の文書を描き直す
+    depends_on:
+      - docs/scenario/SC-472-10.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-14.yaml
+    impact: changed
+    detail: 文書を切り替えた後と、プレビューを拡大・縮小した後も、エディタとプレビューが同じ箇所を指す。プレビューを拡大・縮小・倍率を戻す操作を追加する
+    depends_on:
+      - docs/scenario/SC-472-10.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-48.yaml
+    impact: following
+    detail: 差分のプレビューと 1 つのプレビューとの関係に追随する
+    depends_on:
+      - docs/scenario/SC-472-10.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-30.yaml
+    impact: run_only
+    detail: プレビューから設定を開く操作が 1 つのプレビューで変わらず動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-31.yaml
+    impact: run_only
+    detail: プレビューのリンクと画像を開く操作が 1 つのプレビューで変わらず動くことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-32.yaml
+    impact: run_only
+    detail: テーマへの追従が 1 つのプレビューで変わらず動くことを確認する
+    depends_on: []
+  - kind: composite
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: following
+    detail: 記載しながら確認する流れは変わらず、プレビューを開く・映す・スクロールを合わせるの変更に追随する
+    depends_on:
+      - docs/scenario/SC-472-10.yaml
+      - docs/scenario/SC-472-77.yaml
+      - docs/scenario/SC-472-14.yaml
+docs:
+  - page: docs/guide/VSCodeで確認する-プレビューを開く.md
+    new: false
+    change: プレビューが 1 つでアクティブなエディタに追従することと、拡大・縮小・倍率を戻す操作を追加する
+    status: todo
+  - page: docs/guide/VSCode拡張機能.mark.md
+    new: false
+    change: 拡大・縮小・倍率を戻すのコマンドと既定のショートカットを一覧に追加する
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 用語「プレビュー」を 1 つのパネルでアクティブなエディタに追従する説明に修正し、差分のパネルとの関係を合わせる
+    status: todo
+  - page: docs/guide/VSCodeで確認する-差分をプレビューで確認する.md
+    new: false
+    change: 差分のパネルと 1 つのプレビューとの関係を、単一ユースケース設計で決めた扱いに合わせる
+    status: todo
+scope_out:
+  - item: HTML への書き出しと PDF への印刷にプレビューの倍率を適用すること
+    reason: 要望はプレビューの拡大・縮小で、書き出しの見た目は含まない
+    plan: none
