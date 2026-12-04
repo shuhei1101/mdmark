@@ -3286,6 +3286,38 @@ flows:
     test: test_normal_when_media_max_height
     refs:
       - SC-472-67#scenarios[正常シナリオ（高さの上限を設定・ページの設定・属性で変える）]
+  - name: 正常系（値ごとの並べ替えの順）
+    summary: '`columns.{列名}.sort_order` を列の位置と値ごとの番号の JSON で `data-sort-order` に写し、読み込めない指定を記載の警告にする'
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 並べ替えの順の指定が違う 4 つの表の Markdown
+        description: '名前（全角 6 文字以内）・状態（`未着手` などの値）の 2 列 2 行の同じ表を、表 A `{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}`・表 B `{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": "4"}}}}`・表 C `{"kind": "data", "columns": {"状態": {"sort_order": ["未着手", "完了"]}}}`・表 D `{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}` のマーカーで囲んだ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown)
+        M->>M: columns.{列名}.sort_order を読み込み、読み込めた列を data-sort-order に写す
+        M->>M: 読み込めない指定の表の前に記載の警告を配置する
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - '表 A が `data-sort-order` に JSON `{"1": {"未着手": 1, "完了": 4}}` を持ち、表 A の前に記載の警告が無い'
+      - 表 B・表 C が `data-sort-order` を持たず、それぞれの表の前の 1 つの記載の警告の本文に `columns.状態.sort_order` がある
+      - 表 D（`sort` の機能を持たない）が `data-sort-order` を持たず、表 D の前に記載の警告が無い
+      - '`<div class="mdmark-syntax-warning" role="note">` が 2 つだけある'
+    test: test_normal_when_table_sort_order
+    refs:
+      - SC-472-73#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+      - SC-472-73#scenarios[異常シナリオ（読み込めない並べ替えの順）]
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -3439,6 +3471,8 @@ constraints:
       `sort` の機能を持つ表は、長文の列（`columns.{列名}.sort` が `true` の列を除く）と `columns.{列名}.sort` が `false` の列の位置を `data-no-sort="{位置} …"` に写す（表の種類と、`features.sort` を記載したかによらない）。
       `columns.{列名}.sort` の `true` は `sort` の機能を加える（`enabled` を `false` にしたときは適用しない）。
       `sort` の機能を持たない表には `data-no-sort` を付けない。
+      `sort` の機能を持つ表は、`columns.{列名}.sort_order` を記載した列（`data-no-sort` の列を除く）の位置をキー、前後の空白を除いた値と番号の組を値にした JSON のオブジェクトを `data-sort-order` に写す（`{"1": {"未着手": 1, "完了": 4}}`）。写す列が無い表には `data-sort-order` を付けない。
+      `columns.{列名}.sort_order` がオブジェクトでないか、整数でない番号を 1 つでも持つときは、その列を `data-sort-order` に写さず、表の前に `columns.{列名}.sort_order` と修正方法（値をキー、整数の番号を値にしたオブジェクトにする）を記載した記載の警告を配置する。
       ビューのマーカーの範囲の表も同じ規則で写す（`columns.{列名}.sort` はビューのマーカーの引数から読み取る。制約「ビューのマーカー」）。
       `collapse` は表を `<details class="mdmark-table-details">` と `<summary>{collapse.title、省くと 表を開く}</summary>` に入れ、`collapse.open` が `true` なら `details` に `open` を付ける。
       `features` で追加できる機能に `count`・`columns`・`total`・`copy`・`rowlink`・`reorder` があり、どの種類の既定にも入らない。

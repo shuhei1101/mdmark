@@ -610,6 +610,72 @@ flows:
       - 状態の絞り込みの値の候補が上から `未着手`・`進行中`・`完了`・`archived`・`blocked` の順で、`停止中` は無い
       - '2 つ目の要素は `表` を含む 1・2・5 行目の 3 行だけを描き、`state` を読み取った値の `filters.tags` が `{ values: ["表"], match: "any" }`'
     test: test_normal_when_array_column_rendered
+  - name: 正常系（値ごとの並べ替えの順）
+    summary: '`sortOrder` を持つ列を押すと番号の順に並べ、`state.sort` で描いた直後も同じ順にする'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列で、`state` の列に `sortOrder: { "未着手": 1, "停止中": 2, "進行中": 3, "完了": 4 }` を指定する。行のデータは 7 行'
+        notes: '`state` の値は `R1`〜`R7` の順に `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`・`null`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: sortOrder を持つ columns と rows を指定する
+        A->>T: 状態の列の見出しを押す
+        T->>A: 番号の降順に並んだ表
+        A->>T: 状態の列の見出しをもう一度押す
+        T->>A: 番号の昇順に並んだ表
+        A->>T: 状態の列の見出しをもう一度押す
+        T->>A: rows の順の表
+        A->>T: sort が状態の列の降順の state を代入する
+        T->>A: 番号の降順に並んだ表
+      ```
+
+      <!-- /map -->
+    expected:
+      - '1 回目に押した後、行が `R1`・`R4`・`R5`・`R3`・`R6` の後ろに番号の無い `R2`・`R7` が続く順で、`mdmark-table-state` の `detail.sort` が `{ key: "state", direction: "desc" }`'
+      - 2 回目に押した後、行が `R3`・`R6`・`R5`・`R4`・`R1` の後ろに `R2`・`R7` が続く順
+      - 3 回目に押した後、行が `R1`〜`R7` の順
+      - '`{ sort: { key: "state", direction: "desc" } }` を代入すると、1 回目に押した後と同じ順で描かれる'
+      - 状態の列の絞り込みの選択肢の並びと、更新日の列の並べ替えは `sortOrder` を指定しないときと同じ
+    test: test_normal_when_sort_order_specified
+    refs:
+      - SC-793-2#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+  - name: 異常系（読み込めない並べ替えの順）
+    summary: 番号が整数でないかオブジェクトでない `sortOrder` は、表を描かずに通知ブロックを出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`<mdmark-table>` を 2 つ持ち、それぞれの後ろに段落を 1 つ持つ
+      - name: 誤った列の定義
+        description: '正常系の 4 列で、1 つ目の要素は `state` の列に `sortOrder: { "未着手": 1, "完了": "4" }`、2 つ目の要素は `sortOrder: ["未着手"]` を指定する'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: 誤った sortOrder を持つ columns と rows を指定する
+        T->>A: 要素の中に通知ブロック
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの要素とも、中に表が無く、タイトル `この表を表示できません` の通知ブロックの本文に `columns[].sortOrder` の `code` 要素がある
+      - それぞれの要素の後ろの段落が表示されている
+      - プロパティの代入が例外を投げない
+    test: test_error_when_sort_order_invalid
+    refs:
+      - SC-793-2#scenarios[異常シナリオ（読み込めない並べ替えの順）]
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -821,6 +887,14 @@ request:
     description: select の絞り込みのドロワーの選択肢の並び。並べ方は制約「選択肢の並び」
     constraints: 文字列の配列。絞り込みの種類が `select` になる列と、値が文字列の配列の列で使用し、`text`・`date` の列では参照しない
     example: '["未着手", "停止中", "進行中", "完了"]'
+  - name: columns[].sortOrder
+    type: Record<string, number>
+    required: false
+    default: なし（指定しない列と同じ比べ方で並べる）
+    location: argument
+    description: 列の値をキー、並べ替えの順の番号を値にした組。並べ方は制約「値ごとの並べ替えの順」
+    constraints: 値は整数。`columns[].sortable` が `false` の列では参照しない
+    example: '{ "未着手": 1, "停止中": 2, "進行中": 3, "完了": 4 }'
 request_example: |-
   ```json
   {
@@ -872,7 +946,7 @@ exceptions:
   - name: なし（正常終了）
     condition: 指定を確認して表を描く
   - name: なし（通知ブロック・データの誤り）
-    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
+    condition: '`columns` が配列でないか空、`columns[].key`・`title` が空でない文字列でないか重なる、`filter.type`・`width`・`render` の型が違う、`rows` が配列でない、`rows[].key` が文字列でないか重なる、`rows[].values` がオブジェクトでないか値が文字列・有限の数値・`null`・文字列の配列でない、`rows[].editable` が真偽値でない、`rows[].className` が文字列でない、`rows[].cellClassNames` が値を文字列にしたオブジェクトでない、`columns[].filter.match` が `any`・`all` でない、`columns[].filter.options` が文字列の配列でない、`features.add.keyTitle` が空でない文字列でない、`features.add.validateKey` が関数でない、`state` がオブジェクトでないか子のキーの型が違う、`features` がオブジェクトでないか受け付けないキーを持つ、先頭の列に `hidden` を指定した、`columns[].hideMaxWidth` が 1 以上の整数でないか先頭の列に指定した、`columns[].sortable` が真偽値でない、`columns[].sortOrder` がオブジェクトでないか整数でない番号を持つ、`columns[].verticalAlign` が `top`・`middle` でない、`columns[].addInput` が真偽値でない、`editCaret`・`columns[].editCaret` が `select`・`pointer` でない、`features.add.emptyKeyMessage`・`features.add.duplicateKeyMessage` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中を空にして通知ブロックを配置する。タイトルは `この表を表示できません`、本文は最初に見つけた誤りの指定の名前（`code` 要素）と修正方法
 constraints:
   - item: 要素の登録
@@ -935,6 +1009,9 @@ constraints:
   - item: 選択肢の並び
     constraint: '`columns[].filter.options` を持つ列の select の絞り込みの値の候補は、行の値に出る値のうち `options` にある値をその順で先に並べ、`options` に無い値をその後ろに値の昇順（列の並べ替えと同じ比べ方）で並べる。行の値と `options` の値は、値を文字にした値で照合する。`options` にあってどの行の値にも出ない値は候補に出さない。`options` を持たない列は、行に値が出る順に並べる'
     notes: 選んでも 0 行になる候補を出さず、候補を行の値から作る決め方を保つ
+  - item: 値ごとの並べ替えの順
+    constraint: '`columns[].sortOrder` を持つ列で並べ替えるときは、行の値を文字にした値に対応する番号で比べ、昇順は番号の小さい順、降順は番号の大きい順に並べる。値が文字列の配列のセルは、値のうち最も小さい番号で比べる。同じ番号の値どうしは、指定しない列と同じ比べ方で並べる。番号の無い値（`null` と列のキーが無い値を含む）は、向きによらず番号のある値の後ろに、指定しない列と同じ比べ方と向きで並べる。比べた結果が同じ行は `rows` の順のままにする。`state.sort` で描いた直後の並びも同じ比べ方にする。絞り込みの選択肢の並びは変えない'
+    notes: マーカーの表の `data-sort-order`（インターフェース定義『文書を描く』の制約「値ごとの並べ替えの順」）と同じ比べ方
 refs:
   - DATA-793-1#
   - IF-472-35#constraints[表の操作]
