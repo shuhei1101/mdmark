@@ -30,6 +30,12 @@ functions:
 
       `comment-button`・`comment-form`・`comment-bubble` は、`document.body` に `position: fixed` で配置する部品を描く先の要素の中に描くため、部品の HTML の前に `.mdmark-comment-add,.mdmark-comment-popover{position:static;max-width:100%}` の `style` を付ける（`max-width` は、描く先の要素の `padding` の内側に枠の幅を収める）。
 
+      `selection-actions` は、`actions` の要素ごとに `storyIconSvg(icon)` で探した svg を `svg` に入れ（見つからなければ入れない）、`renderCommentButton()` と `renderSelectionActions({ actions, wrapped })` を `gap: 4px` の flex の `div` に並べる（`wrapped` が `true` のときは縦、それ以外は横）。前に `.mdmark-comment-add,.mdmark-selection-actions{position:static}` の `style` を付ける
+
+
+      `comment-marker-overlaid` は、`data-comment-margin="overlay"` を持つ描く先の要素の中に、本文の段落を持つ `div.mdmark-content` と、`renderCommentMarker({ quote })` のボタン（`top: 0.9em`）を持つ `div.mdmark-comment-margin` を配置する
+
+
       `media` の `resizable` が `true` のときは、部品の HTML の後ろにストーリーのマーカー `<span data-story-media-resize="{resizeState}" hidden></span>`（`resizeState` が無ければ `idle`）を付ける。
 
 
@@ -71,6 +77,10 @@ functions:
       - MOD-472-333#functions[renderFootnoteRef]
       - MOD-472-333#functions[renderFootnotes]
       - MOD-472-145#functions[renderMermaidDiagram]
+      - MOD-472-163#functions[renderCommentButton]
+      - MOD-472-163#functions[renderSelectionActions]
+      - MOD-472-163#functions[renderCommentMarker]
+      - '#functions[storyIconSvg]'
     unit_tests:
       - name: test_render_part_when_notice
         case: 正常
@@ -153,7 +163,7 @@ functions:
       type: http.Server
       description: 待ち受けていないサーバー
     process: |-
-      1. `/render/index.css` は、`src/index.css` を読み込んで `text/css; charset=utf-8` の 200 で返却する。`/render/diagram.js`・`/render/sticky.js`・`/render/media-resize.js` は、`src/diagram/diagram.interact.ts`・`src/table/table-sticky.interact.ts`・`src/media/media-resize.interact.ts` を esbuild でまとめた ES モジュールを `text/javascript; charset=utf-8` の 200 で返却する（まとめられなければ 500）
+      1. `/render/index.css` は、`src/index.css` を読み込んで `text/css; charset=utf-8` の 200 で返却する。`/render/diagram.js`・`/render/sticky.js`・`/render/tables.js`・`/render/table-width.js`・`/render/trees.js`・`/render/media-resize.js`・`/render/tabs.js` は、`src/diagram/diagram.interact.ts`・`src/table/table-sticky.interact.ts`・`src/table/table.interact.ts`・`src/table/table-width.interact.ts`・`src/tree/tree.interact.ts`・`src/media/media-resize.interact.ts`・`src/tabs/tabs.interact.ts` を esbuild でまとめた ES モジュールを `text/javascript; charset=utf-8` の 200 で返却する（まとめられなければ 500）
       2. `/render/{部品の id}` は、部品の HTML を返却する（部品の HTML を返却する）
          - HTML があれば `text/html; charset=utf-8` の 200 で返却する
          - 無ければ `知らない部品: {部品の id}` を 404 で返却する
@@ -210,6 +220,26 @@ functions:
         condition: '`RENDER_PORT` が無い'
         mock: '`process.env` から `RENDER_PORT` を削除する'
         expected: '`process.exitCode` が 1、標準エラーに `RENDER_PORT` が出る'
+  - name: storyIconSvg
+    title: ストーリーのアイコンを探す
+    container: scripts/storybook-render.ts
+    summary: アイコンの名前の svg を、配布物にまとめたアイコン → npm の `lucide` の `icons` の順に探して返却する（ストーリーは Lucide のモジュールを読み込まない）
+    kind: 関数
+    scope: internal
+    args:
+      - name: name
+        type: string
+        required: true
+        description: アイコンの名前（kebab-case）
+    returns:
+      type: string | undefined
+      description: アイコンの svg。どちらにも無ければ `undefined`
+    process: |-
+      1. `src/shared/icons.part.ts` の `bundledIconNode(name)` が形状を返却すればそれを使用する
+      2. 無ければ、名前を PascalCase にしたキーで npm の `lucide` の `icons` を参照する
+      3. 形状があれば `iconNodeSvg` で svg にして返却し、無ければ `undefined` を返却する
+    callees:
+      - MOD-589-3#functions[iconNodeSvg]
 lead: '部品の HTML と CSS を返却する HTTP サーバーを受け持ち、Storybook で部品を確認する仕組みを変えるときに参照する。'
 tags:
   - name: topic:ストーリー
