@@ -535,6 +535,37 @@ scenarios:
       - 読み取れた部分のノードと線で map の図が描かれている
       - mermaid への要求が 0 件
     test: test_error_when_map_cannot_read
+  - name: 異常シナリオ（map の部品を読み込めない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: map が描ける種類の mermaid のコードブロックを持つ Markdown
+        description: 言語 `mermaid` の flowchart のコードブロックと、`<!-- map -->` 〜 `<!-- /map -->` の範囲の中の sequenceDiagram のコードブロックを 1 つずつ持ち、それぞれの前後に段落を持つ文書
+      - name: Mock
+        description: map の部品のモジュール（`dist/map.js`）への要求が 404 を返却する。ほかは正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant X as map の部品のモジュール
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>X: モジュールを要求
+        X-->>M: 404
+        M-->>P: map が描くコードブロックごとに通知ブロックを配置し、コードブロックのまま描く
+        P-->>U: 通知ブロックと本文を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - flowchart と map の範囲の中の sequenceDiagram のそれぞれの場所に、タイトル `この図を表示できません` と、ネットワークの確認と再読み込みの案内を記載した通知ブロックがある
+      - 通知ブロックの文言が、異常シナリオ（mermaid を読み込めない）の通知ブロックと同じ
+      - 2 つの mermaid のソースがコードブロックのまま出ている
+      - コードブロックの前後の段落が描かれている
+    test: test_error_when_map_module_not_found
 tags:
   - name: tool:mermaid
     main: true
