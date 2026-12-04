@@ -670,7 +670,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - 2 つの要素とも、中に表が無く、タイトル `この表を表示できません` の通知ブロックの本文に `columns[].sortOrder` の `code` 要素がある
+      - 2 つの要素とも、中に表が無く、タイトル `この表を表示できません` の通知ブロックの本文に `columns[1].sortOrder` の `code` 要素がある
       - それぞれの要素の後ろの段落が表示されている
       - プロパティの代入が例外を投げない
     test: test_error_when_sort_order_invalid
