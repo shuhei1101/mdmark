@@ -1,0 +1,273 @@
+$ npx vitest run --project 'unit*' tests/unit/src/table/table.interact.browser.test.ts tests/unit/src/table/table.part.test.ts tests/unit/src/table/table.syntax.test.ts tests/unit/src/render/mark-schema.test.ts tests/unit/src/table/mdmark-table.logic.test.ts
+# Red: fail は全て実装の無いこと（sortOrder・sort_order・isSortOrder・compareSortCells が未実装、スキーマに sort_order が無い）によるもの
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-table-column-value-sort-order
+
+ ❯ |unit| tests/unit/src/table/mdmark-table.logic.test.ts (32 tests | 2 failed) 102ms
+   × test_check_table_spec_when_sort_order 8ms
+   × test_to_table_options_when_sort_order 2ms
+ ❯ |unit| tests/unit/src/table/table.part.test.ts (62 tests | 1 failed) 276ms
+   × test_render_table_when_sort_order 7ms
+ ❯ |unit| tests/unit/src/render/mark-schema.test.ts (10 tests | 2 failed) 1082ms
+   × test_mark_schemas_match_er 101ms
+   × test_validate_mark_options_when_sort_order 2ms
+ ❯ |unit| tests/unit/src/table/table.syntax.test.ts (36 tests | 2 failed) 172ms
+   × test_read_table_spec_when_sort_order 17ms
+   × test_decorate_tables_when_sort_order 21ms
+12:17:30 PM [vite] (client) dependencies optimized: lucide, markdown-it, sanitize-html
+12:17:30 PM [vite] (client) optimized dependencies changed. reloading
+
+[vitest] Vite unexpectedly reloaded a test. This may cause tests to fail, lead to flaky behaviour or duplicated test runs.
+For a stable experience, add the newly optimized dependencies to your config's `optimizeDeps.include` field manually.
+
+12:17:31 PM [vite] (client) dependency optimized: diff
+ ❯ |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts (106 tests | 5 failed) 3403ms
+   × test_is_sort_order 127ms
+   × test_compare_sort_cells 74ms
+   × test_compare_sort_cells_when_tie_or_array 51ms
+   × test_attach_tables_when_sort_order 73ms
+   × test_attach_tables_when_sort_order_array_or_invalid 84ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/render/mark-schema.test.ts > test_mark_schemas_match_er
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "table: columns.{列名}.sort_order がスキーマにありません",
++   "table: columns.{列名}.sort_order.{値} がスキーマにありません",
++ ]
+
+ ❯ tests/unit/src/render/mark-schema.test.ts:345:22
+    343|   // 検証
+    344|   expect(Object.keys(schemas).length).toBeGreaterThan(0);
+    345|   expect(mismatches).toEqual([]);
+       |                      ^
+    346|   expect(unknownKeywords).toEqual([]);
+    347| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  |unit| tests/unit/src/render/mark-schema.test.ts > test_validate_mark_options_when_sort_order
+AssertionError: expected { columns: { '状態': {}, …(2) } } to deeply equal { columns: { '状態': {}, …(2) } }
+
+- Expected
++ Received
+
+  {
+    "columns": {
+-     "優先度": {
+-       "sort_order": {
+-         "低": 2,
+-         "高": 1,
+-       },
+-     },
++     "優先度": {},
+      "担当": {},
+      "状態": {},
+    },
+  }
+
+ ❯ tests/unit/src/render/mark-schema.test.ts:421:26
+    419|   });
+    420|   // 検証
+    421|   expect(result.options).toEqual({
+       |                          ^
+    422|     columns: { 状態: {}, 担当: {}, 優先度: { sort_order: { 高: 1, 低: 2 } } },
+    423|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_check_table_spec_when_sort_order
+AssertionError: expected [ undefined, undefined, undefined ] to deeply equal [ 'columns[1].sortOrder', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "columns[1].sortOrder",
+-   "columns[1].sortOrder",
+-   "columns[1].sortOrder",
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:773:55
+    771|   // 検証
+    772|   expect(issues[0]).toBeUndefined();
+    773|   expect(issues.slice(1).map((issue) => issue?.path)).toEqual([
+       |                                                       ^
+    774|     "columns[1].sortOrder",
+    775|     "columns[1].sortOrder",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  |unit| tests/unit/src/table/mdmark-table.logic.test.ts > test_to_table_options_when_sort_order
+AssertionError: expected undefined to deeply equal { '1': { '未着手': 1, '完了': 4 } }
+
+- Expected:
+{
+  "1": {
+    "完了": 4,
+    "未着手": 1,
+  },
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/table/mdmark-table.logic.test.ts:803:29
+    801|   });
+    802|   // 検証
+    803|   expect(options.sortOrder).toEqual({ 1: { 未着手: 1, 完了: 4 } });
+       |                             ^
+    804|   expect(withoutSort).not.toHaveProperty("sortOrder");
+    805| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.part.test.ts > test_render_table_when_sort_order
+SyntaxError: Unexpected end of JSON input
+ ❯ tests/unit/src/table/table.part.test.ts:1975:17
+    1973|       .map((cell) => plainText(cell).trim());
+    1974|   for (const html of [descending, ascending]) {
+    1975|     expect(JSON.parse(decodeAttribute(sortOrderOf(html) ?? ""))).toEqu…
+       |                 ^
+    1976|       1: { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 },
+    1977|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.syntax.test.ts > test_read_table_spec_when_sort_order
+AssertionError: expected undefined to deeply equal [ { column: 1, order: { …(2) } } ]
+
+- Expected:
+[
+  {
+    "column": 1,
+    "order": {
+      "完了": 4,
+      "未着手": 1,
+    },
+  },
+]
+
++ Received:
+undefined
+
+ ❯ tests/unit/src/table/table.syntax.test.ts:986:31
+    984|   const plainSpec = readTableSpec(plain, ["名前", "状態"], 10);
+    985|   // 検証
+    986|   expect(dataSpec.sortOrders).toEqual([
+       |                               ^
+    987|     { column: 1, order: { 未着手: 1, 完了: 4 } },
+    988|   ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  |unit| tests/unit/src/table/table.syntax.test.ts > test_decorate_tables_when_sort_order
+SyntaxError: Unexpected end of JSON input
+ ❯ tests/unit/src/table/table.syntax.test.ts:1033:15
+    1031|   const [a = "", ...rest] = wrappers;
+    1032|   const sortOrder = a.match(/data-sort-order="([^"]*)"/)?.[1] ?? "";
+    1033|   expect(JSON.parse(sortOrder.replaceAll("&quot;", '"'))).toEqual({
+       |               ^
+    1034|     1: { 未着手: 1, 完了: 4 },
+    1035|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_is_sort_order
+TypeError: isSortOrder is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_is_sort_order.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4355:40
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4355:25
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1c965155:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compare_sort_cells
+TypeError: compareSortCells is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_compare_sort_cells.png
+
+ ❯ compare tests/unit/src/table/table.interact.browser.test.ts:4379:39
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4384:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1c965155:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_compare_sort_cells_when_tie_or_array
+TypeError: compareSortCells is not a function
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_compare_sort_cells_when_tie_or_array.png
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4401:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1c965155:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_sort_order
+AssertionError: expected [ 'R3', 'R6', 'R2', 'R5', 'R4', 'R1' ] to deeply equal [ 'R1', 'R4', 'R5', 'R3', 'R6', 'R2' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_sort_order.png
+
+- Expected
++ Received
+
+  [
+-   "R1",
+-   "R4",
+-   "R5",
+    "R3",
+    "R6",
+    "R2",
++   "R5",
++   "R4",
++   "R1",
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4459:31
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1c965155:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table.interact.browser.test.ts > test_attach_tables_when_sort_order_array_or_invalid
+AssertionError: expected [ 'C', 'A', 'B' ] to deeply equal [ 'A', 'B', 'C' ]
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/table.interact.browser.test.ts/test_attach_tables_when_sort_order_array_or_invalid.png
+
+- Expected
++ Received
+
+  [
++   "C",
+    "A",
+    "B",
+-   "C",
+  ]
+
+ ❯ tests/unit/src/table/table.interact.browser.test.ts:4534:36
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=1c965155:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  12 failed | 234 passed (246)
+   Start at  12:17:28
+   Duration  5.69s (tests 60%, import 19%, transform 18%, worker 3%)
+
+EXIT=1
