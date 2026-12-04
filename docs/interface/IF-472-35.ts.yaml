@@ -2094,7 +2094,7 @@ flows:
     summary: 閉じたセクション・選ばれていないタブ・閉じた行の詳細の中のマーカーは、開くボタンの行に破線のマーカーを配置し、押すと開いてからマーカーへ移る
     setup:
       - name: 配布物を読み込んだページ
-        description: '正常系（コメントを付ける）と同じ。`opts.config.features` は `{ comments: true, "side-toc": false }`'
+        description: '正常系（コメントを付ける）と同じ。`opts.config.features` は `{ comments: true, "side-toc": false }`。画面の幅は、余白の列を本文に重ねない 1280px'
       - name: コメントの読み込みと保存の関数
         description: '`load` が、`quote` が `閉じた箇所`・`タブの箇所`・`行の箇所` のコメントを 1 件ずつ返却する'
       - name: 閉じた中を持つ Markdown
@@ -3669,7 +3669,7 @@ flows:
       - name: 差分を開いて描いたページ
         description: '正常系（先頭へ戻るボタンを出して押す）と同じ画面に、`opts.diffSource`（長い Markdown の末尾の近くの段落を書き換えた 2 つのリビジョンを返却する）と `opts.diffMode: "open"` を指定して描いた HTML'
       - name: コメントの機能をオンにして描いたページ
-        description: '画面の大きさは 390×844px。`opts.config` は `{ features: { comments: true } }`、`opts.commentStore` の `load` が `## 付録` の段落の箇所のコメントを 1 件返す'
+        description: '画面の大きさは、余白の列を本文に重ねない 1280×844px。`opts.config` は `{ features: { comments: true } }`、`opts.commentStore` の `load` が `## 付録` の段落の箇所のコメントを 1 件返す'
       - name: 右側の目次を出し続けて描いたページ
         description: '正常系（先頭へ戻るボタンを出して押す）と同じ画面に、`opts.config` を `{ "side-toc": { "mode": "fixed" } }` にして描き、目次を出すボタンを押した HTML'
       - name: 長い Markdown
