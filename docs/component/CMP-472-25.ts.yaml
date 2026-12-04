@@ -31,7 +31,7 @@ states:
       - name: id
         value: story-view
   - name: TableSortOrder
-    description: 表形式で状態の列に値ごとの並べ替えの順を指定し、状態の列の見出しを 1 回押して番号の降順に並べた
+    description: 表形式で状態の列に値ごとの並べ替えの順を指定した。表は `data-sort-order` に状態の列の位置と値ごとの番号を持ち、並べ替えは `mount`・`mountView` の操作が付ける
     args:
       - name: columns
         value: '["タイトル","状態","担当"]'
