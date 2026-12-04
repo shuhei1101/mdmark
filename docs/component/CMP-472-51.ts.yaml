@@ -7,9 +7,9 @@ story: Parts/LayoutColumns
 test_file: tests/integration/lib/layout-columns.story.test.ts
 args:
   - name: columns
-    type: 文字列の配列
+    type: array
     required: true
-    description: 列ごとの中身の HTML。2〜3 個
+    description: 列ごとの中身の HTML。2〜3 個（要素は文字列）
 states:
   - name: Two
     description: 2 列
@@ -34,9 +34,13 @@ css_properties:
     default: 1rem
     description: 列の間隔
 accessibility:
-  - 列は記載した順の DOM の並びのまま並べ、スクリーンリーダーの順を変えない
+  rules:
+    - 列は記載した順の DOM の並びのまま並べ、スクリーンリーダーの順を変えない
 refs:
-  - IF-472-34#constraints[段組み]
+  - to: IF-472-34
+    item: constraints[段組み]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「段組み」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<div class="mdmark-layout-columns" data-count="{列の数}"><div class="mdmark-layout-column">{中身}</div>…</div>`。縦に並べる幅はコンテナクエリで決める。モックは `docs/mock/components/columns/`'

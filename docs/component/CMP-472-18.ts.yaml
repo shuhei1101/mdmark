@@ -287,69 +287,69 @@ states:
 lead: 左端に言語のラベルとタイトル、右端に折り返しとコピーのボタンを配置した帯と、行番号・行の強調・追加した行と削除した行・注目する行・エラーと警告の行と、インデントの縦線・行の開閉と、言語に応じた色分けを付けたコードブロック。
 args:
   - name: language
-    type: 文字列
+    type: string
     required: false
     default: 空（言語の無いコードブロック）
     description: '情報文字列の最初の単語の、最初の `:` より前。`code` の class `language-{言語}` と、帯の左端の言語のラベルと、タイトルもファイル名も無いときのスクリーンリーダー向けの名前 `コード: {言語}` に使用する。空のときはラベルを出さない'
   - name: title
-    type: 文字列
+    type: string
     required: false
     default: 空（タイトルを出さない）
     description: 'タイトル。空でなければコードブロックを `figure` で囲み、帯を `figcaption` にして言語のラベルの後ろに出し、`pre` のスクリーンリーダー向けの名前を `コード: {タイトル}` にする'
   - name: lineNumbers
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 行の左に `lineStart` から始まる行番号を出すか
   - name: lineStart
-    type: 整数
+    type: integer
     required: false
     default: '1'
     enabled_when: '`lineNumbers` が `true` のとき'
     description: 最初の行の番号（マーカーの `lines.start`）。`data-line` と、行番号の桁の数（`--mdmark-code-digits`。最後の行の番号の桁の数）に使用する
     status: planned
   - name: lines
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: コードの行（`{ text, kind, indent, foldLines, folded }`）。`text` はマーカーを削除した行の文字、`kind` は `add`・`del`・`highlight`・`focus`・`error`・`warning` か空、`indent` はインデントのレベル（`data-indent`）、`foldLines` は畳める行の後ろの畳む行の数（`data-fold-lines`）、`folded` は畳んだ状態か（`fold=` の行は `data-folded`。`mount` が後ろの `foldLines` の行を `hidden` にし、行の末尾に `⋯` のボタンを配置する）
+    description: コードの行（`{ text, kind, indent, foldLines, folded }`）。`text` はマーカーを削除した行の文字、`kind` は `add`・`del`・`highlight`・`focus`・`error`・`warning` か空、`indent` はインデントのレベル（`data-indent`）、`foldLines` は畳める行の後ろの畳む行の数（`data-fold-lines`）、`folded` は畳んだ状態か（`fold=` の行は `data-folded`。`mount` が後ろの `foldLines` の行を `hidden` にし、行の末尾に `⋯` のボタンを配置する）（要素はオブジェクト）
   - name: foldColumnHovered
-    type: 真偽値
+    type: boolean
     default: 'false'
     description: ポインターが開閉のボタンの列（行番号の右の `--mdmark-code-fold-width` の幅。行番号を持たないときは行の頭の同じ幅）に乗っているか（`mount` が付けた状態）。`true` のとき `pre` に `data-fold-hover` を付け、畳める全ての行の開閉のボタンを出す。`mount` は `pre` の `pointermove`（ポインターの横の位置が列にあるか）と `pointerleave` で付与・解除する
   - name: highlight
-    type: 真偽値
+    type: boolean
     default: 'false'
     description: ストーリーで色分けした後の外観を出すか。部品の HTML は色分けを持たず、`mount` が描いた後に行の中身 `mdmark-code-text`（行に分けないときは `code`）を色分けした HTML に置き換える。部品の描画のインターフェースはこの引数が `true` のとき、`language` の言語で同じ置き換えを適用してから返却する
     status: planned
   - name: syntax
-    type: 文字列
+    type: string
     required: false
     default: 空
     description: 色分けする言語のモジュール名（`typescript`・`yaml` など）。指定すると `code` に `data-mdmark-syntax="{モジュール名}"` を付け、`mount` が色分けする対象をこの属性で探す。外観は変えない
     status: planned
   - name: fileName
-    type: 文字列
+    type: string
     default: 空（ファイル名を出さない）
     enabled_when: '`language` が空でないとき'
     description: '情報文字列の最初の単語の、最初の `:` より後ろ（```python:hoge.py の `hoge.py`）。言語のラベルの言語の後ろに細い縦線で区切って本文の色で出し、長い名前は帯の中で折り返す。タイトルが無いときはスクリーンリーダー向けの名前を `コード: {ファイル名}` にする'
   - name: copyState
-    type: 列挙
+    type: enum
     default: なし（コピーのボタンを付けない）
     choices: '`idle`（`コピー`、`copy` のアイコン）・`copied`（`コピーしました`、`check`）・`failed`（`コピーできませんでした`、`circle-alert`）'
     description: 帯の右端のコピーのボタンの状態（`mount` が付けた状態）。指定するとボタンと `role="status"` の要素を配置し、ボタンの `data-state` と文言・アイコンを切り替える。`copied`・`failed` のときは `role="status"` の要素に `コードを{文言}` を入れる
   - name: wrap
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: '`<!-- code: {"wrap": true} -->` を持つか。`true` のとき `pre` に class `mdmark-code-lines mdmark-code-wrap` を付け、長い行を枠の幅で折り返す。行番号と行頭の `+`・`-` は折り返した行の 1 行目にだけ出す。`false` のときは折り返さず、利用側の `pre` への汎用の CSS でも折り返さない'
   - name: preview
-    type: 列挙
+    type: enum
     default: なし（`Raw` のボタンと描いた結果を持たない）
     enabled_when: '`language` が `markdown` か `md` のとき'
     choices: '`rendered`（描いた結果を出す）・`raw`（元の Markdown を出す）'
     description: 言語 `markdown`・`md` のコードブロックの表示（`mount` が付けた状態）。指定すると帯の右の塊のコピーのボタンの左に `Raw` のボタンを、`pre` の後ろに `div.mdmark-code-preview` を配置し、`rendered` では `pre` を、`raw` では `div.mdmark-code-preview` を `hidden` にする。ボタンの `aria-pressed` は `raw` のとき `true`
   - name: wrapHovered
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: ポインターが帯の折り返しのボタンに乗っているか。乗っているときはボタンに灰色の枠線だけを出す（押した状態の面とリンク色は出さない）
@@ -415,26 +415,39 @@ css_properties:
     default: '#52525b（ダーク #c8c8cf）'
     description: 色分けのコメントの色。コメントは斜体でも示す
 accessibility:
-  - '`pre` は `tabindex="0"` とスクリーンリーダー向けの名前（タイトルがあれば `コード: {タイトル}`、ファイル名があれば `コード: {ファイル名}`、言語があれば `コード: {言語}`、どれも無ければ `コード`）を持ち、キーボードで横にスクロールできる'
-  - 言語のラベルの言語は `aria-hidden="true"` でスクリーンリーダーに伝えず（`pre` の名前が持つ）、ファイル名だけを読み込ませる。ラベルは選んで写す中身に入れない
-  - コピーのボタンは文言を画面に出さないアイコンだけのボタンで、文言をスクリーンリーダー向けの名前と `title` のツールチップに持ち、結果を `role="status"` の要素で `コードをコピーしました`・`コードをコピーできませんでした` とスクリーンリーダーに伝える。状態はアイコンの形状（`copy`・`check`・`circle-alert`）と名前で示し、色だけに頼らない。押せる範囲は 1.75rem 四方
-  - 追加した行・削除した行・強調した行は、色に加えて左端の 2px の線（追加した行・削除した行は行頭の `+`・`-` も）で分ける。強調の線は隣り合う背景色と 3:1 以上
-  - '行頭のマーカーは擬似要素の代わりの文字でスクリーンリーダーに伝える（追加した行は `追加した行`、削除した行は `削除した行`、強調した行は表示される文字を持たず `強調した行`）。代わりの文字を読み込めないブラウザ（Firefox 128・Safari 17.4 より前）でも行番号と `+`・`-` が出るよう、代わりの文字の無い `content` を先に記載し、代わりの文字付きの `content` を後ろに重ねる（例: `content: "+"; content: "+" / "追加した行";`）'
-  - '行番号と行頭の `+`・`-` は擬似要素で出し、文字を選んで写す中身に入れない。行は `inline-block` で並べ、コピーした行の間に空行を入れない。空の行は `min-height: 1.55em` で高さを取る（`lh` 単位は対応ブラウザの一部で有効にならない）'
-  - '注目する行を持つコードブロックは、ほかの行を不透明度 0.45 にし、ポインターを乗せるかフォーカスがあるときは全ての行を戻す（`prefers-reduced-motion: reduce` では移り変わりを付けない）。エラーと警告の行は、色に加えて左端の線と行頭の `×`・`!` で分け、行頭の文字は代わりの文字で `エラーの行`・`警告の行` とスクリーンリーダーに伝える'
-  - '開閉のボタンは `aria-expanded`・`aria-controls` と `{n} 行目から {m} 行目` のスクリーンリーダー向けの名前を持ち、Enter・Space で開閉する。`⋯` のボタンは `{n} 行目から {m} 行目を展開` をスクリーンリーダー向けの名前に持つ。ポインターで乗せられない端末（`hover: none`）では開閉のボタンを常に出す'
-  - インデントの縦線は CSS で引き、スクリーンリーダーと選んで写す中身に入れない
-  - 印刷では行を折り返し、行番号は折り返した最初の 1 行にだけ出す。タイトル・言語のラベル・行番号・強調・行の色と `+`・`-` はそのまま出し、コピーのボタン・折り返しのボタン・`Raw` のボタンは出さない。畳んだ行は開いて出し、開閉のボタンと `⋯` は出さず、注目する行のほかの行も薄くしない
-  - 色分けは外観だけで、スクリーンリーダー向けの名前とコードの文字は変わらない。コメントは色に加えて斜体でも示す。色分けの 6 色は、背景（`--mdmark-color-surface` と、追加した行・削除した行・強調した行の半透明の背景を混ぜた色）に対して明るい配色で 5.21〜7.03、ダークで 6.56〜10.64（WCAG の相対輝度で計算）
-  - '印刷ではダークを解除した明るい配色の色分けの色を、`print-color-adjust: exact` で色を省くブラウザの設定でも紙に出す'
-  - '`Raw` のボタンは、アイコン（`aria-hidden="true"`）・見える文字 `Raw`・`mdmark-visually-hidden` の `（元の Markdown を表示）` を持ち、スクリーンリーダー向けの名前を `Raw（元の Markdown を表示）` にする（見える文字で始まる名前）。名前は押した状態で変えず、元の Markdown を出しているかを `aria-pressed` で伝える。押した状態は文字・背景・枠線の色で示す'
-  - 描いた結果の `div.mdmark-code-preview` は見出し・表・図をそのまま読み込ませ、中の見出しは右側の目次と被参照に入れない。`Raw` のボタンで隠した側は `hidden` でスクリーンリーダーにも伝えない
-  - 折り返しのボタンは `type="button"`・`aria-pressed` を持ち、文言を画面に出さない lucide の `wrap-text` のアイコン（`aria-hidden="true"`）だけのボタンで、スクリーンリーダー向けの名前と `title` のツールチップを `画面の端で折り返す` にする（押した状態でも名前を変えない）。Tab で移り Enter・Space で切り替える。押せる範囲はコピーのボタンと同じ 1.75rem 四方。押した状態はリンク色の枠線・淡いリンク色の面・リンク色のアイコンで示し、ポインターを乗せたときは灰色の枠線だけにして、押した状態を色だけで伝えない
+  rules:
+    - '`pre` は `tabindex="0"` とスクリーンリーダー向けの名前（タイトルがあれば `コード: {タイトル}`、ファイル名があれば `コード: {ファイル名}`、言語があれば `コード: {言語}`、どれも無ければ `コード`）を持ち、キーボードで横にスクロールできる'
+    - 言語のラベルの言語は `aria-hidden="true"` でスクリーンリーダーに伝えず（`pre` の名前が持つ）、ファイル名だけを読み込ませる。ラベルは選んで写す中身に入れない
+    - コピーのボタンは文言を画面に出さないアイコンだけのボタンで、文言をスクリーンリーダー向けの名前と `title` のツールチップに持ち、結果を `role="status"` の要素で `コードをコピーしました`・`コードをコピーできませんでした` とスクリーンリーダーに伝える。状態はアイコンの形状（`copy`・`check`・`circle-alert`）と名前で示し、色だけに頼らない。押せる範囲は 1.75rem 四方
+    - 追加した行・削除した行・強調した行は、色に加えて左端の 2px の線（追加した行・削除した行は行頭の `+`・`-` も）で分ける。強調の線は隣り合う背景色と 3:1 以上
+    - '行頭のマーカーは擬似要素の代わりの文字でスクリーンリーダーに伝える（追加した行は `追加した行`、削除した行は `削除した行`、強調した行は表示される文字を持たず `強調した行`）。代わりの文字を読み込めないブラウザ（Firefox 128・Safari 17.4 より前）でも行番号と `+`・`-` が出るよう、代わりの文字の無い `content` を先に記載し、代わりの文字付きの `content` を後ろに重ねる（例: `content: "+"; content: "+" / "追加した行";`）'
+    - '行番号と行頭の `+`・`-` は擬似要素で出し、文字を選んで写す中身に入れない。行は `inline-block` で並べ、コピーした行の間に空行を入れない。空の行は `min-height: 1.55em` で高さを取る（`lh` 単位は対応ブラウザの一部で有効にならない）'
+    - '注目する行を持つコードブロックは、ほかの行を不透明度 0.45 にし、ポインターを乗せるかフォーカスがあるときは全ての行を戻す（`prefers-reduced-motion: reduce` では移り変わりを付けない）。エラーと警告の行は、色に加えて左端の線と行頭の `×`・`!` で分け、行頭の文字は代わりの文字で `エラーの行`・`警告の行` とスクリーンリーダーに伝える'
+    - '開閉のボタンは `aria-expanded`・`aria-controls` と `{n} 行目から {m} 行目` のスクリーンリーダー向けの名前を持ち、Enter・Space で開閉する。`⋯` のボタンは `{n} 行目から {m} 行目を展開` をスクリーンリーダー向けの名前に持つ。ポインターで乗せられない端末（`hover: none`）では開閉のボタンを常に出す'
+    - インデントの縦線は CSS で引き、スクリーンリーダーと選んで写す中身に入れない
+    - 印刷では行を折り返し、行番号は折り返した最初の 1 行にだけ出す。タイトル・言語のラベル・行番号・強調・行の色と `+`・`-` はそのまま出し、コピーのボタン・折り返しのボタン・`Raw` のボタンは出さない。畳んだ行は開いて出し、開閉のボタンと `⋯` は出さず、注目する行のほかの行も薄くしない
+    - 色分けは外観だけで、スクリーンリーダー向けの名前とコードの文字は変わらない。コメントは色に加えて斜体でも示す。色分けの 6 色は、背景（`--mdmark-color-surface` と、追加した行・削除した行・強調した行の半透明の背景を混ぜた色）に対して明るい配色で 5.21〜7.03、ダークで 6.56〜10.64（WCAG の相対輝度で計算）
+    - '印刷ではダークを解除した明るい配色の色分けの色を、`print-color-adjust: exact` で色を省くブラウザの設定でも紙に出す'
+    - '`Raw` のボタンは、アイコン（`aria-hidden="true"`）・見える文字 `Raw`・`mdmark-visually-hidden` の `（元の Markdown を表示）` を持ち、スクリーンリーダー向けの名前を `Raw（元の Markdown を表示）` にする（見える文字で始まる名前）。名前は押した状態で変えず、元の Markdown を出しているかを `aria-pressed` で伝える。押した状態は文字・背景・枠線の色で示す'
+    - 描いた結果の `div.mdmark-code-preview` は見出し・表・図をそのまま読み込ませ、中の見出しは右側の目次と被参照に入れない。`Raw` のボタンで隠した側は `hidden` でスクリーンリーダーにも伝えない
+    - 折り返しのボタンは `type="button"`・`aria-pressed` を持ち、文言を画面に出さない lucide の `wrap-text` のアイコン（`aria-hidden="true"`）だけのボタンで、スクリーンリーダー向けの名前と `title` のツールチップを `画面の端で折り返す` にする（押した状態でも名前を変えない）。Tab で移り Enter・Space で切り替える。押せる範囲はコピーのボタンと同じ 1.75rem 四方。押した状態はリンク色の枠線・淡いリンク色の面・リンク色のアイコンで示し、ポインターを乗せたときは灰色の枠線だけにして、押した状態を色だけで伝えない
 refs:
-  - IF-472-34#constraints[コードブロック]
-  - IF-472-35#constraints[色分けの当て方]
-  - IF-472-35#constraints[言語 markdown のコードブロックの描いた結果]
-  - IF-472-35#constraints[文書のキーで状態を保つ]
+  - to: IF-472-34
+    item: constraints[コードブロック]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「コードブロック」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[色分けの当て方]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「色分けの当て方」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[言語 markdown のコードブロックの描いた結果]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「言語 markdown のコードブロックの描いた結果」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[文書のキーで状態を保つ]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   出す HTML: '構造はインターフェース定義『文書をHTML文字列にする』の制約「コードブロック」。

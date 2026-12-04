@@ -48,7 +48,7 @@ functions:
       description: 操作を削除し、`el` の中を空にする関数
     process: |-
       1. 項目を `columns` の並びの値の配列にする（キーが無ければ空の文字）
-      2. `el` の中を空にし、class `mdmark` の `div` を配置して、その中に `renderView`（`mode` は `default`、無ければ `group` があれば `board`、`filters` は `filter` の列の位置と種類、`icons` は `icons`、`id` はモジュールの通し番号）を入れる
+      2. `el` の中を空にし、class `mdmark` の `div` を配置して、その中に `renderView`（`mode` は `default`、無ければ `group` があれば `board`、`filters` は `filter` の列の位置と種類、`icons` は `icons`、`sortOrder` は `sortOrder`、`id` はモジュールの通し番号）を入れる
       3. `attachTables` で表の並べ替えと絞り込みを付け、`attachSwitch` で切り替えを付ける。`hooks.keys` があれば `renderView` に `keys` を指定し、ボードの項目と表形式の行の押下・Enter（ボタン・入力欄・リンクを除く）と部品設計のキー操作で `hooks.onItemClick(data-key)` を呼ぶ
       3a. `hooks.dragScroll` が `true` ならボードに `attachBoardDragScroll` を付け、ドラッグで動かした直後の `click` では `hooks.onItemClick` を呼ばない
       4. 削除する関数は、両方（と `attachBoardDragScroll`）を削除して `el` の中を空にする
@@ -65,6 +65,12 @@ functions:
         condition: '`default: "table"`・`filter: { 担当: "select" }`。担当の絞り込みで `佐藤` を選び、ボードに替えて表に戻す'
         mock: なし
         expected: ボードに 5 件の項目が出る。表に戻すと `佐藤` 以外の行が `hidden`
+      - name: test_draw_view_when_sort_order
+        case: 正常
+        summary: sortOrder の列の見出しを押すと番号の降順に並べる
+        condition: '名前・状態の 5 件、`default: "table"`・`sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } }`。状態の列の見出しを押す'
+        mock: なし
+        expected: 表の囲みが `data-sort-order` を持ち、状態の列の値が上から `完了`・`進行中`・`進行中`・`未着手`・`未着手`
       - name: test_draw_view_when_destroyed
         case: 正常
         summary: 削除すると el が空になる

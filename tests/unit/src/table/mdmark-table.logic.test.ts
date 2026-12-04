@@ -178,7 +178,7 @@ test("test_to_table_options", async () => {
     features: { count: {}, reorder: {}, add: {} },
   };
   // 実行
-  const options = toTableOptions(spec);
+  const options = toTableOptions({ spec });
   // 検証
   expect(options.kind).toBe("data");
   expect(options.features).toEqual(
@@ -222,7 +222,7 @@ test("test_to_table_options_when_html", async () => {
     features: undefined,
   };
   // 実行
-  const options = toTableOptions(spec);
+  const options = toTableOptions({ spec });
   // 検証
   expect(options.columns?.[0]).toBe("&lt;b&gt;");
   expect(options.rows?.[0]).toEqual([
@@ -238,9 +238,11 @@ test("test_to_table_options_when_feature_removed", async () => {
   const { toTableOptions } = await loadLogic();
   // 実行
   const options = toTableOptions({
-    columns: columns(),
-    rows: rows(),
-    features: { resize: { enabled: false } },
+    spec: {
+      columns: columns(),
+      rows: rows(),
+      features: { resize: { enabled: false } },
+    },
   });
   // 検証
   expect(options.features).not.toContain("resize");
@@ -345,7 +347,7 @@ test("test_to_table_options_when_row_options", async () => {
     features: undefined,
   };
   // 実行
-  const options = toTableOptions(spec);
+  const options = toTableOptions({ spec });
   // 検証
   expect(options.arrayColumns).toEqual([4]);
   expect(options.editable).not.toContain(4);
@@ -578,17 +580,21 @@ test("test_to_table_options_when_column_display_options", async () => {
     { ...owner, hideMaxWidth: 767, verticalAlign: "middle" },
     updated,
     { key: "actions", title: "操作", sortable: false },
-  ] as Parameters<typeof toTableOptions>[0]["columns"];
+  ] as Parameters<typeof toTableOptions>[0]["spec"]["columns"];
   // 実行
   const options = toTableOptions({
-    columns: specColumns,
-    rows: rows(),
-    features: undefined,
+    spec: {
+      columns: specColumns,
+      rows: rows(),
+      features: undefined,
+    },
   });
   const withoutSort = toTableOptions({
-    columns: specColumns,
-    rows: rows(),
-    features: { sort: { enabled: false } },
+    spec: {
+      columns: specColumns,
+      rows: rows(),
+      features: { sort: { enabled: false } },
+    },
   });
   // 検証
   expect(options.narrowHide).toEqual([
@@ -736,7 +742,7 @@ test("test_to_table_options_when_filter_options", async () => {
     features: undefined,
   };
   // 実行
-  const options = toTableOptions(spec);
+  const options = toTableOptions({ spec });
   // 検証
   expect(options.filters).toEqual([
     { column: 0, kind: "select", options: ["未着手", "完了"] },
@@ -787,19 +793,41 @@ test("test_to_table_options_when_sort_order", async () => {
     { ...state, sortOrder: { 未着手: 1, 完了: 4 } },
     owner,
     updated,
-  ] as Parameters<typeof toTableOptions>[0]["columns"];
+  ] as Parameters<typeof toTableOptions>[0]["spec"]["columns"];
   // 実行
   const options = toTableOptions({
-    columns: specColumns,
-    rows: rows(),
-    features: undefined,
+    spec: {
+      columns: specColumns,
+      rows: rows(),
+      features: undefined,
+    },
   });
   const withoutSort = toTableOptions({
-    columns: specColumns,
-    rows: rows(),
-    features: { sort: { enabled: false } },
+    spec: {
+      columns: specColumns,
+      rows: rows(),
+      features: { sort: { enabled: false } },
+    },
   });
   // 検証
   expect(options.sortOrder).toEqual({ 1: { 未着手: 1, 完了: 4 } });
   expect(withoutSort).not.toHaveProperty("sortOrder");
+});
+
+// pinned を指定すると列の定義の pinned より優先する（正常系）
+test("test_to_table_options_when_state_pinned", async () => {
+  // 準備
+  const { toTableOptions } = await loadLogic();
+  const [title, state, owner, updated] = columns();
+  const spec = {
+    columns: [{ ...title, pinned: true }, state, owner, updated],
+    rows: rows(),
+    features: undefined,
+  } as Parameters<typeof toTableOptions>[0]["spec"];
+  // 実行
+  const owned = toTableOptions({ spec, pinned: ["owner"] });
+  const none = toTableOptions({ spec, pinned: [] });
+  // 検証
+  expect(owned.pin).toEqual([2]);
+  expect(none).not.toHaveProperty("pin");
 });

@@ -21,17 +21,21 @@ states:
 lead: 本文が書き換わり、付けた箇所が見つからないコメントを、文書の末尾に選んだ文字と本文の組で並べる一覧。HTML 文字列を返却する。
 args:
   - name: comments
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 箇所が見つからないコメント（`{ quote, body }`）。文字として出し、HTML として解釈しない。空なら何も返却しない
+    description: 箇所が見つからないコメント（`{ quote, body }`）。文字として出し、HTML として解釈しない。空なら何も返却しない（要素はオブジェクト）
   - name: id
-    type: 文字列
+    type: string
     required: true
     description: タイトルの `id`。一覧の `aria-labelledby` が指す
 accessibility:
-  - '`section` をタイトルの `h2` で `aria-labelledby` し、項目を `ul` で並べる'
+  rules:
+    - '`section` をタイトルの `h2` で `aria-labelledby` し、項目を `ul` で並べる'
 refs:
-  - IF-472-35#constraints[コメントの箇所]
+  - to: IF-472-35
+    item: constraints[コメントの箇所]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの箇所」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<section class="mdmark-comment-orphans" aria-labelledby="{id}"><h2 id="{id}">箇所が見つからないコメント</h2><p class="mdmark-comment-orphans-lead">本文が書き換わり、コメントを付けた文字が見つかりません。</p><ul><li><p class="mdmark-comment-quote">「{quote}」へのコメント</p><p class="mdmark-comment-body">{body}</p></li></ul></section>`。モックは `docs/mock/components/comment/`'

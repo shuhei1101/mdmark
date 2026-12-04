@@ -7,17 +7,17 @@ story: Parts/Wide
 test_file: tests/integration/lib/wide.story.test.ts
 args:
   - name: html
-    type: 文字列
+    type: string
     required: true
     description: 範囲の中身の HTML
   - name: state
-    type: 列挙
+    type: enum
     required: false
     default: wide
     choices: '`wide`（広げた幅）・`narrow`（本文の幅）'
     description: 範囲の `data-state` とボタンの `aria-pressed`（`wide` で `true`）
   - name: toggle
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 切り替えのボタンの帯を配置するか。`render` は指定せず、`mount` が `true` で再描画する
@@ -58,11 +58,18 @@ css_properties:
     default: 値は [デザイン方針](../design-policy.md)
     description: 本文の幅。ボタンの帯の幅と `narrow` の範囲の幅
 accessibility:
-  - ボタンのスクリーンリーダー向けの名前は状態によらず `広げて表示` で、状態は `aria-pressed` で伝える
-  - ボタンは 28px 四方で、フォーカスの輪を持つ
+  rules:
+    - ボタンのスクリーンリーダー向けの名前は状態によらず `広げて表示` で、状態は `aria-pressed` で伝える
+    - ボタンは 28px 四方で、フォーカスの輪を持つ
 refs:
-  - IF-472-34#constraints[wide の範囲]
-  - IF-472-35#constraints[wide の幅の切り替え]
+  - to: IF-472-34
+    item: constraints[wide の範囲]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「wide の範囲」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[wide の幅の切り替え]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「wide の幅の切り替え」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<div class="mdmark-wide-bar"><button class="mdmark-wide-toggle" type="button" aria-label="広げて表示" aria-pressed="{true|false}"><span class="mdmark-wide-icon-shrink">{縮めるアイコン}</span><span class="mdmark-wide-icon-expand">{広げるアイコン}</span></button></div><div class="mdmark-wide-range" data-state="{state}">{html}</div>`。2 つのアイコンは Lucide に無い構造で、`src/shared/icons.part.ts` に Lucide と同じ IconNode の構造で配置する（確認ログ）。class は埋め込んだ HTML の `.is-wide` と、表の `wide=` の列の `mdmark-wide` と分ける。モックは `docs/mock/components/wide/`'

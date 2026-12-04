@@ -35,16 +35,16 @@ states:
 lead: VS Code 拡張機能のプレビューで再生できない動画・音声の場所に配置する、通知ブロックの外観の枠と「既定のアプリで開く」のリンク。
 args:
   - name: kind
-    type: 列挙
+    type: enum
     required: true
     choices: '`video`（タイトル `この動画をプレビューで再生できません`）・`audio`（タイトル `この音声をプレビューで再生できません`）'
     description: 再生できなかった要素
   - name: format
-    type: 文字列
+    type: string
     required: true
     description: 拡張子。本文 `VS Code のプレビューは {format} の形式を再生できません。` の `code` に入れる
   - name: path
-    type: 文字列
+    type: string
     required: true
     description: 文書に記載したパス。リンクの後ろの `（{path}）` の `code` に入れる
 events:
@@ -65,10 +65,14 @@ uses:
   - component: CMP-472-65#
     how: class `mdmark-notice` とタイトル・本文の並びを通知ブロックと統一する
 accessibility:
-  - 枠は `role="status"` を持ち、スクリーンリーダーがタイトルと本文を伝達する
-  - パスは長くても枠の中で折り返し、横スクロールを出さない
+  rules:
+    - 枠は `role="status"` を持ち、スクリーンリーダーがタイトルと本文を伝達する
+    - パスは長くても枠の中で折り返し、横スクロールを出さない
 refs:
-  - IF-472-22#constraints[再生できない動画・音声]
+  - to: IF-472-22
+    item: constraints[再生できない動画・音声]
+    type: references
+    when: インターフェース定義『プレビューを開く』の制約「再生できない動画・音声」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">{タイトル}</strong><p>VS Code のプレビューは <code>{format}</code> の形式を再生できません。<a href="#">既定のアプリで開く</a>（<code>{path}</code>）</p></div>`。文言は確認ログのモックへの合意。モックは `docs/mock/components/notice/` の再生できない場面'

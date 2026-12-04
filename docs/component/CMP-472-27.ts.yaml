@@ -7,11 +7,11 @@ story: Parts/Frontmatter
 test_file: tests/integration/lib/frontmatter.story.test.ts
 args:
   - name: body
-    type: 文字列
+    type: string
     required: true
     description: 中身の HTML（描く処理はフロントマターの中身の言語 `yaml` のコードブロック）
   - name: open
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 開いた状態から始めるか。描く処理は指定せず、閉じた状態で配置する
@@ -43,15 +43,19 @@ states:
       - name: open
         value: 'true'
 accessibility:
-  - '`details` と `summary` の既定の開閉の操作（Enter・Space）と開閉の状態のスクリーンリーダーを使用する'
-  - 見出しの文字は本文の見出しではないため、`h1`〜`h6` を使用せず、右側の目次・目次に出さない
+  rules:
+    - '`details` と `summary` の既定の開閉の操作（Enter・Space）と開閉の状態のスクリーンリーダーを使用する'
+    - 見出しの文字は本文の見出しではないため、`h1`〜`h6` を使用せず、右側の目次・目次に出さない
 uses:
   - component: CMP-472-3#
     how: 見出し `フロントマター` と中身のコードブロックの HTML を `renderCollapsible` で閉じた折りたたみにし、class に `mdmark-frontmatter` を加える
   - component: CMP-472-18#
     how: フロントマターの中身を言語 `yaml` のコードブロック（言語のラベルとコピーボタンを持つ）として描き、`body` にする
 refs:
-  - IF-472-34#constraints[フロントマター]
+  - to: IF-472-34
+    item: constraints[フロントマター]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<details class="mdmark-collapsible mdmark-frontmatter"><summary>フロントマター</summary>{body}</details>`。折りたたみの外観と振る舞い（描く先の幅に収める・開いたときの余白・印刷）は部品『details の範囲』の `mdmark-collapsible` に従い、`mdmark-frontmatter` は見出しの文字を控えめな文字の色（`--mdmark-color-muted`）にする規則だけに使用する。モックは `docs/mock/components/frontmatter/` と `docs/mock/pages/document/422/b-yaml-code/`（採用）'

@@ -241,29 +241,29 @@ states:
 lead: 言語 `tree` のコードブロックと、罫線の行を 2 行以上持つ言語が `tree` でないコードブロックに罫線で記載したフォルダ構成を、フォルダとファイルの入れ子のツリーにする。`render` は全ての項目を開いて出し、`mount` がコードブロックと同じ部品の帯（記載した言語のラベルと、折り返しのボタンとコピーボタン）とフォルダの開閉を付ける。
 args:
   - name: nodes
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 罫線を読み込んだ項目（`{ name, note, children }`。`note` は注釈のインラインを描いた HTML）。名前が `...` の項目を「ほかにもある」の項目、名前が `/` で終わるか `children` を持つ項目をフォルダ、それ以外をファイルにする。ファイルは名前からアイコンの種類を決め、`data-file-icon` に入れる
+    description: 罫線を読み込んだ項目（`{ name, note, children }`。`note` は注釈のインラインを描いた HTML）。名前が `...` の項目を「ほかにもある」の項目、名前が `/` で終わるか `children` を持つ項目をフォルダ、それ以外をファイルにする。ファイルは名前からアイコンの種類を決め、`data-file-icon` に入れる（要素はオブジェクト）
   - name: source
-    type: 文字列
+    type: string
     required: true
     description: コードブロックに記載した罫線のテキスト。`data-source` に入れ、コピーとコピーできないときのパネルの中身にする
     status: planned
   - name: open
-    type: 文字列
+    type: string
     required: false
     default: なし（全て開く）
     choices: '`all`・1 以上の整数の文字列'
     description: 既定で開く階層（マーカーの `depth` の値）。`data-open` に入れる。`all` と指定の無いときは全て、数はルートの深さを 0 として深さがその数より浅いフォルダを開く
     status: planned
   - name: interactive
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: '`mount` が付けた状態にするか。`true` のとき、ツリーの上に部品設計『コードブロック』の帯と同じ部品の帯（`language` のラベルとコピーボタン）を配置し、子を持つフォルダの名前とアイコンを開閉のボタンにし、`open` で開かないフォルダの入れ子の `ul` を `hidden="until-found"` にする'
     status: planned
   - name: copyState
-    type: 列挙
+    type: enum
     required: false
     default: idle
     choices: '`idle`（`コピー`）・`copied`（`コピーしました`）'
@@ -271,19 +271,19 @@ args:
     description: コピーボタンの状態。ボタンの `data-state` と文言・アイコン（`copy`・`check`）を切り替える
     status: planned
   - name: copyFallback
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     enabled_when: '`interactive` が `true` のとき'
     description: クリップボードに書き込めなかったときのパネルを出すか。`true` のとき、ツリーの下に、タイトル `クリップボードにコピーできませんでした`・案内 `ツリーのテキストを選択しています。Ctrl+C（Mac は ⌘C）でコピーしてください。`・`source` を入れた読み取り専用の `textarea`・閉じるボタンを持つ表のコピーと同じパネルを出す
     status: planned
   - name: wrap
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: '`<!-- tree: {"wrap": true} -->` を持つか。`true` のとき `div.mdmark-tree` に class `mdmark-tree-wrap` を付け、長い名前をアイコンの右の名前の列の中で折り返し、注釈を名前の下の行に名前の頭から出す。罫線と入れ子の位置は `false` と同じ'
   - name: language
-    type: 文字列
+    type: string
     required: false
     default: '`tree`'
     description: 帯の左端のラベルにする言語。言語 `tree` のコードブロックは `tree`、言語が `tree` でない罫線のコードブロックは記載した言語（`data-tree-language`）にする。空のとき（言語なしの罫線）はラベルを出さない
@@ -325,14 +325,21 @@ css_properties:
     default: '#be185d（ダーク #f472b6）'
     description: スクリプト（`file-terminal`）のアイコンの色
 accessibility:
-  - ツリーは `aria-label="ファイルツリー"` を持つ入れ子の `ul` で、スクリーンリーダーが階層を伝達する
-  - フォルダとファイルは名前（フォルダは末尾の `/`）でも見分けられ、アイコンとその色だけに頼らない
-  - 開閉のボタンは `type="button"` で、`aria-expanded` と入れ子の `ul` を指す `aria-controls` を持ち、Tab で移って Enter・Space で開閉する
-  - 「ほかにもある」の項目はアイコンにスクリーンリーダーの文 `ほかにもあります` を添える
-  - コピーのボタンと折り返しのボタンは、部品設計『コードブロック』と同じ文言を画面に出さないアイコンだけのボタンで、コピーの結果はアイコンとスクリーンリーダー向けの名前と `role="status"` の要素で通知する。折り返しのボタンの名前・`aria-pressed`・押した状態の外観・キー操作はコードブロックと同じ
+  rules:
+    - ツリーは `aria-label="ファイルツリー"` を持つ入れ子の `ul` で、スクリーンリーダーが階層を伝達する
+    - フォルダとファイルは名前（フォルダは末尾の `/`）でも見分けられ、アイコンとその色だけに頼らない
+    - 開閉のボタンは `type="button"` で、`aria-expanded` と入れ子の `ul` を指す `aria-controls` を持ち、Tab で移って Enter・Space で開閉する
+    - 「ほかにもある」の項目はアイコンにスクリーンリーダーの文 `ほかにもあります` を添える
+    - コピーのボタンと折り返しのボタンは、部品設計『コードブロック』と同じ文言を画面に出さないアイコンだけのボタンで、コピーの結果はアイコンとスクリーンリーダー向けの名前と `role="status"` の要素で通知する。折り返しのボタンの名前・`aria-pressed`・押した状態の外観・キー操作はコードブロックと同じ
 refs:
-  - IF-472-34#constraints[ステップ・ファイルツリー・バッジ]
-  - IF-472-35#constraints[文書のキーで状態を保つ]
+  - to: IF-472-34
+    item: constraints[ステップ・ファイルツリー・バッジ]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「ステップ・ファイルツリー・バッジ」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[文書のキーで状態を保つ]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<div class="mdmark-tree" data-open="{open}" data-source="{source}"><ul class="mdmark-tree-list" aria-label="ファイルツリー"><li class="mdmark-tree-folder"><span class="mdmark-tree-row"><span class="mdmark-tree-name">{name}</span><span class="mdmark-tree-note">{note}</span></span><ul>…</ul></li><li class="mdmark-tree-file" data-file-icon="{アイコン}">…</li><li class="mdmark-tree-more">…<span class="mdmark-visually-hidden">ほかにもあります</span></li></ul></div>`。

@@ -26,15 +26,15 @@ states:
 lead: コメントが付いた本文の文字を包むマーカー。本文の文字は変えず、押すと付いたコメントの吹き出しを開く。HTML 文字列を返却する。
 args:
   - name: text
-    type: 文字列
+    type: string
     required: true
     description: 包む本文の文字。文字として出し、HTML として解釈しない
   - name: expanded
-    type: 真偽値
+    type: boolean
     default: 'false'
     description: 吹き出しを開いているか。`aria-expanded` に入れる
   - name: focused
-    type: 真偽値
+    type: boolean
     default: 'false'
     description: '`focusComment` で移ったマーカーか。`true` なら `data-focused` を付け、背景色を `--mdmark-color-comment-line` を 22% 混ぜた色に濃くし、2px の `--mdmark-color-comment-line` の線で全周を囲む（線と文字の間は 2px）'
 events:
@@ -52,14 +52,24 @@ css_properties:
     default: '#6d28d9（ダーク #c4a7ff）'
     description: マーカーの下線の色
 accessibility:
-  - '`mark` に `tabindex="0"`・`role="button"`・`aria-haspopup="dialog"`・`aria-expanded` を付ける'
-  - '`aria-describedby` で文書の中に 1 つ配置する説明 `コメントが付いた箇所` を指す'
-  - マーカーは背景色と下線で示し、色だけに頼らない
-  - 強調は全周の線でも示し、背景色だけに頼らない。吹き出しを開いているマーカー（`aria-expanded="true"`）の線より目立たせる
+  rules:
+    - '`mark` に `tabindex="0"`・`role="button"`・`aria-haspopup="dialog"`・`aria-expanded` を付ける'
+    - '`aria-describedby` で文書の中に 1 つ配置する説明 `コメントが付いた箇所` を指す'
+    - マーカーは背景色と下線で示し、色だけに頼らない
+    - 強調は全周の線でも示し、背景色だけに頼らない。吹き出しを開いているマーカー（`aria-expanded="true"`）の線より目立たせる
 refs:
-  - IF-472-35#constraints[コメントの操作]
-  - IF-472-35#constraints[コメントの箇所]
-  - IF-472-35#constraints[コメントの箇所へ移る]
+  - to: IF-472-35
+    item: constraints[コメントの操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[コメントの箇所]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの箇所」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[コメントの箇所へ移る]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの箇所へ移る」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" aria-describedby="mdmark-comment-hint">{text}</mark>`。モックは `docs/mock/components/comment/`'

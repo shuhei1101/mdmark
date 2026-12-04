@@ -155,6 +155,25 @@ export type PartsHandle = {
   focusComment: (id: string) => void;
 };
 
+/** map の部品を読み込めないとき、map の範囲ごとにコードブロック（`code` の機能がオフなら `pre`）の前へ通知ブロックを配置する（コードブロックは残す） */
+function placeMapNotices(root: HTMLElement): void {
+  for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
+    const code =
+      range.querySelector<HTMLElement>("div.mdmark-code") ??
+      range.querySelector<HTMLElement>("pre");
+    if (
+      !code ||
+      code.previousElementSibling?.classList.contains("mdmark-notice")
+    ) {
+      continue;
+    }
+    code.insertAdjacentHTML(
+      "beforebegin",
+      renderNotice({ name: "map", figure: true, source: "part" }),
+    );
+  }
+}
+
 /** `mount` が描くたびに呼ぶ。ビューのマーカーとコメントの機能があるときだけ部品のモジュールを読み込んで付け、削除する関数と付けたコメントの操作を返却する */
 export function attachParts(options: {
   /** 描いた要素 */
@@ -219,7 +238,12 @@ export function attachParts(options: {
             }),
           );
       })
-      .catch((error: unknown) => report("map", error));
+      .catch((error: unknown) => {
+        if (active()) {
+          placeMapNotices(root);
+        }
+        report("map", error);
+      });
   }
   if (features.comments === true) {
     if (commentStore === undefined || docId === undefined) {

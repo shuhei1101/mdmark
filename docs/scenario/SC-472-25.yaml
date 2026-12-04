@@ -447,6 +447,37 @@ scenarios:
       - 上書きの CSS のページと上書きしないページの両方で、表を横にスクロールすると、ピン止めした列・見出し行・集計の行の位置で、後ろへ回ったセルの文字と `position` を持つ要素が描かれない
       - 上書きしないページで、キーの階層の表の行を選んだ状態で横にスクロールしても、選んだ行のピン止めした列の位置に後ろのセルの文字が描かれない
     test: test_normal_when_bg_transparent_floating_parts
+  - name: 正常シナリオ（背景だけを不透明な色で上書きする）
+    setup:
+      - name: 上書きの CSS を読み込むページ
+        description: mdmark の CSS の後に利用側の CSS を読み込み、文書を描く HTML。OS の配色はライトとダークの 2 通り
+        notes: 利用側の CSS は `.mdmark` の `--mdmark-color-bg` だけを不透明な `rgb(250, 245, 230)` にし、`--mdmark-color-bg-opaque` は記載しない
+      - name: 浮く部品と留まる部品を持つ Markdown
+        description: 正常シナリオ（背景を透明にして浮く部品と留まる部品を出す）と同じ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        U->>P: ページを開く
+        P->>M: 文書を描かせる
+        M-->>P: 層の中の CSS が該当した本文
+        P->>P: 層の外の利用側の CSS が該当する
+        U->>P: 描いた文書の浮く部品を 1 つずつ開き、ピン止めした列を持つ表を横にスクロールする
+        P-->>U: 上書きした背景の色の浮く部品と留まる部品
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描く先の要素の背景色の計算値が、ライトとダークのどちらも `rgb(250, 245, 230)`
+      - 描いた文書の浮く部品（`[popover]`・`dialog`・ドロワー・メニュー・ツールチップ）を全て開いたとき、どれも背景色の計算値が `rgb(250, 245, 230)`
+      - 表を横にスクロールすると、本文の行のピン止めした列の背景色が `rgb(250, 245, 230)` で、ピン止めした列・見出し行・集計の行の位置に後ろへ回ったセルの文字が描かれない
+    test: test_normal_when_bg_overridden
 lead: 利用側が自分の CSS で `--mdmark-` の変数や本文の規則を記載し、mdmark が描いた文書の外観を変える。何も記載しなければ既定の外観（dev-swiss）で描かれる。
 primary_actor: mdmark を使用するアプリの開発者
 stakeholders:

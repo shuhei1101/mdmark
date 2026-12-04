@@ -7,11 +7,11 @@ story: Parts/Highlight
 test_file: tests/integration/lib/highlight.story.test.ts
 args:
   - name: html
-    type: 文字列
+    type: string
     required: true
     description: マーカーの中身の行内の HTML
   - name: color
-    type: 列挙
+    type: enum
     required: false
     default: なし（既定の黄色の面）
     choices: '`blue`・`red`・`green`・`yellow`・`orange`・`purple`・`gray`'
@@ -49,10 +49,14 @@ css_properties:
     default: var(--mdmark-color-accent-yellow-bg)
     description: 色を指定しない蛍光ペンの面の色
 accessibility:
-  - 文字と面の色のコントラストを 4.5:1 以上にする
-  - '`mark` 要素で、色だけで意味を持たせない'
+  rules:
+    - 文字と面の色のコントラストを 4.5:1 以上にする
+    - '`mark` 要素で、色だけで意味を持たせない'
 refs:
-  - IF-472-34#constraints[蛍光ペン]
+  - to: IF-472-34
+    item: constraints[蛍光ペン]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「蛍光ペン」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<mark class="mdmark-highlight" data-color="{color}">{html}</mark>`（`color` が無いときは `data-color` を付けない）。コメントの `mark.mdmark-comment-mark` とは class で分ける。モックは `docs/mock/components/highlighter/`'

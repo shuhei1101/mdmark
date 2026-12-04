@@ -1,3 +1,10 @@
+/* --mdmark-color-bg-opaque を色として登録し、宣言した要素で計算値の色にして子へ継承させる */
+@property --mdmark-color-bg-opaque {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
 /* mdmark の層: 利用側が層の外に記載した CSS は、詳細度によらず層の中の CSS に勝つ */
 @layer mdmark {
   /* 外観の値: 配色によらない値と、明るい配色の値 */
@@ -18,8 +25,10 @@
     --mdmark-heading-rule-width: 1px;
     --mdmark-table-rule-inline: 1px;
     --mdmark-color-bg: #ffffff;
-    --mdmark-color-bg-opaque: #ffffff;
-    /* 浮く部品・覆い・混ぜる先の不透明な地。配色の規則ごとに --mdmark-color-bg と同じ不透明な値を宣言し、.mdmark では宣言しない */
+    /* 既定の背景色の成分（0〜255）。配色の規則ごとに --mdmark-color-bg の既定の値の成分を宣言し、--mdmark-color-bg-opaque を求める式が使用する */
+    --mdmark-color-bg-base-r: 255;
+    --mdmark-color-bg-base-g: 255;
+    --mdmark-color-bg-base-b: 255;
     --mdmark-color-text: #18181b;
     --mdmark-color-heading: #18181b;
     /* タブ名の強調（見出しの太字）の太さと色 */
@@ -107,7 +116,9 @@
   @media screen and (prefers-color-scheme: dark) {
     :root {
       --mdmark-color-bg: #131316;
-      --mdmark-color-bg-opaque: #131316;
+      --mdmark-color-bg-base-r: 19;
+      --mdmark-color-bg-base-g: 19;
+      --mdmark-color-bg-base-b: 22;
       --mdmark-color-text: #ededef;
       --mdmark-color-heading: #ededef;
       --mdmark-color-muted: #b4b4bc;
@@ -222,7 +233,9 @@
           )
       ) {
       --mdmark-color-bg: #131316;
-      --mdmark-color-bg-opaque: #131316;
+      --mdmark-color-bg-base-r: 19;
+      --mdmark-color-bg-base-g: 19;
+      --mdmark-color-bg-base-b: 22;
       --mdmark-color-text: #ededef;
       --mdmark-color-heading: #ededef;
       --mdmark-color-muted: #b4b4bc;
@@ -327,7 +340,9 @@
           )
       ) {
       --mdmark-color-bg: #ffffff;
-      --mdmark-color-bg-opaque: #ffffff;
+      --mdmark-color-bg-base-r: 255;
+      --mdmark-color-bg-base-g: 255;
+      --mdmark-color-bg-base-b: 255;
       --mdmark-color-text: #18181b;
       --mdmark-color-heading: #18181b;
       --mdmark-color-muted: #52525b;
@@ -400,7 +415,9 @@
   /* 選んだテーマの明るい配色: 印刷でもこの値を使用する */
   :root:has(.mdmark[data-mdmark-color-theme="theme-paper"]) {
     --mdmark-color-bg: #fbf8f1;
-    --mdmark-color-bg-opaque: #fbf8f1;
+    --mdmark-color-bg-base-r: 251;
+    --mdmark-color-bg-base-g: 248;
+    --mdmark-color-bg-base-b: 241;
     --mdmark-color-text: #2a2520;
     --mdmark-color-heading: #1f1a15;
     --mdmark-color-muted: #5c5247;
@@ -464,7 +481,9 @@
 
   :root:has(.mdmark[data-mdmark-color-theme="theme-slate"]) {
     --mdmark-color-bg: #f8fafc;
-    --mdmark-color-bg-opaque: #f8fafc;
+    --mdmark-color-bg-base-r: 248;
+    --mdmark-color-bg-base-g: 250;
+    --mdmark-color-bg-base-b: 252;
     --mdmark-color-text: #0f172a;
     --mdmark-color-heading: #0f172a;
     --mdmark-color-muted: #475569;
@@ -528,7 +547,9 @@
 
   :root:has(.mdmark[data-mdmark-color-theme="theme-contrast"]) {
     --mdmark-color-bg: #ffffff;
-    --mdmark-color-bg-opaque: #ffffff;
+    --mdmark-color-bg-base-r: 255;
+    --mdmark-color-bg-base-g: 255;
+    --mdmark-color-bg-base-b: 255;
     --mdmark-color-text: #000000;
     --mdmark-color-heading: #000000;
     --mdmark-color-muted: #333333;
@@ -594,7 +615,9 @@
   @media screen and (prefers-color-scheme: dark) {
     :root:has(.mdmark[data-mdmark-color-theme="theme-paper"]) {
       --mdmark-color-bg: #1c1915;
-      --mdmark-color-bg-opaque: #1c1915;
+      --mdmark-color-bg-base-r: 28;
+      --mdmark-color-bg-base-g: 25;
+      --mdmark-color-bg-base-b: 21;
       --mdmark-color-text: #e8e0d2;
       --mdmark-color-heading: #f1eadc;
       --mdmark-color-muted: #b8ad9c;
@@ -658,7 +681,9 @@
 
     :root:has(.mdmark[data-mdmark-color-theme="theme-slate"]) {
       --mdmark-color-bg: #0f172a;
-      --mdmark-color-bg-opaque: #0f172a;
+      --mdmark-color-bg-base-r: 15;
+      --mdmark-color-bg-base-g: 23;
+      --mdmark-color-bg-base-b: 42;
       --mdmark-color-text: #e2e8f0;
       --mdmark-color-heading: #f1f5f9;
       --mdmark-color-muted: #a3b1c6;
@@ -722,7 +747,9 @@
 
     :root:has(.mdmark[data-mdmark-color-theme="theme-contrast"]) {
       --mdmark-color-bg: #000000;
-      --mdmark-color-bg-opaque: #000000;
+      --mdmark-color-bg-base-r: 0;
+      --mdmark-color-bg-base-g: 0;
+      --mdmark-color-bg-base-b: 0;
       --mdmark-color-text: #ffffff;
       --mdmark-color-heading: #ffffff;
       --mdmark-color-muted: #d6d6d6;
@@ -834,7 +861,9 @@
           )
       ) {
       --mdmark-color-bg: #1c1915;
-      --mdmark-color-bg-opaque: #1c1915;
+      --mdmark-color-bg-base-r: 28;
+      --mdmark-color-bg-base-g: 25;
+      --mdmark-color-bg-base-b: 21;
       --mdmark-color-text: #e8e0d2;
       --mdmark-color-heading: #f1eadc;
       --mdmark-color-muted: #b8ad9c;
@@ -936,7 +965,9 @@
           )
       ) {
       --mdmark-color-bg: #fbf8f1;
-      --mdmark-color-bg-opaque: #fbf8f1;
+      --mdmark-color-bg-base-r: 251;
+      --mdmark-color-bg-base-g: 248;
+      --mdmark-color-bg-base-b: 241;
       --mdmark-color-text: #2a2520;
       --mdmark-color-heading: #1f1a15;
       --mdmark-color-muted: #5c5247;
@@ -1045,7 +1076,9 @@
           )
       ) {
       --mdmark-color-bg: #0f172a;
-      --mdmark-color-bg-opaque: #0f172a;
+      --mdmark-color-bg-base-r: 15;
+      --mdmark-color-bg-base-g: 23;
+      --mdmark-color-bg-base-b: 42;
       --mdmark-color-text: #e2e8f0;
       --mdmark-color-heading: #f1f5f9;
       --mdmark-color-muted: #a3b1c6;
@@ -1147,7 +1180,9 @@
           )
       ) {
       --mdmark-color-bg: #f8fafc;
-      --mdmark-color-bg-opaque: #f8fafc;
+      --mdmark-color-bg-base-r: 248;
+      --mdmark-color-bg-base-g: 250;
+      --mdmark-color-bg-base-b: 252;
       --mdmark-color-text: #0f172a;
       --mdmark-color-heading: #0f172a;
       --mdmark-color-muted: #475569;
@@ -1256,7 +1291,9 @@
           )
       ) {
       --mdmark-color-bg: #000000;
-      --mdmark-color-bg-opaque: #000000;
+      --mdmark-color-bg-base-r: 0;
+      --mdmark-color-bg-base-g: 0;
+      --mdmark-color-bg-base-b: 0;
       --mdmark-color-text: #ffffff;
       --mdmark-color-heading: #ffffff;
       --mdmark-color-muted: #d6d6d6;
@@ -1358,7 +1395,9 @@
           )
       ) {
       --mdmark-color-bg: #ffffff;
-      --mdmark-color-bg-opaque: #ffffff;
+      --mdmark-color-bg-base-r: 255;
+      --mdmark-color-bg-base-g: 255;
+      --mdmark-color-bg-base-b: 255;
       --mdmark-color-text: #000000;
       --mdmark-color-heading: #000000;
       --mdmark-color-muted: #333333;
@@ -1418,6 +1457,27 @@
       --mdmark-only-dark-display: none;
       --mdmark-only-light-display: initial;
       color-scheme: light;
+    }
+  }
+
+  /* 浮く部品と留まる部品の不透明な背景色: --mdmark-color-bg を、配色の規則が持つ既定の背景色の上に重ねた色（不透明ならその色、透明なら既定の背景色） */
+  :root {
+    --mdmark-color-bg-opaque: rgb(
+      var(--mdmark-color-bg-base-r) var(--mdmark-color-bg-base-g)
+        var(--mdmark-color-bg-base-b)
+    );
+  }
+
+  @supports (color: rgb(from red r g b)) {
+    :root,
+    .mdmark {
+      --mdmark-color-bg-opaque: rgb(
+        from var(--mdmark-color-bg)
+          calc(r * alpha + var(--mdmark-color-bg-base-r) * (1 - alpha))
+          calc(g * alpha + var(--mdmark-color-bg-base-g) * (1 - alpha))
+          calc(b * alpha + var(--mdmark-color-bg-base-b) * (1 - alpha)) /
+        1
+      );
     }
   }
 

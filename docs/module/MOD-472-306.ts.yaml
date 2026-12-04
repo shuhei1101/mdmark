@@ -230,7 +230,7 @@ functions:
     container: src/code-block/code-block.part.ts
     kind: 関数
     scope: internal
-    summary: 畳める行の行番号の右に配置する開閉のボタン（`type="button"`・class `mdmark-code-fold`・`aria-expanded`・`aria-controls`・スクリーンリーダー向けの名前 `{開始} 行目から {終了} 行目`・`chevron-down` か `chevron-right` のアイコン）の HTML を返却する
+    summary: 畳める行の行番号の右に配置する開閉のボタン（`type="button"`・class `mdmark-code-fold`・`aria-expanded`・`aria-controls`・`aria-label` と `title` が `{開始} 行目から {終了} 行目`・`chevron-down` か `chevron-right` のアイコン）の HTML を返却する
     args:
       - name: options
         type: '{ expanded: boolean; from: number; to: number; controls: string }'
@@ -247,7 +247,7 @@ functions:
         summary: 開閉の状態と範囲をスクリーンリーダー向けの名前に持つ
         condition: '`expanded` が `false`、`from` が 4、`to` が 7'
         mock: なし
-        expected: '`aria-expanded="false"`・`aria-label="4 行目から 7 行目"` と `chevron-right` の svg を持つ'
+        expected: '`aria-expanded="false"`・`aria-label` と `title` が `4 行目から 7 行目` と `chevron-right` の svg を持つ'
     status: planned
   - name: renderCodeFoldMore
     title: 畳んだ行の ⋯ のボタンを描く

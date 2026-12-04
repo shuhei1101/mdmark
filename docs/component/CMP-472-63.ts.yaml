@@ -46,15 +46,15 @@ states:
 lead: VS Code 拡張機能のプレビューで、重ねた設定ファイルを YAML として読み込めないとき・設定の構造に合わないときに文書の先頭に配置する帯と「設定ファイルを開く」。文書は描いたまま残す。
 args:
   - name: path
-    type: 文字列
+    type: string
     required: true
     description: 読み込めない設定ファイルのパス（インターフェース定義『設定を重ねて読み込む』の制約「パスの表示」で書き換えた、ワークスペースからの相対パスか `~` のパス）。本文の `code` に入れる
   - name: line
-    type: 整数
+    type: integer
     required: false
     description: YAML として読み込めない行（1 始まり）。`settingKey` とどちらか一方だけを指定する
   - name: settingKey
-    type: 文字列
+    type: string
     required: false
     description: 設定の構造に合わない最初のキー（`features.callout` のように `.` でつなぐ）。`line` とどちらか一方だけを指定する。React の予約の名前 `key` を回避した名前
 events:
@@ -84,13 +84,17 @@ css_properties:
     default: var(--vscode-focusBorder)
     description: 「設定ファイルを開く」のフォーカスの輪郭の色
 accessibility:
-  - 帯は `role="status"` を持ち、出たときにスクリーンリーダーがタイトルと本文を伝達する
-  - タイトルは `h2`（文書の `h1` より下の階層）、本文は `p`。警告のアイコンは `aria-hidden="true"`
-  - 「設定ファイルを開く」は `button`（`outline` の variant）で、Tab で届き Enter・Space で押せる。フォーカスの輪郭を `--ring` の 2px で出す
-  - 帯の背景と文字は、エディタの本文の背景（`--background`）と文字（`--foreground`）の色にし、警告の色は線とアイコンだけに使用する（対比はテーマが本文に持たせる対比のまま）
-  - 帯は文書の先頭に配置し、固定せずスクロールに合わせて動かす。帯の幅が 30rem 以上ではボタンを文の右に、未満では文の下に配置する
+  rules:
+    - 帯は `role="status"` を持ち、出たときにスクリーンリーダーがタイトルと本文を伝達する
+    - タイトルは `h2`（文書の `h1` より下の階層）、本文は `p`。警告のアイコンは `aria-hidden="true"`
+    - 「設定ファイルを開く」は `button`（`outline` の variant）で、Tab で届き Enter・Space で押せる。フォーカスの輪郭を `--ring` の 2px で出す
+    - 帯の背景と文字は、エディタの本文の背景（`--background`）と文字（`--foreground`）の色にし、警告の色は線とアイコンだけに使用する（対比はテーマが本文に持たせる対比のまま）
+    - 帯は文書の先頭に配置し、固定せずスクロールに合わせて動かす。帯の幅が 30rem 以上ではボタンを文の右に、未満では文の下に配置する
 refs:
-  - IF-472-21#constraints[設定ファイルを読み込めないとき]
+  - to: IF-472-21
+    item: constraints[設定ファイルを読み込めないとき]
+    type: references
+    when: インターフェース定義『プレビューを再描画する』の制約「設定ファイルを読み込めないとき」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   出典: '文言と帯の配置方法（文書の先頭に配置しスクロールに合わせて動かす）は確認ログの決定。外観と配色は [VS Code の webview の画面を React（Vite + shadcn/ui）へ移す](https://github.com/shuhei1101/mdmark/pull/342) の確認ログ（モックへの合意・描けない理由と帯の配色を VS Code のテーマの色にする）。モックは `docs/mock/pages/vscode-preview/342/shadcn/` の帯の場面と `docs/mock/components/panel-alert/`'

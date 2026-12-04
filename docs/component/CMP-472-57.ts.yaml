@@ -7,36 +7,36 @@ story: Parts/Footnotes
 test_file: tests/integration/lib/footnote.story.test.ts
 args:
   - name: kind
-    type: 列挙
+    type: enum
     required: false
     default: '`footnote`'
     choices: '`footnote`（脚注）・`annotation`（注記）'
     description: 脚注の一覧か注記の一覧か。`annotation` は `details` に `mdmark-notes` を付け、見出しを `注記（{件数} 件）`、項目の頭を「※{番号}」、項目の `id` を `mdmark-note-{number}`、戻るリンクの行き先を `items[].refs`、読み上げの名前を `本文の注記 {番号} へ戻る`（参照が 2 つ以上なら `注記 {番号} の {n} つ目の参照へ戻る`）にする
   - name: items
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 脚注の項目（番号の順）。空なら空文字を返却する（一覧を配置しない）
+    description: 脚注の項目（番号の順）。空なら空文字を返却する（一覧を配置しない）（要素はオブジェクト）
   - name: items[].number
-    type: 整数
+    type: integer
     required: true
     choices: 1 以上
     description: 脚注の番号。項目の `id`（`mdmark-fn-{number}`）に使用する。番号の文字は CSS のカウンターで角括弧付きに出す
   - name: items[].html
-    type: 文字列
+    type: string
     required: true
     description: 脚注の中身を描いた HTML（定義の段落を `p` のまま持つ）。最後の段落の末尾に戻るリンクを並べる
   - name: items[].refCount
-    type: 整数
+    type: integer
     required: true
     choices: 1 以上
     description: その脚注を本文で参照した回数。参照ごとに戻るリンク（`href="#mdmark-fnref-{number}-{0 からの通し番号}"`）を配置し、2 以上ならリンクに a・b… の文字を添える
   - name: items[].refs
-    type: オブジェクトの配列
+    type: array
     required: false
     enabled_when: '`kind` が `annotation` のとき'
-    description: '参照ごとの戻り先（`{ href, owner }`。参照の順）。指定したときは `refCount` の代わりに使用し、要素ごとに戻るリンク（`href` は要素の値。2 つ以上なら a・b… の文字を添える。`owner` があれば `data-note-owner` にする）を配置する。本文の参照は `#mdmark-noteref-{number}-{i}`、map の図の要素の参照は、部品設計『図のツールチップ』の持ち主の `id`（`#mdmark-note-owner-…`）を指定する'
+    description: '参照ごとの戻り先（`{ href, owner }`。参照の順）。指定したときは `refCount` の代わりに使用し、要素ごとに戻るリンク（`href` は要素の値。2 つ以上なら a・b… の文字を添える。`owner` があれば `data-note-owner` にする）を配置する。本文の参照は `#mdmark-noteref-{number}-{i}`、map の図の要素の参照は、部品設計『図のツールチップ』の持ち主の `id`（`#mdmark-note-owner-…`）を指定する（要素はオブジェクト）'
   - name: open
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 開いた外観にするか。`true` なら `details` に `open` を付ける（ストーリーで中身を見せるため。`render` は指定しない）
@@ -89,14 +89,24 @@ uses:
   - component: CMP-472-58#
     how: 一覧の番号を本文の番号と同じ角括弧・マーカーの色にする
 accessibility:
-  - 一覧は `details` と `summary` で開閉し、`summary` の `脚注（{件数} 件）` で件数を伝える
-  - 項目は `ol` の項目で、番号の文字は CSS で付け、スクリーンリーダーは `ol` の順で伝える
-  - 戻るリンクはアイコンだけで、`aria-label` を `本文の脚注 {番号} へ戻る`（参照が 2 つ以上なら `本文の脚注 {番号} の {n} つ目の参照へ戻る`）にする
-  - '`mount` が番号から移った項目は `tabindex="-1"` でフォーカスを受け、フォーカスの枠を出す'
+  rules:
+    - 一覧は `details` と `summary` で開閉し、`summary` の `脚注（{件数} 件）` で件数を伝える
+    - 項目は `ol` の項目で、番号の文字は CSS で付け、スクリーンリーダーは `ol` の順で伝える
+    - 戻るリンクはアイコンだけで、`aria-label` を `本文の脚注 {番号} へ戻る`（参照が 2 つ以上なら `本文の脚注 {番号} の {n} つ目の参照へ戻る`）にする
+    - '`mount` が番号から移った項目は `tabindex="-1"` でフォーカスを受け、フォーカスの枠を出す'
 refs:
-  - IF-472-34#constraints[脚注]
-  - IF-472-35#constraints[脚注の操作]
-  - IF-472-34#constraints[注記]
+  - to: IF-472-34
+    item: constraints[脚注]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「脚注」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[脚注の操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「脚注の操作」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[注記]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「注記」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   出力の構造: '`<details class="mdmark-footnotes"><summary>脚注（{件数} 件）</summary><ol class="mdmark-footnotes-list"><li class="mdmark-fn-item" id="mdmark-fn-{number}">{html の最後の p の末尾に <a class="mdmark-fn-back" href="#mdmark-fnref-{number}-{i}" aria-label="…">{lucide の corner-up-left}{a・b}</a>}</li>…</ol></details>`。見出しの文言と配置場所は確認ログの決定。モックは `docs/mock/components/footnote/`'

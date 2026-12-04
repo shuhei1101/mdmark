@@ -18,10 +18,10 @@ functions:
         description: markdown-it の状態
     process: |-
       1. `view` のマーカーごとに閉じのマーカーを探す。無ければ文書の終わりまでを範囲にし、閉じのマーカーが無い警告を `pushWarning` で差し込む
-      2. マーカーの設定（`validateMarkOptions` を経た値。キーは `board.group.column`・`board.values.{値}.icon`・`initial`・`columns.{列名}.filter.type`・`columns.{列名}.sort`）を読み込む
+      2. マーカーの設定（`validateMarkOptions` を経た値。キーは `board.group.column`・`board.values.{値}.icon`・`initial`・`columns.{列名}.filter.type`・`columns.{列名}.sort`・`columns.{列名}.sort_order`）を読み込む
       3. 範囲に表が無ければ、範囲に表が無い警告を差し込み、中身はそのまま残す
       4. 最初の表の見出しの行の文字を列名にして、`board.group.column`・`columns` のキーの列名を位置にする（絞り込みの種類は `FILTER_KINDS`、アイコンの名前は `VIEW_ICON_NAMES` に `validateMarkOptions` が照らしてある）。表に無い `board.group.column` の列は `boardDisabled` に警告の `id` を入れ、表に無い `columns` の列と、`board.group.column` の列に無い `board.values` の値は、その設定だけを適用せずに警告にする（文言は画面設計『文書』の記載の警告）
-      5. 表の `table_open` に、`data` の種類・`sort` と読み込めた `columns.{列名}.filter` の列と、`columns.{列名}.sort` の列と真偽値の `sorts` を持ち、`hide`・`totals` を空にした `TableSpec` を適用する（ビューの表に件数・テーブル設定・集計は付けない）（`decorateTables` が表の部品にする）
+      5. 表の `table_open` に、`data` の種類・`sort` と読み込めた `columns.{列名}.filter` の列と、`columns.{列名}.sort` の列と真偽値の `sorts` と、`columns.{列名}.sort_order` のうち `isSortOrder`（`src/table/table.logic.ts`）を満たす列と組の `sortOrders` を持ち、`hide`・`totals` を空にした `TableSpec` を適用する（ビューの表に件数・テーブル設定・集計は付けない）（`decorateTables` が表の部品にし、`sortOrders` を `data-sort-order` に入れる）。`sort_order` の読み込めない指定は `validateMarkOptions` がビューの範囲の前の記載の警告にし、その列の `sortOrders` には入れない
       6. 範囲を `<div class="mdmark-view" data-view="{ViewSpec の JSON}">` の開きと閉じの `html_block`（`markOwn`）で挟む。`mode` は `initial`、無ければ `board.group.column` が該当すれば `board`、それ以外は `table`。`initial` の `board` で `board.group.column` が該当しないときは `table`
     unit_tests:
       - name: test_build_views
@@ -66,6 +66,12 @@ functions:
         condition: '`{"board": {"group": {"column": "状態"}}, "columns": {"説明": {"sort": true}, "タイトル": {"sort": false}, "優先度": {"sort": true}}}` とタイトル・状態・説明の表（優先度の列は表に無い）'
         mock: なし
         expected: '表に無い `優先度` の列の記載の警告だけがあり、表の `TableSpec` の `sorts` が `[{ column: 2, sort: true }, { column: 0, sort: false }]` で、それをコピーした表の囲みが `data-no-sort="0"` を持つ（`render` の HTML で確認する）'
+      - name: test_build_views_when_sort_order
+        case: 正常
+        summary: columns.{列名}.sort_order の列を表の data-sort-order に入れ、読み込めない指定を警告にする
+        condition: '名前・状態の 2 列の表を `{"board": {"group": {"column": "状態"}}, "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}` で囲んだビューと、`{"未着手": 1, "完了": "4"}` で囲んだビュー'
+        mock: なし
+        expected: 1 つ目のビューの表の囲みが `data-sort-order` に `{"1":{"未着手":1,"完了":4}}` を持ち、記載の警告が無い。2 つ目のビューの表の囲みは `data-sort-order` を持たず、ビューの範囲の前の記載の警告の本文に `columns.状態.sort_order` がある
     refs:
       - IF-472-34#
       - MOD-472-154#data_models[ViewSpec]

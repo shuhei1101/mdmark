@@ -354,3 +354,36 @@ test("test_error_when_module_unavailable", async () => {
   expect(el.querySelector(".mdmark-view")).toBeNull();
   expect(spy).toHaveBeenCalled();
 });
+
+// opts.sortOrder の列を、表形式のビューで番号の順に並べ、ボードの列の並びは変えない（正常系（値ごとの並べ替えの順））
+test("test_normal_when_sort_order_specified", async () => {
+  // 準備
+  const el = createElement();
+  await mountViewTracked(el, {
+    columns: COLUMNS,
+    items: ITEMS,
+    group: "状態",
+    default: "table",
+    sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+  });
+  const stateHead = el.querySelectorAll<HTMLElement>(
+    ".mdmark-view-table thead th",
+  )[1];
+  const sortButton =
+    stateHead?.querySelector<HTMLButtonElement>("button.mdmark-sort");
+  if (!stateHead || !sortButton) {
+    throw new Error("状態の列の並べ替えのボタンが無い");
+  }
+  // 実行
+  sortButton.click();
+  // 検証
+  expect(stateHead.getAttribute("aria-sort")).toBe("descending");
+  const states = [
+    ...el.querySelectorAll(".mdmark-view-table tbody tr td:nth-child(2)"),
+  ].map((cell) => cell.textContent?.trim() ?? "");
+  expect(states).toEqual(["完了", "進行中", "進行中", "未着手", "未着手"]);
+  // 実行
+  switchButton(el, "board").click();
+  // 検証
+  expect(columnNames(el)).toEqual(["未着手", "進行中", "完了"]);
+});

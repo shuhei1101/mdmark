@@ -7,9 +7,9 @@ story: Parts/Kbd
 test_file: tests/integration/lib/kbd.story.test.ts
 args:
   - name: keys
-    type: 文字列の配列
+    type: array
     required: true
-    description: キーの文言の並び（HTML として特別な文字はエスケープする）。1 つ以上
+    description: キーの文言の並び（HTML として特別な文字はエスケープする）。1 つ以上（要素は文字列）
 states:
   - name: Single
     description: キー 1 つ
@@ -43,9 +43,13 @@ css_properties:
     default: '#e4e4e7（ダーク #26262b）'
     description: キーの線と下の影の色
 accessibility:
-  - キーは `kbd` 要素で、区切りの `+` も文字としてスクリーンリーダーに伝える
+  rules:
+    - キーは `kbd` 要素で、区切りの `+` も文字としてスクリーンリーダーに伝える
 refs:
-  - IF-472-34#constraints[キー]
+  - to: IF-472-34
+    item: constraints[キー]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「キー」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<span class="mdmark-kbd-group"><kbd class="mdmark-kbd">{key}</kbd><span class="mdmark-kbd-join">+</span>…</span>`。モックは `docs/mock/components/kbd/`'

@@ -1854,3 +1854,47 @@ test("test_normal_when_array_column_rendered", async () => {
     match: "any",
   });
 });
+
+// columns[].pinned で描いた直後にピン止めし、state.pinned を代入するとその値だけでピン止めの列を決める（正常系（表の状態のピン止めを列の定義より優先する））
+test("test_normal_when_state_pinned_overrides_column", async () => {
+  // 準備
+  const element = (await placeTable()) as TableElement & {
+    state?: MdmarkTableState;
+  };
+  const states = recordStates(element);
+  const pressedKeys = (): string[] =>
+    ["title", "state", "owner", "updated"].filter(
+      (key) =>
+        headOf(element, key)
+          .querySelector(".mdmark-pin")
+          ?.getAttribute("aria-pressed") === "true",
+    );
+  const titlePosition = (): string =>
+    getComputedStyle(cellOf(element, "R1", "title")).position;
+  // 実行
+  await assign(element, {
+    columns: columns(),
+    rows: rows(),
+    features: features(),
+  });
+  // 検証: 列の定義のとおりタイトルの列をピン止めする
+  expect(pressedKeys()).toEqual(["title"]);
+  expect(titlePosition()).toBe("sticky");
+  // 実行: 更新日の列だけの state を代入する
+  element.state = { pinned: ["updated"] };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証
+  expect(pressedKeys()).toEqual(["updated"]);
+  expect(titlePosition()).not.toBe("sticky");
+  // 実行: 空の配列の state を代入する
+  element.state = { pinned: [] };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  // 検証
+  expect(pressedKeys()).toEqual([]);
+  expect(element.state?.pinned).toEqual([]);
+  // 実行: columns を同じ値で指定し直す
+  await assign(element, { columns: columns() });
+  // 検証
+  expect(pressedKeys()).toEqual([]);
+  expect(states).toEqual([]);
+});

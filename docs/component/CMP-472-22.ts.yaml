@@ -96,35 +96,35 @@ states:
 lead: '`<!-- tabs -->` の範囲を見出しで区切った中身を、見出しの文字をタブ名にしたタブで切り替えて見せる。`render` は全ての中身を順に出し、`mount` がタブの並びを付ける。URL の `#ID` が選ばれていないタブの中の要素を指すときは、`mount` がそのタブを選んでから要素へ移る。'
 args:
   - name: titles
-    type: 配列
+    type: array
     required: true
     description: タブ名（区切りの見出しの行内の HTML。`**` の強調は `strong` のまま。リンク（`a`）はタブのボタンでは中身の文字にし、中身のタブ名には残す）を並んだ順に
   - name: selected
-    type: 整数
+    type: integer
     required: false
     default: なし（タブの並びを付けず、全ての中身を順に出す）
     description: 選んだタブの位置（0 から）。指定すると `role="tablist"` の並びを付け、選んだタブの中身だけを出す（`mount` が付けた状態）
   - name: group
-    type: 文字列
+    type: string
     required: false
     default: なし（組を持たず、他のタブと統一しない）
     description: タブの組の名前。指定すると `mdmark-tabs` に `data-group` を付ける。同じ組のタブの選択を統一し、選んだタブ名を覚えるのは `mount` の操作
   - name: collapse
-    type: 列挙
+    type: enum
     required: false
     default: none
     choices: '`none`・`closed`・`open`'
     description: タブを折り畳みに入れるかと、既定の開閉
     status: planned
   - name: title
-    type: 文字列
+    type: string
     required: false
     default: なし（`タブ（{タブ名を・で並べたもの}）`）
     enabled_when: '`collapse` が `closed`・`open` のとき'
     description: 折り畳みの見出し（`collapse.title` の値）。`summary` の文字にする
     status: planned
   - name: wrap
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: タブ名の並びを折り返すか（マーカーの `wrap`）。`true` で `mdmark-tabs` に `data-wrap` を付け、並びを折り返して全てのタブを並べる
@@ -163,16 +163,32 @@ css_properties:
     syntax: <color>
     default: var(--mdmark-color-heading)
     description: タブ名の `strong` の色。選んでいないタブでもこの色にする
+persisted_state:
+  - what: 組（`group`）の選んだタブ名
+    store: local_storage
+    key: mdmark-tabs:{組の名前}
+    save_on: 組を持つタブ群でタブを選んだとき
+    restore_on: 同じ組を持つタブ群を描いたとき（ほかのページ・再読み込みを含む）
 accessibility:
-  - WAI-ARIA のタブの作法に従う。並びは `role="tablist"`、タブは `role="tab"` と `aria-selected`・`aria-controls`、中身は `role="tabpanel"` と `aria-labelledby`
-  - 選んだタブだけが `tabindex="0"`、ほかは `-1`。左右の矢印・Home・End で移って選ぶ。入れ子のタブはそれぞれ別の `tablist` で、矢印・Home・End はフォーカスのある並びの中だけで移り、内側を選んでも外側の選択を変えない
-  - 選んだタブは線で囲んで中身の背景とつなぎ、形状と背景色でも示し、色だけに頼らない
-  - 並びが横にスクロールするときも、矢印・Home・End で選んでフォーカスを移したタブは並びの見える範囲に入る
-  - 残りのタブへ動かすボタンは `aria-hidden="true"`・`tabindex="-1"` にして読み上げとタブの順に入れない（キーの移動はタブの矢印・Home・End が担う）
+  rules:
+    - WAI-ARIA のタブの作法に従う。並びは `role="tablist"`、タブは `role="tab"` と `aria-selected`・`aria-controls`、中身は `role="tabpanel"` と `aria-labelledby`
+    - 選んだタブだけが `tabindex="0"`、ほかは `-1`。左右の矢印・Home・End で移って選ぶ。入れ子のタブはそれぞれ別の `tablist` で、矢印・Home・End はフォーカスのある並びの中だけで移り、内側を選んでも外側の選択を変えない
+    - 選んだタブは線で囲んで中身の背景とつなぎ、形状と背景色でも示し、色だけに頼らない
+    - 並びが横にスクロールするときも、矢印・Home・End で選んでフォーカスを移したタブは並びの見える範囲に入る
+    - 残りのタブへ動かすボタンは `aria-hidden="true"`・`tabindex="-1"` にして読み上げとタブの順に入れない（キーの移動はタブの矢印・Home・End が担う）
 refs:
-  - IF-472-34#constraints[タブ]
-  - IF-472-35#constraints[タブの操作]
-  - IF-472-35#constraints[文書のキーで状態を保つ]
+  - to: IF-472-34
+    item: constraints[タブ]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「タブ」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[タブの操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「タブの操作」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[文書のキーで状態を保つ]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`render` は `<div class="mdmark-tabs"><div class="mdmark-tab-panel"><p class="mdmark-tab-title">{タブ名}</p>{中身}</div>…</div>` を出し、`group` を指定すると外側の `div` に `data-group="{group}"` を付ける。`selected` を指定すると頭に `<div class="mdmark-tablist" role="tablist"><button class="mdmark-tab" type="button" role="tab">{タブ名}</button>…</div>` を配置し、中身を `role="tabpanel"` にして選んだもの以外に `hidden` を付ける。`collapse` が `closed`・`open` のときは `mdmark-tabs` を `<details class="mdmark-collapsible"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）。見出しの外観は表の `mdmark-table-details` と同じ。`mdmark-tablist` は折り返さず（`flex-wrap: nowrap`）、入りきらない分を並びの中で横にスクロールさせる（`overflow-x: auto`。スクロールバーは出さず、選んだタブと中身の間を空けない）。タブのボタンは縮めず、タブ名を折り返さない。横のスクロールで並びの下端のはみ出しが切れるため、並びの下の線は内側の影（`box-shadow: inset`）で引き、選んだタブの背景で線を覆って中身とつなげる。`mount` は並びを `div.mdmark-tablist-wrap` で包み、残りのタブがある側の端にだけ、押すと並びを見える幅の 8 割だけ動かすボタン（`button.mdmark-tablist-scroll`。`data-dir` が `start`・`end`、lucide の `chevron-left`・`chevron-right`、幅 24px 以上）を並びの端に重ね、並びの面の色から透明へのぼかしで下のタブ名と分ける。残りが無い側のボタンは `hidden` にする。`wrap` を指定すると `mdmark-tabs` に `data-wrap` を付け、`mdmark-tablist` を折り返し（`flex-wrap: wrap`）、並びの下の線を罫線で引いて、タブの負の余白で線に重ねる。`data-wrap` のタブのボタンは幅を並びの幅までにし（`max-width: 100%`）、並びの幅より長いタブ名だけボタンの中で折り返す（`white-space: normal`。ページを横にはみ出させず、タブ名を省略しない）。`mount` は `data-wrap` のタブ群に `mdmark-tablist-wrap` と端のボタンを付けない。モックは `docs/mock/components/tabs/`'

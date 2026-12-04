@@ -8,29 +8,29 @@ test_file: tests/integration/lib/diff-side-by-side.story.test.ts
 status: planned
 args:
   - name: before.label
-    type: 文字列
+    type: string
     required: true
     description: '前のリビジョンの日時（JST）と `label`。左の列の見出し `前: {before.label}` と、狭い幅の小さい見出しに使用する'
   - name: after.label
-    type: 文字列
+    type: string
     required: true
     description: '後のリビジョンの日時（JST）と `label`。右の列の見出し `後: {after.label}` と、狭い幅の小さい見出しに使用する'
   - name: rows
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 向かい合う 1 組のブロックの並び（変更後の文書の順。削除したブロックは変更前の位置）
+    description: 向かい合う 1 組のブロックの並び（変更後の文書の順。削除したブロックは変更前の位置）（要素はオブジェクト）
   - name: rows[].kind
-    type: 列挙
+    type: enum
     required: true
     choices: '`same`・`change`・`add`・`del`'
     description: '`same` は変えていないブロック、`change` は変更したブロックの対（左を削除、右を追加の差分のブロック）、`add` は右だけの追加したブロック、`del` は左だけの削除したブロック'
   - name: rows[].before
-    type: 文字列
+    type: string
     required: false
     enabled_when: '`kind` が `same`・`change`・`del` のとき'
     description: 前のリビジョンのブロックの描いた HTML
   - name: rows[].after
-    type: 文字列
+    type: string
     required: false
     enabled_when: '`kind` が `same`・`change`・`add` のとき'
     description: 後のリビジョンのブロックの描いた HTML
@@ -44,15 +44,19 @@ states:
   - name: Dark
     description: ダークの配色で Wide と同じ差分
 accessibility:
-  - 広い幅の左右の列はそれぞれ `section` で、列の見出しを `aria-labelledby` で指す。DOM の順は前の列の全てのブロックの後に後の列のブロックで、読み上げは前の本文を最後まで読み上げた後に後の本文を読み上げる
-  - 変更・追加・削除したブロックは差分のブロックの `追加:`・`削除:` と記号を使用し、色だけで伝えない
-  - 向かいの斜線の空きは `aria-hidden` にする
-  - '狭い幅は広い幅と別の 1 列の DOM（変えた行ごとに `前:` の小さい見出しと前のブロック、`後:` の小さい見出しと後のブロックを続けた並び）で描き、読み上げとフォーカスの順を見た目の順と同じにする。使用しない幅の DOM は `display: none` で隠し、読み上げとフォーカスから除外する（WCAG 1.3.2・2.4.3）'
+  rules:
+    - 広い幅の左右の列はそれぞれ `section` で、列の見出しを `aria-labelledby` で指す。DOM の順は前の列の全てのブロックの後に後の列のブロックで、読み上げは前の本文を最後まで読み上げた後に後の本文を読み上げる
+    - 変更・追加・削除したブロックは差分のブロックの `追加:`・`削除:` と記号を使用し、色だけで伝えない
+    - 向かいの斜線の空きは `aria-hidden` にする
+    - '狭い幅は広い幅と別の 1 列の DOM（変えた行ごとに `前:` の小さい見出しと前のブロック、`後:` の小さい見出しと後のブロックを続けた並び）で描き、読み上げとフォーカスの順を見た目の順と同じにする。使用しない幅の DOM は `display: none` で隠し、読み上げとフォーカスから除外する（WCAG 1.3.2・2.4.3）'
 uses:
   - component: CMP-472-43#
     how: 変更・追加・削除したブロックの面の色と左の余白の + / −
 refs:
-  - IF-472-35#constraints[左右に並べる差分]
+  - to: IF-472-35
+    item: constraints[左右に並べる差分]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「左右に並べる差分」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
   補足: |-
     左右の列は `div.mdmark-diff-pair` の grid の 2 列で、列ごとの `section.mdmark-diff-pair-col` が親の行を subgrid で受け継ぎ、同じ行のセルの上端を合わせる。列の中のブロックの上下の余白はなくし、セルの余白で行を分ける。

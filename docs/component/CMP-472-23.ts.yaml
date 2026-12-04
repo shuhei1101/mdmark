@@ -41,11 +41,11 @@ states:
 lead: 頭に `badge:` を付けた行内のコードを、頭を削除した文言の札にする。頭の後ろが空（空白だけを含む）の `badge:` は札にせず、記載した文字のままの行内のコードで描く。
 args:
   - name: label
-    type: 文字列
+    type: string
     required: true
     description: 札の文言（HTML として特別な文字はエスケープする）。空白を除いて 1 文字以上。空のときは部品を使用せず `<code>badge:</code>` のままにする（文書をHTML文字列にする.ts の制約「ステップ・ファイルツリー・バッジ」）
   - name: color
-    type: 列挙
+    type: enum
     required: false
     default: なし（色を付けない札）
     choices: '`blue`・`red`・`green`・`yellow`・`orange`・`purple`・`gray`'
@@ -73,10 +73,17 @@ css_properties:
     default: 値は [デザイン方針](../design-policy.md)
     description: 色のバッジの文字の色。ほかの色の名前も `--mdmark-color-accent-{色}-text` で同じ。背景色とのコントラストを 4.5:1 以上にする
 accessibility:
-  - 札は文言をそのままスクリーンリーダーに伝える `span` で、色だけで意味を持たせない
+  rules:
+    - 札は文言をそのままスクリーンリーダーに伝える `span` で、色だけで意味を持たせない
 refs:
-  - IF-472-34#constraints[ステップ・ファイルツリー・バッジ]
-  - IF-472-34#constraints[バッジの色]
+  - to: IF-472-34
+    item: constraints[ステップ・ファイルツリー・バッジ]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「ステップ・ファイルツリー・バッジ」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[バッジの色]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「バッジの色」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<span class="mdmark-badge">{label}</span>`。色のバッジは `<span class="mdmark-badge" data-color="{color}">{label}</span>`。モックは `docs/mock/components/badge/`'

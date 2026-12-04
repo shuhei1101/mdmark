@@ -1026,10 +1026,12 @@ export function renderTreeTools(options: {
 }): string {
   const { kind, path = "", expanded = true, controls = "" } = options;
   switch (kind) {
-    case "toggle":
-      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${expanded}" aria-label="${escapeHtml(path)} を${expanded ? "畳む" : "開く"}">${iconSvg("chevron-down")}</button>`;
+    case "toggle": {
+      const label = `${escapeHtml(path)} を${expanded ? "畳む" : "開く"}`;
+      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${expanded}" aria-label="${label}" title="${label}">${iconSvg("chevron-down")}</button>`;
+    }
     case "copy":
-      return `<button class="mdmark-tree-copy" type="button" aria-label="全体のパスをコピー">${iconSvg("copy")}<span class="mdmark-tree-copy-status" role="status"></span></button>`;
+      return `<button class="mdmark-tree-copy" type="button" aria-label="全体のパスをコピー" title="全体のパスをコピー">${iconSvg("copy")}<span class="mdmark-tree-copy-status" role="status"></span></button>`;
     case "example":
       return `<button class="mdmark-tree-example-toggle" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml(controls)}">${expanded ? "見本を隠す" : "見本を表示"}</button>`;
     default: {

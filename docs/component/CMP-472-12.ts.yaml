@@ -43,7 +43,7 @@ states:
 lead: '`gallery` のマーカーで囲んだ画像を `cols` 列の格子に並べる。配置場所の幅が狭いときは列を減らす。'
 args:
   - name: cols
-    type: 整数
+    type: integer
     required: false
     default: '2'
     choices: '`1`〜`6`'
@@ -66,10 +66,14 @@ uses:
   - component: CMP-472-54#
     how: 範囲の中の画像をそれぞれ画像の図にしてスロットに入れる
 accessibility:
-  - 画像は文書の順に並べ、スクリーンリーダーとフォーカスの順を格子の外観と合わせる
-  - 列を減らしても画像を切り抜かず、縦横比を保つ
+  rules:
+    - 画像は文書の順に並べ、スクリーンリーダーとフォーカスの順を格子の外観と合わせる
+    - 列を減らしても画像を切り抜かず、縦横比を保つ
 refs:
-  - IF-472-34#constraints[ギャラリー]
+  - to: IF-472-34
+    item: constraints[ギャラリー]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「ギャラリー」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<div class="mdmark-gallery" style="--mdmark-gallery-cols: {cols}"><div class="mdmark-gallery-grid">{画像の図}</div></div>`。列を減らす幅は確認ログのモックへの合意。モックは `docs/mock/components/figure/` のギャラリーの場面'

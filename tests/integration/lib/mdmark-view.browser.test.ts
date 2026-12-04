@@ -543,3 +543,92 @@ test("test_normal_when_board_dragged", async () => {
   // 検証: スクロールしない
   expect(plain.board.scrollLeft).toBe(0);
 });
+
+/** 名前・状態の 2 列と 6 件。状態は上から 完了・保留・未着手・進行中・停止中・未着手 */
+const sortOrderItems = (): MdmarkViewItem[] =>
+  ["完了", "保留", "未着手", "進行中", "停止中", "未着手"].map(
+    (state, index) => ({
+      key: `R${index + 1}`,
+      values: { 名前: `R${index + 1}`, 状態: state },
+    }),
+  );
+
+/** 値ごとの並べ替えの順 */
+const SORT_ORDER = { 状態: { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 } };
+
+/** 表形式の見出しのうち、位置の列の並べ替えのボタンと見出しを返却する */
+const sortHead = (
+  element: HTMLElement,
+  index: number,
+): { head: HTMLElement; button: HTMLButtonElement } => {
+  const head = element.querySelectorAll<HTMLElement>(
+    ".mdmark-view-table thead th",
+  )[index];
+  const button = head?.querySelector<HTMLButtonElement>("button.mdmark-sort");
+  if (!head || !button) {
+    throw new Error(`${index} 番目の列の並べ替えのボタンが無い`);
+  }
+  return { head, button };
+};
+
+// sortOrder の列を表形式で番号の順に並べ、番号の無い値を向きによらず末尾に並べる（正常系（ビューの列に並べ替えの順を指定する））
+test("test_normal_when_sort_order_specified", async () => {
+  // 準備
+  await loadBuilt();
+  const element = place(document.createElement("mdmark-view") as ViewElement);
+  Object.assign(element, {
+    columns: ["名前", "状態"],
+    items: sortOrderItems(),
+    default: "table",
+    sortOrder: SORT_ORDER,
+  });
+  await vi.waitFor(() =>
+    expect(element.querySelector(".mdmark-view-table")).not.toBeNull(),
+  );
+  const state = sortHead(element, 1);
+  // 実行・検証: 状態の列の見出しを 2 回押す
+  state.button.click();
+  expect(state.head.getAttribute("aria-sort")).toBe("descending");
+  expect(shownKeys(element)).toEqual(["R1", "R4", "R5", "R3", "R6", "R2"]);
+  state.button.click();
+  expect(state.head.getAttribute("aria-sort")).toBe("ascending");
+  expect(shownKeys(element)).toEqual(["R3", "R6", "R5", "R4", "R1", "R2"]);
+  // 実行・検証: sortOrder を指定しない名前の列は、指定しないときと同じく並べる
+  const name = sortHead(element, 0);
+  name.button.click();
+  expect(name.head.getAttribute("aria-sort")).toBe("descending");
+  expect(shownKeys(element)).toEqual(["R6", "R5", "R4", "R3", "R2", "R1"]);
+});
+
+// 読み込めない sortOrder を代入すると、例外を投げずに要素の中へ通知ブロックを配置する（異常系（ビューの並べ替えの順の誤り））
+test("test_error_when_sort_order_invalid", async () => {
+  // 準備
+  await loadBuilt();
+  const cases = [
+    { 状態: { 未着手: 1, 完了: "4" } },
+    { 優先度: { 高: 1 } },
+  ] as unknown[];
+  for (const sortOrder of cases) {
+    const element = place(document.createElement("mdmark-view") as ViewElement);
+    // 実行
+    expect(() =>
+      Object.assign(element, {
+        columns: ["名前", "状態"],
+        items: sortOrderItems(),
+        default: "table",
+        sortOrder,
+      }),
+    ).not.toThrow();
+    // 検証
+    await vi.waitFor(() =>
+      expect(element.querySelector(".mdmark-notice")).not.toBeNull(),
+    );
+    const notice = element.querySelector(".mdmark-notice");
+    expect(notice?.textContent).toContain("この箇所を表示できません");
+    expect(notice?.innerHTML).toContain("<code>sortOrder</code>");
+    expect(element.querySelector(".mdmark-view")).toBeNull();
+    expect(element.parentElement?.querySelector(".after")?.textContent).toBe(
+      "後ろの段落",
+    );
+  }
+});

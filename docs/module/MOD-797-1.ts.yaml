@@ -40,7 +40,7 @@ classes:
     role: カスタム要素
     kind: クラス
     inherits: HTMLElement
-    summary: '`columns`・`items`・`group`・`default`・`filter`・`icons` を代入すると、次のマイクロタスクで確認してビューか通知ブロックを描く'
+    summary: '`columns`・`items`・`group`・`default`・`filter`・`icons`・`sortOrder` を代入すると、次のマイクロタスクで確認してビューか通知ブロックを描く'
     description: '`dist/index.js` に入れる。ビューの部品のモジュール（`dist/view.js`）は初めて描くときに `loadPartModule("view")` で読み込み、`src/views/index.ts`・`view.part.ts` を import しない。プロパティの代入は例外を投げず、指定された配列とオブジェクトは書き換えない'
     properties:
       - name: columns
@@ -63,6 +63,10 @@ classes:
         type: Record<string, FilterKind> | undefined
         access: public
         description: 絞り込みを付ける列と種類
+      - name: sortOrder
+        type: Record<string, Record<string, number>> | undefined
+        access: public
+        description: 表形式で値ごとの並べ替えの順を指定する列と、値ごとの番号
       - name: icons
         type: Record<string, ViewIconName> | undefined
         access: public
@@ -168,7 +172,7 @@ classes:
           2. `items` が配列でないか `items[].key` が文字列でないか重なるとき、`renderCard` が `undefined` でも関数でもないとき、`selected` が `undefined` でも文字列でもないとき、`checkViewOptions` が `TypeError` を投げたとき、または `checkViewElementOptions` が誤りを返却したときは、要素の中を `div.mdmark` の中の `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）にして終える
           3. `loadPartModule("view")` でモジュールを読み込む。読み込めなければ、文書のビューのマーカーと同じ読み込めない旨の通知ブロックにして終える
           4. 前の描画があれば表示しているビュー・並べ替え・絞り込みを記録し、`detach` を呼ぶ
-          5. `drawView(this, { columns, items: items の values, group, default, filter, icons }, { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
+          5. `drawView(this, { columns, items: items の values, group, default, filter, icons, sortOrder }, { keys: items の key, onItemClick, renderCard, selected, order, columnEmptyText, viewSwitch, filterDrawer, stacked, dragScroll })` を呼ぶ。`stacked` は `stackMaxWidth` が数で、要素の幅がそれ以下のとき `true` にする。`onItemClick` は `mdmark-item-click` を `bubbles`・`composed` の `CustomEvent` で送信する
           6. 記録した状態を、同じ列名について戻す
         unit_tests:
           - name: test_render_now
@@ -225,6 +229,12 @@ classes:
             condition: '`order` に文字列、次に `stackMaxWidth` に負の数を代入する'
             mock: なし
             expected: 代入が例外を投げず、どちらもタイトル `この箇所を表示できません` で本文に `<code>order</code>`・`<code>stackMaxWidth</code>` を持つ通知ブロック
+          - name: test_render_now_when_sort_order
+            case: 正常
+            summary: sortOrder を drawView に指定し、誤った sortOrder は通知ブロックにする
+            condition: '`sortOrder: { 状態: { 未着手: 1, 完了: 4 } }` を代入し、次に `{ 状態: { 未着手: 1, 完了: "4" } }`、次に `{ 優先度: { 高: 1 } }`（`columns` に無い列）を代入する'
+            mock: '`drawView` の引数を記録する代役をビューの部品のモジュールに重ねる'
+            expected: 1 回目は `drawView` の `opts.sortOrder` が代入した値を持つ。2 回目と 3 回目は代入が例外を投げず、タイトル `この箇所を表示できません` で本文に `<code>sortOrder</code>` を持つ通知ブロック
         callees:
           - MOD-472-154#functions[checkViewOptions]
           - MOD-472-159#functions[loadPartModule]

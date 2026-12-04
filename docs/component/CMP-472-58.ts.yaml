@@ -7,33 +7,33 @@ story: Parts/FootnoteRef
 test_file: tests/integration/lib/footnote.story.test.ts
 args:
   - name: number
-    type: 整数
+    type: integer
     required: true
     choices: 1 以上
     description: 脚注の番号。本文の番号とツールチップのタイトル `脚注 {number}` に出す
   - name: refIndex
-    type: 整数
+    type: integer
     required: false
     default: '0'
     choices: 0 以上
     description: その脚注の何回目の参照か（0 から）。番号のリンクの `id`（`mdmark-fnref-{number}-{refIndex}`）とツールチップの `id`（`mdmark-fn-tip-{number}-{refIndex}`）に使用する
   - name: bodies
-    type: 配列
+    type: array
     required: true
     description: 脚注の中身の段落ごとの HTML（行内の要素だけ。定義を描いた段落の `p` を削除した中身）。段落ごとに `span.mdmark-fn-tip-body` に入れて追加する
   - name: below
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 番号の下に開いた外観にするか。`true` なら `sup.mdmark-fn-ref` に `is-below` を付ける（`mount` が上に収まらない番号に付けるのと同じ class）。`render` は指定しない
   - name: kind
-    type: 列挙
+    type: enum
     required: false
     default: '`footnote`'
     choices: '`footnote`（脚注）・`annotation`（注記）'
     description: 脚注か注記か。`annotation` は `sup` に `mdmark-note-ref` を付け、番号の頭に「※」を出し（角括弧を付けない）、`id` を `mdmark-noteref-{number}-{refIndex}`・`mdmark-note-tip-{number}-{refIndex}`、`href` を `#mdmark-note-{number}`、タイトルと読み上げの名前を `注記 {number}` にする
   - name: afterRef
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 文字を挟まずに脚注の番号か注記のマーカーの直後に続く参照か。`true` なら `sup` に `is-after-ref` を付け、押す範囲が重ならないよう前を 1rem 空ける
@@ -116,16 +116,26 @@ css_properties:
     default: var(--mdmark-color-footnote-ref)
     description: 本文の注記のマーカーと一覧の「※{番号}」の色
 accessibility:
-  - 番号のリンクのスクリーンリーダー向けの名前は `脚注 {番号}`（`脚注 ` は `mdmark-visually-hidden` で隠して配置し、角括弧は CSS で付ける）
-  - 中身がリンクを持たないときは `role="tooltip"` と番号のリンクの `aria-describedby`、持つときは `role="group"`・`aria-label="脚注 {番号}"` と `aria-details` にする（用語のツールチップと同じ分け方）
-  - 用語の破線の下線と、上付き・角括弧・マーカーの色の構造で見分け、色だけに頼らない
-  - フォーカスの枠をマーカーの色の 2px の線で出す
-  - 注記のマーカーのリンクのスクリーンリーダー向けの名前は `注記 {番号}`（`注記 ` は `mdmark-visually-hidden` で隠し、「※」は CSS で付ける）。脚注の `[1]` と「※」の形状で見分ける
-  - 並んだマーカーは、押す範囲（24px）が重ならないよう `is-after-ref` で間を空ける（WCAG 2.5.8）
+  rules:
+    - 番号のリンクのスクリーンリーダー向けの名前は `脚注 {番号}`（`脚注 ` は `mdmark-visually-hidden` で隠して配置し、角括弧は CSS で付ける）
+    - 中身がリンクを持たないときは `role="tooltip"` と番号のリンクの `aria-describedby`、持つときは `role="group"`・`aria-label="脚注 {番号}"` と `aria-details` にする（用語のツールチップと同じ分け方）
+    - 用語の破線の下線と、上付き・角括弧・マーカーの色の構造で見分け、色だけに頼らない
+    - フォーカスの枠をマーカーの色の 2px の線で出す
+    - 注記のマーカーのリンクのスクリーンリーダー向けの名前は `注記 {番号}`（`注記 ` は `mdmark-visually-hidden` で隠し、「※」は CSS で付ける）。脚注の `[1]` と「※」の形状で見分ける
+    - 並んだマーカーは、押す範囲（24px）が重ならないよう `is-after-ref` で間を空ける（WCAG 2.5.8）
 refs:
-  - IF-472-34#constraints[脚注]
-  - IF-472-35#constraints[脚注の操作]
-  - IF-472-34#constraints[注記]
+  - to: IF-472-34
+    item: constraints[脚注]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「脚注」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[脚注の操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「脚注の操作」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[注記]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「注記」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   出力の構造: '`<sup class="mdmark-fn-ref"><a class="mdmark-fn-link" id="mdmark-fnref-{number}-{refIndex}" href="#mdmark-fn-{number}" aria-describedby|aria-details="mdmark-fn-tip-{number}-{refIndex}"><span class="mdmark-visually-hidden">脚注 </span>{number}</a><span class="mdmark-fn-tip" id="mdmark-fn-tip-{number}-{refIndex}" role="tooltip|group"><span class="mdmark-fn-tip-frame"><span class="mdmark-fn-tip-title">脚注 {number}</span><span class="mdmark-fn-tip-body">{bodies[i]}</span>…</span></span></sup>`。枠 `mdmark-fn-tip-frame` が 4 辺の枠線・角丸・背景・高さの上限とスクロールを持ち、`mdmark-fn-tip` は配置場所と、番号の側の 0.4em の余白（`padding`。上に開くときは下側、`is-below` のときと、狭い画面でスクリプトが開いていない（`is-open` が無い）ときは上側）だけを持つ。余白もツールチップの要素の中なので、ポインターが番号から余白を通って枠へ移っても閉じない。`bodies` が `a` 要素を持つかで `role` を選ぶ。モックは `docs/mock/components/footnote/`（[確認ログ](../../pr/311/確認ログ.md)）'

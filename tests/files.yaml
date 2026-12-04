@@ -1020,12 +1020,6 @@ files:
     related:
       - to: src/comments/anchor.ts
         type: tests
-  - path: unit/src/comments/anchor.test.ts
-    description: src/comments/anchor.ts（「選んだ範囲から下書きを作る・本文の文字から箇所を探す（dist/comments.js）」）を確認する単体テスト。anchor.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
-    tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
-    related:
-      - to: src/comments/anchor.ts
-        type: tests
   - path: unit/src/comments/index.browser.test.ts
     description: src/comments/index.ts（「dist/comments.js の入口。attachComments」）を確認するブラウザで実行する単体テスト。index.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
@@ -2046,12 +2040,6 @@ files:
     related:
       - to: src/viewer/route.ts
         type: tests
-  - path: unit/src/viewer/route.test.ts
-    description: 'src/viewer/route.ts（「URL の # の読み取りと、描いた文書のリンクの書き換え」）を確認する単体テスト。route.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
-    tags: [topic:単体テスト, tool:vitest, topic:ナビゲーション, tool:html]
-    related:
-      - to: src/viewer/route.ts
-        type: tests
   - path: unit/src/views/index.browser.test.ts
     description: src/views/index.ts（「dist/view.js の入口。drawView・attachView」）を確認するブラウザで実行する単体テスト。index.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
@@ -2747,12 +2735,6 @@ files:
         type: tests
   - path: unit/src/comments/margin.browser.test.ts
     description: 'src/comments/margin.ts（「本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（dist/comments.js）」）を確認するブラウザで実行する単体テスト。margin.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
-    tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
-    related:
-      - to: src/comments/margin.ts
-        type: tests
-  - path: unit/src/comments/margin.test.ts
-    description: 'src/comments/margin.ts（「本文の列の右の余白の列に、箇所の行の高さで余白のマーカーを配置する（dist/comments.js）」）を確認する単体テスト。margin.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:ビュー, topic:コメント]
     related:
       - to: src/comments/margin.ts

@@ -84,66 +84,66 @@ states:
 lead: map の `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` を、要素を種類の行・名前・説明を持つノード、境界を破線のグループ、配置先のノードを実線のグループにして構成図の部品の上に描き、外部の要素を灰色の面と種類の行で描き分ける。
 args:
   - name: layout
-    type: オブジェクト
+    type: object
     required: true
     description: '自動配置の結果（`MapLayout`）。要素はノード、境界と配置先のノードはグループ。関係のラベルは「{ラベル} [{技術}]」で、`C4Dynamic` は前に「{番号}: 」を付ける'
   - name: layout.nodes[].c4Kind
-    type: 列挙
+    type: enum
     required: true
     choices: person・system・system_db・system_queue・container・container_db・container_queue・component・component_db・component_queue
     description: 要素の種類。`person` は人のアイコン、`*_db` はデータベースのアイコン、`*_queue` は角の丸い横長の形状。種類の行は `[Person]`・`[Software System]`・`[Container]`・`[Component]`
   - name: layout.nodes[].technology
-    type: 文字列
+    type: string
     required: false
     default: なし（種類の行に技術を出さない）
     description: 'コンテナ・コンポーネントの技術の引数。種類の行を `[Container: {技術}]` のように種類と技術にする'
   - name: layout.nodes[].external
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: '`_Ext` の要素。灰色の面で描き、種類の行を `[External Person]`・`[External Container: {技術}]` のように `External` を付ける'
   - name: layout.nodes[].description
-    type: 文字列
+    type: string
     required: false
     default: なし（出さない）
     description: 要素の説明の引数。名前の下に小さい文字で出す
   - name: layout.groups[].c4Boundary
-    type: 列挙
+    type: enum
     required: true
     choices: enterprise・system・container・boundary・deployment
     description: 境界の種類。`deployment`（`Deployment_Node`・`Node`・`Node_L`・`Node_R`）は実線、ほかは破線の枠で描き、タイトルの後ろに `enterprise` は `［Enterprise］`、`system` は `［Software System］`、`container` は `［Container］`、`deployment` は種類の引数を「［{種類}］」で付ける（種類の引数が無ければ付けない）。`boundary` は種類を付けない
   - name: collapsed
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 閉じた境界・配置先のノードの ID。名前の行の下の行に「要素 {数} 件」（入れ子の配置先のノードの中の要素を含む）を出す
   - name: entered
-    type: 文字列
+    type: string
     required: false
     default: なし（全体）
     description: 中へ入った境界の ID。構成図の部品と同じ
   - name: selected
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 選んだ要素の ID。構成図のノードと同じく、つながる関係と相手・最短の経路を残す
   - name: focus
-    type: オブジェクト
+    type: object
     required: false
     default: なし（薄くしない）
     description: 案内・再生・線のホバーで強調する要素と関係。構成図の部品と同じ。C4Dynamic の関係の再生では、再生している関係の線と両端の要素（閉じた境界の中の要素はその境界）を強調し、同じ 2 つの要素の間のほかの線も薄くする。その関係のラベルがほかのラベルとの重なりで隠れていたときは、線の中ほどに出し、重なる薄くしたラベルを隠す
   - name: packets
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: データの印を流す関係（線）。構成図の部品と同じ。`BiRel` は両方へ流す
+    description: データの印を流す関係（線）。構成図の部品と同じ。`BiRel` は両方へ流す（要素はオブジェクト）
   - name: hints
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: '`false` のとき、要素・境界の説明のマーカーを配置せず、関係の押せる帯に `aria-describedby` を付けない（要素の説明の引数は描く）'
   - name: terms
-    type: オブジェクト
+    type: object
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応。要素の名前・説明の中の用語を `span.mdmark-term` にする（境界のタイトルは押せる要素のため付けない）
@@ -166,11 +166,15 @@ uses:
   - component: CMP-472-38#
     how: 要素・境界・関係の説明
 accessibility:
-  - 要素のノードは構成図のノードと同じく押せる要素がフォーカスを受け、種類の行・名前・説明を読み上げの対象にする。外部の要素を灰色だけでなく種類の行の `External` でも伝える
-  - 境界の破線の枠と配置先のノードの実線の枠は、種類をタイトルの「［{種類}］」でも伝える
-  - 関係の押せる帯は `aria-label="{元}から{先}への線"`（`BiRel` は「{元}と{先}の間の線」）を持つ
+  rules:
+    - 要素のノードは構成図のノードと同じく押せる要素がフォーカスを受け、種類の行・名前・説明を読み上げの対象にする。外部の要素を灰色だけでなく種類の行の `External` でも伝える
+    - 境界の破線の枠と配置先のノードの実線の枠は、種類をタイトルの「［{種類}］」でも伝える
+    - 関係の押せる帯は `aria-label="{元}から{先}への線"`（`BiRel` は「{元}と{先}の間の線」）を持つ
 refs:
-  - IF-472-35#constraints[map の C4 図]
+  - to: IF-472-35
+    item: constraints[map の C4 図]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の C4 図」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 test_file: tests/integration/lib/map-c4.story.test.ts
 tags:

@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder } from "../story.ts";
+import { createBrowserHolder, toRgb } from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -129,7 +129,7 @@ test("test_transparent_page_bg", async () => {
         const style = getComputedStyle(node);
         const transparent =
           style.backgroundColor === "transparent" ||
-          /rgba\([^)]*,\s*0\)$/.test(style.backgroundColor);
+          /(rgba\([^)]*,\s*0\)|\/\s*0\))$/.test(style.backgroundColor);
         if (!transparent || style.backgroundImage !== "none") {
           return {
             selector,
@@ -142,7 +142,7 @@ test("test_transparent_page_bg", async () => {
     }),
   );
   for (const paint of painted) {
-    expect(paint).toEqual({
+    expect({ ...paint, color: toRgb(paint.color) }).toEqual({
       selector: paint.selector,
       color: expect.stringMatching(/^rgb\(/),
       image: "none",

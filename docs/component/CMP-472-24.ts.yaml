@@ -36,16 +36,16 @@ states:
 lead: 埋め込んだ HTML の `data-hint` を持つ要素に付けるマーカー。ブロックの要素は右上の情報のアイコン、行内の要素は破線の下線で示し、図のツールチップと同じ外観で文を出す。
 args:
   - name: text
-    type: 文字列
+    type: string
     required: true
     description: '`data-hint` の文。文字として出す'
   - name: placement
-    type: 列挙
+    type: enum
     required: true
     choices: '`block`（右上のマーカー）・`inline`（要素そのものに下線）'
     description: 要素の種類から決定するマーカーの付け方（インターフェース定義『文書をHTML文字列にする』の制約「ヒント」）
   - name: open
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: ツールチップを開いているか
@@ -61,12 +61,16 @@ uses:
   - component: CMP-472-38#
     how: '`kind` を `hint` にして文を出す'
 accessibility:
-  - ブロックのマーカーは `<button type="button" aria-label="説明">` で、行内の要素は `tabindex="0"` を持ち、どちらも `aria-describedby` でツールチップを指す
-  - ブロックの要素のマーカーの外では開かず、ポインターの形状は変えない
-  - ホバーとフォーカスの両方で出し、Esc で消え、上に乗っても消えない（WCAG 1.4.13）。タッチの端末では持ち主のタップで開閉を切り替え、ツールチップと持ち主の外のタップで閉じる。印刷では出さない
+  rules:
+    - ブロックのマーカーは `<button type="button" aria-label="説明">` で、行内の要素は `tabindex="0"` を持ち、どちらも `aria-describedby` でツールチップを指す
+    - ブロックの要素のマーカーの外では開かず、ポインターの形状は変えない
+    - ホバーとフォーカスの両方で出し、Esc で消え、上に乗っても消えない（WCAG 1.4.13）。タッチの端末では持ち主のタップで開閉を切り替え、ツールチップと持ち主の外のタップで閉じる。印刷では出さない
 status: planned
 refs:
-  - IF-472-35#constraints[ヒントの操作]
+  - to: IF-472-35
+    item: constraints[ヒントの操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「ヒントの操作」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/hint.story.test.ts
 tags:
   - name: topic:ヒント

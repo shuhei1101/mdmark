@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder, pageOverflows } from "../story.ts";
+import { createBrowserHolder, pageOverflows, toRgb } from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -144,7 +144,7 @@ test("test_pie", async () => {
         .backgroundColor,
   );
   expect(gap.width).toBe("2px");
-  expect(gap.stroke).toBe(background);
+  expect(toRgb(gap.stroke)).toBe(toRgb(background));
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 

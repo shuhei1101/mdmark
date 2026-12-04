@@ -1,16 +1,22 @@
 id: SCR-472-1
 visibility: internal
 title: "VSCodeのコマンドと通知"
+screen_type: other
+leave_guard: none
 elements:
   - name: プレビューを横に開くボタン
     id: editor-title-open-preview
     kind: button
     position: Markdown のエディタのタイトル
     description: '`contributes.menus.editor/title` のボタン。アイコンは VS Code の `$(open-preview)`、ポインターを合わせるとコマンドの表示名を出す'
-    label: 'mdmark: プレビューを横に開く'
     visible_when: '`editorLangId == markdown`'
     action_ref: IF-472-22#
     status: planned
+    label_display: icon_only
+    icon: VS Code の `$(open-preview)`
+    accessible_name: 'mdmark: プレビューを横に開く'
+    tooltip: 'mdmark: プレビューを横に開く'
+    confirm: none
   - name: コマンドの表示名
     id: command-titles
     kind: label
@@ -19,7 +25,10 @@ elements:
     label: 'mdmark: {title}'
     visible_when: '`mdmark.refreshPreview` は mdmark のプレビューが開いているとき。他は `editorLangId == markdown` か mdmark のプレビューにフォーカスがあるとき（`mdmark.openConfig`・`mdmark.openSettings` は常時）'
     refs:
-      - IF-472-22#exceptions[なし（Markdown でない）]
+      - to: IF-472-22
+        item: exceptions[なし（Markdown でない）]
+        type: references
+        when: インターフェース定義『プレビューを開く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     reason: 「プレビューをリロード」は確認ログの決定。「プレビューを開く」「HTML に書き出す」「ブラウザで開く」「PDF に印刷」は単一ユースケースのシナリオの表記
     status: planned
   - name: 雛形を作るかの確認
@@ -31,6 +40,12 @@ elements:
     visible_when: '`mdmark.openConfig` を呼び、設定ファイルが無いとき'
     action_ref: IF-472-25#
     status: planned
+    close:
+      outside_click: false
+      escape: close
+    initial_focus: VS Code の既定（「作成」のボタン）
+    return_focus: VS Code の既定（コマンドを実行したときのエディタ）
+    modal: true
   - name: 雛形の中身
     id: config-template
     kind: label
@@ -64,13 +79,22 @@ elements:
       ```
     visible_when: 雛形を作ったとき
     refs:
-      - CFG-472-3#settings[features]
-      - CFG-472-3#settings[libraries]
-      - CFG-472-3#settings[colorTheme]
+      - to: CFG-472-3
+        item: settings[features]
+        type: references
+        when: '『設定: ライブラリ本体』を変えるときに、この要素と突き合わせる。'
+      - to: CFG-472-3
+        item: settings[libraries]
+        type: references
+        when: '『設定: ライブラリ本体』を変えるときに、この要素と突き合わせる。'
+      - to: CFG-472-3
+        item: settings[colorTheme]
+        type: references
+        when: '『設定: ライブラリ本体』を変えるときに、この要素と突き合わせる。'
     status: planned
   - name: 書き出した通知
     id: notify-exported
-    kind: notification
+    kind: toast
     position: VS Code の通知
     description: '`mdmark.exportHtml` が書き出せたときに `showInformationMessage` で出す。`mdmark.openInBrowser`・`mdmark.printToPdf` では出さない'
     label: '文: `HTML を書き出しました: {書き出したファイルのパス}`、ボタン: `ブラウザで開く`'
@@ -80,7 +104,7 @@ elements:
     status: planned
   - name: 書き出せない通知
     id: notify-export-failed
-    kind: notification
+    kind: toast
     position: VS Code の通知
     description: 書き出す先に書き込めないときに `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）。理由は OS が返却した誤りの文
     label: '`HTML を書き出せませんでした: {書き出す先のパス}（{理由}）。設定 mdmark.export.outputDir を書き込めるフォルダに修正してください。`'
@@ -88,7 +112,7 @@ elements:
     status: planned
   - name: バージョンを決められない通知
     id: notify-version-undecidable
-    kind: notification
+    kind: toast
     position: VS Code の通知
     description: 書き出すときに読み込むバージョンを決められないときに `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）
     label: '`HTML を書き出せませんでした。読み込む mdmark のバージョンを決められません。ネットワークにつながっているかを確認してから、もう一度実行してください。`'
@@ -99,15 +123,19 @@ elements:
     kind: button
     position: mdmark のプレビューのエディタのタイトル
     description: '`contributes.menus.editor/title` のボタン。アイコンは VS Code の `$(gear)`、ポインターを合わせるとコマンドの表示名を出し、スクリーンリーダー向けの名前もコマンドの表示名になる。キーボードで押せる（VS Code のエディタのタイトルのボタンのまま）'
-    label: 'mdmark: 設定を開く'
     visible_when: mdmark のプレビューのパネルがアクティブなとき（`activeWebviewPanelId`）
     action: VS Code の設定画面を mdmark の項目に絞って開く
     action_ref: IF-472-24#
     reason: 歯車の配置場所は確認ログ「プレビューの歯車のボタンの配置場所と押したときの動き」の決定
     status: planned
+    label_display: icon_only
+    icon: VS Code の `$(gear)`
+    accessible_name: 'mdmark: 設定を開く'
+    tooltip: 'mdmark: 設定を開く'
+    confirm: none
   - name: 配布物を取得できない通知
     id: notify-dist-unavailable
-    kind: notification
+    kind: toast
     position: VS Code の通知
     description: 書き出すときに、決めたバージョンの `dist/index.js` を取得できず、拡張機能の保存先にも無いときに `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）
     label: '`HTML を書き出せませんでした。mdmark {バージョン} の配布物を取得できません（{理由}）。ネットワークにつながっているかを確認してから、もう一度実行してください。`'
@@ -116,7 +144,7 @@ elements:
     status: planned
   - name: 描いた HTML から起動できないバージョンの通知
     id: notify-version-unsupported
-    kind: notification
+    kind: toast
     position: VS Code の通知
     description: 決めたバージョンの配布物が `renderForMount` を公開していないときに `showErrorMessage` で出す（`mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf`）
     label: '`HTML を書き出せませんでした。mdmark {バージョン} はこの書き出しに対応していません。設定 mdmark.version を latest か、より新しいバージョンに修正してください。`'
@@ -126,8 +154,12 @@ elements:
 screen: vscode/package.json
 lead: VS Code 拡張機能が VS Code の画面に追加する操作の場所（エディタのタイトルのボタン・コマンドパレットのコマンド）と、VS Code のダイアログ・通知に出す文言。外観は VS Code のままで、モックは作らない。
 refs:
-  - IF-472-15#
-  - IF-472-25#
+  - to: IF-472-15
+    type: references
+    when: インターフェース定義『HTMLに書き出す』の入出力を変えるときに、この画面の引数と挙動を突き合わせる。
+  - to: IF-472-25
+    type: references
+    when: インターフェース定義『設定ファイルを開く』の入出力を変えるときに、この画面の引数と挙動を突き合わせる。
 tags:
   - name: tool:vscode
     main: true

@@ -88,17 +88,17 @@ states:
 lead: 描いた文書の上で、追加・変更したブロックと削除したブロックを面の色と左の余白の + / − で示す。本文のブロック・リストの項目・表の行の HTML を受け、色を適用した HTML 文字列を返却する。
 args:
   - name: kind
-    type: 列挙
+    type: enum
     required: true
     choices: '`add`・`del`'
     description: '`add` は追加・変更したブロック、`del` は削除したブロック'
   - name: unit
-    type: 列挙
+    type: enum
     required: true
     choices: '`block`・`item`・`row`'
     description: '`block` は `html` を `div.mdmark-diff-block` で包む。`item` は `li`、`row` は `tr` の `html` のその要素に class `mdmark-diff-block` と `data-kind` を付ける'
   - name: html
-    type: 文字列
+    type: string
     required: true
     description: 色を適用するブロックの描いた HTML。`unit` が `item` なら 1 つの `li`、`row` なら 1 つの `tr`。`kind` が `del` のときは、中の要素の `data-source-line` と `id` を削除して返却する
 css_properties:
@@ -119,12 +119,16 @@ css_properties:
     default: 差分の行と同じ
     description: 削除したブロックの `−` の色
 accessibility:
-  - 色を適用したブロックは、先頭（表の行は 1 つ目のセルの先頭）にスクリーンリーダーにだけ出す `追加:`・`削除:`（class `mdmark-visually-hidden`）を持ち、色に頼らず伝える（WCAG 1.4.1）
-  - 左の余白の `+`・`−` は `aria-hidden` にする
-  - 番号付きリストの削除した項目は番号を使用せず、スクリーンリーダーの番号と画面の番号を変更後の文書と統一する
-  - 背景色と文字のコントラストはライト・ダークとも 4.5:1 以上、`+`・`−` と背景色は 3:1 以上
+  rules:
+    - 色を適用したブロックは、先頭（表の行は 1 つ目のセルの先頭）にスクリーンリーダーにだけ出す `追加:`・`削除:`（class `mdmark-visually-hidden`）を持ち、色に頼らず伝える（WCAG 1.4.1）
+    - 左の余白の `+`・`−` は `aria-hidden` にする
+    - 番号付きリストの削除した項目は番号を使用せず、スクリーンリーダーの番号と画面の番号を変更後の文書と統一する
+    - 背景色と文字のコントラストはライト・ダークとも 4.5:1 以上、`+`・`−` と背景色は 3:1 以上
 refs:
-  - IF-472-35#constraints[色を適用したブロックの要素]
+  - to: IF-472-35
+    item: constraints[色を適用したブロックの要素]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「色を適用したブロックの要素」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   補足: 外観は確認ログの決定（面の色と左の余白の + / −、リストと表は項目・行の単位）。モックは `docs/mock/components/diff-blocks/` の案 A。`+`・`−` はどの `unit` もブロックの上の余白（`--mdmark-diff-block-pad-block`）の位置、つまり中身の 1 行目の高さに配置し、リストの項目でもそこから下へずらさない（`.mdmark-diff-block` の規則で修正し、項目の包み方は変えない。モック `docs/mock/components/diff-side-by-side/` の「箇条書きの項目の記号の位置」）。対応テストファイルはテスト作成で `tests/integration/lib/diff-blocks.story.test.ts` を作った後に `test_file` へ記載する

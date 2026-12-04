@@ -1,18 +1,26 @@
 id: SCR-472-4
 visibility: internal
 title: 文書
+screen_type: detail
+leave_guard: none
 elements:
   - name: 描く先の要素
     id: mdmark-root
-    kind: container
+    kind: pane
     description: 利用側のページが `mount` に指定した要素。class `mdmark` を付け、背景色・内側の余白・角丸を適用する（枠と影は付けない）。配色は文書の page のマーカーの `scheme`・`opts.config.colorScheme`・祖先の class・`prefers-color-scheme` の順でライトかダークにし、印刷では明るい配色にする（文書を描く.ts の制約「明暗の当て方」「配色の切り替え」）。配色の値の組は page のマーカーの `theme` か `opts.config.colorTheme` で選んだテーマのものにする（同じ制約「選んだテーマ」）
     visible_when: 常時
     source: 文書を描く.request.el
     refs:
-      - IF-472-35#
+      - to: IF-472-35
+        type: references
+        when: インターフェース定義『文書を描く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
+    retained_state:
+      - what: 描く先の要素
+        store: none
+        reason: 中の要素が保持する
   - name: コードブロック
     id: code-block
-    kind: region
+    kind: pane
     position: 描く先の要素
     description: 'Markdown のコードブロック。
 
@@ -49,15 +57,24 @@ elements:
       - name: wrap
         value: '直前の `<!-- code: {…} -->` の `wrap` が `true` か、マーカーが無く `opts.config.code.wrap` が `true` か（描いた後は読者の折り返しのボタンで切り替わる）'
     refs:
-      - IF-472-35#constraints[色分けの対象]
+      - to: IF-472-35
+        item: constraints[色分けの対象]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「色分けの対象」を変えるときに、この要素の外観と挙動を突き合わせる。
+    retained_state:
+      - what: コードブロック
+        store: none
+        reason: 中の要素が保持する
   - name: 表
     id: table
     kind: table
     position: 描く先の要素
-    description: 'Markdown の表。表のマーカーで囲んだ表はその種類、囲まない表は既定の種類の表の部品にする。列ごとに中身の量から折り返すかと列の幅を決め（部品設計『表』の注記「列の幅」）、長文の列が折り返す表は本文の幅いっぱいに広げ、全ての列が折り返さずに収まる表は列の幅の合計で描く。全ての列の最小の幅の合計が本文の幅に収まらないときだけ、最小の幅で描いて表の中で横スクロールする。縦の高さの上限は持たず、表がスクロールする場所（インターフェース定義『文書を描く』の制約『見出し行と集計の行を留める』）に残っている間は見出し行をその上端（`--mdmark-sticky-top` だけ下）に、集計の行をその下端に留める。紙の幅が 40rem 以下の印刷では、行ごとの「列名: 値」の並びに追加する。スクリーンリーダー向けの名前（`aria-label`）は `表: {直前の見出しの文字}`（直前に見出しが無ければ `表`）。`table` の機能がオフのときは部品を使用せず今の表を描き、見出し行と集計の行はオンのときと同じく留める'
+    description: |-
+      Markdown の表。表のマーカーで囲んだ表はその種類、囲まない表は既定の種類の表の部品にする。列ごとに中身の量から折り返すかと列の幅を決め（部品設計『表』の注記「列の幅」）、長文の列が折り返す表は本文の幅いっぱいに広げ、全ての列が折り返さずに収まる表は列の幅の合計で描く。全ての列の最小の幅の合計が本文の幅に収まらないときだけ、最小の幅で描いて表の中で横スクロールする。縦の高さの上限は持たず、表がスクロールする場所（インターフェース定義『文書を描く』の制約『見出し行と集計の行を留める』）に残っている間は見出し行をその上端（`--mdmark-sticky-top` だけ下）に、集計の行をその下端に留める。紙の幅が 40rem 以下の印刷では、行ごとの「列名: 値」の並びに追加する。スクリーンリーダー向けの名前（`aria-label`）は `表: {直前の見出しの文字}`（直前に見出しが無ければ `表`）。`table` の機能がオフのときは部品を使用せず今の表を描き、見出し行と集計の行はオンのときと同じく留める
+
+      表の機能: 種類と `features` と列の設定で決定する。並べ替えは長文の列（`columns.{列名}.sort` の `true` の列を除く）と `columns.{列名}.sort` の `false` の列に付けない（表の種類と `features.sort` の記載によらない）。`data` は並べ替え（降順 → 昇順 → 元の並び）・ピン止め・`columns.{列名}.filter` で指定した列の絞り込み・列の幅の変更、既定の種類は並べ替え・ピン止め・列の幅の変更、`plain` は無し。件数（`count`）・列の表示（`columns`）・列の並べ替え（`reorder`）・集計の行（`total`）・表のコピー（`copy`）・行へのリンク（`rowlink`）はどの種類の既定にも入らず、`features.{機能}` か、その機能の列の設定（`hidden` は `columns`、`total` は `total`）を記載した表にだけ付く。既定の並びは記載した順
     visible_when: 文書に表があるとき
     tab_order: 0
-    sorting: 種類と `features` と列の設定で決定する。並べ替えは長文の列（`columns.{列名}.sort` の `true` の列を除く）と `columns.{列名}.sort` の `false` の列に付けない（表の種類と `features.sort` の記載によらない）。`data` は並べ替え（降順 → 昇順 → 元の並び）・ピン止め・`columns.{列名}.filter` で指定した列の絞り込み・列の幅の変更、既定の種類は並べ替え・ピン止め・列の幅の変更、`plain` は無し。件数（`count`）・列の表示（`columns`）・列の並べ替え（`reorder`）・集計の行（`total`）・表のコピー（`copy`）・行へのリンク（`rowlink`）はどの種類の既定にも入らず、`features.{機能}` か、その機能の列の設定（`hidden` は `columns`、`total` は `total`）を記載した表にだけ付く。既定の並びは記載した順
     component: CMP-472-61#
     args:
       - name: kind
@@ -122,6 +139,23 @@ elements:
     action_ref: IF-472-35#constraints[列の表示の通知]
     notes:
       エラーメッセージ: 'マーカーの誤りは表の前の記載の警告で通知する。`mark` はそのマーカーの文字。表に無い列名の `tree.key.column`: `{mark} の tree.key.column の列 {列名} が表にありません。表の列は {列の並び} です。階層にせずに描いています。` / 無い見出しの `tree.example.heading`: `{mark} の tree.example.heading の見出し {見出し} が文書に無いか、直下にタブがありません。見本を配置せずに描いています。`。文中のマーカー・列名・見出しは行内のコードにする'
+    table:
+      default_sort: Markdown に記載した行の順。並べ替えは列ごとに降順 → 昇順 → 元の並びの巡回
+      filter: '`columns.{列名}.filter` で指定した列を `select`・`text`・`date` で絞り込み、`count` の表は表のメニューの先頭に `{表示している行の数} / {全ての行の数} 件を表示` を出す'
+      column_visibility: true
+      sticky_header: true
+      selection: none
+      copy: 表のメニューの「表をコピー」で表示している行と列を `Markdown の表`・`TSV` で写す
+    retained_state:
+      - what: 並べ替え（並べた列と向き）と絞り込み（列ごとの選んだ値・キーワード・日付の範囲）
+        store: session_storage
+        key: mdmark-document-state:["{location.pathname}","{opts.documentKey}"]
+        save_on: 読者が変えたとき（`opts.documentKey` が空でない文字列のときだけ）
+        restore_on: 同じ `opts.documentKey` で `mount` したとき（再読み込みを含む）
+        reset_when: マーカーが記載したときと変わったとき・対応する要素が見つからないとき
+      - what: ピン止め・列の表示と並び順・列の幅
+        store: none
+        reason: 描くたびにマーカーのとおりにする（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」の対象外）
   - name: 表のセル
     id: table-cell
     kind: label
@@ -130,33 +164,45 @@ elements:
     visible_when: 常時
   - name: 折り畳み
     id: details
-    kind: details
+    kind: disclosure
     position: 描く先の要素
     description: 文書に記載した `details` と `summary`。開閉は文書に記載したとおり（`open` の有無）で始まる。印刷の機能がオンのとき、印刷の前に開き、印刷の後に開いたものだけをもう一度閉じる
     visible_when: 文書に `details` があるとき
-    initial_state: 活性
+    initial_state: enabled
     action: '`summary` を押すと開閉する（ブラウザの振る舞い）'
+    retained_state:
+      - what: 開閉
+        store: none
+        reason: 開閉は文書に記載したとおり（`open` の有無）で始める
   - name: フロントマターの表示
     id: frontmatter
-    kind: details
+    kind: disclosure
     position: 本文の先頭
     description: 文書の先頭の YAML のフロントマターを、見出し `フロントマター` の閉じた折りたたみに言語 `yaml` のコードブロックで出す（部品『フロントマター』）。印刷の機能がオンのとき、印刷の前に開き、印刷の後にもう一度閉じる
     visible_when: 文書の先頭にフロントマターがあり、機能 `frontmatter` がオンのとき（既定はオフで、オフのときはフロントマターを描かない）。描いた文書のブロックの色分けでは、オフでも前と後のフロントマターが違うときだけ、変更・削除したフロントマターを開いた状態で差分のブロックに包んで出す（オンのときは既にある表示を包む。docs/interface/IF-472-35.ts の制約「フロントマターの色分け」）
-    initial_state: 活性
+    initial_state: enabled
     action: '`summary` を押すと開閉する（ブラウザの振る舞い）'
+    retained_state:
+      - what: 開閉
+        store: none
+        reason: 描くたびに閉じた状態で始める（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」の対象外）
   - name: タスクのチェックボックス
     id: task-checkbox
-    kind: input
+    kind: checkbox
     position: 描く先の要素 > リストの項目
     description: '`- [ ]` と `- [x]` の項目の頭に配置するチェックボックス。表示だけで操作できない'
     type: 真偽値
-    io: 表示
+    io: output
     visible_when: 文書にタスクリストがあるとき
-    initial_state: 非活性
+    initial_state: disabled
     initial_value: '`[x]` なら `checked`'
+    retained_state:
+      - what: チェック
+        store: none
+        reason: Markdown の `[ ]`・`[x]` で決め、操作できない
   - name: 外部ライブラリのマーカーの場所
     id: embed
-    kind: region
+    kind: pane
     component: CMP-472-64#
     args:
       - name: name
@@ -166,6 +212,10 @@ elements:
     position: 描く先の要素
     description: 対応表にあるマーカーと、`registerExtension` で登録した拡張のマーカーの場所。読み込み中のブロックを配置し、読み込んだモジュールの `draw` がこの要素に描く
     visible_when: 文書に対応表にあるマーカーがあるとき
+    retained_state:
+      - what: 外部ライブラリのマーカーの場所
+        store: none
+        reason: 状態を持たない
   - name: 通知ブロック
     id: notice
     kind: label
@@ -179,7 +229,10 @@ elements:
     description: 外部ライブラリや拡張のモジュールを読み込めない、`draw` が例外を投げた、または拡張の `schema` の `validate` が失敗したマーカーの場所を置き換える
     visible_when: 外部ライブラリか拡張のモジュールを読み込めないときと、拡張の `validate` が失敗したとき
     refs:
-      - IF-472-35#exceptions[なし（通知ブロック）]
+      - to: IF-472-35
+        item: exceptions[なし（通知ブロック）]
+        type: references
+        when: インターフェース定義『文書を描く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
   - name: 見出しとセクション
     id: section
     kind: heading
@@ -197,8 +250,14 @@ elements:
     initial_value: '開いた状態。見出しの直後に `<!-- section: {"open": false} -->` があるセクションは閉じた状態'
     action: 開閉のボタンでセクションを開閉する。Shift を押しながら押す（Shift+Enter・Shift+Space を含む）と、そのセクションと中の入れ子のセクションを全て同じ状態にする。URL の `#ID` が閉じたセクションの中を指すときはそのセクションを開き、見出しを指すときは見出し自身の閉じたセクションも開く
     refs:
-      - IF-472-35#constraints[セクションと行の詳細の開閉]
-      - IF-472-35#constraints[入れ子をまとめて開閉]
+      - to: IF-472-35
+        item: constraints[セクションと行の詳細の開閉]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「セクションと行の詳細の開閉」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[入れ子をまとめて開閉]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「入れ子をまとめて開閉」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 目次
     id: toc
@@ -214,7 +273,7 @@ elements:
     status: planned
   - name: 注意書き
     id: callout
-    kind: region
+    kind: disclosure
     component: CMP-472-52#
     args:
       - name: kind
@@ -229,6 +288,10 @@ elements:
     visible_when: 文書に注意書きの引用があり、`callout` がオンのとき
     initial_value: 閉じた注意書きは閉じた状態
     status: planned
+    retained_state:
+      - what: 開閉
+        store: none
+        reason: 折りたたみの注意書きの開閉は保持しない（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」の対象外）
   - name: タブ
     id: tabs
     kind: tabs
@@ -253,9 +316,34 @@ elements:
     initial_value: 1 つ目のタブを選んだ状態。`group` を持ち、localStorage にその組で残したタブ名のタブがあればそのタブを選んだ状態。URL の `#ID` がタブの中の要素を指すときは、localStorage より優先してその要素を含むタブを選んだ状態。`closed` の範囲は見出しだけを出した閉じた状態
     action: タブを押すか矢印キーで中身を切り替える。`group` を持つときは、ページの同じ `group` で同じタブ名を持つタブも切り替え、選んだタブ名を残す。URL の `#ID`（`hashchange` を含む）が選ばれていないタブの中の要素を指すときは、そのタブを選んでから要素へ移る（選んだタブ名は残さず、同じ `group` のほかのタブも切り替えない）。タブ名の並びが並びの幅に入りきらないときは、並びを横にスクロールして残りのタブを表示する（スクロールバーは出さず、残りのタブがある側の並びの端に、押すと並びを動かすボタン（‹・›）を出す）。どの選び方でも、選んだタブが並びの見える範囲の外にあれば並びを横にスクロールして入れる（配置の無い時点で選んだタブは、取り付けた・開いたときに入れる）。`wrap` が `true` のタブは、並びを折り返して全てのタブを並べ、端のボタンを出さず、並びを動かさない
     refs:
-      - IF-472-35#constraints[タブの操作]
-      - IF-472-35#constraints[URL の ID でタブの中へ移る]
+      - to: IF-472-35
+        item: constraints[タブの操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「タブの操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[URL の ID でタブの中へ移る]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「URL の ID でタブの中へ移る」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    tabs:
+      items:
+        - label: '{見出しの文字}'
+          value: '{見出しの文字}'
+      mode: in_screen
+      activation: automatic
+    retained_state:
+      - what: 組（`group`）の選んだタブ名
+        store: local_storage
+        key: mdmark-tabs:{組の名前}
+        save_on: 組を持つタブ群でタブを選んだとき
+        restore_on: 同じ組を持つタブ群を描いたとき（ほかのページ・再読み込みを含む）
+        precedence: URL の `#ID` がタブの中の要素を指すときは、localStorage より優先してその要素を含むタブを選ぶ
+      - what: '`group` の無いタブの選んだタブ名'
+        store: session_storage
+        key: mdmark-document-state:["{location.pathname}","{opts.documentKey}"]
+        save_on: 読者が変えたとき（`opts.documentKey` が空でない文字列のときだけ）
+        restore_on: 同じ `opts.documentKey` で `mount` したとき（再読み込みを含む）
+        reset_when: マーカーが記載したときと変わったとき・対応する要素が見つからないとき
   - name: ステップ
     id: steps
     kind: list
@@ -272,6 +360,13 @@ elements:
     visible_when: 文書にステップの範囲があり、`steps` がオンのとき
     initial_value: '`collapse.open` が `false` の範囲は見出しだけを出した閉じた状態、それ以外は全ての手順を出した状態'
     status: planned
+    retained_state:
+      - what: '`collapse` で折りたたみに入れたステップの開閉'
+        store: session_storage
+        key: mdmark-document-state:["{location.pathname}","{opts.documentKey}"]
+        save_on: 読者が変えたとき（`opts.documentKey` が空でない文字列のときだけ）
+        restore_on: 同じ `opts.documentKey` で `mount` したとき（再読み込みを含む）
+        reset_when: マーカーが記載したときと変わったとき・対応する要素が見つからないとき
   - name: ファイルツリー
     id: file-tree
     kind: tree
@@ -295,8 +390,18 @@ elements:
     initial_value: '`depth` の階層まで開いた状態（指定が無ければ全てのフォルダを開く）。コピーボタンは `コピー`'
     action: フォルダの名前かアイコンを押すか Enter・Space で開閉し、Shift を押しながらなら入れ子のフォルダも同じ状態にする。ページ内検索が閉じたフォルダの中に該当するとそのフォルダを開く。コピーボタンで `source` をクリップボードへ書き込み、書き込めないときはツリーの下に手動でコピーするパネルを出す。印刷の前に閉じたフォルダを開き、後にもう一度閉じる
     refs:
-      - IF-472-35#constraints[ファイルツリーの開閉とコピー]
+      - to: IF-472-35
+        item: constraints[ファイルツリーの開閉とコピー]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「ファイルツリーの開閉とコピー」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: フォルダの開閉
+        store: session_storage
+        key: mdmark-document-state:["{location.pathname}","{opts.documentKey}"]
+        save_on: 読者が変えたとき（`opts.documentKey` が空でない文字列のときだけ）
+        restore_on: 同じ `opts.documentKey` で `mount` したとき（再読み込みを含む）
+        reset_when: マーカーが記載したときと変わったとき・対応する要素が見つからないとき
   - name: バッジ
     id: badge
     kind: label
@@ -312,7 +417,7 @@ elements:
     status: planned
   - name: 行の詳細
     id: row-detail
-    kind: row
+    kind: disclosure
     component: CMP-472-60#
     args:
       - name: row
@@ -330,9 +435,13 @@ elements:
     initial_value: 閉じた状態
     action: 行の開閉のボタンで開閉する
     status: planned
+    retained_state:
+      - what: 開閉
+        store: none
+        reason: 行の詳細の開閉は保持しない（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」の対象外）
   - name: 図表の番号
     id: figure
-    kind: figure
+    kind: label
     component: CMP-472-40#
     args:
       - name: kind
@@ -367,8 +476,14 @@ elements:
     description: 記法のマーカーや拡張の引数に読み込めない指定がある箇所の前に配置し、読み込めた指定で描いた本文はそのまま出す
     visible_when: 作成者の誤りがあるとき
     refs:
-      - IF-472-34#constraints[作成者の誤り]
-      - IF-472-35#exceptions[なし（mermaid の記法を解釈できない）]
+      - to: IF-472-34
+        item: constraints[作成者の誤り]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「作成者の誤り」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: exceptions[なし（mermaid の記法を解釈できない）]
+        type: references
+        when: インターフェース定義『文書を描く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     status: planned
     notes:
       エラーメッセージ: '`mark` はそのマーカーの文字。
@@ -408,9 +523,18 @@ elements:
     visible_when: 用語・文書の別名・エイリアス・用語のやめた言い方が本文に出て、`glossary`（文書の別名は `backlinks`）がオンのとき。用語は用語の `id`、文書の別名は文書の `id`、エイリアスはエイリアスの `id`、やめた言い方は言い方ごとに、セクションで最初に出たところだけ。コード・リンク・見出し・用語集の表の中には配置しない
     action: ポインターを乗せるかフォーカスすると開き、ツールチップの上へ移っても開いたまま。Esc で閉じてフォーカスを単語に戻す。タッチの端末では単語のタップで開閉を切り替え、ツールチップと単語の外のタップで閉じる（中のリンクとボタンのタップでは閉じない）。関連文書・エイリアスの URL のリンク・コマンドのコピーのボタンのあるときは Tab で中のリンクとボタンへ移る。単語の上に開き、上に収まらなければ下に開く（設定の `tooltips.placement` が `bottom` のときは下に開き、下に収まらなければ上に開く）
     refs:
-      - IF-472-35#constraints[用語と文書の別名の下線]
-      - IF-472-35#constraints[やめた言い方のマーカー]
-      - IF-472-35#constraints[エイリアスのツールチップ]
+      - to: IF-472-35
+        item: constraints[用語と文書の別名の下線]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「用語と文書の別名の下線」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[やめた言い方のマーカー]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「やめた言い方のマーカー」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[エイリアスのツールチップ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「エイリアスのツールチップ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 用語集の表
     id: glossary-table
@@ -419,13 +543,33 @@ elements:
     description: '`<!-- glossary: {"term": {"column": "列名"}, "meaning": {"column": "列名"}, "aliases": {"column": "列名"}} -->` 〜 `<!-- /glossary -->` で囲んだ表と、`<!-- glossary: {"alias_row": "行の id"} -->` のマーカーの場所にその行の `term` のエイリアスから描く表（列は `用語`・`別名`・`使用しない言い方`・`意味`・`詳細`。`詳細` は詳細のページへのリンクを「・」で並べる）。どちらも表の機能を持つ普通の表として描き、中の単語には下線を付けない'
     visible_when: 文書に用語集の表のマーカーがあるとき（`glossary` がオフのときも表は描く）。`alias_row` のマーカーは、指した行の `term` のエイリアスが 1 件以上あるときだけ描き、無ければ記載の警告を出す
     refs:
-      - CMP-472-62#states[GlossaryColumn]
-      - CMP-472-62#states[GlossaryAliasRowMissing]
-      - IF-472-34#constraints[エイリアスの行から描く用語集の表]
-      - CMP-472-62#states[GlossaryAliasRowMixed]
+      - to: CMP-472-62
+        item: states[GlossaryColumn]
+        type: references
+        when: 部品『記載の警告』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
+      - to: CMP-472-62
+        item: states[GlossaryAliasRowMissing]
+        type: references
+        when: 部品『記載の警告』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
+      - to: IF-472-34
+        item: constraints[エイリアスの行から描く用語集の表]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「エイリアスの行から描く用語集の表」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: CMP-472-62
+        item: states[GlossaryAliasRowMixed]
+        type: references
+        when: 部品『記載の警告』の引数とスロットを変えるときに、この要素から指定する値を突き合わせる。
     status: planned
     notes:
       エラーメッセージ: 'マーカーの誤りは表の前の記載の警告で通知する。`mark` はそのマーカーの文字。表に無い列名: `{mark} の {引数}= の列 {列名} が表にありません。表の列は {列の並び} です。列名を修正してください。この表からは用語を入れずに描いています。` / 必須の指定が無い: `{mark} に {引数}= がありません。{用語の列か意味の列}を {引数}=列名 で指してください。この表からは用語を入れずに描いています。` / 指した行の用語が無い: `{mark} の alias_row の行 {行の id} から作った用語がありません。設定の aliases に alias_type が term の行 {行の id} を記載するか、alias_row を行の id に修正してください。用語集の表を描いていません。` / alias_row と列の指定を一緒に記載した: `{mark} は alias_row と {一緒に記載したキーの並び} を一緒に記載しています。alias_row を使用するときは {一緒に記載したキーの並び} を削除してください。alias_row の行の用語で表を描いています。`。文中のマーカー・列名・キー・行の id は行内のコードにする'
+    table:
+      default_sort: 記載した行の順
+      sticky_header: true
+      selection: none
+    retained_state:
+      - what: 並べ替えと絞り込み
+        store: none
+        reason: 表の機能の保持は要素「表」と同じ
   - name: 関連文書の一覧
     id: backlinks
     kind: nav
@@ -441,11 +585,14 @@ elements:
     visible_when: '`opts.docId` を指定し、参照している文書が 1 つ以上あり、`backlinks` がオンのとき'
     action: タイトルを押すとその文書へのリンクを開く。印刷ではリンクの後ろに相対パスを併記する
     refs:
-      - IF-472-35#constraints[関連文書と被参照の一覧]
+      - to: IF-472-35
+        item: constraints[関連文書と被参照の一覧]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「関連文書と被参照の一覧」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 図
     id: diagram
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -470,10 +617,22 @@ elements:
     visible_when: '`diagrams` がオンで、図の部品のマーカーの範囲か、埋め込んだ HTML の中の図の部品の custom element に読み込める定義があるとき'
     action: 右上に重ねたパネルの開閉のボタンで縮小・拡大・全画面のボタンを出し、そのボタン・キー・ピンチで拡大・縮小し（開いたときの倍率の 0.25 倍〜5 倍）、倍率のボタンと `0` で開いたときの倍率と位置に戻す、マウスのドラッグ・矢印キー・指のスクロールで動かす、全画面のボタンで全画面のモーダルを開く。表示する枠の下端のリサイズハンドルのドラッグと `↑`・`↓` で表示する枠の高さを変え、ダブルクリックで倍率を変えずに図の全体が収まる高さにする。タッチでは、開いたときの倍率以下の図の上の縦の指の移動は文書のスクロールにし、拡大した図は指 1 本で縦にも横にも動かす
     refs:
-      - IF-472-34#constraints[図の部品]
-      - IF-472-35#constraints[図の拡大・縮小]
-      - IF-472-35#constraints[図の高さのリサイズハンドル]
-      - IF-472-35#constraints[図の移動]
+      - to: IF-472-34
+        item: constraints[図の部品]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「図の部品」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[図の拡大・縮小]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「図の拡大・縮小」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[図の高さのリサイズハンドル]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「図の高さのリサイズハンドル」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[図の移動]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「図の移動」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 図の全画面
     id: diagram-dialog
@@ -499,11 +658,20 @@ elements:
     visible_when: 図の全画面のボタンを押してから閉じるまで
     action: 閉じるボタンか Esc で閉じ、フォーカスを全画面のボタンへ戻す。ツールチップを開いている間の Esc はツールチップだけを閉じる
     refs:
-      - IF-472-35#constraints[図の全画面]
+      - to: IF-472-35
+        item: constraints[図の全画面]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「図の全画面」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    close:
+      outside_click: false
+      escape: close
+    initial_focus: '`showModal` の既定（ダイアログの中で最初にフォーカスできる閉じるボタン）'
+    return_focus: 図の全画面のボタン
+    modal: true
   - name: mermaid の図
     id: mermaid-diagram
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -527,14 +695,26 @@ elements:
       mermaid の `click`・`link` の行で許可する URL を持つノードを動かさずに押すか、フォーカスして Enter で、リンク先を同じタブで開く（押したまま動かして図を動かしたときは開かない）。
       ノード・ラベル・メッセージの文字はドラッグで選んでコピーでき、文字の無い所のドラッグは図を動かす
     refs:
-      - IF-472-35#constraints[mermaid の描き方]
-      - IF-472-35#constraints[mermaid のテーマ]
-      - IF-472-35#constraints[mermaid のノードのリンク]
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+      - to: IF-472-35
+        item: constraints[mermaid の描き方]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「mermaid の描き方」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[mermaid のテーマ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「mermaid のテーマ」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[mermaid のノードのリンク]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「mermaid のノードのリンク」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図の設定の行と見た目を指定する行]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図の設定の行と見た目を指定する行」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map の構成図
     id: map-flow
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -566,17 +746,38 @@ elements:
       `hints` がオフのときはマーカーとツールチップを出さない（シーケンス図・ER 図・状態遷移図の説明も同じ）。
       Mermaid の `click` の行でリンク先を持つノードを動かさずに押すか、フォーカスして Enter で、リンク先を同じタブで開く（ノードを動かしたときと説明のマーカーを押したときは開かない）
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map の強調]
-      - IF-472-35#constraints[map の状態の保存]
-      - IF-472-35#constraints[map の操作の分け方]
-      - IF-472-35#constraints[map のノードのリンク]
-      - IF-472-35#constraints[map のグループの説明]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の強調]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の強調」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の操作の分け方]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の操作の分け方」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map のノードのリンク]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map のノードのリンク」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map のグループの説明]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map のグループの説明」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map のシーケンス図
     id: map-sequence
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -599,14 +800,26 @@ elements:
     visible_when: '`map` がオンで、map の範囲に `sequenceDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、ブロックのタブの山形で開閉し、タブの名前で中だけを描く。参加者を押して選び、ドラッグか Alt + 左右の矢印キーで並べ替える。参加者の行は、表示する枠の中を縦に動かしたときは表示する枠の上端に、文書をスクロールして表示する枠の上端が画面の外へ出たときは画面の上端に留まる
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map の状態の保存]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
-      - IF-472-35#constraints[シーケンス図の参加者の行を留める]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[シーケンス図の参加者の行を留める]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「シーケンス図の参加者の行を留める」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map の ER 図
     id: map-er
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -629,14 +842,26 @@ elements:
     visible_when: '`map` がオンで、map の範囲に `erDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、テーブルの開閉のボタンで列を開閉する。2 つのテーブルを押すと経路を残し、行が増える旨のマーカーにフォーカスすると説明を出す
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map の ER 図]
-      - IF-472-35#constraints[map の状態の保存]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の ER 図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の ER 図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map の状態遷移図
     id: map-state
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -659,14 +884,26 @@ elements:
     visible_when: '`map` がオンで、map の範囲に `stateDiagram-v2` か `stateDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、状態を押して入る遷移と出る遷移を残す
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map の状態遷移図]
-      - IF-472-35#constraints[map の状態の保存]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態遷移図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態遷移図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map のクラス図
     id: map-class
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -689,14 +926,26 @@ elements:
     visible_when: '`map` がオンで、map の範囲に `classDiagram` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、クラスの開閉のボタンでメンバーを開閉する。2 つのクラスを押すと経路を残し、メンバーの説明のボタンにフォーカスすると説明を出す
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map のクラス図]
-      - IF-472-35#constraints[map の状態の保存]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map のクラス図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map のクラス図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map のアーキテクチャ図
     id: map-architecture
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -719,14 +968,26 @@ elements:
     visible_when: '`map` がオンで、map の範囲に `architecture-beta` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map のアーキテクチャ図]
-      - IF-472-35#constraints[map の状態の保存]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map のアーキテクチャ図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map のアーキテクチャ図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map の C4 図
     id: map-c4
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -749,14 +1010,26 @@ elements:
     visible_when: '`map` がオンで、map の範囲に `C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` の mermaid のブロックがあるか、map の範囲の外にその種類の言語 `mermaid` のコードブロックがあり、front matter の `config`・`%%{` の設定の行を持たず、map の図から mermaid の図に戻さないとき'
     action: 要素「map の構成図」と同じ
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map の C4 図]
-      - IF-472-35#constraints[map の状態の保存]
-      - IF-472-35#constraints[範囲の外の map の図に付く操作]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の C4 図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の C4 図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[範囲の外の map の図に付く操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map の案内の帯
     id: map-band
-    kind: toolbar
+    kind: pane
     component: CMP-472-50#
     args:
       - name: mode
@@ -782,10 +1055,23 @@ elements:
     visible_when: 構成図・ER 図・クラス図・アーキテクチャ図・`C4Dynamic` 以外の C4 図・マインドマップ・ブロック図は補足に `walkthroughs` があるとき、シーケンス図・状態遷移図・`C4Dynamic`・ガントチャート・タイムライン・Git グラフ・ジャーニーは常時
     action: 区切り・左右の矢印のボタン・← → で手順を選んで停止するまで繰り返し（矢印は端で反対の端へ回る）、倍率を変えずに、強調するノードが見える位置へ図の枠の中をなめらかに移す（100 % で強調するノードが見えていれば移さない）。帯のバーと矢印のボタンの外・図の枠の空いた場所・Esc で停止して強調を解く。シーケンス図の再生は、補足の `plays_over` で指した構成図の上でも強調する。片方の図で案内か再生を始めると、もう片方の強調を解く
     refs:
-      - IF-472-35#constraints[map の強調]
-      - IF-472-35#constraints[map の案内と再生の帯]
-      - IF-472-35#constraints[map の手順へのなめらかな移動]
+      - to: IF-472-35
+        item: constraints[map の強調]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の強調」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の案内と再生の帯]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の案内と再生の帯」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の手順へのなめらかな移動]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の手順へのなめらかな移動」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 選んだ手順
+        store: none
+        reason: 停止すると強調を解き、選んだ手順は保持しない
   - name: mermaid の読み込み中のブロック
     id: mermaid-loading
     kind: label
@@ -797,7 +1083,10 @@ elements:
     description: mermaid を読み込んで描き終えるまで、隠した mermaid のコードブロックの場所に配置し、図の高さを取っておく
     visible_when: '`mermaid` がオンで、mermaid のコードブロックがあり、図に置き換える前'
     refs:
-      - IF-472-35#constraints[mermaid の読み込み]
+      - to: IF-472-35
+        item: constraints[mermaid の読み込み]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「mermaid の読み込み」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: mermaid の通知ブロック
     id: mermaid-notice
@@ -812,7 +1101,10 @@ elements:
     description: mermaid を読み込めないとき、mermaid のコードブロックごとに読み込み中のブロックと替える。コードブロックは出して残す
     visible_when: '`mermaid` がオンで、`mermaid.url` のモジュールを読み込めないか、`render` を持たないとき'
     refs:
-      - IF-472-35#exceptions[なし（mermaid を読み込めない）]
+      - to: IF-472-35
+        item: exceptions[なし（mermaid を読み込めない）]
+        type: references
+        when: インターフェース定義『文書を描く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     status: planned
   - name: 図のツールチップ
     id: diagram-tip
@@ -830,11 +1122,14 @@ elements:
     visible_when: 'グラフの項目に `hints` によらず付く'
     action: グラフの項目にポインターを乗せるかフォーカスすると開き、上に乗っても閉じず、Esc で閉じる。タッチの端末では持ち主のタップで開閉を切り替え、ツールチップと持ち主の外のタップで閉じる。持ち主の下に開き、下に収まらなければ上に開く（`tooltips.diagramPlacement` に従う）。グラフの項目の上で押しても、動いた距離が小さいうちは図を動かさず開いたままにする
     refs:
-      - IF-472-35#constraints[図のツールチップ]
+      - to: IF-472-35
+        item: constraints[図のツールチップ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「図のツールチップ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 操作できる部品
     id: param
-    kind: group
+    kind: pane
     component: CMP-472-47#
     args:
       - name: definition
@@ -847,11 +1142,18 @@ elements:
     initial_value: 定義の `knob.value`
     action: スライダーでグラフを再描画し、写すボタンで今の値を JSON にしてクリップボードへ写す
     refs:
-      - IF-472-35#constraints[操作できる部品の操作]
+      - to: IF-472-35
+        item: constraints[操作できる部品の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「操作できる部品の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 操作できる部品
+        store: none
+        reason: 値は描くたびに定義の `knob.value` に戻す
   - name: 埋め込んだ HTML
     id: embedded-html
-    kind: region
+    kind: pane
     component: CMP-472-41#
     args:
       - name: html
@@ -870,6 +1172,10 @@ elements:
     status: planned
     notes:
       エラーメッセージ: '範囲の誤りは範囲の前の記載の警告で通知する。`ts` と `js` を両方置いた: `<!-- html --> の範囲に ts と js のコードブロックが両方あります。どちらか 1 つにしてください。スクリプトを動かさずに描いています。` / 既定のエクスポートが関数でない: `範囲の {ts|js} の既定のエクスポートが関数ではありません。export default で、範囲の根の要素を受け取る関数を記載してください。` / 例外を投げた: `範囲の {ts|js} が例外を投げたため、動きを付けずに描いています。内容はブラウザのコンソールに出しています。` / 構文エラー: `範囲の {ts|js} をスクリプトとして読み込めません（構文エラー）。内容はブラウザのコンソールに出しています。`。文中のマーカー・言語名は行内のコードにする'
+    retained_state:
+      - what: 埋め込んだ HTML
+        store: none
+        reason: 状態を持たない
   - name: ヒント
     id: hint
     kind: tooltip
@@ -898,22 +1204,36 @@ elements:
     description: 本文の直下の最初の `h1`（文書のタイトル）の後ろ、`h1` が無ければ本文の先頭に、右に詰めて配置する。タイトルがセクションのときはタイトルとそのセクションの中身の間に配置し、H1 のセクションを閉じても隠れない
     label: 変更表示
     visible_when: '`opts.diffSource` を指定し、`opts.diffMode` が `blocks` でなく、`opts.diffControls` が `false` でないとき'
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 閉じた状態（`aria-expanded="false"`）。`opts.diffMode` が `open` のときは開いた状態（`aria-expanded="true"`）。`side-by-side` のときは `button` と同じく閉じた状態
     action: 押すと、タイトルを残して本文と右側の目次を隠し、差分の場所を開く。差分を開いている間はセクションの開閉で本文を出さない。もう一度押すと差分を片付け、本文（セクションは今の開閉の状態）と右側の目次に戻す
     refs:
-      - IF-472-35#constraints[差分を開く UI]
+      - to: IF-472-35
+        item: constraints[差分を開く UI]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「差分を開く UI」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `file-diff`
+    toggle_state: expanded
+    confirm: none
   - name: 差分の場所
     id: diff-panel
-    kind: region
+    kind: pane
     position: 描く先の要素 > 本文の列 > タイトルの後ろ（右側の目次を配置しないときは描く先の要素 > タイトルの後ろ）
     description: 差分を開いている間、隠した本文と右側の目次の代わりに出す場所。差分を開くボタンの直後（`opts.diffControls` が `false` のときはタイトルの後ろ）に配置する。リビジョンの選択・差分の行・左右に並べる差分・差分の状態の文・差分の通知ブロックを入れる
     visible_when: 差分を開いている間（`opts.diffControls` が `false` のときは描いた時点から）
     initial_value: '`hidden`'
     refs:
-      - IF-472-35#constraints[差分を開く UI]
+      - to: IF-472-35
+        item: constraints[差分を開く UI]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「差分を開く UI」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 差分の場所
+        store: none
+        reason: 開閉は描くたびに `opts.diffMode` で決める
   - name: リビジョンの選択
     id: revision-picker
     kind: select
@@ -927,7 +1247,7 @@ elements:
         value: 既定は 1 番目のリビジョンの `id`
     position: 描く先の要素 > 差分の場所
     description: 比べる前と後のリビジョンを選ぶ 2 つの欄と、削除した行と追加した行の数。幅が狭いときは 2 つの欄を縦に並べる
-    io: 入力
+    io: input
     visible_when: リビジョンが 2 つ以上あり、`opts.diffControls` が `false` でないとき
     initial_value: 前に 2 番目、後に 1 番目のリビジョン
     options: 取り出し元が返却した順（新しい順）。前の欄では最新のリビジョン、後の欄では前に選んだもの以前のリビジョンを選べない
@@ -935,11 +1255,18 @@ elements:
     source: 文書を描く.request.opts.diffSource
     action: もう一度選ぶと、選んだ 2 つの本文を取り出して差分を再描画する
     refs:
-      - IF-472-35#constraints[比べる 2 つのリビジョン]
+      - to: IF-472-35
+        item: constraints[比べる 2 つのリビジョン]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「比べる 2 つのリビジョン」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 選んだリビジョン
+        store: none
+        reason: 描くたびに前に 2 番目、後に 1 番目のリビジョンへ戻す
   - name: 差分の行
     id: diff-lines
-    kind: region
+    kind: pane
     component: CMP-472-45#
     args:
       - name: blocks
@@ -949,14 +1276,21 @@ elements:
         value: 埋め込んだ HTML の差分
     position: 描く先の要素 > 差分の場所
     description: 前と後の Markdown のソースを比べた行。削除した行を赤と `-`、追加した行を緑と `+`、対の行で変わった単語を濃い色で出す
-    io: 表示
+    io: output
     visible_when: '選んだ 2 つの本文を取り出せ、変更があり、`opts.diffMode` が `side-by-side` でないとき'
     refs:
-      - IF-472-35#constraints[差分の行]
+      - to: IF-472-35
+        item: constraints[差分の行]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「差分の行」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 差分の行
+        store: none
+        reason: 選んだリビジョンから描く
   - name: 左右に並べる差分
     id: diff-side-by-side
-    kind: region
+    kind: pane
     component: CMP-472-67#
     args:
       - name: before.label
@@ -967,14 +1301,21 @@ elements:
         value: 選んだ 2 つの `DiffSource.content` の戻り値を描き、制約「描いた文書のブロックの色分け」と同じ比べ方で対応づけたブロックの組
     position: 描く先の要素 > 差分の場所
     description: 前のリビジョンを左、後のリビジョンを右に描いた本文を並べ、変えていないブロックと変更したブロックの対を同じ高さで向かい合わせる。描く先の要素の幅が 48rem 未満のときは、変えたブロックだけ前の下に後を縦に並べる
-    io: 表示
+    io: output
     visible_when: '選んだ 2 つの本文を取り出せ、変更があり、`opts.diffMode` が `side-by-side` のとき'
     refs:
-      - IF-472-35#constraints[左右に並べる差分]
+      - to: IF-472-35
+        item: constraints[左右に並べる差分]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「左右に並べる差分」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 左右に並べる差分
+        store: none
+        reason: 選んだリビジョンから描く
   - name: 埋め込んだ HTML の差分
     id: diff-html
-    kind: region
+    kind: pane
     component: CMP-472-42#
     args:
       - name: changed
@@ -987,8 +1328,14 @@ elements:
     initial_value: ソース
     action: 「プレビュー」で前と後の描いた結果を並べ、「ソース」で行の色分けに戻す
     refs:
-      - IF-472-35#constraints[埋め込んだ HTML の差分]
+      - to: IF-472-35
+        item: constraints[埋め込んだ HTML の差分]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「埋め込んだ HTML の差分」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: ソース・プレビューの切り替え
+        store: memory
   - name: 差分の状態の文
     id: diff-message
     kind: label
@@ -1000,7 +1347,10 @@ elements:
     description: 差分の行の代わりに出す短い文
     visible_when: 待ちが 1 秒を過ぎたとき・リビジョンが 1 つのとき・選んだ 2 つの本文が同じとき
     refs:
-      - IF-472-35#constraints[差分の待ち]
+      - to: IF-472-35
+        item: constraints[差分の待ち]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「差分の待ち」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 差分の通知ブロック
     id: diff-notice
@@ -1015,11 +1365,14 @@ elements:
     description: 取り出し元が一覧か本文を返却できないときに出す。一覧のときは差分の場所の全体、本文のときはリビジョンの選択を残して差分の行の場所に配置する
     visible_when: 取り出し元の `revisions`・`content` が reject するか、構造に合わない値を返却したとき
     refs:
-      - IF-472-35#constraints[差分の通知ブロック]
+      - to: IF-472-35
+        item: constraints[差分の通知ブロック]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「差分の通知ブロック」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: ミニマップ
     id: diff-minimap
-    kind: region
+    kind: pane
     component: CMP-472-30#
     args:
       - name: marks
@@ -1031,12 +1384,19 @@ elements:
     visible_when: 差分の行を出している間
     action: 帯を押すとその位置へ、押したまま上下に動かすとそれに合わせて差分をスクロールする
     refs:
-      - IF-472-35#constraints[ミニマップ]
+      - to: IF-472-35
+        item: constraints[ミニマップ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「ミニマップ」を変えるときに、この要素の外観と挙動を突き合わせる。
     reason: スクロールバーと一体に見せる（確認ログのモックへの合意）
     status: planned
+    retained_state:
+      - what: ミニマップ
+        store: none
+        reason: スクロールの位置と差分の行から描く
   - name: ビュー
     id: view
-    kind: group
+    kind: pane
     component: CMP-472-25#
     args:
       - name: columns
@@ -1046,16 +1406,26 @@ elements:
       - name: id
         value: 描くごとに文書の中で一意な値
     position: 描く先の要素
-    description: '`<!-- view: {…} -->` 〜 `<!-- /view -->` の範囲。`board` があれば頭に「ボード」「表」の切り替えを配置し、ボードは `board.group.column` の列の値ごとの列に項目を並べ、表形式は記法の表と同じ並べ替え（長文の列と `columns.{列名}.sort` が `false` の列には付けない）と `columns.{列名}.filter` の列の絞り込みを付ける。利用側が `mountView` に指定した要素にも同じ要素を描く。ビューの上に検索欄と件数は配置しない'
+    description: |-
+      `<!-- view: {…} -->` 〜 `<!-- /view -->` の範囲。`board` があれば頭に「ボード」「表」の切り替えを配置し、ボードは `board.group.column` の列の値ごとの列に項目を並べ、表形式は記法の表と同じ並べ替え（長文の列と `columns.{列名}.sort` が `false` の列には付けない）と `columns.{列名}.filter` の列の絞り込みを付ける。利用側が `mountView` に指定した要素にも同じ要素を描く。ビューの上に検索欄と件数は配置しない
+
+      表形式の並べ替えと絞り込み: 表形式だけ。長文の列（`columns.{列名}.sort` が `true` の列を除く）と `columns.{列名}.sort` が `false` の列を除く列の並べ替え（降順 → 昇順 → 元の並び）と、`columns.{列名}.filter` で指定した列の絞り込み（`select`・`text`・`date`）。ボードには絞り込みを当てず、全ての項目を出す。既定の並びは記載した順。`columns.{列名}.sort_order` を持つ列は、値ごとの番号の順で並べ替える（ビューのマーカーの設定と `mountView`・`<mdmark-view>` の `sortOrder`）
     label: ボード / 表
     visible_when: 文書にビューのマーカーがあり `views` がオンのとき、または `mountView` を呼んだとき。`views` がオフのときと、ビューの部品のモジュールを読み込めないときは範囲の表だけを出す
     initial_value: '`initial` のビュー（既定は `board` があればボード）。`board.group.column` の列が表に無いときはボードのボタンを押せなくして表形式'
-    sorting: 表形式だけ。長文の列（`columns.{列名}.sort` が `true` の列を除く）と `columns.{列名}.sort` が `false` の列を除く列の並べ替え（降順 → 昇順 → 元の並び）と、`columns.{列名}.filter` で指定した列の絞り込み（`select`・`text`・`date`）。ボードには絞り込みを当てず、全ての項目を出す。既定の並びは記載した順
     action: 切り替えのボタンでボードと表形式を切り替える。表形式の絞り込みはボードへ切り替えても残り、表形式へ戻すと該当している。印刷では今のビューを出し、切り替えと絞り込みのボタンを出さない
     refs:
-      - IF-472-35#constraints[ビューの操作]
-      - IF-472-30#
+      - to: IF-472-35
+        item: constraints[ビューの操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「ビューの操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-30
+        type: references
+        when: インターフェース定義『ビューを描く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: ボードと表形式の切り替え・表形式の絞り込み
+        store: memory
   - name: コメントのボタン
     id: comment-add
     kind: button
@@ -1066,8 +1436,14 @@ elements:
     visible_when: '`comments` がオンで `opts.commentStore` を指定したか `mountComments` を呼び、文字を選んでいて入力欄を開いていないとき。入力欄・ビューの操作・コード・既にあるマーカーの中の選びでは出さない。コメントの部品のモジュールを読み込めないときは出さない'
     action: 押すと選んだ文字の下にコメントの入力欄を開く
     refs:
-      - IF-472-35#constraints[コメントの操作]
+      - to: IF-472-35
+        item: constraints[コメントの操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `message-square-plus`
+    confirm: none
   - name: コメントの入力欄
     id: comment-form
     kind: dialog
@@ -1078,21 +1454,32 @@ elements:
       - name: id
         value: 開くごとに文書の中で一意な値
     position: コメントの入力欄
-    description: タイトル `「{選んだ文字}」へのコメント`・本文の欄・「キャンセル」「コメントを保存」。選んだ文字の下（収まらなければ上）に開き、スクロールと幅の変化に付いていく。Custom Highlight API があるブラウザでだけ、開いている間の選んだ文字にマーカーの背景色を残す
-    io: 入力
+    description: |-
+      タイトル `「{選んだ文字}」へのコメント`・本文の欄・「キャンセル」「コメントを保存」。選んだ文字の下（収まらなければ上）に開き、スクロールと幅の変化に付いていく。Custom Highlight API があるブラウザでだけ、開いている間の選んだ文字にマーカーの背景色を残す
+
+      本文の欄は空で保存できない（空のときは空の通知を出して本文の欄へフォーカスを移す）
+    io: input
     type: 文字列
     visible_when: コメントのボタンを押してから、保存できるかキャンセル・Esc で閉じるまで
     autofocus: true
     initial_value: 空
-    required: true
     target: コメントを付ける.request.opts.store（`save` の `comment.body`。`quote`・`prefix`・`suffix` は選んだ範囲から作る）
     action: 「コメントを保存」で保存し、待つ間は保存のボタンを押せなくして `保存しています…` にする。保存できたら入力欄を閉じ、選んだ文字をマーカーで包んでマーカーへフォーカスを移す。保存できないときは入力欄と本文を残す。キャンセルか Esc で閉じ（本文があるときは `記載したコメントを捨てて閉じますか？` を確認する）、外側の押下では閉じない
     action_ref: IF-472-27#
     refs:
-      - IF-472-35#constraints[コメントの操作]
+      - to: IF-472-35
+        item: constraints[コメントの操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     notes:
       エラーメッセージ: '本文が空: `コメントを記載してから保存してください。` / 保存できない: `コメントを保存できませんでした。記載したコメントは残っています。もう一度「コメントを保存」を押してください。`（理由は `console.error` に出す）'
+    close:
+      outside_click: false
+      escape: confirm
+    initial_focus: 本文の欄
+    return_focus: 保存したときはコメントのマーカー
+    modal: false
   - name: コメントのマーカー
     id: comment-mark
     kind: button
@@ -1108,9 +1495,17 @@ elements:
     source: コメントを付ける.request.opts.store（`load` の戻り値）
     action: 押下・Enter・Space でコメントの吹き出しを開く。`focusComment` で移ると画面に入れてフォーカスを受け、次の `focusComment` かマーカーの再付与まで強調する。印刷では背景色を削除し、下線だけを残す
     refs:
-      - IF-472-35#constraints[コメントの箇所]
-      - IF-472-35#constraints[コメントの箇所へ移る]
+      - to: IF-472-35
+        item: constraints[コメントの箇所]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コメントの箇所」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[コメントの箇所へ移る]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コメントの箇所へ移る」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: text_only
+    confirm: none
   - name: コメントの吹き出し
     id: comment-bubble
     kind: dialog
@@ -1138,17 +1533,29 @@ elements:
         value: 確認している間は `idle`、削除を待つ間は `removing`、`remove` が reject したら `failed`
     position: コメントの吹き出し
     description: タイトル `「{マーカーの文字}」へのコメント`・閉じるボタン・コメントの本文の並び。読み込みと保存の関数が `update`・`remove` を持つときは、コメントごとの本文の右上に「編集」「削除」のアイコンのボタンを配置する。マーカーの下（収まらなければ上）に開き、スクロールと幅の変化に付いていく
-    io: 入力
+    io: input
     visible_when: マーカーを押してから閉じるまで
     target: 文書を描く.request.opts.commentStore（「保存」で `update` の `body`、確認の「削除」で `remove`）
     action: 閉じるボタン・外側の押下・Esc で閉じる。閉じるボタンと Esc ではフォーカスをマーカーへ戻す。「編集」でそのコメントを入力欄に替え、「保存」で `update` を呼ぶ。「削除」でそのコメントの下に削除の確認を出し、確認の「削除」で `remove` を呼ぶ。入力欄・削除の確認を開いている間の Esc は、それだけを閉じる
     action_ref: IF-472-35#constraints[コメントの修正と削除]
     refs:
-      - IF-472-35#constraints[コメントの操作]
-      - IF-472-35#constraints[コメントの修正と削除]
+      - to: IF-472-35
+        item: constraints[コメントの操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[コメントの修正と削除]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コメントの修正と削除」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     notes:
       エラーメッセージ: '修正できない: `コメントを保存できませんでした。記載したコメントは残っています。もう一度「保存」を押してください。` / 削除できない: `コメントを削除できませんでした。もう一度「削除」を押してください。`（理由は `console.error` に出す）'
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: 吹き出しそのもの（`tabindex="-1"`）
+    return_focus: コメントのマーカー
+    modal: false
   - name: 箇所が見つからないコメントの一覧
     id: comment-orphans
     kind: list
@@ -1161,11 +1568,18 @@ elements:
     position: 描く先の要素 > 本文の後
     description: 本文が書き換わり、付けた箇所が見つからないコメントを、選んだ文字と本文の組で並べる
     label: 箇所が見つからないコメント / 本文が書き換わり、コメントを付けた文字が見つかりません。
-    io: 表示
+    io: output
     visible_when: 箇所が見つからないコメントが 1 つ以上あるとき
     refs:
-      - IF-472-35#constraints[コメントの箇所]
+      - to: IF-472-35
+        item: constraints[コメントの箇所]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コメントの箇所」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 一覧
+        store: none
+        reason: 読み込みの関数が返却したコメントから描く
   - name: 余白のマーカー
     id: comment-marker
     kind: button
@@ -1181,13 +1595,24 @@ elements:
         value: マーカーを包むいちばん外側の閉じた要素の種類（閉じたセクションは section・選ばれていないタブは tab・閉じた行の詳細は row）
     position: 描く先の要素 > 本文の列の右の余白の列（右側の目次があるときはその左）
     description: マーカーのある行の縦の中ほどに配置するボタン。閉じた中のマーカーは、その閉じた要素を開くボタンの行に配置する。上のマーカーと重なるときは重ならない位置まで下げる
-    io: 表示
+    io: output
     visible_when: '`comments` がオンで `opts.commentStore` を指定し、箇所が見つかったマーカーが 1 つ以上あるとき。印刷では出さない'
     action: 押下・Enter・Space で、マーカーを包む閉じた要素を開き、マーカーまでスクロールして吹き出しを開く
     refs:
-      - IF-472-35#constraints[余白のマーカー]
-      - IF-472-35#constraints[余白のマーカーから移る]
+      - to: IF-472-35
+        item: constraints[余白のマーカー]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「余白のマーカー」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[余白のマーカーから移る]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「余白のマーカーから移る」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `message-square`（同じ行の箇所をまとめたときは数を添える）
+    accessible_name: '{n} 件のコメント'
+    tooltip: '{n} 件のコメント'
+    confirm: none
   - name: 表のメニューの集計の項目
     id: table-totals-toggle
     kind: button
@@ -1195,62 +1620,101 @@ elements:
     description: 表のメニューに並べる、`sigma` のアイコンと文字の項目。表のメニューの中に表の集計のメニューを開閉し、`aria-expanded`・`aria-controls` を持つ。集計の行を 1 つでも隠しているときは押した外観（`is-active`）にし、スクリーンリーダー向けの名前に `（{隠している数} 件を隠しています）` を含める
     label: 集計
     visible_when: '`total` の機能の表で、印刷していないとき'
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 閉じた状態（`aria-expanded="false"`）
     action: 押すと表のメニューの中に表の集計のメニューを開き、もう一度押すと閉じる
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `sigma`
+    toggle_state: expanded
+    confirm: none
   - name: 表の集計のメニュー
     id: table-totals-menu
     kind: dialog
     position: 描く先の要素 > 表 > 表のメニュー
-    description: タイトル `表示する集計` と、マーカーの `columns.{列名}.total[].calc` に記載した計算の名前のチェックボックスを `合計`・`平均`・`件数` の順に並べる。表のメニューの中に開く。`role="dialog"`・`aria-label="表示する集計"`。開いたら最初のチェックボックスへフォーカスを移し、外を押すか Esc で表のメニューごと閉じる（Esc は表のメニューのボタンへフォーカスを戻す）
+    description: |-
+      タイトル `表示する集計` と、マーカーの `columns.{列名}.total[].calc` に記載した計算の名前のチェックボックスを `合計`・`平均`・`件数` の順に並べる。表のメニューの中に開く。`role="dialog"`・`aria-label="表示する集計"`。開いたら最初のチェックボックスへフォーカスを移し、外を押すか Esc で表のメニューごと閉じる（Esc は表のメニューのボタンへフォーカスを戻す）
+
+      選択肢: マーカーの `columns.{列名}.total[].calc` に記載した計算（`合計`・`平均`・`件数` の順。複数選べる）
     label: 表示する集計
-    io: 入力
+    io: input
     type: 真偽値
     visible_when: 表のメニューの集計の項目で開いたとき
     initial_value: 全ての計算にチェックが入った状態（選択は覚えず、再描画すると戻る）
-    options: マーカーの `columns.{列名}.total[].calc` に記載した計算（`合計`・`平均`・`件数` の順。複数選べる）
     action: チェックを解除した計算の集計の行を隠し、入れた計算の行を出して、`{計算の名前}の行を出しました`・`{計算の名前}の行を隠しました` をスクリーンリーダーで通知する
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: 最初のチェックボックス
+    return_focus: 表のメニューのボタン
+    modal: false
   - name: 表のコピーの形式のメニュー
     id: table-copy-menu
     kind: dialog
     position: 描く先の要素 > 表 > 表のメニュー
-    description: '表のメニューの「表をコピー」の項目（`copy` のアイコンと文字。`aria-expanded`・`aria-controls` で開閉を示す）が表のメニューの中に開くメニュー。タイトル `コピーの形式` と、形式の名前と用途を 2 行で出すボタンを 2 つ並べる。`role="dialog"`・`aria-label="コピーの形式"`。開いたら最初のボタンへフォーカスを移し、Esc で表のメニューごと閉じて表のメニューのボタンへ戻す'
+    description: |-
+      表のメニューの「表をコピー」の項目（`copy` のアイコンと文字。`aria-expanded`・`aria-controls` で開閉を示す）が表のメニューの中に開くメニュー。タイトル `コピーの形式` と、形式の名前と用途を 2 行で出すボタンを 2 つ並べる。`role="dialog"`・`aria-label="コピーの形式"`。開いたら最初のボタンへフォーカスを移し、Esc で表のメニューごと閉じて表のメニューのボタンへ戻す
+
+      選択肢: `Markdown の表`（文書に貼るとそのまま表になる）・`TSV`（表計算ソフトに貼るとセルに分かれる）の順
     label: コピーの形式
     visible_when: '表のメニューの「表をコピー」で開いたとき'
-    options: '`Markdown の表`（文書に貼るとそのまま表になる）・`TSV`（表計算ソフトに貼るとセルに分かれる）の順'
     action: 形式を押すと形式のメニューと表のメニューを閉じてフォーカスを表のメニューのボタンへ戻し、表示している行と列をその形式でクリップボードへ写す。書き込めたら表のメニューのボタンのアイコンを `check` にして 2 秒で戻し、`{形式の名前}をコピーしました` をスクリーンリーダーで通知する。書き込めなければアイコンを `circle-alert` にし、表のコピーできないときのパネルを出す
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: 最初の形式のボタン
+    return_focus: 表のメニューのボタン
+    modal: false
   - name: 表のコピーできないときのパネル
     id: table-copy-panel
-    kind: group
+    kind: pane
     position: 描く先の要素 > 表 > 表の前
     description: クリップボードに書き込めなかったときに出し、コピーする中身を手動でコピーさせる。タイトル（`circle-alert` のアイコン付き）・閉じるボタン（`x` のアイコン、スクリーンリーダー向けの名前 `閉じる`）・案内・コピーする中身を入れた読み取り専用の `textarea`（6 行）を持つ。`role="group"` でタイトルを名前にする。出したら `textarea` へフォーカスを移して中身を全て選択し、`クリップボードにコピーできませんでした。選択した{形式の名前}を手動でコピーできます` をスクリーンリーダーで通知する
     label: タイトル `クリップボードにコピーできませんでした`、案内 `「{形式の名前}」の中身を選択しています。Ctrl+C（Mac は ⌘C）でコピーしてください。`
-    io: 表示
+    io: output
     visible_when: 表のコピーで `navigator.clipboard` が無いか書き込みを拒まれたとき
     action: 閉じるボタンか、パネルの中にフォーカスがある間の Esc で閉じ、フォーカスを表のメニューのボタンに戻す。もう一度コピーするときは前のパネルを閉じてから記載する
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: パネルの表示
+        store: none
+        reason: 書き込めなかったときだけ出し、閉じると消す
   - name: 行の URL の通知
     id: row-link-notice
     kind: label
     position: 描く先の要素 > 表 > 行の先頭のセル
     description: '`rowlink` の機能の表の行へのリンクのマーカーの横に、描くときに空で配置する `role="status"` の要素。マーカーを押して行の URL をコピーした結果を、アイコン（`check`・`circle-alert`）と文言で 2 秒出して空に戻す'
     label: '`リンクをコピーしました`（書き込めたとき）・`リンクをコピーできませんでした`（書き込めなかったとき）'
-    io: 表示
+    io: output
     visible_when: 行へのリンクのマーカーを押してから 2 秒の間
     initial_value: 空
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: コードブロックの言語のラベル
     id: code-lang
@@ -1258,10 +1722,13 @@ elements:
     position: 描く先の要素 > コードブロック > 帯
     description: 帯の左端の上端に接したタブ（枠線を持たない塗りの背景）に配置する言語の識別子（本文の色。スクリーンリーダーに伝えず、選んで写す中身に入れない）と、ファイル名を持つときは細い縦線で区切ったファイル名（本文の色。長い名前は帯の中で折り返す）。タイトルを持つときはその後ろにタイトルを配置する。印刷でも出す
     label: 情報文字列の言語とファイル名（言語名への対応表は持たず、記載した識別子のまま）
-    io: 表示
+    io: output
     visible_when: コードブロックが言語を持つとき
     refs:
-      - IF-472-34#constraints[コードブロック]
+      - to: IF-472-34
+        item: constraints[コードブロック]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「コードブロック」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: コードの行の開閉のボタン
     id: code-fold
@@ -1269,12 +1736,21 @@ elements:
     position: 描く先の要素 > コードブロック > 畳める行
     description: 次の空でない行がより深い行の、行番号の右（行番号を持たないときは行の頭の余白）に配置する開閉のボタン。開いた行は `chevron-down`、畳んだ行は `chevron-right`。スクリーンリーダー向けの名前は `{n} 行目から {m} 行目`
     visible_when: 畳める行を持つコードブロックで、印刷していないとき。開いた行は、ポインターを乗せた行・ポインターが開閉のボタンの列に乗っているとき（そのコードブロックの全てのボタン）・フォーカスのときだけ出し、畳んだ行とポインターで乗せられない端末では常に出す
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 開いた状態（`aria-expanded="true"`）。`fold` の行は畳んだ状態
     action: 押すと（Enter・Space を含む）後ろの範囲の行を隠して行の末尾に `⋯` のボタンを配置し、もう一度押すと開く。Shift を押しながらなら範囲の中の畳める行も同じ状態にする。開いたとき、内側で畳んでいた行は畳んだまま残す
     refs:
-      - IF-472-35#constraints[コードの折りたたみ]
+      - to: IF-472-35
+        item: constraints[コードの折りたたみ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コードの折りたたみ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `chevron-down`（畳んだ行は `chevron-right`）
+    accessible_name: '{n} 行目から {m} 行目'
+    tooltip: '{n} 行目から {m} 行目'
+    toggle_state: expanded
+    confirm: none
   - name: 畳んだ行の展開のボタン
     id: code-fold-more
     kind: button
@@ -1282,36 +1758,55 @@ elements:
     description: 畳んだ行の末尾に配置する `⋯` のボタン（隠した行の数は出さない）。スクリーンリーダー向けの名前は `{n} 行目から {m} 行目を展開`
     label: ⋯
     visible_when: 行を畳んでいて、印刷していないとき
-    initial_state: 活性
+    initial_state: enabled
     action: 押すと畳んだ行を開き、ボタンを削除する
     refs:
-      - IF-472-35#constraints[コードの折りたたみ]
+      - to: IF-472-35
+        item: constraints[コードの折りたたみ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コードの折りたたみ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: text_only
+    confirm: none
   - name: コードのコピーのボタン
     id: code-copy
     kind: button
     position: 描く先の要素 > コードブロック > 帯
     description: 帯の右端に配置する、文言を画面に出さないアイコンだけのコピーのボタン（1.75rem 四方）と、結果をスクリーンリーダーに伝える `role="status"` の要素。アイコンと、スクリーンリーダー向けの名前・`title` のツールチップは `copy`・`コピー`、`check`・`コピーしました`、`circle-alert`・`コピーできませんでした` で切り替え、`role="status"` には `コードを{名前}` を指定する。ファイルツリーの帯のコピーのボタンも同じ外観
-    label: コピー
     visible_when: 帯を持つコードブロックで、印刷していないとき
-    initial_state: 活性
+    initial_state: enabled
     initial_value: '`copy` のアイコン、名前 `コピー`（`data-state="idle"`）'
     action: 押すと削除した行を除いたコードの文字をクリップボードへ写す。書き込めたらアイコンを `check`、名前とツールチップを `コピーしました` にして 2 秒で戻し、書き込めなければ次に押すまでアイコンを `circle-alert`、名前とツールチップを `コピーできませんでした` にする
     refs:
-      - IF-472-35#constraints[コードブロックのコピー]
+      - to: IF-472-35
+        item: constraints[コードブロックのコピー]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コードブロックのコピー」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `copy`（結果で `check`・`circle-alert`）
+    accessible_name: コピー（結果で `コピーしました`・`コピーできませんでした`）
+    tooltip: コピー（結果で `コピーしました`・`コピーできませんでした`）
+    confirm: none
   - name: 本文の列
     id: content
-    kind: container
+    kind: pane
     position: 描く先の要素
     description: 右側の目次を配置するとき、`render` の HTML を入れる `div.mdmark-content`。`--mdmark-content-width` はこの列に適用する。印刷では紙の幅いっぱいに出す
     visible_when: '`side-toc` がオンで、文書に h1〜h3 の見出しが 1 つ以上あるとき（それ以外は描く先の要素に本文を直に入れる）'
     refs:
-      - IF-472-35#constraints[右側の目次]
+      - to: IF-472-35
+        item: constraints[右側の目次]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 本文の列
+        store: none
+        reason: 中の要素が保持する
   - name: 右側の目次
     id: side-toc
-    kind: aside
+    kind: sidebar
     component: CMP-472-37#
     args:
       - name: headings
@@ -1339,67 +1834,126 @@ elements:
       パネルの `nav` は `aria-label="右側の目次"` で、本文の目次（`aria-label="目次"`）とランドマークの名前を分ける。
       印刷では出さない
     label: 右側の目次（パネルの `nav` の `aria-label`。見えるタイトルは持たない）
-    io: 表示
+    io: output
     visible_when: '`side-toc` がオンで、文書に h1〜h3 の見出しが 1 つ以上あるとき。差分を開いている間と印刷では出さない'
     initial_value: 目次を出していない・ピン止めしていない状態（`mount` のたびに戻し、`update` では保つ）。今いるセクションは画面の高さの 25% の線より上の最後の見出し
     action: 項目を押すと URL の `#ID` で移るのと同じく、閉じたセクション（見出し自身の閉じたセクションを含む）を開きタブを選んでその見出しへ移る（URL が同じでも移る）。本文に重ねて開いた目次は項目を押すと閉じる。出している目次の中で Esc を押すと隠し、目次を出すボタンへフォーカスを戻す
     refs:
-      - IF-472-35#constraints[右側の目次]
-      - IF-472-35#constraints[右側の目次の出し方]
-      - IF-472-35#constraints[狭い幅の右側の目次]
-      - IF-472-35#constraints[今いるセクション]
-      - IF-472-35#constraints[右側の目次から移る]
-      - IF-472-35#constraints[右側の目次の重なりと留める位置]
-      - IF-472-35#constraints[右側の目次の変更のマーカー]
+      - to: IF-472-35
+        item: constraints[右側の目次]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[右側の目次の出し方]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次の出し方」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[狭い幅の右側の目次]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「狭い幅の右側の目次」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[今いるセクション]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「今いるセクション」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[右側の目次から移る]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次から移る」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[右側の目次の重なりと留める位置]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次の重なりと留める位置」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[右側の目次の変更のマーカー]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次の変更のマーカー」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    pane:
+      side: right
+      narrow: drawer
+      collapsible: true
+      default_collapsed: true
+    retained_state:
+      - what: 目次を出しているか・ピン止めしているか（`mount` のたびに戻し、`update` では保つ）
+        store: memory
   - name: 目次を出すボタン
     id: side-toc-toggle
     kind: button
     position: 描く先の要素 > 右側の目次
     description: 三点リーダーのアイコンのボタン。`aria-expanded`・`aria-controls` で目次を出しているかを示す。狭い幅では今いるセクションの見出しの文字を出さず、右側のパネルのアイコン（lucide の `panel-right`・16px）の見た目 32px 四方・押せる範囲 44px 四方のボタンにして、本文の右上の端に留める
-    label: 目次を表示（`aria-label`・`title`）
     visible_when: 'fixed の出し方、ポインターを配置できない端末（`hover: none`）の hover の出し方、または狭い幅のとき'
     initial_value: '`aria-expanded="false"`'
     action: 目次を出すか隠すかを切り替える
     refs:
-      - IF-472-35#constraints[右側の目次の出し方]
+      - to: IF-472-35
+        item: constraints[右側の目次の出し方]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次の出し方」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `ellipsis`（狭い幅は `panel-right`）
+    accessible_name: 目次を表示
+    tooltip: 目次を表示
+    toggle_state: expanded
+    confirm: none
   - name: 目次のピン止めのボタン
     id: side-toc-pin
     kind: button
     position: 描く先の要素 > 右側の目次 > 上端の右
     description: 点線の右の列のアイコン（lucide の `panel-right-dashed`）だけのボタン。押した後は実線の右の列のアイコン（`panel-right`）と選択中の背景にする。`aria-pressed` でピン止めしているかを示す
-    label: 目次をピン止め（`aria-label`・`title`）
     visible_when: hover の出し方で目次を出しているとき（狭い幅では出さない）
     initial_value: '`aria-pressed="false"`'
     action: ピン止めすると目次を本文の右の列に出したままにし、本文の列をその分狭める。もう一度押すと解除する
     refs:
-      - IF-472-35#constraints[右側の目次の出し方]
+      - to: IF-472-35
+        item: constraints[右側の目次の出し方]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「右側の目次の出し方」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `panel-right-dashed`（押した後は `panel-right`）
+    accessible_name: 目次をピン止め
+    tooltip: 目次をピン止め
+    toggle_state: pressed
+    confirm: none
   - name: すべて展開のボタン
     id: fold-all-open
     kind: button
     position: 描く先の要素 > 右側の目次 > 上端の左
     description: 文字を持たず、上下に開く矢印のアイコンだけを持つボタン
-    label: すべて展開（`aria-label`・`title`）
     visible_when: 右側の目次を出していて、`sections` がオンで文書にセクションが 1 つ以上あるとき
     action: 文書の全てのセクション（h1〜h4）を開く。フォーカスはこのボタンに残す
     reason: アイコンだけにし、右側の目次の上部に配置するのは確認ログの決定
     refs:
-      - IF-472-35#constraints[すべて展開・すべて折りたたむ]
+      - to: IF-472-35
+        item: constraints[すべて展開・すべて折りたたむ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「すべて展開・すべて折りたたむ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `chevrons-up-down`
+    accessible_name: すべて展開
+    tooltip: すべて展開
+    confirm: none
   - name: すべて折りたたむのボタン
     id: fold-all-close
     kind: button
     position: 描く先の要素 > 右側の目次 > 上端の左
     description: 文字を持たず、内側へ閉じる矢印のアイコンだけを持つボタン
-    label: すべて折りたたむ（`aria-label`・`title`）
     visible_when: すべて展開のボタンと同じ
     action: h1 のセクションを開き、h2〜h4 の全てのセクションを閉じて見出しを並べる。フォーカスはこのボタンに残す
     reason: H1 のセクションを閉じないのは確認ログの決定
     refs:
-      - IF-472-35#constraints[すべて展開・すべて折りたたむ]
+      - to: IF-472-35
+        item: constraints[すべて展開・すべて折りたたむ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「すべて展開・すべて折りたたむ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `chevrons-down-up`
+    accessible_name: すべて折りたたむ
+    tooltip: すべて折りたたむ
+    confirm: none
   - name: 先頭へ戻るボタン
     id: back-to-top
     kind: button
@@ -1409,14 +1963,21 @@ elements:
         value: スクロールする場所の上端から描く先の要素の上端までのスクロールの量が、スクロールする場所の高さ未満か
     position: 描く先の要素 > 末尾（画面に固定し、スクロールする場所の右下に出す）
     description: 上向きの矢印と線のアイコンだけのボタン。スクロールする場所の右端と下端から 16px の位置に出し、差分のミニマップか余白の列と横の範囲が重なるときは、その左端から 8px 左へずらす。ボタンを出している間は、右側の目次のパネルをボタンの上で終わらせる。印刷では出さない
-    label: 先頭へ戻る（`aria-label`・`title`）
     visible_when: '`back-to-top` がオンで、スクロールする場所の高さ分以上スクロールしたとき。ライトボックスと図の全画面を開いている間は、その後ろに隠れる'
     initial_value: '`hidden`'
     action: 押すとスクロールする場所を描いた文書の先頭へスクロールし（動きを減らす設定では一度に移る）、本文の列へフォーカスを移す
     reason: 出し始める量・回避するときの位置・既定でオンにするのは確認ログの決定
     refs:
-      - IF-472-35#constraints[先頭へ戻るボタン]
+      - to: IF-472-35
+        item: constraints[先頭へ戻るボタン]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「先頭へ戻るボタン」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `arrow-up-to-line`
+    accessible_name: 先頭へ戻る
+    tooltip: 先頭へ戻る
+    confirm: none
   - name: エイリアスのコマンドのコピーのボタン
     id: alias-copy
     kind: button
@@ -1424,15 +1985,21 @@ elements:
     description: '`command` のエイリアスのツールチップで、コマンドの右に配置するコピーのボタン（アイコンと文言）と、結果をスクリーンリーダーに伝える `role="status"` の要素。文言とアイコンは `コピー`（`copy`）・`コピーしました`（`check`）・`コピーできませんでした`（`circle-alert`）で切り替え、スクリーンリーダーには `コマンドを{文言}` を指定する'
     label: コピー
     visible_when: '`command` のエイリアスのツールチップを開いたとき'
-    initial_state: 活性
+    initial_state: enabled
     initial_value: '`コピー`（`data-state="idle"`）'
     action: 押すとエイリアスの `command` の文字をクリップボードへ書き込む。書き込めたら `コピーしました` にして 2 秒で戻し、書き込めなければ次に押すまで `コピーできませんでした` にする。押してもツールチップを閉じない
     refs:
-      - IF-472-35#constraints[コマンドのコピー]
+      - to: IF-472-35
+        item: constraints[コマンドのコピー]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コマンドのコピー」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `copy`（結果で `check`・`circle-alert`）
+    confirm: none
   - name: 差分のブロック
     id: diff-block
-    kind: region
+    kind: pane
     component: CMP-472-43#
     args:
       - name: kind
@@ -1443,14 +2010,30 @@ elements:
         value: 後のリビジョン（削除したブロックは前のリビジョン）を描いたブロックの HTML
     position: 描く先の要素 > 本文（セクションの中身の中を含む）
     description: '`opts.baseMarkdown` を指定したとき（比較元が前、本文が後）か、`opts.diffMode` が `blocks` のとき（前と後のリビジョン）に変えたブロック。追加・変更したブロックはその場所に、削除したブロックは前の文書での位置に差し込む'
-    io: 表示
+    io: output
     visible_when: '`opts.baseMarkdown` が文字列で本文に変更があるときか、`opts.baseMarkdown` を指定せず `opts.diffMode` が `blocks` で、取り出し元が 2 つ以上のリビジョンを返却し、本文に変更があるとき'
     source: 文書を描く.request.opts.baseMarkdown・文書を描く.request.opts.diffSource
     refs:
-      - IF-472-35#constraints[比較元の Markdown]
-      - IF-472-35#constraints[描いた文書のブロックの色分け]
-      - IF-472-35#constraints[色を適用したブロックの要素]
+      - to: IF-472-35
+        item: constraints[比較元の Markdown]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「比較元の Markdown」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[描いた文書のブロックの色分け]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「描いた文書のブロックの色分け」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[色を適用したブロックの要素]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「色を適用したブロックの要素」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 色分け
+        store: none
+        reason: 比較元と本文から描く
+    overflow:
+      type: wrap
+      unbounded: true
   - name: 色分けの通知ブロック
     id: diff-blocks-notice
     kind: label
@@ -1464,7 +2047,10 @@ elements:
     description: '`opts.diffMode` が `blocks` で、取り出し元が一覧か本文を返却できないときに出す。本文は色を当てずに描いたまま残す'
     visible_when: '`opts.diffMode` が `blocks` で、取り出し元の `revisions`・`content` が reject するか、構造に合わない値を返却したとき'
     refs:
-      - IF-472-35#exceptions[なし（ブロックの色分けを出せない）]
+      - to: IF-472-35
+        item: exceptions[なし（ブロックの色分けを出せない）]
+        type: references
+        when: インターフェース定義『文書を描く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     status: planned
   - name: 本文の文字の色
     id: text-color
@@ -1479,11 +2065,14 @@ elements:
     description: '`[文字]{color=色}` の文字を、色のプリセットの文字の色と太字で強調する。知らない色の名前は色を付けず、段落の前に記載の警告を配置する'
     visible_when: 文書に `[文字]{color=色}` があり、`text-color` がオンのとき
     refs:
-      - IF-472-34#constraints[本文の文字の色]
+      - to: IF-472-34
+        item: constraints[本文の文字の色]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「本文の文字の色」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 画像の図
     id: image-figure
-    kind: figure
+    kind: image
     component: CMP-472-54#
     args:
       - name: src
@@ -1508,14 +2097,26 @@ elements:
     tab_order: 0
     action: 拡大のボタンを押すとライトボックスを開く
     refs:
-      - IF-472-34#constraints[画像の図とキャプション]
-      - IF-472-35#constraints[ライトボックス]
-      - IF-472-35#constraints[動画と画像の高さの上限]
-      - IF-472-34#constraints[画像の属性]
+      - to: IF-472-34
+        item: constraints[画像の図とキャプション]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「画像の図とキャプション」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[ライトボックス]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「ライトボックス」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[動画と画像の高さの上限]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「動画と画像の高さの上限」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-34
+        item: constraints[画像の属性]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「画像の属性」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: ギャラリー
     id: gallery
-    kind: figure
+    kind: image
     component: CMP-472-12#
     args:
       - name: cols
@@ -1527,7 +2128,10 @@ elements:
     description: '`<!-- gallery: {"columns": N} -->` 〜 `<!-- /gallery -->` の中の画像を格子に並べる。`fig` のマーカーの直後なら図表の番号のスロットに入り、中の画像にサブ図の番号（`図 2a`）を付ける'
     visible_when: 文書に `gallery` のマーカーがあり、`gallery` がオンのとき
     refs:
-      - IF-472-34#constraints[ギャラリー]
+      - to: IF-472-34
+        item: constraints[ギャラリー]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「ギャラリー」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: ライトボックス
     id: lightbox
@@ -1549,12 +2153,24 @@ elements:
     visible_when: 画像の拡大のボタンを押してから閉じるまで
     action: 閉じるボタン・Esc・画像の外の背景で閉じ、フォーカスを押した画像の拡大のボタンへ戻す。文書のスクロールの位置は開く前のまま
     refs:
-      - IF-472-35#constraints[ライトボックス]
-      - IF-472-35#constraints[ライトボックスの拡大・縮小・移動]
+      - to: IF-472-35
+        item: constraints[ライトボックス]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「ライトボックス」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[ライトボックスの拡大・縮小・移動]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「ライトボックスの拡大・縮小・移動」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: '`showModal` の既定（ダイアログの中で最初にフォーカスできる閉じるボタン）'
+    return_focus: 押した画像の拡大のボタン
+    modal: true
   - name: 動画・音声
     id: media
-    kind: figure
+    kind: image
     component: CMP-472-36#
     args:
       - name: kind
@@ -1582,10 +2198,22 @@ elements:
     visible_when: 文書に拡張子が動画・音声の画像があり、`media` がオンのとき
     tab_order: 0
     refs:
-      - IF-472-34#constraints[動画と音声]
-      - IF-472-35#constraints[動画の大きさのリサイズハンドル]
-      - IF-472-35#constraints[ページの設定のマーカー]
-      - IF-472-35#constraints[動画と画像の高さの上限]
+      - to: IF-472-34
+        item: constraints[動画と音声]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「動画と音声」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[動画の大きさのリサイズハンドル]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「動画の大きさのリサイズハンドル」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[ページの設定のマーカー]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「ページの設定のマーカー」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[動画と画像の高さの上限]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「動画と画像の高さの上限」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     action: 再生バーを持つ動画は、右下の角のリサイズハンドルのドラッグと `↑`・`↓` で縦横の比を保って幅を変え、ダブルクリックで開いた直後の大きさに戻す。幅は 160px 以上、本文の幅以下。ハンドルを押してもメニューは開かない
   - name: GIF のボタン
@@ -1605,8 +2233,17 @@ elements:
     tab_order: 0
     action: 押すと止める・再生するを切り替える
     refs:
-      - IF-472-35#constraints[GIF の止める・再生する]
+      - to: IF-472-35
+        item: constraints[GIF の止める・再生する]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「GIF の止める・再生する」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `pause`（止めた後は `play`）
+    accessible_name: GIF を止める（止めた後は `GIF を再生`）
+    tooltip: GIF を止める（止めた後は `GIF を再生`）
+    toggle_state: pressed
+    confirm: none
   - name: カード
     id: card
     kind: link
@@ -1626,7 +2263,10 @@ elements:
     tab_order: 0
     action: 押すとリンク先を開く
     refs:
-      - IF-472-34#constraints[リンクと添付のカード]
+      - to: IF-472-34
+        item: constraints[リンクと添付のカード]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「リンクと添付のカード」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 脚注の番号
     id: footnote-ref
@@ -1645,11 +2285,14 @@ elements:
     visible_when: '`footnotes` がオンで、定義のある参照か行内の脚注があるとき'
     action: ポインターを乗せるかフォーカスするとツールチップを出し、Esc で削除する。タッチの端末では、閉じた番号のタップでツールチップを出し（一覧へは移らない）、開いた番号のタップで一覧へ移り、ツールチップと番号の外のタップで削除する（中のリンクのタップでは消えない）。押すと（Enter を含む）閉じた脚注の一覧を開いて該当の項目へフォーカスを移す。印刷ではツールチップを出さず、番号を残す
     refs:
-      - IF-472-35#constraints[脚注の操作]
+      - to: IF-472-35
+        item: constraints[脚注の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「脚注の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 脚注の一覧
     id: footnotes
-    kind: details
+    kind: disclosure
     component: CMP-472-57#
     args:
       - name: items
@@ -1660,9 +2303,19 @@ elements:
     visible_when: '`footnotes` がオンで、参照された脚注が 1 つ以上あるとき'
     action: 見出しを押すと開閉する。戻るリンクを押すと本文の参照の番号へフォーカスを移す。印刷では開いて出し、戻るリンクを出さない
     refs:
-      - IF-472-34#constraints[脚注]
-      - IF-472-35#constraints[脚注の操作]
+      - to: IF-472-34
+        item: constraints[脚注]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「脚注」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[脚注の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「脚注の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 開閉
+        store: none
+        reason: 描くたびに閉じた状態で始める
   - name: 注記のマーカー
     id: annotation-ref
     kind: tooltip
@@ -1684,12 +2337,18 @@ elements:
     visible_when: '`annotations` がオンで、定義のある参照があるとき'
     action: 脚注の番号と同じ（ポインター・フォーカスでツールチップを出し、Esc で削除する。押すと閉じた注記の一覧を開いて該当の項目へフォーカスを移す。タッチと印刷の振る舞いも脚注と同じ）
     refs:
-      - IF-472-34#constraints[注記]
-      - IF-472-35#constraints[脚注の操作]
+      - to: IF-472-34
+        item: constraints[注記]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「注記」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[脚注の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「脚注の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 注記の一覧
     id: annotations
-    kind: details
+    kind: disclosure
     component: CMP-472-57#
     args:
       - name: kind
@@ -1702,9 +2361,19 @@ elements:
     visible_when: '`annotations` がオンで、参照された注記が 1 つ以上あるとき'
     action: 見出しを押すと開閉する。戻るリンクを押すと参照の場所のマーカー（map の図の要素の参照なら、その要素のツールチップの持ち主。`hints` がオフなら要素そのもの）へフォーカスを移す。印刷では開いて出し、戻るリンクを出さない
     refs:
-      - IF-472-34#constraints[注記]
-      - IF-472-35#constraints[map の図の注記の区分]
+      - to: IF-472-34
+        item: constraints[注記]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「注記」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の図の注記の区分]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図の注記の区分」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 開閉
+        store: none
+        reason: 描くたびに閉じた状態で始める
   - name: 表のメニューのテーブル設定の項目
     id: table-settings-toggle
     kind: button
@@ -1712,26 +2381,37 @@ elements:
     description: 表のメニューに並べる、lucide の `settings-2` のアイコンと文字の項目。`aria-controls` でテーブル設定のパネルを指す。列を隠していることは、表のメニューのボタンのバッジと `aria-label` で示す
     label: テーブル設定
     visible_when: '`columns`・`reorder` のどちらかの機能の表で、印刷していないとき'
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 表のメニューを閉じた状態では出さない
     action: 押すと表のメニューを閉じ、表のテーブル設定のパネルを開く
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `settings-2`
+    confirm: none
   - name: 表の列の幅のつまみ
     id: table-col-resize
     kind: separator
     position: 描く先の要素 > 表 > 最下段の各列の見出しのセルの右端
-    description: '見出しのセルの右端に重ねた幅 24px・高さが見出しのセルの高さの範囲で（どの画面でも）、ポインターを乗せたとき・フォーカスしたとき・ドラッグ中に、右端の罫線の位置に 2px の線をリンクの色で出し、ポインターを `col-resize` にする。見出しのセルの右の余白を 24px 広げて見出しのボタンと重ねない。ポインターが粗い画面（`(pointer: coarse)`）では線を常に薄く出す。`role="separator"`・`aria-orientation="vertical"`・`tabindex="0"`'
+    description: |-
+      見出しのセルの右端に重ねた幅 24px・高さが見出しのセルの高さの範囲で（どの画面でも）、ポインターを乗せたとき・フォーカスしたとき・ドラッグ中に、右端の罫線の位置に 2px の線をリンクの色で出し、ポインターを `col-resize` にする。見出しのセルの右の余白を 24px 広げて見出しのボタンと重ねない。ポインターが粗い画面（`(pointer: coarse)`）では線を常に薄く出す。`role="separator"`・`aria-orientation="vertical"`・`tabindex="0"`
+
+      幅の範囲: 列の最小幅（セルの `min-width` の 6em、見出しのセルの中身の幅、折り返さない列は最も長い行の幅、折り返す列は最も長い半角の単語の幅のうち最も大きい幅）から、表の見えている幅からほかに留めた列の幅の合計を引いた幅までに収める。`aria-valuenow`・`aria-valuetext`（`{幅}px`）・`aria-valuemin`・`aria-valuemax` で示し、描いた時点から 4 つを持つ。最小幅が今の幅より大きいときは `aria-valuemin` を、上限が今の幅より小さいときは `aria-valuemax` を今の幅にし、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` を保つ。描く先の要素を document に取り付ける前に描いたときも 4 つに `NaN` を入れず、取り付けた後と表の見える幅が変わった後に全ての列の値を更新する
     label: 「{列名}」の列の幅（`aria-label`）
-    io: 入力
+    io: input
     type: 列の幅（px）
     visible_when: '`resize` の表（既定の種類と `data` の種類。`features.resize.enabled` を `false` にした表と `plain` の表には無い）'
     initial_value: 描いた直後の列の幅（`width.mode` が `nowrap` の列は値の長さの幅）。幅は覚えず、再描画すると戻る
     action: ドラッグ（マウス・タッチ）か、フォーカスして ←・→ キー（1 回 16px）で、つまみの左の列の幅だけを変える。ダブルクリック・ダブルタップ・Enter で描いた直後の幅に戻す
-    constraints: 列の最小幅（セルの `min-width` の 6em、見出しのセルの中身の幅、折り返さない列は最も長い行の幅、折り返す列は最も長い半角の単語の幅のうち最も大きい幅）から、表の見えている幅からほかに留めた列の幅の合計を引いた幅までに収める。`aria-valuenow`・`aria-valuetext`（`{幅}px`）・`aria-valuemin`・`aria-valuemax` で示し、描いた時点から 4 つを持つ。最小幅が今の幅より大きいときは `aria-valuemin` を、上限が今の幅より小さいときは `aria-valuemax` を今の幅にし、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` を保つ。描く先の要素を document に取り付ける前に描いたときも 4 つに `NaN` を入れず、取り付けた後と表の見える幅が変わった後に全ての列の値を更新する
     refs:
-      - IF-472-35#constraints[列の幅]
+      - to: IF-472-35
+        item: constraints[列の幅]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「列の幅」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: 表のテーブル設定のパネル
     id: table-settings
@@ -1754,51 +2434,86 @@ elements:
 
       開いたら最初のつまみか目のアイコンへフォーカスを移し、外を押すか Esc で閉じる（Esc は表のメニューのボタンへフォーカスを戻す）
     label: 表示と並び順・並び順
-    io: 入力
+    io: input
     type: 列の順と列ごとの表示・非表示
     visible_when: 表のメニューのテーブル設定の項目で開いたとき
     initial_value: Markdown に記載した列の順で、`columns.{列名}.hidden` の列を隠した状態（順と表示は覚えず、再描画すると戻る）
     action: つまみをドラッグ＆ドロップするか、つまみにフォーカスして ↑・↓ キーで列を動かす（同じ範囲の中だけ。`through` の表は同じピン止めの側の中だけで、`each` の表は留めているかを列が持ったまま動く）。目のアイコンで列を隠す・出す。Markdown に記載した先頭の列は隠せない
     refs:
-      - IF-472-35#constraints[列の並べ替え]
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[列の並べ替え]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「列の並べ替え」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
     notes:
       エラーメッセージ: '案内の文言: `つまみをドラッグするか、↑・↓ キーで並べ替えます。先頭の列は隠せません`（`reorder` の機能だけの表は後ろの文を出さない。`columns` の機能だけの表は `先頭の列は隠せません` だけ）'
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: 最初のつまみか目のアイコン
+    return_focus: 表のメニューのボタン
+    modal: false
   - name: 階層の表の開閉のボタン
     id: tree-toggle
     kind: button
     position: 描く先の要素 > 表 > キーのセル
     description: 子を持つ行の縦線の後ろ・キーのすぐ左に配置する ▾・▸ のボタン。`aria-expanded` と `{パス} を畳む`・`{パス} を開く` のスクリーンリーダー向けの名前を持つ
     visible_when: '`tree` の表の子を持つ行で、印刷していないとき'
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 開いた状態（`aria-expanded="true"`）
     action: 押すと子孫の行を畳み、もう一度押すと子を出す。Shift を押しながら押すと入れ子もまとめて畳む・開く。行の選択は変えない
     refs:
-      - IF-472-35#constraints[階層の表の操作]
+      - to: IF-472-35
+        item: constraints[階層の表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「階層の表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `chevron-down`（畳んだ行は右へ回す）
+    accessible_name: '{パス} を畳む（畳んだ後は `{パス} を開く`）'
+    tooltip: '{パス} を畳む（畳んだ後は `{パス} を開く`）'
+    toggle_state: expanded
+    confirm: none
   - name: 階層の表のパスのコピーのボタン
     id: tree-copy
     kind: button
     position: 描く先の要素 > 表 > キーのセル
     description: キーの名前の後ろに配置する ⧉ のボタン。キーの名前にポインターを乗せるかフォーカスすると、全体のパスのツールチップを出す
-    label: 全体のパスをコピー（スクリーンリーダー）
     visible_when: '`tree` の表で、印刷していないとき'
-    initial_state: 活性
+    initial_state: enabled
     action: 押すと全体のパスをクリップボードへコピーし、`コピーしました`・`コピーできませんでした` を 2 秒出す。行の選択は変えない
     refs:
-      - IF-472-35#constraints[階層の表の操作]
+      - to: IF-472-35
+        item: constraints[階層の表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「階層の表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `copy`
+    accessible_name: 全体のパスをコピー
+    tooltip: 全体のパスをコピー
+    confirm: none
   - name: YAML の見本
     id: tree-example
-    kind: region
+    kind: pane
     position: 描く先の要素 > 表の下
     description: '`tree.example.heading` の見出しの直下のタブを表の下に配置する。表で選んだ行と同じパスの見本の行に色を付ける。`aria-label` は `見本: {見出し}`'
     visible_when: '`tree.example` を持つ表で、見本を隠していないとき（印刷では隠していても出す）'
     action: キーを持つ行を押すと、表の同じパスの行を選ぶ
     refs:
-      - IF-472-35#constraints[YAML の見本の操作]
+      - to: IF-472-35
+        item: constraints[YAML の見本の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「YAML の見本の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: YAML の見本
+        store: none
+        reason: 見本の開閉は見本の表示を切り替えるボタンの `initial_value` に戻す
   - name: 見本の表示を切り替えるボタン
     id: tree-example-toggle
     kind: button
@@ -1806,12 +2521,18 @@ elements:
     description: '`aria-expanded`・`aria-controls` で見本の開閉を示す'
     label: 見本を隠す（隠した後は見本を表示）
     visible_when: '`tree.example` を持つ表で、印刷していないとき'
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 見本を表示した状態（`aria-expanded="true"`）
     action: 押すと見本を隠し、もう一度押すと出す
     refs:
-      - IF-472-35#constraints[YAML の見本の操作]
+      - to: IF-472-35
+        item: constraints[YAML の見本の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「YAML の見本の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: text_only
+    toggle_state: expanded
+    confirm: none
   - name: 範囲のスクリプトの通知ブロック
     id: html-scripts-notice
     kind: label
@@ -1825,7 +2546,10 @@ elements:
     description: 変換のライブラリを読み込めないとき、`ts`・`js` の範囲の前に配置する。範囲の `html`・`css` は描いたまま残す
     visible_when: '`html-scripts` がオンで、`html-scripts.url` のモジュールを読み込めないとき'
     refs:
-      - IF-472-35#exceptions[なし（変換のライブラリを読み込めない）]
+      - to: IF-472-35
+        item: exceptions[なし（変換のライブラリを読み込めない）]
+        type: references
+        when: インターフェース定義『文書を描く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     status: planned
     notes:
       エラーメッセージ: タイトル `スクリプトを動かせません`・本文 `範囲のスクリプトを変換するライブラリを読み込めませんでした。動きを付けずに表示しています。`
@@ -1843,7 +2567,10 @@ elements:
         value: まとめた名前と `opts.icons` の名前はその IconNode。まとめていない名前は `mount` が読み込んだ IconNode
     visible_when: '`icon` がオンで、名前が Lucide の名前の記載方法に合うとき'
     refs:
-      - IF-472-34#constraints[アイコン]
+      - to: IF-472-34
+        item: constraints[アイコン]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「アイコン」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - id: kbd
     name: キー
@@ -1857,7 +2584,10 @@ elements:
         value: '`kbd:` の後ろを `+` で区切ったキー'
     visible_when: '`kbd` がオンのとき'
     refs:
-      - IF-472-34#constraints[キー]
+      - to: IF-472-34
+        item: constraints[キー]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「キー」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - id: highlight
     name: 蛍光ペン
@@ -1873,7 +2603,10 @@ elements:
         value: 直後の `{color=色}` の色の名前
     visible_when: '`highlight` がオンのとき'
     refs:
-      - IF-472-34#constraints[蛍光ペン]
+      - to: IF-472-34
+        item: constraints[蛍光ペン]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「蛍光ペン」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - id: ruby
     name: ルビ
@@ -1883,11 +2616,14 @@ elements:
     position: 描く先の要素 > 本文の段落の中
     visible_when: 文書に `ruby` を記載したとき
     refs:
-      - IF-472-34#constraints[ルビ]
+      - to: IF-472-34
+        item: constraints[ルビ]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「ルビ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - id: layout-columns
     name: 段組み
-    kind: container
+    kind: pane
     description: columns の範囲の中身を 2〜3 列に並べる。描く先の要素が狭いときは縦に並べる
     position: 描く先の要素 > 本文の列
     component: CMP-472-51#
@@ -1896,11 +2632,18 @@ elements:
         value: '`<!-- column -->` で区切った中身を描いた HTML'
     visible_when: '`columns` がオンで、列の数が 2〜3 のとき'
     refs:
-      - IF-472-34#constraints[段組み]
+      - to: IF-472-34
+        item: constraints[段組み]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「段組み」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 段組み
+        store: none
+        reason: 状態を持たない
   - id: card-grid
     name: カードの格子
-    kind: container
+    kind: pane
     description: cards の範囲のリストの項目を、アイコン・タイトル・説明のカードにして入るだけ横に並べる。描く先の要素が狭いときは 1 列に追加する。リンクを持つ項目はリンクのカード、持たない項目はリンクではないカード
     position: 描く先の要素 > 本文の列
     component: CMP-472-10#
@@ -1909,11 +2652,18 @@ elements:
         value: 範囲のリストの項目ごとの、最初のリンク先・リンクの文字・前の `icon:` のアイコン・残りの文字の説明
     visible_when: '`card-grid` がオンで、`<!-- cards -->` の範囲の中身がリスト 1 つのとき'
     refs:
-      - IF-472-34#constraints[カードの格子]
+      - to: IF-472-34
+        item: constraints[カードの格子]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「カードの格子」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: カードの格子
+        store: none
+        reason: 状態を持たない
   - id: details-range
     name: details の範囲
-    kind: details
+    kind: disclosure
     label: マーカーのタイトル（空のとき `詳細`）
     description: details の範囲をタイトルから開閉する
     position: 描く先の要素 > 本文の列
@@ -1928,29 +2678,49 @@ elements:
     action: タイトルを押すと開閉する。印刷では開いて出す
     visible_when: '`details` がオンのとき'
     refs:
-      - IF-472-34#constraints[details の範囲]
+      - to: IF-472-34
+        item: constraints[details の範囲]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「details の範囲」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: details の範囲の開閉
+        store: session_storage
+        key: mdmark-document-state:["{location.pathname}","{opts.documentKey}"]
+        save_on: 読者が変えたとき（`opts.documentKey` が空でない文字列のときだけ）
+        restore_on: 同じ `opts.documentKey` で `mount` したとき（再読み込みを含む）
+        reset_when: マーカーが記載したときと変わったとき・対応する要素が見つからないとき
   - id: include
     name: 取り込んだ中身
-    kind: container
+    kind: pane
     description: include のマーカーの場所に、取り込んだ文書の全体・見出しの中・行の範囲を本文と同じ外観で描く。取り込んだことを示すラベルは出さない
     position: 描く先の要素 > 本文の列
     visible_when: '`include` がオンで、取り込み先があるとき'
     refs:
-      - IF-472-34#constraints[取り込み]
+      - to: IF-472-34
+        item: constraints[取り込み]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「取り込み」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 取り込んだ中身
+        store: none
+        reason: 状態を持たない
   - id: pagebreak
     name: 改ページ
-    kind: container
+    kind: separator
     description: 印刷のときだけこの場所で改ページする。画面では何も出さず高さを持たない
     position: 描く先の要素 > 本文の列
     visible_when: 印刷のとき（`pagebreak` がオン）
     refs:
-      - IF-472-34#constraints[改ページ]
+      - to: IF-472-34
+        item: constraints[改ページ]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「改ページ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - id: wide
     name: wide の範囲
-    kind: region
+    kind: pane
     description: wide の範囲を本文の幅を越えて広げる。範囲の上の本文の幅の右端に切り替えのボタンを配置する
     position: 描く先の要素 > 本文の列（広げた幅は右側の目次・文書の一覧の列と右端の線の内側）
     component: CMP-472-7#
@@ -1964,12 +2734,18 @@ elements:
     action: 切り替えのボタンを押すと、広げた幅と本文の幅を切り替える。印刷では用紙の幅に収め、ボタンを出さない
     visible_when: '`wide` がオンのとき。ボタンは広げられる幅（右側の目次を付けたときは描く先の要素、付けないときは描く先の要素の親の幅）が本文の幅より広いときだけ'
     refs:
-      - IF-472-35#constraints[wide の幅の切り替え]
+      - to: IF-472-35
+        item: constraints[wide の幅の切り替え]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「wide の幅の切り替え」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: wide の範囲
+        store: none
+        reason: 切り替えは保持せず、描くたびにマーカーのとおりにする
   - id: csv-raw-toggle
     name: 表で表示のボタン
     kind: button
-    label: なし（ツールチップとスクリーンリーダー向けの名前 `表で表示`）
     description: 元の CSV を出している間だけ、コードブロックの右上に重ねる lucide の `table` のアイコンだけのボタン（幅・高さとも 24 CSS px 以上。表のメニューのボタンと同じ外観）。元の CSV は表のメニューの「元の CSV を表示」で出す
     position: 描く先の要素 > CSV の表 > 元の CSV の右上
     component: CMP-472-61#
@@ -1981,11 +2757,19 @@ elements:
     action: 押すと元の CSV を隠して表に戻し、表のメニューのボタンへフォーカスを移す
     visible_when: '`csv` がオンで、表が言語 `csv` のコードブロックから作られ、元の CSV を出しているとき'
     refs:
-      - IF-472-35#constraints[CSV の表と元の CSV の切り替え]
+      - to: IF-472-35
+        item: constraints[CSV の表と元の CSV の切り替え]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「CSV の表と元の CSV の切り替え」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `table`
+    accessible_name: 表で表示
+    tooltip: 表で表示
+    confirm: none
   - name: map のマインドマップ
     id: map-mindmap
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -2008,13 +2792,22 @@ elements:
     visible_when: '`map` がオンで、map の範囲に `mindmap` の mermaid のブロックがあるとき。範囲の外の `mindmap` のコードブロックは、`::icon()` の行と `:::` のクラスを持たないとき'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、子を持つ項目の持ち手のボタンで枝を開閉し、中へ入る。項目を押すと根からの道筋と子孫を残す。項目はドラッグで動かない
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map のマインドマップ]
-      - IF-472-35#constraints[map の状態の保存]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map のマインドマップ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map のマインドマップ」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: map の軸と格子の配置の図
     id: map-axis-grid
-    kind: figure
+    kind: image
     component: CMP-472-39#
     args:
       - name: kind
@@ -2037,49 +2830,85 @@ elements:
     visible_when: '`map` がオンで、map の範囲に 5 種類の mermaid のブロックがあるとき。範囲の外の 5 種類のコードブロックも同じ'
     action: 要素「map の構成図」と同じ図の枠の操作に加え、section と入れ子のブロックを持ち手のボタンで開閉し、中へ入る。項目を押すと種類ごとのつながりを残す。項目はドラッグで動かない
     refs:
-      - IF-472-35#constraints[map の図]
-      - IF-472-35#constraints[map の軸と格子の配置の図の補足]
-      - IF-472-35#constraints[map の section の開閉と中へ入る]
-      - IF-472-35#constraints[map の時系列の図の再生]
-      - IF-472-35#constraints[map の状態の保存]
+      - to: IF-472-35
+        item: constraints[map の図]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の図」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の軸と格子の配置の図の補足]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の軸と格子の配置の図の補足」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の section の開閉と中へ入る]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の section の開閉と中へ入る」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の時系列の図の再生]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の時系列の図の再生」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[map の状態の保存]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「map の状態の保存」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
   - name: Markdown でコピーのボタン
     id: markdown-copy
     kind: button
     position: 描く先の要素 > 右側の目次 > 上端（すべて展開・すべて折りたたむのボタンとピン止めのボタンの間）
     description: lucide の `copy` のアイコンだけのボタン。コピーした後は `check`、コピーできなかった後は `circle-alert` にする
-    label: Markdown でコピー（`aria-label`・`title`）
     visible_when: 右側の目次を出していて、`markdown-buttons` がオンのとき。印刷では出さない
-    initial_state: 活性
+    initial_state: enabled
     action: 描いている Markdown を純粋な Markdown にしてクリップボードへ書き込む。書き込めたらアイコンを 2 秒 `check` にし、見えない `role="status"` で「Markdown をコピーしました」を伝える。書き込めないときはコピーできなかったときのパネルを出す
     reason: 配置・文言・コピーした後に見える通知を出さないのは確認ログの決定
     refs:
-      - IF-472-35#constraints[Markdown のコピーとエクスポートのボタン]
+      - to: IF-472-35
+        item: constraints[Markdown のコピーとエクスポートのボタン]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「Markdown のコピーとエクスポートのボタン」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `copy`（結果で `check`・`circle-alert`）
+    accessible_name: Markdown でコピー
+    tooltip: Markdown でコピー
+    confirm: none
   - name: Markdown でエクスポートのボタン
     id: markdown-export
     kind: button
     position: 描く先の要素 > 右側の目次 > 上端（Markdown でコピーのボタンの右）
     description: lucide の `download` のアイコンだけのボタン
-    label: Markdown でエクスポート（`aria-label`・`title`）
     visible_when: Markdown でコピーのボタンと同じ
-    initial_state: 活性
+    initial_state: enabled
     action: 純粋な Markdown を、最初の h1 を名前にした `.md` のファイル（h1 が無ければ `document.md`）として保存させる
     reason: 配置と文言は確認ログの決定
     refs:
-      - IF-472-35#constraints[Markdown のコピーとエクスポートのボタン]
+      - to: IF-472-35
+        item: constraints[Markdown のコピーとエクスポートのボタン]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「Markdown のコピーとエクスポートのボタン」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `download`
+    accessible_name: Markdown でエクスポート
+    tooltip: Markdown でエクスポート
+    confirm: none
   - name: Markdown をコピーできなかったときのパネル
     id: markdown-copy-panel
-    kind: region
+    kind: pane
     position: 描く先の要素 > 右側の目次 > 上端の下
     description: 表のコピーと同じパネル。見出し「クリップボードにコピーできませんでした」に理由を括弧で添え、説明・変換した Markdown を全て選択した読み取り専用の入力欄・閉じるボタンを並べる
     visible_when: Markdown でコピーのボタンでクリップボードへ書き込めなかったとき
     initial_value: '`hidden`'
     action: 出したときに入力欄へフォーカスを移す。閉じるボタンで削除し、コピーのボタンへフォーカスを戻す
     refs:
-      - IF-472-35#constraints[Markdown のコピーとエクスポートのボタン]
+      - to: IF-472-35
+        item: constraints[Markdown のコピーとエクスポートのボタン]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「Markdown のコピーとエクスポートのボタン」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: Markdown をコピーできなかったときのパネル
+        store: none
+        reason: コピーできなかったときだけ出し、閉じると消す
   - name: コードの Raw のボタン
     id: code-raw
     kind: button
@@ -2091,22 +2920,36 @@ elements:
     description: 言語 `markdown`・`md` のコードブロックの帯に配置する、コードのアイコン `code-xml` と文字 `Raw` のボタン。スクリーンリーダー向けの名前は `Raw（元の Markdown を表示）` で、元の Markdown を出しているかを `aria-pressed` で伝える
     label: Raw
     visible_when: 言語が `markdown` か `md` のコードブロックで、中身を描け、印刷していないとき
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 押していない（`aria-pressed="false"`）。`raw` が `true` のコードブロックは押した状態
     action: 押すと（Enter・Space を含む）、描いた結果を隠して元の Markdown を出し、もう一度押すと描いた結果に戻す。ほかのコードブロックの表示と文書のスクロールの位置は変えない
     refs:
-      - IF-472-35#constraints[言語 markdown のコードブロックの描いた結果]
+      - to: IF-472-35
+        item: constraints[言語 markdown のコードブロックの描いた結果]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「言語 markdown のコードブロックの描いた結果」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `code-xml`
+    toggle_state: pressed
+    confirm: none
   - name: コードの描いた結果
     id: code-preview
-    kind: region
+    kind: pane
     component: CMP-472-18#
     position: 描く先の要素 > コードブロック > 帯の下
     description: 言語 `markdown`・`md` のコードブロックの中身を、外の文書と同じ設定で描いた結果（`div.mdmark-code-preview`）。右側の目次・先頭へ戻る・Markdown のコピーとエクスポート・被参照・コメント・印刷の処理は中に付けず、中の見出しは外の文書の右側の目次に入れない。印刷では、印刷した時点で出している側をそのまま出す
     visible_when: 言語が `markdown` か `md` のコードブロックで、Raw のボタンが押した状態（`aria-pressed="true"`）でないとき
     refs:
-      - IF-472-35#constraints[言語 markdown のコードブロックの描いた結果]
+      - to: IF-472-35
+        item: constraints[言語 markdown のコードブロックの描いた結果]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「言語 markdown のコードブロックの描いた結果」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: コードの描いた結果
+        store: none
+        reason: 状態を持たない
   - name: 動画・音声の再生のボタン
     id: media-open
     kind: button
@@ -2138,9 +2981,18 @@ elements:
     tab_order: 0
     action: 押すと要素「動画・音声の再生のダイアログ」を開く
     refs:
-      - IF-472-34#constraints[動画と音声の再生のボタン]
-      - IF-472-35#constraints[印刷の画像と動画]
+      - to: IF-472-34
+        item: constraints[動画と音声の再生のボタン]
+        type: references
+        when: インターフェース定義『文書をHTML文字列にする』の制約「動画と音声の再生のボタン」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[印刷の画像と動画]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「印刷の画像と動画」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `play`（`thumbnail` はサムネイルの画像に重ねる）
+    confirm: none
   - name: 動画・音声の再生のダイアログ
     id: media-modal
     kind: dialog
@@ -2165,47 +3017,85 @@ elements:
     visible_when: 再生のボタンを押してから閉じるまで
     action: 閉じるボタン・Esc・ダイアログの外の背景で閉じ、再生を止めてフォーカスを押した再生のボタンへ戻す。文書のスクロールの位置は開く前のまま
     refs:
-      - IF-472-35#constraints[動画と音声の再生のダイアログ]
+      - to: IF-472-35
+        item: constraints[動画と音声の再生のダイアログ]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「動画と音声の再生のダイアログ」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: '`showModal` の既定（ダイアログの中で最初にフォーカスできる閉じるボタン）'
+    return_focus: 押した再生のボタン
+    modal: true
   - name: 表のメニューのボタン
     id: table-menu-toggle
     kind: button
     position: 描く先の要素 > 表 > 見出し行の右上
     description: 表を囲む要素の右上（見出し行の中で、最も右の見えている列の列の幅のつまみの左）に、表の横のスクロールの外で重ねる lucide の `ellipsis` のアイコンだけのボタン（幅・高さとも 24 CSS px 以上）。横にスクロールしても表の右端に残り、縦は見出し行と一緒に留まる。`aria-expanded`・`aria-controls` で表のメニューの開閉を示し、`aria-haspopup` を持たない。列を隠しているときは隠した列の数のバッジを出す。表のコピーの結果でアイコンを 2 秒の間 `check`・`circle-alert` に替える
-    label: なし（ツールチップ `表のメニュー`、スクリーンリーダー向けの名前 `表のメニュー（{表示している行の数} / {全ての行の数} 件・{隠した列の数} 列を非表示）`。件数と隠した列が無い表は `表のメニュー`）
     visible_when: '`count`・`columns`・`reorder`・`total`・`copy` のどれかの機能の表か CSV の表で、表を出していて、印刷していないとき'
-    initial_state: 活性
+    initial_state: enabled
     initial_value: 閉じた状態（`aria-expanded="false"`）
     action: 押すと表のメニューを開き、もう一度押すと閉じる
     refs:
-      - IF-472-35#constraints[表の操作]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `ellipsis`（表のコピーの結果で 2 秒の間 `check`・`circle-alert`）
+    accessible_name: 表のメニュー（`{表示している行の数} / {全ての行の数} 件・{隠した列の数} 列を非表示`。件数と隠した列が無い表は `表のメニュー`）
+    tooltip: 表のメニュー
+    confirm: none
   - name: 表のメニュー
     id: table-menu
-    kind: group
+    kind: popover
     position: 描く先の要素 > 表 > 表のメニューのボタンの下
-    description: '`role="group"`・`aria-label="表のメニュー"`。`count` の表では先頭に件数を出し、続けて機能を持つ表だけに「テーブル設定」（`columns`・`reorder`）・「集計」（`total`）・「表をコピー」（`copy`）・「元の CSV を表示」（CSV の表）のアイコンと文字の項目をこの順に並べる。開いたら最初の項目（項目が無い表は `tabindex="-1"` のメニューそのもの）へフォーカスを移し、外を押すか Esc で閉じる（Esc は表のメニューのボタンへフォーカスを戻す）'
+    description: |-
+      `role="group"`・`aria-label="表のメニュー"`。`count` の表では先頭に件数を出し、続けて機能を持つ表だけに「テーブル設定」（`columns`・`reorder`）・「集計」（`total`）・「表をコピー」（`copy`）・「元の CSV を表示」（CSV の表）のアイコンと文字の項目をこの順に並べる。開いたら最初の項目（項目が無い表は `tabindex="-1"` のメニューそのもの）へフォーカスを移し、外を押すか Esc で閉じる（Esc は表のメニューのボタンへフォーカスを戻す）
+
+      件数の表示: 件数は `{表示している行の数} / {全ての行の数} 件を表示`（キーの階層の表は補った行を数えない）
     label: 表のメニュー
-    display_format: 件数は `{表示している行の数} / {全ての行の数} 件を表示`（キーの階層の表は補った行を数えない）
     visible_when: 表のメニューのボタンで開いたとき
     action: 「テーブル設定」はメニューを閉じてテーブル設定のパネルを開き、「集計」「表をコピー」はメニューの中にそれぞれのメニューを開き、「元の CSV を表示」はメニューを閉じて表と表のメニューのボタンを隠し、元の CSV と表で表示のボタンを出して「表で表示」へフォーカスを移す
     refs:
-      - IF-472-35#constraints[表の操作]
-      - IF-472-35#constraints[CSV の表と元の CSV の切り替え]
+      - to: IF-472-35
+        item: constraints[表の操作]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「表の操作」を変えるときに、この要素の外観と挙動を突き合わせる。
+      - to: IF-472-35
+        item: constraints[CSV の表と元の CSV の切り替え]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「CSV の表と元の CSV の切り替え」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: 最初の項目（項目が無い表は `tabindex="-1"` のメニューそのもの）
+    return_focus: 表のメニューのボタン
+    modal: false
   - id: code-wrap-toggle
     kind: button
     name: 折り返しのボタン
-    label: 画面の端で折り返す
     position: 描く先の要素 > コードブロック・ファイルツリー > 帯の右端のコピーのボタンの前
     description: lucide の `wrap-text` のアイコンだけのトグルボタン（1.75rem 四方）。文言は画面に出さず、スクリーンリーダー向けの名前と `title` のツールチップを `画面の端で折り返す` にする。押した状態は `aria-pressed="true"` とリンク色の枠線・淡いリンク色の面・リンク色のアイコンで示し、ポインターを乗せたときは灰色の枠線だけを出す
-    initial_state: 活性
+    initial_state: enabled
     initial_value: マーカーの `wrap` を持つブロックと、`opts.config.code.wrap` が `true` のときのマーカーの無いブロックは `aria-pressed="true"`、それ以外は `false`
     action: 押すと（Enter・Space を含む）そのブロックだけを折り返す・折り返さないに切り替え、`aria-pressed` を合わせる。`update` の再描画では状態を保ち、再読み込みで描いた直後の状態に戻る
     visible_when: 帯を持つコードブロックと `mount` が帯を付けたファイルツリーで、印刷していないとき
     refs:
-      - IF-472-35#constraints[コードブロックとファイルツリーの折り返しの切り替え]
+      - to: IF-472-35
+        item: constraints[コードブロックとファイルツリーの折り返しの切り替え]
+        type: references
+        when: インターフェース定義『文書を描く』の制約「コードブロックとファイルツリーの折り返しの切り替え」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    label_display: icon_only
+    icon: lucide の `wrap-text`
+    accessible_name: 画面の端で折り返す
+    tooltip: 画面の端で折り返す
+    toggle_state: pressed
+    confirm: none
 mock: docs/mock/pages/ui-canvas/80/side-by-side/
 lead: mdmark が描く先の要素の中に描く文書。Markdown の本文に加え、mdmark が追加する UI の項目（横スクロールする領域のキー操作・表の列名・タスクのチェックボックス・外部ライブラリと拡張のマーカーの場所・拡張記法の部品・記載の警告）を持つ。
 tags:

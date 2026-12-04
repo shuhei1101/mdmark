@@ -50,20 +50,20 @@ states:
 lead: '`<!-- fig: {"id": "ID"} -->` の直後の図と表を囲み、種類ごとの通し番号のタイトルを付ける。図は下に `図 1` と画像の title、表は上に `表 1` を配置する。'
 args:
   - name: kind
-    type: 列挙
+    type: enum
     required: true
     choices: '`image`（タイトルは `図 {番号}`、下に配置する）・`table`（タイトルは `表 {番号}`、上に配置する）'
     description: 囲むものの種類
   - name: id
-    type: 文字列
+    type: string
     required: true
     description: マーカーに記載した ID。`figure` の `id` を `fig-{id}` にする
   - name: number
-    type: 整数
+    type: integer
     required: true
     description: 文書の頭から種類ごとに数えた番号
   - name: caption
-    type: 文字列
+    type: string
     required: false
     default: '""'
     enabled_when: '`kind` が `image` のとき'
@@ -77,11 +77,18 @@ css_properties:
     default: '#52525b（ダーク #b4b4bc）'
     description: タイトルの文字の色
 accessibility:
-  - タイトルは `figcaption` で、スクリーンリーダーが図表の名前として読み込む
-  - 画像の `alt` は文書に記載したまま残す
+  rules:
+    - タイトルは `figcaption` で、スクリーンリーダーが図表の名前として読み込む
+    - 画像の `alt` は文書に記載したまま残す
 refs:
-  - IF-472-34#constraints[図と表の番号]
-  - IF-472-34#constraints[ギャラリー]
+  - to: IF-472-34
+    item: constraints[図と表の番号]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「図と表の番号」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[ギャラリー]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「ギャラリー」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<figure class="mdmark-figure" id="fig-{id}">{画像}<figcaption class="mdmark-figure-caption"><b>図 {number}</b>{caption}</figcaption></figure>`。表は `figcaption`（`<b>表 {number}</b>`）を表の前に配置する。タイトルの構造は確認ログの決定（図表の番号のタイトル）。モックは `docs/mock/components/figure/`'

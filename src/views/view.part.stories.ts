@@ -32,6 +32,20 @@ export const Table: Story = {
   },
 };
 
+export const TableSortOrder: Story = {
+  name: "TableSortOrder",
+  parameters: { server: { id: "view" } },
+  args: {
+    columns: '["タイトル","状態","担当"]',
+    items:
+      '[["ビューを描く","進行中","佐藤"],["コメントを保存する","未着手","鈴木"],["表を絞り込む","未着手","佐藤"],["アイコンを決める","完了","高橋"],["印刷を修正する","進行中",""]]',
+    group: "状態",
+    mode: "table",
+    id: "story-view",
+    sortOrder: '{"状態":{"未着手":1,"進行中":2,"完了":3}}',
+  },
+};
+
 export const TableFilteredSelect: Story = {
   name: "TableFilteredSelect",
   parameters: { server: { id: "view" } },

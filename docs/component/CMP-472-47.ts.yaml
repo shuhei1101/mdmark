@@ -35,20 +35,20 @@ states:
 lead: スライダー・今の値を写すボタン・グラフを組み合わせた部品。スライダーの値でグラフを再描画し、今の値を JSON にしてクリップボードへ写す。
 args:
   - name: definition
-    type: オブジェクト
+    type: object
     required: true
     description: 操作できる部品の定義（`MdmarkParamDefinition`。`title`・`knob`（`key`・`label`・`min`・`max`・`step`・`value`）・`chart`（グラフのタイトル・軸）・`table`（スライダーの値ごとの点））
   - name: value
-    type: 数値
+    type: number
     default: 定義の `knob.value`
     description: 今の値。グラフは今の値と既定の値の 2 つの系列を描く
   - name: copy
-    type: 列挙
+    type: enum
     default: none
     choices: '`none`・`copied`（コピーした）・`failed`（写せなかった）'
     description: コピーした結果の通知。`failed` のときは写すはずだった JSON を選んで写せる `pre` に出す
   - name: copyLabel
-    type: 文字列
+    type: string
     default: 今の値を写す
     description: 今の値を写すボタンの、アイコンの後ろに描く文言。ボタンのスクリーンリーダー向けの名前もこの文言になる。HTML の特殊文字はエスケープして描く
     status: implemented
@@ -67,11 +67,12 @@ uses:
   - component: CMP-472-13#
     how: 今の値と既定の値の系列を描く
 accessibility:
-  - 部品は `role="group"` でタイトルを `aria-labelledby` で指す
-  - スライダーは `label` で名前を付け、今の値を `output` に出し、矢印キーでも動かせる
-  - コピーした結果は `role="status"` に出し、色とアイコンと文言で伝える
-  - 写せなかった JSON の `pre` は `tabindex="0"` と `aria-label="写す JSON"` を持つ
-  - 写すボタンは `aria-label` を付けず、ボタンの文字（`copyLabel`）をスクリーンリーダー向けの名前にする
+  rules:
+    - 部品は `role="group"` でタイトルを `aria-labelledby` で指す
+    - スライダーは `label` で名前を付け、今の値を `output` に出し、矢印キーでも動かせる
+    - コピーした結果は `role="status"` に出し、色とアイコンと文言で伝える
+    - 写せなかった JSON の `pre` は `tabindex="0"` と `aria-label="写す JSON"` を持つ
+    - 写すボタンは `aria-label` を付けず、ボタンの文字（`copyLabel`）をスクリーンリーダー向けの名前にする
 status: planned
 test_file: tests/integration/lib/param.story.test.ts
 tags:

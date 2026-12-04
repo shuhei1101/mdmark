@@ -1,0 +1,101 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-29.yaml
+    impact: changed
+    detail: 文書の作成者がビューのマーカーの列に値ごとの並べ替えの順を記載し、読者が表形式のビューをその順で並べ替える（ボード表示は対象外）
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: changed
+    detail: アプリの画面が <mdmark-view> の表形式のビューの列に値ごとの並べ替えの順を指定し、その順で並べ替えられる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-74.yaml
+    impact: run_only
+    detail: 表形式のビューの並べ替えの変更が、列の絞り込みを壊さないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: changed
+    detail: 利用側が背景の色だけを不透明な色で上書きすると、浮く部品の背景もその色になり、背景を透明にしたときも浮く部品は透けない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: changed
+    detail: map の部品のモジュールを読み込めないとき、mermaid の図の場所にネットワークの確認と再読み込みを案内する通知を出し、コードはそのまま残す
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: changed
+    detail: アプリの画面が列の定義で既定のピン止めを持たせ、表の状態のピン止めを代入したとき（空を含む）はその指定でピン止めを決める
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 表のピン止めと並べ替えの変更が、表のマーカーで囲んだ表の操作を壊さないことを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/記載する-ビューとコメントを使用する.mark.md
+    new: false
+    change: ビューのマーカーの列の設定に値ごとの並べ替えの順の記載方法と、表形式のビューでの並び方（番号の無い値は末尾・ボード表示は対象外）を加える（#885）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    new: false
+    change: <mdmark-view> の表形式のビューの列の定義に値ごとの並べ替えの順を加え、map の部品のモジュールを読み込めないときの通知を記載する（#885・#880）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: ビューの列の定義の並べ替えの順（#885）、--mdmark-color-bg-opaque の既定（#873）、表の列の定義と表の状態の pinned の優先順位（#883）を記載する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: ビューのマーカーの columns.{列名} の並べ替えの順のキーを加える（#885）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: docs/guide/カスタマイズ-テーマを上書きする.md
+    new: false
+    change: 背景の色だけを上書きしたときと透明にしたときの浮く部品の背景の決まりを、戻した宣言に合わせる（#873）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
+    new: false
+    change: 列の定義の pinned を既定のピン止めとし、表の状態の pinned（空の配列を含む）を代入したときはその値を優先する決まりを記載する（#883）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: docs/guide/図を描く-mermaidの図を描く.md
+    new: false
+    change: map の部品のモジュールを読み込めないときの通知ブロックとコードブロックの残り方を、mermaid を読み込めないときと並べて記載する（#880）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: docs/design-policy.md
+    new: false
+    change: 不透明な背景の CSS 変数の既定の記述を、修正した src/index.css の宣言と合わせる（#873。今は API.mark.md と食い違う）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+  - page: project-index.yaml
+    new: false
+    change: 画面設計（screen）・部品設計（component）の行のスキーマの ref を design-schemas/v12.0.0 以上へ上げる（#832）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T07:06:40.958442+00:00'
+scope_out:
+  - item: ビューのボード表示の列・カードの並びを、値ごとの並べ替えの順で並べること
+    reason: '#885 がボード表示を対象外と定めている（ボードの列の並びは board の設定が持つ）'
+    plan: none
+  - item: 画面設計・部品設計のほかの行（シナリオ・インターフェース定義・モジュール構成など）のスキーマの ref を design-schemas/v12.1.1 にそろえること
+    reason: '#832 が上げる対象を画面設計・部品設計の行に定めている。ほかの行を v12.1.1 にそろえると 2860 件の検査の違反（関連の when の未記載 2019 件を含む）を記載し直す作業になり、行ごとのリビジョンの不一致は着手前から（v8.4.0 と v9.7.0）ある'
+    plan: none
+  - item: VS Code 拡張機能の結合テスト 5 件（test_normal_when_side_toc_link など）の fail
+    reason: develop でも同じ 5 件が fail する既存の不具合で、規約『V字モデル』の結合テストの全件 pass を満たしていない。今回の要望（ライブラリ本体）に含まれず、vscode/ は変更していない
+    plan: '#893'

@@ -828,8 +828,8 @@ const positionsOf = (
 ): number[] =>
   columns.flatMap((column, index) => (match(column) ? [index] : []));
 
-/** 付ける機能の並び */
-const featuresOf = (spec: TableSpec): string[] => {
+/** 付ける機能の並び（`pinned` は戻す状態のピン止めする列のキー） */
+const featuresOf = (spec: TableSpec, pinned?: string[]): string[] => {
   const { columns } = spec;
   const requested = Object.entries(spec.features ?? {});
   const removed = new Set(
@@ -841,7 +841,9 @@ const featuresOf = (spec: TableSpec): string[] => {
     .filter(([name, value]) => name !== "add" && value?.enabled !== false)
     .map(([name]) => name);
   const implied = [
-    ...(columns.some((column) => column.pinned) ? ["pin"] : []),
+    ...(columns.some((column) => column.pinned) || (pinned?.length ?? 0) > 0
+      ? ["pin"]
+      : []),
     ...(columns.some((column) => column.filter) ? ["filter"] : []),
     ...(columns.some((column) => column.hidden) ? ["columns"] : []),
   ];
@@ -903,10 +905,14 @@ const arrayValueOf = (value: unknown): string[] => {
     : [String(value)];
 };
 
-/** 確認済みの指定を `renderTable` の引数にする */
-export const toTableOptions = (spec: TableSpec): TableOptions => {
+/** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
+export const toTableOptions = (options: {
+  spec: TableSpec;
+  pinned?: string[] | undefined;
+}): TableOptions => {
+  const { spec, pinned } = options;
   const { columns, rows } = spec;
-  const features = featuresOf(spec);
+  const features = featuresOf(spec, pinned);
   const long = findLongColumns(columnLinesOf(spec));
   const arrayColumns = positionsOf(columns, (column) =>
     rows.some((row) => Array.isArray(row.values[column.key])),
@@ -947,7 +953,9 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
         ),
       }
     : {};
-  const pin = positionsOf(columns, (column) => column.pinned === true);
+  const pin = positionsOf(columns, (column) =>
+    pinned === undefined ? column.pinned === true : pinned.includes(column.key),
+  );
   const keys = columns.map((column) => column.key);
   return {
     kind: "data",

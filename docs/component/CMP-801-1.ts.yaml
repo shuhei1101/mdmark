@@ -7,36 +7,36 @@ story: Parts/MediaModal
 test_file: tests/integration/lib/media-modal.story.test.ts
 args:
   - name: kind
-    type: 列挙
+    type: enum
     required: true
     choices: '`video`・`audio`'
     description: 再生する要素
   - name: src
-    type: 文字列
+    type: string
     required: true
     description: 動画・音声の URL
   - name: label
-    type: 文字列
+    type: string
     required: true
     description: 上のバーに出すタイトルと、要素の `aria-label`（再生のボタンのラベル）
   - name: caption
-    type: 文字列
+    type: string
     required: false
     default: '""'
     description: title。空ならキャプションを出さない
   - name: poster
-    type: 文字列
+    type: string
     required: false
     default: なし
     enabled_when: '`kind` が `video` のとき'
     description: 再生前に出す画像の URL
   - name: muted
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: ミュートにして始めるか
   - name: loop
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 繰り返し再生するか
@@ -126,14 +126,18 @@ states:
     notes:
       定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
 accessibility:
-  - '`dialog` は上のバーのタイトルを `aria-labelledby` で指し、`showModal()` で開いて、中で Tab のフォーカスを循環させる'
-  - 閉じるボタンは `aria-label` と `title` に `再生を閉じる` を持ち、ライトボックスと同じ四角の外観にする
-  - 動画・音声は `controls` を持ち、`aria-label` にラベルを入れる
+  rules:
+    - '`dialog` は上のバーのタイトルを `aria-labelledby` で指し、`showModal()` で開いて、中で Tab のフォーカスを循環させる'
+    - 閉じるボタンは `aria-label` と `title` に `再生を閉じる` を持ち、ライトボックスと同じ四角の外観にする
+    - 動画・音声は `controls` を持ち、`aria-label` にラベルを入れる
 uses:
   - component: CMP-472-31#
     how: 閉じるボタンの外観（`mdmark-lightbox-tool`）・ダイアログの大きさと背面をライトボックスと統一する
 refs:
-  - IF-472-35#constraints[動画と音声の再生のダイアログ]
+  - to: IF-472-35
+    item: constraints[動画と音声の再生のダイアログ]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「動画と音声の再生のダイアログ」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
   HTML: '`<dialog class="mdmark-media-modal" closedby="any" aria-labelledby="{id}"><div class="mdmark-media-modal-head"><p class="mdmark-media-modal-title" id="{id}">{label}</p><button class="mdmark-lightbox-tool" type="button" aria-label="再生を閉じる" title="再生を閉じる">…</button></div><div class="mdmark-media-modal-stage"><video src controls autoplay playsinline aria-label></video></div><p class="mdmark-media-modal-caption">{caption}</p></dialog>`。並びは確認ログのモックへの合意。モックは `docs/mock/components/media/` の再生のダイアログの場面'
 tags:

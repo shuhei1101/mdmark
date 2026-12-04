@@ -34,27 +34,27 @@ states:
 lead: '`<!-- html -->` の範囲のコードブロックに記載した HTML を、その場に描く枠。列より広いときだけ中で横にスクロールし、中の図の部品だけに拡大・縮小を付ける。'
 args:
   - name: html
-    type: 文字列
+    type: string
     required: true
     description: 許可の検査にかけた後の HTML（インターフェース定義『文書をHTML文字列にする』の制約「埋め込んだ HTML」）
   - name: wide
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 列より広いか。`true` のとき class `is-wide` と `tabindex="0"` を付け、中で横にスクロールさせる。`mount` が幅の変化ごとに決める
   - name: scope
-    type: 整数
+    type: integer
     required: false
     default: なし
     description: 文書の中の範囲の通し番号（`data-html-scope`）。`css` と `script` を指定するときに付ける
   - name: css
-    type: 文字列
+    type: string
     required: false
     default: なし
     enabled_when: '`scope` を指定したとき'
     description: 範囲の `css`。各規則を根の要素の中だけに該当するようにした `style.mdmark-html-style` を根の要素の先頭に配置する
   - name: script
-    type: オブジェクト
+    type: object
     required: false
     default: なし
     enabled_when: '`scope` を指定したとき'
@@ -70,13 +70,23 @@ uses:
   - component: CMP-472-53#
     how: 中の文字の用語に本文と同じ下線とツールチップを付ける
 accessibility:
-  - 列より広いときだけ `tabindex="0"` を持ち、キーボードで横にスクロールできる
-  - 記載した人の HTML のスクリプトとイベントの属性は落とすため、文書に記載したボタンは、範囲の `ts`・`js` が操作を付けない限り押しても何も起きない
+  rules:
+    - 列より広いときだけ `tabindex="0"` を持ち、キーボードで横にスクロールできる
+    - 記載した人の HTML のスクリプトとイベントの属性は落とすため、文書に記載したボタンは、範囲の `ts`・`js` が操作を付けない限り押しても何も起きない
 status: planned
 refs:
-  - IF-472-34#constraints[埋め込んだ HTML]
-  - IF-472-34#constraints[範囲のスクリプトと CSS]
-  - IF-472-35#constraints[範囲のスクリプト]
+  - to: IF-472-34
+    item: constraints[埋め込んだ HTML]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「埋め込んだ HTML」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-34
+    item: constraints[範囲のスクリプトと CSS]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「範囲のスクリプトと CSS」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[範囲のスクリプト]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「範囲のスクリプト」を変えるときに、この部品の外観と挙動を突き合わせる。
 test_file: tests/integration/lib/embedded-html.story.test.ts
 tags:
   - name: tool:html

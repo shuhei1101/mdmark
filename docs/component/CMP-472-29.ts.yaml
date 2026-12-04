@@ -50,12 +50,12 @@ states:
 lead: VS Code 拡張機能のプレビューのパネルで、文書の代わりに出す読み込み中の表示と、描けない理由と「リロード」。mdmark の配布物を読み込む前にも出すため、拡張機能が HTML を作る。
 args:
   - name: state
-    type: 列挙
+    type: enum
     required: true
     choices: '`loading`・`offline`・`versionMissing`・`versionUndecidable`・`diffUnsupported`・`unexpected`'
     description: 出す状態。`loading` は Spinner とタイトル「mdmark を読み込んでいます」だけを出し、他は Alert の warning でタイトル「プレビューを表示できません」と理由と「リロード」を出す
   - name: version
-    type: 文字列
+    type: string
     required: false
     default: なし
     enabled_when: '`state` が `offline` か `versionMissing`・`diffUnsupported` のとき'
@@ -99,13 +99,17 @@ css_properties:
     default: var(--vscode-focusBorder)
     description: 「リロード」のフォーカスの輪郭の色
 accessibility:
-  - 読み込み中も描けない理由も、外側は `role="status"` を持ち、状態が変わるとスクリーンリーダーがタイトルと本文を伝達する（Alert の既定の `role="alert"` を `status` に替える）
-  - タイトルは `h1`、理由は `p`。警告のアイコンは `aria-hidden="true"` で、色とアイコンに頼らず文言で伝える
-  - 'Spinner は lucide の `loader-circle` の `svg`（`role="img"`・`aria-label="読み込み中"`）で、`prefers-reduced-motion: reduce` のときは 6 秒で 1 回転にゆっくり回す'
-  - 「リロード」は `button` で、Tab で届き Enter・Space で押せる。フォーカスの輪郭を `--ring` の 2px で出す
-  - 描けない理由の文字と背景は、エディタの本文の文字と背景色にする（対比はテーマが本文に持たせる対比のまま）。警告の色（`inputValidation.warningBorder`）は線とアイコンだけに使用し、文字の背景にしない。ボタンの文字と背景（ホバーを含む）はテーマのボタンの色にする
+  rules:
+    - 読み込み中も描けない理由も、外側は `role="status"` を持ち、状態が変わるとスクリーンリーダーがタイトルと本文を伝達する（Alert の既定の `role="alert"` を `status` に替える）
+    - タイトルは `h1`、理由は `p`。警告のアイコンは `aria-hidden="true"` で、色とアイコンに頼らず文言で伝える
+    - 'Spinner は lucide の `loader-circle` の `svg`（`role="img"`・`aria-label="読み込み中"`）で、`prefers-reduced-motion: reduce` のときは 6 秒で 1 回転にゆっくり回す'
+    - 「リロード」は `button` で、Tab で届き Enter・Space で押せる。フォーカスの輪郭を `--ring` の 2px で出す
+    - 描けない理由の文字と背景は、エディタの本文の文字と背景色にする（対比はテーマが本文に持たせる対比のまま）。警告の色（`inputValidation.warningBorder`）は線とアイコンだけに使用し、文字の背景にしない。ボタンの文字と背景（ホバーを含む）はテーマのボタンの色にする
 refs:
-  - IF-472-22#constraints[描けない理由の見分け方]
+  - to: IF-472-22
+    item: constraints[描けない理由の見分け方]
+    type: references
+    when: インターフェース定義『プレビューを開く』の制約「描けない理由の見分け方」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   出典: '文言は確認ログの決定（描けないとき・読み込み中の文言、ボタンは「リロード」）。外観と配色は [VS Code の webview の画面を React（Vite + shadcn/ui）へ移す](https://github.com/shuhei1101/mdmark/pull/342) の確認ログ（モックへの合意・描けない理由と帯の配色を VS Code のテーマの色にする）。モックは `docs/mock/pages/vscode-preview/342/shadcn/` と `docs/mock/components/panel-alert/`'

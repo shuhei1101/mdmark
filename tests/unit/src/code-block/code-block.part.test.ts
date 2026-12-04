@@ -393,6 +393,7 @@ test("test_render_code_fold_toggle", async () => {
   expect(button).toContain('type="button"');
   expect(button).toContain('aria-expanded="false"');
   expect(button).toContain('aria-label="4 行目から 7 行目"');
+  expect(button).toContain('title="4 行目から 7 行目"');
   expect(button).toContain('aria-controls="c-4 c-5 c-6 c-7"');
   expect(html).toContain("<svg");
   expect(html).toContain("chevron-right");

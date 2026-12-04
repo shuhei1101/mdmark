@@ -885,6 +885,7 @@ handle.destroy();
 | `opts.default` | 任意 | 描いた直後に出すビュー（`"board"` か `"table"`）。省くと、`opts.group` があれば `"board"`、無ければ `"table"`。`opts.group` が無いときは `"table"` だけ。マーカーの `initial` に該当する |
 | `opts.filter` | 任意 | 表形式のビューで絞り込みを付ける列と種類（`select`・`text`・`date`）のオブジェクト。キーは `opts.columns` のどれか。省くと、どの列にも付けない。マーカーの `columns.{列名}.filter.type` に該当する |
 | `opts.icons` | 任意 | ボードの列の見出しの値からアイコンの名前を参照するオブジェクト。既定のアイコンに重ね、同じ値は上書きする。使用できるアイコンは [ビュー](./記法.mark.md#ビュー) のとおり。マーカーの `board.values.{値}.icon` に該当する |
+| `opts.sortOrder` | 任意 | 表形式のビューの値ごとの並べ替えの順。キーは `opts.columns` のどれか、値はセルの値をキー・整数の番号を値にしたオブジェクト。ボード表示の並びには使用しない。マーカーの `columns.{列名}.sort_order` に該当する |
 
 <!-- /table -->
 
@@ -903,7 +904,7 @@ handle.destroy();
 
 | 起きたこと | 動き |
 | --- | --- |
-| `el` が要素でない、`opts.columns` が空か文字列の配列でないか重なりを持つ、`opts.items` が配列でないか要素がオブジェクトでない、`opts.group`・`opts.filter` の列名が `opts.columns` に無い、`opts.filter` の種類が `select`・`text`・`date` でない、`opts.default` が `board`・`table` でないか `opts.group` が無いのに `board`、`opts.icons` に使用できないアイコンの名前がある | `TypeError` を同期で投げる（`Promise` は返却しない）。`el` は書き換えず、メッセージに誤った引数の名前を含める |
+| `el` が要素でない、`opts.columns` が空か文字列の配列でないか重なりを持つ、`opts.items` が配列でないか要素がオブジェクトでない、`opts.group`・`opts.filter` の列名が `opts.columns` に無い、`opts.filter` の種類が `select`・`text`・`date` でない、`opts.default` が `board`・`table` でないか `opts.group` が無いのに `board`、`opts.icons` に使用できないアイコンの名前がある、`opts.sortOrder` の列名が `opts.columns` に無いか値に整数でない番号がある | `TypeError` を同期で投げる（`Promise` は返却しない）。`el` は書き換えず、メッセージに誤った引数の名前を含める |
 | ビューの部品のモジュールを読み込めない | `el` の中にタイトル `この箇所を表示できません` の [通知ブロック](./用語集.mark.md) を配置し、`Promise` を元のエラーで reject する |
 
 ## 表をカスタム要素で描く
@@ -1239,7 +1240,7 @@ mdmark.mount(document.querySelector("#doc"), { markdown });
 | 変数 | 明るい配色 | ダークの配色 | 使用する場所 |
 | --- | --- | --- | --- |
 | `--mdmark-color-bg` | `#ffffff` | `#131316` | 描く先の要素とまとめた HTML の背景 |
-| `--mdmark-color-bg-opaque` | `#ffffff` | `#131316` | ツールチップ・メニュー・全画面の図などの浮く部品、表の本文の行・留める見出し・選んだタブの背景、注意書き・図・バッジで色を混ぜる先の色、「コメントを保存」のボタンの文字。`--mdmark-color-bg` を透明にするときは、周りの面の色を指定する |
+| `--mdmark-color-bg-opaque` | `#ffffff` | `#131316` | ツールチップ・メニュー・全画面の図などの浮く部品、表の本文の行・留める見出し・選んだタブの背景、注意書き・図・バッジで色を混ぜる先の色、「コメントを保存」のボタンの文字。`--mdmark-color-bg` を不透明な色にすればその色、透明にすれば既定の背景色、半透明にすれば既定の背景色に重ねた色になる（相対色の構文を使用できないブラウザでは既定の背景色）。直接指定するとその色になる |
 | `--mdmark-color-text` | `#18181b` | `#ededef` | 本文の文字と、コメントの入力欄の「コメントを保存」のボタンの背景と線 |
 | `--mdmark-color-heading` | `#18181b` | `#ededef` | 見出しの文字 |
 | `--mdmark-color-muted` | `#52525b` | `#b4b4bc` | 引用・読み込み中のブロックの文字 |

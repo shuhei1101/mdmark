@@ -47,20 +47,20 @@ states:
 lead: 本文の右の余白の列に、コメントの箇所の行の高さで配置するボタン。押すと箇所までスクロールし、その箇所の吹き出しを開く。HTML 文字列を返却する。
 args:
   - name: quote
-    type: 文字列
+    type: string
     required: true
     description: 行の最初の箇所の選んだ文字。スクリーンリーダー向けの名前に入れ、文字として出し、HTML として解釈しない
   - name: count
-    type: 整数
+    type: integer
     default: '1'
     choices: 1 以上
     description: 同じ行の箇所の数。2 以上のときアイコンの後ろに数を出す
   - name: current
-    type: 真偽値
+    type: boolean
     default: 'false'
     description: 箇所のうち吹き出しを開いているものがあるか。`data-current` に入れる
   - name: closed
-    type: 列挙
+    type: enum
     default: なし（閉じた中の箇所でない）
     choices: section・tab・row
     description: 箇所を包む、いちばん外側の閉じた要素の種類。`data-closed` に入れ、線を破線にする
@@ -75,13 +75,20 @@ css_properties:
     default: 2.25rem
     description: 本文の列の右に配置する余白の列の幅
 accessibility:
-  - '`button`（`type="button"`）で、`aria-label` と `title` に `コメント {count が 2 以上なら「{count} 件、」}「{quote}」{closed があれば（閉じたセクションの中・選ばれていないタブの中・閉じた行の詳細の中）}` を入れる'
-  - アイコンの `svg` は `aria-hidden="true"` にする
-  - 開いている箇所は背景と文字の色の反転、閉じた中の箇所は破線で示し、色だけに頼らない
-  - 押せる範囲は外観の 1.5rem の四方から 0.375rem ずつ広げる。`:focus-visible` でリンクの色の輪郭を出す
+  rules:
+    - '`button`（`type="button"`）で、`aria-label` と `title` に `コメント {count が 2 以上なら「{count} 件、」}「{quote}」{closed があれば（閉じたセクションの中・選ばれていないタブの中・閉じた行の詳細の中）}` を入れる'
+    - アイコンの `svg` は `aria-hidden="true"` にする
+    - 開いている箇所は背景と文字の色の反転、閉じた中の箇所は破線で示し、色だけに頼らない
+    - 押せる範囲は外観の 1.5rem の四方から 0.375rem ずつ広げる。`:focus-visible` でリンクの色の輪郭を出す
 refs:
-  - IF-472-35#constraints[余白のマーカー]
-  - IF-472-35#constraints[余白のマーカーから移る]
+  - to: IF-472-35
+    item: constraints[余白のマーカー]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「余白のマーカー」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[余白のマーカーから移る]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「余白のマーカーから移る」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<button class="mdmark-comment-marker" type="button" aria-label="…" title="…" data-closed="…" data-current>{アイコン}<span>{count}</span></button>`。縦の位置（`style` の `top`）は `mount` が入れる。モックは `docs/mock/components/comment-margin-marker/`'

@@ -122,54 +122,54 @@ lead: |-
   出し方（hover・fixed）と、描く先の要素の幅 48rem 未満の狭い幅の帯を CSS で切り替える。
 args:
   - name: headings
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 文書の頭からの h1・h2・h3（`{ level, id, text, changed }`）。閉じたセクションと選ばれていないタブの中の見出しも含める。深い階層は直前の浅い階層の入れ子にする。`changed` が `true` の見出しは比較元から変わったセクションで、項目のリンクに `data-changed`・`aria-label="{text}（変更）"` と末尾の変更のマーカー、右端の線に `data-changed` を付ける（省くと付けない）
+    description: 文書の頭からの h1・h2・h3（`{ level, id, text, changed }`）。閉じたセクションと選ばれていないタブの中の見出しも含める。深い階層は直前の浅い階層の入れ子にする。`changed` が `true` の見出しは比較元から変わったセクションで、項目のリンクに `data-changed`・`aria-label="{text}（変更）"` と末尾の変更のマーカー、右端の線に `data-changed` を付ける（省くと付けない）（要素はオブジェクト）
   - name: mode
-    type: 列挙
+    type: enum
     required: false
     default: hover
     choices: hover / fixed
     description: 出し方。hover は右端の線を出し、指すかフォーカスで目次を重ねて出す。fixed は目次を出すボタンでサイドバーを開閉する
   - name: sections
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: すべて展開・すべて折りたたむのボタンを配置するか（`sections` の機能）
   - name: open
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 目次を出しているか。目次を出すボタンの `aria-expanded` と aside の `data-open` に写す。`mount` は出していない状態で描く
   - name: pinned
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     enabled_when: '`mode` が `hover` のとき'
     description: ピン止めしているか。ピン止めのボタンの `aria-pressed` と aside の `data-pinned` に写す。`mount` は解除した状態で描く
   - name: current
-    type: 文字列
+    type: string
     required: false
     description: 今いるセクションの見出しの ID。その項目に `aria-current="location"`、右端の線の対応する線に `data-current` を付ける。省くと付けない
   - name: markdownButtons
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: 頭に Markdown でコピー・Markdown でエクスポートのボタンを配置するか（`markdown-buttons` の機能）
   - name: markdownCopy
-    type: 列挙
+    type: enum
     required: false
     default: idle
     choices: idle / copied / failed
     enabled_when: '`markdownButtons` が `true` のとき'
     description: Markdown でコピーのボタンの状態。copied はアイコンを check、failed は circle-alert にし、failed のときは頭の下にコピーできなかったときのパネルを配置する。`mount` は idle で描き、押した結果で書き換える
   - name: markdownCopyReason
-    type: 文字列
+    type: string
     required: false
     enabled_when: '`markdownCopy` が `failed` のとき'
     description: コピーできなかった理由。パネルの見出しの `クリップボードにコピーできませんでした` の後ろに括弧で添える。省くと添えない
   - name: markdownText
-    type: 文字列
+    type: string
     required: false
     enabled_when: '`markdownCopy` が `failed` のとき'
     description: パネルの入力欄に入れる変換した Markdown
@@ -236,26 +236,51 @@ css_properties:
     default: 0.875rem
     description: hover で開く目次の枠の上端を、`--mdmark-sticky-top` の位置から下げる余白
 accessibility:
-  - 目次のパネルは `nav` で、`aria-label="右側の目次"` を持つ。見えるタイトルは持たず、本文の `<!-- toc -->` の目次（`aria-label="目次"`）とランドマークの名前を分ける
-  - 目次を出すボタンは `aria-label`・`title` を「目次を表示」にし、`aria-expanded`・`aria-controls` で目次を出しているかを示す
-  - ピン止めのボタンは `aria-label`・`title` を「目次をピン止め」にし、`aria-pressed` で状態を示す。押した後はアイコンの形状（点線の右の列から実線の右の列）と選択中の背景でも示し、色だけで示さない
-  - すべて展開・すべて折りたたむのボタンは文字を持たず、`aria-label`・`title` を「すべて展開」「すべて折りたたむ」にする
-  - 今いるセクションの項目は `aria-current="location"` を持ち、背景と文字の色で示す（太さは変えない）
-  - 右端の線は `aria-hidden="true"` でスクリーンリーダーに伝えない。hover の出し方でも、キーボードのフォーカス（`:focus-visible` の要素）が目次の中に入れば目次を出す。ポインターで押したボタンに残るフォーカスでは出し続けない
-  - 出している目次の中で Esc を押すと目次を隠し、目次を出すボタンへフォーカスを戻す
-  - 変更のマーカーの付いた項目は、リンクの `aria-label` を `{見出しの文字}（変更）` にして読み上げで伝え、マーカーの円は `aria-hidden="true"` にする。リンクの文字には追加しない（目次を出すボタンの今いる見出しの文字に写さないため）。マーカーは色のほかに円の有無で示す
-  - Markdown のボタンは文字を持たず、`aria-label`・`title` を「Markdown でコピー」「Markdown でエクスポート」にする。2 つは `role="group"`・`aria-label="Markdown"` の並びに入れる
-  - コピーした後は見える通知を出さず、頭の中の見えない `role="status"` の要素（`mdmark-visually-hidden`）に「Markdown をコピーしました」を入れて読み上げで伝え、2 秒で空に戻す。アイコンの形状（copy から check）でも示し、色だけで示さない
-  - コピーできなかったときのパネルは表のコピーのパネルと同じ構造（`role="group"`・見出しと説明で名前を付ける）で、出したときに入力欄へフォーカスを移して全文を選択する
+  rules:
+    - 目次のパネルは `nav` で、`aria-label="右側の目次"` を持つ。見えるタイトルは持たず、本文の `<!-- toc -->` の目次（`aria-label="目次"`）とランドマークの名前を分ける
+    - 目次を出すボタンは `aria-label`・`title` を「目次を表示」にし、`aria-expanded`・`aria-controls` で目次を出しているかを示す
+    - ピン止めのボタンは `aria-label`・`title` を「目次をピン止め」にし、`aria-pressed` で状態を示す。押した後はアイコンの形状（点線の右の列から実線の右の列）と選択中の背景でも示し、色だけで示さない
+    - すべて展開・すべて折りたたむのボタンは文字を持たず、`aria-label`・`title` を「すべて展開」「すべて折りたたむ」にする
+    - 今いるセクションの項目は `aria-current="location"` を持ち、背景と文字の色で示す（太さは変えない）
+    - 右端の線は `aria-hidden="true"` でスクリーンリーダーに伝えない。hover の出し方でも、キーボードのフォーカス（`:focus-visible` の要素）が目次の中に入れば目次を出す。ポインターで押したボタンに残るフォーカスでは出し続けない
+    - 出している目次の中で Esc を押すと目次を隠し、目次を出すボタンへフォーカスを戻す
+    - 変更のマーカーの付いた項目は、リンクの `aria-label` を `{見出しの文字}（変更）` にして読み上げで伝え、マーカーの円は `aria-hidden="true"` にする。リンクの文字には追加しない（目次を出すボタンの今いる見出しの文字に写さないため）。マーカーは色のほかに円の有無で示す
+    - Markdown のボタンは文字を持たず、`aria-label`・`title` を「Markdown でコピー」「Markdown でエクスポート」にする。2 つは `role="group"`・`aria-label="Markdown"` の並びに入れる
+    - コピーした後は見える通知を出さず、頭の中の見えない `role="status"` の要素（`mdmark-visually-hidden`）に「Markdown をコピーしました」を入れて読み上げで伝え、2 秒で空に戻す。アイコンの形状（copy から check）でも示し、色だけで示さない
+    - コピーできなかったときのパネルは表のコピーのパネルと同じ構造（`role="group"`・見出しと説明で名前を付ける）で、出したときに入力欄へフォーカスを移して全文を選択する
 refs:
-  - IF-472-35#constraints[右側の目次]
-  - IF-472-35#constraints[右側の目次の出し方]
-  - IF-472-35#constraints[狭い幅の右側の目次]
-  - IF-472-35#constraints[今いるセクション]
-  - IF-472-35#constraints[すべて展開・すべて折りたたむ]
-  - IF-472-35#constraints[右側の目次の重なりと留める位置]
-  - IF-472-35#constraints[右側の目次の変更のマーカー]
-  - IF-472-35#constraints[Markdown のコピーとエクスポートのボタン]
+  - to: IF-472-35
+    item: constraints[右側の目次]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「右側の目次」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[右側の目次の出し方]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「右側の目次の出し方」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[狭い幅の右側の目次]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「狭い幅の右側の目次」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[今いるセクション]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「今いるセクション」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[すべて展開・すべて折りたたむ]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「すべて展開・すべて折りたたむ」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[右側の目次の重なりと留める位置]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「右側の目次の重なりと留める位置」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[右側の目次の変更のマーカー]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「右側の目次の変更のマーカー」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[Markdown のコピーとエクスポートのボタン]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「Markdown のコピーとエクスポートのボタン」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 aliases:
   - サイドの目次

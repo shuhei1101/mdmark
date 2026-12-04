@@ -29,6 +29,7 @@ test("test_check_view_options", async () => {
     default: "table",
     filter: { 担当: "select" },
     icons: { 完了: "archive" },
+    sortOrder: { 状態: { 未着手: 1, 完了: 4 } },
   };
   // 実行・検証
   expect(() => checkViewOptions(el, opts)).not.toThrow();
@@ -56,6 +57,15 @@ test("test_check_view_options_when_invalid", async () => {
     {
       opts: { ...VALID, group: "状態", icons: { 完了: "rocket" } },
       name: "opts.icons",
+    },
+    {
+      opts: { ...VALID, sortOrder: { 状態: { 未着手: 1, 完了: "4" } } },
+      name: "opts.sortOrder",
+    },
+    { opts: { ...VALID, sortOrder: { 状態: [1, 2] } }, name: "opts.sortOrder" },
+    {
+      opts: { ...VALID, sortOrder: { 優先度: { 高: 1 } } },
+      name: "opts.sortOrder",
     },
   ];
   // 実行・検証

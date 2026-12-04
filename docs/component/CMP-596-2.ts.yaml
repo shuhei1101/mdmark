@@ -28,64 +28,64 @@ states:
 lead: map の `architecture-beta` を、service をアイコンを持つノード、group をアイコンつきのタイトルを持つグループ、junction を小さい点にして構成図の部品の上に描き、線を指定の辺から引く。
 args:
   - name: layout
-    type: オブジェクト
+    type: object
     required: true
     description: 自動配置の結果（`MapLayout`）。service と junction はノード、group はグループ。線の経路は辺の指定から再計算した点の並び
   - name: layout.nodes[].archIcon
-    type: 列挙
+    type: enum
     required: false
     default: なし（アイコンを出さない）
     choices: cloud・database・disk・internet・server
     description: service のアイコン。Lucide の cloud・database・hard-drive・globe・server で描く
   - name: layout.groups[].archIcon
-    type: 列挙
+    type: enum
     required: false
     default: なし（アイコンを出さない）
     choices: cloud・database・disk・internet・server
     description: group のタイトルのアイコン。閉じた group のノードにも出す。描き方は `layout.nodes[].archIcon` と同じ
   - name: layout.nodes[].junction
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: '`true` のノードは 16px の点で描き、名前と種類の行を出さない'
   - name: layout.wires[].head
-    type: 列挙
+    type: enum
     required: false
     default: none
     choices: none・end・start・both
     description: 矢じりを付ける端。`--` は `none`、`-->` は `end`、`<--` は `start`、`<-->` は `both`
   - name: collapsed
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 閉じた group の ID。名前の行の下の行に「service {数} 件」を出し、中の service の線は閉じたノードの同じ辺から引く
   - name: entered
-    type: 文字列
+    type: string
     required: false
     default: なし（全体）
     description: 中へ入った group の ID。構成図の部品と同じ
   - name: selected
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 選んだ service の ID。構成図のノードと同じく、つながる線と相手・最短の経路を残す
   - name: focus
-    type: オブジェクト
+    type: object
     required: false
     default: なし（薄くしない）
     description: 案内・線のホバーで強調する service と線。構成図の部品と同じ
   - name: packets
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: データの印を流す関係（線）。構成図の部品と同じ
+    description: データの印を流す関係（線）。構成図の部品と同じ（要素はオブジェクト）
   - name: hints
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: '`false` のとき、service・group・junction の説明のマーカーを配置せず、線の押せる帯に `aria-describedby` を付けない'
   - name: terms
-    type: オブジェクト
+    type: object
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応。service の名前の中の用語を `span.mdmark-term` にする（group のタイトルは押せる要素のため付けない）
@@ -108,11 +108,15 @@ uses:
   - component: CMP-472-38#
     how: service・group・junction・線の説明
 accessibility:
-  - service のノードは構成図のノードと同じく押せる要素がフォーカスを受ける。アイコンは `aria-hidden` で、名前を読み上げの対象にする
-  - junction は `aria-label="分岐点"` を持ち、フォーカスを持たない
-  - 線の押せる帯は `aria-label="{元}から{先}への線"` を持つ
+  rules:
+    - service のノードは構成図のノードと同じく押せる要素がフォーカスを受ける。アイコンは `aria-hidden` で、名前を読み上げの対象にする
+    - junction は `aria-label="分岐点"` を持ち、フォーカスを持たない
+    - 線の押せる帯は `aria-label="{元}から{先}への線"` を持つ
 refs:
-  - IF-472-35#constraints[map のアーキテクチャ図]
+  - to: IF-472-35
+    item: constraints[map のアーキテクチャ図]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map のアーキテクチャ図」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 test_file: tests/integration/lib/map-architecture.story.test.ts
 tags:

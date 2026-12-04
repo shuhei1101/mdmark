@@ -212,6 +212,68 @@ flows:
       - カードを押して動かしてもスクロールせず、200px 動かして離したときは `mdmark-item-click` が届かない。動かさずに押して離したときは 1 回届く
       - '`dragScroll` を持たない要素では、背景を動かしてもスクロールしない'
     test: test_normal_when_board_dragged
+  - name: 正常系（ビューの列に並べ替えの順を指定する）
+    summary: '`sortOrder` の列を、表形式で番号の順に並べ、番号の無い値を向きによらず末尾に並べる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 列名と項目
+        description: '`名前`・`状態` の 2 列と 6 件（キーは `R1`〜`R6`）。`default` は `table`、`sortOrder` は `{ "状態": { "未着手": 1, "停止中": 2, "進行中": 3, "完了": 4 } }`'
+        notes: 状態は上から `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: columns・items・default・sortOrder を指定する
+        V->>A: 表形式のビュー
+        A->>V: 状態の列の見出しを押す
+        V->>A: 番号の降順に並んだ行
+        A->>V: 状態の列の見出しをもう一度押す
+        V->>A: 番号の昇順に並んだ行
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目に押した後、状態の列の `th` の `aria-sort` が `descending` で、行が `R1`・`R4`・`R5`・`R3`・`R6`・`R2` の順
+      - 2 回目に押した後、`aria-sort` が `ascending` で、行が `R3`・`R6`・`R5`・`R4`・`R1`・`R2` の順
+      - '`sortOrder` を指定しない名前の列の並べ替えは、指定しないときと同じ'
+    test: test_normal_when_sort_order_specified
+    refs:
+      - SC-797-2#scenarios[正常シナリオ（ビューの列に並べ替えの順を指定する）]
+  - name: 異常系（ビューの並べ替えの順の誤り）
+    summary: 番号が整数でないか列名に無い列を持つ `sortOrder` は、例外を投げずに要素の中へ通知ブロックを配置する
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。`<mdmark-view>` の後ろに文字 `後ろの段落` の `p` を持つ
+      - name: 誤った指定
+        description: '正常系の列名と項目で、`sortOrder` に `{ "状態": { "未着手": 1, "完了": "4" } }` を指定するものと、`{ "優先度": { "高": 1 } }`（列名に無い）を指定するものの 2 通り'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 誤った sortOrder を代入する
+        V->>V: 指定を確認する
+        V->>A: 要素の中に通知ブロック
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 通りとも、プロパティの代入が例外を投げない
+      - 要素の中にタイトル `この箇所を表示できません` の通知ブロックがあり、本文が `sortOrder` を `code` 要素で持つ
+      - 後ろの段落が表示されている
+    test: test_error_when_sort_order_invalid
+    refs:
+      - SC-797-2#scenarios[異常シナリオ（ビューの並べ替えの順の誤り）]
 idempotent: true
 side_effects: 要素の中身を書き換え、ビューの操作を要素の中に付ける。初めて描くときにビューの部品のモジュール（`dist/view.js`）を読み込む。要素から `mdmark-item-click` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -320,6 +382,14 @@ request:
     default: '`false`'
     location: argument
     description: '`true` のとき、ボードの背景（カード・ボタンの外）をポインターでドラッグするとボードを横にスクロールする（要素のプロパティ）'
+  - name: sortOrder
+    type: Record<string, Record<string, number>>
+    required: false
+    default: なし（どの列も値の並べ方は今のまま）
+    location: argument
+    description: 表形式で値ごとの並べ替えの順を指定する列と、値ごとの番号（要素のプロパティ）。`mountView` の `opts.sortOrder` と同じ
+    notes: データ『ビューのカスタム要素の指定』の `sortOrder`
+    example: '{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }'
 response:
   - name: mdmark-item-click.detail.key
     type: string

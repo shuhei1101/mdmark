@@ -4413,6 +4413,8 @@ flows:
       - el の背景色と、el の `--mdmark-color-bg-opaque` の計算値が `rgb(34, 34, 34)`
       - 図のツールチップの背景色の計算値が `rgb(34, 34, 34)`
     test: test_normal_when_bg_overridden
+    refs:
+      - SC-472-25#scenarios[正常シナリオ（背景だけを不透明な色で上書きする）]
   - name: 正常系（描く先の外に配置する部品の背景）
     summary: body の直下に配置するコメントの入力欄は、`--mdmark-color-bg-opaque` を `:root` と配色の class から継承し、透けない
     setup:
@@ -11833,6 +11835,108 @@ flows:
     test: test_normal_when_table_sort_order
     refs:
       - SC-472-73#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+  - name: 正常系（背景だけを透明・半透明にする）
+    summary: 利用側が `--mdmark-color-bg` だけを透明・半透明にすると、`--mdmark-color-bg-opaque` はテーマの既定の背景色か、既定の背景色に重ねた色になり、浮く部品が透けない
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: OS の配色はライト
+      - name: 利用側の CSS
+        description: 層の外で `.mdmark` に `--mdmark-color-bg` だけを記載する
+        notes: 値は 1 回目が `transparent`、2 回目が `rgba(0, 0, 0, 0.2)`
+      - name: 表と map の ER 図を持つ Markdown
+        description: 正常系（背景を透明にして不透明な背景を指定する）と同じ
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>P: 表と ER 図を描く
+        P->>M: ER 図のテーブルの説明のマーカーにポインターを乗せる
+        M->>P: 図のツールチップを出す
+        P->>P: --mdmark-color-bg を半透明に替える
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`transparent` のとき、el の `--mdmark-color-bg-opaque` の計算値と図のツールチップの背景色の計算値が `rgb(255, 255, 255)`'
+      - '`rgba(0, 0, 0, 0.2)` のとき、el の `--mdmark-color-bg-opaque` の計算値と図のツールチップの背景色の計算値が `rgb(204, 204, 204)`'
+    test: test_normal_when_bg_transparent_only
+    refs:
+      - SC-472-25#scenarios[正常シナリオ（背景を透明にして浮く部品と留まる部品を出す）]
+  - name: 異常系（map の部品を読み込めない）
+    summary: map の部品のモジュールを読み込めないとき、map が描く種類の mermaid のコードブロックの前に通知ブロックを配置し、コードブロックのまま残す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: mermaid のコードブロックを持つ Markdown
+        description: map の範囲の外の `flowchart` と、map の範囲の中の `sequenceDiagram` の 2 つの mermaid のコードブロックを持つ文書
+      - name: Mock
+        description: '`setPartModuleLoader` で map の関数を、Error で拒否する関数に差し替える。`console.error` を記録する'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant X as map の部品
+        P->>M: mount(el, { markdown })
+        M->>P: map が描く種類の mermaid のコードブロックを、コードブロックのまま描く
+        M->>X: map の部品のモジュールを読み込む
+        X-->>M: 拒否
+        M->>P: コードブロックの前に通知ブロックを配置する
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mount` が例外を投げない'
+      - 2 つの `div.mdmark-code` が見えていて、その前にそれぞれタイトル `この図を表示できません` の通知ブロック（`mdmark-notice`）があり、読み込み中のブロックが残っていない
+      - '`console.error` の記録が 1 件以上ある'
+    test: test_error_when_map_module_not_found
+    refs:
+      - SC-472-11#scenarios[異常シナリオ（map の部品を読み込めない）]
+  - name: 正常系（ビューの値ごとの並べ替えの順）
+    summary: ビューのマーカーの `columns.{列名}.sort_order` の列は、表形式のビューで番号の順に並べ、番号の無い値を向きによらず末尾に並べる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 値ごとの並べ替えの順を記載したビューの Markdown
+        description: '`<!-- view: {"board": {"group": {"column": "状態"}}, "initial": "table", "columns": {"状態": {"sort_order": {"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}}}} -->` 〜 `<!-- /view -->` で、名前・状態の 2 列 6 行の表を囲んだ文書'
+        notes: 状態の列の値は上から `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`。名前は上から `R1`〜`R6`
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>P: 表形式のビューを描く
+        P->>M: 状態の列の見出しを押す
+        M->>P: 番号の降順に並べ替える
+        P->>M: 状態の列の見出しをもう一度押す
+        M->>P: 番号の昇順に並べ替える
+        P->>M: 「ボード」を押す
+        M->>P: ボード表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目に押した後、状態の列の `th` の `aria-sort` が `descending` で、行が `R1`・`R4`・`R5`・`R3`・`R6`・`R2` の順
+      - 2 回目に押した後、`aria-sort` が `ascending` で、行が `R3`・`R6`・`R5`・`R4`・`R1`・`R2` の順
+      - ボードの列の並びと列の中の項目の並びは、`sort_order` を記載しないビューと同じ
+      - ビューの範囲の上に記載の警告が無い
+    test: test_normal_when_view_sort_order
+    refs:
+      - SC-472-29#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -12374,6 +12478,9 @@ exceptions:
   - name: TypeError（描いた結果）
     condition: '`opts.markdown` も `opts.rendered` も無い。または `opts.rendered` を `opts.diffSource`・`opts.baseMarkdown`・`opts.commentStore` と一緒に指定した'
     notes: 何も描かずに投げる
+  - name: なし（map の部品を読み込めない）
+    condition: map の部品のモジュール（`dist/map.js`）を読み込めない。`setPartModuleLoader` で指定した map の関数が拒否する
+    notes: 例外を投げず、map が描く種類の mermaid のコードブロック（map の範囲の外を含む）の前に、mermaid を読み込めないときと同じタイトルと案内の通知ブロックを配置し、コードブロックを残す。元のエラーを `console.error` に出す
 constraints:
   - item: 描く本文
     constraint: '`render(markdown, { config })` が返却する HTML 文字列と同じ'
@@ -12593,11 +12700,11 @@ constraints:
   - item: ビューのマーカー
     constraint: '`<!-- view: {JSON のオブジェクト} -->` 〜 `<!-- /view -->` の範囲の最初の表を項目にする（見出しの行が列名、本文の行が項目、セルの文字が値）。
 
-      キーは ER 図『ビューのマーカーの設定』に従い、`board.group.column`（ボードで分ける列）・`initial`（描いた直後のビュー `board`・`table`。既定は `board` があれば `board`）・`columns.{列名}.filter`・`columns.{列名}.sort`（記法の表と同じ記載方法）・`board.values.{値}.icon`。
+      キーは ER 図『ビューのマーカーの設定』に従い、`board.group.column`（ボードで分ける列）・`initial`（描いた直後のビュー `board`・`table`。既定は `board` があれば `board`）・`columns.{列名}.filter`・`columns.{列名}.sort`・`columns.{列名}.sort_order`（記法の表と同じ記載方法）・`board.values.{値}.icon`。
 
       `render` は範囲を class `mdmark-view` の要素にし、中に表を残す（ビューの機能がオフのときは表だけを出す）。
 
-      記載方法の誤り（範囲に表が無い・`board.group.column`・`columns.{列名}` の列が表に無い・`board.values.{値}` の値が列に無い・選べる値に無い絞り込みの種類・使用できないアイコンの名前・閉じのマーカーが無い）は、範囲の上に記載の警告を出し、読み込めた指定だけを適用する。
+      記載方法の誤り（範囲に表が無い・`board.group.column`・`columns.{列名}` の列が表に無い・`board.values.{値}` の値が列に無い・選べる値に無い絞り込みの種類・使用できないアイコンの名前・オブジェクトでないか整数でない番号を持つ `columns.{列名}.sort_order`・閉じのマーカーが無い）は、範囲の上に記載の警告を出し、読み込めた指定だけを適用する。
 
       知らないキーは警告を出さずに無視する。
 
@@ -12610,7 +12717,7 @@ constraints:
 
       描く先の幅に収まらない列はボードの中で横にスクロールさせる。
 
-      表形式は範囲の表をそのまま使用し、記法の表と同じ並べ替え（長文の列と `columns.{列名}.sort` が `false` の列には付けない）と、`columns.{列名}.filter` の列にだけ記法の表と同じ絞り込みを付ける（制約の「表の操作」）。
+      表形式は範囲の表をそのまま使用し、記法の表と同じ並べ替え（長文の列と `columns.{列名}.sort` が `false` の列には付けない。`columns.{列名}.sort_order` の列は記法の表と同じ値ごとの番号の順。制約「値ごとの並べ替えの順」）と、`columns.{列名}.filter` の列にだけ記法の表と同じ絞り込みを付ける（制約の「表の操作」）。
 
       絞り込みは表形式にだけ適用し、ボードは常に全ての項目を出し、表形式に戻すと絞り込みは残っている。
 
@@ -12977,8 +13084,14 @@ constraints:
     constraint: 色の名前ごとに、面の薄い色 `--mdmark-color-accent-{色}-bg` と文字の色 `--mdmark-color-accent-{色}-text` の CSS 変数を、選べるテーマのそれぞれの明るい配色と暗い配色で持つ（色の名前は インターフェース定義『文書をHTML文字列にする』の制約「色の名前」）。`data-color` を持つ強調した列のセルと行は面の薄い色、バッジは面の薄い色と文字の色、本文の文字の色の `mdmark-color` は文字の色と太字にする。強調した列の見出しのセルに下端の線、色を付けた行に上下の線を付ける。どの組も、文字と面のコントラストを 4.5:1 以上にする。印刷では選んだテーマの明るい配色の値で色を残す
     notes: 値は [デザイン方針](../design-policy.md)。利用側は層の外でこの変数を上書きできる（制約「テーマ」）
   - item: 不透明な背景
-    constraint: '`--mdmark-color-bg` は描く先の要素（`.mdmark`）とまとめた HTML（`.mdmark-bundle`）の背景だけに使用し、浮く部品・覆い・留める見出しの背景と、背景色を混ぜた塗り・背景色の線と文字は `--mdmark-color-bg-opaque` を使用する。`--mdmark-color-bg-opaque` の既定は `var(--mdmark-color-bg)` で、`:root` と `.mdmark` で宣言する'
-    notes: 利用側が `--mdmark-color-bg` を透明にして周りの面になじませるときは、`--mdmark-color-bg-opaque` に周りの面の色を指定する（[--mdmark-color-bg を透明にすると、表の端の影・全画面の図・ツールチップの地が透ける](https://github.com/shuhei1101/mdmark/issues/167)）。`.mdmark` で宣言するのは、`.mdmark` で上書きした `--mdmark-color-bg` を受けるため。`:root` で宣言するのは、body の直下のコメントの入力欄・吹き出しと、`.mdmark` の兄弟のまとめた HTML の帯・一覧のパネルが継承するため。配色の規則（親の class・選んだテーマ・OS のダーク・印刷）は `:root` の `--mdmark-color-bg` を替えるので、`:root` の `--mdmark-color-bg-opaque` も追従する
+    constraint: '`--mdmark-color-bg` は描く先の要素（`.mdmark`）とまとめた HTML（`.mdmark-bundle`）の背景だけに使用し、浮く部品・覆い・留める見出しの背景と、背景色を混ぜた塗り・背景色の線と文字は `--mdmark-color-bg-opaque` を使用する。`--mdmark-color-bg-opaque` の既定は、`--mdmark-color-bg` をそのテーマの既定の背景色の上に重ねた色にする（`--mdmark-color-bg` が不透明ならその色、透明なら既定の背景色、半透明なら重ねた色）。
+
+      既定の背景色は各テーマの規則が `--mdmark-color-bg-base-r`・`--mdmark-color-bg-base-g`・`--mdmark-color-bg-base-b`（0〜255 の数。今の各テーマの固定の値 `#ffffff`・`#131316` などの成分）で宣言し、利用側が上書きする変数にはしない。
+
+      `--mdmark-color-bg-opaque` は `:root` と `.mdmark` で、相対色の構文 `rgb(from var(--mdmark-color-bg) calc(r * alpha + var(--mdmark-color-bg-base-r) * (1 - alpha)) calc(g * alpha + var(--mdmark-color-bg-base-g) * (1 - alpha)) calc(b * alpha + var(--mdmark-color-bg-base-b) * (1 - alpha)) / 1)` の 1 つの式で、`@supports (color: rgb(from red r g b))` の中で宣言し（末尾の `/ 1` で結果を不透明にする）、`@property`（`syntax: "<color>"`・`inherits: true`・`initial-value: #ffffff`）で登録して計算値を色にする。
+
+      相対色の構文を使用できないブラウザ（`@supports (color: rgb(from red r g b))` が偽）では、`:root` だけで `rgb(var(--mdmark-color-bg-base-r) var(--mdmark-color-bg-base-g) var(--mdmark-color-bg-base-b))` を宣言し、既定の背景色の固定の値にする'
+    notes: 利用側が `--mdmark-color-bg` を透明にして周りの面になじませるときは、`--mdmark-color-bg-opaque` に周りの面の色を指定する（[--mdmark-color-bg を透明にすると、表の端の影・全画面の図・ツールチップの地が透ける](https://github.com/shuhei1101/mdmark/issues/167)）。不透明な色で上書きしたときに追従するのは [#282](https://github.com/shuhei1101/mdmark/issues/282)、透明にしたときに透けないのは [#856](https://github.com/shuhei1101/mdmark/issues/856) の決定で、既定の背景色に重ねる式で両方を満たす。既定の背景色を成分の数で持つのは、相対色の構文が 1 つの色の成分しか参照できないため。相対色の構文を使用できないブラウザでは追従せず、透けないことだけを保つ。相対色の構文はアルファを省くと `from` の色のアルファを引き継ぐため、`/ 1` で不透明にする。式を `@supports` の中で宣言するのは、使用できないブラウザで `@property` の `initial-value` の `#ffffff` になり、暗い配色でも白になるため。`.mdmark` で宣言するのは、`.mdmark` で上書きした `--mdmark-color-bg` を受けるため。`:root` で宣言するのは、body の直下のコメントの入力欄・吹き出しと、`.mdmark` の兄弟のまとめた HTML の帯・一覧のパネルが継承するため。配色の規則（親の class・選んだテーマ・OS のダーク・印刷）は `:root` の `--mdmark-color-bg` を替えるので、`:root` の `--mdmark-color-bg-opaque` も追従する
   - item: ライトボックス
     constraint: '`lightbox` がオンのとき、`figure.mdmark-image` の中の `img` のうち `data-nolightbox` を持たないものを、`<button class="mdmark-image-open" type="button" aria-label="画像を拡大: {alt}">` と右上の拡大のアイコン（`aria-hidden`）で包む（リンクの中の画像と、文の中の画像は包まない）。
 
@@ -13282,7 +13395,7 @@ constraints:
     decided_by: SC-472-11#scenarios[正常シナリオ（click の行の URL でノードをリンクにする）]
     notes: '`securityLevel: "strict"` の mermaid 12.3.0 は、URL の行のノードを `xlink:href` だけを持つ `<a>` で囲み、`target` を除外する（作業 PR #618 の計画書の実測）。`href` を持たないため、本文の `a[href]` のクリックを検出する利用側が受け取れない。許可しない URL に警告を出さないのは作業 PR #618 のレビューの回答'
   - item: mermaid を読み込めないとき
-    constraint: mermaid を読み込めないときは、各 mermaid の対象の読み込み中のブロックを通知ブロック（本文の文言は画面設計『文書』）に替え、コードブロックを出して残す。解釈できないソースは読み込み中のブロックを記載の警告に替え、コードブロックを出して残す
+    constraint: mermaid を読み込めないときは、各 mermaid の対象の読み込み中のブロックを通知ブロック（本文の文言は画面設計『文書』）に替え、コードブロックを出して残す。map の部品のモジュール（`dist/map.js`）を読み込めないときは、map が描く種類の mermaid のコードブロック（map の範囲の外を含む）の前に、mermaid を読み込めないときと同じタイトルと案内の通知ブロックを配置し、コードブロックを残す。解釈できないソースは読み込み中のブロックを記載の警告に替え、コードブロックを出して残す
   - item: フロントマター
     constraint: インターフェース定義『文書をHTML文字列にする』の制約「フロントマター」と同じく、文書の先頭のフロントマターを除外して描き、機能 `frontmatter` がオンのときだけ本文の先頭に閉じた折りたたみを描く。右側の目次・目次・セクションの開閉はフロントマターとその表示を対象にしない。折りたたみの開閉は、印刷の前に開く折り畳みに含める。`update` は差し替えた本文のフロントマターでもう一度決め、折りたたみの開閉は制約「再描画で部品の開閉を保つ」のとおりに描く
   - item: map の図

@@ -14,7 +14,7 @@ import {
   markOf,
   ownBlock,
 } from "../shared/tokens.syntax.ts";
-import type { FilterKind } from "../table/table.logic.ts";
+import { type FilterKind, isSortOrder } from "../table/table.logic.ts";
 import type { TableFilter } from "../table/table.part.ts";
 import {
   bodyCellsOf,
@@ -144,10 +144,29 @@ function readViewSorts(context: {
   return sorts;
 }
 
+/** 表形式の値ごとの並べ替えの順の列と組（`columns.{列名}.sort_order`。読み込めない組は `validateMarkOptions` が警告にして取り除き、表に無い列名は `readViewFilters` が警告にする） */
+function readViewSortOrders(context: {
+  mark: Mark;
+  headers: string[];
+}): TableSpec["sortOrders"] {
+  const { mark, headers } = context;
+  const sortOrders: TableSpec["sortOrders"] = [];
+  const columns = isObject(mark.options.columns) ? mark.options.columns : {};
+  for (const [name, settings] of Object.entries(columns)) {
+    const order = isObject(settings) ? settings.sort_order : undefined;
+    const column = headers.indexOf(name);
+    if (isSortOrder(order) && column >= 0) {
+      sortOrders.push({ column, order });
+    }
+  }
+  return sortOrders;
+}
+
 /** ビューの表の指定（件数・列の表示の切り替え・集計を付けない） */
 function viewTableSpec(
   filters: TableFilter[],
   sorts: TableSpec["sorts"],
+  sortOrders: TableSpec["sortOrders"],
 ): TableSpec {
   return {
     kind: "data",
@@ -159,7 +178,7 @@ function viewTableSpec(
     widths: [],
     check: [],
     sorts,
-    sortOrders: [],
+    sortOrders,
     collapse: "none",
     warnings: [],
     headRows: 1,
@@ -201,7 +220,11 @@ function readView(options: {
     group !== null && mark.options.initial !== "table" ? "board" : "table";
   warnings.push(...warningsOf(mark.raw, items));
   return {
-    tableSpec: viewTableSpec(filters, sorts),
+    tableSpec: viewTableSpec(
+      filters,
+      sorts,
+      readViewSortOrders({ mark, headers }),
+    ),
     viewSpec: { group, mode, boardDisabled, icons },
     warnings,
   };

@@ -110,7 +110,9 @@ async function useFakeModule(name: "view" | "comments"): Promise<string> {
 }
 
 /** 読み込みが必ず失敗する URL に差し替える */
-async function useBrokenModule(name: "view" | "comments"): Promise<string> {
+async function useBrokenModule(
+  name: "view" | "comments" | "map",
+): Promise<string> {
   const { setPartModuleLoader } = await loadPartModules();
   const url = URL.createObjectURL(
     new Blob(["export {};"], { type: "text/javascript" }),
@@ -405,6 +407,46 @@ test("test_attach_parts_when_module_unavailable", async () => {
   expect(root.innerHTML).toBe(before);
   expect(spy).toHaveBeenCalledTimes(1);
   expect(loggedText(spy)).toContain("view");
+  expect(loggedText(spy)).toContain(url);
+});
+
+// map を読み込めないと、map の範囲ごとにコードブロックの前へ通知ブロックを配置する（異常系）
+test("test_attach_parts_when_map_module_unavailable", async () => {
+  // 準備
+  const { attachParts } = await loadMountParts();
+  const { resolveConfig } = await import("../../../src/config.ts");
+  await resetParts();
+  const url = await useBrokenModule("map");
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const code =
+    '<div class="mdmark-code"><pre><code>flowchart LR</code></pre></div>';
+  const root = createHost(
+    `<div class="mdmark-map" data-map-plain="">${code}</div><div class="mdmark-map">${code}</div>`,
+  );
+  // 実行
+  attachParts({
+    root,
+    features: { map: true },
+    isCurrent: () => true,
+    warned: { missingStore: false },
+    config: resolveConfig({}),
+  });
+  await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+  await settle();
+  // 検証
+  const maps = [...root.querySelectorAll<HTMLElement>("div.mdmark-map")];
+  expect(maps).toHaveLength(2);
+  for (const map of maps) {
+    const codeBlock = map.querySelector<HTMLElement>(
+      ":scope > div.mdmark-code",
+    );
+    expect(codeBlock).not.toBeNull();
+    const notice = codeBlock?.previousElementSibling;
+    expect(notice?.classList.contains("mdmark-notice")).toBe(true);
+    expect(notice?.textContent).toContain("この図を表示できません");
+  }
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(loggedText(spy)).toContain("map");
   expect(loggedText(spy)).toContain(url);
 });
 

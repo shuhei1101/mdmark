@@ -36,19 +36,19 @@ states:
 lead: 差分で比べる前と後のリビジョンを選ぶ 2 つの欄と、削除した行と追加した行の数。HTML 文字列を返却する。
 args:
   - name: revisions
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: 取り出し元が返却したリビジョン（`id`・`at`・`label`・`author`）を新しい順に。2 つ以上
+    description: 取り出し元が返却したリビジョン（`id`・`at`・`label`・`author`）を新しい順に。2 つ以上（要素はオブジェクト）
   - name: before
-    type: 文字列
+    type: string
     required: true
     description: 前の欄で選んだリビジョンの `id`
   - name: after
-    type: 文字列
+    type: string
     required: true
     description: 後の欄で選んだリビジョンの `id`。`before` より新しい
   - name: counts
-    type: オブジェクト
+    type: object
     required: false
     default: なし（数の文を空にする）
     description: 削除した行と追加した行の数（`del`・`add`）。`削除した行 {del}・追加した行 {add}` を出す
@@ -69,12 +69,16 @@ css_properties:
     syntax: <color>
     description: 削除した行と追加した行の数の文字の色
 accessibility:
-  - 2 つの `select` は `label` の `前のリビジョン`・`後のリビジョン` で名前を持ち、キーで選べる
-  - 選べない項目は `disabled` にする
-  - 削除した行と追加した行の数は `role="status"` に出し、もう一度選んで変わった数をスクリーンリーダーに伝える
-  - 前と後の間の矢印のアイコンは `aria-hidden`
+  rules:
+    - 2 つの `select` は `label` の `前のリビジョン`・`後のリビジョン` で名前を持ち、キーで選べる
+    - 選べない項目は `disabled` にする
+    - 削除した行と追加した行の数は `role="status"` に出し、もう一度選んで変わった数をスクリーンリーダーに伝える
+    - 前と後の間の矢印のアイコンは `aria-hidden`
 refs:
-  - IF-472-35#constraints[比べる 2 つのリビジョン]
+  - to: IF-472-35
+    item: constraints[比べる 2 つのリビジョン]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「比べる 2 つのリビジョン」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   項目の文字: 日時を JST の `YYYY/MM/DD HH:mm` にし、`label` を空白の後に、`author` を全角の括弧で続ける。無いものは出さない

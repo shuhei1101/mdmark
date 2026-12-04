@@ -715,6 +715,62 @@ scenarios:
       - 2 つ目の一覧の場所に、引用を切る行数の指定の名前と、1 以上の整数で指定する旨を記載した誤りの通知が出る
       - 要素の後ろの段落が表示されている
     test: test_error_when_comment_list_location_invalid
+  - name: 正常シナリオ（ビューの列に並べ替えの順を指定する）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（ビューを描く）と同じ
+      - name: ビューのデータ
+        description: 'タイトル・状態・担当の列名と 6 件の項目。状態の列でボードの列に分け、描いた直後に表形式を出し、状態の列に値ごとの並べ替えの順（`未着手`: 1・`停止中`: 2・`進行中`: 3・`完了`: 4）をプロパティで指定する'
+        notes: 状態の値は上から `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`。`保留` には番号を指定しない
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 列名・項目・状態の列の並べ替えの順をプロパティで指定する
+        V-->>U: 表形式のビュー
+        U->>V: 状態の列の見出しの並べ替えを押す
+        V-->>U: 番号の大きい順に並べ替えた表形式のビュー
+        U->>V: 状態の列の見出しの並べ替えをもう一度押す
+        V-->>U: 番号の小さい順に並べ替えた表形式のビュー
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目に押した後、見出しの `aria-sort` が `descending` で、状態の列が `完了`・`進行中`・`停止中`・`未着手`・`未着手`・`保留` の順に並ぶ
+      - 2 回目に押した後、見出しの `aria-sort` が `ascending` で、状態の列が `未着手`・`未着手`・`停止中`・`進行中`・`完了`・`保留` の順に並ぶ（番号を指定していない `保留` は向きによらず末尾）
+      - 並べ方が、『ビューで項目を確認する』の正常シナリオ（値ごとの並べ替えの順を指定する）でマーカーに同じ番号を記載したときと同じ
+      - ボード表示に切り替えると、列と項目の並びは並べ替えの順を指定しないときと同じ
+    test: test_normal_when_view_sort_order_specified
+  - name: 異常シナリオ（ビューの並べ替えの順の誤り）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（ビューを描く）と同じ
+      - name: 誤ったデータ
+        description: '正常シナリオ（ビューの列に並べ替えの順を指定する）と同じデータで、状態の列の並べ替えの順を `{"未着手": "1"}`（番号が文字列）にしたもの'
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant V as mdmark-view
+        A->>V: 番号が文字列の並べ替えの順をプロパティで指定する
+        V-->>A: 誤りの通知
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`<mdmark-view>` の場所に、並べ替えの順の指定の誤りの位置と修正方法を記載した誤りの通知が出る'
+      - ページのほかの要素は動く
+    test: test_error_when_view_sort_order_invalid
 tags:
   - name: topic:部品
     main: true

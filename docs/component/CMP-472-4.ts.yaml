@@ -59,46 +59,46 @@ states:
 lead: map の `sequenceDiagram` の全ての記法（参加者・ライフライン・メッセージ・複合フラグメント・ノート・活性化）を描き、ブロックの開閉と中だけを描く操作、参加者の選択と並べ替え、強調しない要素を薄くする表示を加える。
 args:
   - name: sequence
-    type: オブジェクト
+    type: object
     required: true
     description: 読み取った `sequenceDiagram`（`MapSequence`。`participants`・`messages`・`fragments`・`notes`・`activations`・`autonumber`）。表示する行（`sequenceRows`）の順に描く
   - name: order
-    type: 配列
+    type: array
     required: false
     default: Mermaid の記載の順
     description: 参加者の ID の並び順
   - name: collapsed
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 閉じたブロックの番号（記載の順に 1 から）。閉じたブロックは種類・名前・メッセージの件数の 1 行にする
   - name: entered
-    type: 文字列
+    type: string
     required: false
     default: なし（全体）
     description: 中だけを描くブロックの番号。そのブロックのメッセージと関わる参加者だけを描き、ブロックの枠とタブを残す
   - name: selected
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 選んだ参加者の ID。1 人ならその参加者が送る・受けるメッセージ、2 人以上ならそのあいだのメッセージとライフラインのほかに `map-dim` を付ける。`focus` より優先する
   - name: focus
-    type: オブジェクト
+    type: object
     required: false
     default: なし
     description: 再生で強調するメッセージ（`{ message }`）。送り手・受け手・その線のほかに `map-dim` を付け、その線にデータの印を流す
   - name: terms
-    type: オブジェクト
+    type: object
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応（`data-map-terms`）。参加者の名前・メッセージの文・ノートの文の中の用語を `span.mdmark-term` にし、意味を図のツールチップにする。ブロックのタブには付けない
   - name: notes
-    type: オブジェクト
+    type: object
     required: false
     default: なし（ツールチップを付けない）
     description: 補足の `notes`（記載の順に 1 からのメッセージの番号から説明）。説明を持つメッセージの線の押せる帯を持ち主にした図のツールチップを作る
   - name: hints
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: '`false` のとき、`notes` の説明と注記のツールチップを作らず、メッセージの線の押せる帯に `aria-describedby` を付けない。注記の持ち主の `id` はメッセージの線の押せる帯に付ける'
@@ -122,19 +122,35 @@ events:
 uses:
   - component: CMP-472-8#
     how: ブロックのタブの開閉の山形
+persisted_state:
+  - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・線の付く辺・参加者の並び・表示する枠の高さ・グループの大きさ
+    store: session_storage
+    key: mdmark-map:{pathname}{まとめた HTML の文書の経路}#{図の番号}
+    save_on: 図の状態を変えたとき
+    restore_on: 同じタブで同じページの同じ番号の図を描いたとき（再読み込みを含む）
+    precedence: 入ったグループかブロックは、クエリ文字列 `map-{図の番号}`・sessionStorage・マーカーの `focus` の順に優先し、`url_state` が真なら `history.replaceState` でクエリ文字列に書き戻す
 accessibility:
-  - ブロックの開閉のボタンは `aria-expanded` と `aria-label="{種類}「{名前}」を開く"`（開いているときは `閉じる`）を持つ。タブの名前のボタンは `aria-label="{種類}「{名前}」の中だけを確認する"` を持つ
-  - 参加者の箱の `div` はフォーカスを受けず、箱の全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が箱の代わりにフォーカスを受ける（箱の中にフォーカスできる要素を入れ子にしない）。押せる要素は `role="button"`・`tabindex="0"`・`aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight"` と、参加者の名前のスクリーンリーダー向けの名前を持ち、フォーカスの枠を箱の外側に出す。選んだかを箱の `data-selected` とスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える。並べ替えのアイコンは持たない
-  - 押せる要素は、箱の中の種類の行と名前の文字の下に重ね、それらを押せる要素の中に入れない。名前の中の用語は、押せる要素とは別にフォーカスできる（Tab の順は押せる要素、名前の中の用語）。並べ替えた後は、移した参加者の押せる要素へフォーカスを戻す
-  - 参加者の名前の文字は選んでコピーでき、ドラッグできる場所のポインターの形状は `grab`
-  - ブロックの枠線とライフラインは 1px で、背景とのコントラスト比 3:1 以上
-  - 留めた参加者の行は、動かす前と同じ要素のまま、同じ順でスクリーンリーダーに出る
-  - ブロックのタブの開閉のボタンは、押せる大きさを 24px 四方以上にし、タブの名前のボタンと重ねない。名前のボタンの高さも 24px 以上にする
-  - メッセージの線の押せる範囲は、線ごとの `g.map-wire-hit[data-message]` に区間ごとの幅 14px の帯を並べる（自分へのメッセージの折り返しも区間ごと）。帯は今と同じくフォーカスとスクリーンリーダー向けの名前を持たず、説明を持つメッセージのツールチップの持ち主の属性だけを最も長い区間の帯が持つ
+  rules:
+    - ブロックの開閉のボタンは `aria-expanded` と `aria-label="{種類}「{名前}」を開く"`（開いているときは `閉じる`）を持つ。タブの名前のボタンは `aria-label="{種類}「{名前}」の中だけを確認する"` を持つ
+    - 参加者の箱の `div` はフォーカスを受けず、箱の全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が箱の代わりにフォーカスを受ける（箱の中にフォーカスできる要素を入れ子にしない）。押せる要素は `role="button"`・`tabindex="0"`・`aria-keyshortcuts="Enter Space Alt+ArrowLeft Alt+ArrowRight"` と、参加者の名前のスクリーンリーダー向けの名前を持ち、フォーカスの枠を箱の外側に出す。選んだかを箱の `data-selected` とスクリーンリーダー向けの名前の末尾の `（選択中）` で伝える。並べ替えのアイコンは持たない
+    - 押せる要素は、箱の中の種類の行と名前の文字の下に重ね、それらを押せる要素の中に入れない。名前の中の用語は、押せる要素とは別にフォーカスできる（Tab の順は押せる要素、名前の中の用語）。並べ替えた後は、移した参加者の押せる要素へフォーカスを戻す
+    - 参加者の名前の文字は選んでコピーでき、ドラッグできる場所のポインターの形状は `grab`
+    - ブロックの枠線とライフラインは 1px で、背景とのコントラスト比 3:1 以上
+    - 留めた参加者の行は、動かす前と同じ要素のまま、同じ順でスクリーンリーダーに出る
+    - ブロックのタブの開閉のボタンは、押せる大きさを 24px 四方以上にし、タブの名前のボタンと重ねない。名前のボタンの高さも 24px 以上にする
+    - メッセージの線の押せる範囲は、線ごとの `g.map-wire-hit[data-message]` に区間ごとの幅 14px の帯を並べる（自分へのメッセージの折り返しも区間ごと）。帯は今と同じくフォーカスとスクリーンリーダー向けの名前を持たず、説明を持つメッセージのツールチップの持ち主の属性だけを最も長い区間の帯が持つ
 refs:
-  - IF-472-35#
-  - IF-472-35#constraints[シーケンス図の参加者の行を留める]
-  - IF-472-35#constraints[範囲の外の map の図に付く操作]
+  - to: IF-472-35
+    type: references
+    when: インターフェース定義『文書を描く』の入出力を変えるときに、この部品の引数と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[シーケンス図の参加者の行を留める]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「シーケンス図の参加者の行を留める」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[範囲の外の map の図に付く操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「範囲の外の map の図に付く操作」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 test_file: tests/integration/lib/map-sequence.story.test.ts
 tags:

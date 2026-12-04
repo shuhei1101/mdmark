@@ -297,10 +297,10 @@ functions:
     scope: internal
     summary: 確認済みの指定を `renderTable` の引数にする
     args:
-      - name: spec
-        type: '{ columns: MdmarkTableColumn[]; rows: MdmarkTableRow[]; features: MdmarkTableFeatures | undefined }'
+      - name: options
+        type: '{ spec: TableSpec; pinned?: string[] }'
         required: true
-        description: '`checkTableSpec` が誤りを返却しなかった指定'
+        description: '確認済みの指定と、ピン止めする列のキー（戻す状態の `pinned`。無ければ列の定義の `pinned`）'
     returns:
       type: TableOptions
       description: 表の部品の引数
@@ -308,7 +308,7 @@ functions:
       1. `kind` を `data` にし、`features` を種類 `data` の既定（`sort`・`pin`・`filter`・`resize`）に、`spec.features` の `enabled` が `false` でないキー（`add` を除く）を加え、`enabled` が `false` のキーを削除した並びにする。`pinned` の列があれば `pin`、`filter` の列があれば `filter`、`hidden` の列があれば `columns` を加える
       2. `columns` を列名をエスケープした HTML、`columnKeys` を `columns[].key`、`rows` を `cellHtml` の HTML、`rowKeys` を `rows[].key` にする。値が文字列の配列の行を 1 つでも持つ列の位置を `arrayColumns` に入れ、`arrayValues` を行ごとに `arrayColumns` の列の位置をキーにしたその行の値の配列（値が配列でない行は、空でなければ値を文字にした 1 要素の配列、`null`・空の文字は空の配列）にする
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
-      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` の列）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
+      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` を指定したときはそのキーの列だけ、指定しないときは列の定義の `pinned` の列。空の配列ならどの列も留めない）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
       4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
     unit_tests:
       - name: test_to_table_options
@@ -329,6 +329,12 @@ functions:
         condition: '`features` が `{ resize: { enabled: false } }`'
         mock: なし
         expected: '`features` が `resize` を持たない'
+      - name: test_to_table_options_when_state_pinned
+        case: 正常
+        summary: pinned を指定すると列の定義の pinned より優先する
+        condition: '`title` が `pinned: true` の正常系の 4 列で、`pinned` に `["owner"]`、次に `[]` を指定する'
+        mock: なし
+        expected: 1 回目は `pin` が `[2]`、2 回目は `pin` のキーを持たない
       - name: test_to_table_options_when_row_options
         case: 正常
         summary: 配列の値・行ごとの指定を表の部品の引数にする
@@ -357,6 +363,7 @@ functions:
       - MOD-472-313#functions[escapeHtml]
     refs:
       - IF-793-1#constraints[描く表]
+      - IF-793-1#constraints[表の状態]
   - name: cellText
     title: 値を文字にする
     container: src/table/mdmark-table.logic.ts

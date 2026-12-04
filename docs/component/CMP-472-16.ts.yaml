@@ -61,20 +61,20 @@ states:
 lead: 選んだ文字の下に開く、コメントを記載して保存する `role="dialog"` の枠。HTML 文字列を返却する。開閉・配置場所・保存は `mount` と `mountComments` の操作が付ける。
 args:
   - name: quote
-    type: 文字列
+    type: string
     required: true
     description: 選んだ文字。タイトル `「{quote}」へのコメント` に文字として出し、HTML として解釈しない
   - name: body
-    type: 文字列
+    type: string
     default: '""'
     description: 本文の欄に入っている文字
   - name: state
-    type: 列挙
+    type: enum
     default: idle
     choices: '`idle`（記載している）・`saving`（保存を待っている）・`empty`（本文が空のまま保存した）・`failed`（保存できなかった）'
     description: 入力欄の状態。`saving` は保存のボタンを `disabled` にして `保存しています…` にし、枠に `aria-busy="true"` を付ける。`empty`・`failed` は入力欄のそばに通知を出し、本文の欄に `aria-invalid="true"` を付ける
   - name: id
-    type: 文字列
+    type: string
     required: true
     description: 入力欄の要素の `id` の頭。通知の `id`（`{id}-error`）に使用する。開くごとに文書の中で一意にする
 events:
@@ -99,12 +99,18 @@ css_properties:
     default: var(--mdmark-color-bg)
     description: 「コメントを保存」のボタンの文字の色
 accessibility:
-  - 枠は `role="dialog"`・`aria-label="コメント追加"` で、開いたら本文の欄へフォーカスを移す
-  - 本文の欄は表示の `コメント` をスクリーンリーダー向けの名前に持ち、`aria-describedby` で通知を指す
-  - 通知は `role="alert"` でスクリーンリーダー、アイコンと文で示して色だけに頼らない。文言は `empty` が `コメントを記載してから保存してください。`、`failed` が `コメントを保存できませんでした。記載したコメントは残っています。もう一度「コメントを保存」を押してください。`
+  rules:
+    - 枠は `role="dialog"`・`aria-label="コメント追加"` で、開いたら本文の欄へフォーカスを移す
+    - 本文の欄は表示の `コメント` をスクリーンリーダー向けの名前に持ち、`aria-describedby` で通知を指す
+    - 通知は `role="alert"` でスクリーンリーダー、アイコンと文で示して色だけに頼らない。文言は `empty` が `コメントを記載してから保存してください。`、`failed` が `コメントを保存できませんでした。記載したコメントは残っています。もう一度「コメントを保存」を押してください。`
 refs:
-  - IF-472-35#constraints[コメントの操作]
-  - IF-472-27#
+  - to: IF-472-35
+    item: constraints[コメントの操作]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「コメントの操作」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-27
+    type: references
+    when: インターフェース定義『コメントを付ける』の入出力を変えるときに、この部品の引数と挙動を突き合わせる。
 status: planned
 notes:
   HTML: '`<div class="mdmark-comment-popover mdmark-comment-form" role="dialog" aria-label="コメント追加"><form novalidate><p class="mdmark-comment-quote">「{quote}」へのコメント</p><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="{id}-error">{body}</textarea></label><p class="mdmark-comment-error" id="{id}-error" role="alert" hidden>{alert のアイコン}<span>{通知し}</span></p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit">コメントを保存</button></div></form></div>`。保存のボタンは差し色で塗る。モックは `docs/mock/components/comment/`'

@@ -55,7 +55,7 @@ tables:
         title: 表形式のビューの列ごとの設定
         source: DATA-472-23#fields[columns]
         type: object
-        description: 表形式のビューの列ごとの設定。キーは表の見出しの文字。記載できるのは `filter` と `sort`
+        description: 表形式のビューの列ごとの設定。キーは表の見出しの文字。記載できるのは `filter`・`sort`・`sort_order`
         example: '{"担当": {"filter": {}}}'
       - name: columns.{列名}.filter
         title: この列に絞り込みを付ける
@@ -77,6 +77,18 @@ tables:
         type: boolean
         description: '`true` で長文の列にも並べ替えを付け、`false` で並べ替えを付けない。省くと、長文の列には付けず、ほかの列には付ける（表のマーカーの `columns.{列名}.sort` と同じ）'
         example: 'false'
+      - name: columns.{列名}.sort_order
+        title: 値ごとの並べ替えの順
+        source: DATA-472-23#fields[columns.{列名}.sort_order]
+        type: object
+        description: セルの文字をキー、並べ替えの順の番号を値にした組
+        example: '{"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}'
+      - name: columns.{列名}.sort_order.{値}
+        title: 値の並べ替えの順の番号
+        source: DATA-472-23#fields[columns.{列名}.sort_order.{値}]
+        type: integer
+        description: その値の並べ替えの順の番号
+        example: '1'
 notes:
   見本: |-
     ```html

@@ -18,7 +18,7 @@ functions:
     scope: public
     args:
       - name: props
-        type: '{ columns: string[]; items: string[][]; group?: string; mode?: "board" | "table"; filters?: TableFilter[]; filterValues?: FilterValue[]; openFilter?: number; icons?: Record<string, string>; boardDisabled?: string; keys?: string[]; cardSlots?: boolean; selected?: string; id: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean }'
+        type: '{ columns: string[]; items: string[][]; group?: string; mode?: "board" | "table"; filters?: TableFilter[]; filterValues?: FilterValue[]; openFilter?: number; icons?: Record<string, string>; boardDisabled?: string; keys?: string[]; cardSlots?: boolean; selected?: string; id: string; order?: string[]; columnEmptyText?: Record<string, string>; viewSwitch?: boolean; filterDrawer?: boolean; stacked?: boolean; dragScroll?: boolean; sortOrder?: Record<string, Record<string, number>> }'
         required: true
         description: 部品設計の引数
     returns:
@@ -26,7 +26,7 @@ functions:
       description: '`<div class="mdmark-view">` で始まる HTML'
     process: |-
       1. `group` があれば `renderViewSwitch` と `renderViewBoard`（`order`・`columnEmptyText`・`stacked`・`dragScroll` を指定する）を、無ければどちらも配置しない。`viewSwitch` が `false` のときは `renderViewSwitch` を配置しない
-      2. 列名と値をエスケープした表を `renderTable`（`kind: "data"`、`features` は `sort` と、`filters` があり `filterDrawer` が `false` でなければ `filter`。`filterDrawer` が `false` のときは `filters`・`filterValues`・`openFilter` を指定しない）で作り、`div.mdmark-view-table` に入れる
+      2. 列名と値をエスケープした表を `renderTable`（`kind: "data"`、`features` は `sort` と、`filters` があり `filterDrawer` が `false` でなければ `filter`。`filterDrawer` が `false` のときは `filters`・`filterValues`・`openFilter` を指定しない）で作り、`div.mdmark-view-table` に入れる。`sortOrder` は列名を `columns` の位置に替えて `renderTable` の `sortOrder` に指定する（`columns` に無い列名は指定しない）
       3. `mode` で出さない方に `hidden` を付ける
       4. `keys` があれば、ボードの項目と表形式の行に `data-key` を付け、ボードの先頭の項目だけを `tabindex="0"`（ほかは `-1`）にする。表形式の `renderTable` には `rowKeys`（`keys`）・`pressable`・`columnKeys`（列名。描き直しで並べ替えと絞り込みを列のキーで保つため）を指定する
     unit_tests:
@@ -66,6 +66,12 @@ functions:
         condition: 部品設計の状態 NoControls の引数（`filters` も持つ）
         mock: なし
         expected: '`div.mdmark-view-switch` が無く、表の絞り込みのボタンが無い。`mode` のビューだけが `hidden` でない'
+      - name: test_render_view_when_sort_order
+        case: 正常
+        summary: sortOrder を列の位置に替えて表の data-sort-order に入れる
+        condition: 部品設計の状態 TableSortOrder の引数
+        mock: なし
+        expected: 表の囲みの `data-sort-order` が `{"1":{"未着手":1,"進行中":2,"完了":3}}`
     refs:
       - CMP-472-25#
   - name: renderViewSwitch

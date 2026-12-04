@@ -28,24 +28,24 @@ states:
 lead: '表の直後の `<!-- row-detail: {"at": 行の位置} -->` の中身を、その行の下に開閉して出す行。詳細を持つ行の先頭のセルに開閉のボタンを配置する。'
 args:
   - name: row
-    type: 整数
+    type: integer
     required: true
     description: 詳細を持つ行の位置（見出し行を除いて 1 から）
   - name: columns
-    type: 整数
+    type: integer
     required: true
     description: 表の列の数。詳細のセルの `colspan` にする
   - name: label
-    type: 文字列
+    type: string
     required: true
     description: 行の先頭のセルの文字。開閉のボタンのスクリーンリーダー向けの名前 `「{label}」の詳細` に使用する
   - name: open
-    type: 真偽値
+    type: boolean
     required: false
     default: 'false'
     description: 詳細が開いているか
   - name: toggle
-    type: 真偽値
+    type: boolean
     required: false
     default: 'true'
     description: 開閉のボタンを付けるか（`render` は `false` で出し、`mount` が付ける）
@@ -63,10 +63,17 @@ css_properties:
     default: '#f4f4f5（ダーク #1b1b1f）'
     description: 詳細の行の背景色
 accessibility:
-  - 開閉のボタンは `「{label}」の詳細` をスクリーンリーダー向けの名前に持ち、`aria-expanded`・`aria-controls` で開閉の状態を示す
+  rules:
+    - 開閉のボタンは `「{label}」の詳細` をスクリーンリーダー向けの名前に持ち、`aria-expanded`・`aria-controls` で開閉の状態を示す
 refs:
-  - IF-472-34#constraints[行の詳細]
-  - IF-472-35#constraints[セクションと行の詳細の開閉]
+  - to: IF-472-34
+    item: constraints[行の詳細]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の制約「行の詳細」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[セクションと行の詳細の開閉]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「セクションと行の詳細の開閉」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 notes:
   HTML: 詳細の行は `<tr class="mdmark-row-detail" data-row="{row}"><td colspan="{columns}">{中身}</td></tr>`。`toggle` のときは行の先頭のセルを `<span class="mdmark-row-head"><button class="mdmark-row-toggle" type="button" aria-expanded="{open}" aria-controls="…" aria-label="「{label}」の詳細"></button>{セルの中身}</span>` にし、閉じた詳細の行に `hidden` を付ける。モックは `docs/mock/components/row-detail/`

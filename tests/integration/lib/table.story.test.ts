@@ -10,6 +10,7 @@ import {
   resolveColor,
   resolveColorIn,
   resolveLightColor,
+  toRgb,
 } from "../story.ts";
 
 const holder = createBrowserHolder();
@@ -162,7 +163,8 @@ test("test_data", async () => {
   await expect(
     page
       .locator(".mdmark-table table")
-      .evaluate((el) => getComputedStyle(el).backgroundColor),
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+      .then(toRgb),
   ).resolves.toBe(await resolveColor(page, "var(--mdmark-color-bg)"));
   await expect(
     page
@@ -538,7 +540,10 @@ test("test_pinned", async () => {
   ).resolves.not.toBe("none");
   // ピン止めした列の本文のセルは、表と同じ地の色。見出しは見出し行の面の色
   await expect(
-    cells.nth(0).evaluate((el) => getComputedStyle(el).backgroundColor),
+    cells
+      .nth(0)
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+      .then(toRgb),
   ).resolves.toBe(await resolveColor(page, "var(--mdmark-color-bg)"));
   await expect(
     page
@@ -2985,9 +2990,20 @@ function paintedBackgrounds(
         const style = getComputedStyle(node);
         const transparent =
           style.backgroundColor === "transparent" ||
-          /rgba\([^)]*,\s*0\)$/.test(style.backgroundColor);
+          /(rgba\([^)]*,\s*0\)|\/\s*0\))$/.test(style.backgroundColor);
         if (!transparent || style.backgroundImage !== "none") {
-          return { color: style.backgroundColor, image: style.backgroundImage };
+          // 相対色で求めた色（`color(srgb r g b)`）は `rgb(R, G, B)` にそろえる
+          const srgb =
+            /^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)\)$/.exec(
+              style.backgroundColor,
+            );
+          const color = srgb
+            ? `rgb(${srgb
+                .slice(1)
+                .map((value) => Math.round(Number(value) * 255))
+                .join(", ")})`
+            : style.backgroundColor;
+          return { color, image: style.backgroundImage };
         }
       }
       return { color: "transparent", image: "none" };

@@ -569,7 +569,7 @@ functions:
     container: src/table/table.part.ts
     kind: 関数
     scope: internal
-    summary: 階層の行の開閉のボタン（`chevron-down`。`aria-expanded`・`{パス} を畳む`）・パスのコピーのボタン（`全体のパスをコピー`）・見本の表示を切り替えるボタン（`見本を隠す` / `見本を表示`）の HTML を返却する
+    summary: 階層の行の開閉のボタン（`chevron-down`。`aria-expanded`・`aria-label` と `title` が `{パス} を畳む`）・パスのコピーのボタン（`aria-label` と `title` が `全体のパスをコピー`）・見本の表示を切り替えるボタン（`見本を隠す` / `見本を表示`）の HTML を返却する
     args:
       - name: options
         type: '{ kind: "toggle" | "copy" | "example"; path?: string; expanded?: boolean; controls?: string }'
@@ -584,7 +584,7 @@ functions:
         summary: 開閉・コピー・見本のボタンを返却する
         condition: '`{ kind: "toggle", path: "aliases[]", expanded: false }`・`{ kind: "copy" }`・`{ kind: "example", expanded: true, controls: "t-example" }`'
         mock: なし
-        expected: '`aria-expanded="false"`・`aria-label="aliases[] を開く"` のボタン、`aria-label="全体のパスをコピー"` のボタン、`aria-controls="t-example"` で文字が `見本を隠す` のボタン'
+        expected: '`aria-expanded="false"`・`aria-label` と `title` が `aliases[] を開く` のボタン、`aria-label` と `title` が `全体のパスをコピー` のボタン、`aria-controls="t-example"` で文字が `見本を隠す` のボタン'
     status: planned
   - name: renderRawToggle
     title: 表で表示のボタンを描く

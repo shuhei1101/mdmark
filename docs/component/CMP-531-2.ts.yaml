@@ -47,50 +47,50 @@ states:
 lead: map の `stateDiagram-v2`・`stateDiagram` を、状態をノード、入れ子の状態をグループにして構成図の部品の上に描く。開始・終了・分岐の形状、同じ状態への遷移の線、ノートのノード、入れ子の状態の開始・終了の補いを持つ。
 args:
   - name: layout
-    type: オブジェクト
+    type: object
     required: true
     description: 自動配置の結果（`MapLayout`）。状態はノード、入れ子の状態はグループ。入れ子の状態そのものへの遷移は中の開始、入れ子の状態からの遷移は中の終了を端にした線で描く
   - name: layout.nodes[].stateKind
-    type: 文字列
+    type: string
     required: true
     description: '`state`（角の丸いノード）・`start`（黒丸。32px）・`end`（二重丸。32px）・`choice`（ひし形。40px の幅と高さいっぱいに `clip-path` で切り抜く）・`note`（種類の行「ノート」を持つノード）。`start`・`end`・`choice` は名前と種類の行を出さない'
   - name: layout.loops
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: 同じ状態への遷移（`{ wire, node, label }`）。状態の右の辺から出て上を回り、上の辺へ戻る線とラベルを描く
+    description: 同じ状態への遷移（`{ wire, node, label }`）。状態の右の辺から出て上を回り、上の辺へ戻る線とラベルを描く（要素はオブジェクト）
   - name: collapsed
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 閉じた入れ子の状態の ID。名前の行の下の行に「状態 {数} 件」を出す
   - name: entered
-    type: 文字列
+    type: string
     required: false
     default: なし（全体）
     description: 中へ入った入れ子の状態の ID。構成図の部品と同じ
   - name: selected
-    type: 配列
+    type: array
     required: false
     default: '[]'
     description: 選んだ状態の ID。入る遷移・出る遷移と相手の状態を残す
   - name: focus
-    type: オブジェクト
+    type: object
     required: false
     default: なし（薄くしない）
     description: 案内・再生・線のホバーで強調する状態と遷移。同じ状態への遷移が対象のときは、その線を太く描く
   - name: packets
-    type: オブジェクトの配列
+    type: array
     required: false
     default: '[]'
-    description: データの印を流す遷移。構成図の部品と同じ
+    description: データの印を流す遷移。構成図の部品と同じ（要素はオブジェクト）
   - name: terms
-    type: オブジェクト
+    type: object
     required: false
     default: なし（下線を付けない）
     description: 用語から意味への対応。状態の名前とノートの文の中の用語を `span.mdmark-term` にする
   - name: layout.nodes[].style
-    type: オブジェクト
+    type: object
     required: false
     default: なし（map の配色）
     description: Mermaid の `style` と、`class` の行・`:::` で当てた `classDef` から読み取った色（`{ fill, stroke, color }`）。部品設計『mapの構成図』の `layout.nodes[].style` と同じく、状態のノードの面・枠線・文字の色にする
@@ -113,11 +113,15 @@ uses:
   - component: CMP-472-38#
     how: 状態と遷移の説明
 accessibility:
-  - 状態のノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、選んだかを `（選択中）` で伝える。開始・終了・分岐は `aria-label` に「開始」「終了」「分岐」を持ち、フォーカスを持たない
-  - ノートと破線の線は `aria-hidden` にせず、ノートの文を読み上げの対象にする
-  - 同じ状態への遷移の線は、ほかの遷移と同じく押せる帯と `aria-label="{状態}から{状態}への線"` を持つ
+  rules:
+    - 状態のノードは構成図のノードと同じく、ノードの全体を覆う押せる要素（`span.mdmark-diagram-node-hit`）が `tabindex="0"` を持ってノードの代わりにフォーカスを受け、選んだかを `（選択中）` で伝える。開始・終了・分岐は `aria-label` に「開始」「終了」「分岐」を持ち、フォーカスを持たない
+    - ノートと破線の線は `aria-hidden` にせず、ノートの文を読み上げの対象にする
+    - 同じ状態への遷移の線は、ほかの遷移と同じく押せる帯と `aria-label="{状態}から{状態}への線"` を持つ
 refs:
-  - IF-472-35#constraints[map の状態遷移図]
+  - to: IF-472-35
+    item: constraints[map の状態遷移図]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「map の状態遷移図」を変えるときに、この部品の外観と挙動を突き合わせる。
 status: planned
 test_file: tests/integration/lib/map-state.story.test.ts
 tags:

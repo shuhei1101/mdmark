@@ -35,11 +35,11 @@ states:
 lead: まとめた HTML に入れた文書を、フォルダの無い文書を先に、フォルダごとに 1 階層の見出しでまとめたリンクの一覧にし、開いている文書の行を示す。
 args:
   - name: docs
-    type: オブジェクトの配列
+    type: array
     required: true
-    description: まとめた文書の `{ path, title }` の並び（`build.include` の並び）。`path` は設定ファイルのあるフォルダからの相対パス（区切りは `/`）、`title` は文書のタイトル
+    description: まとめた文書の `{ path, title }` の並び（`build.include` の並び）。`path` は設定ファイルのあるフォルダからの相対パス（区切りは `/`）、`title` は文書のタイトル（要素はオブジェクト）
   - name: current
-    type: 文字列
+    type: string
     required: false
     default: なし（どの行も開いている文書として示さない）
     description: 開いている文書の `path`
@@ -61,10 +61,11 @@ css_properties:
     default: '#52525b（ダーク #b4b4bc）'
     description: フォルダの見出しの文字の色
 accessibility:
-  - 一覧は `aria-label="文書の一覧"` を持つ `nav` で、ランドマークとして飛べる
-  - 開いている文書のリンクに `aria-current="page"` を付け、背景と文字の色でも示す（太さは変えない）
-  - フォーカスしたリンクには `--mdmark-color-link` の 2px の枠を内側に出す
-  - タイトルとフォルダのパスは省かず一覧の幅で折り返し、横にはみ出さない
+  rules:
+    - 一覧は `aria-label="文書の一覧"` を持つ `nav` で、ランドマークとして飛べる
+    - 開いている文書のリンクに `aria-current="page"` を付け、背景と文字の色でも示す（太さは変えない）
+    - フォーカスしたリンクには `--mdmark-color-link` の 2px の枠を内側に出す
+    - タイトルとフォルダのパスは省かず一覧の幅で折り返し、横にはみ出さない
 status: planned
 notes:
   並べ方: フォルダの無い文書を先に `docs` の並びで配置し、続けてフォルダ（`path` の最後の `/` より前）ごとに、`docs` に最初に出た順で 1 階層の見出しにフォルダのパスを記載し、その下に `docs` の並びで文書を配置する。フォルダの入れ子はツリーにしない（確認ログの決定）
