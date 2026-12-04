@@ -1648,7 +1648,7 @@ test("test_normal_when_array_column_rendered", async () => {
   const render = (value: unknown): HTMLElement => {
     const span = document.createElement("span");
     span.className = "app-tags";
-    span.textContent = (value as string[]).join(" / ");
+    span.textContent = String(value);
     return span;
   };
   const spec = {
