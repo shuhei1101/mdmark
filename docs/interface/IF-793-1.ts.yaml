@@ -676,6 +676,42 @@ flows:
     test: test_error_when_sort_order_invalid
     refs:
       - SC-793-2#scenarios[異常シナリオ（読み込めない並べ替えの順）]
+  - name: 正常系（表の状態のピン止めを列の定義より優先する）
+    summary: '`columns[].pinned` で描いた直後にピン止めし、`state.pinned` を代入するとその値だけでピン止めの列を決める'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ。表が幅からはみ出す幅の `<mdmark-table>` を 1 つ持つ
+      - name: 列の定義と行のデータ
+        description: '正常系の 4 列で、`title` の列に `pinned: true` を指定する。行のデータは正常系と同じ'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant T as mdmark-table
+        A->>T: pinned を持つ columns と rows を指定する
+        T->>A: タイトルの列をピン止めした表
+        A->>T: pinned が更新日の列だけの state を代入する
+        T->>A: 更新日の列だけをピン止めした表
+        A->>T: pinned が空の配列の state を代入する
+        T->>A: どの列もピン止めしない表
+        A->>T: columns を指定し直す
+        T->>A: どの列もピン止めしない表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、タイトルの列のピン止めのボタンだけの `aria-pressed` が `true` で、その列のセルの `position` の計算値が `sticky`
+      - '`{ pinned: ["updated"] }` を代入すると、更新日の列のボタンだけの `aria-pressed` が `true` で、タイトルの列のセルの `position` の計算値が `sticky` でない'
+      - '`{ pinned: [] }` を代入すると、全てのピン止めのボタンの `aria-pressed` が `false` で、`state` を読み取った値の `pinned` が `[]`'
+      - '`columns` を同じ値で指定し直しても、どの列もピン止めされない'
+      - どの代入でも `mdmark-table-state` は届かない
+    test: test_normal_when_state_pinned_overrides_column
+    refs:
+      - SC-793-2#scenarios[正常シナリオ（表の状態のピン止めを列の定義より優先する）]
 idempotent: true
 side_effects: 要素の中身を書き換え、表の操作のイベントを要素の中に付ける。絞り込みのドロワーとテーブル設定のパネルを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。要素から `mdmark-row-click`・`mdmark-cell-edit`・`mdmark-row-add`・`mdmark-table-state` を送信する。指定された配列とオブジェクトは書き換えない
 callers:
@@ -706,7 +742,7 @@ request:
     required: false
     default: '`false`'
     location: argument
-    description: 描いた直後にピン止めする
+    description: 描いた直後にピン止めする。`state.pinned` を代入したときは参照しない
   - name: columns[].hidden
     type: boolean
     required: false
@@ -990,7 +1026,9 @@ constraints:
   - item: 行のキーの入力
     constraint: '`features.add.keyTitle` を持つ表は、「行追加」で入力行を開き、行のキーの入力欄にフォーカスを移す。入力欄は見えるラベルを持ち、行のキーは `features.add.keyTitle`、列の入力欄は `columns[].title` をラベルにする。「追加」か入力欄での Enter で検査し、誤りは行のキーの入力欄の下に出して入力欄を `aria-invalid="true"` にし、`aria-describedby` で誤りの文言を指す。部品が出す誤りの文言（制約「キーの誤りの文言」の指定が無いとき）は、空のキーが `行のキーが空のため追加できませんでした。行のキーを入力してください。`、`rows` にあるキーが `行のキー {入力したキー} は既にあるため追加できませんでした。別のキーを入力してください。`（`{入力したキー}` は入力した文字のまま）。入力した値は削除しない。確定して `mdmark-row-add` が `preventDefault()` されなければ入力行を閉じる。「キャンセル」と Esc は送信せずに閉じ、「行追加」のボタンへフォーカスを戻す'
   - item: 表の状態
-    constraint: 利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する
+    constraint: |-
+      利用者の操作で並べ替え・絞り込み・ピン止め・列の表示・列の並び・列の幅が変わるたびに `mdmark-table-state` を 1 回送信する。`state` の代入と `columns`・`rows`・`features` の代入では送信しない。`state` と列の定義を同じマイクロタスクで代入したときは、`state` を優先する。
+      `pinned` を持つ `state` を代入したときは、ピン止めの列を `state.pinned` だけで決め（空の配列はどの列もピン止めしない）、`columns[].pinned` を参照しない。`state` を代入していないときと、代入した `state` が `pinned` を持たないときは、`columns[].pinned` が `true` の列をピン止めする
   - item: 配列の値の列
     constraint: 値が文字列の配列のセルは、`columns[].render` を持たない列では値ごとに class `mdmark-cell-chip` の `span` を並べる。絞り込みの値の候補と照合（どれかを含む・全てを含む）は、`columns[].render` の有無に依らず `rows[].values` の配列の値を 1 つずつにして行う。絞り込みのドロワーに、押した状態（`aria-pressed`）を持つ「どれかを含む」「全てを含む」のボタンの組を出す
   - item: 狭い幅で隠す列

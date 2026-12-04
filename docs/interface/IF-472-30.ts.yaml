@@ -183,6 +183,34 @@ flows:
       - '`el` の中に class `mdmark-notice`・`role="status"` の要素があり、タイトルが `この箇所を表示できません`'
       - 戻り値の Promise が読み込みのエラーで reject する
     test: test_error_when_module_unavailable
+  - name: 正常系（値ごとの並べ替えの順）
+    summary: '`opts.sortOrder` の列を、表形式のビューで番号の順に並べる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 項目の値
+        description: '正常系の列名と 5 件の項目。`opts.sortOrder` に `{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }`、`opts.default` に `table`'
+        notes: 状態は上から `未着手`・`進行中`・`未着手`・`完了`・`進行中`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mountView(el, { columns, items, group, default, sortOrder })
+        M->>P: 表形式のビュー
+        P->>M: 状態の列の見出しを押す
+        M->>P: 番号の降順に並べ替える
+      ```
+
+      <!-- /map -->
+    expected:
+      - 状態の列の見出しを押すと、`aria-sort` が `descending` で、状態が `完了`・`進行中`・`進行中`・`未着手`・`未着手` の順に並ぶ
+      - 「ボード」に切り替えると、列が `未着手`・`進行中`・`完了` の順（表に出た順）
+    test: test_normal_when_sort_order_specified
 lead: 利用側のページと拡張のモジュールが、列名と項目の値を指定し、要素の中にボード表示と表形式のビューを描く。文書のビューのマーカーで描くものと同じ外観と操作になる。
 idempotent: false
 side_effects: '`el` の中身を書き換え、ビューの切り替えと列の絞り込みのイベントを `el` の中に付ける。絞り込みのドロワーを開いている間だけ `document` の `pointerdown`・`keydown` を受け取る。ビューの部品のモジュールをまだ読み込んでいなければ読み込む'
@@ -239,6 +267,14 @@ request:
     description: ボードの列の見出しの値からアイコンの名前を参照する対応。既定の対応に重ね、同じ値は上書きする。文書のマーカーの `board.values.{値}.icon` に該当する
     constraints: アイコンの名前はインターフェース定義『文書を描く』の制約の「ボードの列の見出しのアイコン」の使用できるアイコンのどれか
     example: '{ "未着手": "inbox", "完了": "archive" }'
+  - name: opts.sortOrder
+    type: Record<string, Record<string, number>>
+    required: false
+    default: なし（どの列も値の並べ方は今のまま）
+    location: argument
+    description: 表形式のビューで値ごとの並べ替えの順を指定する列と、値をキー・整数の番号を値にした対応。文書のマーカーの `columns.{列名}.sort_order` に該当する
+    notes: 並べ方は表の並べ替えの「値ごとの並べ替えの順」と同じ。ボード表示の列と項目の並びには使用しない
+    example: '{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }'
 request_example: |-
   ```json
   {
@@ -261,7 +297,7 @@ exceptions:
   - name: なし（正常終了）
     condition: ビューを描き、`{ destroy }` で解決する
   - name: TypeError
-    condition: '`el` が HTMLElement でない、`opts.columns` が空か文字列の配列でないか重なりを持つ、`opts.items` が配列でないか要素がオブジェクトでない、`opts.group`・`opts.filter` の列名が `opts.columns` に無い、`opts.filter` の種類が `select`・`text`・`date` でない、`opts.default` が `board`・`table` でないか `opts.group` が無いのに `board`、`opts.icons` に使用できないアイコンの名前がある'
+    condition: '`el` が HTMLElement でない、`opts.columns` が空か文字列の配列でないか重なりを持つ、`opts.items` が配列でないか要素がオブジェクトでない、`opts.group`・`opts.filter` の列名が `opts.columns` に無い、`opts.filter` の種類が `select`・`text`・`date` でない、`opts.default` が `board`・`table` でないか `opts.group` が無いのに `board`、`opts.icons` に使用できないアイコンの名前がある、`opts.sortOrder` の列名が `opts.columns` に無いか、値がオブジェクトでないか整数でない番号を持つ'
     notes: 同期で投げ、`el` を書き換えない。メッセージに誤った引数の名前を含める
   - name: なし（通知ブロック・読み込みの失敗）
     condition: ビューの部品のモジュールを読み込めない

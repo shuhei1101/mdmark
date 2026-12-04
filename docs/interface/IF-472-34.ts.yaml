@@ -3318,6 +3318,37 @@ flows:
     refs:
       - SC-472-73#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
       - SC-472-73#scenarios[異常シナリオ（読み込めない並べ替えの順）]
+  - name: 正常系（ビューの値ごとの並べ替えの順）
+    summary: ビューのマーカーの `columns.{列名}.sort_order` を範囲の表の `data-sort-order` に写し、読み込めない指定をビューの範囲の上の記載の警告にする
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 並べ替えの順の指定が違う 2 つのビューの Markdown
+        description: '名前（全角 6 文字以内）・状態（`未着手` などの値）の 2 列 2 行の同じ表を、ビュー A `{"board": {"group": {"column": "状態"}}, "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}`・ビュー B `{"board": {"group": {"column": "状態"}}, "columns": {"状態": {"sort_order": {"未着手": 1, "完了": "4"}}}}` のビューのマーカーで囲んだ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown)
+        M->>M: ビューのマーカーの columns.{列名}.sort_order を読み込み、範囲の表の data-sort-order に写す
+        M->>M: 読み込めない指定のビューの範囲の上に記載の警告を配置する
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 'ビュー A の表が `data-sort-order` に JSON `{"1": {"未着手": 1, "完了": 4}}` を持ち、ビュー A の範囲の上に記載の警告が無い'
+      - ビュー B の表が `data-sort-order` を持たず、ビュー B の `mdmark-view` の前の 1 つの記載の警告の本文に `columns.状態.sort_order` がある
+      - '`<div class="mdmark-syntax-warning" role="note">` が 1 つだけある'
+    test: test_normal_when_view_sort_order
+    refs:
+      - SC-472-29#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
+      - SC-472-29#scenarios[異常シナリオ（読み込めない並べ替えの順）]
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -3473,7 +3504,7 @@ constraints:
       `sort` の機能を持たない表には `data-no-sort` を付けない。
       `sort` の機能を持つ表は、`columns.{列名}.sort_order` を記載した列（`data-no-sort` の列を除く）の位置をキー、前後の空白を除いた値と番号の組を値にした JSON のオブジェクトを `data-sort-order` に写す（`{"1": {"未着手": 1, "完了": 4}}`）。写す列が無い表には `data-sort-order` を付けない。
       `columns.{列名}.sort_order` がオブジェクトでないか、整数でない番号を 1 つでも持つときは、その列を `data-sort-order` に写さず、表の前に `columns.{列名}.sort_order` と修正方法（値をキー、整数の番号を値にしたオブジェクトにする）を記載した記載の警告を配置する。
-      ビューのマーカーの範囲の表も同じ規則で写す（`columns.{列名}.sort` はビューのマーカーの引数から読み取る。`columns.{列名}.sort_order` はビューのマーカーでは読み取らず、`data-sort-order` を付けない。制約「ビューのマーカー」）。
+      ビューのマーカーの範囲の表も同じ規則で写す（`columns.{列名}.sort`・`columns.{列名}.sort_order` はビューのマーカーの引数から読み取り、`columns.{列名}.sort_order` の記載の警告はビューの範囲の上に配置する。制約「ビューのマーカー」）。
       `collapse` は表を `<details class="mdmark-table-details">` と `<summary>{collapse.title、省くと 表を開く}</summary>` に入れ、`collapse.open` が `true` なら `details` に `open` を付ける。
       `features` で追加できる機能に `count`・`columns`・`total`・`copy`・`rowlink`・`reorder` があり、どの種類の既定にも入らない。
       `columns.{列名}.hidden` の `true` は、先頭を除く列の位置を `data-hide="{位置} …"` に写す。
@@ -3599,7 +3630,7 @@ constraints:
     constraint: '`rowlink` の表の本文の各行に、先頭のセルの文字（タグを除いたもの）から見出しの ID と同じ規則で作った `id` を付ける。見出しの ID を先に決め、行の ID が文書の中の見出し・前の行の ID と重なれば `-1`・`-2` を付ける。先頭のセルの文字から ID が作れないときは `row` を元にする。先頭のセルの中身の後ろに `<a class="mdmark-row-anchor" href="#{ID}" aria-label="「{先頭のセルの文字}」の行へのリンク">` を配置する'
     notes: ID の作り方は確認ログの決定（行を追加しても、前に共有したリンクが同じ行を指す）
   - item: ビューのマーカー
-    constraint: '`<!-- view: {JSON のオブジェクト} -->` 〜 `<!-- /view -->` の範囲を class `mdmark-view` の `div` にし、マーカーの引数を読み込んだ指定を `data-view` に JSON（`group` は `board.group.column` の列の位置か `null`、`mode` は `initial` の `board`・`table`、`boardDisabled` は `board.group.column` の列が表に無いときの記載の警告の `id` か空、`icons` は読み込めた `board.values.{値}.icon` の対応）で持たせ、中に範囲の表を記法の表と同じ構造（`columns.{列名}.filter` は表の `data-filter`、長文の列と `columns.{列名}.sort` は表のマーカーと同じく表の `data-no-sort`）で残す。ボードと切り替えは `mount` が作るため、`render` の出力だけを読み込む表示では表のまま読み込める。記載方法の誤りは記載の警告にし、`views` がオフのときは `mdmark-view` を作らず表だけを出す'
+    constraint: '`<!-- view: {JSON のオブジェクト} -->` 〜 `<!-- /view -->` の範囲を class `mdmark-view` の `div` にし、マーカーの引数を読み込んだ指定を `data-view` に JSON（`group` は `board.group.column` の列の位置か `null`、`mode` は `initial` の `board`・`table`、`boardDisabled` は `board.group.column` の列が表に無いときの記載の警告の `id` か空、`icons` は読み込めた `board.values.{値}.icon` の対応）で持たせ、中に範囲の表を記法の表と同じ構造（`columns.{列名}.filter` は表の `data-filter`、長文の列と `columns.{列名}.sort` は表のマーカーと同じく表の `data-no-sort`、`columns.{列名}.sort_order` は表のマーカーと同じく表の `data-sort-order`）で残す。ボードと切り替えは `mount` が作るため、`render` の出力だけを読み込む表示では表のまま読み込める。記載方法の誤りは記載の警告にし、`views` がオフのときは `mdmark-view` を作らず表だけを出す'
     notes: 引数と警告の種類はインターフェース定義『文書を描く』の制約の「ビューのマーカー」
   - item: コードブロック
     constraint: 'コードブロックの情報文字列の最初の単語を最初の `:` で分け、前を言語、後ろをファイル名として読み込み、`code` の class を `language-{言語}` にする（`code` のオン・オフによらない。`:` の前が空のときは言語もファイル名も持たないものとして扱う）。
