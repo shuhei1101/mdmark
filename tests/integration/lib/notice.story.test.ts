@@ -137,3 +137,22 @@ test("test_icons", async () => {
     "Lucide のアイコンを読み込めませんでした",
   );
 });
+
+// <mdmark-comments> の selectionActions の誤りの通知ブロックは、タイトルが「選んだ箇所のボタンを表示できません」で、誤りの名前を code で持つ（SelectionActions）
+test("test_selection_actions", async () => {
+  // 準備・実行
+  const page = await holder.openStory("parts-notice--selection-actions");
+  // 検証
+  await expect(
+    page.locator(".mdmark-notice").getAttribute("role"),
+  ).resolves.toBe("status");
+  await expect(page.locator(".mdmark-notice-title").innerText()).resolves.toBe(
+    "選んだ箇所のボタンを表示できません",
+  );
+  await expect(page.locator(".mdmark-notice p code").innerText()).resolves.toBe(
+    "selectionActions[0].id",
+  );
+  await expect(page.locator(".mdmark-notice p").innerText()).resolves.toBe(
+    "selectionActions[0].id の指定が正しくありません。selectionActions は、id・label・icon を空でない文字列で持つ要素の配列にし、id を重ねないでください。",
+  );
+});

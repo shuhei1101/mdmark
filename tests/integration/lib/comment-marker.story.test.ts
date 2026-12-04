@@ -1,6 +1,6 @@
 import type { Locator, Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder } from "../story.ts";
+import { createBrowserHolder, pageOverflows } from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -109,4 +109,35 @@ test.each([
     `コメント 「${quote}」（${label}）`,
   );
   await expect(borderStyle(page)).resolves.toBe("dashed");
+});
+
+// 狭い幅では、余白の列を幅 0 にし、マーカーの右端を本文の列の右端にそろえて、下の文字を隠す不透明な背景で本文に重ねる（Overlaid）
+test("test_overlaid", async () => {
+  // 準備・実行
+  const page = await holder.openStory("parts-commentmarginmarker--overlaid", {
+    width: 390,
+    height: 844,
+  });
+  // 検証
+  const root = page.locator('.mdmark[data-comment-margin="overlay"]');
+  const rectOf = (selector: string) =>
+    root.locator(selector).evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { right: rect.right, top: rect.top, bottom: rect.bottom };
+    });
+  const margin = await root
+    .locator(".mdmark-comment-margin")
+    .evaluate((el) => el.getBoundingClientRect().width);
+  const content = await rectOf(".mdmark-content");
+  const paragraph = await rectOf(".mdmark-content p");
+  const button = await rectOf("button.mdmark-comment-marker");
+  expect(margin).toBe(0);
+  expect(Math.abs(button.right - content.right)).toBeLessThanOrEqual(1);
+  expect(button.top).toBeLessThan(paragraph.bottom);
+  expect(button.bottom).toBeGreaterThan(paragraph.top);
+  // 不透明な背景（アルファの指定を持たない色）
+  await expect(
+    marker(page).evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).resolves.not.toMatch(/rgba|\/|transparent/);
+  await expect(pageOverflows(page)).resolves.toBe(false);
 });

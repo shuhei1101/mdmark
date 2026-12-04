@@ -1,11 +1,12 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import type {
   MdmarkComment,
   MdmarkCommentDraft,
   MdmarkCommentEditDetail,
   MdmarkCommentQuoteDetail,
   MdmarkCommentRemoveDetail,
+  MdmarkSelectionActionDetail,
 } from "../../../src/index.ts";
 
 /** コメントのカスタム要素のプロパティ */
@@ -15,6 +16,7 @@ type CommentsElement = HTMLElement & {
   removable?: unknown;
   externalForm?: unknown;
   matchIgnore?: unknown;
+  selectionActions?: unknown;
 };
 
 /** 要素の中の本文 */
@@ -410,4 +412,232 @@ test("test_normal_when_match_ignored", async () => {
     );
     expect(texts).toEqual(["手順を整える。", "導入の 手順を「整える」。"]);
   }
+});
+
+/** 選んだ箇所のボタン 1 件の指定 */
+const ASK_ACTION = {
+  id: "ask",
+  label: "AI に質問",
+  icon: "message-circle-question",
+};
+
+/** 配布物にまとめたアイコンの名前（Lucide のモジュールを読み込まない） */
+const BUNDLED_ICONS = [
+  "message-circle-question",
+  "rotate-ccw",
+  "chevron-left",
+  "chevron-right",
+  "chevron-up",
+  "chevron-down",
+  "code-xml",
+  "hard-drive",
+  "circle-question-mark",
+  "grip-horizontal",
+  "corner-up-left",
+  "columns-3",
+  "circle-alert",
+  "message-square-warning",
+  "triangle-alert",
+  "octagon-alert",
+  "trash-2",
+  "panel-right",
+];
+
+/** 隠れていない選んだ箇所のボタンを並びの順に返却する */
+const visibleActions = (): HTMLButtonElement[] =>
+  [...document.querySelectorAll<HTMLElement>(".mdmark-selection-actions")]
+    .filter((row) => !row.hidden)
+    .flatMap((row) => [
+      ...row.querySelectorAll<HTMLButtonElement>(
+        "button.mdmark-selection-action",
+      ),
+    ]);
+
+/** 要素から届いた mdmark-selection-action の detail を記録する */
+const recordActions = (element: HTMLElement): MdmarkSelectionActionDetail[] => {
+  const details: MdmarkSelectionActionDetail[] = [];
+  element.addEventListener("mdmark-selection-action", (event) => {
+    details.push((event as CustomEvent<MdmarkSelectionActionDetail>).detail);
+  });
+  return details;
+};
+
+/** 要素の直下の段落 */
+const paragraphOf = (element: HTMLElement): Element =>
+  must(element.querySelector(":scope > p"), "段落");
+
+/** 選びを解除する */
+const clearSelection = (): void => {
+  window.getSelection()?.removeAllRanges();
+  document.dispatchEvent(new Event("selectionchange"));
+};
+
+// selectionActions を指定すると、選んだときにコメントのボタンの直後へアイコンだけのボタンを並べ、押すと mdmark-selection-action を 1 回送信してボタンを隠す（正常系（選んだ箇所に利用側のボタンを並べる））
+test("test_normal_when_selection_action_pressed", async () => {
+  // 準備
+  const withActions = await createComments();
+  const withoutActions = await createComments();
+  const details = recordActions(withActions);
+  const otherDetails = recordActions(withoutActions);
+  const saves: MdmarkCommentDraft[] = [];
+  const quotes: MdmarkCommentQuoteDetail[] = [];
+  withActions.addEventListener("mdmark-comment-save", (event) => {
+    saves.push((event as CustomEvent<MdmarkCommentDraft>).detail);
+  });
+  withActions.addEventListener("mdmark-comment-quote", (event) => {
+    quotes.push((event as CustomEvent<MdmarkCommentQuoteDetail>).detail);
+  });
+  withActions.selectionActions = [ASK_ACTION];
+  withActions.comments = [];
+  withoutActions.comments = [];
+  // 実行: 1 つ目の要素で 導入の手順 を選ぶ（操作を付け終えるまで選び直す）
+  await vi.waitFor(() => {
+    select(paragraphOf(withActions), 0, 5);
+    expect(visibleActions()).toHaveLength(1);
+  });
+  // 検証: コメントのボタンの右に 4px 空けて AI に質問 のボタンが並ぶ
+  const add = must(visibleButton(), "コメントのボタン");
+  const [ask] = visibleActions();
+  const action = must(ask, "選んだ箇所のボタン");
+  expect(
+    Math.round(
+      action.getBoundingClientRect().left - add.getBoundingClientRect().right,
+    ),
+  ).toBe(4);
+  expect(action.getAttribute("aria-label")).toBe("AI に質問");
+  expect(action.getAttribute("title")).toBe("AI に質問");
+  expect(action.textContent).toBe("");
+  expect(action.querySelectorAll("svg")).toHaveLength(1);
+  // 実行: コメントのボタンから Tab を押す
+  add.focus();
+  await userEvent.keyboard("{Tab}");
+  // 検証
+  expect(document.activeElement).toBe(action);
+  // 実行: ボタンをダブルクリックする
+  await userEvent.dblClick(action);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  // 検証: 1 回だけ届き、入力欄は開かず、ボタンを隠す
+  expect(details).toEqual([
+    { id: "ask", quote: "導入の手順", prefix: "", suffix: "を整える。" },
+  ]);
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  expect(visibleButton()).toBeUndefined();
+  expect(visibleActions()).toEqual([]);
+  expect(saves).toEqual([]);
+  expect(quotes).toEqual([]);
+  // 実行: 2 つ目の要素で 導入の手順 を選ぶ
+  clearSelection();
+  select(paragraphOf(withoutActions), 0, 5);
+  // 検証: コメントのボタンだけが出る
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  expect(visibleActions()).toEqual([]);
+  expect(
+    withoutActions.parentElement?.querySelector(".mdmark-selection-actions"),
+  ).toBeNull();
+  expect(otherDetails).toEqual([]);
+});
+
+// 1 行に収まらないときは、コメントのボタンの下の行へ折り返し、画面の左右の端から 8px の内側に並べる（正常系（選んだ箇所のボタンが 1 行に収まらない））
+test("test_normal_when_selection_actions_wrapped", async () => {
+  // 準備
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(390, 844);
+  try {
+    const element = await createComments();
+    const actions = BUNDLED_ICONS.map((icon, index) => ({
+      id: `action-${index}`,
+      label: `操作 ${index}`,
+      icon,
+    }));
+    element.selectionActions = actions;
+    element.comments = [];
+    // 実行: 本文の右端の近くの文字を選ぶ（操作を付け終えるまで選び直す）
+    await vi.waitFor(() => {
+      select(paragraphOf(element), TEXT.length - 3, TEXT.length);
+      expect(visibleActions()).toHaveLength(18);
+    });
+    // 検証
+    const add = must(visibleButton(), "コメントのボタン");
+    const buttons = visibleActions();
+    for (const button of buttons) {
+      const rect = button.getBoundingClientRect();
+      expect(rect.left).toBeGreaterThanOrEqual(8);
+      expect(rect.right).toBeLessThanOrEqual(window.innerWidth - 8);
+    }
+    expect(
+      document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    ).toBe(false);
+    const first = must(buttons[0], "先頭の選んだ箇所のボタン");
+    expect(first.getBoundingClientRect().top).toBeGreaterThan(
+      add.getBoundingClientRect().bottom,
+    );
+    expect(buttons.map((button) => button.dataset.actionId)).toEqual(
+      actions.map((action) => action.id),
+    );
+    // 実行・検証: Tab の順が指定の順と同じ
+    add.focus();
+    for (const action of actions) {
+      await userEvent.keyboard("{Tab}");
+      expect((document.activeElement as HTMLElement).dataset.actionId).toBe(
+        action.id,
+      );
+    }
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+});
+
+// selectionActions の誤りは例外を投げず、要素の先頭に通知ブロックを配置し、コメントの操作と正しい指定のボタンは残す（異常系（選んだ箇所のボタンの指定の誤り））
+test("test_error_when_selection_actions_invalid", async () => {
+  // 準備
+  const notArray = await createComments();
+  const partlyWrong = await createComments();
+  // 実行
+  expect(() => {
+    notArray.selectionActions = "ask";
+  }).not.toThrow();
+  expect(() => {
+    partlyWrong.selectionActions = [
+      { label: "id の無い指定", icon: "trash-2" },
+      ASK_ACTION,
+    ];
+  }).not.toThrow();
+  notArray.comments = [];
+  partlyWrong.comments = [];
+  // 検証: 2 つの要素の先頭に通知ブロックがある
+  for (const [element, name] of [
+    [notArray, "selectionActions"],
+    [partlyWrong, "selectionActions[0].id"],
+  ] as const) {
+    await vi.waitFor(() =>
+      expect(
+        element.firstElementChild?.classList.contains("mdmark-notice"),
+      ).toBe(true),
+    );
+    const notice = must(element.firstElementChild, "通知ブロック");
+    expect(notice.querySelector(".mdmark-notice-title")?.textContent).toBe(
+      "選んだ箇所のボタンを表示できません",
+    );
+    expect(notice.querySelector("p code")?.textContent).toBe(name);
+  }
+  // 実行: 1 つ目の要素で選ぶ
+  select(paragraphOf(notArray), 0, 5);
+  // 検証: コメントのボタンだけが出て、押すと入力欄が開く
+  await vi.waitFor(() => expect(visibleButton()).toBeDefined());
+  expect(visibleActions()).toEqual([]);
+  must(visibleButton(), "コメントのボタン").click();
+  await vi.waitFor(() =>
+    expect(document.querySelector(".mdmark-comment-form")).not.toBeNull(),
+  );
+  // 実行: 入力欄を閉じ、2 つ目の要素で選ぶ
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() =>
+    expect(document.querySelector(".mdmark-comment-form")).toBeNull(),
+  );
+  clearSelection();
+  select(paragraphOf(partlyWrong), 0, 5);
+  // 検証: 正しい指定の AI に質問 のボタンだけが並ぶ
+  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  expect(visibleActions()[0]?.getAttribute("aria-label")).toBe("AI に質問");
 });

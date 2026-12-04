@@ -26521,3 +26521,238 @@ test("test_normal_when_view_sort_order", async () => {
   expect(cards(ordered)).toEqual(cards(plain));
   expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
 });
+
+/** 値が無ければ、無いものの名前で例外を投げる */
+const must = <T>(value: T | null | undefined, what: string): T => {
+  if (value === null || value === undefined) {
+    throw new Error(`${what}が無い`);
+  }
+  return value;
+};
+
+/** 描く先の要素の中で、CSS の長さの式を px にして返却する */
+const lengthIn = (el: HTMLElement, expression: string): number => {
+  const probe = document.createElement("div");
+  probe.style.width = expression;
+  probe.style.position = "absolute";
+  el.append(probe);
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+};
+
+/** 描く先の要素の内側の幅（左右の padding を除く） */
+const innerWidthOf = (el: HTMLElement): number => {
+  const style = getComputedStyle(el);
+  return (
+    el.clientWidth -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight)
+  );
+};
+
+// 狭い幅では余白の列を幅 0 にして余白のマーカーを本文の列の右端の内側に出し、広げると余白の列を戻す（正常系（狭い幅で余白の列を本文に重ねる））
+test("test_normal_when_margin_overlaid_on_narrow", async () => {
+  // 準備
+  const original = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(390, 844);
+  const configs = [
+    { features: { comments: true } },
+    { features: { comments: true }, "side-toc": { mode: "fixed" as const } },
+  ];
+  const els = configs.map(() => {
+    const el = createElement();
+    setElementWidth(el, 360);
+    return el;
+  });
+  try {
+    // 実行
+    for (const [index, el] of els.entries()) {
+      await mountTracked(el, {
+        markdown: MARGIN_MARKDOWN,
+        config: configs[index],
+        docId: `guide-${index}`,
+        commentStore: createCommentStore([
+          quoteComment("c1", "テーマの変数"),
+        ]),
+      });
+    }
+    // 検証: 2 つの要素とも余白の列を本文に重ねる
+    for (const el of els) {
+      await vi.waitFor(() => expect(marginMarkers(el)).toHaveLength(1));
+      await vi.waitFor(() =>
+        expect(el.getAttribute("data-comment-margin")).toBe("overlay"),
+      );
+      const content = find<HTMLElement>(el, ":scope > .mdmark-content");
+      const margin = find<HTMLElement>(el, ":scope > .mdmark-comment-margin");
+      expect(
+        Math.abs(content.getBoundingClientRect().width - innerWidthOf(el)),
+      ).toBeLessThanOrEqual(1);
+      expect(margin.getBoundingClientRect().width).toBe(0);
+      const marker = markerOf(el, "テーマの変数");
+      expect(marker.getBoundingClientRect().right).toBeLessThanOrEqual(
+        content.getBoundingClientRect().right,
+      );
+      expect(
+        Math.abs(
+          markerMiddle(marker) - lineMiddle(commentMarkOf(el, "テーマの変数")),
+        ),
+      ).toBeLessThanOrEqual(1);
+    }
+    const [first] = els;
+    const el = must(first, "1 つ目の描く先の要素");
+    // 実行: 余白のマーカーを押す
+    markerOf(el, "テーマの変数").click();
+    // 検証: マーカーが画面に入り、吹き出しが開く
+    const theme = commentMarkOf(el, "テーマの変数");
+    await vi.waitFor(() =>
+      expect(theme.getAttribute("aria-expanded")).toBe("true"),
+    );
+    const themeRect = theme.getBoundingClientRect();
+    expect(themeRect.top).toBeGreaterThanOrEqual(0);
+    expect(themeRect.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await userEvent.keyboard("{Escape}");
+    // 検証: 先頭へ戻るボタンは画面の右端と下端から 16px
+    await scrollPageToEnd();
+    const button = backToTopOf(el);
+    await vi.waitFor(() => expect(button.hidden).toBe(false));
+    const rect = button.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    expect(
+      Math.abs(clientWidth - rect.right - BACK_TO_TOP_GAP_PX),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(clientHeight - rect.bottom - BACK_TO_TOP_GAP_PX),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    ).toBe(false);
+    // 実行: 幅を 1000px に広げる
+    await page.viewport(1280, 844);
+    setElementWidth(el, 1000);
+    // 検証: 余白の列を戻し、余白のマーカーを余白の列の中に出す
+    await vi.waitFor(() =>
+      expect(el.hasAttribute("data-comment-margin")).toBe(false),
+    );
+    const margin = find<HTMLElement>(el, ":scope > .mdmark-comment-margin");
+    expect(
+      Math.abs(
+        margin.getBoundingClientRect().width -
+          lengthIn(el, "var(--mdmark-comment-margin-width)"),
+      ),
+    ).toBeLessThanOrEqual(1);
+    const marker = markerOf(el, "テーマの変数").getBoundingClientRect();
+    const marginRect = margin.getBoundingClientRect();
+    expect(marker.left).toBeGreaterThanOrEqual(marginRect.left - 1);
+    expect(marker.right).toBeLessThanOrEqual(marginRect.right + 1);
+  } finally {
+    await page.viewport(original.width, original.height);
+  }
+});
+
+/** 列の幅を測るときに加える端数（px） */
+const TABLE_MEASURE_SLACK_PX = 2;
+
+/** 区切りの記号 `/` で 9 文字ずつ区切った半角 120 文字のパス */
+const LONG_PATH = `/${Array.from(
+  { length: 12 },
+  (_, index) => `dir${String(index).padStart(2, "0")}abcd`,
+).join("/")}`;
+
+/** 区切りの記号を持たない半角 120 文字の英数字 */
+const LONG_WORD = "a1b2c3d4e5".repeat(12);
+
+/** 長い行内のコードを値の列に持つ表の Markdown */
+const LONG_CODE_TABLE_MARKDOWN = [
+  '<!-- table: {"kind": "data"} -->',
+  "",
+  "| 名前 | 値 |",
+  "| --- | --- |",
+  `| 長いパス | \`${LONG_PATH}\` |`,
+  `| 長い英数 | \`${LONG_WORD}\` |`,
+  "| 短い英数 | `abcdefghij` |",
+  "",
+  "<!-- /table -->",
+  "",
+].join("\n");
+
+/** 折り返した行内のコードの描いた行の文字を上から並べて返却する（区切った部分は中で折り返さない） */
+const wrappedCodeLines = (code: Element): string[] => {
+  const lines = new Map<number, string>();
+  for (const part of code.querySelectorAll("span.mdmark-code-wrap-part")) {
+    const top = Math.round(part.getBoundingClientRect().top);
+    lines.set(top, `${lines.get(top) ?? ""}${part.textContent ?? ""}`);
+  }
+  return [...lines.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, text]) => text);
+};
+
+// 表のセルの中の 32 文字より長い行内のコードを区切りの記号の後ろか 32 文字で折り返し、列を折り返した後の幅で決める（正常系（表のセルの中の長い行内のコードを折り返す））
+test("test_normal_when_table_code_wrapped", async () => {
+  // 準備
+  const el = createElement();
+  setElementWidth(el, 800);
+  // 実行
+  await mountTracked(el, { markdown: LONG_CODE_TABLE_MARKDOWN });
+  // 検証
+  await vi.waitFor(() =>
+    expect(el.querySelectorAll("td code.mdmark-code-wrap")).toHaveLength(2),
+  );
+  const codes = [...el.querySelectorAll<HTMLElement>("tbody td:nth-child(2) code")];
+  const [path, word, short] = codes.map((code) => must(code, "行内のコード"));
+  expect(short?.classList.contains("mdmark-code-wrap")).toBe(false);
+  const pathLines = wrappedCodeLines(must(path, "パス"));
+  expect(pathLines.length).toBeGreaterThan(1);
+  expect(pathLines.join("")).toBe(LONG_PATH);
+  for (const [index, line] of pathLines.entries()) {
+    expect(line.length).toBeLessThanOrEqual(32);
+    if (index < pathLines.length - 1) {
+      expect(line.endsWith("/")).toBe(true);
+      expect(line.length).toBeGreaterThanOrEqual(16);
+    }
+  }
+  expect(wrappedCodeLines(must(word, "英数字")).map((line) => line.length)).toEqual([
+    32, 32, 32, 24,
+  ]);
+  const shortRects = new Set(
+    [...must(short, "短い英数字").getClientRects()].map((rect) =>
+      Math.round(rect.top),
+    ),
+  );
+  expect(shortRects.size).toBe(1);
+  // 値の列の幅は、32 文字の行の幅にセルの左右の余白と罫線と測りの端数を加えて切り上げた幅
+  const wordCell = must(word?.closest("td"), "英数字のセル");
+  const cellStyle = getComputedStyle(wordCell);
+  const longestPart = Math.max(
+    ...[...must(word, "英数字").querySelectorAll("span.mdmark-code-wrap-part")].map(
+      (part) => part.getBoundingClientRect().width,
+    ),
+  );
+  const codeStyle = getComputedStyle(must(word, "英数字"));
+  const expected =
+    longestPart +
+    Number.parseFloat(codeStyle.paddingLeft) +
+    Number.parseFloat(codeStyle.paddingRight) +
+    Number.parseFloat(codeStyle.borderLeftWidth) +
+    Number.parseFloat(codeStyle.borderRightWidth) +
+    Number.parseFloat(cellStyle.paddingLeft) +
+    Number.parseFloat(cellStyle.paddingRight) +
+    Number.parseFloat(cellStyle.borderLeftWidth) +
+    Number.parseFloat(cellStyle.borderRightWidth);
+  expect(wordCell.getBoundingClientRect().width).toBe(
+    Math.ceil(expected + TABLE_MEASURE_SLACK_PX),
+  );
+  expect(find(el, "table").getBoundingClientRect().width).toBeLessThanOrEqual(
+    el.getBoundingClientRect().width,
+  );
+  // 実行: 1 行目の値を選んでコピーする
+  const range = document.createRange();
+  range.selectNodeContents(must(path, "パス"));
+  window.getSelection()?.removeAllRanges();
+  window.getSelection()?.addRange(range);
+  // 検証
+  expect(window.getSelection()?.toString()).toBe(LONG_PATH);
+  window.getSelection()?.removeAllRanges();
+});

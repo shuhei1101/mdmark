@@ -3094,3 +3094,46 @@ test("test_pinned_over_terms", async () => {
     { color: expect.stringMatching(/^rgb\(/), image: "none" },
   ]);
 });
+
+// 32 文字を超える行内のコードは <wbr> の位置だけで折り返し、区切った部分の中では折り返さず、選んだ文字は元の文字列のまま（LongCodeWrapped）
+test("test_long_code_wrapped", async () => {
+  // 準備・実行
+  const page = await open("long-code-wrapped", { width: 1280, height: 800 });
+  // 検証
+  const result = await page.evaluate(() => {
+    const code = document.querySelector<HTMLElement>(
+      "#storybook-root td code.mdmark-code-wrap",
+    );
+    const cell = code?.closest("td");
+    if (!code || !cell) {
+      throw new Error("折り返す行内のコードが無い");
+    }
+    const parts = [
+      ...code.querySelectorAll<HTMLElement>("span.mdmark-code-wrap-part"),
+    ];
+    const lineTops = new Set(
+      [...code.getClientRects()].map((rect) => Math.round(rect.top)),
+    );
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    return {
+      codeWhiteSpace: getComputedStyle(code).whiteSpace,
+      partWhiteSpaces: parts.map((part) => getComputedStyle(part).whiteSpace),
+      partLines: parts.map((part) => part.getClientRects().length),
+      lines: lineTops.size,
+      wbr: code.querySelectorAll("wbr").length,
+      overflowing: cell.scrollWidth > cell.clientWidth,
+      selected: selection?.toString() ?? "",
+    };
+  });
+  expect(result.codeWhiteSpace).toBe("normal");
+  expect(result.partWhiteSpaces).toEqual(["nowrap", "nowrap"]);
+  expect(result.partLines).toEqual([1, 1]);
+  expect(result.wbr).toBe(1);
+  expect(result.lines).toBe(2);
+  expect(result.overflowing).toBe(false);
+  expect(result.selected).toBe("table.long_column_min_width_em_value");
+});
