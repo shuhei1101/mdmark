@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { renderTableTools } from "../../../../src/table/table.part.ts";
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
+import { loadSource } from "../../helpers/lazy.ts";
 
 /** 列の幅を自動で決める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
 const loadTableWidth = (): Promise<
@@ -11,6 +12,14 @@ const loadTableWidth = (): Promise<
       "../../../../src/table/table-width.interact.ts",
       import.meta.url,
     ).href
+  );
+
+/** 表の中の長い行内のコードに折り返す位置を入れる処理を読み込む（実装が無い間は各テストが個別に失敗する） */
+const loadCodeWrap = () =>
+  loadSource(
+    import.meta.glob<
+      typeof import("../../../../src/table/table-code-wrap.interact.ts")
+    >("../../../../src/table/table-code-wrap.interact.ts"),
   );
 
 const detachers: Array<() => void> = [];
@@ -1113,4 +1122,32 @@ test("test_attach_auto_column_widths_when_redistributed", async () => {
   expect(tableWidth).toBeLessThanOrEqual(
     scroller.clientWidth - (table.offsetWidth - table.clientWidth) - 5,
   );
+});
+
+// 折り返す行内のコードを最も長い部分の幅で測る（正常系）
+test("test_measure_columns_when_code_wrapped", async () => {
+  // 準備
+  addStyles();
+  const { measureColumns } = await loadTableWidth();
+  const { wrapTableCodes } = await loadCodeWrap();
+  const code = Array.from(
+    { length: 120 },
+    (_, i) => "abcdefghij0123456789"[i % 20],
+  ).join("");
+  const { root } = createRoot(
+    ["| コード |", "| --- |", `| \`${code}\` |`, ""].join("\n"),
+  );
+  root.style.font = "14px/1.5 monospace";
+  wrapTableCodes(root);
+  const { table, headCells } = tableParts(root);
+  const [cell0] = requireCells([table.tBodies[0]?.rows[0]?.cells[0]]);
+  const part = expectedElementWidth(cell0, `<code>${code.slice(0, 32)}</code>`);
+  const whole = expectedElementWidth(cell0, `<code>${code}</code>`);
+  // 実行
+  const columns = measureColumns(table, headCells);
+  // 検証
+  expect(cell0.querySelectorAll(".mdmark-code-wrap-part")).toHaveLength(4);
+  expect(columns[0]?.longest).toBe(part);
+  expect(columns[0]?.longestWord).toBe(part);
+  expect(part).toBeLessThan(whole);
 });

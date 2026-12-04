@@ -59,10 +59,30 @@ const LINE_BREAK_SELECTOR = "br, li, p";
 /** セルの 1 行に入る子のノード（行内のコード・バッジ・リンクなどの要素をそのまま持つ） */
 type CellLine = Node[];
 
+/** 折り返す行内のコードの複製に付ける印。`wordsOf` はこの印の `code` の文字を 1 つの単語にする */
+const WRAP_PART_ATTRIBUTE = "data-mdmark-wrap-part";
+
+/** 複製の中の折り返す行内のコードを、最も文字数の多い部分だけを持つ複製に替える */
+const narrowWrappedCodes = (clone: HTMLElement): void => {
+  for (const code of clone.querySelectorAll("code.mdmark-code-wrap")) {
+    let longest = "";
+    for (const part of code.querySelectorAll(".mdmark-code-wrap-part")) {
+      const text = part.textContent ?? "";
+      if ([...text].length > [...longest].length) {
+        longest = text;
+      }
+    }
+    code.classList.remove("mdmark-code-wrap");
+    code.setAttribute(WRAP_PART_ATTRIBUTE, "");
+    code.textContent = longest;
+  }
+};
+
 /** セルを、セルの中で幅を取らない文字を除いて改行（`br`・`li`・`p`）で行に分け、行ごとの子のノードを返却する。描いたセルは書き換えない */
 const linesOf = (cell: HTMLElement): CellLine[] => {
   const clone = cell.cloneNode(true) as HTMLElement;
   removeHiddenText(clone);
+  narrowWrappedCodes(clone);
   const lines: CellLine[] = [];
   let current: CellLine = [];
   const close = (): void => {
@@ -96,6 +116,20 @@ const linesOf = (cell: HTMLElement): CellLine[] => {
   return lines;
 };
 
+/** 行内のコードの中の半角の単語を、そのコードの要素の複製で返却する。折り返す部分の印を持つ複製は、文字全体を 1 つの単語にする */
+const codeWordsOf = (code: Element): Element[] => {
+  const text = code.textContent ?? "";
+  const words = code.hasAttribute(WRAP_PART_ATTRIBUTE)
+    ? [text]
+    : (text.match(HALF_WIDTH_WORD) ?? []);
+  return words.map((word) => {
+    const clone = code.cloneNode(false) as Element;
+    clone.removeAttribute(WRAP_PART_ATTRIBUTE);
+    clone.textContent = word;
+    return clone;
+  });
+};
+
 /** 行の中の半角の単語。行内のコードの中の単語は、そのコードの要素の複製で返却する */
 const wordsOf = (line: CellLine): Array<string | Element> => {
   const words: Array<string | Element> = [];
@@ -104,11 +138,7 @@ const wordsOf = (line: CellLine): Array<string | Element> => {
     for (const node of nodes) {
       if (node instanceof Element && node.matches("code")) {
         text += " ";
-        for (const word of node.textContent?.match(HALF_WIDTH_WORD) ?? []) {
-          const code = node.cloneNode(false) as Element;
-          code.textContent = word;
-          words.push(code);
-        }
+        words.push(...codeWordsOf(node));
       } else if (node instanceof Element) {
         walk([...node.childNodes]);
       } else {

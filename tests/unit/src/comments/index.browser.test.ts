@@ -1,4 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** コメントの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -774,4 +776,153 @@ test("test_attach_comments_when_quote_reselected", async () => {
   await settle();
   // 検証
   expect(onQuote).toHaveBeenCalledTimes(2);
+});
+
+/** 選んだ箇所のボタンの指定を、指定の件数だけ並べる */
+const selectionActions = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `a${i}`,
+    label: `ボタン ${i}`,
+    icon: "x",
+    svg: '<svg aria-hidden="true" width="16" height="16"></svg>',
+  }));
+
+/** 隠れていない選んだ箇所のボタンの並びを返却する（無ければ `undefined`） */
+function visibleActions(): HTMLElement | undefined {
+  const actions = document.querySelector<HTMLElement>(
+    ".mdmark-selection-actions",
+  );
+  return actions && !actions.hidden ? actions : undefined;
+}
+
+/** 選んだ箇所のボタンを付けて段落の文字を選び、コメントのボタンと並びの位置を返却する */
+async function showSelectionActions(options: {
+  width: number;
+  count: number;
+  html?: string;
+  range: (text: string) => [number, number];
+  onSelectionAction?: (detail: {
+    id: string;
+    quote: string;
+    prefix: string;
+    suffix: string;
+  }) => void;
+}) {
+  await page.viewport(options.width, 800);
+  addStyles();
+  const { attachComments } = await loadComments();
+  const root = createRoot(options.html);
+  const store = createStore();
+  detachers.push(
+    (
+      await attachComments({
+        root,
+        store,
+        docId: DOC_ID,
+        selectionActions: selectionActions(options.count),
+        onSelectionAction: options.onSelectionAction,
+      })
+    ).detach,
+  );
+  const paragraph = root.querySelector("p");
+  if (!paragraph) {
+    throw new Error("段落が無い");
+  }
+  const [start, end] = options.range(paragraph.textContent ?? "");
+  select(paragraph, start, end);
+  await vi.waitFor(() => expect(visibleActions()).toBeDefined());
+  const button = visibleButton();
+  const actions = visibleActions();
+  if (!button || !actions) {
+    throw new Error("ボタンが出ない");
+  }
+  return { root, store, button, actions };
+}
+
+// ボタンの右に 4px 空けて選んだ箇所のボタンを並べる（正常系）
+test("test_attach_comments_when_selection_actions", async () => {
+  // 準備・実行
+  const { button, actions } = await showSelectionActions({
+    width: 1280,
+    count: 2,
+    range: () => [0, 5],
+  });
+  // 検証
+  expect(button.nextElementSibling).toBe(actions);
+  expect(actions.hasAttribute("data-wrapped")).toBe(false);
+  const buttonRect = button.getBoundingClientRect();
+  const actionsRect = actions.getBoundingClientRect();
+  expect(actionsRect.left).toBeCloseTo(buttonRect.right + 4, 0);
+  expect(actionsRect.top).toBeCloseTo(buttonRect.top, 0);
+  // 実行
+  window.getSelection()?.removeAllRanges();
+  document.dispatchEvent(new Event("selectionchange"));
+  // 検証
+  await vi.waitFor(() => {
+    expect(button.hidden).toBe(true);
+    expect(actions.hidden).toBe(true);
+  });
+});
+
+// 右端を超えるときはボタンと並びをまとめて左へずらす（正常系）
+test("test_attach_comments_when_selection_actions_shifted", async () => {
+  // 準備・実行
+  const { button, actions } = await showSelectionActions({
+    width: 1280,
+    count: 2,
+    html: '<p style="text-align: right">導入の手順を整える。</p>',
+    range: (text) => [text.length - 5, text.length],
+  });
+  // 検証
+  const buttonRect = button.getBoundingClientRect();
+  const actionsRect = actions.getBoundingClientRect();
+  expect(actionsRect.right).toBeLessThanOrEqual(window.innerWidth - 8);
+  expect(actionsRect.left - buttonRect.right).toBeCloseTo(4, 0);
+});
+
+// 1 行に収まらないときはボタンの下に折り返して並べる（正常系）
+test("test_attach_comments_when_selection_actions_wrapped", async () => {
+  // 準備・実行
+  const { button, actions } = await showSelectionActions({
+    width: 390,
+    count: 18,
+    range: () => [0, 5],
+  });
+  // 検証
+  expect(actions.hasAttribute("data-wrapped")).toBe(true);
+  const buttonRect = button.getBoundingClientRect();
+  const actionsRect = actions.getBoundingClientRect();
+  expect(actionsRect.top).toBeCloseTo(buttonRect.bottom + 4, 0);
+  expect(actionsRect.left).toBeCloseTo(8, 0);
+  expect(actionsRect.right).toBeLessThanOrEqual(window.innerWidth - 8);
+});
+
+// 選んだ箇所のボタンを押すと入力欄を開かずに 1 回だけ呼ぶ（正常系）
+test("test_attach_comments_when_selection_action_pressed", async () => {
+  // 準備
+  const onSelectionAction = vi.fn();
+  const { store, button, actions } = await showSelectionActions({
+    width: 1280,
+    count: 2,
+    range: () => [0, 5],
+    onSelectionAction,
+  });
+  const action = actions.querySelector<HTMLElement>('[data-action-id="a1"]');
+  // 実行
+  action?.click();
+  action?.click();
+  await settle();
+  // 検証
+  expect(onSelectionAction).toHaveBeenCalledTimes(1);
+  expect(onSelectionAction).toHaveBeenCalledWith({
+    id: "a1",
+    quote: "導入の手順",
+    prefix: "",
+    suffix: "を整える。",
+  });
+  expect(button.hidden).toBe(true);
+  expect(actions.hidden).toBe(true);
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  expect(store.save).not.toHaveBeenCalled();
+  expect(window.getSelection()?.toString()).toBe("導入の手順");
 });

@@ -3,7 +3,7 @@ import { expect, test } from "claude-code/testing";
 import { CONFIG_PATH, installWorld, settingsFile } from "./world.ts";
 
 /** 説明の文の上限の文字数 */
-const GUIDE_MAX_CHARS = 600;
+const GUIDE_MAX_CHARS = 700;
 
 /** 別のプラグインが追加した `additionalContext` を返却する、mod の下の SessionStart */
 const installOther = (on: On) => {
@@ -27,7 +27,19 @@ test("test_normal", async ($, on) => {
   expect(result.additionalContext?.[0]).toBe("other");
   expect(result.additionalContext).toHaveLength(2);
   const [guide = ""] = guidesOf(result);
-  expect(guide).toContain('<!-- table: {"kind": "data"} -->');
+  for (const marker of [
+    '<!-- table: {"kind": "data"} -->',
+    '<!-- code: {"title": "ファイル名", "lines": true} -->',
+    '<!-- details: {"title": "タイトル"} -->',
+    '<!-- section: {"open": false} -->',
+    "<!-- steps -->",
+    "tree",
+    "badge:",
+  ]) {
+    expect(guide).toContain(marker);
+  }
+  expect(guide.startsWith("mdmark-style:")).toBe(true);
+  expect(guide).not.toContain("title=");
   expect(guide.length).toBeLessThanOrEqual(GUIDE_MAX_CHARS);
 });
 

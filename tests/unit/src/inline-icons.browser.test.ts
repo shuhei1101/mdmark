@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { dependencies } from "../../../package.json";
+import type { MdmarkIconNode } from "../../../src/shared/icon-node.logic.ts";
 import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 
 /** まとめていないアイコンの読み込みを読み込む（実装が無い間は各テストが個別に失敗する） */
@@ -143,4 +144,88 @@ test("test_lucide_icon_url", async () => {
   expect(url).toBe(
     `https://cdn.jsdelivr.net/npm/lucide@${dependencies.lucide}/dist/esm/icons/sailboat.mjs`,
   );
+});
+
+// icons にあれば読み込まず、無ければ Lucide のモジュールを読み込む（正常系）
+test("test_find_icon_node", async () => {
+  // 準備
+  const { findIconNode } = await loadInlineIcons();
+  const own: MdmarkIconNode = [["circle", { r: "4" }]];
+  const importModule = vi.fn(async (_url: string) => ICON_MODULE);
+  const fetchHead = vi.fn(async (_url: string) => new Response(null));
+  // 実行
+  const ownResult = await findIconNode({
+    name: "own",
+    icons: { own },
+    importModule,
+    fetchHead,
+  });
+  const ownCalls = importModule.mock.calls.length;
+  const lucideResult = await findIconNode({
+    name: "sailboat",
+    icons: { own },
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(ownResult.node).toBe(own);
+  expect(ownCalls).toBe(0);
+  expect(lucideResult.node).toEqual(ICON_MODULE.default);
+  expect(importModule.mock.calls[0]?.[0]).toMatch(/\/sailboat\.mjs$/);
+});
+
+// HEAD が 404 なら Lucide に無い名前にする（異常系）
+test("test_find_icon_node_when_not_found", async () => {
+  // 準備
+  const { findIconNode } = await loadInlineIcons();
+  const importModule = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch dynamically imported module");
+  });
+  const fetchHead = vi.fn(
+    async (_url: string) => new Response(null, { status: 404 }),
+  );
+  // 実行
+  const result = await findIconNode({
+    name: "no-such-icon",
+    icons: {},
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(result).toEqual({ node: undefined, notFound: true });
+});
+
+// HEAD を送信できなければ Lucide に無い名前にしない（異常系）
+test("test_find_icon_node_when_offline", async () => {
+  // 準備
+  const { findIconNode } = await loadInlineIcons();
+  const importModule = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch dynamically imported module");
+  });
+  const fetchHead = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch");
+  });
+  // 実行
+  const result = await findIconNode({
+    name: "sailboat",
+    icons: {},
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(result).toEqual({ node: undefined, notFound: false });
+});
+
+// 名前を行内のコードにした文を返却する（正常系）
+test("test_missing_icon_message", async () => {
+  // 準備
+  const { missingIconMessage } = await loadInlineIcons();
+  // 実行
+  const message = missingIconMessage("no-such-icon");
+  // 検証
+  expect(
+    message.startsWith(
+      "の `no-such-icon` は Lucide に無いアイコンの名前です。",
+    ),
+  ).toBe(true);
 });

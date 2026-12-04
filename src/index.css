@@ -109,6 +109,10 @@
     --mdmark-color-accent-gray-text: #52525b;
     --mdmark-only-dark-display: none;
     --mdmark-only-light-display: initial;
+    /* 狭い幅の余白の列のしきい値と、表の行内のコードを折り返す文字数。CSS の条件では使用せず、描く処理が計算値を取得する */
+    --mdmark-comment-margin-overlay-below: 48rem;
+    --mdmark-table-code-wrap-max: 32;
+    --mdmark-table-code-wrap-start: 16;
     color-scheme: light;
   }
 
@@ -1644,6 +1648,15 @@
 
       /* 表の中のコード: 単語の途中で折り返さない */
       code {
+        white-space: nowrap;
+      }
+    }
+
+    /* 折り返す表の行内のコード: 描く処理が入れた `wbr` の位置だけで折り返し、区切った部分の中では折り返さない。`docs/mock/refs/898/assets/code-wrap.css` から取る */
+    :is(th, td) code.mdmark-code-wrap {
+      white-space: normal;
+
+      .mdmark-code-wrap-part {
         white-space: nowrap;
       }
     }
@@ -7430,6 +7443,37 @@
     }
   }
 
+  /* 狭い幅の余白の列: 描く処理が描く先の要素に `data-comment-margin="overlay"` を付けた間、余白の列を幅 0 にして本文の列の右端に重ね、マーカーを本文の列の右端の内側に出す。`docs/mock/refs/898/assets/narrow-margin.css` から取る */
+  @media screen {
+    .mdmark[data-comment-margin="overlay"] {
+      > .mdmark-comment-margin {
+        width: 0;
+        margin-inline-start: calc(-1 * var(--mdmark-space));
+      }
+
+      /* マーカー: 下の本文の文字が透けないよう、背景色を不透明にする */
+      .mdmark-comment-marker {
+        inset-inline-start: auto;
+        inset-inline-end: 0;
+        background:
+          linear-gradient(
+            var(--mdmark-color-comment-bg),
+            var(--mdmark-color-comment-bg)
+          ),
+          var(--mdmark-color-bg-opaque);
+
+        &[data-current] {
+          background: var(--mdmark-color-comment-line);
+        }
+      }
+
+      /* 先頭へ戻るボタン: 本文に重ねた余白のマーカーより上に出す */
+      .mdmark-back-to-top {
+        z-index: 6;
+      }
+    }
+  }
+
   /* 印刷のとき: 余白の列ごと出さない */
   @media print {
     .mdmark .mdmark-comment-margin {
@@ -7486,6 +7530,62 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     vertical-align: -0.125em;
+  }
+
+  /* 選んだ箇所のボタンの並び: コメントのボタンの直後に、利用側が指定したアイコンだけのボタンを並べる（位置は描く処理が入れる）。`docs/mock/refs/898/assets/selection-actions.css` から取る */
+  .mdmark-selection-actions {
+    position: fixed;
+    z-index: 20;
+    display: flex;
+    gap: 4px;
+    margin: 0;
+
+    &[data-wrapped] {
+      flex-wrap: wrap;
+      max-inline-size: calc(100vw - 16px);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* 選んだ箇所のボタン: コメントのボタンと同じ高さ・線・背景の正方形 */
+  .mdmark-selection-action {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: var(--mdmark-radius);
+    background: var(--mdmark-color-bg-opaque);
+    color: var(--mdmark-color-text);
+    font-family: var(--mdmark-font-body);
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--mdmark-color-muted);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: 2px;
+    }
+
+    svg {
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
   }
 
   /* 文字を選んだときに出すコメントのボタン: 選んだ文字の下に重ねる（位置は描く処理が選んだ範囲から入れる）。
@@ -8960,7 +9060,11 @@
     }
 
     /* コメントのボタン・入力欄・吹き出し: 紙では押せないので出さない */
-    :is(.mdmark-comment-add, .mdmark-comment-popover) {
+    :is(
+        .mdmark-comment-add,
+        .mdmark-comment-popover,
+        .mdmark-selection-actions
+      ) {
       display: none;
     }
 

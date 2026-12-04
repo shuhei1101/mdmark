@@ -186,7 +186,7 @@ test("test_normal_when_code_decorated", async ($, on) => {
   // 準備
   const recorded = installWorld(on, { files: {} });
   const text = [
-    "<!-- code: title=a.ts lines -->",
+    '<!-- code: {"title": "a.ts", "lines": true} -->',
     "",
     "```ts",
     "const a = 1; // [!code ++]",
@@ -215,7 +215,7 @@ test("test_normal_when_fold_pressed", async ($, on) => {
   // 準備
   installWorld(on, { files: {} });
   const text = [
-    "<!-- details: 用語を読み込む場所 -->",
+    '<!-- details: {"title": "用語を読み込む場所"} -->',
     "",
     "中身の段落",
     "",
@@ -482,5 +482,70 @@ test("test_normal_when_tree_unreadable", async ($, on) => {
   expect(
     (await ui.findAll({ type: "Code" })).map((node) => node.props.source),
   ).toEqual(["mdmark/", "├── src/ # ソース", "│   │   └── index.ts"]);
+  await ui.unmount();
+});
+
+// 閉じたセクション（正常系）
+test("test_normal_when_section_closed", async ($, on) => {
+  // 準備
+  installWorld(on, { files: {} });
+  const text = [
+    "## 補足",
+    "",
+    '<!-- section: {"open": false} -->',
+    "",
+    "補足の段落",
+  ].join("\n");
+  // 実行
+  const ui = await mountReply($, { text });
+  const closed = allTexts(await ui.drawn());
+  const button = await ui.find({ type: "Button" });
+  await ui.press({ key: String(button?.key) });
+  const body = await ui.find({ type: "Markdown", text: "補足の段落" });
+  // 検証
+  expect(String(button?.props.label)).toContain("補足");
+  expect(closed.join("\n")).not.toContain("補足の段落");
+  expect(body).toBeDefined();
+  const drawn = allTexts(await ui.drawn()).join("\n");
+  expect(drawn).not.toContain("<!--");
+  expect(drawn).not.toContain("section");
+  await ui.unmount();
+});
+
+// 今の書き方のマーカー（正常系）
+test("test_normal_when_legacy_marker", async ($, on) => {
+  // 準備
+  installWorld(on, { files: {} });
+  const text = [
+    "<!-- code: title=a.ts lines -->",
+    "",
+    "```ts",
+    "const a = 1;",
+    "```",
+    "",
+    "<!-- details: 用語を読み込む場所 -->",
+    "",
+    "中身の段落",
+    "",
+    "<!-- /details -->",
+    "",
+    "## 補足",
+    "",
+    "<!-- section: closed -->",
+    "",
+    "補足の段落",
+  ].join("\n");
+  // 実行
+  const ui = await mountReply($, { text });
+  // 検証
+  expect(await ui.find({ type: "Text", text: "a.ts" })).toBeUndefined();
+  expect(await ui.find({ type: "Text", text: "1 " })).toBeUndefined();
+  const fold = await ui.find({ type: "Button", text: "詳細" });
+  expect(fold?.props.label).toBe("▸ 詳細");
+  expect(await ui.find({ type: "Markdown", text: "補足の段落" })).toBeDefined();
+  const drawn = allTexts(await ui.drawn()).join("\n");
+  expect(drawn).not.toContain("用語を読み込む場所");
+  expect(drawn).not.toContain("<!--");
+  expect(drawn).not.toContain("title=");
   await ui.unmount();
 });

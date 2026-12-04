@@ -15,8 +15,8 @@ functions:
     container: src/inline-icons.ts
     summary: '行内のアイコンの名前ごとに Lucide のアイコンを読み込んで描き、失敗した名前を戻す'
     description: |-
-      中が空の `span.mdmark-inline-icon` の名前ごとに、`opts.icons` に無ければ `lucideIconUrl` の URL を 1 回だけ `import()` し、`iconNodeSvg` の svg を同じ名前の全ての場所に入れる。
-      失敗した名前だけ `HEAD` の `fetch` で 404 かを確認し、404 は行内のコードに戻して記載の警告を配置し、それ以外は行内のコードに戻して文書の先頭に通知ブロック（`source: "icons"`）を 1 つだけ配置する
+      中が空の `span.mdmark-inline-icon` の名前ごとに、`findIconNode` を 1 回だけ呼び、見つかった形状の `iconNodeSvg` の svg を同じ名前の全ての場所に入れる。
+      見つからない名前のうち `notFound` が真のものは行内のコードに戻して記載の警告（本文は `missingIconMessage`）を配置し、それ以外は行内のコードに戻して文書の先頭に通知ブロック（`source: "icons"`）を 1 つだけ配置する
     kind: 関数
     scope: internal
     args:
@@ -31,6 +31,8 @@ functions:
     callees:
       - '#functions[lucideIconUrl]'
       - MOD-589-3#functions[iconNodeSvg]
+      - '#functions[findIconNode]'
+      - '#functions[missingIconMessage]'
     unit_tests:
       - name: test_load_inline_icons
         case: 正常
@@ -77,6 +79,72 @@ functions:
         expected: '`https://cdn.jsdelivr.net/npm/lucide@{LUCIDE_VERSION}/dist/esm/icons/sailboat.mjs`'
         mock: なし
         summary: まとめたバージョンの URL にする
+  - name: findIconNode
+    title: アイコンの形状を探す
+    container: src/inline-icons.ts
+    summary: アイコンの名前を `icons` → Lucide のモジュールの順に探し、見つからなければ Lucide に無い名前かを返却する
+    kind: 関数
+    scope: internal
+    is_async: true
+    side_effects: '`icons` に無い名前は jsDelivr のモジュールを `import()` し、読み込めなければ `HEAD` を送信する'
+    args:
+      - name: options
+        type: '{ name: string; icons: Record<string, MdmarkIconNode>; importModule?: ImportIconModule; fetchHead?: FetchHead }'
+        required: true
+        description: 'アイコンの名前・`opts.icons`（`<mdmark-comments>` は空のオブジェクト）・モジュールを読み込む関数（既定 `(url) => import(url)`）・`HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`）'
+    returns:
+      type: 'Promise<{ node: MdmarkIconNode } | { node: undefined; notFound: boolean }>'
+      description: 見つかった形状か、見つからないときの Lucide に無い名前か（`HEAD` が 404 なら `true`）
+    process: |-
+      1. `icons` が名前を持てばその形状を返却する
+      2. `lucideIconUrl(name)` を `importModule` で読み込み、既定の export が形状の構造ならそれを返却する
+      3. 読み込めないか構造が合わなければ、同じ URL へ `fetchHead` で `HEAD` を送信し、404 なら `notFound: true`、それ以外の応答か送信できなければ `notFound: false` を返却する
+    callees:
+      - '#functions[lucideIconUrl]'
+    unit_tests:
+      - name: test_find_icon_node
+        case: 正常
+        summary: icons にあれば読み込まず、無ければ Lucide のモジュールを読み込む
+        condition: '`icons` に `own` の形状を指定し、`own` と `sailboat` で呼ぶ'
+        mock: '`importModule` は `sailboat` の形状を返却し、呼ばれた URL を記録する'
+        expected: '`own` は `icons` の形状で `importModule` を呼ばず、`sailboat` は読み込んだ形状'
+      - name: test_find_icon_node_when_not_found
+        case: 異常
+        summary: HEAD が 404 なら Lucide に無い名前にする
+        condition: '`no-such-icon`'
+        mock: '`importModule` は reject し、`fetchHead` は 404 を返却する'
+        expected: '`{ node: undefined, notFound: true }`'
+      - name: test_find_icon_node_when_offline
+        case: 異常
+        summary: HEAD を送信できなければ Lucide に無い名前にしない
+        condition: '`sailboat`'
+        mock: '`importModule` と `fetchHead` は reject する'
+        expected: '`{ node: undefined, notFound: false }`'
+    refs:
+      - IF-797-2#exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
+  - name: missingIconMessage
+    title: Lucide に無いアイコンの名前の警告の文
+    container: src/inline-icons.ts
+    summary: 記載の警告の本文 `の `{名前}` は Lucide に無いアイコンの名前です。https://lucide.dev/icons/ で名前を確認してください。記載した文字のまま表示しています。` を返却する。行内のアイコンと `<mdmark-comments>` の選んだ箇所のボタンが使用する
+    kind: 関数
+    scope: internal
+    args:
+      - name: name
+        type: string
+        required: true
+        description: アイコンの名前
+    returns:
+      type: string
+      description: 記載の警告の本文
+    unit_tests:
+      - name: test_missing_icon_message
+        case: 正常
+        summary: 名前を行内のコードにした文を返却する
+        condition: '`no-such-icon`'
+        mock: なし
+        expected: '`の `no-such-icon` は Lucide に無いアイコンの名前です。` で始まる'
+    refs:
+      - IF-797-2#exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
 lead: 'まとめていない名前のアイコンの jsDelivr からの読み込みを受け持ち、アイコンの読み込みを変えるときに参照する。'
 tags:
   - name: topic:アイコン
@@ -86,3 +154,9 @@ tags:
   - name: topic:文書
   - name: action:読み込み
   - name: action:まとめ
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `findIconNode` | アイコン・icon・Lucide・探す | `loadInlineIcons` の中の `iconNodeFor`・`isMissingIcon` | 既存を広げる。名前からアイコンの形状と Lucide に無い名前かを探す知識を、`<mdmark-comments>` の選んだ箇所のボタンでも使用するため、2 つをまとめて export する |
+    | `missingIconMessage` | 警告・Lucide に無い・message | `revertIcons` の中の記載の警告の文 | 既存を広げる。同じ文を選んだ箇所のボタンの記載の警告にも使用するため、文を 1 か所にまとめる |

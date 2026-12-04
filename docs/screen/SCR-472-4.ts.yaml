@@ -72,6 +72,8 @@ elements:
     description: |-
       Markdown の表。表のマーカーで囲んだ表はその種類、囲まない表は既定の種類の表の部品にする。列ごとに中身の量から折り返すかと列の幅を決め（部品設計『表』の注記「列の幅」）、長文の列が折り返す表は本文の幅いっぱいに広げ、全ての列が折り返さずに収まる表は列の幅の合計で描く。全ての列の最小の幅の合計が本文の幅に収まらないときだけ、最小の幅で描いて表の中で横スクロールする。縦の高さの上限は持たず、表がスクロールする場所（インターフェース定義『文書を描く』の制約『見出し行と集計の行を留める』）に残っている間は見出し行をその上端（`--mdmark-sticky-top` だけ下）に、集計の行をその下端に留める。紙の幅が 40rem 以下の印刷では、行ごとの「列名: 値」の並びに追加する。スクリーンリーダー向けの名前（`aria-label`）は `表: {直前の見出しの文字}`（直前に見出しが無ければ `表`）。`table` の機能がオフのときは部品を使用せず今の表を描き、見出し行と集計の行はオンのときと同じく留める
 
+      セルの中の行内のコードのうち `--mdmark-table-code-wrap-max`（既定 32）文字を超えるものは、区切りの記号の後ろ（無ければ最大の文字数の後ろ）だけで折り返し（部品設計『表』の注記「行内のコードの折り返し」）、選んでコピーする文字列は元のままにする
+
       表の機能: 種類と `features` と列の設定で決定する。並べ替えは長文の列（`columns.{列名}.sort` の `true` の列を除く）と `columns.{列名}.sort` の `false` の列に付けない（表の種類と `features.sort` の記載によらない）。`data` は並べ替え（降順 → 昇順 → 元の並び）・ピン止め・`columns.{列名}.filter` で指定した列の絞り込み・列の幅の変更、既定の種類は並べ替え・ピン止め・列の幅の変更、`plain` は無し。件数（`count`）・列の表示（`columns`）・列の並べ替え（`reorder`）・集計の行（`total`）・表のコピー（`copy`）・行へのリンク（`rowlink`）はどの種類の既定にも入らず、`features.{機能}` か、その機能の列の設定（`hidden` は `columns`、`total` は `total`）を記載した表にだけ付く。既定の並びは記載した順
     visible_when: 文書に表があるとき
     tab_order: 0
@@ -1594,7 +1596,7 @@ elements:
       - name: closed
         value: マーカーを包むいちばん外側の閉じた要素の種類（閉じたセクションは section・選ばれていないタブは tab・閉じた行の詳細は row）
     position: 描く先の要素 > 本文の列の右の余白の列（右側の目次があるときはその左）
-    description: マーカーのある行の縦の中ほどに配置するボタン。閉じた中のマーカーは、その閉じた要素を開くボタンの行に配置する。上のマーカーと重なるときは重ならない位置まで下げる
+    description: マーカーのある行の縦の中ほどに配置するボタン。閉じた中のマーカーは、その閉じた要素を開くボタンの行に配置する。上のマーカーと重なるときは重ならない位置まで下げる。描く先の要素の内側の幅が `--mdmark-comment-margin-overlay-below`（既定 48rem）より狭い間は、余白の列に幅を取らず、本文の列の右端の内側に背景を付けて本文の文字に重ねる
     io: output
     visible_when: '`comments` がオンで `opts.commentStore` を指定し、箇所が見つかったマーカーが 1 つ以上あるとき。印刷では出さない'
     action: 押下・Enter・Space で、マーカーを包む閉じた要素を開き、マーカーまでスクロールして吹き出しを開く
@@ -1962,7 +1964,7 @@ elements:
       - name: hidden
         value: スクロールする場所の上端から描く先の要素の上端までのスクロールの量が、スクロールする場所の高さ未満か
     position: 描く先の要素 > 末尾（画面に固定し、スクロールする場所の右下に出す）
-    description: 上向きの矢印と線のアイコンだけのボタン。スクロールする場所の右端と下端から 16px の位置に出し、差分のミニマップか余白の列と横の範囲が重なるときは、その左端から 8px 左へずらす。ボタンを出している間は、右側の目次のパネルをボタンの上で終わらせる。印刷では出さない
+    description: 上向きの矢印と線のアイコンだけのボタン。スクロールする場所の右端と下端から 16px の位置に出し、差分のミニマップか余白の列と横の範囲が重なるときは、その左端から 8px 左へずらす。余白のマーカーを本文に重ねている狭い幅の間は余白の列でずらさず、マーカーより前面に重ねる。ボタンを出している間は、右側の目次のパネルをボタンの上で終わらせる。印刷では出さない
     visible_when: '`back-to-top` がオンで、スクロールする場所の高さ分以上スクロールしたとき。ライトボックスと図の全画面を開いている間は、その後ろに隠れる'
     initial_value: '`hidden`'
     action: 押すとスクロールする場所を描いた文書の先頭へスクロールし（動きを減らす設定では一度に移る）、本文の列へフォーカスを移す
@@ -3096,6 +3098,47 @@ elements:
     tooltip: 画面の端で折り返す
     toggle_state: pressed
     confirm: none
+  - name: 選んだ箇所のボタン
+    id: selection-action
+    kind: button
+    component: CMP-898-1#
+    args:
+      - name: actions
+        value: '`<mdmark-comments>` の `selectionActions` のうち正しい指定の要素（アイコンは `opts.icons` → Lucide のモジュールの順に探した SVG）'
+      - name: wrapped
+        value: コメントのボタンと並びが、画面の左右の端から 8px の内側に 1 行で収まらないか
+    position: 描く先の要素 > コメントのボタンの直後
+    description: コメントのボタンの右に 4px 空けて並べる、利用側が指定したアイコンだけのボタン（2rem 四方）。右端を超えるときはコメントのボタンとまとめて左へずらし、1 行に収まらないときはコメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から折り返して並べる。印刷では出さない
+    visible_when: '`<mdmark-comments>` に `selectionActions` を指定し、コメントのボタンを出している間。コメントのボタンを隠すと一緒に隠す'
+    action: 押下・Enter・Space で、入力欄を開かずに `mdmark-selection-action`（ボタンの `id`・選んだ文字・前後の文字）を 1 回送信し、コメントのボタンと並びを隠す。続けて押しても送信せず、選択は解除しない
+    action_ref: IF-797-2#
+    refs:
+      - to: IF-797-2
+        item: constraints[選んだ箇所のボタン]
+        type: references
+        when: インターフェース定義の制約「選んだ箇所のボタン」を変えるときに、この要素の外観と挙動を突き合わせる。
+    label_display: icon_only
+    icon: '`selectionActions[].icon` のアイコン（見つからないときは `label` の先頭の 1 文字）'
+    accessible_name: '`selectionActions[].label`'
+    tooltip: '`selectionActions[].label`'
+    confirm: none
+  - name: 選んだ箇所のボタンの通知ブロック
+    id: selection-actions-notice
+    kind: label
+    component: CMP-472-65#
+    args:
+      - name: name
+        value: 最初の誤りの名前（配列でないときは `selectionActions`、要素の誤りは `selectionActions[{位置}].{キー}`）
+      - name: source
+        value: '`selection-actions`'
+    position: '`<mdmark-comments>` の中の先頭（`comments` の誤りの通知ブロックがあるときはその後ろ）'
+    description: '`selectionActions` の指定の誤りを 1 つだけ出す通知ブロック。コメントの操作と、正しい指定の選んだ箇所のボタンは残す'
+    visible_when: '`selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なるとき。その後に正しい指定を代入すると削除する'
+    refs:
+      - to: IF-797-2
+        item: exceptions[なし（通知ブロック・選んだ箇所のボタンの指定の誤り）]
+        type: references
+        when: インターフェース定義の例外「選んだ箇所のボタンの指定の誤り」を変えるときに、この要素の配置と表示の条件を突き合わせる。
 mock: docs/mock/pages/ui-canvas/80/side-by-side/
 lead: mdmark が描く先の要素の中に描く文書。Markdown の本文に加え、mdmark が追加する UI の項目（横スクロールする領域のキー操作・表の列名・タスクのチェックボックス・外部ライブラリと拡張のマーカーの場所・拡張記法の部品・記載の警告）を持つ。
 tags:

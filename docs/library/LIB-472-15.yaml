@@ -167,6 +167,9 @@ catalogs:
       - name: move
         kind: アイコン
         purpose: map の図とライトボックスの移動のボタン
+      - name: message-circle-question
+        kind: アイコン
+        purpose: '`<mdmark-comments>` の選んだ箇所のボタンの例（`AI に質問`）のアイコン。Lucide のモジュールを読み込まずに描く'
 lead: 線で描く 24 の格子の SVG アイコン集。アイコンごとに `path` などの要素の並びを持つ。
 purl: pkg:npm/lucide@1.59.0
 upstream: lucide-icons/lucide

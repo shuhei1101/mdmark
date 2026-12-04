@@ -1,0 +1,115 @@
+id: CMP-898-1
+visibility: internal
+title: 選んだ箇所のボタン
+implementation: src/comments/comment.part.ts#renderSelectionActions
+story: Parts/SelectionActions
+test_file: tests/integration/lib/selection-actions.story.test.ts
+lead: 本文の文字を選んだときに、コメントのボタンの右に並べる、利用側が `selectionActions` で指定したアイコンだけのボタンの並び。HTML 文字列を返却する。出す・配置する・押したときの送信は `<mdmark-comments>` の操作が付ける。
+args:
+  - name: actions
+    type: array
+    required: true
+    description: 並べるボタン。`selectionActions` のうち正しい指定の要素だけを、指定の順に受け取る
+  - name: actions[].id
+    type: string
+    required: true
+    description: ボタンの ID。`data-action-id` に入れ、イベントで通知する
+  - name: actions[].label
+    type: string
+    required: true
+    description: ボタンの名前。`aria-label` と `title` に入れ、文字として出し、HTML として解釈しない
+  - name: actions[].icon
+    type: string
+    required: true
+    description: アイコンの名前
+  - name: actions[].svg
+    type: string
+    required: false
+    default: なし（`label` の先頭の 1 文字を出す）
+    description: '`icon` を配布物にまとめたアイコン → Lucide のモジュールの順に探して見つかったアイコンの SVG。操作が探して指定する'
+  - name: wrapped
+    type: boolean
+    required: false
+    default: 'false'
+    description: コメントのボタンと 1 行に収まらず、コメントのボタンの下に折り返して並べるか。`data-wrapped` に入れる
+events:
+  - name: 選んだ箇所を送信する
+    when: ボタンを押すか、フォーカスして Enter・Space を押す
+    value: ボタンの ID（`data-action-id`）・選んだ文字・前の文字・後ろの文字
+    description: '`<mdmark-comments>` が入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。隠すまでの間に続けて押しても送信しない。選択は解除しない'
+css_properties:
+  - name: --mdmark-color-border
+    syntax: <color>
+    default: '#e4e4e7（ダーク #26262b）'
+    description: ボタンの枠の色
+  - name: --mdmark-color-bg-opaque
+    syntax: <color>
+    default: var(--mdmark-color-bg)
+    description: ボタンの背景色
+  - name: --mdmark-color-text
+    syntax: <color>
+    default: '#18181b（ダーク #ededef）'
+    description: アイコンと、アイコンの代わりの 1 文字の色
+  - name: --mdmark-color-muted
+    syntax: <color>
+    default: '#52525b（ダーク #b4b4bc）'
+    description: ポインターを乗せている間の枠の色
+  - name: --mdmark-color-link
+    syntax: <color>
+    default: '#0f766e（ダーク #2dd4bf）'
+    description: キーボードのフォーカスの輪郭の色
+  - name: --mdmark-radius
+    syntax: <length>
+    default: 4px
+    description: ボタンの角丸
+states:
+  - name: Default
+    description: コメントのボタンの右に 4px 空けて 1 行に並べた 2 件のボタン
+    args:
+      - name: actions
+        value: '[{"id":"ask","label":"AI に質問","icon":"message-circle-question"},{"id":"translate","label":"翻訳","icon":"languages"}]'
+  - name: Wrapped
+    description: 画面の左右の端から 8px の内側に 1 行で収まらず、コメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から並べた 2 件のボタン
+    viewport: mobile
+    args:
+      - name: actions
+        value: '[{"id":"ask","label":"AI に質問","icon":"message-circle-question"},{"id":"translate","label":"翻訳","icon":"languages"}]'
+      - name: wrapped
+        value: 'true'
+  - name: IconMissing
+    description: '配布物にまとめたアイコンにも Lucide にも無いアイコンの名前のボタン。アイコンの代わりに `label` の先頭の 1 文字を出す'
+    args:
+      - name: actions
+        value: '[{"id":"ask","label":"AI に質問","icon":"no-such-icon"}]'
+accessibility:
+  label_display:
+    - icon_only
+  accessible_name_arg: actions[].label
+  keyboard: Enter と Space で押す
+  rules:
+    - '`button`（`type="button"`）で、`aria-label` と `title` に `label` を入れる。アイコンの `svg` は `aria-hidden="true"` にする'
+    - DOM はコメントのボタンの直後に配置し、Tab の順をコメントのボタンの直後にする
+    - '`:focus-visible` で `--mdmark-color-link` の 2px の輪郭を 2px 離して出す'
+refs:
+  - to: IF-797-2
+    item: constraints[選んだ箇所のボタン]
+    type: references
+    when: インターフェース定義の制約「選んだ箇所のボタン」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: CMP-472-14
+    type: references
+    when: 部品『コメントのボタン』の高さ・枠線・背景を変えるときに、並べるボタンの外観をそろえる。
+notes:
+  HTML: '`<div class="mdmark-selection-actions" data-wrapped><button class="mdmark-selection-action" type="button" aria-label="{label}" title="{label}" data-action-id="{id}">{アイコンの svg か label の先頭の 1 文字}</button>…</div>`。位置（`style` の `left`・`top`）は `<mdmark-comments>` が入れる。モックは `docs/mock/components/comment-selection-actions/`'
+  外観: ボタンは 2rem 四方で、コメントのボタンと同じ枠線・背景・角丸にする。コメントのボタンとの間とボタンどうしの間は 4px
+  印刷: 出さない
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 選んだ箇所のボタンの並び（`div.mdmark-selection-actions`） | 選択・selection・コメントのボタン・ボタン | 部品『コメントのボタン』 | 別に新規作成する。コメントのボタンは文字を持つ 1 つのボタンで入力欄を開き、選んだ箇所のボタンは利用側が指定した ID とアイコンのボタンの並びで入力欄を開かずに送信し、意味が違う |
+    | アイコンだけのボタン（`button.mdmark-selection-action`） | アイコン・icon・ボタン | 部品『アイコン』・部品『先頭へ戻るボタン』 | 別に新規作成する。行内のアイコンは本文の中の押せない札で、先頭へ戻るボタンはアイコンと動作が固定。アイコンの探し方（配布物にまとめたアイコン → Lucide のモジュール）は、行内のアイコンの配布物にまとめたアイコンと Lucide のモジュールを探す処理を使用する |
+tags:
+  - name: topic:コメント
+    main: true
+  - name: topic:ボタン
+  - name: topic:アイコン
+  - name: action:選択

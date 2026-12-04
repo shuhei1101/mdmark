@@ -1,6 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
   "files": {
+    "maxSize": 2097152,
     "includes": [
       "**",
       "!dev",
@@ -16,6 +17,7 @@
       "!vscode/node_modules",
       "!vscode/.vscode-test",
       "!plugin/scripts",
+      "!plugin/bin",
       "!mdmark-style/hooks/mod",
       "!plugin/guide",
       "!node_modules",

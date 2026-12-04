@@ -156,8 +156,101 @@ flows:
       - 2 つ目の要素では 3 件ともマーカーを持たず、見つからないコメントの一覧に出る
       - どちらの要素も `p` の文字は変わらない
     test: test_normal_when_match_ignored
+  - name: 正常系（選んだ箇所に利用側のボタンを並べる）
+    summary: '`selectionActions` を指定すると、本文を選んだときにコメントのボタンの直後へアイコンだけのボタンを並べ、押すと `mdmark-selection-action` を 1 回送信して選んだ箇所のボタンを隠す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: '正常系と同じ配布物を読み込み、`導入の手順を整える。` の `p` を持つ `<mdmark-comments>` を 2 つ持つページ。1 つ目は `selectionActions` に 1 件を指定し、2 つ目は指定しない。要素ごとに `mdmark-selection-action` の `detail` を配列に記録する'
+        notes: '1 件は `{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}`'
+      - name: コメント
+        description: どちらの要素も空の配列
+      - name: Mock
+        description: 正常系と同じ。`message-circle-question` は配布物がまとめたアイコンで、Lucide のモジュールを読み込まない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: selectionActions を指定する
+        A->>C: 1 つ目の要素で 導入の手順 を選ぶ
+        C->>A: コメントのボタンと、その直後の AI に質問のボタン
+        A->>C: AI に質問のボタンをダブルクリックする
+        C-->>A: mdmark-selection-action（id・quote・prefix・suffix）
+        C->>A: コメントのボタンと選んだ箇所のボタンを隠す
+      ```
+
+      <!-- /map -->
+    expected:
+      - '1 つ目の要素で文字を選ぶと、コメントのボタンの右に 4px 空けて `button.mdmark-selection-action` が 1 つ並び、`aria-label` と `title` が `AI に質問` で、`message-circle-question` の svg だけを持ち文字を持たない'
+      - コメントのボタンにフォーカスして Tab を押すと、`AI に質問` のボタンへフォーカスが移る
+      - 'ボタンをダブルクリックすると、入力欄（`mdmark-comment-form`）は開かず、`mdmark-selection-action` が 1 回だけ届き、`detail` が `{ id: "ask", quote: "導入の手順", prefix, suffix }` で `prefix`・`suffix` が `mdmark-comment-save.detail` と同じ決め方の値'
+      - 押した後、コメントのボタンと選んだ箇所のボタンが隠れ、`mdmark-comment-save`・`mdmark-comment-quote` は届かない
+      - 2 つ目の要素で文字を選ぶと、コメントのボタンだけが出て `button.mdmark-selection-action` が無い
+    test: test_normal_when_selection_action_pressed
+    refs:
+      - SC-797-2#scenarios[正常シナリオ（選んだ箇所に利用側のボタンを並べる）]
+  - name: 正常系（選んだ箇所のボタンが 1 行に収まらない）
+    summary: 画面の右端までに収まらないとき、コメントのボタンの下の行に折り返して並べる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（選んだ箇所に利用側のボタンを並べる）と同じ。画面の幅は 390px で、1 つ目の要素の `selectionActions` は異なる `id` とアイコンの 18 件
+      - name: コメント
+        description: 空の配列
+      - name: Mock
+        description: 正常系と同じ。18 件のアイコンは配布物にまとめたアイコンだけで、Lucide のモジュールを読み込まない
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: 本文の右端の近くの文字を選ぶ
+        C->>A: コメントのボタンと、折り返した選んだ箇所のボタン
+      ```
+
+      <!-- /map -->
+    expected:
+      - 18 個のボタンがどれも画面の左右の端から 8px 以上内側にあり、ページに横スクロールが出ない
+      - 先頭の選んだ箇所のボタンの上端が、コメントのボタンの下端より下にある
+      - ボタンの並び順と Tab の順が `selectionActions` の並び順と同じ
+    test: test_normal_when_selection_actions_wrapped
+  - name: 異常系（選んだ箇所のボタンの指定の誤り）
+    summary: '`selectionActions` の誤りは例外を投げず、要素の中の先頭にタイトル `選んだ箇所のボタンを表示できません` の通知ブロックを配置し、コメントの操作と正しい指定のボタンは残す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系（選んだ箇所に利用側のボタンを並べる）と同じ。1 つ目の要素の `selectionActions` に文字列を、2 つ目の要素に `id` を持たない 1 件と正しい 1 件を指定する
+        notes: '正しい 1 件は `{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}`'
+      - name: コメント
+        description: どちらの要素も空の配列
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: 誤った selectionActions を代入する
+        C->>A: 要素の先頭に通知ブロック
+        A->>C: 導入の手順 を選ぶ
+        C->>A: コメントのボタンと、正しい指定のボタンだけ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 通りとも、プロパティの代入が例外を投げない
+      - '2 つの要素の先頭に、タイトル `選んだ箇所のボタンを表示できません` の通知ブロックがあり、本文が誤った指定の名前（`selectionActions`・`selectionActions[0].id`）を `code` 要素で持つ'
+      - 1 つ目の要素で文字を選ぶとコメントのボタンだけが出て、押すと入力欄が開く
+      - 2 つ目の要素で文字を選ぶと、コメントのボタンの直後に `AI に質問` のボタンだけが並ぶ
+    test: test_error_when_selection_actions_invalid
+    refs:
+      - SC-797-2#scenarios[異常シナリオ（選んだ箇所のボタンの指定の誤り）]
 idempotent: true
-side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote` を送信する。保存はしない
+side_effects: 要素の中の本文にコメントのマーカー・ボタン・入力欄・吹き出しを配置し、`document` の選択を受け取る。初めて付けるときにコメントの部品のモジュール（`dist/comments.js`）を読み込む。要素から `mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。`selectionActions` に配布物がまとめていないアイコンの名前があると、行内のアイコンと同じく Lucide のモジュールを読み込む。保存はしない
 callers:
   - SC-797-2#
   - SC-797-1#
@@ -195,6 +288,14 @@ request:
     description: 比べる前に、空白と一緒に本文の文字とコメントの `quote`・`prefix`・`suffix` から除外する文字。データ『コメントのカスタム要素の指定』の `matchIgnore`
     constraints: 空の文字列は空白だけを除外する
     example: '*_~`#>'
+  - name: selectionActions
+    type: MdmarkSelectionAction[]
+    required: false
+    default: なし（選んだ箇所のボタンを並べない）
+    location: argument
+    description: 本文を選んだときにコメントのボタンの直後へ並べるアイコンだけのボタン。1 件が `id`・`label`・`icon`。データ『コメントのカスタム要素の指定』の `selectionActions[]`
+    constraints: '`id`・`label`・`icon` は空でない文字列で、`id` は重ならない'
+    example: '[{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}]'
 response:
   - name: mdmark-comment-save.detail
     type: MdmarkCommentDraft
@@ -211,13 +312,22 @@ response:
   - name: mdmark-comment-quote.detail
     type: MdmarkCommentQuoteDetail
     description: 選んだ箇所の `quote`・`prefix`・`suffix`。値は `mdmark-comment-save.detail` の同じキーと同じ決め方で、`body` と `id` を持たない
-response_notes: 4 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない。保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える。`mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-save` は `externalForm` が `true` の要素では送信しない
+  - name: mdmark-selection-action.detail
+    type: MdmarkSelectionActionDetail
+    description: 押した選んだ箇所のボタンの `id` と、選んだ箇所の `quote`・`prefix`・`suffix`。`quote`・`prefix`・`suffix` は `mdmark-comment-quote.detail` と同じ値
+response_notes: 5 つのイベントは `<mdmark-comments>` から送信する `CustomEvent` で、`bubbles` と `composed` を持つ。送信したら、保存は入力欄を、編集は編集欄を、削除は削除の確認を閉じ、アプリが `comments` を指定し直すまでマーカーと吹き出しは変えない。保存に失敗したことは要素へ伝えず、アプリが自分の画面で伝える。`mdmark-comment-quote` は `externalForm` が `true` の要素だけが送信し、`mdmark-comment-save` は `externalForm` が `true` の要素では送信しない。`mdmark-selection-action` は `externalForm` の値によらず、`selectionActions` を指定した要素だけが送信する
 exceptions:
   - name: なし（正常終了）
     condition: 指定を確認してコメントを付けられるようにする
   - name: なし（通知ブロック・データの誤り）
     condition: '`comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が文字列でない'
     notes: プロパティの代入は例外を投げない。要素の中の本文は消さず、先頭に通知ブロック（タイトル `この箇所を表示できません`）を配置し、コメントの操作を付けない
+  - name: なし（通知ブロック・選んだ箇所のボタンの指定の誤り）
+    condition: '`selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なる'
+    notes: プロパティの代入は例外を投げない。要素の中の先頭に通知ブロック（タイトル `選んだ箇所のボタンを表示できません`、本文に最初の誤りの名前と修正方法）を 1 つ配置し、コメントの操作と正しい指定のボタンは付ける。`comments` の誤りと重なったときは、`comments` の通知ブロックの後ろに配置する
+  - name: なし（記載の警告・Lucide に無いアイコンの名前）
+    condition: '`selectionActions[].icon` が配布物にまとめたアイコンにも Lucide にも無い名前（Lucide のモジュールの URL の `HEAD` が 404）'
+    notes: ボタンは並べ、アイコンの代わりに `label` の先頭の 1 文字を出す。要素の中の先頭に、行内のアイコンと同じ文の記載の警告（`selectionActions[{位置}].icon` の名前）を配置する。404 でなく読み込めないときは警告を出さずに同じく 1 文字を出す
 constraints:
   - item: 要素の登録
     constraint: '`dist/index.js` を読み込んだとき、`customElements` があり `mdmark-comments` がまだ登録されていなければ登録する'
@@ -233,13 +343,16 @@ constraints:
     constraint: Chrome 99・Firefox 98・Safari 16.4 以上
     decided_by: NFR-472-1#
   - item: 型の配布
-    constraint: '`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comments`、`HTMLElementEventMap` に 4 つのイベントを加える'
+    constraint: '`MdmarkCommentsElement`・`MdmarkCommentEditDetail`・`MdmarkCommentRemoveDetail`・`MdmarkCommentQuoteDetail`・`MdmarkSelectionAction`・`MdmarkSelectionActionDetail` を `dist/index.d.ts` に書き出し、`HTMLElementTagNameMap` に `mdmark-comments`、`HTMLElementEventMap` に 5 つのイベントを加える'
   - item: イベントを送信した後の表示
     constraint: 今のコメントの処理（`src/comments/`）は、保存・編集・削除の関数の戻り値でマーカーを付ける・吹き出しを書き換える・失敗の表示を出す。カスタム要素から付けるときは、戻り値を待たずに入力欄・編集欄・削除の確認を閉じ、表示を変えない指定を今のコメントの処理に追加する。`mountComments` と文書のコメントは今の扱いのまま
   - item: アプリの入力欄
     constraint: '`externalForm` が `true` の要素は、コメントのボタンを押すと入力欄を開かずに `mdmark-comment-quote` を 1 回送信し、ボタンを閉じる。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。ボタンを出す条件（要素の中の文字を選んだときだけ）とマーカー・吹き出しは `false` のときと同じ'
   - item: 箇所の比べ方
     constraint: '`matchIgnore` を指定した要素は、インターフェース定義『コメントを付ける』の制約「箇所の比べ方」と同じ比べ方で箇所を探す'
+  - item: 選んだ箇所のボタン
+    constraint: '`selectionActions` を指定した要素は、コメントのボタンを出すたびに、その右に 4px 空けて 1 件ごとに `button.mdmark-selection-action`（`type="button"`・`aria-label` と `title` が `label`・`data-action-id` が `id`・`icon` のアイコンだけを持つ 2rem 四方）を並べ、コメントのボタンを隠すと一緒に隠す。DOM の順はコメントのボタンの直後で、Tab の順もコメントのボタンの直後になる。コメントのボタンと並びが画面の左右の端から 8px の内側に 1 行で収まるときは同じ行に並べ（右端を超えるときは 2 つをまとめて左へずらす）、収まらないときはコメントのボタンの下に 4px 空けて、画面の左端から 8px の位置から折り返して並べる。押すと入力欄を開かずに `mdmark-selection-action` を 1 回送信し、コメントのボタンと並びを隠す。続けて押した（ダブルクリックの 2 回目を含む）操作では送信しない。選択は解除しない。`selectionActions` を代入し直すと並びを付け直す'
+    notes: 並びと見出しはモック作成で案 A に決定（確認ログ）。アイコンは配布物にまとめたアイコン → Lucide のモジュールの順に探す。`<mdmark-comments>` は `mount` の `opts.icons` を受け取らない
 refs:
   - DATA-797-2#
   - IF-472-27#
@@ -250,3 +363,6 @@ tags:
     main: true
   - name: topic:api
   - name: topic:イベント
+  - name: topic:ボタン
+  - name: topic:アイコン
+  - name: action:選択

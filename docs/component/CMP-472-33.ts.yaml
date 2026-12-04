@@ -44,6 +44,12 @@ states:
         value: 行の箇所
       - name: closed
         value: row
+  - name: Overlaid
+    description: '`data-comment-margin="overlay"` の要素の中で、本文の列の右端の内側に、本文の文字へ重ねて配置したマーカー。背景で下の文字を隠す'
+    viewport: mobile
+    args:
+      - name: quote
+        value: テーマの変数
 lead: 本文の右の余白の列に、コメントの箇所の行の高さで配置するボタン。押すと箇所までスクロールし、その箇所の吹き出しを開く。HTML 文字列を返却する。
 args:
   - name: quote
@@ -74,6 +80,10 @@ css_properties:
     syntax: <length>
     default: 2.25rem
     description: 本文の列の右に配置する余白の列の幅
+  - name: --mdmark-comment-margin-overlay-below
+    syntax: <length>
+    default: 48rem
+    description: 描く先の要素の内側の幅がこれより狭い間、余白の列を本文の列の右端に重ね（`data-comment-margin="overlay"`）、マーカーを本文の列の右端の内側に出す
 accessibility:
   rules:
     - '`button`（`type="button"`）で、`aria-label` と `title` に `コメント {count が 2 以上なら「{count} 件、」}「{quote}」{closed があれば（閉じたセクションの中・選ばれていないタブの中・閉じた行の詳細の中）}` を入れる'
@@ -89,14 +99,20 @@ refs:
     item: constraints[余白のマーカーから移る]
     type: references
     when: インターフェース定義『文書を描く』の制約「余白のマーカーから移る」を変えるときに、この部品の外観と挙動を突き合わせる。
+  - to: IF-472-35
+    item: constraints[狭い幅の余白の列]
+    type: references
+    when: インターフェース定義『文書を描く』の制約「狭い幅の余白の列」を変えるときに、狭い幅のマーカーの外観としきい値の既定を突き合わせる。
 status: planned
 notes:
   HTML: '`<button class="mdmark-comment-marker" type="button" aria-label="…" title="…" data-closed="…" data-current>{アイコン}<span>{count}</span></button>`。縦の位置（`style` の `top`）は `mount` が入れる。モックは `docs/mock/components/comment-margin-marker/`'
   色: 線・背景・文字は `--mdmark-color-comment-line`・`--mdmark-color-comment-bg` を使用し、新規の色の変数を持たない
   印刷: 余白の列ごと出さない
+  狭い幅: '`data-comment-margin="overlay"` の要素の中では、余白の列を幅 0 にして列の前の間隔を打ち消し、マーカーの右端を本文の列の右端（`inset-inline-end: 0`）にそろえる。背景は `--mdmark-color-comment-bg` を `--mdmark-color-bg-opaque` の上に重ねた不透明な色、`data-current` のときは `--mdmark-color-comment-line` にする。ストーリーは `data-comment-margin="overlay"` の要素の中で本文の段落に重ねて描く'
 test_file: tests/integration/lib/comment-marker.story.test.ts
 tags:
   - name: topic:余白
     main: true
   - name: topic:マーカー
   - name: topic:コメント
+  - name: topic:幅

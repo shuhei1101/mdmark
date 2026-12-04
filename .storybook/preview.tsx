@@ -92,7 +92,9 @@ new MutationObserver(attachStoryMediaResizes).observe(
 );
 attachStoryMediaResizes();
 
-// 表のストーリー（`.mdmark-table` を持つもの）は、描いた直後に見出し行と集計の行を画面に留める操作を付け、表のメニューのボタンと開いて描いた表のメニュー・パネルの位置を合わせる（`mount` が全ての表に付けるのと同じ）
+// 表のストーリー（`.mdmark-table` を持つもの）は、描いた直後に見出し行と集計の行を画面に留める操作を付け、列の幅を中身から決め、表のメニューのボタンと開いて描いた表のメニュー・パネルの位置を合わせる（`mount` が全ての表に付けるのと同じ）
+/** 長文の列の最小の幅（em。`src/table/table.logic.ts` の `DEFAULT_LONG_COLUMN_MIN_EM` と同じ値） */
+const STORY_LONG_COLUMN_MIN_EM = 45;
 const stuck = new WeakSet<Element>();
 /** 表に見出し行と集計の行を留める操作を付ける。読み込んだ時点でも 1 度呼ぶ */
 const attachStoryTables = async (): Promise<void> => {
@@ -109,12 +111,33 @@ const attachStoryTables = async (): Promise<void> => {
     const { placeTableMenuButton, placeOpenTablePanels } = await import(
       /* @vite-ignore */ `${window.location.origin}/render/tables.js`
     );
+    const { attachAutoColumnWidths } = await import(
+      /* @vite-ignore */ `${window.location.origin}/render/table-width.js`
+    );
     for (const wrapper of root.querySelectorAll<HTMLElement>(".mdmark-table")) {
       const place = (): void => {
         placeTableMenuButton(wrapper);
         placeOpenTablePanels(wrapper);
       };
       place();
+      // 見出しが 1 段の表は、`mount` と同じく列の幅を中身から決める（多段の見出しの表は列ごとの見出しのセルを決められないため決めない。ストーリーの引数で列の幅を指定した表は、指定した幅のまま描く）
+      const table = wrapper.querySelector("table");
+      const scroller = wrapper.querySelector<HTMLElement>(
+        ".mdmark-table-scroll",
+      );
+      const headRows = table?.tHead?.rows;
+      const widthsGiven =
+        table?.hasAttribute("data-auto-width") === true ||
+        table?.querySelector("th.is-resized") !== null;
+      if (table && scroller && headRows?.length === 1 && !widthsGiven) {
+        attachAutoColumnWidths(table, {
+          wrapper,
+          scroller,
+          headCells: [...headRows[0].cells],
+          longColumnMin: STORY_LONG_COLUMN_MIN_EM,
+          onApply: place,
+        });
+      }
       // `scrollLeft` を持つストーリーは、ピン止めした列に左の位置（行の中で前にあるピン止めした列の幅の合計）を入れ、表を指定した量だけ横にスクロールした状態にする
       for (const row of wrapper.querySelectorAll("tr")) {
         let left = 0;
@@ -128,7 +151,6 @@ const attachStoryTables = async (): Promise<void> => {
       const scrollLeft = wrapper.closest<HTMLElement>(
         "[data-story-scroll-left]",
       )?.dataset.storyScrollLeft;
-      const scroller = wrapper.querySelector(".mdmark-table-scroll");
       if (scrollLeft !== undefined && scroller) {
         scroller.scrollLeft = Number(scrollLeft);
       }

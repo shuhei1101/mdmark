@@ -1,0 +1,78 @@
+
+> build
+> node scripts/build.ts
+
+
+> test:mdmark-style
+> node scripts/test-mdmark-style.ts render-reply.test.tsx inject-marker-guide.test.ts
+
+Validating plugin manifest: /tmp/mdmark-style-test-d3sq4H/mdmark-style/.claude-plugin/plugin.json
+
+⚠ Found 2 warnings:
+
+  ❯ version: No version specified. Consider adding a version following semver (e.g., "1.0.0")
+  ❯ author: No author information provided. Consider adding author details for plugin attribution
+
+Validating hooks: /tmp/mdmark-style-test-d3sq4H/mdmark-style/hooks/hooks.json
+
+  ❯ ./mod/mod.js hooks: ui.render{component=AssistantMessage}, ui.render{component=UserMessage}, classic.SessionStart
+  ❯ ./mod/mod.js gating hook without .catch: classic.SessionStart
+  ❯ ./mod/mod.js calls: $.env.get (via readSettings, settingsPath), $.fs.exists (via readSettings), $.fs.list (via listFiles), $.fs.read (via loadAliases, loadGlossary, readSettings, readYaml), $.session.root (via readSettings), $.settings.read, $.ui.copy, $.ui.invalidate, $.ui.log, $.ui.resolve
+  ❯ ./mod/mod.js env writes: nothing
+  ❯ ./mod/mod.js env reads: HOME, MDMARK_STYLE_CONFIG, XDG_CONFIG_HOME
+
+Provides:
+
+  ❯ modules: hooks/mod/mod.js
+
+Plugin directory checks for /tmp/mdmark-style-test-d3sq4H/mdmark-style. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+✘ Found 2 problems the plugin directory refuses a submission for:
+
+  ❯ README.md: README missing (README_MISSING). This plugin has no README.md. People who install it and the directory's automated review read the README to learn what it does; the first line of a README in the plugin folder also stands in as the listing summary when plugin.json has no description.
+    Fix: Add a README.md to the plugin folder describing what the plugin does, how to use it, and any setup it needs, in at least 40 words. A README at the repository root also counts for a plugin in a sub-folder.
+  ❯ LICENSE: License missing (LICENSE_MISSING). This plugin has no LICENSE file and plugin.json has no `license`. The directory requires one of them.
+    Fix: Add a LICENSE file to the plugin folder, or set `license` (an SPDX id) in plugin.json. A LICENSE at the repository root also counts for a plugin in a sub-folder.
+
+⚠ Found 1 plugin directory warning:
+
+  ❯ .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  ❯ hooks/hooks.json names a hooks module (a code file listed under `modules`). The plugin directory has rules of its own for such code, and these checks apply none of them, so passing here does not mean the directory accepts the plugin. The developer portal's own validation applies those rules.
+
+These plugin directory checks do not change the result below. To fail on problems the directory refuses a submission for, run this command with --profile directory.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+✔ Validation passed with warnings
+Testing the mod in /tmp/mdmark-style-test-d3sq4H/mdmark-style
+
+tests/inject-marker-guide.test.ts:
+(pass) test_normal [270.64ms]
+(pass) test_normal_when_cleared [150.39ms]
+(pass) test_normal_when_injection_disabled [160.06ms]
+(pass) test_error_when_config_unreadable [145.70ms]
+
+tests/render-reply.test.tsx:
+(pass) test_normal [274.55ms]
+(pass) test_normal_when_part_disabled [216.01ms]
+(pass) test_normal_when_assistant_not_targeted [146.99ms]
+(pass) test_normal_when_table_wider_than_viewport [160.84ms]
+(pass) test_normal_when_code_decorated [156.55ms]
+(pass) test_normal_when_fold_pressed [158.54ms]
+(pass) test_normal_when_tree_over_limit [503.75ms]
+(pass) test_error_when_glossary_unreadable [142.73ms]
+(pass) test_error_when_config_unreadable [206.86ms]
+(pass) test_normal_when_document_parts [146.55ms]
+(pass) test_normal_when_row_detail_pressed [153.26ms]
+(pass) test_normal_when_document_part_disabled [128.26ms]
+(pass) test_normal_when_tree_unreadable [128.44ms]
+(pass) test_normal_when_section_closed [127.92ms]
+(pass) test_normal_when_legacy_marker [108.76ms]
+
+ 19 pass
+ 0 fail
+Ran 19 tests across 2 files. [2.96s]

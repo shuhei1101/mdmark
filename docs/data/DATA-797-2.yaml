@@ -60,6 +60,29 @@ fields:
     type: string
     description: 指定すると、空白と、この文字列に含む文字を、本文の文字と `comments[].quote`・`prefix`・`suffix` の両方から除外してから箇所を探し、見つけた範囲を除外する前の本文の文字の位置に戻してマーカーを付ける。除外した結果 `quote` が空になるコメントは見つからないコメントにする。省くと除外せずに比べる
     example: '*_~`#>'
+  - key: selectionActions[]
+    title: 選んだ箇所のボタン
+    type: array
+    description: 本文を選んだときにコメントのボタンの直後へ並べる、アプリのアイコンだけのボタンの並び。並べた順に左から並ぶ。押すと選んだ箇所のイベントで、押したボタンの `id` と選んだ文字・前の文字・後ろの文字（`comments[].quote`・`prefix`・`suffix` と同じ値）を通知する。省くか空の配列なら並べない
+  - key: selectionActions[].id
+    title: ボタンの ID
+    type: string
+    required: true
+    unique: 選んだ箇所のボタンの並びの中
+    description: 押したボタンをアプリが見分ける値。選んだ箇所のイベントの `detail.id` になる
+    example: ask
+  - key: selectionActions[].label
+    title: ボタンの名前
+    type: string
+    required: true
+    description: ボタンのスクリーンリーダー向けの名前とツールチップの文字。画面のボタンには出さない
+    example: AI に質問
+  - key: selectionActions[].icon
+    title: ボタンのアイコン
+    type: string
+    required: true
+    description: ボタンに出す Lucide のアイコンの名前。配布物にまとめたアイコンに無ければ Lucide のモジュールを読み込む
+    example: message-circle-question
 lifecycle:
   - key: （全体）
     growth: コメントのカスタム要素 1 つに 1 件
@@ -78,3 +101,8 @@ usage:
       - removable
       - externalForm
       - matchIgnore
+      - selectionActions[]
+tags:
+  - name: topic:コメント
+    main: true
+  - name: topic:ボタン

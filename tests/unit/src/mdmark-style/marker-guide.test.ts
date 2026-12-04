@@ -57,5 +57,7 @@ test("test_marker_guide_length", async () => {
   const { MARKER_GUIDE } = await loadGuide();
   // 検証
   expect(MARKER_GUIDE.startsWith("mdmark-style:")).toBe(true);
-  expect(MARKER_GUIDE.length).toBeLessThanOrEqual(600);
+  expect(MARKER_GUIDE.length).toBeLessThanOrEqual(700);
+  expect(MARKER_GUIDE).not.toContain("title=");
+  expect(MARKER_GUIDE).not.toContain("<!-- details: タイトル -->");
 });

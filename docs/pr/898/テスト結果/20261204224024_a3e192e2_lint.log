@@ -1,0 +1,78 @@
+# lint（単体テスト作成）
+
+残した違反: tsc の 23 件は全て、実装の無い関数・引数・型（checkSelectionActions・renderSelectionActions・resolveActionIcons・findIconNode・missingIconMessage・attachComments の selectionActions・renderNotice の selection-actions・table-code-wrap の 2 つのモジュール）と、それらの戻り値から推論できない引数の暗黙の any によるもの。Biome・ESLint・vscode の tsc・actionlint の違反は無い。
+
+回したコマンド（TP-472-1 の TL-8 の run_all）:
+(rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; actionlint || rc=1; exit $rc)
+
+出力:
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+plugin/bin/setup.js check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The size of the file is 1.5 MiB, which exceeds the configured maximum of 1.0 MiB for this project.
+    Use the `files.maxSize` configuration to change the maximum size of files processed, or `files.includes` to ignore the file.
+  
+
+Checked 1039 files in 1762ms. No fixes applied.
+Found 1 warning.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/comments/comment.part.test.ts(282,11): error TS2339: Property 'renderSelectionActions' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/comment.part")'.
+tests/unit/src/comments/comment.part.test.ts(313,11): error TS2339: Property 'renderSelectionActions' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/comment.part")'.
+tests/unit/src/comments/comment.part.test.ts(327,11): error TS2339: Property 'renderSelectionActions' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/comment.part")'.
+tests/unit/src/comments/index.browser.test.ts(822,9): error TS2353: Object literal may only specify known properties, and 'selectionActions' does not exist in type '{ root: HTMLElement; store: MdmarkCommentStore; docId: string; reveal?: ((element: HTMLElement) => void) | undefined; margin?: boolean | undefined; closeOnEvent?: boolean | undefined; onQuote?: CommentQuoteHandler | undefined; matchIgnore?: string | undefined; }'.
+tests/unit/src/comments/mdmark-comments.element.browser.test.ts(341,11): error TS2339: Property 'resolveActionIcons' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/mdmark-comments.element")'.
+tests/unit/src/comments/mdmark-comments.element.browser.test.ts(356,25): error TS7006: Parameter 'button' implicitly has an 'any' type.
+tests/unit/src/comments/mdmark-comments.element.browser.test.ts(358,30): error TS7006: Parameter 'button' implicitly has an 'any' type.
+tests/unit/src/comments/mdmark-comments.element.browser.test.ts(367,11): error TS2339: Property 'resolveActionIcons' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/mdmark-comments.element")'.
+tests/unit/src/comments/mdmark-comments.element.browser.test.ts(388,11): error TS2339: Property 'resolveActionIcons' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/mdmark-comments.element")'.
+tests/unit/src/comments/spec.test.ts(136,11): error TS2339: Property 'checkSelectionActions' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/spec")'.
+tests/unit/src/comments/spec.test.ts(140,32): error TS7031: Binding element 'id' implicitly has an 'any' type.
+tests/unit/src/comments/spec.test.ts(140,36): error TS7031: Binding element 'index' implicitly has an 'any' type.
+tests/unit/src/comments/spec.test.ts(150,11): error TS2339: Property 'checkSelectionActions' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/spec")'.
+tests/unit/src/comments/spec.test.ts(160,11): error TS2339: Property 'checkSelectionActions' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/spec")'.
+tests/unit/src/comments/spec.test.ts(177,11): error TS2339: Property 'checkSelectionActions' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/comments/spec")'.
+tests/unit/src/inline-icons.browser.test.ts(151,11): error TS2339: Property 'findIconNode' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/inline-icons")'.
+tests/unit/src/inline-icons.browser.test.ts(179,11): error TS2339: Property 'findIconNode' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/inline-icons")'.
+tests/unit/src/inline-icons.browser.test.ts(200,11): error TS2339: Property 'findIconNode' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/inline-icons")'.
+tests/unit/src/inline-icons.browser.test.ts(221,11): error TS2339: Property 'missingIconMessage' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-library-bundle-897/src/inline-icons")'.
+tests/unit/src/shared/notice.part.test.ts(141,5): error TS2322: Type '"selection-actions"' is not assignable to type '"data" | "diff-blocks" | "diff-content" | "diff-revisions" | "extension" | "icons" | "library" | "part" | "table-data" | undefined'.
+tests/unit/src/table/table-code-wrap.interact.browser.test.ts(9,21): error TS2307: Cannot find module '../../../../src/table/table-code-wrap.interact.ts' or its corresponding type declarations.
+tests/unit/src/table/table-code-wrap.logic.test.ts(8,21): error TS2307: Cannot find module '../../../../src/table/table-code-wrap.logic.ts' or its corresponding type declarations.
+tests/unit/src/table/table-width.interact.browser.test.ts(21,21): error TS2307: Cannot find module '../../../../src/table/table-code-wrap.interact.ts' or its corresponding type declarations.
+
+> mdmark-vscode@0.2.0 typecheck
+> tsc --noEmit
+
+exit=1

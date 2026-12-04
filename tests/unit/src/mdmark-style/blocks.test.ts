@@ -65,7 +65,7 @@ test("test_split_blocks_when_code_marked", async () => {
   // 準備
   const { splitBlocks } = await loadBlocks();
   const text = [
-    "<!-- code: title=a.ts lines highlight=2 -->",
+    '<!-- code: {"title": "a.ts", "lines": true, "highlight": [2]} -->',
     "",
     "```ts",
     "const a = 1 // [!code ++]",
@@ -84,6 +84,8 @@ test("test_split_blocks_when_code_marked", async () => {
       lines: [{ text: "const a = 1", mark: "++" }, { mark: "highlight" }, {}],
     },
   });
+  expect(block?.code?.lines[0]?.text).not.toContain("[!code");
+  expect(block?.code?.lines[0]?.text).not.toContain("//");
 });
 
 // 開閉の範囲をまとめる（正常系）
@@ -91,7 +93,7 @@ test("test_split_blocks_when_fold", async () => {
   // 準備
   const { splitBlocks } = await loadBlocks();
   const text = [
-    "<!-- details: 用語 -->",
+    '<!-- details: {"title": "用語"} -->',
     "",
     "段落 1",
     "",
@@ -478,4 +480,81 @@ test("test_split_blocks_when_plain_tree", async () => {
   expect(blocks.map((block) => block.kind)).toEqual(["tree", "code", "code"]);
   expect(blocks[1]?.code?.lang).toBe("text");
   expect(blocks[2]?.code?.lang).toBe("text");
+});
+
+// 今の書き方の引数は適用しない（正常系）
+test("test_split_blocks_when_legacy_args", async () => {
+  // 準備
+  const { splitBlocks } = await loadBlocks();
+  const text = [
+    "<!-- code: title=a.ts lines highlight=2 -->",
+    "",
+    "```ts",
+    "const a = 1",
+    "const b = 2",
+    "const c = 3",
+    "```",
+    "",
+    "<!-- details: 用語 -->",
+    "",
+    "段落 1",
+    "",
+    "<!-- /details -->",
+    "",
+    "## 補足",
+    "",
+    "<!-- section: closed -->",
+    "",
+    "段落 2",
+  ].join("\n");
+  // 実行
+  const blocks = splitBlocks({ text, parts: ALL_PARTS });
+  // 検証
+  const code = blocks.find((block) => block.kind === "code")?.code;
+  expect(code?.title).toBeUndefined();
+  expect(code?.lineNumbers).toBeFalsy();
+  expect(code?.lines.every((line) => line.mark === undefined)).toBe(true);
+  const folds = blocks.filter((block) => block.kind === "fold");
+  expect(folds).toHaveLength(1);
+  expect(folds[0]?.fold?.title).toBe("詳細");
+  const heading = blocks.findIndex((block) => block.kind === "heading");
+  expect(heading).toBeGreaterThanOrEqual(0);
+  expect(blocks[heading + 1]?.kind).toBe("markdown");
+  expect(JSON.stringify(blocks)).not.toContain("<!--");
+});
+
+// JSON の open が false のセクションを閉じた範囲にする（正常系）
+test("test_split_blocks_when_section_closed", async () => {
+  // 準備
+  const { splitBlocks } = await loadBlocks();
+  const text = [
+    "## 補足",
+    "",
+    '<!-- section: {"open": false} -->',
+    "",
+    "段落",
+  ].join("\n");
+  // 実行
+  const blocks = splitBlocks({ text, parts: ALL_PARTS });
+  // 検証
+  const folds = blocks.filter((block) => block.kind === "fold");
+  expect(folds).toHaveLength(1);
+  expect(folds[0]?.fold?.body).toMatchObject([{ kind: "markdown" }]);
+});
+
+// JSON に title が無い details は既定のタイトルにする（正常系）
+test("test_split_blocks_when_details_without_title", async () => {
+  // 準備
+  const { splitBlocks } = await loadBlocks();
+  const text = [
+    "<!-- details: {} -->",
+    "",
+    "段落",
+    "",
+    "<!-- /details -->",
+  ].join("\n");
+  // 実行
+  const blocks = splitBlocks({ text, parts: ALL_PARTS });
+  // 検証
+  expect(blocks).toMatchObject([{ kind: "fold", fold: { title: "詳細" } }]);
 });

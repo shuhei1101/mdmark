@@ -12,7 +12,7 @@ on:
           - unit
           - integration
       paths:
-        description: integration で回す結合テストのファイルかフォルダを空白で区切った並び（空なら層の全件）
+        description: integration で回す結合テストのファイルかフォルダを空白で区切った並び（空なら層の全件。vscode/ で始まる要素を含めると VS Code 拡張機能の結合テストも回す）
         required: false
         type: string
 
@@ -50,6 +50,7 @@ jobs:
 
       # tmux と systemctl --user が無いと Claude Code プラグインの結合テストが skip になる
       - name: 結合テストの道具を用意する
+        id: tools
         if: env.LAYER == 'integration'
         run: |
           sudo apt-get update
@@ -69,6 +70,26 @@ jobs:
           echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
           echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus" >> "$GITHUB_ENV"
 
+      # PATHS の vscode/ で始まる要素は VS Code 拡張機能の結合テストを回す指定で、それ以外を Vitest の結合テストに渡す
+      - name: 部分実行の指定を分ける
+        id: paths
+        if: env.LAYER == 'integration' && env.PATHS != ''
+        shell: bash
+        run: |
+          vitest=()
+          vscode=false
+          # PATHS は空白で区切った並びのため、引用符で囲まずに分ける
+          # shellcheck disable=SC2086
+          for path in $PATHS; do
+            if [[ "$path" == vscode/* ]]; then
+              vscode=true
+            else
+              vitest+=("$path")
+            fi
+          done
+          echo "vitest=${vitest[*]}" >> "$GITHUB_OUTPUT"
+          echo "vscode=$vscode" >> "$GITHUB_OUTPUT"
+
       - name: 単体テストを回す
         if: env.LAYER == 'unit'
         # 手元の全件実行の最長の実測（443 秒）の 10 倍
@@ -79,26 +100,29 @@ jobs:
 
       - name: 結合テストを回す
         id: integration
-        if: env.LAYER == 'integration'
+        if: env.LAYER == 'integration' && (env.PATHS == '' || steps.paths.outputs.vitest != '')
         # 手元の全件実行の最長の実測（1,816 秒）の 10 倍
         timeout-minutes: 305
         shell: bash
         # ランナーが設定する XDG_CONFIG_HOME を空にする。テストの端末は HOME だけを差し替えるため、残ると unit のパスがランナーの ~/.config を指す
         env:
           XDG_CONFIG_HOME: ""
+          VITEST_PATHS: ${{ steps.paths.outputs.vitest }}
         run: |
           if [ -z "$PATHS" ]; then
             npm run test:integration 2>&1 | tee test.log
           else
-            # PATHS は空白で区切った並びのため、引用符で囲まずに分ける
+            # VITEST_PATHS は空白で区切った並びのため、引用符で囲まずに分ける
             # shellcheck disable=SC2086
-            npx vitest run --project 'integration*' $PATHS 2>&1 | tee test.log
+            npx vitest run --project 'integration*' $VITEST_PATHS 2>&1 | tee test.log
           fi
 
       - name: VS Code 拡張機能の結合テストを回す
         if: >-
-          !cancelled() && env.LAYER == 'integration' && env.PATHS == ''
-          && (steps.integration.outcome == 'success' || steps.integration.outcome == 'failure')
+          !cancelled() && env.LAYER == 'integration' && steps.tools.outcome == 'success'
+          && (env.PATHS == '' || steps.paths.outputs.vscode == 'true')
+          && (steps.integration.outcome == 'success' || steps.integration.outcome == 'failure'
+            || steps.integration.outcome == 'skipped')
         # 手元の実行の最長の実測（5 分）の 10 倍
         timeout-minutes: 50
         shell: bash

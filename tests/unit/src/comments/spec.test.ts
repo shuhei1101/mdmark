@@ -122,3 +122,65 @@ test("test_check_comment_store_when_invalid", async () => {
     );
   }
 });
+
+/** 選んだ箇所のボタンの指定の 1 件 */
+const action = (id: string, label = id) => ({
+  id,
+  label,
+  icon: "message-circle-question",
+});
+
+// 正しい指定をそのまま返却する（正常系）
+test("test_check_selection_actions", async () => {
+  // 準備
+  const { checkSelectionActions } = await loadSpec();
+  // 実行
+  const result = checkSelectionActions([action("ask"), action("translate")]);
+  // 検証
+  expect(result.actions.map(({ id, index }) => ({ id, index }))).toEqual([
+    { id: "ask", index: 0 },
+    { id: "translate", index: 1 },
+  ]);
+  expect(result).not.toHaveProperty("error");
+});
+
+// 配列でない値は誤りの名前を返却する（異常系）
+test("test_check_selection_actions_when_not_array", async () => {
+  // 準備
+  const { checkSelectionActions } = await loadSpec();
+  // 実行
+  const result = checkSelectionActions("ask");
+  // 検証
+  expect(result).toEqual({ actions: [], error: "selectionActions" });
+});
+
+// 合わない要素を除き、最初の誤りの名前を返却する（異常系）
+test("test_check_selection_actions_when_invalid_item", async () => {
+  // 準備
+  const { checkSelectionActions } = await loadSpec();
+  const value = [
+    { label: "質問", icon: "message-circle-question" },
+    action("ask"),
+    { ...action("translate"), label: "" },
+    null,
+  ];
+  // 実行
+  const result = checkSelectionActions(value);
+  // 検証
+  expect(result.actions).toEqual([{ ...action("ask"), index: 1 }]);
+  expect(result.error).toBe("selectionActions[0].id");
+});
+
+// 重なる id の後ろの要素を除く（異常系）
+test("test_check_selection_actions_when_duplicated", async () => {
+  // 準備
+  const { checkSelectionActions } = await loadSpec();
+  // 実行
+  const result = checkSelectionActions([
+    action("ask", "質問"),
+    action("ask", "もう 1 つ"),
+  ]);
+  // 検証
+  expect(result.actions).toEqual([{ ...action("ask", "質問"), index: 0 }]);
+  expect(result.error).toBe("selectionActions[1].id");
+});

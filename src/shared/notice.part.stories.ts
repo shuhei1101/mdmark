@@ -56,3 +56,9 @@ export const Icons: Story = {
   parameters: { server: { id: "notice" } },
   args: { name: "lucide", source: "icons" },
 };
+
+export const SelectionActions: Story = {
+  name: "SelectionActions",
+  parameters: { server: { id: "notice" } },
+  args: { name: "selectionActions[0].id", source: "selection-actions" },
+};

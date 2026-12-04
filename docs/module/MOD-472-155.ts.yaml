@@ -59,6 +59,23 @@ data_models:
       - name: destroy
         type: () => void
         description: マーカーを削除して文字を元の並びに戻し、ボタン・入力欄・吹き出し・一覧と `document` の受け取りを解除する。2 回目以降は何もしない
+  - name: MdmarkSelectionAction
+    title: 選んだ箇所のボタンの指定
+    container: src/comments/spec.ts
+    role: 公開の型
+    summary: '`<mdmark-comments>` の `selectionActions` の 1 件'
+    properties:
+      - name: id
+        type: string
+        description: ボタンの ID。`mdmark-selection-action` の `detail.id` で通知する
+      - name: label
+        type: string
+        description: ボタンの名前。`aria-label` と `title` に入れる
+      - name: icon
+        type: string
+        description: アイコンの名前。配布物にまとめたアイコン → Lucide のモジュールの順に探す
+    refs:
+      - IF-797-2#constraints[選んだ箇所のボタン]
 functions:
   - name: checkCommentOptions
     title: コメントの引数を検める
@@ -164,6 +181,52 @@ functions:
         condition: 一致した値・`id` の無い値・`body` が数の値
         mock: なし
         expected: '`true`・`false`・`false`'
+  - name: checkSelectionActions
+    title: 選んだ箇所のボタンの指定を検める
+    container: src/comments/spec.ts
+    summary: '`selectionActions` に代入した値から正しい指定の要素を指定の順に取り出し、最初の誤りの指定の名前を返却する'
+    kind: 関数
+    scope: internal
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: '`selectionActions` に代入した値'
+    returns:
+      type: '{ actions: Array<MdmarkSelectionAction & { index: number }>; error?: string }'
+      description: 正しい指定の要素（`index` は `selectionActions` の中の位置）と、最初の誤りの指定の名前（誤りが無ければ持たない）
+    process: |-
+      1. `value` が配列でなければ `{ actions: [], error: "selectionActions" }` を返却する
+      2. 要素を先頭から順に確認し、オブジェクトでなければ `selectionActions[{位置}]`、`id`・`label`・`icon` のどれかが空でない文字列でなければ `selectionActions[{位置}].{この順で最初に合わないキー}` を誤りにして、その要素を除く
+      3. `id` が前の正しい要素と重なる要素は `selectionActions[{位置}].id` を誤りにして除く
+      4. 残った要素の `id`・`label`・`icon` と位置の並びと、最初の誤りの名前を返却する
+    unit_tests:
+      - name: test_check_selection_actions
+        case: 正常
+        summary: 正しい指定をそのまま返却する
+        condition: '`ask`・`translate` の 2 件'
+        mock: なし
+        expected: '`actions` が 2 件で `index` が 0・1、`error` を持たない'
+      - name: test_check_selection_actions_when_not_array
+        case: 異常
+        summary: 配列でない値は誤りの名前を返却する
+        condition: '`"ask"`'
+        mock: なし
+        expected: '`{ actions: [], error: "selectionActions" }`'
+      - name: test_check_selection_actions_when_invalid_item
+        case: 異常
+        summary: 合わない要素を除き、最初の誤りの名前を返却する
+        condition: '`id` の無い 1 件・正しい 1 件・`label` が空の 1 件・`null`'
+        mock: なし
+        expected: '`actions` が正しい 1 件だけで `index` が 1、`error` が `selectionActions[0].id`'
+      - name: test_check_selection_actions_when_duplicated
+        case: 異常
+        summary: 重なる id の後ろの要素を除く
+        condition: '`id` が `ask` の 2 件'
+        mock: なし
+        expected: '`actions` が 1 件目だけで、`error` が `selectionActions[1].id`'
+    refs:
+      - IF-797-2#exceptions[なし（通知ブロック・選んだ箇所のボタンの指定の誤り）]
 lead: 'コメントの公開の型と、引数とコメントの構造の検査を受け持ち、コメントの部品の引数や保存の形式を変えるときに参照する。'
 tags:
   - name: topic:ビュー
@@ -171,3 +234,9 @@ tags:
   - name: topic:コメント
   - name: action:検査
   - name: action:保存
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MdmarkSelectionAction` | action・ボタン・icon・label | `MdmarkCommentListAction`（`src/comments/comment-list.part.ts`） | 別に新規作成する。コメントの一覧の操作は一覧の行ごとのボタンで、選んだ箇所に並べるボタンとは置き場所と送信する値が違う |
+    | `checkSelectionActions` | 検める・check・指定の誤り | `checkCommentOptions`・`checkCommentStore` | 別に新規作成する。どちらも誤りで `TypeError` を投げる契約で、正しい要素を残して誤りの名前を返却する扱いと出力が違う |

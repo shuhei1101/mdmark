@@ -16,6 +16,27 @@ const loadPartModules = () => import("../../../../src/part-modules.ts");
 /** コメントの部品のモジュールを読み込む */
 const loadComments = () => import("../../../../src/comments/index.ts");
 
+// 読み込む関数を指定しないアイコンの読み込み（`<mdmark-comments>` からの呼び出し）は、Lucide のモジュールの読み込みを失敗させ、外部へ通信しない
+vi.mock(import("../../../../src/inline-icons.ts"), async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    findIconNode: (options) =>
+      original.findIconNode(
+        options.importModule === undefined
+          ? {
+              ...options,
+              importModule: async () => {
+                throw new TypeError(
+                  "Failed to fetch dynamically imported module",
+                );
+              },
+            }
+          : options,
+      ),
+  };
+});
+
 const TEXT = "導入の手順を整える。";
 
 const elements: HTMLElement[] = [];
@@ -59,6 +80,7 @@ type CommentsElement = HTMLElement & {
   removable?: unknown;
   externalForm?: unknown;
   matchIgnore?: unknown;
+  selectionActions?: unknown;
 };
 
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> をページに配置する */
@@ -322,4 +344,243 @@ test("test_define_comments_element", async () => {
   // 検証
   expect(define).toHaveBeenCalledTimes(1);
   expect(define).toHaveBeenCalledWith("mdmark-comments", MdmarkCommentsElement);
+});
+
+/** 構造を 1 つ持つ Lucide のアイコンのモジュール */
+const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };
+
+/** 選んだ箇所のボタンの指定（`checkSelectionActions` の `actions` の 1 件） */
+const selectionAction = (index: number, icon: string) => ({
+  id: `a${index}`,
+  label: `ボタン ${index}`,
+  icon,
+  index,
+});
+
+// まとめたアイコンは読み込まず、まとめていない名前は 1 回だけ読み込む（正常系）
+test("test_resolve_action_icons", async () => {
+  // 準備
+  const { resolveActionIcons } = await loadElement();
+  const importModule = vi.fn(async (_url: string) => ICON_MODULE);
+  const fetchHead = vi.fn(async (_url: string) => new Response(null));
+  // 実行
+  const result = await resolveActionIcons({
+    actions: [
+      selectionAction(0, "message-circle-question"),
+      selectionAction(1, "sailboat"),
+      selectionAction(2, "sailboat"),
+    ],
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(
+    result.buttons.map((button) => button.svg?.startsWith("<svg")),
+  ).toEqual([true, true, true]);
+  expect(result.buttons.map((button) => button.id)).toEqual(["a0", "a1", "a2"]);
+  expect(importModule).toHaveBeenCalledTimes(1);
+  expect(importModule.mock.calls[0]?.[0]).toMatch(/\/sailboat\.mjs$/);
+  expect(result.missing).toEqual([]);
+});
+
+// Lucide に無い名前は svg を付けずに missing に入れる（異常系）
+test("test_resolve_action_icons_when_not_found", async () => {
+  // 準備
+  const { resolveActionIcons } = await loadElement();
+  const importModule = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch dynamically imported module");
+  });
+  const fetchHead = vi.fn(
+    async (_url: string) => new Response(null, { status: 404 }),
+  );
+  // 実行
+  const result = await resolveActionIcons({
+    actions: [selectionAction(2, "no-such-icon")],
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(result.buttons[0]).not.toHaveProperty("svg");
+  expect(result.missing).toEqual([{ index: 2, name: "no-such-icon" }]);
+});
+
+// 404 でなく読み込めない名前は missing に入れずに console.error に出す（異常系）
+test("test_resolve_action_icons_when_offline", async () => {
+  // 準備
+  const { resolveActionIcons } = await loadElement();
+  const importModule = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch dynamically imported module");
+  });
+  const fetchHead = vi.fn(async (_url: string) => {
+    throw new TypeError("Failed to fetch");
+  });
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  // 実行
+  const result = await resolveActionIcons({
+    actions: [selectionAction(0, "sailboat")],
+    importModule,
+    fetchHead,
+  });
+  // 検証
+  expect(result.buttons[0]).not.toHaveProperty("svg");
+  expect(result.missing).toEqual([]);
+  expect(error.mock.calls.flat().join(" ")).toMatch(/sailboat\.mjs/);
+  error.mockRestore();
+});
+
+/** `AI に質問` の選んだ箇所のボタンの指定 */
+const ASK = { id: "ask", label: "AI に質問", icon: "message-circle-question" };
+
+/** 段落の最初の 5 文字（`導入の手順`）を選ぶ */
+function selectHead(element: HTMLElement): void {
+  const textNode = element.querySelector(":scope > p")?.firstChild;
+  if (!textNode) {
+    throw new Error("選ぶ文字が無い");
+  }
+  const range = document.createRange();
+  range.setStart(textNode, 0);
+  range.setEnd(textNode, 5);
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+  document.dispatchEvent(new Event("selectionchange"));
+}
+
+/** 隠れていない選んだ箇所のボタン */
+const visibleActions = (): HTMLButtonElement[] =>
+  [...document.querySelectorAll<HTMLElement>(".mdmark-selection-actions")]
+    .filter((row) => !row.hidden)
+    .flatMap((row) => [
+      ...row.querySelectorAll<HTMLButtonElement>(
+        "button.mdmark-selection-action",
+      ),
+    ]);
+
+/** 要素の先頭から並ぶ通知ブロックの `code` の文字 */
+const noticeNames = (element: HTMLElement): string[] =>
+  [...element.children]
+    .filter((child) => child.classList.contains("mdmark-notice"))
+    .map((notice) => notice.querySelector("code")?.textContent ?? "");
+
+// 選んだ箇所のボタンを並べ、押すと入力欄を開かずに 1 回送信する（正常系）
+test("test_attach_now_when_selection_action_pressed", async () => {
+  // 準備
+  const element = createComments();
+  const actions: unknown[] = [];
+  const saves: unknown[] = [];
+  element.addEventListener("mdmark-selection-action", (event) => {
+    actions.push((event as CustomEvent).detail);
+  });
+  element.addEventListener("mdmark-comment-save", (event) => {
+    saves.push((event as CustomEvent).detail);
+  });
+  element.selectionActions = [ASK];
+  element.comments = [];
+  await flush();
+  // 実行
+  selectHead(element);
+  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  const [button] = visibleActions();
+  button?.click();
+  button?.click();
+  // 検証
+  const add = document.querySelector(".mdmark-comment-add");
+  expect(add?.nextElementSibling?.matches(".mdmark-selection-actions")).toBe(
+    true,
+  );
+  expect(button?.dataset.actionId).toBe("ask");
+  expect(button?.querySelector("svg")).not.toBeNull();
+  expect(actions).toEqual([
+    { id: "ask", quote: "導入の手順", prefix: "", suffix: "を整える。" },
+  ]);
+  expect(document.querySelector(".mdmark-comment-form")).toBeNull();
+  expect(saves).toEqual([]);
+});
+
+// 誤った指定は通知ブロックを配置し、正しい指定のボタンだけを並べる（異常系）
+test("test_attach_now_when_selection_actions_invalid", async () => {
+  // 準備
+  const element = createComments();
+  // 実行
+  expect(() => {
+    element.selectionActions = [
+      { label: "id の無い指定", icon: "trash-2" },
+      ASK,
+    ];
+  }).not.toThrow();
+  element.comments = [];
+  await flush();
+  selectHead(element);
+  // 検証
+  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  expect(noticeNames(element)).toEqual(["selectionActions[0].id"]);
+  expect(visibleActions()[0]?.dataset.actionId).toBe("ask");
+});
+
+// 両方の誤りは comments・selectionActions の順に通知ブロックを配置し、操作を付けない（異常系）
+test("test_attach_now_when_comments_and_selection_actions_invalid", async () => {
+  // 準備
+  const element = createComments();
+  // 実行
+  element.comments = "c-1";
+  element.selectionActions = "ask";
+  await flush();
+  selectHead(element);
+  await flush();
+  // 検証
+  expect(noticeNames(element)).toEqual(["comments", "selectionActions"]);
+  const add = document.querySelector<HTMLElement>(".mdmark-comment-add");
+  expect(add === null || add.hidden).toBe(true);
+});
+
+// もう一度代入すると代入した指定の並びにする（正常系）
+test("test_attach_now_when_selection_actions_reassigned", async () => {
+  // 準備
+  const element = createComments();
+  element.selectionActions = [ASK];
+  element.comments = [];
+  await flush();
+  // 実行
+  element.selectionActions = [
+    { id: "translate", label: "翻訳", icon: "chevron-right" },
+    ASK,
+  ];
+  await Promise.resolve();
+  await flush();
+  selectHead(element);
+  // 検証
+  await vi.waitFor(() => expect(visibleActions()).toHaveLength(2));
+  expect(visibleActions().map((button) => button.dataset.actionId)).toEqual([
+    "translate",
+    "ask",
+  ]);
+});
+
+// Lucide に無いアイコンの名前は記載の警告を配置し、label の先頭の 1 文字を出す（異常系）
+test("test_attach_now_when_selection_action_icon_missing", async () => {
+  // 準備
+  vi.spyOn(window, "fetch").mockImplementation(
+    async () => new Response(null, { status: 404 }),
+  );
+  const element = createComments();
+  element.selectionActions = [
+    { id: "ask", label: "AI に質問", icon: "no-such-icon" },
+  ];
+  element.comments = [];
+  // 実行
+  await vi.waitFor(() =>
+    expect(
+      element.firstElementChild?.classList.contains("mdmark-syntax-warning"),
+    ).toBe(true),
+  );
+  selectHead(element);
+  // 検証
+  expect(element.firstElementChild?.querySelector("code")?.textContent).toBe(
+    "selectionActions[0].icon",
+  );
+  await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
+  const [button] = visibleActions();
+  expect(button?.textContent).toBe("A");
+  expect(button?.querySelector("svg")).toBeNull();
+  vi.restoreAllMocks();
 });

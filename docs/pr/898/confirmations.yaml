@@ -1,0 +1,25 @@
+confirmations:
+  - topic: '#892 狭い幅のコメントの余白のマーカーの出し方'
+    decision: 余白の列を幅 0 にし、マーカーを本文の列の右端の内側に箇所の行の高さで出す。先頭へ戻るボタンは右・下 16px のまま（推奨案 A）
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 958eeda6
+    thread: https://github.com/shuhei1101/mdmark/pull/898#discussion_r4798996981
+  - topic: '#889 表のセルの中の長い行内のコードを折り返す長さと記号'
+    decision: '行の頭から 16〜32 文字目の区切りの記号 `/ . _ - : ? & = ,` の後ろ、無ければ 32 文字目で折り返す（推奨案 A）'
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 958eeda6
+    thread: https://github.com/shuhei1101/mdmark/pull/898#discussion_r4798998248
+  - topic: '#888 選んだ箇所のボタンの並び'
+    decision: コメントのボタンの右に 4px 空けて 2rem 四方のアイコンだけのボタンを並べ、収まらないときは下に折り返す（推奨案 A）
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 958eeda6
+    thread: https://github.com/shuhei1101/mdmark/pull/898#discussion_r4798999333
+  - topic: '#888 selectionActions の指定の誤りの通知の見出し'
+    decision: 選んだ箇所のボタンを表示できません（推奨案 A）
+    decided_by: 👍
+    approver: shuhei1101
+    commit: 958eeda6
+    thread: https://github.com/shuhei1101/mdmark/pull/898#discussion_r4799000057

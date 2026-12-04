@@ -41,6 +41,19 @@ export type MdmarkCommentsHandle = {
   destroy: () => void;
 };
 
+/** `<mdmark-comments>` の `selectionActions` の 1 件 */
+export type MdmarkSelectionAction = {
+  /** ボタンの ID。`mdmark-selection-action` の `detail.id` で通知する */
+  id: string;
+  /** ボタンの名前。`aria-label` と `title` に入れる */
+  label: string;
+  /** アイコンの名前。配布物にまとめたアイコン → Lucide のモジュールの順に探す */
+  icon: string;
+};
+
+/** 選んだ箇所のボタンの指定のうち、空でない文字列で持つキー（誤りの名前はこの順で最初に合わないキー） */
+const SELECTION_ACTION_KEYS = ["id", "label", "icon"] as const;
+
 /** 空でない文字列か */
 function isFilled(value: unknown): value is string {
   return typeof value === "string" && value !== "";
@@ -106,4 +119,43 @@ export function checkCommentOptions(
   if (matchIgnore !== undefined && typeof matchIgnore !== "string") {
     throw new TypeError("opts.matchIgnore は文字列で指定してください");
   }
+}
+
+/** `selectionActions` に代入した値から正しい指定の要素を指定の順に取り出し、最初の誤りの指定の名前を返却する */
+export function checkSelectionActions(value: unknown): {
+  actions: Array<MdmarkSelectionAction & { index: number }>;
+  error?: string;
+} {
+  if (!Array.isArray(value)) {
+    return { actions: [], error: "selectionActions" };
+  }
+  const actions: Array<MdmarkSelectionAction & { index: number }> = [];
+  const errors: string[] = [];
+  const ids = new Set<string>();
+  value.forEach((item: unknown, index) => {
+    const name = `selectionActions[${index}]`;
+    if (typeof item !== "object" || item === null) {
+      errors.push(name);
+      return;
+    }
+    const record = item as Record<string, unknown>;
+    const invalid = SELECTION_ACTION_KEYS.find((key) => !isFilled(record[key]));
+    if (invalid !== undefined) {
+      errors.push(`${name}.${invalid}`);
+      return;
+    }
+    const action = {
+      id: record.id as string,
+      label: record.label as string,
+      icon: record.icon as string,
+    };
+    if (ids.has(action.id)) {
+      errors.push(`${name}.id`);
+      return;
+    }
+    ids.add(action.id);
+    actions.push({ ...action, index });
+  });
+  const [error] = errors;
+  return error === undefined ? { actions } : { actions, error };
 }

@@ -1,5 +1,8 @@
 import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
+import { readCodeSpec } from "../code-block/code-block.syntax.ts";
+import { DEFAULT_DETAILS_TITLE } from "../layout/details.syntax.ts";
+import { type MarkOptions, readMarkArgs } from "../render/mark-options.ts";
 import { parseCsv } from "../table/csv.syntax.ts";
 import {
   countTreeLines,
@@ -107,7 +110,7 @@ type Marker = { name: string; args: string };
 /** トークンの最上位の塊（開きから閉じまで、または 1 つのトークン） */
 type Chunk = { tokens: Token[]; start: number; end: number };
 
-/** 開いている範囲（details の範囲・`section: closed` の見出しのセクション・行の詳細・縦に並べる範囲） */
+/** 開いている範囲（details の範囲・`section` の JSON の `open` が `false` の見出しのセクション・行の詳細・縦に並べる範囲） */
 type Frame = {
   kind: "details" | "section" | "row-detail" | "stack";
   title: string;
@@ -145,13 +148,8 @@ type State = {
   pendingFigure?: string;
   /** `steps` の範囲の中で、最初の番号付きリストを待っている */
   inSteps?: boolean;
-  pendingCode?: {
-    title?: string;
-    lineNumbers: boolean;
-    highlight: Set<number>;
-    /** `tree_warning: false` の指定（罫線のコードブロックもファイルツリーにしない） */
-    plainTree?: false;
-  };
+  /** 直前の `code` のマーカーの JSON の引数（今の書き方と JSON として読めない引数は空のオブジェクト） */
+  pendingCode?: MarkOptions;
 };
 
 const MD = new MarkdownIt({ html: true });
@@ -422,41 +420,10 @@ const tableKindOf = (args: string): TableKind => {
   }
 };
 
-/** `highlight=2,4-5` の行の番号の集合 */
-const highlightLines = (value: string): Set<number> => {
-  const lines = new Set<number>();
-  for (const part of value.split(",")) {
-    const [from, to] = part.split("-").map((item) => Number(item.trim()));
-    if (from === undefined || !Number.isInteger(from)) {
-      continue;
-    }
-    const last = to !== undefined && Number.isInteger(to) ? to : from;
-    for (let line = from; line <= last; line += 1) {
-      lines.add(line);
-    }
-  }
-  return lines;
-};
-
-/** `code` のマーカーの `key=value` と単独の名前の引数を読む */
-const codeOptionsOf = (args: string): NonNullable<State["pendingCode"]> => {
-  const options: NonNullable<State["pendingCode"]> = {
-    lineNumbers: false,
-    highlight: new Set(),
-  };
-  for (const match of args.matchAll(/(\w+)(?:=("[^"]*"|\S+))?/g)) {
-    const [, key, raw] = match;
-    const value = raw?.replace(/^"|"$/g, "");
-    if (key === "title" && value !== undefined) {
-      options.title = value;
-    } else if (key === "lines") {
-      options.lineNumbers = true;
-    } else if (key === "highlight" && value !== undefined) {
-      options.highlight = highlightLines(value);
-    }
-  }
-  if (argOf(args, "tree_warning") === false) options.plainTree = false;
-  return options;
+/** マーカーの引数が JSON のオブジェクトならその値。今の書き方と JSON として読めない引数は `undefined` */
+const jsonArgsOf = (args: string): MarkOptions | undefined => {
+  const read = readMarkArgs(args);
+  return read.kind === "json" ? read.options : undefined;
 };
 
 /** マーカーの JSON の引数のキーの値。読めなければ返却しない */
@@ -521,16 +488,20 @@ const MARKER_HANDLERS = new Map<string, MarkerHandler>([
   [
     "code",
     (state, marker) => {
-      state.pendingCode = codeOptionsOf(marker.args);
+      state.pendingCode = jsonArgsOf(marker.args) ?? {};
     },
   ],
   [
     "details",
     (state, marker) => {
       if (state.parts.fold) {
+        const title = jsonArgsOf(marker.args)?.title;
         openFrame(state, {
           kind: "details",
-          title: marker.args,
+          title:
+            typeof title === "string" && title !== ""
+              ? title
+              : DEFAULT_DETAILS_TITLE,
           index: state.foldCount.value++,
         });
       }
@@ -598,9 +569,9 @@ const applyMarker = (state: State, marker: Marker): void => {
   MARKER_HANDLERS.get(marker.name)?.(state, marker);
 };
 
-/** `section: closed` の付いた直前の見出しから、閉じたセクションを開く */
+/** JSON の `open` が `false` の `section` のマーカーの直前の見出しから、閉じたセクションを開く */
 const openSection = (state: State, args: string): void => {
-  const closed = args === "closed" || /"open"\s*:\s*false/.test(args);
+  const closed = jsonArgsOf(args)?.open === false;
   const list = currentList(state);
   const heading = list.at(-1);
   if (!closed || heading?.kind !== "heading" || heading.heading === undefined) {
@@ -823,20 +794,21 @@ const isPlainTree = (options: {
 
 /** コードブロックの塊 */
 const handleFence = (state: State, chunk: Chunk): void => {
-  const options = state.pendingCode ?? {
-    lineNumbers: false,
-    highlight: new Set(),
-  };
+  const pending = state.pendingCode;
   state.pendingCode = undefined;
   const token = chunk.tokens[0];
   const lang = (token?.info ?? "").trim().split(/\s+/)[0] ?? "";
   const source = (token?.content ?? "").replace(/\n$/, "");
+  const spec = readCodeSpec({
+    options: pending ?? {},
+    lineCount: source.split("\n").length,
+  });
   const part = partBlockOf({
     parts: state.parts,
     lang,
     source,
     line: lineOf(state, chunk),
-    plainTree: options.plainTree !== false,
+    plainTree: spec.treeWarning,
   });
   if (part !== undefined) {
     push(state, part);
@@ -853,7 +825,7 @@ const handleFence = (state: State, chunk: Chunk): void => {
     if (mark !== undefined) {
       return { ...line, mark };
     }
-    return options.highlight.has(index + 1)
+    return spec.highlights.has(index + 1)
       ? { ...line, mark: "highlight" as const }
       : line;
   });
@@ -862,8 +834,8 @@ const handleFence = (state: State, chunk: Chunk): void => {
     line: lineOf(state, chunk),
     code: {
       lang,
-      ...(options.title === undefined ? {} : { title: options.title }),
-      lineNumbers: options.lineNumbers,
+      ...(spec.title === "" ? {} : { title: spec.title }),
+      lineNumbers: spec.lineNumbers,
       lines,
     },
   });

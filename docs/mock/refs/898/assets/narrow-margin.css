@@ -1,0 +1,57 @@
+/* #892 狭い幅の余白の列の案（実装では src/index.css の mdmark の層に入る）。
+   [data-comment-margin-narrow]: 描く先の要素の幅が --mdmark-comment-margin-narrow 未満のとき document-scene.js が描く先の要素に付与する。
+   body[data-option]: 案（overlay: 案 A・below: 案 B）。各案の index.html が付ける */
+@layer mdmark {
+  .mdmark {
+    /* 狭い幅の判定のしきい値: 描く先の要素の幅がこれ未満のとき、余白の列を本文の列の幅から外す */
+    --mdmark-comment-margin-narrow: 48rem;
+  }
+
+  /* 案 A: 余白の列を幅 0 にして本文の列の右端に重ね、列の前の間隔も打ち消す。マーカーは本文の右端の内側に出す */
+  body[data-option="overlay"] .mdmark[data-comment-margin-narrow] {
+    > .mdmark-comment-margin {
+      width: 0;
+      margin-inline-start: calc(-1 * var(--mdmark-space));
+    }
+
+    /* マーカー: 右端を本文の列の右端にそろえる。下の本文の文字が透けないよう、背景色を不透明にする */
+    .mdmark-comment-marker {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+      background:
+        linear-gradient(var(--mdmark-color-comment-bg), var(--mdmark-color-comment-bg)),
+        var(--mdmark-color-bg-opaque);
+
+      &[data-current] {
+        background: var(--mdmark-color-comment-line);
+      }
+    }
+  }
+
+  /* 案 B: 余白の列を出さず、箇所のブロックの下にマーカーの行を出す */
+  body[data-option="below"] .mdmark[data-comment-margin-narrow] {
+    > .mdmark-comment-margin {
+      display: none;
+    }
+
+    /* 箇所のブロックの下のマーカーの行: 本文の右端にそろえて並べる */
+    .mock-marker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      margin-block: 0.25rem 0.75rem;
+
+      .mdmark-comment-marker {
+        position: relative;
+        inset: auto;
+        translate: none;
+      }
+    }
+  }
+
+  /* 広い幅では案 B の行を出さない */
+  .mdmark:not([data-comment-margin-narrow]) .mock-marker-row {
+    display: none;
+  }
+}
