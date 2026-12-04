@@ -18,19 +18,27 @@ docs:
   - page: docs/guide/記載する-表に機能を付ける.md
     new: false
     change: 表のマーカーの `columns.{列名}` に列の値ごとの並べ替えの順の番号を記載する手順と、番号を指定していない値の並び方を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T03:06:05.058496+00:00'
   - page: docs/guide/カスタマイズ-表をカスタム要素で使用する.mark.md
     new: false
     change: 列の定義で列の値ごとの並べ替えの順の番号を指定する手順と、番号を指定していない値の並び方を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T03:06:05.058496+00:00'
   - page: docs/guide/記法.mark.md
     new: false
     change: 表のマーカーの `columns.{列名}` のキーの一覧に並べ替えの順の番号のキーを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T03:06:05.058496+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: '`<mdmark-table>` の列の定義のキーの一覧に並べ替えの順の番号のキーを追加する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T03:06:05.058496+00:00'
 scope_out:
   - item: ビューのマーカー・`<mdmark-view>` の表形式のビューの列に並べ替えの順の番号を指定すること
     reason: 要望は `<mdmark-table>` と Markdown の表のマーカー。ビューの列の設定は別のマーカーの Schema（`schemas/marks/view.schema.json`）が持つ
