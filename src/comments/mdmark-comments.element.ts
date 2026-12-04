@@ -307,38 +307,21 @@ export class MdmarkCommentsElement extends BaseElement {
         }),
       );
     }
-    const checked =
-      this.#selectionActions === undefined
-        ? { actions: [] }
-        : checkSelectionActions(this.#selectionActions);
-    if (checked.error !== undefined) {
-      this.#showNotice(
-        renderNotice({ name: checked.error, source: "selection-actions" }),
-      );
-    }
+    const actions = this.#checkSelectionActions();
     if (issue) {
       return;
     }
-    const comments = [...this.#comments];
-    const resolved = resolveActionIcons({ actions: checked.actions });
+    const resolved = resolveActionIcons({ actions });
     const [controller] = await Promise.all([
-      this.#attachModule(comments, () =>
+      this.#attachModule(
+        [...this.#comments],
         resolved.then(({ buttons }) => buttons),
       ),
-      (async () => {
-        const { missing } = await resolved;
-        if (attach !== this.#attaches) {
-          return;
+      resolved.then(({ missing }) => {
+        if (attach === this.#attaches) {
+          this.#showMissingIcons(missing);
         }
-        for (const { index, name } of missing) {
-          this.#showNotice(
-            renderSyntaxWarning({
-              mark: `selectionActions[${index}].icon`,
-              message: missingIconMessage(name),
-            }),
-          );
-        }
-      })(),
+      }),
     ]);
     if (!controller) {
       return;
@@ -350,15 +333,41 @@ export class MdmarkCommentsElement extends BaseElement {
     this.#controller = controller;
   }
 
+  /** `selectionActions` を確認し、誤りがあれば通知ブロックを配置して、正しい指定の要素を返却する */
+  #checkSelectionActions(): Array<MdmarkSelectionAction & { index: number }> {
+    if (this.#selectionActions === undefined) {
+      return [];
+    }
+    const { actions, error } = checkSelectionActions(this.#selectionActions);
+    if (error !== undefined) {
+      this.#showNotice(
+        renderNotice({ name: error, source: "selection-actions" }),
+      );
+    }
+    return actions;
+  }
+
+  /** Lucide に無いアイコンの名前ごとに、記載の警告を配置する */
+  #showMissingIcons(missing: Array<{ index: number; name: string }>): void {
+    for (const { index, name } of missing) {
+      this.#showNotice(
+        renderSyntaxWarning({
+          mark: `selectionActions[${index}].icon`,
+          message: missingIconMessage(name),
+        }),
+      );
+    }
+  }
+
   /** コメントの部品のモジュールを読み込み、イベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ。読み込めなければ通知ブロックを配置して `undefined` を返却する */
   async #attachModule(
     comments: MdmarkComment[],
-    buttonsOf: () => Promise<ResolvedAction[]>,
+    buttonsPromise: Promise<ResolvedAction[]>,
   ): Promise<CommentsController | undefined> {
     try {
       const [{ module }, buttons] = await Promise.all([
         loadPartModule("comments"),
-        buttonsOf(),
+        buttonsPromise,
       ]);
       return await module.attachComments({
         root: this,

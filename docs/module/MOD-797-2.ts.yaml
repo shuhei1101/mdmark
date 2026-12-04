@@ -314,4 +314,5 @@ notes:
     | `MdmarkCommentsElement` の `matchIgnore` | 除外・ignore・比べる・箇所 | `comments`・`editable`・`removable`・`externalForm` | 別に新規作成する。どれも箇所の比べ方を扱わない。値の意味は `mountComments` の `opts.matchIgnore` と同じで、`attachComments` へ同じ値を指定する |
     | `MdmarkCommentsElement` の `selectionActions` | ボタン・action・選んだ箇所・externalForm | `externalForm`・`mdmark-comment-quote` | 別に新規作成する。`externalForm` はコメントのボタンの押下で入力欄を開くかの真偽値で、利用側が ID とアイコンを指定するボタンの並びを扱わない |
     | `MdmarkSelectionActionDetail` | detail・quote・選んだ箇所 | `MdmarkCommentQuoteDetail` | 既存を広げる。`quote`・`prefix`・`suffix` は意味が同じなので `MdmarkCommentQuoteDetail & { id: string }` で導出する |
+    | `#checkSelectionActions`・`#showMissingIcons`（内部のメソッド。`attachNow` の選んだ箇所のボタンの指定の確認と記載の警告） | 通知ブロック・記載の警告・notice | `#showNotice` | 既存を使用する。配置は `#showNotice` を呼び、`attachNow` の複雑度の上限を超えないよう、指定の確認と記載の警告の配置だけをメソッドに分ける |
     | `resolveActionIcons` | アイコン・icon・Lucide・探す | `loadInlineIcons` の中の `iconNodeFor`・`isMissingIcon`（`src/inline-icons.ts`） | 既存を広げる。名前からアイコンの形状と Lucide に無い名前かを探す知識は行内のアイコンと同じなので、2 つを `findIconNode` にまとめて export して使用する。見つからないときの扱い（行内のコードに戻す・通知ブロック）は分岐の引数を増やさないよう、それぞれの呼び出し側に残す |

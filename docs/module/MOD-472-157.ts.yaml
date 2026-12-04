@@ -297,3 +297,4 @@ notes:
     | `attachComments` の `onQuote` | quote・箇所・通知・save・close | `store.save`・`closeOnEvent` | 別に新規作成する。`store.save` は本文を含む下書きを保存してコメントを返却する契約で、入力欄を開かずに箇所だけを通知する用途と入力・出力が違う。`closeOnEvent` は開いた入力欄を閉じる時点の指定で、入力欄を開かない振る舞いを持たない |
     | `attachComments` の `selectionActions`・`onSelectionAction` | action・ボタン・選んだ箇所・onQuote | `onQuote` | 別に新規作成する。`onQuote` はコメントのボタンの押下を入力欄の代わりに通知する 1 つの経路で、利用側が指定した複数のボタンを並べて押したボタンの `id` を通知する用途を持たない。続けた押下を送信しない扱いは同じ処理を使用する |
     | `SELECTION_ACTIONS_GAP_PX` | 隙間・gap・幅 | `POPOVER_GAP_PX`（6） | 別に新規作成する。`POPOVER_GAP_PX` は箇所と吹き出しの隙間で、ボタンと並びの間の 4px とは値も意味も違う |
+    | `createSelectionActionRow`・`placeSelectionActions`・`actionLineWidth`（内部の関数。手順 15 の並びの作成・配置・1 行の幅） | 配置・place・幅・並び | `attachComments` の中の `placeButton`・`placePopover` | 別に新規作成する。`placeButton` は選んだ範囲の矩形からコメントのボタンを配置する処理で、`placePopover` は入力欄と吹き出しを配置する処理。並びはコメントのボタンの位置から右か下に配置し、ボタンも左へずらすため入力と出力が違う。`attachComments` の複雑度の上限を超えないよう、並びの有無の分岐をこの 3 つに集める |

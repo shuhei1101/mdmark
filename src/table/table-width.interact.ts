@@ -116,6 +116,20 @@ const linesOf = (cell: HTMLElement): CellLine[] => {
   return lines;
 };
 
+/** 行内のコードの中の半角の単語を、そのコードの要素の複製で返却する。折り返す部分の印を持つ複製は、文字全体を 1 つの単語にする */
+const codeWordsOf = (code: Element): Element[] => {
+  const text = code.textContent ?? "";
+  const words = code.hasAttribute(WRAP_PART_ATTRIBUTE)
+    ? [text]
+    : (text.match(HALF_WIDTH_WORD) ?? []);
+  return words.map((word) => {
+    const clone = code.cloneNode(false) as Element;
+    clone.removeAttribute(WRAP_PART_ATTRIBUTE);
+    clone.textContent = word;
+    return clone;
+  });
+};
+
 /** 行の中の半角の単語。行内のコードの中の単語は、そのコードの要素の複製で返却する */
 const wordsOf = (line: CellLine): Array<string | Element> => {
   const words: Array<string | Element> = [];
@@ -124,17 +138,7 @@ const wordsOf = (line: CellLine): Array<string | Element> => {
     for (const node of nodes) {
       if (node instanceof Element && node.matches("code")) {
         text += " ";
-        const partWords = node.hasAttribute(WRAP_PART_ATTRIBUTE)
-          ? [node.textContent ?? ""]
-          : undefined;
-        for (const word of partWords ??
-          node.textContent?.match(HALF_WIDTH_WORD) ??
-          []) {
-          const code = node.cloneNode(false) as Element;
-          code.removeAttribute(WRAP_PART_ATTRIBUTE);
-          code.textContent = word;
-          words.push(code);
-        }
+        words.push(...codeWordsOf(node));
       } else if (node instanceof Element) {
         walk([...node.childNodes]);
       } else {

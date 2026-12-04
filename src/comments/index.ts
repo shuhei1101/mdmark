@@ -214,6 +214,108 @@ function blockOf(root: HTMLElement, range: Range): HTMLElement | undefined {
   return start;
 }
 
+/** 選んだ箇所のボタンの並びの操作。指定が無いときの操作は何もしない */
+type SelectionActionRow = {
+  /** 並びを出すか隠す */
+  setHidden: (hidden: boolean) => void;
+  /** 並びの中のボタンにフォーカスがあるか */
+  focused: () => boolean;
+  /** 並びをコメントのボタンの直後に配置する（Tab の順をボタンの直後にする） */
+  insertAfter: (button: HTMLElement) => void;
+  /** 並びをコメントのボタンの右か下に配置する */
+  place: (button: HTMLElement) => void;
+  /** 並びのボタンの押下と、並びからフォーカスが出たことを受け取る */
+  listen: (handlers: {
+    onAction: (id: string) => void;
+    onFocusOut: () => void;
+  }) => void;
+  /** 並びを取り除く */
+  remove: () => void;
+};
+
+/** 指定が無いときの選んだ箇所のボタンの並びの操作 */
+const NO_SELECTION_ACTION_ROW: SelectionActionRow = {
+  setHidden: () => {},
+  focused: () => false,
+  insertAfter: () => {},
+  place: () => {},
+  listen: () => {},
+  remove: () => {},
+};
+
+/** 選んだ箇所のボタンの並びの 1 行の幅（ボタンの幅とボタンどうしの間の合計） */
+function actionLineWidth(row: HTMLElement): number {
+  const buttons = [...row.children] as HTMLElement[];
+  const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
+  return (
+    buttons.reduce((sum, button) => sum + button.offsetWidth, 0) +
+    gap * Math.max(buttons.length - 1, 0)
+  );
+}
+
+/** 並びを、1 行に収まればコメントのボタンの右（右端を超える分はボタンとまとめて左へずらす）、収まらなければボタンの下に折り返して配置する */
+function placeSelectionActions(row: HTMLElement, button: HTMLElement): void {
+  const lineWidth = actionLineWidth(row);
+  const buttonWidth = button.offsetWidth;
+  const top = Number.parseFloat(button.style.top) || 0;
+  if (
+    buttonWidth + SELECTION_ACTIONS_GAP_PX + lineWidth >
+    window.innerWidth - POPOVER_GUTTER_PX * 2
+  ) {
+    row.setAttribute("data-wrapped", "");
+    row.style.left = `${POPOVER_GUTTER_PX}px`;
+    row.style.top = `${top + button.offsetHeight + SELECTION_ACTIONS_GAP_PX}px`;
+    return;
+  }
+  row.removeAttribute("data-wrapped");
+  const left = Math.max(
+    POPOVER_GUTTER_PX,
+    Math.min(
+      Number.parseFloat(button.style.left) || 0,
+      window.innerWidth -
+        POPOVER_GUTTER_PX -
+        lineWidth -
+        SELECTION_ACTIONS_GAP_PX -
+        buttonWidth,
+    ),
+  );
+  button.style.left = `${left}px`;
+  row.style.left = `${left + buttonWidth + SELECTION_ACTIONS_GAP_PX}px`;
+  row.style.top = `${top}px`;
+}
+
+/** 選んだ箇所のボタンの並びを作り、その操作を返却する。指定が無いか空なら何もしない操作を返却する */
+function createSelectionActionRow(
+  actions: Array<MdmarkSelectionAction & { svg?: string }> | undefined,
+): SelectionActionRow {
+  if (actions === undefined || actions.length === 0) {
+    return NO_SELECTION_ACTION_ROW;
+  }
+  const row = elementFrom(renderSelectionActions({ actions }));
+  row.hidden = true;
+  return {
+    setHidden: (hidden) => {
+      row.hidden = hidden;
+    },
+    focused: () => row.contains(document.activeElement),
+    insertAfter: (button) => button.after(row),
+    place: (button) => placeSelectionActions(row, button),
+    listen: ({ onAction, onFocusOut }) => {
+      row.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const id = target
+          ?.closest("button.mdmark-selection-action")
+          ?.getAttribute("data-action-id");
+        if (typeof id === "string") {
+          onAction(id);
+        }
+      });
+      row.addEventListener("focusout", onFocusOut);
+    },
+    remove: () => row.remove(),
+  };
+}
+
 /** 読み込んだコメントにマーカーを付け、文字の選び・ボタン・入力欄・吹き出しの操作を付け、削除する関数を返却する */
 export async function attachComments(options: {
   /** 範囲の要素 */
@@ -246,7 +348,7 @@ export async function attachComments(options: {
     closeOnEvent = false,
     onQuote,
     matchIgnore,
-    selectionActions = [],
+    selectionActions,
     onSelectionAction,
   } = options;
   let destroyed = false;
@@ -343,61 +445,15 @@ export async function attachComments(options: {
   // ─── ボタン ───
   const addButton = elementFrom(renderCommentButton());
   addButton.hidden = true;
-  // 選んだ箇所のボタンの並び。指定が無ければ配置しない
-  const actionRow =
-    selectionActions.length > 0
-      ? elementFrom(renderSelectionActions({ actions: selectionActions }))
-      : undefined;
-  if (actionRow) {
-    actionRow.hidden = true;
-  }
+  const actionRow = createSelectionActionRow(selectionActions);
   /** コメントのボタンと選んだ箇所のボタンの並びを、まとめて出すか隠す */
   const setButtonsHidden = (hidden: boolean): void => {
     addButton.hidden = hidden;
-    if (actionRow) {
-      actionRow.hidden = hidden;
-    }
+    actionRow.setHidden(hidden);
   };
   /** コメントのボタンか選んだ箇所のボタンにフォーカスがあるか */
   const buttonsFocused = (): boolean =>
-    document.activeElement === addButton ||
-    (actionRow?.contains(document.activeElement) ?? false);
-  /** 選んだ箇所のボタンの並びを、1 行に収まればボタンの右（右端を超える分はまとめて左へずらす）、収まらなければボタンの下に折り返して配置する */
-  const placeActions = (): void => {
-    if (!actionRow) {
-      return;
-    }
-    const buttons = [...actionRow.children] as HTMLElement[];
-    const gap = Number.parseFloat(getComputedStyle(actionRow).columnGap) || 0;
-    const lineWidth =
-      buttons.reduce((sum, button) => sum + button.offsetWidth, 0) +
-      gap * Math.max(buttons.length - 1, 0);
-    const buttonWidth = addButton.offsetWidth;
-    const room = window.innerWidth - POPOVER_GUTTER_PX * 2;
-    const top = Number.parseFloat(addButton.style.top) || 0;
-    if (buttonWidth + SELECTION_ACTIONS_GAP_PX + lineWidth <= room) {
-      actionRow.removeAttribute("data-wrapped");
-      const buttonLeft = Number.parseFloat(addButton.style.left) || 0;
-      const left = Math.max(
-        POPOVER_GUTTER_PX,
-        Math.min(
-          buttonLeft,
-          window.innerWidth -
-            POPOVER_GUTTER_PX -
-            lineWidth -
-            SELECTION_ACTIONS_GAP_PX -
-            buttonWidth,
-        ),
-      );
-      addButton.style.left = `${left}px`;
-      actionRow.style.left = `${left + buttonWidth + SELECTION_ACTIONS_GAP_PX}px`;
-      actionRow.style.top = `${top}px`;
-      return;
-    }
-    actionRow.setAttribute("data-wrapped", "");
-    actionRow.style.left = `${POPOVER_GUTTER_PX}px`;
-    actionRow.style.top = `${top + addButton.offsetHeight + SELECTION_ACTIONS_GAP_PX}px`;
-  };
+    document.activeElement === addButton || actionRow.focused();
   /** ボタンの位置を、選んだ文字の終わりの下（収まらなければ上）にし、選んだ箇所のボタンの並びを続けて配置する */
   const placeButton = (rect: DOMRect): void => {
     const left = Math.min(
@@ -411,7 +467,7 @@ export async function attachComments(options: {
         ? rect.top - addButton.offsetHeight - POPOVER_GAP_PX
         : below
     }px`;
-    placeActions();
+    actionRow.place(addButton);
   };
   /** 選びに合わせてボタンを出し入れする。ボタンは選んだ文字のブロックの直後（表のセルのときはセルを含む表の直後）に配置し、Tab で届くようにする */
   const syncButton = (): void => {
@@ -436,9 +492,7 @@ export async function attachComments(options: {
     // 表のセルのときは、ボタンが行の子にならないよう表の直後に配置する
     const table = block.matches("td, th") ? block.closest("table") : null;
     (table ?? block).after(addButton);
-    if (actionRow) {
-      addButton.after(actionRow);
-    }
+    actionRow.insertAfter(addButton);
     setButtonsHidden(false);
     placeButton(range.getBoundingClientRect());
   };
@@ -782,14 +836,7 @@ export async function attachComments(options: {
     return { quote, prefix, suffix };
   };
   /** 選んだ箇所のボタンの押下（Enter・Space を含む）で、押したボタンの `id` と選んだ箇所を 1 回だけ通知する */
-  const onActionClick = (event: MouseEvent): void => {
-    const target = event.target instanceof Element ? event.target : null;
-    const id = target
-      ?.closest<HTMLElement>("button.mdmark-selection-action")
-      ?.getAttribute("data-action-id");
-    if (id === null || id === undefined) {
-      return;
-    }
+  const onAction = (id: string): void => {
     const draft = takeQuote();
     if (draft) {
       onSelectionAction?.({ id, ...draft });
@@ -797,8 +844,7 @@ export async function attachComments(options: {
   };
   addButton.addEventListener("click", onButtonClick);
   addButton.addEventListener("focusout", scheduleSync);
-  actionRow?.addEventListener("click", onActionClick);
-  actionRow?.addEventListener("focusout", scheduleSync);
+  actionRow.listen({ onAction, onFocusOut: scheduleSync });
   root.addEventListener("click", onClick);
   root.addEventListener("keydown", onKeyDownMark);
   document.addEventListener("selectionchange", scheduleSync);
@@ -883,7 +929,7 @@ export async function attachComments(options: {
       CSS.highlights.delete(PENDING_HIGHLIGHT);
     }
     addButton.remove();
-    actionRow?.remove();
+    actionRow.remove();
     clearMarks();
     hintUsers -= 1;
     if (hintUsers <= 0) {
