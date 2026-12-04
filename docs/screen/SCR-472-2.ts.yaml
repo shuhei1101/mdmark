@@ -1,6 +1,8 @@
 id: SCR-472-2
 visibility: internal
 title: "VSCodeのプレビュー"
+screen_type: other
+leave_guard: none
 elements:
   - name: タブのタイトル
     id: preview-title
@@ -8,24 +10,33 @@ elements:
     position: エディタの列のタブ
     description: パネルのタブに出すタイトル
     label: プレビュー {ファイル名}（差分のパネルは `差分プレビュー {ファイル名}`）
-    io: 表示
+    io: output
     type: 文字列
     visible_when: 常時
     source: プレビューを開く.request.uri（ファイル名だけ。差分のパネルは差分ビューの `modified` のファイル名）
     status: planned
+    overflow:
+      type: truncate
   - name: 描く先を包む要素
     id: preview-root
-    kind: container
+    kind: pane
     position: Webview の `body` の直下
     description: 状態の表示、設定ファイルを読み込めない帯、描く先の要素を入れる。`mdmark.preview.theme` が `light`・`dark` のとき class `mdmark-theme-light`・`mdmark-theme-dark` を持つ
     visible_when: 常時
     source: プレビューを開くの Webview とのメッセージ `render.theme`
     refs:
-      - IF-472-22#constraints[配色]
+      - to: IF-472-22
+        item: constraints[配色]
+        type: references
+        when: インターフェース定義『プレビューを開く』の制約「配色」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 描いた文書の状態
+        store: none
+        reason: 描いた文書の中の状態はライブラリ本体の画面設計『文書』の要素が保持する
   - name: 描いた文書
     id: preview-document
-    kind: container
+    kind: pane
     position: 描く先を包む要素
     description: 'mdmark の `mount` に指定する描く先の要素。React が中身を持たない要素として配置し、中身は mdmark の `mount`・`update` だけが書き換える。中身と外観は画面設計『文書』のままで、拡張機能は手を加えない。差分のパネルは `diffMode: "blocks"` で描き、画面設計『文書』の差分のブロックを出す'
     visible_when: 配布物を読み込み終え、最初の `rendered` を送信した後
@@ -33,12 +44,20 @@ elements:
     action: 本文のリンクを押すと `#` で始まるリンクはこの中で移り、それ以外は `openLink` を送信する。スクロールすると `revealLine` を送信する
     action_ref: SCR-472-4#
     refs:
-      - IF-472-19#
-      - IF-472-17#
+      - to: IF-472-19
+        type: references
+        when: インターフェース定義『プレビューのリンクを開く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
+      - to: IF-472-17
+        type: references
+        when: インターフェース定義『スクロールを合わせる』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     status: planned
+    retained_state:
+      - what: 描いた文書の状態
+        store: none
+        reason: 描いた文書の中の状態はライブラリ本体の画面設計『文書』の要素が保持する
   - name: 読み込み中の表示
     id: preview-loading
-    kind: status
+    kind: progress
     component: CMP-472-29#
     args:
       - name: state
@@ -50,7 +69,7 @@ elements:
     status: planned
   - name: 描けない理由
     id: preview-error
-    kind: status
+    kind: alert
     component: CMP-472-29#
     args:
       - name: state
@@ -65,7 +84,7 @@ elements:
     status: planned
   - name: 設定ファイルを読み込めない帯
     id: preview-config-band
-    kind: status
+    kind: alert
     component: CMP-472-63#
     args:
       - name: path
@@ -82,7 +101,7 @@ elements:
     status: planned
   - name: 再生できない動画・音声の通知
     id: preview-media-error
-    kind: status
+    kind: alert
     component: CMP-472-35#
     args:
       - name: kind
@@ -97,14 +116,21 @@ elements:
     action: 「既定のアプリで開く」を押すと `openAsset` を送信する
     action_ref: IF-472-22#
     refs:
-      - IF-472-22#constraints[再生できない動画・音声]
+      - to: IF-472-22
+        item: constraints[再生できない動画・音声]
+        type: references
+        when: インターフェース定義『プレビューを開く』の制約「再生できない動画・音声」を変えるときに、この要素の外観と挙動を突き合わせる。
     status: planned
 screen: vscode/src/webview/features/preview/panel/panel-screen.tsx
 mock: docs/mock/pages/vscode-preview/342/shadcn/
 lead: VS Code 拡張機能が開くプレビューのパネル（Webview）。mdmark が描いた文書と、拡張機能が追加する状態の表示を同じパネルの中で切り替える。
 refs:
-  - IF-472-22#
-  - IF-472-21#
+  - to: IF-472-22
+    type: references
+    when: インターフェース定義『プレビューを開く』の入出力を変えるときに、この画面の引数と挙動を突き合わせる。
+  - to: IF-472-21
+    type: references
+    when: インターフェース定義『プレビューを再描画する』の入出力を変えるときに、この画面の引数と挙動を突き合わせる。
 tags:
   - name: topic:プレビュー
     main: true

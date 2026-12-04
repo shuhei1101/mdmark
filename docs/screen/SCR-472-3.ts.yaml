@@ -1,6 +1,12 @@
 id: SCR-472-3
 visibility: internal
 title: "まとめたHTML"
+screen_type: shell
+leave_guard: none
+retained_state:
+  - what: 上タブで最後に開いたページ
+    store: none
+    reason: 上タブを持たない。開いている文書は要素「開いている文書」の URL の `#/{文書のパス}` で保つ
 elements:
   - name: 横の文書の一覧
     id: bundle-side
@@ -18,11 +24,15 @@ elements:
     status: planned
   - name: 狭い幅の帯
     id: bundle-bar
-    kind: container
+    kind: pane
     position: 開いている文書の上
     description: 文書の一覧を開くボタンと開いている文書のタイトルを並べ、文書をスクロールしても画面の上に留める
     visible_when: 画面の幅が 60rem 未満で、印刷でないとき
     status: planned
+    retained_state:
+      - what: 帯の表示
+        store: none
+        reason: 状態を持たない
   - name: 文書の一覧を開くボタン
     id: bundle-panel-open
     kind: button
@@ -33,19 +43,24 @@ elements:
     tab_order: 1
     action: 文書の一覧のパネルを開き、開いている文書の行へフォーカスを配置する（履歴に追加しない）
     status: planned
+    label_display: icon_and_text
+    icon: lucide の `menu`
+    confirm: none
   - name: 帯のタイトル
     id: bundle-bar-title
     kind: label
     position: 狭い幅の帯
     description: 開いている文書のタイトル。1 行に収め、収まらない分は `…` で省く
-    io: 表示
+    io: output
     type: 文字列
     visible_when: 狭い幅の帯と同じ
     source: 開いている文書のタイトル
     status: planned
+    overflow:
+      type: truncate
   - name: 開いている文書
     id: bundle-document
-    kind: container
+    kind: pane
     position: 画面の右（狭い幅では帯の下）
     description: '`main` の中の描く先の要素。URL の `#/{文書のパス}`（見出しを指すときは `#/{文書のパス}#{見出しの ID}`）が指す文書を `mount` で描く。`#/` で始まらない URL と 1 枚に無い文書を指す URL は、`build.entry` の文書を描き URL をその文書に合わせる（履歴に追加しない）。描いた文書のうち、まとめた文書への文書間のリンク・関連文書のリンクと、見出しのアンカー・目次のリンク・右側の目次のリンクは、この記載方法の `href` に修正する。含まれない文書へのリンクは記載したままの `href` で残す。右側の目次は描く先の要素の中に配置し、幅 60rem 未満では `--mdmark-sticky-top` に狭い幅の帯の高さを指定して、右側の目次の帯を狭い幅の帯の下に留める'
     visible_when: 常時
@@ -53,9 +68,16 @@ elements:
     action: 文書の一覧・文書間のリンクで文書を移ると、見出しを指していればその見出しへ、指していなければ文書の頭へ移り、フォーカスを文書の h1 へ移す（開いた直後は移さない）。ページのタイトルを文書のタイトルにする。開いている文書の中の見出しへ移るリンク（見出しのアンカー・目次）は、履歴に追加せず今の項目を置き換える（戻るは文書の単位で戻る）。戻る・進む・再読み込みで、離れたときの表示の状態を保存した履歴の項目へ戻ると、文書を描いた後に本文の開閉と `group=` の無いタブで選んだタブを戻してから、離れたときのスクロール位置へ移る（戻る・進むではフォーカスを文書を移ったときと同じく h1 へ、位置を動かさずに移す。再読み込みは開いた直後に該当するため移さない）。保存した状態が無い項目では、文書を移ったときと同じく見出しか文書の頭へ移る
     action_ref: SCR-472-4#
     refs:
-      - IF-472-38#
+      - to: IF-472-38
+        type: references
+        when: インターフェース定義『複数の文書を1枚のHTMLにまとめる』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
     reason: '`#/` で始まる `#` だけを文書の指定として扱い、文書のパスと GitHub と同じ見出しの ID をそのまま読み込めるようにする'
     status: planned
+    retained_state:
+      - what: 開いている文書と見出し
+        store: router
+        restore_on: 再読み込みと履歴の戻る・進む
+        precedence: URL の `#/{文書のパス}` が指す文書を描き、指していなければ `build.entry` の文書を描く
   - name: 文書の一覧のパネル
     id: bundle-panel
     kind: dialog
@@ -66,6 +88,12 @@ elements:
     action: 文書を選ぶ・背景を押す・Esc・閉じるボタンで閉じ、フォーカスを開くボタンへ戻す。幅が 60rem 以上になったら閉じる。開閉は履歴に追加しない
     reason: 確認ログの決定（狭い幅は帯のボタンで一覧のパネルを重ねて開く、`<dialog>` のため Firefox の下限を 98 に上げる）
     status: planned
+    close:
+      outside_click: true
+      escape: close
+    initial_focus: 開いている文書の行
+    return_focus: 文書の一覧を開くボタン
+    modal: true
   - name: パネルを閉じるボタン
     id: bundle-panel-close
     kind: button
@@ -74,6 +102,11 @@ elements:
     visible_when: パネルを開いているとき
     action: パネルを閉じる
     status: planned
+    label_display: icon_only
+    icon: lucide の `x`
+    accessible_name: 文書の一覧を閉じる
+    tooltip: 文書の一覧を閉じる
+    confirm: none
   - name: パネルの文書の一覧
     id: bundle-panel-list
     kind: nav

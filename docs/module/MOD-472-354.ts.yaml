@@ -72,7 +72,7 @@ functions:
     callees:
       - '#functions[displayWidth]'
     refs:
-      - SCR-472-5#elements[表].constraints
+      - SCR-472-5#elements[表].description
     status: planned
   - name: fitColumns
     title: 列の幅を決める
