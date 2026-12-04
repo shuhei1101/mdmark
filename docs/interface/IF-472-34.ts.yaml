@@ -3473,7 +3473,7 @@ constraints:
       `sort` の機能を持たない表には `data-no-sort` を付けない。
       `sort` の機能を持つ表は、`columns.{列名}.sort_order` を記載した列（`data-no-sort` の列を除く）の位置をキー、前後の空白を除いた値と番号の組を値にした JSON のオブジェクトを `data-sort-order` に写す（`{"1": {"未着手": 1, "完了": 4}}`）。写す列が無い表には `data-sort-order` を付けない。
       `columns.{列名}.sort_order` がオブジェクトでないか、整数でない番号を 1 つでも持つときは、その列を `data-sort-order` に写さず、表の前に `columns.{列名}.sort_order` と修正方法（値をキー、整数の番号を値にしたオブジェクトにする）を記載した記載の警告を配置する。
-      ビューのマーカーの範囲の表も同じ規則で写す（`columns.{列名}.sort` はビューのマーカーの引数から読み取る。制約「ビューのマーカー」）。
+      ビューのマーカーの範囲の表も同じ規則で写す（`columns.{列名}.sort` はビューのマーカーの引数から読み取る。`columns.{列名}.sort_order` はビューのマーカーでは読み取らず、`data-sort-order` を付けない。制約「ビューのマーカー」）。
       `collapse` は表を `<details class="mdmark-table-details">` と `<summary>{collapse.title、省くと 表を開く}</summary>` に入れ、`collapse.open` が `true` なら `details` に `open` を付ける。
       `features` で追加できる機能に `count`・`columns`・`total`・`copy`・`rowlink`・`reorder` があり、どの種類の既定にも入らない。
       `columns.{列名}.hidden` の `true` は、先頭を除く列の位置を `data-hide="{位置} …"` に写す。
