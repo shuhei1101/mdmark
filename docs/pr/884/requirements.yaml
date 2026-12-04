@@ -46,3 +46,6 @@ scope_out:
   - item: 変更履歴（`docs/guide/変更履歴.mark.md`）への記載
     reason: release を master へ入れるときに release の作業で記載する
     plan: none
+  - item: 結合テスト `test_normal_when_bg_overridden`（`tests/integration/lib/mount.browser.test.ts`）の fail
+    reason: '`--mdmark-color-bg-opaque` が `#ffffff` に固定され、背景の CSS 変数の上書きに追従しない develop の既存の不具合で、develop でも同じく fail する。今回の要望（値ごとの並べ替えの順）に含まれない'
+    plan: '#873'
