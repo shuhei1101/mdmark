@@ -136,7 +136,7 @@ fields:
   - key: state.pinned
     title: ピン止めの列
     type: array
-    description: ピン止めしている列の `columns[].key` の並び
+    description: ピン止めしている列の `columns[].key` の並び。記載したときは、この並びだけでピン止めの列を決め、`columns[].pinned` を参照しない（空の配列はどの列もピン止めしない）
     example: '["title"]'
   - key: state.hidden
     title: 隠した列

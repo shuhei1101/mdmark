@@ -83,6 +83,21 @@ fields:
     type: bool
     description: '`true` のとき、ボードの背景（カード・ボタンの外）をポインターでドラッグすると、ボードを横にスクロールする。ドラッグしたときは項目の押下のイベントを送信しない。省くと `false`'
     example: 'true'
+  - key: sortOrder
+    title: 値ごとの並べ替えの順
+    type: object
+    description: 列名をキー、その列の値ごとの並べ替えの順の組を値にした組。表形式のビューの並べ替えに使用し、並べ方・照合は表のカスタム要素の `columns[].sortOrder` と同じ。ボード表示の列と項目の並びには使用しない。オブジェクトでない値と、整数でない番号を 1 つでも持つ組は受け付けず、要素の場所に誤りの通知を出す。`columns[]` に無い列名は無視する。省くと値の文字で比べる
+    example: '{"状態": {"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}}'
+  - key: sortOrder.{列名}
+    title: 列の値ごとの並べ替えの順
+    type: object
+    description: その列の値をキー、並べ替えの順の番号を値にした組
+    example: '{"未着手": 1, "完了": 4}'
+  - key: sortOrder.{列名}.{値}
+    title: 値の並べ替えの順の番号
+    type: int
+    description: その値の並べ替えの順の番号。小さいほど昇順で先に並ぶ。重なっても飛んでもよい
+    example: '1'
 lifecycle:
   - key: （全体）
     growth: ビューのカスタム要素 1 つに 1 件
@@ -109,6 +124,7 @@ usage:
       - filterDrawer
       - stackMaxWidth
       - dragScroll
+      - sortOrder
 refs:
   - DATA-793-1#
 notes:
