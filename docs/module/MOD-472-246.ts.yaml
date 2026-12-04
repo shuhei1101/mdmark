@@ -2,7 +2,7 @@ id: MOD-472-246
 visibility: internal
 title: ライブラリ本体 / 書き出したHTMLの起動 / route.ts
 test_files:
-  - tests/unit/src/viewer/route.test.ts
+  - tests/unit/src/viewer/route.browser.test.ts
 constants:
   - name: DOC_HASH_PREFIX
     title: '文書を指す # の頭'

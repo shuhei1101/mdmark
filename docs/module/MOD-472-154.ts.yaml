@@ -25,6 +25,9 @@ data_models:
       - name: filter
         type: Record<string, FilterKind> | undefined
         description: 表形式で絞り込みを付ける列と種類（`FilterKind` は `src/table/table.logic.ts`）
+      - name: sortOrder
+        type: Record<string, Record<string, number>> | undefined
+        description: 表形式で値ごとの並べ替えの順を指定する列と、値をキー・整数の番号を値にした対応。ボードの列と項目の並びには使用しない
       - name: icons
         type: Record<string, ViewIconName> | undefined
         description: ボードの列の見出しの値からアイコンの名前を参照する対応。`DEFAULT_VALUE_ICONS` に重ねる
@@ -126,20 +129,20 @@ functions:
     process: |-
       1. `el` が `HTMLElement` でなければ投げる（`el`）
       2. `columns` が 1 つ以上の空でない文字列の配列で重なりが無いか（`opts.columns`）、`items` が配列で要素がオブジェクトか（`opts.items`）を確認する
-      3. `group`・`filter` のキーが `columns` にあるか、`filter` の値が `FILTER_KINDS` か、`default` が `board`・`table` で、`group` が無いのに `board` でないか、`icons` の値が `VIEW_ICON_NAMES` かを確認する
+      3. `group`・`filter` のキーが `columns` にあるか、`filter` の値が `FILTER_KINDS` か、`default` が `board`・`table` で、`group` が無いのに `board` でないか、`icons` の値が `VIEW_ICON_NAMES` か、`sortOrder` のキーが `columns` にあり値が `isSortOrder`（`src/table/table.logic.ts`）を満たすか（`opts.sortOrder`）を確認する
     unit_tests:
       - name: test_check_view_options
         case: 正常
         summary: 合う引数では投げない
-        condition: '`columns`・`items`・`group`・`default: "table"`・`filter`・`icons` を持つ'
+        condition: '`columns`・`items`・`group`・`default: "table"`・`filter`・`icons`・`sortOrder` を持つ'
         mock: なし
         expected: 投げない
       - name: test_check_view_options_when_invalid
         case: 異常
         summary: 合わない引数ごとに名前を含めて投げる
-        condition: '`columns: []`・列名の重なり・`items` の要素が配列・無い `group`・無い `filter` の列・`filter` の種類 `range`・`group` が無いのに `default: "board"`・`icons` の `rocket` をそれぞれ指定する'
+        condition: '`columns: []`・列名の重なり・`items` の要素が配列・無い `group`・無い `filter` の列・`filter` の種類 `range`・`group` が無いのに `default: "board"`・`icons` の `rocket`・`sortOrder` の番号に文字列・`sortOrder` の値に配列・`columns` に無い `sortOrder` の列をそれぞれ指定する'
         mock: なし
-        expected: それぞれ `TypeError` を投げ、メッセージに `opts.columns`・`opts.items`・`opts.group`・`opts.filter`・`opts.default`・`opts.icons` のうちの該当する名前を含む
+        expected: それぞれ `TypeError` を投げ、メッセージに `opts.columns`・`opts.items`・`opts.group`・`opts.filter`・`opts.default`・`opts.icons`・`opts.sortOrder` のうちの該当する名前を含む
     refs:
       - IF-472-30#exceptions[TypeError]
   - name: checkViewElementOptions

@@ -32,7 +32,7 @@ functions:
         summary: 開閉のボタンで子孫を畳み、Shift で入れ子もまとめて開閉する
         condition: 階層の表で `aliases[]` のボタンを押し、次に Shift を押しながら押す
         mock: なし
-        expected: 1 回目で子孫 4 行が `hidden`、2 回目で全ての行が出て入れ子のボタンも `aria-expanded="true"`
+        expected: 1 回目で子孫 4 行が `hidden` で、押したボタンの `aria-label` と `title` が `aliases[] を開く`、2 回目で全ての行が出て入れ子のボタンも `aria-expanded="true"`
       - name: test_attach_table_tree_when_selected
         case: 正常
         summary: 行を選ぶと同じ親の範囲の縦線を濃くし、見本の同じパスの行に色を付ける

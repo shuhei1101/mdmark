@@ -146,7 +146,7 @@ functions:
       1. `features.views` がオンで `root` に `div.mdmark-view` があれば `loadPartModule("view")` を待ち、`isCurrent()` で削除していなければ、`div.mdmark-view` ごとに `attachView` を呼んで削除する関数を記録する
       2. `features.comments` がオンで `commentStore` と `docId` があれば `loadPartModule("comments")` を待ち、`isCurrent()` で削除していなければ `attachComments({ root, store: commentStore, docId, reveal: openEnclosing, margin: true })` を待って `CommentsController` を記録する（待つ間に削除したら、得た `detach` をすぐ呼ぶ）。この待ちの Promise（読み込めない・削除したときは `undefined` で解決する）も記録する。`features.comments` がオンで `commentStore` を指定していなければ、モジュールを読み込まず、コメントの機能に読み込みと保存の関数が要ることを `console.error` に出す（`mount` ごとに 1 回。`mount` が指定する `warned` で記録する）
       3. `features.map` がオンで `root` に `div.mdmark-map` があれば `loadPartModule("map")` を待ち、`isCurrent()` で削除していなければ `attachMap(root, config)` を呼んで削除する関数を記録する
-      4. 読み込めないときは付けずに、部品の名前（`view`・`comments`・`map`）・URL・元のエラーを `console.error` に 1 回出す（ページの中で部品ごとに 1 回）。ビューのマーカーの場所は `render` の表のまま残す
+      4. 読み込めないときは付けずに、部品の名前（`view`・`comments`・`map`）・URL・元のエラーを `console.error` に 1 回出す（ページの中で部品ごとに 1 回）。ビューのマーカーの場所は `render` の表のまま残す。`map` を読み込めないときは、`isCurrent()` で削除していなければ、`root` の中の `div.mdmark-map` ごとに、中のコードブロック（`div.mdmark-code`。`code` の機能がオフなら `pre`）の前に `renderNotice({ name: "map", figure: true, source: "part" })` の通知ブロックを配置し、コードブロックはそのまま残す
       5. `reloadComments` は、コメントの待ちの Promise を記録していなければ解決した Promise を返却する。記録していれば待ち、`CommentsController` を得て削除していなければその `reload()` を返却し、それ以外は解決する。`focusComment(id)` は、`CommentsController` を記録していて削除していなければその `focus(id)` を呼ぶ
       6. `detach` は、削除したマーカーを起動し、記録した削除する関数を逆の順に呼ぶ。続けて `root` の中の要素ごとに、`mountedViews`・`mountedComments` に残っている戻り値の `destroy` を呼ぶ（拡張の `draw` から呼んだ `mountView`・`mountComments` を、`mount` の `update`・`destroy` で片付ける）
     unit_tests:
@@ -180,6 +180,12 @@ functions:
         condition: '`div.mdmark-view` 2 つ'
         mock: '`importModule` は reject する。`console.error` を記録する'
         expected: '`root` の中は変わらない。`console.error` が `view` と URL で 1 回だけ呼ばれる'
+      - name: test_attach_parts_when_map_module_unavailable
+        case: 異常
+        summary: map を読み込めないと、map の範囲ごとにコードブロックの前へ通知ブロックを配置する
+        condition: '`div.mdmark-code` を持つ `div.mdmark-map` 2 つ（`data-map-plain` を持つものと持たないもの）、`map: true`'
+        mock: '`importModule` は reject する。`console.error` を記録する'
+        expected: 2 つの `div.mdmark-map` の中で、`div.mdmark-code` の直前にタイトル `この図を表示できません` の通知ブロックがあり、`div.mdmark-code` が残っている。`console.error` が `map` と URL で 1 回だけ呼ばれる
       - name: test_attach_parts_when_parts_mounted_inside
         case: 正常
         summary: 削除する関数で root の中に mountView・mountComments で付けた部品も片付ける
@@ -207,6 +213,7 @@ functions:
     refs:
       - IF-472-35#exceptions[なし（ビュー・コメントの部品のモジュールを読み込めない）]
       - IF-472-35#constraints[コメントの再読み込み]
+      - IF-472-35#exceptions[なし（map の部品を読み込めない）]
 lead: 'ビューとコメントの公開関数と、描いた文書に部品を付ける処理を受け持ち、ビューやコメントの呼び出し方を変えるときに参照する。'
 tags:
   - name: topic:ビュー

@@ -2,7 +2,7 @@ id: MOD-472-161
 visibility: internal
 title: ライブラリ本体 / ビューとコメント / anchor.ts
 test_files:
-  - tests/unit/src/comments/anchor.test.ts
+  - tests/unit/src/comments/anchor.browser.test.ts
 constants:
   - name: CONTEXT_CHARS
     title: 前後の文字の数
