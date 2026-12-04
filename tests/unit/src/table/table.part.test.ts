@@ -1968,6 +1968,7 @@ test("test_render_table_when_sort_order", async () => {
     )?.[1];
   const namesOf = (html: string) =>
     rowsOf(html)
+      .filter((row) => !row.includes("mdmark-table-empty"))
       .map((row) => row.match(/<td\b[^>]*>([\s\S]*?)<\/td>/)?.[1])
       .filter((cell) => cell !== undefined)
       .map((cell) => plainText(cell).trim());
