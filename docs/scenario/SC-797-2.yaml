@@ -804,6 +804,35 @@ scenarios:
       - 押した後、選んだ箇所のボタンが消え、ダブルクリックしてもイベントは 1 回だけ届く
       - 2 つ目の要素で文字を選ぶと、今と同じくコメントのボタンだけが出る
     test: test_normal_when_selection_action_pressed
+  - name: 異常シナリオ（選んだ箇所のボタンの指定の誤り）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（選んだ箇所に利用側のボタンを並べる）と同じ HTML。1 つ目の要素の `selectionActions` に配列でない値を、2 つ目の要素の `selectionActions` に `id` を持たない 1 件と正しい 1 件を指定する
+        notes: '正しい 1 件は `{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}`'
+      - name: コメントのデータ
+        description: 最初は空の配列
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        A->>C: 誤った selectionActions を指定する
+        C-->>U: 要素の場所に誤りの通知
+        U->>C: 「導入の手順」を選ぶ
+        C-->>U: コメントのボタンと、正しい指定のボタンだけ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 つの要素の場所に、`selectionActions` を記載した誤りの通知が出る
+      - 1 つ目の要素で文字を選ぶと、コメントのボタンだけが出て、今と同じくコメントを付けられる
+      - 2 つ目の要素で文字を選ぶと、コメントのボタンの直後に `AI に質問` のボタンだけが並び、`id` を持たない指定のボタンは並ばない
+    test: test_error_when_selection_actions_invalid
 tags:
   - name: topic:部品
     main: true

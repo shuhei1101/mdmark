@@ -288,9 +288,12 @@ scenarios:
   - name: 正常シナリオ（結合テストの部分実行に VS Code 拡張機能の結合テストを含める）
     setup:
       - name: 作業 PR のブランチ
-        description: '`src/` を変え、VS Code 拡張機能の結合テストに影響する変更を push したブランチ'
+        description: '`src/` を変え、VS Code 拡張機能の結合テストに影響する変更を push したテスト用のブランチ。テストの終わりに削除する'
       - name: Mock
-        description: 差し替える依存は無い（GitHub Actions のテストの全件実行の workflow を実際に起動する）
+        description: 差し替える依存は無い（`gh workflow run` で GitHub Actions のテストの全件実行の workflow を実際に起動し、`gh run view` で job の step の結果を取得する）
+      - name: gh の認証
+        description: リポジトリの workflow を起動できるトークンで `gh` を認証した手元
+        notes: 'トークンは `actions: write` と `contents: write` の権限を持つ'
     flow: |-
       <!-- map -->
 
