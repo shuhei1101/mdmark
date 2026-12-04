@@ -42,6 +42,15 @@
 | `tests/unit/src/mdmark-style/marker-guide.test.ts` | 全実行 | 変更 | ✅ |  |
 | 単体テスト（フロント）の全件 | 全実行 | 実行のみ | ✅ | 350 ファイル・3,226 テスト pass（ランナーの実行 47349682696・commit `6bcf1609`）<br>`テスト結果/20261204230526_6bcf1609_単体テスト.log` |
 
+### 結合
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `tests/integration/ClaudeCodeプラグイン/mdmark-style/render-reply.test.tsx` | `test_normal_when_code_decorated` / `test_normal_when_fold_pressed` | 変更 | ✅ | マーカーを JSON の記載にした |
+| `tests/integration/ClaudeCodeプラグイン/mdmark-style/render-reply.test.tsx` | `test_normal_when_section_closed` / `test_normal_when_legacy_marker` | 新規 | ✅ |  |
+| `tests/integration/ClaudeCodeプラグイン/mdmark-style/inject-marker-guide.test.ts` | `test_normal` | 変更 | ✅ | 説明の上限を 700 文字にし、JSON の記載のマーカーを確かめる |
+| 上の 2 ファイル | 全実行 | 実行のみ | ✅ | 19 テスト pass（手元の `npm run build` の後の `npm run test:mdmark-style`・commit `b0ecc640`。ランナーでは回せない）<br>`テスト結果/20261205000215_b0ecc640_結合テスト.log` |
+
 結合テストの実行範囲は [ライブラリ本体](./ライブラリ本体.mark.md) の `### 結合テストの実行範囲` にまとめた。
 
 ドキュメント修正の工程は、`docs/guide/` のガイドと用語集だけを変え、規約『V字モデル』の対応表で関係する単体・結合テストが無いため、テストを回していない。
