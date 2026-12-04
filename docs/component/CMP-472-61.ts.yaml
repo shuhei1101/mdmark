@@ -1664,6 +1664,36 @@ states:
         value: '[{"column":1,"kind":"select","options":["未着手","停止中","進行中","完了"]}]'
       - name: openFilter
         value: '1'
+  - name: SortOrderDescending
+    description: 状態の列を値ごとの並べ替えの順の降順に並べた。番号の大きい `完了` から並び、番号の無い `保留` は末尾
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["名前","状態","更新日"]'
+      - name: rows
+        value: '[["R1","完了","2026-11-01"],["R2","保留","2026-11-02"],["R3","未着手","2026-11-03"],["R4","進行中","2026-11-04"],["R5","停止中","2026-11-05"],["R6","未着手","2026-11-06"]]'
+      - name: sortOrder
+        value: '{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}'
+      - name: sort
+        value: '{"column":1,"direction":"descending"}'
+  - name: SortOrderAscending
+    description: 状態の列を値ごとの並べ替えの順の昇順に並べた。番号の小さい `未着手` から並び、番号の無い `保留` は昇順でも末尾
+    args:
+      - name: kind
+        value: data
+      - name: features
+        value: '["sort","pin","filter"]'
+      - name: columns
+        value: '["名前","状態","更新日"]'
+      - name: rows
+        value: '[["R1","完了","2026-11-01"],["R2","保留","2026-11-02"],["R3","未着手","2026-11-03"],["R4","進行中","2026-11-04"],["R5","停止中","2026-11-05"],["R6","未着手","2026-11-06"]]'
+      - name: sortOrder
+        value: '{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}'
+      - name: sort
+        value: '{"column":1,"direction":"ascending"}'
 lead: Markdown の表を囲み、多段の見出し・行見出し・縦に結合したセルを描き、種類と `+機能`・`-機能` で決定した並べ替え・ピン止め・絞り込みのボタンと、絞り込みのドロワーを付ける。見出し行は面の色で分け、どの種類の表も、表がスクロールする場所（ページか、表を囲む縦にスクロールする区画）に残っている間はスクロールしてもその上端に留め、集計の行をその下端に留める。列ごとに中身の量から折り返すかと列の幅を決め、全ての列の最小の幅が収まらない表は表の中で横にスクロールさせる。
 args:
   - name: kind
@@ -2073,6 +2103,11 @@ args:
     default: '`[]`（セルに `data-values` を付けない）'
     enabled_when: '`arrayColumns` を指定したとき'
     description: 本文の行ごとの、`arrayColumns` の列の値の配列（列の位置をキーにした文字列の配列の組の、行の順の配列）。そのセルの `td` に JSON の文字列にした `data-values` を付ける。`<mdmark-table>` が `rows[].values` から指定し、`render` でセルの中身を差し替えても `td` に残るため、チップが無いセルでも絞り込みの候補と照合が同じ値で動く
+  - name: sortOrder
+    type: オブジェクト
+    default: '{}'
+    enabled_when: '`features` に `sort` を含むとき'
+    description: 値ごとの並べ替えの順を持つ列（`data-sort-order`）。列の位置をキー、値と整数の番号の組を値にする。`render` が `columns.{列名}.sort_order` から、`<mdmark-table>` が `columns[].sortOrder` から決めて写す（`noSort` の列は持たない）。`mount` はこの列を、昇順は番号の小さい順、降順は番号の大きい順に並べ、番号の無い値を向きによらず後ろに並べる（インターフェース定義『文書を描く』の制約「値ごとの並べ替えの順」）。見出しの外観と絞り込みの候補の並びは変えない
 events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
@@ -2361,6 +2396,7 @@ notes:
     | 編集できない行（`lockedRows`） | 編集・editable・readonly | 編集できる列（`editable`） | 既存を広げる。`editable` の列の中で行ごとに除く指定で、編集できるセルという同じ知識 |
     | 配列の値の絞り込みの方法（`filters[].match`） | 絞り込み・match・filter | 絞り込み（`filters`・`filterValues`） | 既存を広げる。`select` の絞り込みの値の合わせ方で、同じ知識 |
     | 狭い幅で隠す列（`narrowHide`・`narrowHidden`） | 隠す・hide・hidden・幅・narrow | 既定で隠す列（`hide`）・今隠している列（`hiddenColumns`） | 別に新規作成する。`hide`・`hiddenColumns` は読者がテーブル設定で切り替え、表の状態に入る列の表示で、幅で決まり表の状態に入らない狭い幅の隠し方とは意味が違う |
+    | 値ごとの並べ替えの順（`sortOrder`・`data-sort-order`） | 並べ替え・順・order・sort | 並べた列と向き（`sort`）・候補の並び（`filters[].options`） | 別に新規作成する。`sort` は今並べている列と向きで、`filters[].options` は絞り込みの候補の並び。列の値どうしの比べ方を決める知識は別 |
     | 並べ替えない列（`<mdmark-table>` の `columns[].sortable`） | 並べ替え・sort・sortable | 並べ替えを付けない列（`noSort`） | 既存を使用する。同じ役割で、`render` が `noSort` に加える |
     | 上揃えの列（`valignTop`・`td.mdmark-cell-top`） | 縦・上揃え・vertical-align・top | 縦に結合したセルの上揃え（`is-merged`） | 別に新規作成する。`is-merged` は結合したセルの中身の配置で、列ごとに利用側が選ぶ縦の位置とは意味が違う。同じ見た目の CSS は 2 か所目 |
     | 候補の並び（`filters[].options`） | 並び・順・options・候補 | 絞り込み（`filters`）・列の順（`order`） | 既存を広げる。`select` の絞り込みの候補の作り方で、`filters` と同じ知識。`order` は列の並びで意味が違う |
