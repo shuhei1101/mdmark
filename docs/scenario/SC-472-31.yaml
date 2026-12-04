@@ -47,12 +47,15 @@ scenarios:
         PV-->>EX: リンクの押下
         EX->>ED: other.md を開く
         ED-->>W: other.md のエディタを表示
+        EX->>PV: other.md の全文と設定を送信する
+        PV-->>W: other.md を描いた文書を表示
       ```
 
       <!-- /map -->
     expected:
-      - '`other.md` が VS Code のエディタで開く'
+      - '`other.md` が VS Code のエディタで開き、アクティブなエディタになる'
       - ブラウザで開く代役は呼ばれない
+      - プレビューのパネルが 1 つのまま `other.md` の見出しを描き、タブのタイトルが `other.md` の名前になる
     test: test_normal_when_markdown_link
   - name: 正常シナリオ（ページの中へのリンク）
     setup:
@@ -222,19 +225,20 @@ scenarios:
         participant EX as 拡張機能
         participant ED as エディタ（VS Code）
         participant BR as 既定のブラウザ
-        W->>PV: other.md を指すノードを押す
-        PV-->>EX: リンクの押下
-        EX->>ED: other.md を開く
         W->>PV: https://aka.ms/mdmark を指すノードを押す
         PV-->>EX: リンクの押下
         EX->>BR: URL を開く
+        W->>PV: other.md を指すノードを押す
+        PV-->>EX: リンクの押下
+        EX->>ED: other.md を開く
+        EX->>PV: other.md の全文と設定を送信する
       ```
 
       <!-- /map -->
     expected:
-      - '`other.md` を指すノードで、`other.md` が VS Code のエディタで開く'
+      - '`other.md` を指すノードで、`other.md` が VS Code のエディタで開き、プレビューが `other.md` を描く'
       - '`https://aka.ms/mdmark` を指すノードで、ブラウザで開く代役に `https://aka.ms/mdmark` が渡る'
-      - ノードを押しても、プレビューの文書は変わらない
+      - '`https://aka.ms/mdmark` を指すノードを押しても、プレビューの文書は変わらない'
     test: test_normal_when_map_node_link
   - name: 正常シナリオ（モーダルで再生する相対パスの動画）
     setup:

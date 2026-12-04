@@ -30,9 +30,10 @@ use_cases:
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-31.yaml
-    impact: run_only
-    detail: プレビューのリンクと画像を開く操作が 1 つのプレビューで変わらず動くことを確認する
-    depends_on: []
+    impact: changed
+    detail: プレビューから Markdown へのリンク（本文のリンク・図のノード）を押すと、開いた Markdown がアクティブなエディタになり、プレビューもその文書を描き直す
+    depends_on:
+      - docs/scenario/SC-472-77.yaml
   - kind: single
     scenario: docs/scenario/SC-472-32.yaml
     impact: run_only

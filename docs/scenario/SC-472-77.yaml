@@ -294,7 +294,7 @@ scenarios:
   - name: 正常シナリオ（エディタを切り替える）
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した注意書きを持つ長い `b.md` のフォルダ。`docs/` の `mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列に `a.md` のプレビューを開いた状態'
+        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した、見出しで区切った 10 のセクションと注意書きを持つ長い `b.md` のフォルダ。`docs/` の `mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列に `a.md` のプレビューを開いた状態'
         notes: '`b.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
       - name: Mock
         description: 正常シナリオと同じ
