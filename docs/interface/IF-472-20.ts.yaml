@@ -89,14 +89,14 @@ idempotent: true
 side_effects: Webview の HTML をもう一度入れる。`mdmark.version` が `latest` のときはタグ一覧を 1 回取り、`mdmark.lastVersion` を書き換える
 callers:
   - SC-472-77#scenarios[正常シナリオ（リロードする）]
-exclusivity: 対象はフォーカスのある mdmark のプレビューか、アクティブなエディタの Markdown のプレビュー。リロードしている間にもう一度呼ばれたら、後の呼び出しで HTML をもう一度入れる
+exclusivity: 対象はフォーカスのある mdmark のプレビュー（差分のパネルを含む）か、無ければ差分でないパネル。リロードしている間にもう一度呼ばれたら、後の呼び出しで HTML をもう一度入れる
 request:
   - name: uri
     type: vscode.Uri
     required: false
-    default: なし（フォーカスのあるプレビューか、アクティブなエディタの Markdown）
+    default: なし（フォーカスのあるプレビューか、差分でないパネルが描いている Markdown）
     location: argument
-    description: リロードするプレビューの Markdown
+    description: リロードするプレビューの Markdown。差分でないパネルがその Markdown を描いていないときは、そのパネルにその Markdown を描いてリロードする
 response:
   - name: '-'
     type: Promise<void>
@@ -105,11 +105,11 @@ exceptions:
   - name: なし（正常終了）
     condition: もう一度決めたバージョンと設定で描く。描けないときはプレビューを開く.ts の描けない理由と同じものを出す
   - name: なし（プレビューが無い）
-    condition: 対象の Markdown のプレビューが開いていない
+    condition: mdmark のパネルが 1 つも開いていない
     notes: 何もしない。コマンドは mdmark のプレビューが 1 つ以上開いているときだけコマンドパレットに出す
 constraints:
   - item: 再読み込みするもの
-    constraint: 設定ファイル、`aliases` の行が指す YAML（プレビューを開く.ts の制約「エイリアス」）、読み込むバージョン（プレビューを開く.ts の制約「バージョンの決め方」）、Webview の HTML（配布物を再読み込みする）。`ready` を受けたらその時点の全文と設定で `render` を送信する。差分のパネルは、その時点の変更前の文書の全文を `previous` に入れ、タブのタイトルは `差分プレビュー {ファイル名}` のままにする
+    constraint: 設定ファイル、`aliases` の行が指す YAML（プレビューを開く.ts の制約「エイリアス」）、読み込むバージョン（プレビューを開く.ts の制約「バージョンの決め方」）、Webview の HTML（配布物を再読み込みする）。`ready` を受けたら、今の倍率の `zoom`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）を送信してから、その時点の全文と設定で `render` を送信する。差分のパネルは、その時点の変更前の文書の全文を `previous` に入れ、タブのタイトルは `差分プレビュー {ファイル名}` のままにする
 tags:
   - name: topic:プレビュー
     main: true

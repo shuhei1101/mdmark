@@ -32,7 +32,7 @@ constraints:
     constraint: '`globalState` の `mdmark.previewZoom` に記載し、パネルを開いたとき・HTML をもう一度入れたとき（リロード・背面から戻る）・描く Markdown を替えたときも、その倍率で描く。VS Code を再起動しても保つ。記載した値が段階に無いときは `1` として扱う'
   - item: ショートカット
     constraint: "`package.json` の `contributes.keybindings` に、拡大は `ctrl+=`・`ctrl+shift+=`・`ctrl+numpad_add`、縮小は `ctrl+-`・`ctrl+shift+-`・`ctrl+numpad_subtract`、倍率を戻すは `ctrl+0`・`ctrl+numpad0` を記載し、macOS の `mac` は `ctrl` を `cmd` にする。`when` は `activeWebviewPanelId == 'mdmark.preview'`"
-    notes: VS Code の画面の拡大・縮小（`workbench.action.zoomIn` など）と同じキー。Webview にフォーカスがある間は Webview のキー入力がワークベンチのキーバインドへ渡り、`when` を持つ拡張機能のキーバインドが既定のキーバインドより優先される
+    notes: 拡大・縮小と `ctrl+numpad0` は VS Code の画面の拡大・縮小（`workbench.action.zoomIn`・`workbench.action.zoomOut`・`workbench.action.zoomReset`）と同じキー。`ctrl+0`（macOS は `cmd+0`）は、プレビューにフォーカスがある間だけ既定の `workbench.action.focusSideBar` を上書きする。Webview にフォーカスがある間は Webview のキー入力がワークベンチのキーバインドへ渡り、`when` を持つ拡張機能のキーバインドが既定のキーバインドより優先される
   - item: コマンドの表示
     constraint: 'コマンドパレットの表示は「mdmark: プレビューを拡大」「mdmark: プレビューを縮小」「mdmark: プレビューの倍率を戻す」。`contributes.menus` の `commandPalette` の `when` は `mdmark.previewOpen`。拡張機能は mdmark のパネル（差分のパネルを含む）を開いたら `setContext` で `mdmark.previewOpen` を `true` にし、全てのパネルを閉じたら `false` にする'
   - item: 倍率の適用
@@ -190,9 +190,43 @@ flows:
       - '`mdmark.previewZoom` が空のまま'
       - コンテキストキー `mdmark.previewOpen` が `false`
     test: test_error_when_no_preview
+  - name: 正常系（保持した倍率で開く）
+    summary: '`mdmark.previewZoom` に記載した倍率で新規に開いたパネルを描き、段階に無い値は `1` で描く'
+    setup:
+      - name: プレビューを開いていないワークスペース
+        description: '`guide.md` をエディタで開き、mdmark のパネルは 1 つも無い。`mdmark.previewZoom` は `1.25`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: mdmark.openPreviewToSide
+        PV->>EX: ready
+        EX->>PV: zoom（1.25）
+        EX->>PV: render（guide.md の全文）
+        U->>EX: パネルを閉じ、mdmark.previewZoom を 1.3 にして mdmark.openPreviewToSide
+        PV->>EX: ready
+        EX->>PV: zoom（1）
+        EX->>PV: render（guide.md の全文）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mdmark.previewZoom` が `1.25` のとき、`ready` の後、`render` より前に `level` が `1.25` の `zoom` が送信され、描く先を包む要素の CSS の `zoom` が `1.25`'
+      - '`mdmark.previewZoom` が段階に無い `1.3` のとき、`render` より前に `level` が `1` の `zoom` が送信され、描く先を包む要素の CSS の `zoom` が `1`'
+    test: test_normal_when_reopened
+    refs:
+      - SC-900-1#scenarios[正常シナリオ（開き直しても倍率を保つ）]
 tags:
   - name: topic:プレビュー
     main: true
   - name: tool:vscode
   - name: topic:拡大
   - name: action:拡大
+  - name: action:縮小
+  - name: topic:コマンド

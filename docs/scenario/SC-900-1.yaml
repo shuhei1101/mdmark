@@ -9,7 +9,7 @@ stakeholders:
 trigger: 文書の作成者がプレビューを開いているときに、ショートカット・コマンドパレットのどれかで拡大・縮小・倍率を戻す
 preconditions:
   - Markdown のプレビューを開いている（VSCodeでプレビューを開く）
-success_guarantee: プレビューの描いた文書が選んだ倍率で描かれ、倍率を変える前に見えていた先頭のブロックが見えている先頭に残る。倍率は、プレビューで描く文書を切り替えても変わらない。
+success_guarantee: プレビューの描いた文書が選んだ倍率で描かれ、倍率を変える前に見えていた先頭のブロックが見えている先頭に残る。倍率は、プレビューで描く文書を切り替えても、プレビューを閉じて開き直しても、VS Code を再起動しても変わらず、差分のパネルを含む全てのプレビューで同じ。
 minimal_guarantee: 倍率の上限・下限を超えて変えない。VS Code の画面の倍率と、Markdown・設定ファイルは変えない。
 test_file: tests/e2e/単一ユースケース/プレビューを拡大・縮小する.spec.ts
 scenarios:
@@ -133,9 +133,38 @@ scenarios:
       - '`b.md` を描いたプレビューの倍率が、`a.md` で拡大した倍率のまま'
       - リロードした後も倍率が変わらない
     test: test_normal_when_document_switched
+  - name: 正常シナリオ（開き直しても倍率を保つ）
+    setup:
+      - name: 長い文書のプレビュー
+        description: 正常シナリオと同じ。プレビューを 1 回拡大した状態
+      - name: Mock
+        description: 正常シナリオと同じ。VS Code は同じユーザーデータのフォルダで再起動する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: プレビューを閉じて、もう一度開く
+        EX->>PV: 保持した倍率と全文を送信する
+        PV-->>W: 拡大した倍率の文書を表示
+        W->>ED: VS Code を終了して起動し、プレビューを開く
+        EX->>PV: 保持した倍率と全文を送信する
+        PV-->>W: 拡大した倍率の文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 開き直したプレビューの本文の文字の高さが、閉じる前の拡大した倍率のまま
+      - VS Code を再起動して開いたプレビューの本文の文字の高さも、拡大した倍率のまま
+    test: test_normal_when_reopened
 tags:
   - name: topic:プレビュー
     main: true
   - name: tool:vscode
   - name: topic:拡大
   - name: action:拡大
+  - name: action:縮小
