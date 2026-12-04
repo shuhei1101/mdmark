@@ -177,43 +177,59 @@ function attachMarkerRows(root) {
   rebuild();
 }
 
-/** #889: 表のセルの中の、折り返しを始める長さ以上の行内のコードの区切りの記号の後ろに <wbr> を入れる */
+/** #889: 表のセルの中の行内のコードを、行の中の位置が折り返しを始める長さから最大の長さまでの区切りの記号の後ろで折り返し、その範囲に区切りが無い行は最大の長さで折り返す */
 const WRAP_START_LENGTH = 16;
-const SEPARATOR_SPLIT = /([/._\-:?&=,])/;
-const SEPARATOR_ONLY = /^[/._\-:?&=,]$/;
-const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
+const WRAP_MAX_LENGTH = 32;
+const SEPARATORS = new Set(["/", ".", "_", "-", ":", "?", "&", "=", ","]);
+
+/** 折り返した後の行の並びを返却する（等幅の文字数で数える） */
+function wrapLines(text) {
+  const lines = [];
+  let rest = text;
+  while (rest.length > WRAP_MAX_LENGTH) {
+    let cut = WRAP_MAX_LENGTH;
+    for (let index = WRAP_MAX_LENGTH; index >= WRAP_START_LENGTH; index -= 1) {
+      if (SEPARATORS.has(rest[index - 1])) {
+        cut = index;
+        break;
+      }
+    }
+    lines.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  return [...lines, rest];
+}
+
 function wrapTableCode(root) {
   for (const code of root.querySelectorAll(".mdmark-content :is(td, th) code")) {
     const text = code.textContent ?? "";
-    if (text.length < WRAP_START_LENGTH) continue;
+    if (text.length <= WRAP_MAX_LENGTH) continue;
     code.classList.add("mock-code-wrap");
-    code.innerHTML = text
-      .split(SEPARATOR_SPLIT)
-      .map((part) => {
-        const escaped = part.replace(/[&<>]/g, (c) => ESCAPES[c]);
-        return SEPARATOR_ONLY.test(part) ? `${escaped}<wbr>` : escaped;
-      })
-      .join("");
+    code.replaceChildren(
+      ...wrapLines(text).flatMap((line, index) => (index === 0 ? [line] : [document.createElement("br"), line])),
+    );
   }
   fitColumns(root);
 }
 
-/** #889: 折り返した行内のコードを持つ列の見積もりの幅を、折り返した後のコードの幅に合わせ、表の幅を列の幅の合計にする */
+/** #889: 折り返した行内のコードを持つ列の幅を、折り返した後のコードの幅に合わせる。配布物の列の幅の見積もりは折り返す前の長さで幅を決めるため、列と表の幅を直接上書きする */
 function fitColumns(root) {
   for (const table of root.querySelectorAll(".mdmark-content table")) {
-    const heads = [...table.querySelectorAll("thead th")];
     if (!table.querySelector("code.mock-code-wrap")) continue;
-    heads.forEach((head, column) => {
+    const heads = [...table.querySelectorAll("thead th")];
+    const widths = heads.map((head, column) => {
       const codes = [...table.querySelectorAll(`tbody tr > :nth-child(${column + 1}) code.mock-code-wrap`)];
-      if (codes.length === 0) return;
-      const cell = codes[0].parentElement;
-      const style = getComputedStyle(cell);
+      if (codes.length === 0) return head.getBoundingClientRect().width;
+      const style = getComputedStyle(codes[0].parentElement);
       const padding = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight);
-      const width = Math.ceil(Math.max(...codes.map((code) => code.getBoundingClientRect().width)) + padding);
-      head.style.setProperty("--mdmark-auto-width", `${width}px`);
+      return Math.ceil(Math.max(...codes.map((code) => code.getBoundingClientRect().width)) + padding);
     });
-    const total = heads.reduce((sum, head) => sum + head.getBoundingClientRect().width, 0);
-    table.style.setProperty("--mdmark-auto-table-width", `${Math.ceil(total)}px`);
+    heads.forEach((head, column) => {
+      if (table.querySelector(`tbody tr > :nth-child(${column + 1}) code.mock-code-wrap`)) {
+        head.style.setProperty("width", `${widths[column]}px`, "important");
+      }
+    });
+    table.style.setProperty("width", `${Math.ceil(widths.reduce((sum, width) => sum + width, 0))}px`, "important");
   }
 }
 

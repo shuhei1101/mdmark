@@ -1,16 +1,15 @@
 /* #889 表のセルの中の長い行内のコードの折り返し（推奨の案 A。実装では src/index.css の mdmark の層に入る）。
-   .mock-code-wrap: 折り返しを始める長さ以上の行内のコードに document-scene.js が付け、区切りの記号の後ろに <wbr> を入れる */
+   .mock-code-wrap: 最大の長さを超える行内のコードに document-scene.js が付け、行の中の位置が折り返しを始める長さから最大の長さまでの区切りの記号の後ろ（無ければ最大の長さ）に <br> を入れる */
 @layer mdmark {
   .mdmark {
-    /* 最大の長さ: これを超える区切りの無い部分は、この長さで折り返す */
+    /* 最大の長さ: document-scene.js の WRAP_MAX_LENGTH と同じ値 */
     --mdmark-table-code-max: 32ch;
   }
 
   .mdmark :is(td, th) code.mock-code-wrap {
     display: inline-block;
     max-inline-size: var(--mdmark-table-code-max);
-    white-space: normal;
-    overflow-wrap: break-word;
+    white-space: pre;
     vertical-align: top;
   }
 }
