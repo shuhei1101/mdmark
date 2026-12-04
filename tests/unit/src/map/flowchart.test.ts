@@ -313,3 +313,102 @@ test("test_parse_flowchart_when_styles", async () => {
   expect(chart.styles.nodes.E).toEqual({ fill: "#ffe08a", stroke: "#b8860b" });
   expect(chart.styles.wires[1]).toEqual({ stroke: "#d33" });
 });
+
+// 見出しの行の後ろに ; で続けた文を読み取る（正常系）
+test("test_parse_flowchart_when_header_statements", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const one = parseFlowchart("flowchart LR; A-->B");
+  const two = parseFlowchart("graph TD; A-->B; B-->C");
+  // 検証
+  expect(one.direction).toBe("LR");
+  expect(one.nodes.map((node) => node.id)).toEqual(["A", "B"]);
+  expect(one.edges.map((edge) => edge.id)).toEqual(["A->B"]);
+  expect(one.problems).toEqual([]);
+  expect(two.direction).toBe("TB");
+  expect(two.nodes).toHaveLength(3);
+  expect(two.edges.map((edge) => edge.id)).toEqual(["A->B", "B->C"]);
+  expect(two.problems).toEqual([]);
+});
+
+// 2 行目からの行の中の ; で文を分け、外観の行も読み取る（正常系）
+test("test_parse_flowchart_when_semicolon_in_line", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const chart = parseFlowchart(
+    "flowchart LR\n  A-->B; B-->C; style A fill:#f9f\n",
+  );
+  // 検証
+  expect(chart.edges.map((edge) => edge.id)).toEqual(["A->B", "B->C"]);
+  expect(chart.styles.nodes.A).toEqual({ fill: "#f9f" });
+  expect(chart.problems).toEqual([]);
+});
+
+// 文の区切りにしない ;（正常系）
+test("test_parse_flowchart_when_semicolon_not_separator", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const chart = parseFlowchart(
+    [
+      "flowchart LR",
+      '  A["a;b"] --> B',
+      "  C[c;d] --> D",
+      "  E -->|e;f| F",
+      "  G -- g;h --> H",
+      "  I[#quot;i#quot;] --> J",
+    ].join("\n"),
+  );
+  // 検証
+  expect(chart.problems).toEqual([]);
+  const label = (id: string) =>
+    chart.nodes.find((node) => node.id === id)?.label;
+  expect(label("A")).toBe("a;b");
+  expect(label("C")).toBe("c;d");
+  expect(label("I")).toBe('"i"');
+  const wire = (id: string) =>
+    chart.edges.find((edge) => edge.id === id)?.label;
+  expect(wire("E->F")).toBe("e;f");
+  expect(wire("G->H")).toBe("g;h");
+});
+
+// 1 行の中の読み取れない文（異常系）
+test("test_parse_flowchart_when_unreadable_statement", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  // 実行
+  const chart = parseFlowchart("flowchart LR\n  A-->B; C -> D\n");
+  // 検証
+  expect(chart.problems).toHaveLength(1);
+  expect(chart.problems[0]).toMatchObject({ kind: "map_invalid", line: 1 });
+  expect(chart.problems[0]?.message).toContain("C -> D");
+  expect(chart.problems[0]?.message).toContain("-->");
+  expect(chart.edges.map((edge) => edge.id)).toEqual(["A->B"]);
+});
+
+// 区切りの ; と区切りにしない ;（正常系）
+test("test_split_statements", async () => {
+  // 準備
+  const { splitStatements } = await loadFlowchart();
+  // 実行
+  const flow = splitStatements({
+    text: 'flowchart LR; A["a;b"]-->B;; C-->|c;d| D #59; E',
+    nesting: true,
+  });
+  const plain = splitStatements({ text: "A --- B; C-->D", nesting: true });
+  const labeled = splitStatements({
+    text: "A -- x --- B; C-->D",
+    nesting: true,
+  });
+  const sequence = splitStatements({
+    text: "A->>B: x#59; y; B->>A: ok",
+    nesting: false,
+  });
+  // 検証
+  expect(flow).toEqual(["flowchart LR", 'A["a;b"]-->B', "C-->|c;d| D #59; E"]);
+  expect(plain).toEqual(["A --- B", "C-->D"]);
+  expect(labeled).toEqual(["A -- x --- B", "C-->D"]);
+  expect(sequence).toEqual(["A->>B: x#59; y", "B->>A: ok"]);
+});

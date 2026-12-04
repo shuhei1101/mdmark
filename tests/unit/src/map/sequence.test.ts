@@ -149,3 +149,31 @@ test("test_parse_sequence_when_mermaid_syntax", async () => {
     sequence.activations.filter((activation) => activation.id === "John"),
   ).toHaveLength(1);
 });
+
+// ; で区切った文を読み取る（正常系）
+test("test_parse_sequence_when_semicolon", async () => {
+  // 準備
+  const { parseSequence } = await loadSequence();
+  // 実行
+  const sequence = parseSequence("sequenceDiagram; A->>B: hi; B->>A: ok");
+  // 検証
+  expect(sequence.participants.map((item) => item.id)).toEqual(["A", "B"]);
+  expect(sequence.messages.map((item) => item.text)).toEqual(["hi", "ok"]);
+  expect(sequence.problems).toEqual([]);
+});
+
+// 1 行の中の読み取れない文（異常系）
+test("test_parse_sequence_when_unreadable_statement", async () => {
+  // 準備
+  const { parseSequence } = await loadSequence();
+  // 実行
+  const sequence = parseSequence("sequenceDiagram\n  A->>B: hi; A -> B\n");
+  // 検証
+  expect(sequence.problems).toHaveLength(1);
+  expect(sequence.problems[0]).toMatchObject({
+    kind: "map_invalid",
+    line: 1,
+  });
+  expect(sequence.problems[0]?.message).toContain("A -> B");
+  expect(sequence.messages.map((item) => item.text)).toEqual(["hi"]);
+});

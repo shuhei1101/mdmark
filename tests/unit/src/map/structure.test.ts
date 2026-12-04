@@ -244,3 +244,17 @@ test("test_collect_map_structure_when_axis_grid", async () => {
     "block",
   ]);
 });
+
+// 見出しの直後の ; を単語の終わりにするのは flowchart と sequenceDiagram だけ（正常系）
+test("test_map_kind_of_when_semicolon", async () => {
+  // 準備
+  const { mapKindOf } = await loadStructure();
+  // 実行
+  const kinds = [
+    "flowchart LR; A-->B",
+    "sequenceDiagram; A->>B: hi",
+    "erDiagram; A ||--o{ B : has",
+  ].map((source) => mapKindOf(source));
+  // 検証
+  expect(kinds).toEqual(["flowchart", "sequenceDiagram", undefined]);
+});
