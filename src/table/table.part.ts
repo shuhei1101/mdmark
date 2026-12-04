@@ -6,6 +6,7 @@ import { renderTabs } from "../tabs/tabs.part.ts";
 import {
   bottomHeadCells,
   compareCells,
+  compareSortCells,
   computeTotal,
   type FilterKind,
   type FilterValue,
@@ -140,6 +141,8 @@ export type TableOptions = {
   long?: number[] | undefined;
   /** 並べ替えを付けない列の位置（`data-no-sort`） */
   noSort?: number[] | undefined;
+  /** 列の位置をキー、値と並べ替えの順の番号の組を値にしたオブジェクト（`data-sort-order`） */
+  sortOrder?: Record<number, Record<string, number>> | undefined;
   /** 狭い幅で隠す列としきい値（`data-narrow-hide`。px） */
   narrowHide?: Array<{ column: number; maxWidth: number }> | undefined;
   /** 今、狭い幅で隠している列の位置 */
@@ -492,13 +495,16 @@ function sortedIndexes(options: TableOptions): number[] {
     return indexes;
   }
   const sign = sort.direction === "ascending" ? 1 : -1;
-  return indexes.sort(
-    (a, b) =>
-      sign *
-      compareCells(
-        plainText(rows[a]?.[sort.column] ?? ""),
-        plainText(rows[b]?.[sort.column] ?? ""),
-      ),
+  const order = options.sortOrder?.[sort.column];
+  const sortCell = (rowIndex: number) => {
+    const text = plainText(rows[rowIndex]?.[sort.column] ?? "");
+    const values = (options.arrayColumns ?? []).includes(sort.column)
+      ? arrayValuesOf(options, { rowIndex, column: sort.column })
+      : undefined;
+    return { text, values: values ? [...values] : [text] };
+  };
+  return indexes.sort((a, b) =>
+    compareSortCells(sortCell(a), sortCell(b), { direction: sign, order }),
   );
 }
 
@@ -2355,6 +2361,20 @@ function filterOptionsAttribute(filters: TableFilter[]): string {
     : "";
 }
 
+/** 値ごとの並べ替えの順の `data-sort-order` の属性（`sort` の機能が無い表と、並べ替えを付けない列は写さない） */
+function sortOrderAttribute(options: TableOptions): string {
+  if (!options.features.includes("sort")) {
+    return "";
+  }
+  const noSort = new Set(options.noSort ?? []);
+  const entries = Object.entries(options.sortOrder ?? {}).filter(
+    ([column]) => !noSort.has(Number(column)),
+  );
+  return entries.length
+    ? ` data-sort-order="${escapeHtml(JSON.stringify(Object.fromEntries(entries)))}"`
+    : "";
+}
+
 /** 機能に付く属性（絞り込み・隠す列・集計・ピン止め・留めない列）を返却する */
 function featureAttributes(options: TableOptions): string {
   const has = (feature: string): boolean => options.features.includes(feature);
@@ -2375,7 +2395,7 @@ function featureAttributes(options: TableOptions): string {
   )}${filterOptionsAttribute(filters)}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide)}${listAttribute(
     "total",
     totalsOf(options).map((total) => `${total.column}:${total.calc}`),
-  )}${pin}${unpin}`;
+  )}${pin}${unpin}${sortOrderAttribute(options)}`;
 }
 
 /** 列に付く属性（真偽値の列・キーの列・結合する列・長い列・並べ替えない列・幅の範囲）を返却する */

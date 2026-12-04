@@ -159,6 +159,7 @@ function viewTableSpec(
     widths: [],
     check: [],
     sorts,
+    sortOrders: [],
     collapse: "none",
     warnings: [],
     headRows: 1,

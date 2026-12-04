@@ -67,6 +67,12 @@
           "sort": {
             "type": "boolean"
           },
+          "sort_order": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
           "total": {
             "type": "array",
             "items": {

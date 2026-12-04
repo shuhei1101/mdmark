@@ -9,6 +9,7 @@ import {
   bottomHeadCells,
   columnWidthLimit,
   compareCells,
+  compareSortCells,
   computeTotal,
   DEFAULT_LONG_COLUMN_MIN_EM,
   FILTER_KINDS,
@@ -17,6 +18,7 @@ import {
   findUnreadableTotals,
   fitPinnedColumns,
   initialPinnedColumns,
+  isSortOrder,
   matchesFilter,
   mergeSpans,
   pinOffsets,
@@ -121,6 +123,31 @@ function readFilterOptions(value: string | undefined): Map<number, string[]> {
     }
   }
   return options;
+}
+
+/** `data-sort-order`（列の位置をキーにした JSON）から、列ごとの値の並べ替えの順の組を読み込む。読み込めない属性と組でない値の列は持たない */
+function readSortOrders(
+  raw: string | undefined,
+): Map<number, Record<string, number>> {
+  const orders = new Map<number, Record<string, number>>();
+  if (raw === undefined) {
+    return orders;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return orders;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return orders;
+  }
+  for (const [column, order] of Object.entries(parsed)) {
+    if (isSortOrder(order)) {
+      orders.set(Number(column), order);
+    }
+  }
+  return orders;
 }
 
 /** 値の配列のセルの値（`data-values` があればその値、無ければチップの文字） */
@@ -608,6 +635,7 @@ function readTableSpec(wrapper: HTMLElement): {
   filterOptions: ReturnType<typeof readFilterOptions>;
   arrayColumns: Set<number>;
   noSort: Set<number>;
+  sortOrders: Map<number, Record<string, number>>;
   mergeColumns: number[];
   hiddenColumns: Set<number>;
   narrowHide: ReturnType<typeof readNarrowHide>;
@@ -623,6 +651,7 @@ function readTableSpec(wrapper: HTMLElement): {
     arrayColumns: new Set(readColumnList(dataset.arrayColumns)),
     // 並べ替えを付けない列（長文の列と `columns.{列名}.sort` の `false`）
     noSort: new Set(readColumnList(dataset.noSort)),
+    sortOrders: readSortOrders(dataset.sortOrder),
     mergeColumns: readColumnList(dataset.mergeColumns),
     hiddenColumns: new Set(
       features.includes("columns") ? readColumnList(dataset.hide) : [],
@@ -879,6 +908,7 @@ function attachTable(
     filterOptions,
     arrayColumns,
     noSort,
+    sortOrders,
     mergeColumns,
     hiddenColumns,
     narrowHide,
@@ -1104,8 +1134,18 @@ function attachTable(
     const rows = [...originalRows];
     if (direction !== "none") {
       const sign = direction === "ascending" ? 1 : -1;
-      rows.sort(
-        (a, b) => sign * compareCells(cellText(a, column), cellText(b, column)),
+      const order = sortOrders.get(column);
+      const sortCell = (row: HTMLTableRowElement) => {
+        const text = cellText(row, column);
+        return {
+          text,
+          values: arrayColumns.has(column)
+            ? arrayCellValues(cellAt(row, column))
+            : [text],
+        };
+      };
+      rows.sort((a, b) =>
+        compareSortCells(sortCell(a), sortCell(b), { direction: sign, order }),
       );
     }
     // 行の詳細の行は、親の行に付けたまま動かす
