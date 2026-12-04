@@ -25,10 +25,11 @@ scenarios:
       ```mermaid
       sequenceDiagram
         actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
         participant EX as 拡張機能
         participant PV as プレビュー（Webview）
-        W->>PV: プレビューにフォーカスを移して Ctrl++ を押す
-        PV->>EX: 拡大のコマンド
+        W->>ED: プレビューにフォーカスを移して Ctrl+= を押す
+        ED->>EX: 拡大のコマンド
         EX->>PV: 1 段階大きい倍率を送信する
         PV->>PV: 倍率を適用し、見えていた先頭のブロックを先頭に戻す
         PV-->>W: 拡大した文書を表示
@@ -40,7 +41,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - '`Ctrl` + `+` を押すと、描いた文書の本文の文字の高さが既定より大きくなる'
+      - '`Ctrl` + `=` を押すと、描いた文書の本文の文字の高さが既定より大きくなる'
       - 続けて `Ctrl` + `-` を 2 回押すと、本文の文字の高さが既定より小さくなる
       - '`Ctrl` + `0` を押すと、本文の文字の高さが既定に戻る'
       - どの倍率の変更の後も、プレビューの見えている先頭が 5 番目のセクションの見出し
@@ -86,15 +87,16 @@ scenarios:
       ```mermaid
       sequenceDiagram
         actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
         participant EX as 拡張機能
         participant PV as プレビュー（Webview）
-        W->>PV: Ctrl++ を押す
-        PV->>EX: 拡大のコマンド
+        W->>ED: Ctrl+= を押す
+        ED->>EX: 拡大のコマンド
         EX->>EX: 上限なので倍率を変えない
         PV-->>W: 上限の倍率のままの文書
         W->>PV: Ctrl+- を押して下限まで縮小する
-        W->>PV: Ctrl+- を押す
-        PV->>EX: 縮小のコマンド
+        W->>ED: Ctrl+- を押す
+        ED->>EX: 縮小のコマンド
         EX->>EX: 下限なので倍率を変えない
         PV-->>W: 下限の倍率のままの文書
       ```

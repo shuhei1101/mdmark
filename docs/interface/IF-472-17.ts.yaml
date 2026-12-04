@@ -166,11 +166,43 @@ flows:
     test: test_normal_when_in_closed_section
     refs:
       - SC-472-14#scenarios[正常シナリオ（折りたたんだセクションの中を編集する）]
+  - name: 正常系（拡大した倍率で合わせる）
+    summary: 倍率を変えたプレビューでも、両方の向きで同じ箇所に合わせる
+    setup:
+      - name: 長い文書のプレビュー
+        description: 正常系と同じ。`mdmark.previewZoom` は `1.25`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: 8 番目のセクションの見出しの行をエディタの先頭にする
+        EX->>PV: scrollToLine（見出しの行）
+        PV->>PV: 倍率を適用した位置で内分して先頭に配置する
+        U->>PV: 5 番目のセクションの見出しまでスクロールする
+        PV->>EX: revealLine（見出しの行）
+        EX->>EX: その行をエディタの先頭に見せる
+      ```
+
+      <!-- /map -->
+    expected:
+      - Webview の見えている先頭から 1 行分の高さの中に 8 番目のセクションの見出しがある
+      - エディタの `visibleRanges[0].start.line` が 5 番目のセクションの見出しの行
+      - '`mdmark.previewZoom` を `0.8` にして同じ操作をしても、上の 2 つが成り立つ'
+    test: test_normal_when_zoomed
+    refs:
+      - SC-472-14#scenarios[正常シナリオ（拡大した後に合わせる）]
 lead: エディタとプレビューのどちらかをスクロールすると、ブロックの元の行番号を手がかりにもう片方を同じ箇所まで動かす。
 idempotent: true
 side_effects: Webview へ `scrollToLine` を送信する。エディタを `revealRange` で動かす。カーソルの位置と文書は変えない
 callers:
   - SC-472-14#
+  - SC-472-14#scenarios[正常シナリオ（拡大した後に合わせる）]
 exclusivity: 片方に合わせて動かした直後に、動かした側から届く逆向きの通知は捨てる（制約「往復の止め方」）
 exceptions:
   - name: なし（正常終了）
@@ -194,6 +226,10 @@ constraints:
   - item: 閉じたセクションの合わせ方
     constraint: 閉じたセクション（中身に `hidden` が付いたセクション）の中の `data-source-line` の要素は、両方の向きで内分の前後の要素にならない。エディタから合わせる行が閉じたセクションの中の行（見出しの行より後で、閉じたセクションの後ろの最初の目印の行より前。後ろに目印が無ければ文書の末尾まで）のときは、そのセクションの見出しの上端を先頭に配置する。入れ子のときは最も外側の閉じたセクションの見出しを使用する。プレビューはセクションを開かない
     notes: '`hidden="until-found"` で隠した中身の要素も、Chromium の `getBoundingClientRect` は高さを持った値を返却し、後ろの見出しが「位置が戻る要素」として目印から除外される'
+  - item: 倍率と位置
+    constraint: Webview は要素の位置を `getBoundingClientRect` で取り、倍率（描く先を包む要素の CSS の `zoom`）を適用した後の位置で内分と配置を計算する。倍率を変えたときの位置の保ち方は、プレビューを拡大・縮小する.ts の制約「倍率を変えたときの位置」のとおり
+  - item: 合わせるエディタ
+    constraint: 差分でないパネルは、今描いている Markdown のエディタのうちアクティブなもの、無ければ見えているもの（`window.visibleTextEditors`）の最初と合わせる。描く Markdown を替えた後は、前の Markdown のエディタの見えている範囲の変更を送信しない（プレビューを再描画する.ts の制約「アクティブなエディタへの追従」）
 tags:
   - name: topic:スクロール
     main: true

@@ -6,6 +6,7 @@ scenarios:
     setup:
       - name: リンクを持つ文書のプレビュー
         description: '`https://aka.ms/mdmark`（VS Code が既定で信頼するドメイン。信頼していないドメインは、開く前に VS Code が確認を出す）へのリンク・同じフォルダの `other.md` へのリンク・同じ文書の見出しへの `#` のリンク・`./images/figure.png` の画像を持つ Markdown のプレビューを開いた状態'
+        notes: '`other.md` は元の文書と異なる見出しを持つ'
       - name: Mock
         description: VSCodeでプレビューを開くの正常シナリオと同じ。既定のブラウザで開く操作は、開いた URL を記録する代役
     flow: |-
