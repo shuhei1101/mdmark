@@ -97,4 +97,7 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-04T01:35:20.785280+00:00'
   - process: 結合テスト作成
-    status: todo
+    status: done
+    note: インターフェース定義の flows を変えないため結合テストは追加せず、実行範囲の既存テストを回した
+    updated_by: planner
+    updated_at: '2026-12-04T01:46:16.851820+00:00'
