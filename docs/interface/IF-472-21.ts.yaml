@@ -571,8 +571,6 @@ flows:
       - 表に戻した後の `render` が `b.md` の全文で、タイトルが `プレビュー b.md`
       - Webview の見えている先頭から 1 行分の高さの中に `b.md` の 5 番目のセクションの見出しがあり、`a.md` の 3 番目のセクションの位置へ戻っていない
     test: test_normal_when_switched_while_hidden
-    refs:
-      - SC-472-77#scenarios[正常シナリオ（背面から戻る）]
 lead: 開いているプレビューを、Markdown と設定ファイルの最後の内容で再描画する。
 idempotent: true
 side_effects: Webview へ `render`・`configError`・`configOk`・`scrollToLine` を送信する。差分でないパネルが描く Markdown をアクティブな Markdown のエディタの文書に替え、タブのタイトルを替える。Markdown と設定ファイルは書き換えない
