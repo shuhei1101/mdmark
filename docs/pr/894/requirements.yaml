@@ -28,7 +28,9 @@ docs:
   - page: docs/config/CFG-472-3.yaml
     new: false
     change: '機能 details・include の説明の今の書き方のマーカー（`<!-- details: タイトル -->`・`<!-- include: パス -->`）を、記法のガイドと同じ JSON の記載（`<!-- details: {"title": "タイトル"} -->` の形・`<!-- include: {"path": "パス"} -->`）へ修正する'
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-04T09:23:00.609991+00:00'
 scope_out:
   - item: 設計書のテストの条件・シナリオの例で今の書き方のマーカーを使う記述（SC-472-27・SC-472-49・IF-472-32・IF-472-34・IF-472-35・IF-472-39・MOD-472-210・MOD-472-213 など）
     reason: 移行の手順・点検・記載の警告を確かめるために、意図して今の書き方を使う記述で、逸脱ではない

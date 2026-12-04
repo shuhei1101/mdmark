@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-04T09:17:35.342491+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 設定 CFG-472-3 の機能 details・include の説明の今の書き方のマーカーを JSON の記載へ修正する
+    updated_by: planner
+    updated_at: '2026-12-04T09:23:25.603815+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: 単体テストの対象のコードを変えない
