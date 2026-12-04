@@ -17,6 +17,7 @@
       "!vscode/node_modules",
       "!vscode/.vscode-test",
       "!plugin/scripts",
+      "!plugin/bin",
       "!mdmark-style/hooks/mod",
       "!plugin/guide",
       "!node_modules",
