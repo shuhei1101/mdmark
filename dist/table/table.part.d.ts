@@ -24,6 +24,8 @@ export type TableFilter = {
     kind: FilterKind;
     /** 値の配列の列の、描いた直後の絞り込みの方法 */
     match?: "any" | "all";
+    /** `select` の候補の並び */
+    options?: readonly string[];
 };
 /** 開いている行の追加の入力行 */
 export type TableAddInput = {
@@ -234,6 +236,8 @@ export type TableOptions = {
     addInput?: TableAddInput;
     /** 本文のセルが値の配列の列の位置 */
     arrayColumns?: number[];
+    /** 行ごとの、値の配列の列の位置をキーにした行の値の配列 */
+    arrayValues?: Array<Record<number, readonly string[]>>;
 };
 /** 元の CSV の右上に重ねる「表で表示」のボタンの HTML を返却する（元の CSV を出していなければ `hidden` を付ける） */
 export declare const renderRawToggle: (shown: boolean) => string;
@@ -523,6 +527,11 @@ export declare function renderAddRow(): string;
 export declare function cellEditorLabel(column: string, rowNumber: number): string;
 /** セルの文字が真偽値か */
 export declare function isCheckValue(text: string): text is "true" | "false";
+/** 候補を `options` にある値をその順で先に、無い値を列の並べ替えと同じ昇順で後ろに並べる（`options` に無ければそのまま） */
+export declare function orderFilterCandidates(input: {
+    values: string[];
+    options?: readonly string[] | undefined;
+}): string[];
 /** 値の配列の行が絞り込みに合うか（`all` は選んだ全ての値、`any` はどれかを持つ） */
 export declare function matchesArrayFilter(chips: string[], value: FilterValue): boolean;
 /** 表を囲む HTML を返却する。`body` を指定すると囲みだけを作り、指定しなければ `columns`・`rows` から表を作る */

@@ -13,10 +13,11 @@ export type MdmarkTableColumn = {
     pinned?: boolean;
     /** 描いた直後に隠す */
     hidden?: boolean;
-    /** 絞り込み（`match` は値の配列の列の描いた直後の絞り込みの方法） */
+    /** 絞り込み（`match` は値の配列の列の描いた直後の絞り込みの方法、`options` は `select` の候補の並び） */
     filter?: {
         type?: FilterKind;
         match?: "any" | "all";
+        options?: string[];
     };
     /** 列の幅。意味は表のマーカーの設定の `columns.{列名}.width` */
     width?: {

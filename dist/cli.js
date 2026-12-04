@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.14da129";
+  return "v0.15.0+develop.a24344a";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -78292,7 +78292,7 @@ function renderTableBody(options, id) {
   const head = options.headRows ? renderHeadRows(options.headRows, columns, headCell) : `<tr>${columns.map(headCell).join("")}</tr>`;
   const order = sortedIndexes(options);
   const shownOrder = order.filter(
-    (rowIndex) => rowMatches(context, rows[rowIndex] ?? [])
+    (rowIndex) => rowMatches(context, rows[rowIndex] ?? [], rowIndex)
   );
   const shownRows = shownOrder.map((rowIndex) => rows[rowIndex] ?? []);
   const spanOf = mergeSpanOf(context, shownOrder);
@@ -78453,13 +78453,16 @@ function headToolsOptions(context, cell) {
     sortable: !(options.noSort ?? []).includes(index),
     filter: filter2 && {
       kind: filter2.kind,
-      values: [
-        ...new Set(
-          rows.flatMap(
-            (row2) => cellFilterValues(context, row2[index] ?? "", index)
+      values: orderFilterCandidates({
+        values: [
+          ...new Set(
+            rows.flatMap(
+              (row2, rowIndex) => cellFilterValues(context, { row: row2, rowIndex, column: index })
+            )
           )
-        )
-      ],
+        ],
+        options: filter2.options
+      }),
       match: (options.arrayColumns ?? []).includes(index) ? filter2.match ?? "any" : void 0
     },
     active: isActive(value),
@@ -78502,15 +78505,35 @@ function headWidthStyle(context, index) {
   ];
   return declarations.length === 0 ? "" : ` style="${declarations.join(";")}"`;
 }
-function cellFilterValues(context, html, column) {
+function arrayValuesOf(options, place) {
+  return options.arrayValues?.[place.rowIndex]?.[place.column];
+}
+function orderFilterCandidates(input) {
+  const { values, options } = input;
+  if (!options) {
+    return [...values];
+  }
+  const present = new Set(values);
+  const listed = options.filter((value) => present.has(value));
+  const known = new Set(options);
+  const rest2 = values.filter((value) => !known.has(value)).sort((a, b) => compareCells(a, b));
+  return [...new Set(listed), ...rest2];
+}
+function cellFilterValues(context, cell) {
+  const { row: row2, rowIndex, column } = cell;
+  const html = row2[column] ?? "";
   if (!(context.options.arrayColumns ?? []).includes(column)) {
     return [plainText2(html)];
+  }
+  const values = arrayValuesOf(context.options, { rowIndex, column });
+  if (values) {
+    return [...values];
   }
   return [
     ...html.matchAll(/<span class="mdmark-cell-chip">([\s\S]*?)<\/span>/g)
   ].map((match) => plainText2(match[1] ?? ""));
 }
-function rowMatches(context, row2) {
+function rowMatches(context, row2, rowIndex) {
   return context.values.every((value) => {
     const filter2 = context.filters.find((c) => c.column === value.column);
     if (!filter2) {
@@ -78518,7 +78541,7 @@ function rowMatches(context, row2) {
     }
     if ((context.options.arrayColumns ?? []).includes(value.column)) {
       return matchesArrayFilter(
-        cellFilterValues(context, row2[value.column] ?? "", value.column),
+        cellFilterValues(context, { row: row2, rowIndex, column: value.column }),
         value
       );
     }
@@ -78568,7 +78591,7 @@ function renderBodyRow(context, place) {
   const cells = row2.map(
     (text2, index) => renderBodyCell(context, { text: text2, index, link: link2, spans, rowIndex })
   ).join("");
-  const hidden = rowMatches(context, row2) ? "" : " hidden";
+  const hidden = rowMatches(context, row2, rowIndex) ? "" : " hidden";
   return `<tr${rowAttributes(context, { rowIndex, link: link2 })}${hidden}>${cells}</tr>`;
 }
 function rowAttributes(context, row2) {
@@ -78609,7 +78632,21 @@ function renderBodyCell(context, cell) {
   ]);
   const tag = index < context.rowHeader ? "th" : "td";
   const scope = tag === "th" ? ' scope="row"' : "";
-  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute} data-label="${escapeHtml2(context.labels[index] ?? "")}"${hiddenAttribute(context, index)}${mergedHidden}>${content}</${tag}>`;
+  const values = arrayValuesAttribute(context.options, {
+    rowIndex: cell.rowIndex,
+    column: index
+  });
+  return `<${tag}${scope}${classes}${spanAttribute}${valueAttribute}${values} data-label="${escapeHtml2(context.labels[index] ?? "")}"${hiddenAttribute(context, index)}${mergedHidden}>${content}</${tag}>`;
+}
+function arrayValuesAttribute(options, place) {
+  if (place.rowIndex === void 0) {
+    return "";
+  }
+  const values = arrayValuesOf(options, {
+    rowIndex: place.rowIndex,
+    column: place.column
+  });
+  return values ? ` data-values="${escapeHtml2(JSON.stringify(values))}"` : "";
 }
 function bodyCellContent(context, cell) {
   const { text: text2, index, link: link2 } = cell;
@@ -78984,6 +79021,12 @@ function renderTable(options) {
 function listAttribute(name, values) {
   return values.length ? ` data-${name}="${values.join(" ")}"` : "";
 }
+function filterOptionsAttribute(filters) {
+  const entries = filters.flatMap(
+    (filter2) => filter2.options ? [[String(filter2.column), filter2.options]] : []
+  );
+  return entries.length ? ` data-filter-options="${escapeHtml2(JSON.stringify(Object.fromEntries(entries)))}"` : "";
+}
 function featureAttributes(options) {
   const has = (feature) => options.features.includes(feature);
   const filters = has("filter") ? options.filters ?? [] : [];
@@ -78995,7 +79038,7 @@ function featureAttributes(options) {
     filters.map(
       (filter2) => filter2.match === void 0 ? `${filter2.column}:${filter2.kind}` : `${filter2.column}:${filter2.kind}:${filter2.match}`
     )
-  )}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide2)}${listAttribute(
+  )}${filterOptionsAttribute(filters)}${listAttribute("array-columns", options.arrayColumns ?? [])}${listAttribute("hide", hide2)}${listAttribute(
     "total",
     totalsOf(options).map((total) => `${total.column}:${total.calc}`)
   )}${pin}${unpin}`;
