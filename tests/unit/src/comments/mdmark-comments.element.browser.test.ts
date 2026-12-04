@@ -16,6 +16,27 @@ const loadPartModules = () => import("../../../../src/part-modules.ts");
 /** コメントの部品のモジュールを読み込む */
 const loadComments = () => import("../../../../src/comments/index.ts");
 
+// 読み込む関数を指定しないアイコンの読み込み（`<mdmark-comments>` からの呼び出し）は、Lucide のモジュールの読み込みを失敗させ、外部へ通信しない
+vi.mock(import("../../../../src/inline-icons.ts"), async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    findIconNode: (options) =>
+      original.findIconNode(
+        options.importModule === undefined
+          ? {
+              ...options,
+              importModule: async () => {
+                throw new TypeError(
+                  "Failed to fetch dynamically imported module",
+                );
+              },
+            }
+          : options,
+      ),
+  };
+});
+
 const TEXT = "導入の手順を整える。";
 
 const elements: HTMLElement[] = [];
@@ -548,10 +569,15 @@ test("test_attach_now_when_selection_action_icon_missing", async () => {
   element.comments = [];
   // 実行
   await vi.waitFor(() =>
-    expect(element.textContent).toContain("selectionActions[0].icon"),
+    expect(
+      element.firstElementChild?.classList.contains("mdmark-syntax-warning"),
+    ).toBe(true),
   );
   selectHead(element);
   // 検証
+  expect(element.firstElementChild?.querySelector("code")?.textContent).toBe(
+    "selectionActions[0].icon",
+  );
   await vi.waitFor(() => expect(visibleActions()).toHaveLength(1));
   const [button] = visibleActions();
   expect(button?.textContent).toBe("A");
