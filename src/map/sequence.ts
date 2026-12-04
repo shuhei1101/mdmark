@@ -1,4 +1,4 @@
-import { decodeEntities } from "./flowchart.ts";
+import { decodeEntities, splitStatements } from "./flowchart.ts";
 import type { MapProblem } from "./spec.ts";
 
 /** メッセージの矢印の記法 */
@@ -339,27 +339,27 @@ export const parseSequence = (source: string): Sequence => {
     readNote,
     readMessage,
   ];
-  source
-    .split("\n")
-    .slice(1)
-    .forEach((raw, index) => {
-      const line = index + 1;
-      const block = /^\s*%%\s*block:\s*(.*)$/.exec(raw);
-      if (block) {
-        pendingBlock = (block[1] ?? "").trim();
-        return;
-      }
-      const text = raw.replace(/%%.*$/, "").trim();
-      if (text === "") return;
+  source.split("\n").forEach((raw, line) => {
+    const block = /^\s*%%\s*block:\s*(.*)$/.exec(raw);
+    if (block) {
+      pendingBlock = (block[1] ?? "").trim();
+      return;
+    }
+    const texts = splitStatements({
+      text: raw.replace(/%%.*$/, ""),
+      nesting: false,
+    });
+    for (const text of line === 0 ? texts.slice(1) : texts) {
       const blockName = pendingBlock;
       pendingBlock = undefined;
       if (text === "autonumber") {
         autonumber = true;
-        return;
+        continue;
       }
-      const where = { line, raw, blockName };
+      const where = { line, raw: text, blockName };
       if (!readers.some((read) => read(text, where))) fail(where);
-    });
+    }
+  });
   for (const item of open) {
     item.end = messages.length;
     problems.push({

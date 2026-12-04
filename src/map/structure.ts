@@ -62,6 +62,9 @@ const KIND_OF_FIRST_WORD: Record<string, MapKindName> = {
 /** ソースの先頭の front matter（`---` で囲んだ行） */
 const FRONT_MATTER_RE = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 
+/** 見出しの直後の `;` を文の区切りにする図の最初の単語 */
+const SEMICOLON_KINDS = new Set(["flowchart", "graph", "sequenceDiagram"]);
+
 /** Mermaid の front matter と `%%` で始まる行を飛ばした最初の単語から図の種類を決める */
 export const mapKindOf = (mermaid: string): MapKindName | undefined => {
   const body = mermaid.replace(FRONT_MATTER_RE, "");
@@ -70,7 +73,9 @@ export const mapKindOf = (mermaid: string): MapKindName | undefined => {
       .split(/\r?\n/)
       .map((text) => text.trim())
       .find((text) => text !== "" && !text.startsWith("%%")) ?? "";
-  const first = line.split(/\s/, 1)[0] ?? "";
+  const word = line.split(/\s/, 1)[0] ?? "";
+  const head = word.split(";", 1)[0] ?? "";
+  const first = SEMICOLON_KINDS.has(head) ? head : word;
   return Object.hasOwn(KIND_OF_FIRST_WORD, first)
     ? KIND_OF_FIRST_WORD[first]
     : undefined;

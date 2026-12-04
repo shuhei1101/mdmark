@@ -65,6 +65,106 @@ export type FlowEdge = {
   length?: number;
 };
 
+/** 線の文のラベルを開く 2 文字と、閉じる 2 文字 */
+const EDGE_LABEL_CLOSE: Record<string, string> = {
+  "--": "--",
+  "==": "==",
+  "-.": ".-",
+};
+
+/** `pos` が線の文のラベルの開き（線の先頭の 2 文字の直後が空白）なら、閉じる 2 文字を返却する */
+const edgeLabelCloseAt = (text: string, pos: number): string | undefined => {
+  const close = EDGE_LABEL_CLOSE[text.slice(pos, pos + 2)];
+  if (close === undefined) return undefined;
+  if (pos > 0 && /[-=.]/.test(text[pos - 1] ?? "")) return undefined;
+  return /\s/.test(text[pos + 2] ?? "") ? close : undefined;
+};
+
+/** 文に分けながら読んでいる位置と、区切らない範囲の状態 */
+type SplitState = {
+  text: string;
+  nesting: boolean;
+  pos: number;
+  quoted: boolean;
+  depth: number;
+  piped: boolean;
+  labelClose: string | undefined;
+};
+
+/** 引用符・文字の参照・線の文のラベルの中なら 1 つ読み進めて `true` を返却する */
+const skipUnsplittable = (state: SplitState): boolean => {
+  const { text, pos } = state;
+  if (state.quoted) {
+    if (text[pos] === '"') state.quoted = false;
+    state.pos += 1;
+    return true;
+  }
+  const entity = /^#[A-Za-z0-9]+;/.exec(text.slice(pos));
+  if (entity) {
+    state.pos += entity[0].length;
+    return true;
+  }
+  if (text[pos] === '"') {
+    state.quoted = true;
+    state.pos += 1;
+    return true;
+  }
+  if (state.labelClose === undefined) return false;
+  if (text.startsWith(state.labelClose, pos)) {
+    state.pos += state.labelClose.length;
+    state.labelClose = undefined;
+  } else state.pos += 1;
+  return true;
+};
+
+/** 括弧・`|`・線の文のラベルの開きを読み、ラベルを開いたら `true` を返却する */
+const readNesting = (state: SplitState): boolean => {
+  const char = state.text[state.pos] ?? "";
+  if ("[({".includes(char)) state.depth += 1;
+  else if ("])}".includes(char)) state.depth = Math.max(0, state.depth - 1);
+  else if (state.depth === 0 && char === "|") state.piped = !state.piped;
+  else if (state.depth === 0 && !state.piped) {
+    state.labelClose = edgeLabelCloseAt(state.text, state.pos);
+    if (state.labelClose !== undefined) {
+      state.pos += 2;
+      return true;
+    }
+  }
+  return false;
+};
+
+/** Mermaid の 1 行を、文の区切りの `;` で文に分ける */
+export const splitStatements = (options: {
+  text: string;
+  nesting: boolean;
+}): string[] => {
+  const state: SplitState = {
+    ...options,
+    pos: 0,
+    quoted: false,
+    depth: 0,
+    piped: false,
+    labelClose: undefined,
+  };
+  const statements: string[] = [];
+  let start = 0;
+  const push = (end: number): void => {
+    const statement = options.text.slice(start, end).trim();
+    if (statement !== "") statements.push(statement);
+  };
+  while (state.pos < options.text.length) {
+    if (skipUnsplittable(state)) continue;
+    if (options.nesting && readNesting(state)) continue;
+    if (options.text[state.pos] === ";" && state.depth === 0 && !state.piped) {
+      push(state.pos);
+      start = state.pos + 1;
+    }
+    state.pos += 1;
+  }
+  push(options.text.length);
+  return statements;
+};
+
 /** parseFlowchart の戻り値 */
 export type Flowchart = {
   direction: Direction;
@@ -555,8 +655,14 @@ export type ParsedFlowchart = Flowchart & {
 
 /** `flowchart` の Mermaid を、ノード・グループ・線と、読めない行の項目に読む */
 export const parseFlowchart = (source: string): ParsedFlowchart => {
-  const lines = joinMarkdownStrings(source.split("\n"));
-  const header = /^\s*(flowchart|graph)\s+(\w+)/.exec(lines[0] ?? "");
+  const statements = joinMarkdownStrings(source.split("\n")).flatMap(
+    (raw, line) =>
+      splitStatements({ text: raw.replace(/%%.*$/, ""), nesting: true }).map(
+        (text) => ({ line, text }),
+      ),
+  );
+  const head = statements[0]?.line === 0 ? statements.shift() : undefined;
+  const header = /^\s*(flowchart|graph)\s+(\w+)/.exec(head?.text ?? "");
   const direction = toDirection(header?.[2] ?? "TB") ?? "TB";
   const nodes = new Map<string, FlowNode>();
   const groups: FlowGroup[] = [];
@@ -699,22 +805,19 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     );
   };
 
-  lines.slice(1).forEach((raw, index) => {
-    const line = index + 1;
-    const text = raw.replace(/%%.*$/, "").trim().replace(/;$/, "");
-    if (text === "") return;
+  statements.forEach(({ line, text }) => {
     if (
       readAttributeLine(text) ||
       readSubgraph(text) ||
       readEnd(text, line) ||
-      readDirection(text, { line, raw }) ||
+      readDirection(text, { line, raw: text }) ||
       readClassOrClick(text, line) ||
       IGNORED_RE.test(text)
     )
       return;
     const statement = readStatement(text);
     if (!statement) {
-      problems.push(unreadable(line, raw));
+      problems.push(unreadable(line, text));
       return;
     }
     addStatement(statement);
@@ -732,7 +835,10 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
     edges,
     links,
     linkLines,
-    styles: readMermaidStyles({ lines: lines.slice(1), classTarget: "class" }),
+    styles: readMermaidStyles({
+      lines: statements.map((statement) => statement.text),
+      classTarget: "class",
+    }),
     collapsed,
     problems,
   };
