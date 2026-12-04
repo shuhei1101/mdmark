@@ -1,0 +1,71 @@
+id: MOD-898-2
+visibility: internal
+title: ライブラリ本体 / 表 / table-code-wrap.interact.ts
+lead: 描いた表のセルの長い行内のコードに折り返す位置を入れる処理を受け持ち、表の中の行内のコードの折り返しの付け方を変えるときに参照する。
+test_files:
+  - tests/unit/src/table/table-code-wrap.interact.browser.test.ts
+constants:
+  - name: CODE_WRAP_DEFAULTS
+    title: 折り返す文字数の既定
+    container: src/table/table-code-wrap.interact.ts
+    summary: CSS 変数 `--mdmark-table-code-wrap-max`・`--mdmark-table-code-wrap-start` を整数として取得できないときに使用する値
+    value: '{ max: 32, start: 16 }'
+    refs:
+      - IF-472-35#constraints[表の中の行内のコードの折り返し]
+    status: planned
+functions:
+  - name: wrapTableCodes
+    title: 表の中の長い行内のコードに折り返す位置を入れる
+    container: src/table/table-code-wrap.interact.ts
+    summary: 描いた表のセルの中の、最大の文字数より長い行内のコードを、区切った部分の `span` と `wbr` に差し替える
+    kind: 関数
+    scope: internal
+    side_effects: '`root` の中の表のセルの `code` の中身と class を変更する'
+    args:
+      - name: root
+        type: HTMLElement
+        required: true
+        description: 描いた要素
+    returns:
+      type: void
+      description: '-'
+    process: |-
+      1. `getComputedStyle(root)` の `--mdmark-table-code-wrap-max` と `--mdmark-table-code-wrap-start` を整数として取得する。どちらかが整数として取得できないか、開始が 1 未満か、最大が開始未満のときは、両方を `CODE_WRAP_DEFAULTS` にする
+      2. `root` の中の表のセル（`th`・`td`）の中の `code` のうち、子が文字だけで、`mdmark-code-wrap` の class を持たず、文字数（コードポイント）が最大より多いものを、`codeWrapParts` で区切る
+      3. その `code` に `mdmark-code-wrap` の class を付け、中身を部分ごとの `span.mdmark-code-wrap-part` と、部分の間の `wbr` に差し替える
+    callees:
+      - MOD-898-1#functions[codeWrapParts]
+    unit_tests:
+      - name: test_wrap_table_codes
+        case: 正常
+        summary: 表のセルの長い行内のコードだけを区切る
+        condition: 表のセルに `/` で区切った 120 文字のパスの `code` と 10 文字の `code`、段落に 120 文字の `code` を持つ要素
+        mock: なし
+        expected: セルの 120 文字の `code` だけが `mdmark-code-wrap` で、子が `span.mdmark-code-wrap-part` と `wbr` の交互で、`textContent` が元のパス。ほかの `code` は変わらない
+      - name: test_wrap_table_codes_when_css_variables
+        case: 正常
+        summary: CSS 変数の文字数で区切る
+        condition: '要素に `--mdmark-table-code-wrap-max: 20` と `--mdmark-table-code-wrap-start: 10` を指定し、セルに記号の無い 50 文字の `code`'
+        mock: なし
+        expected: 部分の文字数が 20・20・10
+      - name: test_wrap_table_codes_when_css_variables_invalid
+        case: 異常
+        summary: 整数でない値と合わない組は既定の値で区切る
+        condition: '`--mdmark-table-code-wrap-max: abc` の要素・`--mdmark-table-code-wrap-start: 0` の要素・`max: 8`・`start: 10` の要素のそれぞれで、セルに記号の無い 50 文字の `code`'
+        mock: なし
+        expected: どれも部分の文字数が 32・18
+    refs:
+      - IF-472-35#constraints[表の中の行内のコードの折り返し]
+      - CMP-472-61#
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `wrapTableCodes` | 折り返し・wrap・行内のコード・表 | `attachTables`・`attachAutoColumnWidths` | 別に新規作成する。どちらも表の操作と列の幅を付ける処理で、セルの中身の文字の並びを変更しない。列の幅はこの関数で区切った後に測るため、`attachTables` の前に呼ぶ別の関数にする |
+    | `CODE_WRAP_DEFAULTS` | 既定・default・文字数 | `MEASURE_ROWS`・設定の `table.longColumnMin` | 別に新規作成する。どちらも列の幅の測り方の値で、行内のコードを折り返す文字数と意味が違う |
+tags:
+  - name: topic:テーブル
+    main: true
+  - name: topic:折り返し
+  - name: topic:コード

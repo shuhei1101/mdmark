@@ -30,8 +30,8 @@ functions:
       description: ボタンと受け取りを解除する関数
     process: |-
       1. ボタンを配置し、スクロールする場所を決める
-      2. もう一度配置する処理: スクロールする場所の矩形（スクロールバーを除き、右端と下端は画面の中に収める）の上端から `el` の上端までの量が、スクロールする場所の `clientHeight` 未満ならボタンに `hidden` を付けて終える。そうでなければ `hidden` を削除し、`--mdmark-back-to-top-right` に `calc({画面の右端からスクロールする場所の右端までの px} + var(--mdmark-back-to-top-gap))`、`--mdmark-back-to-top-bottom` に同じく下端の値を入れる。続けて、ページの差分のミニマップの帯（`document.body` の全ての `.mdmark-diff-minimap`）と `el` の子の余白の列（`div.mdmark-comment-margin`）の順に、ボタンの矩形と横の範囲（部品の左端から `BACK_TO_TOP_AVOID_GAP_PX` 左までを含む）が重なれば、`--mdmark-back-to-top-right` を `{画面の右端から部品の左端までの px + BACK_TO_TOP_AVOID_GAP_PX}px` にする。縦の位置は比べない
-      3. 手順 2 を、スクロールと `resize`、`document.body` の子の追加・削除（ミニマップの帯）と `el` の子の追加・削除（余白の列）のたびに `requestAnimationFrame` で 1 フレームに 1 回だけ行い、付けた直後にも 1 回行う
+      2. もう一度配置する処理: スクロールする場所の矩形（スクロールバーを除き、右端と下端は画面の中に収める）の上端から `el` の上端までの量が、スクロールする場所の `clientHeight` 未満ならボタンに `hidden` を付けて終える。そうでなければ `hidden` を削除し、`--mdmark-back-to-top-right` に `calc({画面の右端からスクロールする場所の右端までの px} + var(--mdmark-back-to-top-gap))`、`--mdmark-back-to-top-bottom` に同じく下端の値を入れる。続けて、ページの差分のミニマップの帯（`document.body` の全ての `.mdmark-diff-minimap`）と `el` の子の余白の列（`div.mdmark-comment-margin`。`el` が `data-comment-margin="overlay"` を持つ間は除く）の順に、ボタンの矩形と横の範囲（部品の左端から `BACK_TO_TOP_AVOID_GAP_PX` 左までを含む）が重なれば、`--mdmark-back-to-top-right` を `{画面の右端から部品の左端までの px + BACK_TO_TOP_AVOID_GAP_PX}px` にする。縦の位置は比べない
+      3. 手順 2 を、スクロールと `resize`、`document.body` の子の追加・削除（ミニマップの帯）と `el` の子の追加・削除（余白の列）と `el` の `data-comment-margin` の変化のたびに `requestAnimationFrame` で 1 フレームに 1 回だけ行い、付けた直後にも 1 回行う
       4. ボタンを押すと、`matchMedia("(prefers-reduced-motion: reduce)")` が該当すれば `behavior: "auto"`、ほかは `smooth` で、スクロールする場所を `el` の上端へ `scrollTo` する（画面全体なら `window.scrollTo` で、`el` の `--mdmark-sticky-top` を `readStickyTop` で px にした値（押したときに 1 回求める）を参照する）。続けて `content` に `tabindex="-1"` を付け、`focus({ preventScroll: true })` する
       5. 削除する関数は、受け取り・`MutationObserver` の監視・予約したフレームを削除し、ボタンを取り除き、付けた `tabindex` を削除する
     callees:
@@ -40,6 +40,7 @@ functions:
       - MOD-472-324#functions[renderBackToTop]
     refs:
       - IF-472-35#constraints[先頭へ戻るボタン]
+      - IF-472-35#constraints[狭い幅の余白の列]
     unit_tests:
       - name: test_attach_back_to_top
         case: 正常
@@ -71,6 +72,12 @@ functions:
         condition: 付けて削除した後にスクロールする
         mock: なし
         expected: '`el` にボタンが無く、`content` が `tabindex` を持たず、例外が出ない'
+      - name: test_attach_back_to_top_when_margin_overlaid
+        case: 正常
+        summary: 余白の列を本文に重ねている間は余白の列でずらさない
+        condition: '`el` の右端に幅 40px の `div.mdmark-comment-margin` を配置し、`el` に `data-comment-margin="overlay"` を付けて付け、800px スクロールする。続けて `data-comment-margin` を削除して次のフレームを待つ'
+        mock: なし
+        expected: 削除する前は `--mdmark-back-to-top-right` が `calc(0px + var(--mdmark-back-to-top-gap))`、削除した後は `{画面の右端から余白の列の左端までの px + 8}px`
     status: planned
 lead: '先頭へ戻るボタンの配置・出し分け・押したときの移動を受け持ち、先頭へ戻るボタンの操作を変えるときに参照する。'
 tags:

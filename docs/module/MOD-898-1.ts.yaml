@@ -1,0 +1,79 @@
+id: MOD-898-1
+visibility: internal
+title: ライブラリ本体 / 表 / table-code-wrap.logic.ts
+lead: 表のセルの行内のコードを折り返す位置で区切る処理を受け持ち、表の中の行内のコードの折り返し方を変えるときに参照する。
+test_files:
+  - tests/unit/src/table/table-code-wrap.logic.test.ts
+constants:
+  - name: CODE_WRAP_SEPARATORS
+    title: 折り返す区切りの記号
+    container: src/table/table-code-wrap.logic.ts
+    summary: この記号の後ろで折り返す
+    value: '"/._-:?&=,"'
+    refs:
+      - IF-472-35#constraints[表の中の行内のコードの折り返し]
+    status: planned
+functions:
+  - name: codeWrapParts
+    title: 行内のコードを折り返す位置で区切る
+    container: src/table/table-code-wrap.logic.ts
+    summary: 文字列を、最大の文字数ごとに区切りの記号の後ろか最大の文字数で区切った部分の並びにする
+    kind: 関数
+    scope: internal
+    args:
+      - name: options
+        type: '{ text: string; start: number; max: number }'
+        required: true
+        description: 行内のコードの文字列・区切りの記号を探し始める文字数・1 つの部分の最大の文字数（1 ≦ `start` ≦ `max`）
+    returns:
+      type: string[]
+      description: 区切った部分。つなぐと `text` に戻る。`text` が `max` 文字以下なら `[text]`
+    process: |-
+      1. `text` をコードポイントの並びにする。残りが `max` 文字以下なら、残りを最後の部分にして終える
+      2. 残りの頭から数えて `start` 文字目から `max` 文字目までのうち、`CODE_WRAP_SEPARATORS` の記号で最も後ろのものまでを 1 つの部分にする。記号が無ければ `max` 文字目までを 1 つの部分にする
+      3. 部分の後ろから再び数えて手順 1 に戻る
+    unit_tests:
+      - name: test_code_wrap_parts
+        case: 正常
+        summary: 区切りの記号の後ろで区切る
+        condition: '`/` で区切った半角 120 文字のパス（`/` と `/` の間は 8〜12 文字）、`start: 16`・`max: 32`'
+        mock: なし
+        expected: 最後を除く部分が `/` で終わり 16〜32 文字で、最後の部分が 32 文字以下。つなぐと元の文字列
+      - name: test_code_wrap_parts_when_no_separator
+        case: 正常
+        summary: 記号が無ければ最大の文字数で区切る
+        condition: '記号を持たない半角 120 文字の英数字、`start: 16`・`max: 32`'
+        mock: なし
+        expected: 部分の文字数が 32・32・32・24
+      - name: test_code_wrap_parts_when_separator_before_start
+        case: 正常
+        summary: 開始の文字数より前の記号では区切らない
+        condition: '5 文字目だけが `/` の半角 40 文字、`start: 16`・`max: 32`'
+        mock: なし
+        expected: 部分の文字数が 32・8
+      - name: test_code_wrap_parts_when_short
+        case: 正常
+        summary: 最大の文字数以下は区切らない
+        condition: '半角 32 文字、`start: 16`・`max: 32`'
+        mock: なし
+        expected: 部分が 1 つで元の文字列
+      - name: test_code_wrap_parts_when_code_points
+        case: 正常
+        summary: 文字数をコードポイントで数える
+        condition: '全角の文字と絵文字（サロゲートペア）を交えた記号の無い 40 文字、`start: 16`・`max: 32`'
+        mock: なし
+        expected: 部分のコードポイントの数が 32・8 で、絵文字を分けない
+    refs:
+      - IF-472-35#constraints[表の中の行内のコードの折り返し]
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `codeWrapParts` | 折り返し・wrap・区切る・split | `wordsOf`（`src/table/table-width.interact.ts`）・コードブロックの `wrap` | 別に新規作成する。`wordsOf` は幅を測るために半角の単語を取り出す処理で、文字列を折り返す位置で区切らない。コードブロックの `wrap` は CSS でブロックの幅で折り返し、位置を決める処理を持たない |
+    | `CODE_WRAP_SEPARATORS` | 区切り・記号・separator | `HALF_WIDTH_WORD`（`src/table/table-width.interact.ts`） | 別に新規作成する。`HALF_WIDTH_WORD` は半角の単語の文字の範囲で、折り返す記号と意味が違う |
+tags:
+  - name: topic:テーブル
+    main: true
+  - name: topic:折り返し
+  - name: topic:コード

@@ -26,7 +26,7 @@ functions:
     summary: 本文の列の右に余白の列を配置し、マーカーの行の縦の中ほどに余白のマーカーを配置して、押すとマーカーへ移る操作と再配置を付け、削除する関数を返却する
     kind: 関数
     scope: internal
-    side_effects: '`content` の直後に余白の列の要素を配置し、`content` の親を `ResizeObserver`、`content` の中を `MutationObserver` で確認する'
+    side_effects: '`content` の直後に余白の列の要素を配置し、`content` の親を `ResizeObserver`、`content` の中を `MutationObserver` で確認する。`content` の親の `data-comment-margin="overlay"` を付与・解除する'
     args:
       - name: options
         type: '{ content: HTMLElement }'
@@ -40,8 +40,9 @@ functions:
       2. 再配置は、`content` の中の `mark.mdmark-comment-mark` ごとに、祖先のうち `hidden` を持ついちばん外側の要素を探す。無ければマーカー、あれば `aria-controls` でその要素の ID を指す開くボタンを基準の要素にし、閉じた中の種類（`[role="tabpanel"]` は `tab`・`.mdmark-row-detail` は `row`・それ以外は `section`）を記録する。開くボタンが無いマーカーは除く
       3. 基準の要素の最初の行の矩形（`getClientRects()[0]`）から、余白の列の上端からの上端と高さを測り、`layoutMarkers` で行ごとにまとめた縦の中ほどを得る。まとめた行ごとに、行の最初のマーカーの文字・箇所の数・`aria-expanded="true"` のマーカーを含むか・閉じた中の種類で `renderCommentMarker` を描き、`top` に縦の中ほどを入れて余白の列の中身を置き換える。置き換える前に余白のマーカーにフォーカスがあれば、同じ順番のマーカー（数が減ったときは最後のマーカー）へフォーカスを戻す
       4. マーカーの押下（Enter・Space を含む）で、行の最初のマーカーについて、祖先の `hidden` のいちばん外側の要素の開くボタンを押すことを `MAX_OPEN_DEPTH` 回まで繰り返し、マーカーを `scrollIntoView({ block: "center" })` してからマーカーの `click()` を呼ぶ
-      5. `content` の中の子の増減と、`hidden`・`aria-expanded`・`class` の属性の変化（余白の列の中を除く）と、`content` の親の大きさの変化で、`requestAnimationFrame` で 1 フレームに 1 回にまとめて手順 2〜3 をする
-      6. 削除する関数は、受け取りと予約したフレームを削除し、余白の列を取り除く
+      5. `content` の中の子の増減と、`hidden`・`aria-expanded`・`class` の属性の変化（余白の列の中を除く）と、`content` の親の大きさの変化で、`requestAnimationFrame` で 1 フレームに 1 回にまとめて手順 7 と手順 2〜3 をする。付けた直後にも 1 回する
+      6. 削除する関数は、受け取りと予約したフレームを削除し、余白の列を取り除き、`content` の親の `data-comment-margin` を削除する
+      7. `matchMedia("print")` が該当しない間だけ、`content` の親の内側の幅（`clientWidth` から左右の `padding` を除いた幅）と `--mdmark-comment-margin-overlay-below` の px を比べ、狭ければ親に `data-comment-margin="overlay"` を付け、そうでなければ削除する。px は、親の中に `position: absolute`・`visibility: hidden`・`inline-size: var(--mdmark-comment-margin-overlay-below)` の要素を一時的に配置して測り、測ったら取り除く
     callees:
       - '#functions[layoutMarkers]'
       - 'MOD-472-163#functions[renderCommentMarker]'
@@ -76,10 +77,23 @@ functions:
         condition: 付けた後に削除する関数を呼び、段落を追加する
         mock: なし
         expected: 余白の列が無く、次のフレームでも配置しない
+      - name: test_attach_margin_markers_when_narrow
+        case: 正常
+        summary: 描く先の要素がしきい値より狭い間は余白の列を重ねる属性を付け、広げると解除する
+        condition: '`content` の親の幅を 360px（`--mdmark-comment-margin-overlay-below` は既定の `48rem`）にして付け、次のフレームの後に親の幅を 1000px にする'
+        mock: なし
+        expected: 付けた次のフレームで親が `data-comment-margin="overlay"` を持ち、広げた次のフレームで持たない
+      - name: test_attach_margin_markers_when_threshold_changed
+        case: 正常
+        summary: しきい値を CSS 変数で変えられる
+        condition: '`content` の親に `--mdmark-comment-margin-overlay-below: 20rem` を指定し、幅を 360px にして付ける'
+        mock: なし
+        expected: 次のフレームで親が `data-comment-margin` を持たない
     refs:
       - IF-472-35#constraints[余白のマーカー]
       - IF-472-35#constraints[余白のマーカーから移る]
       - IF-472-35#constraints[余白のマーカーの再配置]
+      - IF-472-35#constraints[狭い幅の余白の列]
   - name: layoutMarkers
     title: マーカーの縦の位置を決める
     container: src/comments/margin.ts
@@ -121,6 +135,10 @@ functions:
 notes:
   ブラウザのテストファイル: |-
     - `tests/unit/src/comments/margin.browser.test.ts`
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 狭い幅の判定（`data-comment-margin="overlay"`） | 狭い・幅・narrow・しきい値 | 表の `is-narrow-hidden`・右側の目次の狭い幅の出し方 | 別に新規作成する。どちらも別の部品の幅と別のしきい値で決め、余白の列を本文に重ねるかとは意味が違う。比べるきっかけは余白のマーカーの再配置と同じなので、`attachMarginMarkers` の再配置の中で比べる |
 lead: '本文の右の余白に、箇所の行の高さで余白のマーカーを配置する処理を受け持ち、余白のマーカーの配置を変えるときに参照する。'
 tags:
   - name: topic:ビュー

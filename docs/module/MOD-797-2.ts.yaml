@@ -50,6 +50,28 @@ data_models:
         description: 選んだ文字の直後の文字
     refs:
       - IF-797-2#response
+  - name: MdmarkSelectionActionDetail
+    title: 選んだ箇所のボタンのイベントの値
+    container: src/comments/mdmark-comments.element.ts
+    usecase: 部品をカスタム要素で描く
+    role: 公開の型
+    summary: '`mdmark-selection-action` の `detail`。`MdmarkCommentQuoteDetail & { id: string }` で導出する'
+    properties:
+      - name: id
+        type: string
+        description: 押したボタンの `id`
+      - name: quote
+        type: string
+        description: 選んだ文字
+      - name: prefix
+        type: string
+        description: 選んだ文字の直前の文字
+      - name: suffix
+        type: string
+        description: 選んだ文字の直後の文字
+    refs:
+      - IF-797-2#response
+    status: planned
 classes:
   - name: MdmarkCommentsElement
     title: コメントのカスタム要素
@@ -58,7 +80,7 @@ classes:
     role: カスタム要素
     kind: クラス
     inherits: HTMLElement
-    summary: '`comments`・`editable`・`removable`・`externalForm`・`matchIgnore` を代入すると、次のマイクロタスクで確認して子の本文にコメントの操作を付け直す'
+    summary: '`comments`・`editable`・`removable`・`externalForm`・`matchIgnore`・`selectionActions` を代入すると、次のマイクロタスクで確認して子の本文にコメントの操作を付け直す'
     description: '`dist/index.js` に入れる。コメントの部品のモジュール（`dist/comments.js`）は `loadPartModule("comments")` で読み込む。要素の子の本文はアプリが配置し、書き換えない（誤りのときは先頭に通知ブロックを追加するだけ）'
     properties:
       - name: comments
@@ -88,6 +110,10 @@ classes:
         type: string | undefined
         access: public
         description: 比べる前に空白のほかに除外する文字。省くと除外しない。代入すると `scheduleAttach` を呼ぶ
+      - name: selectionActions
+        type: MdmarkSelectionAction[] | undefined
+        access: public
+        description: 選んだ箇所のボタン。代入すると `scheduleAttach` を呼ぶ
     methods:
       - name: attachNow
         title: 付ける
@@ -96,12 +122,13 @@ classes:
         returns:
           type: Promise<void>
           description: '-'
-        side_effects: 本文にマーカー・ボタン・入力欄・吹き出しを配置する。`mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote` を送信する
+        side_effects: 本文にマーカー・ボタン・入力欄・吹き出しを配置する。`mdmark-comment-save`・`mdmark-comment-edit`・`mdmark-comment-remove`・`mdmark-comment-quote`・`mdmark-selection-action` を送信する。選んだ箇所のボタンのまとめていないアイコンの名前は、Lucide のモジュールを読み込む
         process: |-
           1. 要素がページに無いか `comments` が `undefined` なら何もしない
-          2. 前の通知ブロックを取り除き、`controller` があれば `destroy` を呼ぶ
-          3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が `undefined` でも文字列でもないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置して終える
-          4. `loadPartModule("comments")` でモジュールを読み込み、`attachComments({ root: this, store, docId: "element", closeOnEvent: true, matchIgnore })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する
+          2. 前の通知ブロックと記載の警告を取り除き、`controller` があれば `destroy` を呼ぶ
+          3. `comments` が配列でない、要素がコメントの構造の検査に通らない、`id` が重なる、`editable`・`removable`・`externalForm` が真偽値でない、`matchIgnore` が `undefined` でも文字列でもないときは、要素の先頭に `renderNotice`（`source` は `data`、`figure` は `false`、`name` は誤りの指定の名前、`reason` は誤りの内容と修正方法）の通知ブロックを配置する
+          4. `selectionActions` が `undefined` でなければ `checkSelectionActions` で確認し、`error` があれば手順 3 の通知ブロックの後ろ（無ければ要素の先頭）に `renderNotice({ name: error, source: "selection-actions" })` の通知ブロックを配置する。手順 3 で通知ブロックを配置したときはここで終える
+          5. `loadPartModule("comments")` でのモジュールの読み込みと、`checkSelectionActions` の `actions` を指定した `resolveActionIcons` を並べて待つ。`missing` の名前ごとに、通知ブロックの後ろ（無ければ要素の先頭）に `renderSyntaxWarning({ mark: "selectionActions[{位置}].icon", message: missingIconMessage(名前) })` の記載の警告を配置する。続けて `attachComments({ root: this, store, docId: "element", closeOnEvent: true, matchIgnore, selectionActions, onSelectionAction })` を呼ぶ。`store.load` は `comments` を返却し、`store.save`・`update`（`editable` のときだけ持つ）・`remove`（`removable` のときだけ持つ）はそれぞれのイベントを `bubbles`・`composed` の `CustomEvent` で送信する。`externalForm` が `true` のときは `onQuote` に、受け取った `{ quote, prefix, suffix }` を `detail` にした `mdmark-comment-quote` を同じく送信する関数を指定する。`selectionActions` には `resolveActionIcons` の `buttons` を指定し（空なら指定しない）、`onSelectionAction` には、受け取った `{ id, quote, prefix, suffix }` を `detail` にした `mdmark-selection-action` を同じく送信する関数を指定する
         unit_tests:
           - name: test_attach_now
             case: 正常
@@ -145,15 +172,50 @@ classes:
             condition: '`matchIgnore` に `1` を代入する'
             mock: なし
             expected: 代入が例外を投げず、先頭に本文に `<code>matchIgnore</code>` を持つ通知ブロックがある
+          - name: test_attach_now_when_selection_action_pressed
+            case: 正常
+            summary: 選んだ箇所のボタンを並べ、押すと入力欄を開かずに 1 回送信する
+            condition: '`selectionActions` に `{ id: "ask", label: "AI に質問", icon: "message-circle-question" }` を代入し、`導入の手順` を選んで選んだ箇所のボタンを 2 回続けて押す'
+            mock: なし（コメントの部品のモジュールを `setPartModuleLoader` で指定する）
+            expected: 'コメントのボタンの直後に `button.mdmark-selection-action[data-action-id="ask"]` が svg を持って並ぶ。`mdmark-selection-action` が `detail` `{ id: "ask", quote: "導入の手順", prefix, suffix }` で 1 回だけ届き、`mdmark-comment-form` が無く、`mdmark-comment-save` は届かない'
+          - name: test_attach_now_when_selection_actions_invalid
+            case: 異常
+            summary: 誤った指定は通知ブロックを配置し、正しい指定のボタンだけを並べる
+            condition: '`comments` は空の配列。`selectionActions` に `id` の無い 1 件と正しい 1 件を代入して `導入の手順` を選ぶ'
+            mock: なし
+            expected: 代入が例外を投げず、先頭に `<code>selectionActions[0].id</code>` を持つ通知ブロックがあり、選んだ箇所のボタンが正しい 1 件だけ
+          - name: test_attach_now_when_comments_and_selection_actions_invalid
+            case: 異常
+            summary: 両方の誤りは comments・selectionActions の順に通知ブロックを配置し、操作を付けない
+            condition: '`comments` と `selectionActions` に文字列を代入する'
+            mock: なし
+            expected: 先頭に `<code>comments</code>`・`<code>selectionActions</code>` の順に通知ブロックが 2 つあり、文字を選んでもコメントのボタンが出ない
+          - name: test_attach_now_when_selection_actions_reassigned
+            case: 正常
+            summary: もう一度代入すると代入した指定の並びにする
+            condition: 1 件で付けた後に 2 件を代入し、次のマイクロタスクの後に `導入の手順` を選ぶ
+            mock: なし
+            expected: 選んだ箇所のボタンが 2 件、指定の順に並ぶ
+          - name: test_attach_now_when_selection_action_icon_missing
+            case: 異常
+            summary: Lucide に無いアイコンの名前は記載の警告を配置し、label の先頭の 1 文字を出す
+            condition: '`selectionActions` の `icon` が `no-such-icon` の 1 件'
+            mock: '`resolveActionIcons` の Lucide のモジュールの読み込みを失敗させ、`HEAD` を 404 にする'
+            expected: 先頭に `selectionActions[0].icon` の記載の警告があり、ボタンの中身が `A` で svg を持たない
         callees:
           - MOD-472-155#functions[checkCommentOptions]
           - MOD-472-159#functions[loadPartModule]
           - MOD-472-157#functions[attachComments]
           - MOD-472-310#functions[renderNotice]
+          - MOD-472-155#functions[checkSelectionActions]
+          - '#functions[resolveActionIcons]'
+          - MOD-472-314#functions[renderSyntaxWarning]
+          - MOD-472-207#functions[missingIconMessage]
         refs:
           - IF-797-2#constraints[付ける先]
           - IF-797-2#constraints[イベントを送信した後の表示]
           - IF-797-2#exceptions
+          - IF-797-2#constraints[選んだ箇所のボタン]
       - name: disconnectedCallback
         title: ページから取り除かれた
         kind: メソッド
@@ -194,6 +256,52 @@ functions:
         expected: '`define` が `mdmark-comments` で 1 回だけ呼ばれる'
     refs:
       - IF-797-2#constraints[要素の登録]
+  - name: resolveActionIcons
+    title: 選んだ箇所のボタンのアイコンを探す
+    container: src/comments/mdmark-comments.element.ts
+    kind: 関数
+    scope: internal
+    is_async: true
+    summary: 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する
+    side_effects: まとめていない名前だけ Lucide のモジュールを `import()` し、読み込めない名前は `HEAD` を送信する。404 でなく読み込めなかった名前の URL を `console.error` に出す
+    args:
+      - name: options
+        type: '{ actions: Array<MdmarkSelectionAction & { index: number }>; importModule?: ImportIconModule; fetchHead?: FetchHead }'
+        required: true
+        description: '`checkSelectionActions` の `actions` と、`findIconNode` に指定するモジュールを読み込む関数・`HEAD` を送信する関数（省くと `findIconNode` の既定）'
+    returns:
+      type: 'Promise<{ buttons: Array<MdmarkSelectionAction & { svg?: string }>; missing: Array<{ index: number; name: string }> }>'
+      description: 指定の順の、探したアイコンの svg を付けたボタン（見つからなければ `svg` を持たない）と、Lucide に無い名前とその位置
+    process: |-
+      1. アイコンの名前ごとに 1 回だけ探す。`bundledIconNode` が形状を返却すればその `iconNodeSvg` を svg にする
+      2. まとめていない名前は `findIconNode({ name, icons: {}, importModule, fetchHead })` を呼び、`node` があればその `iconNodeSvg` を svg にする。`notFound` が真なら `missing` にその名前の要素の位置と名前を入れ、偽なら `lucideIconUrl` の URL を `console.error` に出す
+      3. 指定の順に、`id`・`label`・`icon` と見つかった svg を持つボタンの並びと、`missing` を返却する
+    callees:
+      - MOD-472-207#functions[findIconNode]
+      - MOD-589-3#functions[iconNodeSvg]
+    unit_tests:
+      - name: test_resolve_action_icons
+        case: 正常
+        summary: まとめたアイコンは読み込まず、まとめていない名前は 1 回だけ読み込む
+        condition: '`message-circle-question` の 1 件と `sailboat` の 2 件'
+        mock: '`importModule` は `sailboat` の形状を返却し、呼ばれた URL を記録する'
+        expected: 3 件とも `svg` を持ち、`importModule` が `sailboat.mjs` で 1 回だけ呼ばれ、`missing` が空
+      - name: test_resolve_action_icons_when_not_found
+        case: 異常
+        summary: Lucide に無い名前は svg を付けずに missing に入れる
+        condition: '`index` が 2 の `no-such-icon` の 1 件'
+        mock: '`importModule` は reject し、`fetchHead` は 404 を返却する'
+        expected: 'ボタンが `svg` を持たず、`missing` が `[{ index: 2, name: "no-such-icon" }]`'
+      - name: test_resolve_action_icons_when_offline
+        case: 異常
+        summary: 404 でなく読み込めない名前は missing に入れずに console.error に出す
+        condition: '`sailboat` の 1 件'
+        mock: '`importModule` と `fetchHead` は reject する。`console.error` を記録する'
+        expected: ボタンが `svg` を持たず、`missing` が空で、`console.error` に `sailboat.mjs` の URL
+    refs:
+      - IF-797-2#exceptions[なし（記載の警告・Lucide に無いアイコンの名前）]
+      - CMP-898-1#
+    status: planned
 tags:
   - name: topic:コメント
     main: true
@@ -206,3 +314,6 @@ notes:
     | `MdmarkCommentQuoteDetail` | quote・箇所・選んだ文字・prefix・suffix | `MdmarkCommentDraft`（`src/comments/spec.ts`） | 既存を使用する。`quote`・`prefix`・`suffix` は下書きと意味が同じなので `Omit<MdmarkCommentDraft, "body">` で導出し、公開の名前だけを付ける |
     | `MdmarkCommentsElement` の `externalForm` | 入力欄・form・外部・開かない | `editable`・`removable` | 別に新規作成する。`editable`・`removable` は吹き出しのボタンの有無で、ボタンの押下で入力欄を開くかは扱わない |
     | `MdmarkCommentsElement` の `matchIgnore` | 除外・ignore・比べる・箇所 | `comments`・`editable`・`removable`・`externalForm` | 別に新規作成する。どれも箇所の比べ方を扱わない。値の意味は `mountComments` の `opts.matchIgnore` と同じで、`attachComments` へ同じ値を指定する |
+    | `MdmarkCommentsElement` の `selectionActions` | ボタン・action・選んだ箇所・externalForm | `externalForm`・`mdmark-comment-quote` | 別に新規作成する。`externalForm` はコメントのボタンの押下で入力欄を開くかの真偽値で、利用側が ID とアイコンを指定するボタンの並びを扱わない |
+    | `MdmarkSelectionActionDetail` | detail・quote・選んだ箇所 | `MdmarkCommentQuoteDetail` | 既存を広げる。`quote`・`prefix`・`suffix` は意味が同じなので `MdmarkCommentQuoteDetail & { id: string }` で導出する |
+    | `resolveActionIcons` | アイコン・icon・Lucide・探す | `loadInlineIcons` の中の `iconNodeFor`・`isMissingIcon`（`src/inline-icons.ts`） | 既存を広げる。名前からアイコンの形状と Lucide に無い名前かを探す知識は行内のアイコンと同じなので、2 つを `findIconNode` にまとめて export して使用する。見つからないときの扱い（行内のコードに戻す・通知ブロック）は分岐の引数を増やさないよう、それぞれの呼び出し側に残す |

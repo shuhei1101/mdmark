@@ -194,6 +194,8 @@ items:
   summary: ライブラリ本体 / 表 / table-tree.interact.ts
 - page: MOD-472-347.ts.yaml
   summary: ライブラリ本体 / 表 / table-width.interact.ts
+- page: MOD-898-2.ts.yaml
+  summary: ライブラリ本体 / 表 / table-code-wrap.interact.ts
 - page: MOD-472-228.ts.yaml
   summary: ライブラリ本体 / 表 / table.interact.ts
 - page: MOD-793-1.ts.yaml
@@ -592,6 +594,8 @@ items:
   summary: ライブラリ本体 / 表 / table.logic.ts
 - page: MOD-472-239.ts.yaml
   summary: ライブラリ本体 / 表 / table-tree.logic.ts
+- page: MOD-898-1.ts.yaml
+  summary: ライブラリ本体 / 表 / table-code-wrap.logic.ts
 - page: MOD-472-247.ts.yaml
   summary: ライブラリ本体 / 書き出したHTMLの起動 / bundle.ts
 - page: MOD-472-248.ts.yaml

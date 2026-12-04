@@ -484,6 +484,21 @@ styles:
         target: 引用を切る行数を指定した一覧の、箇所へ移るボタンの中の選んだ文字
         value: '`display: -webkit-box`・`overflow: hidden`・`-webkit-box-orient: vertical`・`-webkit-line-clamp: var(--mdmark-comment-quote-lines)` で行数を超えた分を切って `…` を付ける。`.mdmark-comment-list-main .mdmark-comment-quote` の `-webkit-line-clamp: unset` より詳細度を高くし、修正中の入力欄のまとまり（`.mdmark-comment-list-editor`）の選んだ文字には適用しない。コメントの吹き出しの `.mdmark-comment-quote` は `-webkit-line-clamp: var(--mdmark-comment-quote-lines, 2)` にして既定の 2 行を保つ'
         notes: 部品設計『コメントの一覧』の引数 `quoteLines`
+      - class_name: :root
+        target: 狭い幅の余白の列と表の行内のコードの折り返しの変数の既定
+        value: '`--mdmark-comment-margin-overlay-below: 48rem`・`--mdmark-table-code-wrap-max: 32`・`--mdmark-table-code-wrap-start: 16`。どれも CSS の条件では使用せず、`attachMarginMarkers` と `wrapTableCodes` が計算値を取得する'
+      - class_name: .mdmark-selection-actions
+        target: 選んだ箇所のボタンの並び
+        value: 'コメントのボタンと同じ配置の方法（`left`・`top` は操作が入れる）で、`display: flex`・`gap: 4px`。`[data-wrapped]` のときは `flex-wrap: wrap` と `max-inline-size: calc(100vw - 16px)`。`hidden` の間は出さず、印刷では出さない。値は `docs/mock/refs/898/assets/selection-actions.css`'
+      - class_name: .mdmark-selection-action
+        target: 選んだ箇所のボタン
+        value: 2rem 四方で、コメントのボタンと同じ枠線（`--mdmark-color-border`）・背景（`--mdmark-color-bg-opaque`）・角丸（`--mdmark-radius`）。アイコンと代わりの 1 文字は `--mdmark-color-text`、ポインターを乗せている間の枠線は `--mdmark-color-muted`、`:focus-visible` は `--mdmark-color-link` の 2px の輪郭を 2px 離して出す。値は `docs/mock/refs/898/assets/selection-actions.css`
+      - class_name: .mdmark .mdmark-table :is(th, td) code.mdmark-code-wrap
+        target: 折り返す表の行内のコード
+        value: '`white-space: normal` にして `wbr` の位置で折り返し、中の `.mdmark-code-wrap-part` は `white-space: nowrap`。`overflow-wrap`・`word-break` は既定のまま。表の行内のコードの `white-space: nowrap` の規則より優先する詳細度にする。値は `docs/mock/refs/898/assets/code-wrap.css`'
+      - class_name: '[data-comment-margin="overlay"]'
+        target: 狭い幅で本文に重ねる余白の列と余白のマーカー
+        value: '余白の列を幅 0 にして本文の列との間隔を 0 にし、本文の列を余白の列が無いときと同じ幅で描く。余白のマーカーは `inset-inline-end: 0` で本文の列の右端の内側にそろえ、背景を `--mdmark-color-comment-bg` を `--mdmark-color-bg-opaque` の上に重ねた不透明な色（`data-current` のときは `--mdmark-color-comment-line`）にする。先頭へ戻るボタンは余白のマーカーより大きい `z-index` にする。印刷では適用しない。値は `docs/mock/refs/898/assets/narrow-margin.css`'
     refs:
       - SCR-472-4#
       - CMP-472-65#

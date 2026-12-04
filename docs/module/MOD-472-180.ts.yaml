@@ -37,3 +37,11 @@ tags:
     main: true
   - name: topic:図
   - name: tool:svg
+constants:
+  - name: ICONS
+    title: まとめたアイコン
+    container: src/shared/icons.part.ts
+    summary: 配布物にまとめる lucide のアイコンの名前と形状の対応。外部ライブラリ『lucide』の一覧のアイコン（`<mdmark-comments>` の選んだ箇所のボタンの例の `message-circle-question` を含む）と、Lucide に無い構造の `wide-expand`・`wide-shrink`
+    value: lucide のパッケージから名前付きで import した形状を `satisfies Record<string, IconNode>` で並べる
+    refs:
+      - LIB-472-15#
