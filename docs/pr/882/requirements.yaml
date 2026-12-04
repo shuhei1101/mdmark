@@ -24,3 +24,6 @@ scope_out:
   - item: map が描かず mermaid で描く種類（`pie` など）の `;` の扱い
     reason: mermaid のライブラリが読み取るため、map の読み取りの対象外
     plan: none
+  - item: map が読み取る stateDiagram・erDiagram・classDiagram・architecture-beta・C4・gitGraph・journey・mindmap・timeline・gantt・block-beta の `;` を文の区切りにすること
+    reason: Mermaid がこれらの種類で `;` を文の区切りとして受け付けない（見出しの後ろの `;` は読み取りの誤りになるか、文字として扱う）ため、map も同じく区切りにしない
+    plan: none
