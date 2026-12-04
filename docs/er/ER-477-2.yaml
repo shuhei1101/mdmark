@@ -270,6 +270,18 @@ tables:
         type: object
         description: 共通のオブジェクトの折り畳み
         example: '{"open": false}'
+      - name: columns.{列名}.sort_order
+        title: 値ごとの並べ替えの順
+        source: DATA-472-25#fields[columns.{列名}.sort_order]
+        type: object
+        description: セルの文字をキー、並べ替えの順の番号を値にした組
+        example: '{"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}'
+      - name: columns.{列名}.sort_order.{値}
+        title: 値の並べ替えの順の番号
+        source: DATA-472-25#fields[columns.{列名}.sort_order.{値}]
+        type: integer
+        description: その値の並べ替えの順の番号
+        example: '1'
     description: 列の設定（`filter`・`hidden`・`pinned`・`total`）を記載すると、その機能が付く。`hidden`・`pinned` は `true` のときだけ機能が付く。
 notes:
   見本: |-

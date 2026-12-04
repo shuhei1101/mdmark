@@ -59,12 +59,14 @@ functions:
       `headRows` を指定すると `thead` を行ごとのセル（`rowspan`・`colspan`・`scope`）で描き、`bottomHeadCells` で決めた最下段のセルにだけ `renderTableTools` のボタンを配置する。
 
       `pinned` を省いたときは `rowHeader` の全ての列を留める。
-      留める列は `pinned` の位置のセルに `is-pinned-col` を付け、結合した見出しのセルはまたぐ列が全て `pinned` にあるときだけ付ける
+      留める列は `pinned` の位置のセルに `is-pinned-col` を付け、結合した見出しのセルはまたぐ列が全て `pinned` にあるときだけ付ける。
+
+      状態の引数の `sort` で描いた直後の行の並びは、`compareSortCells` に `sortOrder` のその列の組と、セルの値（`arrayValues` を持つ行はその値、ほかはセルの文字の 1 要素の配列）を指定して決定する
     args:
       - name: options
         type: TableOptions
         required: true
-        description: 部品設計の引数（`kind`・`features`・`columns`・`rows`・`filters`・`collapse`・`title`・`rowCount`（`rows` を省いたときの本文の行の数）・`hide`・`totals`・`rowIds`・`highlight`・`rowColors`・`pin`（`data-pin` に写す列の位置の並び）・`unpin`（`data-unpin` に写す、既定で留める列から除く列の位置の並び）・`pinMode`（ピン止めのボタンの名前と押した状態を決める。既定 `each`）・`widths`（`{ column, width }` の並び。指定した列の見出しのセルの `width`・`min-width`・`--mdmark-column-min-width` に入れ、セルに `is-resized` を付ける）・`resizing`（つまみの線を出したままにする列の位置）・`long`（`data-long` に写す長文の列の位置の並び）・`noSort`（`data-no-sort` に写す並べ替えを付けない列の位置の並び。空なら属性を付けない）・`narrowHide`（`{ column, maxWidth }` の並び。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。空なら属性を付けない）・`narrowHidden`（狭い幅で隠している列の位置。Storybook の状態の引数）・`valignTop`（`data-valign-top` に写す上揃えの列の位置の並び。空なら属性を付けない）・`widthRanges`（`{ column, min?, max? }` の並び。`data-width` に `{位置}:{min}-{max}` を空白で区切ってコピーし、記載しない側は空にする）・`autoWidths`（`{ column, width }` の並び。表に `data-auto-width` と `--mdmark-auto-table-width`（幅の合計）、見出しのセルに `--mdmark-auto-width` を入れる）・`wide`・`check`・`headRows`・`rowHeader`・`mergeColumns`・状態の引数）。`rows` を省いて `body` に `SLOT_MARKER` を指定すると囲みだけを作る
+        description: 部品設計の引数（`kind`・`features`・`columns`・`rows`・`filters`・`collapse`・`title`・`rowCount`（`rows` を省いたときの本文の行の数）・`hide`・`totals`・`rowIds`・`highlight`・`rowColors`・`pin`（`data-pin` に写す列の位置の並び）・`unpin`（`data-unpin` に写す、既定で留める列から除く列の位置の並び）・`pinMode`（ピン止めのボタンの名前と押した状態を決める。既定 `each`）・`widths`（`{ column, width }` の並び。指定した列の見出しのセルの `width`・`min-width`・`--mdmark-column-min-width` に入れ、セルに `is-resized` を付ける）・`resizing`（つまみの線を出したままにする列の位置）・`long`（`data-long` に写す長文の列の位置の並び）・`noSort`（`data-no-sort` に写す並べ替えを付けない列の位置の並び。空なら属性を付けない）・`sortOrder`（列の位置をキー、値と順の番号の組を値にしたオブジェクト。`data-sort-order` に JSON で写す。`features` に `sort` が無い表では写さず、`noSort` の列を除く。写す列が無ければ属性を付けない）・`narrowHide`（`{ column, maxWidth }` の並び。`data-narrow-hide` に `{位置}:{maxWidth}` を空白で区切って写す。空なら属性を付けない）・`narrowHidden`（狭い幅で隠している列の位置。Storybook の状態の引数）・`valignTop`（`data-valign-top` に写す上揃えの列の位置の並び。空なら属性を付けない）・`widthRanges`（`{ column, min?, max? }` の並び。`data-width` に `{位置}:{min}-{max}` を空白で区切ってコピーし、記載しない側は空にする）・`autoWidths`（`{ column, width }` の並び。表に `data-auto-width` と `--mdmark-auto-table-width`（幅の合計）、見出しのセルに `--mdmark-auto-width` を入れる）・`wide`・`check`・`headRows`・`rowHeader`・`mergeColumns`・状態の引数）。`rows` を省いて `body` に `SLOT_MARKER` を指定すると囲みだけを作る
     returns:
       type: string
       description: '`<div class="mdmark-table"` で始まる HTML'
@@ -78,6 +80,7 @@ functions:
       - '#functions[renderCheckCell]'
       - '#functions[renderTableMenu]'
       - '#functions[renderRawToggle]'
+      - MOD-472-218#functions[compareSortCells]
     unit_tests:
       - name: test_render_table
         case: 正常
@@ -224,6 +227,12 @@ functions:
         condition: 部品設計の状態 FilterOptionsOrder の引数
         mock: なし
         expected: 囲む要素の `data-filter-options` を JSON として読むと `{"1":["未着手","停止中","進行中","完了"]}`。状態のドロワーの候補が上から `未着手`・`進行中`・`完了`・`archived`・`blocked`
+      - name: test_render_table_when_sort_order
+        case: 正常
+        summary: 値ごとの並べ替えの順を囲みに写し、描いた直後の並びを番号の順にする
+        condition: '部品設計の `SortOrderDescending`・`SortOrderAscending` と、`SortOrderDescending` に `noSort: [1]` を加えたもの、`features` から `sort` を除いたもの'
+        mock: なし
+        expected: 降順と昇順の囲みが `data-sort-order` に `{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}` を持ち、行の順が降順は `R1`・`R4`・`R5`・`R3`・`R6`・`R2`、昇順は `R3`・`R6`・`R5`・`R4`・`R1`・`R2`。`noSort` を加えた囲みと `sort` を除いた囲みは `data-sort-order` を持たない
   - name: renderCheckCell
     title: 真偽値のセルの中身を描く
     container: src/table/table.part.ts

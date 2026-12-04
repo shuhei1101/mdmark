@@ -51,6 +51,9 @@ data_models:
       - name: editCaret
         type: MdmarkTableEditCaret | undefined
         description: その列で編集を始めたときの入力位置。要素の `editCaret` より優先する。省くと要素の `editCaret` に従う
+      - name: sortOrder
+        type: Record<string, number> | undefined
+        description: 値ごとの並べ替えの順。セルの値をキー、順の番号（整数）を値にする。並べ方は `compareSortCells`
     refs:
       - DATA-793-1#
       - IF-793-1#
@@ -180,7 +183,7 @@ functions:
       type: TableSpecIssue | undefined
       description: 最初に見つけた誤り
     process: |-
-      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`filter.options` は文字列の配列、`render` は関数。先頭の列は `hidden` を `true` にしない。`hideMaxWidth` は 1 以上の整数（`Number.isInteger`）で先頭の列には指定しない、`sortable` は真偽値、`verticalAlign` は `top`・`middle`、`addInput` は真偽値、`editCaret` は `select`・`pointer`
+      1. `columns` が配列で 1 つ以上。要素はオブジェクトで、`key`・`title` は空でない文字列で列の定義の中で重ならず、`pinned`・`hidden`・`editable` は真偽値、`filter` はオブジェクトで `type` は `select`・`text`・`date`、`width` はオブジェクトで `min`・`max` は正の数、`filter.match` は `any`・`all`、`filter.options` は文字列の配列、`render` は関数。先頭の列は `hidden` を `true` にしない。`hideMaxWidth` は 1 以上の整数（`Number.isInteger`）で先頭の列には指定しない、`sortable` は真偽値、`verticalAlign` は `top`・`middle`、`addInput` は真偽値、`editCaret` は `select`・`pointer`、`sortOrder` は `isSortOrder` が真
       2. `rows` が配列。要素はオブジェクトで、`key` は文字列で行のデータの中で重ならず、`values` はオブジェクトで値は文字列・有限の数値・`null`・文字列の配列。`editable` は省くか真偽値、`className` は省くか文字列、`cellClassNames` は省くか値が文字列のオブジェクト
       3. `features` は `undefined` かオブジェクトで、キーは `TABLE_ELEMENT_FEATURES` のどれか、値はオブジェクトで、`enabled` は省くか真偽値。`add` の `keyTitle` は省くか空でない文字列、`validateKey` は省くか関数、`emptyKeyMessage`・`duplicateKeyMessage` は省くか空でない文字列
       3-2. `state` は `checkTableState` で確認する
@@ -277,8 +280,16 @@ functions:
         condition: 状態の列の `filter.options` が `["未着手", 1]`
         mock: なし
         expected: '`columns` の列の定義の誤り（他の列の定義の誤りと同じ `TableSpecIssue`）'
+      - name: test_check_table_spec_when_sort_order
+        case: 異常
+        summary: 値ごとの並べ替えの順を受け付け、整数の番号の組でない値を誤りにする
+        condition: '`columns[1].sortOrder` が `{"未着手": 1, "完了": 4}`・`{"完了": "4"}`・`["完了"]`・`{"完了": 1.5}` の 4 通り'
+        mock: なし
+        expected: 1 つ目は `undefined`、ほかは `path` が `columns[1].sortOrder`
     refs:
       - IF-793-1#exceptions
+    callees:
+      - MOD-472-218#functions[isSortOrder]
   - name: toTableOptions
     title: 表の部品の引数にする
     container: src/table/mdmark-table.logic.ts
@@ -297,7 +308,7 @@ functions:
       1. `kind` を `data` にし、`features` を種類 `data` の既定（`sort`・`pin`・`filter`・`resize`）に、`spec.features` の `enabled` が `false` でないキー（`add` を除く）を加え、`enabled` が `false` のキーを削除した並びにする。`pinned` の列があれば `pin`、`filter` の列があれば `filter`、`hidden` の列があれば `columns` を加える
       2. `columns` を列名をエスケープした HTML、`columnKeys` を `columns[].key`、`rows` を `cellHtml` の HTML、`rowKeys` を `rows[].key` にする。値が文字列の配列の行を 1 つでも持つ列の位置を `arrayColumns` に入れ、`arrayValues` を行ごとに `arrayColumns` の列の位置をキーにしたその行の値の配列（値が配列でない行は、空でなければ値を文字にした 1 要素の配列、`null`・空の文字は空の配列）にする
       2-2. `rowClasses` を `rows[].className`（無ければ空の文字）、`cellClasses` を `rows[].cellClassNames` の列のキーを列の位置にした `{ row, column, className }`（無い列のキーは除く）、`lockedRows` を `rows[].editable` が `false` の行の位置にする
-      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` の列）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
+      3. `filters`（`type` を省いた列は `long` の列なら `text`、ほかは `select`）・`pin`（`pinned` の列）・`hide`（`hidden` の列）・`widthRanges`（`width.min`・`max`）・`wide`（`width.mode` が `nowrap`）・`editable`（`editable` の列のうち `arrayColumns` でない列）を列の位置で入れる。`arrayColumns` の列の `filters` は `kind` を `select`、`match` を `filter.match`（無ければ `any`）にする。`kind` が `select` の列は `filter.options` があれば `filters` の `options` に入れ、`text`・`date` の列は入れない。`long`・`noSort` は `render` と同じ決め方（`table.syntax.ts` の列の文字数）で決める。`features` に `sort` があるときは、`sortable` が `false` の列を `noSort` に加える（重なりを除き、列の位置の順）。`features` に `sort` があるときは、`sortOrder` を持つ列の組を列の位置をキーにして `sortOrder` に入れる（`noSort` の列は `renderTable` が除く。空ならキーを持たない）。`narrowHide` を `hideMaxWidth` の列の `{ column, maxWidth }`、`valignTop` を `verticalAlign` が `top` の列の位置にする（どちらも空ならキーを持たない）。`state.sort` が `sortable` が `false` の列を指すときは、その列に並べ替えのボタンが無いため `restoreTableState` が並べ替えず、読み取る `state` の `sort` は `null` になる
       4. `pressable` を `true`、`addRow` を `spec.features.add` がオブジェクトかで入れる
     unit_tests:
       - name: test_to_table_options
@@ -336,6 +347,12 @@ functions:
         condition: '1 列目 `state` が `filter: { options: ["未着手", "完了"] }`、2 列目 `memo` が `filter: { type: "text", options: ["a"] }`、3 列目 `tags` が `filter: { options: ["表"] }` で配列の値（1 行目 `["設計", "表"]`、2 行目 `null`）を持ち `render` を持つ'
         mock: なし
         expected: '`filters` が `[{ column: 0, kind: "select", options: ["未着手", "完了"] }, { column: 1, kind: "text" }, { column: 2, kind: "select", match: "any", options: ["表"] }]`、`arrayValues` が `[{ "2": ["設計", "表"] }, { "2": [] }]`'
+      - name: test_to_table_options_when_sort_order
+        case: 正常
+        summary: 値ごとの並べ替えの順を列の位置の組にする
+        condition: '2 列目 `state` が `sortOrder: {"未着手": 1, "完了": 4}`。別のケースで `features` が `{ sort: { enabled: false } }`'
+        mock: なし
+        expected: '`sortOrder` が `{ "1": { "未着手": 1, "完了": 4 } }`。`sort` を除いたケースは `sortOrder` のキーを持たない'
     callees:
       - MOD-472-313#functions[escapeHtml]
     refs:
