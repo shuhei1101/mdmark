@@ -27,6 +27,17 @@ data_models:
       - name: match
         type: '"any" | "all" | undefined'
         description: 配列の値の列（部品の `arrayColumns`）の `values` の合わせ方。`any` は選んだ値のどれかと同じチップを持つ行、`all` は全てと同じチップを持つ行を残す。配列の値の列でない列は持たない
+  - name: SortCell
+    title: 並べ替えるセル
+    container: src/table/table.logic.ts
+    summary: 値ごとの並べ替えの順で比べるセルの文字と値
+    properties:
+      - name: text
+        type: string
+        description: セルの文字。順の番号で前後を決定できないときに `compareCells` で比べる
+      - name: values
+        type: string[]
+        description: 順の番号と照合するセルの値（値の配列の列はその値、ほかの列はセルの文字の 1 要素の配列）。前後の空白を除いて照合する
 constants:
   - name: FILTER_KINDS
     title: 絞り込みの種類
@@ -748,6 +759,69 @@ functions:
         mock: なし
         expected: '`{[118, 1027], false}`'
     status: planned
+  - name: isSortOrder
+    title: 値ごとの並べ替えの順か判定する
+    container: src/table/table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 値が、文字のキーと整数の番号の組のオブジェクトかを判定する
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: 判定する値
+    returns:
+      type: value is Record<string, number>
+      description: 配列・`null` でないオブジェクトで、全ての値が整数なら真。1 つでも整数でない値があれば偽
+    unit_tests:
+      - name: test_is_sort_order
+        case: 正常
+        summary: 整数の番号の組だけを真にする
+        condition: '`{"未着手": 1, "完了": 4}`・`{}`・`{"完了": "4"}`・`{"完了": 1.5}`・`[1]`・`null`・`"未着手"`'
+        mock: なし
+        expected: 前の 2 つが真、ほかは偽
+  - name: compareSortCells
+    title: 値ごとの並べ替えの順でセルを比べる
+    container: src/table/table.logic.ts
+    kind: 関数
+    scope: internal
+    summary: 順の番号でセルを比べ、番号の無いセルを向きによらず後ろに配置する
+    args:
+      - name: a
+        type: SortCell
+        required: true
+        description: 比べるセル
+      - name: b
+        type: SortCell
+        required: true
+        description: 比べるセル
+      - name: options
+        type: '{ direction: 1 | -1; order?: Record<string, number> }'
+        required: true
+        description: '`direction` は昇順なら `1`、降順なら `-1`。`order` は値ごとの並べ替えの順（無ければ `compareCells` に `direction` を掛けた値を返却する）'
+    returns:
+      type: number
+      description: '`a` が前なら負、後なら正、同じなら 0'
+    process: |-
+      1. セルの番号を、`values` のうち `order` に番号を持つ値の最も小さい番号にする（番号を持つ値が無ければ番号無し）
+      2. 片方だけが番号を持つときは、番号を持つセルを前にする（`direction` を掛けない）
+      3. 両方が番号を持ち番号が異なるときは、番号の差に `direction` を掛けた値を返却する
+      4. ほかのとき（同じ番号・両方が番号無し）は、`compareCells` で `text` を比べた値に `direction` を掛けた値を返却する
+    callees:
+      - MOD-472-218#functions[compareCells]
+    unit_tests:
+      - name: test_compare_sort_cells
+        case: 正常
+        summary: 昇順・降順とも番号の順にし、番号の無いセルを後ろに配置する
+        condition: '`order` が `{"未着手": 1, "完了": 4}` で、`未着手` と `完了`、`完了` と `保留`、`保留` と `完了` を `direction` が `1`・`-1` で比べる'
+        mock: なし
+        expected: '`未着手` と `完了` は `1` で負・`-1` で正。`完了` と `保留` はどちらも負、`保留` と `完了` はどちらも正'
+      - name: test_compare_sort_cells_when_tie_or_array
+        case: 正常
+        summary: 番号で前後を決定できないセルは今の比べ方で比べ、値の配列は最も小さい番号で比べる
+        condition: '`order` が `{"未着手": 1, "完了": 4}` で、番号の無い `b` と `a`、`values` が `["完了", "未着手"]` のセルと `[" 完了 "]` のセル、`order` 無しの `10` と `2` を `direction` が `1` で比べる'
+        mock: なし
+        expected: '`b` と `a` は正、値の配列のセルどうしは負、`10` と `2` は正'
 lead: '表の並べ替え・絞り込み・集計・コピーの計算を受け持ち、表の操作の計算を変えるときに参照する。'
 tags:
   - name: topic:テーブル
@@ -758,3 +832,9 @@ tags:
   - name: topic:部品
   - name: action:計算
   - name: action:コピー
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `SortCell`・`compareSortCells` | 並べ替え・sort・compare・順・order・比べる | `compareCells`・`orderFilterCandidates`（`table.part.ts`） | 別に新規作成する。`compareCells` に順の番号と向きの引数を加えて広げると、番号の無いセルを向きによらず後ろにする分岐の引数が増え、文字の比べ方だけを使用する呼び出し元（絞り込みの候補の並び）にも不要な引数が付く。`orderFilterCandidates` は `options` の順を先に並べる候補の並べ方で、値ごとの並べ替えの順は絞り込みの選択肢の並びに使用しない（要件）ため意味が違う。`compareCells` はそのまま使用する |
+    | `isSortOrder` | 判定・検査・整数・integer・isInteger | `checkTableSpec` の `hideMaxWidth` の検査（`mdmark-table.logic.ts`）・`validateMarkOptions` の `integer` の確認（`mark-schema.ts`） | 別に新規作成する。既存は 1 つの値が整数かの確認で、キーと整数の番号の組のオブジェクトかを判定しない。`checkTableSpec` と `attachTables` の 2 か所で同じ判定を使用するため、1 か所にまとめる。マーカーの指定は `validateMarkOptions` がスキーマで確認するため使用しない |

@@ -30,6 +30,7 @@ import {
   findNoSortColumns,
   findUnreadableTotals,
   isCompactCellText,
+  isSortOrder,
   TOTAL_LABELS,
   type TotalCalc,
 } from "./table.logic.ts";
@@ -112,6 +113,8 @@ export type TableSpec = {
   check: number[];
   /** `columns.{列名}.sort` を記載した列と値（`sort` の機能を持たない表では入れない） */
   sorts: Array<{ column: number; sort: boolean }>;
+  /** `columns.{列名}.sort_order` の列と組（`sort` の機能を持たない表では入れない） */
+  sortOrders: Array<{ column: number; order: Record<string, number> }>;
   /** 階層にするキーの列の位置 */
   tree?: number | undefined;
   /** 型の列の位置 */
@@ -200,7 +203,14 @@ function featureSetOf(
 /** 列の設定を読み込んだ結果（`pinned` は `pinned` が `true` の列） */
 type ColumnSpecs = Pick<
   TableSpec,
-  "filters" | "hide" | "totals" | "unpinned" | "widths" | "check" | "sorts"
+  | "filters"
+  | "hide"
+  | "totals"
+  | "unpinned"
+  | "widths"
+  | "check"
+  | "sorts"
+  | "sortOrders"
 > & { pinned: number[]; warnings: WarningItem[] };
 
 /** 列 1 つの設定を読み込むときに引く値 */
@@ -309,6 +319,17 @@ function readSortSetting(specs: ColumnSpecs, context: ColumnContext): void {
   specs.sorts.push({ column, sort: settings.sort });
 }
 
+/** `sort_order` の列の値ごとの並べ替えの順の組を読み込む（`sort` の機能を足さない） */
+function readSortOrderSetting(
+  specs: ColumnSpecs,
+  context: ColumnContext,
+): void {
+  const { column, settings } = context;
+  if (isSortOrder(settings.sort_order)) {
+    specs.sortOrders.push({ column, order: settings.sort_order });
+  }
+}
+
 /** 列の設定の読み方 */
 const COLUMN_SETTING_READERS = [
   readFilterSetting,
@@ -318,6 +339,7 @@ const COLUMN_SETTING_READERS = [
   readWidthSetting,
   readCheckSetting,
   readSortSetting,
+  readSortOrderSetting,
 ];
 
 /** `columns` の列の設定を、表の見出しと照らして読み込む */
@@ -416,6 +438,7 @@ export function readTableSpec(
     widths: [],
     check: [],
     sorts: [],
+    sortOrders: [],
     warnings,
   };
   readColumns(specs, { spec, headers, disabled, add });
@@ -442,7 +465,7 @@ export function readTableSpec(
   features.sort(
     (a, b) => TABLE_FEATURES.indexOf(a) - TABLE_FEATURES.indexOf(b),
   );
-  const { pinned, sorts, ...columnSpecs } = specs;
+  const { pinned, sorts, sortOrders, ...columnSpecs } = specs;
   return {
     ...tree,
     ...columnSpecs,
@@ -458,6 +481,7 @@ export function readTableSpec(
         : undefined,
     // `sort` の機能を持たない表（階層の表を含む）には列ごとの並べ替えの指定を当てない
     sorts: features.includes("sort") ? sorts : [],
+    sortOrders: features.includes("sort") ? sortOrders : [],
   };
 }
 
@@ -1519,6 +1543,9 @@ function tableOptionsOf(
     check: spec.check,
     tree: spec.tree,
     noSort,
+    sortOrder: Object.fromEntries(
+      spec.sortOrders.map(({ column, order }) => [column, order]),
+    ),
     body: SLOT_MARKER,
     rawCsv: (token.meta as Partial<CsvTableMeta> | null)?.rawCsv,
   };

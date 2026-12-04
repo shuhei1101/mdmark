@@ -69,6 +69,9 @@ data_models:
       - name: example
         type: string | undefined
         description: '`tree.example.heading` の見出しの文字。`tree` の無い表では入れない（見出しがあるかは `linkTreeExamples` が確認する）'
+      - name: sortOrders
+        type: 'Array<{ column: number; order: Record<string, number> }>'
+        description: '`columns.{列名}.sort_order` の列と組（`validateMarkOptions` が整数でない番号を持つ組を除いてある）。表に無い列名と、`sort` の機能を持たない表では入れない'
   - name: TableColors
     title: 表の色の指定
     container: src/table/table.syntax.ts
@@ -124,6 +127,7 @@ functions:
       | 先頭の列の `hidden` | 適用せずに警告にする |
       | `features.{機能}.enabled` が `false` の機能の列の設定 | 適用しない（注記は `takeMarks` が記録する） |
       | `columns.{列名}.sort` | `true` は `features` に `sort` を加え、`sort` の機能を持つ表の `columns.{列名}.sort` を `sorts` に入れる |
+      | `columns.{列名}.sort_order` | `sort` の機能を持つ表の組を `sortOrders` に入れる（`features` に `sort` を加えない） |
       | `collapse` | `readCollapse` で読み込む |
     args:
       - name: options
@@ -202,6 +206,12 @@ functions:
         condition: '`{"kind": "data", "tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "example": {"heading": "YAML"}}}`、見出しは `キー`・`型`・`説明`'
         mock: なし
         expected: '`tree` が 0、`treeType` が 1、`example` が `YAML`、`features` に `sort` が無い'
+      - name: test_read_table_spec_when_sort_order
+        case: 正常
+        summary: 列ごとの値の順の組を読み込み、sort の機能を持たない表では入れない
+        condition: '`{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}` と、`{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}`（見出し `名前`・`状態`）'
+        mock: なし
+        expected: '1 つ目の `sortOrders` が `[{column: 1, order: {"未着手": 1, "完了": 4}}]`、2 つ目の `features` が `sort` を持たず、`sortOrders` が `[]`'
     callees:
       - 'MOD-472-270#functions[readCollapse]'
   - name: decorateTables
@@ -219,6 +229,7 @@ functions:
       | --- | --- |
       | `data-kind`・`data-features`・`data-filter`・`data-hide`・`data-total` | `readTableSpec` の指定 |
       | `data-no-sort` | `findNoSortColumns` で決めた並べ替えを付けない列。ビューのマーカーの指定を適用した表も同じく付ける |
+      | `data-sort-order` | `sortOrders` を列の位置をキーにして `renderTable` の `sortOrder` に指定して写す（`data-no-sort` の列は `renderTable` が除く）。ビューのマーカーの指定を適用した表は `sort_order` を読み込まず、付けない |
       | 折り畳み | 見出しは `title` か `表（{本文の行の数} 行）` |
       | `data-pin` | `pin` を半角の空白で区切る |
       | `data-unpin` | `unpinned` を半角の空白で区切る（`mount` が既定で留める列から除く） |
@@ -388,6 +399,12 @@ functions:
         condition: インターフェース定義『文書をHTML文字列にする』の「正常系（ビューの表の長文の列と並べ替えの指定）」の文書
         mock: なし
         expected: ビュー A の囲みが `data-features` に `sort` と `data-long="2"`・`data-no-sort="2"` を持ち、ビュー B の囲みが `data-no-sort="0"` を持つ。記載の警告が無い
+      - name: test_decorate_tables_when_sort_order
+        case: 正常
+        summary: 値ごとの並べ替えの順を data-sort-order に写し、読み込めない指定を記載の警告にする
+        condition: インターフェース定義『文書をHTML文字列にする』の「正常系（値ごとの並べ替えの順）」の表 A〜D の文書と、ビューのマーカーの範囲の表のマーカーに `columns.状態.sort_order` を記載した文書
+        mock: なし
+        expected: 表 A の囲みが `data-sort-order` に `{"1":{"未着手":1,"完了":4}}` を持ち、表 B・C・D の囲みが `data-sort-order` を持たない。表 B・C の前にだけ、本文に `columns.状態.sort_order` を持つ記載の警告が 1 つずつある。ビューのマーカーの範囲の表の囲みは `data-sort-order` を持たない
     refs:
       - '#functions[readTableSpec]'
       - '#functions[rowIdOf]'
@@ -524,3 +541,8 @@ tags:
   - name: topic:構文
   - name: tool:markdown-it
   - name: action:絞り込み
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `TableSpec.sortOrders` | sort・並べ替え・順・order・columns | `TableSpec.sorts` | 別に新規作成する。`sorts` は列に並べ替えのボタンを付けるかの真偽値で、値ごとの番号の組と意味も型も違う |

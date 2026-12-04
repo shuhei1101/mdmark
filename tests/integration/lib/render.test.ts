@@ -802,6 +802,71 @@ test("test_normal_when_table_sort_columns", async () => {
   expect(html).not.toContain("mdmark-syntax-warning");
 });
 
+// columns.{列名}.sort_order を data-sort-order に写し、読み込めない指定を記載の警告にする（正常系（値ごとの並べ替えの順））
+test("test_normal_when_table_sort_order", async () => {
+  // 準備
+  const render = await loadRender();
+  const table = (mark: string): string =>
+    [
+      `<!-- table: ${mark} -->`,
+      "",
+      "| 名前 | 状態 |",
+      "| --- | --- |",
+      "| 調査 | 未着手 |",
+      "| 設計 | 完了 |",
+      "",
+      "<!-- /table -->",
+      "",
+    ].join("\n");
+  const markdown = [
+    table(
+      '{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}',
+    ),
+    table(
+      '{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": "4"}}}}',
+    ),
+    table(
+      '{"kind": "data", "columns": {"状態": {"sort_order": ["未着手", "完了"]}}}',
+    ),
+    table(
+      '{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}',
+    ),
+  ].join("\n");
+  // 実行
+  const html = render(markdown);
+  // 検証
+  const parts = html.split('<div class="mdmark-table"');
+  expect(parts).toHaveLength(5);
+  const wrapperTag = (part: string): string => part.slice(0, part.indexOf(">"));
+  const warningsBefore = (index: number): string[] =>
+    (parts[index] ?? "")
+      .slice((parts[index] ?? "").lastIndexOf("</table>") + 1)
+      .split('<div class="mdmark-syntax-warning"')
+      .slice(1);
+  const sortOrderOf = (part: string): unknown => {
+    const raw = /data-sort-order="([^"]*)"/.exec(wrapperTag(part))?.[1];
+    return raw === undefined
+      ? undefined
+      : JSON.parse(raw.replaceAll("&quot;", '"'));
+  };
+  // 表 A: 読み込めた指定を写し、警告を出さない
+  expect(sortOrderOf(parts[1] ?? "")).toEqual({ 1: { 未着手: 1, 完了: 4 } });
+  expect(warningsBefore(0)).toHaveLength(0);
+  // 表 B・表 C: 写さず、表の前に 1 つずつ警告を出す
+  for (const index of [2, 3]) {
+    expect(sortOrderOf(parts[index] ?? "")).toBeUndefined();
+    const warnings = warningsBefore(index - 1);
+    expect(warnings).toHaveLength(1);
+    expect(plainText(warnings[0] ?? "")).toContain("columns.状態.sort_order");
+  }
+  // 表 D: sort の機能を持たない表は写さず、警告も出さない
+  expect(sortOrderOf(parts[4] ?? "")).toBeUndefined();
+  expect(warningsBefore(3)).toHaveLength(0);
+  expect(
+    html.match(/<div class="mdmark-syntax-warning" role="note">/g),
+  ).toHaveLength(2);
+});
+
 // ビューのマーカーの範囲の表も、並べ替えを付けない長文の列と columns.{列名}.sort が false の列を data-no-sort に写す（正常系（ビューの表の長文の列と並べ替えの指定））
 test("test_normal_when_view_sort_columns", async () => {
   // 準備

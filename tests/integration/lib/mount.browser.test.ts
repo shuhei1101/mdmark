@@ -632,6 +632,72 @@ function visibleRows(el: Element): number {
   ).length;
 }
 
+/** 値ごとの並べ替えの順を記載した表と、記載しない同じ表を並べた文書 */
+const SORT_ORDER_TABLE_MARKDOWN = [
+  [
+    '{"sort_order": {"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}, "filter": {}}',
+  ],
+  ['{"filter": {}}'],
+]
+  .flatMap(([state]) => [
+    `<!-- table: {"kind": "data", "columns": {"状態": ${state}}} -->`,
+    "",
+    "| 名前 | 状態 | 更新日 |",
+    "| --- | --- | --- |",
+    "| R1 | 完了 | 2026-11-01 |",
+    "| R2 | 保留 | 2026-11-02 |",
+    "| R3 | 未着手 | 2026-11-03 |",
+    "| R4 | 進行中 | 2026-11-04 |",
+    "| R5 | 停止中 | 2026-11-05 |",
+    "| R6 | 未着手 | 2026-11-06 |",
+    "",
+    "<!-- /table -->",
+    "",
+  ])
+  .join("\n");
+
+// data-sort-order の列を押すと番号の順に並べ、番号の無い値を向きによらず末尾に並べる（正常系（値ごとの並べ替えの順））
+test("test_normal_when_table_sort_order", async () => {
+  // 準備
+  const el = createElement();
+  await mountTracked(el, { markdown: SORT_ORDER_TABLE_MARKDOWN });
+  const [ordered, plain] = [
+    ...el.querySelectorAll<HTMLElement>(".mdmark-table"),
+  ];
+  if (!ordered || !plain) {
+    throw new Error("表が 2 つ描かれていません");
+  }
+  const stateHead = ordered.querySelectorAll("thead th")[1] as HTMLElement;
+  const dateHead = ordered.querySelectorAll("thead th")[2] as HTMLElement;
+  const sortButton = find<HTMLButtonElement>(stateHead, "button.mdmark-sort");
+  // 実行・検証: 状態の列の見出しを 3 回押す
+  sortButton.click();
+  expect(stateHead.getAttribute("aria-sort")).toBe("descending");
+  expect(columnTexts(ordered, 0)).toEqual(["R1", "R4", "R5", "R3", "R6", "R2"]);
+  sortButton.click();
+  expect(stateHead.getAttribute("aria-sort")).toBe("ascending");
+  expect(columnTexts(ordered, 0)).toEqual(["R3", "R6", "R5", "R4", "R1", "R2"]);
+  sortButton.click();
+  expect(stateHead.hasAttribute("aria-sort")).toBe(false);
+  expect(columnTexts(ordered, 0)).toEqual(["R1", "R2", "R3", "R4", "R5", "R6"]);
+  // 実行・検証: data-sort-order を持たない更新日の列は今の比べ方で並べる
+  find<HTMLButtonElement>(dateHead, "button.mdmark-sort").click();
+  expect(columnTexts(ordered, 0)).toEqual(["R6", "R5", "R4", "R3", "R2", "R1"]);
+  // 検証: 絞り込みの選択肢の並びは sort_order を記載しない表と同じ
+  const optionValues = (table: HTMLElement): string[] => {
+    find<HTMLButtonElement>(table, "button.mdmark-filter").click();
+    const drawer = find<HTMLElement>(table, ".mdmark-filter-drawer");
+    return [
+      ...drawer.querySelectorAll<HTMLInputElement>(
+        ".mdmark-filter-options input",
+      ),
+    ].map((input) => input.value);
+  };
+  const orderedOptions = optionValues(ordered);
+  expect(orderedOptions).toHaveLength(5);
+  expect(orderedOptions).toEqual(optionValues(plain));
+});
+
 // 表の見出しで並べ替えを 3 状態で切り替え、絞り込みのドロワーで絞って除外する（正常系）
 test("test_normal_when_table_sorted_and_filtered", async () => {
   // 準備

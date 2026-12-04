@@ -2686,6 +2686,70 @@ scenarios:
       - もう一度描いた文書 A の 1 つ目の表は、並べ替えと絞り込みが無い
       - もう一度描いた文書 A で、絞り込みのドロワーと表のメニューが閉じている
     test: test_normal_when_sort_and_filter_restored_after_document_switch
+  - name: 正常シナリオ（値ごとの並べ替えの順を指定する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 値ごとの並べ替えの順を記載した表の Markdown
+        description: '`<!-- table: {"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}}}} -->` 〜 `<!-- /table -->` で、名前の列と状態の列を持つ 6 行の表を囲んだ文書'
+        notes: 状態の列の値は上から `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`。`保留` には番号を記載しない
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 状態の列に並べ替えのボタンを持つ表を描く
+        U->>P: 状態の列の見出しの並べ替えを押す
+        P-->>U: 番号の大きい順に並べ替えた表
+        U->>P: 状態の列の見出しの並べ替えをもう一度押す
+        P-->>U: 番号の小さい順に並べ替えた表
+        U->>P: 状態の列の見出しの並べ替えをもう一度押す
+        P-->>U: 元の並びの表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目に押した後、見出しの `aria-sort` が `descending` で、状態の列が `完了`・`進行中`・`停止中`・`未着手`・`未着手`・`保留` の順に並ぶ（番号を記載していない `保留` は末尾）
+      - 2 回目に押した後、見出しの `aria-sort` が `ascending` で、状態の列が `未着手`・`未着手`・`停止中`・`進行中`・`完了`・`保留` の順に並ぶ（番号を記載していない `保留` は向きによらず末尾）
+      - 同じ値の 2 行（`未着手`）は、Markdown に記載した順のまま並ぶ
+      - 3 回目に押した後、見出しに `aria-sort` が無く、Markdown に記載した順に戻る
+      - '`columns.状態.sort_order` を記載した表の範囲の上に記載の警告が出ない'
+      - 状態の列の絞り込みの選択肢と、ほかの列の並べ替えは、番号を記載しないときと同じ
+    test: test_normal_when_sort_order_specified
+  - name: 異常シナリオ（読み込めない並べ替えの順）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 読み込めない並べ替えの順を記載した表の Markdown
+        description: '正常シナリオ（値ごとの並べ替えの順を指定する）と同じ表を、`columns.状態.sort_order` の値を `{"未着手": "1"}`（番号が文字列）にしたマーカーで囲んだ文書と、`["未着手", "完了"]`（オブジェクトでない）にしたマーカーで囲んだ文書の 2 通り'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 記載の警告と、並べ替えの順を適用しない表を描く
+        U->>P: 状態の列の見出しの並べ替えを押す
+        P-->>U: 状態の文字の辞書の順で並べ替えた表
+      ```
+
+      <!-- /map -->
+    expected:
+      - 2 通りとも、表の範囲の上に `columns.状態.sort_order` を読み込めない旨と修正方法を記載した記載の警告が出る
+      - 表は描かれ、状態の列の見出しに並べ替えのボタンがある
+      - 状態の列の並べ替えを押すと、番号を使用せず、状態の文字の辞書の降順に並ぶ
+    test: test_error_when_sort_order_invalid
 lead: '文書の作成者が `<!-- table: {JSON のオブジェクト} -->` 〜 `<!-- /table -->` で表を囲み、読者が描かれた表を見出し行を見ながらページのスクロールで読み込み、列で並べ替え・絞り込み・ピン止めし、閉じた表を開き、表と行の URL をコピーする。'
 primary_actor: 読者
 stakeholders:

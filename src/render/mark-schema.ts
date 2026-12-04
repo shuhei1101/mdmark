@@ -160,6 +160,9 @@ const DECIDING_KEYS: Readonly<Record<string, readonly string[]>> = {
   filter: ["type"],
 };
 
+/** 値を 1 つでも取り除くと、オブジェクトごと当てないキー。値ごとの並べ替えの順は、一部の値だけでは順が決定しない */
+const WHOLE_KEYS: ReadonlySet<string> = new Set(["sort_order"]);
+
 /** オブジェクトのスキーマの見本の値（最初のキーだけを持つ） */
 const exampleObject = (resolved: MarkSchema, root: MarkSchema): unknown => {
   const [first] = Object.entries(resolved.properties ?? {});
@@ -461,6 +464,9 @@ const removesOwner = (
       .split(/\.|\[\d+\]/)
       .filter(Boolean)
       .at(-1) ?? "";
+  if (WHOLE_KEYS.has(owner) && removed.size > 0) {
+    return true;
+  }
   return [...(node.required ?? []), ...(DECIDING_KEYS[owner] ?? [])].some(
     (key) => removed.has(key),
   );

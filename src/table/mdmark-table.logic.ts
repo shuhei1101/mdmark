@@ -6,6 +6,7 @@ import {
   type FilterKind,
   findLongColumns,
   findNoSortColumns,
+  isSortOrder,
 } from "./table.logic.ts";
 import type { TableFilter, TableOptions } from "./table.part.ts";
 
@@ -34,6 +35,8 @@ export type MdmarkTableColumn = {
   hideMaxWidth?: number;
   /** `false` の列は並べ替えのボタンを出さず、その列で並べ替えない */
   sortable?: boolean;
+  /** 値ごとの並べ替えの順。セルの値をキー、順の番号（整数）を値にする */
+  sortOrder?: Record<string, number> | undefined;
   /** 本文のセルの中身の縦の位置 */
   verticalAlign?: "top" | "middle";
   /** `false` の列は行の追加の入力行に欄を配置せず、`mdmark-row-add` の `values` に含めない */
@@ -292,6 +295,12 @@ const displayIssue = (
   }
   if (!isOptionalBoolean(sortable)) {
     return issueOf(`${path}.sortable`, " に真偽値を指定してください。");
+  }
+  if (column.sortOrder !== undefined && !isSortOrder(column.sortOrder)) {
+    return issueOf(
+      `${path}.sortOrder`,
+      " に、セルの値をキー、整数の番号を値にしたオブジェクトを指定してください。",
+    );
   }
   if (
     verticalAlign !== undefined &&
@@ -851,6 +860,20 @@ const columnLinesOf = (spec: TableSpec): ColumnLines[] =>
     })),
   }));
 
+/** 値ごとの並べ替えの順の引数（`sort` の機能が無い表と、組を持つ列が無い表は持たない） */
+const sortOrderOptionsOf = (
+  columns: MdmarkTableColumn[],
+  features: string[],
+): Pick<TableOptions, "sortOrder"> => {
+  if (!features.includes("sort")) {
+    return {};
+  }
+  const entries = columns.flatMap((column, index) =>
+    column.sortOrder ? [[index, column.sortOrder] as const] : [],
+  );
+  return entries.length > 0 ? { sortOrder: Object.fromEntries(entries) } : {};
+};
+
 /** 狭い幅で隠す列と上揃えの列の引数（どちらも無ければ持たない） */
 const narrowOptionsOf = (
   columns: MdmarkTableColumn[],
@@ -946,6 +969,7 @@ export const toTableOptions = (spec: TableSpec): TableOptions => {
           ]),
         ].sort((a, b) => a - b)
       : [],
+    ...sortOrderOptionsOf(columns, features),
     ...narrowOptionsOf(columns),
     ...(pin.length > 0 ? { pin } : {}),
     hide: positionsOf(columns, (column) => column.hidden === true),

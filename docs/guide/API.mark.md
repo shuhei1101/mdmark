@@ -935,6 +935,7 @@ table.features = { count: {}, add: {} };
 | `columns[].render` | `(value, row) => Node \| string` |  | セルの中身の描き方 |
 | `columns[].hideMaxWidth` | `number` |  | 要素の幅がこの値（px）以下のとき列を隠す。1 以上の整数。先頭の列には指定できない。要素は `display` を指定しなくてもブロックで描く |
 | `columns[].sortable` | `boolean` |  | `false` で並べ替えのボタンを出さず、その列で並べ替えない（既定は `true`） |
+| `columns[].sortOrder` | `Record<string, number>` |  | 値ごとの並べ替えの順。セルの値をキー、整数の番号を値にする。昇順は番号の小さい値から、降順は大きい値から並べ、番号の無い値はどちらの向きでも後ろに並べる。整数でない番号を持つと誤りの通知を出す |
 | `columns[].verticalAlign` | `"top" \| "middle"` |  | 本文のセルの中身の縦の位置（既定は `middle`） |
 | `columns[].addInput` | `boolean` |  | `false` で行の追加の入力行にその列の欄を配置せず、`mdmark-row-add` の `values` にその列のキーを含めない（既定は `true`） |
 | `columns[].editCaret` | `"select" \| "pointer"` |  | その列で編集を始めたときの入力位置。`editCaret` より優先する |

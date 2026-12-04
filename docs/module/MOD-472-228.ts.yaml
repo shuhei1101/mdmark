@@ -11,8 +11,9 @@ functions:
     scope: internal
     summary: 各 `mdmark-table` に、並べ替え・ピン止め・絞り込みなどの表の操作を付ける
     description: |-
-      各 `mdmark-table` の `data-features`・`data-filter`・`data-hide`・`data-total`・`data-pin`・`data-unpin`・`data-no-sort` を読み込み、見出しに `renderTableTools` のボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。
+      各 `mdmark-table` の `data-features`・`data-filter`・`data-hide`・`data-total`・`data-pin`・`data-unpin`・`data-no-sort`・`data-sort-order` を読み込み、見出しに `renderTableTools` のボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。
       `data-no-sort` の列は `renderTableTools` の `sortable` を `false` にして並べ替えのボタンにしない。
+      並べ替えのボタンは `compareSortCells` で比べ、`data-sort-order`（列の位置をキーにした JSON）のその列の順の番号の組と、セルの値（`data-array-columns` の列は絞り込みの照合と同じ値の配列、ほかの列は `cellValue` の 1 要素の配列）を指定する。JSON として読み込めない属性と `isSortOrder` が偽の列の値は、組を持たない列として扱う。
       `data-array-columns` の列は、本文の `td` が `data-values`（文字列の配列の JSON）を持つ行ではその配列、持たない行ではチップの文字を、絞り込みの候補と照合（`matchesArrayFilter`）の値にする。
       select の絞り込みの候補は、囲みの `data-filter-options`（列の位置をキーにした JSON）にその列の並びがあれば `orderFilterCandidates` で並べ、候補の検索欄で絞ってもその並びを保つ。
 
@@ -88,6 +89,8 @@ functions:
       - 'MOD-472-218#functions[columnWidthLimit]'
       - MOD-472-315#functions[renderTableMenu]
       - MOD-472-348#functions[partKey]
+      - MOD-472-218#functions[compareSortCells]
+      - MOD-472-218#functions[isSortOrder]
     unit_tests:
       - name: test_attach_tables_when_sorted
         case: 正常
@@ -401,6 +404,18 @@ functions:
         condition: "`data-filter=\"0:select\"`・`data-filter-options='{\"0\":[\"3\",\"1\"]}'` の表（列の値が上から `10`・`2`・`3`・`1`）のドロワーを開く"
         mock: なし（ブラウザ）
         expected: 候補が上から `3`・`1`・`2`・`10`
+      - name: test_attach_tables_when_sort_order
+        case: 正常
+        summary: 値ごとの並べ替えの順の列を 3 回の押下で番号の降順・昇順・元の並びにする
+        condition: "`data-sort-order='{\"1\":{\"未着手\":1,\"停止中\":2,\"進行中\":3,\"完了\":4}}'` の囲みで、名前・状態の 2 列と状態が `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手` の 6 行（`R1`〜`R6`）の表の状態の列の見出しを 3 回押す"
+        mock: なし
+        expected: 行の順が `R1`・`R4`・`R5`・`R3`・`R6`・`R2`、`R3`・`R6`・`R5`・`R4`・`R1`・`R2`、`R1`〜`R6` の順で、`aria-sort` が `descending`・`ascending`・無し
+      - name: test_attach_tables_when_sort_order_array_or_invalid
+        case: 正常
+        summary: 値の配列のセルを最も小さい番号で並べ、読み込めない属性は組を持たない列として並べる
+        condition: '`data-array-columns="1"` で状態のセルの `data-values` が `["完了","未着手"]`・`["停止中"]`・`["完了"]` の 3 行の表を、前と同じ `data-sort-order` で 2 回押す。別に、値が `10`・`2`・`33` の列に `data-sort-order="{"` を持つ表を 1 回押す'
+        mock: なし
+        expected: 値の配列の表は昇順で 1 行目・2 行目・3 行目の順。読み込めない属性の表は `33,10,2` の順
     refs:
       - IF-472-35#constraints[列の表示の通知]
       - 'MOD-472-218#functions[computeTotal]'

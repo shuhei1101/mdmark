@@ -401,3 +401,28 @@ test("test_mark_option_notes_when_legacy", async () => {
   expect(greet[0]?.message).toMatch(/描かない|描きません|描いていません/);
   expect(greet[0]?.message).toContain("移行の報告");
 });
+
+// 整数でない番号を持つ並べ替えの順の組を組ごと除き、正しい組はそのまま返却する（異常系）
+test("test_validate_mark_options_when_sort_order", async () => {
+  // 準備
+  const { validateMarkOptions } = await loadMarkSchema();
+  // 実行
+  const result = validateMarkOptions({
+    name: "table",
+    options: {
+      columns: {
+        状態: { sort_order: { 未着手: 1, 完了: "4" } },
+        担当: { sort_order: ["佐藤"] },
+        優先度: { sort_order: { 高: 1, 低: 2 } },
+      },
+    },
+  });
+  // 検証
+  expect(result.options).toEqual({
+    columns: { 状態: {}, 担当: {}, 優先度: { sort_order: { 高: 1, 低: 2 } } },
+  });
+  expect(result.problems.map((problem) => problem.path)).toEqual([
+    "columns.状態.sort_order.完了",
+    "columns.担当.sort_order",
+  ]);
+});

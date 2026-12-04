@@ -44,6 +44,57 @@ export function compareCells(a: string, b: string): number {
   return collator.compare(a, b);
 }
 
+/** 値ごとの並べ替えの順で比べるセル */
+export type SortCell = {
+  /** セルの文字。順の番号で前後を決定できないときに `compareCells` で比べる */
+  text: string;
+  /** 順の番号と照合するセルの値。前後の空白を除いて照合する */
+  values: string[];
+};
+
+/** 値が、文字のキーと整数の番号の組のオブジェクトか */
+export function isSortOrder(value: unknown): value is Record<string, number> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  return Object.values(value).every((number) => Number.isInteger(number));
+}
+
+/** セルの値のうち順の番号を持つ値の最も小さい番号。持つ値が無ければ `undefined` */
+function sortNumberOf(
+  cell: SortCell,
+  order: Record<string, number>,
+): number | undefined {
+  const numbers = cell.values
+    .map((value) => value.trim())
+    .filter((value) => Object.hasOwn(order, value))
+    .map((value) => order[value] as number);
+  return numbers.length ? Math.min(...numbers) : undefined;
+}
+
+/** 順の番号でセルを比べ、番号の無いセルを向きによらず後ろに配置する */
+export function compareSortCells(
+  a: SortCell,
+  b: SortCell,
+  options: { direction: 1 | -1; order?: Record<string, number> | undefined },
+): number {
+  const { direction, order } = options;
+  if (order) {
+    const left = sortNumberOf(a, order);
+    const right = sortNumberOf(b, order);
+    if (left !== undefined && right === undefined) {
+      return -1;
+    }
+    if (left === undefined && right !== undefined) {
+      return 1;
+    }
+    if (left !== undefined && right !== undefined && left !== right) {
+      return direction * (left - right);
+    }
+  }
+  return direction * compareCells(a.text, b.text);
+}
+
 /** 日付として読み込めるセルの文字を `YYYY-MM-DD` にする。読み込めなければ `undefined` */
 function toIsoDate(text: string): string | undefined {
   const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(text.trim());

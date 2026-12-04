@@ -38,7 +38,7 @@ functions:
     summary: '`MARK_SCHEMAS` の名前のスキーマで `options` を確認し、型・選べる値・必須に合わない値を `problems`、スキーマに無いキーを `unknownKeys` にし、どちらも除いた設定を返却する'
     description: '`pattern` を持つ文字の値は、正規表現に合わなければ範囲の誤りと同じく除いて問題にし、文の受け付ける値は `examples` の最初の値の書式（例もその値）にする。
 
-      スキーマの無い名前（拡張・`libraries`・`map`・`map-data`）は確認しずにそのまま返却する。必須のキーが欠けたオブジェクトはオブジェクトごと除く。`additionalProperties` がスキーマのとき（`columns.{列名}`・`board.values.{値}`）は、キーを任意の文字として値だけを確認する'
+      スキーマの無い名前（拡張・`libraries`・`map`・`map-data`）は確認しずにそのまま返却する。必須のキーが欠けたオブジェクトはオブジェクトごと除く。`additionalProperties` がスキーマのとき（`columns.{列名}`・`board.values.{値}`）は、キーを任意の文字として値だけを確認する。`columns.{列名}.sort_order` は、値を 1 つでも除いたらオブジェクトごと除く'
     args:
       - name: options
         type: '{ name: string; options: MarkOptions }'
@@ -90,6 +90,12 @@ functions:
         condition: '`page` と `{ media: { width: "150%" } }`。別に `{ media: { width: "80%" } }`'
         mock: なし
         expected: '1 つ目は `options` が `{ media: {} }`、`problems` が `media.width` の 1 件で、文に `80%` を含む。2 つ目は `options` が同じ値で `problems` が空'
+      - name: test_validate_mark_options_when_sort_order
+        case: 異常
+        summary: 整数でない番号を持つ並べ替えの順の組を組ごと除き、正しい組はそのまま返却する
+        condition: '`table` と `{ columns: { 状態: { sort_order: { 未着手: 1, 完了: "4" } }, 担当: { sort_order: ["佐藤"] }, 優先度: { sort_order: { 高: 1, 低: 2 } } } }`'
+        mock: なし
+        expected: '`options` が `{ columns: { 状態: {}, 担当: {}, 優先度: { sort_order: { 高: 1, 低: 2 } } } }`、`problems` の `path` が `columns.状態.sort_order.完了`・`columns.担当.sort_order` の 2 件'
   - name: markOptionNotes
     title: マーカーの注記を作る
     container: src/render/mark-schema.ts
