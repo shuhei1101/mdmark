@@ -8376,9 +8376,9 @@ test("test_normal_when_back_to_top_avoids_side_parts", async () => {
       ).toBeLessThanOrEqual(1);
     });
   });
-  // 準備: コメントの機能をオンにして描いたページ
+  // 準備: コメントの機能をオンにして描いたページ（余白の列を本文に重ねない幅）
   const original = { width: window.innerWidth, height: window.innerHeight };
-  await page.viewport(390, 844);
+  await page.viewport(1280, 844);
   try {
     const el = createElement();
     const store = createCommentStore([quoteComment("c1", "付録の段落 3 は")]);
@@ -10315,97 +10315,99 @@ function openerOfMark(
 
 // 閉じた中のマーカーは開くボタンの行に破線のマーカーを配置し、押すと開いてからマーカーへ移る（正常系）
 test("test_normal_when_margin_marker_in_closed", async () => {
-  // 準備
-  const el = createElement();
-  const store = createCommentStore([
-    quoteComment("c1", "閉じた箇所"),
-    quoteComment("c2", "タブの箇所"),
-    quoteComment("c3", "行の箇所"),
-  ]);
-  // 実行
-  await mountTracked(el, {
-    markdown: CLOSED_MARGIN_MARKDOWN,
-    config: { features: { comments: true, "side-toc": false } },
-    docId: "guide",
-    commentStore: store,
-  });
-  // 検証
-  await vi.waitFor(() => expect(marginMarkers(el)).toHaveLength(3));
-  const content = el.children[0] as HTMLElement;
-  const margin = el.children[1] as HTMLElement;
-  expect(el.children).toHaveLength(3);
-  expect(content.matches("div.mdmark-content")).toBe(true);
-  expect(margin.matches("div.mdmark-comment-margin")).toBe(true);
-  expect(el.children[2]?.matches("button.mdmark-back-to-top")).toBe(true);
-  const contentRect = content.getBoundingClientRect();
-  const marginRect = margin.getBoundingClientRect();
-  expect(Math.abs(marginRect.top - contentRect.top)).toBeLessThanOrEqual(1);
-  expect(marginRect.left).toBeGreaterThan(contentRect.right);
-  const sectionMarker = markerOf(el, "閉じた箇所");
-  expect(sectionMarker.dataset.closed).toBe("section");
-  expect(sectionMarker.getAttribute("aria-label")).toBe(
-    "コメント 「閉じた箇所」（閉じたセクションの中）",
-  );
-  const sectionOpener = openerOfMark(
-    el,
-    commentMarkOf(el, "閉じた箇所"),
-    "[hidden]",
-  );
-  expect(
-    Math.abs(markerMiddle(sectionMarker) - lineMiddle(sectionOpener)),
-  ).toBeLessThanOrEqual(1);
-  const tabMarker = markerOf(el, "タブの箇所");
-  expect(tabMarker.dataset.closed).toBe("tab");
-  const tab = openerOfMark(
-    el,
-    commentMarkOf(el, "タブの箇所"),
-    '[role="tabpanel"]',
-  );
-  expect(tab.textContent).toContain("Windows");
-  expect(
-    Math.abs(markerMiddle(tabMarker) - lineMiddle(tab)),
-  ).toBeLessThanOrEqual(1);
-  const rowMarker = markerOf(el, "行の箇所");
-  expect(rowMarker.dataset.closed).toBe("row");
-  const rowToggle = openerOfMark(
-    el,
-    commentMarkOf(el, "行の箇所"),
-    ".mdmark-row-detail",
-  );
-  expect(rowToggle.closest("tr")?.textContent).toContain("りんご");
-  expect(
-    Math.abs(markerMiddle(rowMarker) - lineMiddle(rowToggle)),
-  ).toBeLessThanOrEqual(1);
-  // 実行
-  sectionMarker.click();
-  // 検証
-  const closedMark = commentMarkOf(el, "閉じた箇所");
-  await vi.waitFor(() =>
-    expect(closedMark.getAttribute("aria-expanded")).toBe("true"),
-  );
-  expect(sectionOpener.getAttribute("aria-expanded")).toBe("true");
-  const closedRect = closedMark.getBoundingClientRect();
-  expect(closedRect.top).toBeGreaterThanOrEqual(0);
-  expect(closedRect.bottom).toBeLessThanOrEqual(window.innerHeight);
-  await vi.waitFor(() => {
-    const moved = markerOf(el, "閉じた箇所");
-    expect(moved.hasAttribute("data-closed")).toBe(false);
+  await withViewport(1280, async () => {
+    // 準備
+    const el = createElement();
+    const store = createCommentStore([
+      quoteComment("c1", "閉じた箇所"),
+      quoteComment("c2", "タブの箇所"),
+      quoteComment("c3", "行の箇所"),
+    ]);
+    // 実行
+    await mountTracked(el, {
+      markdown: CLOSED_MARGIN_MARKDOWN,
+      config: { features: { comments: true, "side-toc": false } },
+      docId: "guide",
+      commentStore: store,
+    });
+    // 検証
+    await vi.waitFor(() => expect(marginMarkers(el)).toHaveLength(3));
+    const content = el.children[0] as HTMLElement;
+    const margin = el.children[1] as HTMLElement;
+    expect(el.children).toHaveLength(3);
+    expect(content.matches("div.mdmark-content")).toBe(true);
+    expect(margin.matches("div.mdmark-comment-margin")).toBe(true);
+    expect(el.children[2]?.matches("button.mdmark-back-to-top")).toBe(true);
+    const contentRect = content.getBoundingClientRect();
+    const marginRect = margin.getBoundingClientRect();
+    expect(Math.abs(marginRect.top - contentRect.top)).toBeLessThanOrEqual(1);
+    expect(marginRect.left).toBeGreaterThan(contentRect.right);
+    const sectionMarker = markerOf(el, "閉じた箇所");
+    expect(sectionMarker.dataset.closed).toBe("section");
+    expect(sectionMarker.getAttribute("aria-label")).toBe(
+      "コメント 「閉じた箇所」（閉じたセクションの中）",
+    );
+    const sectionOpener = openerOfMark(
+      el,
+      commentMarkOf(el, "閉じた箇所"),
+      "[hidden]",
+    );
     expect(
-      Math.abs(markerMiddle(moved) - lineMiddle(closedMark)),
+      Math.abs(markerMiddle(sectionMarker) - lineMiddle(sectionOpener)),
     ).toBeLessThanOrEqual(1);
-  });
-  // 実行
-  await userEvent.keyboard("{Escape}");
-  tab.click();
-  // 検証
-  await vi.waitFor(() => {
-    const moved = markerOf(el, "タブの箇所");
-    expect(moved.hasAttribute("data-closed")).toBe(false);
+    const tabMarker = markerOf(el, "タブの箇所");
+    expect(tabMarker.dataset.closed).toBe("tab");
+    const tab = openerOfMark(
+      el,
+      commentMarkOf(el, "タブの箇所"),
+      '[role="tabpanel"]',
+    );
+    expect(tab.textContent).toContain("Windows");
     expect(
-      Math.abs(
-        markerMiddle(moved) - lineMiddle(commentMarkOf(el, "タブの箇所")),
-      ),
+      Math.abs(markerMiddle(tabMarker) - lineMiddle(tab)),
     ).toBeLessThanOrEqual(1);
+    const rowMarker = markerOf(el, "行の箇所");
+    expect(rowMarker.dataset.closed).toBe("row");
+    const rowToggle = openerOfMark(
+      el,
+      commentMarkOf(el, "行の箇所"),
+      ".mdmark-row-detail",
+    );
+    expect(rowToggle.closest("tr")?.textContent).toContain("りんご");
+    expect(
+      Math.abs(markerMiddle(rowMarker) - lineMiddle(rowToggle)),
+    ).toBeLessThanOrEqual(1);
+    // 実行
+    sectionMarker.click();
+    // 検証
+    const closedMark = commentMarkOf(el, "閉じた箇所");
+    await vi.waitFor(() =>
+      expect(closedMark.getAttribute("aria-expanded")).toBe("true"),
+    );
+    expect(sectionOpener.getAttribute("aria-expanded")).toBe("true");
+    const closedRect = closedMark.getBoundingClientRect();
+    expect(closedRect.top).toBeGreaterThanOrEqual(0);
+    expect(closedRect.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await vi.waitFor(() => {
+      const moved = markerOf(el, "閉じた箇所");
+      expect(moved.hasAttribute("data-closed")).toBe(false);
+      expect(
+        Math.abs(markerMiddle(moved) - lineMiddle(closedMark)),
+      ).toBeLessThanOrEqual(1);
+    });
+    // 実行
+    await userEvent.keyboard("{Escape}");
+    tab.click();
+    // 検証
+    await vi.waitFor(() => {
+      const moved = markerOf(el, "タブの箇所");
+      expect(moved.hasAttribute("data-closed")).toBe(false);
+      expect(
+        Math.abs(
+          markerMiddle(moved) - lineMiddle(commentMarkOf(el, "タブの箇所")),
+        ),
+      ).toBeLessThanOrEqual(1);
+    });
   });
 });
 
