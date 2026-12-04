@@ -110,8 +110,15 @@ functions:
       type: MapKindName | undefined
       description: 図の種類。描けない種類のときは無い
     process: |-
-      1. 先頭の空白を除いた最初の単語が `flowchart`・`graph` なら `flowchart`、`sequenceDiagram` なら `sequenceDiagram`、`erDiagram` なら `erDiagram`、`stateDiagram-v2`・`stateDiagram` なら `stateDiagram`、`classDiagram`・`classDiagram-v2` なら `classDiagram`、`architecture-beta` なら `architecture`、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` ならそのまま、`mindmap` なら `mindmap`、`gantt`・`timeline`・`gitGraph`・`journey` ならそのまま、`block-beta` なら `block` を返却する
+      1. 先頭の空白を除いた最初の単語（空白か `;` の前まで）が `flowchart`・`graph` なら `flowchart`、`sequenceDiagram` なら `sequenceDiagram`、`erDiagram` なら `erDiagram`、`stateDiagram-v2`・`stateDiagram` なら `stateDiagram`、`classDiagram`・`classDiagram-v2` なら `classDiagram`、`architecture-beta` なら `architecture`、`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment` ならそのまま、`mindmap` なら `mindmap`、`gantt`・`timeline`・`gitGraph`・`journey` ならそのまま、`block-beta` なら `block` を返却する
       2. ほかは無しを返却する
+    unit_tests:
+      - name: test_map_kind_of_when_semicolon
+        case: 正常
+        summary: 見出しの直後の `;` を単語の終わりにする
+        condition: '`flowchart LR; A-->B` と `sequenceDiagram; A->>B: hi`'
+        mock: なし
+        expected: 順に `flowchart`・`sequenceDiagram`
   - name: collectMapStructure
     title: 範囲の形を確認する
     kind: 関数
@@ -230,14 +237,14 @@ functions:
         condition: '`block\n  columns 3\n  a b c` と `block-beta\n  a b`'
         mock: なし
         expected: どちらも `kind` が `block`
-tags:
   - name: mermaidMainBranchOf
     title: Gitグラフの最初のブランチの名前を読み取る
     kind: 関数
     container: src/map/structure.ts
     scope: public
+    status: planned
     summary: 'Mermaid のソースの front matter の `config.gitGraph.mainBranchName` と `%%{init: …}%%` の `gitGraph.mainBranchName` から、Git グラフの最初のブランチの名前を返却する'
-    description: '両方にあるときは `%%{init}` を優先する（mermaid と同じ）。front matter を YAML として、`%%{init}` の中を JSON として読み取れないときと、キーが無いときは `undefined`。`plainMapSourceOf` と、範囲の中の map の Git グラフの読み取り（`parseAxisGrid`）が使用する'
+    description: 両方にあるときは `%%{init}` を優先する（mermaid と同じ）。front matter を YAML として、`%%{init}` の中を JSON として読み取れないときと、キーが無いときは `undefined`。`plainMapSourceOf` と、範囲の中の map の Git グラフの読み取り（`parseAxisGrid`）が使用する
     args:
       - name: source
         type: string
@@ -246,6 +253,8 @@ tags:
     returns:
       type: string | undefined
       description: 最初のブランチの名前
+    refs:
+      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
     unit_tests:
       - name: test_mermaid_main_branch_of
         case: 正常
@@ -253,9 +262,7 @@ tags:
         condition: 'front matter に `config.gitGraph.mainBranchName: MetroLine1` を持つ gitGraph、1 行目が `%%{init: {"gitGraph": {"mainBranchName": "trunk"}}}%%` の gitGraph、両方を持つ gitGraph、どちらも持たない gitGraph'
         mock: なし
         expected: 順に `MetroLine1`・`trunk`・`%%{init}` の値・`undefined`
-    refs:
-      - IF-472-35#constraints[範囲の外の map の図の設定の行と見た目を指定する行]
-    status: planned
+tags:
   - name: topic:map
     main: true
   - name: topic:図
