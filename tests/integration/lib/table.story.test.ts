@@ -3099,6 +3099,12 @@ test("test_pinned_over_terms", async () => {
 test("test_long_code_wrapped", async () => {
   // 準備・実行
   const page = await open("long-code-wrapped", { width: 1280, height: 800 });
+  // 列の幅を中身から決め終えるまで待つ
+  await page.waitForFunction(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>("#storybook-root thead th"),
+    ].some((th) => th.style.getPropertyValue("--mdmark-auto-width") !== ""),
+  );
   // 検証
   const result = await page.evaluate(() => {
     const code = document.querySelector<HTMLElement>(
