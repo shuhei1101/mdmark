@@ -285,6 +285,30 @@ scenarios:
       - 結合テストが fail し、終了コードが 0 以外
       - 出力に超えたファイル名・サイズ・上限が出る
     test: test_error_when_dist_file_over_limit_in_tests
+  - name: 正常シナリオ（結合テストの部分実行に VS Code 拡張機能の結合テストを含める）
+    setup:
+      - name: 作業 PR のブランチ
+        description: '`src/` を変え、VS Code 拡張機能の結合テストに影響する変更を push したブランチ'
+      - name: Mock
+        description: 差し替える依存は無い（GitHub Actions のテストの全件実行の workflow を実際に起動する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor D as 開発者
+        participant G as GitHub Actions
+        D->>G: 結合テストの層を、VS Code 拡張機能の結合テストを含む部分実行の範囲で起動する
+        G->>G: 指定したライブラリ本体の結合テストと VS Code 拡張機能の結合テストを実行する
+        G-->>D: ログの成果物
+      ```
+
+      <!-- /map -->
+    expected:
+      - VS Code 拡張機能の結合テストの step が skipped にならずに実行され、ログの成果物に結果が入る
+      - 部分実行の範囲に VS Code 拡張機能の結合テストを含めない起動では、今と同じく VS Code 拡張機能の結合テストの step が skipped になる
+      - 部分実行の範囲を空にした全件実行は今と同じく全ての結合テストを実行する
+    test: test_normal_when_partial_run_includes_vscode
 lead: 開発者が、クローンしたリポジトリで依存の導入・lint・型検査・ビルド・テストを順に実行し、バージョンを埋めた配布物を `dist/` に得る。
 primary_actor: mdmark の開発者
 trigger: リポジトリをクローンした直後か、変更を commit する前

@@ -24,7 +24,7 @@ scenarios:
         description: ターミナル版の Claude Code を tmux の手元と別のソケットで起動し、ビルドしたこのリポジトリの mdmark-style を `--plugin-dir` で読み込む
         notes: 設定ファイルは配置せず、既定値で動かす
       - name: 固定の返答
-        description: '見出し・太字と行内のコードを含む段落・箇条書き・行内と単独の行のマーカー・`<!-- table: {"kind": "data"} -->` を付けた表・マーカーの無い表・`> [!NOTE]` の注意書き・`<!-- code: title=a.ts lines -->` を付けて行末に `[!code ++]` を持つ行を含む言語 `ts` のコードブロック・`<!-- details: 用語を読み込む場所 -->` 〜 `<!-- /details -->` の範囲を持つ Markdown をファイルに配置し、その中身だけを返答させる発言'
+        description: '見出し・太字と行内のコードを含む段落・箇条書き・行内と単独の行のマーカー・`<!-- table: {"kind": "data"} -->` を付けた表・マーカーの無い表・`> [!NOTE]` の注意書き・`<!-- code: {"title": "a.ts", "lines": true} -->` を付けて行末に `[!code ++]` を持つ行を含む言語 `ts` のコードブロック・`<!-- details: {"title": "用語を読み込む場所"} -->` 〜 `<!-- /details -->` の範囲を持つ Markdown をファイルに配置し、その中身だけを返答させる発言'
       - name: Mock
         description: なし（実際の Claude Code とモデルで、固定の Markdown をそのまま返答させる）
     flow: |-
@@ -212,6 +212,36 @@ scenarios:
       - 番号を付けた表の上に `表 1` が描かれる
       - 画面に `<!--` の文字が 0 件
     test: test_normal_when_document_parts
+  - name: 正常シナリオ（今の書き方のマーカー）
+    setup:
+      - name: mdmark-style を入れた Claude Code
+        description: 正常シナリオと同じ
+        notes: 設定ファイルは配置せず、既定値で動かす
+      - name: 今の書き方のマーカーの返答
+        description: '`<!-- code: title=a.ts lines -->` を付けた言語 `ts` のコードブロックと、`<!-- details: 用語を読み込む場所 -->` 〜 `<!-- /details -->` の範囲を持つ Markdown をファイルに配置し、その中身だけを返答させる発言'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as Claude Code を使用する人
+        participant C as Claude Code
+        participant M as mdmark-style
+        U->>C: 今の書き方のマーカーの Markdown を返答させる発言
+        C->>M: ui.render（AssistantMessage と返答の本文）
+        M->>M: 名前の後ろが { で始まらないマーカーの引数を適用しない
+        M-->>C: 共通スタイルの部品の木
+        C-->>U: 描き換えた返答
+      ```
+
+      <!-- /map -->
+    expected:
+      - コードブロックが Code 部品で描かれ、タイトル `a.ts` と行番号は付かない
+      - 開閉の範囲がタイトルの無い開閉のボタンで描かれ、押すと中身が開く
+      - 画面に `<!--`・`title=` の文字が 0 件
+    test: test_normal_when_legacy_marker
 success_guarantee: 返答の表・注意書き・見出し・コードと、行の詳細・ステップ・ファイルツリー・バッジ・文字の色・蛍光ペン・キー・タブなどの中身・図と表の番号が共通スタイルの部品で描かれ、mdmark のマーカーの文字は画面に出ない。設定でオフにした部品と場所は Claude Code の描き方のまま描かれる。
 minimal_guarantee: mdmark-style が描けないときも、返答は Claude Code の元の描画で出て、セッションは続く。返答として保存される本文は変わらない。
 notes:

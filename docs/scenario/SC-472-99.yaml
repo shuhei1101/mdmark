@@ -41,6 +41,7 @@ scenarios:
       - SessionStart の結果の `additionalContext` に、マーカーの記載方法の説明が 1 つだけ入る
       - モデルが、説明のとおりのマーカーの書式を回答する
       - 説明に、表・注意書き・コードブロックの飾り・開閉の範囲に加えて、ステップ（`<!-- steps -->`）・ファイルツリー（言語 `tree` のコードブロック）・バッジ（`badge:`）の記載方法が入る
+      - '説明のコードブロックの飾り・開閉の範囲・セクションの開閉のマーカーが、ガイド『記法』と同じ JSON の記載（`<!-- code: {"title": "ファイル名", "lines": true} -->`・`<!-- details: {"title": "タイトル"} -->`・`<!-- section: {"open": false} -->`）で、`title=` などの今の書き方を含まない'
     test: test_normal
   - name: 正常シナリオ（/clear の後）
     decisions:

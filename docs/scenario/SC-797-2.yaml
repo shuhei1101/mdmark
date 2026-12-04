@@ -771,6 +771,39 @@ scenarios:
       - '`<mdmark-view>` の場所に、並べ替えの順の指定の誤りの位置と修正方法を記載した誤りの通知が出る'
       - ページのほかの要素は動く
     test: test_error_when_view_sort_order_invalid
+  - name: 正常シナリオ（選んだ箇所に利用側のボタンを並べる）
+    setup:
+      - name: アプリの画面
+        description: 正常シナリオ（コメントを付ける）と同じ配布物を読み込み、`導入の手順を整える。` の段落を中に持つ `<mdmark-comments>` を 2 つ持つ HTML。1 つ目の要素のプロパティ `selectionActions` に `id` が `ask`・`label` が `AI に質問`・`icon` が `message-circle-question` の 1 件を指定し、2 つ目の要素には指定しない。どちらの要素についても `mdmark-selection-action` のイベントを数え、受け取った `detail` を記録する
+        notes: '`selectionActions` の 1 件は `{"id": "ask", "label": "AI に質問", "icon": "message-circle-question"}`'
+      - name: コメントのデータ
+        description: 最初は空の配列
+      - name: Mock
+        description: 正常シナリオ（ビューを描く）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant A as アプリの画面
+        participant C as mdmark-comments
+        U->>C: 1 つ目の要素で「導入の手順」を選ぶ
+        C-->>U: コメントのボタンと、その直後の AI に質問のボタン
+        U->>C: AI に質問のボタンを押す
+        C-->>A: mdmark-selection-action（id・選んだ文字・前後の文字）
+        C-->>U: 選んだ箇所のボタンを隠す
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の要素で `導入の手順` を選ぶと、コメントのボタンの直後にアイコンだけの `AI に質問` のボタンが並ぶ
+      - '`AI に質問` のボタンの `aria-label` が `AI に質問` で、ホバーとフォーカスで `AI に質問` のツールチップが出る'
+      - コメントのボタンにフォーカスして Tab を押すと、`AI に質問` のボタンへフォーカスが移る
+      - '`AI に質問` のボタンを押すと、入力欄は開かず、`mdmark-selection-action` が 1 回届き、`detail` の `id` が `ask`、`quote` が `導入の手順`、`prefix`・`suffix` が前後の文字を持つ'
+      - 押した後、選んだ箇所のボタンが消え、ダブルクリックしてもイベントは 1 回だけ届く
+      - 2 つ目の要素で文字を選ぶと、今と同じくコメントのボタンだけが出る
+    test: test_normal_when_selection_action_pressed
 tags:
   - name: topic:部品
     main: true
