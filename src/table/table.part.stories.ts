@@ -54,6 +54,32 @@ export const SortedDescending: Story = {
   },
 };
 
+export const SortOrderDescending: Story = {
+  name: "SortOrderDescending",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["名前","状態","更新日"]',
+    rows: '[["R1","完了","2026-11-01"],["R2","保留","2026-11-02"],["R3","未着手","2026-11-03"],["R4","進行中","2026-11-04"],["R5","停止中","2026-11-05"],["R6","未着手","2026-11-06"]]',
+    sort: '{"column":1,"direction":"descending"}',
+    sortOrder: '{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}',
+  },
+};
+
+export const SortOrderAscending: Story = {
+  name: "SortOrderAscending",
+  parameters: { server: { id: "table" } },
+  args: {
+    kind: "data",
+    features: '["sort","pin","filter"]',
+    columns: '["名前","状態","更新日"]',
+    rows: '[["R1","完了","2026-11-01"],["R2","保留","2026-11-02"],["R3","未着手","2026-11-03"],["R4","進行中","2026-11-04"],["R5","停止中","2026-11-05"],["R6","未着手","2026-11-06"]]',
+    sort: '{"column":1,"direction":"ascending"}',
+    sortOrder: '{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}',
+  },
+};
+
 export const FilterSelectOpen: Story = {
   name: "FilterSelectOpen",
   parameters: { server: { id: "table" } },
