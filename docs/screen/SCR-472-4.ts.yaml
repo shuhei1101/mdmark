@@ -3123,6 +3123,24 @@ elements:
     accessible_name: '`selectionActions[].label`'
     tooltip: '`selectionActions[].label`'
     confirm: none
+  - name: 選んだ箇所のボタンの通知ブロック
+    id: selection-actions-notice
+    kind: label
+    component: CMP-472-65#
+    args:
+      - name: name
+        value: 最初の誤りの名前（配列でないときは `selectionActions`、要素の誤りは `selectionActions[{位置}].{キー}`）
+      - name: source
+        value: '`selection-actions`'
+    position: '`<mdmark-comments>` の中の先頭（`comments` の誤りの通知ブロックがあるときはその後ろ）'
+    description: '`selectionActions` の指定の誤りを 1 つだけ出す通知ブロック。コメントの操作と、正しい指定の選んだ箇所のボタンは残す'
+    visible_when: '`selectionActions` が配列でない、要素が `id`・`label`・`icon` を空でない文字列で持たない、`id` が重なるとき。その後に正しい指定を代入すると削除する'
+    refs:
+      - to: IF-797-2
+        item: exceptions[なし（通知ブロック・選んだ箇所のボタンの指定の誤り）]
+        type: references
+        when: インターフェース定義の例外「選んだ箇所のボタンの指定の誤り」を変えるときに、この要素の配置と表示の条件を突き合わせる。
+    status: planned
 mock: docs/mock/pages/ui-canvas/80/side-by-side/
 lead: mdmark が描く先の要素の中に描く文書。Markdown の本文に加え、mdmark が追加する UI の項目（横スクロールする領域のキー操作・表の列名・タスクのチェックボックス・外部ライブラリと拡張のマーカーの場所・拡張記法の部品・記載の警告）を持つ。
 tags:
