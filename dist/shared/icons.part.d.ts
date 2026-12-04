@@ -38,6 +38,7 @@ declare const ICONS: {
     "circle-alert": IconNode;
     lightbulb: IconNode;
     "message-square-warning": IconNode;
+    "message-circle-question": IconNode;
     "triangle-alert": IconNode;
     user: IconNode;
     "octagon-alert": IconNode;

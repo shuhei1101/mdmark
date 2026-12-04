@@ -12318,8 +12318,9 @@ var MARKER_GUIDE = [
   "mdmark-style: \u8FD4\u7B54\u306E Markdown \u306B\u6B21\u306E\u30DE\u30FC\u30AB\u30FC\u3092\u8A18\u8F09\u3059\u308B\u3068\u3001Claude Code \u306E\u753B\u9762\u3067 mdmark \u306E\u5171\u901A\u30B9\u30BF\u30A4\u30EB\u3067\u63CF\u304D\u307E\u3059\u3002\u30DE\u30FC\u30AB\u30FC\u306F\u753B\u9762\u306B\u51FA\u307E\u305B\u3093\u3002",
   '- \u8868\u306E\u7A2E\u985E: \u8868\u3092 <!-- table: {"kind": "data"} --> \u301C <!-- /table --> \u3067\u56F2\u3080',
   "- \u6CE8\u610F\u66F8\u304D: \u5F15\u7528\u306E 1 \u884C\u76EE\u3092 > [!NOTE]\u30FB[!TIP]\u30FB[!IMPORTANT]\u30FB[!WARNING]\u30FB[!CAUTION] \u306B\u3059\u308B",
-  "- \u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u98FE\u308A: \u76F4\u524D\u306B <!-- code: title=\u30D5\u30A1\u30A4\u30EB\u540D lines --> \u3092\u8A18\u8F09\u3057\u3001\u884C\u672B\u306B // [!code ++] \u306A\u3069\u3092\u4ED8\u3051\u308B",
-  "- \u958B\u9589\u306E\u7BC4\u56F2: <!-- details: \u30BF\u30A4\u30C8\u30EB --> \u301C <!-- /details --> \u3067\u56F2\u3080",
+  '- \u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u98FE\u308A: \u76F4\u524D\u306B <!-- code: {"title": "\u30D5\u30A1\u30A4\u30EB\u540D", "lines": true} --> \u3092\u8A18\u8F09\u3057\u3001\u884C\u672B\u306B // [!code ++] \u306A\u3069\u3092\u4ED8\u3051\u308B',
+  '- \u958B\u9589\u306E\u7BC4\u56F2: <!-- details: {"title": "\u30BF\u30A4\u30C8\u30EB"} --> \u301C <!-- /details --> \u3067\u56F2\u3080',
+  '- \u9589\u3058\u305F\u30BB\u30AF\u30B7\u30E7\u30F3: \u898B\u51FA\u3057\u306E\u76F4\u5F8C\u306B <!-- section: {"open": false} --> \u3092\u8A18\u8F09\u3059\u308B',
   "- \u30B9\u30C6\u30C3\u30D7: \u756A\u53F7\u4ED8\u304D\u30EA\u30B9\u30C8\u3092 <!-- steps --> \u301C <!-- /steps --> \u3067\u56F2\u3080",
   "- \u30D5\u30A1\u30A4\u30EB\u30C4\u30EA\u30FC: \u8A00\u8A9E tree \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B \u251C\u2500\u2500 \u306A\u3069\u306E\u7F6B\u7DDA\u3067\u8A18\u8F09\u3057\u3001\u6CE8\u91C8\u306F\u540D\u524D\u306E\u5F8C\u308D\u306E \u300C # \u300D\u306B\u7D9A\u3051\u308B",
   "- \u30D0\u30C3\u30B8: \u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092 badge:green:\u5B8C\u4E86 \u306E\u3088\u3046\u306B\u8A18\u8F09\u3059\u308B"
@@ -19478,64 +19479,6 @@ function unclosedWarning(mark) {
   };
 }
 
-// src/table/csv.syntax.ts
-var endRow = (reader) => {
-  reader.row.push(reader.value);
-  reader.rows.push(reader.row);
-  reader.row = [];
-  reader.value = "";
-};
-var readQuoted = (reader) => {
-  const char = reader.text[reader.at];
-  if (char === '"' && reader.text[reader.at + 1] === '"') {
-    reader.value += '"';
-    reader.at += 2;
-    return;
-  }
-  if (char === '"') {
-    reader.quoted = false;
-  } else {
-    reader.value += char;
-  }
-  reader.at += 1;
-};
-var readPlain = (reader) => {
-  const char = reader.text[reader.at];
-  if (char === '"') {
-    reader.quoted = true;
-  } else if (char === ",") {
-    reader.row.push(reader.value);
-    reader.value = "";
-  } else if (char === "\r" && reader.text[reader.at + 1] === "\n") {
-  } else if (char === "\n") {
-    endRow(reader);
-  } else {
-    reader.value += char;
-  }
-  reader.at += 1;
-};
-var parseCsv = (text2) => {
-  const reader = {
-    text: text2,
-    at: 0,
-    rows: [],
-    row: [],
-    value: "",
-    quoted: false
-  };
-  while (reader.at < text2.length) {
-    if (reader.quoted) {
-      readQuoted(reader);
-    } else {
-      readPlain(reader);
-    }
-  }
-  if (reader.value !== "" || reader.row.length > 0) {
-    endRow(reader);
-  }
-  return reader.rows;
-};
-
 // src/footnote/footnote.syntax.ts
 var DEF_OPEN = "mdmark_footnote_def_open";
 var DEF_CLOSE = "mdmark_footnote_def_close";
@@ -20226,6 +20169,132 @@ function matchableChildren(inline2) {
   return positions;
 }
 
+// src/code-block/code-block.syntax.ts
+function readLineNumbers(options) {
+  const { key, entries, lineStart, lineCount, warnings } = options;
+  const numbers = /* @__PURE__ */ new Set();
+  if (!Array.isArray(entries)) {
+    return numbers;
+  }
+  const last = lineStart + lineCount - 1;
+  entries.forEach((entry, index) => {
+    const label = `${key}[${index}]`;
+    const from = typeof entry === "number" ? entry : Number(entry.from);
+    const to = typeof entry === "number" ? entry : entry.to === void 0 ? from : Number(entry.to);
+    if (to < from) {
+      warnings.push({
+        label: `${label}.to`,
+        message: `to \u304C from \u3088\u308A\u5C0F\u3055\u3044\u7BC4\u56F2\u3067\u3059\uFF08from ${from}\u3001to ${to}\uFF09\u3002{"from": 2, "to": 4} \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      });
+      return;
+    }
+    if (from < lineStart || to > last) {
+      warnings.push({
+        label,
+        message: `\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B\u7121\u3044\u884C\u306E\u756A\u53F7 ${from === to ? from : `${from}\u301C${to}`} \u3067\u3059\u3002\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306F ${lineStart}\u301C${last} \u884C\u76EE\u3067\u3059\u3002`
+      });
+      return;
+    }
+    for (let line = from; line <= to; line++) {
+      numbers.add(line - lineStart + 1);
+    }
+  });
+  return numbers;
+}
+function readCodeSpec(options) {
+  const { options: spec, lineCount } = options;
+  const warnings = [];
+  const lines = spec.lines;
+  const lineStart = typeof lines?.start === "number" ? lines.start : 1;
+  const highlights = readLineNumbers({
+    key: "highlight",
+    entries: spec.highlight,
+    lineStart,
+    lineCount,
+    warnings
+  });
+  const folds = readLineNumbers({
+    key: "fold",
+    entries: spec.fold,
+    lineStart,
+    lineCount,
+    warnings
+  });
+  return {
+    title: typeof spec.title === "string" ? spec.title : "",
+    lineNumbers: lines !== void 0,
+    lineStart,
+    wrap: spec.wrap === true,
+    raw: spec.raw === true,
+    treeWarning: spec.tree_warning !== false,
+    highlights,
+    folds,
+    warnings
+  };
+}
+
+// src/layout/details.syntax.ts
+var titleParser = new MarkdownItCallable();
+var DEFAULT_DETAILS_TITLE = "\u8A73\u7D30";
+
+// src/table/csv.syntax.ts
+var endRow = (reader) => {
+  reader.row.push(reader.value);
+  reader.rows.push(reader.row);
+  reader.row = [];
+  reader.value = "";
+};
+var readQuoted = (reader) => {
+  const char = reader.text[reader.at];
+  if (char === '"' && reader.text[reader.at + 1] === '"') {
+    reader.value += '"';
+    reader.at += 2;
+    return;
+  }
+  if (char === '"') {
+    reader.quoted = false;
+  } else {
+    reader.value += char;
+  }
+  reader.at += 1;
+};
+var readPlain = (reader) => {
+  const char = reader.text[reader.at];
+  if (char === '"') {
+    reader.quoted = true;
+  } else if (char === ",") {
+    reader.row.push(reader.value);
+    reader.value = "";
+  } else if (char === "\r" && reader.text[reader.at + 1] === "\n") {
+  } else if (char === "\n") {
+    endRow(reader);
+  } else {
+    reader.value += char;
+  }
+  reader.at += 1;
+};
+var parseCsv = (text2) => {
+  const reader = {
+    text: text2,
+    at: 0,
+    rows: [],
+    row: [],
+    value: "",
+    quoted: false
+  };
+  while (reader.at < text2.length) {
+    if (reader.quoted) {
+      readQuoted(reader);
+    } else {
+      readPlain(reader);
+    }
+  }
+  if (reader.value !== "" || reader.row.length > 0) {
+    endRow(reader);
+  }
+  return reader.rows;
+};
+
 // src/tree/tree.part.ts
 var EXTENSIONS_BY_ICON = {
   "file-text": ["md", "mdx", "txt", "rst"],
@@ -20548,38 +20617,9 @@ var tableKindOf = (args) => {
     return "default";
   }
 };
-var highlightLines = (value) => {
-  const lines = /* @__PURE__ */ new Set();
-  for (const part of value.split(",")) {
-    const [from, to] = part.split("-").map((item) => Number(item.trim()));
-    if (from === void 0 || !Number.isInteger(from)) {
-      continue;
-    }
-    const last = to !== void 0 && Number.isInteger(to) ? to : from;
-    for (let line = from; line <= last; line += 1) {
-      lines.add(line);
-    }
-  }
-  return lines;
-};
-var codeOptionsOf = (args) => {
-  const options = {
-    lineNumbers: false,
-    highlight: /* @__PURE__ */ new Set()
-  };
-  for (const match of args.matchAll(/(\w+)(?:=("[^"]*"|\S+))?/g)) {
-    const [, key, raw] = match;
-    const value = raw?.replace(/^"|"$/g, "");
-    if (key === "title" && value !== void 0) {
-      options.title = value;
-    } else if (key === "lines") {
-      options.lineNumbers = true;
-    } else if (key === "highlight" && value !== void 0) {
-      options.highlight = highlightLines(value);
-    }
-  }
-  if (argOf(args, "tree_warning") === false) options.plainTree = false;
-  return options;
+var jsonArgsOf = (args) => {
+  const read = readMarkArgs(args);
+  return read.kind === "json" ? read.options : void 0;
 };
 var argOf = (args, key) => {
   try {
@@ -20626,16 +20666,17 @@ var MARKER_HANDLERS = new Map([
   [
     "code",
     (state, marker) => {
-      state.pendingCode = codeOptionsOf(marker.args);
+      state.pendingCode = jsonArgsOf(marker.args) ?? {};
     }
   ],
   [
     "details",
     (state, marker) => {
       if (state.parts.fold) {
+        const title = jsonArgsOf(marker.args)?.title;
         openFrame(state, {
           kind: "details",
-          title: marker.args,
+          title: typeof title === "string" && title !== "" ? title : DEFAULT_DETAILS_TITLE,
           index: state.foldCount.value++
         });
       }
@@ -20699,7 +20740,7 @@ var applyMarker = (state, marker) => {
   MARKER_HANDLERS.get(marker.name)?.(state, marker);
 };
 var openSection = (state, args) => {
-  const closed = args === "closed" || /"open"\s*:\s*false/.test(args);
+  const closed = jsonArgsOf(args)?.open === false;
   const list2 = currentList(state);
   const heading2 = list2.at(-1);
   if (!closed || heading2?.kind !== "heading" || heading2.heading === void 0) {
@@ -20864,20 +20905,21 @@ var partBlockOf = (options) => {
 };
 var isPlainTree = (options) => options.plainTree && options.parts.tree && options.parts.code && !PLAIN_TREE_EXCLUDED_LANGUAGES.includes(options.lang) && countTreeLines(options.source) >= PLAIN_TREE_MIN_LINES;
 var handleFence = (state, chunk) => {
-  const options = state.pendingCode ?? {
-    lineNumbers: false,
-    highlight: /* @__PURE__ */ new Set()
-  };
+  const pending = state.pendingCode;
   state.pendingCode = void 0;
   const token = chunk.tokens[0];
   const lang = (token?.info ?? "").trim().split(/\s+/)[0] ?? "";
   const source = (token?.content ?? "").replace(/\n$/, "");
+  const spec = readCodeSpec({
+    options: pending ?? {},
+    lineCount: source.split("\n").length
+  });
   const part = partBlockOf({
     parts: state.parts,
     lang,
     source,
     line: lineOf(state, chunk),
-    plainTree: options.plainTree !== false
+    plainTree: spec.treeWarning
   });
   if (part !== void 0) {
     push(state, part);
@@ -20894,15 +20936,15 @@ var handleFence = (state, chunk) => {
     if (mark !== void 0) {
       return { ...line, mark };
     }
-    return options.highlight.has(index + 1) ? { ...line, mark: "highlight" } : line;
+    return spec.highlights.has(index + 1) ? { ...line, mark: "highlight" } : line;
   });
   push(state, {
     kind: "code",
     line: lineOf(state, chunk),
     code: {
       lang,
-      ...options.title === void 0 ? {} : { title: options.title },
-      lineNumbers: options.lineNumbers,
+      ...spec.title === "" ? {} : { title: spec.title },
+      lineNumbers: spec.lineNumbers,
       lines
     }
   });

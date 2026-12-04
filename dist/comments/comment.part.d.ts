@@ -1,3 +1,4 @@
+import type { MdmarkSelectionAction } from "./spec.ts";
 /** 入力欄に出す通知し。`empty` は本文が空のまま保存したとき、`failed` は保存できなかったとき。`updateFailed`・`removeFailed` は吹き出しで修正・削除できなかったとき、`removeConfirm` は削除の確認の文 */
 export declare const COMMENT_MESSAGES: {
     empty: string;
@@ -108,4 +109,13 @@ export declare function renderCommentMarker(props: {
     current?: boolean;
     /** 箇所を包む、いちばん外側の閉じた要素の種類 */
     closed?: CommentClosedKind;
+}): string;
+/** 本文を選んだときにコメントのボタンの右に並べる、利用側が指定したアイコンだけのボタンの並びの HTML を返却する */
+export declare function renderSelectionActions(props: {
+    /** 指定の順のボタン。`svg` は探したアイコン（見つからなければ持たない） */
+    actions: Array<MdmarkSelectionAction & {
+        svg?: string;
+    }>;
+    /** コメントのボタンの下に折り返して並べるか（既定 `false`） */
+    wrapped?: boolean;
 }): string;

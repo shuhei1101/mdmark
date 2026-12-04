@@ -1,4 +1,5 @@
-import { type MdmarkComment, type MdmarkCommentDraft } from "./spec.ts";
+import { type FetchHead, type ImportIconModule } from "../inline-icons.ts";
+import { type MdmarkComment, type MdmarkCommentDraft, type MdmarkSelectionAction } from "./spec.ts";
 /** コメントの編集のイベントの値 */
 export type MdmarkCommentEditDetail = {
     /** 編集したコメントの `id` */
@@ -13,6 +14,32 @@ export type MdmarkCommentRemoveDetail = {
 };
 /** 選んだ箇所のイベントの値 */
 export type MdmarkCommentQuoteDetail = Omit<MdmarkCommentDraft, "body">;
+/** 選んだ箇所のボタンのイベントの値 */
+export type MdmarkSelectionActionDetail = MdmarkCommentQuoteDetail & {
+    /** 押したボタンの `id` */
+    id: string;
+};
+/** 探したアイコンの svg を付けた選んだ箇所のボタン（見つからなければ `svg` を持たない） */
+type ResolvedAction = MdmarkSelectionAction & {
+    svg?: string;
+};
+/** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
+export declare function resolveActionIcons(options: {
+    /** `checkSelectionActions` の `actions` */
+    actions: Array<MdmarkSelectionAction & {
+        index: number;
+    }>;
+    /** モジュールを読み込む関数（省くと `findIconNode` の既定） */
+    importModule?: ImportIconModule;
+    /** `HEAD` を送信する関数（省くと `findIconNode` の既定） */
+    fetchHead?: FetchHead;
+}): Promise<{
+    buttons: ResolvedAction[];
+    missing: Array<{
+        index: number;
+        name: string;
+    }>;
+}>;
 /** カスタム要素の名前 */
 export declare const COMMENTS_ELEMENT_NAME = "mdmark-comments";
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -35,6 +62,9 @@ export declare class MdmarkCommentsElement extends BaseElement {
     /** 箇所を探す前に、空白のほかに除外する文字。省くと除外しない */
     get matchIgnore(): string | undefined;
     set matchIgnore(value: string | undefined);
+    /** 本文を選んだときにコメントのボタンの直後に並べる、アイコンだけのボタン。省くと出さない */
+    get selectionActions(): MdmarkSelectionAction[] | undefined;
+    set selectionActions(value: MdmarkSelectionAction[] | undefined);
     /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、付け直しを予約する */
     connectedCallback(): void;
     /** マーカーを削除して文字を元に戻し、`document` の受け取りを解除する */

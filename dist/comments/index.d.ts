@@ -1,4 +1,4 @@
-import { type MdmarkCommentDraft, type MdmarkCommentStore } from "./spec.ts";
+import { type MdmarkCommentDraft, type MdmarkCommentStore, type MdmarkSelectionAction } from "./spec.ts";
 /** `attachComments` の Promise の値 */
 export type CommentsController = {
     /** マーカーを削除して文字を元に戻し、配置した要素と受け取りを解除する。2 回目以降は何もしない */
@@ -20,10 +20,18 @@ export type CommentsPartModule = {
         closeOnEvent?: boolean;
         onQuote?: CommentQuoteHandler;
         matchIgnore?: string;
+        selectionActions?: Array<MdmarkSelectionAction & {
+            svg?: string;
+        }>;
+        onSelectionAction?: SelectionActionHandler;
     }) => Promise<CommentsController>;
 };
 /** ボタンを押したときに入力欄を開かずに選んだ箇所を受け取る関数 */
 export type CommentQuoteHandler = (draft: Omit<MdmarkCommentDraft, "body">) => void;
+/** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る関数 */
+export type SelectionActionHandler = (detail: Omit<MdmarkCommentDraft, "body"> & {
+    id: string;
+}) => void;
 /** 枠を箇所の下に配置し、下に収まらなければ上に配置し、左右は画面の中に収める */
 export declare function placePopover(options: {
     /** 配置する枠 */
@@ -49,4 +57,10 @@ export declare function attachComments(options: {
     onQuote?: CommentQuoteHandler;
     /** 箇所を探す前に、空白のほかに除外する文字。省くと除外しない */
     matchIgnore?: string;
+    /** コメントのボタンの直後に並べる選んだ箇所のボタン（`svg` は探したアイコン。コメントのカスタム要素だけが指定する） */
+    selectionActions?: Array<MdmarkSelectionAction & {
+        svg?: string;
+    }>;
+    /** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る */
+    onSelectionAction?: SelectionActionHandler;
 }): Promise<CommentsController>;

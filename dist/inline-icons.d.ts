@@ -7,6 +7,24 @@ export type ImportIconModule = (url: string) => Promise<unknown>;
 export type FetchHead = (url: string) => Promise<Response>;
 /** まとめていない名前のアイコンを読み込む jsDelivr の URL を返却する */
 export declare const lucideIconUrl: (name: string) => string;
+/** アイコンの名前を `icons` → Lucide のモジュールの順に探し、見つからなければ Lucide に無い名前か（`HEAD` が 404 か）を返却する */
+export declare const findIconNode: (options: {
+    /** アイコンの名前 */
+    name: string;
+    /** `opts.icons`（`<mdmark-comments>` は空のオブジェクト） */
+    icons: Record<string, MdmarkIconNode>;
+    /** モジュールを読み込む関数（既定 `(url) => import(url)`） */
+    importModule?: ImportIconModule;
+    /** `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`） */
+    fetchHead?: FetchHead;
+}) => Promise<{
+    node: MdmarkIconNode;
+} | {
+    node: undefined;
+    notFound: boolean;
+}>;
+/** Lucide に無いアイコンの名前の記載の警告の本文を返却する */
+export declare const missingIconMessage: (name: string) => string;
 /** 中が空の行内のアイコンの名前ごとに、`icons` に無ければ jsDelivr のモジュールを 1 回だけ読み込み、svg を同じ名前の全ての場所に入れる。読み込めない名前は行内のコードに戻し、404 は記載の警告、それ以外は文書の先頭に通知ブロックを 1 つだけ配置する */
 export declare const loadInlineIcons: (options: {
     /** 描く先の要素 */

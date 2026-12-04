@@ -2,10 +2,10 @@
 export declare function renderNotice(options: {
     /** 読み込めなかったマーカーの名前。`diff-content` では取り出せなかったリビジョンの説明（複数なら `「…」と「…」` の中身）。`diff-blocks`・`icons` では使用しない */
     name: string;
-    /** 図のマーカーか（既定 `true`）。`diff-revisions`・`diff-content`・`diff-blocks` では使用しない */
+    /** 図のマーカーか（既定 `true`）。`diff-revisions`・`diff-content`・`diff-blocks`・`selection-actions` では使用しない */
     figure?: boolean;
     /** 読み込めなかったもの（既定 `library`） */
-    source?: "library" | "extension" | "part" | "diff-revisions" | "diff-content" | "diff-blocks" | "icons" | "table-data" | "data";
-    /** `table-data`・`data` の本文で、指定の名前に続ける誤りの内容と修正方法 */
+    source?: "library" | "extension" | "part" | "diff-revisions" | "diff-content" | "diff-blocks" | "icons" | "table-data" | "data" | "selection-actions";
+    /** `table-data`・`data` の本文で、指定の名前に続ける誤りの内容と修正方法。`selection-actions` では使用しない */
     reason?: string;
 }): string;

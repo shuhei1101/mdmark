@@ -17553,7 +17553,7 @@ var require_lucide = __commonJS({
       ["path", { d: "M8 12h8" }],
       ["path", { d: "M12 8v8" }]
     ];
-    var MessageCircleQuestionMark = [
+    var MessageCircleQuestionMark2 = [
       [
         "path",
         {
@@ -25536,8 +25536,8 @@ var require_lucide = __commonJS({
       MessageCircleMore,
       MessageCircleOff,
       MessageCirclePlus,
-      MessageCircleQuestion: MessageCircleQuestionMark,
-      MessageCircleQuestionMark,
+      MessageCircleQuestion: MessageCircleQuestionMark2,
+      MessageCircleQuestionMark: MessageCircleQuestionMark2,
       MessageCircleReply,
       MessageCircleText,
       MessageCircleWarning,
@@ -27733,8 +27733,8 @@ var require_lucide = __commonJS({
     exports.MessageCircleMore = MessageCircleMore;
     exports.MessageCircleOff = MessageCircleOff;
     exports.MessageCirclePlus = MessageCirclePlus;
-    exports.MessageCircleQuestion = MessageCircleQuestionMark;
-    exports.MessageCircleQuestionMark = MessageCircleQuestionMark;
+    exports.MessageCircleQuestion = MessageCircleQuestionMark2;
+    exports.MessageCircleQuestionMark = MessageCircleQuestionMark2;
     exports.MessageCircleReply = MessageCircleReply;
     exports.MessageCircleText = MessageCircleText;
     exports.MessageCircleWarning = MessageCircleWarning;
@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.9960b3c";
+  return "v0.15.0+develop.825d090";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -77035,6 +77035,7 @@ var ICONS = {
   "circle-alert": import_lucide.CircleAlert,
   lightbulb: import_lucide.Lightbulb,
   "message-square-warning": import_lucide.MessageSquareWarning,
+  "message-circle-question": import_lucide.MessageCircleQuestionMark,
   "triangle-alert": import_lucide.TriangleAlert,
   user: import_lucide.User,
   "octagon-alert": import_lucide.OctagonAlert,
@@ -86943,9 +86944,9 @@ function backlinksRule(state) {
 
 // src/layout/details.syntax.ts
 var titleParser = new MarkdownItCallable();
-var DEFAULT_TITLE = "\u8A73\u7D30";
+var DEFAULT_DETAILS_TITLE = "\u8A73\u7D30";
 var readDetailsOptions = (options) => ({
-  title: typeof options.title === "string" && options.title !== "" ? options.title : DEFAULT_TITLE,
+  title: typeof options.title === "string" && options.title !== "" ? options.title : DEFAULT_DETAILS_TITLE,
   open: options.open === true
 });
 var buildDetailsRanges = (state) => {

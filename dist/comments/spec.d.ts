@@ -42,6 +42,15 @@ export type MdmarkCommentsHandle = {
     /** マーカーを削除して文字を元の並びに戻し、ボタン・入力欄・吹き出し・一覧と `document` の受け取りを解除する。2 回目以降は何もしない */
     destroy: () => void;
 };
+/** `<mdmark-comments>` の `selectionActions` の 1 件 */
+export type MdmarkSelectionAction = {
+    /** ボタンの ID。`mdmark-selection-action` の `detail.id` で通知する */
+    id: string;
+    /** ボタンの名前。`aria-label` と `title` に入れる */
+    label: string;
+    /** アイコンの名前。配布物にまとめたアイコン → Lucide のモジュールの順に探す */
+    icon: string;
+};
 /** `load`・`save` が返却した値が `MdmarkComment` の構造かを返却する */
 export declare function isComment(value: unknown): value is MdmarkComment;
 /** 読み込みと保存の関数が `load`・`save` の関数を持ち、`update`・`remove` を持つなら関数かを確認し、合わなければ `name` を含む `TypeError` を投げる */
@@ -51,4 +60,11 @@ export declare function checkCommentOptions(el: unknown, opts: unknown): asserts
     store: MdmarkCommentStore;
     docId: string;
     matchIgnore?: string;
+};
+/** `selectionActions` に代入した値から正しい指定の要素を指定の順に取り出し、最初の誤りの指定の名前を返却する */
+export declare function checkSelectionActions(value: unknown): {
+    actions: Array<MdmarkSelectionAction & {
+        index: number;
+    }>;
+    error?: string;
 };
