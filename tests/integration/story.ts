@@ -1,7 +1,10 @@
 import { createRequire } from "node:module";
 import { type Browser, chromium, type Page } from "playwright";
 import { expect, inject, onTestFinished } from "vitest";
+import { toRgb } from "./colors.ts";
 import { CONNECT_TIMEOUT_MS } from "./storybook-setup.ts";
+
+export { toRgb };
 
 // ストーリーを開く画面の大きさ（狭い幅で折り返しを確認する）
 const VIEWPORT = { width: 420, height: 360 };
@@ -127,10 +130,10 @@ export function resolveColorIn(
   );
 }
 
-/** 2 つの `rgb(r, g, b)` の色のコントラスト比（WCAG 2） */
+/** 2 つの `rgb(r, g, b)`（または `color(srgb r g b)`）の色のコントラスト比（WCAG 2） */
 export function contrastRatio(first: string, second: string): number {
   const luminance = (color: string) => {
-    const [r, g, b] = (color.match(/[\d.]+/g) ?? [])
+    const [r, g, b] = (toRgb(color).match(/[\d.]+/g) ?? [])
       .slice(0, 3)
       .map((value) => {
         const channel = Number(value) / 255;

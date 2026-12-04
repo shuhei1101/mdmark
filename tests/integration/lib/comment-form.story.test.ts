@@ -1,6 +1,11 @@
 import type { Page } from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { createBrowserHolder, pageOverflows, resolveColor } from "../story.ts";
+import {
+  createBrowserHolder,
+  pageOverflows,
+  resolveColor,
+  toRgb,
+} from "../story.ts";
 
 const holder = createBrowserHolder();
 
@@ -50,6 +55,7 @@ test("test_idle", async () => {
     border: getComputedStyle(button).borderTopColor,
     color: getComputedStyle(button).color,
   }));
+  save.color = toRgb(save.color);
   const text = await resolveColor(page, "var(--mdmark-color-text)");
   expect(save).toEqual({
     background: text,

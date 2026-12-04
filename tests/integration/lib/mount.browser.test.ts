@@ -71,6 +71,7 @@ import {
   mapRange,
 } from "../../unit/helpers/map.ts";
 import { stripSourceLine } from "../../unit/helpers/source-line.ts";
+import { toRgb } from "../colors.ts";
 import {
   ALIAS_EXPECTED_HTML,
   ALIAS_MARKDOWN,
@@ -7289,19 +7290,6 @@ test("test_normal_when_bg_transparent_with_opaque", async () => {
   }
 });
 
-/** 色の計算値を `rgb(R, G, B)` にそろえる（相対色で求めた色は `color(srgb r g b)` で返るため、0〜1 の成分を 0〜255 に丸める） */
-function toRgb(value: string): string {
-  const match = /^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)\)$/.exec(
-    value.trim(),
-  );
-  return match
-    ? `rgb(${match
-        .slice(1)
-        .map((component) => Math.round(Number(component) * 255))
-        .join(", ")})`
-    : value.trim();
-}
-
 // `--mdmark-color-bg` だけを不透明な色で上書きすると、`--mdmark-color-bg-opaque` もその色になり、浮く部品の色が変わらない（正常系）
 test("test_normal_when_bg_overridden", async () => {
   // 準備
@@ -7346,12 +7334,14 @@ test("test_normal_when_outside_mdmark", async () => {
     const popover = find<HTMLElement>(document.body, ".mdmark-comment-popover");
     // 検証: body の直下にあり、明るい配色の地
     expect(el.contains(popover)).toBe(false);
-    expect(getComputedStyle(popover).backgroundColor).toBe(
+    expect(toRgb(getComputedStyle(popover).backgroundColor)).toBe(
       "rgb(255, 255, 255)",
     );
     // 実行・検証: body に mdmark-theme-dark を付けるとダークの地
     document.body.classList.add("mdmark-theme-dark");
-    expect(getComputedStyle(popover).backgroundColor).toBe("rgb(19, 19, 22)");
+    expect(toRgb(getComputedStyle(popover).backgroundColor)).toBe(
+      "rgb(19, 19, 22)",
+    );
     await userEvent.keyboard("{Escape}");
   } finally {
     await resetThemed();
