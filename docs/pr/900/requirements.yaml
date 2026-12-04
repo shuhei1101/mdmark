@@ -13,13 +13,14 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-472-14.yaml
     impact: changed
-    detail: 文書を切り替えた後と、プレビューを拡大・縮小した後も、エディタとプレビューが同じ箇所を指す。プレビューを拡大・縮小・倍率を戻す操作を追加する
+    detail: 文書を切り替えた後と、プレビューを拡大・縮小した後も、エディタとプレビューが同じ箇所を指す
     depends_on:
       - docs/scenario/SC-472-10.yaml
+      - docs/scenario/SC-900-1.yaml
   - kind: single
     scenario: docs/scenario/SC-472-48.yaml
-    impact: following
-    detail: 差分のプレビューと 1 つのプレビューとの関係に追随する
+    impact: changed
+    detail: プレビューを開いたまま差分を開くと、差分のパネルは別に開いて追従せず、プレビューは差分ビューの変更後の側を色分けせずに描く
     depends_on:
       - docs/scenario/SC-472-10.yaml
   - kind: single
@@ -45,6 +46,12 @@ use_cases:
       - docs/scenario/SC-472-10.yaml
       - docs/scenario/SC-472-77.yaml
       - docs/scenario/SC-472-14.yaml
+  - kind: single
+    scenario: docs/scenario/SC-900-1.yaml
+    impact: new
+    detail: プレビューをショートカットかコマンドで拡大・縮小し、既定の倍率に戻す。倍率は文書を切り替えても保つ
+    depends_on:
+      - docs/scenario/SC-472-10.yaml
 docs:
   - page: docs/guide/VSCodeで確認する-プレビューを開く.md
     new: false
