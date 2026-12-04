@@ -27,7 +27,7 @@ const REPLY = [
   "const a = 1;",
   "```",
   "",
-  "<!-- details: 詳細 -->",
+  '<!-- details: {"title": "詳細"} -->',
   "",
   "中身",
   "",
