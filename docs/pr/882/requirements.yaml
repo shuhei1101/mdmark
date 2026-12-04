@@ -27,3 +27,6 @@ scope_out:
   - item: map が読み取る stateDiagram・erDiagram・classDiagram・architecture-beta・C4・gitGraph・journey・mindmap・timeline・gantt・block-beta の `;` を文の区切りにすること
     reason: Mermaid がこれらの種類で `;` を文の区切りとして受け付けない（見出しの後ろの `;` は読み取りの誤りになるか、文字として扱う）ため、map も同じく区切りにしない
     plan: none
+  - item: 'MOD-589-1 の `mermaidMainBranchOf` の `status: planned`'
+    reason: 関数は develop で実装済みだが、設計書の状態が `planned` のまま残っている。この作業 PR が実装した関数ではない
+    plan: none
