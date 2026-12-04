@@ -5484,3 +5484,55 @@ test("test_normal_when_tabs_wrap_specified", async () => {
     ).toEqual(["macOS", "Windows"]);
   }
 });
+
+// ビューのマーカーの columns.{列名}.sort_order を範囲の表の data-sort-order に写し、読み込めない指定をビューの範囲の上の記載の警告にする（正常系（ビューの値ごとの並べ替えの順））
+test("test_normal_when_view_sort_order", async () => {
+  // 準備
+  const render = await loadRender();
+  const view = (mark: string): string =>
+    [
+      `<!-- view: ${mark} -->`,
+      "",
+      "| 名前 | 状態 |",
+      "| --- | --- |",
+      "| 調査 | 未着手 |",
+      "| 設計 | 完了 |",
+      "",
+      "<!-- /view -->",
+      "",
+    ].join("\n");
+  const markdown = [
+    view(
+      '{"board": {"group": {"column": "状態"}}, "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}',
+    ),
+    view(
+      '{"board": {"group": {"column": "状態"}}, "columns": {"状態": {"sort_order": {"未着手": 1, "完了": "4"}}}}',
+    ),
+  ].join("\n");
+  // 実行
+  const html = render(markdown);
+  // 検証
+  const parts = html.split('<div class="mdmark-view"');
+  expect(parts).toHaveLength(3);
+  const tableTag = (part: string): string =>
+    /<div[^>]* class="mdmark-table"[^>]*>/.exec(part)?.[0] ?? "";
+  const sortOrderOf = (part: string): unknown => {
+    const raw = /data-sort-order="([^"]*)"/.exec(tableTag(part))?.[1];
+    return raw === undefined
+      ? undefined
+      : JSON.parse(raw.replaceAll("&quot;", '"'));
+  };
+  // ビュー A: 読み込めた指定を写し、範囲の上に警告を出さない
+  expect(sortOrderOf(parts[1] ?? "")).toEqual({ 1: { 未着手: 1, 完了: 4 } });
+  expect(parts[0]).not.toContain("mdmark-syntax-warning");
+  // ビュー B: 写さず、範囲の前に警告を 1 つ出す
+  expect(sortOrderOf(parts[2] ?? "")).toBeUndefined();
+  const warnings = (parts[1] ?? "")
+    .split('<div class="mdmark-syntax-warning"')
+    .slice(1);
+  expect(warnings).toHaveLength(1);
+  expect(plainText(warnings[0] ?? "")).toContain("columns.状態.sort_order");
+  expect(
+    html.match(/<div class="mdmark-syntax-warning" role="note">/g),
+  ).toHaveLength(1);
+});

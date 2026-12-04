@@ -7289,6 +7289,19 @@ test("test_normal_when_bg_transparent_with_opaque", async () => {
   }
 });
 
+/** 色の計算値を `rgb(R, G, B)` にそろえる（相対色で求めた色は `color(srgb r g b)` で返るため、0〜1 の成分を 0〜255 に丸める） */
+function toRgb(value: string): string {
+  const match = /^color\(srgb ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+)\)$/.exec(
+    value.trim(),
+  );
+  return match
+    ? `rgb(${match
+        .slice(1)
+        .map((component) => Math.round(Number(component) * 255))
+        .join(", ")})`
+    : value.trim();
+}
+
 // `--mdmark-color-bg` だけを不透明な色で上書きすると、`--mdmark-color-bg-opaque` もその色になり、浮く部品の色が変わらない（正常系）
 test("test_normal_when_bg_overridden", async () => {
   // 準備
@@ -7301,9 +7314,11 @@ test("test_normal_when_bg_overridden", async () => {
     // 検証
     expect(getComputedStyle(el).backgroundColor).toBe("rgb(34, 34, 34)");
     expect(
-      getComputedStyle(el).getPropertyValue("--mdmark-color-bg-opaque").trim(),
+      toRgb(getComputedStyle(el).getPropertyValue("--mdmark-color-bg-opaque")),
     ).toBe("rgb(34, 34, 34)");
-    expect(getComputedStyle(tip).backgroundColor).toBe("rgb(34, 34, 34)");
+    expect(toRgb(getComputedStyle(tip).backgroundColor)).toBe(
+      "rgb(34, 34, 34)",
+    );
     await userEvent.unhover(document.body);
   } finally {
     await resetThemed();
@@ -26390,4 +26405,129 @@ test("test_normal_when_document_key_storage_unavailable", async () => {
   // 検証
   expect(warn).toHaveBeenCalled();
   expect(documentKeyParts(el).steps().open).toBe(false);
+});
+
+// `--mdmark-color-bg` だけを透明・半透明にすると、`--mdmark-color-bg-opaque` はテーマの既定の背景色か、既定の背景色に重ねた色になる（正常系（背景だけを透明・半透明にする））
+test("test_normal_when_bg_transparent_only", async () => {
+  // 準備
+  addOuterStyle(".mdmark { --mdmark-color-bg: transparent }");
+  await emulateColorScheme("light");
+  try {
+    const { el, figure } = await mountNotedMapEr(`\n${SMALL_TABLE}`);
+    const opaque = (): string =>
+      toRgb(getComputedStyle(el).getPropertyValue("--mdmark-color-bg-opaque"));
+    // 実行
+    const tip = await openDiagramTip(figure);
+    // 検証: 透明のときは既定の背景色
+    expect(opaque()).toBe("rgb(255, 255, 255)");
+    expect(toRgb(getComputedStyle(tip).backgroundColor)).toBe(
+      "rgb(255, 255, 255)",
+    );
+    // 実行: 半透明に替える
+    addOuterStyle(".mdmark { --mdmark-color-bg: rgba(0, 0, 0, 0.2) }");
+    // 検証: 既定の背景色に重ねた色
+    expect(opaque()).toBe("rgb(204, 204, 204)");
+    expect(toRgb(getComputedStyle(tip).backgroundColor)).toBe(
+      "rgb(204, 204, 204)",
+    );
+    await userEvent.unhover(document.body);
+  } finally {
+    await resetThemed();
+  }
+});
+
+// map の部品のモジュールを読み込めないと、map が描く種類の mermaid のコードブロックの前に通知ブロックを配置し、コードブロックのまま残す（異常系（map の部品を読み込めない））
+test("test_error_when_map_module_not_found", async () => {
+  // 準備
+  const mdmark = await loadNamedBuilt("map-rejected");
+  mdmark.setPartModuleLoader("map", () =>
+    Promise.reject(new Error("map を読み込めない")),
+  );
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const el = createElement();
+  const markdown = [
+    "```mermaid",
+    "flowchart LR",
+    "  a[入力] --> b[出力]",
+    "```",
+    "",
+    mapRange({ mermaid: "sequenceDiagram\n  A->>B: 依頼\n" }),
+  ].join("\n");
+  // 実行
+  expect(() => handles.push(mdmark.mount(el, { markdown }))).not.toThrow();
+  // 検証
+  await vi.waitFor(() =>
+    expect(el.querySelectorAll(".mdmark-notice")).toHaveLength(2),
+  );
+  const codes = [...el.querySelectorAll<HTMLElement>("div.mdmark-code")];
+  expect(codes).toHaveLength(2);
+  for (const code of codes) {
+    expect(code.checkVisibility()).toBe(true);
+    const notice = code.previousElementSibling;
+    expect(notice?.classList.contains("mdmark-notice")).toBe(true);
+    expect(notice?.querySelector(".mdmark-notice-title")?.textContent).toBe(
+      "この図を表示できません",
+    );
+  }
+  expect(el.textContent).not.toContain("図を読み込んでいます");
+  expect(error).toHaveBeenCalled();
+});
+
+/** 名前・状態の 2 列 6 行の表。状態は上から 完了・保留・未着手・進行中・停止中・未着手 */
+const SORT_ORDER_VIEW_TABLE = [
+  "| 名前 | 状態 |",
+  "| --- | --- |",
+  "| R1 | 完了 |",
+  "| R2 | 保留 |",
+  "| R3 | 未着手 |",
+  "| R4 | 進行中 |",
+  "| R5 | 停止中 |",
+  "| R6 | 未着手 |",
+].join("\n");
+
+// ビューのマーカーの columns.{列名}.sort_order の列を、表形式で番号の順に並べ、ボードは変えない（正常系（ビューの値ごとの並べ替えの順））
+test("test_normal_when_view_sort_order", async () => {
+  // 準備
+  const el = createElement();
+  const view = (args: string): string =>
+    `<!-- view: ${args} -->\n\n${SORT_ORDER_VIEW_TABLE}\n\n<!-- /view -->\n`;
+  await mountTracked(el, {
+    markdown: [
+      view(
+        '{"board": {"group": {"column": "状態"}}, "initial": "table", "columns": {"状態": {"sort_order": {"未着手": 1, "停止中": 2, "進行中": 3, "完了": 4}}}}',
+      ),
+      view('{"board": {"group": {"column": "状態"}}, "initial": "table"}'),
+    ].join("\n"),
+  });
+  await vi.waitFor(() =>
+    expect(el.querySelectorAll(".mdmark-view-switch")).toHaveLength(2),
+  );
+  const [ordered, plain] = [
+    ...el.querySelectorAll<HTMLElement>(".mdmark-view"),
+  ];
+  if (!ordered || !plain) {
+    throw new Error("ビューが 2 つ描かれていません");
+  }
+  const stateHead = find<HTMLElement>(
+    ordered,
+    ".mdmark-view-table thead th:nth-child(2)",
+  );
+  const sortButton = find<HTMLButtonElement>(stateHead, "button.mdmark-sort");
+  // 実行・検証: 状態の列の見出しを 2 回押す
+  sortButton.click();
+  expect(stateHead.getAttribute("aria-sort")).toBe("descending");
+  expect(columnTexts(ordered, 0)).toEqual(["R1", "R4", "R5", "R3", "R6", "R2"]);
+  sortButton.click();
+  expect(stateHead.getAttribute("aria-sort")).toBe("ascending");
+  expect(columnTexts(ordered, 0)).toEqual(["R3", "R6", "R5", "R4", "R1", "R2"]);
+  // 実行・検証: ボードは sort_order を記載しないビューと同じ並び
+  viewSwitchButton(ordered, "board").click();
+  viewSwitchButton(plain, "board").click();
+  const cards = (view: Element): string[] =>
+    [...view.querySelectorAll(".mdmark-view-card-title")].map(
+      (title) => title.textContent ?? "",
+    );
+  expect(viewColumnNames(ordered)).toEqual(viewColumnNames(plain));
+  expect(cards(ordered)).toEqual(cards(plain));
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
 });
