@@ -43,7 +43,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-04T12:04:42.743368+00:00'
   - process: データ設計
-    status: todo
+    status: skipped
+    reason: 5 件とも永続化する項目・設定のキーを増やさないため。#896 の JSON のキーは既存の DATA-472-29・30・31 のまま、#888 の selectionActions は要素のプロパティでインターフェース定義で決め、#889・#892 の長さとしきい値は CSS 変数で mdmark.config.yaml のキー（CFG-472-3）ではない、#895 は workflow の条件だけ
+    updated_by: planner
+    updated_at: '2026-12-04T12:05:26.373649+00:00'
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
