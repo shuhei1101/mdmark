@@ -1003,13 +1003,23 @@ test("test_decorate_tables_when_sort_order", () => {
   const table = (mark: string): string =>
     [`<!-- table: ${mark} -->`, "", body, "<!-- /table -->", ""].join("\n");
   const markdown = [
-    table('{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}'),
-    table('{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": "4"}}}}'),
-    table('{"kind": "data", "columns": {"状態": {"sort_order": ["未着手", "完了"]}}}'),
-    table('{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}'),
+    table(
+      '{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}',
+    ),
+    table(
+      '{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": "4"}}}}',
+    ),
+    table(
+      '{"kind": "data", "columns": {"状態": {"sort_order": ["未着手", "完了"]}}}',
+    ),
+    table(
+      '{"kind": "plain", "columns": {"状態": {"sort_order": {"未着手": 1}}}}',
+    ),
     '<!-- view: {"board": {"group": {"column": "状態"}}} -->',
     "",
-    table('{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}'),
+    table(
+      '{"kind": "data", "columns": {"状態": {"sort_order": {"未着手": 1, "完了": 4}}}}',
+    ),
     "<!-- /view -->",
     "",
   ].join("\n");
@@ -1030,7 +1040,12 @@ test("test_decorate_tables_when_sort_order", () => {
   const segments = html.split('class="mdmark-table"');
   const warned = segments
     .slice(0, 5)
-    .map((segment) => (segment.match(/class="mdmark-syntax-warning"/g) ?? []).length);
+    .map(
+      (segment) =>
+        (segment.match(/class="mdmark-syntax-warning"/g) ?? []).length,
+    );
   expect(warned).toEqual([0, 1, 1, 0, 0]);
-  expect(matches(plainText(html), /columns\.状態\.sort_order/g)).toHaveLength(2);
+  expect(matches(plainText(html), /columns\.状態\.sort_order/g)).toHaveLength(
+    2,
+  );
 });

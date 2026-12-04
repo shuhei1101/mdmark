@@ -4171,7 +4171,11 @@ test("test_attach_tables_when_sort_order_array_or_invalid", async () => {
       ["C", "完了"],
     ],
     arrayColumns: [1],
-    arrayValues: [{ 1: ["完了", "未着手"] }, { 1: ["停止中"] }, { 1: ["完了"] }],
+    arrayValues: [
+      { 1: ["完了", "未着手"] },
+      { 1: ["停止中"] },
+      { 1: ["完了"] },
+    ],
   } as unknown as Parameters<typeof renderTable>[0];
   const arrayRoot = createRootFromHtml(
     renderTable({ ...options, body: renderPlainTable(options) }),
