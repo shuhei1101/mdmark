@@ -1,4 +1,8 @@
-import { FILTER_KINDS, type FilterKind } from "../table/table.logic.ts";
+import {
+  FILTER_KINDS,
+  type FilterKind,
+  isSortOrder,
+} from "../table/table.logic.ts";
 
 /** ボードの列の見出しに使用できるアイコンの名前 */
 export const VIEW_ICON_NAMES = [
@@ -47,6 +51,8 @@ export type MdmarkViewOptions = {
   default?: "board" | "table" | undefined;
   /** 表形式で絞り込みを付ける列と種類 */
   filter?: Record<string, FilterKind> | undefined;
+  /** 表形式で値ごとの並べ替えの順を指定する列と、値をキー・整数の番号を値にした対応。ボードの列と項目の並びには使用しない */
+  sortOrder?: Record<string, Record<string, number>> | undefined;
   /** ボードの列の見出しの値からアイコンの名前を参照する対応。既定の対応に重ねる */
   icons?: Record<string, ViewIconName> | undefined;
 };
@@ -139,6 +145,17 @@ function isIconsOption(icons: unknown): boolean {
   );
 }
 
+/** 列名をキーに値ごとの並べ替えの順の組を値にしたオブジェクトか（省略を含む） */
+function isSortOrderOption(sortOrder: unknown, names: string[]): boolean {
+  return (
+    sortOrder === undefined ||
+    (isRecord(sortOrder) &&
+      Object.entries(sortOrder).every(
+        ([name, order]) => names.includes(name) && isSortOrder(order),
+      ))
+  );
+}
+
 /** `mountView` の引数がインターフェース定義のとおりかを確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
 export function checkViewOptions(
   el: unknown,
@@ -179,6 +196,11 @@ export function checkViewOptions(
   if (!isIconsOption(icons)) {
     throw new TypeError(
       `opts.icons は、値からアイコンの名前を参照するオブジェクトで指定してください。使用できるアイコンは ${VIEW_ICON_NAMES.join("・")} です`,
+    );
+  }
+  if (!isSortOrderOption(opts.sortOrder, columns)) {
+    throw new TypeError(
+      "opts.sortOrder は、opts.columns のどれかをキーに、値をキー・整数の番号を値にしたオブジェクトを値にしたオブジェクトで指定してください",
     );
   }
 }

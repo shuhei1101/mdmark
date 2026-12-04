@@ -161,7 +161,7 @@ function markTreeHit(row: HTMLTableRowElement, word: string): void {
   name.append(text.slice(0, at), mark, text.slice(at + word.length));
 }
 
-/** 行の開閉のボタンの `aria-expanded` と名前を、開いているかに合わせる */
+/** 行の開閉のボタンの `aria-expanded` と名前（`aria-label`・`title`）を、開いているかに合わせる */
 function labelToggle(row: HTMLTableRowElement, expanded: boolean): void {
   const toggle = row.querySelector<HTMLButtonElement>(
     "button.mdmark-tree-toggle",
@@ -170,10 +170,9 @@ function labelToggle(row: HTMLTableRowElement, expanded: boolean): void {
     return;
   }
   toggle.setAttribute("aria-expanded", String(expanded));
-  toggle.setAttribute(
-    "aria-label",
-    `${row.dataset.path ?? ""} を${expanded ? "畳む" : "開く"}`,
-  );
+  const label = `${row.dataset.path ?? ""} を${expanded ? "畳む" : "開く"}`;
+  toggle.setAttribute("aria-label", label);
+  toggle.title = label;
 }
 
 /** 子を持つ行のパス */

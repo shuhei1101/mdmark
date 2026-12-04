@@ -40,6 +40,7 @@ const PROPERTIES = [
   "group",
   "default",
   "filter",
+  "sortOrder",
   "icons",
   "renderCard",
   "selected",
@@ -110,6 +111,7 @@ export class MdmarkViewElement extends BaseElement {
   #group: string | undefined;
   #default: "board" | "table" | undefined;
   #filter: Record<string, FilterKind> | undefined;
+  #sortOrder: Record<string, Record<string, number>> | undefined;
   #icons: Record<string, ViewIconName> | undefined;
   #renderCard: MdmarkViewRenderCard | undefined;
   #selected: string | undefined;
@@ -183,6 +185,17 @@ export class MdmarkViewElement extends BaseElement {
 
   set filter(value: Record<string, FilterKind> | undefined) {
     this.#filter = value;
+    this.#stale = true;
+    this.scheduleRender();
+  }
+
+  /** 表形式で値ごとの並べ替えの順を指定する列名と、値と順の番号の組 */
+  get sortOrder(): Record<string, Record<string, number>> | undefined {
+    return this.#sortOrder;
+  }
+
+  set sortOrder(value: Record<string, Record<string, number>> | undefined) {
+    this.#sortOrder = value;
     this.#stale = true;
     this.scheduleRender();
   }
@@ -493,6 +506,7 @@ export class MdmarkViewElement extends BaseElement {
       ...(this.#group === undefined ? {} : { group: this.#group }),
       ...(this.#default === undefined ? {} : { default: this.#default }),
       ...(this.#filter === undefined ? {} : { filter: this.#filter }),
+      ...(this.#sortOrder === undefined ? {} : { sortOrder: this.#sortOrder }),
       ...(this.#icons === undefined ? {} : { icons: this.#icons }),
     };
   }

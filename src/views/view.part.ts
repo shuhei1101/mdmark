@@ -303,6 +303,17 @@ const viewHead = (options: {
   );
 };
 
+/** 列名をキーにした値ごとの並べ替えの順を、表の部品の列の位置をキーにした `sortOrder` にする（列名に無いキーは除く。空ならキーを持たない） */
+function tableSortOrder(
+  columns: string[],
+  sortOrder: Record<string, Record<string, number>> | undefined,
+): { sortOrder?: Record<number, Record<string, number>> } {
+  const entries = Object.entries(sortOrder ?? {})
+    .map(([name, order]) => [columns.indexOf(name), order] as const)
+    .filter(([column]) => column >= 0);
+  return entries.length > 0 ? { sortOrder: Object.fromEntries(entries) } : {};
+}
+
 /** 項目の表を、`group` の列の値ごとに並べたボードと、表形式で切り替えて出す HTML を返却する */
 export function renderView(props: {
   /** 列名 */
@@ -343,6 +354,8 @@ export function renderView(props: {
   stacked?: boolean | undefined;
   /** ボードの背景のドラッグで横にスクロールするか */
   dragScroll?: boolean | undefined;
+  /** 表形式で値ごとの並べ替えの順を指定する列名と、値と順の番号の組 */
+  sortOrder?: Record<string, Record<string, number>> | undefined;
 }): string {
   const { columns, items, group, id, keys } = props;
   const drawer = props.filterDrawer !== false;
@@ -362,6 +375,7 @@ export function renderView(props: {
     filters,
     ...(drawer ? tableFilterState(props) : { filterValues: [] }),
     ...tableKeyOptions(columns, keys, selected),
+    ...tableSortOrder(columns, props.sortOrder),
     id: `${id}-table`,
   });
   return `<div class="mdmark-view">${head}<div class="mdmark-view-table"${hiddenIf(mode !== "table")}>${table}</div></div>`;

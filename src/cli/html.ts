@@ -65,7 +65,7 @@ const BUNDLE_BODY = [
   '<dialog class="mdmark-bundle-panel" id="mdmark-doc-list-panel" closedby="any" aria-labelledby="mdmark-doc-list-panel-title">',
   '<div class="mdmark-bundle-panel-head">',
   '<p class="mdmark-bundle-panel-title" id="mdmark-doc-list-panel-title">文書の一覧</p>',
-  `<button class="mdmark-bundle-button is-icon" type="button" aria-label="文書の一覧を閉じる" data-panel-close>${CLOSE_ICON}</button>`,
+  `<button class="mdmark-bundle-button is-icon" type="button" aria-label="文書の一覧を閉じる" title="文書の一覧を閉じる" data-panel-close>${CLOSE_ICON}</button>`,
   "</div>",
   "<div data-panel-body></div>",
   "</dialog>",

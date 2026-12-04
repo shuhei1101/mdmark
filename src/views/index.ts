@@ -209,6 +209,7 @@ function viewRoot(
       kind,
     })),
     icons,
+    sortOrder: opts.sortOrder,
     keys: hooks.keys,
     cardSlots: hooks.renderCard !== undefined && hooks.keys !== undefined,
     selected: hooks.selected,
