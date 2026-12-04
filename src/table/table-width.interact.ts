@@ -59,10 +59,30 @@ const LINE_BREAK_SELECTOR = "br, li, p";
 /** セルの 1 行に入る子のノード（行内のコード・バッジ・リンクなどの要素をそのまま持つ） */
 type CellLine = Node[];
 
+/** 折り返す行内のコードの複製に付ける印。`wordsOf` はこの印の `code` の文字を 1 つの単語にする */
+const WRAP_PART_ATTRIBUTE = "data-mdmark-wrap-part";
+
+/** 複製の中の折り返す行内のコードを、最も文字数の多い部分だけを持つ複製に替える */
+const narrowWrappedCodes = (clone: HTMLElement): void => {
+  for (const code of clone.querySelectorAll("code.mdmark-code-wrap")) {
+    let longest = "";
+    for (const part of code.querySelectorAll(".mdmark-code-wrap-part")) {
+      const text = part.textContent ?? "";
+      if ([...text].length > [...longest].length) {
+        longest = text;
+      }
+    }
+    code.classList.remove("mdmark-code-wrap");
+    code.setAttribute(WRAP_PART_ATTRIBUTE, "");
+    code.textContent = longest;
+  }
+};
+
 /** セルを、セルの中で幅を取らない文字を除いて改行（`br`・`li`・`p`）で行に分け、行ごとの子のノードを返却する。描いたセルは書き換えない */
 const linesOf = (cell: HTMLElement): CellLine[] => {
   const clone = cell.cloneNode(true) as HTMLElement;
   removeHiddenText(clone);
+  narrowWrappedCodes(clone);
   const lines: CellLine[] = [];
   let current: CellLine = [];
   const close = (): void => {
@@ -104,8 +124,14 @@ const wordsOf = (line: CellLine): Array<string | Element> => {
     for (const node of nodes) {
       if (node instanceof Element && node.matches("code")) {
         text += " ";
-        for (const word of node.textContent?.match(HALF_WIDTH_WORD) ?? []) {
+        const partWords = node.hasAttribute(WRAP_PART_ATTRIBUTE)
+          ? [node.textContent ?? ""]
+          : undefined;
+        for (const word of partWords ??
+          node.textContent?.match(HALF_WIDTH_WORD) ??
+          []) {
           const code = node.cloneNode(false) as Element;
+          code.removeAttribute(WRAP_PART_ATTRIBUTE);
           code.textContent = word;
           words.push(code);
         }

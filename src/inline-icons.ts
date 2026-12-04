@@ -55,35 +55,44 @@ const blockOf = (root: HTMLElement, element: Element): Element => {
   return block;
 };
 
-/** アイコンの名前の描き方。`opts.icons` に無ければ Lucide のモジュールを読み込み、読み込めなければ `undefined` */
-async function iconNodeFor(options: {
+/** アイコンの名前を `icons` → Lucide のモジュールの順に探し、見つからなければ Lucide に無い名前か（`HEAD` が 404 か）を返却する */
+export const findIconNode = async (options: {
+  /** アイコンの名前 */
   name: string;
+  /** `opts.icons`（`<mdmark-comments>` は空のオブジェクト） */
   icons: Record<string, MdmarkIconNode>;
-  importModule: ImportIconModule;
-}): Promise<MdmarkIconNode | undefined> {
-  const { name, icons, importModule } = options;
+  /** モジュールを読み込む関数（既定 `(url) => import(url)`） */
+  importModule?: ImportIconModule;
+  /** `HEAD` を送信する関数（既定 `(url) => fetch(url, { method: "HEAD" })`） */
+  fetchHead?: FetchHead;
+}): Promise<
+  { node: MdmarkIconNode } | { node: undefined; notFound: boolean }
+> => {
+  const {
+    name,
+    icons,
+    importModule = importByUrl,
+    fetchHead = fetchHeadByUrl,
+  } = options;
   const own = Object.hasOwn(icons, name) ? icons[name] : undefined;
   if (own !== undefined) {
-    return own;
+    return { node: own };
   }
-  try {
-    return iconNodeOf(await importModule(lucideIconUrl(name)));
-  } catch {
-    return undefined;
+  const url = lucideIconUrl(name);
+  const node = await importModule(url).then(iconNodeOf, () => undefined);
+  if (node !== undefined) {
+    return { node };
   }
-}
+  const notFound = await fetchHead(url).then(
+    (response) => response.status === 404,
+    () => false,
+  );
+  return { node: undefined, notFound };
+};
 
-/** Lucide に無いアイコンの名前か（`HEAD` が 404 を返却したか。送信できなければ偽） */
-async function isMissingIcon(
-  name: string,
-  fetchHead: FetchHead,
-): Promise<boolean> {
-  try {
-    return (await fetchHead(lucideIconUrl(name))).status === 404;
-  } catch {
-    return false;
-  }
-}
+/** Lucide に無いアイコンの名前の記載の警告の本文を返却する */
+export const missingIconMessage = (name: string): string =>
+  `の \`${name}\` は Lucide に無いアイコンの名前です。https://lucide.dev/icons/ で名前を確認してください。記載した文字のまま表示しています。`;
 
 /** 描けなかったアイコンを記載した文字に戻し、Lucide に無い名前なら、ブロックの前に記載の警告を配置する */
 function revertIcons(options: {
@@ -100,7 +109,7 @@ function revertIcons(options: {
         "beforebegin",
         renderSyntaxWarning({
           mark: `icon:${name}`,
-          message: `の \`${name}\` は Lucide に無いアイコンの名前です。https://lucide.dev/icons/ で名前を確認してください。記載した文字のまま表示しています。`,
+          message: missingIconMessage(name),
         }),
       );
     }
@@ -140,21 +149,23 @@ export const loadInlineIcons = async (options: {
   let offline = false;
   await Promise.all(
     [...byName].map(async ([name, elements]) => {
-      const node = await iconNodeFor({ name, icons, importModule });
+      const found = await findIconNode({
+        name,
+        icons,
+        importModule,
+        fetchHead,
+      });
       if (!isCurrent()) {
         return;
       }
-      if (node !== undefined) {
-        const svg = iconNodeSvg(node);
+      if (found.node !== undefined) {
+        const svg = iconNodeSvg(found.node);
         for (const element of elements) {
           element.innerHTML = svg;
         }
         return;
       }
-      const notFound = await isMissingIcon(name, fetchHead);
-      if (!isCurrent()) {
-        return;
-      }
+      const { notFound } = found;
       revertIcons({ root, name, elements, notFound });
       if (!notFound) {
         offline = true;

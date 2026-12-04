@@ -86,7 +86,10 @@ export function attachBackToTop(options: {
     );
     const obstacles = [
       ...document.querySelectorAll<HTMLElement>(`body > ${MINIMAP_SELECTOR}`),
-      ...el.querySelectorAll<HTMLElement>(COMMENT_MARGIN_SELECTOR),
+      // 狭い幅で本文に重ねた余白の列は、ボタンが上に重なるので回避しない
+      ...(el.getAttribute("data-comment-margin") === "overlay"
+        ? []
+        : el.querySelectorAll<HTMLElement>(COMMENT_MARGIN_SELECTOR)),
     ];
     const { left, right } = button.getBoundingClientRect();
     let box = { left, right };
@@ -155,7 +158,11 @@ export function attachBackToTop(options: {
   window.addEventListener("resize", schedule);
   const observer = new MutationObserver(schedule);
   observer.observe(document.body, { childList: true });
-  observer.observe(el, { childList: true });
+  observer.observe(el, {
+    childList: true,
+    attributes: true,
+    attributeFilter: ["data-comment-margin"],
+  });
   place();
 
   return () => {

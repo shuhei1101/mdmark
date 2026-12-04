@@ -493,7 +493,7 @@ styles:
       - class_name: .mdmark-selection-action
         target: 選んだ箇所のボタン
         value: 2rem 四方で、コメントのボタンと同じ枠線（`--mdmark-color-border`）・背景（`--mdmark-color-bg-opaque`）・角丸（`--mdmark-radius`）。アイコンと代わりの 1 文字は `--mdmark-color-text`、ポインターを乗せている間の枠線は `--mdmark-color-muted`、`:focus-visible` は `--mdmark-color-link` の 2px の輪郭を 2px 離して出す。値は `docs/mock/refs/898/assets/selection-actions.css`
-      - class_name: .mdmark .mdmark-table :is(th, td) code.mdmark-code-wrap
+      - class_name: .mdmark :is(th, td) code.mdmark-code-wrap
         target: 折り返す表の行内のコード
         value: '`white-space: normal` にして `wbr` の位置で折り返し、中の `.mdmark-code-wrap-part` は `white-space: nowrap`。`overflow-wrap`・`word-break` は既定のまま。表の行内のコードの `white-space: nowrap` の規則より優先する詳細度にする。値は `docs/mock/refs/898/assets/code-wrap.css`'
       - class_name: '[data-comment-margin="overlay"]'

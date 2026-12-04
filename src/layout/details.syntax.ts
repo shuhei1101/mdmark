@@ -15,17 +15,17 @@ import {
 /** タイトルを行内の Markdown として描く解析器（記法のコアルールを持たない） */
 const titleParser = new MarkdownIt();
 
-/** タイトルが空のときのタイトル */
-const DEFAULT_TITLE = "詳細";
+/** `details` のマーカーの `title` が空の文字か無いときのタイトル。mdmark-style の `blocks.ts` も参照する */
+export const DEFAULT_DETAILS_TITLE = "詳細";
 
-/** マーカーの設定の `title`（空の文字か省くと `詳細`）と `open`（省くと `false`）を読み込む */
+/** マーカーの設定の `title`（空の文字か省くと `DEFAULT_DETAILS_TITLE`）と `open`（省くと `false`）を読み込む */
 export const readDetailsOptions = (
   options: MarkOptions,
 ): { title: string; open: boolean } => ({
   title:
     typeof options.title === "string" && options.title !== ""
       ? options.title
-      : DEFAULT_TITLE,
+      : DEFAULT_DETAILS_TITLE,
   open: options.open === true,
 });
 

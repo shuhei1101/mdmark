@@ -1,11 +1,23 @@
+import {
+  type FetchHead,
+  findIconNode,
+  type ImportIconModule,
+  lucideIconUrl,
+  missingIconMessage,
+} from "../inline-icons.ts";
 import { loadPartModule } from "../part-modules.ts";
+import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { bundledIconNode } from "../shared/icons.part.ts";
 import { renderNotice } from "../shared/notice.part.ts";
+import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
 import type { CommentsController } from "./index.ts";
 import {
+  checkSelectionActions,
   isComment,
   type MdmarkComment,
   type MdmarkCommentDraft,
   type MdmarkCommentStore,
+  type MdmarkSelectionAction,
 } from "./spec.ts";
 
 /** コメントの編集のイベントの値 */
@@ -25,6 +37,67 @@ export type MdmarkCommentRemoveDetail = {
 /** 選んだ箇所のイベントの値 */
 export type MdmarkCommentQuoteDetail = Omit<MdmarkCommentDraft, "body">;
 
+/** 選んだ箇所のボタンのイベントの値 */
+export type MdmarkSelectionActionDetail = MdmarkCommentQuoteDetail & {
+  /** 押したボタンの `id` */
+  id: string;
+};
+
+/** 探したアイコンの svg を付けた選んだ箇所のボタン（見つからなければ `svg` を持たない） */
+type ResolvedAction = MdmarkSelectionAction & { svg?: string };
+
+/** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
+export async function resolveActionIcons(options: {
+  /** `checkSelectionActions` の `actions` */
+  actions: Array<MdmarkSelectionAction & { index: number }>;
+  /** モジュールを読み込む関数（省くと `findIconNode` の既定） */
+  importModule?: ImportIconModule;
+  /** `HEAD` を送信する関数（省くと `findIconNode` の既定） */
+  fetchHead?: FetchHead;
+}): Promise<{
+  buttons: ResolvedAction[];
+  missing: Array<{ index: number; name: string }>;
+}> {
+  const { actions, importModule, fetchHead } = options;
+  const names = [...new Set(actions.map((action) => action.icon))];
+  const found = new Map(
+    await Promise.all(
+      names.map(async (name): Promise<[string, string | undefined | false]> => {
+        const bundled = bundledIconNode(name);
+        if (bundled !== undefined) {
+          return [name, iconNodeSvg(bundled as MdmarkIconNode)];
+        }
+        const result = await findIconNode({
+          name,
+          icons: {},
+          ...(importModule === undefined ? {} : { importModule }),
+          ...(fetchHead === undefined ? {} : { fetchHead }),
+        });
+        if (result.node !== undefined) {
+          return [name, iconNodeSvg(result.node)];
+        }
+        if (!result.notFound) {
+          console.error(
+            `mdmark: Lucide のアイコンを読み込めません: ${lucideIconUrl(name)}`,
+          );
+          return [name, undefined];
+        }
+        return [name, false];
+      }),
+    ),
+  );
+  const buttons = actions.map(({ id, label, icon }): ResolvedAction => {
+    const svg = found.get(icon);
+    return typeof svg === "string"
+      ? { id, label, icon, svg }
+      : { id, label, icon };
+  });
+  const missing = actions
+    .filter((action) => found.get(action.icon) === false)
+    .map(({ index, icon }) => ({ index, name: icon }));
+  return { buttons, missing };
+}
+
 /** カスタム要素の名前 */
 export const COMMENTS_ELEMENT_NAME = "mdmark-comments";
 
@@ -38,6 +111,7 @@ const PROPERTIES = [
   "removable",
   "externalForm",
   "matchIgnore",
+  "selectionActions",
 ] as const;
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
@@ -104,9 +178,11 @@ export class MdmarkCommentsElement extends BaseElement {
   #removable: boolean = false;
   #externalForm: boolean = false;
   #matchIgnore: string | undefined;
+  #selectionActions: MdmarkSelectionAction[] | undefined;
   #pending = false;
   #controller: CommentsController | undefined;
-  #notice: HTMLElement | undefined;
+  /** 先頭に配置した通知ブロックと記載の警告（配置した順） */
+  #notices: HTMLElement[] = [];
   /** 付け直しの番号。部品のモジュールを待つ間に次の付け直しが始まったら、前の付け直しをやめる */
   #attaches = 0;
 
@@ -160,6 +236,16 @@ export class MdmarkCommentsElement extends BaseElement {
     this.scheduleAttach();
   }
 
+  /** 本文を選んだときにコメントのボタンの直後に並べる、アイコンだけのボタン。省くと出さない */
+  get selectionActions(): MdmarkSelectionAction[] | undefined {
+    return this.#selectionActions;
+  }
+
+  set selectionActions(value: MdmarkSelectionAction[] | undefined) {
+    this.#selectionActions = value;
+    this.scheduleAttach();
+  }
+
   /** 登録する前に代入されていたプロパティを取り出してアクセサーへ設定し、付け直しを予約する */
   connectedCallback(): void {
     for (const name of PROPERTIES) {
@@ -198,8 +284,10 @@ export class MdmarkCommentsElement extends BaseElement {
     }
     this.#attaches += 1;
     const attach = this.#attaches;
-    this.#notice?.remove();
-    this.#notice = undefined;
+    for (const notice of this.#notices) {
+      notice.remove();
+    }
+    this.#notices = [];
     this.#controller?.detach();
     this.#controller = undefined;
     const issue = checkComments({
@@ -218,10 +306,40 @@ export class MdmarkCommentsElement extends BaseElement {
           reason: issue.reason,
         }),
       );
+    }
+    const checked =
+      this.#selectionActions === undefined
+        ? { actions: [] }
+        : checkSelectionActions(this.#selectionActions);
+    if (checked.error !== undefined) {
+      this.#showNotice(
+        renderNotice({ name: checked.error, source: "selection-actions" }),
+      );
+    }
+    if (issue) {
       return;
     }
     const comments = [...this.#comments];
-    const controller = await this.#attachModule(comments);
+    const resolved = resolveActionIcons({ actions: checked.actions });
+    const [controller] = await Promise.all([
+      this.#attachModule(comments, () =>
+        resolved.then(({ buttons }) => buttons),
+      ),
+      (async () => {
+        const { missing } = await resolved;
+        if (attach !== this.#attaches) {
+          return;
+        }
+        for (const { index, name } of missing) {
+          this.#showNotice(
+            renderSyntaxWarning({
+              mark: `selectionActions[${index}].icon`,
+              message: missingIconMessage(name),
+            }),
+          );
+        }
+      })(),
+    ]);
     if (!controller) {
       return;
     }
@@ -235,9 +353,13 @@ export class MdmarkCommentsElement extends BaseElement {
   /** コメントの部品のモジュールを読み込み、イベントを送信する読み込みと保存の関数で `attachComments` を呼ぶ。読み込めなければ通知ブロックを配置して `undefined` を返却する */
   async #attachModule(
     comments: MdmarkComment[],
+    buttonsOf: () => Promise<ResolvedAction[]>,
   ): Promise<CommentsController | undefined> {
     try {
-      const { module } = await loadPartModule("comments");
+      const [{ module }, buttons] = await Promise.all([
+        loadPartModule("comments"),
+        buttonsOf(),
+      ]);
       return await module.attachComments({
         root: this,
         store: this.#store(comments),
@@ -258,6 +380,19 @@ export class MdmarkCommentsElement extends BaseElement {
               },
             }
           : {}),
+        ...(buttons.length === 0
+          ? {}
+          : {
+              selectionActions: buttons,
+              onSelectionAction: (detail: MdmarkSelectionActionDetail) => {
+                this.dispatchEvent(
+                  new CustomEvent<MdmarkSelectionActionDetail>(
+                    "mdmark-selection-action",
+                    { detail, bubbles: true, composed: true },
+                  ),
+                );
+              },
+            }),
       });
     } catch {
       this.#showNotice(
@@ -300,14 +435,19 @@ export class MdmarkCommentsElement extends BaseElement {
     };
   }
 
-  /** 要素の子の本文を残し、先頭に通知ブロックを配置する */
+  /** 要素の子の本文を残し、前に配置した通知ブロックと記載の警告の後ろ（無ければ先頭）に配置する */
   #showNotice(html: string): void {
     const holder = document.createElement("div");
     holder.innerHTML = html;
     const notice = holder.firstElementChild;
     if (notice instanceof HTMLElement) {
-      this.prepend(notice);
-      this.#notice = notice;
+      const last = this.#notices.at(-1);
+      if (last?.parentNode === this) {
+        last.after(notice);
+      } else {
+        this.prepend(notice);
+      }
+      this.#notices.push(notice);
     }
   }
 }

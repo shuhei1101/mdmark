@@ -8,6 +8,7 @@ import {
 } from "lucide";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconNodeBody, iconSvgOf } from "../shared/icon-node.logic.ts";
+import type { MdmarkSelectionAction } from "./spec.ts";
 
 /** 入力欄に出す通知し。`empty` は本文が空のまま保存したとき、`failed` は保存できなかったとき。`updateFailed`・`removeFailed` は吹き出しで修正・削除できなかったとき、`removeConfirm` は削除の確認の文 */
 export const COMMENT_MESSAGES = {
@@ -264,4 +265,23 @@ export function renderCommentMarker(props: {
   const icon = iconSvgOf(iconNodeBody(MessageSquare));
   const attributes = `${closed === undefined ? "" : ` data-closed="${closed}"`}${current ? " data-current" : ""}`;
   return `<button class="mdmark-comment-marker" type="button" aria-label="${label}" title="${label}"${attributes}>${icon}${merged ? `<span>${count}</span>` : ""}</button>`;
+}
+
+/** 本文を選んだときにコメントのボタンの右に並べる、利用側が指定したアイコンだけのボタンの並びの HTML を返却する */
+export function renderSelectionActions(props: {
+  /** 指定の順のボタン。`svg` は探したアイコン（見つからなければ持たない） */
+  actions: Array<MdmarkSelectionAction & { svg?: string }>;
+  /** コメントのボタンの下に折り返して並べるか（既定 `false`） */
+  wrapped?: boolean;
+}): string {
+  const { actions, wrapped = false } = props;
+  const buttons = actions
+    .map(({ id, label, svg }) => {
+      const name = escapeHtml(label);
+      const [initial = ""] = label;
+      const content = svg ?? escapeHtml(initial);
+      return `<button class="mdmark-selection-action" type="button" aria-label="${name}" title="${name}" data-action-id="${escapeHtml(id)}">${content}</button>`;
+    })
+    .join("");
+  return `<div class="mdmark-selection-actions"${wrapped ? " data-wrapped" : ""}>${buttons}</div>`;
 }

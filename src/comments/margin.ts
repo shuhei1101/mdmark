@@ -138,9 +138,34 @@ export function attachMarginMarkers(options: {
     mark.click();
   };
 
+  /** 描く先の要素の内側の幅が `--mdmark-comment-margin-overlay-below` より狭い間、余白の列を本文に重ねる属性を付ける（印刷では比べない） */
+  const syncOverlay = (): void => {
+    const parent = content.parentElement;
+    if (!parent || matchMedia("print").matches) {
+      return;
+    }
+    const style = getComputedStyle(parent);
+    const inner =
+      parent.clientWidth -
+      (Number.parseFloat(style.paddingLeft) || 0) -
+      (Number.parseFloat(style.paddingRight) || 0);
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:absolute;visibility:hidden;inline-size:var(--mdmark-comment-margin-overlay-below)";
+    parent.append(probe);
+    const below = probe.getBoundingClientRect().width;
+    probe.remove();
+    if (inner < below) {
+      parent.setAttribute("data-comment-margin", "overlay");
+    } else {
+      parent.removeAttribute("data-comment-margin");
+    }
+  };
+
   /** 今のマーカーの位置で、マーカーを全てもう一度配置する */
   const place = (): void => {
     frame = 0;
+    syncOverlay();
     const anchors = collectAnchors();
     const base = margin.getBoundingClientRect().top;
     const lines = anchors.map(({ target }): Line => {
@@ -209,5 +234,6 @@ export function attachMarginMarkers(options: {
     mutations.disconnect();
     resizes.disconnect();
     margin.remove();
+    content.parentElement?.removeAttribute("data-comment-margin");
   };
 }

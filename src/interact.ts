@@ -31,6 +31,7 @@ import {
   attachTables,
   type TableSortFilterStates,
 } from "./table/table.interact.ts";
+import { wrapTableCodes } from "./table/table-code-wrap.interact.ts";
 import { attachStickyRows } from "./table/table-sticky.interact.ts";
 import { attachTabs, type TabStates } from "./tabs/tabs.interact.ts";
 import { attachFileTrees } from "./tree/tree.interact.ts";
@@ -76,6 +77,8 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
     );
   }
   if (features.table === true) {
+    // 列の幅は行内のコードを区切った後に測る
+    wrapTableCodes(root);
     detachers.push(
       attachTables(root, {
         onColumnsChange: context.onColumnsChange,
