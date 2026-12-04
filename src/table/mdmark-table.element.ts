@@ -234,7 +234,7 @@ export class MdmarkTableElement extends BaseElement {
       features: this.#features,
     };
     const options = withColumnsFeature(
-      toTableOptions({ spec, pinned: this.#assignedState?.pinned }),
+      toTableOptions({ spec, pinned: state?.pinned }),
       state,
     );
     const root = this.#container(
