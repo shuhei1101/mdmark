@@ -1,0 +1,41 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: none
+    detail: 取り込みを持つ文書のプレビューの確認に使う文書を、取り込みのマーカーの JSON の記載へ修正する。プレビューの振る舞いは変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-32.yaml
+    impact: none
+    detail: 文書のページの設定で配色の明暗を決める確認に使う文書を、ページの設定のマーカーの JSON の記載へ修正する。配色の切り替えは変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-31.yaml
+    impact: none
+    detail: 右側の目次から閉じたセクションの中の見出しへ移る確認に使う文書を、セクションの開閉のマーカーの JSON の記載へ修正する。リンクの開き方は変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-77.yaml
+    impact: none
+    detail: 取り込み先を保存したときの再描画の確認に使う文書を、取り込みのマーカーの JSON の記載へ修正する。再描画の振る舞いは変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-14.yaml
+    impact: none
+    detail: 閉じたセクションでのスクロールの追従の確認に使う文書を、セクションの開閉のマーカーの JSON の記載へ修正する。スクロールの合わせ方は変わらない
+    depends_on: []
+docs:
+  - page: docs/config/CFG-472-3.yaml
+    new: false
+    change: '機能 details・include の説明の今の書き方のマーカー（`<!-- details: タイトル -->`・`<!-- include: パス -->`）を、記法のガイドと同じ JSON の記載（`<!-- details: {"title": "タイトル"} -->` の形・`<!-- include: {"path": "パス"} -->`）へ修正する'
+    status: todo
+scope_out:
+  - item: 設計書のテストの条件・シナリオの例で今の書き方のマーカーを使う記述（SC-472-27・SC-472-49・IF-472-32・IF-472-34・IF-472-35・IF-472-39・MOD-472-210・MOD-472-213 など）
+    reason: 移行の手順・点検・記載の警告を確かめるために、意図して今の書き方を使う記述で、逸脱ではない
+    plan: none
+  - item: 'mdmark-style のマーカーの記載方法の今の書き方（ガイド『画面を共通スタイルで描く』の `<!-- code: title=ファイル名 lines -->`・`<!-- details: タイトル -->`・`<!-- section: closed -->`、MOD-472-358・MOD-472-353・IF-472-45 の記述）'
+    reason: mdmark-style は Claude Code の画面でマーカーを自分で読み取る別のサブシステムで、ライブラリ本体の描画が今の書き方を描かない決まり（#831）の対象外と判断した。スコープに含めるかはレビューで確定する
+    plan: none
+  - item: test.yml の結合テストの部分実行（`paths` の指定）で VS Code 拡張機能の結合テストが回らず、`src/` の変更で壊れても作業 PR で検出されない
+    reason: 要望（5 件の fail の修正）に含まれず、この作業 PR がマージされなくても同じ内容で成り立つ
+    plan: '#895'
