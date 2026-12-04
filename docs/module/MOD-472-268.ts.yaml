@@ -402,9 +402,9 @@ functions:
       - name: test_decorate_tables_when_sort_order
         case: 正常
         summary: 値ごとの並べ替えの順を data-sort-order に写し、読み込めない指定を記載の警告にする
-        condition: インターフェース定義『文書をHTML文字列にする』の「正常系（値ごとの並べ替えの順）」の表 A〜D の文書
+        condition: インターフェース定義『文書をHTML文字列にする』の「正常系（値ごとの並べ替えの順）」の表 A〜D の文書と、ビューのマーカーの範囲の表のマーカーに `columns.状態.sort_order` を記載した文書
         mock: なし
-        expected: 表 A の囲みが `data-sort-order` に `{"1":{"未着手":1,"完了":4}}` を持ち、表 B・C・D の囲みが `data-sort-order` を持たない。表 B・C の前にだけ、本文に `columns.状態.sort_order` を持つ記載の警告が 1 つずつある
+        expected: 表 A の囲みが `data-sort-order` に `{"1":{"未着手":1,"完了":4}}` を持ち、表 B・C・D の囲みが `data-sort-order` を持たない。表 B・C の前にだけ、本文に `columns.状態.sort_order` を持つ記載の警告が 1 つずつある。ビューのマーカーの範囲の表の囲みは `data-sort-order` を持たない
     refs:
       - '#functions[readTableSpec]'
       - '#functions[rowIdOf]'
@@ -541,3 +541,8 @@ tags:
   - name: topic:構文
   - name: tool:markdown-it
   - name: action:絞り込み
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `TableSpec.sortOrders` | sort・並べ替え・順・order・columns | `TableSpec.sorts` | 別に新規作成する。`sorts` は列に並べ替えのボタンを付けるかの真偽値で、値ごとの番号の組と意味も型も違う |

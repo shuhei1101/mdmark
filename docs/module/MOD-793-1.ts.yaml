@@ -570,6 +570,7 @@ notes:
     | `MdmarkTableColumn` の `addInput` | 入力行・追加・入力欄・add・input | `editable`・`hidden` | 別に新規作成する。`editable` は本文のセルの編集、`hidden` は表の列の表示で、行の追加の入力行だけから列を除く意味を持たない |
     | `MdmarkTableEditCaret`・`MdmarkTableColumn` の `editCaret` | 入力位置・caret・select・selection | `renderCellEditor`（`table.part.ts`）・`attachTableRows` の `input.select()` | 別に新規作成する。既存は入力欄の HTML と全てを選ぶ処理だけで、入力位置を切り替える指定を持たない |
     | `MdmarkTableAddFeature` の `emptyKeyMessage`・`duplicateKeyMessage` | 文言・message・キー・誤り | `EMPTY_ROW_KEY_MESSAGE`・`validateKey` | 既存を広げる。`checkNewRowKey` の検査の順は変えず、返却する文言だけを指定で差し替える。`validateKey` は空・重なるキーの後に呼ぶため、代わりにならない |
+    | `MdmarkTableColumn` の `sortOrder` | sort・並べ替え・順・order・sortable | `sortable`・表の部品の `sortOrder` | 別に新規作成する。`sortable` は列の並べ替えの可否で、値ごとの番号の組と意味が違う。値の型は表の部品の `sortOrder` の列 1 つ分と同じにし、`toTableOptions` で列の位置をキーにして指定する |
     | `cellHtml` | セル・HTML・チップ | `cellText`・`renderTypeCell`（`table.part.ts`、型の値ごとの `span.mdmark-type-chip`） | `cellText` は既存を使用する（配列でない値）。配列のチップは別に新規作成する。`renderTypeCell` は階層の表の `a \| b` の型名を分ける処理で、入力も class も意味が違う |
 enums:
   - name: MdmarkTableEditCaret

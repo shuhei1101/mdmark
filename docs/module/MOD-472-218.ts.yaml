@@ -832,3 +832,9 @@ tags:
   - name: topic:部品
   - name: action:計算
   - name: action:コピー
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `SortCell`・`compareSortCells` | 並べ替え・sort・compare・順・order・比べる | `compareCells`・`orderFilterCandidates`（`table.part.ts`） | 別に新規作成する。`compareCells` に順の番号と向きの引数を加えて広げると、番号の無いセルを向きによらず後ろにする分岐の引数が増え、文字の比べ方だけを使用する呼び出し元（絞り込みの候補の並び）にも不要な引数が付く。`orderFilterCandidates` は `options` の順を先に並べる候補の並べ方で、値ごとの並べ替えの順は絞り込みの選択肢の並びに使用しない（要件）ため意味が違う。`compareCells` はそのまま使用する |
+    | `isSortOrder` | 判定・検査・整数・integer・isInteger | `checkTableSpec` の `hideMaxWidth` の検査（`mdmark-table.logic.ts`）・`validateMarkOptions` の `integer` の確認（`mark-schema.ts`） | 別に新規作成する。既存は 1 つの値が整数かの確認で、キーと整数の番号の組のオブジェクトかを判定しない。`checkTableSpec` と `attachTables` の 2 か所で同じ判定を使用するため、1 か所にまとめる。マーカーの指定は `validateMarkOptions` がスキーマで確認するため使用しない |
