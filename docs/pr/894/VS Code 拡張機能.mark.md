@@ -22,3 +22,28 @@
 | 結合テストの実行 | VS Code 拡張機能の結合テストを全件実行し、85 件が pass することを確認する | 修正後も fail が残れば、原因を調べて `実装` の工程を `todo` に戻す |
 
 ## テスト結果
+
+### 結合テストの実行範囲（TL-3 結合テスト（フロント））
+
+判定フローチャート『結合テストの実行範囲』と `judge_integration_scope`（`base`: `origin/develop`・`tests`: `vscode/tests/integration`）で判定した。
+
+<!-- table: {"kind": "data"} -->
+
+| 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
+| --- | --- | --- | --- |
+| `docs/config/CFG-472-3.yaml` | R7 | なし（`tests/integration/`・`vscode/tests/integration/` に参照する結合テストが無い） | - |
+| `docs/pr/894/README.mark.md` | R7 | なし（同上） | - |
+| `docs/pr/894/VS Code 拡張機能.mark.md` | R7 | なし（同上） | - |
+| `docs/pr/894/requirements.yaml` | R7 | なし（同上） | - |
+| `docs/pr/894/tasks.yaml` | R7 | なし（同上） | - |
+| `docs/pr/894/ライブラリ本体.mark.md` | R7 | なし（同上） | - |
+| `docs/pr/894/要件.mark.md` | R7 | なし（同上） | - |
+| `docs/pr/files.yml` | R7 | なし（同上） | - |
+| `vscode/tests/integration/preview-link.test.ts` | R2 | `vscode/tests/integration/preview-link.test.ts` | - |
+| `vscode/tests/integration/preview-open.test.ts` | R2 | `vscode/tests/integration/preview-open.test.ts` | - |
+| `vscode/tests/integration/preview-rerender.test.ts` | R2 | `vscode/tests/integration/preview-rerender.test.ts` | - |
+| `vscode/tests/integration/scroll-sync.test.ts` | R2 | `vscode/tests/integration/scroll-sync.test.ts` | - |
+
+<!-- /table -->
+
+実行するコマンド: VS Code 拡張機能の結合テストはファイルを選んで実行するコマンドを持たず（TP-472-1 の補足「VS Code 拡張機能」）、`run_runner` に `paths` を指定すると VS Code 拡張機能の結合テストを回さない（#895）。そのため、手元で補足のコマンド `xvfb-run -a npm --prefix vscode run test:integration` を実行し、VS Code 拡張機能の結合テストの全件（85 件）で上の 4 ファイルを確認する。Vitest の結合テストは実行しない。
