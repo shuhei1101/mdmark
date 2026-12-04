@@ -1858,7 +1858,9 @@ test("test_normal_when_array_column_rendered", async () => {
 // columns[].pinned で描いた直後にピン止めし、state.pinned を代入するとその値だけでピン止めの列を決める（正常系（表の状態のピン止めを列の定義より優先する））
 test("test_normal_when_state_pinned_overrides_column", async () => {
   // 準備
-  const element = await placeTable();
+  const element = (await placeTable()) as TableElement & {
+    state?: MdmarkTableState;
+  };
   const states = recordStates(element);
   const pressedKeys = (): string[] =>
     ["title", "state", "owner", "updated"].filter(
