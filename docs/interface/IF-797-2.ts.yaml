@@ -363,3 +363,6 @@ tags:
     main: true
   - name: topic:api
   - name: topic:イベント
+  - name: topic:ボタン
+  - name: topic:アイコン
+  - name: action:選択

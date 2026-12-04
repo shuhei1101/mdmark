@@ -102,3 +102,7 @@ usage:
       - externalForm
       - matchIgnore
       - selectionActions[]
+tags:
+  - name: topic:コメント
+    main: true
+  - name: topic:ボタン

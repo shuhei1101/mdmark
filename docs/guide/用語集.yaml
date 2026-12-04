@@ -1082,3 +1082,6 @@ terms:
   details:
   - title: 文書を見分けるキーを指定する
     href: ./導入-文書を描く.md#文書を見分けるキーを指定する
+- id: selection-action
+  name: 選んだ箇所のボタン
+  description: '`<mdmark-comments>` の `selectionActions` で利用側が指定し、本文の文字を選んだときにコメントのボタンの右に並べるボタン。押すと選んだ文字とその前後をイベント `mdmark-selection-action` で通知する'

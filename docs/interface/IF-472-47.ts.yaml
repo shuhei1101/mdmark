@@ -159,3 +159,4 @@ tags:
   - name: tool:claude-code
   - name: topic:プラグイン
   - name: topic:フック
+  - name: topic:json

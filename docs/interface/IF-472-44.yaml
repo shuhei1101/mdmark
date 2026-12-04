@@ -81,7 +81,7 @@ overall_flow: |-
     d -- 成功 --> c
     c -->|"成功・layer が unit"| u
     c -->|"成功・layer が integration"| t
-    t -- 成功 --> i
+    t -->|"成功・paths が空か vscode/ で始まらない要素を含む"| i
     t -->|"成功・paths が vscode/ だけ"| v
     i -->|"成功・失敗（paths が空か vscode/ を含む）"| v
     i -->|"成功・失敗（paths が vscode/ を含まない）"| l
@@ -253,3 +253,4 @@ tags:
   - name: topic:単体テスト
   - name: topic:結合テスト
   - name: action:実行
+  - name: tool:vscode
