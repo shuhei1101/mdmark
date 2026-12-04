@@ -530,9 +530,9 @@ suite("プレビューを開く", () => {
       [
         "# 案内",
         "",
-        "<!-- include: 共通/手順.md#実行 -->",
+        '<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->',
         "",
-        "<!-- include: missing.md -->",
+        '<!-- include: {"path": "missing.md"} -->',
         "",
       ].join("\n"),
     );
@@ -771,7 +771,7 @@ suite("プレビューを開く", () => {
     // 準備
     await writeFixture("mdmark.config.yaml", "colorScheme: light\n");
     await writeFixture("a.md", "# A\n\n段落\n");
-    await writeFixture("b.md", "<!-- page: scheme=dark -->\n\n# B\n\n段落\n");
+    await writeFixture("b.md", '<!-- page: {"scheme": "dark"} -->\n\n# B\n\n段落\n');
     await setSetting("preview.theme", "auto");
     await openMarkdown("a.md");
     // 実行
