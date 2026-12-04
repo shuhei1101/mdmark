@@ -1,0 +1,134 @@
+id: SC-900-1
+visibility: internal
+title: プレビューを拡大・縮小する
+lead: 文書の作成者が、VS Code のプレビューに描いた文書を、ショートカットかコマンドで拡大・縮小し、既定の倍率に戻す。VS Code の画面の倍率は変えない。
+primary_actor: 文書の作成者
+stakeholders:
+  - name: 文書の作成者
+    interest: エディタの文字の大きさを変えずに、描いた文書だけを読みやすい大きさにできる。倍率を変えても記載している箇所を見失わない
+trigger: 文書の作成者がプレビューを開いているときに、ショートカット・コマンドパレットのどれかで拡大・縮小・倍率を戻す
+preconditions:
+  - Markdown のプレビューを開いている（VSCodeでプレビューを開く）
+success_guarantee: プレビューの描いた文書が選んだ倍率で描かれ、倍率を変える前に見えていた先頭のブロックが見えている先頭に残る。倍率は、プレビューで描く文書を切り替えても変わらない。
+minimal_guarantee: 倍率の上限・下限を超えて変えない。VS Code の画面の倍率と、Markdown・設定ファイルは変えない。
+test_file: tests/e2e/単一ユースケース/プレビューを拡大・縮小する.spec.ts
+scenarios:
+  - name: 正常シナリオ
+    setup:
+      - name: 長い文書のプレビュー
+        description: 見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown のプレビューを、5 番目のセクションの見出しを見えている先頭にして開いた状態。倍率は既定
+      - name: Mock
+        description: VSCodeでプレビューを開くの正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>PV: プレビューにフォーカスを移して Ctrl++ を押す
+        PV->>EX: 拡大のコマンド
+        EX->>PV: 1 段階大きい倍率を送信する
+        PV->>PV: 倍率を適用し、見えていた先頭のブロックを先頭に戻す
+        PV-->>W: 拡大した文書を表示
+        W->>PV: Ctrl+- を 2 回押す
+        PV-->>W: 既定より小さい倍率の文書を表示
+        W->>PV: Ctrl+0 を押す
+        PV-->>W: 既定の倍率の文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`Ctrl` + `+` を押すと、描いた文書の本文の文字の高さが既定より大きくなる'
+      - 続けて `Ctrl` + `-` を 2 回押すと、本文の文字の高さが既定より小さくなる
+      - '`Ctrl` + `0` を押すと、本文の文字の高さが既定に戻る'
+      - どの倍率の変更の後も、プレビューの見えている先頭が 5 番目のセクションの見出し
+      - VS Code の画面の倍率（`window.zoomLevel`）とエディタの文字の大きさは変わらない
+      - macOS では `Ctrl` の代わりに `Cmd` で同じになる
+    test: test_normal
+  - name: 正常シナリオ（コマンドパレットから変える）
+    setup:
+      - name: 長い文書のプレビュー
+        description: 正常シナリオと同じ。フォーカスは Markdown のエディタにある
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: コマンドパレットでプレビューの拡大のコマンドを実行する
+        ED->>EX: 拡大のコマンド
+        EX->>PV: 1 段階大きい倍率を送信する
+        PV-->>W: 拡大した文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - プレビューの本文の文字の高さが既定より大きくなる
+      - フォーカスは Markdown のエディタのまま
+      - 縮小と倍率を戻すのコマンドも、コマンドパレットから同じく働く
+    test: test_normal_when_command_palette
+  - name: 正常シナリオ（上限と下限で止まる）
+    setup:
+      - name: 長い文書のプレビュー
+        description: 正常シナリオと同じ。倍率を上限まで拡大した状態
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>PV: Ctrl++ を押す
+        PV->>EX: 拡大のコマンド
+        EX->>EX: 上限なので倍率を変えない
+        PV-->>W: 上限の倍率のままの文書
+      ```
+
+      <!-- /map -->
+    expected:
+      - 本文の文字の高さが上限の倍率のまま変わらない
+      - 下限まで縮小した後に `Ctrl` + `-` を押しても、下限の倍率のまま変わらない
+    test: test_normal_when_at_limit
+  - name: 正常シナリオ（文書を切り替えても倍率を保つ）
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: '`a.md`・`b.md` を左の列のエディタのタブで開き、`a.md` のプレビューを 1 回拡大した状態'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: 左の列で b.md のタブを選ぶ
+        EX->>PV: b.md の全文と今の倍率を送信する
+        PV-->>W: 拡大した倍率のまま b.md を表示
+        W->>PV: 「リロード」のコマンドを実行する
+        PV-->>W: 拡大した倍率のまま b.md を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`b.md` を描いたプレビューの倍率が、`a.md` で拡大した倍率のまま'
+      - リロードした後も倍率が変わらない
+    test: test_normal_when_document_switched
+tags:
+  - name: topic:プレビュー
+    main: true
+  - name: tool:vscode
+  - name: topic:拡大
+  - name: action:拡大

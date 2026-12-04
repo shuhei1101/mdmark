@@ -126,6 +126,43 @@ scenarios:
       - 変更後の文書だけを描いた表示は出ない
       - '`a.md` と差分ビューは書き換わらない'
     test: test_error_when_version_without_diff
+  - name: 正常シナリオ（プレビューを開いたまま差分を開く）
+    setup:
+      - name: 見本のリポジトリ
+        description: 正常シナリオと同じ。加えて、見出しの異なる `b.md` をコミットしておく
+      - name: 開いているプレビュー
+        description: 左の列のエディタで `b.md` を開き、右の列に `b.md` のプレビューを開いた状態
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as 差分ビュー（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        participant DP as 差分のパネル（Webview）
+        W->>ED: 左の列で a.md の作業ツリーの変更を開く
+        ED->>EX: アクティブなエディタの変更（変更後の側の a.md）
+        EX->>PV: a.md の全文を送信する
+        PV-->>W: 色分けせずに a.md を描いた文書を表示
+        W->>ED: Shift+Alt+D を押す
+        ED->>EX: mdmark.openPreviewToSide
+        EX->>DP: 変更前と変更後の組の差分のパネルを開く
+        DP-->>W: 変更を色分けした文書を表示
+        W->>ED: 左の列で b.md のタブを選ぶ
+        EX->>PV: b.md の全文を送信する
+        PV-->>W: b.md を描いた文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 差分のパネルは、プレビューのパネルとは別に開く
+      - 差分のパネルは、`b.md` を選んだ後も `a.md` の変更を色分けした文書のまま
+      - プレビューのパネルは差分ビューの変更後の側の `a.md` を色分けせずに描き、`b.md` を選ぶと `b.md` を描く
+    test: test_normal_when_preview_open
 lead: 文書の作成者が、VS Code の差分ビューで確認している Markdown の変更を、mdmark で描いたプレビューで読み込む。変更後の文書を描き、追加・変更したブロックを追加の色、削除したブロックを削除の色でその位置に出す。
 primary_actor: 文書の作成者
 stakeholders:

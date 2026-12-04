@@ -86,7 +86,7 @@ scenarios:
   - name: 正常シナリオ（背面から戻る）
     setup:
       - name: プレビューを開いたワークスペース
-        description: 見出しを多く持つ長い Markdown を左の列のエディタで開き、右の列にプレビューを開いた状態。プレビューを見出し A が先頭に見えるまでスクロールし、エディタも合わせて動いた後、右の列で別の Markdown を開いてプレビューのタブをその後ろに回しておく。エディタは左の列に見えたまま
+        description: 見出しを多く持つ長い Markdown を左の列のエディタで開き、右の列にプレビューを開いた状態。プレビューを見出し A が先頭に見えるまでスクロールし、エディタも合わせて動いた後、右の列で Markdown でないファイル（`notes.txt`）を開いてプレビューのタブをその後ろに回しておく。エディタは左の列に見えたまま
         notes: 書き換える見出し B は、エディタの見えている範囲にある見出し A より下の見出し。エディタのスクロールを動かさずに書き換える
       - name: Mock
         description: 正常シナリオと同じ
@@ -291,15 +291,78 @@ scenarios:
       - '設定ファイルを保存する前は、プレビューに `title: テスト` の文字と h2 の要素が無い'
       - 設定ファイルを保存した後は、プレビューの `見出し` の要素より前にフロントマターの表示の要素があり、その中に `title`・`テスト` の文字がある
     test: test_normal_when_frontmatter
+  - name: 正常シナリオ（エディタを切り替える）
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した注意書きを持つ長い `b.md` のフォルダ。`docs/` の `mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列に `a.md` のプレビューを開いた状態'
+        notes: '`b.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: 左の列で b.md のタブを選ぶ
+        ED->>EX: アクティブなエディタの変更
+        EX->>EX: b.md の重ねた設定を読み込む
+        EX->>PV: b.md の全文と設定を送信し、タブのタイトルを b.md にする
+        PV->>PV: 描き直して、b.md のエディタの見えている先頭の行へ合わせる
+        PV-->>W: b.md を描いた文書を表示
+        W->>ED: 左の列で a.md のタブを選ぶ
+        EX->>PV: a.md の全文と設定を送信する
+        PV-->>W: a.md を描いた文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`b.md` を選ぶと、プレビューに `b.md` の見出しが描かれ、タブのタイトルが `b.md` の名前になる'
+      - '`b.md` の注意書きが、`docs/` の設定のとおり注意書きのブロックではなく引用として描かれる'
+      - '`b.md` を描いた直後のプレビューの見えている先頭が、5 番目のセクションの見出し'
+      - '`a.md` に戻すと、`a.md` が注意書きのブロックを描く設定で描かれ、タブのタイトルが `a.md` の名前になる'
+      - 切り替えの間、VS Code の中のプレビューのパネルは 1 つのまま
+    test: test_normal_when_editor_switched
+  - name: 正常シナリオ（Markdown でないエディタへ移る）
+    setup:
+      - name: プレビューを開いたワークスペース
+        description: 正常シナリオと同じ。左の列のエディタで `mdmark.config.yaml` も開いておく
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: 左の列で mdmark.config.yaml のタブを選ぶ
+        ED->>EX: アクティブなエディタの変更
+        EX->>EX: Markdown でないので描く文書を変えない
+        W->>ED: features.callout: false を記載して保存する
+        EX->>PV: 最後に描いた Markdown を変更後の設定で再描画させる
+        PV-->>W: 注意書きをブロックにしない文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mdmark.config.yaml` を選んだ後も、プレビューの文書とタブのタイトルは最後に描いた Markdown のまま'
+      - 設定ファイルを保存すると、最後に描いた Markdown の注意書きが引用として描かれる
+    test: test_normal_when_non_markdown_editor
 lead: 文書の作成者が Markdown や設定ファイルを書き換えると、開いているプレビューが再描画される。背面から表に戻したときと、「リロード」を押したときも最後の内容で描く。
 primary_actor: 文書の作成者
 stakeholders:
   - name: 文書の作成者
     interest: 保存しなくても、打った内容が少し後にプレビューに出る
-trigger: 文書の作成者がプレビューを開いたまま Markdown か `mdmark.config.yaml` を書き換える
+trigger: 文書の作成者がプレビューを開いたまま Markdown か `mdmark.config.yaml` を書き換える、またはアクティブなエディタを別の Markdown に切り替える
 preconditions:
   - Markdown のプレビューを開いている（VSCodeでプレビューを開く）
-success_guarantee: プレビューに、最後に記載した Markdown の全文が、重ねた設定（拡張機能が `mount` に指定するキーと `theme`・`extensions`・`aliases`）を適用して描かれる。
+success_guarantee: プレビューに、最後にアクティブだった Markdown のエディタの、最後に記載した全文が、重ねた設定（拡張機能が `mount` に指定するキーと `theme`・`extensions`・`aliases`）を適用して描かれる。
 minimal_guarantee: 設定ファイルを読み込めないときも文書は描いたままにし、読み込めないことを通知する。
 test_file: tests/e2e/単一ユースケース/記載した内容をプレビューに映す.spec.ts
 tags:
