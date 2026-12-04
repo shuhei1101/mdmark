@@ -632,6 +632,123 @@ const recordStates = (element: HTMLElement): MdmarkTableState[] => {
   return states;
 };
 
+/** 状態の値ごとの並べ替えの順 */
+const STATE_SORT_ORDER = { 未着手: 1, 停止中: 2, 進行中: 3, 完了: 4 };
+
+/** 状態の値が `R1`〜`R7` の順に `完了`・`保留`・`未着手`・`進行中`・`停止中`・`未着手`・`null` の 7 行の行のデータ */
+const sortOrderRows = (): MdmarkTableRow[] =>
+  ["完了", "保留", "未着手", "進行中", "停止中", "未着手", null].map(
+    (state, index) => ({
+      key: `R${index + 1}`,
+      values: {
+        title: `タスク${index + 1}`,
+        state,
+        owner: "田中",
+        updated: `2026-11-0${index + 1}`,
+      },
+    }),
+  );
+
+/** 状態の絞り込みの候補の値 */
+const stateOptions = (element: Element): string[] => {
+  find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-filter").click();
+  const drawer = find<HTMLElement>(
+    element,
+    ".mdmark-filter-drawer:not([hidden])",
+  );
+  return [
+    ...drawer.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
+  ].map((input) => input.value);
+};
+
+// sortOrder を持つ列を押すと番号の順に並べ、state.sort で描いた直後も同じ順にする（正常系（値ごとの並べ替えの順））
+test("test_normal_when_sort_order_specified", async () => {
+  // 準備
+  const element = (await placeTable()) as TableElement & {
+    state?: MdmarkTableState;
+  };
+  const plain = await placeTable();
+  await assign(element, {
+    columns: columns({ state: { sortOrder: STATE_SORT_ORDER } }),
+    rows: sortOrderRows(),
+    features: features(),
+  });
+  await assign(plain, {
+    columns: columns(),
+    rows: sortOrderRows(),
+    features: features(),
+  });
+  const states = recordStates(element);
+  const sortButton = () =>
+    find<HTMLButtonElement>(headOf(element, "state"), ".mdmark-sort");
+  const descending = ["R1", "R4", "R5", "R3", "R6", "R2", "R7"];
+  // 実行・検証: 状態の列の見出しを 3 回押す
+  sortButton().click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(shownKeys(element)).toEqual(descending);
+  expect(states.at(-1)?.sort).toEqual({ key: "state", direction: "desc" });
+  sortButton().click();
+  expect(shownKeys(element)).toEqual([
+    "R3",
+    "R6",
+    "R5",
+    "R4",
+    "R1",
+    "R7",
+    "R2",
+  ]);
+  sortButton().click();
+  expect(shownKeys(element)).toEqual([
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+  ]);
+  // 実行・検証: 状態の列の降順の state を代入する
+  element.state = { sort: { key: "state", direction: "desc" } };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(shownKeys(element)).toEqual(descending);
+  // 検証: 絞り込みの選択肢の並びと、更新日の列の並べ替えは指定しないときと同じ
+  expect(stateOptions(element)).toEqual(stateOptions(plain));
+  for (const target of [element, plain]) {
+    find<HTMLButtonElement>(headOf(target, "updated"), ".mdmark-sort").click();
+  }
+  expect(shownKeys(element)).toEqual(shownKeys(plain));
+});
+
+// 番号が整数でないかオブジェクトでない sortOrder は、表を描かずに通知ブロックを出す（異常系（読み込めない並べ替えの順））
+test("test_error_when_sort_order_invalid", async () => {
+  // 準備
+  const invalid: unknown[] = [{ 未着手: 1, 完了: "4" }, ["未着手"]];
+  for (const sortOrder of invalid) {
+    const element = await placeTable();
+    // 実行
+    const assignInvalid = () =>
+      Object.assign(element, {
+        columns: columns({
+          state: { sortOrder: sortOrder as Record<string, number> },
+        }),
+        rows: rows(),
+        features: features(),
+      });
+    expect(assignInvalid).not.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // 検証
+    const notice = find<HTMLElement>(element, ".mdmark-notice");
+    expect(notice.textContent).toContain("この表を表示できません");
+    expect(
+      [...notice.querySelectorAll("code")].map((code) => code.textContent),
+    ).toContain("columns[1].sortOrder");
+    expect(element.querySelector("table")).toBeNull();
+    const after = element.nextElementSibling as HTMLElement;
+    expect(after.textContent).toBe("後ろの段落");
+    expect(after.getBoundingClientRect().height).toBeGreaterThan(0);
+  }
+});
+
 // 行ごとに編集の可否と class を指定し、並べ替えた後も同じ行とセルに付けたままにする（正常系（行ごとの指定））
 test("test_normal_when_row_options_given", async () => {
   // 準備

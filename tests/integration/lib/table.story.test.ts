@@ -227,6 +227,45 @@ test("test_sorted_descending", async () => {
   await expect(columnTexts(page, 2)).resolves.toEqual(["6.2", "2.1", "1.4"]);
 });
 
+// 状態の列を値ごとの並べ替えの順の降順に並べ、番号の無い 保留 を末尾にする（SortOrderDescending）
+test("test_sort_order_descending", async () => {
+  // 準備・実行
+  const page = await open("sort-order-descending");
+  // 検証
+  await expect(
+    page.locator(".mdmark-table").getAttribute("data-sort-order"),
+  ).resolves.toBe('{"1":{"未着手":1,"停止中":2,"進行中":3,"完了":4}}');
+  await expect(
+    page.locator("th[aria-sort='descending']").innerText(),
+  ).resolves.toContain("状態");
+  await expect(columnTexts(page, 0)).resolves.toEqual([
+    "R1",
+    "R4",
+    "R5",
+    "R3",
+    "R6",
+    "R2",
+  ]);
+});
+
+// 状態の列を値ごとの並べ替えの順の昇順に並べ、番号の無い 保留 を昇順でも末尾にする（SortOrderAscending）
+test("test_sort_order_ascending", async () => {
+  // 準備・実行
+  const page = await open("sort-order-ascending");
+  // 検証
+  await expect(
+    page.locator("th[aria-sort='ascending']").innerText(),
+  ).resolves.toContain("状態");
+  await expect(columnTexts(page, 0)).resolves.toEqual([
+    "R3",
+    "R6",
+    "R5",
+    "R4",
+    "R1",
+    "R2",
+  ]);
+});
+
 // 値を選ぶドロワーを開くと、候補の検索欄とチェックボックスが出る（FilterSelectOpen）
 test("test_filter_select_open", async () => {
   // 準備・実行
