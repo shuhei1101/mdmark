@@ -1,0 +1,126 @@
+$ npm run check
+# 型検査の違反のうち tests/ の 6 件は実装が無いこと（sortOrder・sortOrders・isSortOrder・compareSortCells）によるもの。vscode/src/extensions-bundle.ts の 1 件は作業ブランチの worktree の vscode/ に依存を入れていないことによるもの（作業 PR は vscode/ を変えていない）。biome の warning 1 件・info 1 件は base と同じ
+
+> check
+> npm run lint && npm run lint:eslint && npm run typecheck && npm run typecheck:vscode
+
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+plugin/bin/setup.js check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The size of the file is 1.5 MiB, which exceeds the configured maximum of 1.0 MiB for this project.
+    Use the `files.maxSize` configuration to change the maximum size of files processed, or `files.includes` to ignore the file.
+  
+
+Checked 1039 files in 1074ms. No fixes applied.
+Found 1 warning.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 7s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/table/mdmark-table.logic.test.ts(803,18): error TS2339: Property 'sortOrder' does not exist on type 'TableOptions'.
+tests/unit/src/table/table.interact.browser.test.ts(4054,11): error TS2339: Property 'isSortOrder' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-table-column-value-sort-order/src/table/table.logic")'.
+tests/unit/src/table/table.interact.browser.test.ts(4073,11): error TS2339: Property 'compareSortCells' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-table-column-value-sort-order/src/table/table.logic")'.
+tests/unit/src/table/table.interact.browser.test.ts(4091,11): error TS2339: Property 'compareSortCells' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-table-column-value-sort-order/src/table/table.logic")'.
+tests/unit/src/table/table.syntax.test.ts(986,19): error TS2339: Property 'sortOrders' does not exist on type 'TableSpec'.
+tests/unit/src/table/table.syntax.test.ts(990,20): error TS2339: Property 'sortOrders' does not exist on type 'TableSpec'.
+vscode/src/extensions-bundle.ts(3,26): error TS2307: Cannot find module 'esbuild-wasm/lib/browser.js' or its corresponding type declarations.
+EXIT=1
+
+# base（develop）で同じコマンドを実行した出力
+$ npm run check
+
+> check
+> npm run lint && npm run lint:eslint && npm run typecheck && npm run typecheck:vscode
+
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+plugin/bin/setup.js check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The size of the file is 1.5 MiB, which exceeds the configured maximum of 1.0 MiB for this project.
+    Use the `files.maxSize` configuration to change the maximum size of files processed, or `files.includes` to ignore the file.
+  
+
+Checked 1039 files in 1423ms. No fixes applied.
+Found 1 warning.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+
+> typecheck:vscode
+> tsc --noEmit -p vscode
+
+EXIT=0
