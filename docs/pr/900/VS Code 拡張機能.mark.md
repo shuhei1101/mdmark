@@ -43,6 +43,7 @@
 | 単一ユースケース設計 | [99aeed9..deea6b1](https://github.com/shuhei1101/mdmark/compare/99aeed907b9654d6ac38bd33241af6454c731619...deea6b162e305ccfccde8a4e7df9b619e39a5785) | レビュー指摘の反映を含む |
 | インターフェース定義設計 | [a601633..b74a725](https://github.com/shuhei1101/mdmark/compare/a601633c...b74a7258ef19fe82444b85b04e39d32fcd438d90) | 倍率の保持を要件で C に確定 |
 | インターフェース定義設計 | [25d15f7..155697f](https://github.com/shuhei1101/mdmark/compare/25d15f7...155697fecf006636eb856cc79bc60cf5d6235498) | レビュー指摘の反映（リロードの対象・保持した倍率で開くフロー・`ctrl+0` の上書き） |
+| 画面設計 | [1c6c891..e4eb0dd](https://github.com/shuhei1101/mdmark/compare/1c6c891c...e4eb0ddda106119e67c0e3613f8fcda07a81e887) | 細部の IF-472-21 の参照先の修正を含む |
 
 ## テスト結果
 
