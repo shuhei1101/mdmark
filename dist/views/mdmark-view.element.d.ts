@@ -36,6 +36,9 @@ export declare class MdmarkViewElement extends BaseElement {
     /** 絞り込みを付ける列と種類 */
     get filter(): Record<string, FilterKind> | undefined;
     set filter(value: Record<string, FilterKind> | undefined);
+    /** 表形式で値ごとの並べ替えの順を指定する列名と、値と順の番号の組 */
+    get sortOrder(): Record<string, Record<string, number>> | undefined;
+    set sortOrder(value: Record<string, Record<string, number>> | undefined);
     /** ボードの列の見出しのアイコンの対応 */
     get icons(): Record<string, ViewIconName> | undefined;
     set icons(value: Record<string, ViewIconName> | undefined);

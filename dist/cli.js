@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.6b899e0";
+  return "v0.15.0+develop.e5e9fac";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -74364,6 +74364,12 @@ var view_schema_default = {
           },
           sort: {
             type: "boolean"
+          },
+          sort_order: {
+            type: "object",
+            additionalProperties: {
+              type: "integer"
+            }
           }
         },
         additionalProperties: false
@@ -78222,10 +78228,12 @@ function renderTypeCell(text2) {
 function renderTreeTools(options) {
   const { kind, path = "", expanded = true, controls = "" } = options;
   switch (kind) {
-    case "toggle":
-      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${expanded}" aria-label="${escapeHtml2(path)} \u3092${expanded ? "\u7573\u3080" : "\u958B\u304F"}">${iconSvg("chevron-down")}</button>`;
+    case "toggle": {
+      const label = `${escapeHtml2(path)} \u3092${expanded ? "\u7573\u3080" : "\u958B\u304F"}`;
+      return `<button class="mdmark-tree-toggle mdmark-table-tree-toggle" type="button" aria-expanded="${expanded}" aria-label="${label}" title="${label}">${iconSvg("chevron-down")}</button>`;
+    }
     case "copy":
-      return `<button class="mdmark-tree-copy" type="button" aria-label="\u5168\u4F53\u306E\u30D1\u30B9\u3092\u30B3\u30D4\u30FC">${iconSvg("copy")}<span class="mdmark-tree-copy-status" role="status"></span></button>`;
+      return `<button class="mdmark-tree-copy" type="button" aria-label="\u5168\u4F53\u306E\u30D1\u30B9\u3092\u30B3\u30D4\u30FC" title="\u5168\u4F53\u306E\u30D1\u30B9\u3092\u30B3\u30D4\u30FC">${iconSvg("copy")}<span class="mdmark-tree-copy-status" role="status"></span></button>`;
     case "example":
       return `<button class="mdmark-tree-example-toggle" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml2(controls)}">${expanded ? "\u898B\u672C\u3092\u96A0\u3059" : "\u898B\u672C\u3092\u8868\u793A"}</button>`;
     default: {
@@ -83444,7 +83452,7 @@ var RAW_ATTRIBUTE = "data-mdmark-raw";
 function renderCodeFoldToggle(options) {
   const { expanded, from, to, controls } = options;
   const icon = expanded ? "chevron-down" : "chevron-right";
-  return `<button class="mdmark-code-fold" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml2(controls)}" aria-label="${from} \u884C\u76EE\u304B\u3089 ${to} \u884C\u76EE"><span class="mdmark-code-fold-icon" data-icon="${icon}">${iconSvg(icon)}</span></button>`;
+  return `<button class="mdmark-code-fold" type="button" aria-expanded="${expanded}" aria-controls="${escapeHtml2(controls)}" aria-label="${from} \u884C\u76EE\u304B\u3089 ${to} \u884C\u76EE" title="${from} \u884C\u76EE\u304B\u3089 ${to} \u884C\u76EE"><span class="mdmark-code-fold-icon" data-icon="${icon}">${iconSvg(icon)}</span></button>`;
 }
 function renderCodeFoldMore(options) {
   const { from, to } = options;
@@ -88396,7 +88404,20 @@ function readViewSorts(context) {
   }
   return sorts;
 }
-function viewTableSpec(filters, sorts) {
+function readViewSortOrders(context) {
+  const { mark, headers } = context;
+  const sortOrders = [];
+  const columns = isObject3(mark.options.columns) ? mark.options.columns : {};
+  for (const [name, settings] of Object.entries(columns)) {
+    const order = isObject3(settings) ? settings.sort_order : void 0;
+    const column = headers.indexOf(name);
+    if (isSortOrder(order) && column >= 0) {
+      sortOrders.push({ column, order });
+    }
+  }
+  return sortOrders;
+}
+function viewTableSpec(filters, sorts, sortOrders) {
   return {
     kind: "data",
     features: filters.length > 0 ? ["sort", "filter"] : ["sort"],
@@ -88407,7 +88428,7 @@ function viewTableSpec(filters, sorts) {
     widths: [],
     check: [],
     sorts,
-    sortOrders: [],
+    sortOrders,
     collapse: "none",
     warnings: [],
     headRows: 1,
@@ -88438,7 +88459,11 @@ function readView(options) {
   const mode = group !== null && mark.options.initial !== "table" ? "board" : "table";
   warnings.push(...warningsOf(mark.raw, items));
   return {
-    tableSpec: viewTableSpec(filters, sorts),
+    tableSpec: viewTableSpec(
+      filters,
+      sorts,
+      readViewSortOrders({ mark, headers })
+    ),
     viewSpec: { group, mode, boardDisabled, icons: icons2 },
     warnings
   };
@@ -89484,7 +89509,7 @@ var BUNDLE_BODY = [
   '<dialog class="mdmark-bundle-panel" id="mdmark-doc-list-panel" closedby="any" aria-labelledby="mdmark-doc-list-panel-title">',
   '<div class="mdmark-bundle-panel-head">',
   '<p class="mdmark-bundle-panel-title" id="mdmark-doc-list-panel-title">\u6587\u66F8\u306E\u4E00\u89A7</p>',
-  `<button class="mdmark-bundle-button is-icon" type="button" aria-label="\u6587\u66F8\u306E\u4E00\u89A7\u3092\u9589\u3058\u308B" data-panel-close>${CLOSE_ICON}</button>`,
+  `<button class="mdmark-bundle-button is-icon" type="button" aria-label="\u6587\u66F8\u306E\u4E00\u89A7\u3092\u9589\u3058\u308B" title="\u6587\u66F8\u306E\u4E00\u89A7\u3092\u9589\u3058\u308B" data-panel-close>${CLOSE_ICON}</button>`,
   "</div>",
   "<div data-panel-body></div>",
   "</dialog>"

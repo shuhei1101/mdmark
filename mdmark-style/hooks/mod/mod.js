@@ -18499,6 +18499,12 @@ var view_schema_default = {
           },
           sort: {
             type: "boolean"
+          },
+          sort_order: {
+            type: "object",
+            additionalProperties: {
+              type: "integer"
+            }
           }
         },
         additionalProperties: false

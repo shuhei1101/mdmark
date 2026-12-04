@@ -76,4 +76,6 @@ export declare function renderView(props: {
     stacked?: boolean | undefined;
     /** ボードの背景のドラッグで横にスクロールするか */
     dragScroll?: boolean | undefined;
+    /** 表形式で値ごとの並べ替えの順を指定する列名と、値と順の番号の組 */
+    sortOrder?: Record<string, Record<string, number>> | undefined;
 }): string;

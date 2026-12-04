@@ -157,5 +157,8 @@ export declare const toPublicState: (options: {
     state: TableState;
     emPx: number;
 }) => Required<MdmarkTableState>;
-/** 確認済みの指定を `renderTable` の引数にする */
-export declare const toTableOptions: (spec: TableSpec) => TableOptions;
+/** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
+export declare const toTableOptions: (options: {
+    spec: TableSpec;
+    pinned?: string[] | undefined;
+}) => TableOptions;

@@ -19,6 +19,8 @@ export type MdmarkViewOptions = {
     default?: "board" | "table" | undefined;
     /** 表形式で絞り込みを付ける列と種類 */
     filter?: Record<string, FilterKind> | undefined;
+    /** 表形式で値ごとの並べ替えの順を指定する列と、値をキー・整数の番号を値にした対応。ボードの列と項目の並びには使用しない */
+    sortOrder?: Record<string, Record<string, number>> | undefined;
     /** ボードの列の見出しの値からアイコンの名前を参照する対応。既定の対応に重ねる */
     icons?: Record<string, ViewIconName> | undefined;
 };
