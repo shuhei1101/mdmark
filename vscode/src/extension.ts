@@ -11,7 +11,7 @@ import {
 } from "vscode";
 import { CONFIG_FILE } from "../../src/config-files.ts";
 import { openConfigFile } from "./config-file.ts";
-import type { ExtensionDeps } from "./deps.ts";
+import { type ExtensionDeps, PREVIEW_ZOOM_KEY } from "./deps.ts";
 import { type ExportMode, exportMarkdown } from "./export/export.ts";
 import type { Logger } from "./log.ts";
 import type { AxeViolation, InspectedElement } from "./messages.ts";
@@ -30,6 +30,12 @@ export type TestApi = {
   ) => Promise<InspectedElement[]>;
   /** 最後に表に出たパネルを axe で検査する */
   auditPreview: () => Promise<AxeViolation[]>;
+  /** `globalState` の `mdmark.previewZoom` に記載した値をそのまま返却する（空なら `undefined`） */
+  readPreviewZoom: () => unknown;
+  /** `globalState` の `mdmark.previewZoom` に値をそのまま記載する（`undefined` は削除する）。開いているパネルへ `zoom` を送信しない */
+  writePreviewZoom: (value: unknown) => Promise<void>;
+  /** コンテキストキー `mdmark.previewOpen` に最後に入れた値（まだ入れていなければ `false`） */
+  isPreviewOpen: () => boolean;
 };
 
 /** パネルが 1 つ以上開いているかを記載するコンテキストキー */
@@ -70,13 +76,16 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     test,
     log,
   };
+  // コンテキストキー `mdmark.previewOpen` に最後に入れた値
+  let previewOpen = false;
   const manager = new PreviewManager({
     deps,
     onPanelsChange: () => {
+      previewOpen = manager.count > 0;
       void commands.executeCommand(
         "setContext",
         PREVIEW_OPEN_CONTEXT,
-        manager.count > 0,
+        previewOpen,
       );
     },
   });
@@ -165,5 +174,9 @@ export function activate(context: ExtensionContext): TestApi | undefined {
   return {
     inspectPreview: (selector, play) => manager.inspectPreview(selector, play),
     auditPreview: () => manager.auditPreview(),
+    readPreviewZoom: () => context.globalState.get(PREVIEW_ZOOM_KEY),
+    writePreviewZoom: (value) =>
+      Promise.resolve(context.globalState.update(PREVIEW_ZOOM_KEY, value)),
+    isPreviewOpen: () => previewOpen,
   };
 }
