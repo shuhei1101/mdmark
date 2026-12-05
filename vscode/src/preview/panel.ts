@@ -31,11 +31,7 @@ import {
   resolveSyntax,
 } from "../config.ts";
 import { openConfigFile } from "../config-file.ts";
-import {
-  type ExtensionDeps,
-  LAST_VERSION_KEY,
-  PREVIEW_ZOOM_KEY,
-} from "../deps.ts";
+import { type ExtensionDeps, LAST_VERSION_KEY } from "../deps.ts";
 import { bundleExtensions } from "../extensions-bundle.ts";
 import type {
   AxeViolation,
@@ -55,7 +51,6 @@ import { buildCsp, buildPreviewHtml, createNonce, distUrl } from "./html.ts";
 import { readIncludes } from "./includes.ts";
 import { resolveLink } from "./links.ts";
 import { EditorScrollGuard } from "./scroll-guard.ts";
-import { normalizeZoom } from "./zoom.ts";
 
 /** `inspect` の結果を待つ上限（ミリ秒） */
 const INSPECT_TIMEOUT_MS = 5000;
@@ -135,6 +130,8 @@ export class PreviewPanel {
   private timer: NodeJS.Timeout | undefined;
   /** 今の HTML の Webview から `ready` を受けたか */
   private ready = false;
+  /** 今の倍率を返却する関数（`PreviewManager` が持つ倍率） */
+  private readonly zoom: () => number;
   /** 読み込むたびに増やす番号。リロードが重なったとき、後の呼び出しだけが HTML を入れる */
   private loadToken = 0;
   /** エディタを動かした直後の通知を捨てる判定 */
@@ -165,9 +162,11 @@ export class PreviewPanel {
     document: TextDocument;
     original?: TextDocument;
     deps: ExtensionDeps;
+    zoom: () => number;
     onWatchedChange?: () => void;
   }) {
     this.webviewPanel = options.webviewPanel;
+    this.zoom = options.zoom;
     this.onWatchedChange = options.onWatchedChange ?? (() => {});
     this.document = options.document;
     this.original = options.original;
@@ -696,10 +695,7 @@ export class PreviewPanel {
   /** `ready` を受けて保持した倍率を送信してから描き、読み込めない設定ファイルがあれば帯を出し直す */
   private onReady(): void {
     this.ready = true;
-    void this.post({
-      type: "zoom",
-      level: normalizeZoom(this.deps.context.globalState.get(PREVIEW_ZOOM_KEY)),
-    });
+    void this.post({ type: "zoom", level: this.zoom() });
     this.renderNow();
     if (this.configProblem !== undefined) {
       void this.post(this.configErrorMessage(this.configProblem));

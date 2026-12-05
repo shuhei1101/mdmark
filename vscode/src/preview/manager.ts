@@ -59,10 +59,22 @@ export class PreviewManager {
   private lastActive: PreviewPanel | undefined;
   /** 見張るファイル → その `FileSystemWatcher`（各パネルの `watched` の和） */
   private readonly watchers = new Map<string, FileSystemWatcher>();
+  /** 今の倍率。`globalState` は保存先にだけ使う（`globalState.update` の後に、前に記載した値がメインのプロセスから遅れて届き、`globalState.get` が古い値を返却することがあるため） */
+  private zoom: number;
 
   constructor(options: { deps: ExtensionDeps; onPanelsChange?: () => void }) {
     this.deps = options.deps;
     this.onPanelsChange = options.onPanelsChange ?? (() => {});
+    this.zoom = normalizeZoom(
+      this.deps.context.globalState.get(PREVIEW_ZOOM_KEY),
+    );
+  }
+
+  /** `globalState` に保持した倍率を今の倍率にもう一度読み込む（テストのときに `globalState` へ直接記載した後に呼ぶ） */
+  reloadZoom(): void {
+    this.zoom = normalizeZoom(
+      this.deps.context.globalState.get(PREVIEW_ZOOM_KEY),
+    );
   }
 
   /** 開いているパネルの数 */
@@ -152,6 +164,7 @@ export class PreviewManager {
       document,
       ...(original === undefined ? {} : { original }),
       deps: this.deps,
+      zoom: () => this.zoom,
       onWatchedChange: () => {
         this.syncWatchers();
       },
@@ -256,24 +269,21 @@ export class PreviewManager {
     }
   }
 
-  /** 移す先の倍率を `globalState` に保持し、全てのパネルへ適用する。パネルが無いか移す段階が無ければ何もしない */
+  /** 移す先の倍率を今の倍率にして `globalState` に保持し、全てのパネルへ適用する。パネルが無いか移す段階が無ければ何もしない */
   async changeZoom(action: ZoomAction): Promise<void> {
     const panels = this.panels();
     if (panels.length === 0) {
       return;
     }
-    const { globalState } = this.deps.context;
-    const level = nextZoom({
-      level: normalizeZoom(globalState.get(PREVIEW_ZOOM_KEY)),
-      action,
-    });
+    const level = nextZoom({ level: this.zoom, action });
     if (level === undefined) {
       return;
     }
-    await globalState.update(PREVIEW_ZOOM_KEY, level);
+    this.zoom = level;
     for (const panel of panels) {
       panel.applyZoom(level);
     }
+    await this.deps.context.globalState.update(PREVIEW_ZOOM_KEY, level);
   }
 
   /** Markdown（差分のパネルは変更後）の URI が指定した URI と同じパネルを全て返却する。通常のパネルと差分のパネルの両方が該当する。変更前の文書は該当しない */

@@ -32,7 +32,7 @@ export type TestApi = {
   auditPreview: () => Promise<AxeViolation[]>;
   /** `globalState` の `mdmark.previewZoom` に記載した値をそのまま返却する（空なら `undefined`） */
   readPreviewZoom: () => unknown;
-  /** `globalState` の `mdmark.previewZoom` に値をそのまま記載する（`undefined` は削除する）。開いているパネルへ `zoom` を送信しない */
+  /** `globalState` の `mdmark.previewZoom` に値をそのまま記載し（`undefined` は削除する）、`PreviewManager` の今の倍率に読み込み直す。開いているパネルへ `zoom` を送信しない */
   writePreviewZoom: (value: unknown) => Promise<void>;
   /** コンテキストキー `mdmark.previewOpen` に最後に入れた値（まだ入れていなければ `false`） */
   isPreviewOpen: () => boolean;
@@ -175,8 +175,10 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     inspectPreview: (selector, play) => manager.inspectPreview(selector, play),
     auditPreview: () => manager.auditPreview(),
     readPreviewZoom: () => context.globalState.get(PREVIEW_ZOOM_KEY),
-    writePreviewZoom: (value) =>
-      Promise.resolve(context.globalState.update(PREVIEW_ZOOM_KEY, value)),
+    writePreviewZoom: async (value) => {
+      await context.globalState.update(PREVIEW_ZOOM_KEY, value);
+      manager.reloadZoom();
+    },
     isPreviewOpen: () => previewOpen,
   };
 }
