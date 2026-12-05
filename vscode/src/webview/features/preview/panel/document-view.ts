@@ -164,16 +164,27 @@ export const createDocumentView = (options: {
   let saved = options.saved;
   let uri: string | undefined;
 
+  /** 描いた文書の要素の `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率。CSS の `zoom` の中の要素の `getBoundingClientRect` が倍率をかける前の値を返すブラウザ（VS Code の Webview）では `zoom` の値、かけた後の値を返すブラウザでは 1 */
+  const rectScale = (target: HTMLElement): number => {
+    const level = Number(root.style.zoom) || 1;
+    const { height } = target.getBoundingClientRect();
+    return height > 0 && target.offsetHeight > 0
+      ? (target.offsetHeight * level) / height
+      : 1;
+  };
+
   /** 行のマーカーと、見えている先頭の位置（上端の帯があればその下端）。描く前は `undefined` */
   const visibleTop = (): { anchors: Anchor[]; top: number } | undefined => {
     if (handle === undefined || element === undefined) {
       return undefined;
     }
     const scrolling = scroller();
+    const scale = rectScale(element);
     return {
-      anchors: collectAnchors({ root: element, scroller: scrolling }),
+      anchors: collectAnchors({ root: element, scroller: scrolling, scale }),
       top:
-        scrolling.scrollTop + topInset({ root: element, scroller: scrolling }),
+        scrolling.scrollTop +
+        topInset({ root: element, scroller: scrolling, scale }),
     };
   };
 
@@ -182,13 +193,18 @@ export const createDocumentView = (options: {
       return;
     }
     const scrolling = scroller();
-    const anchors = collectAnchors({ root: element, scroller: scrolling });
+    const scale = rectScale(element);
+    const anchors = collectAnchors({
+      root: element,
+      scroller: scrolling,
+      scale,
+    });
     const before = scrolling.scrollTop;
     // 狭い幅で右側の目次が上端の帯のときは、帯の下端に配置する。帯は動かした後に上端へ留まって下端が変わるため、留まった帯の下端でもう一度配置する
     for (let pass = 0; pass < 2; pass += 1) {
       scrolling.scrollTop =
         topForLine(anchors, line) -
-        topInset({ root: element, scroller: scrolling });
+        topInset({ root: element, scroller: scrolling, scale });
     }
     if (scrolling.scrollTop !== before) {
       pendingScrollTop = scrolling.scrollTop;

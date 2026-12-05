@@ -31,8 +31,10 @@ export const collectAnchors = (options: {
   root: HTMLElement;
   /** スクロールする要素 */
   scroller: Element;
+  /** `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率（既定 1） */
+  scale?: number;
 }): Anchor[] => {
-  const { root, scroller } = options;
+  const { root, scroller, scale = 1 } = options;
   // 画面がスクロールするときは、文書の先頭からの位置は `getBoundingClientRect().top` に `scrollTop` を加算した値
   const page =
     scroller === document.scrollingElement ||
@@ -46,7 +48,7 @@ export const collectAnchors = (options: {
   for (const element of elements) {
     const rect = element.getBoundingClientRect();
     const line = Number(element.dataset.sourceLine);
-    const top = rect.top - origin + scroller.scrollTop;
+    const top = (rect.top - origin) * scale + scroller.scrollTop;
     const last = anchors.at(-1);
     if (
       rect.height === 0 ||
@@ -121,8 +123,10 @@ export const topInset = (options: {
   root: HTMLElement;
   /** スクロールする要素 */
   scroller: Element;
+  /** `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率（既定 1） */
+  scale?: number;
 }): number => {
-  const { root, scroller } = options;
+  const { root, scroller, scale = 1 } = options;
   const aside = root.querySelector<HTMLElement>(".mdmark-side-toc");
   const content = root.querySelector<HTMLElement>(".mdmark-content");
   // 広い幅の右の列は本文の列より狭く、狭い幅の帯は本文の列と同じ幅を取る
@@ -138,5 +142,5 @@ export const topInset = (options: {
     scroller === document.scrollingElement ||
     scroller === document.documentElement;
   const origin = page ? 0 : scroller.getBoundingClientRect().top;
-  return Math.max(0, aside.getBoundingClientRect().bottom - origin);
+  return Math.max(0, (aside.getBoundingClientRect().bottom - origin) * scale);
 };
