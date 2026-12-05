@@ -7,7 +7,7 @@ import {
   type TextEditor,
   type TextEditorVisibleRangesChangeEvent,
   Uri,
-  type ViewColumn,
+  ViewColumn,
   window,
   workspace,
 } from "vscode";
@@ -195,7 +195,14 @@ export class PreviewManager {
         return false;
       }
       this.lastActive = this.preview;
-      await this.preview.show({ document, column });
+      // reveal に ViewColumn.Active を指定してもパネルは今の列から移らないため、アクティブなタブグループの列に解決する
+      await this.preview.show({
+        document,
+        column:
+          column === ViewColumn.Active
+            ? window.tabGroups.activeTabGroup.viewColumn
+            : column,
+      });
       return true;
     }
     const existing = this.diffPanels.get(key);
