@@ -177,6 +177,17 @@ export const PanelScreen = ({
     }
   };
 
+  /** テストの起動のときだけ、テストからの問い合わせに回答する */
+  const answerTestMessage = (
+    message: Extract<HostMessage, { type: "inspect" | "axe" }>,
+  ): void => {
+    if (boot.test) {
+      answerTest(view, api, message).catch((error: unknown) =>
+        setFailure({ error }),
+      );
+    }
+  };
+
   const onMessage = (message: HostMessage): void => {
     switch (message.type) {
       case "render":
@@ -202,11 +213,7 @@ export const PanelScreen = ({
         return;
       case "inspect":
       case "axe":
-        if (boot.test) {
-          answerTest(view, api, message).catch((error: unknown) =>
-            setFailure({ error }),
-          );
-        }
+        answerTestMessage(message);
         return;
       default:
         // MSW の Service Worker など、拡張機能以外が送信するメッセージは処理しない

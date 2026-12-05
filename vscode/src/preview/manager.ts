@@ -32,6 +32,19 @@ export type ConfigChange =
   | { kind: "file"; path: string }
   | { kind: "setting"; affects: (section: string, scope: Uri) => boolean };
 
+/** アクティブなタブが差分ビューなら、変更前と変更後の URI を返却する */
+const activeDiffTab = ():
+  | { original: string; modified: string }
+  | undefined => {
+  const input = window.tabGroups.activeTabGroup.activeTab?.input;
+  return input instanceof TabInputTextDiff
+    ? {
+        original: input.original.toString(),
+        modified: input.modified.toString(),
+      }
+    : undefined;
+};
+
 /** 差分でない `PreviewPanel` を 1 つと、変更前と変更後の URI の組ごとに差分の `PreviewPanel` を持ち、コマンドの対象を決め、エディタ・設定・設定ファイルの変更をパネルへ振り分ける。差分でないパネルをアクティブなエディタに追従させ、倍率を全てのパネルへ適用する */
 export class PreviewManager {
   /** 差分でないパネル。開いている間は 1 つだけで、アクティブなエディタの Markdown を描く */
@@ -102,15 +115,8 @@ export class PreviewManager {
 
   /** プレビューを開く。差分ビューのときは変更後の文書を色分けする差分のパネルを開き、同じ組の差分のパネルがあれば今の列のまま表に出す。差分でなければ、差分でないパネルがあればその Markdown に替えて開く列へ表に出す。どちらもパネルが無ければ作って読み込ませる */
   async open(options: { uri?: Uri; column: OpenColumn }): Promise<void> {
-    const input = window.tabGroups.activeTabGroup.activeTab?.input;
     const diff = pickDiffTarget({
-      tab:
-        input instanceof TabInputTextDiff
-          ? {
-              original: input.original.toString(),
-              modified: input.modified.toString(),
-            }
-          : undefined,
+      tab: activeDiffTab(),
       uri: options.uri?.toString(),
     });
     const opened = await this.openMarkdown(options.uri, diff);
@@ -122,15 +128,7 @@ export class PreviewManager {
       diff === undefined
         ? undefined
         : panelKey({ uri: document.uri.toString(), original: diff.original });
-    const existing =
-      key === undefined ? this.preview : this.diffPanels.get(key);
-    if (existing !== undefined) {
-      this.lastActive = existing;
-      if (key === undefined) {
-        await existing.show({ document, column: options.column });
-      } else {
-        existing.reveal();
-      }
+    if (await this.showExisting({ key, document, column: options.column })) {
       return;
     }
     const folder = baseDirOf(
@@ -183,6 +181,30 @@ export class PreviewManager {
     });
     this.onPanelsChange();
     await panel.load();
+  }
+
+  /** キーのパネルがあれば表に出す。差分でないパネルは文書に替えて開く列へ、差分のパネルは今の列のまま出す。パネルが無ければ false */
+  private async showExisting(options: {
+    key: string | undefined;
+    document: TextDocument;
+    column: OpenColumn;
+  }): Promise<boolean> {
+    const { key, document, column } = options;
+    if (key === undefined) {
+      if (this.preview === undefined) {
+        return false;
+      }
+      this.lastActive = this.preview;
+      await this.preview.show({ document, column });
+      return true;
+    }
+    const existing = this.diffPanels.get(key);
+    if (existing === undefined) {
+      return false;
+    }
+    this.lastActive = existing;
+    existing.reveal();
+    return true;
   }
 
   /** 対象のパネルを再読み込みする。フォーカスのあるパネル、無ければ差分でないパネル。差分でないパネルは、指定された対象の Markdown が描いている Markdown と違えば先にその Markdown に替える。パネルが無ければ何もしない */
@@ -376,4 +398,3 @@ export class PreviewManager {
     return panel.audit();
   }
 }
-

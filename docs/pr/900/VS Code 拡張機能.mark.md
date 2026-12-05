@@ -52,3 +52,23 @@
 | 工程 | 結果 | 理由 |
 | --- | --- | --- |
 | ドキュメント修正 | 実行しない | 変えたのは利用者向けのガイド（`docs/guide/`）と用語集だけで、対応する単体・結合テストが無い。Markdown の記法は `mdmark check`（`--base origin/develop`）でずれが無いことを確認した |
+
+### 単体
+
+ランナーで全件を実行し、全て pass した（`テスト結果/20261205152205_28769ae_単体テスト.log`）。
+表は変えたファイルの行だけを並べる。
+
+<!-- table: {"kind": "data"} -->
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `tests/unit/vscode/src/preview/zoom.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| `tests/unit/vscode/src/preview/follow.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| [tests/unit/vscode/src/preview/diff-target.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/preview/diff-target.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+
+<!-- /table -->

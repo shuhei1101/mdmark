@@ -698,9 +698,7 @@ export class PreviewPanel {
     this.ready = true;
     void this.post({
       type: "zoom",
-      level: normalizeZoom(
-        this.deps.context.globalState.get(PREVIEW_ZOOM_KEY),
-      ),
+      level: normalizeZoom(this.deps.context.globalState.get(PREVIEW_ZOOM_KEY)),
     });
     this.renderNow();
     if (this.configProblem !== undefined) {
