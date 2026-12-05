@@ -55,20 +55,127 @@
 
 ### 単体
 
-ランナーで全件を実行し、全て pass した（`テスト結果/20261205152205_28769ae_単体テスト.log`）。
+ランナーで全件を実行し、全て pass した（`テスト結果/20261205152929_af48e12_単体テスト.log`）。
 表は変えたファイルの行だけを並べる。
+lint は `テスト結果/20261205153400_af48e12_lint.log` で、違反は無い。
 
 <!-- table: {"kind": "data"} -->
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| `tests/unit/vscode/src/preview/zoom.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
-| `tests/unit/vscode/src/preview/follow.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
-| [tests/unit/vscode/src/preview/diff-target.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/preview/diff-target.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152205_28769ae_単体テスト.log` |
+| `tests/unit/vscode/src/preview/zoom.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| `tests/unit/vscode/src/preview/follow.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| [tests/unit/vscode/src/preview/diff-target.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/preview/diff-target.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+
+<!-- /table -->
+
+### 結合テストの実行範囲
+
+層の一覧と対応表を持たないため、全てのファイルを R7 で判定した。
+VS Code 拡張機能の結合テストは `vscode/tests/integration` の全てのファイルがプレビューを開いて通るため、フォルダの全てを実行する。
+
+<!-- table: {"kind": "data"} -->
+
+| 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
+| --- | --- | --- | --- |
+| `docs/guide/VSCodeで確認する-プレビューを開く.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/guide/VSCodeで確認する-差分をプレビューで確認する.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/guide/VSCode拡張機能.mark.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/guide/用語集.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/interface/IF-472-17.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/interface/IF-472-19.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/interface/IF-472-20.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/interface/IF-472-21.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/interface/IF-472-22.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/interface/IF-900-1.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/interface/index.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-18.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-52.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-53.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-54.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-56.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-59.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-63.tsx.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-64.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-66.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-74.tsx.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-75.tsx.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-84.json.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-89.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-90.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-93.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-96.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-472-98.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-900-1.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/MOD-900-2.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/module/index.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/README.mark.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `拡張機能.mark.md` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `docs/pr/900/confirmations.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/requirements.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/tasks.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205151844_3074ca7_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205152205_28769ae_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `拡張機能の入れ替え/dry-run.log` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `拡張機能の入れ替え/実行.sh` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `拡張機能の入れ替え/疎通確認.sh` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `拡張機能の入れ替え/確認.sh` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/index.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/要件.mark.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/files.yml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/scenario/SC-472-10.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/scenario/SC-472-14.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/scenario/SC-472-31.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/scenario/SC-472-48.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/scenario/SC-472-77.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/scenario/SC-900-1.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/scenario/index.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/screen/SCR-472-1.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/screen/SCR-472-2.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `tests/files.yaml` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/preview/diff-target.test.ts` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/preview/follow.test.ts` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/preview/zoom.test.ts` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `tests/unit/vscode/src/webview/webview-helpers.ts` | R7（単体テスト。結合テストが参照しない） | - | - |
+| `vscode/files.yaml` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `vscode/package-lock.json` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/package.json` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/deps.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/extension.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/messages.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/preview/diff-target.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/preview/follow.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/preview/manager.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/preview/panel.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/preview/zoom.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/app/app.tsx` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/features/preview/panel/boot.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/features/preview/panel/document-view.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/features/preview/panel/hooks/use-document-view.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/features/preview/panel/panel-screen.stories.tsx` | R7（ストーリーだけの変更。VS Code 拡張機能の結合テストは参照しない） | - | - |
+| `vscode/src/webview/features/preview/panel/panel-screen.tsx` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/main.tsx` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/shared/adapters/vscode-api.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
 
 <!-- /table -->
