@@ -57,22 +57,42 @@
 
 ### 単体
 
-ランナーで全件を実行し、全て pass した（`テスト結果/20261205153931_ca349b2_単体テスト.log`）。
+ランナーで全件を実行し、全て pass した（`テスト結果/20261205165122_d75a2bd_単体テスト.log`）。
 表は変えたファイルの行だけを並べる。
-lint は `テスト結果/20261205153800_ca349b2_lint.log` で、違反は無い。
+lint は `テスト結果/20261205165122_bf111bf_lint.log` で、違反は無い。
 
 <!-- table: {"kind": "data"} -->
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| `tests/unit/vscode/src/preview/zoom.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
-| `tests/unit/vscode/src/preview/follow.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
-| [tests/unit/vscode/src/preview/diff-target.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/preview/diff-target.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log`。実装のレビューの提案で、`test_panel_screen_when_rendered` に `rendered` が `render` の `uri` を持つことの確認を追加した |
-| [tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
+| `tests/unit/vscode/src/preview/zoom.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log` |
+| `tests/unit/vscode/src/preview/follow.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log` |
+| [tests/unit/vscode/src/preview/diff-target.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/preview/diff-target.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log`。実装のレビューの提案で、`test_panel_screen_when_rendered` に `rendered` が `render` の `uri` を持つことの確認を追加した |
+| [tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_単体テスト.log`。結合テストの作成で、倍率の中の `getBoundingClientRect` の換算の倍率の `test_collect_anchors_when_scaled`・`test_top_inset_when_scaled` を追加した |
+
+<!-- /table -->
+
+### 結合
+
+ランナーで `vscode/tests/integration` の全てを実行し、98 件全て pass した（`テスト結果/20261205165122_d75a2bd_結合テスト.log`）。
+表は変えたファイルの行だけを並べる。
+補助関数の [vscode/tests/integration/helpers.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/helpers.ts) は、どのファイルも使用するため全て実行した。
+
+<!-- table: {"kind": "data"} -->
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| [vscode/tests/integration/preview-zoom.test.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/preview-zoom.test.ts) | 全実行 | 新規 | ✅ | `テスト結果/20261205165122_d75a2bd_結合テスト.log`。プレビューを拡大・縮小する.ts の全てのフロー |
+| [vscode/tests/integration/preview-rerender.test.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/preview-rerender.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_結合テスト.log`。アクティブなエディタへの追従（Markdown・Markdown でないエディタ・差分ビューの変更後の側・隠れている間の切り替え・同じフォルダの切り替え）を追加した |
+| [vscode/tests/integration/preview-open.test.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/preview-open.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_結合テスト.log`。差分でないパネルがあれば作らずに対象の Markdown を描いて表に出すフローと、横の列のパネルをエディタの列へ移すフローを追加した |
+| [vscode/tests/integration/scroll-sync.test.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/scroll-sync.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_結合テスト.log`。倍率を変えたときのスクロールの合わせ方を追加した |
+| [vscode/tests/integration/preview-link.test.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/preview-link.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_結合テスト.log`。外部の URL を開いてもプレビューの文書が変わらないことの確認を追加した |
+| [vscode/tests/integration/commands.test.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/commands.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_結合テスト.log`。倍率のコマンド・ショートカット・コマンドパレットの条件を追加した |
+| [vscode/tests/integration/release.test.ts](https://github.com/shuhei1101/mdmark/blob/bf111bfb/vscode/tests/integration/release.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205165122_d75a2bd_結合テスト.log`。拡張機能のバージョンを 0.3.0 に合わせた |
 
 <!-- /table -->
 
@@ -127,6 +147,9 @@ VS Code 拡張機能の結合テストは `vscode/tests/integration` の全て�
 | `docs/pr/900/テスト結果/20261205153400_af48e12_lint.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/テスト結果/20261205153800_ca349b2_lint.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/テスト結果/20261205153931_ca349b2_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205165122_bf111bf_lint.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205165122_d75a2bd_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205165122_d75a2bd_結合テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/反映作業/VS Code 拡張機能の入れ替え/dry-run.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/反映作業/VS Code 拡張機能の入れ替え/実行.sh` | R7（反映作業のスクリプト。結合テストが参照しない） | - | - |
 | `docs/pr/900/反映作業/VS Code 拡張機能の入れ替え/疎通確認.sh` | R7（反映作業のスクリプト。結合テストが参照しない） | - | - |
@@ -169,6 +192,7 @@ VS Code 拡張機能の結合テストは `vscode/tests/integration` の全て�
 | `vscode/src/webview/features/preview/panel/document-view.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
 | `vscode/src/webview/features/preview/panel/hooks/use-document-view.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
 | `vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/src/webview/features/preview/panel/scroll.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
 | `vscode/src/webview/features/preview/panel/panel-screen.stories.tsx` | R7（ストーリーだけの変更。VS Code 拡張機能の結合テストは参照しない） | - | - |
 | `vscode/src/webview/features/preview/panel/panel-screen.tsx` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
 | `vscode/src/webview/main.tsx` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
@@ -179,6 +203,7 @@ VS Code 拡張機能の結合テストは `vscode/tests/integration` の全て�
 | `vscode/tests/integration/preview-open.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-open.test.ts` | - |
 | `vscode/tests/integration/preview-rerender.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-rerender.test.ts` | - |
 | `vscode/tests/integration/preview-zoom.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-zoom.test.ts` | - |
+| `vscode/tests/integration/release.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/release.test.ts` | - |
 | `vscode/tests/integration/scroll-sync.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/scroll-sync.test.ts` | - |
 
 <!-- /table -->

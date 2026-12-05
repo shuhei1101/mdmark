@@ -23,7 +23,7 @@ tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  â
     252 252 â”‚     "```",
   
 
-Checked 1048 files in 3s. No fixes applied.
+Checked 1048 files in 1153ms. No fixes applied.
 Found 1 info.
 
 > lint:eslint
