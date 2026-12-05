@@ -3,6 +3,8 @@ import { join } from "node:path";
 import * as vscode from "vscode";
 import type { HostMessage } from "../../src/messages.ts";
 import {
+  blockAtTop,
+  blockAtTopMessage,
   EXTENSION_ID,
   inspect,
   installMessages,
@@ -30,8 +32,6 @@ import {
 const SECTIONS = 10;
 /** 1 つのセクションの行数（見出し 1 行・空行 1 行・40 段落 × 2 行） */
 const SECTION_LINES = 82;
-/** 狭い幅の帯とみなす右側の目次の高さの上限（px） */
-const BAND_MAX_HEIGHT = 120;
 /** 何も送信されないことを確認するときに待つ時間（ミリ秒） */
 const QUIET_MS = 700;
 
@@ -51,31 +51,11 @@ const longDocument = (prefix = "セクション"): string =>
 /** `n` 番目のセクション（1 始まり）の見出しの行（0 始まり） */
 const headingLine = (n: number): number => (n - 1) * SECTION_LINES;
 
-/** 狭い幅で右側の目次を上端の帯にしているときの、帯の下端（帯が無いときは 0） */
-const bandBottom = async (): Promise<number> => {
-  const [aside] = await inspect(".mdmark-side-toc");
-  return aside !== undefined && aside.height < BAND_MAX_HEIGHT
-    ? aside.top + aside.height
-    : 0;
-};
-
 /** 本文の最初の段落の高さ */
 const paragraphHeight = async (): Promise<number> => {
   const [paragraph] = await inspect("p[data-source-line]");
   assert.ok(paragraph, "段落が無い");
   return paragraph.height;
-};
-
-/** `n` 番目のセクションの見出しが、見えている先頭（狭い幅の帯があればその下端）から 1 行分の高さの中にあるか */
-const headingAtTop = async (n: number): Promise<boolean> => {
-  const heading = (await inspect("h2")).find((item) =>
-    item.text.includes(`セクション ${n}`),
-  );
-  const inset = await bandBottom();
-  return (
-    heading !== undefined &&
-    Math.abs(heading.top - inset) <= (await paragraphHeight())
-  );
 };
 
 /** 拡張機能の `package.json` の `contributes` のうち、倍率のコマンドの確認に使用するもの */
@@ -95,10 +75,11 @@ const zooms = (record: RecordedPanel) =>
       message.type === "zoom",
   );
 
-/** 長い文書を左の列のエディタと右の列のプレビューで開き、プレビューの見えている先頭を 5 番目のセクションの見出しにする */
+/** 長い文書を左の列のエディタと右の列のプレビューで開き、エディタとプレビューの見えている先頭を 5 番目のセクションの見出しにする。`start` はエディタの見えている先頭の行 */
 const openLong = async (): Promise<{
   editor: vscode.TextEditor;
   record: RecordedPanel;
+  start: number;
 }> => {
   await writeFixture("long.md", longDocument());
   const editor = await openMarkdown("long.md");
@@ -110,11 +91,14 @@ const openLong = async (): Promise<{
     new vscode.Range(line, 0, line, 0),
     vscode.TextEditorRevealType.AtTop,
   );
-  await settledStart(editor);
-  await waitFor(() => headingAtTop(5), {
-    message: "プレビューの先頭が 5 番目のセクションの見出しにならない",
+  const start = await settledStart(editor);
+  await waitFor(() => blockAtTop(start), {
+    message: blockAtTopMessage(
+      "エディタの先頭の行のブロックがプレビューの先頭に来ない",
+      start,
+    ),
   });
-  return { editor, record };
+  return { editor, record, start };
 };
 
 /** 倍率のコマンドを実行し、`zoom` が `count` 個になったら、その `level` と描く先を包む要素の CSS の `zoom` を確認する */
@@ -171,9 +155,8 @@ suite("プレビューを拡大・縮小する", () => {
     // 長い文書の描画と、スクロールが止まるまでの待ちに時間がかかる
     this.timeout(60000);
     // 準備
-    const { editor, record } = await openLong();
+    const { editor, record, start } = await openLong();
     const base = await paragraphHeight();
-    const editorStart = editor.visibleRanges[0]?.start.line;
     const windowZoom = vscode.workspace
       .getConfiguration("window")
       .get("zoomLevel");
@@ -186,21 +169,24 @@ suite("プレビューを拡大・縮小する", () => {
     await zoomTo({ record, command: "zoomIn", level: 1.1 });
     assert.strictEqual(await readZoom(), 1.1);
     assert.ok((await paragraphHeight()) > base, "拡大しても段落が大きくない");
-    await waitFor(() => headingAtTop(5), {
-      message: "拡大した後に 5 番目のセクションの見出しが先頭に無い",
+    await waitFor(() => blockAtTop(start), {
+      message: blockAtTopMessage("拡大した後に先頭のブロックが変わった", start),
     });
     // 実行・検証: 2 回縮小する
     await vscode.commands.executeCommand("mdmark.preview.zoomOut");
     await zoomTo({ record, command: "zoomOut", level: 0.9 });
     assert.ok((await paragraphHeight()) < base, "縮小しても段落が小さくない");
-    await waitFor(() => headingAtTop(5), {
-      message: "縮小した後に 5 番目のセクションの見出しが先頭に無い",
+    await waitFor(() => blockAtTop(start), {
+      message: blockAtTopMessage("縮小した後に先頭のブロックが変わった", start),
     });
     // 実行・検証: 倍率を戻す
     await zoomTo({ record, command: "zoomReset", level: 1 });
     assert.ok(Math.abs((await paragraphHeight()) - base) < 0.5);
-    await waitFor(() => headingAtTop(5), {
-      message: "倍率を戻した後に 5 番目のセクションの見出しが先頭に無い",
+    await waitFor(() => blockAtTop(start), {
+      message: blockAtTopMessage(
+        "倍率を戻した後に先頭のブロックが変わった",
+        start,
+      ),
     });
     // 倍率の変更でエディタを動かさず、VS Code の画面の倍率を変えない
     await sleep(QUIET_MS);
@@ -210,7 +196,7 @@ suite("プレビューを拡大・縮小する", () => {
         .filter((message) => message.type === "revealLine"),
       [],
     );
-    assert.strictEqual(editor.visibleRanges[0]?.start.line, editorStart);
+    assert.strictEqual(editor.visibleRanges[0]?.start.line, start);
     assert.strictEqual(
       vscode.workspace.getConfiguration("window").get("zoomLevel"),
       windowZoom,

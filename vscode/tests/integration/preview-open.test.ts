@@ -119,11 +119,21 @@ async function openThenHide(): Promise<{
   return { record, other };
 }
 
-/** パネルのタイトルが `プレビュー other.md` で、Webview の見出しが `other.md` の見出しになるまで待つ */
+/** パネルのタイトルが `プレビュー other.md` で、Webview が `other.md` を描き終え、見出しが `other.md` の見出しになるまで待つ */
 async function waitForOtherShown(record: RecordedPanel): Promise<void> {
   await waitFor(() => record.panel.title === "プレビュー other.md", {
-    message: `タイトルが プレビュー other.md にならない: ${record.panel.title}`,
+    message: () =>
+      `タイトルが プレビュー other.md にならない: ${record.panel.title}`,
   });
+  const uri = vscode.Uri.file(join(workspaceDir(), "other.md")).toString();
+  // 背面の間に破棄した Webview を表に戻すと HTML を入れ直すため、other.md の rendered を受けてから Webview を調べる
+  await waitFor(
+    () =>
+      record.received.some(
+        (message) => message.type === "rendered" && message.uri === uri,
+      ),
+    { message: "other.md の rendered を受けていない" },
+  );
   await waitFor(
     async () =>
       (await inspect("h1")).some((item) => item.text.includes("別の文書")),

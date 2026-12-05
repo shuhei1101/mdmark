@@ -6,6 +6,8 @@ import * as vscode from "vscode";
 import { SETTING_DEFAULTS } from "../../src/settings.ts";
 import {
   audit,
+  blockAtTop,
+  blockAtTopMessage,
   closeRepositories,
   createRepo,
   gitUri,
@@ -215,9 +217,13 @@ async function openTwoFolders(): Promise<{
   return { a, b, record };
 }
 
-/** 左の列で `editor` の文書のタブを選ぶ */
-async function selectTab(editor: vscode.TextEditor): Promise<void> {
-  await vscode.window.showTextDocument(editor.document, vscode.ViewColumn.One);
+/** 左の列で `editor` の文書のタブを選び、スクロールが止まった後の見えている先頭の行を返却する */
+async function selectTab(editor: vscode.TextEditor): Promise<number> {
+  const shown = await vscode.window.showTextDocument(
+    editor.document,
+    vscode.ViewColumn.One,
+  );
+  return settledStart(shown);
 }
 
 /** `relative` の文書の URI の文字列 */
@@ -661,7 +667,7 @@ suite("プレビューを再描画する", () => {
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
     // 実行
-    await selectTab(b);
+    const start = await selectTab(b);
     // 検証
     await waitFor(() => renders(record).at(-1)?.uri === uriOf("docs/b.md"), {
       message: "b.md の render が送信されない",
@@ -688,8 +694,11 @@ suite("プレビューを再描画する", () => {
       message: "b.md の注意書きが引用で描かれない",
     });
     assert.strictEqual((await inspect(".markdown-alert")).length, 0);
-    await waitFor(() => headingNearTop("B セクション 5"), {
-      message: "b.md の 5 番目のセクションの見出しが先頭に来ない",
+    await waitFor(() => blockAtTop(start), {
+      message: blockAtTopMessage(
+        "b.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
+        start,
+      ),
     });
     await waitFor(
       async () =>
@@ -781,7 +790,7 @@ suite("プレビューを再描画する", () => {
     await hidePanel(record);
     // 実行: 左の列で b.md のタブを選ぶ
     const before = renders(record).length;
-    await selectTab(b);
+    const start = await selectTab(b);
     await sleep(700);
     // 検証: 背面の間は送信しない
     assert.strictEqual(renders(record).length, before);
@@ -793,8 +802,11 @@ suite("プレビューを再描画する", () => {
     });
     assert.strictEqual(renders(record).at(-1)?.markdown, bMarkdown());
     assert.strictEqual(record.panel.title, "プレビュー b.md");
-    await waitFor(() => headingNearTop("B セクション 5"), {
-      message: "b.md の 5 番目のセクションの見出しが先頭に来ない",
+    await waitFor(() => blockAtTop(start), {
+      message: blockAtTopMessage(
+        "b.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
+        start,
+      ),
     });
   });
 
@@ -815,7 +827,7 @@ suite("プレビューを再描画する", () => {
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
     // 実行
-    await selectTab(c);
+    const start = await selectTab(c);
     // 検証
     await waitFor(() => renders(record).at(-1)?.uri === uriOf("c.md"), {
       message: "c.md の render が送信されない",
@@ -823,8 +835,11 @@ suite("プレビューを再描画する", () => {
     assert.strictEqual(renders(record).at(-1)?.markdown, cMarkdown);
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(record.panel.title, "プレビュー c.md");
-    await waitFor(() => headingNearTop("C セクション 5"), {
-      message: "c.md の 5 番目のセクションの見出しが先頭に来ない",
+    await waitFor(() => blockAtTop(start), {
+      message: blockAtTopMessage(
+        "c.md のエディタの先頭の行のブロックがプレビューの先頭に来ない",
+        start,
+      ),
     });
     assert.ok(
       !record.received

@@ -1,6 +1,8 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
 import {
+  blockAtTop,
+  blockAtTopMessage,
   deliver,
   inspect,
   installMessages,
@@ -132,20 +134,6 @@ async function bandBottom(): Promise<number> {
   return aside !== undefined && aside.height < BAND_MAX_HEIGHT
     ? aside.top + aside.height
     : 0;
-}
-
-/** `n` 番目のセクションの見出しが、見えている先頭（狭い幅の帯があればその下端）から 1 行分の高さの中にあるか */
-async function headingAtTop(n: number): Promise<boolean> {
-  const heading = (await inspect("h2")).find((item) =>
-    item.text.includes(`セクション ${n}`),
-  );
-  const [paragraph] = await inspect("p[data-source-line]");
-  const inset = await bandBottom();
-  return (
-    heading !== undefined &&
-    paragraph !== undefined &&
-    Math.abs(heading.top - inset) <= paragraph.height
-  );
 }
 
 /** `scrollToLine` を送信した数 */
@@ -347,9 +335,12 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
       await waitFor(() => scrollCount(record) > before, {
         message: "scrollToLine が送信されない",
       });
-      await settledStart(editor);
-      await waitFor(() => headingAtTop(8), {
-        message: `倍率 ${level} で 8 番目のセクションの見出しが先頭に来ない`,
+      const start = await settledStart(editor);
+      await waitFor(() => blockAtTop(start), {
+        message: blockAtTopMessage(
+          `倍率 ${level} でエディタの先頭の行のブロックがプレビューの先頭に来ない`,
+          start,
+        ),
       });
       // 実行: プレビューを 5 番目のセクションの見出しまでスクロールする
       const target = headingLine(5);
