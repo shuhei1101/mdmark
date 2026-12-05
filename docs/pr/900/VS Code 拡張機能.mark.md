@@ -44,6 +44,7 @@
 | インターフェース定義設計 | [a601633..b74a725](https://github.com/shuhei1101/mdmark/compare/a601633c...b74a7258ef19fe82444b85b04e39d32fcd438d90) | 倍率の保持を要件で C に確定 |
 | インターフェース定義設計 | [25d15f7..155697f](https://github.com/shuhei1101/mdmark/compare/25d15f7...155697fecf006636eb856cc79bc60cf5d6235498) | レビュー指摘の反映（リロードの対象・保持した倍率で開くフロー・`ctrl+0` の上書き） |
 | 画面設計 | [1c6c891..e4eb0dd](https://github.com/shuhei1101/mdmark/compare/1c6c891c...e4eb0ddda106119e67c0e3613f8fcda07a81e887) | 細部の IF-472-21 の参照先の修正を含む |
+| モジュール構成設計 | [e4eb0dd..b46266f](https://github.com/shuhei1101/mdmark/compare/e4eb0ddda106119e67c0e3613f8fcda07a81e887...b46266f69cec81336a6ae8be14d2bef6c29a154e) | 描く Markdown を替えたときの `<base>` の扱いで IF-472-22 の制約「パネル」を修正 |
 
 ## テスト結果
 
