@@ -20,10 +20,10 @@ components:
         type: VsCodeApi
         required: true
         description: VS Code の Webview の API
-      - name: savedLine
-        type: number | undefined
+      - name: savedState
+        type: PreviewState | undefined
         required: false
-        description: 保存した行
+        description: 保存した状態
     unit_tests:
       - name: test_app_when_render_error
         case: 異常

@@ -14,13 +14,13 @@ functions:
     scope: public
     process: |-
       1. `#mdmark-preview` が無ければ終わる
-      2. 始め方を読み込み（始め方を読み込む）、`getVsCodeApi()` の `getState?.()` から保存した行を読み込む（保存した行を読み込む）
-      3. `createRoot(#mdmark-preview).render(<App boot api savedLine />)`
+      2. 始め方を読み込み（始め方を読み込む）、`getVsCodeApi()` の `getState?.()` から保存した状態を読み込む（保存した状態を読み込む）
+      3. `createRoot(#mdmark-preview).render(<App boot api savedState />)`
     callees:
       - 'MOD-472-53#functions[readBoot]'
-      - 'MOD-472-53#functions[savedLineFrom]'
       - 'MOD-472-54#functions[getVsCodeApi]'
       - 'MOD-472-74#components[App]'
+      - MOD-472-53#functions[savedStateFrom]
     unit_tests:
       - name: test_start_preview_when_no_root
         case: 正常

@@ -31,3 +31,17 @@ tags:
   - name: tool:vscode
   - name: action:登録
   - name: action:起動
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `PREVIEW_ZOOM_KEY`（倍率のキー） | globalState・KEY・倍率・zoom | 前回のバージョンのキー `LAST_VERSION_KEY` | 役割が似た既存はあるが、保持する値が違うため、同じファイルに別に新規作成する |
+constants:
+  - name: PREVIEW_ZOOM_KEY
+    title: 倍率のキー
+    container: vscode/src/deps.ts
+    summary: プレビューの倍率を保持する `globalState` のキー
+    value: '"mdmark.previewZoom"'
+    refs:
+      - IF-900-1#constraints[倍率の保持]
+    status: planned

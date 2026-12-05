@@ -60,7 +60,15 @@ functions:
         condition: '`data-source-line` が 0 の見出し、`.mdmark-diff-block` で包んだ 4 の見出しと、ブロックの直後の `hidden` の付いた中身（6 の段落）、12 の見出しを並べる'
         mock: なし
         expected: '`line` が `[0, 4, 12]` の並びで、`collapsed` は 4 のマーカーだけが `true`'
+      - name: test_collect_anchors_when_zoomed
+        case: 正常
+        summary: 倍率を変えた文書では、倍率を掛けた位置にする
+        condition: '`root` の `style.zoom` を `2` にし、`data-source-line` が 0・5 の高さ 100px の要素を上から並べる'
+        mock: なし
+        expected: '`top` が `[0, 200]` の並び'
     status: planned
+    refs:
+      - IF-472-17#constraints[倍率と位置]
   - name: topForLine
     title: 行を位置にする
     kind: 関数

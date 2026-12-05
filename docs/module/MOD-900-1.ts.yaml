@@ -1,0 +1,103 @@
+id: MOD-900-1
+visibility: internal
+title: VS Code 拡張機能 / プレビュー / zoom.ts
+lead: プレビューの倍率の段階と、拡大・縮小・倍率を戻すで移す先の倍率の決定を受け持ち、プレビューの拡大・縮小を変えるときに参照する。
+test_files:
+  - tests/unit/vscode/src/preview/zoom.test.ts
+constants:
+  - name: ZOOM_LEVELS
+    title: 倍率の段階
+    container: vscode/src/preview/zoom.ts
+    summary: 拡大・縮小で移す倍率の段階を小さい順に並べた配列
+    value: '[0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]'
+    refs:
+      - IF-900-1#constraints[倍率の段階]
+    status: planned
+  - name: DEFAULT_ZOOM
+    title: 既定の倍率
+    container: vscode/src/preview/zoom.ts
+    summary: 倍率を戻すで移す倍率と、保持した倍率が段階に無いときに使用する倍率
+    value: '1'
+    refs:
+      - IF-900-1#constraints[倍率の段階]
+      - IF-900-1#constraints[倍率の保持]
+    status: planned
+functions:
+  - name: nextZoom
+    title: 移す先の倍率を決める
+    kind: 関数
+    container: vscode/src/preview/zoom.ts
+    usecase: プレビューを拡大・縮小する
+    summary: '`in` は今の倍率より大きい最小の段階、`out` は今の倍率より小さい最大の段階、`reset` は `DEFAULT_ZOOM` を返却する。移す段階が無いとき（上限で `in`・下限で `out`）は `undefined`'
+    scope: public
+    args:
+      - name: options
+        type: '{ level: number; action: ZoomAction }'
+        required: true
+        description: 今の倍率と操作（`ZoomAction` は `"in" | "out" | "reset"`）
+    returns:
+      type: number | undefined
+      description: 移す先の倍率。移さないときは `undefined`
+    unit_tests:
+      - name: test_next_zoom
+        case: 正常
+        summary: 1 段階ずつ移し、reset は既定に戻す
+        condition: '`level` が `1` で `in`・`out`、`level` が `2.5` で `reset`'
+        mock: なし
+        expected: '`1.1`・`0.9`・`1`'
+      - name: test_next_zoom_when_at_limit
+        case: 正常
+        summary: 上限で拡大・下限で縮小すると移さない
+        condition: '`level` が `3` で `in`、`level` が `0.5` で `out`'
+        mock: なし
+        expected: どちらも `undefined`
+      - name: test_next_zoom_when_between_levels
+        case: 正常
+        summary: 段階の間の倍率からは隣の段階へ移す
+        condition: '`level` が `1.05` で `in` と `out`'
+        mock: なし
+        expected: '`1.1`・`1`'
+    refs:
+      - IF-900-1#constraints[倍率の段階]
+      - IF-900-1#exceptions[なし（上限・下限）]
+    status: planned
+  - name: normalizeZoom
+    title: 保持した倍率を読み込む
+    kind: 関数
+    container: vscode/src/preview/zoom.ts
+    usecase: プレビューを拡大・縮小する
+    summary: '`globalState` から読み込んだ値が `ZOOM_LEVELS` のどれかならその値を、それ以外（空・数でない値・段階に無い数）は `DEFAULT_ZOOM` を返却する'
+    scope: public
+    args:
+      - name: value
+        type: unknown
+        required: true
+        description: '`globalState.get(PREVIEW_ZOOM_KEY)` の値'
+    returns:
+      type: number
+      description: 描く倍率
+    unit_tests:
+      - name: test_normalize_zoom
+        case: 正常
+        summary: 段階にある値だけをそのまま使用する
+        condition: '`1.25`・`1.3`・`"1.25"`・`undefined`'
+        mock: なし
+        expected: '`1.25`・`1`・`1`・`1`'
+    refs:
+      - IF-900-1#constraints[倍率の保持]
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `ZOOM_LEVELS`（倍率の段階） | zoom・倍率・段階・STEPS・LEVELS | ライブラリ本体の図の枠の `ZOOM`（`src/diagram/geometry.ts`）・ライトボックスの `ZOOM_EPSILON` | 役割が似た既存はあるが、図とライトボックスの連続した拡大の値で、Chromium のページの段階とは意味の違う知識のため、別に新規作成する |
+    | `DEFAULT_ZOOM`（既定の倍率） | zoom・倍率・既定 | 無い | 別に新規作成する |
+    | `nextZoom`（移す先の倍率を決める） | zoom・倍率・拡大・縮小・段階 | 図の枠の `zoomControlOf`・ライトボックスの `attachZoom` | 役割が似た既存はあるが、DOM の変換の倍率を連続して変える処理で入力・出力が違い、同じ見た目のコードも無いため、別に新規作成する |
+    | `normalizeZoom`（保持した倍率を読み込む） | 倍率・保持・globalState・読み込む | 前回のバージョンを読み込む `decideVersion`（`MOD-472-22`） | 役割が似た既存はあるが、バージョンの文字列を決める処理で意味の違う知識のため、別に新規作成する |
+tags:
+  - name: topic:プレビュー
+    main: true
+  - name: tool:vscode
+  - name: topic:拡大
+  - name: action:拡大
+  - name: action:縮小

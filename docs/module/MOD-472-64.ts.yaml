@@ -13,9 +13,9 @@ functions:
     scope: public
     args:
       - name: options
-        type: '{ root: HTMLElement; savedLine?: number }'
+        type: '{ root: HTMLElement; saved?: PreviewState }'
         required: true
-        description: 描く先を包む要素と保存した行
+        description: 描く先を包む要素と保存した状態
     returns:
       type: '{ view: DocumentView; documentRef: RefCallback<HTMLDivElement> }'
       description: 描いた文書と、描く先の要素に指定する ref

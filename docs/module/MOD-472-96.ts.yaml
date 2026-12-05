@@ -36,14 +36,15 @@ functions:
       description: '`ExtensionMode.Test` のときだけ `TestApi`'
     process: |-
       1. `context.extensionMode` が `ExtensionMode.Test` のときだけ、環境変数 `MDMARK_VSCODE_DIST_BASE`・`MDMARK_VSCODE_TAGS_URL` を読み込む。無ければ `DIST_BASE`・`TAGS_URL`
-      2. `window.createOutputChannel("mdmark", { log: true })` でログの出力先を 1 つ作り、`openConfigFile` には `Logger` として、`PreviewManager`・`exportMarkdown` には `ExtensionDeps` の `log` として指定する。`PreviewManager` を作る
+      2. `window.createOutputChannel("mdmark", { log: true })` でログの出力先を 1 つ作り、`openConfigFile` には `Logger` として、`PreviewManager`・`exportMarkdown` には `ExtensionDeps` の `log` として指定する。`PreviewManager` を作り、`onPanelsChange` でパネルが 1 つ以上あるかを `setContext` で `mdmark.previewOpen` に入れる
       3. コマンドを登録する
          - `mdmark.openPreviewToSide`・`mdmark.openPreview` は `PreviewManager.open`（`ViewColumn.Beside`・`ViewColumn.Active`）
          - `mdmark.refreshPreview` は `PreviewManager.refresh`
+         - `mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset` は `PreviewManager.changeZoom`（`in`・`out`・`reset`）
          - `mdmark.openConfig` は対象の Markdown の基準のフォルダと Markdown のフォルダ（`cwd`。対象が無ければ基準のフォルダ）で `openConfigFile`
          - `mdmark.openSettings` は `commands.executeCommand("workbench.action.openSettings", "@ext:" + context.extension.id)`（`context.extension.id` は `package.json` の `publisher`.`name`）
          - `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` は `exportMarkdown`（`export`・`browser`・`print`）
-      4. `workspace.onDidChangeTextDocument`・`onDidSaveTextDocument`・`onDidChangeConfiguration`・`window.onDidChangeTextEditorVisibleRanges` を `PreviewManager` へ、ワークスペースの `**/mdmark.config.yaml` の `createFileSystemWatcher` の作成・変更・削除を `PreviewManager.handleConfigChange` へつなぐ（パネルごとの見張るファイルは `PreviewManager` が張る）
+      4. `workspace.onDidChangeTextDocument`・`onDidSaveTextDocument`・`onDidChangeConfiguration`・`window.onDidChangeTextEditorVisibleRanges`・`window.onDidChangeActiveTextEditor` を `PreviewManager` へ、ワークスペースの `**/mdmark.config.yaml` の `createFileSystemWatcher` の作成・変更・削除を `PreviewManager.handleConfigChange` へつなぐ（パネルごとの見張るファイルは `PreviewManager` が張る）
       5. テストのときだけ `{ inspectPreview, auditPreview }` を返却する
     callees:
       - MOD-472-89#classes[PreviewManager]
@@ -52,6 +53,7 @@ functions:
     refs:
       - IF-472-22#constraints[テストのときの差し替え]
       - IF-472-21#
+      - IF-900-1#constraints[コマンドの表示]
     status: planned
 lead: '拡張機能の起動とコマンドと通知の登録を受け持ち、拡張機能の起動やコマンドの登録を変えるときに参照する。'
 tags:

@@ -8,16 +8,18 @@ data_models:
     usecase: 共通
     role: DTO
     summary: '`type` で見分ける判別付きの型'
-    description: '`{ type: "render"; markdown: string; previous?: string; config: PreviewConfig; theme: "auto" | "light" | "dark"; includes?: Record<string, string>; aliases?: MdmarkAlias[] }`・`{ type: "scrollToLine"; line: number }`・`{ type: "configError"; path: string; line?: number; settingKey?: string }`・`{ type: "configOk" }`・`{ type: "theme"; href: string }`・`{ type: "assetsResolved"; id: number; urls: Record<string, string | null> }`・`{ type: "inspect"; id: number; selector: string; play?: boolean }`・`{ type: "axe"; id: number }`。`configError` は `line` と `settingKey` のどちらか一方を持つ。`inspect`・`axe` はテストのときだけ送信する'
+    description: '`{ type: "render"; uri: string; markdown: string; previous?: string; config: PreviewConfig; theme: "auto" | "light" | "dark"; includes?: Record<string, string>; aliases?: MdmarkAlias[] }`・`{ type: "scrollToLine"; line: number }`・`{ type: "zoom"; level: number }`・`{ type: "configError"; path: string; line?: number; settingKey?: string }`・`{ type: "configOk" }`・`{ type: "theme"; href: string }`・`{ type: "assetsResolved"; id: number; urls: Record<string, string | null> }`・`{ type: "inspect"; id: number; selector: string; play?: boolean }`・`{ type: "axe"; id: number }`。`configError` は `line` と `settingKey` のどちらか一方を持つ。`inspect`・`axe` はテストのときだけ送信する'
     properties:
       - name: type
-        type: '"render" | "scrollToLine" | "configError" | "configOk" | "theme" | "assetsResolved" | "inspect" | "axe"'
+        type: '"render" | "scrollToLine" | "zoom" | "configError" | "configOk" | "theme" | "assetsResolved" | "inspect" | "axe"'
         description: メッセージの種類
     refs:
       - IF-472-22#constraints[Webview とのメッセージ]
       - MOD-472-104#data_models[PreviewConfig]
       - IF-472-22#constraints[動画・音声とアセットのルートの解決]
       - IF-472-22#constraints[テストのときの差し替え]
+      - IF-900-1#constraints[Webview とのメッセージ]
+      - IF-472-21#constraints[描く Markdown を替えたときの位置]
     status: planned
   - name: WebviewMessage
     title: Webview から拡張機能へのメッセージ

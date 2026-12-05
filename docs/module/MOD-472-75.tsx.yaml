@@ -12,9 +12,10 @@ components:
     description: |-
       描く順は 状態の表示（`status` があるとき）→ 帯（`configError` があるとき）→ 描く先の要素（`status` があるときは `hidden`）。描く先の要素は子を持たない `div` で、中身は `DocumentView` が mdmark で描く。配布物を読み込んだ後、`boot.extensions` を登録してから（拡張を登録する）`ready` を送信する。メッセージは `type` ごとに次のとおり処理する（`settled`・`assetsId` は ref に持つ）
 
-      - `render`: `previous` を持ち `view.supportsDiff()` が false なら、描かずに `status` を `diffUnsupported` にして `loadFailed`（`diffUnsupported`）を送信する。それ以外は `view.render` の後に `status` を削除して `rendered` を送信し、`currentPosition()` が数なら `setState({ line })` で保存する。`collectAssetPaths` が 1 つ以上返せば `assetsId` を増やして `resolveAssets` を送信する
+      - `render`: `previous` を持ち `view.supportsDiff()` が false なら、描かずに `status` を `diffUnsupported` にして `loadFailed`（`diffUnsupported`）を送信する。それ以外は `view.render` の後に `status` を削除して `rendered` を送信し、`view.snapshot()` が値を返却したら `setState` で保存する。`collectAssetPaths` が 1 つ以上返せば `assetsId` を増やして `resolveAssets` を送信する
       - `assetsResolved`: `id` が `assetsId` と同じときだけ `applyAssetUrls` を呼ぶ
       - `scrollToLine`: `view.scrollToLine`
+      - `zoom`: `view.setZoom`
       - `configError`・`configOk`: `configError` を受けた `path`・`line`・`settingKey` にする・削除する
       - `theme`: `#mdmark-theme` の `link` の `href` を替える（再描画しない）
       - `inspect`・`axe`: `boot.test` のときだけ `view.inspect`・`view.audit` の結果を `inspected`・`axed` で同じ `id` で送信する
@@ -32,10 +33,6 @@ components:
         type: VsCodeApi
         required: true
         description: VS Code の Webview の API
-      - name: savedLine
-        type: number | undefined
-        required: false
-        description: 保存した行。最初の `render` でその行へ戻す
       - name: load
         type: '(url: string) => Promise<Mdmark>'
         required: false
@@ -46,6 +43,10 @@ components:
         required: false
         default: '`import(/* @vite-ignore */ url)`'
         description: 拡張を読み込む関数（拡張を登録するに指定する）。単体テストが代役を指定する
+      - name: savedState
+        type: PreviewState | undefined
+        required: false
+        description: 保存した状態。最初の `render` の `uri` が同じときだけ、その行へ戻す
     state:
       - name: status
         type: '{ state: PreviewStatusState; version?: string } | undefined'
@@ -103,9 +104,9 @@ components:
       - name: test_panel_screen_when_state_saved
         case: 正常
         summary: 保存した行の途中の位置を持つ状態で始めると、最初の render の後にその位置へ戻してから保存し、revealLine を送信しない
-        condition: '`savedLine` を 20.5 で描き、見出しを `data-source-line` つきで並べた長い文書の `render` を送信し、次のフレームまで待つ'
+        condition: '`savedState` を `{ line: 20.5, uri: "file:///a.md" }` で描き、見出しを `data-source-line` つきで並べた長い文書の `uri` が `file:///a.md` の `render` を送信し、次のフレームまで待つ'
         mock: '`api` を `postMessage`・`setState` を記録する代役にする。mdmark を代役にする'
-        expected: '`setState` が最初に呼ばれた引数の `line` が 20.5 との差が 0.05 未満で、`{ line: 0 }`・`{ line: 20 }` では呼ばれない。`revealLine` が送信されない'
+        expected: '`setState` が最初に呼ばれた引数の `line` が 20.5 との差が 0.05 未満で `uri` が `file:///a.md` で、`line` が 0・20 では呼ばれない。`revealLine` が送信されない'
       - name: test_panel_screen_when_assets
         case: 正常
         summary: 描いた後に相対パスを問い合わせ、返った URL に替える
@@ -148,9 +149,16 @@ components:
         condition: '`<link id="mdmark-theme" href="t.css">` を配置したページで描き、`{ type: "theme", href: "t.css?v=1" }` を送信する'
         mock: '`api` を代役にする'
         expected: '`#mdmark-theme` の `href` が `t.css?v=1` で、`render` を受けずに描いた文書がそのまま'
+      - name: test_panel_screen_when_zoom
+        case: 正常
+        summary: zoom で描いた文書の倍率を替える
+        condition: '描いた後に `{ type: "zoom", level: 1.5 }` を送信する'
+        mock: '`api` を代役にする。mdmark を代役にする'
+        expected: 描く先の要素の `style.zoom` が `1.5` で、`rendered` が追加で送信されない
     refs:
       - SCR-472-2#
       - IF-472-22#constraints[Webview とのメッセージ]
+      - IF-900-1#constraints[Webview とのメッセージ]
     status: planned
 lead: 'プレビューのパネルの画面のコンポーネントを受け持ち、プレビューのパネルの画面を変えるときに参照する。'
 tags:

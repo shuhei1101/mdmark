@@ -1,0 +1,49 @@
+id: MOD-900-2
+visibility: internal
+title: VS Code 拡張機能 / プレビュー / follow.ts
+lead: アクティブなエディタに差分でないパネルを追従させるかの判定を受け持ち、プレビューがエディタに追従する条件を変えるときに参照する。
+test_files:
+  - tests/unit/vscode/src/preview/follow.test.ts
+functions:
+  - name: shouldFollowEditor
+    title: エディタに追従するかを決める
+    kind: 関数
+    container: vscode/src/preview/follow.ts
+    usecase: 記載した内容をプレビューに映す
+    summary: エディタの文書の `languageId` が `markdown` で、URI が差分でないパネルが描いている Markdown と違い、差分ビューの変更前の側でないとき `true` を返却する
+    scope: public
+    args:
+      - name: options
+        type: '{ languageId: string; uri: string; current: string; diffOriginal: string | undefined }'
+        required: true
+        description: アクティブなエディタの文書の `languageId` と URI の文字列、差分でないパネルが描いている Markdown の URI の文字列、アクティブなタブが差分ビュー（`TabInputTextDiff`）のときの変更前の URI の文字列（差分ビューでなければ `undefined`）
+    returns:
+      type: boolean
+      description: 描く Markdown を替えるか
+    unit_tests:
+      - name: test_should_follow_editor
+        case: 正常
+        summary: 別の Markdown と差分ビューの変更後の側には追従する
+        condition: '`current` が `file:///a.md` で、`{ languageId: "markdown", uri: "file:///b.md", diffOriginal: undefined }` と `{ languageId: "markdown", uri: "file:///g.md", diffOriginal: "git:/g.md" }`'
+        mock: なし
+        expected: どちらも `true`
+      - name: test_should_follow_editor_when_not_follow
+        case: 正常
+        summary: Markdown でない文書・描いている Markdown・差分ビューの変更前の側には追従しない
+        condition: '`current` が `file:///a.md` で、`languageId` が `plaintext` の `file:///notes.txt`、`languageId` が `markdown` の `file:///a.md`、`languageId` が `markdown` で `uri` と `diffOriginal` がどちらも `git:/g.md`'
+        mock: なし
+        expected: どれも `false`
+    refs:
+      - IF-472-21#constraints[アクティブなエディタへの追従]
+    status: planned
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `shouldFollowEditor`（エディタに追従するかを決める） | 追従・アクティブなエディタ・差分ビュー・follow・activeTextEditor | 差分ビューの対象を決める `pickDiffTarget`（`MOD-472-93`）・対象を決める `PreviewManager.targetUri`（`MOD-472-89`） | 役割が似た既存はあるが、`pickDiffTarget` は差分のパネルで開く変更前・変更後の組を返却し、`targetUri` はコマンドの対象を返却する処理で入力・出力が違うため、別に新規作成する |
+tags:
+  - name: topic:プレビュー
+    main: true
+  - name: tool:vscode
+  - name: topic:エディタ
+  - name: action:追従
