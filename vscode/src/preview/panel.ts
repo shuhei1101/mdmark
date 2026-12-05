@@ -688,7 +688,7 @@ export class PreviewPanel {
         this.reportLoadFailed(message.reason);
         return;
       case "rendered":
-        this.onRendered();
+        this.onRendered(message.uri);
         return;
     }
   }
@@ -706,9 +706,9 @@ export class PreviewPanel {
     }
   }
 
-  /** 描く Markdown を替えた後の最初の `rendered` で、設定がオンでエディタが見えていれば、エディタの見えている先頭の行を `scrollToLine` で送信する */
-  private onRendered(): void {
-    if (!this.syncEditorOnRendered) {
+  /** 描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` で、設定がオンでエディタが見えていれば、エディタの見えている先頭の行を `scrollToLine` で送信する */
+  private onRendered(uri: string): void {
+    if (!this.syncEditorOnRendered || uri !== this.document.uri.toString()) {
       return;
     }
     this.syncEditorOnRendered = false;

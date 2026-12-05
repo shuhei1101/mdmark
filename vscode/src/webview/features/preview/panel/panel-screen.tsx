@@ -163,7 +163,7 @@ export const PanelScreen = ({
     }
     view.render(message);
     setStatus(undefined);
-    api.postMessage({ type: "rendered" });
+    api.postMessage({ type: "rendered", uri: message.uri });
     saveState(view, api);
     requestAssets(boot, api, assetsId);
   };

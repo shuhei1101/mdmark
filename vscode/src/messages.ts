@@ -85,7 +85,7 @@ export type LoadFailureReason =
 /** Webview から拡張機能へのメッセージ */
 export type WebviewMessage =
   | { type: "ready" }
-  | { type: "rendered" }
+  | { type: "rendered"; uri: string }
   | { type: "loadFailed"; reason: LoadFailureReason }
   | { type: "openLink"; href: string }
   | { type: "revealLine"; line: number }
