@@ -380,7 +380,6 @@ classes:
         refs:
           - IF-900-1#
           - IF-472-17#constraints[倍率と位置]
-    status: planned
     implementations:
       - target: '#functions[createDocumentView]'
         notes: クロージャに状態を持つオブジェクトを返却する（knowledge の規約『TypeScript のスタイル』の関数ベースで記載する決まりに合わせ、クラスにしない）
@@ -407,7 +406,6 @@ functions:
     returns:
       type: DocumentView
       description: 描いた文書
-    status: planned
 lead: 'Webview の中の描いた文書の作成と更新を受け持ち、プレビューの中の描き方を変えるときに参照する。'
 tags:
   - name: topic:webview

@@ -12,7 +12,6 @@ constants:
     value: '[0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]'
     refs:
       - IF-900-1#constraints[倍率の段階]
-    status: planned
   - name: DEFAULT_ZOOM
     title: 既定の倍率
     container: vscode/src/preview/zoom.ts
@@ -21,7 +20,6 @@ constants:
     refs:
       - IF-900-1#constraints[倍率の段階]
       - IF-900-1#constraints[倍率の保持]
-    status: planned
 functions:
   - name: nextZoom
     title: 移す先の倍率を決める
@@ -60,7 +58,6 @@ functions:
     refs:
       - IF-900-1#constraints[倍率の段階]
       - IF-900-1#exceptions[なし（上限・下限）]
-    status: planned
   - name: normalizeZoom
     title: 保持した倍率を読み込む
     kind: 関数
@@ -85,7 +82,6 @@ functions:
         expected: '`1.25`・`1`・`1`・`1`'
     refs:
       - IF-900-1#constraints[倍率の保持]
-    status: planned
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

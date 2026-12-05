@@ -14,7 +14,6 @@ elements:
     type: 文字列
     visible_when: 常時
     source: プレビューを再描画するの Webview とのメッセージ `render.uri`（描いている Markdown のファイル名だけ。アクティブな Markdown のエディタを切り替えて描き替えると、その文書のファイル名に変わる。差分のパネルは差分ビューの `modified` のファイル名）
-    status: planned
     overflow:
       type: truncate
   - name: 描く先を包む要素
@@ -33,7 +32,6 @@ elements:
         item: constraints[倍率の適用]
         type: references
         when: インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の適用」を変えるときに、この要素の倍率の適用を突き合わせる。
-    status: planned
     retained_state:
       - what: 描いた文書の状態
         store: none

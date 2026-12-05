@@ -33,7 +33,6 @@ components:
         expected: タイトル「プレビューを表示できません」と描画の失敗の文言があり、`reload` が 1 回送られる
     refs:
       - CMP-472-29#
-    status: planned
 lead: 'Webview のアプリのコンポーネントを受け持ち、プレビューのパネルの組み立てを変えるときに参照する。'
 tags:
   - name: tool:react

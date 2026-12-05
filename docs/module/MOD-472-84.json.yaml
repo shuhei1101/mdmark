@@ -56,7 +56,6 @@ constants:
       - MOD-472-103#constants[SETTING_DEFAULTS]
       - IF-900-1#constraints[ショートカット]
       - IF-900-1#constraints[コマンドの表示]
-    status: planned
   - name: marketplace
     title: Marketplace に表示するもの
     container: vscode/package.json

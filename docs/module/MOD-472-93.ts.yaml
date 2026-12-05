@@ -59,7 +59,6 @@ functions:
         expected: '`diff:git:/a.md|file:///a.md`'
     refs:
       - IF-472-22#constraints[差分のパネル]
-    status: planned
 lead: '差分ビューの対象とパネルのキーの決定を受け持ち、差分ビューのプレビューを変えるときに参照する。'
 tags:
   - name: topic:差分

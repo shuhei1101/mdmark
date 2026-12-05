@@ -210,7 +210,6 @@ classes:
         refs:
           - IF-900-1#
           - IF-900-1#constraints[倍率の保持]
-    status: planned
 constants:
   - name: VIEW_TYPE
     title: パネルの種類

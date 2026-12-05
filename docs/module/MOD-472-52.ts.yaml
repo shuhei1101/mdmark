@@ -20,7 +20,6 @@ data_models:
       - IF-472-22#constraints[テストのときの差し替え]
       - IF-900-1#constraints[Webview とのメッセージ]
       - IF-472-21#constraints[描く Markdown を替えたときの位置]
-    status: planned
   - name: WebviewMessage
     title: Webview から拡張機能へのメッセージ
     container: vscode/src/messages.ts

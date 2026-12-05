@@ -29,7 +29,6 @@ functions:
         expected: '`render` の前の `scroll` では `setState` が呼ばれない。`revealLine` が 30 で送信され、最後の `setState` の `line` が 30 との差が 0.05 未満で、`uri` が `render` で受けた URI'
     refs:
       - IF-472-17#constraints[通知の間引き]
-    status: planned
 lead: 'プレビューのスクロールの通知を受け持ち、エディタとプレビューのスクロールの合わせ方を変えるときに参照する。'
 tags:
   - name: tool:react

@@ -34,7 +34,6 @@ elements:
         type: references
         when: インターフェース定義『プレビューを拡大・縮小する』のコマンドと表示を変えるときに、この要素の表示名と表示する条件を突き合わせる。
     reason: 「プレビューをリロード」は確認ログの決定。「プレビューを開く」「HTML に書き出す」「ブラウザで開く」「PDF に印刷」は単一ユースケースのシナリオの表記
-    status: planned
   - name: 雛形を作るかの確認
     id: confirm-create-config
     kind: dialog

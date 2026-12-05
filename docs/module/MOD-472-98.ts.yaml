@@ -44,4 +44,3 @@ constants:
     value: '"mdmark.previewZoom"'
     refs:
       - IF-900-1#constraints[倍率の保持]
-    status: planned

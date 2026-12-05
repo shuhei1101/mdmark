@@ -20,7 +20,6 @@ data_models:
     refs:
       - IF-472-21#constraints[背面のパネル]
       - IF-472-21#constraints[描く Markdown を替えたときの位置]
-    status: planned
   - name: VsCodeApi
     title: VS Code の Webview の API
     container: vscode/src/webview/shared/adapters/vscode-api.ts

@@ -80,7 +80,6 @@ functions:
         expected: '`{ line: 20.5, uri: "file:///a.md" }`・`undefined`・`undefined`・`undefined`・`undefined`'
     refs:
       - IF-472-21#constraints[描く Markdown を替えたときの位置]
-    status: planned
 lead: 'パネルの始め方と保存した行の読み込みを受け持ち、プレビューのパネルの開き方を変えるときに参照する。'
 tags:
   - name: topic:webview

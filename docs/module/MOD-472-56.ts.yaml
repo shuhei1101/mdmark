@@ -66,7 +66,6 @@ functions:
         condition: '`root` の `style.zoom` を `2` にし、`data-source-line` が 0・5 の高さ 100px の要素を上から並べる'
         mock: なし
         expected: '`top` が `[0, 200]` の並び'
-    status: planned
     refs:
       - IF-472-17#constraints[倍率と位置]
   - name: topForLine
