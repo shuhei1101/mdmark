@@ -46,6 +46,7 @@
 | 画面設計 | [1c6c891..e4eb0dd](https://github.com/shuhei1101/mdmark/compare/1c6c891c...e4eb0ddda106119e67c0e3613f8fcda07a81e887) | 細部の IF-472-21 の参照先の修正を含む |
 | モジュール構成設計 | [e4eb0dd..b46266f](https://github.com/shuhei1101/mdmark/compare/e4eb0ddda106119e67c0e3613f8fcda07a81e887...b46266f69cec81336a6ae8be14d2bef6c29a154e) | 描く Markdown を替えたときの `<base>` の扱いで IF-472-22 の制約「パネル」を修正 |
 | モジュール構成設計 | [3b41d52..0a4cadc](https://github.com/shuhei1101/mdmark/compare/3b41d527...0a4cadca411a26f454cc6aca3e0df21afeb52c76) | レビュー指摘の反映（別のフォルダへ替えたときの HTML の入れ直しを IF-472-21・SC-472-77 に記載） |
+| モジュール構成設計 | [d1b6f43..d5c0bcb](https://github.com/shuhei1101/mdmark/compare/d1b6f43cad4757a32358d18dd1c9728d85be3680...d5c0bcbee8d9ae2b6a85d1654a247599e2a54b42) | 実装のレビューの提案の反映（`rendered` に描いた `render` の `uri` を持たせ、替えた先の `uri` の `rendered` でだけエディタの行へ合わせる） |
 
 ## テスト結果
 
@@ -55,22 +56,22 @@
 
 ### 単体
 
-ランナーで全件を実行し、全て pass した（`テスト結果/20261205152929_af48e12_単体テスト.log`）。
+ランナーで全件を実行し、全て pass した（`テスト結果/20261205153931_ca349b2_単体テスト.log`）。
 表は変えたファイルの行だけを並べる。
-lint は `テスト結果/20261205153400_af48e12_lint.log` で、違反は無い。
+lint は `テスト結果/20261205153800_ca349b2_lint.log` で、違反は無い。
 
 <!-- table: {"kind": "data"} -->
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| `tests/unit/vscode/src/preview/zoom.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
-| `tests/unit/vscode/src/preview/follow.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
-| [tests/unit/vscode/src/preview/diff-target.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/preview/diff-target.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
-| [tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205152929_af48e12_単体テスト.log` |
+| `tests/unit/vscode/src/preview/zoom.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
+| `tests/unit/vscode/src/preview/follow.test.ts` | 全実行 | 新規 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
+| [tests/unit/vscode/src/preview/diff-target.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/preview/diff-target.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/boot.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/hooks/use-scroll-sync.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
+| [tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/panel-screen.browser.test.tsx) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log`。実装のレビューの提案で、`test_panel_screen_when_rendered` に `rendered` が `render` の `uri` を持つことの確認を追加した |
+| [tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts](https://github.com/shuhei1101/mdmark/blob/c4cd177119ba750e89eb8ecb50cd79cacb6afbfe/tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts) | 全実行 | 変更 | ✅ | `テスト結果/20261205153931_ca349b2_単体テスト.log` |
 
 <!-- /table -->
 
