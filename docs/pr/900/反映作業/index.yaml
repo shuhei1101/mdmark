@@ -1,0 +1,14 @@
+VS Code 拡張機能の入れ替え:
+  説明: 拡張機能のバージョン 0.3.0 の .vsix を作り、利用者の VS Code の拡張機能を入れ替える（Marketplace への公開がタグからで、利用者の端末の VS Code へ入れる操作は AI が行えない）
+  タグ: [拡張機能, 入れ替え]
+  実行者: ユーザー
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: VS Code 拡張機能の入れ替え/疎通確認.sh
+  実行: VS Code 拡張機能の入れ替え/実行.sh
+  確認: VS Code 拡張機能の入れ替え/確認.sh
+  切り戻し: null
+  失敗時: 実行者が出力の失敗した手順と stderr を確認して 1 回再実行し、2 回続けて失敗したら依頼元へ返却する
+  確認方法: code --list-extensions --show-versions の一覧に ShuheiNishikawa.mdmark-vscode@0.3.0 がある
+  状態: skipped

@@ -1,0 +1,4 @@
+前提確認: ok
+作る .vsix: /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-vscode-preview-follow-editor-and-zoom/vscode/mdmark-0.3.0.vsix
+.vsix の作成: changed
+入れ替えのコマンド: code --install-extension "/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-vscode-preview-follow-editor-and-zoom/vscode/mdmark-0.3.0.vsix"
