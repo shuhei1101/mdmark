@@ -50,6 +50,21 @@
         "category": "mdmark"
       },
       {
+        "command": "mdmark.preview.zoomIn",
+        "title": "プレビューを拡大",
+        "category": "mdmark"
+      },
+      {
+        "command": "mdmark.preview.zoomOut",
+        "title": "プレビューを縮小",
+        "category": "mdmark"
+      },
+      {
+        "command": "mdmark.preview.zoomReset",
+        "title": "プレビューの倍率を戻す",
+        "category": "mdmark"
+      },
+      {
         "command": "mdmark.openConfig",
         "title": "設定ファイルを開く",
         "category": "mdmark"
@@ -103,6 +118,18 @@
           "when": "mdmark.previewOpen"
         },
         {
+          "command": "mdmark.preview.zoomIn",
+          "when": "mdmark.previewOpen"
+        },
+        {
+          "command": "mdmark.preview.zoomOut",
+          "when": "mdmark.previewOpen"
+        },
+        {
+          "command": "mdmark.preview.zoomReset",
+          "when": "mdmark.previewOpen"
+        },
+        {
           "command": "mdmark.openConfig"
         },
         {
@@ -128,6 +155,54 @@
         "key": "shift+alt+d",
         "mac": "shift+alt+d",
         "when": "editorLangId == markdown"
+      },
+      {
+        "command": "mdmark.preview.zoomIn",
+        "key": "ctrl+=",
+        "mac": "cmd+=",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
+      },
+      {
+        "command": "mdmark.preview.zoomIn",
+        "key": "ctrl+shift+=",
+        "mac": "cmd+shift+=",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
+      },
+      {
+        "command": "mdmark.preview.zoomIn",
+        "key": "ctrl+numpad_add",
+        "mac": "cmd+numpad_add",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
+      },
+      {
+        "command": "mdmark.preview.zoomOut",
+        "key": "ctrl+-",
+        "mac": "cmd+-",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
+      },
+      {
+        "command": "mdmark.preview.zoomOut",
+        "key": "ctrl+shift+-",
+        "mac": "cmd+shift+-",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
+      },
+      {
+        "command": "mdmark.preview.zoomOut",
+        "key": "ctrl+numpad_subtract",
+        "mac": "cmd+numpad_subtract",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
+      },
+      {
+        "command": "mdmark.preview.zoomReset",
+        "key": "ctrl+0",
+        "mac": "cmd+0",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
+      },
+      {
+        "command": "mdmark.preview.zoomReset",
+        "key": "ctrl+numpad0",
+        "mac": "cmd+numpad0",
+        "when": "activeWebviewPanelId == 'mdmark.preview'"
       }
     ],
     "configuration": {

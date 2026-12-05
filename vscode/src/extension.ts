@@ -103,6 +103,15 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     commands.registerCommand("mdmark.refreshPreview", (uri?: unknown) =>
       manager.refresh(uriArgument(uri)),
     ),
+    commands.registerCommand("mdmark.preview.zoomIn", () =>
+      manager.changeZoom("in"),
+    ),
+    commands.registerCommand("mdmark.preview.zoomOut", () =>
+      manager.changeZoom("out"),
+    ),
+    commands.registerCommand("mdmark.preview.zoomReset", () =>
+      manager.changeZoom("reset"),
+    ),
     commands.registerCommand("mdmark.openConfig", async (uri?: unknown) => {
       const target = manager.targetUri(uriArgument(uri));
       const scope = target ?? workspace.workspaceFolders?.[0]?.uri;
@@ -142,6 +151,9 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     }),
     window.onDidChangeTextEditorVisibleRanges((event) => {
       manager.handleVisibleRanges(event);
+    }),
+    window.onDidChangeActiveTextEditor((editor) => {
+      void manager.handleActiveEditor(editor);
     }),
     watchConfigFiles((path) => {
       manager.handleConfigChange({ kind: "file", path });

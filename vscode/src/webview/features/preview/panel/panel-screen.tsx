@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { HostMessage } from "../../../../messages.ts";
-import type { VsCodeApi } from "../../../shared/adapters/vscode-api.ts";
+import type {
+  PreviewState,
+  VsCodeApi,
+} from "../../../shared/adapters/vscode-api.ts";
 import { ConfigBand } from "../../../shared/components/config-band.tsx";
 import {
   PreviewStatus,
@@ -14,7 +17,7 @@ import { useHostMessages } from "./hooks/use-host-messages.ts";
 import { useLinkClicks } from "./hooks/use-link-clicks.ts";
 import { useLoadMdmark } from "./hooks/use-load-mdmark.ts";
 import { useMediaErrors } from "./hooks/use-media-errors.ts";
-import { saveLine, useScrollSync } from "./hooks/use-scroll-sync.ts";
+import { saveState, useScrollSync } from "./hooks/use-scroll-sync.ts";
 import {
   type ImportModule,
   loadMdmark,
@@ -31,8 +34,8 @@ export type PanelScreenProps = {
   boot: PreviewBoot;
   /** VS Code の Webview の API */
   api: VsCodeApi;
-  /** 保存した行。最初の `render` でその行へ戻す */
-  savedLine?: number;
+  /** 保存した状態。最初の `render` の `uri` が同じときだけ、その行へ戻す */
+  savedState?: PreviewState;
   /** 配布物を読み込む関数（ストーリーと単体テストが代役を指定する） */
   load?: (url: string) => Promise<Mdmark>;
   /** 拡張を読み込む関数（単体テストが代役を指定する） */
@@ -118,7 +121,7 @@ const useCspViolations = (test: boolean): void => {
 export const PanelScreen = ({
   boot,
   api,
-  savedLine,
+  savedState,
   load = loadMdmark,
   importModule,
 }: PanelScreenProps) => {
@@ -132,9 +135,9 @@ export const PanelScreen = ({
     throw failure.error;
   }
   const { view, documentRef } = useDocumentView(
-    savedLine === undefined
+    savedState === undefined
       ? { root: boot.root }
-      : { root: boot.root, savedLine },
+      : { root: boot.root, saved: savedState },
   );
   // 最初の `rendered` を送信したか、描けない理由を出したか
   const settled = useRef(isUndecidable(boot));
@@ -161,7 +164,7 @@ export const PanelScreen = ({
     view.render(message);
     setStatus(undefined);
     api.postMessage({ type: "rendered" });
-    saveLine(view, api);
+    saveState(view, api);
     requestAssets(boot, api, assetsId);
   };
 
@@ -184,6 +187,9 @@ export const PanelScreen = ({
         return;
       case "scrollToLine":
         view.scrollToLine(message.line);
+        return;
+      case "zoom":
+        view.setZoom(message.level);
         return;
       case "configError":
         setConfigError(configErrorOf(message));

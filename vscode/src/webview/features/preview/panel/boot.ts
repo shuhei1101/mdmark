@@ -1,3 +1,5 @@
+import type { PreviewState } from "../../../shared/adapters/vscode-api.ts";
+
 /** 描く先を包む要素の `data-*` に配置された、パネルの始め方 */
 export type PreviewBoot = {
   /** 描く先を包む要素。React の木を描く場所で、配色の class を付ける */
@@ -46,10 +48,18 @@ const readExtensions = (value: string | undefined): string[] => {
   }
 };
 
-/** `getState` で読み込んだ値が `PreviewState` なら、その行を返却する */
-export const savedLineFrom = (state: unknown): number | undefined => {
-  if (typeof state !== "object" || state === null || !("line" in state)) {
+/** `getState` で読み込んだ値が `PreviewState`（数の `line` と文字列の `uri` を持つ）なら、その値を返却する */
+export const savedStateFrom = (state: unknown): PreviewState | undefined => {
+  if (
+    typeof state !== "object" ||
+    state === null ||
+    !("line" in state) ||
+    !("uri" in state)
+  ) {
     return undefined;
   }
-  return typeof state.line === "number" ? state.line : undefined;
+  const { line, uri } = state;
+  return typeof line === "number" && typeof uri === "string"
+    ? { line, uri }
+    : undefined;
 };

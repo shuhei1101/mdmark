@@ -4,6 +4,8 @@ import type { WebviewMessage } from "../../../messages.ts";
 export type PreviewState = {
   /** 見えている先頭の元の行番号（0 始まり）。整数に切り捨てず、小数部で行の途中の割合を持つ */
   line: number;
+  /** 保存したときに描いていた Markdown の URI の文字列。同じ Markdown を描くときだけ `line` を戻す */
+  uri: string;
 };
 
 /** `acquireVsCodeApi()` が返却する API のうち、Webview が使用するもの */
