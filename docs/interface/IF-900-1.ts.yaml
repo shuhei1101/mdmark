@@ -48,7 +48,7 @@ flows:
       - name: 長い文書のプレビュー
         description: 見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown を左の列のエディタと右の列のプレビューで開き、プレビューの見えている先頭を 5 番目のセクションの見出しにした状態。`mdmark.previewZoom` は空
       - name: Mock
-        description: プレビューを開く.ts の正常系と同じ。拡張機能と Webview の間のメッセージを記録する
+        description: プレビューを開く.ts の正常系と同じ。拡張機能と Webview の間のメッセージを記録する。`mdmark.previewZoom` はテストのときの戻り値の `writePreviewZoom` で記載して `readPreviewZoom` で参照し、`mdmark.previewOpen` は `isPreviewOpen` で参照する
     flow: |-
       <!-- map -->
 
