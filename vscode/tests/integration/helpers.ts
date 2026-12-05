@@ -48,6 +48,9 @@ type TestApi = {
     play?: boolean,
   ) => Promise<InspectedElement[]>;
   auditPreview: () => Promise<AxeViolation[]>;
+  readPreviewZoom: () => unknown;
+  writePreviewZoom: (value: unknown) => Promise<void>;
+  isPreviewOpen: () => boolean;
 };
 
 /** Webview の要素 1 つの様子 */
@@ -128,12 +131,13 @@ export function installRecorder(): void {
   };
 }
 
-/** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
+/** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testScrollIntoView` はその要素の上端を見えている範囲の先頭までスクロールし、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
 const RELAY_SCRIPT = [
   'window.addEventListener("message", (event) => {',
   "  const data = event.data;",
   '  if (data?.type === "testClick") { document.querySelector(data.selector)?.click(); }',
   '  if (data?.type === "testFocus") { document.querySelector(data.selector)?.focus(); }',
+  '  if (data?.type === "testScrollIntoView") { document.querySelector(data.selector)?.scrollIntoView({ block: "start" }); }',
   '  if (data?.type === "testDrag") {',
   "    const element = document.querySelector(data.selector);",
   "    if (!element) { return; }",
@@ -190,6 +194,20 @@ export function clickInPreview(record: RecordedPanel, selector: string): void {
 /** Webview の要素にフォーカスを移す（`injectClickRelay` が追加したスクリプトが受ける） */
 export function focusInPreview(record: RecordedPanel, selector: string): void {
   void record.postRaw({ type: "testFocus", selector });
+}
+
+/** Webview の要素の上端を見えている範囲の先頭までスクロールする（利用者のスクロールと同じく `scroll` が発生する。`injectClickRelay` が追加したスクリプトが受ける） */
+export function scrollIntoViewInPreview(
+  record: RecordedPanel,
+  selector: string,
+): void {
+  void record.postRaw({ type: "testScrollIntoView", selector });
+}
+
+/** 描く先を包む要素の CSS の `zoom` の値（指定が無ければ `undefined`） */
+export async function previewZoomStyle(): Promise<string | undefined> {
+  const [root] = await inspect("#mdmark-preview");
+  return /zoom:\s*([\d.]+)/.exec(root?.attributes.style ?? "")?.[1];
 }
 
 /** Webview の要素の中央で押したまま横に `dx` 動かして離す（`injectClickRelay` が追加したスクリプトが受ける） */
@@ -282,6 +300,21 @@ export async function inspect(
 /** パネルの部品（状態の表示・帯）を axe で検査し、違反を返却する（描いた文書は検査しない） */
 export async function audit(): Promise<AxeViolation[]> {
   return (await api()).auditPreview();
+}
+
+/** `globalState` の `mdmark.previewZoom` に記載した値 */
+export async function readZoom(): Promise<unknown> {
+  return (await api()).readPreviewZoom();
+}
+
+/** `globalState` の `mdmark.previewZoom` に値を記載する（`undefined` で削除する） */
+export async function writeZoom(value: unknown): Promise<void> {
+  await (await api()).writePreviewZoom(value);
+}
+
+/** コンテキストキー `mdmark.previewOpen` に最後に入れた値 */
+export async function previewOpen(): Promise<boolean> {
+  return (await api()).isPreviewOpen();
 }
 
 /** `rendered` を `count` 回受けるまで待つ */
@@ -518,6 +551,7 @@ export async function resetEnvironment(): Promise<void> {
     await rm(path, { recursive: true, force: true });
   }
   createdFiles.clear();
+  await writeZoom(undefined);
   await stub.setTags(["v0.10.0"]);
   await stub.setMode({ tags: "ok", dist: "ok" });
   await stub.clear();

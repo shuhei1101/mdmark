@@ -25,6 +25,7 @@ import {
   replaceFirstLine,
   resetEnvironment,
   setSetting,
+  settledStart,
   sleep,
   waitFor,
   waitForRendered,
@@ -116,14 +117,112 @@ async function assertWithinHeadingA(top: number): Promise<void> {
   );
 }
 
-/** `panel` と同じ列で別の Markdown を開き、パネルを背面に回す */
+/** `panel` と同じ列で Markdown でないファイルを開き、パネルを背面に回す（Markdown を開くとプレビューがその文書へ追従する） */
 async function hidePanel(record: RecordedPanel): Promise<void> {
-  await writeFixture("other.md", "# 別の文書\n");
-  const other = await vscode.workspace.openTextDocument(
-    vscode.Uri.file(join(workspaceDir(), "other.md")),
+  await writeFixture("notes.txt", "メモ\n");
+  const notes = await vscode.workspace.openTextDocument(
+    vscode.Uri.file(join(workspaceDir(), "notes.txt")),
   );
-  await vscode.window.showTextDocument(other, record.panel.viewColumn);
+  await vscode.window.showTextDocument(notes, record.panel.viewColumn);
   await waitFor(() => !record.panel.visible, { message: "背面に回らない" });
+}
+
+/** セクションの数 */
+const SECTIONS = 10;
+/** 1 つのセクションの行数（見出し 1 行・空行 1 行・40 段落 × 2 行） */
+const SECTION_LINES = 82;
+/** `b.md` の見出しの前に配置する注意書きと画像の行数 */
+const B_HEADER_LINES = 6;
+
+/** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown の行 */
+function sectionLines(prefix: string): string[] {
+  return Array.from({ length: SECTIONS }, (_, section) => [
+    `## ${prefix} ${section + 1}`,
+    "",
+    ...paragraphs(`${prefix}${section + 1}`, 40),
+  ]).flat();
+}
+
+/** 注意書きと相対パスの画像 `images/b.png` の後ろに 10 のセクションを持つ `b.md` の Markdown */
+function bMarkdown(): string {
+  const header = [
+    "> [!NOTE]",
+    "> b の注意書き",
+    "",
+    "![b の画像](images/b.png)",
+    "",
+    "",
+  ];
+  assert.strictEqual(header.length, B_HEADER_LINES);
+  return [...header, ...sectionLines("B セクション")].join("\n");
+}
+
+/** `n` 番目のセクション（1 始まり）の見出しの行（0 始まり）。`offset` は見出しの前の行数 */
+function sectionLine(n: number, offset = 0): number {
+  return offset + (n - 1) * SECTION_LINES;
+}
+
+/** 1 x 1 の PNG */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+/** Webview で、`text` を含む見出し（h2）が、見えている先頭（狭い幅の帯があればその下端）から 1 行分の高さの中にあるか */
+async function headingNearTop(text: string): Promise<boolean> {
+  const top = await headingTop(text);
+  const [paragraph] = await inspect("p[data-source-line]");
+  const inset = await bandBottom();
+  return (
+    top !== undefined &&
+    paragraph !== undefined &&
+    Math.abs(top - inset) <= paragraph.height
+  );
+}
+
+/** エディタで `line` を見えている先頭にし、スクロールが止まるまで待つ */
+async function revealAtTop(
+  editor: vscode.TextEditor,
+  line: number,
+): Promise<void> {
+  editor.revealRange(
+    new vscode.Range(line, 0, line, 0),
+    vscode.TextEditorRevealType.AtTop,
+  );
+  await settledStart(editor);
+}
+
+/** 長い `a.md` と、`docs/` に配置した注意書きと画像を持つ長い `b.md`（`docs/mdmark.config.yaml` で `features.callout: false`）を左の列のタブで開き、`b.md` の見えている先頭を 5 番目のセクションの見出しにして、`a.md` を表にして右の列にプレビューを開く */
+async function openTwoFolders(): Promise<{
+  a: vscode.TextEditor;
+  b: vscode.TextEditor;
+  record: RecordedPanel;
+}> {
+  await writeFixture("a.md", sectionLines("A セクション").join("\n"));
+  await writeFixture("docs/b.md", bMarkdown());
+  await writeFixture("docs/images/b.png", PNG);
+  await writeFixture(
+    "docs/mdmark.config.yaml",
+    "features:\n  callout: false\n",
+  );
+  const b = await openMarkdown("docs/b.md");
+  await revealAtTop(b, sectionLine(5, B_HEADER_LINES));
+  const a = await openMarkdown("a.md");
+  await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+  const record = lastPanel();
+  await waitForRendered(record);
+  await sleep(500);
+  return { a, b, record };
+}
+
+/** 左の列で `editor` の文書のタブを選ぶ */
+async function selectTab(editor: vscode.TextEditor): Promise<void> {
+  await vscode.window.showTextDocument(editor.document, vscode.ViewColumn.One);
+}
+
+/** `relative` の文書の URI の文字列 */
+function uriOf(relative: string): string {
+  return vscode.Uri.file(join(workspaceDir(), relative)).toString();
 }
 
 /** Markdown の文書の `line` 行目を書き換える（保存はしない） */
@@ -550,6 +649,192 @@ suite("プレビューを再描画する", () => {
         return top !== undefined && Math.abs(top - savedTop) <= 1;
       },
       { message: "見出し A が背面に回す前の位置に戻らない" },
+    );
+  });
+
+  // アクティブなエディタを別のフォルダの Markdown に替えると、その文書のフォルダを <base> にした HTML をもう一度入れて、その文書と設定で描き、エディタの見えている行へ合わせる
+  test("test_normal_when_editor_switched", async function () {
+    // 長い文書の描画と、スクロールが止まるまでの待ちに時間がかかる
+    this.timeout(60000);
+    // 準備
+    const { b, record } = await openTwoFolders();
+    const sentBefore = record.sent.length;
+    const receivedBefore = record.received.length;
+    // 実行
+    await selectTab(b);
+    // 検証
+    await waitFor(() => renders(record).at(-1)?.uri === uriOf("docs/b.md"), {
+      message: "b.md の render が送信されない",
+    });
+    const render = renders(record).at(-1);
+    assert.strictEqual(render?.markdown, bMarkdown());
+    assert.deepStrictEqual(render?.config.features, { callout: false });
+    assert.strictEqual(recordedPanels().length, 1);
+    assert.strictEqual(record.panel.title, "プレビュー b.md");
+    assert.ok(
+      record.received
+        .slice(receivedBefore)
+        .some((message) => message.type === "ready"),
+      "b.md を選んだ後に ready が届かない",
+    );
+    const sent = record.sent.slice(sentBefore);
+    const zoomIndex = sent.findIndex((message) => message.type === "zoom");
+    const renderIndex = sent.findIndex((message) => message.type === "render");
+    assert.ok(
+      zoomIndex >= 0 && zoomIndex < renderIndex,
+      `zoom（${zoomIndex}）が render（${renderIndex}）より前に無い`,
+    );
+    await waitFor(async () => (await inspect("blockquote")).length > 0, {
+      message: "b.md の注意書きが引用で描かれない",
+    });
+    assert.strictEqual((await inspect(".markdown-alert")).length, 0);
+    await waitFor(() => headingNearTop("B セクション 5"), {
+      message: "b.md の 5 番目のセクションの見出しが先頭に来ない",
+    });
+    await waitFor(
+      async () =>
+        (await inspect("img")).some((item) => (item.naturalWidth ?? 0) > 0),
+      { message: "images/b.png が docs/ を基準に読み込まれない" },
+    );
+  });
+
+  // Markdown でないエディタがアクティブになっても、最後に描いた Markdown を出し続ける
+  test("test_normal_when_non_markdown_editor", async () => {
+    // 準備
+    await writeFixture("a.md", "# A の文書\n\n段落\n");
+    await writeFixture("notes.txt", "メモ\n");
+    await openMarkdown("a.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered(record);
+    const before = renders(record).length;
+    // 実行
+    await openMarkdown("notes.txt");
+    await sleep(700);
+    // 検証
+    assert.strictEqual(renders(record).length, before);
+    assert.strictEqual(record.panel.title, "プレビュー a.md");
+    assert.ok(
+      (await inspect("h1")).some((item) => item.text.includes("A の文書")),
+    );
+  });
+
+  // 差分ビューの変更後の側がアクティブになると、差分でないパネルに色分けせずに描き、変更前の側では替えない
+  test("test_normal_when_diff_modified_side", async () => {
+    // 準備
+    const dir = await createRepo("diff-repo-follow", {
+      "guide.md": "# 案内\n\n最初の段落\n",
+    });
+    const after = "# 案内\n\n最初の段落\n\n追加した段落\n";
+    await writeFixture(join("diff-repo-follow", "guide.md"), after);
+    await writeFixture("a.md", "# A の文書\n");
+    await openMarkdown("a.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered(record);
+    const modified = vscode.Uri.file(join(dir, "guide.md"));
+    // 実行: 左の列にフォーカスを戻し、差分ビューを開く
+    await openMarkdown("a.md");
+    await openDiffView(await gitUri(modified, "HEAD"), modified);
+    // 検証
+    await waitFor(() => renders(record).at(-1)?.uri === modified.toString(), {
+      message: "変更後の側の render が送信されない",
+    });
+    const render = renders(record).at(-1);
+    assert.strictEqual(render?.markdown, after);
+    assert.strictEqual(render?.previous, undefined);
+    await waitFor(() => record.panel.title === "プレビュー guide.md", {
+      message: `タイトルが プレビュー guide.md にならない: ${record.panel.title}`,
+    });
+    await waitFor(
+      async () =>
+        (await inspect("p")).some((item) => item.text.includes("追加した段落")),
+      { message: "変更後の全文を描かない" },
+    );
+    assert.strictEqual((await inspect(".mdmark-diff-block")).length, 0);
+    assert.strictEqual(recordedPanels().length, 1);
+    // 実行: 変更前の側へフォーカスを移す
+    const before = renders(record).length;
+    await vscode.commands.executeCommand(
+      "workbench.action.compareEditor.focusSecondarySide",
+    );
+    await waitFor(
+      () => vscode.window.activeTextEditor?.document.uri.scheme === "git",
+      { message: "変更前の側にフォーカスが移らない" },
+    );
+    await sleep(700);
+    // 検証
+    assert.strictEqual(renders(record).length, before);
+  });
+
+  // パネルが背面の間にアクティブなエディタを替えると、表に戻したときに替えた文書を描き、替えた先のエディタの行へ合わせる
+  test("test_normal_when_switched_while_hidden", async function () {
+    this.timeout(60000);
+    // 準備: プレビューを a.md の 3 番目のセクションまでスクロールしてから、右の列で notes.txt を開いてパネルを背面に回す
+    const { b, record } = await openTwoFolders();
+    await record.postRaw({ type: "scrollToLine", line: sectionLine(3) });
+    await waitFor(() => headingNearTop("A セクション 3"), {
+      message: "プレビューが a.md の 3 番目のセクションまでスクロールしない",
+    });
+    // スクロールの通知で見えている先頭の行を保存し終えるまで待つ
+    await sleep(500);
+    await hidePanel(record);
+    // 実行: 左の列で b.md のタブを選ぶ
+    const before = renders(record).length;
+    await selectTab(b);
+    await sleep(700);
+    // 検証: 背面の間は送信しない
+    assert.strictEqual(renders(record).length, before);
+    // 実行: プレビューのタブを表に戻す
+    record.panel.reveal(record.panel.viewColumn);
+    // 検証
+    await waitFor(() => renders(record).length > before, {
+      message: "表に戻した後に render が送信されない",
+    });
+    assert.strictEqual(renders(record).at(-1)?.markdown, bMarkdown());
+    assert.strictEqual(record.panel.title, "プレビュー b.md");
+    await waitFor(() => headingNearTop("B セクション 5"), {
+      message: "b.md の 5 番目のセクションの見出しが先頭に来ない",
+    });
+  });
+
+  // アクティブなエディタを同じフォルダの別の Markdown に替えると、HTML を入れずに render だけで描き、エディタの見えている行へ合わせる
+  test("test_normal_when_editor_switched_in_same_folder", async function () {
+    this.timeout(60000);
+    // 準備
+    const cMarkdown = sectionLines("C セクション").join("\n");
+    await writeFixture("a.md", sectionLines("A セクション").join("\n"));
+    await writeFixture("c.md", cMarkdown);
+    const c = await openMarkdown("c.md");
+    await revealAtTop(c, sectionLine(5));
+    await openMarkdown("a.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered(record);
+    await sleep(500);
+    const sentBefore = record.sent.length;
+    const receivedBefore = record.received.length;
+    // 実行
+    await selectTab(c);
+    // 検証
+    await waitFor(() => renders(record).at(-1)?.uri === uriOf("c.md"), {
+      message: "c.md の render が送信されない",
+    });
+    assert.strictEqual(renders(record).at(-1)?.markdown, cMarkdown);
+    assert.strictEqual(recordedPanels().length, 1);
+    assert.strictEqual(record.panel.title, "プレビュー c.md");
+    await waitFor(() => headingNearTop("C セクション 5"), {
+      message: "c.md の 5 番目のセクションの見出しが先頭に来ない",
+    });
+    assert.ok(
+      !record.received
+        .slice(receivedBefore)
+        .some((message) => message.type === "ready"),
+      "c.md を選んだ後に ready が届いた",
+    );
+    assert.ok(
+      !record.sent.slice(sentBefore).some((message) => message.type === "zoom"),
+      "c.md を選んだ後に zoom が送信された",
     );
   });
 

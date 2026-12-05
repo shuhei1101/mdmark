@@ -22,6 +22,7 @@ import {
   opened as openedUrls,
   openMarkdown,
   REPO_ROOT,
+  type RecordedPanel,
   recordedPanels,
   renders,
   resetEnvironment,
@@ -86,6 +87,48 @@ async function closePreviews(): Promise<void> {
   await vscode.commands.executeCommand("workbench.action.closeAllEditors");
   // 閉じる前の読み込みの要求が、後の要求の記録に混ざらないよう待つ
   await sleep(500);
+}
+
+/** `guide.md` のプレビューを右の列に開き、見出しの異なる `other.md` を左の列で開いて、パネルの列で `notes.txt` を開いてパネルを背面に回し、左の列の `other.md` にフォーカスを戻す */
+async function openThenHide(): Promise<{
+  record: RecordedPanel;
+  other: vscode.TextEditor;
+}> {
+  await writeFixture("guide.md", await guideMarkdown());
+  await writeFixture("other.md", "# 別の文書\n");
+  await writeFixture("notes.txt", "メモ\n");
+  await openMarkdown("guide.md");
+  await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+  const record = lastPanel();
+  await waitForRendered(record);
+  const otherDocument = await vscode.workspace.openTextDocument(
+    vscode.Uri.file(join(workspaceDir(), "other.md")),
+  );
+  await vscode.window.showTextDocument(otherDocument, vscode.ViewColumn.One);
+  const notes = await vscode.workspace.openTextDocument(
+    vscode.Uri.file(join(workspaceDir(), "notes.txt")),
+  );
+  await vscode.window.showTextDocument(notes, record.panel.viewColumn);
+  await waitFor(() => !record.panel.visible, {
+    message: "パネルが背面に回らない",
+  });
+  const other = await vscode.window.showTextDocument(
+    otherDocument,
+    vscode.ViewColumn.One,
+  );
+  return { record, other };
+}
+
+/** パネルのタイトルが `プレビュー other.md` で、Webview の見出しが `other.md` の見出しになるまで待つ */
+async function waitForOtherShown(record: RecordedPanel): Promise<void> {
+  await waitFor(() => record.panel.title === "プレビュー other.md", {
+    message: `タイトルが プレビュー other.md にならない: ${record.panel.title}`,
+  });
+  await waitFor(
+    async () =>
+      (await inspect("h1")).some((item) => item.text.includes("別の文書")),
+    { message: "Webview の見出しが other.md の見出しにならない" },
+  );
 }
 
 /** 範囲に html・css・ts を配置し、ts がノードを押すと根の要素に class `is-open` を付与・解除する文書 */
@@ -567,30 +610,35 @@ suite("プレビューを開く", () => {
     assert.strictEqual(record.panel.viewColumn, editor.viewColumn);
   });
 
-  // 同じ Markdown のパネルがあれば、作らずに表に出す
+  // 差分でないパネルがあれば、作らずに対象の Markdown を描いて表に出す
   test("test_normal_when_already_open", async () => {
     // 準備
-    await writeFixture("guide.md", await guideMarkdown());
-    await writeFixture("other.md", "# 別の文書\n");
-    const guide = vscode.Uri.file(join(workspaceDir(), "guide.md"));
-    await openMarkdown("guide.md");
-    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
-    const record = lastPanel();
-    await waitForRendered(record);
-    // パネルの列で別のタブを表にしておく
-    const other = await vscode.workspace.openTextDocument(
-      vscode.Uri.file(join(workspaceDir(), "other.md")),
-    );
-    await vscode.window.showTextDocument(other, record.panel.viewColumn);
-    await waitFor(() => !record.panel.visible, {
-      message: "パネルが背面に回らない",
-    });
+    const { record, other } = await openThenHide();
     // 実行
-    await vscode.commands.executeCommand("mdmark.openPreviewToSide", guide);
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     // 検証
     await waitFor(() => record.panel.visible, {
       message: "パネルが表に出ない",
     });
+    await waitForOtherShown(record);
+    assert.strictEqual(recordedPanels().length, 1);
+    assert.strictEqual(await tagRequestCount(), 1);
+    assert.notStrictEqual(record.panel.viewColumn, other.viewColumn);
+  });
+
+  // 差分でないパネルが横の列にあるとき、mdmark.openPreview はパネルをエディタの列へ移して描く
+  test("test_normal_when_already_open_same_column", async () => {
+    // 準備
+    const { record, other } = await openThenHide();
+    // 実行
+    await vscode.commands.executeCommand("mdmark.openPreview");
+    // 検証
+    await waitFor(
+      () =>
+        record.panel.visible && record.panel.viewColumn === other.viewColumn,
+      { message: "パネルが other.md の列で表に出ない" },
+    );
+    await waitForOtherShown(record);
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(await tagRequestCount(), 1);
   });

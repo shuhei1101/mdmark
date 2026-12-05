@@ -260,6 +260,12 @@ files:
     related:
       - to: IF-472-21
         type: see_also
+  - path: tests/integration/preview-zoom.test.ts
+    description: 拡張機能ホストの中で「プレビューを拡大・縮小する」の振る舞いを確認する結合テスト。この操作の振る舞いを変えたときに参照する。
+    tags: [topic:結合テスト, tool:vscode, tool:mocha]
+    related:
+      - to: IF-900-1
+        type: see_also
   - path: tests/integration/release.test.ts
     description: 拡張機能ホストの中で「拡張機能の配布物を作る」の振る舞いを確認する結合テスト。この操作の振る舞いを変えたときに参照する。
     tags: [topic:結合テスト, tool:vscode, tool:mocha]

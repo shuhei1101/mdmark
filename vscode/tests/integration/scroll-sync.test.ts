@@ -8,15 +8,18 @@ import {
   installRecorder,
   lastPanel,
   openMarkdown,
+  previewZoomStyle,
   type RecordedPanel,
   renders,
   resetEnvironment,
+  scrollIntoViewInPreview,
   setSetting,
   settledStart,
   sleep,
   waitFor,
   waitForRendered,
   writeFixture,
+  writeZoom,
 } from "./helpers.ts";
 
 /** セクションの数 */
@@ -129,6 +132,20 @@ async function bandBottom(): Promise<number> {
   return aside !== undefined && aside.height < BAND_MAX_HEIGHT
     ? aside.top + aside.height
     : 0;
+}
+
+/** `n` 番目のセクションの見出しが、見えている先頭（狭い幅の帯があればその下端）から 1 行分の高さの中にあるか */
+async function headingAtTop(n: number): Promise<boolean> {
+  const heading = (await inspect("h2")).find((item) =>
+    item.text.includes(`セクション ${n}`),
+  );
+  const [paragraph] = await inspect("p[data-source-line]");
+  const inset = await bandBottom();
+  return (
+    heading !== undefined &&
+    paragraph !== undefined &&
+    Math.abs(heading.top - inset) <= paragraph.height
+  );
 }
 
 /** `scrollToLine` を送信した数 */
@@ -306,6 +323,52 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     await sleep(200);
     assert.strictEqual(visibleStart(editor), after);
     assert.strictEqual(after, start);
+  });
+
+  // 倍率を変えたプレビューでも、両方の向きで同じ箇所に合わせる
+  test("test_normal_when_zoomed", async function () {
+    // 倍率ごとに長い文書を開き直し、スクロールが止まるまで待つ
+    this.timeout(90000);
+    for (const level of [1.25, 0.8]) {
+      // 準備
+      await writeZoom(level);
+      const { editor, record } = await openLong();
+      await waitFor(async () => (await previewZoomStyle()) === String(level), {
+        message: `描く先を包む要素の zoom が ${level} にならない`,
+      });
+      // 実行: 8 番目のセクションの見出しの行をエディタの先頭にする
+      const before = scrollCount(record);
+      const line = headingLine(8);
+      editor.revealRange(
+        new vscode.Range(line, 0, line, 0),
+        vscode.TextEditorRevealType.AtTop,
+      );
+      // 検証
+      await waitFor(() => scrollCount(record) > before, {
+        message: "scrollToLine が送信されない",
+      });
+      await settledStart(editor);
+      await waitFor(() => headingAtTop(8), {
+        message: `倍率 ${level} で 8 番目のセクションの見出しが先頭に来ない`,
+      });
+      // 実行: プレビューを 5 番目のセクションの見出しまでスクロールする
+      const target = headingLine(5);
+      scrollIntoViewInPreview(record, `[data-source-line="${target}"]`);
+      // 検証
+      await waitFor(
+        () =>
+          record.received.some(
+            (message) =>
+              message.type === "revealLine" &&
+              Math.abs(message.line - target) <= 2,
+          ),
+        { message: `倍率 ${level} で revealLine が届かない` },
+      );
+      await waitFor(() => Math.abs(visibleStart(editor) - target) <= 2, {
+        message: `倍率 ${level} でエディタが 5 番目のセクションの見出しへ動かない: ${visibleStart(editor)}`,
+      });
+      await resetEnvironment();
+    }
   });
 
   // 同じ列に開いてエディタが隠れているときは、エディタをもう一度開かない

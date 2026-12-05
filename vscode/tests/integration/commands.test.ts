@@ -7,12 +7,30 @@ const COMMAND_TITLES: Record<string, string> = {
   "mdmark.openPreviewToSide": "プレビューを横に開く",
   "mdmark.openPreview": "プレビューを開く",
   "mdmark.refreshPreview": "プレビューをリロード",
+  "mdmark.preview.zoomIn": "プレビューを拡大",
+  "mdmark.preview.zoomOut": "プレビューを縮小",
+  "mdmark.preview.zoomReset": "プレビューの倍率を戻す",
   "mdmark.openConfig": "設定ファイルを開く",
   "mdmark.openSettings": "設定を開く",
   "mdmark.exportHtml": "HTML に書き出す",
   "mdmark.openInBrowser": "ブラウザで開く",
   "mdmark.printToPdf": "PDF に印刷",
 };
+
+/** mdmark のプレビューにフォーカスがあるときの条件 */
+const PREVIEW_FOCUSED = "activeWebviewPanelId == 'mdmark.preview'";
+
+/** 拡大・縮小・倍率を戻すの既定のショートカット（macOS は `ctrl` を `cmd` にする） */
+const ZOOM_KEYS: Array<[string, string]> = [
+  ["mdmark.preview.zoomIn", "ctrl+="],
+  ["mdmark.preview.zoomIn", "ctrl+shift+="],
+  ["mdmark.preview.zoomIn", "ctrl+numpad_add"],
+  ["mdmark.preview.zoomOut", "ctrl+-"],
+  ["mdmark.preview.zoomOut", "ctrl+shift+-"],
+  ["mdmark.preview.zoomOut", "ctrl+numpad_subtract"],
+  ["mdmark.preview.zoomReset", "ctrl+0"],
+  ["mdmark.preview.zoomReset", "ctrl+numpad0"],
+];
 
 /** Markdown を開いているか mdmark のプレビューにフォーカスがあるときの条件 */
 const MARKDOWN_OR_PREVIEW =
@@ -92,6 +110,12 @@ suite("コマンドと通知の入口", () => {
         mac: "shift+alt+d",
         when: "editorLangId == markdown",
       },
+      ...ZOOM_KEYS.map(([command, key]) => ({
+        command,
+        key,
+        mac: key.replace("ctrl+", "cmd+"),
+        when: PREVIEW_FOCUSED,
+      })),
     ]);
   });
 
@@ -124,6 +148,9 @@ suite("コマンドと通知の入口", () => {
       "mdmark.openPreviewToSide": MARKDOWN_OR_PREVIEW,
       "mdmark.openPreview": MARKDOWN_OR_PREVIEW,
       "mdmark.refreshPreview": "mdmark.previewOpen",
+      "mdmark.preview.zoomIn": "mdmark.previewOpen",
+      "mdmark.preview.zoomOut": "mdmark.previewOpen",
+      "mdmark.preview.zoomReset": "mdmark.previewOpen",
       "mdmark.openConfig": undefined,
       "mdmark.openSettings": undefined,
       "mdmark.exportHtml": MARKDOWN_OR_PREVIEW,
