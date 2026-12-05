@@ -48,6 +48,8 @@
 | モジュール構成設計 | [3b41d52..0a4cadc](https://github.com/shuhei1101/mdmark/compare/3b41d527...0a4cadca411a26f454cc6aca3e0df21afeb52c76) | レビュー指摘の反映（別のフォルダへ替えたときの HTML の入れ直しを IF-472-21・SC-472-77 に記載） |
 | モジュール構成設計 | [d1b6f43..d5c0bcb](https://github.com/shuhei1101/mdmark/compare/d1b6f43cad4757a32358d18dd1c9728d85be3680...d5c0bcbee8d9ae2b6a85d1654a247599e2a54b42) | 実装のレビューの提案の反映（`rendered` に描いた `render` の `uri` を持たせ、替えた先の `uri` の `rendered` でだけエディタの行へ合わせる） |
 | モジュール構成設計 | [999c7f4..eab6623](https://github.com/shuhei1101/mdmark/compare/999c7f4...eab6623ff2fa5f9ba90f93ace07fd7f470616177) | 結合テストの作成で、テストのときの戻り値に `mdmark.previewZoom` の参照・記載（`readPreviewZoom`・`writePreviewZoom`）と `mdmark.previewOpen` の参照（`isPreviewOpen`）を追加（MOD-472-96・IF-472-22・IF-900-1） |
+| モジュール構成設計 | [aed9372..55f433d](https://github.com/shuhei1101/mdmark/compare/aed93727dacc3d0d29b88e131251e1a3ea26eb26...55f433de18207d207cee8631e1dffdf4acd7755b) | 結合テストの作成で見つけた実装の修正を反映（`openPreview` の列をアクティブなタブグループの列に解決する・倍率の中の `getBoundingClientRect` を `scrollTop` の単位に換算する。IF-472-22・IF-472-17・MOD-472-56・MOD-472-59） |
+| モジュール構成設計 | [d75a2bd..b61ba10](https://github.com/shuhei1101/mdmark/compare/d75a2bd3f8812b0a97420987e0e463ebe5db80be...b61ba109ffb714a497f9c260333235381f9d78ff) | 結合テストの作成で見つけた実装の修正を反映（倍率を `PreviewManager` に持ち、`globalState` は保存先にだけ使う。MOD-472-89・MOD-472-90・MOD-472-96・IF-472-22） |
 
 ## テスト結果
 
