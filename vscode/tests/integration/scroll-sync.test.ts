@@ -360,8 +360,10 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
           ),
         { message: `倍率 ${level} で revealLine が届かない` },
       );
-      await waitFor(() => Math.abs(visibleStart(editor) - target) <= 2, {
-        message: `倍率 ${level} でエディタが 5 番目のセクションの見出しへ動かない: ${visibleStart(editor)}`,
+      // エディタは行の上に数行の余白を残して先頭へ動かす（test_normal_when_from_preview と同じ許容）
+      await waitFor(() => Math.abs(visibleStart(editor) - target) <= 6, {
+        message: () =>
+          `倍率 ${level} でエディタが 5 番目のセクションの見出しへ動かない: ${visibleStart(editor)}`,
       });
       await resetEnvironment();
     }

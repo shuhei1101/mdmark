@@ -119,19 +119,22 @@ async function openThenHide(): Promise<{
   return { record, other };
 }
 
-/** パネルのタイトルが `プレビュー other.md` で、Webview が `other.md` を描き終え、見出しが `other.md` の見出しになるまで待つ */
-async function waitForOtherShown(record: RecordedPanel): Promise<void> {
+/** パネルのタイトルが `プレビュー other.md` で、`received` の `receivedBefore` 番目より後で Webview が `other.md` を描き終え、見出しが `other.md` の見出しになるまで待つ */
+async function waitForOtherShown(
+  record: RecordedPanel,
+  receivedBefore: number,
+): Promise<void> {
   await waitFor(() => record.panel.title === "プレビュー other.md", {
     message: () =>
       `タイトルが プレビュー other.md にならない: ${record.panel.title}`,
   });
   const uri = vscode.Uri.file(join(workspaceDir(), "other.md")).toString();
-  // 背面の間に破棄した Webview を表に戻すと HTML を入れ直すため、other.md の rendered を受けてから Webview を調べる
+  // 背面の間に破棄した Webview を表に戻すと HTML を入れ直すため、表に戻した後の other.md の rendered を受けてから Webview を調べる
   await waitFor(
     () =>
-      record.received.some(
-        (message) => message.type === "rendered" && message.uri === uri,
-      ),
+      record.received
+        .slice(receivedBefore)
+        .some((message) => message.type === "rendered" && message.uri === uri),
     { message: "other.md の rendered を受けていない" },
   );
   await waitFor(
@@ -624,13 +627,14 @@ suite("プレビューを開く", () => {
   test("test_normal_when_already_open", async () => {
     // 準備
     const { record, other } = await openThenHide();
+    const receivedBefore = record.received.length;
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     // 検証
     await waitFor(() => record.panel.visible, {
       message: "パネルが表に出ない",
     });
-    await waitForOtherShown(record);
+    await waitForOtherShown(record, receivedBefore);
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(await tagRequestCount(), 1);
     assert.notStrictEqual(record.panel.viewColumn, other.viewColumn);
@@ -640,6 +644,7 @@ suite("プレビューを開く", () => {
   test("test_normal_when_already_open_same_column", async () => {
     // 準備
     const { record, other } = await openThenHide();
+    const receivedBefore = record.received.length;
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreview");
     // 検証
@@ -648,7 +653,7 @@ suite("プレビューを開く", () => {
         record.panel.visible && record.panel.viewColumn === other.viewColumn,
       { message: "パネルが other.md の列で表に出ない" },
     );
-    await waitForOtherShown(record);
+    await waitForOtherShown(record, receivedBefore);
     assert.strictEqual(recordedPanels().length, 1);
     assert.strictEqual(await tagRequestCount(), 1);
   });
