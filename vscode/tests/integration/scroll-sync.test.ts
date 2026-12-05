@@ -351,20 +351,25 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
       const target = headingLine(5);
       scrollIntoViewInPreview(record, `[data-source-line="${target}"]`);
       // 検証
-      await waitFor(
-        () =>
-          record.received.some(
-            (message) =>
-              message.type === "revealLine" &&
-              Math.abs(message.line - target) <= 2,
-          ),
-        { message: `倍率 ${level} で revealLine が届かない` },
-      );
-      // エディタは行の上に数行の余白を残して先頭へ動かす（test_normal_when_from_preview と同じ許容）
-      await waitFor(() => Math.abs(visibleStart(editor) - target) <= 6, {
-        message: () =>
-          `倍率 ${level} でエディタが 5 番目のセクションの見出しへ動かない: ${visibleStart(editor)}`,
+      const revealedLine = (): number | undefined => {
+        const found = record.received.findLast(
+          (message) =>
+            message.type === "revealLine" &&
+            Math.abs(message.line - target) <= 2,
+        );
+        return found?.type === "revealLine" ? found.line : undefined;
+      };
+      await waitFor(() => revealedLine() !== undefined, {
+        message: `倍率 ${level} で revealLine が届かない`,
       });
+      // エディタは届いた行の上に数行の余白を残して先頭へ動かす（test_normal_when_from_preview と同じ許容）
+      await waitFor(
+        () => Math.abs(visibleStart(editor) - (revealedLine() ?? target)) <= 6,
+        {
+          message: () =>
+            `倍率 ${level} でエディタが revealLine の行（${revealedLine()}）へ動かない: ${visibleStart(editor)}`,
+        },
+      );
       await resetEnvironment();
     }
   });
