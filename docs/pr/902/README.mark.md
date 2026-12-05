@@ -1,0 +1,1 @@
+# 列を隠した表のメニューのボタンの axe の label-content-name-mismatch の違反を修正する
