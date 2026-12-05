@@ -25,6 +25,13 @@ const isClosedHeading = (element: HTMLElement): boolean => {
   return (wrapper ?? element).nextElementSibling?.matches(CLOSED_BODY) ?? false;
 };
 
+/** スクロールする要素の上端の `getBoundingClientRect().top`。画面がスクロールするときは 0 */
+const scrollerTop = (scroller: Element): number =>
+  scroller === document.scrollingElement ||
+  scroller === document.documentElement
+    ? 0
+    : scroller.getBoundingClientRect().top;
+
 /** 描いた文書の `data-source-line` を持つ要素を、位置の順に `Anchor` にして返却する。同じ行は最初の要素だけ、見えていない要素（高さ 0）・閉じたセクションの中の要素と、行や位置が戻る要素は除き、閉じたセクションの見出しには `collapsed` を付ける */
 export const collectAnchors = (options: {
   /** 描いた文書の要素 */
@@ -36,10 +43,7 @@ export const collectAnchors = (options: {
 }): Anchor[] => {
   const { root, scroller, scale = 1 } = options;
   // 画面がスクロールするときは、文書の先頭からの位置は `getBoundingClientRect().top` に `scrollTop` を加算した値
-  const page =
-    scroller === document.scrollingElement ||
-    scroller === document.documentElement;
-  const origin = page ? 0 : scroller.getBoundingClientRect().top;
+  const origin = scrollerTop(scroller);
   const anchors: Anchor[] = [];
   // 閉じたセクションの中の要素も高さを持って返却されるため、中身の祖先で除く
   const elements = [
@@ -138,9 +142,6 @@ export const topInset = (options: {
     return 0;
   }
   // 画面がスクロールするときは、画面の上端を基準にする
-  const page =
-    scroller === document.scrollingElement ||
-    scroller === document.documentElement;
-  const origin = page ? 0 : scroller.getBoundingClientRect().top;
+  const origin = scrollerTop(scroller);
   return Math.max(0, (aside.getBoundingClientRect().bottom - origin) * scale);
 };
