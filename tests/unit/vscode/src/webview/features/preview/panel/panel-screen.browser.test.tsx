@@ -93,10 +93,12 @@ test("test_panel_screen_when_rendered", async () => {
   );
   await waitReady(api.posted);
   // 実行
-  act(() => sendHostMessage(renderMessage("# 本文")));
+  act(() => sendHostMessage(renderMessage("# 本文", { uri: "file:///b.md" })));
   // 検証
   await vi.waitFor(() => {
-    expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+    expect(postedOf(api.posted, "rendered")).toEqual([
+      { type: "rendered", uri: "file:///b.md" },
+    ]);
   });
   const types = api.posted.map((message) => message.type);
   expect(types.indexOf("ready")).toBeLessThan(types.indexOf("rendered"));
