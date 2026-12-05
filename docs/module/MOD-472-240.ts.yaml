@@ -48,7 +48,7 @@ functions:
         summary: 目のアイコンで列を隠し、バッジとスクリーンリーダー向けの名前を書き換えて通知する
         condition: 説明の目のアイコンを押す
         mock: '`onColumnsChange` を見張る'
-        expected: '説明のセルが `hidden`、表のメニューのボタンのバッジが `1`・`aria-label` が `表のメニュー（1 列を非表示）`、`onColumnsChange` が `{ hidden: ["説明"] }` で 1 回'
+        expected: '説明のセルが `hidden`、表のメニューのボタンのバッジが `1`・`aria-label` が `表のメニュー・1 列を非表示`、`onColumnsChange` が `{ hidden: ["説明"] }` で 1 回'
       - name: test_attach_table_settings_when_click_without_drag
         case: 正常
         summary: つまみを動かさずに押しても Enter でもメニューを開かず、↑・↓ で列を動かす

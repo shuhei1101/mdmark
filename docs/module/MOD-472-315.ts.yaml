@@ -111,7 +111,7 @@ functions:
         summary: 5 つの機能の状態を描く
         condition: '部品設計の `AllFeatures`（`hide: [1]`、`totals: [{2, sum}]`、`rowIds`）に `targetRow: 1`'
         mock: なし
-        expected: '`mdmark-table-bar` が無く、`div.mdmark-table-scroll` の外に `aria-label` が `表のメニュー（3 / 3 件・1 列を非表示）` の `button.mdmark-table-menu` があり、メニューに `3 / 3 件を表示`・テーブル設定・表をコピーの項目、最も右の見えている列の `th` が `mdmark-th-menu-space`、説明の列の見出し・セル・集計のセルが `hidden`、`tfoot` に `合計 25`、各行に `id` と `mdmark-row-anchor`、2 行目だけ `data-target`'
+        expected: '`mdmark-table-bar` が無く、`div.mdmark-table-scroll` の外に `aria-label` が `表のメニュー・1 列を非表示（3 / 3 件）` の `button.mdmark-table-menu` があり、メニューに `3 / 3 件を表示`・テーブル設定・表をコピーの項目、最も右の見えている列の `th` が `mdmark-th-menu-space`、説明の列の見出し・セル・集計のセルが `hidden`、`tfoot` に `合計 25`、各行に `id` と `mdmark-row-anchor`、2 行目だけ `data-target`'
       - name: test_render_table_when_totals_unreadable
         case: 正常
         summary: 数として読み込めないセルを持つ列の合計と平均を空にし、計算ごとの行を出す
@@ -324,9 +324,9 @@ functions:
 
       | `aria-label` | 条件 |
       | --- | --- |
-      | `表のメニュー（{shown} / {total} 件・{隠した列の数} 列を非表示）` | `count` で列を隠している |
+      | `表のメニュー・{隠した列の数} 列を非表示（{shown} / {total} 件）` | `count` で列を隠している |
       | `表のメニュー（{shown} / {total} 件）` | `count` で列を隠していない |
-      | `表のメニュー（{隠した列の数} 列を非表示）` | `count` でなく列を隠している |
+      | `表のメニュー・{隠した列の数} 列を非表示` | `count` でなく列を隠している |
       | `表のメニュー` | それ以外 |
 
       メニューは `<div class="mdmark-table-menu-panel" role="group" aria-label="表のメニュー">` で、`count` のとき先頭に `p.mdmark-table-count`（`{shown} / {total} 件を表示`）を配置し、続けて機能を持つときだけ次の項目をこの順に並べる。項目が 1 つも無ければパネルに `tabindex="-1"` を付ける。`openMenu` でなければ `hidden` を付ける（`openTotals`・`openCopy` のときは付けない）。
@@ -355,7 +355,7 @@ functions:
         summary: 件数とテーブル設定とコピーの項目を持つ表のメニューを返却する
         condition: '`features: [count, columns, copy]`、列名 `名前`・`説明`・`更新日`、`shown: 2`、`total: 3`、`hiddenColumns: [1]`'
         mock: なし
-        expected: '`button` が `aria-expanded="false"`・`title="表のメニュー"`・`aria-label="表のメニュー（2 / 3 件・1 列を非表示）"`・`data-state="idle"`・`is-active`・バッジ `1` を持ち、見える文字と `aria-haspopup` を持たない。`menus` の `role="group"` のメニューが `hidden` で、先頭が `2 / 3 件を表示`、項目が `settings`・`copy` の順。テーブル設定のパネルが `hidden` で、名前の目のアイコンが `disabled`、コピーの形式のメニューが `hidden` で `data-format` が `markdown`・`tsv` のボタンを持つ'
+        expected: '`button` が `aria-expanded="false"`・`title="表のメニュー"`・`aria-label="表のメニュー・1 列を非表示（2 / 3 件）"`・`data-state="idle"`・`is-active`・バッジ `1` を持ち、見える文字と `aria-haspopup` を持たない。`menus` の `role="group"` のメニューが `hidden` で、先頭が `2 / 3 件を表示`、項目が `settings`・`copy` の順。テーブル設定のパネルが `hidden` で、名前の目のアイコンが `disabled`、コピーの形式のメニューが `hidden` で `data-format` が `markdown`・`tsv` のボタンを持つ'
       - name: test_render_table_menu_when_copy_failed
         case: 正常
         summary: コピーできなかったボタンを返却する
