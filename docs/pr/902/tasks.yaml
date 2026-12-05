@@ -50,8 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-05T08:12:11.901303+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: IF-472-35 の表のメニューのボタンの aria-label の期待値
+    updated_by: planner
+    updated_at: '2026-12-05T08:30:05.035958+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーの機能を変えない
