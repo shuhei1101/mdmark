@@ -163,6 +163,21 @@ test("test_collect_anchors_when_zoomed", async () => {
   expect(anchors.map((anchor: Anchor) => anchor.top)).toEqual([0, 200]);
 });
 
+// getBoundingClientRect の値に換算の倍率を掛けた位置にする（正常系）
+test("test_collect_anchors_when_scaled", async () => {
+  // 準備
+  const { collectAnchors } = await loadScroll();
+  const scroller = place(document.createElement("div"));
+  scroller.style.cssText = "height: 300px; overflow-y: auto;";
+  const root = place(document.createElement("div"), scroller);
+  place(block(0, 100), root);
+  place(block(5, 100), root);
+  // 実行
+  const anchors = collectAnchors({ root, scroller, scale: 2 });
+  // 検証
+  expect(anchors.map((anchor: Anchor) => anchor.top)).toEqual([0, 200]);
+});
+
 // マーカーの間を行の割合で内分する（正常系）
 test("test_top_for_line", async () => {
   // 準備
@@ -258,6 +273,19 @@ test("test_top_inset_when_band", async () => {
   // 検証
   expect(inset).toBeGreaterThan(0);
   expect(inset).toBe(band.getBoundingClientRect().bottom);
+});
+
+// 狭い幅の帯の下端までの高さに換算の倍率を掛ける（正常系）
+test("test_top_inset_when_scaled", async () => {
+  // 準備
+  const { topInset } = await loadScroll();
+  const root = mountDocument("# 手引き\n\n## 導入\n\n段落\n", 390);
+  const band = root.querySelector(".mdmark-side-toc") as HTMLElement;
+  // 実行
+  const inset = topInset({ root, scroller: pageScroller(), scale: 2 });
+  // 検証
+  expect(inset).toBeGreaterThan(0);
+  expect(inset).toBe(band.getBoundingClientRect().bottom * 2);
 });
 
 // 広い幅の右の列では 0（正常系）
