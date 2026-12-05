@@ -196,7 +196,7 @@ classes:
           type: void
           description: '-'
         process: |-
-          1. 元の行番号の位置から上端の帯の高さ（`topInset`）を参照した値を `scrollTop` にする
+          1. 元の行番号の位置から上端の帯の高さ（`topInset`）を参照した値を `scrollTop` にする。`collectAnchors`・`topInset` の `scale` には、描く先の要素の `offsetHeight` に `root.style.zoom`（無ければ 1）を掛けた高さと `getBoundingClientRect` の高さの比（どちらかが 0 なら 1）を指定する
           2. 狭い幅で右側の目次の帯が上端に留まると帯の下端が変わるため、動かした後の `topInset` で 1 をもう一度行う
           3. `scrollTop` が動かす前と違えば、`pendingScrollTop` に覚える
         callees:
@@ -205,6 +205,7 @@ classes:
           - 'MOD-472-56#functions[topInset]'
         refs:
           - IF-472-17#constraints[往復の止め方]
+          - IF-472-17#constraints[倍率と位置]
       - name: takeScroll
         title: スクロールを行にする
         kind: メソッド
@@ -235,7 +236,7 @@ classes:
           description: '`revealLine` で送信する行'
         process: |-
           1. `handle` が無ければ `undefined` を返却する
-          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を行にして返却する（行のマーカーを集める、位置を行にする）
+          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を行にして返却する（行のマーカーを集める、位置を行にする。`scale` は行まで動かすと同じ）
         unit_tests:
           - name: test_current_line
             case: 正常
@@ -256,7 +257,7 @@ classes:
           description: '`setState` で保存する位置'
         process: |-
           1. `handle` が無ければ `undefined` を返却する
-          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を、切り捨てない行にして返却する（行のマーカーを集める、位置を切り捨てない行にする）
+          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を、切り捨てない行にして返却する（行のマーカーを集める、位置を切り捨てない行にする。`scale` は行まで動かすと同じ）
         unit_tests:
           - name: test_current_position
             case: 正常

@@ -227,7 +227,7 @@ constraints:
     constraint: 閉じたセクション（中身に `hidden` が付いたセクション）の中の `data-source-line` の要素は、両方の向きで内分の前後の要素にならない。エディタから合わせる行が閉じたセクションの中の行（見出しの行より後で、閉じたセクションの後ろの最初の目印の行より前。後ろに目印が無ければ文書の末尾まで）のときは、そのセクションの見出しの上端を先頭に配置する。入れ子のときは最も外側の閉じたセクションの見出しを使用する。プレビューはセクションを開かない
     notes: '`hidden="until-found"` で隠した中身の要素も、Chromium の `getBoundingClientRect` は高さを持った値を返却し、後ろの見出しが「位置が戻る要素」として目印から除外される'
   - item: 倍率と位置
-    constraint: Webview は要素の位置を `getBoundingClientRect` で取り、倍率（描く先を包む要素の CSS の `zoom`）を適用した後の位置で内分と配置を計算する。倍率を変えたときの位置の保ち方は、プレビューを拡大・縮小する.ts の制約「倍率を変えたときの位置」のとおり
+    constraint: Webview は要素の位置を `getBoundingClientRect` で取り、倍率（描く先を包む要素の CSS の `zoom`）を適用した後の位置で内分と配置を計算する。VS Code の Webview の `getBoundingClientRect` は `zoom` の中の要素に倍率をかける前の値を返却するため、描いた文書の要素の `offsetHeight` に倍率を掛けた高さと `getBoundingClientRect` の高さの比を換算の倍率にし、`getBoundingClientRect` の値に掛けて `scrollTop` の単位にそろえる（倍率をかけた後の値を返却するブラウザでは 1 になる）。倍率を変えたときの位置の保ち方は、プレビューを拡大・縮小する.ts の制約「倍率を変えたときの位置」のとおり
   - item: 合わせるエディタ
     constraint: 差分でないパネルは、今描いている Markdown のエディタのうちアクティブなもの、無ければ見えているもの（`window.visibleTextEditors`）の最初と合わせる。描く Markdown を替えた後は、前の Markdown のエディタの見えている範囲の変更を送信しない（プレビューを再描画する.ts の制約「アクティブなエディタへの追従」）
 tags:

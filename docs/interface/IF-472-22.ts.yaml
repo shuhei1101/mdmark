@@ -803,7 +803,7 @@ flows:
         participant EX as 拡張機能
         participant PV as Webview
         U->>EX: mdmark.openPreview（左の列の other.md）
-        EX->>PV: 開いているパネルを reveal（ViewColumn.Active）
+        EX->>PV: 開いているパネルを reveal（アクティブなタブグループの列）
         PV->>EX: ready
         EX->>PV: render（other.md の全文・設定）
         PV->>EX: rendered
@@ -875,7 +875,7 @@ constraints:
   - item: 前回のバージョン
     constraint: タグ一覧から選んだバージョンを `globalState` の `mdmark.lastVersion` に記載し、取れないときに読み込む。`latest` でないバージョンを記載したときは書き換えない
   - item: パネル
-    constraint: 'viewType `mdmark.preview`、タブのタイトル `プレビュー {ファイル名}`。`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` は `ViewColumn.Active` に開く。`enableScripts: true`・`retainContextWhenHidden: false`。`localResourceRoots` は Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と、拡張機能の `media/`。差分でないパネルが開いているときにコマンドを呼ぶと、新規作成せずに、`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` は `ViewColumn.Active` を指定してそのパネルを `reveal` し、パネルが別の列にあればその列へ移す。パネルが描く Markdown を替えたら、タブのタイトルを `プレビュー {替えた Markdown のファイル名}` にし、替えた Markdown のフォルダが前の Markdown のフォルダと違えば、替えた Markdown の分の `localResourceRoots` を `webview.options` に指定し、`<base>` を替えた Markdown のフォルダにした HTML をもう一度入れる（相対パスの基準）'
+    constraint: 'viewType `mdmark.preview`、タブのタイトル `プレビュー {ファイル名}`。`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` は `ViewColumn.Active` に開く。`enableScripts: true`・`retainContextWhenHidden: false`。`localResourceRoots` は Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と、拡張機能の `media/`。差分でないパネルが開いているときにコマンドを呼ぶと、新規作成せずに、`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` はアクティブなタブグループの列（`window.tabGroups.activeTabGroup.viewColumn`。`reveal` に `ViewColumn.Active` を指定してもパネルは今の列から移らない）を指定してそのパネルを `reveal` し、パネルが別の列にあればその列へ移す。パネルが描く Markdown を替えたら、タブのタイトルを `プレビュー {替えた Markdown のファイル名}` にし、替えた Markdown のフォルダが前の Markdown のフォルダと違えば、替えた Markdown の分の `localResourceRoots` を `webview.options` に指定し、`<base>` を替えた Markdown のフォルダにした HTML をもう一度入れる（相対パスの基準）'
     notes: 背面に回したパネルは Webview が再作成され、`ready` を受けて最後の全文をもう一度送信し、背面に回す前のスクロールの位置へ戻す（プレビューを再描画する.ts）
   - item: CSP
     constraint: "`default-src 'none'; script-src 'nonce-{nonce}' {配布物の origin} {libraries の origin} {html-scripts.url の origin} {mermaid.url の origin} {syntax.url の origin} {cspSource}; style-src {配布物の origin} {cspSource} 'unsafe-inline'; img-src {cspSource} https: data:; media-src {cspSource} https: data:; font-src {配布物の origin} {cspSource}; connect-src {配布物の origin}`。\n`{cspSource}` は `Webview.cspSource`、nonce は HTML を入れるたびに再作成する。\n`libraries`・`html-scripts.url`・`mermaid.url`・`syntax.url` の origin は設定ファイルの `http:`・`https:` の URL の origin だけ（`html-scripts.url`・`mermaid.url`・`syntax.url` を記載しないときは既定の jsDelivr の origin）。\nmermaid が図の SVG に入れるインラインの `style` は、今の `style-src 'unsafe-inline'` で受ける。\n範囲の `ts`・`js` は、`mount` がページの `script[nonce]` の nonce を付けた `script` 要素で動かすため、`blob:`・`'unsafe-inline'`・`'unsafe-eval'` を追加しない。\nまとめていない名前のアイコンを読み込む `https://cdn.jsdelivr.net` を `script-src` と `connect-src` に含める"
