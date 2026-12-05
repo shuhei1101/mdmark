@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-05T08:33:26.600802+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: MOD-472-315・MOD-472-228・MOD-472-240 の読み上げ名とバッジの記載と期待値
+    updated_by: planner
+    updated_at: '2026-12-05T08:36:48.780817+00:00'
   - process: ドキュメント修正
     status: skipped
     reason: 使い方・リファレンスのページは表のメニューのボタンの読み上げ名を記載していない
