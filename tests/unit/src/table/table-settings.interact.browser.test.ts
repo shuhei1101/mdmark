@@ -210,7 +210,7 @@ test("test_attach_table_settings_when_hidden", async () => {
     "1",
   );
   expect(toggle.getAttribute("aria-label")).toBe(
-    "表のメニュー（1 列を非表示）",
+    "表のメニュー・1 列を非表示",
   );
   expect(onColumnsChange).toHaveBeenCalledTimes(1);
   expect(onColumnsChange).toHaveBeenCalledWith({

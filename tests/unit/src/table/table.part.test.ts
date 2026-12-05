@@ -154,7 +154,7 @@ test("test_render_table_when_all_features", async () => {
   expect(scroll).not.toContain("mdmark-table-menu");
   const button = findTag(html, 'class="mdmark-table-menu');
   expect(button).toContain(
-    'aria-label="表のメニュー（3 / 3 件・1 列を非表示）"',
+    'aria-label="表のメニュー・1 列を非表示（3 / 3 件）"',
   );
   const menu = outerHtml(html, "mdmark-table-menu-panel");
   expect(plainText(menu)).toContain("3 / 3 件を表示");
@@ -210,7 +210,7 @@ test("test_render_table_menu", async () => {
   const tag = findTag(button, 'class="mdmark-table-menu');
   expect(tag).toContain('aria-expanded="false"');
   expect(tag).toContain('title="表のメニュー"');
-  expect(tag).toContain('aria-label="表のメニュー（2 / 3 件・1 列を非表示）"');
+  expect(tag).toContain('aria-label="表のメニュー・1 列を非表示（2 / 3 件）"');
   expect(tag).toContain('data-state="idle"');
   expect(tag).toContain("is-active");
   expect(tag).not.toContain("aria-haspopup");
