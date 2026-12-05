@@ -117,26 +117,20 @@ VS Code 拡張機能の結合テストは `vscode/tests/integration` の全て�
 | `docs/module/MOD-900-2.ts.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/module/index.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/README.mark.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
-| `docs/pr/900/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
-| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `拡張機能.mark.md` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `docs/pr/900/VS Code 拡張機能.mark.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/confirmations.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/requirements.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/tasks.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/テスト結果/20261205151844_3074ca7_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/テスト結果/20261205152205_28769ae_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
-| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
-| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `拡張機能の入れ替え/dry-run.log` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
-| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `拡張機能の入れ替え/実行.sh` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
-| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `拡張機能の入れ替え/疎通確認.sh` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `docs/pr/900/反映作業/VS` | R7（設計書・文書。結合テストが参照しない） | - | - |
-| `Code` | R7（管理用の YAML。結合テストが参照しない） | - | - |
-| `拡張機能の入れ替え/確認.sh` | R7（管理用の YAML。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205152929_af48e12_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205153400_af48e12_lint.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205153800_ca349b2_lint.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/テスト結果/20261205153931_ca349b2_単体テスト.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS Code 拡張機能の入れ替え/dry-run.log` | R7（設計書・文書。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS Code 拡張機能の入れ替え/実行.sh` | R7（反映作業のスクリプト。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS Code 拡張機能の入れ替え/疎通確認.sh` | R7（反映作業のスクリプト。結合テストが参照しない） | - | - |
+| `docs/pr/900/反映作業/VS Code 拡張機能の入れ替え/確認.sh` | R7（反映作業のスクリプト。結合テストが参照しない） | - | - |
 | `docs/pr/900/反映作業/index.yaml` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/900/要件.mark.md` | R7（設計書・文書。結合テストが参照しない） | - | - |
 | `docs/pr/files.yml` | R7（設計書・文書。結合テストが参照しない） | - | - |
@@ -179,5 +173,12 @@ VS Code 拡張機能の結合テストは `vscode/tests/integration` の全て�
 | `vscode/src/webview/features/preview/panel/panel-screen.tsx` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
 | `vscode/src/webview/main.tsx` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
 | `vscode/src/webview/shared/adapters/vscode-api.ts` | R7（拡張機能のコード。パネル・コマンド・Webview はどの VS Code 拡張機能の結合テストもプレビューを開いて通る） | `vscode/tests/integration` | - |
+| `vscode/tests/integration/commands.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/commands.test.ts` | - |
+| `vscode/tests/integration/helpers.ts` | R7（結合テストの補助関数。どの VS Code 拡張機能の結合テストも使用する） | `vscode/tests/integration` | - |
+| `vscode/tests/integration/preview-link.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-link.test.ts` | - |
+| `vscode/tests/integration/preview-open.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-open.test.ts` | - |
+| `vscode/tests/integration/preview-rerender.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-rerender.test.ts` | - |
+| `vscode/tests/integration/preview-zoom.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-zoom.test.ts` | - |
+| `vscode/tests/integration/scroll-sync.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/scroll-sync.test.ts` | - |
 
 <!-- /table -->
