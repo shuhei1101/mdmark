@@ -294,7 +294,7 @@ scenarios:
   - name: 正常シナリオ（エディタを切り替える）
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した、見出しで区切った 10 のセクションと注意書きを持つ長い `b.md` のフォルダ。`docs/` の `mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列に `a.md` のプレビューを開いた状態'
+        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した、見出しで区切った 10 のセクションと注意書きと相対パスの画像 `images/b.png` を持つ長い `b.md` と、`docs/images/b.png` のフォルダ。`docs/` の `mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列に `a.md` のプレビューを開いた状態'
         notes: '`b.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
       - name: Mock
         description: 正常シナリオと同じ
@@ -325,6 +325,7 @@ scenarios:
       - '`b.md` を描いた直後のプレビューの見えている先頭が、5 番目のセクションの見出し'
       - '`a.md` に戻すと、`a.md` が注意書きのブロックを描く設定で描かれ、タブのタイトルが `a.md` の名前になる'
       - 切り替えの間、VS Code の中のプレビューのパネルは 1 つのまま
+      - '`b.md` の相対パスの画像が、`docs/images/b.png` を読み込んで表示される'
     test: test_normal_when_editor_switched
   - name: 正常シナリオ（Markdown でないエディタへ移る）
     setup:
