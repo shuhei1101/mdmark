@@ -47,6 +47,7 @@
 | モジュール構成設計 | [e4eb0dd..b46266f](https://github.com/shuhei1101/mdmark/compare/e4eb0ddda106119e67c0e3613f8fcda07a81e887...b46266f69cec81336a6ae8be14d2bef6c29a154e) | 描く Markdown を替えたときの `<base>` の扱いで IF-472-22 の制約「パネル」を修正 |
 | モジュール構成設計 | [3b41d52..0a4cadc](https://github.com/shuhei1101/mdmark/compare/3b41d527...0a4cadca411a26f454cc6aca3e0df21afeb52c76) | レビュー指摘の反映（別のフォルダへ替えたときの HTML の入れ直しを IF-472-21・SC-472-77 に記載） |
 | モジュール構成設計 | [d1b6f43..d5c0bcb](https://github.com/shuhei1101/mdmark/compare/d1b6f43cad4757a32358d18dd1c9728d85be3680...d5c0bcbee8d9ae2b6a85d1654a247599e2a54b42) | 実装のレビューの提案の反映（`rendered` に描いた `render` の `uri` を持たせ、替えた先の `uri` の `rendered` でだけエディタの行へ合わせる） |
+| モジュール構成設計 | [999c7f4..eab6623](https://github.com/shuhei1101/mdmark/compare/999c7f4...eab6623ff2fa5f9ba90f93ace07fd7f470616177) | 結合テストの作成で、テストのときの戻り値に `mdmark.previewZoom` の参照・記載（`readPreviewZoom`・`writePreviewZoom`）と `mdmark.previewOpen` の参照（`isPreviewOpen`）を追加（MOD-472-96・IF-472-22・IF-900-1） |
 
 ## テスト結果
 
