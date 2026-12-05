@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.8a21f42";
+  return "v0.15.0+develop.f757c55";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -78032,11 +78032,8 @@ var MENU_ICONS = {
 };
 function tableMenuLabel(options) {
   const { count, hidden } = options;
-  const parts = [
-    count ? `${count.shown} / ${count.total} \u4EF6` : "",
-    hidden > 0 ? `${hidden} \u5217\u3092\u975E\u8868\u793A` : ""
-  ].filter((part) => part !== "");
-  return parts.length > 0 ? `\u8868\u306E\u30E1\u30CB\u30E5\u30FC\uFF08${parts.join("\u30FB")}\uFF09` : "\u8868\u306E\u30E1\u30CB\u30E5\u30FC";
+  const name = hidden > 0 ? `\u8868\u306E\u30E1\u30CB\u30E5\u30FC\u30FB${hidden} \u5217\u3092\u975E\u8868\u793A` : "\u8868\u306E\u30E1\u30CB\u30E5\u30FC";
+  return count ? `${name}\uFF08${count.shown} / ${count.total} \u4EF6\uFF09` : name;
 }
 function renderTableMenuButtonContent(copyState, hidden) {
   return `${iconSvg(MENU_ICONS[copyState])}<span class="mdmark-table-tool-badge" aria-hidden="true"${hidden > 0 ? "" : " hidden"}>${hidden}</span>`;
