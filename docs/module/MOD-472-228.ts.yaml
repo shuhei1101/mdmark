@@ -247,7 +247,7 @@ functions:
         summary: 列の表示を切り替えるたびにバッジとスクリーンリーダー向けの名前を書き換える
         condition: '`data-features="columns"`・`data-hide="1"` の 3 列の表で、2 列目を表示し、次に 2 列目と 3 列目を隠し、3 列目を表示する'
         mock: なし
-        expected: 付けた直後はバッジ `1` と `aria-label` が `テーブル設定（1 列を非表示）`。表示した後はバッジが `hidden` で `is-active` を持たず、`aria-label` が `テーブル設定`。隠した後はバッジ `2`。3 列目を表示した後はバッジ `1`
+        expected: 付けた直後はバッジ `1` と `aria-label` が `表のメニュー・1 列を非表示`。表示した後はバッジが `hidden` で `is-active` を持たず、`aria-label` が `表のメニュー`。隠した後はバッジ `2` と `aria-label` が `表のメニュー・2 列を非表示`。3 列目を表示した後はバッジ `1`
       - name: test_attach_tables_when_scroll_wrapper
         case: 正常
         summary: 包む要素がはみ出す間だけピン止めを適用する

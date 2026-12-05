@@ -921,8 +921,9 @@ test("test_normal_when_table_counted_and_columns_toggled", async () => {
     columnCells(el, column).map((cell) => cell.hasAttribute("hidden"));
   // 実行・検証: 描いた直後
   expect(table.querySelector(".mdmark-table-bar")).toBeNull();
+  expect(await labelInNameViolations(table)).toEqual([]);
   expect(menuButton.getAttribute("aria-label")).toBe(
-    "表のメニュー（3 / 3 件・1 列を非表示）",
+    "表のメニュー・1 列を非表示（3 / 3 件）",
   );
   expect(hiddenOf(1).every(Boolean)).toBe(true);
   expect(settingsBadge(table)).toBe("1");
@@ -939,7 +940,7 @@ test("test_normal_when_table_counted_and_columns_toggled", async () => {
   // 実行・検証: 「りんご」で絞り込む
   inputFilterText(table, "りんご");
   expect(menuButton.getAttribute("aria-label")).toBe(
-    "表のメニュー（2 / 3 件・1 列を非表示）",
+    "表のメニュー・1 列を非表示（2 / 3 件）",
   );
   expect(count.textContent).toBe("2 / 3 件を表示");
   expect(find(table, '[aria-live="polite"]').textContent).toBe(
@@ -963,6 +964,10 @@ test("test_normal_when_table_counted_and_columns_toggled", async () => {
   expect(hiddenOf(2).every(Boolean)).toBe(true);
   expect(eye(2).getAttribute("aria-label")).toBe("「更新日」を表示");
   expect(settingsBadge(table)).toBe("1");
+  expect(await labelInNameViolations(table)).toEqual([]);
+  expect(menuButton.getAttribute("aria-label")).toBe(
+    "表のメニュー・1 列を非表示（2 / 3 件）",
+  );
   // 実行・検証: Esc でパネルを閉じてボタンへフォーカスを戻す
   document.activeElement?.dispatchEvent(
     new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
@@ -970,6 +975,18 @@ test("test_normal_when_table_counted_and_columns_toggled", async () => {
   expect(panel.hasAttribute("hidden")).toBe(true);
   expect(document.activeElement).toBe(toggle);
 });
+
+/** 要素の中を axe-core の `label-content-name-mismatch` だけで検査し、違反の要素を返却する */
+async function labelInNameViolations(element: Element): Promise<string[]> {
+  const { default: axe } = await import("axe-core");
+  const result = await axe.run(element, {
+    runOnly: { type: "rule", values: ["label-content-name-mismatch"] },
+    rules: { "label-content-name-mismatch": { enabled: true } },
+  });
+  return result.violations.flatMap((violation) =>
+    violation.nodes.map((node) => node.target.join(" ")),
+  );
+}
 
 /** 集計の行の計算の種類を、上から並べて返却する */
 function totalKinds(el: Element): Array<string | undefined> {

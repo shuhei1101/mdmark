@@ -1,0 +1,11 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: changed
+    detail: 列を隠した表で、表のメニューのボタンの見える文字（隠した列の数）と読み上げる名前が食い違わず、読み上げる名前で隠した列の数が分かる
+    depends_on: []
+docs: []
+scope_out:
+  - item: aituber の Storybook の表のメニューのボタンの検査の除外（`frontend/src/testing/storybook-screen.tsx` の `HIDDEN_COLUMNS_A11Y`）の削除
+    reason: aituber のリポジトリの変更で、この版の mdmark のリリースを取り込んだ後に aituber 側で行う
+    plan: none

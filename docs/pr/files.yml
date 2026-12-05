@@ -5194,3 +5194,21 @@ files:
   description: 'PR #900「VS Code 拡張機能のプレビューを 1 つのパネルでアクティブなエディタに追従させ、拡大・縮小できるようにする」のVS Code 拡張機能の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
   tags:
   - topic:pr
+- path: 902/README.mark.md
+  name: 'PR #902 目次と概要'
+  description: 'PR #902「列を隠した表のメニューのボタンの axe の label-content-name-mismatch の違反を修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:902
+- path: 902/ライブラリ本体.mark.md
+  name: 'PR #902 ライブラリ本体の計画書'
+  description: 'PR #902「列を隠した表のメニューのボタンの axe の label-content-name-mismatch の違反を修正する」のライブラリ本体の計画書を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:902
+- path: 902/要件.mark.md
+  name: 'PR #902 要件と変更箇所の由来'
+  description: 'PR #902「列を隠した表のメニューのボタンの axe の label-content-name-mismatch の違反を修正する」の要件と変更箇所の由来を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:902

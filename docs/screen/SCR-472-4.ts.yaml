@@ -3047,7 +3047,7 @@ elements:
     status: planned
     label_display: icon_only
     icon: lucide の `ellipsis`（表のコピーの結果で 2 秒の間 `check`・`circle-alert`）
-    accessible_name: 表のメニュー（`{表示している行の数} / {全ての行の数} 件・{隠した列の数} 列を非表示`。件数と隠した列が無い表は `表のメニュー`）
+    accessible_name: '`表のメニュー・{隠した列の数} 列を非表示（{表示している行の数} / {全ての行の数} 件）`（件数が無い表は括弧を、隠した列が無い表は `・{隠した列の数} 列を非表示` を除く）'
     tooltip: 表のメニュー
     confirm: none
   - name: 表のメニュー

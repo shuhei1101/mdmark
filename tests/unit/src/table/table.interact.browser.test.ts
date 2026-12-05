@@ -2820,7 +2820,7 @@ test("test_attach_tables_when_columns_badge", async () => {
   // 実行・検証: 付けた直後
   detachers.push(attachTables(root));
   expect(badgeText(root)).toBe("1");
-  expect(toggleName(root)).toBe("表のメニュー（1 列を非表示）");
+  expect(toggleName(root)).toBe("表のメニュー・1 列を非表示");
   const toggle = findButton(root, "button.mdmark-table-menu");
   chooseMenuItem(root, "settings");
   // 実行・検証: 2 列目を表示する
@@ -2832,6 +2832,7 @@ test("test_attach_tables_when_columns_badge", async () => {
   clickEye(root, 1);
   clickEye(root, 2);
   expect(badgeText(root)).toBe("2");
+  expect(toggleName(root)).toBe("表のメニュー・2 列を非表示");
   // 実行・検証: 3 列目を表示する
   clickEye(root, 2);
   expect(badgeText(root)).toBe("1");

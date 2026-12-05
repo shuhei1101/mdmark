@@ -2276,7 +2276,7 @@ test("test_columns_button_a", async () => {
     Math.abs((button?.width ?? 0) - (button?.height ?? 0)),
   ).toBeLessThanOrEqual(1);
   expect(button?.title).toBe("表のメニュー");
-  expect(button?.name).toBe("表のメニュー（3 / 3 件・1 列を非表示）");
+  expect(button?.name).toBe("表のメニュー・1 列を非表示（3 / 3 件）");
   await expect(
     page
       .locator("button.mdmark-table-menu .mdmark-table-tool-badge")

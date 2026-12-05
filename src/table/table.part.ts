@@ -642,13 +642,9 @@ export function tableMenuLabel(options: {
   hidden: number;
 }): string {
   const { count, hidden } = options;
-  const parts = [
-    count ? `${count.shown} / ${count.total} 件` : "",
-    hidden > 0 ? `${hidden} 列を非表示` : "",
-  ].filter((part) => part !== "");
-  return parts.length > 0
-    ? `表のメニュー（${parts.join("・")}）`
-    : "表のメニュー";
+  const name =
+    hidden > 0 ? `表のメニュー・${hidden} 列を非表示` : "表のメニュー";
+  return count ? `${name}（${count.shown} / ${count.total} 件）` : name;
 }
 
 /** 表のメニューのボタンの中身（コピーの結果のアイコンと隠した列の数のバッジ）の HTML を返却する */
