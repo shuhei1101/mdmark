@@ -45,6 +45,7 @@
 | インターフェース定義設計 | [25d15f7..155697f](https://github.com/shuhei1101/mdmark/compare/25d15f7...155697fecf006636eb856cc79bc60cf5d6235498) | レビュー指摘の反映（リロードの対象・保持した倍率で開くフロー・`ctrl+0` の上書き） |
 | 画面設計 | [1c6c891..e4eb0dd](https://github.com/shuhei1101/mdmark/compare/1c6c891c...e4eb0ddda106119e67c0e3613f8fcda07a81e887) | 細部の IF-472-21 の参照先の修正を含む |
 | モジュール構成設計 | [e4eb0dd..b46266f](https://github.com/shuhei1101/mdmark/compare/e4eb0ddda106119e67c0e3613f8fcda07a81e887...b46266f69cec81336a6ae8be14d2bef6c29a154e) | 描く Markdown を替えたときの `<base>` の扱いで IF-472-22 の制約「パネル」を修正 |
+| モジュール構成設計 | [3b41d52..0a4cadc](https://github.com/shuhei1101/mdmark/compare/3b41d527...0a4cadca411a26f454cc6aca3e0df21afeb52c76) | レビュー指摘の反映（別のフォルダへ替えたときの HTML の入れ直しを IF-472-21・SC-472-77 に記載） |
 
 ## テスト結果
 
