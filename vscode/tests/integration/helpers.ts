@@ -353,7 +353,13 @@ export function blockAtTopMessage(
 ): () => Promise<string> {
   return async () => {
     const { block, inset } = await topBlock(line);
-    return `${label}（行 ${line}・ブロック ${JSON.stringify(block)}・見えている先頭 ${inset}）`;
+    const aside = (await inspect(".mdmark-side-toc")).map(
+      ({ top, height }) => ({
+        top,
+        height,
+      }),
+    );
+    return `${label}（行 ${line}・ブロック ${JSON.stringify(block)}・見えている先頭 ${inset}・右側の目次 ${JSON.stringify(aside)}）`;
   };
 }
 

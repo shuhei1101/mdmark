@@ -88,13 +88,18 @@ function headingLine(n: number): number {
   return (n - 1) * SECTION_LINES;
 }
 
+/** 開いた長い文書の数。前のテストで動かしたエディタの位置を VS Code が復元しないよう、開くたびに別の名前にする */
+let opened = 0;
+
 /** 長い文書をエディタと横の列のプレビューで開く */
 async function openLong(): Promise<{
   editor: vscode.TextEditor;
   record: RecordedPanel;
 }> {
-  await writeFixture("long.md", longDocument());
-  const editor = await openMarkdown("long.md");
+  opened += 1;
+  const name = `long-${opened}.md`;
+  await writeFixture(name, longDocument());
+  const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
   await waitForRendered(record);

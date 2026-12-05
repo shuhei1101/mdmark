@@ -186,18 +186,19 @@ async function headingNearTop(text: string): Promise<boolean> {
 async function revealAtTop(
   editor: vscode.TextEditor,
   line: number,
-): Promise<void> {
+): Promise<number> {
   editor.revealRange(
     new vscode.Range(line, 0, line, 0),
     vscode.TextEditorRevealType.AtTop,
   );
-  await settledStart(editor);
+  return settledStart(editor);
 }
 
-/** 長い `a.md` と、`docs/` に配置した注意書きと画像を持つ長い `b.md`（`docs/mdmark.config.yaml` で `features.callout: false`）を左の列のタブで開き、`b.md` の見えている先頭を 5 番目のセクションの見出しにして、`a.md` を表にして右の列にプレビューを開く */
+/** 長い `a.md` と、`docs/` に配置した注意書きと画像を持つ長い `b.md`（`docs/mdmark.config.yaml` で `features.callout: false`）を左の列のタブで開き、`b.md` の見えている先頭を 5 番目のセクションの見出しにして、`a.md` を表にして右の列にプレビューを開く。`bStart` は `b.md` の見えている先頭の行 */
 async function openTwoFolders(): Promise<{
   a: vscode.TextEditor;
   b: vscode.TextEditor;
+  bStart: number;
   record: RecordedPanel;
 }> {
   await writeFixture("a.md", sectionLines("A セクション").join("\n"));
@@ -208,22 +209,28 @@ async function openTwoFolders(): Promise<{
     "features:\n  callout: false\n",
   );
   const b = await openMarkdown("docs/b.md");
-  await revealAtTop(b, sectionLine(5, B_HEADER_LINES));
+  const bStart = await revealAtTop(b, sectionLine(5, B_HEADER_LINES));
   const a = await openMarkdown("a.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
   await waitForRendered(record);
   await sleep(500);
-  return { a, b, record };
+  return { a, b, bStart, record };
 }
 
-/** 左の列で `editor` の文書のタブを選び、スクロールが止まった後の見えている先頭の行を返却する */
-async function selectTab(editor: vscode.TextEditor): Promise<number> {
+/** 左の列で `editor` の文書のタブを選び、VS Code が `start` の行まで見えている位置を復元するまで待つ */
+async function selectTab(
+  editor: vscode.TextEditor,
+  start: number,
+): Promise<void> {
   const shown = await vscode.window.showTextDocument(
     editor.document,
     vscode.ViewColumn.One,
   );
-  return settledStart(shown);
+  await waitFor(() => shown.visibleRanges[0]?.start.line === start, {
+    message: () =>
+      `${editor.document.fileName} の見えている先頭が ${start} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
+  });
 }
 
 /** `relative` の文書の URI の文字列 */
@@ -663,11 +670,11 @@ suite("プレビューを再描画する", () => {
     // 長い文書の描画と、スクロールが止まるまでの待ちに時間がかかる
     this.timeout(60000);
     // 準備
-    const { b, record } = await openTwoFolders();
+    const { b, bStart: start, record } = await openTwoFolders();
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
     // 実行
-    const start = await selectTab(b);
+    await selectTab(b, start);
     // 検証
     await waitFor(() => renders(record).at(-1)?.uri === uriOf("docs/b.md"), {
       message: "b.md の render が送信されない",
@@ -780,7 +787,7 @@ suite("プレビューを再描画する", () => {
   test("test_normal_when_switched_while_hidden", async function () {
     this.timeout(60000);
     // 準備: プレビューを a.md の 3 番目のセクションまでスクロールしてから、右の列で notes.txt を開いてパネルを背面に回す
-    const { b, record } = await openTwoFolders();
+    const { b, bStart: start, record } = await openTwoFolders();
     await record.postRaw({ type: "scrollToLine", line: sectionLine(3) });
     await waitFor(() => headingNearTop("A セクション 3"), {
       message: "プレビューが a.md の 3 番目のセクションまでスクロールしない",
@@ -790,7 +797,7 @@ suite("プレビューを再描画する", () => {
     await hidePanel(record);
     // 実行: 左の列で b.md のタブを選ぶ
     const before = renders(record).length;
-    const start = await selectTab(b);
+    await selectTab(b, start);
     await sleep(700);
     // 検証: 背面の間は送信しない
     assert.strictEqual(renders(record).length, before);
@@ -818,7 +825,7 @@ suite("プレビューを再描画する", () => {
     await writeFixture("a.md", sectionLines("A セクション").join("\n"));
     await writeFixture("c.md", cMarkdown);
     const c = await openMarkdown("c.md");
-    await revealAtTop(c, sectionLine(5));
+    const start = await revealAtTop(c, sectionLine(5));
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
@@ -827,7 +834,7 @@ suite("プレビューを再描画する", () => {
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
     // 実行
-    const start = await selectTab(c);
+    await selectTab(c, start);
     // 検証
     await waitFor(() => renders(record).at(-1)?.uri === uriOf("c.md"), {
       message: "c.md の render が送信されない",

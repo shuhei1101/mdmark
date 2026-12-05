@@ -75,14 +75,19 @@ const zooms = (record: RecordedPanel) =>
       message.type === "zoom",
   );
 
+/** 開いた長い文書の数。前のテストで動かしたエディタの位置を VS Code が復元しないよう、開くたびに別の名前にする */
+let opened = 0;
+
 /** 長い文書を左の列のエディタと右の列のプレビューで開き、エディタとプレビューの見えている先頭を 5 番目のセクションの見出しにする。`start` はエディタの見えている先頭の行 */
 const openLong = async (): Promise<{
   editor: vscode.TextEditor;
   record: RecordedPanel;
   start: number;
 }> => {
-  await writeFixture("long.md", longDocument());
-  const editor = await openMarkdown("long.md");
+  opened += 1;
+  const name = `long-${opened}.md`;
+  await writeFixture(name, longDocument());
+  const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
   await waitForRendered(record);
