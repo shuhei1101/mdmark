@@ -13,9 +13,9 @@ functions:
     scope: public
     args:
       - name: options
-        type: '{ root: HTMLElement; savedLine?: number }'
+        type: '{ root: HTMLElement; saved?: PreviewState }'
         required: true
-        description: 描く先を包む要素と保存した行
+        description: 描く先を包む要素と保存した状態
     returns:
       type: '{ view: DocumentView; documentRef: RefCallback<HTMLDivElement> }'
       description: 描いた文書と、描く先の要素に指定する ref
@@ -28,7 +28,6 @@ functions:
         expected: '`view` が同じ値で、文書を描いた後の再描画では `destroy` されず、`unmount` の後に 1 回だけ `destroy` される'
     callees:
       - 'MOD-472-59#classes[DocumentView]'
-    status: planned
 lead: '描いた文書の保持を受け持ち、Webview の中の描いた文書の扱いを変えるときに参照する。'
 tags:
   - name: tool:react

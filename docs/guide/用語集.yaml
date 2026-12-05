@@ -873,7 +873,7 @@ terms:
     href: ./VSCode拡張機能.mark.md
 - id: preview
   name: プレビュー
-  description: VS Code 拡張機能が Webview のパネルに出す、開いている Markdown を mdmark で描いた文書。打つたびに再描画し、エディタとスクロールを合わせ、VS Code のテーマの明暗に合わせる
+  description: VS Code 拡張機能が Webview のパネルに出す、アクティブなエディタの Markdown を mdmark で描いた文書。差分でないプレビューは VS Code の中で 1 つで、エディタを別の Markdown へ切り替えるとその Markdown を再描画する。打つたびに再描画し、エディタとスクロールを合わせ、VS Code のテーマの明暗に合わせる。倍率は VS Code の画面の拡大・縮小と別に、全てのパネルで共通に変える
   details:
   - title: プレビューを開く
     href: ./VSCodeで確認する-プレビューを開く.md
@@ -891,7 +891,7 @@ terms:
     href: ./VSCodeで確認する-差分をプレビューで確認する.md
 - id: diff-panel
   name: 差分のパネル
-  description: 差分ビューからプレビューを開いたときのパネル。変更後の文書を `blocks` で描き、タブは `差分プレビュー {ファイル名}`。変更前と変更後の組ごとに 1 つで、差分でないプレビューとは別になる
+  description: 差分ビューからプレビューを開いたときのパネル。変更後の文書を `blocks` で描き、タブは `差分プレビュー {ファイル名}`。変更前と変更後の組ごとに 1 つで、差分でないプレビューとは別になり、エディタを切り替えても描く文書を替えない
   details:
   - title: 差分をプレビューで確認する
     href: ./VSCodeで確認する-差分をプレビューで確認する.md

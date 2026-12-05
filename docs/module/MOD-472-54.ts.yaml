@@ -14,9 +14,12 @@ data_models:
       - name: line
         type: number
         description: 見えている先頭の元の行番号（0 始まり）。整数に切り捨てず、小数部で行の途中の割合を持つ
+      - name: uri
+        type: string
+        description: 保存したときに描いていた Markdown の URI の文字列。同じ Markdown を描くときだけ `line` を戻す
     refs:
       - IF-472-21#constraints[背面のパネル]
-    status: planned
+      - IF-472-21#constraints[描く Markdown を替えたときの位置]
   - name: VsCodeApi
     title: VS Code の Webview の API
     container: vscode/src/webview/shared/adapters/vscode-api.ts

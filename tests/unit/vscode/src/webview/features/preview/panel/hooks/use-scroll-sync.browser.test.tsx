@@ -56,14 +56,15 @@ test("test_use_scroll_sync", async () => {
   await nextFrames();
   const statesBeforeRender = api.states.length;
   // 実行: 描いた後に元の行番号 30 のブロックを先頭へ動かす
-  view.render(renderMessage("# 本文"));
+  view.render(renderMessage("# 本文", { uri: "file:///a.md" }));
   scroller().scrollTop = topOfLine(30);
   // 検証
   expect(statesBeforeRender).toBe(0);
   await vi.waitFor(() => {
-    const last = api.states.at(-1)?.line;
-    expect(last).toBeTypeOf("number");
-    expect(Math.abs((last ?? 0) - 30)).toBeLessThan(0.05);
+    const last = api.states.at(-1);
+    expect(last?.line).toBeTypeOf("number");
+    expect(Math.abs((last?.line ?? 0) - 30)).toBeLessThan(0.05);
+    expect(last?.uri).toBe("file:///a.md");
   });
   expect(api.posted).toContainEqual({ type: "revealLine", line: 30 });
 });

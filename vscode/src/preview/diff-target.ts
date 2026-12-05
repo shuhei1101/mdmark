@@ -23,13 +23,13 @@ export function pickDiffTarget(options: {
   return { original: tab.original, modified: tab.modified };
 }
 
-/** `PreviewManager.panels` のキーを組む。`original` が無ければ `uri` をそのまま、あれば `diff:{original}|{uri}` を返却し、同じ Markdown の通常のパネルと差分のパネルを別に持つ */
+/** 差分のパネルのキー。差分のパネルを変更前と変更後の組ごとに持つ */
 export function panelKey(options: {
-  /** Markdown（差分では変更後）の URI */
+  /** 変更後の Markdown の URI */
   uri: string;
-  /** 差分の変更前の URI */
-  original?: string;
+  /** 変更前の URI */
+  original: string;
 }): string {
   const { uri, original } = options;
-  return original === undefined ? uri : `diff:${original}|${uri}`;
+  return `diff:${original}|${uri}`;
 }

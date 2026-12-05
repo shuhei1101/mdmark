@@ -2106,6 +2106,12 @@ files:
     related:
       - to: vscode/src/preview/diff-target.ts
         type: tests
+  - path: unit/vscode/src/preview/follow.test.ts
+    description: vscode/src/preview/follow.ts（「アクティブなエディタに差分でないパネルを追従させるかの判定」）を確認する単体テスト。follow.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:エディタ]
+    related:
+      - to: vscode/src/preview/follow.ts
+        type: tests
   - path: unit/vscode/src/preview/html.test.ts
     description: vscode/src/preview/html.ts（「Webview の HTML と CSP（vscode を import しない）」）を確認する単体テスト。html.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, tool:html]
@@ -2129,6 +2135,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:スクロール]
     related:
       - to: vscode/src/preview/scroll-guard.ts
+        type: tests
+  - path: unit/vscode/src/preview/zoom.test.ts
+    description: vscode/src/preview/zoom.ts（「プレビューの倍率の段階と移す先の倍率の決定」）を確認する単体テスト。zoom.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, tool:vscode, topic:プレビュー, topic:拡大]
+    related:
+      - to: vscode/src/preview/zoom.ts
         type: tests
   - path: unit/vscode/src/settings.test.ts
     description: vscode/src/settings.ts（「settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）」）を確認する単体テスト。settings.ts を変えたときに、合わせて再確認するケースを探すときに参照する。

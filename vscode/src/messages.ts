@@ -8,6 +8,8 @@ export type PreviewTheme = "auto" | "light" | "dark";
 export type HostMessage =
   | {
       type: "render";
+      /** 描く Markdown（差分のパネルは変更後）の URI の文字列 */
+      uri: string;
       markdown: string;
       /** 差分のパネルだけが持つ、変更前の全文 */
       previous?: string;
@@ -19,6 +21,8 @@ export type HostMessage =
       aliases?: MdmarkAlias[];
     }
   | { type: "scrollToLine"; line: number }
+  /** 描いた文書の倍率を替える */
+  | { type: "zoom"; level: number }
   | {
       type: "configError";
       /** 読み込めない設定ファイルのパス（表示の構造） */
@@ -81,7 +85,7 @@ export type LoadFailureReason =
 /** Webview から拡張機能へのメッセージ */
 export type WebviewMessage =
   | { type: "ready" }
-  | { type: "rendered" }
+  | { type: "rendered"; uri: string }
   | { type: "loadFailed"; reason: LoadFailureReason }
   | { type: "openLink"; href: string }
   | { type: "revealLine"; line: number }

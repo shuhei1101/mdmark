@@ -1,0 +1,7 @@
+confirmations:
+  - topic: 拡大・縮小・倍率を戻すのコマンドの表示名
+    decision: '「mdmark: プレビューを拡大」「mdmark: プレビューを縮小」「mdmark: プレビューの倍率を戻す」（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: fe8423f471c7351c538302fa676b2c2baf374be9
+    thread: https://github.com/shuhei1101/mdmark/pull/900#discussion_r4802822033

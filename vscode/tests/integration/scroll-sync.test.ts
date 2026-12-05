@@ -1,6 +1,8 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
 import {
+  blockAtTop,
+  blockAtTopMessage,
   deliver,
   inspect,
   installMessages,
@@ -8,15 +10,18 @@ import {
   installRecorder,
   lastPanel,
   openMarkdown,
+  previewZoomStyle,
   type RecordedPanel,
   renders,
   resetEnvironment,
+  scrollIntoViewInPreview,
   setSetting,
   settledStart,
   sleep,
   waitFor,
   waitForRendered,
   writeFixture,
+  writeZoom,
 } from "./helpers.ts";
 
 /** セクションの数 */
@@ -83,13 +88,18 @@ function headingLine(n: number): number {
   return (n - 1) * SECTION_LINES;
 }
 
+/** 開いた長い文書の数。前のテストで動かしたエディタの位置を VS Code が復元しないよう、開くたびに別の名前にする */
+let opened = 0;
+
 /** 長い文書をエディタと横の列のプレビューで開く */
 async function openLong(): Promise<{
   editor: vscode.TextEditor;
   record: RecordedPanel;
 }> {
-  await writeFixture("long.md", longDocument());
-  const editor = await openMarkdown("long.md");
+  opened += 1;
+  const name = `long-${opened}.md`;
+  await writeFixture(name, longDocument());
+  const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
   await waitForRendered(record);
@@ -306,6 +316,62 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     await sleep(200);
     assert.strictEqual(visibleStart(editor), after);
     assert.strictEqual(after, start);
+  });
+
+  // 倍率を変えたプレビューでも、両方の向きで同じ箇所に合わせる
+  test("test_normal_when_zoomed", async function () {
+    // 倍率ごとに長い文書を開き直し、スクロールが止まるまで待つ
+    this.timeout(90000);
+    for (const level of [1.25, 0.8]) {
+      // 準備
+      await writeZoom(level);
+      const { editor, record } = await openLong();
+      await waitFor(async () => (await previewZoomStyle()) === String(level), {
+        message: `描く先を包む要素の zoom が ${level} にならない`,
+      });
+      // 実行: 8 番目のセクションの見出しの行をエディタの先頭にする
+      const before = scrollCount(record);
+      const line = headingLine(8);
+      editor.revealRange(
+        new vscode.Range(line, 0, line, 0),
+        vscode.TextEditorRevealType.AtTop,
+      );
+      // 検証
+      await waitFor(() => scrollCount(record) > before, {
+        message: "scrollToLine が送信されない",
+      });
+      const start = await settledStart(editor);
+      await waitFor(() => blockAtTop(start), {
+        message: blockAtTopMessage(
+          `倍率 ${level} でエディタの先頭の行のブロックがプレビューの先頭に来ない`,
+          start,
+        ),
+      });
+      // 実行: プレビューを 5 番目のセクションの見出しまでスクロールする
+      const target = headingLine(5);
+      scrollIntoViewInPreview(record, `[data-source-line="${target}"]`);
+      // 検証
+      const revealedLine = (): number | undefined => {
+        const found = record.received.findLast(
+          (message) =>
+            message.type === "revealLine" &&
+            Math.abs(message.line - target) <= 2,
+        );
+        return found?.type === "revealLine" ? found.line : undefined;
+      };
+      await waitFor(() => revealedLine() !== undefined, {
+        message: `倍率 ${level} で revealLine が届かない`,
+      });
+      // エディタは届いた行の上に数行の余白を残して先頭へ動かす（test_normal_when_from_preview と同じ許容）
+      await waitFor(
+        () => Math.abs(visibleStart(editor) - (revealedLine() ?? target)) <= 6,
+        {
+          message: () =>
+            `倍率 ${level} でエディタが revealLine の行（${revealedLine()}）へ動かない: ${visibleStart(editor)}`,
+        },
+      );
+      await resetEnvironment();
+    }
   });
 
   // 同じ列に開いてエディタが隠れているときは、エディタをもう一度開かない

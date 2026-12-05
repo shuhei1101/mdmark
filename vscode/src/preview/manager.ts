@@ -4,19 +4,22 @@ import {
   RelativePattern,
   TabInputTextDiff,
   type TextDocument,
+  type TextEditor,
   type TextEditorVisibleRangesChangeEvent,
   Uri,
-  type ViewColumn,
+  ViewColumn,
   window,
   workspace,
 } from "vscode";
 import { CONFIG_FILE } from "../../../src/config-files.ts";
-import type { ExtensionDeps } from "../deps.ts";
+import { type ExtensionDeps, PREVIEW_ZOOM_KEY } from "../deps.ts";
 import type { AxeViolation, InspectedElement } from "../messages.ts";
 import { readSettings } from "../settings.ts";
 import { baseDirOf } from "../workspace.ts";
 import { panelKey, pickDiffTarget } from "./diff-target.ts";
-import { PreviewPanel } from "./panel.ts";
+import { shouldFollowEditor } from "./follow.ts";
+import { PreviewPanel, uriBaseName } from "./panel.ts";
+import { nextZoom, normalizeZoom, type ZoomAction } from "./zoom.ts";
 
 /** `window.createWebviewPanel` に指定する viewType */
 export const VIEW_TYPE = "mdmark.preview";
@@ -29,10 +32,25 @@ export type ConfigChange =
   | { kind: "file"; path: string }
   | { kind: "setting"; affects: (section: string, scope: Uri) => boolean };
 
-/** Markdown の URI ごとに 1 つの `PreviewPanel` と、変更前と変更後の URI の組ごとに 1 つの差分の `PreviewPanel` を持ち、コマンドの対象を決め、エディタ・設定・設定ファイルの変更をパネルへ振り分ける */
+/** アクティブなタブが差分ビューなら、変更前と変更後の URI を返却する */
+const activeDiffTab = ():
+  | { original: string; modified: string }
+  | undefined => {
+  const input = window.tabGroups.activeTabGroup.activeTab?.input;
+  return input instanceof TabInputTextDiff
+    ? {
+        original: input.original.toString(),
+        modified: input.modified.toString(),
+      }
+    : undefined;
+};
+
+/** 差分でない `PreviewPanel` を 1 つと、変更前と変更後の URI の組ごとに差分の `PreviewPanel` を持ち、コマンドの対象を決め、エディタ・設定・設定ファイルの変更をパネルへ振り分ける。差分でないパネルをアクティブなエディタに追従させ、倍率を全てのパネルへ適用する */
 export class PreviewManager {
-  /** パネルのキー（通常のパネルは Markdown の URI の文字列、差分のパネルは変更前と変更後の組）→ パネル */
-  private readonly panels = new Map<string, PreviewPanel>();
+  /** 差分でないパネル。開いている間は 1 つだけで、アクティブなエディタの Markdown を描く */
+  private preview: PreviewPanel | undefined;
+  /** パネルのキー（変更前と変更後の組）→ 差分のパネル */
+  private readonly diffPanels = new Map<string, PreviewPanel>();
   /** 拡張機能の共通の依存 */
   private readonly deps: ExtensionDeps;
   /** パネルの数が変わったときに呼ぶ関数 */
@@ -41,15 +59,35 @@ export class PreviewManager {
   private lastActive: PreviewPanel | undefined;
   /** 見張るファイル → その `FileSystemWatcher`（各パネルの `watched` の和） */
   private readonly watchers = new Map<string, FileSystemWatcher>();
+  /** 今の倍率。`globalState` は保存先にだけ使う（`globalState.update` の後に、前に記載した値がメインのプロセスから遅れて届き、`globalState.get` が更新前の値を返却することがあるため） */
+  private zoom: number;
 
   constructor(options: { deps: ExtensionDeps; onPanelsChange?: () => void }) {
     this.deps = options.deps;
     this.onPanelsChange = options.onPanelsChange ?? (() => {});
+    this.zoom = normalizeZoom(
+      this.deps.context.globalState.get(PREVIEW_ZOOM_KEY),
+    );
+  }
+
+  /** `globalState` に保持した倍率を今の倍率にもう一度読み込む（テストのときに `globalState` へ直接記載した後に呼ぶ） */
+  reloadZoom(): void {
+    this.zoom = normalizeZoom(
+      this.deps.context.globalState.get(PREVIEW_ZOOM_KEY),
+    );
   }
 
   /** 開いているパネルの数 */
   get count(): number {
-    return this.panels.size;
+    return this.panels().length;
+  }
+
+  /** 開いている全てのパネル */
+  private panels(): PreviewPanel[] {
+    return [
+      ...(this.preview === undefined ? [] : [this.preview]),
+      ...this.diffPanels.values(),
+    ];
   }
 
   /** 指定された URI、無ければフォーカスのある mdmark のプレビューの Markdown、無ければアクティブなエディタの文書を返却する */
@@ -57,7 +95,7 @@ export class PreviewManager {
     if (uri !== undefined) {
       return uri;
     }
-    const focused = [...this.panels.values()].find((panel) => panel.active);
+    const focused = this.panels().find((panel) => panel.active);
     return focused?.uri ?? window.activeTextEditor?.document.uri;
   }
 
@@ -87,17 +125,10 @@ export class PreviewManager {
     return { document, original };
   }
 
-  /** プレビューを開く。差分ビューのときは変更後の文書を色分けする差分のパネルを開く。同じ Markdown（差分は変更前と変更後の組）のパネルがあれば今の列のまま表に出し、無ければ作って読み込ませる */
+  /** プレビューを開く。差分ビューのときは変更後の文書を色分けする差分のパネルを開き、同じ組の差分のパネルがあれば今の列のまま表に出す。差分でなければ、差分でないパネルがあればその Markdown に替えて開く列へ表に出す。どちらもパネルが無ければ作って読み込ませる */
   async open(options: { uri?: Uri; column: OpenColumn }): Promise<void> {
-    const input = window.tabGroups.activeTabGroup.activeTab?.input;
     const diff = pickDiffTarget({
-      tab:
-        input instanceof TabInputTextDiff
-          ? {
-              original: input.original.toString(),
-              modified: input.modified.toString(),
-            }
-          : undefined,
+      tab: activeDiffTab(),
       uri: options.uri?.toString(),
     });
     const opened = await this.openMarkdown(options.uri, diff);
@@ -105,14 +136,11 @@ export class PreviewManager {
       return;
     }
     const { document, original } = opened;
-    const key = panelKey({
-      uri: document.uri.toString(),
-      ...(diff === undefined ? {} : { original: diff.original }),
-    });
-    const existing = this.panels.get(key);
-    if (existing !== undefined) {
-      existing.reveal();
-      this.lastActive = existing;
+    const key =
+      diff === undefined
+        ? undefined
+        : panelKey({ uri: document.uri.toString(), original: diff.original });
+    if (await this.showExisting({ key, document, column: options.column })) {
       return;
     }
     const folder = baseDirOf(
@@ -136,11 +164,16 @@ export class PreviewManager {
       document,
       ...(original === undefined ? {} : { original }),
       deps: this.deps,
+      zoom: () => this.zoom,
       onWatchedChange: () => {
         this.syncWatchers();
       },
     });
-    this.panels.set(key, panel);
+    if (key === undefined) {
+      this.preview = panel;
+    } else {
+      this.diffPanels.set(key, panel);
+    }
     this.lastActive = panel;
     webviewPanel.onDidChangeViewState((event) => {
       if (event.webviewPanel.active) {
@@ -148,7 +181,11 @@ export class PreviewManager {
       }
     });
     webviewPanel.onDidDispose(() => {
-      this.panels.delete(key);
+      if (key === undefined) {
+        this.preview = undefined;
+      } else {
+        this.diffPanels.delete(key);
+      }
       this.syncWatchers();
       if (this.lastActive === panel) {
         this.lastActive = undefined;
@@ -159,19 +196,99 @@ export class PreviewManager {
     await panel.load();
   }
 
-  /** 対象のパネルを再読み込みする。フォーカスのあるパネル、無ければ対象の Markdown のパネル。パネルが無ければ何もしない */
+  /** キーのパネルがあれば表に出す。差分でないパネルは文書に替えて開く列へ、差分のパネルは今の列のまま出す。パネルが無ければ false */
+  private async showExisting(options: {
+    key: string | undefined;
+    document: TextDocument;
+    column: OpenColumn;
+  }): Promise<boolean> {
+    const { key, document, column } = options;
+    if (key === undefined) {
+      if (this.preview === undefined) {
+        return false;
+      }
+      this.lastActive = this.preview;
+      // reveal に ViewColumn.Active を指定してもパネルは今の列から移らないため、アクティブなタブグループの列に解決する
+      await this.preview.show({
+        document,
+        column:
+          column === ViewColumn.Active
+            ? window.tabGroups.activeTabGroup.viewColumn
+            : column,
+      });
+      return true;
+    }
+    const existing = this.diffPanels.get(key);
+    if (existing === undefined) {
+      return false;
+    }
+    this.lastActive = existing;
+    existing.reveal();
+    return true;
+  }
+
+  /** 対象のパネルを再読み込みする。フォーカスのあるパネル、無ければ差分でないパネル。差分でないパネルは、指定された対象の Markdown が描いている Markdown と違えば先にその Markdown に替える。パネルが無ければ何もしない */
   async refresh(uri?: Uri): Promise<void> {
-    const focused = [...this.panels.values()].find((panel) => panel.active);
+    const focused = this.panels().find((panel) => panel.active);
+    if (focused !== undefined) {
+      await focused.load();
+      return;
+    }
+    const panel = this.preview;
+    if (panel === undefined) {
+      return;
+    }
     const target = this.targetUri(uri);
-    const panel =
-      focused ??
-      (target === undefined ? undefined : this.findPanels(target)[0]);
-    await panel?.load();
+    if (target !== undefined && target.toString() !== panel.uri.toString()) {
+      const document = await workspace.openTextDocument(target);
+      if (document.languageId === "markdown") {
+        await panel.switchDocument(document);
+      }
+    }
+    await panel.load();
+  }
+
+  /** アクティブなエディタの Markdown へ、差分でないパネルが描く Markdown を替える */
+  async handleActiveEditor(editor: TextEditor | undefined): Promise<void> {
+    const panel = this.preview;
+    if (editor === undefined || panel === undefined) {
+      return;
+    }
+    const input = window.tabGroups.activeTabGroup.activeTab?.input;
+    const follow = shouldFollowEditor({
+      languageId: editor.document.languageId,
+      uri: editor.document.uri.toString(),
+      current: panel.uri.toString(),
+      diffOriginal:
+        input instanceof TabInputTextDiff
+          ? input.original.toString()
+          : undefined,
+    });
+    if (follow) {
+      await panel.switchDocument(editor.document);
+    }
+  }
+
+  /** 移す先の倍率を今の倍率にして `globalState` に保持し、全てのパネルへ適用する。パネルが無いか移す段階が無ければ何もしない */
+  async changeZoom(action: ZoomAction): Promise<void> {
+    const panels = this.panels();
+    if (panels.length === 0) {
+      return;
+    }
+    const level = nextZoom({ level: this.zoom, action });
+    if (level === undefined) {
+      return;
+    }
+    this.zoom = level;
+    for (const panel of panels) {
+      panel.applyZoom(level);
+    }
+    await this.deps.context.globalState.update(PREVIEW_ZOOM_KEY, level);
   }
 
   /** Markdown（差分のパネルは変更後）の URI が指定した URI と同じパネルを全て返却する。通常のパネルと差分のパネルの両方が該当する。変更前の文書は該当しない */
   private findPanels(uri: Uri): PreviewPanel[] {
-    return [...this.panels.values()].filter(
+    return this.panels().filter(
       (panel) => panel.uri.toString() === uri.toString(),
     );
   }
@@ -183,7 +300,7 @@ export class PreviewManager {
   }): void {
     // 取り込んでいるファイルを保存したパネルは、再読み込みした取り込む文書で再描画する
     if (event.saved) {
-      for (const panel of this.panels.values()) {
+      for (const panel of this.panels()) {
         if (panel.readsInclude(event.document.uri.fsPath)) {
           panel.renderNow();
         }
@@ -202,7 +319,7 @@ export class PreviewManager {
 
   /** 設定ファイルの作成・変更・削除と、`mdmark.configPath`・`mdmark.preview.theme`・`mdmark.colorTheme` の変更を受け、影響するパネルに設定を再読み込みさせて待たずに送信させる。`libraries` の origin の集まりが CSP に入れたものと違うパネルは、HTML をもう一度入れる */
   handleConfigChange(change: ConfigChange): void {
-    for (const panel of this.panels.values()) {
+    for (const panel of this.panels()) {
       if (!this.affects(change, panel)) {
         continue;
       }
@@ -235,7 +352,7 @@ export class PreviewManager {
   /** 各パネルの `watched` の和に合わせて、ファイルごとの `FileSystemWatcher` を張り替える。ワークスペースの中の `mdmark.config.yaml` は拡張機能の入口の見張りに任せる（1 回の保存で 2 回当てない） */
   private syncWatchers(): void {
     const wanted = new Set(
-      [...this.panels.values()]
+      this.panels()
         .flatMap((panel) => panel.watched)
         .filter(
           (path) =>
@@ -297,9 +414,4 @@ export class PreviewManager {
     }
     return panel.audit();
   }
-}
-
-/** タブのタイトルに出す Markdown のファイル名 */
-function uriBaseName(document: TextDocument): string {
-  return document.uri.path.split("/").at(-1) ?? document.uri.path;
 }

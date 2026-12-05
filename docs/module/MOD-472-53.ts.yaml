@@ -56,12 +56,12 @@ functions:
         mock: なし
         expected: '1 つ目は全ての値と `extensions: ["web:/w/e.js"]`・`test: true`、2 つ目は `status` が `undefined`・`configPath` が空・`extensions` が空・`test` が `false`'
     status: planned
-  - name: savedLineFrom
-    title: 保存した行を読み込む
+  - name: savedStateFrom
+    title: 保存した状態を読み込む
     kind: 関数
     container: vscode/src/webview/features/preview/panel/boot.ts
     usecase: 共通
-    summary: '`getState` で読み込んだ値が `PreviewState` なら、その行を返却する'
+    summary: '`getState` で読み込んだ値が `PreviewState`（数の `line` と文字列の `uri` を持つ）なら、その値を返却する'
     scope: public
     args:
       - name: state
@@ -69,16 +69,17 @@ functions:
         required: true
         description: '`getState` の値'
     returns:
-      type: number | undefined
-      description: 保存した行
+      type: PreviewState | undefined
+      description: 保存した状態
     unit_tests:
-      - name: test_saved_line_from
+      - name: test_saved_state_from
         case: 正常
-        summary: line が数のときだけ返却する
-        condition: '`{ line: 20.5 }`・`{ line: "20" }`・`undefined`・`null`'
+        summary: line が数で uri が文字列のときだけ返却する
+        condition: '`{ line: 20.5, uri: "file:///a.md" }`・`{ line: 20.5 }`・`{ line: "20", uri: "file:///a.md" }`・`undefined`・`null`'
         mock: なし
-        expected: '`20.5`・`undefined`・`undefined`・`undefined`'
-    status: planned
+        expected: '`{ line: 20.5, uri: "file:///a.md" }`・`undefined`・`undefined`・`undefined`・`undefined`'
+    refs:
+      - IF-472-21#constraints[描く Markdown を替えたときの位置]
 lead: 'パネルの始め方と保存した行の読み込みを受け持ち、プレビューのパネルの開き方を変えるときに参照する。'
 tags:
   - name: topic:webview

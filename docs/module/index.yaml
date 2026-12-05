@@ -674,6 +674,10 @@ items:
   summary: VS Code 拡張機能 / プレビュー / panel.ts
 - page: MOD-472-91.ts.yaml
   summary: VS Code 拡張機能 / プレビュー / scroll-guard.ts
+- page: MOD-900-1.ts.yaml
+  summary: VS Code 拡張機能 / プレビュー / zoom.ts
+- page: MOD-900-2.ts.yaml
+  summary: VS Code 拡張機能 / プレビュー / follow.ts
 - page: MOD-472-103.ts.yaml
   summary: VS Code 拡張機能 / 設定 / settings.ts
 - page: MOD-472-22.ts.yaml

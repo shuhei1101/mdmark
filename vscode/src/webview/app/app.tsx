@@ -1,7 +1,7 @@
 import { ErrorBoundary } from "react-error-boundary";
 import type { PreviewBoot } from "../features/preview/panel/boot.ts";
 import { PanelScreen } from "../features/preview/panel/panel-screen.tsx";
-import type { VsCodeApi } from "../shared/adapters/vscode-api.ts";
+import type { PreviewState, VsCodeApi } from "../shared/adapters/vscode-api.ts";
 import { PreviewStatus } from "../shared/components/preview-status.tsx";
 
 /** Webview のアプリの props */
@@ -10,12 +10,12 @@ export type AppProps = {
   boot: PreviewBoot;
   /** VS Code の Webview の API */
   api: VsCodeApi;
-  /** 保存した行 */
-  savedLine?: number;
+  /** 保存した状態 */
+  savedState?: PreviewState;
 };
 
 /** 画面を Error Boundary で包む。描画中の例外は描画の失敗と「リロード」を出す（リロードで拡張機能が HTML をもう一度入れる） */
-export const App = ({ boot, api, savedLine }: AppProps) => (
+export const App = ({ boot, api, savedState }: AppProps) => (
   <ErrorBoundary
     fallbackRender={() => (
       <PreviewStatus
@@ -28,7 +28,7 @@ export const App = ({ boot, api, savedLine }: AppProps) => (
     <PanelScreen
       boot={boot}
       api={api}
-      {...(savedLine === undefined ? {} : { savedLine })}
+      {...(savedState === undefined ? {} : { savedState })}
     />
   </ErrorBoundary>
 );

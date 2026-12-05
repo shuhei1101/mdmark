@@ -1,0 +1,232 @@
+id: IF-900-1
+visibility: internal
+title: プレビューを拡大・縮小する
+entry:
+  kind: operation
+  value: コマンド `mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset`（VS Code 拡張機能のコマンドと、プレビューにフォーカスがあるときのショートカット）
+lead: 文書の作成者が、プレビューに描いた文書を 1 段階ずつ拡大・縮小し、既定の倍率に戻す。VS Code の画面の倍率は変えない。
+idempotent: false
+side_effects: 拡張機能の `globalState` の `mdmark.previewZoom` に倍率を記載し、開いている全ての mdmark のパネル（差分のパネルを含む）へ `zoom` を送信する。VS Code の `window.zoomLevel`・Markdown・設定ファイルは変えない
+callers:
+  - SC-900-1#
+  - SC-472-14#scenarios[正常シナリオ（拡大した後に合わせる）]
+exclusivity: 倍率は VS Code の中で 1 つで、全ての mdmark のパネルが同じ倍率で描く。続けて呼ばれたら、呼ばれた順に今の倍率から 1 段階ずつ変える
+response:
+  - name: '-'
+    type: Promise<void>
+    description: 倍率を記載し、開いているパネルへ `zoom` を送信したら解決する（描画の完了を待たない）
+exceptions:
+  - name: なし（正常終了）
+    condition: 倍率を 1 段階変えるか、既定の倍率に戻す
+  - name: なし（上限・下限）
+    condition: 上限の倍率で拡大を、下限の倍率で縮小を呼ばれた
+    notes: 倍率を変えず、`zoom` も送信しない
+  - name: なし（プレビューが無い）
+    condition: mdmark のパネルが 1 つも無い
+    notes: 何もしない（倍率も変えない）。コマンドパレットには mdmark のパネルがあるときだけ出す（制約「コマンドの表示」）
+constraints:
+  - item: 倍率の段階
+    constraint: '`0.5`・`0.67`・`0.75`・`0.8`・`0.9`・`1`・`1.1`・`1.25`・`1.5`・`1.75`・`2`・`2.5`・`3`。既定は `1`。拡大は今の倍率より大きい最小の段階へ、縮小は今の倍率より小さい最大の段階へ移し、`zoomReset` は `1` にする'
+    notes: Chromium のページの拡大・縮小の段階のうち、`0.5` から `3` までと同じ
+  - item: 倍率の保持
+    constraint: '`globalState` の `mdmark.previewZoom` に記載し、パネルを開いたとき・HTML をもう一度入れたとき（リロード・背面から戻る）・描く Markdown を替えたときも、その倍率で描く。VS Code を再起動しても保つ。記載した値が段階に無いときは `1` として扱う'
+  - item: ショートカット
+    constraint: "`package.json` の `contributes.keybindings` に、拡大は `ctrl+=`・`ctrl+shift+=`・`ctrl+numpad_add`、縮小は `ctrl+-`・`ctrl+shift+-`・`ctrl+numpad_subtract`、倍率を戻すは `ctrl+0`・`ctrl+numpad0` を記載し、macOS の `mac` は `ctrl` を `cmd` にする。`when` は `activeWebviewPanelId == 'mdmark.preview'`"
+    notes: 拡大・縮小と `ctrl+numpad0` は VS Code の画面の拡大・縮小（`workbench.action.zoomIn`・`workbench.action.zoomOut`・`workbench.action.zoomReset`）と同じキー。`ctrl+0`（macOS は `cmd+0`）は、プレビューにフォーカスがある間だけ既定の `workbench.action.focusSideBar` を上書きする。Webview にフォーカスがある間は Webview のキー入力がワークベンチのキーバインドへ渡り、`when` を持つ拡張機能のキーバインドが既定のキーバインドより優先される
+  - item: コマンドの表示
+    constraint: 'コマンドパレットの表示は「mdmark: プレビューを拡大」「mdmark: プレビューを縮小」「mdmark: プレビューの倍率を戻す」。`contributes.menus` の `commandPalette` の `when` は `mdmark.previewOpen`。拡張機能は mdmark のパネル（差分のパネルを含む）を開いたら `setContext` で `mdmark.previewOpen` を `true` にし、全てのパネルを閉じたら `false` にする'
+  - item: 倍率の適用
+    constraint: Webview は `zoom` を受けたら、描く先を包む要素の CSS の `zoom` に `level` を記載する。`body` には適用しない。拡張機能は `ready` を受けたら、`render` の前に今の倍率の `zoom` を送信する
+  - item: 倍率を変えたときの位置
+    constraint: Webview は倍率を変える前に、見えている先頭の元の行番号（スクロールを合わせる.ts の制約「プレビューから合わせる」と同じ内分で求め、整数に切り捨てない）を求め、倍率を変えた後にその行を `scrollToLine` と同じ位置に配置する。この位置へ動かしたスクロールでは `revealLine` を送信しない（スクロールを合わせる.ts の制約「往復の止め方」と同じ覚え方）
+  - item: Webview とのメッセージ
+    constraint: '拡張機能 → Webview: `{ type: "zoom", level }`（`level` は制約「倍率の段階」のどれか）。ほかのメッセージはプレビューを開く.ts の制約「Webview とのメッセージ」のとおり'
+flows:
+  - name: 正常系
+    summary: プレビューにフォーカスがあるときのショートカットで拡大・縮小し、既定の倍率に戻す。見えている先頭のブロックは変わらない
+    setup:
+      - name: 長い文書のプレビュー
+        description: 見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown を左の列のエディタと右の列のプレビューで開き、プレビューの見えている先頭を 5 番目のセクションの見出しにした状態。`mdmark.previewZoom` は空
+      - name: Mock
+        description: プレビューを開く.ts の正常系と同じ。拡張機能と Webview の間のメッセージを記録する。`mdmark.previewZoom` はテストのときの戻り値の `writePreviewZoom` で記載して `readPreviewZoom` で参照し、`mdmark.previewOpen` は `isPreviewOpen` で参照する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: mdmark.preview.zoomIn（プレビューにフォーカスがあるときの Ctrl+=）
+        EX->>EX: 1.1 を mdmark.previewZoom に記載する
+        EX->>PV: zoom（1.1）
+        PV->>PV: 見えている先頭の行を求め、zoom を適用してその行を先頭に戻す
+        U->>EX: mdmark.preview.zoomOut を 2 回
+        EX->>PV: zoom（0.9）
+        U->>EX: mdmark.preview.zoomReset
+        EX->>PV: zoom（1）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 拡大の後、`zoom` の `level` が `1.1` で、描く先を包む要素の CSS の `zoom` が `1.1`、`inspectPreview` で取った本文の段落の `height` が倍率 `1` のときより大きい
+      - 縮小を 2 回した後、`level` が `0.9` で、段落の `height` が倍率 `1` のときより小さい
+      - '`zoomReset` の後、`level` が `1` で、段落の `height` が倍率 `1` のときと同じ'
+      - どの倍率の変更の後も、Webview の見えている先頭から 1 行分の高さの中に 5 番目のセクションの見出しがある
+      - 倍率の変更の後に Webview から `revealLine` が届かず、エディタの `visibleRanges[0].start.line` が変わらない
+      - 設定 `window.zoomLevel` が変わらない
+      - '`package.json` の `contributes.keybindings` に制約「ショートカット」のキーと `when` がある'
+    test: test_normal
+    refs:
+      - SC-900-1#scenarios[正常シナリオ]
+  - name: 正常系（コマンドパレットから変える）
+    summary: エディタにフォーカスがあるまま、コマンドで拡大する
+    setup:
+      - name: 長い文書のプレビュー
+        description: 正常系と同じ。フォーカスは左の列の Markdown のエディタにある
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: mdmark.preview.zoomIn（executeCommand）
+        EX->>PV: zoom（1.1）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`zoom` の `level` が `1.1` で、描く先を包む要素の CSS の `zoom` が `1.1`'
+      - アクティブなエディタが左の列の Markdown のエディタのまま
+      - '`package.json` の `contributes.menus` の `commandPalette` の 3 つのコマンドの `when` が `mdmark.previewOpen`'
+    test: test_normal_when_command_palette
+    refs:
+      - SC-900-1#scenarios[正常シナリオ（コマンドパレットから変える）]
+  - name: 正常系（上限と下限で止まる）
+    summary: 上限で拡大・下限で縮小しても、倍率を変えず `zoom` を送信しない
+    setup:
+      - name: 長い文書のプレビュー
+        description: 正常系と同じ。`mdmark.previewZoom` は `3`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: mdmark.preview.zoomIn
+        EX->>EX: 上限の 3 なので変えない
+        U->>EX: mdmark.preview.zoomOut を 12 回
+        EX->>PV: zoom（0.5）
+        U->>EX: mdmark.preview.zoomOut
+        EX->>EX: 下限の 0.5 なので変えない
+      ```
+
+      <!-- /map -->
+    expected:
+      - 倍率 `3` で拡大を呼んだ後、`zoom` が送信されず、`mdmark.previewZoom` が `3` のまま
+      - 縮小を 12 回呼んだ後の `level` が `0.5`
+      - 倍率 `0.5` で縮小を呼んだ後、`zoom` が送信されず、`mdmark.previewZoom` が `0.5` のまま
+    test: test_normal_when_at_limit
+    refs:
+      - SC-900-1#scenarios[正常シナリオ（上限と下限で止まる）]
+  - name: 正常系（文書を切り替えても倍率を保つ）
+    summary: 描く Markdown を替えても、リロードしても、保持した倍率で描く
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: '`a.md`・`b.md` を左の列のエディタのタブで開き、`a.md` を表にして右の列にプレビューを開いた状態。`mdmark.previewZoom` は `1.1`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: 左の列で b.md のタブを選ぶ
+        EX->>PV: render（b.md の全文）
+        U->>EX: mdmark.refreshPreview
+        PV->>EX: ready
+        EX->>PV: zoom（1.1）
+        EX->>PV: render（b.md の全文）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`b.md` を描いた後、描く先を包む要素の CSS の `zoom` が `1.1`'
+      - リロードの後の `ready` を受けて、`render` より前に `level` が `1.1` の `zoom` が送信され、描く先を包む要素の CSS の `zoom` が `1.1`
+    test: test_normal_when_document_switched
+    refs:
+      - SC-900-1#scenarios[正常シナリオ（文書を切り替えても倍率を保つ）]
+  - name: 異常系（プレビューが無い・何もしない）
+    summary: mdmark のパネルが無いときは、倍率を変えず何もしない
+    setup:
+      - name: プレビューを開いていないワークスペース
+        description: Markdown をエディタで開き、mdmark のパネルは 1 つも無い。`mdmark.previewZoom` は空
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        U->>EX: mdmark.preview.zoomIn（executeCommand）
+        EX->>EX: パネルが無いので何もしない
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mdmark.previewZoom` が空のまま'
+      - コンテキストキー `mdmark.previewOpen` が `false`
+    test: test_error_when_no_preview
+  - name: 正常系（保持した倍率で開く）
+    summary: '`mdmark.previewZoom` に記載した倍率で新規に開いたパネルを描き、段階に無い値は `1` で描く'
+    setup:
+      - name: プレビューを開いていないワークスペース
+        description: '`guide.md` をエディタで開き、mdmark のパネルは 1 つも無い。`mdmark.previewZoom` は `1.25`'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: mdmark.openPreviewToSide
+        PV->>EX: ready
+        EX->>PV: zoom（1.25）
+        EX->>PV: render（guide.md の全文）
+        U->>EX: パネルを閉じ、mdmark.previewZoom を 1.3 にして mdmark.openPreviewToSide
+        PV->>EX: ready
+        EX->>PV: zoom（1）
+        EX->>PV: render（guide.md の全文）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mdmark.previewZoom` が `1.25` のとき、`ready` の後、`render` より前に `level` が `1.25` の `zoom` が送信され、描く先を包む要素の CSS の `zoom` が `1.25`'
+      - '`mdmark.previewZoom` が段階に無い `1.3` のとき、`render` より前に `level` が `1` の `zoom` が送信され、描く先を包む要素の CSS の `zoom` が `1`'
+    test: test_normal_when_reopened
+    refs:
+      - SC-900-1#scenarios[正常シナリオ（開き直しても倍率を保つ）]
+tags:
+  - name: topic:プレビュー
+    main: true
+  - name: tool:vscode
+  - name: topic:拡大
+  - name: action:拡大
+  - name: action:縮小
+  - name: topic:コマンド

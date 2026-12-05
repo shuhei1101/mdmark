@@ -6,7 +6,7 @@ classes:
     title: プレビューのパネル
     container: vscode/src/preview/panel.ts
     usecase: 共通
-    summary: 1 つの Markdown のパネル。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ
+    summary: 1 つのパネル。差分でないパネルは描く Markdown を替えられる。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ
     kind: クラス
     properties:
       - name: webviewPanel
@@ -16,7 +16,7 @@ classes:
       - name: document
         type: TextDocument
         access: private
-        description: 対象の Markdown
+        description: 描いている Markdown。差分でないパネルでは、描く Markdown を替えると替わる
       - name: config
         type: PreviewConfig
         access: private
@@ -56,7 +56,7 @@ classes:
       - name: fileUri
         type: Uri
         access: private
-        description: '`Uri.file(document.uri.fsPath)`。設定のスコープ・設定ファイルと `<base>` の基準のフォルダ・リンクを解決するフォルダ・`localResourceRoots` に使用する（差分の変更後が `git:` などの URI でもファイルの場所で決める）'
+        description: '`Uri.file(document.uri.fsPath)`。設定のスコープ・設定ファイルと `<base>` の基準のフォルダ・リンクを解決するフォルダ・`localResourceRoots` に使用する（差分の変更後が `git:` などの URI でもファイルの場所で決める）。描く Markdown を替えると替わる'
       - name: pendingAudits
         type: 'Map<number, (violations: AxeViolation[]) => void>'
         access: private
@@ -85,6 +85,14 @@ classes:
         type: Record<string, unknown> | undefined
         access: private
         description: '`config` の `syntax` の `url` を修正する前の値（CSP に入れる origin の元）。読み込めなかったときは前に読み込めた値を残す'
+      - name: syncEditorOnRendered
+        type: boolean
+        access: private
+        description: 描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` で、エディタの見えている先頭の行へ合わせるか
+      - name: zoom
+        type: () => number
+        access: private
+        description: 今の倍率を返却する関数。作るときに `PreviewManager` が自分の `zoom` を返却する関数を指定する
     methods:
       - name: load
         title: 読み込む
@@ -157,7 +165,7 @@ classes:
       - name: renderNow
         title: 今すぐ送信する
         kind: メソッド
-        summary: 待ちを削除し、パネルが見えていて `ready` を受けていれば、その時点の `getText()` の全文・`config` をその時点の `mdmark.colorTheme` で上書きし（テーマの設定で上書きする）、`mdmark.preview.theme` が `light`・`dark` なら `colorScheme` を除いた設定（プレビューの配色の固定で明暗を解除する）・`mdmark.preview.theme`・`aliases`（無いときは持たない）で `render` を送信する。差分のパネルでは `previous` に変更前の `getText()` の全文も入れる。見えていなければ送信しない
+        summary: 待ちを削除し、パネルが見えていて `ready` を受けていれば、その時点の `getText()` の全文・`config` をその時点の `mdmark.colorTheme` で上書きし（テーマの設定で上書きする）、`mdmark.preview.theme` が `light`・`dark` なら `colorScheme` を除いた設定（プレビューの配色の固定で明暗を解除する）・`mdmark.preview.theme`・`aliases`（無いときは持たない）・`document.uri` の文字列（`uri`）で `render` を送信する。差分のパネルでは `previous` に変更前の `getText()` の全文も入れる。見えていなければ送信しない
         returns:
           type: void
           description: '-'
@@ -180,8 +188,8 @@ classes:
           description: '-'
         process: |-
           1. `type` で分ける
-             - `ready` の場合、`ready` を `true` にして今すぐ送信する（設定ファイルを読み込めないときは `configError` も送信する）
-             - `revealLine` の場合、`mdmark.preview.scrollEditorWithPreview` が `true` でその Markdown のエディタが見えていれば、動かすかを判定し（動かすかを決める）、動かすときだけ `revealRange(行, AtTop)` を呼ぶ
+             - `ready` の場合、`ready` を `true` にし、`zoom()` の倍率を `{ type: "zoom", level }` で送信してから、今すぐ送信する（設定ファイルを読み込めないときは `configError` も送信する）
+             - `revealLine` の場合、`mdmark.preview.scrollEditorWithPreview` が `true` でその Markdown のエディタが見えていれば（複数の列に見えていればアクティブなエディタを優先する）、動かすかを判定し（動かすかを決める）、動かすときだけ `revealRange(行, AtTop)` を呼ぶ
              - `openLink` の場合、開き先を見分け（リンクの開き先を見分ける）、`external` は `env.openExternal`、`markdown` は元のエディタと同じ列に `window.showTextDocument`、`file` は `vscode.open` で開く。ファイルが無いときは何もしない
                - `[warn]` リンク先が無い（`href`・解決したパス）。`none` のときは `[warn]` 開けないリンク（`href`）
              - `reload` の場合、読み込む
@@ -193,7 +201,7 @@ classes:
                        - `axed` の場合、`pendingAudits` の同じ `id` に指定して削除する
              - `loadFailed` の場合、描けない理由は Webview が出す
                - `[warn]` 配布物を読み込めない（`reason`・バージョン・`index.js` の URL）。`reason` が `diffUnsupported` のときは `[warn]` 差分の色分けに対応しないバージョン（バージョン）
-             - `rendered` は何もしない（結合テストが受けたことを `onDidReceiveMessage` で確認する）
+             - `rendered` の場合、`syncEditorOnRendered` が `true` で `uri` が描く Markdown の URI と同じなら `false` に戻し、`mdmark.preview.scrollPreviewWithEditor` が `true` でその Markdown のエディタが見えていれば、`visibleRanges[0].start.line` を `scrollToLine` で送信する。それ以外は何もしない（結合テストが受けたことを `onDidReceiveMessage` で確認する）
         callees:
           - 'MOD-472-91#classes[EditorScrollGuard]'
           - 'MOD-472-88#functions[resolveLink]'
@@ -267,7 +275,57 @@ classes:
         refs:
           - IF-472-22#constraints[テストのときの差し替え]
           - MOD-472-52#data_models[AxeViolation]
-    status: planned
+      - name: show
+        title: 表に出す
+        kind: メソッド
+        summary: 差分でないパネルが開いているときのコマンドの本体。指定した Markdown が描いている Markdown と違えば替え（描く Markdown を替える）、指定した列で `reveal` する（別の列にあればその列へ移る）
+        is_async: true
+        args:
+          - name: options
+            type: '{ document: TextDocument; column: ViewColumn }'
+            required: true
+            description: 表に出す Markdown と開く列（`openPreviewToSide` は `ViewColumn.Beside`、`openPreview` は `ViewColumn.Active`）
+        returns:
+          type: Promise<void>
+          description: 表に出したら解決する
+        refs:
+          - IF-472-22#constraints[パネル]
+      - name: switchDocument
+        title: 描く Markdown を替える
+        kind: メソッド
+        summary: 差分でないパネルが描く Markdown を指定した Markdown に替える。同じ Markdown なら何もしない
+        is_async: true
+        args:
+          - name: document
+            type: TextDocument
+            required: true
+            description: 替える先の Markdown
+        returns:
+          type: Promise<void>
+          description: 替えた Markdown を送信するか HTML をもう一度入れたら解決する
+        process: |-
+          1. `document` が描いている Markdown と同じなら何もしない
+          2. 再描画の待ちを削除し、`document`・`fileUri` を替え、タブのタイトルを `プレビュー {ファイル名}` にし、`syncEditorOnRendered` を `true` にする
+          3. 替えた Markdown のフォルダが前の Markdown のフォルダと違う場合、`localResourceRoots` を替えた Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と拡張機能の `media/` にして読み込む（読み込む。`<base>` は替えた Markdown のフォルダになる）
+          4. 同じ場合、設定を再読み込みし（設定を再読み込みする）、読み込めない設定ファイルが無ければ今すぐ送信する（今すぐ送信する）
+        refs:
+          - IF-472-22#constraints[パネル]
+          - IF-472-21#constraints[アクティブなエディタへの追従]
+          - IF-472-21#constraints[描く Markdown を替えたときの位置]
+      - name: applyZoom
+        title: 倍率を適用する
+        kind: メソッド
+        summary: '`ready` を受けていれば `{ type: "zoom", level }` を送信する。受けていなければ、`ready` を受けたときに保持した倍率を送信する'
+        args:
+          - name: level
+            type: number
+            required: true
+            description: 適用する倍率
+        returns:
+          type: void
+          description: '-'
+        refs:
+          - IF-900-1#constraints[Webview とのメッセージ]
 lead: '1 つのパネルの HTML・メッセージ・再描画の待ちを受け持ち、プレビューのパネルの振る舞いを変えるときに参照する。'
 tags:
   - name: topic:プレビュー

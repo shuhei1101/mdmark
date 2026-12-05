@@ -48,6 +48,9 @@ type TestApi = {
     play?: boolean,
   ) => Promise<InspectedElement[]>;
   auditPreview: () => Promise<AxeViolation[]>;
+  readPreviewZoom: () => unknown;
+  writePreviewZoom: (value: unknown) => Promise<void>;
+  isPreviewOpen: () => boolean;
 };
 
 /** Webview の要素 1 つの様子 */
@@ -128,12 +131,13 @@ export function installRecorder(): void {
   };
 }
 
-/** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
+/** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testScrollIntoView` はその要素の上端を見えている範囲の先頭までスクロールし、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
 const RELAY_SCRIPT = [
   'window.addEventListener("message", (event) => {',
   "  const data = event.data;",
   '  if (data?.type === "testClick") { document.querySelector(data.selector)?.click(); }',
   '  if (data?.type === "testFocus") { document.querySelector(data.selector)?.focus(); }',
+  '  if (data?.type === "testScrollIntoView") { document.querySelector(data.selector)?.scrollIntoView({ block: "start" }); }',
   '  if (data?.type === "testDrag") {',
   "    const element = document.querySelector(data.selector);",
   "    if (!element) { return; }",
@@ -192,6 +196,20 @@ export function focusInPreview(record: RecordedPanel, selector: string): void {
   void record.postRaw({ type: "testFocus", selector });
 }
 
+/** Webview の要素の上端を見えている範囲の先頭までスクロールする（利用者のスクロールと同じく `scroll` が発生する。`injectClickRelay` が追加したスクリプトが受ける） */
+export function scrollIntoViewInPreview(
+  record: RecordedPanel,
+  selector: string,
+): void {
+  void record.postRaw({ type: "testScrollIntoView", selector });
+}
+
+/** 描く先を包む要素の CSS の `zoom` の値（指定が無ければ `undefined`） */
+export async function previewZoomStyle(): Promise<string | undefined> {
+  const [root] = await inspect("#mdmark-preview");
+  return /zoom:\s*([\d.]+)/.exec(root?.attributes.style ?? "")?.[1];
+}
+
 /** Webview の要素の中央で押したまま横に `dx` 動かして離す（`injectClickRelay` が追加したスクリプトが受ける） */
 export function dragInPreview(
   record: RecordedPanel,
@@ -247,13 +265,21 @@ export async function settledStart(editor: vscode.TextEditor): Promise<number> {
 /** 条件が成り立つまで待つ。成り立たなければ例外を投げる */
 export async function waitFor(
   condition: () => boolean | Promise<boolean>,
-  options: { timeout?: number; message?: string } = {},
+  options: {
+    timeout?: number;
+    message?: string | (() => string | Promise<string>);
+  } = {},
 ): Promise<void> {
   const timeout = options.timeout ?? 15000;
   const start = Date.now();
   while (!(await condition())) {
     if (Date.now() - start > timeout) {
-      throw new Error(options.message ?? "条件が成り立たなかった");
+      const { message } = options;
+      throw new Error(
+        typeof message === "function"
+          ? await message()
+          : (message ?? "条件が成り立たなかった"),
+      );
     }
     await new Promise((resolveWait) => setTimeout(resolveWait, 50));
   }
@@ -282,6 +308,74 @@ export async function inspect(
 /** パネルの部品（状態の表示・帯）を axe で検査し、違反を返却する（描いた文書は検査しない） */
 export async function audit(): Promise<AxeViolation[]> {
   return (await api()).auditPreview();
+}
+
+/** 狭い幅の帯とみなす右側の目次の高さの上限（px）。広い幅の右の列は画面の高さいっぱいの縦長 */
+const BAND_MAX_HEIGHT = 120;
+
+/** `line` 以前で最も後ろから始まるブロックの位置と、見えている先頭（狭い幅の右側の目次の帯があればその下端） */
+const topBlock = async (
+  line: number,
+): Promise<{
+  block: { source: number; top: number; height: number } | undefined;
+  inset: number;
+}> => {
+  const [aside] = await inspect(".mdmark-side-toc");
+  const inset =
+    aside !== undefined && aside.height < BAND_MAX_HEIGHT
+      ? aside.top + aside.height
+      : 0;
+  const block = (await inspect("[data-source-line]"))
+    .map((item) => ({
+      source: Number(item.attributes["data-source-line"]),
+      top: item.top,
+      height: item.height,
+    }))
+    .filter((item) => item.source <= line)
+    .sort((x, y) => y.source - x.source)[0];
+  return { block, inset };
+};
+
+/** `line` の行を含むブロックが、プレビューの見えている先頭にあるか */
+export async function blockAtTop(line: number): Promise<boolean> {
+  const { block, inset } = await topBlock(line);
+  return (
+    block !== undefined &&
+    block.top - inset <= 5 &&
+    block.top + block.height > inset
+  );
+}
+
+/** `blockAtTop` が成り立たなかったときのメッセージ。`label` の後ろにブロックと見えている先頭の位置を添える */
+export function blockAtTopMessage(
+  label: string,
+  line: number,
+): () => Promise<string> {
+  return async () => {
+    const { block, inset } = await topBlock(line);
+    const aside = (await inspect(".mdmark-side-toc")).map(
+      ({ top, height }) => ({
+        top,
+        height,
+      }),
+    );
+    return `${label}（行 ${line}・ブロック ${JSON.stringify(block)}・見えている先頭 ${inset}・右側の目次 ${JSON.stringify(aside)}）`;
+  };
+}
+
+/** `globalState` の `mdmark.previewZoom` に記載した値 */
+export async function readZoom(): Promise<unknown> {
+  return (await api()).readPreviewZoom();
+}
+
+/** `globalState` の `mdmark.previewZoom` に値を記載する（`undefined` で削除する） */
+export async function writeZoom(value: unknown): Promise<void> {
+  await (await api()).writePreviewZoom(value);
+}
+
+/** コンテキストキー `mdmark.previewOpen` に最後に入れた値 */
+export async function previewOpen(): Promise<boolean> {
+  return (await api()).isPreviewOpen();
 }
 
 /** `rendered` を `count` 回受けるまで待つ */
@@ -518,6 +612,7 @@ export async function resetEnvironment(): Promise<void> {
     await rm(path, { recursive: true, force: true });
   }
   createdFiles.clear();
+  await writeZoom(undefined);
   await stub.setTags(["v0.10.0"]);
   await stub.setMode({ tags: "ok", dist: "ok" });
   await stub.clear();

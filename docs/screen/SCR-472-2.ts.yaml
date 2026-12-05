@@ -13,27 +13,34 @@ elements:
     io: output
     type: 文字列
     visible_when: 常時
-    source: プレビューを開く.request.uri（ファイル名だけ。差分のパネルは差分ビューの `modified` のファイル名）
-    status: planned
+    source: プレビューを再描画するの Webview とのメッセージ `render.uri`（描いている Markdown のファイル名だけ。アクティブな Markdown のエディタを切り替えて描き替えると、その文書のファイル名に変わる。差分のパネルは差分ビューの `modified` のファイル名）
     overflow:
       type: truncate
   - name: 描く先を包む要素
     id: preview-root
     kind: pane
     position: Webview の `body` の直下
-    description: 状態の表示、設定ファイルを読み込めない帯、描く先の要素を入れる。`mdmark.preview.theme` が `light`・`dark` のとき class `mdmark-theme-light`・`mdmark-theme-dark` を持つ
+    description: 状態の表示、設定ファイルを読み込めない帯、描く先の要素を入れる。`mdmark.preview.theme` が `light`・`dark` のとき class `mdmark-theme-light`・`mdmark-theme-dark` を持つ。プレビューの倍率を CSS の `zoom` に適用し、`body` には適用しない
     visible_when: 常時
-    source: プレビューを開くの Webview とのメッセージ `render.theme`
+    source: プレビューを開くの Webview とのメッセージ `render.theme`。倍率はプレビューを拡大・縮小するの Webview とのメッセージ `zoom.level`
     refs:
       - to: IF-472-22
         item: constraints[配色]
         type: references
         when: インターフェース定義『プレビューを開く』の制約「配色」を変えるときに、この要素の外観と挙動を突き合わせる。
-    status: planned
+      - to: IF-900-1
+        item: constraints[倍率の適用]
+        type: references
+        when: インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の適用」を変えるときに、この要素の倍率の適用を突き合わせる。
     retained_state:
       - what: 描いた文書の状態
         store: none
         reason: 描いた文書の中の状態はライブラリ本体の画面設計『文書』の要素が保持する
+      - what: プレビューの倍率
+        store: server
+        save_on: 拡大・縮小・倍率を戻すを実行したとき
+        restore_on: パネルを開いたとき・リロードしたとき・背面から戻したとき・VS Code を再起動したとき
+        reason: 拡張機能の `globalState` の `mdmark.previewZoom` に保存し、差分のパネルを含む全てのパネルで共有する（インターフェース定義『プレビューを拡大・縮小する』の制約「倍率の保持」）。Webview の外に保持するため `server` にする
   - name: 描いた文書
     id: preview-document
     kind: pane
@@ -136,3 +143,5 @@ tags:
     main: true
   - name: tool:vscode
   - name: topic:画面
+  - name: action:拡大
+  - name: action:縮小

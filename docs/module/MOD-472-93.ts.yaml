@@ -40,26 +40,25 @@ functions:
     kind: 関数
     container: vscode/src/preview/diff-target.ts
     usecase: VS Code の差分ビューの変更をプレビューで確認する
-    summary: '`original` が無ければ `uri` をそのまま、あれば `diff:{original}|{uri}` を返却する。同じ Markdown の通常のパネルと差分のパネルを別に持つ'
+    summary: '`diff:{original}|{uri}` を返却する。差分のパネルを変更前と変更後の組ごとに持つ'
     scope: public
     args:
       - name: options
-        type: '{ uri: string; original?: string }'
+        type: '{ uri: string; original: string }'
         required: true
-        description: Markdown（差分では変更後）の URI の文字列と、差分の変更前の URI の文字列
+        description: 変更後の Markdown の URI の文字列と、変更前の URI の文字列
     returns:
       type: string
-      description: '`PreviewManager.panels` のキー'
+      description: '`PreviewManager.diffPanels` のキー'
     unit_tests:
       - name: test_panel_key
         case: 正常
-        summary: 差分のパネルは変更前と変更後の組でキーを作る
-        condition: '`{ uri: "file:///a.md" }` と `{ uri: "file:///a.md", original: "git:/a.md" }`'
+        summary: 変更前と変更後の組でキーを作る
+        condition: '`{ uri: "file:///a.md", original: "git:/a.md" }`'
         mock: なし
-        expected: '`file:///a.md` と `diff:git:/a.md|file:///a.md`'
+        expected: '`diff:git:/a.md|file:///a.md`'
     refs:
       - IF-472-22#constraints[差分のパネル]
-    status: planned
 lead: '差分ビューの対象とパネルのキーの決定を受け持ち、差分ビューのプレビューを変えるときに参照する。'
 tags:
   - name: topic:差分

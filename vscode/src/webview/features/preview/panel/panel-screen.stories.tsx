@@ -82,6 +82,7 @@ const PanelStory = ({ distJs, version, load, messages }: PanelStoryArgs) => {
 /** `render` のメッセージ */
 const renderOf = (markdown: string, previous?: string): HostMessage => ({
   type: "render",
+  uri: "file:///guide.md",
   markdown,
   ...(previous === undefined ? {} : { previous }),
   config: {},

@@ -36,6 +36,7 @@ flows:
     setup:
       - name: リンクを持つ文書のプレビュー
         description: 正常系（外部の URL）と同じ
+        notes: '`other.md` は `guide.md` と異なる見出しを持つ'
       - name: Mock
         description: 正常系（外部の URL）と同じ
     flow: |-
@@ -49,12 +50,14 @@ flows:
         U->>PV: other.md を押す
         PV->>EX: openLink
         EX->>EX: showTextDocument（other.md）
+        EX->>PV: render（other.md の全文）
       ```
 
       <!-- /map -->
     expected:
       - アクティブなエディタの文書が `other.md` で、`guide.md` のエディタと同じ列にある
       - '`env.openExternal` の代役は呼ばれない'
+      - パネルが 1 つのままで、タイトルが `プレビュー other.md`、Webview の見出しが `other.md` の見出し
     test: test_normal_when_markdown_link
   - name: 正常系（ページの中へのリンク）
     summary: '`#` で始まるリンクはプレビューの中で移り、拡張機能へは送信しない'
@@ -142,21 +145,22 @@ flows:
         participant PV as プレビュー（Webview）
         participant EX as 拡張機能
         participant ED as エディタ（VS Code）
-        PV-->>EX: openLink（other.md）
-        EX->>ED: other.md を開く
         PV-->>EX: openLink（https://aka.ms/mdmark）
         EX->>EX: env.openExternal
+        PV-->>EX: openLink（other.md）
+        EX->>ED: other.md を開く
+        EX->>PV: render（other.md の全文）
       ```
 
       <!-- /map -->
     expected:
-      - '`other.md` を指すノードを押すと、`other.md` がエディタで開く'
+      - '`other.md` を指すノードを押すと、`other.md` がエディタで開き、プレビューが `other.md` を描く'
       - '`https://aka.ms/mdmark` を指すノードを押すと、`env.openExternal` の代役にその URL が 1 回だけ渡る'
-      - ノードを押してもプレビューの文書が変わらない。`https://aka.ms/mdmark` を指すノードの種類の行の上で押したまま 100px 動かして離したときは（ノードが動く）、`openLink` が送信されず、`env.openExternal` の代役が呼ばれない
+      - '`https://aka.ms/mdmark` を指すノードを押してもプレビューの文書が変わらない。`https://aka.ms/mdmark` を指すノードの種類の行の上で押したまま 100px 動かして離したときは（ノードが動く）、`openLink` が送信されず、`env.openExternal` の代役が呼ばれない'
     test: test_normal_when_map_node_link
 lead: プレビューで押したリンクを、外部の URL は既定のブラウザ、Markdown へのリンクは VS Code のエディタ、`#` で始まるリンクはプレビューの中で開く。
 idempotent: true
-side_effects: 既定のブラウザか VS Code のエディタでリンク先を開く。プレビューの文書とスクロールの位置は変えない（`#` のリンクを除く）
+side_effects: 既定のブラウザか VS Code のエディタでリンク先を開く。外部の URL では、プレビューの文書とスクロールの位置は変えない（`#` のリンクはプレビューの中で移る）。Markdown へのリンクで開いたエディタはアクティブになり、プレビューがその文書へ追従する（プレビューを再描画する.ts の制約「アクティブなエディタへの追従」）
 callers:
   - SC-472-31#
 request:

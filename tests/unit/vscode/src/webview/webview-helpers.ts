@@ -72,9 +72,11 @@ export const renderMessage = (
     config?: Record<string, unknown>;
     theme?: "auto" | "light" | "dark";
     previous?: string;
+    uri?: string;
   } = {},
 ) => ({
   type: "render" as const,
+  uri: options.uri ?? "file:///a.md",
   markdown,
   ...(options.previous === undefined ? {} : { previous: options.previous }),
   config: options.config ?? {},

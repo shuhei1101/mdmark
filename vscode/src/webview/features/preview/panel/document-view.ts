@@ -4,6 +4,7 @@ import type {
   InspectedElement,
   PreviewTheme,
 } from "../../../../messages.ts";
+import type { PreviewState } from "../../../shared/adapters/vscode-api.ts";
 import {
   createDiffSource,
   DIFF_DOC_ID,
@@ -68,6 +69,10 @@ export type DocumentView = {
   currentLine: () => number | undefined;
   /** 見えている先頭の、切り捨てない元の行番号。描く前は `undefined` */
   currentPosition: () => number | undefined;
+  /** `currentPosition()` の位置と今の描画の `uri`。描く前は `undefined` */
+  snapshot: () => PreviewState | undefined;
+  /** 描く先を包む要素の倍率を替え、見えている先頭の行を保つ */
+  setZoom: (level: number) => void;
   /** `selector` に該当する要素ごとの様子を返却する（テストのときだけ） */
   inspect: (selector: string, play?: boolean) => Promise<InspectedElement[]>;
   /** パネルの部品を axe で検査する（テストのときだけ） */
@@ -140,12 +145,12 @@ const loadAxe = async (): Promise<NonNullable<AxeGlobal["axe"]>> => {
   return axe;
 };
 
-/** 描く先を包む要素と保存した行を受け、`DocumentView` を作る */
+/** 描く先を包む要素と保存した状態を受け、`DocumentView` を作る */
 export const createDocumentView = (options: {
   /** 描く先を包む要素（`#mdmark-preview`） */
   root: HTMLElement;
-  /** 再作成した Webview が `getState` で読み込んだ行 */
-  savedLine?: number;
+  /** 再作成した Webview が `getState` で読み込んだ状態 */
+  saved?: PreviewState;
   /** 読み込んだ配布物（単体テストが指定する） */
   mdmark?: Mdmark;
 }): DocumentView => {
@@ -156,7 +161,17 @@ export const createDocumentView = (options: {
   let configKey: string | undefined;
   let pendingScrollTop: number | undefined;
   let diffTexts: DiffTexts | undefined;
-  let savedLine = options.savedLine;
+  let saved = options.saved;
+  let uri: string | undefined;
+
+  /** 描いた文書の要素の `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率。CSS の `zoom` の中の要素の `getBoundingClientRect` が倍率をかける前の値を返すブラウザ（VS Code の Webview）では `zoom` の値、かけた後の値を返すブラウザでは 1 */
+  const rectScale = (target: HTMLElement): number => {
+    const level = Number(root.style.zoom) || 1;
+    const { height } = target.getBoundingClientRect();
+    return height > 0 && target.offsetHeight > 0
+      ? (target.offsetHeight * level) / height
+      : 1;
+  };
 
   /** 行のマーカーと、見えている先頭の位置（上端の帯があればその下端）。描く前は `undefined` */
   const visibleTop = (): { anchors: Anchor[]; top: number } | undefined => {
@@ -164,10 +179,12 @@ export const createDocumentView = (options: {
       return undefined;
     }
     const scrolling = scroller();
+    const scale = rectScale(element);
     return {
-      anchors: collectAnchors({ root: element, scroller: scrolling }),
+      anchors: collectAnchors({ root: element, scroller: scrolling, scale }),
       top:
-        scrolling.scrollTop + topInset({ root: element, scroller: scrolling }),
+        scrolling.scrollTop +
+        topInset({ root: element, scroller: scrolling, scale }),
     };
   };
 
@@ -176,13 +193,18 @@ export const createDocumentView = (options: {
       return;
     }
     const scrolling = scroller();
-    const anchors = collectAnchors({ root: element, scroller: scrolling });
+    const scale = rectScale(element);
+    const anchors = collectAnchors({
+      root: element,
+      scroller: scrolling,
+      scale,
+    });
     const before = scrolling.scrollTop;
     // 狭い幅で右側の目次が上端の帯のときは、帯の下端に配置する。帯は動かした後に上端へ留まって下端が変わるため、留まった帯の下端でもう一度配置する
     for (let pass = 0; pass < 2; pass += 1) {
       scrolling.scrollTop =
         topForLine(anchors, line) -
-        topInset({ root: element, scroller: scrolling });
+        topInset({ root: element, scroller: scrolling, scale });
     }
     if (scrolling.scrollTop !== before) {
       pendingScrollTop = scrolling.scrollTop;
@@ -192,6 +214,13 @@ export const createDocumentView = (options: {
   const currentLine = (): number | undefined => {
     const top = visibleTop();
     return top === undefined ? undefined : lineForTop(top.anchors, top.top);
+  };
+
+  const currentPosition = (): number | undefined => {
+    const top = visibleTop();
+    return top === undefined
+      ? undefined
+      : fractionalLineForTop(top.anchors, top.top);
   };
 
   /** 初回と `config` か `aliases` が変わったときは `mount`（前の描画は `destroy`）、それ以外は `update` */
@@ -231,7 +260,6 @@ export const createDocumentView = (options: {
 
   /** 再作成した Webview は、背面に回す前に保存した行へ戻す（`pendingScrollTop` に覚えるため `revealLine` は送信しない） */
   const restoreSavedLine = (line: number): void => {
-    savedLine = undefined;
     scrollToLine(line);
     // 差分のパネルは描いた後に色分けで再描画して高さが変わるため、その間に動かされていなければ次の描画のタイミングでもう一度配置する
     const placedTop = scroller().scrollTop;
@@ -261,19 +289,23 @@ export const createDocumentView = (options: {
         throw new Error("mdmark の配布物を読み込む前に render を受けた");
       }
       applyTheme(root, message.theme);
-      // 再描画でスクロールの位置が動かないよう、描く前の位置を記録する
+      // 再描画でスクロールの位置が動かないよう、描く前の位置と Markdown を記録する
       const scrollTop = scroller().scrollTop;
+      const previousUri = uri;
+      uri = message.uri;
       if (message.previous !== undefined) {
         diffTexts ??= { modified: "", original: "" };
         diffTexts.modified = message.markdown;
         diffTexts.original = message.previous;
       }
       draw(mdmark, element, message);
-      if (savedLine === undefined) {
-        scroller().scrollTop = scrollTop;
+      const restoring = saved;
+      saved = undefined;
+      if (restoring !== undefined && restoring.uri === message.uri) {
+        restoreSavedLine(restoring.line);
         return;
       }
-      restoreSavedLine(savedLine);
+      scroller().scrollTop = previousUri === message.uri ? scrollTop : 0;
     },
     scrollToLine,
     takeScroll: () => {
@@ -285,11 +317,19 @@ export const createDocumentView = (options: {
       return currentLine();
     },
     currentLine,
-    currentPosition: () => {
-      const top = visibleTop();
-      return top === undefined
+    currentPosition,
+    snapshot: () => {
+      const line = currentPosition();
+      return line === undefined || uri === undefined
         ? undefined
-        : fractionalLineForTop(top.anchors, top.top);
+        : { line, uri };
+    },
+    setZoom: (level) => {
+      const line = currentPosition();
+      root.style.zoom = String(level);
+      if (line !== undefined) {
+        scrollToLine(line);
+      }
     },
     inspect: async (selector, play = false) => {
       if (play) {

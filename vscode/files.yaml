@@ -125,6 +125,12 @@ files:
     related:
       - to: MOD-472-93
         type: implements
+  - path: src/preview/follow.ts
+    description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「アクティブなエディタに追従するかの判定（vscode を import しない）」を受け持つ。プレビューがエディタに追従する条件を変えるときに参照する。
+    tags: [tool:vscode, topic:プレビュー, topic:エディタ]
+    related:
+      - to: MOD-900-2
+        type: implements
   - path: src/preview/html.ts
     description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「Webview の HTML と CSP（vscode を import しない）」を受け持つ。プレビューのパネルの振る舞いを変えるときに参照する。
     tags: [tool:vscode, topic:プレビュー, tool:html]
@@ -160,6 +166,12 @@ files:
     tags: [tool:vscode, topic:プレビュー, topic:スクロール]
     related:
       - to: MOD-472-91
+        type: implements
+  - path: src/preview/zoom.ts
+    description: モジュール構成『VS Code 拡張機能 / プレビュー』のうち「倍率の段階と移す先の倍率（vscode を import しない）」を受け持つ。プレビューの拡大・縮小を変えるときに参照する。
+    tags: [tool:vscode, topic:プレビュー, topic:拡大]
+    related:
+      - to: MOD-900-1
         type: implements
   - path: src/settings.ts
     description: モジュール構成『VS Code 拡張機能 / 設定』のうち「settings.json の mdmark.* を読み込み、範囲の外の値を既定に戻す（vscode を import しない）」を受け持つ。拡張機能の設定の読み込み方を変えるときに参照する。
@@ -247,6 +259,12 @@ files:
     tags: [topic:結合テスト, tool:vscode, tool:mocha]
     related:
       - to: IF-472-21
+        type: see_also
+  - path: tests/integration/preview-zoom.test.ts
+    description: 拡張機能ホストの中で「プレビューを拡大・縮小する」の振る舞いを確認する結合テスト。この操作の振る舞いを変えたときに参照する。
+    tags: [topic:結合テスト, tool:vscode, tool:mocha]
+    related:
+      - to: IF-900-1
         type: see_also
   - path: tests/integration/release.test.ts
     description: 拡張機能ホストの中で「拡張機能の配布物を作る」の振る舞いを確認する結合テスト。この操作の振る舞いを変えたときに参照する。

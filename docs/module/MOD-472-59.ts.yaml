@@ -41,10 +41,14 @@ classes:
         type: DiffTexts | undefined
         access: private
         description: 差分のパネルで取り出し元に指定した全文。`previous` を持つ `render` を初めて受けたときに作る
-      - name: savedLine
-        type: number | undefined
+      - name: saved
+        type: PreviewState | undefined
         access: private
-        description: 再作成した Webview が起動したときに `getState` で読み込んだ行。最初の `render` でその行へ戻したら削除する
+        description: 再作成した Webview が起動したときに `getState` で読み込んだ状態。最初の `render` で行へ戻すかを決めたら削除する
+      - name: uri
+        type: string | undefined
+        access: private
+        description: 今の描画の Markdown の URI の文字列。初回の `render` までは `undefined`
     methods:
       - name: attach
         title: 描く先の要素を受ける
@@ -107,11 +111,11 @@ classes:
           description: '-'
         process: |-
           1. `theme` が `light`・`dark` なら `root` に class `mdmark-theme-light`・`mdmark-theme-dark` を付け、`auto` なら両方を削除する
-          2. 再描画する前の `scrollTop` を記録する
+          2. 再描画する前の `scrollTop` と `uri` を記録し、`uri` を `render` の `uri` にする
           3. `previous` を持つときは、`diffTexts` が無ければ作り、`modified` を `markdown`、`original` を `previous` に書き換える
           4. `configKey` が同じで `handle` があれば `handle.update(markdown)`（`includes` を持てば `{ includes }` も指定する）、違えば `handle?.destroy()` の後に描く先の要素へ `mount(element, { markdown, config, includes, aliases })`（`aliases` は持つときだけ指定する）。`diffTexts` があるときは `diffSource: createDiffSource(diffTexts)`・`docId: DIFF_DOC_ID`・`diffMode: "blocks"` も指定する
-          5. `savedLine` があれば `scrollToLine(savedLine)` で配置して `savedLine` を削除し（`pendingScrollTop` に覚えるため `revealLine` は送信しない）、無ければ記録した `scrollTop` に戻す
-          6. `savedLine` で配置したときは、次の `requestAnimationFrame` で `scrollTop` が配置した値から動いていなければ、もう一度 `scrollToLine` でもう一度配置する（差分のパネルは描いた後に色分けで再描画し、行より上の高さが変わる）
+          5. `saved` があり `saved.uri` が `render` の `uri` と同じなら `scrollToLine(saved.line)` で配置する（`pendingScrollTop` に覚えるため `revealLine` は送信しない）。`saved` は配置しなかったときも削除する。`saved` で配置しないときは、記録した `uri` が `render` の `uri` と違えば先頭（`scrollTop` が 0）へ、同じなら記録した `scrollTop` に戻す
+          6. `saved` で配置したときは、次の `requestAnimationFrame` で `scrollTop` が配置した値から動いていなければ、もう一度 `scrollToLine` でもう一度配置する（差分のパネルは描いた後に色分けで再描画し、行より上の高さが変わる）
         exceptions:
           - name: Error
             condition: 配布物か描く先の要素を受ける前に呼ばれた
@@ -150,7 +154,7 @@ classes:
           - name: test_render_when_saved_line
             case: 正常
             summary: 保存した行を持つ view は、最初の render の後だけその行へ戻し、自分が発生させたスクロールとして捨てる
-            condition: '`data-source-line` を持つ見出しを並べた長い文書を描く代役で、`savedLine` が 20 の view を作り `render`、続けて `takeScroll()`。その後 `scrollTop` を 100 にして同じ設定の `render`'
+            condition: '`data-source-line` を持つ見出しを並べた長い文書を描く代役で、`saved` が `{ line: 20, uri: "file:///a.md" }` の view を作り `uri` が `file:///a.md` の `render`、続けて `takeScroll()`。その後 `scrollTop` を 100 にして同じ設定の `render`'
             mock: mdmark を `markdown` の見出しを `data-source-line` つきで描く代役にする
             expected: 1 回目の後の `scrollTop` が `scrollToLine(20)` で配置する位置と同じで、`takeScroll()` が `undefined`。2 回目の後の `scrollTop` が 100
           - name: test_render_when_not_loaded
@@ -160,10 +164,23 @@ classes:
             mock: なし
             expected: '`Error`'
             exception: 配布物か描く先の要素を受ける前に呼ばれた
+          - name: test_render_when_saved_other_uri
+            case: 正常
+            summary: 保存した状態と違う Markdown を描くときは行へ戻さず、先頭から描く
+            condition: '`saved` が `{ line: 20, uri: "file:///a.md" }` の view を作り、`uri` が `file:///b.md` の `render`'
+            mock: mdmark を `markdown` の見出しを `data-source-line` つきで描く代役にする
+            expected: '`scrollTop` が 0'
+          - name: test_render_when_uri_changed
+            case: 正常
+            summary: 描く Markdown が替わったら先頭へ戻す
+            condition: '`uri` が `file:///a.md` の `render` の後、`scrollTop` を 200 にして `uri` が `file:///b.md` の同じ設定の `render`'
+            mock: mdmark を `markdown` の見出しを `data-source-line` つきで描く代役にする
+            expected: '`scrollTop` が 0'
         refs:
           - IF-472-21#constraints[設定が変わったときの描き方]
           - IF-472-21#constraints[背面のパネル]
           - IF-472-22#constraints[配色]
+          - IF-472-21#constraints[描く Markdown を替えたときの位置]
         callees:
           - 'MOD-472-57#functions[createDiffSource]'
       - name: scrollToLine
@@ -179,7 +196,7 @@ classes:
           type: void
           description: '-'
         process: |-
-          1. 元の行番号の位置から上端の帯の高さ（`topInset`）を参照した値を `scrollTop` にする
+          1. 元の行番号の位置から上端の帯の高さ（`topInset`）を参照した値を `scrollTop` にする。`collectAnchors`・`topInset` の `scale` には、描く先の要素の `offsetHeight` に `root.style.zoom`（無ければ 1）を掛けた高さと `getBoundingClientRect` の高さの比（どちらかが 0 なら 1）を指定する
           2. 狭い幅で右側の目次の帯が上端に留まると帯の下端が変わるため、動かした後の `topInset` で 1 をもう一度行う
           3. `scrollTop` が動かす前と違えば、`pendingScrollTop` に覚える
         callees:
@@ -188,6 +205,7 @@ classes:
           - 'MOD-472-56#functions[topInset]'
         refs:
           - IF-472-17#constraints[往復の止め方]
+          - IF-472-17#constraints[倍率と位置]
       - name: takeScroll
         title: スクロールを行にする
         kind: メソッド
@@ -218,7 +236,7 @@ classes:
           description: '`revealLine` で送信する行'
         process: |-
           1. `handle` が無ければ `undefined` を返却する
-          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を行にして返却する（行のマーカーを集める、位置を行にする）
+          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を行にして返却する（行のマーカーを集める、位置を行にする。`scale` は行まで動かすと同じ）
         unit_tests:
           - name: test_current_line
             case: 正常
@@ -239,7 +257,7 @@ classes:
           description: '`setState` で保存する位置'
         process: |-
           1. `handle` が無ければ `undefined` を返却する
-          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を、切り捨てない行にして返却する（行のマーカーを集める、位置を切り捨てない行にする）
+          2. 今の `scrollTop` に上端の帯の高さ（`topInset`）を追加した位置を、切り捨てない行にして返却する（行のマーカーを集める、位置を切り捨てない行にする。`scale` は行まで動かすと同じ）
         unit_tests:
           - name: test_current_position
             case: 正常
@@ -312,7 +330,57 @@ classes:
         refs:
           - IF-472-22#constraints[テストのときの差し替え]
           - LIB-472-5#
-    status: planned
+      - name: snapshot
+        title: 保存する状態を返却する
+        kind: メソッド
+        summary: '`currentPosition()` の位置と今の描画の `uri` を `PreviewState` にして返却する。描く前は `undefined`'
+        returns:
+          type: PreviewState | undefined
+          description: '`setState` で保存する状態'
+        unit_tests:
+          - name: test_snapshot
+            case: 正常
+            summary: 描く前は状態を返却せず、描いた後は位置と uri を返却する
+            condition: '`render` の前に `snapshot()`、`uri` が `file:///a.md` の `render` の後に `scrollToLine(20.5)` して `snapshot()`'
+            mock: mdmark を `data-source-line` つきの見出しを描く代役にする
+            expected: 1 回目は `undefined`、2 回目は `uri` が `file:///a.md` で `line` が 20.5 との差が 0.05 未満
+        refs:
+          - IF-472-21#constraints[描く Markdown を替えたときの位置]
+      - name: setZoom
+        title: 倍率を替える
+        kind: メソッド
+        summary: 描く先を包む要素の `style.zoom` を倍率にし、見えている先頭の行を保つ
+        args:
+          - name: level
+            type: number
+            required: true
+            description: 倍率
+        returns:
+          type: void
+          description: '-'
+        process: |-
+          1. `currentPosition()` を記録する
+          2. `root.style.zoom` を `level` にする
+          3. 記録した位置があれば `scrollToLine` でその位置へ戻す（`pendingScrollTop` に覚えるため `revealLine` は送信しない）
+        unit_tests:
+          - name: test_set_zoom
+            case: 正常
+            summary: 倍率を替えても先頭の行を保ち、自分が発生させたスクロールとして捨てる
+            condition: 見出しを `data-source-line` つきで並べた長い文書を描き、`scrollToLine(20)` と `takeScroll()` の後に `setZoom(2)`、続けて `takeScroll()`
+            mock: mdmark を `data-source-line` つきの見出しを描く代役にする
+            expected: '`root.style.zoom` が `2` で、`currentPosition()` が 20 との差が 0.05 未満、`takeScroll()` が `undefined`'
+          - name: test_set_zoom_before_render
+            case: 正常
+            summary: 描く前でも倍率を替える
+            condition: '`render` の前に `setZoom(1.5)`'
+            mock: なし
+            expected: 例外を投げず、`root.style.zoom` が `1.5`
+        callees:
+          - '#classes[DocumentView].methods[currentPosition]'
+          - '#classes[DocumentView].methods[scrollToLine]'
+        refs:
+          - IF-900-1#
+          - IF-472-17#constraints[倍率と位置]
     implementations:
       - target: '#functions[createDocumentView]'
         notes: クロージャに状態を持つオブジェクトを返却する（knowledge の規約『TypeScript のスタイル』の関数ベースで記載する決まりに合わせ、クラスにしない）
@@ -329,17 +397,16 @@ functions:
     kind: 関数
     container: vscode/src/webview/features/preview/panel/document-view.ts
     usecase: 共通
-    summary: 描く先を包む要素と保存した行を受け、`DocumentView` のメソッドを持つオブジェクトを返却する。`DocumentView` のプロパティはこの関数の中の変数に持つ
+    summary: 描く先を包む要素と保存した状態を受け、`DocumentView` のメソッドを持つオブジェクトを返却する。`DocumentView` のプロパティはこの関数の中の変数に持つ
     scope: public
     args:
       - name: options
-        type: '{ root: HTMLElement; savedLine?: number; mdmark?: Mdmark }'
+        type: '{ root: HTMLElement; saved?: PreviewState; mdmark?: Mdmark }'
         required: true
-        description: 描く先を包む要素・保存した行・（単体テストの）配布物
+        description: 描く先を包む要素・保存した状態・（単体テストの）配布物
     returns:
       type: DocumentView
       description: 描いた文書
-    status: planned
 lead: 'Webview の中の描いた文書の作成と更新を受け持ち、プレビューの中の描き方を変えるときに参照する。'
 tags:
   - name: topic:webview

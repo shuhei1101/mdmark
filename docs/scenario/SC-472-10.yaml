@@ -509,6 +509,64 @@ scenarios:
       - タグ一覧の代役が 1 回も呼ばれない
       - 前回のバージョンが `v0.6.0` のまま
     test: test_normal_when_develop
+  - name: 正常シナリオ（既にプレビューを開いている）
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: 見出しの異なる `a.md`・`b.md` と `notes.txt` を配置したフォルダ。左の列のエディタで `a.md` を開き、右の列に `a.md` のプレビューを開いた後、右の列で `notes.txt` を開いてプレビューのタブを背面に回し、左の列で `b.md` を開いた状態
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: b.md のエディタで Shift+Alt+D を押す
+        ED->>EX: mdmark.openPreviewToSide
+        EX->>EX: 開いているプレビューのパネルを見つける
+        EX->>PV: 新規のパネルを作らず、右の列の背面のパネルを表に出す
+        EX->>PV: b.md の全文と設定を送信する
+        PV-->>W: b.md を描いた文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - VS Code の中のプレビューのパネルが 1 つのまま
+      - 右の列のパネルに `b.md` の見出しが描かれ、タブのタイトルが `b.md` の名前になる
+      - コマンドを実行する前は右の列の表のタブが `notes.txt` で、実行した後はプレビューのパネルが右の列の表のタブになる
+    test: test_normal_when_already_open
+  - name: 正常シナリオ（既にプレビューを開いているときに同じ列に開く）
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: 正常シナリオ（既にプレビューを開いている）と同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: b.md のエディタで、コマンドパレットの mdmark: プレビューを開く
+        ED->>EX: mdmark.openPreview
+        EX->>EX: 開いているプレビューのパネルを見つける
+        EX->>PV: 新規のパネルを作らず、パネルを左の列へ移して表に出す
+        EX->>PV: b.md の全文と設定を送信する
+        PV-->>W: b.md を描いた文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - VS Code の中のプレビューのパネルが 1 つのまま
+      - プレビューのパネルが左の列の表のタブになり、右の列にはプレビューのパネルが残らない
+      - パネルに `b.md` の見出しが描かれ、タブのタイトルが `b.md` の名前になる
+    test: test_normal_when_already_open_same_column
 lead: 文書の作成者が、VS Code で開いている Markdown の横に、mdmark で描いたプレビューを開く。拡張機能は読み込む mdmark のバージョンを決め、jsDelivr の版付きの URL から配布物を読み込んで描く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -520,7 +578,7 @@ trigger: 文書の作成者が Markdown を開いているときに `Shift+Alt+D
 preconditions:
   - VS Code に mdmark の拡張機能を入れている
   - Markdown のファイルをエディタで開いている
-success_guarantee: Markdown の横の列（`mdmark.openPreview` のときは同じ列）にプレビューのパネルが開き、決めたバージョンの mdmark で文書が描かれる。設定に `aliases` があるときは、作ったエイリアスに下線とツールチップが付く。
+success_guarantee: Markdown の横の列（`mdmark.openPreview` のときは同じ列）にプレビューのパネルが開き（既にパネルがあるときは新規作成せずにそのパネルを表に出し）、決めたバージョンの mdmark で文書が描かれる。設定に `aliases` があるときは、作ったエイリアスに下線とツールチップが付く。
 minimal_guarantee: 配布物を読み込めないときは、パネルに描けない理由と「リロード」のボタンを出す。Markdown と設定ファイルは書き換えない。
 test_file: tests/e2e/単一ユースケース/VSCodeでプレビューを開く.spec.ts
 tags:

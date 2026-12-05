@@ -12,6 +12,9 @@ import {
   lastPanel,
   opened,
   openMarkdown,
+  type RecordedPanel,
+  recordedPanels,
+  renders,
   resetEnvironment,
   setSetting,
   sleep,
@@ -46,6 +49,25 @@ async function openLinkGuide() {
   const record = lastPanel();
   await waitForRendered(record);
   return { editor, record };
+}
+
+/** パネルが 1 つのままで、タイトルが `プレビュー other.md`、Webview の見出しが `other.md` の見出しになるまで待つ */
+async function waitForOtherShown(record: RecordedPanel): Promise<void> {
+  await waitFor(
+    () =>
+      renders(record).at(-1)?.uri ===
+      vscode.Uri.file(join(workspaceDir(), "other.md")).toString(),
+    { message: "other.md の render が送信されない" },
+  );
+  await waitFor(() => record.panel.title === "プレビュー other.md", {
+    message: `タイトルが プレビュー other.md にならない: ${record.panel.title}`,
+  });
+  await waitFor(
+    async () =>
+      (await inspect("h1")).some((item) => item.text.includes("別の文書")),
+    { message: "Webview の見出しが other.md の見出しにならない" },
+  );
+  assert.strictEqual(recordedPanels().length, 1);
 }
 
 suite("プレビューのリンクを開く", () => {
@@ -87,6 +109,7 @@ suite("プレビューのリンクを開く", () => {
       editor.viewColumn,
     );
     assert.deepStrictEqual(opened, []);
+    await waitForOtherShown(record);
   });
 
   // `#` で始まるリンクはプレビューの中で移り、拡張機能へは送信しない
@@ -258,7 +281,7 @@ suite("プレビューのリンクを開く", () => {
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
     await waitForRendered(record);
-    const sentBefore = record.sent.length;
+    const rendersBefore = renders(record).length;
     const linkOf = (id: string) =>
       `[data-node="${id}"] a.mdmark-diagram-node-link`;
     await waitFor(async () => (await inspect(linkOf("web"))).length === 1, {
@@ -277,11 +300,12 @@ suite("プレビューのリンクを開く", () => {
       0,
     );
     assert.deepStrictEqual(opened, []);
-    // 実行・検証: 外部の URL のノードを押すと、既定のブラウザで 1 回だけ開く
+    // 実行・検証: 外部の URL のノードを押すと、既定のブラウザで 1 回だけ開き、プレビューの文書は変わらない
     clickInPreview(record, linkOf("web"));
     await waitFor(() => opened.length === 1);
     await sleep(300);
     assert.deepStrictEqual(opened, ["https://aka.ms/mdmark"]);
+    assert.strictEqual(renders(record).length, rendersBefore);
     // 実行・検証: Markdown のノードを押すと、エディタで開く
     clickInPreview(record, linkOf("doc"));
     await waitFor(
@@ -290,11 +314,6 @@ suite("プレビューのリンクを開く", () => {
         join(workspaceDir(), "other.md"),
       { message: "other.md が開かない" },
     );
-    assert.strictEqual(
-      record.sent.filter((message) => message.type === "render").length,
-      record.sent
-        .slice(0, sentBefore)
-        .filter((message) => message.type === "render").length,
-    );
+    await waitForOtherShown(record);
   });
 });

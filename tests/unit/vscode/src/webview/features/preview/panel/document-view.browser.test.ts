@@ -28,7 +28,7 @@ const placed: HTMLElement[] = [];
 /** 描く先を包む要素と描く先の要素を配置し、描いた文書を作る。`mdmark` を指定すると配布物を受けた後の view にする */
 const createView = async (
   mdmark: unknown,
-  options: { savedLine?: number } = {},
+  options: { saved?: { line: number; uri: string } } = {},
 ) => {
   const { createDocumentView } = await loadDocumentView();
   const root = createRoot(placed);
@@ -185,9 +185,11 @@ test("test_render_when_diff", async () => {
 test("test_render_when_saved_line", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark, { savedLine: 20 });
+  const { view } = await createView(mdmark, {
+    saved: { line: 20, uri: "file:///a.md" },
+  });
   // 実行: 1 回目
-  view.render(renderMessage("# 1 回目"));
+  view.render(renderMessage("# 1 回目", { uri: "file:///a.md" }));
   const restored = scroller().scrollTop;
   const own = view.takeScroll();
   // scrollToLine(20) で配置する位置と比べる（同じ位置なら動かない）
@@ -195,12 +197,38 @@ test("test_render_when_saved_line", async () => {
   const placedAt = scroller().scrollTop;
   // 実行: 2 回目（設定は同じ）
   scroller().scrollTop = 100;
-  view.render(renderMessage("# 2 回目"));
+  view.render(renderMessage("# 2 回目", { uri: "file:///a.md" }));
   // 検証
   expect(restored).toBeGreaterThan(0);
   expect(restored).toBe(placedAt);
   expect(own).toBeUndefined();
   expect(scroller().scrollTop).toBe(100);
+});
+
+// 保存した状態と違う Markdown を描くときは行へ戻さず、先頭から描く（正常系）
+test("test_render_when_saved_other_uri", async () => {
+  // 準備
+  const { mdmark } = createMdmark();
+  const { view } = await createView(mdmark, {
+    saved: { line: 20, uri: "file:///a.md" },
+  });
+  // 実行
+  view.render(renderMessage("# 本文", { uri: "file:///b.md" }));
+  // 検証
+  expect(scroller().scrollTop).toBe(0);
+});
+
+// 描く Markdown が替わったら先頭へ戻す（正常系）
+test("test_render_when_uri_changed", async () => {
+  // 準備
+  const { mdmark } = createMdmark();
+  const { view } = await createView(mdmark);
+  view.render(renderMessage("# a", { uri: "file:///a.md" }));
+  scroller().scrollTop = 200;
+  // 実行
+  view.render(renderMessage("# b", { uri: "file:///b.md" }));
+  // 検証
+  expect(scroller().scrollTop).toBe(0);
 });
 
 // 配布物を受ける前は描かない（異常系）
@@ -278,6 +306,49 @@ test("test_current_position", async () => {
   expect(afterRender).toBeDefined();
   expect(Math.abs((afterRender ?? 0) - 20.5)).toBeLessThan(0.05);
   expect(line).toBe(20);
+});
+
+// 描く前は状態を返却せず、描いた後は位置と uri を返却する（正常系）
+test("test_snapshot", async () => {
+  // 準備
+  const { mdmark } = createMdmark();
+  const { view } = await createView(mdmark);
+  // 実行
+  const beforeRender = view.snapshot();
+  view.render(renderMessage("# 本文", { uri: "file:///a.md" }));
+  view.scrollToLine(20.5);
+  const afterRender = view.snapshot();
+  // 検証
+  expect(beforeRender).toBeUndefined();
+  expect(afterRender?.uri).toBe("file:///a.md");
+  expect(Math.abs((afterRender?.line ?? 0) - 20.5)).toBeLessThan(0.05);
+});
+
+// 倍率を替えても先頭の行を保ち、自分が発生させたスクロールとして捨てる（正常系）
+test("test_set_zoom", async () => {
+  // 準備
+  const { mdmark } = createMdmark();
+  const { view, root } = await createView(mdmark);
+  view.render(renderMessage("# 本文"));
+  view.scrollToLine(20);
+  view.takeScroll();
+  // 実行
+  view.setZoom(2);
+  const own = view.takeScroll();
+  // 検証
+  expect(root.style.zoom).toBe("2");
+  expect(Math.abs((view.currentPosition() ?? 0) - 20)).toBeLessThan(0.05);
+  expect(own).toBeUndefined();
+});
+
+// 描く前でも倍率を替える（正常系）
+test("test_set_zoom_before_render", async () => {
+  // 準備
+  const { view, root } = await createView(undefined);
+  // 実行
+  view.setZoom(1.5);
+  // 検証
+  expect(root.style.zoom).toBe("1.5");
 });
 
 // 属性・文字・画像の幅・位置を返却する（正常系）

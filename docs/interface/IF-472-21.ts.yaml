@@ -3,7 +3,7 @@ visibility: internal
 title: "プレビューを再描画する"
 entry:
   kind: trigger
-  value: Markdown の変更（`workspace.onDidChangeTextDocument`）・保存（`workspace.onDidSaveTextDocument`）・設定ファイルの作成・変更・削除（`workspace.createFileSystemWatcher`）・設定 `mdmark.*` の変更・Webview の `ready`
+  value: Markdown の変更（`workspace.onDidChangeTextDocument`）・保存（`workspace.onDidSaveTextDocument`）・アクティブなエディタの変更（`window.onDidChangeActiveTextEditor`）・設定ファイルの作成・変更・削除（`workspace.createFileSystemWatcher`）・設定 `mdmark.*` の変更・Webview の `ready`
 flows:
   - name: 正常系
     summary: 打つたびに待ち、最後の全文だけを送信する
@@ -450,12 +450,171 @@ flows:
       - Webview の `:::store` のノードの種類の行に `database` のアイコンと「保存先」があり、`-.->` の線が破線
       - '`map.kinds.store.shape` を知らない値 `hexagon` にして保存すると、`render` の `config.map` にその値のまま入り、`configError` が送信されず、ノードが角の丸い四角で描かれる'
     test: test_normal_when_map_configured
+  - name: 正常系（アクティブなエディタを切り替える）
+    summary: アクティブなエディタを別の Markdown に替えると、その文書のフォルダを `<base>` にした HTML をもう一度入れて、その文書と設定で描き、エディタの見えている行へ合わせる
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: '見出しで区切った 10 のセクションを持つ長い `a.md` と、`docs/` に配置した、見出しで区切った 10 のセクションと注意書きと相対パスの画像 `images/b.png` を持つ長い `b.md` と、`docs/images/b.png` のフォルダ。`docs/mdmark.config.yaml` に `features.callout: false` を記載する。左の列のエディタのタブで `a.md` と `b.md` を開き、`a.md` を表にして右の列にプレビューを開いた状態'
+        notes: '`b.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
+      - name: Mock
+        description: プレビューを開く.ts の正常系と同じ。拡張機能と Webview の間のメッセージを記録する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: 左の列で b.md のタブを選ぶ（onDidChangeActiveTextEditor）
+        EX->>EX: 描く Markdown を b.md に替え、docs/ の設定を重ねる
+        EX->>PV: フォルダが違うので docs/ を <base> にした HTML をもう一度入れる
+        PV->>EX: ready
+        EX->>PV: zoom（保持した倍率）
+        EX->>PV: render（b.md の uri・全文・features.callout: false の config）
+        PV->>PV: mount で描き、保存した a.md の行へは戻さない
+        PV->>EX: rendered
+        EX->>PV: scrollToLine（5 番目のセクションの見出しの行）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`render` の `uri` が `b.md` の URI、`markdown` が `b.md` の全文、`config.features.callout` が `false`'
+      - mdmark のパネルが 1 つのままで、タイトルが `プレビュー b.md`
+      - Webview の `b.md` の注意書きが注意書きの部品でなく引用で描かれる
+      - Webview の見えている先頭から 1 行分の高さの中に、`b.md` の 5 番目のセクションの見出しがある
+      - '`b.md` を選んだ後に Webview から `ready` が届き、その後に `zoom`、`render` の順で送信される'
+      - '`inspectPreview` で取った `b.md` の `img` の `naturalWidth` が 0 より大きい（`images/b.png` が `docs/` を基準に解決される）'
+    test: test_normal_when_editor_switched
+    refs:
+      - SC-472-77#scenarios[正常シナリオ（エディタを切り替える）]
+  - name: 正常系（Markdown でないエディタへ移る）
+    summary: Markdown でないエディタがアクティブになっても、最後に描いた Markdown を出し続ける
+    setup:
+      - name: プレビューを開いたワークスペース
+        description: '`a.md` を左の列のエディタで開き、右の列にプレビューを開いた状態。ワークスペースに `notes.txt` がある'
+      - name: Mock
+        description: 正常系（アクティブなエディタを切り替える）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: 左の列で notes.txt を開く（onDidChangeActiveTextEditor）
+        EX->>EX: Markdown でないので替えない
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`notes.txt` を開いた後に送信した `render` が 0 回'
+      - パネルのタイトルが `プレビュー a.md` のままで、Webview の見出しが `a.md` の見出しのまま
+    test: test_normal_when_non_markdown_editor
+    refs:
+      - SC-472-77#scenarios[正常シナリオ（Markdown でないエディタへ移る）]
+  - name: 正常系（差分ビューの変更後の側へ移る）
+    summary: 差分ビューの変更後の側がアクティブになると、差分でないパネルに色分けせずに描き、変更前の側では替えない
+    setup:
+      - name: 差分を持つワークスペース
+        description: Git のリポジトリで `guide.md` をコミットした後に段落を 1 つ追加し、`a.md` を左の列のエディタで開いて右の列にプレビューを開いた状態
+      - name: Mock
+        description: 正常系（アクティブなエディタを切り替える）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: ソース管理から guide.md の差分ビューを左の列に開く（変更後の側がアクティブ）
+        EX->>PV: render（guide.md の変更後の全文・previous なし）
+        PV->>EX: rendered
+        U->>EX: 差分ビューの変更前の側にフォーカスを移す
+        EX->>EX: 変更前の側なので替えない
+      ```
+
+      <!-- /map -->
+    expected:
+      - 変更後の側がアクティブになった後の `render` の `markdown` が変更後の全文で、`previous` を持たない
+      - パネルのタイトルが `プレビュー guide.md` で、Webview に `mdmark-diff-block` が無い
+      - 差分のパネルが作られず、mdmark のパネルが 1 つのまま
+      - 変更前の側へフォーカスを移した後に送信した `render` が 0 回
+    test: test_normal_when_diff_modified_side
+    refs:
+      - SC-472-48#scenarios[正常シナリオ（プレビューを開いたまま差分を開く）]
+  - name: 正常系（背面の間に切り替える）
+    summary: パネルが背面の間にアクティブなエディタを替えると、表に戻したときに替えた文書を描き、替えた先のエディタの行へ合わせる
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: 正常系（アクティブなエディタを切り替える）と同じ。プレビューを `a.md` の 3 番目のセクションまでスクロールしてから、右の列で `notes.txt` を開いてパネルを背面に回す
+      - name: Mock
+        description: 正常系（アクティブなエディタを切り替える）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: 左の列で b.md のタブを選ぶ
+        EX->>EX: 描く Markdown だけを b.md に替える
+        U->>EX: プレビューのタブを表に戻す
+        PV->>EX: ready
+        EX->>PV: render（b.md）
+        PV->>PV: 保存した a.md の行へは戻さない
+        PV->>EX: rendered
+        EX->>PV: scrollToLine（5 番目のセクションの見出しの行）
+      ```
+
+      <!-- /map -->
+    expected:
+      - 背面の間に送信した `render` が 0 回
+      - 表に戻した後の `render` が `b.md` の全文で、タイトルが `プレビュー b.md`
+      - Webview の見えている先頭から 1 行分の高さの中に `b.md` の 5 番目のセクションの見出しがあり、`a.md` の 3 番目のセクションの位置へ戻っていない
+    test: test_normal_when_switched_while_hidden
+  - name: 正常系（同じフォルダの Markdown へ切り替える）
+    summary: アクティブなエディタを同じフォルダの別の Markdown に替えると、HTML を入れずに `render` だけで描き、エディタの見えている行へ合わせる
+    setup:
+      - name: 同じフォルダの 2 つの Markdown のワークスペース
+        description: 見出しで区切った 10 のセクションを持つ長い `a.md` と `c.md` を同じフォルダに配置したワークスペース。左の列のエディタのタブで `a.md` と `c.md` を開き、`a.md` を表にして右の列にプレビューを開いた状態
+        notes: '`c.md` のエディタは 5 番目のセクションの見出しの行を見えている先頭にしておく'
+      - name: Mock
+        description: 正常系（アクティブなエディタを切り替える）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>EX: 左の列で c.md のタブを選ぶ（onDidChangeActiveTextEditor）
+        EX->>EX: 描く Markdown を c.md に替える。フォルダが同じなので HTML は入れない
+        EX->>PV: render（c.md の uri・全文）
+        PV->>PV: update で描く
+        PV->>EX: rendered
+        EX->>PV: scrollToLine（5 番目のセクションの見出しの行）
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`c.md` を選んだ後に Webview から `ready` が届かず、`zoom` が送信されない'
+      - '`render` の `uri` が `c.md` の URI、`markdown` が `c.md` の全文'
+      - mdmark のパネルが 1 つのままで、タイトルが `プレビュー c.md`
+      - Webview の見えている先頭から 1 行分の高さの中に、`c.md` の 5 番目のセクションの見出しがある
+    test: test_normal_when_editor_switched_in_same_folder
 lead: 開いているプレビューを、Markdown と設定ファイルの最後の内容で再描画する。
 idempotent: true
-side_effects: Webview へ `render`・`configError`・`configOk` を送信する。Markdown と設定ファイルは書き換えない
+side_effects: Webview へ `render`・`configError`・`configOk`・`scrollToLine` を送信する。差分でないパネルが描く Markdown をアクティブな Markdown のエディタの文書に替え、タブのタイトルを替える。Markdown と設定ファイルは書き換えない
 callers:
   - SC-472-77#
-exclusivity: パネルごとに待ちを 1 つだけ持ち、待つ間に変更が来たら待ちをもう一度始める。送信するのは常にその時点の全文
+  - SC-472-31#scenarios[正常シナリオ（Markdown へのリンク）]
+  - SC-472-48#scenarios[正常シナリオ（プレビューを開いたまま差分を開く）]
+exclusivity: パネルごとに待ちを 1 つだけ持ち、待つ間に変更が来たら待ちをもう一度始める。描く Markdown を替えたら、前の Markdown の待ちを捨てる。送信するのは常にその時点の全文
 exceptions:
   - name: なし（正常終了）
     condition: 最後の全文と設定で再描画する
@@ -520,6 +679,10 @@ constraints:
       まとめるのは `extensions` の並びかそのファイルが変わったときだけで、Markdown の書き換えではまとめない。
 
       まとめられない・登録できない拡張は飛ばして描く'
+  - item: アクティブなエディタへの追従
+    constraint: '`window.onDidChangeActiveTextEditor` で受けたエディタの文書の `languageId` が `markdown` のとき、差分でないパネルが描く Markdown をその文書に替え、タブのタイトルを `プレビュー {ファイル名}` にする。替えた文書のフォルダが前の文書のフォルダと違えば、プレビューを開く.ts の制約「パネル」のとおり `<base>` を替えた文書のフォルダにした HTML をもう一度入れ、`ready` を受けて `zoom`・`render` を送信する。同じフォルダなら HTML を入れず、その文書の全文とその文書のフォルダから重ねた設定で `render` だけを送信する（制約「送信する中身」。`config` か `aliases` が前と違えば Webview は `mount` で再描画する）。エディタが無いとき・文書が Markdown でないとき・文書が今描いている Markdown と同じときは何も送信せず、最後に描いた Markdown を出し続ける。アクティブなタブの入力が `TabInputTextDiff` で、文書の URI がその `original` のとき（差分ビューの変更前の側）は替えない。変更後の側は、差分でないパネルに `previous` を持たない `render` で色分けせずに描く。差分のパネルは追従しない。パネルが背面にある間は描く Markdown だけを替えて送信せず、`ready` を受けて替えた文書を送信する（制約「背面のパネル」）'
+  - item: 描く Markdown を替えたときの位置
+    constraint: Webview の状態（`setState`）に保存する元の行番号には、`render` の `uri` を添える。再作成した Webview は、最初の `render` の `uri` が保存した `uri` と違えば保存した行へ戻さない。Webview は `rendered` に描いた `render` の `uri` を添える。拡張機能は描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` を受けたら、替えた先のエディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する。`mdmark.preview.scrollPreviewWithEditor` が `false` のときは送信せず、文書の先頭から描く
 tags:
   - name: topic:プレビュー
     main: true

@@ -6,22 +6,34 @@ classes:
     title: プレビューの管理
     container: vscode/src/preview/manager.ts
     usecase: 共通
-    summary: Markdown の URI ごとに 1 つの `PreviewPanel` を持ち、コマンドの対象を決め、エディタ・設定・設定ファイルの変更をパネルへ振り分ける
+    summary: 差分でない `PreviewPanel` を 1 つと、変更前と変更後の組ごとに差分の `PreviewPanel` を持ち、コマンドの対象を決め、エディタ・設定・設定ファイルの変更をパネルへ振り分ける。差分でないパネルをアクティブなエディタに追従させ、倍率を全てのパネルへ適用する
     kind: クラス
     properties:
-      - name: panels
-        type: Map<string, PreviewPanel>
-        access: private
-        description: パネルのキー（パネルのキーを組む）→ パネル。通常のパネルは Markdown の URI、差分のパネルは変更前と変更後の組
       - name: deps
         type: ExtensionDeps
         access: private
         description: '`ExtensionContext`・配布物の配信元・タグ一覧の取得先・テストか・ログの出力先（`Logger`）。`activate` が `extensionMode` と環境変数から作る'
+      - name: preview
+        type: PreviewPanel | undefined
+        access: private
+        description: 差分でないパネル。開いている間は 1 つだけで、アクティブなエディタの Markdown を描く
+      - name: diffPanels
+        type: Map<string, PreviewPanel>
+        access: private
+        description: パネルのキー（パネルのキーを組む）→ 差分のパネル
+      - name: onPanelsChange
+        type: () => void
+        access: private
+        description: パネルを作ったときと閉じたときに呼ぶ関数。`activate` が、パネルが 1 つ以上あるかを `setContext` で `mdmark.previewOpen` に入れる関数を指定する
+      - name: zoom
+        type: number
+        access: private
+        description: 今の倍率。作ったときに `globalState.get(PREVIEW_ZOOM_KEY)` を保持した倍率を読み込むで正した値にする。`globalState` は保存先にだけ使用し、今の倍率はこの値で決める（`globalState.update` の後に、前に記載した値がメインのプロセスから遅れて届き、`globalState.get` が更新前の値を返却することがあるため）
     methods:
       - name: open
         title: プレビューを開く
         kind: メソッド
-        summary: '`mdmark.openPreviewToSide`・`mdmark.openPreview` の本体。同じ Markdown のパネルがあれば今の列のまま表に出し、無ければ作って読み込ませる'
+        summary: '`mdmark.openPreviewToSide`・`mdmark.openPreview` の本体。差分では同じ組の差分のパネルがあれば今の列のまま表に出す。差分でなければ、差分でないパネルがあればその Markdown に替えて開く列へ表に出す。どちらもパネルが無ければ作って読み込ませる'
         is_async: true
         args:
           - name: options
@@ -35,9 +47,9 @@ classes:
           1. アクティブなタブの `TabInputTextDiff` と指定された URI から差分ビューの対象を決める（差分ビューの対象を決める）
              - 対象がある場合、変更前・変更後の文書を `workspace.openTextDocument` で開く。どちらかの `languageId` が `markdown` でなければ何もしない
              - 対象が無い場合、対象の Markdown を決める（対象を決める）。無いか `languageId` が `markdown` でない場合、何もしない
-          2. パネルのキーを組み（パネルのキーを組む）、`panels` にあれば `reveal()` して終わる
-          3. `window.createWebviewPanel(VIEW_TYPE, "プレビュー {ファイル名}", column, { enableScripts: true, retainContextWhenHidden: false, localResourceRoots })` で開き、`PreviewPanel` を作って `panels` に入れ、読み込ませる（読み込む）。差分のパネルはタイトルを `差分プレビュー {ファイル名}` にし、`PreviewPanel` に変更前の文書も指定する。`localResourceRoots` は Markdown（差分では変更後の `fsPath`）を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と拡張機能の `media/`
-          4. パネルが閉じたら `panels` から削除する
+          2. 差分ビューの対象がある場合はパネルのキーを組み（パネルのキーを組む）、`diffPanels` にあれば `reveal()` して終わる。対象が無い場合は、`preview` があれば `preview.show({ document, column })` を呼んで終わる（表に出す）
+          3. `window.createWebviewPanel(VIEW_TYPE, "プレビュー {ファイル名}", column, { enableScripts: true, retainContextWhenHidden: false, localResourceRoots })` で開き、`PreviewPanel` を作って `preview`（差分のパネルは `diffPanels`）に入れ、読み込ませる（読み込む）。差分のパネルはタイトルを `差分プレビュー {ファイル名}` にし、`PreviewPanel` に変更前の文書も指定する。`localResourceRoots` は Markdown（差分では変更後の `fsPath`）を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と拡張機能の `media/`
+          4. パネルが閉じたら `preview` か `diffPanels` から削除する。作ったときと閉じたときに `onPanelsChange` を呼ぶ
         callees:
           - 'MOD-472-90#classes[PreviewPanel]'
           - 'MOD-472-93#functions[pickDiffTarget]'
@@ -48,7 +60,7 @@ classes:
       - name: refresh
         title: プレビューをリロードする
         kind: メソッド
-        summary: '`mdmark.refreshPreview` と Webview の `reload` の本体。フォーカスのあるパネル、無ければ対象の Markdown のパネル（パネルを参照する）を再読み込みする。パネルが無ければ何もしない'
+        summary: '`mdmark.refreshPreview` と Webview の `reload` の本体。フォーカスのあるパネル、無ければ差分でないパネルを再読み込みする。差分でないパネルを再読み込みするとき、指定された対象の Markdown が描いている Markdown と違えば、先にその Markdown に替える。パネルが無ければ何もしない'
         is_async: true
         args:
           - name: uri
@@ -135,7 +147,7 @@ classes:
       - name: findPanels
         title: パネルを参照する
         kind: メソッド
-        summary: '`panels` のうち、Markdown（差分のパネルは変更後）の URI が指定した URI と同じパネルを全て返却する。通常のパネルと差分のパネルの両方が該当する'
+        summary: '`preview` と `diffPanels` のうち、Markdown（差分のパネルは変更後）の URI が指定した URI と同じパネルを全て返却する。通常のパネルと差分のパネルの両方が該当する'
         args:
           - name: uri
             type: Uri
@@ -156,7 +168,60 @@ classes:
           description: 違反の並び
         refs:
           - IF-472-22#constraints[テストのときの差し替え]
-    status: planned
+      - name: handleActiveEditor
+        title: アクティブなエディタに追従する
+        kind: メソッド
+        summary: '`window.onDidChangeActiveTextEditor` を受け、差分でないパネルが描く Markdown をアクティブなエディタの Markdown に替える'
+        is_async: true
+        args:
+          - name: editor
+            type: TextEditor | undefined
+            required: true
+            description: アクティブになったエディタ
+        returns:
+          type: Promise<void>
+          description: 描く Markdown を替えたら解決する
+        process: |-
+          1. `editor` か `preview` が無ければ何もしない
+          2. アクティブなタブが `TabInputTextDiff` なら、その変更前の URI の文字列を得る
+          3. エディタに追従するかを決め（エディタに追従するかを決める）、追従するなら `preview.switchDocument(editor.document)` を呼ぶ
+        callees:
+          - MOD-900-2#functions[shouldFollowEditor]
+          - MOD-472-90#classes[PreviewPanel].methods[switchDocument]
+        refs:
+          - IF-472-21#constraints[アクティブなエディタへの追従]
+      - name: changeZoom
+        title: 倍率を変える
+        kind: メソッド
+        summary: '`mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset` の本体。移す先の倍率を今の倍率にして全てのパネルへ適用し、`globalState` に保持する'
+        is_async: true
+        args:
+          - name: action
+            type: ZoomAction
+            required: true
+            description: '`in`・`out`・`reset`'
+        returns:
+          type: Promise<void>
+          description: 倍率を保持したら解決する
+        process: |-
+          1. `preview` も `diffPanels` のパネルも無ければ何もしない
+          2. `zoom` から移す先の倍率を決める。`undefined` なら何もしない
+          3. `zoom` を移す先の倍率にして全てのパネルの `applyZoom(倍率)` を呼び、`globalState.update(PREVIEW_ZOOM_KEY, 倍率)` で保持する
+        callees:
+          - MOD-900-1#functions[nextZoom]
+          - MOD-472-90#classes[PreviewPanel].methods[applyZoom]
+        refs:
+          - IF-900-1#
+          - IF-900-1#constraints[倍率の保持]
+      - name: reloadZoom
+        title: 倍率をもう一度読み込む
+        kind: メソッド
+        summary: '`globalState.get(PREVIEW_ZOOM_KEY)` を保持した倍率を読み込むで正した値を `zoom` にする（テストのときの戻り値の `writePreviewZoom` が、`globalState` へ記載した後に呼ぶ）'
+        returns:
+          type: void
+          description: '-'
+        callees:
+          - MOD-900-1#functions[normalizeZoom]
 constants:
   - name: VIEW_TYPE
     title: パネルの種類
@@ -164,7 +229,7 @@ constants:
     summary: '`window.createWebviewPanel` に指定する viewType'
     value: '"mdmark.preview"'
     status: planned
-lead: 'Markdown ごとのパネルの管理と、エディタ・設定の変更の振り分けを受け持ち、プレビューのパネルの振る舞いを変えるときに参照する。'
+lead: '差分でないパネル 1 つと差分のパネルの管理と、エディタ・設定の変更の振り分けを受け持ち、プレビューのパネルの振る舞いを変えるときに参照する。'
 tags:
   - name: topic:プレビュー
     main: true

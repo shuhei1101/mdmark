@@ -75,16 +75,16 @@ function watchedFiles(options: {
   return watched;
 }
 
-/** 1 つの Markdown のパネル。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ */
+/** 1 つのパネル。差分でないパネルは描く Markdown を替えられる。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ */
 export class PreviewPanel {
   /** VS Code のパネル */
   private readonly webviewPanel: WebviewPanel;
-  /** 対象の Markdown（差分のパネルは変更後の文書） */
-  private readonly document: TextDocument;
+  /** 描いている Markdown（差分のパネルは変更後の文書）。差分でないパネルでは、描く Markdown を替えると替わる */
+  private document: TextDocument;
   /** 差分のパネルの変更前の文書。通常のパネルでは `undefined` */
   private readonly original: TextDocument | undefined;
-  /** 設定のスコープ・設定ファイルの基準のフォルダを決める URI。差分の変更後が `git:` などの URI でも、ファイルの場所で決める */
-  private readonly fileUri: Uri;
+  /** 設定のスコープ・設定ファイルの基準のフォルダを決める URI。差分の変更後が `git:` などの URI でも、ファイルの場所で決める。描く Markdown を替えると替わる */
+  private fileUri: Uri;
   /** 拡張機能の共通の依存 */
   private readonly deps: ExtensionDeps;
   /** 最後に読み込めた設定（`libraries` は Webview で読み込める URL に修正した値。読み込めたことが無ければ `{}`） */
@@ -130,6 +130,8 @@ export class PreviewPanel {
   private timer: NodeJS.Timeout | undefined;
   /** 今の HTML の Webview から `ready` を受けたか */
   private ready = false;
+  /** 今の倍率を返却する関数（`PreviewManager` が持つ倍率） */
+  private readonly zoom: () => number;
   /** 読み込むたびに増やす番号。リロードが重なったとき、後の呼び出しだけが HTML を入れる */
   private loadToken = 0;
   /** エディタを動かした直後の通知を捨てる判定 */
@@ -152,15 +154,19 @@ export class PreviewPanel {
   private assetsRoot: string | undefined;
   /** `localResourceRoots` に加えたフォルダ（もう一度入れるときに削除する） */
   private addedResourceRoots: string[] = [];
+  /** 描く Markdown を替えた後の最初の `rendered` で、エディタの見えている先頭の行へ合わせるか */
+  private syncEditorOnRendered = false;
 
   constructor(options: {
     webviewPanel: WebviewPanel;
     document: TextDocument;
     original?: TextDocument;
     deps: ExtensionDeps;
+    zoom: () => number;
     onWatchedChange?: () => void;
   }) {
     this.webviewPanel = options.webviewPanel;
+    this.zoom = options.zoom;
     this.onWatchedChange = options.onWatchedChange ?? (() => {});
     this.document = options.document;
     this.original = options.original;
@@ -200,6 +206,55 @@ export class PreviewPanel {
   /** 今の列のまま表に出す */
   reveal(): void {
     this.webviewPanel.reveal();
+  }
+
+  /** 指定した Markdown が描いている Markdown と違えば替え、指定した列で表に出す */
+  async show(options: {
+    document: TextDocument;
+    column: ViewColumn;
+  }): Promise<void> {
+    this.webviewPanel.reveal(options.column);
+    await this.switchDocument(options.document);
+  }
+
+  /** 差分でないパネルが描く Markdown を替える。同じ Markdown なら何もしない */
+  async switchDocument(document: TextDocument): Promise<void> {
+    if (document.uri.toString() === this.document.uri.toString()) {
+      return;
+    }
+    const previousDir = dirname(this.fileUri.fsPath);
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.document = document;
+    // 差分ビューの変更後の側が `git:` などの URI でも、ファイルの場所で設定を決める
+    this.fileUri =
+      document.uri.scheme === "untitled"
+        ? document.uri
+        : Uri.file(document.uri.fsPath);
+    this.webviewPanel.title = `プレビュー ${uriBaseName(document)}`;
+    this.syncEditorOnRendered = true;
+    if (dirname(this.fileUri.fsPath) !== previousDir) {
+      this.webviewPanel.webview.options = {
+        ...this.webviewPanel.webview.options,
+        localResourceRoots: [
+          Uri.file(baseDirOf(this.fileUri)),
+          Uri.joinPath(this.deps.context.extensionUri, "media"),
+        ],
+      };
+      this.addedResourceRoots = [];
+      await this.load();
+      return;
+    }
+    if (await this.reloadConfig()) {
+      this.renderNow();
+    }
+  }
+
+  /** `ready` を受けていれば倍率を送信する。受けていなければ `ready` を受けたときに保持した倍率を送信する */
+  applyZoom(level: number): void {
+    if (this.ready) {
+      void this.post({ type: "zoom", level });
+    }
   }
 
   /** 読み込むバージョンと設定をもう一度決め、Webview に HTML を入れる（開くときとリロードのとき） */
@@ -570,6 +625,7 @@ export class PreviewPanel {
     this.includePaths = paths;
     void this.post({
       type: "render",
+      uri: this.document.uri.toString(),
       markdown,
       includes,
       ...(this.aliases === undefined ? {} : { aliases: this.aliases }),
@@ -630,16 +686,35 @@ export class PreviewPanel {
       case "loadFailed":
         this.reportLoadFailed(message.reason);
         return;
+      case "rendered":
+        this.onRendered(message.uri);
+        return;
     }
   }
 
-  /** `ready` を受けて描き、読み込めない設定ファイルがあれば帯を出し直す */
+  /** `ready` を受けて保持した倍率を送信してから描き、読み込めない設定ファイルがあれば帯を出し直す */
   private onReady(): void {
     this.ready = true;
+    void this.post({ type: "zoom", level: this.zoom() });
     this.renderNow();
     if (this.configProblem !== undefined) {
       void this.post(this.configErrorMessage(this.configProblem));
     }
+  }
+
+  /** 描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` で、設定がオンでエディタが見えていれば、エディタの見えている先頭の行を `scrollToLine` で送信する */
+  private onRendered(uri: string): void {
+    if (!this.syncEditorOnRendered || uri !== this.document.uri.toString()) {
+      return;
+    }
+    this.syncEditorOnRendered = false;
+    const configuration = workspace.getConfiguration("mdmark", this.fileUri);
+    const settings = readSettings((key) => configuration.get(key));
+    const line = this.findEditor()?.visibleRanges[0]?.start.line;
+    if (!settings.scrollPreviewWithEditor || line === undefined) {
+      return;
+    }
+    void this.post({ type: "scrollToLine", line });
   }
 
   /** 読み込めない設定ファイル、無ければ近い設定ファイルを開く */
@@ -753,10 +828,15 @@ export class PreviewPanel {
     editor.revealRange(new Range(line, 0, line, 0), TextEditorRevealType.AtTop);
   }
 
-  /** この Markdown を見せているエディタ */
+  /** この Markdown を見せているエディタ。複数の列に見えていればアクティブなエディタを優先する */
   private findEditor() {
+    const uri = this.uri.toString();
+    const active = window.activeTextEditor;
+    if (active?.document.uri.toString() === uri) {
+      return active;
+    }
     return window.visibleTextEditors.find(
-      (editor) => editor.document.uri.toString() === this.uri.toString(),
+      (editor) => editor.document.uri.toString() === uri,
     );
   }
 
@@ -844,3 +924,7 @@ export class PreviewPanel {
     return this.webviewPanel.webview.postMessage(message);
   }
 }
+
+/** タブのタイトルに出す Markdown のファイル名 */
+export const uriBaseName = (document: TextDocument): string =>
+  document.uri.path.split("/").at(-1) ?? document.uri.path;

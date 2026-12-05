@@ -20,10 +20,10 @@ components:
         type: VsCodeApi
         required: true
         description: VS Code の Webview の API
-      - name: savedLine
-        type: number | undefined
+      - name: savedState
+        type: PreviewState | undefined
         required: false
-        description: 保存した行
+        description: 保存した状態
     unit_tests:
       - name: test_app_when_render_error
         case: 異常
@@ -33,7 +33,6 @@ components:
         expected: タイトル「プレビューを表示できません」と描画の失敗の文言があり、`reload` が 1 回送られる
     refs:
       - CMP-472-29#
-    status: planned
 lead: 'Webview のアプリのコンポーネントを受け持ち、プレビューのパネルの組み立てを変えるときに参照する。'
 tags:
   - name: tool:react

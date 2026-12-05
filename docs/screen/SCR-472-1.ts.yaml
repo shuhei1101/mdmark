@@ -21,16 +21,19 @@ elements:
     id: command-titles
     kind: label
     position: コマンドパレット
-    description: '`contributes.commands` の `category` を `mdmark`、`title` を次にする。`mdmark.openPreviewToSide`: プレビューを横に開く（既定のショートカット `Shift+Alt+D`、Mac は `Shift+Option+D`）・`mdmark.openPreview`: プレビューを開く・`mdmark.refreshPreview`: プレビューをリロード・`mdmark.openConfig`: 設定ファイルを開く・`mdmark.openSettings`: 設定を開く・`mdmark.exportHtml`: HTML に書き出す・`mdmark.openInBrowser`: ブラウザで開く・`mdmark.printToPdf`: PDF に印刷'
+    description: '`contributes.commands` の `category` を `mdmark`、`title` を次にする。`mdmark.openPreviewToSide`: プレビューを横に開く（既定のショートカット `Shift+Alt+D`、Mac は `Shift+Option+D`）・`mdmark.openPreview`: プレビューを開く・`mdmark.refreshPreview`: プレビューをリロード・`mdmark.openConfig`: 設定ファイルを開く・`mdmark.openSettings`: 設定を開く・`mdmark.exportHtml`: HTML に書き出す・`mdmark.openInBrowser`: ブラウザで開く・`mdmark.printToPdf`: PDF に印刷・`mdmark.preview.zoomIn`: プレビューを拡大・`mdmark.preview.zoomOut`: プレビューを縮小・`mdmark.preview.zoomReset`: プレビューの倍率を戻す（ショートカットはインターフェース定義『プレビューを拡大・縮小する』の制約「ショートカット」）'
     label: 'mdmark: {title}'
-    visible_when: '`mdmark.refreshPreview` は mdmark のプレビューが開いているとき。他は `editorLangId == markdown` か mdmark のプレビューにフォーカスがあるとき（`mdmark.openConfig`・`mdmark.openSettings` は常時）'
+    visible_when: '`mdmark.refreshPreview` は mdmark のプレビューが開いているとき。`mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset` は mdmark のパネル（差分のパネルを含む）が開いているとき（`mdmark.previewOpen`）。他は `editorLangId == markdown` か mdmark のプレビューにフォーカスがあるとき（`mdmark.openConfig`・`mdmark.openSettings` は常時）'
     refs:
       - to: IF-472-22
         item: exceptions[なし（Markdown でない）]
         type: references
         when: インターフェース定義『プレビューを開く』の入出力を変えるときに、この要素の引数と挙動を突き合わせる。
+      - to: IF-900-1
+        item: constraints[コマンドの表示]
+        type: references
+        when: インターフェース定義『プレビューを拡大・縮小する』のコマンドと表示を変えるときに、この要素の表示名と表示する条件を突き合わせる。
     reason: 「プレビューをリロード」は確認ログの決定。「プレビューを開く」「HTML に書き出す」「ブラウザで開く」「PDF に印刷」は単一ユースケースのシナリオの表記
-    status: planned
   - name: 雛形を作るかの確認
     id: confirm-create-config
     kind: dialog
