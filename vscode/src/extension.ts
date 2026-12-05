@@ -32,7 +32,7 @@ export type TestApi = {
   auditPreview: () => Promise<AxeViolation[]>;
   /** `globalState` の `mdmark.previewZoom` に記載した値をそのまま返却する（空なら `undefined`） */
   readPreviewZoom: () => unknown;
-  /** `globalState` の `mdmark.previewZoom` に値をそのまま記載し（`undefined` は削除する）、`PreviewManager` の今の倍率に読み込み直す。開いているパネルへ `zoom` を送信しない */
+  /** `globalState` の `mdmark.previewZoom` に値をそのまま記載し（`undefined` は削除する）、`PreviewManager` の今の倍率にもう一度読み込む。開いているパネルへ `zoom` を送信しない */
   writePreviewZoom: (value: unknown) => Promise<void>;
   /** コンテキストキー `mdmark.previewOpen` に最後に入れた値（まだ入れていなければ `false`） */
   isPreviewOpen: () => boolean;

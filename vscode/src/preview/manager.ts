@@ -59,7 +59,7 @@ export class PreviewManager {
   private lastActive: PreviewPanel | undefined;
   /** 見張るファイル → その `FileSystemWatcher`（各パネルの `watched` の和） */
   private readonly watchers = new Map<string, FileSystemWatcher>();
-  /** 今の倍率。`globalState` は保存先にだけ使う（`globalState.update` の後に、前に記載した値がメインのプロセスから遅れて届き、`globalState.get` が古い値を返却することがあるため） */
+  /** 今の倍率。`globalState` は保存先にだけ使う（`globalState.update` の後に、前に記載した値がメインのプロセスから遅れて届き、`globalState.get` が更新前の値を返却することがあるため） */
   private zoom: number;
 
   constructor(options: { deps: ExtensionDeps; onPanelsChange?: () => void }) {
