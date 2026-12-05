@@ -147,6 +147,22 @@ test("test_collect_anchors_when_closed_section_in_diff_block", async () => {
   ]);
 });
 
+// 倍率を変えた文書では、倍率を掛けた位置にする（正常系）
+test("test_collect_anchors_when_zoomed", async () => {
+  // 準備
+  const { collectAnchors } = await loadScroll();
+  const scroller = place(document.createElement("div"));
+  scroller.style.cssText = "height: 300px; overflow-y: auto;";
+  const root = place(document.createElement("div"), scroller);
+  root.style.zoom = "2";
+  place(block(0, 100), root);
+  place(block(5, 100), root);
+  // 実行
+  const anchors = collectAnchors({ root, scroller });
+  // 検証
+  expect(anchors.map((anchor: Anchor) => anchor.top)).toEqual([0, 200]);
+});
+
 // マーカーの間を行の割合で内分する（正常系）
 test("test_top_for_line", async () => {
   // 準備

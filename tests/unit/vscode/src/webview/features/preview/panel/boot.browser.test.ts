@@ -56,13 +56,17 @@ test("test_read_boot", async () => {
   expect(second.test).toBe(false);
 });
 
-// line が数のときだけ返却する（正常系）
-test("test_saved_line_from", async () => {
+// line が数で uri が文字列のときだけ返却する（正常系）
+test("test_saved_state_from", async () => {
   // 準備
-  const { savedLineFrom } = await loadBoot();
+  const { savedStateFrom } = await loadBoot();
   // 実行・検証
-  expect(savedLineFrom({ line: 20.5 })).toBe(20.5);
-  expect(savedLineFrom({ line: "20" })).toBeUndefined();
-  expect(savedLineFrom(undefined)).toBeUndefined();
-  expect(savedLineFrom(null)).toBeUndefined();
+  expect(savedStateFrom({ line: 20.5, uri: "file:///a.md" })).toEqual({
+    line: 20.5,
+    uri: "file:///a.md",
+  });
+  expect(savedStateFrom({ line: 20.5 })).toBeUndefined();
+  expect(savedStateFrom({ line: "20", uri: "file:///a.md" })).toBeUndefined();
+  expect(savedStateFrom(undefined)).toBeUndefined();
+  expect(savedStateFrom(null)).toBeUndefined();
 });

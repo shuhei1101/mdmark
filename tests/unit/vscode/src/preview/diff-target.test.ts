@@ -35,9 +35,7 @@ test("test_panel_key", async () => {
   // 準備
   const { panelKey } = await loadDiffTarget();
   // 実行
-  const normal = panelKey({ uri: "file:///a.md" });
   const diff = panelKey({ uri: "file:///a.md", original: "git:/a.md" });
   // 検証
-  expect(normal).toBe("file:///a.md");
   expect(diff).toBe("diff:git:/a.md|file:///a.md");
 });

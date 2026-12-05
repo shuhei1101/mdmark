@@ -382,25 +382,50 @@ test("test_panel_screen_when_state_saved", async () => {
     <PanelScreen
       boot={boot}
       api={api}
-      savedLine={20.5}
+      savedState={{ line: 20.5, uri: "file:///a.md" }}
       load={async () => mdmark as never}
     />,
     { container: boot.root },
   );
   await waitReady(api.posted);
   // 実行
-  act(() => sendHostMessage(renderMessage("# 本文")));
+  act(() => sendHostMessage(renderMessage("# 本文", { uri: "file:///a.md" })));
   await vi.waitFor(() => {
     expect(postedOf(api.posted, "rendered")).toHaveLength(1);
   });
   await nextFrames();
   // 検証
-  const firstLine = api.states[0]?.line;
-  expect(firstLine).toBeTypeOf("number");
-  expect(Math.abs((firstLine ?? 0) - 20.5)).toBeLessThan(0.05);
-  expect(api.states).not.toContainEqual({ line: 0 });
-  expect(api.states).not.toContainEqual({ line: 20 });
+  const first = api.states[0];
+  expect(first?.line).toBeTypeOf("number");
+  expect(Math.abs((first?.line ?? 0) - 20.5)).toBeLessThan(0.05);
+  expect(first?.uri).toBe("file:///a.md");
+  const lines = api.states.map((state) => state.line);
+  expect(lines).not.toContain(0);
+  expect(lines).not.toContain(20);
   expect(postedOf(api.posted, "revealLine")).toEqual([]);
+});
+
+// zoom で描いた文書の倍率を替える（正常系）
+test("test_panel_screen_when_zoom", async () => {
+  // 準備
+  const { PanelScreen } = await loadScreen();
+  const api = createFakeVsCodeApi();
+  const { mdmark } = createMdmark();
+  const boot = createBoot();
+  render(
+    <PanelScreen boot={boot} api={api} load={async () => mdmark as never} />,
+    { container: boot.root },
+  );
+  await waitReady(api.posted);
+  act(() => sendHostMessage(renderMessage("# 本文")));
+  await vi.waitFor(() => {
+    expect(postedOf(api.posted, "rendered")).toHaveLength(1);
+  });
+  // 実行
+  act(() => sendHostMessage({ type: "zoom", level: 1.5 }));
+  // 検証
+  expect(boot.root.style.zoom).toBe("1.5");
+  expect(postedOf(api.posted, "rendered")).toHaveLength(1);
 });
 
 // 描いた後に相対パスを問い合わせ、返った URL に替える（正常系）
