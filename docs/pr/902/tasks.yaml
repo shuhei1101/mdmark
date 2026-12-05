@@ -70,11 +70,15 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-05T08:12:11.901303+00:00'
   - process: 部品設計
-    status: todo
+    status: done
     note: CMP-472-61 の隠した列の数のバッジと aria-label の記載
+    updated_by: planner
+    updated_at: '2026-12-05T08:33:26.600802+00:00'
   - process: 画面設計
-    status: todo
+    status: done
     note: SCR-472-4 の表のメニューのボタンの accessible_name
+    updated_by: planner
+    updated_at: '2026-12-05T08:33:26.600802+00:00'
   - process: モジュール構成設計
     status: todo
     note: MOD-472-315・MOD-472-228・MOD-472-240 の読み上げ名とバッジの記載と期待値
