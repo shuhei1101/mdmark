@@ -12,7 +12,7 @@ components:
     description: |-
       描く順は 状態の表示（`status` があるとき）→ 帯（`configError` があるとき）→ 描く先の要素（`status` があるときは `hidden`）。描く先の要素は子を持たない `div` で、中身は `DocumentView` が mdmark で描く。配布物を読み込んだ後、`boot.extensions` を登録してから（拡張を登録する）`ready` を送信する。メッセージは `type` ごとに次のとおり処理する（`settled`・`assetsId` は ref に持つ）
 
-      - `render`: `previous` を持ち `view.supportsDiff()` が false なら、描かずに `status` を `diffUnsupported` にして `loadFailed`（`diffUnsupported`）を送信する。それ以外は `view.render` の後に `status` を削除して `rendered` を送信し、`view.snapshot()` が値を返却したら `setState` で保存する。`collectAssetPaths` が 1 つ以上返せば `assetsId` を増やして `resolveAssets` を送信する
+      - `render`: `previous` を持ち `view.supportsDiff()` が false なら、描かずに `status` を `diffUnsupported` にして `loadFailed`（`diffUnsupported`）を送信する。それ以外は `view.render` の後に `status` を削除して `render` の `uri` を持つ `rendered` を送信し、`view.snapshot()` が値を返却したら `setState` で保存する。`collectAssetPaths` が 1 つ以上返せば `assetsId` を増やして `resolveAssets` を送信する
       - `assetsResolved`: `id` が `assetsId` と同じときだけ `applyAssetUrls` を呼ぶ
       - `scrollToLine`: `view.scrollToLine`
       - `zoom`: `view.setZoom`
@@ -62,9 +62,9 @@ components:
       - name: test_panel_screen_when_rendered
         case: 正常
         summary: 配布物を読み込み終えたら ready を送信し、render で描いて rendered を送信する
-        condition: 代役の `load` を指定して描き、`ready` を待って `render` を送信する
+        condition: 代役の `load` を指定して描き、`ready` を待って `uri` が `file:///b.md` の `render` を送信する
         mock: '`api` を送信したメッセージと状態を記録する代役にする。`load` を mdmark の代役を返却する関数にする'
-        expected: '`ready`・`rendered` の順に送信され、描く先の要素に代役が描いた本文がある。状態の表示が無い'
+        expected: '`ready`・`rendered` の順に送信され、`rendered` が `uri` に `file:///b.md` を持ち、描く先の要素に代役が描いた本文がある。状態の表示が無い'
       - name: test_panel_screen_when_slow
         case: 正常
         summary: 1 秒経っても描けていなければ読み込み中を出し、render で削除する

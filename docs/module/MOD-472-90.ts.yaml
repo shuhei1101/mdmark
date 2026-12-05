@@ -88,7 +88,7 @@ classes:
       - name: syncEditorOnRendered
         type: boolean
         access: private
-        description: 描く Markdown を替えた後の最初の `rendered` で、エディタの見えている先頭の行へ合わせるか
+        description: 描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` で、エディタの見えている先頭の行へ合わせるか
     methods:
       - name: load
         title: 読み込む
@@ -197,7 +197,7 @@ classes:
                        - `axed` の場合、`pendingAudits` の同じ `id` に指定して削除する
              - `loadFailed` の場合、描けない理由は Webview が出す
                - `[warn]` 配布物を読み込めない（`reason`・バージョン・`index.js` の URL）。`reason` が `diffUnsupported` のときは `[warn]` 差分の色分けに対応しないバージョン（バージョン）
-             - `rendered` の場合、`syncEditorOnRendered` が `true` なら `false` に戻し、`mdmark.preview.scrollPreviewWithEditor` が `true` でその Markdown のエディタが見えていれば、`visibleRanges[0].start.line` を `scrollToLine` で送信する。それ以外は何もしない（結合テストが受けたことを `onDidReceiveMessage` で確認する）
+             - `rendered` の場合、`syncEditorOnRendered` が `true` で `uri` が描く Markdown の URI と同じなら `false` に戻し、`mdmark.preview.scrollPreviewWithEditor` が `true` でその Markdown のエディタが見えていれば、`visibleRanges[0].start.line` を `scrollToLine` で送信する。それ以外は何もしない（結合テストが受けたことを `onDidReceiveMessage` で確認する）
         callees:
           - 'MOD-472-91#classes[EditorScrollGuard]'
           - 'MOD-472-88#functions[resolveLink]'

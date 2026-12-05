@@ -682,7 +682,7 @@ constraints:
   - item: アクティブなエディタへの追従
     constraint: '`window.onDidChangeActiveTextEditor` で受けたエディタの文書の `languageId` が `markdown` のとき、差分でないパネルが描く Markdown をその文書に替え、タブのタイトルを `プレビュー {ファイル名}` にする。替えた文書のフォルダが前の文書のフォルダと違えば、プレビューを開く.ts の制約「パネル」のとおり `<base>` を替えた文書のフォルダにした HTML をもう一度入れ、`ready` を受けて `zoom`・`render` を送信する。同じフォルダなら HTML を入れず、その文書の全文とその文書のフォルダから重ねた設定で `render` だけを送信する（制約「送信する中身」。`config` か `aliases` が前と違えば Webview は `mount` で再描画する）。エディタが無いとき・文書が Markdown でないとき・文書が今描いている Markdown と同じときは何も送信せず、最後に描いた Markdown を出し続ける。アクティブなタブの入力が `TabInputTextDiff` で、文書の URI がその `original` のとき（差分ビューの変更前の側）は替えない。変更後の側は、差分でないパネルに `previous` を持たない `render` で色分けせずに描く。差分のパネルは追従しない。パネルが背面にある間は描く Markdown だけを替えて送信せず、`ready` を受けて替えた文書を送信する（制約「背面のパネル」）'
   - item: 描く Markdown を替えたときの位置
-    constraint: Webview の状態（`setState`）に保存する元の行番号には、`render` の `uri` を添える。再作成した Webview は、最初の `render` の `uri` が保存した `uri` と違えば保存した行へ戻さない。拡張機能は描く Markdown を替えた後の最初の `rendered` を受けたら、替えた先のエディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する。`mdmark.preview.scrollPreviewWithEditor` が `false` のときは送信せず、文書の先頭から描く
+    constraint: Webview の状態（`setState`）に保存する元の行番号には、`render` の `uri` を添える。再作成した Webview は、最初の `render` の `uri` が保存した `uri` と違えば保存した行へ戻さない。Webview は `rendered` に描いた `render` の `uri` を添える。拡張機能は描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` を受けたら、替えた先のエディタの `visibleRanges[0].start.line` を `scrollToLine` で送信する。`mdmark.preview.scrollPreviewWithEditor` が `false` のときは送信せず、文書の先頭から描く
 tags:
   - name: topic:プレビュー
     main: true
