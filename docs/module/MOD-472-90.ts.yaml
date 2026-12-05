@@ -89,6 +89,10 @@ classes:
         type: boolean
         access: private
         description: 描く Markdown を替えた後、替えた先の `uri` を持つ最初の `rendered` で、エディタの見えている先頭の行へ合わせるか
+      - name: zoom
+        type: () => number
+        access: private
+        description: 今の倍率を返却する関数。作るときに `PreviewManager` が自分の `zoom` を返却する関数を指定する
     methods:
       - name: load
         title: 読み込む
@@ -184,7 +188,7 @@ classes:
           description: '-'
         process: |-
           1. `type` で分ける
-             - `ready` の場合、`ready` を `true` にし、`globalState.get(PREVIEW_ZOOM_KEY)` を保持した倍率を読み込むで正した倍率を `{ type: "zoom", level }` で送信してから、今すぐ送信する（設定ファイルを読み込めないときは `configError` も送信する）
+             - `ready` の場合、`ready` を `true` にし、`zoom()` の倍率を `{ type: "zoom", level }` で送信してから、今すぐ送信する（設定ファイルを読み込めないときは `configError` も送信する）
              - `revealLine` の場合、`mdmark.preview.scrollEditorWithPreview` が `true` でその Markdown のエディタが見えていれば（複数の列に見えていればアクティブなエディタを優先する）、動かすかを判定し（動かすかを決める）、動かすときだけ `revealRange(行, AtTop)` を呼ぶ
              - `openLink` の場合、開き先を見分け（リンクの開き先を見分ける）、`external` は `env.openExternal`、`markdown` は元のエディタと同じ列に `window.showTextDocument`、`file` は `vscode.open` で開く。ファイルが無いときは何もしない
                - `[warn]` リンク先が無い（`href`・解決したパス）。`none` のときは `[warn]` 開けないリンク（`href`）

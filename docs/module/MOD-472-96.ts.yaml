@@ -19,7 +19,7 @@ data_models:
         description: '`globalState` の `mdmark.previewZoom` に記載した値をそのまま返却する（空なら `undefined`）'
       - name: writePreviewZoom
         type: '(value: unknown) => Promise<void>'
-        description: '`globalState` の `mdmark.previewZoom` に値をそのまま記載する（`undefined` は削除する）。開いているパネルへ `zoom` を送信しない'
+        description: '`globalState` の `mdmark.previewZoom` に値をそのまま記載し（`undefined` は削除する）、`PreviewManager` の今の倍率にもう一度読み込む。開いているパネルへ `zoom` を送信しない'
       - name: isPreviewOpen
         type: () => boolean
         description: コンテキストキー `mdmark.previewOpen` に最後に入れた値（まだ入れていなければ `false`）
@@ -54,11 +54,12 @@ functions:
          - `mdmark.openSettings` は `commands.executeCommand("workbench.action.openSettings", "@ext:" + context.extension.id)`（`context.extension.id` は `package.json` の `publisher`.`name`）
          - `mdmark.exportHtml`・`mdmark.openInBrowser`・`mdmark.printToPdf` は `exportMarkdown`（`export`・`browser`・`print`）
       4. `workspace.onDidChangeTextDocument`・`onDidSaveTextDocument`・`onDidChangeConfiguration`・`window.onDidChangeTextEditorVisibleRanges`・`window.onDidChangeActiveTextEditor` を `PreviewManager` へ、ワークスペースの `**/mdmark.config.yaml` の `createFileSystemWatcher` の作成・変更・削除を `PreviewManager.handleConfigChange` へつなぐ（パネルごとの見張るファイルは `PreviewManager` が張る）
-      5. テストのときだけ `{ inspectPreview, auditPreview, readPreviewZoom, writePreviewZoom, isPreviewOpen }` を返却する。`readPreviewZoom` は `context.globalState` の `mdmark.previewZoom` をそのまま返却し、`writePreviewZoom` はそこへそのまま記載し、`isPreviewOpen` は手順 2 で持った値を返却する
+      5. テストのときだけ `{ inspectPreview, auditPreview, readPreviewZoom, writePreviewZoom, isPreviewOpen }` を返却する。`readPreviewZoom` は `context.globalState` の `mdmark.previewZoom` をそのまま返却し、`writePreviewZoom` はそこへそのまま記載してから `PreviewManager.reloadZoom` を呼び、`isPreviewOpen` は手順 2 で持った値を返却する
     callees:
       - MOD-472-89#classes[PreviewManager]
       - MOD-472-105#functions[openConfigFile]
       - MOD-472-99#functions[exportMarkdown]
+      - MOD-472-89#classes[PreviewManager].methods[reloadZoom]
     refs:
       - IF-472-22#constraints[テストのときの差し替え]
       - IF-472-21#

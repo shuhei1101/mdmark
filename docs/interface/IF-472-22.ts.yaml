@@ -901,7 +901,7 @@ constraints:
 
       同じく `axe` を送信して `axed` の `violations` を返却する `auditPreview()` も返却する。
 
-      同じく `globalState` の `mdmark.previewZoom` の値をそのまま返却する `readPreviewZoom()`・そこへそのまま記載する `writePreviewZoom(value)` と、コンテキストキー `mdmark.previewOpen` に最後に入れた値を返却する `isPreviewOpen()` も返却する。
+      同じく `globalState` の `mdmark.previewZoom` の値をそのまま返却する `readPreviewZoom()`・そこへそのまま記載して拡張機能の今の倍率にもう一度読み込む `writePreviewZoom(value)` と、コンテキストキー `mdmark.previewOpen` に最後に入れた値を返却する `isPreviewOpen()` も返却する。
 
       Webview はテストのビルドが配置した axe-core を `axe` を受けたときだけ読み込む。
 

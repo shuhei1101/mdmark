@@ -25,6 +25,10 @@ classes:
         type: () => void
         access: private
         description: パネルを作ったときと閉じたときに呼ぶ関数。`activate` が、パネルが 1 つ以上あるかを `setContext` で `mdmark.previewOpen` に入れる関数を指定する
+      - name: zoom
+        type: number
+        access: private
+        description: 今の倍率。作ったときに `globalState.get(PREVIEW_ZOOM_KEY)` を保持した倍率を読み込むで正した値にする。`globalState` は保存先にだけ使用し、今の倍率はこの値で決める（`globalState.update` の後に、前に記載した値がメインのプロセスから遅れて届き、`globalState.get` が更新前の値を返却することがあるため）
     methods:
       - name: open
         title: プレビューを開く
@@ -189,7 +193,7 @@ classes:
       - name: changeZoom
         title: 倍率を変える
         kind: メソッド
-        summary: '`mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset` の本体。移す先の倍率を `globalState` に保持し、全てのパネルへ適用する'
+        summary: '`mdmark.preview.zoomIn`・`mdmark.preview.zoomOut`・`mdmark.preview.zoomReset` の本体。移す先の倍率を今の倍率にして全てのパネルへ適用し、`globalState` に保持する'
         is_async: true
         args:
           - name: action
@@ -201,15 +205,23 @@ classes:
           description: 倍率を保持したら解決する
         process: |-
           1. `preview` も `diffPanels` のパネルも無ければ何もしない
-          2. `globalState.get(PREVIEW_ZOOM_KEY)` を保持した倍率を読み込むで今の倍率にし、移す先の倍率を決める。`undefined` なら何もしない
-          3. `globalState.update(PREVIEW_ZOOM_KEY, 倍率)` で保持し、全てのパネルの `applyZoom(倍率)` を呼ぶ
+          2. `zoom` から移す先の倍率を決める。`undefined` なら何もしない
+          3. `zoom` を移す先の倍率にして全てのパネルの `applyZoom(倍率)` を呼び、`globalState.update(PREVIEW_ZOOM_KEY, 倍率)` で保持する
         callees:
-          - MOD-900-1#functions[normalizeZoom]
           - MOD-900-1#functions[nextZoom]
           - MOD-472-90#classes[PreviewPanel].methods[applyZoom]
         refs:
           - IF-900-1#
           - IF-900-1#constraints[倍率の保持]
+      - name: reloadZoom
+        title: 倍率をもう一度読み込む
+        kind: メソッド
+        summary: '`globalState.get(PREVIEW_ZOOM_KEY)` を保持した倍率を読み込むで正した値を `zoom` にする（テストのときの戻り値の `writePreviewZoom` が、`globalState` へ記載した後に呼ぶ）'
+        returns:
+          type: void
+          description: '-'
+        callees:
+          - MOD-900-1#functions[normalizeZoom]
 constants:
   - name: VIEW_TYPE
     title: パネルの種類
