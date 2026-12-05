@@ -57,19 +57,27 @@ docs:
   - page: docs/guide/VSCodeで確認する-プレビューを開く.md
     new: false
     change: プレビューが 1 つでアクティブなエディタに追従することと、拡大・縮小・倍率を戻す操作を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-05T06:10:18.890006+00:00'
   - page: docs/guide/VSCode拡張機能.mark.md
     new: false
     change: 拡大・縮小・倍率を戻すのコマンドと既定のショートカットを一覧に追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-05T06:10:18.890006+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: 用語「プレビュー」を 1 つのパネルでアクティブなエディタに追従する説明に修正し、差分のパネルとの関係を合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-05T06:10:18.890006+00:00'
   - page: docs/guide/VSCodeで確認する-差分をプレビューで確認する.md
     new: false
     change: 差分のパネルと 1 つのプレビューとの関係を、単一ユースケース設計で決めた扱いに合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-05T06:10:18.890006+00:00'
 scope_out:
   - item: HTML への書き出しと PDF への印刷にプレビューの倍率を適用すること
     reason: 要望はプレビューの拡大・縮小で、書き出しの見た目は含まない
