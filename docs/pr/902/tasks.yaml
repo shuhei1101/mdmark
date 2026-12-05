@@ -35,8 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-05T08:12:11.901303+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     note: SC-472-73 の列を隠した表の期待値（ボタンのスクリーンリーダーの名前）
+    updated_by: planner
+    updated_at: '2026-12-05T08:17:04.515378+00:00'
   - process: モック作成
     status: skipped
     reason: ボタンの外観（アイコンとバッジ）は変えず、読み上げ名とバッジの HTML の修正にとどまる
