@@ -49,8 +49,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T11:40:03.107811+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
     note: 『文書を描く』の documentKey と制約「文書のキーで状態を保つ」・状態を保つ部品の追加先・書き出した HTML の扱い
+    updated_by: planner
+    updated_at: '2026-12-08T14:48:46.857549+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP のツールを変えない（判定フローチャート『機能を呼ぶインターフェースの選び方』の対象外）
