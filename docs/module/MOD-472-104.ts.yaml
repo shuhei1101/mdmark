@@ -521,7 +521,7 @@ functions:
       - name: test_load_config_when_all_keys
         case: 正常
         summary: MDMARK_CONFIG_KEYS のうち assets を除く全てのキーを config に入れる
-        condition: '`MDMARK_CONFIG_KEYS` の全てのキーを、`colorTheme`・`colorScheme` は文字列、ほかはマップの値で記載した `/w/mdmark.config.yaml`、`cwd` が `/w`。`loadConfig` を経由して呼ぶ'
+        condition: '`MDMARK_CONFIG_KEYS` の全てのキーを、`colorTheme`・`colorScheme` は文字列、ほかは各キーの検め（設定を重ねて読み込むの `validateConfig`）に通るマップの値（`{}` など）で記載した `/w/mdmark.config.yaml`、`cwd` が `/w`。`loadConfig` を経由して呼ぶ'
         mock: '`readFile`・`isFile` を差し替える（`test_load_config_when_labels` と同じ）'
         expected: '`Object.keys(config)` を並べ替えた値が、`MDMARK_CONFIG_KEYS` から `assets` を除いて並べ替えた値と一致し、`PREVIEW_KEYS` と `PREVIEW_EXCLUDED_KEYS` を合わせて並べ替えた値が `MDMARK_CONFIG_KEYS` を並べ替えた値と一致する'
     callees:
