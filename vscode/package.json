@@ -2,7 +2,7 @@
   "name": "mdmark-vscode",
   "displayName": "mdmark for VS Code",
   "description": "Markdown を mdmark で描いたプレビューを VS Code に出し、HTML への書き出しと PDF への印刷ができる",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "ShuheiNishikawa",
   "icon": "icon.png",
   "license": "MIT",

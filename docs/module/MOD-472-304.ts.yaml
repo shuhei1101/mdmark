@@ -48,8 +48,8 @@ data_models:
         type: '{ node_fit?: "height" | "width"; url_state?: boolean; kinds?: Record<string, MapKind>; lines?: Record<string, MapLine> }'
         description: map の図のノードの広げ方・クエリ文字列に保つか・ノードの種類・線の種類（インターフェース定義『文書を描く』の `opts.config.map.*`）
       - name: media
-        type: '{ width?: string } | undefined'
-        description: 動画の設定。`width` は `{width=…}` を記載していない動画の幅の既定（`1%` 〜 `100%`）。知らない値も受けて `resolveConfig` が落とすため、型は `string`
+        type: '{ width?: string; "max-height"?: string } | undefined'
+        description: 動画の設定。`width` は `{width=…}` を記載していない動画の幅の既定（`1%` 〜 `100%`）、`max-height` は `{max-height=…}` を記載していない動画の高さの上限の既定（画面の高さの `1%` 〜 `100%`）。知らない値も受けて `resolveConfig` が落とすため、型は `string`
       - name: code
         type: '{ wrap?: unknown } | undefined'
         description: コードブロックとファイルツリーの設定。`wrap` はマーカーの無いブロックを描いた直後に折り返すか。読み込めない値も受けて `resolveConfig` が `false` にするため、型は `unknown`
@@ -302,6 +302,15 @@ constants:
     summary: 設定の `media.max-height` の既定。この値のときは描いた HTML に配置せず、CSS の既定 `80dvh` に任せる
     title: 動画と画像の高さの上限の既定
     value: '"80%"'
+  - name: MDMARK_CONFIG_KEYS
+    title: 設定のキーの一覧
+    container: src/config.ts
+    usecase: 共通
+    summary: '`MdmarkConfig` の全てのキーを実行時の値で持つ配列（`ReadonlyArray<keyof MdmarkConfig>`）'
+    description: 全てのキーを `true` にしたオブジェクトに `satisfies Record<keyof MdmarkConfig, true>` を付け、その `Object.keys` を値にする。`MdmarkConfig` にキーを追加してこの一覧に追加しないときと、`MdmarkConfig` に無いキーを並べたときは、型の検査が失敗する。VS Code 拡張機能が `mount` に指定するキーを導く元にする
+    value: '["features", "libraries", "tooltips", "syntax", "assets", "side-toc", "media", "code", "table", "colorTheme", "colorScheme", "labels", "html-scripts", "mermaid", "map"]'
+    refs:
+      - IF-472-21#constraints[設定の取り出し方]
 functions:
   - name: resolveConfig
     title: 設定に既定を適用する
@@ -533,3 +542,4 @@ notes:
     | `media.max-height` の書式 | max-height・割合・%・PATTERN | `MEDIA_WIDTH_PATTERN` | 既存を広げる（同じ `1%`〜`100%` の書式の知識のため `MEDIA_PERCENT_PATTERN` に改名して両方のキーで使用する） |
     | `DEFAULT_MEDIA_MAX_HEIGHT` | 既定・max-height・高さの上限 | `--mdmark-diagram-max-height`（図の表示する枠の高さの上限） | 別に新規作成する（対象が図の枠で、値も単位も違う） |
     | `PageSettings.mediaMaxHeight`・`ResolvedConfig.media.maxHeight` | media・maxHeight・高さ | `mediaWidth`・`media.width` | 別に新規作成する（同じオブジェクトに並べるが、意味が幅と高さで違う） |
+    | `MDMARK_CONFIG_KEYS` | 設定のキー・一覧・keyof MdmarkConfig・CONFIG_KEYS | VS Code 拡張機能の `PREVIEW_MAP_KEYS`・`PREVIEW_STRING_KEYS`（`mount` に指定するキーだけを手で並べた一部）、JSON Schema `schemas/mdmark.config.schema.json` の `properties`（CLI だけが読み込むキーも持つ） | 別に新規作成する（どちらも `MdmarkConfig` のキーと一致しない。拡張機能の配列はこの定数から導く構造に替える） |

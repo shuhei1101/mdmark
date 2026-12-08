@@ -310,6 +310,47 @@ settings:
       - IF-472-15#constraints[埋める色分けのライブラリ]
     status: planned
     visibility: user
+  - key: map
+    title: 構成図の設定（拡張機能が指定する）
+    file: mdmark.config.yaml
+    type: Record<string, unknown>
+    required: false
+    default: なし（`mount` に指定せず mdmark の既定で描く）
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.map` に指定する。プレビューと書き出した HTML の map の図の描き方になる
+    reload: immediate
+    refs:
+      - CFG-472-3#settings[map.node_fit]
+      - CFG-472-3#settings[map.url_state]
+      - CFG-472-3#settings[map.kinds]
+      - CFG-472-3#settings[map.lines]
+      - CFG-472-3#settings[map.packets]
+      - IF-472-21#constraints[設定の取り出し方]
+    visibility: user
+  - key: code
+    title: コードブロックの設定（拡張機能が指定する）
+    file: mdmark.config.yaml
+    type: Record<string, unknown>
+    required: false
+    default: なし（`mount` に指定せず mdmark の既定の折り返さない描き方で描く）
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.code` に指定する。プレビューと書き出した HTML の、`wrap` の無いコードブロックの既定の折り返しになる
+    reload: immediate
+    refs:
+      - CFG-472-3#settings[code.wrap]
+      - IF-472-21#constraints[設定の取り出し方]
+    visibility: user
+  - key: media
+    title: 動画と画像の大きさ（拡張機能が指定する）
+    file: mdmark.config.yaml
+    type: Record<string, unknown>
+    required: false
+    default: なし（`mount` に指定せず mdmark の既定の大きさで描く）
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.media` に指定する。プレビューと書き出した HTML の動画の幅と、動画と画像の高さの上限になる
+    reload: immediate
+    refs:
+      - CFG-472-3#settings[media.width]
+      - CFG-472-3#settings[media.max-height]
+      - IF-472-21#constraints[設定の取り出し方]
+    visibility: user
 tags:
   - name: topic:設定
     main: true

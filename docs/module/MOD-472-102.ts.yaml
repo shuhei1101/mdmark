@@ -15,11 +15,11 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ markdown: string; libraries: Record<string, unknown> | undefined; htmlScripts: Record<string, unknown> | undefined; mermaid: Record<string, unknown> | undefined; config: MdmarkConfig; bundle: (paths: string[]) => Promise<Array<{ path: string; code: string } | { path: string; error: string }>> }'
+        type: '{ markdown: string; libraries: MdmarkConfig["libraries"]; htmlScripts: MdmarkConfig["html-scripts"]; mermaid: MdmarkConfig["mermaid"]; config: MdmarkConfig; bundle: (paths: string[]) => Promise<Array<{ path: string; code: string } | { path: string; error: string }>> }'
         required: true
         description: 書き出す全文・重ねた設定の `libraries`・`html-scripts`・`mermaid`（相対パスは設定を重ねる処理が絶対パスにした値）・`collectRangeScripts` に指定する重ねた設定・絶対パスを ES モジュールにまとめる関数（拡張機能では `bundleExtensions`）
     returns:
-      type: 'Promise<{ libraries: Record<string, unknown> | undefined; htmlScripts: Record<string, unknown> | undefined; mermaid: Record<string, unknown> | undefined; failures: Array<{ path: string; error: string }> }>'
+      type: 'Promise<{ libraries: MdmarkConfig["libraries"]; htmlScripts: MdmarkConfig["html-scripts"]; mermaid: MdmarkConfig["mermaid"]; failures: Array<{ path: string; error: string }> }>'
       description: 埋めた値に替えた `libraries`・`html-scripts`・`mermaid` と、まとめられなかったパスと誤り
     unit_tests:
       - name: test_embed_local_libraries
@@ -60,11 +60,11 @@ functions:
     is_async: true
     args:
       - name: options
-        type: '{ markdown: string; syntax: Record<string, unknown> | undefined; config: MdmarkConfig; bundle: BundleModules }'
+        type: '{ markdown: string; syntax: MdmarkConfig["syntax"]; config: MdmarkConfig; bundle: BundleModules }'
         required: true
         description: 書き出す全文・重ねた設定の `syntax`（相対パスは設定を重ねる処理が絶対パスにした値）・`usedSyntaxLanguages` に指定する重ねた設定・絶対パスを ES モジュールにまとめる関数（拡張機能では `bundleExtensions`）
     returns:
-      type: 'Promise<{ syntax: Record<string, unknown> | undefined; imports: Record<string, string>; failures: Array<{ path: string; error: string }> }>'
+      type: 'Promise<{ syntax: MdmarkConfig["syntax"]; imports: Record<string, string>; failures: Array<{ path: string; error: string }> }>'
       description: 埋めた値に替えた `syntax`、import map の `imports`、まとめられなかったパスと誤り
     process: |-
       1. `syntax` が無いか、`syntax.url` が文字列でないか `http:`・`https:` の URL の場合、`syntax` をそのまま、`imports` を空で返却する

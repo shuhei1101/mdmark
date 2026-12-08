@@ -15,6 +15,7 @@ import {
   workspace,
 } from "vscode";
 import { formatCheckIssue } from "../../../src/cli/issues.ts";
+import type { MdmarkConfig } from "../../../src/config.ts";
 import { displayConfigPath } from "../../../src/config-files.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import type { ConfigProblem, PreviewConfig } from "../config.ts";
@@ -94,13 +95,13 @@ export class PreviewPanel {
   /** 前回の `render` で読み込んだ取り込む文書のパス */
   private includePaths: string[] = [];
   /** `config` の `libraries` の URL を修正する前の値（CSP に入れる origin の元） */
-  private rawLibraries: Record<string, unknown> | undefined;
+  private rawLibraries: MdmarkConfig["libraries"];
   /** 設定ファイルに書き込んだままの `html-scripts`（CSP の origin に使用する） */
-  private rawHtmlScripts: Record<string, unknown> | undefined;
+  private rawHtmlScripts: MdmarkConfig["html-scripts"];
   /** 設定ファイルに書き込んだままの `mermaid`（CSP の origin に使用する） */
-  private rawMermaid: Record<string, unknown> | undefined;
+  private rawMermaid: MdmarkConfig["mermaid"];
   /** 設定ファイルに書き込んだままの `syntax`（CSP の origin に使用する） */
-  private rawSyntax: Record<string, unknown> | undefined;
+  private rawSyntax: MdmarkConfig["syntax"];
   /** 今の HTML の CSP に入れた `libraries` の origin（`load` が記載する）。設定ファイルを再読み込みした後の origin と比べ、違えば HTML をもう一度入れる */
   private cspLibraryOrigins: string[] = [];
   /** 設定ファイルを読み込めていないときの読み込めない行 */

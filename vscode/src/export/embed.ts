@@ -26,7 +26,7 @@ const isLocal = (value: unknown): value is string =>
 /** `libraries` の相対パスの値のうち文書が使用するものを、名前 → 絶対パスで返却する */
 function usedLocalLibraries(
   markdown: string,
-  libraries: Record<string, unknown> | undefined,
+  libraries: MdmarkConfig["libraries"],
 ): Map<string, string> {
   const localLibraries = Object.fromEntries(
     Object.entries(libraries ?? {}).filter((entry): entry is [string, string] =>
@@ -64,10 +64,10 @@ async function bundleDataUrls(
 
 /** `libraries` の相対パスの値を、文書が使用してまとめられた `data:` の URL に替える。使用しない・まとめられない値は削除する */
 function embedLibraryValues(options: {
-  libraries: Record<string, unknown> | undefined;
+  libraries: MdmarkConfig["libraries"];
   used: Set<string>;
   urls: Map<string, string>;
-}): Record<string, unknown> | undefined {
+}): MdmarkConfig["libraries"] {
   const { libraries, used, urls } = options;
   if (libraries === undefined) {
     return undefined;
@@ -84,16 +84,16 @@ function embedLibraryValues(options: {
 }
 
 /** `replace` のとき、設定の `url` を指定した URL に替える（URL が無ければ `url` を削除する）。設定が無いか `replace` でなければそのまま返却する */
-function replaceUrl(
-  setting: Record<string, unknown> | undefined,
+function replaceUrl<T extends { url?: string }>(
+  setting: T | undefined,
   replace: boolean,
   url: string | undefined,
-): Record<string, unknown> | undefined {
+): T | undefined {
   if (setting === undefined || !replace) {
     return setting;
   }
   const { url: _, ...rest } = setting;
-  return url === undefined ? rest : { ...rest, url };
+  return (url === undefined ? rest : { ...rest, url }) as T;
 }
 
 /** 文書が使用する相対パスの `libraries` と `html-scripts.url`・`mermaid.url` を `bundle` でまとめ、`data:` の URL に替える。使用しない・まとめられない相対パスの値は削除し、`http:`・`https:` の値と文字列でない値はそのまま返却する */
@@ -101,19 +101,19 @@ export async function embedLocalLibraries(options: {
   /** 書き出す全文 */
   markdown: string;
   /** 重ねた設定の `libraries`（相対パスは絶対パスにした値） */
-  libraries: Record<string, unknown> | undefined;
+  libraries: MdmarkConfig["libraries"];
   /** 重ねた設定の `html-scripts`（相対パスの `url` は絶対パスにした値） */
-  htmlScripts: Record<string, unknown> | undefined;
+  htmlScripts: MdmarkConfig["html-scripts"];
   /** 重ねた設定の `mermaid`（相対パスの `url` は絶対パスにした値） */
-  mermaid?: Record<string, unknown> | undefined;
+  mermaid?: MdmarkConfig["mermaid"];
   /** 範囲のスクリプトを集めるときの重ねた設定 */
   config: MdmarkConfig;
   /** 絶対パスのモジュールをまとめる関数 */
   bundle: BundleModules;
 }): Promise<{
-  libraries: Record<string, unknown> | undefined;
-  htmlScripts: Record<string, unknown> | undefined;
-  mermaid: Record<string, unknown> | undefined;
+  libraries: MdmarkConfig["libraries"];
+  htmlScripts: MdmarkConfig["html-scripts"];
+  mermaid: MdmarkConfig["mermaid"];
   failures: Array<{ path: string; error: string }>;
 }> {
   const { markdown, libraries, htmlScripts, mermaid, config, bundle } = options;
@@ -160,13 +160,13 @@ export async function embedLocalSyntax(options: {
   /** 書き出す全文 */
   markdown: string;
   /** 重ねた設定の `syntax`（相対パスの `url` は絶対パスにした値） */
-  syntax: Record<string, unknown> | undefined;
+  syntax: MdmarkConfig["syntax"];
   /** `usedSyntaxLanguages` に指定する重ねた設定 */
   config: MdmarkConfig;
   /** 絶対パスを ES モジュールにまとめる関数 */
   bundle: BundleModules;
 }): Promise<{
-  syntax: Record<string, unknown> | undefined;
+  syntax: MdmarkConfig["syntax"];
   imports: Record<string, string>;
   failures: Array<{ path: string; error: string }>;
 }> {

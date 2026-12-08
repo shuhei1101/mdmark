@@ -51,6 +51,30 @@ export type MdmarkConfig = {
   };
 };
 
+/** `MdmarkConfig` の全てのキー。キーの過不足は `satisfies` の型の検査で止める */
+const MDMARK_CONFIG_KEY_SET = {
+  features: true,
+  libraries: true,
+  tooltips: true,
+  syntax: true,
+  assets: true,
+  "side-toc": true,
+  media: true,
+  code: true,
+  table: true,
+  colorTheme: true,
+  colorScheme: true,
+  labels: true,
+  "html-scripts": true,
+  mermaid: true,
+  map: true,
+} as const satisfies Record<keyof MdmarkConfig, true>;
+
+/** `MdmarkConfig` の全てのキーを実行時の値で持つ配列 */
+export const MDMARK_CONFIG_KEYS = Object.keys(
+  MDMARK_CONFIG_KEY_SET,
+) as ReadonlyArray<keyof MdmarkConfig>;
+
 /** mermaid の図のテーマの名前。`mdmark` は描く先の要素の CSS 変数から作る mdmark の外観のテーマ、ほかは mermaid のテーマの名前 */
 export type MermaidTheme =
   | "mdmark"

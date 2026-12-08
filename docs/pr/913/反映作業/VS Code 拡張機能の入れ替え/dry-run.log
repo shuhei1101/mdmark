@@ -1,0 +1,4 @@
+前提確認: ok
+作る .vsix: /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-derive-preview-config-from-mdmark-config/vscode/mdmark-0.3.1.vsix
+.vsix の作成: changed
+入れ替えのコマンド: code --install-extension "/home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-derive-preview-config-from-mdmark-config/vscode/mdmark-0.3.1.vsix"

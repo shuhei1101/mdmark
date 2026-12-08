@@ -2,6 +2,7 @@ import { stat } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { loadAliases } from "../../src/cli/aliases.ts";
 import type { CheckIssue } from "../../src/cli/check.ts";
+import { MDMARK_CONFIG_KEYS, type MdmarkConfig } from "../../src/config.ts";
 import {
   loadLayeredConfig,
   relativizeConfigPaths,
@@ -10,33 +11,16 @@ import {
 import type { MdmarkAlias } from "../../src/knowledge/aliases.ts";
 import type { PreviewSettings } from "./settings.ts";
 
-/** `mount` に指定する設定。設定ファイルから取り出した `features`・`libraries`・`html-scripts`・`side-toc`・`table`・`labels`・`mermaid`・`map`・`tooltips`・`syntax`・`colorTheme`・`colorScheme` */
-export type PreviewConfig = {
-  /** 記載した値のまま（中の知らない名前と型の違う値は mdmark が無視する） */
-  features?: Record<string, unknown>;
-  /** 記載した値のまま。URL は呼ぶ側が修正する */
-  libraries?: Record<string, unknown>;
-  /** 記載した値のまま。`url` は呼ぶ側が修正する */
-  "html-scripts"?: Record<string, unknown>;
-  /** 記載した値のまま（`mode` の知らない値は mdmark が `hover` で描く） */
-  "side-toc"?: Record<string, unknown>;
-  /** 記載した値のまま（`pin` の知らない値は mdmark が `each` で描く） */
-  table?: Record<string, unknown>;
-  /** 記載した値のまま（中の知らないキーと、空文字・文字列でない値は mdmark が無視して既定の文言で描く） */
-  labels?: Record<string, unknown>;
-  /** 記載した値のまま。`url` は呼ぶ側が修正する（`theme` の知らない名前は mdmark が `mdmark` で描く） */
-  mermaid?: Record<string, unknown>;
-  /** 記載した値のまま（知らない値は mdmark が既定で描く） */
-  map?: Record<string, unknown>;
-  /** 記載した値のまま（`placement`・`diagramPlacement` の知らない値は mdmark が既定の場所に出す） */
-  tooltips?: Record<string, unknown>;
-  /** 記載した値のまま。`url` は呼ぶ側が修正する（文字列でない `url` は mdmark が無視して既定の URL から読み込む） */
-  syntax?: Record<string, unknown>;
-  /** 記載した値のまま。`mdmark.colorTheme` が空でないときは `applyColorTheme` がその値に置き換える（知らない名前は mdmark が dev-swiss で描く） */
-  colorTheme?: string;
-  /** 記載した値のまま。プレビューでは `mdmark.preview.theme` が `light`・`dark` のとき `applyPreviewTheme` が除く（知らない値は mdmark が `auto` で描く） */
-  colorScheme?: string;
-};
+/** `mount` に指定しないキー（`assets` は拡張機能が `ConfigLoad.assetsRoot` にして動画・音声のパスを解決するのに使用し、`mount` は読み込まない） */
+export const PREVIEW_EXCLUDED_KEYS = [
+  "assets",
+] as const satisfies ReadonlyArray<keyof MdmarkConfig>;
+
+/** `render` の `config` と書き出す HTML の `config`。値は設定ファイルに記載したままで、中の知らない名前と型の違う値は mdmark が無視する。`libraries`・`html-scripts.url`・`mermaid.url`・`syntax.url` は呼ぶ側が修正し、`colorTheme` は `applyColorTheme`、`colorScheme` は `applyPreviewTheme` が置き換える */
+export type PreviewConfig = Omit<
+  MdmarkConfig,
+  (typeof PREVIEW_EXCLUDED_KEYS)[number]
+>;
 
 /** 帯に出す、読み込めない・構造の合わない設定ファイル 1 つ */
 export type ConfigProblem = {
@@ -134,37 +118,41 @@ export function resolveConfigPath(options: {
   return isAbsolute(configPath) ? configPath : resolve(baseDir, configPath);
 }
 
-/** `mount` に指定するキーのうち、マップの値だけを取り出すキー */
-const PREVIEW_MAP_KEYS = [
-  "features",
-  "libraries",
-  "html-scripts",
-  "side-toc",
-  "table",
-  "labels",
-  "mermaid",
-  "map",
-  "tooltips",
-  "syntax",
-] as const satisfies ReadonlyArray<keyof PreviewConfig>;
+/** `mount` に指定するキー */
+export const PREVIEW_KEYS: ReadonlyArray<keyof PreviewConfig> =
+  MDMARK_CONFIG_KEYS.filter(
+    (key): key is keyof PreviewConfig =>
+      !(PREVIEW_EXCLUDED_KEYS as ReadonlyArray<string>).includes(key),
+  );
 
-/** `mount` に指定するキーのうち、文字列の値だけを取り出すキー */
-const PREVIEW_STRING_KEYS = [
-  "colorTheme",
-  "colorScheme",
-] as const satisfies ReadonlyArray<keyof PreviewConfig>;
+/** `PreviewConfig` のキーのうち、値の型が文字列のキー */
+type PreviewStringKey = {
+  [K in keyof PreviewConfig]-?: NonNullable<PreviewConfig[K]> extends string
+    ? K
+    : never;
+}[keyof PreviewConfig];
 
-/** 重ねた設定から `mount` に指定するキー（マップの `features`・`libraries`・`html-scripts`・`side-toc`・`table`・`labels`・`mermaid`・`map`・`tooltips`・`syntax` と文字列の `colorTheme`・`colorScheme`）だけを取り出す */
+/** 値が文字列のキー。キーの過不足は `satisfies` の型の検査で止める */
+const PREVIEW_STRING_KEY_SET = {
+  colorTheme: true,
+  colorScheme: true,
+} as const satisfies Record<PreviewStringKey, true>;
+
+/** 値が文字列のときだけ取り出すキー。ほかのキーは値がマップのときだけ取り出す */
+const PREVIEW_STRING_KEYS: ReadonlyArray<string> = Object.keys(
+  PREVIEW_STRING_KEY_SET,
+);
+
+/** 重ねた設定から `PREVIEW_KEYS` のキーを、`PREVIEW_STRING_KEYS` は値が文字列のときだけ、ほかは値がマップのときだけ取り出す */
 function pickPreviewConfig(config: Record<string, unknown>): PreviewConfig {
   const picked: Record<string, unknown> = {};
-  for (const key of PREVIEW_MAP_KEYS) {
-    if (isMap(config[key])) {
-      picked[key] = config[key];
-    }
-  }
-  for (const key of PREVIEW_STRING_KEYS) {
-    if (typeof config[key] === "string") {
-      picked[key] = config[key];
+  for (const key of PREVIEW_KEYS) {
+    const value = config[key];
+    const keep = PREVIEW_STRING_KEYS.includes(key)
+      ? typeof value === "string"
+      : isMap(value);
+    if (keep) {
+      picked[key] = value;
     }
   }
   return picked as PreviewConfig;
@@ -264,16 +252,16 @@ async function loadConfigAliases(options: {
 /** `http:`・`https:` の URL はそのまま、それ以外の文字列は設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にして返却する。文字列でない値はそのまま指定する */
 export function resolveLibraries(options: {
   /** 取り出した `libraries` */
-  libraries: Record<string, unknown>;
+  libraries: NonNullable<MdmarkConfig["libraries"]>;
   /** 設定ファイルのあるフォルダ */
   configDir: string;
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
-}): Record<string, unknown> {
+}): NonNullable<MdmarkConfig["libraries"]> {
   const { libraries, configDir, toUrl } = options;
   return Object.fromEntries(
     Object.entries(libraries).map(([name, value]) => {
-      if (typeof value !== "string" || HTTP_URL_PATTERN.test(value)) {
+      if (HTTP_URL_PATTERN.test(value)) {
         return [name, value];
       }
       return [name, toUrl(resolve(configDir, value))];
@@ -284,12 +272,12 @@ export function resolveLibraries(options: {
 /** `html-scripts.url` が `http:`・`https:` でない文字列なら、設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にして返却する */
 export function resolveHtmlScripts(options: {
   /** 取り出した `html-scripts` */
-  htmlScripts: Record<string, unknown>;
+  htmlScripts: NonNullable<MdmarkConfig["html-scripts"]>;
   /** 設定ファイルのあるフォルダ */
   configDir: string;
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
-}): Record<string, unknown> {
+}): NonNullable<MdmarkConfig["html-scripts"]> {
   const { htmlScripts, configDir, toUrl } = options;
   const { url } = htmlScripts;
   if (typeof url !== "string" || HTTP_URL_PATTERN.test(url)) {
@@ -301,25 +289,29 @@ export function resolveHtmlScripts(options: {
 /** `mermaid.url` が `http:`・`https:` でない文字列なら、設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にして返却する（`resolveHtmlScripts` と同じ修正方法） */
 export function resolveMermaid(options: {
   /** 取り出した `mermaid` */
-  mermaid: Record<string, unknown>;
+  mermaid: NonNullable<MdmarkConfig["mermaid"]>;
   /** 設定ファイルのあるフォルダ */
   configDir: string;
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
-}): Record<string, unknown> {
+}): NonNullable<MdmarkConfig["mermaid"]> {
   const { mermaid, configDir, toUrl } = options;
-  return resolveHtmlScripts({ htmlScripts: mermaid, configDir, toUrl });
+  const { url } = mermaid;
+  if (typeof url !== "string" || HTTP_URL_PATTERN.test(url)) {
+    return mermaid;
+  }
+  return { ...mermaid, url: toUrl(resolve(configDir, url)) };
 }
 
 /** `syntax.url` が `http:`・`https:` でない文字列なら、設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にし、末尾に `/` を付けて返却する（`resolve` と `asWebviewUri` が末尾の `/` を削除するため） */
 export function resolveSyntax(options: {
   /** 取り出した `syntax` */
-  syntax: Record<string, unknown>;
+  syntax: NonNullable<MdmarkConfig["syntax"]>;
   /** 設定ファイルのあるフォルダ */
   configDir: string;
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
-}): Record<string, unknown> {
+}): NonNullable<MdmarkConfig["syntax"]> {
   const { syntax, configDir, toUrl } = options;
   const { url } = syntax;
   if (typeof url !== "string" || HTTP_URL_PATTERN.test(url)) {
@@ -331,14 +323,14 @@ export function resolveSyntax(options: {
 
 /** `libraries` の値と `html-scripts.url`・`mermaid.url`・`syntax.url`（文字列でなければライブラリ本体の既定の URL）のうち `http:`・`https:` の URL の origin を、重なりを除いて返却する */
 export function libraryOrigins(settings: {
-  libraries: Record<string, unknown> | undefined;
-  htmlScripts?: Record<string, unknown>;
-  mermaid?: Record<string, unknown>;
-  syntax?: Record<string, unknown>;
+  libraries: MdmarkConfig["libraries"];
+  htmlScripts?: MdmarkConfig["html-scripts"];
+  mermaid?: MdmarkConfig["mermaid"];
+  syntax?: MdmarkConfig["syntax"];
 }): string[] {
   const { libraries, htmlScripts, mermaid, syntax } = settings;
   const origins = new Set<string>();
-  const urlOrDefault = (setting?: Record<string, unknown>): string =>
+  const urlOrDefault = (setting?: { url?: unknown }): string =>
     typeof setting?.url === "string"
       ? setting.url
       : DEFAULT_HTML_SCRIPTS_ORIGIN;
