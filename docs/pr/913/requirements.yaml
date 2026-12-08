@@ -13,11 +13,15 @@ docs:
   - page: docs/config/CFG-472-2.yaml
     new: false
     change: 拡張機能が取り出すキーに map・code・media の行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:15:20.282135+00:00'
   - page: docs/guide/VSCode拡張機能.mark.md
     new: false
     change: 「設定ファイルのキー」の表に mermaid・map・code・media の行を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T10:15:20.282135+00:00'
 scope_out:
   - item: 記法・機能の一覧と既定値（DEFAULT_FEATURES・SYNTAX_MARKS など）を 1 か所の定義にまとめる
     reason: 設定のキーの一覧でなく記法・機能の一覧が対象で、要望に含まれない。この作業 PR が追加する MdmarkConfig のキーの一覧と持ち方を合わせる
