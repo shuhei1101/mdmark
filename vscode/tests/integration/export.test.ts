@@ -623,30 +623,35 @@ suite("HTML に書き出す", () => {
     try {
       await exported.page.waitForSelector("pre.mdmark-code-wrap");
       await exported.page.waitForSelector("video");
-      const sizes = await exported.page.evaluate(() => {
-        const pre = document.querySelector("pre.mdmark-code-wrap");
-        const figure = document.querySelector(".mdmark-media");
-        const video = document.querySelector("video");
-        return {
-          preScroll: pre?.scrollWidth ?? 0,
-          preClient: pre?.clientWidth ?? 0,
-          body: figure?.parentElement?.clientWidth ?? 0,
-          figure: figure?.getBoundingClientRect().width ?? 0,
-          video: video?.getBoundingClientRect().width ?? 0,
-          maxHeight: video ? getComputedStyle(video).maxHeight : "",
-          viewport: document.documentElement.clientHeight,
-        };
-      });
-      assert.ok(sizes.preScroll <= sizes.preClient, JSON.stringify(sizes));
-      assert.ok(
-        Math.abs(sizes.figure - sizes.body * 0.5) <= 1,
-        JSON.stringify(sizes),
+      const pre = await exported.page.$eval(
+        "pre.mdmark-code-wrap",
+        (element) => ({
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+        }),
       );
-      assert.ok(sizes.video <= sizes.figure + 1, JSON.stringify(sizes));
+      const figure = await exported.page.$eval(".mdmark-media", (element) => ({
+        width: element.getBoundingClientRect().width,
+        body: element.parentElement?.clientWidth ?? 0,
+      }));
+      const video = await exported.page.$eval("video", (element) => ({
+        width: element.getBoundingClientRect().width,
+        maxHeight: getComputedStyle(element).maxHeight,
+        viewport: document.documentElement.clientHeight,
+      }));
+      assert.ok(pre.scrollWidth <= pre.clientWidth, JSON.stringify(pre));
       assert.ok(
-        Math.abs(Number.parseFloat(sizes.maxHeight) - sizes.viewport * 0.4) <=
+        Math.abs(figure.width - figure.body * 0.5) <= 1,
+        JSON.stringify(figure),
+      );
+      assert.ok(
+        video.width <= figure.width + 1,
+        JSON.stringify({ video, figure }),
+      );
+      assert.ok(
+        Math.abs(Number.parseFloat(video.maxHeight) - video.viewport * 0.4) <=
           1,
-        JSON.stringify(sizes),
+        JSON.stringify(video),
       );
     } finally {
       await exported.close();
