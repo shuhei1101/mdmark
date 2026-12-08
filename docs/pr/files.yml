@@ -5254,3 +5254,9 @@ files:
   tags:
   - topic:pr
   - pr:913
+- path: 915/README.md
+  name: 'PR #915 目次と概要'
+  description: 'PR #915「Mermaid の図のアイコンと分岐のノードを描き、目次の固定ボタンのずれを修正し、部品の状態を保つ仕組みを 1 つにまとめる」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:915
