@@ -114,4 +114,17 @@ lint: `テスト結果/20261208192322_00bf0f78_lint.log`・`テスト結果/2026
 | `vscode/tests/integration/preview-open.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-open.test.ts` | - |
 | `vscode/tests/integration/release.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/release.test.ts` | - |
 
-VS Code 拡張機能の結合テストに、IF-472-22・IF-472-15 の `test_normal_when_code_wrap_and_media` を結合テスト作成で追加する。
+### 結合
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `vscode/tests/integration/preview-open.test.ts` | `test_normal_when_code_wrap_and_media` | 変更 | ✅ | IF-472-22 の正常系（コードブロックの既定の折り返しと動画の大きさ）<br>`テスト結果/20261208200801_7586364c_結合テスト.log` |
+| `vscode/tests/integration/export.test.ts` | `test_normal_when_code_wrap_and_media` | 変更 | ✅ | IF-472-15 の正常系（コードブロックの既定の折り返しと動画の大きさ）<br>`テスト結果/20261208200801_7586364c_結合テスト.log` |
+| `vscode/tests/integration/release.test.ts` | `test_normal`・`test_error_when_version_mismatch` | 変更 | ✅ | 拡張機能のバージョンを 0.3.1 に上げたため、期待するバージョンを 0.3.1 にした<br>`テスト結果/20261208200801_7586364c_結合テスト.log` |
+| `vscode/tests/integration` の全件 | 全実行 | 実行のみ | ✅ | 100 テスト pass（ランナー）<br>`テスト結果/20261208200801_7586364c_結合テスト.log` |
+| [tests/integration/lib/check-config.test.ts](https://github.com/shuhei1101/mdmark/blob/develop/tests/integration/lib/check-config.test.ts) | 全実行 | 実行のみ | ✅ | 41 テスト pass（ランナー）<br>`テスト結果/20261208200801_7586364c_結合テスト.log` |
+
+`vscode/tests/integration/helpers.ts` は、`InspectedElement` の型を `vscode/src/messages.ts` から読み込むようにし、見本の Markdown と設定をプレビューと書き出しのテストで共有した。
+VS Code 拡張機能の結合テストのファイルは、インターフェース定義の `test_file` のスキーマ（`tests/` で始まる）に合わないため、既存のインターフェース定義と同じく `flows[].test` だけを記入している。
+
+lint: `テスト結果/20261208200124_7586364c_lint.log`
