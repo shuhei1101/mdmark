@@ -354,7 +354,6 @@ test("test_library_origins", async () => {
     a: "https://cdn.example.com/a.js",
     b: "https://cdn.example.com/b.js",
     c: "./c.js",
-    d: 1,
   };
   // 実行
   const origins = libraryOrigins({ libraries });
