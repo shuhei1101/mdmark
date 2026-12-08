@@ -15,8 +15,8 @@ import {
   workspace,
 } from "vscode";
 import { formatCheckIssue } from "../../../src/cli/issues.ts";
-import { displayConfigPath } from "../../../src/config-files.ts";
 import type { MdmarkConfig } from "../../../src/config.ts";
+import { displayConfigPath } from "../../../src/config-files.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import type { ConfigProblem, PreviewConfig } from "../config.ts";
 import {

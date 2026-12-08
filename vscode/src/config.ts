@@ -2,12 +2,12 @@ import { stat } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { loadAliases } from "../../src/cli/aliases.ts";
 import type { CheckIssue } from "../../src/cli/check.ts";
+import { MDMARK_CONFIG_KEYS, type MdmarkConfig } from "../../src/config.ts";
 import {
   loadLayeredConfig,
   relativizeConfigPaths,
   resolveSettingsPath,
 } from "../../src/config-files.ts";
-import { MDMARK_CONFIG_KEYS, type MdmarkConfig } from "../../src/config.ts";
 import type { MdmarkAlias } from "../../src/knowledge/aliases.ts";
 import type { PreviewSettings } from "./settings.ts";
 
