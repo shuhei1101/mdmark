@@ -7,14 +7,14 @@ primary_actor: 読者
 trigger: 読者が、大きい構成図の 1 つのグループを詳しく確認したくなる、またはグループの中を隠して全体を確認したくなる
 preconditions:
   - 文書に map の構成図が描かれている（『Mermaidと補足で図を描く』）
-success_guarantee: 中へ入るとグループの中だけが再配置され、外は薄く残り、戻るボタンと Esc で 1 段ずつ外へ戻れる。閉じたグループへの線は 1 本にまとまり、説明を持つ元の線はポインターを重ねるとツールチップに出る。開閉と中へ入った状態は、同じタブの中でページを再読み込みしても保つ。開閉は、利用側のページが本文を再描画しても保つ。
+success_guarantee: 中へ入るとグループの中だけが再配置され、外は薄く残り、戻るボタンと Esc で 1 段ずつ外へ戻れる。閉じたグループへの線は 1 本にまとまり、説明を持つ元の線はポインターを重ねるとツールチップに出る。開閉と中へ入った状態は、利用側のページが `documentKey` を指定して描いたとき、同じタブの中でページを再読み込みしても保つ。開閉は、利用側のページが本文を再描画しても保つ。
 minimal_guarantee: 戻る・開くと、元の図と同じ配置に戻る。
 scenarios:
   - name: 正常シナリオ
     setup:
       - name: 図を描いたページ
         description: 『Mermaidと補足で図を描く』の正常シナリオの構成図を描いたページ
-        notes: 外のグループの外に、中のグループの中のノードへの線を持つノードがある
+        notes: 外のグループの外に、中のグループの中のノードへの線を持つノードがある。利用側のページは `mount` に `documentKey` を指定して描く
       - name: Mock
         description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
     flow: |-
@@ -111,6 +111,7 @@ scenarios:
     setup:
       - name: 図を描くページ
         description: 『Mermaidと補足で図を描く』の正常シナリオと同じ
+        notes: 利用側のページは `mount` に `documentKey` を指定して描く
       - name: 最初の見せ方を持つ map の Markdown
         description: '正常シナリオの構成図の印に `{"focus": "{外のグループの ID}"}` を指定した文書。sessionStorage とクエリ文字列は空'
       - name: Mock
@@ -136,7 +137,8 @@ scenarios:
   - name: 正常シナリオ（クエリ文字列に保たない設定と、まとめた HTML の文書の切り替え）
     setup:
       - name: 図を描いたページ
-        description: '設定の `map.url_state` を `false` にして map の構成図を描いたページと、map の構成図を 1 つずつ持つ文書 A・B を `mdmark build` でまとめた HTML'
+        description: 設定の `map.url_state` を `false` にして map の構成図を描いたページと、map の構成図を 1 つずつ持つ文書 A・B を `mdmark build` でまとめた HTML
+        notes: '`map.url_state` が `false` のページは、`mount` に `documentKey` を指定して描く'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -438,6 +440,35 @@ scenarios:
       - 閉じた入れ子のブロックは、記載した幅のまま 1 行の高さになり、中のブロックの数を出す。ほかのブロックの列の位置は変わらない
       - 開くと閉じる前と同じ配置に戻る
     test: test_normal_when_block_toggled
+  - name: 正常シナリオ（文書のキーを省いて描く）
+    setup:
+      - name: 図を描いたページ
+        description: 『Mermaidと補足で図を描く』の正常シナリオの構成図を描いたページ
+        notes: 利用側のページは `mount` に `documentKey` を指定しない。設定の `map.url_state` は既定の `true`
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant D as map の図
+        participant P as ページ
+        U->>D: グループの開閉のボタンを押す
+        D-->>U: グループを 1 つのノードに閉じる
+        U->>P: 同じタブでページを再読み込みする
+        P-->>U: グループを開いた図
+        U->>D: グループのタイトルを押して中へ入る
+        U->>P: 同じタブでページを再読み込みする
+        P-->>U: クエリ文字列のグループの中から描いた図
+      ```
+
+      <!-- /map -->
+    expected:
+      - 再読み込みした後、閉じたグループが開いた状態で描かれる
+      - グループの中へ入ってから再読み込みすると、クエリ文字列の `map-1` が指すグループの中から描かれる
+    test: test_normal_when_document_key_omitted
 tags:
   - name: topic:map
     main: true
