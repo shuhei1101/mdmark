@@ -1,0 +1,212 @@
+/* #915 のモックだけの規則: 配布物の CSS の上に、ノードの形状・アイコンと、右側の目次のピン止めの位置の案を重ねる */
+
+/* ---------- map のノードの形状とアイコン（#911・#910） ---------- */
+
+/* 記載した画像: 名前の上に配置する */
+.mdmark-diagram[data-diagram="map"] .mdmark-diagram-node[data-mock-icon="img"] {
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.mock-node-img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* 円柱: 上下の端を楕円にし、上の楕円の手前の線を重ねる */
+.mdmark-diagram[data-diagram="map"] .mdmark-diagram-node[data-mock-shape="cylinder"] {
+  border-radius: 50% / 9px;
+  padding-block-start: 16px;
+}
+.mock-cylinder-lid {
+  position: absolute;
+  inset-inline: -1.5px;
+  inset-block-start: -1.5px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--node-color);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* 分岐の案 A: 四角のまま、左上の角に菱形のマークを配置する */
+.decision-a .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node[data-mock-shape="decision"] {
+  border-radius: 2px;
+}
+.mock-decision-mark {
+  position: absolute;
+  inset-inline-start: -7px;
+  inset-block-start: -7px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--mdmark-color-muted);
+  background: var(--mdmark-color-bg-opaque);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* 分岐の案 B・C: ノードの枠線を削除し、形状の SVG を重ねる */
+:is(.decision-b, .decision-c) .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node[data-mock-shape="decision"] {
+  border-color: transparent;
+  background: transparent;
+}
+.mock-decision-shape {
+  position: absolute;
+  inset: -1.5px;
+  width: calc(100% + 3px);
+  height: calc(100% + 3px);
+  overflow: visible;
+  pointer-events: none;
+
+  & polygon {
+    fill: var(--mdmark-color-bg-opaque);
+    stroke: var(--node-color);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+}
+/* 案 B: 文字が収まるまで菱形を広げた大きさ（ノードの 2 倍）で重ねる */
+.decision-b .mock-decision-shape {
+  inset: -50% -50%;
+  width: 200%;
+  height: 200%;
+}
+/* 形状の SVG を名前の後ろに配置する */
+.mdmark-diagram[data-diagram="map"] .mdmark-diagram-node[data-mock-shape="decision"] > :not(svg, .mdmark-diagram-node-hit, .mock-decision-mark) {
+  position: relative;
+}
+
+/* 狭い幅と暗い配色の見本 */
+.narrow {
+  max-width: 390px;
+}
+
+/* ---------- 右側の目次のピン止めの位置（#912） ---------- */
+
+.pin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 562px), 1fr));
+  gap: 24px;
+}
+
+/* 画面の見本: 利用側のヘッダーと、描く先の要素（本文の列と右側の目次）を並べる */
+.screen {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 8px;
+  background: var(--mdmark-color-bg);
+  font-size: 12px;
+
+  & .screen-header {
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--mdmark-color-border);
+    line-height: 32px;
+    color: var(--mdmark-color-muted);
+  }
+
+  /* 描く先の要素。幅は見本ごとに --mount-width で変える */
+  & .screen-mount {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--mount-width, 100%);
+    height: calc(100% - 32px);
+    padding: 12px 16px;
+    outline: 1px dashed var(--mdmark-color-muted);
+    outline-offset: -1px;
+  }
+
+  & .screen-mount-label {
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-start: 8px;
+    color: var(--mdmark-color-muted);
+    font-size: 11px;
+  }
+
+  /* 本文の列: 右端を --body-end で変える */
+  & .screen-body {
+    box-sizing: border-box;
+    width: calc(100% - var(--body-end, 0px));
+    padding-inline-end: 8px;
+    border-inline-end: 2px solid color-mix(in oklab, var(--mdmark-color-link) 40%, transparent);
+
+    & p {
+      margin: 0 0 8px;
+      line-height: 1.6;
+    }
+    & .screen-h {
+      font-weight: 700;
+      font-size: 14px;
+    }
+  }
+
+  /* 右側の目次のブロック: 右端を --panel-end（画面の右端からの距離）で配置する */
+  & .screen-toc {
+    position: absolute;
+    inset-block-start: 44px;
+    inset-inline-end: var(--panel-end, 8px);
+    width: 150px;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--mdmark-color-border);
+    border-radius: 6px;
+    background: var(--mdmark-color-bg-opaque);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+
+    & .screen-toc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    & .screen-toc-pin {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--mdmark-color-muted);
+
+      &[aria-pressed="true"] {
+        border-color: var(--mdmark-color-link);
+        background: color-mix(in oklab, var(--mdmark-color-link) 14%, transparent);
+        color: var(--mdmark-color-link);
+      }
+    }
+    & ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      line-height: 1.7;
+    }
+    & li.is-current {
+      color: var(--mdmark-color-link);
+    }
+  }
+
+  /* 押す前の目次のブロックの右端の目印（縦の点線） */
+  & .screen-guide {
+    position: absolute;
+    inset-block: 32px 0;
+    inset-inline-end: var(--guide-end, 8px);
+    border-inline-end: 1px dotted var(--mdmark-color-callout-warning);
+    pointer-events: none;
+  }
+}
+
+/* スマホの幅: 画面の見本を縮めて、列の幅に収める */
+@media (width < 600px) {
+  .screen {
+    zoom: 0.62;
+  }
+}

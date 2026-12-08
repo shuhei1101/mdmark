@@ -248,6 +248,10 @@ files:
     visibility: internal
     description: '部品『mapの構成図』のモック: グループの右下の角のハンドルを常に出す案 A とポインターを重ねたときだけ出す案 B を、構成図の入れ子のグループと ER 図の分類の箱・狭い幅で並べる。グループの大きさを変える操作の外観を決めるときに参照する。'
     tags: [topic:モック, topic:図]
+  - path: components/map-node-shapes/index.html
+    visibility: internal
+    description: '部品『mapの構成図』『mapのアーキテクチャ図』のモック: ノードに記載したアイコン・画像・円柱を構成図とアーキテクチャ図に描き、対応の無いアイコンの名前の記載の警告と、分岐のノードの今の見た目・案 A（角の菱形のマーク）・案 B（菱形）・案 C（左右の端を尖らせた六角形）を並べる。map の図のノードの形状とアイコンの外観を決めるときに参照する。'
+    tags: [topic:モック, topic:図]
   - path: components/map-node-text/index.html
     visibility: internal
     description: '部品『mapの構成図』のモック: ノードの名前・種類の行・線のラベルの文字の大きさと太さを、今の見た目・案 A（太字にしない 13px と 11px）・案 B（中くらいの太さ）で、構成図と C4 図・狭い幅に並べる。map の図の文字の外観を決めるときに参照する。'
@@ -1429,6 +1433,10 @@ files:
     visibility: internal
     description: '部品『差分のブロック』のモック: 前のリビジョンを左・後のリビジョンを右に描いてブロックを向かい合わせる差分の広い幅の見本と、狭い幅の案 A（縦に並べる）・案 B（横にスクロールする）、追加した箇条書きの項目の記号の位置の今と修正後を並べる。左右に並べる差分の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:差分]
+  - path: components/side-toc-pin-position/index.html
+    visibility: internal
+    description: '部品『右側の目次』のモック: hover の出し方でピン止めのボタンを押す前と、押した後の今と修正後の目次のブロックの位置を、描く先の要素が画面の幅いっぱいのときと画面より狭いときで並べる。ピン止めの前後の目次の位置を確認するときに参照する。'
+    tags: [topic:モック, topic:目次]
   - path: components/side-toc-narrow-band/index.html
     visibility: internal
     description: '部品『右側の目次』のモック: 狭い幅の目次のバーを留める位置に固定する今の見せ方と、案 A（本文の先頭にだけ配置する）・案 B（下へスクロール中は隠す）・案 C（目次を開くボタンだけを固定する）を、スマートフォンの幅の見本で並べる。狭い幅の目次の見せ方を決めるときに参照する。'
@@ -1572,6 +1580,14 @@ files:
     visibility: internal
     description: '部品『表』のモック: アプリの画面が <mdmark-table> に列の定義と行のデータを指定して描いた表の、通常・押せる行・セルの編集の案 A（部品が入力欄を描く）と案 B（アプリが描く）・行の追加・セルの中身の差し替え・データの誤りの状態を並べる。表のカスタム要素の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:表]
+  - path: refs/915/index.md
+    visibility: internal
+    description: '#915（map の図のアイコンと分岐のノード、右側の目次のピン止めの位置）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック]
+  - path: refs/915/assets/mock.css
+    visibility: internal
+    description: '#915 のモックの規則: 配布物の CSS の上に、map のノードの画像・円柱・分岐の形状の案と、右側の目次のピン止めの位置の画面の見本を重ねる。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック]
   - path: refs/792/index.md
     visibility: internal
     description: '#792（左右に並べる差分と箇条書きの記号の位置、狭い幅の右側の目次のバーの見せ方）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'

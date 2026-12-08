@@ -45,6 +45,7 @@
 | [map-diagram](./map-diagram/index.html) | Mermaid と補足で書いた map の図（全体・グループの中・閉じたグループとまとめた線・案内の最初と最後・再生の一時停止・狭い幅） |
 | [map-er-state](./map-er-state/index.html) | map の ER 図・状態遷移図（テーブルの列と多重度・分類の箱・列と分類の開閉・状態遷移図の開始と終了と分岐・入れ子の状態・遷移の再生・狭い幅） |
 | [map-er-toggle-direction](./map-er-toggle-direction/index.html) | map の ER 図・クラス図の開閉のボタン（枠線の無い山形・閉じたときに数を出さない）と、ER 図の関連の線のデータの印の 1 対多の向き（行が増える関連のマーカーとの同時の表示・狭い幅） |
+| [map-node-shapes](./map-node-shapes/index.html) | map の図のノードに記載したアイコン・画像・円柱（構成図とアーキテクチャ図・対応の無いアイコンの名前の記載の警告）と、分岐のノードの見せ方の今と案（角の菱形のマーク・菱形・左右の端を尖らせた六角形）、狭い幅・暗い配色 |
 | [map-node-text](./map-node-text/index.html) | map の図のノードの名前・種類の行・線のラベルの文字の大きさと太さ（今の見た目・案 A の太字にしない 13px と 11px・案 B の中くらいの太さ、構成図と C4 図・狭い幅） |
 | [map-wire-ports](./map-wire-ports/index.html) | map の図で同じノードの同じ辺に出入りする線の端の並べ方（今の見た目・案 A の 16px 間隔・案 B の 8px 間隔、分岐から 3 本と上下の辺に 4 本と 2 本・狭い幅） |
 | [map-wire-hit](./map-wire-hit/index.html) | map の図の線の押せる範囲を区間ごとの帯に分けた確認用の図（フォーカスを持つ帯と帯の幅を URL で切り替えて axe の target-size にかける） |
@@ -82,6 +83,7 @@
 | [section](./section/index.html) | 見出しのアンカーと、見出しから開閉するセクション（h1 のセクションを含む）・右側の目次の上部のすべて展開とすべて折りたたむ・Shift を押しながらの入れ子の開閉 |
 | [settings-gear](./settings-gear/index.html) | VS Code 拡張機能のプレビューから設定を開く歯車のボタン（エディタのタイトルバーの歯車と、プレビューの中の歯車とテーマのメニュー）の通常・ホバー・フォーカス・押下・メニューを開いた状態 |
 | [side-toc-head](./side-toc-head/index.html) | 右側の目次の頭（すべて展開・すべて折りたたむ・ピン止めの 3 つのボタン）と、ピン止めのボタンのアイコンの案ごとの押す前・ホバー・フォーカス・押した後 |
+| [side-toc-pin-position](./side-toc-pin-position/index.html) | hover の出し方の右側の目次で、ピン止めのボタンを押す前と押した後（今・修正後）の目次のブロックの位置（描く先の要素が画面の幅いっぱい・画面より狭い） |
 | [side-toc-narrow-band](./side-toc-narrow-band/index.html) | 狭い幅の右側の目次のバーの固定の見せ方の今と案（先頭にだけ配置する・下へスクロール中は隠す・ボタンだけを固定する） |
 | [steps](./steps/index.html) | 番号と線でつないだ手順と、閉じたステップ・`title=` のタイトル・読み込めない指定の記載の警告 |
 | [syntax-warning](./syntax-warning/index.html) | 読み込めない指定とその修正方法を作成者へ通知する記載の警告 |
