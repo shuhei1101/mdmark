@@ -5230,3 +5230,9 @@ files:
   tags:
   - topic:pr
   - pr:905
+- path: 913/README.md
+  name: 'PR #913 目次と概要'
+  description: 'PR #913「VS Code 拡張機能が mount に指定する設定の型とキーを MdmarkConfig から導き、プレビューと書き出しで code・media の設定を有効にする」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:913
