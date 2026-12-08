@@ -6,6 +6,8 @@ import { join } from "node:path";
 import * as vscode from "vscode";
 import {
   audit,
+  CODE_WRAP_MEDIA_CONFIG,
+  CODE_WRAP_MEDIA_MARKDOWN,
   clickInPreview,
   distPath,
   distRequests,
@@ -1251,5 +1253,58 @@ suite("プレビューを開く", () => {
     assert.deepStrictEqual(openedUrls, [
       vscode.Uri.file(join(workspaceDir(), "docs/media/voice.m4a")).toString(),
     ]);
+  });
+
+  // 設定の code と media を mount に指定し、マーカーの無いコードブロックを折り返し、大きさを記載しない動画を設定の幅と高さの上限で描く
+  test("test_normal_when_code_wrap_and_media", async () => {
+    // 準備
+    await stub.setTags(["v0.10.0"]);
+    const samples = join(REPO_ROOT, "docs/mock/refs/263/assets/media");
+    await writeFixture("clip.mp4", await readFile(join(samples, "demo.mp4")));
+    await writeFixture("guide.md", CODE_WRAP_MEDIA_MARKDOWN);
+    await writeFixture("mdmark.config.yaml", CODE_WRAP_MEDIA_CONFIG);
+    await openMarkdown("guide.md");
+    // 実行
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered(record);
+    // 検証: mount に指定した設定
+    const config = renders(record).at(-1)?.config;
+    assert.deepStrictEqual(config?.code, { wrap: true });
+    assert.deepStrictEqual(config?.media, {
+      width: "50%",
+      "max-height": "40%",
+    });
+    // 検証: コードブロックを折り返す
+    await waitFor(
+      async () => (await inspect("pre.mdmark-code-wrap")).length === 1,
+      {
+        message: "コードブロックを折り返さない",
+      },
+    );
+    const [pre] = await inspect("pre.mdmark-code-wrap");
+    assert.ok(pre && pre.scrollWidth <= pre.clientWidth, JSON.stringify(pre));
+    // 検証: 動画の幅は本文の幅の 50%、高さの上限は画面の高さの 40%
+    await waitFor(async () => (await inspect("video")).length === 1, {
+      message: "動画を描かない",
+    });
+    const [body] = await inspect(":has(> .mdmark-media)");
+    const [figure] = await inspect(".mdmark-media");
+    const [video] = await inspect("video");
+    const [root] = await inspect("html");
+    assert.ok(body && figure && video && root);
+    assert.ok(
+      Math.abs(figure.width - body.clientWidth * 0.5) <= 1,
+      JSON.stringify({ body: body.clientWidth, figure: figure.width }),
+    );
+    assert.ok(
+      video.width <= figure.width + 1,
+      JSON.stringify({ video, figure }),
+    );
+    assert.ok(
+      Math.abs(Number.parseFloat(video.maxHeight) - root.clientHeight * 0.4) <=
+        1,
+      JSON.stringify({ maxHeight: video.maxHeight, height: root.clientHeight }),
+    );
   });
 });

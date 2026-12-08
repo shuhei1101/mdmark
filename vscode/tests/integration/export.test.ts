@@ -13,6 +13,8 @@ import { pathToFileURL } from "node:url";
 import playwright from "playwright";
 import * as vscode from "vscode";
 import {
+  CODE_WRAP_MEDIA_CONFIG,
+  CODE_WRAP_MEDIA_MARKDOWN,
   guideMarkdown,
   installMessages,
   installOpenExternal,
@@ -143,6 +145,8 @@ function exportedData(html: string): {
     mermaid?: { url?: string };
     tooltips?: { placement?: string };
     syntax?: { url?: string };
+    code?: { wrap?: boolean };
+    media?: { width?: string; "max-height"?: string };
   };
 } {
   const found = html.match(
@@ -590,6 +594,60 @@ suite("HTML に書き出す", () => {
       const button = exported.page.locator("button.mdmark-param-copy");
       await button.waitFor();
       assert.strictEqual(await button.textContent(), "コピー");
+    } finally {
+      await exported.close();
+    }
+  });
+  // 設定の code と media を書き出した HTML に埋め、file:// で開いてマーカーの無いコードブロックを折り返し、大きさを記載しない動画を設定の幅と高さの上限で描く
+  test("test_normal_when_code_wrap_and_media", async () => {
+    // 準備
+    const samples = join(REPO_ROOT, "docs/mock/refs/263/assets/media");
+    await writeFixture(
+      "docs/clip.mp4",
+      await readFile(join(samples, "demo.mp4")),
+    );
+    await writeFixture("docs/guide.md", CODE_WRAP_MEDIA_MARKDOWN);
+    await writeFixture("mdmark.config.yaml", CODE_WRAP_MEDIA_CONFIG);
+    await openMarkdown("docs/guide.md");
+    trackFile("docs/guide.html");
+    // 実行
+    await vscode.commands.executeCommand("mdmark.exportHtml");
+    // 検証: 埋めた設定
+    const path = join(workspaceDir(), "docs", "guide.html");
+    await waitFor(() => existsSync(path), { message: "書き出されない" });
+    const { config } = exportedData(await readFixture("docs/guide.html"));
+    assert.deepStrictEqual(config.code, { wrap: true });
+    assert.deepStrictEqual(config.media, { width: "50%", "max-height": "40%" });
+    // 検証: file:// で開いて、コードブロックを折り返し、動画を設定の幅と高さの上限で描く
+    const exported = await openExported(path);
+    try {
+      await exported.page.waitForSelector("pre.mdmark-code-wrap");
+      await exported.page.waitForSelector("video");
+      const sizes = await exported.page.evaluate(() => {
+        const pre = document.querySelector("pre.mdmark-code-wrap");
+        const figure = document.querySelector(".mdmark-media");
+        const video = document.querySelector("video");
+        return {
+          preScroll: pre?.scrollWidth ?? 0,
+          preClient: pre?.clientWidth ?? 0,
+          body: figure?.parentElement?.clientWidth ?? 0,
+          figure: figure?.getBoundingClientRect().width ?? 0,
+          video: video?.getBoundingClientRect().width ?? 0,
+          maxHeight: video ? getComputedStyle(video).maxHeight : "",
+          viewport: document.documentElement.clientHeight,
+        };
+      });
+      assert.ok(sizes.preScroll <= sizes.preClient, JSON.stringify(sizes));
+      assert.ok(
+        Math.abs(sizes.figure - sizes.body * 0.5) <= 1,
+        JSON.stringify(sizes),
+      );
+      assert.ok(sizes.video <= sizes.figure + 1, JSON.stringify(sizes));
+      assert.ok(
+        Math.abs(Number.parseFloat(sizes.maxHeight) - sizes.viewport * 0.4) <=
+          1,
+        JSON.stringify(sizes),
+      );
     } finally {
       await exported.close();
     }

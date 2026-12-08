@@ -18,6 +18,7 @@ import * as vscode from "vscode";
 import type {
   AxeViolation,
   HostMessage,
+  InspectedElement,
   WebviewMessage,
 } from "../../src/messages.ts";
 import type { TagRequestTiming } from "./stub-server.ts";
@@ -51,19 +52,6 @@ type TestApi = {
   readPreviewZoom: () => unknown;
   writePreviewZoom: (value: unknown) => Promise<void>;
   isPreviewOpen: () => boolean;
-};
-
-/** Webview の要素 1 つの様子 */
-export type InspectedElement = {
-  tagName: string;
-  className: string;
-  attributes: Record<string, string>;
-  text: string;
-  naturalWidth?: number;
-  top: number;
-  height: number;
-  currentTime?: number;
-  readyState?: number;
 };
 
 /** 開いたパネルと、拡張機能と Webview の間で行き来したメッセージ */
@@ -889,3 +877,19 @@ export function watchChildProcesses(): {
     },
   };
 }
+
+/** `wrap` のマーカーの無い長い 1 行の `ts` のコードブロックと、大きさを記載しない動画を持つ Markdown */
+export const CODE_WRAP_MEDIA_MARKDOWN = [
+  "# 折り返しと動画",
+  "",
+  "```ts",
+  `const message = "${"パネルの幅より長い行".repeat(40)}";`,
+  "```",
+  "",
+  "![動画](clip.mp4)",
+  "",
+].join("\n");
+
+/** 設定の `code` と `media` を記載した `mdmark.config.yaml` */
+export const CODE_WRAP_MEDIA_CONFIG =
+  'code:\n  wrap: true\nmedia:\n  width: "50%"\n  max-height: "40%"\n';
