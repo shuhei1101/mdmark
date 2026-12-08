@@ -30,6 +30,7 @@
     const LUCIDE = {
       user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
       zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+      split: '<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',
       box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
     };
     /** 画像のノードの見本の画像（書き出した HTML では埋めた画像になる） */
@@ -167,7 +168,8 @@ architecture-beta
     add(catalog, "h2", "分岐のノードの見せ方（#910）");
     add(catalog, "p", "分岐のノード「保存先を持つか」と、30 文字を超える「書き込む権限を持たない読者が…」を、通常のノードと並べる", "state-note");
     sample("今の見た目", "分岐のノードも四角で描き、ほかのノードと見分けられない", FLOW("今の見た目"), { q1: {}, q2: {} });
-    sample("案 A: 四角のまま、左上の角に菱形のマークを配置する（推奨）", "文字の量と配置は通常のノードと同じ。角の小さな菱形で分岐と見分ける", FLOW("案 A"), { q1: { shape: "decision" }, q2: { shape: "decision" } }, { variant: "decision-a" });
+    sample("案 A2: 四角のまま、種類の行に分岐のアイコンを描く（推奨）", "案 A の見せ方で、枠の外の菱形の代わりに、記載したアイコンと同じ種類の行へ分岐のアイコン（Lucide の split）を描く", FLOW("案 A2"), { q1: { icon: "split" }, q2: { icon: "split" } });
+    sample("案 A: 四角のまま、左上の角に菱形のマークを配置する", "文字の量と配置は通常のノードと同じ。角の小さな菱形で分岐と見分ける", FLOW("案 A"), { q1: { shape: "decision" }, q2: { shape: "decision" } }, { variant: "decision-a" });
     sample("案 B: 菱形で描き、文字が収まるまで広げる", "Mermaid と同じ菱形。文字を収めると菱形はノードの 2 倍の幅と高さになる（ここでは配置を広げずに重ねているため、隣の線とノードに重なる）", FLOW("案 B"), { q1: { shape: "decision" }, q2: { shape: "decision" } }, { variant: "decision-b" });
     sample("案 C: 左右の端を尖らせた六角形で描く", "文字の量はほぼ通常のノードと同じ。Mermaid の <code>{{ }}</code>（準備の六角形）と形状が近い", FLOW("案 C"), { q1: { shape: "decision" }, q2: { shape: "decision" } }, { variant: "decision-c" });
 

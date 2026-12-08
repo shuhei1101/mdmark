@@ -1,0 +1,13 @@
+confirmations:
+  - topic: map の図に記載したアイコンを描く場所
+    decision: 種類の行（設定の map.kinds のアイコンと同じ場所）に小さく描く。画像は名前の上に 28px で描く（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4840661304
+  - topic: map の図のノードの画像が読み込めないときの見せ方
+    decision: 画像を描かず、名前だけを描く（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4840662394
