@@ -1,0 +1,47 @@
+$ npx vitest run --project 'unit*' tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-vscode-derive-preview-config-from-mdmark-config
+
+ ❯ |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts (19 tests | 1 failed) 1154ms
+   × test_inspect 109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts > test_inspect
+AssertionError: expected { tagName: 'h1', className: 'x', …(4) } to match object { top: Any<Number>, …(5) }
+(6 matching properties omitted from actual)
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/document-view.browser.test.ts/test_inspect.png
+
+- Expected
++ Received
+
+  {
+-   "clientHeight": Any<Number>,
+-   "clientWidth": Any<Number>,
+    "height": 44,
+-   "scrollWidth": Any<Number>,
+    "top": 21.4375,
+-   "width": Any<Number>,
+  }
+
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=973c03e8:2540:10
+ ❯ Proxy.<anonymous> node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/index.uwTEEBsB-Cm3Wu9lp.js?v=973c03e8:2435:14
+ ❯ tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts:376:21
+    374|   expect(image).toMatchObject({ tagName: "img", naturalWidth: 1 });
+    375|   for (const element of [heading, image]) {
+    376|     expect(element).toMatchObject({
+       |                     ^
+    377|       top: expect.any(Number),
+    378|       height: expect.any(Number),
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=973c03e8:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  19:35:53
+   Duration  1.62s (tests 93%, worker 6%)
+
