@@ -581,8 +581,11 @@ test("test_load_config_when_code_and_media", async () => {
 // MDMARK_CONFIG_KEYS のうち assets を除く全てのキーを config に入れる（正常系）
 test("test_load_config_when_all_keys", async () => {
   // 準備
-  const { loadConfig: load, PREVIEW_KEYS, PREVIEW_EXCLUDED_KEYS } =
-    await loadModule();
+  const {
+    loadConfig: load,
+    PREVIEW_KEYS,
+    PREVIEW_EXCLUDED_KEYS,
+  } = await loadModule();
   const { MDMARK_CONFIG_KEYS } = await import("../../../../src/config.ts");
   const STRING_KEYS = ["colorTheme", "colorScheme"];
   const yaml = MDMARK_CONFIG_KEYS.map((key) =>
