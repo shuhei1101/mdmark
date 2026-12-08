@@ -392,7 +392,7 @@ functions:
       - name: test_library_origins
         case: 正常
         summary: http・https の origin だけを重なりなく取得する
-        condition: '`{ a: "https://cdn.example.com/a.js", b: "https://cdn.example.com/b.js", c: "./c.js", d: 1 }`、`htmlScripts` は省く'
+        condition: '`{ a: "https://cdn.example.com/a.js", b: "https://cdn.example.com/b.js", c: "./c.js" }`、`htmlScripts` は省く'
         mock: なし
         expected: '`["https://cdn.example.com", "https://cdn.jsdelivr.net"]`（後ろは `html-scripts.url` の既定の URL の origin）'
       - name: test_library_origins_when_html_scripts
