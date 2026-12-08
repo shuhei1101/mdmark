@@ -103,6 +103,11 @@ const inspectElement = (element: Element): InspectedElement => {
     text: element.textContent ?? "",
     top: rect.top,
     height: rect.height,
+    width: rect.width,
+    clientWidth: element.clientWidth,
+    clientHeight: element.clientHeight,
+    scrollWidth: element.scrollWidth,
+    maxHeight: getComputedStyle(element).maxHeight,
   };
   if (element instanceof HTMLImageElement) {
     inspected.naturalWidth = element.naturalWidth;

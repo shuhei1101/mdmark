@@ -64,6 +64,16 @@ export type InspectedElement = {
   currentTime?: number;
   /** `video`・`audio` のときだけ。要素の `readyState`（4 は再生に足りるデータを読み込めた） */
   readyState?: number;
+  /** 幅（px） */
+  width: number;
+  /** 要素の `clientWidth`（px） */
+  clientWidth: number;
+  /** 要素の `clientHeight`（px） */
+  clientHeight: number;
+  /** 要素の `scrollWidth`（px） */
+  scrollWidth: number;
+  /** `getComputedStyle` の `max-height` の値（`none` か `{数}px`） */
+  maxHeight: string;
 };
 
 /** 結合テストが受け取る axe-core の違反 1 件 */
