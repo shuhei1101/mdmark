@@ -311,6 +311,33 @@ scenarios:
       - 書き出した HTML の `title` 要素が `配布の手順`
       - Markdown と同じフォルダに、Markdown と同じ名前の `.html` が 1 つ記載される
     test: test_normal_when_frontmatter_title
+  - name: 正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）
+    setup:
+      - name: 折り返しと動画の大きさを記載したワークスペース
+        description: 『VSCodeでプレビューを開く』の正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）と同じ `mdmark.config.yaml` と Markdown を配置したフォルダ
+      - name: Mock
+        description: 正常シナリオと同じ。書き出した HTML は Chromium で file:// で開く
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant B as ブラウザ（Chromium）
+        W->>EX: mdmark: HTML に書き出す
+        EX->>EX: 重ねた設定の code と media を mount に指定する HTML を書き込む
+        W->>B: 書き出した HTML を file:// で開く
+        B-->>W: 折り返したコードブロックと、記載した幅と高さの上限の動画
+      ```
+
+      <!-- /map -->
+    expected:
+      - 書き出した HTML を Chromium で開くと、`ts` のコードブロックが枠の幅で折り返し、横にスクロールしない
+      - 動画の幅が本文の幅の 50% で、高さの上限が画面の高さの 40%
+    test: test_normal_when_code_wrap_and_media
+    refs:
+      - SC-472-10#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
 lead: 文書の作成者が、開いている Markdown をコマンドパレットから HTML に書き出し、既定のブラウザで開く。
 primary_actor: 文書の作成者
 stakeholders:

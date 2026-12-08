@@ -567,6 +567,34 @@ scenarios:
       - プレビューのパネルが左の列の表のタブになり、右の列にはプレビューのパネルが残らない
       - パネルに `b.md` の見出しが描かれ、タブのタイトルが `b.md` の名前になる
     test: test_normal_when_already_open_same_column
+  - name: 正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）
+    setup:
+      - name: 折り返しと動画の大きさを記載したワークスペース
+        description: '`wrap` のマーカーの無い、表示する枠より長い 1 行の `ts` のコードブロックと、`{width=…}`・`{max-height=…}` の無い動画を 1 つずつ持つ Markdown と、`code.wrap: true`・`media.width: 50%`・`media.max-height: 40%` を記載した `mdmark.config.yaml` を配置したフォルダ'
+        notes: 動画は同じフォルダの手元のファイル
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>EX: mdmark.openPreviewToSide
+        EX->>EX: 重ねた設定から code と media を取り出す
+        EX->>PV: 横の列にパネルを開き、Markdown の全文と設定を送信する
+        PV->>PV: mount で描く
+        PV-->>W: 折り返したコードブロックと、記載した幅と高さの上限の動画
+      ```
+
+      <!-- /map -->
+    expected:
+      - パネルの `ts` のコードブロックが枠の幅で折り返し、横にスクロールしない
+      - パネルの動画の幅が本文の幅の 50%
+      - パネルの動画の高さの上限が画面の高さの 40%
+    test: test_normal_when_code_wrap_and_media
 lead: 文書の作成者が、VS Code で開いている Markdown の横に、mdmark で描いたプレビューを開く。拡張機能は読み込む mdmark のバージョンを決め、jsDelivr の版付きの URL から配布物を読み込んで描く。
 primary_actor: 文書の作成者
 stakeholders:
