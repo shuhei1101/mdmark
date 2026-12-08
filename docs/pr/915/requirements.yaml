@@ -1,0 +1,115 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: changed
+    detail: flowchart のアイコン・画像・円柱のノードと分岐のノードを、記載した表現のとおりに見分けられる形状で描く。描かないアイコンの名前は記載の警告で通知する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: changed
+    detail: 右側の目次をピン止めしても、ピン止めの前と同じ位置に目次が留まる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: changed
+    detail: 読者が変えた全ての部品の状態を、文書のキーを指定したときだけ保ち、指定しないときはどの部品の状態も保たない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: following
+    detail: 図の開閉・中へ入った状態を保つ条件が、文書のキーの指定に統一される
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: following
+    detail: 変えた図の高さを保つ条件が、文書のキーの指定に統一される
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-805-1.yaml
+    impact: following
+    detail: 変えた動画の大きさを保つ条件が、文書のキーの指定に統一される
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-13.yaml
+    impact: changed
+    detail: まとめた HTML で文書を行き来したとき、開閉とタブを文書ごとの状態の仕組みで戻し、スクロールの位置だけを履歴の項目ごとに戻す
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: changed
+    detail: プレビューを再描画しても、読者が変えた部品の状態を開いている文書ごとに保つ
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: following
+    detail: 書き出した HTML で部品の状態を保つかが、文書を描くの決まりに統一される
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-6.yaml
+    impact: following
+    detail: VS Code から書き出した HTML で部品の状態を保つかが、書き出した 1 文書の HTML の扱いに統一される
+    depends_on:
+      - docs/scenario/SC-472-56.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-23.yaml
+    impact: run_only
+    detail: 組の無いタブの選択を戻す仕組みが 1 つになるため、選んだタブで開き直すことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: run_only
+    detail: まとめた HTML の開閉の戻し方が 1 つになるため、セクションの開閉が戻ることを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/図を描く-Mermaidと補足で図を描く.md
+    new: false
+    change: flowchart のアイコン・画像・円柱のノードと分岐のノードの記載方法と見え方、描かないアイコンの名前の扱いを追加する
+    status: todo
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: map の flowchart で描く形状とアイコンの記載方法を追加する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: opts.documentKey の説明に、保つ部品の状態（map の図・図の高さ・動画の幅を含む）を追加する
+    status: todo
+  - page: docs/guide/コアコンセプト-図を自動配置して辿る仕組み.md
+    new: false
+    change: map の状態を保つ条件を documentKey の指定に合わせる
+    status: todo
+  - page: docs/guide/構成図の決まり.mark.md
+    new: false
+    change: 図の状態を保つ条件を documentKey の指定に合わせる
+    status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: リサイズハンドル・文書を見分けるキーの意味の保つ条件を documentKey の指定に合わせる
+    status: todo
+  - page: docs/guide/記載する-画像と動画を配置する.md
+    new: false
+    change: 動画の大きさを保つ条件を documentKey の指定に合わせる
+    status: todo
+  - page: docs/mock/components/diagram-frame/index.html
+    new: false
+    change: 図の高さを保つ条件の記述を documentKey の指定に合わせる
+    status: todo
+  - page: docs/mock/components/media/index.html
+    new: false
+    change: 動画の幅を保つ条件の記述を documentKey の指定に合わせる
+    status: todo
+scope_out:
+  - item: 外部のアイコン集（Iconify など）を読み込んで描くこと
+    reason: 配布物の外を読み込まない決まりに反する。対応できない名前は点検で通知する
+    plan: none
+  - item: flowchart 以外の map の図（ER 図・状態遷移図など）の分岐とアイコンの見せ方
+    reason: 子 Issue の要望は flowchart と architecture-beta に限られる
+    plan: none
+  - item: '廃止するキーの頭（mdmark-map: など）で保った状態を DocumentState へ移すこと'
+    reason: sessionStorage はタブを閉じると消え、移さなくても読者が失う状態は再読み込みまでの 1 回分だけ
+    plan: none

@@ -1,0 +1,19 @@
+# VS Code 拡張機能
+
+## 現状
+
+| 分類 | ページ / ファイル | 概要 | 補足 |
+| --- | --- | --- | --- |
+| 実装 | [vscode/src/webview/features/preview/panel/document-view.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/webview/features/preview/panel/document-view.ts) | プレビューの `mount` の呼び出し | `documentKey` を指定しない。今は map の図・図の高さ・動画の幅だけを保つ。#909 |
+| 実装 | [vscode/src/export/html.ts](https://github.com/shuhei1101/mdmark/blob/develop/vscode/src/export/html.ts) | 書き出した HTML の `mount` の呼び出し | `documentKey` を指定しない。#909 |
+
+## 変更方針
+
+| 対象 | 方針 | 補足 |
+| --- | --- | --- |
+| プレビュー | 開いている Markdown のパスを `documentKey` に指定して `mount` し、map の図・図の高さ・動画の幅に加えて開閉・タブ・表の状態も再描画の後に保つ | - |
+| 書き出した HTML | ライブラリ本体の書き出した 1 文書の HTML と同じ扱いにする | `未確定`（インターフェース定義設計）。要件の推奨 A |
+
+## テスト結果
+
+なし（テスト作成・実装で記入する）

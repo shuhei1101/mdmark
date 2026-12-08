@@ -1,0 +1,84 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書が全てあり、棚卸しは要らない
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: Lucide のアイコン・SVG の形状・sessionStorage など既に使用している仕組みの組み合わせで、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 利用者のつなぎの流れは変わらず、変わるのは単一ユースケースの中の振る舞いだけ
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: docs/design-policy.md があり、変更は見た目の方向を変えない（判定フローチャート『モック要否』の Q4 が YES）
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 が NO）
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: 単一ユースケース設計
+    status: todo
+  - process: モック作成
+    status: todo
+    note: 分岐のノードの見せ方・アイコンと円柱のノード・ピン止めの前後の右側の目次（判定フローチャート『モック要否』の Q3 が YES。#910 は見せ方を作る側に任せている）
+  - process: データ設計
+    status: skipped
+    reason: 文書の記法・設定のデータ構造は変わらない。保つ状態の構造はモジュール構成 document-state.logic.ts が持つ
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: インターフェース定義設計
+    status: todo
+    note: 『文書を描く』の documentKey と制約「文書のキーで状態を保つ」・状態を保つ部品の追加先・書き出した HTML の扱い
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP のツールを変えない（判定フローチャート『機能を呼ぶインターフェースの選び方』の対象外）
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: エージェントフロー・LLM の呼び出しを変えない
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM・意思決定モデルを使用しない（判定フローチャート『精度評価をするか』の Q1 が NO）
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: 部品設計
+    status: todo
+    note: mapの構成図（アイコン・画像・円柱・分岐のノード）・mapのアーキテクチャ図（外部のアイコン集の名前）・右側の目次（ピン止めの前後の位置）
+  - process: 画面設計
+    status: skipped
+    reason: 変わる UI 項目は部品設計（docs/component）が持つ。画面設計（docs/screen）の画面の項目と操作は変わらない
+    updated_by: planner
+    updated_at: '2026-12-08T11:40:03.107811+00:00'
+  - process: モジュール構成設計
+    status: todo
+    note: flowchart.ts・layout.ts・map.part.ts・architecture.ts・check.ts・side-toc.interact.ts・document-state.logic.ts・state.ts・view-state.ts・diagram-resize.interact.ts・media-resize.interact.ts・tabs.interact.ts・mount.ts・viewer の bundle.ts・index.ts・VS Code 拡張機能のプレビューと書き出し
+  - process: ドキュメント修正
+    status: todo
+    note: requirements.yaml の更新ドキュメント（公開ドキュメント・モックの記述）
+  - process: 単体テスト作成
+    status: todo
+  - process: 実装
+    status: todo
+  - process: 結合テスト作成
+    status: todo
