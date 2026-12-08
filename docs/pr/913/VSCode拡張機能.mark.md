@@ -61,10 +61,41 @@ lint: `テスト結果/20261208192322_00bf0f78_lint.log`（`tests/unit/src/tree/
 
 | 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
 | --- | --- | --- | --- |
-| `docs/` の設計書・ガイド・`docs/pr/913/`・`docs/pr/files.yml` | R7（実行に影響しない文書） | - | - |
-| `src/config.ts` | R7（定数 `MDMARK_CONFIG_KEYS` を足しただけで、描画は変えない） | - | - |
+| `docs/config/CFG-472-2.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/guide/VSCode拡張機能.mark.md` | R7（実行に影響しない文書） | - | - |
+| `docs/interface/IF-472-15.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/interface/IF-472-21.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/interface/IF-472-22.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/module/MOD-472-102.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/module/MOD-472-104.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/module/MOD-472-116.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/module/MOD-472-304.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/module/MOD-472-90.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/README.md` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/VSCode拡張機能.mark.md` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/requirements.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/tasks.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/テスト結果/20261208192319_833fbe73_単体テスト.log` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/テスト結果/20261208192322_00bf0f78_lint.log` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/テスト結果/20261208192554_00bf0f78_単体テスト.log` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/ライブラリ本体.mark.md` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/反映作業/VS Code 拡張機能の入れ替え/dry-run.log` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/反映作業/VS Code 拡張機能の入れ替え/実行.sh` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/反映作業/VS Code 拡張機能の入れ替え/疎通確認.sh` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/反映作業/VS Code 拡張機能の入れ替え/確認.sh` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/反映作業/index.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/要件.mark.md` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/files.yml` | R7（実行に影響しない文書） | - | - |
+| `docs/scenario/SC-472-10.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/scenario/SC-472-6.yaml` | R7（実行に影響しない文書） | - | - |
 | `src/config-files.ts` | R7（`validateConfig` が `code` を検める。`mdmark check` が設定の誤りを返す） | `tests/integration/lib/check-config.test.ts` | - |
-| `vscode/src/config.ts`・`vscode/src/export/embed.ts`・`vscode/src/preview/panel.ts`・`vscode/package.json`・`vscode/package-lock.json` | R7（プレビューと書き出しの設定の取り出し） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
-| `tests/unit/` | R7（単体テスト） | - | - |
+| `src/config.ts` | R7（定数 `MDMARK_CONFIG_KEYS` を追加しただけで、描画は変えない） | - | - |
+| `tests/unit/src/config-files.test.ts` | R7（単体テスト） | - | - |
+| `tests/unit/vscode/src/config.test.ts` | R7（単体テスト） | - | - |
+| `vscode/package-lock.json` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/package.json` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/src/config.ts` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/src/export/embed.ts` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/src/preview/panel.ts` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
 
 VS Code 拡張機能の結合テストに、IF-472-22・IF-472-15 の `test_normal_when_code_wrap_and_media` を結合テスト作成で追加する。
