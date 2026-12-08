@@ -595,7 +595,7 @@ flows:
         U->>EX: 左の列で c.md のタブを選ぶ（onDidChangeActiveTextEditor）
         EX->>EX: 描く Markdown を c.md に替える。フォルダが同じなので HTML は入れない
         EX->>PV: render（c.md の uri・全文）
-        PV->>PV: update で描く
+        PV->>PV: c.md の uri を documentKey にして mount で描く
         PV->>EX: rendered
         EX->>PV: scrollToLine（5 番目のセクションの見出しの行）
       ```
@@ -607,6 +607,37 @@ flows:
       - mdmark のパネルが 1 つのままで、タイトルが `プレビュー c.md`
       - Webview の見えている先頭から 1 行分の高さの中に、`c.md` の 5 番目のセクションの見出しがある
     test: test_normal_when_editor_switched_in_same_folder
+  - name: 正常系（別の Markdown へ切り替えて戻る）
+    summary: Markdown の `uri` を文書のキーにして描き、別の Markdown へ切り替えて戻ると、読者が変えた部品の状態で描く
+    setup:
+      - name: 同じフォルダの 2 つの Markdown のワークスペース
+        description: '見出し `## 導入` の直後に `<!-- section: {"open": false} -->` を持ち、グループ `lib` を持つ map の構成図を持つ `a.md` と、同じ見出し・マーカーと同じグループの ID の map の構成図を持つ `b.md` を同じフォルダに配置し、左の列のエディタのタブで両方を開き、`a.md` を表にして右の列にプレビューを開いた状態'
+      - name: Mock
+        description: 正常系（同じフォルダの Markdown へ切り替える）と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant U as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as Webview
+        U->>PV: 導入のセクションを開き、lib のグループを閉じる
+        U->>EX: 左の列で b.md のタブを選ぶ（onDidChangeActiveTextEditor）
+        EX->>PV: render（b.md の uri・全文）
+        PV->>PV: b.md の uri を documentKey にして mount で描く
+        U->>EX: 左の列で a.md のタブを選ぶ
+        EX->>PV: render（a.md の uri・全文）
+        PV->>PV: a.md の uri を documentKey にして mount で描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`b.md` を描いた後、導入のセクションのボタンの `aria-expanded` が `false` で、`lib` のグループが開いている'
+      - '`a.md` に戻した後、導入のセクションのボタンの `aria-expanded` が `true` で、`lib` のグループが閉じている'
+    test: test_normal_when_switched_back
+    refs:
+      - SC-472-10#scenarios[正常シナリオ（別の Markdown へ切り替えて戻る）]
 lead: 開いているプレビューを、Markdown と設定ファイルの最後の内容で再描画する。
 idempotent: true
 side_effects: Webview へ `render`・`configError`・`configOk`・`scrollToLine` を送信する。差分でないパネルが描く Markdown をアクティブな Markdown のエディタの文書に替え、タブのタイトルを替える。Markdown と設定ファイルは書き換えない
@@ -660,7 +691,7 @@ constraints:
   - item: 設定ファイルを読み込めないとき
     constraint: '重ねた設定ファイルのどれかを YAML として読み込めないときは `YAMLParseError` の `linePos[0].line`（1 始まり）を `line` に、設定の構造に合わないときは最初のずれのキーを `settingKey` に入れ、そのファイルのパス（『設定を重ねて読み込む』の制約「パスの表示」）を `path` に入れて `configError` を送信する。前に使用した設定があれば残し、無ければそのファイルを除いた残りの設定で描く。読み込めるようになったら、変更後の設定の `render` と `configOk` を送信する'
   - item: 設定が変わったときの描き方
-    constraint: Webview は `config` と `aliases` が前と同じときは `update`、どちらかが違うときは `destroy` してから `mount` で描く。スクロールの位置は再描画する前の位置を保つ
+    constraint: Webview は `render` の `uri`・`config`・`aliases` が前と同じときは `update`、どれかが違うときは `destroy` してから `mount` で描く。`mount` の `opts.documentKey` には `render` の `uri` を指定し、描く Markdown を替えて戻ったときに、読者が変えた部品の状態をその Markdown の状態で描く（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。スクロールの位置は再描画する前の位置を保つ
     notes: '`update` は `mount` に指定した設定を使用する（文書を描く.ts のレスポンス）'
   - item: 差分のパネルを再描画するきっかけ
     constraint: 差分のパネルは、変更後の文書の変更・保存だけを制約「再描画するきっかけ」のとおり受け、変更前の文書の変更では再描画しない。設定ファイルと設定の変更は他のパネルと同じ
