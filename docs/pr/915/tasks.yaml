@@ -35,7 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T11:40:03.107811+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T11:50:45.389001+00:00'
   - process: モック作成
     status: todo
     note: 分岐のノードの見せ方・アイコンと円柱のノード・ピン止めの前後の右側の目次（判定フローチャート『モック要否』の Q3 が YES。#910 は見せ方を作る側に任せている）
