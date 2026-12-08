@@ -1,0 +1,24 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: changed
+    detail: 設定ファイルに記載したコードブロックの既定の折り返しと動画の幅・高さの上限が、プレビューでも有効になる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-6.yaml
+    impact: changed
+    detail: 設定ファイルに記載したコードブロックの既定の折り返しと動画の幅・高さの上限が、書き出した HTML でも有効になる
+    depends_on: []
+docs:
+  - page: docs/config/CFG-472-2.yaml
+    new: false
+    change: 拡張機能が取り出すキーに map・code・media の行を追加する
+    status: todo
+  - page: docs/guide/VSCode拡張機能.mark.md
+    new: false
+    change: 「設定ファイルのキー」の表に mermaid・map・code・media の行を追加する
+    status: todo
+scope_out:
+  - item: 記法・機能の一覧と既定値（DEFAULT_FEATURES・SYNTAX_MARKS など）を 1 か所の定義にまとめる
+    reason: 設定のキーの一覧でなく記法・機能の一覧が対象で、要望に含まれない。この作業 PR が追加する MdmarkConfig のキーの一覧と持ち方を合わせる
+    plan: '#906'
