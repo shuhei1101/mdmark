@@ -74,6 +74,8 @@ lint: `テスト結果/20261208192322_00bf0f78_lint.log`・`テスト結果/2026
 | `docs/module/MOD-472-104.ts.yaml` | R7（実行に影響しない文書） | - | - |
 | `docs/module/MOD-472-116.ts.yaml` | R7（実行に影響しない文書） | - | - |
 | `docs/module/MOD-472-304.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/module/MOD-472-52.ts.yaml` | R7（実行に影響しない文書） | - | - |
+| `docs/module/MOD-472-59.ts.yaml` | R7（実行に影響しない文書） | - | - |
 | `docs/module/MOD-472-90.ts.yaml` | R7（実行に影響しない文書） | - | - |
 | `docs/pr/913/README.md` | R7（実行に影響しない文書） | - | - |
 | `docs/pr/913/VSCode拡張機能.mark.md` | R7（実行に影響しない文書） | - | - |
@@ -82,6 +84,9 @@ lint: `テスト結果/20261208192322_00bf0f78_lint.log`・`テスト結果/2026
 | `docs/pr/913/テスト結果/20261208192319_833fbe73_単体テスト.log` | R7（実行に影響しない文書） | - | - |
 | `docs/pr/913/テスト結果/20261208192322_00bf0f78_lint.log` | R7（実行に影響しない文書） | - | - |
 | `docs/pr/913/テスト結果/20261208192554_00bf0f78_単体テスト.log` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/テスト結果/20261208193557_4284e273_単体テスト.log` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/テスト結果/20261208193835_e05bab0a_lint.log` | R7（実行に影響しない文書） | - | - |
+| `docs/pr/913/テスト結果/20261208193835_e05bab0a_単体テスト.log` | R7（実行に影響しない文書） | - | - |
 | `docs/pr/913/ライブラリ本体.mark.md` | R7（実行に影響しない文書） | - | - |
 | `docs/pr/913/反映作業/VS Code 拡張機能の入れ替え/dry-run.log` | R7（実行に影響しない文書） | - | - |
 | `docs/pr/913/反映作業/VS Code 拡張機能の入れ替え/実行.sh` | R7（実行に影響しない文書） | - | - |
@@ -96,10 +101,17 @@ lint: `テスト結果/20261208192322_00bf0f78_lint.log`・`テスト結果/2026
 | `src/config.ts` | R7（定数 `MDMARK_CONFIG_KEYS` を追加しただけで、描画は変えない） | - | - |
 | `tests/unit/src/config-files.test.ts` | R7（単体テスト） | - | - |
 | `tests/unit/vscode/src/config.test.ts` | R7（単体テスト） | - | - |
+| `tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts` | R7（単体テスト） | - | - |
 | `vscode/package-lock.json` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
 | `vscode/package.json` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
 | `vscode/src/config.ts` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
 | `vscode/src/export/embed.ts` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/src/messages.ts` | R7（VS Code 拡張機能のプレビューの Webview と、その結合テストの共通の処理） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
 | `vscode/src/preview/panel.ts` | R7（VS Code 拡張機能のプレビューと書き出しの設定） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/src/webview/features/preview/panel/document-view.ts` | R7（VS Code 拡張機能のプレビューの Webview と、その結合テストの共通の処理） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/tests/integration/export.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/export.test.ts` | - |
+| `vscode/tests/integration/helpers.ts` | R7（VS Code 拡張機能のプレビューの Webview と、その結合テストの共通の処理） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `vscode/tests/integration/preview-open.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/preview-open.test.ts` | - |
+| `vscode/tests/integration/release.test.ts` | R2（結合テストのファイル） | `vscode/tests/integration/release.test.ts` | - |
 
 VS Code 拡張機能の結合テストに、IF-472-22・IF-472-15 の `test_normal_when_code_wrap_and_media` を結合テスト作成で追加する。
