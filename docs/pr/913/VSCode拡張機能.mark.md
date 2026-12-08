@@ -44,6 +44,27 @@
 
 ## テスト結果
 
-| 工程 | 結果 | 補足 |
-| --- | --- | --- |
-| ドキュメント修正 | 実行しない | 設定『VS Code 拡張機能』とガイド『VSCode拡張機能』の文書だけを変え、対応する単体・結合テストが無い |
+### 単体
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `tests/unit/vscode/src/config.test.ts` | 全実行 | 変更 | ✅ | `test_load_config_when_code_and_media`・`test_load_config_when_all_keys` を追加し、`test_library_origins` の値から文字列でない値を除いた<br>Red: `テスト結果/20261208192319_833fbe73_単体テスト.log`<br>全 pass: `テスト結果/20261208192554_00bf0f78_単体テスト.log` |
+| 単体テスト（フロント）の全件 | 全実行 | 実行のみ | ✅ | 3250 テスト pass（ランナー）<br>`テスト結果/20261208192554_00bf0f78_単体テスト.log` |
+
+`test_library_origins` は、`libraryOrigins` の `libraries` の型を `MdmarkConfig["libraries"]`（値が文字列）にしたため、条件の `d: 1` が型の検査を通らなくなった。設定の検めが文字列でない値を落とすため、設計書（MOD-472-104）と合わせて `d: 1` を除いた。
+
+lint: `テスト結果/20261208192322_00bf0f78_lint.log`（`tests/unit/src/tree/tree.syntax.test.ts` の info は base ブランチからあるもの）
+
+### 結合テストの実行範囲
+
+#### 結合テスト（フロント）（TL-3）
+
+| 変更したファイル | 結果 | 実行する結合テスト | 結合テストが無いエントリーポイント |
+| --- | --- | --- | --- |
+| `docs/` の設計書・ガイド・`docs/pr/913/`・`docs/pr/files.yml` | R7（実行に影響しない文書） | - | - |
+| `src/config.ts` | R7（定数 `MDMARK_CONFIG_KEYS` を足しただけで、描画は変えない） | - | - |
+| `src/config-files.ts` | R7（`validateConfig` が `code` を検める。`mdmark check` が設定の誤りを返す） | `tests/integration/lib/check-config.test.ts` | - |
+| `vscode/src/config.ts`・`vscode/src/export/embed.ts`・`vscode/src/preview/panel.ts`・`vscode/package.json`・`vscode/package-lock.json` | R7（プレビューと書き出しの設定の取り出し） | `vscode/tests/integration`（補足「VS Code 拡張機能」のコマンドは全てのファイルを回す） | - |
+| `tests/unit/` | R7（単体テスト） | - | - |
+
+VS Code 拡張機能の結合テストに、IF-472-22・IF-472-15 の `test_normal_when_code_wrap_and_media` を結合テスト作成で追加する。
