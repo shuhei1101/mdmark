@@ -155,12 +155,12 @@ architecture-beta
       const host = document.createElement("div");
       wrap.append(host);
       drawMap(host, markdown, lookPatch(looks, variant));
-      if (warning) wrap.insertAdjacentHTML("beforeend", warning);
+      if (warning) wrap.insertAdjacentHTML("afterbegin", warning);
     };
-    const WARNING = (names) => `<div class="mdmark mdmark-theme-inherit"><div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p>アイコン ${names.map((n) => `<code>${n}</code>`).join("・")} は描けないため、既定のアイコンで描いています。Lucide のアイコンの名前（<code>lucide:box</code> など）か、対応表にある名前を記載してください。</p></div></div>`;
+    const WARNING = (names) => `<div class="mdmark mdmark-theme-inherit"><div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p>アイコン ${names.map((n) => `<code>${n}</code>`).join("・")} は描けないため、既定のアイコンで描いています。対応表にある名前（<code>fa:user</code>・<code>logos:aws-lambda</code> など）を記載してください。</p></div></div>`;
 
     add(catalog, "h2", "アイコン・画像・円柱のノード（#911）");
-    add(catalog, "p", "外部のアイコン集の名前は、要件の推奨 A（Lucide への対応表）で描いている。<code>fa:user</code> は user、<code>logos:aws-lambda</code> は zap に対応し、対応の無い <code>mdi:queue-unknown</code> は既定のアイコン（box）で描いて、図の下に記載の警告を出す", "state-note");
+    add(catalog, "p", "外部のアイコン集の名前は、要件の推奨 A（Lucide への対応表）で描いている。<code>fa:user</code> は user、<code>logos:aws-lambda</code> は zap に対応し、対応の無い <code>mdi:queue-unknown</code> は既定のアイコン（box）で描いて、図の枠の上に記載の警告を出す", "state-note");
     sample("構成図（flowchart）", "アイコンは種類の行（設定の map.kinds のアイコンと同じ場所）、画像は名前の上に描く。円柱は上下の端を楕円にする。読み込めない画像は描かず、名前だけを描く。分岐のノードは今の見た目（四角）のまま", FLOW("変換の流れ"), FLOW_LOOKS, { warning: WARNING(["mdi:queue-unknown"]) });
     sample("アーキテクチャ図（architecture-beta）", "service のアイコンに、組み込みの名前（database・internet）と外部のアイコン集の名前を並べる", ARCH("変換の構成"), ARCH_LOOKS, { warning: WARNING(["mdi:queue-unknown"]) });
 
