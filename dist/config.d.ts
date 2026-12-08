@@ -67,6 +67,8 @@ export type MdmarkConfig = {
         };
     };
 };
+/** `MdmarkConfig` の全てのキーを実行時の値で持つ配列 */
+export declare const MDMARK_CONFIG_KEYS: ReadonlyArray<keyof MdmarkConfig>;
 /** mermaid の図のテーマの名前。`mdmark` は描く先の要素の CSS 変数から作る mdmark の外観のテーマ、ほかは mermaid のテーマの名前 */
 export type MermaidTheme = "mdmark" | "default" | "neutral" | "dark" | "forest" | "base";
 /** ツールチップを持ち主の上と下のどちらに先に出すか。`top` は上に出し、上に収まらないときだけ下に出す。`bottom` は下に出し、下に収まらず上に収まるときだけ上に出す */

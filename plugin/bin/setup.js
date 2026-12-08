@@ -15949,6 +15949,26 @@ var collator = new Intl.Collator("ja", { numeric: true });
 var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
 
 // src/config.ts
+var MDMARK_CONFIG_KEY_SET = {
+  features: true,
+  libraries: true,
+  tooltips: true,
+  syntax: true,
+  assets: true,
+  "side-toc": true,
+  media: true,
+  code: true,
+  table: true,
+  colorTheme: true,
+  colorScheme: true,
+  labels: true,
+  "html-scripts": true,
+  mermaid: true,
+  map: true
+};
+var MDMARK_CONFIG_KEYS = Object.keys(
+  MDMARK_CONFIG_KEY_SET
+);
 var MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
 var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
 
@@ -16149,6 +16169,7 @@ var CONFIG_KEY_VALIDATORS = [
   ["assets", kept(isValidAssets)],
   ["side-toc", kept(isValidSideToc)],
   ["media", kept(isValidMedia)],
+  ["code", kept(isValidCode)],
   ["table", kept(isValidTable)],
   ["map", kept(isValidMap)],
   ["aliases", validateAliases],
@@ -16290,6 +16311,29 @@ function isValidMedia(value, file, issues) {
       );
       return false;
     }
+  }
+  return true;
+}
+function isValidCode(value, file, issues) {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue(
+        file,
+        "code",
+        "`code` \u306F `wrap` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      )
+    );
+    return false;
+  }
+  if (value.wrap !== void 0 && typeof value.wrap !== "boolean") {
+    issues.push(
+      schemaIssue(
+        file,
+        "code.wrap",
+        "`code.wrap` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      )
+    );
+    return false;
   }
   return true;
 }
@@ -41158,7 +41202,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.15.0+develop.4ac15d2"),
+    version: localVersionOf("v0.15.0+develop.6ef6c91"),
     run: runExternal,
     stdout: (line) => console.log(line),
     stderr: (line) => console.error(line)

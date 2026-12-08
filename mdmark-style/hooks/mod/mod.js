@@ -17429,6 +17429,26 @@ var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
 var DEFAULT_LONG_COLUMN_MIN_EM = 45;
 
 // src/config.ts
+var MDMARK_CONFIG_KEY_SET = {
+  features: true,
+  libraries: true,
+  tooltips: true,
+  syntax: true,
+  assets: true,
+  "side-toc": true,
+  media: true,
+  code: true,
+  table: true,
+  colorTheme: true,
+  colorScheme: true,
+  labels: true,
+  "html-scripts": true,
+  mermaid: true,
+  map: true
+};
+var MDMARK_CONFIG_KEYS = Object.keys(
+  MDMARK_CONFIG_KEY_SET
+);
 var COLOR_THEMES = [
   "dev-swiss",
   "theme-paper",

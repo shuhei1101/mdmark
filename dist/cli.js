@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.4ac15d2";
+  return "v0.15.0+develop.6ef6c91";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -66985,6 +66985,26 @@ var findNoSortColumns = (options) => {
 var defaultFilterKind = (long) => long ? "text" : "select";
 
 // src/config.ts
+var MDMARK_CONFIG_KEY_SET = {
+  features: true,
+  libraries: true,
+  tooltips: true,
+  syntax: true,
+  assets: true,
+  "side-toc": true,
+  media: true,
+  code: true,
+  table: true,
+  colorTheme: true,
+  colorScheme: true,
+  labels: true,
+  "html-scripts": true,
+  mermaid: true,
+  map: true
+};
+var MDMARK_CONFIG_KEYS = Object.keys(
+  MDMARK_CONFIG_KEY_SET
+);
 var COLOR_THEMES = [
   "dev-swiss",
   "theme-paper",
@@ -67421,6 +67441,7 @@ var CONFIG_KEY_VALIDATORS = [
   ["assets", kept(isValidAssets)],
   ["side-toc", kept(isValidSideToc)],
   ["media", kept(isValidMedia)],
+  ["code", kept(isValidCode)],
   ["table", kept(isValidTable)],
   ["map", kept(isValidMap)],
   ["aliases", validateAliases],
@@ -67562,6 +67583,29 @@ function isValidMedia(value, file, issues) {
       );
       return false;
     }
+  }
+  return true;
+}
+function isValidCode(value, file, issues) {
+  if (!isRecord4(value)) {
+    issues.push(
+      schemaIssue(
+        file,
+        "code",
+        "`code` \u306F `wrap` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      )
+    );
+    return false;
+  }
+  if (value.wrap !== void 0 && typeof value.wrap !== "boolean") {
+    issues.push(
+      schemaIssue(
+        file,
+        "code.wrap",
+        "`code.wrap` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      )
+    );
+    return false;
   }
   return true;
 }
