@@ -1,0 +1,12 @@
+docs:
+  - page: docs/pr/905/点検結果.mark.md
+    new: true
+    change: 観点ごとの点検の結果（件数・該当するファイルと設計書・問題の有無）と、起票した改善の Issue へのリンクを記載する
+    status: todo
+scope_out:
+  - item: 点検で見つけた構造・設計書と実装のずれ・規約の違反の修正
+    reason: 要望が点検と起票までで、修正は起票する改善の Issue で行う
+    plan: none
+  - item: rule-inject の索引に型のルールが無く案内されない漏れ
+    reason: knowledge 側で対処する
+    plan: shuhei1101/knowledge#634
