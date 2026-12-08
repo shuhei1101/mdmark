@@ -51,11 +51,13 @@
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
 | `tests/unit/vscode/src/config.test.ts` | 全実行 | 変更 | ✅ | `test_load_config_when_code_and_media`・`test_load_config_when_all_keys` を追加し、`test_library_origins` の値から文字列でない値を除いた<br>Red: `テスト結果/20261208192319_833fbe73_単体テスト.log`<br>全 pass: `テスト結果/20261208192554_00bf0f78_単体テスト.log` |
+| `tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts` | `test_inspect` | 変更 | ✅ | 調べた要素の `width`・`clientWidth`・`clientHeight`・`scrollWidth`・`maxHeight` を確認する<br>Red: `テスト結果/20261208193557_4284e273_単体テスト.log` |
 | 単体テスト（フロント）の全件 | 全実行 | 実行のみ | ✅ | 3250 テスト pass（ランナー）<br>`テスト結果/20261208192554_00bf0f78_単体テスト.log` |
+| 単体テスト（フロント）の全件（`InspectedElement` の追加の後） | 全実行 | 実行のみ | ✅ | 3250 テスト pass（ランナー）<br>`テスト結果/20261208193835_e05bab0a_単体テスト.log` |
 
 `test_library_origins` は、`libraryOrigins` の `libraries` の型を `MdmarkConfig["libraries"]`（値が文字列）にしたため、条件の `d: 1` が型の検査を通らなくなった。設定の検めが文字列でない値を落とすため、設計書（MOD-472-104）と合わせて `d: 1` を除いた。
 
-lint: `テスト結果/20261208192322_00bf0f78_lint.log`（`tests/unit/src/tree/tree.syntax.test.ts` の info は base ブランチからあるもの）
+lint: `テスト結果/20261208192322_00bf0f78_lint.log`・`テスト結果/20261208193835_e05bab0a_lint.log`（`tests/unit/src/tree/tree.syntax.test.ts` の info は base ブランチからあるもの）
 
 ### 結合テストの実行範囲
 
