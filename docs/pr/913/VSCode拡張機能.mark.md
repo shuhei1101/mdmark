@@ -41,6 +41,8 @@
 | インターフェース定義設計 | `5ecb1b5d..362f5c64` | プレビューを再描画する（制約「設定の取り出し方」）・プレビューを開く（`render` の `config` を制約「設定の取り出し方」の参照にし、正常系を追加）・HTMLに書き出す（正常系を追加） |
 | モジュール構成設計 | `362f5c64..5c8bf758` | 設定と機能 / config.ts に `MDMARK_CONFIG_KEYS` を追加し、設定 / config.ts の `PreviewConfig` を `MdmarkConfig` から導く型にした。URL を修正する関数・書き出しで埋める関数・パネルの値の型を `MdmarkConfig` の該当するキーの型にした |
 | モジュール構成設計 | `bb274f0a..cbe3f21b` | `test_load_config_when_all_keys` の値を、各キーの検めに通る値にした |
+| モジュール構成設計 | `833fbe73..ad22fda3` | `test_library_origins` の条件から文字列でない値 `d: 1` を除いた |
+| モジュール構成設計 | `b307934a..8ddb19f0` | Webview / messages.ts の `InspectedElement` に `width`・`clientWidth`・`clientHeight`・`scrollWidth`・`maxHeight` を追加し、document-view.ts の `test_inspect` とプレビューを開くの制約「Webview とのメッセージ」を合わせた |
 
 ## テスト結果
 
