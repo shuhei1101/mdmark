@@ -2,7 +2,9 @@ docs:
   - page: docs/pr/905/点検結果.mark.md
     new: true
     change: 観点ごとの点検の結果（件数・該当するファイルと設計書・問題の有無）と、起票した改善の Issue へのリンクを記載する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-08T09:18:42.456812+00:00'
 scope_out:
   - item: 点検で見つけた構造・設計書と実装のずれ・規約の違反の修正
     reason: 要望が点検と起票までで、修正は起票する改善の Issue で行う

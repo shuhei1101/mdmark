@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T09:10:42.203972+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 設計書・コードの点検の結果を docs/pr/905/点検結果.mark.md に記載し、同じ原因ごとに改善の Issue を起票する（設計書とコードは修正しない）
+    updated_by: planner
+    updated_at: '2026-12-08T09:18:45.008007+00:00'
   - process: 単体テスト作成
     status: skipped
     reason: コードを変えない
