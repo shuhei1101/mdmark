@@ -312,6 +312,7 @@ const CONFIG_KEY_VALIDATORS: Array<[string, KeyValidator]> = [
   ["assets", kept(isValidAssets)],
   ["side-toc", kept(isValidSideToc)],
   ["media", kept(isValidMedia)],
+  ["code", kept(isValidCode)],
   ["table", kept(isValidTable)],
   ["map", kept(isValidMap)],
   ["aliases", validateAliases],
@@ -503,6 +504,35 @@ function isValidMedia(
       );
       return false;
     }
+  }
+  return true;
+}
+
+/** 設定の `code` を検める。キーと値の構造でなければ、`wrap` が真偽値でなければ、`schema` のずれを追加して `false` を返却する */
+function isValidCode(
+  value: unknown,
+  file: string,
+  issues: CheckIssue[],
+): boolean {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue(
+        file,
+        "code",
+        "`code` は `wrap` を持つキーと値で記載してください。",
+      ),
+    );
+    return false;
+  }
+  if (value.wrap !== undefined && typeof value.wrap !== "boolean") {
+    issues.push(
+      schemaIssue(
+        file,
+        "code.wrap",
+        "`code.wrap` は `true` か `false` で記載してください。",
+      ),
+    );
+    return false;
   }
   return true;
 }
