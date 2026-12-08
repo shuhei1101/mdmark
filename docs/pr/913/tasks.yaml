@@ -82,8 +82,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T10:06:46.504152+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: docs/config/CFG-472-2.yaml・docs/guide/VSCode拡張機能.mark.md
+    updated_by: planner
+    updated_at: '2026-12-08T10:15:35.646417+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装
