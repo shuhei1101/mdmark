@@ -376,7 +376,12 @@ test("test_inspect", async () => {
     expect(element).toMatchObject({
       top: expect.any(Number),
       height: expect.any(Number),
+      width: expect.any(Number),
+      clientWidth: expect.any(Number),
+      clientHeight: expect.any(Number),
+      scrollWidth: expect.any(Number),
     });
+    expect(element?.maxHeight).toMatch(/^(?:none|[\d.]+px)$/);
   }
 });
 
