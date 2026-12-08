@@ -46,7 +46,7 @@ classes:
         access: private
         description: 今の HTML の CSP に入れた `libraries` の origin（`load` が記載する）。設定ファイルを再読み込みした後の origin と比べ、違えば HTML をもう一度入れる
       - name: rawLibraries
-        type: Record<string, unknown> | undefined
+        type: MdmarkConfig["libraries"]
         access: private
         description: '`config` の `libraries` の URL を修正する前の値（CSP に入れる origin の元）。読み込めなかったときは前に読み込めた値を残す'
       - name: original
@@ -82,7 +82,7 @@ classes:
         access: private
         description: 今の HTML に入れた `theme` の絶対パスと、`extensions` の絶対パス・そのファイルの中身の SHA-256・まとめて記載したファイル。再読み込みした値と比べ、違えばもう一度まとめて HTML をもう一度入れる
       - name: rawSyntax
-        type: Record<string, unknown> | undefined
+        type: MdmarkConfig["syntax"]
         access: private
         description: '`config` の `syntax` の `url` を修正する前の値（CSP に入れる origin の元）。読み込めなかったときは前に読み込めた値を残す'
       - name: syncEditorOnRendered
