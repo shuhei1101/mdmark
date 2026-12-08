@@ -87,12 +87,13 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T10:15:35.646417+00:00'
   - process: 単体テスト作成
-    status: done
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-08T10:23:48.936015+00:00'
+    updated_at: '2026-12-08T10:32:47.864798+00:00'
+    note: 結合テスト作成で、調べた要素（InspectedElement）に幅・はみ出し・高さの上限が要り、MOD-472-59 の test_inspect を直したため戻した
   - process: 実装
-    status: done
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-08T10:26:29.532598+00:00'
+    updated_at: '2026-12-08T10:32:47.864798+00:00'
   - process: 結合テスト作成
     status: todo

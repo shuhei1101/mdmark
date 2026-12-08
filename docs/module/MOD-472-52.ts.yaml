@@ -71,6 +71,21 @@ data_models:
       - name: readyState
         type: number | undefined
         description: '`video`・`audio` のときだけ。要素の `readyState`（4 は再生に足りるデータを読み込めた）'
+      - name: width
+        type: number
+        description: 幅（px。`getBoundingClientRect().width`）
+      - name: clientWidth
+        type: number
+        description: 要素の `clientWidth`（px）
+      - name: clientHeight
+        type: number
+        description: 要素の `clientHeight`（px）
+      - name: scrollWidth
+        type: number
+        description: 要素の `scrollWidth`（px）
+      - name: maxHeight
+        type: string
+        description: '`getComputedStyle` の `max-height` の値（`none` か `{数}px`）'
     status: planned
   - name: AxeViolation
     title: axe の違反

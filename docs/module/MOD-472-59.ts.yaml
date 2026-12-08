@@ -295,7 +295,7 @@ classes:
             summary: 属性・文字・画像の幅・位置を返却する
             condition: '`<h1 id="a" class="x">タイトル</h1>` と読み込み終えた `<img alt="図">` を配置し、`h1, img` で調べる'
             mock: なし
-            expected: '`h1` は `className` が `x`・`attributes.id` が `a`・`text` が `タイトル`・`naturalWidth` が無い。`img` は `naturalWidth` が画像の幅。どちらも `top`・`height` が数'
+            expected: '`h1` は `className` が `x`・`attributes.id` が `a`・`text` が `タイトル`・`naturalWidth` が無い。`img` は `naturalWidth` が画像の幅。どちらも `top`・`height`・`width`・`clientWidth`・`clientHeight`・`scrollWidth` が数で、`maxHeight` が `none` か `{数}px`'
           - name: test_inspect_when_play
             case: 正常
             summary: 動画を再生してから調べる
