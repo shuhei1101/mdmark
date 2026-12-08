@@ -871,3 +871,46 @@ test("test_validate_config_when_media_max_height_invalid", async () => {
   expect(invalid.issues[0]?.message).toContain("`1%`〜`100%` の整数の %");
   expect(valid.issues).toEqual([]);
 });
+
+// マップでない code と真偽値でない code.wrap をずれにする（異常系）
+test("test_validate_config_when_code_invalid", async () => {
+  // 準備
+  const { validateConfig } = await loadModule();
+  // 実行
+  const notMap = validateConfig({ code: true }, "mdmark.config.yaml");
+  const wrapInvalid = validateConfig(
+    { code: { wrap: "yes" } },
+    "mdmark.config.yaml",
+  );
+  const valid = validateConfig({ code: { wrap: true } }, "mdmark.config.yaml");
+  // 検証
+  expect(notMap.issues).toHaveLength(1);
+  expect(notMap.issues[0]).toMatchObject({ where: "code", kind: "schema" });
+  expect(notMap.config).not.toHaveProperty("code");
+  expect(wrapInvalid.issues).toHaveLength(1);
+  expect(wrapInvalid.issues[0]).toMatchObject({
+    where: "code.wrap",
+    kind: "schema",
+  });
+  expect(wrapInvalid.config).not.toHaveProperty("code");
+  expect(valid.issues).toEqual([]);
+  expect(valid.config).toMatchObject({ code: { wrap: true } });
+});
+
+// MdmarkConfig のどのキーも、型の違う値をずれにする（異常系）
+test("test_validate_config_when_mdmark_config_keys_invalid", async () => {
+  // 準備
+  const { validateConfig } = await loadModule();
+  const { MDMARK_CONFIG_KEYS } = await import("../../../src/config.ts");
+  // 実行
+  const results = MDMARK_CONFIG_KEYS.map((key) => ({
+    key,
+    issues: validateConfig({ [key]: 1 }, "mdmark.config.yaml").issues,
+  }));
+  // 検証
+  for (const { key, issues } of results) {
+    expect(issues.length, key).toBeGreaterThan(0);
+    const where = issues[0]?.where ?? "";
+    expect(where === key || where.startsWith(`${key}.`), key).toBe(true);
+  }
+});

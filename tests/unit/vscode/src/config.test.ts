@@ -557,3 +557,46 @@ test("test_load_config_when_tooltips_and_syntax", async () => {
   expect(text.config).not.toHaveProperty("tooltips");
   expect(text.problem?.settingKey).toBe("tooltips");
 });
+
+// code と media を config に入れ、マップでない値は入れない（正常系）
+test("test_load_config_when_code_and_media", async () => {
+  // 準備
+  const { loadConfig: load } = await loadModule();
+  const files = {
+    "/w/mdmark.config.yaml":
+      "code:\n  wrap: true\nmedia:\n  width: 50%\n  max-height: 40%\n",
+    "/w/b/mdmark.config.yaml": "code: true\n",
+  };
+  // 実行
+  const map = await load(loadOptions(files, { cwd: "/w" }));
+  const text = await load(loadOptions(files, { cwd: "/w/b" }));
+  // 検証
+  expect(map.config).toEqual({
+    code: { wrap: true },
+    media: { width: "50%", "max-height": "40%" },
+  });
+  expect(text.config).not.toHaveProperty("code");
+  expect(text.problem?.settingKey).toBe("code");
+});
+
+// MDMARK_CONFIG_KEYS のうち assets を除く全てのキーを config に入れる（正常系）
+test("test_load_config_when_all_keys", async () => {
+  // 準備
+  const { loadConfig: load, PREVIEW_KEYS, PREVIEW_EXCLUDED_KEYS } =
+    await loadModule();
+  const { MDMARK_CONFIG_KEYS } = await import("../../../../src/config.ts");
+  const STRING_KEYS = ["colorTheme", "colorScheme"];
+  const yaml = MDMARK_CONFIG_KEYS.map((key) =>
+    STRING_KEYS.includes(key) ? `${key}: light\n` : `${key}: {}\n`,
+  ).join("");
+  const files = { "/w/mdmark.config.yaml": yaml };
+  // 実行
+  const loaded = await load(loadOptions(files, { cwd: "/w" }));
+  // 検証
+  expect(Object.keys(loaded.config).sort()).toEqual(
+    MDMARK_CONFIG_KEYS.filter((key) => key !== "assets").sort(),
+  );
+  expect([...PREVIEW_KEYS, ...PREVIEW_EXCLUDED_KEYS].sort()).toEqual(
+    [...MDMARK_CONFIG_KEYS].sort(),
+  );
+});
