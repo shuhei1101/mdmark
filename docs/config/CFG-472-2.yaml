@@ -325,7 +325,6 @@ settings:
       - CFG-472-3#settings[map.lines]
       - CFG-472-3#settings[map.packets]
       - IF-472-21#constraints[設定の取り出し方]
-    status: planned
     visibility: user
   - key: code
     title: コードブロックの設定（拡張機能が指定する）
@@ -338,7 +337,6 @@ settings:
     refs:
       - CFG-472-3#settings[code.wrap]
       - IF-472-21#constraints[設定の取り出し方]
-    status: planned
     visibility: user
   - key: media
     title: 動画と画像の大きさ（拡張機能が指定する）
@@ -352,7 +350,6 @@ settings:
       - CFG-472-3#settings[media.width]
       - CFG-472-3#settings[media.max-height]
       - IF-472-21#constraints[設定の取り出し方]
-    status: planned
     visibility: user
 tags:
   - name: topic:設定
