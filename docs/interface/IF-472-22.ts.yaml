@@ -818,6 +818,36 @@ flows:
     test: test_normal_when_already_open_same_column
     refs:
       - SC-472-10#scenarios[正常シナリオ（既にプレビューを開いているときに同じ列に開く）]
+  - name: 正常系（コードブロックの既定の折り返しと動画の大きさ）
+    summary: 設定の `code` と `media` を記載した値のまま `mount` に指定し、`wrap` のマーカーの無いコードブロックを折り返し、`{width=…}`・`{max-height=…}` の無い動画を設定の幅と高さの上限で描く
+    setup:
+      - name: 見本のワークスペース
+        description: '`wrap` のマーカーの無い、パネルの幅より長い 1 行の `ts` のコードブロックと、`{width=…}`・`{max-height=…}` の無い手元の動画 `clip.mp4` を 1 つずつ持つ Markdown と、`code.wrap: true`・`media.width: 50%`・`media.max-height: 40%` を記載した `mdmark.config.yaml` を配置したフォルダ'
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>EX: mdmark.openPreviewToSide
+        EX->>EX: 重ねた設定から code と media を取り出す
+        EX->>PV: render（config に code と media）
+        PV->>PV: mount で描く
+        PV-->>W: 折り返したコードブロックと、設定の幅と高さの上限の動画
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`render` の `config.code` が `{ wrap: true }` で、`config.media` が `{ width: "50%", "max-height": "40%" }`'
+      - パネルの `ts` のコードブロックの `pre` の `scrollWidth` が `clientWidth` 以下
+      - パネルの動画の幅が本文の幅の 50% で、動画の `max-height` の計算値が画面の高さの 40%
+    test: test_normal_when_code_wrap_and_media
+    refs:
+      - SC-472-10#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
 lead: 文書の作成者が、開いている Markdown の横の列か同じ列に、mdmark で描くプレビューのパネルを開く。拡張機能は読み込む mdmark のバージョンを決め、Webview に jsDelivr の配布物を読み込ませて描かせる。差分ビューから開いたときは、変更前と変更後の Markdown を読み込み、変更後の文書のブロックを色分けして描かせる。
 idempotent: true
 side_effects: Webview のパネルを開く。`mdmark.version` が `latest` のとき GitHub のタグ一覧を 1 回取り、選んだバージョンを拡張機能の `globalState` の `mdmark.lastVersion` に記載する。差分ビューのときは、変更前と変更後の文書を `workspace.openTextDocument` で読み込む。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown・設定ファイル・Git のリポジトリは書き換えない
@@ -883,7 +913,7 @@ constraints:
   - item: 相対パスの基準
     constraint: Webview の HTML に `<base href="{Markdown のフォルダの asWebviewUri}/">` を配置し、本文の相対パスの画像を Markdown のフォルダから読み込む。`localResourceRoots` の外の画像は Webview が読み込まず、`alt` が出る
   - item: Webview とのメッセージ
-    constraint: '拡張機能 → Webview: `{ type: "render", uri, markdown, previous?, config, theme, includes, aliases? }`（`uri` は描く Markdown（差分のパネルは変更後の文書）の URI の文字列、`aliases` は制約「エイリアス」のエイリアスの配列で、設定に `aliases` が無いときは持たない、`includes` は制約「取り込む文書」の取り込む文書の表、`previous` は差分のパネルだけが持つ変更前の Markdown、`config` は `{ features?, libraries?, "html-scripts"?, "side-toc"?, labels?, mermaid?, map?, tooltips?, syntax?, colorTheme?, colorScheme? }`、`theme` は `mdmark.preview.theme` の値）・`{ type: "scrollToLine", line }`・`{ type: "configError", path, line?, settingKey? }`（`line` と `settingKey` はどちらか一方）・`{ type: "configOk" }`・`{ type: "zoom", level }`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）・`{ type: "theme", href }`・`{ type: "assetsResolved", id, urls }`（`urls` は `paths` の各パスから Webview の URL か `null` を参照するオブジェクト）・`{ type: "inspect", id, selector }`・`{ type: "axe", id }`（どちらもテストのときだけ）。Webview → 拡張機能: `{ type: "ready" }`（配布物を読み込み終えた）・`{ type: "rendered" }`（`mount` か `update` を呼び終えた）・`{ type: "loadFailed", reason }`（`reason` は `offline`・`versionMissing`・`diffUnsupported`）・`{ type: "openLink", href }`・`{ type: "revealLine", line }`・`{ type: "reload" }`・`{ type: "openConfig" }`・`{ type: "resolveAssets", id, paths }`（制約「動画・音声とアセットのルートの解決」）・`{ type: "openAsset", path }`（制約「再生できない動画・音声」）・`{ type: "inspected", id, elements }`（テストのときだけ。`elements` は `selector` に該当する要素ごとの `{ tagName, className, attributes, text, naturalWidth?, top, height }`。`top` は見えている範囲の先頭からの位置、`height` は高さで、単位は px）・`{ type: "axed", id, violations }`（テストのときだけ。`violations` は axe-core の違反ごとの `{ id, impact, targets }`）。`render` は初回と `config` か `aliases` が変わったときは `mount`（前の描画は `destroy`）、それ以外は戻り値の `update` で描く'
+    constraint: '拡張機能 → Webview: `{ type: "render", uri, markdown, previous?, config, theme, includes, aliases? }`（`uri` は描く Markdown（差分のパネルは変更後の文書）の URI の文字列、`aliases` は制約「エイリアス」のエイリアスの配列で、設定に `aliases` が無いときは持たない、`includes` は制約「取り込む文書」の取り込む文書の表、`previous` は差分のパネルだけが持つ変更前の Markdown、`config` は `{ features?, libraries?, "html-scripts"?, "side-toc"?, table?, labels?, mermaid?, map?, tooltips?, syntax?, media?, code?, colorTheme?, colorScheme? }`、`theme` は `mdmark.preview.theme` の値）・`{ type: "scrollToLine", line }`・`{ type: "configError", path, line?, settingKey? }`（`line` と `settingKey` はどちらか一方）・`{ type: "configOk" }`・`{ type: "zoom", level }`（プレビューを拡大・縮小する.ts の制約「倍率の適用」）・`{ type: "theme", href }`・`{ type: "assetsResolved", id, urls }`（`urls` は `paths` の各パスから Webview の URL か `null` を参照するオブジェクト）・`{ type: "inspect", id, selector }`・`{ type: "axe", id }`（どちらもテストのときだけ）。Webview → 拡張機能: `{ type: "ready" }`（配布物を読み込み終えた）・`{ type: "rendered" }`（`mount` か `update` を呼び終えた）・`{ type: "loadFailed", reason }`（`reason` は `offline`・`versionMissing`・`diffUnsupported`）・`{ type: "openLink", href }`・`{ type: "revealLine", line }`・`{ type: "reload" }`・`{ type: "openConfig" }`・`{ type: "resolveAssets", id, paths }`（制約「動画・音声とアセットのルートの解決」）・`{ type: "openAsset", path }`（制約「再生できない動画・音声」）・`{ type: "inspected", id, elements }`（テストのときだけ。`elements` は `selector` に該当する要素ごとの `{ tagName, className, attributes, text, naturalWidth?, top, height }`。`top` は見えている範囲の先頭からの位置、`height` は高さで、単位は px）・`{ type: "axed", id, violations }`（テストのときだけ。`violations` は axe-core の違反ごとの `{ id, impact, targets }`）。`render` は初回と `config` か `aliases` が変わったときは `mount`（前の描画は `destroy`）、それ以外は戻り値の `update` で描く'
     notes: '`line` は 0 始まりの元の行番号（文書をHTML文字列にする.ts の制約「元の行番号」）'
   - item: 描けない理由の見分け方
     constraint: Webview は `import()` が失敗したら、同じ `index.js` の URL を `fetch` の `HEAD` で確認する。404 なら `versionMissing`、それ以外（ネットワークのエラーを含む）は `offline` を拡張機能へ通知し、パネルに描けない理由を出す。バージョンを決められないときは、拡張機能が配布物を読み込まない HTML で理由を出す

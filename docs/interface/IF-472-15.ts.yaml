@@ -344,6 +344,35 @@ flows:
     test: test_error_when_aliases_missing
     refs:
       - SC-472-6#scenarios[異常シナリオ（aliases の YAML が無い）]
+  - name: 正常系（コードブロックの既定の折り返しと動画の大きさ）
+    summary: 設定の `code` と `media` を書き出した HTML の `config` に埋め、Chromium で file:// で開いて、`wrap` のマーカーの無いコードブロックを折り返し、`{width=…}`・`{max-height=…}` の無い動画を設定の幅と高さの上限で描く
+    setup:
+      - name: 見本のワークスペース
+        description: プレビューを開く.ts の正常系（コードブロックの既定の折り返しと動画の大きさ）と同じ Markdown と `mdmark.config.yaml`
+      - name: Mock
+        description: 正常系と同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant EX as 拡張機能
+        participant B as ブラウザ（Chromium）
+        W->>EX: mdmark: HTML に書き出す
+        EX->>EX: 重ねた設定の code と media を config に入れた HTML を書き込む
+        W->>B: 書き出した HTML を file:// で開く
+        B-->>W: 折り返したコードブロックと、設定の幅と高さの上限の動画
+      ```
+
+      <!-- /map -->
+    expected:
+      - '書き出した HTML に埋めた `config.code` が `{ wrap: true }` で、`config.media` が `{ width: "50%", "max-height": "40%" }`'
+      - Chromium で開くと、`ts` のコードブロックの `pre` の `scrollWidth` が `clientWidth` 以下
+      - 動画の幅が本文の幅の 50% で、動画の `max-height` の計算値が画面の高さの 40%
+    test: test_normal_when_code_wrap_and_media
+    refs:
+      - SC-472-6#scenarios[正常シナリオ（コードブロックの既定の折り返しと動画の大きさ）]
 lead: 開いている Markdown を、jsDelivr の配布物を読み込んで `mount` で描く 1 つの HTML に書き出し、書き出したパスを通知で通知する。
 idempotent: true
 side_effects: 書き出す先に `{Markdown の名前}.html` を書き込む（あれば上書きする）。`mdmark.version` が `latest` のときはタグ一覧を 1 回取る。設定に `aliases` があるときは、その行の `paths` の YAML を読み込む。Markdown は書き換えない
