@@ -598,7 +598,7 @@ scenarios:
   - name: 正常シナリオ（別の Markdown へ切り替えて戻る）
     setup:
       - name: 2 つの Markdown のワークスペース
-        description: '見出し `## 導入` の直後に `<!-- section: {"open": false} -->` を持ち、グループを持つ map の構成図を持つ `a.md` と、同じ見出しとマーカーを持つ `b.md` を配置したフォルダ'
+        description: '見出し `## 導入` の直後に `<!-- section: {"open": false} -->` を持ち、グループを持つ map の構成図を持つ `a.md` と、`a.md` と同じ見出し・`section` のマーカーと、同じグループの ID を持つ map の構成図を持つ `b.md` を配置したフォルダ'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

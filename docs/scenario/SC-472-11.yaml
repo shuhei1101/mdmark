@@ -571,7 +571,7 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: アイコンと形状を指定した Markdown
-        description: 'map の範囲の外に、言語 `mermaid` の flowchart と architecture-beta のコードブロックを 1 つずつ持つ文書。flowchart は `A@{ icon: "fa:database", label: "顧客" }`・`B@{ img: "https://example.test/logo.png", label: "ロゴ" }`・`C[(保存先)]`・`D@{ shape: cyl, label: "履歴" }`・`E{在庫が足りているか確認する}`・`F[在庫が足りているか確認する]` のノードを持ち、architecture-beta は `service fn(logos:aws-lambda)[関数]` を持つ'
+        description: 'map の範囲の外に、言語 `mermaid` の flowchart と architecture-beta のコードブロックを 1 つずつ持つ文書。flowchart は `A@{ icon: "fa:database", label: "顧客" }`・`B@{ img: "https://example.test/logo.png", label: "ロゴ" }`・`C[(保存先)]`・`D@{ shape: cyl, label: "履歴" }`・`G@{ shape: database, label: "台帳" }`・`H@{ shape: db, label: "バックアップ" }`・`E{在庫が足りているか確認する}`・`F[在庫が足りているか確認する]`・`I@{ shape: diamond, label: "承認するか" }`・`J@{ shape: decision, label: "再送するか" }`・`K@{ shape: question, label: "続けるか" }` のノードを持ち、architecture-beta は `service fn(logos:aws-lambda)[関数]` を持つ'
         notes: '`fa:database`・`logos:aws-lambda` は、外部のアイコン集の名前を Lucide のアイコンへ対応付ける表にある名前。E と F は同じ文字'
       - name: Mock
         description: 正常シナリオと同じ。`https://example.test/logo.png` は手元の応答で PNG を返却する
@@ -593,8 +593,9 @@ scenarios:
     expected:
       - A のノードに、`fa:database` に対応付けた Lucide のアイコンと `顧客` の文字が描かれる
       - B のノードに、`https://example.test/logo.png` の画像と `ロゴ` の文字が描かれる
-      - C と D のノードが円柱の形状で描かれ、四角で描かれていない
+      - C・D・G・H のノードが円柱の形状で描かれ、四角で描かれていない
       - E のノードが、分岐を示す見せ方で F と見分けられ、F と同じ幅・同じ行数で文字が欠けずに描かれる
+      - I・J・K のノードが、E と同じ分岐を示す見せ方で描かれる
       - architecture-beta の `fn` の service に、`logos:aws-lambda` に対応付けた Lucide のアイコンが描かれる
       - mermaid への要求が 0 件で、どの図の前にも記載の警告が無い
     test: test_normal_when_icons_and_shapes

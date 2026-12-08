@@ -66,6 +66,18 @@ use_cases:
     impact: run_only
     detail: まとめた HTML の開閉の戻し方が 1 つになるため、セクションの開閉が戻ることを確認する
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-52.yaml
+    impact: run_only
+    detail: 点検が、描いたときの記載の警告と同じ内容で、対応の無いアイコンの名前をずれの一覧に返却する
+    depends_on:
+      - docs/scenario/SC-472-11.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: following
+    detail: 動かしたノード・線の位置と変えたグループの大きさを保つ条件が、文書のキーの指定に統一される
+    depends_on:
+      - docs/scenario/SC-472-59.yaml
 docs:
   - page: docs/guide/図を描く-Mermaidと補足で図を描く.md
     new: false
