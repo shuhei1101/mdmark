@@ -35,10 +35,17 @@
 
 | ファイル | メソッド | 変更種別 | 結果 | 補足 |
 | --- | --- | --- | --- | --- |
-| 単体テスト（TL-5）の全件 | 全実行 | 変更 | ✅ | `tests/unit/vscode/` を含む全件をランナーで回した。回した commit は `59a64f36`<br>`テスト結果/20261211015406_59a64f36_単体テスト.log` |
-| lint（TL-8） | 全実行 | 実行のみ | ✅ | `vscode/` の tsc を含む<br>`テスト結果/20261211015406_59a64f36_lint.log` |
+| 単体テスト（TL-5）の全件 | 全実行 | 変更 | ✅ | `tests/unit/vscode/` を含む全件をランナーで回した。回した commit は `aa723320`<br>`テスト結果/20261211023119_aa723320_単体テスト.log` |
+| lint（TL-8） | 全実行 | 実行のみ | ✅ | `vscode/` の tsc を含む<br>`テスト結果/20261211023119_aa723320_lint.log` |
 
 ### 結合テストの実行範囲
 
 [ライブラリ本体.mark.md](./ライブラリ本体.mark.md) の「結合テストの実行範囲」の表の `vscode/` の行（`vscode/tests/integration/export.test.ts`・`vscode/tests/integration/preview-rerender.test.ts`）
 
+### 結合
+
+| ファイル | メソッド | 変更種別 | 結果 | 補足 |
+| --- | --- | --- | --- | --- |
+| `vscode/tests/integration/preview-rerender.test.ts` | `test_normal_when_switched_back` | 新規 | ✅ | 別の Markdown へ切り替えて戻ると、読者が変えた部品の状態で描く。map の設定のテストの準備のノードを四角にした<br>`テスト結果/20261211025532_efca6dec_結合テスト.log` |
+| `vscode/tests/integration/release.test.ts` | 全実行 | 変更 | ✅ | 拡張機能のバージョンを 0.3.2 に合わせた |
+| `vscode/tests/integration/export.test.ts` | 全実行 | 実行のみ | ✅ | VS Code 1.141.0 と stable の両方で、拡張機能の結合テストが 101 passing |
