@@ -85,7 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T21:50:21.361818+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
+    note: 記法・本文を部品で組む・Mermaidと補足で図を描く・図を自動配置して辿る仕組み・用語集・モック map-mindmap。テスト実行方法 TP-472-1 は workflow の実装で内容が定まるため実装の工程で修正する
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:53.373481+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装

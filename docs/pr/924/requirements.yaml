@@ -55,27 +55,39 @@ docs:
   - page: docs/guide/記法.mark.md
     new: false
     change: 見出しに名前を付ける記載方法と、取り込みの heading でその名前を指定できること、マインドマップの配置の指定と中へ入るの削除を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
   - page: docs/guide/記載する-本文を部品で組む.mark.md
     new: false
     change: 目次・取り込みの手順に、見出しに名前を付けて取り込む手順を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
   - page: docs/guide/図を描く-Mermaidと補足で図を描く.md
     new: false
     change: マインドマップの既定の配置・配置の選び方・開閉のボタンの位置と、中へ入るの削除を反映する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
   - page: docs/guide/コアコンセプト-図を自動配置して辿る仕組み.md
     new: false
     change: 中へ入る操作の説明からマインドマップを除く
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: 用語『マインドマップ』『マインドマップの枝』『取り込み』を変えた振る舞いに合わせ、見出しの名前の用語を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
   - page: docs/mock/components/map-mindmap/index.html
     new: false
     change: 左起点の配置・項目の中の開閉のボタンに合わせ、中へ入るの状態を除く（モック作成で採用した案を反映する）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
     change: ランナーで回す層の前提に、依存とブラウザのキャッシュと develop での作成を追加する（記載が要る場合）
