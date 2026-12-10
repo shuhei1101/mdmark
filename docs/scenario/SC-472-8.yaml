@@ -1346,7 +1346,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 配置を指定したマインドマップの Markdown
         description: 正常シナリオ（マインドマップ）の文書に、根を中央に配置する配置を選ぶ指定を追加したもの
-        notes: 指定の配置先（マーカーの引数か補足）と値の名前はデータ設計で決める
+        notes: 'map のマーカーに `{"layout": "radial"}` を記載する'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1374,7 +1374,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 配置の指定に知らない値を持つマインドマップの Markdown
         description: 正常シナリオ（マインドマップ）の文書に、配置の指定として知らない値を記載したもの
-        notes: 指定の配置先（マーカーの引数か補足）と値の名前はデータ設計で決める
+        notes: 'map のマーカーに `{"layout": "tree"}` を記載する。記載の警告には選べる値 `tidy`・`radial` を記載する'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

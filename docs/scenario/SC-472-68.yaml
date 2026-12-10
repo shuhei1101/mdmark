@@ -599,7 +599,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 名前を付けた見出しを持つ Markdown
         description: 先頭に `<!-- toc -->` を持ち、名前 `memo-a` を付けた `## メモ`・名前を付けない `## メモ`・名前 `memo-c` を付けた `## メモ` の見出しとそれぞれの段落を持つ、画面より長い文書
-        notes: 名前は見出しの末尾に `{#memo-a}` のように記載する（記載方法はデータ設計で確定する）
+        notes: 名前は見出しの末尾に空白を挟んで `{#memo-a}` のように記載する
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-

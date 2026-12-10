@@ -19,5 +19,10 @@ fields:
   type: object
   description: 共通のオブジェクトの折り畳み
   example: '{"open": false}'
+- key: layout
+  title: マインドマップの配置
+  type: enum
+  description: '`tidy`（既定。根を左端に配置し、子を右へ記載順に上から並べ、親を子の並びの縦の中央に配置する）/ `radial`（根を中央に配置し、根の子を左右に分けて外へ広げる）。マインドマップだけが読み取り、ほかの種類の図に記載したときと知らない値は、記載の警告を出して既定で描く。補足の `layout`（配置と外観の上書き）とは別のキー'
+  example: radial
 refs:
 - ER-477-18#tables[map]
