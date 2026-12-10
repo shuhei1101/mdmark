@@ -5,7 +5,7 @@ aliases:
   - .github/workflows/test.yml
 entry:
   kind: trigger
-  value: '`.github/workflows/test.yml`（手動の起動 `workflow_dispatch` だけ。`branches`・`paths` で絞らない）'
+  value: '`.github/workflows/test.yml`（ジョブ `test` は手動の起動 `workflow_dispatch` だけで動く。ジョブ `cache` は develop への push（`branches: [develop]`・`paths`: `package-lock.json`・`vscode/package-lock.json`）・定期の起動（`schedule` の `cron: ''0 18 */3 * *''`）・手動の起動で、develop の ref のときだけ動く）'
 lead: 指定された層のテストの全件か、指定した結合テストを GitHub Actions のランナーで実行し、ログを成果物に上げる。
 permissions: '`contents: read`'
 exclusivity: '同じブランチ・同じ層の実行は、先に起動した実行を止める（`concurrency` の `group: test-${{ github.ref }}-${{ inputs.layer }}`・`cancel-in-progress: true`）'
@@ -50,7 +50,7 @@ constraints:
     constraint: GitHub Actions の 1 ジョブの上限
     notes: 実測の無いインストールの step は外側の作業の上限
   - item: 依存
-    constraint: 両方の層で、step「依存をインストールする」が `npm ci` と `npm --prefix vscode ci` を実行する
+    constraint: 両方の層で、step「依存とブラウザを復元する」が制約「依存とブラウザのキャッシュ」のキーで復元し、復元できなかったときだけ step「依存をインストールする」が `npm ci` と `npm --prefix vscode ci` を実行する
     notes: 単体テストの `tests/unit/vscode/` は `vscode/src/` を読み込み、VS Code 拡張機能の結合テストは `vscode/` の依存でビルドする
   - item: 入力の受け取り方
     constraint: '`inputs.paths` は step の `env` で環境変数にしてから `run` のスクリプトで参照し、`${{ inputs.paths }}` を `run` に直接記載しない'
@@ -58,38 +58,63 @@ constraints:
   - item: 環境変数
     constraint: step「結合テストを回す」は `XDG_CONFIG_HOME` を空にする
     notes: ランナーは `XDG_CONFIG_HOME` を設定する。結合テストの端末は `HOME` だけを差し替えるため、残ると unit のファイルのパスがランナーの `~/.config` を指し、手元（未設定）と結果が変わる
+  - item: 依存とブラウザのキャッシュ
+    constraint: "`actions/cache` で `node_modules`・`vscode/node_modules`・`~/.cache/ms-playwright` を 1 つのキャッシュに保存・復元する。キーは `test-deps-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vscode/package-lock.json') }}` で、`restore-keys` を指定しない。復元できたとき（`cache-hit` が `true`）は、step「依存をインストールする」と「Chromium をインストールする」を飛ばし、step「Chromium の OS のライブラリを入れる」が `npx playwright install-deps chromium` を実行する。復元できなかったときは step「Chromium をインストールする」が `npx playwright install --with-deps chromium` を実行する。結合テストの道具（apt の `tmux`・`xvfb`）はキャッシュしない"
+    notes: 規約『Git フックと CI で動かすもの』の「依存とブラウザのキャッシュ」。OS のライブラリと apt のパッケージはランナーのシステムのフォルダに入り、規約の対象（依存とブラウザ）に含まれない。作業ブランチの実行は develop のキャッシュを復元する
+  - item: develop のキャッシュ
+    constraint: ジョブ `cache` は、ジョブ `test` と同じパス・キーで復元し、復元できなかったときだけ `npm ci`・`npm --prefix vscode ci`・`npx playwright install --with-deps chromium` を実行して保存する。テストは回さない。ジョブ `test` は `workflow_dispatch` のときだけ、ジョブ `cache` は develop の ref のときだけ動かす（develop の `workflow_dispatch` では両方が動く）
+    notes: 定期の起動の周期は「7 日アクセスの無いキャッシュを GitHub が削除する」上限から導いた。規約『資源の値の決め方』の周期の導き方と安全率 20% で 7 日 × 0.8 = 5.6 日を上限にし、定期の起動の失敗を 1 回許すためその半分以下の 3 日にした
 overall_flow: |-
   <!-- map -->
 
   ```mermaid
   flowchart TD
     s([workflow_dispatch で起動])
+    p([develop への push・schedule・develop の workflow_dispatch で起動])
     subgraph test
       a[ブランチを取得する]
       n[Node をインストールする]
+      r[依存とブラウザを復元する]
       d[依存をインストールする]
       c[Chromium をインストールする]
+      o[Chromium の OS のライブラリを入れる]
       t[結合テストの道具を用意する]
       u[単体テストを回す]
       i[結合テストを回す]
       v[VS Code 拡張機能の結合テストを回す]
       l[ログを成果物に上げる]
     end
+    subgraph cache
+      ca[ブランチを取得する]
+      cr[依存とブラウザを復元する]
+      cd[依存と Chromium を入れる]
+      cs[キャッシュを保存する]
+    end
     s --> a
     a -- 成功 --> n
-    n -- 成功 --> d
+    n -- 成功 --> r
+    r -- 復元できない --> d
     d -- 成功 --> c
+    r -- cache-hit --> o
     c -->|"成功・layer が unit"| u
+    o -->|"成功・layer が unit"| u
     c -->|"成功・layer が integration"| t
+    o -->|"成功・layer が integration"| t
     t -->|"成功・paths が空か vscode/ で始まらない要素を含む"| i
     t -->|"成功・paths が vscode/ だけ"| v
     i -->|"成功・失敗（paths が空か vscode/ を含む）"| v
     i -->|"成功・失敗（paths が vscode/ を含まない）"| l
     u -->|"成功・失敗（if: always()）"| l
     v -->|"成功・失敗（if: always()）"| l
-    a & n & d & c & t -->|"失敗（if: always()）"| l
+    a & n & r & d & c & o & t -->|"失敗（if: always()）"| l
     l -->|"全ての step が成功"| ok([成功])
     l -->|"どれかの step が失敗"| ng([失敗])
+    p --> ca
+    ca -- 成功 --> cr
+    cr -- 復元できない --> cd
+    cd -- 成功 --> cs
+    cr -- cache-hit --> cok([成功（保存しない）])
+    cs --> cok2([成功])
   ```
 
   <!-- /map -->
@@ -238,6 +263,53 @@ flows:
       - 実行の結論が `failure`
       - step「依存をインストールする」の結論が `failure`
       - step「単体テストを回す」の結論が `skipped`
+  - name: 正常系（依存とブラウザをキャッシュから復元する）
+    summary: lockfile が変わっていない作業ブランチの 1 回目の実行で、develop のキャッシュを復元し、依存と Chromium を入れ直さずに成功で終わる
+    setup:
+      - name: Mock
+        description: なし（本物の GitHub Actions で回す）
+      - name: develop のキャッシュ
+        description: develop でジョブ `cache` が保存した、今の lockfile のハッシュのキーのキャッシュ
+      - name: ブランチ
+        description: develop から切ったばかりで lockfile を変えていない作業ブランチ
+        notes: '`layer: unit`'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([layer: unit で起動]) --> a[ブランチを取得する] --> n[Node をインストールする] --> r[依存とブラウザを復元する]
+        r -- cache-hit --> o[Chromium の OS のライブラリを入れる]
+        o -- layer が unit --> u[単体テストを回す]
+        u -- 全件 pass --> l[ログを成果物に上げる] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success`
+      - step「依存とブラウザを復元する」の出力 `cache-hit` が `true` で、step「依存をインストールする」と「Chromium をインストールする」の結論が `skipped`
+      - キャッシュを使用しない前の実行より、テストを回す前までの step の所要時間の合計が短い
+  - name: 正常系（develop でキャッシュを作る）
+    summary: develop で lockfile が変わると、ジョブ `cache` が依存と Chromium を入れてその lockfile のキーのキャッシュを保存し、テストを回さずに成功で終わる
+    setup:
+      - name: Mock
+        description: なし（本物の GitHub Actions で回す）
+      - name: develop への push
+        description: '`package-lock.json` を変えた commit の develop への push'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([develop への push で起動]) --> a[ブランチを取得する] --> r[依存とブラウザを復元する]
+        r -- 復元できない --> d[依存と Chromium を入れる]
+        d -- 成功 --> v[キャッシュを保存する] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success` で、ジョブ `test` が動いていない
+      - '`gh cache list --ref refs/heads/develop` に、その lockfile のハッシュの `test-deps-Linux-` で始まるキーがある'
 notes:
   確認の方法: フローは、テストのファイルを持たず、規約『Git フックと CI で動かすもの』の手順で作業ブランチのランナーを動かして確認する。
   止めた実行の結論: '排他（`cancel-in-progress: true`）で止めた実行の結論は `cancelled` になる。テスト実行方法の `run_runner` は、`gh run watch --exit-status` の終了コードで `cancelled` も失敗として終える。'
