@@ -47,7 +47,6 @@ functions:
         condition: 部品設計の `NoAutoplay`
         mock: なし
         expected: '`video` が `controls`・`playsinline`・`poster` を持ち `autoplay` を持たず、タイトルとキャプションは `Video` と同じ'
-    status: planned
 tags:
   - name: topic:動画
     main: true

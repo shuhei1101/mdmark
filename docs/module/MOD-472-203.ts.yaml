@@ -172,7 +172,7 @@ functions:
       type: MountHandle
       description: 再描画と片付けの関数
     process: |-
-      1. `diffSource` か `commentStore` を指定して `docId` が無ければ `TypeError` を投げる。`commentStore` を `checkCommentStore(commentStore, "commentStore")` で確認する（コメントの読み込みと保存の関数を検める）。`baseMarkdown` を `checkBaseMarkdown` で確認し、`onColumnsChange` を指定して関数でなければ `onColumnsChange` を含む `TypeError` を投げる。`mediaAutoplay` を指定して関数でなければ `mediaAutoplay` を含む `TypeError` を投げる。比較元（`baseMarkdown` が文字列ならその値、それ以外は無し）を記録する。`mounted` に `el` があれば、その `destroy` を呼ぶ。差分の出し方を `normalizeDiffMode(opts.diffMode)` で決める
+      1. `diffSource` か `commentStore` を指定して `docId` が無ければ `TypeError` を投げる。`commentStore` を `checkCommentStore(commentStore, "commentStore")` で確認する（コメントの読み込みと保存の関数を検める）。`baseMarkdown` を `checkBaseMarkdown` で確認し、`onColumnsChange`・`mediaAutoplay` を `checkCallbacks` で確認する。比較元（`baseMarkdown` が文字列ならその値、それ以外は無し）を記録する。`mounted` に `el` があれば、その `destroy` を呼ぶ。差分の出し方を `normalizeDiffMode(opts.diffMode)` で決める
       2. 設定に既定を適用する（設定に既定を適用する）
       3. 描く世代を 0、片付けたマーカーを `false`、操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数を無しにし、右側の目次の状態（`SideTocState`）を `{ open: false, pinned: false }` で作り、セクションの開閉の記録（`SectionStates`）と部品の開閉の記録（`PartStates`）を空の `Map` で作る。`documentKey` が空でない文字列なら、`window.sessionStorage`（参照で例外になるときは `console.warn` に出して `null`）から `documentStateKey`（`location.pathname` と `documentKey`）の状態を `readDocumentState` で読み込み、`createDocumentStates` で作った 7 つの記録をこの 2 つの記録と組の無いタブの選択の記録・表の並べ替えと絞り込みの記録・図の状態の記録・図の高さの記録・動画の幅の記録にする。`createDocumentStates` がまとめて呼ぶ `onChange` で、片付けたマーカーが `false` なら `documentStateOf` の状態を `writeDocumentState`（`limit` は `DOCUMENT_STATE_LIMIT`）で記載する（`destroy` は片付けたマーカーを `true` にしてから記録を空にするため、空にした記録を記載しない）。`documentKey` が無いか空の文字列・文字列でないときは sessionStorage を読み込みも記載もせず、図の状態の記録・図の高さの記録・動画の幅の記録を空の `Map` で作る（`update` の間だけ保ち、`mount` をまたいで保たない）
       4. 文書を描く。描くたびに次の処理をする
@@ -654,6 +654,20 @@ functions:
         mock: なし
         expected: 返却した Promise が `TypeError` で reject される
     status: planned
+  - name: checkCallbacks
+    title: 利用側の関数の指定を検める
+    container: src/mount.ts
+    kind: 関数
+    scope: internal
+    summary: '`opts.onColumnsChange`・`opts.mediaAutoplay` が指定されて関数でなければ、その名前を含む `TypeError` を投げる'
+    args:
+      - name: opts
+        type: MountOptions
+        required: true
+        description: '`mount` の第 2 引数'
+    returns:
+      type: void
+      description: 合えば何も返却しない
 lead: '文書を要素に描く公開関数と描いた要素の記録を受け持ち、mount の描く流れを変えるときに参照する。'
 tags:
   - name: action:描画
@@ -666,3 +680,4 @@ notes:
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `MountOptions` の `mediaAutoplay`（再生のダイアログを開くたびに再生を始めるかを返却する関数） | `autoplay`・再生・自動で再生・関数の指定 | `MountOptions` の `onColumnsChange`（利用側の関数を受け取り `attachInteractions` へ指定する）と、設定の `features.media` | 別に新規作成する。`onColumnsChange` は利用側へ通知する関数で、`mediaAutoplay` は mdmark が利用側に問い合わせる関数のため役割が違う。受け取り方（関数でなければ `TypeError`・`attachInteractions` へ指定）はそろえる。`features.media` は文書ごとに描いた時点で決定するオン・オフで、開くたびに切り替わる値を持てない |
+    | `checkCallbacks`（利用側の関数を受け取る指定が関数かを確認する） | check・検める・関数で指定 | 同じファイルの `checkBaseMarkdown`（文字列か `null` かを確認する）・`checkRendered`（`rendered` と一緒に指定できない引数を確認する）と、`src/comments/` の `checkCommentStore` | 別に新規作成する。どれも確認する値の型が違う。`mount` の中に `onColumnsChange`・`mediaAutoplay` の 2 つの確認を並べると、ESLint の複雑さの上限を超えるため、同じ型の 2 つを 1 つの関数にまとめる |
