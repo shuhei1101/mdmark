@@ -79,8 +79,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-08T11:40:03.107811+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: flowchart.ts・layout.ts・map.part.ts・architecture.ts・check.ts・side-toc.interact.ts・document-state.logic.ts・state.ts・view-state.ts・diagram-resize.interact.ts・media-resize.interact.ts・tabs.interact.ts・mount.ts・viewer の bundle.ts・index.ts・VS Code 拡張機能のプレビューと書き出し
+    updated_by: planner
+    updated_at: '2026-12-10T15:04:02.515993+00:00'
   - process: ドキュメント修正
     status: todo
     note: requirements.yaml の更新ドキュメント（公開ドキュメント・モックの記述）
