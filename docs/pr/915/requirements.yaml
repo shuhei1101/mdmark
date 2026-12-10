@@ -148,6 +148,11 @@ docs:
     status: done
     updated_by: planner
     updated_at: '2026-12-10T15:23:46.340071+00:00'
+  - page: docs/guide/CLI.mark.md
+    change: map_unknown_icon の対象に、文書の map の図に記載した置き換えられないアイコンの名前と場所を加える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:30:30.551032+00:00'
 scope_out:
   - item: 外部のアイコン集（Iconify など）を読み込んで描くこと
     reason: 配布物の外を読み込まない決まりに反する。対応できない名前は点検で通知する
