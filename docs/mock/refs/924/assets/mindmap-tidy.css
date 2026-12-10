@@ -82,3 +82,21 @@
 .mm-figure .mm-item:is([data-mm-shape="bang"], [data-mm-shape="hexagon"]).mm-has-toggle.mm-toggle-end {
   padding-right: 56px;
 }
+
+/* 説明のマーカー: アイコンの大きさは変えず、押せる範囲を 24px 四方にして項目の右端の内側に配置する */
+.mm-figure .mm-item .mdmark-diagram-info {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 24px;
+  min-height: 24px;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+}
+.mm-figure .mm-item:has(.mdmark-diagram-info) {
+  padding-right: 36px;
+}
+.mm-figure .mm-item.mm-has-toggle.mm-toggle-end:has(.mdmark-diagram-info) {
+  padding-right: 68px;
+}

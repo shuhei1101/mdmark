@@ -16,7 +16,7 @@ const ITEM_PAD_X = 26;
 /** 項目の幅の下限（説明のマーカーの分を含む） */
 const ITEM_MIN_WIDTH = 72;
 /** 名前の右に空ける説明のマーカーの幅 */
-const INFO_WIDTH = 20;
+const INFO_WIDTH = 28;
 const ITEM_PAD_Y = 8;
 /** 形状ごとに名前の周りへ足す余白（切り抜く形状は角が欠けるため広く取る） */
 const SHAPE_PAD = { square: 0, rounded: 0, circle: 4, bang: 24, cloud: 16, hexagon: 20, plain: 0 };
@@ -259,7 +259,7 @@ export const createMindmap = (host, spec, initial = {}) => {
         value.order !== undefined ? `layout の ${key} の order: マインドマップでは並び順を適用しません。並び順は Mermaid の行の順で変えてください` : undefined,
       ].filter(Boolean),
     ),
-    ...steps.flatMap((step, index) => (step.enter ? [`walkthroughs の手順 ${index + 1} の enter: マインドマップでは中へ入る手順を適用しません`] : [])),
+    ...steps.flatMap((step, index) => (step.enter ? [`walkthroughs の手順 ${index + 1} の enter: マインドマップでは中へ入る手順を適用しません。手順から enter を削除してください`] : [])),
     ...(spec.layoutError ? [`配置の指定「${spec.layoutError}」: 選べる値は tidy・radial です。既定の配置で描きます`] : []),
   ];
   const mode = spec.layout ?? "tidy-center";
