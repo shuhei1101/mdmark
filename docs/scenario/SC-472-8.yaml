@@ -1397,6 +1397,36 @@ scenarios:
       - マインドマップは既定の配置（根を左端に配置する配置）で描かれる
       - フロー図の図の枠の上に、`arrange` はマインドマップだけに適用する旨と、マーカーから `arrange` を削除する修正の方法を記載した記載の警告があり、フロー図は指定の無いときと同じ配置で描かれる
     test: test_error_when_mindmap_layout_invalid
+  - name: 正常シナリオ（マインドマップの項目を最初に表示する）
+    setup:
+      - name: 図を描くページ
+        description: 正常シナリオと同じ
+        notes: ページの URL に、中へ入るを除く前に共有された `?map-1=n9` を付けて開く
+      - name: focus を持つマインドマップの Markdown
+        description: '正常シナリオ（マインドマップ）の文書の補足の `layout` で「体制」を閉じ、map のマーカーに `{"focus": "人手が足りない"}` を記載したもの'
+        notes: 図の高さは表示する枠の高さより大きい
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        U->>P: ?map-1=n9 付きの URL を開く
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: URL の map-1 を無視し、focus の項目の祖先を開く
+        M-->>P: focus の項目へスクロールしたマインドマップ
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 閉じていた「体制」が開き、「人手が足りない」が図の枠の表示する範囲の中にある
+      - URL の `map-1=n9` は無視され、全体の図が描かれている（どの項目の中にも入っていない）
+    test: test_normal_when_mindmap_focused
 tags:
   - name: topic:map
     main: true
