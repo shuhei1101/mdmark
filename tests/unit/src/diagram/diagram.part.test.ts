@@ -62,7 +62,13 @@ const defaultFlow = async (): Promise<MdmarkFlowDefinition> => {
 
 /** 名前・`hint`・`href` を指定した 3 つのノードを横に並べ、線でつないだ定義 */
 const threeNodes = (
-  nodes: Array<{ id: string; name: string; hint?: string; href?: string }>,
+  nodes: Array<{
+    id: string;
+    name: string;
+    hint?: string;
+    href?: string;
+    img?: string;
+  }>,
 ): MdmarkFlowDefinition => ({
   width: 720,
   height: 160,

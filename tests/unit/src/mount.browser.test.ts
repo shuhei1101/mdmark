@@ -2077,7 +2077,9 @@ async function waitParts(el: HTMLElement): Promise<void> {
     () => {
       expect(el.querySelector('[data-group-toggle="lib"]')).not.toBeNull();
       expect(
-        el.querySelector('figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-resize'),
+        el.querySelector(
+          'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-resize',
+        ),
       ).not.toBeNull();
       expect(el.querySelector(".mdmark-media-resize")).not.toBeNull();
     },
@@ -2093,7 +2095,9 @@ async function operateMapState(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
   await vi.waitFor(() =>
-    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull(),
+    expect(
+      el.querySelector('.map-closed-group[data-group="lib"]'),
+    ).not.toBeNull(),
   );
   const resize = el.querySelector<HTMLElement>(
     'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-resize',
@@ -2123,7 +2127,11 @@ test(
     sessionStorage.clear();
     await useLocalParts();
     const config = { mermaid: { url: MERMAID_URL } };
-    const keyed = { markdown: MAP_STATE_MARKDOWN, config, documentKey: "guide.md" };
+    const keyed = {
+      markdown: MAP_STATE_MARKDOWN,
+      config,
+      documentKey: "guide.md",
+    };
     const el = createElement();
     const first = await mountTracked(el, keyed);
     await waitParts(el);
@@ -2133,7 +2141,9 @@ test(
     await mountTracked(el, keyed);
     await waitParts(el);
     // 検証
-    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull();
+    expect(
+      el.querySelector('.map-closed-group[data-group="lib"]'),
+    ).not.toBeNull();
     expect(changed.height).not.toBe("");
     expect(
       el.querySelector<HTMLElement>(
@@ -2164,7 +2174,9 @@ test(
     await mountTracked(other, plain);
     await waitParts(other);
     // 検証
-    expect(other.querySelector('.map-closed-group[data-group="lib"]')).toBeNull();
+    expect(
+      other.querySelector('.map-closed-group[data-group="lib"]'),
+    ).toBeNull();
     expect(sessionStorage.length).toBe(0);
   },
   MERMAID_WAIT_MS * 4,
@@ -2179,19 +2191,25 @@ test("test_mount_when_update_keeps_map_without_document_key", async () => {
   const el = createElement();
   const handle = await mountTracked(el, { markdown });
   await vi.waitFor(() =>
-    expect(el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]')).not.toBeNull(),
+    expect(
+      el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]'),
+    ).not.toBeNull(),
   );
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
   await vi.waitFor(() =>
-    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull(),
+    expect(
+      el.querySelector('.map-closed-group[data-group="lib"]'),
+    ).not.toBeNull(),
   );
   // 実行
   handle.update(markdown);
   // 検証
   await vi.waitFor(() =>
-    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull(),
+    expect(
+      el.querySelector('.map-closed-group[data-group="lib"]'),
+    ).not.toBeNull(),
   );
   expect(sessionStorage.length).toBe(0);
 });

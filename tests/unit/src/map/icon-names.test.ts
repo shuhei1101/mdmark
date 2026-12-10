@@ -33,9 +33,11 @@ test("test_lucide_icon_of_when_unknown", async () => {
   const { lucideIconOf } = await loadIconNames();
   const lucideNames = new Set(["anchor"]);
   // 実行
-  const external = ["fa:no-such-icon", "logos:no-such-icon", "mdi:queue-unknown"].map(
-    (name) => lucideIconOf(name),
-  );
+  const external = [
+    "fa:no-such-icon",
+    "logos:no-such-icon",
+    "mdi:queue-unknown",
+  ].map((name) => lucideIconOf(name));
   const listed = lucideIconOf("no-such-icon", lucideNames);
   const unlisted = lucideIconOf("no-such-icon");
   // 検証

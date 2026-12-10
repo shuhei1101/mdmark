@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import type { MapState } from "../../../../src/map/state.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import {
   BLOCK,
@@ -35,7 +36,7 @@ afterEach(() => {
 });
 
 /** 図の状態の記録（`attachMap` の `hooks.states` の代わり。鍵は図の番号の文字） */
-const states = new Map<string, Record<string, unknown>>();
+const states = new Map<string, Partial<MapState>>();
 
 /** 保った図の状態（`order` は 1 から数えた図の番号） */
 const saved = (order = 1) => states.get(String(order)) ?? {};

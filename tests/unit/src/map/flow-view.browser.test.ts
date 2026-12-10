@@ -1,5 +1,6 @@
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { FOCUS_MS } from "../../../../src/map/band.ts";
+import type { MapState } from "../../../../src/map/state.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -41,7 +42,7 @@ afterEach(() => {
 });
 
 /** 図の状態の記録（`attachMap` の `hooks.states` の代わり。鍵は図の番号の文字） */
-const states = new Map<string, Record<string, unknown>>();
+const states = new Map<string, Partial<MapState>>();
 
 /** 保った 1 つ目の図の状態 */
 const saved = () => states.get("1") ?? {};
