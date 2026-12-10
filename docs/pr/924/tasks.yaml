@@ -45,7 +45,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T20:45:49.730675+00:00'
   - process: データ設計
-    status: todo
+    status: done
+    note: DATA-472-19・ER-477-13（取り込みの heading に見出しの名前）・DATA-472-24・ER-477-18（map のマーカーの layout）。見出しの名前は `{#名前}`。JSON Schema は変えないため移行の手順は要らない
+    updated_by: planner
+    updated_at: '2026-12-10T20:48:32.801166+00:00'
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
