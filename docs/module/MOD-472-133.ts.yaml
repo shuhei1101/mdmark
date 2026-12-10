@@ -1230,6 +1230,8 @@ tags:
   - name: tool:html
   - name: topic:図
   - name: action:描画
+  - name: topic:マインドマップ
+  - name: topic:ボタン
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |

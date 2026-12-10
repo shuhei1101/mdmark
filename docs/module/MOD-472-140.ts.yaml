@@ -95,7 +95,7 @@ constants:
     container: src/map/spec.ts
     usecase: Mermaidと補足で図を描く
     summary: マーカーの `arrange` に記載できる値（`MapMindmapArrange` の値の並び）。読み取りと記載の警告の選べる値に使用する
-    value: '["tidy", "radial"]'
+    value: '["tidy", "radial"] as const'
 functions:
   - name: parseMapArgs
     title: 印の引数を読み取る
@@ -174,13 +174,15 @@ tags:
     main: true
   - name: topic:図
   - name: action:読み取り
+  - name: topic:マーカー
+  - name: topic:マインドマップ
 enums:
   - name: MapMindmapArrange
     title: マインドマップの配置
     container: src/map/spec.ts
     usecase: Mermaidと補足で図を描く
     role: 型
-    summary: マーカーの `arrange` で選ぶマインドマップの配置
+    summary: マーカーの `arrange` で選ぶマインドマップの配置。TypeScript の `enum` にせず、`MAP_MINDMAP_ARRANGES` から導く union のリテラルの型にする
     values:
       - value: tidy
         title: 左起点

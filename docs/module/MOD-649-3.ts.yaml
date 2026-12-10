@@ -52,7 +52,7 @@ functions:
       description: 片付ける関数
     process: |-
       1. `parseMindmap`・`parseMapData` で参照し、補足の `notes`・`layout`・`walkthroughs` の `nodes`・マーカーの引数の `focus` のキーを `mindmapItemOf` で項目の `stateKey` にする。`ambiguous`・`missing` のキーはどの項目にも適用しない。`layout` は `color` と `collapsed` だけを使用し、`walkthroughs` の `enter` は使用しない
-      2. `readMapState` に、全ての項目の `stateKey`・`layout` の `collapsed` が `true` の `stateKey` を指定し、アドレスの状態と中へ入った記録を使用せずに状態を参照する（クエリの `map-n` は無視する）。引数の `focus` の項目があれば、その祖先を `collapsed` から除外する
+      2. `readMapState` に、`ids` に全ての項目の `stateKey`、`collapsed` に `layout` の `collapsed` が `true` の `stateKey`、`urlState` に `false`、`focus` に `undefined` を指定して状態を参照し、戻り値の `entered` を捨てて `undefined` にする（クエリの `map-n` と記録の `entered` を使用しない）。引数の `focus` の項目があれば、その祖先を `collapsed` から除外し、最初の描画でその状態を `writeMapState` に書いて開閉の状態として保つ。状態を書くときは常に `writeMapState` に `urlState: false` を指定し、書く状態の `entered` を `undefined` にする
       3. `layoutMindmap`（`arrange` は引数の `arrange`。無ければ `tidy`）で配置し、`renderMapMindmap`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・凡例無し・`wide`・`fitMin` 1）に入れる。ツールのボタンは「全ての枝を開く」・「全ての枝を閉じる」・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagrams` で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない（項目の上のドラッグは図の枠の中のスクロールになる）
       4. 描いた項目の大きさ（配置の幅を解除した中身の幅。丸は幅と高さの大きいほうの正方形）を測り、`layoutMindmap` に指定した大きさと違う項目があれば、測った大きさで再配置して再描画する。最初に描いたときは、引数の `focus` の項目があればその項目が、無ければ根が表示する枠に入るように表示する枠の中をスクロールする。根は、`tidy` なら `scrollLeft` を 0 にして縦だけ根の中心を表示する枠の中央に合わせ、`radial` なら根の中心を表示する枠の中央に合わせる
       5. 項目の開閉のボタン（`data-mindmap-toggle`）で `collapsed` を切り替える。「全ての枝を閉じる」は、構成図の入れ子のグループと同じく、子を持つ全ての項目（根を除く）を閉じる
@@ -104,16 +104,22 @@ functions:
         expected: '`arrange` 無しは表示する枠の `scrollLeft` が 0 で、根の縦の中心が表示する枠の縦の中央にある。`radial` は `scrollLeft` が 0 より大きく、根の中心が表示する枠の中央にある。どちらも倍率が 1'
       - name: test_attach_map_mindmap_when_focused
         case: 正常
-        summary: 強調する項目の枝を開き、表示する枠に入れる
+        summary: 強調する項目の枝を開き、表示する枠に入れて開閉の状態として保つ
         condition: 幅 390px の置き場所に、モックの `MINDMAP_LAYOUT_DATA`（「予算」が閉じる）の範囲を、引数の `focus` に「予算」の中の「課題」の ID で付ける
-        mock: なし
-        expected: 「予算」が開いて「予算」の中の「課題」を描き、その項目の矩形が表示する枠の矩形の中にある
+        mock: '`writeMapState`'
+        expected: 「予算」が開いて「予算」の中の「課題」を描き、その項目の矩形が表示する枠の矩形の中にある。最初の描画で `writeMapState` に渡した状態の `collapsed` に「予算」が無く、`entered` が `undefined`、`urlState` が `false`
       - name: test_attach_map_mindmap_when_collapse_all
         case: 正常
         summary: 全ての枝を閉じる
         condition: 「全ての枝を閉じる」を押し、次に「体制」の開閉のボタンを押す
         mock: なし
         expected: 閉じた後は根と 1 レイヤー目の 4 項目だけを描き、`collapsed` に 2 レイヤー目の「課題」も入る。「体制」を開いた後は「課題」と「担当の割り当て」を描き、「課題」は閉じたままで「人手が足りない」を描かない
+      - name: test_attach_map_mindmap_when_entered_recorded
+        case: 正常
+        summary: クエリと記録の中へ入った状態を使用しない
+        condition: アドレスが `?map-1=n9`、状態の記録の `entered` が「体制」で、`config.map.url_state` が `true` のときにモックの `MINDMAP` の範囲を付け、「体制」の開閉のボタンを押す
+        mock: '`writeMapState`・`history.replaceState`'
+        expected: 項目が 14 の全体の図を描く。`writeMapState` に渡した状態の `entered` が `undefined` で `urlState` が `false`、`history.replaceState` を呼ばない
     refs:
       - IF-472-35#constraints[map のマインドマップ]
 refs:
@@ -124,4 +130,6 @@ tags:
   - name: topic:マインドマップ
   - name: topic:図
   - name: action:描画
+  - name: action:開閉
+  - name: action:選択
 id: MOD-649-3

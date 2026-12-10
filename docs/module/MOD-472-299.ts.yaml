@@ -167,3 +167,5 @@ tags:
     main: true
   - name: topic:markdown
   - name: tool:markdown-it
+  - name: topic:見出し
+  - name: action:選択

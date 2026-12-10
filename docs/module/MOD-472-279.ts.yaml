@@ -141,6 +141,9 @@ tags:
   - name: topic:markdown
   - name: tool:markdown-it
   - name: action:付与
+  - name: topic:見出し
+  - name: topic:アンカー
+  - name: topic:名前
 notes:
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
