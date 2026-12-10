@@ -344,6 +344,12 @@ functions:
         condition: '描いた文書の CSS を当て、`.mdmark` に `--mdmark-map-packet-gray: rgb(1, 2, 3)` を書いて描き、色を持たない `mount` を押して選ぶ'
         mock: なし（Chromium）
         expected: '`mount` から出る線の印の縁の色が `rgb(1, 2, 3)`'
+      - name: test_attach_map_flow_when_fullscreen_redrawn
+        case: 正常
+        summary: 全画面のモーダルを開いたまま元の図を描き直しても、ツールチップの `id` が重ならない
+        condition: 説明を持つノードの構成図で全画面のボタンを押し、モーダルを開いたまま、モーダルの図と元の図のグループをそれぞれ閉じて描き直す
+        mock: なし（Chromium）
+        expected: 文書の中の `id` を持つ要素に同じ `id` が無く、モーダルの図のツールチップの `id` が `map-{図の番号}-modal` で始まる
       - case: 正常
         condition: ノードを 2px 動かして離し、グループの右下の角を 2px 動かして離し、線の区間を 2px 動かして離す
         expected: どの後も `.map-move` のボタンと `popover` のメニューが無く、ノード・グループ・線の位置と大きさが変わらない

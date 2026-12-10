@@ -419,7 +419,7 @@ const flowchartIconProblems = (options: {
     const at = sourceLines.findIndex((text) => text.includes(name));
     const local = at < 0 ? undefined : at;
     const fix = name.includes(":")
-      ? "対応表にある名前（`fa:user`・`logos:aws-lambda` など）"
+      ? "対応表にある名前（`fa:user`・`logos:aws-s3` など）"
       : "Lucide のアイコンの名前（`database` など）";
     return {
       kind: "map_unknown_icon",

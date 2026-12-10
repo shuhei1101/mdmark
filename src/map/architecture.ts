@@ -79,8 +79,8 @@ const unreadableText = (line: number, raw: string): string =>
   `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の architecture-beta の記法（\`{ID}:R --> L:{ID}\` など）で記載してください。`;
 
 /** 対応表に無い外部のアイコン集の名前の項目の文 */
-const unknownIconText = (line: number, icon: string): string =>
-  `${line + 1} 行目のアイコン \`${icon}\` は Lucide のアイコンに置き換えられないため、既定のアイコンで描きます。対応表にある名前（\`logos:aws-s3\`・\`fa:user\` など）を記載してください。`;
+const unknownIconText = (icon: string): string =>
+  `アイコン \`${icon}\` は描けないため、既定のアイコンで描いています。対応表にある名前（\`fa:user\`・\`logos:aws-s3\` など）を記載してください。`;
 
 /** 知らないアイコンの項目の文 */
 const iconText = (line: number, icon: string): string =>
@@ -125,7 +125,7 @@ const checkIcon = (
     diagram.problems.push({
       kind: "map_unknown_icon",
       line,
-      message: unknownIconText(line, icon),
+      message: unknownIconText(icon),
     });
 };
 

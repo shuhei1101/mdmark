@@ -53,7 +53,7 @@ functions:
     process: |-
       1. 行ごとに、`group {ID}[({アイコン})][{名前}] [in {ID}]`・`service {ID}[({アイコン})][{名前}] [in {ID}]`・`junction {ID} [in {ID}]`・線の行（`{ID}[{group}]:{辺} [<]--[>] {辺}:{ID}[{group}]`）・`%%`・空の行に分けて読み取る。mermaid と同じく、`align row {ID} …`・`align column {ID} …`（並べた ID を配置で同じ行・列にそろえる）と、接頭辞を持つアイコンの名前（`logos:aws-lambda` など。`icon` に記載したまま持つ）も読み取る
          - 読み取れない行と、`:` を含まない 5 つのほかのアイコン・無い group を指す `in` は `map_invalid` の項目にする
-         - `:` を含むアイコンの名前のうち、`lucideIconOf` の `known` が `false` のものは `map_unknown_icon` の項目にする（同じ名前は 1 件。描くときは既定のアイコン）
+         - `:` を含むアイコンの名前のうち、`lucideIconOf` の `known` が `false` のものは `map_unknown_icon` の項目にする（同じ名前は 1 件。描くときは既定のアイコン。項目の文は、flowchart の項目（モジュール構成『check.ts』の手順 8）と同じく、描けないため既定のアイコンで描いた旨と対応表にある名前の例を記載する）
     unit_tests:
       - name: test_parse_architecture
         case: 正常

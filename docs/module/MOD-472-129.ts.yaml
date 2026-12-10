@@ -122,6 +122,12 @@ functions:
         condition: '状態の記録の `entered: place`・`focus: read`'
         mock: なし
         expected: '`entered` が `place`'
+      - name: test_read_map_state_when_result_changed
+        case: 正常
+        summary: 読んだ状態を変えても記録は変わらない
+        condition: '状態の記録の `collapsed: [read]`・`positions: { lib: { x: 1, y: 2 } }` を読み、返った値の `collapsed` に `lib` を足し、`positions.lib.x` を 99 にする'
+        mock: なし
+        expected: '状態の記録の `collapsed` が `[read]`、`positions.lib` が `{ x: 1, y: 2 }` のまま'
   - name: writeMapState
     title: 状態を保つ
     kind: 関数
@@ -164,6 +170,12 @@ functions:
         condition: '状態の記録に `entered: read`・`selected: [A]` があり、`scope: modal`・`state` が `entered: place`・`selected: [B]`・`collapsed: [store]`・`groupSizes: { page: { w: 336, h: 274 } }`'
         mock: '`history`'
         expected: '状態の記録の `collapsed` が `[store]`・`groupSizes.page` が `{ w: 336, h: 274 }` で、`entered` が `read`・`selected` が `[A]` のまま。`replaceState` を呼ばない'
+      - name: test_write_map_state_when_state_changed_after
+        case: 正常
+        summary: 書いた後に図の状態を変えても記録は変わらない
+        condition: '`collapsed: [read]` の `state` を書き、書いた後に `state.collapsed` に `lib` を足す'
+        mock: '`history`'
+        expected: '状態の記録の `collapsed` が `[read]` のまま'
 lead: 'map の図の状態（中へ入ったグループ・開閉）の保持と復元を受け持ち、図の状態の保ち方を変えるときに参照する。'
 notes:
   状態を保つ部品の追加先: |-
