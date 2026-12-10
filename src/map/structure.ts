@@ -129,6 +129,24 @@ export const plainMapSourceOf = (
   };
 };
 
+/** マインドマップでない図のマーカーが `arrange` を持つときの項目 */
+const ARRANGE_NOT_MINDMAP: MapProblem = {
+  kind: "map_invalid_value",
+  message:
+    "マーカーの引数 `arrange` はマインドマップ（`mindmap`）の図にだけ適用します。マーカーから `arrange` を削除してください。",
+};
+
+/** マーカーの引数の読み取り結果から `arrange` を取り除く */
+const withoutArrange = (
+  parsed: ReturnType<typeof parseMapArgs>,
+): ReturnType<typeof parseMapArgs> => {
+  const { arrange: _arrange, ...args } = parsed.args;
+  const { arrange: _written, ...normalized } = JSON.parse(
+    parsed.normalized,
+  ) as Record<string, unknown>;
+  return { ...parsed, args, normalized: JSON.stringify(normalized) };
+};
+
 /** 範囲の mermaid のブロックと補足の数・図の種類・マーカーの引数だけを確かめる（Mermaid と補足の中身は読まない） */
 export const collectMapStructure = (range: MapRangeSource) => {
   const parsedArgs = parseMapArgs(range.args);
@@ -158,6 +176,13 @@ export const collectMapStructure = (range: MapRangeSource) => {
       kind: "map_invalid",
       message: `この版の map で描ける図の種類は \`flowchart\`・\`sequenceDiagram\`・\`erDiagram\`・\`stateDiagram-v2\`・\`classDiagram\`・\`architecture-beta\`・\`C4Context\`・\`C4Container\`・\`C4Component\`・\`C4Dynamic\`・\`C4Deployment\`・\`mindmap\`・\`gantt\`・\`timeline\`・\`gitGraph\`・\`journey\`・\`block-beta\` です。\`${first}\` の図はコードブロックのまま表示しています。`,
     });
+  }
+  if (kind !== "mindmap" && parsedArgs.args.arrange !== undefined) {
+    return {
+      problems: [...problems, ARRANGE_NOT_MINDMAP],
+      kind,
+      args: withoutArrange(parsedArgs),
+    };
   }
   return { problems, kind, args: parsedArgs };
 };

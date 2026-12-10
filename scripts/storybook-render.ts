@@ -2393,10 +2393,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         entry.collapsed === true ? [key] : [],
       ),
     ];
-    const entered = typeof args.entered === "string" ? args.entered : undefined;
+    const arrange = args.arrange === "radial" ? "radial" : "tidy";
     const tree = layoutMindmap({
       mindmap,
-      top: entered,
+      arrange,
       collapsed: new Set(collapsed),
       sizes: new Map(
         mindmap.items.map((item) => [
@@ -2412,7 +2412,6 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       tree,
       filled: new Set(Object.keys(colors)),
       collapsed,
-      entered,
       selected: typeof args.selected === "string" ? args.selected : undefined,
       focus: jsonObject<{ nodes: string[] }>(args.focus),
       notes: noteTexts(mindmapKeyed(mindmap, data.notes)),
@@ -2420,6 +2419,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       hints: hintsOf(args.hints),
       id: "story-map-mindmap",
       terms: undefined,
+      arrange,
     });
     return mapFrame("企画の論点", part, tree);
   },

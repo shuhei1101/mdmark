@@ -684,7 +684,13 @@ export const collectMapProblems = (
   data.walkthroughs.forEach((step, index) => {
     for (const id of step.nodes) ref(`walkthroughs[${index}].nodes`, id);
     for (const id of step.edges ?? []) ref(`walkthroughs[${index}].edges`, id);
-    ref(`walkthroughs[${index}].enter`, step.enter);
+    if (kind !== "mindmap") ref(`walkthroughs[${index}].enter`, step.enter);
+    else if (step.enter !== undefined)
+      problems.push({
+        kind: "map_invalid_value",
+        line: lineOf(`walkthroughs[${index}].enter`),
+        message: `補足の \`walkthroughs[${index}].enter\` はマインドマップには適用しません。マインドマップは中へ入らずに全体の図のまま案内します。手順から \`enter\` を削除してください。`,
+      });
   });
   problems.push(...changeProblems(context));
   checkLayout(context);

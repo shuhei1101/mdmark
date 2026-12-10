@@ -1,6 +1,6 @@
 import type { StateCore, Token } from "markdown-it";
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
-import { slugBase } from "../section/heading.syntax.ts";
+import { slugBase, splitHeadingName } from "../section/heading.syntax.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import {
   type SyntaxWarning,
@@ -85,16 +85,26 @@ export const writtenOf = (options: Record<string, unknown>): string => {
   return path;
 };
 
-/** 見出しの文字の ID が `id` と一致する最初の見出しから、次の同じか上の階層の見出しの前までを返却する。無ければ `null` */
+/** 見出しの名前が `id` と一致する最初の見出し（無ければ名前を除いた文字の ID が一致する最初の見出し）から、次の同じか上の階層の見出しの前までを返却する。無ければ `null` */
 export const selectHeadingSection = (
   tokens: Token[],
   id: string,
 ): Token[] | null => {
-  const start = tokens.findIndex(
-    (token, index) =>
-      token.type === "heading_open" &&
-      slugBase(tokens[index + 1]?.content ?? "") === id,
+  /** 見出しの開きのトークンの位置で、見出しの文字を名前と文字に分ける */
+  const headingAt = (token: Token, index: number) =>
+    token.type === "heading_open"
+      ? splitHeadingName(tokens[index + 1]?.content ?? "")
+      : undefined;
+  const byName = tokens.findIndex(
+    (token, index) => headingAt(token, index)?.name === id,
   );
+  const start =
+    byName >= 0
+      ? byName
+      : tokens.findIndex((token, index) => {
+          const heading = headingAt(token, index);
+          return heading !== undefined && slugBase(heading.text) === id;
+        });
   if (start < 0) {
     return null;
   }
