@@ -429,8 +429,10 @@ test("test_normal_when_heading_named", async () => {
     ),
   ].map((match) => match[1]);
   expect(labels).toEqual(["メモ", "案 A", "メモ", "案 B", "空 {#}"]);
-  expect(html).not.toContain("{#メモ}");
-  expect(html).not.toContain("{#memo-c}");
+  const texts = [...html.matchAll(/<h2[^>]*>([^<]*)</g)].map(
+    (match) => match[1],
+  );
+  expect(texts).toEqual(["メモ", "案 A", "メモ", "案 B", "空 {#}"]);
   // 検証: 重なった名前の見出しの直前に記載の警告が 1 つだけある
   const warnings = [
     ...html.matchAll(/<div class="mdmark-syntax-warning" role="note">/g),
