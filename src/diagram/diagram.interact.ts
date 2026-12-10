@@ -584,6 +584,10 @@ export function attachDiagrams(options: {
     ...root.querySelectorAll<HTMLElement>("figure.mdmark-diagram"),
   ].filter((figure) => !figure.closest("dialog"));
   const targets = options.figures ? new Set(options.figures) : undefined;
+  // 高さの鍵の通し番号は、後から描かれる map の図を数えない（map の図の範囲を root にしたときは数える）
+  const keyed = root.matches("div.mdmark-map")
+    ? figures
+    : figures.filter((figure) => figure.dataset.diagram !== "map");
   figures.forEach((figure, index) => {
     if (targets && !targets.has(figure)) {
       return;
@@ -602,7 +606,7 @@ export function attachDiagrams(options: {
     };
     figure.addEventListener(DIAGRAM_REDRAW_EVENT, onRedraw);
     const key = diagramHeightKey({
-      index,
+      index: keyed.indexOf(figure),
       title: titleTextOf(figure),
     });
     detachers.push(
