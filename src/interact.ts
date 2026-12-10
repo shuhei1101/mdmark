@@ -48,6 +48,7 @@ type InteractionContext = {
   codeWrap: boolean;
   longColumnMin: number | undefined;
   onColumnsChange: ((event: MdmarkColumnsChange) => void) | undefined;
+  mediaAutoplay: (() => boolean) | undefined;
   sectionStates: SectionStates | undefined;
   partStates: PartStates | undefined;
   tabStates: TabStates | undefined;
@@ -163,7 +164,7 @@ function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
     detachers.push(attachMediaRatios({ root }));
   }
   if (features.media === true) {
-    detachers.push(attachMediaModal(root));
+    detachers.push(attachMediaModal(root, context.mediaAutoplay));
     if (features["media-resize"] === true) {
       detachers.push(attachMediaResizes({ root, widths: context.mediaWidths }));
     }
@@ -224,6 +225,8 @@ export function attachInteractions(options: {
   longColumnMin?: number;
   /** 列の表示を切り替えたときに通知する */
   onColumnsChange?: (event: MdmarkColumnsChange) => void;
+  /** 再生のダイアログを開くたびに呼び、再生を始めるかを返却する（省くと開いたら再生を始める） */
+  mediaAutoplay?: () => boolean;
   /** セクションの開閉の記録（省くと記録しない） */
   sectionStates?: SectionStates;
   /** 部品の開閉の記録（省くと記録しない） */
@@ -252,6 +255,7 @@ export function attachInteractions(options: {
     codeWrap: options.codeWrap ?? false,
     longColumnMin: options.longColumnMin,
     onColumnsChange: options.onColumnsChange,
+    mediaAutoplay: options.mediaAutoplay,
     sectionStates: options.sectionStates,
     partStates: options.partStates,
     tabStates: options.tabStates,

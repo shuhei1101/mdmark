@@ -142,6 +142,7 @@ handle.destroy();
 | `opts.commentStore` | 任意 | コメントを読み込み、保存する関数（`MdmarkCommentStore`）。機能 `comments` がオンのときだけ使用する。`opts.docId` と一緒に指定する。省くと、コメントを付けられない |
 | `opts.baseMarkdown` | 任意 | 比較元の Markdown（文字列か `null`）。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`opts.diffMode` が `blocks` のときと同じ色で塗り分ける。`opts.diffSource` は要らない。`opts.diffSource` も指定したときは、色分けに比較元を使用し、取り出し元は「変更表示」の差分にだけ使用する（`blocks` では取り出し元を呼ばない）。`null` と省いたときは色分けしない。色分けしているときは、右側の目次の変わったセクションの項目に変更のマーカーを出す。`update` の第 2 引数で差し替える |
 | `opts.onColumnsChange` | 任意 | `columns` の機能を持つ表で列の表示を切り替えるたびに呼ぶ関数。`{ tableIndex, hidden }`（`MdmarkColumnsChange`）を受け取る。`tableIndex` は本文の中の `columns` の機能を持つ表の出現順（0 から。削除したブロックの中の表は数えない）、`hidden` は隠している列の見出しの文字を列の順に並べた配列。描いたときの `hidden` の状態と、`update` で再描画したときは呼ばない |
+| `opts.mediaAutoplay` | 任意 | 表のセルの中と `modal`・`thumbnail` の動画・音声の再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数（`() => boolean`）。戻り値が `false` のときは、動画・音声に `autoplay` を付けず `play()` も呼ばずに開き、読者が再生バーから再生する。描いた時点ではなく開くたびに呼ぶので、文書をもう一度描かずに戻り値を切り替えられる。省くと開いたら再生を始める |
 | `opts.documentKey` | 任意 | 描く文書を見分けるキー（文字列）。空でない文字列を指定すると、読者が変えたセクションと details の範囲の開閉・組を付けないタブ群で選んだタブ・コードの行の畳み・ファイルツリーのフォルダの開閉・表の並べ替えと絞り込み・行の詳細と表のツリーと見本の開閉・map の図の開閉と動かした位置・図の表示する枠の高さ・動画の大きさを、ページ（`location.pathname`）とこのキーの組で sessionStorage に保ち、同じタブの中で同じ組の文書をもう一度描いたときにその状態で描く。保つ組は 9 件までで、超えると前に書き込んだ組から削除する。タブ名の並び・表の列・開閉のマーカーが変わった部品は文書に記載したとおりに描く。省くか空の文字列のときは `mount` をまたいで保たない。sessionStorage を使用できないときは `console.warn` に出して、保たずに描く |
 
 <!-- /table -->
@@ -210,8 +211,8 @@ mdmark はコメントを保存せず、保存先は利用側の関数に任せ�
 
 ### エラー
 
-`opts.markdown` も `opts.rendered` も無いとき、`opts.rendered` を `opts.diffSource`・`opts.baseMarkdown`・`opts.commentStore` と一緒に指定したとき、`opts.diffSource` を指定して `opts.docId` を指定しないとき、`opts.commentStore` を指定して `opts.docId` を指定しないか `opts.commentStore` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つとき、`opts.baseMarkdown` が文字列でも `null` でもないとき、`opts.onColumnsChange` が関数でないときだけ、何も描かずに `TypeError` を投げる。
-メッセージに `markdown`・`rendered`・`docId`・`commentStore`・`baseMarkdown`・`onColumnsChange` のどれかを含める。
+`opts.markdown` も `opts.rendered` も無いとき、`opts.rendered` を `opts.diffSource`・`opts.baseMarkdown`・`opts.commentStore` と一緒に指定したとき、`opts.diffSource` を指定して `opts.docId` を指定しないとき、`opts.commentStore` を指定して `opts.docId` を指定しないか `opts.commentStore` が `load`・`save` の関数を持たないか `update`・`remove` を関数でない値で持つとき、`opts.baseMarkdown` が文字列でも `null` でもないとき、`opts.onColumnsChange` が関数でないとき、`opts.mediaAutoplay` が関数でないときだけ、何も描かずに `TypeError` を投げる。
+メッセージに `markdown`・`rendered`・`docId`・`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` のどれかを含める。
 `update` の `options.baseMarkdown` が文字列でも `null` でもないときは、前の本文を残して `TypeError` を投げる。
 それ以外は例外を投げない。
 取り出し元の `revisions`・`content` が reject するか、構造に合わない値を返却したときは、差分の場所を [通知ブロック](./用語集.mark.md) に替え、文書の本文は描いたまま残す。
@@ -225,6 +226,7 @@ mdmark はコメントを保存せず、保存先は利用側の関数に任せ�
 関数の名前・文書の `id`・コメントの `id`・元のエラーが `console.error` に出る。
 `reloadComments` の `load` が reject するか、構造に合わない値を返却したときは、今のマーカーを残し、`reloadComments` の `Promise` を元のエラーで reject する。
 `opts.onColumnsChange` が例外を投げたときは、列の表示の切り替えは済ませ、`onColumnsChange` と元のエラーが `console.error` に出る。
+`opts.mediaAutoplay` が例外を投げたときは、再生を始めずに再生のダイアログを開き、`mediaAutoplay` と元のエラーが `console.error` に出る。
 `comments` がオンで `opts.commentStore` を指定しないときは、コメントのボタンを出さず、読み込みと保存の関数が要ることを `mount` ごとに 1 回だけ `console.error` に出す。
 ビューかコメントの部品のモジュールを読み込めないときは、ビューのマーカーの場所を `render` が出した表のまま残し、コメントはボタンを出さず `load` も呼ばない。
 読み込めなかった部品の名前（`view` か `comments`）・モジュールの URL・元のエラーが `console.error` に出る。

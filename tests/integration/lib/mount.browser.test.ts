@@ -9587,6 +9587,129 @@ test("test_normal_when_media_modal_opened", async () => {
   expect(document.activeElement).toBe(second);
 });
 
+/** 表のセルの中に動画を 1 つ持つ文書 */
+const AUTOPLAY_MARKDOWN = [
+  "| 手順 | 素材 |",
+  "| --- | --- |",
+  `| 1 | ![素材 1](${SAMPLE_VIDEO_URL}) |`,
+  "",
+].join("\n");
+
+// opts.mediaAutoplay の戻り値が false の間は再生を始めずにダイアログを開き、戻り値を true に切り替えた後は開いたダイアログで再生を始める（正常系）
+test("test_normal_when_media_autoplay_off", async () => {
+  // 準備
+  let played = 0;
+  const originalPlay = HTMLMediaElement.prototype.play;
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    played += 1;
+    return originalPlay.call(this);
+  });
+  let allow = false;
+  let asked = 0;
+  const el = createElement();
+  await mountTracked(el, {
+    markdown: AUTOPLAY_MARKDOWN,
+    mediaAutoplay: () => {
+      asked += 1;
+      return allow;
+    },
+  });
+  const opener = mediaOpener(el, "素材 1");
+  // 実行: 指定したまま開く
+  await userEvent.click(opener);
+  const dialog = openMediaModal(el) as HTMLDialogElement;
+  expect(dialog).toBeDefined();
+  const video = find<HTMLVideoElement>(dialog, "video");
+  let playEvents = 0;
+  video.addEventListener("play", () => {
+    playEvents += 1;
+  });
+  // 検証: 再生を始めずに開く
+  expect(video.hasAttribute("controls")).toBe(true);
+  expect(video.hasAttribute("autoplay")).toBe(false);
+  expect(video.paused).toBe(true);
+  expect(played).toBe(0);
+  expect(playEvents).toBe(0);
+  // 実行・検証: Esc で閉じ、素材 1 のボタンへフォーカスを戻す
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() =>
+    expect(el.querySelector("dialog.mdmark-media-modal")).toBeNull(),
+  );
+  expect(document.activeElement).toBe(opener);
+  // 実行: 文書をもう一度描かずに戻り値を true にして開く
+  allow = true;
+  await userEvent.click(opener);
+  // 検証: 開いたダイアログで再生を始める
+  const reopened = openMediaModal(el) as HTMLDialogElement;
+  const playing = find<HTMLVideoElement>(reopened, "video");
+  expect(playing.hasAttribute("autoplay")).toBe(true);
+  expect(played).toBe(1);
+  await vi.waitFor(() => expect(playing.paused).toBe(false));
+  expect(asked).toBe(2);
+});
+
+// opts.mediaAutoplay が例外を投げたときは、再生を始めずにダイアログを開いて console.error に出す（異常系）
+test("test_error_when_media_autoplay_throws", async () => {
+  // 準備
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  let played = 0;
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => {
+    played += 1;
+    return Promise.resolve();
+  });
+  const error = new Error("boom");
+  const uncaught: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    uncaught.push(event.error);
+  };
+  window.addEventListener("error", onError);
+  const el = createElement();
+  await mountTracked(el, {
+    markdown: AUTOPLAY_MARKDOWN,
+    mediaAutoplay: () => {
+      throw error;
+    },
+  });
+  // 実行
+  try {
+    await userEvent.click(mediaOpener(el, "素材 1"));
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  // 検証
+  const dialog = openMediaModal(el) as HTMLDialogElement;
+  expect(dialog).toBeDefined();
+  expect(find(dialog, "video").hasAttribute("autoplay")).toBe(false);
+  expect(played).toBe(0);
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(loggedText(spy)).toContain("mediaAutoplay");
+  expect(spy.mock.calls.flat()).toContain(error);
+  expect(uncaught).toEqual([]);
+});
+
+// opts.mediaAutoplay に関数でない値を指定すると、何も描かずに TypeError を投げる（異常系）
+test("test_error_when_media_autoplay_not_function", async () => {
+  // 準備
+  const { mount } = await loadBuilt();
+  const el = createElement();
+  // 実行・検証
+  expect(() =>
+    mount(el, {
+      markdown: AUTOPLAY_MARKDOWN,
+      mediaAutoplay: false as unknown as () => boolean,
+    }),
+  ).toThrow(TypeError);
+  expect(() =>
+    mount(el, {
+      markdown: AUTOPLAY_MARKDOWN,
+      mediaAutoplay: false as unknown as () => boolean,
+    }),
+  ).toThrow(/mediaAutoplay/);
+  expect(el.innerHTML).toBe("");
+});
+
 // 音声の再生のボタンで開いたダイアログを背景で閉じ、画像のライトボックスの切り替えの並びに動画・音声を含めない（正常系）
 test("test_normal_when_media_modal_audio", async () => {
   // 準備

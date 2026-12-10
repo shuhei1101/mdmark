@@ -125,6 +125,42 @@ scenarios:
       - ライトボックスの枚数が `1 / 2` で、動画を含めない
       - 右の矢印キーの後に `b.png` が表示され、動画を飛ばす
     test: test_normal_when_lightbox_skips_media
+  - name: 正常シナリオ（利用側が再生を始めない指定をした）
+    setup:
+      - name: 文書を描いたページ
+        description: 正常シナリオと同じページで、`mount` に再生のダイアログで再生を始めない指定をして描く。指定はページのボタンで切り替えられる
+      - name: 表のセルの中の動画の Markdown
+        description: 正常シナリオと同じ
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant A as 利用側のページ
+        participant P as 描いた文書
+        participant M as mdmark
+        U->>P: 素材 1 の再生のボタンを押す
+        M-->>U: 素材 1 の動画を再生せずに出す全画面のダイアログ
+        U->>M: 再生バーの再生を押す
+        M-->>U: 再生を始めた動画
+        U->>M: Esc を押す
+        M-->>U: ダイアログを閉じた文書
+        U->>A: 再生を始めない指定を解除するボタンを押す
+        A-->>U: 指定を解除したページ
+        U->>P: 素材 1 の再生のボタンを押す
+        M-->>U: 素材 1 の動画を再生する全画面のダイアログ
+      ```
+
+      <!-- /map -->
+    expected:
+      - 指定したまま素材 1 のボタンを押した後、全画面のダイアログが開き、`m1.mp4` の動画が再生バーを持ち、`autoplay` を持たず、`play` のイベントが 1 回も出ない
+      - 再生バーの再生を押すと動画の再生を始める
+      - Esc の後にダイアログが閉じ、動画の再生が止まり、フォーカスが素材 1 のボタンへ戻り、文書のスクロールの位置が押す前と同じ
+      - 文書をもう一度描かずに指定を解除した後に素材 1 のボタンを押すと、正常シナリオと同じく開いたダイアログで再生を始める
+    test: test_normal_when_autoplay_off
 tags:
   - name: topic:動画
     main: true

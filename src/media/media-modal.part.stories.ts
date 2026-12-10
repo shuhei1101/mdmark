@@ -73,3 +73,16 @@ export const TransparentPageBg: Story = {
     transparentBg: true,
   },
 };
+
+export const NoAutoplay: Story = {
+  name: "NoAutoplay",
+  parameters: { server: { id: "media-modal" } },
+  args: {
+    kind: "video",
+    src: "demo.mp4",
+    label: "素材 2",
+    caption: "操作の画面",
+    poster: "demo-poster.png",
+    autoplay: false,
+  },
+};

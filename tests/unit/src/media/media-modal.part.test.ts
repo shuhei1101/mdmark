@@ -71,3 +71,31 @@ test("test_render_media_modal_when_audio", async () => {
   expect(tag).not.toContain("playsinline");
   expect(noCaption).not.toContain("mdmark-media-modal-caption");
 });
+
+// autoplay が false なら autoplay を付けない（正常系）
+test("test_render_media_modal_when_no_autoplay", async () => {
+  // 準備
+  const { renderMediaModal } = await loadMediaModal();
+  // 実行（部品設計の NoAutoplay）
+  const html = renderMediaModal({
+    id: "mdmark-media-1",
+    kind: "video",
+    src: "demo.mp4",
+    label: "素材 2",
+    caption: "操作の画面",
+    poster: "demo-poster.png",
+    autoplay: false,
+  });
+  // 検証
+  const video = findTag(html, "<video");
+  expect(video).toMatch(/\scontrols\b/);
+  expect(video).toMatch(/\splaysinline\b/);
+  expect(video).toContain('poster="demo-poster.png"');
+  expect(video).not.toMatch(/\sautoplay\b/);
+  expect(plainText(innerHtml(html, 'class="mdmark-media-modal-title"'))).toBe(
+    "素材 2",
+  );
+  expect(plainText(innerHtml(html, 'class="mdmark-media-modal-caption"'))).toBe(
+    "操作の画面",
+  );
+});

@@ -13,13 +13,13 @@ functions:
     summary: 部品設計『動画と音声の再生のダイアログ』の `dialog` の HTML を返却する
     description: |-
       `dialog.mdmark-media-modal` に `closedby="any"`・`aria-labelledby`（`{id}-title`）を付け、上のバーにタイトルと閉じるボタン（`mdmark-lightbox-tool`・`data-tool="close"`・`aria-label` と `title` は `再生を閉じる`・アイコン `x`）を配置する。
-      再生の場所に `kind` の `video`・`audio` を `src`・`controls`・`autoplay`・`aria-label`（`label`）で置き、動画には `playsinline`・`poster`、`muted`・`loop` を指定したときはその属性を付ける。
+      再生の場所に `kind` の `video`・`audio` を `src`・`controls`・`aria-label`（`label`）で置き、`autoplay` が `false` でなければ `autoplay` を付け、動画には `playsinline`・`poster`、`muted`・`loop` を指定したときはその属性を付ける。
       `caption` が空でないときだけ `p.mdmark-media-modal-caption` を置く
     args:
       - name: options
-        type: '{ id: string; kind: "video" | "audio"; src: string; label: string; caption?: string; poster?: string; muted?: boolean; loop?: boolean }'
+        type: '{ id: string; kind: "video" | "audio"; src: string; label: string; caption?: string; poster?: string; muted?: boolean; loop?: boolean; autoplay?: boolean }'
         required: true
-        description: 部品設計の引数と、タイトルの `id` の頭（`id`）
+        description: 部品設計の引数（`autoplay` は省くと `true`）と、タイトルの `id` の頭（`id`）
     returns:
       type: string
       description: '`<dialog class="mdmark-media-modal"` で始まる HTML'
@@ -41,7 +41,12 @@ functions:
         condition: 部品設計の `Audio` と `VideoNoCaption`
         mock: なし
         expected: 1 つ目の `audio` が `controls`・`autoplay` を持ち `playsinline` を持たない。2 つ目は `p.mdmark-media-modal-caption` を持たない
-    status: planned
+      - name: test_render_media_modal_when_no_autoplay
+        case: 正常
+        summary: autoplay が false なら autoplay を付けない
+        condition: 部品設計の `NoAutoplay`
+        mock: なし
+        expected: '`video` が `controls`・`playsinline`・`poster` を持ち `autoplay` を持たず、タイトルとキャプションは `Video` と同じ'
 tags:
   - name: topic:動画
     main: true

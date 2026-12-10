@@ -1,0 +1,82 @@
+docs:
+  - page: docs/interface/IF-472-35.ts.yaml
+    new: false
+    change: mount の opts に opts.mediaAutoplay（再生のダイアログを開くたびに呼んで再生を始めるかを返却する関数）を追加し、制約「動画と音声の再生のダイアログ」「型の配布」、例外、フロー 3 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:38:33.978178+00:00'
+  - page: docs/component/CMP-801-1.ts.yaml
+    new: false
+    change: 再生のダイアログに引数 autoplay（既定 true。false のとき autoplay を付けない）と状態 NoAutoplay を追加し、HTML の notes を合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:46:39.738683+00:00'
+  - page: docs/module/MOD-801-1.ts.yaml
+    new: false
+    change: renderMediaModal の引数に autoplay（省くと true）を追加し、単体テスト test_render_media_modal_when_no_autoplay を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
+  - page: docs/module/MOD-801-2.ts.yaml
+    new: false
+    change: attachMediaModal に引数 mediaAutoplay を追加し、開くたびに呼んで戻り値が false のときと例外のときは play() を呼ばないことと、単体テスト 2 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
+  - page: docs/module/MOD-472-227.ts.yaml
+    new: false
+    change: attachInteractions の options に mediaAutoplay を追加し、attachMediaModal へ指定することと単体テストを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
+  - page: docs/module/MOD-472-203.ts.yaml
+    new: false
+    change: MountOptions に mediaAutoplay を追加し、mount が関数かを検証して attachInteractions へ指定することと単体テスト 2 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
+  - page: docs/guide/API.mark.md
+    new: false
+    change: mount の opts の一覧に opts.mediaAutoplay を追加し、エラーの節に関数でないときの TypeError と例外を投げたときの console.error を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:58:21.468331+00:00'
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: 再生のダイアログの動きの表に、利用側が指定したときは再生を始めずに開くことを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:58:21.468331+00:00'
+  - page: docs/guide/記載する-画像と動画を配置する.md
+    new: false
+    change: 再生のボタンの説明「ボタンを押すと全画面のダイアログで再生し」に、利用側が指定したときは再生を始めずに開くことを、記法のページと同じ記載方法で追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:58:21.468331+00:00'
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 用語『再生の開始の指定』（media-autoplay。別名 mediaAutoplay・再生を始めない指定）を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:38:40.499752+00:00'
+scope_out:
+  - item: 段落の再生バーを持つ動画・音声（属性 autoplay を記載したものを含む）を、利用側の指定で再生させない
+    reason: 要望は再生のボタンで開く再生のダイアログに限る。本文の動画・音声の再生を止める扱いは mindstella 側の作りで、この Issue の完了の条件に含まれない
+    plan: none
+  - item: mindstella の mdmark_ref の更新
+    reason: mindstella のリポジトリの作業で、依頼元の shuhei1101/mindstella#811 が行う
+    plan: none
+  - item: 単体テスト tests/unit/src/comments/mdmark-comments.element.browser.test.ts の test_attach_now_when_selection_actions_invalid が develop で毎回 fail する
+    reason: コメントの選んだ箇所のボタンの既存の不具合で、この作業 PR は src/ も comments のテストも変えていない。今回の要望に含まれない
+    plan: '#922'
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-801-1.yaml
+    impact: changed
+    detail: 利用側が再生を始めないよう指定したときは、再生のボタンで全画面のダイアログを開いても再生を始めず、読者が再生バーから再生する流れを追加する。指定が無いときは今と同じく開いたら再生する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描くときの設定に指定が増えるが、指定が無いときの描き方は変わらない
+    depends_on: []

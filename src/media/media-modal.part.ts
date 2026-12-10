@@ -22,24 +22,21 @@ export const renderMediaModal = (options: {
   muted?: boolean;
   /** 繰り返し再生する */
   loop?: boolean;
+  /** 開いたら再生を始める（既定 `true`） */
+  autoplay?: boolean;
 }): string => {
-  const {
-    id,
-    kind,
-    src,
-    label,
-    caption = "",
-    poster,
-    muted = false,
-    loop = false,
-  } = options;
+  const { id, kind, src, label, caption = "", poster } = options;
   const video = kind === "video";
+  // 付けるかと属性の組（`autoplay` は省くと付ける）
+  const switches: Array<[boolean, string]> = [
+    [true, " controls"],
+    [options.autoplay !== false, " autoplay"],
+    [options.muted === true, " muted"],
+    [options.loop === true, " loop"],
+    [video, " playsinline"],
+  ];
   const flags = [
-    " controls",
-    " autoplay",
-    muted ? " muted" : "",
-    loop ? " loop" : "",
-    video ? " playsinline" : "",
+    ...switches.filter(([on]) => on).map(([, attribute]) => attribute),
     video && poster !== undefined ? ` poster="${escapeHtml(poster)}"` : "",
   ].join("");
   const titleId = `${id}-title`;

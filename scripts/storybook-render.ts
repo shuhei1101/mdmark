@@ -2807,6 +2807,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       ...(args.poster === undefined
         ? {}
         : { poster: sampleMedia(args.poster) }),
+      ...(args.autoplay === false ? { autoplay: false } : {}),
     }).replace(
       '<dialog class="mdmark-media-modal"',
       '<dialog open class="mdmark-media-modal" style="position: static; width: 100%; height: 26rem"',

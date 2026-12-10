@@ -24,7 +24,7 @@ functions:
       | `html` | `attachEmbeddedHtml`。さらに `hints` がオンなら `div.mdmark-html` ごとに `attachDiagramTips` |
       | `lightbox` | `attachLightbox` |
       | `gif` | `attachLightbox` の後に `attachGifs`（GIF の包みが拡大のボタンを含むため） |
-      | `media` | `attachMediaModal` |
+      | `media` | `attachMediaModal`（`mediaAutoplay` を指定する） |
       | `images` か `media` | `attachMediaRatios` |
       | `media` と `media-resize` | `attachMediaResizes`（`widths` は引数の `mediaWidths`） |
 
@@ -36,9 +36,9 @@ functions:
       `diagramHeights` は `attachDiagrams` に `heights` として指定する（`diagramHeights`・`mediaWidths` を省くと、付けるたびに空の `Map` にする）
     args:
       - name: options
-        type: '{ root: HTMLElement; features: Record<string, boolean>; placement: TooltipPlacement; diagramPlacement: TooltipPlacement; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; onColumnsChange?: (event: MdmarkColumnsChange) => void; sectionStates?: SectionStates; partStates?: PartStates; tabStates?: TabStates; tableStates?: TableSortFilterStates; diagramHeights?: Map<string, number>; mediaWidths?: Map<string, number>; revealHash?: boolean; followHash?: boolean }'
+        type: '{ root: HTMLElement; features: Record<string, boolean>; placement: TooltipPlacement; diagramPlacement: TooltipPlacement; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; onColumnsChange?: (event: MdmarkColumnsChange) => void; mediaAutoplay?: () => boolean; sectionStates?: SectionStates; partStates?: PartStates; tabStates?: TabStates; tableStates?: TableSortFilterStates; diagramHeights?: Map<string, number>; mediaWidths?: Map<string, number>; revealHash?: boolean; followHash?: boolean }'
         required: true
-        description: 描いた要素と文書で決定した機能のオン・オフと、既定を適用した設定のツールチップを出す場所（本文の `placement` と図の `diagramPlacement`）と、`attachTables` に指定する表のピン止めの動き（既定を適用した設定の `table.pin`。既定 `each`）と描いた直後に既定の列を留めるか（既定を適用した設定の `table.pinDefault`。既定 `false`）と長文の列の最小の幅（既定を適用した設定の `table.longColumnMin`）と列の表示の通知（`mount` の `opts.onColumnsChange`。`MdmarkColumnsChange` は `src/mount.ts` から型だけを読み込む）と、`attachSections` に `states` として指定するセクションの開閉の記録（`SectionStates` は `src/section/section.interact.ts` から型だけを読み込む）と、部品の開閉の記録（`partStates`。`PartStates` は `src/shared/part-states.interact.ts` から型だけを読み込む。省くと記録しない）と、組の無いタブの選択の記録（`tabStates`。`TabStates` は `src/tabs/tabs.interact.ts` から型だけを読み込む）と、表の並べ替えと絞り込みの記録（`tableStates`。`TableSortFilterStates` は `src/table/table.interact.ts` から型だけを読み込む）と、付けたときに URL の `#ID` で開くか（`revealHash`。既定 `true`）と、URL の `#ID` を追うか（`followHash`。`attachSections`・`attachTables`・`attachTabs` に指定する。既定 `true`）
+        description: 描いた要素と文書で決定した機能のオン・オフと、既定を適用した設定のツールチップを出す場所（本文の `placement` と図の `diagramPlacement`）と、`attachTables` に指定する表のピン止めの動き（既定を適用した設定の `table.pin`。既定 `each`）と描いた直後に既定の列を留めるか（既定を適用した設定の `table.pinDefault`。既定 `false`）と長文の列の最小の幅（既定を適用した設定の `table.longColumnMin`）と列の表示の通知（`mount` の `opts.onColumnsChange`。`MdmarkColumnsChange` は `src/mount.ts` から型だけを読み込む）と、再生の開始の指定（`mount` の `opts.mediaAutoplay`。省くと開いたら再生を始める）と、`attachSections` に `states` として指定するセクションの開閉の記録（`SectionStates` は `src/section/section.interact.ts` から型だけを読み込む）と、部品の開閉の記録（`partStates`。`PartStates` は `src/shared/part-states.interact.ts` から型だけを読み込む。省くと記録しない）と、組の無いタブの選択の記録（`tabStates`。`TabStates` は `src/tabs/tabs.interact.ts` から型だけを読み込む）と、表の並べ替えと絞り込みの記録（`tableStates`。`TableSortFilterStates` は `src/table/table.interact.ts` から型だけを読み込む）と、付けたときに URL の `#ID` で開くか（`revealHash`。既定 `true`）と、URL の `#ID` を追うか（`followHash`。`attachSections`・`attachTables`・`attachTabs` に指定する。既定 `true`）
     returns:
       type: () => void
       description: 付けた操作を削除する関数
@@ -126,6 +126,12 @@ functions:
         condition: 組の無いタブと表を描いた要素に空の `tabStates`・`tableStates` を指定して付け、2 つ目のタブを押して表を並べ替えてから削除し、同じ HTML を再描画した要素に同じ記録でもう一度付ける
         mock: なし
         expected: 2 回目に付けた後、2 つ目のタブが選ばれ、表が並べ替えた順になっている
+      - name: test_attach_interactions_when_media_autoplay
+        case: 正常
+        summary: 再生の開始の指定を再生のダイアログへ指定する
+        condition: '`button.mdmark-media-open` を描いた要素に、`media` がオンで `false` を返却する `mediaAutoplay` を指定して付け、ボタンを押す'
+        mock: なし
+        expected: '`dialog.mdmark-media-modal` の `video` が `autoplay` を持たない'
 lead: '描いた文書への記法の操作の付与を受け持ち、描いた文書での読者の操作を追加・変更するときに参照する。'
 tags:
   - name: action:操作

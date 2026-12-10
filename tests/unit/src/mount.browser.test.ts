@@ -1249,6 +1249,52 @@ test("test_mount_when_columns_changed", async () => {
   });
 });
 
+// 再生の開始の指定が関数でないと投げる（異常系）
+test("test_mount_when_media_autoplay_not_function", async () => {
+  // 準備
+  const { mount } = await loadMount();
+  const el = createElement();
+  el.innerHTML = "<p>前の中身</p>";
+  const opts = {
+    markdown: "# A",
+    mediaAutoplay: false as unknown as MountOptions["mediaAutoplay"],
+  };
+  // 実行・検証
+  expect(() => mount(el, opts)).toThrow(TypeError);
+  expect(() => mount(el, opts)).toThrow("mediaAutoplay");
+  expect(el.innerHTML).toBe("<p>前の中身</p>");
+});
+
+// 再生の開始の指定を記法の操作へ指定し、update の後も同じ関数を呼ぶ（正常系）
+test("test_mount_when_media_autoplay", async () => {
+  // 準備
+  const el = createElement();
+  const markdown = [
+    "| 手順 | 操作 |",
+    "| --- | --- |",
+    "| 1 | ![素材 1](m1.mp4) |",
+    "",
+  ].join("\n");
+  let played = 0;
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => {
+    played += 1;
+    return Promise.resolve();
+  });
+  const mediaAutoplay = vi.fn(() => false);
+  const handle = await mountTracked(el, { markdown, mediaAutoplay });
+  // 実行・検証: 描いたときと update では呼ばない
+  handle.update(markdown);
+  expect(mediaAutoplay).not.toHaveBeenCalled();
+  // 実行
+  el.querySelector<HTMLButtonElement>("button.mdmark-media-open")?.click();
+  // 検証
+  expect(mediaAutoplay).toHaveBeenCalledTimes(1);
+  const video = el.querySelector("dialog.mdmark-media-modal video");
+  expect(video).not.toBeNull();
+  expect(video?.hasAttribute("autoplay")).toBe(false);
+  expect(played).toBe(0);
+});
+
 // 読み込みと保存の関数の update・remove が関数でないと投げる（異常系）
 test("test_mount_when_comment_store_edit_invalid", async () => {
   // 準備
