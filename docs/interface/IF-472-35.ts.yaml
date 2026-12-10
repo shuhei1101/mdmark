@@ -12054,7 +12054,7 @@ flows:
     test: test_normal_when_media_autoplay_off
     refs:
       - SC-801-1#scenarios[正常シナリオ（利用側が再生を始めない指定をした）]
-  - name: 正常系（再生の開始の指定が例外を投げる）
+  - name: 異常系（再生の開始の指定が例外を投げる）
     summary: '`opts.mediaAutoplay` が例外を投げたときは、再生を始めずにダイアログを開いて `console.error` に出す'
     setup:
       - name: 配布物を読み込んだページ
@@ -12084,7 +12084,8 @@ flows:
     expected:
       - '`dialog.mdmark-media-modal[open]` の中の `video` が `autoplay` を持たず、`play` を呼んだ回数が 0'
       - '`console.error` が 1 回呼ばれ、引数に `mediaAutoplay` と元のエラーを含む'
-    test: test_normal_when_media_autoplay_throws
+      - 例外が `mount` の呼び出し元とボタンを押したイベントの外へ出ない
+    test: test_error_when_media_autoplay_throws
   - name: 異常系（再生の開始の指定が関数でない・TypeError）
     summary: '`opts.mediaAutoplay` に関数でない値を指定すると、何も描かずに `TypeError` を投げる'
     setup:
