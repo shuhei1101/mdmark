@@ -1,5 +1,6 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { MapArgs } from "./spec.ts";
+import { type MapState } from "./state.ts";
 /** attachMapSequence の戻り値 */
 export type MapSequenceHandle = {
     /** 補足の plays_over（再生を重ねる構成図の番号） */
@@ -15,4 +16,6 @@ export declare const attachMapSequence: (range: HTMLElement, config: ResolvedCon
     onStep?: (message: number | undefined) => void;
     /** 再生でメッセージへ移ったときに呼ぶ関数（メッセージの番号） */
     follow?: (message: number) => void;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
 }) => MapSequenceHandle;

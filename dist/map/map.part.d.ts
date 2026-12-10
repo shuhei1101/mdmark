@@ -91,6 +91,8 @@ export type MapPart = {
     html: string;
     tips: string;
 };
+/** 分岐のノードのスクリーンリーダー向けの名前の末尾（`（選択中）` はその後ろ） */
+export declare const MAP_DECISION_SUFFIX = "\u3001\u5206\u5C90";
 /** 選べるノード・参加者のスクリーンリーダー向けの名前（選んでいれば末尾に「（選択中）」） */
 export declare const selectableName: (name: string, selected: boolean) => string;
 /** 図の番号（`map-{図の通し番号}`）から、注記の持ち主の `id` の頭 */

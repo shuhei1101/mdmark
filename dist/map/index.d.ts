@@ -1,5 +1,7 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import type { MapState } from "./state.ts";
 export { attachMapFlow } from "./flow-view.ts";
 export { attachMapSequence } from "./sequence-view.ts";
 /** map の図を付けるときに利用側から受け取る関数 */
@@ -14,6 +16,10 @@ export type MapHooks = {
     raw?: boolean | undefined;
     /** map の図のカスタム要素だけが指定する。図の上のホイールで拡大・縮小する */
     wheelZoom?: boolean | undefined;
+    /** `mount` の `opts.icons`。まとめていない名前の図のアイコンを先にここから探す */
+    icons?: Record<string, MdmarkIconNode> | undefined;
+    /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
+    states?: Map<string, Partial<MapState>> | undefined;
 };
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
 export type MapSourceDiff = {

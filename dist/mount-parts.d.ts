@@ -1,6 +1,8 @@
 import { type MdmarkCommentStore, type MdmarkCommentsHandle } from "./comments/spec.ts";
 import type { ResolvedConfig } from "./config.ts";
+import type { MapState } from "./map/state.ts";
 import type { ResolveIdLink } from "./render/sanitize.ts";
+import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { type MdmarkViewHandle, type MdmarkViewOptions } from "./views/spec.ts";
 /** 要素の中にビューを描く。引数を同期で検め、ビューの部品のモジュールを読み込んで描く */
 export declare function mountView(el: HTMLElement, opts: MdmarkViewOptions): Promise<MdmarkViewHandle>;
@@ -42,4 +44,8 @@ export declare function attachParts(options: {
     config?: ResolvedConfig | undefined;
     /** `mount` の `resolveIdLink`（map のノードの `id:` のリンク先を URL に変える） */
     resolveIdLink?: ResolveIdLink | undefined;
+    /** `mount` の `icons`（map の図のまとめていない名前のアイコンを先にここから探す） */
+    icons?: Record<string, MdmarkIconNode> | undefined;
+    /** map の図の状態の記録（`DocumentStates` の `mapStates`。省くと `attachMap` ごとに空の記録） */
+    mapStates?: Map<string, Partial<MapState>> | undefined;
 }): PartsHandle;

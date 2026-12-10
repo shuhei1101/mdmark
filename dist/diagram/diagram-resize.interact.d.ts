@@ -1,8 +1,5 @@
-/** リサイズハンドルで変えた高さを sessionStorage に記載するキーの頭 */
-export declare const DIAGRAM_HEIGHT_KEY_PREFIX = "mdmark-diagram-height:";
-/** 同じページの同じ順の同じ題名の図だけが同じ高さを読み込む、sessionStorage のキー */
+/** 文書の中の同じ順の同じ題名の図だけが同じ高さを読み込む、文書の状態の記録の鍵 */
 export declare const diagramHeightKey: (options: {
-    pathname: string;
     index: number;
     title: string;
 }) => string;
@@ -12,10 +9,10 @@ export declare const attachDiagramResize: (options: {
     viewport: HTMLElement;
     /** リサイズハンドル */
     handle: HTMLElement;
-    /** 高さを保つキー（`diagramHeightKey`） */
+    /** 高さを保つ鍵（`diagramHeightKey`） */
     key: string;
-    /** 高さを保つ先（sessionStorage。使用できないときは `null`） */
-    storage: Storage | null;
+    /** 文書の図の高さの記録 */
+    heights: Map<string, number>;
     /** 今の倍率の図の全体が収まる高さを返却する */
     fit: () => number;
     /** 高さを変えたときに、変えた高さで呼ぶ */

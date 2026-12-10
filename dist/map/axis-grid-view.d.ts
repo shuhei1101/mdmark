@@ -1,5 +1,6 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { MapArgs } from "./spec.ts";
+import { type MapState } from "./state.ts";
 /** `attachMapAxisGrid` の戻り値 */
 export type MapAxisGridHandle = {
     /** 時計と操作を外す */
@@ -9,4 +10,6 @@ export type MapAxisGridHandle = {
 export declare const attachMapAxisGrid: (range: HTMLElement, config: ResolvedConfig, options: {
     args: MapArgs;
     today?: () => string;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
 }) => MapAxisGridHandle;

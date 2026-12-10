@@ -5,6 +5,7 @@ import { type Flowchart } from "./flowchart.ts";
 import { type MapLayout, type MapOverride, type MeasureText } from "./layout.ts";
 import { type MapFlowArgs, type MapPart } from "./map.part.ts";
 import type { MapArgs, MapKind, MapLine } from "./spec.ts";
+import { type MapState } from "./state.ts";
 /** 強調するときに map-dim を付ける要素のセレクター（ノード・線・ラベル・ライフライン） */
 export declare const DIM_SELECTOR = ".mdmark-diagram-node, .mdmark-diagram-wire, .mdmark-diagram-label, .mdmark-diagram-lifeline";
 /** attachMapFlow の戻り値 */
@@ -101,8 +102,6 @@ export declare const shortestPathKept: (edges: Array<{
 export declare const termsOf: (range: HTMLElement) => Record<string, string> | undefined;
 /** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
 export declare const replaceTips: (figure: HTMLElement, tips: string) => void;
-/** sessionStorage（使えない環境では `undefined`） */
-export declare const sessionStorageOf: () => Storage | undefined;
 /** 動きを減らす設定か */
 export declare const prefersReducedMotion: () => boolean;
 /** 構成図を読み取り、状態を読んで配置し、描いて測った大きさで配置し直し、操作を付ける */
@@ -115,5 +114,7 @@ export declare const attachMapFlow: (range: HTMLElement, config: ResolvedConfig,
     onNodeClick?: (id: string) => void;
     /** 全画面のモーダルに複製した図と、元の図で読み取った定義（付け直すとき） */
     modal?: ModalFlow;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
 }) => MapFlowHandle;
 export {};

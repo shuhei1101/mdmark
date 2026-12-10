@@ -1,5 +1,3 @@
-/** リサイズハンドルで変えた幅を sessionStorage に記載するキーの頭 */
-export declare const MEDIA_WIDTH_KEY_PREFIX = "mdmark-media-width:";
 /** 1 回の `↑`・`↓` で変える高さ・幅の下限・ドラッグにする動きの下限（px） */
 export declare const MEDIA_RESIZE: {
     step: number;
@@ -11,9 +9,8 @@ export declare const clampMediaWidth: (options: {
     width: number;
     maxWidth: number;
 }) => number;
-/** 同じページの同じ順の同じ動画だけが同じ幅を読み込む、sessionStorage のキー */
+/** 文書の中の同じ順の同じ動画だけが同じ幅を読み込む、文書の状態の記録の鍵 */
 export declare const mediaWidthKey: (options: {
-    pathname: string;
     index: number;
     src: string;
 }) => string;
@@ -25,10 +22,10 @@ export declare const attachMediaResize: (options: {
     video: HTMLVideoElement;
     /** リサイズハンドル */
     handle: HTMLButtonElement;
-    /** 幅を保つキー（`mediaWidthKey`） */
+    /** 幅を保つ鍵（`mediaWidthKey`） */
     key: string;
-    /** 幅を保つ先（sessionStorage。使用できないときは `null`） */
-    storage: Storage | null;
+    /** 文書の動画の幅の記録 */
+    widths: Map<string, number>;
     /** 本文の幅を返却する */
     maxWidth: () => number;
 }) => {
@@ -39,6 +36,6 @@ export declare const attachMediaResize: (options: {
 export declare const attachMediaResizes: (options: {
     /** 描いた文書の根 */
     root: HTMLElement;
-    /** 幅を保つ先（sessionStorage。使用できないときは `null`） */
-    storage: Storage | null;
+    /** 文書の動画の幅の記録 */
+    widths: Map<string, number>;
 }) => (() => void);

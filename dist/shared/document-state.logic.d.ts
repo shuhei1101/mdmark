@@ -1,3 +1,4 @@
+import type { MapState } from "../map/state.ts";
 import type { SectionStates } from "../section/section.interact.ts";
 import type { TableSortFilterStates } from "../table/table.interact.ts";
 import type { TabStates } from "../tabs/tabs.interact.ts";
@@ -7,7 +8,7 @@ export declare const DOCUMENT_STATE_KEY_PREFIX = "mdmark-document-state:";
 /** 状態を書き込んだ文書のキーを、書き込んだ順に並べた JSON の配列を記載する sessionStorage のキー */
 export declare const DOCUMENT_STATE_ORDER_KEY = "mdmark-document-state-order";
 /** 状態を保つ文書のキーの数の上限。超えたら最も前に書き込んだキーから削除する */
-export declare const DOCUMENT_STATE_LIMIT = 12;
+export declare const DOCUMENT_STATE_LIMIT = 9;
 /** 開閉の記録の値 */
 type OpenState = {
     open: boolean;
@@ -19,7 +20,7 @@ type TableSortFilterState = TableSortFilterStates extends Map<string, infer Valu
 export type DocumentState = {
     /** セクションの開閉 */
     sections: Record<string, OpenState>;
-    /** 部品の開閉のうち、種類が `details`・`tree`・`code` のもの */
+    /** 部品の開閉のうち、種類が `details`・`tree`・`code`・`row-detail`・`table-tree` のもの */
     parts: Record<string, OpenState>;
     /** 組の無いタブの選んだタブ名 */
     tabs: Record<string, {
@@ -28,6 +29,12 @@ export type DocumentState = {
     }>;
     /** 表の並べ替えと絞り込み */
     tables: Record<string, TableSortFilterState>;
+    /** map の図の状態（図の番号ごと） */
+    maps: Record<string, Partial<MapState>>;
+    /** 図の表示する枠の高さ（`diagramHeightKey` の鍵ごと。px） */
+    diagramHeights: Record<string, number>;
+    /** 動画の幅（`mediaWidthKey` の鍵ごと。px） */
+    mediaWidths: Record<string, number>;
 };
 /** 各部品の操作へ指定する記録の組 */
 export type DocumentStates = {
@@ -39,6 +46,12 @@ export type DocumentStates = {
     tabStates: TabStates;
     /** 表の並べ替えと絞り込みの記録 */
     tableStates: TableSortFilterStates;
+    /** map の図の状態の記録（図の番号ごと） */
+    mapStates: Map<string, Partial<MapState>>;
+    /** 図の表示する枠の高さの記録 */
+    diagramHeights: Map<string, number>;
+    /** 動画の幅の記録 */
+    mediaWidths: Map<string, number>;
     /** 保留した通知があればその場で `onChange` を呼ぶ関数 */
     flush: () => void;
 };
@@ -67,13 +80,13 @@ export declare const writeDocumentState: (options: {
     /** 保つ文書の数の上限 */
     limit: number;
 }) => void;
-/** 読み込んだ状態を入れた 4 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ */
+/** 読み込んだ状態を入れた 7 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ */
 export declare const createDocumentStates: (options: {
     /** 読み込んだ状態（無ければ空の記録） */
     stored: DocumentState | undefined;
     /** 記録が変わったときに呼ぶ関数 */
     onChange: () => void;
 }) => DocumentStates;
-/** 記録の組を保つ状態にする。部品の開閉は種類が `details`・`tree`・`code` のものだけを入れる */
+/** 記録の組を保つ状態にする。部品の開閉は種類が `details`・`tree`・`code`・`row-detail`・`table-tree` のものだけを入れる */
 export declare const documentStateOf: (states: DocumentStates) => DocumentState;
 export {};

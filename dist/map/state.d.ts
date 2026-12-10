@@ -27,13 +27,13 @@ export type MapState = {
         h: number;
     }>;
 };
-/** sessionStorage のキーの頭（`{頭}{pathname}{まとめた HTML の文書の経路}#{図の番号}`） */
-export declare const MAP_STATE_KEY_PREFIX = "mdmark-map:";
 /** クエリ文字列のキーの頭（`map-{図の番号}`） */
 export declare const MAP_QUERY_PREFIX = "map-";
+/** 指定した図の状態の記録。省いたときは付けるたびに空の記録を作る */
+export declare const mapStatesOr: (states: Map<string, Partial<MapState>> | undefined) => Map<string, Partial<MapState>>;
 /** 空の状態 */
 export declare const emptyMapState: () => MapState;
-/** クエリ文字列 → sessionStorage → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を sessionStorage から読む */
+/** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む */
 export declare const readMapState: (options: {
     index: number;
     ids: Set<string>;
@@ -41,15 +41,17 @@ export declare const readMapState: (options: {
     focus: string | undefined;
     /** 補足の layout の collapsed が true のグループ。保った開閉の状態が無いときに閉じる */
     collapsed: string[];
-    storage: Storage | undefined;
-    location: Pick<Location, "pathname" | "search" | "hash">;
+    /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+    states: Map<string, Partial<MapState>>;
+    location: Pick<Location, "search">;
 }) => MapState;
-/** sessionStorage に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
+/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
 export declare const writeMapState: (options: {
     index: number;
     state: MapState;
     urlState: boolean;
-    storage: Storage | undefined;
+    /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+    states: Map<string, Partial<MapState>>;
     history: Pick<History, "replaceState" | "state">;
     location: Pick<Location, "pathname" | "search" | "hash">;
     scope?: "page" | "modal";

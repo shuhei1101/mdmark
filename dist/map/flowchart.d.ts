@@ -16,6 +16,10 @@ export type FlowNode = {
     classes: string[];
     /** 親のグループの ID（最上位は undefined） */
     parent: string | undefined;
+    /** `@{ icon: … }` に記載したアイコンの名前（記載したまま） */
+    icon?: string;
+    /** `@{ img: … }` に記載した画像の URL（記載したまま） */
+    img?: string;
 };
 export type FlowGroup = {
     id: string;

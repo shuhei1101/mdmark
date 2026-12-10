@@ -39,6 +39,10 @@ export declare const MAP_LAYOUT: {
     closedCount: number;
     /** 閉じたグループの二重の枠線の上下の幅の和（CSS の `.map-closed-group` の `border: 3px double`） */
     closedBorder: number;
+    /** 画像を持つノードの、名前の上に描く画像の高さ */
+    imageHeight: number;
+    /** 画像と名前の行の間 */
+    imageGap: number;
 };
 /** 見せ方（中へ入る・閉じる） */
 export type MapView = {
@@ -113,6 +117,12 @@ export type PlacedNode = Rect & {
     classes?: string[];
     /** Mermaid の記法で指定した、map の種類の形状に無い形状（`[/ /]`・`(((`　`)))`・`@{ shape: doc }` など） */
     shape?: FlowShape;
+    /** `@{ icon: … }` に記載したアイコンの名前 */
+    icon?: string;
+    /** `@{ img: … }` に記載した画像の URL */
+    img?: string;
+    /** 形状が `rhombus`（分岐）のノードか */
+    decision?: boolean;
 };
 /** map の種類の形状に無く、ノードの形状として描く Mermaid の形状 */
 export declare const MERMAID_ONLY_SHAPES: readonly FlowShape[];

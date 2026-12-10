@@ -38,6 +38,8 @@ export declare const collectMapProblems: (range: MapRangeSource & {
 }, config: ResolvedMapConfig, options: {
     includeUnknownKeys: boolean;
     idLinks: MapIdLinks;
+    /** Lucide のアイコンの名前の一覧（点検だけが指定する） */
+    lucideNames?: ReadonlySet<string>;
 }) => MapProblem[];
 /** 設定の map.kinds の icon のうち Lucide に無い名前を項目にする（Schema の検査は validateConfig） */
 export declare const checkMapConfig: (map: unknown) => Array<{

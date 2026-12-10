@@ -2,8 +2,8 @@ import type { Flowchart } from "./flowchart.ts";
 import type { MapOverride } from "./layout.ts";
 import { type MapArchEdge } from "./map.part.ts";
 import type { MapKind, MapProblem } from "./spec.ts";
-/** architecture-beta のアイコンの名前 */
-export type ArchIcon = "cloud" | "database" | "disk" | "internet" | "server";
+/** architecture-beta のアイコンの名前（組み込みの 5 種類か、`:` を含む外部のアイコン集の名前を記載したまま） */
+export type ArchIcon = string;
 /** group */
 export type ArchGroup = {
     id: string;
@@ -35,14 +35,6 @@ export type ArchitectureDiagram = {
     }>;
     problems: MapProblem[];
 };
-/** アイコンの名前ごとの Lucide のアイコンの名前 */
-export declare const ARCH_LUCIDE_ICONS: {
-    readonly cloud: "cloud";
-    readonly database: "database";
-    readonly disk: "hard-drive";
-    readonly internet: "globe";
-    readonly server: "server";
-};
 /** アーキテクチャ図のノードの種類（設定の map.kinds に重ねる。キーは設定と重ならない名前） */
 export declare const MAP_ARCH_KINDS: Record<string, MapKind>;
 /** `architecture-beta` の Mermaid を、group・service・junction・線と読めない行の項目に読む */
@@ -51,4 +43,5 @@ export declare const parseArchitecture: (source: string) => ArchitectureDiagram;
 export declare const architectureToFlowchart: (diagram: ArchitectureDiagram) => {
     chart: Flowchart;
     overrides: Record<string, MapOverride>;
+    kinds: Record<string, MapKind>;
 };

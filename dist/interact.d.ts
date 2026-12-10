@@ -35,6 +35,10 @@ export declare function attachInteractions(options: {
     tabStates?: TabStates;
     /** 表の並べ替えと絞り込みの記録（省くと記録しない） */
     tableStates?: TableSortFilterStates;
+    /** 図の表示する枠の高さの記録（省くと付けるたびに空の記録） */
+    diagramHeights?: Map<string, number>;
+    /** 動画の幅の記録（省くと付けるたびに空の記録） */
+    mediaWidths?: Map<string, number>;
     /** 付けたときに URL の `#ID` で開くか（既定 `true`） */
     revealHash?: boolean;
     /** URL の `#ID` を追うか。`false` ならセクション・タブ・表の行を `#ID` で開かない（既定 `true`） */

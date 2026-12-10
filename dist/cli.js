@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.6ef6c91";
+  return "v0.15.0+develop.7e04f4e";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -89209,6 +89209,7 @@ import {
 var EXTERNAL_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 var POSTER_PATTERN = /^\{(?:[^{}]*\s)?poster=([^\s}]+)[^{}]*\}/;
 var IMG_SRC_PATTERN = /<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+var MERMAID_IMG_PATTERN = /@\{[^}]*\bimg:\s*"([^"]+)"[^}]*\}/g;
 var KIND_LABELS = {
   image: "\u753B\u50CF",
   video: "\u52D5\u753B",
@@ -89288,7 +89289,20 @@ function tokenSources(token) {
       }))
     );
   }
+  if (token.type === "fence" && token.info.trim().split(/\s/)[0] === "mermaid") {
+    sources.push(
+      ...mermaidImgSources(token.content).map((src) => ({
+        src,
+        kind: "image"
+      }))
+    );
+  }
   return sources;
+}
+function mermaidImgSources(mermaid) {
+  return [...mermaid.matchAll(MERMAID_IMG_PATTERN)].map(
+    (match) => match[1] ?? ""
+  );
 }
 function findAssetRefs(markdown) {
   const tokens = new MarkdownItCallable({ html: true }).parse(markdown, {});
@@ -91184,6 +91198,137 @@ function checkIndex(input) {
   ];
 }
 
+// src/map/icon-names.ts
+var MAP_ICON_NAMES = {
+  cloud: "cloud",
+  database: "database",
+  disk: "hard-drive",
+  internet: "globe",
+  server: "server",
+  "fa:cloud": "cloud",
+  "mdi:cloud": "cloud",
+  "logos:aws": "cloud",
+  "logos:google-cloud": "cloud",
+  "logos:microsoft-azure": "cloud",
+  "fa:database": "database",
+  "mdi:database": "database",
+  "logos:aws-rds": "database",
+  "logos:aws-dynamodb": "database",
+  "logos:aws-aurora": "database",
+  "logos:postgresql": "database",
+  "logos:mysql": "database",
+  "logos:redis": "database",
+  "logos:mongodb": "database",
+  "fa:hard-drive": "hard-drive",
+  "fa:globe": "globe",
+  "mdi:web": "globe",
+  "logos:aws-cloudfront": "globe",
+  "fa:server": "server",
+  "mdi:server": "server",
+  "logos:aws-ec2": "server",
+  "logos:nginx": "server",
+  "logos:nodejs-icon": "server",
+  "fa:user": "user",
+  "fa:user-tie": "user",
+  "mdi:account": "user",
+  "fa:users": "users",
+  "mdi:account-group": "users",
+  "fa:building": "building",
+  "fa:envelope": "mail",
+  "mdi:email": "mail",
+  "fa:lock": "lock",
+  "mdi:lock": "lock",
+  "fa:key": "key",
+  "mdi:key": "key",
+  "fa:gear": "settings",
+  "fa:cog": "settings",
+  "mdi:cog": "settings",
+  "fa:bell": "bell",
+  "mdi:bell": "bell",
+  "logos:aws-sns": "bell",
+  "fa:desktop": "monitor",
+  "mdi:monitor": "monitor",
+  "fa:laptop": "laptop",
+  "fa:mobile": "smartphone",
+  "fa:mobile-screen": "smartphone",
+  "mdi:cellphone": "smartphone",
+  "fa:code": "code",
+  "logos:python": "code",
+  "fa:terminal": "terminal",
+  "fa:file": "file",
+  "mdi:file": "file",
+  "fa:folder": "folder",
+  "mdi:folder": "folder",
+  "fa:box": "box",
+  "fa:cube": "box",
+  "mdi:cube": "box",
+  "fa:cubes": "boxes",
+  "fa:network-wired": "network",
+  "logos:aws-api-gateway": "network",
+  "fa:shield": "shield",
+  "fa:chart-bar": "chart-column",
+  "fa:magnifying-glass": "search",
+  "fa:search": "search",
+  "fa:house": "house",
+  "fa:home": "house",
+  "fa:cart-shopping": "shopping-cart",
+  "fa:shopping-cart": "shopping-cart",
+  "fa:credit-card": "credit-card",
+  "fa:clock": "clock",
+  "fa:calendar": "calendar",
+  "fa:link": "link",
+  "fa:image": "image",
+  "fa:upload": "upload",
+  "fa:download": "download",
+  "fa:robot": "bot",
+  "fa:truck": "truck",
+  "fa:microchip": "cpu",
+  "fa:list": "list",
+  "logos:aws-sqs": "list",
+  "fa:table": "table",
+  "fa:comment": "message-square",
+  "mdi:message-text": "message-square",
+  "mdi:api": "webhook",
+  "logos:aws-lambda": "zap",
+  "logos:aws-s3": "archive",
+  "logos:aws-glacier": "archive",
+  "logos:docker": "container",
+  "logos:docker-icon": "container",
+  "logos:kubernetes": "ship-wheel",
+  "logos:react": "atom",
+  "logos:git-icon": "git-branch"
+};
+var ICON_SET_ALIASES = {
+  fas: "fa",
+  far: "fa",
+  fal: "fa",
+  fad: "fa",
+  fab: "fa",
+  "fa6-solid": "fa",
+  "fa6-regular": "fa",
+  "fa6-brands": "fa",
+  "fa-solid": "fa",
+  "fa-regular": "fa",
+  "fa-brands": "fa"
+};
+var MAP_DEFAULT_ICON = "box";
+var MAP_DECISION_ICON = "split";
+var lucideIconOf = (name, lucideNames) => {
+  const normalized = name.trim().toLowerCase();
+  const separator = normalized.indexOf(":");
+  if (separator < 0) {
+    const mapped2 = MAP_ICON_NAMES[normalized];
+    if (mapped2 !== void 0) return { icon: mapped2, known: true };
+    if (lucideNames !== void 0 && !lucideNames.has(normalized))
+      return { icon: MAP_DEFAULT_ICON, known: false };
+    return { icon: normalized, known: true };
+  }
+  const set = normalized.slice(0, separator);
+  const key = `${ICON_SET_ALIASES[set] ?? set}:${normalized.slice(separator + 1)}`;
+  const mapped = MAP_ICON_NAMES[key];
+  return mapped === void 0 ? { icon: MAP_DEFAULT_ICON, known: false } : { icon: mapped, known: true };
+};
+
 // src/map/mermaid-style.ts
 var COLOR_KEYS = ["fill", "stroke", "color"];
 var CLASS_DEF_RE = /^classDef\s+([^\s]+)\s+(.+)$/;
@@ -92140,7 +92285,11 @@ var MAP_LAYOUT = {
   /** 閉じたグループの数の行の高さ（補足の文字 12px × 行の高さ 1.4 の切り上げ） */
   closedCount: 17,
   /** 閉じたグループの二重の枠線の上下の幅の和（CSS の `.map-closed-group` の `border: 3px double`） */
-  closedBorder: 6
+  closedBorder: 6,
+  /** 画像を持つノードの、名前の上に描く画像の高さ */
+  imageHeight: 28,
+  /** 画像と名前の行の間 */
+  imageGap: 4
 };
 
 // src/map/flowchart.ts
@@ -92364,10 +92513,10 @@ var rest = (cursor) => cursor.text.slice(cursor.pos);
 var nodeLabel = (label) => decodeEntities(plainMarkdownLabel(label).replace(/<br\s*\/?>/g, "\n"));
 var readAttributeShape = (body) => {
   const values = readAttributes(body);
-  const pictured = values.icon !== void 0 || values.img !== void 0;
   return {
     label: nodeLabel(values.label ?? ""),
-    shape: pictured ? "rect" : FLOW_SHAPE_NAMES[values.shape ?? ""] ?? "rect"
+    shape: FLOW_SHAPE_NAMES[values.shape ?? ""] ?? "rect",
+    ...pictureOf(values)
   };
 };
 var bracketLabel = (body, close) => {
@@ -92410,6 +92559,10 @@ var readSlanted = (tail) => {
     consumed: match[0].length
   };
 };
+var pictureOf = (source) => ({
+  ...source.icon === void 0 ? {} : { icon: source.icon },
+  ...source.img === void 0 ? {} : { img: source.img }
+});
 var readNode = (cursor) => {
   skipSpace(cursor);
   const match = ID_RE.exec(rest(cursor));
@@ -92420,6 +92573,7 @@ var readNode = (cursor) => {
   if (shape) {
     ref.label = shape.label;
     ref.shape = shape.shape;
+    Object.assign(ref, pictureOf(shape));
   }
   const cls = /^:::([A-Za-z0-9_-]+)/.exec(rest(cursor));
   if (cls?.[1]) {
@@ -92572,6 +92726,7 @@ var parseFlowchart = (source) => {
         existing.label = ref.label;
         existing.shape = ref.shape ?? existing.shape;
         existing.parent = parent;
+        Object.assign(existing, pictureOf(ref));
       }
       existing.classes.push(
         ...ref.classes.filter((name) => !existing.classes.includes(name))
@@ -92583,7 +92738,8 @@ var parseFlowchart = (source) => {
       label: ref.label ?? ref.id,
       shape: ref.shape ?? "rect",
       classes: [...ref.classes],
-      parent
+      parent,
+      ...pictureOf(ref)
     });
   };
   const edgeId = (id, from, to) => {
@@ -92980,20 +93136,14 @@ var MAP_ER = {
 };
 
 // src/map/architecture.ts
-var ARCH_LUCIDE_ICONS = {
-  cloud: "cloud",
-  database: "database",
-  disk: "hard-drive",
-  internet: "globe",
-  server: "server"
-};
+var ARCH_ICONS = ["cloud", "database", "disk", "internet", "server"];
 var MAP_ARCH_KINDS = {
   "mdmark-arch-service": { shape: "rounded" },
   "mdmark-arch-junction": { shape: "rounded" },
   ...Object.fromEntries(
-    Object.entries(ARCH_LUCIDE_ICONS).map(([name, icon]) => [
+    ARCH_ICONS.map((name) => [
       `mdmark-arch-${name}`,
-      { icon, shape: "rounded" }
+      { icon: MAP_ICON_NAMES[name], shape: "rounded" }
     ])
   )
 };
@@ -93014,21 +93164,37 @@ var invalid = (line, message) => ({
   message
 });
 var unreadableText = (line, raw) => `${line + 1} \u884C\u76EE \`${raw.trim()}\` \u3092\u8AAD\u3081\u307E\u305B\u3093\u3002Mermaid \u306E architecture-beta \u306E\u8A18\u6CD5\uFF08\`{ID}:R --> L:{ID}\` \u306A\u3069\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
+var unknownIconText = (icon) => `\u30A2\u30A4\u30B3\u30F3 \`${icon}\` \u306F\u63CF\u3051\u306A\u3044\u305F\u3081\u3001\u65E2\u5B9A\u306E\u30A2\u30A4\u30B3\u30F3\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002\u5BFE\u5FDC\u8868\u306B\u3042\u308B\u540D\u524D\uFF08\`fa:user\`\u30FB\`logos:aws-s3\` \u306A\u3069\uFF09\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
 var iconText = (line, icon) => `${line + 1} \u884C\u76EE\u306E\u30A2\u30A4\u30B3\u30F3 \`${icon}\` \u306F\u63CF\u3051\u307E\u305B\u3093\u3002\`cloud\`\u30FB\`database\`\u30FB\`disk\`\u30FB\`internet\`\u30FB\`server\` \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
-var iconOf = (name) => name !== void 0 && name in ARCH_LUCIDE_ICONS ? name : void 0;
+var iconOf = (name) => name !== void 0 && (ARCH_ICONS.includes(name) || name.includes(":")) ? name : void 0;
 var headOf = (tail, head) => {
   if (tail && head) return "both";
   if (head) return "end";
   return tail ? "start" : "none";
 };
+var checkIcon = (diagram, item) => {
+  const { written, icon, line } = item;
+  if (written !== void 0 && icon === void 0) {
+    diagram.problems.push(invalid(line, iconText(line, written)));
+    return;
+  }
+  if (icon === void 0 || !icon.includes(":") || lucideIconOf(icon).known)
+    return;
+  const reported = diagram.problems.some(
+    (problem) => problem.kind === "map_unknown_icon" && problem.message.includes(`\`${icon}\``)
+  );
+  if (!reported)
+    diagram.problems.push({
+      kind: "map_unknown_icon",
+      line,
+      message: unknownIconText(icon)
+    });
+};
 var readItem2 = (diagram, context) => {
   const match = ITEM_RE.exec(context.text);
   if (!match?.[1] || !match[2]) return false;
   const icon = iconOf(match[3]);
-  if (match[3] !== void 0 && icon === void 0 && !match[3].includes(":"))
-    diagram.problems.push(
-      invalid(context.line, iconText(context.line, match[3]))
-    );
+  checkIcon(diagram, { written: match[3], icon, line: context.line });
   if (match[1] === "group")
     diagram.groups.push({
       id: match[2],
@@ -94893,6 +95059,24 @@ var reservedIdProblems = (context) => {
     message: `\`${id}\` \u306F\u95A2\u9023\u30FB\u9077\u79FB\u306E ID\uFF08\u8A18\u8F09\u9806\u306E \`r{\u756A\u53F7}\`\u30FB\`t{\u756A\u53F7}\`\uFF09\u3068\u540C\u3058\u540D\u524D\u3067\u3059\u3002\u30C6\u30FC\u30D6\u30EB\u540D\u30FB\u72B6\u614B\u306E ID \u3092\u4ED8\u3051\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
   }));
 };
+var flowchartIconProblems = (options) => {
+  const { mermaid, line, lucideNames } = options;
+  const names2 = /* @__PURE__ */ new Set();
+  for (const node2 of parseFlowchart(mermaid).nodes)
+    if (node2.icon !== void 0 && !lucideIconOf(node2.icon, lucideNames).known)
+      names2.add(node2.icon);
+  const sourceLines = mermaid.split("\n");
+  return [...names2].map((name) => {
+    const at = sourceLines.findIndex((text2) => text2.includes(name));
+    const local = at < 0 ? void 0 : at;
+    const fix = name.includes(":") ? "\u5BFE\u5FDC\u8868\u306B\u3042\u308B\u540D\u524D\uFF08`fa:user`\u30FB`logos:aws-s3` \u306A\u3069\uFF09" : "Lucide \u306E\u30A2\u30A4\u30B3\u30F3\u306E\u540D\u524D\uFF08`database` \u306A\u3069\uFF09";
+    return {
+      kind: "map_unknown_icon",
+      message: `\u30A2\u30A4\u30B3\u30F3 \`${name}\` \u306F\u63CF\u3051\u306A\u3044\u305F\u3081\u3001\u65E2\u5B9A\u306E\u30A2\u30A4\u30B3\u30F3\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002${fix}\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+      ...local === void 0 ? {} : { line: line === void 0 ? local : local + line }
+    };
+  });
+};
 var checkLayout = (context) => {
   const { found, data, config: config3, lineOf, ref, problems } = context;
   const lineNames = /* @__PURE__ */ new Set();
@@ -95006,7 +95190,7 @@ var changeProblems = (context) => {
   return out;
 };
 var collectMapProblems = (range2, config3, options) => {
-  const { includeUnknownKeys, idLinks } = options;
+  const { includeUnknownKeys, idLinks, lucideNames } = options;
   const structure = collectMapStructure(range2);
   if (structure.kind === void 0 || range2.mermaid === void 0)
     return structure.problems;
@@ -95031,6 +95215,14 @@ var collectMapProblems = (range2, config3, options) => {
     ...found.problems,
     ...shiftProblems(dataProblems, range2.dataLine)
   );
+  if (kind === "flowchart")
+    problems.push(
+      ...flowchartIconProblems({
+        mermaid: range2.mermaid,
+        line: range2.mermaidLine,
+        lucideNames
+      })
+    );
   const lineOf = (path) => {
     const local = lines.get(path);
     return local === void 0 || range2.dataLine === void 0 ? void 0 : local + range2.dataLine;
@@ -96084,7 +96276,11 @@ function checkMaps(documents, config3) {
       for (const problem of collectMapProblems(
         { ...range2, annotationIds: annotations },
         config3.map,
-        { includeUnknownKeys: true, idLinks: { mode: "skip" } }
+        {
+          includeUnknownKeys: true,
+          idLinks: { mode: "skip" },
+          lucideNames: lucideIconNames()
+        }
       )) {
         issues.push({
           file: document3.path,
@@ -96948,25 +97144,54 @@ async function runExportMarkdown(options, io) {
 var import_lucide3 = __toESM(require_lucide(), 1);
 var ICON_CODE_PATTERN = /`icon:\s*([^`\s]+)\s*`/g;
 var pascalName = (name) => name.split("-").map((part) => part ? `${part[0]?.toUpperCase()}${part.slice(1)}` : "").join("");
-var collectIconNodes = (markdowns) => {
+var MERMAID_FENCE_PATTERN = /^```mermaid[^\n]*\n([\s\S]*?)^```/gm;
+var flowchartIconNames = (mermaid) => parseFlowchart(mermaid).nodes.flatMap((node2) => [
+  ...node2.icon === void 0 ? [] : [lucideIconOf(node2.icon).icon],
+  ...node2.shape === "rhombus" ? [MAP_DECISION_ICON] : []
+]);
+var architectureIconNames = (mermaid) => {
+  const diagram = parseArchitecture(mermaid);
+  return [...diagram.services, ...diagram.groups].flatMap(
+    (item) => item.icon === void 0 ? [] : [lucideIconOf(item.icon).icon]
+  );
+};
+var mapIconNames = (markdown) => [...markdown.matchAll(MERMAID_FENCE_PATTERN)].flatMap((match) => {
+  const mermaid = match[1] ?? "";
+  const head = mermaid.trimStart().split(/\s/)[0] ?? "";
+  if (head === "flowchart" || head === "graph")
+    return flowchartIconNames(mermaid);
+  return head === "architecture-beta" ? architectureIconNames(mermaid) : [];
+});
+var createIconCollector = () => {
   const icons2 = {};
   const missing = /* @__PURE__ */ new Set();
   const table2 = import_lucide3.icons;
-  for (const markdown of markdowns) {
-    for (const match of markdown.matchAll(ICON_CODE_PATTERN)) {
-      const name = match[1] ?? "";
-      if (!ICON_NAME_PATTERN.test(name) || bundledIconNode(name) !== void 0 || Object.hasOwn(icons2, name)) {
-        continue;
-      }
-      const key = pascalName(name);
-      const node2 = Object.hasOwn(table2, key) ? table2[key] : void 0;
-      if (node2 === void 0) {
-        missing.add(name);
-      } else {
-        icons2[name] = node2;
-      }
+  const take = (name) => {
+    if (!ICON_NAME_PATTERN.test(name) || bundledIconNode(name) !== void 0 || Object.hasOwn(icons2, name)) {
+      return true;
     }
+    const key = pascalName(name);
+    const node2 = Object.hasOwn(table2, key) ? table2[key] : void 0;
+    if (node2 === void 0) {
+      missing.add(name);
+      return false;
+    }
+    icons2[name] = node2;
+    return true;
+  };
+  return { icons: icons2, missing, take };
+};
+var collectIconNodes = (markdowns, mapKinds) => {
+  const { icons: icons2, missing, take } = createIconCollector();
+  const inline2 = markdowns.flatMap(
+    (markdown) => [...markdown.matchAll(ICON_CODE_PATTERN)].map((match) => match[1] ?? "")
+  );
+  for (const name of inline2) take(name);
+  const mapResults = markdowns.flatMap(mapIconNames).map(take);
+  for (const kind of Object.values(mapKinds ?? {})) {
+    if (kind.icon !== void 0) take(kind.icon);
   }
+  if (mapResults.includes(false)) take(MAP_DEFAULT_ICON);
   return { icons: icons2, missing: [...missing] };
 };
 
@@ -97288,10 +97513,10 @@ async function prepareEmbeds(options) {
     originals,
     warnings
   });
-  const iconResult = collectIconNodes([
-    ...markdowns,
-    ...Object.values(includeTexts)
-  ]);
+  const iconResult = collectIconNodes(
+    [...markdowns, ...Object.values(includeTexts)],
+    loaded.config.map?.kinds
+  );
   for (const name of iconResult.missing) {
     warnings.push(
       `\`icon:${name}\` \u306E \`${name}\` \u306F Lucide \u306B\u7121\u3044\u30A2\u30A4\u30B3\u30F3\u306E\u540D\u524D\u3067\u3059\u3002https://lucide.dev/icons/ \u3067\u540D\u524D\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002`

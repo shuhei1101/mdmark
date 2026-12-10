@@ -62,6 +62,8 @@ export declare const attachMermaid: (options: {
         default?: unknown;
     }>>;
     placement: TooltipPlacement;
+    /** 図の高さの記録（`attachDiagrams` の `heights` に指定する） */
+    heights?: Map<string, number>;
     importModule?: SyntaxImport;
 }) => {
     ready: Promise<void>;

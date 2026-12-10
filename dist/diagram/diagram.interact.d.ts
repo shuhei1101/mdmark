@@ -24,8 +24,8 @@ export declare function attachDiagrams(options: {
     root: HTMLElement;
     /** 図のツールチップを先に出す側（`attachDiagramTips` と `openDiagramDialog` へ指定する） */
     placement: TooltipPlacement;
-    /** リサイズハンドルで変えた高さを保つ先（既定は sessionStorage） */
-    storage?: Storage | null;
+    /** リサイズハンドルで変えた高さの記録（省くと付けるたびに空の記録） */
+    heights?: Map<string, number>;
     /** 付ける図（省くと `root` の中の全ての図。高さのキーの通し番号は `root` の中の順） */
     figures?: HTMLElement[];
     /** 全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する） */

@@ -6,7 +6,7 @@ export type PartStates = Map<string, {
 /** `partKey` の種類ごとに、同じセクションの中の何番目かを数える部品の要素のセレクタ */
 export declare const PART_SELECTORS: {
     readonly "row-detail": "table:has(tr.mdmark-row-detail)";
-    readonly details: 'details[class="mdmark-collapsible"]';
+    readonly details: 'details[class="mdmark-collapsible"], details.mdmark-table-details';
     readonly callout: "details.markdown-alert";
     readonly frontmatter: "details.mdmark-frontmatter";
     readonly tree: "div.mdmark-tree";
