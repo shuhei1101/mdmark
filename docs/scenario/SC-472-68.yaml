@@ -593,6 +593,63 @@ scenarios:
       - 下へスクロールしている間、今いるセクションの見出しを持つ帯が画面に出ておらず、右上の端に目次を開くボタン（読み上げの名前は「目次を表示」）だけが `--mdmark-sticky-top` の位置に固定されている
       - 表の途中を出したとき、表の見出し行がボタンのある右上の端を除いて覆われていない。ボタンを押すと右側の目次が表示される
     test: test_normal_when_side_toc_button_only_in_narrow_width
+  - name: 正常シナリオ（見出しに名前を付ける）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 名前を付けた見出しを持つ Markdown
+        description: 先頭に `<!-- toc -->` を持ち、名前 `memo-a` を付けた `## メモ`・名前を付けない `## メモ`・名前 `memo-c` を付けた `## メモ` の見出しとそれぞれの段落を持つ、画面より長い文書
+        notes: 名前は見出しの末尾に `{#memo-a}` のように記載する（記載方法はデータ設計で確定する）
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 名前を付けた見出しにその名前の ID とリンクを付け、目次を描く
+        U->>P: 目次の 3 つ目の「メモ」を押す
+        P-->>U: memo-c の見出しへ移る
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見出しの ID が上から `memo-a`・`メモ`・`memo-c` で、見出しの文字は 3 つとも `メモ` だけで、名前の記載が文字に出ていない
+      - 各見出しのアンカーが `#memo-a`・`#メモ`・`#memo-c` を指し、目次と右側の目次の項目も同じ ID を指す
+      - 目次の 3 つ目の `メモ` を押した後、URL の末尾が `#memo-c` で、3 つ目の見出しが画面に入っている
+    test: test_normal_when_heading_named
+  - name: 異常シナリオ（見出しの名前が重なる）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 同じ名前の見出しを持つ Markdown
+        description: 名前 `memo` を付けた `## メモ A` と、同じ名前 `memo` を付けた `## メモ B` を持つ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 2 つの見出しに同じ名前が付いている
+        M-->>P: 2 つ目の見出しの場所に記載の警告、ほかは本文を描く
+        P-->>U: 記載の警告と本文を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の見出しの ID が `memo` で、2 つ目の見出しの ID が 1 つ目と重ならない
+      - 2 つ目の見出しの場所に、名前 `memo` が他の見出しと重なることと別の名前にする修正の方法を記載した記載の警告がある
+      - 2 つの見出しの文字と段落が描かれている
+    test: test_error_when_heading_name_duplicated
 lead: mdmark が見出しに GitHub と同じ規則の ID とその ID へのリンクを付け、文書の `<!-- toc -->` の場所と描いた文書の右側に見出しの目次を配置する。読者は目次や見出しのリンクからセクションへ移り、右側の目次で今いるセクションを確認し、セクションの URL を人へ指定する。
 primary_actor: 読者
 stakeholders:

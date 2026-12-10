@@ -363,7 +363,7 @@ scenarios:
       <!-- /map -->
     expected:
       - mermaid への要求が 0 件
-      - 3 つのコードブロックの場所に、それぞれ map の図の枠があり、コードブロックの文字が出ていない。mindmap は根を中央に配置したマインドマップで描かれる
+      - 3 つのコードブロックの場所に、それぞれ map の図の枠があり、コードブロックの文字が出ていない。mindmap は根を左端に配置したマインドマップで描かれる
     test: test_normal_when_only_map_kinds
   - name: 正常シナリオ（actor のアイコンを設定で変える）
     setup:
