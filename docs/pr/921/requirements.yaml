@@ -7,8 +7,10 @@ docs:
     updated_at: '2026-12-10T18:38:33.978178+00:00'
   - page: docs/component/CMP-801-1.ts.yaml
     new: false
-    change: 再生のダイアログの引数に autoplay を付けない指定を追加し、HTML の notes を合わせる
-    status: todo
+    change: 再生のダイアログに引数 autoplay（既定 true。false のとき autoplay を付けない）と状態 NoAutoplay を追加し、HTML の notes を合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:46:39.738683+00:00'
   - page: docs/module/MOD-801-1.ts.yaml
     new: false
     change: renderMediaModal の引数に autoplay を付けない指定と、その単体テストを追加する
