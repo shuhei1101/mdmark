@@ -303,6 +303,16 @@ function wrapContent(el: HTMLElement): HTMLElement {
   return content;
 }
 
+/** 利用側の関数を受け取る `onColumnsChange`・`mediaAutoplay` が、指定されて関数でないときに名前を含む `TypeError` を投げる */
+function checkCallbacks(opts: MountOptions): void {
+  for (const name of ["onColumnsChange", "mediaAutoplay"] as const) {
+    const value = opts[name];
+    if (value !== undefined && typeof value !== "function") {
+      throw new TypeError(`${name} は関数で指定してください`);
+    }
+  }
+}
+
 /** `markdown` も `rendered` も無いときと、`rendered` を差分・比較元・コメントと一緒に指定したときに `TypeError` を投げる */
 function checkRendered(opts: MountOptions): void {
   if (opts.rendered === undefined) {
@@ -421,12 +431,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
     checkCommentStore(commentStore, "commentStore");
   }
   checkBaseMarkdown(opts.baseMarkdown);
-  if (onColumnsChange !== undefined && typeof onColumnsChange !== "function") {
-    throw new TypeError("onColumnsChange は関数で指定してください");
-  }
-  if (mediaAutoplay !== undefined && typeof mediaAutoplay !== "function") {
-    throw new TypeError("mediaAutoplay は関数で指定してください");
-  }
+  checkCallbacks(opts);
   // 比較元の Markdown（無ければ色分けしない）
   let base = opts.baseMarkdown ?? undefined;
   // 取り込む文書の表（`update` で差し替える）
