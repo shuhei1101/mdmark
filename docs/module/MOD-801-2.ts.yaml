@@ -13,7 +13,7 @@ functions:
     summary: 再生のボタンの押下で再生のダイアログを開き、閉じたら再生を止めて削除する
     description: |-
       `root` の `click` を受け、`button.mdmark-media-open` を押したときに、その `data-media-*` とラベル（`aria-label`、無ければ `span.mdmark-media-open-label` の文字）で `renderMediaModal` の `dialog` を `root` の中に配置して `showModal()` で開き、動画・音声の `play()` を呼ぶ（拒んだときは再生バーから再生できるままにする）。
-      `mediaAutoplay` を指定したときは、押すたびに `dialog` を作る前に呼ぶ。戻り値が `false` のときと例外を投げたときは、`renderMediaModal` に `autoplay: false` を指定して `play()` を呼ばない。例外は受け止めて `console.error("[mdmark] mediaAutoplay が例外を投げました", error)` に出し、クリックの受け取りの外へ出さない。それ以外の戻り値と、指定しないときは今と同じく `autoplay` を付けて `play()` を呼ぶ。
+      `mediaAutoplay` を指定したときは、押すたびに `dialog` を作る前に呼ぶ。戻り値が `false` のときと例外を投げたときは、`renderMediaModal` に `autoplay: false` を指定して `play()` を呼ばない。例外は受け止めて `console.error("[mdmark] 再生の開始の指定が例外を投げました", "mediaAutoplay", error)`（`src/table/table.interact.ts` の `onColumnsChange` と同じ並び） に出し、クリックの受け取りの外へ出さない。それ以外の戻り値と、指定しないときは今と同じく `autoplay` を付けて `play()` を呼ぶ。
       閉じるボタンで `close()` し、`closedby` を持たないブラウザでは `dialog` 自身を押したときに閉じる。
       `close` で動画・音声の `pause()` を呼んで `dialog` を削除し、フォーカスを押したボタンへ戻し、スクロールの位置を開く前のままにする。
       ダイアログの中の左右の矢印キーは受けない（ライトボックスの切り替えに届かない）
