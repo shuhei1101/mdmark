@@ -29,12 +29,14 @@ let attachCounter = 0;
 /** 図の中身を再描画したときに `figure` へ送信するイベント（ツールチップをもう一度付ける） */
 export const DIAGRAM_REDRAW_EVENT = "mdmark-diagram-redraw";
 
-/** 高さを保つ先（sessionStorage）。使用できない環境では `null` */
-const defaultStorage = (): Storage | null => {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
+/** 読み込めないノードの画像を削除して名前だけにする（`error` は伝わらないため捕捉の段で受ける） */
+const removeBrokenNodeImage = (event: Event): void => {
+  const target = event.target;
+  if (
+    target instanceof HTMLImageElement &&
+    target.classList.contains("mdmark-diagram-node-img")
+  ) {
+    target.remove();
   }
 };
 
@@ -302,7 +304,7 @@ function attachView(
     /** ドラッグで動かし始めたときに呼ぶ（開いているツールチップを閉じる） */
     onPanStart?: () => void;
     /** リサイズハンドルで変えた高さを保つキーと保つ先 */
-    resize?: { key: string; storage: Storage | null };
+    resize?: { key: string; heights: Map<string, number> };
   },
 ): () => void {
   const { modal, onPanStart, resize } = options;
@@ -411,7 +413,7 @@ function attachView(
       viewport,
       handle,
       key: resize.key,
-      storage: resize.storage,
+      heights: resize.heights,
       fit: () =>
         content.height * scale +
         (viewport.offsetHeight - viewport.clientHeight),
@@ -558,16 +560,26 @@ export function attachDiagrams(options: {
   root: HTMLElement;
   /** 図のツールチップを先に出す側（`attachDiagramTips` と `openDiagramDialog` へ指定する） */
   placement: TooltipPlacement;
-  /** リサイズハンドルで変えた高さを保つ先（既定は sessionStorage） */
-  storage?: Storage | null;
+  /** リサイズハンドルで変えた高さの記録（省くと付けるたびに空の記録） */
+  heights?: Map<string, number>;
   /** 付ける図（省くと `root` の中の全ての図。高さのキーの通し番号は `root` の中の順） */
   figures?: HTMLElement[];
   /** 全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する） */
   attachModal?: AttachModal;
 }): () => void {
-  const { root, placement, storage = defaultStorage() } = options;
+  const { root, placement, heights = new Map<string, number>() } = options;
   attachCounter += 1;
   const detachers: Array<() => void> = [];
+  root.addEventListener("error", removeBrokenNodeImage, true);
+  detachers.push(() =>
+    root.removeEventListener("error", removeBrokenNodeImage, true),
+  );
+  // 付ける前に読み込みに失敗した画像も削除する
+  for (const image of root.querySelectorAll<HTMLImageElement>(
+    "img.mdmark-diagram-node-img",
+  )) {
+    if (image.complete && image.naturalWidth === 0) image.remove();
+  }
   const figures = [
     ...root.querySelectorAll<HTMLElement>("figure.mdmark-diagram"),
   ].filter((figure) => !figure.closest("dialog"));
@@ -590,7 +602,6 @@ export function attachDiagrams(options: {
     };
     figure.addEventListener(DIAGRAM_REDRAW_EVENT, onRedraw);
     const key = diagramHeightKey({
-      pathname: window.location.pathname,
       index,
       title: titleTextOf(figure),
     });
@@ -598,7 +609,7 @@ export function attachDiagrams(options: {
       attachView(figure, {
         modal: false,
         onPanStart: () => tips.closeOpen(),
-        resize: { key, storage },
+        resize: { key, heights },
       }),
     );
     detachers.push(() => {

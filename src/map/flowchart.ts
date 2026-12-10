@@ -40,6 +40,10 @@ export type FlowNode = {
   classes: string[];
   /** 親のグループの ID（最上位は undefined） */
   parent: string | undefined;
+  /** `@{ icon: … }` に記載したアイコンの名前（記載したまま） */
+  icon?: string;
+  /** `@{ img: … }` に記載した画像の URL（記載したまま） */
+  img?: string;
 };
 
 export type FlowGroup = {
@@ -381,15 +385,22 @@ const rest = (cursor: Cursor): string => cursor.text.slice(cursor.pos);
 const nodeLabel = (label: string): string =>
   decodeEntities(plainMarkdownLabel(label).replace(/<br\s*\/?>/g, "\n"));
 
-/** `{ID}@{ shape: …, label: … }` の形状と名前 */
-const readAttributeShape = (
-  body: string,
-): { label: string; shape: FlowShape } => {
+/** 形状と名前と、`@{ … }` に記載したアイコン・画像 */
+type ShapeRead = {
+  label: string;
+  shape: FlowShape;
+  icon?: string;
+  img?: string;
+};
+
+/** `{ID}@{ shape: …, label: …, icon: …, img: … }` の形状・名前・アイコン・画像 */
+const readAttributeShape = (body: string): ShapeRead => {
   const values = readAttributes(body);
-  const pictured = values.icon !== undefined || values.img !== undefined;
   return {
     label: nodeLabel(values.label ?? ""),
-    shape: pictured ? "rect" : (FLOW_SHAPE_NAMES[values.shape ?? ""] ?? "rect"),
+    shape: FLOW_SHAPE_NAMES[values.shape ?? ""] ?? "rect",
+    ...(values.icon === undefined ? {} : { icon: values.icon }),
+    ...(values.img === undefined ? {} : { img: values.img }),
   };
 };
 
@@ -410,9 +421,7 @@ const bracketLabel = (
 };
 
 /** 形状の中の文字を取り出す（引用符で囲んだ文字は閉じの記号を含んでよい） */
-const readShape = (
-  cursor: Cursor,
-): { label: string; shape: FlowShape } | undefined => {
+const readShape = (cursor: Cursor): ShapeRead | undefined => {
   const tail = rest(cursor);
   const slanted = readSlanted(tail);
   if (slanted) {
@@ -459,6 +468,8 @@ type NodeRef = {
   id: string;
   label?: string;
   shape?: FlowShape;
+  icon?: string;
+  img?: string;
   classes: string[];
 };
 
@@ -472,6 +483,8 @@ const readNode = (cursor: Cursor): NodeRef | undefined => {
   if (shape) {
     ref.label = shape.label;
     ref.shape = shape.shape;
+    if (shape.icon !== undefined) ref.icon = shape.icon;
+    if (shape.img !== undefined) ref.img = shape.img;
   }
   const cls = /^:::([A-Za-z0-9_-]+)/.exec(rest(cursor));
   if (cls?.[1]) {
@@ -684,6 +697,8 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
         existing.label = ref.label;
         existing.shape = ref.shape ?? existing.shape;
         existing.parent = parent;
+        if (ref.icon !== undefined) existing.icon = ref.icon;
+        if (ref.img !== undefined) existing.img = ref.img;
       }
       existing.classes.push(
         ...ref.classes.filter((name) => !existing.classes.includes(name)),
@@ -696,6 +711,8 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
       shape: ref.shape ?? "rect",
       classes: [...ref.classes],
       parent,
+      ...(ref.icon === undefined ? {} : { icon: ref.icon }),
+      ...(ref.img === undefined ? {} : { img: ref.img }),
     });
   };
 

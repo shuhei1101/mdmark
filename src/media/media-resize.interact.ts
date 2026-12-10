@@ -1,12 +1,4 @@
-import {
-  readStoredSize,
-  storedSizeKey,
-  writeStoredSize,
-} from "../shared/stored-size.logic.ts";
 import { fileNameOf } from "./media.part.ts";
-
-/** リサイズハンドルで変えた幅を sessionStorage に記載するキーの頭 */
-export const MEDIA_WIDTH_KEY_PREFIX = "mdmark-media-width:";
 
 /** 1 回の `↑`・`↓` で変える高さ・幅の下限・ドラッグにする動きの下限（px） */
 export const MEDIA_RESIZE = { step: 32, minWidth: 160, dragThreshold: 4 };
@@ -33,18 +25,11 @@ export const clampMediaWidth = (options: {
     Math.min(options.maxWidth, Math.max(MEDIA_RESIZE.minWidth, options.width)),
   );
 
-/** 同じページの同じ順の同じ動画だけが同じ幅を読み込む、sessionStorage のキー */
+/** 文書の中の同じ順の同じ動画だけが同じ幅を読み込む、文書の状態の記録の鍵 */
 export const mediaWidthKey = (options: {
-  pathname: string;
   index: number;
   src: string;
-}): string =>
-  storedSizeKey({
-    prefix: MEDIA_WIDTH_KEY_PREFIX,
-    pathname: options.pathname,
-    index: options.index,
-    name: options.src,
-  });
+}): string => `${options.index}:${options.src}`;
 
 /** 動画の縦横の比（高さ ÷ 幅）。読み込んでいないときは描いた大きさから求める */
 const ratioOf = (video: HTMLVideoElement): number => {
@@ -63,14 +48,14 @@ export const attachMediaResize = (options: {
   video: HTMLVideoElement;
   /** リサイズハンドル */
   handle: HTMLButtonElement;
-  /** 幅を保つキー（`mediaWidthKey`） */
+  /** 幅を保つ鍵（`mediaWidthKey`） */
   key: string;
-  /** 幅を保つ先（sessionStorage。使用できないときは `null`） */
-  storage: Storage | null;
+  /** 文書の動画の幅の記録 */
+  widths: Map<string, number>;
   /** 本文の幅を返却する */
   maxWidth: () => number;
 }): { restored: number | null; detach: () => void } => {
-  const { figure, video, handle, key, storage, maxWidth } = options;
+  const { figure, video, handle, key, widths, maxWidth } = options;
   const controller = new AbortController();
   const { signal } = controller;
   // render が付けた幅（無ければ空）。戻すときにこの値にする
@@ -90,7 +75,7 @@ export const attachMediaResize = (options: {
     }
     const next = clampMediaWidth({ width, maxWidth: limit });
     applyWidth(next);
-    writeStoredSize(storage, key, next);
+    widths.set(key, next);
   };
 
   /** 開いた直後の大きさ（render が付けた幅と高さの上限）に戻し、保った幅を削除する */
@@ -101,7 +86,7 @@ export const attachMediaResize = (options: {
     } else {
       figure.style.setProperty(WIDTH_PROPERTY, original);
     }
-    writeStoredSize(storage, key, null);
+    widths.delete(key);
   };
 
   /** 高さを `step` px 分だけ変える幅を加える */
@@ -195,7 +180,7 @@ export const attachMediaResize = (options: {
   handle.addEventListener("dblclick", reset, { signal });
 
   // 保った幅は、操作で変えるときと同じく範囲に収めて適用する。本文の幅がまだ無ければ、幅が付くまで待つ
-  const kept = readStoredSize(storage, key);
+  const kept = widths.get(key) ?? null;
   let observer: ResizeObserver | undefined;
   let restored: number | null = null;
   if (kept !== null && maxWidth() > 0) {
@@ -226,10 +211,10 @@ export const attachMediaResize = (options: {
 export const attachMediaResizes = (options: {
   /** 描いた文書の根 */
   root: HTMLElement;
-  /** 幅を保つ先（sessionStorage。使用できないときは `null`） */
-  storage: Storage | null;
+  /** 文書の動画の幅の記録 */
+  widths: Map<string, number>;
 }): (() => void) => {
-  const { root, storage } = options;
+  const { root, widths } = options;
   const cleanups: Array<() => void> = [];
   const videos = root.querySelectorAll<HTMLVideoElement>(
     "figure.mdmark-media > video",
@@ -256,8 +241,8 @@ export const attachMediaResizes = (options: {
       figure,
       video,
       handle,
-      key: mediaWidthKey({ pathname: location.pathname, index, src }),
-      storage,
+      key: mediaWidthKey({ index, src }),
+      widths,
       maxWidth: () => figure.parentElement?.clientWidth ?? figure.clientWidth,
     });
     cleanups.push(() => {

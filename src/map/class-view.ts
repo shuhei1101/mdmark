@@ -15,14 +15,20 @@ import {
 import { estimateTextWidth, MAP_LAYOUT, type MeasureText } from "./layout.ts";
 import { renderMapClassDiagram } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
+import type { MapState } from "./state.ts";
 
 /** `classDiagram` を構成図の入力にし、構成図と同じ配置と操作に、メンバーの区画・注釈・関係の端の形と多重度・メンバーの開閉を追加する */
 export const attachMapClass = (
   range: HTMLElement,
   config: ResolvedConfig,
-  options: { args: MapArgs; resolveIdLink?: ResolveIdLink },
+  options: {
+    args: MapArgs;
+    resolveIdLink?: ResolveIdLink;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
+  },
 ): MapFlowHandle => {
-  const { args, resolveIdLink } = options;
+  const { args, resolveIdLink, states } = options;
   const diagram = parseClassDiagram(
     range.querySelector("code")?.textContent ?? "",
   );
@@ -42,6 +48,7 @@ export const attachMapClass = (
   return attachMapFlow(range, config, {
     args,
     resolveIdLink,
+    ...(states === undefined ? {} : { states }),
     extension: {
       chart,
       kinds: MAP_CLASS_KINDS,

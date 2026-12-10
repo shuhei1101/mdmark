@@ -5,9 +5,11 @@ import {
   type MdmarkCommentsHandle,
 } from "./comments/spec.ts";
 import type { ResolvedConfig } from "./config.ts";
+import type { MapState } from "./map/state.ts";
 import { loadPartModule, type PartName } from "./part-modules.ts";
 import type { ResolveIdLink } from "./render/sanitize.ts";
 import { openEnclosing } from "./section/section.interact.ts";
+import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import {
   checkViewOptions,
@@ -192,6 +194,10 @@ export function attachParts(options: {
   config?: ResolvedConfig | undefined;
   /** `mount` の `resolveIdLink`（map のノードの `id:` のリンク先を URL に変える） */
   resolveIdLink?: ResolveIdLink | undefined;
+  /** `mount` の `icons`（map の図のまとめていない名前のアイコンを先にここから探す） */
+  icons?: Record<string, MdmarkIconNode> | undefined;
+  /** map の図の状態の記録（`DocumentStates` の `mapStates`。省くと `attachMap` ごとに空の記録） */
+  mapStates?: Map<string, Partial<MapState>> | undefined;
 }): PartsHandle {
   const { root, features, commentStore, docId, isCurrent, warned } = options;
   const detachers: Array<() => void> = [];
@@ -235,6 +241,8 @@ export function attachParts(options: {
           detachers.push(
             module.attachMap(root, config, {
               resolveIdLink: options.resolveIdLink,
+              icons: options.icons,
+              states: options.mapStates,
             }),
           );
       })

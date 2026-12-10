@@ -295,7 +295,7 @@ functions:
 
       `styles` の色は、ノードの `div` の `style` 属性の `--map-node-fill`・`--map-node-stroke`・`--map-node-text` と、線の `path` の `stroke`・ラベルの `color` に入れる（明るい配色と暗い配色で変えない）。
       線の `ends` は線の端に線の色の円（`circle`）か×（`cross`）の `marker` を付け、`invisible` の線は線・ラベル・押せる帯を描かない。
-      ノードの形状は `data-shape` に持たせ、追加した形状（`lean-right`・`lean-left`・`trapezoid`・`trapezoid-alt`・`double-circle`・`@{ shape }` の形状）は CSS の `clip-path` と外側の枠線で描く（文書・円柱など `clip-path` で表せない形状はノードの下に SVG の形状を重ねる。円柱は上下の端を楕円にする）。
+      ノードの形状は `data-shape` に持たせ、追加した形状（`lean-right`・`lean-left`・`trapezoid`・`trapezoid-alt`・`double-circle`・`@{ shape }` の形状）は CSS の `clip-path` と外側の枠線で描く（文書・円柱など `clip-path` で表せない形状は角の丸みと擬似要素で描く。円柱は上下の端を楕円にし、上の端の楕円の下の弧を擬似要素で描く）。
 
       ノードの種類の行のアイコンは次の順で決める。
 

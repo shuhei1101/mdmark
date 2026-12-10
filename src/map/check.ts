@@ -9,6 +9,7 @@ import {
   mapLinkProblems,
   parseFlowchart,
 } from "./flowchart.ts";
+import { lucideIconOf } from "./icon-names.ts";
 import { lucideIconNames } from "./lucide-names.ts";
 import { parseMindmap } from "./mindmap.ts";
 import { parseSequence } from "./sequence.ts";
@@ -402,6 +403,34 @@ const reservedIdProblems = (context: DataContext): MapProblem[] => {
     }));
 };
 
+/** flowchart の `@{ icon }` のうち Lucide のアイコンに置き換えられない名前の項目（同じ名前は 1 件。行は名前を記載した Mermaid の行） */
+const flowchartIconProblems = (options: {
+  mermaid: string;
+  line: number | undefined;
+  lucideNames: ReadonlySet<string> | undefined;
+}): MapProblem[] => {
+  const { mermaid, line, lucideNames } = options;
+  const names = new Set<string>();
+  for (const node of parseFlowchart(mermaid).nodes)
+    if (node.icon !== undefined && !lucideIconOf(node.icon, lucideNames).known)
+      names.add(node.icon);
+  const sourceLines = mermaid.split("\n");
+  return [...names].map((name) => {
+    const at = sourceLines.findIndex((text) => text.includes(name));
+    const local = at < 0 ? undefined : at;
+    const fix = name.includes(":")
+      ? "対応表にある名前（`fa:user`・`logos:aws-lambda` など）"
+      : "Lucide のアイコンの名前（`database` など）";
+    return {
+      kind: "map_unknown_icon",
+      message: `アイコン \`${name}\` は描けないため、既定のアイコンで描いています。${fix}を記載してください。`,
+      ...(local === undefined
+        ? {}
+        : { line: line === undefined ? local : local + line }),
+    };
+  });
+};
+
 /** 補足の layout の項目（無い ID・ノードとグループの線だけのキー・設定に無い線の種類） */
 const checkLayout = (context: DataContext): void => {
   const { found, data, config, lineOf, ref, problems } = context;
@@ -575,9 +604,14 @@ const changeProblems = (context: DataContext): MapProblem[] => {
 export const collectMapProblems = (
   range: MapRangeSource & { annotationIds?: ReadonlySet<string> | undefined },
   config: ResolvedMapConfig,
-  options: { includeUnknownKeys: boolean; idLinks: MapIdLinks },
+  options: {
+    includeUnknownKeys: boolean;
+    idLinks: MapIdLinks;
+    /** Lucide のアイコンの名前の一覧（点検だけが指定する） */
+    lucideNames?: ReadonlySet<string>;
+  },
 ): MapProblem[] => {
-  const { includeUnknownKeys, idLinks } = options;
+  const { includeUnknownKeys, idLinks, lucideNames } = options;
   const structure = collectMapStructure(range);
   if (structure.kind === undefined || range.mermaid === undefined)
     return structure.problems;
@@ -602,6 +636,14 @@ export const collectMapProblems = (
     ...found.problems,
     ...shiftProblems(dataProblems, range.dataLine),
   );
+  if (kind === "flowchart")
+    problems.push(
+      ...flowchartIconProblems({
+        mermaid: range.mermaid,
+        line: range.mermaidLine,
+        lucideNames,
+      }),
+    );
   const lineOf = (path: string) => {
     const local = lines.get(path);
     return local === undefined || range.dataLine === undefined
@@ -687,10 +729,16 @@ export const collectPlainMapProblems = (options: {
 }): MapProblem[] => {
   const { kind, mermaid, line } = options;
   const { data } = parseMapData(undefined);
-  return mermaidIdsOf(kind, {
+  const { problems } = mermaidIdsOf(kind, {
     mermaid,
     line,
     data,
     idLinks: { mode: "skip" },
-  }).problems;
+  });
+  return kind === "flowchart"
+    ? [
+        ...problems,
+        ...flowchartIconProblems({ mermaid, line, lucideNames: undefined }),
+      ]
+    : problems;
 };

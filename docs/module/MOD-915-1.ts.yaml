@@ -55,10 +55,10 @@ functions:
       | `:` を含まず、`MAP_ICON_NAMES` にある（アーキテクチャ図の 5 種類） | 対応表の値。`known` は `true` |
       | `:` を含まず、`MAP_ICON_NAMES` に無く、`lucideNames` を省いたか `lucideNames` にある | 名前そのもの（Lucide の名前として描く）。`known` は `true` |
       | `:` を含まず、`MAP_ICON_NAMES` に無く、指定した `lucideNames` にも無い | `MAP_DEFAULT_ICON`。`known` は `false` |
-
-      `lucideNames` は点検（`check.ts`）だけが `lucideIconNames()` を指定する。描画（`map.part.ts`・`architecture.ts`）は指定せず、Lucide に無い名前は `attachMap` の手順 4 の読み込みで判定する（`dist/map.js` に Lucide の一覧を束ねないため）
       | `:` を含み、頭を `ICON_SET_ALIASES` でまとめた `{頭}:{名前}` が `MAP_ICON_NAMES` にある | 対応表の値。`known` は `true` |
       | `:` を含み、対応表に無い | `MAP_DEFAULT_ICON`。`known` は `false` |
+
+      `lucideNames` は点検（`check.ts`）だけが `lucideIconNames()` を指定する。描画（`map.part.ts`・`architecture.ts`）は指定せず、Lucide に無い名前は `attachMap` の手順 4 の読み込みで判定する（`dist/map.js` に Lucide の一覧を束ねないため）
     scope: public
     args:
       - name: name
@@ -134,7 +134,7 @@ notes:
     | `fa:comment`・`mdi:message-text` | `message-square` |
     | `mdi:api` | `webhook` |
     | `logos:aws-lambda` | `zap` |
-    | `logos:aws-s3` | `archive` |
+    | `logos:aws-s3`・`logos:aws-glacier` | `archive` |
     | `logos:docker`・`logos:docker-icon` | `container` |
     | `logos:kubernetes` | `ship-wheel` |
     | `logos:react` | `atom` |

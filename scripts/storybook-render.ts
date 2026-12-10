@@ -93,9 +93,7 @@ import {
 import { renderLayoutColumns } from "../src/layout/layout-columns.part.ts";
 import { renderWide } from "../src/layout/wide.part.ts";
 import {
-  ARCH_LUCIDE_ICONS,
   architectureToFlowchart,
-  MAP_ARCH_KINDS,
   parseArchitecture,
 } from "../src/map/architecture.ts";
 import {
@@ -130,6 +128,7 @@ import {
 } from "../src/map/er.ts";
 import { neighborKept, shortestPathKept } from "../src/map/flow-view.ts";
 import { type Flowchart, parseFlowchart } from "../src/map/flowchart.ts";
+import { lucideIconOf } from "../src/map/icon-names.ts";
 import {
   estimateTextWidth,
   layoutMap,
@@ -2142,7 +2141,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     const { data } = parseMapData(MAP_ARCH_DATA);
     const collapsed = jsonList(args.collapsed);
     const entered = typeof args.entered === "string" ? args.entered : undefined;
-    const { chart, overrides } = architectureToFlowchart(diagram);
+    const { chart, overrides, kinds } = architectureToFlowchart(diagram);
     const placed = layoutMap(
       chart,
       { collapsed, entered },
@@ -2170,7 +2169,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     };
     const part = renderMapArchitecture({
       layout,
-      kinds: MAP_ARCH_KINDS,
+      kinds,
       lines: {},
       notes: noteTexts(data.notes),
       collapsed,
@@ -2190,7 +2189,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         diagram.groups.flatMap((group) =>
           group.icon === undefined
             ? []
-            : [[group.id, ARCH_LUCIDE_ICONS[group.icon]]],
+            : [[group.id, lucideIconOf(group.icon).icon]],
         ),
       ),
       junctions: diagram.services

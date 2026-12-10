@@ -18,6 +18,8 @@ export type MdmarkDiagramNode = {
   hint?: string;
   /** 許可したリンク先 */
   href?: string;
+  /** 名前の上に描く画像の URL（`data:`・相対パス・`http:`・`https:` のときだけ描く） */
+  img?: string;
   /** 設定の map.kinds の種類（種類の行の名前・アイコン・構造・色） */
   style: MdmarkNodeStyle;
 };
@@ -47,7 +49,8 @@ export type MdmarkMermaidShape =
   | "trapezoid"
   | "trapezoid-alt"
   | "double-circle"
-  | "doc";
+  | "doc"
+  | "cylinder";
 
 /** map の構成図の線の種類（模様・太さ・矢じり・色の名前） */
 export type MdmarkWireStyle = {

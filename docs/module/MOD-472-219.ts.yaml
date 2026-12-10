@@ -207,7 +207,7 @@ functions:
       | `--mdmark-side-toc-panel-min-height` | 右端の線の上端に `SIDE_TOC_RAIL_COVER_REM` を追加した位置までの高さ。0 未満は 0 |
       | `--mdmark-side-toc-rail-top` | aside の上端と `--mdmark-side-toc-panel-top` の大きい方。右端の線の上端はこの値で決める |
       | `--mdmark-side-toc-rail-height` | 画面の下端・スクロールする要素の下端・描く先の要素の下端のうち最も小さい位置から、`--mdmark-side-toc-rail-top` と `--mdmark-space` を減算した高さ。0 未満は 0 |
-      | `--mdmark-side-toc-pinned-space` | ピン止めしている間だけ入れる。描く先の要素の右端から、枠の左端（画面の右端から `--mdmark-side-toc-panel-end` と枠の幅を減算した位置）までの幅に `--mdmark-space` を追加した値。0 未満は 0。ピン止めしていないときは削除する |
+      | `--mdmark-side-toc-pinned-space` | ピン止めしている間だけ aside と本文の列（`.mdmark-content`）に入れる。描く先の要素の右端から、枠の左端（画面の右端から `--mdmark-side-toc-panel-end` と枠の幅を減算した位置）までの幅に `--mdmark-space` を追加した値。0 未満は 0。ピン止めしていないときは削除する |
 
       `--mdmark-side-toc-panel-end` は、画面の右端から、スクロールする場所のスクロールバーを除いた右端までの幅に `SIDE_TOC_EDGE_GAP_REM` を追加した値にする。
       スクロールバーを除いた右端は、画面全体なら `document.documentElement.clientWidth`、要素ならその左端に `clientLeft` と `clientWidth` を加算した位置で、画面からはみ出す分は画面の端にする。

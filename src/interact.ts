@@ -52,6 +52,8 @@ type InteractionContext = {
   partStates: PartStates | undefined;
   tabStates: TabStates | undefined;
   tableStates: TableSortFilterStates | undefined;
+  diagramHeights: Map<string, number>;
+  mediaWidths: Map<string, number>;
   revealHash: boolean | undefined;
   followHash: boolean;
 };
@@ -136,6 +138,7 @@ function attachBlocks(context: InteractionContext): Array<() => void> {
       attachDiagrams({
         root,
         placement: context.diagramPlacement,
+        heights: context.diagramHeights,
       }),
     );
     detachers.push(attachParams(root, context.paramDefinitions));
@@ -148,15 +151,6 @@ function attachBlocks(context: InteractionContext): Array<() => void> {
   }
   return detachers;
 }
-
-/** 動画の幅を保つ先（sessionStorage）。参照で例外になる環境では `null` */
-const sessionStorageOrNull = (): Storage | null => {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-};
 
 /** 画像の拡大・画像と動画の縦横の比・再生のダイアログ・動画のリサイズハンドルを付ける */
 function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
@@ -171,9 +165,7 @@ function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
   if (features.media === true) {
     detachers.push(attachMediaModal(root));
     if (features["media-resize"] === true) {
-      detachers.push(
-        attachMediaResizes({ root, storage: sessionStorageOrNull() }),
-      );
+      detachers.push(attachMediaResizes({ root, widths: context.mediaWidths }));
     }
   }
   return detachers;
@@ -240,6 +232,10 @@ export function attachInteractions(options: {
   tabStates?: TabStates;
   /** 表の並べ替えと絞り込みの記録（省くと記録しない） */
   tableStates?: TableSortFilterStates;
+  /** 図の表示する枠の高さの記録（省くと付けるたびに空の記録） */
+  diagramHeights?: Map<string, number>;
+  /** 動画の幅の記録（省くと付けるたびに空の記録） */
+  mediaWidths?: Map<string, number>;
   /** 付けたときに URL の `#ID` で開くか（既定 `true`） */
   revealHash?: boolean;
   /** URL の `#ID` を追うか。`false` ならセクション・タブ・表の行を `#ID` で開かない（既定 `true`） */
@@ -260,6 +256,8 @@ export function attachInteractions(options: {
     partStates: options.partStates,
     tabStates: options.tabStates,
     tableStates: options.tableStates,
+    diagramHeights: options.diagramHeights ?? new Map(),
+    mediaWidths: options.mediaWidths ?? new Map(),
     revealHash: options.revealHash,
     followHash: options.followHash !== false,
   };

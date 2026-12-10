@@ -5765,6 +5765,16 @@
       font-weight: 700;
     }
 
+    /* ノードの画像: 名前の上に高さ 28px で配置し、名前の行との間を 4px 空ける */
+    .mdmark-diagram-node-img {
+      display: block;
+      height: 28px;
+      width: auto;
+      max-width: 100%;
+      margin-block-end: 4px;
+      object-fit: contain;
+    }
+
     /* ノードの補足 */
     .mdmark-diagram-node-sub {
       color: var(--mdmark-color-muted);
@@ -9177,6 +9187,15 @@
     min-width: 0;
     max-width: var(--mdmark-content-width);
 
+    /* hover の出し方でピン止めした広い幅: 画面に固定した目次の枠の左へ収める。空ける幅は attachSideToc が入れる */
+    @media (hover: hover) {
+      @container mdmark (width >= 48rem) {
+        &:has(+ .mdmark-side-toc[data-mode="hover"][data-pinned]) {
+          margin-inline-end: var(--mdmark-side-toc-pinned-space, 0px);
+        }
+      }
+    }
+
     /* ブロック同士の間隔: 描く先の要素の直下と同じ（詳細度を上げず、見出しの上の広い余白を残す） */
     > :where(* + *) {
       margin-block-start: var(--mdmark-space);
@@ -9529,7 +9548,7 @@
         pointer-events: auto;
       }
 
-      /* ピン止めしたとき: 目次の枠を本文に重ねず、右の列の幅を取って出し続ける */
+      /* ピン止めしたとき: 目次の枠を出し続ける（広い幅では枠の位置を変えず、本文の列を枠の左へ空ける） */
       &[data-pinned] {
         .mdmark-side-toc-rail {
           display: none;
@@ -9540,20 +9559,21 @@
         }
       }
 
-      /* ポインターを配置できる端末の広い幅でピン止めしていないとき: 目次の枠を画面に固定し、文書のどこを表示していても見えている枠の上端に出す。位置と、右端の線まで届く高さの下限は attachSideToc が入れる */
+      /* ポインターを配置できる端末の広い幅: ピン止めの有無によらず目次の枠を画面に固定し、文書のどこを表示していても見えている枠の上端に出す。位置と、右端の線まで届く高さの下限は attachSideToc が入れる */
       @media (hover: hover) {
         @container mdmark (width >= 48rem) {
-          &:not([data-pinned]) .mdmark-side-toc-panel {
+          .mdmark-side-toc-panel {
             position: fixed;
             inset-block-start: var(--mdmark-side-toc-panel-top, 0px);
             inset-inline-end: var(--mdmark-side-toc-panel-end, 0px);
             min-height: var(--mdmark-side-toc-panel-min-height, auto);
           }
 
-          /* 右端の線も画面に固定し、aside の高さを持たせない（描く先の要素の下端で押し上げられない）。位置と、見えている枠と描く先の要素に収める高さは attachSideToc が入れる。aside は線の幅を取っておく */
-          &:not([data-pinned]) {
-            min-width: 1.5rem;
+          /* aside は線の幅を取っておく（ピン止めしても同じ） */
+          min-width: 1.5rem;
 
+          /* 右端の線も画面に固定し、aside の高さを持たせない（描く先の要素の下端で押し上げられない）。位置と、見えている枠と描く先の要素に収める高さは attachSideToc が入れる */
+          &:not([data-pinned]) {
             .mdmark-side-toc-rail {
               position: fixed;
               inset-block-start: var(--mdmark-side-toc-rail-top, 0px);
@@ -12141,6 +12161,22 @@
   /* 文書: 下の辺を波打たせた形 */
   .mdmark-diagram[data-diagram="map"] .mdmark-diagram-node[data-shape="doc"] {
     border-radius: 2px 2px 50% 50% / 2px 2px 12px 12px;
+  }
+  /* 円柱: 上下の端を楕円にし、上の端の楕円の下の弧を擬似要素で描く */
+  .mdmark-diagram[data-diagram="map"]
+  .mdmark-diagram-node[data-shape="cylinder"] {
+    border-radius: 50% / 12px;
+    padding-block-start: 20px;
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: -1.5px;
+      inset-block-start: -1.5px;
+      height: 24px;
+      border: inherit;
+      border-radius: 50%;
+      pointer-events: none;
+    }
   }
 
   /* map の ER 図: テーブルの列の行（キー・名前・型・説明のボタン）と列の開閉のボタン */

@@ -13,12 +13,7 @@ import {
   createFollow,
 } from "./band.ts";
 import { type MapData, noteTexts, parseMapData } from "./data.ts";
-import {
-  prefersReducedMotion,
-  replaceTips,
-  sessionStorageOf,
-  termsOf,
-} from "./flow-view.ts";
+import { prefersReducedMotion, replaceTips, termsOf } from "./flow-view.ts";
 import { renderMapMindmap } from "./map.part.ts";
 import { type Mindmap, mindmapItemOf, parseMindmap } from "./mindmap.ts";
 import { layoutMindmap, type MindmapLayout } from "./mindmap-layout.ts";
@@ -268,6 +263,8 @@ export const attachMapMindmap = (
   range: HTMLElement,
   config: ResolvedConfig,
   args: MapArgs,
+  /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+  states: Map<string, Partial<MapState>> = new Map(),
 ): MapMindmapHandle => {
   const { index, mindmap, data } = readMindmapRange(range);
   const layout = layoutOf(mindmap, data);
@@ -281,7 +278,6 @@ export const attachMapMindmap = (
     terms: termsOf(range),
     hints: config.features.hints === true,
   };
-  const storage = sessionStorageOf();
   let state: MapState = {
     ...emptyMapState(),
     ...readMapState({
@@ -291,7 +287,7 @@ export const attachMapMindmap = (
       focus:
         args.focus === undefined ? undefined : stateKeyOf(mindmap, args.focus),
       collapsed: layout.collapsed,
-      storage,
+      states,
       location,
     }),
   };
@@ -369,7 +365,7 @@ export const attachMapMindmap = (
       index,
       state,
       urlState: config.map.url_state,
-      storage,
+      states,
       history,
       location,
     });

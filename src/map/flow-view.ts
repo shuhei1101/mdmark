@@ -47,6 +47,7 @@ import {
 } from "./layout.ts";
 import { attachMapList, flowListItems } from "./list.ts";
 import {
+  MAP_DECISION_SUFFIX,
   type MapFlowArgs,
   type MapMermaidStyles,
   type MapPacketMark,
@@ -322,10 +323,6 @@ const wiresBetween = (layout: MapLayout, nodes: string[]): string[] => {
 const parentOf = (chart: Flowchart, id: string): string | undefined =>
   chart.groups.find((group) => group.id === id)?.parent ?? undefined;
 
-/** sessionStorage（使えない環境では `undefined`） */
-export const sessionStorageOf = (): Storage | undefined =>
-  typeof sessionStorage === "undefined" ? undefined : sessionStorage;
-
 /** 絶対配置でなく、`display` が `none` でない子要素 */
 const inFlowChildren = (element: HTMLElement): Element[] =>
   [...element.children].filter((child) => {
@@ -575,7 +572,7 @@ const emphasizeNodes = (
       const change = element.querySelector(":scope > .mdmark-map-change");
       focusable.setAttribute(
         "aria-label",
-        `${selectableName(name, selected.has(id))}${change === null ? "" : `、${change.textContent ?? ""}`}`,
+        `${selectableName(`${name}${focusable.hasAttribute("data-decision") ? MAP_DECISION_SUFFIX : ""}`, selected.has(id))}${change === null ? "" : `、${change.textContent ?? ""}`}`,
       );
     }
     element.classList.toggle(
@@ -816,10 +813,13 @@ export const attachMapFlow = (
     onNodeClick?: (id: string) => void;
     /** 全画面のモーダルに複製した図と、元の図で読み取った定義（付け直すとき） */
     modal?: ModalFlow;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
   },
 ): MapFlowHandle => {
   const { args, onWalk, extension, resolveIdLink, onNodeClick, modal } =
     options;
+  const states = options.states ?? new Map<string, Partial<MapState>>();
   const { index, chart, data } = flowSourceOf(range, { extension, modal });
   const kinds = { ...config.map.kinds, ...extension?.kinds };
   const lines = { ...config.map.lines, ...extension?.lines };
@@ -827,7 +827,6 @@ export const attachMapFlow = (
     ...chart.nodes.map((node) => node.id),
     ...chart.groups.map((group) => group.id),
   ]);
-  const storage = sessionStorageOf();
   let state: MapState = {
     ...emptyMapState(),
     ...readMapState({
@@ -836,7 +835,7 @@ export const attachMapFlow = (
       urlState: config.map.url_state,
       focus: args.focus,
       collapsed: initialCollapsed(data, chart),
-      storage,
+      states,
       location,
     }),
   };
@@ -958,6 +957,7 @@ export const attachMapFlow = (
   const attachModal: AttachModal = (modalFigure) => {
     const handle = attachMapFlow(range, config, {
       ...options,
+      states,
       modal: { figure: modalFigure, index, chart, data },
     });
     return () => {
@@ -999,12 +999,12 @@ export const attachMapFlow = (
       index,
       state,
       urlState: config.map.url_state,
-      storage,
+      states,
       history,
       location,
       scope: modal ? "modal" : "page",
     });
-  /** sessionStorage から元の図と共有する状態を読み直して再配置する（全画面を閉じた後） */
+  /** 文書の状態の記録から元の図と共有する状態を読み直して再配置する（全画面を閉じた後） */
   const reloadShared = () => {
     const fresh = readMapState({
       index,
@@ -1012,7 +1012,7 @@ export const attachMapFlow = (
       urlState: false,
       focus: undefined,
       collapsed: state.collapsed,
-      storage,
+      states,
       location,
     });
     change({

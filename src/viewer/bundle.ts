@@ -135,6 +135,7 @@ export function startBundle(
       config,
       ...knowledgeOptions(payload, item.docId),
       ...(payload.icons ? { icons: payload.icons } : {}),
+      documentKey: item.path,
     });
     rewriteLinks(view, path, paths);
     currentPath = path;
@@ -196,9 +197,9 @@ export function startBundle(
     entryId = ensureEntryId(win);
     const saved =
       switched || initial ? readViewState({ win, id: entryId }) : undefined;
-    // 戻る・進む・再読み込みで、表示の状態を保存した項目へ戻った: 開閉・タブ・位置を戻し、部品のボタンへ移ったフォーカスを元へ戻してから、戻る・進むでは h1 へ移す（開いた直後は移さない）
+    // 戻る・進む・再読み込みで、表示の状態を保存した項目へ戻った: 位置を戻し（開閉とタブは文書の状態で描いている）、戻る・進むでは h1 へ移す（開いた直後は移さない）
     if (saved !== undefined && saved.path === path) {
-      stopRestore = applyViewState({ view, state: saved, keepFocus: true });
+      stopRestore = applyViewState({ view, state: saved });
       if (!initial) {
         focusTitle(true);
       }

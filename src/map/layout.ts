@@ -47,6 +47,10 @@ export const MAP_LAYOUT = {
   closedCount: 17,
   /** 閉じたグループの二重の枠線の上下の幅の和（CSS の `.map-closed-group` の `border: 3px double`） */
   closedBorder: 6,
+  /** 画像を持つノードの、名前の上に描く画像の高さ */
+  imageHeight: 28,
+  /** 画像と名前の行の間 */
+  imageGap: 4,
 };
 
 /** 見せ方（中へ入る・閉じる） */
@@ -136,6 +140,12 @@ export type PlacedNode = Rect & {
   classes?: string[];
   /** Mermaid の記法で指定した、map の種類の形状に無い形状（`[/ /]`・`(((`　`)))`・`@{ shape: doc }` など） */
   shape?: FlowShape;
+  /** `@{ icon: … }` に記載したアイコンの名前 */
+  icon?: string;
+  /** `@{ img: … }` に記載した画像の URL */
+  img?: string;
+  /** 形状が `rhombus`（分岐）のノードか */
+  decision?: boolean;
 };
 
 /** map の種類の形状に無く、ノードの形状として描く Mermaid の形状 */
@@ -146,6 +156,7 @@ export const MERMAID_ONLY_SHAPES: readonly FlowShape[] = [
   "trapezoid-alt",
   "double-circle",
   "doc",
+  "cylinder",
 ];
 /** 配置したグループ。閉じたグループは collapsed が true の 1 つのノードの大きさ */
 export type PlacedGroup = Rect & {
@@ -426,10 +437,20 @@ const makeLeaf = (
     padLeft: override?.padLeft,
     measureText: context.measureText,
   });
+  // 画像を持つノードは、名前の上に画像の高さと間を加える
+  const pictured =
+    !collapsedGroup &&
+    override?.size === undefined &&
+    context.chart.nodes.some(
+      (node) => node.id === id && node.img !== undefined,
+    );
+  const leafH = pictured
+    ? size.h + MAP_LAYOUT.imageHeight + MAP_LAYOUT.imageGap
+    : size.h;
   // 閉じたグループは上と左右を空けず、タイトルの行の下に数の行が収まる高さにする
   const { above, aside, h } = collapsedGroup
     ? { above: 0, aside: 0, h: closedGroupHeight(size.h) }
-    : { above: override?.above ?? 0, aside: override?.aside ?? 0, h: size.h };
+    : { above: override?.above ?? 0, aside: override?.aside ?? 0, h: leafH };
   return {
     kind: "leaf",
     id,
@@ -1789,14 +1810,18 @@ export const layoutMap = (
         count: countIn(node.id),
       });
     else {
-      const shape = nodeById.get(node.id)?.shape;
+      const source = nodeById.get(node.id);
+      const shape = source?.shape;
       nodes.push({
         ...node,
         label: title,
-        classes: nodeById.get(node.id)?.classes ?? [],
+        classes: source?.classes ?? [],
         ...(shape !== undefined && MERMAID_ONLY_SHAPES.includes(shape)
           ? { shape }
           : {}),
+        ...(source?.icon === undefined ? {} : { icon: source.icon }),
+        ...(source?.img === undefined ? {} : { img: source.img }),
+        ...(shape === "rhombus" ? { decision: true } : {}),
       });
     }
   }

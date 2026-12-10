@@ -4,10 +4,6 @@ export const VIEW_STATE_KEY_PREFIX = "mdmark-bundle-view:";
 /** `history.state` の中で、履歴の項目の ID を持つフィールドの名前 */
 export const HISTORY_ENTRY_FIELD = "mdmarkEntry";
 
-/** 戻す本文の開閉の要素のセレクタ。表のメニュー・ドロワー・絞り込み、右側の目次、差分のパネル、コメントの吹き出しの開閉は含めない */
-export const RESTORABLE_FOLDS =
-  "details, .mdmark-section-toggle, .mdmark-row-toggle, .mdmark-code-fold, .mdmark-tree-toggle, .mdmark-tree-example-toggle";
-
 /** スクロールしている間、表示の状態を保存する最短の間隔（ミリ秒） */
 export const SCROLL_SAVE_INTERVAL_MS = 100;
 
@@ -19,18 +15,7 @@ export type ViewState = {
   x: number;
   /** `scrollY` */
   y: number;
-  /** `RESTORABLE_FOLDS` に当たる要素の、文書の中の出現順の開閉 */
-  folds: boolean[];
-  /** `data-group` を持たない `.mdmark-tabs` の、文書の中の出現順の選んだタブの番号 */
-  tabs: number[];
 };
-
-/** `data-group` を持たないタブ群 */
-const PLAIN_TABS = ".mdmark-tabs:not([data-group])";
-
-/** タブ群の直下のタブのボタン（並びが横にスクロールするタブ群は、並びを `mdmark-tablist-wrap` で包む） */
-const TAB_BUTTONS =
-  ":scope > .mdmark-tablist > .mdmark-tab, :scope > .mdmark-tablist-wrap > .mdmark-tablist > .mdmark-tab";
 
 /** 合わせ直しを止める、読む人のスクロールの操作 */
 const USER_SCROLL_EVENTS = [
@@ -63,79 +48,23 @@ export const ensureEntryId = (win: Window): string => {
   return id;
 };
 
-/** 要素が開いているか（`details` は `open`、ボタンは `aria-expanded`） */
-const isOpen = (element: Element): boolean =>
-  element instanceof HTMLDetailsElement
-    ? element.open
-    : element.getAttribute("aria-expanded") === "true";
-
-/** 描いた文書の要素から、位置・開閉・`group=` の無いタブの選択を取り出す */
+/** 描いた文書の要素から、位置を取り出す */
 export const captureViewState = (target: {
   view: HTMLElement;
   path: string;
 }): ViewState => {
   const { view, path } = target;
   const win = view.ownerDocument.defaultView ?? window;
-  const folds = [...view.querySelectorAll(RESTORABLE_FOLDS)].map(isOpen);
-  const tabs = [...view.querySelectorAll<HTMLElement>(PLAIN_TABS)].map(
-    (group) =>
-      [...group.querySelectorAll(TAB_BUTTONS)].findIndex(
-        (button) => button.getAttribute("aria-selected") === "true",
-      ),
-  );
-  return { path, x: win.scrollX, y: win.scrollY, folds, tabs };
+  return { path, x: win.scrollX, y: win.scrollY };
 };
 
-/** 開閉を、今の状態と違う要素だけ戻す（`details` は `open`、ボタンは `click()`） */
-const applyFolds = (view: HTMLElement, folds: boolean[]): void => {
-  const elements = [...view.querySelectorAll(RESTORABLE_FOLDS)];
-  elements.forEach((element, index) => {
-    const open = folds[index];
-    if (open === undefined || isOpen(element) === open) {
-      return;
-    }
-    if (element instanceof HTMLDetailsElement) {
-      element.open = open;
-    } else if (element instanceof HTMLElement) {
-      element.click();
-    }
-  });
-};
-
-/** `group=` の無いタブ群の選んだタブを、番号のタブのボタンの `click()` で選び直す */
-const applyTabs = (view: HTMLElement, tabs: number[]): void => {
-  const groups = [...view.querySelectorAll<HTMLElement>(PLAIN_TABS)];
-  groups.forEach((group, index) => {
-    const selected = tabs[index];
-    if (selected === undefined || selected < 0) {
-      return;
-    }
-    const button = group.querySelectorAll<HTMLElement>(TAB_BUTTONS)[selected];
-    if (button && button.getAttribute("aria-selected") !== "true") {
-      button.click();
-    }
-  });
-};
-
-/** 開閉を戻し、タブを選び直してから位置へスクロールする。描いた後に高さが変わったら、読む人がスクロールの操作をするまで位置へ合わせ直す。合わせ直しを止める関数を返却する */
+/** 位置へスクロールする。描いた後に高さが変わったら、読む人がスクロールの操作をするまで位置へ合わせ直す。合わせ直しを止める関数を返却する */
 export const applyViewState = (target: {
   view: HTMLElement;
   state: ViewState;
-  keepFocus: boolean;
 }): (() => void) => {
-  const { view, state, keepFocus } = target;
-  const doc = view.ownerDocument;
-  const win = doc.defaultView ?? window;
-  const focused = doc.activeElement;
-  applyFolds(view, state.folds);
-  applyTabs(view, state.tabs);
-  if (
-    keepFocus &&
-    focused instanceof HTMLElement &&
-    focused !== doc.activeElement
-  ) {
-    focused.focus({ preventScroll: true });
-  }
+  const { view, state } = target;
+  const win = view.ownerDocument.defaultView ?? window;
   const scroll = (): void => win.scrollTo(state.x, state.y);
   scroll();
   const observer = new ResizeObserver(scroll);
@@ -171,11 +100,7 @@ const isViewState = (value: unknown): value is ViewState => {
   return (
     typeof record.path === "string" &&
     typeof record.x === "number" &&
-    typeof record.y === "number" &&
-    Array.isArray(record.folds) &&
-    record.folds.every((open) => typeof open === "boolean") &&
-    Array.isArray(record.tabs) &&
-    record.tabs.every((index) => Number.isInteger(index))
+    typeof record.y === "number"
   );
 };
 

@@ -23,6 +23,8 @@ export type Mdmark = {
       includes?: Record<string, string>;
       /** 設定の `aliases` から作ったエイリアス（前のバージョンは読み込まない） */
       aliases?: unknown[];
+      /** 読者が変えた部品の状態を保つ文書のキー（前のバージョンは読み込まない） */
+      documentKey?: string;
     },
   ) => MountHandle;
   diffModes?: unknown;

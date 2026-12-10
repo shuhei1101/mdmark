@@ -1,12 +1,4 @@
-import {
-  readStoredSize,
-  storedSizeKey,
-  writeStoredSize,
-} from "../shared/stored-size.logic.ts";
 import { clampDiagramHeight, RESIZE } from "./geometry.ts";
-
-/** リサイズハンドルで変えた高さを sessionStorage に記載するキーの頭 */
-export const DIAGRAM_HEIGHT_KEY_PREFIX = "mdmark-diagram-height:";
 
 // ドラッグの間にリサイズハンドルに付ける class
 const RESIZING_CLASS = "is-resizing";
@@ -17,18 +9,11 @@ const KEY_STEPS: Record<string, number> = {
   ArrowDown: RESIZE.step,
 };
 
-/** 同じページの同じ順の同じ題名の図だけが同じ高さを読み込む、sessionStorage のキー */
+/** 文書の中の同じ順の同じ題名の図だけが同じ高さを読み込む、文書の状態の記録の鍵 */
 export const diagramHeightKey = (options: {
-  pathname: string;
   index: number;
   title: string;
-}): string =>
-  storedSizeKey({
-    prefix: DIAGRAM_HEIGHT_KEY_PREFIX,
-    pathname: options.pathname,
-    index: options.index,
-    name: options.title,
-  });
+}): string => `${options.index}:${options.title}`;
 
 /** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを保つ。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する */
 export const attachDiagramResize = (options: {
@@ -36,16 +21,16 @@ export const attachDiagramResize = (options: {
   viewport: HTMLElement;
   /** リサイズハンドル */
   handle: HTMLElement;
-  /** 高さを保つキー（`diagramHeightKey`） */
+  /** 高さを保つ鍵（`diagramHeightKey`） */
   key: string;
-  /** 高さを保つ先（sessionStorage。使用できないときは `null`） */
-  storage: Storage | null;
+  /** 文書の図の高さの記録 */
+  heights: Map<string, number>;
   /** 今の倍率の図の全体が収まる高さを返却する */
   fit: () => number;
   /** 高さを変えたときに、変えた高さで呼ぶ */
   onResize: (height: number) => void;
 }): { restored: number | null; detach: () => void } => {
-  const { viewport, handle, key, storage, fit: fitHeight, onResize } = options;
+  const { viewport, handle, key, heights, fit: fitHeight, onResize } = options;
   const controller = new AbortController();
   const { signal } = controller;
 
@@ -65,7 +50,7 @@ export const attachDiagramResize = (options: {
     const next = clampDiagramHeight(height);
     viewport.style.height = `${next}px`;
     updateValues(next);
-    writeStoredSize(storage, key, next);
+    heights.set(key, Math.round(next));
     onResize(next);
   };
 
@@ -139,8 +124,8 @@ export const attachDiagramResize = (options: {
   );
 
   // 保った高さは、操作で変えるときと同じく範囲に収めて適用する
-  const kept = readStoredSize(storage, key);
-  const restored = kept === null ? null : clampDiagramHeight(kept);
+  const kept = heights.get(key);
+  const restored = kept === undefined ? null : clampDiagramHeight(kept);
   if (restored === null) {
     updateValues(viewport.getBoundingClientRect().height);
   } else {

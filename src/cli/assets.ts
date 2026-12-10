@@ -38,6 +38,9 @@ const POSTER_PATTERN = /^\{(?:[^{}]*\s)?poster=([^\s}]+)[^{}]*\}/;
 /** HTML の文字列の `img` の `src` */
 const IMG_SRC_PATTERN = /<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
+/** mermaid のノードの属性の `img: "{パス}"` */
+const MERMAID_IMG_PATTERN = /@\{[^}]*\bimg:\s*"([^"]+)"[^}]*\}/g;
+
 /** 点検の本文に出す種類の名前 */
 const KIND_LABELS: Readonly<Record<AssetRef["kind"], string>> = {
   image: "画像",
@@ -164,7 +167,25 @@ function tokenSources(
       })),
     );
   }
+  if (
+    token.type === "fence" &&
+    token.info.trim().split(/\s/)[0] === "mermaid"
+  ) {
+    sources.push(
+      ...mermaidImgSources(token.content).map((src) => ({
+        src,
+        kind: "image" as const,
+      })),
+    );
+  }
   return sources;
+}
+
+/** mermaid のノードの `@{ … img: "{パス}" … }` の画像のパス */
+function mermaidImgSources(mermaid: string): string[] {
+  return [...mermaid.matchAll(MERMAID_IMG_PATTERN)].map(
+    (match) => match[1] ?? "",
+  );
 }
 
 /** markdown-it のトークンから相対パスの参照を、記載した場所つきで記載した順に返却する */

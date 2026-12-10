@@ -496,6 +496,9 @@ function nodeInfo(options: {
   return `<button class="mdmark-diagram-info" type="button"${ownerIdAttribute(annotations, node.id)} aria-label="${escapeHtml(label)}" aria-describedby="${id}" data-tip-owner="${escapeHtml(owner)}">${iconSvg("info")}</button>`;
 }
 
+/** ノードの画像として描く URL（`data:`・`http:`・`https:` と、スキームを持たない相対パス） */
+const NODE_IMAGE_URL = /^(?:data:|https?:|(?![a-z][a-z0-9+.-]*:))/i;
+
 /** ノード 1 つ（種類の行・名前・補足と、`hint` を持つノードの右上のマーカー）の HTML。`hints` がオフならマーカーを配置しない */
 function renderNode(options: {
   node: MdmarkDiagramNode;
@@ -520,12 +523,17 @@ function renderNode(options: {
       ? ""
       : `<a class="mdmark-diagram-node-link" href="${escapeHtml(node.href)}" aria-label="${escapeHtml(node.name)}"></a>`;
   const classes = `mdmark-diagram-node${info === "" ? "" : " has-tip"}${node.href === undefined ? "" : " has-link"}`;
+  const image =
+    node.img !== undefined && NODE_IMAGE_URL.test(node.img.trim())
+      ? `<img class="mdmark-diagram-node-img" src="${escapeHtml(node.img.trim())}" alt="" loading="lazy">`
+      : "";
   return renderStyledNode({
     node,
     style: node.style,
     box,
     classes,
     name,
+    image,
     sub,
     link,
     info,
@@ -574,18 +582,20 @@ function renderStyledNode(options: {
   box: { x: number; y: number; w: number; h: number };
   classes: string;
   name: string;
+  /** 名前の前に配置するノードの画像（無ければ空） */
+  image: string;
   sub: string;
   link: string;
   info: string;
 }): string {
-  const { node, style, box, classes, name, sub, link, info } = options;
+  const { node, style, box, classes, name, image, sub, link, info } = options;
   const icon = kindIcon(style.icon);
   const label =
     style.label === undefined ? "" : `<span>${escapeHtml(style.label)}</span>`;
   const empty = icon === "" && label === "" ? " is-empty" : "";
   const color = kindColor(style.color);
   const painted = mermaidColors(style);
-  return `<div class="${classes} map-kinded" data-kind="map" data-shape="${style.shape ?? "rounded"}"${color.data} data-node="${escapeHtml(node.id)}"${boxStyle({ ...box, inset: color.tint + painted })}><span class="mdmark-diagram-node-kind${empty}">${icon}${label}</span><span class="mdmark-diagram-node-name">${name}</span>${sub}${link}${info}</div>`;
+  return `<div class="${classes} map-kinded" data-kind="map" data-shape="${style.shape ?? "rounded"}"${color.data} data-node="${escapeHtml(node.id)}"${boxStyle({ ...box, inset: color.tint + painted })}><span class="mdmark-diagram-node-kind${empty}">${icon}${label}</span>${image}<span class="mdmark-diagram-node-name">${name}</span>${sub}${link}${info}</div>`;
 }
 
 /** 説明を持つグループのタイトルの右のマーカー（説明が無ければ空） */
