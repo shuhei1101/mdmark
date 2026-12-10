@@ -16,4 +16,6 @@ export declare const renderMediaModal: (options: {
     muted?: boolean;
     /** 繰り返し再生する */
     loop?: boolean;
+    /** 開いたら再生を始める（既定 `true`） */
+    autoplay?: boolean;
 }) => string;

@@ -27,6 +27,8 @@ export declare function attachInteractions(options: {
     longColumnMin?: number;
     /** 列の表示を切り替えたときに通知する */
     onColumnsChange?: (event: MdmarkColumnsChange) => void;
+    /** 再生のダイアログを開くたびに呼び、再生を始めるかを返却する（省くと開いたら再生を始める） */
+    mediaAutoplay?: () => boolean;
     /** セクションの開閉の記録（省くと記録しない） */
     sectionStates?: SectionStates;
     /** 部品の開閉の記録（省くと記録しない） */

@@ -43,6 +43,8 @@ export type MountOptions = {
     baseMarkdown?: string | null;
     /** `+columns` の表で列の表示を切り替えるたびに呼ぶ */
     onColumnsChange?: (event: MdmarkColumnsChange) => void;
+    /** 再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数。`false` を返すか例外を投げると、再生を始めずに開く。省くと開いたら再生を始める */
+    mediaAutoplay?: () => boolean;
     /** 取り込む文書の表。キーは描く文書のフォルダからのパス。省くと include のマーカーを取り込み先が無い警告にする */
     includes?: Record<string, string>;
     /** まとめていない名前のアイコンの形状の表。表に無い名前は jsDelivr から読み込む */
@@ -75,7 +77,7 @@ export type MountHandle = {
 type RenderedDocument = ReturnType<typeof renderDocument>;
 /** 比較元が文字列か `null` か `undefined` かを確認し、違えば `baseMarkdown` を含む `TypeError` を投げる */
 export declare function checkBaseMarkdown(value: unknown): asserts value is string | null | undefined;
-/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange` が合わないときは、何も描かずに `TypeError` を投げる */
+/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
 export declare function mount(el: HTMLElement, opts: MountOptions): MountHandle;
 /** `renderForMount` の第 2 引数（開いたときに `mount` に指定するのと同じ値） */
 export type RenderForMountOptions = {
