@@ -66,6 +66,9 @@ scope_out:
   - item: mindstella の mdmark_ref の更新
     reason: mindstella のリポジトリの作業で、依頼元の shuhei1101/mindstella#811 が行う
     plan: none
+  - item: 単体テスト tests/unit/src/comments/mdmark-comments.element.browser.test.ts の test_attach_now_when_selection_actions_invalid が develop で毎回 fail する
+    reason: コメントの選んだ箇所のボタンの既存の不具合で、この作業 PR は src/ も comments のテストも変えていない。今回の要望に含まれない
+    plan: '#922'
 use_cases:
   - kind: single
     scenario: docs/scenario/SC-801-1.yaml
