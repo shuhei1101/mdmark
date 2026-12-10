@@ -1,0 +1,221 @@
+# 単体テスト作成の Red（実装の前）
+
+## Node
+$ npx vitest run --project unit tests/unit/src/map/flowchart.test.ts tests/unit/src/map/architecture.test.ts tests/unit/src/map/check.test.ts tests/unit/src/map/icon-names.test.ts tests/unit/src/map/state.test.ts tests/unit/src/cli/assets.test.ts tests/unit/src/cli/icons.test.ts tests/unit/src/shared/document-state.logic.test.ts tests/unit/src/diagram/diagram.part.test.ts
+   × test_read_map_state_when_url_state_off 7ms
+   × test_read_map_state_when_saved_over_focus 6ms
+   × test_read_map_state_when_layout_collapsed 1ms
+   × test_write_map_state 0ms
+   × test_write_map_state_when_modal 0ms
+   × test_parse_flowchart_when_mermaid_shapes 9ms
+   × test_parse_flowchart_when_icon_img_shapes 5ms
+   × test_collect_icon_nodes_when_map 9ms
+   × test_parse_architecture_when_mermaid_syntax 9ms
+   × test_parse_architecture_when_unknown_icon 2ms
+   × test_render_flow_when_img 10ms
+   × test_read_document_state 21ms
+   × test_read_document_state_when_map_and_sizes 1ms
+   × test_document_state_of 4ms
+   × test_lucide_icon_of 11ms
+   × test_lucide_icon_of_when_unknown 8ms
+   × test_collect_map_problems_when_unknown_icon 5ms
+   × test_collect_asset_refs_when_mermaid_img 4ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit| tests/unit/src/cli/assets.test.ts > test_collect_asset_refs_when_mermaid_img
+AssertionError: expected [] to deeply equal [ { src: 'logo.png', …(2) } ]
+ FAIL  |unit| tests/unit/src/cli/icons.test.ts > test_collect_icon_nodes_when_map
+AssertionError: expected [] to deeply equal [ 'archive', 'box', 'cog', 'zap' ]
+ FAIL  |unit| tests/unit/src/diagram/diagram.part.test.ts > test_render_flow_when_img
+AssertionError: expected '<div class="mdmark-diagram-node map-k…' to match /<img class="mdmark-diagram-node-img"[…/
+ FAIL  |unit| tests/unit/src/map/architecture.test.ts > test_parse_architecture_when_mermaid_syntax
+AssertionError: expected { id: 'db', icon: undefined, …(3) } to match object { parent: 'api', …(1) }
+ FAIL  |unit| tests/unit/src/map/architecture.test.ts > test_parse_architecture_when_unknown_icon
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  |unit| tests/unit/src/map/check.test.ts > test_collect_map_problems_when_unknown_icon
+AssertionError: expected [] to have a length of 1 but got +0
+ FAIL  |unit| tests/unit/src/map/flowchart.test.ts > test_parse_flowchart_when_mermaid_shapes
+AssertionError: expected undefined to be 'fa:user' // Object.is equality
+ FAIL  |unit| tests/unit/src/map/flowchart.test.ts > test_parse_flowchart_when_icon_img_shapes
+AssertionError: expected { id: 'A', label: '顧客', …(3) } to match object { icon: 'fa:database', shape: 'rect' }
+ FAIL  |unit| tests/unit/src/map/icon-names.test.ts > test_lucide_icon_of
+Error: Cannot find module '/src/map/icon-names.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-lib-map-icons-decision-side-toc-document-state/tests/unit/src/map/icon-names.test.ts
+ FAIL  |unit| tests/unit/src/map/icon-names.test.ts > test_lucide_icon_of_when_unknown
+Error: Cannot find module '/src/map/icon-names.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-lib-map-icons-decision-side-toc-document-state/tests/unit/src/map/icon-names.test.ts
+ FAIL  |unit| tests/unit/src/map/state.test.ts > test_read_map_state_when_url_state_off
+AssertionError: expected undefined to be 'place' // Object.is equality
+ FAIL  |unit| tests/unit/src/map/state.test.ts > test_read_map_state_when_saved_over_focus
+AssertionError: expected 'read' to be 'place' // Object.is equality
+ FAIL  |unit| tests/unit/src/map/state.test.ts > test_read_map_state_when_layout_collapsed
+AssertionError: expected [ 'store' ] to deeply equal []
+ FAIL  |unit| tests/unit/src/map/state.test.ts > test_write_map_state
+AssertionError: expected undefined to be 'read' // Object.is equality
+ FAIL  |unit| tests/unit/src/map/state.test.ts > test_write_map_state_when_modal
+AssertionError: expected undefined to deeply equal [ 'store' ]
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_read_document_state
+AssertionError: expected { sections: { '概要': { …(2) } }, …(3) } to deeply equal { sections: { '概要': { …(2) } }, …(6) }
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_read_document_state_when_map_and_sizes
+AssertionError: expected undefined to deeply equal { '1': { collapsed: [ 'store' ] } }
+ FAIL  |unit| tests/unit/src/shared/document-state.logic.test.ts > test_document_state_of
+TypeError: Cannot read properties of undefined (reading 'set')
+ Test Files  9 failed (9)
+      Tests  18 failed | 92 passed (110)
+
+## ブラウザ
+$ npx vitest run --project unit-browser （変えた 12 ファイル）
+   × test_render_when_switched_back 372ms
+   × test_attach_media_resize 338ms
+   × test_attach_media_resize_when_click_without_drag 213ms
+   × test_attach_media_resize_when_reset 119ms
+   × test_attach_media_resize_when_restored 94ms
+   × test_attach_media_resize_when_restored_before_layout 1067ms
+   × test_media_width_key 66ms
+   × test_attach_diagrams_when_page_scrolled 1168ms
+   × test_attach_diagrams_when_fill_outside_element 123ms
+   × test_attach_side_toc_when_pinned_keeps_end 1223ms
+   × test_attach_map_sequence_when_reorder 489ms
+   × test_attach_map_sequence_when_select_by_key 237ms
+   × test_attach_map_sequence_when_enter_block 160ms
+   × test_attach_map_sequence_when_packets 74ms
+   × test_attach_map_sequence_when_reorder_cancelled 82ms
+   × test_attach_map_sequence_when_participant_hovered 73ms
+   × test_attach_map_sequence_when_hovered_after_unselect 78ms
+   × test_attach_map_sequence_when_click_without_drag 1221ms
+   × test_attach_map_mindmap_when_toggled 99ms
+   × test_attach_map_mindmap_when_entered 71ms
+   × test_attach_map_mindmap_when_selected 129ms
+   × test_attach_map_mindmap_when_layout 67ms
+   × test_attach_map_mindmap_when_same_label_collapsed 66ms
+   × test_attach_map_mindmap_when_walked 108ms
+   × test_attach_map_mindmap_when_initial_scroll 222ms
+   × test_attach_map_mindmap_when_collapse_all 309ms
+   × test_attach_table_tree_when_example_states 561ms
+   × test_attach_diagram_resize 535ms
+   × test_attach_diagram_resize_when_fit 275ms
+   × test_attach_diagram_resize_when_restored 85ms
+   × test_diagram_height_key 114ms
+   × test_mount_when_document_key_restores_map_and_sizes 1396ms
+   × test_mount_when_update_keeps_map_without_document_key 216ms
+   × test_capture_view_state 526ms
+   × test_apply_view_state 487ms
+   × test_apply_view_state_when_user_scrolls 161ms
+   × test_write_view_state 125ms
+   × test_attach_map_axis_grid_when_section_toggled 469ms
+   × test_attach_map_axis_grid_when_selected 168ms
+   × test_attach_map_axis_grid_when_layout 155ms
+   × test_attach_map_flow_when_toggle 359ms
+   × test_attach_map_flow_when_select_wire 102ms
+   × test_attach_map_flow_when_escape 63ms
+   × test_attach_map_flow_when_walk_leaves_group 75ms
+   × test_attach_map_flow_when_centered_content_overflows 106ms
+   × test_attach_map_flow_when_walk_into_closed_group 162ms
+   × test_attach_map_flow_when_changes 201ms
+   × test_attach_map_flow_when_mermaid_styles 88ms
+   × test_attach_map_flow_when_packet_color_overridden 139ms
+   × test_attach_map_flow_when_wire_moved_beyond_edge 75ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 50 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts > test_mount_when_document_key_restores_map_and_sizes
+AssertionError: expected '337.5px' to be '370px' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/mount.browser.test.ts > test_mount_when_update_keeps_map_without_document_key
+AssertionError: expected 1 to be +0 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/diagram/diagram-resize.interact.browser.test.ts > test_attach_diagram_resize
+AssertionError: expected undefined to be 468 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/diagram/diagram-resize.interact.browser.test.ts > test_attach_diagram_resize_when_fit
+AssertionError: expected undefined to be 760 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/diagram/diagram-resize.interact.browser.test.ts > test_attach_diagram_resize_when_restored
+AssertionError: expected null to be 420 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/diagram/diagram-resize.interact.browser.test.ts > test_diagram_height_key
+AssertionError: expected 'mdmark-diagram-height:undefined#1:問い合…' to be '1:問い合わせの流れ' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/diagram/diagram.interact.browser.test.ts > test_attach_diagrams_when_page_scrolled
+AssertionError: expected 'translateY(228.866px)' to be 'translateY(148px)' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/diagram/diagram.interact.browser.test.ts > test_attach_diagrams_when_fill_outside_element
+AssertionError: expected 776 to be 576 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts > test_attach_media_resize
+AssertionError: expected undefined to be 649 // Object.is equality
+    150|   // 検証: 600 + 32 × 1100 ÷ 720 を丸めた値
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts > test_attach_media_resize_when_click_without_drag
+ReferenceError: memoryStorage is not defined
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts > test_attach_media_resize_when_reset
+AssertionError: expected '50%' to be '300px' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts > test_attach_media_resize_when_restored
+AssertionError: expected null to be 420 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts > test_attach_media_resize_when_restored_before_layout
+AssertionError: expected '' to be '420px' // Object.is equality
+Caused by: Error: Matcher did not succeed in time.
+ FAIL  |unit-browser (chromium)| tests/unit/src/media/media-resize.interact.browser.test.ts > test_media_width_key
+AssertionError: expected 'mdmark-media-width:undefined#1:clip.m…' to be '1:clip.mp4' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_section_toggled
+AssertionError: expected undefined to deeply equal [ '開発' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_selected
+AssertionError: expected undefined to deeply equal [ 'item:des' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/axis-grid-view.browser.test.ts > test_attach_map_axis_grid_when_layout
+AssertionError: expected 'true' to be 'false' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_toggle
+AssertionError: expected undefined to deeply equal [ 'store' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_select_wire
+AssertionError: expected undefined to deeply equal [ 'mount', 'marker' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_escape
+AssertionError: expected undefined to be 'lib' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_walk_leaves_group
+AssertionError: expected <span …(1)></span> to be null
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_centered_content_overflows
+AssertionError: expected undefined to be defined
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_walk_into_closed_group
+AssertionError: expected true to be false // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_changes
+AssertionError: expected undefined to be true // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_mermaid_styles
+AssertionError: expected false to be true // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_packet_color_overridden
+AssertionError: expected null not to be null
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/flow-view.browser.test.ts > test_attach_map_flow_when_wire_moved_beyond_edge
+AssertionError: expected undefined to be 1 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_toggled
+AssertionError: expected undefined to deeply equal [ '体制' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_entered
+AssertionError: expected undefined to be '体制' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_selected
+AssertionError: expected undefined to deeply equal [ '体制' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_layout
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_same_label_collapsed
+AssertionError: expected undefined to deeply equal [ 'n5' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_walked
+AssertionError: expected [ <div …(6)>…(2)</div>, …(2) ] to have a length of 4 but got 3
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_initial_scroll
+TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_collapse_all
+AssertionError: expected <div …(6)>…(2)</div>
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_reorder
+AssertionError: expected undefined to deeply equal [ 'mount', 'user' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_select_by_key
+AssertionError: expected undefined to deeply equal [ 'mount' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_enter_block
+AssertionError: expected undefined to be '1' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_packets
+AssertionError: expected 0 to be greater than 0
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_reorder_cancelled
+AssertionError: expected undefined to be '' // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_participant_hovered
+AssertionError: expected 3 to be 5 // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_hovered_after_unselect
+AssertionError: expected [ 'DIV|layout|||', …(9) ] to deeply equal []
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/sequence-view.browser.test.ts > test_attach_map_sequence_when_click_without_drag
+AssertionError: expected undefined to deeply equal [ 'mount' ]
+ FAIL  |unit-browser (chromium)| tests/unit/src/section/side-toc.interact.browser.test.ts > test_attach_side_toc_when_pinned_keeps_end
+AssertionError: expected 40 to be less than or equal to 1
+ FAIL  |unit-browser (chromium)| tests/unit/src/table/table-tree.interact.browser.test.ts > test_attach_table_tree_when_example_states
+AssertionError: expected false to be true // Object.is equality
+ FAIL  |unit-browser (chromium)| tests/unit/src/viewer/view-state.browser.test.ts > test_capture_view_state
+AssertionError: expected { path: 'a.md', x: +0, y: 1200, …(2) } to deeply equal { path: 'a.md', x: +0, y: 1200 }
+ FAIL  |unit-browser (chromium)| tests/unit/src/viewer/view-state.browser.test.ts > test_apply_view_state
+TypeError: Cannot read properties of undefined (reading '0')
+ FAIL  |unit-browser (chromium)| tests/unit/src/viewer/view-state.browser.test.ts > test_apply_view_state_when_user_scrolls
+TypeError: Cannot read properties of undefined (reading '0')
+ FAIL  |unit-browser (chromium)| tests/unit/src/viewer/view-state.browser.test.ts > test_write_view_state
+AssertionError: expected undefined to deeply equal { path: 'a.md', x: +0, y: 3000 }
+ FAIL  |unit-browser (chromium)| tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts > test_render_when_switched_back
+AssertionError: expected "vi.fn()" to be called 3 times, but got 1 times
+ Test Files  12 failed (12)
+      Tests  50 failed | 174 passed (224)
+
+fail は全て、実装が無いこと（記録を受ける引数・新しい関数・保存先の移し替えが無い）によるもの。test_attach_media_resize_when_click_without_drag の memoryStorage の参照漏れは、ブラウザの実行の後に 3c417ba で修正した
