@@ -29,9 +29,10 @@ use_cases:
       - docs/scenario/SC-472-39.yaml
   - kind: single
     scenario: docs/scenario/SC-472-78.yaml
-    impact: following
-    detail: マインドマップの補足に使用できなくなった中へ入る手順や配置の指定の誤りを、点検で通知する
+    impact: changed
+    detail: 見出しに付けた名前を指す取り込みをずれにしない。マインドマップの補足に使用できなくなった中へ入る手順や配置の指定の誤りを、点検で通知する
     depends_on:
+      - docs/scenario/SC-472-12.yaml
       - docs/scenario/SC-472-39.yaml
   - kind: single
     scenario: docs/scenario/SC-472-11.yaml
@@ -44,6 +45,12 @@ use_cases:
     impact: run_only
     detail: 選んだ箇所のボタンに誤った指定を混ぜたときも、正しい指定のボタンを並べる振る舞いを安定して確認できる
     depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-101.yaml
+    impact: changed
+    detail: 名前を付けた見出しを書き出すと、見出しの文字に名前の記載が残らず、目次のリンクが名前を指す
+    depends_on:
+      - docs/scenario/SC-472-68.yaml
 docs:
   - page: docs/guide/記法.mark.md
     new: false
