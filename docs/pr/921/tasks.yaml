@@ -50,7 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T18:17:13.312835+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
+    note: docs/interface/IF-472-35.ts.yaml（文書を描く）に opts.mediaAutoplay を追加する
+    updated_by: planner
+    updated_at: '2026-12-10T18:38:25.050201+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP サーバーへの変更が無いため対象外

@@ -1,8 +1,10 @@
 docs:
   - page: docs/interface/IF-472-35.ts.yaml
     new: false
-    change: mount の opts に再生のダイアログで再生を始めるかの指定を追加し、制約「動画と音声の再生のダイアログ」に指定したときの振る舞い（play() を呼ばない・autoplay を付けない・開く時点の値を参照する）を追加する
-    status: todo
+    change: mount の opts に opts.mediaAutoplay（再生のダイアログを開くたびに呼んで再生を始めるかを返却する関数）を追加し、制約「動画と音声の再生のダイアログ」「型の配布」、例外、フロー 3 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:38:33.978178+00:00'
   - page: docs/component/CMP-801-1.ts.yaml
     new: false
     change: 再生のダイアログの引数に autoplay を付けない指定を追加し、HTML の notes を合わせる
@@ -35,6 +37,12 @@ docs:
     new: false
     change: 再生のボタンの説明「ボタンを押すと全画面のダイアログで再生し」に、利用側が指定したときは再生を始めずに開くことを、記法のページと同じ記載方法で追加する
     status: todo
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 用語『再生の開始の指定』（media-autoplay。別名 mediaAutoplay・再生を始めない指定）を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:38:40.499752+00:00'
 scope_out:
   - item: 段落の再生バーを持つ動画・音声（属性 autoplay を記載したものを含む）を、利用側の指定で再生させない
     reason: 要望は再生のボタンで開く再生のダイアログに限る。本文の動画・音声の再生を止める扱いは mindstella 側の作りで、この Issue の完了の条件に含まれない
