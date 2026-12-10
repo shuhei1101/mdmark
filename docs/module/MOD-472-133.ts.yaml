@@ -257,6 +257,14 @@ data_models:
       - name: pair
         type: string | undefined
         description: ブロック図で 2 つ目に選んだブロックか入れ子のブロック。指定すると 2 つと間の線だけを残す（構成図のノードの 2 つの選択と同じ）
+constants:
+  - name: MAP_DECISION_SUFFIX
+    title: 分岐のノードの名前の末尾
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 定数
+    summary: 分岐のノードの押せる要素のスクリーンリーダー向けの名前の末尾（`（選択中）` はその後ろ。確認ログ『分岐のノードを読み上げで伝える文言』）。描いたときと、`flow-view.ts` が選択を写すときに使用する
+    value: '"、分岐"'
 functions:
   - name: renderMapFlow
     title: mapの構成図のHTML
