@@ -118,7 +118,6 @@ refs:
     item: constraints[map のマインドマップ]
     type: references
     when: インターフェース定義『文書を描く』の制約「map のマインドマップ」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 test_file: tests/integration/lib/map-mindmap.story.test.ts
 tags:
   - name: topic:map

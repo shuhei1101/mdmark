@@ -99,7 +99,6 @@ functions:
       - MOD-472-279#functions[splitHeadingName]
     refs:
       - IF-472-48#
-    status: planned
     unit_tests:
       - name: test_to_pure_markdown
         case: 正常

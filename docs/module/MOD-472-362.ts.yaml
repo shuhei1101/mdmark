@@ -78,7 +78,6 @@ functions:
     callees:
       - '#functions[tocList]'
       - MOD-472-279#functions[splitHeadingName]
-    status: planned
     unit_tests:
       - name: test_convert_pure_block_marks_removed
         case: 正常
@@ -132,7 +131,6 @@ functions:
       description: 箇条書きの行
     callees:
       - MOD-472-279#functions[slugify]
-    status: planned
     unit_tests:
       - name: test_toc_list
         case: 正常
