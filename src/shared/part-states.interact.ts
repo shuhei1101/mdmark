@@ -4,7 +4,7 @@ export type PartStates = Map<string, { open: boolean; marker: string }>;
 /** `partKey` の種類ごとに、同じセクションの中の何番目かを数える部品の要素のセレクタ */
 export const PART_SELECTORS = {
   "row-detail": "table:has(tr.mdmark-row-detail)",
-  details: 'details[class="mdmark-collapsible"]',
+  details: 'details[class="mdmark-collapsible"], details.mdmark-table-details',
   callout: "details.markdown-alert",
   frontmatter: "details.mdmark-frontmatter",
   tree: "div.mdmark-tree",

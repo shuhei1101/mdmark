@@ -11,11 +11,11 @@ constants:
     description: |-
       | 種類 | 該当する要素 |
       | --- | --- |
-      | `details` | class が `mdmark-collapsible` だけの `details`（details の範囲と、`collapse` で折りたたみに入れたタブ・ステップ） |
+      | `details` | class が `mdmark-collapsible` だけの `details`（details の範囲と、`collapse` で折りたたみに入れたタブ・ステップ）と、`collapse` で折りたたみに入れた表の `details.mdmark-table-details` |
       | `frontmatter` | class に `mdmark-frontmatter` を加えたフロントマターの折りたたみ。`details` には該当しない |
       | `tabs` | `data-group` を持たないタブ（選んだタブ名を文書のキーで保つ） |
       | `table` | 表を囲む要素（並べ替えと絞り込みを文書のキーで保つ） |
-    value: '`{ "row-detail": "table:has(tr.mdmark-row-detail)", details: "details[class=\"mdmark-collapsible\"]", callout: "details.markdown-alert", frontmatter: "details.mdmark-frontmatter", tree: "div.mdmark-tree", code: "pre:has([data-fold-lines])", "code-wrap": ".mdmark-code", "table-tree": "div.mdmark-table[data-tree]", tabs: ".mdmark-tabs:not([data-group])", table: "div.mdmark-table" }`'
+    value: '`{ "row-detail": "table:has(tr.mdmark-row-detail)", details: "details[class=\"mdmark-collapsible\"], details.mdmark-table-details", callout: "details.markdown-alert", frontmatter: "details.mdmark-frontmatter", tree: "div.mdmark-tree", code: "pre:has([data-fold-lines])", "code-wrap": ".mdmark-code", "table-tree": "div.mdmark-table[data-tree]", tabs: ".mdmark-tabs:not([data-group])", table: "div.mdmark-table" }`'
     status: planned
 functions:
   - name: partKey
@@ -138,6 +138,12 @@ functions:
         condition: 閉じた `details.mdmark-collapsible` に空の `states` で付け、`summary` を 2 回押してから削除し、`open` を持つ同じ `details` を再描画して同じ `states` でもう一度付ける
         mock: なし
         expected: '`details` が `open` を持つ'
+      - name: test_attach_details_states_when_table_collapse
+        case: 正常
+        summary: '`collapse` で折りたたみに入れた表の開閉も記録する'
+        condition: 閉じた `details.mdmark-table-details` に空の `states` で付け、`summary` を押してから削除し、同じ HTML を再描画した要素に同じ `states` でもう一度付ける
+        mock: なし
+        expected: '2 回目に付けた後、`details.mdmark-table-details` が `open` を持ち、`states` の鍵が `details||0`'
       - name: test_attach_details_states_when_frontmatter
         case: 正常
         summary: フロントマターの折りたたみを別の種類として記録し、details の範囲の順番に数えない
