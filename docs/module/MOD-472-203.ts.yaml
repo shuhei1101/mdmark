@@ -62,6 +62,9 @@ data_models:
       - name: documentKey
         type: string | undefined
         description: 読者が変えた部品の状態（開閉・タブ・表の並べ替えと絞り込み・map の図・図の高さ・動画の幅）を sessionStorage に保つ文書のキー。空でない文字列のときだけ、同じページの同じキーの `mount` で状態を戻す。省くか空の文字列・文字列でない値なら保たない
+      - name: mediaAutoplay
+        type: (() => boolean) | undefined
+        description: 再生のボタンで再生のダイアログを開くたびに呼ぶ、再生を始めるかを返却する関数。戻り値が `false` のときと例外を投げたときは、再生を始めずに開く。省くと開いたら再生を始める
   - name: MountHandle
     title: 描いた要素の操作
     container: src/mount.ts
@@ -149,7 +152,7 @@ functions:
     kind: 関数
     scope: public
     summary: 公開関数。要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、印刷の受け取りを付けて `MountHandle` を返却する
-    side_effects: '`el` の中身と class を書き換え、`window` に `beforeprint`・`afterprint` の受け取りを付ける。`mounted` に `el` を記録する。`onColumnsChange` を呼ぶ'
+    side_effects: '`el` の中身と class を書き換え、`window` に `beforeprint`・`afterprint` の受け取りを付ける。`mounted` に `el` を記録する。`onColumnsChange`・`mediaAutoplay` を呼ぶ'
     args:
       - name: el
         type: HTMLElement
@@ -169,7 +172,7 @@ functions:
       type: MountHandle
       description: 再描画と片付けの関数
     process: |-
-      1. `diffSource` か `commentStore` を指定して `docId` が無ければ `TypeError` を投げる。`commentStore` を `checkCommentStore(commentStore, "commentStore")` で確認する（コメントの読み込みと保存の関数を検める）。`baseMarkdown` を `checkBaseMarkdown` で確認し、`onColumnsChange` を指定して関数でなければ `onColumnsChange` を含む `TypeError` を投げる。比較元（`baseMarkdown` が文字列ならその値、それ以外は無し）を記録する。`mounted` に `el` があれば、その `destroy` を呼ぶ。差分の出し方を `normalizeDiffMode(opts.diffMode)` で決める
+      1. `diffSource` か `commentStore` を指定して `docId` が無ければ `TypeError` を投げる。`commentStore` を `checkCommentStore(commentStore, "commentStore")` で確認する（コメントの読み込みと保存の関数を検める）。`baseMarkdown` を `checkBaseMarkdown` で確認し、`onColumnsChange` を指定して関数でなければ `onColumnsChange` を含む `TypeError` を投げる。`mediaAutoplay` を指定して関数でなければ `mediaAutoplay` を含む `TypeError` を投げる。比較元（`baseMarkdown` が文字列ならその値、それ以外は無し）を記録する。`mounted` に `el` があれば、その `destroy` を呼ぶ。差分の出し方を `normalizeDiffMode(opts.diffMode)` で決める
       2. 設定に既定を適用する（設定に既定を適用する）
       3. 描く世代を 0、片付けたマーカーを `false`、操作を削除する関数・右側の目次を削除する関数・先頭へ戻るボタンを削除する関数を無しにし、右側の目次の状態（`SideTocState`）を `{ open: false, pinned: false }` で作り、セクションの開閉の記録（`SectionStates`）と部品の開閉の記録（`PartStates`）を空の `Map` で作る。`documentKey` が空でない文字列なら、`window.sessionStorage`（参照で例外になるときは `console.warn` に出して `null`）から `documentStateKey`（`location.pathname` と `documentKey`）の状態を `readDocumentState` で読み込み、`createDocumentStates` で作った 7 つの記録をこの 2 つの記録と組の無いタブの選択の記録・表の並べ替えと絞り込みの記録・図の状態の記録・図の高さの記録・動画の幅の記録にする。`createDocumentStates` がまとめて呼ぶ `onChange` で、片付けたマーカーが `false` なら `documentStateOf` の状態を `writeDocumentState`（`limit` は `DOCUMENT_STATE_LIMIT`）で記載する（`destroy` は片付けたマーカーを `true` にしてから記録を空にするため、空にした記録を記載しない）。`documentKey` が無いか空の文字列・文字列でないときは sessionStorage を読み込みも記載もせず、図の状態の記録・図の高さの記録・動画の幅の記録を空の `Map` で作る（`update` の間だけ保ち、`mount` をまたいで保たない）
       4. 文書を描く。描くたびに次の処理をする
@@ -179,7 +182,7 @@ functions:
          - 機能の `side-toc` がオンなら右側の目次を付け（右側の目次を付ける。この描画の設定の `sideToc.mode`・機能の `sections`・手順 3 の状態を指定する。前の描画と `sideToc.mode` が違うときは、指定する前に手順 3 の状態を `{ open: false, pinned: false }` に戻す）、削除する関数を記録する。以降の記法の操作・外部ライブラリ・色分け・部品・差分に描いた要素として指定するのは、戻りの `content`（本文の列。右側の目次を付けないときは `el`）
          - 比較元があって本文と違うときは、本文の HTML を `el` に配置する前に、本文と比較元の Markdown を、機能 `frontmatter` だけをオンにした同じ引数で描いた `template` の中身を、元の機能 `frontmatter` のオン・オフ（`frontmatter`）と一緒に `colorDiffBlocks` に経由し、本文の中身を `el` に配置する（下の `blocks` の色分けと同じ）
          - 機能の `comments` がオンで `commentStore` と `docId` を指定し、右側の目次が本文の列に包んでいない（戻りの `content` が `el`）ときは、`el` の子を `div.mdmark-content` に包み、以降の描いた要素をその本文の列にする。削除する関数は、包む前の子の並びへ戻す（余白の列を本文の列の右に配置するため。インターフェース定義『文書を描く』の制約「余白のマーカー」）
-         - 記法の操作を付け（記法の操作を付ける。ツールチップを出す場所は、既定を適用した設定の `tooltips.placement` と `tooltips.diagramPlacement` を、表のピン止めの動きは `table.pin` を、描いた直後に既定の列を留めるかは `table.pinDefault` を、長文の列の最小の幅は `table.longColumnMin` を指定する。`onColumnsChange` を指定したときはそれも指定する。手順 3 のセクションの開閉の記録と部品の開閉の記録（`documentKey` で記録を作ったときは、組の無いタブの選択の記録と表の並べ替えと絞り込みの記録も）・図の高さの記録（`diagramHeights`）・動画の幅の記録（`mediaWidths`）を指定し、`revealHash` はこの描画が `update` から始まっていないときだけ `true` にする。`followHash` は `el` が描いた結果の入れ子の `mount` の描く先（公開しない `WeakSet` の `previewTargets` にある要素）なら `false`、それ以外は `true` にする）、削除する関数を記録する
+         - 記法の操作を付け（記法の操作を付ける。ツールチップを出す場所は、既定を適用した設定の `tooltips.placement` と `tooltips.diagramPlacement` を、表のピン止めの動きは `table.pin` を、描いた直後に既定の列を留めるかは `table.pinDefault` を、長文の列の最小の幅は `table.longColumnMin` を指定する。`onColumnsChange`・`mediaAutoplay` を指定したときはそれも指定する。手順 3 のセクションの開閉の記録と部品の開閉の記録（`documentKey` で記録を作ったときは、組の無いタブの選択の記録と表の並べ替えと絞り込みの記録も）・図の高さの記録（`diagramHeights`）・動画の幅の記録（`mediaWidths`）を指定し、`revealHash` はこの描画が `update` から始まっていないときだけ `true` にする。`followHash` は `el` が描いた結果の入れ子の `mount` の描く先（公開しない `WeakSet` の `previewTargets` にある要素）なら `false`、それ以外は `true` にする）、削除する関数を記録する
          - マーカーの場所に外部ライブラリと拡張を描かせる（マーカーの場所に外部ライブラリを描かせる）。今の世代と片付けたマーカーを確認する `isCurrent` を指定し、戻りの Promise は待たない
          - 色分けの対象を色分けする（色分けの対象を色分けする）。既定を適用した設定の `syntax.url`・同じ `isCurrent`・`mount` ごとに 1 つ作るモジュールの記録（`Map`）を指定し、戻りの Promise は待たない
          - 機能の `mermaid` がオンなら、前の mermaid の図を削除する関数を呼んでから mermaid の図を付ける（mermaid の図を付ける。描いた要素・`el`・この描画の設定・`mount` の通し番号・同じ `isCurrent`・`mount` ごとに 1 つ作る mermaid のモジュールの記録（`Map`）・既定を適用した設定の `tooltips.diagramPlacement` を指定する）。戻りの `ready` は待たず、`detach` を記録する。マーカーの場所に外部ライブラリを描かせる処理の後に呼ぶ（読み込み中のブロックをマーカーの場所として取得させない）。
@@ -565,6 +568,18 @@ functions:
         condition: '`window.sessionStorage` を読み込むと `SecurityError` を投げる環境で `documentKey` を指定して描く'
         mock: '`window.sessionStorage` の getter と `console.warn` を差し替える'
         expected: 例外を投げずに描き、`console.warn` が呼ばれる
+      - name: test_mount_when_media_autoplay_not_function
+        case: 異常
+        summary: 再生の開始の指定が関数でないと投げる
+        condition: '`mediaAutoplay: false`'
+        mock: なし
+        expected: '`mediaAutoplay` を含む `TypeError` を投げ、`el` の中は変わらない'
+      - name: test_mount_when_media_autoplay
+        case: 正常
+        summary: 再生の開始の指定を記法の操作へ指定し、update の後も同じ関数を呼ぶ
+        condition: 表のセルの中に `![素材 1](m1.mp4)` を持つ文書を、`false` を返却する `mediaAutoplay` で描き、`update` で同じ本文を再描画してから再生のボタンを押す
+        mock: '`mediaAutoplay` は呼ばれた回数を記録する。`HTMLMediaElement.prototype.play` を呼ばれた回数を記録する関数に差し替える'
+        expected: 描いたときと `update` では `mediaAutoplay` が呼ばれず、押した後に 1 回呼ばれる。`dialog` の `video` が `autoplay` を持たず、`play` が 0 回
   - name: checkBaseMarkdown
     title: 比較元を検める
     container: src/mount.ts
@@ -646,3 +661,8 @@ tags:
   - name: topic:dom
   - name: topic:markdown
   - name: topic:文書
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MountOptions` の `mediaAutoplay`（再生のダイアログを開くたびに再生を始めるかを返却する関数） | `autoplay`・再生・自動で再生・関数の指定 | `MountOptions` の `onColumnsChange`（利用側の関数を受け取り `attachInteractions` へ指定する）と、設定の `features.media` | 別に新規作成する。`onColumnsChange` は利用側へ通知する関数で、`mediaAutoplay` は mdmark が利用側に問い合わせる関数のため役割が違う。受け取り方（関数でなければ `TypeError`・`attachInteractions` へ指定）はそろえる。`features.media` は文書ごとに描いた時点で決定するオン・オフで、開くたびに切り替わる値を持てない |
