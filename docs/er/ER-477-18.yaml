@@ -30,19 +30,19 @@ tables:
         type: object
         description: 共通のオブジェクトの折り畳み
         example: '{"open": false}'
-      - name: layout
+      - name: arrange
         title: マインドマップの配置
-        source: DATA-472-24#fields[layout]
+        source: DATA-472-24#fields[arrange]
         type: string
         description: マインドマップの配置
-        enum_values: "'tidy'（既定） / 'radial'"
-        default: tidy
+        enum_values: "`tidy` / `radial`"
+        default: '`"tidy"`'
         example: '"radial"'
 notes:
   見本: |-
     ```html
     <!-- map: {"title": "全体の構成", "focus": "app", "collapse": {"open": false}} -->
-    <!-- map: {"title": "企画の論点", "layout": "radial"} -->
+    <!-- map: {"title": "企画の論点", "arrange": "radial"} -->
     ```
 refs:
   - ER-477-1#

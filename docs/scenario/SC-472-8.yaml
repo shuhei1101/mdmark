@@ -1346,7 +1346,7 @@ scenarios:
         description: 正常シナリオと同じ
       - name: 配置を指定したマインドマップの Markdown
         description: 正常シナリオ（マインドマップ）の文書に、根を中央に配置する配置を選ぶ指定を追加したもの
-        notes: 'map のマーカーに `{"layout": "radial"}` を記載する'
+        notes: 'map のマーカーに `{"arrange": "radial"}` を記載する'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1373,8 +1373,8 @@ scenarios:
       - name: 図を描くページ
         description: 正常シナリオと同じ
       - name: 配置の指定に知らない値を持つマインドマップの Markdown
-        description: 正常シナリオ（マインドマップ）の文書に、配置の指定として知らない値を記載したもの
-        notes: 'map のマーカーに `{"layout": "tree"}` を記載する。記載の警告には選べる値 `tidy`・`radial` を記載する'
+        description: '正常シナリオ（マインドマップ）の文書に、配置の指定として知らない値を記載したものと、正常シナリオのフロー図の map のマーカーに `{"arrange": "radial"}` を記載したもの'
+        notes: 'map のマーカーに `{"arrange": "tree"}` を記載する。記載の警告には選べる値 `tidy`・`radial` を記載する'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -1395,6 +1395,7 @@ scenarios:
     expected:
       - 図の枠の上に、知らない値と選べる値を記載した記載の警告がある
       - マインドマップは既定の配置（根を左端に配置する配置）で描かれる
+      - フロー図の図の枠の上に、`arrange` はマインドマップだけに適用する旨と、マーカーから `arrange` を削除する修正の方法を記載した記載の警告があり、フロー図は指定の無いときと同じ配置で描かれる
     test: test_error_when_mindmap_layout_invalid
 tags:
   - name: topic:map
