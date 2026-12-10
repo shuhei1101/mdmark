@@ -12012,6 +12012,102 @@ flows:
     test: test_normal_when_table_code_wrapped
     refs:
       - SC-472-73#scenarios[正常シナリオ（セルの中の長い行内のコードを折り返す）]
+  - name: 正常系（再生を始めない指定で再生のダイアログを開く）
+    summary: '`opts.mediaAutoplay` の戻り値が `false` の間は再生を始めずにダイアログを開き、戻り値を `true` に切り替えた後は開いたダイアログで再生を始める'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 表のセルの中の動画の Markdown
+        description: 正常系（動画を再生のダイアログで再生する）と同じ
+      - name: 再生の開始の指定
+        description: ページの変数 `allow` を返却する関数を `opts.mediaAutoplay` に指定する。`allow` の初期値は `false`
+        notes: '`HTMLMediaElement.prototype.play` を、呼ばれた回数を記録して元の関数を呼ぶ関数に差し替え、`video` の `play` のイベントも数える'
+      - name: Mock
+        description: 差し替える依存は無い（動画は手元の応答で返却する）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown, mediaAutoplay: () => allow })
+        P->>M: 素材 1 のボタンを押す
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: false
+        M-->>P: 再生を始めずにダイアログを showModal() で開く
+        P->>M: Esc を押す
+        M-->>P: 閉じて素材 1 のボタンへフォーカスを戻す
+        P->>P: allow を true にする
+        P->>M: 素材 1 のボタンを押す
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: true
+        M-->>P: ダイアログを開き、m1.mp4 を再生する
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 回目に押した後、`dialog.mdmark-media-modal[open]` の中の `video` が `controls` を持ち `autoplay` を持たず、`paused` が `true` で、`play` を呼んだ回数と `play` のイベントの数がどちらも 0
+      - 1 回目の Esc の後に `dialog.mdmark-media-modal` が無く、`document.activeElement` が素材 1 のボタン
+      - '`allow` を `true` にした後に押すと、`video` が `autoplay` を持ち、`play` を呼んだ回数が 1 で、`paused` が `false`'
+      - '`mediaAutoplay` を呼んだ回数が、ボタンを押した回数と同じ 2'
+    test: test_normal_when_media_autoplay_off
+    refs:
+      - SC-801-1#scenarios[正常シナリオ（利用側が再生を始めない指定をした）]
+  - name: 正常系（再生の開始の指定が例外を投げる）
+    summary: '`opts.mediaAutoplay` が例外を投げたときは、再生を始めずにダイアログを開いて `console.error` に出す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 表のセルの中の動画の Markdown
+        description: 正常系（動画を再生のダイアログで再生する）と同じ
+      - name: 再生の開始の指定
+        description: '`Error("boom")` を投げる関数を `opts.mediaAutoplay` に指定する'
+        notes: '`play` を呼んだ回数を記録するのは、正常系（再生を始めない指定で再生のダイアログを開く）と同じ'
+      - name: Mock
+        description: '`console.error` を、引数を記録する関数に差し替える'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown, mediaAutoplay })
+        P->>M: 素材 1 のボタンを押す
+        M->>P: mediaAutoplay() を呼ぶ
+        P-->>M: Error("boom") を投げる
+        M-->>P: 再生を始めずにダイアログを開き、console.error に出す
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`dialog.mdmark-media-modal[open]` の中の `video` が `autoplay` を持たず、`play` を呼んだ回数が 0'
+      - '`console.error` が 1 回呼ばれ、引数に `mediaAutoplay` と元のエラーを含む'
+    test: test_normal_when_media_autoplay_throws
+  - name: 異常系（再生の開始の指定が関数でない・TypeError）
+    summary: '`opts.mediaAutoplay` に関数でない値を指定すると、何も描かずに `TypeError` を投げる'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown, mediaAutoplay: false })
+        M-->>P: TypeError を投げる
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`mount` が `TypeError` を投げ、メッセージに `mediaAutoplay` を含む'
+      - '`el` の中が呼ぶ前のまま空'
+    test: test_error_when_media_autoplay_not_function
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -12456,6 +12552,14 @@ request:
     description: 描く文書を見分けるキー。同じキーで `mount` すると、同じブラウザのタブの中で読者が変えた状態を戻す（制約「文書のキーで状態を保つ」）
     example: docs/guide.md
     notes: 空の文字列と文字列でない値は指定しないときと同じに扱う。1 つのページで文書を差し替える利用側が、文書ごとに指定する
+  - name: opts.mediaAutoplay
+    type: () => boolean
+    required: false
+    default: なし（開いたら再生を始める）
+    location: argument
+    description: 再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数。戻り値が `false` のときは、再生を始めずに開く
+    constraints: 関数。それ以外は `TypeError`
+    notes: 描いた時点ではなく、ボタンを押すたびに呼ぶ。利用側は文書をもう一度描かずに、関数の戻り値を切り替えられる。振る舞いは制約「動画と音声の再生のダイアログ」
 request_example: |-
   ```json
   {
@@ -12558,6 +12662,12 @@ exceptions:
   - name: なし（map の部品を読み込めない）
     condition: map の部品のモジュール（`dist/map.js`）を読み込めない。`setPartModuleLoader` で指定した map の関数が拒否する
     notes: 例外を投げず、map が描く種類の mermaid のコードブロック（map の範囲の外を含む）の前に、mermaid を読み込めないときと同じタイトルと案内の通知ブロックを配置し、コードブロックを残す。元のエラーを `console.error` に出す
+  - name: TypeError（再生の開始の指定）
+    condition: '`opts.mediaAutoplay` を関数でない値で指定する'
+    notes: 何も描かずに投げる。メッセージに `mediaAutoplay` を含める
+  - name: なし（再生の開始の指定が例外を投げる）
+    condition: '`opts.mediaAutoplay` が例外を投げる'
+    notes: 再生を始めずにダイアログを開き、`mediaAutoplay` と元のエラーを `console.error` に出す
 constraints:
   - item: 描く本文
     constraint: '`render(markdown, { config })` が返却する HTML 文字列と同じ'
@@ -13136,7 +13246,7 @@ constraints:
     constraint: 配布物の `dist/index.js` は `diffModes`（`readonly ["button", "open", "blocks", "side-by-side"]`）を名前付きで公開する。利用側は、読み込んだ配布物が `diffModes` を持たないか目的の出し方を含まないとき、その出し方に対応しないバージョンと見なす
     notes: '`opts.diffMode` を知らない前のバージョンの `mount` は指定を黙って無視するため、利用側が描く前に見分けられるようにする（VS Code 拡張機能の差分に対応しないバージョンの理由）'
   - item: 型の配布
-    constraint: '`opts.baseMarkdown`・`opts.onColumnsChange`・`update` の第 2 引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する'
+    constraint: '`opts.baseMarkdown`・`opts.onColumnsChange`・`opts.mediaAutoplay`・`update` の第 2 引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する'
   - item: 描いた文書のブロックの色分け
     constraint: |-
       前と後の Markdown をそれぞれ今の描き方で描き、ブロックに分ける。
@@ -13855,6 +13965,8 @@ constraints:
       上のバーに `<p class="mdmark-media-modal-title">{ボタンのラベル}</p>` と、ライトボックスと同じ四角の閉じるボタン（`aria-label` と `title` は `再生を閉じる`）だけを配置し、前後の切り替え・枚数・拡大と縮小を持たない。
 
       再生の場所（`div.mdmark-media-modal-stage`）に、ボタンの `data-media-kind` の `video`・`audio` を `src`（`data-media-src`）・`controls`・`autoplay`・`aria-label="{ラベル}"` と、動画は `playsinline`・`poster`（`data-media-poster`）、`data-media-muted`・`data-media-loop` を持つときは `muted`・`loop` で配置して再生を始める。ボタンが `data-media-caption` を持つときは、下に `<p class="mdmark-media-modal-caption">` を出す。
+
+      `opts.mediaAutoplay` を指定したときは、ボタンを押すたびにダイアログを配置する前に呼ぶ。戻り値が `false` のときと例外を投げたときは、`autoplay` を付けず `play()` も呼ばずに開き（`play` のイベントを出さない）、例外は `mediaAutoplay` と元のエラーを `console.error` に出す。再生バーからは再生できる。それ以外の戻り値のときと、指定しないときは再生を始める。
 
       閉じるボタン・Esc・ダイアログの外の背景を押すと閉じ（`closedby` を持たないブラウザは `dialog` 自身を押したときに閉じる）、再生を止めて `dialog` を削除し、フォーカスを押したボタンへ戻し、文書のスクロールの位置を開く前のままにする。
 
