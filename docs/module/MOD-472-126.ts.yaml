@@ -18,7 +18,7 @@ functions:
       | 形状が `rhombus` のノードを持つ flowchart | `MAP_DECISION_ICON` |
       | 設定の `map.kinds` の `icon` | 記載した名前 |
 
-      map の図の名前は `lucideIconOf`（`lucideNames` を省く）を通した後の名前で集める。対応の無い外部のアイコン集の名前は `MAP_DEFAULT_ICON` になるため `missing` に入らず、`:` を含まない Lucide に無い名前は `missing` に入る
+      map の図の名前は `lucideIconOf`（`lucideNames` を省く）を通した後の名前で集める。対応の無い外部のアイコン集の名前は `MAP_DEFAULT_ICON` になるため `missing` に入らず、`:` を含まない Lucide に無い名前は `missing` に入る。map の図の名前に `missing` に入る名前があるときは、開いたときにその場所へ描く `MAP_DEFAULT_ICON` も集める（書き出した HTML から外部へ要求しないため）
     kind: 関数
     scope: internal
     args:
