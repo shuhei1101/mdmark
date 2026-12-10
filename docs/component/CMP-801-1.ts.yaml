@@ -40,6 +40,11 @@ args:
     required: false
     default: 'false'
     description: 繰り返し再生するか
+  - name: autoplay
+    type: boolean
+    required: false
+    default: 'true'
+    description: 動画・音声に `autoplay` を付け、開いたら再生を始めるか。`false` のときは再生バーだけを出し、読者が再生を押すまで再生しない
 events:
   - name: 閉じる
     when: 閉じるボタンを押すか、Esc を押すか、ダイアログの外の背景を押す
@@ -125,6 +130,21 @@ states:
         value: 操作の画面
     notes:
       定義: 'ストーリーの `.mdmark` に `--mdmark-color-bg: transparent` を指定し、ページの背景を縞模様にする。明るいテーマと暗いテーマの両方で描く'
+  - name: NoAutoplay
+    description: 利用側が再生を始めない指定をした動画。`video` が `autoplay` を持たず、再生バー・タイトル・キャプションは `Video` と同じに出す
+    args:
+      - name: kind
+        value: video
+      - name: src
+        value: demo.mp4
+      - name: label
+        value: 素材 2
+      - name: caption
+        value: 操作の画面
+      - name: poster
+        value: demo-poster.png
+      - name: autoplay
+        value: 'false'
 accessibility:
   rules:
     - '`dialog` は上のバーのタイトルを `aria-labelledby` で指し、`showModal()` で開いて、中で Tab のフォーカスを循環させる'
@@ -139,7 +159,11 @@ refs:
     type: references
     when: インターフェース定義『文書を描く』の制約「動画と音声の再生のダイアログ」を変えるときに、この部品の外観と挙動を突き合わせる。
 notes:
-  HTML: '`<dialog class="mdmark-media-modal" closedby="any" aria-labelledby="{id}"><div class="mdmark-media-modal-head"><p class="mdmark-media-modal-title" id="{id}">{label}</p><button class="mdmark-lightbox-tool" type="button" aria-label="再生を閉じる" title="再生を閉じる">…</button></div><div class="mdmark-media-modal-stage"><video src controls autoplay playsinline aria-label></video></div><p class="mdmark-media-modal-caption">{caption}</p></dialog>`。並びは確認ログのモックへの合意。モックは `docs/mock/components/media/` の再生のダイアログの場面'
+  HTML: '`<dialog class="mdmark-media-modal" closedby="any" aria-labelledby="{id}"><div class="mdmark-media-modal-head"><p class="mdmark-media-modal-title" id="{id}">{label}</p><button class="mdmark-lightbox-tool" type="button" aria-label="再生を閉じる" title="再生を閉じる">…</button></div><div class="mdmark-media-modal-stage"><video src controls autoplay playsinline aria-label></video></div><p class="mdmark-media-modal-caption">{caption}</p></dialog>`。`autoplay` は引数 `autoplay` が `true` のときだけ付ける。並びは確認ログのモックへの合意。モックは `docs/mock/components/media/` の再生のダイアログの場面'
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 引数 `autoplay`（開いたら再生を始めるか） | `autoplay`・自動で再生・再生を始める | 部品設計『動画と音声』（`CMP-472-36`）の引数 `autoplay` と、`src/media/media.part.ts` の `mediaFlags` | 別に新規作成する。段落の動画の `autoplay` は文書の作成者が属性で記載し `muted` も付けるのに対し、ダイアログの `autoplay` は読者が押した直後に音を出して再生し、利用側の指定で止める。意味が違うため `mediaFlags` と統一せず、この部品の引数にする（同じコードは 3 か所目にならない） |
 tags:
   - name: topic:動画
     main: true
