@@ -18481,6 +18481,7 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
   await mountTracked(el, {
     markdown,
     config: { map: MAP_CONFIG } as Parameters<Built["mount"]>[1]["config"],
+    documentKey: "a",
   });
   await vi.waitFor(
     () =>
@@ -18503,12 +18504,14 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
   expect(el.querySelectorAll(".map-closed-group").length).toBeGreaterThan(0);
   // 実行・検証: クエリ文字列のグループの中から描く。無い ID は無視する
   history.replaceState(null, "", `${location.pathname}?map-1=read`);
-  sessionStorage.clear();
+  // 片付けると保った状態を書き込むため、片付けてから sessionStorage を空にする
   handles.pop()?.destroy();
+  sessionStorage.clear();
   el.replaceChildren();
   await mountTracked(el, {
     markdown,
     config: { map: MAP_CONFIG } as Parameters<Built["mount"]>[1]["config"],
+    documentKey: "a",
   });
   await vi.waitFor(
     () =>
@@ -18518,12 +18521,14 @@ test("test_normal_when_map_group_entered_and_collapsed", async () => {
     { timeout: MAP_WAIT_MS },
   );
   history.replaceState(null, "", `${location.pathname}?map-1=ghost`);
-  sessionStorage.clear();
+  // 片付けると保った状態を書き込むため、片付けてから sessionStorage を空にする
   handles.pop()?.destroy();
+  sessionStorage.clear();
   el.replaceChildren();
   await mountTracked(el, {
     markdown,
     config: { map: MAP_CONFIG } as Parameters<Built["mount"]>[1]["config"],
+    documentKey: "a",
   });
   await vi.waitFor(
     () => expect(el.querySelector("figure.mdmark-diagram")).not.toBeNull(),
@@ -26268,19 +26273,25 @@ const DOCUMENT_KEY_MARKDOWN = [
   "",
 ].join("\n");
 
-/** 文書のキーの状態を保つ部品に、グループ `lib` を持つ map の構成図・縦に長い mermaid の図・再生バーを持つ動画を加えた文書 */
+/** 文書のキーの状態を保つ部品に、グループ `lib` を持つ map の構成図・mermaid の図・再生バーを持つ動画を加えた文書 */
 const DOCUMENT_KEY_ALL_MARKDOWN = [
-  DOCUMENT_KEY_MARKDOWN,
   mapRange({
     args: '{"title": "構成"}',
     mermaid:
       "flowchart LR\n  subgraph lib [ライブラリ]\n    A[読み取り] --> B[描画]\n  end\n",
   }),
   "",
-  TALL_MERMAID,
+  // map の描かない種類の mermaid の図（TALL_MERMAID は文書の map をオフにするため使用しない）
+  "```mermaid",
+  "pie",
+  '  "犬" : 3',
+  '  "猫" : 2',
+  "```",
   "",
   `![素材の確認](${SAMPLE_CLIP_URL})`,
   "",
+  // 閉じたセクションの中に入れないよう、図と動画を先に配置する
+  DOCUMENT_KEY_MARKDOWN,
 ].join("\n");
 
 /** 文書のキーの状態を保つ部品の設定（mermaid は手元のモジュールを読み込む） */
