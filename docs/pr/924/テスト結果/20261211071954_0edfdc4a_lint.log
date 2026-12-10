@@ -1,0 +1,61 @@
+# lint（単体テスト作成）: 0edfdc4a
+
+残る違反は tsc の型検査の、実装がまだ無いことによるもの（splitHeadingName・MapArgs.arrange・layoutMindmap の arrange・MapMindmapArgs の entered・tocList の name）だけ。Biome の info（tests/unit/src/tree/tree.syntax.test.ts の useTemplate）は作業 PR が変えていないファイル。
+
+```bash
+(rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; actionlint || rc=1; exit $rc)
+```
+
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+Checked 1048 files in 902ms. No fixes applied.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/map/map.part.test.ts(2038,5): error TS2353: Object literal may only specify known properties, and 'arrange' does not exist in type '{ mindmap: Mindmap; top: string | undefined; collapsed: ReadonlySet<string>; sizes: ReadonlyMap<string, Size>; }'.
+tests/unit/src/map/map.part.test.ts(2069,33): error TS2741: Property 'entered' is missing in type '{ mindmap: Mindmap; tree: MindmapLayout; filled: Set<string>; collapsed: string[]; selected: string | undefined; focus: undefined; notes: { a1: string; 人手が足りない: string; }; ... 4 more ...; arrange: "tidy"; }' but required in type 'MapMindmapArgs'.
+tests/unit/src/map/map.part.test.ts(2121,33): error TS2741: Property 'entered' is missing in type '{ mindmap: Mindmap; tree: MindmapLayout; filled: Set<string>; collapsed: string[]; selected: string | undefined; focus: undefined; notes: { a1: string; 人手が足りない: string; }; ... 4 more ...; arrange: "tidy"; }' but required in type 'MapMindmapArgs'.
+tests/unit/src/map/map.part.test.ts(2141,33): error TS2741: Property 'entered' is missing in type '{ mindmap: Mindmap; tree: MindmapLayout; filled: Set<string>; collapsed: string[]; selected: string | undefined; focus: undefined; notes: { a1: string; 人手が足りない: string; }; ... 4 more ...; arrange: "tidy"; }' but required in type 'MapMindmapArgs'.
+tests/unit/src/map/map.part.test.ts(2163,33): error TS2741: Property 'entered' is missing in type '{ mindmap: Mindmap; tree: MindmapLayout; filled: Set<string>; collapsed: string[]; selected: string | undefined; focus: undefined; notes: { a1: string; 人手が足りない: string; }; ... 4 more ...; arrange: "tidy"; }' but required in type 'MapMindmapArgs'.
+tests/unit/src/map/map.part.test.ts(2178,33): error TS2741: Property 'entered' is missing in type '{ mindmap: Mindmap; tree: MindmapLayout; filled: Set<string>; collapsed: string[]; selected: string | undefined; focus: undefined; notes: { a1: string; 人手が足りない: string; }; ... 4 more ...; arrange: "tidy"; }' but required in type 'MapMindmapArgs'.
+tests/unit/src/map/mindmap-layout.test.ts(21,5): error TS2353: Object literal may only specify known properties, and 'arrange' does not exist in type '{ mindmap: Mindmap; top: string | undefined; collapsed: ReadonlySet<string>; sizes: ReadonlyMap<string, Size>; }'.
+tests/unit/src/map/spec.test.ts(98,22): error TS2339: Property 'arrange' does not exist on type 'MapArgs'.
+tests/unit/src/map/spec.test.ts(118,22): error TS2339: Property 'arrange' does not exist on type 'MapArgs'.
+tests/unit/src/map/structure.test.ts(287,30): error TS2339: Property 'arrange' does not exist on type 'MapArgs'.
+tests/unit/src/map/structure.test.ts(290,28): error TS2339: Property 'arrange' does not exist on type 'MapArgs'.
+tests/unit/src/markdown/pure-blocks.logic.test.ts(217,30): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type '{ level: number; text: string; }'.
+tests/unit/src/section/heading.syntax.test.ts(118,11): error TS2339: Property 'splitHeadingName' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-lib-heading-name-mindmap-tidy-test-cache/src/section/heading.syntax")'.
+tests/unit/src/section/heading.syntax.test.ts(130,11): error TS2339: Property 'splitHeadingName' does not exist on type 'typeof import("/home/shuhei2441/repo/mdmark/.claude/worktrees/feat-lib-heading-name-mindmap-tidy-test-cache/src/section/heading.syntax")'.
+
+> mdmark-vscode@0.3.2 typecheck
+> tsc --noEmit
+
