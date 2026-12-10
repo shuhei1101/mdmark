@@ -100,4 +100,7 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T22:31:39.908038+00:00'
   - process: 結合テスト作成
-    status: todo
+    status: done
+    note: IF-472-34・35・39・48 の flows と CMP-649-1 の states の結合テストを追加・修正（91b6be4f・f0f840aa・ca2cdaa7）。実行範囲の表の 9 ファイルをランナーで回して全 pass
+    updated_by: planner
+    updated_at: '2026-12-10T23:56:00.789165+00:00'
