@@ -319,9 +319,7 @@ export const attachMapMindmap = (
       location,
     });
   let sizes: ReadonlyMap<string, Size> = new Map();
-  /** 引数の focus の強調 */
-  const argFocus = focusKey === undefined ? undefined : [focusKey];
-  let focus: string[] | undefined = argFocus;
+  let focus: string[] | undefined;
   let tree = placeOf(source, { state, sizes });
   const first = renderOf(source, { state, tree, focus });
   range.innerHTML = renderDiagramFrame(
@@ -465,7 +463,7 @@ export const attachMapMindmap = (
         follower.reveal(step.nodes);
       },
       apply: (step) => {
-        focus = step?.nodes ?? argFocus;
+        focus = step?.nodes;
         refresh();
       },
     });
