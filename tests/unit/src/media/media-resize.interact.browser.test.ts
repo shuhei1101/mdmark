@@ -156,7 +156,7 @@ test("test_attach_media_resize", async () => {
 test("test_attach_media_resize_when_click_without_drag", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const { figure, handle } = await setUp(memoryStorage());
+  const { figure, handle } = await setUp(new Map());
   // 実行: 3px だけ動かして離し、Enter・Space を押す
   drag(handle, 3);
   handle.click();
