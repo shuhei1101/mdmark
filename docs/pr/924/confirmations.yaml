@@ -1,0 +1,13 @@
+confirmations:
+  - topic: マインドマップの左起点の配置で、子を持つ項目（親）を縦のどこに配置するか
+    decision: 親を子の並びの縦の中央に配置する（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 3039642d
+    thread: https://github.com/shuhei1101/mdmark/pull/924#discussion_r4878698490
+  - topic: マインドマップの項目の枠線の内側に移す開閉のボタンの位置
+    decision: 項目の枠線の内側の名前の前（左端）に、フロー図のグループと同じ山形で配置する（推奨案 a）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 3039642d
+    thread: https://github.com/shuhei1101/mdmark/pull/924#discussion_r4878699879
