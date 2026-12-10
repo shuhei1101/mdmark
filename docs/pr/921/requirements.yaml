@@ -1,0 +1,40 @@
+docs:
+  - page: docs/interface/IF-472-35.ts.yaml
+    new: false
+    change: mount の opts に再生のダイアログで再生を始めるかの指定を追加し、制約「動画と音声の再生のダイアログ」に指定したときの振る舞い（play() を呼ばない・autoplay を付けない・開く時点の値を参照する）を追加する
+    status: todo
+  - page: docs/component/CMP-801-1.ts.yaml
+    new: false
+    change: 再生のダイアログの引数に autoplay を付けない指定を追加し、HTML の notes を合わせる
+    status: todo
+  - page: docs/module/MOD-801-1.ts.yaml
+    new: false
+    change: renderMediaModal の引数に autoplay を付けない指定と、その単体テストを追加する
+    status: todo
+  - page: docs/module/MOD-801-2.ts.yaml
+    new: false
+    change: attachMediaModal が指定を受け取り、開く時点で参照して play() を呼ぶかを決めることと、その単体テストを追加する
+    status: todo
+  - page: docs/module/MOD-472-227.ts.yaml
+    new: false
+    change: attachInteractions の options に指定を追加し、attachMediaModal へ指定する
+    status: todo
+  - page: docs/module/MOD-472-203.ts.yaml
+    new: false
+    change: mount が指定を受け取って検証し、attachInteractions へ指定する
+    status: todo
+  - page: docs/guide/API.mark.md
+    new: false
+    change: mount の opts の一覧に指定を追加する
+    status: todo
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: 再生のダイアログの動きの表に、利用側が指定したときは再生を始めずに開くことを追加する
+    status: todo
+scope_out:
+  - item: 段落の再生バーを持つ動画・音声（属性 autoplay を記載したものを含む）を、利用側の指定で再生させない
+    reason: 要望は再生のボタンで開く再生のダイアログに限る。本文の動画・音声の再生を止める扱いは mindstella 側の作りで、この Issue の完了の条件に含まれない
+    plan: none
+  - item: mindstella の mdmark_ref の更新
+    reason: mindstella のリポジトリの作業で、依頼元の shuhei1101/mindstella#811 が行う
+    plan: none
