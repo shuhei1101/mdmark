@@ -100,6 +100,35 @@ const headOf = (tail: boolean, head: boolean): ArchEdge["head"] => {
   return tail ? "start" : "none";
 };
 
+/** 記載したアイコンの名前の項目を足す。知らない名前は `map_invalid`、対応表に無い外部のアイコン集の名前は同じ名前を 1 件だけ `map_unknown_icon` にする */
+const checkIcon = (
+  diagram: ArchitectureDiagram,
+  item: {
+    written: string | undefined;
+    icon: ArchIcon | undefined;
+    line: number;
+  },
+): void => {
+  const { written, icon, line } = item;
+  if (written !== undefined && icon === undefined) {
+    diagram.problems.push(invalid(line, iconText(line, written)));
+    return;
+  }
+  if (icon === undefined || !icon.includes(":") || lucideIconOf(icon).known)
+    return;
+  const reported = diagram.problems.some(
+    (problem) =>
+      problem.kind === "map_unknown_icon" &&
+      problem.message.includes(`\`${icon}\``),
+  );
+  if (!reported)
+    diagram.problems.push({
+      kind: "map_unknown_icon",
+      line,
+      message: unknownIconText(line, icon),
+    });
+};
+
 /** group・service の行を読む。読めた行なら `true` */
 const readItem = (
   diagram: ArchitectureDiagram,
@@ -108,25 +137,7 @@ const readItem = (
   const match = ITEM_RE.exec(context.text);
   if (!match?.[1] || !match[2]) return false;
   const icon = iconOf(match[3]);
-  if (match[3] !== undefined && icon === undefined)
-    diagram.problems.push(
-      invalid(context.line, iconText(context.line, match[3])),
-    );
-  // 対応表に無い外部のアイコン集の名前は、同じ名前を 1 件だけ項目にする
-  if (
-    icon?.includes(":") === true &&
-    !lucideIconOf(icon).known &&
-    !diagram.problems.some(
-      (problem) =>
-        problem.kind === "map_unknown_icon" &&
-        problem.message.includes(`\`${icon}\``),
-    )
-  )
-    diagram.problems.push({
-      kind: "map_unknown_icon",
-      line: context.line,
-      message: unknownIconText(context.line, icon),
-    });
+  checkIcon(diagram, { written: match[3], icon, line: context.line });
   if (match[1] === "group")
     diagram.groups.push({
       id: match[2],

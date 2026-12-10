@@ -234,7 +234,7 @@ const attachRange = (context: AttachContext, range: HTMLElement): void => {
     context.sequences.push(sequenceEntry(context, { range, args, source }));
   } else if (kind === "mindmap") {
     destroyers.push(
-      attachMapMindmap(range, config, args, context.states).destroy,
+      attachMapMindmap(range, config, { args, states: context.states }).destroy,
     );
   } else if (AXIS_GRID_KINDS.has(kind)) {
     destroyers.push(
@@ -572,24 +572,29 @@ const attachMapIcons = (
     const name = element.dataset.icon ?? "";
     if (name === "" || element.childElementCount > 0) return;
     void lookup(name).then(async (node) => {
-      if (!alive || !element.isConnected || element.childElementCount > 0)
-        return;
+      if (!writable(element)) return;
       if (node === null) {
         console.error(`mdmark: map の図のアイコンを読み込めません: ${name}`);
         return;
       }
       const shape = node ?? (await lookup(MAP_DEFAULT_ICON));
-      if (!alive || !element.isConnected || !shape) return;
+      if (!writable(element) || !shape) return;
       element.innerHTML = iconNodeSvg(shape);
-      if (node !== undefined) return;
-      const range = element.closest<HTMLElement>("div.mdmark-map");
-      if (!range) return;
-      const names = warned.get(range) ?? new Set<string>();
-      warned.set(range, names);
-      if (names.has(name)) return;
-      names.add(name);
-      addWarnings(range, [missingMapIconMessage(name)]);
+      if (node === undefined) warnMissing(element, name);
     });
+  };
+  /** 片付けておらず、描いた図に残っていて、まだ形状を入れていない場所か */
+  const writable = (element: HTMLElement): boolean =>
+    alive && element.isConnected && element.childElementCount === 0;
+  /** Lucide に無い名前を、範囲ごとに名前ごとに 1 件だけ図の前の記載の警告にする */
+  const warnMissing = (element: HTMLElement, name: string): void => {
+    const range = element.closest<HTMLElement>("div.mdmark-map");
+    if (!range) return;
+    const names = warned.get(range) ?? new Set<string>();
+    warned.set(range, names);
+    if (names.has(name)) return;
+    names.add(name);
+    addWarnings(range, [missingMapIconMessage(name)]);
   };
   const scan = (): void => {
     for (const element of root.querySelectorAll<HTMLElement>(

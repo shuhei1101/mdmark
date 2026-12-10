@@ -43,10 +43,10 @@ functions:
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: args
-        type: MapArgs
+      - name: options
+        type: '{ args: MapArgs; states?: Map<string, Partial<MapState>> }'
         required: true
-        description: '`parseMapArgs` の結果'
+        description: '`args` は `parseMapArgs` の結果、`states` は図の状態の記録（`attachMap` が `hooks.states` を指定する。省くと付けるたびに空の `Map`。`readMapState`・`writeMapState` に指定する）'
     returns:
       type: MapMindmapHandle
       description: 片付ける関数

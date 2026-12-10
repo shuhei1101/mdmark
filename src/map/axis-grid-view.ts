@@ -29,6 +29,7 @@ import type { MapArgs } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapStatesOr,
   readMapState,
   writeMapState,
 } from "./state.ts";
@@ -389,7 +390,7 @@ export const attachMapAxisGrid = (
   },
 ): MapAxisGridHandle => {
   const { args } = options;
-  const states = options.states ?? new Map<string, Partial<MapState>>();
+  const states = mapStatesOr(options.states);
   const { index, grid, data } = readAxisGridRange(range);
   const layout = layoutOf(grid, data);
   const notes = notesOf(grid, data);

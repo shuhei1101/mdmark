@@ -19,6 +19,7 @@ import type { MapArgs } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapStatesOr,
   readMapState,
   writeMapState,
 } from "./state.ts";
@@ -278,7 +279,7 @@ export const attachMapSequence = (
   },
 ): MapSequenceHandle => {
   const { args, onStep, follow } = options;
-  const states = options.states ?? new Map<string, Partial<MapState>>();
+  const states = mapStatesOr(options.states);
   const { index, sequence, data } = readSequenceRange(range);
   const initialOrder = sequence.participants.map((item) => item.id);
   const ids = new Set([

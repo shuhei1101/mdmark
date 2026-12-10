@@ -47,6 +47,22 @@ constants:
     summary: クエリ文字列のキーの頭（`map-{図の番号}`）
     value: '"map-"'
 functions:
+  - name: mapStatesOr
+    title: 図の状態の記録を決める
+    kind: 関数
+    container: src/map/state.ts
+    usecase: 図のグループの中へ入る・開閉する
+    role: 処理
+    summary: 図の付け方に指定した状態の記録を返却し、省いたときは空の `Map` を作って返却する（構成図・シーケンス図・マインドマップ・軸と格子の配置の図が付けるたびに呼ぶ）
+    scope: public
+    args:
+      - name: states
+        type: Map<string, Partial<MapState>> | undefined
+        required: true
+        description: 図の付け方の `states`
+    returns:
+      type: Map<string, Partial<MapState>>
+      description: 読み書きする状態の記録
   - name: readMapState
     title: 状態を読み取る
     kind: 関数

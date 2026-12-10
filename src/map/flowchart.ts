@@ -399,8 +399,7 @@ const readAttributeShape = (body: string): ShapeRead => {
   return {
     label: nodeLabel(values.label ?? ""),
     shape: FLOW_SHAPE_NAMES[values.shape ?? ""] ?? "rect",
-    ...(values.icon === undefined ? {} : { icon: values.icon }),
-    ...(values.img === undefined ? {} : { img: values.img }),
+    ...pictureOf(values),
   };
 };
 
@@ -464,6 +463,14 @@ const readSlanted = (
   };
 };
 
+/** 記載したアイコンと画像のうち、記載したものだけを持つオブジェクト */
+const pictureOf = (
+  source: Pick<FlowNode, "icon" | "img">,
+): Pick<FlowNode, "icon" | "img"> => ({
+  ...(source.icon === undefined ? {} : { icon: source.icon }),
+  ...(source.img === undefined ? {} : { img: source.img }),
+});
+
 type NodeRef = {
   id: string;
   label?: string;
@@ -483,8 +490,7 @@ const readNode = (cursor: Cursor): NodeRef | undefined => {
   if (shape) {
     ref.label = shape.label;
     ref.shape = shape.shape;
-    if (shape.icon !== undefined) ref.icon = shape.icon;
-    if (shape.img !== undefined) ref.img = shape.img;
+    Object.assign(ref, pictureOf(shape));
   }
   const cls = /^:::([A-Za-z0-9_-]+)/.exec(rest(cursor));
   if (cls?.[1]) {
@@ -697,8 +703,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
         existing.label = ref.label;
         existing.shape = ref.shape ?? existing.shape;
         existing.parent = parent;
-        if (ref.icon !== undefined) existing.icon = ref.icon;
-        if (ref.img !== undefined) existing.img = ref.img;
+        Object.assign(existing, pictureOf(ref));
       }
       existing.classes.push(
         ...ref.classes.filter((name) => !existing.classes.includes(name)),
@@ -711,8 +716,7 @@ export const parseFlowchart = (source: string): ParsedFlowchart => {
       shape: ref.shape ?? "rect",
       classes: [...ref.classes],
       parent,
-      ...(ref.icon === undefined ? {} : { icon: ref.icon }),
-      ...(ref.img === undefined ? {} : { img: ref.img }),
+      ...pictureOf(ref),
     });
   };
 

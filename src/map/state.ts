@@ -23,6 +23,11 @@ export type MapState = {
 /** クエリ文字列のキーの頭（`map-{図の番号}`） */
 export const MAP_QUERY_PREFIX = "map-";
 
+/** 指定した図の状態の記録。省いたときは付けるたびに空の記録を作る */
+export const mapStatesOr = (
+  states: Map<string, Partial<MapState>> | undefined,
+): Map<string, Partial<MapState>> => states ?? new Map();
+
 /** 空の状態 */
 export const emptyMapState = (): MapState => ({
   collapsed: [],

@@ -9548,14 +9548,16 @@
         pointer-events: auto;
       }
 
-      /* ピン止めしたとき: 目次の枠を出し続ける（広い幅では枠の位置を変えず、本文の列を枠の左へ空ける） */
+      /* ピン止めしたとき: 目次の枠を出し続ける。狭い幅では右の列の幅を取り、広い幅では枠の位置を変えずに本文の列を枠の左へ空ける */
       &[data-pinned] {
         .mdmark-side-toc-rail {
           display: none;
         }
 
-        .mdmark-side-toc-panel {
-          position: static;
+        @container mdmark (width < 48rem) {
+          .mdmark-side-toc-panel {
+            position: static;
+          }
         }
       }
 

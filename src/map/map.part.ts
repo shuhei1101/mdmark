@@ -549,6 +549,15 @@ const mermaidPaint = (
   };
 };
 
+/** ノードの種類の行のアイコン（分岐のアイコン、記載したアイコン、種類のアイコンの順に決める） */
+const nodeIcon = (
+  node: MapNode,
+  kindIcon: string | undefined,
+): string | undefined => {
+  if (node.decision === true) return MAP_DECISION_ICON;
+  return node.icon === undefined ? kindIcon : lucideIconOf(node.icon).icon;
+};
+
 /** ノードの種類の行・アイコン・形状・色 */
 const flowNodeStyle = (
   args: MapFlowArgs,
@@ -558,16 +567,9 @@ const flowNodeStyle = (
   const note = args.shapes?.[node.id] === "note";
   // 計画した変更を持つノードは、変更の色の枠線を優先する
   const changed = args.changes?.[node.id] !== undefined;
-  // 分岐のアイコン、記載したアイコン、種類のアイコンの順に決める
-  const icon =
-    node.decision === true
-      ? MAP_DECISION_ICON
-      : node.icon === undefined
-        ? kind.icon
-        : lucideIconOf(node.icon).icon;
   return {
     label: note ? STATE_SHAPE_NAMES.note : kind.label,
-    icon,
+    icon: nodeIcon(node, kind.icon),
     // layoutMap は map の種類の形状に無い Mermaid の形状だけを持たせる
     shape: (node.shape as MdmarkMermaidShape | undefined) ?? kind.shape,
     color: args.colors?.[node.id] ?? kind.color,

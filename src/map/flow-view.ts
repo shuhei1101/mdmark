@@ -60,6 +60,7 @@ import type { MapArgs, MapKind, MapLine } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapStatesOr,
   readMapState,
   writeMapState,
 } from "./state.ts";
@@ -819,7 +820,7 @@ export const attachMapFlow = (
 ): MapFlowHandle => {
   const { args, onWalk, extension, resolveIdLink, onNodeClick, modal } =
     options;
-  const states = options.states ?? new Map<string, Partial<MapState>>();
+  const states = mapStatesOr(options.states);
   const { index, chart, data } = flowSourceOf(range, { extension, modal });
   const kinds = { ...config.map.kinds, ...extension?.kinds };
   const lines = { ...config.map.lines, ...extension?.lines };

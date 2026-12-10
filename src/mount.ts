@@ -743,7 +743,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       warned,
       config: drawn,
       resolveIdLink: opts.resolveIdLink,
-      ...(opts.icons === undefined ? {} : { icons: opts.icons }),
+      icons: opts.icons,
       mapStates: mountStates.mapStates,
     });
     parts = attached;

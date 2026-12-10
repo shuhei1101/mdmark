@@ -4,6 +4,7 @@ import type {
   FlowArrow,
   Flowchart,
   FlowEnd,
+  FlowNode,
   FlowShape,
 } from "./flowchart.ts";
 
@@ -146,6 +147,21 @@ export type PlacedNode = Rect & {
   img?: string;
   /** 形状が `rhombus`（分岐）のノードか */
   decision?: boolean;
+};
+
+/** 配置したノードに読み取ったノードから写す、クラス・形状で描く形状・アイコン・画像・分岐か */
+const placedNodeExtras = (
+  source: FlowNode | undefined,
+): Pick<PlacedNode, "classes" | "shape" | "icon" | "img" | "decision"> => {
+  if (source === undefined) return { classes: [] };
+  const { shape, icon, img } = source;
+  return {
+    classes: source.classes,
+    ...(MERMAID_ONLY_SHAPES.includes(shape) ? { shape } : {}),
+    ...(icon === undefined ? {} : { icon }),
+    ...(img === undefined ? {} : { img }),
+    ...(shape === "rhombus" ? { decision: true } : {}),
+  };
 };
 
 /** map の種類の形状に無く、ノードの形状として描く Mermaid の形状 */
@@ -423,6 +439,26 @@ const closedGroupHeight = (estimated: number): number =>
       MAP_LAYOUT.closedBorder,
   );
 
+/** ノードの葉の上と左右に空ける幅（上書きに無ければ 0） */
+const leafSpacing = (
+  override: MapOverride | undefined,
+): { above: number; aside: number } => ({
+  above: override?.above ?? 0,
+  aside: override?.aside ?? 0,
+});
+
+/** ノードの葉の高さ。画像を持つノードは、名前の上に画像の高さと間を加える（上書きの大きさを持つノードは加えない） */
+const nodeLeafHeight = (
+  context: ViewContext,
+  leaf: { id: string; h: number; sized: { w: number; h: number } | undefined },
+): number =>
+  leaf.sized === undefined &&
+  context.chart.nodes.some(
+    (node) => node.id === leaf.id && node.img !== undefined,
+  )
+    ? leaf.h + MAP_LAYOUT.imageHeight + MAP_LAYOUT.imageGap
+    : leaf.h;
+
 /** 描く木の葉（ノードか閉じたグループ） */
 const makeLeaf = (
   context: ViewContext,
@@ -437,20 +473,13 @@ const makeLeaf = (
     padLeft: override?.padLeft,
     measureText: context.measureText,
   });
-  // 画像を持つノードは、名前の上に画像の高さと間を加える
-  const pictured =
-    !collapsedGroup &&
-    override?.size === undefined &&
-    context.chart.nodes.some(
-      (node) => node.id === id && node.img !== undefined,
-    );
-  const leafH = pictured
-    ? size.h + MAP_LAYOUT.imageHeight + MAP_LAYOUT.imageGap
-    : size.h;
   // 閉じたグループは上と左右を空けず、タイトルの行の下に数の行が収まる高さにする
   const { above, aside, h } = collapsedGroup
     ? { above: 0, aside: 0, h: closedGroupHeight(size.h) }
-    : { above: override?.above ?? 0, aside: override?.aside ?? 0, h: leafH };
+    : {
+        ...leafSpacing(override),
+        h: nodeLeafHeight(context, { id, h: size.h, sized: override?.size }),
+      };
   return {
     kind: "leaf",
     id,
@@ -1810,18 +1839,10 @@ export const layoutMap = (
         count: countIn(node.id),
       });
     else {
-      const source = nodeById.get(node.id);
-      const shape = source?.shape;
       nodes.push({
         ...node,
         label: title,
-        classes: source?.classes ?? [],
-        ...(shape !== undefined && MERMAID_ONLY_SHAPES.includes(shape)
-          ? { shape }
-          : {}),
-        ...(source?.icon === undefined ? {} : { icon: source.icon }),
-        ...(source?.img === undefined ? {} : { img: source.img }),
-        ...(shape === "rhombus" ? { decision: true } : {}),
+        ...placedNodeExtras(nodeById.get(node.id)),
       });
     }
   }

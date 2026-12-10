@@ -21,6 +21,7 @@ import type { MapArgs } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapStatesOr,
   readMapState,
   writeMapState,
 } from "./state.ts";
@@ -262,10 +263,14 @@ const centerRoot = (figure: HTMLElement, tree: MindmapLayout): void => {
 export const attachMapMindmap = (
   range: HTMLElement,
   config: ResolvedConfig,
-  args: MapArgs,
-  /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
-  states: Map<string, Partial<MapState>> = new Map(),
+  options: {
+    args: MapArgs;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
+  },
 ): MapMindmapHandle => {
+  const { args } = options;
+  const states = mapStatesOr(options.states);
   const { index, mindmap, data } = readMindmapRange(range);
   const layout = layoutOf(mindmap, data);
   const notes = byStateKey(mindmap, data.notes);

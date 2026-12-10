@@ -164,15 +164,22 @@ export const readDocumentState = (options: {
     parts: pickEntries(parsed.parts, toOpenState),
     tabs: pickEntries(parsed.tabs, toTabState),
     tables: pickEntries(parsed.tables, toTableState),
-    maps: isRecord(parsed.maps) ? pickEntries(parsed.maps, toMapState) : {},
-    diagramHeights: isRecord(parsed.diagramHeights)
-      ? pickSizes(parsed.diagramHeights)
-      : {},
-    mediaWidths: isRecord(parsed.mediaWidths)
-      ? pickSizes(parsed.mediaWidths)
-      : {},
+    ...readOptionalRecords(parsed),
   };
 };
+
+/** 無くてもよい図の状態・図の高さ・動画の幅を読む（オブジェクトでなければ空の記録） */
+const readOptionalRecords = (
+  parsed: Record<string, unknown>,
+): Pick<DocumentState, "maps" | "diagramHeights" | "mediaWidths"> => ({
+  maps: pickEntries(recordOr(parsed.maps), toMapState),
+  diagramHeights: pickSizes(recordOr(parsed.diagramHeights)),
+  mediaWidths: pickSizes(recordOr(parsed.mediaWidths)),
+});
+
+/** 配列でないオブジェクトならその値、ほかは空のオブジェクト */
+const recordOr = (value: unknown): Record<string, unknown> =>
+  isRecord(value) ? value : {};
 
 /** オブジェクトの図の状態 */
 const toMapState = (value: Record<string, unknown>): Partial<MapState> =>
@@ -256,6 +263,17 @@ const notifyingMap = <Value>(
   return map;
 };
 
+/** 読み込んだ状態が無いときの空の状態 */
+const EMPTY_DOCUMENT_STATE: DocumentState = {
+  sections: {},
+  parts: {},
+  tabs: {},
+  tables: {},
+  maps: {},
+  diagramHeights: {},
+  mediaWidths: {},
+};
+
 /** 読み込んだ状態を入れた 7 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ */
 export const createDocumentStates = (options: {
   /** 読み込んだ状態（無ければ空の記録） */
@@ -279,14 +297,15 @@ export const createDocumentStates = (options: {
     pending = true;
     queueMicrotask(run);
   };
+  const state = stored ?? EMPTY_DOCUMENT_STATE;
   return {
-    sectionStates: notifyingMap(stored?.sections ?? {}, notify),
-    partStates: notifyingMap(stored?.parts ?? {}, notify),
-    tabStates: notifyingMap(stored?.tabs ?? {}, notify),
-    tableStates: notifyingMap(stored?.tables ?? {}, notify),
-    mapStates: notifyingMap(stored?.maps ?? {}, notify),
-    diagramHeights: notifyingMap(stored?.diagramHeights ?? {}, notify),
-    mediaWidths: notifyingMap(stored?.mediaWidths ?? {}, notify),
+    sectionStates: notifyingMap(state.sections, notify),
+    partStates: notifyingMap(state.parts, notify),
+    tabStates: notifyingMap(state.tabs, notify),
+    tableStates: notifyingMap(state.tables, notify),
+    mapStates: notifyingMap(state.maps, notify),
+    diagramHeights: notifyingMap(state.diagramHeights, notify),
+    mediaWidths: notifyingMap(state.mediaWidths, notify),
     flush: run,
   };
 };
