@@ -285,6 +285,7 @@ test("test_attach_map_mindmap_when_focused", async () => {
   });
   // 検証
   expect(toggleOf(root, "予算")?.getAttribute("aria-expanded")).toBe("true");
+  expect(root.querySelectorAll(".map-dim")).toHaveLength(0);
   const issue = itemOf(root, "b2") as HTMLElement;
   expect(issue).not.toBeNull();
   const box = (
