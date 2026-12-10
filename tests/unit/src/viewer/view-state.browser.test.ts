@@ -126,6 +126,8 @@ test("test_apply_view_state_when_user_scrolls", async () => {
   // 準備
   const { applyViewState } = await loadViewState();
   const view = drawDocument(MARKDOWN);
+  // ブラウザのスクロールのアンカーで位置が動かないようにし、合わせ直しの有無だけを見る
+  document.documentElement.style.overflowAnchor = "none";
   const stop = applyViewState({ view, state: { path: "a.md", x: 0, y: 1200 } });
   // 実行
   window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
@@ -134,6 +136,7 @@ test("test_apply_view_state_when_user_scrolls", async () => {
   await nextFrames();
   const after = window.scrollY;
   stop();
+  document.documentElement.style.removeProperty("overflow-anchor");
   // 検証
   expect(Math.abs(after - 500)).toBeLessThanOrEqual(1);
 });

@@ -756,7 +756,9 @@ async function setUpWithData(data: string, mermaid = FLOW) {
   const { attachMap } = await import("../../../../src/map/index.ts");
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(renderDoc(mapRange({ mermaid, data })).html);
-  const detach = attachMap(root, resolveConfig({ config: { map: CONFIG } }));
+  const detach = attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
+    states,
+  });
   handles.push({ destroy: detach });
   return root;
 }

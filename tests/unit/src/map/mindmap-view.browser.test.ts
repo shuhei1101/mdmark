@@ -46,7 +46,10 @@ async function setUp(data = MINDMAP_DATA, width?: number) {
   if (width !== undefined) root.style.width = `${width}px`;
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapMindmap(range, resolveConfig({}), parseMapArgs("").args, states),
+    attachMapMindmap(range, resolveConfig({}), {
+      args: parseMapArgs("").args,
+      states,
+    }),
   );
   return root;
 }
