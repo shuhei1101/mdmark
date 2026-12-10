@@ -90,7 +90,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T22:03:53.373481+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
+    note: MOD-472-108・133・135・140・157・279・299・361・362・MOD-589-1・MOD-649-2・MOD-649-3 の unit_tests を追加・修正（7237cb9d・0edfdc4a）。ランナーで 23 件が実装の無いことで fail する Red を確認
+    updated_by: planner
+    updated_at: '2026-12-10T22:20:10.730715+00:00'
   - process: 実装
     status: todo
   - process: 結合テスト作成
