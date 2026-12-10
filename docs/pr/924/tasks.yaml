@@ -80,7 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T19:43:19.019480+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    note: MOD-472-279・MOD-472-108・MOD-472-299・MOD-472-361・MOD-472-362（見出しの名前）・MOD-472-140・MOD-589-1・MOD-472-135・MOD-649-2・MOD-649-3・MOD-472-133・MOD-472-170（マインドマップの arrange・左起点の配置・項目の中の開閉のボタン・中へ入るの削除）・MOD-472-157（選んだ後に付けたコメントの選びの判定）。テストの全件実行のキャッシュはモジュールを持たない
+    updated_by: planner
+    updated_at: '2026-12-10T21:50:21.361818+00:00'
   - process: ドキュメント修正
     status: todo
   - process: 単体テスト作成
