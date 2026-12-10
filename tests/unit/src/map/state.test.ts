@@ -302,3 +302,61 @@ test("test_write_map_state_when_modal", async () => {
   expect(saved.selected).toEqual(["lib"]);
   expect(calls).toEqual([]);
 });
+
+// 読んだ状態を変えても記録は変わらない（正常系）
+test("test_read_map_state_when_result_changed", async () => {
+  // 準備
+  const { readMapState } = await loadState();
+  const states = stored({
+    collapsed: ["read"],
+    positions: { lib: { x: 1, y: 2 } },
+  });
+  const state = readMapState({
+    index: 1,
+    ids: IDS,
+    urlState: false,
+    focus: undefined,
+    collapsed: [],
+    states,
+    location: at(""),
+  });
+  // 実行
+  state.collapsed.push("lib");
+  const lib = state.positions.lib;
+  if (lib) lib.x = 99;
+  // 検証
+  expect(states.get(KEY)?.collapsed).toEqual(["read"]);
+  expect(states.get(KEY)?.positions).toEqual({ lib: { x: 1, y: 2 } });
+});
+
+// 書いた後に図の状態を変えても記録は変わらない（正常系）
+test("test_write_map_state_when_state_changed_after", async () => {
+  // 準備
+  const { writeMapState, readMapState } = await loadState();
+  const states = empty();
+  const { history } = recordingHistory();
+  const state = {
+    ...readMapState({
+      index: 1,
+      ids: IDS,
+      urlState: false,
+      focus: undefined,
+      collapsed: [],
+      states,
+      location: at(""),
+    }),
+    collapsed: ["read"],
+  };
+  writeMapState({
+    index: 1,
+    state,
+    urlState: false,
+    states,
+    history,
+    location: at(""),
+  });
+  // 実行
+  state.collapsed.push("lib");
+  // 検証
+  expect(states.get(KEY)?.collapsed).toEqual(["read"]);
+});

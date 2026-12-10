@@ -1083,3 +1083,37 @@ test("test_attach_map_flow_when_click_without_drag", async () => {
   expect(nodePosition(root, "data")).toEqual(before);
   expect(group?.getBoundingClientRect().width).toBe(width);
 });
+
+// 全画面のモーダルを開いたまま元の図を描き直しても、ツールチップの id が重ならない（正常系）
+test("test_attach_map_flow_when_fullscreen_redrawn", async () => {
+  // 準備
+  const root = await setUp();
+  root.querySelector<HTMLButtonElement>('[data-tool="fullscreen"]')?.click();
+  const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+  expect(dialog).not.toBeNull();
+  // 実行: モーダルを開いたまま、モーダルと元の図のグループをそれぞれ閉じて描き直す
+  const closers = () => [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      'button[aria-label="データを閉じる"]',
+    ),
+  ];
+  closers()
+    .find((button) => button.closest("dialog") !== null)
+    ?.click();
+  closers()
+    .find((button) => button.closest("dialog") === null)
+    ?.click();
+  // 検証
+  const ids = [...document.querySelectorAll("[id]")].map(
+    (element) => element.id,
+  );
+  expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
+  const modalTips = [
+    ...(dialog as HTMLDialogElement).querySelectorAll(
+      ".mdmark-diagram-tip[id]",
+    ),
+  ];
+  expect(modalTips.length).toBeGreaterThan(0);
+  for (const tip of modalTips)
+    expect(tip.id.startsWith("map-1-modal")).toBe(true);
+});
