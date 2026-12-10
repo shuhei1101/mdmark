@@ -17,7 +17,7 @@ constants:
       - key: parameters.a11y
         value: '`{ test: "error" }`（addon-a11y の違反をストーリーの失敗にする）'
       - key: 動画のリサイズハンドルのストーリー
-        value: '読み込んだ時点と DOM が変わるたびに、`data-story-media-resize` のマーカーを持つ描く先の要素（class `mdmark`）ごとに 1 度だけ、`/render/media-resize.js` の `attachMediaResizes({ root, storage: null })` を呼ぶ。マーカーの値が `focus` ならリサイズハンドルへフォーカスする（`idle`・`hover` は何もしない。`hover` はテストが動画にポインターを乗せて確認する）'
+        value: '読み込んだ時点と DOM が変わるたびに、`data-story-media-resize` のマーカーを持つ描く先の要素（class `mdmark`）ごとに 1 度だけ、`/render/media-resize.js` の `attachMediaResizes({ root, widths: new Map() })` を呼ぶ。マーカーの値が `focus` ならリサイズハンドルへフォーカスする（`idle`・`hover` は何もしない。`hover` はテストが動画にポインターを乗せて確認する）'
       - key: 表のストーリー
         value: '読み込んだ時点と DOM が変わるたびに、`.mdmark-table` を持つ描く先の要素（class `mdmark`）ごとに 1 度だけ、`/render/sticky.js` の `attachStickyRows(root)` を呼ぶ。表の囲みごとに `/render/tables.js` の `placeTableMenuButton`・`placeOpenTablePanels` で表のメニューの位置を合わせ（表の囲みの大きさが変わるたびにもう一度合わせる）、見出しが 1 段の表は `/render/table-width.js` の `attachAutoColumnWidths`（見出しの行のセル・`longColumnMin: STORY_LONG_COLUMN_MIN_EM`・`onApply` で位置をもう一度合わせる）で `mount` と同じく列の幅を中身から決める。多段の見出しの表は列ごとの見出しのセルを決められないため列の幅を決めず、ストーリーの引数で列の幅を指定した表（`table` が `data-auto-width` を持つか、`th.is-resized` を持つ）は指定した幅のまま描く。ピン止めした列に左の位置を入れ、`data-story-scroll-left` を持つストーリーは表をその量だけ横にスクロールする'
   - name: STORY_LONG_COLUMN_MIN_EM

@@ -69,7 +69,7 @@ functions:
     container: src/map/state.ts
     usecase: 図のグループの中へ入る・開閉する
     role: 処理
-    summary: クエリ文字列（`url_state` が `true` のとき）→ 状態の記録 → 印の `focus` の順に、最初に入るグループかブロックを決め、ほかの状態を状態の記録の図の番号の値から読み取り、知らない ID・番号を捨てる。状態の記録に開閉の状態が無いときは、補足の `layout` の `collapsed` が `true` のグループを閉じる
+    summary: クエリ文字列（`url_state` が `true` のとき）→ 状態の記録 → 印の `focus` の順に、最初に入るグループかブロックを決め、ほかの状態を状態の記録の図の番号の値から読み取り、知らない ID・番号を捨てる。状態の記録に開閉の状態が無いときは、補足の `layout` の `collapsed` が `true` のグループを閉じる。記録の値は `structuredClone` で複製して読み、図の状態と記録が同じオブジェクトを共有しない
     scope: public
     args:
       - name: options
@@ -128,7 +128,7 @@ functions:
     container: src/map/state.ts
     usecase: 図のグループの中へ入る・開閉する
     role: 処理
-    summary: 状態の記録の図の番号の鍵に状態を入れ、`url_state` が `true` なら中へ入ったグループ・ブロックを `history.replaceState` でクエリ文字列に書き込む（無ければキーを削除する）。`scope` が `modal`（全画面のモーダルの図）のときは、元の図と共有する `collapsed`・`positions`・`wireShifts`・`attachments`・`groupSizes` だけを、状態の記録にある元の図の状態に重ねて入れ、`entered`・`selected`・`order`・`height` とクエリ文字列は変えない
+    summary: 状態の記録の図の番号の鍵に状態を入れ、`url_state` が `true` なら中へ入ったグループ・ブロックを `history.replaceState` でクエリ文字列に書き込む（無ければキーを削除する）。`scope` が `modal`（全画面のモーダルの図）のときは、元の図と共有する `collapsed`・`positions`・`wireShifts`・`attachments`・`groupSizes` だけを、状態の記録にある元の図の状態に重ねて入れ、`entered`・`selected`・`order`・`height` とクエリ文字列は変えない。記録へは `structuredClone` で複製して入れ、後から図の状態を変えても記録が変わらない
     scope: public
     side_effects: 状態の記録と `history` の今の項目の URL を書き換える（状態の記録を sessionStorage に記載するかは `mount` が決める）
     args:
