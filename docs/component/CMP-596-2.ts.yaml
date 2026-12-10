@@ -126,3 +126,9 @@ tags:
     main: true
   - name: topic:アーキテクチャ
   - name: topic:図
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `archIcon` の外部のアイコン集の名前の選択肢 | 対応表・アイコンの名前・Lucide・archIcon | `architecture.ts` の `ARCH_LUCIDE_ICONS`、構成図の部品の `layout.nodes[].icon` の対応表 | 既存を広げる。構成図の部品の判定と同じく、1 つの対応表を共有する |
+    | 状態 ExternalIcon | アイコン・ストーリー | 状態 Default（5 種類のアイコン） | 役割が似るが、Default は対応表を通らない 5 種類だけを見せるため、別に新規作成する |
