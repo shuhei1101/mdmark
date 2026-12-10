@@ -23353,7 +23353,14 @@ function expectMindmapToggles(figure: HTMLElement): void {
   expect(figure.querySelector("[data-mindmap-enter]")).toBeNull();
 }
 
-/** tidy の配置: 根がどの項目よりも左、子は親より右、同じ親の子は記載順に上から並び、親は子の並びの縦の中央 */
+/** マインドマップの項目の子孫（記載順） */
+const mindmapDescendants = (key: string): string[] =>
+  (MINDMAP_CHILDREN[key] ?? []).flatMap((child) => [
+    child,
+    ...mindmapDescendants(child),
+  ]);
+
+/** tidy の配置: 根がどの項目よりも左、子は親より右、同じ親の子は記載順に上から並び、親は子の並び（子孫の全体）の縦の中央 */
 function expectMindmapTidy(figure: HTMLElement): void {
   const rootLeft = mapNode(figure, "root").getBoundingClientRect().left;
   for (const key of mindmapKeys(figure).filter((key) => key !== "root"))
@@ -23361,23 +23368,20 @@ function expectMindmapTidy(figure: HTMLElement): void {
       mapNode(figure, key).getBoundingClientRect().left,
       key,
     ).toBeGreaterThan(rootLeft);
+  const boxOf = (key: string) => mapNode(figure, key).getBoundingClientRect();
   for (const [parent, children] of Object.entries(MINDMAP_CHILDREN)) {
     const [parentX, parentY] = mapCenter(mapNode(figure, parent));
-    const boxes = children.map((key) =>
-      mapNode(figure, key).getBoundingClientRect(),
-    );
+    const boxes = children.map(boxOf);
     for (const [i, child] of boxes.entries())
       expect(child.left, children[i]).toBeGreaterThan(parentX);
     for (const [i, below] of boxes.slice(1).entries())
       expect(below.top, children[i + 1]).toBeGreaterThan(
         (boxes[i] as DOMRect).bottom,
       );
-    const first = boxes[0] as DOMRect;
-    const last = boxes.at(-1) as DOMRect;
-    expect(
-      Math.abs(parentY - (first.top + last.bottom) / 2),
-      parent,
-    ).toBeLessThan(2);
+    const spans = mindmapDescendants(parent).map(boxOf);
+    const top = Math.min(...spans.map((box) => box.top));
+    const bottom = Math.max(...spans.map((box) => box.bottom));
+    expect(Math.abs(parentY - (top + bottom) / 2), parent).toBeLessThan(2);
   }
 }
 
@@ -23730,7 +23734,7 @@ test("test_normal_when_map_mindmap_walked", async () => {
   expect(figure().querySelectorAll(".map-band-seg")).toHaveLength(2);
   const warning = find<HTMLElement>(el, ".mdmark-syntax-warning");
   expect(warning.textContent).toContain("walkthroughs[1].enter");
-  expect(warning.textContent).toContain("手順から `enter` を削除してください");
+  expect(warning.textContent).toContain("手順から enter を削除してください");
   // 実行・検証: 手順 1
   pressArrow(figure(), 1);
   expect(kept()).toEqual(["root", "a1", "体制"].sort());
@@ -23840,7 +23844,7 @@ test("test_error_when_map_arrange_invalid", async () => {
   // 検証: マインドマップの前の警告に tree と選べる値があり、tidy の配置（根がどの項目よりも左）で描く
   const mindWarning = warningBetween(warnings, undefined, mind);
   expect(mindWarning.textContent).toContain('"tree"');
-  expect(mindWarning.textContent).toContain("`tidy`・`radial`");
+  expect(mindWarning.textContent).toContain("tidy・radial");
   expect(find(mind, ".map-mindmap-branches").getAttribute("data-arrange")).toBe(
     "tidy",
   );
@@ -23853,10 +23857,10 @@ test("test_error_when_map_arrange_invalid", async () => {
   // 検証: flowchart の前の警告に、arrange はマインドマップだけに適用することと削除する修正の方法があり、ノードの位置は arrange を持たないときと同じ
   const flowWarning = warningBetween(warnings, mind, flow);
   expect(flowWarning.textContent).toContain(
-    "マインドマップ（`mindmap`）の図にだけ適用します",
+    "マインドマップ（mindmap）の図にだけ適用します",
   );
   expect(flowWarning.textContent).toContain(
-    "マーカーから `arrange` を削除してください",
+    "マーカーから arrange を削除してください",
   );
   expectSamePlaces(before, flowAt(flow));
 });
