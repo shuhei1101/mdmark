@@ -248,6 +248,10 @@ files:
     visibility: internal
     description: '部品『mapの構成図』のモック: グループの右下の角のハンドルを常に出す案 A とポインターを重ねたときだけ出す案 B を、構成図の入れ子のグループと ER 図の分類の箱・狭い幅で並べる。グループの大きさを変える操作の外観を決めるときに参照する。'
     tags: [topic:モック, topic:図]
+  - path: components/map-mindmap-tidy/index.html
+    visibility: internal
+    description: '部品『mapのマインドマップ』のモック: 根を左端に配置して子を右へ記載順に上から並べる配置の案 A（親を子の並びの縦の中央）・案 B（親を子の並びの上端）、項目の枠線の内側の開閉のボタンの位置（名前の前・名前の後ろ）、枝を閉じる・項目を選ぶ・補足の layout・案内の enter の記載の警告・根を中央に配置する配置・配置の指定の誤り・狭い幅を並べる。マインドマップの配置と開閉のボタンの外観を決めるときに参照する。'
+    tags: [topic:モック, topic:図]
   - path: components/map-node-shapes/index.html
     visibility: internal
     description: '部品『mapの構成図』『mapのアーキテクチャ図』のモック: ノードに記載したアイコン・画像・円柱を構成図とアーキテクチャ図に描き、対応の無いアイコンの名前の記載の警告と、分岐のノードの今の見た目・案 A（角の菱形のマーク）・案 B（菱形）・案 C（左右の端を尖らせた六角形）を並べる。map の図のノードの形状とアイコンの外観を決めるときに参照する。'
@@ -1580,6 +1584,18 @@ files:
     visibility: internal
     description: '部品『表』のモック: アプリの画面が <mdmark-table> に列の定義と行のデータを指定して描いた表の、通常・押せる行・セルの編集の案 A（部品が入力欄を描く）と案 B（アプリが描く）・行の追加・セルの中身の差し替え・データの誤りの状態を並べる。表のカスタム要素の見せ方を決めるときに参照する。'
     tags: [topic:モック, topic:表]
+  - path: refs/924/index.md
+    visibility: internal
+    description: '#924（マインドマップの左起点の配置と項目の中の開閉のボタン）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'
+    tags: [topic:モック]
+  - path: refs/924/assets/mindmap-tidy.js
+    visibility: internal
+    description: '#924 のモックのマインドマップ: #649 のモックの処理から中へ入るを除き、根を左端に配置する配置の案 A・B と根を中央に配置する配置を切り替え、開閉のボタンを項目の枠線の内側に配置する処理。このモックの振る舞いを変えるときに参照する。'
+    tags: [topic:モック]
+  - path: refs/924/assets/mindmap-tidy.css
+    visibility: internal
+    description: '#924 のモックの規則: #649 のマインドマップの規則の上に、項目の枠線の内側の開閉のボタンと閉じた項目の子孫の数のバッジを重ねる。このモックの外観を変えるときに参照する。'
+    tags: [topic:モック]
   - path: refs/915/index.md
     visibility: internal
     description: '#915（map の図のアイコンと分岐のノード、右側の目次のピン止めの位置）の PR のモックへのリンク集。この PR で作ったモックを探すときに参照する。'

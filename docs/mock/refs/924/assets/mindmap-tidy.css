@@ -1,0 +1,84 @@
+/* #924 のマインドマップの規則: #649 の mindmap.css の上に重ね、開閉のボタンを項目の枠線の内側へ配置する */
+
+/* 開閉のボタンを持つ項目: ボタンの側の余白をボタンの幅だけ広げる */
+.mm-figure .mm-item.mm-has-toggle.mm-toggle-start {
+  padding-left: 40px;
+}
+.mm-figure .mm-item.mm-has-toggle.mm-toggle-end {
+  padding-right: 40px;
+}
+.mm-figure .mm-item.mm-has-toggle.mm-toggle-end:has(.mdmark-diagram-info) {
+  padding-right: 60px;
+}
+
+/* 開閉のボタン: フロー図のグループの開閉のボタンと同じ山形のアイコンだけのボタン。項目の縦の中央に配置する */
+.mm-figure .mm-item .mm-toggle {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mm-color, var(--mdmark-color-muted));
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.mm-figure .mm-item.mm-toggle-start .mm-toggle {
+  left: 10px;
+}
+.mm-figure .mm-item.mm-toggle-end .mm-toggle {
+  right: 10px;
+}
+.mm-figure .mm-item.mm-toggle-end:has(.mdmark-diagram-info) .mm-toggle {
+  right: 30px;
+}
+.mm-figure .mm-item .mm-toggle:hover {
+  background: color-mix(in srgb, var(--mm-color, var(--mdmark-color-text)) 12%, transparent);
+}
+.mm-figure .mm-item .mm-toggle:focus-visible {
+  outline: 2px solid var(--mdmark-color-link);
+  outline-offset: 1px;
+}
+.mm-figure .mm-item .mm-toggle .mdmark-diagram-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* 閉じた項目の子孫の数: 項目の右上に重ねるバッジ */
+.mm-figure .mm-item .mm-count {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 2;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--mm-color, var(--mdmark-color-text));
+  border-radius: 999px;
+  background: var(--mdmark-color-bg);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+/* 切り抜く形状（六角形・バン）は枠線の内側が狭いため、ボタンと余白を内側へ広げる */
+.mm-figure .mm-item:is([data-mm-shape="bang"], [data-mm-shape="hexagon"]).mm-toggle-start .mm-toggle {
+  left: 18px;
+}
+.mm-figure .mm-item:is([data-mm-shape="bang"], [data-mm-shape="hexagon"]).mm-toggle-end .mm-toggle {
+  right: 18px;
+}
+.mm-figure .mm-item:is([data-mm-shape="bang"], [data-mm-shape="hexagon"]).mm-has-toggle.mm-toggle-start {
+  padding-left: 56px;
+}
+.mm-figure .mm-item:is([data-mm-shape="bang"], [data-mm-shape="hexagon"]).mm-has-toggle.mm-toggle-end {
+  padding-right: 56px;
+}
