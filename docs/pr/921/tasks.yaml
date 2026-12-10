@@ -80,7 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T18:17:13.312835+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
+    note: MOD-472-203（mount.ts）・MOD-472-227（interact.ts）・MOD-801-1（media-modal.part.ts）・MOD-801-2（media-modal.interact.ts）
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:40.212059+00:00'
   - process: ドキュメント修正
     status: todo
     note: docs/guide/API.mark.md・docs/guide/記法.mark.md・docs/guide/記載する-画像と動画を配置する.md

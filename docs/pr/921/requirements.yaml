@@ -13,20 +13,28 @@ docs:
     updated_at: '2026-12-10T18:46:39.738683+00:00'
   - page: docs/module/MOD-801-1.ts.yaml
     new: false
-    change: renderMediaModal の引数に autoplay を付けない指定と、その単体テストを追加する
-    status: todo
+    change: renderMediaModal の引数に autoplay（省くと true）を追加し、単体テスト test_render_media_modal_when_no_autoplay を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
   - page: docs/module/MOD-801-2.ts.yaml
     new: false
-    change: attachMediaModal が指定を受け取り、開く時点で参照して play() を呼ぶかを決めることと、その単体テストを追加する
-    status: todo
+    change: attachMediaModal に引数 mediaAutoplay を追加し、開くたびに呼んで戻り値が false のときと例外のときは play() を呼ばないことと、単体テスト 2 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
   - page: docs/module/MOD-472-227.ts.yaml
     new: false
-    change: attachInteractions の options に指定を追加し、attachMediaModal へ指定する
-    status: todo
+    change: attachInteractions の options に mediaAutoplay を追加し、attachMediaModal へ指定することと単体テストを追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
   - page: docs/module/MOD-472-203.ts.yaml
     new: false
-    change: mount が指定を受け取って検証し、attachInteractions へ指定する
-    status: todo
+    change: MountOptions に mediaAutoplay を追加し、mount が関数かを検証して attachInteractions へ指定することと単体テスト 2 件を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T18:53:36.267785+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: mount の opts の一覧に指定を追加する
