@@ -22,3 +22,9 @@ confirmations:
     approver: shuhei1101
     commit: 8e1637d07bee7f1f284be7366aa39f772109b9b5
     thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4873682607
+  - topic: 分岐のノードを読み上げで伝える文言
+    decision: 名前の末尾に「、分岐」を加える（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 8e1637d07bee7f1f284be7366aa39f772109b9b5
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4874123071
