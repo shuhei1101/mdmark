@@ -393,6 +393,27 @@ test("test_collect_map_problems_when_mindmap", async () => {
   ).toBe(false);
 });
 
+// マインドマップの案内の手順の enter（異常系）
+test("test_collect_map_problems_when_mindmap_enter", async () => {
+  // 準備
+  const { collectMapProblems } = await loadCheck();
+  const { MINDMAP, MINDMAP_WALK_DATA } = await import("../../helpers/map.ts");
+  // 実行
+  const problems = collectMapProblems(
+    range(MINDMAP, MINDMAP_WALK_DATA),
+    CONFIG,
+    { includeUnknownKeys: true, idLinks: SKIP },
+  );
+  // 検証
+  const of = (kind: string) =>
+    problems.filter((problem) => problem.kind === kind);
+  expect(of("map_invalid_value")).toHaveLength(1);
+  const message = of("map_invalid_value")[0]?.message ?? "";
+  expect(message).toContain("walkthroughs[1].enter");
+  expect(message).toContain("削除");
+  expect(of("map_unknown_ref")).toEqual([]);
+});
+
 // マインドマップの 2 つ目の根（異常系）
 test("test_collect_map_problems_when_mindmap_second_root", async () => {
   // 準備

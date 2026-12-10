@@ -87,3 +87,34 @@ test("test_parse_map_args_when_retired", async () => {
   expect(result.unknownKeys).toEqual([]);
   expect(result.normalized).toBe('{"title":"再生"}');
 });
+
+// マインドマップの配置（正常系）
+test("test_parse_map_args_when_arrange", async () => {
+  // 準備
+  const { parseMapArgs } = await loadSpec();
+  // 実行
+  const result = parseMapArgs('{"arrange": "radial"}');
+  // 検証
+  expect(result.args.arrange).toBe("radial");
+  expect(result.problems).toEqual([]);
+  expect(result.unknownKeys).toEqual([]);
+  expect(result.normalized).toBe('{"arrange":"radial"}');
+});
+
+// 知らない配置の値（異常系）
+test("test_parse_map_args_when_arrange_unknown", async () => {
+  // 準備
+  const { parseMapArgs } = await loadSpec();
+  // 実行
+  const result = parseMapArgs('{"arrange": "tree"}');
+  // 検証
+  expect(result.problems.map((problem) => problem.kind)).toEqual([
+    "map_invalid_value",
+  ]);
+  const message = result.problems[0]?.message ?? "";
+  expect(message).toContain("tree");
+  expect(message).toContain("tidy");
+  expect(message).toContain("radial");
+  expect(result.args.arrange).toBeUndefined();
+  expect(result.normalized ?? "").not.toContain("arrange");
+});

@@ -175,6 +175,17 @@ test("test_convert_pure_block_when_off", async () => {
   expect(map.join("\n")).not.toContain("<!--");
 });
 
+// 見出しの行の `{#名前}` を取り除く（正常系）
+test("test_convert_pure_block_heading_name", async () => {
+  // 実行
+  const lines = await convertFirst("## メモ {#memo-a}\n\n## 空 {#}\n\na {#b}\n");
+  // 検証
+  expect(lines).toContain("## メモ");
+  expect(lines).toContain("## 空 {#}");
+  expect(lines).toContain("a {#b}");
+  expect(lines).not.toContain("## メモ {#memo-a}");
+});
+
 // 入れ子と重なる見出しのアンカー（正常系）
 test("test_toc_list", async () => {
   // 準備
@@ -192,4 +203,17 @@ test("test_toc_list", async () => {
     "  - [前提](#前提)",
     "- [導入](#導入-1)",
   ]);
+});
+
+// 見出しの名前をリンク先にし、名前と重なる文字のアンカーに `-1` を付ける（正常系）
+test("test_toc_list_when_named", async () => {
+  // 準備
+  const { tocList } = await loadBlocks();
+  // 実行
+  const lines = tocList([
+    { level: 2, text: "メモ" },
+    { level: 2, text: "案 A", name: "メモ" },
+  ]);
+  // 検証
+  expect(lines).toEqual(["- [メモ](#メモ-1)", "- [案 A](#メモ)"]);
 });

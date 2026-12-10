@@ -111,3 +111,26 @@ test("test_collect_includes_when_legacy", async () => {
   expect(Object.keys(result.includes)).toEqual(["共通/手順.md"]);
   expect(result.problems).toEqual([]);
 });
+
+// 見出しの名前を指す取り込みを問題にしない（正常系）
+test("test_collect_includes_when_heading_named", async () => {
+  // 準備
+  const { collectIncludes } = await loadIncludes();
+  const root = await createTempDir();
+  const markdown =
+    '# 案内\n\n<!-- include: {"path": "共通/手順.md", "heading": "cleanup"} -->\n';
+  await writeFiles(root, {
+    "mdmark.config.yaml": "",
+    "docs/guide.md": markdown,
+    "docs/共通/手順.md": "## 準備\n\nA\n\n## 片付け {#cleanup}\n\nB\n",
+  });
+  // 実行
+  const result = await collectIncludes({
+    docPath: join(root, "docs/guide.md"),
+    markdown,
+    root,
+  });
+  // 検証
+  expect(Object.keys(result.includes)).toEqual(["共通/手順.md"]);
+  expect(result.problems).toEqual([]);
+});

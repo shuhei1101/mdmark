@@ -127,6 +127,29 @@ test("test_select_heading_section", async () => {
   expect(missing).toBeNull();
 });
 
+// 見出しの名前の一致を文字の ID の一致より優先する（正常系）
+test("test_select_heading_section_when_named", async () => {
+  // 準備
+  const { selectHeadingSection } = await loadIncludes();
+  const tokens = new MarkdownIt().parse(
+    "## メモ\n\nA\n\n## 案 A\n\nB\n\n### メモ {#a-memo}\n\nC\n\n## 決定 {#メモ}\n\nD\n",
+    {},
+  );
+  // 実行
+  const byName = selectHeadingSection(tokens, "a-memo");
+  const preferred = selectHeadingSection(tokens, "メモ");
+  // 検証
+  const named = (byName ?? []).map((token) => token.content);
+  expect(named[1]).toBe("メモ {#a-memo}");
+  expect(named).toContain("C");
+  expect(named).not.toContain("B");
+  expect(named).not.toContain("D");
+  const decided = (preferred ?? []).map((token) => token.content);
+  expect(decided[1]).toBe("決定 {#メモ}");
+  expect(decided).toContain("D");
+  expect(decided).not.toContain("A");
+});
+
 // 範囲の行を返却し、越えたら行の数を返却する（正常系）
 test("test_select_lines", async () => {
   // 準備
