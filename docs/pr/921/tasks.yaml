@@ -35,9 +35,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T18:17:13.312835+00:00'
   - process: 単一ユースケース設計
-    status: todo
+    status: done
     updated_by: planner
-    updated_at: '2026-12-10T18:18:18.693331+00:00'
+    updated_at: '2026-12-10T18:21:46.927406+00:00'
     note: docs/scenario/SC-801-1.yaml（動画と音声をモーダルで再生する）に、利用側が指定したときは再生を始めずに開く流れを追加する
   - process: モック作成
     status: skipped
