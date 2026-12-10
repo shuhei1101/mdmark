@@ -90,8 +90,10 @@ docs:
     updated_at: '2026-12-10T22:03:49.729644+00:00'
   - page: docs/test-procedure/TP-472-1.yaml
     new: false
-    change: ランナーで回す層の前提に、依存とブラウザのキャッシュと develop での作成を追加する（記載が要る場合）
-    status: todo
+    change: ランナーで回す層の前提に、依存とブラウザのキャッシュと develop での作成を追加する（記載が要る場合）。キャッシュの復元は workflow の中で完結し、run_runner のコマンドも前提も変わらないため、記載は不要
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:27:52.996703+00:00'
 scope_out:
   - item: 見出しで区切れない範囲に範囲のマーカーで名前を付けて取り込む記載方法（#917 の参考の一案）
     reason: '#917 の終了の条件は見出しに名前を付けて取り込むことで、範囲に名前を付ける要望は無い'
