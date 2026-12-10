@@ -149,3 +149,21 @@ test("test_transparent_page_bg", async () => {
     });
   }
 });
+
+// 再生を始めない指定の動画は、autoplay を持たず、再生バー・タイトル・キャプションは Video と同じに出す（NoAutoplay）
+test("test_no_autoplay", async () => {
+  // 準備・実行
+  const page = await open("no-autoplay");
+  // 検証
+  const modal = await readModal(page);
+  expect(modal.tag).toBe("video");
+  expect(modal.attributes).toMatchObject({
+    controls: "",
+    playsinline: "",
+    "aria-label": "素材 2",
+  });
+  expect(modal.attributes).not.toHaveProperty("autoplay");
+  expect(modal.attributes.poster).toBeTruthy();
+  expect(modal.title).toBe("素材 2");
+  expect(modal.caption).toBe("操作の画面");
+});
