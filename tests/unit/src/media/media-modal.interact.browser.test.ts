@@ -44,8 +44,8 @@ function openerHtml(src: string, label: string): string {
   return `<button class="mdmark-media-open" type="button" aria-haspopup="dialog" data-media-kind="video" data-media-src="${src}"><span class="mdmark-media-open-label">${label}</span></button>`;
 }
 
-/** 再生のボタン 2 つを描いた要素に操作を付けて返却する */
-async function setup(): Promise<{
+/** 再生のボタン 2 つを描いた要素に操作を付けて返却する。`mediaAutoplay` を指定するとそのまま操作へ指定する */
+async function setup(mediaAutoplay?: () => boolean): Promise<{
   root: HTMLElement;
   buttons: HTMLButtonElement[];
   detach: () => void;
@@ -54,7 +54,10 @@ async function setup(): Promise<{
   const root = createRootFromHtml(
     `<p>${openerHtml("m1.mp4", "素材 1")}</p><p>${openerHtml("m2.mp4", "素材 2")}</p>`,
   );
-  const detach = attachMediaModal(root);
+  const detach =
+    mediaAutoplay === undefined
+      ? attachMediaModal(root)
+      : attachMediaModal(root, mediaAutoplay);
   detachers.push(detach);
   const buttons = [
     ...root.querySelectorAll<HTMLButtonElement>("button.mdmark-media-open"),
@@ -150,4 +153,65 @@ test("test_attach_media_modal_when_cleaned_up", async () => {
   await userEvent.click(buttons[0]);
   // 検証
   expect(root.querySelector("dialog.mdmark-media-modal")).toBeNull();
+});
+
+// 戻り値が false の間は再生を始めず、true に切り替えた後は再生する（正常系）
+test("test_attach_media_modal_when_autoplay_off", async () => {
+  // 準備
+  let allow = false;
+  let asked = 0;
+  const { root, buttons } = await setup(() => {
+    asked += 1;
+    return allow;
+  });
+  // 実行（指定したまま開く）
+  await userEvent.click(buttons[0]);
+  const firstVideo = openDialog(root).querySelector("video");
+  const playedFirst = calls.play;
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => {
+    expect(root.querySelector("dialog.mdmark-media-modal")).toBeNull();
+  });
+  // 実行（指定を解除して開く）
+  allow = true;
+  await userEvent.click(buttons[0]);
+  const secondVideo = openDialog(root).querySelector("video");
+  // 検証
+  expect(firstVideo?.hasAttribute("autoplay")).toBe(false);
+  expect(playedFirst).toBe(0);
+  expect(secondVideo?.hasAttribute("autoplay")).toBe(true);
+  expect(calls.play).toBe(1);
+  expect(asked).toBe(2);
+});
+
+// 再生の開始の指定が例外を投げると再生を始めずに開き、console.error に出す（異常系）
+test("test_attach_media_modal_when_autoplay_throws", async () => {
+  // 準備
+  const error = new Error("boom");
+  const logged: unknown[][] = [];
+  vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+    logged.push(args);
+  });
+  const uncaught: unknown[] = [];
+  const onError = (event: ErrorEvent): void => {
+    uncaught.push(event.error);
+  };
+  window.addEventListener("error", onError);
+  const { root, buttons } = await setup(() => {
+    throw error;
+  });
+  // 実行
+  try {
+    await userEvent.click(buttons[0]);
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  // 検証
+  const video = openDialog(root).querySelector("video");
+  expect(video?.hasAttribute("autoplay")).toBe(false);
+  expect(calls.play).toBe(0);
+  expect(logged).toHaveLength(1);
+  expect(logged[0]).toContain("mediaAutoplay");
+  expect(logged[0]).toContain(error);
+  expect(uncaught).toEqual([]);
 });

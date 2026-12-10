@@ -330,6 +330,30 @@ test("test_attach_interactions_when_media_off", async () => {
   expect(root.querySelector("dialog.mdmark-media-modal")).toBeNull();
 });
 
+// 再生の開始の指定を再生のダイアログへ指定する（正常系）
+test("test_attach_interactions_when_media_autoplay", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() =>
+    Promise.resolve(),
+  );
+  const { root, features } = createRoot("![操作](demo.mp4){modal}\n");
+  detachers.push(
+    attachInteractions({
+      root,
+      features: { ...features, media: true },
+      placement: "top",
+      mediaAutoplay: () => false,
+    }),
+  );
+  // 実行
+  root.querySelector<HTMLButtonElement>("button.mdmark-media-open")?.click();
+  // 検証
+  const video = root.querySelector("dialog.mdmark-media-modal video");
+  expect(video).not.toBeNull();
+  expect(video?.hasAttribute("autoplay")).toBe(false);
+});
+
 // コードブロックとファイルツリーに折り返しのボタンを付ける（正常系）
 test("test_attach_interactions_when_code_wrap", async () => {
   // 準備
