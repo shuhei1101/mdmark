@@ -35,6 +35,7 @@ import {
   type AxisGridPlacement,
 } from "./axis-grid-layout.ts";
 import type { MapChange } from "./data.ts";
+import { lucideIconOf, MAP_DECISION_ICON } from "./icon-names.ts";
 import {
   estimateTextWidth,
   LABEL_METRICS,
@@ -473,6 +474,9 @@ const MAP_NODE_KEYS =
 const MAP_LINK_KEYS =
   "Space Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight";
 
+/** 分岐のノードのスクリーンリーダー向けの名前の末尾（`（選択中）` はその後ろ） */
+export const MAP_DECISION_SUFFIX = "、分岐";
+
 /** 選べるノード・参加者のスクリーンリーダー向けの名前（選んでいれば末尾に「（選択中）」） */
 export const selectableName = (name: string, selected: boolean): string =>
   selected ? `${name}（選択中）` : name;
@@ -521,6 +525,7 @@ const flowNode = (args: MapFlowArgs, node: MapNode): MdmarkDiagramNode => {
     h: node.h,
     name: node.label ?? node.lines.join(""),
     style: flowNodeStyle(args, node),
+    ...(node.img === undefined ? {} : { img: node.img }),
     ...(note === undefined ? {} : { hint: note }),
     ...(href === undefined ? {} : { href }),
   };
@@ -544,6 +549,15 @@ const mermaidPaint = (
   };
 };
 
+/** ノードの種類の行のアイコン（分岐のアイコン、記載したアイコン、種類のアイコンの順に決める） */
+const nodeIcon = (
+  node: MapNode,
+  kindIcon: string | undefined,
+): string | undefined => {
+  if (node.decision === true) return MAP_DECISION_ICON;
+  return node.icon === undefined ? kindIcon : lucideIconOf(node.icon).icon;
+};
+
 /** ノードの種類の行・アイコン・形状・色 */
 const flowNodeStyle = (
   args: MapFlowArgs,
@@ -555,7 +569,7 @@ const flowNodeStyle = (
   const changed = args.changes?.[node.id] !== undefined;
   return {
     label: note ? STATE_SHAPE_NAMES.note : kind.label,
-    icon: kind.icon,
+    icon: nodeIcon(node, kind.icon),
     // layoutMap は map の種類の形状に無い Mermaid の形状だけを持たせる
     shape: (node.shape as MdmarkMermaidShape | undefined) ?? kind.shape,
     color: args.colors?.[node.id] ?? kind.color,
@@ -737,7 +751,12 @@ const markFlowNode = (
     );
   }
   const selected = selectedIds.has(node.id);
-  const name = escapeHtml(selectableName(nameOf(node.id), selected));
+  const name = escapeHtml(
+    selectableName(
+      `${nameOf(node.id)}${node.decision === true ? MAP_DECISION_SUFFIX : ""}`,
+      selected,
+    ),
+  );
   if (args.links?.[node.id] !== undefined) {
     const linked = html.replace(
       new RegExp(
@@ -752,7 +771,7 @@ const markFlowNode = (
     new RegExp(
       `(<div class="[^"]*map-kinded[^"]*"[^>]*\\sdata-node="${value}"[^>]*>)`,
     ),
-    `$1<span class="mdmark-diagram-node-hit"${ownerAttribute(plainOwnerId(args, node.id))} data-drag-owner role="button" tabindex="0" aria-roledescription="ノード" aria-keyshortcuts="${MAP_NODE_KEYS}" aria-label="${name}"></span>`,
+    `$1<span class="mdmark-diagram-node-hit"${ownerAttribute(plainOwnerId(args, node.id))} data-drag-owner role="button" tabindex="0" aria-roledescription="ノード" aria-keyshortcuts="${MAP_NODE_KEYS}"${node.decision === true ? " data-decision" : ""} aria-label="${name}"></span>`,
   );
   return selected ? markSelected(hit, value) : hit;
 };
@@ -3222,10 +3241,13 @@ export const rewireMapArchitecture = (args: {
   });
 };
 
-/** アイコンの名前の svg（まとめたアイコンだけ。無ければ空） */
+/** アイコンの名前の svg。まとめていないアイコンは読み込む場所を配置する（名前が無ければ空） */
 const archIconHtml = (name: string | undefined): string => {
-  const node = name === undefined ? undefined : bundledIconNode(name);
-  return node ? iconNodeSvg(node as unknown as MdmarkIconNode) : "";
+  if (name === undefined) return "";
+  const node = bundledIconNode(name);
+  return node
+    ? iconNodeSvg(node as unknown as MdmarkIconNode)
+    : `<span class="mdmark-map-icon" data-icon="${escapeHtml(name)}" aria-hidden="true"></span>`;
 };
 
 /** 部品『mapのアーキテクチャ図』の引数。`layout` の線は rewireMapArchitecture で引き直した線 */

@@ -38,19 +38,17 @@ const attachStoryDiagrams = async (): Promise<void> => {
       continue;
     }
     fitted.add(root);
-    // 保った高さのストーリーは、付ける前に図の高さを sessionStorage に入れる（無いストーリーは前の高さを残さない）
+    // 保った高さのストーリーは、付ける前に図の高さを高さの記録に入れる
     const title =
       root.querySelector(".mdmark-diagram-title")?.textContent ?? "";
-    const key = `mdmark-diagram-height:${window.location.pathname}#0:${title}`;
+    const heights = new Map<string, number>();
     if (marker.dataset.storyHeight) {
-      sessionStorage.setItem(key, marker.dataset.storyHeight);
-    } else {
-      sessionStorage.removeItem(key);
+      heights.set(`0:${title}`, Number(marker.dataset.storyHeight));
     }
     const { attachDiagrams } = await import(
       /* @vite-ignore */ `${window.location.origin}/render/diagram.js`
     );
-    attachDiagrams({ root, placement: "bottom" });
+    attachDiagrams({ root, placement: "bottom", heights });
     if (marker.dataset.storyFocus) {
       root.querySelector<HTMLElement>(marker.dataset.storyFocus)?.focus();
     }
@@ -77,7 +75,7 @@ const attachStoryMediaResizes = async (): Promise<void> => {
     const { attachMediaResizes } = await import(
       /* @vite-ignore */ `${window.location.origin}/render/media-resize.js`
     );
-    attachMediaResizes({ root, storage: null });
+    attachMediaResizes({ root, widths: new Map<string, number>() });
     const handle = root.querySelector<HTMLButtonElement>(
       ".mdmark-media-resize",
     );

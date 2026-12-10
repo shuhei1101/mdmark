@@ -2310,6 +2310,12 @@ files:
     related:
       - to: src/map/flowchart.ts
         type: tests
+  - path: unit/src/map/icon-names.test.ts
+    description: src/map/icon-names.ts を確認する単体テスト。icon-names.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:図]
+    related:
+      - to: src/map/icon-names.ts
+        type: tests
   - path: unit/src/map/sequence.test.ts
     description: src/map/sequence.ts を確認する単体テスト。sequence.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図]
@@ -2798,12 +2804,6 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:保存]
     related:
       - to: src/shared/document-state.logic.ts
-        type: tests
-  - path: unit/src/shared/stored-size.logic.test.ts
-    description: 'src/shared/stored-size.logic.ts（「リサイズハンドルで変えた大きさの保存・読み込みとキー」）を確認する単体テスト。stored-size.logic.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
-    tags: [topic:単体テスト, tool:vitest, topic:保存]
-    related:
-      - to: src/shared/stored-size.logic.ts
         type: tests
   - path: unit/src/shared/part-states.interact.browser.test.ts
     description: 'src/shared/part-states.interact.ts を確認するブラウザで実行する単体テスト。part-states.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'

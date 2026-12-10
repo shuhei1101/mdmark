@@ -206,13 +206,17 @@ function activateGuides(
   }
 }
 
-/** 表の上に見本の表示を切り替えるボタンの帯を配置する。元に戻す関数を返却する */
+/** 表の上に見本の表示を切り替えるボタンの帯を配置し、記録した表示で始めて切り替えるたびに記録する。元に戻す関数を返却する */
 function attachExampleBar(options: {
   wrapper: HTMLElement;
   layout: HTMLElement;
   example: HTMLElement;
+  /** 部品の開閉の記録（省くと記録しない） */
+  states: PartStates | undefined;
+  /** 見本の表示の記録の鍵 */
+  key: string;
 }): () => void {
-  const { wrapper, layout, example } = options;
+  const { wrapper, layout, example, states, key } = options;
   const bar = document.createElement("div");
   bar.className = "mdmark-tree-bar";
   bar.innerHTML = renderTreeTools({
@@ -224,8 +228,8 @@ function attachExampleBar(options: {
   const button = bar.querySelector<HTMLButtonElement>(
     "button.mdmark-tree-example-toggle",
   );
-  const onToggle = (): void => {
-    const hidden = !layout.classList.contains("is-example-hidden");
+  /** 見本を隠す・表示する */
+  const show = (hidden: boolean): void => {
     layout.classList.toggle("is-example-hidden", hidden);
     example.hidden = hidden;
     if (button) {
@@ -233,6 +237,17 @@ function attachExampleBar(options: {
       button.textContent = hidden ? "見本を表示" : "見本を隠す";
     }
   };
+  const onToggle = (): void => {
+    const hidden = !layout.classList.contains("is-example-hidden");
+    show(hidden);
+    recordOpen({ states, key, open: !hidden, marker: "" });
+  };
+  if (
+    states !== undefined &&
+    !startOpen({ states, key, marker: "", markerOpen: true })
+  ) {
+    show(true);
+  }
   button?.addEventListener("click", onToggle);
   return () => {
     button?.removeEventListener("click", onToggle);
@@ -512,7 +527,13 @@ export function attachTableTree(options: {
       attributeFilter: ["hidden"],
     });
     cleanups.push(() => panels.disconnect());
-    const detachBar = attachExampleBar({ wrapper, layout, example });
+    const detachBar = attachExampleBar({
+      wrapper,
+      layout,
+      example,
+      states,
+      key: keyOf("#example"),
+    });
     cleanups.push(() => {
       example.removeEventListener("click", onExampleClick);
       detachBar();

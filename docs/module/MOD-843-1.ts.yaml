@@ -21,7 +21,7 @@ constants:
     title: 状態を保つ文書の数の上限
     container: src/shared/document-state.logic.ts
     summary: 状態を保つ文書のキーの数の上限。超えたら最も前に書き込んだキーから削除する
-    value: '12'
+    value: '9'
     refs:
       - IF-472-35#constraints[文書のキーで状態を保つ]
     reason: |-
@@ -30,10 +30,10 @@ constants:
       | 項目 | 値 |
       | --- | --- |
       | 外部の上限 | sessionStorage の 1 オリジンの上限 5 MiB |
-      | 文書の状態に割り当てる量 | 上限の 20%（1 MiB）。残りは利用側のアプリと mdmark のほかのキー（図の状態・大きさ・ビュワーの表示の状態）に残す |
-      | 最も大きい 1 件の記録 | リポジトリの最も大きい文書（記法のガイド。見出し 188・コードブロックと details の範囲 132）の全ての部品を変えたときの約 320 件 × 約 100 文字 ≒ 32,000 文字。UTF-16 で約 64 KB |
+      | 文書の状態に割り当てる量 | 上限の 20%（1 MiB）。残りは利用側のアプリと mdmark のほかのキー（`group` を持つタブの選択・ビュワーの履歴の項目の位置）に残す |
+      | 最も大きい 1 件の記録 | 部品と図を合わせて最も大きい文書の約 90 KB。部品の開閉が最も多い記法のガイド（見出し 188・コードブロックと details の範囲 132）の全ての部品を変えたときは約 320 件 × 約 100 文字 ≒ 32,000 文字（UTF-16 で約 64 KB）。map の範囲が最も多い map の記法のガイド（図 22 個）の全てのノードを動かしたときは約 22 × 1,500 文字 ≒ 33,000 文字（約 66 KB）に部品の約 24 KB を加えた約 90 KB |
       | 安全率 | 20% |
-      | 上限 | 1 MiB × 0.8 ÷ 64 KB = 12.8 → 12 |
+      | 上限 | 1 MiB × 0.8 ÷ 90 KB = 9.3 → 9 |
 data_models:
   - name: DocumentState
     title: 保つ文書の状態
@@ -47,13 +47,22 @@ data_models:
         description: セクションの開閉（`SectionStates` の中身）
       - name: parts
         type: 'Record<string, { open: boolean; marker: string }>'
-        description: 部品の開閉のうち、種類が `details`（details の範囲と `collapse` のタブ・ステップ）・`tree`・`code` のもの（`PartStates` の中身から絞ったもの）
+        description: 部品の開閉のうち、種類が `details`（details の範囲と `collapse` の表・タブ・ステップ）・`tree`・`code`・`row-detail`・`table-tree`（階層の表の行と YAML の見本）のもの（`PartStates` の中身から絞ったもの）
       - name: tabs
         type: 'Record<string, { name: string; marker: string }>'
         description: 組の無いタブの選んだタブ名（`TabStates` の中身）
       - name: tables
         type: 'Record<string, { sort: TableState["sort"]; filters: TableState["filters"]; marker: string }>'
         description: 表の並べ替えと絞り込み（`TableSortFilterStates` の中身）
+      - name: maps
+        type: Record<string, Partial<MapState>>
+        description: map の図の状態（図の番号ごと。`MapState` は `src/map/state.ts` から型だけを読み込む）
+      - name: diagramHeights
+        type: Record<string, number>
+        description: 図の表示する枠の高さ（`diagramHeightKey` の鍵ごと。px）
+      - name: mediaWidths
+        type: Record<string, number>
+        description: 動画の幅（`mediaWidthKey` の鍵ごと。px）
   - name: DocumentStates
     title: 文書の状態の記録
     container: src/shared/document-state.logic.ts
@@ -72,6 +81,15 @@ data_models:
       - name: tableStates
         type: TableSortFilterStates
         description: 表の並べ替えと絞り込みの記録
+      - name: mapStates
+        type: Map<string, Partial<MapState>>
+        description: map の図の状態の記録（図の番号ごと）
+      - name: diagramHeights
+        type: Map<string, number>
+        description: 図の表示する枠の高さの記録
+      - name: mediaWidths
+        type: Map<string, number>
+        description: 動画の幅の記録
       - name: flush
         type: () => void
         description: 保留した通知があればその場で `onChange` を呼ぶ関数
@@ -104,8 +122,9 @@ functions:
     scope: internal
     summary: '`storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する'
     description: |-
-      `storage` が `null`・値が無い・JSON として読み込めない・4 つのキーがオブジェクトでないときは `undefined` を返却する。
-      値の要素のうち `open`・`marker`・`name` の型が合わないものは除いて返却する。
+      `storage` が `null`・値が無い・JSON として読み込めない・`sections`・`parts`・`tabs`・`tables` のどれかがオブジェクトでないときは `undefined` を返却する。
+      `maps`・`diagramHeights`・`mediaWidths` は、無いかオブジェクトでなければ空のオブジェクトにする。
+      値の要素のうち `open`・`marker`・`name` の型が合わないもの、`maps` のオブジェクトでない値、`diagramHeights`・`mediaWidths` の正の整数でない値は除いて返却する。
       `getItem` の例外は `console.warn` に出して `undefined` を返却する
     args:
       - name: options
@@ -128,6 +147,12 @@ functions:
         condition: '`storage` の `key` が `abc`・`[]`・`{"sections":1}`、`storage` が `null`'
         mock: 同上
         expected: どれも `undefined`
+      - name: test_read_document_state_when_map_and_sizes
+        case: 正常
+        summary: 図の状態と大きさを読み込み、合わない値を除く
+        condition: '`storage` の `key` に、4 つのキーと `maps` の `{"1": {"collapsed": ["store"]}, "2": 3}`・`diagramHeights` の `{"0:流れ": 420, "1:表": "abc"}`・`mediaWidths` の `{"0:clip.mp4": -5}` を持つ状態の JSON と、4 つのキーだけを持つ状態の JSON'
+        mock: '`Map` で包んだ `Storage` の構造のオブジェクト'
+        expected: '前者は `maps` が `{"1": {"collapsed": ["store"]}}`・`diagramHeights` が `{"0:流れ": 420}`・`mediaWidths` が `{}`。後者は 3 つとも `{}`'
       - name: test_read_document_state_when_storage_throws
         case: 異常
         summary: 読み込みの例外は警告にする
@@ -177,7 +202,7 @@ functions:
     container: src/shared/document-state.logic.ts
     kind: 関数
     scope: internal
-    summary: 読み込んだ状態を入れた 4 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ
+    summary: 読み込んだ状態を入れた 7 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ
     description: |-
       記録は `Map` を継承し、`set`・`delete`・`clear` の後に、通知を保留していなければ `queueMicrotask` で `onChange` の呼び出しを 1 回予約する（右側の目次のボタンや Shift を押した一括開閉でも記載を 1 回にする）。
       返却する `flush` は、保留した通知があればその場で `onChange` を呼び、予約した呼び出しを何もしないものにする。
@@ -208,7 +233,7 @@ functions:
     container: src/shared/document-state.logic.ts
     kind: 関数
     scope: internal
-    summary: 記録の組を `DocumentState` にする。`partStates` は鍵の種類（最初の `|` の前）が `details`・`tree`・`code` のものだけを入れる
+    summary: 記録の組を `DocumentState` にする。`partStates` は鍵の種類（最初の `|` の前）が `details`・`tree`・`code`・`row-detail`・`table-tree` のものだけを入れ、`mapStates`・`diagramHeights`・`mediaWidths` はそのまま入れる
     args:
       - name: states
         type: DocumentStates
@@ -220,16 +245,25 @@ functions:
     unit_tests:
       - name: test_document_state_of
         case: 正常
-        summary: 保たない種類の部品の開閉を除く
-        condition: '`partStates` に `details|s|0`・`tree|s|0|app`・`code|s|0|3`・`row-detail|s|0|a`・`callout|s|0`・`frontmatter||0`・`table-tree|s|0|a` を持つ記録の組'
+        summary: 保たない種類の部品の開閉を除き、図の状態と大きさを入れる
+        condition: '`partStates` に `details|s|0`・`tree|s|0|app`・`code|s|0|3`・`row-detail|s|0|a`・`callout|s|0`・`frontmatter||0`・`table-tree|s|0|a`・`table-tree|s|0|#example` を持ち、`mapStates` に `1` の状態・`diagramHeights` に `0:流れ` の `420` を持つ記録の組'
         mock: なし
-        expected: '`parts` の鍵が `details|s|0`・`tree|s|0|app`・`code|s|0|3` の 3 つ'
+        expected: '`parts` の鍵が `details|s|0`・`tree|s|0|app`・`code|s|0|3`・`row-detail|s|0|a`・`table-tree|s|0|a`・`table-tree|s|0|#example` の 6 つ（`callout`・`frontmatter` を除く）。`maps` が `1` の状態、`diagramHeights` が `{"0:流れ": 420}`、`mediaWidths` が `{}`'
 notes:
+  状態を保つ部品の追加先: |-
+    読者が変えた状態を保つ部品を追加するときは、次のとおりにする。部品ごとに別の sessionStorage・localStorage のキーを作らない。
+
+    1. `DocumentState` と `DocumentStates` に、その部品の状態のキーと記録（`Map`）を追加する。部品の開閉だけなら、`PART_SELECTORS` の種類を `documentStateOf` が入れる種類に加える
+    2. `readDocumentState` に、追加したキーの値の確認（無いときは空）を加える
+    3. `documentStateOf` に、記録から状態への写しを加える
+    4. `mount` が部品の操作を付けるときに、追加した記録を渡す。部品はその記録だけを読み書きし、`opts.documentKey` を省いたときは `mount` が渡す保たない記録を使用する
+    5. インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」の一覧に状態を加え、`DOCUMENT_STATE_LIMIT` の見積もりを見直す
   再利用と新規作成の判定: |-
     | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
     | --- | --- | --- | --- |
     | `documentStateKey`・`readDocumentState`・`writeDocumentState` | sessionStorage・storage・保つ・key | `stored-size.logic.ts` の `storedSizeKey`・`readStoredSize`・`writeStoredSize`、`viewer/view-state.ts` | 別に新規作成する。`readStoredSize`・`writeStoredSize` は 1 つの数だけを読み込んで記載し、上限を超えたキーの削除を持たない。`view-state.ts` はビュワーの履歴の項目ごとの表示の状態で、持ち主と保つ単位が違う |
     | `createDocumentStates`・`documentStateOf` | SectionStates・PartStates・Map | `section.interact.ts` の `SectionStates`、`part-states.interact.ts` の `PartStates` | 型は既存を使用し、変わったときに通知する記録と保つ状態への変換を新規作成する。既存の記録は `mount` の中だけの `Map` で、変更を通知しない |
+    | `DocumentState` の `maps`・`diagramHeights`・`mediaWidths` と、`DocumentStates` の `mapStates`・`diagramHeights`・`mediaWidths` | sessionStorage・高さ・幅・map の状態 | `stored-size.logic.ts` の `readStoredSize`・`writeStoredSize`・`storedSizeKey`、`map/state.ts` の `MAP_STATE_KEY_PREFIX` と sessionStorage の読み書き | 既存を広げる。どれも「読者が変えた部品の状態を同じタブで戻す」という同じ知識のため、文書の状態の 1 つの入れ物に移し、`stored-size.logic.ts` と map の状態の sessionStorage のキーを削除する |
 tags:
   - name: action:復元
   - name: topic:部品

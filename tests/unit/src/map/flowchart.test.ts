@@ -255,6 +255,38 @@ test("test_parse_flowchart_when_mermaid_shapes", async () => {
   ]);
   expect(chart.nodes.find((node) => node.id === "P")?.label).toBe("文書");
   expect(chart.nodes.find((node) => node.id === "R")?.label).toBe("User");
+  expect(chart.nodes.find((node) => node.id === "R")?.icon).toBe("fa:user");
+});
+
+// アイコン・画像・円柱・分岐の記法を読み取る（正常系）
+test("test_parse_flowchart_when_icon_img_shapes", async () => {
+  // 準備
+  const { parseFlowchart } = await loadFlowchart();
+  const source = [
+    "flowchart LR",
+    '  A@{ icon: "fa:database", label: "顧客" }',
+    '  B@{ img: "logo.png", label: "ロゴ" }',
+    "  C[(保存先)]",
+    '  G@{ shape: database, label: "台帳" }',
+    '  H@{ shape: db, label: "控え" }',
+    "  E{在庫があるか}",
+    '  I@{ shape: diamond, label: "承認するか" }',
+    '  J@{ shape: decision, label: "再送するか" }',
+    '  K@{ shape: question, label: "続けるか" }',
+  ].join("\n");
+  // 実行
+  const chart = parseFlowchart(source);
+  const node = (id: string) => chart.nodes.find((item) => item.id === id);
+  // 検証
+  expect(chart.problems).toEqual([]);
+  expect(node("A")).toMatchObject({ icon: "fa:database", shape: "rect" });
+  expect(node("B")?.img).toBe("logo.png");
+  for (const id of ["C", "G", "H"]) {
+    expect(node(id)?.shape).toBe("cylinder");
+  }
+  for (const id of ["E", "I", "J", "K"]) {
+    expect(node(id)?.shape).toBe("rhombus");
+  }
 });
 
 // 線の端・見えない線・線の長さ・線の属性の行を読み取る（正常系）

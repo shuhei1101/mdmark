@@ -1,10 +1,14 @@
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
+import { lucideIconOf, MAP_ICON_NAMES } from "./icon-names.ts";
 import type { MapOverride } from "./layout.ts";
 import { MAP_ARCH, type MapArchEdge, mapClosedGroupSize } from "./map.part.ts";
 import type { MapKind, MapProblem } from "./spec.ts";
 
-/** architecture-beta のアイコンの名前 */
-export type ArchIcon = "cloud" | "database" | "disk" | "internet" | "server";
+/** architecture-beta の組み込みのアイコンの名前 */
+const ARCH_ICONS = ["cloud", "database", "disk", "internet", "server"] as const;
+
+/** architecture-beta のアイコンの名前（組み込みの 5 種類か、`:` を含む外部のアイコン集の名前を記載したまま） */
+export type ArchIcon = string;
 
 /** group */
 export type ArchGroup = {
@@ -38,23 +42,14 @@ export type ArchitectureDiagram = {
   problems: MapProblem[];
 };
 
-/** アイコンの名前ごとの Lucide のアイコンの名前 */
-export const ARCH_LUCIDE_ICONS = {
-  cloud: "cloud",
-  database: "database",
-  disk: "hard-drive",
-  internet: "globe",
-  server: "server",
-} as const satisfies Record<ArchIcon, string>;
-
 /** アーキテクチャ図のノードの種類（設定の map.kinds に重ねる。キーは設定と重ならない名前） */
 export const MAP_ARCH_KINDS: Record<string, MapKind> = {
   "mdmark-arch-service": { shape: "rounded" },
   "mdmark-arch-junction": { shape: "rounded" },
   ...Object.fromEntries(
-    Object.entries(ARCH_LUCIDE_ICONS).map(([name, icon]) => [
+    ARCH_ICONS.map((name) => [
       `mdmark-arch-${name}`,
-      { icon, shape: "rounded" as const },
+      { icon: MAP_ICON_NAMES[name], shape: "rounded" as const },
     ]),
   ),
 };
@@ -83,14 +78,19 @@ const invalid = (line: number, message: string): MapProblem => ({
 const unreadableText = (line: number, raw: string): string =>
   `${line + 1} 行目 \`${raw.trim()}\` を読めません。Mermaid の architecture-beta の記法（\`{ID}:R --> L:{ID}\` など）で記載してください。`;
 
+/** 対応表に無い外部のアイコン集の名前の項目の文 */
+const unknownIconText = (icon: string): string =>
+  `アイコン \`${icon}\` は描けないため、既定のアイコンで描いています。対応表にある名前（\`fa:user\`・\`logos:aws-s3\` など）を記載してください。`;
+
 /** 知らないアイコンの項目の文 */
 const iconText = (line: number, icon: string): string =>
   `${line + 1} 行目のアイコン \`${icon}\` は描けません。\`cloud\`・\`database\`・\`disk\`・\`internet\`・\`server\` のどれかにしてください。`;
 
-/** アイコンの名前（知らない名前は `undefined`） */
+/** アイコンの名前（組み込みの 5 種類と `:` を含む名前。ほかは `undefined`） */
 const iconOf = (name: string | undefined): ArchIcon | undefined =>
-  name !== undefined && name in ARCH_LUCIDE_ICONS
-    ? (name as ArchIcon)
+  name !== undefined &&
+  ((ARCH_ICONS as readonly string[]).includes(name) || name.includes(":"))
+    ? name
     : undefined;
 
 /** 矢じりを付ける端 */
@@ -98,6 +98,35 @@ const headOf = (tail: boolean, head: boolean): ArchEdge["head"] => {
   if (tail && head) return "both";
   if (head) return "end";
   return tail ? "start" : "none";
+};
+
+/** 記載したアイコンの名前の項目を足す。知らない名前は `map_invalid`、対応表に無い外部のアイコン集の名前は同じ名前を 1 件だけ `map_unknown_icon` にする */
+const checkIcon = (
+  diagram: ArchitectureDiagram,
+  item: {
+    written: string | undefined;
+    icon: ArchIcon | undefined;
+    line: number;
+  },
+): void => {
+  const { written, icon, line } = item;
+  if (written !== undefined && icon === undefined) {
+    diagram.problems.push(invalid(line, iconText(line, written)));
+    return;
+  }
+  if (icon === undefined || !icon.includes(":") || lucideIconOf(icon).known)
+    return;
+  const reported = diagram.problems.some(
+    (problem) =>
+      problem.kind === "map_unknown_icon" &&
+      problem.message.includes(`\`${icon}\``),
+  );
+  if (!reported)
+    diagram.problems.push({
+      kind: "map_unknown_icon",
+      line,
+      message: unknownIconText(icon),
+    });
 };
 
 /** group・service の行を読む。読めた行なら `true` */
@@ -108,11 +137,7 @@ const readItem = (
   const match = ITEM_RE.exec(context.text);
   if (!match?.[1] || !match[2]) return false;
   const icon = iconOf(match[3]);
-  // `logos:aws-lambda` などの外部のアイコン集の名前は、アイコンを描かずに読む
-  if (match[3] !== undefined && icon === undefined && !match[3].includes(":"))
-    diagram.problems.push(
-      invalid(context.line, iconText(context.line, match[3])),
-    );
+  checkIcon(diagram, { written: match[3], icon, line: context.line });
   if (match[1] === "group")
     diagram.groups.push({
       id: match[2],
@@ -232,7 +257,18 @@ const vertical = (edge: ArchEdge): boolean =>
 /** service と junction をノード、group をグループ、線を構成図の線にした左から右の構成図の入力と、段と並びの上書き */
 export const architectureToFlowchart = (
   diagram: ArchitectureDiagram,
-): { chart: Flowchart; overrides: Record<string, MapOverride> } => {
+): {
+  chart: Flowchart;
+  overrides: Record<string, MapOverride>;
+  kinds: Record<string, MapKind>;
+} => {
+  const kinds: Record<string, MapKind> = { ...MAP_ARCH_KINDS };
+  for (const service of diagram.services)
+    if (service.icon?.includes(":") === true)
+      kinds[`mdmark-arch-${service.icon}`] = {
+        icon: lucideIconOf(service.icon).icon,
+        shape: "rounded",
+      };
   const nodes: FlowNode[] = diagram.services.map((service) => ({
     id: service.id,
     label: service.label,
@@ -314,5 +350,6 @@ export const architectureToFlowchart = (
       problems: diagram.problems,
     },
     overrides,
+    kinds,
   };
 };

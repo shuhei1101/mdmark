@@ -298,7 +298,7 @@ mdmark.config.yaml:build: schema: `build.out` がありません。書き出す 
 | `map_unknown_key` | map の補足か、マーカーの JSON のオブジェクトに知らないキーがある。内容に使用できるキーの一覧を含む。マーカーの知らないキーは、描くときは警告を出さずに無視する |
 | `map_retired_key` | map のマーカーに、廃止した `play`・`interval` がある。内容は廃止したキーと、`mdmark upgrade` で削除できること。場所はマーカーの行 |
 | `map_invalid_value` | map の補足の値がスキーマに合わないか、`--` をそのまま記載しているか（Unicode エスケープで記載した `--` は含めない）、マインドマップ・ガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図に適用しない `layout` のキー（`color`・`collapsed` のほか）がある、許可しないノードのリンク先がある（`id:` のリンク先はずれにしない）、またはマーカーの引数が JSON のオブジェクトとして読み取れないか、値の型が合わない |
-| `map_unknown_icon` | 設定の `map.kinds` の `icon` が Lucide に無い名前。場所はキーのパス（`map.kinds.store.icon`） |
+| `map_unknown_icon` | 設定の `map.kinds` の `icon` が Lucide に無い名前（場所はキーのパス `map.kinds.store.icon`）と、文書の map の図（flowchart の `@{ icon }`・architecture-beta の service・group のアイコン）に記載した、Lucide のアイコンに置き換えられない外部のアイコン集の名前と Lucide に無い名前（場所は記載した行。内容に修正方法を添える） |
 | `map_unknown_class` | map の範囲のノードのクラスが、設定の `map.kinds` に無い |
 | `map_unknown_line` | map の補足の `layout` の `line` の名前が、設定の `map.lines` に無い |
 | `plain_md_with_marks` | 拡張子が `.md` で `.mark.md` でない文書が、mdmark のマーカー（記法・`features`・`libraries` の対応表・`extensions` の拡張のマーカー。`check.ignore` の名前を除く）を含む。1 文書に 1 件で、場所は最初のマーカーの行。内容は改名先のファイル名と、設定の `check.suggestMarkExtension` で提案を止められること。設定の `check.suggestMarkExtension` が `false` のときと、`--text`・`--file` のときは出さない |

@@ -19,12 +19,7 @@ import {
   createFollow,
 } from "./band.ts";
 import { type MapData, noteTexts, parseMapData } from "./data.ts";
-import {
-  prefersReducedMotion,
-  replaceTips,
-  sessionStorageOf,
-  termsOf,
-} from "./flow-view.ts";
+import { prefersReducedMotion, replaceTips, termsOf } from "./flow-view.ts";
 import {
   type MapBandUnit,
   renderMapAxisGrid,
@@ -34,6 +29,7 @@ import type { MapArgs } from "./spec.ts";
 import {
   emptyMapState,
   type MapState,
+  mapStatesOr,
   readMapState,
   writeMapState,
 } from "./state.ts";
@@ -386,9 +382,15 @@ const outerOf = (grid: AxisGrid, entered: string): string | undefined =>
 export const attachMapAxisGrid = (
   range: HTMLElement,
   config: ResolvedConfig,
-  options: { args: MapArgs; today?: () => string },
+  options: {
+    args: MapArgs;
+    today?: () => string;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
+  },
 ): MapAxisGridHandle => {
   const { args } = options;
+  const states = mapStatesOr(options.states);
   const { index, grid, data } = readAxisGridRange(range);
   const layout = layoutOf(grid, data);
   const notes = notesOf(grid, data);
@@ -405,7 +407,6 @@ export const attachMapAxisGrid = (
     hints: config.features.hints === true,
     today: (options.today ?? localToday)(),
   };
-  const storage = sessionStorageOf();
   let state: MapState = {
     ...emptyMapState(),
     ...readMapState({
@@ -415,7 +416,7 @@ export const attachMapAxisGrid = (
       focus:
         args.focus === undefined ? undefined : stateKeyOf(grid, args.focus),
       collapsed: layout.collapsed,
-      storage,
+      states,
       location,
     }),
   };
@@ -493,7 +494,7 @@ export const attachMapAxisGrid = (
       index,
       state,
       urlState: config.map.url_state,
-      storage,
+      states,
       history,
       location,
     });

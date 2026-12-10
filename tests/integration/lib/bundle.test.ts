@@ -1068,6 +1068,62 @@ test("test_normal_when_switch_clears_map_query", async () => {
   await page.close();
 }, 180_000);
 
+// 文書ごとに文書のパスを documentKey にして描き、同じグループの ID を持つ図の開閉を文書の間で引き継がない（正常系（文書ごとに図の状態を分ける））
+test("test_normal_when_map_state_per_document", async () => {
+  // 準備
+  const dir = await createTempDir();
+  await writeFiles(dir, {
+    "mdmark.config.yaml": [
+      "build:",
+      '  include: ["*.md"]',
+      "  entry: a.md",
+      "  out: dist/docs.html",
+      "",
+    ].join("\n"),
+    "a.md": mapPlaceDoc("A", "[B へ](b.md)"),
+    "b.md": mapPlaceDoc("B", "[A へ](a.md)"),
+  });
+  // 実行
+  const result = await runCli(["build"], dir);
+  // 検証
+  expect(result.code).toBe(0);
+  const { page } = await browser.openHtml(join(dir, "dist", "docs.html"));
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await waitForTitle(page, "A");
+  /** 図の「配置」が閉じているか（図を描き終えるまで待つ） */
+  const placeClosed = async (): Promise<boolean> => {
+    await page
+      .locator('article figure[data-diagram="map"] [data-group="place"]')
+      .waitFor({ timeout: 60_000 });
+    return page.evaluate(
+      () =>
+        document.querySelector(
+          'article figure[data-diagram="map"] .map-closed-group[data-group="place"]',
+        ) !== null,
+    );
+  };
+  await expect(placeClosed()).resolves.toBe(false);
+  // 実行: a.md の図の「配置」を閉じる
+  await page
+    .locator('article figure[data-diagram="map"] [data-group-toggle="place"]')
+    .click();
+  await expect.poll(placeClosed).toBe(true);
+  // 実行・検証: 文書の一覧で b.md へ移ると、b.md の図の「配置」は開いている
+  await page.locator('.zq-bundle-side .zq-doc-list a[href="#/b.md"]').click();
+  await waitForTitle(page, "B");
+  await expect(placeClosed()).resolves.toBe(false);
+  // 実行・検証: 戻ると、a.md の図の「配置」が閉じている
+  await page.goBack();
+  await waitForTitle(page, "A");
+  await expect.poll(placeClosed).toBe(true);
+  // 実行・検証: 再読み込みの後も、a.md の図の「配置」が閉じている
+  await page.reload();
+  await waitForTitle(page, "A");
+  await expect.poll(placeClosed).toBe(true);
+  await page.close();
+}, 180_000);
+
 // 設定の map を埋める設定にコピーし、まとめた全ての文書の map の図を設定の種類と線で描く（正常系（map の設定））
 test("test_normal_when_map_config", async () => {
   // 準備

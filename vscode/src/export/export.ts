@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, dirname } from "node:path";
+import { basename, dirname, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { env, type TextDocument, Uri, window, workspace } from "vscode";
 import { readFrontmatterValues } from "../../../src/cli/documents.ts";
@@ -24,6 +24,14 @@ import { loadDistRenderer } from "./dist.ts";
 import { embedLocalLibraries, embedLocalSyntax } from "./embed.ts";
 import { buildExportHtml, resolveExportPath } from "./html.ts";
 import { writeFileAtomically } from "./write.ts";
+
+/** 書き出す HTML の文書のキー。Markdown を含むワークスペースのフォルダからの相対パスを `/` 区切りにした値で、ワークスペースの外ならファイル名 */
+function exportDocumentKey(markdownPath: string): string {
+  const folder = workspace.getWorkspaceFolder(Uri.file(markdownPath));
+  return folder === undefined
+    ? basename(markdownPath)
+    : relative(folder.uri.fsPath, markdownPath).split(sep).join("/");
+}
 
 /** 書き出す HTML の `<title>`: 先頭のフロントマターの使用できる `title`、無ければ Markdown のファイル名 */
 function exportTitle(options: {
@@ -338,6 +346,7 @@ export async function exportMarkdown(options: {
     extensions: exported.extensions,
     importMap: exported.importMap,
     aliases: exported.aliases,
+    documentKey: exportDocumentKey(markdownPath),
   });
   try {
     await writeFileAtomically({ path, content: html });

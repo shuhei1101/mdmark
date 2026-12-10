@@ -118,6 +118,14 @@ states:
     description: 左下のノードの右の辺から出て右上のノードの下の辺に入る L 字の線の縦の区間を、右上のノードの右端より右へ動かした。線は右上のノードの右の辺へ回り込んでつながり、端はどちらもノードの辺に付き、つながらないノードの下を通る
     notes:
       定義: モック `docs/mock/components/map-wire-drag-route/` の 2 回目の図（直した後）
+  - name: IconsAndShapes
+    description: '`@{ icon: "fa:database" }`・`@{ img: … }`・円柱（`[( )]`・`@{ shape: cyl }`）のノードと、対応の無い `@{ icon: "mdi:queue-unknown" }` のノード。アイコンは種類の行に、画像は名前の上に 28px で、円柱は上下の端を楕円にして描き、対応の無い名前のノードは既定のアイコンで描き、図の前に記載の警告がある。読み込めない画像のノードは名前だけ'
+    notes:
+      定義: モック `docs/mock/components/map-node-shapes/` の「アイコン・画像・円柱のノード（#911）」
+  - name: DecisionNode
+    description: 分岐のノード（`{保存先を持つか}`）と、30 文字を超える名前の分岐のノードを通常のノードと並べた。分岐のノードは四角のまま、通常のノードと同じ幅と行数で名前を描き、種類の行に分岐のアイコン（Lucide の `split`）がある
+    notes:
+      定義: モック `docs/mock/components/map-node-shapes/` の「分岐のノードの見せ方（#910）」の案 A2
 lead: map の `flowchart` を自動配置した結果のノードと線（線の交差の飛び越えを含む）を描き、その上に入れ子のグループの面を重ねる。グループの開閉と中へ入るボタン、ノードと線の選択・移動、強調しない要素を薄くする表示、線の上を流れるデータの印を持つ。
 args:
   - name: layout
@@ -216,7 +224,17 @@ args:
     required: false
     default: '`rect`'
     choices: '今の形状（`rect`・`round`・`stadium`・`circle`・`cylinder`・`subroutine`・`hexagon`・`rhombus`・`flag`）に加え `lean-right`（`[/ /]`）・`lean-left`（`[\ \]`）・`trapezoid`（`[/ \]`）・`trapezoid-alt`（`[\ /]`）・`double-circle`（`(((`　`)))`）と、`@{ shape: … }` の mermaid の形状の名前'
-    description: ノードの形状。面と枠線をその形状で描き、名前は形状の内側に収める
+    description: 'ノードの形状。`cylinder`（`[( )]`・`@{ shape: cyl }`・`database`・`db`）は上下の端を楕円にした円柱で、`lean-right`・`lean-left`・`trapezoid`・`trapezoid-alt`・`double-circle`・`doc` はその形状で面と枠線を描き、名前は形状の内側に収める。`rhombus`（`{ }`・`@{ shape: diamond }`・`decision`・`question`）は四角のまま、通常のノードと同じ幅と行数で名前を描き、種類の行に分岐のアイコン（Lucide の `split`）を描く（確認ログ『map の図の分岐のノードの見せ方』）。ほかの形状は `layout.nodes[].kind` の形状（無ければ角の丸い四角）で描く'
+  - name: layout.nodes[].icon
+    type: string
+    required: false
+    default: なし（`layout.nodes[].kind` のアイコン）
+    description: 'Mermaid の `@{ icon: … }` に記載したアイコンの名前。種類の行（`layout.nodes[].kind` のアイコンと同じ場所）に同じ大きさで描き、`kind` のアイコンより優先する。外部のアイコン集の名前（`fa:`・`logos:`・`mdi:` などの頭を持つ名前）は、対応表で Lucide のアイコンに対応付けて描き、対応の無い名前は既定のアイコン（Lucide の `box`）で描いて記載の警告と点検で通知する（確認ログ『map の図に記載したアイコンを描く場所』）'
+  - name: layout.nodes[].img
+    type: string
+    required: false
+    default: なし（画像を描かない）
+    description: 'Mermaid の `@{ img: … }` に記載した画像の URL（書き出した HTML では埋めた `data:` URL）。名前の上に高さ 28px で描き、ノードの高さに画像の高さを加える。読み込めない画像は描かず、名前だけを描く（確認ログ『map の図のノードの画像が読み込めないときの見せ方』）'
   - name: layout.wires[].style
     type: object
     required: false
@@ -259,11 +277,11 @@ events:
   - name: 動かす
     when: ノード・グループのタイトルの行（上端から 36px。ボタンの外）・グループの左・右・下の縁（内側 8px。右下の角を除く）・線の区間を 4px 以上ドラッグする。フォーカスして Alt + 矢印キーを押す（8px ずつ。Shift も押すと 32px ずつ。線は真ん中の区間を動かす）
     value: 動かした要素の ID と動いた量（px）
-    description: '`mount` が位置を固定して再配置し、sessionStorage に保つ。ほかのノード・グループとの間が 16px より狭くなる位置と、グループの左端・上端より外へは動かさない'
+    description: '`mount` が位置を固定して再配置し、`opts.documentKey` を指定していれば文書のキーの状態に保つ。ほかのノード・グループとの間が 16px より狭くなる位置と、グループの左端・上端より外へは動かさない'
   - name: 大きさを変える
     when: 開いたグループの右下の角のボタンを 4px 以上ドラッグする。角にフォーカスして矢印キーを押す（→・↓ で広げ、←・↑ で狭める。8px ずつ、Shift も押すと 32px ずつ）
     value: グループの ID と大きさ（px）
-    description: '`mount` が `groupSizes` を変えて再配置し、sessionStorage に保つ。中のノードとグループを囲む大きさより小さくせず、ほかのノード・グループとの間が 16px より狭くなる大きさへは広げない。「配置と選択を元に戻す」で空にする'
+    description: '`mount` が `groupSizes` を変えて再配置し、`opts.documentKey` を指定していれば文書のキーの状態に保つ。中のノードとグループを囲む大きさより小さくせず、ほかのノード・グループとの間が 16px より狭くなる大きさへは広げない。「配置と選択を元に戻す」で空にする'
   - name: 線を指す
     when: 線にポインターを乗せるかフォーカスする。離す
     value: 線の ID
@@ -293,14 +311,14 @@ uses:
   - component: CMP-472-38#
     how: 置き場所の無い線のラベル・ノード・グループ・線の補足の `notes`・まとめた線の元の線
   - component: CMP-472-8#
-    how: ノードの種類の行の Lucide のアイコンと、開閉の山形
+    how: ノードの種類の行の Lucide のアイコン（記載したアイコン・分岐のアイコンを含む）と、開閉の山形
 persisted_state:
   - what: 開閉・入ったグループかブロック・選択・ノードの位置・線のずれ・線の付く辺・参加者の並び・表示する枠の高さ・グループの大きさ
     store: session_storage
-    key: mdmark-map:{pathname}{まとめた HTML の文書の経路}#{図の番号}
-    save_on: 図の状態を変えたとき
-    restore_on: 同じタブで同じページの同じ番号の図を描いたとき（再読み込みを含む）
-    precedence: 入ったグループかブロックは、クエリ文字列 `map-{図の番号}`・sessionStorage・マーカーの `focus` の順に優先し、`url_state` が真なら `history.replaceState` でクエリ文字列に書き戻す
+    key: 文書のキーの状態の map の図（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」。図の番号ごと）
+    save_on: '`opts.documentKey` を指定した文書で、図の状態を変えたとき'
+    restore_on: 同じタブで同じ `opts.documentKey` の文書の同じ番号の図を描いたとき（再読み込みを含む）。`opts.documentKey` を省いたときは保たない
+    precedence: 入ったグループかブロックは、クエリ文字列 `map-{図の番号}`・文書のキーの状態・マーカーの `focus` の順に優先し、`url_state` が真なら `history.replaceState` でクエリ文字列に書き戻す
 accessibility:
   rules:
     - 開いたグループの右下の角のボタンは `button` で、押せる大きさが 24px 四方、`aria-label="{タイトル}の大きさを変える"`、ポインターの形状が `nwse-resize` で、キーボードでフォーカスでき、フォーカスの枠が見える。見た目は 16px の 2 本の斜線で、閉じたグループと中へ入っているときの外のグループには置かない
@@ -312,6 +330,7 @@ accessibility:
     - 'ノードの名前の文字は選んでコピーでき（ポインターの形状は `text`）、種類の行の文字は選べない（`user-select: none`）。ドラッグできる場所のポインターの形状は `grab`'
     - '強調しない要素（`map-dim`、`map-focus` の中の `map-keep` でない要素、中へ入ったときに外側に残す `map-faded`）のうち文字を持つ要素は、`opacity` で薄くせず、文字を本文の文字色と背景の色を 68% : 32% で混ぜた色にし、ノード・グループ・線のラベル・多重度の枠と面も背景の色と混ぜる（mdmark のテーマのライトとダークで、文字の背景に対するコントラスト 4.5:1 以上）。文字を持たない線・ライフライン・関係の端は `--mdmark-map-dim-opacity` の `opacity` で薄くする。データの印は `aria-hidden`。読者が始めた印は `prefers-reduced-motion` でも流し、再配置したときのノードとグループの移動は止める'
     - 色を持たないグループの枠線は背景とのコントラスト比 3:1 以上
+    - 記載したアイコン・分岐のアイコンは `aria-hidden` で、ノードの画像は `alt=""` にし、どちらも名前を読み上げの対象にする。分岐のノードは、押せる要素のスクリーンリーダー向けの名前の末尾に「、分岐」を追加する
     - リンク先を持つノードは、ノードの `div` がフォーカスを受けず、`a.mdmark-diagram-node-link` がノードの代わりにフォーカスを受ける（ノードの中にフォーカスできる要素を入れ子にしない）。リンクはスクリーンリーダー向けの名前がノードの名前（選んでいれば `（選択中）`）で、`aria-roledescription="ノード"`・`aria-keyshortcuts="Space Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight"` を持ち、Enter でリンク先を開き、Space で選び、Alt + 矢印キーで動かす。説明のマーカーとは別にフォーカスできる（Tab の順はリンク、マーカー）。グループの説明のマーカーはタイトルのボタンの外にあり、`aria-describedby` で説明のツールチップを指す
     - ノードの右上とグループのタイトルの右の説明のマーカーは、押せる大きさを 24px 四方以上にする（閉じたグループのタイトルの行と、ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図のノードも同じ）。ノードの種類の行は、マーカーと重ならないよう右にマーカーの幅の余白を取る
     - 計画した変更は色だけで伝えず、変更の名前のバッジ（`removed` は破線の枠線のバッジと名前の取り消し線）で示す。ノードの押せる要素のスクリーンリーダー向けの名前の末尾に「、{変更の名前}」を追加し、バッジは `aria-hidden`
@@ -333,6 +352,14 @@ tags:
   - name: topic:構成
   - name: topic:図
 notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 引数 `layout.nodes[].icon`（記載したアイコンを種類の行に描く） | アイコン・icon・種類の行・Lucide | `layout.nodes[].kind` のアイコン（設定の `map.kinds`。`map.part.ts` の `span.mdmark-map-icon`）、行内の `icon:` のアイコン（`inline-icons.ts` のまとめていない名前の読み込み） | 描く要素と読み込みは既存を使用する。名前の出所だけが違うため、引数を追加して `kind` のアイコンより優先させる |
+    | 外部のアイコン集の名前を Lucide の名前へ対応付ける対応表 | 対応表・アイコンの名前・Lucide・archIcon | アーキテクチャ図の `archIcon` の 5 種類の対応（`architecture.ts` の `ARCH_LUCIDE_ICONS`） | 既存を広げる。どちらも「Mermaid に記載したアイコンの名前 → Lucide の名前」という意味が同じ知識のため、1 つの対応表に外部のアイコン集の名前を加え、構成図とアーキテクチャ図が共有する配置先へ移す（配置先はモジュール構成で決める） |
+    | 引数 `layout.nodes[].img`（ノードの画像） | 画像・img・data URL | 書き出しの画像の `data:` URL への置き換え（インターフェース定義『文書をHTMLに書き出す』）。map のノードに画像を描く既存は無い | 埋める処理は既存を使用する。ノードの中に画像を描く要素は、同じ役割の既存が無いため別に新規作成する |
+    | 分岐のアイコン（`split`）と対応の無い名前の既定のアイコン（`box`） | 既定のアイコン・fallback・分岐 | ビューの値の既定のアイコン（`views/spec.ts` の `FALLBACK_VALUE_ICON`） | 役割が似るが、ビューの値の既定で意味が違う知識のため、別に新規作成する |
+    | 状態 IconsAndShapes・DecisionNode | 形状・shape・ストーリー | 状態 WireEndsAndShapes（線の端と平行四辺形などの形状） | 役割が似るが、見せるもの（線の端と別の形状）が違うため、別に新規作成する |
   データの印の見た目: |-
     - 大きさ: 外側の輪郭・光を含めて、丸は半径 5.6px、四角は 9.6px 四方（角の丸み 1.6px）、ひし形は中心から頂点まで 6.4px、三角は上向きで高さと幅 11.2px（今の 8 割）。どの塗り方もこの大きさの中に収める
     - 塗り方: `solid` は印の色で塗り、背景の色の 1.5px の縁を内側に付ける。`ring` は 6 割の大きさで塗り、外側に同じ色の 1px の輪郭を `opacity` 0.6 で重ねる。`tinted` は印の色を背景の色と 30% : 70% で混ぜた面に、印の色の 1.5px の輪郭を付ける。`glow` は 6 割の大きさで塗り、外側に同じ色の広がりを `opacity` 0.3 で重ねる。`shine` は `solid` の左上に半径 1.6px の白の照りを `opacity` 0.8 で入れる

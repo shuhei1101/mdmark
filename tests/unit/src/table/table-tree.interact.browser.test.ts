@@ -261,3 +261,42 @@ test("test_attach_table_tree_when_states", async () => {
       ?.getAttribute("aria-expanded"),
   ).toBe("false");
 });
+
+// 記録した見本の表示で始める（正常系）
+test("test_attach_table_tree_when_example_states", async () => {
+  // 準備
+  addStyles();
+  const { attachInteractions } = await loadInteract();
+  const partStates: PartStates = new Map();
+  const first = createRoot(EXAMPLE_DOC);
+  const detachFirst = attachInteractions({
+    root: first.root,
+    features: first.features,
+    placement: "top",
+    partStates,
+  });
+  first.root
+    .querySelector<HTMLButtonElement>("button.mdmark-tree-example-toggle")
+    ?.click();
+  detachFirst();
+  first.root.remove();
+  const { root, features } = createRoot(EXAMPLE_DOC);
+  // 実行
+  detachers.push(
+    attachInteractions({ root, features, placement: "top", partStates }),
+  );
+  // 検証
+  expect([...partStates.keys()].some((key) => key.endsWith("#example"))).toBe(
+    true,
+  );
+  expect(
+    root
+      .querySelector(".mdmark-tree-layout")
+      ?.classList.contains("is-example-hidden"),
+  ).toBe(true);
+  expect(
+    root
+      .querySelector("button.mdmark-tree-example-toggle")
+      ?.getAttribute("aria-expanded"),
+  ).toBe("false");
+});

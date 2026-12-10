@@ -1,0 +1,30 @@
+confirmations:
+  - topic: map の図に記載したアイコンを描く場所
+    decision: 種類の行（設定の map.kinds のアイコンと同じ場所）に小さく描く。画像は名前の上に 28px で描く（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4840661304
+  - topic: map の図のノードの画像が読み込めないときの見せ方
+    decision: 画像を描かず、名前だけを描く（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4840662394
+  - topic: map の図の分岐のノードの見せ方
+    decision: 四角のまま、種類の行（記載したアイコンと同じ場所）に分岐のアイコン（Lucide の split）を描く（推奨案 A2）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4841052382
+  - topic: 行の詳細・最終列の畳み・表のツリーと見本を文書のキーの状態に入れるか
+    decision: 3 つを文書のキーの状態に入れ、全ての利用側で戻す（推奨案 A。#843 の確認ログの戻す範囲を変える）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 8e1637d07bee7f1f284be7366aa39f772109b9b5
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4873682607
+  - topic: 分岐のノードを読み上げで伝える文言
+    decision: 名前の末尾に「、分岐」を加える（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 8e1637d07bee7f1f284be7366aa39f772109b9b5
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4874123071

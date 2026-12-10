@@ -71,7 +71,29 @@ document.fonts.ready.then(() => {
 setTimeout(print, PRINT_WAIT_MS);
 `;
 
-/** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `opts.aliases` に指定する。`print` が `true` のときだけ印刷を待つ処理を追加する */
+/** 書き出す HTML の `mdmark-data` の JSON に埋める値（`aliases`・`documentKey` は持つときだけ） */
+function exportData(options: {
+  rendered: MdmarkRendered;
+  pureMarkdown: string;
+  config: PreviewConfig;
+  extensions: string[];
+  aliases?: MdmarkAlias[] | undefined;
+  documentKey?: string | undefined;
+}): Record<string, unknown> {
+  return {
+    rendered: options.rendered,
+    pureMarkdown: options.pureMarkdown,
+    config: options.config,
+    // `file:` のページは `file:` のモジュールを読み込まないため、`data:` の URL にして読み込む
+    extensions: options.extensions.map(moduleDataUrl),
+    ...(options.aliases === undefined ? {} : { aliases: options.aliases }),
+    ...(options.documentKey === undefined
+      ? {}
+      : { documentKey: options.documentKey }),
+  };
+}
+
+/** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `opts.aliases` に指定する。`documentKey` は JSON に埋めて `mount` の `opts.documentKey` に指定する。`print` が `true` のときだけ印刷を待つ処理を追加する */
 export function buildExportHtml(options: {
   /** 配布物の `renderForMount` で描いた結果（元の Markdown は受け取らない） */
   rendered: MdmarkRendered;
@@ -97,15 +119,10 @@ export function buildExportHtml(options: {
   importMap?: Record<string, string> | undefined;
   /** 設定の `aliases` から作ったエイリアス。無いときは JSON にも `mount` にも指定しない */
   aliases?: MdmarkAlias[] | undefined;
+  /** `mount` の `opts.documentKey`（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。無いときは JSON にも `mount` にも指定しない */
+  documentKey?: string | undefined;
 }): string {
-  const data = escapeScriptJson({
-    rendered: options.rendered,
-    pureMarkdown: options.pureMarkdown,
-    config: options.config,
-    // `file:` のページは `file:` のモジュールを読み込まないため、`data:` の URL にして読み込む
-    extensions: options.extensions.map(moduleDataUrl),
-    ...(options.aliases === undefined ? {} : { aliases: options.aliases }),
-  });
+  const data = escapeScriptJson(exportData(options));
   const themeStyle =
     options.themeCss === undefined
       ? ""
@@ -133,7 +150,7 @@ ${themeStyle}${importMap}</head>
 import { mount${options.extensions.length === 0 ? "" : ", registerExtension"} } from ${escapeScriptJson(options.distJs)};
 const main = document.querySelector("main");
 const data = JSON.parse(document.getElementById("mdmark-data").textContent);${register}
-mount(main, { rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${options.aliases === undefined ? "" : ", aliases: data.aliases"} });${options.print ? PRINT_SCRIPT : ""}
+mount(main, { rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${options.aliases === undefined ? "" : ", aliases: data.aliases"}${options.documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${options.print ? PRINT_SCRIPT : ""}
 </script>
 </body>
 </html>

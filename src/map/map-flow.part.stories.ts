@@ -132,6 +132,18 @@ export const WireEndsAndShapes: Story = {
   args: { source: "wire-ends" },
 };
 
+export const IconsAndShapes: Story = {
+  name: "IconsAndShapes",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "icons-shapes" },
+};
+
+export const DecisionNode: Story = {
+  name: "DecisionNode",
+  parameters: { server: { id: "map-flow" } },
+  args: { source: "decision" },
+};
+
 export const PacketVariety: Story = {
   name: "PacketVariety",
   parameters: { server: { id: "map-flow" } },

@@ -8,6 +8,7 @@ import {
   renderMapStateLoops,
 } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
+import type { MapState } from "./state.ts";
 import {
   parseStateDiagram,
   statePartInputs,
@@ -21,9 +22,14 @@ const POINT_NAMES = { start: "開始", end: "終了" } as const;
 export const attachMapState = (
   range: HTMLElement,
   config: ResolvedConfig,
-  options: { args: MapArgs; resolveIdLink?: ResolveIdLink },
+  options: {
+    args: MapArgs;
+    resolveIdLink?: ResolveIdLink;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
+  },
 ): MapFlowHandle => {
-  const { args, resolveIdLink } = options;
+  const { args, resolveIdLink, states } = options;
   const diagram = parseStateDiagram(
     range.querySelector("code")?.textContent ?? "",
   );
@@ -73,6 +79,7 @@ export const attachMapState = (
   return attachMapFlow(range, config, {
     args,
     resolveIdLink,
+    ...(states === undefined ? {} : { states }),
     extension: {
       chart,
       overrides: () => overrides,

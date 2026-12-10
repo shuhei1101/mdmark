@@ -27,6 +27,7 @@ import {
   normalizePath,
 } from "../knowledge/paths.ts";
 import { checkMapConfig, collectMapProblems } from "../map/check.ts";
+import { lucideIconNames } from "../map/lucide-names.ts";
 import type { MapProblem } from "../map/spec.ts";
 import type { MapRangeSource } from "../map/structure.ts";
 import { renderDocument } from "../render/index.ts";
@@ -800,7 +801,11 @@ export function checkMaps(
       for (const problem of collectMapProblems(
         { ...range, annotationIds: annotations },
         config.map,
-        { includeUnknownKeys: true, idLinks: { mode: "skip" } },
+        {
+          includeUnknownKeys: true,
+          idLinks: { mode: "skip" },
+          lucideNames: lucideIconNames(),
+        },
       )) {
         issues.push({
           file: document.path,

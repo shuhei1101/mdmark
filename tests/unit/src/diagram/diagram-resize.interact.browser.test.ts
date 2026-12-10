@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
-import { memoryStorage, throwingStorage } from "../../helpers/storage.ts";
 
 /** リサイズハンドルの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadResize = () =>
@@ -17,11 +16,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** 高さを保つキー */
-const KEY = "mdmark-diagram-height:/a.html#0:図";
+/** 高さを保つ鍵 */
+const KEY = "0:図";
 
 /** 高さ 300px の表示する枠とリサイズハンドルを配置し、リサイズハンドルを付ける */
-async function setUp(storage: Storage | null, fit = 1000) {
+async function setUp(heights: Map<string, number>, fit = 1000) {
   const { attachDiagramResize } = await loadResize();
   const root = createRootFromHtml(
     '<div class="viewport" style="height: 300px; overflow: auto"></div><div class="handle" role="separator" tabindex="0"></div>',
@@ -36,7 +35,7 @@ async function setUp(storage: Storage | null, fit = 1000) {
     viewport,
     handle,
     key: KEY,
-    storage,
+    heights,
     fit: () => fit,
     onResize: (height) => {
       resized.push(height);
@@ -64,8 +63,8 @@ function drag(handle: HTMLElement, dy: number): void {
 test("test_attach_diagram_resize", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const storage = memoryStorage();
-  const { viewport, handle, resized } = await setUp(storage);
+  const heights = new Map<string, number>();
+  const { viewport, handle, resized } = await setUp(heights);
   // 実行: 200px 下へドラッグする
   drag(handle, 200);
   // 検証
@@ -77,39 +76,39 @@ test("test_attach_diagram_resize", async () => {
   // 検証
   expect(viewport.style.height).toBe("468px");
   expect(handle.getAttribute("aria-valuenow")).toBe("468");
-  expect(storage.getItem(KEY)).toBe("468");
+  expect(heights.get(KEY)).toBe(468);
   expect(resized).toEqual([500, 468]);
 });
 
 // ダブルクリックで今の倍率の図の全体が収まる高さにする（正常系）
 test("test_attach_diagram_resize_when_fit", async () => {
   // 準備
-  const storage = memoryStorage();
-  const { viewport, handle, resized } = await setUp(storage, 760);
+  const heights = new Map<string, number>();
+  const { viewport, handle, resized } = await setUp(heights, 760);
   // 実行
   handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
   // 検証
   expect(viewport.style.height).toBe("760px");
-  expect(storage.getItem(KEY)).toBe("760");
+  expect(heights.get(KEY)).toBe(760);
   expect(resized.at(-1)).toBe(760);
 });
 
 // 保った高さで開き、読み込めない値は使用しない（正常系）
 test("test_attach_diagram_resize_when_restored", async () => {
   // 準備・実行
-  const kept = await setUp(memoryStorage({ [KEY]: "420" }));
+  const kept = await setUp(new Map([[KEY, 420]]));
   // 検証
   expect(kept.result.restored).toBe(420);
   expect(kept.viewport.style.height).toBe("420px");
   // 準備・実行
   removeRoots();
-  const broken = await setUp(memoryStorage({ [KEY]: "abc" }));
+  const broken = await setUp(new Map());
   // 検証
   expect(broken.result.restored).toBeNull();
   expect(broken.viewport.style.height).toBe("300px");
   // 準備・実行: 保った高さが図の全体の収まる高さ（1000px）を超える
   removeRoots();
-  const tall = await setUp(memoryStorage({ [KEY]: "1500" }));
+  const tall = await setUp(new Map([[KEY, 1500]]));
   // 検証: 上限を持たないため、保った高さのまま当て、最大値も今の高さにする
   expect(tall.result.restored).toBe(1500);
   expect(tall.viewport.style.height).toBe("1500px");
@@ -117,29 +116,14 @@ test("test_attach_diagram_resize_when_restored", async () => {
   expect(tall.handle.getAttribute("aria-valuemax")).toBe("1500");
 });
 
-// 保つ先が例外を投げても高さを変える（異常系）
-test("test_attach_diagram_resize_when_storage_throws", async () => {
-  // 準備
-  const { viewport, handle } = await setUp(throwingStorage());
-  // 実行
-  handle.focus();
-  await userEvent.keyboard("{ArrowDown}");
-  // 検証
-  expect(viewport.style.height).toBe("332px");
-});
-
-// ページ・順・題名でキーを作る（正常系）
+// 順・題名で鍵を作る（正常系）
 test("test_diagram_height_key", async () => {
   // 準備
   const { diagramHeightKey } = await loadResize();
   // 実行
-  const key = diagramHeightKey({
-    pathname: "/docs/a.html",
-    index: 1,
-    title: "問い合わせの流れ",
-  });
+  const key = diagramHeightKey({ index: 1, title: "問い合わせの流れ" });
   // 検証
-  expect(key).toBe("mdmark-diagram-height:/docs/a.html#1:問い合わせの流れ");
+  expect(key).toBe("1:問い合わせの流れ");
 });
 
 /** 開いている大きさのメニューを返却する（無ければ null） */
@@ -151,7 +135,7 @@ function sizeMenu(): HTMLElement | null {
 test("test_attach_diagram_resize_when_click_without_drag", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const { viewport, handle } = await setUp(memoryStorage());
+  const { viewport, handle } = await setUp(new Map());
   // 実行: 2px だけ動かして離す
   drag(handle, 2);
   handle.focus();

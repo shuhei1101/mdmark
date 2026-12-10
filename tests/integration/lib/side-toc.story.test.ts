@@ -113,7 +113,7 @@ test("test_hover_shown", async () => {
   await expect(pageOverflows(page)).resolves.toBe(false);
 });
 
-// ピン止めすると、線を隠し、目次を本文に重ねず右の列に出し続ける（HoverPinned）
+// ピン止めすると、線を隠し、目次を同じ位置に出し続け、本文の列を目次の左へ空ける（HoverPinned）
 test("test_hover_pinned", async () => {
   // 準備・実行
   const page = await holder.openStory("parts-sidetoc--hover-pinned", WIDE);
@@ -126,7 +126,17 @@ test("test_hover_pinned", async () => {
   ).resolves.toBe("1");
   await expect(
     styleOf(page, ".mdmark-side-toc-panel", "position"),
-  ).resolves.toBe("static");
+  ).resolves.toBe("fixed");
+  // 本文の列の右端が目次の枠の左端より左にある
+  const edges = await page.evaluate(() => ({
+    content:
+      document.querySelector(".mdmark-content")?.getBoundingClientRect()
+        .right ?? 0,
+    panel:
+      document.querySelector(".mdmark-side-toc-panel")?.getBoundingClientRect()
+        .left ?? 0,
+  }));
+  expect(edges.content).toBeLessThan(edges.panel);
   await expect(styleOf(page, ".mdmark-side-toc-rail", "display")).resolves.toBe(
     "none",
   );

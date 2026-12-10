@@ -31,8 +31,8 @@ constants:
     role: 定数
     summary: 'アーキテクチャ図の service の種類ごとの `MapKind`'
     description: |-
-      アイコンごとの service（`cloud`・`database`・`disk`・`internet`・`server` を Lucide の `cloud`・`database`・`hard-drive`・`globe`・`server` にする。種類の行は空）とアイコンの無い service の `MapKind`。
-      キーは `mdmark-arch-{アイコン}`・`mdmark-arch-service`
+      アイコンごとの service（`cloud`・`database`・`disk`・`internet`・`server` を `lucideIconOf` で Lucide の `cloud`・`database`・`hard-drive`・`globe`・`server` にする。種類の行は空）とアイコンの無い service の `MapKind`。
+      キーは `mdmark-arch-{アイコン}`・`mdmark-arch-service`。外部のアイコン集の名前の service と group の種類は `architectureToFlowchart` が `lucideIconOf` で作る
 functions:
   - name: parseArchitecture
     title: architecture-betaを読み取る
@@ -51,8 +51,9 @@ functions:
       type: ArchitectureDiagram
       description: 読み取り結果
     process: |-
-      1. 行ごとに、`group {ID}[({アイコン})][{名前}] [in {ID}]`・`service {ID}[({アイコン})][{名前}] [in {ID}]`・`junction {ID} [in {ID}]`・線の行（`{ID}[{group}]:{辺} [<]--[>] {辺}:{ID}[{group}]`）・`%%`・空の行に分けて読み取る。mermaid と同じく、`align row {ID} …`・`align column {ID} …`（並べた ID を配置で同じ行・列にそろえる）と、接頭辞を持つアイコンの名前（`logos:aws-lambda` など。描けないアイコンは種類のアイコンを持たないノードで描き、項目にしない）も読み取る
-         - 読み取れない行と、5 つのほかのアイコン・無い group を指す `in` は `map_invalid` の項目にする
+      1. 行ごとに、`group {ID}[({アイコン})][{名前}] [in {ID}]`・`service {ID}[({アイコン})][{名前}] [in {ID}]`・`junction {ID} [in {ID}]`・線の行（`{ID}[{group}]:{辺} [<]--[>] {辺}:{ID}[{group}]`）・`%%`・空の行に分けて読み取る。mermaid と同じく、`align row {ID} …`・`align column {ID} …`（並べた ID を配置で同じ行・列にそろえる）と、接頭辞を持つアイコンの名前（`logos:aws-lambda` など。`icon` に記載したまま持つ）も読み取る
+         - 読み取れない行と、`:` を含まない 5 つのほかのアイコン・無い group を指す `in` は `map_invalid` の項目にする
+         - `:` を含むアイコンの名前のうち、`lucideIconOf` の `known` が `false` のものは `map_unknown_icon` の項目にする（同じ名前は 1 件。描くときは既定のアイコン。項目の文は、flowchart の項目（モジュール構成『check.ts』の手順 8）と同じく、描けないため既定のアイコンで描いた旨と対応表にある名前の例を記載する）
     unit_tests:
       - name: test_parse_architecture
         case: 正常
@@ -71,7 +72,13 @@ functions:
         summary: mermaid の公式の記法の例の align と接頭辞のアイコンを読み取る
         condition: '`group api(logos:aws-lambda)[API]`・`service db(logos:aws-aurora)[Database] in api`・`service s1(server)[S1]`・`align row db s1` を持つアーキテクチャ図'
         mock: なし
-        expected: '`problems` が空。`db` の親が `api` で種類のアイコンを持たず、`aligns` に `{ axis: "row", ids: ["db", "s1"] }` がある'
+        expected: '`problems` が空。`db` の親が `api` で `icon` が `logos:aws-aurora`、`aligns` に `{ axis: "row", ids: ["db", "s1"] }` がある'
+      - name: test_parse_architecture_when_unknown_icon
+        case: 異常
+        summary: 対応表に無い外部のアイコン集の名前
+        condition: '`service fn(logos:aws-lambda)[関数]`・`service x(logos:no-such-icon)[外部]`・`service y(logos:no-such-icon)[外部 2]`'
+        mock: なし
+        expected: '`map_unknown_icon` が 1 件で `logos:no-such-icon` を含み、`logos:aws-lambda` の項目は無い'
   - name: architectureToFlowchart
     title: アーキテクチャ図を構成図の入力にする
     kind: 関数
@@ -87,7 +94,7 @@ functions:
         description: 読み取り結果
     returns:
       type: '{ chart: Flowchart; overrides: Record<string, MapOverride> }'
-      description: 線の ID は `r{番号}`。左右の辺でつなぐ線は右の辺を持つ側を元にする。上下の辺でつなぐ線は `rankless` にし、下の辺を持つ側の相手に `align`（同じ段）と `order`（上の側を先）を指定する。junction は幅と高さを `MAP_ARCH.junction` にし、閉じた group のノードはアイコンとタイトルが収まる `mapClosedGroupSize` の大きさにする
+      description: 線の ID は `r{番号}`。service と group のアイコンは `lucideIconOf` の `icon` を種類のアイコンにする（外部のアイコン集の名前は名前ごとに種類 `mdmark-arch-{名前}` を作る）。左右の辺でつなぐ線は右の辺を持つ側を元にする。上下の辺でつなぐ線は `rankless` にし、下の辺を持つ側の相手に `align`（同じ段）と `order`（上の側を先）を指定する。junction は幅と高さを `MAP_ARCH.junction` にし、閉じた group のノードはアイコンとタイトルが収まる `mapClosedGroupSize` の大きさにする
     unit_tests:
       - name: test_architecture_to_flowchart
         case: 正常
@@ -97,6 +104,11 @@ functions:
         expected: '`r3` が `rankless` で、`worker` の上書きが `align: api` と `api` より大きい `order`、`r1` の元が `web`、`hub` の幅と高さが 16'
 refs:
   - IF-472-35#constraints[map のアーキテクチャ図]
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 外部のアイコン集の名前の種類と `map_unknown_icon` の項目 | アイコン・Lucide・対応表 | `ARCH_LUCIDE_ICONS`、モジュール構成『icon-names.ts』の `lucideIconOf` | 既存を広げる。`ARCH_LUCIDE_ICONS` を `icon-names.ts` の `MAP_ICON_NAMES` へ移し、`lucideIconOf` を使用する |
 lead: 'Mermaid の architecture-beta の読み取りと構成図の入力への変換を受け持ち、map のアーキテクチャ図の読み取りを変えるときに参照する。'
 tags:
   - name: topic:map

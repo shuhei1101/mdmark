@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>side-toc-pin-position（右側の目次のピン止めの前と後の位置） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- カタログの並び（#772） -->
+  <link rel="stylesheet" href="../../refs/772/assets/mock.css">
+  <!-- #915 で変える見た目 -->
+  <link rel="stylesheet" href="../../refs/915/assets/mock.css">
+</head>
+<body class="mdmark-theme-light">
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / side-toc-pin-position
+  </nav>
+  <main class="map-catalog" id="catalog">
+    <h1>side-toc-pin-position</h1>
+    <p class="state-note">hover の出し方の右側の目次で、ピン止めのボタンを押す前（右端の線にポインターを乗せて出した目次）と押した後の目次のブロックの位置（#912）。点線の縦線は押す前の目次のブロックの右端、破線の囲みは描く先の要素、本文の右の色の線は本文の列の右端</p>
+  </main>
+  <script type="module">
+    const PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+
+    /** 画面の見本の HTML。mount: 描く先の要素の幅と左の余白、panelEnd: 目次のブロックの画面の右端からの距離、bodyEnd: 本文の列を縮める幅 */
+    const screen = ({ label, mount, panelEnd, bodyEnd, pinned, guide }) => `
+      <div class="screen-scroll" style="overflow-x: auto;">
+        <div class="screen" style="width: 560px; --panel-end: ${panelEnd}px; --guide-end: 8px;" role="group" aria-label="${label}">
+          <div class="screen-header">利用側のアプリ</div>
+          <div class="screen-mount" style="--mount-width: ${mount.width}px; margin-inline-start: ${mount.start}px;">
+            <div class="screen-body" style="--body-end: ${bodyEnd}px;">
+              <p class="screen-h">配布物を読み込む</p>
+              <p>バージョンを固定した URL で JavaScript と CSS を読み込み、描く先の要素で mount を呼びます。描いた文書の右側に、見出しを入れ子にした目次を出します。</p>
+              <p class="screen-h">文書を描く</p>
+              <p>設定の features と文書のマーカーで、目次の出し方を選びます。</p>
+            </div>
+            <span class="screen-mount-label">描く先の要素</span>
+          </div>
+          <div class="screen-toc">
+            <div class="screen-toc-head"><span>目次</span><button type="button" class="screen-toc-pin" aria-pressed="${pinned}" aria-label="目次をピン止め">${PIN}</button></div>
+            <ul><li>配布物を読み込む</li><li class="is-current">文書を描く</li><li>差分を表示する</li></ul>
+          </div>
+          ${guide ? '<div class="screen-guide"></div>' : ""}
+        </div>
+      </div>`;
+
+    /** 描く先の要素の幅ごとの、押す前・今の押した後・修正後の押した後の値 */
+    const CASES = [
+      {
+        heading: "描く先の要素が画面の幅いっぱいのとき",
+        note: "今は押すと目次のブロックが描く先の要素の右の列へ移り、右端が少し左へずれる",
+        mount: { width: 560, start: 0 },
+        before: { panelEnd: 8, bodyEnd: 0 },
+        now: { panelEnd: 16, bodyEnd: 160 },
+        after: { panelEnd: 8, bodyEnd: 152 },
+      },
+      {
+        heading: "描く先の要素が画面より狭いとき（利用側が中央に配置）",
+        note: "今は押すと目次のブロックが描く先の要素の右の列へ移り、右端が描く先の要素の右の余白の分だけ左へずれる",
+        mount: { width: 360, start: 100 },
+        before: { panelEnd: 8, bodyEnd: 0 },
+        now: { panelEnd: 116, bodyEnd: 160 },
+        after: { panelEnd: 8, bodyEnd: 50 },
+      },
+    ];
+
+    const catalog = document.getElementById("catalog");
+    CASES.forEach((c, index) => {
+      catalog.insertAdjacentHTML("beforeend", `
+        <h2>${c.heading}</h2>
+        <p class="state-note">${c.note}</p>
+        <div class="pin-grid" id="case-${index + 1}">
+          <section>
+            <h3>押す前</h3>
+            <p class="state-note">右端の線にポインターを乗せて出した目次。本文の上に重ねて出す</p>
+            ${screen({ label: `${c.heading}の押す前の見本`, mount: c.mount, ...c.before, pinned: false, guide: false })}
+          </section>
+          <section>
+            <h3>今の押した後</h3>
+            <p class="state-note">目次のブロックが点線から左へずれる</p>
+            ${screen({ label: `${c.heading}の今の押した後の見本`, mount: c.mount, ...c.now, pinned: true, guide: true })}
+          </section>
+          <section>
+            <h3>修正後の押した後</h3>
+            <p class="state-note">目次のブロックの右端は点線のまま。本文の列の右端を目次のブロックの左端より左にする</p>
+            ${screen({ label: `${c.heading}の修正後の押した後の見本`, mount: c.mount, ...c.after, pinned: true, guide: true })}
+          </section>
+        </div>`);
+    });
+  </script>
+</body>
+</html>

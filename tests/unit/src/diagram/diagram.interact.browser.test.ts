@@ -11,7 +11,6 @@ import {
   createRootFromHtml,
   removeRoots,
 } from "../../helpers/dom.ts";
-import { memoryStorage } from "../../helpers/storage.ts";
 
 /** 図の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadDiagrams = () =>
@@ -396,8 +395,8 @@ test("test_attach_diagrams_when_handle_resized", async () => {
   const { attachDiagrams } = await loadDiagrams();
   // 幅 500・高さ 1600 の図（全体が収まる倍率は幅で決まり 1 になる縦長の図）
   const root = createSizedRoot({ width: 500, height: 1600 });
-  const storage = memoryStorage();
-  const detach = attachDiagrams({ root, placement: "bottom", storage });
+  const heights = new Map<string, number>();
+  const detach = attachDiagrams({ root, placement: "bottom", heights });
   const viewport = viewportOf(root);
   const handle = handleOf(root);
   const point = { bubbles: true, pointerId: 1, button: 0, clientX: 10 };
@@ -422,7 +421,7 @@ test("test_attach_diagrams_when_handle_resized", async () => {
   expect(viewport.scrollHeight).toBeLessThanOrEqual(viewport.clientHeight + 1);
   // 実行: 削除してもう一度付ける
   detach();
-  detachers.push(attachDiagrams({ root, placement: "bottom", storage }));
+  detachers.push(attachDiagrams({ root, placement: "bottom", heights }));
   // 検証
   expect(viewportOf(root).clientHeight).toBe(776);
 });

@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type { MapState } from "../../../../src/map/state.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -17,15 +18,15 @@ const handles: Array<{ destroy: () => void }> = [];
 afterEach(() => {
   for (const handle of handles.splice(0)) handle.destroy();
   removeRoots();
-  sessionStorage.clear();
+  states.clear();
   history.replaceState(null, "", location.pathname);
 });
 
-/** sessionStorage に保った 1 つ目の図の状態 */
-const saved = () =>
-  JSON.parse(
-    sessionStorage.getItem(`mdmark-map:${location.pathname}#1`) ?? "{}",
-  );
+/** 図の状態の記録（`attachMap` の `hooks.states` の代わり。鍵は図の番号の文字） */
+const states = new Map<string, Partial<MapState>>();
+
+/** 保った 1 つ目の図の状態 */
+const saved = () => states.get("1") ?? {};
 
 /** シーケンス図を描いて付ける */
 async function setUp() {
@@ -39,6 +40,7 @@ async function setUp() {
   handles.push(
     attachMapSequence(range, resolveConfig({ config: { map: CONFIG } }), {
       args: parseMapArgs("").args,
+      states,
     }),
   );
   return root;
@@ -183,7 +185,7 @@ test("test_attach_map_sequence_when_actor_default", async () => {
       attachMapSequence(
         range,
         resolveConfig({ config: { map: { ...CONFIG, kinds } } }),
-        { args: parseMapArgs("").args },
+        { args: parseMapArgs("").args, states },
       ),
     );
     return root;
@@ -265,7 +267,7 @@ test("test_attach_map_sequence_when_participant_hovered", async () => {
   // 準備
   const root = await setUp();
   const expected = dimmedWhenSelected(root, "mount");
-  const stored = sessionStorage.getItem(`mdmark-map:${location.pathname}#1`);
+  const stored = JSON.stringify(states.get("1"));
   const hit = lifelineHitOf(root, "mount");
   // 実行
   point(hit, "pointerover");
@@ -278,9 +280,7 @@ test("test_attach_map_sequence_when_participant_hovered", async () => {
   expect(packets).toBe(await messageCountOf("mount"));
   expect(dimmedKeys(root)).toEqual([]);
   expect(root.querySelector(".map-packets-hover")).toBeNull();
-  expect(sessionStorage.getItem(`mdmark-map:${location.pathname}#1`)).toBe(
-    stored,
-  );
+  expect(JSON.stringify(states.get("1"))).toBe(stored);
 });
 
 // 選んでいる間はポインターで変えない（正常系）
@@ -383,6 +383,7 @@ test("test_attach_map_sequence_when_list", async () => {
   handles.push(
     attachMapSequence(range, resolveConfig({ config: { map: CONFIG } }), {
       args: parseMapArgs("").args,
+      states,
     }),
   );
   // 実行
@@ -418,7 +419,7 @@ test("test_attach_map_sequence_when_packet_style", async () => {
           map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
         },
       }),
-      { args: parseMapArgs("").args },
+      { args: parseMapArgs("").args, states },
     ),
   );
   // 実行: mount の参加者の箱にポインターを乗せる

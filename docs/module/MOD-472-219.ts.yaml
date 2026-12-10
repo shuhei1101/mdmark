@@ -207,12 +207,13 @@ functions:
       | `--mdmark-side-toc-panel-min-height` | 右端の線の上端に `SIDE_TOC_RAIL_COVER_REM` を追加した位置までの高さ。0 未満は 0 |
       | `--mdmark-side-toc-rail-top` | aside の上端と `--mdmark-side-toc-panel-top` の大きい方。右端の線の上端はこの値で決める |
       | `--mdmark-side-toc-rail-height` | 画面の下端・スクロールする要素の下端・描く先の要素の下端のうち最も小さい位置から、`--mdmark-side-toc-rail-top` と `--mdmark-space` を減算した高さ。0 未満は 0 |
+      | `--mdmark-side-toc-pinned-space` | ピン止めしている間だけ aside と本文の列（`.mdmark-content`）に入れる。描く先の要素の右端から、枠の左端（画面の右端から `--mdmark-side-toc-panel-end` と枠の幅を減算した位置）までの幅に `--mdmark-space` を追加した値。0 未満は 0。ピン止めしていないときは削除する |
 
       `--mdmark-side-toc-panel-end` は、画面の右端から、スクロールする場所のスクロールバーを除いた右端までの幅に `SIDE_TOC_EDGE_GAP_REM` を追加した値にする。
       スクロールバーを除いた右端は、画面全体なら `document.documentElement.clientWidth`、要素ならその左端に `clientLeft` と `clientWidth` を加算した位置で、画面からはみ出す分は画面の端にする。
       `document.body` の子の `.mdmark-diff-minimap` のうち、幅が 0 でなく、その右端から左へパネルの幅までの横の範囲と重なるものがあれば、画面の右端からその左端までの幅に `SIDE_TOC_AVOID_GAP_PX` を追加した値にする。
       描く先の要素の位置は使用しない。
-      aside は CSS の `min-width` で線の幅を取ったままにし、ピン止めの有無で本文の列の幅を変えない。
+      aside は CSS の `min-width` で線の幅を取ったままにする。ピン止めしても枠の位置は `--mdmark-side-toc-panel-top`・`--mdmark-side-toc-panel-end` のまま変えず（ピン止めの前と後で同じ基準から右端を決める）、本文の列は CSS が `--mdmark-side-toc-pinned-space` の分だけ右を空けて、枠の左端より左に収める。ピン止めを切り替えたときも位置を決め直す。
 
       `--mdmark-side-toc-rail-height` が 0 のとき（描く先の要素の下端が線の上端より上にある）は aside に `data-rail-outside` を付け、それ以外は削除する。
 
@@ -313,6 +314,12 @@ functions:
         condition: '上端が画面の 100px の位置にある高さ 400px の縦にスクロールする要素の中に、見出しが 3 つの長い本文を描いた要素を配置し、`--mdmark-sticky-top: 8px` で `mode: "hover"` で付け、要素を下へスクロールして次の描画を待つ'
         expected: aside の `--mdmark-side-toc-panel-top` が、スクロールの前と後のどちらも `100 + 8 + --mdmark-space`（px）で、`--mdmark-side-toc-panel-end` が、画面の右端からスクロールする要素の左端に `clientLeft` と `clientWidth` を加算した位置までの幅に `SIDE_TOC_EDGE_GAP_REM`（rem）を px にして追加した値で、aside の右端の位置によらない（スクロールする要素より描く先の要素を狭くして左に配置する）。削除した後にスクロールしても値が変わらない
         mock: なし
+      - name: test_attach_side_toc_when_pinned_keeps_end
+        summary: ピン止めしても枠の右端を変えず、本文の列を枠の左へ空ける
+        case: 正常
+        condition: '幅 1200px の画面で、描く先の要素が画面の幅いっぱいのときと、幅 800px で中央に配置したときのそれぞれで、`mode: "hover"` で付けて枠を出し、枠の右端を測ってからピン止めを押して次の描画を待つ'
+        expected: どちらもピン止めの前と後で枠の `getBoundingClientRect().right` が同じ（±1px）で、ピン止めの後は本文の列（`.mdmark-content`）の右端が枠の左端より左にあり、aside が `--mdmark-side-toc-pinned-space` を持つ。ピン止めを解くと `--mdmark-side-toc-pinned-space` が無い
+        mock: なし
       - name: test_attach_side_toc_when_hover_panel_reaches_rail
         summary: hover で開く目次の枠に、右端の線の上端から線 3 本分まで届く高さの下限を入れる
         case: 正常
@@ -355,7 +362,6 @@ functions:
         condition: 最初の h1 が `返信/の手順` の文書で Markdown でエクスポートを押す
         mock: '`URL.createObjectURL` と `HTMLAnchorElement.prototype.click` を記録する関数に差し替える'
         expected: 押されたリンクの `download` が `返信_の手順.md` で、Blob の種類が `text/markdown`
-    status: planned
   - name: markdownFileName
     title: エクスポートのファイルの名前を作る
     container: src/section/side-toc.interact.ts

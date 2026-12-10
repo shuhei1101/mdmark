@@ -345,6 +345,12 @@ type MountStates = {
   partStates: PartStates;
   /** 文書のキーがあるときだけ持つ、組の無いタブの選択と表の並べ替えと絞り込みの記録 */
   stored: Partial<Pick<DocumentStates, "tabStates" | "tableStates">>;
+  /** map の図の状態の記録（文書のキーが無ければその `mount` の中だけの記録） */
+  mapStates: DocumentStates["mapStates"];
+  /** 図の表示する枠の高さの記録 */
+  diagramHeights: Map<string, number>;
+  /** 動画の幅の記録 */
+  mediaWidths: Map<string, number>;
   /** 保留した記載をその場で済ませる関数 */
   flush: () => void;
 };
@@ -360,16 +366,14 @@ const createMountStates = (
       sectionStates: new Map(),
       partStates: new Map(),
       stored: {},
+      mapStates: new Map(),
+      diagramHeights: new Map(),
+      mediaWidths: new Map(),
       flush: () => undefined,
     };
   }
-  const { sectionStates, partStates, tabStates, tableStates, flush } = states;
-  return {
-    sectionStates,
-    partStates,
-    stored: { tabStates, tableStates },
-    flush,
-  };
+  const { tabStates, tableStates, ...kept } = states;
+  return { ...kept, stored: { tabStates, tableStates } };
 };
 
 /** 文書のキーが空でない文字列なら、sessionStorage から読み込んだ状態で記録を作り、記録が変わるたびに記載する。片付けた後は記載しない */
@@ -629,6 +633,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
         isCurrent,
         modules: mermaidModules,
         placement: config.tooltips.diagramPlacement,
+        heights: mountStates.diagramHeights,
       }).detach;
     }
     if (features["html-scripts"] === true) {
@@ -723,6 +728,8 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       sectionStates,
       partStates,
       ...mountStates.stored,
+      diagramHeights: mountStates.diagramHeights,
+      mediaWidths: mountStates.mediaWidths,
       revealHash: !fromUpdate,
       followHash: !previewTargets.has(el),
     });
@@ -736,6 +743,8 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       warned,
       config: drawn,
       resolveIdLink: opts.resolveIdLink,
+      icons: opts.icons,
+      mapStates: mountStates.mapStates,
     });
     parts = attached;
     detachers.parts = () => attached.detach();

@@ -20,11 +20,13 @@ export type MapState = {
   groupSizes: Record<string, { w: number; h: number }>;
 };
 
-/** sessionStorage のキーの頭（`{頭}{pathname}{まとめた HTML の文書の経路}#{図の番号}`） */
-export const MAP_STATE_KEY_PREFIX = "mdmark-map:";
-
 /** クエリ文字列のキーの頭（`map-{図の番号}`） */
 export const MAP_QUERY_PREFIX = "map-";
+
+/** 指定した図の状態の記録。省いたときは付けるたびに空の記録を作る */
+export const mapStatesOr = (
+  states: Map<string, Partial<MapState>> | undefined,
+): Map<string, Partial<MapState>> => states ?? new Map();
 
 /** 空の状態 */
 export const emptyMapState = (): MapState => ({
@@ -39,39 +41,13 @@ export const emptyMapState = (): MapState => ({
   groupSizes: {},
 });
 
-/** キー。まとめた HTML では文書ごとに分けるため、ハッシュの文書の経路（`#/a.md`）を足す */
-const stateKey = (
-  location: Pick<Location, "pathname" | "hash">,
-  index: number,
-) => {
-  const route = /^#\/[^#]*/.exec(location.hash)?.[0] ?? "";
-  return `${MAP_STATE_KEY_PREFIX}${location.pathname}${route}#${index}`;
-};
-
-/** sessionStorage を読み、取り出せないときは undefined */
-const readStored = (
-  storage: Storage | undefined,
-  key: string,
-): Partial<MapState> => {
-  try {
-    const text = storage?.getItem(key);
-    if (!text) return {};
-    const value: unknown = JSON.parse(text);
-    return typeof value === "object" && value !== null
-      ? (value as Partial<MapState>)
-      : {};
-  } catch {
-    return {};
-  }
-};
-
 /** 保った値がオブジェクトならその値、それ以外は空のオブジェクト */
 const objectOr = <T extends object>(
   value: T | undefined,
 ): T | Record<never, never> =>
   typeof value === "object" && value !== null ? value : {};
 
-/** クエリ文字列 → sessionStorage → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を sessionStorage から読む */
+/** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む */
 export const readMapState = (options: {
   index: number;
   ids: Set<string>;
@@ -79,13 +55,14 @@ export const readMapState = (options: {
   focus: string | undefined;
   /** 補足の layout の collapsed が true のグループ。保った開閉の状態が無いときに閉じる */
   collapsed: string[];
-  storage: Storage | undefined;
-  location: Pick<Location, "pathname" | "search" | "hash">;
+  /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+  states: Map<string, Partial<MapState>>;
+  location: Pick<Location, "search">;
 }): MapState => {
-  const stored = readStored(
-    options.storage,
-    stateKey(options.location, options.index),
-  );
+  // 記録の値を複製して読み、図の状態と記録が同じオブジェクトを共有しないようにする
+  const stored = structuredClone(
+    objectOr(options.states.get(String(options.index))),
+  ) as Partial<MapState>;
   const known = (id: unknown): id is string =>
     typeof id === "string" && options.ids.has(id);
   const list = (value: unknown): string[] =>
@@ -125,34 +102,29 @@ const SHARED_KEYS = [
   "groupSizes",
 ] as const satisfies ReadonlyArray<keyof MapState>;
 
-/** sessionStorage に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
+/** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
 export const writeMapState = (options: {
   index: number;
   state: MapState;
   urlState: boolean;
-  storage: Storage | undefined;
+  /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+  states: Map<string, Partial<MapState>>;
   history: Pick<History, "replaceState" | "state">;
   location: Pick<Location, "pathname" | "search" | "hash">;
   scope?: "page" | "modal";
 }): void => {
-  const key = stateKey(options.location, options.index);
+  const key = String(options.index);
   const modal = options.scope === "modal";
-  const value = modal
+  const value: Partial<MapState> = modal
     ? {
-        ...readStored(options.storage, key),
+        ...options.states.get(key),
         ...Object.fromEntries(
           SHARED_KEYS.map((name) => [name, options.state[name]]),
         ),
       }
-    : options.state;
-  try {
-    options.storage?.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.warn(
-      "map の図の状態を sessionStorage に保存できませんでした",
-      error,
-    );
-  }
+    : { ...options.state };
+  // 複製して書き、図の状態を後から変えても記録が変わらないようにする
+  options.states.set(key, structuredClone(value));
   if (!options.urlState || modal) return;
   const params = new URLSearchParams(options.location.search);
   const query = `${MAP_QUERY_PREFIX}${options.index}`;

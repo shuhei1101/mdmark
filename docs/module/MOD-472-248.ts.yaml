@@ -9,7 +9,7 @@ functions:
     container: src/viewer/index.ts
     usecase: 共通
     summary: '`#mdmark-payload` の JSON を読み込み、埋めたモジュールを `prepareModules` に指定して用意してから、`kind` が `document` なら描く先の要素に `mount` で描き、`bundle` なら `startBundle` を呼ぶ'
-    description: '`src/viewer/index.ts` は `startViewer` を export するだけで自分では呼ばない。CLI がまとめるエントリーポイントのモジュールが `startViewer(document, 埋めたモジュール)` を呼ぶ。`document` のときは `opts.docId` に文書の `docId`、`opts.references` に参照の表、`opts.aliases` に `payload.aliases` を指定し、`renderedOptions` の `rendered`・`pureMarkdown`・`path` で描く（`opts.markdown`・`opts.includes` は指定しない）'
+    description: '`src/viewer/index.ts` は `startViewer` を export するだけで自分では呼ばない。CLI がまとめるエントリーポイントのモジュールが `startViewer(document, 埋めたモジュール)` を呼ぶ。`document` のときは `opts.docId` に文書の `docId`、`opts.references` に参照の表、`opts.aliases` に `payload.aliases`、`opts.documentKey` に文書のパス（`renderedOptions` の `path` と同じ値）を指定し、`renderedOptions` の `rendered`・`pureMarkdown`・`path` で描く（`opts.markdown`・`opts.includes` は指定しない）'
     kind: 関数
     scope: public
     is_async: true
@@ -49,7 +49,6 @@ functions:
       - 'MOD-472-244#functions[prepareModules]'
       - 'MOD-472-247#functions[startBundle]'
       - MOD-647-3#functions[renderedOptions]
-    status: planned
 lead: '埋めた中身を読み込んで書き出した HTML を起動する処理を受け持ち、書き出した HTML を開いたときの振る舞いを変えるときに参照する。'
 tags:
   - name: topic:ナビゲーション

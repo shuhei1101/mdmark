@@ -17,7 +17,7 @@ data_models:
         description: 図の高さ（px）
       - name: nodes
         type: MdmarkDiagramNode[]
-        description: ノード（`id`・`x`・`y`・`w`・`h`・`name`・`sub?`・`hint?`・`href?`・`style`）。種類の行の名前とアイコン・形・色は `style`（設定の `map.kinds` の値）で決める。`hint` はノードの右上のマーカーに出す補足の `notes` の説明、`href` は許可したリンク先
+        description: ノード（`id`・`x`・`y`・`w`・`h`・`name`・`sub?`・`hint?`・`href?`・`img?`・`style`）。`img` は名前の上に描く画像の URL（`data:`・相対パス・`http:`・`https:` のときだけ描く）。`style.shape` は Mermaid の形状に `cylinder` を含む。種類の行の名前とアイコン・形・色は `style`（設定の `map.kinds` の値）で決める。`hint` はノードの右上のマーカーに出す補足の `notes` の説明、`href` は許可したリンク先
       - name: wires
         type: MdmarkDiagramWire[]
         description: 線（`id`・`from`・`to`・`points`・`label?`・`labelAt?`・`tip?`・`style`）。模様・太さ・矢じり・色は `style`（設定の `map.lines` の値）で決める

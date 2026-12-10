@@ -62,7 +62,13 @@ const defaultFlow = async (): Promise<MdmarkFlowDefinition> => {
 
 /** 名前・`hint`・`href` を指定した 3 つのノードを横に並べ、線でつないだ定義 */
 const threeNodes = (
-  nodes: Array<{ id: string; name: string; hint?: string; href?: string }>,
+  nodes: Array<{
+    id: string;
+    name: string;
+    hint?: string;
+    href?: string;
+    img?: string;
+  }>,
 ): MdmarkFlowDefinition => ({
   width: 720,
   height: 160,
@@ -455,6 +461,30 @@ test("test_render_flow_when_node_link", async () => {
     /<a class="mdmark-diagram-node-link"[^>]*><\/a>[\s\S]*<button class="mdmark-diagram-info"/,
   );
   expect(outerHtml(html, 'data-node="store"')).not.toContain("<a ");
+});
+
+// 画像を持つノードは名前の上に画像を描く（正常系）
+test("test_render_flow_when_img", async () => {
+  // 準備
+  const { renderFlow } = await loadDiagram();
+  const definition = threeNodes([
+    {
+      id: "recv",
+      name: "問い合わせを受け取る",
+      img: "data:image/png;base64,iVBORw0KGgo=",
+    },
+    { id: "classify", name: "分類する", img: "javascript:alert(1)" },
+    { id: "store", name: "記録する" },
+  ]);
+  // 実行
+  const { html } = renderFlow(definition, "d1", { hints: true });
+  // 検証
+  const recv = outerHtml(html, 'data-node="recv"');
+  expect(recv).toMatch(
+    /<img class="mdmark-diagram-node-img"[^>]*alt=""[^>]*>[\s\S]*<span class="mdmark-diagram-node-name">/,
+  );
+  expect(outerHtml(html, 'data-node="classify"')).not.toContain("<img");
+  expect(outerHtml(html, 'data-node="store"')).not.toContain("<img");
 });
 
 // リサイズハンドルを配置し、モーダルと `resizable: false` では配置しない（正常系）

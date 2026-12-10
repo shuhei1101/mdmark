@@ -595,6 +595,36 @@ scenarios:
       - パネルの動画の幅が本文の幅の 50%
       - パネルの動画の高さの上限が画面の高さの 40%
     test: test_normal_when_code_wrap_and_media
+  - name: 正常シナリオ（別の Markdown へ切り替えて戻る）
+    setup:
+      - name: 2 つの Markdown のワークスペース
+        description: '見出し `## 導入` の直後に `<!-- section: {"open": false} -->` を持ち、グループを持つ map の構成図を持つ `a.md` と、`a.md` と同じ見出し・`section` のマーカーと、同じグループの ID を持つ map の構成図を持つ `b.md` を配置したフォルダ'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor W as 文書の作成者
+        participant ED as エディタ（VS Code）
+        participant EX as 拡張機能
+        participant PV as プレビュー（Webview）
+        W->>ED: a.md のプレビューを開く
+        W->>PV: 導入のセクションを開き、map の図のグループを閉じる
+        W->>ED: エディタを b.md へ切り替える
+        EX->>PV: b.md のパスを文書のキーにして描かせる
+        PV-->>W: 初めの状態の b.md
+        W->>ED: エディタを a.md へ戻す
+        EX->>PV: a.md のパスを文書のキーにして描かせる
+        PV-->>W: 変えた状態の a.md
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`b.md` へ切り替えた後、導入のセクションが閉じ、map の図のグループが開いている'
+      - '`a.md` へ戻した後、導入のセクションが開き、map の図のグループが閉じている'
+    test: test_normal_when_switched_back
 lead: 文書の作成者が、VS Code で開いている Markdown の横に、mdmark で描いたプレビューを開く。拡張機能は読み込む mdmark のバージョンを決め、jsDelivr の版付きの URL から配布物を読み込んで描く。
 primary_actor: 文書の作成者
 stakeholders:
@@ -606,7 +636,7 @@ trigger: 文書の作成者が Markdown を開いているときに `Shift+Alt+D
 preconditions:
   - VS Code に mdmark の拡張機能を入れている
   - Markdown のファイルをエディタで開いている
-success_guarantee: Markdown の横の列（`mdmark.openPreview` のときは同じ列）にプレビューのパネルが開き（既にパネルがあるときは新規作成せずにそのパネルを表に出し）、決めたバージョンの mdmark で文書が描かれる。設定に `aliases` があるときは、作ったエイリアスに下線とツールチップが付く。
+success_guarantee: Markdown の横の列（`mdmark.openPreview` のときは同じ列）にプレビューのパネルが開き（既にパネルがあるときは新規作成せずにそのパネルを表に出し）、決めたバージョンの mdmark で文書が描かれる。設定に `aliases` があるときは、作ったエイリアスに下線とツールチップが付く。プレビューで変えたセクションの開閉や図の状態は、別の Markdown へ切り替えて戻ると戻る。
 minimal_guarantee: 配布物を読み込めないときは、パネルに描けない理由と「リロード」のボタンを出す。Markdown と設定ファイルは書き換えない。
 test_file: tests/e2e/単一ユースケース/VSCodeでプレビューを開く.spec.ts
 tags:

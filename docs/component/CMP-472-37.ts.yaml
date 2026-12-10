@@ -14,7 +14,7 @@ states:
       - name: current
         value: 使用方法
   - name: HoverPinned
-    description: hover の出し方でピン止めし、目次を本文の右の列に出している
+    description: hover の出し方でピン止めし、目次を出したままにしている。枠の右端は、描く先の要素の幅と右の余白によらず、ピン止めの前（HoverShown）と同じ見えている枠の右端から 1rem の位置のままで、本文の列の右端を枠の左端より左にする
     args:
       - name: pinned
         value: 'true'
@@ -181,7 +181,7 @@ events:
   - name: ピン止めする
     when: ピン止めのボタンを押す
     value: ボタンの `aria-pressed`
-    description: '`mount` が aside の `data-pinned` を付与・解除し、目次を本文の右の列に出したままにする'
+    description: '`mount` が aside の `data-pinned` を付与・解除し、目次を出したままにする。枠の右端は押す前と同じ位置に留め、本文の列を枠の左へ空ける'
   - name: 項目へ移る
     when: 目次の項目のリンクを押す
     value: リンクの `data-heading-id`（見出しの ID）。`href` は `#{id}` だが、利用側が書き換えてもよい

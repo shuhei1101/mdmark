@@ -242,3 +242,23 @@ test("test_attach_details_states_when_frontmatter", async () => {
   expect(collapsible?.open).toBe(false);
   expect([...states.keys()]).toEqual(["frontmatter||0"]);
 });
+
+// collapse で折りたたみに入れた表の開閉も記録する（正常系）
+test("test_attach_details_states_when_table_collapse", async () => {
+  // 準備
+  const { attachDetailsStates } = await loadPartStates();
+  const states: PartStates = new Map();
+  const html =
+    '<details class="mdmark-table-details"><summary>表</summary><p>表の中身</p></details>';
+  const first = createRootFromHtml(html);
+  const detachFirst = attachDetailsStates({ root: first, states });
+  await clickSummary(firstDetails(first));
+  detachFirst();
+  first.remove();
+  const root = createRootFromHtml(html);
+  // 実行
+  detachers.push(attachDetailsStates({ root, states }));
+  // 検証
+  expect(root.querySelector<HTMLDetailsElement>("details")?.open).toBe(true);
+  expect([...states.keys()]).toEqual(["details||0"]);
+});

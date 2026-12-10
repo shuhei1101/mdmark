@@ -254,7 +254,9 @@ function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
   probe.hidden = true;
   probe.style.marginTop = PANEL_OFFSET;
   probe.style.marginBottom = RAIL_GAP;
+  probe.style.marginLeft = "var(--mdmark-space)";
   aside.append(probe);
+  const content = aside.previousElementSibling as HTMLElement | null;
 
   const update = (): void => {
     const frame = scroll.page
@@ -278,11 +280,17 @@ function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
     const railBottom = Math.min(frameBottom, el.getBoundingClientRect().bottom);
     const railHeight = Math.max(railBottom - railTop - gap, 0);
     const reach = railTop + SIDE_TOC_RAIL_COVER_REM * rem - top;
-    const end = edgeEnd({
-      scroll,
-      panelWidth: panel.getBoundingClientRect().width,
-      rem,
-    });
+    const panelWidth = panel.getBoundingClientRect().width;
+    const end = edgeEnd({ scroll, panelWidth, rem });
+    const pinned = aside.hasAttribute("data-pinned");
+    // 描く先の要素の右端から、枠の左端（画面の右端から end と枠の幅を減算した位置）までの幅に本文の間隔を足す
+    const panelLeft = document.documentElement.clientWidth - end - panelWidth;
+    const pinnedSpace = Math.max(
+      el.getBoundingClientRect().right -
+        panelLeft +
+        Number.parseFloat(probeStyle.marginLeft),
+      0,
+    );
     // 位置を全て読み込んでから記載する（記載した後に再読み込みしてレイアウトをもう一度計算しない）
     aside.style.setProperty("--mdmark-side-toc-panel-top", `${top}px`);
     aside.style.setProperty("--mdmark-side-toc-panel-end", `${end}px`);
@@ -293,6 +301,18 @@ function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
     aside.style.setProperty("--mdmark-side-toc-rail-top", `${railTop}px`);
     aside.style.setProperty("--mdmark-side-toc-rail-height", `${railHeight}px`);
     aside.toggleAttribute("data-rail-outside", railHeight === 0);
+    // ピン止めしている間だけ、本文の列を枠の左端より左へ空ける幅を入れる
+    for (const target of [aside, content]) {
+      if (!target) continue;
+      if (pinned) {
+        target.style.setProperty(
+          "--mdmark-side-toc-pinned-space",
+          `${pinnedSpace}px`,
+        );
+      } else {
+        target.style.removeProperty("--mdmark-side-toc-pinned-space");
+      }
+    }
   };
 
   update();
@@ -305,6 +325,9 @@ function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
   // 差分のミニマップの帯の出し入れ（document.body の子の追加・削除）でも、スクロールを待たずにもう一度決める
   const bodyObserver = new MutationObserver(update);
   bodyObserver.observe(document.body, { childList: true });
+  // ピン止めを切り替えたときも位置を決め直す
+  const pinObserver = new MutationObserver(update);
+  pinObserver.observe(aside, { attributeFilter: ["data-pinned"] });
   return () => {
     if (!scroll.page) {
       scroll.target.removeEventListener("scroll", update);
@@ -312,6 +335,8 @@ function followPanelPosition(el: HTMLElement, aside: HTMLElement): () => void {
     window.removeEventListener("scroll", update);
     window.removeEventListener("resize", update);
     bodyObserver.disconnect();
+    pinObserver.disconnect();
+    content?.style.removeProperty("--mdmark-side-toc-pinned-space");
     probe.remove();
   };
 }

@@ -1,7 +1,9 @@
 import { renderCodeRaw } from "../code-block/code-block.part.ts";
 import type { ResolvedConfig } from "../config.ts";
 import { renderLegendItems } from "../diagram/diagram.part.ts";
+import { findIconNode } from "../inline-icons.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
 import { attachMapArchitecture } from "./architecture-view.ts";
 import { attachMapAxisGrid } from "./axis-grid-view.ts";
@@ -17,10 +19,12 @@ import { attachMapEr } from "./er-view.ts";
 import { attachMapExport } from "./export.ts";
 import { attachMapFlow, type MapFlowHandle } from "./flow-view.ts";
 import { parseFlowchart } from "./flowchart.ts";
+import { MAP_DEFAULT_ICON } from "./icon-names.ts";
 import { attachMapMindmap } from "./mindmap-view.ts";
 import { parseSequence, type SequenceMessage } from "./sequence.ts";
 import { attachMapSequence } from "./sequence-view.ts";
 import { parseMapArgs } from "./spec.ts";
+import type { MapState } from "./state.ts";
 import { attachMapState } from "./state-view.ts";
 import {
   collectMapStructure,
@@ -98,6 +102,8 @@ type AttachContext = {
   resolveIdLink: ResolveIdLink | undefined;
   /** 構成図のノードの押下で呼ぶ、map の図のカスタム要素の関数 */
   onNodeClick: ((id: string) => void) | undefined;
+  /** 文書の map の図の状態の記録（図の番号の文字列ごと） */
+  states: Map<string, Partial<MapState>>;
 };
 
 /** マーカーの引数 */
@@ -156,7 +162,11 @@ const FLOW_BASED: Record<
   (
     range: HTMLElement,
     config: ResolvedConfig,
-    options: { args: MapArgs; resolveIdLink?: ResolveIdLink },
+    options: {
+      args: MapArgs;
+      resolveIdLink?: ResolveIdLink;
+      states?: Map<string, Partial<MapState>>;
+    },
   ) => MapFlowHandle
 > = {
   erDiagram: attachMapEr,
@@ -223,13 +233,21 @@ const attachRange = (context: AttachContext, range: HTMLElement): void => {
   if (kind === "sequenceDiagram") {
     context.sequences.push(sequenceEntry(context, { range, args, source }));
   } else if (kind === "mindmap") {
-    destroyers.push(attachMapMindmap(range, config, args).destroy);
+    destroyers.push(
+      attachMapMindmap(range, config, { args, states: context.states }).destroy,
+    );
   } else if (AXIS_GRID_KINDS.has(kind)) {
-    destroyers.push(attachMapAxisGrid(range, config, { args }).destroy);
+    destroyers.push(
+      attachMapAxisGrid(range, config, { args, states: context.states })
+        .destroy,
+    );
   } else if (attach) {
     destroyers.push(
-      attach(range, config, { args, resolveIdLink: context.resolveIdLink })
-        .destroy,
+      attach(range, config, {
+        args,
+        resolveIdLink: context.resolveIdLink,
+        states: context.states,
+      }).destroy,
     );
   } else {
     attachFlowRange(context, { range, args, source });
@@ -261,6 +279,7 @@ const sequenceEntry = (
         args,
         onStep,
         follow,
+        states: context.states,
       });
       context.destroyers.push(handle.destroy);
       entry.playsOver = handle.playsOver;
@@ -282,6 +301,7 @@ const attachFlowRange = (
     args,
     resolveIdLink: context.resolveIdLink,
     onNodeClick: context.onNodeClick,
+    states: context.states,
     onWalk: () => {
       for (const entry of context.sequences) {
         if (entry.playsOver !== number || !entry.driving) continue;
@@ -365,6 +385,10 @@ export type MapHooks = {
   raw?: boolean | undefined;
   /** map の図のカスタム要素だけが指定する。図の上のホイールで拡大・縮小する */
   wheelZoom?: boolean | undefined;
+  /** `mount` の `opts.icons`。まとめていない名前の図のアイコンを先にここから探す */
+  icons?: Record<string, MdmarkIconNode> | undefined;
+  /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
+  states?: Map<string, Partial<MapState>> | undefined;
 };
 
 /** 変更前と今の Mermaid の差分（`unavailable` は差分を出せない理由） */
@@ -513,6 +537,80 @@ const decorateFrame = (
   }
 };
 
+/** Lucide に無い名前の図のアイコンの、記載の警告の項目の文 */
+const missingMapIconMessage = (name: string): string =>
+  `アイコン \`${name}\` は Lucide に無いアイコンの名前です。https://lucide.dev/icons/ で名前を確認してください。既定のアイコンで描いています。`;
+
+/** 名前ごとのアイコンの形状を探した結果（`undefined` は Lucide に無い名前、`null` は読み込めなかった名前） */
+type IconLookup = Promise<MdmarkIconNode | undefined | null>;
+
+/** 図を描くたびに、中が空の図のアイコンへ形状を入れる。名前ごとに 1 回だけ探し、Lucide に無い名前は既定のアイコンを入れて図の前の記載の警告に項目を足す。付けた監視を解除する関数を返却する */
+const attachMapIcons = (
+  root: HTMLElement,
+  icons: Record<string, MdmarkIconNode>,
+): (() => void) => {
+  const lookups = new Map<string, IconLookup>();
+  const warned = new WeakMap<HTMLElement, Set<string>>();
+  let alive = true;
+  /** 名前の形状を探す（同じ名前は前の結果を使用する） */
+  const lookup = (name: string): IconLookup => {
+    let found = lookups.get(name);
+    if (found === undefined) {
+      found = findIconNode({ name, icons }).then((result) =>
+        result.node !== undefined
+          ? result.node
+          : result.notFound
+            ? undefined
+            : null,
+      );
+      lookups.set(name, found);
+    }
+    return found;
+  };
+  /** 中が空のアイコンの場所に形状を入れる */
+  const fill = (element: HTMLElement): void => {
+    const name = element.dataset.icon ?? "";
+    if (name === "" || element.childElementCount > 0) return;
+    void lookup(name).then(async (node) => {
+      if (!writable(element)) return;
+      if (node === null) {
+        console.error(`mdmark: map の図のアイコンを読み込めません: ${name}`);
+        return;
+      }
+      const shape = node ?? (await lookup(MAP_DEFAULT_ICON));
+      if (!writable(element) || !shape) return;
+      element.innerHTML = iconNodeSvg(shape);
+      if (node === undefined) warnMissing(element, name);
+    });
+  };
+  /** 片付けておらず、描いた図に残っていて、まだ形状を入れていない場所か */
+  const writable = (element: HTMLElement): boolean =>
+    alive && element.isConnected && element.childElementCount === 0;
+  /** Lucide に無い名前を、範囲ごとに名前ごとに 1 件だけ図の前の記載の警告にする */
+  const warnMissing = (element: HTMLElement, name: string): void => {
+    const range = element.closest<HTMLElement>("div.mdmark-map");
+    if (!range) return;
+    const names = warned.get(range) ?? new Set<string>();
+    warned.set(range, names);
+    if (names.has(name)) return;
+    names.add(name);
+    addWarnings(range, [missingMapIconMessage(name)]);
+  };
+  const scan = (): void => {
+    for (const element of root.querySelectorAll<HTMLElement>(
+      "div.mdmark-map span.mdmark-map-icon[data-icon]:empty",
+    ))
+      fill(element);
+  };
+  scan();
+  const observer = new MutationObserver(scan);
+  observer.observe(root, { childList: true, subtree: true });
+  return () => {
+    alive = false;
+    observer.disconnect();
+  };
+};
+
 /** `root` の中の `div.mdmark-map` ごとに、種類で構成図かシーケンス図を付け、案内と再生をつなぎ、片付ける関数を返す */
 export const attachMap = (
   root: HTMLElement,
@@ -527,6 +625,7 @@ export const attachMap = (
     flowIds: new Map(),
     resolveIdLink: hooks.resolveIdLink,
     onNodeClick: hooks.onNodeClick,
+    states: hooks.states ?? new Map(),
   };
   for (const range of root.querySelectorAll<HTMLElement>("div.mdmark-map")) {
     const source = range.querySelector("code")?.textContent ?? "";
@@ -541,6 +640,7 @@ export const attachMap = (
     });
   }
   for (const entry of context.sequences) linkSequence(context, entry);
+  context.destroyers.push(attachMapIcons(root, hooks.icons ?? {}));
   return () => {
     for (const destroy of context.destroyers.splice(0)) destroy();
   };

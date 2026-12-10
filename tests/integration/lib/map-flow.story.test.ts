@@ -595,9 +595,11 @@ test("test_parallel_wires", async () => {
 test("test_plain", async () => {
   // 準備・実行
   const page = await openMap("plain");
-  // 検証
+  // 検証: 分岐のノードは種類の行に分岐のアイコンを持つため、種類の行が空のノードだけを確かめる
   const offsets = await page
-    .locator(".mdmark-diagram-node[data-node]")
+    .locator(
+      ".mdmark-diagram-node[data-node]:has(> .mdmark-diagram-node-kind.is-empty)",
+    )
     .evaluateAll((nodes) =>
       nodes.map((node) => {
         const box = node.getBoundingClientRect();
@@ -1119,4 +1121,96 @@ test("test_wire_route_after_drag", async () => {
   expect(points.end.y).toBeGreaterThan(target.top);
   expect(points.end.y).toBeLessThan(target.bottom);
   expect(Math.abs(points.start.x - source.right)).toBeLessThanOrEqual(1);
+});
+
+/** ノードの形状・種類の行のアイコン・画像の有無とスクリーンリーダー向けの名前 */
+function nodeFacts(page: Page) {
+  return page
+    .locator(".mdmark-diagram-stage .mdmark-diagram-node[data-node]")
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((node) => {
+          const kind = node.querySelector(".mdmark-diagram-node-kind");
+          const icon =
+            kind
+              ?.querySelector(".mdmark-map-icon")
+              ?.getAttribute("data-icon") ?? null;
+          const image = node.querySelector<HTMLImageElement>(
+            "img.mdmark-diagram-node-img",
+          );
+          const name = node.querySelector(".mdmark-diagram-node-name");
+          const box = node.getBoundingClientRect();
+          return [
+            node.getAttribute("data-node") ?? "",
+            {
+              shape: node.getAttribute("data-shape"),
+              icon,
+              svg: kind?.querySelector("svg") !== null,
+              image:
+                image === null
+                  ? null
+                  : {
+                      alt: image.getAttribute("alt"),
+                      height: Math.round(image.getBoundingClientRect().height),
+                      above:
+                        name !== null &&
+                        image.getBoundingClientRect().bottom <=
+                          name.getBoundingClientRect().top + 1,
+                    },
+              label:
+                node
+                  .querySelector(".mdmark-diagram-node-hit")
+                  ?.getAttribute("aria-label") ?? null,
+              width: Math.round(box.width),
+            },
+          ];
+        }),
+      ),
+    );
+}
+
+// アイコン・画像・円柱のノードと、対応の無いアイコンの名前のノード（IconsAndShapes）
+test("test_icons_and_shapes", async () => {
+  // 準備・実行
+  const page = await openMap("icons-and-shapes");
+  // 検証
+  const facts = await nodeFacts(page);
+  // 記載したアイコンを種類の行に描く（`fa:database` は Lucide の database）
+  expect(facts.A?.svg).toBe(true);
+  // 画像は名前の上に 28px で描き、名前を読み上げの対象にする
+  expect(facts.B?.image).toEqual({ alt: "", height: 28, above: true });
+  expect(facts.B?.label).toBe("ロゴ");
+  // 円柱の記法と `shape: cyl` は円柱で描く
+  expect(facts.C?.shape).toBe("cylinder");
+  expect(facts.D?.shape).toBe("cylinder");
+  // 対応の無い名前は既定のアイコン（Lucide の box）で描き、図の前に記載の警告がある
+  expect(facts.E?.icon).toBe("box");
+  expect(facts.E?.svg).toBe(true);
+  const warning = page.locator(".mdmark-syntax-warning");
+  await expect(warning.textContent()).resolves.toContain("mdi:queue-unknown");
+  // 読み込めない画像のノードは名前だけを描く
+  expect(facts.F?.image).toBeNull();
+  expect(facts.F?.label).toBe("読めない画像");
+  await expect(pageOverflows(page)).resolves.toBe(false);
+});
+
+// 分岐のノードを四角のまま、種類の行に分岐のアイコンを描き、通常のノードと同じ幅で並べる（DecisionNode）
+test("test_decision_node", async () => {
+  // 準備・実行
+  const page = await openMap("decision-node");
+  // 検証
+  const facts = await nodeFacts(page);
+  for (const id of ["b", "d"]) {
+    expect(facts[id]?.shape, id).toBe("rounded");
+    expect(facts[id]?.svg, id).toBe(true);
+  }
+  expect(facts.b?.label).toBe("保存先を持つか、分岐");
+  expect(facts.d?.label).toBe(
+    "問い合わせの内容が既存の手順書と保存先のどちらにも当てはまらないか、分岐",
+  );
+  // 30 文字を超える名前の分岐のノードも、通常のノードの幅の上限に収まる
+  expect(facts.d?.width).toBeLessThanOrEqual(
+    Math.max(facts.a?.width ?? 0, 220),
+  );
+  await expect(pageOverflows(page)).resolves.toBe(false);
 });

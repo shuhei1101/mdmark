@@ -136,16 +136,16 @@ functions:
     scope: internal
     args:
       - name: options
-        type: '{ root: HTMLElement; features: Record<string, boolean>; commentStore?: MdmarkCommentStore; docId?: string; isCurrent: () => boolean; warned: { missingStore: boolean }; config?: ResolvedConfig; resolveIdLink?: ResolveIdLink }'
+        type: '{ root: HTMLElement; features: Record<string, boolean>; commentStore?: MdmarkCommentStore; docId?: string; isCurrent: () => boolean; warned: { missingStore: boolean }; config?: ResolvedConfig; resolveIdLink?: ResolveIdLink; icons?: Record<string, MdmarkIconNode>; mapStates?: Map<string, Partial<MapState>> }'
         required: true
-        description: 描いた要素・文書で決定した機能・`mount` の `commentStore` と `docId`・描いた文書がまだ今のものか・`mount` ごとに記録する、読み込みと保存の関数が無いことを出したか・既定を適用した設定（map の図が使用する）・`mount` の `resolveIdLink`（`attachMap` の `hooks.resolveIdLink` に指定する）
+        description: 描いた要素・文書で決定した機能・`mount` の `commentStore` と `docId`・描いた文書がまだ今のものか・`mount` ごとに記録する、読み込みと保存の関数が無いことを出したか・既定を適用した設定（map の図が使用する）・`mount` の `resolveIdLink`（`attachMap` の `hooks.resolveIdLink` に指定する）・`mount` の `icons`（`attachMap` の `hooks.icons` に指定する）・図の状態の記録（`DocumentStates` の `mapStates`。`attachMap` の `hooks.states` に指定する。省くと `attachMap` が空の記録を作る）
     returns:
       type: PartsHandle
       description: 付けた部品を削除する関数と、付けたコメントを再読み込みする・マーカーへ移る関数
     process: |-
       1. `features.views` がオンで `root` に `div.mdmark-view` があれば `loadPartModule("view")` を待ち、`isCurrent()` で削除していなければ、`div.mdmark-view` ごとに `attachView` を呼んで削除する関数を記録する
       2. `features.comments` がオンで `commentStore` と `docId` があれば `loadPartModule("comments")` を待ち、`isCurrent()` で削除していなければ `attachComments({ root, store: commentStore, docId, reveal: openEnclosing, margin: true })` を待って `CommentsController` を記録する（待つ間に削除したら、得た `detach` をすぐ呼ぶ）。この待ちの Promise（読み込めない・削除したときは `undefined` で解決する）も記録する。`features.comments` がオンで `commentStore` を指定していなければ、モジュールを読み込まず、コメントの機能に読み込みと保存の関数が要ることを `console.error` に出す（`mount` ごとに 1 回。`mount` が指定する `warned` で記録する）
-      3. `features.map` がオンで `root` に `div.mdmark-map` があれば `loadPartModule("map")` を待ち、`isCurrent()` で削除していなければ `attachMap(root, config)` を呼んで削除する関数を記録する
+      3. `features.map` がオンで `root` に `div.mdmark-map` があれば `loadPartModule("map")` を待ち、`isCurrent()` で削除していなければ `attachMap(root, config, { resolveIdLink, icons, states: mapStates })` を呼んで削除する関数を記録する
       4. 読み込めないときは付けずに、部品の名前（`view`・`comments`・`map`）・URL・元のエラーを `console.error` に 1 回出す（ページの中で部品ごとに 1 回）。ビューのマーカーの場所は `render` の表のまま残す。`map` を読み込めないときは、`isCurrent()` で削除していなければ、`root` の中の `div.mdmark-map` ごとに、中のコードブロック（`div.mdmark-code`。`code` の機能がオフなら `pre`）の前に `renderNotice({ name: "map", figure: true, source: "part" })` の通知ブロックを配置し、コードブロックはそのまま残す
       5. `reloadComments` は、コメントの待ちの Promise を記録していなければ解決した Promise を返却する。記録していれば待ち、`CommentsController` を得て削除していなければその `reload()` を返却し、それ以外は解決する。`focusComment(id)` は、`CommentsController` を記録していて削除していなければその `focus(id)` を呼ぶ
       6. `detach` は、削除したマーカーを起動し、記録した削除する関数を逆の順に呼ぶ。続けて `root` の中の要素ごとに、`mountedViews`・`mountedComments` に残っている戻り値の `destroy` を呼ぶ（拡張の `draw` から呼んだ `mountView`・`mountComments` を、`mount` の `update`・`destroy` で片付ける）

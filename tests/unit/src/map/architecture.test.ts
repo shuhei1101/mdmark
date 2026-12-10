@@ -78,6 +78,31 @@ test("test_parse_architecture_when_mermaid_syntax", async () => {
   const db = diagram.services.find((service) => service.id === "db");
   // 検証
   expect(diagram.problems).toEqual([]);
-  expect(db).toMatchObject({ parent: "api", icon: undefined });
+  expect(db).toMatchObject({ parent: "api", icon: "logos:aws-aurora" });
   expect(diagram.aligns).toContainEqual({ axis: "row", ids: ["db", "s1"] });
+});
+
+// 対応表に無い外部のアイコン集の名前（異常系）
+test("test_parse_architecture_when_unknown_icon", async () => {
+  // 準備
+  const { parseArchitecture } = await loadArch();
+  const source = [
+    "architecture-beta",
+    "  service fn(logos:aws-lambda)[関数]",
+    "  service x(logos:no-such-icon)[外部]",
+    "  service y(logos:no-such-icon)[外部 2]",
+  ].join("\n");
+  // 実行
+  const diagram = parseArchitecture(source);
+  const unknown = diagram.problems.filter(
+    (problem) => problem.kind === "map_unknown_icon",
+  );
+  // 検証
+  expect(unknown).toHaveLength(1);
+  expect(unknown[0]?.message).toContain("logos:no-such-icon");
+  expect(
+    diagram.problems.some((problem) =>
+      problem.message.includes("logos:aws-lambda"),
+    ),
+  ).toBe(false);
 });

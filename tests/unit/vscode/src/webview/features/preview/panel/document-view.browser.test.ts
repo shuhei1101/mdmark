@@ -231,6 +231,25 @@ test("test_render_when_uri_changed", async () => {
   expect(scroller().scrollTop).toBe(0);
 });
 
+// 別の Markdown へ切り替えて戻ると、その Markdown の部品の状態で描く（正常系）
+test("test_render_when_switched_back", async () => {
+  // 準備
+  const { mdmark, record } = createMdmark();
+  const { view } = await createView(mdmark);
+  // 実行
+  view.render(renderMessage("# a", { uri: "file:///a.md" }));
+  view.render(renderMessage("# b", { uri: "file:///b.md" }));
+  view.render(renderMessage("# a", { uri: "file:///a.md" }));
+  // 検証
+  expect(record.mount).toHaveBeenCalledTimes(3);
+  expect(
+    record.mount.mock.calls.map(
+      (call: unknown[]) => (call[1] as { documentKey?: string }).documentKey,
+    ),
+  ).toEqual(["file:///a.md", "file:///b.md", "file:///a.md"]);
+  expect(record.destroy).toHaveBeenCalledTimes(2);
+});
+
 // 配布物を受ける前は描かない（異常系）
 test("test_render_when_not_loaded", async () => {
   // 準備

@@ -29,8 +29,8 @@ functions:
     scope: internal
     summary: 'markdown-it のトークンから、相対パスの画像・動画・音声・添付の参照を返却する'
     description: |-
-      markdown-it のトークン（`image`・`link_open` と `html_inline`・`html_block` の `img` の `src`）と画像の属性の `poster=` から、相対パスの参照を `AssetRef` で返却する。
-      絶対 URL・`data:`・`#` で始まるもの、コードブロックとインラインコードの中は取得しない。
+      markdown-it のトークン（`image`・`link_open` と `html_inline`・`html_block` の `img` の `src`）と画像の属性の `poster=` と、言語 `mermaid` のフェンスのコードブロックの `@{ … img: "{パス}" … }` から、相対パスの参照を `AssetRef` で返却する（mermaid の `img` は `image`。書き出しで map の図のノードの画像も `data:` の URL に替えるため）。
+      絶対 URL・`data:`・`#` で始まるもの、mermaid のほかのコードブロックとインラインコードの中は取得しない。
       リンクは拡張子が `ATTACHMENT_KINDS` にあるものだけを `attachment` で取得する
     args:
       - name: markdown
@@ -55,7 +55,12 @@ functions:
         condition: コードブロックの中の `![図](a.png)` とインラインコードの `` `![図](b.png)` ``
         mock: なし
         expected: 空
-    status: planned
+      - name: test_collect_asset_refs_when_mermaid_img
+        case: 正常
+        summary: mermaid のノードの画像を取得する
+        condition: '1 行目から言語 `mermaid` のコードブロックで、3 行目に `B@{ img: "logo.png", label: "ロゴ" }`、4 行目に `C@{ img: "https://example.com/c.png" }`'
+        mock: なし
+        expected: '`logo.png`（image, 3）の 1 件'
   - name: resolveAssetFile
     title: アセットのルートでファイルを探す
     container: src/cli/assets.ts

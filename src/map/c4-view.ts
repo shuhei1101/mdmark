@@ -12,6 +12,7 @@ import type { Flowchart } from "./flowchart.ts";
 import type { MapLayout } from "./layout.ts";
 import { renderMapC4Diagram } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
+import type { MapState } from "./state.ts";
 
 /** 再生している関係のために出したラベルと、隠したラベルの印 */
 const PLAYING_LABEL = "map-c4-playing-label";
@@ -121,9 +122,14 @@ const showPlayingLabel = (
 export const attachMapC4 = (
   range: HTMLElement,
   config: ResolvedConfig,
-  options: { args: MapArgs; resolveIdLink?: ResolveIdLink },
+  options: {
+    args: MapArgs;
+    resolveIdLink?: ResolveIdLink;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
+  },
 ): MapFlowHandle => {
-  const { args, resolveIdLink } = options;
+  const { args, resolveIdLink, states } = options;
   const diagram = parseC4(range.querySelector("code")?.textContent ?? "");
   const { chart, overrides, reversed, kinds } = c4ToFlowchart(diagram);
   const { data } = parseMapData(
@@ -156,6 +162,7 @@ export const attachMapC4 = (
   return attachMapFlow(range, config, {
     args,
     resolveIdLink,
+    ...(states === undefined ? {} : { states }),
     extension: {
       chart,
       kinds: { ...MAP_C4_KINDS, ...kinds },

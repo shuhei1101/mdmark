@@ -562,10 +562,10 @@ export async function prepareEmbeds(options: EmbedOptions): Promise<{
     warnings,
   });
   // 文書と取り込む文書のまとめていない名前のアイコンの形状を、依存の lucide から取り出す
-  const iconResult = collectIconNodes([
-    ...markdowns,
-    ...Object.values(includeTexts),
-  ]);
+  const iconResult = collectIconNodes(
+    [...markdowns, ...Object.values(includeTexts)],
+    loaded.config.map?.kinds,
+  );
   for (const name of iconResult.missing) {
     warnings.push(
       `\`icon:${name}\` の \`${name}\` は Lucide に無いアイコンの名前です。https://lucide.dev/icons/ で名前を確認してください。`,

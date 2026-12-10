@@ -1,5 +1,6 @@
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { FOCUS_MS } from "../../../../src/map/band.ts";
+import type { MapState } from "../../../../src/map/state.ts";
 import {
   addStyles,
   createRootFromHtml,
@@ -35,16 +36,16 @@ const handles: Array<{ destroy: () => void }> = [];
 afterEach(() => {
   for (const handle of handles.splice(0)) handle.destroy();
   removeRoots();
-  sessionStorage.clear();
+  states.clear();
   history.replaceState(null, "", location.pathname);
   vi.restoreAllMocks();
 });
 
-/** sessionStorage に保った 1 つ目の図の状態 */
-const saved = () =>
-  JSON.parse(
-    sessionStorage.getItem(`mdmark-map:${location.pathname}#1`) ?? "{}",
-  );
+/** 図の状態の記録（`attachMap` の `hooks.states` の代わり。鍵は図の番号の文字） */
+const states = new Map<string, Partial<MapState>>();
+
+/** 保った 1 つ目の図の状態 */
+const saved = () => states.get("1") ?? {};
 
 /** 構成図を描いて付ける */
 async function setUp(search = "", mermaid = FLOW) {
@@ -59,7 +60,7 @@ async function setUp(search = "", mermaid = FLOW) {
   const handle = attachMapFlow(
     range,
     resolveConfig({ config: { map: CONFIG } }),
-    { args: parseMapArgs("").args },
+    { args: parseMapArgs("").args, states },
   );
   handles.push(handle);
   return root;
@@ -519,10 +520,7 @@ const clearLayoutCalls = async () => {
 test("test_attach_map_flow_when_closed_group_measured", async () => {
   // 準備（store を閉じた状態を保ち、閉じたグループの中身が入る高さをノードの高さより 10px 大きくする）
   await clearLayoutCalls();
-  sessionStorage.setItem(
-    `mdmark-map:${location.pathname}#1`,
-    JSON.stringify({ collapsed: ["store"] }),
-  );
+  states.set("1", { collapsed: ["store"] });
   placeContent('.map-closed-group[data-group="store"]', {
     above: 0,
     below: 10,
@@ -587,10 +585,7 @@ test("test_attach_map_flow_when_centered_content_overflows", async () => {
 // 閉じたグループの中のノードを指す手順（正常系）
 test("test_attach_map_flow_when_walk_into_closed_group", async () => {
   // 準備（store を閉じた状態を保ち、store の中の index と、そこから出る線を指す手順だけの案内にする）
-  sessionStorage.setItem(
-    `mdmark-map:${location.pathname}#1`,
-    JSON.stringify({ collapsed: ["store"] }),
-  );
+  states.set("1", { collapsed: ["store"] });
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -612,6 +607,7 @@ test("test_attach_map_flow_when_walk_into_closed_group", async () => {
   handles.push(
     attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
       args: parseMapArgs("").args,
+      states,
     }),
   );
   // 実行
@@ -675,7 +671,7 @@ async function setUpMeasured() {
   const handle = attachMapFlow(
     range,
     resolveConfig({ config: { map: CONFIG } }),
-    { args: parseMapArgs("").args },
+    { args: parseMapArgs("").args, states },
   );
   handles.push(handle);
   return { root, handle };
@@ -760,7 +756,9 @@ async function setUpWithData(data: string, mermaid = FLOW) {
   const { attachMap } = await import("../../../../src/map/index.ts");
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(renderDoc(mapRange({ mermaid, data })).html);
-  const detach = attachMap(root, resolveConfig({ config: { map: CONFIG } }));
+  const detach = attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
+    states,
+  });
   handles.push({ destroy: detach });
   return root;
 }
@@ -861,6 +859,7 @@ test("test_attach_map_flow_when_mermaid_styles", async () => {
   handles.push(
     attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
       args: parseMapArgs("").args,
+      states,
     }),
   );
   // 検証
@@ -895,7 +894,7 @@ test("test_attach_map_flow_when_packet_style", async () => {
           map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
         },
       }),
-      { args: parseMapArgs("").args },
+      { args: parseMapArgs("").args, states },
     ),
   );
   const node = root.querySelector<HTMLElement>(
@@ -938,6 +937,7 @@ test("test_attach_map_flow_when_packet_color_overridden", async () => {
   handles.push(
     attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
       args: parseMapArgs("").args,
+      states,
     }),
   );
   const node = root.querySelector<HTMLElement>(
@@ -1082,4 +1082,38 @@ test("test_attach_map_flow_when_click_without_drag", async () => {
   expect(document.querySelector("[popover]")).toBeNull();
   expect(nodePosition(root, "data")).toEqual(before);
   expect(group?.getBoundingClientRect().width).toBe(width);
+});
+
+// 全画面のモーダルを開いたまま元の図を描き直しても、ツールチップの id が重ならない（正常系）
+test("test_attach_map_flow_when_fullscreen_redrawn", async () => {
+  // 準備
+  const root = await setUp();
+  root.querySelector<HTMLButtonElement>('[data-tool="fullscreen"]')?.click();
+  const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+  expect(dialog).not.toBeNull();
+  // 実行: モーダルを開いたまま、モーダルと元の図のグループをそれぞれ閉じて描き直す
+  const closers = () => [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      'button[aria-label="データを閉じる"]',
+    ),
+  ];
+  closers()
+    .find((button) => button.closest("dialog") !== null)
+    ?.click();
+  closers()
+    .find((button) => button.closest("dialog") === null)
+    ?.click();
+  // 検証
+  const ids = [...document.querySelectorAll("[id]")].map(
+    (element) => element.id,
+  );
+  expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
+  const modalTips = [
+    ...(dialog as HTMLDialogElement).querySelectorAll(
+      ".mdmark-diagram-tip[id]",
+    ),
+  ];
+  expect(modalTips.length).toBeGreaterThan(0);
+  for (const tip of modalTips)
+    expect(tip.id.startsWith("map-1-modal")).toBe(true);
 });

@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
 import type { SideTocState } from "../../../../src/section/side-toc.interact.ts";
 import { wrapHtml } from "../../helpers/charts.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
@@ -608,6 +609,58 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
   window.dispatchEvent(new Event("resize"));
   box.dispatchEvent(new Event("scroll"));
   expect(panelVariable(aside, "--mdmark-side-toc-panel-top")).toBe(expectedTop);
+});
+
+// ピン止めしても枠の右端を変えず、本文の列を枠の左へ空ける（正常系）
+test("test_attach_side_toc_when_pinned_keeps_end", async () => {
+  // 準備
+  addStyles();
+  await page.viewport(1200, 800);
+  const { attachSideToc } = await loadSideToc();
+  for (const width of ["100%", "800px"]) {
+    const { root } = createRoot(longDocument());
+    root.style.width = width;
+    root.style.margin = "0 auto";
+    const result = attachSideToc({
+      el: root,
+      mode: "hover",
+      sections: true,
+      state: createState(),
+    });
+    track(result.detach);
+    const aside = result.aside as HTMLElement;
+    const panel = aside.querySelector<HTMLElement>(".mdmark-side-toc-panel");
+    const pin = aside.querySelector<HTMLButtonElement>(".mdmark-side-toc-pin");
+    const content = root.querySelector<HTMLElement>(".mdmark-content");
+    if (!panel || !pin || !content) {
+      throw new Error("目次の枠・ピン止めのボタン・本文の列が無い");
+    }
+    await vi.waitFor(() =>
+      expect(panelVariable(aside, "--mdmark-side-toc-panel-end")).not.toBe(""),
+    );
+    const before = panel.getBoundingClientRect().right;
+    // 実行
+    pin.click();
+    // 検証
+    await vi.waitFor(() => {
+      expect(
+        Math.abs(panel.getBoundingClientRect().right - before),
+      ).toBeLessThanOrEqual(1);
+      expect(content.getBoundingClientRect().right).toBeLessThanOrEqual(
+        panel.getBoundingClientRect().left,
+      );
+      expect(panelVariable(aside, "--mdmark-side-toc-pinned-space")).not.toBe(
+        "",
+      );
+    });
+    // 実行: ピン止めを解く
+    pin.click();
+    // 検証
+    await vi.waitFor(() =>
+      expect(panelVariable(aside, "--mdmark-side-toc-pinned-space")).toBe(""),
+    );
+    root.remove();
+  }
 });
 
 // hover で開く目次の枠に、右端の線の上端から線 3 本分まで届く高さの下限を入れる（正常系）

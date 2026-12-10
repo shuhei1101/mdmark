@@ -1,0 +1,151 @@
+id: MOD-915-1
+visibility: internal
+title: ライブラリ本体 / map / 読み取り / icon-names.ts
+lead: Mermaid に記載したアイコンの名前（アーキテクチャ図の 5 種類と、外部のアイコン集の名前）を Lucide のアイコンの名前に対応付けることを受け持ち、対応表の名前を加えるときに参照する。
+test_files:
+  - tests/unit/src/map/icon-names.test.ts
+constants:
+  - name: MAP_ICON_NAMES
+    title: アイコンの名前の対応表
+    container: src/map/icon-names.ts
+    usecase: mermaidの図を描く
+    role: 定数
+    summary: 'Mermaid に記載したアイコンの名前から Lucide のアイコンの名前を引く表（`Record<string, string>`）。アーキテクチャ図の 5 種類と、外部のアイコン集の名前（`{頭}:{名前}`。頭は `ICON_SET_ALIASES` でまとめた後の値）を持つ'
+    value: 補足『対応表の名前』の表を `Record<string, string>` にしたもの
+    refs:
+      - IF-472-35#constraints[map のアーキテクチャ図]
+  - name: ICON_SET_ALIASES
+    title: アイコン集の頭の別名
+    container: src/map/icon-names.ts
+    usecase: mermaidの図を描く
+    role: 定数
+    summary: 外部のアイコン集の名前の頭を、対応表の頭にまとめる表
+    value: '{ fas: "fa", far: "fa", fal: "fa", fad: "fa", fab: "fa", "fa6-solid": "fa", "fa6-regular": "fa", "fa6-brands": "fa", "fa-solid": "fa", "fa-regular": "fa", "fa-brands": "fa" }'
+  - name: MAP_DEFAULT_ICON
+    title: 既定のアイコン
+    container: src/map/icon-names.ts
+    usecase: mermaidの図を描く
+    role: 定数
+    summary: 対応表に無い外部のアイコン集の名前と、Lucide に無い名前の代わりに描く Lucide のアイコンの名前
+    value: '"box"'
+    refs:
+      - CMP-472-5#
+  - name: MAP_DECISION_ICON
+    title: 分岐のアイコン
+    container: src/map/icon-names.ts
+    usecase: mermaidの図を描く
+    role: 定数
+    summary: 分岐のノード（`rhombus`）の種類の行に描く Lucide のアイコンの名前（確認ログ『map の図の分岐のノードの見せ方』）
+    value: '"split"'
+    refs:
+      - CMP-472-5#
+functions:
+  - name: lucideIconOf
+    title: アイコンの名前を Lucide のアイコンにする
+    kind: 関数
+    container: src/map/icon-names.ts
+    usecase: mermaidの図を描く
+    role: 処理
+    summary: Mermaid に記載したアイコンの名前を、描く Lucide のアイコンの名前と、対応表で引けたかにする
+    description: |-
+      前後の空白を除き、英字を小文字にしてから引く。
+
+      | 名前 | 返却する値 |
+      | --- | --- |
+      | `:` を含まず、`MAP_ICON_NAMES` にある（アーキテクチャ図の 5 種類） | 対応表の値。`known` は `true` |
+      | `:` を含まず、`MAP_ICON_NAMES` に無く、`lucideNames` を省いたか `lucideNames` にある | 名前そのもの（Lucide の名前として描く）。`known` は `true` |
+      | `:` を含まず、`MAP_ICON_NAMES` に無く、指定した `lucideNames` にも無い | `MAP_DEFAULT_ICON`。`known` は `false` |
+      | `:` を含み、頭を `ICON_SET_ALIASES` でまとめた `{頭}:{名前}` が `MAP_ICON_NAMES` にある | 対応表の値。`known` は `true` |
+      | `:` を含み、対応表に無い | `MAP_DEFAULT_ICON`。`known` は `false` |
+
+      `lucideNames` は点検（`check.ts`）だけが `lucideIconNames()` を指定する。描画（`map.part.ts`・`architecture.ts`）は指定せず、Lucide に無い名前は `attachMap` の手順 4 の読み込みで判定する（`dist/map.js` に Lucide の一覧を束ねないため）
+    scope: public
+    args:
+      - name: name
+        type: string
+        required: true
+        description: 'Mermaid の `@{ icon: … }` か、architecture-beta の `({アイコン})` に記載した名前'
+      - name: lucideNames
+        type: ReadonlySet<string>
+        required: false
+        description: Lucide のアイコンの名前の一覧（点検だけが `lucideIconNames()` を指定する）
+    returns:
+      type: '{ icon: string; known: boolean }'
+      description: 描く Lucide のアイコンの名前と、対応表で引けたか（`false` の名前は記載の警告と点検で通知する）
+    unit_tests:
+      - name: test_lucide_icon_of
+        case: 正常
+        summary: 対応表と頭の別名で引く
+        condition: '`disk`・`fa:database`・`fas:user`・` FA6-SOLID:Server `・`logos:aws-lambda`・`anchor`'
+        mock: なし
+        expected: '`{ icon: "hard-drive", known: true }`・`{ icon: "database", known: true }`・`{ icon: "user", known: true }`・`{ icon: "server", known: true }`・`{ icon: "zap", known: true }`・`{ icon: "anchor", known: true }`'
+      - name: test_lucide_icon_of_when_unknown
+        case: 異常
+        summary: 対応表に無い外部のアイコン集の名前は既定のアイコンにする
+        condition: '`fa:no-such-icon`・`logos:no-such-icon`・`mdi:queue-unknown` と、`lucideNames` に `anchor` だけを持つ一覧を指定した `no-such-icon`'
+        mock: なし
+        expected: 'どれも `{ icon: "box", known: false }`。同じ `no-such-icon` を `lucideNames` を省いて呼ぶと `{ icon: "no-such-icon", known: true }`'
+notes:
+  対応表の名前: |-
+    よく使用する名前だけを持ち、無い名前は記載の警告で知らせる。名前を加えるときはこの表と `MAP_ICON_NAMES` を同じ commit で変える。
+
+    | 記載する名前 | Lucide のアイコン |
+    | --- | --- |
+    | `cloud`・`fa:cloud`・`mdi:cloud`・`logos:aws`・`logos:google-cloud`・`logos:microsoft-azure` | `cloud` |
+    | `database`・`fa:database`・`mdi:database`・`logos:aws-rds`・`logos:aws-dynamodb`・`logos:aws-aurora`・`logos:postgresql`・`logos:mysql`・`logos:redis`・`logos:mongodb` | `database` |
+    | `disk`・`fa:hard-drive` | `hard-drive` |
+    | `internet`・`fa:globe`・`mdi:web`・`logos:aws-cloudfront` | `globe` |
+    | `server`・`fa:server`・`mdi:server`・`logos:aws-ec2`・`logos:nginx`・`logos:nodejs-icon` | `server` |
+    | `fa:user`・`fa:user-tie`・`mdi:account` | `user` |
+    | `fa:users`・`mdi:account-group` | `users` |
+    | `fa:building` | `building` |
+    | `fa:envelope`・`mdi:email` | `mail` |
+    | `fa:lock`・`mdi:lock` | `lock` |
+    | `fa:key`・`mdi:key` | `key` |
+    | `fa:gear`・`fa:cog`・`mdi:cog` | `settings` |
+    | `fa:bell`・`mdi:bell`・`logos:aws-sns` | `bell` |
+    | `fa:desktop`・`mdi:monitor` | `monitor` |
+    | `fa:laptop` | `laptop` |
+    | `fa:mobile`・`fa:mobile-screen`・`mdi:cellphone` | `smartphone` |
+    | `fa:code`・`logos:python` | `code` |
+    | `fa:terminal` | `terminal` |
+    | `fa:file`・`mdi:file` | `file` |
+    | `fa:folder`・`mdi:folder` | `folder` |
+    | `fa:box`・`fa:cube`・`mdi:cube` | `box` |
+    | `fa:cubes` | `boxes` |
+    | `fa:network-wired`・`logos:aws-api-gateway` | `network` |
+    | `fa:shield` | `shield` |
+    | `fa:chart-bar` | `chart-column` |
+    | `fa:magnifying-glass`・`fa:search` | `search` |
+    | `fa:house`・`fa:home` | `house` |
+    | `fa:cart-shopping`・`fa:shopping-cart` | `shopping-cart` |
+    | `fa:credit-card` | `credit-card` |
+    | `fa:clock` | `clock` |
+    | `fa:calendar` | `calendar` |
+    | `fa:link` | `link` |
+    | `fa:image` | `image` |
+    | `fa:upload` | `upload` |
+    | `fa:download` | `download` |
+    | `fa:robot` | `bot` |
+    | `fa:truck` | `truck` |
+    | `fa:microchip` | `cpu` |
+    | `fa:list`・`logos:aws-sqs` | `list` |
+    | `fa:table` | `table` |
+    | `fa:comment`・`mdi:message-text` | `message-square` |
+    | `mdi:api` | `webhook` |
+    | `logos:aws-lambda` | `zap` |
+    | `logos:aws-s3`・`logos:aws-glacier` | `archive` |
+    | `logos:docker`・`logos:docker-icon` | `container` |
+    | `logos:kubernetes` | `ship-wheel` |
+    | `logos:react` | `atom` |
+    | `logos:git-icon` | `git-branch` |
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MAP_ICON_NAMES`・`lucideIconOf` | アイコン・icon・Lucide・対応表・archIcon | `architecture.ts` の `ARCH_LUCIDE_ICONS`（5 種類の対応）、`views/spec.ts` の `VIEW_ICON_NAMES`（ビューの値のアイコンの名前） | `ARCH_LUCIDE_ICONS` は既存を広げる。同じ「Mermaid に記載したアイコンの名前 → Lucide の名前」の知識のため、外部のアイコン集の名前を加えてこのファイルへ移し、構成図とアーキテクチャ図が共有する。`VIEW_ICON_NAMES` はビューの値の名前で意味が違うため使用しない |
+    | `MAP_DEFAULT_ICON`・`MAP_DECISION_ICON` | 既定のアイコン・fallback・分岐 | `views/spec.ts` の `FALLBACK_VALUE_ICON` | ビューの値の既定で意味が違う知識のため、別に新規作成する |
+tags:
+  - name: topic:map
+    main: true
+  - name: topic:アイコン
+  - name: action:読み取り

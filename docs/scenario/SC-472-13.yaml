@@ -310,6 +310,34 @@ scenarios:
       - 戻るで A が出て、縦のスクロール位置が 0
       - ページに例外が出ない
     test: test_error_when_session_storage_unavailable
+  - name: 正常シナリオ（文書ごとに図の状態を分ける）
+    setup:
+      - name: まとめた HTML
+        description: 文書 A（`entry`）と B が、同じグループの ID を持つ map の構成図を 1 つずつ持つ、文書 A・B をまとめた HTML
+      - name: Mock
+        description: 差し替える依存は無い（HTML だけを空のフォルダへコピーして file:// で開く）
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor R as 読者
+        participant P as まとめた HTML
+        R->>P: 開いて A の図のグループを閉じる
+        R->>P: 文書の一覧で B を選ぶ
+        P-->>R: グループを開いた図の B
+        R->>P: ブラウザの戻る
+        P-->>R: グループを閉じた図の A
+        R->>P: ブラウザの再読み込み
+        P-->>R: グループを閉じた図の A
+      ```
+
+      <!-- /map -->
+    expected:
+      - B の図は、A で閉じたグループと同じ ID のグループが開いた状態で描かれる
+      - 戻るで A に戻ると、A の図のグループが閉じた状態で描かれる
+      - 再読み込みの後も、A の図のグループが閉じた状態で描かれる
+    test: test_normal_when_map_state_per_document
 lead: 読者が `mdmark build` の 1 枚の HTML を file:// で開き、文書の一覧・文書間のリンク・ブラウザの戻ると進むで文書を行き来し、見出しのアンカーと目次でセクションへ移る。
 primary_actor: 読者
 trigger: 読者が、受け取った 1 枚の HTML を開く

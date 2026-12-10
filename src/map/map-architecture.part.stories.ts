@@ -37,3 +37,9 @@ export const Narrow: Story = {
   parameters: { server: { id: "map-architecture" } },
   args: { frameWidth: "390px" },
 };
+
+export const ExternalIcon: Story = {
+  name: "ExternalIcon",
+  parameters: { server: { id: "map-architecture" } },
+  args: { source: "external-icon" },
+};

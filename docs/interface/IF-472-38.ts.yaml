@@ -490,10 +490,10 @@ flows:
         participant S as sessionStorage
         U->>H: セクションと閉じた表を開き、ファイルツリーのフォルダを閉じ、2 つ目のタブを選ぶ
         U->>H: 2 つ目のタブの b.md へのリンクまでスクロールして押す
-        H->>S: a.md の項目の開閉・タブ・位置を保存する
+        H->>S: a.md の文書のキーに開閉・タブ、項目に位置を保存する
         H-->>U: b.md
         U->>H: 戻る
-        S-->>H: a.md の項目の開閉・タブ・位置
+        S-->>H: a.md の文書のキーの開閉・タブと、項目の位置
         H-->>U: 開閉とタブを戻し、保存した位置で a.md を描く
       ```
 
@@ -647,9 +647,44 @@ flows:
       - 終了コードが 0
       - HTML に `class="mdmark"`・`:root{--mdmark-version:`・`id="mdmark-payload"` が残る
     test: test_normal_when_traces_kept
+  - name: 正常系（文書ごとに図の状態を分ける）
+    summary: 文書ごとに文書のパスを `opts.documentKey` にして描き、同じグループの ID を持つ図の開閉を文書の間で引き継がない
+    setup:
+      - name: map を持つフォルダ
+        description: '`entry` の `a.md` と `b.md` が、それぞれグループ `place` を持つ構成図の map の範囲を 1 つ持つ'
+      - name: Mock
+        description: 正常系と同じ。sessionStorage は開く前に空にする
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant H as まとめた HTML
+        participant S as sessionStorage
+        U->>H: a.md の図の「配置」の山形を押して閉じる
+        H->>S: a.md の文書のキーに開閉を記載する
+        U->>H: 文書の一覧で b.md を押す
+        S-->>H: b.md の文書のキーの状態は無い
+        H-->>U: 「配置」が開いた b.md の図
+        U->>H: 戻る
+        S-->>H: a.md の文書のキーの開閉
+        H-->>U: 「配置」が閉じた a.md の図
+        U->>H: 再読み込み
+        H-->>U: 「配置」が閉じた a.md の図
+      ```
+
+      <!-- /map -->
+    expected:
+      - b.md の図の「配置」が開いている
+      - 戻るで a.md に戻ると、a.md の図の「配置」が閉じている
+      - 再読み込みの後も、a.md の図の「配置」が閉じている
+    test: test_normal_when_map_state_per_document
+    refs:
+      - SC-472-13#scenarios[正常シナリオ（文書ごとに図の状態を分ける）]
 lead: 文書の作成者が設定の `build` で決めた文書を、参照・被参照・用語のツールチップが有効になり、文書を行き来できる 1 枚の HTML にまとめる。埋めるものと外へ要求しないことはインターフェース定義『文書をHTMLに書き出す』と同じ。
 idempotent: true
-side_effects: '`build.out` に HTML を書き込む（既にあれば上書きする）。文書が指す動画・音声を、`build.out` の隣の `_files/` のフォルダへコピーする。文書が使用する外部ライブラリの URL の先を読み込む。書き出した HTML を開いたページでは、`history.scrollRestoration` を `manual` にし、履歴の項目ごとの表示の状態を sessionStorage に記載する'
+side_effects: '`build.out` に HTML を書き込む（既にあれば上書きする）。文書が指す動画・音声を、`build.out` の隣の `_files/` のフォルダへコピーする。文書が使用する外部ライブラリの URL の先を読み込む。書き出した HTML を開いたページでは、`history.scrollRestoration` を `manual` にし、履歴の項目ごとのスクロール位置と、文書ごとの部品の状態（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）を sessionStorage に記載する'
 callers:
   - SC-472-76#
 request:
@@ -737,13 +772,13 @@ constraints:
     constraint: 文書をHTMLに書き出す.ts の制約「埋める mermaid」と同じ。まとめる文書のどれかに mermaid のコードブロックがあるときだけ、mermaid を 1 回埋める
     decided_by: NFR-472-1#requirements[mermaid を埋めた書き出しの HTML のサイズ]
   - item: 戻る・進む・再読み込みの表示の状態
-    constraint: 書き出した HTML は開いたとき `history.scrollRestoration` を `manual` にし、履歴の項目ごとに、縦横のスクロール位置・本文の開閉（`<details>`・セクション・行の詳細・最終列の畳み・コードの行の畳み・ER 図の畳み・ファイルツリーのフォルダ・表のツリーと見本）・`group` の無いタブで選んだタブを保存する。保存するのは `popstate`・文書の一覧と文書間のリンクのクリック・`pagehide`・間引いたスクロールのとき。戻る・進む・再読み込みで保存した状態を持つ項目へ戻ったときは、文書を描いた後に開閉とタブを戻してから位置を戻す。保存した状態を持たない項目（文書の一覧・文書間のリンクで新規に移った項目）は、今どおり見出しか文書の頭から描く
-    notes: 表のメニュー・ドロワー・絞り込み、右側の目次、差分のパネル、コメントの吹き出しは戻さない。位置は URL に出さない
+    constraint: 書き出した HTML は開いたとき `history.scrollRestoration` を `manual` にし、履歴の項目ごとに縦横のスクロール位置を保存する。保存するのは `popstate`・文書の一覧と文書間のリンクのクリック・`pagehide`・間引いたスクロールのとき。文書は文書のパスを `opts.documentKey` にして `mount` で描き、開閉（行の詳細・表のツリーと見本を含む）・`group` の無いタブで選んだタブ・map の図などの部品の状態は、インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」で文書ごとに戻す。戻る・進む・再読み込みで保存した位置を持つ項目へ戻ったときは、文書を描いた後に位置を戻す。保存した位置を持たない項目（文書の一覧・文書間のリンクで新規に移った項目）は、今どおり見出しか文書の頭から描く
+    notes: 表のメニュー・ドロワー、右側の目次、差分のパネル、コメントの吹き出しは戻さない（制約「文書のキーで状態を保つ」の対象外）。位置は URL に出さない
   - item: 表示の状態の保存先
     constraint: sessionStorage。キーは履歴の項目ごとに振る ID（`history.state` に持たせる）を含む。sessionStorage を取り出せない・書き込めないときは `console.warn` に出し、保存した状態を持たない項目と同じく描く
     decided_by: SC-472-13#scenarios[異常シナリオ（sessionStorage が使用できない）]
   - item: map のクエリ文字列
-    constraint: 文書の一覧と文書間のリンクで別の文書へ移るときは、クエリ文字列から `map-` で始まるキーを削除してから移る。戻る・進む・再読み込みでは削除せず、移った先の文書の map の図は sessionStorage の状態で描く
+    constraint: 文書の一覧と文書間のリンクで別の文書へ移るときは、クエリ文字列から `map-` で始まるキーを削除してから移る。戻る・進む・再読み込みでは削除せず、移った先の文書の map の図は文書のキーの状態で描く
     decided_by: IF-472-35#constraints[map の状態の保存]
   - item: map の設定
     constraint: 文書をHTMLに書き出す.ts の制約「map の設定」と同じ

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>map-node-shapes（map の図のアイコン・画像・円柱・分岐のノード） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- カタログの並び（#772） -->
+  <link rel="stylesheet" href="../../refs/772/assets/mock.css">
+  <!-- #915 で変える見た目 -->
+  <link rel="stylesheet" href="../../refs/915/assets/mock.css">
+</head>
+<body class="mdmark-theme-light">
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / map-node-shapes
+  </nav>
+  <main class="map-catalog" id="catalog">
+    <h1>map-node-shapes</h1>
+    <p class="state-note">配布物の mount で描いた実物の図に、記載したアイコン・画像・円柱・分岐のノードの見た目だけを重ねている。ノードの大きさと線の配置は今の配置のまま</p>
+  </main>
+  <script type="module">
+    import { drawMap } from "../../refs/772/assets/mock.js";
+
+    /** Lucide のアイコンの中身（24 四方の viewBox） */
+    const LUCIDE = {
+      user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+      split: '<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',
+      box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    };
+    /** 画像のノードの見本の画像（書き出した HTML では埋めた画像になる） */
+    const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="6" fill="#2f6feb"/><path d="M7 20V8l7 7 7-7v12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>')}`;
+
+    /** ノードの ID → 重ねる見た目（icon: Lucide の名前・img: 画像・shape: 形状） */
+    const FLOW_LOOKS = {
+      reader: { icon: "user" },
+      fn: { icon: "zap" },
+      queue: { icon: "box" },
+      logo: { img: LOGO },
+      store: { shape: "cylinder" },
+      cache: { shape: "cylinder" },
+      q1: { shape: "decision" },
+      q2: { shape: "decision" },
+    };
+    /** 組み込みの名前（internet・database）は今のまま描くため、外部のアイコン集の名前だけを重ねる */
+    const ARCH_LOOKS = {
+      fn: { icon: "zap" },
+      queue: { icon: "box" },
+    };
+
+    const FLOW = (title) => `<!-- map: {"title": "${title}"} -->
+
+\`\`\`mermaid
+flowchart LR
+  reader@{ icon: "fa:user", label: "読者" } --> app[利用側のアプリ]
+  app --> q1{保存先を持つか}
+  q1 -->|持つ| store[(保存先)]
+  q1 -->|持たない| q2{書き込む権限を持たない読者が開いたときに、文書の状態をどこに保つか}
+  q2 --> cache[(タブの中の保存先)]
+  app --> fn@{ icon: "logos:aws-lambda", label: "変換する関数" }
+  fn --> queue@{ icon: "mdi:queue-unknown", label: "変換の待ち行列" }
+  app --> logo@{ img: "logo.svg", label: "配布物の CDN" }
+  logo --> broken@{ img: "missing.png", label: "読み込めない画像" }
+\`\`\`
+
+<!-- /map -->
+`;
+    const ARCH = (title) => `<!-- map: {"title": "${title}"} -->
+
+\`\`\`mermaid
+architecture-beta
+  group api(cloud)[変換の API]
+  service web(internet)[利用側のページ]
+  service fn(logos:aws-lambda)[変換する関数] in api
+  service db(database)[変換の記録] in api
+  service queue(mdi:queue-unknown)[変換の待ち行列] in api
+  web:R --> L:fn
+  fn:R --> L:db
+  fn:B --> T:queue
+\`\`\`
+
+<!-- /map -->
+`;
+
+    const svgOf = (name) => `<svg class="mdmark-icon" viewBox="0 0 24 24" aria-hidden="true">${LUCIDE[name]}</svg>`;
+    /** 分岐の形状の SVG（案 B は菱形、案 C は左右の端を尖らせた六角形） */
+    const DECISION_POINTS = {
+      "decision-b": "50,0 100,50 50,100 0,50",
+      "decision-c": "12,0 88,0 100,50 88,100 12,100 0,50",
+    };
+
+    /** 描いた図に見た目を重ねる。再描画のたびに当て直すため、重ねた要素を持つノードは飛ばす */
+    const lookPatch = (looks, decisionVariant) => (host) => {
+      for (const [id, look] of Object.entries(looks)) {
+        const node = host.querySelector(`.mdmark-diagram-node[data-node="${id}"]`);
+        if (!node || node.dataset.mockApplied) continue;
+        node.dataset.mockApplied = "";
+        const name = node.querySelector(".mdmark-diagram-node-name");
+        // アイコンは、設定の map.kinds のアイコンと同じ種類の行に描く
+        if (look.icon) {
+          const icon = `<span class="mdmark-map-icon" data-icon="${look.icon}" aria-hidden="true">${svgOf(look.icon)}</span>`;
+          const kind = node.querySelector(".mdmark-diagram-node-kind");
+          if (kind) {
+            kind.classList.remove("is-empty");
+            kind.querySelector(".mdmark-map-icon")?.remove();
+            kind.insertAdjacentHTML("afterbegin", icon);
+          } else {
+            name?.insertAdjacentHTML("beforebegin", `<span class="mdmark-diagram-node-kind">${icon}</span>`);
+          }
+        }
+        if (look.img) {
+          node.dataset.mockIcon = "img";
+          name?.insertAdjacentHTML("beforebegin", `<img class="mock-node-img" src="${look.img}" alt="">`);
+        }
+        if (look.shape === "cylinder") {
+          node.dataset.mockShape = "cylinder";
+          node.insertAdjacentHTML("beforeend", '<span class="mock-cylinder-lid" aria-hidden="true"></span>');
+        }
+        if (look.shape === "decision" && decisionVariant) {
+          node.dataset.mockShape = "decision";
+          if (decisionVariant === "decision-a") {
+            node.insertAdjacentHTML("beforeend", '<span class="mock-decision-mark" aria-hidden="true"></span>');
+          } else {
+            node.insertAdjacentHTML(
+              "afterbegin",
+              `<svg class="mock-decision-shape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${DECISION_POINTS[decisionVariant]}"/></svg>`,
+            );
+          }
+        }
+      }
+    };
+
+    // ?scheme=dark で開いたときは、ページ全体を暗い配色で描く（mdmark の配色はページの単位で決まる）
+    if (new URLSearchParams(location.search).get("scheme") === "dark") {
+      document.body.classList.replace("mdmark-theme-light", "mdmark-theme-dark");
+    }
+    const catalog = document.getElementById("catalog");
+    const add = (parent, tag, html, className) => {
+      const element = Object.assign(document.createElement(tag), { innerHTML: html, ...(className ? { className } : {}) });
+      parent.append(element);
+      return element;
+    };
+    /** 図を 1 つ描く見本 */
+    const sample = (heading, note, markdown, looks, { variant, classes = [], warning } = {}) => {
+      add(catalog, "h3", heading);
+      add(catalog, "p", note, "state-note");
+      const wrap = document.createElement("div");
+      wrap.classList.add(...classes);
+      if (variant) wrap.classList.add(variant);
+      catalog.append(wrap);
+      const host = document.createElement("div");
+      wrap.append(host);
+      drawMap(host, markdown, lookPatch(looks, variant));
+      if (warning) wrap.insertAdjacentHTML("afterbegin", warning);
+    };
+    const WARNING = (names) => `<div class="mdmark mdmark-theme-inherit"><div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p>アイコン ${names.map((n) => `<code>${n}</code>`).join("・")} は描けないため、既定のアイコンで描いています。対応表にある名前（<code>fa:user</code>・<code>logos:aws-lambda</code> など）を記載してください。</p></div></div>`;
+
+    add(catalog, "h2", "アイコン・画像・円柱のノード（#911）");
+    add(catalog, "p", "外部のアイコン集の名前は、要件の推奨 A（Lucide への対応表）で描いている。<code>fa:user</code> は user、<code>logos:aws-lambda</code> は zap に対応し、対応の無い <code>mdi:queue-unknown</code> は既定のアイコン（box）で描いて、図の枠の上に記載の警告を出す", "state-note");
+    sample("構成図（flowchart）", "アイコンは種類の行（設定の map.kinds のアイコンと同じ場所）、画像は名前の上に描く。円柱は上下の端を楕円にする。読み込めない画像は描かず、名前だけを描く。分岐のノードは今の見た目（四角）のまま", FLOW("変換の流れ"), FLOW_LOOKS, { warning: WARNING(["mdi:queue-unknown"]) });
+    sample("アーキテクチャ図（architecture-beta）", "service のアイコンに、組み込みの名前（database・internet）と外部のアイコン集の名前を並べる", ARCH("変換の構成"), ARCH_LOOKS, { warning: WARNING(["mdi:queue-unknown"]) });
+
+    add(catalog, "h2", "分岐のノードの見せ方（#910）");
+    add(catalog, "p", "分岐のノード「保存先を持つか」と、30 文字を超える「書き込む権限を持たない読者が…」を、通常のノードと並べる", "state-note");
+    sample("今の見た目", "分岐のノードも四角で描き、ほかのノードと見分けられない", FLOW("今の見た目"), { q1: {}, q2: {} });
+    sample("案 A2: 四角のまま、種類の行に分岐のアイコンを描く（推奨）", "案 A の見せ方で、枠の外の菱形の代わりに、記載したアイコンと同じ種類の行へ分岐のアイコン（Lucide の split）を描く", FLOW("案 A2"), { q1: { icon: "split" }, q2: { icon: "split" } });
+    sample("案 A: 四角のまま、左上の角に菱形のマークを配置する", "文字の量と配置は通常のノードと同じ。角の小さな菱形で分岐と見分ける", FLOW("案 A"), { q1: { shape: "decision" }, q2: { shape: "decision" } }, { variant: "decision-a" });
+    sample("案 B: 菱形で描き、文字が収まるまで広げる", "Mermaid と同じ菱形。文字を収めると菱形はノードの 2 倍の幅と高さになる（ここでは配置を広げずに重ねているため、隣の線とノードに重なる）", FLOW("案 B"), { q1: { shape: "decision" }, q2: { shape: "decision" } }, { variant: "decision-b" });
+    sample("案 C: 左右の端を尖らせた六角形で描く", "文字の量はほぼ通常のノードと同じ。Mermaid の <code>{{ }}</code>（準備の六角形）と形状が近い", FLOW("案 C"), { q1: { shape: "decision" }, q2: { shape: "decision" } }, { variant: "decision-c" });
+
+    add(catalog, "h2", "狭い幅と暗い配色");
+    add(catalog, "p", '暗い配色は <a href="?scheme=dark">暗い配色で開く</a> で、このページ全体を暗い配色にして確認する', "state-note");
+    sample("狭い幅（390px）", "図の中で横にスクロールしても、アイコン・円柱・分岐のマークの大きさは変わらない", FLOW("狭い幅"), FLOW_LOOKS, { variant: "decision-a", classes: ["narrow"] });
+  </script>
+</body>
+</html>

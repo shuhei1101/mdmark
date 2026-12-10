@@ -38,5 +38,6 @@ export async function startViewer(
     config,
     ...knowledgeOptions(payload, entry.docId),
     ...(payload.icons ? { icons: payload.icons } : {}),
+    documentKey: entry.path,
   });
 }

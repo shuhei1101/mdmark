@@ -8,7 +8,7 @@ const loadDocumentState = () =>
 /** 書き込んだ順のキー */
 const ORDER_KEY = "mdmark-document-state-order";
 
-/** 4 つのキーを持つ状態 */
+/** 全てのキーを持つ状態 */
 const STATE = {
   sections: { 概要: { open: false, marker: "open" } },
   parts: { "details|s|0": { open: true, marker: "closed" } },
@@ -20,10 +20,21 @@ const STATE = {
       marker: '["名前","値"]',
     },
   },
+  maps: { "1": { collapsed: ["store"] } },
+  diagramHeights: { "0:流れ": 420 },
+  mediaWidths: { "0:clip.mp4": 360 },
 };
 
 /** 空の状態 */
-const EMPTY = { sections: {}, parts: {}, tabs: {}, tables: {} };
+const EMPTY = {
+  sections: {},
+  parts: {},
+  tabs: {},
+  tables: {},
+  maps: {},
+  diagramHeights: {},
+  mediaWidths: {},
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -75,6 +86,33 @@ test("test_read_document_state_when_invalid", async () => {
     ).toBeUndefined();
   }
   expect(readDocumentState({ storage: null, key: "k" })).toBeUndefined();
+});
+
+// 図の状態と大きさを読み込み、合わない値を除く（正常系）
+test("test_read_document_state_when_map_and_sizes", async () => {
+  // 準備
+  const { readDocumentState } = await loadDocumentState();
+  const base = { sections: {}, parts: {}, tabs: {}, tables: {} };
+  const withSizes = {
+    ...base,
+    maps: { "1": { collapsed: ["store"] }, "2": 3 },
+    diagramHeights: { "0:流れ": 420, "1:表": "abc" },
+    mediaWidths: { "0:clip.mp4": -5 },
+  };
+  // 実行
+  const read = readDocumentState({
+    storage: memoryStorage({ k: JSON.stringify(withSizes) }),
+    key: "k",
+  });
+  const old = readDocumentState({
+    storage: memoryStorage({ k: JSON.stringify(base) }),
+    key: "k",
+  });
+  // 検証
+  expect(read?.maps).toEqual({ "1": { collapsed: ["store"] } });
+  expect(read?.diagramHeights).toEqual({ "0:流れ": 420 });
+  expect(read?.mediaWidths).toEqual({});
+  expect(old).toMatchObject({ maps: {}, diagramHeights: {}, mediaWidths: {} });
 });
 
 // 読み込みの例外は警告にする（異常系）
@@ -192,9 +230,12 @@ test("test_document_state_of", async () => {
     "callout|s|0",
     "frontmatter||0",
     "table-tree|s|0|a",
+    "table-tree|s|0|#example",
   ]) {
     states.partStates.set(key, { open: true, marker: "closed" });
   }
+  states.mapStates.set("1", { collapsed: ["store"] });
+  states.diagramHeights.set("0:流れ", 420);
   // 実行
   const state = documentStateOf(states);
   // 検証
@@ -202,5 +243,11 @@ test("test_document_state_of", async () => {
     "details|s|0",
     "tree|s|0|app",
     "code|s|0|3",
+    "row-detail|s|0|a",
+    "table-tree|s|0|a",
+    "table-tree|s|0|#example",
   ]);
+  expect(state.maps).toEqual({ "1": { collapsed: ["store"] } });
+  expect(state.diagramHeights).toEqual({ "0:流れ": 420 });
+  expect(state.mediaWidths).toEqual({});
 });

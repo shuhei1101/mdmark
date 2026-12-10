@@ -393,6 +393,8 @@ export const attachMermaid = (options: {
   isCurrent: () => boolean;
   modules: Map<string, Promise<{ default?: unknown }>>;
   placement: TooltipPlacement;
+  /** 図の高さの記録（`attachDiagrams` の `heights` に指定する） */
+  heights?: Map<string, number>;
   importModule?: SyntaxImport;
 }): { ready: Promise<void>; detach: () => void } => {
   const {
@@ -403,6 +405,7 @@ export const attachMermaid = (options: {
     isCurrent,
     modules,
     placement,
+    heights,
     importModule = importByUrl,
   } = options;
   const blocks = [
@@ -523,7 +526,12 @@ export const attachMermaid = (options: {
     }
     detachDiagrams =
       figures.length > 0
-        ? attachDiagrams({ root, placement, figures })
+        ? attachDiagrams({
+            root,
+            placement,
+            figures,
+            ...(heights === undefined ? {} : { heights }),
+          })
         : () => {};
   };
 

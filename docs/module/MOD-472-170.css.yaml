@@ -188,7 +188,9 @@ styles:
 
           ピン止めのボタンは `aria-pressed` で `.mdmark-side-toc-pin-off`（`panel-right-dashed`）と `.mdmark-side-toc-pin-on`（`panel-right`）のどちらかを出し、押した後は `--mdmark-color-current-bg` の背景と `--mdmark-color-link` の色にしてアイコンを塗らない。
 
-          hover の出し方でピン止めしていない目次の枠は `position: fixed` にし、`inset-block-start`・`inset-inline-end`・`min-height` を `attachSideToc` が aside に入れる `--mdmark-side-toc-panel-top`・`--mdmark-side-toc-panel-end`・`--mdmark-side-toc-panel-min-height` で決める（`docs/mock/refs/320/assets/proposal.css`）。
+          hover の出し方の目次の枠は、ピン止めの有無によらず `position: fixed` にし、`inset-block-start`・`inset-inline-end`・`min-height` を `attachSideToc` が aside に入れる `--mdmark-side-toc-panel-top`・`--mdmark-side-toc-panel-end`・`--mdmark-side-toc-panel-min-height` で決める（`docs/mock/refs/320/assets/proposal.css`）。
+
+          ピン止めしたときは右端の線を出さず、本文の列（`.mdmark-content`）の `margin-inline-end` を `attachSideToc` が入れる `--mdmark-side-toc-pinned-space` にして、本文を枠の左端より左に収める（`docs/mock/components/side-toc-pin-position/` の「修正後の押した後」）。
 
           同じ条件の右端の線（`.mdmark-side-toc-rail`）も `position: fixed` にし、`inset-block-start`・`inset-inline-end`・`height` を `attachSideToc` が入れる `--mdmark-side-toc-rail-top`・`--mdmark-side-toc-panel-end`・`--mdmark-side-toc-rail-height` で決め、aside が `data-rail-outside` を持つ間（描く先の要素の下端が線の上端より上）は線を `display: none` にする。
 

@@ -143,6 +143,35 @@ test("test_collect_map_problems_when_unknown_line", async () => {
   expect(problems[0]?.message).toContain("fast");
 });
 
+// 対応表に無い外部のアイコン集の名前（異常系）
+test("test_collect_map_problems_when_unknown_icon", async () => {
+  // 準備
+  const { collectMapProblems } = await loadCheck();
+  const mermaid = [
+    "flowchart LR",
+    '  A@{ icon: "fa:no-such-icon", label: "外部" }',
+    '  B@{ icon: "fa:no-such-icon", label: "外部 2" }',
+    '  C@{ icon: "fa:database", label: "顧客" }',
+    "  A --> C",
+    "  B --> C",
+    "",
+  ].join("\n");
+  // 実行
+  const problems = collectMapProblems(range(mermaid), CONFIG, {
+    includeUnknownKeys: true,
+    idLinks: SKIP,
+  });
+  const unknown = problems.filter(
+    (problem) => problem.kind === "map_unknown_icon",
+  );
+  // 検証
+  expect(unknown).toHaveLength(1);
+  expect(unknown[0]?.message).toContain("fa:no-such-icon");
+  expect(
+    problems.some((problem) => problem.message.includes("fa:database")),
+  ).toBe(false);
+});
+
 // mermaid のブロックが無い（異常系）
 test("test_collect_map_problems_when_no_mermaid", async () => {
   // 準備

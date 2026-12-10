@@ -25,6 +25,8 @@ states:
         value: '["api"]'
   - name: Narrow
     description: 幅 390px の置き場所
+  - name: ExternalIcon
+    description: '`service fn(logos:aws-lambda)[関数]` と `service x(logos:no-such-icon)[外部]` を持つ。`fn` は対応表で対応付けた Lucide のアイコン、`x` は既定のアイコンで描き、図の前に `logos:no-such-icon` を挙げた記載の警告がある'
 lead: map の `architecture-beta` を、service をアイコンを持つノード、group をアイコンつきのタイトルを持つグループ、junction を小さい点にして構成図の部品の上に描き、線を指定の辺から引く。
 args:
   - name: layout
@@ -35,8 +37,8 @@ args:
     type: enum
     required: false
     default: なし（アイコンを出さない）
-    choices: cloud・database・disk・internet・server
-    description: service のアイコン。Lucide の cloud・database・hard-drive・globe・server で描く
+    choices: cloud・database・disk・internet・server と、外部のアイコン集の名前（`logos:aws-lambda` など `:` を含む名前）
+    description: service のアイコン。cloud・database・disk・internet・server は Lucide の cloud・database・hard-drive・globe・server で描く。外部のアイコン集の名前は、構成図の部品の `layout.nodes[].icon` と同じ対応表で Lucide のアイコンに対応付けて描き、対応の無い名前は既定のアイコン（Lucide の `box`）で描いて記載の警告と点検で通知する
   - name: layout.groups[].archIcon
     type: enum
     required: false
@@ -124,3 +126,9 @@ tags:
     main: true
   - name: topic:アーキテクチャ
   - name: topic:図
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `archIcon` の外部のアイコン集の名前の選択肢 | 対応表・アイコンの名前・Lucide・archIcon | `architecture.ts` の `ARCH_LUCIDE_ICONS`、構成図の部品の `layout.nodes[].icon` の対応表 | 既存を広げる。構成図の部品の判定と同じく、1 つの対応表を共有する |
+    | 状態 ExternalIcon | アイコン・ストーリー | 状態 Default（5 種類のアイコン） | 役割が似るが、Default は対応表を通らない 5 種類だけを見せるため、別に新規作成する |

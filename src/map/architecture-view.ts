@@ -1,11 +1,6 @@
 import type { ResolvedConfig } from "../config.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
-import {
-  ARCH_LUCIDE_ICONS,
-  architectureToFlowchart,
-  MAP_ARCH_KINDS,
-  parseArchitecture,
-} from "./architecture.ts";
+import { architectureToFlowchart, parseArchitecture } from "./architecture.ts";
 import { parseMapData } from "./data.ts";
 import {
   attachMapFlow,
@@ -13,23 +8,30 @@ import {
   neighborKept,
   shortestPathKept,
 } from "./flow-view.ts";
+import { lucideIconOf } from "./icon-names.ts";
 import { renderMapArchitecture, rewireMapArchitecture } from "./map.part.ts";
 import type { MapArgs } from "./spec.ts";
+import type { MapState } from "./state.ts";
 
 /** `architecture-beta` を構成図の入力にし、構成図と同じ配置と操作に、アイコン・junction の点・辺の指定どおりの線を追加する */
 export const attachMapArchitecture = (
   range: HTMLElement,
   config: ResolvedConfig,
-  options: { args: MapArgs; resolveIdLink?: ResolveIdLink },
+  options: {
+    args: MapArgs;
+    resolveIdLink?: ResolveIdLink;
+    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+    states?: Map<string, Partial<MapState>>;
+  },
 ): MapFlowHandle => {
-  const { args, resolveIdLink } = options;
+  const { args, resolveIdLink, states } = options;
   const diagram = parseArchitecture(
     range.querySelector("code")?.textContent ?? "",
   );
   const { data } = parseMapData(
     range.querySelector(".mdmark-map-data")?.textContent ?? undefined,
   );
-  const { chart, overrides } = architectureToFlowchart(diagram);
+  const { chart, overrides, kinds } = architectureToFlowchart(diagram);
   const ends = Object.fromEntries(
     Object.entries(data.layout).flatMap(([id, entry]) =>
       entry.ends === undefined ? [] : [[id, entry.ends]],
@@ -47,7 +49,7 @@ export const attachMapArchitecture = (
     diagram.groups.flatMap((group) =>
       group.icon === undefined
         ? []
-        : [[group.id, ARCH_LUCIDE_ICONS[group.icon]]],
+        : [[group.id, lucideIconOf(group.icon).icon]],
     ),
   );
   /** 構成図の線の向きで見た矢じり（線の元と先を入れ替えた線は、始点と終点を入れ替える） */
@@ -79,9 +81,10 @@ export const attachMapArchitecture = (
   return attachMapFlow(range, config, {
     args,
     resolveIdLink,
+    ...(states === undefined ? {} : { states }),
     extension: {
       chart,
-      kinds: MAP_ARCH_KINDS,
+      kinds,
       overrides: () => overrides,
       collapsedTag: (group) => `service ${servicesUnder(group)} 件`,
       rewire: (layout, view) =>
