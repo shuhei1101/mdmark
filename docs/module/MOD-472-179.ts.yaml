@@ -32,7 +32,6 @@ functions:
       description: 付けたときに `heights` から読み込んで適用した高さ（無ければ `null`）と、操作を削除する関数
     callees:
       - 'MOD-472-173#functions[clampDiagramHeight]'
-    status: planned
     unit_tests:
       - name: test_attach_diagram_resize
         case: 正常
@@ -79,7 +78,6 @@ functions:
         condition: '`{ index: 1, title: "問い合わせの流れ" }`'
         mock: なし
         expected: '`1:問い合わせの流れ`'
-    status: planned
 lead: '表示ブロックの高さを変えるリサイズハンドルと高さの保持を受け持ち、図のリサイズの操作を変えるときに参照する。'
 tags:
   - name: topic:図

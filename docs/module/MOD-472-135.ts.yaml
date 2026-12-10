@@ -245,7 +245,6 @@ functions:
         condition: '`style A fill:#f9f`・`classDef warn fill:#ffe08a`・`class A warn`・`linkStyle 0 stroke:#d33`・`%%{init: {}}%%` を持つ flowchartと、`::icon(fa fa-book)` と `:::urgent` を持つ mindmap'
         mock: なし
         expected: どちらも空
-    status: planned
 lead: 'map の記載の誤りの収集と設定の点検を受け持ち、map の記載の警告と点検のずれを変えるときに参照する。'
 tags:
   - name: topic:map

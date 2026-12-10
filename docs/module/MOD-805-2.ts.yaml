@@ -44,7 +44,6 @@ functions:
     refs:
       - IF-472-35#constraints[動画の大きさのリサイズハンドル]
       - CMP-472-36#
-    status: planned
   - name: attachMediaResize
     title: 動画 1 つにリサイズの操作を付ける
     container: src/media/media-resize.interact.ts
@@ -108,7 +107,6 @@ functions:
         expected: 付けた直後は `--mdmark-image-width` が `0px` にならず、図が `data-media-resized` を持たない。親の幅が付いた後は `--mdmark-image-width` が `420px` で、図が `data-media-resized` を持つ。`detach` を呼んだものは、親の幅が付いた後も `--mdmark-image-width` を変えず、図が `data-media-resized` を持たない
     refs:
       - IF-472-35#constraints[動画の大きさのリサイズハンドル]
-    status: planned
   - name: clampMediaWidth
     title: 動画の幅を収める
     container: src/media/media-resize.interact.ts
@@ -152,7 +150,6 @@ functions:
         condition: '`{ index: 1, src: "clip.mp4" }`'
         mock: なし
         expected: '`1:clip.mp4`'
-    status: planned
 tags:
   - name: topic:動画
     main: true

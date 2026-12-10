@@ -61,7 +61,6 @@ functions:
         condition: '1 行目から言語 `mermaid` のコードブロックで、3 行目に `B@{ img: "logo.png", label: "ロゴ" }`、4 行目に `C@{ img: "https://example.com/c.png" }`'
         mock: なし
         expected: '`logo.png`（image, 3）の 1 件'
-    status: planned
   - name: resolveAssetFile
     title: アセットのルートでファイルを探す
     container: src/cli/assets.ts

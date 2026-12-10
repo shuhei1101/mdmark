@@ -362,7 +362,6 @@ functions:
         condition: 最初の h1 が `返信/の手順` の文書で Markdown でエクスポートを押す
         mock: '`URL.createObjectURL` と `HTMLAnchorElement.prototype.click` を記録する関数に差し替える'
         expected: 押されたリンクの `download` が `返信_の手順.md` で、Blob の種類が `text/markdown`
-    status: planned
   - name: markdownFileName
     title: エクスポートのファイルの名前を作る
     container: src/section/side-toc.interact.ts

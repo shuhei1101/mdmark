@@ -49,7 +49,6 @@ functions:
       - 'MOD-472-244#functions[prepareModules]'
       - 'MOD-472-247#functions[startBundle]'
       - MOD-647-3#functions[renderedOptions]
-    status: planned
 lead: '埋めた中身を読み込んで書き出した HTML を起動する処理を受け持ち、書き出した HTML を開いたときの振る舞いを変えるときに参照する。'
 tags:
   - name: topic:ナビゲーション

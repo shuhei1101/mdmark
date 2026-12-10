@@ -140,7 +140,6 @@ functions:
       - MOD-647-3#functions[renderedOptions]
     refs:
       - SCR-472-3#
-    status: planned
   - name: restoreAssets
     title: 埋めた画像を戻す
     container: src/viewer/bundle.ts

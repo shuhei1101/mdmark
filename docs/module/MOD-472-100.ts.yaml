@@ -131,7 +131,6 @@ functions:
       - IF-472-16#constraints[印刷する時]
       - IF-472-15#constraints[エイリアス]
       - MOD-472-104#data_models[PreviewConfig]
-    status: planned
   - name: moduleDataUrl
     title: 'モジュールの data: の URL にする'
     kind: 関数

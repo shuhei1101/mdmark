@@ -21,7 +21,6 @@ data_models:
         description: '`scrollY`'
     refs:
       - IF-472-38#constraints[戻る・進む・再読み込みの表示の状態]
-    status: planned
 constants:
   - name: VIEW_STATE_KEY_PREFIX
     title: 表示の状態を保存するキーの頭
@@ -87,7 +86,6 @@ functions:
         condition: 段落 200 個の文書を描いた要素で 1200px スクロールする
         mock: Chromium の `document`（`.browser.test.ts` で実行する）に `mount` で描く
         expected: '`{ path: 指定したパス, x: 0, y: 1200 }` で、`folds`・`tabs` を持たない'
-    status: planned
   - name: applyViewState
     title: 表示の状態を戻す
     container: src/viewer/view-state.ts
@@ -118,7 +116,6 @@ functions:
         condition: '`y: 1200` の状態を戻し、`wheel` を発生させてから先頭の段落の高さを 300px 増やす'
         mock: Chromium の `document`（`.browser.test.ts` で実行する）に `mount` で描く
         expected: '`wheel` の後は位置を合わせ直さない'
-    status: planned
   - name: readViewState
     title: 保存した表示の状態を読み込む
     container: src/viewer/view-state.ts
