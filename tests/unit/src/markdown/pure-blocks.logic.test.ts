@@ -178,7 +178,9 @@ test("test_convert_pure_block_when_off", async () => {
 // 見出しの行の `{#名前}` を取り除く（正常系）
 test("test_convert_pure_block_heading_name", async () => {
   // 実行
-  const lines = await convertFirst("## メモ {#memo-a}\n\n## 空 {#}\n\na {#b}\n");
+  const lines = await convertFirst(
+    "## メモ {#memo-a}\n\n## 空 {#}\n\na {#b}\n",
+  );
   // 検証
   expect(lines).toContain("## メモ");
   expect(lines).toContain("## 空 {#}");

@@ -117,7 +117,9 @@ test("test_to_pure_markdown_when_heading_named", async () => {
   ].join("\n");
   // 実行
   const result = await toPureMarkdown(markdown, {
-    includes: { "資料.md": "## 前置き\n\nA\n\n### メモ {#c-memo}\n\nC のメモ\n" },
+    includes: {
+      "資料.md": "## 前置き\n\nA\n\n### メモ {#c-memo}\n\nC のメモ\n",
+    },
   });
   // 検証
   expect(result.markdown).toContain("- [メモ](#memo-a)");

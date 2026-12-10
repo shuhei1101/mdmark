@@ -80,21 +80,19 @@ test("test_layout_mindmap", async () => {
   expect(root.x).toBeCloseTo(MINDMAP_LAYOUT.margin);
   const others = layout.items.filter((item) => item !== root);
   expect(others.every((item) => item.side === "right")).toBe(true);
-  for (const item of others) {
+  const rightOfParent = others.filter((item) => {
     const parent = layout.items.find(
       (entry) => entry.stateKey === parentOf(item.stateKey),
     );
-    expect(parent).toBeDefined();
-    expect(item.x).toBeGreaterThan(parent?.x ?? Number.POSITIVE_INFINITY);
-  }
+    return parent !== undefined && item.x > parent.x;
+  });
+  expect(rightOfParent).toHaveLength(others.length);
   const children = ["目的", "体制", "予算", "スケジュール"].map((label) =>
     placed(label),
   );
-  for (let index = 1; index < children.length; index++) {
-    expect(children[index]?.y ?? 0).toBeGreaterThan(
-      children[index - 1]?.y ?? 0,
-    );
-  }
+  const tops = children.map((item) => item.y);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(new Set(tops).size).toBe(tops.length);
   expect(middle(placed("目的"))).toBeCloseTo(
     (middle(placed("利用者を増やす")) +
       middle(placed("継続して使ってもらう"))) /
@@ -106,13 +104,13 @@ test("test_layout_mindmap", async () => {
     "orange",
     "purple",
   ]);
-  for (let a = 0; a < layout.items.length; a++) {
-    for (let b = a + 1; b < layout.items.length; b++) {
-      const first = layout.items[a];
-      const second = layout.items[b];
-      if (first && second) expect(overlaps(first, second)).toBe(false);
-    }
-  }
+  const overlapping = layout.items.flatMap((first, index) =>
+    layout.items
+      .slice(index + 1)
+      .filter((second) => overlaps(first, second))
+      .map((second) => `${first.stateKey}・${second.stateKey}`),
+  );
+  expect(overlapping).toEqual([]);
 });
 
 // 根を中央に配置し、枝を左右に振り分ける（正常系）
