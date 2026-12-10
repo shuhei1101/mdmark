@@ -1,0 +1,78 @@
+# lint（単体テスト作成）
+
+回した commit: 3c4a0eb5
+
+## 結果の要約
+
+- Biome: この作業 PR の変更ファイルに違反なし（info 1 件は tests/unit/src/tree/tree.syntax.test.ts の既存のもの）
+- ESLint: 違反なし
+- tsc（ルート）: 5 件。全て、追加したテストが参照する実装（MountOptions.mediaAutoplay・attachInteractions の mediaAutoplay・attachMediaModal の第 2 引数・renderMediaModal の autoplay）が無いことによるもので、実装の工程で解消する
+- tsc（vscode）・actionlint: 違反なし
+
+## コマンド
+
+(rc=0; npm run lint || rc=1; npm run lint:eslint || rc=1; npm run typecheck || rc=1; npm --prefix vscode run typecheck || rc=1; actionlint || rc=1; exit $rc)
+
+## 出力
+
+
+> lint
+> biome check .
+
+tests/unit/src/tree/tree.syntax.test.ts:250:3 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    248 │ /** 言語と中身からコードブロックの行を作る */
+    249 │ const fence = (language: string, lines: string[]) => [
+  > 250 │   "```" + language,
+        │   ^^^^^^^^^^^^^^^^
+    251 │   ...lines,
+    252 │   "```",
+  
+  i Unsafe fix: Use a template literal.
+  
+    248 248 │   /** 言語と中身からコードブロックの行を作る */
+    249 249 │   const fence = (language: string, lines: string[]) => [
+    250     │ - ··"```"·+·language,
+        250 │ + ··`\`\`\`${language}`,
+    251 251 │     ...lines,
+    252 252 │     "```",
+  
+
+Checked 1048 files in 978ms. No fixes applied.
+Found 1 info.
+
+> lint:eslint
+> node scripts/eslint.ts
+
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 323 packages, and audited 324 packages in 6s
+
+138 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (9 moderate, 1 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+> typecheck
+> tsc --noEmit
+
+tests/unit/src/interact.browser.test.ts(346,7): error TS2353: Object literal may only specify known properties, and 'mediaAutoplay' does not exist in type '{ root: HTMLElement; features: Record<string, boolean>; placement: TooltipPlacement; diagramPlacement?: TooltipPlacement | undefined; ... 13 more ...; followHash?: boolean | undefined; }'.
+tests/unit/src/media/media-modal.interact.browser.test.ts(60,32): error TS2554: Expected 1 arguments, but got 2.
+tests/unit/src/media/media-modal.part.test.ts(87,5): error TS2353: Object literal may only specify known properties, and 'autoplay' does not exist in type '{ id: string; kind: "audio" | "video"; src: string; label: string; caption?: string | undefined; poster?: string | undefined; muted?: boolean | undefined; loop?: boolean | undefined; }'.
+tests/unit/src/mount.browser.test.ts(1260,53): error TS2339: Property 'mediaAutoplay' does not exist on type 'MountOptions'.
+tests/unit/src/mount.browser.test.ts(1284,53): error TS2353: Object literal may only specify known properties, and 'mediaAutoplay' does not exist in type 'MountOptions'.
+
+> mdmark-vscode@0.3.2 typecheck
+> tsc --noEmit
+
+exit=1
