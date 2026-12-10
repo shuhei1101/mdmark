@@ -207,7 +207,7 @@ data_models:
         description: 用語から意味への対応
       - name: arrange
         type: MapMindmapArrange
-        description: '`tree` を求めた配置。図の中身の `data-arrange` に入れる'
+        description: '`tree` を求めた配置。枝の曲線の `svg.map-mindmap-branches` の `data-arrange` に入れる'
   - name: MapAxisGridArgs
     title: mapの軸と格子の配置の図の引数
     container: src/map/map.part.ts
@@ -1020,7 +1020,7 @@ functions:
       子を持つ項目には、押せる要素の次（名前の前）に開閉の `button.map-mindmap-toggle[data-mindmap-toggle]` を兄弟で配置する。アイコンは構成図のグループの開閉のボタンと同じ山形（開いた項目は `chevron-down`、閉じた項目は `chevron-right`）にする。
       閉じた項目には、子孫の項目の数のバッジ `span.map-mindmap-count`（`aria-hidden`）を項目の中に配置し、CSS で右上に重ねる。
       枝の曲線を SVG の `path.map-mindmap-branch`（`aria-hidden`・`data-branch` に `{親}->{子}`）で描く。
-      図の中身に `data-arrange`（引数の `arrange`）を付ける。
+      枝の曲線の `svg.map-mindmap-branches` に `data-arrange`（引数の `arrange`）を付ける。
       選択と案内の強調で残さない項目と曲線に `map-dim` を付ける。
 
       色は色の名前の文字の色（`colorVar`）を項目と曲線の `--map-mindmap-color` に、`filled` の項目はその色の面の色を `--map-mindmap-fill` に入れ、形状・下線・開閉のボタン・バッジの外観は CSS（`src/index.css`。モックの `docs/mock/refs/649/assets/mindmap.css` と `docs/mock/refs/924/assets/mindmap-tidy.css`）で決める

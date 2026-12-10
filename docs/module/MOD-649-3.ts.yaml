@@ -65,7 +65,7 @@ functions:
         summary: 木の配置で描く
         condition: モックの `MINDMAP`・`MINDMAP_DATA` の範囲
         mock: なし
-        expected: '`figure.mdmark-diagram[data-diagram=map]` に項目が 14 あり、図の中身が `data-arrange="tidy"` を持ち、「目的」と「人手が足りない」に説明のマーカーがある。「配置と選択を元に戻す」が `disabled` で、「枝の外へ戻る」のボタンが無い'
+        expected: '`figure.mdmark-diagram[data-diagram=map]` に項目が 14 あり、枝の曲線の `svg.map-mindmap-branches` が `data-arrange="tidy"` を持ち、「目的」と「人手が足りない」に説明のマーカーがある。「配置と選択を元に戻す」が `disabled` で、「枝の外へ戻る」のボタンが無い'
       - name: test_attach_map_mindmap_when_toggled
         case: 正常
         summary: 枝を閉じる
