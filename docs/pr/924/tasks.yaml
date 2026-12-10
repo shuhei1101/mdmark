@@ -50,7 +50,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T20:48:32.801166+00:00'
   - process: インターフェース定義設計
-    status: todo
+    status: done
+    note: IF-472-34（見出しの名前・名前を付けた見出しの取り込み・arrange の記載の誤り）・IF-472-35（マインドマップの左起点の配置・項目の中の開閉のボタン・中へ入るの削除）・IF-472-39（点検）・IF-472-48（純粋な Markdown）・IF-472-44（テストの全件実行のキャッシュ）
+    updated_by: planner
+    updated_at: '2026-12-10T21:10:22.912420+00:00'
   - process: エージェント・MCP サーバー設計
     status: skipped
     reason: エージェント・MCP のツールを変えない（判定フローチャート『機能を呼ぶインターフェースの選び方』の対象外）
