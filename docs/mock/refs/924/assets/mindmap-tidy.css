@@ -1,5 +1,11 @@
 /* #924 のマインドマップの規則: #649 の mindmap.css の上に重ね、開閉のボタンを項目の枠線の内側へ配置する */
 
+/* 形状の指定の無い項目: 枝の色の 1px の枠線を持つ角の丸い四角（#649 の下線を置き換える） */
+.mm-figure .mm-item[data-mm-shape="plain"] {
+  border: 1px solid var(--mm-color, var(--mdmark-color-text));
+  border-radius: 6px;
+}
+
 /* 開閉のボタンを持つ項目: ボタンの側の余白をボタンの幅だけ広げる */
 .mm-figure .mm-item.mm-has-toggle.mm-toggle-start {
   padding-left: 40px;
