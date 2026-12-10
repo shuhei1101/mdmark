@@ -95,6 +95,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T22:20:10.730715+00:00'
   - process: 実装
-    status: todo
+    status: done
+    note: f7d42085・8970eac5。見出しの名前・名前を付けた見出しの取り込み・純粋な Markdown・arrange・左起点の配置・項目の中の開閉のボタン・中へ入るの削除・付ける前に選んだ文字へのコメントのボタン・テストの全件実行のキャッシュ。単体テストはランナーで全 pass
+    updated_by: planner
+    updated_at: '2026-12-10T22:31:39.908038+00:00'
   - process: 結合テスト作成
     status: todo
