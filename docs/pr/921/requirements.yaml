@@ -38,3 +38,14 @@ scope_out:
   - item: mindstella の mdmark_ref の更新
     reason: mindstella のリポジトリの作業で、依頼元の shuhei1101/mindstella#811 が行う
     plan: none
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-801-1.yaml
+    impact: changed
+    detail: 利用側が再生を始めないよう指定したときは、再生のボタンで全画面のダイアログを開いても再生を始めず、読者が再生バーから再生する流れを追加する。指定が無いときは今と同じく開いたら再生する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 文書を描くときの設定に指定が増えるが、指定が無いときの描き方は変わらない
+    depends_on: []

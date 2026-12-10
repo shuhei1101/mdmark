@@ -21,7 +21,7 @@ tasks:
     updated_at: '2026-12-10T18:17:13.312835+00:00'
   - process: 複合ユースケース設計
     status: skipped
-    reason: ユースケースの連鎖が変わらず、再生のダイアログを扱うシナリオも無いため対象外
+    reason: ユースケースの連鎖が変わらず、SC-801-1 を含む複合ユースケースのシナリオも無いため対象外
     updated_by: planner
     updated_at: '2026-12-10T18:17:13.312835+00:00'
   - process: デザインスタイル選定
@@ -35,10 +35,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T18:17:13.312835+00:00'
   - process: 単一ユースケース設計
-    status: skipped
-    reason: 利用側の指定は mount の opts とインターフェース定義の制約で表し、再生のダイアログを扱う単一ユースケースのシナリオが無いため対象外
+    status: todo
     updated_by: planner
-    updated_at: '2026-12-10T18:17:13.312835+00:00'
+    updated_at: '2026-12-10T18:18:18.693331+00:00'
+    note: docs/scenario/SC-801-1.yaml（動画と音声をモーダルで再生する）に、利用側が指定したときは再生を始めずに開く流れを追加する
   - process: モック作成
     status: skipped
     reason: 判定フローチャート『モック要否』の Q1 が NO（画面の見た目が変わらない）
