@@ -161,10 +161,10 @@ scenarios:
       - name: mdmark を読み込むページ
         description: 正常シナリオと同じ
       - name: 同じ文字の見出しを持つ取り込む文書
-        description: '`## 案 A` の下に名前 `a-memo` を付けた `### メモ` と段落「A のメモ」、`## 案 C` の下に名前 `c-memo` を付けた `### メモ` と段落「C のメモ」を持つ `資料.md`'
+        description: '`## 案 A` の下に名前 `a-memo` を付けた `### メモ` と段落「A のメモ」、`## 案 C` の下に名前 `c-memo` を付けた `### メモ` と段落「C のメモ」、先頭に名前を付けない `## メモ` と段落「共通のメモ」、末尾に名前 `メモ` を付けた `## 決定` と段落「決定のメモ」を持つ `資料.md`'
         notes: 名前の記載方法は『目次と見出しのアンカーでセクションへ移る』の正常シナリオ（見出しに名前を付ける）と同じ
       - name: include のマーカーを持つ Markdown
-        description: '段落の間に `<!-- include: {"path": "資料.md", "heading": "c-memo"} -->` と、見出しの文字の ID で指す `<!-- include: {"path": "資料.md", "heading": "案-a"} -->` を持つ文書'
+        description: '段落の間に `<!-- include: {"path": "資料.md", "heading": "c-memo"} -->` と、見出しの文字の ID で指す `<!-- include: {"path": "資料.md", "heading": "案-a"} -->` と、名前と文字の ID の両方に一致する `<!-- include: {"path": "資料.md", "heading": "メモ"} -->` を持つ文書'
       - name: Mock
         description: 正常シナリオと同じ
     flow: |-
@@ -188,6 +188,7 @@ scenarios:
       - 取り込んだ `メモ` の見出しの文字に名前の記載が出ていない
       - 資料.md の見出しの並びを入れ替えても、1 つ目のマーカーは「C のメモ」を取り込む
       - 本文にマーカーの文字と記載の警告が出ていない
+      - 3 つ目のマーカーの場所に、名前 `メモ` を付けた `決定` の見出しと段落「決定のメモ」が描かれ、「共通のメモ」は出ていない（名前の一致を優先する）
     test: test_normal_when_named_heading_included
 lead: '文書の作成者が `<!-- include: {"path": "パス", "heading": "見出し"} -->` を記載し、mdmark がその場所にほかの文書の全体・見出しの中・コードの行の範囲を取り込んで描く。'
 primary_actor: 文書の作成者

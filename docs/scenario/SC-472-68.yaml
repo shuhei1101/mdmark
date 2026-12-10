@@ -650,6 +650,34 @@ scenarios:
       - 2 つ目の見出しの場所に、名前 `memo` が他の見出しと重なることと別の名前にする修正の方法を記載した記載の警告がある
       - 2 つの見出しの文字と段落が描かれている
     test: test_error_when_heading_name_duplicated
+  - name: 正常シナリオ（見出しの名前がほかの見出しの文字の ID と重なる）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 名前と文字の ID が重なる Markdown
+        description: 名前を付けない `## メモ` を先に、名前 `メモ` を付けた `## 案 A` を後ろに持ち、それぞれ段落を持つ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 名前を付けた見出しに名前の ID を先に与え、重なった文字の ID に -1 を付ける
+        M-->>P: 文書を描く
+        P-->>U: 文書を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`案 A` の見出しの ID が `メモ` で、名前を付けない `メモ` の見出しの ID が GitHub と同じ規則の `メモ-1`（並び順に依らず、名前を付けた見出しが名前の ID を持つ）'
+      - 記載の警告が出ていない
+      - 各見出しのアンカーと右側の目次の項目が、それぞれの見出しの ID を指す
+    test: test_normal_when_heading_name_overlaps_text_id
 lead: mdmark が見出しに GitHub と同じ規則の ID とその ID へのリンクを付け、文書の `<!-- toc -->` の場所と描いた文書の右側に見出しの目次を配置する。読者は目次や見出しのリンクからセクションへ移り、右側の目次で今いるセクションを確認し、セクションの URL を人へ指定する。
 primary_actor: 読者
 stakeholders:
