@@ -84,8 +84,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-10T15:04:02.515993+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: requirements.yaml の更新ドキュメント（公開ドキュメント・モックの記述）
+    updated_by: planner
+    updated_at: '2026-12-10T15:24:04.210140+00:00'
   - process: 単体テスト作成
     status: todo
   - process: 実装

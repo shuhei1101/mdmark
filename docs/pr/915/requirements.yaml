@@ -82,39 +82,72 @@ docs:
   - page: docs/guide/図を描く-Mermaidと補足で図を描く.md
     new: false
     change: flowchart のアイコン・画像・円柱のノードと分岐のノードの記載方法と見え方、描かないアイコンの名前の扱いを追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/guide/記法.mark.md
     new: false
     change: map の flowchart で描く形状とアイコンの記載方法を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/guide/API.mark.md
     new: false
     change: opts.documentKey の説明に、保つ部品の状態（map の図・図の高さ・動画の幅を含む）を追加する
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/guide/コアコンセプト-図を自動配置して辿る仕組み.md
     new: false
     change: map の状態を保つ条件を documentKey の指定に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/guide/構成図の決まり.mark.md
     new: false
     change: 図の状態を保つ条件を documentKey の指定に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/guide/用語集.yaml
     new: false
     change: リサイズハンドル・文書を見分けるキーの意味の保つ条件を documentKey の指定に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/guide/記載する-画像と動画を配置する.md
     new: false
     change: 動画の大きさを保つ条件を documentKey の指定に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/mock/components/diagram-frame/index.html
     new: false
     change: 図の高さを保つ条件の記述を documentKey の指定に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
   - page: docs/mock/components/media/index.html
     new: false
     change: 動画の幅を保つ条件の記述を documentKey の指定に合わせる
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
+  - page: docs/guide/導入-文書を描く.md
+    change: 文書を見分けるキーで保つ状態に、行の詳細・表のツリーと見本・map の図・図の高さ・動画の大きさを加え、保つ文書の数を 9 件にする
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
+  - page: docs/guide/記載する-本文を部品で組む.mark.md
+    change: 文書を見分けるキーで保つ状態に、行の詳細の開閉を加える
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
+  - page: docs/guide/設定.mark.md
+    change: map.url_state が false のときの保ち先を、文書を見分けるキーの状態に合わせる
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T15:23:46.340071+00:00'
 scope_out:
   - item: 外部のアイコン集（Iconify など）を読み込んで描くこと
     reason: 配布物の外を読み込まない決まりに反する。対応できない名前は点検で通知する
