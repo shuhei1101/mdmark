@@ -55,7 +55,7 @@ items:
 - page: CMP-596-3.ts.yaml
   summary: map の C4Context・C4Container・C4Component・C4Dynamic・C4Deployment を、種類の行と説明を持つ要素のノード・破線の境界と実線の配置先のノードのグループにし、外部の要素を描き分けた C4 図
 - page: CMP-649-1.ts.yaml
-  summary: map の mindmap を、根を中央に配置して枝を左右の外へ広げる木の配置にし、記載した形状の項目・枝ごとの色の曲線・開閉と中へ入る持ち手・道筋と子孫を残す選択を付けたマインドマップ
+  summary: map の mindmap を、根を左端に配置して子を右へ並べる配置（既定）か根を中央に配置する配置にし、記載した形状の項目・枝ごとの色の曲線・項目の枠線の内側の開閉のボタン・道筋と子孫を残す選択を付けたマインドマップ
 - page: CMP-653-1.ts.yaml
   summary: map の gantt・timeline・gitGraph・journey・block-beta を、日付の軸・記載順の軸・columns の格子に沿って配置し、section と入れ子のブロックの開閉と中へ入る持ち手・種類ごとのつながりを残す選択を付けた図
 - page: CMP-472-4.ts.yaml
