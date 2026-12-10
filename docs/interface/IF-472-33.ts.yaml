@@ -814,7 +814,7 @@ constraints:
     notes: 書き出すときに `render` を呼ぶのは Node で、DOM に頼らない。描いた結果の型はインターフェース定義『文書を描く』の `opts.rendered`
   - item: 文書のキー
     constraint: 開いたときに、文書のパス（制約「埋める本文」の `opts.path` と同じ値）を `mount` の `opts.documentKey` に指定し、読者が変えた部品の状態を同じタブで開き直したときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）
-    notes: '`未確定`: 書き出した HTML で状態を保つか。要件の推奨 A で記載した。案 B（保たない）では `opts.documentKey` を指定しない'
+    notes: 書き出した HTML でも読者の見え方を変えないため、今と同じく状態を保つ（要件の #909）
 test_file: tests/integration/lib/export.test.ts
 tags:
   - name: topic:書き出し
