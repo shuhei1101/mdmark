@@ -53,18 +53,22 @@ functions:
       | 名前 | 返却する値 |
       | --- | --- |
       | `:` を含まず、`MAP_ICON_NAMES` にある（アーキテクチャ図の 5 種類） | 対応表の値。`known` は `true` |
-      | `:` を含まず、`MAP_ICON_NAMES` に無く、`lucideIconNames` にある | 名前そのもの（Lucide の名前として描く）。`known` は `true` |
-      | `:` を含まず、`MAP_ICON_NAMES` にも `lucideIconNames` にも無い | `MAP_DEFAULT_ICON`。`known` は `false` |
+      | `:` を含まず、`MAP_ICON_NAMES` に無く、`lucideNames` を省いたか `lucideNames` にある | 名前そのもの（Lucide の名前として描く）。`known` は `true` |
+      | `:` を含まず、`MAP_ICON_NAMES` に無く、指定した `lucideNames` にも無い | `MAP_DEFAULT_ICON`。`known` は `false` |
+
+      `lucideNames` は点検（`check.ts`）だけが `lucideIconNames()` を指定する。描画（`map.part.ts`・`architecture.ts`）は指定せず、Lucide に無い名前は `attachMap` の手順 4 の読み込みで判定する（`dist/map.js` に Lucide の一覧を束ねないため）
       | `:` を含み、頭を `ICON_SET_ALIASES` でまとめた `{頭}:{名前}` が `MAP_ICON_NAMES` にある | 対応表の値。`known` は `true` |
       | `:` を含み、対応表に無い | `MAP_DEFAULT_ICON`。`known` は `false` |
     scope: public
-    callees:
-      - MOD-472-136#functions[lucideIconNames]
     args:
       - name: name
         type: string
         required: true
         description: 'Mermaid の `@{ icon: … }` か、architecture-beta の `({アイコン})` に記載した名前'
+      - name: lucideNames
+        type: ReadonlySet<string>
+        required: false
+        description: Lucide のアイコンの名前の一覧（点検だけが `lucideIconNames()` を指定する）
     returns:
       type: '{ icon: string; known: boolean }'
       description: 描く Lucide のアイコンの名前と、対応表で引けたか（`false` の名前は記載の警告と点検で通知する）
@@ -78,9 +82,9 @@ functions:
       - name: test_lucide_icon_of_when_unknown
         case: 異常
         summary: 対応表に無い外部のアイコン集の名前は既定のアイコンにする
-        condition: '`fa:no-such-icon`・`logos:no-such-icon`・`mdi:queue-unknown`・`no-such-icon`'
+        condition: '`fa:no-such-icon`・`logos:no-such-icon`・`mdi:queue-unknown` と、`lucideNames` に `anchor` だけを持つ一覧を指定した `no-such-icon`'
         mock: なし
-        expected: 'どれも `{ icon: "box", known: false }`'
+        expected: 'どれも `{ icon: "box", known: false }`。同じ `no-such-icon` を `lucideNames` を省いて呼ぶと `{ icon: "no-such-icon", known: true }`'
 notes:
   対応表の名前: |-
     よく使用する名前だけを持ち、無い名前は記載の警告で知らせる。名前を加えるときはこの表と `MAP_ICON_NAMES` を同じ commit で変える。
