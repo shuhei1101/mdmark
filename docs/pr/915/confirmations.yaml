@@ -16,3 +16,9 @@ confirmations:
     decided_by: thumbs_up
     approver: shuhei1101
     thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4841052382
+  - topic: 行の詳細・最終列の畳み・表のツリーと見本を文書のキーの状態に入れるか
+    decision: 3 つを文書のキーの状態に入れ、全ての利用側で戻す（推奨案 A。#843 の確認ログの戻す範囲を変える）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: 8e1637d07bee7f1f284be7366aa39f772109b9b5
+    thread: https://github.com/shuhei1101/mdmark/pull/915#discussion_r4873682607
