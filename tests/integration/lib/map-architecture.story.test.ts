@@ -172,3 +172,33 @@ test("test_accessibility", async () => {
     page.locator('[data-node="hub"] .mdmark-diagram-node-hit').count(),
   ).resolves.toBe(0);
 });
+
+// 対応表の外部のアイコン集の名前は Lucide のアイコンで、対応の無い名前は既定のアイコンで描き、記載の警告を出す（ExternalIcon）
+test("test_external_icon", async () => {
+  // 準備・実行
+  const page = await openStory("external-icon");
+  // 検証
+  const icons = await page
+    .locator(".mdmark-diagram-stage .mdmark-diagram-node[data-node]")
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((node) => [
+          node.getAttribute("data-node") ?? "",
+          {
+            icon:
+              node
+                .querySelector(".mdmark-map-icon")
+                ?.getAttribute("data-icon") ?? null,
+            svg: node.querySelector(".mdmark-diagram-node-kind svg") !== null,
+          },
+        ]),
+      ),
+    );
+  expect(icons.fn).toEqual({ icon: "zap", svg: true });
+  expect(icons.x).toEqual({ icon: "box", svg: true });
+  const warning = page.locator(".mdmark-syntax-warning");
+  await expect(warning.textContent()).resolves.toContain("logos:no-such-icon");
+  await expect(warning.textContent()).resolves.not.toContain(
+    "logos:aws-lambda`",
+  );
+});

@@ -8,6 +8,7 @@ import {
   audit,
   blockAtTop,
   blockAtTopMessage,
+  clickInPreview,
   closeRepositories,
   createRepo,
   gitUri,
@@ -391,7 +392,7 @@ suite("プレビューを再描画する", () => {
         "",
         "```mermaid",
         "flowchart LR",
-        '  doc[("文書")]:::store',
+        '  doc["文書"]:::store',
         '  read["読み取り"]',
         "  doc -.-> read",
         "```",
@@ -857,6 +858,90 @@ suite("プレビューを再描画する", () => {
     assert.ok(
       !record.sent.slice(sentBefore).some((message) => message.type === "zoom"),
       "c.md を選んだ後に zoom が送信された",
+    );
+  });
+
+  // Markdown の uri を文書のキーにして描き、別の Markdown へ切り替えて戻ると、読者が変えた部品の状態で描く
+  test("test_normal_when_switched_back", async function () {
+    this.timeout(60000);
+    // 準備
+    const doc = (title: string) =>
+      [
+        `# ${title}`,
+        "",
+        "<!-- map -->",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        "  subgraph lib [ライブラリ]",
+        "    A[読み取り] --> B[描画]",
+        "  end",
+        "```",
+        "",
+        "<!-- /map -->",
+        "",
+        "## 導入",
+        "",
+        '<!-- section: {"open": false} -->',
+        "",
+        "導入の段落",
+        "",
+      ].join("\n");
+    await writeFixture("a.md", doc("A"));
+    await writeFixture("b.md", doc("B"));
+    const b = await openMarkdown("b.md");
+    const a = await openMarkdown("a.md");
+    await vscode.commands.executeCommand("mdmark.openPreviewToSide");
+    const record = lastPanel();
+    await waitForRendered(record);
+    const toggle = "h2 .mdmark-section-toggle";
+    /** 導入のセクションのボタンの `aria-expanded` と、`lib` のグループが閉じているか（図を描き終えるまで待つ） */
+    const states = async () => {
+      await waitFor(
+        async () => (await inspect('[data-group="lib"]')).length > 0,
+        { message: "map の図が描かれない" },
+      );
+      const [button] = await inspect(toggle);
+      return {
+        section: button?.attributes["aria-expanded"],
+        libClosed:
+          (await inspect('.map-closed-group[data-group="lib"]')).length > 0,
+      };
+    };
+    assert.deepStrictEqual(await states(), {
+      section: "false",
+      libClosed: false,
+    });
+    // 実行: 導入のセクションを開き、lib のグループを閉じる
+    clickInPreview(record, toggle);
+    clickInPreview(record, '[data-group-toggle="lib"]');
+    await waitFor(
+      async () =>
+        JSON.stringify(await states()) ===
+        JSON.stringify({ section: "true", libClosed: true }),
+      { message: "導入のセクションが開かないか、lib のグループが閉じない" },
+    );
+    // 実行・検証: b.md へ切り替えると、マーカーのとおりの状態で描く
+    await vscode.window.showTextDocument(b.document, vscode.ViewColumn.One);
+    await waitFor(() => renders(record).at(-1)?.uri === uriOf("b.md"), {
+      message: "b.md の render が送信されない",
+    });
+    await waitFor(
+      async () =>
+        JSON.stringify(await states()) ===
+        JSON.stringify({ section: "false", libClosed: false }),
+      { message: "b.md がマーカーのとおりの状態で描かれない" },
+    );
+    // 実行・検証: a.md へ戻すと、読者が変えた状態で描く
+    await vscode.window.showTextDocument(a.document, vscode.ViewColumn.One);
+    await waitFor(() => renders(record).at(-1)?.uri === uriOf("a.md"), {
+      message: "a.md の render が送信されない",
+    });
+    await waitFor(
+      async () =>
+        JSON.stringify(await states()) ===
+        JSON.stringify({ section: "true", libClosed: true }),
+      { message: "a.md が読者が変えた状態で描かれない" },
     );
   });
 

@@ -12447,16 +12447,17 @@ test("test_normal_when_side_toc_at_scroll_edge", async () => {
             rail.getBoundingClientRect().right,
         ),
       ).toBeLessThanOrEqual(1);
-      // 実行・検証: ピン止めすると、パネルを el の中の右の列に出す
+      // 実行・検証: ピン止めしても、パネルの位置を変えずに出し続け、本文の列をパネルの左へ空ける
+      const pinnedFrom = panel.getBoundingClientRect().right;
       await userEvent.click(pin);
       await vi.waitFor(() => {
-        expect(panel.getBoundingClientRect().right).toBeLessThanOrEqual(
-          el.getBoundingClientRect().right,
+        expect(
+          Math.abs(panel.getBoundingClientRect().right - pinnedFrom),
+        ).toBeLessThanOrEqual(1);
+        expect(content.getBoundingClientRect().right).toBeLessThan(
+          panel.getBoundingClientRect().left,
         );
       });
-      expect(content.getBoundingClientRect().right).toBeLessThan(
-        panel.getBoundingClientRect().left,
-      );
       await userEvent.click(pin);
       await userEvent.unhover(rail);
       if (where === "page") {
@@ -14474,7 +14475,7 @@ test("test_normal_when_diagram_resized", async () => {
   el.style.setProperty("--mdmark-padding", "0");
   const markdown = TALL_MERMAID;
   const config = { mermaid: { url: mermaidUrl("resized") } };
-  const first = await mountTracked(el, { markdown, config });
+  const first = await mountTracked(el, { markdown, config, documentKey: "a" });
   let figure = await waitMermaidFigure(el);
   let handle = find<HTMLElement>(figure, ".mdmark-diagram-resize");
   const size = contentSize(figure);
@@ -14562,7 +14563,7 @@ test("test_normal_when_diagram_resized", async () => {
   );
   // 実行・検証: もう一度 mount すると、変えた高さで描く
   first.destroy();
-  const second = await mountTracked(el, { markdown, config });
+  const second = await mountTracked(el, { markdown, config, documentKey: "a" });
   figure = await waitMermaidFigure(el);
   handle = find<HTMLElement>(figure, ".mdmark-diagram-resize");
   expect(Math.abs(viewportHeight(figure) - kept)).toBeLessThanOrEqual(1);
@@ -14575,7 +14576,7 @@ test("test_normal_when_diagram_resized", async () => {
   ).toBeLessThanOrEqual(1);
   const fitted = viewportHeight(figure);
   second.destroy();
-  await mountTracked(el, { markdown, config });
+  await mountTracked(el, { markdown, config, documentKey: "a" });
   figure = await waitMermaidFigure(el);
   expect(Math.abs(viewportHeight(figure) - fitted)).toBeLessThanOrEqual(1);
   // 実行・検証: 全画面のモーダルの中にリサイズハンドルが無い
@@ -14672,7 +14673,7 @@ test("test_normal_when_video_resized", async () => {
     `![操作](${SAMPLE_VIDEO_URL}#b){width=480}`,
     "",
   ].join("\n");
-  const first = await mountTracked(el, { markdown });
+  const first = await mountTracked(el, { markdown, documentKey: "a" });
   let [figure, other] = [...el.querySelectorAll("figure.mdmark-media")];
   if (!figure || !other) {
     throw new Error("動画の図が 2 つ無い");
@@ -14714,7 +14715,7 @@ test("test_normal_when_video_resized", async () => {
   const kept = videoBox(video).width;
   // 実行・検証: もう一度 mount すると、変えた幅で描く
   first.destroy();
-  const second = await mountTracked(el, { markdown });
+  const second = await mountTracked(el, { markdown, documentKey: "a" });
   figure = find(el, "figure.mdmark-media");
   video = await waitVideoSize(figure);
   expect(Math.abs(videoBox(video).width - kept)).toBeLessThanOrEqual(1);
@@ -14737,7 +14738,7 @@ test("test_normal_when_video_resized", async () => {
   expect(Math.abs(reset.width - opened.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(reset.height - opened.height)).toBeLessThanOrEqual(1);
   second.destroy();
-  await mountTracked(el, { markdown });
+  await mountTracked(el, { markdown, documentKey: "a" });
   figure = find(el, "figure.mdmark-media");
   video = await waitVideoSize(figure);
   expect(Math.abs(videoBox(video).width - opened.width)).toBeLessThanOrEqual(1);
@@ -17974,7 +17975,7 @@ function clearMapQuery(): void {
   history.replaceState(null, "", url);
 }
 
-/** map の範囲を描き、map の図の枠が描かれるまで待つ（sessionStorage と map-* のクエリ文字列は描く前に空にする） */
+/** map の範囲を `documentKey` `a` で描き、map の図の枠が描かれるまで待つ（sessionStorage と map-* のクエリ文字列は描く前に空にする） */
 async function mountMap(
   markdown: string,
   config: Record<string, unknown> = {},
@@ -17991,6 +17992,7 @@ async function mountMap(
     config: { map: MAP_CONFIG, ...config } as Parameters<
       Built["mount"]
     >[1]["config"],
+    documentKey: "a",
   });
   const figures = () => [
     ...el.querySelectorAll<HTMLElement>(
@@ -18003,7 +18005,7 @@ async function mountMap(
   return { el, figures };
 }
 
-/** 描いた map を片付け、同じ要素に同じ Markdown をもう一度描く（sessionStorage とクエリ文字列は残す） */
+/** 描いた map を片付け、同じ要素に同じ Markdown を同じ `documentKey` でもう一度描く（sessionStorage とクエリ文字列は残す） */
 async function remountMap(
   el: HTMLElement,
   markdown: string,
@@ -18016,6 +18018,7 @@ async function remountMap(
     config: { map: MAP_CONFIG, ...config } as Parameters<
       Built["mount"]
     >[1]["config"],
+    documentKey: "a",
   });
   await vi.waitFor(
     () =>
@@ -18325,8 +18328,9 @@ test("test_normal_when_map_flowchart_drawn", async () => {
   // 検証: 中のグループで下の段の 2 つのノードへ出る線は、上のノードの下の辺から出て、下の段のノードの上の辺に入る
   expectMapWiresFacingDown(figure, "f0", ["f1", "f2"]);
   // 検証: 種類の行と形・色
+  // Mermaid の円柱の記法（`[( )]`）で記載したノードは、設定の種類の形より円柱を優先する
   const store = find<HTMLElement>(figure, '[data-node="index"]');
-  expect(store.dataset.shape).toBe("rect");
+  expect(store.dataset.shape).toBe("cylinder");
   expect(store.querySelector(".mdmark-diagram-node-kind")?.textContent).toBe(
     "保存先",
   );
@@ -26251,8 +26255,8 @@ const DOCUMENT_KEY_MARKDOWN = [
   "| 名前 | 状態 |",
   "| --- | --- |",
   "| あ | 完了 |",
-  "| い | 未着手 |",
-  "| う | 完了 |",
+  "| い | 完了 |",
+  "| う | 未着手 |",
   "",
   "<!-- /table -->",
   "",
@@ -26263,6 +26267,45 @@ const DOCUMENT_KEY_MARKDOWN = [
   "<!-- /row-detail -->",
   "",
 ].join("\n");
+
+/** 文書のキーの状態を保つ部品に、グループ `lib` を持つ map の構成図・縦に長い mermaid の図・再生バーを持つ動画を加えた文書 */
+const DOCUMENT_KEY_ALL_MARKDOWN = [
+  DOCUMENT_KEY_MARKDOWN,
+  mapRange({
+    args: '{"title": "構成"}',
+    mermaid:
+      "flowchart LR\n  subgraph lib [ライブラリ]\n    A[読み取り] --> B[描画]\n  end\n",
+  }),
+  "",
+  TALL_MERMAID,
+  "",
+  `![素材の確認](${SAMPLE_CLIP_URL})`,
+  "",
+].join("\n");
+
+/** 文書のキーの状態を保つ部品の設定（mermaid は手元のモジュールを読み込む） */
+const DOCUMENT_KEY_CONFIG = {
+  mermaid: { url: mermaidUrl("document-key") },
+};
+
+/** map の図・mermaid の図・動画を描き終えるまで待ち、`lib` の開閉・図の表示する枠の高さ・動画の幅を返す */
+async function documentKeySizes(el: HTMLElement): Promise<{
+  libClosed: boolean;
+  height: number;
+  width: number;
+}> {
+  await vi.waitFor(
+    () => expect(el.querySelector('[data-group="lib"]')).not.toBeNull(),
+    { timeout: MAP_WAIT_MS },
+  );
+  const figure = await waitMermaidFigure(el);
+  const video = await waitVideoSize(find(el, "figure.mdmark-media"));
+  return {
+    libClosed: el.querySelector('.map-closed-group[data-group="lib"]') !== null,
+    height: viewportHeight(figure),
+    width: videoBox(video).width,
+  };
+}
 
 /** 文書のキーの状態を保つ部品の要素を、描き直すたびに参照し直す */
 const documentKeyParts = (el: HTMLElement) => {
@@ -26333,15 +26376,21 @@ const toggleDetails = async (details: HTMLDetailsElement): Promise<void> => {
   await toggled;
 };
 
-// opts.documentKey を指定して別の文書へ移って戻ると、読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダと表の並べ替え・絞り込みが戻る（正常系）
+// opts.documentKey を指定して別の文書へ移って戻ると、読者が変えたセクション・details の範囲・組の無いタブ・コードの行の畳み・ファイルツリーのフォルダ・行の詳細・map の図の開閉・図の表示する枠の高さ・動画の大きさと表の並べ替え・絞り込みが戻る（正常系）
 test("test_normal_when_document_key_restores_states", async () => {
   // 準備
   sessionStorage.clear();
+  vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const el = createElement();
-  await mountTracked(el, {
-    markdown: DOCUMENT_KEY_MARKDOWN,
+  el.style.width = "800px";
+  const keyed = {
+    markdown: DOCUMENT_KEY_ALL_MARKDOWN,
+    config: DOCUMENT_KEY_CONFIG,
     documentKey: "a",
-  });
+  };
+  await mountTracked(el, keyed);
+  const opened = await documentKeySizes(el);
+  expect(opened.libClosed).toBe(false);
   const parts = documentKeyParts(el);
   expect(parts.sectionToggle().getAttribute("aria-expanded")).toBe("false");
   parts.sectionToggle().click();
@@ -26357,14 +26406,31 @@ test("test_normal_when_document_key_restores_states", async () => {
     .find((input) => input.value === "完了")
     ?.click();
   parts.rowToggle().click();
+  // map の図の lib を閉じ、図の表示する枠を低くし、動画を小さくする
+  find<HTMLButtonElement>(el, '[data-group-toggle="lib"]').click();
+  await vi.waitFor(() =>
+    expect(
+      el.querySelector('.map-closed-group[data-group="lib"]'),
+    ).not.toBeNull(),
+  );
+  find<HTMLElement>(
+    await waitMermaidFigure(el),
+    ".mdmark-diagram-resize",
+  ).focus();
+  await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+  dragMediaHandle(
+    find<HTMLButtonElement>(el, "button.mdmark-media-resize"),
+    -200,
+  );
+  const changed = await documentKeySizes(el);
+  expect(Math.abs(changed.height - opened.height)).toBeGreaterThan(1);
+  expect(Math.abs(changed.width - opened.width)).toBeGreaterThan(1);
   // 実行: 別の文書へ移って戻る
   await mountTracked(el, { markdown: "別の文書の段落", documentKey: "b" });
   expect(paragraphTexts(el)).toEqual(["別の文書の段落"]);
-  await mountTracked(el, {
-    markdown: DOCUMENT_KEY_MARKDOWN,
-    documentKey: "a",
-  });
+  await mountTracked(el, keyed);
   // 検証: 読者が変えた状態で描く
+  const restoredSizes = await documentKeySizes(el);
   const restored = documentKeyParts(el);
   expect(restored.sectionToggle().getAttribute("aria-expanded")).toBe("true");
   expect(restored.steps().open).toBe(true);
@@ -26375,12 +26441,20 @@ test("test_normal_when_document_key_restores_states", async () => {
     "false",
   );
   expect(restored.head("名前").getAttribute("aria-sort")).toBe("descending");
-  expect(restored.visibleNames()).toEqual(["う", "あ"]);
-  // 検証: 行の詳細は戻さない
-  expect(restored.rowDetail().hidden).toBe(true);
+  expect(restored.visibleNames()).toEqual(["い", "あ"]);
+  expect(restored.rowDetail().hidden).toBe(false);
+  expect(restoredSizes.libClosed).toBe(true);
+  expect(Math.abs(restoredSizes.height - changed.height)).toBeLessThanOrEqual(
+    1,
+  );
+  expect(Math.abs(restoredSizes.width - changed.width)).toBeLessThanOrEqual(1);
   // 実行・検証: 文書のキーを省くと、全ての部品がマーカーのとおりに描かれる
   handles.at(-1)?.destroy();
-  await mountTracked(el, { markdown: DOCUMENT_KEY_MARKDOWN });
+  await mountTracked(el, {
+    markdown: DOCUMENT_KEY_ALL_MARKDOWN,
+    config: DOCUMENT_KEY_CONFIG,
+  });
+  const plainSizes = await documentKeySizes(el);
   const plain = documentKeyParts(el);
   expect(plain.sectionToggle().getAttribute("aria-expanded")).toBe("false");
   expect(plain.steps().open).toBe(false);
@@ -26390,6 +26464,10 @@ test("test_normal_when_document_key_restores_states", async () => {
   expect(plain.folderToggle("src/").getAttribute("aria-expanded")).toBe("true");
   expect(plain.head("名前").hasAttribute("aria-sort")).toBe(false);
   expect(plain.visibleNames()).toEqual(["あ", "い", "う"]);
+  expect(plain.rowDetail().hidden).toBe(true);
+  expect(plainSizes.libClosed).toBe(false);
+  expect(Math.abs(plainSizes.height - opened.height)).toBeLessThanOrEqual(1);
+  expect(Math.abs(plainSizes.width - opened.width)).toBeLessThanOrEqual(1);
   sessionStorage.clear();
 });
 

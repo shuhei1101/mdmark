@@ -444,7 +444,7 @@ export const mapStoreDoc = (title: string, links = ""): string =>
     "",
     "```mermaid",
     "flowchart LR",
-    '  doc[("文書")]:::store',
+    '  doc["文書"]:::store',
     '  read["読み取り"]',
     "  doc -.-> read",
     "```",
