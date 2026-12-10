@@ -23301,13 +23301,26 @@ const MAP_MINDMAP_MARKDOWN = mapRange({
   data: MAP_MINDMAP_DATA,
 });
 
-/** マインドマップの項目の、持ち手のボタン */
-const mindmapButton = (
-  figure: Element,
-  key: string,
-  kind: "toggle" | "enter",
-): HTMLButtonElement =>
-  find<HTMLButtonElement>(figure, `[data-mindmap-${kind}="${key}"]`);
+/** マインドマップの根の子（1 レイヤー目の枝） */
+const MINDMAP_BRANCHES = ["a1", "体制", "予算", "スケジュール"];
+
+/** マインドマップの親と、記載順の子（ID を持たない「課題」は記載順の番号の n5・n9） */
+const MINDMAP_CHILDREN: Record<string, string[]> = {
+  root: MINDMAP_BRANCHES,
+  a1: ["利用者を増やす", "継続して使ってもらう"],
+  体制: ["n5", "担当の割り当て"],
+  n5: ["人手が足りない"],
+  予算: ["n9"],
+  n9: ["見積もりが粗い"],
+  スケジュール: [
+    "リリースの時期を四半期の終わりまでに決めて関係者へ共有する",
+    "マイルストーン",
+  ],
+};
+
+/** マインドマップの項目の、開閉のボタン */
+const mindmapToggle = (figure: Element, key: string): HTMLButtonElement =>
+  find<HTMLButtonElement>(figure, `[data-mindmap-toggle="${key}"]`);
 
 /** マインドマップの項目の、押せる要素 */
 const mindmapHit = (figure: Element, key: string): HTMLElement =>
@@ -23319,35 +23332,76 @@ const mindmapKeys = (figure: Element): string[] =>
     (item) => item.dataset.node ?? "",
   );
 
-// map のマインドマップを、根を中央に置いて枝を左右の外へ広げる木の配置で描く（正常系（map のマインドマップを描く））
+/** マインドマップの子を持つ項目に、項目の枠線の内側の名前の前に 24px 四方の開閉のボタンがあり、中へ入るボタンが無い */
+function expectMindmapToggles(figure: HTMLElement): void {
+  const parents = Object.keys(MINDMAP_CHILDREN).filter((key) => key !== "root");
+  for (const key of parents) {
+    const item = mapNode(figure, key).getBoundingClientRect();
+    const toggle = mindmapToggle(figure, key).getBoundingClientRect();
+    const name = find<HTMLElement>(
+      mapNode(figure, key),
+      ".mdmark-diagram-node-name",
+    ).getBoundingClientRect();
+    expect(toggle.width, key).toBeGreaterThanOrEqual(24);
+    expect(toggle.height, key).toBeGreaterThanOrEqual(24);
+    expect(toggle.left, key).toBeGreaterThanOrEqual(item.left);
+    expect(toggle.right, key).toBeLessThanOrEqual(name.left + 1);
+  }
+  expect(figure.querySelectorAll("[data-mindmap-toggle]")).toHaveLength(
+    parents.length,
+  );
+  expect(figure.querySelector("[data-mindmap-enter]")).toBeNull();
+}
+
+/** tidy の配置: 根がどの項目よりも左、子は親より右、同じ親の子は記載順に上から並び、親は子の並びの縦の中央 */
+function expectMindmapTidy(figure: HTMLElement): void {
+  const rootLeft = mapNode(figure, "root").getBoundingClientRect().left;
+  for (const key of mindmapKeys(figure).filter((key) => key !== "root"))
+    expect(
+      mapNode(figure, key).getBoundingClientRect().left,
+      key,
+    ).toBeGreaterThan(rootLeft);
+  for (const [parent, children] of Object.entries(MINDMAP_CHILDREN)) {
+    const [parentX, parentY] = mapCenter(mapNode(figure, parent));
+    const boxes = children.map((key) =>
+      mapNode(figure, key).getBoundingClientRect(),
+    );
+    for (const [i, child] of boxes.entries())
+      expect(child.left, children[i]).toBeGreaterThan(parentX);
+    for (const [i, below] of boxes.slice(1).entries())
+      expect(below.top, children[i + 1]).toBeGreaterThan(
+        (boxes[i] as DOMRect).bottom,
+      );
+    const first = boxes[0] as DOMRect;
+    const last = boxes.at(-1) as DOMRect;
+    expect(
+      Math.abs(parentY - (first.top + last.bottom) / 2),
+      parent,
+    ).toBeLessThan(2);
+  }
+}
+
+// map のマインドマップを、根を左端に置いて子を右へ並べる配置で描く（正常系（map のマインドマップを描く））
 test("test_normal_when_map_mindmap_drawn", async () => {
   // 準備・実行
   const before = mermaidLoads();
   const { el, figures } = await mountMap(MAP_MINDMAP_MARKDOWN);
   const figure = figures()[0] as HTMLElement;
-  // 検証: タイトル・mermaid を読み込まない・書き方の警告が無い
+  // 検証: タイトル・mermaid を読み込まない・記載の警告が無い
   expect(find(figure, ".mdmark-diagram-title").textContent).toBe("企画の論点");
   expect(mermaidLoads()).toBe(before);
   expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
-  // 検証: 最初に根が表示する枠の横の中央にある（説明のマーカーにフォーカスして枠の中がスクロールする前に確かめる）
-  const [rootX] = mapCenter(mapNode(figure, "root"));
+  // 検証: 最初に横のスクロールの位置が 0 で、根が表示する枠の中にある（説明のマーカーにフォーカスして枠の中がスクロールする前に確認する）
   const viewport = find<HTMLElement>(figure, ".mdmark-diagram-viewport");
+  expect(viewport.scrollLeft).toBe(0);
   const box = viewport.getBoundingClientRect();
-  expect(Math.abs(rootX - (box.left + box.width / 2))).toBeLessThan(4);
-  // 検証: 根の左右に 2 つずつの枝があり、子は親より根から遠い側・記載順に上から並ぶ
-  const branches = ["a1", "体制", "予算", "スケジュール"];
-  const sides = branches.map(
-    (key) => mapCenter(mapNode(figure, key))[0] > rootX,
-  );
-  expect(sides.filter(Boolean)).toHaveLength(2);
-  const away = (child: string, parent: string) =>
-    Math.abs(mapCenter(mapNode(figure, child))[0] - rootX) >
-    Math.abs(mapCenter(mapNode(figure, parent))[0] - rootX);
-  expect(away("利用者を増やす", "a1")).toBe(true);
-  expect(away("人手が足りない", "n5")).toBe(true);
-  expect(mapCenter(mapNode(figure, "利用者を増やす"))[1]).toBeLessThan(
-    mapCenter(mapNode(figure, "継続して使ってもらう"))[1],
-  );
+  const rootBox = mapNode(figure, "root").getBoundingClientRect();
+  expect(rootBox.left).toBeGreaterThanOrEqual(box.left);
+  expect(rootBox.right).toBeLessThanOrEqual(box.right);
+  expect(rootBox.top).toBeGreaterThanOrEqual(box.top);
+  expect(rootBox.bottom).toBeLessThanOrEqual(box.bottom);
+  // 検証: 根がどの項目よりも左、子は親より右、同じ親の子は記載順に上から並び、親は子の並びの縦の中央
+  expectMindmapTidy(figure);
   // 検証: 形状
   const shape = (key: string) => mapNode(figure, key).dataset.shape;
   expect(
@@ -23376,7 +23430,7 @@ test("test_normal_when_map_mindmap_drawn", async () => {
   expect(plain.borderTopWidth).toBe("1px");
   expect(plain.borderTopLeftRadius).toBe("6px");
   // 検証: 枝ごとに縁と曲線の色が分かれる
-  const colors = branches.map((key) =>
+  const colors = MINDMAP_BRANCHES.map((key) =>
     mapNode(figure, key).style.getPropertyValue("--map-mindmap-color"),
   );
   expect(new Set(colors).size).toBe(4);
@@ -23399,6 +23453,8 @@ test("test_normal_when_map_mindmap_drawn", async () => {
     "リリースの時期を四半期の終わりまでに決めて関係者へ共有する",
   );
   expect(long.getBoundingClientRect().height).toBeGreaterThan(40);
+  // 検証: 開閉のボタンは子を持つ項目の名前の前にあり、中へ入るボタンが無い
+  expectMindmapToggles(figure);
   // 検証: 説明のマーカーとツールチップ
   const info = find<HTMLButtonElement>(
     mapNode(figure, "a1"),
@@ -23419,7 +23475,23 @@ test("test_normal_when_map_mindmap_drawn", async () => {
   });
 });
 
-// map のマインドマップの枝を開閉し、中へ入って戻る（正常系（map のマインドマップの枝を開閉する・中へ入る））
+/** 項目ごとの中心の、項目の y 座標（無い項目は 0） */
+const placedY = (places: Record<string, number[]>, key: string): number =>
+  places[key]?.[1] ?? 0;
+
+/** 2 つの時点の項目ごとの中心が、どの項目も 2px 未満の差で同じ */
+function expectSamePlaces(
+  before: Record<string, number[]>,
+  after: Record<string, number[]>,
+): void {
+  for (const [key, at] of Object.entries(before)) {
+    const now = after[key] ?? [];
+    expect(Math.abs((now[0] ?? 0) - (at[0] ?? 0)), key).toBeLessThan(2);
+    expect(Math.abs((now[1] ?? 0) - (at[1] ?? 0)), key).toBeLessThan(2);
+  }
+}
+
+// map のマインドマップの枝を項目の中の開閉のボタンで開閉し、開閉の状態を同じタブで保つ（正常系（map のマインドマップの枝を開閉する））
 test("test_normal_when_map_mindmap_toggled", async () => {
   // 準備
   const { el, figures } = await mountMap(MAP_MINDMAP_MARKDOWN);
@@ -23438,60 +23510,61 @@ test("test_normal_when_map_mindmap_toggled", async () => {
     );
   };
   const initial = placed();
-  // 実行・検証: 「体制」を閉じる
-  mindmapButton(figure(), "体制", "toggle").click();
-  const toggle = mindmapButton(figure(), "体制", "toggle");
+  // 実行: 「予算」を選んでから「体制」を閉じる
+  mindmapHit(figure(), "予算").click();
+  mindmapToggle(figure(), "体制").click();
+  // 検証: 閉じた「体制」は子孫を描かず、右上に 3 のバッジ、ボタンは閉じた状態の名前
+  const toggle = mindmapToggle(figure(), "体制");
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
   expect(toggle.getAttribute("aria-label")).toBe("体制の子孫 3 件を開く");
-  expect(toggle.textContent).toContain("3");
   for (const key of ["n5", "人手が足りない", "担当の割り当て"])
     expect(mindmapKeys(figure())).not.toContain(key);
-  // 検証: 根と子を持たない項目には持ち手が無い
-  for (const key of ["root", "利用者を増やす", "マイルストーン"]) {
+  const team = mapNode(figure(), "体制");
+  const count = find<HTMLElement>(team, ".map-mindmap-count");
+  expect(count.textContent).toBe("3");
+  expect(count.getAttribute("aria-hidden")).toBe("true");
+  const teamBox = team.getBoundingClientRect();
+  const countBox = count.getBoundingClientRect();
+  expect(countBox.left).toBeGreaterThan((teamBox.left + teamBox.right) / 2);
+  expect(countBox.top).toBeLessThan(teamBox.top + teamBox.height / 2);
+  // 検証: 下の兄弟は詰めて、上から記載した順に並ぶ
+  const after = placed();
+  expect(placedY(after, "予算")).toBeLessThan(placedY(initial, "予算"));
+  const order = MINDMAP_BRANCHES.map((key) => placedY(after, key));
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+  // 検証: 開閉のボタンを押しても選択は変わらない
+  expect(mindmapHit(figure(), "予算").getAttribute("aria-label")).toBe(
+    "予算（選択中）",
+  );
+  // 検証: 根と子を持たない項目には開閉のボタンが無く、中へ入るボタンと戻るボタンが無い
+  for (const key of ["root", "利用者を増やす", "マイルストーン"])
     expect(figure().querySelector(`[data-mindmap-toggle="${key}"]`)).toBeNull();
-    expect(figure().querySelector(`[data-mindmap-enter="${key}"]`)).toBeNull();
-  }
-  mindmapButton(figure(), "体制", "toggle").click();
-  // 実行・検証: 「予算」の下の「課題」の中へ入る
-  const budgetColor = mapNode(figure(), "予算").style.getPropertyValue(
-    "--map-mindmap-color",
-  );
-  mindmapButton(figure(), "n9", "enter").click();
-  expect(mindmapKeys(figure()).sort()).toEqual(["n9", "見積もりが粗い"].sort());
-  expect(
-    find(figure(), ".map-mindmap-trail").textContent?.replace(/\s+/g, " "),
-  ).toContain("企画の論点 › 予算 › 課題");
-  expect(
-    mapNode(figure(), "見積もりが粗い").style.getPropertyValue(
-      "--map-mindmap-color",
-    ),
-  ).toBe(budgetColor);
-  expect(new URL(location.href).searchParams.get("map-1")).toBe("n9");
-  // 実行・検証: 読み込み直しても「予算」の下の「課題」の中から描く
+  expect(figure().querySelector("[data-mindmap-enter]")).toBeNull();
+  expect(figure().querySelector('[data-tool="back"]')).toBeNull();
+  // 実行: 「体制」を開き直し、「予算」の下の「課題」を閉じる
+  mindmapToggle(figure(), "体制").click();
+  mindmapToggle(figure(), "n9").click();
+  expect(mindmapKeys(figure())).not.toContain("見積もりが粗い");
+  // 実行・検証: 読み込み直しても「予算」の下の「課題」だけが閉じている
   await remountMap(el, MAP_MINDMAP_MARKDOWN);
-  expect(mindmapKeys(figure()).sort()).toEqual(["n9", "見積もりが粗い"].sort());
-  // 実行・検証: Esc で 1 つ外（「予算」の中）へ、もう 1 回で全体へ戻り、入る前と同じ配置
-  const pressEscape = () =>
-    find<HTMLElement>(figure(), ".mdmark-diagram-viewport").dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    );
-  pressEscape();
-  expect(mindmapKeys(figure()).sort()).toEqual(
-    ["予算", "n9", "見積もりが粗い"].sort(),
+  expect(mindmapKeys(figure())).not.toContain("見積もりが粗い");
+  expect(mindmapKeys(figure())).toContain("人手が足りない");
+  expect(mindmapToggle(figure(), "n9").getAttribute("aria-expanded")).toBe(
+    "false",
   );
-  pressEscape();
-  expect(mindmapKeys(figure())).toHaveLength(14);
-  const now = placed();
-  for (const [key, at] of Object.entries(initial)) {
-    expect(Math.abs((now[key]?.[0] ?? 0) - at[0]), key).toBeLessThan(2);
-    expect(Math.abs((now[key]?.[1] ?? 0) - at[1]), key).toBeLessThan(2);
-  }
+  // 実行・検証: Esc で開閉の状態と配置は変わらない
+  const beforeEscape = placed();
+  find<HTMLElement>(figure(), ".mdmark-diagram-viewport").dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  expect(mindmapKeys(figure())).not.toContain("見積もりが粗い");
+  expectSamePlaces(beforeEscape, placed());
   // 実行・検証: 全て閉じるは子を持つ全ての項目を閉じ、全て開くで戻る
   find<HTMLButtonElement>(figure(), '[data-tool="collapseAll"]').click();
   expect(mindmapKeys(figure()).sort()).toEqual(
     ["root", "a1", "体制", "予算", "スケジュール"].sort(),
   );
-  mindmapButton(figure(), "体制", "toggle").click();
+  mindmapToggle(figure(), "体制").click();
   expect(mindmapKeys(figure())).toContain("n5");
   expect(mindmapKeys(figure())).not.toContain("人手が足りない");
   find<HTMLButtonElement>(figure(), '[data-tool="expandAll"]').click();
@@ -23538,7 +23611,7 @@ test("test_normal_when_map_mindmap_selected", async () => {
   expect(
     getComputedStyle(mapNode(figure(), "利用者を増やす")).borderTopStyle,
   ).toBe("solid");
-  // 実行・検証: 名前の文字をドラッグして選んだとき・説明のマーカー・持ち手のボタンでは選択が変わらない
+  // 実行・検証: 名前の文字をドラッグして選んだとき・説明のマーカー・開閉のボタンでは選択が変わらない
   const otherName = find<HTMLElement>(
     mapNode(figure(), "体制"),
     ".mdmark-diagram-node-name",
@@ -23550,6 +23623,8 @@ test("test_normal_when_map_mindmap_selected", async () => {
     mapNode(figure(), "a1"),
     ".mdmark-diagram-info",
   ).click();
+  mindmapToggle(figure(), "スケジュール").click();
+  mindmapToggle(figure(), "スケジュール").click();
   expect(
     mindmapHit(figure(), "利用者を増やす").getAttribute("aria-label"),
   ).toBe("利用者を増やす（選択中）");
@@ -23601,9 +23676,9 @@ test("test_normal_when_map_mindmap_layout", async () => {
   expect(purpose.style.getPropertyValue("--map-mindmap-color")).toContain(
     "purple",
   );
-  expect(
-    mindmapButton(figure, "予算", "toggle").getAttribute("aria-expanded"),
-  ).toBe("false");
+  expect(mindmapToggle(figure, "予算").getAttribute("aria-expanded")).toBe(
+    "false",
+  );
   expect(mindmapKeys(figure)).not.toContain("見積もりが粗い");
   // 検証: 適用しない pos と order の書き方の警告
   const warning = find<HTMLElement>(el, ".mdmark-syntax-warning");
@@ -23636,10 +23711,10 @@ test("test_normal_when_map_mindmap_layout", async () => {
   );
 });
 
-// map のマインドマップを案内の帯で案内する（正常系（map のマインドマップを案内する））
+// map のマインドマップを案内の帯で案内し、手順の enter は適用せずに全体の図のまま強調する（正常系（map のマインドマップを案内する））
 test("test_normal_when_map_mindmap_walked", async () => {
   // 準備
-  const { figures } = await mountMap(
+  const { el, figures } = await mountMap(
     mapRange({
       args: '{"title": "企画の論点"}',
       mermaid: MAP_MINDMAP,
@@ -23651,23 +23726,181 @@ test("test_normal_when_map_mindmap_walked", async () => {
     mindmapKeys(figure())
       .filter((key) => !mapDimmed(mapNode(figure(), key)))
       .sort();
-  // 検証: 帯と手順の数
+  // 検証: 帯と手順の数・手順 2 の enter を削除する修正の方法を持つ記載の警告
   expect(figure().querySelectorAll(".map-band-seg")).toHaveLength(2);
+  const warning = find<HTMLElement>(el, ".mdmark-syntax-warning");
+  expect(warning.textContent).toContain("walkthroughs[1].enter");
+  expect(warning.textContent).toContain("手順から `enter` を削除してください");
   // 実行・検証: 手順 1
   pressArrow(figure(), 1);
   expect(kept()).toEqual(["root", "a1", "体制"].sort());
-  // 実行・検証: 手順 2 は体制の中で人手が足りないまでの道筋を残す
+  // 実行・検証: 手順 2 は全体の図のまま、根から人手が足りないまでの項目を残す
   pressArrow(figure(), 1);
-  expect(mindmapKeys(figure()).sort()).toEqual(
-    ["体制", "n5", "人手が足りない", "担当の割り当て"].sort(),
-  );
-  expect(kept()).toEqual(["体制", "n5", "人手が足りない"].sort());
+  expect(mindmapKeys(figure())).toHaveLength(14);
+  expect(kept()).toEqual(["root", "体制", "n5", "人手が足りない"].sort());
   expect(figure().textContent).toContain("体制の課題");
   expect(figure().textContent).toContain("人手の不足がいちばん大きい課題");
-  // 実行・検証: 停止で全体の図に戻る
+  // 実行・検証: 停止で強調が解ける
   pressBlank(figure());
   expect(mindmapKeys(figure())).toHaveLength(14);
   expect(kept()).toHaveLength(14);
+});
+
+// 印の arrange: radial で、根を中央に置いて枝を左右の外へ広げる配置で描く（正常系（map のマインドマップを根を中央に配置する配置で描く））
+test("test_normal_when_map_mindmap_radial", async () => {
+  // 準備・実行
+  const { el, figures } = await mountMap(
+    mapRange({
+      args: '{"title": "企画の論点", "arrange": "radial"}',
+      mermaid: MAP_MINDMAP,
+      data: MAP_MINDMAP_DATA,
+    }),
+  );
+  const figure = figures()[0] as HTMLElement;
+  // 検証: 最初に根が表示する枠の横の中央にあり、記載の警告が無い
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+  expect(
+    find(figure, ".map-mindmap-branches").getAttribute("data-arrange"),
+  ).toBe("radial");
+  const [rootX] = mapCenter(mapNode(figure, "root"));
+  const box = find<HTMLElement>(
+    figure,
+    ".mdmark-diagram-viewport",
+  ).getBoundingClientRect();
+  expect(Math.abs(rootX - (box.left + box.width / 2))).toBeLessThan(4);
+  // 検証: 根の左右に 2 つずつの枝があり、どの項目も親より根から遠い側にある
+  const sides = MINDMAP_BRANCHES.map(
+    (key) => mapCenter(mapNode(figure, key))[0] > rootX,
+  );
+  expect(sides.filter(Boolean)).toHaveLength(2);
+  for (const [parent, children] of Object.entries(MINDMAP_CHILDREN))
+    for (const child of children)
+      expect(
+        Math.abs(mapCenter(mapNode(figure, child))[0] - rootX),
+        child,
+      ).toBeGreaterThan(
+        Math.abs(mapCenter(mapNode(figure, parent))[0] - rootX),
+      );
+  // 検証: 開閉のボタンは項目の枠線の内側の名前の前にあり、中へ入るボタンが無い
+  expectMindmapToggles(figure);
+});
+
+/** 2 つの要素の間（after が無ければ before より前）にある記載の警告 */
+function warningBetween(
+  warnings: HTMLElement[],
+  after: Element | undefined,
+  before: Element,
+): HTMLElement {
+  const found = warnings.find(
+    (warning) =>
+      (after === undefined ||
+        Boolean(
+          warning.compareDocumentPosition(after) &
+            Node.DOCUMENT_POSITION_PRECEDING,
+        )) &&
+      Boolean(
+        warning.compareDocumentPosition(before) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+  );
+  if (!found) throw new Error("記載の警告がありません");
+  return found;
+}
+
+// マインドマップの arrange の知らない値と、マインドマップでない図の arrange を記載の警告にし、既定で描く（異常系（map の arrange の記載の誤り））
+test("test_error_when_map_arrange_invalid", async () => {
+  // 準備: arrange を持たない flowchart のノードの位置
+  const plain = await mountMap(mapRange({ mermaid: MAP_FLOW, data: MAP_DATA }));
+  const flowAt = (figure: HTMLElement) => {
+    const stage = find<HTMLElement>(
+      figure,
+      ".mdmark-diagram-stage",
+    ).getBoundingClientRect();
+    return Object.fromEntries(
+      ["mount", "layout", "frame"].map((key) => {
+        const [x, y] = mapCenter(mapNode(figure, key));
+        return [key, [x - stage.left, y - stage.top]];
+      }),
+    );
+  };
+  const before = flowAt(plain.figures()[0] as HTMLElement);
+  handles.pop()?.destroy();
+  plain.el.remove();
+  // 実行
+  const { el, figures } = await mountMap(
+    `${mapRange({ args: '{"arrange": "tree"}', mermaid: MAP_MINDMAP, data: MAP_MINDMAP_DATA })}\n${mapRange({ args: '{"arrange": "radial"}', mermaid: MAP_FLOW, data: MAP_DATA })}`,
+  );
+  await vi.waitFor(() => expect(figures()).toHaveLength(2), {
+    timeout: MAP_WAIT_MS,
+  });
+  const [mind, flow] = figures() as [HTMLElement, HTMLElement];
+  const warnings = [
+    ...el.querySelectorAll<HTMLElement>(".mdmark-syntax-warning"),
+  ];
+  // 検証: マインドマップの前の警告に tree と選べる値があり、tidy の配置（根がどの項目よりも左）で描く
+  const mindWarning = warningBetween(warnings, undefined, mind);
+  expect(mindWarning.textContent).toContain('"tree"');
+  expect(mindWarning.textContent).toContain("`tidy`・`radial`");
+  expect(find(mind, ".map-mindmap-branches").getAttribute("data-arrange")).toBe(
+    "tidy",
+  );
+  const rootLeft = mapNode(mind, "root").getBoundingClientRect().left;
+  for (const key of mindmapKeys(mind).filter((key) => key !== "root"))
+    expect(
+      mapNode(mind, key).getBoundingClientRect().left,
+      key,
+    ).toBeGreaterThan(rootLeft);
+  // 検証: flowchart の前の警告に、arrange はマインドマップだけに適用することと削除する修正の方法があり、ノードの位置は arrange を持たないときと同じ
+  const flowWarning = warningBetween(warnings, mind, flow);
+  expect(flowWarning.textContent).toContain(
+    "マインドマップ（`mindmap`）の図にだけ適用します",
+  );
+  expect(flowWarning.textContent).toContain(
+    "マーカーから `arrange` を削除してください",
+  );
+  expectSamePlaces(before, flowAt(flow));
+});
+
+// 印の focus で閉じた祖先を開いて項目を表示する枠の中へスクロールし、クエリ文字列の map-1 は無視する（正常系（map のマインドマップの項目を最初に表示する））
+test("test_normal_when_map_mindmap_focused", async () => {
+  // 準備・実行
+  const data = JSON.stringify({
+    ...JSON.parse(MAP_MINDMAP_LAYOUT_DATA),
+    layout: { 体制: { collapsed: true } },
+  });
+  const { figures } = await mountMap(
+    mapRange({
+      args: '{"title": "企画の論点", "focus": "人手が足りない"}',
+      mermaid: MAP_MINDMAP,
+      data,
+    }),
+    {},
+    { search: "?map-1=n9" },
+  );
+  const figure = figures()[0] as HTMLElement;
+  const viewport = find<HTMLElement>(figure, ".mdmark-diagram-viewport");
+  // 検証: 図の高さが表示する枠の高さより大きい
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+  // 検証: 補足で閉じた「体制」が開いていて、「人手が足りない」の全体が表示する枠の中にある
+  expect(mindmapToggle(figure, "体制").getAttribute("aria-expanded")).toBe(
+    "true",
+  );
+  const box = viewport.getBoundingClientRect();
+  const target = mapNode(figure, "人手が足りない").getBoundingClientRect();
+  expect(target.left).toBeGreaterThanOrEqual(box.left);
+  expect(target.right).toBeLessThanOrEqual(box.right);
+  expect(target.top).toBeGreaterThanOrEqual(box.top);
+  expect(target.bottom).toBeLessThanOrEqual(box.bottom);
+  // 検証: 全体の図が描かれ、「予算」の下の「課題」を根にしていない
+  expect(mindmapKeys(figure)).toHaveLength(14);
+  expect(mapNode(figure, "n9").classList.contains("map-mindmap-root")).toBe(
+    false,
+  );
+  // 検証: クエリ文字列に map-1 以外の値が書き込まれず、sessionStorage に中へ入った記録が無い
+  expect(location.search).toBe("?map-1=n9");
+  const stored = Object.values(sessionStorage).join("\n");
+  expect(stored).not.toMatch(/"entered":"/);
+  clearMapQuery();
 });
 
 /** 軸と格子の配置の図の map を持つ Markdown */

@@ -988,6 +988,8 @@ test("test_normal_when_include_targets_missing", async () => {
       "",
       '<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->',
       "",
+      '<!-- include: {"path": "共通/手順.md", "heading": "cleanup"} -->',
+      "",
     ].join("\n"),
     "docs/b.mark.md": [
       "# B",
@@ -996,7 +998,8 @@ test("test_normal_when_include_targets_missing", async () => {
       '<!-- include: {"path": "../src/app.ts", "lines": {"from": 8, "to": 10}} -->',
       "",
     ].join("\n"),
-    "docs/共通/手順.md": "## 実行\n\n実行の段落\n",
+    "docs/共通/手順.md":
+      "## 実行\n\n実行の段落\n\n## 片付け {#cleanup}\n\n片付けの段落\n",
     "src/app.ts": "1\n2\n3\n4\n5\n",
   };
   await writeFiles(dir, files);
@@ -1024,7 +1027,11 @@ test("test_normal_when_include_targets_missing", async () => {
   ]) {
     expect(line).toContain("修正してください");
   }
-  expect(lines.some((line) => line.startsWith("docs/a.mark.md:5"))).toBe(false);
+  for (const line of ["docs/a.mark.md:5", "docs/a.mark.md:7"])
+    expect(
+      lines.some((item) => item.startsWith(line)),
+      line,
+    ).toBe(false);
   expect(lines.at(-1)).toBe("ずれ 3 件");
   expect(await snapshotFiles(dir, Object.keys(files))).toEqual(before);
 });
@@ -1596,13 +1603,12 @@ test("test_normal_when_text_mark_args_not_json", async () => {
   expect(lines.some((line) => line.startsWith("-:7:"))).toBe(false);
 });
 
-// マインドマップの補足が指す無い項目と、同じ文字の 2 つ以上の項目を指すキーを点検のずれにする（正常系（マインドマップの map の補足にずれがある））
+// マインドマップの補足が指す無い項目・同じ文字の 2 つ以上の項目を指すキー・手順の enter と、印の arrange の誤りを点検のずれにする（正常系（マインドマップの map の補足にずれがある））
 test("test_normal_when_map_mindmap_data_drift", async () => {
-  // 準備: 範囲の開きのマーカーを 3・19 行目、補足を 12・26 行目に置く
+  // 準備: 範囲の開きのマーカーを 2・19・30 行目、補足を 12・26 行目に置く
   const a = [
     "# A",
-    "",
-    "<!-- map -->",
+    '<!-- map: {"arrange": "tree"} -->',
     "```mermaid",
     "mindmap",
     "  root((企画))",
@@ -1611,7 +1617,8 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
     "    予算",
     "      課題",
     "```",
-    '<!-- map-data: {"version": 1, "notes": {"幽霊": {"text": "無い項目"}, "課題": {"text": "どちらの課題か決まらない"}}} -->',
+    "",
+    '<!-- map-data: {"version": 1, "notes": {"幽霊": {"text": "無い項目"}, "課題": {"text": "どちらの課題か決まらない"}}, "walkthroughs": [{"title": "体制", "enter": "体制", "nodes": ["体制"]}]} -->',
     "",
     "<!-- /map -->",
     "",
@@ -1629,11 +1636,21 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
     "",
     "<!-- /map -->",
     "",
+    '<!-- map: {"arrange": "radial"} -->',
+    "```mermaid",
+    "flowchart LR",
+    "  a --> b",
+    "```",
+    "",
+    "<!-- /map -->",
+    "",
   ];
   const opens = a.flatMap((line, index) =>
-    line === "<!-- map -->" ? [index + 1] : [],
+    line.startsWith("<!-- map -->") || line.startsWith("<!-- map:")
+      ? [index + 1]
+      : [],
   );
-  expect(opens).toEqual([3, 19]);
+  expect(opens).toEqual([2, 19, 30]);
   const data = a.flatMap((line, index) =>
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
@@ -1654,12 +1671,24 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
   expect(ambiguous).toHaveLength(1);
   expect(ambiguous[0]).toContain("notes.課題");
   expect(ambiguous[0]).toContain("ID");
+  const entered = at(12, "map_invalid_value");
+  expect(entered).toHaveLength(1);
+  expect(entered[0]).toContain("walkthroughs[0].enter");
+  expect(entered[0]).toContain("手順から `enter` を削除してください");
+  const arrange = at(2, "map_invalid_value");
+  expect(arrange).toHaveLength(1);
+  expect(arrange[0]).toContain('"tree"');
+  expect(arrange[0]).toContain("`tidy`・`radial`");
+  const notMindmap = at(30, "map_invalid_value");
+  expect(notMindmap).toHaveLength(1);
+  expect(notMindmap[0]).toContain("マインドマップ（`mindmap`）の図にだけ適用");
+  expect(notMindmap[0]).toContain("マーカーから `arrange` を削除してください");
   for (let line = 19; line <= 28; line += 1)
     expect(
       lines.some((item) => item.startsWith(`docs/a.mark.md:${line}:`)),
       `${line} 行目`,
     ).toBe(false);
-  expect(lines.at(-1)).toBe("ずれ 2 件");
+  expect(lines.at(-1)).toBe("ずれ 5 件");
   expect(await snapshotFiles(dir, MAP_FILES)).toEqual(before);
 });
 
