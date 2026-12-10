@@ -324,6 +324,10 @@ const wiresBetween = (layout: MapLayout, nodes: string[]): string[] => {
 const parentOf = (chart: Flowchart, id: string): string | undefined =>
   chart.groups.find((group) => group.id === id)?.parent ?? undefined;
 
+/** 図の枠の `id` の頭。全画面のモーダルの図は、元の図と描き直しても `id` が重ならない頭にする */
+const frameIdOf = (index: number, modal: boolean): string =>
+  modal ? `map-${index}-modal` : `map-${index}`;
+
 /** 絶対配置でなく、`display` が `none` でない子要素 */
 const inFlowChildren = (element: HTMLElement): Element[] =>
   [...element.children].filter((child) => {
@@ -904,7 +908,7 @@ export const attachMapFlow = (
   let layout: MapLayout = place();
   /** 帯で今出している手順の番号 */
   let currentStep: number | undefined;
-  const frameId = `map-${index}`;
+  const frameId = frameIdOf(index, modal !== undefined);
   const tools = () => [
     {
       name: "back",

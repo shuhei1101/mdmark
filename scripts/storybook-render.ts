@@ -105,6 +105,7 @@ import {
 } from "../src/map/axis-grid.ts";
 import { layoutAxisGrid } from "../src/map/axis-grid-layout.ts";
 import { c4ToFlowchart, MAP_C4_KINDS, parseC4 } from "../src/map/c4.ts";
+import { collectPlainMapProblems } from "../src/map/check.ts";
 import {
   classPartInputs,
   classToFlowchart,
@@ -1049,6 +1050,42 @@ const MAP_FLOW_WIRE_ENDS = `flowchart LR
   N[/台形\\] --> O(((終了)))
   P@{ shape: doc, label: "文書" } --> L`;
 
+/** アーキテクチャ図の ExternalIcon: 対応表にある外部のアイコン集の名前と、対応の無い名前の service */
+const MAP_ARCH_EXTERNAL = `architecture-beta
+  group app(cloud)[アプリ]
+  service fn(logos:aws-lambda)[関数] in app
+  service x(logos:no-such-icon)[外部] in app
+  fn:R --> L:x`;
+
+/** 構成図の IconsAndShapes のノードの画像（`data:` の SVG） */
+const STORY_NODE_IMAGE = `data:image/svg+xml;base64,${Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="28" viewBox="0 0 56 28"><rect width="56" height="28" rx="6" fill="#0f766e"/><text x="28" y="19" font-size="13" text-anchor="middle" fill="#ffffff">LOGO</text></svg>',
+).toString("base64")}`;
+
+/** 構成図の IconsAndShapes の読み込めない画像のパス */
+const STORY_BROKEN_NODE_IMAGE = "missing-node-image.png";
+
+/** 構成図の IconsAndShapes: アイコン・画像・円柱・対応の無いアイコンの名前・読み込めない画像のノード（モック `docs/mock/components/map-node-shapes/` の「アイコン・画像・円柱のノード（#911）」） */
+const MAP_FLOW_ICONS_SHAPES = `flowchart LR
+  A@{ icon: "fa:database", label: "顧客" }
+  B@{ img: "${STORY_NODE_IMAGE}", label: "ロゴ" }
+  C[(保存先)]
+  D@{ shape: cyl, label: "控え" }
+  E@{ icon: "mdi:queue-unknown", label: "待ち行列" }
+  F@{ img: "${STORY_BROKEN_NODE_IMAGE}", label: "読めない画像" }
+  A --> B
+  B --> C
+  C --> D
+  A --> E
+  E --> F`;
+
+/** 構成図の DecisionNode: 分岐のノードと、30 文字を超える名前の分岐のノードを通常のノードと並べた（モック `docs/mock/components/map-node-shapes/` の「分岐のノードの見せ方（#910）」の案 A2） */
+const MAP_FLOW_DECISION = `flowchart LR
+  a[問い合わせを受け取る] --> b{保存先を持つか}
+  b -->|持つ| c[保存する]
+  b -->|持たない| d{問い合わせの内容が既存の手順書と保存先のどちらにも当てはまらないか}
+  d --> e[担当へ回す]`;
+
 /** 構成図の SharedSide: 1 つのノードの下の辺から 4 本、上の辺に 2 本の線が出入りする（モック `docs/mock/components/map-wire-ports/` の `FAN`） */
 const MAP_FLOW_SHARED_SIDE = `flowchart TB
   hub[mount] --> a[表]
@@ -1361,6 +1398,8 @@ const mapFlowStorySource = (
     "shared-side": MAP_FLOW_SHARED_SIDE,
     styled: MAP_FLOW_STYLED,
     "wire-ends": MAP_FLOW_WIRE_ENDS,
+    "icons-shapes": MAP_FLOW_ICONS_SHAPES,
+    decision: MAP_FLOW_DECISION,
     "packet-variety": MAP_FLOW_PACKET_VARIETY,
     "packet-source": MAP_FLOW_PACKET_SOURCE,
     "long-label": MAP_FLOW_LONG_LABEL,
@@ -1747,7 +1786,13 @@ const mapFlowStory = (args: PartArgs): string => {
       kinds: MAP_CONFIG.kinds,
       lines: MAP_CONFIG.lines,
       // 範囲の外の純粋な Mermaid は補足を持たない
-      notes: ["plain", "styled", "wire-ends"].includes(String(args.source))
+      notes: [
+        "plain",
+        "styled",
+        "wire-ends",
+        "icons-shapes",
+        "decision",
+      ].includes(String(args.source))
         ? {}
         : {
             ...noteTexts(data.notes),
@@ -1789,7 +1834,51 @@ const mapFlowStory = (args: PartArgs): string => {
       ...mapStoryPanel(args, entered !== undefined),
     },
   );
-  return html;
+  return finishFlowStory(args, html);
+};
+
+/** アイコンと分岐の見本は、開いたときの見え方にする（アイコンの形状・記載の警告。読み込めない画像は、図の操作が削除した後の名前だけ） */
+const finishFlowStory = (args: PartArgs, html: string): string => {
+  if (args.source === "decision") return fillStoryMapIcons(html);
+  if (args.source !== "icons-shapes") return html;
+  const broken = new RegExp(
+    `<img class="mdmark-diagram-node-img" src="${STORY_BROKEN_NODE_IMAGE}"[^>]*>`,
+  );
+  return `${mapIconWarning(chartSource(args))}${fillStoryMapIcons(html).replace(broken, "")}`;
+};
+
+/** 構成図のストーリーの見本の Mermaid（計画した変更は持たない見本だけ） */
+const chartSource = (args: PartArgs): string =>
+  mapFlowStorySource(args.source, undefined);
+
+/** 図の枠の中が空のアイコンの場所に形状を入れる（`attachMap` が開いたときに入れる形状。ストーリーは配布物にまとめたアイコンと lucide のパッケージから入れる） */
+const fillStoryMapIcons = (html: string): string =>
+  html.replace(
+    /<span class="mdmark-map-icon" data-icon="([^"]+)" aria-hidden="true"><\/span>/g,
+    (whole, name: string) => {
+      const svg = storyIconSvg(name);
+      return svg === undefined
+        ? whole
+        : `<span class="mdmark-map-icon" data-icon="${name}" aria-hidden="true">${svg}</span>`;
+    },
+  );
+
+/** Lucide のアイコンに対応付けられないアイコンの名前の、map の範囲の前の記載の警告（`attachMap` が出す警告と同じ） */
+const mapIconWarning = (mermaid: string): string => {
+  const items = collectPlainMapProblems({
+    kind: "flowchart",
+    mermaid,
+    line: undefined,
+  })
+    .filter((item) => item.kind === "map_unknown_icon")
+    .map((item) => ({ label: "", message: item.message }));
+  return items.length === 0
+    ? ""
+    : renderSyntaxWarning({
+        mark: "map",
+        message: "の範囲の書き方に誤りがあります。読めた分で描いています。",
+        items,
+      });
 };
 
 /** ストーリーの引数 `packet_fills`・`packet_palettes` が `all` なら塗り方・色合いごとの図を並べ、それ以外は 1 つの図 */
@@ -2137,7 +2226,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     return mapFrame("型の構成", part, layout);
   },
   "map-architecture": (args) => {
-    const diagram = parseArchitecture(MAP_ARCH);
+    const external = args.source === "external-icon";
+    const diagram = parseArchitecture(external ? MAP_ARCH_EXTERNAL : MAP_ARCH);
     const { data } = parseMapData(MAP_ARCH_DATA);
     const collapsed = jsonList(args.collapsed);
     const entered = typeof args.entered === "string" ? args.entered : undefined;
@@ -2199,7 +2289,16 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         diagram.edges.map((edge) => [edge.id, edge.head]),
       ),
     });
-    return mapFrame("配置の構成", part, layout);
+    if (!external) return mapFrame("配置の構成", part, layout);
+    // 対応表に無い外部のアイコン集の名前は、既定のアイコンで描き、範囲の前に記載の警告を出す（`attachMap` と同じ）
+    const items = diagram.problems
+      .filter((item) => item.kind === "map_unknown_icon")
+      .map((item) => ({ label: "", message: item.message }));
+    return `${renderSyntaxWarning({
+      mark: "map",
+      message: "の範囲の書き方に誤りがあります。読めた分で描いています。",
+      items,
+    })}${fillStoryMapIcons(mapFrame("配置の構成", part, layout))}`;
   },
   "map-c4": (args) => {
     const sample = C4_SAMPLES[String(args.kind ?? "")] ?? C4_SAMPLES.context;
@@ -2779,18 +2878,21 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     renderBackToTop({ hidden: args.hidden as boolean | undefined }),
   "side-toc": (args) =>
     // 本文の列を左に配置し、右側の目次を描く先の要素の右端に配置する（`mount` が描く並びと同じ）
-    `<div class="mdmark-content">${SAMPLE_BODY}</div>${renderSideToc({
-      headings: args.headings as SideTocHeading[],
-      mode: args.mode as SideTocMode | undefined,
-      sections: args.sections as boolean | undefined,
-      markdownButtons: args.markdownButtons as boolean | undefined,
-      markdownCopy: args.markdownCopy as MarkdownCopyState | undefined,
-      markdownCopyReason: args.markdownCopyReason as string | undefined,
-      markdownText: args.markdownText as string | undefined,
-      open: args.open as boolean | undefined,
-      pinned: args.pinned as boolean | undefined,
-      current: args.current as string | undefined,
-    })}`,
+    // hover の出し方でピン止めしたときは、attachSideToc が入れる本文の列の空け方（描く先の要素の右端から目次の枠の左端までと間隔）を入れる
+    `<div class="mdmark-content"${args.pinned === true && (args.mode ?? "hover") === "hover" ? ' style="--mdmark-side-toc-pinned-space: calc(15rem + var(--mdmark-space))"' : ""}>${SAMPLE_BODY}</div>${renderSideToc(
+      {
+        headings: args.headings as SideTocHeading[],
+        mode: args.mode as SideTocMode | undefined,
+        sections: args.sections as boolean | undefined,
+        markdownButtons: args.markdownButtons as boolean | undefined,
+        markdownCopy: args.markdownCopy as MarkdownCopyState | undefined,
+        markdownCopyReason: args.markdownCopyReason as string | undefined,
+        markdownText: args.markdownText as string | undefined,
+        open: args.open as boolean | undefined,
+        pinned: args.pinned as boolean | undefined,
+        current: args.current as string | undefined,
+      },
+    )}`,
   section: (args) =>
     renderSection({
       level: args.level as 1 | 2 | 3 | 4,

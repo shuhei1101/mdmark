@@ -59,8 +59,9 @@ export const readMapState = (options: {
   states: Map<string, Partial<MapState>>;
   location: Pick<Location, "search">;
 }): MapState => {
-  const stored = objectOr(
-    options.states.get(String(options.index)),
+  // 記録の値を複製して読み、図の状態と記録が同じオブジェクトを共有しないようにする
+  const stored = structuredClone(
+    objectOr(options.states.get(String(options.index))),
   ) as Partial<MapState>;
   const known = (id: unknown): id is string =>
     typeof id === "string" && options.ids.has(id);
@@ -122,7 +123,8 @@ export const writeMapState = (options: {
         ),
       }
     : { ...options.state };
-  options.states.set(key, value);
+  // 複製して書き、図の状態を後から変えても記録が変わらないようにする
+  options.states.set(key, structuredClone(value));
   if (!options.urlState || modal) return;
   const params = new URLSearchParams(options.location.search);
   const query = `${MAP_QUERY_PREFIX}${options.index}`;
