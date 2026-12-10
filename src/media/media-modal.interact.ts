@@ -19,8 +19,8 @@ const labelOf = (opener: HTMLButtonElement): string =>
   opener.querySelector(".mdmark-media-open-label")?.textContent ??
   "";
 
-/** 再生のボタンの `data-media-*` から再生のダイアログの HTML を作る */
-const modalHtmlOf = (opener: HTMLButtonElement): string => {
+/** 再生のボタンの `data-media-*` から再生のダイアログの HTML を作る。`autoplay` が `false` なら `autoplay` を付けない */
+const modalHtmlOf = (opener: HTMLButtonElement, autoplay: boolean): string => {
   const { dataset } = opener;
   modalCount += 1;
   return renderMediaModal({
@@ -36,16 +36,42 @@ const modalHtmlOf = (opener: HTMLButtonElement): string => {
       : { poster: dataset.mediaPoster }),
     muted: dataset.mediaMuted !== undefined,
     loop: dataset.mediaLoop !== undefined,
+    autoplay,
   });
 };
 
-/** 再生のボタンを押すと再生のダイアログを開いて再生し、閉じたら再生を止めて削除する。受け取りを解除する関数を返却する */
-export const attachMediaModal = (root: HTMLElement): (() => void) => {
+/** 再生の開始の指定を呼び、再生を始めるかを返却する。指定が無ければ始める。`false` を返したときと例外を投げたときは始めない */
+const shouldAutoplay = (
+  mediaAutoplay: (() => boolean) | undefined,
+): boolean => {
+  if (mediaAutoplay === undefined) {
+    return true;
+  }
+  try {
+    return mediaAutoplay() !== false;
+  } catch (error) {
+    console.error(
+      "[mdmark] 再生の開始の指定が例外を投げました",
+      "mediaAutoplay",
+      error,
+    );
+    return false;
+  }
+};
+
+/** 再生のボタンを押すと再生のダイアログを開いて再生し（`mediaAutoplay` が `false` を返すか例外を投げたときは再生を始めずに開き）、閉じたら再生を止めて削除する。受け取りを解除する関数を返却する */
+export const attachMediaModal = (
+  root: HTMLElement,
+  mediaAutoplay?: () => boolean,
+): (() => void) => {
   const controller = new AbortController();
   let closeOpen: (() => void) | undefined;
 
   const open = (opener: HTMLButtonElement): void => {
-    const dialog = elementFrom<HTMLDialogElement>(modalHtmlOf(opener));
+    const autoplay = shouldAutoplay(mediaAutoplay);
+    const dialog = elementFrom<HTMLDialogElement>(
+      modalHtmlOf(opener, autoplay),
+    );
     const dialogController = new AbortController();
     const { signal } = dialogController;
     const scroll = { x: window.scrollX, y: window.scrollY };
@@ -100,7 +126,9 @@ export const attachMediaModal = (root: HTMLElement): (() => void) => {
       finish();
     };
     // 再生を拒まれたときは、再生バーから再生できるままにする
-    media?.play().catch(() => {});
+    if (autoplay) {
+      media?.play().catch(() => {});
+    }
   };
 
   root.addEventListener(

@@ -22,6 +22,8 @@ export const renderMediaModal = (options: {
   muted?: boolean;
   /** 繰り返し再生する */
   loop?: boolean;
+  /** 開いたら再生を始める（既定 `true`） */
+  autoplay?: boolean;
 }): string => {
   const {
     id,
@@ -32,11 +34,12 @@ export const renderMediaModal = (options: {
     poster,
     muted = false,
     loop = false,
+    autoplay = true,
   } = options;
   const video = kind === "video";
   const flags = [
     " controls",
-    " autoplay",
+    autoplay ? " autoplay" : "",
     muted ? " muted" : "",
     loop ? " loop" : "",
     video ? " playsinline" : "",

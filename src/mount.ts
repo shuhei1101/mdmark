@@ -96,6 +96,8 @@ export type MountOptions = {
   baseMarkdown?: string | null;
   /** `+columns` の表で列の表示を切り替えるたびに呼ぶ */
   onColumnsChange?: (event: MdmarkColumnsChange) => void;
+  /** 再生のボタンで再生のダイアログを開くたびに呼び、再生を始めるかを返却する関数。`false` を返すか例外を投げると、再生を始めずに開く。省くと開いたら再生を始める */
+  mediaAutoplay?: () => boolean;
   /** 取り込む文書の表。キーは描く文書のフォルダからのパス。省くと include のマーカーを取り込み先が無い警告にする */
   includes?: Record<string, string>;
   /** まとめていない名前のアイコンの形状の表。表に無い名前は jsDelivr から読み込む */
@@ -402,9 +404,10 @@ const createStoredStates = (
   return states;
 };
 
-/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange` が合わないときは、何も描かずに `TypeError` を投げる */
+/** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
 export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
-  const { diffSource, commentStore, docId, onColumnsChange } = opts;
+  const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
+    opts;
   checkRendered(opts);
   if (diffSource !== undefined && docId === undefined) {
     throw new TypeError("diffSource を指定するときは docId も指定してください");
@@ -420,6 +423,9 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
   checkBaseMarkdown(opts.baseMarkdown);
   if (onColumnsChange !== undefined && typeof onColumnsChange !== "function") {
     throw new TypeError("onColumnsChange は関数で指定してください");
+  }
+  if (mediaAutoplay !== undefined && typeof mediaAutoplay !== "function") {
+    throw new TypeError("mediaAutoplay は関数で指定してください");
   }
   // 比較元の Markdown（無ければ色分けしない）
   let base = opts.baseMarkdown ?? undefined;
@@ -725,6 +731,7 @@ export function mount(el: HTMLElement, opts: MountOptions): MountHandle {
       codeWrap: config.code.wrap,
       longColumnMin: config.table.longColumnMin,
       onColumnsChange,
+      mediaAutoplay,
       sectionStates,
       partStates,
       ...mountStates.stored,
