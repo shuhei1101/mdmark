@@ -16,7 +16,7 @@ data_models:
         description: 最上位の向き（`TD` は `TB`、`RL` は `LR`、`BT` は `TB`）
       - name: nodes
         type: FlowNode[]
-        description: ノード（`id`・`label`・`shape`・`classes`・`parent`）。`shape` は Mermaid の形状（`rect`・`round`・`stadium`・`circle`・`cylinder`・`rhombus`・`hexagon`・`subroutine`）
+        description: ノード（`id`・`label`・`shape`・`classes`・`parent`・`icon?`・`img?`）。`shape` は Mermaid の形状（`rect`・`round`・`stadium`・`circle`・`cylinder`・`rhombus`・`hexagon`・`subroutine`）。`icon`・`img` は `{ID}@{ … }` の `icon`・`img` に記載した値（記載したまま）
       - name: groups
         type: FlowGroup[]
         description: '`subgraph`（`id`・`title`・`parent`・`direction`）'
@@ -59,7 +59,7 @@ functions:
       1. 行ごとに `%%` から行末までを除き、`splitStatements`（`nesting`: `true`）で文に分ける。1 行目の最初の文から `flowchart`・`graph` と向き（無ければ `TB`）を読み取り、1 行目の残りの文と 2 行目からの文を、記載の順に次の手順で読み取る。`readMermaidStyles` の `lines` にもこの文を指定する
       2. 文ごとに、`subgraph`・`end`・`direction`・`classDef`・`class`・`style`・`linkStyle`・`click`・`%%` の行と、ノードと線の文に分けて読み取る（`click` は `click {ID} "{リンク先}"`（後ろの `"{ツールチップ}"`・`_blank` などは捨てる）を `links` に入れ、`href` を省いた形とコールバックの関数を指す形は読み取って捨てる）
       3. ノードと線の文は、ノード・矢印・ノードの並び（`&` と連なりを含む）を左から読み取り、ノードは最初に出たときのラベルと形状、`:::クラス` は `classes` に追加する。mermaid と同じく次も読み取る
-               - 形状: `(((`　`)))`（`double-circle`）・`[/ /]`（`lean-right`）・`[\ \]`（`lean-left`）・`[/ \]`（`trapezoid`）・`[\ /]`（`trapezoid-alt`）と、`{ID}@{ shape: …, label: … }`（形状の名前と別名は `FLOW_SHAPE_NAMES` で引く。`icon:`・`img:` を持つものは `label` の矩形にし、アイコンと画像を描かない。`form`・`pos`・`h`・`constraint` は読み捨てる）
+               - 形状: `(((`　`)))`（`double-circle`）・`[/ /]`（`lean-right`）・`[\ \]`（`lean-left`）・`[/ \]`（`trapezoid`）・`[\ /]`（`trapezoid-alt`）と、`{ID}@{ shape: …, label: … }`（形状の名前と別名は `FLOW_SHAPE_NAMES` で引く。`icon:`・`img:` を持つものは、値をノードの `icon`・`img` に入れ、`shape` を持たなければ `rect` にする。`form`・`pos`・`h`・`constraint` は読み捨てる）
                - ラベル: 引用符で囲んだラベル（閉じの記号を含んでよい）と、`"`　`"` の Markdown の文字（改行を持ち、次の行へ続いてよい。太字と斜体を描き、改行を名前の改行にする）
                - 線: 端に丸・×を付ける線（`--o`・`--x`・`o--o`・`x--x` とその破線・太線。`ends` に入れる）・見えない線（`~~~`。`invisible`）・長さを指定した線（`---->`・`-...->`・`====>` など。記号の数から `length` を数え、線の種類は長さ 1 の線と同じにする。ラベルを持つ `-- 文 ---->` を含む）・線の ID への属性の行（`{ID}@{ animate: … }`・`animation`・`curve`・`step` は読み捨てる）
                - `{ID}@{ view: collapsed }`（`subgraph` の ID ならそのグループを閉じて始める。補足の `layout` の `collapsed` と同じ扱い）
@@ -121,7 +121,13 @@ functions:
         summary: mermaid の形状の記法を読み取る
         condition: '`L[/入力/]`・`M[\出力\]`・`N[/台形\]`・`O(((終了)))`・`P@{ shape: doc, label: "文書" }`・`Q@{ shape: cyl, label: "DB" }`・`R@{ icon: "fa:user", form: "square", label: "User", pos: "t", h: 60 }`・`S["`太字 **cat**`"]`'
         mock: なし
-        expected: '`problems` が空。`shape` が順に `lean-right`・`lean-left`・`trapezoid`・`double-circle`・`doc`・`cylinder`・`rect`・`rect`、`P` のラベルが `文書`、`R` のラベルが `User`'
+        expected: '`problems` が空。`shape` が順に `lean-right`・`lean-left`・`trapezoid`・`double-circle`・`doc`・`cylinder`・`rect`・`rect`、`P` のラベルが `文書`、`R` のラベルが `User` で `icon` が `fa:user`'
+      - name: test_parse_flowchart_when_icon_img_shapes
+        case: 正常
+        summary: アイコン・画像・円柱・分岐の記法を読み取る
+        condition: '`A@{ icon: "fa:database", label: "顧客" }`・`B@{ img: "logo.png", label: "ロゴ" }`・`C[(保存先)]`・`G@{ shape: database, label: "台帳" }`・`H@{ shape: db, label: "控え" }`・`E{在庫があるか}`・`I@{ shape: diamond, label: "承認するか" }`・`J@{ shape: decision, label: "再送するか" }`・`K@{ shape: question, label: "続けるか" }`'
+        mock: なし
+        expected: '`problems` が空。`A` の `icon` が `fa:database`・`shape` が `rect`、`B` の `img` が `logo.png`、`C`・`G`・`H` の `shape` が `cylinder`、`E`・`I`・`J`・`K` の `shape` が `rhombus`'
       - name: test_parse_flowchart_when_mermaid_edges
         case: 正常
         summary: 線の端・見えない線・線の長さ・線の属性の行を読み取る

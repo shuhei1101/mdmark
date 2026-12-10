@@ -8,7 +8,7 @@ data_models:
     title: 表示の状態
     container: src/viewer/view-state.ts
     usecase: まとめたHTMLで文書を行き来する
-    summary: 履歴の項目を離れたときの表示の状態。sessionStorage に JSON で保存する
+    summary: 履歴の項目を離れたときのスクロール位置。sessionStorage に JSON で保存する。開閉・タブなど部品の状態は持たず、`mount` の `opts.documentKey` の文書の状態で戻す
     properties:
       - name: path
         type: string
@@ -19,12 +19,6 @@ data_models:
       - name: y
         type: number
         description: '`scrollY`'
-      - name: folds
-        type: boolean[]
-        description: '`RESTORABLE_FOLDS` に該当する要素の、文書の中の出現順の開閉（`details` は `open`、ボタンは `aria-expanded` が `"true"`）'
-      - name: tabs
-        type: number[]
-        description: '`data-group` を持たない `.mdmark-tabs` の、文書の中の出現順の選んだタブの番号（0 から）'
     refs:
       - IF-472-38#constraints[戻る・進む・再読み込みの表示の状態]
     status: planned
@@ -41,13 +35,6 @@ constants:
     container: src/viewer/view-state.ts
     summary: '`history.state` の中で、履歴の項目の ID を持つフィールドの名前'
     value: '"mdmarkEntry"'
-  - name: RESTORABLE_FOLDS
-    title: 戻す開閉のセレクタ
-    container: src/viewer/view-state.ts
-    summary: 戻す本文の開閉の要素のセレクタ。`details`・セクション・行の詳細と最終列の畳み・コードの行の畳み・ER 図の畳み・ファイルツリーと表のツリーのフォルダ・表のツリーの見本。表のメニュー・ドロワー・絞り込み、右側の目次、差分のパネル、コメントの吹き出しの開閉は含めない
-    value: '"details, .mdmark-section-toggle, .mdmark-row-toggle, .mdmark-code-fold, .mdmark-diagram-er-fold, .mdmark-tree-toggle, .mdmark-tree-example-toggle"'
-    refs:
-      - IF-472-38#constraints[戻る・進む・再読み込みの表示の状態]
   - name: SCROLL_SAVE_INTERVAL_MS
     title: スクロール中の保存の間隔
     container: src/viewer/view-state.ts
@@ -82,7 +69,7 @@ functions:
     title: 表示の状態を取り出す
     container: src/viewer/view-state.ts
     usecase: まとめたHTMLで文書を行き来する
-    summary: 描いた文書の要素から、位置・`RESTORABLE_FOLDS` の開閉・`group` の無いタブの選択を取り出す
+    summary: 描いている文書のパスと、ページの縦横のスクロール位置を取り出す
     kind: 関数
     scope: public
     args:
@@ -96,47 +83,41 @@ functions:
     unit_tests:
       - name: test_capture_view_state
         case: 正常
-        summary: 開閉とタブの選択を出現順に取り出す
-        condition: 閉じた `details`・開いたセクション・`group` の無いタブ群（2 つ目を選択）・`group` が `os` のタブ群を描いた要素
+        summary: パスとスクロール位置を取り出す
+        condition: 段落 200 個の文書を描いた要素で 1200px スクロールする
         mock: Chromium の `document`（`.browser.test.ts` で実行する）に `mount` で描く
-        expected: '`folds` が `[false, true]`、`tabs` が `[1]`（`group` が `os` のタブ群を含まない）、`path` が指定したパス'
+        expected: '`{ path: 指定したパス, x: 0, y: 1200 }` で、`folds`・`tabs` を持たない'
     status: planned
   - name: applyViewState
     title: 表示の状態を戻す
     container: src/viewer/view-state.ts
     usecase: まとめたHTMLで文書を行き来する
-    summary: 開閉を戻し、タブを再選択してから、位置へスクロールする。描いた後に高さが変わって位置がずれたら、読み取る人がスクロールの操作をするまで位置へ再調整する
-    description: '開閉は今の状態と違う要素だけ、`details` は `open` を変え、ボタンは `click()` で切り替える。タブは選ぶ番号のタブのボタンを `click()` する。数が合わない要素とタブ群は飛ばす。`keepFocus` が `true` のときは、`click()` で移ったフォーカスを、戻す前の `document.activeElement` へ `preventScroll` で戻す。再調整は描く先の要素の `ResizeObserver` で行い、`wheel`・`touchstart`・`keydown`・`pointerdown` のどれかが起きたら止める'
+    summary: 位置へスクロールする。描いた後に高さが変わって位置がずれたら、読み取る人がスクロールの操作をするまで位置へ再調整する
+    description: '開閉とタブは `mount` が文書の状態で描いた後のため、ここでは戻さない。再調整は描く先の要素の `ResizeObserver` で行い、`wheel`・`touchstart`・`keydown`・`pointerdown` のどれかが起きたら止める'
     kind: 関数
     scope: public
-    side_effects: 描いた文書の開閉・タブ・ページのスクロール位置を変える
+    side_effects: ページのスクロール位置を変える
     args:
       - name: target
-        type: '{ view: HTMLElement; state: ViewState; keepFocus: boolean }'
+        type: '{ view: HTMLElement; state: ViewState }'
         required: true
-        description: 描く先の要素・戻す表示の状態・開閉を戻した後にフォーカスを元の要素へ戻すか（`startBundle` は、部品のボタンへ移ったフォーカスを残さないよう常に `true` で呼ぶ）
+        description: 描く先の要素と、戻す表示の状態
     returns:
       type: () => void
       description: 再調整を止める関数（文書を差し替える前に呼ぶ）
     unit_tests:
       - name: test_apply_view_state
         case: 正常
-        summary: 開閉とタブを戻してから位置へスクロールする
-        condition: 'test_capture_view_state と同じ文書を新規に描き、そこで取り出した状態と `y: 1200` を戻す'
+        summary: 位置へスクロールし、描いた後に高さが変わっても位置へ合わせる
+        condition: 'test_capture_view_state と同じ文書を新規に描き、`y: 1200` の状態を戻した後に、先頭の段落の高さを 300px 増やす'
         mock: Chromium の `document`（`.browser.test.ts` で実行する）に `mount` で描く
-        expected: '`details` が `open` を持たず、セクションの `aria-expanded` が `true`、2 つ目のタブの `aria-selected` が `true`、`scrollY` が 1200（±1px）'
-      - name: test_apply_view_state_when_counts_differ
+        expected: '戻した直後と高さを変えた後のどちらも `scrollY` が 1200（±1px）'
+      - name: test_apply_view_state_when_user_scrolls
         case: 正常
-        summary: 数が合わない開閉は飛ばし、例外を出さない
-        condition: '`folds` が要素より 1 つ多い状態'
+        summary: 読み取る人がスクロールしたら再調整を止める
+        condition: '`y: 1200` の状態を戻し、`wheel` を発生させてから先頭の段落の高さを 300px 増やす'
         mock: Chromium の `document`（`.browser.test.ts` で実行する）に `mount` で描く
-        expected: 例外が出ず、要素のある分だけ開閉が戻る
-      - name: test_apply_view_state_when_keep_focus
-        case: 正常
-        summary: keepFocus のときは、ボタンを押して移ったフォーカスを元へ戻す
-        condition: 'コードの行の畳みを持つ文書を描き、`body` にフォーカスがある状態で、畳みを開いた状態を `keepFocus: true` で戻す'
-        mock: Chromium の `document`（`.browser.test.ts` で実行する）に `mount` で描く
-        expected: 畳みのボタンの `aria-expanded` が `true` で、`document.activeElement` が `body`
+        expected: '`wheel` の後は位置を合わせ直さない'
     status: planned
   - name: readViewState
     title: 保存した表示の状態を読み込む
@@ -199,6 +180,9 @@ functions:
         expected: 例外が出ず、`console.warn` が 1 回呼ばれる
     status: planned
 lead: 'まとめた HTML の履歴の項目ごとの表示の状態の保存と復元を受け持ち、文書を行き来したときの表示の戻し方を変えるときに参照する。'
+notes:
+  状態を保つ部品の追加先: |-
+    履歴の項目ごとに持つのはスクロール位置だけにする。部品の状態を加えるときは、ここに加えず、モジュール構成『document-state.logic.ts』の追加先に従って文書の状態に加える（まとめた HTML は文書のパスを `opts.documentKey` にして描くため、文書の状態で戻る）
 tags:
   - name: topic:ナビゲーション
     main: true

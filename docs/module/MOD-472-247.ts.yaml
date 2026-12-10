@@ -15,7 +15,7 @@ functions:
     container: src/viewer/bundle.ts
     usecase: まとめたHTMLで文書を行き来する
     summary: 横の一覧とパネルに `renderDocList` を配置し、URL の `#` が指す文書を `mount` で描いて、`hashchange` と `popstate` で文書を行き来する
-    description: '`mount` の `opts.aliases` にはどの文書も `payload.aliases` を指定する。
+    description: '`mount` の `opts.aliases` にはどの文書も `payload.aliases` を指定し、`opts.documentKey` には描く文書のパスを指定する（開閉・タブ・map の図など部品の状態を文書ごとに戻すため）。
 
       文書の一覧と文書間のリンクで別の文書へ移ったときは、移った先の項目の URL のクエリ文字列から `map-` で始まるキーを `history.replaceState` で削除してから描く（戻る・進む・再読み込みでは削除しない）。
 
@@ -39,7 +39,7 @@ functions:
 
       `hashchange` のときと起動したとき（再読み込み）は、移り先の項目の ID を `ensureEntryId` で取り（リンクで新規に積んだ項目には新規の ID が振られる）、その ID の `readViewState` の値が描いた文書と同じパスを持つかで分ける。
 
-      持つときは、描いた後に `applyViewState`（`keepFocus: true`）で開閉とタブと位置を戻し、その後に `hashchange` のときだけフォーカスを h1 へ `preventScroll` で移す（起動したときは移さない）。
+      持つときは、描いた後に `applyViewState` で位置を戻し（開閉とタブは `mount` が `opts.documentKey` の文書の状態で描いている）、その後に `hashchange` のときだけフォーカスを h1 へ `preventScroll` で移す（起動したときは移さない）。
 
       持たないときは見出しか文書の頭へ移る。
 
@@ -104,7 +104,7 @@ functions:
         expected: '`b.md` へ移った直後の `scrollY` が 0、戻った後に `a.md` が描かれ `scrollY` が 3000（±1px）、`history.scrollRestoration` が `manual`'
       - name: test_start_bundle_when_back_focuses_title
         case: 正常
-        summary: 戻るで開閉とタブを戻した後、フォーカスを h1 へ移す
+        summary: 戻るで文書の状態のタブで描いた後、フォーカスを h1 へ移す
         condition: '`a.md` の `group` の無いタブで 2 つ目を選び、その中の `b.md` へのリンクを押してから `history.back()` する'
         mock: Chromium の `document`（`.browser.test.ts` で実行する）に画面の骨組みを配置する
         expected: 2 つ目のタブの `aria-selected` が `true` で、`document.activeElement` が `a.md` の h1
@@ -130,6 +130,7 @@ functions:
       - 'MOD-472-246#functions[resolveRoute]'
       - 'MOD-472-246#functions[rewriteLinks]'
       - 'MOD-472-245#functions[ensureEntryId]'
+      - 'MOD-472-203#functions[mount]'
       - 'MOD-472-245#functions[captureViewState]'
       - 'MOD-472-245#functions[applyViewState]'
       - 'MOD-472-245#functions[readViewState]'

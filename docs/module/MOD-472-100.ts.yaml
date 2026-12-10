@@ -68,10 +68,11 @@ functions:
     kind: 関数
     container: vscode/src/export/html.ts
     usecase: HTMLに書き出す
-    summary: '書き出す HTML を、配布物と、描いた結果・純粋な Markdown・設定を読み込んで `mount({ rendered, pureMarkdown, config })` を呼ぶ 1 枚に組む'
+    summary: '書き出す HTML を、配布物と、描いた結果・純粋な Markdown・設定を読み込んで `mount({ rendered, pureMarkdown, config, documentKey })` を呼ぶ 1 枚に組む'
     description: |-
       `<base>`・そのバージョンの `index.css` の `<link>`・`theme` の CSS の `<style>`・本文と設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで拡張を `registerExtension` で登録してから `mount(document.querySelector("main"), { markdown, config })` を呼ぶ `<script type="module">` を持つ HTML を組む。
       `aliases` があるときは JSON に埋め、`mount` の `opts.aliases` に指定する。
+      `documentKey` は JSON に埋め、`mount` の `opts.documentKey` に指定する（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。
       `print` が `true` のときだけ、`mount` の後に「外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら `window.print()` を 1 回呼ぶ。`PRINT_WAIT_MS` を超えたらそのまま呼ぶ」処理を追加する。
       マーカーの場所は `MutationObserver` で待つ。
       `title` は Markdown のファイル名をエスケープして入れる。
@@ -79,7 +80,7 @@ functions:
     scope: public
     args:
       - name: options
-        type: '{ rendered: MdmarkRendered; pureMarkdown: string; config: PreviewConfig; title: string; distJs: string; distCss: string; baseHref: string; print: boolean; themeCss?: string; extensions: string[]; importMap?: Record<string, string>; aliases?: MdmarkAlias[] }'
+        type: '{ rendered: MdmarkRendered; pureMarkdown: string; config: PreviewConfig; title: string; distJs: string; distCss: string; baseHref: string; print: boolean; themeCss?: string; extensions: string[]; importMap?: Record<string, string>; aliases?: MdmarkAlias[]; documentKey: string }'
         required: true
         description: 描いた結果（`rendered`。本文の HTML・機能のオン・オフ・ページの設定）・純粋な Markdown（`pureMarkdown`）・設定（元の Markdown は受け取らない）（相対パスの `libraries`・`html-scripts.url` は `embedLocalLibraries` が `data:` の URL にした値）・タイトル・配布物の URL・Markdown のフォルダの `file:` の URL に `/` を付けたもの・印刷を待つか・重ねた設定の `theme` の CSS の中身・拡張をまとめた ES モジュールのコード（設定の順）・設定の `aliases` から作ったエイリアス（無いときは指定しない）
     returns:

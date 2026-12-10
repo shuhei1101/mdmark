@@ -146,7 +146,7 @@ functions:
     summary: '部品設計『mapの構成図』の自動配置の結果から、ノードと線を描く'
     description: |-
       部品設計『mapの構成図』が自動配置の結果から作ったノードと線を描く。
-      ノードは座標に配置し、`style`（設定の `map.kinds` の値）の種類の行（アイコンと名前）・形・色で描き、`hint` を持つノードの右上にマーカーとツールチップの中身（`hints` がオフなら配置しない）、`href` を持つノードに class `has-link` と、名前の後ろ・右上のマーカーの前にノードの全体を覆う `<a class="mdmark-diagram-node-link" href="{href}" aria-label="{name}">` を配置する。
+      ノードは座標に配置し、`style`（設定の `map.kinds` の値）の種類の行（アイコンと名前）・形・色で描き、`img` を持つノードは名前の上に高さ 28px の `img`（`alt=""`・`loading="lazy"`）を配置して、読み込めない（`error`）ときは `img` を削除して名前だけにし、`hint` を持つノードの右上にマーカーとツールチップの中身（`hints` がオフなら配置しない）、`href` を持つノードに class `has-link` と、名前の後ろ・右上のマーカーの前にノードの全体を覆う `<a class="mdmark-diagram-node-link" href="{href}" aria-label="{name}">` を配置する。
       線は `jumpPaths` のパスで svg に描き、`style`（設定の `map.lines` の値）の模様・太さ・矢じり・色を適用し、線のラベルを配置する。
       ノードの中の名前は `renderText` に経由する
     args:
@@ -206,6 +206,12 @@ functions:
         condition: '`href` と `hint` を持つノード、`href` だけを持つノード、どちらも持たないノード'
         mock: なし
         expected: '`href` を持つ 2 つのノードが `has-link` と `a.mdmark-diagram-node-link`（`aria-label` がノードの名前）を持ち、`hint` のマーカーは `a` の後ろにあって `a` の中に無い。`href` を持たないノードは `a` を持たない'
+      - name: test_render_flow_when_img
+        case: 正常
+        summary: 画像を持つノードは名前の上に画像を描く
+        condition: '`img` が `data:image/png;base64,…` のノードと、`img` が `javascript:alert(1)` のノード'
+        mock: なし
+        expected: 1 つ目のノードの名前の前に `img.mdmark-diagram-node-img`（`alt` が空）がある。2 つ目は `img` を持たない（許可しない URL は描かない）
   - name: legendFor
     title: 凡例の項目
     container: src/diagram/diagram.part.ts

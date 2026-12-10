@@ -3,13 +3,6 @@ visibility: internal
 title: ライブラリ本体 / 図 / diagram-resize.interact.ts
 test_files:
   - tests/unit/src/diagram/diagram-resize.interact.browser.test.ts
-constants:
-  - name: DIAGRAM_HEIGHT_KEY_PREFIX
-    title: 図の高さのキーの頭
-    container: src/diagram/diagram-resize.interact.ts
-    summary: リサイズハンドルで変えた高さを sessionStorage に記載するキーの頭
-    value: '"mdmark-diagram-height:"'
-    status: planned
 functions:
   - name: attachDiagramResize
     title: リサイズハンドルを付ける
@@ -27,46 +20,38 @@ functions:
       高さは `clampDiagramHeight` で収める。
       変えるたびに `aria-valuenow`・`aria-valuemin`・`aria-valuemax`（`RESIZE.min`・今の倍率の図の全体が収まる高さ・今の高さの最大）・`aria-valuetext`（`{高さ}px`）を書き換え、`onResize` を呼ぶ。
 
-      変えた高さは `writeStoredSize` で `storage` の `key` に記載する。付けたときは `readStoredSize` で読み込む。
+      変えた高さは `heights` の `key` に入れる。付けたときは `heights` の `key` の値を読み込む（`mount` が `opts.documentKey` を指定したときは文書のキーの状態の記録、省いたときは保たない記録を渡す）。
       ドラッグの間はリサイズハンドルに class `is-resizing` を付ける
     args:
       - name: options
-        type: '{ viewport: HTMLElement; handle: HTMLElement; key: string; storage: Storage | null; fit: () => number; onResize: (height: number) => void }'
+        type: '{ viewport: HTMLElement; handle: HTMLElement; key: string; heights: Map<string, number>; fit: () => number; onResize: (height: number) => void }'
         required: true
-        description: 表示する枠・リサイズハンドル・高さを保つキー（`diagramHeightKey`）・保つ先・今の倍率の図の全体が収まる高さを返却する関数・高さを変えたときに変えた高さで呼ぶ関数
+        description: 表示する枠・リサイズハンドル・高さを保つ鍵（`diagramHeightKey`）・高さの記録（`DocumentStates` の `diagramHeights`）・今の倍率の図の全体が収まる高さを返却する関数・高さを変えたときに変えた高さで呼ぶ関数
     returns:
       type: '{ restored: number | null; detach: () => void }'
-      description: 付けたときに `storage` から読み込んで適用した高さ（無ければ `null`）と、操作を削除する関数
+      description: 付けたときに `heights` から読み込んで適用した高さ（無ければ `null`）と、操作を削除する関数
     callees:
       - 'MOD-472-173#functions[clampDiagramHeight]'
-      - MOD-805-3#functions[readStoredSize]
-      - MOD-805-3#functions[writeStoredSize]
     status: planned
     unit_tests:
       - name: test_attach_diagram_resize
         case: 正常
         summary: ドラッグと上下キーで高さを変えて保つ
         condition: 高さ 300px の表示する枠、`fit` が `1000`。リサイズハンドルを 200px 下へドラッグし、`ArrowUp` を押す
-        mock: '`storage` に `Map` で包んだ `Storage` の構造のオブジェクトを指定する'
-        expected: 高さが `500px`、`468px` の順になり、`aria-valuenow` も同じ。`storage` の `key` が `468`。`onResize` が `500`・`468` で呼ばれる
+        mock: '`heights` に空の `Map` を指定する'
+        expected: 高さが `500px`、`468px` の順になり、`aria-valuenow` も同じ。`heights` の `key` が `468`。`onResize` が `500`・`468` で呼ばれる
       - name: test_attach_diagram_resize_when_fit
         case: 正常
         summary: ダブルクリックで今の倍率の図の全体が収まる高さにする
         condition: 高さを 300px にした後に `dblclick`、`fit` が `760`
         mock: 同上
-        expected: 高さが `760px` で、`storage` の `key` が `760`、`onResize` が `760` で呼ばれる。倍率は変わらない
+        expected: 高さが `760px` で、`heights` の `key` が `760`、`onResize` が `760` で呼ばれる。倍率は変わらない
       - name: test_attach_diagram_resize_when_restored
         case: 正常
         summary: 保った高さで開き、読み込めない値は使用しない
-        condition: '`storage` の `key` が `420` のときと `abc` のときと、`fit` の 1000 を超える `1500` のとき'
+        condition: '`heights` の `key` が `420` のときと、`key` が無いときと、`fit` の 1000 を超える `1500` のとき'
         mock: 同上
-        expected: '`420` では `restored` が `420` で高さが `420px`。`abc` では `restored` が `null` で高さを変えない。`1500` では上限を持たないため `restored` が `1500` で高さが `1500px`、`aria-valuenow`・`aria-valuemax` が `1500`'
-      - name: test_attach_diagram_resize_when_storage_throws
-        case: 異常
-        summary: 保つ先が例外を投げても高さを変える
-        condition: '`getItem`・`setItem` が例外を投げる `storage`。`ArrowDown` を押す'
-        mock: 例外を投げる `Storage` の構造のオブジェクト
-        expected: 例外を外へ出さず、高さが 32px 増える
+        expected: '`420` では `restored` が `420` で高さが `420px`。`key` が無いときは `restored` が `null` で高さを変えない。`1500` では上限を持たないため `restored` が `1500` で高さが `1500px`、`aria-valuenow`・`aria-valuemax` が `1500`'
       - name: test_attach_diagram_resize_when_click_without_drag
         case: 正常
         summary: 動かさずに押しても Enter・Space でもメニューを開かない
@@ -78,25 +63,23 @@ functions:
     container: src/diagram/diagram-resize.interact.ts
     kind: 関数
     scope: internal
-    summary: '`storedSizeKey` で頭を `DIAGRAM_HEIGHT_KEY_PREFIX`、名前を `title` にした `{DIAGRAM_HEIGHT_KEY_PREFIX}{pathname}#{index}:{title}` を返却する。同じページの同じ順の同じ題名の図だけが同じ高さを読み込む'
+    summary: '`{index}:{title}` を返却する。同じ文書の同じ順の同じ題名の図だけが同じ高さを読み込む'
     args:
       - name: options
-        type: '{ pathname: string; index: number; title: string }'
+        type: '{ index: number; title: string }'
         required: true
-        description: ページの `location.pathname`、`root` の中の図の通し番号（0 から）、図の題名
+        description: '`root` の中の図の通し番号（0 から）と、図の題名'
     returns:
       type: string
-      description: sessionStorage のキー
+      description: 高さの記録の鍵
     unit_tests:
       - name: test_diagram_height_key
         case: 正常
         summary: ページ・順・題名でキーを作る
-        condition: '`{ pathname: "/docs/a.html", index: 1, title: "問い合わせの流れ" }`'
+        condition: '`{ index: 1, title: "問い合わせの流れ" }`'
         mock: なし
-        expected: '`mdmark-diagram-height:/docs/a.html#1:問い合わせの流れ`'
+        expected: '`1:問い合わせの流れ`'
     status: planned
-    callees:
-      - MOD-805-3#functions[storedSizeKey]
 lead: '表示ブロックの高さを変えるリサイズハンドルと高さの保持を受け持ち、図のリサイズの操作を変えるときに参照する。'
 tags:
   - name: topic:図

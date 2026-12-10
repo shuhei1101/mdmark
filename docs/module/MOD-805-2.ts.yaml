@@ -3,12 +3,6 @@ visibility: internal
 title: ライブラリ本体 / 画像と動画 / media-resize.interact.ts
 lead: 再生バーを持つ動画の大きさを変えるリサイズハンドルと、変えた幅の保持を受け持ち、動画のリサイズの操作を変えるときに参照する。
 constants:
-  - name: MEDIA_WIDTH_KEY_PREFIX
-    title: 動画の幅のキーの頭
-    container: src/media/media-resize.interact.ts
-    summary: リサイズハンドルで変えた幅を sessionStorage に記載するキーの頭
-    value: '"mdmark-media-width:"'
-    status: planned
   - name: MEDIA_RESIZE
     title: 動画のリサイズの量
     container: src/media/media-resize.interact.ts
@@ -31,9 +25,9 @@ functions:
       返却した関数は全ての `detach` を呼び、配置した入れ物・ハンドルを削除して動画を図の直下へ戻す
     args:
       - name: options
-        type: '{ root: HTMLElement; storage: Storage | null }'
+        type: '{ root: HTMLElement; widths: Map<string, number> }'
         required: true
-        description: 描いた文書の根と、幅を保つ先（sessionStorage を使用できないときは `null`）
+        description: 描いた文書の根と、幅の記録（`DocumentStates` の `mediaWidths`。`opts.documentKey` を省いたときは `mount` が保たない記録を渡す）
     returns:
       type: () => void
       description: 配置した要素と操作を削除する関数
@@ -45,7 +39,7 @@ functions:
         case: 正常
         summary: 再生バーを持つ動画だけにハンドルを配置し、削除で元に戻す
         condition: 動画の図 2 つ（1 つは `aria-label` が空で `src` が `clips/demo.mp4?v=1`）・音声の図・再生のボタンを持つ `root`。返却した関数を呼ぶ
-        mock: '`storage` は `null`'
+        mock: '`widths` は空の `Map`'
         expected: 動画の図だけが `div.mdmark-media-frame` と `button.mdmark-media-resize` を持ち、ハンドルは `aria-haspopup`・`popovertarget` を持たず、文書に `popover` の要素が無い。2 つ目のハンドルの名前が `「demo.mp4」の大きさを変える`。呼んだ後は入れ物・ハンドルが無く、`video` が `figure` の直下にある
     refs:
       - IF-472-35#constraints[動画の大きさのリサイズハンドル]
@@ -68,28 +62,26 @@ functions:
       動かさずに押したときと Enter・Space では大きさを変えない。
       縦横の比は `videoHeight ÷ videoWidth`（読み込んでいないときは描いた `video` の高さ ÷ 幅）。
       幅は `clampMediaWidth` で収め、図の `style` の `--mdmark-image-width` に `{幅}px` で入れ、図に `data-media-resized` を付ける（CSS がその図の `video` の幅を `--mdmark-image-width` にし、高さの上限 `--mdmark-media-max-height` を外す。読者が変えた大きさを高さの上限より優先するため）。
-      変えた幅は `writeStoredSize` で `storage` の `key` に記載し、戻したら `null` でキーを削除する。付けたときは `readStoredSize` で読み込み、読み込んだ幅も同じく `data-media-resized` を付けて適用する。
+      変えた幅は `widths` の `key` に入れ、戻したら `key` を削除する。付けたときは `widths` の `key` の値を読み込み、読み込んだ幅も同じく `data-media-resized` を付けて適用する。
       `maxWidth()` が 0（描く先が `display: none` の中などで、本文の幅がまだ無い）のときは、読み込んだ幅の適用を待ち、`ResizeObserver` で `figure.parentElement`（無ければ図）の幅が 0 より大きくなったときに `clampMediaWidth` で収めて適用し、`ResizeObserver` を切る。適用する前に `detach` を呼んだときも、待っている `ResizeObserver` を切る。ドラッグ・キーで変えるときも、`maxWidth()` が 0 なら幅を変えず記載しない。
       ドラッグの間はハンドルに class `is-resizing` を付ける
     args:
       - name: options
-        type: '{ figure: HTMLElement; video: HTMLVideoElement; handle: HTMLButtonElement; key: string; storage: Storage | null; maxWidth: () => number }'
+        type: '{ figure: HTMLElement; video: HTMLVideoElement; handle: HTMLButtonElement; key: string; widths: Map<string, number>; maxWidth: () => number }'
         required: true
-        description: 動画の図・動画・リサイズハンドル・幅を保つキー・保つ先・本文の幅を返却する関数
+        description: 動画の図・動画・リサイズハンドル・幅を保つ鍵・幅の記録・本文の幅を返却する関数
     returns:
       type: '{ restored: number | null; detach: () => void }'
-      description: 付けたときに `storage` から読み込んで適用した幅（無ければ `null`）と、操作と待っている `ResizeObserver` を削除する関数
+      description: 付けたときに `widths` から読み込んで適用した幅（無ければ `null`）と、操作と待っている `ResizeObserver` を削除する関数
     callees:
       - '#functions[clampMediaWidth]'
-      - MOD-805-3#functions[readStoredSize]
-      - MOD-805-3#functions[writeStoredSize]
     unit_tests:
       - name: test_attach_media_resize
         case: 正常
         summary: ドラッグと上下キーで縦横の比を保って幅を変えて保つ
         condition: 幅 800px・`videoWidth` 1100・`videoHeight` 720 の動画、`maxWidth` が `800`。ハンドルを 200px 左へドラッグし、`ArrowDown` を押す
-        mock: '`storage` に `Map` で包んだ `Storage` の構造のオブジェクトを指定する'
-        expected: '`--mdmark-image-width` が `600px`、`649px`（600 + 32 × 1100 ÷ 720 を丸めた値）の順になり、図が `data-media-resized` を持ち、`storage` の `key` が `649`'
+        mock: '`widths` に空の `Map` を指定する'
+        expected: '`--mdmark-image-width` が `600px`、`649px`（600 + 32 × 1100 ÷ 720 を丸めた値）の順になり、図が `data-media-resized` を持ち、`widths` の `key` が `649`'
       - name: test_attach_media_resize_when_click_without_drag
         case: 正常
         summary: 動かさずに押しても Enter・Space でも大きさを変えず、メニューを開かない
@@ -101,18 +93,18 @@ functions:
         summary: ダブルクリックで開いた直後の大きさに戻し、キーを削除する
         condition: '`--mdmark-image-width: 50%` の図で幅を 300px にした後に `dblclick`'
         mock: 同上
-        expected: '`--mdmark-image-width` が `50%`、図が `data-media-resized` を持たず、`storage` に `key` が無い'
+        expected: '`--mdmark-image-width` が `50%`、図が `data-media-resized` を持たず、`widths` に `key` が無い'
       - name: test_attach_media_resize_when_restored
         case: 正常
         summary: 保った幅で開き、読み込めない値は使用しない
-        condition: '`storage` の `key` が `420` のときと `abc` のとき'
+        condition: '`widths` の `key` が `420` のときと、`key` が無いとき'
         mock: 同上
-        expected: '`420` では `restored` が `420` で `--mdmark-image-width` が `420px`、図が `data-media-resized` を持つ。`abc` では `restored` が `null` で幅を変えず、`data-media-resized` を持たない'
+        expected: '`420` では `restored` が `420` で `--mdmark-image-width` が `420px`、図が `data-media-resized` を持つ。`key` が無いときは `restored` が `null` で幅を変えず、`data-media-resized` を持たない'
       - name: test_attach_media_resize_when_restored_before_layout
         case: 正常
         summary: 本文の幅が 0 の間は保った幅の適用を待ち、幅が付いてから適用する
-        condition: '`storage` の `key` が `420`、`maxWidth` が `0` を返却する間に付け、親の幅を 800px にしてから `maxWidth` を `800` にする。別に、同じ条件で付けてすぐ `detach` を呼び、その後に親の幅を 800px にして `maxWidth` を `800` にする'
-        mock: '`storage` に `Map` で包んだ `Storage` の構造のオブジェクトを指定する'
+        condition: '`widths` の `key` が `420`、`maxWidth` が `0` を返却する間に付け、親の幅を 800px にしてから `maxWidth` を `800` にする。別に、同じ条件で付けてすぐ `detach` を呼び、その後に親の幅を 800px にして `maxWidth` を `800` にする'
+        mock: '`widths` に `Map` を指定する'
         expected: 付けた直後は `--mdmark-image-width` が `0px` にならず、図が `data-media-resized` を持たない。親の幅が付いた後は `--mdmark-image-width` が `420px` で、図が `data-media-resized` を持つ。`detach` を呼んだものは、親の幅が付いた後も `--mdmark-image-width` を変えず、図が `data-media-resized` を持たない
     refs:
       - IF-472-35#constraints[動画の大きさのリサイズハンドル]
@@ -144,25 +136,23 @@ functions:
     container: src/media/media-resize.interact.ts
     kind: 関数
     scope: internal
-    summary: '`storedSizeKey` で頭を `MEDIA_WIDTH_KEY_PREFIX`、名前を `src` にした `{MEDIA_WIDTH_KEY_PREFIX}{pathname}#{index}:{src}` を返却する。同じページの同じ順の同じ動画だけが同じ幅を読み込む'
+    summary: '`{index}:{src}` を返却する。同じ文書の同じ順の同じ動画だけが同じ幅を読み込む'
     args:
       - name: options
-        type: '{ pathname: string; index: number; src: string }'
+        type: '{ index: number; src: string }'
         required: true
-        description: ページの `location.pathname`、`root` の中の対象の動画の番号（0 から）、動画の `src` の属性の値
+        description: '`root` の中の対象の動画の番号（0 から）と、動画の `src` の属性の値'
     returns:
       type: string
-      description: sessionStorage のキー
+      description: 幅の記録の鍵
     unit_tests:
       - name: test_media_width_key
         case: 正常
         summary: ページ・順・`src` でキーを作る
-        condition: '`{ pathname: "/docs/a.html", index: 1, src: "clip.mp4" }`'
+        condition: '`{ index: 1, src: "clip.mp4" }`'
         mock: なし
-        expected: '`mdmark-media-width:/docs/a.html#1:clip.mp4`'
+        expected: '`1:clip.mp4`'
     status: planned
-    callees:
-      - MOD-805-3#functions[storedSizeKey]
 tags:
   - name: topic:動画
     main: true

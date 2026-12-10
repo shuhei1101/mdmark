@@ -58,9 +58,9 @@ functions:
       ドラッグを始めない要素は、map の図の文字と、mermaid の図の SVG の文字（`text`・`tspan`・`foreignObject` の中の要素）にする
     args:
       - name: options
-        type: '{ root: HTMLElement; placement: TooltipPlacement; storage?: Storage | null; figures?: HTMLElement[]; attachModal?: (modal: HTMLElement, source: HTMLElement) => (() => void) }'
+        type: '{ root: HTMLElement; placement: TooltipPlacement; heights?: Map<string, number>; figures?: HTMLElement[]; attachModal?: (modal: HTMLElement, source: HTMLElement) => (() => void) }'
         required: true
-        description: 描いた要素と、図のツールチップを先に出す側（設定の `tooltips.diagramPlacement`。`attachDiagramTips` と `openDiagramDialog` へ指定する）と、高さを保つ先（既定は `sessionStorage`。読み込めないときは `null`。単体テストで差し替える）と、付ける図（省くと `root` の中の全ての `figure.mdmark-diagram`。mermaid の図は描いた後に指定する。高さのキーの通し番号は `figures` を指定しても `root` の中の順）と、全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する）
+        description: 描いた要素と、図のツールチップを先に出す側（設定の `tooltips.diagramPlacement`。`attachDiagramTips` と `openDiagramDialog` へ指定する）と、高さの記録（`mount` が渡す `DocumentStates` の `diagramHeights`。省くと付けるたびに空の `Map` にし、付け直しをまたいで保たない）と、付ける図（省くと `root` の中の全ての `figure.mdmark-diagram`。mermaid の図は描いた後に指定する。高さの鍵の通し番号は `figures` を指定しても `root` の中の順）と、全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する）
     returns:
       type: () => void
       description: 付けた操作と監視を解除し、開いている全画面を閉じる関数
@@ -122,7 +122,7 @@ functions:
         case: 正常
         summary: リサイズハンドルで高さを変えると、全体が収まる倍率を幅と高さでもう一度求め、もう一度付けても保つ
         condition: 幅 600px の要素に幅 500・高さ 1600 の mermaid の図。リサイズハンドルを 200px 下へドラッグし、`0` を押し、削除して同じ要素にもう一度付ける
-        mock: '`storage` に `Map` で包んだ `Storage` の構造のオブジェクトを指定する'
+        mock: '`heights` に空の `Map` を指定し、もう一度付けるときも同じ `Map` を指定する'
         expected: ドラッグの後に `clientHeight` が 776 で倍率が変わらず、`0` の後の倍率が `776 / 1600` で、もう一度付けた後の `clientHeight` が 776
       - name: test_attach_diagrams_when_figures_given
         case: 正常

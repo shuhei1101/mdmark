@@ -295,7 +295,18 @@ functions:
 
       `styles` の色は、ノードの `div` の `style` 属性の `--map-node-fill`・`--map-node-stroke`・`--map-node-text` と、線の `path` の `stroke`・ラベルの `color` に入れる（明るい配色と暗い配色で変えない）。
       線の `ends` は線の端に線の色の円（`circle`）か×（`cross`）の `marker` を付け、`invisible` の線は線・ラベル・押せる帯を描かない。
-      ノードの形状は `data-shape` に持たせ、追加した形状（`lean-right`・`lean-left`・`trapezoid`・`trapezoid-alt`・`double-circle`・`@{ shape }` の形状）は CSS の `clip-path` と外側の枠線で描く（文書など `clip-path` で表せない形状はノードの下に SVG の形状を重ねる）
+      ノードの形状は `data-shape` に持たせ、追加した形状（`lean-right`・`lean-left`・`trapezoid`・`trapezoid-alt`・`double-circle`・`@{ shape }` の形状）は CSS の `clip-path` と外側の枠線で描く（文書・円柱など `clip-path` で表せない形状はノードの下に SVG の形状を重ねる。円柱は上下の端を楕円にする）。
+
+      ノードの種類の行のアイコンは次の順で決める。
+
+      | ノード | 種類の行のアイコン |
+      | --- | --- |
+      | `decision` が `true`（分岐） | `MAP_DECISION_ICON` |
+      | `icon` を持つ | `lucideIconOf(icon).icon` |
+      | ほか | 設定の `map.kinds` の種類のアイコン |
+
+      `img` を持つノードは `renderFlow` の `img` に指定し、名前の上に描かせる。
+      分岐のノードは、押せる要素のスクリーンリーダー向けの名前の末尾に `、分岐` を追加する（`（選択中）` はその後ろ。確認ログ『分岐のノードを読み上げで伝える文言』）
 
       ドラッグを受け持つ要素（ノードの `span.mdmark-diagram-node-hit` と `a.mdmark-diagram-node-link`・`.map-group-head`・`.map-group-bar`・`.map-group-resize`・`g.map-wire-hit`）に `data-drag-owner` を付ける（図の移動はその上で始めない。`attachZoom` の `dragOwner`）。
 

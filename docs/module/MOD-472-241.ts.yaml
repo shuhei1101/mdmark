@@ -16,7 +16,7 @@ functions:
       - name: options
         type: '{ wrapper: HTMLElement; placement: TooltipPlacement; states?: PartStates }'
         required: true
-        description: '`wrapper` は `div.mdmark-table[data-tree]`、`placement` はツールチップを出す場所、`states` は部品の開閉の記録（省くと記録しない）。表を `partKey` の種類 `table-tree`、部品の中の鍵を行の `data-path` で引き、`startOpen` の開閉（マーカーは無く、既定は開く）で始め、読者が開閉のボタンを押すたびに `recordOpen` で書き込む（Shift で同じ状態にした子孫の行も書き込む）'
+        description: '`wrapper` は `div.mdmark-table[data-tree]`、`placement` はツールチップを出す場所、`states` は部品の開閉の記録（省くと記録しない）。表を `partKey` の種類 `table-tree`、部品の中の鍵を行の `data-path` で引き、`startOpen` の開閉（マーカーは無く、既定は開く）で始め、読者が開閉のボタンを押すたびに `recordOpen` で書き込む（Shift で同じ状態にした子孫の行も書き込む）。見本の表示も、部品の中の鍵 `#example`（`data-path` は `#` で始まらない）で同じく `startOpen`（既定は表示する）で始め、切り替えるたびに `recordOpen` で書き込む'
     returns:
       type: () => void
       description: 受け取りを解除する関数
@@ -63,6 +63,12 @@ functions:
         condition: '`aliases[]` が子を持つ階層の表に空の `states` を指定して付け、`aliases[]` のボタンを押してから削除し、同じ HTML を再描画した表に同じ `states` でもう一度付ける'
         mock: なし
         expected: 2 回目に付けた後、`aliases[]` の子孫の行が `hidden` を持ち、ボタンの `aria-expanded` が `false`
+      - name: test_attach_table_tree_when_example_states
+        case: 正常
+        summary: 記録した見本の表示で始める
+        condition: 見本を結んだ階層の表に空の `states` を指定して付け、`見本を隠す` を押してから削除し、同じ HTML を再描画した表に同じ `states` でもう一度付ける
+        mock: なし
+        expected: '`states` に鍵が `#example` で終わる記録があり、2 回目に付けた後に `mdmark-tree-layout` が `is-example-hidden` を持ち、ボタンが `aria-expanded="false"`'
     status: planned
 lead: '階層の表の開閉・パスのツールチップとコピー・行の選択・絞り込みを受け持ち、階層の表の操作を変えるときに参照する。'
 tags:

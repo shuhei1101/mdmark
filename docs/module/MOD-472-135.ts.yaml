@@ -51,6 +51,7 @@ functions:
       5. ER 図は、補足の `notes` のキーのうちテーブル名・`{テーブル}.{列}`・関連の `r{番号}`・分類の ID に無いものと、`groups` の `tables` に無いテーブルと `parent` に無い分類を `map_unknown_ref`、2 つの分類に入るテーブル・テーブル名と同じ分類の ID・`r{番号}` と同じテーブル名を `map_invalid_value` にする。状態遷移図は、`notes` のキーのうち状態の ID・遷移の `t{番号}` に無いものを `map_unknown_ref`、`t{番号}` と同じ状態の ID を `map_invalid_value` にする。クラス図は、`notes` のキーのうちクラス名・`{クラス名}.{メンバー名}`・関係の `r{番号}`・`namespace` の ID に無いものを、アーキテクチャ図は service・group・junction の ID・線の `r{番号}` に無いものを、C4 図は要素・境界の別名・関係の `r{番号}` に無いものを `map_unknown_ref` にする。マインドマップは、補足のキーのうち項目の ID と ID を持たない項目の表示する文字に無いものを `map_unknown_ref`、補足とマーカーの引数の `focus` のキーのうち `parseMindmap` の `ambiguous` にあるものを `map_ambiguous_ref`（その項目に ID を記載して ID で指す修正の方法を添える）、`layout` の `color`・`collapsed` のほかのキーを `map_invalid_value`（並び順は Mermaid の行の順で変える旨を添える）にする。ガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図は、補足とマーカーの引数の `focus` のキーを `axisGridItemOf` で照らし、`missing` を `map_unknown_ref`、`ambiguous` を `map_ambiguous_ref`（項目に ID を記載して ID で指すか、section の名前を分ける修正の方法を添える）、`layout` の `color`・`collapsed` のほかのキーをマインドマップと同じく `map_invalid_value` にする
       6. `flowchart` とクラス図（`parseClassDiagram`）の `links` を `mapLinkProblems`（`idLinks` は引数の `idLinks`）で確認し、許可しないリンク先を `map_invalid_value` にする
       7. ノードのクラスが `config.kinds` に無いものを `map_unknown_class`、`layout` の `line` が `config.lines` に無いものを `map_unknown_line` にする（同じ名前は 1 件）
+      8. `flowchart` のノードの `icon` と、アーキテクチャ図の service・group のアイコンのうち、`lucideIconOf` の `known` が `false` の名前を `map_unknown_icon` にする（同じ名前は 1 件。対応表にある名前を記載する修正方法を添える）
     unit_tests:
       - name: test_collect_map_problems
         case: 正常
@@ -94,6 +95,12 @@ functions:
         condition: '`layout` の `line: back` と `back` の無い `lines`'
         mock: なし
         expected: '`map_unknown_line` が 1 件'
+      - name: test_collect_map_problems_when_unknown_icon
+        case: 異常
+        summary: 対応表に無い外部のアイコン集の名前
+        condition: '`A@{ icon: "fa:no-such-icon", label: "外部" }`・`B@{ icon: "fa:no-such-icon", label: "外部 2" }`・`C@{ icon: "fa:database", label: "顧客" }` を持つ flowchart'
+        mock: なし
+        expected: '`map_unknown_icon` が 1 件で `fa:no-such-icon` を含み、`fa:database` の項目は無い'
       - name: test_collect_map_problems_when_no_mermaid
         case: 異常
         summary: mermaid のブロックが無い
@@ -206,9 +213,9 @@ functions:
     container: src/map/check.ts
     kind: 関数
     scope: public
-    summary: '範囲の外の map の図の Mermaid から、図の種類の読み取りが返却する Mermaid の書き方の項目（読み取れない行・閉じの無い `subgraph` と複合フラグメント）だけを返却する'
+    summary: '範囲の外の map の図の Mermaid から、図の種類の読み取りが返却する Mermaid の書き方の項目（読み取れない行・閉じの無い `subgraph` と複合フラグメント）と、対応付けられない外部のアイコン集の名前だけを返却する'
     description: |-
-      種類ごとの ID の収集（`collectMapProblems` と同じ読み取り。`idLinks` は `skip`）の `problems` を返却する。許可しないリンク先・設定の `map.kinds` に無いクラス・補足の項目は返却しない。`attachMap` が `data-map-plain` の範囲の記載の警告にする
+      種類ごとの ID の収集（`collectMapProblems` と同じ読み取り。`idLinks` は `skip`）の `problems` と、`collectMapProblems` の手順 8 の `map_unknown_icon` を返却する。許可しないリンク先・設定の `map.kinds` に無いクラス・補足の項目は返却しない。`attachMap` が `data-map-plain` の範囲の記載の警告にする
     args:
       - name: options
         type: '{ kind: MapKindName; mermaid: string; line: number | undefined }'

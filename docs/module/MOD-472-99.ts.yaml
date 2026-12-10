@@ -47,7 +47,7 @@ functions:
       3. 配布物の描く処理を読み込み（`dist.ts` の `loadDistRenderer`。`version` は手順 1 のバージョン、`storageDir` は `context.globalStorageUri.fsPath`、`distBase` は `deps.distBase`）、`getText()` の全文を `renderForMount`（設定・エイリアス・プレビューと同じ読み込み方で集めた取り込む文書を指定）で描いた結果と純粋な Markdown にする（戻り値の Promise を待つ）
          - `unavailable` の場合、画面設計の「配布物を取得できない通知」を `showErrorMessage` で出し、`undefined` を返却する
          - `unsupported` の場合、「描いた HTML から起動できないバージョンの通知」を出し、`undefined` を返却する
-      4. 書き出す先を決め（書き出す先を決める）、描いた結果と純粋な Markdown で HTML を組み（書き出す HTML を組む。`print` は `mode` が `print` のとき、`importMap` は相対パスの色分けのライブラリを埋めるが返却した `imports`、`aliases` は設定ファイルを読み込むが返却した `aliases`）、記載する（一時ファイルから置き換える）
+      4. 書き出す先を決め（書き出す先を決める）、描いた結果と純粋な Markdown で HTML を組み（書き出す HTML を組む。`print` は `mode` が `print` のとき、`importMap` は相対パスの色分けのライブラリを埋めるが返却した `imports`、`aliases` は設定ファイルを読み込むが返却した `aliases`、`documentKey` は Markdown を含むワークスペースのフォルダからの Markdown の相対パスを `/` 区切りにした値で、ワークスペースの外ならファイル名）、記載する（一時ファイルから置き換える）
          - 記載できない場合、画面設計の「書き出せない通知」を `showErrorMessage` で出し、`undefined` を返却する
            - `[error]` HTML を書き出せない（パス・誤り）
          - `[info]` HTML を書き出した（パス・バージョン・`mode`）

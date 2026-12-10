@@ -36,6 +36,9 @@ data_models:
       - name: wheelZoom
         type: boolean | undefined
         description: '`true` のとき図の枠に `data-wheel-zoom` を付け、`attachDiagrams` がホイールで拡大・縮小する'
+      - name: states
+        type: Map<string, Partial<MapState>> | undefined
+        description: '`mount` が指定する、図の状態の記録（`DocumentStates` の `mapStates`。`opts.documentKey` を省いた `mount` は保たない記録を指定する）。省くと `attachMap` ごとに空の `Map` を作る（map の図のカスタム要素）'
 functions:
   - name: attachMap
     title: mapを付ける
@@ -70,15 +73,15 @@ functions:
       - name: hooks
         type: MapHooks
         required: false
-        description: '`mount` の `resolveIdLink`'
+        description: '`mount` の `resolveIdLink` と図の状態の記録'
     returns:
       type: () => void
       description: 付けた操作と観察を解除する関数
     process: |-
-      1. `div.mdmark-map` ごとに `data-map-args` を `parseMapArgs` で読み取り、`data-map-kind`（`flowchart`・`sequenceDiagram`・`erDiagram`・`stateDiagram`・`classDiagram`・`architecture`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block`）で `attachMapFlow`・`attachMapSequence`・`attachMapEr`・`attachMapState`・`attachMapClass`・`attachMapArchitecture`・`attachMapC4`・`attachMapMindmap`・`attachMapAxisGrid` のどれかに引数と一緒に指定する（`attachMapFlow`・`attachMapEr`・`attachMapState`・`attachMapClass`・`attachMapArchitecture`・`attachMapC4` には `hooks.resolveIdLink` も指定する）。`collapse` があれば図の枠を `details`（`open` は `collapse.open`、見出しは `collapse.title` か `title`）で包む
+      1. `hooks.states`（無ければ空の `Map`）を全ての図の付け方に `states` として指定し、図ごとの状態を `readMapState`・`writeMapState` でこの記録から読み書きさせる。`div.mdmark-map` ごとに `data-map-args` を `parseMapArgs` で読み取り、`data-map-kind`（`flowchart`・`sequenceDiagram`・`erDiagram`・`stateDiagram`・`classDiagram`・`architecture`・`C4Context`・`C4Container`・`C4Component`・`C4Dynamic`・`C4Deployment`・`mindmap`・`gantt`・`timeline`・`gitGraph`・`journey`・`block`）で `attachMapFlow`・`attachMapSequence`・`attachMapEr`・`attachMapState`・`attachMapClass`・`attachMapArchitecture`・`attachMapC4`・`attachMapMindmap`・`attachMapAxisGrid` のどれかに引数と一緒に指定する（`attachMapFlow`・`attachMapEr`・`attachMapState`・`attachMapClass`・`attachMapArchitecture`・`attachMapC4` には `hooks.resolveIdLink` も指定する）。`collapse` があれば図の枠を `details`（`open` は `collapse.open`、見出しは `collapse.title` か `title`）で包む
       2. 範囲ごとに `collectMapProblems`（`includeUnknownKeys: false`、`idLinks` は `resolve` と `hooks.resolveIdLink`。範囲が `data-map-annotations` を持てば、そのキーを定義のある注記の ID として指定する）から `collectMapStructure` の項目を除いた項目があれば、`render` の記載の警告に追加するか、無ければ図の枠の前に部品『書き方の警告』を配置する
       3. シーケンス図の補足の `plays_over` が指す構成図を探し、再生の強調を構成図にも適用する。片方の図で案内か再生を始めたら、もう片方の強調を解く。再生でメッセージへ移ったら構成図の `resumeFollow` と `follow` で、送り手と受け手のノードが収まる倍率と位置へ構成図を移す（構成図に無い相手のメッセージでは移さない）
-      4. `data-map-plain` を持つ範囲は、mermaid の図に戻さずに手順 1 のとおり図を付ける。手順 2 の代わりに `collectPlainMapProblems` の項目（Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント）だけを、図の枠の前の記載の警告にする（許可しないリンク先はリンクを持たないノード、設定の `map.kinds` に無いクラスは種類を持たないノードで描き、警告にしない）
+      4. `data-map-plain` を持つ範囲は、mermaid の図に戻さずに手順 1 のとおり図を付ける。手順 2 の代わりに `collectPlainMapProblems` の項目（Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント・Lucide のアイコンに対応付けられない外部のアイコン集の名前）だけを、図の枠の前の記載の警告にする（許可しないリンク先はリンクを持たないノード、設定の `map.kinds` に無いクラスは種類を持たないノードで描き、警告にしない）
     unit_tests:
       - name: test_attach_map
         case: 正常
