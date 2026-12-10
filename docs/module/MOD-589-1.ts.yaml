@@ -139,6 +139,7 @@ functions:
       1. mermaid のブロックが 0 か 2 つ以上、補足が 2 つ以上なら `map_invalid` を 1 件返し、`kind` を無しにする
       2. `mapKindOf` で図の種類を決める。無ければ `map_invalid`（描ける種類の一覧を含む）にし、`kind` を無しにする（図の種類を決める）
       3. `parseMapArgs` の `problems` を合わせる
+      4. 図の種類が `mindmap` でない範囲の引数が `arrange` を持てば、`arrange` はマインドマップだけに適用することとマーカーから削除する修正の方法を持つ `map_invalid_value` の項目にし、`args.args` と `args.normalized` から `arrange` を取り除く（`data-map-args` に残さない）
     callees:
       - '#functions[mapKindOf]'
       - MOD-472-140#functions[parseMapArgs]
@@ -185,6 +186,12 @@ functions:
         condition: 1 行目が `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` の範囲
         mock: なし
         expected: 項目が空で、`kind` が `gantt`・`timeline`・`gitGraph`・`journey`・`block`
+      - name: test_collect_map_structure_when_arrange_not_mindmap
+        case: 異常
+        summary: マインドマップでない図の配置の指定
+        condition: '1 行目が `flowchart LR` で引数が `{"title": "全体", "arrange": "radial"}` の範囲と、1 行目が `mindmap` で同じ引数の範囲'
+        mock: なし
+        expected: flowchart は `map_invalid_value` が 1 件で、内容に `arrange` とマーカーから削除する修正の方法を含み、`args.args.arrange` が無く `args.normalized` が `{"title":"全体"}`。mindmap は項目が空で `args.args.arrange` が `radial`
   - name: plainMapSourceOf
     title: 範囲の外のmapの図にするかを確認する
     container: src/map/structure.ts

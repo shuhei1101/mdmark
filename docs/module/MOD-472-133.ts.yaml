@@ -174,7 +174,7 @@ data_models:
     properties:
       - name: mindmap
         type: Mindmap
-        description: 読み取り結果（項目の名前・形状・全体の根から今の図の根までの道筋）
+        description: 読み取り結果（項目の名前・形状）
       - name: tree
         type: MindmapLayout
         description: '`layoutMindmap` の配置'
@@ -184,9 +184,6 @@ data_models:
       - name: collapsed
         type: string[]
         description: 閉じた項目
-      - name: entered
-        type: string | undefined
-        description: 中へ入った項目
       - name: selected
         type: string | undefined
         description: 選んだ項目
@@ -208,6 +205,9 @@ data_models:
       - name: terms
         type: Record<string, string> | undefined
         description: 用語から意味への対応
+      - name: arrange
+        type: MapMindmapArrange
+        description: '`tree` を求めた配置。図の中身の `data-arrange` に入れる'
   - name: MapAxisGridArgs
     title: mapの軸と格子の配置の図の引数
     container: src/map/map.part.ts
@@ -1013,15 +1013,17 @@ functions:
       | 項目の class・属性 | 付ける項目 |
       | --- | --- |
       | `map-mindmap-item`・`data-node`（`stateKey`）・`data-shape`・`data-side` | 全ての項目 |
-      | `map-mindmap-root` | 今の図の根 |
+      | `map-mindmap-root` | 根 |
       | `map-mindmap-filled` | `filled` の項目 |
+      | `map-mindmap-has-toggle` | 子を持つ項目（根を除く） |
 
-      子を持つ項目には子の側の辺に持ち手 `div.map-mindmap-grip`（開閉の `button[data-mindmap-toggle]` と中へ入る `button[data-mindmap-enter]`）を付ける。
+      子を持つ項目には、押せる要素の次（名前の前）に開閉の `button.map-mindmap-toggle[data-mindmap-toggle]` を兄弟で配置する。アイコンは構成図のグループの開閉のボタンと同じ山形（開いた項目は `chevron-down`、閉じた項目は `chevron-right`）にする。
+      閉じた項目には、子孫の項目の数のバッジ `span.map-mindmap-count`（`aria-hidden`）を項目の中に配置し、CSS で右上に重ねる。
       枝の曲線を SVG の `path.map-mindmap-branch`（`aria-hidden`・`data-branch` に `{親}->{子}`）で描く。
-      中へ入ったときは図の上端に根からの道筋 `nav.map-mindmap-trail` を出す。
+      図の中身に `data-arrange`（引数の `arrange`）を付ける。
       選択と案内の強調で残さない項目と曲線に `map-dim` を付ける。
 
-      色は色の名前の文字の色（`colorVar`）を項目と曲線の `--map-mindmap-color` に、`filled` の項目はその色の面の色を `--map-mindmap-fill` に入れ、形状・下線・持ち手・道筋の外観は CSS（`src/index.css`。モックの `docs/mock/refs/649/assets/mindmap.css`）で決める
+      色は色の名前の文字の色（`colorVar`）を項目と曲線の `--map-mindmap-color` に、`filled` の項目はその色の面の色を `--map-mindmap-fill` に入れ、形状・下線・開閉のボタン・バッジの外観は CSS（`src/index.css`。モックの `docs/mock/refs/649/assets/mindmap.css` と `docs/mock/refs/924/assets/mindmap-tidy.css`）で決める
     scope: public
     args:
       - name: args
@@ -1033,29 +1035,23 @@ functions:
       description: 図の中身とツールチップの HTML
     process: |-
       1. 項目の押せる要素は `role="button"`・`tabindex="0"`・`aria-roledescription="項目"` と、名前のスクリーンリーダー向けの名前（選んだ項目は末尾に `（選択中）`）を持つ。選んだ項目は `data-selected` を持つ
-      2. 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」・「{名前}の子孫 {数} 件を開く」の名前を持ち、閉じた項目では子孫の数を出す。中へ入るボタンは「{名前}の中へ入る」の名前を持つ
-      3. 道筋は `aria-label="根からの道筋"` を持ち、区切りの `›` は `aria-hidden`
-      4. 選んだ項目があれば、全体の根からその項目までの項目と曲線、その項目の子孫を残す。選んでおらず `focus` があれば、強調する項目と根からその項目までの項目と曲線を残す
+      2. 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」・「{名前}の子孫 {数} 件を開く」の名前を持ち、閉じた項目では子孫の数をバッジに出す
+      3. 開閉のボタンと説明のマーカーは押せる要素の兄弟にし、押せる要素の中に入れない
+      4. 選んだ項目があれば、根からその項目までの項目と曲線、その項目の子孫を残す。選んでおらず `focus` があれば、強調する項目と根からその項目までの項目と曲線を残す
       5. `hints` が `false` のときは、説明のマーカーとツールチップを作らず、注記を持つ項目の押せる要素に持ち主の `id` を付ける
     unit_tests:
       - name: test_render_map_mindmap
         case: 正常
-        summary: 項目・持ち手・曲線
-        condition: 部品の Default の引数（モックの `MINDMAP`・`MINDMAP_DATA` を全ての項目の大きさ 100 × 40 で配置）
+        summary: 項目・開閉のボタン・曲線
+        condition: 部品の Default の引数（モックの `MINDMAP`・`MINDMAP_DATA` を全ての項目の大きさ 100 × 40、`arrange` が `tidy` で配置）
         mock: なし
-        expected: '`div.map-mindmap-item` が 14 で、それぞれ `tabindex` を持たず、先頭の子の `span.mdmark-diagram-node-hit` が `role="button"`・`tabindex="0"`・`aria-roledescription="項目"` を持つ。説明のマーカーが 2 つで押せる要素の中に無い。持ち手が 6 つ（根は持たない）で、「体制」の開閉のボタンが `aria-expanded="true"`・名前「体制の子孫を閉じる」、中へ入るボタンが「体制の中へ入る」。`path.map-mindmap-branch` が 13 で `aria-hidden` を持つ'
+        expected: '`div.map-mindmap-item` が 14 で、それぞれ `tabindex` を持たず、先頭の子の `span.mdmark-diagram-node-hit` が `role="button"`・`tabindex="0"`・`aria-roledescription="項目"` を持つ。説明のマーカーが 2 つで押せる要素の中に無い。子を持つ 6 つの項目（根は持たない）が `map-mindmap-has-toggle` と、押せる要素の兄弟で名前の前に `button.map-mindmap-toggle` を持ち、「体制」の開閉のボタンが `aria-expanded="true"`・名前「体制の子孫を閉じる」。`div.map-mindmap-grip`・`button[data-mindmap-enter]`・`nav.map-mindmap-trail` が無い。`path.map-mindmap-branch` が 13 で `aria-hidden` を持ち、図の中身が `data-arrange="tidy"` を持つ'
       - name: test_render_map_mindmap_when_collapsed
         case: 正常
         summary: 閉じた項目
         condition: '`collapsed` が `["体制"]` で配置した引数'
         mock: なし
-        expected: 「体制」の開閉のボタンが `aria-expanded="false"`・文字 `3`・名前「体制の子孫 3 件を開く」で、「人手が足りない」が無い
-      - name: test_render_map_mindmap_when_entered
-        case: 正常
-        summary: 枝の中の道筋
-        condition: '`entered` が「体制」で配置した引数'
-        mock: なし
-        expected: '`div.map-mindmap-trail` が `aria-label="根からの道筋"` を持ち、文字が「企画の論点 › 体制」で `›` が `aria-hidden`。「体制」は持ち手を持たない'
+        expected: 「体制」の開閉のボタンが `aria-expanded="false"`・名前「体制の子孫 3 件を開く」で、「体制」の項目の中に文字 `3` の `span.map-mindmap-count`（`aria-hidden`）がある。「人手が足りない」が無い
       - name: test_render_map_mindmap_when_selected
         case: 正常
         summary: 選んだ項目の道筋と子孫を残す
@@ -1234,3 +1230,9 @@ tags:
   - name: tool:html
   - name: topic:図
   - name: action:描画
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `button.map-mindmap-toggle`（項目の中の開閉のボタン） | 開閉・toggle・disclosure・chevron | 構成図のグループの `button.map-disclosure`・ER 図の `map-er-toggle`・クラス図の `map-class-toggle` | 既存を使用する。アイコンは `map-disclosure` と同じ `iconSvg(expanded ? "chevron-down" : "chevron-right")` を呼ぶ。ボタンの要素は、項目の枠線の内側に配置して枝の色を引き継ぐため、`data-mindmap-toggle` と class を別に持つ |
+    | `span.map-mindmap-count`（閉じた項目の子孫の数のバッジ） | 数・count・badge・閉じた | 構成図の閉じたグループの `span.map-closed-count` | 別に新規作成する。`map-closed-count` は閉じたグループのノードの中の文で、項目の右上に重ねて枝の色の枠線を持つバッジと配置と外観が違う（部品設計の判定と同じ） |

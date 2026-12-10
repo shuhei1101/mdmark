@@ -48,7 +48,7 @@ functions:
       2. 印の引数の`unknownKeys` は `includeUnknownKeys` が `true` のとき（点検）だけ `map_unknown_key` にする（描くときは警告にしない）
       3. 種類ごとに `parseFlowchart`・`parseSequence`・`parseErDiagram`・`parseStateDiagram`・`parseClassDiagram`・`parseArchitecture`・`parseC4`（C4 の 5 種類）・`parseMindmap`・`parseAxisGrid` のどれかと `parseMapData` の項目を合わせる
       4. 補足の `notes`・`walkthroughs`・`layout`・`plays_over`・`changes` が指す ID が Mermaid に無いものを `map_unknown_ref` にする。シーケンス図・マインドマップ・軸と格子の配置の図の補足が `changes` を持つときは、ID を照らさず `map_invalid_value` を 1 件（使用できる図の種類を添える）にする。ER 図の `{テーブル}.{列}` とクラス図の `{クラス名}.{メンバー名}` を指す `changes` のキーは `map_invalid_value` にする。`notes.{ID}.annotations` が指す注記の ID のうち、文書に定義が無いもの（呼び出し元が指定する、文書の注記の定義の ID の集合に無いもの）を `annotation_undefined` にする。`ends`・`via` を持つノード・グループの ID は `map_invalid_value` にする（`notes` はノード・線・`subgraph` の ID を指せる）
-      5. ER 図は、補足の `notes` のキーのうちテーブル名・`{テーブル}.{列}`・関連の `r{番号}`・分類の ID に無いものと、`groups` の `tables` に無いテーブルと `parent` に無い分類を `map_unknown_ref`、2 つの分類に入るテーブル・テーブル名と同じ分類の ID・`r{番号}` と同じテーブル名を `map_invalid_value` にする。状態遷移図は、`notes` のキーのうち状態の ID・遷移の `t{番号}` に無いものを `map_unknown_ref`、`t{番号}` と同じ状態の ID を `map_invalid_value` にする。クラス図は、`notes` のキーのうちクラス名・`{クラス名}.{メンバー名}`・関係の `r{番号}`・`namespace` の ID に無いものを、アーキテクチャ図は service・group・junction の ID・線の `r{番号}` に無いものを、C4 図は要素・境界の別名・関係の `r{番号}` に無いものを `map_unknown_ref` にする。マインドマップは、補足のキーのうち項目の ID と ID を持たない項目の表示する文字に無いものを `map_unknown_ref`、補足とマーカーの引数の `focus` のキーのうち `parseMindmap` の `ambiguous` にあるものを `map_ambiguous_ref`（その項目に ID を記載して ID で指す修正の方法を添える）、`layout` の `color`・`collapsed` のほかのキーを `map_invalid_value`（並び順は Mermaid の行の順で変える旨を添える）にする。ガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図は、補足とマーカーの引数の `focus` のキーを `axisGridItemOf` で照らし、`missing` を `map_unknown_ref`、`ambiguous` を `map_ambiguous_ref`（項目に ID を記載して ID で指すか、section の名前を分ける修正の方法を添える）、`layout` の `color`・`collapsed` のほかのキーをマインドマップと同じく `map_invalid_value` にする
+      5. ER 図は、補足の `notes` のキーのうちテーブル名・`{テーブル}.{列}`・関連の `r{番号}`・分類の ID に無いものと、`groups` の `tables` に無いテーブルと `parent` に無い分類を `map_unknown_ref`、2 つの分類に入るテーブル・テーブル名と同じ分類の ID・`r{番号}` と同じテーブル名を `map_invalid_value` にする。状態遷移図は、`notes` のキーのうち状態の ID・遷移の `t{番号}` に無いものを `map_unknown_ref`、`t{番号}` と同じ状態の ID を `map_invalid_value` にする。クラス図は、`notes` のキーのうちクラス名・`{クラス名}.{メンバー名}`・関係の `r{番号}`・`namespace` の ID に無いものを、アーキテクチャ図は service・group・junction の ID・線の `r{番号}` に無いものを、C4 図は要素・境界の別名・関係の `r{番号}` に無いものを `map_unknown_ref` にする。マインドマップは、補足のキーのうち項目の ID と ID を持たない項目の表示する文字に無いものを `map_unknown_ref`、補足とマーカーの引数の `focus` のキーのうち `parseMindmap` の `ambiguous` にあるものを `map_ambiguous_ref`（その項目に ID を記載して ID で指す修正の方法を添える）、`layout` の `color`・`collapsed` のほかのキーを `map_invalid_value`（並び順は Mermaid の行の順で変える旨を添える）にし、`walkthroughs` の `enter` は項目を照らさずに手順ごとに `map_invalid_value`（マインドマップでは `enter` を適用しない旨と、手順から `enter` を削除する修正の方法を添える）にする。ガントチャート・タイムライン・Git グラフ・ジャーニー・ブロック図は、補足とマーカーの引数の `focus` のキーを `axisGridItemOf` で照らし、`missing` を `map_unknown_ref`、`ambiguous` を `map_ambiguous_ref`（項目に ID を記載して ID で指すか、section の名前を分ける修正の方法を添える）、`layout` の `color`・`collapsed` のほかのキーをマインドマップと同じく `map_invalid_value` にする
       6. `flowchart` とクラス図（`parseClassDiagram`）の `links` を `mapLinkProblems`（`idLinks` は引数の `idLinks`）で確認し、許可しないリンク先を `map_invalid_value` にする
       7. ノードのクラスが `config.kinds` に無いものを `map_unknown_class`、`layout` の `line` が `config.lines` に無いものを `map_unknown_line` にする（同じ名前は 1 件）
       8. `flowchart` のノードの `icon` と、アーキテクチャ図の service・group のアイコンのうち、`lucideIconOf`（`lucideNames` に `lucideIconNames()` を指定する）の `known` が `false` の名前を `map_unknown_icon` にする（同じ名前は 1 件。`:` を含む名前は対応表にある名前、含まない名前は Lucide のアイコンの名前を記載する修正方法を添える）
@@ -179,6 +179,12 @@ functions:
         condition: sequenceDiagram の補足が `changes` にメッセージ `1` を持つ
         mock: なし
         expected: '`map_invalid_value` が 1 件で、使用できる図の種類（flowchart・ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図）を含み、`map_unknown_ref` が無い'
+      - name: test_collect_map_problems_when_mindmap_enter
+        case: 異常
+        summary: マインドマップの案内の手順の enter
+        condition: モックの `MINDMAP_WALK_DATA`（手順 2 が `enter` に `体制` を持つ）の範囲
+        mock: なし
+        expected: '`map_invalid_value` が 1 件で、内容に `walkthroughs[1].enter` と手順から `enter` を削除する修正の方法を含む。`map_unknown_ref` が無い'
   - name: checkMapConfig
     title: map の設定を点検する
     kind: 関数

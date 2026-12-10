@@ -71,6 +71,12 @@ functions:
         condition: '`<!-- features: -include -->`・`<!-- include: missing.md -->`・`<!-- include: {"path": "共通/手順.md"} -->` を持つ `guide.md`'
         expected: 表のキーが `共通/手順.md` だけで、問題が 0 件
         mock: 一時フォルダに文書を配置する
+      - name: test_collect_includes_when_heading_named
+        case: 正常
+        summary: 見出しの名前を指す取り込みを問題にしない
+        condition: '`guide.md` が `{"path": "共通/手順.md", "heading": "cleanup"}` を取り込み、`共通/手順.md` が `## 片付け {#cleanup}` を持つ'
+        mock: 一時フォルダに文書を配置する
+        expected: 表のキーが `共通/手順.md` で、問題が 0 件
 lead: '取り込む文書の表の組み立てと、取り込めない問題の抽出を受け持ち、CLI の取り込みの扱いを変えるときに参照する。'
 tags:
   - name: topic:ファイル

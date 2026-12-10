@@ -1,6 +1,6 @@
 title: ライブラリ本体 / map / 配置 / mindmap-layout.ts
 visibility: internal
-lead: マインドマップの木の配置（根を中央に配置し、枝を左右の外へ広げる）と枝の色を受け持ち、map のマインドマップの配置を変えるときに参照する。
+lead: マインドマップの木の配置（根を左端に配置する配置と、根を中央に配置して枝を左右の外へ広げる配置）と枝の色を受け持ち、map のマインドマップの配置を変えるときに参照する。
 test_files:
   - tests/unit/src/map/mindmap-layout.test.ts
 data_models:
@@ -13,7 +13,7 @@ data_models:
     properties:
       - name: items
         type: MindmapPlacement[]
-        description: 描く項目（今の図の根と、閉じた項目の子孫を除く子孫）
+        description: 描く項目（閉じた項目の子孫を除く全ての項目）
       - name: curves
         type: MindmapCurve[]
         description: 親から子への曲線
@@ -47,16 +47,16 @@ data_models:
         description: 高さ
       - name: side
         type: '"root" | "left" | "right"'
-        description: 今の図の根か、根の左右のどちらの側か
+        description: 根か、根の左右のどちらの側か（`tidy` は根のほかは全て `right`）
       - name: color
         type: string | undefined
-        description: 枝の色の名前（`mindmapBranchColor`）。全体の図の根は無い
+        description: 枝の色の名前（`mindmapBranchColor`）。根は無い
       - name: hasChildren
         type: boolean
-        description: 子を持つか（持ち手を付けるか。今の図の根は `false`）
+        description: 子を持つか（開閉のボタンを付けるか。根は `false`）
       - name: descendants
         type: number
-        description: 子孫の項目の数（閉じた項目の開閉のボタンに出す）
+        description: 子孫の項目の数（閉じた項目のバッジに出す）
   - name: MindmapCurve
     title: マインドマップの枝の曲線
     container: src/map/mindmap-layout.ts
@@ -72,7 +72,7 @@ data_models:
         description: 子の `stateKey`
       - name: d
         type: string
-        description: SVG の `path` の `d`。親が今の図の根なら根の子の側の辺の中央、それ以外は親の持ち手の先から、子の内側の辺の中央への 3 次ベジェ曲線
+        description: SVG の `path` の `d`。親の子の側の辺の中央から、子の親の側の辺の中央への 3 次ベジェ曲線
       - name: color
         type: string | undefined
         description: 子の枝の色の名前
@@ -82,8 +82,8 @@ constants:
     container: src/map/mindmap-layout.ts
     usecase: Mermaidと補足で図を描く
     role: 定数
-    summary: モック map-mindmap の寸法（px）。レイヤーの間 `gapX`・兄弟の間 `gapY`・外周の余白 `margin`・持ち手の幅 `gripWidth`（ボタン 28px を 2 つと間 4px に余白を加えた幅）・測る前の項目の大きさ `itemWidth` × `itemHeight`
-    value: '{ gapX: 72, gapY: 16, margin: 32, gripWidth: 64, itemWidth: 120, itemHeight: 40 }'
+    summary: モック map-mindmap-tidy の寸法（px）。レイヤーの間 `gapX`・兄弟の間 `gapY`・外周の余白 `margin`・測る前の項目の大きさ `itemWidth` × `itemHeight`
+    value: '{ gapX: 72, gapY: 16, margin: 32, itemWidth: 120, itemHeight: 40 }'
   - name: MINDMAP_BRANCH_COLORS
     title: 枝の色の順
     container: src/map/mindmap-layout.ts
@@ -98,50 +98,50 @@ functions:
     container: src/map/mindmap-layout.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 今の図の根を中央に配置し、根の子を左右に振り分け、深いレイヤーほど外へ並べる木の配置と、親から子への曲線を求める。入れ子の自動配置（`layout.ts`）は使用しない
+    summary: '`arrange` が `tidy` なら根を左端に配置して子を右へ並べ、`radial` なら根を中央に配置して根の子を左右に振り分け、深いレイヤーほど外へ並べる木の配置と、親から子への曲線を求める。入れ子の自動配置（`layout.ts`）は使用しない'
     scope: public
     args:
       - name: options
-        type: '{ mindmap: Mindmap; top: string | undefined; collapsed: ReadonlySet<string>; sizes: ReadonlyMap<string, { width: number; height: number }> }'
+        type: '{ mindmap: Mindmap; arrange: MapMindmapArrange; collapsed: ReadonlySet<string>; sizes: ReadonlyMap<string, { width: number; height: number }> }'
         required: true
-        description: 読み取り結果・今の図の根の `stateKey`（無ければ全体の根）・閉じた項目の `stateKey`・項目の `stateKey` ごとの大きさ（描いた項目を測った大きさ。無い項目は `itemWidth` × `itemHeight`）
+        description: 読み取り結果・配置（マーカーの `arrange`。無ければ `tidy` を指定する）・閉じた項目の `stateKey`・項目の `stateKey` ごとの大きさ（描いた項目を測った大きさ。開閉のボタンと説明のマーカーの幅を含む。無い項目は `itemWidth` × `itemHeight`）
     returns:
       type: MindmapLayout
       description: 配置。根が無いときは項目と曲線が空
     process: |-
       1. 項目ごとに、自分の高さと、閉じていなければ子の占める高さ（子の占める高さの合計と間の `gapY`）の大きいほうを、その項目の占める高さにする
-      2. 今の図の根の子を記載順に、占める高さの合計が小さい側（同じなら右）へ振り分ける
-      3. 側ごとに、レイヤーの項目の幅（子を持つ項目は `gripWidth` を加える）の最大を加算して、レイヤーの横の位置を決める。根からは `gapX`、レイヤーの間も `gapX` を空け、左の側は右端をその位置にそろえる
-      4. 同じ親の子を記載順に上から並べ、親を子の並びの縦の中央に配置する。根は左右の側の高いほうの縦の中央に配置し、低い側は縦の中央にそろえる
-      5. 全体を外周の余白 `margin` から始まる座標にずらし、子の側の持ち手も含めた幅と高さを求める
+      2. `arrange` が `tidy` なら根の子を全て右の側に、`radial` なら根の子を記載順に、占める高さの合計が小さい側（同じなら右）へ振り分ける
+      3. 側ごとに、レイヤーの項目の幅の最大を加算して、レイヤーの横の位置を決める。根からは `gapX`、レイヤーの間も `gapX` を空け、左の側は右端をその位置にそろえる
+      4. 同じ親の子を記載順に上から並べ、親を子の並びの縦の中央に配置する。根は側（`radial` は左右の側の高いほう）の縦の中央に配置し、`radial` の低い側は縦の中央にそろえる
+      5. 全体を外周の余白 `margin` から始まる座標にずらし、幅と高さを求める
       6. 親から子への曲線を、`MindmapCurve` の `d` のとおりに求める
     callees:
       - '#functions[mindmapBranchColor]'
     unit_tests:
       - name: test_layout_mindmap
         case: 正常
-        summary: 根を中央に配置し、枝を左右に振り分ける
-        condition: モックの `MINDMAP` を、全ての項目の大きさ 100 × 40 で配置する
+        summary: 根を左端に配置し、子を右へ並べる
+        condition: モックの `MINDMAP` を、全ての項目の大きさ 100 × 40、`arrange` が `tidy` で配置する
         mock: なし
-        expected: 項目が 14・曲線が 13 で、根の `side` が `root`。「目的」が `right`、「体制」が `left` で、右の側の項目の `x` が根より大きく、左の側は小さい。「利用者を増やす」が「継続して使ってもらう」より上で、「目的」の縦の中央が 2 つの子の縦の中央の平均。枝の色が記載順に `blue`・`green`・`orange`・`purple`
+        expected: 項目が 14・曲線が 13 で、根の `side` が `root`・`x` が `margin`。ほかの項目の `side` が全て `right` で、どの項目も `x` が親の `x` より大きい。根の子 4 つが記載順に上から並び、「目的」の縦の中央が 2 つの子の縦の中央の平均。枝の色が記載順に `blue`・`green`・`orange`・`purple`。どの 2 つの項目も重ならない
+      - name: test_layout_mindmap_when_radial
+        case: 正常
+        summary: 根を中央に配置し、枝を左右に振り分ける
+        condition: 同じ大きさで、`arrange` が `radial`
+        mock: なし
+        expected: 項目が 14・曲線が 13 で、根の `side` が `root`。「目的」が `right`、「体制」が `left` で、右の側の項目の `x` が根より大きく、左の側は小さい。「利用者を増やす」が「継続して使ってもらう」より上
       - name: test_layout_mindmap_when_collapsed
         case: 正常
         summary: 閉じた枝
-        condition: 同じ配置で、`collapsed` に「体制」
+        condition: '`arrange` が `tidy` で、`collapsed` に「体制」'
         mock: なし
-        expected: 項目が 11 で「人手が足りない」が無く、「体制」の `descendants` が 3・`hasChildren` が `true`
-      - name: test_layout_mindmap_when_entered
-        case: 正常
-        summary: 枝の中
-        condition: 同じ配置で、`top` が「体制」
-        mock: なし
-        expected: 項目が 4 で、「体制」の `side` が `root`・`hasChildren` が `false`・`color` が `green`。子孫の `color` も `green`
+        expected: 項目が 11 で「人手が足りない」が無く、「体制」の `descendants` が 3・`hasChildren` が `true`。「体制」の下の兄弟「予算」の `y` が、閉じる前より小さい
       - name: test_layout_mindmap_when_curves
         case: 正常
         summary: 曲線の始点と終点
-        condition: 同じ配置
+        condition: '`arrange` が `tidy` と `radial` の同じ配置'
         mock: なし
-        expected: 根から「目的」への曲線が根の右の辺の中央から始まる。「目的」から「利用者を増やす」（`plain`）への曲線が「目的」の右端より `gripWidth` 右から始まり、「利用者を増やす」の左の辺の中央で終わる（`plain` もほかの形状と同じく枠線を持つ）
+        expected: '`tidy` は根から「目的」への曲線が根の右の辺の中央から始まり、「目的」から「利用者を増やす」への曲線が「目的」の右の辺の中央から始まって「利用者を増やす」の左の辺の中央で終わる。`radial` は「体制」からその子への曲線が「体制」の左の辺の中央から始まり、子の右の辺の中央で終わる'
     refs:
       - IF-472-35#constraints[map のマインドマップ]
   - name: mindmapBranchColor
@@ -150,7 +150,7 @@ functions:
     container: src/map/mindmap-layout.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: 項目が属する全体の図の根からの 1 レイヤー目の枝の記載順で、`MINDMAP_BRANCH_COLORS` の色の名前を返却する（中へ入っても変えない）
+    summary: 項目が属する根からの 1 レイヤー目の枝の記載順で、`MINDMAP_BRANCH_COLORS` の色の名前を返却する
     scope: public
     args:
       - name: options
@@ -159,7 +159,7 @@ functions:
         description: 読み取り結果と項目
     returns:
       type: string | undefined
-      description: 色の名前。全体の図の根は無い
+      description: 色の名前。根は無い
     unit_tests:
       - name: test_mindmap_branch_color
         case: 正常

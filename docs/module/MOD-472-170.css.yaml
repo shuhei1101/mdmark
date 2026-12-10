@@ -501,6 +501,9 @@ styles:
       - class_name: '[data-comment-margin="overlay"]'
         target: 狭い幅で本文に重ねる余白の列と余白のマーカー
         value: '余白の列を幅 0 にして本文の列との間隔を 0 にし、本文の列を余白の列が無いときと同じ幅で描く。余白のマーカーは `inset-inline-end: 0` で本文の列の右端の内側にそろえ、背景を `--mdmark-color-comment-bg` を `--mdmark-color-bg-opaque` の上に重ねた不透明な色（`data-current` のときは `--mdmark-color-comment-line`）にする。先頭へ戻るボタンは余白のマーカーより大きい `z-index` にする。印刷では適用しない。値は `docs/mock/refs/898/assets/narrow-margin.css`'
+      - class_name: .map-mindmap-toggle・.map-mindmap-count・.map-mindmap-has-toggle
+        target: map のマインドマップの開閉のボタン・閉じた項目の子孫の数
+        value: '`.map-mindmap-grip`・`.map-mindmap-enter`・`.map-mindmap-trail` の規則を削除する。開閉のボタンは項目の枠線の内側の左端に `position: absolute; top: 50%; left: 10px; transform: translateY(-50%)` の 24px 四方・枠線無し・透明の背景・`border-radius: 4px`・色 `var(--map-mindmap-color, var(--mdmark-color-muted))` で配置し、中のアイコンは 16px。`:hover` は面を `color-mix(in srgb, var(--map-mindmap-color, var(--mdmark-color-text)) 12%, transparent)`、`:focus-visible` は `--mdmark-color-link` の 2px の `outline`（`outline-offset: 1px`）。`.map-mindmap-has-toggle` の項目は `padding-left: 40px`（`data-shape` が `bang`・`hexagon` の項目はボタンを `left: 18px`、`padding-left: 56px`）。子孫の数のバッジは項目の右上に `top: -10px; right: -10px` で重ね、`min-width: 20px; height: 20px; padding: 0 6px`・`1.5px` の `var(--map-mindmap-color)` の枠線・`border-radius: 999px`・背景 `--mdmark-color-bg`・`font-size: 12px; font-weight: 700`。説明のマーカーは押せる範囲を 24px 四方にして項目の右端の内側（`right: 6px`、縦の中央）に配置し、説明のマーカーを持つ項目は `padding-right: 36px`。値はモック `docs/mock/refs/924/assets/mindmap-tidy.css` から取る'
     refs:
       - SCR-472-4#
       - CMP-472-65#

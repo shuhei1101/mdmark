@@ -69,7 +69,8 @@ functions:
     summary: 引数を検査し、文書をブロックに分けて変換し、図と拡張のフックの戻り値を入れた純粋な Markdown と警告を返却する
     description: |-
       `markdown` が文字列でない、または `opts.figure` が関数でないときは `TypeError`。
-      `opts.includes` の取り込みを `render` と同じ規則で展開してから、`splitPureBlocks` でブロックに分ける。
+      `opts.includes` の取り込みを `render` と同じ規則（`heading` は見出しの名前の一致を優先する）で展開してから、`splitPureBlocks` でブロックに分ける。
+      目次に使用する見出しは `splitHeadingName` で `{#名前}` を除いた文字と名前にする。
       ブロックごとに `convertPureBlock` を呼び、`figure` の要素は文書の順に番号を振って `figureOf` で `MdmarkFigure` にし、`opts.figure` の戻り値（無ければ取り除く）を入れる。`extension` の要素は `extensionFor` の `toMarkdown` を呼び、無い・例外・文字列でない戻り値のときは取り除いて警告を入れる。
       残りの行は `convertPureInline` で行内を変換する。
       ブロックの間の空行は 1 行にまとめ、末尾を改行 1 つにする
@@ -95,6 +96,7 @@ functions:
       - MOD-472-363#functions[convertPureInline]
       - '#functions[figureOf]'
       - MOD-472-201#functions[extensionFor]
+      - MOD-472-279#functions[splitHeadingName]
     refs:
       - IF-472-48#
     status: planned
@@ -130,6 +132,12 @@ functions:
         mock: なし
         exception: TypeError
         expected: '`TypeError` で reject される'
+      - name: test_to_pure_markdown_when_heading_named
+        case: 正常
+        summary: 見出しの `{#名前}` を取り除き、目次のリンク先と取り込みの見出しに名前を使用する
+        condition: 先頭に `<!-- toc -->` と `## メモ {#memo-a}`・`## 使用方法` を持ち、`資料.md#c-memo` を取り込む文書。`opts.includes` の `資料.md` は `### メモ {#c-memo}` と段落「C のメモ」を持つ
+        mock: なし
+        expected: 目次に `- [メモ](#memo-a)` があり、見出しの行が `## メモ`・`### メモ` で、「C のメモ」があり、`{#` を含まない
   - name: figureOf
     title: 図の範囲から図を作る
     container: src/markdown/pure-markdown.ts
