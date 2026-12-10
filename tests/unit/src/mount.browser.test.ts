@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import type { MdmarkMarkArgs } from "../../../src/extensions.ts";
 import type { MdmarkAlias } from "../../../src/knowledge/aliases.ts";
 import type { MountHandle, MountOptions } from "../../../src/mount.ts";
@@ -2034,6 +2035,165 @@ test("test_mount_when_document_key_omitted", async () => {
     expect(valueTexts(el)).toEqual(["10", "2", "33"]);
     expect(sessionStorage.length).toBe(0);
   }
+});
+
+/** グループ `lib` を持つ map の構成図・pie の mermaid の図・再生バーを持つ動画を持つ文書 */
+const MAP_STATE_MARKDOWN = [
+  "<!-- map -->",
+  "",
+  "```mermaid",
+  "flowchart LR",
+  "  subgraph lib [ライブラリ]",
+  "    A[読み取り] --> B[描画]",
+  "  end",
+  "```",
+  "",
+  "<!-- /map -->",
+  "",
+  "```mermaid",
+  "pie",
+  '  "犬" : 3',
+  '  "猫" : 2',
+  "```",
+  "",
+  "![素材](clip.mp4)",
+  "",
+].join("\n");
+
+/** map の部品をソースから読み込み、mermaid は手元のモジュールから読み込む */
+async function useLocalParts(): Promise<void> {
+  addStyles();
+  const { partModules, setPartModuleLoader } = await import(
+    "../../../src/part-modules.ts"
+  );
+  partModules.clear();
+  setPartModuleLoader("map", () => import("../../../src/map/index.ts"));
+  setPartModuleLoader("mermaid", () => import(/* @vite-ignore */ MERMAID_URL));
+}
+
+/** map の図・mermaid の図・動画を描き終えるまで待つ */
+async function waitParts(el: HTMLElement): Promise<void> {
+  await vi.waitFor(
+    () => {
+      expect(el.querySelector('[data-group-toggle="lib"]')).not.toBeNull();
+      expect(
+        el.querySelector('figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-resize'),
+      ).not.toBeNull();
+      expect(el.querySelector(".mdmark-media-resize")).not.toBeNull();
+    },
+    { timeout: MERMAID_WAIT_MS },
+  );
+}
+
+/** map の図の lib を閉じ、mermaid の図の高さと動画の幅をキーで変えて、変えた後の値を返す */
+async function operateMapState(
+  el: HTMLElement,
+): Promise<{ height: string; width: string }> {
+  el.querySelector<HTMLButtonElement>(
+    '[data-group-toggle="lib"][aria-expanded="true"]',
+  )?.click();
+  await vi.waitFor(() =>
+    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull(),
+  );
+  const resize = el.querySelector<HTMLElement>(
+    'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-resize',
+  );
+  resize?.focus();
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  const media = el.querySelector<HTMLElement>(".mdmark-media-resize");
+  media?.focus();
+  await userEvent.keyboard("{ArrowUp}");
+  return {
+    height:
+      el.querySelector<HTMLElement>(
+        'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-viewport',
+      )?.style.height ?? "",
+    width:
+      el
+        .querySelector<HTMLElement>("figure.mdmark-media")
+        ?.style.getPropertyValue("--mdmark-image-width") ?? "",
+  };
+}
+
+// 文書のキーで map の図・図の高さ・動画の幅を戻す（正常系）
+test(
+  "test_mount_when_document_key_restores_map_and_sizes",
+  async () => {
+    // 準備
+    sessionStorage.clear();
+    await useLocalParts();
+    const config = { mermaid: { url: MERMAID_URL } };
+    const keyed = { markdown: MAP_STATE_MARKDOWN, config, documentKey: "guide.md" };
+    const el = createElement();
+    const first = await mountTracked(el, keyed);
+    await waitParts(el);
+    const changed = await operateMapState(el);
+    first.destroy();
+    // 実行
+    await mountTracked(el, keyed);
+    await waitParts(el);
+    // 検証
+    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull();
+    expect(changed.height).not.toBe("");
+    expect(
+      el.querySelector<HTMLElement>(
+        'figure.mdmark-diagram[data-diagram="mermaid"] .mdmark-diagram-viewport',
+      )?.style.height,
+    ).toBe(changed.height);
+    expect(
+      el
+        .querySelector<HTMLElement>("figure.mdmark-media")
+        ?.style.getPropertyValue("--mdmark-image-width"),
+    ).toBe(changed.width);
+    const keys = Object.keys(sessionStorage);
+    expect(
+      keys.filter((key) =>
+        /^mdmark-(map|diagram-height|media-width):/.test(key),
+      ),
+    ).toEqual([]);
+    expect(documentStateKeys()).toHaveLength(1);
+    // 準備: 文書のキーを省いて同じ操作をする
+    sessionStorage.clear();
+    const plain = { markdown: MAP_STATE_MARKDOWN, config };
+    const other = createElement();
+    const second = await mountTracked(other, plain);
+    await waitParts(other);
+    await operateMapState(other);
+    second.destroy();
+    // 実行
+    await mountTracked(other, plain);
+    await waitParts(other);
+    // 検証
+    expect(other.querySelector('.map-closed-group[data-group="lib"]')).toBeNull();
+    expect(sessionStorage.length).toBe(0);
+  },
+  MERMAID_WAIT_MS * 4,
+);
+
+// 文書のキーを省いても update では図の開閉を保つ（正常系）
+test("test_mount_when_update_keeps_map_without_document_key", async () => {
+  // 準備
+  sessionStorage.clear();
+  await useLocalParts();
+  const markdown = MAP_STATE_MARKDOWN.split("```mermaid\npie")[0] ?? "";
+  const el = createElement();
+  const handle = await mountTracked(el, { markdown });
+  await vi.waitFor(() =>
+    expect(el.querySelector('[data-group-toggle="lib"][aria-expanded="true"]')).not.toBeNull(),
+  );
+  el.querySelector<HTMLButtonElement>(
+    '[data-group-toggle="lib"][aria-expanded="true"]',
+  )?.click();
+  await vi.waitFor(() =>
+    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull(),
+  );
+  // 実行
+  handle.update(markdown);
+  // 検証
+  await vi.waitFor(() =>
+    expect(el.querySelector('.map-closed-group[data-group="lib"]')).not.toBeNull(),
+  );
+  expect(sessionStorage.length).toBe(0);
 });
 
 // sessionStorage を使用できなければ状態を保たずに描く（異常系）

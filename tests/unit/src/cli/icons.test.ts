@@ -18,3 +18,39 @@ test("test_collect_icon_nodes", async () => {
   expect(result.icons.sailboat?.[0]?.[0]).toBe("path");
   expect(result.missing).toEqual(["no-such-icon"]);
 });
+
+// map の図のアイコンと種類のアイコンも取り出す（正常系）
+test("test_collect_icon_nodes_when_map", async () => {
+  // 準備
+  const { collectIconNodes } = await loadIcons();
+  const markdown = [
+    "<!-- map -->",
+    "",
+    "```mermaid",
+    "flowchart LR",
+    '  A@{ icon: "logos:aws-lambda", label: "関数" }',
+    '  B@{ icon: "fa:no-such-icon", label: "外部" }',
+    "  C{分岐}",
+    "  A --> C",
+    "  B --> C",
+    "```",
+    "",
+    "<!-- /map -->",
+    "",
+    "```mermaid",
+    "architecture-beta",
+    "  service s(logos:aws-s3)[保存]",
+    "```",
+    "",
+  ].join("\n");
+  // 実行
+  const result = collectIconNodes([markdown], {
+    step: { label: "処理", icon: "cog" },
+  });
+  // 検証
+  expect(Object.keys(result.icons).sort()).toEqual(
+    ["archive", "box", "cog", "zap"].sort(),
+  );
+  expect(result.icons.split).toBeUndefined();
+  expect(result.missing).toEqual([]);
+});

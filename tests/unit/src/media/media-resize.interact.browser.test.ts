@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
-import { memoryStorage } from "../../helpers/storage.ts";
 
 /** 動画のリサイズハンドルの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadResize = () =>
@@ -18,7 +17,7 @@ afterEach(() => {
 });
 
 /** 幅を保つキー */
-const KEY = "mdmark-media-width:/a.html#0:clip.mp4";
+const KEY = "0:clip.mp4";
 
 /** 本文の幅 */
 const MAX_WIDTH = 800;
@@ -35,7 +34,7 @@ function setVideoSize(video: HTMLVideoElement): void {
 
 /** 幅 800px の本文に動画の図とリサイズハンドルを配置し、操作を付ける */
 async function setUp(
-  storage: Storage | null,
+  widths: Map<string, number>,
   figureStyle?: string,
 ): Promise<{
   figure: HTMLElement;
@@ -59,7 +58,7 @@ async function setUp(
     video,
     handle,
     key: KEY,
-    storage,
+    widths,
     maxWidth: () => MAX_WIDTH,
   });
   detachers.push(result.detach);
@@ -105,7 +104,7 @@ test("test_attach_media_resizes", async () => {
     ].join(""),
   );
   // 実行
-  const detach = attachMediaResizes({ root, storage: null });
+  const detach = attachMediaResizes({ root, widths: new Map() });
   // 検証
   const handles = root.querySelectorAll<HTMLButtonElement>(
     "button.mdmark-media-resize",
@@ -138,8 +137,8 @@ test("test_attach_media_resizes", async () => {
 test("test_attach_media_resize", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const storage = memoryStorage();
-  const { figure, handle } = await setUp(storage);
+  const widths = new Map<string, number>();
+  const { figure, handle } = await setUp(widths);
   // 実行: 200px 左へドラッグする
   drag(handle, -200);
   // 検証
@@ -150,7 +149,7 @@ test("test_attach_media_resize", async () => {
   await userEvent.keyboard("{ArrowDown}");
   // 検証: 600 + 32 × 1100 ÷ 720 を丸めた値
   expect(widthOf(figure)).toBe("649px");
-  expect(storage.getItem(KEY)).toBe("649");
+  expect(widths.get(KEY)).toBe(649);
 });
 
 // 動かさずに押しても Enter・Space でも大きさを変えず、メニューを開かない（正常系）
@@ -173,21 +172,21 @@ test("test_attach_media_resize_when_click_without_drag", async () => {
 // ダブルクリックで開いた直後の大きさに戻し、キーを削除する（正常系）
 test("test_attach_media_resize_when_reset", async () => {
   // 準備
-  const storage = memoryStorage({ [KEY]: "300" });
-  const { figure, handle } = await setUp(storage, "--mdmark-image-width: 50%");
+  const widths = new Map([[KEY, 300]]);
+  const { figure, handle } = await setUp(widths, "--mdmark-image-width: 50%");
   expect(widthOf(figure)).toBe("300px");
   // 実行
   handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
   // 検証
   expect(widthOf(figure)).toBe("50%");
   expect(figure.hasAttribute("data-media-resized")).toBe(false);
-  expect(storage.getItem(KEY)).toBeNull();
+  expect(widths.has(KEY)).toBe(false);
 });
 
-// 保った幅で開き、読み込めない値は使用しない（正常系）
+// 保った幅で開き、保った値が無ければ幅を変えない（正常系）
 test("test_attach_media_resize_when_restored", async () => {
   // 実行: 保った幅が 420
-  const kept = await setUp(memoryStorage({ [KEY]: "420" }));
+  const kept = await setUp(new Map([[KEY, 420]]));
   // 検証
   expect(kept.restored).toBe(420);
   expect(widthOf(kept.figure)).toBe("420px");
@@ -197,8 +196,8 @@ test("test_attach_media_resize_when_restored", async () => {
     detach();
   }
   removeRoots();
-  // 実行: 保った値が読み込めない
-  const unreadable = await setUp(memoryStorage({ [KEY]: "abc" }));
+  // 実行: 保った値が無い
+  const unreadable = await setUp(new Map());
   // 検証
   expect(unreadable.restored).toBeNull();
   expect(widthOf(unreadable.figure)).toBe("");
@@ -230,7 +229,7 @@ test("test_attach_media_resize_when_restored_before_layout", async () => {
       video,
       handle,
       key: KEY,
-      storage: memoryStorage({ [KEY]: "420" }),
+      widths: new Map([[KEY, 420]]),
       maxWidth: () => maxWidth,
     });
     /** 親の幅を 800px にし、`maxWidth` を 800 にする */
@@ -274,16 +273,12 @@ test("test_clamp_media_width", async () => {
   expect(clampMediaWidth({ width: 200, maxWidth: 120 })).toBe(120);
 });
 
-// ページ・順・src でキーを作る（正常系）
+// 順・src で鍵を作る（正常系）
 test("test_media_width_key", async () => {
   // 準備
   const { mediaWidthKey } = await loadResize();
   // 実行
-  const key = mediaWidthKey({
-    pathname: "/docs/a.html",
-    index: 1,
-    src: "clip.mp4",
-  });
+  const key = mediaWidthKey({ index: 1, src: "clip.mp4" });
   // 検証
-  expect(key).toBe("mdmark-media-width:/docs/a.html#1:clip.mp4");
+  expect(key).toBe("1:clip.mp4");
 });

@@ -1,22 +1,25 @@
 import { expect, test } from "vitest";
-import { memoryStorage } from "../../helpers/storage.ts";
 
 /** 図の状態の読み書きを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadState = () => import("../../../../src/map/state.ts");
 
 const IDS = new Set(["lib", "read", "place", "store"]);
-const KEY = "mdmark-map:/a.html#1";
+const KEY = "1";
 
 /** 検索文字列を持つ Location の代わり */
 const at = (search: string) =>
   ({ pathname: "/a.html", search, hash: "" }) as Location;
 
-/** sessionStorage に状態を入れた Storage */
-function stored(state: object): Storage {
-  const storage = memoryStorage();
-  storage.setItem(KEY, JSON.stringify(state));
-  return storage;
+/** 図の状態の記録（鍵は図の番号の文字） */
+type States = Map<string, Record<string, unknown>>;
+
+/** 図の番号 1 に状態を入れた記録 */
+function stored(state: object): States {
+  return new Map([[KEY, { ...state }]]);
 }
+
+/** 空の記録 */
+const empty = (): States => new Map();
 
 /** replaceState の呼び出しを記録する History の代わり */
 function recordingHistory() {
@@ -41,7 +44,7 @@ test("test_read_map_state_when_query", async () => {
     urlState: true,
     focus: undefined,
     collapsed: [],
-    storage: stored({ entered: "place" }),
+    states: stored({ entered: "place" }),
     location: at("?map-1=read"),
   });
   // 検証
@@ -59,7 +62,7 @@ test("test_read_map_state_when_url_state_off", async () => {
     urlState: false,
     focus: undefined,
     collapsed: [],
-    storage: stored({ entered: "place" }),
+    states: stored({ entered: "place" }),
     location: at("?map-1=read"),
   });
   // 検証
@@ -77,15 +80,15 @@ test("test_read_map_state_when_unknown_id", async () => {
     urlState: true,
     focus: undefined,
     collapsed: [],
-    storage: memoryStorage(),
+    states: empty(),
     location: at("?map-1=ghost"),
   });
   // 検証
   expect(state.entered).toBeUndefined();
 });
 
-// sessionStorage が無い（正常系）
-test("test_read_map_state_when_storage_unavailable", async () => {
+// 状態の記録が空（正常系）
+test("test_read_map_state_when_empty_states", async () => {
   // 準備
   const { readMapState } = await loadState();
   // 実行
@@ -95,7 +98,7 @@ test("test_read_map_state_when_storage_unavailable", async () => {
     urlState: true,
     focus: undefined,
     collapsed: [],
-    storage: undefined,
+    states: empty(),
     location: at(""),
   });
   // 検証
@@ -117,7 +120,7 @@ test("test_read_map_state_when_focus", async () => {
     urlState: true,
     focus: "read",
     collapsed: [],
-    storage: memoryStorage(),
+    states: empty(),
     location: at(""),
   });
   // 検証
@@ -135,35 +138,11 @@ test("test_read_map_state_when_saved_over_focus", async () => {
     urlState: true,
     focus: "read",
     collapsed: [],
-    storage: stored({ entered: "place" }),
+    states: stored({ entered: "place" }),
     location: at(""),
   });
   // 検証
   expect(state.entered).toBe("place");
-});
-
-// まとめた HTML の文書ごと（正常系）
-test("test_read_map_state_when_bundle_route", async () => {
-  // 準備
-  const { readMapState } = await loadState();
-  const storage = memoryStorage();
-  storage.setItem(
-    "mdmark-map:/a.html#/a.md#1",
-    JSON.stringify({ entered: "place" }),
-  );
-  const read = (hash: string) =>
-    readMapState({
-      index: 1,
-      ids: IDS,
-      urlState: true,
-      focus: undefined,
-      collapsed: [],
-      storage,
-      location: { pathname: "/a.html", search: "", hash } as Location,
-    });
-  // 実行・検証
-  expect(read("#/b.md").entered).toBeUndefined();
-  expect(read("#/a.md#見出し").entered).toBe("place");
 });
 
 // 中へ入る（正常系）
@@ -180,20 +159,20 @@ test("test_read_map_state_when_layout_collapsed", async () => {
     location: at(""),
   };
   // 実行
-  const empty = readMapState({ ...options, storage: memoryStorage() });
+  const blank = readMapState({ ...options, states: empty() });
   const saved = readMapState({
     ...options,
-    storage: stored({ collapsed: [] }),
+    states: stored({ collapsed: [] }),
   });
   // 検証
-  expect(empty.collapsed).toEqual(["store"]);
+  expect(blank.collapsed).toEqual(["store"]);
   expect(saved.collapsed).toEqual([]);
 });
 
 test("test_write_map_state", async () => {
   // 準備
   const { writeMapState, readMapState } = await loadState();
-  const storage = memoryStorage();
+  const states = empty();
   const { history, calls } = recordingHistory();
   const state = {
     ...readMapState({
@@ -202,7 +181,7 @@ test("test_write_map_state", async () => {
       urlState: true,
       focus: undefined,
       collapsed: [],
-      storage,
+      states,
       location: at(""),
     }),
     entered: "read",
@@ -212,12 +191,12 @@ test("test_write_map_state", async () => {
     index: 1,
     state,
     urlState: true,
-    storage,
+    states,
     history,
     location: at("?x=1"),
   });
   // 検証
-  expect(JSON.parse(storage.getItem(KEY) ?? "{}").entered).toBe("read");
+  expect(states.get(KEY)?.entered).toBe("read");
   expect(calls).toEqual(["/a.html?x=1&map-1=read"]);
   expect(history.length).toBe(1);
 });
@@ -226,7 +205,7 @@ test("test_write_map_state", async () => {
 test("test_write_map_state_when_url_state_off", async () => {
   // 準備
   const { writeMapState, readMapState } = await loadState();
-  const storage = memoryStorage();
+  const states = empty();
   const { history, calls } = recordingHistory();
   const state = {
     ...readMapState({
@@ -235,7 +214,7 @@ test("test_write_map_state_when_url_state_off", async () => {
       urlState: false,
       focus: undefined,
       collapsed: [],
-      storage,
+      states,
       location: at(""),
     }),
     entered: "read",
@@ -245,7 +224,7 @@ test("test_write_map_state_when_url_state_off", async () => {
     index: 1,
     state,
     urlState: false,
-    storage,
+    states,
     history,
     location: at(""),
   });
@@ -257,7 +236,7 @@ test("test_write_map_state_when_url_state_off", async () => {
 test("test_write_map_state_when_left", async () => {
   // 準備
   const { writeMapState, readMapState } = await loadState();
-  const storage = memoryStorage();
+  const states = empty();
   const { history, calls } = recordingHistory();
   const state = {
     ...readMapState({
@@ -266,7 +245,7 @@ test("test_write_map_state_when_left", async () => {
       urlState: true,
       focus: undefined,
       collapsed: [],
-      storage,
+      states,
       location: at(""),
     }),
     entered: undefined,
@@ -276,7 +255,7 @@ test("test_write_map_state_when_left", async () => {
     index: 1,
     state,
     urlState: true,
-    storage,
+    states,
     history,
     location: at("?map-1=read"),
   });
@@ -288,7 +267,7 @@ test("test_write_map_state_when_left", async () => {
 test("test_write_map_state_when_modal", async () => {
   // 準備
   const { writeMapState, readMapState } = await loadState();
-  const storage = stored({ entered: "read", selected: ["lib"] });
+  const states = stored({ entered: "read", selected: ["lib"] });
   const { history, calls } = recordingHistory();
   const state = {
     ...readMapState({
@@ -297,7 +276,7 @@ test("test_write_map_state_when_modal", async () => {
       urlState: true,
       focus: undefined,
       collapsed: [],
-      storage: memoryStorage(),
+      states: empty(),
       location: at(""),
     }),
     entered: "place",
@@ -310,13 +289,13 @@ test("test_write_map_state_when_modal", async () => {
     index: 1,
     state,
     urlState: true,
-    storage,
+    states,
     history,
     location: at(""),
     scope: "modal",
   });
   // 検証
-  const saved = JSON.parse(storage.getItem(KEY) ?? "{}");
+  const saved = states.get(KEY) ?? {};
   expect(saved.collapsed).toEqual(["store"]);
   expect(saved.groupSizes).toEqual({ place: { w: 336, h: 274 } });
   expect(saved.entered).toBe("read");

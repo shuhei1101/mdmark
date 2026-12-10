@@ -52,6 +52,24 @@ test("test_collect_asset_refs_when_code", async () => {
   expect(refs).toEqual([]);
 });
 
+// mermaid のノードの画像を取得する（正常系）
+test("test_collect_asset_refs_when_mermaid_img", async () => {
+  // 準備
+  const { collectAssetRefs } = await loadAssets();
+  const markdown = [
+    "```mermaid",
+    "flowchart LR",
+    '  B@{ img: "logo.png", label: "ロゴ" }',
+    '  C@{ img: "https://example.com/c.png" }',
+    "```",
+    "",
+  ].join("\n");
+  // 実行
+  const refs = collectAssetRefs(markdown);
+  // 検証
+  expect(refs).toEqual([{ src: "logo.png", kind: "image", line: 3 }]);
+});
+
 // 文書のフォルダを先に、無ければアセットのルートで探す（正常系）
 test("test_resolve_asset_file", async () => {
   // 準備

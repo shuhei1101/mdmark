@@ -24,15 +24,15 @@ const handles: Array<{ destroy: () => void }> = [];
 afterEach(() => {
   for (const handle of handles.splice(0)) handle.destroy();
   removeRoots();
-  sessionStorage.clear();
+  states.clear();
   history.replaceState(null, "", location.pathname);
 });
 
-/** sessionStorage に保った 1 つ目の図の状態 */
-const saved = () =>
-  JSON.parse(
-    sessionStorage.getItem(`mdmark-map:${location.pathname}#1`) ?? "{}",
-  );
+/** 図の状態の記録（`attachMap` の `hooks.states` の代わり。鍵は図の番号の文字） */
+const states = new Map<string, Record<string, unknown>>();
+
+/** 保った 1 つ目の図の状態 */
+const saved = () => states.get("1") ?? {};
 
 /** マインドマップを描いて付ける。`width` を指定すると、その幅の置き場所に描く */
 async function setUp(data = MINDMAP_DATA, width?: number) {
@@ -45,7 +45,7 @@ async function setUp(data = MINDMAP_DATA, width?: number) {
   if (width !== undefined) root.style.width = `${width}px`;
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapMindmap(range, resolveConfig({}), parseMapArgs("").args),
+    attachMapMindmap(range, resolveConfig({}), parseMapArgs("").args, states),
   );
   return root;
 }

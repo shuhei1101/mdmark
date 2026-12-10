@@ -43,16 +43,6 @@ const MARKDOWN = [
   ...Array.from({ length: 200 }, (_, index) => `段落 ${index + 1}\n`),
 ].join("\n");
 
-// 畳める行を持つコードブロックだけの文書
-const CODE_MARKDOWN = [
-  "```yaml",
-  "features:",
-  "  table: true",
-  "  tabs: true",
-  "```",
-  "",
-].join("\n");
-
 afterEach(() => {
   vi.restoreAllMocks();
   document.body.innerHTML = "";
@@ -70,17 +60,6 @@ function drawDocument(markdown: string): HTMLElement {
   return view;
 }
 
-/** group= の無いタブ群の 2 つ目のタブのボタンを返す */
-function secondPlainTab(view: HTMLElement): HTMLButtonElement {
-  const tab = view.querySelector<HTMLButtonElement>(
-    ".mdmark-tabs:not([data-group]) .mdmark-tab:nth-of-type(2)",
-  );
-  if (tab === null) {
-    throw new Error("group= の無いタブ群の 2 つ目のタブが無い");
-  }
-  return tab;
-}
-
 // ID が無ければ振り、2 回目は同じ ID を返す（正常系）
 test("test_ensure_entry_id", async () => {
   // 準備
@@ -95,92 +74,75 @@ test("test_ensure_entry_id", async () => {
   expect(history.state).toEqual({ other: 1, mdmarkEntry: first });
 });
 
-// 開閉とタブの選択を出現順に取り出す（正常系）
+// パスとスクロール位置を取り出す（正常系）
 test("test_capture_view_state", async () => {
   // 準備
   const { captureViewState } = await loadViewState();
   const view = drawDocument(MARKDOWN);
-  secondPlainTab(view).click();
+  window.scrollTo(0, 1200);
   // 実行
   const state = captureViewState({ view, path: "a.md" });
   // 検証
-  expect(state.folds).toEqual([false, true]);
-  expect(state.tabs).toEqual([1]);
-  expect(state.path).toBe("a.md");
+  expect(state).toEqual({ path: "a.md", x: 0, y: window.scrollY });
+  expect(Math.abs(state.y - 1200)).toBeLessThanOrEqual(1);
+  expect("folds" in state).toBe(false);
+  expect("tabs" in state).toBe(false);
 });
 
-// 開閉とタブを戻してから位置へスクロールする（正常系）
+/** 先頭の段落の高さを `px` だけ増やす */
+function growFirstParagraph(view: HTMLElement, px: number): void {
+  const paragraph = view.querySelector<HTMLElement>("p");
+  if (paragraph === null) {
+    throw new Error("段落が無い");
+  }
+  paragraph.style.paddingTop = `${px}px`;
+}
+
+/** ResizeObserver の呼び出しを待つ */
+const nextFrames = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
+
+// 位置へスクロールし、描いた後に高さが変わっても位置へ合わせる（正常系）
 test("test_apply_view_state", async () => {
   // 準備
-  const { captureViewState, applyViewState } = await loadViewState();
-  const before = drawDocument(MARKDOWN);
-  secondPlainTab(before).click();
-  const captured = captureViewState({ view: before, path: "a.md" });
-  before.remove();
-  const view = drawDocument(MARKDOWN);
-  // 実行
-  const stop = applyViewState({
-    view,
-    state: { ...captured, x: 0, y: 1200 },
-    keepFocus: false,
-  });
-  stop();
-  // 検証
-  expect(view.querySelector("details")?.hasAttribute("open")).toBe(false);
-  expect(
-    view.querySelector(".mdmark-section-toggle")?.getAttribute("aria-expanded"),
-  ).toBe("true");
-  expect(secondPlainTab(view).getAttribute("aria-selected")).toBe("true");
-  expect(Math.abs(window.scrollY - 1200)).toBeLessThanOrEqual(1);
-});
-
-// 数が合わない開閉は飛ばし、例外を出さない（正常系）
-test("test_apply_view_state_when_counts_differ", async () => {
-  // 準備
   const { applyViewState } = await loadViewState();
   const view = drawDocument(MARKDOWN);
   // 実行
-  const stop = applyViewState({
-    view,
-    state: { path: "a.md", x: 0, y: 0, folds: [true, true, true], tabs: [] },
-    keepFocus: false,
-  });
+  const stop = applyViewState({ view, state: { path: "a.md", x: 0, y: 1200 } });
+  const first = window.scrollY;
+  growFirstParagraph(view, 300);
+  await nextFrames();
+  const after = window.scrollY;
   stop();
   // 検証
-  expect(view.querySelector("details")?.hasAttribute("open")).toBe(true);
-  expect(
-    view.querySelector(".mdmark-section-toggle")?.getAttribute("aria-expanded"),
-  ).toBe("true");
+  expect(Math.abs(first - 1200)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after - 1200)).toBeLessThanOrEqual(1);
 });
 
-// keepFocus のときは、ボタンを押して移ったフォーカスを元へ戻す（正常系）
-test("test_apply_view_state_when_keep_focus", async () => {
+// 読み取る人がスクロールしたら再調整を止める（正常系）
+test("test_apply_view_state_when_user_scrolls", async () => {
   // 準備
   const { applyViewState } = await loadViewState();
-  const view = drawDocument(CODE_MARKDOWN);
-  const fold = view.querySelector<HTMLButtonElement>(".mdmark-code-fold");
-  if (fold === null) {
-    throw new Error("コードの行の畳みのボタンが無い");
-  }
-  const opened = fold.getAttribute("aria-expanded") !== "true";
-  (document.activeElement as HTMLElement | null)?.blur();
+  const view = drawDocument(MARKDOWN);
+  const stop = applyViewState({ view, state: { path: "a.md", x: 0, y: 1200 } });
   // 実行
-  const stop = applyViewState({
-    view,
-    state: { path: "a.md", x: 0, y: 0, folds: [opened], tabs: [] },
-    keepFocus: true,
-  });
+  window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
+  window.scrollTo(0, 500);
+  growFirstParagraph(view, 300);
+  await nextFrames();
+  const after = window.scrollY;
   stop();
   // 検証
-  expect(fold.getAttribute("aria-expanded")).toBe(String(opened));
-  expect(document.activeElement).toBe(document.body);
+  expect(Math.abs(after - 500)).toBeLessThanOrEqual(1);
 });
 
 // 保存した値を読み込める（正常系）
 test("test_write_view_state", async () => {
   // 準備
   const { readViewState, writeViewState } = await loadViewState();
-  const state = { path: "a.md", x: 0, y: 3000, folds: [true], tabs: [1] };
+  const state = { path: "a.md", x: 0, y: 3000 };
   // 実行
   writeViewState({ win: window, id: "e1", state });
   // 検証
@@ -199,7 +161,7 @@ test("test_write_view_state_when_quota_exceeded", async () => {
   writeViewState({
     win: window,
     id: "e1",
-    state: { path: "a.md", x: 0, y: 0, folds: [], tabs: [] },
+    state: { path: "a.md", x: 0, y: 0 },
   });
   // 検証
   expect(warn).toHaveBeenCalledTimes(1);
