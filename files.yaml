@@ -87,10 +87,17 @@ files:
         type: see_also
   - path: tools/eslint/eslint.config.js
     visibility: internal
-    description: Biome で検査しない規則（依存の向き・アクセシビリティ・Tailwind のクラスなど）を ESLint で検査する設定を受け持つ。ESLint の規則を変えるときに参照する。
+    description: Biome で検査しない規則（複雑さ・TypeScript の記載方法・依存の向き・アクセシビリティ・Tailwind のクラスなど）を ESLint で検査する設定を受け持つ。ESLint の規則を変えるときに参照する。
     tags: [topic:lint, tool:eslint]
     related:
       - to: TP-472-1
+        type: see_also
+  - path: tools/eslint/eslint-suppressions.json
+    visibility: internal
+    description: ESLint の既存の違反をファイルと規則ごとの件数で固定する除外の一覧を受け持つ。違反を修正したときと、ファイルを改名・移動・分割したときに参照する。
+    tags: [topic:lint, tool:eslint]
+    related:
+      - to: CMD-472-1
         type: see_also
   - path: tools/eslint/package.json
     visibility: internal

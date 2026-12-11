@@ -9,7 +9,7 @@ functions:
     kind: 関数
     container: scripts/eslint.ts
     usecase: 配布物をビルドして検査する
-    summary: '`tools/eslint/` の ESLint が入っていなければ `npm ci --prefix tools/eslint` で入れてから、ESLint 9 を `tools/eslint/eslint.config.js` と `--max-warnings 0` で起動し、終了コードを返却する'
+    summary: '`tools/eslint/` の ESLint が入っていなければ `npm ci --prefix tools/eslint` で入れてから、ESLint 9 を `tools/eslint/eslint.config.js`・除外の一覧 `tools/eslint/eslint-suppressions.json`・`--max-warnings 0` で起動し、終了コードを返却する'
     description: '`lint:eslint` から `node scripts/eslint.ts` で呼ばれ、`import.meta.main` のとき `process.exitCode` に戻り値を入れる。`warn` の規則（`react-hooks/exhaustive-deps` など）も 1 件で失敗にする。直下の `eslint` 10 ではなく `tools/eslint/` の ESLint 9 を呼ぶ。引数が無ければ設定の `files` の全てを検査する'
     scope: public
     is_async: true
@@ -30,14 +30,14 @@ functions:
     process: |-
       1. `{root}/tools/eslint/node_modules/eslint/package.json` があるかを確認する
       2. 無ければ `run("npm", ["ci", "--prefix", "tools/eslint"], root)` を呼び、0 以外ならその値を返却する
-      3. `run(process.execPath, ["tools/eslint/node_modules/eslint/bin/eslint.js", "-c", "tools/eslint/eslint.config.js", "--max-warnings", "0", ...argv], root)` の終了コードを返却する
+      3. `run(process.execPath, ["tools/eslint/node_modules/eslint/bin/eslint.js", "-c", "tools/eslint/eslint.config.js", "--suppressions-location", "tools/eslint/eslint-suppressions.json", "--max-warnings", "0", ...argv], root)` の終了コードを返却する
     unit_tests:
       - name: test_run_eslint
         case: 正常
         summary: ESLint が入っていれば入れずに起動する
         condition: '`argv` は `["a.ts"]`'
         mock: 一時フォルダを `root` にして `tools/eslint/node_modules/eslint/package.json` を配置し、`run` を呼ばれた引数を記録して 0 を返却する関数に差し替える
-        expected: 0 を返却し、`run` は ESLint の 1 回だけで、引数が `-c tools/eslint/eslint.config.js --max-warnings 0 a.ts` で終わる
+        expected: 0 を返却し、`run` は ESLint の 1 回だけで、引数が `-c tools/eslint/eslint.config.js --suppressions-location tools/eslint/eslint-suppressions.json --max-warnings 0 a.ts` で終わる
       - name: test_run_eslint_when_not_installed
         case: 正常
         summary: ESLint が無ければ入れてから起動する
@@ -50,7 +50,8 @@ functions:
         condition: '`tools/eslint/node_modules/` が無く、`npm ci` が 1 で終わる'
         mock: 一時フォルダを `root` にし、`run` を npm には 1 を返却する関数に差し替える
         expected: 1 を返却し、ESLint を呼ばない
-    status: planned
+    notes:
+      除外の一覧の場所: 除外の一覧の場所は ESLint の既定（作業ディレクトリの `eslint-suppressions.json`）と異なるため、常に `--suppressions-location` で指定する。`--prune-suppressions`・`--suppress-rule` は `argv` で指定する
 lead: 'ESLint の道具が無ければ入れてから起動する処理を受け持ち、Webview の ESLint の起動を変えるときに参照する。'
 tags:
   - name: topic:lint

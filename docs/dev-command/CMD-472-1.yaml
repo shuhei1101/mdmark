@@ -162,7 +162,25 @@ categories:
       ```bash
       cd {AI Monitor のクローン} && PYTHONPATH=src uv run python -m ai_monitor.design_docs publish --only docs/{フォルダ}/index --root {mdmark の作業ツリー}
       ```
+
+      ESLint の違反を修正して、除外の一覧（`tools/eslint/eslint-suppressions.json`）の件数より違反が減ったら、一覧の件数を減らして修正と同じ commit に入れる。
+
+      ```bash
+      npm run lint:eslint -- --prune-suppressions
+      ```
+
+      ESLint の規則を追加したら、その規則の既存の違反だけを一覧に加える。
+
+      ```bash
+      npm run lint:eslint -- --suppress-rule {規則の名前}
+      ```
+
+      一覧に行を持つファイルを改名・移動したら、同じ commit で一覧の更新前のパスの行のキーを更新後のパスに書き換える。
+      分割したら、更新前の行の件数を分けたファイルの行へ分け、合計を増やさない。
     effects: '`npm run fixtures:mermaid` は `tests/fixtures/mermaid-svg/` の 9 つの SVG を上書きする。
+
+
+      `--prune-suppressions` は除外の一覧から発生しなくなった件数を削除し、`--suppress-rule` は指定した規則の今の違反を一覧に加える。どちらも `tools/eslint/eslint-suppressions.json` だけを書き換える。
 
       アイコンの書き出しのコマンドは `vscode/icon.png` を上書きする。
 
@@ -209,7 +227,10 @@ categories:
 
         2026-11-15 に、README の生成のコマンドを `--only docs/layout/index` と `--only docs/index` で実行し、終了コード 0 でそれぞれの `README.md` を書き込み、書き込んだパスを標準出力に出すことを確認した
 
-        2026-11-16 に、アイコンの書き出しのコマンドを Playwright 1.64.0 で実行し、終了コード 0 で 256×256px の PNG を書き込むことを確認した'
+        2026-11-16 に、アイコンの書き出しのコマンドを Playwright 1.64.0 で実行し、終了コード 0 で 256×256px の PNG を書き込むことを確認した
+
+
+        2026-12-11 に、違反が除外の一覧と同じとき `--prune-suppressions`・`--suppress-rule max-params` が終了コード 0 で一覧を変えないことを確認した。一覧の `src/bundle-module.ts` の件数を 1 増やすと `npm run lint:eslint` が終了コード 2 で失敗し、`--prune-suppressions` で元の件数に戻って通ることを確認した。`src/bundle-module.ts` を改名だけすると終了コード 1 で失敗し、一覧の行のキーを更新後のパスにすると終了コード 0 で通ることを確認した'
   - name: 取り込み前の検査
     commands: |-
       手で全件を検査する（Biome・ESLint・ルートと `vscode/` の型検査を順に実行し、最初の失敗で止まる）。

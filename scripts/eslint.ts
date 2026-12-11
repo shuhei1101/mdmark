@@ -15,8 +15,11 @@ const ESLINT_PACKAGE = "tools/eslint/node_modules/eslint/package.json";
 /** `tools/eslint/` の ESLint 9 の実行ファイル（作業ツリーの直下から） */
 const ESLINT_BIN = "tools/eslint/node_modules/eslint/bin/eslint.js";
 
-/** Webview に適用する ESLint の設定（作業ツリーの直下から） */
+/** ESLint の設定（作業ツリーの直下から） */
 const ESLINT_CONFIG = "tools/eslint/eslint.config.js";
+
+/** 既存の違反を件数で固定する ESLint の除外の一覧（作業ツリーの直下から） */
+const ESLINT_SUPPRESSIONS = "tools/eslint/eslint-suppressions.json";
 
 /** 入出力を引き継いで子プロセスを起動し、終了コードを返却する */
 const runInherited: RunCommand = (command, args, cwd) =>
@@ -47,7 +50,16 @@ export const runEslint = async (
   }
   return run(
     process.execPath,
-    [ESLINT_BIN, "-c", ESLINT_CONFIG, "--max-warnings", "0", ...argv],
+    [
+      ESLINT_BIN,
+      "-c",
+      ESLINT_CONFIG,
+      "--suppressions-location",
+      ESLINT_SUPPRESSIONS,
+      "--max-warnings",
+      "0",
+      ...argv,
+    ],
     root,
   );
 };

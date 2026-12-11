@@ -1,0 +1,79 @@
+$ npm run test:unit
+# 実行前から pass したテスト: test_run_eslint_when_install_fails（依存の導入が失敗すると ESLint を起動しない振る舞いは scripts/eslint.ts の runEslint の導入の分岐にあり、48984bd8 で入った。今回は期待値を変えていない）
+
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-lint-typescript-style-rules
+
+ ❯ |unit| tests/unit/scripts/eslint.test.ts (3 tests | 2 failed) 27ms
+   × test_run_eslint 23ms
+   × test_run_eslint_when_not_installed 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/eslint.test.ts > test_run_eslint
+AssertionError: expected [ …(6) ] to deeply equal [ …(8) ]
+
+- Expected
++ Received
+
+  [
+    "tools/eslint/node_modules/eslint/bin/eslint.js",
+    "-c",
+    "tools/eslint/eslint.config.js",
+-   "--suppressions-location",
+-   "tools/eslint/eslint-suppressions.json",
+    "--max-warnings",
+    "0",
+    "a.ts",
+  ]
+
+ ❯ tests/unit/scripts/eslint.test.ts:44:26
+     42|   expect(calls[0]?.command).toBe(process.execPath);
+     43|   expect(calls[0]?.cwd).toBe(root);
+     44|   expect(calls[0]?.args).toEqual([
+       |                          ^
+     45|     "tools/eslint/node_modules/eslint/bin/eslint.js",
+     46|     "-c",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit| tests/unit/scripts/eslint.test.ts > test_run_eslint_when_not_installed
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -8,12 +8,10 @@
+    [
+      "/home/shuhei2441/.nvm/versions/node/v24.14.0/bin/node",
+      "tools/eslint/node_modules/eslint/bin/eslint.js",
+      "-c",
+      "tools/eslint/eslint.config.js",
+-     "--suppressions-location",
+-     "tools/eslint/eslint-suppressions.json",
+      "--max-warnings",
+      "0",
+      "a.ts",
+    ],
+  ]
+
+ ❯ tests/unit/scripts/eslint.test.ts:68:64
+     66|   // 検証
+     67|   expect(code).toBe(0);
+     68|   expect(calls.map(({ command, args }) => [command, ...args])).toEqual…
+       |                                                                ^
+     69|     ["npm", "ci", "--prefix", "tools/eslint"],
+     70|     [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 357 passed (358)
+      Tests  2 failed | 3337 passed (3339)
+   Start at  17:35:13
+   Duration  24.51s (worker 86%, tests 10%, import 4%, transform 1%)
+

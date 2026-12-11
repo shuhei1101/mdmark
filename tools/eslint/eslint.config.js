@@ -12,7 +12,7 @@ import tseslint from "typescript-eslint";
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 /** ESLint を適用する Webview のフォルダ */
 const WEBVIEW = "vscode/src/webview";
-/** 複雑さの規則を適用する TypeScript */
+/** 複雑さと記載方法の規則を適用する TypeScript */
 const COMPLEXITY_FILES = [
   "src/**/*.ts",
   "scripts/**/*.ts",
@@ -23,6 +23,52 @@ const COMPLEXITY_FILES = [
   "vscode/tests/**/*.{ts,tsx}",
 ];
 
+/** `as` で断定してよい DOM の型の名前 */
+const DOM_TYPE_NAME =
+  "/^(HTML\\w*Element|SVG\\w*Element|Element|Node|Text|ShadowRoot|Document|DocumentFragment|EventTarget|\\w*Event)$/";
+/** DOM の型の参照 */
+const DOM_TYPE = `TSTypeReference[typeName.name=${DOM_TYPE_NAME}]`;
+/** `as` で断定してよい型（`const`・DOM の型・DOM の型と `null` だけの union・DOM の型の配列） */
+const ALLOWED_ASSERTION_TYPE = [
+  "TSTypeReference[typeName.name='const']",
+  DOM_TYPE,
+  `TSUnionType:not(:has(> :not(${DOM_TYPE}, TSNullKeyword)))`,
+  `TSArrayType[elementType.typeName.name=${DOM_TYPE_NAME}]`,
+].join(", ");
+
+/** `interface` を除く、記載方法で禁じる構文 */
+const RESTRICTED_SYNTAX = [
+  {
+    selector: "TSEnumDeclaration",
+    message:
+      "enum は使用せず、文字列のユニオン型か as const のオブジェクトで記載する（TypeScript のスタイル type-02）",
+  },
+  {
+    selector:
+      "ClassDeclaration[superClass=null], ClassExpression[superClass=null]",
+    message:
+      "クラスは使用せず、関数とオブジェクトで記載する。Error の派生・カスタム要素・ライブラリの型を継承するクラスだけ使用してよい（TypeScript のスタイル function-01）",
+  },
+  {
+    selector: "TSTypeAssertion",
+    message:
+      "<T>x の型の断定は使用せず、型の注釈か unknown で受けて絞る（TypeScript のスタイル type-05）",
+  },
+  {
+    selector: `TSAsExpression:not(:has(> :matches(${ALLOWED_ASSERTION_TYPE})))`,
+    message:
+      "as の型の断定は、as const と DOM の型だけに使用する。ほかは型の注釈か unknown で受けて絞る（TypeScript のスタイル type-05）",
+  },
+];
+
+/** `declare global`・`declare module` の外の `interface` を禁じる構文 */
+const RESTRICTED_INTERFACE = {
+  selector:
+    "TSInterfaceDeclaration:not(TSModuleDeclaration TSInterfaceDeclaration)",
+  message:
+    "interface は使用せず、type で記載する。ライブラリの拡張と declaration merging だけ使用してよい（TypeScript のスタイル type-01）",
+};
+
 export default defineConfig([
   {
     basePath: REPO_ROOT,
@@ -32,12 +78,41 @@ export default defineConfig([
     basePath: REPO_ROOT,
     files: COMPLEXITY_FILES,
     languageOptions: { parser: tseslint.parser },
-    plugins: { sonarjs },
+    plugins: {
+      sonarjs,
+      "@typescript-eslint": tseslint.plugin,
+      "import-x": importX,
+    },
     rules: {
       complexity: ["error", 10],
       "max-depth": ["error", 4],
-      "max-params": ["error", 3],
+      "max-params": ["error", 1],
       "sonarjs/cognitive-complexity": ["error", 15],
+      "func-style": ["error", "expression"],
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/consistent-type-imports": "error",
+      "import-x/no-default-export": "error",
+      "no-restricted-syntax": [
+        "error",
+        ...RESTRICTED_SYNTAX,
+        RESTRICTED_INTERFACE,
+      ],
+    },
+  },
+  {
+    basePath: REPO_ROOT,
+    files: ["**/*.d.ts"],
+    rules: {
+      "import-x/no-default-export": "off",
+      "no-restricted-syntax": ["error", ...RESTRICTED_SYNTAX],
+    },
+  },
+  {
+    basePath: REPO_ROOT,
+    files: ["**/*.stories.{ts,tsx}"],
+    rules: {
+      "import-x/no-default-export": "off",
     },
   },
   {
@@ -51,8 +126,6 @@ export default defineConfig([
     plugins: {
       boundaries,
       "better-tailwindcss": betterTailwindcss,
-      sonarjs,
-      "import-x": importX,
     },
     languageOptions: {
       parserOptions: {
@@ -81,8 +154,6 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/no-deprecated": "error",
-      "@typescript-eslint/no-non-null-assertion": "error",
-      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       "jsx-a11y/tabindex-no-positive": "error",
       "jsx-a11y/no-noninteractive-tabindex": "error",
       "jsx-a11y/interactive-supports-focus": "error",
@@ -138,22 +209,6 @@ export default defineConfig([
           ],
         },
       ],
-      "func-style": ["error", "expression"],
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "TSEnumDeclaration",
-          message: "enum は使用せず、文字列のユニオン型で記載する",
-        },
-      ],
-      "import-x/no-default-export": "error",
-    },
-  },
-  {
-    basePath: REPO_ROOT,
-    files: [`${WEBVIEW}/**/*.stories.{ts,tsx}`],
-    rules: {
-      "import-x/no-default-export": "off",
     },
   },
 ]);

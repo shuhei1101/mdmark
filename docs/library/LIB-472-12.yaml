@@ -21,16 +21,16 @@ catalogs:
   - name: コマンド
     version: 9.39.5
     entries:
-      - name: eslint -c tools/eslint/eslint.config.js --max-warnings 0
+      - name: eslint -c tools/eslint/eslint.config.js --suppressions-location tools/eslint/eslint-suppressions.json --max-warnings 0
         kind: コマンド
-        purpose: '`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さの規則を、Webview の TypeScript に React・アクセシビリティ・import の向き・Tailwind の規則を適用する'
+        purpose: '`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に複雑さと記載方法（`func-style`・`max-params`・`no-restricted-syntax` の `enum`・`interface`・クラス・型の断定）の規則を、Webview の TypeScript に React・アクセシビリティ・import の向き・Tailwind の規則を適用し、除外の一覧の件数を超える違反だけを報告する'
         description: '`tools/eslint/node_modules/eslint/bin/eslint.js` を node で呼ぶ（直下の `eslint` 10 ではない）。設定の `basePath` を直下にし、引数が無いときは設定の `files` の全てを検査する（`node_modules/`・`dist/`・JavaScript は `ignores` で除外する）'
   - name: 同梱プラグイン
     version: 9.39.5
     entries:
       - name: typescript-eslint 8.72.1
         kind: プラグイン
-        purpose: '`recommendedTypeChecked`・`projectService` で型の情報を使用する規則'
+        purpose: 'Webview では `recommendedTypeChecked`・`projectService` で型の情報を使用する規則。全ての TypeScript ではパーサーと `no-non-null-assertion`・`no-explicit-any`・`consistent-type-imports`'
         description: TypeScript 6.1 未満だけに対応するため、`tools/eslint/` に TypeScript 6.0.3 を入れる
       - name: eslint-plugin-react-hooks 7.1.1
         kind: プラグイン
@@ -51,7 +51,7 @@ catalogs:
         purpose: '`sonarjs/cognitive-complexity`'
       - name: eslint-plugin-import-x 4.17.1
         kind: プラグイン
-        purpose: '`import-x/no-default-export`'
+        purpose: '全ての TypeScript に `import-x/no-default-export`（ストーリーと `*.d.ts` は除く）'
 lead: JavaScript を構文木にして規則を当て、違反を報告する lint のツール。
 purl: pkg:npm/eslint@10.13.0
 dependency_scope: 開発のみ
