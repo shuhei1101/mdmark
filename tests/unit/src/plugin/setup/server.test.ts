@@ -378,13 +378,18 @@ const respondBy =
     handlers[commandKey({ command, args })]?.() ?? { code: 0 };
 
 /** systemctl --user show の Key=Value の行 */
-const showLines = (state: {
+const showLines = ({
+  active,
+  sub,
+  restarts,
+  enabled,
+}: {
   active: string;
   sub?: string;
   restarts?: number;
   enabled?: boolean;
 }) =>
-  `ActiveState=${state.active}\nSubState=${state.sub ?? "running"}\nNRestarts=${state.restarts ?? 0}\nMainPID=${state.active === "active" ? 100 : 0}\nUnitFileState=${state.enabled ? "enabled" : "disabled"}\n`;
+  `ActiveState=${active}\nSubState=${sub ?? "running"}\nNRestarts=${restarts ?? 0}\nMainPID=${active === "active" ? 100 : 0}\nUnitFileState=${enabled ? "enabled" : "disabled"}\n`;
 
 /** 書き込みを数える writeFile */
 const countingWriteFile = () => {

@@ -701,8 +701,8 @@ test("test_unreleased_migration_folders_when_not_git", async () => {
 /** 廃止した図の書き換えの処理と、拡張・設定の読み込みのソース（`convertRetiredDiagrams` は `!`、`convertRetiredEr` は `?` を付ける） */
 const retiredSources = (): Record<string, string> => ({
   "src/map/convert.ts": [
-    'export const convertRetiredDiagrams = (options: { markdown: string }) => ({ markdown: options.markdown + "!" });',
-    'export const convertRetiredEr = (options: { markdown: string }) => ({ markdown: options.markdown + "?" });',
+    'export const convertRetiredDiagrams = ({ markdown }: { markdown: string }) => ({ markdown: markdown + "!" });',
+    'export const convertRetiredEr = ({ markdown }: { markdown: string }) => ({ markdown: markdown + "?" });',
     "",
   ].join("\n"),
   "src/cli/check.ts":
