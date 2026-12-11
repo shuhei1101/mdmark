@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
+import { isRecord } from "../../../../src/shared/narrow.logic.ts";
 
 /** マーカーの設定の検証を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMarkSchema = () => import("../../../../src/render/mark-schema.ts");
@@ -42,10 +43,6 @@ type ErColumn = {
 
 /** JSON Schema の節 */
 type SchemaNode = Record<string, unknown>;
-
-/** 値がオブジェクト（配列を除く）か */
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** `$ref` をスキーマの `$defs` で解く */
 const resolveRef = ({
