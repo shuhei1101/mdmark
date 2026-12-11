@@ -5,6 +5,18 @@ import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { chromium } from "playwright";
 
+declare global {
+  /** 見本のページが `window` に置く、図を描く関数と設定を読む関数 */
+  interface Window {
+    drawMermaidDiagram: (
+      options: Record<string, unknown>,
+    ) => Promise<{ html?: string; error?: string }>;
+    resolveConfig: (options: Record<string, unknown>) => {
+      mermaid: unknown;
+    };
+  }
+}
+
 /** リポジトリの直下 */
 const REPO_ROOT = resolve(import.meta.dirname, "..");
 
@@ -115,16 +127,12 @@ export const writeMermaidFixtures = async (options: {
           const root = document.getElementById("root") as HTMLElement;
           root.classList.toggle("mdmark-theme-dark", dark);
           const moduleUrl = "/mermaid.esm.min.mjs";
-          const mermaid = ((await import(moduleUrl)) as { default: unknown })
-            .default;
-          const page = window as unknown as {
-            drawMermaidDiagram: (
-              options: Record<string, unknown>,
-            ) => Promise<{ html?: string; error?: string }>;
-            resolveConfig: (options: Record<string, unknown>) => {
-              mermaid: unknown;
-            };
-          };
+          const loaded: unknown = await import(moduleUrl);
+          const mermaid: unknown =
+            typeof loaded === "object" && loaded !== null
+              ? Reflect.get(loaded, "default")
+              : undefined;
+          const page = window;
           const result = await page.drawMermaidDiagram({
             mermaid,
             source,

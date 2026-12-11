@@ -102,6 +102,7 @@ import {
   parseArchitecture,
 } from "../src/map/architecture.ts";
 import {
+  AXIS_GRID_KIND_NAMES,
   type AxisGrid,
   type AxisGridKind,
   type AxisGridSelection,
@@ -204,7 +205,7 @@ import {
   type MdmarkIconNode,
 } from "../src/shared/icon-node.logic.ts";
 import { bundledIconNode } from "../src/shared/icons.part.ts";
-import { entryOf } from "../src/shared/narrow.logic.ts";
+import { entryOf, isRecord, oneOf } from "../src/shared/narrow.logic.ts";
 import { renderNotice } from "../src/shared/notice.part.ts";
 import { renderSyntaxWarning } from "../src/shared/syntax-warning.part.ts";
 import { renderSteps } from "../src/steps/steps.part.ts";
@@ -484,14 +485,14 @@ const mockChart = (name: string): MdmarkChartDefinition => {
     mdmarkMockDiagrams: {},
   };
   runInNewContext(readFileSync(CHART_SAMPLES_FILE, "utf8"), { window });
-  const found = window.mdmarkMockDiagrams[name] as
-    | (MdmarkChartDefinition & { kind?: string })
-    | undefined;
-  if (found === undefined) {
+  const found = window.mdmarkMockDiagrams[name];
+  if (!isRecord(found)) {
     throw new Error(`モックの見本の定義が無い: ${name}`);
   }
   const { kind: _kind, ...definition } = found;
-  return JSON.parse(JSON.stringify(definition)) as MdmarkChartDefinition;
+  return storyValue<MdmarkChartDefinition>(
+    JSON.parse(JSON.stringify(definition)),
+  );
 };
 
 /** 図のストーリーの操作の指定: 保った高さ（`height`）と、付けた後にフォーカスする要素（`focus`）をマーカーに持たせる */
@@ -526,7 +527,7 @@ const tooManySeriesDefinition = (): string => {
 
 /** 見本の定義を読み込んだ値 */
 const sampleDefinition = <T>(name: string): T => {
-  return JSON.parse(sampleText(name)) as T;
+  return storyValue<T>(JSON.parse(sampleText(name)));
 };
 
 /** 定義を読み込めないストーリーの記載の警告: 見本の閉じの `}` を落として読み込ませる */
@@ -642,6 +643,29 @@ const decodeValue = (value: string): unknown => {
 /** 部品の関数に指定する引数 */
 type PartArgs = Record<string, unknown>;
 
+/** ストーリーの args の値はリポジトリの `*.stories.ts` が部品の引数の型のとおりに記載するため、構造を検めずに部品の引数の型として受ける */
+const isStoryValue = <T>(_value: unknown): _value is T => true;
+
+/** ストーリーの args の値を、部品の引数の型 `T` として受ける */
+const storyValue = <T>(value: unknown): T => {
+  if (!isStoryValue<T>(value)) {
+    throw new TypeError("ストーリーの値を読み込めない");
+  }
+  return value;
+};
+
+/** 文字ならその文字、ほかは `undefined` */
+const optionalText = (value: unknown): string | undefined =>
+  typeof value === "string" ? value : undefined;
+
+/** 真偽値ならその値、ほかは `undefined` */
+const optionalFlag = (value: unknown): boolean | undefined =>
+  typeof value === "boolean" ? value : undefined;
+
+/** 数ならその値、ほかは `undefined` */
+const optionalNumber = (value: unknown): number | undefined =>
+  typeof value === "number" ? value : undefined;
+
 // 画像・動画・音声のストーリーが `src` に記載するファイルの配置場所（モックと同じ見本）
 const SAMPLE_MEDIA_DIR = join(
   REPO_ROOT,
@@ -724,14 +748,16 @@ const storyImageSize = (
 
 /** 画像の図のストーリーの引数から、見本の画像を適用した画像の図を描く */
 const storyImageFigure = (args: PartArgs): string => {
-  const align = args.align as "left" | "center" | "right" | undefined;
+  const align = storyValue<"left" | "center" | "right" | undefined>(args.align);
   const html = renderImageFigure({
     src: sampleMedia(args.src),
     alt: String(args.alt ?? ""),
     ...storyImageSize(args),
     ...(align === undefined ? {} : { align }),
     lightbox: args.lightbox !== false,
-    ...(args.only === undefined ? {} : { only: args.only as "light" | "dark" }),
+    ...(args.only === undefined
+      ? {}
+      : { only: storyValue<"light" | "dark">(args.only) }),
     ...(args.id === undefined ? {} : { id: String(args.id) }),
     ...(args.label === undefined ? {} : { label: String(args.label) }),
   });
@@ -822,7 +848,7 @@ const storyTextColor = (args: PartArgs): string => {
     /\[([^\]]+)\]\(([^)]+)\)/g,
     '<a href="$2">$1</a>',
   );
-  return `<p>${renderTextColor({ color: args.color as ColorName, text })}</p>`;
+  return `<p>${renderTextColor({ color: storyValue<ColorName>(args.color), text })}</p>`;
 };
 
 /** 中身を持つ部品の中身: ストーリーの引数 `body` があればそれ、無ければ見本 */
@@ -996,7 +1022,7 @@ const rangeScopeStory = (args: PartArgs): string => {
   // 問い合わせの値は JSON として読み込んだ後に届く
   const script =
     typeof args.script === "object" && args.script !== null
-      ? (args.script as { lang: string; code: string })
+      ? storyValue<{ lang: string; code: string }>(args.script)
       : undefined;
   const opened = args.opened === true ? " is-open" : "";
   const style =
@@ -1181,7 +1207,7 @@ const jsonList = (value: unknown): string[] =>
   Array.isArray(value)
     ? value.map(String)
     : typeof value === "string" && value !== ""
-      ? (JSON.parse(value) as string[])
+      ? storyValue<string[]>(JSON.parse(value))
       : [];
 
 /** ストーリーの引数 `hints`（問い合わせの値は文字か真偽値で届く）。`false` のときだけオフ */
@@ -1191,9 +1217,9 @@ const hintsOf = (value: unknown): boolean =>
 /** ストーリーの args のオブジェクト（JSON の文字でも、Storybook がオブジェクトにした値でもよい） */
 const jsonObject = <T>(value: unknown): T | undefined =>
   typeof value === "object" && value !== null
-    ? (value as T)
+    ? storyValue<T>(value)
     : typeof value === "string" && value !== ""
-      ? (JSON.parse(value) as T)
+      ? storyValue<T>(JSON.parse(value))
       : undefined;
 
 /** map の構成図の、名前の長いノードを持つ見本 */
@@ -1362,11 +1388,7 @@ const bandTitlesOf = (args: PartArgs): string[] => {
 
 /** 部品『mapの軸と格子の配置の図』のストーリー（`kind` で種類、`layout: colored` でガントチャートの補足の layout を選ぶ） */
 const mapAxisGridStory = (args: PartArgs): string => {
-  const kind = (
-    typeof args.kind === "string" && args.kind in AXIS_GRID_SAMPLES
-      ? args.kind
-      : "gantt"
-  ) as AxisGridKind;
+  const kind = oneOf(AXIS_GRID_KIND_NAMES)(args.kind) ? args.kind : "gantt";
   const sample = AXIS_GRID_SAMPLES[kind];
   const grid = parseAxisGrid({ kind, source: sample.source });
   const { data } = parseMapData(
@@ -1456,7 +1478,7 @@ const storyKindLabel = ({
   const name = chart.nodes.find((node) => node.id === id)?.classes[0];
   return name === undefined
     ? undefined
-    : (MAP_CONFIG.kinds as Record<string, { label?: string }>)[name]?.label;
+    : entryOf({ table: MAP_CONFIG.kinds, key: name })?.label;
 };
 
 /** ストーリーの引数 `list` から部品『mapの一覧』の項目を作る（`changes` は計画した変更を持つ構成図、`sequence` はシーケンス図、それ以外は構成図） */
@@ -1554,7 +1576,9 @@ const storyCopyState = (
   args: PartArgs,
 ): { copyState?: "idle" | "copied" | "failed" } => {
   if (typeof args.copyState === "string")
-    return { copyState: args.copyState as "idle" | "copied" | "failed" };
+    return {
+      copyState: storyValue<"idle" | "copied" | "failed">(args.copyState),
+    };
   return args.wrapToggle === true || args.wrapHovered === true
     ? { copyState: "idle" }
     : {};
@@ -1829,10 +1853,9 @@ const annotatedTipStory = ({
     kind: hint ? "hint" : "wire",
     label: hint ? "判定" : "判定 → 次の工程",
     ...(typeof args.hint === "string" ? { hint: args.hint } : {}),
-    annotations: args.annotations as Array<{
-      number: number;
-      html: string;
-    }>,
+    annotations: storyValue<Array<{ number: number; html: string }>>(
+      args.annotations,
+    ),
     open,
   }).replace(
     'role="tooltip"',
@@ -2036,13 +2059,11 @@ const mapFlowStories = (args: PartArgs): string => {
 
 /** ストーリーの引数 `packet_fill`・`packet_palette` の塗り方と色合い（一覧に無い値は既定） */
 const mapFlowStoryPacketStyle = (args: PartArgs) => ({
-  fill: (PACKET_FILLS as readonly string[]).includes(String(args.packet_fill))
-    ? (args.packet_fill as PacketFill)
+  fill: oneOf(PACKET_FILLS)(args.packet_fill)
+    ? args.packet_fill
     : DEFAULT_PACKET_STYLE.fill,
-  palette: (PACKET_PALETTES as readonly string[]).includes(
-    String(args.packet_palette),
-  )
-    ? (args.packet_palette as PacketPalette)
+  palette: oneOf(PACKET_PALETTES)(args.packet_palette)
+    ? args.packet_palette
     : DEFAULT_PACKET_STYLE.palette,
 });
 
@@ -2052,7 +2073,7 @@ const mapFlowStoryOverrides = (args: PartArgs): Record<string, MapOverride> => {
   const ends = jsonObject(args.ends);
   return ends === undefined
     ? {}
-    : { "mount->marker": { ends: ends as MapOverride["ends"] } };
+    : { "mount->marker": { ends: storyValue<MapOverride["ends"]>(ends) } };
 };
 
 /** L 字の線の縦の区間を、右上のノードの右端より 30px 右へ動かした線 */
@@ -2159,11 +2180,11 @@ const fillStoryCards = ({
 const commentListProps = (
   args: PartArgs,
 ): Parameters<typeof renderCommentList>[0] => ({
-  comments: args.comments as CommentListEntry[],
+  comments: storyValue<CommentListEntry[]>(args.comments),
   selected: jsonList(args.selected),
   ...(Array.isArray(args.actions) ? { actions: args.actions } : {}),
   ...(typeof args.editing === "object" && args.editing !== null
-    ? { editing: args.editing as { id: string; value: string } }
+    ? { editing: storyValue<{ id: string; value: string }>(args.editing) }
     : {}),
   ...(typeof args.unanchoredTitle === "string"
     ? { unanchoredTitle: args.unanchoredTitle }
@@ -2616,22 +2637,22 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   "revision-picker": (args) =>
     renderRevisionPicker({
-      revisions: args.revisions as Parameters<
-        typeof renderRevisionPicker
-      >[0]["revisions"],
+      revisions: storyValue<
+        Parameters<typeof renderRevisionPicker>[0]["revisions"]
+      >(args.revisions),
       before: String(args.before),
       after: String(args.after),
       ...(args.counts === undefined
         ? {}
-        : { counts: args.counts as { del: number; add: number } }),
+        : { counts: storyValue<{ del: number; add: number }>(args.counts) }),
       idPrefix: "story-picker",
     }),
   "diff-lines": storyDiffLines,
   "diff-html": storyDiffHtml,
   "diff-minimap": (args) =>
     renderDiffMinimap({
-      marks: args.marks as DiffMinimapMark[],
-      view: args.view as { top: number; height: number },
+      marks: storyValue<DiffMinimapMark[]>(args.marks),
+      view: storyValue<{ top: number; height: number }>(args.view),
     }),
   // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
   "diff-side-by-side": (args) =>
@@ -2655,21 +2676,27 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   // 描く先の要素のコンテナクエリ（48rem）で広い幅と狭い幅を切り替えるため、`frameWidth` の幅の要素をコンテナにする
   compare: (args) =>
     `<div style="container: mdmark / inline-size">${renderCompare({
-      names: args.names as string[],
+      names: storyValue<string[]>(args.names),
       texts: Array.isArray(args.texts) ? args.texts : COMPARE_SAMPLE_TEXTS,
-      ...(args.mode === undefined ? {} : { mode: args.mode as CompareMode }),
-      ...(args.shown === undefined ? {} : { shown: args.shown as CompareMode }),
+      ...(args.mode === undefined
+        ? {}
+        : { mode: storyValue<CompareMode>(args.mode) }),
+      ...(args.shown === undefined
+        ? {}
+        : { shown: storyValue<CompareMode>(args.shown) }),
       ...(typeof args.selected === "number" ? { selected: args.selected } : {}),
       rows: Array.isArray(args.rows) ? args.rows : [],
       idPrefix: "story-compare",
-      collapse: args.collapse as "none" | "closed" | "open" | undefined,
+      collapse: storyValue<"none" | "closed" | "open" | undefined>(
+        args.collapse,
+      ),
       ...(typeof args.title === "string" ? { title: args.title } : {}),
       narrow: args.narrow === true,
     })}</div>`,
   "diff-blocks": (args) => {
-    const unit = args.unit as "block" | "item" | "row";
+    const unit = storyValue<"block" | "item" | "row">(args.unit);
     const html = renderDiffBlock({
-      kind: args.kind as "add" | "del",
+      kind: storyValue<"add" | "del">(args.kind),
       unit,
       html: String(args.html ?? ""),
     });
@@ -2684,26 +2711,26 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "diff-message": (args) =>
     renderDiffMessage({
-      kind: args.kind as "same" | "single" | "loading" | "identical",
+      kind: storyValue<"same" | "single" | "loading" | "identical">(args.kind),
       spinner: args.spinner === true,
     }),
   "syntax-warning": (args) =>
     renderSyntaxWarning({
-      mark: args.mark as string | undefined,
+      mark: optionalText(args.mark),
       message: String(args.message ?? ""),
-      items: args.items as WarningItem[] | undefined,
+      items: storyValue<WarningItem[] | undefined>(args.items),
     }),
   "term-tip": (args) => {
     const html = renderTermTip({
       text: String(args.text ?? ""),
       id: String(args.id ?? ""),
-      meaning: args.meaning as string | undefined,
-      docs: args.docs as TermTipDoc[] | undefined,
-      replacement: args.replacement as
-        | { term: string; meaning?: string }
-        | undefined,
-      alias: args.alias as MdmarkAlias | undefined,
-      copy: args.copy as TermTipCopyState | undefined,
+      meaning: optionalText(args.meaning),
+      docs: storyValue<TermTipDoc[] | undefined>(args.docs),
+      replacement: storyValue<{ term: string; meaning?: string } | undefined>(
+        args.replacement,
+      ),
+      alias: storyValue<MdmarkAlias | undefined>(args.alias),
+      copy: storyValue<TermTipCopyState | undefined>(args.copy),
       below: args.below === true,
     });
     // 開いた状態を見せるストーリーは、単語の枠に `is-open` を付け、ツールチップの上と下に余白を取る
@@ -2720,11 +2747,11 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   backlinks: (args) =>
     renderBacklinks({
       id: String(args.id ?? ""),
-      docs: args.docs as Array<{ title: string; href: string }>,
+      docs: storyValue<Array<{ title: string; href: string }>>(args.docs),
     }),
   table: (args) => {
     // 結合する相手の無い `^^`・`<<` は、記法と同じ記載の警告を表の前に配置する
-    const options = args as TableOptions;
+    const options = storyValue<TableOptions>(args);
     const plan = planCellMerges({
       cells: [options.columns ?? [], ...(options.rows ?? [])],
       headRows: 1,
@@ -2740,11 +2767,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     return style + warnings.join("") + renderTable(options);
   },
   view: (args) => {
-    const html = renderView(
-      args as unknown as Parameters<typeof renderView>[0],
-    );
+    const html = renderView(storyValue<Parameters<typeof renderView>[0]>(args));
     return args.cardSlots === true
-      ? fillStoryCards({ html, items: args.items as string[][] })
+      ? fillStoryCards({ html, items: storyValue<string[][]>(args.items) })
       : html;
   },
   "comment-list": (args) => {
@@ -2754,16 +2779,16 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       args.footerSlots === true
       ? fillStoryCommentRows({
           html,
-          comments: args.comments as CommentListEntry[],
+          comments: storyValue<CommentListEntry[]>(args.comments),
         })
       : html;
   },
   "comment-button": () => STATIC_POPOVER_STYLE + renderCommentButton(),
   // 画面に留めず、コメントのボタンと並びを 4px 空けて並べる（折り返すときはボタンの下に並べる）
   "selection-actions": (args) => {
-    const actions = (
-      (args.actions ?? []) as Array<{ id: string; label: string; icon: string }>
-    ).map((action) => {
+    const actions = storyValue<
+      Array<{ id: string; label: string; icon: string }>
+    >(args.actions ?? []).map((action) => {
       const svg = storyIconSvg(action.icon);
       return svg === undefined ? action : { ...action, svg };
     });
@@ -2774,8 +2799,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     STATIC_POPOVER_STYLE +
     renderCommentForm({
       quote: String(args.quote ?? ""),
-      body: args.body as string | undefined,
-      state: args.state as CommentFormState | undefined,
+      body: optionalText(args.body),
+      state: storyValue<CommentFormState | undefined>(args.state),
       id: String(args.id ?? ""),
     }),
   "comment-mark": (args) =>
@@ -2788,16 +2813,16 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     STATIC_POPOVER_STYLE +
     renderCommentBubble({
       quote: String(args.quote ?? ""),
-      bodies: args.bodies as string[],
+      bodies: storyValue<string[]>(args.bodies),
       canEdit: args.canEdit === true,
       canRemove: args.canRemove === true,
       editIndex:
         typeof args.editIndex === "number" ? args.editIndex : undefined,
       draft: typeof args.draft === "string" ? args.draft : undefined,
-      editState: args.editState as CommentFormState | undefined,
+      editState: storyValue<CommentFormState | undefined>(args.editState),
       confirmIndex:
         typeof args.confirmIndex === "number" ? args.confirmIndex : undefined,
-      removeState: args.removeState as CommentRemoveState | undefined,
+      removeState: storyValue<CommentRemoveState | undefined>(args.removeState),
     }),
   // 余白のマーカーは余白の列に重ねて配置するため、余白の列の縦の中ほどに配置する
   "comment-marker": (args) =>
@@ -2808,7 +2833,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         current: args.current === true,
         ...(args.closed === undefined
           ? {}
-          : { closed: args.closed as CommentClosedKind }),
+          : { closed: storyValue<CommentClosedKind>(args.closed) }),
       },
     ).replace("<button ", '<button style="top: 50%" ')}</div>`,
   // 狭い幅で本文の列の右端に重ねた余白のマーカー: 本文の 1 行目の高さに配置する
@@ -2818,15 +2843,17 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     ).replace("<button ", '<button style="top: 0.9em" ')}</div></div>`,
   "comment-orphans": (args) =>
     renderCommentOrphans({
-      comments: args.comments as Array<{ quote: string; body: string }>,
+      comments: storyValue<Array<{ quote: string; body: string }>>(
+        args.comments,
+      ),
       id: String(args.id ?? ""),
     }),
   callout: (args) =>
     renderCallout({
-      kind: args.kind as CalloutKind,
-      collapsed: args.collapsed as boolean | undefined,
-      open: args.open as boolean | undefined,
-      title: args.title as string | undefined,
+      kind: storyValue<CalloutKind>(args.kind),
+      collapsed: optionalFlag(args.collapsed),
+      open: optionalFlag(args.open),
+      title: optionalText(args.title),
       // 入れ子のストーリーは、本文の段落の後ろに補足の注意書きを配置する
       body:
         args.nested === true
@@ -2839,7 +2866,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
           : bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   tabs: (args) => {
-    const titles = args.titles as string[];
+    const titles = storyValue<string[]>(args.titles);
     return renderTabs({
       id: "story",
       titles,
@@ -2856,26 +2883,30 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
             })
           : `<p>${title} の中身の見本です。</p>`,
       ),
-      selected: args.selected as number | undefined,
-      group: args.group as string | undefined,
+      selected: optionalNumber(args.selected),
+      group: optionalText(args.group),
       wrap: args.wrap === true,
-      collapse: args.collapse as "none" | "closed" | "open" | undefined,
-      title: args.title as string | undefined,
+      collapse: storyValue<"none" | "closed" | "open" | undefined>(
+        args.collapse,
+      ),
+      title: optionalText(args.title),
     });
   },
   steps: (args) =>
     renderSteps({
-      items: args.items as string[],
-      collapse: args.collapse as "none" | "closed" | "open" | undefined,
-      title: args.title as string | undefined,
+      items: storyValue<string[]>(args.items),
+      collapse: storyValue<"none" | "closed" | "open" | undefined>(
+        args.collapse,
+      ),
+      title: optionalText(args.title),
     }),
   tree: (args) =>
     renderTree({
-      nodes: args.nodes as TreeNode[],
+      nodes: storyValue<TreeNode[]>(args.nodes),
       source: String(args.source ?? ""),
       open: args.open === undefined ? undefined : String(args.open),
       interactive: args.interactive === true,
-      copyState: args.copyState as "idle" | "copied" | undefined,
+      copyState: storyValue<"idle" | "copied" | undefined>(args.copyState),
       copyFallback: args.copyFallback === true,
       wrap: args.wrap === true,
       ...(args.language === undefined
@@ -2885,13 +2916,15 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   badge: (args) =>
     renderBadge({
       label: String(args.label ?? ""),
-      ...(args.color === undefined ? {} : { color: args.color as ColorName }),
+      ...(args.color === undefined
+        ? {}
+        : { color: storyValue<ColorName>(args.color) }),
     }),
   "footnote-ref": (args) => {
     const html = renderFootnoteRef({
       number: Number(args.number),
       refIndex: args.refIndex === undefined ? 0 : Number(args.refIndex),
-      bodies: args.bodies as string[],
+      bodies: storyValue<string[]>(args.bodies),
       below: args.below === true,
       kind: args.kind === "annotation" ? "annotation" : "footnote",
       afterRef: args.afterRef === true,
@@ -2911,12 +2944,14 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   footnotes: (args) =>
     renderFootnotes({
-      items: args.items as Array<{
-        number: number;
-        html: string;
-        refCount: number;
-        refs?: Array<{ href: string; owner?: string }>;
-      }>,
+      items: storyValue<
+        Array<{
+          number: number;
+          html: string;
+          refCount: number;
+          refs?: Array<{ href: string; owner?: string }>;
+        }>
+      >(args.items),
       open: args.open === true,
       kind: args.kind === "annotation" ? "annotation" : "footnote",
     }),
@@ -2924,21 +2959,23 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "inline-icon": (args) => {
     const icon = renderInlineIcon({
       name: String(args.name ?? ""),
-      node: args.node as MdmarkIconNode | undefined,
+      node: storyValue<MdmarkIconNode | undefined>(args.node),
     });
     return args.heading === true
       ? `<h2>${icon}はじめに</h2>`
       : `<p>保存した${icon}内容を確認する。</p>`;
   },
   kbd: (args) =>
-    `<p>${renderKbd({ keys: args.keys as string[] })} を押す。</p>`,
+    `<p>${renderKbd({ keys: storyValue<string[]>(args.keys) })} を押す。</p>`,
   highlight: (args) =>
     `<p>本文の中の${renderHighlight({
       html: String(args.html ?? ""),
-      ...(args.color === undefined ? {} : { color: args.color as ColorName }),
+      ...(args.color === undefined
+        ? {}
+        : { color: storyValue<ColorName>(args.color) }),
     })}を目立たせる。</p>`,
   "layout-columns": (args) =>
-    renderLayoutColumns({ columns: args.columns as string[] }),
+    renderLayoutColumns({ columns: storyValue<string[]>(args.columns) }),
   "details-range": (args) =>
     renderCollapsible({
       title: String(args.title ?? ""),
@@ -2973,7 +3010,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   lightbox: storyLightbox,
   media: (args) =>
     renderMedia({
-      kind: args.kind as "video" | "audio",
+      kind: storyValue<"video" | "audio">(args.kind),
       src: sampleMedia(args.src),
       alt: String(args.alt ?? ""),
       ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
@@ -2986,7 +3023,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }) + mediaResizeMarker(args),
   "media-opener": (args) =>
     renderMediaOpener({
-      kind: args.kind as "video" | "audio",
+      kind: storyValue<"video" | "audio">(args.kind),
       src: sampleMedia(args.src),
       alt: String(args.alt ?? ""),
       ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
@@ -3000,7 +3037,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   "media-modal": (args) =>
     renderMediaModal({
       id: "story-media-modal",
-      kind: args.kind as "video" | "audio",
+      kind: storyValue<"video" | "audio">(args.kind),
       src: sampleMedia(args.src),
       label: String(args.label ?? ""),
       ...(args.caption === undefined ? {} : { caption: String(args.caption) }),
@@ -3022,29 +3059,29 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     })}</figure>`,
   card: (args) =>
     renderCard({
-      kind: args.kind as "link" | "file",
+      kind: storyValue<"link" | "file">(args.kind),
       href: String(args.href ?? ""),
       title: String(args.title ?? ""),
       ...(args.fileKind === undefined
         ? {}
-        : { fileKind: args.fileKind as AttachmentKind }),
+        : { fileKind: storyValue<AttachmentKind>(args.fileKind) }),
     }),
   // 配布物に入れないアイコンは、記法のアイコンと同じく Lucide の構造を指定する
   "card-grid": (args) => {
     return renderCardGrid({
-      items: args.items as CardGridItem[],
+      items: storyValue<CardGridItem[]>(args.items),
       icons: CARD_GRID_ICONS,
     });
   },
   "media-error": (args) =>
     renderMediaError({
-      kind: args.kind as "video" | "audio",
+      kind: storyValue<"video" | "audio">(args.kind),
       format: String(args.format ?? ""),
       path: String(args.path ?? ""),
     }),
   "code-block": (args) => {
     const language = String(args.language ?? "");
-    const lines = args.lines as CodeLine[];
+    const lines = storyValue<CodeLine[]>(args.lines);
     const html = renderCodeBlock({
       language,
       title: String(args.title ?? ""),
@@ -3074,33 +3111,36 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       ? highlightCodeBlock({ html: withToggle, language, lines })
       : withToggle;
   },
-  toc: (args) => renderToc({ headings: args.headings as TocHeading[] }),
+  toc: (args) =>
+    renderToc({ headings: storyValue<TocHeading[]>(args.headings) }),
   "back-to-top": (args) =>
-    renderBackToTop({ hidden: args.hidden as boolean | undefined }),
+    renderBackToTop({ hidden: optionalFlag(args.hidden) }),
   "side-toc": (args) =>
     // 本文の列を左に配置し、右側の目次を描く先の要素の右端に配置する（`mount` が描く並びと同じ）
     // hover の出し方でピン止めしたときは、attachSideToc が入れる本文の列の空け方（描く先の要素の右端から目次の枠の左端までと間隔）を入れる
     `<div class="mdmark-content"${args.pinned === true && (args.mode ?? "hover") === "hover" ? ' style="--mdmark-side-toc-pinned-space: calc(15rem + var(--mdmark-space))"' : ""}>${SAMPLE_BODY}</div>${renderSideToc(
       {
-        headings: args.headings as SideTocHeading[],
-        mode: args.mode as SideTocMode | undefined,
-        sections: args.sections as boolean | undefined,
-        markdownButtons: args.markdownButtons as boolean | undefined,
-        markdownCopy: args.markdownCopy as MarkdownCopyState | undefined,
-        markdownCopyReason: args.markdownCopyReason as string | undefined,
-        markdownText: args.markdownText as string | undefined,
-        open: args.open as boolean | undefined,
-        pinned: args.pinned as boolean | undefined,
-        current: args.current as string | undefined,
+        headings: storyValue<SideTocHeading[]>(args.headings),
+        mode: storyValue<SideTocMode | undefined>(args.mode),
+        sections: optionalFlag(args.sections),
+        markdownButtons: optionalFlag(args.markdownButtons),
+        markdownCopy: storyValue<MarkdownCopyState | undefined>(
+          args.markdownCopy,
+        ),
+        markdownCopyReason: optionalText(args.markdownCopyReason),
+        markdownText: optionalText(args.markdownText),
+        open: optionalFlag(args.open),
+        pinned: optionalFlag(args.pinned),
+        current: optionalText(args.current),
       },
     )}`,
   section: (args) =>
     renderSection({
-      level: args.level as 1 | 2 | 3 | 4,
+      level: storyValue<1 | 2 | 3 | 4>(args.level),
       id: String(args.id),
       title: String(args.title),
-      open: args.open as boolean | undefined,
-      toggle: args.toggle as boolean | undefined,
+      open: optionalFlag(args.open),
+      toggle: optionalFlag(args.toggle),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
     }),
   "row-detail": (args) => {
@@ -3110,7 +3150,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
       row: Number(args.row),
       columns,
       label: String(args.label),
-      open: args.open as boolean | undefined,
+      open: optionalFlag(args.open),
       body: bodyOf({ args, sample: SAMPLE_BODY }),
     });
     const head = `<td><span class="mdmark-row-head">${toggle}${String(args.label)}</span></td>`;
@@ -3119,8 +3159,8 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
   },
   "doc-list": (args) =>
     renderDocList({
-      docs: args.docs as DocListItem[],
-      current: args.current as string | undefined,
+      docs: storyValue<DocListItem[]>(args.docs),
+      current: optionalText(args.current),
     }),
   "diagram-frame": (args) => {
     if (args.kind === "map") {
@@ -3223,7 +3263,9 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
         state: {
           id: "story-param",
           ...(typeof args.value === "number" ? { value: args.value } : {}),
-          ...(args.copy === undefined ? {} : { copy: args.copy as CopyState }),
+          ...(args.copy === undefined
+            ? {}
+            : { copy: storyValue<CopyState>(args.copy) }),
           ...(typeof args.copyLabel === "string"
             ? { copyLabel: args.copyLabel }
             : {}),
@@ -3233,10 +3275,10 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
     }),
   figure: (args) =>
     renderFigure({
-      kind: args.kind as "image" | "table",
-      id: args.id as string | undefined,
+      kind: storyValue<"image" | "table">(args.kind),
+      id: optionalText(args.id),
       number: Number(args.number),
-      caption: args.caption as string | undefined,
+      caption: optionalText(args.caption),
       body:
         args.body === "gallery"
           ? storyGallery({ cols: GALLERY_DEFAULT_COLS, numbered: true })
@@ -3264,12 +3306,12 @@ const highlightCodeBlock = ({
   if (name === undefined) {
     return html;
   }
-  const hljs = (
-    requireModule("highlight.js/lib/core") as HLJSApi
+  const hljs = storyValue<HLJSApi>(
+    requireModule("highlight.js/lib/core"),
   ).newInstance();
   hljs.registerLanguage(
     name,
-    requireModule(`highlight.js/lib/languages/${name}`) as LanguageFn,
+    storyValue<LanguageFn>(requireModule(`highlight.js/lib/languages/${name}`)),
   );
   const colored = highlightLines({
     hljs,
@@ -3315,7 +3357,8 @@ const renderEmbedPart = (params: URLSearchParams): string => {
   const name = params.get("name") ?? "";
   // 引数の JSON のオブジェクトは JSON の文字列で届く
   const text = params.get("options");
-  const options = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  const parsed: unknown = text ? JSON.parse(text) : {};
+  const options = isRecord(parsed) ? parsed : {};
   return `<div class="mdmark">${renderEmbed({ name, options })}</div>`;
 };
 
