@@ -18,7 +18,7 @@ export type CommentListEntry = {
     location?: string | undefined;
 };
 /** 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる */
-export declare const renderCommentList: (props: {
+export declare const renderCommentList: ({ comments, actions, editing, emptyText, removed: removedProp, selected: selectedProp, leadSlots, bodySlots, footerSlots, unanchoredTitle, quoteLines, id: idProp, }: {
     comments: CommentListEntry[];
     selected?: string[];
     actions?: Array<{

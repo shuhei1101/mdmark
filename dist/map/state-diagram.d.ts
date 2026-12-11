@@ -54,7 +54,10 @@ export declare const stateToFlowchart: (diagram: StateDiagram) => {
     loops: StateTransition[];
 };
 /** 部品『mapの状態遷移図』に指定する形状・同じ状態への遷移と、ノードの大きさ・上に空ける高さの上書き */
-export declare const statePartInputs: (chart: Flowchart, loops: StateTransition[]) => {
+export declare const statePartInputs: ({ chart, loops, }: {
+    chart: Flowchart;
+    loops: StateTransition[];
+}) => {
     shapes: Record<string, MapStateShape>;
     loops: MapStateLoop[];
     overrides: Record<string, MapOverride>;

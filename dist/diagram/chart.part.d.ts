@@ -1,6 +1,5 @@
 import type { MdmarkChartDefinition, MdmarkChartType } from "./definition.ts";
 import { type DiagramPart } from "./diagram.part.ts";
-/** グラフの点の形状より広い、ツールチップを取得する透明の円の半径（px） */
 export declare const ITEM_HIT_RADIUS = 12;
 /** グラフの項目 1 つ */
 type ChartItem = {
@@ -12,7 +11,7 @@ type ChartItem = {
     definition: MdmarkChartDefinition;
 };
 /** グラフの項目の値の文（部品設計『図のツールチップ』の `value`） */
-export declare function chartItemText(item: ChartItem): string;
+export declare const chartItemText: (item: ChartItem) => string;
 /** 系列の点の形状 */
 type PointShape = "circle" | "square" | "triangle" | "diamond" | "triangle-down" | "cross";
 /** 系列の塗りの模様 */
@@ -34,9 +33,16 @@ export declare const SERIES_STYLES: readonly SeriesStyle[];
 export declare const POINT_SIZE = 4.5;
 export declare const SCATTER_POINT_SIZE = 5.5;
 /** 系列の点のマーカー（`SERIES_STYLES` の点の形状） */
-export declare function pointSvg(series: number, at: [number, number], size?: number): string;
+export declare const pointSvg: ({ series, at, size, }: {
+    series: number;
+    at: [number, number];
+    size?: number;
+}) => string;
 /** 系列の塗りの模様（`SERIES_STYLES` の塗りの模様）の `pattern` */
-export declare function fillPatterns(id: string): string;
+export declare const fillPatterns: (id: string) => string;
 /** グラフを種類ごとに描く。定義は `readDefinition` が構造を確認したもの。`id` は塗りの模様の `pattern` の `id` の頭 */
-export declare function renderChart(definition: MdmarkChartDefinition, id: string): DiagramPart;
+export declare const renderChart: ({ definition, id, }: {
+    definition: MdmarkChartDefinition;
+    id: string;
+}) => DiagramPart;
 export {};

@@ -1,6 +1,6 @@
-/** `mount` の `opts.diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
+/** `mount` の `diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
 export declare const diffModes: readonly ["button", "open", "blocks", "side-by-side"];
-/** `mount` の `opts.diffMode` の値 */
+/** `mount` の `diffMode` の値 */
 export type DiffMode = (typeof diffModes)[number];
 /** 文書の変更の 1 回分 */
 export type DiffRevision = {
@@ -28,6 +28,6 @@ export type DiffSource = {
     content: (target: DiffContentTarget) => Promise<string>;
 };
 /** `revisions` が返却した値がリビジョンの配列の構造かを検め、構造が合うときだけその配列を返却する。構造が合わなければ位置を含む `TypeError` を投げる */
-export declare function checkRevisions(value: unknown): DiffRevision[];
-/** `opts.diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */
-export declare function normalizeDiffMode(value: unknown): DiffMode;
+export declare const checkRevisions: (value: unknown) => DiffRevision[];
+/** `diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する */
+export declare const normalizeDiffMode: (value: unknown) => DiffMode;

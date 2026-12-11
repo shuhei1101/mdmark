@@ -12122,6 +12122,16 @@ function parse(src, reviver, options) {
   return doc.toJS(Object.assign({ reviver: _reviver }, options));
 }
 
+// src/shared/narrow.logic.ts
+var defined = (value) => {
+  if (value === null || value === void 0) {
+    throw new Error("\u5024\u304C\u3042\u308A\u307E\u305B\u3093");
+  }
+  return value;
+};
+var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var oneOf = (values) => (value) => values.some((item) => item === value);
+
 // src/mdmark-style/settings.ts
 var DEFAULT_SETTINGS = {
   enabled: true,
@@ -12148,11 +12158,14 @@ var DEFAULT_SETTINGS = {
 var SettingsError = class extends Error {
   name = "SettingsError";
 };
-var PART_NAMES = Object.keys(DEFAULT_SETTINGS.parts);
+var isPartName = (name) => Object.hasOwn(DEFAULT_SETTINGS.parts, name);
 var TARGETS = ["assistant", "user"];
 var WORKTREES = "/.claude/worktrees/";
-var expandHome = (path, home) => path === "~" || path.startsWith("~/") ? `${home}${path.slice(1)}` : path;
-var joinPath = (dir, path) => {
+var expandHome = ({ path, home }) => path === "~" || path.startsWith("~/") ? `${home}${path.slice(1)}` : path;
+var joinPath = ({
+  dir,
+  path
+}) => {
   const parts = [];
   for (const part of `${dir}/${path}`.split("/")) {
     if (part === "..") {
@@ -12164,67 +12177,88 @@ var joinPath = (dir, path) => {
   return `/${parts.join("/")}`;
 };
 var dirOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/";
-async function settingsPath($) {
+var settingsPath = async ($) => {
   const home = await $.env.get("HOME") ?? "";
   const given = await $.env.get("MDMARK_STYLE_CONFIG");
   if (given !== void 0 && given !== "") {
-    return expandHome(given, home);
+    return expandHome({ path: given, home });
   }
   const base2 = await $.env.get("XDG_CONFIG_HOME") || `${home}/.config`;
-  return `${expandHome(base2, home)}/mdmark-style/settings.yaml`;
-}
-var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var keyError = (where, expected) => new SettingsError(
+  return `${expandHome({ path: base2, home })}/mdmark-style/settings.yaml`;
+};
+var keyError = ({
+  where,
+  expected
+}) => new SettingsError(
   `mdmark-style \u306E\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u30AD\u30FC\u304C\u8AAD\u3081\u306A\u3044: ${where}\uFF08${expected}\uFF09`
 );
-var overlayFlags = (options) => {
-  const { next, layer, where } = options;
+var overlayFlags = ({
+  next,
+  layer,
+  where
+}) => {
   for (const key of ["enabled", "inject_marker_guide"]) {
     const value = layer[key];
     if (value === void 0) {
       continue;
     }
     if (typeof value !== "boolean") {
-      throw keyError(`${where}.${key}`, "\u771F\u507D\u5024");
+      throw keyError({ where: `${where}.${key}`, expected: "\u771F\u507D\u5024" });
     }
     next[key] = value;
   }
 };
-var overlayTargets = (options) => {
-  const { next, value, where } = options;
+var overlayTargets = ({
+  next,
+  value,
+  where
+}) => {
   if (value === void 0) {
     return;
   }
   if (!Array.isArray(value)) {
-    throw keyError(`${where}.targets`, "assistant\u30FBuser \u306E\u4E26\u3073");
+    throw keyError({
+      where: `${where}.targets`,
+      expected: "assistant\u30FBuser \u306E\u4E26\u3073"
+    });
   }
   const given = value.filter(
     (target) => TARGETS.includes(String(target))
   );
   next.targets = where === "global" ? [...given] : [.../* @__PURE__ */ new Set([...next.targets, ...given])];
 };
-var overlayParts = (options) => {
-  const { next, value, where } = options;
+var overlayParts = ({
+  next,
+  value,
+  where
+}) => {
   if (value === void 0) {
     return;
   }
   if (!isRecord(value)) {
-    throw keyError(`${where}.parts`, "\u8F9E\u66F8");
+    throw keyError({ where: `${where}.parts`, expected: "\u8F9E\u66F8" });
   }
   for (const [name, flag] of Object.entries(value)) {
-    if (!PART_NAMES.includes(name) || typeof flag !== "boolean") {
-      throw keyError(`${where}.parts.${name}`, "\u90E8\u54C1\u306E\u540D\u524D\u3068\u771F\u507D\u5024");
+    if (!isPartName(name) || typeof flag !== "boolean") {
+      throw keyError({
+        where: `${where}.parts.${name}`,
+        expected: "\u90E8\u54C1\u306E\u540D\u524D\u3068\u771F\u507D\u5024"
+      });
     }
     next.parts[name] = flag;
   }
 };
-var overlay = (options) => {
-  const { base: base2, layer, where, resolveGlossary } = options;
+var overlay = ({
+  base: base2,
+  layer,
+  where,
+  resolveGlossary
+}) => {
   if (layer === void 0 || layer === null) {
     return base2;
   }
   if (!isRecord(layer)) {
-    throw keyError(where, "\u8F9E\u66F8");
+    throw keyError({ where, expected: "\u8F9E\u66F8" });
   }
   const next = {
     ...base2,
@@ -12236,13 +12270,16 @@ var overlay = (options) => {
   overlayParts({ next, value: layer.parts, where });
   if (layer.glossary !== void 0) {
     if (typeof layer.glossary !== "string" || layer.glossary === "") {
-      throw keyError(`${where}.glossary`, "\u30D1\u30B9\u306E\u6587\u5B57\u5217");
+      throw keyError({ where: `${where}.glossary`, expected: "\u30D1\u30B9\u306E\u6587\u5B57\u5217" });
     }
     next.glossary = resolveGlossary(layer.glossary);
   }
   return next;
 };
-var matches = (match, projectRoot) => {
+var matches = ({
+  match,
+  projectRoot
+}) => {
   if (typeof match !== "string" || match === "") {
     return false;
   }
@@ -12254,17 +12291,24 @@ var matches = (match, projectRoot) => {
   }
   return root.slice(root.lastIndexOf("/") + 1) === match;
 };
-var mergeSettings = (options) => {
-  const { raw, projectRoot, configDir, home } = options;
+var mergeSettings = ({
+  raw,
+  projectRoot,
+  configDir,
+  home
+}) => {
   if (raw === void 0 || raw === null) {
     return DEFAULT_SETTINGS;
   }
   if (!isRecord(raw)) {
-    throw keyError("(\u6700\u4E0A\u4F4D)", "global \u3068 projects \u306E\u8F9E\u66F8");
+    throw keyError({
+      where: "(\u6700\u4E0A\u4F4D)",
+      expected: "global \u3068 projects \u306E\u8F9E\u66F8"
+    });
   }
   const resolveFrom = (dir) => (path) => {
-    const expanded = expandHome(path, home);
-    return expanded.startsWith("/") ? expanded : joinPath(dir, expanded);
+    const expanded = expandHome({ path, home });
+    return expanded.startsWith("/") ? expanded : joinPath({ dir, path: expanded });
   };
   let settings = overlay({
     base: DEFAULT_SETTINGS,
@@ -12273,11 +12317,11 @@ var mergeSettings = (options) => {
     resolveGlossary: resolveFrom(configDir)
   });
   if (raw.projects !== void 0 && !Array.isArray(raw.projects)) {
-    throw keyError("projects", "\u4E26\u3073");
+    throw keyError({ where: "projects", expected: "\u4E26\u3073" });
   }
   const projects = Array.isArray(raw.projects) ? raw.projects : [];
   for (const [position, project] of projects.entries()) {
-    if (!isRecord(project) || !matches(project.match, projectRoot)) {
+    if (!isRecord(project) || !matches({ match: project.match, projectRoot })) {
       continue;
     }
     const { match: _match, ...layer } = project;
@@ -12290,7 +12334,7 @@ var mergeSettings = (options) => {
   }
   return settings;
 };
-async function readSettings($) {
+var readSettings = async ($) => {
   const path = await settingsPath($);
   if (!await $.fs.exists(path)) {
     return DEFAULT_SETTINGS;
@@ -12311,7 +12355,7 @@ async function readSettings($) {
     configDir: dirOf(path),
     home: await $.env.get("HOME") ?? ""
   });
-}
+};
 
 // src/mdmark-style/marker-guide.ts
 var MARKER_GUIDE = [
@@ -12325,7 +12369,7 @@ var MARKER_GUIDE = [
   "- \u30D5\u30A1\u30A4\u30EB\u30C4\u30EA\u30FC: \u8A00\u8A9E tree \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B \u251C\u2500\u2500 \u306A\u3069\u306E\u7F6B\u7DDA\u3067\u8A18\u8F09\u3057\u3001\u6CE8\u91C8\u306F\u540D\u524D\u306E\u5F8C\u308D\u306E \u300C # \u300D\u306B\u7D9A\u3051\u308B",
   "- \u30D0\u30C3\u30B8: \u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092 badge:green:\u5B8C\u4E86 \u306E\u3088\u3046\u306B\u8A18\u8F09\u3059\u308B"
 ].join("\n");
-async function injectMarkerGuide($, e, next) {
+var injectMarkerGuide = async (...[$, e, next]) => {
   const result = await next(e);
   let enabled;
   try {
@@ -12344,7 +12388,7 @@ async function injectMarkerGuide($, e, next) {
     ...result,
     additionalContext: [...result.additionalContext ?? [], MARKER_GUIDE]
   };
-}
+};
 
 // src/shared/style-tokens.logic.ts
 var STYLE_COLORS = {
@@ -12475,13 +12519,16 @@ var STYLE_COLORS = {
     css: "--mdmark-color-text"
   }
 };
-var styleColor = (options) => {
-  const color = STYLE_COLORS[options.name];
-  const own = options.theme === void 0 ? void 0 : color.themes?.[options.theme];
+var styleColor = ({
+  name,
+  theme
+}) => {
+  const color = STYLE_COLORS[name];
+  const own = theme === void 0 ? void 0 : color.themes?.[theme];
   if (own !== void 0) {
     return own;
   }
-  return options.theme?.startsWith("light") === true ? color.light : color.dark;
+  return theme?.startsWith("light") === true ? color.light : color.dark;
 };
 
 // node_modules/mdurl/index.mjs
@@ -17322,26 +17369,30 @@ _defineProperty(MarkdownIt, "StateInline", StateInline);
 var MarkdownItCallable = callable(MarkdownIt);
 
 // src/shared/escape.logic.ts
-function escapeHtml2(text2) {
+var escapeHtml2 = (text2) => {
   return text2.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
-}
+};
 
 // src/shared/syntax-warning.part.ts
 var WARNING_TITLE = "\u8A18\u8F09\u306E\u8B66\u544A";
-function renderInline(text2) {
+var renderInline = (text2) => {
   return text2.split("`").map(
-    (part, index) => index % 2 === 1 ? `<code>${escapeHtml2(part)}</code>` : escapeHtml2(part)
+    (...[part, index]) => index % 2 === 1 ? `<code>${escapeHtml2(part)}</code>` : escapeHtml2(part)
   ).join("");
-}
-function renderSyntaxWarning(options) {
-  const { mark = "", message, items = [], id } = options;
+};
+var renderSyntaxWarning = ({
+  mark = "",
+  message,
+  items = [],
+  id
+}) => {
   const markHtml = mark ? `<code>${escapeHtml2(mark)}</code>` : "";
   const list2 = items.length ? `<ul>${items.map(
     (item) => `<li>${item.label ? `<code>${escapeHtml2(item.label)}</code>: ` : ""}${renderInline(item.message)}</li>`
   ).join("")}</ul>` : "";
   const idAttribute = id === void 0 ? "" : ` id="${escapeHtml2(id)}"`;
   return `<div class="mdmark-syntax-warning" role="note"${idAttribute}><p class="mdmark-syntax-warning-title">${WARNING_TITLE}</p><p>${markHtml}${renderInline(message)}</p>${list2}</div>`;
-}
+};
 
 // src/diagram/definition.ts
 var RETIRED_DIAGRAM_DIRECTIVES = [
@@ -17353,7 +17404,7 @@ var DIAGRAM_DIRECTIVES = {
   chart: { name: "\u30B0\u30E9\u30D5", call: "\u3053\u306E\u30B0\u30E9\u30D5" },
   param: { name: "\u64CD\u4F5C\u3067\u304D\u308B\u90E8\u54C1", call: "\u3053\u306E\u90E8\u54C1" }
 };
-function missingSymbols(text2) {
+var missingSymbols = (text2) => {
   const stack = [];
   let inString = false;
   for (let index = 0; index < text2.length; index++) {
@@ -17367,11 +17418,14 @@ function missingSymbols(text2) {
       continue;
     }
     inString = char === '"';
-    trackBracket(stack, char);
+    trackBracket({ stack, char });
   }
   return `${inString ? '"' : ""}${stack.reverse().join("")}`;
-}
-function trackBracket(stack, char) {
+};
+var trackBracket = ({
+  stack,
+  char
+}) => {
   if (char === "{") {
     stack.push("}");
   } else if (char === "[") {
@@ -17379,17 +17433,21 @@ function trackBracket(stack, char) {
   } else if (char === "}" || char === "]") {
     stack.pop();
   }
-}
-function errorPosition(error2, length) {
+};
+var errorPosition = ({
+  error: error2,
+  length
+}) => {
   const message = error2 instanceof Error ? error2.message : "";
   const position = /position (\d+)/.exec(message)?.[1];
   return position === void 0 ? length : Math.min(Number(position), length);
-}
-function parseDefinitionJson(text2) {
+};
+var parseDefinitionJson = (text2) => {
   try {
-    return { ok: true, value: JSON.parse(text2) };
+    const value = JSON.parse(text2);
+    return { ok: true, value };
   } catch (error2) {
-    const position = errorPosition(error2, text2.length);
+    const position = errorPosition({ error: error2, length: text2.length });
     const readable = text2.slice(0, position).trimEnd();
     const lines = readable.split("\n");
     const atEnd = text2.slice(position).trim() === "";
@@ -17400,7 +17458,7 @@ function parseDefinitionJson(text2) {
       missing: atEnd ? missingSymbols(readable) : ""
     };
   }
-}
+};
 
 // src/map/packet.ts
 var PACKET_FILLS = [
@@ -18434,8 +18492,8 @@ var MDMARK_CONFIG_KEY_SET = {
   mermaid: true,
   map: true
 };
-var MDMARK_CONFIG_KEYS = Object.keys(
-  MDMARK_CONFIG_KEY_SET
+var MDMARK_CONFIG_KEYS = Object.keys(MDMARK_CONFIG_KEY_SET).filter(
+  (key) => Object.hasOwn(MDMARK_CONFIG_KEY_SET, key)
 );
 var COLOR_THEMES = [
   "dev-swiss",
@@ -18475,13 +18533,13 @@ var pickThemeVariables = (given) => {
   return themeVariables;
 };
 var resolveMermaid = (mermaid) => ({
-  url: urlOr(mermaid?.url, DEFAULT_MERMAID_URL),
+  url: urlOr({ url: mermaid?.url, fallback: DEFAULT_MERMAID_URL }),
   theme: MERMAID_THEMES.find((name) => name === mermaid?.theme) ?? "mdmark",
   themeVariables: pickThemeVariables(mermaid?.themeVariables)
 });
 var DEFAULT_LIBRARIES = {};
 var MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
-function resolveFeatures(given) {
+var resolveFeatures = (given) => {
   const features = { ...DEFAULT_FEATURES };
   for (const name of Object.keys(DEFAULT_FEATURES)) {
     const value = given?.[name];
@@ -18490,8 +18548,11 @@ function resolveFeatures(given) {
     }
   }
   return features;
-}
-function resolveLibraries(given, defaultLibraries) {
+};
+var resolveLibraries = ({
+  given,
+  defaultLibraries
+}) => {
   const libraries = {};
   for (const [name, entry] of Object.entries(defaultLibraries)) {
     libraries[name] = { ...entry };
@@ -18504,17 +18565,20 @@ function resolveLibraries(given, defaultLibraries) {
     libraries[name] = existing ? { ...existing, url } : { url, figure: true };
   }
   return libraries;
-}
-function resolveTooltips(tooltips) {
+};
+var resolveTooltips = (tooltips) => {
   return {
     placement: tooltips?.placement === "bottom" ? "bottom" : "top",
     diagramPlacement: tooltips?.diagramPlacement === "top" ? "top" : "bottom"
   };
-}
-function urlOr(url, fallback) {
+};
+var urlOr = ({
+  url,
+  fallback
+}) => {
   return typeof url === "string" ? url : fallback;
-}
-function resolveTable(table2) {
+};
+var resolveTable = (table2) => {
   const requestedMin = table2?.long_column_min;
   const valid = typeof requestedMin === "number" && Number.isFinite(requestedMin) && requestedMin > 0;
   return {
@@ -18522,32 +18586,42 @@ function resolveTable(table2) {
     pinDefault: table2?.pin_default === true,
     longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM
   };
-}
-function resolveLabels(labels) {
+};
+var resolveLabels = (labels) => {
   const paramCopy = labels?.paramCopy;
   return {
     paramCopy: typeof paramCopy === "string" && paramCopy !== "" ? paramCopy : DEFAULT_LABELS.paramCopy
   };
-}
+};
 var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
 var DEFAULT_MEDIA_MAX_HEIGHT = "80%";
-var resolveMediaPercent = (value, fallback) => typeof value === "string" && MEDIA_PERCENT_PATTERN.test(value) && value !== fallback ? value : void 0;
+var resolveMediaPercent = ({
+  value,
+  fallback
+}) => typeof value === "string" && MEDIA_PERCENT_PATTERN.test(value) && value !== fallback ? value : void 0;
 var resolveMedia = (media) => ({
-  width: resolveMediaPercent(media?.width, "100%"),
-  maxHeight: resolveMediaPercent(
-    media?.["max-height"],
-    DEFAULT_MEDIA_MAX_HEIGHT
-  )
+  width: resolveMediaPercent({ value: media?.width, fallback: "100%" }),
+  maxHeight: resolveMediaPercent({
+    value: media?.["max-height"],
+    fallback: DEFAULT_MEDIA_MAX_HEIGHT
+  })
 });
-function resolveConfig(options) {
-  const { config: config2 = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
+var resolveConfig = ({
+  config: config2 = {},
+  defaultLibraries = DEFAULT_LIBRARIES
+}) => {
   return {
     features: resolveFeatures(config2.features),
-    libraries: resolveLibraries(config2.libraries, defaultLibraries),
+    libraries: resolveLibraries({ given: config2.libraries, defaultLibraries }),
     tooltips: resolveTooltips(config2.tooltips),
-    syntax: { url: urlOr(config2.syntax?.url, DEFAULT_SYNTAX_URL) },
+    syntax: {
+      url: urlOr({ url: config2.syntax?.url, fallback: DEFAULT_SYNTAX_URL })
+    },
     htmlScripts: {
-      url: urlOr(config2["html-scripts"]?.url, DEFAULT_HTML_SCRIPTS_URL)
+      url: urlOr({
+        url: config2["html-scripts"]?.url,
+        fallback: DEFAULT_HTML_SCRIPTS_URL
+      })
     },
     mermaid: resolveMermaid(config2.mermaid),
     // 右側の目次の出し方は、fixed だけを受け、他の値は hover にする
@@ -18556,12 +18630,12 @@ function resolveConfig(options) {
     code: resolveCode(config2.code),
     table: resolveTable(config2.table),
     // テーマ・明暗は、COLOR_THEMES・COLOR_SCHEMES にある値だけを受け、他の値は既定にする
-    colorTheme: oneOf(COLOR_THEMES, config2.colorTheme) ?? DEFAULT_COLOR_THEME,
-    colorScheme: oneOf(COLOR_SCHEMES, config2.colorScheme) ?? DEFAULT_COLOR_SCHEME,
+    colorTheme: oneOf2({ list: COLOR_THEMES, value: config2.colorTheme }) ?? DEFAULT_COLOR_THEME,
+    colorScheme: oneOf2({ list: COLOR_SCHEMES, value: config2.colorScheme }) ?? DEFAULT_COLOR_SCHEME,
     labels: resolveLabels(config2.labels),
     map: resolveMapConfig(config2.map)
   };
-}
+};
 var resolveCode = (code2) => ({
   wrap: code2?.wrap === true
 });
@@ -18575,38 +18649,40 @@ var MAP_DASHES = [
 ];
 var MAP_WIDTHS = ["thin", "normal", "thick"];
 var MAP_HEADS = ["filled", "open", "none"];
-var isRecord2 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var oneOf = (list2, value) => typeof value === "string" && list2.includes(value) ? value : void 0;
-var recordEntries = (value) => Object.entries(isRecord2(value) ? value : {});
+var oneOf2 = ({
+  list: list2,
+  value
+}) => list2.find((item) => item === value);
+var recordEntries = (value) => Object.entries(isRecord(value) ? value : {});
 var resolveMapKind = (kind) => {
   const entry = {};
   if (typeof kind.label === "string") entry.label = kind.label;
   if (typeof kind.icon === "string") entry.icon = kind.icon;
-  const shape = oneOf(MAP_SHAPES, kind.shape);
+  const shape = oneOf2({ list: MAP_SHAPES, value: kind.shape });
   if (shape) entry.shape = shape;
   if (typeof kind.color === "string") entry.color = kind.color;
   return entry;
 };
 var resolveMapLine = (line) => {
   const entry = {};
-  const dash = oneOf(MAP_DASHES, line.dash);
+  const dash = oneOf2({ list: MAP_DASHES, value: line.dash });
   if (dash) entry.dash = dash;
-  const width = oneOf(MAP_WIDTHS, line.width);
+  const width = oneOf2({ list: MAP_WIDTHS, value: line.width });
   if (width) entry.width = width;
-  const head = oneOf(MAP_HEADS, line.head);
+  const head = oneOf2({ list: MAP_HEADS, value: line.head });
   if (head) entry.head = head;
   if (typeof line.color === "string") entry.color = line.color;
   return entry;
 };
 var resolveMapConfig = (value) => {
-  const map3 = isRecord2(value) ? value : {};
+  const map3 = isRecord(value) ? value : {};
   const kinds = {};
   for (const [name, kind] of recordEntries(map3.kinds)) {
-    if (isRecord2(kind)) kinds[name] = resolveMapKind(kind);
+    if (isRecord(kind)) kinds[name] = resolveMapKind(kind);
   }
   const lines = {};
   for (const [name, line] of recordEntries(map3.lines)) {
-    if (isRecord2(line)) lines[name] = resolveMapLine(line);
+    if (isRecord(line)) lines[name] = resolveMapLine(line);
   }
   return {
     node_fit: map3.node_fit === "width" ? "width" : "height",
@@ -18617,7 +18693,7 @@ var resolveMapConfig = (value) => {
   };
 };
 var resolvePacketStyle = (value) => {
-  const packets = isRecord2(value) ? value : {};
+  const packets = isRecord(value) ? value : {};
   const fill = PACKET_FILLS.find((item) => item === packets.fill);
   const palette = PACKET_PALETTES.find((item) => item === packets.palette);
   return {
@@ -18629,14 +18705,17 @@ var resolvePacketStyle = (value) => {
 // src/extensions.ts
 var RESERVED_DIRECTIVES = reservedDirectives();
 var extensions = /* @__PURE__ */ new Map();
-function extensionFor(directive) {
+var extensionFor = (directive) => {
   return extensions.get(directive);
-}
+};
 
 // src/features.ts
-function resolveFeatures2(options) {
-  const features = { ...options.defaults };
-  for (const mark of options.marks) {
+var resolveFeatures2 = ({
+  defaults,
+  marks
+}) => {
+  const features = { ...defaults };
+  for (const mark of marks) {
     for (const [name, value] of Object.entries(mark)) {
       if (typeof value === "boolean" && Object.hasOwn(features, name)) {
         features[name] = value;
@@ -18644,27 +18723,69 @@ function resolveFeatures2(options) {
     }
   }
   return features;
-}
+};
 
 // src/shared/embed.part.ts
 var LOADING_TEXT = "\u56F3\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u307E\u3059";
-function renderEmbed(options) {
-  const { name, options: markOptions = {}, definition } = options;
+var renderEmbed = ({
+  name,
+  options: markOptions = {},
+  definition
+}) => {
   const index = definition === void 0 ? "" : ` data-mdmark-definition="${definition}"`;
   return `<div class="mdmark-embed" data-mdmark-slot="${escapeHtml2(name)}" data-mdmark-args="${escapeHtml2(JSON.stringify(markOptions))}"${index} role="status">${LOADING_TEXT}</div>`;
-}
+};
 
 // src/shared/own.logic.ts
-function markOwn(html, nonce) {
+var markOwn = ({
+  html,
+  nonce
+}) => {
   return html.replace(
     /<([a-zA-Z][a-zA-Z0-9-]*)/g,
     `<$1 data-mdmark-own="${nonce}"`
   );
-}
+};
 
 // src/render/mark-options.ts
 var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 var jsonErrorIndex = (text2) => {
+  const container = ({
+    close,
+    keyed
+  }) => {
+    index++;
+    skip();
+    if (text2[index] === close) {
+      index++;
+      return;
+    }
+    for (; ; ) {
+      skip();
+      if (keyed) {
+        if (text2[index] !== '"') {
+          fail(index);
+        }
+        string2();
+        skip();
+        if (text2[index] !== ":") {
+          fail(index);
+        }
+        index++;
+      }
+      value();
+      skip();
+      if (text2[index] === ",") {
+        index++;
+        continue;
+      }
+      if (text2[index] === close) {
+        index++;
+        return;
+      }
+      fail(index);
+    }
+  };
   let index = 0;
   const fail = (at) => {
     throw at;
@@ -18703,9 +18824,9 @@ var jsonErrorIndex = (text2) => {
     skip();
     const char = text2[index];
     if (char === "{") {
-      container("}", true);
+      container({ close: "}", keyed: true });
     } else if (char === "[") {
-      container("]", false);
+      container({ close: "]", keyed: false });
     } else if (char === '"') {
       string2();
     } else if (char === "t") {
@@ -18718,39 +18839,6 @@ var jsonErrorIndex = (text2) => {
       number();
     }
   };
-  const container = (close, keyed) => {
-    index++;
-    skip();
-    if (text2[index] === close) {
-      index++;
-      return;
-    }
-    for (; ; ) {
-      skip();
-      if (keyed) {
-        if (text2[index] !== '"') {
-          fail(index);
-        }
-        string2();
-        skip();
-        if (text2[index] !== ":") {
-          fail(index);
-        }
-        index++;
-      }
-      value();
-      skip();
-      if (text2[index] === ",") {
-        index++;
-        continue;
-      }
-      if (text2[index] === close) {
-        index++;
-        return;
-      }
-      fail(index);
-    }
-  };
   try {
     value();
     skip();
@@ -18759,7 +18847,10 @@ var jsonErrorIndex = (text2) => {
     return typeof at === "number" ? Math.min(at, text2.length) : text2.length;
   }
 };
-var isUnquotedValue = (text2, position) => {
+var isUnquotedValue = ({
+  text: text2,
+  position
+}) => {
   const before = text2.slice(0, position).trimEnd();
   const char = text2[position] ?? "";
   return (before.endsWith(":") || before.endsWith(",") || before.endsWith("[")) && !/["\d{[\]tfn-]/.test(char);
@@ -18777,8 +18868,9 @@ var hasUnclosedString = (text2) => {
   }
   return quotes % 2 === 1;
 };
-var jsonErrorMessage = (options) => {
-  const { text: text2 } = options;
+var jsonErrorMessage = ({
+  text: text2
+}) => {
   if (hasUnclosedString(text2)) {
     return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u6587\u5B57\u306E\u5024\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306B `-->` \u3092\u8A18\u8F09\u3059\u308B\u3068\u3001\u30B3\u30E1\u30F3\u30C8\u304C\u305D\u3053\u3067\u9589\u3058\u307E\u3059\u3002`>` \u3092 `\\u003e` \u306B\u3057\u305F `--\\u003e` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
   }
@@ -18788,7 +18880,7 @@ var jsonErrorMessage = (options) => {
   }
   const char = text2[position] ?? "";
   const where = `${position + 1} \u6587\u5B57\u76EE\u306E \`${char}\``;
-  if (isUnquotedValue(text2, position)) {
+  if (isUnquotedValue({ text: text2, position })) {
     return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u3067\u3001\u5024\u306E\u6587\u5B57\u3092 \`"\` \u3067\u56F2\u3093\u3067\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306E\u6587\u5B57\u306F \`"\` \u3067\u56F2\u3093\u3067\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
   }
   if (char === "}" || char === "]") {
@@ -18887,7 +18979,10 @@ var MARK_SCHEMAS = Object.fromEntries(
   )
 );
 var REMOVED = /* @__PURE__ */ Symbol("removed");
-var resolve = (node, root) => {
+var resolve = ({
+  node,
+  root
+}) => {
   if (node.$ref === void 0) {
     return node;
   }
@@ -18898,25 +18993,34 @@ var resolve = (node, root) => {
       `\u30DE\u30FC\u30AB\u30FC\u306E JSON Schema \u306E $ref \u3092\u89E3\u3051\u307E\u305B\u3093: ${node.$ref}`
     );
   }
-  return resolve(target, root);
+  return resolve({ node: target, root });
 };
-var childPath = (path, key) => typeof key === "number" ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`;
+var childPath = ({
+  path,
+  key
+}) => typeof key === "number" ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`;
 var show = (value) => JSON.stringify(value);
 var showChoice = (value) => typeof value === "string" ? value : JSON.stringify(value);
 var DECIDING_KEYS = {
   filter: ["type"]
 };
 var WHOLE_KEYS = /* @__PURE__ */ new Set(["sort_order"]);
-var exampleObject = (resolved, root) => {
+var exampleObject = ({
+  resolved,
+  root
+}) => {
   const [first] = Object.entries(resolved.properties ?? {});
-  return first ? { [first[0]]: exampleOf(first[1], root) } : {};
+  return first ? { [first[0]]: exampleOf({ node: first[1], root }) } : {};
 };
-var exampleOfType = (resolved, root) => {
+var exampleOfType = ({
+  resolved,
+  root
+}) => {
   switch (resolved.type) {
     case "object":
-      return exampleObject(resolved, root);
+      return exampleObject({ resolved, root });
     case "array":
-      return resolved.items ? [exampleOf(resolved.items, root)] : [];
+      return resolved.items ? [exampleOf({ node: resolved.items, root })] : [];
     case "string":
       return "\u6587\u5B57";
     case "integer":
@@ -18928,10 +19032,13 @@ var exampleOfType = (resolved, root) => {
       return null;
   }
 };
-var exampleOf = (node, root) => {
-  const resolved = resolve(node, root);
+var exampleOf = ({
+  node,
+  root
+}) => {
+  const resolved = resolve({ node, root });
   if (resolved.anyOf?.[0]) {
-    return exampleOf(resolved.anyOf[0], root);
+    return exampleOf({ node: resolved.anyOf[0], root });
   }
   if (resolved.enum?.[0] !== void 0) {
     return resolved.enum[0];
@@ -18939,7 +19046,7 @@ var exampleOf = (node, root) => {
   if (resolved.examples?.[0] !== void 0) {
     return resolved.examples[0];
   }
-  return exampleOfType(resolved, root);
+  return exampleOfType({ resolved, root });
 };
 var expectedInteger = (resolved) => {
   const { minimum, maximum } = resolved;
@@ -18976,17 +19083,23 @@ var expectedOfType = (resolved) => {
       return "\u5024";
   }
 };
-var expectedOf = (node, root) => {
-  const resolved = resolve(node, root);
+var expectedOf = ({
+  node,
+  root
+}) => {
+  const resolved = resolve({ node, root });
   if (resolved.anyOf) {
-    return resolved.anyOf.map((item) => expectedOf(item, root)).join("\u304B\u3001");
+    return resolved.anyOf.map((item) => expectedOf({ node: item, root })).join("\u304B\u3001");
   }
   if (resolved.enum) {
     return `${resolved.enum.map((value) => `\`${show(value)}\``).join("\u30FB")} \u306E\u3069\u308C\u304B`;
   }
   return expectedOfType(resolved);
 };
-var matchesType = (type, value) => {
+var matchesType = ({
+  type,
+  value
+}) => {
   switch (type) {
     case void 0:
       return true;
@@ -19006,60 +19119,81 @@ var matchesType = (type, value) => {
       return false;
   }
 };
-var mismatchMessage = (node, at) => {
+var mismatchMessage = ({
+  node,
+  at
+}) => {
   const { root, value, path } = at;
-  const resolved = resolve(node, root);
-  if (resolved.enum && matchesType(resolved.type, value)) {
+  const resolved = resolve({ node, root });
+  if (resolved.enum && matchesType({ type: resolved.type, value })) {
     const values = resolved.enum.map((item) => `\`${showChoice(item)}\``).join("\u30FB");
     return `\u306E \`${path}\` \u306E \`${showChoice(value)}\` \u306F\u9078\u3079\u308B\u5024\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u9078\u3079\u308B\u5024\u306F ${values} \u3067\u3059\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
   }
-  return `\u306E \`${path}\` \u306B\u306F ${expectedOf(node, root)} \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B \`${show(exampleOf(node, root))}\`\uFF09\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+  return `\u306E \`${path}\` \u306B\u306F ${expectedOf({ node, root })} \u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B \`${show(exampleOf({ node, root }))}\`\uFF09\u3002\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
 };
-var invalidResult = (node, at) => ({
+var invalidResult = ({
+  node,
+  at
+}) => ({
   value: REMOVED,
-  problems: [{ path: at.path, message: mismatchMessage(node, at) }],
+  problems: [{ path: at.path, message: mismatchMessage({ node, at }) }],
   unknownKeys: []
 });
-var outOfRange = (resolved, value) => {
+var outOfRange = ({
+  resolved,
+  value
+}) => {
   if (typeof value === "number") {
     return resolved.minimum !== void 0 && value < resolved.minimum || resolved.maximum !== void 0 && value > resolved.maximum;
   }
   return typeof value === "string" && (resolved.minLength !== void 0 && value.length < resolved.minLength || resolved.pattern !== void 0 && !new RegExp(resolved.pattern, "u").test(value));
 };
-var violates = (resolved, value) => !matchesType(resolved.type, value) || resolved.enum !== void 0 && !resolved.enum.includes(value) || resolved.const !== void 0 && resolved.const !== value || outOfRange(resolved, value);
-var checkAnyOf = (node, context) => {
+var violates = ({
+  resolved,
+  value
+}) => !matchesType({ type: resolved.type, value }) || resolved.enum !== void 0 && !resolved.enum.includes(value) || resolved.const !== void 0 && resolved.const !== value || outOfRange({ resolved, value });
+var checkAnyOf = ({
+  node,
+  context
+}) => {
   for (const alternative of context.alternatives) {
-    const result = check(alternative, context.at);
+    const result = check({ node: alternative, at: context.at });
     if (result.value !== REMOVED && result.problems.length === 0) {
       return result;
     }
   }
-  return invalidResult(node, context.at);
+  return invalidResult({ node, at: context.at });
 };
-var check = (node, at) => {
+var check = ({ node, at }) => {
   const { root, value, path } = at;
-  const resolved = resolve(node, root);
+  const resolved = resolve({ node, root });
   if (resolved.anyOf) {
-    return checkAnyOf(node, { alternatives: resolved.anyOf, at });
+    return checkAnyOf({ node, context: { alternatives: resolved.anyOf, at } });
   }
-  if (violates(resolved, value)) {
-    return invalidResult(node, at);
+  if (violates({ resolved, value })) {
+    return invalidResult({ node, at });
   }
   if (Array.isArray(value)) {
-    return checkArray(resolved, { root, value, path });
+    return checkArray({ node: resolved, at: { root, value, path } });
   }
   if (isMarkOptions(value) && resolved.type === "object") {
-    return checkObject(resolved, { root, value, path });
+    return checkObject({ node: resolved, at: { root, value, path } });
   }
   return { value, problems: [], unknownKeys: [] };
 };
-var checkArray = (node, at) => {
+var checkArray = ({
+  node,
+  at
+}) => {
   const { root, value, path } = at;
   const out = [];
   const problems = [];
   const unknownKeys = [];
-  value.forEach((item, index) => {
-    const result = node.items ? check(node.items, { root, value: item, path: childPath(path, index) }) : { value: item, problems: [], unknownKeys: [] };
+  value.forEach((...[item, index]) => {
+    const result = node.items ? check({
+      node: node.items,
+      at: { root, value: item, path: childPath({ path, key: index }) }
+    }) : { value: item, problems: [], unknownKeys: [] };
     problems.push(...result.problems);
     unknownKeys.push(...result.unknownKeys);
     if (result.value !== REMOVED) {
@@ -19068,23 +19202,32 @@ var checkArray = (node, at) => {
   });
   return { value: out, problems, unknownKeys };
 };
-var propertySchemaOf = (node, key) => node.properties?.[key] ?? (typeof node.additionalProperties === "object" ? node.additionalProperties : void 0);
-var checkProperties = (node, at) => {
+var propertySchemaOf = ({
+  node,
+  key
+}) => node.properties?.[key] ?? (typeof node.additionalProperties === "object" ? node.additionalProperties : void 0);
+var checkProperties = ({
+  node,
+  at
+}) => {
   const { root, value, path } = at;
   const out = {};
   const problems = [];
   const unknownKeys = [];
   const removed = /* @__PURE__ */ new Set();
   for (const [key, child] of Object.entries(value)) {
-    const schema4 = propertySchemaOf(node, key);
+    const schema4 = propertySchemaOf({ node, key });
     if (schema4 === void 0) {
-      unknownKeys.push(childPath(path, key));
+      unknownKeys.push(childPath({ path, key }));
       continue;
     }
-    const result = check(schema4, {
-      root,
-      value: child,
-      path: childPath(path, key)
+    const result = check({
+      node: schema4,
+      at: {
+        root,
+        value: child,
+        path: childPath({ path, key })
+      }
     });
     problems.push(...result.problems);
     unknownKeys.push(...result.unknownKeys);
@@ -19096,19 +19239,25 @@ var checkProperties = (node, at) => {
   }
   return { value: out, problems, unknownKeys, removed };
 };
-var missingProblems = (node, at) => {
+var missingProblems = ({
+  node,
+  at
+}) => {
   const { root, value, path } = at;
   return (node.required ?? []).filter((key) => !Object.hasOwn(value, key)).map((key) => {
     const property = node.properties?.[key];
-    const example = property ? ` \`${show({ [key]: exampleOf(property, root) })}\` \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : "";
+    const example = property ? ` \`${show({ [key]: exampleOf({ node: property, root }) })}\` \u306E\u3088\u3046\u306B\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : "";
     const owner = path === "" ? "" : `\u306E \`${path}\` `;
     return {
-      path: childPath(path, key),
+      path: childPath({ path, key }),
       message: `${owner}\u306B\u5FC5\u9808\u306E \`${key}\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002${example}\u3053\u306E\u8A2D\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
     };
   });
 };
-var removesOwner = (node, context) => {
+var removesOwner = ({
+  node,
+  context
+}) => {
   const { path, removed } = context;
   if (path === "") {
     return false;
@@ -19121,28 +19270,37 @@ var removesOwner = (node, context) => {
     (key) => removed.has(key)
   );
 };
-var checkObject = (node, at) => {
+var checkObject = ({
+  node,
+  at
+}) => {
   const { path } = at;
-  const { removed, ...checked } = checkProperties(node, at);
-  const missing = missingProblems(node, at);
+  const { removed, ...checked } = checkProperties({ node, at });
+  const missing = missingProblems({ node, at });
   checked.problems.push(...missing);
-  if (missing.length > 0 && path !== "" || removesOwner(node, { path, removed })) {
+  if (missing.length > 0 && path !== "" || removesOwner({ node, context: { path, removed } })) {
     return { ...checked, value: REMOVED };
   }
   return checked;
 };
-var validateMarkOptions = (options) => {
-  const schema4 = MARK_SCHEMAS[options.name];
+var validateMarkOptions = ({
+  name,
+  options
+}) => {
+  const schema4 = MARK_SCHEMAS[name];
   if (schema4 === void 0) {
-    return { options: options.options, problems: [], unknownKeys: [] };
+    return { options, problems: [], unknownKeys: [] };
   }
-  const result = checkObject(resolve(schema4, schema4), {
-    root: schema4,
-    value: options.options,
-    path: ""
+  const result = checkObject({
+    node: resolve({ node: schema4, root: schema4 }),
+    at: {
+      root: schema4,
+      value: options,
+      path: ""
+    }
   });
   const checked = isMarkOptions(result.value) ? result.value : {};
-  if (options.name === "features") {
+  if (name === "features") {
     for (const key of Object.keys(checked)) {
       if (!Object.hasOwn(DEFAULT_FEATURES, key)) {
         delete checked[key];
@@ -19156,25 +19314,31 @@ var validateMarkOptions = (options) => {
     unknownKeys: result.unknownKeys
   };
 };
-var segmentSchemaOf = (node, context) => {
-  const resolved = resolve(node, context.schema);
+var segmentSchemaOf = ({
+  node,
+  context
+}) => {
+  const resolved = resolve({ node, root: context.schema });
   const child = resolved.properties?.[context.segment] ?? (typeof resolved.additionalProperties === "object" ? resolved.additionalProperties : resolved.items);
   return child?.items && !child.properties ? child.items : child;
 };
-var usableKeysAt = (schema4, path) => {
+var usableKeysAt = ({
+  schema: schema4,
+  path
+}) => {
   const segments = path.split(/\.|\[\d+\]/).filter(Boolean);
   segments.pop();
-  let node = resolve(schema4, schema4);
+  let node = resolve({ node: schema4, root: schema4 });
   for (const segment of segments) {
     if (node === void 0) {
       return [];
     }
-    node = segmentSchemaOf(node, { schema: schema4, segment });
+    node = segmentSchemaOf({ node, context: { schema: schema4, segment } });
   }
   if (node === void 0) {
     return [];
   }
-  const resolved = resolve(node, schema4);
+  const resolved = resolve({ node, root: schema4 });
   return Object.keys(resolved.properties ?? {});
 };
 var COLUMN_FEATURES = {
@@ -19206,7 +19370,7 @@ var unappliedTableNotes = (options) => {
   }
   const rows = isMarkOptions(options.rows) ? options.rows : {};
   const colors = Array.isArray(rows.colors) ? rows.colors : [];
-  colors.forEach((item, index) => {
+  colors.forEach((...[item, index]) => {
     if (!isMarkOptions(item)) {
       return;
     }
@@ -19221,29 +19385,34 @@ var unappliedTableNotes = (options) => {
   });
   return notes;
 };
-var markOptionNotes = (options) => {
-  const { name } = options;
-  if (options.source === "legacy") {
+var markOptionNotes = ({
+  name,
+  source,
+  isExtension,
+  unknownKeys,
+  options
+}) => {
+  if (source === "legacy") {
     return [
       {
         kind: "legacy_mark",
-        message: options.isExtension ? `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u62E1\u5F35\u3068 libraries \u306E\u30DE\u30FC\u30AB\u30FC\u306F\u3001\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u5F15\u6570\u3067\u306F\u63CF\u304B\u306A\u3044\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u63CF\u304D\u307E\u305B\u3093\u3002mdmark upgrade \u306F\u66F8\u304D\u63DB\u3048\u305A\u306B\u79FB\u884C\u306E\u5831\u544A\u306B\u6319\u3052\u308B\u306E\u3067\u3001\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u5F15\u6570\u3092\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002mdmark upgrade \u3067\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u3059\u3002`
+        message: isExtension ? `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u3067\u3059\u3002\u62E1\u5F35\u3068 libraries \u306E\u30DE\u30FC\u30AB\u30FC\u306F\u3001\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u5F15\u6570\u3067\u306F\u63CF\u304B\u306A\u3044\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u63CF\u304D\u307E\u305B\u3093\u3002mdmark upgrade \u306F\u66F8\u304D\u63DB\u3048\u305A\u306B\u79FB\u884C\u306E\u5831\u544A\u306B\u6319\u3052\u308B\u306E\u3067\u3001\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E\u5F15\u6570\u304C\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u305F\u3081\u3001\u63CF\u304F\u3068\u304D\u306B\u5F15\u6570\u3092\u9069\u7528\u3057\u307E\u305B\u3093\u3002\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002mdmark upgrade \u3067\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u3059\u3002`
       }
     ];
   }
-  if (options.isExtension) {
+  if (isExtension) {
     return [];
   }
   const schema4 = MARK_SCHEMAS[name];
-  const notes = options.unknownKeys.map((path) => {
-    const usable = name === "features" ? Object.keys(DEFAULT_FEATURES).join("\u30FB") : schema4 === void 0 ? "" : usableKeysAt(schema4, path).join("\u30FB");
+  const notes = unknownKeys.map((path) => {
+    const usable = name === "features" ? Object.keys(DEFAULT_FEATURES).join("\u30FB") : schema4 === void 0 ? "" : usableKeysAt({ schema: schema4, path }).join("\u30FB");
     return {
       kind: "unknown_mark_arg",
       message: `${name} \u306E\u30DE\u30FC\u30AB\u30FC\u306E ${path} \u306F\u3053\u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u306E mdmark \u304C\u77E5\u3089\u306A\u3044\u30AD\u30FC\u3067\u3001\u63CF\u304F\u3068\u304D\u306F\u7121\u8996\u3057\u3066\u3044\u307E\u3059\u3002\u3053\u306E\u5834\u6240\u3067\u4F7F\u7528\u3067\u304D\u308B\u30AD\u30FC\u306F ${usable} \u3067\u3059\u3002\u8AA4\u8A18\u306A\u3089\u30AD\u30FC\u3092\u4FEE\u6B63\u3057\u3001\u65B0\u3057\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u30AD\u30FC\u306A\u3089 mdmark \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\u3092\u4E0A\u3052\u3066\u304F\u3060\u3055\u3044\u3002`
     };
   });
   if (name === "table") {
-    notes.push(...unappliedTableNotes(options.options));
+    notes.push(...unappliedTableNotes(options));
   }
   return notes;
 };
@@ -19258,16 +19427,25 @@ var DIAGRAM_MARKS = overridableMarks();
 var MARK_TOKEN = "mdmark_mark";
 var REQUIRED_KEY_MARKS = /* @__PURE__ */ new Set(["include", "fig", "row-detail"]);
 var UNVALIDATED_MARKS = /* @__PURE__ */ new Set(["map", "map-data"]);
-function isEmbedMark(name, env) {
+var isEmbedMark = ({
+  name,
+  env
+}) => {
   return extensionFor(name) !== void 0 || env !== void 0 && Object.hasOwn(env.libraries, name);
-}
-function isOwnMark(name) {
+};
+var isOwnMark = (name) => {
   return name === FEATURES_MARK || name === PAGE_MARK || Object.hasOwn(SYNTAX_MARKS, name);
-}
-function emptyMark(base2, source) {
+};
+var emptyMark = ({
+  base: base2,
+  source
+}) => {
   return { ...base2, options: {}, source, problems: [], unknownKeys: [] };
-}
-function jsonMark(base2, options) {
+};
+var jsonMark = ({
+  base: base2,
+  options
+}) => {
   const { name } = base2;
   if (UNVALIDATED_MARKS.has(name) || !isOwnMark(name)) {
     return { ...base2, options, source: "json", problems: [], unknownKeys: [] };
@@ -19280,34 +19458,40 @@ function jsonMark(base2, options) {
     problems: checked.problems,
     unknownKeys: checked.unknownKeys
   };
-}
-function toMark(raw, parts) {
+};
+var toMark = ({
+  raw,
+  parts
+}) => {
   const { closing, name, rest } = parts;
   const base2 = { name, raw, closing: closing === "/", rest: rest ?? "" };
   if (base2.closing || UNVALIDATED_MARKS.has(name)) {
-    return emptyMark(base2, "none");
+    return emptyMark({ base: base2, source: "none" });
   }
   const args = readMarkArgs(rest ?? "");
   switch (args.kind) {
     case "none":
-      return emptyMark(base2, "none");
+      return emptyMark({ base: base2, source: "none" });
     case "invalid":
       return {
-        ...emptyMark(base2, "invalid"),
+        ...emptyMark({ base: base2, source: "invalid" }),
         problems: [{ path: "", message: args.message }]
       };
     case "legacy":
-      return emptyMark(base2, "legacy");
+      return emptyMark({ base: base2, source: "legacy" });
     case "json":
-      return jsonMark(base2, args.options);
+      return jsonMark({ base: base2, options: args.options });
     default:
       return args;
   }
-}
-function withLine(warning, line) {
+};
+var withLine = ({
+  warning,
+  line
+}) => {
   return { ...warning, ...line === void 0 ? {} : { line } };
-}
-function markProblemWarning(mark) {
+};
+var markProblemWarning = (mark) => {
   if (mark.source === "legacy" && isOwnMark(mark.name) && !UNVALIDATED_MARKS.has(mark.name)) {
     return legacySyntaxWarning(mark);
   }
@@ -19330,8 +19514,11 @@ function markProblemWarning(mark) {
     message: "\u306E\u8AAD\u307F\u8FBC\u3081\u306A\u3044\u6307\u5B9A\u3092\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002",
     items
   };
-}
-function featureOptionsOf(text2, mark) {
+};
+var featureOptionsOf = ({
+  text: text2,
+  mark
+}) => {
   const args = readMarkArgs(text2);
   const options = args.kind === "json" ? args.options : mark.options;
   return Object.fromEntries(
@@ -19339,12 +19526,12 @@ function featureOptionsOf(text2, mark) {
       (entry) => typeof entry[1] === "boolean"
     )
   );
-}
-function notesOf(mark, env) {
+};
+var notesOf = ({ mark, env }) => {
   if (mark.closing) {
     return [];
   }
-  const isExtension = isEmbedMark(mark.name, env) && !isOwnMark(mark.name);
+  const isExtension = isEmbedMark({ name: mark.name, env }) && !isOwnMark(mark.name);
   if (!isExtension && (!isOwnMark(mark.name) || UNVALIDATED_MARKS.has(mark.name))) {
     return [];
   }
@@ -19355,55 +19542,71 @@ function notesOf(mark, env) {
     unknownKeys: mark.unknownKeys,
     isExtension
   });
-}
-function legacySyntaxWarning(mark) {
+};
+var legacySyntaxWarning = (mark) => {
   const example = LEGACY_EXAMPLES[mark.name] ?? `<!-- ${mark.name} -->`;
   return {
     mark: mark.raw,
     message: `\u306E\u5F15\u6570\u306F\u4ECA\u306E\u66F8\u304D\u65B9\u306E\u305F\u3081\u3001\u5F53\u3066\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002\`mdmark upgrade\` \u3067 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3078\u66F8\u304D\u63DB\u3048\u308B\u304B\u3001JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B: \`${example}\`\uFF09\u3002`,
     legacySyntax: true
   };
-}
-function legacyEmbedWarning(mark) {
+};
+var legacyEmbedWarning = (mark) => {
   const example = mark.rest ? ` \`<!-- ${mark.name}: {"\u2026": "${mark.rest.replaceAll('"', "'").split(/\s+/)[0] ?? ""}"} -->\`` : "";
   return {
     mark: mark.raw,
     message: `\u306E\u5F15\u6570\u306F JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\uFF08\u4F8B:${example}\uFF09\u3002\u62E1\u5F35 \`${mark.name}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002\`mdmark upgrade\` \u306E\u79FB\u884C\u306E\u5831\u544A\u3067\u3001\u8A18\u8F09\u3057\u76F4\u3059\u7B87\u6240\u3092\u78BA\u304B\u3081\u3089\u308C\u307E\u3059\u3002`,
     legacySyntax: true
   };
-}
-function replaceMarks(html, env, context) {
+};
+var replaceMarks = ({
+  html,
+  env,
+  context
+}) => {
   return html.replace(
     MARK_PATTERN,
-    (raw, ...groups) => {
+    (...[raw, ...groups]) => {
       const [closing, name = "", rest] = groups;
-      const mark = toMark(raw, { closing, name, rest });
+      const mark = toMark({ raw, parts: { closing, name, rest } });
       if (mark.closing) {
         return "";
       }
       if (context.line !== void 0) {
-        recordMarkNotes(env, {
-          notes: notesOf(mark, env),
-          line: context.line + 1
+        recordMarkNotes({
+          env,
+          options: {
+            notes: notesOf({ mark, env }),
+            line: context.line + 1
+          }
         });
       }
-      return replacementOf(mark, { env, warnings: context.warnings });
+      return replacementOf({
+        mark,
+        context: { env, warnings: context.warnings }
+      });
     }
   );
-}
-function replacementOf(mark, context) {
+};
+var replacementOf = ({
+  mark,
+  context
+}) => {
   const { env, warnings } = context;
   if (mark.name === FEATURES_MARK) {
-    env.featureOptions.push(featureOptionsOf(mark.rest ?? "", mark));
+    env.featureOptions.push(featureOptionsOf({ text: mark.rest ?? "", mark }));
     const warning = markProblemWarning(mark);
     if (warning) {
       warnings.push(warning);
     }
     return "";
   }
-  return isEmbedMark(mark.name, env) ? embedOf(mark, context) : "";
-}
-function embedOf(mark, context) {
+  return isEmbedMark({ name: mark.name, env }) ? embedOf({ mark, context }) : "";
+};
+var embedOf = ({
+  mark,
+  context
+}) => {
   if (mark.source === "legacy") {
     context.warnings.push(legacyEmbedWarning(mark));
     return "";
@@ -19415,54 +19618,73 @@ function embedOf(mark, context) {
     }
     return "";
   }
-  return markOwn(
-    renderEmbed({ name: mark.name, options: mark.options }),
-    context.env.nonce
-  );
-}
-function soleMark(content) {
+  return markOwn({
+    html: renderEmbed({ name: mark.name, options: mark.options }),
+    nonce: context.env.nonce
+  });
+};
+var soleMark = (content) => {
   const matches2 = [...content.matchAll(MARK_PATTERN)];
   const [only] = matches2;
   if (matches2.length !== 1 || !only || content.replace(MARK_PATTERN, "").trim()) {
     return void 0;
   }
-  return toMark(only[0], {
-    closing: only[1],
-    name: only[2] ?? "",
-    rest: only[3]
+  return toMark({
+    raw: only[0],
+    parts: {
+      closing: only[1],
+      name: only[2] ?? "",
+      rest: only[3]
+    }
   });
-}
-function soleSyntaxMark(content, env) {
+};
+var soleSyntaxMark = ({
+  content,
+  env
+}) => {
   const mark = soleMark(content);
   if (!mark || !Object.hasOwn(SYNTAX_MARKS, mark.name)) {
     return void 0;
   }
   const overridden = DIAGRAM_MARKS.has(mark.name) && (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
   return overridden ? void 0 : mark;
-}
-function isJsonFence(token) {
+};
+var isJsonFence = (token) => {
   return token.type === "fence" && token.info.trim().split(/\s+/)[0] === "json";
-}
-function closeOf(tokens, index, mark) {
+};
+var closeOf = ({
+  tokens,
+  index,
+  mark
+}) => {
   const level = tokens[index]?.level;
-  return tokens.findIndex((token, position) => {
+  return tokens.findIndex((...[token, position]) => {
     if (position <= index || token.type !== "html_block") {
       return false;
     }
     const other = soleMark(token.content);
     return token.level === level && other?.closing === true && other.name === mark.name;
   });
-}
-function isHandledMark(name, env) {
+};
+var isHandledMark = ({
+  name,
+  env
+}) => {
   return name === FEATURES_MARK || name === PAGE_MARK || Object.hasOwn(SYNTAX_MARKS, name) || Object.hasOwn(env.libraries, name);
-}
-function ownHtmlBlock(state, html) {
+};
+var ownHtmlBlock = ({
+  state,
+  html
+}) => {
   const token = new state.Token("html_block", "", 0);
   token.block = true;
-  token.content = markOwn(html, state.env.nonce);
+  token.content = markOwn({ html, nonce: envOf(state).nonce });
   return token;
-}
-function readFence(fences, extensionName) {
+};
+var readFence = ({
+  fences,
+  extensionName
+}) => {
   const [fence2] = fences;
   if (!fence2 || fences.length > 1) {
     return {
@@ -19481,32 +19703,43 @@ function readFence(fences, extensionName) {
     ok: false,
     message: `\u306E\u90E8\u54C1\u306E\u5B9A\u7FA9\u3092 JSON \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\uFF08${detail}\uFF09\u3002\u62E1\u5F35 \`${extensionName}\` \u306E\u90E8\u54C1\u306F\u63CF\u3044\u3066\u3044\u307E\u305B\u3093\u3002`
   };
-}
-function extensionSlot(options) {
-  const { state, mark, fences, extensionName, line } = options;
-  const env = state.env;
-  const read = readFence(fences, extensionName);
+};
+var extensionSlot = ({
+  state,
+  mark,
+  fences,
+  extensionName,
+  line
+}) => {
+  const env = envOf(state);
+  const read = readFence({ fences, extensionName });
   if (!read.ok) {
-    return warningBlock(
+    return warningBlock({
       state,
-      withLine({ mark: mark.raw, message: read.message }, line)
-    );
+      warning: withLine({
+        warning: { mark: mark.raw, message: read.message },
+        line
+      })
+    });
   }
   if (mark.source === "legacy" || mark.source === "invalid") {
-    return warningBlock(
+    return warningBlock({
       state,
-      withLine(markProblemWarning(mark) ?? legacyEmbedWarning(mark), line)
-    );
+      warning: withLine({
+        warning: markProblemWarning(mark) ?? legacyEmbedWarning(mark),
+        line
+      })
+    });
   }
   env.extensionDefinitions ??= [];
   const definition = env.extensionDefinitions.push(read.value) - 1;
-  return ownHtmlBlock(
+  return ownHtmlBlock({
     state,
-    renderEmbed({ name: mark.name, options: mark.options, definition })
-  );
-}
-function takeDefinitionRanges(state) {
-  const env = state.env;
+    html: renderEmbed({ name: mark.name, options: mark.options, definition })
+  });
+};
+var takeDefinitionRanges = (state) => {
+  const env = envOf(state);
   const tokens = state.tokens;
   const out = [];
   for (let index = 0; index < tokens.length; index++) {
@@ -19516,24 +19749,30 @@ function takeDefinitionRanges(state) {
     }
     const mark = token.type === "html_block" ? soleMark(token.content) : void 0;
     const extension = mark ? extensionFor(mark.name) : void 0;
-    if (!mark || mark.closing || !extension && isHandledMark(mark.name, env)) {
+    if (!mark || mark.closing || !extension && isHandledMark({ name: mark.name, env })) {
       out.push(token);
       continue;
     }
-    index = takeDefinitionRange(state, {
-      tokens,
-      index,
-      mark,
-      extension,
-      out
+    index = takeDefinitionRange({
+      state,
+      range: {
+        tokens,
+        index,
+        mark,
+        extension,
+        out
+      }
     });
   }
   state.tokens = out;
-}
-function takeDefinitionRange(state, range) {
+};
+var takeDefinitionRange = ({
+  state,
+  range
+}) => {
   const { tokens, index, mark, extension, out } = range;
   const token = tokens[index];
-  const closeIndex = closeOf(tokens, index, mark);
+  const closeIndex = closeOf({ tokens, index, mark });
   const inner = closeIndex < 0 ? [] : tokens.slice(index + 1, closeIndex);
   const fences = inner.filter(isJsonFence);
   if (extension && fences.length > 0) {
@@ -19553,11 +19792,11 @@ function takeDefinitionRange(state, range) {
   }
   out.push(token);
   return index;
-}
-function isMarksOnly(token) {
+};
+var isMarksOnly = (token) => {
   return token.type === "html_block" && token.content.replace(MARK_PATTERN, "").trim() === "";
-}
-function takePageMarks(state) {
+};
+var takePageMarks = (state) => {
   let atTop = true;
   state.tokens = state.tokens.map((token) => {
     const mark = token.type === "html_block" ? soleMark(token.content) : void 0;
@@ -19565,38 +19804,44 @@ function takePageMarks(state) {
       atTop &&= isMarksOnly(token);
       return token;
     }
-    return takePageMark(state, { token, mark, atTop });
+    return takePageMark({ state, page: { token, mark, atTop } });
   });
-}
-function takePageMark(state, page) {
-  const env = state.env;
+};
+var takePageMark = ({
+  state,
+  page
+}) => {
+  const env = envOf(state);
   const { token, mark, atTop } = page;
   const line = token.map?.[0];
   if (line !== void 0) {
-    recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
+    recordMarkNotes({
+      env,
+      options: { notes: notesOf({ mark, env }), line: line + 1 }
+    });
   }
   if (!atTop) {
-    return warningBlock(
+    return warningBlock({
       state,
-      withLine(
-        {
+      warning: withLine({
+        warning: {
           mark: mark.raw,
           message: "\u306F\u6587\u66F8\u306E\u5148\u982D\uFF08\u6700\u521D\u306E\u898B\u51FA\u3057\u30FB\u6BB5\u843D\u30FB\u8868\u30FB\u30EA\u30B9\u30C8\u30FB\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3088\u308A\u524D\uFF09\u306B\u8A18\u8F09\u3057\u307E\u3059\u3002\u3053\u306E\u5834\u6240\u306E\u30DE\u30FC\u30AB\u30FC\u306F\u4F7F\u7528\u3057\u3066\u3044\u307E\u305B\u3093\u3002"
         },
         line
-      )
-    );
+      })
+    });
   }
   env.pageOptions ??= [];
   env.pageOptions.push({ raw: mark.raw, options: mark.options });
   const warning = markProblemWarning(mark);
   if (warning) {
-    return warningBlock(state, withLine(warning, line));
+    return warningBlock({ state, warning: withLine({ warning, line }) });
   }
   token.content = "";
   return token;
-}
-function splitEarlyClosedMarks(state) {
+};
+var splitEarlyClosedMarks = (state) => {
   const out = [];
   for (const token of state.tokens) {
     const match = token.type === "html_block" ? /^(<!--\s*[a-z][a-z0-9-]*:\s*(\{.*?)-->)(.*\S.*)$/s.exec(
@@ -19622,20 +19867,26 @@ function splitEarlyClosedMarks(state) {
     out.push(open, inline2, close);
   }
   state.tokens = out;
-}
-function takeSyntaxMark(state, block2) {
-  const env = state.env;
+};
+var takeSyntaxMark = ({
+  state,
+  block: block2
+}) => {
+  const env = envOf(state);
   const { token, line, out } = block2;
-  const mark = soleSyntaxMark(token.content, env);
+  const mark = soleSyntaxMark({ content: token.content, env });
   if (!mark) {
     return false;
   }
   const warning = markProblemWarning(mark);
   if (warning) {
-    out.push(warningBlock(state, withLine(warning, line)));
+    out.push(warningBlock({ state, warning: withLine({ warning, line }) }));
   }
   if (line !== void 0) {
-    recordMarkNotes(env, { notes: notesOf(mark, env), line: line + 1 });
+    recordMarkNotes({
+      env,
+      options: { notes: notesOf({ mark, env }), line: line + 1 }
+    });
   }
   if (mark.source === "legacy" && REQUIRED_KEY_MARKS.has(mark.name)) {
     return true;
@@ -19645,21 +19896,28 @@ function takeSyntaxMark(state, block2) {
   token.content = "";
   out.push(token);
   return true;
-}
-function replaceInlineMarks(token, context) {
+};
+var replaceInlineMarks = ({
+  token,
+  context
+}) => {
   const warnings = [];
   for (const child of token.children ?? []) {
     if (child.type === "html_inline") {
-      child.content = replaceMarks(child.content, context.env, {
-        line: context.line,
-        warnings
+      child.content = replaceMarks({
+        html: child.content,
+        env: context.env,
+        context: {
+          line: context.line,
+          warnings
+        }
       });
     }
   }
   return warnings;
-}
-function takeMarks(state) {
-  const env = state.env;
+};
+var takeMarks = (state) => {
+  const env = envOf(state);
   splitEarlyClosedMarks(state);
   takeDefinitionRanges(state);
   takePageMarks(state);
@@ -19667,50 +19925,84 @@ function takeMarks(state) {
   for (const token of state.tokens) {
     const line = token.map?.[0];
     if (token.type === "html_block") {
-      if (takeSyntaxMark(state, { token, line, out })) {
+      if (takeSyntaxMark({ state, block: { token, line, out } })) {
         continue;
       }
       const warnings = [];
-      token.content = replaceMarks(token.content, env, { line, warnings });
+      token.content = replaceMarks({
+        html: token.content,
+        env,
+        context: { line, warnings }
+      });
       for (const warning of warnings) {
-        out.push(warningBlock(state, withLine(warning, line)));
+        out.push(warningBlock({ state, warning: withLine({ warning, line }) }));
       }
     }
-    for (const warning of replaceInlineMarks(token, { env, line })) {
-      out.push(warningBlock(state, withLine(warning, line)));
+    for (const warning of replaceInlineMarks({
+      token,
+      context: { env, line }
+    })) {
+      out.push(warningBlock({ state, warning: withLine({ warning, line }) }));
     }
     out.push(token);
   }
   state.tokens = out;
-}
-function resolveDocumentFeatures(state) {
-  const env = state.env;
+};
+var resolveDocumentFeatures = (state) => {
+  const env = envOf(state);
   env.features = resolveFeatures2({
     defaults: env.defaults,
     marks: env.featureOptions
   });
-}
+};
 
 // src/shared/tokens.syntax.ts
-function envOf(state) {
-  return state.env;
-}
-function featureOn(state, name) {
+var isRenderEnv = (env) => isRecord(env) && isRecord(env.libraries) && isRecord(env.defaults) && Array.isArray(env.featureOptions) && isRecord(env.features) && Array.isArray(env.headings) && typeof env.nonce === "string" && Array.isArray(env.ownGlossary) && Array.isArray(env.markNotes);
+var renderEnvOf = (env) => {
+  if (!isRenderEnv(env)) {
+    throw new Error("mdmark \u306E\u63CF\u753B\u304C\u6307\u5B9A\u3057\u305F env \u3067\u306F\u3042\u308A\u307E\u305B\u3093");
+  }
+  return env;
+};
+var metaOf = ({
+  token,
+  is
+}) => {
+  const { meta } = token;
+  if (!is(meta)) {
+    throw new Error(`\u30C8\u30FC\u30AF\u30F3 ${token.type} \u306E meta \u306E\u5F62\u304C\u9055\u3044\u307E\u3059`);
+  }
+  return meta;
+};
+var envOf = (state) => renderEnvOf(state.env);
+var featureOn = ({
+  state,
+  name
+}) => {
   return envOf(state).features[name] === true;
-}
-function ownBlock(state, html, source) {
+};
+var ownBlock = ({
+  state,
+  html,
+  source
+}) => {
   const token = new state.Token("html_block", "", 0);
   token.block = true;
   if (source?.map) {
     token.map = [...source.map];
   }
-  token.content = markOwn(html, envOf(state).nonce);
+  token.content = markOwn({ html, nonce: envOf(state).nonce });
   return token;
-}
-function markOf(token) {
-  return token?.type === MARK_TOKEN ? token.meta : void 0;
-}
-function findClose(tokens, openIndex, name) {
+};
+var isMark = (meta) => isRecord(meta) && typeof meta.name === "string" && typeof meta.raw === "string" && typeof meta.closing === "boolean";
+var markOf = (token) => {
+  return token?.type === MARK_TOKEN ? metaOf({ token, is: isMark }) : void 0;
+};
+var findClose = ({
+  tokens,
+  openIndex,
+  name
+}) => {
   const level = tokens[openIndex]?.level;
   for (let index = openIndex + 1; index < tokens.length; index++) {
     const token = tokens[index];
@@ -19720,13 +20012,13 @@ function findClose(tokens, openIndex, name) {
     }
   }
   return -1;
-}
-function textOf(token) {
+};
+var textOf = (token) => {
   return (token.children ?? []).filter((child) => child.type === "text" || child.type === "code_inline").map((child) => child.content).join("");
-}
+};
 
 // src/shared/syntax-warning.syntax.ts
-function plainMessage(warning) {
+var plainMessage = (warning) => {
   const strip = (text2) => text2.replaceAll("`", "");
   return [
     `${warning.mark ?? ""}${strip(warning.message)}`,
@@ -19734,8 +20026,12 @@ function plainMessage(warning) {
       (item) => `${item.label ? `${item.label}: ` : ""}${strip(item.message)}`
     )
   ].join(" ");
-}
-function makeWarningToken(state, warning, source) {
+};
+var makeWarningToken = ({
+  state,
+  warning,
+  source
+}) => {
   const {
     kind = "syntax_warning",
     includeTarget,
@@ -19744,7 +20040,7 @@ function makeWarningToken(state, warning, source) {
   } = warning;
   delete view.line;
   const line = warning.line ?? source?.map?.[0];
-  const token = ownBlock(state, renderSyntaxWarning(view));
+  const token = ownBlock({ state, html: renderSyntaxWarning(view) });
   const meta = {
     kind,
     message: plainMessage(warning),
@@ -19754,21 +20050,28 @@ function makeWarningToken(state, warning, source) {
   };
   token.meta = { ...token.meta ?? {}, warning: meta };
   return token;
-}
-function warningBlock(state, warning, source) {
-  return makeWarningToken(state, warning, source);
-}
-function recordMarkNotes(env, options) {
+};
+var warningBlock = ({
+  state,
+  warning,
+  source
+}) => {
+  return makeWarningToken({ state, warning, source });
+};
+var recordMarkNotes = ({
+  env,
+  options
+}) => {
   for (const note of options.notes) {
     env.markNotes.push({ ...note, line: options.line });
   }
-}
-function unclosedWarning(mark) {
+};
+var unclosedWarning = (mark) => {
   return {
     mark: mark.raw,
     message: `\u306E\u9589\u3058\u306E\u30DE\u30FC\u30AB\u30FC \`<!-- /${mark.name} -->\` \u304C\u3042\u308A\u307E\u305B\u3093\u3002\u7BC4\u56F2\u306E\u7D42\u308F\u308A\u306B\u9589\u3058\u306E\u30DE\u30FC\u30AB\u30FC\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30DE\u30FC\u30AB\u30FC\u304B\u3089\u6587\u66F8\u306E\u7D42\u308F\u308A\u307E\u3067\u3092\u7BC4\u56F2\u306B\u3057\u3066\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
   };
-}
+};
 
 // src/footnote/footnote.syntax.ts
 var DEF_OPEN = "mdmark_footnote_def_open";
@@ -19836,20 +20139,17 @@ var ALIAS_KEY_LABELS = {
 };
 var LIST_KEYS = /* @__PURE__ */ new Set(["aliases", "avoid", "related"]);
 var DEFAULT_CONFIG_FILE = "mdmark.config.yaml";
-function isRecord3(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function isFilled(value) {
+var isFilled = (value) => {
   return typeof value === "string" && value !== "";
-}
-function toText(value) {
+};
+var toText = (value) => {
   if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
     return void 0;
   }
   const text2 = String(value).trim();
   return text2 === "" ? void 0 : text2;
-}
-function toList(value) {
+};
+var toList = (value) => {
   if (typeof value === "string") {
     const text2 = value.trim();
     return text2 === "" ? void 0 : [text2];
@@ -19858,35 +20158,51 @@ function toList(value) {
     return value.filter((item) => typeof item === "string").map((item) => item.trim()).filter((item) => item !== "");
   }
   return void 0;
-}
-function readColumn(record, column) {
+};
+var readColumn = ({
+  record,
+  column
+}) => {
   let current = record;
   for (const part of column.split(".")) {
-    if (!isRecord3(current) || !Object.hasOwn(current, part)) {
+    if (!isRecord(current) || !Object.hasOwn(current, part)) {
       return { found: false, value: void 0 };
     }
     current = current[part];
   }
   return { found: true, value: current };
-}
-function readAliasKey(options) {
-  const { record, column, key } = options;
+};
+var readAliasKey = ({
+  record,
+  column,
+  key
+}) => {
   if (isFilled(column)) {
-    const read = readColumn(record, column);
+    const read = readColumn({ record, column });
     return read.found ? { present: true, raw: read.value } : { present: false, missing: column };
   }
   return Object.hasOwn(record, key) ? { present: true, raw: record[key] } : { present: false };
-}
-function toAliasValue(key, raw) {
+};
+var toAliasValue = ({
+  key,
+  raw
+}) => {
   return LIST_KEYS.has(key) ? toList(raw) : toText(raw);
-}
-function nameOf(options) {
-  const { record, bodyFile, fallbackName } = options;
-  const bodyPath = bodyFile === void 0 ? void 0 : toText(readColumn(record, bodyFile).value);
+};
+var nameOf = ({
+  record,
+  bodyFile,
+  fallbackName
+}) => {
+  const bodyPath = bodyFile === void 0 ? void 0 : toText(readColumn({ record, column: bodyFile }).value);
   return bodyPath === void 0 ? fallbackName : baseName(bodyPath);
-}
-function readAliasRecord(options) {
-  const { record, metadata, bodyFile, fallbackName } = options;
+};
+var readAliasRecord = ({
+  record,
+  metadata,
+  bodyFile,
+  fallbackName
+}) => {
   const values = {};
   const missing = [];
   for (const key of ALIAS_KEYS) {
@@ -19894,7 +20210,7 @@ function readAliasRecord(options) {
     if (read.missing !== void 0) {
       missing.push({ key, field: read.missing });
     }
-    const value = read.present ? toAliasValue(key, read.raw) : void 0;
+    const value = read.present ? toAliasValue({ key, raw: read.raw }) : void 0;
     if (value !== void 0) {
       values[key] = value;
     }
@@ -19906,20 +20222,26 @@ function readAliasRecord(options) {
     }
   }
   return { values, missing };
-}
-function checkAliasFields(options) {
-  const { aliasType, values } = options;
-  const keys = [
+};
+var checkAliasFields = ({
+  aliasType,
+  values
+}) => {
+  const required = [
     "id",
     "name",
     ...ALIAS_REQUIRED_KEYS[aliasType]
-  ].filter((key) => !isFilled(values[key]));
+  ];
+  const keys = required.filter((key) => !isFilled(values[key]));
   if (aliasType === "env" && !isFilled(values.url) && !isFilled(values.port)) {
     keys.push("url");
   }
   return keys.length === 0 ? void 0 : { kind: "alias_required_empty", keys };
-}
-function usableType(item, seen) {
+};
+var usableType = ({
+  item,
+  seen
+}) => {
   const type = ALIAS_TYPES.find((candidate) => candidate === item.alias_type);
   if (type === void 0 || type === "env") {
     return void 0;
@@ -19928,8 +20250,11 @@ function usableType(item, seen) {
     return void 0;
   }
   return ALIAS_REQUIRED_KEYS[type].every((key) => isFilled(item[key])) ? type : void 0;
-}
-function toUsableAlias(item, type) {
+};
+var toUsableAlias = ({
+  item,
+  type
+}) => {
   const list2 = (value) => Array.isArray(value) ? value.filter(isFilled) : [];
   const alias = {
     alias_type: type,
@@ -19964,12 +20289,12 @@ function toUsableAlias(item, type) {
     alias.details = details;
   }
   return alias;
-}
-function isDetail(value) {
-  return isRecord3(value) && isFilled(value.title) && isFilled(value.href);
-}
+};
+var isDetail = (value) => {
+  return isRecord(value) && isFilled(value.title) && isFilled(value.href);
+};
 var SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-function normalizePath(path) {
+var normalizePath = (path) => {
   const parts = [];
   for (const part of path.split("/")) {
     if (part === "" || part === ".") {
@@ -19982,9 +20307,11 @@ function normalizePath(path) {
     }
   }
   return parts.join("/");
-}
-function readAliasDetails(options) {
-  const { value, sourcePath } = options;
+};
+var readAliasDetails = ({
+  value,
+  sourcePath
+}) => {
   if (!Array.isArray(value)) {
     return void 0;
   }
@@ -20000,28 +20327,35 @@ function readAliasDetails(options) {
     return { title, href: `${normalizePath(joined)}${anchor}` };
   });
   return details.length > 0 ? details : void 0;
-}
-function usableAliases(aliases) {
+};
+var usableAliases = (aliases) => {
   const seen = /* @__PURE__ */ new Set();
   const usable = [];
   for (const item of aliases) {
-    const type = isRecord3(item) ? usableType(item, seen) : void 0;
-    if (!isRecord3(item) || type === void 0) {
+    const type = isRecord(item) ? usableType({ item, seen }) : void 0;
+    if (!isRecord(item) || type === void 0) {
       continue;
     }
-    const row = item;
-    seen.add(row.id);
-    usable.push(toUsableAlias(row, type));
+    const { id, name } = item;
+    if (!isFilled(id) || !isFilled(name)) {
+      continue;
+    }
+    seen.add(id);
+    usable.push(toUsableAlias({ item: { ...item, id, name }, type }));
   }
   return usable;
-}
-function toAlias(values, aliasType, extra) {
+};
+var toAlias = ({
+  values,
+  aliasType,
+  extra
+}) => {
   const text2 = (key) => typeof values[key] === "string" ? values[key] : void 0;
   const list2 = (key) => Array.isArray(values[key]) ? values[key] : void 0;
   const alias = {
     alias_type: aliasType,
-    id: values.id,
-    name: values.name,
+    id: text2("id") ?? "",
+    name: text2("name") ?? "",
     aliases: list2("aliases") ?? []
   };
   for (const key of [
@@ -20052,23 +20386,30 @@ function toAlias(values, aliasType, extra) {
     alias.details = extra.details;
   }
   return alias;
-}
-function baseName(path) {
+};
+var baseName = (path) => {
   const name = path.split("/").pop() ?? path;
   const dot = name.lastIndexOf(".");
   return dot > 0 ? name.slice(0, dot) : name;
-}
-function joinWhere(recordPath, key) {
+};
+var joinWhere = ({
+  recordPath,
+  key
+}) => {
   return recordPath === "" ? key : `${recordPath}.${key}`;
-}
-function columnOf(row, key) {
+};
+var columnOf = ({ row, key }) => {
   const column = row.metadata[key];
   return isFilled(column) ? column : key;
-}
-function isEnabledRow(row) {
-  return isRecord3(row) && isFilled(row.id) && Array.isArray(row.paths) && typeof row.alias_type === "string" && row.enabled !== false;
-}
-function acceptRow(build, row, rowPosition) {
+};
+var isEnabledRow = (row) => {
+  return isRecord(row) && isFilled(row.id) && Array.isArray(row.paths) && typeof row.alias_type === "string" && row.enabled !== false;
+};
+var acceptRow = ({
+  build,
+  row,
+  rowPosition
+}) => {
   if (!isEnabledRow(row)) {
     return void 0;
   }
@@ -20097,17 +20438,21 @@ function acceptRow(build, row, rowPosition) {
   return {
     id: row.id,
     aliasType,
-    metadata: isRecord3(row.metadata) ? row.metadata : {},
+    metadata: isRecord(row.metadata) ? row.metadata : {},
     recordsKey: isFilled(row.records) ? row.records : void 0,
     bodyFile: isFilled(row.body_file) ? row.body_file : void 0
   };
-}
-function recordsOf(build, row, source) {
+};
+var recordsOf = ({
+  build,
+  row,
+  source
+}) => {
   const { recordsKey } = row;
   if (recordsKey === void 0) {
     return [{ record: source.data, path: "" }];
   }
-  const list2 = isRecord3(source.data) ? source.data[recordsKey] : void 0;
+  const list2 = isRecord(source.data) ? source.data[recordsKey] : void 0;
   if (!Array.isArray(list2)) {
     build.problems.push({
       file: source.path,
@@ -20117,26 +20462,34 @@ function recordsOf(build, row, source) {
     });
     return void 0;
   }
-  return list2.map((record, position) => ({
+  return list2.map((...[record, position]) => ({
     record,
     path: `${recordsKey}[${position}]`
   }));
-}
-function pushRequiredProblems(build, row, at) {
+};
+var pushRequiredProblems = ({
+  build,
+  row,
+  at
+}) => {
   const { source, path, keys } = at;
   const head = path === "" ? `\`${source.path}\`` : `\`${source.path}\` \u306E \`${path}\``;
   for (const key of keys) {
-    const column = columnOf(row, key);
+    const column = columnOf({ row, key });
     const sentence = key === "url" && row.aliasType === "env" ? `${head} \u306E \`url\` \u3068 \`port\` \u304C\u4E21\u65B9\u7A7A\u3067\u3059\u3002URL \u304B\u30DD\u30FC\u30C8\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` : `${head} \u306E \`${column}\` \u304C\u7A7A\u3067\u3059\u3002${ALIAS_KEY_LABELS[key] ?? key}\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
     build.problems.push({
       file: source.path,
-      where: joinWhere(path, column),
+      where: joinWhere({ recordPath: path, key: column }),
       kind: "alias_required_empty",
       message: sentence
     });
   }
-}
-function takeRecord(build, row, at) {
+};
+var takeRecord = ({
+  build,
+  row,
+  at
+}) => {
   const { source, record, path } = at;
   const fallbackName = row.recordsKey === void 0 ? baseName(source.path) : toText(record.id) ?? "";
   const { values, missing } = readAliasRecord({
@@ -20148,7 +20501,7 @@ function takeRecord(build, row, at) {
   for (const { key, field } of missing) {
     build.problems.push({
       file: source.path,
-      where: joinWhere(path, field),
+      where: joinWhere({ recordPath: path, key: field }),
       kind: "alias_field_missing",
       message: `\`metadata.${key}\` \u304C\u6307\u3059\u5217 \`${field}\` \u304C\u30EC\u30B3\u30FC\u30C9\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u5217\u3092\u8A18\u8F09\u3059\u308B\u304B\u3001\`metadata.${key}\` \u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
     });
@@ -20158,14 +20511,21 @@ function takeRecord(build, row, at) {
   }
   const checked = checkAliasFields({ aliasType: row.aliasType, values });
   if (checked !== void 0) {
-    pushRequiredProblems(build, row, { source, path, keys: checked.keys });
+    pushRequiredProblems({
+      build,
+      row,
+      at: { source, path, keys: checked.keys }
+    });
     return;
   }
-  const id = values.id;
+  const { id } = values;
+  if (typeof id !== "string") {
+    return;
+  }
   if (build.aliasIds.has(id)) {
     build.problems.push({
       file: source.path,
-      where: joinWhere(path, columnOf(row, "id")),
+      where: joinWhere({ recordPath: path, key: columnOf({ row, key: "id" }) }),
       kind: "duplicate_alias_id",
       message: `\u30A8\u30A4\u30EA\u30A2\u30B9\u306E \`id\` \`${id}\` \u304C\u524D\u306E\u30A8\u30A4\u30EA\u30A2\u30B9\u3068\u540C\u3058\u3067\u3059\u3002\`id\` \u3092\u5909\u3048\u3066\u304F\u3060\u3055\u3044\u3002`
     });
@@ -20174,16 +20534,23 @@ function takeRecord(build, row, at) {
   build.aliasIds.add(id);
   if (row.aliasType !== "env") {
     const details = readAliasDetails({
-      value: readColumn(record, columnOf(row, "details")).value,
+      value: readColumn({ record, column: columnOf({ row, key: "details" }) }).value,
       sourcePath: source.path
     });
     build.aliases.push(
-      toAlias(values, row.aliasType, { row: row.id, details })
+      toAlias({
+        values,
+        aliasType: row.aliasType,
+        extra: { row: row.id, details }
+      })
     );
   }
-}
-function buildAliases(input) {
-  const { rows, sources, configFile = DEFAULT_CONFIG_FILE } = input;
+};
+var buildAliases = ({
+  rows,
+  sources,
+  configFile = DEFAULT_CONFIG_FILE
+}) => {
   const build = {
     aliases: [],
     problems: [],
@@ -20191,29 +20558,33 @@ function buildAliases(input) {
     aliasIds: /* @__PURE__ */ new Set(),
     configFile
   };
-  rows.forEach((item, rowPosition) => {
-    const row = acceptRow(build, item, rowPosition);
+  rows.forEach((...[item, rowPosition]) => {
+    const row = acceptRow({ build, row: item, rowPosition });
     if (!row) {
       return;
     }
     for (const source of sources.filter((entry) => entry.rowId === row.id)) {
-      for (const { record, path } of recordsOf(build, row, source) ?? []) {
-        if (isRecord3(record)) {
-          takeRecord(build, row, { source, record, path });
+      for (const { record, path } of recordsOf({ build, row, source }) ?? []) {
+        if (isRecord(record)) {
+          takeRecord({ build, row, at: { source, record, path } });
         }
       }
     }
   });
   return { aliases: build.aliases, problems: build.problems };
-}
+};
 
 // src/knowledge/dictionary.ts
 var segmenter;
 var FALLBACK_WORD = /[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+|[\s\S]/gu;
-function normalizeWord(word) {
+var normalizeWord = (word) => {
   return word.normalize("NFKC").toLowerCase().trim();
-}
-function addTerm(maps, words, value) {
+};
+var addTerm = ({
+  maps,
+  words,
+  value
+}) => {
   const { id, meaning, alias } = value;
   for (const word of words) {
     const key = normalizeWord(word);
@@ -20228,8 +20599,12 @@ function addTerm(maps, words, value) {
       maps.written.set(key, word);
     }
   }
-}
-function addAvoided(maps, words, value) {
+};
+var addAvoided = ({
+  maps,
+  words,
+  value
+}) => {
   for (const word of words) {
     const key = normalizeWord(word);
     if (key !== "" && !maps.terms.has(key) && !maps.avoided.has(key)) {
@@ -20237,76 +20612,117 @@ function addAvoided(maps, words, value) {
       maps.written.set(key, word);
     }
   }
-}
+};
 var glossaryId = (entry) => `glossary:${entry.docId}:${entry.term}`;
-function docOrder(index) {
+var docOrder = (index) => {
   return (id) => {
     const position = index?.docs.findIndex((doc) => doc.id === id) ?? -1;
     return position === -1 ? Number.MAX_SAFE_INTEGER : position;
   };
-}
-function addAllTerms(maps, sources) {
+};
+var addAllTerms = ({
+  maps,
+  sources
+}) => {
   const { index, usable, ownGlossary, others } = sources;
   for (const term of index?.terms ?? []) {
-    addTerm(maps, [term.term, ...term.aliases ?? []], {
-      id: term.id,
-      meaning: term.meaning
+    addTerm({
+      maps,
+      words: [term.term, ...term.aliases ?? []],
+      value: {
+        id: term.id,
+        meaning: term.meaning
+      }
     });
   }
   for (const alias of usable) {
     if (alias.alias_type !== "avoid") {
-      addTerm(maps, [alias.name, ...alias.aliases], {
-        id: `alias:${alias.id}`,
-        meaning: alias.description ?? "",
-        alias
+      addTerm({
+        maps,
+        words: [alias.name, ...alias.aliases],
+        value: {
+          id: `alias:${alias.id}`,
+          meaning: alias.description ?? "",
+          alias
+        }
       });
     }
   }
   for (const entry of [...ownGlossary, ...others]) {
-    addTerm(maps, [entry.term, ...entry.aliases], {
-      id: glossaryId(entry),
-      meaning: entry.meaning
+    addTerm({
+      maps,
+      words: [entry.term, ...entry.aliases],
+      value: {
+        id: glossaryId(entry),
+        meaning: entry.meaning
+      }
     });
   }
-}
-function addAliasAvoided(maps, usable) {
+};
+var addAliasAvoided = ({
+  maps,
+  usable
+}) => {
   for (const alias of usable) {
     if (alias.alias_type === "avoid") {
-      addAvoided(maps, [alias.name, ...alias.aliases], {
-        id: `alias:${alias.id}`,
-        term: alias.replacement ?? "",
-        alias
+      addAvoided({
+        maps,
+        words: [alias.name, ...alias.aliases],
+        value: {
+          id: `alias:${alias.id}`,
+          term: alias.replacement ?? "",
+          alias
+        }
       });
     } else if (alias.alias_type === "term") {
-      addAvoided(maps, alias.avoid ?? [], {
-        id: `alias:${alias.id}`,
-        term: alias.name,
-        meaning: alias.description ?? "",
-        alias
+      addAvoided({
+        maps,
+        words: alias.avoid ?? [],
+        value: {
+          id: `alias:${alias.id}`,
+          term: alias.name,
+          meaning: alias.description ?? "",
+          alias
+        }
       });
     }
   }
-}
-function addAllAvoided(maps, sources) {
+};
+var addAllAvoided = ({
+  maps,
+  sources
+}) => {
   const { index, usable, tables } = sources;
   for (const term of index?.terms ?? []) {
-    addAvoided(maps, term.avoid ?? [], {
-      id: term.id,
-      term: term.term,
-      meaning: term.meaning
+    addAvoided({
+      maps,
+      words: term.avoid ?? [],
+      value: {
+        id: term.id,
+        term: term.term,
+        meaning: term.meaning
+      }
     });
   }
-  addAliasAvoided(maps, usable);
-  const sorted = [...tables].sort((a, b) => a.position - b.position);
+  addAliasAvoided({ maps, usable });
+  const sorted = [...tables].sort((...[a, b]) => a.position - b.position);
   for (const { entry } of sorted) {
-    addAvoided(maps, entry.avoid ?? [], {
-      id: glossaryId(entry),
-      term: entry.term,
-      meaning: entry.meaning
+    addAvoided({
+      maps,
+      words: entry.avoid ?? [],
+      value: {
+        id: glossaryId(entry),
+        term: entry.term,
+        meaning: entry.meaning
+      }
     });
   }
-}
-function addDocAliases(maps, index, docId) {
+};
+var addDocAliases = ({
+  maps,
+  index,
+  docId
+}) => {
   for (const doc of index?.docs ?? []) {
     if (doc.id === docId) {
       continue;
@@ -20322,25 +20738,37 @@ function addDocAliases(maps, index, docId) {
       }
     }
   }
-}
-function addGlossary(maps, sources) {
+};
+var addGlossary = ({
+  maps,
+  sources
+}) => {
   const { index, docId, ownGlossary, references, usable } = sources;
   const order = docOrder(index);
-  const others = (references?.glossary ?? []).filter((entry) => docId === void 0 || entry.docId !== docId).sort((a, b) => order(a.docId) - order(b.docId));
-  addAllTerms(maps, { index, usable, ownGlossary, others });
+  const others = (references?.glossary ?? []).filter((entry) => docId === void 0 || entry.docId !== docId).sort((...[a, b]) => order(a.docId) - order(b.docId));
+  addAllTerms({ maps, sources: { index, usable, ownGlossary, others } });
   const ownPosition = docId !== void 0 && order(docId) !== Number.MAX_SAFE_INTEGER ? order(docId) : -1;
-  addAllAvoided(maps, {
-    index,
-    usable,
-    tables: [
-      ...ownGlossary.map((entry) => ({ entry, position: ownPosition })),
-      ...others.map((entry) => ({ entry, position: order(entry.docId) }))
-    ]
+  addAllAvoided({
+    maps,
+    sources: {
+      index,
+      usable,
+      tables: [
+        ...ownGlossary.map((entry) => ({ entry, position: ownPosition })),
+        ...others.map((entry) => ({ entry, position: order(entry.docId) }))
+      ]
+    }
   });
-}
-function buildDictionary(options) {
-  const { index, docId, ownGlossary, references, features } = options;
-  const usable = usableAliases(options.aliases ?? []);
+};
+var buildDictionary = ({
+  index,
+  docId,
+  ownGlossary,
+  references,
+  features,
+  aliases
+}) => {
+  const usable = usableAliases(aliases ?? []);
   const maps = {
     terms: /* @__PURE__ */ new Map(),
     plainTerms: /* @__PURE__ */ new Map(),
@@ -20349,13 +20777,16 @@ function buildDictionary(options) {
     written: /* @__PURE__ */ new Map()
   };
   if (features.glossary !== false) {
-    addGlossary(maps, { index, docId, ownGlossary, references, usable });
+    addGlossary({
+      maps,
+      sources: { index, docId, ownGlossary, references, usable }
+    });
   }
   if (features.backlinks !== false) {
-    addDocAliases(maps, index, docId);
+    addDocAliases({ maps, index, docId });
   }
   const words = [.../* @__PURE__ */ new Set([...maps.terms.keys(), ...maps.docs.keys()])].sort(
-    (a, b) => b.length - a.length
+    (...[a, b]) => b.length - a.length
   );
   const { terms, docs, avoided, written, plainTerms } = maps;
   return {
@@ -20366,16 +20797,16 @@ function buildDictionary(options) {
     written,
     term: (word) => plainTerms.get(normalizeWord(word))
   };
-}
-function wordStarts(text2) {
+};
+var wordStarts = (text2) => {
   if (typeof Intl.Segmenter !== "undefined") {
     segmenter ??= new Intl.Segmenter("ja", { granularity: "word" });
     return [...segmenter.segment(text2)].map((segment) => segment.index);
   }
   return [...text2.matchAll(FALLBACK_WORD)].map((match) => match.index);
-}
+};
 var wordTables = /* @__PURE__ */ new WeakMap();
-function wordTableOf(words) {
+var wordTableOf = (words) => {
   const cached = wordTables.get(words);
   if (cached) {
     return cached;
@@ -20388,32 +20819,37 @@ function wordTableOf(words) {
     }
   }
   const byHead = /* @__PURE__ */ new Map();
-  for (const key of [...passed.keys()].sort((a, b) => b.length - a.length)) {
+  for (const key of [...passed.keys()].sort(
+    (...[a, b]) => b.length - a.length
+  )) {
     const head = key[0];
     byHead.set(head, [...byHead.get(head) ?? [], key]);
   }
   const table2 = { passed, byHead };
   wordTables.set(words, table2);
   return table2;
-}
-function findWords(text2, words) {
+};
+var findWords = ({
+  text: text2,
+  words
+}) => {
   const { passed, byHead } = wordTableOf(words);
   const starts = wordStarts(text2);
   const folded = starts.map(
-    (start, position) => text2.slice(start, starts[position + 1] ?? text2.length).normalize("NFKC").toLowerCase()
+    (...[start, position]) => text2.slice(start, starts[position + 1] ?? text2.length).normalize("NFKC").toLowerCase()
   );
   const normalized = folded.join("");
   const originals = /* @__PURE__ */ new Map([[normalized.length, text2.length]]);
   const heads = [];
   let head = 0;
-  starts.forEach((start, position) => {
+  starts.forEach((...[start, position]) => {
     heads.push(head);
     originals.set(head, start);
     head += folded[position].length;
   });
   const found = [];
   let skipTo = 0;
-  starts.forEach((start, position) => {
+  starts.forEach((...[start, position]) => {
     if (start < skipTo) {
       return;
     }
@@ -20422,14 +20858,17 @@ function findWords(text2, words) {
       (candidate) => normalized.startsWith(candidate, from) && originals.has(from + candidate.length)
     );
     if (key !== void 0) {
-      const end = originals.get(from + key.length);
-      found.push({ start, end, word: passed.get(key) });
+      const end = defined(originals.get(from + key.length));
+      found.push({ start, end, word: defined(passed.get(key)) });
       skipTo = end;
     }
   });
   return found;
-}
-function forEachInline(tokens, callback) {
+};
+var forEachInline = ({
+  tokens,
+  callback
+}) => {
   let section = 0;
   let inHeading = false;
   for (const token of tokens) {
@@ -20441,14 +20880,14 @@ function forEachInline(tokens, callback) {
     } else if (token.type === "heading_close") {
       inHeading = false;
     } else if (token.type === "inline" && !inHeading) {
-      callback(token, section);
+      callback({ inline: token, section });
     }
   }
-}
-function matchableChildren(inline2) {
+};
+var matchableChildren = (inline2) => {
   const positions = [];
   let linkDepth = 0;
-  (inline2.children ?? []).forEach((child, position) => {
+  (inline2.children ?? []).forEach((...[child, position]) => {
     if (child.type === "link_open") {
       linkDepth += 1;
     } else if (child.type === "link_close") {
@@ -20458,18 +20897,17 @@ function matchableChildren(inline2) {
     }
   });
   return positions;
-}
+};
 
 // src/map/spec.ts
 var MAP_MINDMAP_ARRANGES = ["tidy", "radial"];
-var isRecord4 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var isMindmapArrange = (item) => MAP_MINDMAP_ARRANGES.includes(item);
+var isMindmapArrange = (item) => oneOf(MAP_MINDMAP_ARRANGES)(item);
 var isNonEmptyText = (item) => typeof item === "string" && item !== "";
-var isCollapseArg = (item) => isRecord4(item) && (item.open === void 0 || typeof item.open === "boolean") && (item.title === void 0 || typeof item.title === "string");
+var isCollapseArg = (item) => isRecord(item) && (item.open === void 0 || typeof item.open === "boolean") && (item.title === void 0 || typeof item.title === "string");
 var MAP_ARG_READERS = {
   title: {
     expected: "\u7A7A\u3067\u306A\u3044\u6587\u5B57",
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isNonEmptyText(item)) return false;
       args.title = item;
       return true;
@@ -20477,7 +20915,7 @@ var MAP_ARG_READERS = {
   },
   focus: {
     expected: "\u7A7A\u3067\u306A\u3044\u6587\u5B57",
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isNonEmptyText(item)) return false;
       args.focus = item;
       return true;
@@ -20485,7 +20923,7 @@ var MAP_ARG_READERS = {
   },
   collapse: {
     expected: ' `{"open": false, "title": "\u898B\u51FA\u3057"}` \u306E\u69CB\u9020',
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isCollapseArg(item)) return false;
       args.collapse = {
         open: item.open === true,
@@ -20496,7 +20934,7 @@ var MAP_ARG_READERS = {
   },
   arrange: {
     expected: MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("\u30FB"),
-    read: (item, args) => {
+    read: ({ item, args }) => {
       if (!isMindmapArrange(item)) return false;
       args.arrange = item;
       return true;
@@ -20510,14 +20948,19 @@ var MAP_ARG_READERS = {
 
 // src/code-block/code-block.syntax.ts
 var codeDefaults = markDefaults("code");
-function readLineNumbers(options) {
-  const { key, entries, lineStart, lineCount, warnings } = options;
+var readLineNumbers = ({
+  key,
+  entries,
+  lineStart,
+  lineCount,
+  warnings
+}) => {
   const numbers = /* @__PURE__ */ new Set();
   if (!Array.isArray(entries)) {
     return numbers;
   }
   const last = lineStart + lineCount - 1;
-  entries.forEach((entry, index) => {
+  entries.forEach((...[entry, index]) => {
     const label = `${key}[${index}]`;
     const from = typeof entry === "number" ? entry : Number(entry.from);
     const to = typeof entry === "number" ? entry : entry.to === void 0 ? from : Number(entry.to);
@@ -20540,12 +20983,15 @@ function readLineNumbers(options) {
     }
   });
   return numbers;
-}
-function readCodeSpec(options) {
-  const { options: spec, lineCount } = options;
+};
+var readCodeSpec = ({
+  options: spec,
+  lineCount
+}) => {
   const warnings = [];
-  const lines = spec.lines;
-  const lineStart = typeof lines?.start === "number" ? lines.start : 1;
+  const { lines } = spec;
+  const start = isRecord(lines) ? lines.start : void 0;
+  const lineStart = typeof start === "number" ? start : 1;
   const highlights = readLineNumbers({
     key: "highlight",
     entries: spec.highlight,
@@ -20571,7 +21017,7 @@ function readCodeSpec(options) {
     folds,
     warnings
   };
-}
+};
 
 // src/layout/details.syntax.ts
 var titleParser = new MarkdownItCallable();
@@ -20636,6 +21082,16 @@ var parseCsv = (text2) => {
 };
 
 // src/tree/tree.part.ts
+var FILE_ICON_NAMES = [
+  "file-text",
+  "file-code",
+  "file-json",
+  "file-image",
+  "file-spreadsheet",
+  "file-archive",
+  "file-terminal",
+  "file"
+];
 var EXTENSIONS_BY_ICON = {
   "file-text": ["md", "mdx", "txt", "rst"],
   "file-code": [
@@ -20683,10 +21139,7 @@ var EXTENSIONS_BY_ICON = {
 };
 var ICON_BY_EXTENSION = new Map(
   Object.entries(EXTENSIONS_BY_ICON).flatMap(
-    ([icon, extensions2]) => extensions2.map((extension) => [
-      extension,
-      icon
-    ])
+    ([icon, extensions2]) => oneOf(FILE_ICON_NAMES)(icon) ? extensions2.map((extension) => [extension, icon]) : []
   )
 );
 
@@ -20702,7 +21155,7 @@ var INDENT_UNITS = ["\u2502   ", "|   ", "    "];
 var CONNECTORS = ["\u251C\u2500\u2500 ", "\u2514\u2500\u2500 ", "|-- ", "`-- "];
 var RULE_WIDTH = 4;
 var NOTE_SEPARATOR = /\s#/;
-function readLine(line) {
+var readLine = (line) => {
   let depth = 0;
   let position = 0;
   while (INDENT_UNITS.some((unit) => line.startsWith(unit, position))) {
@@ -20714,8 +21167,11 @@ function readLine(line) {
     depth += 1;
   }
   return { depth, text: line.slice(position) };
-}
-function splitNote(text2, renderNote) {
+};
+var splitNote = ({
+  text: text2,
+  renderNote
+}) => {
   const separator = NOTE_SEPARATOR.exec(text2);
   if (!separator) {
     return { name: text2.trim() };
@@ -20723,8 +21179,11 @@ function splitNote(text2, renderNote) {
   const name = text2.slice(0, separator.index).trim();
   const note = text2.slice(separator.index + separator[0].length).trim();
   return note === "" ? { name } : { name, note: renderNote(note) };
-}
-function parseTree(source, renderNote = escapeHtml2) {
+};
+var parseTree = ({
+  source,
+  renderNote = escapeHtml2
+}) => {
   const nodes = [];
   const stack = [];
   const lines = source.split("\n").filter((line) => line.trim() !== "");
@@ -20734,7 +21193,7 @@ function parseTree(source, renderNote = escapeHtml2) {
     if (depth > previous + 1) {
       return { line: index + 1, depth: depth - previous };
     }
-    const node = splitNote(text2, renderNote);
+    const node = splitNote({ text: text2, renderNote });
     stack.length = depth;
     const parent = stack[depth - 1];
     if (parent) {
@@ -20746,7 +21205,7 @@ function parseTree(source, renderNote = escapeHtml2) {
     previous = depth;
   }
   return { nodes };
-}
+};
 
 // src/mdmark-style/blocks.ts
 var CALLOUT_TYPES = [
@@ -20755,6 +21214,14 @@ var CALLOUT_TYPES = [
   "IMPORTANT",
   "WARNING",
   "CAUTION"
+];
+var CODE_LINE_MARKS = [
+  "++",
+  "--",
+  "highlight",
+  "focus",
+  "error",
+  "warning"
 ];
 var STACK_MARKERS = [
   "tabs",
@@ -20771,9 +21238,12 @@ var CALLOUT_HEAD = /^\s*>\s*\[!(\w+)\]([-+]?)\s*(.*)$/;
 var CODE_MARK = /\s*(?:\/\/|#|--|;|<!--|\/\*)?\s*\[!code (\+\+|--|highlight|focus|error|warning)\]\s*(?:-->|\*\/)?\s*$/;
 var stripInlineMarkers = (line) => line.replace(
   INLINE_MARKER,
-  (_match, offset) => offset === 0 ? "" : " "
+  (...[_match, offset]) => offset === 0 ? "" : " "
 ).trimEnd();
-var stripWithColumns = (line, shift) => {
+var stripWithColumns = ({
+  line,
+  shift
+}) => {
   let text2 = "";
   const columns = [];
   let from = 0;
@@ -20819,12 +21289,15 @@ var chunksOf = (tokens) => {
   }
   return chunks;
 };
-var push = (state, block2) => {
+var push = ({ state, block: block2 }) => {
   const frame = state.frames.at(-1);
   (frame === void 0 ? state.out : frame.body).push(block2);
 };
 var currentList = (state) => state.frames.at(-1)?.body ?? state.out;
-var closeRowDetail = (state, frame) => {
+var closeRowDetail = ({
+  state,
+  frame
+}) => {
   const table2 = frame.table?.table;
   const at = frame.at;
   if (table2 !== void 0 && at !== void 0 && Number.isInteger(at) && at >= 1 && at <= table2.rows.length) {
@@ -20835,7 +21308,7 @@ var closeRowDetail = (state, frame) => {
     return;
   }
   for (const block2 of frame.body) {
-    push(state, block2);
+    push({ state, block: block2 });
   }
 };
 var tabSections = (body) => {
@@ -20852,7 +21325,10 @@ var tabSections = (body) => {
     (section) => section.title !== void 0 || section.body.length > 0
   );
 };
-var columnSections = (body, cuts) => [0, ...cuts].map((from, index) => ({
+var columnSections = ({
+  body,
+  cuts
+}) => [0, ...cuts].map((...[from, index]) => ({
   body: body.slice(from, cuts[index] ?? body.length)
 }));
 var cardLine = (item) => {
@@ -20887,13 +21363,16 @@ var cardBlock = (block2) => {
     markdown: items.map((item) => `- ${cardLine(item)}`).join("\n")
   };
 };
-var closeStack = (state, frame) => {
+var closeStack = ({ state, frame }) => {
   const kind = frame.stack ?? "wide";
-  const sections = kind === "tabs" || kind === "compare" ? tabSections(frame.body) : kind === "columns" ? columnSections(frame.body, frame.cuts ?? []) : [{ body: kind === "cards" ? frame.body.map(cardBlock) : frame.body }];
-  push(state, {
-    kind: "stack",
-    line: frame.body[0]?.line ?? 0,
-    stack: { kind, sections }
+  const sections = kind === "tabs" || kind === "compare" ? tabSections(frame.body) : kind === "columns" ? columnSections({ body: frame.body, cuts: frame.cuts ?? [] }) : [{ body: kind === "cards" ? frame.body.map(cardBlock) : frame.body }];
+  push({
+    state,
+    block: {
+      kind: "stack",
+      line: frame.body[0]?.line ?? 0,
+      stack: { kind, sections }
+    }
   });
 };
 var closeFrame = (state) => {
@@ -20902,25 +21381,34 @@ var closeFrame = (state) => {
     return;
   }
   if (frame.kind === "row-detail") {
-    closeRowDetail(state, frame);
+    closeRowDetail({ state, frame });
     return;
   }
   if (frame.kind === "stack") {
-    closeStack(state, frame);
+    closeStack({ state, frame });
     return;
   }
-  push(state, {
-    kind: "fold",
-    line: frame.line,
-    fold: { title: frame.title, index: frame.index, body: frame.body }
+  push({
+    state,
+    block: {
+      kind: "fold",
+      line: frame.line,
+      fold: { title: frame.title, index: frame.index, body: frame.body }
+    }
   });
 };
-var lineOf = (state, chunk) => state.lineBase + chunk.start + 1;
-var rawOf = (state, chunk) => {
+var lineOf = ({ state, chunk }) => state.lineBase + chunk.start + 1;
+var rawOf = ({
+  state,
+  chunk
+}) => {
   const lines = state.lines.slice(chunk.start, chunk.end).map(
-    (line2, offset) => stripWithColumns(line2, state.prefixes[chunk.start + offset] ?? 0)
+    (...[line2, offset]) => stripWithColumns({
+      line: line2,
+      shift: state.prefixes[chunk.start + offset] ?? 0
+    })
   );
-  let line = lineOf(state, chunk);
+  let line = lineOf({ state, chunk });
   while (lines[0] !== void 0 && lines[0].text.trim() === "") {
     lines.shift();
     line += 1;
@@ -20938,16 +21426,22 @@ var rawOf = (state, chunk) => {
   }
   return { line, lines };
 };
-var pushMarkdown = (state, chunk) => {
-  const { line, lines } = rawOf(state, chunk);
+var pushMarkdown = ({
+  state,
+  chunk
+}) => {
+  const { line, lines } = rawOf({ state, chunk });
   if (lines.length === 0) {
     return;
   }
-  push(state, {
-    kind: "markdown",
-    line,
-    markdown: lines.map((item) => item.text).join("\n"),
-    columns: lines.map((item) => item.columns)
+  push({
+    state,
+    block: {
+      kind: "markdown",
+      line,
+      markdown: lines.map((item) => item.text).join("\n"),
+      columns: lines.map((item) => item.columns)
+    }
   });
 };
 var tableKindOf = (args) => {
@@ -20962,15 +21456,18 @@ var jsonArgsOf = (args) => {
   const read = readMarkArgs(args);
   return read.kind === "json" ? read.options : void 0;
 };
-var argOf = (args, key) => {
+var argOf = ({ args, key }) => {
   try {
     const value = JSON.parse(args);
-    return typeof value === "object" && value !== null ? value[key] : void 0;
+    return isRecord(value) ? value[key] : void 0;
   } catch {
     return void 0;
   }
 };
-var openFrame = (state, frame) => state.frames.push({
+var openFrame = ({
+  state,
+  frame
+}) => state.frames.push({
   title: "",
   level: 0,
   index: -1,
@@ -20978,7 +21475,10 @@ var openFrame = (state, frame) => state.frames.push({
   body: [],
   ...frame
 });
-var closeIfTop = (kind, stack) => (state) => {
+var closeIfTop = ({
+  kind,
+  stack
+}) => ({ state }) => {
   const top = state.frames.at(-1);
   if (top?.kind === kind && (stack === void 0 || top.stack === stack)) {
     closeFrame(state);
@@ -20988,87 +21488,93 @@ var stackHandlers = STACK_MARKERS.flatMap(
   (name) => [
     [
       name,
-      (state) => {
+      ({ state }) => {
         if (state.parts.stack) {
-          openFrame(state, { kind: "stack", stack: name, cuts: [] });
+          openFrame({ state, frame: { kind: "stack", stack: name, cuts: [] } });
         }
       }
     ],
-    [`/${name}`, closeIfTop("stack", name)]
+    [`/${name}`, closeIfTop({ kind: "stack", stack: name })]
   ]
 );
 var MARKER_HANDLERS = new Map([
   [
     "table",
-    (state, marker) => {
+    ({ state, marker }) => {
       state.pendingTable = tableKindOf(marker.args);
     }
   ],
   [
     "code",
-    (state, marker) => {
+    ({ state, marker }) => {
       state.pendingCode = jsonArgsOf(marker.args) ?? {};
     }
   ],
   [
     "details",
-    (state, marker) => {
+    ({ state, marker }) => {
       if (state.parts.fold) {
         const title = jsonArgsOf(marker.args)?.title;
-        openFrame(state, {
-          kind: "details",
-          title: typeof title === "string" && title !== "" ? title : DEFAULT_DETAILS_TITLE,
-          index: state.foldCount.value++
+        openFrame({
+          state,
+          frame: {
+            kind: "details",
+            title: typeof title === "string" && title !== "" ? title : DEFAULT_DETAILS_TITLE,
+            index: state.foldCount.value++
+          }
         });
       }
     }
   ],
-  ["/details", closeIfTop("details")],
+  ["/details", closeIfTop({ kind: "details" })],
   [
     "section",
-    (state, marker) => {
+    ({ state, marker }) => {
       if (state.parts.fold) {
-        openSection(state, marker.args);
+        openSection({ state, args: marker.args });
       }
     }
   ],
   [
     "fig",
-    (state, marker) => {
+    ({ state, marker }) => {
       if (state.parts.figure) {
-        const id = argOf(marker.args, "id");
+        const id = argOf({ args: marker.args, key: "id" });
         state.pendingFigure = typeof id === "string" ? id : "";
       }
     }
   ],
   [
     "row-detail",
-    (state, marker) => {
+    ({ state, marker }) => {
       const last = currentList(state).at(-1);
-      const at = argOf(marker.args, "at");
-      openFrame(state, {
-        kind: "row-detail",
-        ...typeof at === "number" ? { at } : {},
-        ...state.parts.row_detail && last?.kind === "table" ? { table: last } : {}
+      const at = argOf({ args: marker.args, key: "at" });
+      openFrame({
+        state,
+        frame: {
+          kind: "row-detail",
+          ...typeof at === "number" ? { at } : {},
+          ...state.parts.row_detail && last?.kind === "table" ? { table: last } : {}
+        }
       });
     }
   ],
-  ["/row-detail", closeIfTop("row-detail")],
+  ["/row-detail", closeIfTop({ kind: "row-detail" })],
   [
     "steps",
-    (state) => {
+    ({ state }) => {
       state.inSteps = state.parts.steps;
     }
   ],
   [
     "/steps",
-    (state) => {
+    ({ state }) => {
       state.inSteps = false;
     }
   ],
   [
     "column",
-    (state) => {
+    ({ state }) => {
       const top = state.frames.at(-1);
       if (top?.stack === "columns") {
         top.cuts?.push(top.body.length);
@@ -21077,10 +21583,13 @@ var MARKER_HANDLERS = new Map([
   ],
   ...stackHandlers
 ]);
-var applyMarker = (state, marker) => {
-  MARKER_HANDLERS.get(marker.name)?.(state, marker);
+var applyMarker = ({
+  state,
+  marker
+}) => {
+  MARKER_HANDLERS.get(marker.name)?.({ state, marker });
 };
-var openSection = (state, args) => {
+var openSection = ({ state, args }) => {
   const closed = jsonArgsOf(args)?.open === false;
   const list2 = currentList(state);
   const heading2 = list2.at(-1);
@@ -21097,7 +21606,10 @@ var openSection = (state, args) => {
     body: []
   });
 };
-var closeSections = (state, level) => {
+var closeSections = ({
+  state,
+  level
+}) => {
   while (true) {
     const frame = state.frames.at(-1);
     if (frame?.kind !== "section" || frame.level < level) {
@@ -21106,30 +21618,41 @@ var closeSections = (state, level) => {
     closeFrame(state);
   }
 };
-var handleHtml = (state, chunk) => {
+var handleHtml = ({ state, chunk }) => {
   const text2 = chunk.tokens[0]?.content ?? "";
   const lines = text2.split("\n").filter((line) => line.trim() !== "");
   const markers = lines.map(readMarker);
   if (markers.every((marker) => marker !== void 0)) {
     for (const marker of markers) {
-      applyMarker(state, marker);
+      applyMarker({ state, marker });
     }
     return;
   }
-  pushMarkdown(state, chunk);
+  pushMarkdown({ state, chunk });
 };
-var handleHeading = (state, chunk) => {
-  const level = Number(chunk.tokens[0]?.tag.slice(1));
-  closeSections(state, level);
+var HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
+var headingLevelOf = (token) => {
+  const level = Number(token?.tag.slice(1));
+  return oneOf(HEADING_LEVELS)(level) ? level : 6;
+};
+var handleHeading = ({
+  state,
+  chunk
+}) => {
+  const level = headingLevelOf(chunk.tokens[0]);
+  closeSections({ state, level });
   if (!state.parts.heading) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
   const text2 = stripInlineMarkers(chunk.tokens[1]?.content ?? "").trim();
-  push(state, {
-    kind: "heading",
-    line: lineOf(state, chunk),
-    heading: { level, text: text2 }
+  push({
+    state,
+    block: {
+      kind: "heading",
+      line: lineOf({ state, chunk }),
+      heading: { level, text: text2 }
+    }
   });
 };
 var alignOf = (token) => {
@@ -21155,11 +21678,14 @@ var readTable = (tokens) => {
   }
   return { rows, align };
 };
-var handleTable = (state, chunk) => {
+var handleTable = ({
+  state,
+  chunk
+}) => {
   const kind = state.pendingTable ?? "default";
   state.pendingTable = void 0;
   if (!state.parts.table) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
   const { rows, align } = readTable(chunk.tokens);
@@ -21174,15 +21700,18 @@ var handleTable = (state, chunk) => {
       state.figures.ids.set(id, figure);
     }
   }
-  push(state, {
-    kind: "table",
-    line: lineOf(state, chunk),
-    table: {
-      kind,
-      header,
-      rows: body,
-      align,
-      ...figure === void 0 ? {} : { figure }
+  push({
+    state,
+    block: {
+      kind: "table",
+      line: lineOf({ state, chunk }),
+      table: {
+        kind,
+        header,
+        rows: body,
+        align,
+        ...figure === void 0 ? {} : { figure }
+      }
     }
   });
 };
@@ -21195,7 +21724,11 @@ var hasBareIndent = (source) => source.split("\n").filter((line) => line.trim() 
   }
   return at > 0 && !TREE_CONNECTORS.some((connector) => line.startsWith(connector, at));
 });
-var treeLines = (nodes, prefix, depth) => nodes.flatMap((node, index) => {
+var treeLines = ({
+  nodes,
+  prefix,
+  depth
+}) => nodes.flatMap((...[node, index]) => {
   const last = index === nodes.length - 1;
   const rule = depth === 0 ? "" : `${prefix}${last ? "\u2514\u2500\u2500 " : "\u251C\u2500\u2500 "}`;
   const childPrefix = depth === 0 ? "" : `${prefix}${last ? "    " : "\u2502   "}`;
@@ -21205,24 +21738,34 @@ var treeLines = (nodes, prefix, depth) => nodes.flatMap((node, index) => {
       name: node.name,
       ...node.note === void 0 ? {} : { note: node.note }
     },
-    ...treeLines(node.children ?? [], childPrefix, depth + 1)
+    ...treeLines({
+      nodes: node.children ?? [],
+      prefix: childPrefix,
+      depth: depth + 1
+    })
   ];
 });
-var treeBlockOf = (source, line) => {
+var treeBlockOf = ({
+  source,
+  line
+}) => {
   if (hasBareIndent(source)) {
     return void 0;
   }
-  const result = parseTree(source, (note) => note);
+  const result = parseTree({ source, renderNote: (note) => note });
   if (!("nodes" in result)) {
     return void 0;
   }
   return {
     kind: "tree",
     line,
-    tree: { lines: treeLines(result.nodes, "", 0) }
+    tree: { lines: treeLines({ nodes: result.nodes, prefix: "", depth: 0 }) }
   };
 };
-var csvBlockOf = (source, line) => {
+var csvBlockOf = ({
+  source,
+  line
+}) => {
   const [header = [], ...rows] = parseCsv(source);
   return {
     kind: "table",
@@ -21235,17 +21778,30 @@ var csvBlockOf = (source, line) => {
     }
   };
 };
-var partBlockOf = (options) => {
-  const { parts, lang, source, line } = options;
+var partBlockOf = ({
+  parts,
+  lang,
+  source,
+  line,
+  plainTree
+}) => {
   if (lang === "tree" && parts.tree) {
-    return treeBlockOf(source, line);
+    return treeBlockOf({ source, line });
   }
-  const tree = isPlainTree(options) ? treeBlockOf(source, line) : void 0;
+  const tree = isPlainTree({ parts, lang, source, plainTree }) ? treeBlockOf({ source, line }) : void 0;
   if (tree) return tree;
-  return lang === "csv" && parts.stack ? csvBlockOf(source, line) : void 0;
+  return lang === "csv" && parts.stack ? csvBlockOf({ source, line }) : void 0;
 };
-var isPlainTree = (options) => options.plainTree && options.parts.tree && options.parts.code && !PLAIN_TREE_EXCLUDED_LANGUAGES.includes(options.lang) && countTreeLines(options.source) >= PLAIN_TREE_MIN_LINES;
-var handleFence = (state, chunk) => {
+var isPlainTree = ({
+  plainTree,
+  parts,
+  lang,
+  source
+}) => plainTree && parts.tree && parts.code && !PLAIN_TREE_EXCLUDED_LANGUAGES.includes(lang) && countTreeLines(source) >= PLAIN_TREE_MIN_LINES;
+var handleFence = ({
+  state,
+  chunk
+}) => {
   const pending = state.pendingCode;
   state.pendingCode = void 0;
   const token = chunk.tokens[0];
@@ -21259,55 +21815,65 @@ var handleFence = (state, chunk) => {
     parts: state.parts,
     lang,
     source,
-    line: lineOf(state, chunk),
+    line: lineOf({ state, chunk }),
     plainTree: spec.treeWarning
   });
   if (part !== void 0) {
-    push(state, part);
+    push({ state, block: part });
     return;
   }
   if (!state.parts.code) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
-  const lines = source.split("\n").map((text2, index) => {
+  const lines = source.split("\n").map((...[text2, index]) => {
     const match = CODE_MARK.exec(text2);
-    const mark = match?.[1];
+    const found = match?.[1];
+    const mark = oneOf(CODE_LINE_MARKS)(found) ? found : void 0;
     const line = { text: match === null ? text2 : text2.slice(0, match.index) };
     if (mark !== void 0) {
       return { ...line, mark };
     }
     return spec.highlights.has(index + 1) ? { ...line, mark: "highlight" } : line;
   });
-  push(state, {
-    kind: "code",
-    line: lineOf(state, chunk),
-    code: {
-      lang,
-      ...spec.title === "" ? {} : { title: spec.title },
-      lineNumbers: spec.lineNumbers,
-      lines
+  push({
+    state,
+    block: {
+      kind: "code",
+      line: lineOf({ state, chunk }),
+      code: {
+        lang,
+        ...spec.title === "" ? {} : { title: spec.title },
+        lineNumbers: spec.lineNumbers,
+        lines
+      }
     }
   });
 };
-var calloutHeadOf = (line, parts) => {
+var calloutHeadOf = ({
+  line,
+  parts
+}) => {
   const [, rawType = "", sign = "", rawTitle = ""] = CALLOUT_HEAD.exec(line) ?? [];
   const type = rawType.toUpperCase();
-  if (!parts.callout || !CALLOUT_TYPES.includes(type)) {
+  if (!parts.callout || !oneOf(CALLOUT_TYPES)(type)) {
     return void 0;
   }
   return { type, closed: sign === "-" && parts.fold, title: rawTitle.trim() };
 };
-var handleQuote = (state, chunk) => {
+var handleQuote = ({
+  state,
+  chunk
+}) => {
   const lines = state.lines.slice(chunk.start, chunk.end);
-  const head = calloutHeadOf(lines[0] ?? "", state.parts);
+  const head = calloutHeadOf({ line: lines[0] ?? "", parts: state.parts });
   if (head === void 0) {
-    pushMarkdown(state, chunk);
+    pushMarkdown({ state, chunk });
     return;
   }
   const { type, closed, title } = head;
   const index = closed ? state.foldCount.value++ : -1;
-  const inner = lines.slice(1).map((line, offset) => {
+  const inner = lines.slice(1).map((...[line, offset]) => {
     const prefix = /^\s*>\s?/.exec(line)?.[0].length ?? 0;
     return {
       text: line.slice(prefix),
@@ -21319,20 +21885,27 @@ var handleQuote = (state, chunk) => {
     parts: state.parts,
     foldCount: state.foldCount,
     figures: state.figures,
-    lineBase: lineOf(state, chunk),
+    lineBase: lineOf({ state, chunk }),
     prefixes: inner.map((line) => line.prefix)
   });
-  push(state, {
-    kind: "callout",
-    line: lineOf(state, chunk),
-    callout: { type, ...title === "" ? {} : { title }, closed, body },
-    ...closed ? { fold: { title: title || type, index, body } } : {}
+  push({
+    state,
+    block: {
+      kind: "callout",
+      line: lineOf({ state, chunk }),
+      callout: { type, ...title === "" ? {} : { title }, closed, body },
+      ...closed ? { fold: { title: title || type, index, body } } : {}
+    }
   });
 };
-var itemLines = (state, from, to) => {
+var itemLines = ({
+  state,
+  from,
+  to
+}) => {
   const lines = state.lines.slice(from, to);
   const width = /^\s*\d+[.)]\s*/.exec(lines[0] ?? "")?.[0].length ?? 0;
-  return lines.map((line, offset) => {
+  return lines.map((...[line, offset]) => {
     const removed = offset === 0 ? width : Math.min(width, line.length - line.trimStart().length);
     return {
       text: line.slice(removed),
@@ -21340,12 +21913,15 @@ var itemLines = (state, from, to) => {
     };
   });
 };
-var handleSteps = (state, chunk) => {
+var handleSteps = ({
+  state,
+  chunk
+}) => {
   state.inSteps = false;
   const level = (chunk.tokens[0]?.level ?? 0) + 1;
   const items = chunk.tokens.filter((token) => token.type === "list_item_open" && token.level === level).map((token) => {
     const [from = 0, to = from] = token.map ?? [];
-    const inner = itemLines(state, from, to);
+    const inner = itemLines({ state, from, to });
     return splitInto({
       text: inner.map((line) => line.text).join("\n"),
       parts: state.parts,
@@ -21355,7 +21931,10 @@ var handleSteps = (state, chunk) => {
       prefixes: inner.map((line) => line.prefix)
     });
   });
-  push(state, { kind: "steps", line: lineOf(state, chunk), steps: { items } });
+  push({
+    state,
+    block: { kind: "steps", line: lineOf({ state, chunk }), steps: { items } }
+  });
 };
 var CHUNK_HANDLERS = /* @__PURE__ */ new Map([
   ["html_block", handleHtml],
@@ -21365,31 +21944,41 @@ var CHUNK_HANDLERS = /* @__PURE__ */ new Map([
   ["code_block", handleFence],
   ["blockquote_open", handleQuote]
 ]);
-var handleChunk = (state, chunk) => {
+var handleChunk = ({
+  state,
+  chunk
+}) => {
   const type = chunk.tokens[0]?.type ?? "";
   if (type !== "html_block" && type !== "table_open") {
     state.pendingFigure = void 0;
   }
   if (type === "ordered_list_open" && state.inSteps === true) {
-    handleSteps(state, chunk);
+    handleSteps({ state, chunk });
     return;
   }
-  (CHUNK_HANDLERS.get(type) ?? pushMarkdown)(state, chunk);
+  (CHUNK_HANDLERS.get(type) ?? pushMarkdown)({ state, chunk });
 };
-var splitInto = (options) => {
-  const lines = options.text.split("\n");
+var splitInto = ({
+  text: text2,
+  lineBase,
+  prefixes,
+  parts,
+  foldCount,
+  figures
+}) => {
+  const lines = text2.split("\n");
   const state = {
     lines,
-    lineBase: options.lineBase,
-    prefixes: options.prefixes,
-    parts: options.parts,
+    lineBase,
+    prefixes,
+    parts,
     out: [],
     frames: [],
-    foldCount: options.foldCount,
-    figures: options.figures
+    foldCount,
+    figures
   };
-  for (const chunk of chunksOf(MD.parse(options.text, {}))) {
-    handleChunk(state, chunk);
+  for (const chunk of chunksOf(MD.parse(text2, {}))) {
+    handleChunk({ state, chunk });
   }
   while (state.frames.length > 0) {
     closeFrame(state);
@@ -21397,7 +21986,11 @@ var splitInto = (options) => {
   return state.out;
 };
 var FIGURE_LINK = /\[([^\]]*)\]\(#fig-([^)\s]+)\)/g;
-var replaceFigureLinks = (text2, columns, ids) => {
+var replaceFigureLinks = ({
+  text: text2,
+  columns,
+  ids
+}) => {
   let out = "";
   const mapped = [];
   let from = 0;
@@ -21437,46 +22030,58 @@ var innerBlocks = (block2) => {
   ];
   return lists.flatMap((list2) => list2 ?? []);
 };
-var numberMarkdown = (block2, ids) => {
+var numberMarkdown = ({
+  block: block2,
+  ids
+}) => {
   if (block2.markdown === void 0) {
     return;
   }
   const lines = block2.markdown.split("\n").map(
-    (line, index) => replaceFigureLinks(line, block2.columns?.[index], ids)
+    (...[line, index]) => replaceFigureLinks({ text: line, columns: block2.columns?.[index], ids })
   );
   block2.markdown = lines.map((line) => line.text).join("\n");
   if (block2.columns !== void 0) {
     block2.columns = lines.map((line) => line.columns ?? []);
   }
 };
-var numberTable = (block2, ids) => {
+var numberTable = ({
+  block: block2,
+  ids
+}) => {
   const table2 = block2.table;
   if (table2 === void 0) {
     return;
   }
-  const cell = (text2) => replaceFigureLinks(text2, void 0, ids).text;
+  const cell = (text2) => replaceFigureLinks({ text: text2, columns: void 0, ids }).text;
   table2.header = table2.header.map(cell);
   table2.rows = table2.rows.map((row) => row.map(cell));
 };
-var numberFigureLinks = (blocks, ids) => {
+var numberFigureLinks = ({
+  blocks,
+  ids
+}) => {
   for (const block2 of blocks) {
-    numberMarkdown(block2, ids);
-    numberTable(block2, ids);
-    numberFigureLinks(innerBlocks(block2), ids);
+    numberMarkdown({ block: block2, ids });
+    numberTable({ block: block2, ids });
+    numberFigureLinks({ blocks: innerBlocks(block2), ids });
   }
 };
-var splitBlocks = (options) => {
+var splitBlocks = ({
+  text: text2,
+  parts
+}) => {
   const figures = { count: 0, ids: /* @__PURE__ */ new Map() };
   const blocks = splitInto({
-    text: options.text,
-    parts: options.parts,
+    text: text2,
+    parts,
     foldCount: { value: 0 },
     figures,
     lineBase: 0,
     prefixes: []
   });
-  if (options.parts.figure && figures.ids.size > 0) {
-    numberFigureLinks(blocks, figures.ids);
+  if (parts.figure && figures.ids.size > 0) {
+    numberFigureLinks({ blocks, ids: figures.ids });
   }
   return blocks;
 };
@@ -21523,7 +22128,10 @@ var splitWords = (text2) => {
   }
   return words;
 };
-var breakWord = (word, width) => {
+var breakWord = ({
+  word,
+  width
+}) => {
   const pieces = [];
   let current = "";
   for (const { segment } of SEGMENTER.segment(word)) {
@@ -21538,8 +22146,10 @@ var breakWord = (word, width) => {
   }
   return pieces;
 };
-var wrapCell = (options) => {
-  const { text: text2, width } = options;
+var wrapCell = ({
+  text: text2,
+  width
+}) => {
   const lines = [];
   let current = "";
   for (const word of splitWords(text2)) {
@@ -21556,7 +22166,7 @@ var wrapCell = (options) => {
       current = word;
       continue;
     }
-    const pieces = breakWord(trimmed, width);
+    const pieces = breakWord({ word: trimmed, width });
     lines.push(...pieces.slice(0, -1));
     current = `${pieces.at(-1) ?? ""}${word.endsWith(" ") ? " " : ""}`;
   }
@@ -21571,7 +22181,10 @@ var longestWord = (cells) => Math.max(
     (cell) => splitWords(cell).map((word) => displayWidth(word.trimEnd()))
   )
 );
-var shrinkWidest = (widths, floors) => {
+var shrinkWidest = ({
+  widths,
+  floors
+}) => {
   let widest = -1;
   for (const [index, width] of widths.entries()) {
     const wider = widest < 0 || width > (widths[widest] ?? 0);
@@ -21585,12 +22198,15 @@ var shrinkWidest = (widths, floors) => {
   widths[widest] = (widths[widest] ?? 0) - 1;
   return true;
 };
-var fitColumns = (options) => {
-  const { cells, columns, wrap } = options;
+var fitColumns = ({
+  cells,
+  columns,
+  wrap
+}) => {
   const count = Math.max(0, ...cells.map((row) => row.length));
   const columnCells = Array.from(
     { length: count },
-    (_, column) => cells.map((row) => row[column] ?? "")
+    (...[_, column]) => cells.map((row) => row[column] ?? "")
   );
   const widths = columnCells.map(
     (column) => Math.max(0, ...column.map(displayWidth))
@@ -21599,21 +22215,24 @@ var fitColumns = (options) => {
     return widths;
   }
   const floors = columnCells.map(
-    (column, index) => Math.min(
+    (...[column, index]) => Math.min(
       widths[index] ?? 0,
       Math.max(1, Math.min(longestWord(column), MIN_COLUMN_WIDTH))
     )
   );
-  const total = () => widths.reduce((sum, width) => sum + width, 0) + count * COLUMN_PADDING + 1;
-  while (total() > columns && shrinkWidest(widths, floors)) {
+  const total = () => widths.reduce((...[sum, width]) => sum + width, 0) + count * COLUMN_PADDING + 1;
+  while (total() > columns && shrinkWidest({ widths, floors })) {
   }
   return widths;
 };
 
 // src/mdmark-style/document-parts.tsx
 var TREE_NOTE_GAP = 2;
-var renderSteps = (options) => {
-  const { block: block2, context, renderBody } = options;
+var renderSteps = ({
+  block: block2,
+  context,
+  renderBody
+}) => {
   const { Box, Text: Text3 } = context.elements;
   const items = block2.steps?.items ?? [];
   const heading2 = styleColor({ name: "heading", theme: context.theme });
@@ -21621,7 +22240,7 @@ var renderSteps = (options) => {
   return h(
     Box,
     { key: `steps-${block2.line}`, flexDirection: "column" },
-    ...items.flatMap((item, index) => [
+    ...items.flatMap((...[item, index]) => [
       h(
         Box,
         { key: `step-${index}`, flexDirection: "row" },
@@ -21633,8 +22252,10 @@ var renderSteps = (options) => {
     ])
   );
 };
-var renderTree2 = (options) => {
-  const { block: block2, context } = options;
+var renderTree2 = ({
+  block: block2,
+  context
+}) => {
   const { Box, Text: Text3 } = context.elements;
   const lines = block2.tree?.lines ?? [];
   const noteAt = Math.max(
@@ -21644,7 +22265,7 @@ var renderTree2 = (options) => {
   return h(
     Box,
     { key: `tree-${block2.line}`, flexDirection: "column" },
-    ...lines.map((line, index) => {
+    ...lines.map((...[line, index]) => {
       const pad = noteAt - displayWidth(`${line.rule}${line.name}`) + TREE_NOTE_GAP;
       return h(
         Box,
@@ -21657,15 +22278,18 @@ var renderTree2 = (options) => {
     })
   );
 };
-var renderStack = (options) => {
-  const { block: block2, context, renderBody } = options;
+var renderStack = ({
+  block: block2,
+  context,
+  renderBody
+}) => {
   const { Box, Text: Text3 } = context.elements;
   const heading2 = styleColor({ name: "heading", theme: context.theme });
   return h(
     Box,
     { key: `stack-${block2.line}`, flexDirection: "column" },
     ...(block2.stack?.sections ?? []).map(
-      (section, index) => section.title === void 0 ? h(
+      (...[section, index]) => section.title === void 0 ? h(
         Box,
         { key: `section-${index}`, flexDirection: "column" },
         renderBody(section.body)
@@ -21682,8 +22306,11 @@ var renderStack = (options) => {
     )
   );
 };
-var renderRowDetail = (options) => {
-  const { key, body, context } = options;
+var renderRowDetail = ({
+  key,
+  body,
+  context
+}) => {
   const { Box, Button } = context.elements;
   const open = foldStates.get(key) ?? false;
   const toggle = h(Button, {
@@ -21717,19 +22344,19 @@ var COLOR_NAMES = [
   "purple",
   "gray"
 ];
-function isColorName(value) {
-  return COLOR_NAMES.includes(value);
-}
+var isColorName = (value) => {
+  return oneOf(COLOR_NAMES)(value);
+};
 
 // src/inline/badge.syntax.ts
-function splitBadgeColor(text2) {
+var splitBadgeColor = (text2) => {
   const at = text2.indexOf(":");
   const head = text2.slice(0, at);
   if (at < 0 || !isColorName(head)) {
     return { label: text2 };
   }
   return { color: head, label: text2.slice(at + 1) };
-}
+};
 
 // src/inline/kbd.syntax.ts
 var splitKeys = (text2) => {
@@ -21758,7 +22385,10 @@ var splitKeys = (text2) => {
 var CODE_SPAN = /(`+)([\s\S]*?[^`])\1(?!`)/g;
 var TEXT_MARK = /\[([^\]]*)\]\{color=([^}]*)\}|==(?!\s)([^=]*[^=\s])==(?:\{color=([^}]*)\})?/g;
 var HIGHLIGHT_COLOR = "yellow";
-var append = (segments, segment) => {
+var append = ({
+  segments,
+  segment
+}) => {
   const last = segments.at(-1);
   if (segment.kind === "text" && last?.kind === "text") {
     last.text += segment.text;
@@ -21768,8 +22398,11 @@ var append = (segments, segment) => {
     segments.push(segment);
   }
 };
-var codeSegment = (options) => {
-  const { raw, content, start } = options;
+var codeSegment = ({
+  raw,
+  content,
+  start
+}) => {
   if (content.startsWith("badge:")) {
     const { color, label } = splitBadgeColor(content.slice("badge:".length));
     if (label.trim() !== "") {
@@ -21784,53 +22417,70 @@ var codeSegment = (options) => {
   }
   return { kind: "text", text: raw, start };
 };
-var textSegments = (segments, text2, offset) => {
+var textSegments = ({
+  segments,
+  text: text2,
+  offset
+}) => {
   let from = 0;
   for (const match of text2.matchAll(TEXT_MARK)) {
-    append(segments, {
-      kind: "text",
-      text: text2.slice(from, match.index),
-      start: offset + from
+    append({
+      segments,
+      segment: {
+        kind: "text",
+        text: text2.slice(from, match.index),
+        start: offset + from
+      }
     });
     const start = offset + match.index;
     const [, colored, colorName, highlighted, highlightName] = match;
     if (colored !== void 0) {
-      append(
+      append({
         segments,
-        colorName !== void 0 && isColorName(colorName) ? { kind: "color", text: colored, color: colorName, start } : { kind: "text", text: colored, start }
-      );
+        segment: colorName !== void 0 && isColorName(colorName) ? { kind: "color", text: colored, color: colorName, start } : { kind: "text", text: colored, start }
+      });
     } else {
-      append(segments, {
-        kind: "highlight",
-        text: highlighted ?? "",
-        color: highlightName !== void 0 && isColorName(highlightName) ? highlightName : HIGHLIGHT_COLOR,
-        start
+      append({
+        segments,
+        segment: {
+          kind: "highlight",
+          text: highlighted ?? "",
+          color: highlightName !== void 0 && isColorName(highlightName) ? highlightName : HIGHLIGHT_COLOR,
+          start
+        }
       });
     }
     from = match.index + match[0].length;
   }
-  append(segments, {
-    kind: "text",
-    text: text2.slice(from),
-    start: offset + from
+  append({
+    segments,
+    segment: {
+      kind: "text",
+      text: text2.slice(from),
+      start: offset + from
+    }
   });
 };
 var splitInlineMarks = (line) => {
   const segments = [];
   let from = 0;
   for (const match of line.matchAll(CODE_SPAN)) {
-    textSegments(segments, line.slice(from, match.index), from);
-    append(
+    textSegments({
       segments,
-      codeSegment({
+      text: line.slice(from, match.index),
+      offset: from
+    });
+    append({
+      segments,
+      segment: codeSegment({
         raw: match[0],
         content: match[2] ?? "",
         start: match.index
       })
-    );
+    });
     from = match.index + match[0].length;
   }
-  textSegments(segments, line.slice(from), from);
+  textSegments({ segments, text: line.slice(from), offset: from });
   return segments.length === 0 ? [{ kind: "text", text: "", start: 0 }] : segments;
 };
 var segmentText = (segment) => {
@@ -21844,25 +22494,341 @@ var segmentText = (segment) => {
 };
 var inlinePlainText = (segments) => segments.map(segmentText).join("");
 
+// src/knowledge/index-shape.ts
+var RELATION_TYPES = [
+  "requires",
+  "references",
+  "replaces",
+  "part_of",
+  "change_together"
+];
+var INDEX_SHAPE = {
+  root: {
+    schema: { type: "integer", required: true },
+    docs: { type: "array", required: true },
+    terms: { type: "array", required: false }
+  },
+  doc: {
+    id: { type: "string", required: true },
+    path: { type: "string", required: true },
+    title: { type: "string", required: false },
+    description: { type: "string", required: false },
+    aliases: { type: "string[]", required: false },
+    tags: { type: "doc_tags", required: false },
+    related: { type: "doc_related", required: false }
+  },
+  term: {
+    id: { type: "string", required: true },
+    term: { type: "string", required: true },
+    meaning: { type: "string", required: true },
+    aliases: { type: "string[]", required: false },
+    avoid: { type: "string[]", required: false }
+  }
+};
+var DOC_TAG_SHAPE = {
+  name: { type: "string", required: true },
+  main: { type: "boolean", required: false }
+};
+var DOC_RELATED_SHAPE = {
+  to: { type: "string", required: true },
+  type: { type: "string", required: true },
+  when: { type: "string", required: true },
+  paths: { type: "string[]", required: false }
+};
+var EMPTY_ALLOWED = /* @__PURE__ */ new Set(["description"]);
+var CURRENT_SCHEMA = 2;
+var checkString = ({
+  key,
+  value
+}) => {
+  if (typeof value !== "string") {
+    return `${key} \u306F\u6587\u5B57\u5217\u306B\u3057\u307E\u3059`;
+  }
+  return value === "" && !EMPTY_ALLOWED.has(key) ? `${key} \u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093` : void 0;
+};
+var checkType = ({
+  key,
+  value,
+  shape
+}) => {
+  if (shape.type === "integer") {
+    return Number.isInteger(value) ? void 0 : `${key} \u306F\u6574\u6570\u306B\u3057\u307E\u3059`;
+  }
+  if (shape.type === "array") {
+    return Array.isArray(value) ? void 0 : `${key} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059`;
+  }
+  if (shape.type === "boolean") {
+    return typeof value === "boolean" ? void 0 : `${key} \u306F\u771F\u507D\u5024\u306B\u3057\u307E\u3059`;
+  }
+  if (shape.type === "string") {
+    return checkString({ key, value });
+  }
+  const ok = Array.isArray(value) && value.every((item) => typeof item === "string" && item !== "");
+  return ok ? void 0 : `${key} \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u306E\u4E26\u3073\u306B\u3057\u307E\u3059`;
+};
+var checkDocTags = ({
+  value,
+  where,
+  problems
+}) => {
+  if (!Array.isArray(value)) {
+    problems.push({ where, message: "tags \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
+    return false;
+  }
+  let valid = true;
+  value.forEach((...[tag, position]) => {
+    const tagWhere = `${where}[${position}]`;
+    if (typeof tag === "string") {
+      if (tag === "") {
+        problems.push({
+          where: tagWhere,
+          message: "tags \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
+        });
+        valid = false;
+      }
+      return;
+    }
+    if (!isRecord(tag)) {
+      problems.push({
+        where: tagWhere,
+        message: "tags \u306E\u8981\u7D20\u306F\u30BF\u30B0\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u304B\u3001name \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
+      });
+      valid = false;
+      return;
+    }
+    if (!checkItem({ item: tag, shape: DOC_TAG_SHAPE, where: tagWhere, problems })) {
+      valid = false;
+    }
+  });
+  return valid;
+};
+var checkDocRelated = ({
+  value,
+  where,
+  problems
+}) => {
+  if (!Array.isArray(value)) {
+    problems.push({ where, message: "related \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
+    return false;
+  }
+  let valid = true;
+  value.forEach((...[related, position]) => {
+    const relatedWhere = `${where}[${position}]`;
+    if (typeof related === "string") {
+      if (related === "") {
+        problems.push({
+          where: relatedWhere,
+          message: "related \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
+        });
+        valid = false;
+      }
+      return;
+    }
+    if (!isRecord(related)) {
+      problems.push({
+        where: relatedWhere,
+        message: "related \u306E\u8981\u7D20\u306F\u6587\u66F8\u306E id \u306E\u6587\u5B57\u5217\u304B\u3001to\u30FBtype\u30FBwhen \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
+      });
+      valid = false;
+      return;
+    }
+    if (!checkItem({
+      item: related,
+      shape: DOC_RELATED_SHAPE,
+      where: relatedWhere,
+      problems
+    })) {
+      valid = false;
+    }
+    const { type } = related;
+    if (typeof type === "string" && type !== "" && !oneOf(RELATION_TYPES)(type)) {
+      problems.push({
+        where: `${relatedWhere}.type`,
+        message: `type \u306F ${RELATION_TYPES.join("\u30FB")} \u306E\u3069\u308C\u304B\u306B\u3057\u307E\u3059`
+      });
+      valid = false;
+    }
+  });
+  return valid;
+};
+var checkKey = ({
+  value,
+  key,
+  shape,
+  where,
+  problems
+}) => {
+  if (value === void 0) {
+    if (shape.required) {
+      problems.push({ where, message: `${key} \u304C\u3042\u308A\u307E\u305B\u3093` });
+    }
+    return !shape.required;
+  }
+  if (shape.type === "doc_tags") {
+    return checkDocTags({ value, where, problems });
+  }
+  if (shape.type === "doc_related") {
+    return checkDocRelated({ value, where, problems });
+  }
+  const message = checkType({ key, value, shape });
+  if (message) {
+    problems.push({ where, message });
+  }
+  return message === void 0;
+};
+var checkItem = ({
+  item,
+  shape,
+  where,
+  problems
+}) => {
+  if (!isRecord(item)) {
+    problems.push({ where, message: `${where} \u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059` });
+    return false;
+  }
+  let valid = true;
+  for (const [key, keyShape] of Object.entries(shape)) {
+    const checked = checkKey({
+      value: item[key],
+      key,
+      shape: keyShape,
+      where: `${where}.${key}`,
+      problems
+    });
+    valid = checked && valid;
+  }
+  for (const key of Object.keys(item)) {
+    if (!Object.hasOwn(shape, key)) {
+      problems.push({
+        where: `${where}.${key}`,
+        message: `${key} \u306F\u7D22\u5F15\u306B\u8A18\u8F09\u3067\u304D\u306A\u3044\u30AD\u30FC\u3067\u3059`
+      });
+      valid = false;
+    }
+  }
+  return valid;
+};
+var checkList = ({
+  list: list2,
+  name,
+  shape,
+  unique,
+  problems
+}) => {
+  const seen = new Map(
+    unique.map((key) => [key, /* @__PURE__ */ new Set()])
+  );
+  const items = [];
+  list2.forEach((...[item, position]) => {
+    const where = `${name}[${position}]`;
+    const isCheckedItem = (value) => checkItem({ item: value, shape, where, problems });
+    if (!isCheckedItem(item)) {
+      return;
+    }
+    const record = item;
+    const duplicated = unique.filter((key) => seen.get(key)?.has(record[key]));
+    for (const key of duplicated) {
+      problems.push({
+        where: `${where}.${key}`,
+        message: `${key} \u304C\u5148\u306E\u8981\u7D20\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059`
+      });
+    }
+    if (duplicated.length) {
+      return;
+    }
+    for (const key of unique) {
+      seen.get(key)?.add(record[key]);
+    }
+    items.push(item);
+  });
+  return items;
+};
+var normalizeIndex = (value) => {
+  const problems = [];
+  const index = { schema: CURRENT_SCHEMA, docs: [] };
+  if (!isRecord(value)) {
+    problems.push({ where: "", message: "\u7D22\u5F15\u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059" });
+    return { index, problems };
+  }
+  if (value.schema !== CURRENT_SCHEMA && Number.isInteger(value.schema)) {
+    problems.push({
+      where: "schema",
+      message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
+    });
+  }
+  const root = [];
+  checkItem({
+    item: { ...value, docs: [], terms: [] },
+    shape: INDEX_SHAPE.root,
+    where: "",
+    problems: root
+  });
+  for (const problem of root) {
+    const key = problem.where.slice(1);
+    if (key !== "docs" && key !== "terms") {
+      problems.push({ where: key, message: problem.message });
+    }
+  }
+  index.docs = checkTop({
+    list: value.docs,
+    name: "docs",
+    shape: INDEX_SHAPE.doc,
+    unique: ["id", "path"],
+    required: true,
+    problems
+  });
+  if (value.terms !== void 0) {
+    index.terms = checkTop({
+      list: value.terms,
+      name: "terms",
+      shape: INDEX_SHAPE.term,
+      unique: ["id"],
+      required: false,
+      problems
+    });
+  }
+  return { index, problems };
+};
+var checkTop = ({
+  list: list2,
+  name,
+  required,
+  problems,
+  shape,
+  unique
+}) => {
+  if (list2 === void 0) {
+    if (required) {
+      problems.push({ where: name, message: `${name} \u304C\u3042\u308A\u307E\u305B\u3093` });
+    }
+    return [];
+  }
+  if (!Array.isArray(list2)) {
+    problems.push({ where: name, message: `${name} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059` });
+    return [];
+  }
+  return checkList({ name, problems, shape, unique, list: list2 });
+};
+
 // src/diagram/diagram.syntax.ts
-function jsonFences(tokens) {
+var jsonFences = (tokens) => {
   return tokens.filter(
     (token) => token.type === "fence" && token.info.trim().split(/\s+/)[0] === "json"
   );
-}
-function isRetiredDiagram(name) {
-  return RETIRED_DIAGRAM_DIRECTIVES.includes(name);
-}
+};
+var isRetiredDiagram = (name) => {
+  return oneOf(RETIRED_DIAGRAM_DIRECTIVES)(name);
+};
 
 // src/knowledge/paths.ts
-function normalizePath2(path) {
+var normalizePath2 = (path) => {
   return path.split("/").filter((segment) => segment !== "" && segment !== ".").join("/");
-}
-function fileTitle(path) {
+};
+var fileTitle = (path) => {
   const name = normalizePath2(path).split("/").at(-1) ?? "";
   const dot = name.lastIndexOf(".");
   return dot > 0 ? name.slice(0, dot) : name;
-}
+};
 
 // src/render/sanitize.ts
 var import_sanitize_html = __toESM(require_sanitize_html(), 1);
@@ -21895,7 +22861,10 @@ var DATA_IMAGE_ATTRIBUTES = {
   video: "poster"
 };
 var isForbiddenDataUrl = (url) => url?.startsWith("data:") === true && !DATA_IMAGE_PATTERN.test(url);
-function dropDataUrls(tagName, attribs) {
+var dropDataUrls = ({
+  tagName,
+  attribs
+}) => {
   const imageAttribute = Object.hasOwn(DATA_IMAGE_ATTRIBUTES, tagName) ? DATA_IMAGE_ATTRIBUTES[tagName] : void 0;
   if (imageAttribute !== void 0 && isForbiddenDataUrl(attribs[imageAttribute])) {
     delete attribs[imageAttribute];
@@ -21903,11 +22872,11 @@ function dropDataUrls(tagName, attribs) {
   if (MEDIA_TAGS.has(tagName) && attribs.src?.startsWith("data:")) {
     delete attribs.src;
   }
-}
-var isPreOrTable = (tagName) => tagName === "pre" || tagName === "table";
+};
+var isPreOrTable = ({ tagName }) => tagName === "pre" || tagName === "table";
 var ATTRIBUTE_KEEPERS = {
   // 外部ライブラリのマーカーの場所の `status` だけを残す
-  role: (tagName, value) => tagName === "div" && value === "status",
+  role: ({ tagName, value }) => tagName === "div" && value === "status",
   "aria-label": isPreOrTable,
   tabindex: isPreOrTable,
   [SOURCE_LINE_ATTRIBUTE]: () => true
@@ -22078,7 +23047,7 @@ var EMBED_STYLES = (() => {
   ];
 })();
 var EMBED_STYLE_FORBIDDEN = /\/\*|["'\\]|url\(|expression\(|\d\s*(?:dvw|dvh|svw|svh|lvw|lvh|vmin|vmax|vw|vh)\b/i;
-function filterEmbeddedStyle(style) {
+var filterEmbeddedStyle = (style) => {
   const kept = [];
   for (const declaration of style.split(";")) {
     const colon = declaration.indexOf(":");
@@ -22094,7 +23063,7 @@ function filterEmbeddedStyle(style) {
     }
   }
   return kept.join(";");
-}
+};
 var EMBED_PART_TAG = "mdmark-part";
 var EMBED_PART_ATTRIBUTE = "data-part";
 var TEXT_FILTER_SKIP_TAGS = /* @__PURE__ */ new Set([
@@ -22118,11 +23087,7 @@ var EMBEDDED_NON_TEXT_TAGS = [
 ];
 var EMBEDDED_OPTIONS = {
   ...SANITIZE_OPTIONS,
-  allowedTags: [
-    ...SANITIZE_OPTIONS.allowedTags,
-    "button",
-    EMBED_PART_TAG
-  ],
+  allowedTags: [...SANITIZE_OPTIONS.allowedTags, "button", EMBED_PART_TAG],
   allowedAttributes: {
     "*": ["data-hint", "style", "colspan", DROP_ATTRIBUTE],
     a: ["href", "title"],
@@ -22135,23 +23100,27 @@ var EMBEDDED_OPTIONS = {
   allowedClasses: {},
   nonTextTags: EMBEDDED_NON_TEXT_TAGS
 };
-function sanitizeEmbedded(html, onText, keepClasses = false) {
+var sanitizeEmbedded = ({
+  html,
+  onText,
+  keepClasses = false
+}) => {
   return (0, import_sanitize_html.default)(html, {
     ...EMBEDDED_OPTIONS,
     ...keepClasses ? {
       allowedAttributes: {
         ...EMBEDDED_OPTIONS.allowedAttributes,
         "*": [
-          ...EMBEDDED_OPTIONS.allowedAttributes["*"] ?? [],
+          ...EMBEDDED_OPTIONS.allowedAttributes["*"],
           "class",
           KEEP_CLASS_ATTRIBUTE
         ]
       },
       allowedClasses: void 0
     } : {},
-    textFilter: (text2, tagName) => TEXT_FILTER_SKIP_TAGS.has(tagName) ? text2 : onText(text2),
+    textFilter: (...[text2, tagName]) => TEXT_FILTER_SKIP_TAGS.has(tagName) ? text2 : onText(text2),
     transformTags: {
-      "*": (tagName, attribs) => {
+      "*": (...[tagName, attribs]) => {
         if (tagName === "input") {
           return { tagName, attribs: embeddedCheckbox(attribs) };
         }
@@ -22169,7 +23138,7 @@ function sanitizeEmbedded(html, onText, keepClasses = false) {
         if (keepClasses) {
           keepAuthorClasses(next);
         }
-        dropDataUrls(tagName, next);
+        dropDataUrls({ tagName, attribs: next });
         if (DIAGRAM_ONLY_TAGS.has(tagName) && tagName !== "button") {
           next[DROP_ATTRIBUTE] = "1";
         }
@@ -22177,15 +23146,15 @@ function sanitizeEmbedded(html, onText, keepClasses = false) {
       }
     }
   });
-}
-function embeddedCheckbox(attribs) {
+};
+var embeddedCheckbox = (attribs) => {
   const checkbox = { type: "checkbox", disabled: "" };
   if (attribs.checked !== void 0) {
     checkbox.checked = "";
   }
   return checkbox;
-}
-function keepAuthorClasses(next) {
+};
+var keepAuthorClasses = (next) => {
   if (next.class === void 0) {
     return;
   }
@@ -22196,301 +23165,16 @@ function keepAuthorClasses(next) {
   } else {
     delete next.class;
   }
-}
+};
 
 // src/embedded-html/embedded-html.syntax.ts
 var PART_PATTERN = /<mdmark-(flow|sequence|chart|param)\b[^>]*>([\s\S]*?)<\/mdmark-\1\s*>/gi;
-function isHtmlFence(token) {
+var isHtmlFence = (token) => {
   return token.type === "fence" && token.info.trim().split(/\s+/)[0] === "html";
-}
-function unescapeHtml(text2) {
+};
+var unescapeHtml = (text2) => {
   return text2.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
-}
-
-// src/knowledge/index-shape.ts
-var RELATION_TYPES = [
-  "requires",
-  "references",
-  "replaces",
-  "part_of",
-  "change_together"
-];
-var INDEX_SHAPE = {
-  root: {
-    schema: { type: "integer", required: true },
-    docs: { type: "array", required: true },
-    terms: { type: "array", required: false }
-  },
-  doc: {
-    id: { type: "string", required: true },
-    path: { type: "string", required: true },
-    title: { type: "string", required: false },
-    description: { type: "string", required: false },
-    aliases: { type: "string[]", required: false },
-    tags: { type: "doc_tags", required: false },
-    related: { type: "doc_related", required: false }
-  },
-  term: {
-    id: { type: "string", required: true },
-    term: { type: "string", required: true },
-    meaning: { type: "string", required: true },
-    aliases: { type: "string[]", required: false },
-    avoid: { type: "string[]", required: false }
-  }
 };
-var DOC_TAG_SHAPE = {
-  name: { type: "string", required: true },
-  main: { type: "boolean", required: false }
-};
-var DOC_RELATED_SHAPE = {
-  to: { type: "string", required: true },
-  type: { type: "string", required: true },
-  when: { type: "string", required: true },
-  paths: { type: "string[]", required: false }
-};
-var EMPTY_ALLOWED = /* @__PURE__ */ new Set(["description"]);
-var CURRENT_SCHEMA = 2;
-function isRecord5(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function checkString(key, value) {
-  if (typeof value !== "string") {
-    return `${key} \u306F\u6587\u5B57\u5217\u306B\u3057\u307E\u3059`;
-  }
-  return value === "" && !EMPTY_ALLOWED.has(key) ? `${key} \u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093` : void 0;
-}
-function checkType(key, value, shape) {
-  if (shape.type === "integer") {
-    return Number.isInteger(value) ? void 0 : `${key} \u306F\u6574\u6570\u306B\u3057\u307E\u3059`;
-  }
-  if (shape.type === "array") {
-    return Array.isArray(value) ? void 0 : `${key} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059`;
-  }
-  if (shape.type === "boolean") {
-    return typeof value === "boolean" ? void 0 : `${key} \u306F\u771F\u507D\u5024\u306B\u3057\u307E\u3059`;
-  }
-  if (shape.type === "string") {
-    return checkString(key, value);
-  }
-  const ok = Array.isArray(value) && value.every((item) => typeof item === "string" && item !== "");
-  return ok ? void 0 : `${key} \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u306E\u4E26\u3073\u306B\u3057\u307E\u3059`;
-}
-function checkDocTags(options) {
-  const { value, where, problems } = options;
-  if (!Array.isArray(value)) {
-    problems.push({ where, message: "tags \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
-    return false;
-  }
-  let valid = true;
-  value.forEach((tag, position) => {
-    const tagWhere = `${where}[${position}]`;
-    if (typeof tag === "string") {
-      if (tag === "") {
-        problems.push({
-          where: tagWhere,
-          message: "tags \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
-        });
-        valid = false;
-      }
-      return;
-    }
-    if (!isRecord5(tag)) {
-      problems.push({
-        where: tagWhere,
-        message: "tags \u306E\u8981\u7D20\u306F\u30BF\u30B0\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u304B\u3001name \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
-      });
-      valid = false;
-      return;
-    }
-    if (!checkItem({ item: tag, shape: DOC_TAG_SHAPE, where: tagWhere, problems })) {
-      valid = false;
-    }
-  });
-  return valid;
-}
-function checkDocRelated(options) {
-  const { value, where, problems } = options;
-  if (!Array.isArray(value)) {
-    problems.push({ where, message: "related \u306F\u4E26\u3073\u306B\u3057\u307E\u3059" });
-    return false;
-  }
-  let valid = true;
-  value.forEach((related, position) => {
-    const relatedWhere = `${where}[${position}]`;
-    if (typeof related === "string") {
-      if (related === "") {
-        problems.push({
-          where: relatedWhere,
-          message: "related \u306E\u8981\u7D20\u306F\u7A7A\u306B\u3067\u304D\u307E\u305B\u3093"
-        });
-        valid = false;
-      }
-      return;
-    }
-    if (!isRecord5(related)) {
-      problems.push({
-        where: relatedWhere,
-        message: "related \u306E\u8981\u7D20\u306F\u6587\u66F8\u306E id \u306E\u6587\u5B57\u5217\u304B\u3001to\u30FBtype\u30FBwhen \u3092\u6301\u3064\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059"
-      });
-      valid = false;
-      return;
-    }
-    if (!checkItem({
-      item: related,
-      shape: DOC_RELATED_SHAPE,
-      where: relatedWhere,
-      problems
-    })) {
-      valid = false;
-    }
-    const { type } = related;
-    if (typeof type === "string" && type !== "" && !RELATION_TYPES.includes(type)) {
-      problems.push({
-        where: `${relatedWhere}.type`,
-        message: `type \u306F ${RELATION_TYPES.join("\u30FB")} \u306E\u3069\u308C\u304B\u306B\u3057\u307E\u3059`
-      });
-      valid = false;
-    }
-  });
-  return valid;
-}
-function checkKey(options) {
-  const { value, key, shape, where, problems } = options;
-  if (value === void 0) {
-    if (shape.required) {
-      problems.push({ where, message: `${key} \u304C\u3042\u308A\u307E\u305B\u3093` });
-    }
-    return !shape.required;
-  }
-  if (shape.type === "doc_tags") {
-    return checkDocTags({ value, where, problems });
-  }
-  if (shape.type === "doc_related") {
-    return checkDocRelated({ value, where, problems });
-  }
-  const message = checkType(key, value, shape);
-  if (message) {
-    problems.push({ where, message });
-  }
-  return message === void 0;
-}
-function checkItem(options) {
-  const { item, shape, where, problems } = options;
-  if (!isRecord5(item)) {
-    problems.push({ where, message: `${where} \u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059` });
-    return false;
-  }
-  let valid = true;
-  for (const [key, keyShape] of Object.entries(shape)) {
-    const checked = checkKey({
-      value: item[key],
-      key,
-      shape: keyShape,
-      where: `${where}.${key}`,
-      problems
-    });
-    valid = checked && valid;
-  }
-  for (const key of Object.keys(item)) {
-    if (!Object.hasOwn(shape, key)) {
-      problems.push({
-        where: `${where}.${key}`,
-        message: `${key} \u306F\u7D22\u5F15\u306B\u8A18\u8F09\u3067\u304D\u306A\u3044\u30AD\u30FC\u3067\u3059`
-      });
-      valid = false;
-    }
-  }
-  return valid;
-}
-function checkList(options) {
-  const { list: list2, name, shape, unique, problems } = options;
-  const seen = new Map(
-    unique.map((key) => [key, /* @__PURE__ */ new Set()])
-  );
-  const items = [];
-  list2.forEach((item, position) => {
-    const where = `${name}[${position}]`;
-    if (!checkItem({ item, shape, where, problems })) {
-      return;
-    }
-    const record = item;
-    const duplicated = unique.filter((key) => seen.get(key)?.has(record[key]));
-    for (const key of duplicated) {
-      problems.push({
-        where: `${where}.${key}`,
-        message: `${key} \u304C\u5148\u306E\u8981\u7D20\u3068\u91CD\u306A\u3063\u3066\u3044\u307E\u3059`
-      });
-    }
-    if (duplicated.length) {
-      return;
-    }
-    for (const key of unique) {
-      seen.get(key)?.add(record[key]);
-    }
-    items.push(item);
-  });
-  return items;
-}
-function normalizeIndex(value) {
-  const problems = [];
-  const index = { schema: CURRENT_SCHEMA, docs: [] };
-  if (!isRecord5(value)) {
-    problems.push({ where: "", message: "\u7D22\u5F15\u306F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306B\u3057\u307E\u3059" });
-    return { index, problems };
-  }
-  if (value.schema !== CURRENT_SCHEMA && Number.isInteger(value.schema)) {
-    problems.push({
-      where: "schema",
-      message: `schema \u306F ${CURRENT_SCHEMA} \u306B\u3057\u307E\u3059\u3002\u53E4\u3044\u30D0\u30FC\u30B8\u30E7\u30F3\u306E\u7D22\u5F15\u306F mdmark upgrade \u3067\u79FB\u3057\u3066\u304F\u3060\u3055\u3044`
-    });
-  }
-  const root = [];
-  checkItem({
-    item: { ...value, docs: [], terms: [] },
-    shape: INDEX_SHAPE.root,
-    where: "",
-    problems: root
-  });
-  for (const problem of root) {
-    const key = problem.where.slice(1);
-    if (key !== "docs" && key !== "terms") {
-      problems.push({ where: key, message: problem.message });
-    }
-  }
-  index.docs = checkTop({
-    list: value.docs,
-    name: "docs",
-    shape: INDEX_SHAPE.doc,
-    unique: ["id", "path"],
-    required: true,
-    problems
-  });
-  if (value.terms !== void 0) {
-    index.terms = checkTop({
-      list: value.terms,
-      name: "terms",
-      shape: INDEX_SHAPE.term,
-      unique: ["id"],
-      required: false,
-      problems
-    });
-  }
-  return { index, problems };
-}
-function checkTop(options) {
-  const { list: list2, name, required, problems } = options;
-  if (list2 === void 0) {
-    if (required) {
-      problems.push({ where: name, message: `${name} \u304C\u3042\u308A\u307E\u305B\u3093` });
-    }
-    return [];
-  }
-  if (!Array.isArray(list2)) {
-    problems.push({ where: name, message: `${name} \u306F\u4E26\u3073\u306B\u3057\u307E\u3059` });
-    return [];
-  }
-  return checkList({ ...options, list: list2 });
-}
 
 // src/knowledge/positions.ts
 var { unescapeAll: unescapeAll2 } = new MarkdownItCallable().utils;
@@ -22505,8 +23189,12 @@ var DROPPED_TAGS = /* @__PURE__ */ new Set([
   ...EMBEDDED_NON_TEXT_TAGS,
   ...[...DIAGRAM_ONLY_TAGS].filter((tag) => tag !== "button")
 ]);
-function entityAt(options) {
-  const { body, at, text: text2, position } = options;
+var entityAt = ({
+  body,
+  at,
+  text: text2,
+  position
+}) => {
   if (body[at] !== "&") {
     return void 0;
   }
@@ -22518,9 +23206,13 @@ function entityAt(options) {
   }
   const decoded = unescapeAll2(entity2);
   return decoded !== entity2 && text2.startsWith(decoded, position) ? { entity: entity2, decoded } : void 0;
-}
-function alignStep(options) {
-  const { body, text: text2, at, position } = options;
+};
+var alignStep = ({
+  body,
+  text: text2,
+  at,
+  position
+}) => {
   if (at >= body.length) {
     return { offsets: [body.length], at, position: position + 1 };
   }
@@ -22528,7 +23220,7 @@ function alignStep(options) {
   if (body[at] === "\\" && body[at + 1] === char) {
     return { offsets: [at], at: at + 2, position: position + 1 };
   }
-  const found = entityAt(options);
+  const found = entityAt({ body, text: text2, at, position });
   if (found) {
     return {
       offsets: Array.from({ length: found.decoded.length }, () => at),
@@ -22540,11 +23232,14 @@ function alignStep(options) {
     return { offsets: [at], at: at + 1, position: position + 1 };
   }
   return { offsets: [], at: at + 1, position };
-}
-function alignText(options) {
-  const { body, text: text2 } = options;
+};
+var alignText = ({
+  body,
+  text: text2,
+  cursor
+}) => {
   const offsets = [];
-  let at = options.cursor;
+  let at = cursor;
   let position = 0;
   while (position < text2.length) {
     const step = alignStep({ body, text: text2, at, position });
@@ -22554,9 +23249,12 @@ function alignText(options) {
   }
   offsets.push(at);
   return { offsets, end: at };
-}
-function skipTitleQuote(options) {
-  const { body, position, open } = options;
+};
+var skipTitleQuote = ({
+  body,
+  position,
+  open
+}) => {
   const char = body[position] ?? "";
   const quote = open === "(" && (char === '"' || char === "'") && /\s/.test(body[position - 1] ?? "");
   if (!quote) {
@@ -22564,9 +23262,13 @@ function skipTitleQuote(options) {
   }
   const quoteEnd = body.indexOf(char, position + 1);
   return quoteEnd >= 0 ? quoteEnd : position;
-}
-function skipGroup(options) {
-  const { body, at, open, close } = options;
+};
+var skipGroup = ({
+  body,
+  at,
+  open,
+  close
+}) => {
   let depth = 0;
   for (let position = at; position < body.length; position++) {
     const char = body[position];
@@ -22584,16 +23286,23 @@ function skipGroup(options) {
     }
   }
   return at + 1;
-}
-function locateLine(body, from, line) {
+};
+var locateLine = ({
+  body,
+  from,
+  line
+}) => {
   const text2 = line.trimEnd();
   if (text2 === "") {
     return from;
   }
   const at = body.indexOf(text2, from);
   return at < 0 ? from : at;
-}
-function skipDestination(body, cursor) {
+};
+var skipDestination = ({
+  body,
+  cursor
+}) => {
   if (body[cursor] === "(") {
     return skipGroup({ body, at: cursor, open: "(", close: ")" });
   }
@@ -22601,8 +23310,12 @@ function skipDestination(body, cursor) {
     return skipGroup({ body, at: cursor, open: "[", close: "]" });
   }
   return cursor;
-}
-function codeClose(body, from, length) {
+};
+var codeClose = ({
+  body,
+  from,
+  length
+}) => {
   let at = from;
   while (at < body.length) {
     const next = body.indexOf("`", at);
@@ -22619,16 +23332,16 @@ function codeClose(body, from, length) {
     at = run;
   }
   return void 0;
-}
-var advanceCode = (child, cursor, { body }) => {
+};
+var advanceCode = ({ child, cursor, context: { body } }) => {
   const open = body.indexOf(child.markup, cursor);
   if (open < 0) {
     return cursor;
   }
   const from = open + child.markup.length;
-  return codeClose(body, from, child.markup.length) ?? open + child.markup.length * 2 + child.content.length;
+  return codeClose({ body, from, length: child.markup.length }) ?? open + child.markup.length * 2 + child.content.length;
 };
-var advanceLinkOpen = (child, cursor, { body }) => {
+var advanceLinkOpen = ({ child, cursor, context: { body } }) => {
   if (child.markup === "autolink") {
     return Math.max(cursor, body.indexOf("<", cursor) + 1);
   }
@@ -22637,7 +23350,7 @@ var advanceLinkOpen = (child, cursor, { body }) => {
   }
   return Math.max(cursor, body.indexOf("[", cursor) + 1);
 };
-var advanceLinkClose = (child, cursor, { body }) => {
+var advanceLinkClose = ({ child, cursor, context: { body } }) => {
   if (child.markup === "linkify") {
     return cursor;
   }
@@ -22645,29 +23358,29 @@ var advanceLinkClose = (child, cursor, { body }) => {
     return cursor + 1;
   }
   const close = body.indexOf("]", cursor);
-  return close < 0 ? cursor : skipDestination(body, close + 1);
+  return close < 0 ? cursor : skipDestination({ body, cursor: close + 1 });
 };
-var advanceImage = (_, cursor, { body }) => {
+var advanceImage = ({ cursor, context: { body } }) => {
   const open = body.indexOf("![", cursor);
   if (open < 0) {
     return cursor;
   }
-  return skipDestination(
+  return skipDestination({
     body,
-    skipGroup({ body, at: open + 1, open: "[", close: "]" })
-  );
+    cursor: skipGroup({ body, at: open + 1, open: "[", close: "]" })
+  });
 };
-var advanceBreak = (_, cursor, { body, first, lines }) => {
+var advanceBreak = ({ cursor, context: { body, first, lines } }) => {
   const newline2 = body.indexOf("\n", cursor);
   const next = newline2 < 0 ? body.length : newline2 + 1;
   const passed = body.slice(first, next).split("\n").length - 1;
-  return locateLine(body, next, lines[passed] ?? "");
+  return locateLine({ body, from: next, line: lines[passed] ?? "" });
 };
-var advanceHtml = (child, cursor, { body }) => {
+var advanceHtml = ({ child, cursor, context: { body } }) => {
   const at = body.indexOf(child.content, cursor);
   return at >= 0 ? at + child.content.length : cursor;
 };
-var advanceMarkup = (child, cursor, { body }) => child.markup !== "" && body.startsWith(child.markup, cursor) ? cursor + child.markup.length : cursor;
+var advanceMarkup = ({ child, cursor, context: { body } }) => child.markup !== "" && body.startsWith(child.markup, cursor) ? cursor + child.markup.length : cursor;
 var ADVANCES = /* @__PURE__ */ new Map([
   ["code_inline", advanceCode],
   ["link_open", advanceLinkOpen],
@@ -22677,21 +23390,24 @@ var ADVANCES = /* @__PURE__ */ new Map([
   ["hardbreak", advanceBreak],
   ["html_inline", advanceHtml]
 ]);
-function inlineOffsets(options) {
-  const { body, inline: inline2 } = options;
+var inlineOffsets = ({
+  body,
+  inline: inline2,
+  start
+}) => {
   const keep = new Set(matchableChildren(inline2));
   const byChild = /* @__PURE__ */ new Map();
   const lines = inline2.content.split("\n");
-  const first = locateLine(body, options.start, lines[0] ?? "");
+  const first = locateLine({ body, from: start, line: lines[0] ?? "" });
   const context = { body, first, lines };
   let cursor = first;
-  (inline2.children ?? []).forEach((child, position) => {
+  (inline2.children ?? []).forEach((...[child, position]) => {
     if (child.type !== "text") {
-      cursor = (ADVANCES.get(child.type) ?? advanceMarkup)(
+      cursor = (ADVANCES.get(child.type) ?? advanceMarkup)({
         child,
         cursor,
         context
-      );
+      });
       return;
     }
     const aligned = alignText({ body, cursor, text: child.content });
@@ -22701,8 +23417,12 @@ function inlineOffsets(options) {
     cursor = aligned.end;
   });
   return { byChild, end: cursor };
-}
-function elementEnd(html, from, name) {
+};
+var elementEnd = ({
+  html,
+  from,
+  name
+}) => {
   const pattern = new RegExp(
     `<(/?)${name}(?![A-Za-z0-9-])((?:"[^"]*"|'[^']*'|[^'">])*)>`,
     "gi"
@@ -22720,8 +23440,8 @@ function elementEnd(html, from, name) {
     }
   }
   return html.length;
-}
-var maskComment = (html, at, { hidden }) => {
+};
+var maskComment = ({ html, at, state: { hidden } }) => {
   if (!html.startsWith("<!--", at)) {
     return void 0;
   }
@@ -22730,7 +23450,7 @@ var maskComment = (html, at, { hidden }) => {
   hidden.fill(1, at, end);
   return end;
 };
-var maskPattern = (pattern) => (html, at, { hidden }) => {
+var maskPattern = (pattern) => ({ html, at, state: { hidden } }) => {
   pattern.lastIndex = at;
   const found = pattern.exec(html);
   if (!found) {
@@ -22739,7 +23459,7 @@ var maskPattern = (pattern) => (html, at, { hidden }) => {
   hidden.fill(1, at, at + found[0].length);
   return at + found[0].length;
 };
-var maskTag = (html, at, { hidden, open }) => {
+var maskTag = ({ html, at, state: { hidden, open } }) => {
   TAG_PATTERN.lastIndex = at;
   const tag = TAG_PATTERN.exec(html);
   if (!tag) {
@@ -22759,7 +23479,7 @@ var maskTag = (html, at, { hidden, open }) => {
     return end;
   }
   if (DROPPED_TAGS.has(name)) {
-    const close = elementEnd(html, end, name);
+    const close = elementEnd({ html, from: end, name });
     hidden.fill(1, at, close);
     return close;
   }
@@ -22772,20 +23492,24 @@ var MASKERS = [
   maskTag,
   maskPattern(DECLARATION_PATTERN)
 ];
-function maskMarkup(html, at, state) {
+var maskMarkup = ({
+  html,
+  at,
+  state
+}) => {
   for (const mask of MASKERS) {
-    const next = mask(html, at, state);
+    const next = mask({ html, at, state });
     if (next !== void 0) {
       return next;
     }
   }
   return void 0;
-}
-function maskEmbeddedHtml(html) {
+};
+var maskEmbeddedHtml = (html) => {
   const state = { hidden: new Uint8Array(html.length), open: [] };
   let at = 0;
   while (at < html.length) {
-    const next = html[at] === "<" ? maskMarkup(html, at, state) : void 0;
+    const next = html[at] === "<" ? maskMarkup({ html, at, state }) : void 0;
     if (next !== void 0) {
       at = next;
       continue;
@@ -22801,7 +23525,7 @@ function maskEmbeddedHtml(html) {
     masked += state.hidden[position] ? MASK_CHAR : html[position];
   }
   return masked;
-}
+};
 
 // src/frontmatter/frontmatter.logic.ts
 var OPEN_LINE = /^---[ \t]*$/;
@@ -22821,7 +23545,7 @@ var splitFrontmatter = (markdown) => {
     return none;
   }
   const endLine = lines.findIndex(
-    (line, index) => index > 0 && CLOSE_LINE.test(stripCr(line))
+    (...[line, index]) => index > 0 && CLOSE_LINE.test(stripCr(line))
   );
   if (endLine < 0) {
     return none;
@@ -22834,10 +23558,13 @@ var splitFrontmatter = (markdown) => {
 
 // src/knowledge/glossary.syntax.ts
 var ALIAS_SEPARATOR = /[、,]/;
-function splitCell(cell) {
+var splitCell = (cell) => {
   return cell.split(ALIAS_SEPARATOR).map((word) => word.trim()).filter(Boolean);
-}
-function readStructure(reader, token) {
+};
+var readStructure = ({
+  reader,
+  token
+}) => {
   switch (token.type) {
     case "table_open":
       reader.table = { columns: [], rows: [] };
@@ -22858,8 +23585,12 @@ function readStructure(reader, token) {
     default:
       return false;
   }
-}
-function readCell(reader, token, inline2) {
+};
+var readCell = ({
+  reader,
+  token,
+  inline: inline2
+}) => {
   if (token.type !== "th_open" && token.type !== "td_open") {
     return;
   }
@@ -22869,8 +23600,8 @@ function readCell(reader, token, inline2) {
   } else {
     reader.row?.cells.push(text2);
   }
-}
-function readTables(tokens) {
+};
+var readTables = (tokens) => {
   const reader = {
     tables: [],
     table: void 0,
@@ -22878,27 +23609,35 @@ function readTables(tokens) {
     row: void 0
   };
   for (const [position, token] of tokens.entries()) {
-    if (!readStructure(reader, token)) {
-      readCell(reader, token, tokens[position + 1]);
+    if (!readStructure({ reader, token })) {
+      readCell({ reader, token, inline: tokens[position + 1] });
     }
   }
   return reader.tables;
-}
-function unknownColumnMessage(argName, name, columns) {
+};
+var unknownColumnMessage = ({
+  argName,
+  name,
+  columns
+}) => {
   const list2 = columns.map((column) => `\`${column}\``).join("\u30FB");
   return `\u306E \`${argName}.column\` \u306E\u5217 \`${name}\` \u304C\u8868\u306B\u3042\u308A\u307E\u305B\u3093\u3002\u8868\u306E\u5217\u306F ${list2} \u3067\u3059\u3002\u5217\u540D\u3092\u4FEE\u6B63\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u3053\u306E\u8868\u304B\u3089\u306F\u7528\u8A9E\u3092\u5165\u308C\u305A\u306B\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-}
+};
 var GLOSSARY_COLUMNS = [
   ["term", true],
   ["meaning", true],
   ["aliases", false],
   ["avoid", false]
 ];
-function columnPositions(spec, columns) {
+var columnPositions = ({
+  spec,
+  columns
+}) => {
   const positions = {};
   let problem;
   for (const [argName, required] of GLOSSARY_COLUMNS) {
-    const name = spec[argName]?.column;
+    const arg = spec[argName];
+    const name = isRecord(arg) ? arg.column : void 0;
     if (typeof name !== "string" || name === "") {
       if (required) {
         problem ??= "";
@@ -22907,18 +23646,25 @@ function columnPositions(spec, columns) {
     }
     const position = columns.indexOf(name);
     if (position === -1) {
-      problem ??= unknownColumnMessage(argName, name, columns);
+      problem ??= unknownColumnMessage({ argName, name, columns });
     } else {
       positions[argName] = position;
     }
   }
   return problem === void 0 ? { positions } : { problem };
-}
-function tableRows(table2, positions, docId) {
-  const cellOf2 = (cells, argName) => cells[positions[argName] ?? -1] ?? "";
+};
+var tableRows = ({
+  table: table2,
+  positions,
+  docId
+}) => {
+  const cellOf2 = ({
+    cells,
+    argName
+  }) => cells[positions[argName] ?? -1] ?? "";
   return table2.rows.flatMap((row) => {
-    const term = cellOf2(row.cells, "term");
-    const meaning = cellOf2(row.cells, "meaning");
+    const term = cellOf2({ cells: row.cells, argName: "term" });
+    const meaning = cellOf2({ cells: row.cells, argName: "meaning" });
     if (term === "" || meaning === "") {
       return [];
     }
@@ -22926,33 +23672,39 @@ function tableRows(table2, positions, docId) {
       {
         entry: {
           term,
-          aliases: splitCell(cellOf2(row.cells, "aliases")),
+          aliases: splitCell(cellOf2({ cells: row.cells, argName: "aliases" })),
           meaning,
           docId,
-          avoid: splitCell(cellOf2(row.cells, "avoid"))
+          avoid: splitCell(cellOf2({ cells: row.cells, argName: "avoid" }))
         },
         line: row.line
       }
     ];
   });
-}
-function readGlossaryRows(options) {
-  const { options: spec, tokens, docId } = options;
+};
+var readGlossaryRows = ({
+  options: spec,
+  tokens,
+  docId
+}) => {
   const rows = [];
   let warning;
   for (const table2 of readTables(tokens)) {
-    const read = columnPositions(spec, table2.columns);
+    const read = columnPositions({ spec, columns: table2.columns });
     if ("problem" in read) {
       if (read.problem !== "") {
         warning ??= read.problem;
       }
       continue;
     }
-    rows.push(...tableRows(table2, read.positions, docId));
+    rows.push(...tableRows({ table: table2, positions: read.positions, docId }));
   }
   return warning === void 0 ? { rows } : { rows, warning };
-}
-function collectGlossary(state, range) {
+};
+var collectGlossary = ({
+  state,
+  range
+}) => {
   const env = envOf(state);
   const { token, mark, tokens, closed } = range;
   const { rows, warning } = readGlossaryRows({
@@ -22962,10 +23714,18 @@ function collectGlossary(state, range) {
   });
   const out = [];
   if (!closed) {
-    out.push(warningBlock(state, unclosedWarning(mark), token));
+    out.push(
+      warningBlock({ state, warning: unclosedWarning(mark), source: token })
+    );
   }
   if (warning !== void 0) {
-    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
+    out.push(
+      warningBlock({
+        state,
+        warning: { mark: mark.raw, message: warning },
+        source: token
+      })
+    );
   }
   for (const row of rows) {
     env.ownGlossary.push(row.entry);
@@ -22977,7 +23737,7 @@ function collectGlossary(state, range) {
     }
   }
   return out;
-}
+};
 var ALIAS_TABLE_COLUMNS = [
   "\u7528\u8A9E",
   "\u5225\u540D",
@@ -22987,10 +23747,10 @@ var ALIAS_TABLE_COLUMNS = [
 ];
 var COLUMN_KEYS = ["term", "meaning", "aliases", "avoid"];
 var SCHEME2 = /^[a-z][a-z0-9+.-]*:/i;
-function cellOf(text2) {
+var cellOf = (text2) => {
   return text2.replaceAll("|", "\\|").replaceAll(/\r?\n/g, " ");
-}
-function relativeFrom(from, to) {
+};
+var relativeFrom = ({ from, to }) => {
   const fromParts = from.split("/").slice(0, -1);
   const toParts = to.split("/");
   let common = 0;
@@ -23001,19 +23761,25 @@ function relativeFrom(from, to) {
     ...fromParts.slice(common).map(() => ".."),
     ...toParts.slice(common)
   ].join("/");
-}
-function detailHref(href, path) {
+};
+var detailHref = ({
+  href,
+  path
+}) => {
   if (path === void 0 || SCHEME2.test(href) || href.startsWith("#")) {
     return href;
   }
   const hash = href.indexOf("#");
   const target = hash === -1 ? href : href.slice(0, hash);
   const anchor = hash === -1 ? "" : href.slice(hash);
-  return `${relativeFrom(path, target)}${anchor}`;
-}
-function aliasRowLine(alias, path) {
+  return `${relativeFrom({ from: path, to: target })}${anchor}`;
+};
+var aliasRowLine = ({
+  alias,
+  path
+}) => {
   const details = (alias.details ?? []).map(
-    ({ title, href }) => `[${cellOf(title).replaceAll(/[[\]]/g, "\\$&")}](<${detailHref(href, path).replaceAll(">", "%3E")}>)`
+    ({ title, href }) => `[${cellOf(title).replaceAll(/[[\]]/g, "\\$&")}](<${detailHref({ href, path }).replaceAll(">", "%3E")}>)`
   ).join("\u30FB");
   const cells = [
     cellOf(alias.name),
@@ -23023,8 +23789,11 @@ function aliasRowLine(alias, path) {
     details
   ];
   return `| ${cells.join(" | ")} |`;
-}
-function tableMarkTokens(state, source) {
+};
+var tableMarkTokens = ({
+  state,
+  source
+}) => {
   const make = (closing) => {
     const token = new state.Token(MARK_TOKEN, "", 0);
     token.block = true;
@@ -23044,9 +23813,11 @@ function tableMarkTokens(state, source) {
     return token;
   };
   return [make(false), make(true)];
-}
-function aliasGlossaryTokens(options) {
-  const { options: spec, state } = options;
+};
+var aliasGlossaryTokens = ({
+  options: spec,
+  state
+}) => {
   const env = envOf(state);
   const row = String(spec.alias_row);
   const mixed = COLUMN_KEYS.filter((key) => Object.hasOwn(spec, key));
@@ -23062,7 +23833,7 @@ function aliasGlossaryTokens(options) {
   const markdown = [
     `| ${ALIAS_TABLE_COLUMNS.join(" | ")} |`,
     `| ${ALIAS_TABLE_COLUMNS.map(() => "---").join(" | ")} |`,
-    ...aliases.map((alias) => aliasRowLine(alias, env.path)),
+    ...aliases.map((alias) => aliasRowLine({ alias, path: env.path })),
     ""
   ].join("\n");
   const parsed = [];
@@ -23082,8 +23853,12 @@ function aliasGlossaryTokens(options) {
     tokens,
     warning: `\u306F \`alias_row\` \u3068 ${keys} \u3092\u4E00\u7DD2\u306B\u8A18\u8F09\u3057\u3066\u3044\u307E\u3059\u3002\`alias_row\` \u3092\u4F7F\u7528\u3059\u308B\u3068\u304D\u306F ${keys} \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002\`alias_row\` \u306E\u884C\u306E\u7528\u8A9E\u3067\u8868\u3092\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`
   };
-}
-function aliasGlossary(state, token, mark) {
+};
+var aliasGlossary = ({
+  state,
+  token,
+  mark
+}) => {
   const { tokens, warning } = aliasGlossaryTokens({
     options: mark.options,
     mark: mark.raw,
@@ -23095,16 +23870,22 @@ function aliasGlossary(state, token, mark) {
   }
   const out = [];
   if (warning !== void 0) {
-    out.push(warningBlock(state, { mark: mark.raw, message: warning }, token));
+    out.push(
+      warningBlock({
+        state,
+        warning: { mark: mark.raw, message: warning },
+        source: token
+      })
+    );
   }
   if (tokens.length > 0) {
-    const [open, close] = tableMarkTokens(state, token);
+    const [open, close] = tableMarkTokens({ state, source: token });
     out.push(open, ...tokens, close);
   }
   return out;
-}
-function glossaryRule(state) {
-  const enabled = featureOn(state, "glossary");
+};
+var glossaryRule = (state) => {
+  const enabled = featureOn({ state, name: "glossary" });
   const tokens = state.tokens;
   const out = [];
   for (let position = 0; position < tokens.length; position++) {
@@ -23120,19 +23901,22 @@ function glossaryRule(state) {
       continue;
     }
     if (Object.hasOwn(mark.options, "alias_row")) {
-      out.push(...aliasGlossary(state, token, mark));
+      out.push(...aliasGlossary({ state, token, mark }));
       continue;
     }
-    const close = findClose(tokens, position, "glossary");
+    const close = findClose({ tokens, openIndex: position, name: "glossary" });
     const end = close === -1 ? tokens.length : close;
     const range = tokens.slice(position + 1, end);
     if (enabled) {
       out.push(
-        ...collectGlossary(state, {
-          token,
-          mark,
-          tokens: range,
-          closed: close !== -1
+        ...collectGlossary({
+          state,
+          range: {
+            token,
+            mark,
+            tokens: range,
+            closed: close !== -1
+          }
         })
       );
     }
@@ -23140,15 +23924,15 @@ function glossaryRule(state) {
     position = end;
   }
   state.tokens = out;
-}
+};
 
 // src/knowledge/references.ts
 var FRONTMATTER_KEYS = ["title", "description", "aliases", "tags"];
-function isFilledString(value) {
+var isFilledString = (value) => {
   return typeof value === "string" && value !== "";
-}
-function readFrontmatterMetadata(value) {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+};
+var readFrontmatterMetadata = (value) => {
+  if (!isRecord(value)) {
     return {};
   }
   const record = value;
@@ -23167,8 +23951,8 @@ function readFrontmatterMetadata(value) {
     metadata.tags = tags;
   }
   return metadata;
-}
-function firstHeading(markdown) {
+};
+var firstHeading = (markdown) => {
   let fence2;
   for (const line of splitFrontmatter(markdown).body.split("\n")) {
     const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
@@ -23186,24 +23970,28 @@ function firstHeading(markdown) {
     }
   }
   return void 0;
-}
-function resolveDocTitle(doc) {
+};
+var resolveDocTitle = (doc) => {
   return doc.indexTitle ?? doc.frontmatterTitle ?? firstHeading(doc.markdown) ?? fileTitle(doc.path);
-}
-function supplementIndexDocs(input) {
+};
+var supplementIndexDocs = ({
+  documents,
+  frontmatter,
+  index
+}) => {
   const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
+    Object.entries(documents).map(([path, body]) => [
       normalizePath2(path),
       body
     ])
   );
   const metadata = new Map(
-    Object.entries(input.frontmatter ?? {}).map(([path, value]) => [
+    Object.entries(frontmatter ?? {}).map(([path, value]) => [
       normalizePath2(path),
       readFrontmatterMetadata(value)
     ])
   );
-  const docs = input.index.docs.map((doc) => {
+  const docs = index.docs.map((doc) => {
     const path = normalizePath2(doc.path);
     const found = metadata.get(path) ?? {};
     const filled = { ...doc };
@@ -23230,9 +24018,13 @@ function supplementIndexDocs(input) {
     added.add(path);
   }
   return { docs, added, metadata };
-}
+};
 var parser;
-function parseDocument3(options) {
+var parseDocument3 = ({
+  defaults,
+  docId,
+  body
+}) => {
   if (!parser) {
     parser = new MarkdownItCallable({ html: true });
     parser.core.ruler.push("mdmark_take_marks", takeMarks);
@@ -23241,42 +24033,48 @@ function parseDocument3(options) {
   }
   const env = {
     libraries: {},
-    defaults: options.defaults,
+    defaults,
     featureOptions: [],
     markNotes: [],
     features: {},
     headings: [],
     nonce: "",
-    docId: options.docId,
+    docId,
     ownGlossary: [],
     glossaryLines: []
   };
-  const tokens = parser.parse(splitFrontmatter(options.body).body, env);
-  const glossary = env.ownGlossary.map((entry, position) => ({
+  const tokens = parser.parse(splitFrontmatter(body).body, env);
+  const glossary = env.ownGlossary.map((...[entry, position]) => ({
     entry,
     line: env.glossaryLines?.[position] ?? 0
   }));
   return { tokens, features: env.features, glossary };
-}
+};
 
 // src/knowledge/matches.ts
-function wordEnd(options) {
-  const { body, offsets } = options;
-  const previous = offsets[options.end - 1];
-  let end = offsets[options.end];
+var wordEnd = ({
+  body,
+  offsets,
+  end: endOption
+}) => {
+  const previous = offsets[endOption - 1];
+  let end = offsets[endOption];
   while (end > previous + 1 && body[end - 1] === "\r") {
     end -= 1;
   }
   return end;
-}
-function lineStartsOf(body) {
+};
+var lineStartsOf = (body) => {
   const starts = [0];
   for (let at = body.indexOf("\n"); at >= 0; at = body.indexOf("\n", at + 1)) {
     starts.push(at + 1);
   }
   return starts;
-}
-function lineIndexOf(lineStarts, offset) {
+};
+var lineIndexOf = ({
+  lineStarts,
+  offset
+}) => {
   let low = 0;
   let high = lineStarts.length - 1;
   while (low < high) {
@@ -23288,23 +24086,29 @@ function lineIndexOf(lineStarts, offset) {
     }
   }
   return low;
-}
-function markedRanges(tokens, accept) {
+};
+var markedRanges = ({
+  tokens,
+  accept
+}) => {
   const ranges = [];
   for (let index = 0; index < tokens.length; index++) {
     const mark = markOf(tokens[index]);
     if (!mark || mark.closing || !accept(mark.name)) {
       continue;
     }
-    const closeIndex = findClose(tokens, index, mark.name);
+    const closeIndex = findClose({ tokens, openIndex: index, name: mark.name });
     const end = closeIndex < 0 ? tokens.length : closeIndex;
     ranges.push(tokens.slice(index + 1, end));
     index = end;
   }
   return ranges;
-}
-function fenceRange(options) {
-  const { fence: fence2, body, lineStarts } = options;
+};
+var fenceRange = ({
+  fence: fence2,
+  body,
+  lineStarts
+}) => {
   const [first, last] = fence2.map ?? [];
   if (first === void 0 || last === void 0) {
     return void 0;
@@ -23315,9 +24119,13 @@ function fenceRange(options) {
     from: lineStarts[first + 1] ?? body.length,
     to: (closed ? lineStarts[last - 1] : lineStarts[last]) ?? body.length
   };
-}
-function singleFenceRange(options) {
-  const { range, isFence, body, lineStarts } = options;
+};
+var singleFenceRange = ({
+  range,
+  isFence,
+  body,
+  lineStarts
+}) => {
   const fences = range.filter(isFence);
   const [fence2] = fences;
   if (fences.length !== 1 || fence2 === void 0) {
@@ -23325,15 +24133,21 @@ function singleFenceRange(options) {
   }
   const span = fenceRange({ fence: fence2, body, lineStarts });
   return span === void 0 ? void 0 : { ...span, fence: fence2 };
-}
-function embeddedHtmlMatches(options) {
-  const { body, tokens, dictionary } = options;
+};
+var embeddedHtmlMatches = ({
+  body,
+  tokens,
+  dictionary
+}) => {
   if (dictionary.words.length === 0) {
     return [];
   }
   const lineStarts = lineStartsOf(body);
   const found = [];
-  for (const range of markedRanges(tokens, (name) => name === "html")) {
+  for (const range of markedRanges({
+    tokens,
+    accept: (name) => name === "html"
+  })) {
     const block2 = singleFenceRange({
       range,
       isFence: isHtmlFence,
@@ -23351,9 +24165,12 @@ function embeddedHtmlMatches(options) {
     }
     const close = "\uE001";
     const pieces = [];
-    const sanitized = sanitizeEmbedded(source, (text2) => {
-      pieces.push(text2);
-      return `${open}${pieces.length - 1}${close}`;
+    const sanitized = sanitizeEmbedded({
+      html: source,
+      onText: (text2) => {
+        pieces.push(text2);
+        return `${open}${pieces.length - 1}${close}`;
+      }
     });
     const kept = new Set(
       [...sanitized.matchAll(new RegExp(`${open}(\\d+)${close}`, "g"))].map(
@@ -23361,14 +24178,14 @@ function embeddedHtmlMatches(options) {
       )
     );
     let cursor = 0;
-    pieces.forEach((piece, position) => {
+    pieces.forEach((...[piece, position]) => {
       if (!kept.has(position)) {
         return;
       }
       const text2 = unescapeHtml(piece);
       const aligned = alignText({ body: masked, cursor, text: text2 });
       cursor = aligned.end;
-      for (const word of findWords(text2, dictionary.words)) {
+      for (const word of findWords({ text: text2, words: dictionary.words })) {
         found.push({
           word: dictionary.written.get(word.word) ?? word.word,
           key: word.word,
@@ -23379,7 +24196,7 @@ function embeddedHtmlMatches(options) {
     });
   }
   return found;
-}
+};
 var JSON_SIMPLE_ESCAPES = {
   '"': '"',
   "\\": "\\",
@@ -23390,7 +24207,10 @@ var JSON_SIMPLE_ESCAPES = {
   r: "\r",
   t: "	"
 };
-function decodeJsonChar(raw, position) {
+var decodeJsonChar = ({
+  raw,
+  position
+}) => {
   const char = raw[position];
   if (char !== "\\") {
     return { decoded: char, length: 1 };
@@ -23404,14 +24224,17 @@ function decodeJsonChar(raw, position) {
     };
   }
   return { decoded: JSON_SIMPLE_ESCAPES[next] ?? next, length: 2 };
-}
-function readJsonString(raw, from) {
+};
+var readJsonString = ({
+  raw,
+  from
+}) => {
   let text2 = "";
   const starts = [];
   const ends = [];
   let position = from;
   while (position < raw.length && raw[position] !== '"') {
-    const { decoded, length } = decodeJsonChar(raw, position);
+    const { decoded, length } = decodeJsonChar({ raw, position });
     text2 += decoded;
     for (let count = 0; count < decoded.length; count++) {
       starts.push(position);
@@ -23424,8 +24247,8 @@ function readJsonString(raw, from) {
     closed: position < raw.length,
     end: position
   };
-}
-function jsonStrings(raw) {
+};
+var jsonStrings = (raw) => {
   const strings = [];
   let at = 0;
   while (at < raw.length) {
@@ -23433,16 +24256,19 @@ function jsonStrings(raw) {
       at += 1;
       continue;
     }
-    const read = readJsonString(raw, at + 1);
+    const read = readJsonString({ raw, from: at + 1 });
     if (read.closed) {
       strings.push(read.string);
     }
     at = read.end + 1;
   }
   return strings;
-}
-function definitionTerms(options) {
-  const { raw, base: base2, dictionary } = options;
+};
+var definitionTerms = ({
+  raw,
+  base: base2,
+  dictionary
+}) => {
   const found = [];
   for (const string2 of jsonStrings(raw)) {
     for (const match of string2.text.matchAll(/\{\{(.+?)\}\}/g)) {
@@ -23463,16 +24289,20 @@ function definitionTerms(options) {
     }
   }
   return found;
-}
-function diagramTermMatches(options) {
-  const { body, tokens, dictionary, html } = options;
+};
+var diagramTermMatches = ({
+  body,
+  tokens,
+  dictionary,
+  html
+}) => {
   if (dictionary.words.length === 0) {
     return [];
   }
   const lineStarts = lineStartsOf(body);
   const found = [];
   const directives = (name) => Object.hasOwn(DIAGRAM_DIRECTIVES, name);
-  for (const range of markedRanges(tokens, directives)) {
+  for (const range of markedRanges({ tokens, accept: directives })) {
     const block2 = singleFenceRange({
       range,
       isFence: (token) => jsonFences([token]).length === 1,
@@ -23492,7 +24322,10 @@ function diagramTermMatches(options) {
   if (!html) {
     return found;
   }
-  for (const range of markedRanges(tokens, (name) => name === "html")) {
+  for (const range of markedRanges({
+    tokens,
+    accept: (name) => name === "html"
+  })) {
     const block2 = singleFenceRange({
       range,
       isFence: isHtmlFence,
@@ -23518,11 +24351,14 @@ function diagramTermMatches(options) {
     }
   }
   return found;
-}
+};
 var FLOW_LABEL = /\(\[([^\]]*)\]\)|\[\(([^)]*)\)\]|\[\[([^\]]*)\]\]|\(\(([^)]*)\)\)|\{\{([^}]*)\}\}|\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\}|\|([^|]*)\|/g;
 var FLOW_SKIPPED = /^\s*(classDef|class|style|linkStyle|click|accTitle|accDescr|%%)\b/;
 var SEQUENCE_KEYWORDS = /^\s*(loop|alt|else|opt|par|and|critical|option|break|rect|end|autonumber|activate|deactivate|box|%%)\b/;
-function mermaidTexts(line, kind) {
+var mermaidTexts = ({
+  line,
+  kind
+}) => {
   if (kind === "flowchart") {
     if (FLOW_SKIPPED.test(line)) {
       return [];
@@ -23537,7 +24373,10 @@ function mermaidTexts(line, kind) {
   const declared = /^(\s*(?:participant|actor)\s+\S+\s+as\s+)(.*)$/.exec(line);
   if (declared) {
     return [
-      { start: declared[1].length, text: declared[2] }
+      {
+        start: declared[1].length,
+        text: declared[2]
+      }
     ];
   }
   if (SEQUENCE_KEYWORDS.test(line)) {
@@ -23545,17 +24384,20 @@ function mermaidTexts(line, kind) {
   }
   const colon = line.indexOf(":");
   return colon < 0 ? [] : [{ start: colon + 1, text: line.slice(colon + 1) }];
-}
-function mapDiagramKind(lines) {
+};
+var mapDiagramKind = (lines) => {
   const head = lines.find((line) => line.trim() !== "")?.trim() ?? "";
   if (/^(flowchart|graph)\b/.test(head)) {
     return "flowchart";
   }
   return /^sequenceDiagram\b/.test(head) ? "sequence" : void 0;
-}
-function termOnlyMatches(options) {
-  const { text: text2, offset, dictionary } = options;
-  return findWords(text2, dictionary.words).flatMap((word) => {
+};
+var termOnlyMatches = ({
+  text: text2,
+  offset,
+  dictionary
+}) => {
+  return findWords({ text: text2, words: dictionary.words }).flatMap((word) => {
     const meaning = dictionary.term(word.word)?.meaning;
     if (meaning === void 0 || meaning === "") {
       return [];
@@ -23571,9 +24413,12 @@ function termOnlyMatches(options) {
       }
     ];
   });
-}
-function mapBlockMatches(options) {
-  const { source, from, dictionary } = options;
+};
+var mapBlockMatches = ({
+  source,
+  from,
+  dictionary
+}) => {
   const lines = source.split("\n");
   const kind = mapDiagramKind(lines);
   if (kind === void 0) {
@@ -23582,7 +24427,7 @@ function mapBlockMatches(options) {
   const found = [];
   let lineStart = from;
   for (const line of lines) {
-    for (const { start, text: text2 } of mermaidTexts(line, kind)) {
+    for (const { start, text: text2 } of mermaidTexts({ line, kind })) {
       found.push(
         ...termOnlyMatches({ text: text2, offset: lineStart + start, dictionary })
       );
@@ -23590,15 +24435,21 @@ function mapBlockMatches(options) {
     lineStart += line.length + 1;
   }
   return found;
-}
-function mapTermMatches(options) {
-  const { body, tokens, dictionary } = options;
+};
+var mapTermMatches = ({
+  body,
+  tokens,
+  dictionary
+}) => {
   if (dictionary.words.length === 0) {
     return [];
   }
   const lineStarts = lineStartsOf(body);
   const found = [];
-  for (const range of markedRanges(tokens, (name) => name === "map")) {
+  for (const range of markedRanges({
+    tokens,
+    accept: (name) => name === "map"
+  })) {
     const block2 = singleFenceRange({
       range,
       isFence: (token) => token.type === "fence" && token.info.trim().split(/\s+/)[0] === "mermaid",
@@ -23616,35 +24467,48 @@ function mapTermMatches(options) {
     }
   }
   return found;
-}
-function wordMatches(options) {
-  const { content, offsets, body, dictionary } = options;
-  return findWords(content, dictionary.words).map((word) => ({
+};
+var wordMatches = ({
+  content,
+  offsets,
+  body,
+  dictionary
+}) => {
+  return findWords({ text: content, words: dictionary.words }).map((word) => ({
     word: dictionary.written.get(word.word) ?? word.word,
     key: word.word,
     offset: offsets[word.start],
     end: wordEnd({ body, offsets, end: word.end })
   }));
-}
-function paragraphMatches(options) {
-  const { body, tokens, dictionary, lineStarts } = options;
+};
+var paragraphMatches = ({
+  body,
+  tokens,
+  dictionary,
+  lineStarts
+}) => {
   const found = [];
   let previous;
-  forEachInline(tokens, (inline2) => {
-    const line = inline2.map?.[0] ?? 0;
-    const start = previous?.line === line ? previous.end : lineStarts[line] ?? 0;
-    const aligned = inlineOffsets({ body, inline: inline2, start });
-    previous = { line, end: aligned.end };
-    for (const [position, offsets] of aligned.byChild) {
-      const content = inline2.children?.[position]?.content ?? "";
-      found.push(...wordMatches({ content, offsets, body, dictionary }));
+  forEachInline({
+    tokens,
+    callback: ({ inline: inline2 }) => {
+      const line = inline2.map?.[0] ?? 0;
+      const start = previous?.line === line ? previous.end : lineStarts[line] ?? 0;
+      const aligned = inlineOffsets({ body, inline: inline2, start });
+      previous = { line, end: aligned.end };
+      for (const [position, offsets] of aligned.byChild) {
+        const content = inline2.children?.[position]?.content ?? "";
+        found.push(...wordMatches({ content, offsets, body, dictionary }));
+      }
     }
   });
   return found;
-}
-function locate(options) {
-  const { found, lineStarts } = options;
-  const lineIndex = lineIndexOf(lineStarts, found.offset);
+};
+var locate = ({
+  found,
+  lineStarts
+}) => {
+  const lineIndex = lineIndexOf({ lineStarts, offset: found.offset });
   const lineStart = lineStarts[lineIndex];
   return {
     text: found.word,
@@ -23652,9 +24516,14 @@ function locate(options) {
     start: found.offset - lineStart,
     end: found.end - lineStart
   };
-}
-function avoidedFound(options) {
-  const { body, tokens, dictionary, lineStarts, html } = options;
+};
+var avoidedFound = ({
+  body,
+  tokens,
+  dictionary,
+  lineStarts,
+  html
+}) => {
   const withAvoided = {
     ...dictionary,
     words: [.../* @__PURE__ */ new Set([...dictionary.words, ...dictionary.avoided.keys()])]
@@ -23671,17 +24540,20 @@ function avoidedFound(options) {
     );
   }
   return found.filter(({ key }) => dictionary.avoided.has(key));
-}
-function aliasTarget(alias) {
+};
+var aliasTarget = (alias) => {
   return {
     kind: "alias",
-    aliasType: alias.alias_type,
+    ...alias.alias_type === "avoid" ? {} : { aliasType: alias.alias_type },
     id: alias.id,
     title: alias.name,
     ...alias.description === void 0 ? {} : { description: alias.description }
   };
-}
-function termTargetsOf(glossary, terms) {
+};
+var termTargetsOf = ({
+  glossary,
+  terms
+}) => {
   const targets = /* @__PURE__ */ new Map();
   for (const entry of glossary) {
     const id = `glossary:${entry.docId}:${entry.term}`;
@@ -23701,9 +24573,13 @@ function termTargetsOf(glossary, terms) {
     });
   }
   return targets;
-}
-function documentFound(options) {
-  const { body, parsed, dictionary, lineStarts } = options;
+};
+var documentFound = ({
+  body,
+  parsed,
+  dictionary,
+  lineStarts
+}) => {
   if (dictionary.words.length === 0) {
     return [];
   }
@@ -23715,10 +24591,13 @@ function documentFound(options) {
     ...features.diagrams === true ? diagramTermMatches({ body, tokens, dictionary, html }) : [],
     ...features.map === true ? mapTermMatches({ body, tokens, dictionary }) : []
   ];
-  return found.sort((a, b) => a.offset - b.offset);
-}
-function referencedOf(options) {
-  const { item, dictionary, termTargets } = options;
+  return found.sort((...[a, b]) => a.offset - b.offset);
+};
+var referencedOf = ({
+  item,
+  dictionary,
+  termTargets
+}) => {
   const term = dictionary.terms.get(item.key);
   const termTarget = term?.alias === void 0 ? term && termTargets.get(term.id) : aliasTarget(term.alias);
   const docs = item.termOnly ? [] : dictionary.docs.get(item.key) ?? [];
@@ -23733,24 +24612,33 @@ function referencedOf(options) {
       })
     )
   ];
-}
-function avoidedTargetOf(replacement, termTargets) {
+};
+var avoidedTargetOf = ({
+  replacement,
+  termTargets
+}) => {
   if (replacement === void 0) {
     return void 0;
   }
   if (replacement.alias === void 0) {
     return termTargets.get(replacement.id);
   }
+  const aliasType = replacement.alias.alias_type;
   return {
     kind: "alias",
-    aliasType: replacement.alias.alias_type,
+    ...aliasType === "term" || aliasType === "avoid" ? { aliasType } : {},
     id: replacement.alias.id,
     title: replacement.term,
     ...replacement.meaning === void 0 ? {} : { description: replacement.meaning }
   };
-}
-function avoidedMatchesOf(options) {
-  const { body, parsed, dictionary, lineStarts, termTargets } = options;
+};
+var avoidedMatchesOf = ({
+  body,
+  parsed,
+  dictionary,
+  lineStarts,
+  termTargets
+}) => {
   if (dictionary.avoided.size === 0) {
     return [];
   }
@@ -23760,28 +24648,34 @@ function avoidedMatchesOf(options) {
     dictionary,
     lineStarts,
     html: parsed.features.html === true
-  }).sort((a, b) => a.offset - b.offset);
+  }).sort((...[a, b]) => a.offset - b.offset);
   return foundAvoided.flatMap((item) => {
-    const target = avoidedTargetOf(
-      dictionary.avoided.get(item.key),
+    const target = avoidedTargetOf({
+      replacement: dictionary.avoided.get(item.key),
       termTargets
-    );
+    });
     return target === void 0 ? [] : [{ ...target, ...locate({ found: item, lineStarts }) }];
   });
-}
-function collectMatches(input) {
-  const normalized = normalizeIndex(input.index).index;
+};
+var collectMatches = ({
+  index: indexArg,
+  documents,
+  frontmatter,
+  config: config2,
+  aliases
+}) => {
+  const normalized = normalizeIndex(indexArg).index;
   const index = {
     ...normalized,
     docs: supplementIndexDocs({
       index: normalized,
-      documents: input.documents,
-      frontmatter: input.frontmatter
+      documents,
+      frontmatter
     }).docs
   };
-  const defaults = resolveConfig({ config: input.config }).features;
+  const defaults = resolveConfig({ config: config2 }).features;
   const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
+    Object.entries(documents).map(([path, body]) => [
       normalizePath2(path),
       body
     ])
@@ -23799,7 +24693,7 @@ function collectMatches(input) {
   const glossary = scanned.flatMap(
     (item) => item.parsed.glossary.map((row) => row.entry)
   );
-  const termTargets = termTargetsOf(glossary, index.terms);
+  const termTargets = termTargetsOf({ glossary, terms: index.terms });
   const byDocument = {};
   const avoided = {};
   const targets = /* @__PURE__ */ new Map();
@@ -23813,7 +24707,7 @@ function collectMatches(input) {
       ...sharable ? {} : { docId: doc.id },
       ownGlossary,
       references: { backlinks: {}, glossary },
-      aliases: input.aliases,
+      aliases,
       features: parsed.features
     });
     if (sharable) {
@@ -23843,7 +24737,7 @@ function collectMatches(input) {
     });
   }
   return { byDocument, avoided, targets: [...targets.values()] };
-}
+};
 
 // src/mdmark-style/terms.ts
 var MESSAGE_DOC = {
@@ -23855,7 +24749,10 @@ var GlossaryError = class extends Error {
 };
 var MD2 = new MarkdownItCallable({ html: true });
 var INLINE_EXCLUDED = /`[^`]*`|!?\[[^\]]*\]\([^)]*\)|<[a-z][\w+.-]*:[^>]*>/gi;
-async function readYaml($, path) {
+var readYaml = async ({
+  $,
+  path
+}) => {
   let text2;
   try {
     text2 = await $.fs.read(path);
@@ -23873,7 +24770,7 @@ async function readYaml($, path) {
       `mdmark-style \u306E\u7528\u8A9E\u96C6\u3092\u8AAD\u3081\u306A\u3044: ${path}\uFF08${reason}\uFF09`
     );
   }
-}
+};
 var globToRegExp = (glob) => {
   let source = "";
   for (let i = 0; i < glob.length; i += 1) {
@@ -23891,25 +24788,32 @@ var globToRegExp = (glob) => {
   }
   return new RegExp(`^${source}$`);
 };
-async function listFiles($, dir, prefix = "") {
+var listFiles = async ({
+  $,
+  dir,
+  prefix = ""
+}) => {
   const entries = await $.fs.list(prefix === "" ? dir : `${dir}/${prefix}`);
   const files = [];
   for (const entry of entries) {
     const relative = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
     if (entry.kind === "dir") {
-      files.push(...await listFiles($, dir, relative));
+      files.push(...await listFiles({ $, dir, prefix: relative }));
     } else if (entry.kind === "file") {
       files.push(relative);
     }
   }
   return files;
-}
-async function loadAliases($, options) {
+};
+var loadAliases = async ({
+  $,
+  options
+}) => {
   const { rows, configDir } = options;
   const sources = [];
   let files;
   for (const row of rows) {
-    if (typeof row !== "object" || row === null) {
+    if (!isRecord(row)) {
       continue;
     }
     const { id, paths } = row;
@@ -23917,7 +24821,7 @@ async function loadAliases($, options) {
       continue;
     }
     const patterns = paths.filter((path) => typeof path === "string").map(globToRegExp);
-    files ??= await listFiles($, configDir);
+    files ??= await listFiles({ $, dir: configDir });
     for (const file of files.filter(
       (path) => patterns.some((re) => re.test(path))
     )) {
@@ -23925,17 +24829,22 @@ async function loadAliases($, options) {
         sources.push({
           rowId: id,
           path: file,
-          data: parse(await $.fs.read(joinPath(configDir, file)))
+          data: parse(
+            await $.fs.read(joinPath({ dir: configDir, path: file }))
+          )
         });
       } catch {
       }
     }
   }
   return buildAliases({ rows, sources }).aliases;
-}
-async function loadGlossary($, options) {
+};
+var loadGlossary = async ({
+  $,
+  options
+}) => {
   const { configPath } = options;
-  const raw = await readYaml($, configPath);
+  const raw = await readYaml({ $, path: configPath });
   const config2 = typeof raw === "object" && raw !== null ? raw : {};
   const configDir = dirOf(configPath);
   if (typeof config2.index !== "string") {
@@ -23943,19 +24852,21 @@ async function loadGlossary($, options) {
       `mdmark-style \u306E\u7528\u8A9E\u96C6\u3092\u8AAD\u3081\u306A\u3044: ${configPath}\uFF08index \u304C\u3042\u308A\u307E\u305B\u3093\uFF09`
     );
   }
-  const indexPath = joinPath(configDir, config2.index);
-  const index = await readYaml($, indexPath);
+  const indexPath = joinPath({ dir: configDir, path: config2.index });
+  const { index } = normalizeIndex(await readYaml({ $, path: indexPath }));
   const indexDir = dirOf(indexPath);
   const documents = {};
   for (const doc of index.docs ?? []) {
     try {
-      documents[doc.path] = await $.fs.read(joinPath(indexDir, doc.path));
+      documents[doc.path] = await $.fs.read(
+        joinPath({ dir: indexDir, path: doc.path })
+      );
     } catch {
     }
   }
-  const aliases = Array.isArray(config2.aliases) ? await loadAliases($, { rows: config2.aliases, configDir }) : [];
+  const aliases = Array.isArray(config2.aliases) ? await loadAliases({ $, options: { rows: config2.aliases, configDir } }) : [];
   return { index, documents, config: config2, aliases };
-}
+};
 var excludedLines = (text2) => {
   const lines = /* @__PURE__ */ new Set();
   for (const token of MD2.parse(text2, {})) {
@@ -23968,17 +24879,23 @@ var excludedLines = (text2) => {
   }
   return lines;
 };
-var insideInline = (options) => {
-  for (const match of options.line.matchAll(INLINE_EXCLUDED)) {
+var insideInline = ({
+  line,
+  start,
+  end
+}) => {
+  for (const match of line.matchAll(INLINE_EXCLUDED)) {
     const from = match.index;
-    if (options.start < from + match[0].length && options.end > from) {
+    if (start < from + match[0].length && end > from) {
       return true;
     }
   }
   return false;
 };
-var matchTerms = (options) => {
-  const { glossary, text: text2 } = options;
+var matchTerms = ({
+  glossary,
+  text: text2
+}) => {
   const matches2 = collectMatches({
     index: {
       ...glossary.index,
@@ -23993,7 +24910,7 @@ var matchTerms = (options) => {
   const seen = /* @__PURE__ */ new Set();
   const marks = [];
   const found = [...matches2.byDocument[MESSAGE_DOC.id] ?? []].sort(
-    (a, b) => a.line - b.line || a.start - b.start
+    (...[a, b]) => a.line - b.line || a.start - b.start
   );
   for (const match of found) {
     const key = `${match.kind}\0${match.id}`;
@@ -24048,8 +24965,14 @@ var styledChars = (line) => {
   }
   return chars;
 };
-var termNode = (options) => {
-  const { elements, mark, text: text2, parts, theme, width } = options;
+var termNode = ({
+  elements,
+  mark,
+  text: text2,
+  parts,
+  theme,
+  width
+}) => {
   const { Box, Text: Text3 } = elements;
   const cardWidth = Math.min(CARD_MAX_WIDTH, width ?? CARD_MAX_WIDTH);
   const card = h(
@@ -24081,7 +25004,10 @@ var termNode = (options) => {
     parts.hover_card ? card : void 0
   );
 };
-var styleProps = (char, theme) => ({
+var styleProps = ({
+  char,
+  theme
+}) => ({
   ...char.bold ? { bold: true } : {},
   ...char.code ? { color: styleColor({ name: "heading", theme }), mono: true } : {},
   ...char.link ? { underline: true } : {}
@@ -24095,8 +25021,11 @@ var ACCENT_COLORS = {
   purple: { bg: "accentPurpleBg", text: "accentPurpleText" },
   gray: { bg: "accentGrayBg", text: "accentGrayText" }
 };
-var inlineNodes = (options) => {
-  const { elements, segment, theme } = options;
+var inlineNodes = ({
+  elements,
+  segment,
+  theme
+}) => {
   const { Text: Text3 } = elements;
   const color = (name) => styleColor({ name, theme });
   const accent = segment.color === void 0 ? void 0 : ACCENT_COLORS[segment.color];
@@ -24131,7 +25060,7 @@ var inlineNodes = (options) => {
         )
       ];
     case "kbd":
-      return (segment.keys ?? []).flatMap((name, index) => [
+      return (segment.keys ?? []).flatMap((...[name, index]) => [
         index === 0 ? void 0 : h(Text3, { key: `${key}-join-${index}`, dimColor: true }, "+"),
         h(Text3, { key: `${key}-key-${index}`, bold: true }, `[${name}]`)
       ]);
@@ -24143,8 +25072,15 @@ var inlineNodes = (options) => {
     }
   }
 };
-var textRuns = (options) => {
-  const { elements, segment, marks, parts, theme, width, base: base2 } = options;
+var textRuns = ({
+  elements,
+  segment,
+  marks,
+  parts,
+  theme,
+  width,
+  base: base2
+}) => {
   const { Text: Text3 } = elements;
   const markOf2 = (at) => marks.find((mark) => at >= mark.start && at < mark.end);
   const runs = [];
@@ -24160,7 +25096,7 @@ var textRuns = (options) => {
     }
   }
   return runs.map(
-    (run) => run.mark === void 0 ? h(Text3, { ...base2, ...styleProps(run.char, theme) }, run.text) : termNode({
+    (run) => run.mark === void 0 ? h(Text3, { ...base2, ...styleProps({ char: run.char, theme }) }, run.text) : termNode({
       elements,
       mark: run.mark,
       text: run.text,
@@ -24170,28 +25106,44 @@ var textRuns = (options) => {
     })
   );
 };
-var renderTermText = (options) => {
-  const { elements, line, marks, parts, theme, width, base: base2 = {} } = options;
+var renderTermText = ({
+  elements,
+  line,
+  marks,
+  parts,
+  theme,
+  width,
+  base: base2 = {}
+}) => {
   const segments = parts.inline ? splitInlineMarks(line) : [{ kind: "text", text: line, start: 0 }];
   const nodes = segments.flatMap(
     (segment) => segment.kind === "text" ? textRuns({ elements, segment, marks, parts, theme, width, base: base2 }) : inlineNodes({ elements, segment, theme })
   );
   return h(elements.Box, { flexDirection: "row", flexWrap: "wrap" }, ...nodes);
 };
-var renderFootnotes2 = (options) => options.marks.map(
+var renderFootnotes2 = ({
+  marks,
+  elements
+}) => marks.map(
   (mark) => h(
-    options.elements.Text,
+    elements.Text,
     { key: `footnote-${mark.footnote}`, dimColor: true },
     `[${mark.footnote}] ${mark.title}: ${mark.description}`
   )
 );
-async function termMarksOf($, options) {
+var termMarksOf = async ({
+  $,
+  options
+}) => {
   const { settings, text: text2 } = options;
   if (!settings.parts.terms || settings.glossary === void 0) {
     return [];
   }
   try {
-    const glossary = await loadGlossary($, { configPath: settings.glossary });
+    const glossary = await loadGlossary({
+      $,
+      options: { configPath: settings.glossary }
+    });
     return matchTerms({ glossary, text: text2 });
   } catch (error2) {
     if (!(error2 instanceof GlossaryError)) {
@@ -24200,8 +25152,12 @@ async function termMarksOf($, options) {
     $.ui.log(error2.message, { to: "debug" });
     return [];
   }
-}
-async function renderUserMessage($, e, next) {
+};
+var renderUserMessage = async ({
+  $,
+  e,
+  next
+}) => {
   let settings;
   try {
     settings = await readSettings($);
@@ -24216,7 +25172,7 @@ async function renderUserMessage($, e, next) {
     return next(e);
   }
   const text2 = e.props.text;
-  const marks = await termMarksOf($, { settings, text: text2 });
+  const marks = await termMarksOf({ $, options: { settings, text: text2 } });
   if (marks.length === 0) {
     return next(e);
   }
@@ -24225,7 +25181,7 @@ async function renderUserMessage($, e, next) {
   const theme = await $.settings.read({ key: "theme" });
   const width = e.viewport?.columns;
   const lines = text2.split("\n").map(
-    (line, index) => renderTermText({
+    (...[line, index]) => renderTermText({
       elements,
       line,
       marks: marks.filter((mark) => mark.line === index + 1),
@@ -24248,7 +25204,7 @@ async function renderUserMessage($, e, next) {
     ),
     ...settings.parts.footnote ? renderFootnotes2({ elements, marks }) : []
   );
-}
+};
 
 // src/mdmark-style/reply.tsx
 var TREE_LIMITS = { nodes: 2e4, depth: 32, chars: 1e5 };
@@ -24276,8 +25232,12 @@ var hashText = (text2) => {
   }
   return hash.toString(16);
 };
-var renderFold = (options) => {
-  const { key, title, body, context } = options;
+var renderFold = ({
+  key,
+  title,
+  body,
+  context
+}) => {
   const { Box, Button } = context.elements;
   const open = foldStates.get(key) ?? false;
   const toggle = () => {
@@ -24295,17 +25255,23 @@ var renderFold = (options) => {
     open ? body() : void 0
   );
 };
-var ruleLine = (widths, [left, middle, right]) => `${left}${widths.map((width) => "\u2500".repeat(width + 2)).join(middle)}${right}`;
-var rowLines = (options) => {
-  const { cells, widths, wrap } = options;
-  const wrapped = widths.map((width, index) => {
+var ruleLine = ({
+  widths,
+  corners: [left, middle, right]
+}) => `${left}${widths.map((width) => "\u2500".repeat(width + 2)).join(middle)}${right}`;
+var rowLines = ({
+  cells,
+  widths,
+  wrap
+}) => {
+  const wrapped = widths.map((...[width, index]) => {
     const text2 = cells[index] ?? "";
     return wrap ? wrapCell({ text: text2, width }) : [text2];
   });
   const height = Math.max(1, ...wrapped.map((lines) => lines.length));
   return Array.from(
     { length: height },
-    (_, row) => wrapped.map((lines, index) => {
+    (...[_, row]) => wrapped.map((...[lines, index]) => {
       const text2 = lines[row] ?? "";
       const pad = (widths[index] ?? 0) - displayWidth(text2);
       return `${text2}${" ".repeat(Math.max(0, pad))}`;
@@ -24313,22 +25279,34 @@ var rowLines = (options) => {
   );
 };
 var ROW_TOGGLE_TEXT = "[ \u25B8 ] ";
-var hasInline = (cell, context) => context.parts.inline && splitInlineMarks(cell).some((segment) => segment.kind !== "text");
-var cellText = (cell, context) => context.parts.inline ? inlinePlainText(splitInlineMarks(cell)) : cell;
-var renderTable = (block2, context) => {
+var hasInline = ({
+  cell,
+  context
+}) => context.parts.inline && splitInlineMarks(cell).some((segment) => segment.kind !== "text");
+var cellText = ({
+  cell,
+  context
+}) => context.parts.inline ? inlinePlainText(splitInlineMarks(cell)) : cell;
+var renderTable = ({
+  block: block2,
+  context
+}) => {
   const table2 = block2.table;
   const { Box, Text: Text3 } = context.elements;
   if (table2 === void 0) {
     return void 0;
   }
   const detailRows = new Set((table2.details ?? []).map((detail) => detail.row));
-  const shown = (row, rowIndex) => row.map((cell, index) => {
-    const text2 = cellText(cell, context);
+  const shown = ({
+    row,
+    rowIndex
+  }) => row.map((...[cell, index]) => {
+    const text2 = cellText({ cell, context });
     return index === 0 && rowIndex !== void 0 && detailRows.has(rowIndex) ? `${ROW_TOGGLE_TEXT}${text2}` : text2;
   });
   const cells = [
-    shown(table2.header, void 0),
-    ...table2.rows.map((row, index) => shown(row, index))
+    shown({ row: table2.header, rowIndex: void 0 }),
+    ...table2.rows.map((...[row, index]) => shown({ row, rowIndex: index }))
   ];
   const wrap = context.surface !== "desktop";
   const widths = fitColumns({
@@ -24337,25 +25315,30 @@ var renderTable = (block2, context) => {
     wrap
   });
   const border = styleColor({ name: "border", theme: context.theme });
-  const cellNodes = (options) => {
+  const cellNodes = ({
+    columns,
+    raw: rawOption,
+    toggle: toggleOption,
+    bold: bold2
+  }) => {
     let rich = false;
-    const nodes = options.columns.map((cell, index) => {
-      const raw = options.raw?.[index];
-      const toggle = index === 0 ? options.toggle : void 0;
+    const nodes = columns.map((...[cell, index]) => {
+      const raw = rawOption?.[index];
+      const toggle = index === 0 ? toggleOption : void 0;
       if (raw === void 0 && toggle !== void 0) {
         rich = true;
         const rest = cell.startsWith(ROW_TOGGLE_TEXT) ? cell.slice(ROW_TOGGLE_TEXT.length) : cell;
         return [
           toggle,
           h(Text3, null, " "),
-          h(Text3, options.bold ? { bold: true } : null, rest)
+          h(Text3, bold2 ? { bold: true } : null, rest)
         ];
       }
-      if (raw === void 0 || toggle === void 0 && !hasInline(raw, context)) {
-        return h(Text3, options.bold ? { bold: true } : null, cell);
+      if (raw === void 0 || toggle === void 0 && !hasInline({ cell: raw, context })) {
+        return h(Text3, bold2 ? { bold: true } : null, cell);
       }
       rich = true;
-      const drawn = `${toggle === void 0 ? "" : ROW_TOGGLE_TEXT}${cellText(raw, context)}`;
+      const drawn = `${toggle === void 0 ? "" : ROW_TOGGLE_TEXT}${cellText({ cell: raw, context })}`;
       const pad = " ".repeat(
         Math.max(0, (widths[index] ?? 0) - displayWidth(drawn))
       );
@@ -24368,14 +25351,18 @@ var renderTable = (block2, context) => {
           marks: [],
           parts: context.parts,
           theme: context.theme,
-          ...options.bold ? { base: { bold: true } } : {}
+          ...bold2 ? { base: { bold: true } } : {}
         }),
         h(Text3, null, pad)
       ];
     });
     return { nodes, rich };
   };
-  const lineNode = (key, columns, options) => {
+  const lineNode = ({
+    key,
+    columns,
+    options
+  }) => {
     const { nodes, rich } = cellNodes({
       raw: options.raw,
       columns,
@@ -24384,32 +25371,42 @@ var renderTable = (block2, context) => {
     });
     const children = [
       h(Text3, { color: border }, "\u2502 "),
-      ...nodes.flatMap((node, index) => [
+      ...nodes.flatMap((...[node, index]) => [
         node,
         h(Text3, { color: border }, index === nodes.length - 1 ? " \u2502" : " \u2502 ")
       ])
     ];
     return rich ? h(Box, { key, flexDirection: "row" }, ...children) : h(Text3, { key }, ...children);
   };
-  const rowNodes = (options) => {
-    const lines2 = rowLines({ cells: options.shownCells, widths, wrap });
+  const rowNodes = ({
+    shownCells,
+    key,
+    bold: bold2,
+    raw,
+    toggle
+  }) => {
+    const lines2 = rowLines({ cells: shownCells, widths, wrap });
     const single = lines2.length === 1;
     return lines2.map(
-      (columns, index) => lineNode(`${options.key}-${index}`, columns, {
-        bold: options.bold,
-        ...single ? { raw: options.raw } : {},
-        ...index === 0 && options.toggle !== void 0 ? { toggle: options.toggle } : {}
+      (...[columns, index]) => lineNode({
+        key: `${key}-${index}`,
+        columns,
+        options: {
+          bold: bold2,
+          ...single ? { raw } : {},
+          ...index === 0 && toggle !== void 0 ? { toggle } : {}
+        }
       })
     );
   };
   const bold = table2.kind === "data";
-  const bodyLines = table2.rows.flatMap((row, rowIndex) => {
+  const bodyLines = table2.rows.flatMap((...[row, rowIndex]) => {
     const detail = table2.details?.find((item) => item.row === rowIndex);
     if (detail === void 0) {
       return rowNodes({
         key: `row-${rowIndex}`,
         raw: row,
-        shownCells: shown(row, rowIndex),
+        shownCells: shown({ row, rowIndex }),
         bold: false
       });
     }
@@ -24426,7 +25423,7 @@ var renderTable = (block2, context) => {
       ...rowNodes({
         key: `row-${rowIndex}`,
         raw: row,
-        shownCells: shown(row, rowIndex),
+        shownCells: shown({ row, rowIndex }),
         bold: false,
         toggle
       }),
@@ -24435,22 +25432,30 @@ var renderTable = (block2, context) => {
   });
   const lines = [
     table2.figure === void 0 ? void 0 : h(Text3, { key: "figure", dimColor: true }, `\u8868 ${table2.figure}`),
-    h(Text3, { key: "top", color: border }, ruleLine(widths, ["\u250C", "\u252C", "\u2510"])),
+    h(
+      Text3,
+      { key: "top", color: border },
+      ruleLine({ widths, corners: ["\u250C", "\u252C", "\u2510"] })
+    ),
     ...rowNodes({
       key: "head",
       raw: table2.header,
-      shownCells: shown(table2.header, void 0),
+      shownCells: shown({ row: table2.header, rowIndex: void 0 }),
       bold
     }),
-    h(Text3, { key: "sep", color: border }, ruleLine(widths, ["\u251C", "\u253C", "\u2524"])),
+    h(
+      Text3,
+      { key: "sep", color: border },
+      ruleLine({ widths, corners: ["\u251C", "\u253C", "\u2524"] })
+    ),
     ...bodyLines,
     h(
       Text3,
       { key: "bottom", color: border },
-      ruleLine(widths, ["\u2514", "\u2534", "\u2518"])
+      ruleLine({ widths, corners: ["\u2514", "\u2534", "\u2518"] })
     )
   ];
-  const total = widths.reduce((sum, width) => sum + width, 0) + widths.length * 3 + 1;
+  const total = widths.reduce((...[sum, width]) => sum + width, 0) + widths.length * 3 + 1;
   const scroll = context.surface === "desktop" && context.columns !== void 0 && total > context.columns;
   return h(
     Box,
@@ -24462,7 +25467,10 @@ var renderTable = (block2, context) => {
     ...lines
   );
 };
-var renderCode = (block2, context) => {
+var renderCode = ({
+  block: block2,
+  context
+}) => {
   const code2 = block2.code;
   const { Box, Text: Text3, Button, Code } = context.elements;
   if (code2 === void 0) {
@@ -24492,7 +25500,7 @@ var renderCode = (block2, context) => {
         onPress: () => context.ui.copy({ text: source, surface: context.surface })
       })
     ),
-    ...code2.lines.map((line, index) => {
+    ...code2.lines.map((...[line, index]) => {
       const style = line.mark === void 0 ? void 0 : CODE_MARK_STYLES[line.mark];
       return h(
         Box,
@@ -24515,7 +25523,10 @@ var renderCode = (block2, context) => {
     })
   );
 };
-var markInLine = (mark, columns) => {
+var markInLine = ({
+  mark,
+  columns
+}) => {
   if (columns === void 0) {
     return mark;
   }
@@ -24523,23 +25534,30 @@ var markInLine = (mark, columns) => {
   const end = columns.filter((column) => column < mark.end).length;
   return start < 0 || end <= start ? void 0 : { ...mark, start, end };
 };
-var marksByLine = (block2, lines, marks) => lines.map(
-  (_line, index) => marks.filter((mark) => mark.line === block2.line + index).map((mark) => markInLine(mark, block2.columns?.[index])).filter((mark) => mark !== void 0)
+var marksByLine = ({
+  block: block2,
+  lines,
+  marks
+}) => lines.map(
+  (...[_line, index]) => marks.filter((mark) => mark.line === block2.line + index).map((mark) => markInLine({ mark, columns: block2.columns?.[index] })).filter((mark) => mark !== void 0)
 );
-var renderMarkdown = (block2, context) => {
+var renderMarkdown = ({
+  block: block2,
+  context
+}) => {
   const { Box, Markdown } = context.elements;
   const markdown = block2.markdown ?? "";
   const lines = markdown.split("\n");
-  const lineMarks = marksByLine(block2, lines, context.marks);
+  const lineMarks = marksByLine({ block: block2, lines, marks: context.marks });
   const marks = lineMarks.flat();
-  if (marks.length === 0 && !lines.some((line) => hasInline(line, context))) {
+  if (marks.length === 0 && !lines.some((line) => hasInline({ cell: line, context }))) {
     return h(Markdown, { key: `md-${block2.line}`, text: markdown });
   }
   return h(
     Box,
     { key: `md-${block2.line}`, flexDirection: "column" },
     ...lines.map(
-      (line, index) => renderTermText({
+      (...[line, index]) => renderTermText({
         elements: context.elements,
         line,
         marks: lineMarks[index] ?? [],
@@ -24550,7 +25568,10 @@ var renderMarkdown = (block2, context) => {
     )
   );
 };
-var renderCallout = (block2, context) => {
+var renderCallout = ({
+  block: block2,
+  context
+}) => {
   const callout = block2.callout;
   const { Box, Text: Text3 } = context.elements;
   if (callout === void 0) {
@@ -24587,19 +25608,21 @@ var renderBlocks = (context) => (blocks) => h(
   { flexDirection: "column" },
   ...blocks.map((inner) => renderBlock({ block: inner, context }))
 );
-var renderBlock = (options) => {
-  const { block: block2, context } = options;
+var renderBlock = ({
+  block: block2,
+  context
+}) => {
   const { Box, Text: Text3 } = context.elements;
   switch (block2.kind) {
     case "table":
-      return renderTable(block2, context);
+      return renderTable({ block: block2, context });
     case "heading": {
       const text2 = block2.heading?.text ?? "";
       const props = {
         bold: true,
         color: styleColor({ name: "heading", theme: context.theme })
       };
-      if (hasInline(text2, context)) {
+      if (hasInline({ cell: text2, context })) {
         return h(
           Box,
           { key: `heading-${block2.line}` },
@@ -24616,9 +25639,9 @@ var renderBlock = (options) => {
       return h(Text3, { key: `heading-${block2.line}`, ...props }, text2);
     }
     case "callout":
-      return renderCallout(block2, context);
+      return renderCallout({ block: block2, context });
     case "code":
-      return renderCode(block2, context);
+      return renderCode({ block: block2, context });
     case "fold": {
       const fold = block2.fold;
       if (fold === void 0) {
@@ -24642,7 +25665,7 @@ var renderBlock = (options) => {
     case "stack":
       return renderStack({ block: block2, context, renderBody: renderBlocks(context) });
     case "markdown":
-      return renderMarkdown(block2, context);
+      return renderMarkdown({ block: block2, context });
     default: {
       const unreachable = block2.kind;
       return unreachable;
@@ -24662,7 +25685,10 @@ var childrenOf = (node) => {
 };
 var countTree = (node) => {
   const count = { nodes: 0, depth: 0, chars: 0, over: false };
-  const visit3 = (current, depth) => {
+  const visit3 = ({
+    current,
+    depth
+  }) => {
     if (count.over || current === void 0 || current === null || current === false) {
       return;
     }
@@ -24672,15 +25698,19 @@ var countTree = (node) => {
       count.nodes += 1;
       count.depth = Math.max(count.depth, depth);
       for (const child of childrenOf(current)) {
-        visit3(child, depth + 1);
+        visit3({ current: child, depth: depth + 1 });
       }
     }
     count.over = count.nodes > TREE_LIMITS.nodes || count.depth > TREE_LIMITS.depth || count.chars > TREE_LIMITS.chars;
   };
-  visit3(node, 1);
+  visit3({ current: node, depth: 1 });
   return count;
 };
-async function renderReply($, e, next) {
+var renderReply = async ({
+  $,
+  e,
+  next
+}) => {
   let settings;
   try {
     settings = await readSettings($);
@@ -24696,7 +25726,7 @@ async function renderReply($, e, next) {
   }
   const text2 = e.props.text;
   const blocks = splitBlocks({ text: text2, parts: settings.parts });
-  const marks = await termMarksOf($, { settings, text: text2 });
+  const marks = await termMarksOf({ $, options: { settings, text: text2 } });
   const elements = $.ui.resolve(e);
   const theme = await $.settings.read({ key: "theme" });
   const columns = e.viewport?.columns;
@@ -24720,14 +25750,14 @@ async function renderReply($, e, next) {
     ...settings.parts.footnote ? renderFootnotes2({ elements, marks }) : []
   );
   return countTree(tree).over ? next(e) : tree;
-}
+};
 
 // src/mdmark-style/mod.tsx
-function register(on) {
+var register = (on) => {
   on("ui.render", { component: "AssistantMessage" }, renderReply);
   on("ui.render", { component: "UserMessage" }, renderUserMessage);
   on("classic.SessionStart", injectMarkerGuide);
-}
+};
 export {
   register
 };

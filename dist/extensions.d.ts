@@ -9,7 +9,10 @@ export type MdmarkMarkArgs = {
 /** `load` が返却するモジュールの構造 */
 export type MdmarkExtensionModule = {
     /** マーカーの場所の要素に描く */
-    draw: (slot: HTMLElement, value: MdmarkMarkArgs) => void | Promise<void>;
+    draw: (args: {
+        slot: HTMLElement;
+        value: MdmarkMarkArgs;
+    }) => void | Promise<void>;
 };
 /** `registerExtension` に指定する拡張 */
 export type MdmarkExtension = {
@@ -33,13 +36,21 @@ export type WarningItem = {
 };
 /** 拡張に使用できないマーカーの名前: 図の部品を除く記法・機能・ページのマーカー */
 export declare const RESERVED_DIRECTIVES: ReadonlySet<string>;
+/** 読み込んだ値が `registerExtension` に渡せる拡張の形か（名前・マーカーの名前・`load` を持つか） */
+export declare const isMdmarkExtension: (value: unknown) => value is MdmarkExtension;
 /** 拡張の構造を確認して登録表に追加する。合わない項目があれば `TypeError`、名前が重なれば `Error` を投げて登録しない */
-export declare function registerExtension(extension: MdmarkExtension): void;
+export declare const registerExtension: (extension: MdmarkExtension) => void;
 /** `directive` の拡張を返却する。無ければ `undefined` */
-export declare function extensionFor(directive: string): MdmarkExtension | undefined;
+export declare const extensionFor: (directive: string) => MdmarkExtension | undefined;
 /** 単体テストの前に登録表を空にする。公開の入口からは export しない */
-export declare function resetExtensions(): void;
+export declare const resetExtensions: () => void;
 /** issue の `path` が `options` の中のキーに届けば `options` の後ろのキーのパス、`definition` の中に届けば `definition.{パス}` をラベルにし、`message` を本文にする */
-export declare function formatIssue(issue: StandardSchemaV1.Issue, _value: MdmarkMarkArgs): WarningItem;
+export declare const formatIssue: ({ issue, }: {
+    issue: StandardSchemaV1.Issue;
+    value: MdmarkMarkArgs;
+}) => WarningItem;
 /** `schema` で引数を検査し、合えば空、合わなければ issue ごとの項目を返却する。`validate` の例外・拒否はそのまま投げる */
-export declare function validateMarkArgs(schema: StandardSchemaV1<MdmarkMarkArgs>, value: MdmarkMarkArgs): Promise<WarningItem[]>;
+export declare const validateMarkArgs: ({ schema, value, }: {
+    schema: StandardSchemaV1<MdmarkMarkArgs>;
+    value: MdmarkMarkArgs;
+}) => Promise<WarningItem[]>;

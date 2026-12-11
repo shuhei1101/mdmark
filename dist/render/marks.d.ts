@@ -31,10 +31,10 @@ export type Mark = {
     rest?: string;
 };
 /** マーカーを取得し、`features` は設定を環境へ追加し、`page` は文書の先頭なら環境へ追加し、対応表と拡張の名前はマーカーの場所の要素にし、記法のマーカーはマーカーのトークンにし、それ以外は取り除く。引数の誤りは記載の警告にしてマーカーの前に差し込み、注記を記録する */
-export declare function takeMarks(state: StateCore): void;
+export declare const takeMarks: (state: StateCore) => void;
 /** `takeMarks` の後に、設定の `features` に文書の `features` のマーカーを重ねて `env.features` に入れる */
-export declare function resolveDocumentFeatures(state: StateCore): void;
+export declare const resolveDocumentFeatures: (state: StateCore) => void;
 /** `takeMarks` が取得した先頭の page のマーカーの設定を記載した順に重ねて `env.page` に入れる */
-export declare function resolvePageSettings(state: StateCore): void;
+export declare const resolvePageSettings: (state: StateCore) => void;
 /** 最後に、記法が使用しなかったマーカーのトークン（オフの記法のマーカーを含む）を取り除く */
-export declare function dropMarks(state: StateCore): void;
+export declare const dropMarks: (state: StateCore) => void;

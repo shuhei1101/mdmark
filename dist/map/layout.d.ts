@@ -1,5 +1,6 @@
+import type { MdmarkMermaidShape } from "../diagram/definition.ts";
 import type { MapSide } from "./data.ts";
-import type { FlowArrow, Flowchart, FlowEnd, FlowShape } from "./flowchart.ts";
+import type { FlowArrow, Flowchart, FlowEnd } from "./flowchart.ts";
 /** 描いた文書の CSS の `.mdmark-diagram-node` と同じ文字の大きさ（px）・行の高さの倍率・余白（px）。`padRight` は map のノードが右上の i と開閉の山形の分だけ右に空ける幅、`padPill` は種類の形状が `pill` のノードの左の余白、`border` はノードの枠線の幅。CSS を修正したときは合わせて修正する */
 export declare const LABEL_METRICS: {
     kindSize: number;
@@ -116,7 +117,7 @@ export type PlacedNode = Rect & {
     /** Mermaid のクラス（設定の map.kinds を引く） */
     classes?: string[];
     /** Mermaid の記法で指定した、map の種類の形状に無い形状（`[/ /]`・`(((`　`)))`・`@{ shape: doc }` など） */
-    shape?: FlowShape;
+    shape?: MdmarkMermaidShape;
     /** `@{ icon: … }` に記載したアイコンの名前 */
     icon?: string;
     /** `@{ img: … }` に記載した画像の URL */
@@ -125,7 +126,7 @@ export type PlacedNode = Rect & {
     decision?: boolean;
 };
 /** map の種類の形状に無く、ノードの形状として描く Mermaid の形状 */
-export declare const MERMAID_ONLY_SHAPES: readonly FlowShape[];
+export declare const MERMAID_ONLY_SHAPES: readonly MdmarkMermaidShape[];
 /** 配置したグループ。閉じたグループは collapsed が true の 1 つのノードの大きさ */
 export type PlacedGroup = Rect & {
     id: string;
@@ -167,19 +168,30 @@ export type MeasureText = (text: string) => number;
 /** 全角を名前の文字の大きさ、半角を 0.6 倍の幅とみなした 1 行の幅（描くフォントを測れない呼び出しが使用する） */
 export declare const estimateTextWidth: MeasureText;
 /** 段落ごとに先頭から文字を足した行の幅を測り、幅を超える文字の手前で行に分ける（行の先頭の 1 文字は幅を超えても入れる） */
-export declare const splitLines: (text: string, width: number, measure: MeasureText) => string[];
+export declare const splitLines: ({ text, width, measure, }: {
+    text: string;
+    width: number;
+    measure: MeasureText;
+}) => string[];
 /** 改行で分けた行のうち最も広い行の幅 */
-export declare const textWidth: (text: string, measure: MeasureText) => number;
+export declare const textWidth: ({ text, measure, }: {
+    text: string;
+    measure: MeasureText;
+}) => number;
 /** 種類の行と名前の行の数から見積もるノードの高さ */
 export declare const leafHeight: (lines: number) => number;
 /** 構成図と見せ方と上書きから、ノード・グループ・線の配置を返す */
-export declare const layoutMap: (chart: Flowchart, view: MapView, options: {
-    overrides: Record<string, MapOverride>;
-    nodeFit: "height" | "width";
-    /** 段の中の間と段の間に足す幅（separateWires の crowded） */
-    spread?: number | undefined;
-    /** 名前の 1 行の幅を測る関数（ブラウザは描くフォントで測り、DOM を持たない呼び出しは estimateTextWidth） */
-    measureText: MeasureText;
+export declare const layoutMap: ({ chart, view, options, }: {
+    chart: Flowchart;
+    view: MapView;
+    options: {
+        overrides: Record<string, MapOverride>;
+        nodeFit: "height" | "width";
+        /** 段の中の間と段の間に足す幅（separateWires の crowded） */
+        spread?: number | undefined;
+        /** 名前の 1 行の幅を測る関数（ブラウザは描くフォントで測り、DOM を持たない呼び出しは estimateTextWidth） */
+        measureText: MeasureText;
+    };
 }) => MapLayout;
 /** 同じ向きで同じ直線の上に重なる区間を持つ線を、区間と直角の向きに wireGap ずつずらして並べ、両側の矩形の間に収まらないときに広げる幅を返す */
 export declare const separateWires: (layout: MapLayout) => {

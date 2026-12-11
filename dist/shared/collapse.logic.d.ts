@@ -9,4 +9,4 @@ export type CollapseSpec = {
     title?: string | undefined;
 };
 /** 表・タブ・ステップのマーカーの設定の `collapse`（共通のオブジェクトの折り畳み）を読み込む */
-export declare function readCollapse(options: MarkOptions): CollapseSpec;
+export declare const readCollapse: (options: MarkOptions) => CollapseSpec;

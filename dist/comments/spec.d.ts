@@ -52,17 +52,21 @@ export type MdmarkSelectionAction = {
     icon: string;
 };
 /** `load`・`save` が返却した値が `MdmarkComment` の構造かを返却する */
-export declare function isComment(value: unknown): value is MdmarkComment;
+export declare const isComment: (value: unknown) => value is MdmarkComment;
 /** 読み込みと保存の関数が `load`・`save` の関数を持ち、`update`・`remove` を持つなら関数かを確認し、合わなければ `name` を含む `TypeError` を投げる */
-export declare function checkCommentStore(store: unknown, name: string): asserts store is MdmarkCommentStore;
+export declare const checkCommentStore: ({ store, name, }: {
+    store: unknown;
+    name: string;
+}) => void;
 /** `mountComments` の引数を確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
-export declare function checkCommentOptions(el: unknown, opts: unknown): asserts opts is {
+export declare const checkCommentOptions: (options: unknown) => asserts options is {
+    el: HTMLElement;
     store: MdmarkCommentStore;
     docId: string;
     matchIgnore?: string;
 };
 /** `selectionActions` に代入した値から正しい指定の要素を指定の順に取り出し、最初の誤りの指定の名前を返却する */
-export declare function checkSelectionActions(value: unknown): {
+export declare const checkSelectionActions: (value: unknown) => {
     actions: Array<MdmarkSelectionAction & {
         index: number;
     }>;

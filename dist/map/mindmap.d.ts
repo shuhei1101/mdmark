@@ -31,7 +31,7 @@ export type Mindmap = {
 /** `mindmap` の Mermaid を、字下げで親子を決めた項目の木と、読めない行の項目に読む */
 export declare const parseMindmap: (source: string) => Mindmap;
 /** 補足とマーカーの引数の `focus` のキーが指す項目 */
-export declare const mindmapItemOf: (options: {
+export declare const mindmapItemOf: ({ mindmap, key, }: {
     mindmap: Mindmap;
     key: string;
 }) => {

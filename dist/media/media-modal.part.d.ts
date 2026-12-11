@@ -1,5 +1,5 @@
 /** 動画と音声の再生のダイアログの `dialog` の HTML を返却する */
-export declare const renderMediaModal: (options: {
+export declare const renderMediaModal: ({ id, kind, src, label, caption, poster, autoplay, muted, loop, }: {
     /** タイトルの `id` の頭 */
     id: string;
     /** 動画か音声か */

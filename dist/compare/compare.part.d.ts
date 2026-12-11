@@ -4,7 +4,7 @@ export type CompareMode = "tabs" | "side-by-side" | "inline";
 /** 見せ方の値の並び（ボタンの並びの順） */
 export declare const COMPARE_MODES: readonly ["tabs", "side-by-side", "inline"];
 /** 部品設計『2つの文を比べる』の HTML を返却する。`shown` が無ければ 2 つの文を名前つきで順に出し、`shown` があれば見せ方のバーとその見せ方の中身を出す。`narrow` なら `data-narrow` を付ける。`collapse` が `closed`・`open` なら折り畳みに入れる */
-export declare const renderCompare: (options: {
+export declare const renderCompare: ({ names, texts, sources, mode, shown, selected, rows, idPrefix, collapse, title, narrow, }: {
     /** 文ごとの名前の行内の HTML（エスケープ済み） */
     names: string[];
     /** 文ごとの中身の HTML */

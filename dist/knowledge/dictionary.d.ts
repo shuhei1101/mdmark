@@ -3,7 +3,7 @@ import { type MdmarkAlias } from "./aliases.ts";
 import type { MdmarkIndex, MdmarkIndexDoc } from "./index-shape.ts";
 import type { MdmarkGlossaryEntry, MdmarkReferences } from "./references.ts";
 /** 照合・点検・検索の前に、単語に NFKC・英字の小文字化・前後の空白の除去をかける */
-export declare function normalizeWord(word: string): string;
+export declare const normalizeWord: (word: string) => string;
 /** 照合の辞書: 索引の用語・用語集の表の用語・文書の別名を、照合する単語から参照できる構造にまとめたもの */
 export type Dictionary = {
     /** 照合する単語。`normalizeWord` で正規化した単語を、長い単語から並べる */
@@ -32,7 +32,7 @@ export type Dictionary = {
     } | undefined;
 };
 /** 索引の用語・描く文書の表の用語・参照の表の用語・文書の別名から辞書を作る */
-export declare function buildDictionary(options: {
+export declare const buildDictionary: ({ index, docId, ownGlossary, references, features, aliases, }: {
     /** 索引 */
     index?: MdmarkIndex | undefined;
     /** 描く文書の索引の `id` */
@@ -45,16 +45,25 @@ export declare function buildDictionary(options: {
     aliases?: readonly unknown[] | undefined;
     /** 文書で決まった機能のオン・オフ */
     features: Record<string, boolean>;
-}): Dictionary;
+}) => Dictionary;
 /** 文字列を単語に区切り、各語の始まりの位置（UTF-16 の位置）を頭から順に返却する。区切り方は実行環境の辞書に依る */
-export declare function wordStarts(text: string): number[];
+export declare const wordStarts: (text: string) => number[];
 /** 文字列の中で、元の文字列を単語の区切りごとに NFKC と英字の小文字化をかけてつなぎ、始まりと終わりが区切りに一致する辞書の単語（`normalizeWord` で正規化した単語）の位置を、元の文字列の位置で、重ならないよう長い単語を先に、頭から順に返却する。`word` は `words` に指定したままの単語で、正規化した後に同じになる単語は `words` で先の単語 */
-export declare function findWords(text: string, words: string[]): Array<{
+export declare const findWords: ({ text, words, }: {
+    text: string;
+    words: string[];
+}) => Array<{
     start: number;
     end: number;
     word: string;
 }>;
 /** 見出しを除く行内のトークンを、文書の頭から順に指定する。`section` は見出し（h2〜h4）ごとに進むセクションの番号 */
-export declare function forEachInline(tokens: Token[], callback: (inline: Token, section: number) => void): void;
+export declare const forEachInline: ({ tokens, callback, }: {
+    tokens: Token[];
+    callback: (args: {
+        inline: Token;
+        section: number;
+    }) => void;
+}) => void;
 /** 行内のトークンの子のうち、照合してよい文字の位置を返却する（リンクの中・コード・用語集の表の中は除く） */
-export declare function matchableChildren(inline: Token): number[];
+export declare const matchableChildren: (inline: Token) => number[];

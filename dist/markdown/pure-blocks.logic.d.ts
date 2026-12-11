@@ -23,12 +23,12 @@ export type PureBlock = {
     off: boolean;
 };
 /** 文書を、マーカー・コードブロック・生の HTML・普通の行のブロックに分ける */
-export declare function splitPureBlocks(options: {
+export declare const splitPureBlocks: ({ markdown, features, }: {
     /** 文書 */
     markdown: string;
     /** 機能のオン・オフ（無い機能はオン） */
     features: Record<string, boolean>;
-}): PureBlock[];
+}) => PureBlock[];
 /** 目次に使用する文書の見出し（`text` は `{#名前}` を除いた文字、`name` は見出しの名前） */
 export type PureHeading = {
     level: number;
@@ -36,11 +36,11 @@ export type PureHeading = {
     name?: string;
 };
 /** `text`・`fence`・`html`・`mark` のブロックを、純粋な Markdown の行にする（行内は呼ぶ側が変換する） */
-export declare function convertPureBlock(options: {
+export declare const convertPureBlock: ({ block, headings, }: {
     /** ブロック */
     block: PureBlock;
     /** 目次に使用する文書の見出し */
     headings: PureHeading[];
-}): string[];
+}) => string[];
 /** h2〜h3 の見出しを、見出しの名前（無ければ見出しのアンカー）へのリンクの入れ子の箇条書きにする */
-export declare function tocList(headings: PureHeading[]): string[];
+export declare const tocList: (headings: PureHeading[]) => string[];

@@ -7,7 +7,7 @@ export type MapExportImage = {
     height: number;
 };
 /** 図の枠のタイトル（無ければ `図 {番号}`）に拡張子を付け、使用できない文字を `_` にしたファイル名を返却する */
-export declare const mapExportFileName: (options: {
+export declare const mapExportFileName: ({ title, index, format, }: {
     title: string | undefined;
     index: number;
     format: MapExportFormat;
@@ -17,7 +17,10 @@ export declare const exportMapSvg: (stage: HTMLElement) => MapExportImage;
 /** SVG を幅・高さが 2 倍の PNG の Blob にする（作れなければ null） */
 export declare const exportMapPng: (image: MapExportImage) => Promise<Blob | null>;
 /** 範囲の図の枠の書き出すボタンに、「SVG」「PNG」の要素の開閉と保存を付け、片付ける関数を返却する */
-export declare const attachMapExport: (range: HTMLElement, options: {
-    index: number;
-    title: () => string | undefined;
+export declare const attachMapExport: ({ range, options, }: {
+    range: HTMLElement;
+    options: {
+        index: number;
+        title: () => string | undefined;
+    };
 }) => (() => void);

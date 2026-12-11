@@ -5,17 +5,17 @@ export declare const MEDIA_RESIZE: {
     dragThreshold: number;
 };
 /** 幅を下限以上、本文の幅以下の整数にする（本文の幅が下限より狭いときは本文の幅） */
-export declare const clampMediaWidth: (options: {
+export declare const clampMediaWidth: ({ maxWidth, width, }: {
     width: number;
     maxWidth: number;
 }) => number;
 /** 文書の中の同じ順の同じ動画だけが同じ幅を読み込む、文書の状態の記録の鍵 */
-export declare const mediaWidthKey: (options: {
+export declare const mediaWidthKey: ({ index, src, }: {
     index: number;
     src: string;
 }) => string;
 /** リサイズハンドルで、縦横の比を保って動画の幅を変える操作を付ける。付けたときに保った幅を当て、その幅と操作を削除する関数を返却する */
-export declare const attachMediaResize: (options: {
+export declare const attachMediaResize: ({ figure, video, handle, key, widths, maxWidth, }: {
     /** 動画の図 */
     figure: HTMLElement;
     /** 動画 */
@@ -33,7 +33,7 @@ export declare const attachMediaResize: (options: {
     detach: () => void;
 };
 /** `root` の中の再生バーを持つ動画ごとに、入れ物とリサイズハンドルを配置して操作を付け、配置した要素と操作を削除する関数を返却する */
-export declare const attachMediaResizes: (options: {
+export declare const attachMediaResizes: ({ root, widths, }: {
     /** 描いた文書の根 */
     root: HTMLElement;
     /** 文書の動画の幅の記録 */

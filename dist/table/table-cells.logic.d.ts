@@ -24,14 +24,14 @@ export type CellMergePlan = {
     warnings: WarningItem[];
 };
 /** 表のセルの文字の格子から、`^^`・`<<` の結合を決める */
-export declare function planCellMerges(options: {
+export declare const planCellMerges: ({ cells: texts, headRows, }: {
     cells: string[][];
     headRows: number;
-}): CellMergePlan;
+}) => CellMergePlan;
 /** 見出しの結合の計画から、最下段の列ごとに、その列を覆う上の行の `colspan` を持つ見出しの `{行}:{位置}` を返却する（無ければ `undefined`） */
-export declare function headerGroupsOf(options: {
+export declare const headerGroupsOf: ({ head, plan, }: {
     /** 見出しの行のセルの文字 */
     head: string[][];
     /** `planCellMerges` の結果 */
     plan: CellMergePlan;
-}): Array<string | undefined>;
+}) => Array<string | undefined>;

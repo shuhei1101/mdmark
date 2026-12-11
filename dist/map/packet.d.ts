@@ -41,7 +41,7 @@ export type PacketMark = {
     offset: number;
 };
 /** 線の番号・線の ID・設定・補足の packet・色を指定したノードの有無から、印の見た目を決める */
-export declare const resolvePacketMark: (options: {
+export declare const resolvePacketMark: ({ index, wire, style, override, sourceColor, colored, }: {
     index: number;
     wire: string;
     style: PacketStyle;

@@ -73,7 +73,7 @@ export type MdmarkAliasProblem = {
 /** `readAliasRecord` が返却する、キーごとの値 */
 type AliasValues = Partial<Record<(typeof ALIAS_KEYS)[number], string | string[]>>;
 /** 1 つのレコードに行の `metadata` を適用して、エイリアスのキーごとの値と、`metadata` に記載した列が無いキーを返却する */
-export declare function readAliasRecord(options: {
+export declare const readAliasRecord: ({ record, metadata, bodyFile, fallbackName, }: {
     /** レコード */
     record: Record<string, unknown>;
     /** 行の `metadata`（無い行は空のオブジェクト） */
@@ -82,7 +82,7 @@ export declare function readAliasRecord(options: {
     bodyFile?: string;
     /** `name` が無いときの名前 */
     fallbackName: string;
-}): {
+}) => {
     values: AliasValues;
     missing: Array<{
         key: string;
@@ -90,33 +90,33 @@ export declare function readAliasRecord(options: {
     }>;
 };
 /** 行の種類の必須のキーが空でないかを確認し、ずれを返却する。無ければ `undefined` */
-export declare function checkAliasFields(options: {
+export declare const checkAliasFields: ({ aliasType, values, }: {
     /** 行の `alias_type` */
     aliasType: (typeof ALIAS_TYPES)[number];
     /** `readAliasRecord` の `values` */
     values: AliasValues;
-}): {
+}) => {
     kind: "alias_required_empty";
     keys: string[];
 } | undefined;
 /** レコードの `details` の列の値から、空でない `title` と `href` を持つ要素だけを残し、`href` を設定ファイルのフォルダからの相対パスに書き換える。並びでない値と、残った要素が無いときは `undefined` */
-export declare function readAliasDetails(options: {
+export declare const readAliasDetails: ({ value, sourcePath, }: {
     /** レコードの `details` の列の値 */
     value: unknown;
     /** レコードのファイルの `path`（設定ファイルのフォルダからの相対パス） */
     sourcePath: string;
-}): MdmarkAliasDetail[] | undefined;
+}) => MdmarkAliasDetail[] | undefined;
 /** 照合に使用できるエイリアスだけを並びの順に返却する（`env`・知らない種類・必須のキーが空・前と同じ `id` を除く） */
-export declare function usableAliases(aliases: readonly unknown[]): MdmarkAlias[];
+export declare const usableAliases: (aliases: readonly unknown[]) => MdmarkAlias[];
 /** 設定の `aliases` の行と、行の `paths` に該当した YAML を読み込んだ中身から、`metadata` を適用したエイリアスの並びと、使用できない行・レコードのずれの一覧を返却する */
-export declare function buildAliases(input: {
+export declare const buildAliases: ({ rows, sources, configFile, }: {
     /** 設定の `aliases` の行 */
     rows: unknown[];
     /** 行の `paths` に該当したファイルの中身 */
     sources: MdmarkAliasSource[];
     /** 行のずれの `file` に出す設定ファイルの名前 */
     configFile?: string;
-}): {
+}) => {
     aliases: MdmarkAlias[];
     problems: MdmarkAliasProblem[];
 };

@@ -8,7 +8,7 @@ export type TocHeading = {
     text: string;
 };
 /** 目次の HTML を返却する。h3 は直前の h2 の入れ子にする */
-export declare function renderToc(options: {
+export declare const renderToc: ({ headings, }: {
     /** 文書の h2・h3 */
     headings: TocHeading[];
-}): string;
+}) => string;

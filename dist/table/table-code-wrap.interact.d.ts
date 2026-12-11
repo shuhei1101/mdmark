@@ -4,4 +4,4 @@ export declare const CODE_WRAP_DEFAULTS: {
     readonly start: 16;
 };
 /** 描いた表のセルの中の、最大の文字数より長い行内のコードを、区切った部分の `span` と `wbr` に差し替える */
-export declare function wrapTableCodes(root: HTMLElement): void;
+export declare const wrapTableCodes: (root: HTMLElement) => void;

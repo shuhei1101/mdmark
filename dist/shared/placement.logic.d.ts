@@ -1,6 +1,6 @@
 import type { TooltipPlacement } from "../config.ts";
 /** 持ち主の上端・下端とツールチップの高さから、ツールチップを上と下のどちらに配置するかを返却する。先に出す側に収まればそちら、収まらず反対側に収まればそちら、どちらにも収まらなければ下 */
-export declare function chooseTipSide(options: {
+export declare const chooseTipSide: ({ anchorTop, anchorBottom, height, gap, viewportHeight, placement, }: {
     /** 持ち主の画面に対する上端（px） */
     anchorTop: number;
     /** 持ち主の画面に対する下端（px） */
@@ -13,4 +13,4 @@ export declare function chooseTipSide(options: {
     viewportHeight: number;
     /** 先に出す側 */
     placement: TooltipPlacement;
-}): TooltipPlacement;
+}) => TooltipPlacement;

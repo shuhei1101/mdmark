@@ -116,15 +116,18 @@ export type DiagramAnnotations = {
     ownerPrefix: string;
 };
 /** 説明と注記の有無から、マーカーのボタンのスクリーンリーダー向けの名前を返却する */
-export declare function infoLabel(options: {
+export declare const infoLabel: ({ name, described, annotated, }: {
     name: string;
     described: boolean;
     annotated: boolean;
-}): string;
+}) => string;
 /** 注記を持つ要素の持ち主の `id` 属性（注記を持たなければ空） */
-export declare function ownerIdAttribute(annotations: DiagramAnnotations | undefined, elementId: string): string;
+export declare const ownerIdAttribute: ({ annotations, elementId, }: {
+    annotations: DiagramAnnotations | undefined;
+    elementId: string;
+}) => string;
 /** 図のツールチップを描く。文だけの `hint` は、行内の要素の後ろにも配置できるよう `span` で出す */
-export declare function renderDiagramTip(tip: DiagramTip): string;
+export declare const renderDiagramTip: (tip: DiagramTip) => string;
 /** 図の中のツールチップを集める入れ物 */
 export type TipList = {
     /** ツールチップを追加して `id` を返却する */
@@ -133,19 +136,22 @@ export type TipList = {
     html: () => string;
 };
 /** `id` の頭から通し番号の `id` を振るツールチップの入れ物を作る */
-export declare function createTips(prefix: string): TipList;
+export declare const createTips: (prefix: string) => TipList;
 /** 定義の文字の `{{単語}}` を、意味のある用語なら下線とツールチップの持ち主にし、それ以外は単語だけにして、文字を逃がして返却する */
-export declare function renderText(text: string, context: {
-    tips: TipList;
-    lookup: TermLookup | undefined;
-    found: {
-        terms: boolean;
+export declare const renderText: ({ text, context, }: {
+    text: string;
+    context: {
+        tips: TipList;
+        lookup: TermLookup | undefined;
+        found: {
+            terms: boolean;
+        };
     };
-}): string;
+}) => string;
 /** Mermaid で指定した CSS の色のうち、属性と CSS 変数に入れてよい文字（色の名前・`#`・`rgb()` など）だけを返却する */
 export declare const safeCssColor: (value: string | undefined) => string | undefined;
 /** 説明を持つグループのタイトルの右のマーカー（説明が無ければ空） */
-export declare function groupInfo(options: {
+export declare const groupInfo: ({ hint, label, owner, tips, annotations, ownerId, }: {
     hint: string | undefined;
     label: string;
     owner: string;
@@ -154,27 +160,37 @@ export declare function groupInfo(options: {
     annotations?: DiagramAnnotation[] | undefined;
     /** 注記を持つときの持ち主の `id` */
     ownerId?: string | undefined;
-}): string;
+}) => string;
 /** map の構成図のノードと線を描く */
-export declare function renderFlow(definition: MdmarkFlowDefinition, id: string, options: {
-    hints: boolean;
-    lookup?: TermLookup;
-    annotations?: DiagramAnnotations;
-    /** 線の SVG の後、ノードの前に置く HTML（データの印の層） */
-    underNodes?: string;
-}): DiagramPart;
+export declare const renderFlow: ({ definition, id, options, }: {
+    definition: MdmarkFlowDefinition;
+    id: string;
+    options: {
+        hints: boolean;
+        lookup?: TermLookup;
+        annotations?: DiagramAnnotations;
+        /** 線の SVG の後、ノードの前に置く HTML（データの印の層） */
+        underNodes?: string;
+    };
+}) => DiagramPart;
 /** 図の定義 */
 type LegendDefinition = MdmarkChartDefinition;
 /** 凡例の項目: グラフは系列（円とドーナツは項目）を並べる */
-export declare function legendFor(definition: LegendDefinition): DiagramLegendItem[];
+export declare const legendFor: (definition: LegendDefinition) => DiagramLegendItem[];
 /** 凡例の項目の並び（`ul` の中身）。`id` はグラフの塗りの模様の見本が指す `id` の頭 */
-export declare function renderLegendItems(id: string, items: DiagramLegendItem[]): string;
+export declare const renderLegendItems: ({ id, items, }: {
+    id: string;
+    items: DiagramLegendItem[];
+}) => string;
 /** 図の枠を描く: タイトル・表示するノード（パネルと表示する枠）・ツールチップの中身・凡例を並べる */
-export declare function renderDiagramFrame(frame: DiagramFrame, body: DiagramBody): string;
+export declare const renderDiagramFrame: ({ frame, body, }: {
+    frame: DiagramFrame;
+    body: DiagramBody;
+}) => string;
 /** 図の種類 */
 export type DiagramKind = Exclude<DiagramFrame["kind"], "mermaid" | "map">;
 /** 図を描く: グラフの中身を描き、凡例を決めて枠に差す */
-export declare function renderDiagram(options: {
+export declare const renderDiagram: ({ kind, definition, id, zoom, fit, modal, panelOpen, resizable, }: {
     kind: DiagramKind;
     definition: LegendDefinition;
     /** ツールチップと矢じりの `id` の頭 */
@@ -186,5 +202,5 @@ export declare function renderDiagram(options: {
     modal?: boolean;
     /** 右上のパネルを開いた状態で描くか（ストーリーの状態だけが指定する） */
     panelOpen?: boolean;
-}): string;
+}) => string;
 export {};

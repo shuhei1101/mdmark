@@ -3,14 +3,14 @@ import { type TableFilter } from "../table/table.part.ts";
 /** 使用できるアイコンと切り替えの `board`・`table` の、24 の格子の lucide の svg の中身 */
 export declare const VIEW_ICON_PATHS: Readonly<Record<string, string>>;
 /** 「ボード」「表」の切り替えの HTML を返却する */
-export declare function renderViewSwitch(props: {
+export declare const renderViewSwitch: ({ mode, boardDisabled, }: {
     /** 出すビュー */
     mode: "board" | "table";
     /** ボードにできない理由の記載の警告の `id` */
     boardDisabled?: string | undefined;
-}): string;
+}) => string;
 /** 値ごとの列に項目を並べたボードの HTML を返却する。`group` が列の位置でなければ空のボード */
-export declare function renderViewBoard(props: {
+export declare const renderViewBoard: ({ columns, items, group, icons, hidden, keys, cardSlots, selected, order, columnEmptyText, stacked, dragScroll, }: {
     /** 列名 */
     columns: string[];
     /** 項目ごとの値（`columns` と同じ並び） */
@@ -35,9 +35,9 @@ export declare function renderViewBoard(props: {
     stacked?: boolean | undefined;
     /** 背景のドラッグで横にスクロールするか */
     dragScroll?: boolean | undefined;
-}): string;
+}) => string;
 /** 項目の表を、`group` の列の値ごとに並べたボードと、表形式で切り替えて出す HTML を返却する */
-export declare function renderView(props: {
+export declare const renderView: ({ columns, items, group, id, keys, filterDrawer, filters: filtersProp, selected: selectedProp, boardDisabled, mode: modeProp, sortOrder, filterValues, openFilter, icons, cardSlots, order, columnEmptyText, viewSwitch, stacked, dragScroll, }: {
     /** 列名 */
     columns: string[];
     /** 項目ごとの値（`columns` と同じ並び） */
@@ -78,4 +78,4 @@ export declare function renderView(props: {
     dragScroll?: boolean | undefined;
     /** 表形式で値ごとの並べ替えの順を指定する列名と、値と順の番号の組 */
     sortOrder?: Record<string, Record<string, number>> | undefined;
-}): string;
+}) => string;

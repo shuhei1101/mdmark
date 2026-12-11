@@ -1,5 +1,5 @@
 /** ライトボックスの `dialog` の HTML を返却する */
-export declare function renderLightbox(options: {
+export declare const renderLightbox: ({ src, alt, caption, index, total, fit, zoom: zoomOption, }: {
     /** 画像の URL */
     src: string;
     /** 画像の代わりの文字 */
@@ -14,4 +14,4 @@ export declare function renderLightbox(options: {
     zoom?: number;
     /** 全体が収まる倍率（既定 1） */
     fit?: number;
-}): string;
+}) => string;

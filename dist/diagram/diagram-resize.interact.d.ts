@@ -1,10 +1,10 @@
 /** 文書の中の同じ順の同じ題名の図だけが同じ高さを読み込む、文書の状態の記録の鍵 */
-export declare const diagramHeightKey: (options: {
+export declare const diagramHeightKey: ({ index, title, }: {
     index: number;
     title: string;
 }) => string;
 /** リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、ダブルクリックで今の倍率の図の全体が収まる高さにし、変えた高さを保つ。付けたときに保った高さを当て、その高さと操作を削除する関数を返却する */
-export declare const attachDiagramResize: (options: {
+export declare const attachDiagramResize: ({ viewport, handle, key, heights, fit: fitHeight, onResize, }: {
     /** 表示する枠 */
     viewport: HTMLElement;
     /** リサイズハンドル */

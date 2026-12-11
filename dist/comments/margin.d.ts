@@ -10,18 +10,18 @@ type Line = {
     height: number;
 };
 /** 行の上端と高さの並びから、同じ行をまとめ、重ならないように下げたマーカーの縦の中ほどを返却する */
-export declare function layoutMarkers(options: {
+export declare const layoutMarkers: ({ lines, markerSize, }: {
     /** 箇所ごとの行の上端と高さ（並びは問わない） */
     lines: Line[];
     /** マーカーの高さ（px） */
     markerSize: number;
-}): Array<{
+}) => Array<{
     center: number;
     indexes: number[];
 }>;
 /** 本文の列の右に余白の列を配置し、マーカーの行の縦の中ほどに余白のマーカーを配置して、押すとマーカーへ移る操作と再配置を付け、削除する関数を返却する */
-export declare function attachMarginMarkers(options: {
+export declare const attachMarginMarkers: ({ content, }: {
     /** 本文の列（`div.mdmark-content`） */
     content: HTMLElement;
-}): () => void;
+}) => (() => void);
 export {};

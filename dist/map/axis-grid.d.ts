@@ -70,6 +70,8 @@ export type AxisGridLink = {
     label: string | undefined;
 };
 /** 選んだ項目・ブランチ・人 */
+/** 軸と格子の配置の図の種類 */
+export declare const AXIS_GRID_KIND_NAMES: readonly AxisGridKind[];
 export type AxisGridSelection = {
     kind: "item" | "branch" | "actor";
     key: string;
@@ -103,7 +105,7 @@ export declare const dateText: (date: Date) => string;
 /** 土日か */
 export declare const isWeekend: (date: Date) => boolean;
 /** 5 種類の Mermaid を、種類ごとの読み取りで共通の `AxisGrid` に読む */
-export declare const parseAxisGrid: (options: {
+export declare const parseAxisGrid: ({ kind, source, mainBranchName, }: {
     kind: AxisGridKind;
     source: string;
     /** Git グラフの最初のブランチの名前（省くと `source` の front matter と `%%{init}` から読み取り、無ければ `main`） */
@@ -125,7 +127,7 @@ export type AxisGridFound = {
     kind: "missing";
 };
 /** 補足とマーカーの引数のキーが指す項目か section を探す */
-export declare const axisGridItemOf: (options: {
+export declare const axisGridItemOf: ({ grid, key, }: {
     grid: AxisGrid;
     key: string;
 }) => AxisGridFound;

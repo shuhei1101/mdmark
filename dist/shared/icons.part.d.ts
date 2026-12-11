@@ -81,5 +81,5 @@ export type IconName = keyof typeof ICONS;
 /** 配布物にまとめた Lucide のアイコンの形状を名前で参照する。まとめていない名前は `undefined` */
 export declare const bundledIconNode: (name: string) => IconNode | undefined;
 /** lucide のアイコンの形状を、24 の格子・`stroke="currentColor"`・`aria-hidden="true"` の svg の文字にする */
-export declare function iconSvg(name: IconName): string;
+export declare const iconSvg: (name: IconName) => string;
 export {};

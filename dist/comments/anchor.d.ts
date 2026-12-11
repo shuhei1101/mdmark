@@ -14,16 +14,16 @@ export type CommentText = {
     }>;
 };
 /** `root` の中の、`TEXT_EXCLUDED` に入らない文字のセクションを順に集め、つないだ文字とセクションごとの始まりの位置を返却する */
-export declare function commentText(root: HTMLElement): CommentText;
+export declare const commentText: (root: HTMLElement) => CommentText;
 /** 範囲の文字と、範囲の前後の本文の文字から、コメントの下書きを作る */
-export declare function draftFromRange(options: {
+export declare const draftFromRange: ({ root, range, body, }: {
     /** 範囲の要素 */
     root: HTMLElement;
     /** 選んだ範囲 */
     range: Range;
     /** コメントの本文 */
     body: string;
-}): MdmarkCommentDraft;
+}) => MdmarkCommentDraft;
 /** 本文の文字に付ける箇所と、そこに付くコメント */
 export type CommentAnchor = {
     /** `text` の中の始まりの位置 */
@@ -34,24 +34,24 @@ export type CommentAnchor = {
     comments: MdmarkComment[];
 };
 /** 空白と `ignore` の文字を除いた文字と、除いた文字のコード単位ごとの除く前の位置を返却する */
-export declare function stripForMatch(options: {
+export declare const stripForMatch: ({ ignore, text: textOption, }: {
     /** 除く前の文字 */
     text: string;
     /** 空白のほかに除外する文字 */
     ignore: string;
-}): {
+}) => {
     text: string;
     positions: number[];
 };
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
-export declare function locateComments(options: {
+export declare const locateComments: ({ text, comments, matchIgnore, }: {
     /** 本文の文字 */
     text: string;
     /** 読み込んだコメント */
     comments: MdmarkComment[];
     /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
     matchIgnore?: string;
-}): {
+}) => {
     anchors: CommentAnchor[];
     orphans: MdmarkComment[];
 };

@@ -16,7 +16,10 @@ export type ColumnMeasure = {
     headBare: number;
 };
 /** 表示している列ごとに、最も長い行の幅と最も長い半角の単語の幅と見出しの中身が収まる幅を測って返却する */
-export declare const measureColumns: (table: HTMLTableElement, headCells: HTMLTableCellElement[]) => ColumnMeasure[];
+export declare const measureColumns: ({ table, headCells, }: {
+    table: HTMLTableElement;
+    headCells: HTMLTableCellElement[];
+}) => ColumnMeasure[];
 /** 列の幅を自動で決める処理の引数 */
 export type AutoColumnWidthsOptions = {
     /** 表の囲み（`div.mdmark-table`） */
@@ -33,7 +36,10 @@ export type AutoColumnWidthsOptions = {
     onDecided?: () => void;
 };
 /** 列の中身の幅を測って列の幅を決め、見出しのセルと表の CSS 変数に入れる */
-export declare const attachAutoColumnWidths: (table: HTMLTableElement, options: AutoColumnWidthsOptions) => {
+export declare const attachAutoColumnWidths: ({ table, options, }: {
+    table: HTMLTableElement;
+    options: AutoColumnWidthsOptions;
+}) => {
     refresh: () => void;
     columnsChanged: () => void;
     /** 表示している列の幅を、今の見える幅で決め直す（狭い幅で隠す列が変わった後に呼ぶ） */

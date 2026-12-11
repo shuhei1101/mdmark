@@ -11,7 +11,7 @@ export declare const readCompareOptions: (mark: Mark) => {
     title?: string;
 };
 /** 範囲（`from` から `to` の前まで）の中で最初に出る見出しの階層の `heading_open` の位置を、文の区切りとして返却する */
-export declare const splitCompareTexts: (options: {
+export declare const splitCompareTexts: ({ tokens, from, to, }: {
     tokens: Token[];
     from: number;
     to: number;

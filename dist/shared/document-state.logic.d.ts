@@ -56,21 +56,21 @@ export type DocumentStates = {
     flush: () => void;
 };
 /** 同じページの同じ文書のキーだけが同じになる sessionStorage のキー */
-export declare const documentStateKey: (options: {
+export declare const documentStateKey: ({ pathname, documentKey, }: {
     /** ページの `location.pathname` */
     pathname: string;
-    /** `mount` の `opts.documentKey` */
+    /** `mount` の `documentKey` */
     documentKey: string;
 }) => string;
 /** `storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する */
-export declare const readDocumentState: (options: {
+export declare const readDocumentState: ({ storage, key, }: {
     /** 保つ先 */
     storage: Storage | null;
     /** `documentStateKey` のキー */
     key: string;
 }) => DocumentState | undefined;
 /** `storage` の `key` に状態の JSON を記載し、書き込んだ順を更新して上限を超えた分を前に書き込んだキーから削除する */
-export declare const writeDocumentState: (options: {
+export declare const writeDocumentState: ({ storage, key, state, limit, }: {
     /** 保つ先 */
     storage: Storage | null;
     /** `documentStateKey` のキー */
@@ -81,7 +81,7 @@ export declare const writeDocumentState: (options: {
     limit: number;
 }) => void;
 /** 読み込んだ状態を入れた 7 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ */
-export declare const createDocumentStates: (options: {
+export declare const createDocumentStates: ({ stored, onChange, }: {
     /** 読み込んだ状態（無ければ空の記録） */
     stored: DocumentState | undefined;
     /** 記録が変わったときに呼ぶ関数 */

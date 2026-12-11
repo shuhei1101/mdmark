@@ -60,7 +60,7 @@ export type DiffResult = {
 /** jsdiff の `diffLines`・`diffWords`・`diffChars` を包んだ既定の計算 */
 export declare const jsdiffEngine: DiffEngine;
 /** 2 つの Markdown のソースを、空白だけの行を除いて行ごとに比べ、対の行を単語ごとに比べ、埋め込んだ HTML の範囲を塊に分ける */
-export declare function computeDiff(options: {
+export declare const computeDiff: ({ segmenter, engine, before: beforeOption, after: afterOption, }: {
     /** 前の Markdown */
     before: string;
     /** 後の Markdown */
@@ -69,4 +69,4 @@ export declare function computeDiff(options: {
     segmenter: Intl.Segmenter | undefined;
     /** 比較の計算。既定は `jsdiffEngine` */
     engine?: DiffEngine;
-}): DiffResult;
+}) => DiffResult;

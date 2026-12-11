@@ -5,13 +5,16 @@ import type { ResolveIdLink } from "./render/sanitize.ts";
 import type { MdmarkIconNode } from "./shared/icon-node.logic.ts";
 import { type MdmarkViewHandle, type MdmarkViewOptions } from "./views/spec.ts";
 /** 要素の中にビューを描く。引数を同期で検め、ビューの部品のモジュールを読み込んで描く */
-export declare function mountView(el: HTMLElement, opts: MdmarkViewOptions): Promise<MdmarkViewHandle>;
+export declare const mountView: ({ el, ...opts }: MdmarkViewOptions & {
+    el: HTMLElement;
+}) => Promise<MdmarkViewHandle>;
 /** 要素の中の選んだ箇所にコメントを付けられるようにする。引数を同期で検め、コメントの部品のモジュールを読み込んで付ける */
-export declare function mountComments(el: HTMLElement, opts: {
+export declare const mountComments: ({ el, ...opts }: {
+    el: HTMLElement;
     store: MdmarkCommentStore;
     docId: string;
     matchIgnore?: string;
-}): Promise<MdmarkCommentsHandle>;
+}) => Promise<MdmarkCommentsHandle>;
 /** `attachParts` に指定する、`mount` ごとに 1 つ作る記録 */
 export type PartsWarned = {
     /** コメントの機能に読み込みと保存の関数が要ることを出したか */
@@ -27,7 +30,7 @@ export type PartsHandle = {
     focusComment: (id: string) => void;
 };
 /** `mount` が描くたびに呼ぶ。ビューのマーカーとコメントの機能があるときだけ部品のモジュールを読み込んで付け、削除する関数と付けたコメントの操作を返却する */
-export declare function attachParts(options: {
+export declare const attachParts: ({ root, features, commentStore, docId, isCurrent, warned, config, resolveIdLink, icons, mapStates, }: {
     /** 描いた要素 */
     root: HTMLElement;
     /** 文書で決まった機能のオン・オフ */
@@ -48,4 +51,4 @@ export declare function attachParts(options: {
     icons?: Record<string, MdmarkIconNode> | undefined;
     /** map の図の状態の記録（`DocumentStates` の `mapStates`。省くと `attachMap` ごとに空の記録） */
     mapStates?: Map<string, Partial<MapState>> | undefined;
-}): PartsHandle;
+}) => PartsHandle;

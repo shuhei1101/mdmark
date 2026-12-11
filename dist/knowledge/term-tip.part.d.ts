@@ -17,7 +17,7 @@ export declare const COMMAND_COPY_STATES: {
     };
 };
 /** コピーのボタンの中に配置する、状態のアイコンと文言の HTML を返却する */
-export declare function renderTermTipCopy(state: TermTipCopyState): string;
+export declare const renderTermTipCopy: (state: TermTipCopyState) => string;
 /** ツールチップの「関連文書」に並べる文書 1 つ */
 export type TermTipDoc = {
     /** 文書のタイトル */
@@ -28,7 +28,7 @@ export type TermTipDoc = {
     description?: string;
 };
 /** 本文の単語に破線の下線を付け、直後に「用語」の意味と「関連文書」のツールチップを配置する HTML を返却する。意味も関連文書も無ければ単語をそのまま返却する。`replacement` を指定すると、単語に波線のマーカーを引き、「代わりの用語」だけのツールチップを配置する（`meaning`・`docs` は使用しない） */
-export declare function renderTermTip(props: {
+export declare const renderTermTip: ({ text, id, meaning, docs, replacement, alias, copy, below, }: {
     /** 下線を付ける本文の単語 */
     text: string;
     /** ツールチップの要素の `id` */
@@ -48,4 +48,4 @@ export declare function renderTermTip(props: {
     copy?: TermTipCopyState;
     /** 単語の下に開いた外観にするか。ストーリーが下に開いた状態を出すために使用し、`render` は指定しない */
     below?: boolean;
-}): string;
+}) => string;

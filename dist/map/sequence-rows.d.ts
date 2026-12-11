@@ -27,7 +27,10 @@ export type SequenceView = {
     entered: number | undefined;
 };
 /** 並び順・閉じたブロック・中だけを描くブロックから、表示する参加者と行を返す */
-export declare const sequenceRows: (sequence: Sequence, view: SequenceView) => {
+export declare const sequenceRows: ({ sequence, view, }: {
+    sequence: Sequence;
+    view: SequenceView;
+}) => {
     participants: string[];
     rows: SequenceRow[];
     headRows: number;

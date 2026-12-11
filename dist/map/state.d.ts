@@ -34,7 +34,7 @@ export declare const mapStatesOr: (states: Map<string, Partial<MapState>> | unde
 /** 空の状態 */
 export declare const emptyMapState: () => MapState;
 /** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む */
-export declare const readMapState: (options: {
+export declare const readMapState: ({ states, index, ids, urlState, location, focus, collapsed, }: {
     index: number;
     ids: Set<string>;
     urlState: boolean;
@@ -46,7 +46,7 @@ export declare const readMapState: (options: {
     location: Pick<Location, "search">;
 }) => MapState;
 /** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
-export declare const writeMapState: (options: {
+export declare const writeMapState: ({ index, scope, states, state, urlState, location, history, }: {
     index: number;
     state: MapState;
     urlState: boolean;

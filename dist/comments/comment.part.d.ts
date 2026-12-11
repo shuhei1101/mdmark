@@ -22,9 +22,9 @@ export type CommentFormState = "idle" | "saving" | "empty" | "failed";
 /** 削除の確認の状態 */
 export type CommentRemoveState = "idle" | "removing" | "failed";
 /** 「コメント」のボタンの HTML を返却する */
-export declare function renderCommentButton(): string;
+export declare const renderCommentButton: () => string;
 /** コメントを記載して保存する入力欄の HTML を返却する */
-export declare function renderCommentForm(props: {
+export declare const renderCommentForm: ({ quote, body, state, id, }: {
     /** 選んだ文字 */
     quote: string;
     /** 本文の欄に入っている文字 */
@@ -33,18 +33,18 @@ export declare function renderCommentForm(props: {
     state?: CommentFormState;
     /** 入力欄の要素の `id` の頭 */
     id: string;
-}): string;
+}) => string;
 /** コメントが付いた本文の文字を包むマーカーの HTML を返却する */
-export declare function renderCommentMark(props: {
+export declare const renderCommentMark: ({ text, expanded, focused, }: {
     /** 包む本文の文字 */
     text: string;
     /** 吹き出しを開いているか（既定 `false`） */
     expanded?: boolean;
     /** `focusComment` で移ったマーカーか（既定 `false`） */
     focused?: boolean;
-}): string;
+}) => string;
 /** 吹き出しのコメント 1 件の `li` の HTML を、本文の表示・入力欄・削除の確認のどれかで返却する */
-export declare function renderCommentItem(props: {
+export declare const renderCommentItem: ({ body, id, canEdit, canRemove, edit, confirm, }: {
     /** コメントの本文 */
     body: string;
     /** コメントの `id` */
@@ -63,9 +63,9 @@ export declare function renderCommentItem(props: {
     confirm?: {
         state: CommentRemoveState;
     };
-}): string;
+}) => string;
 /** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
-export declare function renderCommentBubble(props: {
+export declare const renderCommentBubble: ({ quote, bodies, ids, canEdit, canRemove, editIndex, draft, editState, confirmIndex, removeState, id, }: {
     /** マーカーの文字 */
     quote: string;
     /** 付いたコメントの本文（保存した順） */
@@ -88,9 +88,9 @@ export declare function renderCommentBubble(props: {
     removeState?: CommentRemoveState;
     /** 本文の欄の通知を指す `id` の頭（既定 `mdmark-comment-edit`） */
     id?: string;
-}): string;
+}) => string;
 /** 箇所が見つからないコメントを、選んだ文字と本文の組で並べた一覧の HTML を返却する。空なら空の文字 */
-export declare function renderCommentOrphans(props: {
+export declare const renderCommentOrphans: ({ comments, id, }: {
     /** 箇所が見つからないコメント */
     comments: Array<{
         quote: string;
@@ -98,9 +98,9 @@ export declare function renderCommentOrphans(props: {
     }>;
     /** タイトルの `id` */
     id: string;
-}): string;
+}) => string;
 /** 本文の右の余白の列に、コメントの箇所の行の高さで配置するボタンの HTML を返却する */
-export declare function renderCommentMarker(props: {
+export declare const renderCommentMarker: ({ quote, count, current, closed, }: {
     /** 行の最初の箇所の選んだ文字 */
     quote: string;
     /** 同じ行の箇所の数（既定 1） */
@@ -109,13 +109,13 @@ export declare function renderCommentMarker(props: {
     current?: boolean;
     /** 箇所を包む、いちばん外側の閉じた要素の種類 */
     closed?: CommentClosedKind;
-}): string;
+}) => string;
 /** 本文を選んだときにコメントのボタンの右に並べる、利用側が指定したアイコンだけのボタンの並びの HTML を返却する */
-export declare function renderSelectionActions(props: {
+export declare const renderSelectionActions: ({ actions, wrapped, }: {
     /** 指定の順のボタン。`svg` は探したアイコン（見つからなければ持たない） */
     actions: Array<MdmarkSelectionAction & {
         svg?: string;
     }>;
     /** コメントのボタンの下に折り返して並べるか（既定 `false`） */
     wrapped?: boolean;
-}): string;
+}) => string;

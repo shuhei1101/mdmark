@@ -12,18 +12,18 @@ export type HintMarkup = {
     after: string;
 };
 /** `data-hint` を持つ要素の種類からマーカーの付け方を決める */
-export declare function placementOf(tag: string): HintPlacement;
+export declare const placementOf: (tag: string) => HintPlacement;
 /** ヒントのマーカーと中身を作る。ブロックの要素には右上のマーカーのボタンを、行内の要素には `tabindex` を付け、ツールチップの中身を要素の後ろに配置する */
-export declare function renderHintMarkup(hint: {
+export declare const renderHintMarkup: (hint: {
     /** 要素のタグ名 */
     tag: string;
     /** `data-hint` の値（文字として出す） */
     text: string;
     /** ツールチップの `id`（`mdmark-hint-{n}`） */
     id: string;
-}): HintMarkup;
+}) => HintMarkup;
 /** 部品設計『ヒント』: `data-hint` を持つ要素にマーカーか下線とツールチップを付けた HTML（Storybook のストーリーが開く）。`open` のときはツールチップを開いて見せる */
-export declare function renderHint(props: {
+export declare const renderHint: ({ text, placement, open, style, body: bodyProp, }: {
     /** `data-hint` の文 */
     text: string;
     /** マーカーの付け方 */
@@ -34,4 +34,4 @@ export declare function renderHint(props: {
     body?: string;
     /** 要素に追加する `style`（記載した人が地の色を付けたブロックの要素を見せるときに使用する） */
     style?: string;
-}): string;
+}) => string;

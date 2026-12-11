@@ -72,5 +72,5 @@ declare global {
     }
 }
 /** ビルドで埋めたバージョン（`v{MAJOR}.{MINOR}.{PATCH}`）を返却する */
-export declare function version(): string;
+export declare const version: () => string;
 export type { PageSettings as MdmarkPageSettings } from "./config.ts";

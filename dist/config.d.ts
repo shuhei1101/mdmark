@@ -1,5 +1,5 @@
 import type { MapKind, MapLine, ResolvedMapConfig } from "./map/spec.ts";
-/** 利用側が `opts.config` に指定する設定。他のキーを持っていても読み込まない */
+/** 利用側が `config` に指定する設定。他のキーを持っていても読み込まない */
 export type MdmarkConfig = {
     /** 機能のオン・オフの既定 */
     features?: Record<string, boolean>;
@@ -75,6 +75,8 @@ export type MermaidTheme = "mdmark" | "default" | "neutral" | "dark" | "forest" 
 export type TooltipPlacement = "top" | "bottom";
 /** 右側の目次の出し方。`hover` は右端の線を出し、指すかフォーカスで目次を重ねて出す。`fixed` は目次を出すボタンでサイドバーを開閉する */
 export type SideTocMode = "hover" | "fixed";
+/** 右側の目次の出し方 */
+export declare const SIDE_TOC_MODES: readonly SideTocMode[];
 /** 表のピン止めの動き。`each` は押した列だけを留め、留めた列より左を表示している間は右端に、過ぎた後は左端に留める。`through` は押した列までを左端に留める */
 export type TablePinMode = "each" | "through";
 /** mdmark に入れた配色のテーマの名前 */
@@ -187,12 +189,12 @@ export declare const MEDIA_PERCENT_PATTERN: RegExp;
 /** 設定の `media.max-height` の既定。この値のときは描いた HTML に配置せず、CSS の既定 `80dvh` に任せる */
 export declare const DEFAULT_MEDIA_MAX_HEIGHT = "80%";
 /** 利用側の設定に既定を当て、型の合わない値を落とした設定を返却する */
-export declare function resolveConfig(options: {
+export declare const resolveConfig: ({ config, defaultLibraries, }: {
     /** 利用側の設定 */
     config?: MdmarkConfig;
     /** 既定の対応表（単体テストで差し替える） */
     defaultLibraries?: Record<string, LibraryEntry>;
-}): ResolvedConfig;
+}) => ResolvedConfig;
 /** map の図の、ノードの形状に記載できる値 */
 export declare const MAP_SHAPES: readonly ["rounded", "rect", "pill", "double"];
 /** map の図の、線の模様に記載できる値 */
@@ -204,7 +206,7 @@ export declare const MAP_HEADS: readonly ["filled", "open", "none"];
 /** 設定の map に既定を当て、知らない値を既定にする（キーごとの値のうち合わないものは捨てる） */
 export declare const resolveMapConfig: (value: unknown) => ResolvedMapConfig;
 /** 既定を適用した設定に、文書の page のマーカーの値を重ねた設定を返却する（指定された設定は書き換えない） */
-export declare const applyPageSettings: (options: {
+export declare const applyPageSettings: ({ config, page, }: {
     /** 既定を適用した設定 */
     config: ResolvedConfig;
     /** `renderDocument` が返却したページの設定 */

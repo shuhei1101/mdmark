@@ -6,7 +6,7 @@ import { type PartStates } from "./shared/part-states.interact.ts";
 import { type TableSortFilterStates } from "./table/table.interact.ts";
 import { type TabStates } from "./tabs/tabs.interact.ts";
 /** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、`compare` がオンなら 2 つの文を比べる範囲の見せ方の切り替えを付け、まとめて削除する関数を返却する */
-export declare function attachInteractions(options: {
+export declare const attachInteractions: ({ root, features, placement, diagramPlacement, paramDefinitions, pinMode, pinDefault, codeWrap, longColumnMin, onColumnsChange, mediaAutoplay, sectionStates, partStates, tabStates, tableStates, diagramHeights, mediaWidths, revealHash, followHash, }: {
     /** 描いた要素 */
     root: HTMLElement;
     /** 文書で決まった機能のオン・オフ */
@@ -45,4 +45,4 @@ export declare function attachInteractions(options: {
     revealHash?: boolean;
     /** URL の `#ID` を追うか。`false` ならセクション・タブ・表の行を `#ID` で開かない（既定 `true`） */
     followHash?: boolean;
-}): () => void;
+}) => (() => void);

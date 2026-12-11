@@ -38,30 +38,41 @@ export type ImageAttributes = {
     opener: boolean;
 };
 /** `src` からクエリとフラグメントを除いた拡張子で、画像の種類を見分ける */
-export declare function mediaKindOf(src: string): MediaKind;
+export declare const mediaKindOf: (src: string) => MediaKind;
 /** `{` と `}` の中の文字を空白で区切って画像の属性を読み込む。読み込めない属性は当てずに `items` に入れる */
-export declare function readImageAttributes(text: string, kind: MediaKind, position: {
-    inline: boolean;
-    opener?: boolean;
-    cell?: boolean;
-}): ImageAttributes;
+export declare const readImageAttributes: ({ text, kind, position, }: {
+    text: string;
+    kind: MediaKind;
+    position: {
+        inline: boolean;
+        opener?: boolean;
+        cell?: boolean;
+    };
+}) => ImageAttributes;
 /** 画像のトークンの属性。`readImages` が `meta.mdmarkImage` に配置する */
-export declare function imageAttributesOf(token: Token): ImageAttributes | undefined;
+export declare const imageAttributesOf: (token: Token) => ImageAttributes | undefined;
 /** 段落の行内の子のうち、前後の空白の `text` を除いて画像 1 つだけなら、その画像を返却する */
-export declare function soleImageOf(inline: Token | undefined): Token | undefined;
+export declare const soleImageOf: (inline: Token | undefined) => Token | undefined;
 /** 画像ごとに種類と、`images` がオンなら直後の `{…}` の属性を読み込んで `meta.mdmarkImage` に配置し、`{…}` を削除する。読み込めない属性は段落の前に 1 つの警告を配置する */
-export declare function readImages(state: StateCore): void;
+export declare const readImages: (state: StateCore) => void;
 /** `index` のトークンを含む、入れ子の深さ 0 のブロックの開きの位置を返却する */
-export declare function blockStartOf(tokens: Token[], index: number): number;
+export declare const blockStartOf: ({ tokens, index, }: {
+    tokens: Token[];
+    index: number;
+}) => number;
 /** 画像のトークンの代わりの文字 */
-export declare function altOf(image: Token): string;
+export declare const altOf: (image: Token) => string;
 /** テーマごとの画像のフラグメントから出す配色を返却する */
-export declare function onlyOf(src: string): "dark" | "light" | undefined;
+export declare const onlyOf: (src: string) => "dark" | "light" | undefined;
 /** 画像のトークンから部品『画像の図』の HTML を作る（`opener: false`）。本文の画像は `state` を指定して高さの上限と記載した幅の印を付ける（ギャラリーの画像には指定しない） */
-export declare function imageFigureHtml(image: Token, extra?: {
-    id?: string;
-    label?: string;
-}, state?: StateCore): string;
+export declare const imageFigureHtml: ({ image, extra, state, }: {
+    image: Token;
+    extra?: {
+        id?: string;
+        label?: string;
+    };
+    state?: StateCore;
+}) => string;
 /** `images` がオンなら画像 1 つだけの段落を画像の図にし、`media` がオンなら動画と音声を再生バー付きの図にする（文の中のものは段落の後ろに配置する） */
-export declare function buildImageFigures(state: StateCore): void;
+export declare const buildImageFigures: (state: StateCore) => void;
 export {};

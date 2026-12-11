@@ -19,7 +19,7 @@ export type MermaidStyles = {
     defaultWire: MermaidWireStyle | undefined;
 };
 /** Mermaid の行から、外観を指定する行を読み取ってノードと線の色を返却する */
-export declare const readMermaidStyles: (options: {
+export declare const readMermaidStyles: ({ lines, classTarget, }: {
     lines: string[];
     classTarget: "class" | "cssClass";
 }) => MermaidStyles;

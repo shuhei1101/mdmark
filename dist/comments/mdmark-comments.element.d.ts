@@ -24,7 +24,7 @@ type ResolvedAction = MdmarkSelectionAction & {
     svg?: string;
 };
 /** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
-export declare function resolveActionIcons(options: {
+export declare const resolveActionIcons: ({ actions, importModule, fetchHead, }: {
     /** `checkSelectionActions` の `actions` */
     actions: Array<MdmarkSelectionAction & {
         index: number;
@@ -33,7 +33,7 @@ export declare function resolveActionIcons(options: {
     importModule?: ImportIconModule;
     /** `HEAD` を送信する関数（省くと `findIconNode` の既定） */
     fetchHead?: FetchHead;
-}): Promise<{
+}) => Promise<{
     buttons: ResolvedAction[];
     missing: Array<{
         index: number;

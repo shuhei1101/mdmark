@@ -21,7 +21,10 @@ export type MapPacketMark = {
 /** 引数の `id` を省いた図の番号（ツールチップと矢じりの id の頭）。シーケンス図は後ろに `-seq` を付ける */
 export declare const DEFAULT_MAP_ID = "map";
 /** 色の名前を CSS 変数にする。色の名前の一覧に無い値は undefined（利用側の文字を CSS の値にそのまま埋めない） */
-export declare const colorVar: (name: string | undefined, tone?: "text" | "bg") => string | undefined;
+export declare const colorVar: ({ name, tone, }: {
+    name: string | undefined;
+    tone?: "text" | "bg";
+}) => string | undefined;
 /** 部品『mapの構成図』の引数 */
 export type MapFlowArgs = {
     layout: MapLayout;
@@ -87,7 +90,10 @@ export type MapNodePart = {
     tips: string;
 };
 /** 構成図の線の上のデータの印の SVG。線の番号・出発点のノードの色・設定の塗り方から見た目を決める */
-export declare const renderMapPackets: (args: Pick<MapFlowArgs, "layout" | "kinds" | "lines" | "wireLines" | "colors" | "styles" | "packetStyle">, marks: MapPacketMark[]) => string;
+export declare const renderMapPackets: ({ args, marks, }: {
+    args: Pick<MapFlowArgs, "layout" | "kinds" | "lines" | "wireLines" | "colors" | "styles" | "packetStyle">;
+    marks: MapPacketMark[];
+}) => string;
 /** 部品の HTML と、図の枠の `.mdmark-diagram-box` に配置するツールチップの HTML */
 export type MapPart = {
     html: string;
@@ -96,7 +102,10 @@ export type MapPart = {
 /** 分岐のノードのスクリーンリーダー向けの名前の末尾（`（選択中）` はその後ろ） */
 export declare const MAP_DECISION_SUFFIX = "\u3001\u5206\u5C90";
 /** 選べるノード・参加者のスクリーンリーダー向けの名前（選んでいれば末尾に「（選択中）」） */
-export declare const selectableName: (name: string, selected: boolean) => string;
+export declare const selectableName: ({ name, selected, }: {
+    name: string;
+    selected: boolean;
+}) => string;
 /** 図の番号（`map-{図の通し番号}`）から、注記の持ち主の `id` の頭 */
 export declare const noteOwnerPrefix: (id: string | undefined) => string;
 /** 計画した変更の名前（バッジとスクリーンリーダー向けの名前） */
@@ -104,7 +113,7 @@ export declare const MAP_CHANGE_LABELS: Readonly<Record<MapChange, string>>;
 /** 計画した変更のバッジ（読み上げは押せる要素の名前に足すため `aria-hidden`） */
 export declare const mapChangeBadge: (change: MapChange) => string;
 /** 部品『mapの構成図』の HTML。ノードと線（`notes` の説明を `hint`、`links` のリンク先を `href` にする）を renderFlow で描き、グループの面とタイトルの行・開閉と中へ入るボタン・説明のマーカー・閉じたグループを重ねる */
-export declare const renderMapFlow: (args: MapFlowArgs) => MapPart;
+export declare const renderMapFlow: ({ layout, id: idArg, hints: hintsArg, annotations: annotationsArg, packetStyle, packets, terms, nodeParts, kinds, lines, wireLines, notes, links, colors, collapsed, entered, selected, focus, dragging, collapsedTag, shapes, keep, changes, styles, }: MapFlowArgs) => MapPart;
 /** 再生で進める単位 */
 export type MapBandUnit = "message" | "transition" | "task" | "period" | "commit" | "relation";
 /** 部品『案内の帯』の引数 */
@@ -125,7 +134,7 @@ export type MapBandArgs = {
     label: string;
 };
 /** 部品『案内の帯』の HTML */
-export declare const renderMapBand: (args: MapBandArgs) => string;
+export declare const renderMapBand: ({ index, mode, unit: unitArg, playing, total, titles, title: titleArg, text: textArg, label, }: MapBandArgs) => string;
 /** 部品『mapのシーケンス図』の引数 */
 export type MapSequenceArgs = {
     sequence: Sequence;
@@ -164,7 +173,7 @@ export declare const MAP_SEQ: {
     readonly pad: 24;
 };
 /** 部品『mapのシーケンス図』の HTML。参加者・ライフライン・メッセージに、ブロックのタブの開閉と名前のボタン・区間・ノート・活性化の帯・参加者の選択を重ねる */
-export declare const renderMapSequence: (args: MapSequenceArgs) => MapPart;
+export declare const renderMapSequence: ({ rows, participants, id, terms, sequence, notes, annotations, hints, packetStyle, collapsed, entered, selected, focus, kinds, }: MapSequenceArgs) => MapPart;
 /** 部品『mapのER図』のテーブルのノードの寸法（px）。列の行は、テーブル名の行の下から同じ高さで並ぶ */
 export declare const MAP_ER: {
     readonly width: 240;
@@ -193,7 +202,7 @@ export declare const MAP_ER: {
     readonly fanoutSize: 24;
 };
 /** テーブルのノードの大きさ（列を閉じたテーブルはテーブル名の行だけ） */
-export declare const mapErNodeSize: (args: {
+export declare const mapErNodeSize: ({ collapsed, columns, }: {
     columns: number;
     collapsed: boolean;
 }) => {
@@ -221,7 +230,7 @@ export type MapErTableArgs = {
     id?: string | undefined;
 };
 /** 部品『mapのER図』のテーブルの中身。列を開閉するボタン・列の行・列の説明のツールチップ */
-export declare const renderMapEr: (args: MapErTableArgs) => {
+export declare const renderMapEr: ({ name, collapsed, id, columns, notes, annotations, ownerPrefix, hints, }: MapErTableArgs) => {
     toggle: string;
     columns: string;
     tips: string;
@@ -247,7 +256,7 @@ export type MapErFanout = {
  * 関連の線の両端を、つなぐ列の行の縦の中ほどの左右の辺へ付け替えた線。
  * 列を閉じたテーブルと列の無い端は、ノードの縦の中ほどにつなぐ。`ends` は補足の layout の `{関連}.ends`
  */
-export declare const rewireMapEr: (args: {
+export declare const rewireMapEr: ({ relations: relationsArg, tables, layout, collapsed, ends: endsArg, }: {
     layout: MapLayout;
     tables: Array<{
         name: string;
@@ -263,13 +272,13 @@ export declare const rewireMapEr: (args: {
     }>;
 }) => MapLayout["wires"];
 /** 関連の両端の多重度とラベルの SVG。文字は `data-wire-mark` に関連の ID を持ち、薄くする関連は `map-dim` */
-export declare const renderMapErMarks: (args: {
+export declare const renderMapErMarks: ({ layout, relations, dim, }: {
     layout: MapLayout;
     relations: MapErRelation[];
     dim: ReadonlySet<string>;
 }) => string;
 /** 行が増える関連のマーカー（`button.map-er-fanout`）と、その説明のツールチップ */
-export declare const renderMapErFanouts: (args: {
+export declare const renderMapErFanouts: ({ id, layout, relations, fanouts, }: {
     layout: MapLayout;
     relations: MapErRelation[];
     fanouts: MapErFanout[];
@@ -283,7 +292,7 @@ export type MapErArgs = MapFlowArgs & {
     fanouts: MapErFanout[];
 };
 /** 部品『mapのER図』の HTML。構成図の部品のテーブルのノードに列の行と開閉のボタンを入れ、関連の多重度・ラベルと行が増える関連のマーカーを重ねる */
-export declare const renderMapErDiagram: (args: MapErArgs) => MapPart;
+export declare const renderMapErDiagram: ({ id: idArg, layout, tables, annotations, collapsed, hints, selected, relations, keep: keepArg, lines: linesArg, fanouts: fanoutsArg, terms, kinds, wireLines, notes: notesArg, links, colors, entered, focus, packets, dragging, collapsedTag, shapes, nodeParts: nodePartsArg, changes, styles, packetStyle, }: MapErArgs) => MapPart;
 /** 部品『mapの状態遷移図』の同じ状態への遷移の引数 */
 export type MapStateLoopArgs = {
     wire: string;
@@ -296,9 +305,9 @@ export type MapStateLoopArgs = {
     dim: boolean;
 };
 /** 同じ状態への遷移の折れ線の点（状態の右の辺から出て上を回り、上の辺へ戻る） */
-export declare const stateLoopPoints: (args: Pick<MapStateLoopArgs, "x" | "y" | "width">) => Array<[number, number]>;
+export declare const stateLoopPoints: ({ x, width, y, }: Pick<MapStateLoopArgs, "x" | "y" | "width">) => Array<[number, number]>;
 /** 部品『mapの状態遷移図』の同じ状態への遷移の線・押せる帯・ラベル */
-export declare const renderMapState: (args: MapStateLoopArgs) => string;
+export declare const renderMapState: ({ active, dim, label: labelArg, x: xArg, width, y: yArg, wire, }: MapStateLoopArgs) => string;
 /** 部品『mapの状態遷移図』のノードの寸法（px）。`loopSpace` は同じ状態への遷移を持つ状態の上に空ける高さ */
 export declare const MAP_STATE: {
     readonly point: 32;
@@ -315,7 +324,7 @@ export type MapStateLoop = {
     label: string | undefined;
 };
 /** 同じ状態への遷移の SVG。`active` は再生でその遷移の手順、`dim` は薄くする遷移の ID */
-export declare const renderMapStateLoops: (args: {
+export declare const renderMapStateLoops: ({ loops: loopsArg, layout, active, dim, }: {
     layout: MapLayout;
     loops: MapStateLoop[];
     active: ReadonlySet<string>;
@@ -327,13 +336,13 @@ export type MapStateArgs = MapFlowArgs & {
     loops: MapStateLoop[];
 };
 /** 薄くする同じ状態への遷移（選んだ状態の遷移と、強調する遷移のほか） */
-export declare const mapStateLoopDim: (args: {
+export declare const mapStateLoopDim: ({ loops, selected, focus, }: {
     loops: MapStateLoop[];
     selected: ReadonlySet<string>;
     focus: ReadonlySet<string> | undefined;
 }) => Set<string>;
 /** 部品『mapの状態遷移図』の HTML。構成図の部品に開始・終了・分岐の形状とノートの種類の行を付け、同じ状態への遷移を重ねる */
-export declare const renderMapStateDiagram: (args: MapStateArgs) => MapPart;
+export declare const renderMapStateDiagram: ({ focus: focusArg, layout, loops: loopsArg, selected, terms, kinds, lines, wireLines, notes, annotations, hints, links, colors, collapsed, entered, packets, dragging, id, collapsedTag, shapes, nodeParts, keep, changes, styles, packetStyle, }: MapStateArgs) => MapPart;
 /** 部品『mapのクラス図』のクラスのノードの寸法（px）。メンバーの行は、名前の行の下から同じ高さで並ぶ */
 export declare const MAP_CLASS: {
     readonly width: 220;
@@ -364,7 +373,7 @@ export declare const mapClassMemberLines: (member: {
     width: number;
 }) => number;
 /** クラスのノードの大きさ（メンバーを閉じたクラスと、メンバーを持たないクラスは名前の行だけ） */
-export declare const mapClassNodeSize: (args: {
+export declare const mapClassNodeSize: ({ width, collapsed, lines: linesArg, }: {
     width: number;
     lines: number[];
     collapsed: boolean;
@@ -410,13 +419,13 @@ export type MapClassMembersArgs = {
     id?: string | undefined;
 };
 /** 部品『mapのクラス図』のクラスの中身。メンバーを開閉するボタン・属性とメソッドの区画・メンバーの説明のツールチップ */
-export declare const renderMapClassMembers: (args: MapClassMembersArgs) => {
+export declare const renderMapClassMembers: ({ node, collapsed, id, notes, annotations, ownerPrefix, hints, }: MapClassMembersArgs) => {
     toggle: string;
     members: string;
     tips: string;
 };
 /** 関係の端の形と、端の近くの多重度と、両端を除いた最も長い区間の中ほどのラベルの SVG */
-export declare const renderMapClassEnds: (args: {
+export declare const renderMapClassEnds: ({ layout, ends, dim, labels: labelsArg, }: {
     layout: MapLayout;
     ends: MapClassEnd[];
     labels?: Record<string, string> | undefined;
@@ -428,7 +437,7 @@ export type MapClassArgs = MapFlowArgs & {
     ends: MapClassEnd[];
 };
 /** 部品『mapのクラス図』の HTML。クラスのノードに注釈・メンバーの区画・開閉のボタンを入れ、関係の端の形・多重度・ラベルを重ねる */
-export declare const renderMapClassDiagram: (args: MapClassArgs) => MapPart;
+export declare const renderMapClassDiagram: ({ id: idArg, layout, classes, notes: notesArg, collapsed, annotations, hints, shapes: shapesArg, lines: linesArg, ends: endsArg, terms, kinds, wireLines, links, colors, entered, selected, focus, packets, dragging, collapsedTag, nodeParts: nodePartsArg, keep, changes, styles, packetStyle, }: MapClassArgs) => MapPart;
 /** アーキテクチャ図の線の辺の指定（部品が引く値。`fromGroup`・`toGroup` は group の枠の辺を端にする） */
 export type MapArchEdge = {
     id: string;
@@ -449,7 +458,7 @@ export declare const MAP_ARCH: {
     readonly endOut: 16;
 };
 /** アーキテクチャ図の線を、指定の辺の中ほどから外へ出た 2 点を直角につなぐ経路に引き直す */
-export declare const rewireMapArchitecture: (args: {
+export declare const rewireMapArchitecture: ({ layout, edges, collapsed, ends, }: {
     layout: MapLayout;
     edges: MapArchEdge[];
     collapsed: string[];
@@ -467,14 +476,17 @@ export type MapArchArgs = MapFlowArgs & {
     heads: Record<string, "none" | "end" | "start" | "both">;
 };
 /** 部品『mapのアーキテクチャ図』の HTML。group のタイトルにアイコンを、junction を点にし、線の矢じりを `heads` のとおりに描く */
-export declare const renderMapArchitecture: (args: MapArchArgs) => MapPart;
+export declare const renderMapArchitecture: ({ shapes: shapesArg, junctions, lines: linesArg, wireLines: wireLinesArg, layout, heads, groupIcons, terms, kinds, notes, annotations, hints, links, colors, collapsed, entered, selected, focus, packets, dragging, id: idArg, collapsedTag, nodeParts, keep, changes, styles, packetStyle, }: MapArchArgs) => MapPart;
 /** 閉じたグループのノードの大きさの見積もり（開閉のボタン・タイトル・「{数} 件」の 2 行が収まる大きさ） */
 export declare const mapClosedGroupSize: (title: string) => {
     w: number;
     h: number;
 };
 /** C4 図の境界のタイトル（名前の後ろに種類） */
-export declare const mapC4BoundaryTitle: (title: string, kind: keyof typeof C4_BOUNDARY_NAMES) => string;
+export declare const mapC4BoundaryTitle: ({ title, kind, }: {
+    title: string;
+    kind: keyof typeof C4_BOUNDARY_NAMES;
+}) => string;
 /** 境界の種類ごとの、タイトルの後ろの文字 */
 declare const C4_BOUNDARY_NAMES: {
     readonly enterprise: "［Enterprise］";
@@ -495,7 +507,7 @@ export type MapC4Args = MapFlowArgs & {
     reversed: string[];
 };
 /** 部品『mapのC4図』の HTML。要素の名前の下に説明を入れ、境界を破線の枠にしてタイトルの後ろに種類を付ける */
-export declare const renderMapC4Diagram: (args: MapC4Args) => MapPart;
+export declare const renderMapC4Diagram: ({ terms, id: idArg, descriptions, reversed: reversedArg, layout: layoutArg, boundaries, externals, kinds, lines, wireLines, notes, annotations, hints, links, colors, collapsed, entered, selected, focus, packets, dragging, collapsedTag, shapes, nodeParts: nodePartsArg, keep, changes, styles, packetStyle, }: MapC4Args) => MapPart;
 /** 部品『mapのマインドマップ』の引数。項目は `stateKey` で指す */
 export type MapMindmapArgs = {
     mindmap: Mindmap;
@@ -516,7 +528,7 @@ export type MapMindmapArgs = {
     arrange: MapMindmapArrange;
 };
 /** 部品『mapのマインドマップ』の HTML。項目・項目の中の開閉のボタン・枝の曲線を描く */
-export declare const renderMapMindmap: (args: MapMindmapArgs) => MapPart;
+export declare const renderMapMindmap: ({ tree, mindmap, terms, id, arrange, filled, collapsed, selected, focus, notes, annotations, hints, }: MapMindmapArgs) => MapPart;
 /** 部品『mapの軸と格子の配置の図』の引数。項目は `stateKey` で指す */
 export type MapAxisGridArgs = {
     grid: AxisGrid;
@@ -539,9 +551,9 @@ export type MapAxisGridArgs = {
     terms?: Record<string, string> | undefined;
 };
 /** 部品『mapの軸と格子の配置の図』の HTML。項目・枠・軸・線・中へ入ったときの道筋を描く */
-export declare const renderMapAxisGrid: (args: MapAxisGridArgs) => MapPart;
+export declare const renderMapAxisGrid: ({ grid, terms, id, layout, filled, colors, collapsed, entered, selected, pair, focus, notes, annotations, hints, }: MapAxisGridArgs) => MapPart;
 /** ジャーニーの人の凡例のボタン（図の枠の凡例の行に入れる `li`） */
-export declare const renderMapAxisGridLegend: (args: {
+export declare const renderMapAxisGridLegend: ({ grid, selected, }: {
     grid: AxisGrid;
     selected: AxisGridSelection | undefined;
 }) => string;

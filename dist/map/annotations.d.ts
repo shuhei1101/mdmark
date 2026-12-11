@@ -4,7 +4,7 @@ export type MapAnnotation = {
     html: string;
 };
 /** 範囲の `data-map-annotations` と補足の `notes` から、要素の ID ごとの注記（番号の順）を返却する。本文は描いた注記の一覧の項目から取得する */
-export declare const readMapAnnotations: (options: {
+export declare const readMapAnnotations: ({ range, notes, }: {
     range: HTMLElement;
     notes: Record<string, {
         text?: string;

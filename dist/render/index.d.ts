@@ -25,7 +25,7 @@ export type RenderedDocument = {
     annotationIds: string[];
 };
 /** Markdown を本文の HTML にし、文書のマーカーで決まった機能のオン・オフと一緒に返却する */
-export declare function renderDocument(options: {
+export declare const renderDocument: ({ index: indexOption, references, docId: docIdOption, config, aliases, includes, icons, resolveIdLink, path, markdown, }: {
     /** Markdown */
     markdown: string;
     /** 既定を適用した設定 */
@@ -46,13 +46,15 @@ export declare function renderDocument(options: {
     resolveIdLink?: ResolveIdLink | undefined;
     /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
     path?: string | undefined;
-}): RenderedDocument;
+}) => RenderedDocument;
 /** `render` と同じ設定の当て方で描き、描いたときに配置する記載の警告を HTML にせずに返却する */
-export declare function collectWarnings(markdown: string, opts?: {
+export declare const collectWarnings: ({ markdown, config, }: {
+    markdown: string;
     config?: MdmarkConfig;
-}): CollectedWarning[];
+}) => CollectedWarning[];
 /** 画面を持たずに Markdown を本文の HTML 文字列にする */
-export declare function render(markdown: string, opts?: {
+export declare const render: ({ markdown, ...opts }: {
+    markdown: string;
     config?: MdmarkConfig;
     index?: MdmarkIndex;
     docId?: string;
@@ -68,4 +70,4 @@ export declare function render(markdown: string, opts?: {
     resolveIdLink?: ResolveIdLink;
     /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
     path?: string;
-}): string;
+}) => string;

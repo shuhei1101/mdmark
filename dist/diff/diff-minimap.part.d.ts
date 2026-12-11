@@ -5,7 +5,7 @@ export type DiffMinimapMark = {
     height: number;
 };
 /** 部品設計『ミニマップ』: 削除した行と追加した行の位置のマーカーと、今見えている範囲の枠を持つ縦の帯の HTML を返却する */
-export declare function renderDiffMinimap(options: {
+export declare const renderDiffMinimap: ({ marks, view, }: {
     /** マーカー。続いた同じ種類の行は 1 つにまとめて指定する */
     marks: DiffMinimapMark[];
     /** 今見えている範囲 */
@@ -13,4 +13,4 @@ export declare function renderDiffMinimap(options: {
         top: number;
         height: number;
     };
-}): string;
+}) => string;

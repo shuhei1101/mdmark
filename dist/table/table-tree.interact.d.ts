@@ -13,11 +13,11 @@ export type TableTreeHandle = {
     detach: () => void;
 };
 /** `data-tree` の表の子を持つ行に開閉のボタン、各行にパスのコピーのボタンと全体のパスのツールチップを配置し、開閉・行の選択・見本との連動と見本の表示の切り替えを付ける */
-export declare function attachTableTree(options: {
+export declare const attachTableTree: ({ wrapper, states, }: {
     /** `div.mdmark-table[data-tree]` */
     wrapper: HTMLElement;
     /** ツールチップを出す場所 */
     placement: TooltipPlacement;
     /** 部品の開閉の記録（省くと記録しない） */
     states?: PartStates;
-}): TableTreeHandle;
+}) => TableTreeHandle;

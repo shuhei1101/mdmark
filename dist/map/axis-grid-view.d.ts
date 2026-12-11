@@ -7,9 +7,13 @@ export type MapAxisGridHandle = {
     destroy: () => void;
 };
 /** `gantt`・`timeline`・`gitGraph`・`journey`・`block-beta` を読み取って軸と格子の配置で描き、開閉・中へ入る・選択・案内と再生と、状態の保存・ツールチップ・拡大と縮小を付ける */
-export declare const attachMapAxisGrid: (range: HTMLElement, config: ResolvedConfig, options: {
-    args: MapArgs;
-    today?: () => string;
-    /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
-    states?: Map<string, Partial<MapState>>;
+export declare const attachMapAxisGrid: ({ range, config, options, }: {
+    range: HTMLElement;
+    config: ResolvedConfig;
+    options: {
+        args: MapArgs;
+        today?: () => string;
+        /** 文書の map の図の状態の記録（省くと付けるたびに空の記録） */
+        states?: Map<string, Partial<MapState>>;
+    };
 }) => MapAxisGridHandle;

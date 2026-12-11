@@ -89,12 +89,12 @@ export type IndexProblem = {
     message: string;
 };
 /** 値を索引の構造で検査し、合う文書・用語だけの索引と、合わない場所の一覧を返却する */
-export declare function normalizeIndex(value: unknown): {
+export declare const normalizeIndex: (value: unknown) => {
     index: MdmarkIndex;
     problems: IndexProblem[];
 };
 /** 文書の関連の要素を、`to`・`type`・`when` を持つオブジェクトにそろえる。文字列の要素は `type` と `when` が `null` のオブジェクトにする */
-export declare function readRelated(item: string | MdmarkIndexRelated): {
+export declare const readRelated: (item: string | MdmarkIndexRelated) => {
     to: string;
     type: MdmarkRelationType | null;
     when: string | null;

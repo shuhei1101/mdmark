@@ -11,20 +11,20 @@ export type CompareRow = {
     merged?: string;
 };
 /** 2 つのリストの項目の文字を 1 項目 1 行にして比べ、書き換えの対を `change`、残りを `same`・`add`・`del` の組にする */
-export declare const pairListItems: (options: {
+export declare const pairListItems: ({ before, after, segmenter, engine, }: {
     before: HTMLElement;
     after: HTMLElement;
     segmenter: Intl.Segmenter | undefined;
     engine: DiffEngine;
 }) => CompareRow[];
 /** 2 つのコードブロックの行を比べ、`unit` が `line` の `change` の組にする */
-export declare const pairCodeLines: (options: {
+export declare const pairCodeLines: ({ before, after, engine, }: {
     before: HTMLElement;
     after: HTMLElement;
     engine: DiffEngine;
 }) => CompareRow;
 /** 2 つの表の行を比べ、`unit` が `row` の `change` の組にする */
-export declare const pairTableRows: (options: {
+export declare const pairTableRows: ({ before, after, engine, }: {
     before: HTMLElement;
     after: HTMLElement;
     engine: DiffEngine;

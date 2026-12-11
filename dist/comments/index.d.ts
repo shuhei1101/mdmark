@@ -33,14 +33,14 @@ export type SelectionActionHandler = (detail: Omit<MdmarkCommentDraft, "body"> &
     id: string;
 }) => void;
 /** 枠を箇所の下に配置し、下に収まらなければ上に配置し、左右は画面の中に収める */
-export declare function placePopover(options: {
+export declare const placePopover: ({ element, rect, }: {
     /** 配置する枠 */
     element: HTMLElement;
     /** 箇所の矩形 */
     rect: DOMRect;
-}): void;
+}) => void;
 /** 読み込んだコメントにマーカーを付け、文字の選び・ボタン・入力欄・吹き出しの操作を付け、削除する関数を返却する */
-export declare function attachComments(options: {
+export declare const attachComments: ({ root, store, docId, reveal, margin, closeOnEvent, onQuote, matchIgnore, selectionActions, onSelectionAction, }: {
     /** 範囲の要素 */
     root: HTMLElement;
     /** 読み込みと保存の関数 */
@@ -63,4 +63,4 @@ export declare function attachComments(options: {
     }>;
     /** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る */
     onSelectionAction?: SelectionActionHandler;
-}): Promise<CommentsController>;
+}) => Promise<CommentsController>;

@@ -99,5 +99,5 @@ type LayoutOptions = {
 /** ジャーニーの人の記載順の色の名前 */
 export declare const JOURNEY_ACTOR_COLORS: readonly ["blue", "orange", "green"];
 /** 種類ごとに、日付の軸・記載順の軸・`columns` の格子に項目を配置する */
-export declare const layoutAxisGrid: (options: LayoutOptions) => AxisGridLayout;
+export declare const layoutAxisGrid: ({ grid, entered, collapsed, today, selected, }: LayoutOptions) => AxisGridLayout;
 export {};

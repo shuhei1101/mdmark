@@ -1,7 +1,7 @@
 import { type MdmarkConfig } from "../config.ts";
 import type { MdmarkIndex } from "../knowledge/index-shape.ts";
 import { type PureBlock } from "./pure-blocks.logic.ts";
-/** `opts.figure` が受ける `chart`・`param`・埋め込んだ HTML 1 つ */
+/** `figure` が受ける `chart`・`param`・埋め込んだ HTML 1 つ */
 export type MdmarkFigure = {
     /** 図の種類 */
     kind: "chart" | "param" | "html";
@@ -16,7 +16,7 @@ export type MdmarkFigure = {
 };
 /** 図を Markdown にする関数。`undefined` を返却した図は取り除く */
 export type FigureToMarkdown = (figure: MdmarkFigure) => string | undefined | Promise<string | undefined>;
-/** `toPureMarkdown` の `opts` */
+/** `toPureMarkdown` の引数のうち `markdown` 以外 */
 export type PureMarkdownOptions = {
     /** 設定。`features` だけを使用する */
     config?: MdmarkConfig | undefined;
@@ -37,16 +37,18 @@ export type PureMarkdownResult = {
     warnings: string[];
 };
 /** 図の範囲の Markdown を `render` で HTML にし、`chart`・`param` は定義からタイトルと凡例を取り出す */
-export declare function figureOf(options: {
+export declare const figureOf: ({ block, index, config, }: {
     /** 図の範囲（`splitPureBlocks` の `figure` のブロック） */
     block: PureBlock;
     /** 文書の中で何番目の図か（1 から） */
     index: number;
     /** 設定 */
     config?: MdmarkConfig | undefined;
-}): {
+}) => {
     figure: MdmarkFigure;
     warnings: string[];
 };
 /** 引数を検査し、文書をブロックに分けて変換し、図と拡張のフックの戻り値を入れた純粋な Markdown と警告を返却する */
-export declare function toPureMarkdown(markdown: string, opts?: PureMarkdownOptions): Promise<PureMarkdownResult>;
+export declare const toPureMarkdown: ({ markdown, ...opts }: PureMarkdownOptions & {
+    markdown: string;
+}) => Promise<PureMarkdownResult>;

@@ -15078,7 +15078,7 @@ var mdmark_config_schema_default = {
     },
     index: {
       title: "\u7D22\u5F15\u306E\u5834\u6240",
-      description: "\u7D22\u5F15\u306E YAML \u306E\u30D1\u30B9\u3002`mdmark.config.yaml` \u306E\u3042\u308B\u30D5\u30A9\u30EB\u30C0\u304B\u3089\u306E\u76F8\u5BFE\u30D1\u30B9\u3002`mount`\u30FB`render` \u306F\u3053\u306E\u30AD\u30FC\u3092\u8AAD\u307F\u8FBC\u307E\u305A\u3001\u5229\u7528\u5074\u306E\u30B5\u30FC\u30D0\u30FC\u304C\u8AAD\u307F\u8FBC\u3093\u3060\u7D22\u5F15\u3092 `opts.index` \u306B\u6307\u5B9A\u3059\u308B\u3002\u7D22\u5F15\u306E\u6587\u66F8\u306E `path` \u306F\u3053\u306E\u7D22\u5F15\u306E\u30D5\u30A1\u30A4\u30EB\u306E\u3042\u308B\u30D5\u30A9\u30EB\u30C0\u304B\u3089\u306E\u76F8\u5BFE\u30D1\u30B9\u3002",
+      description: "\u7D22\u5F15\u306E YAML \u306E\u30D1\u30B9\u3002`mdmark.config.yaml` \u306E\u3042\u308B\u30D5\u30A9\u30EB\u30C0\u304B\u3089\u306E\u76F8\u5BFE\u30D1\u30B9\u3002`mount`\u30FB`render` \u306F\u3053\u306E\u30AD\u30FC\u3092\u8AAD\u307F\u8FBC\u307E\u305A\u3001\u5229\u7528\u5074\u306E\u30B5\u30FC\u30D0\u30FC\u304C\u8AAD\u307F\u8FBC\u3093\u3060\u7D22\u5F15\u3092 `index` \u306B\u6307\u5B9A\u3059\u308B\u3002\u7D22\u5F15\u306E\u6587\u66F8\u306E `path` \u306F\u3053\u306E\u7D22\u5F15\u306E\u30D5\u30A1\u30A4\u30EB\u306E\u3042\u308B\u30D5\u30A9\u30EB\u30C0\u304B\u3089\u306E\u76F8\u5BFE\u30D1\u30B9\u3002",
       type: "string"
     },
     libraries: {
@@ -15591,44 +15591,59 @@ var CliError = class extends Error {
 var VERSION_PATTERN = /^v(\d+)\.(\d+)\.(\d+)$/;
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
-function isDevelopBuild(version2) {
+var isDevelopBuild = (version2) => {
   return DEVELOP_BUILD_PATTERN.test(version2);
-}
-function localVersionOf(version2) {
+};
+var localVersionOf = (version2) => {
   return isDevelopBuild(version2) ? DEVELOP_VERSION : version2;
-}
-function isLocalVersion(value) {
+};
+var isLocalVersion = (value) => {
   return typeof value === "string" && (value === DEVELOP_VERSION || VERSION_PATTERN.test(value));
-}
+};
 
 // src/plugin/setup/keys.ts
 var SETTINGS_ONLY_ROOTS = ["config", "serve"];
 var EXCLUDED_KEYS = ["version"];
-var getIn = (value, path) => {
+var getIn = ({
+  value,
+  path
+}) => {
   let current = value;
   for (const part of path) {
     if (typeof current !== "object" || current === null || !(part in current)) {
       return null;
     }
-    current = current[part];
+    current = Reflect.get(current, part);
   }
   return current ?? null;
 };
-var mergeProperties = (schema, resolveRef2) => {
+var mergeProperties = ({
+  schema,
+  resolveRef: resolveRef2
+}) => {
   const merged = {};
   for (const part of schema.allOf ?? []) {
     const resolved = part.$ref ? resolveRef2(part.$ref) : part;
-    Object.assign(merged, mergeProperties(resolved, resolveRef2));
+    Object.assign(merged, mergeProperties({ schema: resolved, resolveRef: resolveRef2 }));
   }
   return { ...merged, ...schema.properties };
 };
-var collectKeys = (options) => {
-  const { properties, prefix, schema, current, inherited, out } = options;
-  const push = (path, node2) => {
+var collectKeys = ({
+  properties,
+  prefix,
+  schema,
+  current,
+  inherited,
+  out
+}) => {
+  const push = ({
+    path,
+    node: node2
+  }) => {
     out.push({
       key: path.join("."),
-      current: getIn(current, path),
-      inherited: inherited === void 0 ? null : getIn(inherited, path),
+      current: getIn({ value: current, path }),
+      inherited: inherited === void 0 ? null : getIn({ value: inherited, path }),
       default: node2?.default ?? null,
       description: node2?.description ?? ""
     });
@@ -15637,39 +15652,54 @@ var collectKeys = (options) => {
     const path = [...prefix, name];
     if (node2.properties) {
       collectKeys({
-        ...options,
+        current,
+        inherited,
+        out,
         properties: node2.properties,
         prefix: path,
         schema: node2
       });
     } else {
-      push(path, node2);
+      push({ path, node: node2 });
     }
   }
   for (const name of additionalKeys({ properties, prefix, schema, current })) {
-    push(
-      [...prefix, name],
-      typeof schema.additionalProperties === "object" ? schema.additionalProperties : void 0
-    );
+    push({
+      path: [...prefix, name],
+      node: typeof schema.additionalProperties === "object" ? schema.additionalProperties : void 0
+    });
   }
 };
-var additionalKeys = (options) => {
-  const { properties, prefix, schema, current } = options;
+var additionalKeys = ({
+  properties,
+  prefix,
+  schema,
+  current
+}) => {
   if (schema.additionalProperties === void 0 || schema.additionalProperties === false) {
     return [];
   }
-  const here = getIn(current, prefix);
+  const here = getIn({ value: current, path: prefix });
   if (typeof here !== "object" || here === null) {
     return [];
   }
   return Object.keys(here).filter((name) => !(name in properties));
 };
-var listConfigKeys = (options) => {
-  const properties = mergeProperties(options.schema, options.resolveRef);
+var listConfigKeys = ({
+  schema,
+  resolveRef: resolveRef2,
+  target,
+  current,
+  inherited
+}) => {
+  const properties = mergeProperties({
+    schema,
+    resolveRef: resolveRef2
+  });
   for (const key of EXCLUDED_KEYS) {
     delete properties[key];
   }
-  if (options.target === "config") {
+  if (target === "config") {
     for (const key of SETTINGS_ONLY_ROOTS) {
       delete properties[key];
     }
@@ -15679,8 +15709,8 @@ var listConfigKeys = (options) => {
     properties,
     prefix: [],
     schema: {},
-    current: options.current,
-    inherited: options.inherited,
+    current,
+    inherited,
     out
   });
   return out;
@@ -15884,6 +15914,10 @@ var aliases_schema_default = {
   }
 };
 
+// src/shared/narrow.logic.ts
+var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var errorCodeOf = (error2) => isRecord(error2) ? error2.code : void 0;
+
 // src/cli/alias-schema.ts
 var TYPE_NAMES = {
   string: "\u6587\u5B57\u5217",
@@ -15892,52 +15926,65 @@ var TYPE_NAMES = {
   object: "\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8"
 };
 var validator;
-function getValidator() {
+var getValidator = () => {
   validator ??= new import__.Ajv2020({
     allErrors: true,
     strict: true,
     verbose: true
   }).compile(aliases_schema_default);
   return validator;
-}
-function pointerParts(pointer) {
+};
+var pointerParts = (pointer) => {
   return pointer === "" ? [] : pointer.slice(1).split("/").map((part) => part.replaceAll("~1", "/").replaceAll("~0", "~"));
-}
-function whereOf(pointer) {
+};
+var whereOf = (pointer) => {
   return pointerParts(pointer).reduce(
-    (path, part) => /^\d+$/.test(part) ? `${path}[${part}]` : `${path}.${part}`,
+    (...[path, part]) => /^\d+$/.test(part) ? `${path}[${part}]` : `${path}.${part}`,
     "aliases"
   );
-}
-function titleOf(error2) {
+};
+var titleOf = (error2) => {
   const parent = error2.parentSchema;
-  return parent?.title ?? "";
-}
-function requiredMessage(error2, where) {
+  return isRecord(parent) && typeof parent.title === "string" ? parent.title : "";
+};
+var requiredMessage = ({
+  error: error2,
+  where
+}) => {
   const name = String(
     error2.params.missingProperty
   );
-  const child = error2.parentSchema?.properties?.[name]?.title;
+  const parent = error2.parentSchema;
+  const properties = isRecord(parent) ? parent.properties : void 0;
+  const property = isRecord(properties) ? properties[name] : void 0;
+  const title = isRecord(property) ? property.title : void 0;
+  const child = typeof title === "string" ? title : void 0;
   return `\`${where}\` \u306B \`${name}\`${child === void 0 ? "" : `\uFF08${child}\uFF09`}\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`;
-}
-var KEYWORD_MESSAGES = {
-  type: (where, label, params) => `\`${where}\`${label}\u306F${TYPE_NAMES[String(params.type)] ?? String(params.type)}\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  minLength: (where, label) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  minItems: (where, label) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  enum: (where, label, params) => `\`${where}\`${label}\u306F ${params.allowedValues.join("\u30FB")} \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
-  additionalProperties: (where, _, params) => `\`${where}\` \u306E \`${String(params.additionalProperty)}\` \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
 };
-function messageOf(error2, where) {
+var KEYWORD_MESSAGES = {
+  type: ({ where, label, params }) => `\`${where}\`${label}\u306F${TYPE_NAMES[String(params.type)] ?? String(params.type)}\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  minLength: ({ where, label }) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  minItems: ({ where, label }) => `\`${where}\`${label}\u304C\u7A7A\u3067\u3059\u3002\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  enum: ({ where, label, params }) => `\`${where}\`${label}\u306F ${Array.isArray(params.allowedValues) ? params.allowedValues.join("\u30FB") : ""} \u306E\u3069\u308C\u304B\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002`,
+  additionalProperties: ({ where, params }) => `\`${where}\` \u306E \`${String(params.additionalProperty)}\` \u306F\u8A18\u8F09\u3067\u304D\u307E\u305B\u3093\u3002\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+};
+var messageOf = ({
+  error: error2,
+  where
+}) => {
   if (error2.keyword === "required") {
-    return requiredMessage(error2, where);
+    return requiredMessage({ error: error2, where });
   }
   const title = titleOf(error2);
   const label = title === "" ? "" : `\uFF08${title}\uFF09`;
   const params = error2.params;
   const message = Object.hasOwn(KEYWORD_MESSAGES, error2.keyword) ? KEYWORD_MESSAGES[error2.keyword] : void 0;
-  return message ? message(where, label, params) : `\`${where}\`${label}\u304C Schema \u306B\u5408\u3044\u307E\u305B\u3093\uFF08${error2.message ?? ""}\uFF09\u3002`;
-}
-function validateAliasRows(rows, file) {
+  return message ? message({ where, label, params }) : `\`${where}\`${label}\u304C Schema \u306B\u5408\u3044\u307E\u305B\u3093\uFF08${error2.message ?? ""}\uFF09\u3002`;
+};
+var validateAliasRows = ({
+  rows,
+  file
+}) => {
   const validate2 = getValidator();
   const passed = validate2(rows);
   if (passed) {
@@ -15946,7 +15993,10 @@ function validateAliasRows(rows, file) {
   const issues = [];
   const seen = /* @__PURE__ */ new Set();
   const invalid = /* @__PURE__ */ new Set();
-  const add = (pointer, message) => {
+  const add = ({
+    pointer,
+    message
+  }) => {
     const where = whereOf(pointer);
     const key = `${where}\0${message}`;
     if (seen.has(key)) {
@@ -15960,13 +16010,18 @@ function validateAliasRows(rows, file) {
     }
   };
   for (const error2 of validate2.errors ?? []) {
-    add(error2.instancePath, messageOf(error2, whereOf(error2.instancePath)));
+    add({
+      pointer: error2.instancePath,
+      message: messageOf({ error: error2, where: whereOf(error2.instancePath) })
+    });
   }
   return {
-    rows: rows.map((row, position) => invalid.has(position) ? null : row),
+    rows: rows.map(
+      (...[row, position]) => invalid.has(position) ? null : row
+    ),
     issues
   };
-}
+};
 
 // src/syntax-definitions.ts
 var FEATURE_DEFINITIONS = {
@@ -16200,23 +16255,24 @@ var MDMARK_CONFIG_KEY_SET = {
   mermaid: true,
   map: true
 };
-var MDMARK_CONFIG_KEYS = Object.keys(
-  MDMARK_CONFIG_KEY_SET
+var MDMARK_CONFIG_KEYS = Object.keys(MDMARK_CONFIG_KEY_SET).filter(
+  (key) => Object.hasOwn(MDMARK_CONFIG_KEY_SET, key)
 );
 var DEFAULT_FEATURES = featureDefaults();
 var MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
 var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
 
 // src/config-files.ts
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function isStringArray(value) {
+var isStringArray = (value) => {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
-}
-function schemaIssue(file, where, message) {
+};
+var schemaIssue = ({
+  file,
+  where,
+  message
+}) => {
   return { file, where, kind: "schema", message };
-}
+};
 var BUILD_RULES = [
   ({ include }) => {
     if (include === void 0) {
@@ -16253,10 +16309,18 @@ var BUILD_RULES = [
     message: "`build.entry` \u306F\u6587\u66F8\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
   }
 ];
-function validateBuild(value, file, issues) {
+var validateBuild = ({
+  value,
+  file,
+  issues
+}) => {
   if (!isRecord(value)) {
     issues.push(
-      schemaIssue(file, "build", "`build` \u306F\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002")
+      schemaIssue({
+        file,
+        where: "build",
+        message: "`build` \u306F\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
     );
     return void 0;
   }
@@ -16264,37 +16328,43 @@ function validateBuild(value, file, issues) {
   for (const rule of BUILD_RULES) {
     const found = rule(value);
     if (found) {
-      issues.push(schemaIssue(file, found.where, found.message));
+      issues.push(
+        schemaIssue({ file, where: found.where, message: found.message })
+      );
     }
   }
-  return issues.length === before ? value : void 0;
-}
-function typed(test, message) {
-  return (value, { key, file, issues }) => {
+  return issues.length === before && isBuildConfig(value) ? value : void 0;
+};
+var isBuildConfig = (value) => BUILD_RULES.every((rule) => rule(value) === void 0);
+var typed = ({
+  test,
+  message
+}) => {
+  return ({ value, at: { key, file, issues } }) => {
     if (test(value)) {
       return { value };
     }
-    issues.push(schemaIssue(file, key, message));
+    issues.push(schemaIssue({ file, where: key, message }));
     return void 0;
   };
-}
-function kept(valid) {
-  return (value, { file, issues }) => valid(value, file, issues) ? { value } : void 0;
-}
-function replaced(validate2) {
-  return (value, { file, issues }) => {
-    const checked = validate2(value, file, issues);
+};
+var kept = (valid) => {
+  return ({ value, at: { file, issues } }) => valid({ value, file, issues }) ? { value } : void 0;
+};
+var replaced = (validate2) => {
+  return ({ value, at: { file, issues } }) => {
+    const checked = validate2({ value, file, issues });
     return checked === void 0 ? void 0 : { value: checked };
   };
-}
-var validateFeatures = (value, { file, issues }) => {
+};
+var validateFeatures = ({ value, at: { file, issues } }) => {
   if (!isRecord(value)) {
     issues.push(
-      schemaIssue(
+      schemaIssue({
         file,
-        "features",
-        "`features` \u306F\u6A5F\u80FD\u540D\u3068 true / false \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
+        where: "features",
+        message: "`features` \u306F\u6A5F\u80FD\u540D\u3068 true / false \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
     );
     return void 0;
   }
@@ -16304,24 +16374,24 @@ var validateFeatures = (value, { file, issues }) => {
       features[name] = enabled;
     } else {
       issues.push(
-        schemaIssue(
+        schemaIssue({
           file,
-          `features.${name}`,
-          `\`features.${name}\` \u306F true \u304B false \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-        )
+          where: `features.${name}`,
+          message: `\`features.${name}\` \u306F true \u304B false \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
       );
     }
   }
   return { value: features };
 };
-var validateLibraries = (value, { file, issues }) => {
+var validateLibraries = ({ value, at: { file, issues } }) => {
   if (!isRecord(value)) {
     issues.push(
-      schemaIssue(
+      schemaIssue({
         file,
-        "libraries",
-        "`libraries` \u306F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3068 URL \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
+        where: "libraries",
+        message: "`libraries` \u306F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3068 URL \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
     );
     return void 0;
   }
@@ -16329,11 +16399,11 @@ var validateLibraries = (value, { file, issues }) => {
   for (const [name, url2] of Object.entries(value)) {
     if (!MARK_NAME_PATTERN.test(name) || typeof url2 !== "string") {
       issues.push(
-        schemaIssue(
+        schemaIssue({
           file,
-          `libraries.${name}`,
-          `\`libraries.${name}\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308B\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3068 URL \u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-        )
+          where: `libraries.${name}`,
+          message: `\`libraries.${name}\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308B\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3068 URL \u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
       );
     } else {
       libraries[name] = url2;
@@ -16341,59 +16411,501 @@ var validateLibraries = (value, { file, issues }) => {
   }
   return { value: libraries };
 };
-var validateAliases = (value, { file, issues }) => {
+var validateAliases = ({ value, at: { file, issues } }) => {
   if (!Array.isArray(value)) {
     issues.push(
-      schemaIssue(
+      schemaIssue({
         file,
-        "aliases",
-        "`aliases` \u306F\u30A8\u30A4\u30EA\u30A2\u30B9\u306E\u5143\u306E\u884C\u306E\u4E26\u3073\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
+        where: "aliases",
+        message: "`aliases` \u306F\u30A8\u30A4\u30EA\u30A2\u30B9\u306E\u5143\u306E\u884C\u306E\u4E26\u3073\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
     );
     return void 0;
   }
-  const checked = validateAliasRows(value, file);
+  const checked = validateAliasRows({ rows: value, file });
   issues.push(...checked.issues);
   return { value: checked.rows };
 };
 var isString = (value) => typeof value === "string";
+var validateConfig = ({
+  raw,
+  file
+}) => {
+  const issues = [];
+  if (!isRecord(raw)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "",
+        message: `${file} \u304C\u7A7A\u304B\u3001\u30AD\u30FC\u3068\u5024\u306E\u69CB\u9020\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002\u8A2D\u5B9A\u306E\u30AD\u30FC\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+      })
+    );
+    return { config: {}, issues };
+  }
+  const config2 = { ...raw };
+  for (const [key, validate2] of CONFIG_KEY_VALIDATORS) {
+    if (raw[key] === void 0) {
+      continue;
+    }
+    const checked = validate2({ value: raw[key], at: { key, file, issues } });
+    if (checked) {
+      config2[key] = checked.value;
+    } else {
+      delete config2[key];
+    }
+  }
+  return { config: config2, issues };
+};
+var isValidMap = ({
+  value,
+  file,
+  issues
+}) => {
+  if (isRecord(value)) return true;
+  issues.push(
+    schemaIssue({
+      file,
+      where: "map",
+      message: "`map` \u306F `node_fit`\u30FB`url_state`\u30FB`kinds`\u30FB`lines` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
+  );
+  return false;
+};
+var isValidTooltips = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "tooltips",
+        message: "`tooltips` \u306F `placement`\u30FB`diagramPlacement` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  let valid = true;
+  for (const key of ["placement", "diagramPlacement"]) {
+    const placement = value[key];
+    if (placement !== void 0 && placement !== "top" && placement !== "bottom") {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `tooltips.${key}`,
+          message: `\`tooltips.${key}\` \u306F \`top\` \u304B \`bottom\` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
+      );
+      valid = false;
+    }
+  }
+  return valid;
+};
+var isValidLabels = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "labels",
+        message: "`labels` \u306F\u90E8\u54C1\u306E\u6587\u8A00\u306E\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.paramCopy !== void 0 && (typeof value.paramCopy !== "string" || value.paramCopy === "")) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "labels.paramCopy",
+        message: "`labels.paramCopy` \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var isValidSideToc = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "side-toc",
+        message: "`side-toc` \u306F `mode` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.mode !== void 0 && value.mode !== "hover" && value.mode !== "fixed") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "side-toc.mode",
+        message: "`side-toc.mode` \u306F `hover` \u304B `fixed` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var isValidMedia = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "media",
+        message: "`media` \u306F `width` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  for (const [key, example] of [
+    ["width", "50%"],
+    ["max-height", "60%"]
+  ]) {
+    const given = value[key];
+    if (given !== void 0 && !(typeof given === "string" && MEDIA_PERCENT_PATTERN.test(given))) {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `media.${key}`,
+          message: `\`media.${key}\` \u306F \`1%\`\u301C\`100%\` \u306E\u6574\u6570\u306E %\uFF08\u4F8B \`${example}\`\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
+      );
+      return false;
+    }
+  }
+  return true;
+};
+var isValidCode = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "code",
+        message: "`code` \u306F `wrap` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.wrap !== void 0 && typeof value.wrap !== "boolean") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "code.wrap",
+        message: "`code.wrap` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var isValidTable = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table",
+        message: "`table` \u306F `pin` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.pin !== void 0 && value.pin !== "each" && value.pin !== "through") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table.pin",
+        message: "`table.pin` \u306F `each` \u304B `through` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (!isValidPinDefault({ value: value.pin_default, file, issues })) {
+    return false;
+  }
+  const min = value.long_column_min;
+  if (min !== void 0 && (typeof min !== "number" || !Number.isFinite(min) || min <= 0)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table.long_column_min",
+        message: "`table.long_column_min` \u306F 0 \u3088\u308A\u5927\u304D\u3044\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var isValidPinDefault = ({
+  value,
+  file,
+  issues
+}) => {
+  if (value === void 0 || typeof value === "boolean") {
+    return true;
+  }
+  issues.push(
+    schemaIssue({
+      file,
+      where: "table.pin_default",
+      message: "`table.pin_default` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
+  );
+  return false;
+};
+var isValidAssets = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "assets",
+        message: "`assets` \u306F `root` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.root !== void 0 && typeof value.root !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "assets.root",
+        message: "`assets.root` \u306F\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u30D5\u30A9\u30EB\u30C0\u304B\u3089\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var isValidSyntax = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "syntax",
+        message: "`syntax` \u306F `url` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.url !== void 0 && typeof value.url !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "syntax.url",
+        message: "`syntax.url` \u306F\u8272\u5206\u3051\u306E\u30E9\u30A4\u30D6\u30E9\u30EA\u306E `es/` \u30D5\u30A9\u30EB\u30C0\u306E URL \u304B\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var isValidHtmlScripts = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "html-scripts",
+        message: "`html-scripts` \u306F `url` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.url !== void 0 && typeof value.url !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "html-scripts.url",
+        message: "`html-scripts.url` \u306F\u5909\u63DB\u306E\u30E9\u30A4\u30D6\u30E9\u30EA\u306E ES \u30E2\u30B8\u30E5\u30FC\u30EB\u306E URL \u304B\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var isValidMermaid = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid",
+        message: "`mermaid` \u306F `url`\u30FB`theme`\u30FB`themeVariables` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.url !== void 0 && typeof value.url !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid.url",
+        message: "`mermaid.url` \u306F mermaid \u306E ES \u30E2\u30B8\u30E5\u30FC\u30EB\u306E URL \u304B\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.theme !== void 0 && typeof value.theme !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid.theme",
+        message: "`mermaid.theme` \u306F `mdmark` \u304B mermaid \u306E\u30C6\u30FC\u30DE\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  if (value.themeVariables !== void 0 && !isRecord(value.themeVariables)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid.themeVariables",
+        message: "`mermaid.themeVariables` \u306F\u3001mermaid \u306E\u30C6\u30FC\u30DE\u306E\u5909\u6570\u306E\u540D\u524D\u3068\u5024\u306E\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return false;
+  }
+  return true;
+};
+var validateCheck = ({
+  value,
+  file,
+  issues
+}) => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "check",
+        message: "`check` \u306F `ignore` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    return void 0;
+  }
+  if (value.suggestMarkExtension !== void 0 && typeof value.suggestMarkExtension !== "boolean") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "check.suggestMarkExtension",
+        message: "`check.suggestMarkExtension` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    const rest = { ...value };
+    delete rest.suggestMarkExtension;
+    return validateCheck({ value: rest, file, issues });
+  }
+  if (value.ignore === void 0) {
+    return value;
+  }
+  if (!Array.isArray(value.ignore)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "check.ignore",
+        message: "`check.ignore` \u306F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u306E\u4E26\u3073\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
+    );
+    const rest = { ...value };
+    delete rest.ignore;
+    return rest;
+  }
+  const ignore = [];
+  for (const [position, name] of value.ignore.entries()) {
+    if (typeof name === "string" && MARK_NAME_PATTERN.test(name)) {
+      ignore.push(name);
+    } else {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `check.ignore[${position}]`,
+          message: `\`check.ignore[${position}]\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308A\u3001\u82F1\u5C0F\u6587\u5B57\u30FB\u6570\u5B57\u30FB\`-\` \u304C\u7D9A\u304F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
+      );
+    }
+  }
+  return { ...value, ignore };
+};
 var CONFIG_KEY_VALIDATORS = [
   ["features", validateFeatures],
   ["libraries", validateLibraries],
   [
     "version",
-    typed(
-      isLocalVersion,
-      "`version` \u306F v{MAJOR}.{MINOR}.{PATCH} \u306E\u69CB\u9020\u304B develop \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-    )
+    typed({
+      test: isLocalVersion,
+      message: "`version` \u306F v{MAJOR}.{MINOR}.{PATCH} \u306E\u69CB\u9020\u304B develop \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
   ],
   [
     "index",
-    typed(isString, "`index` \u306F\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002")
+    typed({
+      test: isString,
+      message: "`index` \u306F\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
   ],
   [
     "theme",
-    typed(isString, "`theme` \u306F\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002")
+    typed({
+      test: isString,
+      message: "`theme` \u306F\u30D5\u30A1\u30A4\u30EB\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
   ],
   // 知らない名前はここでは拒まず、設定に残す（`mdmark check` と書き出しの警告が通知する）
   [
     "colorTheme",
-    typed(isString, "`colorTheme` \u306F\u30C6\u30FC\u30DE\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002")
+    typed({
+      test: isString,
+      message: "`colorTheme` \u306F\u30C6\u30FC\u30DE\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
   ],
   // 知らない値はここでは拒まず、設定に残す（`mdmark check` が通知する）
   [
     "colorScheme",
-    typed(
-      isString,
-      "`colorScheme` \u306F `light`\u30FB`dark`\u30FB`auto` \u306E\u3069\u308C\u304B\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-    )
+    typed({
+      test: isString,
+      message: "`colorScheme` \u306F `light`\u30FB`dark`\u30FB`auto` \u306E\u3069\u308C\u304B\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
   ],
   [
     "extensions",
-    typed(
-      isStringArray,
-      "`extensions` \u306F\u62E1\u5F35\u306E\u30E2\u30B8\u30E5\u30FC\u30EB\u306E\u30D1\u30B9\u306E\u4E26\u3073\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-    )
+    typed({
+      test: isStringArray,
+      message: "`extensions` \u306F\u62E1\u5F35\u306E\u30E2\u30B8\u30E5\u30FC\u30EB\u306E\u30D1\u30B9\u306E\u4E26\u3073\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    })
   ],
   ["build", replaced(validateBuild)],
   ["tooltips", kept(isValidTooltips)],
@@ -16410,387 +16922,11 @@ var CONFIG_KEY_VALIDATORS = [
   ["aliases", validateAliases],
   ["check", replaced(validateCheck)]
 ];
-function validateConfig(raw, file) {
-  const issues = [];
-  if (!isRecord(raw)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "",
-        `${file} \u304C\u7A7A\u304B\u3001\u30AD\u30FC\u3068\u5024\u306E\u69CB\u9020\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002\u8A2D\u5B9A\u306E\u30AD\u30FC\u3092\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-      )
-    );
-    return { config: {}, issues };
-  }
-  const config2 = { ...raw };
-  for (const [key, validate2] of CONFIG_KEY_VALIDATORS) {
-    if (raw[key] === void 0) {
-      continue;
-    }
-    const checked = validate2(raw[key], { key, file, issues });
-    if (checked) {
-      config2[key] = checked.value;
-    } else {
-      delete config2[key];
-    }
-  }
-  return { config: config2, issues };
-}
-function isValidMap(value, file, issues) {
-  if (isRecord(value)) return true;
-  issues.push(
-    schemaIssue(
-      file,
-      "map",
-      "`map` \u306F `node_fit`\u30FB`url_state`\u30FB`kinds`\u30FB`lines` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-    )
-  );
-  return false;
-}
-function isValidTooltips(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "tooltips",
-        "`tooltips` \u306F `placement`\u30FB`diagramPlacement` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  let valid = true;
-  for (const key of ["placement", "diagramPlacement"]) {
-    const placement = value[key];
-    if (placement !== void 0 && placement !== "top" && placement !== "bottom") {
-      issues.push(
-        schemaIssue(
-          file,
-          `tooltips.${key}`,
-          `\`tooltips.${key}\` \u306F \`top\` \u304B \`bottom\` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-        )
-      );
-      valid = false;
-    }
-  }
-  return valid;
-}
-function isValidLabels(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "labels",
-        "`labels` \u306F\u90E8\u54C1\u306E\u6587\u8A00\u306E\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.paramCopy !== void 0 && (typeof value.paramCopy !== "string" || value.paramCopy === "")) {
-    issues.push(
-      schemaIssue(
-        file,
-        "labels.paramCopy",
-        "`labels.paramCopy` \u306F\u7A7A\u3067\u306A\u3044\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function isValidSideToc(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "side-toc",
-        "`side-toc` \u306F `mode` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.mode !== void 0 && value.mode !== "hover" && value.mode !== "fixed") {
-    issues.push(
-      schemaIssue(
-        file,
-        "side-toc.mode",
-        "`side-toc.mode` \u306F `hover` \u304B `fixed` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function isValidMedia(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "media",
-        "`media` \u306F `width` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  for (const [key, example] of [
-    ["width", "50%"],
-    ["max-height", "60%"]
-  ]) {
-    const given = value[key];
-    if (given !== void 0 && !(typeof given === "string" && MEDIA_PERCENT_PATTERN.test(given))) {
-      issues.push(
-        schemaIssue(
-          file,
-          `media.${key}`,
-          `\`media.${key}\` \u306F \`1%\`\u301C\`100%\` \u306E\u6574\u6570\u306E %\uFF08\u4F8B \`${example}\`\uFF09\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-        )
-      );
-      return false;
-    }
-  }
-  return true;
-}
-function isValidCode(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "code",
-        "`code` \u306F `wrap` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.wrap !== void 0 && typeof value.wrap !== "boolean") {
-    issues.push(
-      schemaIssue(
-        file,
-        "code.wrap",
-        "`code.wrap` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function isValidTable(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "table",
-        "`table` \u306F `pin` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.pin !== void 0 && value.pin !== "each" && value.pin !== "through") {
-    issues.push(
-      schemaIssue(
-        file,
-        "table.pin",
-        "`table.pin` \u306F `each` \u304B `through` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (!isValidPinDefault(value.pin_default, file, issues)) {
-    return false;
-  }
-  const min = value.long_column_min;
-  if (min !== void 0 && (typeof min !== "number" || !Number.isFinite(min) || min <= 0)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "table.long_column_min",
-        "`table.long_column_min` \u306F 0 \u3088\u308A\u5927\u304D\u3044\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function isValidPinDefault(value, file, issues) {
-  if (value === void 0 || typeof value === "boolean") {
-    return true;
-  }
-  issues.push(
-    schemaIssue(
-      file,
-      "table.pin_default",
-      "`table.pin_default` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-    )
-  );
-  return false;
-}
-function isValidAssets(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "assets",
-        "`assets` \u306F `root` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.root !== void 0 && typeof value.root !== "string") {
-    issues.push(
-      schemaIssue(
-        file,
-        "assets.root",
-        "`assets.root` \u306F\u8A2D\u5B9A\u30D5\u30A1\u30A4\u30EB\u306E\u30D5\u30A9\u30EB\u30C0\u304B\u3089\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function isValidSyntax(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "syntax",
-        "`syntax` \u306F `url` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.url !== void 0 && typeof value.url !== "string") {
-    issues.push(
-      schemaIssue(
-        file,
-        "syntax.url",
-        "`syntax.url` \u306F\u8272\u5206\u3051\u306E\u30E9\u30A4\u30D6\u30E9\u30EA\u306E `es/` \u30D5\u30A9\u30EB\u30C0\u306E URL \u304B\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function isValidHtmlScripts(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "html-scripts",
-        "`html-scripts` \u306F `url` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.url !== void 0 && typeof value.url !== "string") {
-    issues.push(
-      schemaIssue(
-        file,
-        "html-scripts.url",
-        "`html-scripts.url` \u306F\u5909\u63DB\u306E\u30E9\u30A4\u30D6\u30E9\u30EA\u306E ES \u30E2\u30B8\u30E5\u30FC\u30EB\u306E URL \u304B\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function isValidMermaid(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "mermaid",
-        "`mermaid` \u306F `url`\u30FB`theme`\u30FB`themeVariables` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.url !== void 0 && typeof value.url !== "string") {
-    issues.push(
-      schemaIssue(
-        file,
-        "mermaid.url",
-        "`mermaid.url` \u306F mermaid \u306E ES \u30E2\u30B8\u30E5\u30FC\u30EB\u306E URL \u304B\u30D1\u30B9\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.theme !== void 0 && typeof value.theme !== "string") {
-    issues.push(
-      schemaIssue(
-        file,
-        "mermaid.theme",
-        "`mermaid.theme` \u306F `mdmark` \u304B mermaid \u306E\u30C6\u30FC\u30DE\u306E\u540D\u524D\u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  if (value.themeVariables !== void 0 && !isRecord(value.themeVariables)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "mermaid.themeVariables",
-        "`mermaid.themeVariables` \u306F\u3001mermaid \u306E\u30C6\u30FC\u30DE\u306E\u5909\u6570\u306E\u540D\u524D\u3068\u5024\u306E\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return false;
-  }
-  return true;
-}
-function validateCheck(value, file, issues) {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "check",
-        "`check` \u306F `ignore` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    return void 0;
-  }
-  if (value.suggestMarkExtension !== void 0 && typeof value.suggestMarkExtension !== "boolean") {
-    issues.push(
-      schemaIssue(
-        file,
-        "check.suggestMarkExtension",
-        "`check.suggestMarkExtension` \u306F `true` \u304B `false` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    const rest = { ...value };
-    delete rest.suggestMarkExtension;
-    return validateCheck(rest, file, issues);
-  }
-  if (value.ignore === void 0) {
-    return value;
-  }
-  if (!Array.isArray(value.ignore)) {
-    issues.push(
-      schemaIssue(
-        file,
-        "check.ignore",
-        "`check.ignore` \u306F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u306E\u4E26\u3073\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
-    );
-    const rest = { ...value };
-    delete rest.ignore;
-    return rest;
-  }
-  const ignore = [];
-  for (const [position, name] of value.ignore.entries()) {
-    if (typeof name === "string" && MARK_NAME_PATTERN.test(name)) {
-      ignore.push(name);
-    } else {
-      issues.push(
-        schemaIssue(
-          file,
-          `check.ignore[${position}]`,
-          `\`check.ignore[${position}]\` \u306F\u3001\u82F1\u5C0F\u6587\u5B57\u3067\u59CB\u307E\u308A\u3001\u82F1\u5C0F\u6587\u5B57\u30FB\u6570\u5B57\u30FB\`-\` \u304C\u7D9A\u304F\u30DE\u30FC\u30AB\u30FC\u306E\u540D\u524D\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-        )
-      );
-    }
-  }
-  return { ...value, ignore };
-}
 var SETTINGS_FILE = "settings.yaml";
-var resolveSettingsPath = (options) => {
-  const { env, home } = options;
+var resolveSettingsPath = ({
+  env,
+  home
+}) => {
   if (env.MDMARK_CONFIG) {
     return env.MDMARK_CONFIG;
   }
@@ -16798,47 +16934,53 @@ var resolveSettingsPath = (options) => {
   return join(base, "mdmark", SETTINGS_FILE);
 };
 var TMUX_SESSION_PATTERN = /^[A-Za-z0-9_-]+$/;
-var validateServeKeys = (raw, file) => {
+var validateServeKeys = ({
+  raw,
+  file
+}) => {
   if (raw.serve === void 0) {
     return [];
   }
   if (!isRecord(raw.serve)) {
     return [
-      schemaIssue(
+      schemaIssue({
         file,
-        "serve",
-        "`serve` \u306F `tmuxSession` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
+        where: "serve",
+        message: "`serve` \u306F `tmuxSession` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
     ];
   }
   const session = raw.serve.tmuxSession;
   if (session !== void 0 && (typeof session !== "string" || !TMUX_SESSION_PATTERN.test(session))) {
     return [
-      schemaIssue(
+      schemaIssue({
         file,
-        "serve.tmuxSession",
-        "`serve.tmuxSession` \u306F\u82F1\u6570\u5B57\u30FB`_`\u30FB`-` \u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
+        where: "serve.tmuxSession",
+        message: "`serve.tmuxSession` \u306F\u82F1\u6570\u5B57\u30FB`_`\u30FB`-` \u306E\u6587\u5B57\u5217\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
     ];
   }
   return [];
 };
-var validateSettingsKeys = (raw, file) => {
+var validateSettingsKeys = ({
+  raw,
+  file
+}) => {
   if (!isRecord(raw)) {
     return [];
   }
-  const serveIssues = validateServeKeys(raw, file);
+  const serveIssues = validateServeKeys({ raw, file });
   if (raw.config === void 0) {
     return serveIssues;
   }
   if (!isRecord(raw.config)) {
     return [
       ...serveIssues,
-      schemaIssue(
+      schemaIssue({
         file,
-        "config",
-        "`config` \u306F `cascade`\u30FB`applyToExport` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
-      )
+        where: "config",
+        message: "`config` \u306F `cascade`\u30FB`applyToExport` \u3092\u6301\u3064\u30AD\u30FC\u3068\u5024\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+      })
     ];
   }
   const issues = [...serveIssues];
@@ -16846,11 +16988,11 @@ var validateSettingsKeys = (raw, file) => {
     const value = raw.config[key];
     if (value !== void 0 && typeof value !== "boolean") {
       issues.push(
-        schemaIssue(
+        schemaIssue({
           file,
-          `config.${key}`,
-          `\`config.${key}\` \u306F true \u304B false \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-        )
+          where: `config.${key}`,
+          message: `\`config.${key}\` \u306F true \u304B false \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+        })
       );
     }
   }
@@ -16861,13 +17003,16 @@ var validateSettingsKeys = (raw, file) => {
 import { connect } from "node:net";
 var CONNECT_TIMEOUT_MS = 1e3;
 var PROBE_HOST = "127.0.0.1";
-var isPortListening = (options) => new Promise((resolve2) => {
-  const socket = connect({ host: PROBE_HOST, port: options.port });
+var isPortListening = ({
+  port,
+  timeoutMs
+}) => new Promise((resolve2) => {
+  const socket = connect({ host: PROBE_HOST, port });
   const finish = (listening) => {
     socket.destroy();
     resolve2(listening);
   };
-  socket.setTimeout(options.timeoutMs, () => finish(false));
+  socket.setTimeout(timeoutMs, () => finish(false));
   socket.once("connect", () => finish(true));
   socket.once("error", () => finish(false));
 });
@@ -16876,8 +17021,8 @@ var DEFAULT_PORT = 8782;
 var INVALID_PORT_MESSAGE = "MDMARK_PORT \u306E\u5024 {value} \u306F\u30DD\u30FC\u30C8\u306B\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30021\u301C65535 \u306E\u6574\u6570\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
 var MIN_PORT = 1;
 var MAX_PORT = 65535;
-function readPort(options) {
-  const value = options.env[PORT_ENV];
+var readPort = ({ env }) => {
+  const value = env[PORT_ENV];
   if (value === void 0 || value === "") {
     return DEFAULT_PORT;
   }
@@ -16886,7 +17031,7 @@ function readPort(options) {
     throw new CliError(INVALID_PORT_MESSAGE.replace("{value}", value));
   }
   return port;
-}
+};
 
 // src/plugin/setup/paths.ts
 var DEFAULT_SESSION_NAME = "mdmark-mcp";
@@ -16895,17 +17040,23 @@ var SERVE_LOG_FILE = "serve.log";
 var SetupError = class extends Error {
   name = "SetupError";
   exitCode;
-  constructor(message, exitCode = 1) {
+  constructor({
+    message,
+    exitCode = 1
+  }) {
     super(message);
     this.exitCode = exitCode;
   }
 };
-var expandHome = (value, home) => value === "~" || value.startsWith("~/") ? join2(home, value.slice(1)) : value;
+var expandHome = ({
+  value,
+  home
+}) => value === "~" || value.startsWith("~/") ? join2(home, value.slice(1)) : value;
 var resolveSetupPaths = (env) => {
   const home = env.HOME || homedir();
   const expanded = (name) => {
     const value = env[name];
-    return value ? expandHome(value, home) : void 0;
+    return value ? expandHome({ value, home }) : void 0;
   };
   const defaultSettings = resolveSettingsPath({
     env: { XDG_CONFIG_HOME: expanded("XDG_CONFIG_HOME") },
@@ -16923,56 +17074,67 @@ var resolveSetupPaths = (env) => {
     port: readPort({ env })
   };
 };
-var readServeValue = (settings, key) => {
+var readServeValue = ({
+  settings,
+  key
+}) => {
   const serve = settings?.serve;
-  return typeof serve === "object" && serve !== null ? serve[key] : void 0;
+  return isRecord(serve) ? serve[key] : void 0;
 };
 var readSessionName = (settings) => {
-  const session = readServeValue(settings, "tmuxSession");
+  const session = readServeValue({ settings, key: "tmuxSession" });
   return typeof session === "string" ? session : DEFAULT_SESSION_NAME;
 };
 var readUnitName = (settings) => {
-  const unit = readServeValue(settings, "systemdUnit");
+  const unit = readServeValue({ settings, key: "systemdUnit" });
   return typeof unit === "string" ? unit : DEFAULT_UNIT_NAME;
 };
 var readLauncherSetting = (settings) => {
-  const value = readServeValue(settings, "launcher");
+  const value = readServeValue({ settings, key: "launcher" });
   return value === "systemd" || value === "tmux" ? value : "auto";
 };
-var resolveUnitPath = (options) => {
-  const home = options.env.HOME || homedir();
-  const config2 = options.env.XDG_CONFIG_HOME ? expandHome(options.env.XDG_CONFIG_HOME, home) : join2(home, ".config");
-  return join2(config2, "systemd", "user", `${options.unit}.service`);
+var resolveUnitPath = ({
+  env,
+  unit
+}) => {
+  const home = env.HOME || homedir();
+  const config2 = env.XDG_CONFIG_HOME ? expandHome({ value: env.XDG_CONFIG_HOME, home }) : join2(home, ".config");
+  return join2(config2, "systemd", "user", `${unit}.service`);
 };
-var parseYaml = (text, path) => {
+var parseYaml = ({ text, path }) => {
   try {
     return (0, import_yaml2.parse)(text);
   } catch (error2) {
     if (error2 instanceof import_yaml2.YAMLParseError) {
       const line = error2.linePos?.[0].line ?? 1;
-      throw new SetupError(
-        `${path} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}`
-      );
+      throw new SetupError({
+        message: `${path} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}`
+      });
     }
     throw error2;
   }
 };
-var readYamlFile = async (options) => {
+var readYamlFile = async ({
+  readFile: readFile5,
+  path
+}) => {
   let text;
   try {
-    text = await options.readFile(options.path);
+    text = await readFile5(path);
   } catch (error2) {
-    if (error2.code === "ENOENT") {
+    if (errorCodeOf(error2) === "ENOENT") {
       return void 0;
     }
     throw error2;
   }
-  const raw = parseYaml(text, options.path);
+  const raw = parseYaml({ text, path });
   if (raw === null || raw === void 0) {
     return { text, raw: {} };
   }
-  if (typeof raw !== "object" || Array.isArray(raw)) {
-    throw new SetupError(`${options.path} \u304C\u30AD\u30FC\u3068\u5024\u306E\u69CB\u9020\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002`);
+  if (!isRecord(raw)) {
+    throw new SetupError({
+      message: `${path} \u304C\u30AD\u30FC\u3068\u5024\u306E\u69CB\u9020\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002`
+    });
   }
   return { text, raw };
 };
@@ -40687,18 +40849,24 @@ import { join as join3 } from "node:path";
 var UNIT_BASE_PATH = "/usr/local/bin:/usr/bin:/bin";
 var SYSTEMD_USABLE_STATES = ["running", "degraded", "starting"];
 var hasSystemd = async (run) => SYSTEMD_USABLE_STATES.includes(
-  (await run("systemctl", ["--user", "is-system-running"])).stdout.trim()
+  (await run({ command: "systemctl", args: ["--user", "is-system-running"] })).stdout.trim()
 );
 var escapeUnitValue = (value) => value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%");
-var buildUnitFile = (options) => {
+var buildUnitFile = ({
+  port,
+  settingsPath,
+  stateDir,
+  path,
+  command: commandOption
+}) => {
   const environment = [
-    `MDMARK_PORT=${options.port}`,
-    `MDMARK_CONFIG=${options.settingsPath}`,
-    `MDMARK_STATE_DIR=${options.stateDir}`,
+    `MDMARK_PORT=${port}`,
+    `MDMARK_CONFIG=${settingsPath}`,
+    `MDMARK_STATE_DIR=${stateDir}`,
     "MDMARK_LAUNCHER=systemd",
-    `PATH=${options.path}`
+    `PATH=${path}`
   ].map((value) => `Environment="${escapeUnitValue(value)}"`);
-  const command = options.command.replaceAll("'", "'\\''").replaceAll("%", "%%").replaceAll("$", "$$$$");
+  const command = commandOption.replaceAll("'", "'\\''").replaceAll("%", "%%").replaceAll("$", "$$$$");
   return [
     "[Unit]",
     "Description=mdmark MCP server",
@@ -40713,32 +40881,39 @@ var buildUnitFile = (options) => {
     ""
   ].join("\n");
 };
-var buildUnitPathEnv = (options) => {
-  const dirs = (options.path ?? "").split(":").filter((dir) => dir !== "");
+var buildUnitPathEnv = ({
+  path,
+  isExecutable: isExecutable2
+}) => {
+  const dirs = (path ?? "").split(":").filter((dir) => dir !== "");
   const found = ["node", "npx"].flatMap((name) => {
-    const dir = dirs.find(
-      (candidate) => options.isExecutable(join3(candidate, name))
-    );
+    const dir = dirs.find((candidate) => isExecutable2(join3(candidate, name)));
     return dir === void 0 ? [] : [dir];
   });
   return [.../* @__PURE__ */ new Set([...found, ...UNIT_BASE_PATH.split(":")])].join(":");
 };
-var readUnitState = async (options) => {
-  const { stdout } = await options.run("systemctl", [
-    "--user",
-    "show",
-    "-p",
-    "ActiveState",
-    "-p",
-    "SubState",
-    "-p",
-    "NRestarts",
-    "-p",
-    "MainPID",
-    "-p",
-    "UnitFileState",
-    `${options.unit}.service`
-  ]);
+var readUnitState = async ({
+  run,
+  unit
+}) => {
+  const { stdout } = await run({
+    command: "systemctl",
+    args: [
+      "--user",
+      "show",
+      "-p",
+      "ActiveState",
+      "-p",
+      "SubState",
+      "-p",
+      "NRestarts",
+      "-p",
+      "MainPID",
+      "-p",
+      "UnitFileState",
+      `${unit}.service`
+    ]
+  });
   const values = new Map(
     stdout.split("\n").filter((line) => line.includes("=")).map((line) => {
       const at = line.indexOf("=");
@@ -40756,10 +40931,19 @@ var readUnitState = async (options) => {
 var hasUnitExited = (state) => state.nRestarts >= 1 || state.subState === "auto-restart" || state.activeState === "failed";
 
 // src/plugin/setup/status.ts
-var hasTmux = async (run) => (await run("tmux", ["-V"])).code === 0;
-var hasSession = async (options) => (await options.run("tmux", ["has-session", "-t", `=${options.session}`])).code === 0;
-var settingsStatus = (options) => {
-  const { paths, settings, targetVersion } = options;
+var hasTmux = async (run) => (await run({ command: "tmux", args: ["-V"] })).code === 0;
+var hasSession = async ({
+  run,
+  session
+}) => (await run({
+  command: "tmux",
+  args: ["has-session", "-t", `=${session}`]
+})).code === 0;
+var settingsStatus = ({
+  paths,
+  settings,
+  targetVersion
+}) => {
   const version2 = settings?.raw.version;
   return {
     path: paths.settingsPath,
@@ -40769,14 +40953,21 @@ var settingsStatus = (options) => {
     target_version: targetVersion
   };
 };
-var resolveLauncher = (setting, systemdAvailable) => {
+var resolveLauncher = ({
+  setting,
+  systemdAvailable
+}) => {
   if (setting !== "auto") {
     return setting;
   }
   return systemdAvailable ? "systemd" : "tmux";
 };
-var readTerminalStatus = async (options) => {
-  const paths = resolveSetupPaths(options.env);
+var readTerminalStatus = async ({
+  env,
+  run,
+  version: version2
+}) => {
+  const paths = resolveSetupPaths(env);
   const settings = await readYamlFile({
     path: paths.settingsPath,
     readFile: (path) => readFile(path, "utf8")
@@ -40784,21 +40975,21 @@ var readTerminalStatus = async (options) => {
   const session = readSessionName(settings?.raw);
   const unit = readUnitName(settings?.raw);
   const setting = readLauncherSetting(settings?.raw);
-  const available = await hasTmux(options.run);
-  const systemdAvailable = await hasSystemd(options.run);
-  const unitState = systemdAvailable ? await readUnitState({ run: options.run, unit }) : void 0;
+  const available = await hasTmux(run);
+  const systemdAvailable = await hasSystemd(run);
+  const unitState = systemdAvailable ? await readUnitState({ run, unit }) : void 0;
   return {
     settings: settingsStatus({
       paths,
       settings,
-      targetVersion: options.version
+      targetVersion: version2
     }),
     server: {
       port: paths.port,
       session,
-      session_exists: available && await hasSession({ run: options.run, session }),
+      session_exists: available && await hasSession({ run, session }),
       unit,
-      unit_path: resolveUnitPath({ env: options.env, unit }),
+      unit_path: resolveUnitPath({ env, unit }),
       unit_active: unitState?.activeState === "active",
       unit_enabled: unitState?.enabled === true,
       listening: await isPortListening({
@@ -40808,7 +40999,10 @@ var readTerminalStatus = async (options) => {
     },
     tmux: { available },
     systemd: { available: systemdAvailable },
-    launcher: { setting, resolved: resolveLauncher(setting, systemdAvailable) },
+    launcher: {
+      setting,
+      resolved: resolveLauncher({ setting, systemdAvailable })
+    },
     state: { dir: paths.stateDir, log: paths.logPath }
   };
 };
@@ -40819,27 +41013,36 @@ var POLL_INTERVAL_MS = 1e3;
 var PORT_RELEASE_TIMEOUT_SEC = 10;
 var LOG_TAIL_LINES = 20;
 var quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
-var buildTmuxArgs = (options) => [
+var buildTmuxArgs = ({
+  session,
+  port,
+  settingsPath,
+  stateDir,
+  command,
+  logPath
+}) => [
   "new-session",
   "-d",
   "-s",
-  options.session,
+  session,
   "-e",
-  `MDMARK_PORT=${options.port}`,
+  `MDMARK_PORT=${port}`,
   "-e",
-  `MDMARK_CONFIG=${options.settingsPath}`,
+  `MDMARK_CONFIG=${settingsPath}`,
   "-e",
-  `MDMARK_STATE_DIR=${options.stateDir}`,
+  `MDMARK_STATE_DIR=${stateDir}`,
   "-e",
   "MDMARK_LAUNCHER=tmux",
   "sh",
   "-c",
-  `${options.command} 2>&1 | tee -a ${quote(options.logPath)}`
+  `${command} 2>&1 | tee -a ${quote(logPath)}`
 ];
-var listToolNames = async (options) => {
+var listToolNames = async ({
+  port
+}) => {
   const client = new Client({ name: "mdmark-setup", version: "0.0.0" });
   const transport = new StreamableHTTPClientTransport(
-    new URL(`http://127.0.0.1:${options.port}/mcp`)
+    new URL(`http://127.0.0.1:${port}/mcp`)
   );
   await client.connect(transport);
   try {
@@ -40853,27 +41056,33 @@ var readLogTail = async (path) => {
   try {
     return (await readFile2(path, "utf8")).trimEnd().split("\n").slice(-LOG_TAIL_LINES).join("\n");
   } catch (error2) {
-    if (error2.code === "ENOENT") {
+    if (errorCodeOf(error2) === "ENOENT") {
       return "";
     }
     throw error2;
   }
 };
-var readJournalTail = async (options) => (await options.run("journalctl", [
-  "--user",
-  "-u",
-  options.unit,
-  "-n",
-  String(LOG_TAIL_LINES),
-  "--no-pager",
-  "-o",
-  "cat"
-])).stdout.trimEnd();
+var readJournalTail = async ({
+  run,
+  unit
+}) => (await run({
+  command: "journalctl",
+  args: [
+    "--user",
+    "-u",
+    unit,
+    "-n",
+    String(LOG_TAIL_LINES),
+    "--no-pager",
+    "-o",
+    "cat"
+  ]
+})).stdout.trimEnd();
 var readUnitFile = async (path) => {
   try {
     return await readFile2(path, "utf8");
   } catch (error2) {
-    if (error2.code === "ENOENT") {
+    if (errorCodeOf(error2) === "ENOENT") {
       return void 0;
     }
     throw error2;
@@ -40893,36 +41102,51 @@ var readTimeoutSec = (env) => {
     return START_TIMEOUT_SEC;
   }
   if (!/^\d+$/.test(value)) {
-    throw new SetupError(
-      `MDMARK_START_TIMEOUT_SEC \u306E\u5024 ${value} \u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    );
+    throw new SetupError({
+      message: `MDMARK_START_TIMEOUT_SEC \u306E\u5024 ${value} \u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    });
   }
   return Number(value);
 };
-var portInUse = (port, detail) => new SetupError(
-  `\u30DD\u30FC\u30C8 ${port} \u3067 ${detail}\u3002\u307B\u304B\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u4F7F\u7528\u3057\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
-);
-var resolveLauncher2 = (options) => {
-  const fromSetting = options.setting === "auto" ? options.systemdAvailable ? "systemd" : "tmux" : options.setting;
-  const launcher = options.argument ?? fromSetting;
-  const usable = launcher === "systemd" ? options.systemdAvailable : options.tmuxAvailable;
+var portInUse = ({
+  port,
+  detail
+}) => new SetupError({
+  message: `\u30DD\u30FC\u30C8 ${port} \u3067 ${detail}\u3002\u307B\u304B\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u4F7F\u7528\u3057\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
+});
+var resolveLauncher2 = ({
+  setting,
+  systemdAvailable,
+  argument,
+  tmuxAvailable,
+  port,
+  command
+}) => {
+  const fromSetting = setting === "auto" ? systemdAvailable ? "systemd" : "tmux" : setting;
+  const launcher = argument ?? fromSetting;
+  const usable = launcher === "systemd" ? systemdAvailable : tmuxAvailable;
   if (!usable) {
-    const missing = options.argument === void 0 && options.setting === "auto" ? "systemd --user \u3082 tmux \u3082\u4F7F\u3048\u307E\u305B\u3093" : launcher === "systemd" ? "systemd --user \u304C\u4F7F\u3048\u307E\u305B\u3093" : "tmux \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093";
-    throw new SetupError(
-      `${missing}\u3002\u7AEF\u672B\u3092\u958B\u3044\u305F\u307E\u307E\u6B21\u306E\u30B3\u30DE\u30F3\u30C9\u3067\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u3092\u52D5\u304B\u3057\u3066\u304F\u3060\u3055\u3044: MDMARK_PORT=${options.port} ${options.command}`,
-      2
-    );
+    const missing = argument === void 0 && setting === "auto" ? "systemd --user \u3082 tmux \u3082\u4F7F\u3048\u307E\u305B\u3093" : launcher === "systemd" ? "systemd --user \u304C\u4F7F\u3048\u307E\u305B\u3093" : "tmux \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093";
+    throw new SetupError({
+      message: `${missing}\u3002\u7AEF\u672B\u3092\u958B\u3044\u305F\u307E\u307E\u6B21\u306E\u30B3\u30DE\u30F3\u30C9\u3067\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u3092\u52D5\u304B\u3057\u3066\u304F\u3060\u3055\u3044: MDMARK_PORT=${port} ${command}`,
+      exitCode: 2
+    });
   }
-  return { launcher, migrate: options.argument === void 0 };
+  return { launcher, migrate: argument === void 0 };
 };
-var waitForListening = async (options) => {
-  const deadline = Date.now() + options.timeoutSec * 1e3;
+var waitForListening = async ({
+  timeoutSec,
+  hasExited,
+  port,
+  sleep: sleep2
+}) => {
+  const deadline = Date.now() + timeoutSec * 1e3;
   for (; ; ) {
-    if (await options.hasExited()) {
+    if (await hasExited()) {
       return "exited";
     }
     if (await isPortListening({
-      port: options.port,
+      port,
       timeoutMs: CONNECT_TIMEOUT_MS
     })) {
       return "listening";
@@ -40930,34 +41154,55 @@ var waitForListening = async (options) => {
     if (Date.now() >= deadline) {
       return "timed_out";
     }
-    await options.sleep(POLL_INTERVAL_MS);
+    await sleep2(POLL_INTERVAL_MS);
   }
 };
-var waitForPortReleased = async (options) => {
+var waitForPortReleased = async ({
+  port,
+  sleep: sleep2
+}) => {
   const deadline = Date.now() + PORT_RELEASE_TIMEOUT_SEC * 1e3;
-  while (await isPortListening({ port: options.port, timeoutMs: CONNECT_TIMEOUT_MS })) {
+  while (await isPortListening({ port, timeoutMs: CONNECT_TIMEOUT_MS })) {
     if (Date.now() >= deadline) {
-      throw portInUse(
-        options.port,
-        `\u6B62\u3081\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u53D7\u3051\u304C ${PORT_RELEASE_TIMEOUT_SEC} \u79D2\u306E\u9593\u306B\u89E3\u653E\u3055\u308C\u307E\u305B\u3093`
-      );
+      throw portInUse({
+        port,
+        detail: `\u6B62\u3081\u305F\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u306E\u5F85\u3061\u53D7\u3051\u304C ${PORT_RELEASE_TIMEOUT_SEC} \u79D2\u306E\u9593\u306B\u89E3\u653E\u3055\u308C\u307E\u305B\u3093`
+      });
     }
-    await options.sleep(POLL_INTERVAL_MS);
+    await sleep2(POLL_INTERVAL_MS);
   }
 };
-var startWithSystemd = async (options) => {
-  const { paths, unit, run, sleep: sleep2 } = options;
+var startWithSystemd = async ({
+  paths,
+  unit,
+  run,
+  sleep: sleep2,
+  env,
+  command,
+  session,
+  migrate,
+  writeFile: writeFile3
+}) => {
   const changes = [];
-  if (await closeTmuxSession(options)) {
+  if (await closeTmuxSession({
+    paths,
+    unit,
+    run,
+    sleep: sleep2,
+    env,
+    command,
+    session,
+    migrate
+  })) {
     changes.push("tmux_session_closed");
   }
-  const unitPath = resolveUnitPath({ env: options.env, unit });
+  const unitPath = resolveUnitPath({ env, unit });
   const content = buildUnitFile({
     port: paths.port,
     settingsPath: paths.settingsPath,
     stateDir: paths.stateDir,
-    path: buildUnitPathEnv({ path: options.env.PATH, isExecutable }),
-    command: options.command
+    path: buildUnitPathEnv({ path: env.PATH, isExecutable }),
+    command
   });
   const same = await readUnitFile(unitPath) === content;
   const state = await readUnitState({ run, unit });
@@ -40977,16 +41222,16 @@ var startWithSystemd = async (options) => {
     return { result: "already_running", changes, launcher: "systemd" };
   }
   if (!same) {
-    await writeUnitFile({ ...options, unitPath, content });
+    await writeUnitFile({ run, writeFile: writeFile3, unitPath, content });
     changes.push("unit_written");
   }
-  await run(
-    "systemctl",
-    active ? ["--user", "restart", unit] : ["--user", "enable", "--now", unit]
-  );
+  await run({
+    command: "systemctl",
+    args: active ? ["--user", "restart", unit] : ["--user", "enable", "--now", unit]
+  });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(options.env),
+    timeoutSec: readTimeoutSec(env),
     hasExited: async () => hasUnitExited(await readUnitState({ run, unit })),
     sleep: sleep2
   });
@@ -40999,61 +41244,105 @@ var startWithSystemd = async (options) => {
   }
   return await failSystemdStart({ waited, run, unit });
 };
-var isUnitRunning = async (options) => {
-  const { state, same, listening, run, unit } = options;
+var isUnitRunning = async ({
+  state,
+  same,
+  listening,
+  run,
+  unit,
+  port
+}) => {
   const active = state.activeState === "active";
   if (active && same && listening) {
     if (!state.enabled) {
-      await run("systemctl", ["--user", "enable", unit]);
+      await run({ command: "systemctl", args: ["--user", "enable", unit] });
     }
     return true;
   }
   if (!active && listening) {
-    throw portInUse(
-      options.port,
-      `unit ${unit} \u306E\u5916\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u5F85\u3061\u53D7\u3051\u3066\u3044\u308B\u305F\u3081\u3001\u8D77\u52D5\u3057\u3066\u3044\u307E\u305B\u3093`
-    );
+    throw portInUse({
+      port,
+      detail: `unit ${unit} \u306E\u5916\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u5F85\u3061\u53D7\u3051\u3066\u3044\u308B\u305F\u3081\u3001\u8D77\u52D5\u3057\u3066\u3044\u307E\u305B\u3093`
+    });
   }
   return false;
 };
-var writeUnitFile = async (options) => {
-  await mkdir(dirname2(options.unitPath), { recursive: true });
-  await options.writeFile(options.unitPath, options.content);
-  await options.run("systemctl", ["--user", "daemon-reload"]);
+var writeUnitFile = async ({
+  unitPath,
+  writeFile: writeFile3,
+  content,
+  run
+}) => {
+  await mkdir(dirname2(unitPath), { recursive: true });
+  await writeFile3({ path: unitPath, data: content });
+  await run({
+    command: "systemctl",
+    args: ["--user", "daemon-reload"]
+  });
 };
-var closeTmuxSession = async (options) => {
-  const { paths, session, run, sleep: sleep2 } = options;
-  if (!options.migrate || !await hasSession({ run, session })) {
+var closeTmuxSession = async ({
+  paths,
+  session,
+  run,
+  sleep: sleep2,
+  migrate
+}) => {
+  if (!migrate || !await hasSession({ run, session })) {
     return false;
   }
-  await run("tmux", ["kill-session", "-t", `=${session}`]);
+  await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
   await waitForPortReleased({ port: paths.port, sleep: sleep2 });
   return true;
 };
-var failSystemdStart = async (options) => {
-  const { waited, run, unit } = options;
-  await run("systemctl", ["--user", "disable", "--now", unit]);
+var failSystemdStart = async ({
+  waited,
+  run,
+  unit
+}) => {
+  await run({
+    command: "systemctl",
+    args: ["--user", "disable", "--now", unit]
+  });
   const journal = await readJournalTail({ run, unit });
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve \u304C\u7D42\u308F\u3063\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
+    throw new SetupError({
+      message: `mdmark serve \u304C\u7D42\u308F\u3063\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
 ${journal}
 \u30DD\u30FC\u30C8\u304C\u4F7F\u7528\u3055\u308C\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
-    );
+    });
   }
-  throw new SetupError(
-    `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
+  throw new SetupError({
+    message: `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
 ${journal}
 \u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`,
-    3
-  );
+    exitCode: 3
+  });
 };
-var startWithTmux = async (options) => {
-  const { paths, session, run, sleep: sleep2 } = options;
+var startWithTmux = async ({
+  paths,
+  session,
+  run,
+  sleep: sleep2,
+  systemdAvailable,
+  command,
+  env,
+  unit,
+  migrate
+}) => {
   const changes = [];
   const listening = () => isPortListening({ port: paths.port, timeoutMs: CONNECT_TIMEOUT_MS });
-  if (options.systemdAvailable) {
-    const unitStep = await settleUnit({ ...options, listening });
+  if (systemdAvailable) {
+    const unitStep = await settleUnit({
+      paths,
+      session,
+      run,
+      sleep: sleep2,
+      command,
+      env,
+      unit,
+      migrate,
+      listening
+    });
     if (unitStep === "running") {
       return { result: "already_running", changes, launcher: "systemd" };
     }
@@ -41066,30 +41355,30 @@ var startWithTmux = async (options) => {
     if (await listening()) {
       return { result: "already_running", changes, launcher: "tmux" };
     }
-    await run("tmux", ["kill-session", "-t", `=${session}`]);
+    await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
     result = "restarted";
   }
   if (await listening()) {
-    throw portInUse(
-      paths.port,
-      `\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u306E\u5916\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u5F85\u3061\u53D7\u3051\u3066\u3044\u308B\u305F\u3081\u3001\u8D77\u52D5\u3057\u3066\u3044\u307E\u305B\u3093`
-    );
+    throw portInUse({
+      port: paths.port,
+      detail: `\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u306E\u5916\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u5F85\u3061\u53D7\u3051\u3066\u3044\u308B\u305F\u3081\u3001\u8D77\u52D5\u3057\u3066\u3044\u307E\u305B\u3093`
+    });
   }
   await mkdir(paths.stateDir, { recursive: true });
-  await run(
-    "tmux",
-    buildTmuxArgs({
+  await run({
+    command: "tmux",
+    args: buildTmuxArgs({
       session,
       port: paths.port,
       settingsPath: paths.settingsPath,
       stateDir: paths.stateDir,
       logPath: paths.logPath,
-      command: options.command
+      command
     })
-  );
+  });
   const waited = await waitForListening({
     port: paths.port,
-    timeoutSec: readTimeoutSec(options.env),
+    timeoutSec: readTimeoutSec(env),
     hasExited: async () => !await hasSession({ run, session }),
     sleep: sleep2
   });
@@ -41098,51 +41387,70 @@ var startWithTmux = async (options) => {
   }
   return await failTmuxStart({ waited, run, session, logPath: paths.logPath });
 };
-var settleUnit = async (options) => {
-  const { paths, unit, run, sleep: sleep2 } = options;
+var settleUnit = async ({
+  paths,
+  unit,
+  run,
+  sleep: sleep2,
+  migrate,
+  listening
+}) => {
   const state = await readUnitState({ run, unit });
   const active = state.activeState === "active";
-  if (options.migrate && (active || state.enabled)) {
-    await run("systemctl", ["--user", "disable", "--now", unit]);
+  if (migrate && (active || state.enabled)) {
+    await run({
+      command: "systemctl",
+      args: ["--user", "disable", "--now", unit]
+    });
     await waitForPortReleased({ port: paths.port, sleep: sleep2 });
     return "disabled";
   }
-  if (!options.migrate && active && await options.listening()) {
+  if (!migrate && active && await listening()) {
     return "running";
   }
   return "none";
 };
-var failTmuxStart = async (options) => {
-  const { waited, run, session, logPath } = options;
+var failTmuxStart = async ({
+  waited,
+  run,
+  session,
+  logPath
+}) => {
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve \u304C\u7D42\u308F\u308A\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
+    throw new SetupError({
+      message: `mdmark serve \u304C\u7D42\u308F\u308A\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
 ${await readLogTail(logPath)}
 \u30DD\u30FC\u30C8\u304C\u4F7F\u7528\u3055\u308C\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
-    );
+    });
   }
-  await run("tmux", ["kill-session", "-t", `=${session}`]);
-  throw new SetupError(
-    `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u3092\u9589\u3058\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
+  await run({ command: "tmux", args: ["kill-session", "-t", `=${session}`] });
+  throw new SetupError({
+    message: `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u3092\u9589\u3058\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
 ${await readLogTail(logPath)}
 \u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`,
-    3
-  );
+    exitCode: 3
+  });
 };
 var listServerTools = async (port) => {
   try {
     return await listToolNames({ port });
   } catch (error2) {
-    throw portInUse(
+    throw portInUse({
       port,
-      `\u5F85\u3061\u53D7\u3051\u3066\u3044\u308B\u30D7\u30ED\u30BB\u30B9\u304B\u3089 MCP \u306E\u30C4\u30FC\u30EB\u306E\u4E00\u89A7\u3092\u53D7\u3051\u53D6\u308C\u307E\u305B\u3093\uFF08${error2 instanceof Error ? error2.message : String(error2)}\uFF09`
-    );
+      detail: `\u5F85\u3061\u53D7\u3051\u3066\u3044\u308B\u30D7\u30ED\u30BB\u30B9\u304B\u3089 MCP \u306E\u30C4\u30FC\u30EB\u306E\u4E00\u89A7\u3092\u53D7\u3051\u53D6\u308C\u307E\u305B\u3093\uFF08${error2 instanceof Error ? error2.message : String(error2)}\uFF09`
+    });
   }
 };
-var startServer = async (options) => {
-  const { env, run, sleep: sleep2 } = options;
+var startServer = async ({
+  env,
+  run,
+  sleep: sleep2,
+  version: version2,
+  launcher,
+  writeFile: writeFile3
+}) => {
   const paths = resolveSetupPaths(env);
-  const command = env.MDMARK_SERVE_COMMAND || `npx -y github:shuhei1101/mdmark#${options.version} serve`;
+  const command = env.MDMARK_SERVE_COMMAND || `npx -y github:shuhei1101/mdmark#${version2} serve`;
   const settings = await readYamlFile({
     path: paths.settingsPath,
     readFile: (path) => readFile2(path, "utf8")
@@ -41151,7 +41459,7 @@ var startServer = async (options) => {
   const session = readSessionName(settings?.raw);
   const systemdAvailable = await hasSystemd(run);
   const choice = resolveLauncher2({
-    argument: options.launcher,
+    argument: launcher,
     setting: readLauncherSetting(settings?.raw),
     systemdAvailable,
     tmuxAvailable: await hasTmux(run),
@@ -41168,7 +41476,7 @@ var startServer = async (options) => {
     run,
     sleep: sleep2
   };
-  const outcome = choice.launcher === "systemd" ? await startWithSystemd({ ...launch, writeFile: options.writeFile }) : await startWithTmux({ ...launch, systemdAvailable });
+  const outcome = choice.launcher === "systemd" ? await startWithSystemd({ ...launch, writeFile: writeFile3 }) : await startWithTmux({ ...launch, systemdAvailable });
   const tools = await listServerTools(paths.port);
   const bySystemd = outcome.launcher === "systemd";
   return {
@@ -41196,9 +41504,9 @@ var CONFIG_ENV = "MDMARK_CONFIG";
 var parseSetArgs = (args) => args.map((arg) => {
   const index = arg.indexOf("=");
   if (index <= 0) {
-    throw new SetupError(
-      `--set ${arg} \u306F {\u30AD\u30FC}={\u5024} \u306E\u69CB\u9020\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    );
+    throw new SetupError({
+      message: `--set ${arg} \u306F {\u30AD\u30FC}={\u5024} \u306E\u69CB\u9020\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
+    });
   }
   return {
     path: arg.slice(0, index).split("."),
@@ -41209,7 +41517,7 @@ var readIfExists = async (path) => {
   try {
     return await readFile3(path, "utf8");
   } catch (error2) {
-    if (error2.code === "ENOENT") {
+    if (errorCodeOf(error2) === "ENOENT") {
       return void 0;
     }
     throw error2;
@@ -41217,51 +41525,63 @@ var readIfExists = async (path) => {
 };
 var assertNoIssues = (issues) => {
   if (issues.length > 0) {
-    throw new SetupError(
-      `${issues.map((issue2) => `${issue2.where}: ${issue2.message}`).join("\n")}
+    throw new SetupError({
+      message: `${issues.map((issue2) => `${issue2.where}: ${issue2.message}`).join("\n")}
 \u4F55\u3082\u66F8\u304D\u8FBC\u3093\u3067\u3044\u307E\u305B\u3093\u3002`
-    );
+    });
   }
 };
-var applySets = async (options) => {
-  const existing = await readIfExists(options.path);
-  const doc = (0, import_yaml3.parseDocument)(
-    existing ?? await readFile3(options.templatePath, "utf8")
-  );
+var applySets = async ({
+  path,
+  templatePath,
+  version: version2,
+  sets
+}) => {
+  const existing = await readIfExists(path);
+  const doc = (0, import_yaml3.parseDocument)(existing ?? await readFile3(templatePath, "utf8"));
   if (existing === void 0) {
-    doc.set("version", options.version);
+    doc.set("version", version2);
   }
-  for (const set of options.sets) {
+  for (const set of sets) {
     doc.setIn(set.path, set.value);
   }
   return doc;
 };
-var writeClaudeEnv = async (options) => {
-  const text = await readIfExists(options.path);
+var writeClaudeEnv = async ({
+  path,
+  key,
+  value
+}) => {
+  const text = await readIfExists(path);
   const settings = text === void 0 ? {} : JSON.parse(text);
-  const env = settings.env ?? {};
-  if (env[options.key] === options.value) {
+  const env = isRecord(settings.env) ? settings.env : {};
+  if (env[key] === value) {
     return false;
   }
-  settings.env = { ...env, [options.key]: options.value };
-  await mkdir2(dirname3(options.path), { recursive: true });
-  await writeFile(options.path, `${JSON.stringify(settings, null, 2)}
+  settings.env = { ...env, [key]: value };
+  await mkdir2(dirname3(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(settings, null, 2)}
 `);
   return true;
 };
-var writeSettings = async (options) => {
-  const paths = resolveSetupPaths(options.env);
-  const sets = parseSetArgs(options.sets);
+var writeSettings = async ({
+  env,
+  sets: setsOption,
+  pluginRoot,
+  version: version2
+}) => {
+  const paths = resolveSetupPaths(env);
+  const sets = parseSetArgs(setsOption);
   const doc = await applySets({
     path: paths.settingsPath,
-    templatePath: join4(options.pluginRoot, SETTINGS_TEMPLATE),
-    version: options.version,
+    templatePath: join4(pluginRoot, SETTINGS_TEMPLATE),
+    version: version2,
     sets
   });
   const raw = doc.toJS();
   assertNoIssues([
-    ...validateConfig(raw, paths.settingsPath).issues,
-    ...validateSettingsKeys(raw, paths.settingsPath)
+    ...validateConfig({ raw, file: paths.settingsPath }).issues,
+    ...validateSettingsKeys({ raw, file: paths.settingsPath })
   ]);
   await mkdir2(dirname3(paths.settingsPath), { recursive: true });
   await writeFile(
@@ -41278,24 +41598,29 @@ var writeSettings = async (options) => {
   }
   return { written, keys: sets.map((set) => set.path.join(".")) };
 };
-var writeConfig = async (options) => {
-  const sets = parseSetArgs(options.sets);
+var writeConfig = async ({
+  sets: setsOption,
+  dir,
+  pluginRoot,
+  version: version2
+}) => {
+  const sets = parseSetArgs(setsOption);
   const settingsOnly = sets.find(
     (set) => SETTINGS_ONLY_ROOTS2.includes(set.path[0] ?? "")
   );
   if (settingsOnly) {
-    throw new SetupError(
-      `${settingsOnly.path.join(".")} \u306F\u7AEF\u672B\u306E\u8A2D\u5B9A\u3060\u3051\u304C\u6301\u3064\u30AD\u30FC\u3067\u3059\u3002mdmark.config.yaml \u306B\u306F\u66F8\u304D\u8FBC\u3081\u307E\u305B\u3093\u3002`
-    );
+    throw new SetupError({
+      message: `${settingsOnly.path.join(".")} \u306F\u7AEF\u672B\u306E\u8A2D\u5B9A\u3060\u3051\u304C\u6301\u3064\u30AD\u30FC\u3067\u3059\u3002mdmark.config.yaml \u306B\u306F\u66F8\u304D\u8FBC\u3081\u307E\u305B\u3093\u3002`
+    });
   }
-  const path = join4(options.dir, CONFIG_FILE);
+  const path = join4(dir, CONFIG_FILE);
   const doc = await applySets({
     path,
-    templatePath: join4(options.pluginRoot, CONFIG_TEMPLATE),
-    version: options.version,
+    templatePath: join4(pluginRoot, CONFIG_TEMPLATE),
+    version: version2,
     sets
   });
-  assertNoIssues(validateConfig(doc.toJS(), path).issues);
+  assertNoIssues(validateConfig({ raw: doc.toJS(), file: path }).issues);
   await writeFile(path, doc.toString({ flowCollectionPadding: false }));
   return { written: [path], keys: sets.map((set) => set.path.join(".")) };
 };
@@ -41315,12 +41640,15 @@ var SCHEMAS = {
 var resolveRef = (ref) => {
   const schema = SCHEMAS[ref];
   if (schema === void 0) {
-    throw new SetupError(`Schema ${ref} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002`);
+    throw new SetupError({ message: `Schema ${ref} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002` });
   }
   return schema;
 };
-var listKeys = async (options) => {
-  const { env, target, dir } = options;
+var listKeys = async ({
+  env,
+  target,
+  dir
+}) => {
   const read = (path) => readYamlFile({ path, readFile: (file) => readFile4(file, "utf8") });
   const settings = (await read(resolveSetupPaths(env).settingsPath))?.raw ?? {};
   if (target === "settings") {
@@ -41345,21 +41673,27 @@ var listKeys = async (options) => {
       })
     };
   }
-  throw new SetupError(
-    "keys \u306F --target settings \u304B\u3001--target config \u3068 --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3067\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002"
-  );
+  throw new SetupError({
+    message: "keys \u306F --target settings \u304B\u3001--target config \u3068 --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3067\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002"
+  });
 };
 var checkLauncher = (launcher) => {
   if (launcher === void 0 || launcher === "systemd" || launcher === "tmux") {
     return launcher;
   }
-  throw new SetupError(
-    `start-server \u306E --launcher \u306B\u306F systemd \u304B tmux \u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF08${launcher}\uFF09\u3002${USAGE}`
-  );
+  throw new SetupError({
+    message: `start-server \u306E --launcher \u306B\u306F systemd \u304B tmux \u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF08${launcher}\uFF09\u3002${USAGE}`
+  });
 };
-var runCommand = async (options) => {
+var runCommand = async ({
+  argv,
+  env,
+  pluginRoot,
+  version: version2,
+  run
+}) => {
   const { values, positionals } = parseArgs({
-    args: options.argv,
+    args: argv,
     options: {
       target: { type: "string" },
       dir: { type: "string" },
@@ -41369,17 +41703,17 @@ var runCommand = async (options) => {
     allowPositionals: true
   });
   const base = {
-    env: options.env,
-    pluginRoot: options.pluginRoot,
-    version: options.version
+    env,
+    pluginRoot,
+    version: version2
   };
   const sets = values.set ?? [];
   switch (positionals[0]) {
     case "status":
-      return await readTerminalStatus({ ...base, run: options.run });
+      return await readTerminalStatus({ ...base, run });
     case "keys":
       return await listKeys({
-        env: options.env,
+        env,
         target: values.target,
         dir: values.dir
       });
@@ -41389,39 +41723,49 @@ var runCommand = async (options) => {
       return await startServer({
         ...base,
         launcher: checkLauncher(values.launcher),
-        run: options.run,
+        run,
         sleep: (ms) => new Promise((resolve2) => setTimeout(resolve2, ms)),
-        writeFile: (path, data) => writeFile2(path, data, "utf8")
+        writeFile: ({ path, data }) => writeFile2(path, data, "utf8")
       });
     case "write-config":
       if (!values.dir) {
-        throw new SetupError(
-          "write-config \u306F --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3092\u4ED8\u3051\u3066\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002"
-        );
+        throw new SetupError({
+          message: "write-config \u306F --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3092\u4ED8\u3051\u3066\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002"
+        });
       }
       return await writeConfig({ ...base, dir: values.dir, sets });
     default:
-      throw new SetupError(USAGE);
+      throw new SetupError({ message: USAGE });
   }
 };
-var runSetup = async (options) => {
+var runSetup = async ({
+  stdout,
+  stderr,
+  argv,
+  env,
+  pluginRoot,
+  version: version2,
+  run
+}) => {
   try {
-    options.stdout(JSON.stringify(await runCommand(options)));
+    stdout(
+      JSON.stringify(await runCommand({ argv, env, pluginRoot, version: version2, run }))
+    );
     return SETUP_EXIT.ok;
   } catch (error2) {
     if (error2 instanceof SetupError) {
-      options.stderr(error2.message);
+      stderr(error2.message);
       return error2.exitCode;
     }
     if (error2 instanceof CliError) {
-      options.stderr(error2.message);
+      stderr(error2.message);
       return SETUP_EXIT.failed;
     }
     throw error2;
   }
 };
-var runExternal = (command, args) => new Promise((resolve2) => {
-  execFile(command, args, (error2, stdout) => {
+var runExternal = ({ command, args }) => new Promise((resolve2) => {
+  execFile(command, args, (...[error2, stdout]) => {
     if (error2 === null) {
       resolve2({ code: 0, stdout });
       return;
@@ -41437,7 +41781,7 @@ if (import.meta.main) {
     argv: process.argv.slice(2),
     env: process.env,
     pluginRoot: join5(import.meta.dirname, ".."),
-    version: localVersionOf("v0.15.0+develop.60448fd"),
+    version: localVersionOf("v0.15.0+develop.af115b2"),
     run: runExternal,
     stdout: (line) => console.log(line),
     stderr: (line) => console.error(line)

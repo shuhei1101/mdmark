@@ -18,7 +18,7 @@ export declare const isMarkOptions: (value: unknown) => value is MarkOptions;
 /** 閉じていない文字の値があるか（`"` の数が奇数） */
 export declare const hasUnclosedString: (text: string) => boolean;
 /** `JSON.parse` が投げたエラーの位置と引数の文字から、記載の警告の本文を作る */
-export declare const jsonErrorMessage: (options: {
+export declare const jsonErrorMessage: ({ text, }: {
     text: string;
     error: unknown;
 }) => string;

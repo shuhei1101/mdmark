@@ -1,5 +1,5 @@
 /** 動画と音声の HTML を返却する */
-export declare function renderMedia(options: {
+export declare const renderMedia: ({ kind, src, alt, caption, width, fixedWidth, maxHeight, poster, autoplay, muted, loop, }: {
     /** 動画か音声か */
     kind: "video" | "audio";
     /** ファイルの URL */
@@ -22,11 +22,11 @@ export declare function renderMedia(options: {
     muted?: boolean;
     /** 繰り返し再生する */
     loop?: boolean;
-}): string;
+}) => string;
 /** `src` からクエリとフラグメントを除いたファイル名 */
-export declare function fileNameOf(src: string): string;
+export declare const fileNameOf: (src: string) => string;
 /** 再生のボタン（ラベルと再生のアイコン、`thumbnail` は `poster` のサムネイル）の HTML を返却する */
-export declare function renderMediaOpener(options: {
+export declare const renderMediaOpener: ({ kind, src, alt, caption, poster, autoplay, muted, loop, opener, inline, }: {
     /** 動画か音声か */
     kind: "video" | "audio";
     /** ファイルの URL */
@@ -47,4 +47,4 @@ export declare function renderMediaOpener(options: {
     opener: "button" | "thumbnail";
     /** 表のセルの中・文の途中か（`false` は段落ごと包む） */
     inline: boolean;
-}): string;
+}) => string;

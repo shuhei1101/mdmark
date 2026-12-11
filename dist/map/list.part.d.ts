@@ -27,4 +27,4 @@ export type MapListArgs = {
     focused?: string | undefined;
 };
 /** 部品設計『mapの一覧』の HTML を返却する（DOM を使用しない） */
-export declare const renderMapList: (args: MapListArgs) => string;
+export declare const renderMapList: ({ collapsed, focused, items, label, }: MapListArgs) => string;

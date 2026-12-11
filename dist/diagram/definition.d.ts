@@ -181,6 +181,10 @@ export type DefinitionResult = {
 };
 /** 図の部品のマーカーの名前 */
 export type DiagramDirective = "chart" | "param";
+/** 図の部品のマーカーの名前 */
+export declare const DIAGRAM_DIRECTIVE_NAMES: readonly DiagramDirective[];
+/** 読み込めた定義が操作できる部品の定義か（グラフの定義は `knob` を持たない） */
+export declare const isParamDefinition: (definition: MdmarkDefinition) => definition is MdmarkParamDefinition;
 /** 廃止した図の部品のマーカーの名前 */
 export type RetiredDiagramDirective = "flow" | "sequence" | "er";
 /** 廃止した図の部品のマーカー。同じ名前の拡張が無い範囲を、描く処理・点検・参照の取り出し・移行の手順が廃止した図として扱う */
@@ -191,7 +195,7 @@ export declare const DIAGRAM_DIRECTIVES: Readonly<Record<DiagramDirective, {
     call: string;
 }>>;
 /** 定義の JSON を読み込む。読み込めないときは、読み込めた最後の行・その行の文字・足りない記号を返却する */
-export declare function parseDefinitionJson(text: string): {
+export declare const parseDefinitionJson: (text: string) => {
     ok: true;
     value: unknown;
 } | {
@@ -201,9 +205,20 @@ export declare function parseDefinitionJson(text: string): {
     missing: string;
 };
 /** マーカーの範囲の `json` のコードブロックを読み込み、種類ごとの構造を確認する。読み込めない箇所は記載の警告の文にして返却する */
-export declare function readDefinition(directive: DiagramDirective, blocks: string[]): DefinitionResult;
+export declare const readDefinition: ({ directive, blocks, }: {
+    directive: DiagramDirective;
+    blocks: string[];
+}) => DefinitionResult;
+/** 読み込んだ定義の値を、種類ごとの構造で確認する */
+export declare const checkDefinitionValue: ({ directive, value, }: {
+    directive: DiagramDirective;
+    value: unknown;
+}) => DefinitionResult;
 /** 読み込めない定義の記載の警告の本文と項目。読み込めない箇所が 2 つ以上あるときは、1 つ目を本文に記載し、残りを項目に並べる */
-export declare function definitionWarning(directive: DiagramDirective, problems: string[]): {
+export declare const definitionWarning: ({ directive, problems, }: {
+    directive: DiagramDirective;
+    problems: string[];
+}) => {
     message: string;
     items: Array<{
         label: string;

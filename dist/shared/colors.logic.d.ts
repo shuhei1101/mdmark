@@ -3,4 +3,4 @@ export declare const COLOR_NAMES: readonly ["blue", "red", "green", "yellow", "o
 /** 色の名前 */
 export type ColorName = (typeof COLOR_NAMES)[number];
 /** 文字が色の名前のどれかと一致するか（大文字と小文字を区別する） */
-export declare function isColorName(value: string): value is ColorName;
+export declare const isColorName: (value: string) => value is ColorName;

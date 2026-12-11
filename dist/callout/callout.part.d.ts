@@ -3,7 +3,7 @@ export type CalloutKind = "note" | "tip" | "important" | "warning" | "caution";
 /** 注意書きの種類（引用の 1 行目に記載できる。知らない種類は `note`） */
 export declare const CALLOUT_KINDS: readonly CalloutKind[];
 /** 注意書きの HTML を返却する */
-export declare function renderCallout(options: {
+export declare const renderCallout: ({ kind, collapsed, open, body, title: titleOption, }: {
     /** 種類 */
     kind: CalloutKind;
     /** 折り畳みか */
@@ -14,4 +14,4 @@ export declare function renderCallout(options: {
     title?: string | undefined;
     /** 本文の HTML（`SLOT_MARKER` を指定できる） */
     body: string;
-}): string;
+}) => string;

@@ -55,26 +55,26 @@ type Found = {
     termOnly?: boolean;
 };
 /** `<!-- html -->` の範囲の `html` のコードブロックの文字を、描くときと同じ範囲で照合し、本文の位置を返却する */
-export declare function embeddedHtmlMatches(options: {
+export declare const embeddedHtmlMatches: ({ body, tokens, dictionary, }: {
     body: string;
     tokens: Token[];
     dictionary: Dictionary;
-}): Found[];
+}) => Found[];
 /** 図の部品の範囲の定義と、埋め込んだ HTML の中の custom element の定義の `{{単語}}` のうち、意味のある用語の位置を返却する */
-export declare function diagramTermMatches(options: {
+export declare const diagramTermMatches: ({ body, tokens, dictionary, html, }: {
     body: string;
     tokens: Token[];
     dictionary: Dictionary;
     html: boolean;
-}): Found[];
+}) => Found[];
 /** map の範囲の `mermaid` のブロックの、ノード・参加者の名前とメッセージ・注記の文のうち、意味のある用語の位置を返却する */
-export declare function mapTermMatches(options: {
+export declare const mapTermMatches: ({ body, tokens, dictionary, }: {
     body: string;
     tokens: Token[];
     dictionary: Dictionary;
-}): Found[];
+}) => Found[];
 /** 索引と文書の本文から、文書ごとの本文の一致と、重なりを除いた参照先を返却する */
-export declare function collectMatches(input: {
+export declare const collectMatches: ({ index: indexArg, documents, frontmatter, config, aliases, }: {
     /** 索引 */
     index: MdmarkIndex;
     /** 文書のパスから本文を参照する表 */
@@ -85,5 +85,5 @@ export declare function collectMatches(input: {
     aliases?: MdmarkAlias[];
     /** 文書のパスから、解析したフロントマターの値を参照する表 */
     frontmatter?: Record<string, unknown> | undefined;
-}): MdmarkMatches;
+}) => MdmarkMatches;
 export {};

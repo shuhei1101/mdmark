@@ -34,12 +34,22 @@ export type WarningMeta = {
     includeTarget?: boolean;
     legacySyntax?: boolean;
 };
+/** 警告のトークンが持つ警告（`warningBlock` が作ったトークンから取り出す） */
+export declare const warningOf: (token: Token) => WarningMeta;
 /** 記載の警告の HTML にマーカーを掛けて `html_block` にし、`index` の位置に差し込む。`warning.source` は警告の元になったマーカーのトークン（範囲なら開きのマーカー）で、その行を警告の場所にする */
-export declare function pushWarning(state: StateCore, index: number, warning: SyntaxWarning & {
-    source?: Token;
-}): void;
+export declare const pushWarning: ({ state, index, warning, }: {
+    state: StateCore;
+    index: number;
+    warning: SyntaxWarning & {
+        source?: Token;
+    };
+}) => void;
 /** 記載の警告の `html_block` を作る（差し込む位置を呼ぶ側が決めるとき）。`source` は `pushWarning` と同じ */
-export declare function warningBlock(state: StateCore, warning: SyntaxWarning, source?: Token): Token;
+export declare const warningBlock: ({ state, warning, source, }: {
+    state: StateCore;
+    warning: SyntaxWarning;
+    source?: Token;
+}) => Token;
 /** 集めた記載の警告 1 つ（元の行番号は 1 から） */
 export type CollectedWarning = {
     line: number;
@@ -51,11 +61,14 @@ export type CollectedWarning = {
     legacySyntax?: boolean;
 };
 /** コアルール（最後に走る）: `meta.warning`（埋め込んだ HTML の範囲は `meta.warnings`）を持つトークンごとに、警告の元の行を 1 からの行番号にして `env.warnings` に集める */
-export declare function collectWarningsRule(state: StateCore): void;
+export declare const collectWarningsRule: (state: StateCore) => void;
 /** マーカーの注記を、マーカーの行（1 から）と一緒に記載した順に記録する。トークンは差し込まない */
-export declare function recordMarkNotes(env: RenderEnv, options: {
-    notes: MarkNote[];
-    line: number;
-}): void;
+export declare const recordMarkNotes: ({ env, options, }: {
+    env: RenderEnv;
+    options: {
+        notes: MarkNote[];
+        line: number;
+    };
+}) => void;
 /** 範囲のマーカーに閉じのマーカーが無いときの警告 */
-export declare function unclosedWarning(mark: Mark): SyntaxWarning;
+export declare const unclosedWarning: (mark: Mark) => SyntaxWarning;

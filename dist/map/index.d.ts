@@ -16,7 +16,7 @@ export type MapHooks = {
     raw?: boolean | undefined;
     /** map の図のカスタム要素だけが指定する。図の上のホイールで拡大・縮小する */
     wheelZoom?: boolean | undefined;
-    /** `mount` の `opts.icons`。まとめていない名前の図のアイコンを先にここから探す */
+    /** `mount` の `icons`。まとめていない名前の図のアイコンを先にここから探す */
     icons?: Record<string, MdmarkIconNode> | undefined;
     /** `mount` が指定する図の状態の記録。省くと `attachMap` ごとに空の記録を作る */
     states?: Map<string, Partial<MapState>> | undefined;
@@ -31,9 +31,13 @@ export type MapSourceDiff = {
     reason: string;
 };
 /** 変更前と今の Mermaid のノード・線を ID で比べ、今にだけあるものを `added`、変更前にだけあるものを `removed` にした対応と、変更前にだけある行を今の Mermaid の末尾に加えた Mermaid を返却する */
-export declare const diffMapSources: (options: {
+export declare const diffMapSources: ({ before, source, }: {
     before: string;
     source: string;
 }) => MapSourceDiff;
 /** `root` の中の `div.mdmark-map` ごとに、種類で構成図かシーケンス図を付け、案内と再生をつなぎ、片付ける関数を返す */
-export declare const attachMap: (root: HTMLElement, config: ResolvedConfig, hooks?: MapHooks) => (() => void);
+export declare const attachMap: ({ root, config, hooks, }: {
+    root: HTMLElement;
+    config: ResolvedConfig;
+    hooks?: MapHooks;
+}) => (() => void);

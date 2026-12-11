@@ -19,9 +19,16 @@ export type TableRowHandlers = {
     /** 行の追加 */
     onRowAdd: () => void;
     /** 編集を確定したセルをもう一度描く */
-    renderCell: (cell: HTMLTableCellElement, key: string, column: number) => void;
+    renderCell: (args: {
+        cell: HTMLTableCellElement;
+        key: string;
+        column: number;
+    }) => void;
     /** 編集する前の値 */
-    valueOf: (key: string, column: number) => MdmarkTableValue | string[];
+    valueOf: (args: {
+        key: string;
+        column: number;
+    }) => MdmarkTableValue | string[];
     /** 行のキーを入力して行を追加するときだけ指定する。あると「行追加」は入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ */
     addInput?: {
         id: string;
@@ -44,30 +51,39 @@ export type TableRowAddResult = {
     message?: string | undefined;
 };
 /** 行とセルの操作を付け、受け取りを解除して編集中のセルを取り消す関数を返却する */
-export declare const attachTableRows: (wrapper: HTMLElement, handlers: TableRowHandlers) => (() => void);
+export declare const attachTableRows: ({ wrapper, handlers, }: {
+    wrapper: HTMLElement;
+    handlers: TableRowHandlers;
+}) => (() => void);
 /** 表示している行のうち `data-key` が `key` の行へフォーカスを移し、画面に入るまでスクロールする。移したかを返却する（無いキーと隠れた行は何もしない） */
-export declare const focusRowByKey: (wrapper: HTMLElement, key: string) => boolean;
-/** セル 1 つの中身を `render(value, row)` の返却値に置き換える（例外のときは値を文字で出す） */
-export declare const renderCellContent: (options: {
+export declare const focusRowByKey: ({ wrapper, key, }: {
+    wrapper: HTMLElement;
+    key: string;
+}) => boolean;
+/** セル 1 つの中身を `render({ value, row })` の返却値に置き換える（例外のときは値を文字で出す） */
+export declare const renderCellContent: ({ cell, column, row, value, }: {
     cell: HTMLTableCellElement;
     column: MdmarkTableColumn;
     row: MdmarkTableRow;
     value: MdmarkTableValue | string[];
 }) => void;
-/** `render` を持つ列のセルに `data-value` を付け、中身を `render(value, row)` の返却値に置き換える */
-export declare const applyCellRenderers: (wrapper: HTMLElement, spec: {
-    columns: MdmarkTableColumn[];
-    rows: MdmarkTableRow[];
+/** `render` を持つ列のセルに `data-value` を付け、中身を `render({ value, row })` の返却値に置き換える */
+export declare const applyCellRenderers: ({ wrapper, spec, }: {
+    wrapper: HTMLElement;
+    spec: {
+        columns: MdmarkTableColumn[];
+        rows: MdmarkTableRow[];
+    };
 }) => void;
 /** 編集を始めた入力欄に、`select` なら全てを選び、`pointer` なら押した位置の文字の間か末尾に入力位置を配置する */
-export declare function placeCaret(options: {
+export declare const placeCaret: ({ input, mode, offset: offsetOption, }: {
     input: HTMLInputElement;
     mode: MdmarkTableEditCaret;
     offset?: number;
-}): void;
+}) => void;
 /** 編集を始める前のセルで、押した座標がセルの文字の何文字目の後ろかを返却する。文字の上でないときは `undefined` */
-export declare function caretOffsetAt(options: {
+export declare const caretOffsetAt: ({ cell, x, y, }: {
     cell: HTMLTableCellElement;
     x: number;
     y: number;
-}): number | undefined;
+}) => number | undefined;

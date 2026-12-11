@@ -92,7 +92,7 @@ export type RenderEnv = {
     } | undefined;
 };
 /** ブロックの開始のトークンに、Markdown で始まる行の番号（0 始まり）を `data-source-line` で付ける */
-export declare function markSourceLines(state: StateCore): void;
+export declare const markSourceLines: (state: StateCore) => void;
 /** 文書から取得したマーカー 1 つ（`findMarks` の結果） */
 export type FoundMark = {
     /** マーカーの名前 */
@@ -107,11 +107,11 @@ export type FoundMark = {
     args: string;
 };
 /** Markdown の生の HTML のブロックと行内の HTML からマーカーの名前と行の番号（1 から）を、記載した順に返却する。閉じのマーカーも 1 つのマーカーとして返却する */
-export declare function findMarks(markdown: string): Array<{
+export declare const findMarks: (markdown: string) => Array<{
     name: string;
     line: number;
 }>;
 /** `findMarks` と同じマーカーを、マーカーの文字と引数の文字と一緒に返却する */
-export declare function findMarkTexts(markdown: string): FoundMark[];
+export declare const findMarkTexts: (markdown: string) => FoundMark[];
 /** `html: true`・`linkify: true` の解析器に、追加するコアルールを登録して返却する */
-export declare function createParser(): MarkdownItParser;
+export declare const createParser: () => MarkdownItParser;

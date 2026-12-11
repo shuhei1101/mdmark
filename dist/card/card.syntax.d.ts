@@ -14,6 +14,10 @@ export type CardSpec = {
     fileKind?: AttachmentKind | undefined;
 };
 /** リンク先の拡張子が添付の種類にあれば `file`、`http`・`https` の URL なら `link` のカードの指定を返却する。カードにしないリンクは `undefined` */
-export declare function cardOf(href: string, text: string, autolinked: boolean): CardSpec | undefined;
+export declare const cardOf: ({ href, text, autolinked, }: {
+    href: string;
+    text: string;
+    autolinked: boolean;
+}) => CardSpec | undefined;
 /** `cards` がオンなら、リンク 1 つだけの段落のうちカードになるものを、リンクと添付のカードに置き換える */
-export declare function buildCards(state: StateCore): void;
+export declare const buildCards: (state: StateCore) => void;

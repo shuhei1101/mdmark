@@ -63,20 +63,36 @@ export declare const erPacketDirection: (relation: Pick<ErRelation, "fromCardina
 /** `erDiagram` の Mermaid を、テーブル・列・関連と読めない行の項目に読む */
 export declare const parseErDiagram: (source: string) => ErDiagram;
 /** テーブルが相手のテーブルとの関連の端をつなぐ列（参照のコメントの FK → 名前が相手で始まる FK → PK） */
-export declare const erColumnFor: (table: ErTable, other: string) => ErColumn | undefined;
+export declare const erColumnFor: ({ table, other, }: {
+    table: ErTable;
+    other: string;
+}) => ErColumn | undefined;
 /** 2 つのテーブルをつなぐ最短の経路に乗る全ての関連と、1 の側から多の側へたどる関連 */
-export declare const erFanouts: (relations: ErRelation[], a: string, b: string) => {
+export declare const erFanouts: ({ relations, a, b, }: {
+    relations: ErRelation[];
+    a: string;
+    b: string;
+}) => {
     tables: string[];
     relations: string[];
     fanouts: ErFanout[];
 } | undefined;
 /** テーブルをノード、補足の分類をグループ、関連を線にした構成図の入力（向きは LR、分類の中は TB） */
-export declare const erToFlowchart: (er: ErDiagram, groups: Record<string, MapGroup>) => Flowchart;
+export declare const erToFlowchart: ({ er, groups, }: {
+    er: ErDiagram;
+    groups: Record<string, MapGroup>;
+}) => Flowchart;
 /** 部品『mapのER図』の関連。端をつなぐ列は erColumnFor で選ぶ */
 export declare const erPartRelations: (er: ErDiagram) => MapErRelation[];
 /** テーブルの列の名前ごとの説明（補足の `{テーブル}.{列}` の説明、無ければ列のコメント） */
-export declare const erColumnNotes: (table: ErTable, notes: Record<string, {
-    text?: string | undefined;
-}>) => Record<string, string>;
+export declare const erColumnNotes: ({ table, notes, }: {
+    table: ErTable;
+    notes: Record<string, {
+        text?: string | undefined;
+    }>;
+}) => Record<string, string>;
 /** テーブルのノードの幅と大きさ（列を閉じたテーブルはテーブル名の行だけ） */
-export declare const erOverrides: (er: ErDiagram, collapsed: ReadonlySet<string>) => Record<string, MapOverride>;
+export declare const erOverrides: ({ er, collapsed, }: {
+    er: ErDiagram;
+    collapsed: ReadonlySet<string>;
+}) => Record<string, MapOverride>;

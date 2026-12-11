@@ -11,7 +11,7 @@ export type CardGridItem = {
     description?: string | undefined;
 };
 /** カードの格子の HTML を返却する */
-export declare const renderCardGrid: (options: {
+export declare const renderCardGrid: ({ items: itemsOption, icons, }: {
     /** 項目ごとのカードの中身 */
     items: CardGridItem[];
     /** まとめていない名前のアイコンの形状の表 */

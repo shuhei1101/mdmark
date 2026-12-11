@@ -28,7 +28,10 @@ export type MdmarkTableColumn = {
     /** 編集できる列 */
     editable?: boolean;
     /** セルの中身の描き方 */
-    render?: (value: MdmarkTableValue, row: MdmarkTableRow) => Node | string;
+    render?: (args: {
+        value: MdmarkTableValue;
+        row: MdmarkTableRow;
+    }) => Node | string;
     /** 要素の幅がこの値（px）以下のとき、その列の見出しとセルを隠す */
     hideMaxWidth?: number;
     /** `false` の列は並べ替えのボタンを出さず、その列で並べ替えない */
@@ -62,7 +65,10 @@ export declare const TABLE_ELEMENT_FEATURES: readonly ["sort", "pin", "filter", 
 /** 機能の名前 */
 export type MdmarkTableFeatureName = (typeof TABLE_ELEMENT_FEATURES)[number];
 /** 入力した行のキーと入力欄の値を受け、誤りの文言か `null` を返却する */
-export type MdmarkTableValidateKey = (key: string, values: Record<string, string>) => string | null;
+export type MdmarkTableValidateKey = (args: {
+    key: string;
+    values: Record<string, string>;
+}) => string | null;
 /** 行の追加の指定（`features.add`） */
 export type MdmarkTableAddFeature = {
     /** `false` で機能を除く */
@@ -138,7 +144,7 @@ export declare const cellText: (value: MdmarkTableValue | string[] | undefined) 
 /** 行の値をセルの HTML にする。文字列の配列は値ごとのチップを並べる */
 export declare const cellHtml: (value: MdmarkTableValue | string[] | undefined) => string;
 /** 入力した行のキーを、空・既にある・`validateKey` の順に検査し、誤りの文言か `null` を返却する（`validateKey` の例外はそのまま投げる） */
-export declare const checkNewRowKey: (options: {
+export declare const checkNewRowKey: ({ key, values, rows, validateKey, emptyKeyMessage, duplicateKeyMessage, }: {
     key: string;
     values: Record<string, string>;
     rows: MdmarkTableRow[];
@@ -147,18 +153,18 @@ export declare const checkNewRowKey: (options: {
     duplicateKeyMessage?: string | undefined;
 }) => string | null;
 /** 公開の `MdmarkTableState` を、`restoreTableState` が受ける `TableState` にする。無い列のキー・絞り込みを持たない列の絞り込みを除く */
-export declare const toInternalState: (options: {
+export declare const toInternalState: ({ state, columns, emPx, }: {
     state: MdmarkTableState;
     columns: MdmarkTableColumn[];
     emPx: number;
 }) => TableState;
 /** `captureTableState` の `TableState` を、全てのキーを持つ `MdmarkTableState` にする（幅は小数第 2 位で丸めた em） */
-export declare const toPublicState: (options: {
+export declare const toPublicState: ({ state, emPx, }: {
     state: TableState;
     emPx: number;
 }) => Required<MdmarkTableState>;
 /** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
-export declare const toTableOptions: (options: {
+export declare const toTableOptions: ({ spec, pinned, }: {
     spec: TableSpec;
     pinned?: string[] | undefined;
 }) => TableOptions;

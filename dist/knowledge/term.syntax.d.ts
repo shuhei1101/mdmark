@@ -15,7 +15,7 @@ export type SeenTerms = {
     avoided: Set<string>;
 };
 /** 文字を辞書の単語で区切る。同じ用語・文書は `seen` にあれば付けず、付けたら `seen` に追加する。ツールチップの `id` は `nextTipId` が決める。単語が 1 つも該当しなければ文字 1 つだけを返却する */
-export declare function termSegments(options: {
+export declare const termSegments: ({ text, dictionary, nonce, ownPath, seen, nextTipId, }: {
     /** 照合する文字 */
     text: string;
     /** 辞書 */
@@ -28,6 +28,6 @@ export declare function termSegments(options: {
     nextTipId: () => string;
     /** mdmark が出した要素のマーカーの値 */
     nonce: string;
-}): TermSegment[];
+}) => TermSegment[];
 /** `glossary` か `backlinks` がオンなら、本文の文字を辞書の単語と照合し、該当した単語を単語とツールチップの組に置き換える */
-export declare function termsRule(state: StateCore): void;
+export declare const termsRule: (state: StateCore) => void;

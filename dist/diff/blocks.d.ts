@@ -32,21 +32,21 @@ type Side = {
     markdown: string;
 };
 /** 取り出し元の一覧を 1 回、前と後の本文を 1 回ずつ呼び、ブロックの色分けに使用する 2 つの Markdown を返却する。取り出せないときは `console.error` に出し、`failed` を返却する */
-export declare function loadDiffPair(options: {
+export declare const loadDiffPair: ({ source, docId, }: {
     /** `mount` に指定された取り出し元 */
     source: DiffSource;
     /** 文書の `id` */
     docId: string;
-}): Promise<DiffPair>;
+}) => Promise<DiffPair>;
 /** 描いた文書の要素を色分けの単位のブロックに分け、元の行の範囲を付けて上から順に返却する */
-export declare function collectBlockRanges(options: {
+export declare const collectBlockRanges: ({ root, lineCount, }: {
     /** 描いた文書の中身 */
     root: ParentNode;
     /** その Markdown の行の数 */
     lineCount: number;
-}): BlockRange[];
+}) => BlockRange[];
 /** 対の 2 つのブロックの文字を単語ごとに比べ、同じ文字の数が長い方の文字の数の半分以上なら true（書き換え）を返却する。どちらも空なら true */
-export declare function isRewrite(options: {
+export declare const isRewrite: ({ before, after, segmenter, engine, }: {
     /** 削除の候補の文字 */
     before: string;
     /** 追加のブロックの文字 */
@@ -55,9 +55,9 @@ export declare function isRewrite(options: {
     segmenter: Intl.Segmenter | undefined;
     /** 比較の計算 */
     engine: DiffEngine;
-}): boolean;
+}) => boolean;
 /** 前と後の Markdown を行で比べ、後の文書を描いた中身に追加の色を当て、前の文書から削除したブロックを前の位置に差し込む。`after.root` を書き換え、`before.root` の要素を `after.root` へ複製する */
-export declare function colorDiffBlocks(options: {
+export declare const colorDiffBlocks: ({ before, after, frontmatter, segmenter, engine, }: {
     before: Side;
     after: Side;
     /** 単語の区切り。持たないブラウザでは `undefined` */
@@ -66,14 +66,14 @@ export declare function colorDiffBlocks(options: {
     engine?: DiffEngine;
     /** 元の機能 `frontmatter` のオン・オフ（前と後の中身は機能 `frontmatter` をオンにして描いたもの。既定 `false`） */
     frontmatter?: boolean;
-}): void;
+}) => void;
 /** 前と後の文書を描いた中身を、`colorDiffBlocks` と同じ比べ方で、向かい合う 1 組のブロックの並びにする（`root` は書き換えない） */
-export declare function pairSideBySide(options: {
+export declare const pairSideBySide: ({ engine, before, after, segmenter, }: {
     before: Side;
     after: Side;
     /** 単語の区切り。持たないブラウザでは `undefined` */
     segmenter: Intl.Segmenter | undefined;
     /** 比較の計算。既定は `jsdiffEngine` */
     engine?: DiffEngine;
-}): SideBySideRow[];
+}) => SideBySideRow[];
 export {};

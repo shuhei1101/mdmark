@@ -1,5 +1,5 @@
 /** タブを描く。`group` を指定すると `data-group` に写し、`wrap` が真なら `data-wrap` を付ける。`selected` を指定するとタブの並びを付け、選んだもの以外の中身を `hidden` にする。`collapse` が `closed`・`open` なら、折り畳みに入れる */
-export declare function renderTabs(options: {
+export declare const renderTabs: ({ id, titles, panels, selected, group, wrap, collapse, title, }: {
     /** タブの id の頭 */
     id: string;
     /** タブ名の行内の HTML（エスケープ済み） */
@@ -16,4 +16,4 @@ export declare function renderTabs(options: {
     collapse?: "none" | "closed" | "open";
     /** 折り畳みの見出し（既定は `タブ（{タブ名を・で並べたもの}）`） */
     title?: string;
-}): string;
+}) => string;

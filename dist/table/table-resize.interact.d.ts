@@ -21,4 +21,7 @@ export type ColumnResize = {
     refreshValues: () => void;
 };
 /** 表の最下段の見出しのつまみに、ドラッグ・←→ キーで列の幅を変え、ダブルクリック・ダブルタップ・Enter で戻す操作を付ける */
-export declare const attachColumnResize: (table: HTMLTableElement, options: ColumnResizeOptions) => ColumnResize;
+export declare const attachColumnResize: ({ table, options, }: {
+    table: HTMLTableElement;
+    options: ColumnResizeOptions;
+}) => ColumnResize;

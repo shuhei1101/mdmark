@@ -46,7 +46,7 @@ export type FlowEdge = {
     length?: number;
 };
 /** Mermaid の 1 行を、文の区切りの `;` で文に分ける */
-export declare const splitStatements: (options: {
+export declare const splitStatements: ({ text, nesting, }: {
     text: string;
     nesting: boolean;
 }) => string[];
@@ -76,7 +76,7 @@ export type MapIdLinks = {
     mode: "skip";
 };
 /** ノードのリンク先を確かめ、許可するものの対応と、許可しないリンク先の項目を返却する */
-export declare const mapLinkProblems: (options: {
+export declare const mapLinkProblems: ({ links, idLinks, lines, }: {
     links: Record<string, string>;
     idLinks: MapIdLinks;
     /** `click` の行のノードの ID から、ソースの行（指定すれば項目に行を持たせる） */

@@ -40,10 +40,14 @@ export type ViewSpec = {
     /** `icons=` の読み込めた対応 */
     icons: Record<string, ViewIconName>;
 };
+/** `data-view` に埋めた値が `ViewSpec` の構造か */
+export declare const isViewSpec: (value: unknown) => value is ViewSpec;
 /** アイコンの名前として使用できるか */
-export declare function isViewIconName(name: string): name is ViewIconName;
+export declare const isViewIconName: (name: string) => name is ViewIconName;
 /** `mountView` の引数がインターフェース定義のとおりかを確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
-export declare function checkViewOptions(el: unknown, opts: unknown): asserts opts is MdmarkViewOptions;
+export declare const checkViewOptions: (options: unknown) => asserts options is MdmarkViewOptions & {
+    el: HTMLElement;
+};
 /** ビューのカスタム要素だけの指定 */
 type ViewElementOptions = {
     order: unknown;
@@ -59,5 +63,5 @@ type ViewOptionIssue = {
     reason: string;
 };
 /** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
-export declare function checkViewElementOptions(opts: ViewElementOptions): ViewOptionIssue | undefined;
+export declare const checkViewElementOptions: ({ order, columnEmptyText, viewSwitch, filterDrawer, dragScroll, stackMaxWidth, }: ViewElementOptions) => ViewOptionIssue | undefined;
 export {};

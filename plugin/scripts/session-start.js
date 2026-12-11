@@ -63,7 +63,7 @@ var require_identity = __commonJS({
         }
       return false;
     }
-    function isNode(node) {
+    function isNode2(node) {
       if (node && typeof node === "object")
         switch (node[NODE_TYPE]) {
           case ALIAS:
@@ -87,7 +87,7 @@ var require_identity = __commonJS({
     exports.isCollection = isCollection;
     exports.isDocument = isDocument;
     exports.isMap = isMap;
-    exports.isNode = isNode;
+    exports.isNode = isNode2;
     exports.isPair = isPair;
     exports.isScalar = isScalar;
     exports.isSeq = isSeq;
@@ -7379,13 +7379,16 @@ var CliError = class extends Error {
 import { connect } from "node:net";
 var CONNECT_TIMEOUT_MS = 1e3;
 var PROBE_HOST = "127.0.0.1";
-var isPortListening = (options) => new Promise((resolve) => {
-  const socket = connect({ host: PROBE_HOST, port: options.port });
+var isPortListening = ({
+  port,
+  timeoutMs
+}) => new Promise((resolve) => {
+  const socket = connect({ host: PROBE_HOST, port });
   const finish = (listening) => {
     socket.destroy();
     resolve(listening);
   };
-  socket.setTimeout(options.timeoutMs, () => finish(false));
+  socket.setTimeout(timeoutMs, () => finish(false));
   socket.once("connect", () => finish(true));
   socket.once("error", () => finish(false));
 });
@@ -7394,8 +7397,8 @@ var DEFAULT_PORT = 8782;
 var INVALID_PORT_MESSAGE = "MDMARK_PORT \u306E\u5024 {value} \u306F\u30DD\u30FC\u30C8\u306B\u4F7F\u7528\u3067\u304D\u307E\u305B\u3093\u30021\u301C65535 \u306E\u6574\u6570\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
 var MIN_PORT = 1;
 var MAX_PORT = 65535;
-function readPort(options) {
-  const value = options.env[PORT_ENV];
+var readPort = ({ env }) => {
+  const value = env[PORT_ENV];
   if (value === void 0 || value === "") {
     return DEFAULT_PORT;
   }
@@ -7404,7 +7407,7 @@ function readPort(options) {
     throw new CliError(INVALID_PORT_MESSAGE.replace("{value}", value));
   }
   return port;
-}
+};
 
 // src/plugin/prompt.ts
 import { readFile } from "node:fs/promises";
@@ -10847,6 +10850,11 @@ var Template = class {
 
 // src/plugin/prompt.ts
 var import_yaml = __toESM(require_dist(), 1);
+
+// src/shared/narrow.logic.ts
+var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+
+// src/plugin/prompt.ts
 var PROMPTS_DIR = "content/prompts";
 var PromptError = class extends Error {
   constructor(message) {
@@ -10854,21 +10862,32 @@ var PromptError = class extends Error {
     this.name = "PromptError";
   }
 };
+var isNode = (value) => typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
+var messageOf = (error) => error instanceof Error ? error.message : String(error);
 var BUILTIN_NAMES = /* @__PURE__ */ new Set(["true", "false", "none"]);
 var LOOP_NAME = "loop";
 var ALLOWED_FILTER = "length";
-var visitAll = (nodes, scope) => nodes.map((node) => ({ node, scope }));
-var assertFilter = (node, promptId) => {
-  const filter = node.filter;
-  if (filter.type !== "Identifier" || filter.value !== ALLOWED_FILTER) {
+var visitAll = ({
+  nodes,
+  scope
+}) => Array.isArray(nodes) ? nodes.map((node) => ({ node, scope })) : [];
+var assertFilter = ({
+  node,
+  promptId
+}) => {
+  const { filter } = node;
+  if (!isNode(filter) || filter.type !== "Identifier" || filter.value !== ALLOWED_FILTER) {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306B\u4F7F\u7528\u3057\u306A\u3044\u30D5\u30A3\u30EB\u30BF\u304C\u3042\u308A\u307E\u3059\uFF08\u4F7F\u7528\u3067\u304D\u308B\u306E\u306F ${ALLOWED_FILTER} \u3060\u3051\u3067\u3059\uFF09`
     );
   }
 };
-var loopVariable = (node, promptId) => {
-  const loopvar = node.loopvar;
-  if (loopvar.type !== "Identifier") {
+var loopVariable = ({
+  node,
+  promptId
+}) => {
+  const { loopvar } = node;
+  if (!isNode(loopvar) || loopvar.type !== "Identifier" || typeof loopvar.value !== "string") {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306E for \u306E\u30EB\u30FC\u30D7\u5909\u6570\u306F 1 \u3064\u306E\u540D\u524D\u306B\u3057\u3066\u304F\u3060\u3055\u3044`
     );
@@ -10876,65 +10895,78 @@ var loopVariable = (node, promptId) => {
   return loopvar.value;
 };
 var CHILDREN_OF = {
-  Program: (node, scope) => visitAll(node.body, scope),
+  Program: ({ node, scope }) => visitAll({ nodes: node.body, scope }),
   Identifier: () => [],
   StringLiteral: () => [],
   IntegerLiteral: () => [],
-  MemberExpression: (node, scope) => [
+  MemberExpression: ({ node, scope }) => [
     { node: node.object, scope },
     ...node.computed === true ? [{ node: node.property, scope }] : []
   ],
-  FilterExpression: (node, scope, promptId) => {
-    assertFilter(node, promptId);
+  FilterExpression: ({ node, scope, promptId }) => {
+    assertFilter({ node, promptId });
     return [{ node: node.operand, scope }];
   },
-  BinaryExpression: (node, scope) => [
+  BinaryExpression: ({ node, scope }) => [
     { node: node.left, scope },
     { node: node.right, scope }
   ],
-  UnaryExpression: (node, scope) => [{ node: node.argument, scope }],
-  If: (node, scope) => [
+  UnaryExpression: ({ node, scope }) => [{ node: node.argument, scope }],
+  If: ({ node, scope }) => [
     { node: node.test, scope },
-    ...visitAll(node.body, scope),
-    ...visitAll(node.alternate, scope)
+    ...visitAll({ nodes: node.body, scope }),
+    ...visitAll({ nodes: node.alternate, scope })
   ],
-  For: (node, scope, promptId) => [
+  For: ({ node, scope, promptId }) => [
     { node: node.iterable, scope },
-    ...visitAll(
-      node.body,
-      /* @__PURE__ */ new Set([...scope, LOOP_NAME, loopVariable(node, promptId)])
-    ),
-    ...visitAll(node.defaultBlock, scope)
+    ...visitAll({
+      nodes: node.body,
+      scope: /* @__PURE__ */ new Set([...scope, LOOP_NAME, loopVariable({ node, promptId })])
+    }),
+    ...visitAll({ nodes: node.defaultBlock, scope })
   ]
 };
-var collectUndefinedNames = (options) => {
-  const { program, defined, promptId } = options;
+var usedNode = ({
+  node,
+  promptId
+}) => {
+  const childrenOf = isNode(node) ? CHILDREN_OF[node.type] : void 0;
+  if (!isNode(node) || childrenOf === void 0) {
+    throw new PromptError(
+      `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306B\u4F7F\u7528\u3057\u306A\u3044\u69CB\u6587 ${isNode(node) ? node.type : String(node)} \u304C\u3042\u308A\u307E\u3059`
+    );
+  }
+  return { node, childrenOf };
+};
+var identifierName = (node) => node.type === "Identifier" && typeof node.value === "string" ? node.value : void 0;
+var collectUndefinedNames = ({
+  program,
+  defined,
+  promptId
+}) => {
   const missing = /* @__PURE__ */ new Set();
   const pending = [{ node: program, scope: /* @__PURE__ */ new Set() }];
   for (let visit = pending.pop(); visit !== void 0; visit = pending.pop()) {
-    const node = visit.node;
-    const childrenOf = CHILDREN_OF[node.type];
-    if (childrenOf === void 0) {
-      throw new PromptError(
-        `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306B\u4F7F\u7528\u3057\u306A\u3044\u69CB\u6587 ${node.type} \u304C\u3042\u308A\u307E\u3059`
-      );
-    }
-    const name = node.type === "Identifier" ? node.value : void 0;
+    const { node, childrenOf } = usedNode({ node: visit.node, promptId });
+    const name = identifierName(node);
     if (name !== void 0 && !visit.scope.has(name) && !BUILTIN_NAMES.has(name) && !defined.has(name)) {
       missing.add(name);
     }
-    pending.push(...childrenOf(node, visit.scope, promptId));
+    pending.push(...childrenOf({ node, scope: visit.scope, promptId }));
   }
   return [...missing].sort();
 };
-var parseChecked = (options) => {
-  const { source, defined, promptId } = options;
+var parseChecked = ({
+  source,
+  defined,
+  promptId
+}) => {
   let template;
   try {
     template = new Template(source);
   } catch (error) {
     throw new PromptError(
-      `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306E Jinja \u3092\u89E3\u6790\u3067\u304D\u307E\u305B\u3093: ${error.message}`
+      `\u30D7\u30ED\u30F3\u30D7\u30C8 ${promptId} \u306E Jinja \u3092\u89E3\u6790\u3067\u304D\u307E\u305B\u3093: ${messageOf(error)}`
     );
   }
   const missing = collectUndefinedNames({
@@ -10949,8 +10981,11 @@ var parseChecked = (options) => {
   }
   return template;
 };
-var evaluateWhen = (options) => {
-  const { when, values, promptId } = options;
+var evaluateWhen = ({
+  when,
+  values,
+  promptId
+}) => {
   const template = parseChecked({
     source: when,
     defined: new Set(Object.keys(values)),
@@ -10974,16 +11009,26 @@ var evaluateWhen = (options) => {
   }
   return new Interpreter(env).evaluate(expression, env).__bool__().value;
 };
-var isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var loadPrompt = async (options) => {
-  const { root, id } = options;
+var PROMPT_KINDS = ["instructions", "tool", "hook"];
+var isPromptTexts = (value) => Array.isArray(value) && value.every(
+  (text) => isRecord(text) && typeof text.lang === "string" && typeof text.text === "string"
+);
+var isPromptPart = (value) => isRecord(value) && typeof value.id === "string" && (value.when === void 0 || typeof value.when === "string") && isPromptTexts(value.texts);
+var isPromptVars = (value) => value === void 0 || isRecord(value) && Object.values(value).every(
+  (definition) => isRecord(definition) && (definition.required === void 0 || typeof definition.required === "boolean")
+);
+var isPromptFile = (value) => isRecord(value) && typeof value.id === "string" && typeof value.kind === "string" && PROMPT_KINDS.includes(value.kind) && typeof value.lang === "string" && isPromptVars(value.vars) && Array.isArray(value.parts) && value.parts.every(isPromptPart);
+var loadPrompt = async ({
+  root,
+  id
+}) => {
   const relative = `${PROMPTS_DIR}/${id}.yaml`;
   let raw;
   try {
     raw = await readFile(join(root, relative), "utf8");
   } catch (error) {
     throw new PromptError(
-      `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093: ${error.message}`
+      `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093: ${messageOf(error)}`
     );
   }
   const value = (0, import_yaml.parse)(raw);
@@ -10995,6 +11040,11 @@ var loadPrompt = async (options) => {
   if (value.id !== id) {
     throw new PromptError(
       `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative} \u306E id \u304C\u30D1\u30B9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093: ${String(value.id)}`
+    );
+  }
+  if (!isPromptFile(value)) {
+    throw new PromptError(
+      `\u30D7\u30ED\u30F3\u30D7\u30C8\u30D5\u30A1\u30A4\u30EB ${relative} \u306E kind\u30FBlang\u30FBvars\u30FBparts \u306E\u5F62\u304C\u9055\u3044\u307E\u3059`
     );
   }
   const prompt = value;
@@ -11013,7 +11063,10 @@ var loadPrompt = async (options) => {
   }
   return prompt;
 };
-var fillValues = (prompt, vars) => {
+var fillValues = ({
+  prompt,
+  vars
+}) => {
   const definitions = Object.entries(prompt.vars ?? {});
   const missing = definitions.find(
     ([name, definition]) => definition.required === true && !(name in vars)
@@ -11033,8 +11086,11 @@ var fillValues = (prompt, vars) => {
     ...vars
   };
 };
-var renderPart = (options) => {
-  const { prompt, part, values } = options;
+var renderPart = ({
+  prompt,
+  part,
+  values
+}) => {
   const text = part.texts.find((item) => item.lang === prompt.lang)?.text;
   if (text === void 0) {
     throw new PromptError(
@@ -11049,8 +11105,11 @@ var renderPart = (options) => {
   return text.endsWith("\n") && !output.endsWith("\n") ? `${output}
 ` : output;
 };
-var renderPrompt = (prompt, vars) => {
-  const values = fillValues(prompt, vars);
+var renderPrompt = ({
+  prompt,
+  vars
+}) => {
+  const values = fillValues({ prompt, vars });
   const rendered = prompt.parts.filter(
     (part) => part.when === void 0 || evaluateWhen({ when: part.when, values, promptId: prompt.id })
   ).map((part) => renderPart({ prompt, part, values }));
@@ -11060,7 +11119,10 @@ var renderPrompt = (prompt, vars) => {
 // src/plugin/session-start.ts
 var PROMPT_NOT_LISTENING = "hooks/session-start-not-listening";
 var PROMPT_PORT_INVALID = "hooks/session-start-port-invalid";
-var writeContext = (stdout, context) => {
+var writeContext = ({
+  stdout,
+  context
+}) => {
   stdout(
     JSON.stringify({
       hookSpecificOutput: {
@@ -11070,28 +11132,36 @@ var writeContext = (stdout, context) => {
     })
   );
 };
-var writePrompt = async (options) => {
+var writePrompt = async ({
+  root,
+  id,
+  vars,
+  stdout
+}) => {
   let context;
   try {
-    const prompt = await loadPrompt({ root: options.root, id: options.id });
-    context = renderPrompt(prompt, options.vars);
+    const prompt = await loadPrompt({ root, id });
+    context = renderPrompt({ prompt, vars });
   } catch (error) {
     if (error instanceof PromptError) return;
     throw error;
   }
-  writeContext(options.stdout, context);
+  writeContext({ stdout, context });
 };
-var runSessionStart = async (options) => {
-  const { root, stdout } = options;
+var runSessionStart = async ({
+  root,
+  stdout,
+  env
+}) => {
   let port;
   try {
-    port = readPort({ env: options.env });
+    port = readPort({ env });
   } catch (error) {
     if (error instanceof CliError) {
       await writePrompt({
         root,
         id: PROMPT_PORT_INVALID,
-        vars: { value: options.env.MDMARK_PORT ?? "" },
+        vars: { value: env.MDMARK_PORT ?? "" },
         stdout
       });
       return 0;

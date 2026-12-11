@@ -20,7 +20,7 @@ export type CodeLine = {
     folded?: boolean | undefined;
 };
 /** 行の開閉のボタンの HTML を返却する */
-export declare function renderCodeFoldToggle(options: {
+export declare const renderCodeFoldToggle: ({ expanded, from, to, controls, }: {
     /** 開いているか */
     expanded: boolean;
     /** 畳む範囲の最初の行番号（1 から） */
@@ -29,32 +29,35 @@ export declare function renderCodeFoldToggle(options: {
     to: number;
     /** 畳む行の `id` を空白で並べたもの */
     controls: string;
-}): string;
+}) => string;
 /** 畳んだ行の末尾に配置する `⋯` のボタンの HTML を返却する */
-export declare function renderCodeFoldMore(options: {
+export declare const renderCodeFoldMore: ({ from, to, }: {
     /** 畳んだ範囲の最初の行番号（1 から） */
     from: number;
     /** 畳んだ範囲の最後の行番号（1 から） */
     to: number;
-}): string;
+}) => string;
 /** 行の `id`（開閉のボタンの `aria-controls` が指す） */
-export declare function codeLineId(base: string, index: number): string;
+export declare const codeLineId: ({ base, index, }: {
+    base: string;
+    index: number;
+}) => string;
 /** コピーのボタンの状態 */
 export type CodeCopyState = "idle" | "copied" | "failed";
 /** コードブロックの帯の右端に配置する、文言を画面に出さないアイコンだけのコピーのボタン（状態の文言を `aria-label` と `title` に持つ）とスクリーンリーダー向けの要素を返却する。`copied`・`failed` のときはスクリーンリーダー向けの要素に `コードを{文言}` を入れる */
-export declare function renderCodeCopy(options: {
+export declare const renderCodeCopy: ({ state }: {
     state: CodeCopyState;
-}): string;
+}) => string;
 /** コードブロックとファイルツリーの帯のコピーのボタンの前に配置する、アイコンだけの折り返しのトグルボタン。名前は押した状態でも変えない */
-export declare function renderCodeWrapToggle(options: {
+export declare const renderCodeWrapToggle: ({ pressed, }: {
     pressed: boolean;
-}): string;
+}) => string;
 /** 言語 markdown のコードブロックの帯のコピーのボタンの左に配置する、描いた結果と元の Markdown を切り替える Raw のボタン。押した状態は元の Markdown を出している状態 */
-export declare function renderCodeRaw(options: {
+export declare const renderCodeRaw: ({ pressed }: {
     pressed: boolean;
-}): string;
+}) => string;
 /** 部品『コードブロック』の帯の中身（言語のラベル・ファイル名・タイトル・コピーのボタン）の HTML を返却する。言語が空ならラベルを出さず、`copyState` を省くとコピーのボタンを出さない。コードブロックと部品『ファイルツリー』が共通で使用する */
-export declare function renderCodeBar(options: {
+export declare const renderCodeBar: ({ language, fileName, title, copyState, raw, }: {
     language: string;
     fileName: string;
     title: string;
@@ -62,9 +65,9 @@ export declare function renderCodeBar(options: {
     raw: {
         pressed: boolean;
     } | undefined;
-}): string;
+}) => string;
 /** コードブロックの HTML を返却する。行番号か行の種類を持つときは行ごとの `mdmark-code-line` に分ける。`bar` が `true`（既定）のときは、言語のラベル・タイトル・コピーのボタンを持つ帯を `pre` の前に配置して包み、`false` のときは `pre` だけを返却する */
-export declare function renderCodeBlock(options: {
+export declare const renderCodeBlock: ({ language, fileName, title, lineNumbers, lineStart, wrap, lines, syntax, mermaid, bar, copyState, foldButtons, foldColumnHovered, markdown: markdownOption, raw, preview, previewHtml, }: {
     /** 情報文字列の言語（無ければ空） */
     language: string;
     /** 情報文字列のファイル名（無ければ省く） */
@@ -99,4 +102,4 @@ export declare function renderCodeBlock(options: {
     preview?: "rendered" | "raw" | undefined;
     /** 描いた結果の中身の HTML（`preview` を指定したときに使用する） */
     previewHtml?: string | undefined;
-}): string;
+}) => string;

@@ -36,7 +36,7 @@ export type MarkNote = {
 /** マーカーの名前から JSON Schema を参照する表 */
 export declare const MARK_SCHEMAS: Readonly<Record<string, MarkSchema>>;
 /** マーカーの設定を、マーカーの JSON Schema で確かめ、誤りの値と知らないキーを除いた設定を返却する。スキーマの無い名前は確かめない */
-export declare const validateMarkOptions: (options: {
+export declare const validateMarkOptions: ({ name, options, }: {
     name: string;
     options: MarkOptions;
 }) => {
@@ -45,7 +45,7 @@ export declare const validateMarkOptions: (options: {
     unknownKeys: string[];
 };
 /** 描くときは画面に出さず点検だけがずれにする注記を作る */
-export declare const markOptionNotes: (options: {
+export declare const markOptionNotes: ({ name, source, isExtension, unknownKeys, options, }: {
     name: string;
     source: "none" | "json" | "legacy" | "invalid";
     options: MarkOptions;

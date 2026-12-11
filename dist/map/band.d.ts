@@ -33,9 +33,12 @@ export declare const BAND_DENSE_PX = 12;
 /** 強調するノードへ図の位置を移す時間（ミリ秒）。動きを減らす設定では 0 */
 export declare const FOCUS_MS = 300;
 /** 図の枠の中を、指定したノードか参加者を囲む矩形が見える位置へ、倍率を変えずに移し、読者が表示する枠を触ったら resume まで止める */
-export declare const createFollow: (figure: HTMLElement, reducedMotion: boolean) => FollowHandle;
+export declare const createFollow: ({ figure, reducedMotion, }: {
+    figure: HTMLElement;
+    reducedMotion: boolean;
+}) => FollowHandle;
 /** 図の枠の下に案内の帯を配置し、区切り・左右の矢印のボタン・キーで選んだ手順を停止するまで繰り返し、帯のバーと矢印のボタンの外・図の枠の空いた場所・Esc で停止する */
-export declare const attachBand: (options: {
+export declare const attachBand: ({ figure, mode, apply, steps: stepsOption, label: labelOption, unit, onStep, }: {
     figure: HTMLElement;
     mode: "walkthrough" | "playback";
     /** 再生で進める単位（既定 message。状態遷移図は transition、ガントチャートとジャーニーは task、タイムラインは period、Git グラフは commit） */
@@ -43,6 +46,9 @@ export declare const attachBand: (options: {
     steps: BandStep[];
     apply: (step: BandStep | undefined) => void;
     /** 手順へ移ったときに呼ぶ関数（図の移動に使う） */
-    onStep?: (step: BandStep, index: number) => void;
+    onStep?: (args: {
+        step: BandStep;
+        index: number;
+    }) => void;
     label?: string;
 }) => BandHandle;

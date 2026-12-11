@@ -13,7 +13,7 @@ type FlowListInput = {
     kindLabel: (node: string) => string | undefined;
 };
 /** 構成図の読み取った図から、グループを子を持つ項目、ノードを項目にした入れ子の一覧の項目を Mermaid の記載順で作る */
-export declare const flowListItems: (input: FlowListInput) => MapListItem[];
+export declare const flowListItems: ({ chart, notes, changes, kindLabel, }: FlowListInput) => MapListItem[];
 /** シーケンス図のメッセージを記載順に「{送信元} → {送信先}: {メッセージ}」の項目（ID はメッセージの番号）にする */
 export declare const sequenceListItems: (sequence: Sequence) => MapListItem[];
 /** 一覧の表示の項目と名前を作る関数 */
@@ -22,5 +22,8 @@ export type MapListSource = {
     label: () => string;
 };
 /** 図の枠の一覧の表示のボタンで、表示する枠の中を図と一覧で切り替え、一覧のキー操作を付ける。片付ける関数を返却する */
-export declare const attachMapList: (range: HTMLElement, source: MapListSource) => (() => void);
+export declare const attachMapList: ({ range, options: source, }: {
+    range: HTMLElement;
+    options: MapListSource;
+}) => (() => void);
 export {};

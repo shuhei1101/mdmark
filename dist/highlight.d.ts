@@ -14,9 +14,9 @@ export type EmbeddedSyntax = {
 /** `setEmbeddedSyntax` が入れる、埋めたモジュール。無ければ `syntax.url` から読み込む。ページの中の全ての `mount` に有効になる */
 export declare let embeddedSyntax: EmbeddedSyntax | undefined;
 /** 埋めた色分けのモジュールを置き換える。`undefined` で `syntax.url` から読み込む構造に戻す */
-export declare function setEmbeddedSyntax(modules: EmbeddedSyntax | undefined): void;
+export declare const setEmbeddedSyntax: (modules: EmbeddedSyntax | undefined) => void;
 /** 要素の中の `code[data-mdmark-syntax]` が 1 つ以上あれば、色分けのライブラリの本体と使用する言語のモジュールを読み込み、読み込めた言語の `code` の中身を色分けした HTML に置き換える。読み込めないモジュールは `console.error` に出して色分けせずに残し、例外は投げない */
-export declare function highlightCodeBlocks(options: {
+export declare const highlightCodeBlocks: ({ root, url, isCurrent, modules, importModule, }: {
     /** 描いた要素 */
     root: HTMLElement;
     /** 既定を適用した設定の `syntax.url` */
@@ -27,5 +27,5 @@ export declare function highlightCodeBlocks(options: {
     modules: Map<string, Promise<SyntaxModule>>;
     /** モジュールを読み込む関数 */
     importModule?: SyntaxImport;
-}): Promise<void>;
+}) => Promise<void>;
 export {};

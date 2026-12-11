@@ -290,23 +290,23 @@ export type TableToolsOptions = {
     width?: number;
 };
 /** 値の配列の列の絞り込みのドロワーの候補の上に配置する「どれかを含む」「全てを含む」のボタンの組の HTML を返却する */
-export declare function renderFilterMatch(options: {
+export declare const renderFilterMatch: ({ match: matchOption, label, }: {
     label: string;
     match: "any" | "all";
-}): string;
+}) => string;
 /** 表の見えている幅に収まらず留まっていない列のピン止めのボタンの名前に付ける文言 */
 export declare const PIN_UNPINNED_SUFFIX = "\uFF08\u8868\u306E\u5E45\u306B\u53CE\u307E\u3089\u306A\u3044\u305F\u3081\u7559\u307E\u3063\u3066\u3044\u307E\u305B\u3093\uFF09";
 /** ピン止めのボタンの名前（`aria-label`）を返却する。留まっていない列は `PIN_UNPINNED_SUFFIX` を付ける */
-export declare function pinButtonLabel(options: {
+export declare const pinButtonLabel: ({ label, mode, unpinned, }: {
     /** 列名 */
     label: string;
     /** ピン止めの動き */
     mode: TablePinMode;
     /** 表の見えている幅に収まらず留まっていないか */
     unpinned: boolean;
-}): string;
+}) => string;
 /** 列 1 つの見出しの中身（並べ替え・絞り込み・ピン止めのボタンと、`resize` のときは列の幅のつまみ）と、その列の絞り込みのドロワーの HTML を返却する */
-export declare function renderTableTools(options: TableToolsOptions): {
+export declare const renderTableTools: ({ id, column, label, features, filter, width, sortable, active, open, value, pinVisible, pinPressed, pinUnpinned, pinMode, }: TableToolsOptions) => {
     header: string;
     drawer: string;
 };
@@ -326,7 +326,7 @@ export declare const COPY_STATES: {
     };
 };
 /** コピーのボタンの中身（アイコンとスクリーンリーダー向けの名前）の HTML */
-export declare function renderCopyButtonContent(state: CopyState): string;
+export declare const renderCopyButtonContent: (state: CopyState) => string;
 /** コピーの形式の名前と用途 */
 export declare const COPY_FORMATS: {
     readonly markdown: {
@@ -386,7 +386,7 @@ export type TableMenuOptions = {
     raw?: boolean;
 };
 /** 表のメニューのボタンのスクリーンリーダー向けの名前を返却する */
-export declare function tableMenuLabel(options: {
+export declare const tableMenuLabel: ({ count, hidden, }: {
     /** 件数（`count` の機能が無ければ省く） */
     count?: {
         shown: number;
@@ -394,22 +394,28 @@ export declare function tableMenuLabel(options: {
     } | undefined;
     /** 隠している列の数 */
     hidden: number;
-}): string;
+}) => string;
 /** 表のメニューのボタンの中身（コピーの結果のアイコンと隠した列の数のバッジ）の HTML を返却する */
-export declare function renderTableMenuButtonContent(copyState: CopyState, hidden: number): string;
+export declare const renderTableMenuButtonContent: ({ copyState, hidden, }: {
+    copyState: CopyState;
+    hidden: number;
+}) => string;
 /** 表のメニューのボタンと、表のメニュー（件数・項目・集計とコピーの形式のメニュー）・テーブル設定のパネルの HTML を返却する。件数・項目のどちらも無ければ両方とも空 */
-export declare function renderTableMenu(options: TableMenuOptions): {
+export declare const renderTableMenu: ({ openMenu, openTotals, openCopy, copyState: copyStateOption, id, narrowHidden, features, labels, shown, total, hiddenColumns, openColumns, order, groups, groupLabels, pinned, dragging, totals, shownTotals, raw: rawOption, }: TableMenuOptions) => {
     button: string;
     menus: string;
 };
 /** 表のメニューのボタンの隠した列の数・`is-active`・スクリーンリーダー向けの名前を書き換える */
-export declare function updateTableMenuButton(button: HTMLElement, options: {
-    count?: {
-        shown: number;
-        total: number;
-    } | undefined;
-    hidden: number;
-}): void;
+export declare const updateTableMenuButton: ({ button, options, }: {
+    button: HTMLElement;
+    options: {
+        count?: {
+            shown: number;
+            total: number;
+        } | undefined;
+        hidden: number;
+    };
+}) => void;
 /** `renderTableSettings` の引数 */
 export type TableSettingsOptions = {
     /** パネルの id の頭 */
@@ -444,20 +450,20 @@ export declare const narrowHiddenEyeLabel: (name: string) => string;
 /** テーブル設定の案内の、狭い幅で隠している列の文 */
 export declare const renderNarrowHiddenNote: () => string;
 /** テーブル設定のパネル（タイトル・列名の一覧・案内）の HTML を返却する。`hidden` は付けない */
-export declare function renderTableSettings(options: TableSettingsOptions): string;
+export declare const renderTableSettings: ({ id, features, narrowHidden, columns, order, hidden, groups, groupLabels, pinned, dragging, }: TableSettingsOptions) => string;
 /** 階層の表のキーのセルの中身（深さの数の縦線・末尾の名前・配列の `[]`・必須の *）の HTML を返却する */
-export declare function renderTreeKeyCell(options: {
+export declare const renderTreeKeyCell: ({ name, depth, required, }: {
     /** `splitKeyPath` の末尾の名前 */
     name: string;
     /** 深さ */
     depth: number;
     /** 必須か */
     required: boolean;
-}): string;
+}) => string;
 /** 型のセルの文字を、`a | b` の構造なら値ごとのチップ、それ以外はバッジにした HTML を返却する */
-export declare function renderTypeCell(text: string): string;
+export declare const renderTypeCell: (text: string) => string;
 /** 階層の行の開閉・パスのコピー・見本の表示を切り替えるボタンの HTML を返却する */
-export declare function renderTreeTools(options: {
+export declare const renderTreeTools: ({ kind, path, expanded, controls, }: {
     /** 返却するボタン */
     kind: "toggle" | "copy" | "example";
     /** 行のパス */
@@ -466,9 +472,9 @@ export declare function renderTreeTools(options: {
     expanded?: boolean;
     /** 見本の `id` */
     controls?: string;
-}): string;
+}) => string;
 /** 集計の行（`<tfoot>`）の HTML を返却する。計算ごとに 1 行（`sum`・`avg`・`count` の順）で、列の数だけセルを持つ。先頭のセルに計算の名前、集計する列のセルに値を出し、隠している列のセルと出さない計算の行は隠す */
-export declare function renderTotalRows(options: {
+export declare const renderTotalRows: ({ columns, totals, shown, hiddenColumns, labels, narrowHidden: narrowHiddenOption, }: {
     /** 列の数 */
     columns: number;
     /** 集計する列と計算と整えた値 */
@@ -483,11 +489,11 @@ export declare function renderTotalRows(options: {
     narrowHidden?: number[] | undefined;
     /** 列名（`data-label`） */
     labels: string[];
-}): string;
+}) => string;
 /** 手でコピーさせるパネルの形式。`tree` はファイルツリーの元の罫線のテキスト、`document` は文書を変換した純粋な Markdown */
 export type CopyPanelFormat = CopyFormat | "tree" | "document";
 /** クリップボードに書き込めなかったときに、帯の直後へ配置する手でコピーさせるパネルの HTML を返却する */
-export declare function renderCopyPanel(options: {
+export declare const renderCopyPanel: ({ id, format, text, reason, }: {
     /** タイトルの id の頭 */
     id: string;
     /** コピーの形式 */
@@ -496,9 +502,9 @@ export declare function renderCopyPanel(options: {
     text: string;
     /** タイトルに添える理由 */
     reason?: string | undefined;
-}): string;
+}) => string;
 /** 行へのリンクのマーカーを持つ先頭のセルの HTML を返却する。`content` は先頭のセルの中身（`SLOT_MARKER` を指定して前後に分けられる）。`notice` を指定すると、URL をコピーした結果をマーカーの横の通知に出す */
-export declare function renderRowLink(options: {
+export declare const renderRowLink: ({ content, id, label, notice, }: {
     /** 先頭のセルの中身 */
     content: string;
     /** 行の id */
@@ -507,36 +513,42 @@ export declare function renderRowLink(options: {
     label: string;
     /** URL をコピーした結果 */
     notice?: "copied" | "failed" | undefined;
-}): string;
+}) => string;
 /** 真偽値のセルの中身の HTML を返却する。`true` は ✓ のアイコン、`false` はスクリーンリーダー向けの `いいえ` */
-export declare function renderCheckCell(value: "true" | "false"): string;
+export declare const renderCheckCell: (value: "true" | "false") => string;
 /** 編集中のセルの案内 */
 export declare const CELL_EDITOR_HINT = "Enter \u3067\u78BA\u5B9A\u30FBEsc \u3067\u53D6\u308A\u6D88\u3059";
 /** 編集中のセルの中身（入力欄と案内）の HTML を返却する */
-export declare function renderCellEditor(options: {
+export declare const renderCellEditor: ({ hintId: hintIdOption, value, label, }: {
     /** 入力欄の文字 */
     value: string;
     /** 入力欄のスクリーンリーダー向けの名前 */
     label: string;
     /** 案内の `id` */
     hintId: string;
-}): string;
+}) => string;
 /** 開いている行の追加の入力行の HTML を返却する */
-export declare function renderAddInput(input: TableAddInput): string;
+export declare const renderAddInput: ({ id, error: errorArg, keyTitle, key, fields: fieldsArg, }: TableAddInput) => string;
 /** 表の下の左端に配置する `行追加` のボタンの HTML を返却する */
-export declare function renderAddRow(): string;
+export declare const renderAddRow: () => string;
 /** 編集中のセルの入力欄の名前（`{列名}（{行の番号} 行目）を編集する`） */
-export declare function cellEditorLabel(column: string, rowNumber: number): string;
+export declare const cellEditorLabel: ({ column, rowNumber, }: {
+    column: string;
+    rowNumber: number;
+}) => string;
 /** セルの文字が真偽値か */
-export declare function isCheckValue(text: string): text is "true" | "false";
+export declare const isCheckValue: (text: string) => text is "true" | "false";
 /** 候補を `options` にある値をその順で先に、無い値を列の並べ替えと同じ昇順で後ろに並べる（`options` に無ければそのまま） */
-export declare function orderFilterCandidates(input: {
+export declare const orderFilterCandidates: ({ values, options, }: {
     values: string[];
     options?: readonly string[] | undefined;
-}): string[];
+}) => string[];
 /** 値の配列の行が絞り込みに合うか（`all` は選んだ全ての値、`any` はどれかを持つ） */
-export declare function matchesArrayFilter(chips: string[], value: FilterValue): boolean;
+export declare const matchesArrayFilter: ({ chips, value, }: {
+    chips: string[];
+    value: FilterValue;
+}) => boolean;
 /** 表を囲む HTML を返却する。`body` を指定すると囲みだけを作り、指定しなければ `columns`・`rows` から表を作る */
-export declare function renderTable(options: TableOptions): string;
+export declare const renderTable: ({ tree, rows, id, kind: kindOption, rawCsv, features, columns, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, valignTop, widthRanges, autoWidths, body, highlight, rowColors, pin, unpin, widths, resizing, wide, check, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;
 /** 列の見出しと行のセルの HTML から、記法の表と同じ構造の操作を付ける前の表の HTML を返却する（`<mdmark-table>` が `renderTable` の `body` に指定する） */
-export declare function renderPlainTable(options: TableOptions): string;
+export declare const renderPlainTable: ({ columns: columnsOption, rows, valignTop, kind, features, filters, collapse, title, rowCount, sort, overflow, pinned, unpinned, pinMode, openFilter, filterValues, hide, hiddenColumns, openColumns, openMenu, totals, copyState, rowIds, targetRow, shownTotals, openTotals, openCopy, copyFallback, rowLinkNotice, long, noSort, sortOrder, narrowHide, narrowHidden, widthRanges, autoWidths, body: bodyOption, id, highlight, rowColors, pin, unpin, widths, resizing, wide, check, tree, order, dragging, treeType, treeRequired, treeDefault, collapsedPaths, treeFilter, selectedPath, example, headRows, rowHeader, mergeColumns, rawCsv, rawShown, columnKeys, rowKeys, pressable, focusRow, editable, editing, addRow, rowClasses, cellClasses, lockedRows, selectedRow, addInput, arrayColumns, arrayValues, }: TableOptions) => string;

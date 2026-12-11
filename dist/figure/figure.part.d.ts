@@ -1,5 +1,5 @@
 /** 図表の番号のタイトルで囲んだ HTML を返却する。画像はタイトルを下、表はタイトルを上に配置する。`id` を省くと `id` を付けない */
-export declare function renderFigure(options: {
+export declare const renderFigure: ({ kind, id, number, caption, body, }: {
     /** 囲むものの種類 */
     kind: "image" | "table";
     /** マーカーに記載した ID */
@@ -10,4 +10,4 @@ export declare function renderFigure(options: {
     caption?: string;
     /** 囲む画像か表の HTML（`SLOT_MARKER` を指定できる） */
     body: string;
-}): string;
+}) => string;

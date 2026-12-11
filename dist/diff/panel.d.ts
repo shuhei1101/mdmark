@@ -9,16 +9,16 @@ export type DiffHtmlRenderer = (html: string) => {
 /** 差分を開いている間に隠す本文の要素と右側の目次に付ける属性。`index.css` が `display: none !important` で隠す */
 export declare const DIFF_HIDDEN_ATTRIBUTE = "data-mdmark-diff-hidden";
 /** 単語の区切り。`Intl.Segmenter` を持たないブラウザでは `undefined` */
-export declare function createSegmenter(): Intl.Segmenter | undefined;
+export declare const createSegmenter: () => Intl.Segmenter | undefined;
 /** 要素の中の `id` に頭を付け、その `id` を指す属性も書き換えて、前と後のプレビューと本文の間で `id` を重ならせない。表に無い `id`（範囲の外を指すもの）は変えない */
-export declare function scopeIds(options: {
+export declare const scopeIds: ({ root, prefix, }: {
     /** プレビューの側の中身 */
     root: HTMLElement;
     /** 付ける頭 */
     prefix: string;
-}): void;
+}) => void;
 /** 描いた文書に「変更表示」と差分の場所を配置し、開く・もう一度選ぶ・閉じるを受け取って取り出し元を呼び、差分を描く。差分を閉じ、待ちと受け取りとミニマップを片付け、配置した要素を取り除く関数を返却する */
-export declare function attachDiff(options: {
+export declare const attachDiff: ({ root, source, docId, renderHtml, hideWith, controls, renderMarkdown, open: openOption, layout: layoutOption, }: {
     /** 描いた本文（右側の目次を配置したときは本文の列） */
     root: HTMLElement;
     /** 利用側の取り出し元 */
@@ -37,4 +37,4 @@ export declare function attachDiff(options: {
     layout?: "lines" | "side-by-side";
     /** 前と後の本文を文書と同じ描き方で描いた HTML を返却する関数 */
     renderMarkdown?: (markdown: string) => string;
-}): () => void;
+}) => (() => void);

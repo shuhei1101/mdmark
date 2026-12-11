@@ -1,7 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import type { WarningItem } from "../extensions.ts";
 import type { MarkOptions } from "../render/mark-options.ts";
-import type { ColorName } from "../shared/colors.logic.ts";
+import { type ColorName } from "../shared/colors.logic.ts";
 import { type SyntaxWarning } from "../shared/syntax-warning.syntax.ts";
 import { type ColumnLines, FILTER_KINDS, type FilterKind } from "./table.logic.ts";
 import { type TableFeature, type TableKind, type TableTotal } from "./table.part.ts";
@@ -82,20 +82,43 @@ export type TableColors = {
     warnings: WarningItem[];
 };
 /** 並びをコードにして `・` でつなぐ */
-export declare function codes(values: readonly string[]): string;
+export declare const codes: (values: readonly string[]) => string;
 /** 表のマーカーの設定と表の見出しから `TableSpec` を作る。マーカーが無い表は `default` */
-export declare function readTableSpec(options: MarkOptions | undefined, headers: string[], rowCount: number): TableSpec;
+export declare const readTableSpec: ({ options, headers, rowCount, }: {
+    options?: MarkOptions | undefined;
+    headers: string[];
+    rowCount: number;
+}) => TableSpec;
 /** 表のマーカーの `columns.{列名}.highlight` と `rows.colors` を、表の見出しと本文の行のセルの文字で照らして読み込む */
-export declare function readTableColors(options: MarkOptions | undefined, headers: string[], cells: string[][]): TableColors;
+export declare const readTableColors: ({ options, headers, cells, }: {
+    options: MarkOptions | undefined;
+    headers: string[];
+    cells: string[][];
+}) => TableColors;
 /** 先頭のセルの文字から行の ID を作る。見出しの ID と同じ規則で、`taken` にあれば `-1`・`-2` と番号を上げる。作れないときは `row` を元にする。返却した ID を `taken` に追加する */
-export declare function rowIdOf(text: string, taken: Set<string>): string;
+export declare const rowIdOf: ({ text, taken, }: {
+    text: string;
+    taken: Set<string>;
+}) => string;
 /** 表の指定の警告を、記載の警告に指定する値にする: 項目の構造のものは 1 つにまとめ、1 文のものは 1 つずつ */
-export declare function warningsOf(mark: string, warnings: WarningItem[]): SyntaxWarning[];
+export declare const warningsOf: ({ mark, warnings, }: {
+    mark: string;
+    warnings: WarningItem[];
+}) => SyntaxWarning[];
 /** 表の最下段の見出しと本文のセルを列ごとに集め、改行で分けた行と短い値だけのセルかを返却する */
-export declare function columnLinesOf(tokens: Token[], tableOpen: number): ColumnLines[];
+export declare const columnLinesOf: ({ tokens, tableOpen, }: {
+    tokens: Token[];
+    tableOpen: number;
+}) => ColumnLines[];
 /** 表の本文の各行のセルの文字を集める */
-export declare function bodyCellsOf(tokens: Token[], tableOpen: number): string[][];
+export declare const bodyCellsOf: ({ tokens, tableOpen, }: {
+    tokens: Token[];
+    tableOpen: number;
+}) => string[][];
 /** 表の見出しの文字を集める。見出しが多段なら最下段の行の文字 */
-export declare function headersOf(tokens: Token[], tableOpen: number): string[];
+export declare const headersOf: ({ tokens, tableOpen, }: {
+    tokens: Token[];
+    tableOpen: number;
+}) => string[];
 /** 表にスクリーンリーダー向けの名前と tabindex を付け、`table` がオンなら、表のマーカーの範囲の表と囲まない表を表の部品の囲みに入れる */
-export declare function decorateTables(state: StateCore): void;
+export declare const decorateTables: (state: StateCore) => void;

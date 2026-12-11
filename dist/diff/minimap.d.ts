@@ -1,2 +1,2 @@
 /** 差分の行の並びのスクロール先（一番近いスクロールする祖先、無ければ画面）の右端に、帯を 1 本だけ配置してマーカーと今見えている範囲の枠を並べ、押す・押したまま動かすで送信する。同じスクロール先の 2 つ目以降の差分は同じ帯にマーカーを追加する。返却する関数でこの行を帯から除外し、行が無くなったら帯と受け取りを解除する */
-export declare function attachMinimap(lines: HTMLElement): () => void;
+export declare const attachMinimap: (lines: HTMLElement) => (() => void);

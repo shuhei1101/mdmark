@@ -5,7 +5,7 @@ export type SideBySideRow = {
     after?: string;
 };
 /** 部品設計『左右に並べる差分』の HTML 文字列を返却する。広い幅の 2 列と狭い幅の 1 列の 2 つの並びを描き、CSS がどちらかを隠す。`printPair` が真なら、印刷では描く先が狭くても 2 列を出す */
-export declare function renderDiffSideBySide(options: {
+export declare const renderDiffSideBySide: ({ rows, idPrefix, printPair, before, after, }: {
     /** `heading` は列の見出しの文字（行内の HTML）。省くと `前: {label}` */
     before: {
         label: string;
@@ -21,4 +21,4 @@ export declare function renderDiffSideBySide(options: {
     idPrefix: string;
     /** 印刷で 2 列の並びを出すか（既定 `false`） */
     printPair?: boolean;
-}): string;
+}) => string;

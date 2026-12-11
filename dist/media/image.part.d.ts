@@ -1,20 +1,20 @@
 /** `img` の HTML を、押すと拡大するボタンで包む。`icon` が `false` のとき（GIF）は右上のアイコンを配置しない */
-export declare function renderImageOpener(options: {
+export declare const renderImageOpener: ({ alt, img, icon, }: {
     /** 画像の代わりの文字 */
     alt: string;
     /** 包む `img` の HTML */
     img: string;
     /** 右上に拡大のアイコンを配置するか（既定 `true`） */
     icon?: boolean;
-}): string;
+}) => string;
 /** 画像と動画の `figure` の大きさの属性（記載した幅の印 `data-fixed-width` と、幅・高さの上限の `style`）を、先頭に空白を付けて返却する */
-export declare function figureSizeAttributes(options: {
+export declare const figureSizeAttributes: ({ width, fixedWidth, maxHeight, }: {
     width: string | undefined;
     fixedWidth: boolean;
     maxHeight: string | undefined;
-}): string;
+}) => string;
 /** 画像の図の HTML を返却する */
-export declare function renderImageFigure(options: {
+export declare const renderImageFigure: ({ src, alt, caption, width, fixedWidth, maxHeight, align, lightbox, only, id, label, opener, gif, }: {
     /** 画像の URL */
     src: string;
     /** 画像の代わりの文字 */
@@ -41,4 +41,4 @@ export declare function renderImageFigure(options: {
     opener?: boolean;
     /** GIF か（既定 `false`） */
     gif?: boolean;
-}): string;
+}) => string;

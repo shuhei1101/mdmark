@@ -77,12 +77,15 @@ export declare const parseClassDiagram: (source: string) => ClassDiagram;
 /** クラスをノード、`namespace` をグループ、関係を線、ノートを破線でつないだノードにした、左から右の構成図の入力 */
 export declare const classToFlowchart: (diagram: ClassDiagram) => Flowchart;
 /** 部品に指定するクラスの中身・関係の端と、クラスの幅とメンバーの行の数と開閉で決まる大きさ・左右に空ける幅・ノートの大きさの上書き */
-export declare const classPartInputs: (diagram: ClassDiagram, view: {
-    collapsed: ReadonlySet<string>;
-    widths: Record<string, number>;
-    maxWidth: number;
-    /** クラスの名前とノートの文の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
-    measureText: MeasureText;
+export declare const classPartInputs: ({ diagram, view, }: {
+    diagram: ClassDiagram;
+    view: {
+        collapsed: ReadonlySet<string>;
+        widths: Record<string, number>;
+        maxWidth: number;
+        /** クラスの名前とノートの文の 1 行の幅を測る関数（layoutMap の measureText と同じ） */
+        measureText: MeasureText;
+    };
 }) => {
     classes: MapClassNode[];
     ends: MapClassEnd[];
