@@ -8,6 +8,7 @@ import {
   readdir,
   readFile,
   rm,
+  stat,
   symlink,
   writeFile,
 } from "node:fs/promises";
@@ -1099,4 +1100,86 @@ test("test_build_retired_diagrams_when_legacy_source_removed", async () => {
   expect(existsSync(join(root, "migrations", "next", "legacy-marks.js"))).toBe(
     false,
   );
+});
+
+/** 一時フォルダに features.properties に print だけを持つ設定の JSON Schema を配置し、そのパスを返却する */
+async function createConfigSchemaRoot(): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), "mdmark-config-schema-"));
+  createdRoots.push(root);
+  await mkdir(join(root, "schemas"));
+  const schema = {
+    type: "object",
+    properties: {
+      version: { type: "string" },
+      features: {
+        type: "object",
+        additionalProperties: false,
+        properties: { print: { type: "boolean", description: "印刷" } },
+        default: { print: true },
+      },
+    },
+  };
+  await writeFile(
+    join(root, "schemas", "mdmark.config.schema.json"),
+    `${JSON.stringify(schema, null, 2)}\n`,
+  );
+  return root;
+}
+
+// 機能の定義の全ての機能を設定の JSON Schema に書き込む（正常系）
+test("test_write_config_features", async () => {
+  // 準備
+  const { writeConfigFeatures } = await loadBuild();
+  const { FEATURE_DEFINITIONS } = await import(
+    "../../../src/syntax-definitions.ts"
+  );
+  const root = await createConfigSchemaRoot();
+  // 実行
+  const written = writeConfigFeatures(root);
+  // 検証
+  expect(written).toBe(true);
+  const schema = JSON.parse(
+    await readFile(join(root, "schemas", "mdmark.config.schema.json"), "utf8"),
+  );
+  const features = schema.properties.features;
+  expect(Object.keys(features.properties)).toEqual(
+    Object.keys(FEATURE_DEFINITIONS),
+  );
+  for (const [name, definition] of Object.entries(FEATURE_DEFINITIONS)) {
+    expect(features.properties[name]).toEqual({
+      type: "boolean",
+      description: definition.description,
+    });
+    expect(features.default[name]).toBe(definition.default);
+  }
+  expect(features.additionalProperties).toBe(false);
+  expect(schema.properties.version).toEqual({ type: "string" });
+});
+
+// 同じ中身なら設定の JSON Schema に書き込まない（正常系）
+test("test_write_config_features_when_unchanged", async () => {
+  // 準備
+  const { writeConfigFeatures } = await loadBuild();
+  const root = await createConfigSchemaRoot();
+  const path = join(root, "schemas", "mdmark.config.schema.json");
+  writeConfigFeatures(root);
+  const before = (await stat(path)).mtimeMs;
+  // 実行
+  const written = writeConfigFeatures(root);
+  // 検証
+  expect(written).toBe(false);
+  expect((await stat(path)).mtimeMs).toBe(before);
+});
+
+// 設定の JSON Schema が無い作業ツリーでは何もしない（正常系）
+test("test_write_config_features_when_schema_missing", async () => {
+  // 準備
+  const { writeConfigFeatures } = await loadBuild();
+  const root = await mkdtemp(join(tmpdir(), "mdmark-config-schema-"));
+  createdRoots.push(root);
+  // 実行
+  const written = writeConfigFeatures(root);
+  // 検証
+  expect(written).toBe(false);
+  expect(await readdir(root)).toEqual([]);
 });
