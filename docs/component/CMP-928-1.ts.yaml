@@ -5,7 +5,6 @@ lead: compare の範囲の 2 つの文を、名前のタブ・左右に並べた
 implementation: src/compare/compare.part.ts#renderCompare
 story: Parts/Compare
 test_file: tests/integration/lib/compare.story.test.ts
-status: planned
 args:
   - name: names
     type: array

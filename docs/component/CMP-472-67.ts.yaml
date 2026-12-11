@@ -39,19 +39,16 @@ args:
     required: false
     default: '`前: {before.label}`'
     description: 左の列の見出しと、狭い幅の小さい見出しの文字
-    status: planned
   - name: after.heading
     type: string
     required: false
     default: '`後: {after.label}`'
     description: 右の列の見出しと、狭い幅の小さい見出しの文字
-    status: planned
   - name: printPair
     type: boolean
     required: false
     default: 'false'
     description: '`true` のとき、印刷の媒体では描く先の幅が 48rem 未満でも狭い幅の並びに切り替えず、2 列で描く。`false` は画面と同じく 48rem 未満で狭い幅の並びにする'
-    status: planned
 states:
   - name: Wide
     description: 幅 1280px。見出し・段落・表を変えず、段落の単語を書き換え、1 つ追加し、1 つ削除した。対の無い向かいは斜線の空き

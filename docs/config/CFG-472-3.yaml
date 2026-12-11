@@ -1095,7 +1095,6 @@ settings:
     default: 'true'
     description: '`<!-- compare -->` の範囲を、見出しで区切った 2 つの文をタブ・横並び・インラインで切り替えて比べる部品にする。オフのときは範囲の中身をそのまま描く'
     reload: reload
-    status: planned
 refs:
   - IF-472-35#
 tags:
