@@ -5,7 +5,7 @@ const KIND_NAME = { del: "削除:", add: "追加:" };
 const MODES = [
   { value: "tabs", label: "タブ" },
   { value: "side-by-side", label: "横並び" },
-  { value: "unified", label: "重ねる" },
+  { value: "unified", label: "インライン" },
 ];
 
 /** 差分のブロックの色と記号を付けた HTML（配布物の CSS の .mdmark-diff-block） */
@@ -97,7 +97,7 @@ function renderSideBySide(sample, id, unit) {
   return `<div class="mdmark-diff-pair">${column("before", sample.names[0])}${column("after", sample.names[1])}</div><div class="mdmark-diff-pair-stacked">${stacked}</div>`;
 }
 
-/** 重ねるの見せ方: 1 つの並びにまとめ、削除を赤、追加を緑で出す */
+/** インラインの見せ方: 1 つの並びにまとめ、削除を赤、追加を緑で出す */
 function renderUnified(sample, unit) {
   return sample.rows
     .map((row) => {
@@ -130,19 +130,27 @@ function renderTabsPanels(sample, id, selected) {
     .join("");
 }
 
+/** 描く先が 48rem 未満か（狭い幅では横並びを出さず、横並びを選んでいてもインラインで描く） */
+function isNarrow(host) {
+  return host.getBoundingClientRect().width < 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+}
+
 /** 部品を描く */
 function render(host) {
   const sample = window.compareSamples[host.dataset.compare];
-  const mode = host.dataset.mode ?? "tabs";
+  const narrow = isNarrow(host);
+  host.dataset.narrow = String(narrow);
+  const chosen = host.dataset.mode ?? "tabs";
+  const mode = narrow && chosen === "side-by-side" ? "unified" : chosen;
   const unit = host.dataset.unit ?? "line";
   const selected = Number(host.dataset.selected ?? 0);
   const id = host.id;
   const modes = host.hasAttribute("data-print")
     ? ""
-    : `<div class="mdmark-compare-modes" role="group" aria-label="見せ方">${MODES.map(
+    : `<div class="mdmark-compare-modes" role="group" aria-label="見せ方">${MODES.filter((item) => !(narrow && item.value === "side-by-side")).map(
         (item) => `<button type="button" data-mode="${item.value}" aria-pressed="${item.value === mode}">${item.label}</button>`,
       ).join("")}</div>`;
-  const same = sample.same && mode !== "tabs" ? '<p class="mdmark-compare-same">2 つの文に違いはありません。</p>' : "";
+  const same = sample.same && mode !== "tabs" ? '<p class="mdmark-compare-same">差分なし</p>' : "";
   let bar = "";
   let body = "";
   if (mode === "tabs" && host.hasAttribute("data-print")) {
@@ -198,4 +206,14 @@ document.addEventListener("click", (event) => {
   for (const other of document.querySelectorAll("[data-scheme]")) other.setAttribute("aria-pressed", String(other === button));
 });
 
-for (const host of document.querySelectorAll("[data-compare]")) render(host);
+/** 描く先の幅が 48rem をまたいだら描き直す */
+const resizeObserver = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    const host = entry.target;
+    if (host.dataset.narrow !== String(isNarrow(host))) render(host);
+  }
+});
+for (const host of document.querySelectorAll("[data-compare]")) {
+  render(host);
+  resizeObserver.observe(host);
+}

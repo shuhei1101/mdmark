@@ -26,7 +26,7 @@ for (let index = 1; index <= 40; index += 1) {
 
 window.compareSamples = {
   basic: {
-    names: ["現状", "変更後"],
+    names: ["変更前", "変更後"],
     rows: [
       { kind: "same", before: "<p>設定ファイルは <code>mdmark.config.yaml</code> です。</p>", after: "<p>設定ファイルは <code>mdmark.config.yaml</code> です。</p>" },
       { kind: "change", before: "<p>設定は起動のときに 1 回だけ読み込みます。</p>", after: "<p>設定は起動のときと、ファイルを保存したときに読み込みます。</p>" },
@@ -36,7 +36,7 @@ window.compareSamples = {
     ],
   },
   code: {
-    names: ["現状", "変更後"],
+    names: ["変更前", "変更後"],
     rows: [
       { kind: "same", before: "<p>キャッシュの設定です。</p>", after: "<p>キャッシュの設定です。</p>" },
       { kind: "change", type: "code", lines: yamlLines },
@@ -44,7 +44,7 @@ window.compareSamples = {
     ],
   },
   same: {
-    names: ["現状", "変更後"],
+    names: ["変更前", "変更後"],
     same: true,
     rows: [
       { kind: "same", before: "<p>設定は起動のときに 1 回だけ読み込みます。</p>", after: "<p>設定は起動のときに 1 回だけ読み込みます。</p>" },
@@ -53,7 +53,7 @@ window.compareSamples = {
   },
   long: {
     names: [
-      "2026 年 12 月の設定の読み込みの見直しの前の、起動のときに 1 回だけ読み込む現状の動作",
+      "2026 年 12 月の設定の読み込みの見直しの前の、起動のときに 1 回だけ読み込む変更前の動作",
       "2026 年 12 月の設定の読み込みの見直しの後の、保存したときにも読み込む変更後の動作",
     ],
     rows: [
@@ -73,11 +73,11 @@ window.compareSamples = {
     ],
   },
   many: {
-    names: ["現状", "変更後"],
+    names: ["変更前", "変更後"],
     rows: [{ kind: "change", type: "code", lines: [{ kind: "same", text: "lint:" }, ...manyLines] }],
   },
   empty: {
-    names: ["現状", "変更後"],
+    names: ["変更前", "変更後"],
     rows: [
       { kind: "add", after: "<p>設定は起動のときと、ファイルを保存したときに読み込みます。</p>" },
       { kind: "add", after: "<p>保存したときの読み込みは、<code>watch: false</code> で止められます。</p>" },

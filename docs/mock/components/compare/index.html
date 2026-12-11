@@ -31,7 +31,7 @@
   </nav>
   <main class="catalog">
     <h1>compare</h1>
-    <p class="state-note">範囲の中の 2 つの文（見出しで区切り、見出しの文字を名前にする）を、タブ・横並び・重ねるの 3 つの見せ方で切り替える。右上のボタンを押すと、その見本の見せ方が切り替わる</p>
+    <p class="state-note">範囲の中の 2 つの文（見出しで区切り、見出しの文字を名前にする）を、タブ・横並び・インラインの 3 つの見せ方で切り替える。右上のボタンを押すと、その見本の見せ方が切り替わる</p>
 
     <h2 id="mode-tabs">タブ（既定の見せ方）</h2>
     <p class="state-note">2 つの文を今のタブと同じ並びで切り替える。差分の色は付けない。タブ名の並びと見せ方のボタンを 1 行に並べる</p>
@@ -50,7 +50,7 @@
       <div class="mdmark-compare" id="c-side" data-compare="basic" data-mode="side-by-side"></div>
     </article>
 
-    <h2 id="mode-unified">重ねる</h2>
+    <h2 id="mode-unified">インライン</h2>
     <p class="state-note">1 つの並びにまとめ、1 つ目の文だけにあるブロックを赤と −、2 つ目の文だけにあるブロックを緑と + で出す。凡例で、どちらの文が赤・緑かを示す</p>
     <article class="sample mdmark">
       <div class="mdmark-compare" id="c-unified" data-compare="basic" data-mode="unified"></div>
@@ -63,26 +63,26 @@
     </article>
 
     <h2 id="unit">コードブロックと表を含む文（色分けの単位）</h2>
-    <p class="state-note">要件の未確定（決める工程: モック作成）。表はどちらの案も行の単位で色分けする</p>
+    <p class="state-note">表は行、コードブロックは変えた行だけを色分けする（案 B を採用）</p>
     <div class="option-stack">
       <section>
-        <h3 id="unit-b-side">案 B: コードブロックは行の単位（推奨）・横並び</h3>
+        <h3 id="unit-b-side">コードブロックは行の単位・横並び</h3>
         <p class="state-note">変えた行だけに色と記号を付け、向かいに対の無い行は斜線の空きにする</p>
         <article class="sample mdmark">
           <div class="mdmark-compare" id="c-unit-b-side" data-compare="code" data-mode="side-by-side" data-unit="line"></div>
         </article>
-        <h3 id="unit-b-unified">案 B: 重ねる</h3>
+        <h3 id="unit-b-unified">コードブロックは行の単位・インライン</h3>
         <article class="sample mdmark">
           <div class="mdmark-compare" id="c-unit-b-unified" data-compare="code" data-mode="unified" data-unit="line"></div>
         </article>
       </section>
       <section>
-        <h3 id="unit-a-side">案 A: コードブロックはブロックの単位・横並び</h3>
+        <h3 id="unit-a-side">（採用しなかった案 A）コードブロックはブロックの単位・横並び</h3>
         <p class="state-note">1 行でも変えたコードブロックは、全体を削除・追加の色で塗る（今の差分のブロックと同じ）</p>
         <article class="sample mdmark">
           <div class="mdmark-compare" id="c-unit-a-side" data-compare="code" data-mode="side-by-side" data-unit="block"></div>
         </article>
-        <h3 id="unit-a-unified">案 A: 重ねる</h3>
+        <h3 id="unit-a-unified">（採用しなかった案 A）インライン</h3>
         <article class="sample mdmark">
           <div class="mdmark-compare" id="c-unit-a-unified" data-compare="code" data-mode="unified" data-unit="block"></div>
         </article>
@@ -90,7 +90,7 @@
     </div>
 
     <h2 id="same">2 つの文が同じ</h2>
-    <p class="state-note">横並び・重ねるの見せ方で、色を付けずに中身を出し、上に違いが無いことを示す文を 1 行で出す（文面は未確定。モック作成でユーザーへ確認する）</p>
+    <p class="state-note">横並び・インラインの見せ方で、色を付けずに中身を出し、上に「差分なし」を 1 行で出す</p>
     <div class="option-grid">
       <article class="sample mdmark">
         <div class="mdmark-compare" id="c-same-side" data-compare="same" data-mode="side-by-side"></div>
@@ -101,7 +101,7 @@
     </div>
 
     <h2 id="narrow">狭い幅（390px）</h2>
-    <p class="state-note">見せ方のボタンはタブ名の並びの上の行の右端に配置する。横並びは、今の横並びの差分と同じく、変えたブロックだけ文の名前のラベルを付けて縦に並べる</p>
+    <p class="state-note">描く先が 48rem 未満のときは横並びのボタンを出さず、タブ・インラインの 2 つにする。横並びを選んでいた（マーカーで既定にした）範囲はインラインで描く。見せ方のボタンはタブ名の並びの上の行の右端に配置する</p>
     <div class="option-grid">
       <div class="phone mdmark">
         <div class="mdmark-compare" id="c-narrow-tabs" data-compare="basic" data-mode="tabs"></div>
@@ -150,7 +150,7 @@
     <p class="state-note">見出しで区切った文が 3 つある範囲。範囲の中身を区切らずにそのまま描き、前に記載の警告を出す</p>
     <article class="sample mdmark" id="s-warning-count">
       <div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p><code>&lt;!-- compare --&gt;</code>範囲の中の文が 3 つあります。比べる文は 2 つにしてください。範囲の中身をそのまま表示しています。</p></div>
-      <h4>現状</h4>
+      <h4>変更前</h4>
       <p>設定は起動のときに 1 回だけ読み込みます。</p>
       <h4>案 A</h4>
       <p>設定は起動のときと、ファイルを保存したときに読み込みます。</p>
