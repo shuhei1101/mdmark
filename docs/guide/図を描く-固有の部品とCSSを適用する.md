@@ -42,7 +42,7 @@ const extension = {
   name: "milestones",
   directive: "milestones",
   load: async () => ({
-    draw(slot, value) {
+    draw({ slot, value }) {
       const definition = /** @type {{ title: string, items: string[] }} */ (value.definition);
       const title = document.createElement("strong");
       title.textContent = definition.title;
@@ -115,7 +115,7 @@ import { registerExtension, mount } from "https://cdn.jsdelivr.net/gh/shuhei1101
 import milestones from "/extensions/milestones.js";
 
 registerExtension(milestones);
-mount(document.querySelector("#doc"), { markdown });
+mount({ el: document.querySelector("#doc"), markdown });
 ```
 
 ```html

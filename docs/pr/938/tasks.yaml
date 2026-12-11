@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T10:08:43.946368+00:00'
   - process: ドキュメント修正
-    status: todo
+    status: done
     note: 要件の `未確定` で案 A に決定したら、公開関数のリファレンス（docs/guide/）と「使い方」のページを修正する
+    updated_by: planner
+    updated_at: '2026-12-11T10:14:41.575943+00:00'
   - process: 単体テスト作成
     status: todo
     note: 新規のテストは追加せず、引数をオブジェクトにまとめる関数の既存の単体テストの呼び出しを書き換える
