@@ -1,3 +1,4 @@
+import { entryOf } from "../shared/narrow.logic.ts";
 import sanitizeHtml from "sanitize-html";
 
 /** class `mdmark-align-{値}` に移す `text-align` の値 */
@@ -272,7 +273,7 @@ const RANGE_SCRIPT_TAGS = new Set(["style", "template"]);
 const DIAGRAM_ATTRIBUTE_SET = new Set(DIAGRAM_ATTRIBUTES);
 
 /** sanitize-html に指定する、描くごとに変わらない設定: 許可していない要素・属性・URL を落とす */
-const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+const SANITIZE_OPTIONS = {
   allowedTags: [
     ...sanitizeHtml.defaults.allowedTags,
     "img",
@@ -352,7 +353,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   nonBooleanAttributes: sanitizeHtml.defaults.nonBooleanAttributes.filter(
     (name) => name !== "hidden",
   ),
-};
+} satisfies sanitizeHtml.IOptions;
 
 /** スキームを見分ける前に除く、制御文字と空白の文字コードの上限（U+0000〜U+0020） */
 const CONTROL_OR_SPACE_MAX = 0x20;
@@ -557,10 +558,10 @@ export const EMBEDDED_NON_TEXT_TAGS = [
 ];
 
 /** 埋め込んだ HTML の `sanitize-html` の設定。文書に記載した生の HTML と同じ要素・URL の許可に `button` を追加し、記載した人の class・`id`・`data-hint` 以外の `data-*`・`role`・`aria-*` は持たせない */
-const EMBEDDED_OPTIONS: sanitizeHtml.IOptions = {
+const EMBEDDED_OPTIONS = {
   ...SANITIZE_OPTIONS,
   allowedTags: [
-    ...(SANITIZE_OPTIONS.allowedTags as string[]),
+    ...SANITIZE_OPTIONS.allowedTags,
     "button",
     EMBED_PART_TAG,
   ],
@@ -575,7 +576,7 @@ const EMBEDDED_OPTIONS: sanitizeHtml.IOptions = {
   },
   allowedClasses: {},
   nonTextTags: EMBEDDED_NON_TEXT_TAGS,
-};
+} satisfies sanitizeHtml.IOptions;
 
 /** 埋め込んだ HTML の中身を落とす: `script` 要素・`on` で始まる属性・`javascript:` の URL・許していない `style` の宣言を落とし、`button` は `type="button"` で残す。`onText` は本文の文字（エスケープ済み。`a`・`code`・`pre`・`button`・見出しの中を除く）を受け、置き換える HTML を返却する。`keepClasses` が真なら、記載した人の class を記法の class を除いて残す */
 export const sanitizeEmbedded = ({
@@ -594,9 +595,7 @@ export const sanitizeEmbedded = ({
           allowedAttributes: {
             ...EMBEDDED_OPTIONS.allowedAttributes,
             "*": [
-              ...((
-                EMBEDDED_OPTIONS.allowedAttributes as Record<string, string[]>
-              )["*"] ?? []),
+              ...EMBEDDED_OPTIONS.allowedAttributes["*"],
               "class",
               KEEP_CLASS_ATTRIBUTE,
             ],
@@ -671,8 +670,12 @@ const isAllowedClass = ({
   tagName: string;
   name: string;
 }): boolean => {
-  const allowed = SANITIZE_OPTIONS.allowedClasses as Record<string, string[]>;
-  return [...(allowed["*"] ?? []), ...(allowed[tagName] ?? [])].some(
+  const allowed: Readonly<Record<string, readonly string[]>> =
+    SANITIZE_OPTIONS.allowedClasses;
+  return [
+    ...(entryOf({ table: allowed, key: "*" }) ?? []),
+    ...(entryOf({ table: allowed, key: tagName }) ?? []),
+  ].some(
     (pattern) =>
       pattern.endsWith("*")
         ? name.startsWith(pattern.slice(0, -1))

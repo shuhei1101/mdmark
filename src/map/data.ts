@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 import {
   PACKET_FILLS,
   PACKET_SHAPES,
@@ -112,8 +113,8 @@ const LAYOUT_KEYS = [
   "via",
   "collapsed",
 ];
-const SIDES = ["top", "right", "bottom", "left"];
-const JUSTIFIES = ["start", "center", "end"];
+const SIDES: readonly MapSide[] = ["top", "right", "bottom", "left"];
+const JUSTIFIES = ["start", "center", "end"] as const;
 
 /** 空の補足 */
 export const emptyMapData = (): MapData => ({
@@ -166,7 +167,8 @@ export const jsonPaths = (
     while (at < source.length && source[at] !== '"')
       at += source[at] === "\\" ? 2 : 1;
     at += 1;
-    return JSON.parse(source.slice(start, at)) as string;
+    const value: unknown = JSON.parse(source.slice(start, at));
+    return String(value);
   };
   /** オブジェクトのキーか配列の要素のパスを、始まる行とともに記録する */
   const childPath = ({
@@ -358,10 +360,10 @@ const readChoice = <T extends string>({
 }: {
   reader: DataReader;
   value: unknown;
-  place: { path: string; choices: readonly string[] };
+  place: { path: string; choices: readonly T[] };
 }): T | undefined => {
   const { path, choices } = place;
-  if (typeof value === "string" && choices.includes(value)) return value as T;
+  if (oneOf(choices)(value)) return value;
   invalid({
     reader,
     path,
@@ -534,8 +536,8 @@ const readLayoutEntry = ({
       Object.assign(entry, read(reader, field, `${path}.${name}`));
     } else unknownKey({ reader, item: { path, key: name, keys: LAYOUT_KEYS } });
   }
-  for (const key of Object.keys(entry) as Array<keyof MapLayoutEntry>)
-    if (entry[key] === undefined) delete entry[key];
+  for (const [key, field] of Object.entries(entry))
+    if (field === undefined) Reflect.deleteProperty(entry, key);
   return entry;
 };
 

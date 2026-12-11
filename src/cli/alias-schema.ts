@@ -6,6 +6,7 @@ import {
 import aliasSchema from "../../schemas/alias-inject/v0.3.0/aliases.schema.json" with {
   type: "json",
 };
+import { isRecord } from "../shared/narrow.logic.ts";
 import type { CheckIssue } from "./check.ts";
 
 /** `type` の単語を日本語の型の名前にする */
@@ -50,8 +51,10 @@ const whereOf = (pointer: string): string => {
 
 /** エラーの `parentSchema` の `title` */
 const titleOf = (error: ErrorObject): string => {
-  const parent = error.parentSchema as { title?: string } | undefined;
-  return parent?.title ?? "";
+  const parent: unknown = error.parentSchema;
+  return isRecord(parent) && typeof parent.title === "string"
+    ? parent.title
+    : "";
 };
 
 /** `required` の Schema のずれの文言。足りないキーの `title` があれば添える */
@@ -65,11 +68,11 @@ const requiredMessage = ({
   const name = String(
     (error.params satisfies Record<string, unknown>).missingProperty,
   );
-  const child = (
-    error.parentSchema as
-      | { properties?: Record<string, { title?: string }> }
-      | undefined
-  )?.properties?.[name]?.title;
+  const parent: unknown = error.parentSchema;
+  const properties = isRecord(parent) ? parent.properties : undefined;
+  const property = isRecord(properties) ? properties[name] : undefined;
+  const title = isRecord(property) ? property.title : undefined;
+  const child = typeof title === "string" ? title : undefined;
   return `\`${where}\` に \`${name}\`${child === undefined ? "" : `（${child}）`}がありません。記載してください。`;
 };
 
@@ -87,7 +90,7 @@ const KEYWORD_MESSAGES: Record<
   minItems: (...[where, label]) =>
     `\`${where}\`${label}が空です。記載してください。`,
   enum: (...[where, label, params]) =>
-    `\`${where}\`${label}は ${(params.allowedValues as unknown[]).join("・")} のどれかにしてください。`,
+    `\`${where}\`${label}は ${Array.isArray(params.allowedValues) ? params.allowedValues.join("・") : ""} のどれかにしてください。`,
   additionalProperties: (...[where, _, params]) =>
     `\`${where}\` の \`${String(params.additionalProperty)}\` は記載できません。削除してください。`,
 };

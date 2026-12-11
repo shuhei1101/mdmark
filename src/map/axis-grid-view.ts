@@ -2,8 +2,10 @@ import type { ResolvedConfig } from "../config.ts";
 import { attachDiagrams } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import { mermaidKindName } from "../mermaid-source.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import {
+  AXIS_GRID_KIND_NAMES,
   type AxisGrid,
   type AxisGridItem,
   type AxisGridKind,
@@ -136,9 +138,11 @@ const layoutOf = ({ grid, data }: { grid: AxisGrid; data: MapData }) => {
 const selectionOf = (state: MapState): AxisGridSelection | undefined => {
   const [first] = state.selected;
   const match = /^(item|branch|actor):(.*)$/s.exec(first ?? "");
-  if (!match) return undefined;
+  const kind = match?.[1];
+  if (!match || !(kind === "item" || kind === "branch" || kind === "actor"))
+    return undefined;
   return {
-    kind: match[1] as AxisGridSelection["kind"],
+    kind,
     key: match[2] ?? "",
   };
 };
@@ -400,7 +404,8 @@ const fillLegend = ({
 
 /** 範囲の図の番号・Mermaid・補足を読む */
 const readAxisGridRange = (range: HTMLElement) => {
-  const kind = (range.dataset.mapKind ?? "gantt") as AxisGridKind;
+  const named = range.dataset.mapKind;
+  const kind = oneOf(AXIS_GRID_KIND_NAMES)(named) ? named : "gantt";
   return {
     index: Number(range.dataset.map ?? "1"),
     // 範囲の外の図は front matter を除いた本文のため、範囲の `data-map-main-branch` を最初のブランチの名前にする

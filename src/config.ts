@@ -75,9 +75,10 @@ const MDMARK_CONFIG_KEY_SET = {
 } as const satisfies Record<keyof MdmarkConfig, true>;
 
 /** `MdmarkConfig` の全てのキーを実行時の値で持つ配列 */
-export const MDMARK_CONFIG_KEYS = Object.keys(
-  MDMARK_CONFIG_KEY_SET,
-) as ReadonlyArray<keyof MdmarkConfig>;
+export const MDMARK_CONFIG_KEYS: ReadonlyArray<keyof MdmarkConfig> =
+  Object.keys(MDMARK_CONFIG_KEY_SET).filter((key): key is keyof MdmarkConfig =>
+    Object.hasOwn(MDMARK_CONFIG_KEY_SET, key),
+  );
 
 /** mermaid の図のテーマの名前。`mdmark` は描く先の要素の CSS 変数から作る mdmark の外観のテーマ、ほかは mermaid のテーマの名前 */
 export type MermaidTheme =
@@ -435,10 +436,7 @@ const oneOf = <T extends string>({
 }: {
   list: readonly T[];
   value: unknown;
-}): T | undefined =>
-  typeof value === "string" && (list as readonly string[]).includes(value)
-    ? (value as T)
-    : undefined;
+}): T | undefined => list.find((item) => item === value);
 
 /** 値が連想配列ならその行、そうでなければ空の行 */
 const recordEntries = (value: unknown): Array<[string, unknown]> =>

@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 import { parseArchitecture } from "./architecture.ts";
 import { type AxisGrid, parseAxisGrid } from "./axis-grid.ts";
 import { parseC4 } from "./c4.ts";
@@ -833,11 +834,11 @@ export const checkMapConfig = (
   map: unknown,
 ): Array<{ key: string; message: string }> => {
   const issues: Array<{ key: string; message: string }> = [];
-  if (typeof map !== "object" || map === null) return issues;
-  const kinds = (map as { kinds?: unknown }).kinds;
-  if (typeof kinds !== "object" || kinds === null) return issues;
+  if (!isRecord(map)) return issues;
+  const { kinds } = map;
+  if (!isRecord(kinds)) return issues;
   for (const [name, kind] of Object.entries(kinds)) {
-    const icon = (kind as { icon?: unknown } | null)?.icon;
+    const icon = isRecord(kind) ? kind.icon : undefined;
     if (typeof icon === "string" && !lucideIconNames().has(icon)) {
       issues.push({
         key: `map.kinds.${name}.icon`,

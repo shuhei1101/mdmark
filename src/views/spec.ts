@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 import {
   FILTER_KINDS,
   type FilterKind,
@@ -82,7 +83,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
 
 /** アイコンの名前として使用できるか */
 export const isViewIconName = (name: string): name is ViewIconName => {
-  return (VIEW_ICON_NAMES as readonly string[]).includes(name);
+  return oneOf(VIEW_ICON_NAMES)(name);
 };
 
 /** 空でなく重ならない文字列を 1 つ以上並べた配列か */
@@ -132,8 +133,7 @@ const isFilterOption = ({
     filter === undefined ||
     (isRecord(filter) &&
       Object.entries(filter).every(
-        ([name, kind]) =>
-          names.includes(name) && FILTER_KINDS.includes(kind as FilterKind),
+        ([name, kind]) => names.includes(name) && oneOf(FILTER_KINDS)(kind),
       ))
   );
 };

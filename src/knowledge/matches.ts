@@ -692,7 +692,7 @@ const avoidedFound = (options: {
 const aliasTarget = (alias: MdmarkAlias): MdmarkMatchTarget => {
   return {
     kind: "alias",
-    aliasType: alias.alias_type as Exclude<MdmarkAliasType, "avoid">,
+    ...(alias.alias_type === "avoid" ? {} : { aliasType: alias.alias_type }),
     id: alias.id,
     title: alias.name,
     ...(alias.description === undefined
@@ -813,9 +813,10 @@ const avoidedTargetOf = ({
   if (replacement.alias === undefined) {
     return termTargets.get(replacement.id);
   }
+  const aliasType = replacement.alias.alias_type;
   return {
     kind: "alias",
-    aliasType: replacement.alias.alias_type as "term" | "avoid",
+    ...(aliasType === "term" || aliasType === "avoid" ? { aliasType } : {}),
     id: replacement.alias.id,
     title: replacement.term,
     ...(replacement.meaning === undefined

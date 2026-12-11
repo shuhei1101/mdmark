@@ -1,9 +1,20 @@
 import type { HLJSApi, LanguageFn } from "highlight.js";
 import { SYNTAX_ATTRIBUTE } from "./code-block/code-block.part.ts";
 import { highlightLines } from "./highlight-lines.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 
 /** 読み込んだモジュール。本体の `default` は `HLJSApi`、言語の `default` は `LanguageFn` */
 type SyntaxModule = { default?: unknown };
+
+/** 色分けのライブラリの本体か */
+const isHljs = (value: unknown): value is HLJSApi =>
+  isRecord(value) &&
+  typeof value.highlightElement === "function" &&
+  typeof value.registerLanguage === "function";
+
+/** 言語のモジュールの `default`（言語の定義を返却する関数）か */
+const isLanguageFn = (value: unknown): value is LanguageFn =>
+  typeof value === "function";
 
 /** URL の色分けのモジュールを読み込む関数。既定は動的 `import()` で、単体テストで差し替える */
 export type SyntaxImport = (url: string) => Promise<SyntaxModule>;
@@ -57,11 +68,16 @@ const loadCore = async (options: {
 }): Promise<HLJSApi | undefined> => {
   const { embedded, folder, load } = options;
   if (embedded) {
-    return embedded.core?.default as HLJSApi | undefined;
+    const core = embedded.core?.default;
+    return isHljs(core) ? core : undefined;
   }
   const coreUrl = new URL("core.min.js", folder).href;
   try {
-    return (await load(coreUrl)).default as HLJSApi;
+    const core = (await load(coreUrl)).default;
+    if (!isHljs(core)) {
+      throw new Error("色分けのライブラリの default がありません");
+    }
+    return core;
   } catch (error) {
     reportFailure({ what: "色分けのライブラリ", url: coreUrl, error });
     return undefined;
@@ -115,8 +131,9 @@ const registerLanguages = async ({
       });
       continue;
     }
-    if (!hljs.getLanguage(target.name)) {
-      hljs.registerLanguage(target.name, result.value.default as LanguageFn);
+    const language = result.value.default;
+    if (!hljs.getLanguage(target.name) && isLanguageFn(language)) {
+      hljs.registerLanguage(target.name, language);
     }
     ready.add(target.name);
   }

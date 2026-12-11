@@ -1,3 +1,4 @@
+import { entryOf, oneOf } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import { lucideIconOf, MAP_ICON_NAMES } from "./icon-names.ts";
 import type { MapOverride } from "./layout.ts";
@@ -94,8 +95,7 @@ const iconText = ({ line, icon }: { line: number; icon: string }): string =>
 
 /** アイコンの名前（組み込みの 5 種類と `:` を含む名前。ほかは `undefined`） */
 const iconOf = (name: string | undefined): ArchIcon | undefined =>
-  name !== undefined &&
-  ((ARCH_ICONS as readonly string[]).includes(name) || name.includes(":"))
+  name !== undefined && (oneOf(ARCH_ICONS)(name) || name.includes(":"))
     ? name
     : undefined;
 
@@ -189,14 +189,16 @@ const readEdge = ({
   text: string;
 }): boolean => {
   const match = EDGE_RE.exec(text);
-  if (!match?.[1] || !match[3] || !match[6] || !match[7]) return false;
+  const fromSide = entryOf({ table: SIDES, key: match?.[3] ?? "" });
+  const toSide = entryOf({ table: SIDES, key: match?.[6] ?? "" });
+  if (!match?.[1] || !match[7] || !fromSide || !toSide) return false;
   diagram.edges.push({
     id: `r${diagram.edges.length + 1}`,
     from: match[1],
-    fromSide: SIDES[match[3] as keyof typeof SIDES],
+    fromSide,
     fromGroup: match[2] !== undefined,
     to: match[7],
-    toSide: SIDES[match[6] as keyof typeof SIDES],
+    toSide,
     toGroup: match[8] !== undefined,
     head: headOf({ tail: match[4] === "<", head: match[5] === ">" }),
   });

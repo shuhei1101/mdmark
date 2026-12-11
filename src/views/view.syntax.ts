@@ -2,6 +2,7 @@ import type { StateCore, Token } from "markdown-it";
 import type { WarningItem } from "../extensions.ts";
 import type { Mark } from "../render/marks.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import {
   pushWarning,
   type SyntaxWarning,
@@ -14,7 +15,11 @@ import {
   markOf,
   ownBlock,
 } from "../shared/tokens.syntax.ts";
-import { type FilterKind, isSortOrder } from "../table/table.logic.ts";
+import {
+  FILTER_KINDS,
+  type FilterKind,
+  isSortOrder,
+} from "../table/table.logic.ts";
 import type { TableFilter } from "../table/table.part.ts";
 import {
   bodyCellsOf,
@@ -23,7 +28,7 @@ import {
   type TableSpec,
   warningsOf,
 } from "../table/table.syntax.ts";
-import type { ViewIconName, ViewSpec } from "./spec.ts";
+import { isViewIconName, type ViewIconName, type ViewSpec } from "./spec.ts";
 
 /** 値がオブジェクト（配列を除く）か */
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -89,8 +94,8 @@ const readIcons = (context: {
         label: `board.values.${value}`,
         message: `\`${value}\` は \`${String(groupName)}\` の列にありません。列の値は ${codes(present)} です。当てずに描いています。`,
       });
-    } else if (typeof icon === "string") {
-      icons[value] = icon as ViewIconName;
+    } else if (typeof icon === "string" && isViewIconName(icon)) {
+      icons[value] = icon;
     }
   }
   return icons;
@@ -120,10 +125,7 @@ const readViewFilters = (context: {
     }
     filters.push({
       column,
-      kind:
-        typeof filter.type === "string"
-          ? (filter.type as FilterKind)
-          : "select",
+      kind: oneOf(FILTER_KINDS)(filter.type) ? filter.type : "select",
     });
   }
   return filters;
@@ -204,7 +206,7 @@ const readView = (options: {
   const items: WarningItem[] = [];
   const warnings: SyntaxWarning[] = [];
   const board = isObject(mark.options.board) ? mark.options.board : undefined;
-  const groupName = (board?.group as { column?: unknown } | undefined)?.column;
+  const groupName = isObject(board?.group) ? board.group.column : undefined;
   const { group, boardDisabled } = readGroupColumn({
     state,
     context: {

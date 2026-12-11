@@ -70,9 +70,7 @@ export const openConfigFile = async (options: {
     await writeFile(path, CONFIG_TEMPLATE, { encoding: "utf8", flag: "wx" });
     log.info("設定ファイルの雛形を作った", path);
   } catch (error) {
-    if (
-      !(error instanceof Error && "code" in error && error.code === "EEXIST")
-    ) {
+    if (!isAlreadyExists(error)) {
       const reason = error instanceof Error ? error : new Error(String(error));
       log.error("設定ファイルの雛形を書き込めない", path, reason);
       await window.showErrorMessage(

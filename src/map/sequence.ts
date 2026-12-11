@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 import { decodeEntities, splitStatements } from "./flowchart.ts";
 import type { MapProblem } from "./spec.ts";
 
@@ -108,6 +109,21 @@ const ARROW_RE = Object.keys(SEQ_ARROW_STYLES)
 const MESSAGE_RE = new RegExp(
   `^(${SEQ_ID})\\s*(\\(\\))?\\s*(${ARROW_RE})\\s*(\\(\\))?\\s*([+-]?)\\s*(${SEQ_ID})\\s*:\\s*(.*)$`,
 );
+/** ブロックの種類 */
+const SEQUENCE_FRAGMENT_KINDS: readonly SequenceFragment["kind"][] = [
+  "loop",
+  "alt",
+  "opt",
+  "par",
+  "critical",
+  "break",
+  "rect",
+];
+
+/** 矢印の名前か */
+const isSequenceArrowName = (value: string): value is SequenceArrowName =>
+  Object.hasOwn(SEQ_ARROW_STYLES, value);
+
 const FRAGMENT_RE = /^(loop|alt|opt|par|critical|break|rect)\b\s*(.*)$/;
 const SECTION_RE = /^(else|and|option)\b\s*(.*)$/;
 const NOTE_RE = new RegExp(
@@ -261,13 +277,14 @@ export const parseSequence = (source: string): Sequence => {
   /** ブロックを開く行なら、ブロックを足す（rect の名前は直前の `%% block:` のコメント） */
   const readFragment: LineReader = (...[text, where]) => {
     const fragment = FRAGMENT_RE.exec(text);
-    if (!fragment?.[1]) return false;
+    const kind = fragment?.[1];
+    if (!fragment || !oneOf(SEQUENCE_FRAGMENT_KINDS)(kind)) return false;
     const label =
       fragment[1] === "rect"
         ? (where.blockName ?? "")
         : decodeEntities(fragment[2] ?? "");
     const item: SequenceFragment = {
-      kind: fragment[1] as SequenceFragment["kind"],
+      kind,
       label,
       depth: open.length,
       sections: [{ start: messages.length, label }],
@@ -330,7 +347,14 @@ export const parseSequence = (source: string): Sequence => {
   /** メッセージの行なら、メッセージを足し、`+`・`-` の活性化を始める・終える */
   const readMessage: LineReader = (...[text, where]) => {
     const message = MESSAGE_RE.exec(text);
-    if (!message?.[1] || !message[3] || !message[6]) return false;
+    const arrow = message?.[3];
+    if (
+      !message?.[1] ||
+      !message[6] ||
+      arrow === undefined ||
+      !isSequenceArrowName(arrow)
+    )
+      return false;
     ensure(message[1]);
     ensure(message[6]);
     const activation = activationOf(message[5]);
@@ -339,7 +363,7 @@ export const parseSequence = (source: string): Sequence => {
       from: message[1],
       to: message[6],
       text: decodeEntities(message[7] ?? ""),
-      arrow: message[3] as SequenceArrowName,
+      arrow,
       activation,
       ...(central === undefined ? {} : { central }),
     });

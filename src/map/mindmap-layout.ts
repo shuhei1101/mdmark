@@ -163,7 +163,10 @@ const measureBlock = ({
 
 /** 根の子を、`tidy` は全て右の側へ、`radial` は占める高さの合計が小さい側（同じなら右）へ振り分ける */
 const splitSides = (context: Context) => {
-  const sides = { right: [] as MindmapItem[], left: [] as MindmapItem[] };
+  const sides: { right: MindmapItem[]; left: MindmapItem[] } = {
+    right: [],
+    left: [],
+  };
   const totals = { right: 0, left: 0 };
   for (const kid of shownChildren({ context, item: context.top })) {
     const side =

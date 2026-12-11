@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 /** 文書のタグのうち、主題のタグかを持つオブジェクト */
 export type MdmarkIndexDocTag = {
   /** タグの名前 */
@@ -291,7 +292,7 @@ const checkDocRelated = (options: {
     if (
       typeof type === "string" &&
       type !== "" &&
-      !RELATION_TYPES.includes(type as MdmarkRelationType)
+      !oneOf(RELATION_TYPES)(type)
     ) {
       problems.push({
         where: `${relatedWhere}.type`,
@@ -381,10 +382,15 @@ const checkList = <Item>(options: {
   const items: Item[] = [];
   list.forEach((...[item, position]) => {
     const where = `${name}[${position}]`;
-    if (!checkItem({ item, shape, where, problems })) {
+    // checkItem が shape の全てのキーの型を確かめた要素だけを、要素の型として扱う
+    const isCheckedItem = (
+      value: unknown,
+    ): value is Item & Record<string, unknown> =>
+      checkItem({ item: value, shape, where, problems });
+    if (!isCheckedItem(item)) {
       return;
     }
-    const record = item as Record<string, unknown>;
+    const record = item;
     // 重なりは、重なったキーごとに場所を返却し、要素を除く
     const duplicated = unique.filter((key) => seen.get(key)?.has(record[key]));
     for (const key of duplicated) {
@@ -399,7 +405,7 @@ const checkList = <Item>(options: {
     for (const key of unique) {
       seen.get(key)?.add(record[key]);
     }
-    items.push(item as Item);
+    items.push(item);
   });
   return items;
 };

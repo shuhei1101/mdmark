@@ -110,6 +110,15 @@ export type AxisGridLink = {
 };
 
 /** 選んだ項目・ブランチ・人 */
+/** 軸と格子の配置の図の種類 */
+export const AXIS_GRID_KIND_NAMES: readonly AxisGridKind[] = [
+  "gantt",
+  "timeline",
+  "gitGraph",
+  "journey",
+  "block",
+];
+
 export type AxisGridSelection = {
   kind: "item" | "branch" | "actor";
   key: string;

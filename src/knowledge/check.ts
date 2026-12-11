@@ -1,5 +1,6 @@
 import type { Token } from "markdown-it";
 import { DEFAULT_FEATURES } from "../config.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import {
   findWords,
   forEachInline,
@@ -333,7 +334,8 @@ const comparableOf = ({
       ),
     );
   }
-  return new Set(value as string[]);
+  const items: ReadonlyArray<unknown> = value;
+  return new Set(items.filter((item) => typeof item === "string"));
 };
 
 /** 比べるキーの値を、ずれの `message` に記載する文字列にする */
@@ -567,9 +569,11 @@ export const checkIndex = (input: {
   });
   const index: MdmarkIndex = { ...normalized, docs: supplemented.docs };
   // 検査で除かれる前の `docs` の並びでの位置を、ずれの場所に使用する（補った文書は元の文書の位置）
-  const raw = input.index as { docs?: unknown; terms?: unknown[] };
+  const rawDocs = isRecord(input.index) ? input.index.docs : undefined;
+  const terms = isRecord(input.index) ? input.index.terms : undefined;
+  const rawTerms: unknown[] = Array.isArray(terms) ? terms : [];
   const rawPositionOf = (doc: MdmarkIndexDoc): number =>
-    Array.isArray(raw.docs) ? raw.docs.indexOf(doc) : -1;
+    Array.isArray(rawDocs) ? rawDocs.indexOf(doc) : -1;
   const positionOf = (doc: MdmarkIndexDoc): number => {
     const original = normalized.docs[supplemented.docs.indexOf(doc)];
     return original === undefined ? -1 : rawPositionOf(original);
@@ -590,7 +594,7 @@ export const checkIndex = (input: {
   // 用語は、索引の `terms`、索引の `docs` の順の文書の用語集の表の順に並べる
   const sites = indexTermSites({
     index,
-    rawTerms: raw.terms ?? [],
+    rawTerms: rawTerms,
     indexFile,
   });
   const avoidable: AvoidableTerm[] = [...(index.terms ?? [])];

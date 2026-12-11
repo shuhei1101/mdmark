@@ -1,3 +1,4 @@
+import { entryOf, oneOf } from "../shared/narrow.logic.ts";
 import type { PacketStyle } from "./packet.ts";
 /** map の書き方の誤りの項目の種類（点検のずれの種類と同じ名前） */
 export type MapProblemKind =
@@ -105,7 +106,7 @@ type MapArgReader = {
 
 /** `arrange` に記載できる値か */
 const isMindmapArrange = (item: unknown): item is MapMindmapArrange =>
-  (MAP_MINDMAP_ARRANGES as readonly unknown[]).includes(item);
+  oneOf(MAP_MINDMAP_ARRANGES)(item);
 
 /** 空でない文字か */
 const isNonEmptyText = (item: unknown): item is string =>
@@ -187,22 +188,22 @@ export const parseMapArgs = (
     });
     return { args, normalized: "{}", problems, unknownKeys };
   }
-  const retired = Object.keys(value).filter((key) =>
-    (RETIRED_MAP_ARG_KEYS as readonly string[]).includes(key),
-  );
+  const retired = Object.keys(value).filter(oneOf(RETIRED_MAP_ARG_KEYS));
   if (retired.length > 0)
     problems.push({
       kind: "map_retired_key",
       message: `<!-- map --> の引数 ${retired.join("・")} は廃止しました。mdmark upgrade を実行すると削除します。この引数を読まずに描いています。`,
     });
   for (const [key, item] of Object.entries(value)) {
-    if (retired.includes(key)) continue;
-    if (!Object.hasOwn(MAP_ARG_READERS, key)) {
+    if (oneOf(retired)(key)) continue;
+    const reader: MapArgReader | undefined = entryOf({
+      table: MAP_ARG_READERS,
+      key,
+    });
+    if (reader === undefined) {
       unknownKeys.push(key);
       continue;
     }
-    const reader: MapArgReader =
-      MAP_ARG_READERS[key as keyof typeof MAP_ARG_READERS];
     if (reader.read(item, args)) known[key] = item;
     else
       problems.push(

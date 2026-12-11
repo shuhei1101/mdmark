@@ -76,7 +76,9 @@ export type SettingsEngine = {
   session: { root: () => Promise<string> };
 };
 
-const PART_NAMES = Object.keys(DEFAULT_SETTINGS.parts) as PartName[];
+/** 部品の名前か */
+const isPartName = (name: string): name is PartName =>
+  Object.hasOwn(DEFAULT_SETTINGS.parts, name);
 
 const TARGETS: readonly string[] = ["assistant", "user"];
 
@@ -192,13 +194,13 @@ const overlayParts = (options: {
     throw keyError({ where: `${where}.parts`, expected: "辞書" });
   }
   for (const [name, flag] of Object.entries(value)) {
-    if (!PART_NAMES.includes(name as PartName) || typeof flag !== "boolean") {
+    if (!isPartName(name) || typeof flag !== "boolean") {
       throw keyError({
         where: `${where}.parts.${name}`,
         expected: "部品の名前と真偽値",
       });
     }
-    next.parts[name as PartName] = flag;
+    next.parts[name] = flag;
   }
 };
 
