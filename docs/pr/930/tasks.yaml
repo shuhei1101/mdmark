@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T05:31:19.090588+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: 原因を特定し、MOD-472-266 の test_attach_term_tips_when_no_room_above の condition（閉じる処理を修正する場合は attachTermTips の記載も）を合わせる
+    updated_by: planner
+    updated_at: '2026-12-11T05:42:05.212088+00:00'
   - process: ドキュメント修正
     status: skipped
     reason: 公開ドキュメントの記載は変わらない
