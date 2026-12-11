@@ -105,7 +105,12 @@ const isInside = ({
 };
 
 /** 開いている Markdown の include のマーカーを解き、根のフォルダの中の読み込めるファイルだけを `readFile` で読み込んで、取り込む文書の表と読み込んだファイルのパスを返却する。取り込んだ Markdown の中のマーカーもたどり、同じファイルは 1 回だけ読み込む */
-export const readIncludes = async (options: {
+export const readIncludes = async ({
+  markdownPath,
+  markdown,
+  root,
+  readFile,
+}: {
   /** 開いている Markdown の絶対パス */
   markdownPath: string;
   /** 開いている Markdown の本文 */
@@ -115,7 +120,6 @@ export const readIncludes = async (options: {
   /** ファイルを読み込む関数（読み込めないとき `undefined`） */
   readFile: (path: string) => Promise<string | undefined>;
 }): Promise<{ includes: Record<string, string>; paths: string[] }> => {
-  const { markdownPath, markdown, root, readFile } = options;
   const baseDir = dirname(markdownPath);
   const includes: Record<string, string> = {};
   const paths: string[] = [];

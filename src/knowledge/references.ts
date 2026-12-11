@@ -133,7 +133,11 @@ export const resolveDocTitle = (doc: {
 };
 
 /** 索引の文書に無いキーをフロントマターの値で補い、索引に無く `title` を持つ文書を加えた文書の並びを返却する。引数を書き換えない */
-export const supplementIndexDocs = (input: {
+export const supplementIndexDocs = ({
+  documents,
+  frontmatter,
+  index,
+}: {
   /** `normalizeIndex` で検査した索引 */
   index: MdmarkIndex;
   /** 文書のパスから本文を参照する表 */
@@ -146,18 +150,18 @@ export const supplementIndexDocs = (input: {
   metadata: Map<string, FrontmatterMetadata>;
 } => {
   const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
+    Object.entries(documents).map(([path, body]) => [
       normalizePath(path),
       body,
     ]),
   );
   const metadata = new Map(
-    Object.entries(input.frontmatter ?? {}).map(([path, value]) => [
+    Object.entries(frontmatter ?? {}).map(([path, value]) => [
       normalizePath(path),
       readFrontmatterMetadata(value),
     ]),
   );
-  const docs = input.index.docs.map((doc) => {
+  const docs = index.docs.map((doc) => {
     const path = normalizePath(doc.path);
     const found = metadata.get(path) ?? {};
     const filled: MdmarkIndexDoc = { ...doc };
@@ -203,7 +207,11 @@ export type ParsedDocument = {
 let parser: MarkdownItParser | undefined;
 
 /** 文書の本文を、マーカー・機能・用語集の表を読み込んだトークンにする */
-export const parseDocument = (options: {
+export const parseDocument = ({
+  defaults,
+  docId,
+  body,
+}: {
   /** 本文の Markdown */
   body: string;
   /** 文書の `id` */
@@ -219,18 +227,18 @@ export const parseDocument = (options: {
   }
   const env: RenderEnv = {
     libraries: {},
-    defaults: options.defaults,
+    defaults,
     featureOptions: [],
     markNotes: [],
     features: {},
     headings: [],
     nonce: "",
-    docId: options.docId,
+    docId,
     ownGlossary: [],
     glossaryLines: [],
   };
   // 本文の先頭のフロントマターは空白にして、リンク・別名・用語の照合に数えない
-  const tokens = parser.parse(splitFrontmatter(options.body).body, env);
+  const tokens = parser.parse(splitFrontmatter(body).body, env);
   const glossary = env.ownGlossary.map((...[entry, position]) => ({
     entry,
     line: env.glossaryLines?.[position] ?? 0,
@@ -340,7 +348,12 @@ const targetsOf = ({
 };
 
 /** 索引と全ての文書の本文から、文書ごとの被参照と、各文書の用語集の表から入れた用語を返却する */
-export const collectReferences = (input: {
+export const collectReferences = ({
+  index: indexArg,
+  documents,
+  frontmatter,
+  config,
+}: {
   /** 索引 */
   index: MdmarkIndex;
   /** 文書のパスから本文を参照する表 */
@@ -350,16 +363,16 @@ export const collectReferences = (input: {
   /** 文書のパスから、解析したフロントマターの値を参照する表 */
   frontmatter?: Record<string, unknown> | undefined;
 }): MdmarkReferences => {
-  const normalized = normalizeIndex(input.index).index;
+  const normalized = normalizeIndex(indexArg).index;
   const { docs } = supplementIndexDocs({
     index: normalized,
-    documents: input.documents,
-    frontmatter: input.frontmatter,
+    documents,
+    frontmatter,
   });
   const index: MdmarkIndex = { ...normalized, docs };
-  const defaults = resolveConfig({ config: input.config }).features;
+  const defaults = resolveConfig({ config }).features;
   const bodies = new Map(
-    Object.entries(input.documents).map(([path, body]) => [
+    Object.entries(documents).map(([path, body]) => [
       normalizePath(path),
       body,
     ]),

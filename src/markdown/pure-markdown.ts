@@ -314,7 +314,11 @@ const legendOf = ({
 };
 
 /** 図の範囲の Markdown を `render` で HTML にし、`chart`・`param` は定義からタイトルと凡例を取り出す */
-export const figureOf = (options: {
+export const figureOf = ({
+  block,
+  index,
+  config,
+}: {
   /** 図の範囲（`splitPureBlocks` の `figure` のブロック） */
   block: PureBlock;
   /** 文書の中で何番目の図か（1 から） */
@@ -322,7 +326,6 @@ export const figureOf = (options: {
   /** 設定 */
   config?: MdmarkConfig | undefined;
 }): { figure: MdmarkFigure; warnings: string[] } => {
-  const { block, index, config } = options;
   if (block.mark === undefined) {
     throw new TypeError("figureOf: 図の範囲のブロックを指定してください。");
   }
@@ -628,10 +631,10 @@ const convertDocument = async ({
 };
 
 /** 引数を検査し、文書をブロックに分けて変換し、図と拡張のフックの戻り値を入れた純粋な Markdown と警告を返却する */
-export const toPureMarkdown = async (
-  options: PureMarkdownOptions & { markdown: string },
-): Promise<PureMarkdownResult> => {
-  const { markdown, ...opts } = options;
+export const toPureMarkdown = async ({
+  markdown,
+  ...opts
+}: PureMarkdownOptions & { markdown: string }): Promise<PureMarkdownResult> => {
   if (typeof markdown !== "string") {
     throw new TypeError(
       "toPureMarkdown: markdown は文字列で指定してください。",

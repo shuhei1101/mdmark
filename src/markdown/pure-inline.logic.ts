@@ -87,14 +87,18 @@ const convertCode = ({
 };
 
 /** 行内のコードの外の文字を変換する */
-const convertText = (options: {
+const convertText = ({
+  numbers,
+  features,
+  lineHead,
+  text: textOption,
+}: {
   text: string;
   numbers: Map<string, string>;
   features: Record<string, boolean>;
   lineHead: boolean;
 }): string => {
-  const { numbers, features, lineHead } = options;
-  let text = options.text
+  let text = textOption
     .replace(COMMENT_PATTERN, "")
     .replace(PAIRED_TAG_PATTERN, "")
     .replace(SINGLE_TAG_PATTERN, "");
@@ -126,7 +130,11 @@ const convertText = (options: {
 };
 
 /** 1 行の中の mdmark だけの行内の書き方と生の HTML を、mdmark の無い表示で読める文字にする */
-export const convertPureInline = (options: {
+export const convertPureInline = ({
+  line,
+  numbers,
+  features,
+}: {
   /** 1 行 */
   line: string;
   /** 番号を振った図・表の ID（`fig-` を含む）から、表示する番号（`図 1`・`表 1`）の表 */
@@ -134,7 +142,6 @@ export const convertPureInline = (options: {
   /** 機能のオン・オフ */
   features: Record<string, boolean>;
 }): string => {
-  const { line, numbers, features } = options;
   let converted = "";
   let last = 0;
   for (const match of line.matchAll(CODE_SPAN_PATTERN)) {

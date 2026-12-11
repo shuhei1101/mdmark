@@ -107,12 +107,15 @@ const cellInline = ({
 type TagPlace = { nesting: 1 | -1; depth: number };
 
 /** 見出しの行と本文の行から、表のトークンの並びを作る */
-const tableTokens = (options: {
+const tableTokens = ({
+  state,
+  fence,
+  rows,
+}: {
   state: StateCore;
   fence: Token;
   rows: string[][];
 }): Token[] => {
-  const { state, fence, rows } = options;
   const level = fence.level;
   const tokens: Token[] = [];
   const push = ({

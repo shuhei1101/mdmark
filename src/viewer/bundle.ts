@@ -98,12 +98,15 @@ export const startBundle = ({
   config: MdmarkConfig;
 }): void => {
   /** 見出しを指していればそこへ、文書だけが替わったときは頭へ移し、文書を移ったらタイトルへフォーカスを移す（開いた直後は移さない） */
-  const moveToHeading = (options: {
+  const moveToHeading = ({
+    heading,
+    switched,
+    initial,
+  }: {
     heading: string | null | undefined;
     switched: boolean;
     initial: boolean;
   }): void => {
-    const { heading, switched, initial } = options;
     const target = heading ? doc.getElementById(heading) : null;
     if (target) {
       target.scrollIntoView();

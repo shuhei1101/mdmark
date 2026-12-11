@@ -26,7 +26,11 @@ export const splitHighlightedLines = (html: string): string[] => {
 };
 
 /** 行の文字を改行でつないで一度に色分けし、行ごとの HTML に戻す。行をまたぐコメント・文字列も正しく色分けするため、行ごとでなくつないだ文字を経由する */
-export const highlightLines = (options: {
+export const highlightLines = ({
+  hljs,
+  language,
+  lines,
+}: {
   /** 言語を登録した highlight.js の本体 */
   hljs: HLJSApi;
   /** 言語のモジュール名 */
@@ -34,7 +38,6 @@ export const highlightLines = (options: {
   /** エスケープ前の行の文字 */
   lines: string[];
 }): string[] => {
-  const { hljs, language, lines } = options;
   const { value } = hljs.highlight(lines.join("\n"), {
     language,
     ignoreIllegals: true,

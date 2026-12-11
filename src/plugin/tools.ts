@@ -540,7 +540,12 @@ const isProjectDir = (value: unknown): value is string => {
 };
 
 /** 引数を検査してツールの処理を呼び、結果か誤りを MCP のツールの結果にする。どの誤りでもサーバーを止めず、その呼び出しだけを `isError` にする */
-export const callTool = async (options: {
+export const callTool = async ({
+  tool,
+  roots,
+  stderr,
+  args: argsOption,
+}: {
   /** 呼ぶツール */
   tool: ToolDefinition;
   /** 指定された引数 */
@@ -550,16 +555,15 @@ export const callTool = async (options: {
   /** 標準エラーへ 1 行書く */
   stderr: (line: string) => void;
 }): Promise<CallToolResult> => {
-  const { tool, roots, stderr } = options;
   const failure = (text: string): CallToolResult => ({
     content: [{ type: "text", text }],
     isError: true,
   });
   // 作業のフォルダは引数から取り出して前提に入れ、ツールの引数の検査には指定しない
-  if (!isRecord(options.args)) {
+  if (!isRecord(argsOption)) {
     return failure(PROJECT_DIR_ERROR_MESSAGE);
   }
-  const { [PROJECT_DIR_ARG]: projectDir, ...args } = options.args;
+  const { [PROJECT_DIR_ARG]: projectDir, ...args } = argsOption;
   if (!isProjectDir(projectDir)) {
     return failure(PROJECT_DIR_ERROR_MESSAGE);
   }

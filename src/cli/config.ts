@@ -101,13 +101,17 @@ export const loadConfig = async (
 };
 
 /** 端末の設定と、今のフォルダから上の設定ファイルを重ねて読み込む。`--config` のファイルが無ければ `CliError` を投げる */
-export const readLayeredConfig = async (options: {
+export const readLayeredConfig = async ({
+  cwd,
+  explicit,
+  purpose,
+  keepInvalid = false,
+}: {
   cwd: string;
   explicit: string | undefined;
   purpose: "preview" | "export";
   keepInvalid?: boolean;
 }): Promise<LayeredConfig> => {
-  const { cwd, explicit, purpose, keepInvalid = false } = options;
   try {
     return await loadLayeredConfig({
       cwd,

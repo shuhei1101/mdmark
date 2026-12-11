@@ -201,12 +201,15 @@ const readColumn = ({
 };
 
 /** レコードからキー 1 つの値を取る。`metadata` に列名を記載したキーはその列、それ以外はキーの名前の列。列を記載したのに無ければ `missing` に列名 */
-const readAliasKey = (options: {
+const readAliasKey = ({
+  record,
+  column,
+  key,
+}: {
   record: Record<string, unknown>;
   column: unknown;
   key: string;
 }): { present: boolean; raw?: unknown; missing?: string } => {
-  const { record, column, key } = options;
   if (isFilled(column)) {
     const read = readColumn({ record, column });
     return read.found
@@ -230,12 +233,15 @@ const toAliasValue = ({
 };
 
 /** `name` が無いときの名前: `body_file` の列のパスの最後の名前、無ければ `fallbackName` */
-const nameOf = (options: {
+const nameOf = ({
+  record,
+  bodyFile,
+  fallbackName,
+}: {
   record: Record<string, unknown>;
   bodyFile: string | undefined;
   fallbackName: string;
 }): string => {
-  const { record, bodyFile, fallbackName } = options;
   const bodyPath =
     bodyFile === undefined
       ? undefined
@@ -244,7 +250,12 @@ const nameOf = (options: {
 };
 
 /** 1 つのレコードに行の `metadata` を適用して、エイリアスのキーごとの値と、`metadata` に記載した列が無いキーを返却する */
-export const readAliasRecord = (options: {
+export const readAliasRecord = ({
+  record,
+  metadata,
+  bodyFile,
+  fallbackName,
+}: {
   /** レコード */
   record: Record<string, unknown>;
   /** 行の `metadata`（無い行は空のオブジェクト） */
@@ -257,7 +268,6 @@ export const readAliasRecord = (options: {
   values: AliasValues;
   missing: Array<{ key: string; field: string }>;
 } => {
-  const { record, metadata, bodyFile, fallbackName } = options;
   const values: AliasValues = {};
   const missing: Array<{ key: string; field: string }> = [];
   for (const key of ALIAS_KEYS) {
@@ -282,13 +292,15 @@ export const readAliasRecord = (options: {
 };
 
 /** 行の種類の必須のキーが空でないかを確認し、ずれを返却する。無ければ `undefined` */
-export const checkAliasFields = (options: {
+export const checkAliasFields = ({
+  aliasType,
+  values,
+}: {
   /** 行の `alias_type` */
   aliasType: (typeof ALIAS_TYPES)[number];
   /** `readAliasRecord` の `values` */
   values: AliasValues;
 }): { kind: "alias_required_empty"; keys: string[] } | undefined => {
-  const { aliasType, values } = options;
   const required: Array<(typeof ALIAS_KEYS)[number]> = [
     "id",
     "name",
@@ -393,13 +405,15 @@ const normalizePath = (path: string): string => {
 };
 
 /** レコードの `details` の列の値から、空でない `title` と `href` を持つ要素だけを残し、`href` を設定ファイルのフォルダからの相対パスに書き換える。並びでない値と、残った要素が無いときは `undefined` */
-export const readAliasDetails = (options: {
+export const readAliasDetails = ({
+  value,
+  sourcePath,
+}: {
   /** レコードの `details` の列の値 */
   value: unknown;
   /** レコードのファイルの `path`（設定ファイルのフォルダからの相対パス） */
   sourcePath: string;
 }): MdmarkAliasDetail[] | undefined => {
-  const { value, sourcePath } = options;
   if (!Array.isArray(value)) {
     return undefined;
   }
@@ -726,7 +740,11 @@ const takeRecord = ({
 };
 
 /** 設定の `aliases` の行と、行の `paths` に該当した YAML を読み込んだ中身から、`metadata` を適用したエイリアスの並びと、使用できない行・レコードのずれの一覧を返却する */
-export const buildAliases = (input: {
+export const buildAliases = ({
+  rows,
+  sources,
+  configFile = DEFAULT_CONFIG_FILE,
+}: {
   /** 設定の `aliases` の行 */
   rows: unknown[];
   /** 行の `paths` に該当したファイルの中身 */
@@ -734,7 +752,6 @@ export const buildAliases = (input: {
   /** 行のずれの `file` に出す設定ファイルの名前 */
   configFile?: string;
 }): { aliases: MdmarkAlias[]; problems: MdmarkAliasProblem[] } => {
-  const { rows, sources, configFile = DEFAULT_CONFIG_FILE } = input;
   const build: AliasBuild = {
     aliases: [],
     problems: [],

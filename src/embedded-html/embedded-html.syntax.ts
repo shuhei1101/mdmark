@@ -150,7 +150,11 @@ const blockCountWarning = (): { message: string } => {
 };
 
 /** コードブロックの HTML の中の図の部品の custom element を、図の部品の HTML に置き換える準備: 要素の場所にマーカーの要素を配置し、図の部品の HTML を並べて返却する */
-const takeParts = (options: {
+const takeParts = ({
+  source,
+  state,
+  paramsBefore,
+}: {
   source: string;
   state: StateCore;
   /** この範囲の前にある操作できる部品の数（文書の中の並びで定義を差し込む位置） */
@@ -161,7 +165,6 @@ const takeParts = (options: {
   params: number;
   warnings: WarningMeta[];
 } => {
-  const { source, state, paramsBefore } = options;
   const env = envOf(state);
   const diagrams = featureOn({ state, name: "diagrams" });
   const resizable = featureOn({ state, name: "diagram-resize" });
@@ -347,12 +350,15 @@ const closeTagHtml = ({
 };
 
 /** `data-hint` を持つ要素にマーカー・下線・ツールチップの中身を付ける。`hints` がオフなら `data-hint` を削除する。入力は `sanitizeEmbedded` の出力で、タグは閉じてある */
-const applyHints = (options: {
+const applyHints = ({
+  html,
+  env,
+  hints,
+}: {
   html: string;
   env: RenderEnv;
   hints: boolean;
 }): string => {
-  const { html, env, hints } = options;
   const tag = /<(\/?)([a-z][a-z0-9-]*)\b([^>]*?)(\/?)>/gi;
   const stack: OpenElement[] = [];
   let out = "";
@@ -429,7 +435,12 @@ const termsFilter = (state: StateCore): ((text: string) => string) => {
 };
 
 /** コードブロックの HTML を、許可の検査にかけ、図の部品・ヒント・用語の下線を追加した、枠で包んだ HTML にする */
-const buildHtml = (options: {
+const buildHtml = ({
+  state,
+  source,
+  paramsBefore,
+  scripts,
+}: {
   state: StateCore;
   source: string;
   paramsBefore: number;
@@ -441,7 +452,6 @@ const buildHtml = (options: {
       }
     | undefined;
 }): { html: string; params: number; warnings: WarningMeta[] } => {
-  const { state, source, paramsBefore, scripts } = options;
   const env = envOf(state);
   const taken = takeParts({ source, state, paramsBefore });
   const sanitized = sanitizeEmbedded({

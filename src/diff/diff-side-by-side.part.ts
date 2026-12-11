@@ -46,7 +46,13 @@ const headingOf = ({
 }): string => side.heading ?? escapeHtml(`${prefix}: ${side.label}`);
 
 /** 部品設計『左右に並べる差分』の HTML 文字列を返却する。広い幅の 2 列と狭い幅の 1 列の 2 つの並びを描き、CSS がどちらかを隠す。`printPair` が真なら、印刷では描く先が狭くても 2 列を出す */
-export const renderDiffSideBySide = (options: {
+export const renderDiffSideBySide = ({
+  rows,
+  idPrefix,
+  printPair = false,
+  before,
+  after,
+}: {
   /** `heading` は列の見出しの文字（行内の HTML）。省くと `前: {label}` */
   before: { label: string; heading?: string };
   /** `heading` は列の見出しの文字（行内の HTML）。省くと `後: {label}` */
@@ -57,9 +63,8 @@ export const renderDiffSideBySide = (options: {
   /** 印刷で 2 列の並びを出すか（既定 `false`） */
   printPair?: boolean;
 }): string => {
-  const { rows, idPrefix, printPair = false } = options;
-  const beforeName = headingOf({ side: options.before, prefix: "前" });
-  const afterName = headingOf({ side: options.after, prefix: "後" });
+  const beforeName = headingOf({ side: before, prefix: "前" });
+  const afterName = headingOf({ side: after, prefix: "後" });
   const column = ({
     side,
     name,

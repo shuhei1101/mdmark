@@ -364,7 +364,12 @@ const treeContextOf = ({
 };
 
 /** `tree` の表の本文の各行にパスと深さを付け、表に無い親の行を差し込み、キー・型・必須・既定の列のセルを替える */
-export const decorateTreeTable = (options: {
+export const decorateTreeTable = ({
+  state,
+  start,
+  end,
+  spec,
+}: {
   /** markdown-it の状態 */
   state: StateCore;
   /** 表の `table_open` の位置 */
@@ -374,7 +379,6 @@ export const decorateTreeTable = (options: {
   /** `readTableSpec` の結果（`tree` を持つ） */
   spec: TableSpec;
 }): void => {
-  const { state, start, end, spec } = options;
   const tree = spec.tree;
   if (tree === undefined || end < 0) {
     return;

@@ -160,7 +160,11 @@ const sectionLines = ({
     : { start: 0, end: content.split("\n").length };
 
 /** 文書の include のマーカーを解き、根のフォルダの中のファイルだけを読み込んで、キーを文書のフォルダからのパスにした取り込む文書の表を作る。取り込めないマーカーを問題として返却する */
-export const collectIncludes = async (options: {
+export const collectIncludes = async ({
+  docPath,
+  markdown,
+  root,
+}: {
   /** 文書の絶対パス */
   docPath: string;
   /** 文書の本文 */
@@ -171,7 +175,6 @@ export const collectIncludes = async (options: {
   includes: Record<string, string>;
   problems: IncludeProblem[];
 }> => {
-  const { docPath, markdown, root } = options;
   const includes: Record<string, string> = {};
   const problems: IncludeProblem[] = [];
   if (includeDisabled(markdown)) {

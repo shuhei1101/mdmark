@@ -44,12 +44,15 @@ const append = ({
 };
 
 /** 行内のコードの中身を、バッジ・キー・元の文字のどれかの区切りにする */
-const codeSegment = (options: {
+const codeSegment = ({
+  raw,
+  content,
+  start,
+}: {
   raw: string;
   content: string;
   start: number;
 }): InlineSegment => {
-  const { raw, content, start } = options;
   if (content.startsWith("badge:")) {
     const { color, label } = splitBadgeColor(content.slice("badge:".length));
     if (label.trim() !== "") {

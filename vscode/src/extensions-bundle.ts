@@ -20,7 +20,11 @@ const ensureEsbuild = (extensionPath: string): Promise<void> => {
 };
 
 /** 重ねた設定の `extensions` を esbuild-wasm で 1 つずつ ES モジュールにまとめる（`.ts` も読み込み、URL の import はまとめに取り込む） */
-export const bundleExtensions = async (options: {
+export const bundleExtensions = async ({
+  paths,
+  extensionPath,
+  fetchText: fetchTextOption,
+}: {
   /** `extensions` の絶対パス */
   paths: string[];
   /** 拡張機能のフォルダ（`dist/esbuild.wasm` を読み込む） */
@@ -30,15 +34,15 @@ export const bundleExtensions = async (options: {
 }): Promise<
   Array<{ path: string; code: string } | { path: string; error: string }>
 > => {
-  if (options.paths.length === 0) {
+  if (paths.length === 0) {
     return [];
   }
-  await ensureEsbuild(options.extensionPath);
-  const fetchText = cacheFetchText(options.fetchText);
+  await ensureEsbuild(extensionPath);
+  const fetchText = cacheFetchText(fetchTextOption);
   const results: Array<
     { path: string; code: string } | { path: string; error: string }
   > = [];
-  for (const path of options.paths) {
+  for (const path of paths) {
     const result = await bundleModule({
       entry: path,
       baseDir: dirname(path),

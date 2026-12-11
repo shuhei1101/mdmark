@@ -56,13 +56,16 @@ export const listBundledPackages = (metafile: Metafile): string[] => {
 };
 
 /** `node_modules` のパッケージの名前・バージョン・ライセンスと、ライセンスのファイルの本文を並べた 1 ブロックを返却する */
-export const readLicenseBlock = (options: {
+export const readLicenseBlock = ({
+  root,
+  name,
+}: {
   /** 作業ツリーの場所 */
   root: string;
   /** パッケージの名前 */
   name: string;
 }): string => {
-  const dir = join(options.root, "node_modules", options.name);
+  const dir = join(root, "node_modules", name);
   const pkg: { version: string; license: string } = JSON.parse(
     readFileSync(join(dir, "package.json"), "utf8"),
   );
@@ -70,20 +73,22 @@ export const readLicenseBlock = (options: {
     LICENSE_FILE_PATTERN.test(file),
   );
   if (!licenseFile) {
-    throw new Error(`ライセンスの本文が無い: ${options.name}`);
+    throw new Error(`ライセンスの本文が無い: ${name}`);
   }
   const text = readFileSync(join(dir, licenseFile), "utf8");
-  return `${options.name} ${pkg.version} (${pkg.license})\n\n${text}`;
+  return `${name} ${pkg.version} (${pkg.license})\n\n${text}`;
 };
 
 /** まとめたパッケージの配布物に取り込まれたパッケージの名前と、`EMBEDDED_LICENSES_DIR` のライセンスの本文を並べた 1 ブロックを返却する。本文のファイルが無ければ例外を投げる */
-export const readEmbeddedLicenseBlock = (options: {
+export const readEmbeddedLicenseBlock = ({
+  root,
+  name,
+}: {
   /** 作業ツリーの場所 */
   root: string;
   /** パッケージの名前 */
   name: string;
 }): string => {
-  const { root, name } = options;
   const file = `${name.replace("/", "__")}.txt`;
   const path = join(root, EMBEDDED_LICENSES_DIR, file);
   if (!existsSync(path)) {

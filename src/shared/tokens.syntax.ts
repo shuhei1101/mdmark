@@ -79,18 +79,23 @@ export type TabBoundary = "start" | "between" | "end";
 const TAB_BOUNDARY_KEY = "tabBoundary";
 
 /** `ownBlock` と同じ HTML のトークンに、タブの中身の境目の目印を付ける */
-export const tabBoundaryBlock = (options: {
+export const tabBoundaryBlock = ({
+  state,
+  html,
+  source,
+  boundary,
+}: {
   state: StateCore;
   html: string;
   boundary: TabBoundary;
   source?: Token | undefined;
 }): Token => {
   const token = ownBlock({
-    state: options.state,
-    html: options.html,
-    source: options.source,
+    state,
+    html,
+    source,
   });
-  token.meta = { [TAB_BOUNDARY_KEY]: options.boundary };
+  token.meta = { [TAB_BOUNDARY_KEY]: boundary };
   return token;
 };
 

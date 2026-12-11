@@ -160,7 +160,14 @@ const tipOf = ({
 };
 
 /** 文字を辞書の単語で区切る。同じ用語・文書は `seen` にあれば付けず、付けたら `seen` に追加する。ツールチップの `id` は `nextTipId` が決める。単語が 1 つも該当しなければ文字 1 つだけを返却する */
-export const termSegments = (options: {
+export const termSegments = ({
+  text,
+  dictionary,
+  nonce,
+  ownPath,
+  seen,
+  nextTipId,
+}: {
   /** 照合する文字 */
   text: string;
   /** 辞書 */
@@ -174,11 +181,13 @@ export const termSegments = (options: {
   /** mdmark が出した要素のマーカーの値 */
   nonce: string;
 }): TermSegment[] => {
-  const { text, dictionary, nonce } = options;
   const segments: TermSegment[] = [];
   let cursor = 0;
   for (const found of findWords({ text, words: matchWords(dictionary) })) {
-    const html = tipOf({ found, context: options });
+    const html = tipOf({
+      found,
+      context: { text, dictionary, ownPath, seen, nextTipId },
+    });
     if (html === undefined) {
       continue;
     }

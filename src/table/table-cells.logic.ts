@@ -29,13 +29,17 @@ export type CellMergePlan = {
 };
 
 /** 結合できないセルの警告の項目 */
-const mergeWarning = (options: {
+const mergeWarning = ({
+  label,
+  row,
+  column,
+  reason,
+}: {
   label: string;
   row: number;
   column: number;
   reason: string;
 }): WarningItem => {
-  const { label, row, column, reason } = options;
   return {
     label,
     message: `${row + 1} 行目の ${column + 1} 列目は、${reason}。記載した文字のまま描いています。`,
@@ -56,11 +60,13 @@ const sourceOf = ({
 };
 
 /** 表のセルの文字の格子から、`^^`・`<<` の結合を決める */
-export const planCellMerges = (options: {
+export const planCellMerges = ({
+  cells: texts,
+  headRows,
+}: {
   cells: string[][];
   headRows: number;
 }): CellMergePlan => {
-  const { cells: texts, headRows } = options;
   const cells: PlannedCell[][] = texts.map((row) =>
     row.map(() => ({ rowspan: 1, colspan: 1 })),
   );
@@ -87,25 +93,31 @@ export const planCellMerges = (options: {
 };
 
 /** `^^` は上へ、`<<` は左へ結合する。結合できないときは理由を返却する */
-const planMerge = (options: {
+const planMerge = ({
+  text,
+  ...place
+}: {
   cells: PlannedCell[][];
   row: number;
   column: number;
   headRows: number;
   text: string;
 }): string | undefined => {
-  const { text, ...place } = options;
   return text === MERGE_UP ? planUp(place) : planLeft(place);
 };
 
 /** `^^` のセルを上のセルの始まりのセルに結合する。結合できないときは理由を返却する */
-const planUp = (options: {
+const planUp = ({
+  cells,
+  row,
+  column,
+  headRows,
+}: {
   cells: PlannedCell[][];
   row: number;
   column: number;
   headRows: number;
 }): string | undefined => {
-  const { cells, row, column, headRows } = options;
   if (row === 0) {
     return "上に結合するセルがありません";
   }
@@ -133,12 +145,15 @@ const planUp = (options: {
 };
 
 /** `<<` のセルを左のセルの始まりのセルに結合する。結合できないときは理由を返却する */
-const planLeft = (options: {
+const planLeft = ({
+  cells,
+  row,
+  column,
+}: {
   cells: PlannedCell[][];
   row: number;
   column: number;
 }): string | undefined => {
-  const { cells, row, column } = options;
   if (column === 0) {
     return "左に結合するセルがありません";
   }
@@ -167,13 +182,15 @@ const planLeft = (options: {
 };
 
 /** 見出しの結合の計画から、最下段の列ごとに、その列を覆う上の行の `colspan` を持つ見出しの `{行}:{位置}` を返却する（無ければ `undefined`） */
-export const headerGroupsOf = (options: {
+export const headerGroupsOf = ({
+  head,
+  plan,
+}: {
   /** 見出しの行のセルの文字 */
   head: string[][];
   /** `planCellMerges` の結果 */
   plan: CellMergePlan;
 }): Array<string | undefined> => {
-  const { head, plan } = options;
   const bottom = head.length - 1;
   const columns = head[bottom]?.length ?? 0;
   return Array.from({ length: columns }, (...[_, column]) => {

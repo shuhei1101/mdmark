@@ -79,11 +79,13 @@ const breakWord = ({
 };
 
 /** セルの文字列を列の幅に収まる行に折り返す。1 つの単語が列の幅を超えるときだけ単語の途中で折り返す */
-export const wrapCell = (options: {
+export const wrapCell = ({
+  text,
+  width,
+}: {
   text: string;
   width: number;
 }): string[] => {
-  const { text, width } = options;
   const lines: string[] = [];
   let current = "";
   for (const word of splitWords(text)) {
@@ -142,12 +144,15 @@ const shrinkWidest = ({
 };
 
 /** 列ごとの中身の幅から列の幅を決める。罫線を含めた幅が `columns` を超えるときは、広い列から縮めて収める */
-export const fitColumns = (options: {
+export const fitColumns = ({
+  cells,
+  columns,
+  wrap,
+}: {
   cells: string[][];
   columns?: number;
   wrap: boolean;
 }): number[] => {
-  const { cells, columns, wrap } = options;
   const count = Math.max(0, ...cells.map((row) => row.length));
   const columnCells = Array.from({ length: count }, (...[_, column]) =>
     cells.map((row) => row[column] ?? ""),

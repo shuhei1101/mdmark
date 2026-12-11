@@ -28,7 +28,15 @@ const elementFrom = (html: string): HTMLElement => {
 };
 
 /** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を閉じる関数を返却する */
-export const attachCommentActions = (options: {
+export const attachCommentActions = ({
+  bubble,
+  store,
+  docId,
+  isActive,
+  onUpdated,
+  onRemoved,
+  closeOnEvent = false,
+}: {
   /** `renderCommentBubble` で開いた吹き出し */
   bubble: HTMLElement;
   /** 読み込みと保存の関数 */
@@ -120,15 +128,6 @@ export const attachCommentActions = (options: {
         break;
     }
   };
-  const {
-    bubble,
-    store,
-    docId,
-    isActive,
-    onUpdated,
-    onRemoved,
-    closeOnEvent = false,
-  } = options;
   const canEdit = typeof store.update === "function";
   const canRemove = typeof store.remove === "function";
   let open: OpenItem | undefined;

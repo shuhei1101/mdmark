@@ -20,7 +20,13 @@ const CALLOUT_TITLES: Record<CalloutKind, string> = {
 };
 
 /** 注意書きの HTML を返却する */
-export const renderCallout = (options: {
+export const renderCallout = ({
+  kind,
+  collapsed = false,
+  open = false,
+  body,
+  title: titleOption,
+}: {
   /** 種類 */
   kind: CalloutKind;
   /** 折り畳みか */
@@ -32,11 +38,10 @@ export const renderCallout = (options: {
   /** 本文の HTML（`SLOT_MARKER` を指定できる） */
   body: string;
 }): string => {
-  const { kind, collapsed = false, open = false, body } = options;
   const title =
-    options.title === undefined
+    titleOption === undefined
       ? CALLOUT_TITLES[kind]
-      : `<span class="mdmark-visually-hidden">${CALLOUT_TITLES[kind]}: </span>${options.title}`;
+      : `<span class="mdmark-visually-hidden">${CALLOUT_TITLES[kind]}: </span>${titleOption}`;
   const classes = `markdown-alert markdown-alert-${kind}`;
   if (collapsed) {
     return `<details class="${classes}"${open ? " open" : ""}><summary class="markdown-alert-title">${title}</summary>${body}</details>`;

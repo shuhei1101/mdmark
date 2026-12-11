@@ -34,11 +34,13 @@ const exportDocumentKey = (markdownPath: string): string => {
 };
 
 /** 書き出す HTML の `<title>`: 先頭のフロントマターの使用できる `title`、無ければ Markdown のファイル名 */
-const exportTitle = (options: {
+const exportTitle = ({
+  markdownPath,
+  markdown,
+}: {
   markdownPath: string;
   markdown: string;
 }): string => {
-  const { markdownPath, markdown } = options;
   return (
     readFrontmatterMetadata(
       readFrontmatterValues({ [markdownPath]: markdown })[markdownPath],
@@ -61,12 +63,15 @@ const features = (value: Record<string, unknown> | undefined) =>
   );
 
 /** 設定を重ねて読み込み、読み込めないファイルと用語の問題をログに出す。開けない設定ファイルでは `undefined` */
-const loadExportConfig = async (options: {
+const loadExportConfig = async ({
+  document,
+  configPath,
+  log,
+}: {
   document: TextDocument;
   configPath: string;
   log: ExtensionDeps["log"];
 }): Promise<Awaited<ReturnType<typeof loadConfig>> | undefined> => {
-  const { document, configPath, log } = options;
   const markdownPath = document.uri.fsPath;
   let load: Awaited<ReturnType<typeof loadConfig>>;
   try {
@@ -104,12 +109,15 @@ const loadExportConfig = async (options: {
 };
 
 /** 相対パスの `libraries`・`html-scripts.url`・`mermaid.url` を `data:` の URL で埋め、相対パスの `syntax.url` の本体と使用する言語のモジュールを import map で割り当てた設定を返却する */
-const embedExportLibraries = async (options: {
+const embedExportLibraries = async ({
+  document,
+  loaded,
+  deps,
+}: {
   document: TextDocument;
   loaded: Record<string, unknown> & PreviewConfig;
   deps: ExtensionDeps;
 }): Promise<{ config: PreviewConfig; importMap: Record<string, string> }> => {
-  const { document, loaded, deps } = options;
   const {
     libraries,
     "html-scripts": htmlScripts,
@@ -208,7 +216,11 @@ const bundleExportExtensions = async ({
 };
 
 /** 設定を重ねて読み込み、相対パスの `libraries`・`html-scripts.url`・`mermaid.url` を `data:` の URL で埋め、相対パスの `syntax.url` の本体と使用する言語のモジュールを import map で割り当て、`theme` の CSS を読み込み、`extensions` をまとめる。読み込めない設定ファイルは重ねずに残りで書き出す */
-const readExportConfig = async (options: {
+const readExportConfig = async ({
+  document,
+  configPath,
+  deps,
+}: {
   document: TextDocument;
   configPath: string;
   deps: ExtensionDeps;
@@ -221,7 +233,6 @@ const readExportConfig = async (options: {
   /** 取り込む文書を読み込む根のフォルダ（プレビューと同じく、近い設定ファイルのフォルダ。無ければ Markdown のフォルダ） */
   includeRoot: string;
 }> => {
-  const { document, configPath, deps } = options;
   const markdownDir = dirname(document.uri.fsPath);
   const load = await loadExportConfig({ document, configPath, log: deps.log });
   if (load === undefined) {
@@ -251,7 +262,11 @@ const readExportConfig = async (options: {
 };
 
 /** Markdown を HTML に書き出し、`mode` に合わせて通知するか開く。書き出した HTML の `Uri` を返却する。書き出せなかったときは `undefined` */
-export const exportMarkdown = async (options: {
+export const exportMarkdown = async ({
+  document,
+  mode,
+  deps,
+}: {
   /** 書き出す Markdown */
   document: TextDocument;
   /** 書き出した後に何をするか */
@@ -259,7 +274,6 @@ export const exportMarkdown = async (options: {
   /** 拡張機能の共通の依存 */
   deps: ExtensionDeps;
 }): Promise<Uri | undefined> => {
-  const { document, mode, deps } = options;
   const { log } = deps;
   const configuration = workspace.getConfiguration("mdmark", document.uri);
   const settings = readSettings((key) => configuration.get(key));

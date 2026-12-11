@@ -15,7 +15,12 @@ const renderInline = (text: string): string => {
 };
 
 /** 記法のマーカーや拡張の引数に読み込めない指定がある箇所に配置する、記載の警告の HTML を返却する */
-export const renderSyntaxWarning = (options: {
+export const renderSyntaxWarning = ({
+  mark = "",
+  message,
+  items = [],
+  id,
+}: {
   /** 読み込めない指定を記載したマーカーの文字。空なら出さない */
   mark?: string;
   /** 何が読み込めず、どう修正し、どう描いたかの本文 */
@@ -25,7 +30,6 @@ export const renderSyntaxWarning = (options: {
   /** 枠の `id`。ほかの要素が `aria-describedby` で指すときに指定する */
   id?: string;
 }): string => {
-  const { mark = "", message, items = [], id } = options;
   const markHtml = mark ? `<code>${escapeHtml(mark)}</code>` : "";
   const list = items.length
     ? `<ul>${items

@@ -59,7 +59,14 @@ const mergeProperties = ({
 };
 
 /** 葉のキーまで展開して一覧に追加する。`additionalProperties` で受けるキーは今の値にあるものだけ追加する */
-const collectKeys = (options: {
+const collectKeys = ({
+  properties,
+  prefix,
+  schema,
+  current,
+  inherited,
+  out,
+}: {
   properties: Record<string, JsonSchema>;
   prefix: string[];
   schema: JsonSchema;
@@ -67,7 +74,6 @@ const collectKeys = (options: {
   inherited: Record<string, unknown> | undefined;
   out: ConfigKey[];
 }): void => {
-  const { properties, prefix, schema, current, inherited, out } = options;
   const push = ({
     path,
     node,
@@ -88,7 +94,9 @@ const collectKeys = (options: {
     const path = [...prefix, name];
     if (node.properties) {
       collectKeys({
-        ...options,
+        current,
+        inherited,
+        out,
         properties: node.properties,
         prefix: path,
         schema: node,
@@ -109,13 +117,17 @@ const collectKeys = (options: {
 };
 
 /** `additionalProperties` で受けるキーのうち、今の値にあるものの名前 */
-const additionalKeys = (options: {
+const additionalKeys = ({
+  properties,
+  prefix,
+  schema,
+  current,
+}: {
   properties: Record<string, JsonSchema>;
   prefix: string[];
   schema: JsonSchema;
   current: Record<string, unknown>;
 }): string[] => {
-  const { properties, prefix, schema, current } = options;
   if (
     schema.additionalProperties === undefined ||
     schema.additionalProperties === false
@@ -130,7 +142,13 @@ const additionalKeys = (options: {
 };
 
 /** Schema の葉のキーごとに、今の値・端末の設定の値・既定・説明を Schema の並びで返却する */
-export const listConfigKeys = (options: {
+export const listConfigKeys = ({
+  schema,
+  resolveRef,
+  target,
+  current,
+  inherited,
+}: {
   target: "settings" | "config";
   schema: JsonSchema;
   resolveRef: (ref: string) => JsonSchema;
@@ -138,13 +156,13 @@ export const listConfigKeys = (options: {
   inherited?: Record<string, unknown> | undefined;
 }): ConfigKey[] => {
   const properties = mergeProperties({
-    schema: options.schema,
-    resolveRef: options.resolveRef,
+    schema,
+    resolveRef,
   });
   for (const key of EXCLUDED_KEYS) {
     delete properties[key];
   }
-  if (options.target === "config") {
+  if (target === "config") {
     for (const key of SETTINGS_ONLY_ROOTS) {
       delete properties[key];
     }
@@ -154,8 +172,8 @@ export const listConfigKeys = (options: {
     properties,
     prefix: [],
     schema: {},
-    current: options.current,
-    inherited: options.inherited,
+    current,
+    inherited,
     out,
   });
   return out;

@@ -51,12 +51,15 @@ const filesOf = async ({
 };
 
 /** YAML を読み込む。YAML として読めなければ、ずれを返却する */
-const readAliasFile = async (options: {
+const readAliasFile = async ({
+  absolute,
+  file,
+  rowId,
+}: {
   absolute: string;
   file: string;
   rowId: string;
 }): Promise<{ source: MdmarkAliasSource } | { issue: CheckIssue }> => {
-  const { absolute, file, rowId } = options;
   try {
     const data: unknown = parse(await readFile(absolute, "utf8"));
     return { source: { rowId, path: file, data } };

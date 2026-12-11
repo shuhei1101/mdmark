@@ -41,7 +41,13 @@ export const setEmbeddedLibraries = (
 const importByUrl: ImportModule = (url) => import(/* @vite-ignore */ url);
 
 /** 要素の中のマーカーの場所ごとに、登録した拡張なら引数を検査して `load` で、対応表なら URL でモジュールを読み込んで `draw` を呼ぶ。引数が合わない場所は記載の警告に、読み込めない・描けない・検査が失敗する場所は通知ブロックに替える */
-export const loadLibraries = async (options: {
+export const loadLibraries = async ({
+  root,
+  libraries,
+  isCurrent,
+  importModule = importByUrl,
+  definitions = [],
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 既定を適用した対応表 */
@@ -97,13 +103,6 @@ export const loadLibraries = async (options: {
       });
     }
   };
-  const {
-    root,
-    libraries,
-    isCurrent,
-    importModule = importByUrl,
-    definitions = [],
-  } = options;
   // 同じ名前のモジュールは、1 回の呼び出しの中で 1 回だけ読み込む
   const modules = new Map<string, Promise<LibraryModule>>();
   const extensionModules = new Map<string, Promise<MdmarkExtensionModule>>();
@@ -173,12 +172,15 @@ const cached = <T>({
 };
 
 /** 外部ライブラリのモジュールを読み込む。埋めた外部ライブラリがあれば URL を読み込まない。表に無い名前は埋めていないものとして失敗にする */
-const loadLibraryModule = (options: {
+const loadLibraryModule = ({
+  name,
+  url,
+  importModule,
+}: {
   name: string;
   url: string;
   importModule: ImportModule;
 }): Promise<LibraryModule> => {
-  const { name, url, importModule } = options;
   const embedded = embeddedLibraries;
   if (!embedded) {
     return importModule(url);
@@ -224,12 +226,15 @@ const replaceSlot = ({
 };
 
 /** 拡張の決まりに引数が合わなければ、記載の警告の HTML */
-const argsWarning = async (options: {
+const argsWarning = async ({
+  extension,
+  value,
+  argsText,
+}: {
   extension: MdmarkExtension;
   value: MdmarkMarkArgs;
   argsText: string;
 }): Promise<string | undefined> => {
-  const { extension, value, argsText } = options;
   if (!extension.schema) {
     return undefined;
   }

@@ -49,17 +49,23 @@ const activeDiffTab = ():
 };
 
 /** 差分でない `PreviewPanel` を 1 つと、変更前と変更後の URI の組ごとに差分の `PreviewPanel` を持ち、コマンドの対象を決め、エディタ・設定・設定ファイルの変更をパネルへ振り分ける。差分でないパネルをアクティブなエディタに追従させ、倍率を全てのパネルへ適用する */
-export const createPreviewManager = (options: {
+export const createPreviewManager = ({
+  deps: depsOption,
+  onPanelsChange: onPanelsChangeOption,
+}: {
   deps: ExtensionDeps;
   onPanelsChange?: () => void;
 }) => {
   /** キーのパネルがあれば表に出す。差分でないパネルは文書に替えて開く列へ、差分のパネルは今の列のまま出す。パネルが無ければ false */
-  const showExisting = async (options: {
+  const showExisting = async ({
+    key,
+    document,
+    column,
+  }: {
     key: string | undefined;
     document: TextDocument;
     column: OpenColumn;
   }): Promise<boolean> => {
-    const { key, document, column } = options;
     if (key === undefined) {
       if (preview === undefined) {
         return false;
@@ -208,15 +214,18 @@ export const createPreviewManager = (options: {
     return { document, original };
   };
   /** プレビューを開く。差分ビューのときは変更後の文書を色分けする差分のパネルを開き、同じ組の差分のパネルがあれば今の列のまま表に出す。差分でなければ、差分でないパネルがあればその Markdown に替えて開く列へ表に出す。どちらもパネルが無ければ作って読み込ませる */
-  const open = async (options: {
+  const open = async ({
+    uri,
+    column,
+  }: {
     uri?: Uri;
     column: OpenColumn;
   }): Promise<void> => {
     const diff = pickDiffTarget({
       tab: activeDiffTab(),
-      uri: options.uri?.toString(),
+      uri: uri?.toString(),
     });
-    const opened = await openMarkdown({ uri: options.uri, diff });
+    const opened = await openMarkdown({ uri, diff });
     if (opened === undefined) {
       return;
     }
@@ -225,7 +234,7 @@ export const createPreviewManager = (options: {
       diff === undefined
         ? undefined
         : panelKey({ uri: document.uri.toString(), original: diff.original });
-    if (await showExisting({ key, document, column: options.column })) {
+    if (await showExisting({ key, document, column })) {
       return;
     }
     const folder = baseDirOf(
@@ -234,7 +243,7 @@ export const createPreviewManager = (options: {
     const webviewPanel = window.createWebviewPanel(
       VIEW_TYPE,
       `${original === undefined ? "プレビュー" : "差分プレビュー"} ${uriBaseName(document)}`,
-      options.column,
+      column,
       {
         enableScripts: true,
         retainContextWhenHidden: false,
@@ -411,8 +420,8 @@ export const createPreviewManager = (options: {
     return panel.audit();
   };
 
-  deps = options.deps;
-  onPanelsChange = options.onPanelsChange ?? (() => {});
+  deps = depsOption;
+  onPanelsChange = onPanelsChangeOption ?? (() => {});
   zoom = normalizeZoom(deps.context.globalState.get(PREVIEW_ZOOM_KEY));
 
   return {

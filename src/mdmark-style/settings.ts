@@ -138,12 +138,15 @@ const keyError = ({
   );
 
 /** 真偽値のキーを重ねる */
-const overlayFlags = (options: {
+const overlayFlags = ({
+  next,
+  layer,
+  where,
+}: {
   next: StyleSettings;
   layer: Record<string, unknown>;
   where: string;
 }): void => {
-  const { next, layer, where } = options;
   for (const key of ["enabled", "inject_marker_guide"] as const) {
     const value = layer[key];
     if (value === undefined) {
@@ -157,12 +160,15 @@ const overlayFlags = (options: {
 };
 
 /** `targets` を重ねる。`global` は置き換え、`projects` は後ろに追加して重なりを除く */
-const overlayTargets = (options: {
+const overlayTargets = ({
+  next,
+  value,
+  where,
+}: {
   next: StyleSettings;
   value: unknown;
   where: string;
 }): void => {
-  const { next, value, where } = options;
   if (value === undefined) {
     return;
   }
@@ -181,12 +187,15 @@ const overlayTargets = (options: {
 };
 
 /** `parts` をキーごとに重ねる */
-const overlayParts = (options: {
+const overlayParts = ({
+  next,
+  value,
+  where,
+}: {
   next: StyleSettings;
   value: unknown;
   where: string;
 }): void => {
-  const { next, value, where } = options;
   if (value === undefined) {
     return;
   }
@@ -205,13 +214,17 @@ const overlayParts = (options: {
 };
 
 /** 1 つの層（`global` か `projects[]` の要素）を設定に重ねる */
-const overlay = (options: {
+const overlay = ({
+  base,
+  layer,
+  where,
+  resolveGlossary,
+}: {
   base: StyleSettings;
   layer: unknown;
   where: string;
   resolveGlossary: (path: string) => string;
 }): StyleSettings => {
-  const { base, layer, where, resolveGlossary } = options;
   if (layer === undefined || layer === null) {
     return base;
   }
@@ -256,13 +269,17 @@ const matches = ({
 };
 
 /** 読み込んだ YAML の `global` に、`match` が起動したプロジェクトに該当した `projects` の要素を並びの順に重ね、既定値で埋める */
-export const mergeSettings = (options: {
+export const mergeSettings = ({
+  raw,
+  projectRoot,
+  configDir,
+  home,
+}: {
   raw: unknown;
   projectRoot: string;
   configDir: string;
   home: string;
 }): StyleSettings => {
-  const { raw, projectRoot, configDir, home } = options;
   if (raw === undefined || raw === null) {
     return DEFAULT_SETTINGS;
   }

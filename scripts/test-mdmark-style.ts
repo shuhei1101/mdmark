@@ -15,12 +15,15 @@ const PLUGIN_DIR = "mdmark-style";
 const BUILT_MOD = "hooks/mod/mod.js";
 
 /** 一時フォルダに `PLUGIN_DIR` をコピーし、その中の `tests/` に結合テストのファイルをコピーする。`only` を指定したときは、そのファイル名のテストと共通のファイルだけをコピーする */
-export const stagePluginTests = async (options: {
+export const stagePluginTests = async ({
+  root,
+  tmpDir,
+  only = [],
+}: {
   root: string;
   tmpDir: string;
   only?: string[];
 }): Promise<string> => {
-  const { root, tmpDir, only = [] } = options;
   if (!existsSync(join(root, PLUGIN_DIR, BUILT_MOD))) {
     throw new Error(
       `${PLUGIN_DIR}/${BUILT_MOD} が無い。npm run build を先に実行する`,

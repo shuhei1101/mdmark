@@ -67,10 +67,14 @@ let validator: ValidateFunction<RawTemplatesIndex> | undefined;
 let writing: Promise<unknown> = Promise.resolve();
 
 /** 端末の設定のパスのフォルダの `templates/css` の絶対パスを返却する */
-export const resolveTemplatesDir = (options: {
+export const resolveTemplatesDir = ({
+  env,
+  home,
+}: {
   env: Record<string, string | undefined>;
   home: string;
-}): string => join(dirname(resolveSettingsPath(options)), TEMPLATES_SUBDIR);
+}): string =>
+  join(dirname(resolveSettingsPath({ env, home })), TEMPLATES_SUBDIR);
 
 /** JSON Pointer（`/templates/0/file`）を `templates[0].file` の構造にする */
 const whereOf = (pointer: string): string =>
@@ -139,11 +143,13 @@ const describeSchemaError = ({
 };
 
 /** 値を索引の JSON Schema で検査し、合えば索引の値、合わなければ最初に合わないところの 1 文を返却する */
-const checkTemplatesIndex = (options: {
+const checkTemplatesIndex = ({
+  value,
+  path,
+}: {
   value: unknown;
   path: string;
 }): { index: RawTemplatesIndex } | { message: string } => {
-  const { value, path } = options;
   validator ??= new Ajv2020({
     allErrors: true,
     strict: true,
@@ -167,11 +173,14 @@ const checkTemplatesIndex = (options: {
 };
 
 /** 値を索引の JSON Schema で検査し、最初に合わないところを、索引のパス・キーのパス・修正方法の 1 文で返却する */
-export const validateTemplatesIndex = (options: {
+export const validateTemplatesIndex = ({
+  value,
+  path,
+}: {
   value: unknown;
   path: string;
 }): string | undefined => {
-  const checked = checkTemplatesIndex(options);
+  const checked = checkTemplatesIndex({ value, path });
   return "message" in checked ? checked.message : undefined;
 };
 
@@ -224,11 +233,13 @@ export const listTemplates = async (dir: string): Promise<ListedTemplate[]> => {
 };
 
 /** 索引を同じフォルダの一時ファイルに書き込んでから rename で置き換える */
-const writeTemplatesIndex = async (options: {
+const writeTemplatesIndex = async ({
+  dir,
+  index,
+}: {
   dir: string;
   index: TemplatesIndex;
 }): Promise<void> => {
-  const { dir, index } = options;
   const temp = join(
     dir,
     `${TEMPLATES_INDEX_FILE}.${process.pid}.${randomUUID()}.tmp`,
@@ -255,7 +266,14 @@ const readIfExists = async (path: string): Promise<Buffer | undefined> => {
 };
 
 /** CSS をテンプレートのフォルダへ `{name}.css` でコピーし、索引に行を追加するか置き換える */
-export const addTemplate = async (options: {
+export const addTemplate = async ({
+  dir,
+  source,
+  name,
+  description,
+  tags,
+  overwrite,
+}: {
   dir: string;
   source: string;
   name: string;
@@ -263,7 +281,6 @@ export const addTemplate = async (options: {
   tags: string[];
   overwrite: boolean;
 }): Promise<{ name: string; path: string; replaced: boolean }> => {
-  const { dir, source, name, description, tags, overwrite } = options;
   if (!TEMPLATE_NAME_PATTERN.test(name)) {
     throw new CliError(
       `引数 name の ${name} は使用できません。英小文字・数字・- の 1〜64 文字で、英小文字か数字で始まる名前を指定してください。`,
@@ -341,11 +358,13 @@ const isFile = async (path: string): Promise<boolean> =>
   (await stat(path).catch(() => undefined))?.isFile() === true;
 
 /** 配置先のフォルダと、基準の設定ファイル（配置先か作業のフォルダから上へ探して最初の `mdmark.config.yaml`）を決める */
-const findDestination = async (options: {
+const findDestination = async ({
+  cwd,
+  target,
+}: {
   cwd: string;
   target: string | undefined;
 }): Promise<{ config: string | undefined; destination: string }> => {
-  const { cwd, target } = options;
   if (target !== undefined && !(await isDirectory(target))) {
     throw new CliError(
       `配置先のフォルダ ${target} が見つかりません。ある配置先を dir に指定してください。`,
@@ -368,12 +387,15 @@ const findDestination = async (options: {
 };
 
 /** CSS を配置先へ書き込む。中身の違うファイルが既にあれば、`overwrite` のときだけ置き換える。置き換えたかを返却する */
-const copyTemplateCss = async (options: {
+const copyTemplateCss = async ({
+  path,
+  css,
+  overwrite,
+}: {
   path: string;
   css: Buffer;
   overwrite: boolean;
 }): Promise<boolean> => {
-  const { path, css, overwrite } = options;
   const existing = await readIfExists(path);
   if (existing !== undefined && !existing.equals(css) && !overwrite) {
     throw new CliError(
@@ -388,14 +410,19 @@ const copyTemplateCss = async (options: {
 };
 
 /** テンプレートの CSS を配置先へコピーし、配置したパスと基準の設定ファイルからの `theme` の値を返却する */
-export const applyTemplate = async (options: {
+export const applyTemplate = async ({
+  dir,
+  name,
+  cwd,
+  target,
+  overwrite,
+}: {
   dir: string;
   name: string;
   cwd: string;
   target: string | undefined;
   overwrite: boolean;
 }): Promise<{ path: string; theme: string | undefined; replaced: boolean }> => {
-  const { dir, name, cwd, target, overwrite } = options;
   const index = await readTemplatesIndex(dir);
   const row = index.templates.find((current) => current.name === name);
   if (row === undefined) {

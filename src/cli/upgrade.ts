@@ -253,11 +253,13 @@ const existingIndex = async ({
 };
 
 /** 手順を適用する設定・索引・文書の場所を作る（回答は適用する前に聞くため空） */
-const createTarget = async (options: {
+const createTarget = async ({
+  configPath,
+  raw,
+}: {
   configPath: string;
   raw: unknown;
 }): Promise<MigrationTarget> => {
-  const { configPath, raw } = options;
   const dir = dirname(configPath);
   const file = basename(configPath);
   // 古い設定は新しい構造に合わないことがあるため、合うところだけを読み込む
@@ -277,14 +279,19 @@ const createTarget = async (options: {
 };
 
 /** 手順の行と変更履歴の行を標準出力に出す */
-const printPlan = async (options: {
+const printPlan = async ({
+  versions,
+  packageDir,
+  from,
+  to,
+  io,
+}: {
   versions: MigrationVersion[];
   packageDir: string;
   from: string;
   to: string;
   io: CliIo;
 }): Promise<void> => {
-  const { versions, packageDir, from, to, io } = options;
   for (const version of versions) {
     // 手順のないバージョンは行を出さない
     if (version.steps.length === 0) {
@@ -314,12 +321,15 @@ const printPlan = async (options: {
 };
 
 /** 値を聞く `set_default` の手順 1 つの値を聞く。書き換える YAML が無いか、キーが既にあれば聞かない */
-const askValue = async (options: {
+const askValue = async ({
+  step,
+  target,
+  ask,
+}: {
   step: MigrationStep;
   target: MigrationTarget;
   ask: Prompter;
 }): Promise<void> => {
-  const { step, target, ask } = options;
   if (step.op !== "set_default" || step.ask === undefined) {
     return;
   }
@@ -343,12 +353,15 @@ const askValue = async (options: {
 };
 
 /** キーが無い `set_default` の `ask` を適用する順に聞き、回答を当て先に入れる */
-const askValues = async (options: {
+const askValues = async ({
+  versions,
+  target,
+  ask,
+}: {
   versions: MigrationVersion[];
   target: MigrationTarget;
   ask: Prompter;
 }): Promise<void> => {
-  const { versions, target, ask } = options;
   for (const step of versions.flatMap(({ steps }) => steps)) {
     await askValue({ step, target, ask });
   }
@@ -436,12 +449,15 @@ const settingsVersions = (versions: MigrationVersion[]): MigrationVersion[] => {
 };
 
 /** 壊す手順があれば、`--yes` が無いときは確認を聞き、確認の答えでなければ例外を投げる */
-const confirmDestructive = async (options: {
+const confirmDestructive = async ({
+  steps,
+  yes,
+  ask,
+}: {
   steps: MigrationStep[];
   yes: boolean;
   ask: Prompter;
 }): Promise<void> => {
-  const { steps, yes, ask } = options;
   if (yes || !steps.some((step) => step.destructive === true)) {
     return;
   }
@@ -454,12 +470,15 @@ const confirmDestructive = async (options: {
 };
 
 /** 手順を順に適用し、スクリプトが出した行を手順ごとに出力する */
-const applyVersions = async (options: {
+const applyVersions = async ({
+  versions,
+  target,
+  io,
+}: {
   versions: MigrationVersion[];
   target: MigrationTarget;
   io: CliIo;
 }): Promise<void> => {
-  const { versions, target, io } = options;
   for (const version of versions) {
     for (const step of version.steps) {
       const lines = await applyStep({ step, version, target });
@@ -493,14 +512,19 @@ const upgradeIssues = async ({
 };
 
 /** 手順を適用して点検し、ずれがあればコピーから戻してずれを出力する。点検が通ったかを返却する */
-const applyAndCheck = async (options: {
+const applyAndCheck = async ({
+  versions,
+  target,
+  settings,
+  backup,
+  io,
+}: {
   versions: MigrationVersion[];
   target: MigrationTarget;
   settings: boolean | undefined;
   backup: { dir: string; backupDir: string };
   io: CliIo;
 }): Promise<boolean> => {
-  const { versions, target, settings, backup, io } = options;
   try {
     await applyVersions({ versions, target, io });
     const issues = await upgradeIssues({

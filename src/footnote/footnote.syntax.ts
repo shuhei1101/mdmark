@@ -574,12 +574,15 @@ const blockText = ({
 };
 
 /** 脚注 1 つの中身を、ツールチップの段落ごとの行内の HTML と、一覧のブロックの HTML にする */
-export const footnoteBodies = (options: {
+export const footnoteBodies = ({
+  md,
+  env,
+  note,
+}: {
   md: MarkdownIt;
   env: RenderEnv;
   note: FootnoteNote;
 }): { bodies: string[]; html: string } => {
-  const { md, env, note } = options;
   const tokens =
     (note.key === null
       ? null
@@ -588,12 +591,15 @@ export const footnoteBodies = (options: {
 };
 
 /** 定義の中身のトークンを、ツールチップの段落ごとの行内の HTML と、一覧のブロックの HTML にする */
-export const definitionBodies = (options: {
+export const definitionBodies = ({
+  md,
+  env,
+  tokens,
+}: {
   md: MarkdownIt;
   env: RenderEnv;
   tokens: Token[];
 }): { bodies: string[]; html: string } => {
-  const { md, env, tokens } = options;
   const bodies: string[] = [];
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
@@ -688,7 +694,12 @@ const renderList = ({
 };
 
 /** 脚注か注記の一覧の HTML にする。戻るリンクを最後の段落の閉じの前に配置させるため、中身を閉じの前後の差し込みインターフェースに分けて部品に指定し、中身の外にだけマーカーを付ける */
-export const renderDefinitionList = (options: {
+export const renderDefinitionList = ({
+  md,
+  env,
+  kind,
+  items: itemsOption,
+}: {
   md: MarkdownIt;
   env: RenderEnv;
   kind: FootnoteKind;
@@ -699,9 +710,8 @@ export const renderDefinitionList = (options: {
     refs?: FootnoteBackRef[];
   }>;
 }): string => {
-  const { md, env, kind } = options;
   const fills: string[] = [];
-  const items = options.items.map(({ number, tokens, refCount, refs }) => {
+  const items = itemsOption.map(({ number, tokens, refCount, refs }) => {
     const { html } = definitionBodies({ md, env, tokens });
     const at = html.lastIndexOf("</p>");
     const back = refs === undefined ? {} : { refs };

@@ -115,14 +115,17 @@ const readYamlDocument = async ({
 };
 
 /** キーのパスをたどる 1 歩: 配列の要素かマップのキーへ進み、進んだ値と、値を持つキーの位置を返却する。たどれなければ例外を投げる */
-const stepKeyPath = (options: {
+const stepKeyPath = ({
+  node,
+  part,
+  names,
+}: {
   node: Node | null | undefined;
   part: string | number;
   /** ずれの文言の、ファイル名・キーのパス・たどった親 */
   names: { name: string; key: string; parent: string };
 }): { node: Node | null | undefined; offset: number | undefined } => {
-  const { node, part } = options;
-  const { name, key, parent } = options.names;
+  const { name, key, parent } = names;
   if (typeof part === "number") {
     if (!isSeq(node)) {
       throw new CliError(
@@ -138,17 +141,20 @@ const stepKeyPath = (options: {
     const next = isNode(item) ? item : null;
     return { node: next, offset: next?.range?.[0] };
   }
-  return stepMapKey({ node, part, names: options.names });
+  return stepMapKey({ node, part, names });
 };
 
 /** マップの `part` のキーへ 1 段たどる。マップでないか、キーが無ければ例外を投げる */
-const stepMapKey = (options: {
+const stepMapKey = ({
+  node,
+  part,
+  names,
+}: {
   node: Node | null | undefined;
   part: string;
   names: { name: string; key: string; parent: string };
 }): { node: Node | null | undefined; offset: number | undefined } => {
-  const { node, part } = options;
-  const { name, key, parent } = options.names;
+  const { name, key, parent } = names;
   if (!isMap(node)) {
     throw new CliError(
       `${name} に ${key} がありません（${parent} はマップではありません）。キーのパスを確認してください。`,
@@ -170,11 +176,13 @@ const stepMapKey = (options: {
 };
 
 /** YAML のファイルを読み込み、キーのパスをたどって文字列の値と、値の中の行（1 から）をファイルの行（1 から）に置き換える関数を返却する */
-export const readYamlKey = async (options: {
+export const readYamlKey = async ({
+  path,
+  key,
+}: {
   path: string;
   key: string;
 }): Promise<{ value: string; lineOf: (line: number) => number }> => {
-  const { path, key } = options;
   const name = basename(path);
   const { document, lineCounter } = await readYamlDocument({ path, name });
   if (!KEY_PATH_PATTERN.test(key)) {
@@ -205,12 +213,15 @@ export const readYamlKey = async (options: {
 };
 
 /** 値の行から YAML のファイルの行を返却する関数。ブロックスカラーは値の行ごと、それ以外は値を持つキーの行 */
-const valueLineOf = (options: {
+const valueLineOf = ({
+  node,
+  lineCounter,
+  keyOffset,
+}: {
   node: Scalar;
   lineCounter: LineCounter;
   keyOffset: number;
 }): ((line: number) => number) => {
-  const { node, lineCounter, keyOffset } = options;
   const block =
     node.type === Scalar.BLOCK_LITERAL || node.type === Scalar.BLOCK_FOLDED;
   if (block) {
@@ -284,12 +295,15 @@ const readMarkdownSource = async ({
 };
 
 /** 描いたときの警告のずれ。取り込み先を読み込まないため、include の取り込み先が無い警告は出さない。map の警告は checkMaps の項目ごとのずれにする */
-const markdownWarnings = (options: {
+const markdownWarnings = ({
+  markdown,
+  config,
+  file,
+}: {
   markdown: string;
   config: CliConfig;
   file: string;
 }): CheckIssue[] => {
-  const { markdown, config, file } = options;
   return collectWarnings({
     markdown,
     config: {
@@ -311,7 +325,14 @@ const markdownWarnings = (options: {
 };
 
 /** Markdown の文字列か、YAML のファイルのキーの値を、描いたときの記載の警告・スキップした記法のマーカーの引数・知らないマーカー・図の配置のずれにして返却する */
-export const checkMarkdownSource = async (options: {
+export const checkMarkdownSource = async ({
+  cwd,
+  importCode,
+  config: configOption,
+  text,
+  file: fileOption,
+  key,
+}: {
   cwd: string;
   config?: string | undefined;
   text?: string | undefined;
@@ -319,11 +340,10 @@ export const checkMarkdownSource = async (options: {
   key?: string | undefined;
   importCode: (code: string) => Promise<unknown>;
 }): Promise<CheckIssue[]> => {
-  const { cwd, importCode } = options;
-  const loaded = await readConfigIfAny({ cwd, config: options.config });
+  const loaded = await readConfigIfAny({ cwd, config: configOption });
   const config: CliConfig = loaded?.config ?? {};
   const { markdown, file, lineOf } = await readMarkdownSource({
-    options,
+    options: { cwd, text, file: fileOption, key },
     loaded,
   });
   const directives = loaded

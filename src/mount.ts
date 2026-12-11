@@ -153,11 +153,13 @@ const mounted = new WeakMap<HTMLElement, MountHandle>();
 let mountCount = 0;
 
 /** 差分のプレビューに出す埋め込んだ HTML の範囲を、文書に描くときと同じ描き方で描く関数を作る: 範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を文書を描く処理に経由し、得た枠の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義で記法の操作を付ける関数を返却する。`html` の機能がオフのときは枠が無く、空の文字と何もしない関数を返却する */
-const createDiffHtmlRenderer = (options: {
+const createDiffHtmlRenderer = ({
+  config,
+  opts,
+}: {
   config: ResolvedConfig;
   opts: MountOptions;
 }): DiffHtmlRenderer => {
-  const { config, opts } = options;
   return (html) => {
     const markdown = [
       "<!-- html -->",
@@ -214,10 +216,13 @@ const DETACH_ORDER = [
 type Detachers = Partial<Record<(typeof DETACH_ORDER)[number], () => void>>;
 
 /** 言語 markdown のコードブロックの描いた結果を描く mount に、外の文書から引き継ぐ引数 */
-const previewOptionsOf = (
-  opts: MountOptions,
-): Omit<MountOptions, "markdown" | "config" | "includes"> => {
-  const { index, references, aliases, icons, resolveIdLink } = opts;
+const previewOptionsOf = ({
+  index,
+  references,
+  aliases,
+  icons,
+  resolveIdLink,
+}: MountOptions): Omit<MountOptions, "markdown" | "config" | "includes"> => {
   return {
     ...(index ? { index } : {}),
     ...(references ? { references } : {}),
@@ -267,7 +272,12 @@ const parseElement = (html: string): HTMLElement => {
 };
 
 /** 後と前の文書を、機能 `frontmatter` だけをオンにした同じ引数で描き、前の文書と比べて追加と削除の色を適用した後の文書の中身にする */
-const drawColoredBlocks = (options: {
+const drawColoredBlocks = ({
+  render,
+  after,
+  before,
+  frontmatter,
+}: {
   /** 後の Markdown */
   after: string;
   /** 前の Markdown */
@@ -278,14 +288,14 @@ const drawColoredBlocks = (options: {
   frontmatter: boolean;
 }): DocumentFragment => {
   const afterTemplate = document.createElement("template");
-  afterTemplate.innerHTML = options.render(options.after);
+  afterTemplate.innerHTML = render(after);
   const beforeTemplate = document.createElement("template");
-  beforeTemplate.innerHTML = options.render(options.before);
+  beforeTemplate.innerHTML = render(before);
   colorDiffBlocks({
-    before: { root: beforeTemplate.content, markdown: options.before },
-    after: { root: afterTemplate.content, markdown: options.after },
+    before: { root: beforeTemplate.content, markdown: before },
+    after: { root: afterTemplate.content, markdown: after },
     segmenter: createSegmenter(),
-    frontmatter: options.frontmatter,
+    frontmatter,
   });
   return afterTemplate.content;
 };
@@ -303,9 +313,15 @@ const wrapContent = (el: HTMLElement): HTMLElement => {
 };
 
 /** 利用側の関数を受け取る `onColumnsChange`・`mediaAutoplay` が、指定されて関数でないときに名前を含む `TypeError` を投げる */
-const checkCallbacks = (opts: MountOptions): void => {
-  for (const name of ["onColumnsChange", "mediaAutoplay"] as const) {
-    const value = opts[name];
+const checkCallbacks = ({
+  onColumnsChange,
+  mediaAutoplay,
+}: MountOptions): void => {
+  const callbacks = [
+    ["onColumnsChange", onColumnsChange],
+    ["mediaAutoplay", mediaAutoplay],
+  ] as const;
+  for (const [name, value] of callbacks) {
     if (value !== undefined && typeof value !== "function") {
       throw new TypeError(`${name} は関数で指定してください`);
     }
@@ -313,9 +329,15 @@ const checkCallbacks = (opts: MountOptions): void => {
 };
 
 /** `markdown` も `rendered` も無いときと、`rendered` を差分・比較元・コメントと一緒に指定したときに `TypeError` を投げる */
-const checkRendered = (opts: MountOptions): void => {
-  if (opts.rendered === undefined) {
-    if (typeof opts.markdown !== "string") {
+const checkRendered = ({
+  rendered,
+  markdown,
+  diffSource,
+  baseMarkdown,
+  commentStore,
+}: MountOptions): void => {
+  if (rendered === undefined) {
+    if (typeof markdown !== "string") {
       throw new TypeError(
         "markdown か rendered を指定してください（markdown は文字列、rendered は render と同じ処理で描いた結果）",
       );
@@ -324,9 +346,9 @@ const checkRendered = (opts: MountOptions): void => {
   }
   const mixed = (
     [
-      ["diffSource", opts.diffSource],
-      ["baseMarkdown", opts.baseMarkdown],
-      ["commentStore", opts.commentStore],
+      ["diffSource", diffSource],
+      ["baseMarkdown", baseMarkdown],
+      ["commentStore", commentStore],
     ] as const
   )
     .filter(([, value]) => value !== undefined && value !== null)
@@ -420,9 +442,10 @@ const createStoredStates = ({
 };
 
 /** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
-export const mount = (
-  options: MountOptions & { el: HTMLElement },
-): MountHandle => {
+export const mount = ({
+  el,
+  ...opts
+}: MountOptions & { el: HTMLElement }): MountHandle => {
   /** 文書を描く。`markdown` が無いときは `rendered` を描く。`coloredFrom` は `blocks` で色分けするときの前の Markdown（`markdown` が後）、`fromUpdate` は `update` から始まった描画か */
   const draw = ({
     markdown,
@@ -516,7 +539,6 @@ export const mount = (
       detachers.backToTop = attachBackToTop({ el, content: body });
     }
   };
-  const { el, ...opts } = options;
   const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
     opts;
   checkRendered(opts);
@@ -891,10 +913,13 @@ export type RenderForMountOptions = {
 };
 
 /** `mount` が `markdown` を描くのと同じ処理で描き、`rendered` に指定する描いた結果と `pureMarkdown` に指定する純粋な Markdown を返却する（DOM を使用しない） */
-export const renderForMount = async (
-  options: RenderForMountOptions & { markdown: string },
-): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> => {
-  const { markdown, ...opts } = options;
+export const renderForMount = async ({
+  markdown,
+  ...opts
+}: RenderForMountOptions & { markdown: string }): Promise<{
+  rendered: MdmarkRendered;
+  pureMarkdown: string;
+}> => {
   if (typeof markdown !== "string") {
     throw new TypeError(
       "renderForMount の markdown は文字列で指定してください",

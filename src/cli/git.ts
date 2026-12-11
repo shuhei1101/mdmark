@@ -21,12 +21,15 @@ const unresolvableBase = ({
 };
 
 /** フォルダで git を 1 回呼び、標準出力を返却する。引数は配列で指定し、シェルを経由しない。失敗したら `base` を参照できない誤りにする */
-const runGit = async (options: {
+const runGit = async ({
+  cwd,
+  base,
+  args,
+}: {
   cwd: string;
   base: string;
   args: string[];
 }): Promise<string> => {
-  const { cwd, base, args } = options;
   try {
     const { stdout } = await execFileAsync("git", args, {
       cwd,
@@ -52,7 +55,11 @@ const splitPaths = (output: string): string[] => {
 };
 
 /** git の ref と HEAD の merge-base から作業ツリーまでに変わったファイルと、git が管理していない新しいファイルを、索引のフォルダからの相対パス（区切りは `/`）で返却する */
-export const changedPathsSince = async (options: {
+export const changedPathsSince = async ({
+  cwd,
+  base,
+  indexDir,
+}: {
   /** git を呼ぶフォルダ（設定ファイルのフォルダ） */
   cwd: string;
   /** 比べる基準の ref */
@@ -60,7 +67,6 @@ export const changedPathsSince = async (options: {
   /** 索引のファイルのフォルダの絶対パス */
   indexDir: string;
 }): Promise<string[]> => {
-  const { cwd, base, indexDir } = options;
   // `-` で始まる ref は git のオプションと読み込まれるため、参照できないものとして扱う
   if (base.startsWith("-")) {
     throw unresolvableBase({ base, reason: "ref が - で始まっています" });

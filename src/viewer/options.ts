@@ -17,11 +17,13 @@ export const knowledgeOptions = ({
 });
 
 /** 書き出しの中身の文書 1 つから、`mount` の `rendered`・`pureMarkdown`・`path` を作る。`bundle` では `rendered.html` と `pureMarkdown` の `mdmark-asset:{キー}` を `assets` の `data:` URL に替える */
-export const renderedOptions = (options: {
+export const renderedOptions = ({
+  payload,
+  doc,
+}: {
   payload: ExportPayload;
   doc: ExportPayload["docs"][number];
 }): { rendered: MdmarkRendered; pureMarkdown: string; path: string } => {
-  const { payload, doc } = options;
   return {
     rendered: {
       ...doc.rendered,

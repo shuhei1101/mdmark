@@ -6,18 +6,30 @@ import { type IconName, iconSvg } from "../shared/icons.part.ts";
 const ZOOM_EPSILON = 0.001;
 
 /** ライトボックスのボタン 1 つの HTML */
-const tool = (options: {
+const tool = ({
+  name,
+  label,
+  icon,
+  disabled = false,
+}: {
   name: string;
   label: string;
   icon: IconName;
   disabled?: boolean;
 }): string => {
-  const { name, label, icon, disabled = false } = options;
   return `<button class="mdmark-lightbox-tool" type="button" data-tool="${name}" aria-label="${label}" title="${label}"${disabled ? " disabled" : ""}>${iconSvg(icon)}</button>`;
 };
 
 /** ライトボックスの `dialog` の HTML を返却する */
-export const renderLightbox = (options: {
+export const renderLightbox = ({
+  src,
+  alt,
+  caption = "",
+  index,
+  total,
+  fit = 1,
+  zoom: zoomOption,
+}: {
   /** 画像の URL */
   src: string;
   /** 画像の代わりの文字 */
@@ -33,8 +45,7 @@ export const renderLightbox = (options: {
   /** 全体が収まる倍率（既定 1） */
   fit?: number;
 }): string => {
-  const { src, alt, caption = "", index, total, fit = 1 } = options;
-  const zoom = options.zoom ?? fit;
+  const zoom = zoomOption ?? fit;
   const nav =
     total > 1
       ? `<span class="mdmark-lightbox-nav" role="group" aria-label="画像の切り替え">${tool({ name: "prev", label: "前の画像", icon: "chevron-left", disabled: index <= 1 })}<span class="mdmark-lightbox-count">${index} / ${total}</span>${tool({ name: "next", label: "次の画像", icon: "chevron-right", disabled: index >= total })}</span>`

@@ -36,12 +36,15 @@ export const readCompareOptions = (
 };
 
 /** 範囲（`from` から `to` の前まで）の中で最初に出る見出しの階層の `heading_open` の位置を、文の区切りとして返却する */
-export const splitCompareTexts = (options: {
+export const splitCompareTexts = ({
+  tokens,
+  from,
+  to,
+}: {
   tokens: Token[];
   from: number;
   to: number;
 }): number[] => {
-  const { tokens, from, to } = options;
   const positions: number[] = [];
   let first: Token | undefined;
   for (let index = from; index < to; index++) {
@@ -78,13 +81,17 @@ const nameOf = ({
       );
 
 /** 文ごとの中身の Markdown（見出しの次の行から次の区切りの前の行まで）と開始の行 */
-const sourcesOf = (options: {
+const sourcesOf = ({
+  state,
+  tokens,
+  positions,
+  end,
+}: {
   state: StateCore;
   tokens: Token[];
   positions: number[];
   end: number | undefined;
 }): Array<{ markdown: string; line: number }> | undefined => {
-  const { state, tokens, positions, end } = options;
   const lines = state.src.split("\n");
   const sources = positions.map((...[position, index]) => {
     const start = tokens[position]?.map?.[1];

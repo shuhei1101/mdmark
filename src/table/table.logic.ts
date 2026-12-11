@@ -211,11 +211,13 @@ export type UnreadableTotal = {
 };
 
 /** `sum`・`avg` の列ごとに、空でなく数として読み込めないセルの文字を集める。読み込めないセルが無い列と計算、`count` は返却しない */
-export const findUnreadableTotals = (options: {
+export const findUnreadableTotals = ({
+  rows,
+  totals,
+}: {
   rows: string[][];
   totals: TotalSpec[];
 }): UnreadableTotal[] => {
-  const { rows, totals } = options;
   const found: UnreadableTotal[] = [];
   for (const { column, calc } of totals) {
     if (calc === "count") {
@@ -255,7 +257,16 @@ export const tableToMarkdown = (rows: string[][]): string => {
 };
 
 /** `animation-timeline` を持たないブラウザで、見出し行を下げる量（0 以上）と集計の行を動かす量（0 以下。集計の行が無ければ 0）を、ずらす前の位置から求める */
-export const stickyShift = (options: {
+export const stickyShift = ({
+  stickyTop,
+  viewportBottom,
+  headTop,
+  headBottom,
+  bodyTop,
+  bodyBottom,
+  footTop,
+  footBottom,
+}: {
   stickyTop: number;
   viewportBottom: number;
   headTop: number;
@@ -265,8 +276,6 @@ export const stickyShift = (options: {
   footTop?: number | undefined;
   footBottom?: number | undefined;
 }): { head: number; foot: number } => {
-  const { stickyTop, viewportBottom, headTop, headBottom } = options;
-  const { bodyTop, bodyBottom, footTop, footBottom } = options;
   const headMax = Math.max(bodyBottom - headBottom, 0);
   const head = Math.min(Math.max(stickyTop - headTop, 0), headMax);
   if (footTop === undefined || footBottom === undefined) {
@@ -278,7 +287,16 @@ export const stickyShift = (options: {
 };
 
 /** `animation-timeline` を持つブラウザで、CSS のアニメーションが使用する動く範囲（px）を求める。集計の行が無ければ `footMax`・`footEnd` は 0 */
-export const stickyRange = (options: {
+export const stickyRange = ({
+  tableTop,
+  tableBottom,
+  headTop,
+  headBottom,
+  bodyTop,
+  bodyBottom,
+  footTop,
+  footBottom,
+}: {
   tableTop: number;
   tableBottom: number;
   headTop: number;
@@ -293,8 +311,6 @@ export const stickyRange = (options: {
   footMax: number;
   footEnd: number;
 } => {
-  const { tableTop, tableBottom, headTop, headBottom } = options;
-  const { bodyTop, bodyBottom, footTop, footBottom } = options;
   const headStart = headTop - tableTop;
   const headMax = Math.max(bodyBottom - headBottom, 0);
   if (footTop === undefined || footBottom === undefined) {
@@ -370,11 +386,13 @@ const joinSpan = ({
 };
 
 /** 表示している行の結合する列の値から、列ごとに隣り合う同じ値の範囲の `rowspan` を決める。範囲の始まりは覆う行の数、続く行は 0。左にある結合する列の範囲の切れ目でも切る */
-export const mergeSpans = (options: {
+export const mergeSpans = ({
+  values,
+  columns,
+}: {
   values: string[][];
   columns: number[];
 }): number[][] => {
-  const { values, columns } = options;
   const spans = values.map(() => columns.map(() => 1));
   // 列ごとの、今の範囲の始まりの行
   const starts = columns.map(() => 0);
@@ -401,7 +419,13 @@ const columnsThrough = (last: number): number[] =>
   Array.from({ length: Math.max(0, last + 1) }, (...[_, index]) => index);
 
 /** `data-pin` の位置・行見出しの列の数・ピン止めの動きから、描いた直後に留める列の位置を小さい順に返却する */
-export const initialPinnedColumns = (options: {
+export const initialPinnedColumns = ({
+  pin,
+  rowHeadCount,
+  mode,
+  pinDefault,
+  unpin = [],
+}: {
   /** `data-pin` の位置（無ければ空） */
   pin: number[];
   /** `th scope="row"` の行見出しの列の数 */
@@ -413,7 +437,6 @@ export const initialPinnedColumns = (options: {
   /** `data-unpin` の位置（既定で留める列から除く。無ければ空） */
   unpin?: number[];
 }): number[] => {
-  const { pin, rowHeadCount, mode, pinDefault, unpin = [] } = options;
   // 留める元の列は、pinned の列、無ければ pinDefault のときだけ行見出しの全ての列（行見出しも無ければ先頭の列）から pinned の false の列を除いたもの
   const base =
     pin.length > 0
@@ -430,7 +453,11 @@ export const initialPinnedColumns = (options: {
 };
 
 /** ピン止めのボタンを押した列と今の留める列から、新しい留める列の位置を小さい順に返却する（指定された配列は書き換えない） */
-export const togglePinnedColumn = (options: {
+export const togglePinnedColumn = ({
+  pinned,
+  column,
+  mode,
+}: {
   /** 今の留める列 */
   pinned: number[];
   /** 押した列の位置 */
@@ -438,7 +465,6 @@ export const togglePinnedColumn = (options: {
   /** ピン止めの動き */
   mode: TablePinMode;
 }): number[] => {
-  const { pinned, column, mode } = options;
   if (mode === "each") {
     // 押した列が留める列にあれば除き、無ければ加える
     return pinned.includes(column)
@@ -450,13 +476,15 @@ export const togglePinnedColumn = (options: {
 };
 
 /** 列ごとの幅と留める列から、留める列ごとにそれより左で留めた列の幅の合計（`start`）と右で留めた列の幅の合計（`end`）を返却する */
-export const pinOffsets = (options: {
+export const pinOffsets = ({
+  widths,
+  pinned,
+}: {
   /** 列ごとの幅（隠した列は 0） */
   widths: number[];
   /** 留める列の位置 */
   pinned: number[];
 }): Map<number, { start: number; end: number }> => {
-  const { widths, pinned } = options;
   const sorted = [...new Set(pinned)].sort((...[a, b]) => a - b);
   const total = sorted.reduce(
     (...[sum, column]) => sum + (widths[column] ?? 0),
@@ -473,7 +501,11 @@ export const pinOffsets = (options: {
 };
 
 /** 選んだ列を左から順に幅を足し、表の見えている幅に収まる列（`fitted`）と、見えている幅を超える列から右の列（`unpinned`）に分けて返却する */
-export const fitPinnedColumns = (options: {
+export const fitPinnedColumns = ({
+  widths,
+  pinned,
+  visibleWidth,
+}: {
   /** 列ごとの幅（隠した列は 0） */
   widths: number[];
   /** 選んだ列の位置 */
@@ -481,7 +513,6 @@ export const fitPinnedColumns = (options: {
   /** 表を包む要素の `clientWidth` */
   visibleWidth: number;
 }): { fitted: number[]; unpinned: number[] } => {
-  const { widths, pinned, visibleWidth } = options;
   const sorted = [...new Set(pinned)].sort((...[a, b]) => a - b);
   const fitted: number[] = [];
   let total = 0;
@@ -497,7 +528,11 @@ export const fitPinnedColumns = (options: {
 };
 
 /** 列の幅を、列の最小幅から上限までに収めた値を返却する。上限が最小幅より小さいときは最小幅を返す */
-export const clampColumnWidth = (options: {
+export const clampColumnWidth = ({
+  width,
+  min,
+  max,
+}: {
   /** 指定したい幅（px） */
   width: number;
   /** 列の最小幅（px） */
@@ -505,12 +540,17 @@ export const clampColumnWidth = (options: {
   /** 上限（px） */
   max: number;
 }): number => {
-  const { width, min, max } = options;
   return Math.max(min, Math.min(width, max));
 };
 
 /** 表の見えている幅から、ほかに留めている列の幅の合計を引いた幅を返却する。表がはみ出していないときは見えている幅をそのまま返す */
-export const columnWidthLimit = (options: {
+export const columnWidthLimit = ({
+  visibleWidth,
+  overflowing,
+  widths,
+  pinned,
+  column,
+}: {
   /** 表を包む要素の `clientWidth` */
   visibleWidth: number;
   /** 表がはみ出しているか */
@@ -522,7 +562,6 @@ export const columnWidthLimit = (options: {
   /** 幅を変える列の位置 */
   column: number;
 }): number => {
-  const { visibleWidth, overflowing, widths, pinned, column } = options;
   if (!overflowing) {
     return visibleWidth;
   }
@@ -580,13 +619,15 @@ export const findLongColumns = (columns: ColumnLines[]): number[] =>
   });
 
 /** 長文の列のうち `sorts` で `true` を指定していない列と、`sorts` で `false` を指定した列の位置を、小さい順に返却する */
-export const findNoSortColumns = (options: {
+export const findNoSortColumns = ({
+  long,
+  sorts,
+}: {
   /** 長文の列の位置 */
   long: number[];
   /** `columns.{列名}.sort` を記載した列と値 */
   sorts: Array<{ column: number; sort: boolean }>;
 }): number[] => {
-  const { long, sorts } = options;
   const sortOf = new Map(sorts.map(({ column, sort }) => [column, sort]));
   const columns = new Set([
     ...long.filter((column) => sortOf.get(column) !== true),
@@ -603,7 +644,15 @@ export const defaultFilterKind = (long: boolean): FilterKind =>
 export type ColumnBounds = { wraps: boolean; min: number; wanted: number };
 
 /** 列が折り返すかと最小の幅・望む幅を決める（読者がつまみで幅を変えた列は呼ぶ側で除く） */
-export const columnBounds = (options: {
+export const columnBounds = ({
+  nowrap,
+  long,
+  range,
+  longest,
+  longestWord,
+  em,
+  longColumnMin,
+}: {
   /** `width.mode` が `nowrap` か */
   nowrap: boolean;
   /** 長文の列か */
@@ -619,8 +668,6 @@ export const columnBounds = (options: {
   /** 長文の列の最小の幅（em） */
   longColumnMin: number;
 }): ColumnBounds => {
-  const { nowrap, long, range, longest, longestWord, em, longColumnMin } =
-    options;
   if (nowrap || (range === undefined && !long)) {
     return { wraps: false, min: longest, wanted: longest };
   }
@@ -707,16 +754,23 @@ export type ColumnPlace = {
 };
 
 /** 動かす列と動かす先の列が同じ結合した見出しの範囲で、ピン止めの同じ側にあるときだけ `true` を返却する */
-export const canMoveColumn = (options: {
+export const canMoveColumn = ({
+  from,
+  to,
+}: {
   from: ColumnPlace;
   to: ColumnPlace;
 }): boolean => {
-  const { from, to } = options;
   return from.group === to.group && from.pinned === to.pinned;
 };
 
 /** 列の順（元の列の位置の並び）の `column` を `target` の前か後ろへ動かした新しい並びを返却する */
-export const moveColumn = (options: {
+export const moveColumn = ({
+  order,
+  column,
+  target,
+  side,
+}: {
   /** 今の列の順 */
   order: number[];
   /** 動かす列（元の列の位置） */
@@ -726,7 +780,6 @@ export const moveColumn = (options: {
   /** `target` の前か後ろか */
   side: "before" | "after";
 }): number[] => {
-  const { order, column, target, side } = options;
   if (column === target) {
     return [...order];
   }

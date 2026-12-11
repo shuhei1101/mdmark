@@ -42,12 +42,15 @@ const exists = async (path: string): Promise<boolean> => {
 };
 
 /** ファイルを `.mdmark/backup/{yyyymmddHHMMSS}/` へ、設定ファイルのフォルダからの相対パスを保ってコピーし、コピーのフォルダの絶対パスを返却する */
-export const takeBackup = async (options: {
+export const takeBackup = async ({
+  dir,
+  files,
+  now,
+}: {
   dir: string;
   files: string[];
   now: Date;
 }): Promise<string> => {
-  const { dir, files, now } = options;
   // 何も記載する前に、写すファイルが全て設定ファイルのフォルダの中にあることを確認する
   for (const file of files) {
     const path = relative(dir, file);
@@ -81,11 +84,14 @@ export const takeBackup = async (options: {
 };
 
 /** コピーの全てのファイルを元の場所へ書き込んで戻す */
-export const restoreBackup = async (options: {
+export const restoreBackup = async ({
+  backupDir,
+  dir,
+}: {
   dir: string;
   backupDir: string;
 }): Promise<void> => {
-  const entries = await readdir(options.backupDir, {
+  const entries = await readdir(backupDir, {
     recursive: true,
     withFileTypes: true,
   });
@@ -94,7 +100,7 @@ export const restoreBackup = async (options: {
       continue;
     }
     const source = join(entry.parentPath, entry.name);
-    const target = join(options.dir, relative(options.backupDir, source));
+    const target = join(dir, relative(backupDir, source));
     await mkdir(dirname(target), { recursive: true });
     await copyFile(source, target);
   }

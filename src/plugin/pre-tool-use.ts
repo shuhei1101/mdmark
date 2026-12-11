@@ -24,7 +24,11 @@ export const PERMISSION_DECISION_REASON =
 const PROJECT_DIR_ARG = "project_dir";
 
 /** 標準入力の `tool_input` に作業のフォルダを `project_dir` で入れた `updatedInput` を、`permissionDecision` の `allow` と一緒に標準出力に 1 行書く。環境変数が無いか空なら何も書き込まない */
-export const runPreToolUse = (options: {
+export const runPreToolUse = ({
+  env,
+  input,
+  stdout,
+}: {
   /** 環境変数 */
   env: NodeJS.ProcessEnv;
   /** 標準入力の文字列 */
@@ -32,7 +36,6 @@ export const runPreToolUse = (options: {
   /** 標準出力へ 1 行書く */
   stdout: (line: string) => void;
 }): 0 => {
-  const { env, input, stdout } = options;
   const projectDir = env[PROJECT_DIR_ENV];
   if (!projectDir) {
     return 0;

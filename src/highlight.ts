@@ -61,12 +61,15 @@ type LanguageTarget = {
 };
 
 /** 色分けのライブラリの本体。埋めたモジュールがあれば URL を読み込まず、埋めていなければ `undefined`。読み込めなければ `console.error` に出して `undefined` */
-const loadCore = async (options: {
+const loadCore = async ({
+  embedded,
+  folder,
+  load,
+}: {
   embedded: EmbeddedSyntax | undefined;
   folder: URL;
   load: (target: string) => Promise<SyntaxModule>;
 }): Promise<HLJSApi | undefined> => {
-  const { embedded, folder, load } = options;
   if (embedded) {
     const core = embedded.core?.default;
     return isHljs(core) ? core : undefined;
@@ -85,13 +88,17 @@ const loadCore = async (options: {
 };
 
 /** 言語のモジュールの読み込み先。埋めたモジュールがあれば埋めた言語だけ、無ければ `languages/{名前}.min.js` */
-const languageTargets = (options: {
+const languageTargets = ({
+  names,
+  embedded,
+  folder,
+  load,
+}: {
   names: string[];
   embedded: EmbeddedSyntax | undefined;
   folder: URL;
   load: (target: string) => Promise<SyntaxModule>;
 }): LanguageTarget[] => {
-  const { names, embedded, folder, load } = options;
   return names.flatMap((name) => {
     if (embedded) {
       const module = Object.hasOwn(embedded.languages, name)
@@ -169,7 +176,13 @@ const paintCode = ({
 };
 
 /** 要素の中の `code[data-mdmark-syntax]` が 1 つ以上あれば、色分けのライブラリの本体と使用する言語のモジュールを読み込み、読み込めた言語の `code` の中身を色分けした HTML に置き換える。読み込めないモジュールは `console.error` に出して色分けせずに残し、例外は投げない */
-export const highlightCodeBlocks = async (options: {
+export const highlightCodeBlocks = async ({
+  root,
+  url,
+  isCurrent,
+  modules,
+  importModule = importByUrl,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 既定を適用した設定の `syntax.url` */
@@ -181,7 +194,6 @@ export const highlightCodeBlocks = async (options: {
   /** モジュールを読み込む関数 */
   importModule?: SyntaxImport;
 }): Promise<void> => {
-  const { root, url, isCurrent, modules, importModule = importByUrl } = options;
   const codes = [
     ...root.querySelectorAll<HTMLElement>(`code[${SYNTAX_ATTRIBUTE}]`),
   ];

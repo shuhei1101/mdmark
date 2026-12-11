@@ -314,13 +314,17 @@ const includeFile = ({
 };
 
 /** 1 つの include のマーカーを、取り込んだ中身か記載の警告のトークンにする */
-const expandMarker = (options: {
+const expandMarker = ({
+  state,
+  marker,
+  fromPath,
+  chain,
+}: {
   state: StateCore;
   marker: Token;
   fromPath: string;
   chain: string[];
 }): Token[] => {
-  const { state, marker, fromPath, chain } = options;
   const mark = markOf(marker);
   const spec = mark?.options ?? {};
   const written = writtenOf(spec);
@@ -375,13 +379,17 @@ const expandMarker = (options: {
 };
 
 /** トークンの並びの include のマーカーを、取り込んだ中身にする */
-const expandTokens = (options: {
+const expandTokens = ({
+  state,
+  tokens,
+  fromPath,
+  chain,
+}: {
   state: StateCore;
   tokens: Token[];
   fromPath: string;
   chain: string[];
 }): Token[] => {
-  const { state, tokens, fromPath, chain } = options;
   return tokens.flatMap((token) => {
     const mark = markOf(token);
     if (mark?.name !== "include" || mark.closing) {

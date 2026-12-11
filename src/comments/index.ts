@@ -103,13 +103,15 @@ const elementFrom = (html: string): HTMLElement => {
 };
 
 /** 枠を箇所の下に配置し、下に収まらなければ上に配置し、左右は画面の中に収める */
-export const placePopover = (options: {
+export const placePopover = ({
+  element,
+  rect,
+}: {
   /** 配置する枠 */
   element: HTMLElement;
   /** 箇所の矩形 */
   rect: DOMRect;
 }): void => {
-  const { element, rect } = options;
   const left = Math.min(
     Math.max(rect.left, POPOVER_GUTTER_PX),
     window.innerWidth - element.offsetWidth - POPOVER_GUTTER_PX,
@@ -342,7 +344,18 @@ const createSelectionActionRow = (
 };
 
 /** 読み込んだコメントにマーカーを付け、文字の選び・ボタン・入力欄・吹き出しの操作を付け、削除する関数を返却する */
-export const attachComments = async (options: {
+export const attachComments = async ({
+  root,
+  store,
+  docId,
+  reveal,
+  margin = false,
+  closeOnEvent = false,
+  onQuote,
+  matchIgnore,
+  selectionActions,
+  onSelectionAction,
+}: {
   /** 範囲の要素 */
   root: HTMLElement;
   /** 読み込みと保存の関数 */
@@ -452,18 +465,6 @@ export const attachComments = async (options: {
     });
     return { quote, prefix, suffix };
   };
-  const {
-    root,
-    store,
-    docId,
-    reveal,
-    margin = false,
-    closeOnEvent = false,
-    onQuote,
-    matchIgnore,
-    selectionActions,
-    onSelectionAction,
-  } = options;
   let destroyed = false;
   let comments: MdmarkComment[] = [];
   // マーカー → そのマーカーに付いたコメント

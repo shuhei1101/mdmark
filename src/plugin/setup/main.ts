@@ -47,12 +47,15 @@ const resolveRef = (ref: string): JsonSchema => {
 };
 
 /** `keys` のサブコマンド: 端末の設定か文書のフォルダの設定のキーの一覧を返却する */
-const listKeys = async (options: {
+const listKeys = async ({
+  env,
+  target,
+  dir,
+}: {
   env: NodeJS.ProcessEnv;
   target: string | undefined;
   dir: string | undefined;
 }): Promise<{ keys: ReturnType<typeof listConfigKeys> }> => {
-  const { env, target, dir } = options;
   const read = (path: string) =>
     readYamlFile({ path, readFile: (file) => readFile(file, "utf8") });
   const settings = (await read(resolveSetupPaths(env).settingsPath))?.raw ?? {};
@@ -97,7 +100,13 @@ const checkLauncher = (
 };
 
 /** サブコマンドを実行し、結果の値を返却する */
-const runCommand = async (options: {
+const runCommand = async ({
+  argv,
+  env,
+  pluginRoot,
+  version,
+  run,
+}: {
   argv: string[];
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
@@ -105,7 +114,7 @@ const runCommand = async (options: {
   run: RunCommand;
 }): Promise<unknown> => {
   const { values, positionals } = parseArgs({
-    args: options.argv,
+    args: argv,
     options: {
       target: { type: "string" },
       dir: { type: "string" },
@@ -115,17 +124,17 @@ const runCommand = async (options: {
     allowPositionals: true,
   });
   const base = {
-    env: options.env,
-    pluginRoot: options.pluginRoot,
-    version: options.version,
+    env,
+    pluginRoot,
+    version,
   };
   const sets = values.set ?? [];
   switch (positionals[0]) {
     case "status":
-      return await readTerminalStatus({ ...base, run: options.run });
+      return await readTerminalStatus({ ...base, run });
     case "keys":
       return await listKeys({
-        env: options.env,
+        env,
         target: values.target,
         dir: values.dir,
       });
@@ -135,7 +144,7 @@ const runCommand = async (options: {
       return await startServer({
         ...base,
         launcher: checkLauncher(values.launcher),
-        run: options.run,
+        run,
         sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         writeFile: ({ path, data }) => writeFile(path, data, "utf8"),
       });
@@ -153,7 +162,15 @@ const runCommand = async (options: {
 };
 
 /** サブコマンドを振り分け、結果の JSON を標準出力に 1 行書き、終了コードを返却する */
-export const runSetup = async (options: {
+export const runSetup = async ({
+  stdout,
+  stderr,
+  argv,
+  env,
+  pluginRoot,
+  version,
+  run,
+}: {
   argv: string[];
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
@@ -163,15 +180,17 @@ export const runSetup = async (options: {
   stderr: (line: string) => void;
 }): Promise<0 | 1 | 2 | 3> => {
   try {
-    options.stdout(JSON.stringify(await runCommand(options)));
+    stdout(
+      JSON.stringify(await runCommand({ argv, env, pluginRoot, version, run })),
+    );
     return SETUP_EXIT.ok;
   } catch (error) {
     if (error instanceof SetupError) {
-      options.stderr(error.message);
+      stderr(error.message);
       return error.exitCode;
     }
     if (error instanceof CliError) {
-      options.stderr(error.message);
+      stderr(error.message);
       return SETUP_EXIT.failed;
     }
     throw error;

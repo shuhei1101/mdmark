@@ -29,7 +29,13 @@ export const escapeUnitValue = (value: string): string =>
   value.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("%", "%%");
 
 /** 常駐サーバーの unit のファイルの中身を作る */
-export const buildUnitFile = (options: {
+export const buildUnitFile = ({
+  port,
+  settingsPath,
+  stateDir,
+  path,
+  command: commandOption,
+}: {
   port: number;
   settingsPath: string;
   stateDir: string;
@@ -37,13 +43,13 @@ export const buildUnitFile = (options: {
   command: string;
 }): string => {
   const environment = [
-    `MDMARK_PORT=${options.port}`,
-    `MDMARK_CONFIG=${options.settingsPath}`,
-    `MDMARK_STATE_DIR=${options.stateDir}`,
+    `MDMARK_PORT=${port}`,
+    `MDMARK_CONFIG=${settingsPath}`,
+    `MDMARK_STATE_DIR=${stateDir}`,
     "MDMARK_LAUNCHER=systemd",
-    `PATH=${options.path}`,
+    `PATH=${path}`,
   ].map((value) => `Environment="${escapeUnitValue(value)}"`);
-  const command = options.command
+  const command = commandOption
     .replaceAll("'", "'\\''")
     .replaceAll("%", "%%")
     .replaceAll("$", "$$$$");
@@ -63,26 +69,30 @@ export const buildUnitFile = (options: {
 };
 
 /** 呼んだ側の `PATH` から `node`・`npx` のあるフォルダだけを取り、`UNIT_BASE_PATH` を続けた値を作る */
-export const buildUnitPathEnv = (options: {
+export const buildUnitPathEnv = ({
+  path,
+  isExecutable,
+}: {
   path: string | undefined;
   isExecutable: (file: string) => boolean;
 }): string => {
-  const dirs = (options.path ?? "").split(":").filter((dir) => dir !== "");
+  const dirs = (path ?? "").split(":").filter((dir) => dir !== "");
   const found = ["node", "npx"].flatMap((name) => {
-    const dir = dirs.find((candidate) =>
-      options.isExecutable(join(candidate, name)),
-    );
+    const dir = dirs.find((candidate) => isExecutable(join(candidate, name)));
     return dir === undefined ? [] : [dir];
   });
   return [...new Set([...found, ...UNIT_BASE_PATH.split(":")])].join(":");
 };
 
 /** `systemctl --user show` の `Key=Value` の行から unit の状態を作る。`--value` は行の順が `-p` の順にならない */
-export const readUnitState = async (options: {
+export const readUnitState = async ({
+  run,
+  unit,
+}: {
   run: RunCommand;
   unit: string;
 }): Promise<UnitState> => {
-  const { stdout } = await options.run({
+  const { stdout } = await run({
     command: "systemctl",
     args: [
       "--user",
@@ -97,7 +107,7 @@ export const readUnitState = async (options: {
       "MainPID",
       "-p",
       "UnitFileState",
-      `${options.unit}.service`,
+      `${unit}.service`,
     ],
   });
   const values = new Map(

@@ -151,15 +151,18 @@ export const renderTreeCopyContent = (
 };
 
 /** ツリーの上に配置する帯（記載した言語のラベル・コピーのボタン・スクリーンリーダーの通知）の HTML を返却する。中身は部品『コードブロック』の帯と共通 */
-export const renderTreeBar = (options: {
+export const renderTreeBar = ({
+  language,
+  copyState,
+}: {
   language: string;
   copyState?: TreeCopyState;
 }): string => {
   return `<div class="mdmark-code-bar">${renderCodeBar({
-    language: options.language,
+    language,
     fileName: "",
     title: "",
-    copyState: options.copyState ?? "idle",
+    copyState: copyState ?? "idle",
     raw: undefined,
   })}</div>`;
 };
@@ -220,7 +223,17 @@ const renderNode = ({
 };
 
 /** ファイルツリーの HTML を返却する。`render` は全てのフォルダを開いて出し、`interactive` のときは `mount` が付けた後の帯と開閉のボタンも描く */
-export const renderTree = (options: {
+export const renderTree = ({
+  nodes,
+  source,
+  open,
+  interactive = false,
+  copyState,
+  copyFallback = false,
+  id = "mdmark-tree",
+  language = "tree",
+  wrap,
+}: {
   /** 項目 */
   nodes: TreeNode[];
   /** コードブロックに記載した罫線のテキスト（コピーするテキスト） */
@@ -240,16 +253,6 @@ export const renderTree = (options: {
   /** 帯のラベルにする記載した言語（既定 `tree`。空ならラベルを出さない） */
   language?: string;
 }): string => {
-  const {
-    nodes,
-    source,
-    open,
-    interactive = false,
-    copyState,
-    copyFallback = false,
-    id = "mdmark-tree",
-    language = "tree",
-  } = options;
   const context: RenderContext = { interactive, open, id };
   const openAttribute =
     open === undefined ? "" : ` data-open="${escapeHtml(open)}"`;
@@ -270,14 +273,19 @@ export const renderTree = (options: {
     id,
     source,
   });
-  const holderClass = options.wrap
-    ? "mdmark-tree mdmark-tree-wrap"
-    : "mdmark-tree";
+  const holderClass = wrap ? "mdmark-tree mdmark-tree-wrap" : "mdmark-tree";
   return `<div class="${holderClass}"${openAttribute}${treeLanguageAttribute(language)} data-source="${escapeHtml(source)}">${bar}${list}${panel}</div>`;
 };
 
 /** `mount` が付けた状態の帯と、クリップボードに書き込めなかったときのパネル（`interactive` でなければ空） */
-const treeControls = (options: {
+const treeControls = ({
+  interactive,
+  language,
+  copyState,
+  copyFallback,
+  id,
+  source,
+}: {
   interactive: boolean;
   language: string;
   copyState: TreeCopyState | undefined;
@@ -285,8 +293,6 @@ const treeControls = (options: {
   id: string;
   source: string;
 }): { bar: string; panel: string } => {
-  const { interactive, language, copyState, copyFallback, id, source } =
-    options;
   if (!interactive) return { bar: "", panel: "" };
   return {
     bar: renderTreeBar({ language, copyState: copyState ?? "idle" }),

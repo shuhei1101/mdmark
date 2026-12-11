@@ -82,12 +82,15 @@ const fencedMermaid = (source: string): string => {
 };
 
 /** map の範囲の Markdown を組み立てる */
-const mapMarkdown = (options: {
+const mapMarkdown = ({
+  source,
+  data,
+  settings,
+}: {
   source: string;
   data: unknown;
   settings: MdmarkMapOptions | undefined;
 }): string => {
-  const { source, data, settings } = options;
   const markerArgs =
     settings === undefined
       ? undefined

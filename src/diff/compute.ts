@@ -81,12 +81,15 @@ const splitLines = (value: string): string[] => {
 };
 
 /** 行ごとの比較の結果を、削除した行を先・追加した行を後に並べた行の並びにする。対の行は単語ごとに比べる */
-const toLines = (options: {
+const toLines = ({
+  changes,
+  segmenter,
+  engine,
+}: {
   changes: DiffChange[];
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
 }): DiffLine[] => {
-  const { changes, segmenter, engine } = options;
   const out: DiffLine[] = [];
   /** 変えた塊 1 つ分の削除した行と追加した行 */
   let dels: string[] = [];
@@ -250,13 +253,16 @@ const toContentLines = (source: string): ContentLines => {
 };
 
 /** 空白だけでない行の比較の結果に、除いた空白だけの行を直前の行の後ろへ戻した切れの並びを返却する */
-const withBlankLines = (options: {
+const withBlankLines = ({
+  changes,
+  before,
+  after,
+}: {
   /** 空白だけでない行どうしの比較の結果 */
   changes: DiffChange[];
   before: ContentLines;
   after: ContentLines;
 }): DiffChange[] => {
-  const { changes, before, after } = options;
   const out: DiffChange[] = [];
   const push = ({
     value,
@@ -346,7 +352,12 @@ const withBlankLines = (options: {
 };
 
 /** 2 つの Markdown のソースを、空白だけの行を除いて行ごとに比べ、対の行を単語ごとに比べ、埋め込んだ HTML の範囲を塊に分ける */
-export const computeDiff = (options: {
+export const computeDiff = ({
+  segmenter,
+  engine = jsdiffEngine,
+  before: beforeOption,
+  after: afterOption,
+}: {
   /** 前の Markdown */
   before: string;
   /** 後の Markdown */
@@ -356,9 +367,8 @@ export const computeDiff = (options: {
   /** 比較の計算。既定は `jsdiffEngine` */
   engine?: DiffEngine;
 }): DiffResult => {
-  const { segmenter, engine = jsdiffEngine } = options;
-  const before = toContentLines(options.before);
-  const after = toContentLines(options.after);
+  const before = toContentLines(beforeOption);
+  const after = toContentLines(afterOption);
   const lines = toLines({
     changes: withBlankLines({
       changes: engine.lines({ before: before.markdown, after: after.markdown }),

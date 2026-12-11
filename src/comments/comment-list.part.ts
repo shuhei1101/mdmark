@@ -172,14 +172,18 @@ const item = ({
 };
 
 /** 選択のバー（すべて選択・件数・選んだコメントへの操作） */
-const bar = (props: {
+const bar = ({
+  count,
+  total,
+  actions,
+  id: idProp,
+}: {
   count: number;
   total: number;
   actions: Array<{ key: string; label: string }>;
   id: string;
 }): string => {
-  const { count, total, actions } = props;
-  const id = escapeHtml(props.id);
+  const id = escapeHtml(idProp);
   const all = count > 0 && count === total;
   const partial = count > 0 && count < total;
   const selectAll = `<label class="mdmark-comment-list-check"><input type="checkbox" data-select-all aria-label="すべて選択"${all ? " checked" : ""}${partial ? " data-indeterminate" : ""}></label>`;
@@ -199,7 +203,20 @@ const listOpenTag = (quoteLines: number | undefined): string =>
     : `<div class="mdmark-comment-list has-quote-lines" style="--mdmark-comment-quote-lines: ${quoteLines}">`;
 
 /** 部品設計『コメントの一覧』の HTML を返却する。ブラウザと Node で同じ出力になる */
-export const renderCommentList = (props: {
+export const renderCommentList = ({
+  comments,
+  actions = [],
+  editing,
+  emptyText,
+  removed: removedProp,
+  selected: selectedProp,
+  leadSlots,
+  bodySlots,
+  footerSlots,
+  unanchoredTitle,
+  quoteLines,
+  id: idProp,
+}: {
   comments: CommentListEntry[];
   selected?: string[];
   actions?: Array<{ key: string; label: string }>;
@@ -219,20 +236,19 @@ export const renderCommentList = (props: {
   /** 一覧の中の選んだ文字を切る行数 */
   quoteLines?: number | undefined;
 }): string => {
-  const { comments, actions = [], editing } = props;
   if (comments.length === 0) {
-    return `<div class="mdmark-comment-list"><p class="mdmark-comment-list-empty">${escapeHtml(props.emptyText ?? DEFAULT_EMPTY_TEXT)}</p></div>`;
+    return `<div class="mdmark-comment-list"><p class="mdmark-comment-list-empty">${escapeHtml(emptyText ?? DEFAULT_EMPTY_TEXT)}</p></div>`;
   }
-  const removed = new Set(props.removed ?? []);
+  const removed = new Set(removedProp ?? []);
   const selected = new Set(
-    (props.selected ?? []).filter((id) => !removed.has(id)),
+    (selectedProp ?? []).filter((id) => !removed.has(id)),
   );
   const live = comments.filter((entry) => !removed.has(entry.id));
   const count = live.filter((entry) => selected.has(entry.id)).length;
   const slots: Slots = {
-    lead: props.leadSlots === true,
-    body: props.bodySlots === true,
-    footer: props.footerSlots === true,
+    lead: leadSlots === true,
+    body: bodySlots === true,
+    footer: footerSlots === true,
   };
   const unanchored = comments.filter((entry) => entry.docId === undefined);
   const groups = new Map<string, CommentListEntry[]>();
@@ -263,9 +279,9 @@ export const renderCommentList = (props: {
       ? ""
       : (() => {
           const title =
-            props.unanchoredTitle === undefined
+            unanchoredTitle === undefined
               ? undefined
-              : escapeHtml(props.unanchoredTitle);
+              : escapeHtml(unanchoredTitle);
           return `<div class="mdmark-comment-list-doc is-unanchored" role="group" aria-label="${title ?? UNANCHORED_LABEL}">${title === undefined ? "" : head({ title, total: unanchored.length })}<ul class="mdmark-comment-list-items">${items(unanchored)}</ul></div>`;
         })();
   const docs = [...groups.values()]
@@ -274,5 +290,5 @@ export const renderCommentList = (props: {
       return `<div class="mdmark-comment-list-doc" role="group" aria-label="${title}">${head({ title, total: entries.length })}<ul class="mdmark-comment-list-items">${items(entries)}</ul></div>`;
     })
     .join("");
-  return `${listOpenTag(props.quoteLines)}${bar({ count, total: live.length, actions, id: props.id })}${unanchoredHtml}${docs}</div>`;
+  return `${listOpenTag(quoteLines)}${bar({ count, total: live.length, actions, id: idProp })}${unanchoredHtml}${docs}</div>`;
 };

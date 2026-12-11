@@ -494,11 +494,13 @@ const idsOfSource = ({
   });
 
 /** 変更前と今の Mermaid のノード・線を ID で比べ、今にだけあるものを `added`、変更前にだけあるものを `removed` にした対応と、変更前にだけある行を今の Mermaid の末尾に加えた Mermaid を返却する */
-export const diffMapSources = (options: {
+export const diffMapSources = ({
+  before,
+  source,
+}: {
   before: string;
   source: string;
 }): MapSourceDiff => {
-  const { before, source } = options;
   const kind = mapKindOf(source);
   const beforeKind = mapKindOf(before);
   if (kind === undefined || beforeKind !== kind) {

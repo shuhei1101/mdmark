@@ -173,13 +173,19 @@ export const hideCss = (css: string): string =>
   hideNames(css.replace(VERSION_DECLARATION_PATTERN, ""));
 
 /** まとめたスクリプトの名前を置き換え、範囲のスクリプトの表の鍵を元の文字に戻す。ライセンスの注釈は削除しない */
-export const hideScript = (options: { code: string; keys: string[] }): string =>
-  hideNames(options.code).replace(
+export const hideScript = ({
+  code,
+  keys,
+}: {
+  code: string;
+  keys: string[];
+}): string =>
+  hideNames(code).replace(
     HTML_SCRIPT_KEY_PATTERN,
     (
       ...[found, _quote, index]: [found: string, _quote: string, index: string]
     ) => {
-      const key = options.keys[Number(index)];
+      const key = keys[Number(index)];
       return key === undefined ? found : JSON.stringify(key);
     },
   );

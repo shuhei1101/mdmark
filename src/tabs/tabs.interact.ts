@@ -54,12 +54,15 @@ export const saveTabChoice = (choice: {
 };
 
 /** ページの中の、操作を付けた `group` の `mdmark-tabs`（`tabs` を除く）を同じタブ名へ切り替える。そのタブ名が無いタブは変えない */
-const syncTabGroup = (options: {
+const syncTabGroup = ({
+  tabs,
+  group,
+  name,
+}: {
   tabs: HTMLElement;
   group: string;
   name: string;
 }): void => {
-  const { tabs, group, name } = options;
   // 組の名前に記号が入っても照合できるよう、セレクタに入れず dataset で絞る
   for (const other of document.querySelectorAll<HTMLElement>(
     ".mdmark-tabs[data-group]",
@@ -71,7 +74,11 @@ const syncTabGroup = (options: {
 };
 
 /** 組の無いタブの記録したタブ名と、選んだタブ名を記録する関数を返却する。組を持つタブか、記録を指定しないときは何も記録しない */
-const tabRecord = (options: {
+const tabRecord = ({
+  tabs,
+  titles,
+  record,
+}: {
   /** 対象のタブ群 */
   tabs: HTMLElement;
   /** タブ名の並び */
@@ -79,7 +86,6 @@ const tabRecord = (options: {
   /** 鍵の基準の要素と記録 */
   record: { root: HTMLElement; states: TabStates } | undefined;
 }): { recorded: string | undefined; save: (name: string) => void } => {
-  const { tabs, titles, record } = options;
   if (record === undefined || tabs.dataset.group !== undefined) {
     return { recorded: undefined, save: () => undefined };
   }

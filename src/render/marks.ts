@@ -491,7 +491,13 @@ const readFence = ({
 };
 
 /** 範囲で記載した拡張のマーカーの `json` のコードブロックを読み込み、マーカーの場所の要素にする。コードブロックが 2 つ以上ある、または JSON として読み込めなければ記載の警告にする */
-const extensionSlot = (options: {
+const extensionSlot = ({
+  state,
+  mark,
+  fences,
+  extensionName,
+  line,
+}: {
   state: StateCore;
   mark: Mark;
   fences: Token[];
@@ -499,7 +505,6 @@ const extensionSlot = (options: {
   /** 開きのマーカーのトークンの `map[0]` */
   line?: number | undefined;
 }): Token => {
-  const { state, mark, fences, extensionName, line } = options;
   const env = envOf(state);
   const read = readFence({ fences, extensionName });
   if (!read.ok) {

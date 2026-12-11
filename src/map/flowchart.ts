@@ -144,12 +144,16 @@ const readNesting = (state: SplitState): boolean => {
 };
 
 /** Mermaid の 1 行を、文の区切りの `;` で文に分ける */
-export const splitStatements = (options: {
+export const splitStatements = ({
+  text,
+  nesting,
+}: {
   text: string;
   nesting: boolean;
 }): string[] => {
   const state: SplitState = {
-    ...options,
+    text,
+    nesting,
     pos: 0,
     quoted: false,
     depth: 0,
@@ -159,19 +163,19 @@ export const splitStatements = (options: {
   const statements: string[] = [];
   let start = 0;
   const push = (end: number): void => {
-    const statement = options.text.slice(start, end).trim();
+    const statement = text.slice(start, end).trim();
     if (statement !== "") statements.push(statement);
   };
-  while (state.pos < options.text.length) {
+  while (state.pos < text.length) {
     if (skipUnsplittable(state)) continue;
-    if (options.nesting && readNesting(state)) continue;
-    if (options.text[state.pos] === ";" && state.depth === 0 && !state.piped) {
+    if (nesting && readNesting(state)) continue;
+    if (text[state.pos] === ";" && state.depth === 0 && !state.piped) {
       push(state.pos);
       start = state.pos + 1;
     }
     state.pos += 1;
   }
-  push(options.text.length);
+  push(text.length);
   return statements;
 };
 
@@ -227,13 +231,16 @@ export type MapIdLinks =
   | { mode: "skip" };
 
 /** ノードのリンク先を確かめ、許可するものの対応と、許可しないリンク先の項目を返却する */
-export const mapLinkProblems = (options: {
+export const mapLinkProblems = ({
+  links,
+  idLinks,
+  lines,
+}: {
   links: Record<string, string>;
   idLinks: MapIdLinks;
   /** `click` の行のノードの ID から、ソースの行（指定すれば項目に行を持たせる） */
   lines?: Record<string, number> | undefined;
 }): { allowed: Record<string, string>; problems: MapProblem[] } => {
-  const { links, idLinks, lines } = options;
   const notAllowed =
     idLinks.mode === "skip" ? LINK_NOT_ALLOWED_CHECK : LINK_NOT_ALLOWED;
   const allowed: Record<string, string> = {};
@@ -572,12 +579,15 @@ const solidLink = ({
 };
 
 /** 線の記号から、線の種類・長さ・端を求める */
-const linkOf = (options: {
+const linkOf = ({
+  start,
+  body,
+  head,
+}: {
   start: string | undefined;
   body: string;
   head: string | undefined;
 }): Omit<Arrow, "id" | "label"> => {
-  const { start, body, head } = options;
   if (body.startsWith("~"))
     return {
       arrow: "---",

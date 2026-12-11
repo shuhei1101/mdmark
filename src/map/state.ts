@@ -48,7 +48,15 @@ const objectOr = <T extends object>(
   typeof value === "object" && value !== null ? value : {};
 
 /** クエリ文字列 → 文書の状態の記録 → マーカーの focus の順に入るグループかブロックを決め、ほかの状態を記録から読む */
-export const readMapState = (options: {
+export const readMapState = ({
+  states,
+  index,
+  ids,
+  urlState,
+  location,
+  focus,
+  collapsed,
+}: {
   index: number;
   ids: Set<string>;
   urlState: boolean;
@@ -61,25 +69,21 @@ export const readMapState = (options: {
 }): MapState => {
   // 記録の値を複製して読み、図の状態と記録が同じオブジェクトを共有しないようにする
   const stored: Partial<MapState> = structuredClone(
-    objectOr(options.states.get(String(options.index))),
+    objectOr(states.get(String(index))),
   );
   const known = (id: unknown): id is string =>
-    typeof id === "string" && options.ids.has(id);
+    typeof id === "string" && ids.has(id);
   const list = (value: unknown): string[] =>
     Array.isArray(value) ? value.filter(known) : [];
-  const query = options.urlState
-    ? new URLSearchParams(options.location.search).get(
-        `${MAP_QUERY_PREFIX}${options.index}`,
-      )
+  const query = urlState
+    ? new URLSearchParams(location.search).get(`${MAP_QUERY_PREFIX}${index}`)
     : null;
-  const entered = [query ?? undefined, stored.entered, options.focus].find(
-    known,
-  );
+  const entered = [query ?? undefined, stored.entered, focus].find(known);
   return {
     ...emptyMapState(),
     collapsed: Array.isArray(stored.collapsed)
       ? list(stored.collapsed)
-      : options.collapsed.filter(known),
+      : collapsed.filter(known),
     entered,
     selected: list(stored.selected),
     positions: objectOr(stored.positions),
@@ -103,7 +107,15 @@ const SHARED_KEYS = [
 ] as const satisfies ReadonlyArray<keyof MapState>;
 
 /** 文書の状態の記録に状態を書き、url_state が true なら入ったグループかブロックを history.replaceState でクエリ文字列に書く。scope が modal なら共有する状態だけを元の図の状態に重ねて書き、クエリ文字列は変えない */
-export const writeMapState = (options: {
+export const writeMapState = ({
+  index,
+  scope,
+  states,
+  state,
+  urlState,
+  location,
+  history,
+}: {
   index: number;
   state: MapState;
   urlState: boolean;
@@ -113,26 +125,23 @@ export const writeMapState = (options: {
   location: Pick<Location, "pathname" | "search" | "hash">;
   scope?: "page" | "modal";
 }): void => {
-  const key = String(options.index);
-  const modal = options.scope === "modal";
+  const key = String(index);
+  const modal = scope === "modal";
   const value: Partial<MapState> = modal
     ? {
-        ...options.states.get(key),
-        ...Object.fromEntries(
-          SHARED_KEYS.map((name) => [name, options.state[name]]),
-        ),
+        ...states.get(key),
+        ...Object.fromEntries(SHARED_KEYS.map((name) => [name, state[name]])),
       }
-    : { ...options.state };
+    : { ...state };
   // 複製して書き、図の状態を後から変えても記録が変わらないようにする
-  options.states.set(key, structuredClone(value));
-  if (!options.urlState || modal) return;
-  const params = new URLSearchParams(options.location.search);
-  const query = `${MAP_QUERY_PREFIX}${options.index}`;
-  if (options.state.entered === undefined) params.delete(query);
-  else params.set(query, options.state.entered);
+  states.set(key, structuredClone(value));
+  if (!urlState || modal) return;
+  const params = new URLSearchParams(location.search);
+  const query = `${MAP_QUERY_PREFIX}${index}`;
+  if (state.entered === undefined) params.delete(query);
+  else params.set(query, state.entered);
   const search = params.toString();
-  const next = `${options.location.pathname}${search === "" ? "" : `?${search}`}${options.location.hash}`;
-  const current = `${options.location.pathname}${options.location.search}${options.location.hash}`;
-  if (next !== current)
-    options.history.replaceState(options.history.state, "", next);
+  const next = `${location.pathname}${search === "" ? "" : `?${search}`}${location.hash}`;
+  const current = `${location.pathname}${location.search}${location.hash}`;
+  if (next !== current) history.replaceState(history.state, "", next);
 };

@@ -2,7 +2,11 @@ import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
 
 /** `img` の HTML を、押すと拡大するボタンで包む。`icon` が `false` のとき（GIF）は右上のアイコンを配置しない */
-export const renderImageOpener = (options: {
+export const renderImageOpener = ({
+  alt,
+  img,
+  icon = true,
+}: {
   /** 画像の代わりの文字 */
   alt: string;
   /** 包む `img` の HTML */
@@ -10,7 +14,6 @@ export const renderImageOpener = (options: {
   /** 右上に拡大のアイコンを配置するか（既定 `true`） */
   icon?: boolean;
 }): string => {
-  const { alt, img, icon = true } = options;
   const iconHtml = icon
     ? `<span class="mdmark-image-open-icon" aria-hidden="true">${iconSvg("maximize-2")}</span>`
     : "";
@@ -18,12 +21,15 @@ export const renderImageOpener = (options: {
 };
 
 /** 画像と動画の `figure` の大きさの属性（記載した幅の印 `data-fixed-width` と、幅・高さの上限の `style`）を、先頭に空白を付けて返却する */
-export const figureSizeAttributes = (options: {
+export const figureSizeAttributes = ({
+  width,
+  fixedWidth,
+  maxHeight,
+}: {
   width: string | undefined;
   fixedWidth: boolean;
   maxHeight: string | undefined;
 }): string => {
-  const { width, fixedWidth, maxHeight } = options;
   const declarations = [
     ...(width === undefined
       ? []
@@ -41,7 +47,14 @@ export const figureSizeAttributes = (options: {
 };
 
 /** 画像の図の `figure` の属性を返却する */
-const figureAttributes = (options: {
+const figureAttributes = ({
+  only,
+  id,
+  align,
+  width,
+  fixedWidth,
+  maxHeight,
+}: {
   only: "light" | "dark" | undefined;
   id: string | undefined;
   align: "left" | "center" | "right" | undefined;
@@ -49,7 +62,6 @@ const figureAttributes = (options: {
   fixedWidth: boolean;
   maxHeight: string | undefined;
 }): string => {
-  const { only, id, align, width, fixedWidth, maxHeight } = options;
   const className = `mdmark-figure mdmark-image${only ? ` mdmark-only-${only}` : ""}`;
   const idAttribute = id === undefined ? "" : ` id="${escapeHtml(id)}"`;
   const alignAttribute = align === undefined ? "" : ` data-align="${align}"`;
@@ -58,11 +70,13 @@ const figureAttributes = (options: {
 };
 
 /** 画像の図のキャプションの HTML を返却する（番号もキャプションも無ければ空） */
-const renderFigcaption = (options: {
+const renderFigcaption = ({
+  label,
+  caption,
+}: {
   label: string | undefined;
   caption: string | undefined;
 }): string => {
-  const { label, caption } = options;
   const head = label === undefined ? "" : `<b>${escapeHtml(label)}</b>`;
   const text = caption === undefined ? "" : escapeHtml(caption);
   return head === "" && text === ""
@@ -71,7 +85,21 @@ const renderFigcaption = (options: {
 };
 
 /** 画像の図の HTML を返却する */
-export const renderImageFigure = (options: {
+export const renderImageFigure = ({
+  src,
+  alt,
+  caption,
+  width,
+  fixedWidth = false,
+  maxHeight,
+  align,
+  lightbox = true,
+  only,
+  id,
+  label,
+  opener = true,
+  gif = false,
+}: {
   /** 画像の URL */
   src: string;
   /** 画像の代わりの文字 */
@@ -99,21 +127,6 @@ export const renderImageFigure = (options: {
   /** GIF か（既定 `false`） */
   gif?: boolean;
 }): string => {
-  const {
-    src,
-    alt,
-    caption,
-    width,
-    fixedWidth = false,
-    maxHeight,
-    align,
-    lightbox = true,
-    only,
-    id,
-    label,
-    opener = true,
-    gif = false,
-  } = options;
   const attributes = figureAttributes({
     only,
     id,

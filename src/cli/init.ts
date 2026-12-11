@@ -57,12 +57,15 @@ const writeError = ({
   );
 
 /** 雛形 1 つを配置する。既にあるファイルは中身を読み込まずに飛ばし、配置したかを返却する */
-const placeTemplate = async (options: {
+const placeTemplate = async ({
+  target,
+  path,
+  content,
+}: {
   target: string;
   path: string;
   content: string;
 }): Promise<boolean> => {
-  const { target, path, content } = options;
   try {
     await mkdir(dirname(target), { recursive: true });
   } catch (error) {

@@ -54,7 +54,12 @@ const dataNoticeTitle = ({
 };
 
 /** 外部ライブラリか拡張を読み込めないマーカーの場所、差分の取り出し元がリビジョンの一覧か本文を返却できない場所、またはまとめていないアイコンを読み込めない文書の先頭に配置する、通知ブロックの HTML を返却する */
-export const renderNotice = (options: {
+export const renderNotice = ({
+  name,
+  figure = true,
+  source = "library",
+  reason,
+}: {
   /** 読み込めなかったマーカーの名前。`diff-content` では取り出せなかったリビジョンの説明（複数なら `「…」と「…」` の中身）。`diff-blocks`・`icons` では使用しない */
   name: string;
   /** 図のマーカーか（既定 `true`）。`diff-revisions`・`diff-content`・`diff-blocks`・`selection-actions` では使用しない */
@@ -74,13 +79,12 @@ export const renderNotice = (options: {
   /** `table-data`・`data` の本文で、指定の名前に続ける誤りの内容と修正方法。`selection-actions` では使用しない */
   reason?: string;
 }): string => {
-  const { name, figure = true, source = "library" } = options;
   if (source === "selection-actions") {
     return `<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">${NOTICE_TITLES.selectionActions}</strong><p><code>${escapeHtml(name)}</code> の指定が正しくありません。selectionActions は、id・label・icon を空でない文字列で持つ要素の配列にし、id を重ねないでください。</p></div>`;
   }
   if (source === "table-data" || source === "data") {
     const title = dataNoticeTitle({ source, figure });
-    return `<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">${title}</strong><p><code>${escapeHtml(name)}</code>${escapeHtml(options.reason ?? "")}</p></div>`;
+    return `<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">${title}</strong><p><code>${escapeHtml(name)}</code>${escapeHtml(reason ?? "")}</p></div>`;
   }
   if (isMessageSource(source)) {
     const { title, body } = DIFF_NOTICES[source](name);

@@ -48,7 +48,14 @@ const hasLink = (bodies: string[]): boolean => {
 };
 
 /** 本文の脚注の番号と、隣のツールチップの HTML を返却する。`bodies` は描いた HTML なのでエスケープしない */
-export const renderFootnoteRef = (options: {
+export const renderFootnoteRef = ({
+  number,
+  refIndex = 0,
+  bodies,
+  below = false,
+  kind = "footnote",
+  afterRef = false,
+}: {
   /** 脚注の番号 */
   number: number;
   /** その脚注の何回目の参照か（0 から） */
@@ -62,14 +69,6 @@ export const renderFootnoteRef = (options: {
   /** 文字を挟まずに脚注の番号か注記のマーカーの直後に続く参照か */
   afterRef?: boolean;
 }): string => {
-  const {
-    number,
-    refIndex = 0,
-    bodies,
-    below = false,
-    kind = "footnote",
-    afterRef = false,
-  } = options;
   const names = KINDS[kind];
   const tipId = `${names.tipId}${number}-${refIndex}`;
   const label = `${names.label} ${number}`;
@@ -90,14 +89,19 @@ export const renderFootnoteRef = (options: {
 export type FootnoteBackRef = { href: string; owner?: string };
 
 /** 参照 1 つへ戻るリンクの HTML を返却する */
-const renderBackLink = (options: {
+const renderBackLink = ({
+  label: name,
+  number,
+  index,
+  count,
+  ref,
+}: {
   label: string;
   number: number;
   index: number;
   count: number;
   ref: FootnoteBackRef;
 }): string => {
-  const { label: name, number, index, count, ref } = options;
   const several = count > 1;
   const label = several
     ? `本文の${name} ${number} の ${index + 1} つ目の参照へ戻る`
@@ -111,7 +115,11 @@ const renderBackLink = (options: {
 };
 
 /** 文書の末尾に配置する、閉じた脚注の一覧の HTML を返却する。項目が無ければ空文字。`html` は描いた HTML なのでエスケープしない */
-export const renderFootnotes = (options: {
+export const renderFootnotes = ({
+  items,
+  open = false,
+  kind = "footnote",
+}: {
   /** 脚注の項目（番号の順）。`refs` があれば `refCount` の代わりに戻るリンクの行き先にする */
   items: Array<{
     number: number;
@@ -124,7 +132,6 @@ export const renderFootnotes = (options: {
   /** 脚注の一覧か注記の一覧か */
   kind?: FootnoteKind;
 }): string => {
-  const { items, open = false, kind = "footnote" } = options;
   const names = KINDS[kind];
   if (items.length === 0) {
     return "";

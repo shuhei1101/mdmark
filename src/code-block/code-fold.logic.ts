@@ -43,11 +43,13 @@ export const foldLinesOf = (
 };
 
 /** 畳んだ行の後ろの畳む行の数の行を、隠す行の位置（0 から）にする。内側の畳んだ状態は外側を開いても残る */
-export const hiddenLinesOf = (options: {
+export const hiddenLinesOf = ({
+  foldLines,
+  folded,
+}: {
   foldLines: Array<number | undefined>;
   folded: boolean[];
 }): Set<number> => {
-  const { foldLines, folded } = options;
   const hidden = new Set<number>();
   foldLines.forEach((...[count, index]) => {
     if (count === undefined || !folded[index]) {
@@ -61,12 +63,15 @@ export const hiddenLinesOf = (options: {
 };
 
 /** 行を含む最も内側の畳める範囲（畳める行の後ろの畳む行の数の行）を返却する。深さは範囲の畳める行のレベルに 1 を追加した値。含む範囲が無ければ `undefined` */
-export const guideRangeOf = (options: {
+export const guideRangeOf = ({
+  indents,
+  foldLines,
+  index,
+}: {
   indents: Array<number | undefined>;
   foldLines: Array<number | undefined>;
   index: number;
 }): { from: number; to: number; depth: number } | undefined => {
-  const { indents, foldLines, index } = options;
   let found: { from: number; to: number; depth: number } | undefined;
   foldLines.forEach((...[count, start]) => {
     if (count === undefined) {

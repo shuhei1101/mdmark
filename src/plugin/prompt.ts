@@ -175,12 +175,15 @@ const identifierName = (node: AnyNode): string | undefined =>
     : undefined;
 
 /** 構文木から、指定されていない変数の名前を集める。使用しない構文があれば誤りにする */
-const collectUndefinedNames = (options: {
+const collectUndefinedNames = ({
+  program,
+  defined,
+  promptId,
+}: {
   program: Node;
   defined: ReadonlySet<string>;
   promptId: string;
 }): string[] => {
-  const { program, defined, promptId } = options;
   const missing = new Set<string>();
   const pending: Visit[] = [{ node: program, scope: new Set() }];
   for (let visit = pending.pop(); visit !== undefined; visit = pending.pop()) {
@@ -200,12 +203,15 @@ const collectUndefinedNames = (options: {
 };
 
 /** テンプレートを解析し、未定義の変数と使用しない構文を確かめる */
-const parseChecked = (options: {
+const parseChecked = ({
+  source,
+  defined,
+  promptId,
+}: {
   source: string;
   defined: ReadonlySet<string>;
   promptId: string;
 }): Template => {
-  const { source, defined, promptId } = options;
   let template: Template;
   try {
     template = new Template(source);
@@ -228,12 +234,15 @@ const parseChecked = (options: {
 };
 
 /** 部品の使用条件 `when` を Jinja の真偽で評価する */
-const evaluateWhen = (options: {
+const evaluateWhen = ({
+  when,
+  values,
+  promptId,
+}: {
   when: string;
   values: Record<string, unknown>;
   promptId: string;
 }): boolean => {
-  const { when, values, promptId } = options;
   const template = parseChecked({
     source: when,
     defined: new Set(Object.keys(values)),
@@ -311,11 +320,13 @@ const isPromptFile = (value: unknown): value is PromptFile =>
   value.parts.every(isPromptPart);
 
 /** `{root}/content/prompts/{id}.yaml` を読み込み、実行時に要る確認をして返却する */
-export const loadPrompt = async (options: {
+export const loadPrompt = async ({
+  root,
+  id,
+}: {
   root: string;
   id: string;
 }): Promise<PromptFile> => {
-  const { root, id } = options;
   const relative = `${PROMPTS_DIR}/${id}.yaml`;
   let raw: string;
   try {
@@ -387,12 +398,15 @@ const fillValues = ({
 };
 
 /** 部品 1 つの `lang` の本文を描く。本文の末尾の改行は残す（project-index の prompt-doc の keep_trailing_newline と同じ） */
-const renderPart = (options: {
+const renderPart = ({
+  prompt,
+  part,
+  values,
+}: {
   prompt: PromptFile;
   part: PromptPart;
   values: Record<string, unknown>;
 }): string => {
-  const { prompt, part, values } = options;
   const text = part.texts.find((item) => item.lang === prompt.lang)?.text;
   if (text === undefined) {
     throw new PromptError(

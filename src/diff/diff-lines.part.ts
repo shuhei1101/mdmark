@@ -31,7 +31,11 @@ const renderLine = (line: DiffLine): string => {
 };
 
 /** 部品設計『差分の行』: 比べた行を並べた HTML を返却する。埋め込んだ HTML の範囲の塊は `renderDiffHtml` で描く */
-export const renderDiffLines = (options: {
+export const renderDiffLines = ({
+  blocks,
+  sides,
+  labels = { before: "", after: "" },
+}: {
   /** 上から順の塊。埋め込んだ HTML の範囲の `before`・`after` は、スクリプトとイベントの属性を落とした HTML */
   blocks: DiffBlock[];
   /** 埋め込んだ HTML のプレビューの並べ方 */
@@ -39,7 +43,6 @@ export const renderDiffLines = (options: {
   /** プレビューの前と後に出すリビジョンの説明 */
   labels?: { before: string; after: string };
 }): string => {
-  const { blocks, sides, labels = { before: "", after: "" } } = options;
   const body = blocks
     .map((block) => {
       const lines = block.lines.map(renderLine).join("");

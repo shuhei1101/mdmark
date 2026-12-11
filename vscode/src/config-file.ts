@@ -18,7 +18,13 @@ const isAlreadyExists = (error: unknown): boolean =>
   error instanceof Error && "code" in error && error.code === "EEXIST";
 
 /** 開くファイル（無ければ最も近い設定ファイル）をエディタで開く。無ければ雛形を作るかを尋ね、「作成」を選んだときだけ、フォルダを作って雛形を書き込んで開く */
-export const openConfigFile = async (options: {
+export const openConfigFile = async ({
+  configPath,
+  baseDir,
+  log,
+  path: pathOption,
+  cwd,
+}: {
   /** 開くファイル（帯から呼んだときは帯に出したファイル） */
   path?: string | undefined;
   /** Markdown のフォルダ */
@@ -30,14 +36,13 @@ export const openConfigFile = async (options: {
   /** ログの出力先 */
   log: Logger;
 }): Promise<void> => {
-  const { configPath, baseDir, log } = options;
   const path =
-    options.path ??
+    pathOption ??
     (configPath !== ""
       ? resolveConfigPath({ configPath, baseDir })
       : ((
           await findConfigChain({
-            cwd: options.cwd,
+            cwd,
             cascade: false,
             isFile,
           })

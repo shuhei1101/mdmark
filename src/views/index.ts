@@ -56,13 +56,15 @@ let viewCounter = 0;
 const noop = (): void => {};
 
 /** 切り替えのボタンを押すとボードと表形式を出し分け、`aria-pressed` を修正する。受け取りを解除する関数を返却する */
-const attachSwitch = (options: {
+const attachSwitch = ({
+  view,
+  mode: modeOption,
+}: {
   /** ビューの要素 */
   view: HTMLElement;
   /** 最初のビュー */
   mode: "board" | "table";
 }): (() => void) => {
-  const { view } = options;
   const board = view.querySelector<HTMLElement>(".mdmark-view-board");
   const table = view.querySelector<HTMLElement>(".mdmark-view-table");
   const bar = view.querySelector<HTMLElement>(".mdmark-view-switch");
@@ -88,7 +90,7 @@ const attachSwitch = (options: {
       show(button.dataset.mode);
     }
   };
-  show(options.mode);
+  show(modeOption);
   bar?.addEventListener("click", onClick);
   return () => bar?.removeEventListener("click", onClick);
 };
@@ -430,12 +432,15 @@ export const drawView = ({
 };
 
 /** カードの既定の中身（`cardSlots` を省いたボードが描くタイトルと値の並び）の HTML */
-const defaultCardContent = (options: {
+const defaultCardContent = ({
+  columns,
+  values,
+  group,
+}: {
   columns: string[];
   values: string[];
   group: string | undefined;
 }): string => {
-  const { columns, values, group } = options;
   const html = renderViewBoard({
     columns,
     items: [values],
@@ -448,7 +453,14 @@ const defaultCardContent = (options: {
 };
 
 /** ボードの差し込む場所ごとに `renderCard` を呼び、返却した `Node` か文字を入れる。失敗したカードは既定の中身を入れる */
-export const fillCardSlots = (options: {
+export const fillCardSlots = ({
+  view,
+  columns,
+  items,
+  keys,
+  group,
+  renderCard,
+}: {
   view: HTMLElement;
   columns: string[];
   items: Array<Record<string, string>>;
@@ -456,7 +468,6 @@ export const fillCardSlots = (options: {
   group: string | undefined;
   renderCard: MdmarkViewRenderCard;
 }): void => {
-  const { view, columns, items, keys, group, renderCard } = options;
   for (const slot of view.querySelectorAll<HTMLElement>(
     ".mdmark-view-card-body",
   )) {

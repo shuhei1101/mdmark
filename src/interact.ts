@@ -232,7 +232,27 @@ const attachMedia = (context: InteractionContext): Array<() => void> => {
 };
 
 /** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、`compare` がオンなら 2 つの文を比べる範囲の見せ方の切り替えを付け、まとめて削除する関数を返却する */
-export const attachInteractions = (options: {
+export const attachInteractions = ({
+  root,
+  features,
+  placement,
+  diagramPlacement,
+  paramDefinitions,
+  pinMode,
+  pinDefault,
+  codeWrap,
+  longColumnMin,
+  onColumnsChange,
+  mediaAutoplay,
+  sectionStates,
+  partStates,
+  tabStates,
+  tableStates,
+  diagramHeights,
+  mediaWidths,
+  revealHash,
+  followHash,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 文書で決まった機能のオン・オフ */
@@ -273,42 +293,41 @@ export const attachInteractions = (options: {
   followHash?: boolean;
 }): (() => void) => {
   const context: InteractionContext = {
-    root: options.root,
-    features: options.features,
-    placement: options.placement,
-    diagramPlacement: options.diagramPlacement,
-    paramDefinitions: options.paramDefinitions ?? [],
-    pinMode: options.pinMode,
-    pinDefault: options.pinDefault,
-    codeWrap: options.codeWrap,
-    longColumnMin: options.longColumnMin,
-    onColumnsChange: options.onColumnsChange,
-    mediaAutoplay: options.mediaAutoplay,
-    sectionStates: options.sectionStates,
-    partStates: options.partStates,
-    tabStates: options.tabStates,
-    tableStates: options.tableStates,
-    diagramHeights: options.diagramHeights ?? new Map(),
-    mediaWidths: options.mediaWidths ?? new Map(),
-    revealHash: options.revealHash,
-    followHash: options.followHash !== false,
-    attachContent: (element) => {
-      const {
-        sectionStates: _sections,
-        partStates: _parts,
-        tabStates: _tabs,
-        tableStates: _tables,
-        diagramHeights: _heights,
-        mediaWidths: _widths,
-        ...rest
-      } = options;
-      return attachInteractions({
-        ...rest,
+    root,
+    features,
+    placement,
+    diagramPlacement,
+    paramDefinitions: paramDefinitions ?? [],
+    pinMode,
+    pinDefault,
+    codeWrap,
+    longColumnMin,
+    onColumnsChange,
+    mediaAutoplay,
+    sectionStates,
+    partStates,
+    tabStates,
+    tableStates,
+    diagramHeights: diagramHeights ?? new Map(),
+    mediaWidths: mediaWidths ?? new Map(),
+    revealHash,
+    followHash: followHash !== false,
+    attachContent: (element) =>
+      attachInteractions({
+        features,
+        placement,
+        diagramPlacement,
+        paramDefinitions,
+        pinMode,
+        pinDefault,
+        codeWrap,
+        longColumnMin,
+        onColumnsChange,
+        mediaAutoplay,
         root: element,
         revealHash: false,
         followHash: false,
-      });
-    },
+      }),
   };
   const detachers = [
     ...attachLayouts(context),

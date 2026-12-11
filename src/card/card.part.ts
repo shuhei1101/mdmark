@@ -16,7 +16,12 @@ const fileNameOf = (href: string): string => {
 };
 
 /** リンクと添付のカードの HTML を返却する */
-export const renderCard = (options: {
+export const renderCard = ({
+  kind,
+  href,
+  title,
+  fileKind,
+}: {
   /** リンクか添付か */
   kind: "link" | "file";
   /** リンク先 */
@@ -26,7 +31,6 @@ export const renderCard = (options: {
   /** 添付の種類（`file` のとき） */
   fileKind?: AttachmentKind;
 }): string => {
-  const { kind, href, title, fileKind } = options;
   const name = fileNameOf(href);
   const domain =
     kind === "link"

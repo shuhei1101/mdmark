@@ -44,7 +44,11 @@ export const reorderRowCells = ({
 };
 
 /** テーブル設定のパネルのつまみに、ドラッグ＆ドロップ・↑・↓ キー・押して開く列の移動のメニューで列を動かす操作を付ける。列を動かしたら見出し・本文の行・集計の行のセルと一覧をもう一度並べ、`onReorder` に新しい列の順を指定する。受け取りを解除する関数を返却する */
-export const attachTableSettings = (options: {
+export const attachTableSettings = ({
+  wrapper,
+  table,
+  onReorder,
+}: {
   /** `div.mdmark-table` */
   wrapper: HTMLElement;
   /** 囲みの中の表 */
@@ -69,7 +73,6 @@ export const attachTableSettings = (options: {
       });
     }
   };
-  const { wrapper, table, onReorder } = options;
   const panel = [...wrapper.children].find(
     (child): child is HTMLElement =>
       child instanceof HTMLElement &&

@@ -23,7 +23,10 @@ const HINT_TIP_CLASS = "mdmark-hint-tip";
 let hintCounter = 0;
 
 /** 図のツールチップ（線の詳細・ノードの説明と入力・処理・出力・ノードの中の用語）と、埋め込んだ HTML のヒント（`div.mdmark-html` を指定したとき）の操作を付け、開いているものを閉じる関数と、操作を削除する関数を返却する。ポインターとフォーカスで開き、上に乗っても消えず、Esc で閉じる。タッチは持ち主のタップで開閉を切り替え、開いている間はツールチップと持ち主の外の `pointerdown` で閉じる。ノードは右上のマーカーの上、ヒントはブロックの要素のマーカーか行内の要素の上でだけ開く。配置する側は `chooseTipSide` が決める */
-export const attachDiagramTips = (options: {
+export const attachDiagramTips = ({
+  figure,
+  placement,
+}: {
   /** 図か、埋め込んだ HTML の `div.mdmark-html` */
   figure: HTMLElement;
   /** ツールチップを先に出す側 */
@@ -69,7 +72,6 @@ export const attachDiagramTips = (options: {
     window.removeEventListener("resize", follow);
     window.removeEventListener("beforeprint", close);
   };
-  const { figure, placement } = options;
   const embedded = figure.classList.contains("mdmark-html");
   const box = figure.querySelector<HTMLElement>(".mdmark-diagram-box");
   const viewport = figure.querySelector<HTMLElement>(
@@ -110,11 +112,11 @@ export const attachDiagramTips = (options: {
     );
 
   /** 持ち主の枠とツールチップの高さから、ツールチップを配置する側を決める */
-  const tipSideOf = (options: { a: DOMRect; height: number }) =>
+  const tipSideOf = ({ a, height }: { a: DOMRect; height: number }) =>
     chooseTipSide({
-      anchorTop: options.a.top,
-      anchorBottom: options.a.bottom,
-      height: options.height,
+      anchorTop: a.top,
+      anchorBottom: a.bottom,
+      height,
       gap: TIP_GAP_PX,
       viewportHeight: window.innerHeight,
       placement,

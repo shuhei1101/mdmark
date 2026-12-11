@@ -532,13 +532,17 @@ export const focusRowByKey = ({
 };
 
 /** セル 1 つの中身を `render({ value, row })` の返却値に置き換える（例外のときは値を文字で出す） */
-export const renderCellContent = (options: {
+export const renderCellContent = ({
+  cell,
+  column,
+  row,
+  value,
+}: {
   cell: HTMLTableCellElement;
   column: MdmarkTableColumn;
   row: MdmarkTableRow;
   value: MdmarkTableValue | string[];
 }): void => {
-  const { cell, column, row, value } = options;
   const text = cellText(value);
   cell.dataset.value = text;
   if (!column.render) {
@@ -597,30 +601,36 @@ export const applyCellRenderers = ({
 };
 
 /** `pointer` で押して始めたときだけ、押した位置の文字の番号を返却する */
-const pointerOffset = (options: {
+const pointerOffset = ({
+  cell,
+  mode,
+  point,
+}: {
   cell: HTMLTableCellElement;
   mode: MdmarkTableEditCaret;
   point: { x: number; y: number } | undefined;
 }): number | undefined => {
-  const { cell, mode, point } = options;
   return mode === "pointer" && point
     ? caretOffsetAt({ cell, ...point })
     : undefined;
 };
 
 /** 編集を始めた入力欄に、`select` なら全てを選び、`pointer` なら押した位置の文字の間か末尾に入力位置を配置する */
-export const placeCaret = (options: {
+export const placeCaret = ({
+  input,
+  mode,
+  offset: offsetOption,
+}: {
   input: HTMLInputElement;
   mode: MdmarkTableEditCaret;
   offset?: number;
 }): void => {
-  const { input, mode } = options;
   if (mode === "select") {
     input.select();
     return;
   }
   const length = input.value.length;
-  const offset = Math.min(Math.max(options.offset ?? length, 0), length);
+  const offset = Math.min(Math.max(offsetOption ?? length, 0), length);
   input.setSelectionRange(offset, offset);
 };
 
@@ -685,12 +695,15 @@ const isOverText = ({
 };
 
 /** 編集を始める前のセルで、押した座標がセルの文字の何文字目の後ろかを返却する。文字の上でないときは `undefined` */
-export const caretOffsetAt = (options: {
+export const caretOffsetAt = ({
+  cell,
+  x,
+  y,
+}: {
   cell: HTMLTableCellElement;
   x: number;
   y: number;
 }): number | undefined => {
-  const { cell, x, y } = options;
   const point = caretPointAt({ x, y });
   if (
     !point ||

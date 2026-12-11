@@ -11,11 +11,13 @@ export const ZOOM_LEVELS = [
 export const DEFAULT_ZOOM = 1;
 
 /** 今の倍率と操作から移す先の倍率を返却する。移す段階が無いときは `undefined` */
-export const nextZoom = (options: {
+export const nextZoom = ({
+  level,
+  action,
+}: {
   level: number;
   action: ZoomAction;
 }): number | undefined => {
-  const { level, action } = options;
   switch (action) {
     case "in":
       return ZOOM_LEVELS.find((step) => step > level);

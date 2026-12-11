@@ -301,19 +301,23 @@ const readMermaidFixture = (name: string): string | undefined => {
 };
 
 /** 見本の SVG を種類 `mermaid` の図の枠に入れた HTML を返却する。見本が無ければ `undefined` */
-const renderMermaidStory = (options: {
+const renderMermaidStory = ({
+  svg: svgOption,
+  printSvg: printSvgOption,
+  title,
+}: {
   svg: string;
   printSvg?: string | undefined;
   title: string;
 }): string | undefined => {
-  const svg = readMermaidFixture(options.svg);
+  const svg = readMermaidFixture(svgOption);
   if (svg === undefined) {
     return undefined;
   }
   const printSvg =
-    options.printSvg === undefined
+    printSvgOption === undefined
       ? undefined
-      : readMermaidFixture(options.printSvg);
+      : readMermaidFixture(printSvgOption);
   const box = /viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/.exec(svg);
   const part = renderMermaidDiagram({
     svg,
@@ -324,7 +328,7 @@ const renderMermaidStory = (options: {
   return renderDiagramFrame({
     frame: {
       kind: "mermaid",
-      title: options.title,
+      title,
       legend: [],
       fitMin: MERMAID_STORY_MIN_FIT,
       id: "story-mermaid",
@@ -3383,13 +3387,15 @@ const QUERY_PART_RENDERERS: Record<
 };
 
 /** ストーリーの `server.id` の部品を、問い合わせの引数で描き、描く先の要素（class `mdmark`）で包んで返却する。知らない部品は `undefined` */
-export const renderPart = (options: {
+export const renderPart = ({
+  component,
+  params,
+}: {
   /** 部品の id */
   component: string;
   /** 問い合わせの引数 */
   params: URLSearchParams;
 }): string | undefined => {
-  const { component, params } = options;
   const query = Object.hasOwn(QUERY_PART_RENDERERS, component)
     ? QUERY_PART_RENDERERS[component]
     : undefined;
@@ -3432,17 +3438,21 @@ const STORY_STRIPED_PAGE_STYLE =
 
 /** 操作の処理（`source`）をブラウザの ES モジュールにまとめた文字。経路ごとに、初めて求められたときにまとめる */
 const scriptCodes = new Map<string, Promise<string>>();
-const bundledScript = (options: {
+const bundledScript = ({
+  root,
+  path,
+  source,
+}: {
   root: string;
   path: string;
   source: string;
 }): Promise<string> => {
-  const key = `${options.root}\0${options.path}`;
+  const key = `${root}\0${path}`;
   let code = scriptCodes.get(key);
   if (code === undefined) {
     code = build({
-      absWorkingDir: options.root,
-      entryPoints: [options.source],
+      absWorkingDir: root,
+      entryPoints: [source],
       bundle: true,
       format: "esm",
       write: false,
@@ -3454,14 +3464,16 @@ const bundledScript = (options: {
 };
 
 /** `GET /render/index.css` に `src/index.css` を、`GET /render/diagram.js`・`GET /render/sticky.js`・`GET /render/tables.js`・`GET /render/table-width.js`・`GET /render/trees.js`・`GET /render/media-resize.js`・`GET /render/tabs.js` に操作の処理をまとめたものを、`GET /render/{部品の id}` に部品の HTML を返却する HTTP サーバーを作る（待ち受けは呼び出し側） */
-export const createRenderServer = (options: {
+export const createRenderServer = ({
+  root,
+}: {
   /** 作業ツリーの場所（`src/index.css` を読み込む） */
   root: string;
 }): Server => {
   return createServer((...[request, response]) => {
     const url = new URL(request.url ?? "/", `http://${RENDER_HOST}`);
     if (url.pathname === CSS_PATH) {
-      const css = readFileSync(join(options.root, "src", "index.css"), "utf8");
+      const css = readFileSync(join(root, "src", "index.css"), "utf8");
       response.writeHead(200, { "Content-Type": "text/css; charset=utf-8" });
       response.end(css);
       return;
@@ -3469,7 +3481,7 @@ export const createRenderServer = (options: {
     const scriptSource = SCRIPT_SOURCES[url.pathname];
     if (scriptSource !== undefined) {
       bundledScript({
-        root: options.root,
+        root,
         path: url.pathname,
         source: scriptSource,
       }).then(

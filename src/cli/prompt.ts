@@ -4,7 +4,10 @@ import { createInterface, type Interface } from "node:readline";
 export type Prompter = (question: string) => Promise<string | undefined>;
 
 /** 質問の文を書き出し、入力の次の 1 行を回答にする `Prompter` を返却する */
-export const createLinePrompter = (options: {
+export const createLinePrompter = ({
+  write,
+  input,
+}: {
   input: NodeJS.ReadableStream;
   write: (line: string) => void;
 }): Prompter => {
@@ -13,9 +16,9 @@ export const createLinePrompter = (options: {
   let lines: AsyncIterator<string> | undefined;
   let closed = false;
   return async (question) => {
-    options.write(question);
+    write(question);
     if (!reader || !lines) {
-      reader = createInterface({ input: options.input });
+      reader = createInterface({ input });
       reader.on("close", () => {
         closed = true;
       });

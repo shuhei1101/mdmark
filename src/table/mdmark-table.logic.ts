@@ -784,7 +784,14 @@ export const cellHtml = (
     : escapeHtml(cellText(value));
 
 /** 入力した行のキーを、空・既にある・`validateKey` の順に検査し、誤りの文言か `null` を返却する（`validateKey` の例外はそのまま投げる） */
-export const checkNewRowKey = (options: {
+export const checkNewRowKey = ({
+  key,
+  values,
+  rows,
+  validateKey,
+  emptyKeyMessage,
+  duplicateKeyMessage,
+}: {
   key: string;
   values: Record<string, string>;
   rows: MdmarkTableRow[];
@@ -792,13 +799,12 @@ export const checkNewRowKey = (options: {
   emptyKeyMessage?: string | undefined;
   duplicateKeyMessage?: string | undefined;
 }): string | null => {
-  const { key, values, rows, validateKey } = options;
   if (key === "") {
-    return options.emptyKeyMessage ?? EMPTY_ROW_KEY_MESSAGE;
+    return emptyKeyMessage ?? EMPTY_ROW_KEY_MESSAGE;
   }
   if (rows.some((row) => row.key === key)) {
     const template =
-      options.duplicateKeyMessage ??
+      duplicateKeyMessage ??
       "行のキー {key} は既にあるため追加できませんでした。別のキーを入力してください。";
     // 置換に関数を指定し、キーの `$` を置換の記号として解釈しない
     return template.replaceAll("{key}", () => key);
@@ -826,12 +832,15 @@ const toInternalFilter = (
 };
 
 /** 公開の `MdmarkTableState` を、`restoreTableState` が受ける `TableState` にする。無い列のキー・絞り込みを持たない列の絞り込みを除く */
-export const toInternalState = (options: {
+export const toInternalState = ({
+  state,
+  columns,
+  emPx,
+}: {
   state: MdmarkTableState;
   columns: MdmarkTableColumn[];
   emPx: number;
 }): TableState => {
-  const { state, columns, emPx } = options;
   const keys = columns.map((column) => column.key);
   const known = (key: string): boolean => keys.includes(key);
   const filterable = new Set(
@@ -891,11 +900,13 @@ const toPublicFilter = (
 };
 
 /** `captureTableState` の `TableState` を、全てのキーを持つ `MdmarkTableState` にする（幅は小数第 2 位で丸めた em） */
-export const toPublicState = (options: {
+export const toPublicState = ({
+  state,
+  emPx,
+}: {
   state: TableState;
   emPx: number;
 }): Required<MdmarkTableState> => {
-  const { state, emPx } = options;
   return {
     sort: state.sort
       ? {
@@ -1015,11 +1026,13 @@ const arrayValueOf = (value: unknown): string[] => {
 };
 
 /** 確認済みの指定を `renderTable` の引数にする。`pinned`（戻す状態のピン止めする列のキー）を指定すると、列の定義の `pinned` の代わりにその列だけを留める */
-export const toTableOptions = (options: {
+export const toTableOptions = ({
+  spec,
+  pinned,
+}: {
   spec: TableSpec;
   pinned?: string[] | undefined;
 }): TableOptions => {
-  const { spec, pinned } = options;
   const { columns, rows } = spec;
   const features = featuresOf({ spec, pinned });
   const long = findLongColumns(columnLinesOf(spec));

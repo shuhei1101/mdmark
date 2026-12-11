@@ -368,13 +368,15 @@ const resolveMedia = (
 });
 
 /** 利用側の設定に既定を当て、型の合わない値を落とした設定を返却する */
-export const resolveConfig = (options: {
+export const resolveConfig = ({
+  config = {},
+  defaultLibraries = DEFAULT_LIBRARIES,
+}: {
   /** 利用側の設定 */
   config?: MdmarkConfig;
   /** 既定の対応表（単体テストで差し替える） */
   defaultLibraries?: Record<string, LibraryEntry>;
 }): ResolvedConfig => {
-  const { config = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
   return {
     features: resolveFeatures(config.features),
     libraries: resolveLibraries({ given: config.libraries, defaultLibraries }),
@@ -498,13 +500,15 @@ const resolvePacketStyle = (value: unknown): PacketStyle => {
 };
 
 /** 既定を適用した設定に、文書の page のマーカーの値を重ねた設定を返却する（指定された設定は書き換えない） */
-export const applyPageSettings = (options: {
+export const applyPageSettings = ({
+  config,
+  page,
+}: {
   /** 既定を適用した設定 */
   config: ResolvedConfig;
   /** `renderDocument` が返却したページの設定 */
   page: PageSettings;
 }): ResolvedConfig => {
-  const { config, page } = options;
   return {
     ...config,
     colorScheme: page.scheme ?? config.colorScheme,

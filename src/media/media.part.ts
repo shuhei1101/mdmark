@@ -3,13 +3,17 @@ import { iconSvg } from "../shared/icons.part.ts";
 import { figureSizeAttributes } from "./image.part.ts";
 
 /** 再生の属性（`controls`・`autoplay` など）を、頭に空白を付けて返却する */
-const mediaFlags = (options: {
+const mediaFlags = ({
+  video,
+  autoplay,
+  muted,
+  loop,
+}: {
   video: boolean;
   autoplay: boolean;
   muted: boolean;
   loop: boolean;
 }): string => {
-  const { video, autoplay, muted, loop } = options;
   return [
     "controls",
     autoplay ? "autoplay" : "",
@@ -30,7 +34,19 @@ const renderMediaCaption = (caption: string | undefined): string => {
 };
 
 /** 動画と音声の HTML を返却する */
-export const renderMedia = (options: {
+export const renderMedia = ({
+  kind,
+  src,
+  alt,
+  caption,
+  width,
+  fixedWidth = false,
+  maxHeight,
+  poster,
+  autoplay = false,
+  muted = false,
+  loop = false,
+}: {
   /** 動画か音声か */
   kind: "video" | "audio";
   /** ファイルの URL */
@@ -54,19 +70,6 @@ export const renderMedia = (options: {
   /** 繰り返し再生する */
   loop?: boolean;
 }): string => {
-  const {
-    kind,
-    src,
-    alt,
-    caption,
-    width,
-    fixedWidth = false,
-    maxHeight,
-    poster,
-    autoplay = false,
-    muted = false,
-    loop = false,
-  } = options;
   const video = kind === "video";
   const flags = mediaFlags({ video, autoplay, muted, loop });
   const posterUrl = video && poster !== undefined ? escapeHtml(poster) : "";
@@ -92,7 +95,15 @@ export const fileNameOf = (src: string): string => {
 };
 
 /** 再生のボタンの `data-media-*` の属性を、頭に空白を付けて返却する */
-const openerData = (options: {
+const openerData = ({
+  kind,
+  src,
+  caption,
+  poster,
+  autoplay,
+  muted,
+  loop,
+}: {
   kind: "video" | "audio";
   src: string;
   caption?: string | undefined;
@@ -101,7 +112,6 @@ const openerData = (options: {
   muted: boolean;
   loop: boolean;
 }): string => {
-  const { kind, src, caption, poster, autoplay, muted, loop } = options;
   return [
     ` data-media-kind="${kind}"`,
     ` data-media-src="${escapeHtml(src)}"`,
@@ -114,7 +124,18 @@ const openerData = (options: {
 };
 
 /** 再生のボタン（ラベルと再生のアイコン、`thumbnail` は `poster` のサムネイル）の HTML を返却する */
-export const renderMediaOpener = (options: {
+export const renderMediaOpener = ({
+  kind,
+  src,
+  alt,
+  caption,
+  poster,
+  autoplay = false,
+  muted = false,
+  loop = false,
+  opener,
+  inline,
+}: {
   /** 動画か音声か */
   kind: "video" | "audio";
   /** ファイルの URL */
@@ -136,18 +157,6 @@ export const renderMediaOpener = (options: {
   /** 表のセルの中・文の途中か（`false` は段落ごと包む） */
   inline: boolean;
 }): string => {
-  const {
-    kind,
-    src,
-    alt,
-    caption,
-    poster,
-    autoplay = false,
-    muted = false,
-    loop = false,
-    opener,
-    inline,
-  } = options;
   const label = alt === "" ? fileNameOf(src) : alt;
   const data = openerData({
     kind,
@@ -165,13 +174,17 @@ export const renderMediaOpener = (options: {
 };
 
 /** 再生のボタンの `button` の HTML（`thumbnail` を渡すとサムネイル） */
-const openerButton = (options: {
+const openerButton = ({
+  kind,
+  label,
+  data,
+  thumbnail,
+}: {
   kind: "video" | "audio";
   label: string;
   data: string;
   thumbnail: string | undefined;
 }): string => {
-  const { kind, label, data, thumbnail } = options;
   if (thumbnail !== undefined) {
     return `<button class="mdmark-media-open mdmark-media-thumb" type="button" aria-haspopup="dialog" aria-label="${escapeHtml(label)}"${data}><img src="${escapeHtml(thumbnail)}" alt=""><span class="mdmark-media-thumb-icon">${iconSvg("play")}</span></button>`;
   }
@@ -180,12 +193,15 @@ const openerButton = (options: {
 };
 
 /** ボタンの後ろにキャプションを置き、段落なら `div.mdmark-media-inline-figure` で包む */
-const wrapOpener = (options: {
+const wrapOpener = ({
+  button,
+  caption,
+  inline,
+}: {
   button: string;
   caption: string | undefined;
   inline: boolean;
 }): string => {
-  const { button, caption, inline } = options;
   const captionHtml = caption
     ? `<span class="mdmark-media-open-caption">${escapeHtml(caption)}</span>`
     : "";

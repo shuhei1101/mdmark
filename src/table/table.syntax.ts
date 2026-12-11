@@ -559,7 +559,11 @@ export const readTableSpec = ({
 };
 
 /** `tree` の列を、表の見出しの文字と照らして読み込む */
-const readTree = (options: {
+const readTree = ({
+  tree: spec,
+  headers,
+  warnings,
+}: {
   tree: Record<string, unknown> | undefined;
   headers: string[];
   warnings: WarningItem[];
@@ -567,7 +571,6 @@ const readTree = (options: {
   TableSpec,
   "tree" | "treeType" | "treeRequired" | "treeDefault" | "example"
 > => {
-  const { tree: spec, headers, warnings } = options;
   if (spec === undefined) {
     return {};
   }
@@ -1271,12 +1274,15 @@ export const bodyCellsOf = ({
 };
 
 /** 集計する列に数として読み込めないセルがあるときの警告を、列と計算ごとに作る */
-const unreadableTotalWarnings = (options: {
+const unreadableTotalWarnings = ({
+  tokens,
+  tableOpen,
+  totals,
+}: {
   tokens: Token[];
   tableOpen: number;
   totals: TableTotal[];
 }): SyntaxWarning[] => {
-  const { tokens, tableOpen, totals } = options;
   const headers = headersOf({ tokens, tableOpen });
   return findUnreadableTotals({
     rows: bodyCellsOf({ tokens, tableOpen }),
@@ -1616,13 +1622,17 @@ const applyPlannedCell = ({
 };
 
 /** 表のマーカーの範囲の表に、多段の見出し・行見出し・セルの結合を当て、本文の行で結合した列と結合できない警告を返却する。見出しの結合したセルのトークンは `dropped` に入れる */
-const mergeTableCells = (options: {
+const mergeTableCells = ({
+  state,
+  tableOpen,
+  spec,
+  dropped,
+}: {
   state: StateCore;
   tableOpen: number;
   spec: TableSpec;
   dropped: Set<Token>;
 }): { mergeColumns: number[]; warnings: WarningItem[] } => {
-  const { state, tableOpen, spec, dropped } = options;
   const tokens = state.tokens;
   const nonce = envOf(state).nonce;
   if (spec.headRows > 1) {

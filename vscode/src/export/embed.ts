@@ -72,12 +72,15 @@ const bundleDataUrls = async ({
 };
 
 /** `libraries` の相対パスの値を、文書が使用してまとめられた `data:` の URL に替える。使用しない・まとめられない値は削除する */
-const embedLibraryValues = (options: {
+const embedLibraryValues = ({
+  libraries,
+  used,
+  urls,
+}: {
   libraries: MdmarkConfig["libraries"];
   used: Set<string>;
   urls: Map<string, string>;
 }): MdmarkConfig["libraries"] => {
-  const { libraries, used, urls } = options;
   if (libraries === undefined) {
     return undefined;
   }
@@ -115,7 +118,14 @@ const replaceUrl = <T extends { url?: string }>({
 };
 
 /** 文書が使用する相対パスの `libraries` と `html-scripts.url`・`mermaid.url` を `bundle` でまとめ、`data:` の URL に替える。使用しない・まとめられない相対パスの値は削除し、`http:`・`https:` の値と文字列でない値はそのまま返却する */
-export const embedLocalLibraries = async (options: {
+export const embedLocalLibraries = async ({
+  markdown,
+  libraries,
+  htmlScripts,
+  mermaid,
+  config,
+  bundle,
+}: {
   /** 書き出す全文 */
   markdown: string;
   /** 重ねた設定の `libraries`（相対パスは絶対パスにした値） */
@@ -134,7 +144,6 @@ export const embedLocalLibraries = async (options: {
   mermaid: MdmarkConfig["mermaid"];
   failures: Array<{ path: string; error: string }>;
 }> => {
-  const { markdown, libraries, htmlScripts, mermaid, config, bundle } = options;
   const used = usedLocalLibraries({ markdown, libraries });
   const scriptUrl = htmlScripts?.url;
   const embedScript =
@@ -174,7 +183,12 @@ export const embedLocalLibraries = async (options: {
 };
 
 /** 相対パス（絶対パスに解決した値）の `syntax.url` のフォルダの `core.min.js` と、文書が使用する言語の `languages/{言語}.min.js` を `bundle` でまとめ、import map の `imports` と、`url` をフォルダの `file:` の URL に替えた `syntax` を返却する。色分けの対象が無い文書では `url` を削除してまとめない。`http:`・`https:` の値と文字列でない値はそのまま返却する */
-export const embedLocalSyntax = async (options: {
+export const embedLocalSyntax = async ({
+  markdown,
+  syntax,
+  config,
+  bundle,
+}: {
   /** 書き出す全文 */
   markdown: string;
   /** 重ねた設定の `syntax`（相対パスの `url` は絶対パスにした値） */
@@ -188,7 +202,6 @@ export const embedLocalSyntax = async (options: {
   imports: Record<string, string>;
   failures: Array<{ path: string; error: string }>;
 }> => {
-  const { markdown, syntax, config, bundle } = options;
   const url = syntax?.url;
   if (syntax === undefined || !isLocal(url)) {
     return { syntax, imports: {}, failures: [] };

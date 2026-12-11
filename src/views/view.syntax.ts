@@ -192,13 +192,17 @@ const viewTableSpec = ({
 };
 
 /** ビューのマーカーの設定（マーカーの JSON Schema に通した後のもの）と表の見出しとセルから、表の指定・`data-view` の指定・警告を作る */
-const readView = (options: {
+const readView = ({
+  state,
+  mark,
+  headers,
+  cells,
+}: {
   state: StateCore;
   mark: Mark;
   headers: string[];
   cells: string[][];
 }): ViewReading => {
-  const { state, mark, headers, cells } = options;
   const items: WarningItem[] = [];
   const warnings: SyntaxWarning[] = [];
   const board = isObject(mark.options.board) ? mark.options.board : undefined;

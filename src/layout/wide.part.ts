@@ -2,7 +2,11 @@ import { iconNodeBody, iconSvgOf } from "../shared/icon-node.logic.ts";
 import { WideExpand, WideShrink } from "../shared/icons.part.ts";
 
 /** wide の範囲の HTML を返却する。`toggle` のときは直前に帯と切り替えのボタンを配置する */
-export const renderWide = (options: {
+export const renderWide = ({
+  body,
+  state,
+  toggle,
+}: {
   /** 範囲の中身の HTML（`SLOT_MARKER` を指定できる） */
   body: string;
   /** 広げた幅か本文の幅か */
@@ -10,7 +14,6 @@ export const renderWide = (options: {
   /** 切り替えのボタンの帯を配置するか */
   toggle: boolean;
 }): string => {
-  const { body, state, toggle } = options;
   const bar = toggle ? renderWideBar(state === "wide") : "";
   return `${bar}<div class="mdmark-wide-range" data-state="${state}">${body}</div>`;
 };

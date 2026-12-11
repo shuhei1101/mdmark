@@ -337,15 +337,18 @@ export class MdmarkTableElement extends BaseElement {
       id: `${TABLE_ELEMENT_NAME}-add-${++addInputCounter}`,
       keyTitle: add.keyTitle,
       fields: shownFields(spec),
-      onSubmit: (input: {
+      onSubmit: ({
+        key,
+        values,
+      }: {
         key: string;
         values: Record<string, string>;
       }): TableRowAddResult => {
         let message: string | null;
         try {
           message = checkNewRowKey({
-            key: input.key,
-            values: input.values,
+            key,
+            values,
             rows: spec.rows,
             validateKey: add.validateKey,
             emptyKeyMessage: add.emptyKeyMessage,
@@ -360,7 +363,7 @@ export class MdmarkTableElement extends BaseElement {
         }
         const accepted = this.dispatchEvent(
           new CustomEvent<MdmarkTableRowAddDetail>("mdmark-row-add", {
-            detail: { key: input.key, values: input.values },
+            detail: { key, values },
             bubbles: true,
             composed: true,
             cancelable: true,

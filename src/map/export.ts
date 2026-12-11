@@ -73,12 +73,15 @@ const isInherited = (name: string): boolean =>
   name.startsWith("fill");
 
 /** 図の枠のタイトル（無ければ `図 {番号}`）に拡張子を付け、使用できない文字を `_` にしたファイル名を返却する */
-export const mapExportFileName = (options: {
+export const mapExportFileName = ({
+  title,
+  index,
+  format,
+}: {
   title: string | undefined;
   index: number;
   format: MapExportFormat;
 }): string => {
-  const { title, index, format } = options;
   const base =
     title === undefined || title.trim() === "" ? `図 ${index}` : title;
   return `${base.replace(FORBIDDEN_CHARS_RE, "_")}.${format}`;

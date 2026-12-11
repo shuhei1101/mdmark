@@ -147,11 +147,12 @@ export const hasUnclosedString = (text: string): boolean => {
 };
 
 /** `JSON.parse` が投げたエラーの位置と引数の文字から、記載の警告の本文を作る */
-export const jsonErrorMessage = (options: {
+export const jsonErrorMessage = ({
+  text,
+}: {
   text: string;
   error: unknown;
 }): string => {
-  const { text } = options;
   if (hasUnclosedString(text)) {
     return "の引数を JSON として読めません（文字の値が閉じていません）。値に `-->` を記載すると、コメントがそこで閉じます。`>` を `\\u003e` にした `--\\u003e` で記載してください。既定の設定で描いています。";
   }

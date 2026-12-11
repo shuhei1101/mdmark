@@ -58,20 +58,24 @@ const readCompare = (element: HTMLElement): CompareSource => {
 };
 
 /** 中身の HTML を画面に配置する前の断片にし、`data-source-line` を文の中の行にして `id` に頭を付ける */
-const fragmentOf = (options: {
+const fragmentOf = ({
+  html,
+  line: lineOption,
+  prefix,
+}: {
   html: string;
   line: number;
   prefix: string;
 }): HTMLElement => {
   const holder = document.createElement("div");
-  holder.innerHTML = options.html;
+  holder.innerHTML = html;
   for (const element of holder.querySelectorAll<HTMLElement>(
     "[data-source-line]",
   )) {
     const line = Number(element.getAttribute("data-source-line"));
-    element.setAttribute("data-source-line", String(line - options.line));
+    element.setAttribute("data-source-line", String(line - lineOption));
   }
-  scopeIds({ root: holder, prefix: options.prefix });
+  scopeIds({ root: holder, prefix });
   return holder;
 };
 
@@ -142,12 +146,15 @@ const tagParams = ({
 };
 
 /** 描き直した範囲の中身に操作を付け、削除する関数を返却する。タブの見せ方は範囲のタブの組だけに切り替えを付けてタブの並びをバーの左へ移し、中身へは文ごとに操作を付ける */
-const attachShown = (options: {
+const attachShown = ({
+  element,
+  next,
+  attach,
+}: {
   element: HTMLElement;
   next: CompareMode;
   attach: AttachContent;
 }): (() => void) => {
-  const { element, next, attach } = options;
   const detachers: Array<() => void> = [];
   const body = element.querySelector<HTMLElement>(
     ":scope > .mdmark-compare-body",
@@ -180,18 +187,21 @@ const attachShown = (options: {
 let compareCount = 0;
 
 /** 範囲 1 つに操作を付け、`render` の構造に戻す関数を返却する */
-const attachOne = (options: {
+const attachOne = ({
+  root,
+  attach,
+  element: elementOption,
+}: {
   root: HTMLElement;
   element: HTMLElement;
   attach: AttachContent;
 }): (() => void) => {
-  const { root, attach } = options;
-  tagParams({ root, element: options.element });
-  const source = readCompare(options.element);
+  tagParams({ root, element: elementOption });
+  const source = readCompare(elementOption);
   compareCount += 1;
   const idPrefix = `mdmark-compare-${compareCount}`;
   const rows = rowsOf({ source, idPrefix });
-  let element = options.element;
+  let element = elementOption;
   let chosen = source.mode;
   let printing = false;
   let shown: CompareMode | undefined;

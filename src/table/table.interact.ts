@@ -255,13 +255,17 @@ const narrowTargetOf = ({
 };
 
 /** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。`ResizeObserver` を解除する関数を返却する */
-const attachNarrowHide = (options: {
+const attachNarrowHide = ({
+  narrowTarget,
+  narrowHide,
+  current,
+  apply,
+}: {
   narrowTarget: HTMLElement;
   narrowHide: Array<{ column: number; maxWidth: number }>;
   current: Set<number>;
   apply: (next: Set<number>) => void;
 }): (() => void) => {
-  const { narrowTarget, narrowHide, current, apply } = options;
   if (narrowHide.length === 0) {
     return () => {};
   }
@@ -352,13 +356,17 @@ const ownElement = <T extends Element>({
 };
 
 /** 見出しのセルがまたぐ格子のマスを、埋まったマスに加える */
-const markTaken = (options: {
+const markTaken = ({
+  taken,
+  row,
+  column,
+  cell,
+}: {
   taken: Array<Set<number>>;
   row: number;
   column: number;
   cell: HTMLTableCellElement;
 }): void => {
-  const { taken, row, column, cell } = options;
   for (let r = row; r < row + cell.rowSpan; r++) {
     const line = taken[r] ?? new Set<number>();
     taken[r] = line;
@@ -409,14 +417,19 @@ const columnHeadsOf = (table: HTMLTableElement): HTMLTableCellElement[] => {
 };
 
 /** 描いた直後に留める列（元の列の位置）。`data-pin` の列、無ければ `pinDefault` のときだけ行見出しの列（行見出しも無ければ先頭の列）を `initialPinnedColumns` で決める。`pin` の無い表は空 */
-const initialPinned = (options: {
+const initialPinned = ({
+  wrapper,
+  features,
+  originalRows,
+  mode,
+  pinDefault,
+}: {
   wrapper: HTMLElement;
   features: string[];
   originalRows: HTMLTableRowElement[];
   mode: TablePinMode;
   pinDefault: boolean;
 }): number[] => {
-  const { wrapper, features, originalRows, mode, pinDefault } = options;
   if (!features.includes("pin")) {
     return [];
   }
@@ -463,12 +476,15 @@ type PinnedEdges = {
 };
 
 /** 見えている範囲（スクロールの位置からの左右）で、左端に留まった最も右の列と、右端に留まった最も左の列を決める。`through` は留めた列の最も右の列だけ */
-const pinnedEdges = (options: {
+const pinnedEdges = ({
+  layout,
+  view,
+  mode,
+}: {
   layout: PinLayout;
   view: { start: number; end: number };
   mode: TablePinMode;
 }): PinnedEdges => {
-  const { layout, view, mode } = options;
   const { order: positions, widths, naturalLefts, offsets } = layout;
   const starts: number[] = [];
   const ends: number[] = [];
@@ -489,12 +505,15 @@ const pinnedEdges = (options: {
 };
 
 /** 留めたセルが左端・右端の境の列なら、境の線の class を付ける */
-const markEdgeCell = (options: {
+const markEdgeCell = ({
+  cell,
+  headColumns,
+  edges,
+}: {
   cell: HTMLTableCellElement;
   headColumns: Map<HTMLTableCellElement, number>;
   edges: PinnedEdges;
 }): void => {
-  const { cell, headColumns, edges } = options;
   const first = Number(cell.dataset.col);
   const last = first + (headColumns.has(cell) ? cell.colSpan : 1) - 1;
   const isPinned = cell.classList.contains("is-pinned-col");
@@ -528,7 +547,14 @@ const isWideRow = (row: HTMLTableRowElement): boolean => {
 };
 
 /** セルを、またぐ列が全て留める列のときだけ `left`（`each` は `right` も）で留め、それ以外は留めを外す。見出しのセルは格子の列で数える */
-const pinCell = (options: {
+const pinCell = ({
+  cell,
+  span,
+  applied,
+  positionOf,
+  offsets,
+  mode,
+}: {
   cell: HTMLTableCellElement;
   /** セルがまたぐ列の数 */
   span: number;
@@ -538,7 +564,6 @@ const pinCell = (options: {
   offsets: PinLayout["offsets"];
   mode: TablePinMode;
 }): void => {
-  const { cell, span, applied, positionOf, offsets, mode } = options;
   const first =
     cell.dataset.col === undefined ? cell.cellIndex : Number(cell.dataset.col);
   const covered = Array.from({ length: span }, (...[_, i]) => first + i);
@@ -741,7 +766,15 @@ const treeOf = ({
 };
 
 /** 並べ替え・絞り込み・ピン止め・列の幅の機能があれば、見出しにボタンを、囲みに絞り込みのドロワーを配置し、列の位置からドロワーを参照できる構造で返却する */
-const insertHeadTools = (options: {
+const insertHeadTools = ({
+  wrapper,
+  id,
+  headCells,
+  features,
+  filter,
+  pinMode,
+  valuesOf,
+}: {
   wrapper: HTMLElement;
   id: string;
   headCells: HTMLTableCellElement[];
@@ -755,8 +788,6 @@ const insertHeadTools = (options: {
   pinMode: TablePinMode;
   valuesOf: (column: number) => string[];
 }): Map<number, HTMLElement> => {
-  const { wrapper, id, headCells, features, filter, pinMode, valuesOf } =
-    options;
   const drawers = new Map<number, HTMLElement>();
   const tools = features.some((feature) =>
     ["sort", "filter", "pin", "resize"].includes(feature),
@@ -844,26 +875,36 @@ const groupLabelsOf = ({
 };
 
 /** 列の表示の一覧を分ける、留めた列の数。分けるのは `through` の表の `pin=` で留めた列だけ（既定の先頭の列の留めは、表がはみ出す間だけ該当する。`each` の表は分けない） */
-const barPinnedCount = (options: {
+const barPinnedCount = ({
+  mode,
+  wrapper,
+  features,
+  originalRows,
+  pinDefault,
+}: {
   wrapper: HTMLElement;
   features: string[];
   originalRows: HTMLTableRowElement[];
   mode: TablePinMode;
   pinDefault: boolean;
 }): number => {
-  if (options.mode !== "through" || options.wrapper.dataset.pin === undefined) {
+  if (mode !== "through" || wrapper.dataset.pin === undefined) {
     return 0;
   }
-  return initialPinned(options).length;
+  return initialPinned({ mode, wrapper, features, originalRows, pinDefault })
+    .length;
 };
 
 /** 表のメニューのボタンを表を包む要素の後ろに、表のメニュー・テーブル設定のパネルをその後ろに配置し、取り除く関数を返却する */
-const insertTableMenu = (options: {
+const insertTableMenu = ({
+  wrapper,
+  scroller,
+  parts,
+}: {
   wrapper: HTMLElement;
   scroller: HTMLElement;
   parts: { button: string; menus: string };
 }): (() => void) => {
-  const { wrapper, scroller, parts } = options;
   const before = new Set(wrapper.children);
   scroller.insertAdjacentHTML("afterend", `${parts.button}${parts.menus}`);
   const added = [...wrapper.children].filter((child) => !before.has(child));
@@ -2615,12 +2656,15 @@ export type TableSortFilterStates = Map<
 >;
 
 /** 表 1 つの並べ替えと絞り込みを記録から戻す関数と記録する関数。記録が無いか、列のキーが重なる表は `undefined` */
-const sortFilterRecord = (options: {
+const sortFilterRecord = ({
+  root,
+  wrapper,
+  states,
+}: {
   root: HTMLElement;
   wrapper: HTMLElement;
   states: TableSortFilterStates | undefined;
 }): { restore: () => void; write: () => void } | undefined => {
-  const { root, wrapper, states } = options;
   if (states === undefined || !wrapper.matches("div.mdmark-table")) {
     return undefined;
   }

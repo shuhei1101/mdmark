@@ -99,12 +99,15 @@ const styleTags = ({
 };
 
 /** アイコンを埋めたときの lucide のライセンスの表記。隠すときはライセンスの表記を HTML のコメントにせず、スクリプトの先頭の注釈に置く */
-const lucideLicense = (options: {
+const lucideLicense = ({
+  payload,
+  script,
+  hide,
+}: {
   payload: ExportPayload;
   script: string;
   hide: boolean;
 }): { comment: string; script: string } => {
-  const { payload, script, hide } = options;
   const hasIcons = payload.icons && Object.keys(payload.icons).length > 0;
   if (!hasIcons) {
     return { comment: "", script };

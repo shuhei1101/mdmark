@@ -109,13 +109,15 @@ const isMap = (value: unknown): value is Record<string, unknown> => {
 };
 
 /** `mdmark.configPath` が相対パスなら基準のフォルダから解決し、絶対パスならそのまま返却する */
-export const resolveConfigPath = (options: {
+export const resolveConfigPath = ({
+  configPath,
+  baseDir,
+}: {
   /** `mdmark.configPath` */
   configPath: string;
   /** Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）の絶対パス */
   baseDir: string;
 }): string => {
-  const { configPath, baseDir } = options;
   return isAbsolute(configPath) ? configPath : resolve(baseDir, configPath);
 };
 
@@ -159,7 +161,16 @@ const pickPreviewConfig = (config: Record<string, unknown>): PreviewConfig => {
 };
 
 /** ライブラリ本体の `loadLayeredConfig` で設定を重ねて読み込み、`ConfigLoad` にする。設定ファイルが 1 つも無ければ端末の設定だけで返却する */
-export const loadConfig = async (options: {
+export const loadConfig = async ({
+  isFile: isFileOption,
+  configPath,
+  cwd,
+  purpose,
+  env,
+  home,
+  readFile,
+  baseDir,
+}: {
   /** Markdown のフォルダ */
   cwd: string;
   /** `mdmark.configPath` */
@@ -178,10 +189,10 @@ export const loadConfig = async (options: {
   isFile: (path: string) => Promise<boolean>;
 }): Promise<ConfigLoad> => {
   let explicit: string | undefined;
-  let isFile = options.isFile;
-  if (options.configPath !== "") {
-    const path = resolveConfigPath(options);
-    if (await options.isFile(path)) {
+  let isFile = isFileOption;
+  if (configPath !== "") {
+    const path = resolveConfigPath({ configPath, baseDir });
+    if (await isFileOption(path)) {
       explicit = path;
     } else {
       // 記載したファイルが無いときは上へ探さず、端末の設定だけを重ねる
@@ -189,12 +200,12 @@ export const loadConfig = async (options: {
     }
   }
   const layered = await loadLayeredConfig({
-    cwd: options.cwd,
+    cwd,
     explicit,
-    purpose: options.purpose,
-    env: options.env,
-    home: options.home,
-    readFile: options.readFile,
+    purpose,
+    env,
+    home,
+    readFile,
     isFile,
     explicitName: "mdmark.configPath",
   });
@@ -210,7 +221,7 @@ export const loadConfig = async (options: {
     config.aliases !== undefined
       ? await loadConfigAliases({
           layered,
-          settingsPath: resolveSettingsPath(options),
+          settingsPath: resolveSettingsPath({ env, home }),
         })
       : { aliases: undefined, issues: [], files: [] };
   return {
@@ -235,11 +246,13 @@ export const loadConfig = async (options: {
 };
 
 /** 重ねた設定の `aliases` からエイリアスを作る。基準の設定ファイルは最も近い `mdmark.config.yaml`、無ければ端末の設定ファイル */
-const loadConfigAliases = async (options: {
+const loadConfigAliases = async ({
+  layered,
+  settingsPath,
+}: {
   layered: Awaited<ReturnType<typeof loadLayeredConfig>>;
   settingsPath: string;
 }): ReturnType<typeof loadAliases> => {
-  const { layered, settingsPath } = options;
   const path = layered.nearest ?? settingsPath;
   const dir = dirname(path);
   return loadAliases({
@@ -250,7 +263,11 @@ const loadConfigAliases = async (options: {
 };
 
 /** `http:`・`https:` の URL はそのまま、それ以外の文字列は設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にして返却する。文字列でない値はそのまま指定する */
-export const resolveLibraries = (options: {
+export const resolveLibraries = ({
+  libraries,
+  configDir,
+  toUrl,
+}: {
   /** 取り出した `libraries` */
   libraries: NonNullable<MdmarkConfig["libraries"]>;
   /** 設定ファイルのあるフォルダ */
@@ -258,7 +275,6 @@ export const resolveLibraries = (options: {
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
 }): NonNullable<MdmarkConfig["libraries"]> => {
-  const { libraries, configDir, toUrl } = options;
   return Object.fromEntries(
     Object.entries(libraries).map(([name, value]) => {
       if (HTTP_URL_PATTERN.test(value)) {
@@ -270,7 +286,11 @@ export const resolveLibraries = (options: {
 };
 
 /** `html-scripts.url` が `http:`・`https:` でない文字列なら、設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にして返却する */
-export const resolveHtmlScripts = (options: {
+export const resolveHtmlScripts = ({
+  htmlScripts,
+  configDir,
+  toUrl,
+}: {
   /** 取り出した `html-scripts` */
   htmlScripts: NonNullable<MdmarkConfig["html-scripts"]>;
   /** 設定ファイルのあるフォルダ */
@@ -278,7 +298,6 @@ export const resolveHtmlScripts = (options: {
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
 }): NonNullable<MdmarkConfig["html-scripts"]> => {
-  const { htmlScripts, configDir, toUrl } = options;
   const { url } = htmlScripts;
   if (typeof url !== "string" || HTTP_URL_PATTERN.test(url)) {
     return htmlScripts;
@@ -287,7 +306,11 @@ export const resolveHtmlScripts = (options: {
 };
 
 /** `mermaid.url` が `http:`・`https:` でない文字列なら、設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にして返却する（`resolveHtmlScripts` と同じ修正方法） */
-export const resolveMermaid = (options: {
+export const resolveMermaid = ({
+  mermaid,
+  configDir,
+  toUrl,
+}: {
   /** 取り出した `mermaid` */
   mermaid: NonNullable<MdmarkConfig["mermaid"]>;
   /** 設定ファイルのあるフォルダ */
@@ -295,7 +318,6 @@ export const resolveMermaid = (options: {
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
 }): NonNullable<MdmarkConfig["mermaid"]> => {
-  const { mermaid, configDir, toUrl } = options;
   const { url } = mermaid;
   if (typeof url !== "string" || HTTP_URL_PATTERN.test(url)) {
     return mermaid;
@@ -304,7 +326,11 @@ export const resolveMermaid = (options: {
 };
 
 /** `syntax.url` が `http:`・`https:` でない文字列なら、設定ファイルのフォルダから解決した絶対パスを `toUrl` で URL にし、末尾に `/` を付けて返却する（`resolve` と `asWebviewUri` が末尾の `/` を削除するため） */
-export const resolveSyntax = (options: {
+export const resolveSyntax = ({
+  syntax,
+  configDir,
+  toUrl,
+}: {
   /** 取り出した `syntax` */
   syntax: NonNullable<MdmarkConfig["syntax"]>;
   /** 設定ファイルのあるフォルダ */
@@ -312,7 +338,6 @@ export const resolveSyntax = (options: {
   /** 絶対パスを読み込める URL にする関数 */
   toUrl: (path: string) => string;
 }): NonNullable<MdmarkConfig["syntax"]> => {
-  const { syntax, configDir, toUrl } = options;
   const { url } = syntax;
   if (typeof url !== "string" || HTTP_URL_PATTERN.test(url)) {
     return syntax;
@@ -352,24 +377,28 @@ export const libraryOrigins = (settings: {
 };
 
 /** `mdmark.colorTheme` が空でなければ、設定ファイルから取り出した設定の `colorTheme` をその値に置き換えた設定を返却する。空のときは `config` をそのまま返却し、指定された `config` は書き換えない */
-export const applyColorTheme = (options: {
+export const applyColorTheme = ({
+  config,
+  colorTheme,
+}: {
   /** 設定ファイルから取り出した設定 */
   config: PreviewConfig;
   /** `readSettings` の `colorTheme` */
   colorTheme: PreviewSettings["colorTheme"];
 }): PreviewConfig => {
-  const { config, colorTheme } = options;
   return colorTheme === "" ? config : { ...config, colorTheme };
 };
 
 /** `mdmark.preview.theme` が `light`・`dark` なら、設定から `colorScheme` を除いた設定を返却する。`auto` のときは `config` をそのまま返却し、指定された `config` は書き換えない（プレビューだけが経由し、書き出しは経由しない） */
-export const applyPreviewTheme = (options: {
+export const applyPreviewTheme = ({
+  config,
+  theme,
+}: {
   /** `applyColorTheme` の後の設定 */
   config: PreviewConfig;
   /** `readSettings` の `theme` */
   theme: PreviewSettings["theme"];
 }): PreviewConfig => {
-  const { config, theme } = options;
   if (theme === "auto") {
     return config;
   }

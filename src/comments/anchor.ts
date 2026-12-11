@@ -62,7 +62,11 @@ const positionOf = ({
 };
 
 /** 範囲の文字と、範囲の前後の本文の文字から、コメントの下書きを作る */
-export const draftFromRange = (options: {
+export const draftFromRange = ({
+  root,
+  range,
+  body,
+}: {
   /** 範囲の要素 */
   root: HTMLElement;
   /** 選んだ範囲 */
@@ -70,7 +74,6 @@ export const draftFromRange = (options: {
   /** コメントの本文 */
   body: string;
 }): MdmarkCommentDraft => {
-  const { root, range, body } = options;
   const collected = commentText(root);
   let start = positionOf({
     collected,
@@ -143,17 +146,20 @@ const findStart = ({
 };
 
 /** 空白と `ignore` の文字を除いた文字と、除いた文字のコード単位ごとの除く前の位置を返却する */
-export const stripForMatch = (options: {
+export const stripForMatch = ({
+  ignore,
+  text: textOption,
+}: {
   /** 除く前の文字 */
   text: string;
   /** 空白のほかに除外する文字 */
   ignore: string;
 }): { text: string; positions: number[] } => {
-  const ignored = new Set(options.ignore);
+  const ignored = new Set(ignore);
   const positions: number[] = [];
   let text = "";
   let position = 0;
-  for (const char of options.text) {
+  for (const char of textOption) {
     if (!/\s/u.test(char) && !ignored.has(char)) {
       text += char;
       for (let unit = 0; unit < char.length; unit++) {
@@ -206,7 +212,11 @@ const findRange = ({
 };
 
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
-export const locateComments = (options: {
+export const locateComments = ({
+  text,
+  comments,
+  matchIgnore,
+}: {
   /** 本文の文字 */
   text: string;
   /** 読み込んだコメント */
@@ -214,7 +224,6 @@ export const locateComments = (options: {
   /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
   matchIgnore?: string;
 }): { anchors: CommentAnchor[]; orphans: MdmarkComment[] } => {
-  const { text, comments, matchIgnore } = options;
   const orphans: MdmarkComment[] = [];
   const found = new Map<string, CommentAnchor>();
   const match =

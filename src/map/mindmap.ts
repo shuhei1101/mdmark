@@ -183,14 +183,16 @@ export const parseMindmap = (source: string): Mindmap => {
 };
 
 /** 補足とマーカーの引数の `focus` のキーが指す項目 */
-export const mindmapItemOf = (options: {
+export const mindmapItemOf = ({
+  mindmap,
+  key,
+}: {
   mindmap: Mindmap;
   key: string;
 }):
   | { kind: "found"; item: MindmapItem }
   | { kind: "ambiguous" }
   | { kind: "missing" } => {
-  const { mindmap, key } = options;
   const byId = mindmap.items.find((item) => item.id === key);
   if (byId) return { kind: "found", item: byId };
   if (mindmap.ambiguous.has(key)) return { kind: "ambiguous" };

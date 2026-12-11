@@ -302,13 +302,17 @@ export const importBundledCode = async (code: string): Promise<unknown> => {
 };
 
 /** 拡張のモジュール 1 つをまとめて読み込み、既定の書き出しの `directive` を返却する。まとめられない・読み込めない・`directive` が無いときは、ずれの文言 */
-const readExtensionDirective = async (options: {
+const readExtensionDirective = async ({
+  loaded,
+  path,
+  where,
+  importCode,
+}: {
   loaded: LoadedConfig;
   path: string;
   where: string;
   importCode: (code: string) => Promise<unknown>;
 }): Promise<{ directive: string } | { message: string }> => {
-  const { loaded, path, where, importCode } = options;
   const bundled = await bundleModule({
     entry: path,
     baseDir: loaded.dir,
@@ -534,15 +538,18 @@ export const collectCheckDocuments = async (
 };
 
 /** 記法のマーカー・`features`・設定の `libraries` に既定を適用した対応表・拡張の `directive` の名前を集める（`check.ignore` の名前は含まない） */
-const knownMarkNames = (options: {
+const knownMarkNames = ({
+  config,
+  directives,
+}: {
   config: CliConfig;
   directives: Set<string>;
 }): Set<string> => {
   return new Set([
     FEATURES_MARK,
     ...Object.keys(SYNTAX_MARKS),
-    ...Object.keys(resolveConfig({ config: options.config }).libraries),
-    ...options.directives,
+    ...Object.keys(resolveConfig({ config }).libraries),
+    ...directives,
   ]);
 };
 
@@ -710,15 +717,18 @@ const termRowIds = (aliasRows: unknown): Set<string> => {
 };
 
 /** 文書ごとに、`glossary` のマーカーの `alias_row` が設定の `term` の行の `id` のどれでもないとき、1 つのマーカーにつき 1 件の `glossary_alias_row_missing` のずれにする */
-export const checkGlossaryAliasRows = (options: {
+export const checkGlossaryAliasRows = ({
+  aliasRows,
+  documents,
+}: {
   /** 点検する文書 */
   documents: Array<{ path: string; markdown: string }>;
   /** 設定の `aliases` の行（配列でなければ行が無いとみなす） */
   aliasRows: unknown;
 }): CheckIssue[] => {
-  const ids = termRowIds(options.aliasRows);
+  const ids = termRowIds(aliasRows);
   const issues: CheckIssue[] = [];
-  for (const document of options.documents) {
+  for (const document of documents) {
     for (const mark of findMarkTexts(document.markdown)) {
       if (mark.name !== "glossary" || mark.closing) {
         continue;
@@ -820,13 +830,17 @@ const isMapClose = (inner: Token): boolean =>
   onlyMark({ content: inner.content, name: "map" })?.closing === true;
 
 /** 開きのマーカーの次のトークンから閉じのマーカーまでを範囲の中身にし、閉じのマーカーの位置（閉じが無ければトークンの数）を返却する */
-const readMapRange = (options: {
+const readMapRange = ({
+  tokens,
+  from,
+  args,
+  start,
+}: {
   tokens: Token[];
   from: number;
   args: string;
   start: number;
 }): { range: MapRangeSource; next: number } => {
-  const { tokens, from, args, start } = options;
   const range: MapRangeSource = {
     args,
     mermaid: undefined,
@@ -1014,13 +1028,15 @@ export const checkDiagrams = ({
 };
 
 /** 点検する文書ごとに取り込み先を集め、循環を `include_circular`、それ以外を `include_target_missing` のずれにして、マーカーを記載したファイルと行の順に返却する */
-export const checkIncludes = async (options: {
+export const checkIncludes = async ({
+  documents,
+  root,
+}: {
   /** `collectCheckDocuments` の文書 */
   documents: Array<{ path: string; markdown: string }>;
   /** 設定ファイルのフォルダ */
   root: string;
 }): Promise<CheckIssue[]> => {
-  const { documents, root } = options;
   const issues = new Map<string, CheckIssue & { line: number }>();
   for (const doc of documents) {
     const docPath = resolve(root, doc.path);
@@ -1177,12 +1193,15 @@ export const collectCheckIssues = async ({
 };
 
 /** `--text` と一緒に指定できない引数を指定していれば、例外を投げる */
-const checkTextArgs = (options: {
+const checkTextArgs = ({
+  file,
+  key,
+  base,
+}: {
   file?: string | undefined;
   key?: string | undefined;
   base?: string | undefined;
 }): void => {
-  const { file, key, base } = options;
   const others = [
     ...(base !== undefined ? ["--base"] : []),
     ...(file !== undefined ? ["--file"] : []),
@@ -1196,15 +1215,19 @@ const checkTextArgs = (options: {
 };
 
 /** `--text`・`--file`・`--key`・`--base` の組を確認し、一緒に指定できない引数か足りない引数があれば `CliError` を投げる */
-export const validateSourceArgs = (options: {
+export const validateSourceArgs = ({
+  text,
+  file,
+  key,
+  base,
+}: {
   text?: string | undefined;
   file?: string | undefined;
   key?: string | undefined;
   base?: string | undefined;
 }): void => {
-  const { text, file, key, base } = options;
   if (text !== undefined) {
-    checkTextArgs(options);
+    checkTextArgs({ file, key, base });
     return;
   }
   if (file === undefined && key === undefined) {

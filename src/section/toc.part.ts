@@ -16,7 +16,9 @@ const renderLink = (heading: TocHeading): string => {
 };
 
 /** 目次の HTML を返却する。h3 は直前の h2 の入れ子にする */
-export const renderToc = (options: {
+export const renderToc = ({
+  headings,
+}: {
   /** 文書の h2・h3 */
   headings: TocHeading[];
 }): string => {
@@ -32,7 +34,7 @@ export const renderToc = (options: {
     current = undefined;
     children = [];
   };
-  for (const heading of options.headings) {
+  for (const heading of headings) {
     if (heading.level === 2) {
       flush();
       current = heading;

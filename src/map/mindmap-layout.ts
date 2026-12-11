@@ -58,11 +58,13 @@ export type MindmapLayout = {
 type Size = { width: number; height: number };
 
 /** 項目が属する根からの 1 レイヤー目の枝の記載順で、枝の色の名前を返却する */
-export const mindmapBranchColor = (options: {
+export const mindmapBranchColor = ({
+  mindmap,
+  item,
+}: {
   mindmap: Mindmap;
   item: MindmapItem;
 }): string | undefined => {
-  const { mindmap, item } = options;
   const root = mindmap.root;
   if (!root || item.order === root.order) return undefined;
   let branch = item;
@@ -329,21 +331,25 @@ const shiftInto = (placed: MindmapPlacement[]): number => {
 };
 
 /** `tidy` は根を左端に配置して子を右へ、`radial` は根を中央に配置して根の子を左右に振り分け、深いレイヤーほど外へ並べる */
-export const layoutMindmap = (options: {
+export const layoutMindmap = ({
+  mindmap,
+  arrange,
+  collapsed,
+  sizes,
+}: {
   mindmap: Mindmap;
   arrange: MapMindmapArrange;
   collapsed: ReadonlySet<string>;
   sizes: ReadonlyMap<string, Size>;
 }): MindmapLayout => {
-  const { mindmap } = options;
   const top = mindmap.root;
   if (!top) return { items: [], curves: [], width: 0, height: 0 };
   const context: Context = {
     mindmap,
     top,
-    arrange: options.arrange,
-    collapsed: options.collapsed,
-    sizes: options.sizes,
+    arrange,
+    collapsed,
+    sizes,
     blocks: new Map(),
   };
   measureBlock({ context, item: top });

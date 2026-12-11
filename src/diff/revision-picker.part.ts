@@ -26,13 +26,17 @@ export const describeRevision = (revision: DiffRevision): string => {
 };
 
 /** 選ぶ欄の選択肢を並べる。`disabled` の位置は選べなくする */
-const renderOptions = (options: {
+const renderOptions = ({
+  revisions,
+  selected,
+  disabledFrom,
+  disabledAt,
+}: {
   revisions: DiffRevision[];
   selected: string;
   disabledFrom?: number;
   disabledAt?: number;
 }): string => {
-  const { revisions, selected, disabledFrom, disabledAt } = options;
   return revisions
     .map((...[revision, position]) => {
       const disabled =
@@ -44,7 +48,13 @@ const renderOptions = (options: {
 };
 
 /** 部品設計『リビジョンの選択』: 前と後のリビジョンを選ぶ 2 つの欄と、削除した行と追加した行の数の文の HTML を返却する。前の欄では一番新しいリビジョンを、後の欄では前に選んだもの以前のリビジョンを選べなくする */
-export const renderRevisionPicker = (options: {
+export const renderRevisionPicker = ({
+  revisions,
+  before,
+  after,
+  counts,
+  idPrefix,
+}: {
   /** 新しい順のリビジョン */
   revisions: DiffRevision[];
   /** 前の欄で選んだリビジョンの `id` */
@@ -56,7 +66,6 @@ export const renderRevisionPicker = (options: {
   /** `label` と `select` を結ぶ `id` の頭 */
   idPrefix: string;
 }): string => {
-  const { revisions, before, after, counts, idPrefix } = options;
   const prefix = escapeHtml(idPrefix);
   const beforeIndex = revisions.findIndex((revision) => revision.id === before);
   const summary =

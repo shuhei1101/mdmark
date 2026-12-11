@@ -617,13 +617,17 @@ export class MdmarkCommentListElement extends BaseElement {
   }
 
   /** 1 つの場所に描き方の関数の返却値を入れる。失敗したら本文は文字を入れ、ほかは場所を除いてエラーを出す */
-  #fillSlot(options: {
+  #fillSlot({
+    slot,
+    name,
+    comment,
+    render,
+  }: {
     slot: HTMLElement;
     name: "lead" | "body" | "footer";
     comment: MdmarkCommentListItem;
     render: (comment: MdmarkCommentListItem) => unknown;
   }): void {
-    const { slot, name, comment, render } = options;
     const fail = (problem: unknown): void => {
       if (name === "body") {
         slot.textContent = comment.body;

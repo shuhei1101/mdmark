@@ -533,7 +533,10 @@ const checkObject = ({
 };
 
 /** マーカーの設定を、マーカーの JSON Schema で確かめ、誤りの値と知らないキーを除いた設定を返却する。スキーマの無い名前は確かめない */
-export const validateMarkOptions = (options: {
+export const validateMarkOptions = ({
+  name,
+  options,
+}: {
   name: string;
   options: MarkOptions;
 }): {
@@ -541,20 +544,20 @@ export const validateMarkOptions = (options: {
   problems: MarkProblem[];
   unknownKeys: string[];
 } => {
-  const schema = MARK_SCHEMAS[options.name];
+  const schema = MARK_SCHEMAS[name];
   if (schema === undefined) {
-    return { options: options.options, problems: [], unknownKeys: [] };
+    return { options, problems: [], unknownKeys: [] };
   }
   const result = checkObject({
     node: resolve({ node: schema, root: schema }),
     at: {
       root: schema,
-      value: options.options,
+      value: options,
       path: "",
     },
   });
   const checked = isMarkOptions(result.value) ? result.value : {};
-  if (options.name === "features") {
+  if (name === "features") {
     // 機能のマーカーのキーは、設定の `features` の機能の名前に照らす
     for (const key of Object.keys(checked)) {
       if (!Object.hasOwn(DEFAULT_FEATURES, key)) {
@@ -662,29 +665,34 @@ const unappliedTableNotes = (options: MarkOptions): MarkNote[] => {
 };
 
 /** 描くときは画面に出さず点検だけがずれにする注記を作る */
-export const markOptionNotes = (options: {
+export const markOptionNotes = ({
+  name,
+  source,
+  isExtension,
+  unknownKeys,
+  options,
+}: {
   name: string;
   source: "none" | "json" | "legacy" | "invalid";
   options: MarkOptions;
   unknownKeys: string[];
   isExtension: boolean;
 }): MarkNote[] => {
-  const { name } = options;
-  if (options.source === "legacy") {
+  if (source === "legacy") {
     return [
       {
         kind: "legacy_mark",
-        message: options.isExtension
+        message: isExtension
           ? `${name} のマーカーの引数が今の書き方です。拡張と libraries のマーカーは、今の書き方の引数では描かないため、描くときに描きません。mdmark upgrade は書き換えずに移行の報告に挙げるので、引数を JSON のオブジェクトで記載し直してください。`
           : `${name} のマーカーの引数が今の書き方のため、描くときに引数を適用しません。引数を JSON のオブジェクトで記載してください。mdmark upgrade で書き換えられます。`,
       },
     ];
   }
-  if (options.isExtension) {
+  if (isExtension) {
     return [];
   }
   const schema = MARK_SCHEMAS[name];
-  const notes: MarkNote[] = options.unknownKeys.map((path) => {
+  const notes: MarkNote[] = unknownKeys.map((path) => {
     const usable =
       name === "features"
         ? Object.keys(DEFAULT_FEATURES).join("・")
@@ -697,7 +705,7 @@ export const markOptionNotes = (options: {
     };
   });
   if (name === "table") {
-    notes.push(...unappliedTableNotes(options.options));
+    notes.push(...unappliedTableNotes(options));
   }
   return notes;
 };

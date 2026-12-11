@@ -15,21 +15,23 @@ const toPosix = (path: string): string => {
 };
 
 /** `cwd` の下で `pattern` に該当し `exclude` に該当しないファイルの、`cwd` からの相対パスを `/` 区切りで返却する */
-export const globFiles = async (options: {
+export const globFiles = async ({
+  pattern,
+  cwd,
+  exclude,
+}: {
   cwd: string;
   pattern: string;
   exclude: string[];
 }): Promise<string[]> => {
   const found: string[] = [];
-  for await (const entry of glob(options.pattern, {
-    cwd: options.cwd,
-    exclude: options.exclude,
+  for await (const entry of glob(pattern, {
+    cwd,
+    exclude,
     withFileTypes: true,
   })) {
     if (entry.isFile()) {
-      found.push(
-        toPosix(relative(options.cwd, join(entry.parentPath, entry.name))),
-      );
+      found.push(toPosix(relative(cwd, join(entry.parentPath, entry.name))));
     }
   }
   return found.sort();

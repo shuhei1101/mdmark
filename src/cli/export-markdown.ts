@@ -105,7 +105,11 @@ export const registerConfigExtensions = async (
 };
 
 /** 設定の `extensions` を登録してから文書を純粋な Markdown にし、図の SVG を集めて、書き込まずにファイルの中身を返却する */
-export const exportMarkdownFiles = async (options: {
+export const exportMarkdownFiles = async ({
+  file,
+  loaded,
+  distDir,
+}: {
   /** 文書の絶対パス */
   file: string;
   /** 読み込んだ設定 */
@@ -113,7 +117,6 @@ export const exportMarkdownFiles = async (options: {
   /** `dist/` の場所 */
   distDir: string;
 }): Promise<{ markdown: string; images: ImageFile[]; warnings: string[] }> => {
-  const { file, loaded, distDir } = options;
   const { distCss } = await readDistAssets({ distDir, kind: "document" });
   const warnings = await registerConfigExtensions(loaded);
   const source = await readFile(file, "utf8");
@@ -167,7 +170,12 @@ const prepareDir = async (dir: string): Promise<void> => {
 };
 
 /** 出力のフォルダに、`images/` を空にしてから SVG を、最後に Markdown を書き込む */
-export const writeMarkdownFiles = async (options: {
+export const writeMarkdownFiles = async ({
+  dir,
+  name,
+  markdown,
+  images,
+}: {
   /** 出力のフォルダ */
   dir: string;
   /** Markdown のファイル名（拡張子を除く） */
@@ -177,7 +185,6 @@ export const writeMarkdownFiles = async (options: {
   /** `images/` に置く SVG */
   images: ImageFile[];
 }): Promise<{ markdown: string; images: string[] }> => {
-  const { dir, name, markdown, images } = options;
   await prepareDir(dir);
   const imagesDir = join(dir, IMAGES_DIR);
   const markdownFile = join(dir, `${name}.md`);

@@ -85,7 +85,13 @@ export const renderHintMarkup = (hint: {
 };
 
 /** 部品設計『ヒント』: `data-hint` を持つ要素にマーカーか下線とツールチップを付けた HTML（Storybook のストーリーが開く）。`open` のときはツールチップを開いて見せる */
-export const renderHint = (props: {
+export const renderHint = ({
+  text,
+  placement,
+  open = false,
+  style,
+  body: bodyProp,
+}: {
   /** `data-hint` の文 */
   text: string;
   /** マーカーの付け方 */
@@ -97,7 +103,6 @@ export const renderHint = (props: {
   /** 要素に追加する `style`（記載した人が地の色を付けたブロックの要素を見せるときに使用する） */
   style?: string;
 }): string => {
-  const { text, placement, open = false } = props;
   const id = "story-hint";
   const markup = renderHintMarkup({
     tag: placement === "block" ? "div" : "span",
@@ -106,7 +111,7 @@ export const renderHint = (props: {
   });
   const openClass = open ? " is-hint-open" : "";
   const styleAttribute =
-    props.style === undefined ? "" : ` style="${escapeHtml(props.style)}"`;
+    style === undefined ? "" : ` style="${escapeHtml(style)}"`;
   const attributes = Object.entries(markup.attributes)
     .map(([name, value]) =>
       name === "class"
@@ -126,9 +131,9 @@ export const renderHint = (props: {
     : markup.after;
   const frame = `position:relative;padding-block-start:${open ? "6rem" : "0"}`;
   if (placement === "block") {
-    const body = props.body ?? "ブロックの要素の文字";
+    const body = bodyProp ?? "ブロックの要素の文字";
     return `<div style="${frame}"><div${attributes}>${body}${markup.inside}</div>${tip}</div>`;
   }
-  const body = props.body ?? "行内の単語";
+  const body = bodyProp ?? "行内の単語";
   return `<p style="${frame}">本文の<span${attributes}>${body}</span>${tip}を読み込む。</p>`;
 };

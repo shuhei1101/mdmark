@@ -49,12 +49,16 @@ const inRange = ({
 };
 
 /** 変更履歴の表から、バージョンの列が手元のバージョンより新しく目標のバージョン以下の行を、表の並びで返却する */
-export const changelogRows = (options: {
+export const changelogRows = ({
+  text,
+  from,
+  to,
+}: {
   text: string;
   from: string;
   to: string;
 }): ChangelogRow[] => {
-  const lines = options.text.split("\n");
+  const lines = text.split("\n");
   const header = lines.findIndex((line) => HEADER_PATTERN.test(line.trim()));
   if (header < 0) {
     return [];
@@ -66,7 +70,7 @@ export const changelogRows = (options: {
       break;
     }
     const row = rowOf(line);
-    if (row && inRange({ version: row.version, range: options })) {
+    if (row && inRange({ version: row.version, range: { from, to } })) {
       rows.push(row);
     }
   }

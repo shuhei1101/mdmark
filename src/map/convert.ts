@@ -844,11 +844,13 @@ const retiredNameOf = ({
     : undefined;
 
 /** 本文の廃止した `flow`・`sequence` の範囲（コードブロックと行内のコードの中と、`skip` の名前の範囲を除く）を、map の範囲に書き換える。読めない範囲は書き換えず、報告に挙げる */
-export const convertRetiredDiagrams = (options: {
+export const convertRetiredDiagrams = ({
+  markdown,
+  skip,
+}: {
   markdown: string;
   skip: Set<string>;
 }): ConvertResult => {
-  const { markdown, skip } = options;
   const eol = markdown.includes("\r\n") ? "\r\n" : "\n";
   const lines = markdown.split(eol);
   const report: ConvertReportLine[] = [];
@@ -1219,11 +1221,13 @@ export const erToMap = ({
 };
 
 /** 本文の廃止した `er` の範囲（コードブロックと行内のコードの中と、`skip` に `er` があるときの範囲を除く）を map の範囲に書き換える。読めない範囲と記載できない範囲は書き換えず、報告に挙げる */
-export const convertRetiredEr = (options: {
+export const convertRetiredEr = ({
+  markdown,
+  skip,
+}: {
   markdown: string;
   skip: Set<string>;
 }): { markdown: string; report: ConvertReportLine[] } => {
-  const { markdown, skip } = options;
   if (skip.has("er")) return { markdown, report: [] };
   const eol = markdown.includes("\r\n") ? "\r\n" : "\n";
   const lines = markdown.split(eol);

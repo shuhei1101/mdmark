@@ -15,13 +15,17 @@ import { prepareEmbeds, readDistAssets, writeHtml } from "./export.ts";
 import { assembleHtml } from "./html.ts";
 
 /** 最初に開く文書: 無いか、まとめる文書に該当しないときは、まとめる文書の最初の 1 つ（該当しないときは警告を加える） */
-const chooseEntry = (options: {
+const chooseEntry = ({
+  build,
+  first,
+  included,
+  warnings,
+}: {
   build: BuildConfig;
   first: string;
   included: ReadonlySet<string>;
   warnings: string[];
 }): string => {
-  const { build, first, included, warnings } = options;
   if (build.entry === undefined) {
     return first;
   }
@@ -92,7 +96,12 @@ const requireBuild = async (
 };
 
 /** `build` の対象の文書を `kind: bundle` の中身にして `build.out` に HTML を書き込み、書き込んだ絶対パス・`build.out` のままのパス・文書の数・警告を返却する。標準出力・標準エラーには書き込まない */
-export const buildSite = async (options: {
+export const buildSite = async ({
+  cwd,
+  config,
+  keepTraces,
+  distDir,
+}: {
   /** 今のフォルダ */
   cwd: string;
   /** 使用する設定ファイルのパス */
@@ -108,10 +117,10 @@ export const buildSite = async (options: {
   warnings: string[];
 }> => {
   const loaded = await requireConfig({
-    cwd: options.cwd,
-    explicit: options.config,
+    cwd,
+    explicit: config,
   });
-  const hide = options.keepTraces !== true;
+  const hide = keepTraces !== true;
   const { build, paths, first } = await requireBuild(loaded);
   const included = new Set(paths);
   const warnings: string[] = [];
@@ -146,7 +155,7 @@ export const buildSite = async (options: {
   );
 
   const { distCss, viewer, view, map } = await readDistAssets({
-    distDir: options.distDir,
+    distDir,
     kind: "bundle",
   });
   const script = await bundleViewer({

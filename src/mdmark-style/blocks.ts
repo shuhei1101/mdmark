@@ -880,18 +880,25 @@ const csvBlockOf = ({
 };
 
 /** 言語 `tree`・`csv` のコードブロックを、ファイルツリーと表のブロックにする。どちらにもしなければ返却しない */
-const partBlockOf = (options: {
+const partBlockOf = ({
+  parts,
+  lang,
+  source,
+  line,
+  plainTree,
+}: {
   parts: Parts;
   lang: string;
   source: string;
   line: number;
   plainTree: boolean;
 }): ReplyBlock | undefined => {
-  const { parts, lang, source, line } = options;
   if (lang === "tree" && parts.tree) {
     return treeBlockOf({ source, line });
   }
-  const tree = isPlainTree(options) ? treeBlockOf({ source, line }) : undefined;
+  const tree = isPlainTree({ parts, lang, source, plainTree })
+    ? treeBlockOf({ source, line })
+    : undefined;
   if (tree) return tree;
   return lang === "csv" && parts.stack
     ? csvBlockOf({ source, line })
@@ -899,17 +906,22 @@ const partBlockOf = (options: {
 };
 
 /** 言語が tree でなくても、罫線の行を持つコードブロックはファイルツリーにする */
-const isPlainTree = (options: {
+const isPlainTree = ({
+  plainTree,
+  parts,
+  lang,
+  source,
+}: {
   parts: Parts;
   lang: string;
   source: string;
   plainTree: boolean;
 }): boolean =>
-  options.plainTree &&
-  options.parts.tree &&
-  options.parts.code &&
-  !PLAIN_TREE_EXCLUDED_LANGUAGES.includes(options.lang) &&
-  countTreeLines(options.source) >= PLAIN_TREE_MIN_LINES;
+  plainTree &&
+  parts.tree &&
+  parts.code &&
+  !PLAIN_TREE_EXCLUDED_LANGUAGES.includes(lang) &&
+  countTreeLines(source) >= PLAIN_TREE_MIN_LINES;
 
 /** コードブロックの塊 */
 const handleFence = ({
@@ -1116,7 +1128,14 @@ const handleChunk = ({
 };
 
 /** 開閉の範囲の数え方を共有して、本文をブロックに分ける */
-const splitInto = (options: {
+const splitInto = ({
+  text,
+  lineBase,
+  prefixes,
+  parts,
+  foldCount,
+  figures,
+}: {
   text: string;
   parts: Parts;
   foldCount: { value: number };
@@ -1124,18 +1143,18 @@ const splitInto = (options: {
   lineBase: number;
   prefixes: number[];
 }): ReplyBlock[] => {
-  const lines = options.text.split("\n");
+  const lines = text.split("\n");
   const state: State = {
     lines,
-    lineBase: options.lineBase,
-    prefixes: options.prefixes,
-    parts: options.parts,
+    lineBase,
+    prefixes,
+    parts,
     out: [],
     frames: [],
-    foldCount: options.foldCount,
-    figures: options.figures,
+    foldCount,
+    figures,
   };
-  for (const chunk of chunksOf(MD.parse(options.text, {}))) {
+  for (const chunk of chunksOf(MD.parse(text, {}))) {
     handleChunk({ state, chunk });
   }
   while (state.frames.length > 0) {
@@ -1255,20 +1274,23 @@ const numberFigureLinks = ({
 };
 
 /** 返答の Markdown を `ReplyBlock` の並びにする。`parts` でオフにした種類は、その部品の飾りだけを除外したブロックにする */
-export const splitBlocks = (options: {
+export const splitBlocks = ({
+  text,
+  parts,
+}: {
   text: string;
   parts: Parts;
 }): ReplyBlock[] => {
   const figures: Figures = { count: 0, ids: new Map() };
   const blocks = splitInto({
-    text: options.text,
-    parts: options.parts,
+    text,
+    parts,
     foldCount: { value: 0 },
     figures,
     lineBase: 0,
     prefixes: [],
   });
-  if (options.parts.figure && figures.ids.size > 0) {
+  if (parts.figure && figures.ids.size > 0) {
     numberFigureLinks({ blocks, ids: figures.ids });
   }
   return blocks;

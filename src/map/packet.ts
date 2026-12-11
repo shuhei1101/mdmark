@@ -102,7 +102,14 @@ export type PacketMark = {
 };
 
 /** 線の番号・線の ID・設定・補足の packet・色を指定したノードの有無から、印の見た目を決める */
-export const resolvePacketMark = (options: {
+export const resolvePacketMark = ({
+  index,
+  wire,
+  style,
+  override,
+  sourceColor,
+  colored,
+}: {
   index: number;
   wire: string;
   style: PacketStyle;
@@ -114,7 +121,6 @@ export const resolvePacketMark = (options: {
   sourceColor?: string | undefined;
   colored: boolean;
 }): PacketMark => {
-  const { index, wire, style, override, sourceColor, colored } = options;
   const shape =
     override?.shape ??
     (PACKET_SHAPES[index % PACKET_SHAPES.length] satisfies PacketShape);

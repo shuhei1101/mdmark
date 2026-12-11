@@ -170,12 +170,15 @@ const annotationSections = (
 };
 
 /** 説明と注記の有無から、マーカーのボタンのスクリーンリーダー向けの名前を返却する */
-export const infoLabel = (options: {
+export const infoLabel = ({
+  name,
+  described,
+  annotated,
+}: {
   name: string;
   described: boolean;
   annotated: boolean;
 }): string => {
-  const { name, described, annotated } = options;
   if (!annotated) {
     return `「${name}」の説明`;
   }
@@ -336,12 +339,15 @@ export const safeCssColor = (value: string | undefined): string | undefined =>
     : undefined;
 
 /** 線の端の丸・×の `marker` */
-const endMarker = (options: {
+const endMarker = ({
+  markerId,
+  end,
+  color,
+}: {
   markerId: string;
   end: "circle" | "cross";
   color: string;
 }): string => {
-  const { markerId, end, color } = options;
   const shape =
     end === "circle"
       ? `<circle cx="4.5" cy="4.5" r="3.5" fill="var(--mdmark-color-bg)" stroke="${color}" stroke-width="1.5"></circle>`
@@ -350,12 +356,15 @@ const endMarker = (options: {
 };
 
 /** 線の端の丸・×の `marker` と、線に付ける端の属性 */
-const wireEnds = (options: {
+const wireEnds = ({
+  markerId,
+  ends,
+  color,
+}: {
   markerId: string;
   ends: NonNullable<MdmarkWireStyle["ends"]>;
   color: string;
 }): { defs: string; ends: string } => {
-  const { markerId, ends, color } = options;
   const markers: string[] = [];
   let attributes = "";
   for (const side of ["from", "to"] as const) {
@@ -369,13 +378,17 @@ const wireEnds = (options: {
 };
 
 /** 線の矢じりの `marker` と、線に付ける端の属性（矢じりが無ければ空） */
-const wireHead = (options: {
+const wireHead = ({
+  markerId,
+  head,
+  color,
+  both,
+}: {
   markerId: string;
   head: NonNullable<MdmarkWireStyle["head"]>;
   color: string;
   both: boolean | undefined;
 }): { defs: string; ends: string } => {
-  const { markerId, head, color, both } = options;
   if (head === "none") {
     return { defs: "", ends: "" };
   }
@@ -390,7 +403,14 @@ const wireHead = (options: {
 };
 
 /** 設定の線の種類で描く線と、`tip` を持つ線のツールチップを取得する透明の太い線。矢じりは線ごとに線と同じ色の marker を持つ */
-const renderWire = (options: {
+const renderWire = ({
+  id,
+  wireId,
+  d,
+  hit,
+  custom,
+  index,
+}: {
   id: string;
   wireId: string;
   d: string;
@@ -398,7 +418,6 @@ const renderWire = (options: {
   custom: MdmarkWireStyle;
   index: number;
 }): string => {
-  const { id, wireId, d, hit, custom, index } = options;
   const stroke = safeCssColor(custom.stroke);
   const color = stroke ?? wireColor(custom.color);
   const dash = MAP_DASHES[custom.dash ?? "solid"];
@@ -423,7 +442,16 @@ const renderWire = (options: {
 };
 
 /** 線のラベル。`tip` を持つラベルはフォーカスでき、ツールチップを指す */
-const renderLabel = (options: {
+const renderLabel = ({
+  wireId,
+  label,
+  tip,
+  at,
+  tips,
+  annotations,
+  beside: besideOption,
+  text: textOption,
+}: {
   wireId: string;
   label: string | undefined;
   tip: string | undefined;
@@ -435,13 +463,12 @@ const renderLabel = (options: {
   /** 線の横に置くラベルか */
   beside?: boolean | undefined;
 }): string => {
-  const { wireId, label, tip, at, tips, annotations } = options;
   const line = "map";
-  const beside = options.beside ? " data-beside" : "";
+  const beside = besideOption ? " data-beside" : "";
   if (label === undefined || label === "") {
     return "";
   }
-  const text = safeCssColor(options.text);
+  const text = safeCssColor(textOption);
   const style = boxStyle({
     x: at[0],
     y: at[1],
@@ -480,13 +507,17 @@ const labelPosition = (points: Array<[number, number]>): [number, number] => {
 };
 
 /** 説明か注記を持つノードの、右上のマーカー（ツールチップを追加する）。持たないか `hints` がオフなら空 */
-const nodeInfo = (options: {
+const nodeInfo = ({
+  node,
+  tips,
+  hints,
+  annotations,
+}: {
   node: MdmarkDiagramNode;
   tips: TipList;
   hints: boolean;
   annotations?: DiagramAnnotations | undefined;
 }): string => {
-  const { node, tips, hints, annotations } = options;
   const described = node.hint !== undefined && node.hint !== "";
   const notes = annotations?.items[node.id];
   const annotated = (notes?.length ?? 0) > 0;
@@ -509,7 +540,15 @@ const nodeInfo = (options: {
 const NODE_IMAGE_URL = /^(?:data:|https?:|(?![a-z][a-z0-9+.-]*:))/i;
 
 /** ノード 1 つ（種類の行・名前・補足と、`hint` を持つノードの右上のマーカー）の HTML。`hints` がオフならマーカーを配置しない */
-const renderNode = (options: {
+const renderNode = ({
+  node,
+  box,
+  tips,
+  lookup,
+  found,
+  hints,
+  annotations,
+}: {
   node: MdmarkDiagramNode;
   box: { x: number; y: number; w: number; h: number };
   tips: TipList;
@@ -518,14 +557,13 @@ const renderNode = (options: {
   hints: boolean;
   annotations?: DiagramAnnotations | undefined;
 }): string => {
-  const { node, box, tips, lookup, found } = options;
   const context = { tips, lookup, found };
   const name = renderText({ text: node.name, context });
   const sub =
     node.sub === undefined
       ? ""
       : `<span class="mdmark-diagram-node-sub">${renderText({ text: node.sub, context })}</span>`;
-  const info = nodeInfo(options);
+  const info = nodeInfo({ node, tips, hints, annotations });
   // リンク先を持つノード: ノードの全体を覆うリンクを配置し、右上のマーカーはリンクの後ろ（リンクの外）に配置する
   const link =
     node.href === undefined
@@ -587,7 +625,17 @@ const mermaidColors = (style: MdmarkNodeStyle): string => {
 };
 
 /** map の構成図のノード: 設定の種類の名前・アイコン・構造・色で描く。種類の行は名前もアイコンも無いときも高さを取る空の行にする */
-const renderStyledNode = (options: {
+const renderStyledNode = ({
+  node,
+  style,
+  box,
+  classes,
+  name,
+  image,
+  sub,
+  link,
+  info,
+}: {
   node: Pick<MdmarkDiagramNode, "id" | "name">;
   style: MdmarkNodeStyle;
   box: { x: number; y: number; w: number; h: number };
@@ -599,7 +647,6 @@ const renderStyledNode = (options: {
   link: string;
   info: string;
 }): string => {
-  const { node, style, box, classes, name, image, sub, link, info } = options;
   const icon = kindIcon(style.icon);
   const label =
     style.label === undefined ? "" : `<span>${escapeHtml(style.label)}</span>`;
@@ -610,7 +657,14 @@ const renderStyledNode = (options: {
 };
 
 /** 説明を持つグループのタイトルの右のマーカー（説明が無ければ空） */
-export const groupInfo = (options: {
+export const groupInfo = ({
+  hint,
+  label,
+  owner,
+  tips,
+  annotations,
+  ownerId,
+}: {
   hint: string | undefined;
   label: string;
   owner: string;
@@ -620,7 +674,6 @@ export const groupInfo = (options: {
   /** 注記を持つときの持ち主の `id` */
   ownerId?: string | undefined;
 }): string => {
-  const { hint, label, owner, tips, annotations, ownerId } = options;
   const described = hint !== undefined && hint !== "";
   const annotated = (annotations?.length ?? 0) > 0;
   if (!described && !annotated) {
@@ -972,7 +1025,16 @@ export const renderDiagramFrame = ({
 export type DiagramKind = Exclude<DiagramFrame["kind"], "mermaid" | "map">;
 
 /** 図を描く: グラフの中身を描き、凡例を決めて枠に差す */
-export const renderDiagram = (options: {
+export const renderDiagram = ({
+  kind,
+  definition,
+  id,
+  zoom,
+  fit,
+  modal,
+  panelOpen,
+  resizable = true,
+}: {
   kind: DiagramKind;
   definition: LegendDefinition;
   /** ツールチップと矢じりの `id` の頭 */
@@ -985,16 +1047,6 @@ export const renderDiagram = (options: {
   /** 右上のパネルを開いた状態で描くか（ストーリーの状態だけが指定する） */
   panelOpen?: boolean;
 }): string => {
-  const {
-    kind,
-    definition,
-    id,
-    zoom,
-    fit,
-    modal,
-    panelOpen,
-    resizable = true,
-  } = options;
   const part = renderChart({ definition, id });
   return renderDiagramFrame({
     frame: {

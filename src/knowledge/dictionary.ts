@@ -295,7 +295,14 @@ const addGlossary = ({
 };
 
 /** 索引の用語・描く文書の表の用語・参照の表の用語・文書の別名から辞書を作る */
-export const buildDictionary = (options: {
+export const buildDictionary = ({
+  index,
+  docId,
+  ownGlossary,
+  references,
+  features,
+  aliases,
+}: {
   /** 索引 */
   index?: MdmarkIndex | undefined;
   /** 描く文書の索引の `id` */
@@ -309,8 +316,7 @@ export const buildDictionary = (options: {
   /** 文書で決まった機能のオン・オフ */
   features: Record<string, boolean>;
 }): Dictionary => {
-  const { index, docId, ownGlossary, references, features } = options;
-  const usable = usableAliases(options.aliases ?? []);
+  const usable = usableAliases(aliases ?? []);
   const maps: DictionaryMaps = {
     terms: new Map(),
     plainTerms: new Map(),

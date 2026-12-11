@@ -957,11 +957,13 @@ export class ConfigNotFoundError extends Error {
 }
 
 /** `MDMARK_CONFIG`、無ければ `${XDG_CONFIG_HOME:-{home}/.config}/mdmark/settings.yaml` を返却する */
-export const resolveSettingsPath = (options: {
+export const resolveSettingsPath = ({
+  env,
+  home,
+}: {
   env: Record<string, string | undefined>;
   home: string;
 }): string => {
-  const { env, home } = options;
   if (env.MDMARK_CONFIG) {
     return env.MDMARK_CONFIG;
   }
@@ -970,18 +972,22 @@ export const resolveSettingsPath = (options: {
 };
 
 /** `cwd` から上へ `mdmark.config.yaml` を探し、上 → 近いの順に返却する */
-export const findConfigChain = async (options: {
+export const findConfigChain = async ({
+  cwd,
+  isFile,
+  cascade,
+}: {
   cwd: string;
   cascade: boolean;
   isFile: (path: string) => Promise<boolean>;
 }): Promise<string[]> => {
   const found: string[] = [];
-  let dir = options.cwd;
+  let dir = cwd;
   for (;;) {
     const path = join(dir, CONFIG_FILE);
-    if (await options.isFile(path)) {
+    if (await isFile(path)) {
       found.push(path);
-      if (!options.cascade) {
+      if (!cascade) {
         break;
       }
     }
@@ -1114,23 +1120,29 @@ const mapConfigPaths = ({
 };
 
 /** 1 つの層の設定の相対パスの値を、その層のファイルのフォルダから絶対パスにする（指定した設定は書き換えない） */
-export const absolutizeConfigPaths = (options: {
+export const absolutizeConfigPaths = ({
+  config,
+  dir,
+}: {
   config: CliConfig;
   dir: string;
 }): CliConfig =>
   mapConfigPaths({
-    config: options.config,
-    map: (value) => absolutize({ value, dir: options.dir }),
+    config,
+    map: (value) => absolutize({ value, dir }),
   });
 
 /** 重ねた設定のパスの値のうち `dir` の下のものを `dir` からの相対パスに戻す（CLI が最も近い設定ファイルのフォルダを基準に読み込むため） */
-export const relativizeConfigPaths = (options: {
+export const relativizeConfigPaths = ({
+  config,
+  dir,
+}: {
   config: CliConfig;
   dir: string;
 }): CliConfig =>
   mapConfigPaths({
-    config: options.config,
-    map: (value) => relativize({ value, dir: options.dir }),
+    config,
+    map: (value) => relativize({ value, dir }),
   });
 
 /** 前の値と後の値を重ねる。どちらもマップならキーごとに、それ以外は後の値 */
@@ -1178,12 +1190,15 @@ const isInside = ({ path, dir }: { path: string; dir: string }): boolean => {
 };
 
 /** 基準のフォルダの中なら相対パス、外ならホームを `~` にしたパスを返却する（区切りは `/`） */
-export const displayConfigPath = (options: {
+export const displayConfigPath = ({
+  path,
+  base,
+  home,
+}: {
   path: string;
   base: string;
   home: string;
 }): string => {
-  const { path, base, home } = options;
   if (isInside({ path, dir: base })) {
     return relative(base, path).split(sep).join("/");
   }
@@ -1314,30 +1329,46 @@ const readLayer = async ({
 
 /** 端末の設定と上のフォルダの設定ファイルを読み込み、構造を検めて、相対パスを絶対パスにしてから重ねる */
 /** 重ねる文書のフォルダの設定ファイルのパス（上のフォルダから順）。指定したファイルがあればそれだけ、無ければ見つからないエラーを投げる */
-const folderConfigPaths = async (options: {
+const folderConfigPaths = async ({
+  explicit,
+  cwd,
+  cascade,
+  isFile,
+  explicitName,
+}: {
   cwd: string;
   explicit?: string | undefined;
   explicitName: string;
   cascade: boolean;
   isFile: (path: string) => Promise<boolean>;
 }): Promise<string[]> => {
-  if (options.explicit === undefined) {
+  if (explicit === undefined) {
     return findConfigChain({
-      cwd: options.cwd,
-      cascade: options.cascade,
-      isFile: options.isFile,
+      cwd,
+      cascade,
+      isFile,
     });
   }
-  const path = resolve(options.cwd, options.explicit);
-  if (!(await options.isFile(path))) {
+  const path = resolve(cwd, explicit);
+  if (!(await isFile(path))) {
     throw new ConfigNotFoundError(
-      `${options.explicit} が見つかりません（${options.explicitName}）。パスを修正するか、mdmark init で配置してください。`,
+      `${explicit} が見つかりません（${explicitName}）。パスを修正するか、mdmark init で配置してください。`,
     );
   }
   return [path];
 };
 
-export const loadLayeredConfig = async (options: {
+export const loadLayeredConfig = async ({
+  readFile,
+  keepInvalid,
+  purpose,
+  cwd,
+  explicit,
+  env,
+  home,
+  isFile,
+  explicitName,
+}: {
   cwd: string;
   explicit?: string | undefined;
   purpose: "preview" | "export";
@@ -1361,7 +1392,7 @@ export const loadLayeredConfig = async (options: {
     path: string;
     layer: ConfigFile["layer"];
   }): Promise<{ raw: unknown; config: CliConfig } | undefined> => {
-    const read = await readLayer({ path, readFile: options.readFile });
+    const read = await readLayer({ path, readFile });
     if (read.kind === "missing") {
       return undefined;
     }
@@ -1382,13 +1413,13 @@ export const loadLayeredConfig = async (options: {
         : [];
     const found = [...shape.issues, ...own];
     issues.push(...found);
-    if (found.length > 0 && !options.keepInvalid) {
+    if (found.length > 0 && !keepInvalid) {
       return undefined;
     }
     return { raw: read.raw, config: shape.config };
   };
 
-  const settingsPath = resolveSettingsPath(options);
+  const settingsPath = resolveSettingsPath({ env, home });
   const settings = await take({ path: settingsPath, layer: "settings" });
   const settingsRaw = settings && isRecord(settings.raw) ? settings.raw : {};
   const switches = isRecord(settingsRaw.config) ? settingsRaw.config : {};
@@ -1403,7 +1434,13 @@ export const loadLayeredConfig = async (options: {
     });
   }
 
-  const paths = await folderConfigPaths({ ...options, cascade });
+  const paths = await folderConfigPaths({
+    cwd,
+    explicit,
+    isFile,
+    explicitName,
+    cascade,
+  });
   for (const path of paths) {
     const taken = await take({ path, layer: "folder" });
     if (taken) {
@@ -1418,7 +1455,7 @@ export const loadLayeredConfig = async (options: {
   }
 
   const used =
-    options.purpose === "export" && !applyToExport
+    purpose === "export" && !applyToExport
       ? layers.filter((layer) => layer.file.layer !== "settings")
       : layers;
   return {

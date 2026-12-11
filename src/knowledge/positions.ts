@@ -40,13 +40,17 @@ const DROPPED_TAGS = new Set([
 ]);
 
 /** 本文の位置の実体参照が、照合した文字の位置から始まる文字に戻るなら、実体参照とその戻した文字 */
-const entityAt = (options: {
+const entityAt = ({
+  body,
+  at,
+  text,
+  position,
+}: {
   body: string;
   at: number;
   text: string;
   position: number;
 }): { entity: string; decoded: string } | undefined => {
-  const { body, at, text, position } = options;
   if (body[at] !== "&") {
     return undefined;
   }
@@ -63,13 +67,17 @@ const entityAt = (options: {
 };
 
 /** 照合した文字を本文へ当てる 1 歩: 当てた文字ごとの本文の位置と、次の本文の位置と照合した文字の位置 */
-const alignStep = (options: {
+const alignStep = ({
+  body,
+  text,
+  at,
+  position,
+}: {
   body: string;
   text: string;
   at: number;
   position: number;
 }): { offsets: number[]; at: number; position: number } => {
-  const { body, text, at, position } = options;
   // 本文の最後まで探しても該当しない文字は、本文の終わりを指す
   if (at >= body.length) {
     return { offsets: [body.length], at, position: position + 1 };
@@ -80,7 +88,7 @@ const alignStep = (options: {
     return { offsets: [at], at: at + 2, position: position + 1 };
   }
   // 実体参照は、戻した文字の長さぶん同じ位置を指す
-  const found = entityAt(options);
+  const found = entityAt({ body, text, at, position });
   if (found) {
     return {
       offsets: Array.from({ length: found.decoded.length }, () => at),
@@ -96,14 +104,17 @@ const alignStep = (options: {
 };
 
 /** 本文の位置 `cursor` から、照合した文字を 1 文字ずつ本文へ当て、各文字の本文の位置と当て終えた位置を返却する */
-export const alignText = (options: {
+export const alignText = ({
+  body,
+  text,
+  cursor,
+}: {
   body: string;
   cursor: number;
   text: string;
 }): { offsets: number[]; end: number } => {
-  const { body, text } = options;
   const offsets: number[] = [];
-  let at = options.cursor;
+  let at = cursor;
   let position = 0;
   while (position < text.length) {
     const step = alignStep({ body, text, at, position });
@@ -116,12 +127,15 @@ export const alignText = (options: {
 };
 
 /** リンクのタイトルの引用符なら、閉じの引用符の位置（引用符でないか閉じが無ければ `position`）。引用符の中の括弧は数えない */
-const skipTitleQuote = (options: {
+const skipTitleQuote = ({
+  body,
+  position,
+  open,
+}: {
   body: string;
   position: number;
   open: string;
 }): number => {
-  const { body, position, open } = options;
   const char = body[position] ?? "";
   const quote =
     open === "(" &&
@@ -135,13 +149,17 @@ const skipTitleQuote = (options: {
 };
 
 /** `at` の開き括弧から、入れ子を数えて閉じ括弧の次の位置を返却する。閉じが無いときは開き括弧の次の位置 */
-const skipGroup = (options: {
+const skipGroup = ({
+  body,
+  at,
+  open,
+  close,
+}: {
   body: string;
   at: number;
   open: string;
   close: string;
 }): number => {
-  const { body, at, open, close } = options;
   let depth = 0;
   for (let position = at; position < body.length; position++) {
     const char = body[position];
@@ -320,16 +338,19 @@ const ADVANCES = new Map<string, Advance>([
 ]);
 
 /** 行内のトークンの子を頭から本文へ当て、照合してよい `text` の子ごとに各文字の本文の位置を返却する */
-export const inlineOffsets = (options: {
+export const inlineOffsets = ({
+  body,
+  inline,
+  start,
+}: {
   body: string;
   inline: Token;
   start: number;
 }): { byChild: Map<number, number[]>; end: number } => {
-  const { body, inline } = options;
   const keep = new Set(matchableChildren(inline));
   const byChild = new Map<number, number[]>();
   const lines = inline.content.split("\n");
-  const first = locateLine({ body, from: options.start, line: lines[0] ?? "" });
+  const first = locateLine({ body, from: start, line: lines[0] ?? "" });
   const context: InlineContext = { body, first, lines };
   let cursor = first;
   (inline.children ?? []).forEach((...[child, position]) => {

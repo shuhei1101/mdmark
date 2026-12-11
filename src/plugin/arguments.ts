@@ -206,13 +206,15 @@ const describeMismatch = ({
 };
 
 /** 引数をツールの引数の構造で検査し、最初に合わないところを、何が合わないかと修正方法の日本語の 1 文で返却する。合えば `undefined` */
-export const checkArguments = (options: {
+export const checkArguments = ({
+  schema,
+  args,
+}: {
   /** 引数の構造 */
   schema: ToolInputSchema;
   /** 指定された引数 */
   args: unknown;
 }): string | undefined => {
-  const { schema, args } = options;
   if (!isRecord(args)) {
     return "引数はオブジェクトで指定してください。";
   }

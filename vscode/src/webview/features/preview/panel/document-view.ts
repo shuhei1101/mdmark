@@ -166,7 +166,11 @@ const loadAxe = async (): Promise<NonNullable<AxeGlobal["axe"]>> => {
 };
 
 /** 描く先を包む要素と保存した状態を受け、`DocumentView` を作る */
-export const createDocumentView = (options: {
+export const createDocumentView = ({
+  root,
+  mdmark: mdmarkOption,
+  saved: savedOption,
+}: {
   /** 描く先を包む要素（`#mdmark-preview`） */
   root: HTMLElement;
   /** 再作成した Webview が `getState` で読み込んだ状態 */
@@ -174,14 +178,13 @@ export const createDocumentView = (options: {
   /** 読み込んだ配布物（単体テストが指定する） */
   mdmark?: Mdmark;
 }): DocumentView => {
-  const { root } = options;
   let element: HTMLElement | undefined;
-  let mdmark = options.mdmark;
+  let mdmark = mdmarkOption;
   let handle: MountHandle | undefined;
   let configKey: string | undefined;
   let pendingScrollTop: number | undefined;
   let diffTexts: DiffTexts | undefined;
-  let saved = options.saved;
+  let saved = savedOption;
   let uri: string | undefined;
 
   /** 描いた文書の要素の `getBoundingClientRect` の値を `scrollTop` の単位に換算する倍率。CSS の `zoom` の中の要素の `getBoundingClientRect` が倍率をかける前の値を返すブラウザ（VS Code の Webview）では `zoom` の値、かけた後の値を返すブラウザでは 1 */

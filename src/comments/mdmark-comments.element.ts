@@ -47,7 +47,11 @@ export type MdmarkSelectionActionDetail = MdmarkCommentQuoteDetail & {
 type ResolvedAction = MdmarkSelectionAction & { svg?: string };
 
 /** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
-export const resolveActionIcons = async (options: {
+export const resolveActionIcons = async ({
+  actions,
+  importModule,
+  fetchHead,
+}: {
   /** `checkSelectionActions` の `actions` */
   actions: Array<MdmarkSelectionAction & { index: number }>;
   /** モジュールを読み込む関数（省くと `findIconNode` の既定） */
@@ -58,7 +62,6 @@ export const resolveActionIcons = async (options: {
   buttons: ResolvedAction[];
   missing: Array<{ index: number; name: string }>;
 }> => {
-  const { actions, importModule, fetchHead } = options;
   const names = [...new Set(actions.map((action) => action.icon))];
   const found = new Map(
     await Promise.all(
@@ -131,14 +134,19 @@ const BaseElement: typeof HTMLElement =
 type CommentsIssue = { name: string; reason: string };
 
 /** `comments`・`editable`・`removable`・`externalForm`・`matchIgnore` を確かめ、誤りがあれば最初の 1 つを返却する */
-const checkComments = (options: {
+const checkComments = ({
+  comments,
+  editable,
+  removable,
+  externalForm,
+  matchIgnore,
+}: {
   comments: unknown;
   editable: unknown;
   removable: unknown;
   externalForm: unknown;
   matchIgnore: unknown;
 }): CommentsIssue | undefined => {
-  const { comments, editable, removable, externalForm, matchIgnore } = options;
   if (!Array.isArray(comments)) {
     return {
       name: "comments",

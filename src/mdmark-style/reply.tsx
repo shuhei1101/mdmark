@@ -80,13 +80,17 @@ const hashText = (text: string): string => {
 };
 
 /** 開閉のボタンと、開いているときの中身を描く。押すと状態を反転して描き直す */
-export const renderFold = (options: {
+export const renderFold = ({
+  key,
+  title,
+  body,
+  context,
+}: {
   key: string;
   title: string;
   body: () => UiNode;
   context: RenderContext;
 }): UiNode => {
-  const { key, title, body, context } = options;
   const { Box, Button } = context.elements;
   const open = foldStates.get(key) ?? false;
   const toggle = () => {
@@ -116,12 +120,15 @@ const ruleLine = ({
   `${left}${widths.map((width) => "─".repeat(width + 2)).join(middle)}${right}`;
 
 /** 表の行（折り返したセル）を、行ごとの文字列にする */
-const rowLines = (options: {
+const rowLines = ({
+  cells,
+  widths,
+  wrap,
+}: {
   cells: string[];
   widths: number[];
   wrap: boolean;
 }) => {
-  const { cells, widths, wrap } = options;
   const wrapped = widths.map((...[width, index]) => {
     const text = cells[index] ?? "";
     return wrap ? wrapCell({ text, width }) : [text];
@@ -199,16 +206,21 @@ const renderTable = ({
   });
   const border = styleColor({ name: "border", theme: context.theme });
   /** 1 行の、セルごとの部品。行内の記法は 1 行に収まるセルだけに描き、行の詳細の Button は行の 1 行目の先頭のセルに描く */
-  const cellNodes = (options: {
+  const cellNodes = ({
+    columns,
+    raw: rawOption,
+    toggle: toggleOption,
+    bold,
+  }: {
     raw: string[] | undefined;
     columns: string[];
     bold: boolean;
     toggle: UiNode | undefined;
   }): { nodes: UiNode[]; rich: boolean } => {
     let rich = false;
-    const nodes = options.columns.map((...[cell, index]) => {
-      const raw = options.raw?.[index];
-      const toggle = index === 0 ? options.toggle : undefined;
+    const nodes = columns.map((...[cell, index]) => {
+      const raw = rawOption?.[index];
+      const toggle = index === 0 ? toggleOption : undefined;
       if (raw === undefined && toggle !== undefined) {
         rich = true;
         const rest = cell.startsWith(ROW_TOGGLE_TEXT)
@@ -217,14 +229,14 @@ const renderTable = ({
         return [
           toggle,
           h(Text, null, " "),
-          h(Text, options.bold ? { bold: true } : null, rest),
+          h(Text, bold ? { bold: true } : null, rest),
         ];
       }
       if (
         raw === undefined ||
         (toggle === undefined && !hasInline({ cell: raw, context }))
       ) {
-        return h(Text, options.bold ? { bold: true } : null, cell);
+        return h(Text, bold ? { bold: true } : null, cell);
       }
       rich = true;
       const drawn = `${toggle === undefined ? "" : ROW_TOGGLE_TEXT}${cellText({ cell: raw, context })}`;
@@ -240,7 +252,7 @@ const renderTable = ({
           marks: [],
           parts: context.parts,
           theme: context.theme,
-          ...(options.bold ? { base: { bold: true } } : {}),
+          ...(bold ? { base: { bold: true } } : {}),
         }),
         h(Text, null, pad),
       ];
@@ -278,25 +290,29 @@ const renderTable = ({
       : h(Text, { key }, ...children);
   };
   /** 見出しか本文の 1 行を、折り返した行ごとの部品にする */
-  const rowNodes = (options: {
+  const rowNodes = ({
+    shownCells,
+    key,
+    bold,
+    raw,
+    toggle,
+  }: {
     key: string;
     raw: string[];
     shownCells: string[];
     bold: boolean;
     toggle?: UiNode;
   }): UiNode[] => {
-    const lines = rowLines({ cells: options.shownCells, widths, wrap });
+    const lines = rowLines({ cells: shownCells, widths, wrap });
     const single = lines.length === 1;
     return lines.map((...[columns, index]) =>
       lineNode({
-        key: `${options.key}-${index}`,
+        key: `${key}-${index}`,
         columns,
         options: {
-          bold: options.bold,
-          ...(single ? { raw: options.raw } : {}),
-          ...(index === 0 && options.toggle !== undefined
-            ? { toggle: options.toggle }
-            : {}),
+          bold,
+          ...(single ? { raw } : {}),
+          ...(index === 0 && toggle !== undefined ? { toggle } : {}),
         },
       }),
     );
@@ -564,11 +580,13 @@ const renderBlocks =
     );
 
 /** `ReplyBlock` 1 つを部品の木にする */
-export const renderBlock = (options: {
+export const renderBlock = ({
+  block,
+  context,
+}: {
   block: ReplyBlock;
   context: RenderContext;
 }): UiNode => {
-  const { block, context } = options;
   const { Box, Text } = context.elements;
   switch (block.kind) {
     case "table":

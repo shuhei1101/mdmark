@@ -48,11 +48,11 @@ const once = (detach: () => void): (() => void) => {
 };
 
 /** 要素の中にビューを描く。引数を同期で検め、ビューの部品のモジュールを読み込んで描く */
-export const mountView = (
-  options: MdmarkViewOptions & { el: HTMLElement },
-): Promise<MdmarkViewHandle> => {
-  checkViewOptions(options);
-  const { el, ...opts } = options;
+export const mountView = ({
+  el,
+  ...opts
+}: MdmarkViewOptions & { el: HTMLElement }): Promise<MdmarkViewHandle> => {
+  checkViewOptions({ el, ...opts });
   // 同じ要素へ 2 回目の呼び出しは、前を先に片付ける
   mountedViews.get(el)?.destroy();
   let stop: (() => void) | undefined;
@@ -96,14 +96,16 @@ export const mountView = (
 };
 
 /** 要素の中の選んだ箇所にコメントを付けられるようにする。引数を同期で検め、コメントの部品のモジュールを読み込んで付ける */
-export const mountComments = (options: {
+export const mountComments = ({
+  el,
+  ...opts
+}: {
   el: HTMLElement;
   store: MdmarkCommentStore;
   docId: string;
   matchIgnore?: string;
 }): Promise<MdmarkCommentsHandle> => {
-  checkCommentOptions(options);
-  const { el, ...opts } = options;
+  checkCommentOptions({ el, ...opts });
   mountedComments.get(el)?.destroy();
   let stop: (() => void) | undefined;
   let destroyed = false;
@@ -186,7 +188,18 @@ const placeMapNotices = (root: HTMLElement): void => {
 };
 
 /** `mount` が描くたびに呼ぶ。ビューのマーカーとコメントの機能があるときだけ部品のモジュールを読み込んで付け、削除する関数と付けたコメントの操作を返却する */
-export const attachParts = (options: {
+export const attachParts = ({
+  root,
+  features,
+  commentStore,
+  docId,
+  isCurrent,
+  warned,
+  config,
+  resolveIdLink,
+  icons,
+  mapStates,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 文書で決まった機能のオン・オフ */
@@ -208,7 +221,6 @@ export const attachParts = (options: {
   /** map の図の状態の記録（`DocumentStates` の `mapStates`。省くと `attachMap` ごとに空の記録） */
   mapStates?: Map<string, Partial<MapState>> | undefined;
 }): PartsHandle => {
-  const { root, features, commentStore, docId, isCurrent, warned } = options;
   const detachers: Array<() => void> = [];
   let detached = false;
   // 付けたコメントの操作と、それを得るまでの待ち（読み込めない・削除したときは `undefined` で解決する）
@@ -244,7 +256,6 @@ export const attachParts = (options: {
       })
       .catch((error: unknown) => report({ name: "view", error }));
   }
-  const { config } = options;
   if (
     features.map === true &&
     config !== undefined &&
@@ -258,9 +269,9 @@ export const attachParts = (options: {
               root,
               config,
               hooks: {
-                resolveIdLink: options.resolveIdLink,
-                icons: options.icons,
-                states: options.mapStates,
+                resolveIdLink,
+                icons,
+                states: mapStates,
               },
             }),
           );

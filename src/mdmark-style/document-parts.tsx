@@ -18,12 +18,15 @@ export type RenderBody = (blocks: ReplyBlock[]) => UiNode;
 const TREE_NOTE_GAP = 2;
 
 /** `steps` のブロックを、見出しの色の太字の番号と項目の中身の行と、項目の間の罫線の色の `│` の行で描く */
-export const renderSteps = (options: {
+export const renderSteps = ({
+  block,
+  context,
+  renderBody,
+}: {
   block: ReplyBlock;
   context: RenderContext;
   renderBody: RenderBody;
 }): UiNode => {
-  const { block, context, renderBody } = options;
   const { Box, Text } = context.elements;
   const items = block.steps?.items ?? [];
   const heading = styleColor({ name: "heading", theme: context.theme });
@@ -47,11 +50,13 @@ export const renderSteps = (options: {
 };
 
 /** `tree` のブロックを、行ごとに薄い色の罫線・本文の色の名前・同じ桁にそろえた薄い色の注釈の Text で描く */
-export const renderTree = (options: {
+export const renderTree = ({
+  block,
+  context,
+}: {
   block: ReplyBlock;
   context: RenderContext;
 }): UiNode => {
-  const { block, context } = options;
   const { Box, Text } = context.elements;
   const lines = block.tree?.lines ?? [];
   const noteAt = Math.max(
@@ -79,12 +84,15 @@ export const renderTree = (options: {
 };
 
 /** `stack` のブロックの区切りを記載した順に縦に並べる。タブはタブ名を見出しで描き、中身を 2 桁字下げする */
-export const renderStack = (options: {
+export const renderStack = ({
+  block,
+  context,
+  renderBody,
+}: {
   block: ReplyBlock;
   context: RenderContext;
   renderBody: RenderBody;
 }): UiNode => {
-  const { block, context, renderBody } = options;
   const { Box, Text } = context.elements;
   const heading = styleColor({ name: "heading", theme: context.theme });
   return h(
@@ -112,12 +120,15 @@ export const renderStack = (options: {
 };
 
 /** 詳細を持つ行の先頭のセルに配置する開閉の Button と、開いているときの詳細を返却する。押すと状態を反転して描き直す */
-export const renderRowDetail = (options: {
+export const renderRowDetail = ({
+  key,
+  body,
+  context,
+}: {
   key: string;
   body: () => UiNode;
   context: RenderContext;
 }): { toggle: UiNode; detail?: UiNode } => {
-  const { key, body, context } = options;
   const { Box, Button } = context.elements;
   const open = foldStates.get(key) ?? false;
   const toggle = h(Button, {

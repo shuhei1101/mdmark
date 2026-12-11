@@ -221,14 +221,18 @@ const excludedLines = (text: string): Set<number> => {
 };
 
 /** 行の中で、行内のコード・リンクの範囲に入るか */
-const insideInline = (options: {
+const insideInline = ({
+  line,
+  start,
+  end,
+}: {
   line: string;
   start: number;
   end: number;
 }) => {
-  for (const match of options.line.matchAll(INLINE_EXCLUDED)) {
+  for (const match of line.matchAll(INLINE_EXCLUDED)) {
     const from = match.index;
-    if (options.start < from + match[0].length && options.end > from) {
+    if (start < from + match[0].length && end > from) {
       return true;
     }
   }
@@ -236,11 +240,13 @@ const insideInline = (options: {
 };
 
 /** メッセージの本文を照合し、用語ごとの最初の出現だけを、出た順の脚注の番号を付けて返却する */
-export const matchTerms = (options: {
+export const matchTerms = ({
+  glossary,
+  text,
+}: {
   glossary: Glossary;
   text: string;
 }): TermMark[] => {
-  const { glossary, text } = options;
   const matches = collectMatches({
     index: {
       ...glossary.index,

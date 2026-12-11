@@ -33,14 +33,17 @@ const firstLineOf = ({
 };
 
 /** 引用の最初の段落の 1 行目（最初の `softbreak` の手前まで）から、注意書きの種類・開閉・タイトルの HTML を読み込む。注意書きでなければ `undefined` */
-export const readCallout = (options: {
+export const readCallout = ({
+  state,
+  tokens,
+  openIndex,
+}: {
   state: StateCore;
   tokens: Token[];
   openIndex: number;
 }):
   | { kind: CalloutKind; collapsed: boolean; open: boolean; title?: string }
   | undefined => {
-  const { state, tokens, openIndex } = options;
   const [first, ...others] = firstLineOf({ tokens, openIndex });
   const match =
     first?.type === "text" ? CALLOUT_PATTERN.exec(first.content) : null;

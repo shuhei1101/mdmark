@@ -1443,7 +1443,11 @@ const finish = ({
 };
 
 /** 5 種類の Mermaid を、種類ごとの読み取りで共通の `AxisGrid` に読む */
-export const parseAxisGrid = (options: {
+export const parseAxisGrid = ({
+  kind,
+  source,
+  mainBranchName,
+}: {
   kind: AxisGridKind;
   source: string;
   /** Git グラフの最初のブランチの名前（省くと `source` の front matter と `%%{init}` から読み取り、無ければ `main`） */
@@ -1452,17 +1456,17 @@ export const parseAxisGrid = (options: {
   const state = emptyState();
   const firstWord = readKind({
     input: {
-      kind: options.kind,
-      source: options.source,
-      mainBranchName: options.mainBranchName,
+      kind,
+      source,
+      mainBranchName,
     },
     state,
   });
   const styles = readMermaidStyles({
-    lines: options.kind === "block" ? options.source.split(/\r?\n/) : [],
+    lines: kind === "block" ? source.split(/\r?\n/) : [],
     classTarget: "class",
   });
-  return { ...finish({ kind: options.kind, state, firstWord }), styles };
+  return { ...finish({ kind, state, firstWord }), styles };
 };
 
 /** `axisGridItemOf` の戻り値 */
@@ -1474,11 +1478,13 @@ export type AxisGridFound =
   | { kind: "missing" };
 
 /** 補足とマーカーの引数のキーが指す項目か section を探す */
-export const axisGridItemOf = (options: {
+export const axisGridItemOf = ({
+  grid,
+  key,
+}: {
   grid: AxisGrid;
   key: string;
 }): AxisGridFound => {
-  const { grid, key } = options;
   const byId = grid.items.find((item) => item.id === key);
   if (byId) return { kind: "item", item: byId };
   if (grid.ambiguous.has(key)) return { kind: "ambiguous" };

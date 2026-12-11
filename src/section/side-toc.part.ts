@@ -134,13 +134,17 @@ const renderMarkdownButtons = (copy: MarkdownCopyState): string => {
 };
 
 /** パネルの頭（すべて展開・すべて折りたたむのボタン、Markdown のボタン、ピン止めのボタン）の HTML を返却する */
-const renderHead = (options: {
+const renderHead = ({
+  sections,
+  pinned,
+  markdownButtons,
+  markdownCopy,
+}: {
   sections: boolean;
   pinned: boolean;
   markdownButtons: boolean;
   markdownCopy: MarkdownCopyState;
 }): string => {
-  const { sections, pinned, markdownButtons, markdownCopy } = options;
   const actions = sections
     ? `<div class="mdmark-side-toc-actions">${renderFoldAll()}</div>`
     : "";
@@ -151,7 +155,12 @@ const renderHead = (options: {
 };
 
 /** Markdown のボタンの指定に既定を適用する */
-const markdownOptionsOf = (options: {
+const markdownOptionsOf = ({
+  markdownButtons,
+  markdownCopy,
+  markdownCopyReason,
+  markdownText,
+}: {
   markdownButtons?: boolean;
   markdownCopy?: MarkdownCopyState;
   markdownCopyReason?: string;
@@ -163,34 +172,52 @@ const markdownOptionsOf = (options: {
   markdownText: string;
 } => {
   return {
-    markdownButtons: options.markdownButtons ?? true,
-    markdownCopy: options.markdownCopy ?? "idle",
-    markdownCopyReason: options.markdownCopyReason,
-    markdownText: options.markdownText ?? "",
+    markdownButtons: markdownButtons ?? true,
+    markdownCopy: markdownCopy ?? "idle",
+    markdownCopyReason,
+    markdownText: markdownText ?? "",
   };
 };
 
 /** コピーできなかったときに頭の後ろへ配置する、手でコピーさせるパネルの HTML。コピーできなかったとき以外は空 */
-const renderMarkdownPanel = (options: {
+const renderMarkdownPanel = ({
+  markdownButtons,
+  markdownCopy,
+  panelId,
+  markdownText,
+  markdownCopyReason,
+}: {
   markdownButtons: boolean;
   markdownCopy: MarkdownCopyState;
   markdownCopyReason: string | undefined;
   markdownText: string;
   panelId: string;
 }): string => {
-  if (!options.markdownButtons || options.markdownCopy !== "failed") {
+  if (!markdownButtons || markdownCopy !== "failed") {
     return "";
   }
   return renderCopyPanel({
-    id: `${options.panelId}-markdown`,
+    id: `${panelId}-markdown`,
     format: "document",
-    text: options.markdownText,
-    reason: options.markdownCopyReason,
+    text: markdownText,
+    reason: markdownCopyReason,
   });
 };
 
 /** 右側の目次の HTML を返却する。深いレベルの見出しは直前の浅いレベルの入れ子にし、右端の線を見出しの数だけ並べる */
-export const renderSideToc = (options: {
+export const renderSideToc = ({
+  headings,
+  mode = "hover",
+  sections = true,
+  markdownButtons,
+  markdownCopy,
+  markdownCopyReason,
+  markdownText,
+  open = false,
+  pinned = false,
+  current,
+  panelId = DEFAULT_PANEL_ID,
+}: {
   /** 文書の頭からの h1・h2・h3 */
   headings: SideTocHeading[];
   /** 出し方（既定 `hover`） */
@@ -214,18 +241,14 @@ export const renderSideToc = (options: {
   /** パネルの ID */
   panelId?: string;
 }): string => {
-  const {
-    headings,
-    mode = "hover",
-    sections = true,
-    open = false,
-    pinned = false,
-    current,
-    panelId = DEFAULT_PANEL_ID,
-  } = options;
   const escapedPanelId = escapeHtml(panelId);
   const bars = renderBars({ headings, current });
-  const markdown = markdownOptionsOf(options);
+  const markdown = markdownOptionsOf({
+    markdownButtons,
+    markdownCopy,
+    markdownCopyReason,
+    markdownText,
+  });
   const head = renderHead({ sections, pinned, ...markdown });
   const panel = renderMarkdownPanel({ ...markdown, panelId });
   const flags = `${open ? " data-open" : ""}${pinned ? " data-pinned" : ""}`;

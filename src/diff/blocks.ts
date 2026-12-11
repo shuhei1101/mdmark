@@ -102,13 +102,15 @@ const isBlank = (text: string | undefined): boolean => {
 };
 
 /** 取り出し元の一覧を 1 回、前と後の本文を 1 回ずつ呼び、ブロックの色分けに使用する 2 つの Markdown を返却する。取り出せないときは `console.error` に出し、`failed` を返却する */
-export const loadDiffPair = async (options: {
+export const loadDiffPair = async ({
+  source,
+  docId,
+}: {
   /** `mount` に指定された取り出し元 */
   source: DiffSource;
   /** 文書の `id` */
   docId: string;
 }): Promise<DiffPair> => {
-  const { source, docId } = options;
   let revisions: DiffRevision[];
   try {
     revisions = checkRevisions(await source.revisions(docId));
@@ -191,13 +193,15 @@ const blockEntries = ({
 };
 
 /** 描いた文書の要素を色分けの単位のブロックに分け、元の行の範囲を付けて上から順に返却する */
-export const collectBlockRanges = (options: {
+export const collectBlockRanges = ({
+  root,
+  lineCount,
+}: {
   /** 描いた文書の中身 */
   root: ParentNode;
   /** その Markdown の行の数 */
   lineCount: number;
 }): BlockRange[] => {
-  const { root, lineCount } = options;
   const entries: Omit<BlockRange, "end">[] = [];
   const walk = (parent: ParentNode): void => {
     for (const child of parent.children) {
@@ -222,7 +226,12 @@ export const collectBlockRanges = (options: {
 };
 
 /** 対の 2 つのブロックの文字を単語ごとに比べ、同じ文字の数が長い方の文字の数の半分以上なら true（書き換え）を返却する。どちらも空なら true */
-export const isRewrite = (options: {
+export const isRewrite = ({
+  before,
+  after,
+  segmenter,
+  engine,
+}: {
   /** 削除の候補の文字 */
   before: string;
   /** 追加のブロックの文字 */
@@ -232,7 +241,6 @@ export const isRewrite = (options: {
   /** 比較の計算 */
   engine: DiffEngine;
 }): boolean => {
-  const { before, after, segmenter, engine } = options;
   const longer = Math.max(before.length, after.length);
   if (longer === 0) {
     return true;
@@ -254,13 +262,15 @@ const splitSourceLines = (markdown: string): string[] => {
 };
 
 /** 比べた結果を、前と後の行番号で参照できる構造にする。`same` でない行が続くところを 1 つの変えた塊にする */
-const classifyLines = (options: {
+const classifyLines = ({
+  diff,
+  texts,
+}: {
   /** 前と後の比較の結果 */
   diff: DiffResult;
   /** 前と後の行の文字 */
   texts: { before: string[]; after: string[] };
 }): LineMap => {
-  const { diff, texts } = options;
   const map: LineMap = {
     texts,
     deleted: new Set(),
@@ -346,12 +356,15 @@ const ownerOf = ({
 };
 
 /** ブロックの開始の行が動いた（空行で分けた・つないだ）後のブロック */
-const regroupedRanges = (options: {
+const regroupedRanges = ({
+  lines,
+  beforeRanges,
+  afterRanges,
+}: {
   lines: LineMap;
   beforeRanges: BlockRange[];
   afterRanges: BlockRange[];
 }): Set<BlockRange> => {
-  const { lines, beforeRanges, afterRanges } = options;
   /** `same` の後の行番号から前の行番号 */
   const sameAfter = new Map(
     [...lines.same].map(([beforeLine, afterLine]) => [afterLine, beforeLine]),
@@ -384,12 +397,15 @@ const regroupedRanges = (options: {
 };
 
 /** 前のブロックの開始の行を途中に含む後のブロック */
-const splitOwners = (options: {
+const splitOwners = ({
+  lines,
+  beforeRanges,
+  afterRanges,
+}: {
   lines: LineMap;
   beforeRanges: BlockRange[];
   afterRanges: BlockRange[];
 }): BlockRange[] => {
-  const { lines, beforeRanges, afterRanges } = options;
   return beforeRanges.flatMap((range) => {
     const afterLine = lines.same.get(range.start);
     const owner =
@@ -401,13 +417,17 @@ const splitOwners = (options: {
 };
 
 /** 同じ変えた塊の中で、削除の候補と追加のブロックを前から順に対にし、書き換えの対の削除の候補を返却する */
-const rewrittenRemovals = (options: {
+const rewrittenRemovals = ({
+  removals,
+  adds,
+  chunkOf,
+  compare,
+}: {
   removals: Removal[];
   adds: BlockRange[];
   chunkOf: (range: BlockRange) => number;
   compare: { segmenter: Intl.Segmenter | undefined; engine: DiffEngine };
 }): Set<Removal> => {
-  const { removals, adds, chunkOf, compare } = options;
   const chunks = new Map<number, { removals: Removal[]; adds: BlockRange[] }>();
   const chunkEntry = (chunk: number) => {
     const entry = chunks.get(chunk) ?? { removals: [], adds: [] };
@@ -464,7 +484,13 @@ const colorAddedRanges = (ranges: BlockRange[]): void => {
 };
 
 /** 前と後の Markdown を行で比べ、後の文書を描いた中身に追加の色を当て、前の文書から削除したブロックを前の位置に差し込む。`after.root` を書き換え、`before.root` の要素を `after.root` へ複製する */
-export const colorDiffBlocks = (options: {
+export const colorDiffBlocks = ({
+  before,
+  after,
+  frontmatter,
+  segmenter,
+  engine,
+}: {
   before: Side;
   after: Side;
   /** 単語の区切り。持たないブラウザでは `undefined` */
@@ -475,23 +501,26 @@ export const colorDiffBlocks = (options: {
   frontmatter?: boolean;
 }): void => {
   const kept = takeFrontmatter({
-    before: options.before,
-    after: options.after,
-    shown: options.frontmatter === true,
+    before,
+    after,
+    shown: frontmatter === true,
   });
-  colorBodyBlocks(options);
+  colorBodyBlocks({ before, after, segmenter, engine });
   if (kept) {
-    options.after.root.prepend(kept);
+    after.root.prepend(kept);
   }
 };
 
 /** 前と後の中身の直下のフロントマターの折りたたみを取り外し、本文の先頭に戻す要素を返却する。中身が違えば後を追加の色、前にだけあれば前を削除の色で包み、同じか両方に無ければ `shown` のときだけ後をそのまま返却する */
-const takeFrontmatter = (options: {
+const takeFrontmatter = ({
+  before,
+  after,
+  shown,
+}: {
   before: Side;
   after: Side;
   shown: boolean;
 }): Element | undefined => {
-  const { before, after, shown } = options;
   const beforeDetails = frontmatterDetails(before.root);
   const afterDetails = frontmatterDetails(after.root);
   beforeDetails?.remove();
@@ -531,13 +560,17 @@ const frontmatterDetails = (root: ParentNode): Element | undefined => {
 };
 
 /** 前と後の本文のブロックを比べ、追加・変更したブロックと削除したブロックに色を適用する */
-const colorBodyBlocks = (options: {
+const colorBodyBlocks = ({
+  before,
+  after,
+  segmenter,
+  engine = jsdiffEngine,
+}: {
   before: Side;
   after: Side;
   segmenter: Intl.Segmenter | undefined;
   engine?: DiffEngine;
 }): void => {
-  const { before, after, segmenter, engine = jsdiffEngine } = options;
   const texts = {
     before: splitSourceLines(before.markdown),
     after: splitSourceLines(after.markdown),
@@ -619,7 +652,13 @@ const colorBodyBlocks = (options: {
 };
 
 /** 前の文書から、削除したブロックにする要素を文書の順に集める。セクションごと・リストごと・表ごと消えたときは 1 つにまとめる */
-const collectRemovals = (options: {
+const collectRemovals = ({
+  root,
+  ranges,
+  byElement,
+  isRemoved,
+  chunkOf,
+}: {
   root: ParentNode;
   ranges: BlockRange[];
   byElement: Map<Element, BlockRange>;
@@ -633,7 +672,6 @@ const collectRemovals = (options: {
       }
     }
   };
-  const { root, ranges, byElement, isRemoved, chunkOf } = options;
   const result: Removal[] = [];
   /** 要素の中のブロックが全て消えたか */
   const allRemoved = (container: Element): boolean =>
@@ -728,14 +766,18 @@ const collectRemovals = (options: {
 };
 
 /** 削除したブロックを、前の文書で直前にあった変えていないブロックの後ろに差し込む */
-const insertRemovals = (options: {
+const insertRemovals = ({
+  removals,
+  afterRoot,
+  afterRanges,
+  same,
+}: {
   removals: Removal[];
   afterRoot: ParentNode;
   afterRanges: BlockRange[];
   /** 同じ行の、前の行番号から後の行番号 */
   same: Map<number, number>;
 }): void => {
-  const { removals, afterRoot, afterRanges, same } = options;
   /** 同じ場所へ続けて差し込むときの、最後に差し込んだ要素 */
   const lastAfter = new Map<Element, HTMLElement>();
   const lastFirst = new Map<ParentNode, HTMLElement>();
@@ -958,13 +1000,17 @@ type PairContext = {
 };
 
 /** 前と後の Markdown を行で比べ、左右に並べるブロックと判定の関数を用意する */
-const pairContext = (options: {
+const pairContext = ({
+  before,
+  after,
+  segmenter,
+  engine,
+}: {
   before: Side;
   after: Side;
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
 }): PairContext => {
-  const { before, after, segmenter, engine } = options;
   const texts = {
     before: splitSourceLines(before.markdown),
     after: splitSourceLines(after.markdown),
@@ -1075,7 +1121,12 @@ const rowOfPair = ({
 };
 
 /** 前と後の文書を描いた中身を、`colorDiffBlocks` と同じ比べ方で、向かい合う 1 組のブロックの並びにする（`root` は書き換えない） */
-export const pairSideBySide = (options: {
+export const pairSideBySide = ({
+  engine,
+  before,
+  after,
+  segmenter,
+}: {
   before: Side;
   after: Side;
   /** 単語の区切り。持たないブラウザでは `undefined` */
@@ -1084,8 +1135,10 @@ export const pairSideBySide = (options: {
   engine?: DiffEngine;
 }): SideBySideRow[] => {
   const context = pairContext({
-    ...options,
-    engine: options.engine ?? jsdiffEngine,
+    before,
+    after,
+    segmenter,
+    engine: engine ?? jsdiffEngine,
   });
   const used = new Set<BlockRange>();
   /** 前のブロックごとの、組にした後の行 */

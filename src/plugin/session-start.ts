@@ -29,7 +29,12 @@ const writeContext = ({
 };
 
 /** プロンプトを描いた文を `additionalContext` に書き込む。プロンプトファイルを読み込めない・描けないときは何も書き込まない */
-const writePrompt = async (options: {
+const writePrompt = async ({
+  root,
+  id,
+  vars,
+  stdout,
+}: {
   root: string;
   id: string;
   vars: Record<string, unknown>;
@@ -37,32 +42,35 @@ const writePrompt = async (options: {
 }): Promise<void> => {
   let context: string;
   try {
-    const prompt = await loadPrompt({ root: options.root, id: options.id });
-    context = renderPrompt({ prompt, vars: options.vars });
+    const prompt = await loadPrompt({ root, id });
+    context = renderPrompt({ prompt, vars });
   } catch (error) {
     if (error instanceof PromptError) return;
     throw error;
   }
-  writeContext({ stdout: options.stdout, context });
+  writeContext({ stdout, context });
 };
 
 /** ポートが待ち受けていなければ、そのことと `/mdmark:global-setup` で起動できることを 1 行で標準出力に書き込む。どの場合も 0 を返却する */
-export const runSessionStart = async (options: {
+export const runSessionStart = async ({
+  root,
+  stdout,
+  env,
+}: {
   env: NodeJS.ProcessEnv;
   stdout: (line: string) => void;
   /** プラグインのルート */
   root: string;
 }): Promise<0> => {
-  const { root, stdout } = options;
   let port: number;
   try {
-    port = readPort({ env: options.env });
+    port = readPort({ env });
   } catch (error) {
     if (error instanceof CliError) {
       await writePrompt({
         root,
         id: PROMPT_PORT_INVALID,
-        vars: { value: options.env.MDMARK_PORT ?? "" },
+        vars: { value: env.MDMARK_PORT ?? "" },
         stdout,
       });
       return 0;

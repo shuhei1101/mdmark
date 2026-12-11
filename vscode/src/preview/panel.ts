@@ -57,12 +57,15 @@ import { createEditorScrollGuard } from "./scroll-guard.ts";
 const INSPECT_TIMEOUT_MS = 5000;
 
 /** 重ねた設定ファイル・`theme`・`extensions`・用語のファイル・`mdmark.configPath`・読み込めない設定ファイルの、見張るパスの並び */
-const watchedFiles = (options: {
+const watchedFiles = ({
+  load,
+  configPath,
+  baseDir,
+}: {
   load: Awaited<ReturnType<typeof loadConfig>>;
   configPath: string;
   baseDir: string;
 }): string[] => {
-  const { load, configPath, baseDir } = options;
   const watched = [
     ...load.files,
     ...(load.theme === undefined ? [] : [load.theme]),
@@ -77,7 +80,14 @@ const watchedFiles = (options: {
 };
 
 /** 1 つのパネル。差分でないパネルは描く Markdown を替えられる。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ */
-export const createPreviewPanel = (options: {
+export const createPreviewPanel = ({
+  webviewPanel: webviewPanelOption,
+  zoom: zoomOption,
+  onWatchedChange: onWatchedChangeOption,
+  document: documentOption,
+  original: originalOption,
+  deps: depsOption,
+}: {
   webviewPanel: WebviewPanel;
   document: TextDocument;
   original?: TextDocument;
@@ -733,12 +743,15 @@ export const createPreviewPanel = (options: {
     webviewPanel.reveal();
   };
   /** 指定した Markdown が描いている Markdown と違えば替え、指定した列で表に出す */
-  const show = async (options: {
+  const show = async ({
+    column,
+    document,
+  }: {
     document: TextDocument;
     column: ViewColumn;
   }): Promise<void> => {
-    webviewPanel.reveal(options.column);
-    await switchDocument(options.document);
+    webviewPanel.reveal(column);
+    await switchDocument(document);
   };
   /** `ready` を受けていれば倍率を送信する。受けていなければ `ready` を受けたときに保持した倍率を送信する */
   const applyZoom = (level: number): void => {
@@ -855,16 +868,16 @@ export const createPreviewPanel = (options: {
     });
   };
 
-  webviewPanel = options.webviewPanel;
-  zoom = options.zoom;
-  onWatchedChange = options.onWatchedChange ?? (() => {});
-  document = options.document;
-  original = options.original;
+  webviewPanel = webviewPanelOption;
+  zoom = zoomOption;
+  onWatchedChange = onWatchedChangeOption ?? (() => {});
+  document = documentOption;
+  original = originalOption;
   fileUri =
-    options.original === undefined
-      ? options.document.uri
-      : Uri.file(options.document.uri.fsPath);
-  deps = options.deps;
+    originalOption === undefined
+      ? documentOption.uri
+      : Uri.file(documentOption.uri.fsPath);
+  deps = depsOption;
   webviewPanel.webview.onDidReceiveMessage((message: WebviewMessage) => {
     void handleMessage(message);
   });

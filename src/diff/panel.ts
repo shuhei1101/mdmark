@@ -82,13 +82,15 @@ export const createSegmenter = (): Intl.Segmenter | undefined => {
 };
 
 /** 要素の中の `id` に頭を付け、その `id` を指す属性も書き換えて、前と後のプレビューと本文の間で `id` を重ならせない。表に無い `id`（範囲の外を指すもの）は変えない */
-export const scopeIds = (options: {
+export const scopeIds = ({
+  root,
+  prefix,
+}: {
   /** プレビューの側の中身 */
   root: HTMLElement;
   /** 付ける頭 */
   prefix: string;
 }): void => {
-  const { root, prefix } = options;
   const scoped = new Map<string, string>();
   for (const element of root.querySelectorAll("[id]")) {
     scoped.set(element.id, `${prefix}${element.id}`);
@@ -167,7 +169,17 @@ const renderBlocks = ({
 };
 
 /** 描いた文書に「変更表示」と差分の場所を配置し、開く・もう一度選ぶ・閉じるを受け取って取り出し元を呼び、差分を描く。差分を閉じ、待ちと受け取りとミニマップを片付け、配置した要素を取り除く関数を返却する */
-export const attachDiff = (options: {
+export const attachDiff = ({
+  root,
+  source,
+  docId,
+  renderHtml,
+  hideWith = [],
+  controls = true,
+  renderMarkdown,
+  open: openOption,
+  layout: layoutOption,
+}: {
   /** 描いた本文（右側の目次を配置したときは本文の列） */
   root: HTMLElement;
   /** 利用側の取り出し元 */
@@ -237,18 +249,9 @@ export const attachDiff = (options: {
       detachPreviews.push(attach(layout));
     }
   };
-  const {
-    root,
-    source,
-    docId,
-    renderHtml,
-    hideWith = [],
-    controls = true,
-    renderMarkdown,
-  } = options;
-  const openAtStart = options.open === true || !controls;
+  const openAtStart = openOption === true || !controls;
   const sideBySide =
-    options.layout === "side-by-side" && renderMarkdown !== undefined;
+    layoutOption === "side-by-side" && renderMarkdown !== undefined;
   serial += 1;
   const panelId = `${ID_PREFIX}${serial}`;
   const bar = parseElement(renderDiffToggle({ controls: panelId }));

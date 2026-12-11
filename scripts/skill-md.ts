@@ -157,11 +157,12 @@ export const renderSkillMd = (flow: Record<string, unknown>): string => {
 };
 
 /** `docs/agent-flow/` の `type: skill` のエージェントフローごとに、`skill.path` へ SKILL.md を書き出す */
-export const writeSkills = async (options: {
+export const writeSkills = async ({
+  root,
+}: {
   /** 作業ツリーの場所 */
   root: string;
 }): Promise<string[]> => {
-  const { root } = options;
   const dir = join(root, AGENT_FLOW_DIR);
   if (!existsSync(dir)) {
     return [];

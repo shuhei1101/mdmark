@@ -168,12 +168,15 @@ const stripParens = (selector: string): string => {
 };
 
 /** 選択子の class と要素名が全て図にあるか。ライト以外の配色・別のテーマ・VS Code の選択子は適用しない */
-const selectorApplies = (options: {
+const selectorApplies = ({
+  selector,
+  classes,
+  tags,
+}: {
   selector: string;
   classes: Set<string>;
   tags: Set<string>;
 }): boolean => {
-  const { selector, classes, tags } = options;
   if (selector === ":root") {
     return true;
   }
@@ -230,7 +233,11 @@ const usedVars = ({
 };
 
 /** 配布物の CSS から、図の中にあるクラスとタグに該当する規則と、その規則が参照する明るい配色の CSS 変数だけを残す */
-export const pruneCss = (options: {
+export const pruneCss = ({
+  css,
+  classes,
+  tags,
+}: {
   /** 配布物の CSS */
   css: string;
   /** 図の中のクラス */
@@ -238,7 +245,6 @@ export const pruneCss = (options: {
   /** 図の中のタグ */
   tags: Set<string>;
 }): string => {
-  const { css, classes, tags } = options;
   const rules: FlatRule[] = [];
   flatten({ nodes: postcss.parse(css).nodes, parents: [], out: rules });
   const kept: string[] = [];
@@ -360,13 +366,17 @@ const toXml = (node: AnyNode): string => {
 };
 
 /** 背景の矩形と style 要素を持つ SVG の文字列 */
-const svgFile = (options: {
+const svgFile = ({
+  width,
+  height,
+  css,
+  body,
+}: {
   width: number;
   height: number;
   css: string;
   body: string;
 }): string => {
-  const { width, height, css, body } = options;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${css}</style><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
 };
 
@@ -673,12 +683,15 @@ const estimate = ({
 };
 
 /** 埋め込んだ HTML を `foreignObject` に包んだ SVG にする */
-const htmlToSvg = async (options: {
+const htmlToSvg = async ({
+  root,
+  css,
+  baseDir,
+}: {
   root: AnyNode;
   css: string;
   baseDir: string;
 }): Promise<{ svg: string; warnings: string[] }> => {
-  const { root, css, baseDir } = options;
   const warnings = await prepareHtml({ root, baseDir });
   // 範囲の CSS は範囲の data-html-scope の選択子で当たるため、そのまま SVG の style へ移す
   const styles = findAll({ root, test: (e) => e.name === "style" });
@@ -706,7 +719,11 @@ const htmlToSvg = async (options: {
 };
 
 /** `render` が返却する図の HTML を、ほかのファイル・URL を参照しない 1 つの SVG にする */
-export const figureToSvg = async (options: {
+export const figureToSvg = async ({
+  figure,
+  css,
+  baseDir,
+}: {
   /** 図 */
   figure: MdmarkFigure;
   /** 配布物の CSS */
@@ -714,7 +731,6 @@ export const figureToSvg = async (options: {
   /** 文書のフォルダ（相対パスの画像の基準） */
   baseDir: string;
 }): Promise<{ svg: string; warnings: string[] }> => {
-  const { figure, css, baseDir } = options;
   const document = parseDocument(figure.html);
   if (figure.kind === "html") {
     return htmlToSvg({ root: document, css, baseDir });

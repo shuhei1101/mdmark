@@ -70,7 +70,18 @@ const indexOf = ({
 };
 
 /** Markdown を本文の HTML にし、文書のマーカーで決まった機能のオン・オフと一緒に返却する */
-export const renderDocument = (options: {
+export const renderDocument = ({
+  index: indexOption,
+  references,
+  docId: docIdOption,
+  config,
+  aliases,
+  includes,
+  icons,
+  resolveIdLink,
+  path,
+  markdown,
+}: {
   /** Markdown */
   markdown: string;
   /** 既定を適用した設定 */
@@ -94,19 +105,19 @@ export const renderDocument = (options: {
 }): RenderedDocument => {
   parser ??= createParser();
   const index = indexOf({
-    value: options.index,
-    references: options.references,
+    value: indexOption,
+    references,
   });
-  const docId = index?.docs.some((doc) => doc.id === options.docId)
-    ? options.docId
+  const docId = index?.docs.some((doc) => doc.id === docIdOption)
+    ? docIdOption
     : undefined;
   // 呼び出しごとの値は env で指定し、前の呼び出しのマーカーを持ち越さない
   const env: RenderEnv = {
-    libraries: options.config.libraries,
-    defaults: options.config.features,
-    labels: options.config.labels,
-    mediaWidth: options.config.media.width,
-    mediaMaxHeight: options.config.media.maxHeight,
+    libraries: config.libraries,
+    defaults: config.features,
+    labels: config.labels,
+    mediaWidth: config.media.width,
+    mediaMaxHeight: config.media.maxHeight,
     featureOptions: [],
     markNotes: [],
     features: {},
@@ -114,18 +125,18 @@ export const renderDocument = (options: {
     nonce: createNonce(),
     index,
     docId,
-    mdmarkReferences: options.references,
-    aliases: options.aliases,
-    includes: options.includes,
-    icons: options.icons,
-    resolveIdLink: options.resolveIdLink,
-    path: options.path,
+    mdmarkReferences: references,
+    aliases,
+    includes,
+    icons,
+    resolveIdLink,
+    path,
     ownGlossary: [],
     extensionDefinitions: [],
     paramDefinitions: [],
   };
   // 文書の先頭のフロントマターは空白にして解析し、表示はコアルールが差し込む
-  const { body, content, endLine } = splitFrontmatter(options.markdown);
+  const { body, content, endLine } = splitFrontmatter(markdown);
   if (content !== undefined && endLine !== undefined) {
     env.frontmatter = { content, endLine };
   }
@@ -158,7 +169,10 @@ export const collectWarnings = ({
 };
 
 /** 画面を持たずに Markdown を本文の HTML 文字列にする */
-export const render = (options: {
+export const render = ({
+  markdown,
+  ...opts
+}: {
   markdown: string;
   config?: MdmarkConfig;
   index?: MdmarkIndex;
@@ -176,7 +190,6 @@ export const render = (options: {
   /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
   path?: string;
 }): string => {
-  const { markdown, ...opts } = options;
   const config = resolveConfig({ config: opts.config });
   return renderDocument({
     markdown,

@@ -193,13 +193,15 @@ export const openEnclosing = (target: HTMLElement): void => {
 };
 
 /** `root` の中の、操作を付けた全てのセクションを、`open` が `true` なら開く。`false` なら、見出しが h1 のセクションを開き、h2〜h4 のセクションを閉じる */
-export const foldAllSections = (options: {
+export const foldAllSections = ({
+  root,
+  open,
+}: {
   /** 描いた本文 */
   root: HTMLElement;
   /** 開くか */
   open: boolean;
 }): void => {
-  const { root, open } = options;
   for (const body of root.querySelectorAll<HTMLElement>(
     ".mdmark-section-body",
   )) {
@@ -266,14 +268,19 @@ const wrapRowHead = ({
 };
 
 /** 行の詳細の開閉の記録の鍵。記録しないときは `undefined`。表ごとの鍵は `tableKeys` に使い回す */
-const rowDetailKey = (options: {
+const rowDetailKey = ({
+  root,
+  owner,
+  details,
+  partStates,
+  tableKeys,
+}: {
   root: HTMLElement;
   owner: HTMLTableRowElement;
   details: HTMLTableRowElement[];
   partStates: PartStates | undefined;
   tableKeys: Map<HTMLTableElement, string>;
 }): string | undefined => {
-  const { root, owner, details, partStates, tableKeys } = options;
   const table = owner.closest("table");
   if (table === null || partStates === undefined) {
     return undefined;
@@ -285,13 +292,17 @@ const rowDetailKey = (options: {
 };
 
 /** 詳細を持つ行 1 つに開閉のボタンを配置し、記録のとおりに開閉する。元に戻す関数を返却する */
-const attachRowDetail = (options: {
+const attachRowDetail = ({
+  cell,
+  details,
+  key,
+  partStates,
+}: {
   cell: HTMLTableCellElement;
   details: HTMLTableRowElement[];
   key: string | undefined;
   partStates: PartStates | undefined;
 }): (() => void) => {
-  const { cell, details, key, partStates } = options;
   const { head, button } = wrapRowHead({ cell, details });
   /** 詳細の行を開閉し、ボタンの `aria-expanded` に写す */
   const setOpen = (open: boolean): void => {
@@ -348,7 +359,15 @@ const attachRowDetails = ({
 };
 
 /** `sections` がオンならセクションの見出しを開閉のボタンにして閉じたセクションの中身を隠し、`row-details` がオンなら詳細を持つ行に開閉のボタンを配置して詳細の行を閉じる。URL の `#ID` が閉じたセクションの中を指すとき（`revealHash` が `true` のときの付けたときと、`hashchange`）にそのセクションを開く */
-export const attachSections = (options: {
+export const attachSections = ({
+  root,
+  sections,
+  rowDetails,
+  states,
+  partStates,
+  revealHash = true,
+  followHash = true,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** セクションの開閉の機能 */
@@ -364,15 +383,6 @@ export const attachSections = (options: {
   /** URL の `#ID` を追うか。`false` なら付けたときも `hashchange` でも開かない（既定 `true`） */
   followHash?: boolean;
 }): (() => void) => {
-  const {
-    root,
-    sections,
-    rowDetails,
-    states,
-    partStates,
-    revealHash = true,
-    followHash = true,
-  } = options;
   const cleanups: Array<() => void> = [];
   if (sections) {
     for (const heading of ownedElements<HTMLElement>({

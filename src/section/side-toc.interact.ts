@@ -200,7 +200,11 @@ export const collectSideTocHeadings = (
 };
 
 /** 画面に出ている見出しの位置から今いるセクションの見出しの ID を決める。上端が線以下の見出しのうち最後のものを返却し、無ければ画面の中にある最初の見出しを返却する */
-export const pickCurrentHeading = (options: {
+export const pickCurrentHeading = ({
+  headings,
+  line,
+  viewportHeight,
+}: {
   /** 閉じたセクションと選ばれていないタブの中に無い見出しの ID と、画面の上端からの位置（文書の順） */
   headings: { id: string; top: number }[];
   /** 線の位置 */
@@ -208,7 +212,6 @@ export const pickCurrentHeading = (options: {
   /** 画面の高さ */
   viewportHeight: number;
 }): string | undefined => {
-  const { headings, line, viewportHeight } = options;
   const above = headings.filter((heading) => heading.top <= line);
   const picked =
     above[above.length - 1] ??
@@ -217,7 +220,11 @@ export const pickCurrentHeading = (options: {
 };
 
 /** 右端の線と目次の枠の右端の、画面の右端（スクロールバーを除く）からの距離（px）を返却する。スクロールする場所の右端から 1rem 離し、横の範囲が重なる差分のミニマップの帯があればその左へずらす */
-const edgeEnd = (options: {
+const edgeEnd = ({
+  scroll,
+  panelWidth,
+  rem,
+}: {
   /** スクロールする場所 */
   scroll: ScrollContainer;
   /** 目次の枠の幅（px） */
@@ -225,7 +232,6 @@ const edgeEnd = (options: {
   /** ルートの文字の大きさ（px） */
   rem: number;
 }): number => {
-  const { scroll, panelWidth, rem } = options;
   const { clientWidth } = document.documentElement;
   const { target } = scroll;
   // スクロールする場所の右端: スクロールバーを除き、画面からはみ出す分は画面の端
@@ -358,7 +364,14 @@ const followPanelPosition = ({
 };
 
 /** 描く先の要素の子を本文の列に包み、その後ろに右側の目次を配置して操作を付ける。見出しが無ければ何も配置しない。削除する関数は包む前の子の並びへ戻す */
-export const attachSideToc = (options: {
+export const attachSideToc = ({
+  el,
+  mode,
+  sections,
+  state,
+  pureMarkdown,
+  markdownButtons: markdownButtonsOption,
+}: {
   /** 描く先の要素 */
   el: HTMLElement;
   /** 出し方 */
@@ -372,9 +385,8 @@ export const attachSideToc = (options: {
   /** `mount` が保つ状態 */
   state: SideTocState;
 }): { content: HTMLElement; aside?: HTMLElement; detach: () => void } => {
-  const { el, mode, sections, state, pureMarkdown } = options;
   const markdownButtons =
-    options.markdownButtons === true && pureMarkdown !== undefined;
+    markdownButtonsOption === true && pureMarkdown !== undefined;
   const headings = collectSideTocHeadings(el);
   if (headings.length === 0) {
     return { content: el, detach: () => {} };
@@ -550,7 +562,12 @@ export const attachSideToc = (options: {
 };
 
 /** Markdown でコピー・Markdown でエクスポートのボタンに操作を付ける。削除する関数はタイマーと操作を外す */
-const attachMarkdownButtons = (options: {
+const attachMarkdownButtons = ({
+  aside,
+  convert,
+  fileName,
+  panelId,
+}: {
   /** 右側の目次 */
   aside: HTMLElement;
   /** 描いている Markdown を純粋な Markdown に変換する関数 */
@@ -560,7 +577,6 @@ const attachMarkdownButtons = (options: {
   /** 手でコピーさせるパネルの id の頭 */
   panelId: string;
 }): { detach: () => void } => {
-  const { aside, convert, fileName, panelId } = options;
   const copy = aside.querySelector<HTMLButtonElement>(
     'button[data-markdown="copy"]',
   ) as HTMLButtonElement;

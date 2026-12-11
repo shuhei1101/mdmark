@@ -24,13 +24,15 @@ type Anchor = {
 };
 
 /** 行の上端と高さの並びから、同じ行をまとめ、重ならないように下げたマーカーの縦の中ほどを返却する */
-export const layoutMarkers = (options: {
+export const layoutMarkers = ({
+  lines,
+  markerSize,
+}: {
   /** 箇所ごとの行の上端と高さ（並びは問わない） */
   lines: Line[];
   /** マーカーの高さ（px） */
   markerSize: number;
 }): Array<{ center: number; indexes: number[] }> => {
-  const { lines, markerSize } = options;
   const order = lines
     .map((...[line, index]) => ({ line, index }))
     .sort((...[a, b]) => a.line.top - b.line.top);
@@ -106,11 +108,12 @@ const closedKindOf = (hidden: HTMLElement): CommentClosedKind => {
 };
 
 /** 本文の列の右に余白の列を配置し、マーカーの行の縦の中ほどに余白のマーカーを配置して、押すとマーカーへ移る操作と再配置を付け、削除する関数を返却する */
-export const attachMarginMarkers = (options: {
+export const attachMarginMarkers = ({
+  content,
+}: {
   /** 本文の列（`div.mdmark-content`） */
   content: HTMLElement;
 }): (() => void) => {
-  const { content } = options;
   const margin = document.createElement("div");
   margin.className = "mdmark-comment-margin";
   content.after(margin);

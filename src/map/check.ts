@@ -483,12 +483,15 @@ const reservedIdProblems = (context: DataContext): MapProblem[] => {
 };
 
 /** flowchart の `@{ icon }` のうち Lucide のアイコンに置き換えられない名前の項目（同じ名前は 1 件。行は名前を記載した Mermaid の行） */
-const flowchartIconProblems = (options: {
+const flowchartIconProblems = ({
+  mermaid,
+  line,
+  lucideNames,
+}: {
   mermaid: string;
   line: number | undefined;
   lucideNames: ReadonlySet<string> | undefined;
 }): MapProblem[] => {
-  const { mermaid, line, lucideNames } = options;
   const names = new Set<string>();
   for (const node of parseFlowchart(mermaid).nodes)
     if (
@@ -853,12 +856,15 @@ export const checkMapConfig = (
 };
 
 /** 範囲の外の map の図の Mermaid から、図の種類の読み取りが返却する Mermaid の書き方の項目（読み取れない行・閉じの無い `subgraph` と複合フラグメント）だけを返却する。許可しないリンク先・設定の `map.kinds` に無いクラス・補足の項目は返却しない */
-export const collectPlainMapProblems = (options: {
+export const collectPlainMapProblems = ({
+  kind,
+  mermaid,
+  line,
+}: {
   kind: MapKindName;
   mermaid: string;
   line: number | undefined;
 }): MapProblem[] => {
-  const { kind, mermaid, line } = options;
   const { data } = parseMapData(undefined);
   const { problems } = mermaidIdsOf({
     kind,

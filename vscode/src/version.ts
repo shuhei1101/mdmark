@@ -66,17 +66,21 @@ export const nextPageUrl = (link: string | null): string | undefined => {
 };
 
 /** タグ一覧の 1 ページを読み込み、タグの名前と次のページの URL を返却する。取れなければログを出して `undefined` */
-const fetchTagPage = async (options: {
+const fetchTagPage = async ({
+  url,
+  signal,
+  log,
+  fetch: fetchOption,
+}: {
   url: string;
   signal: AbortSignal;
   fetch: typeof fetch;
   log: Logger;
 }): Promise<{ names: string[]; next: string | undefined } | undefined> => {
-  const { url, signal, log } = options;
   let response: Response;
   let body: unknown;
   try {
-    response = await options.fetch(url, {
+    response = await fetchOption(url, {
       headers: { Accept: "application/vnd.github+json" },
       signal,
     });
@@ -97,7 +101,12 @@ const fetchTagPage = async (options: {
 };
 
 /** タグ一覧を `rel="next"` が無くなるまで辿り、最新のバージョンを返却する。取れなければ例外を投げず `undefined` */
-export const fetchLatestVersion = async (options: {
+export const fetchLatestVersion = async ({
+  timeoutMs,
+  log,
+  url: urlOption,
+  fetch: fetchOption,
+}: {
   /** 最初のページの URL */
   url: string;
   /** 全てのページを読み込み終えるまでの合計の待ちの上限（ミリ秒） */
@@ -107,13 +116,12 @@ export const fetchLatestVersion = async (options: {
   /** ログの出力先 */
   log: Logger;
 }): Promise<string | undefined> => {
-  const { timeoutMs, log } = options;
   // 全てのページの要求に同じ中断の合図を指定し、合計の待ちにする
   const signal = AbortSignal.timeout(timeoutMs);
   const names: string[] = [];
-  let url: string | undefined = options.url;
+  let url: string | undefined = urlOption;
   while (url !== undefined) {
-    const page = await fetchTagPage({ url, signal, fetch: options.fetch, log });
+    const page = await fetchTagPage({ url, signal, fetch: fetchOption, log });
     if (page === undefined) {
       return undefined;
     }
@@ -128,7 +136,12 @@ export const fetchLatestVersion = async (options: {
 };
 
 /** `mdmark.version` が `latest` ならタグ一覧の最新を、取れなければ前回のバージョンを、`latest` でなければ記載したバージョンを使用する */
-export const decideVersion = async (options: {
+export const decideVersion = async ({
+  setting,
+  lastVersion,
+  fetchLatest,
+  log,
+}: {
   /** `mdmark.version` の値 */
   setting: string;
   /** `globalState` の `mdmark.lastVersion` */
@@ -138,7 +151,6 @@ export const decideVersion = async (options: {
   /** ログの出力先 */
   log: Logger;
 }): Promise<VersionDecision> => {
-  const { setting, lastVersion, fetchLatest, log } = options;
   if (setting !== LATEST) {
     return { kind: "decided", version: setting, fetched: false };
   }

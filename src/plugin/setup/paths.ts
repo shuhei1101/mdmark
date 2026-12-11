@@ -120,15 +120,18 @@ export const readLauncherSetting = (
 };
 
 /** unit のファイルのパス（`${XDG_CONFIG_HOME:-~/.config}/systemd/user/{unit}.service`）を返却する */
-export const resolveUnitPath = (options: {
+export const resolveUnitPath = ({
+  env,
+  unit,
+}: {
   env: NodeJS.ProcessEnv;
   unit: string;
 }): string => {
-  const home = options.env.HOME || homedir();
-  const config = options.env.XDG_CONFIG_HOME
-    ? expandHome({ value: options.env.XDG_CONFIG_HOME, home })
+  const home = env.HOME || homedir();
+  const config = env.XDG_CONFIG_HOME
+    ? expandHome({ value: env.XDG_CONFIG_HOME, home })
     : join(home, ".config");
-  return join(config, "systemd", "user", `${options.unit}.service`);
+  return join(config, "systemd", "user", `${unit}.service`);
 };
 
 /** YAML のファイルを読み込んだ結果。無ければ `undefined` */
@@ -152,26 +155,29 @@ const parseYaml = ({ text, path }: { text: string; path: string }): unknown => {
 };
 
 /** YAML のファイルを読み込む。無ければ `undefined`、YAML として読み込めないかキーと値の構造でなければ、パスと行を添えて `SetupError`（1）を投げる */
-export const readYamlFile = async (options: {
+export const readYamlFile = async ({
+  readFile,
+  path,
+}: {
   path: string;
   readFile: (path: string) => Promise<string>;
 }): Promise<ReadYaml> => {
   let text: string;
   try {
-    text = await options.readFile(options.path);
+    text = await readFile(path);
   } catch (error) {
     if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;
   }
-  const raw = parseYaml({ text, path: options.path });
+  const raw = parseYaml({ text, path });
   if (raw === null || raw === undefined) {
     return { text, raw: {} };
   }
   if (!isRecord(raw)) {
     throw new SetupError({
-      message: `${options.path} がキーと値の構造ではありません。`,
+      message: `${path} がキーと値の構造ではありません。`,
     });
   }
   return { text, raw };

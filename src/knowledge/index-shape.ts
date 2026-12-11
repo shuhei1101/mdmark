@@ -204,12 +204,15 @@ const checkType = ({
 };
 
 /** 文書のタグの並びを検査し、合わない場所を `problems` に追加する。要素は空でない文字列か、`name`（必須）と `main` だけを持つオブジェクト。1 つでも合わなければ `false` */
-const checkDocTags = (options: {
+const checkDocTags = ({
+  value,
+  where,
+  problems,
+}: {
   value: unknown;
   where: string;
   problems: IndexProblem[];
 }): boolean => {
-  const { value, where, problems } = options;
   if (!Array.isArray(value)) {
     problems.push({ where, message: "tags は並びにします" });
     return false;
@@ -246,12 +249,15 @@ const checkDocTags = (options: {
 };
 
 /** 文書の関連の並びを検査し、合わない場所を `problems` に追加する。要素は空でない文字列か、`to`・`type`・`when`（必須）と `paths` だけを持つオブジェクト。1 つでも合わなければ `false` */
-const checkDocRelated = (options: {
+const checkDocRelated = ({
+  value,
+  where,
+  problems,
+}: {
   value: unknown;
   where: string;
   problems: IndexProblem[];
 }): boolean => {
-  const { value, where, problems } = options;
   if (!Array.isArray(value)) {
     problems.push({ where, message: "related は並びにします" });
     return false;
@@ -305,14 +311,19 @@ const checkDocRelated = (options: {
 };
 
 /** 項目の 1 つのキーの値を確かめ、合わなければ `problems` に追加して偽を返却する。無いキーは必須のときだけ合わない */
-const checkKey = (options: {
+const checkKey = ({
+  value,
+  key,
+  shape,
+  where,
+  problems,
+}: {
   value: unknown;
   key: string;
   shape: KeyShape;
   where: string;
   problems: IndexProblem[];
 }): boolean => {
-  const { value, key, shape, where, problems } = options;
   if (value === undefined) {
     if (shape.required) {
       problems.push({ where, message: `${key} がありません` });
@@ -333,13 +344,17 @@ const checkKey = (options: {
 };
 
 /** 要素 1 つをキーごとに検査し、合わない場所を `problems` に追加する。1 つでも合わなければ `false` */
-const checkItem = (options: {
+const checkItem = ({
+  item,
+  shape,
+  where,
+  problems,
+}: {
   item: unknown;
   shape: Record<string, KeyShape>;
   where: string;
   problems: IndexProblem[];
 }): boolean => {
-  const { item, shape, where, problems } = options;
   if (!isRecord(item)) {
     problems.push({ where, message: `${where} はオブジェクトにします` });
     return false;
@@ -368,14 +383,19 @@ const checkItem = (options: {
 };
 
 /** 要素の並びを検査し、合う要素だけを返却する。`unique` のキーの値が先の要素と重なる要素は除く（先の 1 つを残す） */
-const checkList = <Item>(options: {
+const checkList = <Item>({
+  list,
+  name,
+  shape,
+  unique,
+  problems,
+}: {
   list: unknown[];
   name: string;
   shape: Record<string, KeyShape>;
   unique: string[];
   problems: IndexProblem[];
 }): Item[] => {
-  const { list, name, shape, unique, problems } = options;
   const seen = new Map<string, Set<unknown>>(
     unique.map((key) => [key, new Set()]),
   );
@@ -466,7 +486,14 @@ export const normalizeIndex = (
 };
 
 /** 最上位の `docs`・`terms` を検査する。並びでなければ空を返却し、必須の欠けと型の違いを追加する */
-const checkTop = <Item>(options: {
+const checkTop = <Item>({
+  list,
+  name,
+  required,
+  problems,
+  shape,
+  unique,
+}: {
   list: unknown;
   name: string;
   shape: Record<string, KeyShape>;
@@ -474,7 +501,6 @@ const checkTop = <Item>(options: {
   required: boolean;
   problems: IndexProblem[];
 }): Item[] => {
-  const { list, name, required, problems } = options;
   if (list === undefined) {
     if (required) {
       problems.push({ where: name, message: `${name} がありません` });
@@ -485,7 +511,7 @@ const checkTop = <Item>(options: {
     problems.push({ where: name, message: `${name} は並びにします` });
     return [];
   }
-  return checkList<Item>({ ...options, list });
+  return checkList<Item>({ name, problems, shape, unique, list });
 };
 
 /** 文書の関連の要素を、`to`・`type`・`when` を持つオブジェクトにそろえる。文字列の要素は `type` と `when` が `null` のオブジェクトにする */

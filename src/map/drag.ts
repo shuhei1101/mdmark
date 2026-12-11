@@ -607,7 +607,15 @@ const dragged = ({
 };
 
 /** 押した場所（ノード・グループのタイトルの行と縁・グループの角・線の区間）からドラッグを始める。角ではグループの大きさを変える。4px 動くまでは押した扱い。`pointercancel` で動かした分を戻す */
-export const startDrag = (options: {
+export const startDrag = ({
+  event,
+  layout,
+  onMove,
+  onClick,
+  state: stateOption,
+  scale: scaleOption,
+  pointOf,
+}: {
   event: PointerEvent;
   layout: MapLayout;
   state: MapState;
@@ -625,13 +633,12 @@ export const startDrag = (options: {
   // ブラウザが指のドラッグを文書のスクロールに切り替えたときは、動かした分を押した時点の状態に戻す
   const cancel = () => {
     release();
-    if (moved) onMove(options.state);
+    if (moved) onMove(stateOption);
   };
-  const { event, layout, onMove, onClick } = options;
-  const scale = options.scale ?? 1;
+  const scale = scaleOption ?? 1;
   const target = dragTargetOf({
     layout,
-    context: { event, pointOf: options.pointOf },
+    context: { event, pointOf },
   });
   const startX = event.clientX;
   const startY = event.clientY;
@@ -642,7 +649,7 @@ export const startDrag = (options: {
     event.preventDefault();
   }
   let moved = false;
-  let state = options.state;
+  let state = stateOption;
   const move = (next: PointerEvent) => {
     const dx = (next.clientX - startX) / scale;
     const dy = (next.clientY - startY) / scale;
@@ -669,7 +676,13 @@ export const startDrag = (options: {
 };
 
 /** フォーカスしたノード・グループを (dx, dy) だけ、線は真ん中の区間を区間と直角の向きへ動かした状態を返す。動かせないときは undefined */
-export const moveByKey = (options: {
+export const moveByKey = ({
+  layout,
+  target,
+  dx,
+  dy,
+  state: stateOption,
+}: {
   layout: MapLayout;
   state: MapState;
   /** 動かすノード・グループ・線（線は真ん中の区間を動かす） */
@@ -677,10 +690,9 @@ export const moveByKey = (options: {
   dx: number;
   dy: number;
 }): MapState | undefined => {
-  const { layout, target, dx, dy } = options;
   const state = {
-    ...options.state,
-    positions: freezePositions({ layout, positions: options.state.positions }),
+    ...stateOption,
+    positions: freezePositions({ layout, positions: stateOption.positions }),
   };
   const item = itemOf({
     layout,
@@ -695,7 +707,7 @@ export const moveByKey = (options: {
   const wire = layout.wires.find((one) => one.id === target.wire);
   if (!wire || wire.points.length < 2) return undefined;
   return moveWireByKey({
-    state: options.state,
+    state: stateOption,
     move: { layout, wire, dx, dy },
   });
 };
@@ -785,15 +797,20 @@ export const nearestSegment = ({
 };
 
 /** フォーカスしたグループの角で、グループの幅と高さを (dw, dh) だけ変えた状態を返す。変えられないときは undefined */
-export const resizeByKey = (options: {
+export const resizeByKey = ({
+  layout,
+  state,
+  dw,
+  dh,
+  group: groupOption,
+}: {
   layout: MapLayout;
   state: MapState;
   group: string;
   dw: number;
   dh: number;
 }): MapState | undefined => {
-  const { layout, state, dw, dh } = options;
-  const group = layout.groups.find((one) => one.id === options.group);
+  const group = layout.groups.find((one) => one.id === groupOption);
   if (!group) return undefined;
   const size = resizeGroup({ layout, group, delta: { dw, dh } });
   if (size.w === group.w && size.h === group.h) return undefined;

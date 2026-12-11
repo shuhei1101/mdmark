@@ -54,12 +54,15 @@ const POINTER_ATTRIBUTES = ["aria-describedby", "aria-details"];
 let attachCounter = 0;
 
 /** もう一度振った `id` を指す `href`。まだ描かれていない持ち主へ戻るリンクは、持ち主の `id` を図を描くときに合わせる値にする。変えないリンクは `undefined` */
-const renumberedHref = (options: {
+const renumberedHref = ({
+  href,
+  renamed,
+  base,
+}: {
   href: string;
   renamed: Map<string, string>;
   base: number;
 }): string | undefined => {
-  const { href, renamed, base } = options;
   const target = renamed.get(href.slice(1));
   if (href.startsWith("#") && target !== undefined) {
     return `#${target}`;
@@ -111,11 +114,13 @@ const renumberIds = ({
 };
 
 /** ツールチップを番号の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
-const place = (options: {
+const place = ({
+  ref,
+  placement,
+}: {
   ref: HTMLElement;
   placement: TooltipPlacement;
 }): void => {
-  const { ref, placement } = options;
   const anchor = ref.querySelector(".mdmark-fn-link")?.getBoundingClientRect();
   const tip = ref.querySelector<HTMLElement>(".mdmark-fn-tip");
   if (!tip || !anchor) {
@@ -170,13 +175,15 @@ const targetOf = ({
 };
 
 /** mount が描いた脚注の番号と注記のマーカーにツールチップを開閉する操作を、番号・マーカーと末尾の一覧の項目（注記は map の図の持ち主も）に行き来する操作を付け、削除する関数を返却する */
-export const attachFootnotes = (options: {
+export const attachFootnotes = ({
+  root,
+  placement,
+}: {
   /** 描いた文書の要素 */
   root: HTMLElement;
   /** ツールチップを先に出す側 */
   placement: TooltipPlacement;
 }): (() => void) => {
-  const { root, placement } = options;
   attachCounter += 1;
   renumberIds({ root, base: attachCounter });
   const refs = ownedElements<HTMLElement>({ root, selector: ".mdmark-fn-ref" });

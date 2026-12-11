@@ -17,13 +17,15 @@ export const saveState = ({
 };
 
 /** `scroll` を描画の 1 フレームごとに 1 回にまとめ、行が返ったときだけ `revealLine` を送信し、見えている先頭の位置を保存する */
-export const useScrollSync = (options: {
+export const useScrollSync = ({
+  view,
+  api,
+}: {
   /** 描いた文書 */
   view: DocumentView;
   /** VS Code の Webview の API */
   api: VsCodeApi;
 }): void => {
-  const { view, api } = options;
   useEffect(() => {
     let queued = false;
     let frame = 0;

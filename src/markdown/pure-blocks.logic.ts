@@ -183,13 +183,17 @@ const classify = ({
 };
 
 /** `index` の範囲から始まるマーカーのブロックと、次に参照する範囲の位置 */
-const markBlock = (options: {
+const markBlock = ({
+  ranges,
+  index,
+  lines,
+  features,
+}: {
   ranges: Range[];
   index: number;
   lines: string[];
   features: Record<string, boolean>;
 }): { block: PureBlock; next: number } => {
-  const { ranges, index, lines, features } = options;
   const first: Range = ranges[index];
   const head = leadingMark(first) ?? { name: "", closing: true, args: "" };
   let last = head.closing
@@ -231,13 +235,15 @@ const plainKind = (range: Range): PureBlockKind => {
 };
 
 /** 文書を、マーカー・コードブロック・生の HTML・普通の行のブロックに分ける */
-export const splitPureBlocks = (options: {
+export const splitPureBlocks = ({
+  markdown,
+  features,
+}: {
   /** 文書 */
   markdown: string;
   /** 機能のオン・オフ（無い機能はオン） */
   features: Record<string, boolean>;
 }): PureBlock[] => {
-  const { markdown, features } = options;
   const lines = markdown.split("\n");
   const ranges = topRanges(parse(markdown));
   const blocks: PureBlock[] = [];
@@ -366,13 +372,15 @@ const dropHeadingName = (line: string): string => {
 };
 
 /** `text`・`fence`・`html`・`mark` のブロックを、純粋な Markdown の行にする（行内は呼ぶ側が変換する） */
-export const convertPureBlock = (options: {
+export const convertPureBlock = ({
+  block,
+  headings,
+}: {
   /** ブロック */
   block: PureBlock;
   /** 目次に使用する文書の見出し */
   headings: PureHeading[];
 }): string[] => {
-  const { block, headings } = options;
   switch (block.kind) {
     case "text":
       return block.lines.map(dropHeadingName);

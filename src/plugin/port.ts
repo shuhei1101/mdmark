@@ -8,17 +8,20 @@ export const CONNECT_TIMEOUT_MS = 1000;
 const PROBE_HOST = "127.0.0.1";
 
 /** `127.0.0.1:{port}` へ TCP でつなぎ、接続を受ければ真、拒まれるか待ちの上限を超えれば偽を返却する */
-export const isPortListening = (options: {
+export const isPortListening = ({
+  port,
+  timeoutMs,
+}: {
   port: number;
   timeoutMs: number;
 }): Promise<boolean> =>
   new Promise((resolve) => {
-    const socket = connect({ host: PROBE_HOST, port: options.port });
+    const socket = connect({ host: PROBE_HOST, port });
     const finish = (listening: boolean) => {
       socket.destroy();
       resolve(listening);
     };
-    socket.setTimeout(options.timeoutMs, () => finish(false));
+    socket.setTimeout(timeoutMs, () => finish(false));
     socket.once("connect", () => finish(true));
     socket.once("error", () => finish(false));
   });
@@ -38,8 +41,8 @@ const MIN_PORT = 1;
 const MAX_PORT = 65535;
 
 /** 待ち受けるポートを決める。`PORT_ENV` が無いか空なら `DEFAULT_PORT`、1〜65535 の整数ならその数、それ以外は `CliError` を投げる */
-export const readPort = (options: { env: NodeJS.ProcessEnv }): number => {
-  const value = options.env[PORT_ENV];
+export const readPort = ({ env }: { env: NodeJS.ProcessEnv }): number => {
+  const value = env[PORT_ENV];
   if (value === undefined || value === "") {
     return DEFAULT_PORT;
   }

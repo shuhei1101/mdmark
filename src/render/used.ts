@@ -32,14 +32,17 @@ const RANGE_SCRIPT_TEMPLATE =
   /<template class="mdmark-html-script" data-lang="(ts|js)">([\s\S]*?)<\/template>/g;
 
 /** 文書を設定と一緒に描き、範囲のスクリプトの言語と、エスケープを戻したコードを記載した順に返却する。`html-scripts` がオフの文書は `template` を出さないため空になる */
-export const collectRangeScripts = (options: {
+export const collectRangeScripts = ({
+  config: configOption,
+  markdown,
+}: {
   /** 文書の Markdown */
   markdown: string;
   /** 設定 */
   config: MdmarkConfig;
 }): Array<{ lang: "ts" | "js"; source: string }> => {
-  const config = resolveConfig({ config: options.config });
-  const { html } = renderDocument({ markdown: options.markdown, config });
+  const config = resolveConfig({ config: configOption });
+  const { html } = renderDocument({ markdown, config });
   return [...html.matchAll(RANGE_SCRIPT_TEMPLATE)].map((match) => ({
     lang: match[1] === "js" ? "js" : "ts",
     source: unescapeHtml((match[2] ?? "").replaceAll("&#39;", "'")),
@@ -50,7 +53,11 @@ export const collectRangeScripts = (options: {
 const MERMAID_PATTERN = new RegExp(`<[a-z]+\\b[^>]*\\s${MERMAID_ATTRIBUTE}\\b`);
 
 /** 文書ごとに `render` を設定と一緒に呼び、返った HTML に mermaid の対象があれば `true` を返却する。`mount` と同じ mermaid の対象（機能 `mermaid` と文書の `<!-- features: -mermaid -->` を含む）を、同じ処理から得る */
-export const usesMermaid = (options: {
+export const usesMermaid = ({
+  config: configOption,
+  markdowns,
+  includes,
+}: {
   /** 文書の Markdown */
   markdowns: string[];
   /** 文書ごとの取り込む文書の表（`markdowns` と同じ順） */
@@ -58,12 +65,12 @@ export const usesMermaid = (options: {
   /** 読み込んだ設定 */
   config: MdmarkConfig;
 }): boolean => {
-  const config = resolveConfig({ config: options.config });
-  return options.markdowns.some((...[markdown, position]) => {
+  const config = resolveConfig({ config: configOption });
+  return markdowns.some((...[markdown, position]) => {
     const { html } = renderDocument({
       markdown,
       config,
-      includes: options.includes?.[position],
+      includes: includes?.[position],
     });
     return MERMAID_PATTERN.test(html);
   });
@@ -76,7 +83,11 @@ const SYNTAX_LANGUAGE_PATTERN = new RegExp(
 );
 
 /** 文書ごとに `render` を設定と一緒に呼び、返った HTML の色分けの属性の値を、重なりなく名前の順に返却する。`mount` と同じ色分けの対象（機能 `syntax` と文書の `<!-- features: -syntax -->`、生の HTML の `code` を削除することを含む）を、同じ処理から得る */
-export const usedSyntaxLanguages = (options: {
+export const usedSyntaxLanguages = ({
+  config: configOption,
+  markdowns,
+  includes,
+}: {
   /** 文書の Markdown */
   markdowns: string[];
   /** 文書ごとの取り込む文書の表（`markdowns` と同じ順） */
@@ -84,13 +95,13 @@ export const usedSyntaxLanguages = (options: {
   /** 読み込んだ設定 */
   config: MdmarkConfig;
 }): string[] => {
-  const config = resolveConfig({ config: options.config });
+  const config = resolveConfig({ config: configOption });
   const languages = new Set<string>();
-  for (const [position, markdown] of options.markdowns.entries()) {
+  for (const [position, markdown] of markdowns.entries()) {
     const { html } = renderDocument({
       markdown,
       config,
-      includes: options.includes?.[position],
+      includes: includes?.[position],
     });
     for (const match of html.matchAll(SYNTAX_LANGUAGE_PATTERN)) {
       if (match[1]) {

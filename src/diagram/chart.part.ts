@@ -347,14 +347,19 @@ const yScale = ({
 };
 
 /** 縦の軸の補助線・目盛りの値・軸の名前。`side` が `right` なら右の軸にし、補助線を描かない */
-const yAxisSvg = (options: {
+const yAxisSvg = ({
+  axis,
+  label,
+  yAt,
+  box,
+  side = "left",
+}: {
   axis: AxisRange;
   label: string;
   yAt: (value: number) => number;
   box: ChartBox;
   side?: "left" | "right";
 }): string[] => {
-  const { axis, label, yAt, box, side = "left" } = options;
   const right = side === "right";
   const x = right ? box.right + 8 : box.left - 8;
   const svg: string[] = [];
@@ -441,18 +446,30 @@ const seriesLineSvg = ({
 };
 
 /** 系列の塗りの模様で塗った面 */
-const seriesAreaSvg = (options: {
+const seriesAreaSvg = ({
+  n,
+  id,
+  className,
+  points,
+}: {
   n: number;
   id: string;
   className: string;
   points: Array<[number, number]>;
 }): string => {
-  const { n, id, className, points } = options;
   return `<g data-series="${n}"><path class="${className}" d="${pathOf({ points, close: true })}" fill="url(#${id}-fill-${n})"></path></g>`;
 };
 
 /** 系列の棒 1 本 */
-const barRect = (options: {
+const barRect = ({
+  n,
+  id,
+  x,
+  y,
+  width,
+  height,
+  attrs = "",
+}: {
   n: number;
   id: string;
   x: number;
@@ -461,7 +478,6 @@ const barRect = (options: {
   height: number;
   attrs?: string;
 }): string => {
-  const { n, id, x, y, width, height, attrs = "" } = options;
   return `<rect class="mdmark-diagram-bar" x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" fill="url(#${id}-fill-${n})"${attrs}></rect>`;
 };
 
@@ -494,11 +510,11 @@ const tickedAttrs = ({
 };
 
 /** 目盛りの軸のグラフのスクリーンリーダー: 系列ごとに目盛りと値を並べる */
-const tickedLabel = (input: TickedChart): string => {
-  return input.series
+const tickedLabel = ({ series, ticks }: TickedChart): string => {
+  return series
     .map(
       (entry) =>
-        `${entry.name}: ${entry.points.map((...[value, position]) => `${input.ticks[position]} ${value}`).join("・")}`,
+        `${entry.name}: ${entry.points.map((...[value, position]) => `${ticks[position]} ${value}`).join("・")}`,
     )
     .join("。");
 };
@@ -860,7 +876,14 @@ const anchorOf = (angle: number): "middle" | "start" | "end" => {
 };
 
 /** 扇形 1 つのパス。`inner` が 0 より大きければ中を空ける */
-const slicePath = (options: {
+const slicePath = ({
+  cx,
+  cy,
+  radius,
+  inner,
+  from,
+  sweep,
+}: {
   cx: number;
   cy: number;
   radius: number;
@@ -868,7 +891,6 @@ const slicePath = (options: {
   from: number;
   sweep: number;
 }): string => {
-  const { cx, cy, radius, inner, from, sweep } = options;
   const at = ({
     angle,
     distance,
@@ -886,14 +908,19 @@ const slicePath = (options: {
 };
 
 /** 円とドーナツ: 12 時から時計回りに項目の値の割合の角度で扇形を描き、扇形の外に割合を出す。`donut` が真なら中を空け、中央に合計と `合計{unit}` を配置する */
-const pieChart = (options: {
+const pieChart = ({
+  items,
+  unit,
+  id,
+  donut,
+  tips,
+}: {
   items: Array<{ name: string; value: number }>;
   unit: string;
   id: string;
   donut: boolean;
   tips: ItemTips;
 }): ChartBody => {
-  const { items, unit, id, donut, tips } = options;
   const cx = CHART.width / 2;
   const cy = CHART.height / 2;
   const { radius, labelGap } = PIE;

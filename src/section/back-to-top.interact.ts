@@ -55,13 +55,15 @@ const createButton = (): HTMLButtonElement => {
 };
 
 /** 描く先の要素の子の末尾に先頭へ戻るボタンを配置し、スクロールの量で出し分け、スクロールする場所の右下でミニマップと余白の列を回避して配置し、押すと先頭へ戻す。返却する関数でボタンと受け取りを解除する */
-export const attachBackToTop = (options: {
+export const attachBackToTop = ({
+  el,
+  content,
+}: {
   /** 描く先の要素 */
   el: HTMLElement;
   /** 押した後にフォーカスを移す本文の列 */
   content: HTMLElement;
 }): (() => void) => {
-  const { el, content } = options;
   const button = createButton();
   el.append(button);
   const container = findScrollContainer(el);

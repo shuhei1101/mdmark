@@ -42,12 +42,15 @@ const unmarkTipCell = (element: HTMLElement): void => {
 let attachCounter = 0;
 
 /** 単語に付けた `aria-describedby`・`aria-details` を、もう一度振った `id` に合わせる */
-const renameReferences = (options: {
+const renameReferences = ({
+  term,
+  oldId,
+  newId,
+}: {
   term: Element;
   oldId: string;
   newId: string;
 }): void => {
-  const { term, oldId, newId } = options;
   for (const name of ["aria-describedby", "aria-details"]) {
     const value = term.getAttribute(name);
     if (value === oldId) {
@@ -97,11 +100,13 @@ const renumberIds = ({
 };
 
 /** ツールチップを単語の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する。行をまたぐ単語は、下なら最後の行、上なら最初の行に付ける */
-const place = (options: {
+const place = ({
+  wrap,
+  placement,
+}: {
   wrap: HTMLElement;
   placement: TooltipPlacement;
 }): void => {
-  const { wrap, placement } = options;
   const rects = wrap.querySelector(".mdmark-term")?.getClientRects();
   const tip = wrap.querySelector<HTMLElement>(".mdmark-term-tip");
   const first = rects?.[0];
@@ -162,13 +167,15 @@ const setCopyState = ({
 };
 
 /** mount が描いた用語の下線に、ツールチップを開閉する操作を付け、削除する関数を返却する */
-export const attachTermTips = (options: {
+export const attachTermTips = ({
+  root,
+  placement,
+}: {
   /** 描いた文書の要素 */
   root: HTMLElement;
   /** ツールチップを先に出す側 */
   placement: TooltipPlacement;
 }): (() => void) => {
-  const { root, placement } = options;
   attachCounter += 1;
   renumberIds({ root, base: attachCounter });
   const wraps = ownedElements<HTMLElement>({

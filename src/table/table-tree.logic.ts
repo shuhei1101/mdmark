@@ -179,13 +179,16 @@ const opensKeyedItems = ({
 };
 
 /** キーの行のパスと、値が複数行の文字列を始めるか。キーを持たない行は `undefined` */
-const keyLine = (options: {
+const keyLine = ({
+  stack,
+  at,
+  next,
+}: {
   stack: PathStack;
   at: { column: number; rest: string };
   /** 後ろの最初の中身の行 */
   next: () => string | undefined;
 }): { path: string; block: boolean } | undefined => {
-  const { stack, at, next } = options;
   const key = YAML_KEY.exec(at.rest);
   if (key?.[1] === undefined) {
     return undefined;
@@ -234,14 +237,16 @@ export const yamlLinePaths = (lines: string[]): Array<string | undefined> => {
 };
 
 /** 末尾の名前に単語を含む行とその祖先の行のパスの集まりと、該当した行のうち補った行でないものの数を返却する */
-export const filterTreeRows = (options: {
+export const filterTreeRows = ({
+  rows,
+  word: wordOption,
+}: {
   /** `planTreeRows` の行 */
   rows: TreeRowPlan[];
   /** 絞り込みの単語 */
   word: string;
 }): { keep: Set<string>; hits: Set<string>; count: number } => {
-  const { rows } = options;
-  const word = options.word.trim().toLowerCase();
+  const word = wordOption.trim().toLowerCase();
   if (word === "") {
     return {
       keep: new Set(rows.map((row) => row.path)),

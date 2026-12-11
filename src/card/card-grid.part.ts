@@ -58,14 +58,17 @@ const renderItem = ({
 };
 
 /** カードの格子の HTML を返却する */
-export const renderCardGrid = (options: {
+export const renderCardGrid = ({
+  items: itemsOption,
+  icons,
+}: {
   /** 項目ごとのカードの中身 */
   items: CardGridItem[];
   /** まとめていない名前のアイコンの形状の表 */
   icons?: Record<string, MdmarkIconNode> | undefined;
 }): string => {
-  const items = options.items
-    .map((item) => `<li>${renderItem({ item, icons: options.icons })}</li>`)
+  const items = itemsOption
+    .map((item) => `<li>${renderItem({ item, icons })}</li>`)
     .join("");
   return `<ul class="mdmark-card-grid">${items}</ul>`;
 };

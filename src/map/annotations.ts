@@ -31,11 +31,13 @@ const itemHtml = (item: Element): string => {
 };
 
 /** 範囲の `data-map-annotations` と補足の `notes` から、要素の ID ごとの注記（番号の順）を返却する。本文は描いた注記の一覧の項目から取得する */
-export const readMapAnnotations = (options: {
+export const readMapAnnotations = ({
+  range,
+  notes,
+}: {
   range: HTMLElement;
   notes: Record<string, { text?: string; annotations?: string[] }>;
 }): Record<string, MapAnnotation[]> => {
-  const { range, notes } = options;
   const numbers = numbersOf(range);
   const items = [
     ...scopeOf(range).querySelectorAll("details.mdmark-notes .mdmark-fn-item"),

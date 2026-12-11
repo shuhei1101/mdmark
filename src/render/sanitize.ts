@@ -380,11 +380,13 @@ export const isAllowedUrl = (url: string): boolean => {
 export type ResolveIdLink = (ref: string) => string | undefined;
 
 /** `id:` で始まるリンク先を利用側の関数で URL に変え、許可する URL だけを返却する（関数が無い・文字を返却しない・例外を投げる・許可しない URL のときは undefined） */
-export const resolveIdHref = (options: {
+export const resolveIdHref = ({
+  href,
+  resolveIdLink,
+}: {
   href: string;
   resolveIdLink: ResolveIdLink | undefined;
 }): string | undefined => {
-  const { href, resolveIdLink } = options;
   if (resolveIdLink === undefined) return undefined;
   let resolved: unknown;
   try {

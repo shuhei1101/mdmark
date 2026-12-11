@@ -106,7 +106,14 @@ const styledChars = (line: string): StyledChar[] => {
 };
 
 /** 用語の部品（下線・脚注の番号・カード） */
-const termNode = (options: {
+const termNode = ({
+  elements,
+  mark,
+  text,
+  parts,
+  theme,
+  width,
+}: {
   elements: Elements;
   mark: TermMark;
   text: string;
@@ -114,7 +121,6 @@ const termNode = (options: {
   theme: string | undefined;
   width: number | undefined;
 }): UiNode => {
-  const { elements, mark, text, parts, theme, width } = options;
   const { Box, Text } = elements;
   const cardWidth = Math.min(CARD_MAX_WIDTH, width ?? CARD_MAX_WIDTH);
   const card = h(
@@ -179,12 +185,15 @@ const ACCENT_COLORS = {
 >;
 
 /** 行内の記法 1 つ（バッジ・文字の色・蛍光ペン・キー）の Text の並び */
-const inlineNodes = (options: {
+const inlineNodes = ({
+  elements,
+  segment,
+  theme,
+}: {
   elements: Elements;
   segment: InlineSegment;
   theme: string | undefined;
 }): UiNode[] => {
-  const { elements, segment, theme } = options;
   const { Text } = elements;
   const color = (name: StyleColorName) => styleColor({ name, theme });
   const accent =
@@ -236,7 +245,15 @@ const inlineNodes = (options: {
 };
 
 /** 記法の無い文字の区切りを、用語ごとの部品と装飾ごとの Text にする */
-const textRuns = (options: {
+const textRuns = ({
+  elements,
+  segment,
+  marks,
+  parts,
+  theme,
+  width,
+  base,
+}: {
   elements: Elements;
   segment: InlineSegment;
   marks: TermMark[];
@@ -245,7 +262,6 @@ const textRuns = (options: {
   width: number | undefined;
   base: Record<string, unknown>;
 }): UiNode[] => {
-  const { elements, segment, marks, parts, theme, width, base } = options;
   const { Text } = elements;
   const markOf = (at: number) =>
     marks.find((mark) => at >= mark.start && at < mark.end);
@@ -282,7 +298,15 @@ const textRuns = (options: {
 };
 
 /** 1 行の文字列を、用語ごとに keyed Box に分けた Text の並びにする。用語には下線・脚注の番号・カードを付け、`parts.inline` が真のときは行内の記法を描く */
-export const renderTermText = (options: {
+export const renderTermText = ({
+  elements,
+  line,
+  marks,
+  parts,
+  theme,
+  width,
+  base = {},
+}: {
   elements: Elements;
   line: string;
   marks: TermMark[];
@@ -292,7 +316,6 @@ export const renderTermText = (options: {
   /** 記法と用語の無い文字の Text に付ける属性（見出しの太字と色） */
   base?: Record<string, unknown>;
 }): UiNode => {
-  const { elements, line, marks, parts, theme, width, base = {} } = options;
   const segments: InlineSegment[] = parts.inline
     ? splitInlineMarks(line)
     : [{ kind: "text", text: line, start: 0 }];
@@ -305,13 +328,16 @@ export const renderTermText = (options: {
 };
 
 /** 脚注の一覧の行 */
-export const renderFootnotes = (options: {
+export const renderFootnotes = ({
+  marks,
+  elements,
+}: {
   elements: Elements;
   marks: TermMark[];
 }): UiNode[] =>
-  options.marks.map((mark) =>
+  marks.map((mark) =>
     h(
-      options.elements.Text,
+      elements.Text,
       { key: `footnote-${mark.footnote}`, dimColor: true },
       `[${mark.footnote}] ${mark.title}: ${mark.description}`,
     ),

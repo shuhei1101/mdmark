@@ -16,13 +16,17 @@ export type CompareRow = {
 type LineKind = "same" | "del" | "add";
 
 /** 2 つの行の文字の並びを行ごとに比べた種類の並び */
-const lineKinds = (options: {
+const lineKinds = ({
+  before,
+  after,
+  segmenter,
+  engine,
+}: {
   before: string[];
   after: string[];
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
 }): LineKind[] => {
-  const { before, after, segmenter, engine } = options;
   return computeDiff({
     before: `${before.join("\n")}\n`,
     after: `${after.join("\n")}\n`,
@@ -39,7 +43,11 @@ type AlignedLines<T> = {
 };
 
 /** 種類の並びにそって行を並べる。反対の文だけにある行の位置は `undefined`（空きの行） */
-const alignLines = <T>(options: {
+const alignLines = <T>({
+  kinds,
+  before,
+  after,
+}: {
   kinds: LineKind[];
   before: T[];
   after: T[];
@@ -47,9 +55,9 @@ const alignLines = <T>(options: {
   const aligned: AlignedLines<T> = { before: [], after: [], merged: [] };
   let beforeIndex = 0;
   let afterIndex = 0;
-  for (const kind of options.kinds) {
-    const beforeItem = options.before[beforeIndex];
-    const afterItem = options.after[afterIndex];
+  for (const kind of kinds) {
+    const beforeItem = before[beforeIndex];
+    const afterItem = after[afterIndex];
     if (
       kind === "same" &&
       beforeItem !== undefined &&
@@ -120,13 +128,17 @@ const startOf = (list: HTMLElement): number =>
   list.tagName === "OL" ? Number(list.getAttribute("start") ?? "1") : 1;
 
 /** 2 つのリストの項目の文字を 1 項目 1 行にして比べ、書き換えの対を `change`、残りを `same`・`add`・`del` の組にする */
-export const pairListItems = (options: {
+export const pairListItems = ({
+  before,
+  after,
+  segmenter,
+  engine,
+}: {
   before: HTMLElement;
   after: HTMLElement;
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
 }): CompareRow[] => {
-  const { before, after, segmenter, engine } = options;
   const beforeItems = itemsOf(before);
   const afterItems = itemsOf(after);
   const kinds = lineKinds({
@@ -281,12 +293,15 @@ const codeWith = ({
 };
 
 /** 2 つのコードブロックの行を比べ、`unit` が `line` の `change` の組にする */
-export const pairCodeLines = (options: {
+export const pairCodeLines = ({
+  before,
+  after,
+  engine,
+}: {
   before: HTMLElement;
   after: HTMLElement;
   engine: DiffEngine;
 }): CompareRow => {
-  const { before, after, engine } = options;
   const beforeLines = codeLinesOf(before);
   const afterLines = codeLinesOf(after);
   const text = (line: HTMLElement) =>
@@ -349,12 +364,15 @@ const tableWith = ({
 };
 
 /** 2 つの表の行を比べ、`unit` が `row` の `change` の組にする */
-export const pairTableRows = (options: {
+export const pairTableRows = ({
+  before,
+  after,
+  engine,
+}: {
   before: HTMLElement;
   after: HTMLElement;
   engine: DiffEngine;
 }): CompareRow => {
-  const { before, after, engine } = options;
   const beforeRows = tableRowsOf(before);
   const afterRows = tableRowsOf(after);
   const text = (row: HTMLTableRowElement) =>
@@ -441,12 +459,15 @@ const replaceInner = ({
 };
 
 /** `change` の組を、リストは項目・コードブロックは行・表は行の単位の組に分け直す */
-const splitChange = (options: {
+const splitChange = ({
+  row,
+  segmenter,
+  engine,
+}: {
   row: CompareRow;
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
 }): CompareRow[] => {
-  const { row, segmenter, engine } = options;
   const before = elementOf(row.before);
   const after = elementOf(row.after);
   if (before === undefined || after === undefined) {

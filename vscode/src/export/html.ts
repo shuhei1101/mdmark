@@ -8,7 +8,11 @@ import { escapeHtml } from "../escape.ts";
 export const PRINT_WAIT_MS = 10000;
 
 /** 書き出す HTML のパスを決める。`outputDir` が空なら Markdown と同じフォルダ、相対パスならワークスペースのフォルダから、絶対パスならそのまま。拡張子を `.html` に替えた名前を付ける */
-export const resolveExportPath = (options: {
+export const resolveExportPath = ({
+  markdownPath,
+  outputDir,
+  workspaceDir,
+}: {
   /** Markdown の絶対パス */
   markdownPath: string;
   /** `mdmark.export.outputDir` */
@@ -16,7 +20,6 @@ export const resolveExportPath = (options: {
   /** Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ） */
   workspaceDir: string;
 }): string => {
-  const { markdownPath, outputDir, workspaceDir } = options;
   const name = `${basename(markdownPath, extname(markdownPath))}.html`;
   const directory =
     outputDir === "" ? dirname(markdownPath) : resolve(workspaceDir, outputDir);
@@ -72,7 +75,14 @@ setTimeout(print, PRINT_WAIT_MS);
 `;
 
 /** 書き出す HTML の `mdmark-data` の JSON に埋める値（`aliases`・`documentKey` は持つときだけ） */
-const exportData = (options: {
+const exportData = ({
+  rendered,
+  pureMarkdown,
+  config,
+  extensions,
+  aliases,
+  documentKey,
+}: {
   rendered: MdmarkRendered;
   pureMarkdown: string;
   config: PreviewConfig;
@@ -81,20 +91,32 @@ const exportData = (options: {
   documentKey?: string | undefined;
 }): Record<string, unknown> => {
   return {
-    rendered: options.rendered,
-    pureMarkdown: options.pureMarkdown,
-    config: options.config,
+    rendered,
+    pureMarkdown,
+    config,
     // `file:` のページは `file:` のモジュールを読み込まないため、`data:` の URL にして読み込む
-    extensions: options.extensions.map(moduleDataUrl),
-    ...(options.aliases === undefined ? {} : { aliases: options.aliases }),
-    ...(options.documentKey === undefined
-      ? {}
-      : { documentKey: options.documentKey }),
+    extensions: extensions.map(moduleDataUrl),
+    ...(aliases === undefined ? {} : { aliases }),
+    ...(documentKey === undefined ? {} : { documentKey }),
   };
 };
 
 /** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `aliases` に指定する。`documentKey` は JSON に埋めて `mount` の `documentKey` に指定する。`print` が `true` のときだけ印刷を待つ処理を追加する */
-export const buildExportHtml = (options: {
+export const buildExportHtml = ({
+  themeCss,
+  importMap: importMapOption,
+  extensions,
+  title,
+  baseHref,
+  distCss,
+  distJs,
+  aliases,
+  documentKey,
+  print,
+  rendered,
+  pureMarkdown,
+  config,
+}: {
   /** 配布物の `renderForMount` で描いた結果（元の Markdown は受け取らない） */
   rendered: MdmarkRendered;
   /** 配布物の `renderForMount` が作った純粋な Markdown */
@@ -122,35 +144,42 @@ export const buildExportHtml = (options: {
   /** `mount` の `documentKey`（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。無いときは JSON にも `mount` にも指定しない */
   documentKey?: string | undefined;
 }): string => {
-  const data = escapeScriptJson(exportData(options));
+  const data = escapeScriptJson(
+    exportData({
+      extensions,
+      aliases,
+      documentKey,
+      rendered,
+      pureMarkdown,
+      config,
+    }),
+  );
   const themeStyle =
-    options.themeCss === undefined
+    themeCss === undefined
       ? ""
-      : `<style>${options.themeCss.replace(/<\/(style)/gi, "<\\/$1")}</style>\n`;
+      : `<style>${themeCss.replace(/<\/(style)/gi, "<\\/$1")}</style>\n`;
   const importMap =
-    options.importMap === undefined ||
-    Object.keys(options.importMap).length === 0
+    importMapOption === undefined || Object.keys(importMapOption).length === 0
       ? ""
-      : `<script type="importmap">${escapeScriptJson({ imports: options.importMap })}</script>\n`;
-  const register =
-    options.extensions.length === 0 ? "" : REGISTER_EXTENSIONS_SCRIPT;
+      : `<script type="importmap">${escapeScriptJson({ imports: importMapOption })}</script>\n`;
+  const register = extensions.length === 0 ? "" : REGISTER_EXTENSIONS_SCRIPT;
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(options.title)}</title>
-<base href="${escapeHtml(options.baseHref)}">
-<link rel="stylesheet" href="${escapeHtml(options.distCss)}">
+<title>${escapeHtml(title)}</title>
+<base href="${escapeHtml(baseHref)}">
+<link rel="stylesheet" href="${escapeHtml(distCss)}">
 ${themeStyle}${importMap}</head>
 <body>
 <main></main>
 <script type="application/json" id="mdmark-data">${data}</script>
 <script type="module">
-import { mount${options.extensions.length === 0 ? "" : ", registerExtension"} } from ${escapeScriptJson(options.distJs)};
+import { mount${extensions.length === 0 ? "" : ", registerExtension"} } from ${escapeScriptJson(distJs)};
 const main = document.querySelector("main");
 const data = JSON.parse(document.getElementById("mdmark-data").textContent);${register}
-mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${options.aliases === undefined ? "" : ", aliases: data.aliases"}${options.documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${options.print ? PRINT_SCRIPT : ""}
+mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, config: data.config${aliases === undefined ? "" : ", aliases: data.aliases"}${documentKey === undefined ? "" : ", documentKey: data.documentKey"} });${print ? PRINT_SCRIPT : ""}
 </script>
 </body>
 </html>

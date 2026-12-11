@@ -315,13 +315,17 @@ const copyTargetOf = ({
 };
 
 /** ファイルを `_files/` へコピーし、`_files/` の中のパスを返却する。この書き出しでコピー済みのファイルはコピーしない */
-const copyOnce = async (options: {
+const copyOnce = async ({
+  file,
+  baseDir,
+  filesDir,
+  copied,
+}: {
   file: string;
   baseDir: string;
   filesDir: string;
   copied: Map<string, string>;
 }): Promise<string> => {
-  const { file, baseDir, filesDir, copied } = options;
   const known = copied.get(file);
   if (known !== undefined) {
     return known;
@@ -346,7 +350,14 @@ const copyOnce = async (options: {
 };
 
 /** 文書の動画と音声を `{出力の名前}_files/` へコピーし、Markdown の `src` を HTML からの相対パスに替える。`copied` のファイルはコピーせず同じパスを使用する */
-export const copyMedia = async (options: {
+export const copyMedia = async ({
+  markdown,
+  docFile,
+  assetsRoot,
+  baseDir,
+  out,
+  copied,
+}: {
   /** 文書の Markdown */
   markdown: string;
   /** 文書の絶対パス */
@@ -360,7 +371,6 @@ export const copyMedia = async (options: {
   /** この書き出しでコピーしたファイルから `_files/` の中のパスを参照する表（文書をまたいで共有する） */
   copied: Map<string, string>;
 }): Promise<{ markdown: string; warnings: string[] }> => {
-  const { markdown, docFile, assetsRoot, baseDir, out, copied } = options;
   const filesName = `${basename(out, extname(out))}_files`;
   const filesDir = join(dirname(out), filesName);
   const warnings: string[] = [];
@@ -399,7 +409,12 @@ export const copyMedia = async (options: {
 };
 
 /** 文書の参照のうち、文書のフォルダにも `assets.root` にも無いものを `missing_file` のずれにする */
-export const checkMissingFiles = async (options: {
+export const checkMissingFiles = async ({
+  markdown,
+  docFile,
+  assetsRoot,
+  file,
+}: {
   /** 文書の Markdown */
   markdown: string;
   /** 文書の絶対パス */
@@ -410,17 +425,17 @@ export const checkMissingFiles = async (options: {
   assetsRoot?: string | undefined;
 }): Promise<CheckIssue[]> => {
   const issues: CheckIssue[] = [];
-  for (const ref of collectAssetRefs(options.markdown)) {
+  for (const ref of collectAssetRefs(markdown)) {
     const found = await resolveAssetFile({
       src: ref.src,
       options: {
-        docDir: dirname(options.docFile),
-        assetsRoot: options.assetsRoot,
+        docDir: dirname(docFile),
+        assetsRoot,
       },
     });
     if (found === undefined) {
       issues.push({
-        file: options.file,
+        file,
         where: String(ref.line),
         kind: "missing_file",
         message: `${KIND_LABELS[ref.kind]}のファイル \`${ref.src}\` が見つかりません。パスを修正するか、文書のフォルダか \`assets.root\` のフォルダにファイルを配置してください。`,

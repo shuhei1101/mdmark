@@ -19,13 +19,15 @@ const esbuildWasmSelfPlugin: Plugin = {
 };
 
 /** 拡張機能と Webview のスクリプトをまとめ、`tests` が `true` のときは結合テストも `out/test/` にまとめる */
-export const buildExtension = async (options: {
+export const buildExtension = async ({
+  root,
+  tests,
+}: {
   /** `vscode/` の場所 */
   root: string;
   /** 結合テストもまとめるか */
   tests: boolean;
 }): Promise<void> => {
-  const { root, tests } = options;
   const common = {
     absWorkingDir: root,
     bundle: true,

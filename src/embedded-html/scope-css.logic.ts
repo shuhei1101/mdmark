@@ -202,14 +202,17 @@ const scopeRules = ({ css, root }: { css: string; root: string }): string => {
 };
 
 /** 範囲の `css` の各規則を、範囲の根の要素 `.mdmark-html[data-html-scope="{scope}"]` の中だけに該当する CSS にする */
-export const scopeCss = (options: {
+export const scopeCss = ({
+  scope,
+  css,
+}: {
   /** 範囲の `css` のコードブロックの中身 */
   css: string;
   /** 範囲の通し番号 */
   scope: number;
 }): string => {
-  const root = `.mdmark-html[data-html-scope="${options.scope}"]`;
-  return scopeRules({ css: stripComments(options.css), root }).replace(
+  const root = `.mdmark-html[data-html-scope="${scope}"]`;
+  return scopeRules({ css: stripComments(css), root }).replace(
     /<\/style/gi,
     "<\\/style",
   );

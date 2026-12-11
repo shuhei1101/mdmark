@@ -87,10 +87,11 @@ const bundleDrawer = async (root: string): Promise<string> => {
 };
 
 /** Playwright の Chromium で見本の SVG を描き、`tests/fixtures/mermaid-svg/{名前}.svg` に書き込んで、書き込んだファイルのパスを返却する */
-export const writeMermaidFixtures = async (options: {
+export const writeMermaidFixtures = async ({
+  root,
+}: {
   root: string;
 }): Promise<string[]> => {
-  const { root } = options;
   const sources = await readMockSources(root);
   const drawer = await bundleDrawer(root);
   const css = await readFile(join(root, "src", "index.css"), "utf8");

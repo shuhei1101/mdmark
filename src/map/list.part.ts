@@ -99,13 +99,18 @@ const renderItem = ({
 };
 
 /** 部品設計『mapの一覧』の HTML を返却する（DOM を使用しない） */
-export const renderMapList = (args: MapListArgs): string => {
+export const renderMapList = ({
+  collapsed,
+  focused,
+  items,
+  label,
+}: MapListArgs): string => {
   const context = {
     level: 1,
-    collapsed: new Set(args.collapsed ?? []),
-    focused: args.focused ?? args.items[0]?.id ?? "",
+    collapsed: new Set(collapsed ?? []),
+    focused: focused ?? items[0]?.id ?? "",
   };
-  return `<ul class="mdmark-map-list" role="tree" aria-label="${escapeHtml(args.label)}">${args.items
+  return `<ul class="mdmark-map-list" role="tree" aria-label="${escapeHtml(label)}">${items
     .map((item) => renderItem({ item, context }))
     .join("")}</ul>`;
 };

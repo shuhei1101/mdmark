@@ -4,7 +4,11 @@ import { escapeHtml } from "../escape.ts";
 export const DIST_BASE = "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark";
 
 /** `{配信元}@{バージョン}/dist/{ファイル}` を返却する */
-export const distUrl = (options: {
+export const distUrl = ({
+  base,
+  version,
+  file,
+}: {
   /** 配信元（`DIST_BASE` か `MDMARK_VSCODE_DIST_BASE`） */
   base: string;
   /** mdmark のバージョン */
@@ -12,7 +16,6 @@ export const distUrl = (options: {
   /** 配布物のファイル */
   file: "index.js" | "index.css";
 }): string => {
-  const { base, version, file } = options;
   return `${base}@${version}/dist/${file}`;
 };
 
@@ -20,7 +23,12 @@ export const distUrl = (options: {
 /** まとめていない名前のアイコンを読み込む jsDelivr の origin */
 const ICONS_ORIGIN = "https://cdn.jsdelivr.net";
 
-export const buildCsp = (options: {
+export const buildCsp = ({
+  nonce,
+  distOrigin,
+  libraryOrigins,
+  cspSource,
+}: {
   /** この HTML の nonce */
   nonce: string;
   /** 配布物の origin */
@@ -30,7 +38,6 @@ export const buildCsp = (options: {
   /** `Webview.cspSource` */
   cspSource: string;
 }): string => {
-  const { nonce, distOrigin, libraryOrigins, cspSource } = options;
   return [
     "default-src 'none'",
     `script-src ${[...new Set([`'nonce-${nonce}'`, distOrigin, ...libraryOrigins, ICONS_ORIGIN, cspSource])].join(" ")}`,
@@ -43,7 +50,20 @@ export const buildCsp = (options: {
 };
 
 /** Webview の HTML を組む。CSP・`<base>`・配布物の CSS・パネルの CSS・描く先を包む要素・nonce 付きのパネルのスクリプトを持つ。属性に入れる値はエスケープする。バージョンを決められないときは配布物の `link` と `data-dist-js` を持たず `data-status="versionUndecidable"` を持つ */
-export const buildPreviewHtml = (options: {
+export const buildPreviewHtml = ({
+  nonce,
+  distJs,
+  distCss,
+  version,
+  configPath,
+  extensions,
+  test,
+  themeHref,
+  csp,
+  baseHref,
+  styleUri,
+  scriptUri,
+}: {
   /** 全ての `script` に付ける nonce */
   nonce: string;
   /** `Content-Security-Policy` の値 */
@@ -69,39 +89,38 @@ export const buildPreviewHtml = (options: {
   /** テストのときだけ `data-test` を持つ */
   test: boolean;
 }): string => {
-  const { nonce, distJs, distCss, version } = options;
   const attributes = [
     'id="mdmark-preview"',
     distJs === undefined ? "" : `data-dist-js="${escapeHtml(distJs)}"`,
     version === undefined ? "" : `data-version="${escapeHtml(version)}"`,
     distJs === undefined ? 'data-status="versionUndecidable"' : "",
-    `data-config-path="${escapeHtml(options.configPath)}"`,
-    options.extensions.length === 0
+    `data-config-path="${escapeHtml(configPath)}"`,
+    extensions.length === 0
       ? ""
-      : `data-extensions="${escapeHtml(JSON.stringify(options.extensions))}"`,
-    options.test ? "data-test" : "",
+      : `data-extensions="${escapeHtml(JSON.stringify(extensions))}"`,
+    test ? "data-test" : "",
   ].filter((attribute) => attribute !== "");
   const distLink =
     distCss === undefined
       ? ""
       : `<link rel="stylesheet" href="${escapeHtml(distCss)}">\n`;
   const themeLink =
-    options.themeHref === undefined
+    themeHref === undefined
       ? ""
-      : `<link id="mdmark-theme" rel="stylesheet" href="${escapeHtml(options.themeHref)}">\n`;
+      : `<link id="mdmark-theme" rel="stylesheet" href="${escapeHtml(themeHref)}">\n`;
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="${escapeHtml(options.csp)}">
+<meta http-equiv="Content-Security-Policy" content="${escapeHtml(csp)}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<base href="${escapeHtml(options.baseHref)}">
-${distLink}${themeLink}<link rel="stylesheet" href="${escapeHtml(options.styleUri)}">
+<base href="${escapeHtml(baseHref)}">
+${distLink}${themeLink}<link rel="stylesheet" href="${escapeHtml(styleUri)}">
 <title>mdmark プレビュー</title>
 </head>
 <body>
 <div ${attributes.join(" ")}></div>
-<script type="module" nonce="${escapeHtml(nonce)}" src="${escapeHtml(options.scriptUri)}"></script>
+<script type="module" nonce="${escapeHtml(nonce)}" src="${escapeHtml(scriptUri)}"></script>
 </body>
 </html>
 `;

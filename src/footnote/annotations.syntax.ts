@@ -408,13 +408,17 @@ const mapRangesOf = (
 };
 
 /** 行内の参照に番号を振り、定義の無い参照を記載した文字に戻して、定義の無いことの警告を記録する */
-const collectInline = (options: {
+const collectInline = ({
+  state,
+  inline,
+  annotations,
+  undefinedRefs,
+}: {
   state: StateCore;
   inline: Token;
   annotations: AnnotationState;
   undefinedRefs: string[];
 }): void => {
-  const { state, inline, annotations, undefinedRefs } = options;
   let afterRef = false;
   inline.children = (inline.children ?? []).map((child) => {
     if (child.type === FOOTNOTE_REF) {
@@ -443,13 +447,17 @@ const collectInline = (options: {
 };
 
 /** map の範囲の補足が参照する注記に番号を振り、戻り先を持ち主の `id` にする */
-const collectMapRange = (options: {
+const collectMapRange = ({
+  tokens,
+  open,
+  range,
+  annotations,
+}: {
   tokens: Token[];
   open: number;
   range: { number: number; close: number };
   annotations: AnnotationState;
 }): void => {
-  const { tokens, open, range, annotations } = options;
   const data = tokens
     .slice(open + 1, range.close)
     .map((token) => markOf(token))

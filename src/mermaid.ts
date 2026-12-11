@@ -106,11 +106,13 @@ const hex2 = (value: number): string =>
   Math.round(value).toString(16).padStart(2, "0");
 
 /** `scope` の中に試しの要素を配置して CSS 変数の計算済みの色を読み込み、sRGB の hex にする。`rgb()`・`rgba()` は値を読み込み、ほかの記載方法は canvas で変換する */
-export const cssColorToHex = (options: {
+export const cssColorToHex = ({
+  scope,
+  name,
+}: {
   scope: HTMLElement;
   name: string;
 }): string => {
-  const { scope, name } = options;
   const probe = document.createElement("span");
   probe.style.color = `var(${name})`;
   scope.append(probe);
@@ -130,11 +132,13 @@ export const cssColorToHex = (options: {
 };
 
 /** テーマ `mdmark` なら描く先の CSS 変数から mermaid の `base` テーマの変数を作り、設定の `themeVariables` と固定の変数を重ねる */
-export const mermaidThemeVariables = (options: {
+export const mermaidThemeVariables = ({
+  scope,
+  config,
+}: {
   scope: HTMLElement;
   config: ResolvedConfig["mermaid"];
 }): Record<string, string | boolean> => {
-  const { scope, config } = options;
   const base: Record<string, string | boolean> = {};
   if (config.theme === "mdmark") {
     for (const [key, name] of Object.entries(MERMAID_THEME_COLORS)) {
@@ -319,7 +323,16 @@ const firstLine = (error: unknown): string =>
     ?.trim() ?? "";
 
 /** 1 つのソースを、今の配色と（暗い配色なら）明るい配色のテーマで描き、図の枠の HTML を返却する。解釈できなければ例外のメッセージの 1 行目を返却する */
-export const drawMermaidDiagram = async (options: {
+export const drawMermaidDiagram = async ({
+  mermaid,
+  source,
+  root,
+  scope,
+  config,
+  id,
+  frameId,
+  resizable,
+}: {
   mermaid: MermaidModule;
   source: string;
   root: HTMLElement;
@@ -330,7 +343,6 @@ export const drawMermaidDiagram = async (options: {
   /** 表示する枠の右下にリサイズハンドルを配置するか（既定 `true`） */
   resizable?: boolean;
 }): Promise<{ html: string } | { error: string }> => {
-  const { mermaid, source, root, scope, config, id, frameId } = options;
   const { title, body, kind } = splitMermaidTitle(source);
   const heading = title ?? mermaidKindName(kind);
   const variables = mermaidThemeVariables({ scope, config });
@@ -377,7 +389,7 @@ export const drawMermaidDiagram = async (options: {
         title: heading,
         legend: [],
         fitMin: MERMAID_MIN_FIT,
-        resizable: options.resizable ?? true,
+        resizable: resizable ?? true,
         id: frameId,
       },
       body: part,
@@ -399,7 +411,17 @@ type MermaidTarget = {
 };
 
 /** `root` の中の mermaid のコードブロックを読み込み中のブロックに替えて mermaid を読み込み、図の枠に置き換えて図の操作を付ける。配色の明暗が変わったら再描画する */
-export const attachMermaid = (options: {
+export const attachMermaid = ({
+  root,
+  scope,
+  config,
+  mountId,
+  isCurrent,
+  modules,
+  placement,
+  heights,
+  importModule = importByUrl,
+}: {
   root: HTMLElement;
   scope: HTMLElement;
   config: ResolvedConfig;
@@ -411,17 +433,6 @@ export const attachMermaid = (options: {
   heights?: Map<string, number>;
   importModule?: SyntaxImport;
 }): { ready: Promise<void>; detach: () => void } => {
-  const {
-    root,
-    scope,
-    config,
-    mountId,
-    isCurrent,
-    modules,
-    placement,
-    heights,
-    importModule = importByUrl,
-  } = options;
   const blocks = [
     ...root.querySelectorAll<HTMLElement>(`[${MERMAID_ATTRIBUTE}]`),
   ];

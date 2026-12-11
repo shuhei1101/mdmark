@@ -68,13 +68,16 @@ const KEPT_PART_KINDS = new Set([
 ]);
 
 /** 同じページの同じ文書のキーだけが同じになる sessionStorage のキー */
-export const documentStateKey = (options: {
+export const documentStateKey = ({
+  pathname,
+  documentKey,
+}: {
   /** ページの `location.pathname` */
   pathname: string;
   /** `mount` の `documentKey` */
   documentKey: string;
 }): string =>
-  `${DOCUMENT_STATE_KEY_PREFIX}${JSON.stringify([options.pathname, options.documentKey])}`;
+  `${DOCUMENT_STATE_KEY_PREFIX}${JSON.stringify([pathname, documentKey])}`;
 
 /** 配列でないオブジェクトか */
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -129,13 +132,15 @@ const isTableState = (
   (value.sort === undefined || isRecord(value.sort));
 
 /** `storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する */
-export const readDocumentState = (options: {
+export const readDocumentState = ({
+  storage,
+  key,
+}: {
   /** 保つ先 */
   storage: Storage | null;
   /** `documentStateKey` のキー */
   key: string;
 }): DocumentState | undefined => {
-  const { storage, key } = options;
   if (storage === null) {
     return undefined;
   }
@@ -216,7 +221,12 @@ const readOrder = (storage: Storage): string[] => {
 };
 
 /** `storage` の `key` に状態の JSON を記載し、書き込んだ順を更新して上限を超えた分を前に書き込んだキーから削除する */
-export const writeDocumentState = (options: {
+export const writeDocumentState = ({
+  storage,
+  key,
+  state,
+  limit,
+}: {
   /** 保つ先 */
   storage: Storage | null;
   /** `documentStateKey` のキー */
@@ -226,7 +236,6 @@ export const writeDocumentState = (options: {
   /** 保つ文書の数の上限 */
   limit: number;
 }): void => {
-  const { storage, key, state, limit } = options;
   if (storage === null) {
     return;
   }
@@ -283,13 +292,15 @@ const EMPTY_DOCUMENT_STATE: DocumentState = {
 };
 
 /** 読み込んだ状態を入れた 7 つの記録を作り、同じタスクの中の記録の変更をまとめて `onChange` を 1 回呼ぶ */
-export const createDocumentStates = (options: {
+export const createDocumentStates = ({
+  stored,
+  onChange,
+}: {
   /** 読み込んだ状態（無ければ空の記録） */
   stored: DocumentState | undefined;
   /** 記録が変わったときに呼ぶ関数 */
   onChange: () => void;
 }): DocumentStates => {
-  const { stored, onChange } = options;
   let pending = false;
   const run = () => {
     if (!pending) {

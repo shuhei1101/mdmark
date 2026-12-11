@@ -57,7 +57,16 @@ const renderSection = ({
 };
 
 /** 本文の単語に破線の下線を付け、直後に「用語」の意味と「関連文書」のツールチップを配置する HTML を返却する。意味も関連文書も無ければ単語をそのまま返却する。`replacement` を指定すると、単語に波線のマーカーを引き、「代わりの用語」だけのツールチップを配置する（`meaning`・`docs` は使用しない） */
-export const renderTermTip = (props: {
+export const renderTermTip = ({
+  text,
+  id,
+  meaning = "",
+  docs = [],
+  replacement,
+  alias,
+  copy = "idle",
+  below = false,
+}: {
   /** 下線を付ける本文の単語 */
   text: string;
   /** ツールチップの要素の `id` */
@@ -75,19 +84,9 @@ export const renderTermTip = (props: {
   /** 単語の下に開いた外観にするか。ストーリーが下に開いた状態を出すために使用し、`render` は指定しない */
   below?: boolean;
 }): string => {
-  const {
-    text,
-    id,
-    meaning = "",
-    docs = [],
-    replacement,
-    alias,
-    copy = "idle",
-    below = false,
-  } = props;
   const word = escapeHtml(text);
   if (alias !== undefined && replacement === undefined) {
-    return renderAliasTip({ text, id: props.id, alias, copy, below });
+    return renderAliasTip({ text, id, alias, copy, below });
   }
   if (replacement === undefined && meaning === "" && docs.length === 0) {
     return word;
@@ -96,7 +95,14 @@ export const renderTermTip = (props: {
 };
 
 /** 意味・関連文書か、代わりの用語のツールチップを単語の直後に配置した HTML を返却する */
-const renderWordTip = (options: {
+const renderWordTip = ({
+  word,
+  id,
+  meaning,
+  docs,
+  replacement,
+  below,
+}: {
   word: string;
   id: string;
   meaning: string;
@@ -104,7 +110,6 @@ const renderWordTip = (options: {
   replacement: { term: string; meaning?: string } | undefined;
   below: boolean;
 }): string => {
-  const { word, id, meaning, docs, replacement, below } = options;
   const tipId = escapeHtml(id);
   const meaningId = `${tipId}-meaning`;
   const sections =
@@ -126,16 +131,25 @@ const renderWordTip = (options: {
 };
 
 /** 関連文書を持つツールチップの名前を返却する */
-const docsLabel = (options: { word: string; meaning: string }): string => {
-  return `「${options.word}」の${options.meaning === "" ? "" : "用語と"}関連文書`;
+const docsLabel = ({
+  word,
+  meaning,
+}: {
+  word: string;
+  meaning: string;
+}): string => {
+  return `「${word}」の${meaning === "" ? "" : "用語と"}関連文書`;
 };
 
 /** 単語に付ける `aria-describedby` の属性を返却する（説明が無ければ空） */
-const termDescribedBy = (options: {
+const termDescribedBy = ({
+  described,
+  target,
+}: {
   described: boolean;
   target: string;
 }): string => {
-  return options.described ? ` aria-describedby="${options.target}"` : "";
+  return described ? ` aria-describedby="${target}"` : "";
 };
 
 /** 「代わりの用語」の区分の HTML を返却する */
@@ -154,12 +168,15 @@ const renderReplacementSection = (replacement: {
 };
 
 /** 「用語」と「関連文書」の区分の HTML を返却する（空の区分は出さない） */
-const renderTermSections = (options: {
+const renderTermSections = ({
+  meaning,
+  docs,
+  meaningId,
+}: {
   meaning: string;
   docs: TermTipDoc[];
   meaningId: string;
 }): string[] => {
-  const { meaning, docs, meaningId } = options;
   const sections: string[] = [];
   if (meaning !== "") {
     // 関連文書もあるときだけ、意味の要素に `id` を付けて単語の説明にする
@@ -194,16 +211,21 @@ const renderDocsSection = (docs: TermTipDoc[]): string => {
 };
 
 /** エイリアスの種類ごとの区分の中身（名前・説明・種類の項目）と、ツールチップの役割・単語に付ける属性を返却する */
-const renderAliasTip = (options: {
+const renderAliasTip = ({
+  text,
+  alias,
+  copy,
+  below,
+  id,
+}: {
   text: string;
   id: string;
   alias: MdmarkAlias;
   copy: TermTipCopyState;
   below: boolean;
 }): string => {
-  const { text, alias, copy, below } = options;
   const word = escapeHtml(text);
-  const tipId = escapeHtml(options.id);
+  const tipId = escapeHtml(id);
   const meaningId = `${tipId}-meaning`;
   const heading =
     entryOf({ table: ALIAS_HEADINGS, key: alias.alias_type }) ?? "";
@@ -230,12 +252,15 @@ const renderAliasTip = (options: {
 type AliasKindPart = { body: string; label: string };
 
 /** エイリアスの種類の項目（コマンド・リンク・値）の HTML と、ツールチップの名前を返却する */
-const renderAliasKind = (options: {
+const renderAliasKind = ({
+  alias,
+  copy,
+  word,
+}: {
   alias: MdmarkAlias;
   copy: TermTipCopyState;
   word: string;
 }): AliasKindPart => {
-  const { alias, copy, word } = options;
   // コマンドとリンクを持つツールチップは、中へ Tab で移れるよう `group` にする
   if (alias.alias_type === "command" && alias.command !== undefined) {
     return renderAliasCommand({
@@ -259,13 +284,17 @@ const renderAliasKind = (options: {
 };
 
 /** コマンドの種類の項目（コマンド・コピーのボタン・実行場所・通知）を返却する */
-const renderAliasCommand = (options: {
+const renderAliasCommand = ({
+  command,
+  cwd,
+  copy,
+  word,
+}: {
   command: string;
   cwd: string | undefined;
   copy: TermTipCopyState;
   word: string;
 }): AliasKindPart => {
-  const { command, cwd, copy, word } = options;
   const copyState = COMMAND_COPY_STATES[copy];
   let body = `<span class="mdmark-term-tip-command"><code>${escapeHtml(command)}</code><button class="mdmark-term-tip-copy" type="button" data-state="${copy}">${renderTermTipCopy(copy)}</button></span>`;
   if (cwd !== undefined && cwd !== "") {
@@ -277,11 +306,13 @@ const renderAliasCommand = (options: {
 };
 
 /** URL の種類の項目を返却する。http・https 以外はリンクにしない */
-const renderAliasUrl = (options: {
+const renderAliasUrl = ({
+  url,
+  word,
+}: {
   url: string;
   word: string;
 }): AliasKindPart => {
-  const { url, word } = options;
   if (isHttpUrl(url)) {
     return {
       body: `<a class="mdmark-term-tip-link" href="${escapeHtml(url)}">${escapeHtml(url)}</a>`,

@@ -237,14 +237,19 @@ const stepsFileProblems = async (migrations: string): Promise<string[]> => {
 };
 
 /** Schema 1 つをタグの時点と比べ、変えたのに移行の手順も手順なしの一覧の合う行も無ければ修正方法つきの文を返却する */
-const schemaChangeProblem = async (options: {
+const schemaChangeProblem = async ({
+  root,
+  tag,
+  name,
+  watched,
+  noSteps,
+}: {
   root: string;
   tag: string;
   name: string;
   watched: string;
   noSteps: NoStepsEntry[];
 }): Promise<string | undefined> => {
-  const { root, tag, name, watched, noSteps } = options;
   const currentPath = join(root, "schemas", name);
   // 作業ツリーに無い Schema は比べない
   if (!(await isFile(currentPath))) {
@@ -281,11 +286,13 @@ const schemaChangeProblem = async (options: {
 };
 
 /** スキーマを最新のバージョンのタグから変えたのに移行の手順も手順なしの一覧の合う行も無いこと・release のビルドで出していないバージョンの手順が残ること・手順の構造の誤りを、修正方法つきの文で返却する */
-export const checkMigrations = async (options: {
+export const checkMigrations = async ({
+  root,
+  version,
+}: {
   root: string;
   version: string;
 }): Promise<string[]> => {
-  const { root, version } = options;
   const migrations = join(root, MIGRATIONS_DIR.root);
   // 全てのバージョンの手順の構造を検める
   const problems = await stepsFileProblems(migrations);

@@ -34,11 +34,13 @@ const PAN_ACTIONS = new Set<ZoomAction>(["left", "right", "up", "down"]);
 export const WHEEL_LINE = 16;
 
 /** ホイールの量を px に直す。行は `WHEEL_LINE` 倍、ページは横を `page.width`・縦を `page.height` 倍にする */
-export const wheelDelta = (input: {
+export const wheelDelta = ({
+  event,
+  page,
+}: {
   event: { deltaX: number; deltaY: number; deltaMode: number };
   page: { width: number; height: number };
 }): { x: number; y: number } => {
-  const { event, page } = input;
   if (event.deltaMode === 1) {
     return { x: event.deltaX * WHEEL_LINE, y: event.deltaY * WHEEL_LINE };
   }
@@ -108,13 +110,17 @@ export const zoomControlOf = (viewport: HTMLElement): ZoomControl | undefined =>
 const STOP_EVENTS = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
 
 /** 表示する枠の操作とツールのボタン（`data-tool`）の押下で `stop` を呼ぶ（帯の区切りなど、ほかの押下では止めない） */
-const listenStops = (options: {
+const listenStops = ({
+  viewport,
+  tools,
+  stop,
+  signal,
+}: {
   viewport: HTMLElement;
   tools: HTMLElement;
   stop: () => void;
   signal: AbortSignal;
 }): void => {
-  const { viewport, tools, stop, signal } = options;
   for (const type of STOP_EVENTS)
     viewport.addEventListener(type, stop, { passive: true, signal });
   tools.addEventListener(
@@ -131,12 +137,15 @@ const listenStops = (options: {
 };
 
 /** ホイール: `enabled` のとき、拡大して縦にスクロールできる間は、表示する枠をスクロールさせず、縦の量を祖先のスクロールに、横の量（Shift を押しながらの縦の量を含む）を表示する枠の横のスクロールにする */
-const listenWheelToScroller = (options: {
+const listenWheelToScroller = ({
+  viewport,
+  enabled,
+  signal,
+}: {
   viewport: HTMLElement;
   enabled: boolean;
   signal: AbortSignal;
 }): void => {
-  const { viewport, enabled, signal } = options;
   if (!enabled) {
     return;
   }
@@ -166,7 +175,22 @@ const listenWheelToScroller = (options: {
 };
 
 /** 表示する枠と中身に、全体が収まる倍率の `ZOOM.minRatio` 倍から `ZOOM.maxRatio` 倍までの拡大・縮小（ボタン・キー・ピンチ）と、拡大中の移動（キー・ドラッグ）を付ける */
-export const attachZoom = (options: {
+export const attachZoom = ({
+  viewport,
+  content,
+  size,
+  tools,
+  onChange,
+  onPanStart,
+  fitHeight = true,
+  dragIgnore,
+  dragOwner,
+  keyTargets = [viewport, tools],
+  percentBase = "content",
+  fitMin = 0,
+  touchPan,
+  wheelToScroller,
+}: {
   /** 表示する枠 */
   viewport: HTMLElement;
   /** 倍率を掛ける中身（親の要素を倍率を掛けた大きさのノードにする） */
@@ -260,22 +284,6 @@ export const attachZoom = (options: {
     };
     moving = requestAnimationFrame(step);
   };
-  const {
-    viewport,
-    content,
-    size,
-    tools,
-    onChange,
-    onPanStart,
-    fitHeight = true,
-    dragIgnore,
-    dragOwner,
-    keyTargets = [viewport, tools],
-    percentBase = "content",
-    fitMin = 0,
-    touchPan,
-    wheelToScroller,
-  } = options;
   const sizer = content.parentElement ?? content;
   const zoomText = tools.querySelector<HTMLElement>('[data-tool="fit"]');
   const button = (name: string): HTMLButtonElement | null =>

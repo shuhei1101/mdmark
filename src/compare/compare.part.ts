@@ -30,13 +30,17 @@ const plainText = (html: string): string =>
     .replaceAll("&amp;", "&");
 
 /** 文 1 つの要素（名前と中身）。`source` があれば中身の Markdown と開始の行を付ける */
-const renderText = (options: {
+const renderText = ({
+  name,
+  text,
+  source,
+  hidden,
+}: {
   name: string;
   text: string;
   source: { markdown: string; line: number } | undefined;
   hidden: boolean;
 }): string => {
-  const { name, text, source, hidden } = options;
   const attributes =
     source === undefined
       ? ""
@@ -89,12 +93,15 @@ const renderIdentical = (rows: CompareRow[]): string =>
   `${renderDiffMessage({ kind: "identical" })}${renderInline(rows)}`;
 
 /** 横並びの中身: 列の見出しを 2 つの文の名前にし、印刷でも 2 列にする */
-const renderSideBySide = (options: {
+const renderSideBySide = ({
+  names,
+  rows,
+  idPrefix,
+}: {
   names: string[];
   rows: CompareRow[];
   idPrefix: string;
 }): string => {
-  const { names, rows, idPrefix } = options;
   const side = (name: string) => ({ label: plainText(name), heading: name });
   return renderDiffSideBySide({
     before: side(names[0] ?? ""),
@@ -113,13 +120,17 @@ const renderSideBySide = (options: {
 const TABLIST = /<div class="mdmark-tablist" role="tablist">[\s\S]*?<\/div>/;
 
 /** タブの見せ方: `selected` を指定するとタブ名の並びをバーの左へ移し、指定しなければバーの左を空にする（`mount` がタブ名の並びを作って移す） */
-const renderTabsShown = (options: {
+const renderTabsShown = ({
+  names,
+  texts,
+  selected,
+  idPrefix,
+}: {
   names: string[];
   texts: string[];
   selected: number | undefined;
   idPrefix: string;
 }): { lead: string; body: string } => {
-  const { names, texts, selected, idPrefix } = options;
   const tabs = renderTabs({
     id: idPrefix,
     titles: names,
@@ -131,7 +142,14 @@ const renderTabsShown = (options: {
 };
 
 /** 見せ方ごとのバーの左の中身と、本体の中身 */
-const renderShown = (options: {
+const renderShown = ({
+  names,
+  texts,
+  shown,
+  selected,
+  rows,
+  idPrefix,
+}: {
   names: string[];
   texts: string[];
   shown: CompareMode;
@@ -139,7 +157,6 @@ const renderShown = (options: {
   rows: CompareRow[];
   idPrefix: string;
 }): { lead: string; body: string } => {
-  const { names, texts, shown, selected, rows, idPrefix } = options;
   const identical = rows.length > 0 && rows.every((row) => row.kind === "same");
   switch (shown) {
     case "tabs":
@@ -172,7 +189,19 @@ const rootAttributes = ({
   `${shown === undefined ? "" : ` data-shown="${shown}"`}${narrow ? " data-narrow" : ""}`;
 
 /** 部品設計『2つの文を比べる』の HTML を返却する。`shown` が無ければ 2 つの文を名前つきで順に出し、`shown` があれば見せ方のバーとその見せ方の中身を出す。`narrow` なら `data-narrow` を付ける。`collapse` が `closed`・`open` なら折り畳みに入れる */
-export const renderCompare = (options: {
+export const renderCompare = ({
+  names,
+  texts,
+  sources,
+  mode = "tabs",
+  shown,
+  selected,
+  rows = [],
+  idPrefix = "mdmark-compare",
+  collapse = "none",
+  title,
+  narrow = false,
+}: {
   /** 文ごとの名前の行内の HTML（エスケープ済み） */
   names: string[];
   /** 文ごとの中身の HTML */
@@ -196,19 +225,6 @@ export const renderCompare = (options: {
   /** 描く先の幅が狭いか（真なら横並びのボタンを出さず、タブの見せ方の切り替えをタブ名の並びの上の行へ移す） */
   narrow?: boolean;
 }): string => {
-  const {
-    names,
-    texts,
-    sources,
-    mode = "tabs",
-    shown,
-    selected,
-    rows = [],
-    idPrefix = "mdmark-compare",
-    collapse = "none",
-    title,
-    narrow = false,
-  } = options;
   const textElements = (hidden: boolean): string =>
     texts
       .map((...[text, index]) =>

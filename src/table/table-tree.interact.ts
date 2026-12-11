@@ -79,13 +79,17 @@ const insertToggle = ({
 };
 
 /** 行の名前に全体のパスのツールチップと、パスのコピーのボタンを配置する。配置した要素を返却する */
-const insertTipAndCopy = (options: {
+const insertTipAndCopy = ({
+  cell,
+  name,
+  path,
+  tipId,
+}: {
   cell: HTMLElement;
   name: HTMLElement;
   path: string;
   tipId: string;
 }): HTMLElement[] => {
-  const { cell, name, path, tipId } = options;
   const tip = document.createElement("span");
   tip.className = "mdmark-tree-tip";
   tip.setAttribute("role", "tooltip");
@@ -231,7 +235,13 @@ const activateGuides = ({
 };
 
 /** 表の上に見本の表示を切り替えるボタンの帯を配置し、記録した表示で始めて切り替えるたびに記録する。元に戻す関数を返却する */
-const attachExampleBar = (options: {
+const attachExampleBar = ({
+  wrapper,
+  layout,
+  example,
+  states,
+  key,
+}: {
   wrapper: HTMLElement;
   layout: HTMLElement;
   example: HTMLElement;
@@ -240,7 +250,6 @@ const attachExampleBar = (options: {
   /** 見本の表示の記録の鍵 */
   key: string;
 }): (() => void) => {
-  const { wrapper, layout, example, states, key } = options;
   const bar = document.createElement("div");
   bar.className = "mdmark-tree-bar";
   bar.innerHTML = renderTreeTools({
@@ -299,7 +308,10 @@ const treeStateBase = ({
 };
 
 /** `data-tree` の表の子を持つ行に開閉のボタン、各行にパスのコピーのボタンと全体のパスのツールチップを配置し、開閉・行の選択・見本との連動と見本の表示の切り替えを付ける */
-export const attachTableTree = (options: {
+export const attachTableTree = ({
+  wrapper,
+  states,
+}: {
   /** `div.mdmark-table[data-tree]` */
   wrapper: HTMLElement;
   /** ツールチップを出す場所 */
@@ -326,7 +338,6 @@ export const attachTableTree = (options: {
       }, COPIED_NOTICE_MS);
     }
   };
-  const { wrapper, states } = options;
   /** 行の記録の鍵 */
   const base = treeStateBase({ wrapper, states });
   const keyOf = (path: string): string => `${base}|${path}`;

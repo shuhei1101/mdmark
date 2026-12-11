@@ -51,14 +51,19 @@ const LINE_MARK_LIST =
 type LineEntry = number | { from?: unknown; to?: unknown };
 
 /** `highlight`・`fold` の要素を、`lineStart` から数えた行の番号として位置（1 から）に読み込む。コードブロックに無い番号と、`from` より小さい `to` は当てずに警告にする */
-const readLineNumbers = (options: {
+const readLineNumbers = ({
+  key,
+  entries,
+  lineStart,
+  lineCount,
+  warnings,
+}: {
   key: string;
   entries: unknown;
   lineStart: number;
   lineCount: number;
   warnings: WarningItem[];
 }): Set<number> => {
-  const { key, entries, lineStart, lineCount, warnings } = options;
   const numbers = new Set<number>();
   if (!Array.isArray(entries)) {
     return numbers;
@@ -95,7 +100,10 @@ const readLineNumbers = (options: {
 };
 
 /** `code` のマーカーの設定を、タイトル・行番号の有無と最初の行の番号・強調する行・最初から畳む行・折り返すか・既定で元の Markdown を出すかに読み込む */
-export const readCodeSpec = (options: {
+export const readCodeSpec = ({
+  options: spec,
+  lineCount,
+}: {
   options: MarkOptions;
   lineCount: number;
 }): {
@@ -109,7 +117,6 @@ export const readCodeSpec = (options: {
   folds: Set<number>;
   warnings: WarningItem[];
 } => {
-  const { options: spec, lineCount } = options;
   const warnings: WarningItem[] = [];
   // `lines` は `true` か `{ start }` で行番号を出す
   const { lines } = spec;
@@ -170,14 +177,16 @@ const dropCommentHead = (text: string): string => {
 };
 
 /** 行の文字から `measureIndents` でインデントのレベルを、`foldLinesOf` で畳む行の数を決めて行に付け、`folds` の行のうち畳める行に `folded` を付ける。畳めない行は当てずに警告にする */
-export const readFolds = (options: {
+export const readFolds = ({
+  lines,
+  folds,
+}: {
   lines: CodeLine[];
   folds: Set<number>;
 }): {
   lines: CodeLine[];
   warnings: WarningItem[];
 } => {
-  const { lines, folds } = options;
   const indents = measureIndents(lines.map((line) => line.text));
   const foldLines = foldLinesOf(indents);
   const warnings: WarningItem[] = [];
@@ -381,7 +390,11 @@ const missingFenceWarning = ({
 };
 
 /** コードブロックの中身を行に分け、`code` のマーカーの指定（`highlight`・`fold`）を当てる */
-const readFenceLines = (options: {
+const readFenceLines = ({
+  token,
+  code,
+  codeOn,
+}: {
   token: Token;
   code: Mark | undefined;
   codeOn: boolean;
@@ -391,7 +404,6 @@ const readFenceLines = (options: {
   lineWarnings: WarningItem[];
   foldWarnings: WarningItem[];
 } => {
-  const { token, code, codeOn } = options;
   const { lines: read, warnings: lineWarnings } = codeOn
     ? readLineMarks(token.content)
     : { lines: plainLines(token.content), warnings: [] };

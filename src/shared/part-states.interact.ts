@@ -35,7 +35,12 @@ const sectionIdOf = ({
 };
 
 /** 部品を囲むセクションの `id` と、そのセクションの中の同じ種類の部品の何番目かで、記録の鍵を作る */
-export const partKey = (options: {
+export const partKey = ({
+  root,
+  part,
+  kind,
+  inner,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 部品の要素 */
@@ -45,7 +50,6 @@ export const partKey = (options: {
   /** 部品の中の要素の鍵 */
   inner?: string;
 }): string => {
-  const { root, part, kind, inner } = options;
   const section = sectionIdOf({ root, element: part });
   const index = [...root.querySelectorAll(PART_SELECTORS[kind])]
     .filter(
@@ -57,7 +61,12 @@ export const partKey = (options: {
 };
 
 /** 記録の `marker` が今のマーカーと同じなら記録の開閉を、そうでなければマーカーのとおりの開閉を返却する */
-export const startOpen = (options: {
+export const startOpen = ({
+  states,
+  key,
+  marker,
+  markerOpen,
+}: {
   /** 部品の開閉の記録（無ければ記録を見ない） */
   states: PartStates | undefined;
   /** 記録の鍵 */
@@ -67,7 +76,6 @@ export const startOpen = (options: {
   /** マーカーのとおりの開閉 */
   markerOpen: boolean;
 }): boolean => {
-  const { states, key, marker, markerOpen } = options;
   const recorded = states?.get(key);
   return recorded !== undefined && recorded.marker === marker
     ? recorded.open
@@ -75,7 +83,12 @@ export const startOpen = (options: {
 };
 
 /** 読者が変えた後の開閉を記録する */
-export const recordOpen = (options: {
+export const recordOpen = ({
+  states,
+  key,
+  open,
+  marker,
+}: {
   /** 部品の開閉の記録（無ければ何もしない） */
   states: PartStates | undefined;
   /** 記録の鍵 */
@@ -85,18 +98,19 @@ export const recordOpen = (options: {
   /** 今のマーカーの値 */
   marker: string;
 }): void => {
-  const { states, key, open, marker } = options;
   states?.set(key, { open, marker });
 };
 
 /** details の範囲・折りたたみの注意書き・フロントマターを記録の開閉で始め、`summary` を押して変えた開閉を記録する。受け取りを取り除く関数を返却する */
-export const attachDetailsStates = (options: {
+export const attachDetailsStates = ({
+  root,
+  states,
+}: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 部品の開閉の記録 */
   states: PartStates;
 }): (() => void) => {
-  const { root, states } = options;
   const cleanups: Array<() => void> = [];
   const kinds = ["details", "callout", "frontmatter"] as const;
   for (const kind of kinds) {

@@ -6,13 +6,15 @@ import { isRecord } from "../../src/shared/narrow.logic.ts";
 export const RELEASE_TAG_PATTERN = /^vscode-v(\d+\.\d+\.\d+)$/;
 
 /** タグが `RELEASE_TAG_PATTERN` に合い、`vscode-v` の後ろが `package.json` の `version` と等しいかを返却する */
-export const checkReleaseTag = (options: {
+export const checkReleaseTag = ({
+  tag,
+  version,
+}: {
   /** push されたタグ */
   tag: string;
   /** `package.json` の `version` */
   version: string;
 }): { ok: true } | { ok: false; message: string } => {
-  const { tag, version } = options;
   const tagVersion = RELEASE_TAG_PATTERN.exec(tag)?.[1];
   if (tagVersion === undefined) {
     return {

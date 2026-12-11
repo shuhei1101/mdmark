@@ -60,12 +60,15 @@ export const toBrowserslist = (targets: string[]): string[] => {
 };
 
 /** ノードの中（自分を含む）に、`api` と同じ文字列の `typeof` の単項式があるかを返却する */
-const containsTypeofOf = (options: {
+const containsTypeofOf = ({
+  sourceCode,
+  node,
+  api,
+}: {
   sourceCode: SourceCode;
   node: AstNode;
   api: string;
 }): boolean => {
-  const { sourceCode, node, api } = options;
   if (
     node.type === "UnaryExpression" &&
     node.operator === "typeof" &&
@@ -85,7 +88,12 @@ const containsTypeofOf = (options: {
 };
 
 /** 報告の位置が、同じ API の `typeof` を条件に持つ `if` の中（ブロックか条件の式）にあるかを返却する */
-export const isGuardedByTypeof = (options: {
+export const isGuardedByTypeof = ({
+  sourceCode,
+  line,
+  column,
+  api,
+}: {
   /** まとめた JS の `SourceCode` */
   sourceCode: SourceCode;
   /** 報告の行（1 始まり） */
@@ -95,7 +103,6 @@ export const isGuardedByTypeof = (options: {
   /** API の名前 */
   api: string;
 }): boolean => {
-  const { sourceCode, line, column, api } = options;
   // `getIndexFromLoc` の列は 0 始まり
   const index = sourceCode.getIndexFromLoc({ line, column: column - 1 });
   const node = sourceCode.getNodeByRangeIndex(index);
@@ -110,13 +117,15 @@ export const isGuardedByTypeof = (options: {
 };
 
 /** まとめた JS 1 つに eslint-plugin-compat を実行し、同じ API の `typeof` の確認の中を除いた報告を返却する。照らせなかったときは例外を投げる */
-export const lintBundle = (options: {
+export const lintBundle = ({
+  code,
+  file,
+}: {
   /** まとめた JS */
   code: string;
   /** 照らした JS に該当する配布ファイル。ESLint に指定するファイル名を兼ねる */
   file: string;
 }): BaselineViolation[] => {
-  const { code, file } = options;
   const linter = new Linter({ configType: "flat" });
   const messages = linter.verify(
     code,
@@ -179,13 +188,15 @@ export const lintBundle = (options: {
 };
 
 /** 利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API の使用を返却する */
-export const findBaselineViolations = async (options: {
+export const findBaselineViolations = async ({
+  root,
+  version,
+}: {
   /** 作業ツリーの場所 */
   root: string;
   /** `define` に埋めるバージョン */
   version: string;
 }): Promise<BaselineViolation[]> => {
-  const { root, version } = options;
   const entries = BASELINE_ENTRIES.filter((entry) =>
     existsSync(join(root, entry.in)),
   );

@@ -38,11 +38,13 @@ const IMAGE_MIME: Readonly<Record<string, string>> = {
 const EXTERNAL_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
 /** 埋める文書にビューのマーカーがあれば `true` を返却する。書き出した HTML はコメントの読み込みと保存の関数を持たないため、コメントの部品はまとめない */
-export const usedParts = (options: {
+export const usedParts = ({
+  markdowns,
+}: {
   /** 埋める文書の Markdown */
   markdowns: string[];
 }): boolean => {
-  return options.markdowns.some((markdown) =>
+  return markdowns.some((markdown) =>
     [...markdown.matchAll(MARK_PATTERN)].some(
       ([, closing, name]) => closing !== "/" && name === "view",
     ),
@@ -76,7 +78,10 @@ export type ViewerEmbeds = {
 };
 
 /** 文書ごとに `collectRangeScripts` で範囲の `ts`・`js` を集め、esbuild の `transform` で CommonJS に変える。同じコードは 1 回だけ変え、変えられない範囲は警告にする */
-export const compileHtmlScripts = async (options: {
+export const compileHtmlScripts = async ({
+  documents,
+  config,
+}: {
   /** 書き出す文書 */
   documents: Array<{ path: string; markdown: string }>;
   /** 設定 */
@@ -88,10 +93,10 @@ export const compileHtmlScripts = async (options: {
   const scripts: Array<{ source: string; code: string }> = [];
   const warnings: string[] = [];
   const seen = new Set<string>();
-  for (const { path, markdown } of options.documents) {
+  for (const { path, markdown } of documents) {
     for (const { lang, source } of collectRangeScripts({
       markdown,
-      config: options.config,
+      config,
     })) {
       if (seen.has(source)) {
         continue;
@@ -120,14 +125,17 @@ export const compileHtmlScripts = async (options: {
 const MAP_PATTERN = /<div\b[^>]*\sclass="mdmark-map"/;
 
 /** 文書ごとに `render` を設定と一緒に呼び、返った HTML に `div.mdmark-map` があれば `true` を返す。`prepareEmbeds` が `embeds.map` に入れる */
-export const usesMap = (options: {
+export const usesMap = ({
+  config: configOption,
+  markdowns,
+}: {
   /** 埋める文書の Markdown */
   markdowns: string[];
   /** 読み込んだ設定 */
   config: MdmarkConfig;
 }): boolean => {
-  const config = resolveConfig({ config: options.config });
-  return options.markdowns.some((markdown) =>
+  const config = resolveConfig({ config: configOption });
+  return markdowns.some((markdown) =>
     MAP_PATTERN.test(renderDocument({ markdown, config }).html),
   );
 };
@@ -186,12 +194,15 @@ const htmlScriptsArgument = ({
 };
 
 /** まとめる部品のモジュールの `import` の行と、`startViewer` の `parts` の引数 */
-const partsEntry = (options: {
+const partsEntry = ({
+  view,
+  map,
+  embeds,
+}: {
   view: string;
   map?: string | undefined;
   embeds: ViewerEmbeds;
 }): { imports: string[]; argument: string } => {
-  const { view, map, embeds } = options;
   const withMap = embeds.map && map !== undefined;
   const imports = [
     ...(embeds.view ? [`import * as viewPart from ${literal(view)};`] : []),
@@ -208,7 +219,13 @@ const partsEntry = (options: {
 };
 
 /** 起動の処理・部品・色分けを静的な `import`、外部ライブラリと拡張をリテラルの動的 `import()` を返却する関数で取り込み、`startViewer({ doc: document, embedded: 埋めたモジュール })` を呼ぶ入口のモジュールのソースを返却する */
-export const createViewerEntry = (options: {
+export const createViewerEntry = ({
+  viewer,
+  embeds,
+  hideTraces,
+  view,
+  map,
+}: {
   /** `dist/viewer.js` の絶対パス */
   viewer: string;
   /** `dist/view.js` の絶対パス */
@@ -220,8 +237,7 @@ export const createViewerEntry = (options: {
   /** 範囲のスクリプトの表の鍵を、`bundleViewer` が隠した後に戻す仮の文字列で記載するか */
   hideTraces?: boolean | undefined;
 }): string => {
-  const { viewer, embeds } = options;
-  const parts = partsEntry(options);
+  const parts = partsEntry({ embeds, view, map });
   const syntax = syntaxEntry(embeds.syntax);
   const lines = [
     `import { startViewer } from ${literal(viewer)};`,
@@ -239,7 +255,7 @@ export const createViewerEntry = (options: {
   const extensions = embeds.extensions.map(lazy).join(", ");
   const htmlScripts = htmlScriptsArgument({
     htmlScripts: embeds.htmlScripts,
-    hideTraces: options.hideTraces,
+    hideTraces,
   });
   const mermaid = embeds.mermaid ? ", mermaid: mermaidModule" : "";
   lines.push(
@@ -249,7 +265,12 @@ export const createViewerEntry = (options: {
 };
 
 /** `createViewerEntry` のソースを入口に、分割せずに 1 つの ES モジュールのスクリプトにまとめ、`</script` を `<\/script` に、`<!--` を `<\x21--` に替えて返却する。まとめる失敗は例外のまま投げる */
-export const bundleViewer = async (options: {
+export const bundleViewer = async ({
+  entry,
+  baseDir,
+  fetchText,
+  hideTraces,
+}: {
   /** `createViewerEntry` のソース */
   entry: string;
   /** 設定ファイルのあるフォルダ */
@@ -259,7 +280,6 @@ export const bundleViewer = async (options: {
   /** 隠すときだけ指定する。`keys` は `createViewerEntry` に指定した範囲のスクリプトの `source` の並び */
   hideTraces?: { keys: string[] } | undefined;
 }): Promise<string> => {
-  const { entry, baseDir, fetchText } = options;
   const result = await build({
     absWorkingDir: baseDir,
     stdin: { contents: entry, resolveDir: baseDir, loader: "js" },
@@ -277,8 +297,8 @@ export const bundleViewer = async (options: {
   if (bundled === undefined) {
     throw new Error("起動の処理をまとめた結果がありません");
   }
-  const code = options.hideTraces
-    ? hideScript({ code: bundled, keys: options.hideTraces.keys })
+  const code = hideTraces
+    ? hideScript({ code: bundled, keys: hideTraces.keys })
     : bundled;
   // `script` 要素が途中で閉じない・script data escaped state に入らないように替える（どちらも文字列・正規表現・コメントの中にしか現れない）
   return code.replace(/<\/(script)/gi, "<\\/$1").replaceAll("<!--", "<\\x21--");

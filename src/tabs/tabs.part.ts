@@ -18,7 +18,16 @@ const withoutLinks = (html: string): string => {
 };
 
 /** タブを描く。`group` を指定すると `data-group` に写し、`wrap` が真なら `data-wrap` を付ける。`selected` を指定するとタブの並びを付け、選んだもの以外の中身を `hidden` にする。`collapse` が `closed`・`open` なら、折り畳みに入れる */
-export const renderTabs = (options: {
+export const renderTabs = ({
+  id,
+  titles,
+  panels,
+  selected,
+  group,
+  wrap = false,
+  collapse = "none",
+  title,
+}: {
   /** タブの id の頭 */
   id: string;
   /** タブ名の行内の HTML（エスケープ済み） */
@@ -36,16 +45,6 @@ export const renderTabs = (options: {
   /** 折り畳みの見出し（既定は `タブ（{タブ名を・で並べたもの}）`） */
   title?: string;
 }): string => {
-  const {
-    id,
-    titles,
-    panels,
-    selected,
-    group,
-    wrap = false,
-    collapse = "none",
-    title,
-  } = options;
   const mounted = selected !== undefined;
   const tablist = mounted
     ? `<div class="mdmark-tablist" role="tablist">${titles

@@ -440,12 +440,16 @@ export const readStepsFile = async ({
 };
 
 /** パッケージの `migrations/` から手元のバージョンより新しく目標のバージョン以下の `v{バージョン}` をバージョンの昇順に読み込み、構造を検めて返却する */
-export const loadMigrationVersions = async (options: {
+export const loadMigrationVersions = async ({
+  packageDir,
+  from,
+  to,
+}: {
   packageDir: string;
   from: string;
   to: string;
 }): Promise<MigrationVersion[]> => {
-  const root = join(options.packageDir, MIGRATIONS_DIR.root);
+  const root = join(packageDir, MIGRATIONS_DIR.root);
   let names: string[];
   try {
     names = (await readdir(root, { withFileTypes: true }))
@@ -458,8 +462,8 @@ export const loadMigrationVersions = async (options: {
     .filter(
       (name) =>
         VERSION_PATTERN.test(name) &&
-        compareVersions({ a: name, b: options.from }) > 0 &&
-        compareVersions({ a: name, b: options.to }) <= 0,
+        compareVersions({ a: name, b: from }) > 0 &&
+        compareVersions({ a: name, b: to }) <= 0,
     )
     .sort((...[a, b]) => compareVersions({ a, b }));
   const loaded: MigrationVersion[] = [];
@@ -687,13 +691,17 @@ const replaceDocumentMarks = async ({
 };
 
 /** `call` のスクリプトを動かし、標準出力の行を返却する。失敗したら、標準エラーへ書き込んだ行を `onStderr` に渡して例外を投げる */
-const runCallStep = async (options: {
+const runCallStep = async ({
+  step,
+  version,
+  target,
+  onStderr,
+}: {
   step: Extract<MigrationStep, { op: "call" }>;
   version: MigrationVersion;
   target: MigrationTarget;
   onStderr: (lines: string[]) => void;
 }): Promise<string[]> => {
-  const { step, version, target, onStderr } = options;
   const script = resolve(version.dir, step.script);
   try {
     const { stdout } = await execFileAsync(
@@ -748,12 +756,15 @@ const editStepYaml = async ({
 };
 
 /** 手順 1 つを当て先へ当て、`call` のスクリプトが標準出力に書き込んだ行を返却する */
-export const applyStep = async (options: {
+export const applyStep = async ({
+  step,
+  version,
+  target,
+}: {
   step: MigrationStep;
   version: MigrationVersion;
   target: MigrationTarget;
 }): Promise<string[]> => {
-  const { step, version, target } = options;
   // `call` のスクリプトが失敗したときに標準エラーへ書き込んだ行
   let stderrLines: string[] = [];
   try {

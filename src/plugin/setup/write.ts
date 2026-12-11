@@ -65,57 +65,69 @@ const assertNoIssues = (
 };
 
 /** 既にあるファイルか雛形を読み込み、`--set` を適用した YAML の文書を作る。新しく作るときだけ `version` を入れる */
-const applySets = async (options: {
+const applySets = async ({
+  path,
+  templatePath,
+  version,
+  sets,
+}: {
   path: string;
   templatePath: string;
   version: string;
   sets: SetArg[];
 }) => {
-  const existing = await readIfExists(options.path);
-  const doc = parseDocument(
-    existing ?? (await readFile(options.templatePath, "utf8")),
-  );
+  const existing = await readIfExists(path);
+  const doc = parseDocument(existing ?? (await readFile(templatePath, "utf8")));
   if (existing === undefined) {
-    doc.set("version", options.version);
+    doc.set("version", version);
   }
-  for (const set of options.sets) {
+  for (const set of sets) {
     doc.setIn(set.path, set.value);
   }
   return doc;
 };
 
 /** `settings.json` の `env` の 1 つのキーだけを書き換える。同じ値なら書き込まずに偽を返却する */
-export const writeClaudeEnv = async (options: {
+export const writeClaudeEnv = async ({
+  path,
+  key,
+  value,
+}: {
   path: string;
   key: string;
   value: string;
 }): Promise<boolean> => {
-  const text = await readIfExists(options.path);
+  const text = await readIfExists(path);
   const settings: Record<string, unknown> =
     text === undefined ? {} : JSON.parse(text);
   const env = isRecord(settings.env) ? settings.env : {};
-  if (env[options.key] === options.value) {
+  if (env[key] === value) {
     return false;
   }
-  settings.env = { ...env, [options.key]: options.value };
-  await mkdir(dirname(options.path), { recursive: true });
-  await writeFile(options.path, `${JSON.stringify(settings, null, 2)}\n`);
+  settings.env = { ...env, [key]: value };
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(settings, null, 2)}\n`);
   return true;
 };
 
 /** `write-settings`: 端末の設定を作る・書き換え、既定のパスでなければ `settings.json` の `env` に `MDMARK_CONFIG` を書き込む */
-export const writeSettings = async (options: {
+export const writeSettings = async ({
+  env,
+  sets: setsOption,
+  pluginRoot,
+  version,
+}: {
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
   version: string;
   sets: string[];
 }): Promise<WriteResult> => {
-  const paths = resolveSetupPaths(options.env);
-  const sets = parseSetArgs(options.sets);
+  const paths = resolveSetupPaths(env);
+  const sets = parseSetArgs(setsOption);
   const doc = await applySets({
     path: paths.settingsPath,
-    templatePath: join(options.pluginRoot, SETTINGS_TEMPLATE),
-    version: options.version,
+    templatePath: join(pluginRoot, SETTINGS_TEMPLATE),
+    version,
     sets,
   });
   const raw = doc.toJS();
@@ -143,14 +155,19 @@ export const writeSettings = async (options: {
 };
 
 /** `write-config`: 文書のフォルダの `mdmark.config.yaml` を作る・書き換える */
-export const writeConfig = async (options: {
+export const writeConfig = async ({
+  sets: setsOption,
+  dir,
+  pluginRoot,
+  version,
+}: {
   env: NodeJS.ProcessEnv;
   pluginRoot: string;
   version: string;
   dir: string;
   sets: string[];
 }): Promise<WriteResult> => {
-  const sets = parseSetArgs(options.sets);
+  const sets = parseSetArgs(setsOption);
   const settingsOnly = sets.find((set) =>
     SETTINGS_ONLY_ROOTS.includes(set.path[0] ?? ""),
   );
@@ -159,11 +176,11 @@ export const writeConfig = async (options: {
       message: `${settingsOnly.path.join(".")} は端末の設定だけが持つキーです。mdmark.config.yaml には書き込めません。`,
     });
   }
-  const path = join(options.dir, CONFIG_FILE);
+  const path = join(dir, CONFIG_FILE);
   const doc = await applySets({
     path,
-    templatePath: join(options.pluginRoot, CONFIG_TEMPLATE),
-    version: options.version,
+    templatePath: join(pluginRoot, CONFIG_TEMPLATE),
+    version,
     sets,
   });
   assertNoIssues(validateConfig({ raw: doc.toJS(), file: path }).issues);

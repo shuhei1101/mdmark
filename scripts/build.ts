@@ -107,7 +107,11 @@ export const resolveVersion = ({
 };
 
 /** まとめたパッケージと、その中に取り込まれたパッケージの名前・バージョン・ライセンス・ライセンスの本文を、名前の順に `outfile` に書き込む。複数の `metafile` で同じパッケージは 1 回だけ記載する */
-export const writeThirdPartyLicenses = async (options: {
+export const writeThirdPartyLicenses = async ({
+  metafiles,
+  root,
+  outfile,
+}: {
   /** まとめた esbuild の出力 */
   metafiles: Metafile[];
   /** 作業ツリーの場所 */
@@ -115,7 +119,6 @@ export const writeThirdPartyLicenses = async (options: {
   /** 書き込むファイルの `root` からのパス */
   outfile: string;
 }): Promise<void> => {
-  const { metafiles, root, outfile } = options;
   const bundled = new Set(metafiles.flatMap(listBundledPackages));
   const embedded = new Set(
     metafiles.flatMap((metafile) => listEmbeddedPackages({ metafile, root })),
@@ -258,18 +261,21 @@ const buildCli = async ({
 };
 
 /** `migrations/` の直下のフォルダのうち、`scripts` のどれかを持ち、フォルダの名前が `versionTags` のタグに無い（出していないバージョンの）フォルダを、`migrations/{名前}` のパスで名前の順に返却する */
-export const unreleasedMigrationFolders = async (options: {
+export const unreleasedMigrationFolders = async ({
+  root,
+  scripts,
+}: {
   root: string;
   scripts: readonly string[];
 }): Promise<string[]> => {
-  const migrations = join(options.root, "migrations");
-  const released = new Set(await versionTags(options.root));
+  const migrations = join(root, "migrations");
+  const released = new Set(await versionTags(root));
   return readdirSync(migrations, { withFileTypes: true })
     .filter(
       (entry) =>
         entry.isDirectory() &&
         !released.has(entry.name) &&
-        options.scripts.some((script) =>
+        scripts.some((script) =>
           existsSync(join(migrations, entry.name, script)),
         ),
     )

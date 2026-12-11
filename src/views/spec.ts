@@ -300,18 +300,27 @@ const stackMaxWidthIssue = (
       };
 
 /** `order`・`columnEmptyText`・`viewSwitch`・`filterDrawer`・`stackMaxWidth`・`dragScroll` を確認し、最初に見つけた誤りの指定の名前と内容を返却する */
-export const checkViewElementOptions = (
-  opts: ViewElementOptions,
-): ViewOptionIssue | undefined => {
-  const issue =
-    orderIssue(opts.order) ?? columnEmptyTextIssue(opts.columnEmptyText);
+export const checkViewElementOptions = ({
+  order,
+  columnEmptyText,
+  viewSwitch,
+  filterDrawer,
+  dragScroll,
+  stackMaxWidth,
+}: ViewElementOptions): ViewOptionIssue | undefined => {
+  const issue = orderIssue(order) ?? columnEmptyTextIssue(columnEmptyText);
   if (issue) {
     return issue;
   }
-  for (const name of ["viewSwitch", "filterDrawer", "dragScroll"] as const) {
-    if (opts[name] !== undefined && typeof opts[name] !== "boolean") {
+  const flags = [
+    ["viewSwitch", viewSwitch],
+    ["filterDrawer", filterDrawer],
+    ["dragScroll", dragScroll],
+  ] as const;
+  for (const [name, value] of flags) {
+    if (value !== undefined && typeof value !== "boolean") {
       return { name, reason: `${name} は true か false で指定してください` };
     }
   }
-  return stackMaxWidthIssue(opts.stackMaxWidth);
+  return stackMaxWidthIssue(stackMaxWidth);
 };

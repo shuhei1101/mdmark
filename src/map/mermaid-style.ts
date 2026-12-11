@@ -189,7 +189,10 @@ const nodeStylesOf = (
 };
 
 /** Mermaid の行から、外観を指定する行を読み取ってノードと線の色を返却する */
-export const readMermaidStyles = (options: {
+export const readMermaidStyles = ({
+  lines,
+  classTarget,
+}: {
   lines: string[];
   classTarget: "class" | "cssClass";
 }): MermaidStyles => {
@@ -201,14 +204,14 @@ export const readMermaidStyles = (options: {
     defaultWire: undefined,
     seen: new Set(),
   };
-  for (const raw of options.lines) {
+  for (const raw of lines) {
     const text = raw.replace(/%%.*$/, "").trim();
     if (
       text === "" ||
       readClassDef({ reading, text }) ||
       readStyle({ reading, text }) ||
       readLinkStyle({ reading, text }) ||
-      readClassLine({ reading, text, classTarget: options.classTarget })
+      readClassLine({ reading, text, classTarget })
     )
       continue;
     readShorthand({ reading, text });

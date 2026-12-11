@@ -204,12 +204,15 @@ const tableRows = ({
 };
 
 /** 範囲の中のトークンの表から、用語・意味・別名・やめた言い方の列を読み込んで行ごとの用語を返却する。誤りがあれば表ごとに用語を入れず、最初の誤りを警告にする */
-export const readGlossaryRows = (options: {
+export const readGlossaryRows = ({
+  options: spec,
+  tokens,
+  docId,
+}: {
   options: MarkOptions;
   tokens: Token[];
   docId: string;
 }): { rows: GlossaryRow[]; warning?: string } => {
-  const { options: spec, tokens, docId } = options;
   const rows: GlossaryRow[] = [];
   let warning: string | undefined;
   for (const table of readTables(tokens)) {
@@ -226,7 +229,11 @@ export const readGlossaryRows = (options: {
 };
 
 /** 用語集の表を読み込んで用語を返却する。表に無い列名と必須の指定の欠けは、用語を返却せず記載の警告の本文を返却する */
-export const readGlossaryTable = (options: {
+export const readGlossaryTable = ({
+  options,
+  tokens,
+  docId,
+}: {
   /** マーカーの設定 */
   options: MarkOptions;
   /** 範囲の中のトークン */
@@ -234,7 +241,7 @@ export const readGlossaryTable = (options: {
   /** 表を持つ文書の `id`（索引を指定しないときは空文字） */
   docId: string;
 }): { entries: MdmarkGlossaryEntry[]; warning?: string } => {
-  const { rows, warning } = readGlossaryRows(options);
+  const { rows, warning } = readGlossaryRows({ options, tokens, docId });
   const entries = rows.map((row) => row.entry);
   return warning === undefined ? { entries } : { entries, warning };
 };
@@ -392,7 +399,10 @@ const tableMarkTokens = ({
 };
 
 /** `env.aliases` のうち `alias_type` が `term` で `row` が `alias_row` のエイリアスから、用語・別名・使用しない言い方・意味・詳細の列の表のトークンと記載の警告を作る */
-export const aliasGlossaryTokens = (options: {
+export const aliasGlossaryTokens = ({
+  options: spec,
+  state,
+}: {
   /** マーカーの設定 */
   options: MarkOptions;
   /** マーカーの文字 */
@@ -400,7 +410,6 @@ export const aliasGlossaryTokens = (options: {
   /** markdown-it のコアの状態 */
   state: StateCore;
 }): { tokens: Token[]; warning?: string } => {
-  const { options: spec, state } = options;
   const env = envOf(state);
   const row = String(spec.alias_row);
   const mixed = COLUMN_KEYS.filter((key) => Object.hasOwn(spec, key));
