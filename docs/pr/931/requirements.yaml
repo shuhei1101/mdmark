@@ -54,11 +54,15 @@ docs:
   - page: docs/guide/設定.mark.md
     new: false
     change: features の機能の一覧と既定を、記法・機能の定義と一致させる（テストで突き合わせる）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T06:42:19.638210+00:00'
   - page: docs/guide/記法.mark.md
     new: false
     change: マーカーの一覧と、拡張で上書きできるマーカー（図の部品）の記述を、記法・機能の定義と一致させる（テストで突き合わせる）
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T06:42:19.638210+00:00'
   - page: docs/guide/カスタマイズ-拡張を登録する.md
     new: false
     change: registerExtension で使用できない名前を、features・page と図の部品・廃止した flow・sequence を除く記法のマーカーに修正する
