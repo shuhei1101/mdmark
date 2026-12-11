@@ -33,9 +33,9 @@ functions:
 
       | `shown` | 中身 |
       | --- | --- |
-      | `tabs` | `renderTabs`（`titles` に `names`、`panels` に `texts`。`selected` は指定しない） |
+      | `tabs` | `renderTabs`（`titles` に `names`、`panels` に `texts`。`selected` は指定しない）を中身に配置し、バーの左にタブの並びの受け皿 `div.mdmark-compare-lead`（空）を配置する。タブの並びは `attachTabs` が作り、`attachCompare` が受け皿へ移す |
       | `side-by-side` | `renderDiffSideBySide`（`before.heading`・`after.heading` に名前、`printPair` に `true`、`rows` の `unit` が `line`・`row` の組も `before`・`after` をそのまま指定する） |
-      | `inline` | バーに凡例（`aria-hidden` の `−`・`+` と名前）を配置し、`rows` の順に、`same` は `after`、`unit` が `block` の `change` は `renderDiffBlock` の削除のブロックの後に追加のブロック、`add`・`del` はそれぞれのブロック、`unit` が `line`・`row` の `change` は `merged` を並べる |
+      | `inline` | バーの左の `div.mdmark-compare-lead` に凡例（`aria-hidden` の `−`・`+` と名前）を配置し、`rows` の順に、`same` は `after`、`unit` が `block` の `change` は `renderDiffBlock` の削除のブロックの後に追加のブロック、`add`・`del` はそれぞれのブロック、`unit` が `line`・`row` の `change` は `merged` を並べる |
 
       `rows` の全ての `kind` が `same` で `shown` が `tabs` でないときは、中身の頭に `renderDiffMessage({ kind: "identical" })` を配置し、中身を `after` の 1 つだけにする。
       `collapse` が `closed`・`open` なら、`renderCollapsible` の折り畳み（見出しは `title` か `比較（{名前のタグを除いた文字を・で並べたもの}）`）に入れる。
@@ -66,7 +66,7 @@ functions:
         summary: タブの見せ方で見せ方のボタンを付ける
         condition: 部品設計の `Tabs`
         mock: なし
-        expected: '`role="group"`・`aria-label="見せ方"` の中に `タブ`・`横並び`・`インライン` の 3 つの `button` があり、`タブ` だけが `aria-pressed="true"`。`mdmark-tabs` に `mdmark-tab-title` が 2 つある'
+        expected: '`role="group"`・`aria-label="見せ方"` の中に `タブ`・`横並び`・`インライン` の 3 つの `button` があり、`タブ` だけが `aria-pressed="true"`。バーの中でボタンの並びの前に空の `mdmark-compare-lead` があり、`mdmark-compare-body` の `mdmark-tabs` に `mdmark-tab-title` が 2 つある'
       - name: test_render_compare_when_side_by_side
         case: 正常
         summary: 横並びの列の見出しを名前にし、印刷でも 2 列にする

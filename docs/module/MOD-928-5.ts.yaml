@@ -20,10 +20,10 @@ functions:
     description: |-
       1. 各 `mdmark-compare` の `mdmark-compare-text` から名前・中身・`data-source`・`data-source-line` を読み込み、`data-mode` を読者が選んだ見せ方の初期値にする
       2. 中身の複製の `data-source-line` から開始の行を減算して文の中の行にし、`pairCompareRows` で組を作る（範囲ごとに 1 回だけ作る）
-      3. 出す見せ方は、描く先の幅が `COMPARE_NARROW_REM` 未満で読者が横並びを選んでいるときはインライン、それ以外は読者が選んだ見せ方にする。`renderCompare` に `shown` と組と `idPrefix`（範囲の通し番号）を指定して描き直し、横並びとインラインの中身の 2 つの文に `scopeIds`（`prefix` は `{idPrefix}-before-`・`{idPrefix}-after-`）を付け、タブの見せ方は `attachTabs`（`followHash: false`）を付ける。描き直した中身に `attach` を呼び、前の中身の `attach` が返却した関数を呼ぶ
+      3. 出す見せ方は、描く先の幅が `COMPARE_NARROW_REM` 未満で読者が横並びを選んでいるときはインライン、それ以外は読者が選んだ見せ方にする。`renderCompare` に `shown` と組と `idPrefix`（範囲の通し番号）を指定して描き直し、横並びとインラインの中身の 2 つの文に `scopeIds`（`prefix` は `{idPrefix}-before-`・`{idPrefix}-after-`）を付け、タブの見せ方は `attachTabs`（`followHash: false`）を付けた後、`mdmark-tabs` の先頭に作られたタブの並び（端のスクロールのボタンを持つ `.mdmark-tablist-wrap`。無ければ `.mdmark-tablist`）をバーの `mdmark-compare-lead` へ移す（切り替えとスクロールの受け取りはタブの並びの要素そのものに付くため、移した後も動く。`attachTabs` が返却した関数は移した並びも削除する）。描き直した中身に `attach` を呼び、前の中身の `attach` が返却した関数を呼ぶ
       4. 見せ方のボタンを押すと、読者が選んだ見せ方をそのボタンにして手順 3 をし、フォーカスを押したボタンに保つ。ボタンにフォーカスがあるときの左右の矢印は隣のボタンへフォーカスを移す（押さない）
       5. `ResizeObserver` で描く先の幅を監視し、出す見せ方が変わるときだけ手順 3 をする
-      6. `beforeprint` で、狭い幅のためにインラインで出している横並びの範囲を横並びで描き直し、`afterprint` で戻す。タブの見せ方の印刷は `attachPrint` がタブの中身を広げる
+      6. `beforeprint` で、タブの見せ方の範囲を `shown` を持たない状態（バーが無く、2 つの文を名前のタイトルつきで順に出す）で、狭い幅のためにインラインで出している横並びの範囲を横並びで描き直し、`afterprint` で読者が選んだ見せ方に戻す（部品設計の「印刷する」の操作）。バーへ移したタブの並びはこの描き直しで無くなるため、`attachPrint` の `.mdmark-tabs[data-printing]` の規則に頼らない
 
       読者が選んだ見せ方は描き直すまで保持し、保存しない。
     args:
@@ -80,6 +80,18 @@ functions:
         condition: 付けた後に返却した関数を呼ぶ
         mock: Chromium の `document`
         expected: '`mdmark-compare-bar` が無く、`mdmark-compare-text` が 2 つ見える'
+      - name: test_attach_compare_when_tabs
+        case: 正常
+        summary: タブの並びをバーへ移して切り替えを保つ
+        condition: タブの見せ方の範囲を付け、バーの 2 つ目のタブを押す
+        mock: Chromium の `document`
+        expected: '`role="tablist"` が `mdmark-compare-bar` の中で見せ方のボタンの前にあり、`mdmark-tabs` の中に無く、2 つ目のタブが `aria-selected="true"` で 2 つ目の文の中身だけが見える'
+      - name: test_attach_compare_when_print_tabs
+        case: 正常
+        summary: タブの見せ方を印刷の前後で切り替える
+        condition: タブの見せ方の範囲に `beforeprint` と `afterprint` を送信する
+        mock: Chromium の `document`
+        expected: '`beforeprint` の後は `mdmark-compare-bar` と `role="tablist"` が無く `mdmark-compare-name` が 2 つあり、`afterprint` の後はバーに `role="tablist"` が戻る'
 tags:
   - name: topic:差分
     main: true
