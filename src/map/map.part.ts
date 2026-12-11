@@ -3434,7 +3434,7 @@ export const renderMapClassDiagram = (args: MapClassArgs): MapPart => {
   const nodeParts: Record<string, MapNodePart> = {};
   for (const [index, node] of args.classes.entries()) {
     if (!shown.has(node.id)) continue;
-    const memberNotes = <T,>(
+    const memberNotes = <T>(
       source: Record<string, T> | undefined,
     ): Record<string, T> =>
       Object.fromEntries(

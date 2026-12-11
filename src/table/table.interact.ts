@@ -2,6 +2,7 @@ import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import { ownedElements } from "../shared/own-scope.interact.ts";
 import { type PartStates, partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
@@ -84,8 +85,8 @@ const readFilterKinds = (
   const kinds = new Map<number, FilterKind>();
   for (const item of (value ?? "").split(/\s+/).filter(Boolean)) {
     const [column, kind] = item.split(":");
-    if (FILTER_KINDS.includes(kind as FilterKind)) {
-      kinds.set(Number(column), kind as FilterKind);
+    if (oneOf(FILTER_KINDS)(kind)) {
+      kinds.set(Number(column), kind);
     }
   }
   return kinds;
@@ -296,8 +297,8 @@ const readTotalSpecs = (value: string | undefined): TableTotal[] => {
   const totals: TableTotal[] = [];
   for (const item of (value ?? "").split(/\s+/).filter(Boolean)) {
     const [column, calc] = item.split(":");
-    if (TOTAL_CALCS.includes(calc as TotalCalc)) {
-      totals.push({ column: Number(column), calc: calc as TotalCalc });
+    if (oneOf(TOTAL_CALCS)(calc)) {
+      totals.push({ column: Number(column), calc });
     }
   }
   return totals;
@@ -436,8 +437,8 @@ const initialPinned = (options: {
 const nextSortDirection = (
   cell: HTMLTableCellElement,
 ): (typeof SORT_CYCLE)[number] => {
-  const current = (cell.getAttribute("aria-sort") ??
-    "none") as (typeof SORT_CYCLE)[number];
+  const sort = cell.getAttribute("aria-sort");
+  const current = oneOf(SORT_CYCLE)(sort) ? sort : "none";
   return (
     SORT_CYCLE[(SORT_CYCLE.indexOf(current) + 1) % SORT_CYCLE.length] ?? "none"
   );
@@ -1865,7 +1866,7 @@ const attachTable = ({
       shownCalcs.delete(calc);
     }
     for (const footRow of table.tFoot?.rows ?? []) {
-      footRow.hidden = !shownCalcs.has(footRow.dataset.totalKind as TotalCalc);
+      footRow.hidden = !oneOf([...shownCalcs])(footRow.dataset.totalKind);
     }
     const hiding = totalSpecs
       .map((total) => total.calc)
@@ -2270,7 +2271,9 @@ const attachTable = ({
       return;
     }
     if (input.closest(".mdmark-totals-options")) {
-      toggleTotal({ calc: input.value as TotalCalc, shown: input.checked });
+      if (oneOf(TOTAL_CALCS)(input.value)) {
+        toggleTotal({ calc: input.value, shown: input.checked });
+      }
     }
   };
   const onInput = (event: Event): void => {

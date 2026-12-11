@@ -1,8 +1,8 @@
 import type { StateCore, Token } from "markdown-it";
 import {
-  type DiagramDirective,
+  DIAGRAM_DIRECTIVE_NAMES,
   definitionWarning,
-  type MdmarkChartDefinition,
+  isParamDefinition,
   type MdmarkParamDefinition,
   readDefinition,
 } from "../diagram/definition.ts";
@@ -25,11 +25,13 @@ import {
   sanitizeEmbedded,
 } from "../render/sanitize.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import { markOwn, SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import {
   unclosedWarning,
   type WarningMeta,
   warningBlock,
+  warningOf,
 } from "../shared/syntax-warning.syntax.ts";
 import {
   envOf,
@@ -71,9 +73,7 @@ const fenceLanguage = (token: Token): string => {
 
 /** 範囲の `css`・`ts`・`js` のコードブロックか */
 const isRangeScriptFence = (token: Token): boolean => {
-  return (RANGE_SCRIPT_LANGUAGES as readonly string[]).includes(
-    fenceLanguage(token),
-  );
+  return oneOf(RANGE_SCRIPT_LANGUAGES)(fenceLanguage(token));
 };
 
 /** 範囲のスクリプトの言語ごとに、2 つ以上あるコードブロックと、`ts` と `js` が両方ある組み合わせの警告を返却する */
@@ -183,7 +183,7 @@ const takeParts = (options: {
             kind: "retired_diagram",
           },
         });
-        warnings.push(warning.meta?.warning as WarningMeta);
+        warnings.push(warningOf(warning));
         parts.push(warning.content);
         return `<${EMBED_PART_TAG} ${EMBED_PART_ATTRIBUTE}="${env.nonce}:${parts.length - 1}"></${EMBED_PART_TAG}>`;
       }
@@ -191,7 +191,10 @@ const takeParts = (options: {
       if (!diagrams) {
         return "";
       }
-      const directive = lower as DiagramDirective;
+      if (!oneOf(DIAGRAM_DIRECTIVE_NAMES)(lower)) {
+        return "";
+      }
+      const directive = lower;
       const result = readDefinition({ directive, blocks: [text.trim()] });
       const definition = result.definition;
       let part: string;
@@ -203,13 +206,13 @@ const takeParts = (options: {
             kind: "diagram_invalid",
           },
         });
-        warnings.push(warning.meta?.warning as WarningMeta);
+        warnings.push(warningOf(warning));
         part = warning.content;
       } else {
         env.diagramCount = (env.diagramCount ?? 0) + 1;
         const count = env.diagramCount;
-        if (directive === "param") {
-          const param = definition as MdmarkParamDefinition;
+        if (isParamDefinition(definition)) {
+          const param = definition;
           definitions.push(param);
           part = renderParam({
             definition: param,
@@ -221,8 +224,8 @@ const takeParts = (options: {
           });
         } else {
           part = renderDiagram({
-            kind: directive,
-            definition: definition as MdmarkChartDefinition,
+            kind: "chart",
+            definition,
             id: `${DIAGRAM_ID_PREFIX}-${count}`,
             resizable,
           });

@@ -1,7 +1,10 @@
 import type { MarkdownIt as MarkdownItParser, Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import { type MdmarkConfig, resolveConfig } from "../config.ts";
-import type { MdmarkParamDefinition } from "../diagram/definition.ts";
+import {
+  checkDefinitionValue,
+  isParamDefinition,
+} from "../diagram/definition.ts";
 import { paramChart } from "../diagram/param.part.ts";
 import { extensionFor } from "../extensions.ts";
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
@@ -16,6 +19,7 @@ import { render } from "../render/index.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { findMarkTexts } from "../render/parser.ts";
 import { slugBase, splitHeadingName } from "../section/heading.syntax.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import {
   convertPureBlock,
   type PureBlock,
@@ -242,6 +246,13 @@ const withoutScripts = (
   };
 };
 
+/** 図の範囲のマーカーの名前 */
+const FIGURE_KINDS: readonly MdmarkFigure["kind"][] = [
+  "chart",
+  "param",
+  "html",
+];
+
 /** 定義のオブジェクトの文字の項目 */
 const textOf = ({
   value,
@@ -250,13 +261,13 @@ const textOf = ({
   value: unknown;
   key: string;
 }): string | undefined => {
-  const field = (value as Record<string, unknown> | null | undefined)?.[key];
+  const field = isRecord(value) ? value[key] : undefined;
   return typeof field === "string" ? field : undefined;
 };
 
 /** 定義の配列の項目の `name` を並べる */
 const namesOf = ({ value, key }: { value: unknown; key: string }): string[] => {
-  const items = (value as Record<string, unknown> | null | undefined)?.[key];
+  const items = isRecord(value) ? value[key] : undefined;
   if (!Array.isArray(items)) {
     return [];
   }
@@ -268,17 +279,16 @@ const namesOf = ({ value, key }: { value: unknown; key: string }): string[] => {
 
 /** `param` の定義から、描いたグラフの凡例と同じ系列の名前（今の値は既定の値で描く）を取り出す */
 const paramLegendOf = (definition: unknown): string[] => {
-  const param = definition as {
-    knob?: { value?: unknown };
-    table?: unknown;
-  } | null;
-  const value = param?.knob?.value;
-  if (typeof value !== "number" || typeof param?.table !== "object") {
+  const checked = checkDefinitionValue({
+    directive: "param",
+    value: definition,
+  }).definition;
+  if (checked === undefined || !isParamDefinition(checked)) {
     return [];
   }
   const { series = [] } = paramChart({
-    definition: definition as MdmarkParamDefinition,
-    value,
+    definition: checked,
+    value: checked.knob.value,
   });
   return series.map((item) => item.name);
 };
@@ -316,7 +326,10 @@ export const figureOf = (options: {
   if (block.mark === undefined) {
     throw new TypeError("figureOf: 図の範囲のブロックを指定してください。");
   }
-  const kind = block.mark.name as MdmarkFigure["kind"];
+  const kind = block.mark.name;
+  if (!oneOf(FIGURE_KINDS)(kind)) {
+    throw new TypeError(`figureOf: 図の範囲でないブロックです（${kind}）。`);
+  }
   const warnings: string[] = [];
   let lines = block.lines;
   if (kind === "html") {

@@ -202,6 +202,17 @@ export type DefinitionResult = {
 /** 図の部品のマーカーの名前 */
 export type DiagramDirective = "chart" | "param";
 
+/** 図の部品のマーカーの名前 */
+export const DIAGRAM_DIRECTIVE_NAMES: readonly DiagramDirective[] = [
+  "chart",
+  "param",
+];
+
+/** 読み込めた定義が操作できる部品の定義か（グラフの定義は `knob` を持たない） */
+export const isParamDefinition = (
+  definition: MdmarkDefinition,
+): definition is MdmarkParamDefinition => "knob" in definition;
+
 /** 廃止した図の部品のマーカーの名前 */
 export type RetiredDiagramDirective = "flow" | "sequence" | "er";
 
@@ -630,16 +641,29 @@ const checkYAxis = ({
   const numbers = ["min", "max", "step"].map((name) =>
     problems.expect({ value: y[name], type: "数", path: `${key}.${name}` }),
   );
-  const { min, max, step } = y;
   if (numbers.every(Boolean)) {
-    if (typeof min === "number" && typeof max === "number" && min >= max) {
-      problems.add(
-        `${key}.min が ${key}.max 以上です。min は max より小さくしてください`,
-      );
-    }
-    if (typeof step === "number" && step <= 0) {
-      problems.add(`${key}.step が 0 以下です。step は正の数にしてください`);
-    }
+    checkYRange({ y, key, problems });
+  }
+};
+
+/** 縦の軸の `min` が `max` より小さく、`step` が正の数かを確認する */
+const checkYRange = ({
+  y,
+  key,
+  problems,
+}: {
+  y: Record<string, unknown>;
+  key: "y" | "y2";
+  problems: Problems;
+}): void => {
+  const { min, max, step } = y;
+  if (typeof min === "number" && typeof max === "number" && min >= max) {
+    problems.add(
+      `${key}.min が ${key}.max 以上です。min は max より小さくしてください`,
+    );
+  }
+  if (typeof step === "number" && step <= 0) {
+    problems.add(`${key}.step が 0 以下です。step は正の数にしてください`);
   }
 };
 
@@ -1017,12 +1041,22 @@ export const readDefinition = ({
       ],
     };
   }
+  return checkDefinitionValue({ directive, value: parsed.value });
+};
+
+/** 読み込んだ定義の値を、種類ごとの構造で確認する */
+export const checkDefinitionValue = ({
+  directive,
+  value,
+}: {
+  directive: DiagramDirective;
+  value: unknown;
+}): DefinitionResult => {
   const problems = createProblems();
-  const definition = parsed.value;
-  if (!isCheckedDefinition({ directive, problems })(definition)) {
+  if (!isCheckedDefinition({ directive, problems })(value)) {
     return { ok: false, problems: problems.list };
   }
-  return { ok: true, definition, problems: [] };
+  return { ok: true, definition: value, problems: [] };
 };
 
 /** 読み込めない定義の記載の警告の本文と項目。読み込めない箇所が 2 つ以上あるときは、1 つ目を本文に記載し、残りを項目に並べる */

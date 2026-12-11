@@ -1,3 +1,4 @@
+import { defined } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import { pairSideBySide } from "./blocks.ts";
 import { computeDiff, type DiffBlock } from "./compute.ts";
@@ -194,17 +195,14 @@ export const attachDiff = (options: {
     render: (markdown: string) => string;
   }): void => {
     const { texts, pair, result, render } = target;
-    const sides = texts.map((markdown) => {
+    const sideOf = (markdown: string) => {
       const template = document.createElement("template");
       template.innerHTML = render(markdown);
       return { root: template.content, markdown };
-    }) as [
-      { root: DocumentFragment; markdown: string },
-      { root: DocumentFragment; markdown: string },
-    ];
+    };
     const rows = pairSideBySide({
-      before: sides[0],
-      after: sides[1],
+      before: sideOf(texts[0]),
+      after: sideOf(texts[1]),
       segmenter: createSegmenter(),
     });
     if (rows.every((row) => row.kind === "same")) {
@@ -336,11 +334,12 @@ export const attachDiff = (options: {
     selectGeneration += 1;
     const mine = selectGeneration;
     const current = openGeneration;
-    const pair = view
-      .selected()
-      .map((id) => revisions.find((revision) => revision.id === id)) as [
-      DiffRevision,
-      DiffRevision,
+    const [beforeId, afterId] = view.selected();
+    const revisionOf = (id: string): DiffRevision =>
+      defined(revisions.find((revision) => revision.id === id));
+    const pair: [DiffRevision, DiffRevision] = [
+      revisionOf(beforeId),
+      revisionOf(afterId),
     ];
     // 本文の待ちが長いときは、前の差分に替えて読み込み中を出す
     clearTimers();
@@ -388,7 +387,7 @@ export const attachDiff = (options: {
     }
     if (sideBySide) {
       renderSideBySide({
-        texts: texts as [string, string],
+        texts: [defined(texts[0]), defined(texts[1])],
         pair,
         result,
         render: renderMarkdown,
@@ -423,7 +422,8 @@ export const attachDiff = (options: {
 
   /** リビジョンの選択を配置し、選び直すと差分を描き直す。差分を描く場所を返却する */
   const placePicker = (revisions: DiffRevision[]): DiffView => {
-    const [newest, previous] = revisions as [DiffRevision, DiffRevision];
+    const newest = defined(revisions[0]);
+    const previous = defined(revisions[1]);
     panel.innerHTML = `${renderRevisionPicker({
       revisions,
       before: previous.id,
@@ -469,7 +469,8 @@ export const attachDiff = (options: {
 
   /** ボタンと選択を配置しないときの、一番新しいリビジョンとその 1 つ前の差分を描く場所を返却する */
   const placeLatest = (revisions: DiffRevision[]): DiffView => {
-    const [newest, previous] = revisions as [DiffRevision, DiffRevision];
+    const newest = defined(revisions[0]);
+    const previous = defined(revisions[1]);
     panel.innerHTML =
       '<div class="mdmark-diff-summary" role="status"></div><div class="mdmark-diff-result"></div>';
     const summary = panel.querySelector<HTMLElement>(".mdmark-diff-summary");

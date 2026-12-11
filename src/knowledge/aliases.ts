@@ -289,11 +289,12 @@ export const checkAliasFields = (options: {
   values: AliasValues;
 }): { kind: "alias_required_empty"; keys: string[] } | undefined => {
   const { aliasType, values } = options;
-  const keys: string[] = [
+  const required: Array<(typeof ALIAS_KEYS)[number]> = [
     "id",
     "name",
     ...ALIAS_REQUIRED_KEYS[aliasType],
-  ].filter((key) => !isFilled(values[key as (typeof ALIAS_KEYS)[number]]));
+  ];
+  const keys: string[] = required.filter((key) => !isFilled(values[key]));
   if (aliasType === "env" && !isFilled(values.url) && !isFilled(values.port)) {
     keys.push("url");
   }
@@ -427,9 +428,12 @@ export const usableAliases = (aliases: readonly unknown[]): MdmarkAlias[] => {
     if (!isRecord(item) || type === undefined) {
       continue;
     }
-    const row = item as Record<string, unknown> & { id: string; name: string };
-    seen.add(row.id);
-    usable.push(toUsableAlias({ item: row, type }));
+    const { id, name } = item;
+    if (!isFilled(id) || !isFilled(name)) {
+      continue;
+    }
+    seen.add(id);
+    usable.push(toUsableAlias({ item: { ...item, id, name }, type }));
   }
   return usable;
 };
@@ -452,8 +456,8 @@ const toAlias = ({
     Array.isArray(values[key]) ? (values[key] satisfies string[]) : undefined;
   const alias: MdmarkAlias = {
     alias_type: aliasType,
-    id: values.id as string,
-    name: values.name as string,
+    id: text("id") ?? "",
+    name: text("name") ?? "",
     aliases: list("aliases") ?? [],
   };
   for (const key of [
@@ -691,7 +695,10 @@ const takeRecord = ({
     });
     return;
   }
-  const id = values.id as string;
+  const { id } = values;
+  if (typeof id !== "string") {
+    return;
+  }
   if (build.aliasIds.has(id)) {
     build.problems.push({
       file: source.path,

@@ -3,6 +3,7 @@ import type { WarningItem } from "../extensions.ts";
 import type { MarkNote } from "../render/mark-schema.ts";
 import type { Mark } from "../render/marks.ts";
 import type { RenderEnv } from "../render/parser.ts";
+import { isRecord } from "./narrow.logic.ts";
 import { renderSyntaxWarning } from "./syntax-warning.part.ts";
 import { envOf, ownBlock } from "./tokens.syntax.ts";
 
@@ -53,6 +54,30 @@ export type WarningMeta = {
   line?: number;
   includeTarget?: boolean;
   legacySyntax?: boolean;
+};
+
+/** トークンの `meta` に入れた警告か（mdmark が `makeWarningToken` で入れた値だけを持つ） */
+const isWarningMeta = (value: unknown): value is WarningMeta =>
+  isRecord(value) &&
+  typeof value.kind === "string" &&
+  typeof value.message === "string";
+
+/** 警告のトークンが持つ警告（`warningBlock` が作ったトークンから取り出す） */
+export const warningOf = (token: Token): WarningMeta => {
+  const warning = token.meta?.warning;
+  if (!isWarningMeta(warning)) {
+    throw new Error("警告のトークンではありません");
+  }
+  return warning;
+};
+
+/** トークンの `meta` が持つ警告（`meta.warning` と、埋め込んだ HTML の範囲の `meta.warnings`） */
+const warningsOf = (token: Token): WarningMeta[] => {
+  const { warning, warnings } = token.meta ?? {};
+  return [
+    ...(isWarningMeta(warning) ? [warning] : []),
+    ...(Array.isArray(warnings) ? warnings.filter(isWarningMeta) : []),
+  ];
 };
 
 /** 警告の本文と項目を、HTML のタグを除いた文字にして空白 1 つでつなぐ */
@@ -166,10 +191,7 @@ const warningLine = ({
 export const collectWarningsRule = (state: StateCore): void => {
   const warnings: CollectedWarning[] = [];
   state.tokens.forEach((...[token, index]) => {
-    const metas: WarningMeta[] = [
-      ...(token.meta?.warning ? [token.meta.warning as WarningMeta] : []),
-      ...((token.meta?.warnings as WarningMeta[] | undefined) ?? []),
-    ];
+    const metas = warningsOf(token);
     for (const meta of metas) {
       warnings.push({
         line: warningLine({ tokens: state.tokens, index, meta }) + 1,

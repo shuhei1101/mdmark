@@ -79,9 +79,9 @@ abstract class DiagramElement<Definition> extends BaseElement {
   /** 登録する前に代入されていた定義を取り出してアクセサーへ設定し、描画を予約する */
   connectedCallback(): void {
     if (Object.hasOwn(this, "definition")) {
-      const value: unknown = (this as Record<string, unknown>).definition;
-      delete (this as Record<string, unknown>).definition;
-      (this as Record<string, unknown>).definition = value;
+      const value: unknown = Reflect.get(this, "definition");
+      Reflect.deleteProperty(this, "definition");
+      Reflect.set(this, "definition", value);
     }
     this.scheduleRender();
   }

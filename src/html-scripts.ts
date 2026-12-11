@@ -1,10 +1,14 @@
-import { defined } from "./shared/narrow.logic.ts";
+import { defined, isRecord } from "./shared/narrow.logic.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
 /** 範囲のコードを CommonJS に変える変換のライブラリ */
 export type Transpiler = {
   transform: (...args: [code: string, options: object]) => { code: string };
 };
+
+/** 読み込んだ値が `transform` を持つ変換のライブラリか */
+const isTranspiler = (value: unknown): value is Transpiler =>
+  isRecord(value) && typeof value.transform === "function";
 
 /** モジュールを読み込む関数 */
 export type ImportModule = (url: string) => Promise<unknown>;
@@ -64,15 +68,15 @@ export const loadTranspiler = (options: {
     return cached;
   }
   const loading = importModule(url).then((module) => {
-    const exports = module as { default?: unknown } | undefined;
-    const library:
-      | (Partial<Transpiler> & { disableScriptTags?: () => void })
-      | undefined = exports?.default ?? exports;
-    if (typeof library?.transform !== "function") {
+    const library = isRecord(module) ? (module.default ?? module) : undefined;
+    if (!isTranspiler(library)) {
       throw new Error(`変換のライブラリに transform がありません: ${url}`);
     }
-    library.disableScriptTags?.();
-    return library as Transpiler;
+    const disable: unknown = Reflect.get(library, "disableScriptTags");
+    if (typeof disable === "function") {
+      Reflect.apply(disable, library, []);
+    }
+    return library;
   });
   cache.set(url, loading);
   return loading;
@@ -109,15 +113,16 @@ const evaluateScript = (options: {
   index: number;
   onError: (error: unknown) => void;
 }): ((...args: unknown[]) => void) | undefined => {
-  const registry = window as unknown as Record<string, unknown>;
   let registered: ((...args: unknown[]) => void) | undefined;
-  registry[HTML_SCRIPTS_REGISTRY] = (
-    ...[index, run]: [index: number, run: (...args: unknown[]) => void]
-  ) => {
-    if (index === options.index) {
-      registered = run;
-    }
-  };
+  Reflect.set(
+    window,
+    HTML_SCRIPTS_REGISTRY,
+    (...[index, run]: [index: number, run: (...args: unknown[]) => void]) => {
+      if (index === options.index) {
+        registered = run;
+      }
+    },
+  );
   const onWindowError = (event: ErrorEvent): void => {
     options.onError(event.error ?? event.message);
   };
@@ -134,7 +139,7 @@ const evaluateScript = (options: {
   } finally {
     script.remove();
     window.removeEventListener("error", onWindowError);
-    delete registry[HTML_SCRIPTS_REGISTRY];
+    Reflect.deleteProperty(window, HTML_SCRIPTS_REGISTRY);
   }
   return registered;
 };
@@ -243,7 +248,7 @@ const startScript = (options: {
   }
   return attempt({
     lang,
-    run: () => (exported as (root: HTMLElement) => unknown)(scope),
+    run: (): unknown => Reflect.apply(exported, undefined, [scope]),
   });
 };
 
@@ -312,8 +317,11 @@ const runTemplate = (options: {
     console.error(`mdmark: 範囲のスクリプト ${index}`, started.error);
     return undefined;
   }
-  return typeof started.value === "function"
-    ? (started.value as () => void)
+  const destroy = started.value;
+  return typeof destroy === "function"
+    ? () => {
+        Reflect.apply(destroy, undefined, []);
+      }
     : undefined;
 };
 

@@ -354,9 +354,7 @@ export class MdmarkCommentListElement extends BaseElement {
   }
 
   set selected(value: string[]) {
-    this.#selected = Array.isArray(value)
-      ? [...value]
-      : (value as unknown as string[]);
+    this.#selected = Array.isArray(value) ? [...value] : value;
     this.#editing = undefined;
     this.scheduleRender();
   }
@@ -410,9 +408,7 @@ export class MdmarkCommentListElement extends BaseElement {
   }
 
   set removed(value: string[]) {
-    this.#removed = Array.isArray(value)
-      ? [...value]
-      : (value as unknown as string[]);
+    this.#removed = Array.isArray(value) ? [...value] : value;
     this.scheduleRender();
   }
 
@@ -460,9 +456,9 @@ export class MdmarkCommentListElement extends BaseElement {
   connectedCallback(): void {
     for (const name of PROPERTIES) {
       if (Object.hasOwn(this, name)) {
-        const value: unknown = (this as Record<string, unknown>)[name];
-        delete (this as Record<string, unknown>)[name];
-        (this as Record<string, unknown>)[name] = value;
+        const value: unknown = Reflect.get(this, name);
+        Reflect.deleteProperty(this, name);
+        Reflect.set(this, name, value);
       }
     }
     const onClick = (event: MouseEvent): void => this.handleClick(event);

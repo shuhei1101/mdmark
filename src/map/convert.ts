@@ -428,6 +428,25 @@ const unparsedReason = ({
     : `${name}の部品の定義を JSON として読み込めません（${where}に ${parsed.missing} がありません）`;
 };
 
+/** 読み込んだ廃止した図の定義を確かめ、定義か誤りを返却する */
+const checkRetiredSource = ({
+  directive,
+  source,
+}: {
+  directive: "flow" | "sequence";
+  source: unknown;
+}):
+  | { definition: RetiredFlowDefinition | RetiredSequenceDefinition }
+  | { problem: string } => {
+  if (!isRecord(source)) return { problem: "定義がオブジェクトではありません" };
+  const problem =
+    directive === "flow" ? flowProblem(source) : sequenceProblem(source);
+  if (problem !== undefined) return { problem };
+  return isRetiredFlow(source) || isRetiredSequence(source)
+    ? { definition: source }
+    : { problem: "定義の必須の項目がありません" };
+};
+
 /** 範囲の `json` のコードブロックを読み、廃止した図の定義の必須の項目と線の端の `id` を確かめる */
 export const readRetiredDefinition = ({
   directive,
@@ -447,23 +466,13 @@ export const readRetiredDefinition = ({
   const parsed = parseDefinitionJson(block);
   if (!parsed.ok)
     return { ok: false, reason: unparsedReason({ name, parsed }) };
-  const source = parsed.value;
-  const problem = !isRecord(source)
-    ? "定義がオブジェクトではありません"
-    : directive === "flow"
-      ? flowProblem(source)
-      : sequenceProblem(source);
-  if (
-    problem === undefined &&
-    isRecord(source) &&
-    (isRetiredFlow(source) || isRetiredSequence(source))
-  ) {
-    return { ok: true, definition: source };
-  }
-  return {
-    ok: false,
-    reason: `${name}の部品の定義を読み込めません。${problem ?? ""}`,
-  };
+  const checked = checkRetiredSource({ directive, source: parsed.value });
+  return "definition" in checked
+    ? { ok: true, definition: checked.definition }
+    : {
+        ok: false,
+        reason: `${name}の部品の定義を読み込めません。${checked.problem}`,
+      };
 };
 
 /** map で読めない ID と予約語の ID を、ほかの ID と重ならない `{頭}{番号}` に置き換える対応を作る */

@@ -149,6 +149,29 @@ const CHILDREN_OF: Record<string, ChildrenOf> = {
   ],
 };
 
+/** 使用する構文のノードと、その子を返却する関数を返却する。使用しない構文なら誤りにする */
+const usedNode = ({
+  node,
+  promptId,
+}: {
+  node: unknown;
+  promptId: string;
+}): { node: AnyNode; childrenOf: ChildrenOf } => {
+  const childrenOf = isNode(node) ? CHILDREN_OF[node.type] : undefined;
+  if (!isNode(node) || childrenOf === undefined) {
+    throw new PromptError(
+      `プロンプト ${promptId} に使用しない構文 ${isNode(node) ? node.type : String(node)} があります`,
+    );
+  }
+  return { node, childrenOf };
+};
+
+/** 変数のノードの名前（変数でなければ `undefined`） */
+const identifierName = (node: AnyNode): string | undefined =>
+  node.type === "Identifier" && typeof node.value === "string"
+    ? node.value
+    : undefined;
+
 /** 構文木から、指定されていない変数の名前を集める。使用しない構文があれば誤りにする */
 const collectUndefinedNames = (options: {
   program: Node;
@@ -159,17 +182,8 @@ const collectUndefinedNames = (options: {
   const missing = new Set<string>();
   const pending: Visit[] = [{ node: program, scope: new Set() }];
   for (let visit = pending.pop(); visit !== undefined; visit = pending.pop()) {
-    const { node } = visit;
-    const childrenOf = isNode(node) ? CHILDREN_OF[node.type] : undefined;
-    if (!isNode(node) || childrenOf === undefined) {
-      throw new PromptError(
-        `プロンプト ${promptId} に使用しない構文 ${isNode(node) ? node.type : String(node)} があります`,
-      );
-    }
-    const name =
-      node.type === "Identifier" && typeof node.value === "string"
-        ? node.value
-        : undefined;
+    const { node, childrenOf } = usedNode({ node: visit.node, promptId });
+    const name = identifierName(node);
     if (
       name !== undefined &&
       !visit.scope.has(name) &&

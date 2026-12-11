@@ -1,5 +1,6 @@
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MARK_PATTERN } from "../render/marks.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import {
   unclosedWarning,
   warningBlock,
@@ -12,9 +13,10 @@ import {
   ownBlock,
 } from "../shared/tokens.syntax.ts";
 import {
-  DIAGRAM_DIRECTIVES,
+  DIAGRAM_DIRECTIVE_NAMES,
   type DiagramDirective,
   definitionWarning,
+  isParamDefinition,
   type MdmarkChartDefinition,
   type MdmarkParamDefinition,
   RETIRED_DIAGRAM_DIRECTIVES,
@@ -67,7 +69,7 @@ export const retiredElementMessage = (
 export const isRetiredDiagram = (
   name: string,
 ): name is RetiredDiagramDirective => {
-  return (RETIRED_DIAGRAM_DIRECTIVES as readonly string[]).includes(name);
+  return oneOf(RETIRED_DIAGRAM_DIRECTIVES)(name);
 };
 
 /** 拡張に無い廃止した図の範囲を、範囲の中身ごと廃止した図の記載の警告に置き換える（機能 `diagrams` のオン・オフによらない） */
@@ -110,10 +112,10 @@ const openDiagramDirective = (
   token: Token | undefined,
 ): DiagramDirective | undefined => {
   const mark = markOf(token);
-  if (!mark || mark.closing || !Object.hasOwn(DIAGRAM_DIRECTIVES, mark.name)) {
+  if (!mark || mark.closing || !oneOf(DIAGRAM_DIRECTIVE_NAMES)(mark.name)) {
     return undefined;
   }
-  return mark.name as DiagramDirective;
+  return mark.name;
 };
 
 /** 読み込んだ定義を、図か操作できる部品の HTML にする。操作できる部品の定義は文書の環境に追加する */
@@ -129,8 +131,8 @@ const diagramHtml = ({
   const { env, resizable } = context;
   env.diagramCount = (env.diagramCount ?? 0) + 1;
   const count = env.diagramCount;
-  if (directive === "param") {
-    const param = definition as MdmarkParamDefinition;
+  if (isParamDefinition(definition)) {
+    const param = definition;
     env.paramDefinitions?.push(param);
     return renderParam({
       definition: param,
@@ -142,8 +144,8 @@ const diagramHtml = ({
     });
   }
   return renderDiagram({
-    kind: directive,
-    definition: definition as MdmarkChartDefinition,
+    kind: "chart",
+    definition,
     id: `${DIAGRAM_ID_PREFIX}-${count}`,
     resizable,
   });
@@ -261,14 +263,16 @@ const blockMark = (
 /** 図の部品か廃止した図の部品の開きのマーカーなら、そのマーカーを返却する */
 const openBlockMark = (
   token: Token | undefined,
-): { name: string; closing: boolean } | undefined => {
+):
+  | { name: DiagramDirective | RetiredDiagramDirective; closing: boolean }
+  | undefined => {
   const mark = token ? blockMark(token) : undefined;
   if (!mark || mark.closing) {
     return undefined;
   }
-  return Object.hasOwn(DIAGRAM_DIRECTIVES, mark.name) ||
-    isRetiredDiagram(mark.name)
-    ? mark
+  const { name } = mark;
+  return oneOf(DIAGRAM_DIRECTIVE_NAMES)(name) || isRetiredDiagram(name)
+    ? { name, closing: mark.closing }
     : undefined;
 };
 
@@ -308,7 +312,7 @@ export const findDiagramBlocks = (markdown: string): DiagramBlocks[] => {
     const end = findBlockClose({ tokens, index, name: mark.name });
     const closeToken = tokens[end];
     found.push({
-      directive: mark.name as DiagramDirective | RetiredDiagramDirective,
+      directive: mark.name,
       line: (token.map?.[0] ?? 0) + 1,
       end: closeToken?.map ? closeToken.map[0] + 1 : lastLine,
       blocks: jsonBlocks(tokens.slice(index + 1, end)).map((block) =>

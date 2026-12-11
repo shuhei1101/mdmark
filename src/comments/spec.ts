@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 /** `save` に指定する、まだ `id` の無いコメント */
 export type MdmarkCommentDraft = {
   /** 選んだ文字（前後の空白を落とす） */
@@ -61,10 +62,10 @@ const isFilled = (value: unknown): value is string => {
 
 /** `load`・`save` が返却した値が `MdmarkComment` の構造かを返却する */
 export const isComment = (value: unknown): value is MdmarkComment => {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     return false;
   }
-  const record = value as Record<string, unknown>;
+  const record = value;
   return (
     isFilled(record.id) &&
     isFilled(record.quote) &&
@@ -104,12 +105,7 @@ export const checkCommentOptions: (options: unknown) => asserts options is {
   docId: string;
   matchIgnore?: string;
 } = (options) => {
-  const { el, store, docId, matchIgnore } = (options ?? {}) as {
-    el?: unknown;
-    store?: unknown;
-    docId?: unknown;
-    matchIgnore?: unknown;
-  };
+  const { el, store, docId, matchIgnore } = isRecord(options) ? options : {};
   if (!(el instanceof HTMLElement)) {
     throw new TypeError("el は HTMLElement で指定してください");
   }
@@ -137,21 +133,22 @@ export const checkSelectionActions = (
   const ids = new Set<string>();
   value.forEach((...[item, index]: [item: unknown, index: number]) => {
     const name = `selectionActions[${index}]`;
-    if (typeof item !== "object" || item === null) {
+    if (!isRecord(item)) {
       errors.push(name);
       return;
     }
-    const record = item as Record<string, unknown>;
-    const invalid = SELECTION_ACTION_KEYS.find((key) => !isFilled(record[key]));
-    if (invalid !== undefined) {
-      errors.push(`${name}.${invalid}`);
+    const { id, label, icon } = item;
+    const invalid = SELECTION_ACTION_KEYS.find((key) => !isFilled(item[key]));
+    if (
+      invalid !== undefined ||
+      !isFilled(id) ||
+      !isFilled(label) ||
+      !isFilled(icon)
+    ) {
+      errors.push(`${name}.${invalid ?? "id"}`);
       return;
     }
-    const action = {
-      id: record.id as string,
-      label: record.label as string,
-      icon: record.icon as string,
-    };
+    const action = { id, label, icon };
     if (ids.has(action.id)) {
       errors.push(`${name}.id`);
       return;

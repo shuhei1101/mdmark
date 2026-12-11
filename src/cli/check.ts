@@ -44,6 +44,7 @@ import {
   SYNTAX_MARKS,
 } from "../render/marks.ts";
 import { findMarks, findMarkTexts } from "../render/parser.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { loadAliases } from "./aliases.ts";
 import { checkMissingFiles } from "./assets.ts";
 import {
@@ -328,8 +329,8 @@ const readExtensionDirective = async (options: {
       message: `\`${where}\` の \`${path}\` を読み込めません（${reason}）。モジュールの読み込みの時点でブラウザの API を使用する処理は、\`load\` の中へ移してください。`,
     };
   }
-  const directive = (module as { default?: { directive?: unknown } } | null)
-    ?.default?.directive;
+  const exported = isRecord(module) ? module.default : undefined;
+  const directive = isRecord(exported) ? exported.directive : undefined;
   return typeof directive === "string" && MARK_NAME_PATTERN.test(directive)
     ? { directive }
     : {
@@ -415,13 +416,13 @@ const mapRowValues = (
     ["lines", ["dash", "width", "head"]],
   ] as const) {
     const rows = value[group];
-    if (typeof rows !== "object" || rows === null) continue;
+    if (!isRecord(rows)) continue;
     for (const [name, row] of Object.entries(rows)) {
-      if (typeof row !== "object" || row === null) continue;
+      if (!isRecord(row)) continue;
       for (const key of keys)
         values.push({
           where: `map.${group}.${name}.${key}`,
-          item: (row as Record<string, unknown>)[key],
+          item: row[key],
           allowed: MAP_ENUMS[key],
         });
     }
@@ -438,8 +439,8 @@ const checkMapValues = ({
   file: string;
 }): CheckIssue[] => {
   const issues: CheckIssue[] = [];
-  if (typeof map !== "object" || map === null) return issues;
-  const value = map as Record<string, unknown>;
+  if (!isRecord(map)) return issues;
+  const value = map;
   const check = ({
     where,
     item,
@@ -449,7 +450,7 @@ const checkMapValues = ({
     item: unknown;
     allowed: readonly string[];
   }) => {
-    if (item === undefined || allowed.includes(item as string)) return;
+    if (item === undefined || oneOf(allowed)(item)) return;
     issues.push({
       file,
       where,
@@ -697,14 +698,12 @@ const termRowIds = (aliasRows: unknown): Set<string> => {
   const ids = new Set<string>();
   for (const row of Array.isArray(aliasRows) ? aliasRows : []) {
     if (
-      typeof row === "object" &&
-      row !== null &&
-      !Array.isArray(row) &&
-      (row as Record<string, unknown>).alias_type === "term" &&
-      (row as Record<string, unknown>).enabled !== false &&
-      typeof (row as Record<string, unknown>).id === "string"
+      isRecord(row) &&
+      row.alias_type === "term" &&
+      row.enabled !== false &&
+      typeof row.id === "string"
     ) {
-      ids.add((row as Record<string, string>).id satisfies string);
+      ids.add(row.id);
     }
   }
   return ids;
