@@ -154,8 +154,13 @@ const definedEntry = <K extends string, V>({
 }: {
   key: K;
   value: V | undefined;
-}): Partial<Record<K, V>> =>
-  value === undefined ? {} : ({ [key]: value } as Record<K, V>);
+}): Partial<Record<K, V>> => {
+  const entry: Partial<Record<K, V>> = {};
+  if (value !== undefined) {
+    entry[key] = value;
+  }
+  return entry;
+};
 
 /** `theme` の CSS を読み込む。無いか読み込めなければ `undefined` */
 const readThemeCss = async ({

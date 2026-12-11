@@ -1,6 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import { renderFigure } from "../figure/figure.part.ts";
 import type { Mark } from "../render/marks.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { SLOT_MARKER, splitSlots } from "../shared/own.logic.ts";
 import {
   type SyntaxWarning,
@@ -111,6 +112,16 @@ const maxHeightWarning = ({
 };
 
 /** 番号を指定されていれば、図表の番号の部品の前と後ろの HTML を返却する。指定が無ければ両方とも空 */
+/** ギャラリーのトークンの `meta` が持つ図の番号（`figure` のマーカーで囲んでいなければ `undefined`） */
+const galleryFigureOf = (meta: unknown): GalleryFigure | undefined => {
+  const figure = isRecord(meta) ? meta.figure : undefined;
+  if (!isRecord(figure) || typeof figure.number !== "number") {
+    return undefined;
+  }
+  const { id, number } = figure;
+  return typeof id === "string" ? { id, number } : { number };
+};
+
 const figureSlots = (figure: GalleryFigure | undefined): [string, string] => {
   if (!figure) {
     return ["", ""];
@@ -159,7 +170,7 @@ const galleryTokens = ({
     ...(maxHeight === undefined ? [] : [maxHeight]),
   ].map((warning) => warningBlock({ state, warning, source: token }));
   const { cols } = readGalleryOptions(mark);
-  const figure = (token.meta as { figure?: GalleryFigure }).figure;
+  const figure = galleryFigureOf(token.meta);
   const [figureHead, figureTail] = figureSlots(figure);
   const [galleryHead = "", galleryTail = ""] = splitSlots(
     renderGallery({ cols, body: SLOT_MARKER }),

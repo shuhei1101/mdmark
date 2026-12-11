@@ -2,7 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parse, YAMLParseError } from "yaml";
 import { resolveSettingsPath } from "../../config-files.ts";
-import { errorCodeOf } from "../../shared/narrow.logic.ts";
+import { errorCodeOf, isRecord } from "../../shared/narrow.logic.ts";
 import { readPort } from "../port.ts";
 
 /** 端末の設定に `serve.tmuxSession` が無いときのセッション名 */
@@ -92,9 +92,7 @@ const readServeValue = ({
   key: string;
 }): unknown => {
   const serve = settings?.serve;
-  return typeof serve === "object" && serve !== null
-    ? (serve as Record<string, unknown>)[key]
-    : undefined;
+  return isRecord(serve) ? serve[key] : undefined;
 };
 
 /** 端末の設定の `serve.tmuxSession` が文字列ならそれを、ほかは `DEFAULT_SESSION_NAME` を返却する */
@@ -171,10 +169,10 @@ export const readYamlFile = async (options: {
   if (raw === null || raw === undefined) {
     return { text, raw: {} };
   }
-  if (typeof raw !== "object" || Array.isArray(raw)) {
+  if (!isRecord(raw)) {
     throw new SetupError({
       message: `${options.path} がキーと値の構造ではありません。`,
     });
   }
-  return { text, raw: raw as Record<string, unknown> };
+  return { text, raw };
 };

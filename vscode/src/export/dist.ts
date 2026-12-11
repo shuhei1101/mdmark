@@ -10,6 +10,10 @@ export type RenderForMount = (
   options: { markdown: string } & Record<string, unknown>,
 ) => Promise<{ rendered: MdmarkRendered; pureMarkdown: string }>;
 
+/** 配布物の `renderForMount` が関数か（引数と戻り値は呼んだ結果で確かめる） */
+const isRenderForMount = (value: unknown): value is RenderForMount =>
+  typeof value === "function";
+
 /** 配布物の描く処理を読み込んだ結果 */
 export type DistRenderer =
   | { kind: "ok"; renderForMount: RenderForMount }
@@ -110,6 +114,6 @@ export const loadDistRenderer = async (options: {
   const specifier = pathToFileURL(file).href;
   const module: Record<string, unknown> = await import(specifier);
   const renderForMount = module.renderForMount;
-  if (typeof renderForMount !== "function") return { kind: "unsupported" };
-  return { kind: "ok", renderForMount: renderForMount as RenderForMount };
+  if (!isRenderForMount(renderForMount)) return { kind: "unsupported" };
+  return { kind: "ok", renderForMount };
 };

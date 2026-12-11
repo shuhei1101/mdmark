@@ -1,4 +1,5 @@
 import { iconNodeSvg, type MdmarkIconNode } from "./shared/icon-node.logic.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
@@ -25,7 +26,7 @@ export const lucideIconUrl = (name: string): string =>
 
 /** 読み込んだモジュールの既定の export が IconNode の構造か */
 const iconNodeOf = (module: unknown): MdmarkIconNode | undefined => {
-  const node = (module as { default?: unknown } | null)?.default;
+  const node = isRecord(module) ? module.default : undefined;
   return Array.isArray(node) &&
     node.every(
       (item) =>

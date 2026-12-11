@@ -1,6 +1,7 @@
 import { renderCodeBar } from "../code-block/code-block.part.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 import { renderCopyPanel } from "../table/table.part.ts";
 
 /** 罫線を読み込んだ 1 項目 */
@@ -23,6 +24,18 @@ export type FileIcon =
   | "file-archive"
   | "file-terminal"
   | "file";
+
+/** 種類の名前 */
+const FILE_ICON_NAMES: readonly FileIcon[] = [
+  "file-text",
+  "file-code",
+  "file-json",
+  "file-image",
+  "file-spreadsheet",
+  "file-archive",
+  "file-terminal",
+  "file",
+];
 
 /** コピーのボタンの状態 */
 export type TreeCopyState = "idle" | "copied";
@@ -86,11 +99,12 @@ const EXTENSIONS_BY_ICON = {
 
 /** 拡張子から種類を参照する表 */
 const ICON_BY_EXTENSION = new Map<string, FileIcon>(
-  Object.entries(EXTENSIONS_BY_ICON).flatMap(([icon, extensions]) =>
-    extensions.map((extension): [string, FileIcon] => [
-      extension,
-      icon as FileIcon,
-    ]),
+  (
+    Object.entries(EXTENSIONS_BY_ICON) satisfies Array<[string, string[]]>
+  ).flatMap(([icon, extensions]) =>
+    oneOf(FILE_ICON_NAMES)(icon)
+      ? extensions.map((extension): [string, FileIcon] => [extension, icon])
+      : [],
   ),
 );
 

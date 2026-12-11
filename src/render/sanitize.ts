@@ -1,5 +1,5 @@
-import { entryOf } from "../shared/narrow.logic.ts";
 import sanitizeHtml from "sanitize-html";
+import { entryOf } from "../shared/narrow.logic.ts";
 
 /** class `mdmark-align-{値}` に移す `text-align` の値 */
 const ALIGN_VALUES = ["left", "center", "right"];
@@ -560,11 +560,7 @@ export const EMBEDDED_NON_TEXT_TAGS = [
 /** 埋め込んだ HTML の `sanitize-html` の設定。文書に記載した生の HTML と同じ要素・URL の許可に `button` を追加し、記載した人の class・`id`・`data-hint` 以外の `data-*`・`role`・`aria-*` は持たせない */
 const EMBEDDED_OPTIONS = {
   ...SANITIZE_OPTIONS,
-  allowedTags: [
-    ...SANITIZE_OPTIONS.allowedTags,
-    "button",
-    EMBED_PART_TAG,
-  ],
+  allowedTags: [...SANITIZE_OPTIONS.allowedTags, "button", EMBED_PART_TAG],
   allowedAttributes: {
     "*": ["data-hint", "style", "colspan", DROP_ATTRIBUTE],
     a: ["href", "title"],
@@ -675,11 +671,10 @@ const isAllowedClass = ({
   return [
     ...(entryOf({ table: allowed, key: "*" }) ?? []),
     ...(entryOf({ table: allowed, key: tagName }) ?? []),
-  ].some(
-    (pattern) =>
-      pattern.endsWith("*")
-        ? name.startsWith(pattern.slice(0, -1))
-        : name === pattern,
+  ].some((pattern) =>
+    pattern.endsWith("*")
+      ? name.startsWith(pattern.slice(0, -1))
+      : name === pattern,
   );
 };
 

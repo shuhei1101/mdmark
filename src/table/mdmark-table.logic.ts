@@ -297,7 +297,13 @@ const hideMaxWidthIssue = ({
   if (hideMaxWidth === undefined) {
     return undefined;
   }
-  if (!(Number.isInteger(hideMaxWidth) && (hideMaxWidth as number) >= 1)) {
+  if (
+    !(
+      typeof hideMaxWidth === "number" &&
+      Number.isInteger(hideMaxWidth) &&
+      hideMaxWidth >= 1
+    )
+  ) {
     return issueOf({
       path: `${path}.hideMaxWidth`,
       reason: " に 1 以上の整数（px）を指定してください。",

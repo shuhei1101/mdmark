@@ -4,7 +4,9 @@ import { renderNotice } from "../shared/notice.part.ts";
 import { zoomControlOf } from "../shared/zoom.interact.ts";
 import {
   type DiagramDirective,
+  isParamDefinition,
   type MdmarkChartDefinition,
+  type MdmarkDefinition,
   type MdmarkParamDefinition,
   readDefinition,
 } from "./definition.ts";
@@ -30,7 +32,7 @@ const isElementClass = (value: unknown): value is typeof HTMLElement =>
   typeof value === "function";
 
 /** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
-const emptyBase: unknown = () => {};
+const emptyBase: unknown = function emptyBase() {};
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
@@ -65,6 +67,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
 
   /** 描く図の部品のマーカーの名前 */
   protected abstract readonly directive: DiagramDirective;
+  /** 読み込めた定義がこの要素の種類の定義か */
+  protected abstract isOwnDefinition(
+    definition: MdmarkDefinition,
+  ): definition is MdmarkDefinition & Definition;
 
   /** 部品の定義 */
   get definition(): Definition | undefined {
@@ -126,7 +132,10 @@ abstract class DiagramElement<Definition> extends BaseElement {
       );
       return;
     }
-    this.#draw(json, result.definition as Definition);
+    const { definition } = result;
+    if (definition !== undefined && this.isOwnDefinition(definition)) {
+      this.#draw(json, definition);
+    }
   }
 
   /** 図の枠と図の部品を描いて操作を付け、前の図の枠の高さと拡大の倍率を戻す */
@@ -185,11 +194,21 @@ abstract class DiagramElement<Definition> extends BaseElement {
 /** グラフの定義を代入すると、`chart` のマーカーの範囲と同じ図の枠とグラフか通知ブロックを描くカスタム要素 */
 export class MdmarkGraphElement extends DiagramElement<MdmarkChartDefinition> {
   protected readonly directive = "chart";
+  protected isOwnDefinition(
+    definition: MdmarkDefinition,
+  ): definition is MdmarkChartDefinition {
+    return !isParamDefinition(definition);
+  }
 }
 
 /** 操作できる部品の定義を代入すると、`param` のマーカーの範囲と同じスライダーとグラフを描き、値の変更を `mdmark-param-change` で送信するカスタム要素 */
 export class MdmarkParamGraphElement extends DiagramElement<MdmarkParamDefinition> {
   protected readonly directive = "param";
+  protected isOwnDefinition(
+    definition: MdmarkDefinition,
+  ): definition is MdmarkParamDefinition {
+    return isParamDefinition(definition);
+  }
 
   protected override attachPart(
     ...[root, definition]: [

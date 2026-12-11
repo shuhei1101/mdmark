@@ -22,6 +22,12 @@ export type BaselineViolation = {
 /** `SourceCode` が返却する構文木のノード */
 type AstNode = NonNullable<ReturnType<SourceCode["getNodeByRangeIndex"]>>;
 
+/** 子の値が構文木のノード（`type` を持つオブジェクト）か */
+const isAstNode = (value: unknown): value is AstNode =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof Reflect.get(value, "type") === "string";
+
 /** 対応ブラウザの下限と照らす、利用側のブラウザが読み込む JS の入口と、照らした結果に出す配布ファイルの名前 */
 const BASELINE_ENTRIES = [
   { in: "src/index.ts", out: "index" },
@@ -69,14 +75,11 @@ const containsTypeofOf = (options: {
   }
   const keys = sourceCode.visitorKeys[node.type] ?? [];
   return keys.some((key) => {
-    const child = (node as unknown as Record<string, unknown>)[key];
-    const children = Array.isArray(child) ? child : [child];
+    const child: unknown = Reflect.get(node, key);
+    const children: unknown[] = Array.isArray(child) ? child : [child];
     return children.some(
       (item) =>
-        item !== null &&
-        typeof item === "object" &&
-        "type" in item &&
-        containsTypeofOf({ sourceCode, node: item as AstNode, api }),
+        isAstNode(item) && containsTypeofOf({ sourceCode, node: item, api }),
     );
   });
 };

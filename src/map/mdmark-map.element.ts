@@ -2,6 +2,7 @@ import { resolveConfig } from "../config.ts";
 import { attachMermaid } from "../mermaid.ts";
 import { loadPartModule } from "../part-modules.ts";
 import { collectWarnings, render } from "../render/index.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { renderNotice } from "../shared/notice.part.ts";
 import type { MapHooks } from "./index.ts";
 import { mapKindOf } from "./structure.ts";
@@ -55,7 +56,7 @@ const isElementClass = (value: unknown): value is typeof HTMLElement =>
   typeof value === "function";
 
 /** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
-const emptyBase: unknown = () => {};
+const emptyBase: unknown = function emptyBase() {};
 
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
@@ -121,11 +122,7 @@ const checkSpec = ({
   if (options === undefined) {
     return undefined;
   }
-  if (
-    typeof options !== "object" ||
-    options === null ||
-    Array.isArray(options)
-  ) {
+  if (!isRecord(options)) {
     return {
       name: "options",
       reason: "は title・focus を持つオブジェクトで指定してください。",
@@ -140,7 +137,7 @@ const checkSpec = ({
       reason: `は指定できません。${OPTION_KEYS.join("・")} だけを指定してください。`,
     };
   }
-  return optionValueIssue(options as Record<string, unknown>);
+  return optionValueIssue(options);
 };
 
 /** `options` の値の型の誤り */

@@ -17,10 +17,20 @@ const CLICK_SLOP = 4;
 const ZOOM_EPSILON = 0.001;
 
 /** HTML 文字列の最初の要素を作る */
-const elementFrom = <T extends Element>(html: string): T => {
+const elementFrom = <T extends Element>({
+  html,
+  type,
+}: {
+  html: string;
+  type: abstract new () => T;
+}): T => {
   const template = document.createElement("template");
   template.innerHTML = html;
-  return template.content.firstElementChild as T;
+  const element = template.content.firstElementChild;
+  if (!(element instanceof type)) {
+    throw new TypeError(`HTML の最初の要素が ${type.name} ではない`);
+  }
+  return element;
 };
 
 /** `root` の中の拡大のボタンを文書の順に並べ、今の配色で隠れている図の中のものを除いて返却する */
@@ -68,13 +78,14 @@ export const attachLightbox = (root: HTMLElement): (() => void) => {
     root,
     selector: LIGHTBOX_IMAGE_SELECTOR,
   })) {
-    const opener = elementFrom<HTMLButtonElement>(
-      renderImageOpener({
+    const opener = elementFrom({
+      html: renderImageOpener({
         alt: img.alt,
         img: "",
         icon: !img.hasAttribute("data-gif"),
       }),
-    );
+      type: HTMLButtonElement,
+    });
     img.replaceWith(opener);
     opener.prepend(img);
     wrapped.push({ opener, img });
@@ -87,14 +98,15 @@ export const attachLightbox = (root: HTMLElement): (() => void) => {
     const items = collectLightboxImages(root);
     let index = Math.max(0, items.indexOf(opener));
     const scroll = { x: window.scrollX, y: window.scrollY };
-    const dialog = elementFrom<HTMLDialogElement>(
-      renderLightbox({
+    const dialog = elementFrom({
+      html: renderLightbox({
         src: "",
         alt: "",
         index: index + 1,
         total: items.length,
       }),
-    );
+      type: HTMLDialogElement,
+    });
     dialog.setAttribute("closedby", "any");
     const head = dialog.querySelector<HTMLElement>(".mdmark-lightbox-head");
     const stage = dialog.querySelector<HTMLElement>(".mdmark-lightbox-stage");

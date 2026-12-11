@@ -1,3 +1,4 @@
+import { defined } from "../shared/narrow.logic.ts";
 import { type CommentClosedKind, renderCommentMarker } from "./comment.part.ts";
 
 /** 箇所の行の上端の差がこの値以下なら、同じ行として 1 つのマーカーにまとめる（px） */
@@ -182,7 +183,7 @@ export const attachMarginMarkers = (options: {
     const groups = layoutMarkers({ lines, markerSize: 0 });
     const markers = groups.map(({ indexes }) => {
       const group = indexes.map((index) => anchors[index] satisfies Anchor);
-      const [first] = group as [Anchor, ...Anchor[]];
+      const first = defined(group[0]);
       const template = document.createElement("template");
       template.innerHTML = renderCommentMarker({
         quote: first.mark.textContent ?? "",

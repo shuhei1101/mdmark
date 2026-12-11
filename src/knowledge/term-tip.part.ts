@@ -1,6 +1,6 @@
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { iconSvg } from "../shared/icons.part.ts";
-import { defined } from "../shared/narrow.logic.ts";
+import { defined, entryOf } from "../shared/narrow.logic.ts";
 import type { MdmarkAlias } from "./aliases.ts";
 
 /** コマンドのコピーのボタンの状態 */
@@ -206,7 +206,7 @@ const renderAliasTip = (options: {
   const tipId = escapeHtml(options.id);
   const meaningId = `${tipId}-meaning`;
   const heading =
-    ALIAS_HEADINGS[alias.alias_type as keyof typeof ALIAS_HEADINGS];
+    entryOf({ table: ALIAS_HEADINGS, key: alias.alias_type }) ?? "";
   const hasDescription =
     alias.description !== undefined && alias.description !== "";
   let body = `<span class="mdmark-term-tip-name">${escapeHtml(alias.name)}</span>`;

@@ -3,6 +3,7 @@ import type {
   JsonSchemaValidatorResult,
   jsonSchemaValidator,
 } from "@modelcontextprotocol/server";
+import { oneOf } from "../shared/narrow.logic.ts";
 
 /** ツールの引数 1 つの構造（JSON Schema 2020-12 のうち使用する範囲） */
 export type ArgumentSchema = {
@@ -42,11 +43,12 @@ export type ToolInputSchema = {
 /** SDK の `fromJsonSchema` に指定する、どの入力も経由する検証器。SDK の検査は英語の文を頭に付けるため、ツールを呼ぶときに引数を検査する */
 export const ACCEPT_ALL_VALIDATOR: jsonSchemaValidator = {
   getValidator: <T>(): JsonSchemaValidator<T> => {
-    return (input: unknown): JsonSchemaValidatorResult<T> => ({
-      valid: true,
-      data: input as T,
-      errorMessage: undefined,
-    });
+    /** どの入力も `T` として通す（検査はツールを呼ぶときに行う） */
+    const acceptAll = (input: unknown): input is T => true;
+    return (input: unknown): JsonSchemaValidatorResult<T> =>
+      acceptAll(input)
+        ? { valid: true, data: input, errorMessage: undefined }
+        : { valid: false, data: undefined, errorMessage: "" };
   },
 };
 
@@ -194,7 +196,7 @@ const describeMismatch = ({
   if (!matchesType({ schema, value })) {
     return describeType(schema);
   }
-  if (schema.enum !== undefined && !schema.enum.includes(value as string)) {
+  if (schema.enum !== undefined && !oneOf(schema.enum)(value)) {
     return schema.enum.join(" か ");
   }
   if (outOfRange({ schema, value }) || hasUnknownItem({ schema, value })) {

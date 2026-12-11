@@ -76,6 +76,17 @@ export type ViewSpec = {
   icons: Record<string, ViewIconName>;
 };
 
+/** `data-view` に埋めた値が `ViewSpec` の構造か */
+export const isViewSpec = (value: unknown): value is ViewSpec =>
+  isRecord(value) &&
+  (value.group === null || typeof value.group === "number") &&
+  (value.mode === "board" || value.mode === "table") &&
+  typeof value.boardDisabled === "string" &&
+  isRecord(value.icons) &&
+  Object.values(value.icons).every(
+    (icon) => typeof icon === "string" && isViewIconName(icon),
+  );
+
 /** 値が連想配列（`null`・配列を除くオブジェクト）か */
 const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);

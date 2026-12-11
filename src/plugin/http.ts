@@ -5,7 +5,6 @@ import {
   type ServerResponse,
 } from "node:http";
 import { join } from "node:path";
-import { Readable } from "node:stream";
 import {
   createMcpHandler,
   hostHeaderValidationResponse,
@@ -120,10 +119,24 @@ export const toRequest = (options: {
     return new Request(url, { method, headers });
   }
   // 本文のストリームを指定するには `duplex: "half"` が要るが、DOM の型には無い
+  const chunks = req[Symbol.asyncIterator]();
+  const body = new ReadableStream<Uint8Array>({
+    pull: async (controller) => {
+      const { value, done } = await chunks.next();
+      if (done === true) {
+        controller.close();
+      } else {
+        controller.enqueue(value);
+      }
+    },
+    cancel: () => {
+      req.destroy();
+    },
+  });
   const init: RequestInit & { duplex: "half" } = {
     method,
     headers,
-    body: Readable.toWeb(req) as ReadableStream,
+    body,
     duplex: "half",
   };
   return new Request(url, init);

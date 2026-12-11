@@ -37,7 +37,7 @@ const getIn = ({
     if (typeof current !== "object" || current === null || !(part in current)) {
       return null;
     }
-    current = (current as Record<string, unknown>)[part];
+    current = Reflect.get(current, part);
   }
   return current ?? null;
 };

@@ -183,12 +183,20 @@ export const collectSideTocHeadings = (
   content: HTMLElement,
 ): SideTocHeading[] => {
   const changed = findChangedHeadings(content);
-  return headingElements(content).map((heading) => ({
-    level: Number(heading.tagName[1]) as SideTocHeading["level"],
-    id: heading.id,
-    text: visibleText(heading),
-    ...(changed.has(heading.id) ? { changed: true } : {}),
-  }));
+  return headingElements(content).flatMap((heading): SideTocHeading[] => {
+    const level = Number(heading.tagName[1]);
+    if (level !== 1 && level !== 2 && level !== 3) {
+      return [];
+    }
+    return [
+      {
+        level,
+        id: heading.id,
+        text: visibleText(heading),
+        ...(changed.has(heading.id) ? { changed: true } : {}),
+      },
+    ];
+  });
 };
 
 /** 画面に出ている見出しの位置から今いるセクションの見出しの ID を決める。上端が線以下の見出しのうち最後のものを返却し、無ければ画面の中にある最初の見出しを返却する */

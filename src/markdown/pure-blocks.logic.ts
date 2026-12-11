@@ -145,7 +145,8 @@ const definitionOf = (ranges: Range[]): unknown => {
     return undefined;
   }
   try {
-    return JSON.parse(fence.token.content) as unknown;
+    const parsed: unknown = JSON.parse(fence.token.content);
+    return parsed;
   } catch {
     return undefined;
   }

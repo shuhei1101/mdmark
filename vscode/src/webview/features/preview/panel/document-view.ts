@@ -141,6 +141,12 @@ const playMedia = async (selector: string): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, INSPECT_PLAY_MS));
 };
 
+/** `window.axe` が axe-core の `run` を持つか */
+const isAxe = (value: unknown): value is NonNullable<AxeGlobal["axe"]> =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof Reflect.get(value, "run") === "function";
+
 /** `preview.js` と同じ場所の `test/axe.js` を読み込み、`window.axe` を返却する */
 const loadAxe = async (): Promise<NonNullable<AxeGlobal["axe"]>> => {
   const script = document.querySelector<HTMLScriptElement>(
@@ -152,8 +158,8 @@ const loadAxe = async (): Promise<NonNullable<AxeGlobal["axe"]>> => {
   await import(
     /* @vite-ignore */ script.src.replace(/preview\.js$/, "test/axe.js")
   );
-  const { axe } = window as unknown as AxeGlobal;
-  if (axe === undefined) {
+  const axe: unknown = Reflect.get(window, "axe");
+  if (!isAxe(axe)) {
     throw new Error("axe を読み込めなかった");
   }
   return axe;

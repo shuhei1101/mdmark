@@ -172,8 +172,14 @@ const readNoStepsEntries = ({
     for (const [at, message] of found) {
       problem({ where: at, message });
     }
-    if (found.length === 0) {
-      entries.push(item as NoStepsEntry);
+    const { version, schema, sha256 } = item;
+    if (
+      found.length === 0 &&
+      typeof version === "string" &&
+      typeof schema === "string" &&
+      typeof sha256 === "string"
+    ) {
+      entries.push({ version, schema, sha256 });
     }
   }
   return { entries, problems };

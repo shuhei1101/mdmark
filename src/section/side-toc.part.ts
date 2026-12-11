@@ -78,13 +78,16 @@ const renderItems = ({
 
 /** すべて展開・すべて折りたたむのボタンの HTML を返却する。文字を持たず、スクリーンリーダー向けの名前とツールチップで操作を伝える */
 const renderFoldAll = (): string => {
-  return [
+  const buttons: Array<
+    [name: string, label: string, icon: "chevrons-up-down" | "chevrons-down-up"]
+  > = [
     ["open", "すべて展開", "chevrons-up-down"],
     ["close", "すべて折りたたむ", "chevrons-down-up"],
-  ]
+  ];
+  return buttons
     .map(
       ([name, label, icon]) =>
-        `<button class="mdmark-fold-all" type="button" data-fold-all="${name}" aria-label="${label}" title="${label}">${iconSvg(icon as "chevrons-up-down" | "chevrons-down-up")}</button>`,
+        `<button class="mdmark-fold-all" type="button" data-fold-all="${name}" aria-label="${label}" title="${label}">${iconSvg(icon)}</button>`,
     )
     .join("");
 };

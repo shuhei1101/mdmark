@@ -10,6 +10,7 @@ import {
   workspace,
 } from "vscode";
 import { CONFIG_FILE } from "../../src/config-files.ts";
+import { isRecord } from "../../src/shared/narrow.logic.ts";
 import { openConfigFile } from "./config-file.ts";
 import { type ExtensionDeps, PREVIEW_ZOOM_KEY } from "./deps.ts";
 import { type ExportMode, exportMarkdown } from "./export/export.ts";
@@ -46,10 +47,12 @@ const DIST_BASE_ENV = "MDMARK_VSCODE_DIST_BASE";
 const TAGS_URL_ENV = "MDMARK_VSCODE_TAGS_URL";
 
 /** コマンドの引数の URI。エディタのタイトルのボタンからは VS Code が文書の URI を指定する */
+/** コマンドの引数が `Uri` か（`fsPath` を持つオブジェクトか） */
+const isUri = (value: unknown): value is Uri =>
+  isRecord(value) && typeof value.fsPath === "string";
+
 const uriArgument = (value: unknown): Uri | undefined => {
-  return typeof value === "object" && value !== null && "fsPath" in value
-    ? (value as Uri)
-    : undefined;
+  return isUri(value) ? value : undefined;
 };
 
 /** ワークスペースの全ての `mdmark.config.yaml` の作成・変更・削除を見張る（パネルごとの見張るファイルは `PreviewManager` が張る） */

@@ -3,6 +3,7 @@ import { basename, relative, resolve, sep } from "node:path";
 import {
   type Document,
   isMap,
+  isNode,
   isScalar,
   isSeq,
   LineCounter,
@@ -134,9 +135,20 @@ const stepKeyPath = (options: {
         `${name} に ${key} がありません（${parent} は ${node.items.length} 要素です）。位置を 0〜${node.items.length - 1} で記載してください。`,
       );
     }
-    const next = item as Node;
+    const next = isNode(item) ? item : null;
     return { node: next, offset: next?.range?.[0] };
   }
+  return stepMapKey({ node, part, names: options.names });
+};
+
+/** マップの `part` のキーへ 1 段たどる。マップでないか、キーが無ければ例外を投げる */
+const stepMapKey = (options: {
+  node: Node | null | undefined;
+  part: string;
+  names: { name: string; key: string; parent: string };
+}): { node: Node | null | undefined; offset: number | undefined } => {
+  const { node, part } = options;
+  const { name, key, parent } = options.names;
   if (!isMap(node)) {
     throw new CliError(
       `${name} に ${key} がありません（${parent} はマップではありません）。キーのパスを確認してください。`,
@@ -150,9 +162,10 @@ const stepKeyPath = (options: {
       `${name} に ${key} がありません（${parent} にキー ${part} がありません）。キーのパスを確認してください。`,
     );
   }
+  const { key: found, value } = pair;
   return {
-    node: pair.value as Node | null,
-    offset: (pair.key as Scalar).range?.[0],
+    node: isNode(value) ? value : null,
+    offset: isScalar(found) ? found.range?.[0] : undefined,
   };
 };
 

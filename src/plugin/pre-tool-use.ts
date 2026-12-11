@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 /** Claude Code がフックに指定する、セッションの作業のフォルダの絶対パスの環境変数 */
 export const PROJECT_DIR_ENV = "CLAUDE_PROJECT_DIR";
 
@@ -36,9 +37,9 @@ export const runPreToolUse = (options: {
   if (!projectDir) {
     return 0;
   }
-  const { tool_input: toolInput } = JSON.parse(input) as {
-    tool_input: Record<string, unknown>;
-  };
+  const parsed: unknown = JSON.parse(input);
+  const toolInput =
+    isRecord(parsed) && isRecord(parsed.tool_input) ? parsed.tool_input : {};
   stdout(
     JSON.stringify({
       hookSpecificOutput: {

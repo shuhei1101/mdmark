@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { build, type Metafile } from "esbuild";
 import { releaseVersionOf } from "../src/cli/versions.ts";
+import { isRecord } from "../src/shared/narrow.logic.ts";
 import { FEATURE_DEFINITIONS } from "../src/syntax-definitions.ts";
 import { findBaselineViolations } from "./baseline.ts";
 import {
@@ -137,11 +138,11 @@ export const emitDeclarations = async (root: string): Promise<void> => {
       { cwd: root },
     );
   } catch (error) {
-    const { stdout = "", stderr = "" } = error as {
-      stdout?: string;
-      stderr?: string;
-    };
-    throw new Error(`tsc が失敗した:\n${stdout}${stderr}`);
+    const stdout: unknown = isRecord(error) ? error.stdout : undefined;
+    const stderr: unknown = isRecord(error) ? error.stderr : undefined;
+    throw new Error(
+      `tsc が失敗した:\n${typeof stdout === "string" ? stdout : ""}${typeof stderr === "string" ? stderr : ""}`,
+    );
   }
 };
 

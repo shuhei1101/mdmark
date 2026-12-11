@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 import type { Flowchart, FlowEdge, FlowGroup, FlowNode } from "./flowchart.ts";
 import type { MapOverride } from "./layout.ts";
 import { mapC4BoundaryTitle, mapClosedGroupSize } from "./map.part.ts";
@@ -209,13 +210,13 @@ const ELEMENTS: Record<string, C4ElementKind> = {
 };
 
 /** 図の種類（1 行目の最初の単語） */
-const DIAGRAM_KINDS = new Set<string>([
+const DIAGRAM_KINDS: readonly C4DiagramKind[] = [
   "C4Context",
   "C4Container",
   "C4Component",
   "C4Dynamic",
   "C4Deployment",
-]);
+];
 
 /** 関係の関数の向きの名前ごとの向き */
 const DIRECTIONS: Record<string, C4Direction> = {
@@ -418,7 +419,7 @@ export const parseC4 = (source: string): C4Diagram => {
   const first = source.trimStart().split(/\s/, 1)[0] ?? "";
   const reading: C4Reading = {
     diagram: {
-      kind: (DIAGRAM_KINDS.has(first) ? first : "C4Context") as C4DiagramKind,
+      kind: oneOf(DIAGRAM_KINDS)(first) ? first : "C4Context",
       title: undefined,
       boundaries: [],
       elements: [],

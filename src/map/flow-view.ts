@@ -6,6 +6,7 @@ import {
 } from "../diagram/diagram.interact.ts";
 import { renderDiagramFrame } from "../diagram/diagram.part.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { DRAG_THRESHOLD, zoomControlOf } from "../shared/zoom.interact.ts";
 import { linkAnnotationOwners, readMapAnnotations } from "./annotations.ts";
 import {
@@ -311,13 +312,23 @@ const pillPaddings = ({
       .map((node) => [node.id, { padLeft: LABEL_METRICS.padPill }]),
   );
 
+/** JSON のオブジェクトから、値が文字列のキーだけを取り出す */
+const textRecordOf = (value: unknown): Record<string, string> =>
+  isRecord(value)
+    ? Object.fromEntries(
+        Object.entries(value).flatMap(([key, text]) =>
+          typeof text === "string" ? [[key, text]] : [],
+        ),
+      )
+    : {};
+
 /** 範囲の `data-map-terms`（用語から意味の JSON）。無ければ undefined */
 export const termsOf = (
   range: HTMLElement,
 ): Record<string, string> | undefined =>
   range.dataset.mapTerms === undefined
     ? undefined
-    : (JSON.parse(range.dataset.mapTerms) as Record<string, string>);
+    : textRecordOf(JSON.parse(range.dataset.mapTerms));
 
 /** 図の枠の図のツールチップを差し替え、ツールチップの操作を付け直させる */
 export const replaceTips = ({

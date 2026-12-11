@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { parse, parseDocument } from "yaml";
 import { validateConfig, validateSettingsKeys } from "../../config-files.ts";
-import { errorCodeOf } from "../../shared/narrow.logic.ts";
+import { errorCodeOf, isRecord } from "../../shared/narrow.logic.ts";
 import { resolveSetupPaths, SetupError } from "./paths.ts";
 
 /** プラグインの直下からの、端末の設定の雛形 */
@@ -93,7 +93,7 @@ export const writeClaudeEnv = async (options: {
   const text = await readIfExists(options.path);
   const settings: Record<string, unknown> =
     text === undefined ? {} : JSON.parse(text);
-  const env = (settings.env ?? {}) as Record<string, unknown>;
+  const env = isRecord(settings.env) ? settings.env : {};
   if (env[options.key] === options.value) {
     return false;
   }

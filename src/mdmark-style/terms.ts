@@ -6,8 +6,9 @@ import {
   type MdmarkAlias,
   type MdmarkAliasSource,
 } from "../knowledge/aliases.ts";
-import type { MdmarkIndex } from "../knowledge/index-shape.ts";
+import { type MdmarkIndex, normalizeIndex } from "../knowledge/index-shape.ts";
 import { collectMatches } from "../knowledge/matches.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { dirOf, joinPath } from "./settings.ts";
 
 /** 照合のために索引に加える、メッセージの本文の文書の `id` と `path` */
@@ -134,10 +135,10 @@ const loadAliases = async ({
   const sources: MdmarkAliasSource[] = [];
   let files: string[] | undefined;
   for (const row of rows) {
-    if (typeof row !== "object" || row === null) {
+    if (!isRecord(row)) {
       continue;
     }
-    const { id, paths } = row as { id?: unknown; paths?: unknown };
+    const { id, paths } = row;
     if (typeof id !== "string" || !Array.isArray(paths)) {
       continue;
     }
@@ -182,7 +183,7 @@ export const loadGlossary = async ({
     );
   }
   const indexPath = joinPath({ dir: configDir, path: config.index });
-  const index = (await readYaml({ $, path: indexPath })) as MdmarkIndex;
+  const { index } = normalizeIndex(await readYaml({ $, path: indexPath }));
   const indexDir = dirOf(indexPath);
   const documents: Record<string, string> = {};
   for (const doc of index.docs ?? []) {

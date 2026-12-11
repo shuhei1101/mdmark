@@ -1,3 +1,4 @@
+import { isRecord } from "../../src/shared/narrow.logic.ts";
 import type { Logger } from "./log.ts";
 
 /** `mdmark.version` の既定で、タグ一覧から最新を選ぶ値 */
@@ -89,9 +90,9 @@ const fetchTagPage = async (options: {
     log.warn("タグ一覧を取れない", url, response.status);
     return undefined;
   }
-  const names = body
-    .filter((entry) => typeof entry?.name === "string")
-    .map((entry) => entry.name as string);
+  const names = body.flatMap((entry: unknown): string[] =>
+    isRecord(entry) && typeof entry.name === "string" ? [entry.name] : [],
+  );
   return { names, next: nextPageUrl(response.headers.get("Link")) };
 };
 

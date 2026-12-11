@@ -3,7 +3,7 @@ import { DRAG_THRESHOLD } from "../shared/zoom.interact.ts";
 import { attachTableRows } from "../table/mdmark-table.interact.ts";
 import { attachTables } from "../table/table.interact.ts";
 import type { MdmarkViewRenderCard } from "./mdmark-view.element.ts";
-import type { MdmarkViewOptions, ViewSpec } from "./spec.ts";
+import { isViewSpec, type MdmarkViewOptions, type ViewSpec } from "./spec.ts";
 import { renderView, renderViewBoard, renderViewSwitch } from "./view.part.ts";
 
 /** ビューの部品のモジュール（`dist/view.js`）が export する関数 */
@@ -512,7 +512,8 @@ export const selectViewItem = ({
 /** `data-view` を `ViewSpec` として読み込む。読み込めなければ `undefined` */
 const readSpec = (view: HTMLElement): ViewSpec | undefined => {
   try {
-    return JSON.parse(view.dataset.view ?? "") as ViewSpec;
+    const spec: unknown = JSON.parse(view.dataset.view ?? "");
+    return isViewSpec(spec) ? spec : undefined;
   } catch {
     return undefined;
   }

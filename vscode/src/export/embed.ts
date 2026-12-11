@@ -105,8 +105,13 @@ const replaceUrl = <T extends { url?: string }>({
   if (setting === undefined || !replace) {
     return setting;
   }
-  const { url: _, ...rest } = setting;
-  return (url === undefined ? rest : { ...rest, url }) as T;
+  const replaced: T = { ...setting };
+  if (url === undefined) {
+    Reflect.deleteProperty(replaced, "url");
+  } else {
+    Reflect.set(replaced, "url", url);
+  }
+  return replaced;
 };
 
 /** 文書が使用する相対パスの `libraries` と `html-scripts.url`・`mermaid.url` を `bundle` でまとめ、`data:` の URL に替える。使用しない・まとめられない相対パスの値は削除し、`http:`・`https:` の値と文字列でない値はそのまま返却する */

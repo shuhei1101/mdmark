@@ -1,7 +1,7 @@
-import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import type { StateCore, Token } from "markdown-it";
 import { DEFAULT_MEDIA_MAX_HEIGHT } from "../config.ts";
 import type { WarningItem } from "../extensions.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { markOwn } from "../shared/own.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import { envOf, featureOn, ownBlock } from "../shared/tokens.syntax.ts";

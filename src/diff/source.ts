@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 /** `mount` の `opts.diffMode` に指定できる差分の出し方。利用側が差分の出し方に対応するバージョンかを見分けるため、配布物が公開する */
 export const diffModes = ["button", "open", "blocks", "side-by-side"] as const;
 
@@ -44,7 +45,7 @@ export const checkRevisions = (value: unknown): DiffRevision[] => {
   }
   const ids = new Set<string>();
   value.forEach((...[item, position]: [item: unknown, position: number]) => {
-    const revision = (item ?? {}) as Record<string, unknown>;
+    const revision = isRecord(item) ? item : {};
     if (typeof revision.id !== "string" || revision.id === "") {
       throw new TypeError(
         `リビジョン ${position} 番目の id が空でない文字列ではない`,

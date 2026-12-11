@@ -1,3 +1,4 @@
+import { isRecord } from "../shared/narrow.logic.ts";
 import type { ExportPayload } from "./html.ts";
 
 /** 隠す書き出しで、単語の一部として出る `mdmark` を置き換える別名 */
@@ -120,9 +121,38 @@ export const hideRenderedHtml = (html: string): string =>
       return `<${slash}${hideNames(name)}${attributes}>`;
     });
 
-/** 値を JSON にして名前を置き換え、元の構造に戻す */
-const hideValue = <T>(value: T): T =>
-  JSON.parse(hideNames(JSON.stringify(value))) as T;
+/** オブジェクト・配列の中の文字とキーの名前を、その場で置き換える（キーの並びは保つ） */
+const hideNamesIn = (value: unknown): void => {
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) {
+      if (typeof item === "string") {
+        value[index] = hideNames(item);
+      } else {
+        hideNamesIn(item);
+      }
+    }
+    return;
+  }
+  if (!isRecord(value)) {
+    return;
+  }
+  const entries = Object.entries(value);
+  for (const [key] of entries) {
+    Reflect.deleteProperty(value, key);
+  }
+  for (const [key, item] of entries) {
+    const hidden = typeof item === "string" ? hideNames(item) : item;
+    hideNamesIn(hidden);
+    Reflect.set(value, hideNames(key), hidden);
+  }
+};
+
+/** 値を写して名前を置き換える */
+const hideValue = <T>(value: T): T => {
+  const copy = structuredClone(value);
+  hideNamesIn(copy);
+  return copy;
+};
 
 /** 利用者が記載した値を除く項目（`config`・`icons`・`docs[].rendered` の HTML 以外）の名前を置き換え、描いた本文の HTML に `hideRenderedHtml` を適用した書き出しの中身を返却する。`docs[].pureMarkdown` は置き換えない */
 export const hidePayload = (payload: ExportPayload): ExportPayload => ({

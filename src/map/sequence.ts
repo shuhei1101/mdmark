@@ -124,6 +124,14 @@ const SEQUENCE_FRAGMENT_KINDS: readonly SequenceFragment["kind"][] = [
 const isSequenceArrowName = (value: string): value is SequenceArrowName =>
   Object.hasOwn(SEQ_ARROW_STYLES, value);
 
+/** メッセージの行の矢印の名前（読めなければ `undefined`） */
+const arrowOf = (
+  message: RegExpExecArray | null,
+): SequenceArrowName | undefined => {
+  const arrow = message?.[3];
+  return arrow !== undefined && isSequenceArrowName(arrow) ? arrow : undefined;
+};
+
 const FRAGMENT_RE = /^(loop|alt|opt|par|critical|break|rect)\b\s*(.*)$/;
 const SECTION_RE = /^(else|and|option)\b\s*(.*)$/;
 const NOTE_RE = new RegExp(
@@ -347,14 +355,8 @@ export const parseSequence = (source: string): Sequence => {
   /** メッセージの行なら、メッセージを足し、`+`・`-` の活性化を始める・終える */
   const readMessage: LineReader = (...[text, where]) => {
     const message = MESSAGE_RE.exec(text);
-    const arrow = message?.[3];
-    if (
-      !message?.[1] ||
-      !message[6] ||
-      arrow === undefined ||
-      !isSequenceArrowName(arrow)
-    )
-      return false;
+    const arrow = arrowOf(message);
+    if (!message?.[1] || !message[6] || arrow === undefined) return false;
     ensure(message[1]);
     ensure(message[6]);
     const activation = activationOf(message[5]);

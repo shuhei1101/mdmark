@@ -69,6 +69,7 @@ import {
   Wrench,
   X,
 } from "lucide";
+import { entryOf } from "./narrow.logic.ts";
 
 /** wide の範囲を広げるアイコン（`|←→|`）。Lucide に無い構造を Lucide と同じ IconNode の構造で持つ */
 export const WideExpand: IconNode = [
@@ -170,9 +171,7 @@ const OWN_ICON_NAMES = new Set(["wide-expand", "wide-shrink"]);
 
 /** 配布物にまとめた Lucide のアイコンの形状を名前で参照する。まとめていない名前は `undefined` */
 export const bundledIconNode = (name: string): IconNode | undefined =>
-  Object.hasOwn(ICONS, name) && !OWN_ICON_NAMES.has(name)
-    ? ICONS[name as IconName]
-    : undefined;
+  OWN_ICON_NAMES.has(name) ? undefined : entryOf({ table: ICONS, key: name });
 
 /** 要素 1 つを属性つきの開始タグと閉じタグの文字にする */
 const renderNode = ([tag, attributes]: IconNode[number]): string => {

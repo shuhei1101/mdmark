@@ -278,7 +278,7 @@ export const attachZoom = (options: {
   } = options;
   const sizer = content.parentElement ?? content;
   const zoomText = tools.querySelector<HTMLElement>('[data-tool="fit"]');
-  const button = (name: ZoomAction): HTMLButtonElement | null =>
+  const button = (name: string): HTMLButtonElement | null =>
     tools.querySelector<HTMLButtonElement>(`[data-tool="${name}"]`);
   const state = { scale: 1, fit: 1, atFit: true };
   /** 全体が収まる倍率を高さでも決めるか */
@@ -410,8 +410,8 @@ export const attachZoom = (options: {
     up: () => pan({ dx: 0, dy: -ZOOM.pan }),
     down: () => pan({ dx: 0, dy: ZOOM.pan }),
   };
-  for (const name of Object.keys(actions) as ZoomAction[]) {
-    button(name)?.addEventListener("click", actions[name], { signal });
+  for (const [name, action] of Object.entries(actions)) {
+    button(name)?.addEventListener("click", action, { signal });
   }
 
   // キー: +・-・0 で拡大・縮小・戻す、矢印キーで動かす。動かせるときだけ既定の動きを止める

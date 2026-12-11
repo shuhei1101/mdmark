@@ -8,10 +8,20 @@ const OPENER_SELECTOR = "button.mdmark-media-open";
 let modalCount = 0;
 
 /** HTML 文字列の最初の要素を作る */
-const elementFrom = <T extends Element>(html: string): T => {
+const elementFrom = <T extends Element>({
+  html,
+  type,
+}: {
+  html: string;
+  type: abstract new () => T;
+}): T => {
   const template = document.createElement("template");
   template.innerHTML = html;
-  return template.content.firstElementChild as T;
+  const element = template.content.firstElementChild;
+  if (!(element instanceof type)) {
+    throw new TypeError(`HTML の最初の要素が ${type.name} ではない`);
+  }
+  return element;
 };
 
 /** 再生のボタンのラベル（`aria-label`、無ければラベルの文字） */
@@ -79,9 +89,10 @@ export const attachMediaModal = ({
 
   const open = (opener: HTMLButtonElement): void => {
     const autoplay = shouldAutoplay(mediaAutoplay);
-    const dialog = elementFrom<HTMLDialogElement>(
-      modalHtmlOf({ opener, autoplay }),
-    );
+    const dialog = elementFrom({
+      html: modalHtmlOf({ opener, autoplay }),
+      type: HTMLDialogElement,
+    });
     const dialogController = new AbortController();
     const { signal } = dialogController;
     const scroll = { x: window.scrollX, y: window.scrollY };

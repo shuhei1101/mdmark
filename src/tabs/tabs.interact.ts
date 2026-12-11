@@ -301,7 +301,7 @@ export const attachTablistScroll = (tablist: HTMLElement): (() => void) => {
   const wrap = document.createElement("div");
   wrap.className = "mdmark-tablist-wrap";
   tablist.before(wrap);
-  const [start, end] = (["start", "end"] as const).map((dir) => {
+  const scrollButton = (dir: "start" | "end"): HTMLButtonElement => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "mdmark-tablist-scroll";
@@ -322,7 +322,9 @@ export const attachTablistScroll = (tablist: HTMLElement): (() => void) => {
       });
     });
     return button;
-  }) as [HTMLButtonElement, HTMLButtonElement];
+  };
+  const start = scrollButton("start");
+  const end = scrollButton("end");
   wrap.append(start, tablist, end);
   /** 残りのタブがある側のボタンだけを出す */
   const update = (): void => {

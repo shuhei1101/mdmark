@@ -199,7 +199,7 @@ const callDraw = async <T extends { slot: HTMLElement }>({
   if (typeof draw !== "function") {
     throw new Error("モジュールが draw を export していない");
   }
-  await (draw as (args: T) => unknown)(args);
+  await Reflect.apply(draw, module, [args]);
 };
 
 /** 描き終えたマーカーの場所に印を付ける */

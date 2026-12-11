@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { build, type Metafile } from "esbuild";
 import { parse } from "yaml";
 import { type GuideEntry, parseGuideIndex } from "../src/plugin/guide.ts";
+import { isRecord } from "../src/shared/narrow.logic.ts";
 import {
   bundleDefines,
   listBundledPackages,
@@ -76,7 +77,7 @@ export const checkGuideSource = async (options: {
     return `${place}: ${problem.message}`;
   });
   // 行ごとに、指すページが作業ツリーにあるかを確認する
-  const guides = (raw as { guides?: unknown } | null)?.guides;
+  const guides = isRecord(raw) ? raw.guides : undefined;
   if (Array.isArray(guides)) {
     guides.forEach(
       (

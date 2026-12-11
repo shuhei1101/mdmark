@@ -140,6 +140,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
+/** 手順の `op` の名前か */
+const isStepOp = (op: string): op is keyof typeof STEP_KEYS =>
+  Object.hasOwn(STEP_KEYS, op);
+
 /** 失敗の理由を 1 行の文字にする */
 const reasonOf = (error: unknown): string => {
   const message = error instanceof Error ? error.message : String(error);
@@ -306,14 +310,14 @@ const validateStep = ({
     return;
   }
   const op = item.op;
-  if (typeof op !== "string" || !(op in STEP_KEYS)) {
+  if (typeof op !== "string" || !isStepOp(op)) {
     problem(
       `${where}.op`,
       "op は rename_key・set_default・map_values・replace_mark・call のどれかで記載してください。",
     );
     return;
   }
-  const kind = op as keyof typeof STEP_KEYS;
+  const kind = op;
   const check: StepCheck = {
     item,
     where,

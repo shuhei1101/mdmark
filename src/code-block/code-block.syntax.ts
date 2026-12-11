@@ -3,6 +3,7 @@ import type { WarningItem } from "../extensions.ts";
 import { MAP_SOURCE_META } from "../map/map.syntax.ts";
 import type { MarkOptions } from "../render/mark-options.ts";
 import type { Mark } from "../render/marks.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { warningBlock } from "../shared/syntax-warning.syntax.ts";
 import { featureOn, markOf, ownBlock } from "../shared/tokens.syntax.ts";
 import { markDefaults } from "../syntax-definitions.ts";
@@ -110,8 +111,10 @@ export const readCodeSpec = (options: {
 } => {
   const { options: spec, lineCount } = options;
   const warnings: WarningItem[] = [];
-  const lines = spec.lines as { start?: unknown } | undefined;
-  const lineStart = typeof lines?.start === "number" ? lines.start : 1;
+  // `lines` は `true` か `{ start }` で行番号を出す
+  const { lines } = spec;
+  const start = isRecord(lines) ? lines.start : undefined;
+  const lineStart = typeof start === "number" ? start : 1;
   const highlights = readLineNumbers({
     key: "highlight",
     entries: spec.highlight,

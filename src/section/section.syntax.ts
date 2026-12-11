@@ -115,7 +115,7 @@ const readHeading = ({
   const level = Number(token.tag.slice(1));
   closeDeeper({ writer, level });
   const inline = tokens[index + 1];
-  if (level > 4 || !inline) {
+  if (!(level === 1 || level === 2 || level === 3 || level === 4) || !inline) {
     writer.out.push(token);
     return 0;
   }
@@ -123,7 +123,7 @@ const readHeading = ({
   const section = mark?.name === "section" ? mark : undefined;
   openSection({
     writer,
-    heading: { token, inline, level: level as 1 | 2 | 3 | 4 },
+    heading: { token, inline, level },
     section,
   });
   return section ? 3 : 2;

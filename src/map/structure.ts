@@ -1,4 +1,5 @@
 import { splitMermaidTitle } from "../mermaid-source.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { type MapProblem, parseMapArgs } from "./spec.ts";
 
 /** 範囲の中身（マーカーの引数・mermaid のブロック・補足とその数）。line は範囲の開きのマーカーからの行 */
@@ -141,9 +142,8 @@ const withoutArrange = (
   parsed: ReturnType<typeof parseMapArgs>,
 ): ReturnType<typeof parseMapArgs> => {
   const { arrange: _arrange, ...args } = parsed.args;
-  const { arrange: _written, ...normalized } = JSON.parse(
-    parsed.normalized,
-  ) as Record<string, unknown>;
+  const written: unknown = JSON.parse(parsed.normalized);
+  const { arrange: _written, ...normalized } = isRecord(written) ? written : {};
   return { ...parsed, args, normalized: JSON.stringify(normalized) };
 };
 

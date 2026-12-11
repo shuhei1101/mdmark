@@ -1,4 +1,5 @@
 import { NOTE_OWNER_PREFIX } from "../footnote/footnote.part.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 
 /** 図のツールチップに出す注記 1 つ */
 export type MapAnnotation = { number: number; html: string };
@@ -12,9 +13,12 @@ const numbersOf = (range: HTMLElement): Record<string, number> => {
   const raw = range.dataset.mapAnnotations;
   if (raw === undefined) return {};
   const parsed: unknown = JSON.parse(raw);
-  return typeof parsed === "object" && parsed !== null
-    ? (parsed as Record<string, number>)
-    : {};
+  if (!isRecord(parsed)) return {};
+  return Object.fromEntries(
+    Object.entries(parsed).flatMap(([id, number]) =>
+      typeof number === "number" ? [[id, number]] : [],
+    ),
+  );
 };
 
 /** 注記の一覧の項目の本文を、戻るリンクを除いた行内の HTML にする（段落は `<br>` でつなぐ） */

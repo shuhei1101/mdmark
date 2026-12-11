@@ -538,9 +538,11 @@ const whenFilled = <K extends string, V extends object>({
   key: K;
   value: V | undefined;
 }): Partial<Record<K, V>> => {
-  return value !== undefined && Object.keys(value).length > 0
-    ? ({ [key]: value } as Record<K, V>)
-    : {};
+  const entry: Partial<Record<K, V>> = {};
+  if (value !== undefined && Object.keys(value).length > 0) {
+    entry[key] = value;
+  }
+  return entry;
 };
 
 /** `bundle` で 1 回だけ埋めた画像を指す `src` の頭 */

@@ -1,4 +1,5 @@
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { isRecord } from "../../../src/shared/narrow.logic.ts";
 
 /** `/` で区切ったパスの `.`・`..` を解く。先頭から上へ出る `..` は残す */
 const normalizePath = (path: string): string => {
@@ -44,10 +45,7 @@ const targetOf = (written: string): string | undefined => {
   }
   try {
     const value: unknown = JSON.parse(written);
-    const path =
-      typeof value === "object" && value !== null
-        ? (value as { path?: unknown }).path
-        : undefined;
+    const path = isRecord(value) ? value.path : undefined;
     return typeof path === "string" ? path : undefined;
   } catch {
     // 読めない引数は、描くときに記載の警告になり取り込まない

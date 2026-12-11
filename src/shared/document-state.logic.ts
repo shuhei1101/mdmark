@@ -116,15 +116,17 @@ const toTabState = (
 const toTableState = (
   value: Record<string, unknown>,
 ): TableSortFilterState | undefined =>
+  isTableState(value)
+    ? { sort: value.sort, filters: value.filters, marker: value.marker }
+    : undefined;
+
+/** 表の並べ替えと絞り込みの記録の構造か（`marker` が文字列・`filters` が配列・`sort` が無いかオブジェクト） */
+const isTableState = (
+  value: Record<string, unknown>,
+): value is Record<string, unknown> & TableSortFilterState =>
   typeof value.marker === "string" &&
   Array.isArray(value.filters) &&
-  (value.sort === undefined || isRecord(value.sort))
-    ? ({
-        sort: value.sort,
-        filters: value.filters,
-        marker: value.marker,
-      } as TableSortFilterState)
-    : undefined;
+  (value.sort === undefined || isRecord(value.sort));
 
 /** `storage` の `key` を JSON として読み込み、`DocumentState` の構造なら返却する */
 export const readDocumentState = (options: {

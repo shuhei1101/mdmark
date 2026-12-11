@@ -9,6 +9,7 @@ import {
   resolveSettingsPath,
 } from "../../src/config-files.ts";
 import type { MdmarkAlias } from "../../src/knowledge/aliases.ts";
+import { oneOf } from "../../src/shared/narrow.logic.ts";
 import type { PreviewSettings } from "./settings.ts";
 
 /** `mount` に指定しないキー（`assets` は拡張機能が `ConfigLoad.assetsRoot` にして動画・音声のパスを解決するのに使用し、`mount` は読み込まない） */
@@ -121,8 +122,7 @@ export const resolveConfigPath = (options: {
 /** `mount` に指定するキー */
 export const PREVIEW_KEYS: ReadonlyArray<keyof PreviewConfig> =
   MDMARK_CONFIG_KEYS.filter(
-    (key): key is keyof PreviewConfig =>
-      !(PREVIEW_EXCLUDED_KEYS as ReadonlyArray<string>).includes(key),
+    (key): key is keyof PreviewConfig => !oneOf(PREVIEW_EXCLUDED_KEYS)(key),
   );
 
 /** `PreviewConfig` のキーのうち、値の型が文字列のキー */

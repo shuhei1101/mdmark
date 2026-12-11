@@ -4,6 +4,7 @@ import { type MdmarkConfig, resolveConfig } from "../config.ts";
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
 import { resolveDocumentFeatures, takeMarks } from "../render/marks.ts";
 import type { RenderEnv } from "../render/parser.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import {
   findWords,
   forEachInline,
@@ -68,10 +69,10 @@ const isFilledString = (value: unknown): value is string => {
 export const readFrontmatterMetadata = (
   value: unknown,
 ): FrontmatterMetadata => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return {};
   }
-  const record = value as Record<string, unknown>;
+  const record = value;
   const metadata: FrontmatterMetadata = {};
   if (isFilledString(record.title)) {
     metadata.title = record.title;

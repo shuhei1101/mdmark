@@ -444,14 +444,14 @@ export const mount = (
         ? undefined
         : (coloredFrom ??
           (base !== undefined && base !== markdown ? base : undefined));
-    const rendered =
-      markdown === undefined
-        ? defined(opts.rendered)
-        : renderMarkdown({ markdown });
+    let rendered: MdmarkRendered;
     if (markdown === undefined) {
+      rendered = defined(opts.rendered);
       el.innerHTML = rendered.html;
     } else {
-      paint({ rendered: rendered as RenderedDocument, markdown, from });
+      const painted = renderMarkdown({ markdown });
+      paint({ rendered: painted, markdown, from });
+      rendered = painted;
     }
     // 文書の page のマーカーを、既定を適用した設定に重ねてこの描画の設定にする
     const drawn = applyPageSettings({ config, page: rendered.page });

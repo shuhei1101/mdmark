@@ -82,6 +82,10 @@ const splitPieces = ({
   return pieces;
 };
 
+/** 開き・閉じの入れ子の深さ（それ以外は `undefined`） */
+const levelOf = (piece: Piece | undefined): number | undefined =>
+  piece === undefined || piece.kind === "token" ? undefined : piece.level;
+
 /** 開きと閉じを、同じ入れ子の深さで近いものどうし組にし、開きの位置から閉じの位置を参照する表を返却する */
 const pairBrackets = (pieces: Piece[]): Map<number, number> => {
   const pairs = new Map<number, number>();
@@ -93,8 +97,7 @@ const pairBrackets = (pieces: Piece[]): Map<number, number> => {
       let found = opens.length - 1;
       while (
         found >= 0 &&
-        (pieces[opens[found] satisfies number] as { level: number }).level !==
-          piece.level
+        levelOf(pieces[opens[found] ?? -1]) !== piece.level
       ) {
         found -= 1;
       }

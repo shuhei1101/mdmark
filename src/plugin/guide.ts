@@ -1,4 +1,5 @@
 import type { IndexProblem } from "../knowledge/index-shape.ts";
+import { oneOf } from "../shared/narrow.logic.ts";
 
 /** ガイドの索引の 1 行 */
 export type GuideEntry = {
@@ -36,7 +37,7 @@ const entryShapeProblems = ({
 }): IndexProblem[] => {
   const problems: IndexProblem[] = [];
   for (const key of Object.keys(item)) {
-    if (!(ENTRY_KEYS as readonly string[]).includes(key)) {
+    if (!oneOf(ENTRY_KEYS)(key)) {
       problems.push({
         where: `${where}.${key}`,
         message: `\`${key}\` は記載できません`,
@@ -130,8 +131,15 @@ export const parseGuideIndex = (
       }
       const found = entryProblems({ item, where, names });
       problems.push(...found);
-      if (found.length === 0) {
-        entries.push(item as GuideEntry);
+      const { name, when, summary, page } = item;
+      if (
+        found.length === 0 &&
+        typeof name === "string" &&
+        typeof when === "string" &&
+        typeof summary === "string" &&
+        typeof page === "string"
+      ) {
+        entries.push({ name, when, summary, page });
       }
     },
   );

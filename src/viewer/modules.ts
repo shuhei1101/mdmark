@@ -1,9 +1,14 @@
-import { type MdmarkExtension, registerExtension } from "../extensions.ts";
+import {
+  isMdmarkExtension,
+  type MdmarkExtension,
+  registerExtension,
+} from "../extensions.ts";
 import { type EmbeddedSyntax, setEmbeddedSyntax } from "../highlight.ts";
 import { setEmbeddedHtmlScripts } from "../html-scripts.ts";
 import { type LibraryModule, setEmbeddedLibraries } from "../libraries.ts";
 import { setEmbeddedMermaid } from "../mermaid.ts";
 import { type PartName, setPartModuleLoader } from "../part-modules.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 
 /** CLI がまとめる入口のモジュールが `startViewer` に指定する、同じスクリプトにまとめた部品・色分け・外部ライブラリ・拡張のモジュール */
 export type EmbeddedModules = {
@@ -61,8 +66,12 @@ export const prepareModules = async ({
   for (const load of embedded.extensions) {
     // 評価で例外を投げる・登録できない拡張は飛ばし、ほかの拡張と描画は続ける（マーカーは知らないマーカーとして取り除かれる）
     try {
-      const module = await load();
-      deps.register(module.default as MdmarkExtension);
+      const module: unknown = await load();
+      const extension = isRecord(module) ? module.default : undefined;
+      if (!isMdmarkExtension(extension)) {
+        throw new TypeError("既定の書き出しが拡張ではありません");
+      }
+      deps.register(extension);
     } catch (error) {
       console.error("拡張を登録できません:", error);
     }

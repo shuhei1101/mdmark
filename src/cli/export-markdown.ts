@@ -4,6 +4,7 @@ import { build } from "esbuild";
 import { bundleModule } from "../bundle-module.ts";
 import type { MdmarkConfig } from "../config.ts";
 import {
+  isMdmarkExtension,
   type MdmarkExtension,
   registerExtension,
   resetExtensions,
@@ -12,7 +13,7 @@ import {
   type MdmarkFigure,
   toPureMarkdown,
 } from "../markdown/pure-markdown.ts";
-import { defined } from "../shared/narrow.logic.ts";
+import { defined, isRecord } from "../shared/narrow.logic.ts";
 import { importBundledCode } from "./check.ts";
 import type { LoadedConfig } from "./config.ts";
 import { requireConfig } from "./config.ts";
@@ -89,10 +90,12 @@ export const registerConfigExtensions = async (
       continue;
     }
     try {
-      const module = (await importBundledCode(bundled.code)) as {
-        default?: MdmarkExtension;
-      } | null;
-      registerExtension(defined(module?.default));
+      const module: unknown = await importBundledCode(bundled.code);
+      const extension = isRecord(module) ? module.default : undefined;
+      if (!isMdmarkExtension(extension)) {
+        throw new Error("既定の書き出しが拡張ではありません");
+      }
+      registerExtension(extension);
     } catch (error) {
       warnings.push(
         `${where} を登録できないため、その拡張のマーカーを取り除きました（${reasonOf(error)}）`,

@@ -2,6 +2,7 @@ import type { StateCore, Token } from "markdown-it";
 import { splitFrontmatter } from "../frontmatter/frontmatter.logic.ts";
 import { slugBase, splitHeadingName } from "../section/heading.syntax.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import {
   type SyntaxWarning,
   warningBlock,
@@ -80,7 +81,7 @@ export const writtenOf = (options: Record<string, unknown>): string => {
   if (typeof options.heading === "string") {
     return `${path}#${options.heading}`;
   }
-  const lines = options.lines as { from?: unknown; to?: unknown } | undefined;
+  const lines = isRecord(options.lines) ? options.lines : undefined;
   if (typeof lines?.from === "number") {
     const to = typeof lines.to === "number" ? lines.to : lines.from;
     return `${path}#L${lines.from}-L${to}`;

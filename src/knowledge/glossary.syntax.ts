@@ -1,6 +1,7 @@
 import type { StateCore, Token } from "markdown-it";
 import type { MarkOptions } from "../render/mark-options.ts";
 import { MARK_TOKEN, type Mark } from "../render/marks.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import {
   unclosedWarning,
   warningBlock,
@@ -146,7 +147,8 @@ const columnPositions = ({
   const positions: Record<string, number> = {};
   let problem: string | undefined;
   for (const [argName, required] of GLOSSARY_COLUMNS) {
-    const name = (spec[argName] as { column?: unknown } | undefined)?.column;
+    const arg = spec[argName];
+    const name = isRecord(arg) ? arg.column : undefined;
     if (typeof name !== "string" || name === "") {
       if (required) {
         problem ??= "";

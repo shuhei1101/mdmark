@@ -78,6 +78,35 @@ const renderStep = (
   ].join("\n");
 };
 
+/** 手順の項目の構造か（`name` を持つか） */
+const isFlowStep = (value: unknown): value is FlowStep =>
+  isRecord(value) && typeof value.name === "string";
+
+/** スキルの項目を、型の合うキーだけの `SkillSpec` にする */
+const skillSpecOf = (skill: Record<string, unknown>): SkillSpec => {
+  const { name, frontmatter } = skill;
+  const path = String(skill.path);
+  const args = Array.isArray(skill.arguments)
+    ? skill.arguments.filter(
+        (arg): arg is SkillArgument =>
+          isRecord(arg) &&
+          typeof arg.name === "string" &&
+          typeof arg.hint === "string" &&
+          typeof arg.description === "string",
+      )
+    : undefined;
+  const tools = Array.isArray(skill.allowed_tools)
+    ? skill.allowed_tools.filter((tool) => typeof tool === "string")
+    : undefined;
+  return {
+    path,
+    ...(typeof name === "string" ? { name } : {}),
+    ...(args === undefined ? {} : { arguments: args }),
+    ...(tools === undefined ? {} : { allowed_tools: tools }),
+    ...(isRecord(frontmatter) ? { frontmatter } : {}),
+  };
+};
+
 /** `type: skill` のエージェントフロー 1 枚から SKILL.md の文字列を作る */
 export const renderSkillMd = (flow: Record<string, unknown>): string => {
   const skill = flow.skill;
@@ -90,7 +119,7 @@ export const renderSkillMd = (flow: Record<string, unknown>): string => {
       `エージェントフロー ${String(flow.id)} は type: skill と skill.path を持つ必要があります`,
     );
   }
-  const spec = skill as SkillSpec;
+  const spec = skillSpecOf(skill);
   const args = spec.arguments ?? [];
   const frontmatter: Record<string, unknown> = {
     name: spec.name ?? basename(dirname(spec.path)),
@@ -104,7 +133,9 @@ export const renderSkillMd = (flow: Record<string, unknown>): string => {
     }),
     ...spec.frontmatter,
   };
-  const steps = (flow.steps as FlowStep[]).map(renderStep);
+  const steps = (Array.isArray(flow.steps) ? flow.steps : [])
+    .filter(isFlowStep)
+    .map(renderStep);
   const sections = [
     `# ${String(flow.title)}`,
     ...(args.length > 0
@@ -141,7 +172,8 @@ export const writeSkills = async (options: {
       continue;
     }
     const markdown = renderSkillMd(flow);
-    const path = (flow.skill as SkillSpec).path;
+    const { skill } = flow;
+    const path = isRecord(skill) ? String(skill.path) : "";
     await mkdir(dirname(join(root, path)), { recursive: true });
     await writeFile(join(root, path), markdown);
     written.push(path);

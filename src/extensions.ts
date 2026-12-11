@@ -1,4 +1,5 @@
 import { MARK_NAME_PATTERN } from "./config.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 import type { StandardSchemaV1 } from "./standard-schema.ts";
 import { reservedDirectives } from "./syntax-definitions.ts";
 
@@ -84,6 +85,13 @@ const optionalShapeError = (extension: MdmarkExtension): string | undefined => {
 };
 
 /** 拡張の構造を確認して登録表に追加する。合わない項目があれば `TypeError`、名前が重なれば `Error` を投げて登録しない */
+/** 読み込んだ値が `registerExtension` に渡せる拡張の形か（名前・マーカーの名前・`load` を持つか） */
+export const isMdmarkExtension = (value: unknown): value is MdmarkExtension =>
+  isRecord(value) &&
+  typeof value.name === "string" &&
+  typeof value.directive === "string" &&
+  typeof value.load === "function";
+
 export const registerExtension = (extension: MdmarkExtension): void => {
   const error = shapeError(extension);
   if (error !== undefined) {

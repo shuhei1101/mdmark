@@ -1,3 +1,4 @@
+import { oneOf } from "../../../src/shared/narrow.logic.ts";
 /** プレビューの倍率の操作 */
 export type ZoomAction = "in" | "out" | "reset";
 
@@ -31,7 +32,4 @@ export const nextZoom = (options: {
 
 /** 保持した値が倍率の段階のどれかならその値を、それ以外は既定の倍率を返却する */
 export const normalizeZoom = (value: unknown): number =>
-  typeof value === "number" &&
-  (ZOOM_LEVELS as readonly number[]).includes(value)
-    ? value
-    : DEFAULT_ZOOM;
+  typeof value === "number" && oneOf(ZOOM_LEVELS)(value) ? value : DEFAULT_ZOOM;

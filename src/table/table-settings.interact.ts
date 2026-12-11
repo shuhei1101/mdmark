@@ -70,9 +70,11 @@ export const attachTableSettings = (options: {
     }
   };
   const { wrapper, table, onReorder } = options;
-  const panel = [...wrapper.children].find((child) =>
-    child.classList.contains("mdmark-table-settings"),
-  ) as HTMLElement | undefined;
+  const panel = [...wrapper.children].find(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement &&
+      child.classList.contains("mdmark-table-settings"),
+  );
   const list = panel?.querySelector<HTMLElement>(".mdmark-table-settings-list");
   if (!panel || !list) {
     return () => {};

@@ -98,15 +98,24 @@ export const tabBoundaryBlock = (options: {
 export const tabBoundaryOf = (
   token: Token | undefined,
 ): TabBoundary | undefined => {
-  const meta: Record<string, unknown> | null | undefined = token?.meta;
-  return token?.type === "html_block"
-    ? (meta?.[TAB_BOUNDARY_KEY] as TabBoundary | undefined)
+  const meta: unknown = token?.meta;
+  const boundary = isRecord(meta) ? meta[TAB_BOUNDARY_KEY] : undefined;
+  return token?.type === "html_block" &&
+    (boundary === "start" || boundary === "between" || boundary === "end")
+    ? boundary
     : undefined;
 };
 
+/** トークンの `meta` がマーカーの構造か */
+const isMark = (meta: unknown): meta is Mark =>
+  isRecord(meta) &&
+  typeof meta.name === "string" &&
+  typeof meta.raw === "string" &&
+  typeof meta.closing === "boolean";
+
 /** マーカーのトークンなら、そのマーカーを返却する */
 export const markOf = (token: Token | undefined): Mark | undefined => {
-  return token?.type === MARK_TOKEN ? (token.meta as Mark) : undefined;
+  return token?.type === MARK_TOKEN ? metaOf({ token, is: isMark }) : undefined;
 };
 
 /** `openIndex` のマーカーに対する閉じのマーカーの位置を返却する。無ければ `-1` */

@@ -7,9 +7,10 @@ export const buildToc = (state: StateCore): void => {
   if (!featureOn({ state, name: "toc" })) {
     return;
   }
-  const headings = envOf(state)
-    .headings.filter((heading) => heading.level === 2 || heading.level === 3)
-    .map((heading) => ({ ...heading }) as TocHeading);
+  const headings = envOf(state).headings.flatMap(
+    ({ level, ...heading }): TocHeading[] =>
+      level === 2 || level === 3 ? [{ ...heading, level }] : [],
+  );
   state.tokens = state.tokens.map((token) => {
     const mark = markOf(token);
     if (mark?.name !== "toc" || mark.closing) {

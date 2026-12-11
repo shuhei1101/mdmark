@@ -14,6 +14,7 @@ import { loadMermaidByLoader } from "./part-modules.ts";
 import { isAllowedUrl } from "./render/sanitize.ts";
 import { renderEmbed } from "./shared/embed.part.ts";
 import { bundledIconNode } from "./shared/icons.part.ts";
+import { isRecord } from "./shared/narrow.logic.ts";
 import { renderNotice } from "./shared/notice.part.ts";
 import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
@@ -59,10 +60,9 @@ const importByUrl: SyntaxImport = (url) => import(/* @vite-ignore */ url);
 
 /** 既定のエクスポートが mermaid の構造か */
 const isMermaidModule = (value: unknown): value is MermaidModule =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof (value as MermaidModule).initialize === "function" &&
-  typeof (value as MermaidModule).render === "function";
+  isRecord(value) &&
+  typeof value.initialize === "function" &&
+  typeof value.render === "function";
 
 /** HTML の最初の要素を作る */
 const elementFromHtml = (html: string): HTMLElement => {

@@ -1,4 +1,3 @@
-import { entryOf } from "../src/shared/narrow.logic.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
@@ -205,6 +204,7 @@ import {
   type MdmarkIconNode,
 } from "../src/shared/icon-node.logic.ts";
 import { bundledIconNode } from "../src/shared/icons.part.ts";
+import { entryOf } from "../src/shared/narrow.logic.ts";
 import { renderNotice } from "../src/shared/notice.part.ts";
 import { renderSyntaxWarning } from "../src/shared/syntax-warning.part.ts";
 import { renderSteps } from "../src/steps/steps.part.ts";
@@ -977,8 +977,7 @@ const storyIconSvg = (name: string): string | undefined => {
     (...[_, __, c]: [_: string, __: string, c: string]) => c.toUpperCase(),
   );
   const node =
-    bundledIconNode(name) ??
-    entryOf({ table: lucideIcons, key: pascal });
+    bundledIconNode(name) ?? entryOf({ table: lucideIcons, key: pascal });
   return node === undefined ? undefined : iconNodeSvg(node);
 };
 
