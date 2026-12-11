@@ -1,0 +1,1 @@
+# 用語のツールチップの単体テスト test_attach_term_tips_when_no_room_above が全件実行で不安定に fail するのを修正する

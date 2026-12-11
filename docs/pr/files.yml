@@ -5344,3 +5344,9 @@ files:
   tags:
   - topic:pr
   - pr:928
+- path: 930/README.md
+  name: 'PR #930 目次と概要'
+  description: 'PR #930「用語のツールチップの単体テスト test_attach_term_tips_when_no_room_above が全件実行で不安定に fail するのを修正する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:930
