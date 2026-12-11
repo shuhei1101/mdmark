@@ -24,7 +24,7 @@ tables:
         title: 共通のオブジェクトの折り畳み
         source: DATA-928-1#fields[collapse]
         type: object
-        description: 共通のオブジェクトの折り畳み
+        description: 共通のオブジェクトの折り畳み。`collapse.title` を省いたときの既定の見出しは `比較（{2 つの文の名前を・で並べたもの}）`
         example: '{"open": true}'
 notes:
   見本: |-
@@ -47,3 +47,8 @@ notes:
 refs:
   - ER-477-1#
   - ER-477-3#
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:マーカー
+  - name: action:切り替え

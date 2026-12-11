@@ -7,12 +7,17 @@ fields:
   - key: mode
     title: 既定の見せ方
     type: enum
-    description: 描いた直後の見せ方。`tabs`（タブ）/ `side-by-side`（横並び）/ `inline`（インライン）。省くと `tabs`。ほかの値は記載の警告にし、`tabs` で描く。描く先が 48rem 未満のときは `side-by-side` を `inline` で描く
+    description: 描いた直後の見せ方。`tabs`（タブ）/ `side-by-side`（横並び）/ `inline`（インライン）。省くと `tabs`。ほかの値は記載の警告にし、`tabs` で描く。画面で描く先が 48rem 未満のときは `side-by-side` を `inline` で描く。印刷のときはこの条件を適用せず、選んでいる見せ方で描く
     example: side-by-side
   - key: collapse
     title: 共通のオブジェクトの折り畳み
     type: object
-    description: 共通のオブジェクトの折り畳み
+    description: 共通のオブジェクトの折り畳み。`collapse.title` を省いたときの既定の見出しは `比較（{2 つの文の名前を・で並べたもの}）`
     example: '{"open": true}'
 refs:
   - ER-928-1#tables[compare]
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:マーカー
+  - name: action:切り替え
