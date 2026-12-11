@@ -1,0 +1,64 @@
+id: MOD-928-6
+visibility: internal
+title: ライブラリ本体 / 記法の共通 / own-scope.interact.ts
+lead: 描いた文書に操作を付ける各関数が対象にする要素の範囲を受け持ち、描き直した中身へ自分で操作を付ける範囲を変えるときに参照する。
+test_files:
+  - tests/unit/src/shared/own-scope.interact.browser.test.ts
+functions:
+  - name: ownsElement
+    title: 要素が操作の対象か
+    container: src/shared/own-scope.interact.ts
+    kind: 関数
+    scope: internal
+    summary: 要素の親から外へ最初に出る比べる範囲（`.mdmark-compare`）が無いか、`root` そのものか、`root` の中に無ければ `root` に付ける操作の対象にする
+    description: 比べる範囲は描き直した中身へ `attachInteractions` を呼び直して自分で操作を付けるため、外側の `root` に付ける操作の対象から範囲の中身を除く。範囲の要素そのものは外側の `root` の対象にする
+    args:
+      - name: root
+        type: Element
+        required: true
+        description: 操作を付ける要素
+      - name: element
+        type: Element
+        required: true
+        description: 確認する要素
+    returns:
+      type: boolean
+      description: 対象なら `true`
+    unit_tests:
+      - name: test_owns_element
+        case: 正常
+        summary: root の中の比べる範囲の中身だけを除く
+        condition: '`root` の中に段落と `.mdmark-compare` を持ち、範囲の中に `.mdmark-compare-body` とその中の段落を持つ要素'
+        mock: Chromium の `document`
+        expected: '`root` に対して外の段落と `.mdmark-compare` が `true`、範囲の中の段落が `false`。`.mdmark-compare-body` に対して範囲の中の段落が `true`'
+  - name: ownedElements
+    title: 操作の対象の要素を選ぶ
+    container: src/shared/own-scope.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`root` の中の `selector` に該当する要素のうち、`ownsElement` が対象にする要素を文書の順に返却する'
+    args:
+      - name: root
+        type: Element
+        required: true
+        description: 操作を付ける要素
+      - name: selector
+        type: string
+        required: true
+        description: 選ぶ要素の CSS セレクタ
+    returns:
+      type: T[]
+      description: 対象の要素（`T` は `Element` の派生）
+    callees:
+      - '#functions[ownsElement]'
+    unit_tests:
+      - name: test_owned_elements
+        case: 正常
+        summary: 比べる範囲の中身の要素を除いて選ぶ
+        condition: 範囲の外と中に `pre > code` を 1 つずつ持つ要素で `pre > code` を選ぶ
+        mock: Chromium の `document`
+        expected: 範囲の外の `code` だけの配列
+tags:
+  - name: topic:dom
+  - name: topic:差分
+  - name: action:操作

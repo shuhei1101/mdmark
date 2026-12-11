@@ -13,7 +13,7 @@ functions:
     summary: コアルール。`compare` がオンなら、`compare` の範囲を見出しで 2 つの文に区切って部品『2つの文を比べる』（`shown` 無し）にする
     description: |-
       範囲の閉じは `findClose` で探し、閉じが無ければ文書の終わりまでを範囲にする。
-      範囲を `splitCompareTexts` で区切り、文が 2 つでなければ範囲の前に `pushWarning` で記載の警告（文の数と、比べられるのは 2 つの文であること）を差し込み、見出しと中身をそのまま残す。
+      範囲を `splitCompareTexts` で区切り、文が 2 つでなければ範囲の開きのマーカーを `source` にした `warningBlock` の記載の警告（文の数と、比べられるのは 2 つの文であること）を範囲の前に配置し、見出しと中身をそのまま残す（範囲を置き換えるトークンの並びを返却するため、差し込む位置を呼ぶ側が決める `warningBlock` を使用する）。
       2 つなら区切りの見出しのトークンを取り除き、見出しの `inline` のトークンを `state.md.renderer.renderInline` で HTML にした名前と、見出しを除いた中身を部品へ指定する。
       文ごとに、中身の Markdown の元の行（`state.src` の行）と開始の行（0 から）を `sources` として部品へ指定する。
       マーカーの設定は `readCompareOptions` で読み込み、`mode` と折り畳みの指定（`collapse`・`title`）を部品へ指定する。
@@ -27,8 +27,8 @@ functions:
       - '#functions[readCompareOptions]'
       - '#functions[splitCompareTexts]'
       - MOD-928-3#functions[renderCompare]
-      - MOD-472-213#functions[pushWarning]
       - MOD-647-2#functions[findClose]
+      - MOD-472-213#functions[warningBlock]
     unit_tests:
       - name: test_build_compare
         case: 正常

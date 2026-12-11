@@ -824,6 +824,8 @@ items:
   summary: ライブラリ本体 / 2つの文を比べる / rows.ts
 - page: MOD-928-5.ts.yaml
   summary: ライブラリ本体 / 2つの文を比べる / compare.interact.ts
+- page: MOD-928-6.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / own-scope.interact.ts
 - page: MOD-583-10.yaml
   summary: '`<!-- steps -->` の範囲の番号付きリストを手順にするコアルールと部品。DOM に頼らず、ブラウザと Node で同じ出力になる。'
 - page: MOD-583-11.yaml

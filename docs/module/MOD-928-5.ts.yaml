@@ -18,10 +18,10 @@ functions:
     scope: internal
     summary: 各 `mdmark-compare` を見せ方のボタンを持つ状態で描き直し、見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替えを付ける
     description: |-
-      1. 各 `mdmark-compare` の `mdmark-compare-text` から名前・中身・`data-source`・`data-source-line` を読み込み、`data-mode` を読者が選んだ見せ方の初期値にする
+      1. 範囲の中の操作できる部品（`.mdmark-param`）に `root` の中の順を `data-param-index` で付け（付いていれば変えない）、各 `mdmark-compare` の `mdmark-compare-text` から名前・中身・`data-source`・`data-source-line` を読み込み、`data-mode` を読者が選んだ見せ方の初期値にする
       2. 中身の複製の `data-source-line` から開始の行を減算して文の中の行にし、`pairCompareRows` で組を作る（範囲ごとに 1 回だけ作る）
-      3. 出す見せ方は、描く先の幅が `COMPARE_NARROW_REM` 未満で読者が横並びを選んでいるときはインライン、それ以外は読者が選んだ見せ方にする。`renderCompare` に `shown` と組と `idPrefix`（範囲の通し番号）を指定して描き直し、横並びとインラインの中身の 2 つの文に `scopeIds`（`prefix` は `{idPrefix}-before-`・`{idPrefix}-after-`）を付け、タブの見せ方は `attachTabs`（`followHash: false`）を付けた後、`mdmark-tabs` の先頭に作られたタブの並び（端のスクロールのボタンを持つ `.mdmark-tablist-wrap`。無ければ `.mdmark-tablist`）をバーの `mdmark-compare-lead` へ移す（切り替えとスクロールの受け取りはタブの並びの要素そのものに付くため、移した後も動く。`attachTabs` が返却した関数は移した並びも削除する）。描き直した中身に `attach` を呼び、前の中身の `attach` が返却した関数を呼ぶ
-      4. 見せ方のボタンを押すと、読者が選んだ見せ方をそのボタンにして手順 3 をし、フォーカスを押したボタンに保つ。ボタンにフォーカスがあるときの左右の矢印は隣のボタンへフォーカスを移す（押さない）
+      3. 出す見せ方は、描く先の幅が `COMPARE_NARROW_REM` 未満で読者が横並びを選んでいるときはインライン、それ以外は読者が選んだ見せ方にする。`renderCompare` に `shown` と組と `idPrefix`（範囲の通し番号）を指定して描き直し、横並びとインラインの中身の 2 つの文に `scopeIds`（`prefix` は `{idPrefix}-before-`・`{idPrefix}-after-`）を付け、タブの見せ方は本体の直下の `mdmark-tabs` に `attachTabGroup` を付けた後、`mdmark-tabs` の先頭に作られたタブの並び（端のスクロールのボタンを持つ `.mdmark-tablist-wrap`。無ければ `.mdmark-tablist`）をバーの `mdmark-compare-lead` へ移す（切り替えとスクロールの受け取りはタブの並びの要素そのものに付くため、移した後も動く。`attachTabGroup` が返却した関数は移した並びも削除する）。描き直した中身に、タブの見せ方は文の中身（`mdmark-tab-panel`）ごとに、ほかの見せ方は本体（`mdmark-compare-body`）に `attach` を呼び、前の中身の `attach` が返却した関数を呼ぶ
+      4. 範囲のバーの見せ方のボタン（中身の比べる範囲のボタンを除く）を押すと、読者が選んだ見せ方をそのボタンにして手順 3 をし、フォーカスを押したボタンに保つ。ボタンにフォーカスがあるときの左右の矢印は隣のボタンへフォーカスを移す（押さない）
       5. `ResizeObserver` で描く先の幅を監視し、出す見せ方が変わるときだけ手順 3 をする
       6. `beforeprint` で、タブの見せ方の範囲を `shown` を持たない状態（バーが無く、2 つの文を名前のタイトルつきで順に出す）で、狭い幅のためにインラインで出している横並びの範囲を横並びで描き直し、`afterprint` で読者が選んだ見せ方に戻す（部品設計の「印刷する」の操作）。バーへ移したタブの並びはこの描き直しで無くなるため、`attachPrint` の `.mdmark-tabs[data-printing]` の規則に頼らない
 
@@ -41,8 +41,8 @@ functions:
     callees:
       - MOD-928-4#functions[pairCompareRows]
       - MOD-928-3#functions[renderCompare]
-      - MOD-472-220#functions[attachTabs]
       - MOD-472-192#functions[scopeIds]
+      - MOD-472-220#functions[attachTabGroup]
     unit_tests:
       - name: test_attach_compare
         case: 正常
