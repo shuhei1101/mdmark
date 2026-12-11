@@ -1470,7 +1470,7 @@ files:
       - to: src/comments/mdmark-comment-list.element.ts
         type: tests
   - path: unit/src/diagram/diagram.part.test.ts
-    description: src/diagram/diagram.part.ts（「図の枠・フロー図・シーケンス図・グラフ・図のツールチップ・凡例」）を確認する単体テスト。diagram.part.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    description: src/diagram/diagram.part.ts（「図の枠・map の構成図のノードと線・グラフ・図のツールチップ・凡例」）を確認する単体テスト。diagram.part.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
     tags: [topic:単体テスト, tool:vitest, topic:図, tool:svg]
     related:
       - to: src/diagram/diagram.part.ts

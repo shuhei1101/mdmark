@@ -90,7 +90,7 @@ tables:
         example: 用語
 notes:
   引数を持たないマーカー: |-
-    `toc`・`pagebreak`・`columns`・`column`・`cards`・`html`・`flow`・`sequence`・`chart`・`param`・`er` は引数を持たない。図の部品（`flow`・`sequence`・`chart`・`param`・`er`）の定義は、今と同じく範囲の中の `json` のコードブロックに記載する。
+    `toc`・`pagebreak`・`columns`・`column`・`cards`・`html`・`chart`・`param` は引数を持たない。図の部品（`chart`・`param`）の定義は、今と同じく範囲の中の `json` のコードブロックに記載する。
   今の引数との対応: |-
     移行（`migrations/`）が、文書の今の記載を JSON に書き換えるときの対応。表の `columns.{列名}.width.min`・`columns.{列名}.width.max`（列の幅の自動計算 shuhei1101/mdmark#458 で使用する）と、`code` の `lines.start` は今の引数に無く、JSON にするときに追加する。移行は、移行の手順が JSON のオブジェクトへ書き出す設定だけを書き出す。移行の手順が書き出さない記載（`+total` の無い `total=` など）・読み込めない記載は書き出さず、移行の報告に挙げる。`closed` と `open` の両方は `collapse.open` の `false`、値の無い `title=` は `collapse.title` を省く。`section` は最初の引数だけを、`details` の `open` は最後の単語のときだけを移す。
 
