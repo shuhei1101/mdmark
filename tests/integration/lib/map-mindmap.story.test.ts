@@ -40,7 +40,7 @@ function itemsOf(page: Page) {
 /** 「課題」のうち記載順の番号が num の項目の data-node */
 const issue = (num: number) => `n${num}`;
 
-// 根を中央に置き、枝を左右に広げ、形状と枝の色で描き、項目が重ならない（Default）
+// 根を左端に置き、子を右へ並べ、形状と枝の色で描き、項目が重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
   const page = await openStory("default");
@@ -51,13 +51,13 @@ test("test_default", async () => {
     for (const b of items.slice(i + 1))
       expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
   const root = items.find((item) => item.id === "root") as Box;
-  const center = (root.left + root.right) / 2;
-  const right = ["a1", "体制", "予算", "スケジュール"].filter((id) => {
-    const box = items.find((item) => item.id === id) as Box;
-    return box.left > center;
-  });
-  expect(right).toHaveLength(2);
-  await expect(page.locator(".map-mindmap-grip").count()).resolves.toBe(6);
+  for (const item of items.filter((item) => item.id !== "root"))
+    expect(item.left, item.id).toBeGreaterThan(root.left);
+  await expect(
+    page.locator(".map-mindmap-branches").getAttribute("data-arrange"),
+  ).resolves.toBe("tidy");
+  await expect(page.locator(".map-mindmap-toggle").count()).resolves.toBe(6);
+  await expect(page.locator("[data-mindmap-enter]").count()).resolves.toBe(0);
   await expect(page.locator("path.map-mindmap-branch").count()).resolves.toBe(
     13,
   );
@@ -69,13 +69,57 @@ test("test_default", async () => {
   ).resolves.toBe(2);
 });
 
-// 「体制」を閉じると、開閉のボタンに子孫の数が出て、子孫が無い（Collapsed）
+// 根を中央に置き、1 レイヤー目の枝を左右に分けて外へ広げる（Radial）
+test("test_radial", async () => {
+  // 準備・実行
+  const page = await openStory("radial");
+  // 検証
+  const items = await itemsOf(page);
+  expect(items).toHaveLength(14);
+  const root = items.find((item) => item.id === "root") as Box;
+  const center = (root.left + root.right) / 2;
+  const right = ["a1", "体制", "予算", "スケジュール"].filter((id) => {
+    const box = items.find((item) => item.id === id) as Box;
+    return box.left > center;
+  });
+  expect(right).toHaveLength(2);
+  await expect(
+    page.locator(".map-mindmap-branches").getAttribute("data-arrange"),
+  ).resolves.toBe("radial");
+  await expect(page.locator(".map-mindmap-toggle").count()).resolves.toBe(6);
+  // 開閉のボタンは項目の枠線の内側にある
+  const inside = await page
+    .locator('[data-node="体制"]')
+    .evaluate((element) => {
+      const item = element.getBoundingClientRect();
+      const toggle = element
+        .querySelector(".map-mindmap-toggle")
+        ?.getBoundingClientRect();
+      return (
+        toggle !== undefined &&
+        toggle.left >= item.left &&
+        toggle.right <= item.right &&
+        toggle.top >= item.top &&
+        toggle.bottom <= item.bottom
+      );
+    });
+  expect(inside).toBe(true);
+});
+
+// 「体制」を閉じると、項目の右上に子孫の数のバッジが出て、子孫が無い（Collapsed）
 test("test_collapsed", async () => {
   // 準備・実行
   const page = await openStory("collapsed");
   // 検証
   const toggle = page.locator('[data-mindmap-toggle="体制"]');
-  await expect(toggle.innerText()).resolves.toBe("3");
+  await expect(
+    page.locator('[data-node="体制"] .map-mindmap-count').innerText(),
+  ).resolves.toBe("3");
+  await expect(
+    page
+      .locator('[data-node="体制"] .map-mindmap-count')
+      .getAttribute("aria-hidden"),
+  ).resolves.toBe("true");
   await expect(toggle.getAttribute("aria-expanded")).resolves.toBe("false");
   await expect(toggle.getAttribute("aria-label")).resolves.toBe(
     "体制の子孫 3 件を開く",
@@ -83,23 +127,6 @@ test("test_collapsed", async () => {
   const ids = (await itemsOf(page)).map((item) => item.id);
   expect(ids).toHaveLength(11);
   expect(ids).not.toContain("人手が足りない");
-});
-
-// 「体制」の中へ入ると、体制を根に描き、上端に根からの道筋を出す（Entered）
-test("test_entered", async () => {
-  // 準備・実行
-  const page = await openStory("entered");
-  // 検証
-  const ids = (await itemsOf(page)).map((item) => item.id);
-  expect(ids.sort()).toEqual(
-    ["体制", issue(5), "人手が足りない", "担当の割り当て"].sort(),
-  );
-  await expect(
-    page.locator(".map-mindmap-trail").getAttribute("aria-label"),
-  ).resolves.toBe("根からの道筋");
-  await expect(page.locator(".map-mindmap-trail").innerText()).resolves.toMatch(
-    /企画の論点\s*›\s*体制/,
-  );
 });
 
 // 「体制」を選ぶと、根からの道筋と子孫のほかが薄い（Selected）
@@ -145,14 +172,17 @@ test("test_colored", async () => {
   ).resolves.toBe("false");
 });
 
-// 案内の手順 2: 「体制」の中で「人手が足りない」とそこまでの道筋のほかが薄い（Walked）
+// 案内の手順 2: 全体の図のまま「人手が足りない」と根からそこまでの道筋のほかが薄い（Walked）
 test("test_walked", async () => {
   // 準備・実行
   const page = await openStory("walked");
   // 検証
   const items = await itemsOf(page);
-  const dimmed = items.filter((item) => item.dim).map((item) => item.id);
-  expect(dimmed).toEqual(["担当の割り当て"]);
+  expect(items).toHaveLength(14);
+  const kept = items.filter((item) => !item.dim).map((item) => item.id);
+  expect(kept.sort()).toEqual(
+    ["root", "体制", issue(5), "人手が足りない"].sort(),
+  );
 });
 
 // ヒントをオフにすると、説明のマーカーが無い（HintsOff）
@@ -194,9 +224,13 @@ test("test_accessibility", async () => {
   await expect(
     page.locator(".mdmark-diagram-node-hit :is(button, [tabindex])").count(),
   ).resolves.toBe(0);
-  await expect(
-    page.locator('[data-mindmap-enter="体制"]').getAttribute("aria-label"),
-  ).resolves.toBe("体制の中へ入る");
+  const toggle = page.locator('[data-mindmap-toggle="体制"]');
+  await expect(toggle.getAttribute("aria-label")).resolves.toBe(
+    "体制の子孫を閉じる",
+  );
+  const size = await toggle.boundingBox();
+  expect(size?.width).toBeGreaterThanOrEqual(24);
+  expect(size?.height).toBeGreaterThanOrEqual(24);
   await expect(
     page.locator("path.map-mindmap-branch").first().getAttribute("aria-hidden"),
   ).resolves.toBe("true");

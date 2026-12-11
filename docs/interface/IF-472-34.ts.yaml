@@ -3349,6 +3349,69 @@ flows:
     refs:
       - SC-472-29#scenarios[正常シナリオ（値ごとの並べ替えの順を指定する）]
       - SC-472-29#scenarios[異常シナリオ（読み込めない並べ替えの順）]
+  - name: 正常系（見出しの名前）
+    summary: 見出しの末尾の `{#名前}` を ID にし、名前と文字の ID の重なりと名前どうしの重なりを扱う
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 名前を付けた見出しを持つ Markdown
+        description: 上から `## メモ`・`## 案 A {#メモ}`・`## メモ {#memo-c}`・`## 案 B {#memo-c}`・`## 空 {#}` を持つ文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown)
+        M->>M: 見出しの名前を先に ID にし、文字から作る ID を重ならないように付ける
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見出しの `id` が上から `メモ-1`・`メモ`・`memo-c`・`案-b`・`空-`
+      - 見出しの文字が上から `メモ`・`案 A`・`メモ`・`案 B`・`空 {#}` で、アンカーの `aria-label` も `{#名前}` を除いた文字になる
+      - '`案 B` の見出しの直前に、名前 `memo-c` がほかの見出しと重なることと別の名前にする修正の方法を持つ `<div class="mdmark-syntax-warning" role="note">` が 1 つだけある'
+    test: test_normal_when_heading_named
+    refs:
+      - SC-472-68#scenarios[正常シナリオ（見出しに名前を付ける）]
+      - SC-472-68#scenarios[正常シナリオ（見出しの名前がほかの見出しの文字の ID と重なる）]
+      - SC-472-68#scenarios[異常シナリオ（見出しの名前が重なる）]
+  - name: 正常系（名前を付けた見出しを取り込む）
+    summary: 取り込みの `heading` に一致する名前を先に探し、無ければ文字の ID で探して取り込む
+    setup:
+      - name: 配布物を読み込んだ Node の処理
+        description: 正常系と同じ
+      - name: 取り込む文書の表
+        description: '`opts.includes` に、上から `## メモ` と段落「共通のメモ」、`## 案 A` とその下の `### メモ {#a-memo}` と段落「A のメモ」、`## 案 C` とその下の `### メモ {#c-memo}` と段落「C のメモ」、`## 決定 {#メモ}` と段落「決定のメモ」を持つ `資料.md`'
+      - name: include のマーカーを持つ Markdown
+        description: '段落の間に `<!-- include: {"path": "資料.md", "heading": "c-memo"} -->`・`<!-- include: {"path": "資料.md", "heading": "案-a"} -->`・`<!-- include: {"path": "資料.md", "heading": "メモ"} -->` を持つ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: render(markdown, { includes })
+        M->>M: heading に一致する名前、無ければ文字の ID の見出しを探す
+        M-->>C: HTML 文字列
+      ```
+
+      <!-- /map -->
+    expected:
+      - 1 つ目の `mdmark-include` の中に `メモ` の見出しと「C のメモ」があり、「A のメモ」が無い
+      - 2 つ目の `mdmark-include` の中に `案 A` の見出しと「A のメモ」がある
+      - 3 つ目の `mdmark-include` の中に `決定` の見出しと「決定のメモ」があり、「共通のメモ」が無い
+      - 取り込んだ見出しの文字に `{#` が無く、文字列に `mdmark-syntax-warning` が無い
+    test: test_normal_when_named_heading_included
+    refs:
+      - SC-472-12#scenarios[正常シナリオ（名前を付けた見出しを取り込む）]
 lead: 利用側（書き出し・ビルドの処理やサーバー）が、画面を持たずに Markdown を HTML 文字列にする。`mount` が描く本文と同じ文字列を、ブラウザでも Node でも返却する。
 idempotent: true
 side_effects: なし（外部ライブラリも読み込まない）
@@ -3548,7 +3611,7 @@ constraints:
     constraint: '`code` がオンのとき、言語が `tree` でない普通のコードブロック（言語なし・`text`・`plaintext` などの言語。言語 `tree` のファイルツリー・図の部品の範囲の `json`・埋め込んだ HTML の範囲の `html`・mermaid・CSV の表・map の範囲のコードブロックは除く）のうち、行頭の空白と罫線の縦線（`│`・`|`）の後に `├── `・`└── `・`|-- `・`` `-- `` が続く行を 2 行以上持つものを、制約『ステップ・ファイルツリー・バッジ』の言語 `tree` のコードブロックと同じ読み取りで `<div class="mdmark-tree">` にする。記載した言語を `div.mdmark-tree` の属性 `data-tree-language` に持たせる（言語なしは空の値）。罫線を読み取れない行を持つものは、言語 `tree` のコードブロックと同じ記載の警告を 1 つだけ配置し、記載した言語のコードブロックのまま描く。直前の `<!-- code: {JSON のオブジェクト} -->` の `tree_warning` が `false` のコードブロックはファイルツリーにせず、記載の警告を配置せずに記載した言語のまま描く'
     notes: '外観はモック `docs/mock/components/file-tree-plain-lines/`。確認ログ『言語が tree でない罫線を描いたファイルツリーの帯のラベル』『罫線のまま見せる指定 tree_warning: false の扱い』'
   - item: 見出しの ID とアンカー
-    constraint: 全ての見出しに GitHub と同じ規則の `id` を付ける（小文字にし、英数字・`-`・`_`・空白と英字以外の文字のほかを落とし、空白を `-` にする。同じ ID の 2 つ目から `-1`・`-2` を付ける）。見出しの ID は機能に関わらず付ける。`anchors` がオンのとき、見出しの中に `<a class="mdmark-anchor" href="#{ID}" aria-label="「{見出しの文字}」へのリンク">` を追加する
+    constraint: 全ての見出しに GitHub と同じ規則の `id` を付ける（小文字にし、英数字・`-`・`_`・空白と英字以外の文字のほかを落とし、空白を `-` にする。同じ ID の 2 つ目から `-1`・`-2` を付ける）。見出しの文字の末尾に空白を挟んで `{#名前}`（名前は空白と `}` を含まない 1 文字以上）を記載した見出しは、名前をそのまま `id` にし、`{#名前}` を見出しの文字から除く（アンカーの `aria-label`・目次・右側の目次の文字も除いた文字にする）。名前の `id` は文字から作る `id` より先に決め、文字から作る `id` が名前と重なるときは並び順に依らず文字の側に `-1`・`-2` を付ける（記載の警告は出さない）。2 つ以上の見出しが同じ名前を持つときは、最初の見出しだけが名前の `id` を持ち、2 つ目からは文字から作る `id` を付け、その見出しの直前に記載の警告（名前がほかの見出しと重なることと、別の名前にする修正の方法）を配置する。名前が空の `{#}` と、空白か `}` を含むものは名前として読まず、見出しの文字のまま残す。見出しの ID は機能に関わらず付ける。`anchors` がオンのとき、見出しの中に `<a class="mdmark-anchor" href="#{ID}" aria-label="「{見出しの文字}」へのリンク">` を追加する
   - item: 目次
     constraint: '`<!-- toc -->` の場所に `<nav class="mdmark-toc" aria-label="目次">` とタイトル `<p class="mdmark-toc-title">目次</p>` を配置し、文書の h2〜h3 を階層どおりに入れ子にした `ul` の、各見出しの `#{ID}` へのリンクを並べる'
   - item: セクション
@@ -3901,13 +3964,13 @@ constraints:
   - item: 改ページ
     constraint: '`pagebreak` がオンのとき、`<!-- pagebreak -->` を `<div class="mdmark-pagebreak" aria-hidden="true"></div>` にする。画面では高さを持たず、印刷のときだけ `break-before: page` を適用する（CSS）。`pagebreak` がオフのときはマーカーを取り除く'
   - item: 取り込み
-    constraint: '`include` がオンのとき、`<!-- include: {"path": "パス"} -->`・`<!-- include: {"path": "パス", "heading": "見出しの ID"} -->`・`<!-- include: {"path": "パス", "lines": {"from": 開始, "to": 終了}} -->`（`to` を省くと `from` の 1 行）を、`opts.includes` から参照した中身に置き換え、`<div class="mdmark-include" data-include="{path}">` で囲む（`heading` を持てば `{path}#{heading}`、`lines` を持てば `{path}#L{from}-L{to}`）。
+    constraint: '`include` がオンのとき、`<!-- include: {"path": "パス"} -->`・`<!-- include: {"path": "パス", "heading": "見出しの名前か ID"} -->`・`<!-- include: {"path": "パス", "lines": {"from": 開始, "to": 終了}} -->`（`to` を省くと `from` の 1 行）を、`opts.includes` から参照した中身に置き換え、`<div class="mdmark-include" data-include="{path}">` で囲む（`heading` を持てば `{path}#{heading}`、`lines` を持てば `{path}#L{from}-L{to}`）。
 
       パスはマーカーを記載した文書のあるフォルダを基準に解き、表のキーと照合する（取り込んだ文書の中のマーカーは、取り込んだ文書のパスのフォルダを基準にする）。
 
       拡張子が `.md`・`.markdown` のファイルは Markdown として、本文と同じ設定と機能で描く（取り込んだ文書の `features` のマーカーは使用しない）。
 
-      `heading` は、取り込む文書の見出しから制約「見出しの ID とアンカー」と同じ規則で作った ID と一致する最初の見出しから、次の同じか上の階層の見出しの前までを取り込む（見出しを含む）。
+      `heading` は、取り込む文書の見出しに `{#名前}` で付けた名前と一致する見出しを先に探し、無ければ見出しの文字から制約「見出しの ID とアンカー」と同じ規則で作った ID と一致する最初の見出しを探して、その見出しから、次の同じか上の階層の見出しの前までを取り込む（見出しを含む）。
 
       見出しの ID・図表の番号は、取り込んだ中身も含めて文書全体で振る。
 
@@ -3987,7 +4050,7 @@ constraints:
       機能 `map` は文書の `<!-- features: {"map": false} -->` を受け、返却する `features` に含める'
     notes: 印の引数（`title`・`focus`・`collapse`）の構成は shuhei1101/mdmark#451 の資料 A-128 のとおりで、意味は文書を描く.ts の制約『map の印の引数』。補足の構造は ER 図『mapの補足』
   - item: map の書き方の誤り
-    constraint: map の範囲で、JSON のオブジェクトとして読み取れない印の引数と型の合わない印の引数の値と、廃止した印のキー `play`・`interval`（廃止した旨と `mdmark upgrade` で削除できる旨を添える。`data-map-args` に残さない）を集め、範囲の場所の前に書き方の警告を 1 つ配置する。印の知らないキーは警告にせず無視する（点検が `map_unknown_key` で通知する）。Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント・補足の JSON の誤り（JSON のオブジェクトとして読み取れない・スキーマに合わない）・補足が指す Mermaid に無い ID・HTML コメントの中にそのまま記載した `--` を含む補足の文字は `render` では確認しず、`mount` が図の前の書き方の警告にする（文書を描く.ts の制約『map の書き方の警告』。Mermaid と補足を読み取る処理を `dist/index.js` に入れず、配布物の大きさの上限に収めるため）。mermaid のブロックが無い・2 つ以上ある・補足が 2 つ以上ある範囲と、描かない図の種類の範囲は図にせず、警告とソースのコードブロックだけを配置する
+    constraint: map の範囲で、JSON のオブジェクトとして読み取れない印の引数と型の合わない印の引数の値と、廃止した印のキー `play`・`interval`（廃止した旨と `mdmark upgrade` で削除できる旨を添える。`data-map-args` に残さない）と、印の `arrange` の知らない値（選べる値 `tidy`・`radial` を添える）と図の種類が `mindmap` でない範囲の `arrange`（マインドマップだけに適用する旨とマーカーから削除する修正の方法を添える。どちらも `data-map-args` に残さない）を集め、範囲の場所の前に書き方の警告を 1 つ配置する。印の知らないキーは警告にせず無視する（点検が `map_unknown_key` で通知する）。Mermaid の読み取れない行・閉じの無い `subgraph` と複合フラグメント・補足の JSON の誤り（JSON のオブジェクトとして読み取れない・スキーマに合わない）・補足が指す Mermaid に無い ID・HTML コメントの中にそのまま記載した `--` を含む補足の文字は `render` では確認しず、`mount` が図の前の書き方の警告にする（文書を描く.ts の制約『map の書き方の警告』。Mermaid と補足を読み取る処理を `dist/index.js` に入れず、配布物の大きさの上限に収めるため）。mermaid のブロックが無い・2 つ以上ある・補足が 2 つ以上ある範囲と、描かない図の種類の範囲は図にせず、警告とソースのコードブロックだけを配置する
     notes: 警告の部品は部品設計『書き方の警告』。文言は画面設計『文書』
   - item: エイリアスの行から描く用語集の表
     constraint: |-

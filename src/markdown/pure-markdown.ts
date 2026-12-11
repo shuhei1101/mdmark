@@ -15,10 +15,11 @@ import {
 import { render } from "../render/index.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { findMarkTexts } from "../render/parser.ts";
-import { slugBase } from "../section/heading.syntax.ts";
+import { slugBase, splitHeadingName } from "../section/heading.syntax.ts";
 import {
   convertPureBlock,
   type PureBlock,
+  type PureHeading,
   type PureMark,
   splitPureBlocks,
 } from "./pure-blocks.logic.ts";
@@ -78,7 +79,7 @@ type Context = {
   /** 図・表の ID（`fig-` を含む）から表示する番号 */
   numbers: Map<string, string>;
   /** 文書の見出し */
-  headings: Array<{ level: number; text: string }>;
+  headings: PureHeading[];
   warnings: string[];
   /** 振った図の数 */
   figures: number;
@@ -126,19 +127,21 @@ function featuresOf(
 function headingsOf(
   markdown: string,
   features: Record<string, boolean>,
-): Array<{ level: number; text: string }> {
+): PureHeading[] {
   const tokens = parse(markdown);
   return tokens.flatMap((token, index) => {
     const inline = tokens[index + 1];
     if (token.type !== "heading_open" || inline?.type !== "inline") {
       return [];
     }
+    const { text: written, name } = splitHeadingName(inline.content);
     const text = convertPureInline({
-      line: inline.content,
+      line: written,
       numbers: new Map(),
       features,
     }).trim();
-    return [{ level: Number(token.tag.slice(1)), text }];
+    const level = Number(token.tag.slice(1));
+    return [name === undefined ? { level, text } : { level, text, name }];
   });
 }
 
@@ -361,22 +364,27 @@ async function convertExtension(
   return [];
 }
 
-/** 見出しの ID が `id` の見出しから、次の同じか上のレベルの見出しの前までの行 */
+/** 見出しの名前が `id` の見出し（無ければ見出しの ID が `id` の見出し）から、次の同じか上のレベルの見出しの前までの行 */
 function headingSection(text: string, id: string): string | undefined {
   const tokens = parse(text);
   const lines = text.split("\n");
-  const headings = tokens.flatMap((token, index) =>
-    token.type === "heading_open" && token.map
-      ? [
-          {
-            level: Number(token.tag.slice(1)),
-            start: token.map[0],
-            id: slugBase(tokens[index + 1]?.content ?? ""),
-          },
-        ]
-      : [],
-  );
-  const position = headings.findIndex((heading) => heading.id === id);
+  const headings = tokens.flatMap((token, index) => {
+    if (token.type !== "heading_open" || !token.map) {
+      return [];
+    }
+    const heading = splitHeadingName(tokens[index + 1]?.content ?? "");
+    return [
+      {
+        level: Number(token.tag.slice(1)),
+        start: token.map[0],
+        name: heading.name,
+        id: slugBase(heading.text),
+      },
+    ];
+  });
+  const byName = headings.findIndex((heading) => heading.name === id);
+  const position =
+    byName >= 0 ? byName : headings.findIndex((heading) => heading.id === id);
   const found = headings[position];
   if (found === undefined) {
     return undefined;
@@ -490,7 +498,10 @@ async function convertBlock(
 ): Promise<string[]> {
   const { mark } = block;
   if (block.kind === "text") {
-    return convertLines(block.lines, context);
+    return convertLines(
+      convertPureBlock({ block, headings: context.headings }),
+      context,
+    );
   }
   if (mark === undefined) {
     return convertPureBlock({ block, headings: context.headings });

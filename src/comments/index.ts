@@ -944,5 +944,7 @@ export async function attachComments(options: {
     }
   };
 
+  // 付け終える前に選んだ文字にも、selectionchange を待たずにボタンを出す
+  syncButton();
   return { detach, reload, focus };
 }

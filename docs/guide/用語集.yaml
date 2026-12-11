@@ -264,7 +264,7 @@ terms:
     href: ./記法.mark.md#改ページ
 - id: include
   name: 取り込み
-  description: '`<!-- include: {"path": "パス"} -->` の場所に、ほかの文書の全体・見出しの中・ファイルの行の範囲を描くこと'
+  description: '`<!-- include: {"path": "パス"} -->` の場所に、ほかの文書の全体・見出しの中・ファイルの行の範囲を描くこと。見出しは、見出しの名前か見出しの文字から作る ID で指す'
   details:
   - title: 取り込み
     href: ./記法.mark.md#取り込み
@@ -675,13 +675,13 @@ terms:
     href: ./記法.mark.md#map
 - id: mindmap
   name: マインドマップ
-  description: map の範囲の `mindmap` から描く図。根を中央に配置し、字下げで決めた項目を、枝ごとの色の曲線で左右の外へ広げる
+  description: map の範囲の `mindmap` から描く図。根を左端に配置し、字下げで決めた項目を、枝ごとの色の曲線で右へ並べる（マーカーの `arrange` で根を中央に配置して左右の外へ広げる配置に変えられる）
   details:
   - title: Mermaidと補足で図を描く
     href: ./図を描く-Mermaidと補足で図を描く.md#マインドマップを描く
 - id: mindmap-branch
   name: マインドマップの枝
-  description: マインドマップの、根の子（1 レイヤー目の項目）とその子孫のまとまり。枝ごとに線と縁の色が分かれ、子を持つ項目は持ち手のボタンで開閉と中へ入るができる
+  description: マインドマップの、根の子（1 レイヤー目の項目）とその子孫のまとまり。枝ごとに線と縁の色が分かれ、子を持つ項目は枠線の内側の名前の前の開閉のボタンで開閉できる
   details:
   - title: Mermaidと補足で図を描く
     href: ./図を描く-Mermaidと補足で図を描く.md#マインドマップを描く
@@ -1091,3 +1091,9 @@ terms:
   aliases:
   - mediaAutoplay
   - 再生を始めない指定
+- id: heading-name
+  name: 見出しの名前
+  description: 見出しの文字の末尾に空白を挟んで記載する `{#名前}`。名前をそのまま見出しの ID にし、描いた見出しの文字からは除く。取り込みの `heading` と URL の `#` で見出しを指すのに使用する
+  details:
+  - title: 見出しのアンカー
+    href: ./記法.mark.md#見出しのアンカー

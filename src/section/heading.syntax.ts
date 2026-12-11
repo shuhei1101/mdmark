@@ -1,7 +1,8 @@
-import type { StateCore } from "markdown-it";
+import type { StateCore, Token } from "markdown-it";
 import { outsideFootnoteDefinitions } from "../footnote/footnote.syntax.ts";
 import { escapeHtml } from "../shared/escape.logic.ts";
 import { markOwn } from "../shared/own.logic.ts";
+import { pushWarning } from "../shared/syntax-warning.syntax.ts";
 import { envOf, featureOn, textOf } from "../shared/tokens.syntax.ts";
 
 /** GitHub と同じ規則で文字を ID の元にする。作れないときは空文字 */
@@ -25,20 +26,93 @@ export function slugify(text: string, used: Map<string, number>): string {
   return `${base}-${count + 1}`;
 }
 
-/** 脚注の定義の外の全ての見出しに ID を付け、`anchors` がオンなら見出しの文字の後にアンカーを追加し、見出しを `env.headings` に記録する */
-export function assignHeadingIds(state: StateCore): void {
-  const env = envOf(state);
-  const used = new Map<string, number>();
+/** 見出しの文字の末尾の空白と `{#名前}`（名前は空白と `}` を含まない 1 文字以上） */
+const HEADING_NAME_PATTERN = /^(.*\S)\s+\{#([^\s}]+)\}$/su;
+
+/** 見出しの文字の末尾の `{#名前}` を分け、名前を除いた文字と名前を返却する。名前にならないときは `name` を持たず、文字はそのまま */
+export const splitHeadingName = (
+  text: string,
+): { text: string; name?: string } => {
+  const match = HEADING_NAME_PATTERN.exec(text);
+  const [, rest, name] = match ?? [];
+  return rest !== undefined && name !== undefined
+    ? { text: rest, name }
+    : { text };
+};
+
+/** ID を付ける見出し */
+type HeadingEntry = {
+  open: Token;
+  inline: Token;
+  /** `{#名前}` を除いた文字 */
+  text: string;
+  /** 記載した名前 */
+  name: string | undefined;
+  /** ID に使用する名前（同じ名前の 2 つ目からは無い） */
+  idName: string | undefined;
+};
+
+/** 見出しの inline から `{#名前}` を取り除く */
+const removeHeadingName = (inline: Token): void => {
+  const pattern = /\s+\{#[^\s}]+\}$/u;
+  inline.content = inline.content.replace(pattern, "");
+  const last = inline.children?.at(-1);
+  if (last?.type === "text") {
+    last.content = last.content.replace(pattern, "");
+  }
+};
+
+/** 脚注の定義の外の見出しを、文字と名前に分けて並べる */
+const collectHeadings = (state: StateCore): HeadingEntry[] => {
   // 脚注の定義の中の見出しは、目次に記載しないよう ID を振らない
   const tokens = outsideFootnoteDefinitions(state.tokens);
+  const entries: HeadingEntry[] = [];
   for (let index = 0; index < tokens.length; index++) {
     const open = tokens[index];
     const inline = tokens[index + 1];
     if (open?.type !== "heading_open" || inline?.type !== "inline") {
       continue;
     }
-    const text = textOf(inline);
-    const id = slugify(text, used);
+    const { text, name } = splitHeadingName(textOf(inline));
+    if (name !== undefined) {
+      removeHeadingName(inline);
+    }
+    entries.push({ open, inline, text, name, idName: name });
+  }
+  return entries;
+};
+
+/** 同じ名前の 2 つ目からの見出しの `idName` を外し、外した見出しを返却する */
+const dropDuplicatedNames = (entries: HeadingEntry[]): HeadingEntry[] => {
+  const names = new Set<string>();
+  const duplicated: HeadingEntry[] = [];
+  for (const entry of entries) {
+    if (entry.name === undefined) {
+      continue;
+    }
+    if (names.has(entry.name)) {
+      entry.idName = undefined;
+      duplicated.push(entry);
+    } else {
+      names.add(entry.name);
+    }
+  }
+  return duplicated;
+};
+
+/** 脚注の定義の外の全ての見出しに ID（`{#名前}` を記載した見出しは名前）を付け、`anchors` がオンなら見出しの文字の後にアンカーを追加し、見出しを `env.headings` に記録する */
+export function assignHeadingIds(state: StateCore): void {
+  const env = envOf(state);
+  const entries = collectHeadings(state);
+  const duplicated = dropDuplicatedNames(entries);
+  // 名前を先に使用済みにし、名前と重なる文字の ID に -1 を付ける
+  const used = new Map<string, number>(
+    entries.flatMap((entry) =>
+      entry.idName === undefined ? [] : [[entry.idName, 0] as const],
+    ),
+  );
+  for (const { open, inline, text, idName } of entries) {
+    const id = idName ?? slugify(text, used);
     open.attrSet("id", id);
     open.attrSet("data-mdmark-own", env.nonce);
     env.headings.push({ level: Number(open.tag.slice(1)), id, text });
@@ -51,5 +125,12 @@ export function assignHeadingIds(state: StateCore): void {
       anchor.meta = { role: "heading-anchor" };
       inline.children?.push(anchor);
     }
+  }
+  for (const entry of duplicated.reverse()) {
+    pushWarning(state, state.tokens.indexOf(entry.open), {
+      mark: `{#${entry.name}}`,
+      message: `見出しの名前 \`${entry.name}\` がほかの見出しと重なっています。別の名前にしてください。`,
+      source: entry.open,
+    });
   }
 }

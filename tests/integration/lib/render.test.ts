@@ -399,6 +399,54 @@ test("test_normal_when_headings", async () => {
   }
 });
 
+// 見出しの末尾の {#名前} を ID にし、名前と文字の ID の重なりと名前どうしの重なりを扱う（正常系（見出しの名前））
+test("test_normal_when_heading_named", async () => {
+  // 準備
+  const render = await loadRender();
+  const markdown = [
+    "## メモ",
+    "",
+    "## 案 A {#メモ}",
+    "",
+    "## メモ {#memo-c}",
+    "",
+    "## 案 B {#memo-c}",
+    "",
+    "## 空 {#}",
+    "",
+  ].join("\n");
+  // 実行
+  const html = render(markdown);
+  // 検証: ID は名前を先に付け、文字から作る ID は重ならないようにずらす
+  const ids = [...html.matchAll(/<h2[^>]*\sid="([^"]*)"/g)].map(
+    (match) => match[1],
+  );
+  expect(ids).toEqual(["メモ-1", "メモ", "memo-c", "案-b", "空-"]);
+  // 検証: 見出しの文字とアンカーの名前から {#名前} を除く
+  const labels = [
+    ...html.matchAll(
+      /<a class="mdmark-anchor" href="#[^"]*" aria-label="「([^」]*)」へのリンク">/g,
+    ),
+  ].map((match) => match[1]);
+  expect(labels).toEqual(["メモ", "案 A", "メモ", "案 B", "空 {#}"]);
+  const texts = [...html.matchAll(/<h2[^>]*>([^<]*)</g)].map(
+    (match) => match[1],
+  );
+  expect(texts).toEqual(["メモ", "案 A", "メモ", "案 B", "空 {#}"]);
+  // 検証: 重なった名前の見出しの直前に記載の警告が 1 つだけある
+  const warnings = [
+    ...html.matchAll(/<div class="mdmark-syntax-warning" role="note">/g),
+  ];
+  expect(warnings).toHaveLength(1);
+  const warningAt = warnings[0]?.index ?? -1;
+  const headingAt = html.indexOf('id="案-b"');
+  expect(warningAt).toBeGreaterThan(html.indexOf('id="memo-c"'));
+  expect(warningAt).toBeLessThan(headingAt);
+  const warning = html.slice(warningAt, headingAt);
+  expect(warning).toContain("memo-c");
+  expect(warning).toContain("別の名前にしてください");
+});
+
 // オフの記法はマーカーを取り除き、記載した Markdown を普通の Markdown として描く（正常系）
 test("test_normal_when_syntax_features_disabled", async () => {
   // 準備
@@ -3936,6 +3984,66 @@ test("test_normal_when_includes", async () => {
   expect(ids).toContain("実行-1");
   expect(new Set(ids).size).toBe(ids.length);
   expect(html).not.toContain("<!--");
+  expect(html).not.toContain("mdmark-syntax-warning");
+});
+
+// 取り込みの heading に一致する名前を先に探し、無ければ文字の ID で探して取り込む（正常系（名前を付けた見出しを取り込む））
+test("test_normal_when_named_heading_included", async () => {
+  // 準備
+  const render = await loadRender();
+  const includes = {
+    "資料.md": [
+      "## メモ",
+      "",
+      "共通のメモ",
+      "",
+      "## 案 A",
+      "",
+      "### メモ {#a-memo}",
+      "",
+      "A のメモ",
+      "",
+      "## 案 C",
+      "",
+      "### メモ {#c-memo}",
+      "",
+      "C のメモ",
+      "",
+      "## 決定 {#メモ}",
+      "",
+      "決定のメモ",
+      "",
+    ].join("\n"),
+  };
+  const markdown = [
+    "前の段落",
+    "",
+    '<!-- include: {"path": "資料.md", "heading": "c-memo"} -->',
+    "",
+    "間の段落",
+    "",
+    '<!-- include: {"path": "資料.md", "heading": "案-a"} -->',
+    "",
+    "間の段落 2",
+    "",
+    '<!-- include: {"path": "資料.md", "heading": "メモ"} -->',
+    "",
+  ].join("\n");
+  // 実行
+  const html = render(markdown, { includes });
+  // 検証
+  const named = innerHtml(html, 'data-include="資料.md#c-memo"');
+  expect(named).toMatch(/<h3[^>]*>[\s\S]*メモ/);
+  expect(named).toContain("C のメモ");
+  expect(named).not.toContain("A のメモ");
+  const slug = innerHtml(html, 'data-include="資料.md#案-a"');
+  expect(slug).toMatch(/<h2[^>]*>[\s\S]*案 A/);
+  expect(slug).toContain("A のメモ");
+  const decided = innerHtml(html, 'data-include="資料.md#メモ"');
+  expect(decided).toMatch(/<h2[^>]*>[\s\S]*決定/);
+  expect(decided).toContain("決定のメモ");
+  expect(decided).not.toContain("共通のメモ");
+  for (const part of [named, slug, decided]) expect(part).not.toContain("{#");
   expect(html).not.toContain("mdmark-syntax-warning");
 });
 

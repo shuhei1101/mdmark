@@ -54,10 +54,18 @@ export type MapArgs = {
   title?: string | undefined;
   focus?: string | undefined;
   collapse?: { open: boolean; title: string | undefined } | undefined;
+  /** マインドマップの配置（無ければ `tidy`） */
+  arrange?: MapMindmapArrange | undefined;
 };
 
 /** マーカーの JSON のオブジェクトで読むキー */
-export const MAP_ARG_KEYS = ["title", "focus", "collapse"] as const;
+export const MAP_ARG_KEYS = ["title", "focus", "collapse", "arrange"] as const;
+
+/** マーカーの `arrange` に記載できる値 */
+export const MAP_MINDMAP_ARRANGES = ["tidy", "radial"] as const;
+
+/** マーカーの `arrange` で選ぶマインドマップの配置 */
+export type MapMindmapArrange = (typeof MAP_MINDMAP_ARRANGES)[number];
 
 /** 読まずに map_retired_key の項目にするマーカーのキー */
 export const RETIRED_MAP_ARG_KEYS = ["play", "interval"] as const;
@@ -85,7 +93,13 @@ type MapArgReader = {
   /** 読めないときの項目に出す、記載できる値 */
   expected: string;
   read: (item: unknown, args: MapArgs) => boolean;
+  /** 読めないときの項目（無ければ `expected` で作る） */
+  invalid?: (item: unknown) => MapProblem;
 };
+
+/** `arrange` に記載できる値か */
+const isMindmapArrange = (item: unknown): item is MapMindmapArrange =>
+  (MAP_MINDMAP_ARRANGES as readonly unknown[]).includes(item);
 
 /** 空でない文字か */
 const isNonEmptyText = (item: unknown): item is string =>
@@ -128,6 +142,18 @@ const MAP_ARG_READERS = {
       return true;
     },
   },
+  arrange: {
+    expected: MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("・"),
+    read: (item, args) => {
+      if (!isMindmapArrange(item)) return false;
+      args.arrange = item;
+      return true;
+    },
+    invalid: (item) => ({
+      kind: "map_invalid_value",
+      message: `マーカーの引数 \`arrange\` の値 \`${JSON.stringify(item)}\` は読めません。${MAP_MINDMAP_ARRANGES.map((value) => `\`${value}\``).join("・")} のどれかを記載してください。既定の配置 \`tidy\` で描いています。`,
+    }),
+  },
 } satisfies Record<string, MapArgReader>;
 
 /** マーカーの引数の文字を JSON のオブジェクトとして読み、知っているキーだけを MapArgs にする */
@@ -169,9 +195,11 @@ export const parseMapArgs = (
       unknownKeys.push(key);
       continue;
     }
-    const reader = MAP_ARG_READERS[key as keyof typeof MAP_ARG_READERS];
+    const reader: MapArgReader =
+      MAP_ARG_READERS[key as keyof typeof MAP_ARG_READERS];
     if (reader.read(item, args)) known[key] = item;
-    else problems.push(invalidArg(key, reader.expected));
+    else
+      problems.push(reader.invalid?.(item) ?? invalidArg(key, reader.expected));
   }
   return { args, normalized: JSON.stringify(known), problems, unknownKeys };
 };

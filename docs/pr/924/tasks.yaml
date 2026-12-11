@@ -1,0 +1,106 @@
+tasks:
+  - process: 初期構築
+    status: skipped
+    reason: 既存のリポジトリのため対象外
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: リバースエンジニアリング
+    status: skipped
+    reason: 対象の設計書が全てあり、棚卸しは要らない
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: 方針決め
+    status: skipped
+    reason: 方針決めを依頼する Issue ではない
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: PoC 検証
+    status: skipped
+    reason: 見出しの属性の読み取り・木の配置の計算・actions/cache は既に使用しているか公式の手順どおりの仕組みで、未検証の技術機構に依存しない
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: 複合ユースケース設計
+    status: skipped
+    reason: 利用者のつなぎの流れは変わらず、変わるのは単一ユースケースの中の振る舞いだけ
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: デザインスタイル選定
+    status: skipped
+    reason: docs/design-policy.md があり、変更は見た目の方向を変えない（判定フローチャート『モック要否』の Q4 が YES）
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: 画面一覧・画面遷移
+    status: skipped
+    reason: 画面の追加・削除と画面遷移の変更が無い（判定フローチャート『モック要否』の Q2 が NO）
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: 単一ユースケース設計
+    status: done
+    note: SC-472-68・SC-472-12（見出しの名前と取り込み）・SC-472-8・SC-472-39・SC-472-41・SC-472-78・SC-472-11（マインドマップの配置・中へ入るの削除・開閉のボタン）
+    updated_by: planner
+    updated_at: '2026-12-10T19:53:56.999977+00:00'
+  - process: モック作成
+    status: done
+    note: マインドマップの左起点の配置と項目の中の開閉のボタン（判定フローチャート『モック要否』の Q3 が YES）。親の縦の位置は案 A、開閉のボタンは案 a
+    updated_by: planner
+    updated_at: '2026-12-10T20:45:49.730675+00:00'
+  - process: データ設計
+    status: done
+    note: DATA-472-19・ER-477-13（取り込みの heading に見出しの名前）・DATA-472-24・ER-477-18（map のマーカーの layout）。見出しの名前は `{#名前}`。JSON Schema は変えないため移行の手順は要らない
+    updated_by: planner
+    updated_at: '2026-12-10T20:48:32.801166+00:00'
+  - process: インターフェース定義設計
+    status: done
+    note: IF-472-34（見出しの名前・名前を付けた見出しの取り込み・arrange の記載の誤り）・IF-472-35（マインドマップの左起点の配置・項目の中の開閉のボタン・中へ入るの削除）・IF-472-39（点検）・IF-472-48（純粋な Markdown）・IF-472-44（テストの全件実行のキャッシュ）
+    updated_by: planner
+    updated_at: '2026-12-10T21:10:22.912420+00:00'
+  - process: エージェント・MCP サーバー設計
+    status: skipped
+    reason: エージェント・MCP のツールを変えない（判定フローチャート『機能を呼ぶインターフェースの選び方』の対象外）
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: エージェントフロー・LLM 呼び出し設計
+    status: skipped
+    reason: エージェントフロー・LLM の呼び出しを変えない
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: 精度評価設計
+    status: skipped
+    reason: LLM・意思決定モデルを使用しない（判定フローチャート『精度評価をするか』の Q1 が NO）
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: 部品設計
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T21:24:07.003017+00:00'
+    note: CMP-649-1（マインドマップの arrange・項目の枠線の内側の開閉のボタン・中へ入るの削除）
+  - process: 画面設計
+    status: skipped
+    reason: 変わる UI 項目（マインドマップの開閉のボタン・中へ入るボタン）は部品設計（docs/component）が持つ。画面設計（docs/screen）の画面の項目と操作は変わらない
+    updated_by: planner
+    updated_at: '2026-12-10T19:43:19.019480+00:00'
+  - process: モジュール構成設計
+    status: done
+    note: MOD-472-279・MOD-472-108・MOD-472-299・MOD-472-361・MOD-472-362（見出しの名前）・MOD-472-140・MOD-589-1・MOD-472-135・MOD-649-2・MOD-649-3・MOD-472-133・MOD-472-170（マインドマップの arrange・左起点の配置・項目の中の開閉のボタン・中へ入るの削除）・MOD-472-157（選んだ後に付けたコメントの選びの判定）。テストの全件実行のキャッシュはモジュールを持たない
+    updated_by: planner
+    updated_at: '2026-12-10T21:50:21.361818+00:00'
+  - process: ドキュメント修正
+    status: done
+    note: 記法・本文を部品で組む・Mermaidと補足で図を描く・図を自動配置して辿る仕組み・用語集・モック map-mindmap。テスト実行方法 TP-472-1 は workflow の実装で内容が定まるため実装の工程で修正する
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:53.373481+00:00'
+  - process: 単体テスト作成
+    status: done
+    note: MOD-472-108・133・135・140・157・279・299・361・362・MOD-589-1・MOD-649-2・MOD-649-3 の unit_tests を追加・修正（7237cb9d・0edfdc4a）。ランナーで 23 件が実装の無いことで fail する Red を確認
+    updated_by: planner
+    updated_at: '2026-12-10T22:20:10.730715+00:00'
+  - process: 実装
+    status: done
+    note: f7d42085・8970eac5。見出しの名前・名前を付けた見出しの取り込み・純粋な Markdown・arrange・左起点の配置・項目の中の開閉のボタン・中へ入るの削除・付ける前に選んだ文字へのコメントのボタン・テストの全件実行のキャッシュ。単体テストはランナーで全 pass
+    updated_by: planner
+    updated_at: '2026-12-10T22:31:39.908038+00:00'
+  - process: 結合テスト作成
+    status: done
+    note: IF-472-34・35・39・48 の flows と CMP-649-1 の states の結合テストを追加・修正（91b6be4f・f0f840aa・ca2cdaa7）。実行範囲の表の 9 ファイルをランナーで回して全 pass
+    updated_by: planner
+    updated_at: '2026-12-10T23:56:00.789165+00:00'

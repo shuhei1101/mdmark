@@ -103,7 +103,7 @@ functions:
     container: src/render/includes.ts
     kind: 関数
     scope: internal
-    summary: トークンの並びから、見出しの文字を `slugBase` で ID にしたものが `id` と一致する最初の見出しから、次の同じか上の階層の見出しの前まで（見出しを含む）を返却する
+    summary: トークンの並びから、`splitHeadingName` の名前が `id` と一致する最初の見出しを先に探し、無ければ名前を除いた見出しの文字を `slugBase` で ID にしたものが `id` と一致する最初の見出しを探して、その見出しから次の同じか上の階層の見出しの前まで（見出しを含む）を返却する
     args:
       - name: tokens
         type: Token[]
@@ -112,12 +112,13 @@ functions:
       - name: id
         type: string
         required: true
-        description: 見出しの ID
+        description: 見出しの名前か ID
     returns:
       type: Token[] | null
       description: 範囲のトークン。見出しが無いとき `null`
     callees:
       - 'MOD-472-279#functions[slugBase]'
+      - MOD-472-279#functions[splitHeadingName]
     unit_tests:
       - name: test_select_heading_section
         case: 正常
@@ -125,6 +126,12 @@ functions:
         expected: '`実行` の見出しから `手順` の中身までで `片付け` を含まない、と `null`'
         mock: なし
         summary: 同じか上の階層の見出しの前までを選ぶ
+      - name: test_select_heading_section_when_named
+        case: 正常
+        summary: 見出しの名前の一致を文字の ID の一致より優先する
+        condition: 上から `## メモ`・`## 案 A`（下に `### メモ {#a-memo}`）・`## 決定 {#メモ}` と、`a-memo`・`メモ`
+        mock: なし
+        expected: '`a-memo` は `### メモ {#a-memo}` の見出しとその中身だけ、`メモ` は `## 決定 {#メモ}` から末尾まで'
   - name: selectLines
     title: 行の範囲を選ぶ
     container: src/render/includes.ts
@@ -160,3 +167,5 @@ tags:
     main: true
   - name: topic:markdown
   - name: tool:markdown-it
+  - name: topic:見出し
+  - name: action:選択

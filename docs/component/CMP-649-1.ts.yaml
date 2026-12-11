@@ -3,32 +3,33 @@ visibility: internal
 title: mapのマインドマップ
 implementation: src/map/map.part.ts#renderMapMindmap
 story: Parts/MapMindmap
-lead: map の `mindmap` を、根を中央に配置して枝を左右の外へ広げる木の配置で、記載した形状の項目と 1 レイヤー目の枝ごとの色の曲線にして描き、枝の開閉と中へ入る持ち手、根からの道筋と子孫を残す選択を持つ。
+lead: map の `mindmap` を、根を左端に配置して子を右へ記載順に上から並べる配置（既定）か根を中央に配置する配置で、記載した形状の項目と 1 レイヤー目の枝ごとの色の曲線にして描き、項目の枠線の内側の開閉のボタンと、根からの道筋と子孫を残す選択を持つ。
 args:
   - name: tree
     type: object
     required: true
-    description: 木の配置の結果。項目ごとの位置と大きさ・形状・側（`left`・`right`・`root`）・枝の色・子を持つか・子孫の数と、親から子への曲線の始点と終点（親の持ち手の先から、子の内側の辺へ）。項目の幅は、描くフォントで測った名前の幅に左右の余白と枠線を加えた幅（上限 200px。上限を超える名前だけを文節の切れ目で折り返し、高さを行の数に合わせる）
+    description: 木の配置の結果。項目ごとの位置と大きさ・形状・側（`left`・`right`・`root`。`arrange` が `tidy` のときは根のほかは全て `right`）・枝の色・子を持つか・子孫の数と、親から子への曲線の始点と終点（親の子の側の辺から、子の親の側の辺へ）。項目の幅は、描くフォントで測った名前の幅に左右の余白と枠線を加え（上限 200px。上限を超える名前だけを文節の切れ目で折り返し、高さを行の数に合わせる）、開閉のボタン（24px）と説明のマーカー（24px）の幅を上限の外に加えた幅
   - name: tree.items[].shape
     type: enum
     required: true
     choices: square・rounded・circle・bang・cloud・hexagon・plain
-    description: 項目の形状。`plain` は枝の色の 1px の枠線を持つ角の丸い四角（角の半径 6px）、`bang`・`hexagon` は切り抜いて枝の色を薄く混ぜた面で描く
+    description: 項目の形状。`plain` は枝の色の 1px の枠線を持つ角の丸い四角（角の半径 6px）、`bang`・`hexagon` は切り抜いて枝の色を薄く混ぜた面で描く。切り抜く形状は開閉のボタンを枠線から離して内側に配置し、ボタンの側の余白を広げる
   - name: tree.items[].color
     type: string
     required: false
     default: なし（根は文字の色）
-    description: 縁と線の色の名前。全体の図の根からの 1 レイヤー目の枝で決める（`blue`・`green`・`orange`・`purple`・`red`・`yellow` の順）。補足の `layout` の `color` を持つ項目はその色の名前の面も付ける
+    description: 縁と線の色の名前。根からの 1 レイヤー目の枝で決める（`blue`・`green`・`orange`・`purple`・`red`・`yellow` の順）。補足の `layout` の `color` を持つ項目はその色の名前の面も付ける
+  - name: arrange
+    type: enum
+    required: false
+    choices: tidy・radial
+    default: tidy
+    description: 配置。`tidy` は根を左端に配置し、子を親の右へ記載順に上から並べ、親を子の並びの縦の中央に配置する。`radial` は根を中央に配置し、根の子を左右に振り分けて外へ広げる。最初に描いたときのスクロールは、`tidy` は左端、`radial` は根を表示する枠の中央にする
   - name: collapsed
     type: array
     required: false
     default: '[]'
-    description: 閉じた項目のキー。閉じた項目は子孫とその線を描かず、開閉のボタンに子孫の項目の数を出す
-  - name: entered
-    type: string
-    required: false
-    default: なし（全体）
-    description: 中へ入った項目のキー。その項目を根にした木だけを描き、図の上端に全体の根からその項目までの名前を並べる
+    description: 閉じた項目のキー。閉じた項目は子孫とその線を描かず、開閉のボタンの山形を右向きにし、子孫の項目の数のバッジを項目の右上に重ねる
   - name: selected
     type: string
     required: false
@@ -51,32 +52,28 @@ args:
     description: 用語から意味への対応。項目の名前の中の用語を `span.mdmark-term` にする
 events:
   - name: 開閉する
-    when: 子を持つ項目の持ち手の開閉のボタンを押す
+    when: 子を持つ項目の枠線の内側の開閉のボタンを押す
     value: 項目のキー
     description: '`mount` が `collapsed` を切り替え、詰めて再配置する'
-  - name: 中へ入る
-    when: 子を持つ項目の持ち手の中へ入るボタンを押す
-    value: 項目のキー
-    description: '`mount` が `entered` をその項目にし、その項目を根に再描画する。戻るボタンと Esc は構成図の部品と同じ'
   - name: 選ぶ
     when: 名前の文字の上を含む項目の全体を押す（名前の文字をドラッグして選んだときは選ばない）。項目の押せる要素にフォーカスして Enter か Space を押す
     value: 項目のキー
-    description: '`mount` が `selected` を切り替える。名前の文字の上・説明のマーカー・持ち手のボタンでは選ばない'
+    description: '`mount` が `selected` を切り替える。説明のマーカー・開閉のボタンでは選ばない'
 states:
   - name: Default
-    description: 根 1 つ・1 レイヤー目の枝 4 つ・項目 14 個。形状 6 種と形状の指定の無い項目、30 文字の名前、説明を持つ項目 2 つ
+    description: 根 1 つ・1 レイヤー目の枝 4 つ・項目 14 個を、根を左端に配置する配置で描く。形状 6 種と形状の指定の無い項目、30 文字の名前、説明を持つ項目 2 つ。子を持つ項目の枠線の内側の名前の前に開閉のボタン
     notes:
-      定義: モックの `MINDMAP`・`MINDMAP_DATA`（`docs/mock/refs/649/assets/samples.js`）
+      定義: モックの `MINDMAP`・`MINDMAP_DATA`（`docs/mock/refs/649/assets/samples.js`）。外観はモック `docs/mock/components/map-mindmap-tidy/` の親を子の並びの縦の中央に配置する案と、開閉のボタンを名前の前に配置する案（確認ログ）
+  - name: Radial
+    description: '`arrange` を `radial` にした。根を中央に配置し、1 レイヤー目の枝を左右に分けて外へ広げる。開閉のボタンは項目の枠線の内側'
+    args:
+      - name: arrange
+        value: radial
   - name: Collapsed
-    description: 「体制」を閉じた。開閉のボタンに `3` が出て、子孫とその線が無い
+    description: 「体制」を閉じた。開閉のボタンの山形が右向きで、項目の右上に `3` のバッジがあり、子孫とその線が無く、下の兄弟が詰まる
     args:
       - name: collapsed
         value: '["体制"]'
-  - name: Entered
-    description: 「体制」の中へ入った。「体制」を根に描き、上端に「企画の論点 › 体制」。枝の色は全体の図と同じ緑
-    args:
-      - name: entered
-        value: 体制
   - name: Selected
     description: 「体制」を選んだ。根からの道筋と子孫のほかが薄い
     args:
@@ -92,10 +89,8 @@ states:
     notes:
       定義: モックの `MINDMAP_LAYOUT_DATA`。座標と並び順の記載の警告は `mount` が図の枠の前に出すため、この部品の状態には含めない
   - name: Walked
-    description: 案内の手順 2。「体制」の中で「人手が足りない」とそこまでの道筋のほかが薄い
+    description: 案内の手順 2。全体の図のまま「人手が足りない」と根からそこまでの道筋のほかが薄い
     args:
-      - name: entered
-        value: 体制
       - name: focus
         value: '{"nodes": ["人手が足りない"]}'
   - name: HintsOff
@@ -104,18 +99,18 @@ states:
       - name: hints
         value: 'false'
   - name: Narrow
-    description: 幅 390px の置き場所。等倍のまま、根を表示する枠の中央にスクロールした状態
+    description: 幅 390px の置き場所。等倍のまま、左端から表示した状態
 uses:
   - component: CMP-472-5#
-    how: 項目のノードと押せる要素・説明のマーカー・強調の薄い表示・戻るボタンと Esc。入れ子の自動配置・グループ・線の矢じり・ドラッグは使用しない
+    how: 項目のノードと押せる要素・説明のマーカー・強調の薄い表示・グループの開閉のボタンと同じ山形のアイコン。入れ子の自動配置・グループ・線の矢じり・ドラッグ・中へ入る・戻るボタンは使用しない
   - component: CMP-472-38#
     how: 項目の説明
 accessibility:
   rules:
-    - 項目は構成図のノードと同じく、項目の `div` がフォーカスを受けず、項目の全体を覆う押せる要素（`role="button"`・`tabindex="0"`・`aria-roledescription="項目"`）が項目の名前のスクリーンリーダー向けの名前を持ってフォーカスを受ける。項目の中にフォーカスできる要素を入れ子にせず、説明のマーカーは押せる要素と兄弟にする。フォーカスの枠線を項目の外側に出す
+    - 項目は構成図のノードと同じく、項目の `div` がフォーカスを受けず、項目の全体を覆う押せる要素（`role="button"`・`tabindex="0"`・`aria-roledescription="項目"`）が項目の名前のスクリーンリーダー向けの名前を持ってフォーカスを受ける。項目の中にフォーカスできる要素を入れ子にせず、開閉のボタンと説明のマーカーは押せる要素と兄弟にする。フォーカスの枠線を項目の外側に出す
     - 選んだかを項目の `data-selected` と、スクリーンリーダー向けの名前の末尾の `（選択中）` で伝える（`aria-pressed` は付けない）
-    - 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」「{名前}の子孫 {数} 件を開く」の名前を持ち、中へ入るボタンは「{名前}の中へ入る」の名前を持つ。どちらも 28px 以上で、間を 4px 空ける
-    - 枝の曲線と中へ入ったときの道筋の区切りの `›` は飾りとして `aria-hidden`、道筋は `aria-label="根からの道筋"` を持つ
+    - 開閉のボタンは `aria-expanded` と、「{名前}の子孫を閉じる」「{名前}の子孫 {数} 件を開く」の名前を持つ。開閉のボタンと説明のマーカーは押せる範囲を 24px 四方以上にし、項目の枠線の内側の名前の前（開閉のボタン）と右端（説明のマーカー）に配置する
+    - 枝の曲線と子孫の数のバッジは飾りとして `aria-hidden` にする（子孫の数は開閉のボタンの名前が伝える）
     - 枝の色だけで枝を区別させず、線で親子を示す
     - 項目の名前は 13px・標準の太さ（400）、根の名前は 15px・600 にする（構成図のノードの名前と同じ大きさ。確認ログ）。ポインターを重ねた項目は面に枝の色を 10%、選んだ項目は 18% 敷き、名前の文字の上のポインターの形状も `pointer` にする（選んだ項目は今の外側の枠線も保つ）
 refs:
@@ -123,7 +118,6 @@ refs:
     item: constraints[map のマインドマップ]
     type: references
     when: インターフェース定義『文書を描く』の制約「map のマインドマップ」を変えるときに、この部品の外観と挙動を突き合わせる。
-status: planned
 test_file: tests/integration/lib/map-mindmap.story.test.ts
 tags:
   - name: topic:map

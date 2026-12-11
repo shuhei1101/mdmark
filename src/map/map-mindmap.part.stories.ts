@@ -14,16 +14,16 @@ export const Default: Story = {
   args: {},
 };
 
+export const Radial: Story = {
+  name: "Radial",
+  parameters: { server: { id: "map-mindmap" } },
+  args: { arrange: "radial" },
+};
+
 export const Collapsed: Story = {
   name: "Collapsed",
   parameters: { server: { id: "map-mindmap" } },
   args: { collapsed: '["体制"]' },
-};
-
-export const Entered: Story = {
-  name: "Entered",
-  parameters: { server: { id: "map-mindmap" } },
-  args: { entered: "体制" },
 };
 
 export const Selected: Story = {
@@ -47,7 +47,7 @@ export const Colored: Story = {
 export const Walked: Story = {
   name: "Walked",
   parameters: { server: { id: "map-mindmap" } },
-  args: { entered: "体制", focus: '{"nodes": ["人手が足りない"]}' },
+  args: { focus: '{"nodes": ["人手が足りない"]}' },
 };
 
 export const HintsOff: Story = {

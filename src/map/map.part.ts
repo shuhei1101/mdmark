@@ -49,7 +49,6 @@ import {
 } from "./mermaid-style.ts";
 import type { Mindmap, MindmapItem } from "./mindmap.ts";
 import type { MindmapLayout, MindmapPlacement } from "./mindmap-layout.ts";
-import { MINDMAP_LAYOUT } from "./mindmap-layout.ts";
 import {
   DEFAULT_PACKET_STYLE,
   type PacketFill,
@@ -68,7 +67,7 @@ import {
   type SequenceNote,
 } from "./sequence.ts";
 import type { SequenceRow } from "./sequence-rows.ts";
-import type { MapKind, MapLine } from "./spec.ts";
+import type { MapKind, MapLine, MapMindmapArrange } from "./spec.ts";
 
 /** 線の上を流れるデータの印。color は色の名前か line・source・target（省く・知らない値は線の番号の色）、shape・fill を省くと線の番号と設定で決める */
 export type MapPacketMark = {
@@ -3393,7 +3392,6 @@ export type MapMindmapArgs = {
   /** 補足の `layout` の `color` を持つ項目（その色の面も付ける） */
   filled: ReadonlySet<string>;
   collapsed: string[];
-  entered: string | undefined;
   selected: string | undefined;
   focus: { nodes: string[] } | undefined;
   notes: Record<string, string>;
@@ -3401,6 +3399,8 @@ export type MapMindmapArgs = {
   hints?: boolean | undefined;
   id: string;
   terms?: Record<string, string> | undefined;
+  /** `tree` を求めた配置 */
+  arrange: MapMindmapArrange;
 };
 
 /** 描くときに繰り返し引く値 */
@@ -3414,7 +3414,7 @@ type MindmapContext = {
   ownerPrefix: string;
 };
 
-/** 全体の根から項目までの項目（両端を含む） */
+/** 根から項目までの項目（両端を含む） */
 const mindmapPath = (mindmap: Mindmap, item: MindmapItem): MindmapItem[] => {
   const path: MindmapItem[] = [];
   let at: MindmapItem | undefined = item;
@@ -3517,7 +3517,31 @@ const mindmapStyle = (
     .join(";");
 };
 
-/** 項目 1 つ。項目の `div` はフォーカスを受けず、全体を覆う押せる要素を先頭に入れ、名前と説明のマーカーをその兄弟にする */
+/** 子を持つ項目の、押せる要素の次（名前の前）に配置する開閉のボタン */
+const mindmapToggle = (
+  context: MindmapContext,
+  item: MindmapItem,
+  placed: MindmapPlacement,
+): string => {
+  if (!placed.hasChildren) return "";
+  const closed = context.args.collapsed.includes(item.stateKey);
+  const label = closed
+    ? `${item.label}の子孫 ${placed.descendants} 件を開く`
+    : `${item.label}の子孫を閉じる`;
+  return `<button class="map-mindmap-toggle" type="button" data-mindmap-toggle="${escapeHtml(item.stateKey)}" aria-expanded="${closed ? "false" : "true"}" aria-label="${escapeHtml(label)}">${iconSvg(closed ? "chevron-right" : "chevron-down")}</button>`;
+};
+
+/** 閉じた項目の子孫の項目の数のバッジ */
+const mindmapCount = (
+  context: MindmapContext,
+  item: MindmapItem,
+  placed: MindmapPlacement,
+): string =>
+  placed.hasChildren && context.args.collapsed.includes(item.stateKey)
+    ? `<span class="map-mindmap-count" aria-hidden="true">${placed.descendants}</span>`
+    : "";
+
+/** 項目 1 つ。項目の `div` はフォーカスを受けず、全体を覆う押せる要素を先頭に入れ、開閉のボタン・名前・説明のマーカーをその兄弟にする */
 const renderMindmapItem = (
   context: MindmapContext,
   placed: MindmapPlacement,
@@ -3531,46 +3555,14 @@ const renderMindmapItem = (
     "map-mindmap-item",
     placed.side === "root" ? "map-mindmap-root" : "",
     args.filled.has(item.stateKey) ? "map-mindmap-filled" : "",
+    placed.hasChildren ? "map-mindmap-has-toggle" : "",
   ]
     .filter((name) => name !== "")
     .join(" ");
-  return `<div class="${classes}${mindmapDim(context, item.stateKey)}" data-node="${escapeHtml(item.stateKey)}" data-shape="${item.shape}" data-side="${placed.side}"${selected ? " data-selected" : ""} style="${mindmapStyle(context, placed)}">${mindmapHit(context, item)}<span class="mdmark-diagram-node-name">${context.marker.render(item.label)}</span>${mindmapInfo(context, item)}</div>`;
+  return `<div class="${classes}${mindmapDim(context, item.stateKey)}" data-node="${escapeHtml(item.stateKey)}" data-shape="${item.shape}" data-side="${placed.side}"${selected ? " data-selected" : ""} style="${mindmapStyle(context, placed)}">${mindmapHit(context, item)}${mindmapToggle(context, item, placed)}<span class="mdmark-diagram-node-name">${context.marker.render(item.label)}</span>${mindmapInfo(context, item)}${mindmapCount(context, item, placed)}</div>`;
 };
 
-/** 子を持つ項目の、子の側の辺に付ける開閉と中へ入るボタンの持ち手 */
-const renderMindmapGrip = (
-  context: MindmapContext,
-  placed: MindmapPlacement,
-): string => {
-  const item = context.byKey.get(placed.stateKey);
-  if (!item || !placed.hasChildren) return "";
-  const closed = context.args.collapsed.includes(item.stateKey);
-  const left =
-    placed.side === "left"
-      ? placed.x - MINDMAP_LAYOUT.gripWidth
-      : placed.x + placed.width;
-  const key = escapeHtml(item.stateKey);
-  const toggleLabel = closed
-    ? `${item.label}の子孫 ${placed.descendants} 件を開く`
-    : `${item.label}の子孫を閉じる`;
-  const toggle = `<button class="map-mindmap-toggle" type="button" data-mindmap-toggle="${key}" aria-expanded="${closed ? "false" : "true"}" aria-label="${escapeHtml(toggleLabel)}">${closed ? `<span class="map-mindmap-count">${placed.descendants}</span>` : iconSvg(placed.side === "left" ? "chevron-right" : "chevron-left")}</button>`;
-  const enter = `<button class="map-mindmap-enter" type="button" data-mindmap-enter="${key}" aria-label="${escapeHtml(`${item.label}の中へ入る`)}">${iconSvg("maximize-2")}</button>`;
-  const buttons =
-    placed.side === "left" ? `${enter}${toggle}` : `${toggle}${enter}`;
-  return `<div class="map-mindmap-grip${mindmapDim(context, item.stateKey)}" data-side="${placed.side}" style="left:${left}px;top:${placed.y + placed.height / 2 - 14}px">${buttons}</div>`;
-};
-
-/** 中へ入ったときの、全体の根から今の図の根までの道筋 */
-const renderMindmapTrail = (args: MapMindmapArgs): string => {
-  const top = args.mindmap.items.find((item) => item.stateKey === args.entered);
-  if (!top || top.order === args.mindmap.root?.order) return "";
-  const names = mindmapPath(args.mindmap, top).map(
-    (item) => `<span>${escapeHtml(item.label)}</span>`,
-  );
-  return `<nav class="map-mindmap-trail" aria-label="根からの道筋">${names.join(' <span aria-hidden="true">›</span> ')}</nav>`;
-};
-
-/** 部品『mapのマインドマップ』の HTML。項目・持ち手・枝の曲線・中へ入ったときの道筋を描く */
+/** 部品『mapのマインドマップ』の HTML。項目・項目の中の開閉のボタン・枝の曲線を描く */
 export const renderMapMindmap = (args: MapMindmapArgs): MapPart => {
   const byKey = new Map(
     args.mindmap.items.map((item) => [item.stateKey, item]),
@@ -3593,10 +3585,7 @@ export const renderMapMindmap = (args: MapMindmapArgs): MapPart => {
   const items = tree.items
     .map((placed) => renderMindmapItem(context, placed))
     .join("");
-  const grips = tree.items
-    .map((placed) => renderMindmapGrip(context, placed))
-    .join("");
-  const html = `<svg class="mdmark-diagram-wires map-mindmap-branches" width="${tree.width}" height="${tree.height}" aria-hidden="true">${branches}</svg>${items}${grips}${renderMindmapTrail(args)}`;
+  const html = `<svg class="mdmark-diagram-wires map-mindmap-branches" data-arrange="${args.arrange}" width="${tree.width}" height="${tree.height}" aria-hidden="true">${branches}</svg>${items}`;
   return {
     html,
     tips: `${markTipTerms(context.tips.html(), args.terms)}${context.marker.tips.html()}`,

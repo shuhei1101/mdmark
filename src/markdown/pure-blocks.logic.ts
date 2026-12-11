@@ -3,7 +3,7 @@ import MarkdownIt from "markdown-it";
 import { extensionFor, RESERVED_DIRECTIVES } from "../extensions.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { MARK_PATTERN, SYNTAX_MARKS } from "../render/marks.ts";
-import { slugify } from "../section/heading.syntax.ts";
+import { slugify, splitHeadingName } from "../section/heading.syntax.ts";
 
 /** マーカーの名前と引数 */
 export type PureMark = {
@@ -305,7 +305,7 @@ function mermaidOnly(lines: string[]): string[] {
 /** 機能がオンの記法のマーカーのブロックを変換する */
 function convertMark(
   block: PureBlock & { mark: PureMark },
-  headings: Array<{ level: number; text: string }>,
+  headings: PureHeading[],
 ): string[] {
   const { name, options } = block.mark;
   if (EMPTY_MARKS.has(name)) {
@@ -326,17 +326,32 @@ function convertMark(
   return title === "" ? fences : [`**${title}**`, "", ...fences];
 }
 
+/** 目次に使用する文書の見出し（`text` は `{#名前}` を除いた文字、`name` は見出しの名前） */
+export type PureHeading = { level: number; text: string; name?: string };
+
+/** ATX の見出しの行の、`#` の並びと後ろの空白・見出しの文字 */
+const ATX_HEADING_PATTERN = /^( {0,3}#{1,6}[ \t]+)(.*)$/u;
+
+/** ATX の見出しの行の末尾の `{#名前}` を取り除く（名前にならない記載は残す） */
+const dropHeadingName = (line: string): string => {
+  const match = ATX_HEADING_PATTERN.exec(line);
+  const [, marks, text] = match ?? [];
+  return marks === undefined || text === undefined
+    ? line
+    : `${marks}${splitHeadingName(text).text}`;
+};
+
 /** `text`・`fence`・`html`・`mark` のブロックを、純粋な Markdown の行にする（行内は呼ぶ側が変換する） */
 export function convertPureBlock(options: {
   /** ブロック */
   block: PureBlock;
   /** 目次に使用する文書の見出し */
-  headings: Array<{ level: number; text: string }>;
+  headings: PureHeading[];
 }): string[] {
   const { block, headings } = options;
   switch (block.kind) {
     case "text":
-      return block.lines;
+      return block.lines.map(dropHeadingName);
     case "fence":
       return convertFence(block.lines);
     case "html":
@@ -356,15 +371,23 @@ export function convertPureBlock(options: {
   }
 }
 
-/** h2〜h3 の見出しを、見出しのアンカーへのリンクの入れ子の箇条書きにする */
-export function tocList(
-  headings: Array<{ level: number; text: string }>,
-): string[] {
-  const used = new Map<string, number>();
+/** h2〜h3 の見出しを、見出しの名前（無ければ見出しのアンカー）へのリンクの入れ子の箇条書きにする */
+export function tocList(headings: PureHeading[]): string[] {
+  // 同じ名前の 2 つ目からは名前を使用しない
+  const names = new Set<string>();
+  const idNames = headings.map(({ name }) => {
+    if (name === undefined || names.has(name)) {
+      return undefined;
+    }
+    names.add(name);
+    return name;
+  });
+  // 名前を先に使用済みにし、名前と重なる文字のアンカーに -1 を付ける
+  const used = new Map<string, number>(Array.from(names, (name) => [name, 0]));
   const lines: string[] = [];
-  for (const { level, text } of headings) {
+  for (const [index, { level, text }] of headings.entries()) {
     // アンカーは目次に並べない見出しも含めて文書の順に付ける
-    const anchor = slugify(text, used);
+    const anchor = idNames[index] ?? slugify(text, used);
     if (level < TOC_LEVELS.min || level > TOC_LEVELS.max) {
       continue;
     }

@@ -49,6 +49,7 @@
 | [map-node-text](./map-node-text/index.html) | map の図のノードの名前・種類の行・線のラベルの文字の大きさと太さ（今の見た目・案 A の太字にしない 13px と 11px・案 B の中くらいの太さ、構成図と C4 図・狭い幅） |
 | [map-wire-ports](./map-wire-ports/index.html) | map の図で同じノードの同じ辺に出入りする線の端の並べ方（今の見た目・案 A の 16px 間隔・案 B の 8px 間隔、分岐から 3 本と上下の辺に 4 本と 2 本・狭い幅） |
 | [map-wire-hit](./map-wire-hit/index.html) | map の図の線の押せる範囲を区間ごとの帯に分けた確認用の図（フォーカスを持つ帯と帯の幅を URL で切り替えて axe の target-size にかける） |
+| [map-mindmap-tidy](./map-mindmap-tidy/index.html) | map のマインドマップの左起点の配置（案 A 親を子の並びの縦の中央・案 B 上端）と項目の枠線の内側の開閉のボタン（名前の前・後ろ）、中へ入るを除いた状態と根を中央に配置する配置 |
 | [map-mindmap-item](./map-mindmap-item/index.html) | map のマインドマップの項目の枠線・文字・選び方（今の見た目・案 A の名前の上でも選ぶ・案 B の選べる場所を今のまま、短い名前と 30 文字の名前・ポインターを重ねたときと選んだときの面・狭い幅） |
 | [code-block-wrap-toggle](./code-block-wrap-toggle/index.html) | コードブロックとファイルツリーの帯の折り返しのトグルボタン（マーカーの無いブロック・wrap のブロック・狭い幅・ファイルツリーの案 A と案 B） |
 | [media-audio-bar](./media-audio-bar/index.html) | 埋め込んだ音声の再生バーの描いた高さと、図と祖先の overflow で切られた高さの測定 |

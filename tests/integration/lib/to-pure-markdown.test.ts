@@ -214,3 +214,29 @@ test("test_error_when_markdown_not_string", async () => {
     toPureMarkdown(null as unknown as string),
   ).rejects.toBeInstanceOf(TypeError);
 });
+
+// 見出しの {#名前} を取り除き、目次のリンク先を名前にする（正常系（見出しの名前））
+test("test_normal_when_heading_named", async () => {
+  // 準備
+  const { toPureMarkdown } = await loadBuilt();
+  const document = [
+    "<!-- toc -->",
+    "",
+    "## メモ {#memo-a}",
+    "",
+    "本文",
+    "",
+    "## 使用方法",
+    "",
+  ].join("\n");
+  // 実行
+  const { markdown } = await toPureMarkdown(document);
+  // 検証
+  const headings = markdown
+    .split("\n")
+    .filter((line) => line.startsWith("## "));
+  expect(headings).toEqual(["## メモ", "## 使用方法"]);
+  expect(markdown).not.toContain("{#");
+  expect(markdown).toContain("- [メモ](#memo-a)");
+  expect(markdown).toContain("- [使用方法](#使用方法)");
+});

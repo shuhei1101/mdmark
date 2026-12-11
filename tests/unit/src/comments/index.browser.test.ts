@@ -926,3 +926,28 @@ test("test_attach_comments_when_selection_action_pressed", async () => {
   expect(store.save).not.toHaveBeenCalled();
   expect(window.getSelection()?.toString()).toBe("導入の手順");
 });
+
+// 付け終える前に選んだ文字にも、付け終えた直後にボタンと選んだ箇所のボタンを出す（正常系）
+test("test_attach_comments_when_selected_before_attach", async () => {
+  // 準備
+  const { attachComments } = await loadComments();
+  const root = createRoot();
+  const paragraph = root.querySelector("p");
+  if (!paragraph) {
+    throw new Error("段落が無い");
+  }
+  select(paragraph, 0, 5);
+  // 選んだときの selectionchange を、付ける前に済ませる
+  await settle();
+  // 実行
+  const { detach } = await attachComments({
+    root,
+    store: createStore(),
+    docId: DOC_ID,
+    selectionActions: selectionActions(1),
+  });
+  detachers.push(detach);
+  // 検証
+  expect(visibleButton()).toBeDefined();
+  expect(visibleActions()).toBeDefined();
+});

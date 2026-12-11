@@ -1,0 +1,28 @@
+develop のテストのキャッシュの作成:
+  説明: マージした develop で、依存とブラウザのキャッシュを作成するジョブを 1 回起動し、作業ブランチの 1 回目の実行から使用できるキャッシュを develop に作る（マージで lockfile が変わらないとジョブが自動では起動しないため）
+  タグ: [CI, キャッシュ]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: ジョブの起動をもう 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: "`gh cache list --ref refs/heads/develop` に、OS と lockfile のハッシュをキーにした依存とブラウザのキャッシュが載っている"
+  状態: skipped
+動画の資料の取り込みの構成への置き換え:
+  説明: shuhei1101/mindstella#817 もマージ済みなら、aituber のワークスペース /home/shuhei2441/.local/share/aituber/workspaces/5d36fdfa-5494-40cc-ad5f-558884d21527 の動画の資料 A-37 を見本 A-201 の取り込みの構成に置き換え、テンプレート A-36 を aituber の content/node-docs/video-creation/templates/video-doc.mark.md に登録する。未マージなら shuhei1101/mindstella#817 にこの作業を引き継ぐ旨をコメントする。置き換える前の A-37 は同じフォルダにバックアップを取り、バックアップから戻せる
+  タグ: [利用側の文書, テンプレート]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: 実行者が原因を確認して依頼元へ返却する
+  確認方法: A-37 が見出しに付けた名前を指す取り込みのマーカーで A-201 の構成になっており、aituber の content/node-docs/video-creation/templates/video-doc.mark.md が A-36 の中身を持つ。mindstella#817 が未マージのときは、mindstella#817 に引き継ぎのコメントが載っている
+  状態: skipped

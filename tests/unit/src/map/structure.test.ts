@@ -258,3 +258,34 @@ test("test_map_kind_of_when_semicolon", async () => {
   // 検証
   expect(kinds).toEqual(["flowchart", "sequenceDiagram", undefined]);
 });
+
+// マインドマップでない図の配置の指定（異常系）
+test("test_collect_map_structure_when_arrange_not_mindmap", async () => {
+  // 準備
+  const { collectMapStructure } = await loadStructure();
+  const args = '{"title": "全体", "arrange": "radial"}';
+  // 実行
+  const flowchart = collectMapStructure({
+    args,
+    mermaid: "flowchart LR\n  A --> B\n",
+    mermaidCount: 1,
+    dataCount: 0,
+  });
+  const mindmap = collectMapStructure({
+    args,
+    mermaid: "mindmap\n  root((企画))\n    目的\n",
+    mermaidCount: 1,
+    dataCount: 0,
+  });
+  // 検証
+  expect(flowchart.problems.map((problem) => problem.kind)).toEqual([
+    "map_invalid_value",
+  ]);
+  const message = flowchart.problems[0]?.message ?? "";
+  expect(message).toContain("arrange");
+  expect(message).toContain("削除");
+  expect(flowchart.args.args.arrange).toBeUndefined();
+  expect(flowchart.args.normalized).toBe('{"title":"全体"}');
+  expect(mindmap.problems).toEqual([]);
+  expect(mindmap.args.args.arrange).toBe("radial");
+});

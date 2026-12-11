@@ -66,10 +66,10 @@ functions:
     kind: 関数
     scope: internal
     summary: '`text`・`fence`・`html`・`mark` のブロックを、インターフェース定義『文書を純粋なMarkdownにする』の制約の形の行にする'
-    description: '`html` は空にする。`fence` は飾りの引数と行末の `[!code …]` を取り除き、タイトルを直前の太字の行にし、言語 `tree` を解除する。`off` が `true` の `mark` は、名前によらずマーカーの行を除いた中身をそのまま返却する（マーカーの HTML のコメントは取り除き、記法の変換はしない）。それ以外の `mark` は名前で分ける: `toc` は `tocList`、`map` は Mermaid のコードブロックだけ、`features`・`page`・`map-data` は空、それ以外（`table`・`tabs`・`steps`・`section`・`row-detail`・`glossary`・`view`・`details`・`columns`・`wide`・`cards` など）はマーカーの行を除いた中身。`text`・中身の行は呼ぶ側が行内を変換する'
+    description: '`html` は空にする。`text` は ATX の見出しの行の末尾の `{#名前}` を `splitHeadingName` で取り除き（名前にならない `{#}` は残す）、ほかの行はそのまま返却する。`fence` は飾りの引数と行末の `[!code …]` を取り除き、タイトルを直前の太字の行にし、言語 `tree` を解除する。`off` が `true` の `mark` は、名前によらずマーカーの行を除いた中身をそのまま返却する（マーカーの HTML のコメントは取り除き、記法の変換はしない）。それ以外の `mark` は名前で分ける: `toc` は `tocList`、`map` は Mermaid のコードブロックだけ、`features`・`page`・`map-data` は空、それ以外（`table`・`tabs`・`steps`・`section`・`row-detail`・`glossary`・`view`・`details`・`columns`・`wide`・`cards` など）はマーカーの行を除いた中身。`text`・中身の行は呼ぶ側が行内を変換する'
     args:
       - name: options
-        type: '{ block: PureBlock; headings: Array<{ level: number; text: string }> }'
+        type: '{ block: PureBlock; headings: Array<{ level: number; text: string; name?: string }> }'
         required: true
         description: ブロックと、目次に使用する文書の見出し
     returns:
@@ -77,7 +77,7 @@ functions:
       description: 変換した行（行内は未変換）
     callees:
       - '#functions[tocList]'
-    status: planned
+      - MOD-472-279#functions[splitHeadingName]
     unit_tests:
       - name: test_convert_pure_block_marks_removed
         case: 正常
@@ -109,23 +109,28 @@ functions:
         condition: '`off: true` の `toc` と、`off: true` の map の範囲（Mermaid と `map-data`）'
         mock: なし
         expected: '`toc` は空、map は Mermaid のコードブロックの行がそのまま残り、どちらにも `<!--` が無い'
+      - name: test_convert_pure_block_heading_name
+        case: 正常
+        summary: 見出しの行の `{#名前}` を取り除く
+        condition: '`## メモ {#memo-a}`・`## 空 {#}`・段落 `a {#b}` の `text` のブロック'
+        mock: なし
+        expected: '`## メモ`・`## 空 {#}`・`a {#b}`'
   - name: tocList
     title: 目次の箇条書きを作る
     container: src/markdown/pure-blocks.logic.ts
     kind: 関数
     scope: internal
-    summary: h2〜h3 の見出しを、`slugify` で作ったアンカーへのリンクの入れ子の箇条書きにする
+    summary: h2〜h3 の見出しを、見出しの名前（無ければ `slugify` で作ったアンカー）へのリンクの入れ子の箇条書きにする。名前は `assignHeadingIds` と同じく先に使用済みにし、名前と重なる文字のアンカーに `-1` を付ける
     args:
       - name: headings
-        type: 'Array<{ level: number; text: string }>'
+        type: 'Array<{ level: number; text: string; name?: string }>'
         required: true
-        description: 文書の順の見出し（h1〜h6）
+        description: 文書の順の見出し（h1〜h6）。`text` は `{#名前}` を除いた文字、`name` は見出しの名前
     returns:
       type: string[]
       description: 箇条書きの行
     callees:
       - MOD-472-279#functions[slugify]
-    status: planned
     unit_tests:
       - name: test_toc_list
         case: 正常
@@ -133,8 +138,16 @@ functions:
         condition: '`# 手引き`・`## 導入`・`### 前提`・`## 導入`'
         mock: なし
         expected: '`- [導入](#導入)`・`  - [前提](#前提)`・`- [導入](#導入-1)`'
+      - name: test_toc_list_when_named
+        case: 正常
+        summary: 見出しの名前をリンク先にし、名前と重なる文字のアンカーに `-1` を付ける
+        condition: '`## メモ`（名前なし）・`## 案 A`（名前 `メモ`）'
+        mock: なし
+        expected: '`- [メモ](#メモ-1)`・`- [案 A](#メモ)`'
 tags:
   - name: topic:書き出し
     main: true
   - name: topic:markdown
   - name: action:変換
+  - name: topic:見出し
+  - name: topic:目次

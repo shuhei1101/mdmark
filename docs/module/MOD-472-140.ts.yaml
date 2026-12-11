@@ -74,19 +74,28 @@ data_models:
       - name: collapse
         type: '{ open: boolean; title: string | undefined } | undefined'
         description: 図を折りたたみに入れる（A-128 の共通の折り畳み）
+      - name: arrange
+        type: MapMindmapArrange | undefined
+        description: マインドマップの配置（無ければ `tidy`）。マインドマップでない図の値は `collectMapStructure` が取り除く
 constants:
   - name: MAP_ARG_KEYS
     title: 印の引数のキー
     container: src/map/spec.ts
     usecase: Mermaidと補足で図を描く
     summary: 印の JSON のオブジェクトで読み取るキー
-    value: '["title", "focus", "collapse"]'
+    value: '["title", "focus", "collapse", "arrange"]'
   - name: RETIRED_MAP_ARG_KEYS
     title: 廃止した印の引数のキー
     container: src/map/spec.ts
     usecase: Mermaidと補足で図を描く
     summary: 読み取らずに `map_retired_key` の項目にする印のキー
     value: '["play", "interval"]'
+  - name: MAP_MINDMAP_ARRANGES
+    title: マインドマップの配置の値
+    container: src/map/spec.ts
+    usecase: Mermaidと補足で図を描く
+    summary: マーカーの `arrange` に記載できる値（`MapMindmapArrange` の値の並び）。読み取りと記載の警告の選べる値に使用する
+    value: '["tidy", "radial"] as const'
 functions:
   - name: parseMapArgs
     title: 印の引数を読み取る
@@ -109,7 +118,7 @@ functions:
       2. `JSON.parse` で読み取り、オブジェクトでなければ `map_invalid_value`（JSON のオブジェクトで記載する修正方法）の項目にして既定を返却する
       3. `RETIRED_MAP_ARG_KEYS` のキーを捨て、あれば記載したキーを `・` でつないだ `map_retired_key`（`mdmark upgrade` で削除できる旨）の項目を 1 つにする
       4. `MAP_ARG_KEYS` にも `RETIRED_MAP_ARG_KEYS` にも無いキーを `unknownKeys` に入れて捨てる
-      5. 型の合わない値（`collapse` がオブジェクトでない など）を `map_invalid_value` の項目にして既定にする
+      5. 型の合わない値（`collapse` がオブジェクトでない など）を `map_invalid_value` の項目にして既定にする。`arrange` が `MAP_MINDMAP_ARRANGES` に無い値のときは、記載した値と選べる値（`tidy`・`radial`）を持つ `map_invalid_value` の項目にして読み取らない
     unit_tests:
       - name: test_parse_map_args
         case: 正常
@@ -147,9 +156,42 @@ functions:
         condition: '`{"title": "再生", "play": "autoplay", "interval": 3}`'
         mock: なし
         expected: '`problems` が `map_retired_key` の 1 件で内容に `play・interval` と `mdmark upgrade` があり、`unknownKeys` が空、`normalized` が `{"title":"再生"}`'
+      - name: test_parse_map_args_when_arrange
+        case: 正常
+        summary: マインドマップの配置
+        condition: '`{"arrange": "radial"}`'
+        mock: なし
+        expected: '`args.arrange` が `radial` で、`problems`・`unknownKeys` が空、`normalized` に `arrange` がある'
+      - name: test_parse_map_args_when_arrange_unknown
+        case: 異常
+        summary: 知らない配置の値
+        condition: '`{"arrange": "tree"}`'
+        mock: なし
+        expected: '`map_invalid_value` が 1 件で、内容に `tree` と選べる値 `tidy`・`radial` を含む。`args.arrange` が無く、`normalized` に `arrange` が無い'
 lead: 'map のマーカーの引数の読み取りと map の型を受け持ち、マーカーの引数を変えるときに参照する。'
 tags:
   - name: topic:map
     main: true
   - name: topic:図
   - name: action:読み取り
+  - name: topic:マーカー
+  - name: topic:マインドマップ
+enums:
+  - name: MapMindmapArrange
+    title: マインドマップの配置
+    container: src/map/spec.ts
+    usecase: Mermaidと補足で図を描く
+    role: 型
+    summary: マーカーの `arrange` で選ぶマインドマップの配置。TypeScript の `enum` にせず、`MAP_MINDMAP_ARRANGES` から導く union のリテラルの型にする
+    values:
+      - value: tidy
+        title: 左起点
+        description: 根を左端に配置し、子を親の右へ記載順に上から並べる（既定）
+      - value: radial
+        title: 中央起点
+        description: 根を中央に配置し、根の子を左右に振り分けて外へ広げる
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `MapMindmapArrange`・`MAP_MINDMAP_ARRANGES` | 配置・arrange・layout・選べる値 | `MAP_ARG_KEYS`（引数のキーの並び）・補足の `layout` | 新規作成する。`MAP_ARG_KEYS` はキーの名前の並びで値の選択肢を持たず、補足の `layout` は項目ごとの色と開閉で、図全体の配置の選択肢と意味が違う |

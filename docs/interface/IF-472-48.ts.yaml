@@ -117,7 +117,7 @@ constraints:
   - item: 図と表の番号
     constraint: 番号を出すリンクの文字を `図 1`・`表 1` にし、リンク先を図・表の見出しのアンカーにする
   - item: 目次
-    constraint: 目次のマーカーを、h2〜h3 の見出しへのリンクの箇条書きにする。リンク先は GitHub の見出しのアンカーの付け方で作る
+    constraint: 目次のマーカーを、h2〜h3 の見出しへのリンクの箇条書きにする。リンク先は GitHub の見出しのアンカーの付け方で作る。見出しに `{#名前}` を記載した見出しは、その名前をリンク先にし、箇条書きの文字から `{#名前}` を除く
   - item: map の範囲
     constraint: Mermaid のコードブロックだけを残し、補足（`map-data` と注記）を取り除く
   - item: chart・param・埋め込んだ HTML
@@ -131,6 +131,8 @@ constraints:
     constraint: そのまま残す
   - item: 動く環境
     constraint: ブラウザと Node の両方で動き、DOM を使用しない
+  - item: 見出しの名前
+    constraint: 見出しの文字の末尾の `{#名前}`（文書をHTML文字列にする.ts の制約『見出しの ID とアンカー』と同じ記載方法）を、見出しの行から取り除く。名前として読まない `{#}` はそのまま残す
 flows:
   - name: 正常系
     summary: 記法を持つ文書を純粋な Markdown にし、図を取り除く
@@ -256,6 +258,32 @@ flows:
     expected:
       - 返却した Promise が `TypeError` で reject される
     test: test_error_when_markdown_not_string
+  - name: 正常系（見出しの名前）
+    summary: 見出しの `{#名前}` を取り除き、目次のリンク先を名前にする
+    setup:
+      - name: 名前を付けた見出しを持つ文書
+        description: 先頭に `<!-- toc -->` を持ち、`## メモ {#memo-a}` と `## 使用方法` を持つ文書
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 利用側の処理
+        participant M as mdmark
+        C->>M: toPureMarkdown(markdown)
+        M->>M: 見出しの名前を取り除き、目次のリンク先を名前にする
+        M-->>C: 純粋な Markdown
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見出しの行が `## メモ`・`## 使用方法` で、`{#` を含まない
+      - 目次の箇条書きが `- [メモ](#memo-a)` と `- [使用方法](#使用方法)`
+    test: test_normal_when_heading_named
+    refs:
+      - SC-472-101#scenarios[正常シナリオ（名前を付けた見出しを書き出す）]
 refs:
   - IF-472-34#
   - IF-472-32#

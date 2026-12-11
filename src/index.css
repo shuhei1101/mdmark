@@ -13011,57 +13011,77 @@
     stroke-width: 2;
     stroke-linecap: round;
   }
-  /* 開閉と中へ入るボタンの持ち手: 項目の子の側の辺に付け、枝の線は持ち手の先から出す */
-  .map-mindmap-grip {
-    position: absolute;
-    z-index: 2;
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 28px;
+  /* 開閉のボタン: 項目の枠線の内側の名前の前に、構成図のグループと同じ山形のアイコンだけのボタンを配置する */
+  .mdmark-diagram[data-diagram="map"] .map-mindmap-item {
+    &.map-mindmap-has-toggle {
+      padding-left: 40px;
+    }
+    &.map-mindmap-has-toggle:is([data-shape="bang"], [data-shape="hexagon"]) {
+      padding-left: 56px;
+    }
+    &:is([data-shape="bang"], [data-shape="hexagon"]) .map-mindmap-toggle {
+      left: 18px;
+    }
+    /* 説明のマーカーは押せる範囲を 24px 四方にして、項目の右端の内側に配置する */
+    &:has(.mdmark-diagram-info) {
+      padding-right: 36px;
+    }
+    & .mdmark-diagram-info {
+      inset-inline-end: 6px;
+    }
   }
-  :is(.map-mindmap-toggle, .map-mindmap-enter) {
+  .map-mindmap-toggle {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    z-index: 2;
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 4px;
-    border: 1px solid var(--mdmark-color-border);
-    border-radius: 999px;
-    background: var(--mdmark-color-bg-opaque);
-    color: var(--mdmark-color-muted);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--map-mindmap-color, var(--mdmark-color-muted));
+    transform: translateY(-50%);
     cursor: pointer;
 
     &:hover {
-      color: var(--mdmark-color-text);
+      background: color-mix(
+        in srgb,
+        var(--map-mindmap-color, var(--mdmark-color-text)) 12%,
+        transparent
+      );
+    }
+    &:focus-visible {
+      outline: 2px solid var(--mdmark-color-link);
+      outline-offset: 1px;
     }
     & svg {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
     }
   }
+  /* 閉じた項目の子孫の数: 項目の右上に重ねるバッジ */
   .map-mindmap-count {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    z-index: 2;
+    box-sizing: border-box;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border: 1.5px solid var(--map-mindmap-color, var(--mdmark-color-text));
+    border-radius: 999px;
+    background: var(--mdmark-color-bg);
     color: var(--mdmark-color-text);
     font-size: 12px;
     font-weight: 700;
-  }
-  /* 中へ入ったときの道筋: 図の上端に、根から入った枝までを薄く並べる */
-  .map-mindmap-trail {
-    position: absolute;
-    inset: 8px auto auto 16px;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    color: var(--mdmark-color-muted);
-    font-size: 12px;
-
-    & span:last-child {
-      color: var(--mdmark-color-text);
-      font-weight: 700;
-    }
+    line-height: 17px;
+    text-align: center;
   }
 
   /* map の軸と格子の配置の図: 項目は種類の行を持たず、名前を中央に置く。縁と面は section・ブランチの色 */

@@ -19,10 +19,10 @@ tables:
         not_null: true
         example: '"共通/手順.md"'
       - name: heading
-        title: 取り込む見出しの ID
+        title: 取り込む見出しの名前か ID
         source: DATA-472-19#fields[heading]
         type: string
-        description: 取り込む見出しの ID。`lines` と同時に記載できない
+        description: 取り込む見出し。見出しの末尾の `{#名前}` で付けた名前か、見出しの文字から作る ID を記載する。両方に一致する見出しがあるときは、名前が一致する見出しを取り込む。`lines` と同時に記載できない
         example: '"実行"'
       - name: lines
         title: 取り込む行

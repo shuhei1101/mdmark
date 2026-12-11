@@ -2020,7 +2020,6 @@ test("test_render_map_flow_when_no_kind", async () => {
 async function mindmapArgs(
   options: {
     collapsed?: string[];
-    entered?: string;
     selected?: string;
     hints?: boolean;
     annotations?: Record<string, Array<{ number: number; html: string }>>;
@@ -2036,7 +2035,7 @@ async function mindmapArgs(
   const collapsed = options.collapsed ?? [];
   const tree = layoutMindmap({
     mindmap,
-    top: options.entered,
+    arrange: "tidy",
     collapsed: new Set(collapsed),
     sizes: new Map(
       mindmap.items.map((item) => [item.stateKey, { width: 100, height: 40 }]),
@@ -2047,7 +2046,6 @@ async function mindmapArgs(
     tree,
     filled: new Set<string>(),
     collapsed,
-    entered: options.entered,
     selected: options.selected,
     focus: undefined,
     notes: {
@@ -2058,10 +2056,11 @@ async function mindmapArgs(
     hints: options.hints,
     id: "map-1",
     terms: options.terms,
+    arrange: "tidy" as const,
   };
 }
 
-// 項目・持ち手・曲線（正常系）
+// 項目・開閉のボタン・曲線（正常系）
 test("test_render_map_mindmap", async () => {
   // 準備
   const { renderMapMindmap } = await loadParts();
@@ -2085,16 +2084,32 @@ test("test_render_map_mindmap", async () => {
   expect(part.html).not.toMatch(
     /<span class="mdmark-diagram-node-hit"[^>]*>(?:(?!<\/span>)[\s\S])*mdmark-diagram-info/,
   );
-  expect(matches(part.html, /class="map-mindmap-grip"/g)).toHaveLength(6);
+  const hasToggle = items.filter((tag) =>
+    tag.includes("map-mindmap-has-toggle"),
+  );
+  expect(hasToggle).toHaveLength(6);
+  expect(findTag(part.html, 'data-node="root"')).not.toContain(
+    "map-mindmap-has-toggle",
+  );
+  const toggles = matches(
+    part.html,
+    /<span class="mdmark-diagram-node-hit"[^>]*><\/span><button class="map-mindmap-toggle"[^>]*data-mindmap-toggle=/g,
+  );
+  expect(toggles).toHaveLength(6);
+  const team = innerHtml(part.html, 'data-node="体制"');
+  expect(team.indexOf("map-mindmap-toggle")).toBeLessThan(
+    team.indexOf("mdmark-diagram-node-name"),
+  );
   const toggle = findTag(part.html, 'data-mindmap-toggle="体制"');
   expect(toggle).toContain('aria-expanded="true"');
   expect(toggle).toContain('aria-label="体制の子孫を閉じる"');
-  expect(findTag(part.html, 'data-mindmap-enter="体制"')).toContain(
-    'aria-label="体制の中へ入る"',
-  );
+  expect(part.html).not.toContain("map-mindmap-grip");
+  expect(part.html).not.toContain("data-mindmap-enter");
+  expect(part.html).not.toContain("map-mindmap-trail");
   const branches = matches(part.html, /<path class="map-mindmap-branch[^>]*>/g);
   expect(branches).toHaveLength(13);
   for (const tag of branches) expect(tag).toContain('aria-hidden="true"');
+  expect(part.html).toContain('data-arrange="tidy"');
 });
 
 // 閉じた項目（正常系）
@@ -2108,23 +2123,13 @@ test("test_render_map_mindmap_when_collapsed", async () => {
   const toggle = outerHtml(part.html, 'data-mindmap-toggle="体制"');
   expect(toggle).toContain('aria-expanded="false"');
   expect(toggle).toContain('aria-label="体制の子孫 3 件を開く"');
-  expect(plainText(toggle)).toContain("3");
+  const count = outerHtml(
+    innerHtml(part.html, 'data-node="体制"'),
+    'class="map-mindmap-count"',
+  );
+  expect(count).toContain('aria-hidden="true"');
+  expect(plainText(count)).toBe("3");
   expect(part.html).not.toContain('data-node="人手が足りない"');
-});
-
-// 枝の中の道筋（正常系）
-test("test_render_map_mindmap_when_entered", async () => {
-  // 準備
-  const { renderMapMindmap } = await loadParts();
-  const args = await mindmapArgs({ entered: "体制" });
-  // 実行
-  const part = renderMapMindmap(args);
-  // 検証
-  const trail = outerHtml(part.html, 'class="map-mindmap-trail"');
-  expect(trail).toContain('aria-label="根からの道筋"');
-  expect(plainText(trail).replace(/\s+/g, " ")).toContain("企画の論点 › 体制");
-  expect(trail).toMatch(/<span aria-hidden="true">›<\/span>/);
-  expect(part.html).not.toContain('data-mindmap-toggle="体制"');
 });
 
 // 選んだ項目の道筋と子孫を残す（正常系）

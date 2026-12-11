@@ -1,0 +1,109 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: changed
+    detail: 見出しに文字と別の名前を付けると、その名前を見出しのアンカー・目次のリンクに使用する。名前を付けない見出しは今の規則のまま
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-12.yaml
+    impact: changed
+    detail: 取り込みの見出しの指定で、見出しに付けた名前を指定でき、同じ文字の見出しが並んでも並び順に依らず取り込む
+    depends_on:
+      - docs/scenario/SC-472-68.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: changed
+    detail: マインドマップを、既定で根を左端に配置して子を右へ広げ、兄弟を記載した順に上から並べる配置で描き、今の根を中央に配置する配置を選べるようにする
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: changed
+    detail: マインドマップの項目の中へ入る操作を除き、開閉のボタンを項目の枠線の内側に配置する。構成図のグループの中へ入る操作は変えない
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: following
+    detail: マインドマップの案内の手順で、項目の中へ入る手順を使用できなくなる
+    depends_on:
+      - docs/scenario/SC-472-39.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: changed
+    detail: 見出しに付けた名前を指す取り込みをずれにしない。マインドマップの補足に使用できなくなった中へ入る手順や配置の指定の誤りを、点検で通知する
+    depends_on:
+      - docs/scenario/SC-472-12.yaml
+      - docs/scenario/SC-472-39.yaml
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: following
+    detail: 補足の無い mindmap のコードブロックも、マインドマップの既定の配置で描く
+    depends_on:
+      - docs/scenario/SC-472-8.yaml
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: 選んだ箇所のボタンに誤った指定を混ぜたときも、正しい指定のボタンを並べる振る舞いを安定して確認できる
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-101.yaml
+    impact: changed
+    detail: 名前を付けた見出しを書き出すと、見出しの文字に名前の記載が残らず、目次のリンクが名前を指す
+    depends_on:
+      - docs/scenario/SC-472-68.yaml
+docs:
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: 見出しに名前を付ける記載方法と、取り込みの heading でその名前を指定できること、マインドマップの配置の指定と中へ入るの削除を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
+  - page: docs/guide/記載する-本文を部品で組む.mark.md
+    new: false
+    change: 目次・取り込みの手順に、見出しに名前を付けて取り込む手順を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
+  - page: docs/guide/図を描く-Mermaidと補足で図を描く.md
+    new: false
+    change: マインドマップの既定の配置・配置の選び方・開閉のボタンの位置と、中へ入るの削除を反映する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
+  - page: docs/guide/コアコンセプト-図を自動配置して辿る仕組み.md
+    new: false
+    change: 中へ入る操作の説明からマインドマップを除く
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
+  - page: docs/guide/用語集.yaml
+    new: false
+    change: 用語『マインドマップ』『マインドマップの枝』『取り込み』を変えた振る舞いに合わせ、見出しの名前の用語を追加する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
+  - page: docs/mock/components/map-mindmap/index.html
+    new: false
+    change: 左起点の配置・項目の中の開閉のボタンに合わせ、中へ入るの状態を除く（モック作成で採用した案を反映する）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:03:49.729644+00:00'
+  - page: docs/test-procedure/TP-472-1.yaml
+    new: false
+    change: ランナーで回す層の前提に、依存とブラウザのキャッシュと develop での作成を追加する（記載が要る場合）。キャッシュの復元は workflow の中で完結し、run_runner のコマンドも前提も変わらないため、記載は不要
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-10T22:27:52.996703+00:00'
+scope_out:
+  - item: 見出しで区切れない範囲に範囲のマーカーで名前を付けて取り込む記載方法（#917 の参考の一案）
+    reason: '#917 の終了の条件は見出しに名前を付けて取り込むことで、範囲に名前を付ける要望は無い'
+    plan: none
+  - item: map の構成図・軸の図のグループの中へ入る操作
+    reason: '#919 が除くのはマインドマップの中へ入るだけで、他の図の中へ入る操作は変えない'
+    plan: none
+  - item: マインドマップの項目に番号（「1.」「1.1」）を自動で振る
+    reason: '#919 が番号は文書に記載すると定めている'
+    plan: none
+  - item: マインドマップの、枠に収まる短い項目の名前が 2 行に折り返す（`src/map/mindmap-view.ts` の `measureItems` が整数に丸めた幅で測る）
+    reason: develop でも起きる既存の表示の不具合で、#923 の子 Issue の要望に含まれない
+    plan: '#925'

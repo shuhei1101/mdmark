@@ -533,7 +533,7 @@ flows:
     summary: include のマーカーが指すファイル・見出し・行の範囲が無いものを `include_target_missing` のずれにする
     setup:
       - name: 取り込み先の無いマーカーを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` と `docs/b.mark.md` と、5 行の `src/app.ts`、`## 実行` を持つ `docs/共通/手順.md`。`a.mark.md` は 3 行目に `<!-- include: {"path": "missing.md"} -->`、5 行目に `<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->` を持つ。`b.mark.md` は 2 行目に `<!-- include: {"path": "共通/手順.md", "heading": "無い見出し"} -->`、4 行目に `<!-- include: {"path": "../src/app.ts", "lines": {"from": 8, "to": 10}} -->` を持つ'
+        description: '`build.include` が該当する `docs/a.mark.md` と `docs/b.mark.md` と、5 行の `src/app.ts`、`## 実行` と `## 片付け {#cleanup}` を持つ `docs/共通/手順.md`。`a.mark.md` は 3 行目に `<!-- include: {"path": "missing.md"} -->`、5 行目に `<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->`、7 行目に見出しの名前を指す `<!-- include: {"path": "共通/手順.md", "heading": "cleanup"} -->` を持つ。`b.mark.md` は 2 行目に `<!-- include: {"path": "共通/手順.md", "heading": "無い見出し"} -->`、4 行目に `<!-- include: {"path": "../src/app.ts", "lines": {"from": 8, "to": 10}} -->` を持つ'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -552,7 +552,7 @@ flows:
     expected:
       - 終了コードが 1
       - '`docs/a.mark.md:3: include_target_missing:`・`docs/b.mark.md:2: include_target_missing:`・`docs/b.mark.md:4: include_target_missing:` で始まる行があり、内容にそれぞれ `missing.md`、`無い見出し`、`L8-L10` と `5 行` と、修正方法を含む'
-      - '`docs/a.mark.md:5` を指す行が無い'
+      - '`docs/a.mark.md:5` と `docs/a.mark.md:7` を指す行が無い'
       - 最後の行が `ずれ 3 件`
       - 設定・索引・文書が変わらない
     test: test_normal_when_include_targets_missing
@@ -1058,7 +1058,7 @@ flows:
     summary: '`mindmap` の map の補足が指す無い項目と、同じ文字を持つ ID の無い項目を指すキーをずれにし、ずれの無い範囲はずれにしない'
     setup:
       - name: マインドマップの補足にずれを持つフォルダ
-        description: '`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ。`docs/a.mark.md` は 3 行目から根「企画」・枝「体制」「予算」・それぞれの子に ID を持たない項目「課題」を 1 つずつ持つ `mindmap` と、12 行目の 1 行の補足（`notes` のキー `幽霊` と `課題`）を持ち、20 行目から根「旅行」・枝「行き先」「予算」を持つ `mindmap` と、26 行目の 1 行のずれの無い補足（`notes` のキー `行き先`）を持つ'
+        description: '`build.include` が該当する `docs/a.mark.md` だけを持つフォルダ。`docs/a.mark.md` は 2 行目に map のマーカー `<!-- map: {"arrange": "tree"} -->`、3 行目から根「企画」・枝「体制」「予算」・それぞれの子に ID を持たない項目「課題」を 1 つずつ持つ `mindmap` と、12 行目の 1 行の補足（`notes` のキー `幽霊` と `課題`、`enter: 体制` を持つ `walkthroughs` の手順 1 つ）を持ち、20 行目から根「旅行」・枝「行き先」「予算」を持つ `mindmap` と、26 行目の 1 行のずれの無い補足（`notes` のキー `行き先`）を持ち、30 行目に map のマーカー `<!-- map: {"arrange": "radial"} -->` を持つ flowchart の map の範囲を持つ'
       - name: Mock
         description: 差し替える依存は無い。点検はブラウザを使用しない
     flow: |-
@@ -1068,12 +1068,12 @@ flows:
         W->>C: mdmark check
         C->>C: map の範囲の mindmap と補足を読み込む
         C->>C: 補足のキーが指す項目を、項目の ID と ID を持たない項目の文字で確認する
-        C-->>W: map のずれの 2 行・終了コード 1
+        C-->>W: map のずれの 5 行・終了コード 1
     expected:
       - 終了コードが 1
-      - '`docs/a.mark.md:12:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `notes.幽霊`）と、`map_ambiguous_ref` が 1 つ（内容に `notes.課題` と、その項目に ID を記載して ID で指す修正の方法）ある'
+      - '`docs/a.mark.md:12:` で始まる行に、`map_unknown_ref` が 1 つ（内容に `notes.幽霊`）と、`map_ambiguous_ref` が 1 つ（内容に `notes.課題` と、その項目に ID を記載して ID で指す修正の方法）と、`map_invalid_value` が 1 つ（内容に `walkthroughs` の `enter` と手順から削除する修正の方法）ある。`docs/a.mark.md:2:` で始まる行に `map_invalid_value` が 1 つ（内容に `tree` と選べる値 `tidy`・`radial`）、`docs/a.mark.md:30:` で始まる行に `map_invalid_value` が 1 つ（内容に `arrange` はマインドマップだけに適用する旨とマーカーから削除する修正の方法）ある'
       - ずれの無いマインドマップの範囲（20〜26 行目）を指す行が無い
-      - 最後の行が `ずれ 2 件`
+      - 最後の行が `ずれ 5 件`
       - 設定・索引・文書が変わっていない
     test: test_normal_when_map_mindmap_data_drift
     refs:
@@ -1310,7 +1310,7 @@ constraints:
     constraint: '制約「点検する文書」の文書ごとに、`<!-- flow -->`・`<!-- sequence -->`・`<!-- er -->` の範囲（コードブロックとインラインコードの中を除く）を 1 つにつき 1 件の `retired_diagram` のずれにする。範囲の中の定義は読み込まず、点検しない。制約「知っているマーカー」の設定の `extensions` の拡張の `directive` が `flow`・`sequence`・`er` のときは、その名前の範囲を `retired_diagram` にせず、拡張のマーカーとして点検する。ファイルは文書の相対パス、場所は開きのマーカーの行の番号（1 から）、内容は廃止した記載方法であることと、map の範囲で記載することと、`mdmark upgrade` で map の範囲へ変換できる修正方法の 1 文。`--text`・`--file` のときも同じ種類にする'
     decided_by: SC-472-78#scenarios[正常シナリオ（座標で記載した図がある）]
   - item: 取り込み先の点検
-    constraint: '制約「点検する文書」の文書ごとに、include のマーカー（コードブロックとインラインコードの中を除く）の取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方でファイルから読み込み、無いファイル・設定ファイルのフォルダの外を指すパス・無い見出しの ID・ファイルの行の数を越える行の範囲を 1 つにつき 1 件の `include_target_missing`、循環する取り込みを 1 つにつき 1 件の `include_circular` のずれにする（取り込んだ文書の中のマーカーもたどる）。ファイルはマーカーを記載した文書の相対パス、場所はマーカーの行の番号（1 から）、内容は、`include_target_missing` は記載した取り込み先と、無いもの（ファイル・フォルダの外・見出し・行。行はファイルの行の数も）と、パス・見出し・行の範囲を修正するかファイルを配置する修正方法の 1 文、`include_circular` は循環の順（`a.mark.md → b.mark.md → a.mark.md`）と、循環するマーカーのどれかを取り除く修正方法の 1 文。文書の `<!-- features: {"include": false} -->` の文書は点検しない'
+    constraint: '制約「点検する文書」の文書ごとに、include のマーカー（コードブロックとインラインコードの中を除く）の取り込み先を、インターフェース定義『文書をHTML文字列にする』の制約「取り込み」と同じパスの解き方でファイルから読み込み、無いファイル・設定ファイルのフォルダの外を指すパス・どの見出しの名前（`{#名前}`）にも文字の ID にも一致しない見出しの指定・ファイルの行の数を越える行の範囲を 1 つにつき 1 件の `include_target_missing`、循環する取り込みを 1 つにつき 1 件の `include_circular` のずれにする（取り込んだ文書の中のマーカーもたどる）。ファイルはマーカーを記載した文書の相対パス、場所はマーカーの行の番号（1 から）、内容は、`include_target_missing` は記載した取り込み先と、無いもの（ファイル・フォルダの外・見出し・行。行はファイルの行の数も）と、パス・見出し・行の範囲を修正するかファイルを配置する修正方法の 1 文、`include_circular` は循環の順（`a.mark.md → b.mark.md → a.mark.md`）と、循環するマーカーのどれかを取り除く修正方法の 1 文。文書の `<!-- features: {"include": false} -->` の文書は点検しない'
     notes: 種類の名前は単一ユースケース『設定と索引を点検する』でインターフェース定義に任せたもの
   - item: 記法の点検
     constraint: '`--text` か `--file` と `--key` を指定したときは、設定・索引・`build` の対象・エイリアス・テーマの名前・見つからないファイルの点検をしない。
@@ -1351,7 +1351,7 @@ constraints:
   - item: map の点検
     constraint: '制約「点検する文書」の文書ごとに、map の範囲を文書をHTML文字列にする.ts の制約「map の範囲」と同じ読み込み方で読み込み、制約「map の書き方の誤り」の項目を 1 つにつき 1 件のずれにする。
 
-      Mermaid の読み取れない行・閉じの無いブロック・範囲の中の mermaid のブロックと補足の数の誤り・描けない図の種類は `map_invalid`、補足が指す Mermaid に無いノード・線・グループの ID（軸と格子の配置の図は、どの項目の ID・表示する文字・commit の記載順の `c{番号}`・section の名前にも一致しないキー）は `map_unknown_ref`、マインドマップと軸と格子の配置の図で ID を持たない 2 つ以上の項目が同じ文字を持つか 2 つ以上の section が同じ名前を持ち、補足のキーと印の `focus` がその文字・名前のものは `map_ambiguous_ref`（内容に、その項目に ID を記載して ID で指すか、section の名前を分ける修正の方法）、補足の `notes.{ID}.annotations` が指す定義の無い注記の ID は `annotation_undefined`、補足の知らないキーと印の JSON のオブジェクトの知らないキーは `map_unknown_key`、印の廃止したキー `play`・`interval` は `map_retired_key`（内容に廃止したキーと `mdmark upgrade` で削除できる旨）、補足のスキーマに合わない値・シーケンス図とマインドマップと軸と格子の配置の図の補足の `changes`（内容に使用できる図の種類）・ER 図の列とクラス図のメンバーを指す `changes` のキー・マインドマップと軸と格子の配置の図に適用しない `layout` のキー（`color`・`collapsed` のほか）・許可しないノードのリンク先・HTML コメントの中にそのまま記載した `--` を含む値（JSON の Unicode エスケープで記載した `--` は含めない）・JSON として読み取れない印の引数・型の合わない印の値は `map_invalid_value`、Mermaid のクラスが設定の `map.kinds` に無いノードは `map_unknown_class`、補足の `layout` の `line` の名前が設定の `map.lines` に無い線は `map_unknown_line`、flowchart の `@{ icon }` と architecture-beta の service・group のアイコンに記載した外部のアイコン集の名前のうち、Lucide のアイコンに対応付けられないものは `map_unknown_icon`（内容に、対応表にある名前を記載する修正方法）にする（設定に `map` が無いときも同じ）。
+      Mermaid の読み取れない行・閉じの無いブロック・範囲の中の mermaid のブロックと補足の数の誤り・描けない図の種類は `map_invalid`、補足が指す Mermaid に無いノード・線・グループの ID（軸と格子の配置の図は、どの項目の ID・表示する文字・commit の記載順の `c{番号}`・section の名前にも一致しないキー）は `map_unknown_ref`、マインドマップと軸と格子の配置の図で ID を持たない 2 つ以上の項目が同じ文字を持つか 2 つ以上の section が同じ名前を持ち、補足のキーと印の `focus` がその文字・名前のものは `map_ambiguous_ref`（内容に、その項目に ID を記載して ID で指すか、section の名前を分ける修正の方法）、補足の `notes.{ID}.annotations` が指す定義の無い注記の ID は `annotation_undefined`、補足の知らないキーと印の JSON のオブジェクトの知らないキーは `map_unknown_key`、印の廃止したキー `play`・`interval` は `map_retired_key`（内容に廃止したキーと `mdmark upgrade` で削除できる旨）、補足のスキーマに合わない値・シーケンス図とマインドマップと軸と格子の配置の図の補足の `changes`（内容に使用できる図の種類）・ER 図の列とクラス図のメンバーを指す `changes` のキー・マインドマップと軸と格子の配置の図に適用しない `layout` のキー（`color`・`collapsed` のほか）・マインドマップの `walkthroughs` の `enter`（内容に、マインドマップでは中へ入る手順を適用しない旨と手順から `enter` を削除する修正の方法）・印の `arrange` の知らない値（内容に選べる値 `tidy`・`radial`）とマインドマップでない図の印の `arrange`（内容に、マインドマップだけに適用する旨とマーカーから削除する修正の方法）・許可しないノードのリンク先・HTML コメントの中にそのまま記載した `--` を含む値（JSON の Unicode エスケープで記載した `--` は含めない）・JSON として読み取れない印の引数・型の合わない印の値は `map_invalid_value`、Mermaid のクラスが設定の `map.kinds` に無いノードは `map_unknown_class`、補足の `layout` の `line` の名前が設定の `map.lines` に無い線は `map_unknown_line`、flowchart の `@{ icon }` と architecture-beta の service・group のアイコンに記載した外部のアイコン集の名前のうち、Lucide のアイコンに対応付けられないものは `map_unknown_icon`（内容に、対応表にある名前を記載する修正方法）にする（設定に `map` が無いときも同じ）。
 
       ファイルは文書の相対パス、場所は Mermaid の行は文書の行、補足の箇所は補足の中の行を文書の行へ置き換えた行、そのほかは map の開きのマーカーの行の番号（1 から）。
 

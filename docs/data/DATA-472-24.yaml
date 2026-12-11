@@ -12,12 +12,17 @@ fields:
 - key: focus
   title: 最初に入るグループの ID
   type: string
-  description: 最初に入るグループ（ER 図の分類・状態遷移図の入れ子の状態・クラス図の `namespace`・アーキテクチャ図の group・C4 図の境界と配置先のノードを含む）の ID。クエリ文字列の `map-{図の番号}` と sessionStorage に記録があれば、そちらを先に使用する。無いグループの ID は飛ばす
+  description: 最初に入るグループ（ER 図の分類・状態遷移図の入れ子の状態・クラス図の `namespace`・アーキテクチャ図の group・C4 図の境界と配置先のノードを含む）の ID。マインドマップは中へ入らず、その項目の祖先を開いて項目を表示する枠の中へスクロールする。クエリ文字列の `map-{図の番号}` と sessionStorage に記録があれば、そちらを先に使用する。無いグループの ID は飛ばす
   example: app
 - key: collapse
   title: 図を折り畳みに入れる
   type: object
   description: 共通のオブジェクトの折り畳み
   example: '{"open": false}'
+- key: arrange
+  title: マインドマップの配置
+  type: enum
+  description: '`tidy`（既定。根を左端に配置し、子を右へ記載順に上から並べ、親を子の並びの縦の中央に配置する）/ `radial`（根を中央に配置し、根の子を左右に分けて外へ広げる）。マインドマップだけが読み取る。ほかの種類の図に記載したときは記載の警告を出して今と同じ配置で描き、知らない値は記載の警告を出して `tidy` で描く。ノードごとの配置と外観の上書きは補足の `layout` が持つ'
+  example: radial
 refs:
 - ER-477-18#tables[map]

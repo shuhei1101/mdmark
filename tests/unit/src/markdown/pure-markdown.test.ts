@@ -101,6 +101,34 @@ test("test_to_pure_markdown", async () => {
   expect(result.warnings).toEqual([]);
 });
 
+// 見出しの `{#名前}` を取り除き、目次のリンク先と取り込みの見出しに名前を使用する（正常系）
+test("test_to_pure_markdown_when_heading_named", async () => {
+  // 準備
+  const { toPureMarkdown } = await loadPureMarkdown();
+  const markdown = [
+    "<!-- toc -->",
+    "",
+    "## メモ {#memo-a}",
+    "",
+    "## 使用方法",
+    "",
+    '<!-- include: {"path": "資料.md", "heading": "c-memo"} -->',
+    "",
+  ].join("\n");
+  // 実行
+  const result = await toPureMarkdown(markdown, {
+    includes: {
+      "資料.md": "## 前置き\n\nA\n\n### メモ {#c-memo}\n\nC のメモ\n",
+    },
+  });
+  // 検証
+  expect(result.markdown).toContain("- [メモ](#memo-a)");
+  expect(result.markdown).toMatch(/^## メモ$/mu);
+  expect(result.markdown).toMatch(/^### メモ$/mu);
+  expect(result.markdown).toContain("C のメモ");
+  expect(result.markdown).not.toContain("{#");
+});
+
 // opts.figure の戻り値を図の場所に入れる（正常系）
 test("test_to_pure_markdown_when_figure_given", async () => {
   // 準備
