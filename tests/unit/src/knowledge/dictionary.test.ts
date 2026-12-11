@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { DEFAULT_FEATURES } from "../../../../src/config.ts";
+import type * as DictionaryModule from "../../../../src/knowledge/dictionary.ts";
 import type { MdmarkIndex } from "../../../../src/knowledge/index-shape.ts";
 import type { MdmarkReferences } from "../../../../src/knowledge/references.ts";
 import {
@@ -578,7 +579,7 @@ const withoutIntlSegmenter = async (
 const loadFreshDictionary = (key: string) =>
   import(
     /* @vite-ignore */ `../../../../src/knowledge/dictionary.ts?${key}`
-  ) as Promise<typeof import("../../../../src/knowledge/dictionary.ts")>;
+  ) as Promise<typeof DictionaryModule>;
 
 // `Intl.Segmenter` を持たない環境で、英数字の単語の一部を照合しない（正常系）
 test("test_find_words_without_intl_segmenter", async () => {

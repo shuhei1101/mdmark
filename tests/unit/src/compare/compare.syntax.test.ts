@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type * as CompareSyntaxModule from "../../../../src/compare/compare.syntax.ts";
 import { resolveConfig } from "../../../../src/config.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
 import { markOf } from "../../../../src/shared/tokens.syntax.ts";
@@ -11,9 +12,9 @@ import { renderDoc } from "../../helpers/render.ts";
 /** 2 つの文を比べる範囲を区切る処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadCompare = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/compare/compare.syntax.ts")
-    >("../../../../src/compare/compare.syntax.ts"),
+    import.meta.glob<typeof CompareSyntaxModule>(
+      "../../../../src/compare/compare.syntax.ts",
+    ),
   );
 
 /** マーカーの開きを `open` にして、見出しごとの箇条書きを囲んだ Markdown */

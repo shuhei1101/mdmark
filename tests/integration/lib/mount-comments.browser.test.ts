@@ -1,10 +1,11 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type {
   MdmarkComment,
   MdmarkCommentsHandle,
 } from "../../../src/index.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 const DOC_ID = "panel-setup";
 const BODY = "手順の数を <b>3</b> にする";

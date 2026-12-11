@@ -1,13 +1,14 @@
 import { expect, test } from "vitest";
+import type * as DiffSideBySidePartModule from "../../../../src/diff/diff-side-by-side.part.ts";
 import { findTag, findTags, innerHtml, outerHtml } from "../../helpers/html.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 左右に並べる差分の部品を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPart = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/diff/diff-side-by-side.part.ts")
-    >("../../../../src/diff/diff-side-by-side.part.ts"),
+    import.meta.glob<typeof DiffSideBySidePartModule>(
+      "../../../../src/diff/diff-side-by-side.part.ts",
+    ),
   );
 
 // 変えていない・書き換えた・追加した・削除した 4 行

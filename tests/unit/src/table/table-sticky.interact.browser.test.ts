@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as TableStickyInteractModule from "../../../../src/table/table-sticky.interact.ts";
 import {
   addStyles,
   createRoot,
@@ -7,9 +8,7 @@ import {
 } from "../../helpers/dom.ts";
 
 /** 見出し行と集計の行を留める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadSticky = (): Promise<
-  typeof import("../../../../src/table/table-sticky.interact.ts")
-> =>
+const loadSticky = (): Promise<typeof TableStickyInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/table/table-sticky.interact.ts",

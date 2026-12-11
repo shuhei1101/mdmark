@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "vitest";
+import type * as AxisGridViewModule from "../../../../src/map/axis-grid-view.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import {
@@ -20,9 +21,8 @@ import { renderDoc } from "../../helpers/render.ts";
 
 /** 軸と格子の配置の図を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const AXIS_GRID_VIEW = "../../../../src/map/axis-grid-view.ts";
-const loadAxisGridView = (): Promise<
-  typeof import("../../../../src/map/axis-grid-view.ts")
-> => import(/* @vite-ignore */ AXIS_GRID_VIEW);
+const loadAxisGridView = (): Promise<typeof AxisGridViewModule> =>
+  import(/* @vite-ignore */ AXIS_GRID_VIEW);
 const loadSpec = () => import("../../../../src/map/spec.ts");
 const loadConfig = () => import("../../../../src/config.ts");
 

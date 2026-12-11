@@ -70,10 +70,17 @@ const editKey = ({ row, column }: { row: string; column: string }): string =>
 /** 入力行の誤りの文言の要素の id を重ならせないための通し番号 */
 let addInputCounter = 0;
 
+/** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
+const isElementClass = (value: unknown): value is typeof HTMLElement =>
+  typeof value === "function";
+
+/** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
+const emptyBase: unknown = function () {};
+
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
-  typeof HTMLElement === "undefined"
-    ? (class {} as unknown as typeof HTMLElement)
+  typeof HTMLElement === "undefined" && isElementClass(emptyBase)
+    ? emptyBase
     : HTMLElement;
 
 /** 列の定義と行のデータを代入すると、次のマイクロタスクで表か通知ブロックを描くカスタム要素 */

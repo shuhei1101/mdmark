@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import type * as MdmarkGraphElementModule from "../../../../src/diagram/mdmark-graph.element.ts";
 import {
   parsed,
   REPLY_TIME_TEXT,
@@ -12,9 +13,9 @@ import { renderDoc } from "../../helpers/render.ts";
 /** グラフと操作できる部品のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadElement = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/diagram/mdmark-graph.element.ts")
-    >("../../../../src/diagram/mdmark-graph.element.ts"),
+    import.meta.glob<typeof MdmarkGraphElementModule>(
+      "../../../../src/diagram/mdmark-graph.element.ts",
+    ),
   );
 
 const elements: HTMLElement[] = [];

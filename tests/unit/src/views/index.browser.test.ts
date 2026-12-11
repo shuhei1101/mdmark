@@ -1,12 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as IndexModule from "../../../../src/views/index.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** ビューの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadViews = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/views/index.ts")>(
-      "../../../../src/views/index.ts",
-    ),
+    import.meta.glob<typeof IndexModule>("../../../../src/views/index.ts"),
   );
 
 const detachers: Array<() => void> = [];

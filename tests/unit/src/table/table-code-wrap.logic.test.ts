@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
+import type * as TableCodeWrapLogicModule from "../../../../src/table/table-code-wrap.logic.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 行内のコードを区切る処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadWrap = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/table/table-code-wrap.logic.ts")
-    >("../../../../src/table/table-code-wrap.logic.ts"),
+    import.meta.glob<typeof TableCodeWrapLogicModule>(
+      "../../../../src/table/table-code-wrap.logic.ts",
+    ),
   );
 
 /** 部分ごとのコードポイントの数 */

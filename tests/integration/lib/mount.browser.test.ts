@@ -1,5 +1,6 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
+import type * as IndexModule from "../../../src/index.ts";
 import type {
   DiffRevision,
   MdmarkAlias,
@@ -87,7 +88,7 @@ import {
   REFERENCES,
 } from "./index-render.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 // 外部ライブラリの代役のモジュールの URL（手元の開発サーバーが配る）
 const TEST_LIB_PATH = "/fixtures/test-lib.js";

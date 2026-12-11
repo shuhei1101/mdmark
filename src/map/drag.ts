@@ -357,16 +357,16 @@ const attachmentOf = ({
   };
 };
 
-/** ずらしが当てられるか（無い・空・点の数が変わった線のずらしは当てない） */
-const appliesTo = (
-  shifts: WireShifts | undefined,
-  wire: PlacedWire,
-): shifts is WireShifts =>
-  shifts !== undefined &&
-  shifts.length > 0 &&
-  shifts.every(
-    (shift) => shift.count === undefined || shift.count === wire.points.length,
-  );
+/** 線 `wire` にずらしが当てられるかを確認する関数を作る（無い・空・点の数が変わった線のずらしは当てない） */
+const appliesTo =
+  (wire: PlacedWire) =>
+  (shifts: WireShifts | undefined): shifts is WireShifts =>
+    shifts !== undefined &&
+    shifts.length > 0 &&
+    shifts.every(
+      (shift) =>
+        shift.count === undefined || shift.count === wire.points.length,
+    );
 
 /** 動かした線の区間のずらしを線の点に当て、端のつなぐ辺を決め直す。点の数が変わった線のずらしは捨てる */
 export const applyWireShifts = ({
@@ -387,7 +387,7 @@ export const applyWireShifts = ({
   const wireShifts: MapState["wireShifts"] = {};
   const wires = layout.wires.map((wire) => {
     const shifts = state.wireShifts[wire.id];
-    if (!appliesTo(shifts, wire)) return wire;
+    if (!appliesTo(wire)(shifts)) return wire;
     wireShifts[wire.id] = shifts;
     const from = rectOf(wire.from);
     const to = rectOf(wire.to);

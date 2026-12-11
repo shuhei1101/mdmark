@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type * as RowsModule from "../../../../src/compare/rows.ts";
 import { resolveConfig } from "../../../../src/config.ts";
 import { jsdiffEngine } from "../../../../src/diff/compute.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
@@ -7,9 +8,7 @@ import { loadSource } from "../../helpers/lazy.ts";
 /** 2 つの文を向かい合う組にする処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadRows = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/compare/rows.ts")>(
-      "../../../../src/compare/rows.ts",
-    ),
+    import.meta.glob<typeof RowsModule>("../../../../src/compare/rows.ts"),
   );
 
 /** 単語の区切り（本番の `mount` と同じ） */

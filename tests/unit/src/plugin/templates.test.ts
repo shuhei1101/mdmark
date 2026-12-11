@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import type * as PromisesModule from "node:fs/promises";
 import * as fsPromises from "node:fs/promises";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -7,7 +8,7 @@ import { parse, stringify } from "yaml";
 import { useTempDirs, writeFiles } from "../../helpers/cli.ts";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
-  const original = await importOriginal<typeof import("node:fs/promises")>();
+  const original = await importOriginal<typeof PromisesModule>();
   return { ...original, rename: vi.fn(original.rename) };
 });
 

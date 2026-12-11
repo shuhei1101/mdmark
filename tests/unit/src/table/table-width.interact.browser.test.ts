@@ -1,12 +1,12 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { renderTableTools } from "../../../../src/table/table.part.ts";
+import type * as TableCodeWrapInteractModule from "../../../../src/table/table-code-wrap.interact.ts";
+import type * as TableWidthInteractModule from "../../../../src/table/table-width.interact.ts";
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 列の幅を自動で決める処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadTableWidth = (): Promise<
-  typeof import("../../../../src/table/table-width.interact.ts")
-> =>
+const loadTableWidth = (): Promise<typeof TableWidthInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/table/table-width.interact.ts",
@@ -17,9 +17,9 @@ const loadTableWidth = (): Promise<
 /** 表の中の長い行内のコードに折り返す位置を入れる処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadCodeWrap = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/table/table-code-wrap.interact.ts")
-    >("../../../../src/table/table-code-wrap.interact.ts"),
+    import.meta.glob<typeof TableCodeWrapInteractModule>(
+      "../../../../src/table/table-code-wrap.interact.ts",
+    ),
   );
 
 const detachers: Array<() => void> = [];
@@ -320,50 +320,52 @@ type MeasureCall = "append" | "rect" | "remove" | "head-width";
 const isProbe = (node: unknown): boolean =>
   node instanceof HTMLElement && node.style.visibility === "hidden";
 
-/** `append`・`getBoundingClientRect`・`remove`・`setProperty` を、元の処理を呼んだうえで計測に関わる呼び出しの順を記録する spy にする */
-const recordMeasureCalls = (): MeasureCall[] => {
-  const calls: MeasureCall[] = [];
-  const append = Element.prototype.append;
-  vi.spyOn(Element.prototype, "append").mockImplementation(function (
-    this: Element,
-    ...nodes: Array<Node | string>
-  ) {
-    if (nodes.some(isProbe)) {
-      calls.push("append");
-    }
-    append.apply(this, nodes);
-  });
-  const rect = Element.prototype.getBoundingClientRect;
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: Element) {
-      if (isProbe(this)) {
-        calls.push("rect");
-      }
-      return rect.call(this);
-    },
-  );
-  const remove = Element.prototype.remove;
-  vi.spyOn(Element.prototype, "remove").mockImplementation(function (
-    this: Element,
-  ) {
-    if (isProbe(this)) {
-      calls.push("remove");
-    }
-    remove.call(this);
-  });
-  const setProperty = CSSStyleDeclaration.prototype.setProperty;
-  vi.spyOn(CSSStyleDeclaration.prototype, "setProperty").mockImplementation(
-    function (
-      this: CSSStyleDeclaration,
-      ...args: Parameters<CSSStyleDeclaration["setProperty"]>
-    ) {
-      if (args[0] === "--mdmark-column-head-width") {
-        calls.push("head-width");
-      }
-      setProperty.apply(this, args);
-    },
-  );
-  return calls;
+/** `append`・`getBoundingClientRect`・`remove`・`setProperty` を元の処理を呼ぶ spy にし、計測に関わる呼び出しの順を読み出す関数を返却する */
+const recordMeasureCalls = (): (() => MeasureCall[]) => {
+  const append = vi.spyOn(Element.prototype, "append");
+  const rect = vi.spyOn(Element.prototype, "getBoundingClientRect");
+  const remove = vi.spyOn(Element.prototype, "remove");
+  const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, "setProperty");
+  /** 条件に合う呼び出しを、呼ばれた順の番号と組にする */
+  const picked = ({
+    kind,
+    orders,
+    hits,
+  }: {
+    kind: MeasureCall;
+    orders: number[];
+    hits: boolean[];
+  }): Array<{ kind: MeasureCall; order: number }> =>
+    hits.flatMap((...[hit, index]) =>
+      hit ? [{ kind, order: orders[index] ?? 0 }] : [],
+    );
+  return () =>
+    [
+      ...picked({
+        kind: "append",
+        orders: append.mock.invocationCallOrder,
+        hits: append.mock.calls.map((nodes) => nodes.some(isProbe)),
+      }),
+      ...picked({
+        kind: "rect",
+        orders: rect.mock.invocationCallOrder,
+        hits: rect.mock.contexts.map(isProbe),
+      }),
+      ...picked({
+        kind: "remove",
+        orders: remove.mock.invocationCallOrder,
+        hits: remove.mock.contexts.map(isProbe),
+      }),
+      ...picked({
+        kind: "head-width",
+        orders: setProperty.mock.invocationCallOrder,
+        hits: setProperty.mock.calls.map(
+          (args) => args[0] === "--mdmark-column-head-width",
+        ),
+      }),
+    ]
+      .sort((...[a, b]) => a.order - b.order)
+      .map((call) => call.kind);
 };
 
 /** 記録の中で、最初と最後に `kind` が出た位置 */
@@ -405,10 +407,11 @@ test("test_measure_columns_when_batched", async () => {
     cell: bodyCells[1],
     text: "hello-world",
   });
-  const calls = recordMeasureCalls();
+  const readCalls = recordMeasureCalls();
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証
+  const calls = readCalls();
   const appended = firstAndLast({ calls, kind: "append" });
   const rects = firstAndLast({ calls, kind: "rect" });
   const removed = firstAndLast({ calls, kind: "remove" });
@@ -874,7 +877,7 @@ test("test_attach_auto_column_widths_when_batched", async () => {
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   showPins(root);
-  const calls = recordMeasureCalls();
+  const readCalls = recordMeasureCalls();
   // 実行
   const handle = attachAutoColumnWidths({
     table,
@@ -885,7 +888,7 @@ test("test_attach_auto_column_widths_when_batched", async () => {
       longColumnMin: 45,
     },
   });
-  const recorded = [...calls];
+  const recorded = readCalls();
   vi.restoreAllMocks();
   detachers.push(handle.detach);
   // 検証

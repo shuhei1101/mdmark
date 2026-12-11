@@ -1,3 +1,4 @@
+import type * as PlaywrightModule from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
@@ -14,7 +15,7 @@ const open = async (id: string) => {
 
 /** 枠が `role="note"` でタイトルが「記載の警告」、枠が破線であることを確認する */
 const expectFrame = async (
-  warning: import("playwright").Locator,
+  warning: PlaywrightModule.Locator,
 ): Promise<void> => {
   await expect(warning.getAttribute("role")).resolves.toBe("note");
   await expect(

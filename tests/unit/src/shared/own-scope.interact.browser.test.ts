@@ -21,12 +21,20 @@ const HTML = [
   "</div>",
 ].join("");
 
+/** `selector` に当たる要素が無いときにテストを失敗させる */
+const missing = (selector: string): never => {
+  throw new Error(`要素が無い: ${selector}`);
+};
+
 test("test_owns_element", () => {
   const root = createRootFromHtml(HTML);
-  const outer = root.querySelector(".outer")!;
-  const range = root.querySelector(".mdmark-compare")!;
-  const body = root.querySelector<HTMLElement>(".mdmark-compare-body")!;
-  const inner = root.querySelector(".inner")!;
+  const outer = root.querySelector(".outer") ?? missing(".outer");
+  const range =
+    root.querySelector(".mdmark-compare") ?? missing(".mdmark-compare");
+  const body =
+    root.querySelector<HTMLElement>(".mdmark-compare-body") ??
+    missing(".mdmark-compare-body");
+  const inner = root.querySelector(".inner") ?? missing(".inner");
 
   expect(ownsElement({ root, element: outer })).toBe(true);
   expect(ownsElement({ root, element: range })).toBe(true);

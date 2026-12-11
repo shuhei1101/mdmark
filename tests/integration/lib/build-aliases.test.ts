@@ -1,9 +1,10 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 
 /** ビルドした配布物を Node で読み込む */
-const loadBuilt = async (): Promise<typeof import("../../../src/index.ts")> => {
+const loadBuilt = async (): Promise<typeof IndexModule> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
 };

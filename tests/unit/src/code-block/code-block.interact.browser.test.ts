@@ -1,12 +1,12 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as CodeBlockInteractModule from "../../../../src/code-block/code-block.interact.ts";
+import type * as CodeFoldInteractModule from "../../../../src/code-block/code-fold.interact.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import { createRoot, removeRoots } from "../../helpers/dom.ts";
 
 /** コードブロックの操作を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadCodeBlocks = (): Promise<
-  typeof import("../../../../src/code-block/code-block.interact.ts")
-> =>
+const loadCodeBlocks = (): Promise<typeof CodeBlockInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/code-block/code-block.interact.ts",
@@ -145,9 +145,7 @@ test("test_attach_code_copy_when_detached", async () => {
 });
 
 /** コードの行の畳みの操作を読み込む（ファイルが無い間は URL を組んで読み込む） */
-const loadCodeFolds = (): Promise<
-  typeof import("../../../../src/code-block/code-fold.interact.ts")
-> =>
+const loadCodeFolds = (): Promise<typeof CodeFoldInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/code-block/code-fold.interact.ts",

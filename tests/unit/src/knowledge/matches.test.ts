@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { DEFAULT_FEATURES } from "../../../../src/config.ts";
 import type { MdmarkAlias } from "../../../../src/knowledge/aliases.ts";
+import type * as DictionaryModule from "../../../../src/knowledge/dictionary.ts";
 import { buildDictionary } from "../../../../src/knowledge/dictionary.ts";
 import type { MdmarkIndex } from "../../../../src/knowledge/index-shape.ts";
 import { parseDocument } from "../../../../src/knowledge/references.ts";
@@ -8,10 +9,7 @@ import { glossaryDocument } from "../../helpers/index-fixtures.ts";
 
 // 辞書を作った回数を数えるため、元の関数を包む
 vi.mock("../../../../src/knowledge/dictionary.ts", async (importOriginal) => {
-  const original =
-    await importOriginal<
-      typeof import("../../../../src/knowledge/dictionary.ts")
-    >();
+  const original = await importOriginal<typeof DictionaryModule>();
   return { ...original, buildDictionary: vi.fn(original.buildDictionary) };
 });
 

@@ -1,10 +1,11 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { resolveConfig } from "../../../src/config.ts";
 import type { SyntaxImport } from "../../../src/highlight.ts";
+import type * as _MermaidModule from "../../../src/mermaid.ts";
 import { addStyles, createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 
 /** mermaid の処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadMermaid = (): Promise<typeof import("../../../src/mermaid.ts")> =>
+const loadMermaid = (): Promise<typeof _MermaidModule> =>
   import(
     /* @vite-ignore */ new URL("../../../src/mermaid.ts", import.meta.url).href
   );
@@ -465,8 +466,7 @@ const drawOptions = async ({
   source: string;
   config?: ReturnType<typeof resolveConfig>["mermaid"];
 }) => ({
-  mermaid: (await importMermaid())
-    .default as import("../../../src/mermaid.ts").MermaidModule,
+  mermaid: (await importMermaid()).default as _MermaidModule.MermaidModule,
   source,
   root: scope,
   scope,

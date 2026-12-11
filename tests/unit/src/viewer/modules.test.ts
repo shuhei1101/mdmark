@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as MermaidModule from "../../../../src/mermaid.ts";
 
 /** 埋めたモジュールを用意する処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadModules = () => import("../../../../src/viewer/modules.ts");
@@ -7,7 +8,7 @@ const loadModules = () => import("../../../../src/viewer/modules.ts");
 const loadHighlight = () => import("../../../../src/highlight.ts");
 
 /** mermaid のモジュールの記録を持つ処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadMermaid = (): Promise<typeof import("../../../../src/mermaid.ts")> =>
+const loadMermaid = (): Promise<typeof MermaidModule> =>
   import(
     /* @vite-ignore */ new URL("../../../../src/mermaid.ts", import.meta.url)
       .href

@@ -30,9 +30,9 @@ export const parseSetArgs = (args: string[]): SetArg[] =>
   args.map((arg) => {
     const index = arg.indexOf("=");
     if (index <= 0) {
-      throw new SetupError(
-        `--set ${arg} は {キー}={値} の構造で記載してください。`,
-      );
+      throw new SetupError({
+        message: `--set ${arg} は {キー}={値} の構造で記載してください。`,
+      });
     }
     return {
       path: arg.slice(0, index).split("."),
@@ -57,9 +57,9 @@ const assertNoIssues = (
   issues: Array<{ where: string; message: string }>,
 ): void => {
   if (issues.length > 0) {
-    throw new SetupError(
-      `${issues.map((issue) => `${issue.where}: ${issue.message}`).join("\n")}\n何も書き込んでいません。`,
-    );
+    throw new SetupError({
+      message: `${issues.map((issue) => `${issue.where}: ${issue.message}`).join("\n")}\n何も書き込んでいません。`,
+    });
   }
 };
 
@@ -156,9 +156,9 @@ export const writeConfig = async (options: {
     SETTINGS_ONLY_ROOTS.includes(set.path[0] ?? ""),
   );
   if (settingsOnly) {
-    throw new SetupError(
-      `${settingsOnly.path.join(".")} は端末の設定だけが持つキーです。mdmark.config.yaml には書き込めません。`,
-    );
+    throw new SetupError({
+      message: `${settingsOnly.path.join(".")} は端末の設定だけが持つキーです。mdmark.config.yaml には書き込めません。`,
+    });
   }
   const path = join(options.dir, CONFIG_FILE);
   const doc = await applySets({

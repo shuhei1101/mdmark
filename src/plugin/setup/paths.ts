@@ -24,7 +24,13 @@ export class SetupError extends Error {
   override name = "SetupError";
   readonly exitCode: 1 | 2 | 3;
 
-  constructor(message: string, exitCode: 1 | 2 | 3 = 1) {
+  constructor({
+    message,
+    exitCode = 1,
+  }: {
+    message: string;
+    exitCode?: 1 | 2 | 3;
+  }) {
     super(message);
     this.exitCode = exitCode;
   }
@@ -138,9 +144,9 @@ const parseYaml = ({ text, path }: { text: string; path: string }): unknown => {
   } catch (error) {
     if (error instanceof YAMLParseError) {
       const line = error.linePos?.[0].line ?? 1;
-      throw new SetupError(
-        `${path} の ${line} 行目を YAML として読み込めません。${error.message.split("\n")[0] ?? ""}`,
-      );
+      throw new SetupError({
+        message: `${path} の ${line} 行目を YAML として読み込めません。${error.message.split("\n")[0] ?? ""}`,
+      });
     }
     throw error;
   }
@@ -165,7 +171,9 @@ export const readYamlFile = async (options: {
     return { text, raw: {} };
   }
   if (typeof raw !== "object" || Array.isArray(raw)) {
-    throw new SetupError(`${options.path} がキーと値の構造ではありません。`);
+    throw new SetupError({
+      message: `${options.path} がキーと値の構造ではありません。`,
+    });
   }
   return { text, raw: raw as Record<string, unknown> };
 };

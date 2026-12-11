@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type * as CommentListPartModule from "../../../../src/comments/comment-list.part.ts";
 import {
   findTag,
   findTags,
@@ -8,9 +9,7 @@ import {
 } from "../../helpers/html.ts";
 
 /** コメントの一覧の部品を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadCommentList = (): Promise<
-  typeof import("../../../../src/comments/comment-list.part.ts")
-> =>
+const loadCommentList = (): Promise<typeof CommentListPartModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/comments/comment-list.part.ts",

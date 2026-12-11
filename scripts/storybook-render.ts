@@ -973,7 +973,7 @@ const storyDiffHtml = (args: PartArgs): string => {
 const storyIconSvg = (name: string): string | undefined => {
   const pascal = name.replace(
     /(^|-)([a-z0-9])/g,
-    (...[_, __, c]: [_: string, __: any, c: string]) => c.toUpperCase(),
+    (...[_, __, c]: [_: string, __: string, c: string]) => c.toUpperCase(),
   );
   const node =
     bundledIconNode(name) ?? (lucideIcons as Record<string, unknown>)[pascal];

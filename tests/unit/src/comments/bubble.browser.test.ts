@@ -1,12 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as BubbleModule from "../../../../src/comments/bubble.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 吹き出しのコメントの修正と削除の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBubble = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/comments/bubble.ts")>(
-      "../../../../src/comments/bubble.ts",
-    ),
+    import.meta.glob<typeof BubbleModule>("../../../../src/comments/bubble.ts"),
   );
 
 /** コメントの部品の HTML を読み込む */

@@ -1,10 +1,9 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as CodePreviewInteractModule from "../../../../src/code-block/code-preview.interact.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** 描いた結果の操作を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadPreviews = (): Promise<
-  typeof import("../../../../src/code-block/code-preview.interact.ts")
-> =>
+const loadPreviews = (): Promise<typeof CodePreviewInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/code-block/code-preview.interact.ts",

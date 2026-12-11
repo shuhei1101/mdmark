@@ -5,11 +5,12 @@ import typescript from "highlight.js/lib/languages/typescript";
 import yaml from "highlight.js/lib/languages/yaml";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderCodeBlock } from "../../../src/code-block/code-block.part.ts";
+import type * as HighlightModule from "../../../src/highlight.ts";
 import type { SyntaxImport } from "../../../src/highlight.ts";
 import { renderDoc } from "../helpers/render.ts";
 
 /** 色分けの処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ち、ほかのテストも巻き込むため、URL を組んで読み込む） */
-const loadHighlight = (): Promise<typeof import("../../../src/highlight.ts")> =>
+const loadHighlight = (): Promise<typeof HighlightModule> =>
   import(
     /* @vite-ignore */ new URL("../../../src/highlight.ts", import.meta.url)
       .href

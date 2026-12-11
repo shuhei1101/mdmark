@@ -1,10 +1,9 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as ClipboardInteractModule from "../../../../src/shared/clipboard.interact.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 
 /** クリップボードへ書き込む処理を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadClipboard = (): Promise<
-  typeof import("../../../../src/shared/clipboard.interact.ts")
-> =>
+const loadClipboard = (): Promise<typeof ClipboardInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/shared/clipboard.interact.ts",

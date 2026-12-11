@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
+import type * as IssuesModule from "../../../../src/cli/issues.ts";
 
 /** ずれを 1 行にする処理を読み込む（ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む。実装が無い間は各テストが個別に失敗する） */
-const loadIssues = (): Promise<
-  typeof import("../../../../src/cli/issues.ts")
-> =>
+const loadIssues = (): Promise<typeof IssuesModule> =>
   import(
     /* @vite-ignore */ new URL("../../../../src/cli/issues.ts", import.meta.url)
       .href

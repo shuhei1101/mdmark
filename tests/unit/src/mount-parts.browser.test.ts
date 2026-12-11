@@ -1,20 +1,18 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as MountPartsModule from "../../../src/mount-parts.ts";
+import type * as PartModulesModule from "../../../src/part-modules.ts";
 import { loadSource } from "../helpers/lazy.ts";
 
 /** 公開関数と部品を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMountParts = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../src/mount-parts.ts")>(
-      "../../../src/mount-parts.ts",
-    ),
+    import.meta.glob<typeof MountPartsModule>("../../../src/mount-parts.ts"),
   );
 
 /** 部品のモジュールを読み込む処理を読み込む */
 const loadPartModules = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../src/part-modules.ts")>(
-      "../../../src/part-modules.ts",
-    ),
+    import.meta.glob<typeof PartModulesModule>("../../../src/part-modules.ts"),
   );
 
 /** 代役の部品のモジュールが呼ばれたことを記録する場所 */

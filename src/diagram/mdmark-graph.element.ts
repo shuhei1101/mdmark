@@ -25,10 +25,17 @@ export const GRAPH_ELEMENT_NAME = "mdmark-graph";
 /** 操作できる部品のカスタム要素の名前 */
 export const PARAM_GRAPH_ELEMENT_NAME = "mdmark-param-graph";
 
+/** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
+const isElementClass = (value: unknown): value is typeof HTMLElement =>
+  typeof value === "function";
+
+/** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
+const emptyBase: unknown = function () {};
+
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
-  typeof HTMLElement === "undefined"
-    ? (class {} as unknown as typeof HTMLElement)
+  typeof HTMLElement === "undefined" && isElementClass(emptyBase)
+    ? emptyBase
     : HTMLElement;
 
 /** 部品の定義を `directive` のマーカーの範囲の Markdown にする */

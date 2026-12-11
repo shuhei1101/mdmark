@@ -1,8 +1,8 @@
 /** Standard Schema の仕様の型（https://standardschema.dev/）を複製したもの。mdmark は検査ライブラリに依存しない */
-export interface StandardSchemaV1<Input = unknown, Output = Input> {
+export type StandardSchemaV1<Input = unknown, Output = Input> = {
   /** 検査ライブラリが持つ仕様の入口 */
   readonly "~standard": StandardSchemaV1.Props<Input, Output>;
-}
+};
 
 export declare namespace StandardSchemaV1 {
   /** `~standard` の中身 */

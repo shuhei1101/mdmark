@@ -11,7 +11,7 @@ const VALID = {
 
 beforeEach(() => {
   // Node には要素が無いため、`instanceof HTMLElement` で通る代役を配置する
-  vi.stubGlobal("HTMLElement", class FakeElement {});
+  vi.stubGlobal("HTMLElement", function FakeElement() {});
 });
 
 afterEach(() => {

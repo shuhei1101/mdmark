@@ -11,6 +11,7 @@ import {
 } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
+import type * as NetModule from "node:net";
 import type { AddressInfo } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -752,7 +753,7 @@ export const startLibraryServer = async (options: {
   delayMs: number | "hang";
 }): Promise<LibraryServer> => {
   let count = 0;
-  const sockets = new Set<import("node:net").Socket>();
+  const sockets = new Set<NetModule.Socket>();
   const server: Server = createServer((...[_request, response]) => {
     count += 1;
     if (options.delayMs === "hang") {
@@ -941,7 +942,7 @@ export const watchChildProcesses = (): {
       continue;
     }
     originals.set(name, original);
-    childProcess[name] = function (this: unknown, ...args: unknown[]) {
+    childProcess[name] = function (...args: unknown[]) {
       if ((new Error().stack ?? "").includes(EXTENSION_BUNDLE)) {
         count += 1;
       }

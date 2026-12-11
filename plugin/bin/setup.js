@@ -16950,9 +16950,7 @@ var parseYaml = (text, path) => {
   } catch (error2) {
     if (error2 instanceof import_yaml2.YAMLParseError) {
       const line = error2.linePos?.[0].line ?? 1;
-      throw new SetupError(
-        `${path} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}`
-      );
+      throw new SetupError({ message: `${path} \u306E ${line} \u884C\u76EE\u3092 YAML \u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002${error2.message.split("\n")[0] ?? ""}` });
     }
     throw error2;
   }
@@ -16972,7 +16970,7 @@ var readYamlFile = async (options) => {
     return { text, raw: {} };
   }
   if (typeof raw !== "object" || Array.isArray(raw)) {
-    throw new SetupError(`${options.path} \u304C\u30AD\u30FC\u3068\u5024\u306E\u69CB\u9020\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002`);
+    throw new SetupError({ message: `${options.path} \u304C\u30AD\u30FC\u3068\u5024\u306E\u69CB\u9020\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002` });
   }
   return { text, raw };
 };
@@ -40893,25 +40891,18 @@ var readTimeoutSec = (env) => {
     return START_TIMEOUT_SEC;
   }
   if (!/^\d+$/.test(value)) {
-    throw new SetupError(
-      `MDMARK_START_TIMEOUT_SEC \u306E\u5024 ${value} \u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    );
+    throw new SetupError({ message: `MDMARK_START_TIMEOUT_SEC \u306E\u5024 ${value} \u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` });
   }
   return Number(value);
 };
-var portInUse = (port, detail) => new SetupError(
-  `\u30DD\u30FC\u30C8 ${port} \u3067 ${detail}\u3002\u307B\u304B\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u4F7F\u7528\u3057\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
-);
+var portInUse = (port, detail) => new SetupError({ message: `\u30DD\u30FC\u30C8 ${port} \u3067 ${detail}\u3002\u307B\u304B\u306E\u30D7\u30ED\u30BB\u30B9\u304C\u4F7F\u7528\u3057\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002` });
 var resolveLauncher2 = (options) => {
   const fromSetting = options.setting === "auto" ? options.systemdAvailable ? "systemd" : "tmux" : options.setting;
   const launcher = options.argument ?? fromSetting;
   const usable = launcher === "systemd" ? options.systemdAvailable : options.tmuxAvailable;
   if (!usable) {
     const missing = options.argument === void 0 && options.setting === "auto" ? "systemd --user \u3082 tmux \u3082\u4F7F\u3048\u307E\u305B\u3093" : launcher === "systemd" ? "systemd --user \u304C\u4F7F\u3048\u307E\u305B\u3093" : "tmux \u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093";
-    throw new SetupError(
-      `${missing}\u3002\u7AEF\u672B\u3092\u958B\u3044\u305F\u307E\u307E\u6B21\u306E\u30B3\u30DE\u30F3\u30C9\u3067\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u3092\u52D5\u304B\u3057\u3066\u304F\u3060\u3055\u3044: MDMARK_PORT=${options.port} ${options.command}`,
-      2
-    );
+    throw new SetupError({ message: `${missing}\u3002\u7AEF\u672B\u3092\u958B\u3044\u305F\u307E\u307E\u6B21\u306E\u30B3\u30DE\u30F3\u30C9\u3067\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u3092\u52D5\u304B\u3057\u3066\u304F\u3060\u3055\u3044: MDMARK_PORT=${options.port} ${options.command}`, exitCode: 2 });
   }
   return { launcher, migrate: options.argument === void 0 };
 };
@@ -41035,18 +41026,13 @@ var failSystemdStart = async (options) => {
   await run("systemctl", ["--user", "disable", "--now", unit]);
   const journal = await readJournalTail({ run, unit });
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve \u304C\u7D42\u308F\u3063\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
+    throw new SetupError({ message: `mdmark serve \u304C\u7D42\u308F\u3063\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
 ${journal}
-\u30DD\u30FC\u30C8\u304C\u4F7F\u7528\u3055\u308C\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
-    );
+\u30DD\u30FC\u30C8\u304C\u4F7F\u7528\u3055\u308C\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002` });
   }
-  throw new SetupError(
-    `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
+  throw new SetupError({ message: `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001unit ${unit} \u3092\u6B62\u3081\u307E\u3057\u305F\u3002journalctl --user -u ${unit} \u306E\u672B\u5C3E:
 ${journal}
-\u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`,
-    3
-  );
+\u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`, exitCode: 3 });
 };
 var startWithTmux = async (options) => {
   const { paths, session, run, sleep: sleep2 } = options;
@@ -41115,19 +41101,14 @@ var settleUnit = async (options) => {
 var failTmuxStart = async (options) => {
   const { waited, run, session, logPath } = options;
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve \u304C\u7D42\u308F\u308A\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
+    throw new SetupError({ message: `mdmark serve \u304C\u7D42\u308F\u308A\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
 ${await readLogTail(logPath)}
-\u30DD\u30FC\u30C8\u304C\u4F7F\u7528\u3055\u308C\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`
-    );
+\u30DD\u30FC\u30C8\u304C\u4F7F\u7528\u3055\u308C\u3066\u3044\u308B\u3068\u304D\u306F\u3001~/.claude/settings.json \u306E env \u306E MDMARK_PORT \u3092\u7A7A\u3044\u305F\u30DD\u30FC\u30C8\u306B\u5909\u3048\u3001\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u3082\u3046\u4E00\u5EA6\u958B\u3044\u3066 /mdmark:global-setup \u3092\u3082\u3046\u4E00\u5EA6\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002` });
   }
   await run("tmux", ["kill-session", "-t", `=${session}`]);
-  throw new SetupError(
-    `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u3092\u9589\u3058\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
+  throw new SetupError({ message: `\u5E38\u99D0\u30B5\u30FC\u30D0\u30FC\u304C\u5F85\u3061\u53D7\u3051\u308B\u307E\u3067\u306E\u4E0A\u9650\u3092\u8D85\u3048\u305F\u305F\u3081\u3001\u30BB\u30C3\u30B7\u30E7\u30F3 ${session} \u3092\u9589\u3058\u307E\u3057\u305F\u3002${logPath} \u306E\u672B\u5C3E:
 ${await readLogTail(logPath)}
-\u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`,
-    3
-  );
+\u53D6\u5F97\u306B\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u3082\u3046\u4E00\u5EA6 /mdmark:global-setup \u3092\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002`, exitCode: 3 });
 };
 var listServerTools = async (port) => {
   try {
@@ -41196,9 +41177,7 @@ var CONFIG_ENV = "MDMARK_CONFIG";
 var parseSetArgs = (args) => args.map((arg) => {
   const index = arg.indexOf("=");
   if (index <= 0) {
-    throw new SetupError(
-      `--set ${arg} \u306F {\u30AD\u30FC}={\u5024} \u306E\u69CB\u9020\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002`
-    );
+    throw new SetupError({ message: `--set ${arg} \u306F {\u30AD\u30FC}={\u5024} \u306E\u69CB\u9020\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002` });
   }
   return {
     path: arg.slice(0, index).split("."),
@@ -41217,10 +41196,8 @@ var readIfExists = async (path) => {
 };
 var assertNoIssues = (issues) => {
   if (issues.length > 0) {
-    throw new SetupError(
-      `${issues.map((issue2) => `${issue2.where}: ${issue2.message}`).join("\n")}
-\u4F55\u3082\u66F8\u304D\u8FBC\u3093\u3067\u3044\u307E\u305B\u3093\u3002`
-    );
+    throw new SetupError({ message: `${issues.map((issue2) => `${issue2.where}: ${issue2.message}`).join("\n")}
+\u4F55\u3082\u66F8\u304D\u8FBC\u3093\u3067\u3044\u307E\u305B\u3093\u3002` });
   }
 };
 var applySets = async (options) => {
@@ -41284,9 +41261,7 @@ var writeConfig = async (options) => {
     (set) => SETTINGS_ONLY_ROOTS2.includes(set.path[0] ?? "")
   );
   if (settingsOnly) {
-    throw new SetupError(
-      `${settingsOnly.path.join(".")} \u306F\u7AEF\u672B\u306E\u8A2D\u5B9A\u3060\u3051\u304C\u6301\u3064\u30AD\u30FC\u3067\u3059\u3002mdmark.config.yaml \u306B\u306F\u66F8\u304D\u8FBC\u3081\u307E\u305B\u3093\u3002`
-    );
+    throw new SetupError({ message: `${settingsOnly.path.join(".")} \u306F\u7AEF\u672B\u306E\u8A2D\u5B9A\u3060\u3051\u304C\u6301\u3064\u30AD\u30FC\u3067\u3059\u3002mdmark.config.yaml \u306B\u306F\u66F8\u304D\u8FBC\u3081\u307E\u305B\u3093\u3002` });
   }
   const path = join4(options.dir, CONFIG_FILE);
   const doc = await applySets({
@@ -41315,7 +41290,7 @@ var SCHEMAS = {
 var resolveRef = (ref) => {
   const schema = SCHEMAS[ref];
   if (schema === void 0) {
-    throw new SetupError(`Schema ${ref} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002`);
+    throw new SetupError({ message: `Schema ${ref} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002` });
   }
   return schema;
 };
@@ -41345,17 +41320,13 @@ var listKeys = async (options) => {
       })
     };
   }
-  throw new SetupError(
-    "keys \u306F --target settings \u304B\u3001--target config \u3068 --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3067\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002"
-  );
+  throw new SetupError({ message: "keys \u306F --target settings \u304B\u3001--target config \u3068 --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3067\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002" });
 };
 var checkLauncher = (launcher) => {
   if (launcher === void 0 || launcher === "systemd" || launcher === "tmux") {
     return launcher;
   }
-  throw new SetupError(
-    `start-server \u306E --launcher \u306B\u306F systemd \u304B tmux \u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF08${launcher}\uFF09\u3002${USAGE}`
-  );
+  throw new SetupError({ message: `start-server \u306E --launcher \u306B\u306F systemd \u304B tmux \u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\uFF08${launcher}\uFF09\u3002${USAGE}` });
 };
 var runCommand = async (options) => {
   const { values, positionals } = parseArgs({
@@ -41395,13 +41366,11 @@ var runCommand = async (options) => {
       });
     case "write-config":
       if (!values.dir) {
-        throw new SetupError(
-          "write-config \u306F --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3092\u4ED8\u3051\u3066\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002"
-        );
+        throw new SetupError({ message: "write-config \u306F --dir {\u6587\u66F8\u306E\u30D5\u30A9\u30EB\u30C0} \u3092\u4ED8\u3051\u3066\u547C\u3093\u3067\u304F\u3060\u3055\u3044\u3002" });
       }
       return await writeConfig({ ...base, dir: values.dir, sets });
     default:
-      throw new SetupError(USAGE);
+      throw new SetupError({ message: USAGE });
   }
 };
 var runSetup = async (options) => {

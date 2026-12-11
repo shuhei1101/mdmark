@@ -1,8 +1,9 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkViewHandle, MountHandle } from "../../../src/index.ts";
 import { VIEW_ICON_PATHS } from "../../../src/views/view.part.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 /** タイトル・状態・担当の列名 */
 const COLUMNS = ["タイトル", "状態", "担当"];

@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
+import type * as AliasSchemaModule from "../../../../src/cli/alias-schema.ts";
 
 /** 設定の aliases の行を Schema で検める処理を読み込む（ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む。実装が無い間は各テストが個別に失敗する） */
-const loadAliasSchema = (): Promise<
-  typeof import("../../../../src/cli/alias-schema.ts")
-> =>
+const loadAliasSchema = (): Promise<typeof AliasSchemaModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/cli/alias-schema.ts",

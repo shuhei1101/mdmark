@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
+import type * as AliasesModule from "../../../../src/knowledge/aliases.ts";
 
 /** エイリアスを作る処理を読み込む（ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む。実装が無い間は各テストが個別に失敗する） */
-const loadAliases = (): Promise<
-  typeof import("../../../../src/knowledge/aliases.ts")
-> =>
+const loadAliases = (): Promise<typeof AliasesModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/knowledge/aliases.ts",

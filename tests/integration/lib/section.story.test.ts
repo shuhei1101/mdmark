@@ -1,3 +1,4 @@
+import type * as PlaywrightModule from "playwright";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createBrowserHolder, pageOverflows } from "../story.ts";
 
@@ -7,7 +8,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 見出しの開閉のボタンの `::after`（開閉のマーカー）の変形を返却する */
-const markTransform = (page: import("playwright").Page): Promise<string> => {
+const markTransform = (page: PlaywrightModule.Page): Promise<string> => {
   return page
     .locator(".mdmark-section-toggle")
     .evaluate((element) => getComputedStyle(element, "::after").transform);

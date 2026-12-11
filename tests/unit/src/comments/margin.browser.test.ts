@@ -1,13 +1,12 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as MarginModule from "../../../../src/comments/margin.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 余白のマーカーの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMargin = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/comments/margin.ts")>(
-      "../../../../src/comments/margin.ts",
-    ),
+    import.meta.glob<typeof MarginModule>("../../../../src/comments/margin.ts"),
   );
 
 /** マーカーの行どうしが重ならないように空ける段落の上下の余白 */

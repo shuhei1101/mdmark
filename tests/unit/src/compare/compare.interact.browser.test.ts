@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as CompareInteractModule from "../../../../src/compare/compare.interact.ts";
 import { resolveConfig } from "../../../../src/config.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
 import {
@@ -11,9 +12,9 @@ import { loadSource } from "../../helpers/lazy.ts";
 /** 2 つの文を比べる範囲の操作を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadInteract = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/compare/compare.interact.ts")
-    >("../../../../src/compare/compare.interact.ts"),
+    import.meta.glob<typeof CompareInteractModule>(
+      "../../../../src/compare/compare.interact.ts",
+    ),
   );
 
 const detachers: Array<() => void> = [];

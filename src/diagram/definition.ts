@@ -360,35 +360,36 @@ const isType = ({
 };
 
 /** 定義を確認する間に集める読み込めない箇所 */
-class Problems {
-  readonly list: string[] = [];
-
+type Problems = {
+  readonly list: string[];
   /** 読み込めない箇所を追加する */
-  add(message: string): void {
-    this.list.push(message);
-  }
-
+  add: (message: string) => void;
   /** `value` が型に合うかを確認し、合わなければ読み込めない箇所を追加する。合うときだけ `true` */
-  expect({
-    value,
-    type,
-    path,
-  }: {
-    value: unknown;
-    type: ValueType;
-    path: string;
-  }): boolean {
-    if (isType({ value, type })) {
-      return true;
-    }
-    this.add(
-      value === undefined
-        ? `${path} がありません。${type}で記載してください`
-        : `${path} が${type}ではありません。${type}で記載してください`,
-    );
-    return false;
-  }
-}
+  expect: (args: { value: unknown; type: ValueType; path: string }) => boolean;
+};
+
+/** 空の読み込めない箇所の集まりを作る */
+const createProblems = (): Problems => {
+  const list: string[] = [];
+  const add = (message: string): void => {
+    list.push(message);
+  };
+  return {
+    list,
+    add,
+    expect: ({ value, type, path }) => {
+      if (isType({ value, type })) {
+        return true;
+      }
+      add(
+        value === undefined
+          ? `${path} がありません。${type}で記載してください`
+          : `${path} が${type}ではありません。${type}で記載してください`,
+      );
+      return false;
+    },
+  };
+};
 
 /** 値をオブジェクトとして取り出す。オブジェクトでなければ読み込めない箇所を追加して `undefined` を返却する */
 const asObject = ({
@@ -994,7 +995,7 @@ export const readDefinition = ({
       ],
     };
   }
-  const problems = new Problems();
+  const problems = createProblems();
   const source = asObject({ value: parsed.value, path: "定義", problems });
   if (source) {
     CHECKERS[directive](source, problems);

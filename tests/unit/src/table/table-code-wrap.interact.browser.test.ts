@@ -1,13 +1,14 @@
 import { afterEach, expect, test } from "vitest";
+import type * as TableCodeWrapInteractModule from "../../../../src/table/table-code-wrap.interact.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** 表の中の長い行内のコードに折り返す位置を入れる処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadCodeWrap = () =>
   loadSource(
-    import.meta.glob<
-      typeof import("../../../../src/table/table-code-wrap.interact.ts")
-    >("../../../../src/table/table-code-wrap.interact.ts"),
+    import.meta.glob<typeof TableCodeWrapInteractModule>(
+      "../../../../src/table/table-code-wrap.interact.ts",
+    ),
   );
 
 afterEach(() => {

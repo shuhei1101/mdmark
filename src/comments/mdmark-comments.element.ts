@@ -114,10 +114,17 @@ const PROPERTIES = [
   "selectionActions",
 ] as const;
 
+/** `extends` に渡せる関数かを確認する。HTMLElement の無い環境（Node）の基底に使用する */
+const isElementClass = (value: unknown): value is typeof HTMLElement =>
+  typeof value === "function";
+
+/** HTMLElement の無い環境（Node）で `extends` に渡す空の関数 */
+const emptyBase: unknown = function () {};
+
 /** HTMLElement の無い環境（Node）で読み込んでも失敗しない基底のクラス */
 const BaseElement: typeof HTMLElement =
-  typeof HTMLElement === "undefined"
-    ? (class {} as unknown as typeof HTMLElement)
+  typeof HTMLElement === "undefined" && isElementClass(emptyBase)
+    ? emptyBase
     : HTMLElement;
 
 /** 指定の誤り */

@@ -1,11 +1,10 @@
 import { afterEach, expect, test } from "vitest";
+import type * as PartStatesInteractModule from "../../../../src/shared/part-states.interact.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { createRootFromHtml, removeRoots } from "../../helpers/dom.ts";
 
 /** 部品の開閉の記録を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL で読み込む） */
-const loadPartStates = (): Promise<
-  typeof import("../../../../src/shared/part-states.interact.ts")
-> =>
+const loadPartStates = (): Promise<typeof PartStatesInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/shared/part-states.interact.ts",

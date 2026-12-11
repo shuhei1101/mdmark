@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type * as ComparePartModule from "../../../../src/compare/compare.part.ts";
 import {
   findTag,
   findTags,
@@ -11,7 +12,7 @@ import { loadSource } from "../../helpers/lazy.ts";
 /** 2 つの文を比べる部品を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPart = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/compare/compare.part.ts")>(
+    import.meta.glob<typeof ComparePartModule>(
       "../../../../src/compare/compare.part.ts",
     ),
   );

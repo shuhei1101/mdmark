@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { resolveConfig } from "../../../../src/config.ts";
+import type * as BlocksModule from "../../../../src/diff/blocks.ts";
 import type { DiffRevision, DiffSource } from "../../../../src/diff/source.ts";
 import { renderDocument } from "../../../../src/render/index.ts";
 import { loadSource } from "../../helpers/lazy.ts";
@@ -7,9 +8,7 @@ import { loadSource } from "../../helpers/lazy.ts";
 /** ブロックの色分けの処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadBlocks = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/diff/blocks.ts")>(
-      "../../../../src/diff/blocks.ts",
-    ),
+    import.meta.glob<typeof BlocksModule>("../../../../src/diff/blocks.ts"),
   );
 
 /** 差分の計算を読み込む（書き換えの見分けに既定の計算を指定する） */

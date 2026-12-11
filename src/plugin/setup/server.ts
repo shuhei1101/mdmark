@@ -190,9 +190,9 @@ const readTimeoutSec = (env: NodeJS.ProcessEnv): number => {
     return START_TIMEOUT_SEC;
   }
   if (!/^\d+$/.test(value)) {
-    throw new SetupError(
-      `MDMARK_START_TIMEOUT_SEC の値 ${value} は 0 以上の整数で記載してください。`,
-    );
+    throw new SetupError({
+      message: `MDMARK_START_TIMEOUT_SEC の値 ${value} は 0 以上の整数で記載してください。`,
+    });
   }
   return Number(value);
 };
@@ -205,9 +205,9 @@ const portInUse = ({
   port: number;
   detail: string;
 }): SetupError =>
-  new SetupError(
-    `ポート ${port} で ${detail}。ほかのプロセスが使用しているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
-  );
+  new SetupError({
+    message: `ポート ${port} で ${detail}。ほかのプロセスが使用しているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
+  });
 
 /** 引数・端末の設定・使用できる方法から、使用する起動の方法と移し替えをするかを決める */
 export const resolveLauncher = (options: {
@@ -234,10 +234,10 @@ export const resolveLauncher = (options: {
         : launcher === "systemd"
           ? "systemd --user が使えません"
           : "tmux が見つかりません";
-    throw new SetupError(
-      `${missing}。端末を開いたまま次のコマンドで常駐サーバーを動かしてください: MDMARK_PORT=${options.port} ${options.command}`,
-      2,
-    );
+    throw new SetupError({
+      message: `${missing}。端末を開いたまま次のコマンドで常駐サーバーを動かしてください: MDMARK_PORT=${options.port} ${options.command}`,
+      exitCode: 2,
+    });
   }
   return { launcher, migrate: options.argument === undefined };
 };
@@ -419,14 +419,14 @@ const failSystemdStart = async (options: {
   await run("systemctl", ["--user", "disable", "--now", unit]);
   const journal = await readJournalTail({ run, unit });
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve が終わったため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
-    );
+    throw new SetupError({
+      message: `mdmark serve が終わったため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
+    });
   }
-  throw new SetupError(
-    `常駐サーバーが待ち受けるまでの上限を超えたため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
-    3,
-  );
+  throw new SetupError({
+    message: `常駐サーバーが待ち受けるまでの上限を超えたため、unit ${unit} を止めました。journalctl --user -u ${unit} の末尾:\n${journal}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
+    exitCode: 3,
+  });
 };
 
 /** tmux のセッションで `mdmark serve` を起動して待ち受けを待つ */
@@ -511,15 +511,15 @@ const failTmuxStart = async (options: {
 }): Promise<never> => {
   const { waited, run, session, logPath } = options;
   if (waited === "exited") {
-    throw new SetupError(
-      `mdmark serve が終わりました。${logPath} の末尾:\n${await readLogTail(logPath)}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
-    );
+    throw new SetupError({
+      message: `mdmark serve が終わりました。${logPath} の末尾:\n${await readLogTail(logPath)}\nポートが使用されているときは、~/.claude/settings.json の env の MDMARK_PORT を空いたポートに変え、セッションをもう一度開いて /mdmark:global-setup をもう一度呼んでください。`,
+    });
   }
   await run("tmux", ["kill-session", "-t", `=${session}`]);
-  throw new SetupError(
-    `常駐サーバーが待ち受けるまでの上限を超えたため、セッション ${session} を閉じました。${logPath} の末尾:\n${await readLogTail(logPath)}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
-    3,
-  );
+  throw new SetupError({
+    message: `常駐サーバーが待ち受けるまでの上限を超えたため、セッション ${session} を閉じました。${logPath} の末尾:\n${await readLogTail(logPath)}\n取得に時間がかかっているので、もう一度 /mdmark:global-setup を呼んでください。`,
+    exitCode: 3,
+  });
 };
 
 /** 待ち受けているプロセスから MCP のツールの名前を受け取る。受け取れなければポートが使用されている `SetupError` を投げる */

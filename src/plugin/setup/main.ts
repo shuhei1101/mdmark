@@ -41,7 +41,7 @@ const SCHEMAS: Record<string, JsonSchema> = {
 const resolveRef = (ref: string): JsonSchema => {
   const schema = SCHEMAS[ref];
   if (schema === undefined) {
-    throw new SetupError(`Schema ${ref} を読み込めません。`);
+    throw new SetupError({ message: `Schema ${ref} を読み込めません。` });
   }
   return schema;
 };
@@ -78,9 +78,10 @@ const listKeys = async (options: {
       }),
     };
   }
-  throw new SetupError(
-    "keys は --target settings か、--target config と --dir {文書のフォルダ} で呼んでください。",
-  );
+  throw new SetupError({
+    message:
+      "keys は --target settings か、--target config と --dir {文書のフォルダ} で呼んでください。",
+  });
 };
 
 /** `start-server` の `--launcher` が `systemd`・`tmux`・省略のどれかかを確認する */
@@ -90,9 +91,9 @@ const checkLauncher = (
   if (launcher === undefined || launcher === "systemd" || launcher === "tmux") {
     return launcher;
   }
-  throw new SetupError(
-    `start-server の --launcher には systemd か tmux を指定してください（${launcher}）。${USAGE}`,
-  );
+  throw new SetupError({
+    message: `start-server の --launcher には systemd か tmux を指定してください（${launcher}）。${USAGE}`,
+  });
 };
 
 /** サブコマンドを実行し、結果の値を返却する */
@@ -140,13 +141,14 @@ const runCommand = async (options: {
       });
     case "write-config":
       if (!values.dir) {
-        throw new SetupError(
-          "write-config は --dir {文書のフォルダ} を付けて呼んでください。",
-        );
+        throw new SetupError({
+          message:
+            "write-config は --dir {文書のフォルダ} を付けて呼んでください。",
+        });
       }
       return await writeConfig({ ...base, dir: values.dir, sets });
     default:
-      throw new SetupError(USAGE);
+      throw new SetupError({ message: USAGE });
   }
 };
 

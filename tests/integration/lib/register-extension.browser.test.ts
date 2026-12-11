@@ -1,12 +1,13 @@
 import * as v from "valibot";
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type {
   MdmarkExtension,
   MdmarkExtensionModule,
   MountHandle,
 } from "../../../src/index.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 // 拡張のモジュールの代役と、404 を返却するモジュールの URL（手元の開発サーバーが配る）
 const GREET_PATH = "/fixtures/greet.js";

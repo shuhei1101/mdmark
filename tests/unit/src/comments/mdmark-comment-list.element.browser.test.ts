@@ -1,10 +1,9 @@
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import type * as MdmarkCommentListElementModule from "../../../../src/comments/mdmark-comment-list.element.ts";
 import { addStyles } from "../../helpers/dom.ts";
 
 /** コメントの一覧のカスタム要素を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadElement = (): Promise<
-  typeof import("../../../../src/comments/mdmark-comment-list.element.ts")
-> =>
+const loadElement = (): Promise<typeof MdmarkCommentListElementModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/comments/mdmark-comment-list.element.ts",

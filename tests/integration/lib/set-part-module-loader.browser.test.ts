@@ -1,8 +1,9 @@
 import { afterEach, expect, inject, test, vi } from "vitest";
+import type * as IndexModule from "../../../src/index.ts";
 import type { MdmarkComment, MountHandle } from "../../../src/index.ts";
 import { mapRange } from "../../unit/helpers/map.ts";
 
-type Built = typeof import("../../../src/index.ts");
+type Built = typeof IndexModule;
 
 /** 部品のモジュール */
 type PartModule = Record<string, unknown>;

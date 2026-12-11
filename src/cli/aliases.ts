@@ -15,20 +15,21 @@ const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
-/** 読み込む `aliases` の行か（`enabled: false`・`id` が空・`paths` が無い・前の行と同じ `id` の行は、`buildAliases` が使用しないためファイルも読み込まない） */
-const isReadRow = (
-  row: unknown,
-  rowIds: Set<string>,
-): row is Record<string, unknown> & { id: string; paths: unknown[] } => {
-  return (
-    isRecord(row) &&
-    row.enabled !== false &&
-    typeof row.id === "string" &&
-    row.id !== "" &&
-    Array.isArray(row.paths) &&
-    !rowIds.has(row.id)
-  );
-};
+/** 読み込む `aliases` の行かを確認する関数を作る（`enabled: false`・`id` が空・`paths` が無い・`rowIds` にある前の行と同じ `id` の行は、`buildAliases` が使用しないためファイルも読み込まない） */
+const isReadRowAfter =
+  (rowIds: Set<string>) =>
+  (
+    row: unknown,
+  ): row is Record<string, unknown> & { id: string; paths: unknown[] } => {
+    return (
+      isRecord(row) &&
+      row.enabled !== false &&
+      typeof row.id === "string" &&
+      row.id !== "" &&
+      Array.isArray(row.paths) &&
+      !rowIds.has(row.id)
+    );
+  };
 
 /** glob の並びに該当したファイル（重なりを除き、glob の順） */
 const filesOf = async ({
@@ -94,7 +95,7 @@ export const loadAliases = async (
   const rowIds = new Set<string>();
   const matched = new Set<string>();
   for (const [position, row] of rows.entries()) {
-    if (!isReadRow(row, rowIds)) {
+    if (!isReadRowAfter(rowIds)(row)) {
       continue;
     }
     rowIds.add(row.id);

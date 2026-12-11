@@ -9,8 +9,8 @@ declare module "vitest" {
 }
 
 /** ブラウザの結合テストが読み込む配布物を、一時フォルダの作業ツリーにビルドする */
-export default async function setup(project: TestProject) {
+export const setup = async (project: TestProject) => {
   const { root, dispose } = await createBuiltRoot();
   project.provide("builtRoot", root);
   return dispose;
-}
+};

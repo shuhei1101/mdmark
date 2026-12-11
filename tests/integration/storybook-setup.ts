@@ -207,7 +207,7 @@ const startBrowserServer = async (
 };
 
 /** Storybook と、各ファイルが接続する Chromium を 1 つ起動して温め、閲覧 URL と接続先をテストへ指定する */
-export default async function setup(project: TestProject) {
+export const setup = async (project: TestProject) => {
   const { url, stopAll } = await startStorybook();
   const browser = await startBrowserServer(url).catch((error: unknown) => {
     stopAll();
@@ -219,4 +219,4 @@ export default async function setup(project: TestProject) {
     browser.stop();
     stopAll();
   };
-}
+};

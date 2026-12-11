@@ -48,7 +48,7 @@ class ServeExitedError extends Error {
   /** 標準エラー */
   readonly stderr: string;
 
-  constructor(code: number, stderr: string) {
+  constructor({ code, stderr }: { code: number; stderr: string }) {
     super(
       `mdmark serve が待ち受ける前に終わった（終了コード ${code}）: ${stderr}`,
     );
@@ -300,7 +300,7 @@ export const useMcpServers = (): {
       }, POLL_INTERVAL_MS);
       void serve.exited.then((code) => {
         clearInterval(timer);
-        reject(new ServeExitedError(code, serve.stderr()));
+        reject(new ServeExitedError({ code, stderr: serve.stderr() }));
       });
     });
     return {
@@ -366,7 +366,7 @@ export const useMcpServers = (): {
 };
 
 /** ツールを呼び、内容のテキストと `isError` を返却する。`connectHttp` に作業のフォルダを指定したクライアントでは、`project_dir` にそのフォルダを入れる */
-export async function callTool({
+export const callTool = async ({
   client,
   name,
   args,
@@ -374,7 +374,7 @@ export async function callTool({
   client: Client;
   name: string;
   args: Record<string, unknown>;
-}): Promise<ToolResult> {
+}): Promise<ToolResult> => {
   const projectDir = projectDirs.get(client);
   const result = await client.callTool({
     name,
@@ -386,4 +386,4 @@ export async function callTool({
     isError: result.isError === true,
     texts: content.map((item) => item.text),
   };
-}
+};

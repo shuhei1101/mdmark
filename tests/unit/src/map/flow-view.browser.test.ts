@@ -1,5 +1,6 @@
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { FOCUS_MS } from "../../../../src/map/band.ts";
+import type * as LayoutModule from "../../../../src/map/layout.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import {
   addStyles,
@@ -11,8 +12,7 @@ import { renderDoc } from "../../helpers/render.ts";
 
 // 配置と並べる処理の呼び出しを数えられるようにする（既定は実際の処理を呼ぶ）
 vi.mock("../../../../src/map/layout.ts", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("../../../../src/map/layout.ts")>();
+  const actual = await importOriginal<typeof LayoutModule>();
   const separate = (actual as Record<string, unknown>).separateWires as
     | ((layout: unknown) => unknown)
     | undefined;

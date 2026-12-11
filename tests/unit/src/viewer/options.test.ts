@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
+import type * as OptionsModule from "../../../../src/viewer/options.ts";
 
 /** 埋めた描いた結果から mount の引数を作る処理を読み込む（ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む。実装が無い間は各テストが個別に失敗する） */
-const loadOptions = (): Promise<
-  typeof import("../../../../src/viewer/options.ts")
-> =>
+const loadOptions = (): Promise<typeof OptionsModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/viewer/options.ts",

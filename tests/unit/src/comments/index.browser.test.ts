@@ -1,14 +1,13 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import type * as IndexModule from "../../../../src/comments/index.ts";
 import { addStyles } from "../../helpers/dom.ts";
 import { loadSource } from "../../helpers/lazy.ts";
 
 /** コメントの部品のモジュールを読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadComments = () =>
   loadSource(
-    import.meta.glob<typeof import("../../../../src/comments/index.ts")>(
-      "../../../../src/comments/index.ts",
-    ),
+    import.meta.glob<typeof IndexModule>("../../../../src/comments/index.ts"),
   );
 
 const DOC_ID = "panel-setup";

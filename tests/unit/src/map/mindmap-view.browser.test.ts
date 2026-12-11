@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as StateModule from "../../../../src/map/state.ts";
 import type { MapState } from "../../../../src/map/state.ts";
 import { writeMapState } from "../../../../src/map/state.ts";
 import {
@@ -23,8 +24,7 @@ const loadConfig = () => import("../../../../src/config.ts");
 
 // 状態を書く処理は元の処理のまま呼び、渡した引数を記録する
 vi.mock("../../../../src/map/state.ts", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("../../../../src/map/state.ts")>();
+  const actual = await importOriginal<typeof StateModule>();
   return { ...actual, writeMapState: vi.fn(actual.writeMapState) };
 });
 

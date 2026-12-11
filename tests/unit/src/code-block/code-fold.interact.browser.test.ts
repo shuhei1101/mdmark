@@ -1,11 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
+import type * as CodeFoldInteractModule from "../../../../src/code-block/code-fold.interact.ts";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { createRoot, removeRoots } from "../../helpers/dom.ts";
 
 /** コードの行の畳みの操作を読み込む（実装が無い間は各テストが個別に失敗する。ファイルが無いと Vite の解決が失敗してテストファイルごと落ちるため、URL を組んで読み込む） */
-const loadCodeFolds = (): Promise<
-  typeof import("../../../../src/code-block/code-fold.interact.ts")
-> =>
+const loadCodeFolds = (): Promise<typeof CodeFoldInteractModule> =>
   import(
     /* @vite-ignore */ new URL(
       "../../../../src/code-block/code-fold.interact.ts",
