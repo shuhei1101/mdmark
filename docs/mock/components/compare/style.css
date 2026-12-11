@@ -101,9 +101,14 @@
     border-block-end: 0;
   }
   & > .mdmark-compare-legend {
-    flex: 1 1 auto;
+    flex: 1 1 16rem;
     min-inline-size: 0;
   }
+}
+
+/* 凡例が長いときは、見せ方の切り替えを次の行の右端へ送る */
+.mdmark-compare-bar:has(> .mdmark-compare-legend) {
+  flex-wrap: wrap;
 }
 
 /* 見せ方の切り替え: 3 つのボタンのセグメント。押した状態は面の色と文字の太さを変えずに背景色で示す */
