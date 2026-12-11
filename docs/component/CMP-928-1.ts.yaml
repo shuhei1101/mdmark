@@ -54,12 +54,12 @@ args:
     type: string
     required: false
     enabled_when: '`kind` が `same`・`change`・`del` のとき'
-    description: 1 つ目の文のブロックの描いた HTML。`unit` が `line`・`row` のときは、1 つ目の文の行だけを持ち、変えた行に `data-kind="del"` を付けたコードブロック・表
+    description: 1 つ目の文のブロックの描いた HTML。`unit` が `line`・`row` のときは、1 つ目の文の行だけを持ち、変えた行に `data-kind="del"` を付けたコードブロック・表。横並びで左右の行の高さを統一するため、2 つ目の文だけにある行の位置に `aria-hidden` の空きの行を含む
   - name: rows[].after
     type: string
     required: false
     enabled_when: '`kind` が `same`・`change`・`add` のとき'
-    description: 2 つ目の文のブロックの描いた HTML。`unit` が `line`・`row` のときは、2 つ目の文の行だけを持ち、変えた行に `data-kind="add"` を付けたコードブロック・表
+    description: 2 つ目の文のブロックの描いた HTML。`unit` が `line`・`row` のときは、2 つ目の文の行だけを持ち、変えた行に `data-kind="add"` を付けたコードブロック・表。横並びで左右の行の高さを統一するため、1 つ目の文だけにある行の位置に `aria-hidden` の空きの行を含む
   - name: rows[].merged
     type: string
     required: false
@@ -88,7 +88,7 @@ events:
     description: '`mount` が選んだ文の中身だけを出す。部品設計『タブ』のタブを選ぶと同じで、タブの組と選んだタブ名の保存は持たない'
   - name: 印刷する
     when: '`window` の `beforeprint`・`afterprint`'
-    description: '`mount` が `beforeprint` でタブの見せ方の範囲を `shown` を持たない状態（2 つの文を名前のタイトルつきで順に出す）にし、横並びの範囲は描く先の幅が 48rem 未満でも横並びで描き、`afterprint` で印刷の前の表示に戻す。見せ方のボタンは印刷の媒体で出さない'
+    description: '`mount` が `beforeprint` でタブの見せ方の範囲を `shown` を持たない状態（2 つの文を名前のタイトルつきで順に出す）にし、横並びの範囲は描く先の幅が 48rem 未満でも横並びで描き（部品設計『左右に並べる差分』に `printPair` を `true` で指定し、印刷の媒体で狭い幅の並びに切り替えない）、`afterprint` で印刷の前の表示に戻す。見せ方のボタンは印刷の媒体で出さない'
 states:
   - name: Unmounted
     description: '`render` が出した状態。2 つの文が名前をタイトルにして縦に並び、見せ方のボタンと差分の色が無い（印刷のタブの見せ方もこの見え方）'
@@ -215,11 +215,24 @@ states:
         value: '["変更前","変更後"]'
       - name: shown
         value: side-by-side
+  - name: SideBySidePrintNarrow
+    description: 描く先の幅 390px で横並びを選んだ範囲を、印刷の媒体で出した。見せ方のボタンが無く、左の列が `変更前`、右の列が `変更後` の 2 列のまま
+    viewport: mobile
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: mode
+        value: side-by-side
+      - name: shown
+        value: side-by-side
+    notes:
+      媒体: '印刷の媒体（Storybook で `page.emulateMedia({ media: "print" })`）で出す'
+      中身: '`rows` は SideBySide と同じ'
 uses:
   - component: CMP-472-22#
     how: タブの見せ方。`titles` に `names`、`selected` に `selected` を指定し、中身に `texts` を差し込む。タブの並びは見せ方のボタンと同じバーに配置する
   - component: CMP-472-67#
-    how: 横並びの見せ方。`rows` の `kind`・`before`・`after` を指定し、`before.heading`・`after.heading` に 2 つの文の名前を指定する
+    how: 横並びの見せ方。`rows` の `kind`・`before`・`after` を指定し、`before.heading`・`after.heading` に 2 つの文の名前、`printPair` に `true` を指定する
   - component: CMP-472-43#
     how: インラインの見せ方の `unit` が `block` の組の色（`change` は `del` のブロックの後に `add` のブロック）と、表の変えた行（`unit` `row`）
   - component: CMP-472-18#
@@ -251,7 +264,7 @@ notes:
     | 候補 | 判定 | 理由 |
     | --- | --- | --- |
     | タブの見せ方 | 既存を使用する（部品設計『タブ』） | 名前のタブで中身を切り替える役割が同じ |
-    | 横並びの見せ方 | 既存を広げる（部品設計『左右に並べる差分』に `before.heading`・`after.heading` を追加） | 2 つの本文のブロックの対を左右に向かい合わせる知識が同じで、列の見出しの文字だけが違う。見出しの文字は分岐用の引数でなく値 |
+    | 横並びの見せ方 | 既存を広げる（部品設計『左右に並べる差分』に `before.heading`・`after.heading`・`printPair` を追加） | 2 つの本文のブロックの対を左右に向かい合わせる知識が同じで、列の見出しの文字と印刷の媒体での並びだけが違う。見出しの文字は値で、2 列と狭い幅の並びの切り替えの条件を左右に並べる差分の 1 か所に保つため、印刷の並びもそちらの引数にする |
     | ブロック・表の行の差分の色 | 既存を使用する（部品設計『差分のブロック』） | 役割が同じ |
     | コードブロックの変えた行の色 | 既存を使用する（部品設計『コードブロック』の追加した行・削除した行） | 行の単位で追加・削除を示す役割が同じ |
     | `差分なし` の文 | 既存を広げる（部品設計『差分の状態の文』の `kind` に `identical` を追加） | 差分の場所に行の代わりに出す短い文の知識が同じで、文言だけが違う |
