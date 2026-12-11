@@ -191,7 +191,7 @@ functions:
         summary: 返却した要素を配置し、data-value に値を持たせる
         condition: '`state` の列に class `app-badge` の `span` を返却する `render`。2 行'
         mock: '`render` は引数を記録する'
-        expected: 2 つのセルが `span.app-badge` を持ち、`data-value` が値。`render` の第 2 引数がその行のオブジェクト
+        expected: 2 つのセルが `span.app-badge` を持ち、`data-value` が値。`render` の `row` がその行のオブジェクト
       - name: test_apply_cell_renderers_when_render_throws
         case: 異常
         summary: 例外を投げると値を文字で出す

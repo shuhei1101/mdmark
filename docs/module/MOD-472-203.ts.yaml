@@ -9,7 +9,7 @@ data_models:
     container: src/mount.ts
     usecase: 利用側のページが文書を描く
     role: DTO
-    summary: '`mount` の第 2 引数（公開の型）'
+    summary: '`mount` の引数（公開の型）'
     properties:
       - name: markdown
         type: string
@@ -655,7 +655,7 @@ functions:
       - name: opts
         type: MountOptions
         required: true
-        description: '`mount` の第 2 引数'
+        description: '`mount` の引数'
     returns:
       type: void
       description: 合えば何も返却しない
