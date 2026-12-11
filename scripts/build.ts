@@ -460,7 +460,6 @@ async function buildAndCheck(
   return reportProblems(await buildPlugin({ version, root }));
 }
 
-/** 前回の `dist/` とプラグインの生成物を削除してから、バージョンを決めて検査し、移行の手順を点検し、`dist/` を書き込んでサイズと対応ブラウザの下限を検査し、プラグインをビルドし、終了コードを返却する */
 /** 設定の JSON Schema の `features` の機能ごとの説明と既定を、機能の定義の並びで置き換える。書き換えたら `true`、中身が変わらないか Schema が無いときは `false` */
 export function writeConfigFeatures(root: string): boolean {
   const path = join(root, "schemas", "mdmark.config.schema.json");
@@ -488,6 +487,7 @@ export function writeConfigFeatures(root: string): boolean {
   return true;
 }
 
+/** 前回の `dist/` とプラグインの生成物を削除してから、バージョンを決めて検査し、設定の JSON Schema の `features` を機能の定義から書き込み、移行の手順を点検し、`dist/` を書き込んでサイズと対応ブラウザの下限を検査し、プラグインをビルドし、終了コードを返却する */
 export async function main(
   argv: string[],
   options: {
