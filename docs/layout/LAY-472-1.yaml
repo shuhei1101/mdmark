@@ -1540,14 +1540,16 @@ entries:
     children:
       - type: folder
         name: eslint
-        contents: Webview の ESLint の設定と npm の依存
+        contents: 全ての TypeScript の ESLint の設定・除外の一覧と npm の依存
         content_types:
           - tool_config
-          - vscode
         children:
           - type: file
             name: eslint.config.js
             contents: ESLint の設定
+          - type: file
+            name: eslint-suppressions.json
+            contents: 既存の違反をファイルと規則ごとの件数で固定する ESLint の除外の一覧
           - type: file
             name: package.json
             contents: ESLint とルールの npm の依存

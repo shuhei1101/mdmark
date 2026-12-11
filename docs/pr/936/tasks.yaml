@@ -85,8 +85,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T08:17:15.586801+00:00'
   - process: ドキュメント修正
-    status: todo
-    note: LIB-472-12・TP-472-1・CMD-472-1・files.yaml の tools/eslint/eslint.config.js の行
+    status: done
+    note: CMD-472-1 と files.yaml の行は、除外の一覧のファイルとコマンドができる実装の「関連ドキュメントの修正」で修正する
+    updated_by: planner
+    updated_at: '2026-12-11T08:30:49.638482+00:00'
   - process: 単体テスト作成
     status: todo
     note: tests/unit/scripts/eslint.test.ts に runEslint が除外の一覧の場所を ESLint に指定するケースを追加する
