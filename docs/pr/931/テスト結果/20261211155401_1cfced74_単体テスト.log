@@ -1,0 +1,305 @@
+# 単体テスト（Red）: commit 1cfced74（テストコードだけを追加した時点）
+# コマンド: npm run test:unit
+# 失敗 20 件のうち 17 件は実装が無いため（src/syntax-definitions.ts が無い・writeConfigFeatures が無い・図の部品の名前の拡張を優先しない）。
+# 残りの 3 件（tests/unit/vscode/...）は vscode/node_modules が無い作業ツリーで実行したため（esbuild-wasm を解決できない）。npm ci の後に再実行して pass した結果を末尾に記載する。
+# 実行前から pass したテストは無い。
+
+
+> test:unit
+> vitest run --project 'unit*'
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features
+
+ ❯ |unit| tests/unit/scripts/build.test.ts (38 tests | 3 failed) 6368ms
+   × test_write_config_features 29ms
+   × test_write_config_features_when_unchanged 19ms
+   × test_write_config_features_when_schema_missing 1ms
+ ❯ |unit| tests/unit/src/syntax-definitions.test.ts (13 tests | 13 failed) 484ms
+   × test_feature_defaults_match_config_design 55ms
+   × test_feature_defaults_match_config_schema 27ms
+   × test_feature_defaults_match_guide 119ms
+   × test_syntax_mark_features_known 59ms
+   × test_syntax_mark_features_match_schemas 70ms
+   × test_syntax_mark_features_match_style_handlers 65ms
+   × test_syntax_mark_features_match_guide 11ms
+   × test_legacy_examples_valid 6ms
+   × test_reserved_directives 15ms
+   × test_mark_defaults_keys_in_schema 15ms
+   × test_mark_defaults_match_data_design 6ms
+   × test_overridable_marks 11ms
+   × test_overridable_marks_disjoint_reserved 25ms
+ ❯ |unit| tests/unit/src/markdown/pure-blocks.logic.test.ts (11 tests | 1 failed) 179ms
+   × test_split_pure_blocks_when_diagram_extension 4ms
+ ❯ |unit| tests/unit/vscode/src/export/dist.test.ts (5 tests | 1 failed) 1760ms
+   × test_extension_bundle_keeps_dynamic_import 796ms
+ ❯ |unit| tests/unit/vscode/scripts/build.test.ts (2 tests | 2 failed) 638ms
+   × test_build_extension 452ms
+   × test_build_extension_when_tests 184ms
+ ❯ |unit| tests/unit/vscode/src/extensions-bundle.test.ts (2 tests | 2 skipped) 12ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/vscode/src/extensions-bundle.test.ts [ tests/unit/vscode/src/extensions-bundle.test.ts ]
+Error: Cannot find module 'esbuild-wasm/esbuild.wasm'
+Require stack:
+- /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/vscode/package.json
+ ❯ tests/unit/vscode/src/extensions-bundle.test.ts:24:13
+     22|   );
+     23|   await copyFile(
+     24|     require.resolve("esbuild-wasm/esbuild.wasm"),
+       |             ^
+     25|     join(extensionPath, "dist", "esbuild.wasm"),
+     26|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_write_config_features
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/scripts/build.test.ts
+ ❯ tests/unit/scripts/build.test.ts:1133:35
+    1131|   // 準備
+    1132|   const { writeConfigFeatures } = await loadBuild();
+    1133|   const { FEATURE_DEFINITIONS } = await import(
+       |                                   ^
+    1134|     "../../../src/syntax-definitions.ts"
+    1135|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_write_config_features_when_unchanged
+TypeError: writeConfigFeatures is not a function
+ ❯ tests/unit/scripts/build.test.ts:1165:3
+    1163|   const root = await createConfigSchemaRoot();
+    1164|   const path = join(root, "schemas", "mdmark.config.schema.json");
+    1165|   writeConfigFeatures(root);
+       |   ^
+    1166|   const before = (await stat(path)).mtimeMs;
+    1167|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  |unit| tests/unit/scripts/build.test.ts > test_write_config_features_when_schema_missing
+TypeError: writeConfigFeatures is not a function
+ ❯ tests/unit/scripts/build.test.ts:1181:19
+    1179|   createdRoots.push(root);
+    1180|   // 実行
+    1181|   const written = writeConfigFeatures(root);
+       |                   ^
+    1182|   // 検証
+    1183|   expect(written).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_feature_defaults_match_config_design
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:43:31
+     41| test("test_feature_defaults_match_config_design", async () => {
+     42|   // 準備
+     43|   const { featureDefaults } = await loadDefinitions();
+       |                               ^
+     44|   const design = await readYaml("docs/config/CFG-472-3.yaml");
+     45|   const rows = (design.settings as DesignRow[]).filter((row) =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_feature_defaults_match_config_schema
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:63:52
+     61| test("test_feature_defaults_match_config_schema", async () => {
+     62|   // 準備
+     63|   const { featureDefaults, FEATURE_DEFINITIONS } = await loadDefinitio…
+       |                                                    ^
+     64|   const schema = JSON.parse(
+     65|     await readRepoFile("schemas/mdmark.config.schema.json"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_feature_defaults_match_guide
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:81:31
+     79| test("test_feature_defaults_match_guide", async () => {
+     80|   // 準備
+     81|   const { featureDefaults } = await loadDefinitions();
+       |                               ^
+     82|   const guide = await readRepoFile("docs/guide/設定.mark.md");
+     83|   const expected: Record<string, boolean> = {};
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_known
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:102:55
+    100| test("test_syntax_mark_features_known", async () => {
+    101|   // 準備
+    102|   const { syntaxMarkFeatures, FEATURE_DEFINITIONS } = await loadDefini…
+       |                                                       ^
+    103|   // 実行
+    104|   const features = syntaxMarkFeatures();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_match_schemas
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:114:32
+    112| test("test_syntax_mark_features_match_schemas", async () => {
+    113|   // 準備
+    114|   const { MARK_DEFINITIONS } = await loadDefinitions();
+       |                                ^
+    115|   const { MARK_SCHEMAS } = await import("../../../src/render/mark-sche…
+    116|   // 実行
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_match_style_handlers
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:127:32
+    125| test("test_syntax_mark_features_match_style_handlers", async () => {
+    126|   // 準備
+    127|   const { MARK_DEFINITIONS } = await loadDefinitions();
+       |                                ^
+    128|   const { STACK_MARKERS } = await import("../../../src/mdmark-style/bl…
+    129|   const source = await readRepoFile("src/mdmark-style/blocks.ts");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_syntax_mark_features_match_guide
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:148:34
+    146| test("test_syntax_mark_features_match_guide", async () => {
+    147|   // 準備
+    148|   const { syntaxMarkFeatures } = await loadDefinitions();
+       |                                  ^
+    149|   const { RETIRED_DIAGRAM_DIRECTIVES } = await import(
+    150|     "../../../src/diagram/definition.ts"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_legacy_examples_valid
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:197:30
+    195| test("test_legacy_examples_valid", async () => {
+    196|   // 準備
+    197|   const { legacyExamples } = await loadDefinitions();
+       |                              ^
+    198|   const { validateMarkOptions } = await import(
+    199|     "../../../src/render/mark-schema.ts"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_reserved_directives
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:220:34
+    218| test("test_reserved_directives", async () => {
+    219|   // 準備
+    220|   const { reservedDirectives } = await loadDefinitions();
+       |                                  ^
+    221|   // 実行
+    222|   const reserved = reservedDirectives();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_mark_defaults_keys_in_schema
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:235:46
+    233| test("test_mark_defaults_keys_in_schema", async () => {
+    234|   // 準備
+    235|   const { MARK_DEFINITIONS, markDefaults } = await loadDefinitions();
+       |                                              ^
+    236|   // 実行・検証
+    237|   for (const [name, definition] of Object.entries(MARK_DEFINITIONS)) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_mark_defaults_match_data_design
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:255:46
+    253| test("test_mark_defaults_match_data_design", async () => {
+    254|   // 準備
+    255|   const { MARK_DEFINITIONS, markDefaults } = await loadDefinitions();
+       |                                              ^
+    256|   const checked: string[] = [];
+    257|   // 実行・検証
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_overridable_marks
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:292:32
+    290| test("test_overridable_marks", async () => {
+    291|   // 準備
+    292|   const { overridableMarks } = await loadDefinitions();
+       |                                ^
+    293|   // 実行
+    294|   const marks = overridableMarks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  |unit| tests/unit/src/syntax-definitions.test.ts > test_overridable_marks_disjoint_reserved
+Error: Cannot find module '/src/syntax-definitions.ts' imported from /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features/tests/unit/src/syntax-definitions.test.ts
+ ❯ tests/unit/src/syntax-definitions.test.ts:303:5
+    301|   // 準備
+    302|   const { overridableMarks, reservedDirectives, MARK_DEFINITIONS } =
+    303|     await loadDefinitions();
+       |     ^
+    304|   // 実行
+    305|   const overridable = overridableMarks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  |unit| tests/unit/src/markdown/pure-blocks.logic.test.ts > test_split_pure_blocks_when_diagram_extension
+AssertionError: expected [ 'figure' ] to deeply equal [ 'extension' ]
+
+- Expected
++ Received
+
+  [
+-   "extension",
++   "figure",
+  ]
+
+ ❯ tests/unit/src/markdown/pure-blocks.logic.test.ts:248:47
+    246|     const blocks = splitPureBlocks({ markdown, features: {} });
+    247|     // 検証
+    248|     expect(blocks.map((block) => block.kind)).toEqual(["extension"]);
+       |                                               ^
+    249|   } finally {
+    250|     resetExtensions();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension
+ FAIL  |unit| tests/unit/vscode/scripts/build.test.ts > test_build_extension_when_tests
+ FAIL  |unit| tests/unit/vscode/src/export/dist.test.ts > test_extension_bundle_keeps_dynamic_import
+Error: Build failed with 1 error:
+src/extensions-bundle.ts:3:25: ERROR: Could not resolve "esbuild-wasm/lib/browser.js"
+ ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1752:15
+ ❯ node_modules/esbuild/lib/main.js:1211:25
+ ❯ runOnEndCallbacks node_modules/esbuild/lib/main.js:1592:45
+ ❯ buildResponseToResult node_modules/esbuild/lib/main.js:1209:7
+ ❯ node_modules/esbuild/lib/main.js:1236:16
+ ❯ responseCallbacks.<computed> node_modules/esbuild/lib/main.js:886:9
+ ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:941:12
+ ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:864:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+
+ Test Files  6 failed | 352 passed (358)
+      Tests  20 failed | 3317 passed | 2 skipped (3339)
+   Start at  15:52:39
+   Duration  31.28s (worker 83%, tests 10%, import 5%, transform 3%)
+
+
+# --- vscode の依存を入れた後の再実行: npx vitest run --project 'unit*' tests/unit/vscode/scripts/build.test.ts tests/unit/vscode/src/export/dist.test.ts ---
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/bug-syntax-single-definition-of-marks-and-features
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  15:53:53
+   Duration  2.01s (tests 99%, transform 1%)
+

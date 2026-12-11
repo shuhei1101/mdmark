@@ -92,7 +92,7 @@ functions:
     title: ファイルツリーのマーカーの指定を読み込む
     container: src/tree/tree.syntax.ts
     summary: ファイルツリーのマーカーの設定（`validateMarkOptions` が `"all"` か 1 以上の整数に照らしてある）から `depth` と `wrap` を読み込む
-    description: '`depth` を省いたときは `open` を入れず、部品『ファイルツリー』の既定の開き方にする'
+    description: '`depth` を省いたときは `open` を入れず、部品『ファイルツリー』の既定の開き方にする（`markDefaults("tree")` の `depth` を参照しない。参照すると `data-open` が付き、部品の開閉の記録の `marker` が変わる）。`wrap` を省いたときは `markDefaults("tree")` の `wrap` にする'
     kind: 関数
     scope: internal
     args:

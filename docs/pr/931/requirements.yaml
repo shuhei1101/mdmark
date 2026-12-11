@@ -1,0 +1,78 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-49.yaml
+    impact: run_only
+    detail: 記法のマーカーの名前（図の部品を除く）で拡張を登録すると断るようになる。利用側の名前の拡張を登録して描く流れは変わらないが、登録の可否の判定を変えるため確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-44.yaml
+    impact: run_only
+    detail: 固有の部品を拡張で追加する流れは変わらないが、登録の可否の判定を変えるため確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 機能の既定とマーカーの対応を 1 か所の定義から導くよう変えるため、文書の描き方が変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-62.yaml
+    impact: run_only
+    detail: 機能の名前と既定を 1 か所の定義から導くよう変えるため、文書での上書きが変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: run_only
+    detail: 知っているマーカーと機能の名前を 1 か所の定義から導くよう変えるため、点検の結果が変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-53.yaml
+    impact: run_only
+    detail: 設定の JSON Schema の features に欠けていた機能が補完と説明に出るようになる。設定を作る流れは変わらない
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-97.yaml
+    impact: run_only
+    detail: 返答のマーカーをブロックにする処理の対応を定義と突き合わせるため、返答の描き方が変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: map の ID の既定を描く処理の中で決め直さないよう変えるため、図の描き方が変わらないことを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: 表のピン止めの既定を描く処理の中で決め直さないよう変えるため、表の描き方が変わらないことを確認する
+    depends_on: []
+docs:
+  - page: docs/guide/API.mark.md
+    new: false
+    change: registerExtension の directive の説明と Error（名前の重なり）の条件を、features・page と図の部品・廃止した flow・sequence を除く記法のマーカーに修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T06:13:46.434729+00:00'
+  - page: docs/guide/設定.mark.md
+    new: false
+    change: features の機能の一覧と既定を、記法・機能の定義と一致させる（テストで突き合わせる）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T06:42:19.638210+00:00'
+  - page: docs/guide/記法.mark.md
+    new: false
+    change: マーカーの一覧と、拡張で上書きできるマーカー（図の部品）の記述を、記法・機能の定義と一致させる（テストで突き合わせる）
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T06:42:19.638210+00:00'
+  - page: docs/guide/カスタマイズ-拡張を登録する.md
+    new: false
+    change: registerExtension で使用できない名前を、features・page と図の部品・廃止した flow・sequence を除く記法のマーカーに修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T06:18:01.376713+00:00'
+scope_out:
+  - item: 設定・マーカーの引数に由来しない内部の値の `??` の代替（src/bundle-module.ts の `TS_LOADERS[...] ?? "js"`・src/diagram/diagram.part.ts の `MAP_TOOL_ICONS[...] ?? "ellipsis"` など、表に無いキーの代替）
+    reason: 設定・記法の定義が持つ既定の複製ではなく、表の引き当ての代替で 1 か所にしか無いため対応しない
+    plan: none
+  - item: ガイド『CLI』の `diagram_invalid`・`retired_diagram` の行と、ガイド『点検する』の点検の項目の `er` の扱い
+    reason: 関連ドキュメントと実装の一致（`RETIRED_DIAGRAM_DIRECTIVES`）から外れているが、記法・機能の定義をまとめる今回の要望に含まれない
+    plan: '#932'

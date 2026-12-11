@@ -179,8 +179,8 @@ constants:
   - name: DEFAULT_FEATURES
     title: 機能の既定
     container: src/config.ts
-    summary: このバージョンが知っている機能とその既定。機能を作る Issue が行を追加する
-    value: '{ print: true, table: true, callout: true, tabs: true, steps: true, tree: true, badge: true, footnotes: true, annotations: true, code: true, syntax: true, toc: true, anchors: true, sections: true, "row-details": true, figures: true, diagrams: true, "diagram-resize": true, glossary: true, backlinks: true, html: true, hints: true, mermaid: true, views: true, comments: false, "html-scripts": false, "side-toc": true, "back-to-top": true, "markdown-buttons": true, "text-color": true, images: true, gallery: true, lightbox: true, media: true, "media-resize": true, gif: true, cards: true, icon: true, columns: true, highlight: true, kbd: true, details: true, pagebreak: true, include: true, wide: true, csv: true, "card-grid": true, frontmatter: false, map: true, compare: true }'
+    summary: このバージョンが知っている機能とその既定。機能を作る Issue は `FEATURE_DEFINITIONS` に行を追加する
+    value: '`featureDefaults()`（[syntax-definitions.ts](id:MOD-472-373#functions[featureDefaults])）の値'
     refs:
       - CFG-472-3#settings[features.print]
   - name: DEFAULT_LIBRARIES
@@ -334,7 +334,7 @@ functions:
 
       `media.width` は `MEDIA_PERCENT_PATTERN` に合う文字列のときだけ `media.width` に入れ、無い値・他の値・`100%` は `undefined` にする。`media.max-height` は `MEDIA_PERCENT_PATTERN` に合う文字列のときだけ `media.maxHeight` に入れ、無い値・他の値・`DEFAULT_MEDIA_MAX_HEIGHT` は `undefined` にする（既定の高さの上限は CSS の `80dvh` に任せる）。
 
-      `table.pin` は `through` のときだけ `through` にし、無い値・他の値は `each` にする。`table.pin_default` は `true` のときだけ `pinDefault` を `true` にし、無い値・他の値は `false` にする。
+      `table.pin` は `through` のときだけ `through` にし、無い値・他の値は `DEFAULT_TABLE_PIN_MODE`（`each`）にする。`table.pin_default` は `true` のときだけ `pinDefault` を `true` にし、無い値・他の値は `false` にする。
 
       `colorTheme` は `COLOR_THEMES` にあるときだけ取り、無い値・他の値・文字列でない値は `DEFAULT_COLOR_THEME` にする（例外を投げない）。
 

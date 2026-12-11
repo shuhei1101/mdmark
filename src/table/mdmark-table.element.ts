@@ -27,6 +27,7 @@ import {
   restoreTableState,
   type TableState,
 } from "./table.interact.ts";
+import { DEFAULT_TABLE_PIN_MODE } from "./table.logic.ts";
 import {
   renderPlainTable,
   renderTable,
@@ -248,7 +249,7 @@ export class MdmarkTableElement extends BaseElement {
     applyCellRenderers(wrapper, spec);
     const detachers = [
       attachTables(root, {
-        pinMode: "each",
+        pinMode: DEFAULT_TABLE_PIN_MODE,
         onStateChange: () => this.#sendState(wrapper),
         narrowTarget: this,
       }),

@@ -265,6 +265,13 @@ constants:
     role: 定数
     summary: 分岐のノードの押せる要素のスクリーンリーダー向けの名前の末尾（`（選択中）` はその後ろ。確認ログ『分岐のノードを読み上げで伝える文言』）。描いたときと、`flow-view.ts` が選択を写すときに使用する
     value: '"、分岐"'
+  - name: DEFAULT_MAP_ID
+    title: 図の番号の既定
+    container: src/map/map.part.ts
+    usecase: Mermaidと補足で図を描く
+    role: 定数
+    summary: 引数の `id` を省いた図の番号（ツールチップと矢じりの id の頭）。描く関数は `id` を省いたときにこの値を使用し、シーケンス図は後ろに `-seq` を付ける
+    value: '"map"'
 functions:
   - name: renderMapFlow
     title: mapの構成図のHTML

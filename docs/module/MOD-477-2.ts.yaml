@@ -27,7 +27,7 @@ constants:
   - name: MARK_SCHEMAS
     title: マーカーの JSON Schema の表
     container: src/render/mark-schema.ts
-    summary: 'マーカーの名前から `schemas/marks/{名前}.schema.json` を参照する表（ビルドが JSON を配布物にまとめる）。ER 図『マーカーの設定の共通の決まり』から辿るマーカーごとの ER 図と同じ内容で、共通のオブジェクトは `schemas/marks/common.schema.json` の `$defs`'
+    summary: 'マーカーの名前から `schemas/marks/{名前}.schema.json` を参照する表（ビルドが JSON を配布物にまとめる）。[マーカーの定義の表](id:MOD-472-373#constants[MARK_DEFINITIONS]) の `schema` を持つ行から作る。ER 図『マーカーの設定の共通の決まり』から辿るマーカーごとの ER 図と同じ内容で、共通のオブジェクトは `schemas/marks/common.schema.json` の `$defs`'
     description: '単体テストで、各 ER 図のテーブルの列（キーのパス・型・必須・選べる値）とスキーマが一致することを確認する'
 functions:
   - name: validateMarkOptions

@@ -62,8 +62,8 @@ constants:
   - name: RESERVED_DIRECTIVES
     title: 拡張に使用できないマーカーの名前
     container: src/extensions.ts
-    summary: '`features` と記法のマーカーの名前（`ReadonlySet<string>`）'
-    value: '["features", "table", "tabs", "steps", "section", "row-detail", "fig", "toc", "glossary", "compare"]'
+    summary: '`features`・`page` と、拡張で上書きできない記法のマーカーの名前（`ReadonlySet<string>`）'
+    value: '`reservedDirectives()`（[syntax-definitions.ts](id:MOD-472-373#functions[reservedDirectives])）の値'
   - name: extensions
     title: 拡張の登録表
     container: src/extensions.ts

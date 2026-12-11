@@ -7,6 +7,7 @@ import {
   ownBlock,
   tabBoundaryOf,
 } from "../shared/tokens.syntax.ts";
+import { markDefaults } from "../syntax-definitions.ts";
 import { renderSection } from "./section.part.ts";
 
 /** 見出しの中身の差し込みインターフェース */
@@ -69,7 +70,10 @@ function openSection(
     level,
     id: String(token.attrGet("id") ?? ""),
     title: TITLE_MARKER,
-    open: section?.options.open !== false,
+    open:
+      typeof section?.options.open === "boolean"
+        ? section.options.open
+        : markDefaults("section").open,
     toggle: false,
     anchor: false,
     body: SLOT_MARKER,

@@ -219,3 +219,34 @@ test("test_toc_list_when_named", async () => {
   // 検証
   expect(lines).toEqual(["- [メモ](#メモ-1)", "- [案 A](#メモ)"]);
 });
+
+// 図の部品のマーカーと同じ名前の拡張を優先する（正常系）
+test("test_split_pure_blocks_when_diagram_extension", async () => {
+  // 準備
+  const { splitPureBlocks } = await loadBlocks();
+  const { registerExtension, resetExtensions } = await import(
+    "../../../../src/extensions.ts"
+  );
+  resetExtensions();
+  registerExtension({
+    name: "chart",
+    directive: "chart",
+    load: async () => ({ draw: () => {} }),
+  });
+  const markdown = [
+    "<!-- chart -->",
+    "",
+    "中身",
+    "",
+    "<!-- /chart -->",
+    "",
+  ].join("\n");
+  try {
+    // 実行
+    const blocks = splitPureBlocks({ markdown, features: {} });
+    // 検証
+    expect(blocks.map((block) => block.kind)).toEqual(["extension"]);
+  } finally {
+    resetExtensions();
+  }
+});

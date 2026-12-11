@@ -4,6 +4,7 @@ import { extensionFor, RESERVED_DIRECTIVES } from "../extensions.ts";
 import { readMarkArgs } from "../render/mark-options.ts";
 import { MARK_PATTERN, SYNTAX_MARKS } from "../render/marks.ts";
 import { slugify, splitHeadingName } from "../section/heading.syntax.ts";
+import { overridableMarks } from "../syntax-definitions.ts";
 
 /** マーカーの名前と引数 */
 export type PureMark = {
@@ -142,11 +143,17 @@ function definitionOf(ranges: Range[]): unknown {
   }
 }
 
-/** マーカーの名前と機能から、ブロックの種類とオフかを決める */
+/** 同じ名前の拡張が先に使用される図の部品のマーカーの名前 */
+const OVERRIDABLE_MARKS = overridableMarks();
+
+/** マーカーの名前と機能から、ブロックの種類とオフかを決める。図の部品のマーカーは同じ名前の拡張を優先する */
 function classify(
   name: string,
   features: Record<string, boolean>,
 ): { kind: PureBlockKind; off: boolean } {
+  if (OVERRIDABLE_MARKS.has(name) && extensionFor(name)) {
+    return { kind: "extension", off: false };
+  }
   const figure = FIGURE_MARKS[name];
   if (figure !== undefined) {
     return features[figure] === false

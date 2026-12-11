@@ -65,6 +65,13 @@ constants:
     refs:
       - IF-472-35#request[opts.config.table.long_column_min]
     status: planned
+  - name: DEFAULT_TABLE_PIN_MODE
+    title: 表のピン止めの動きの既定
+    container: src/table/table.logic.ts
+    summary: 設定の `table.pin` が `through` でないときと、表の部品に `pinMode` を省いたときのピン止めの動き（`TablePinMode`）。`resolveConfig`・`table.part.ts`・`mdmark-table.element.ts` がこの値を参照する
+    value: '"each"'
+    refs:
+      - CFG-472-3#settings[table.pin]
 functions:
   - name: compareCells
     title: セルを比べる

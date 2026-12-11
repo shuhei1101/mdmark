@@ -3,6 +3,7 @@ import type { PartStates } from "../../../src/shared/part-states.interact.ts";
 import type { TableSortFilterStates } from "../../../src/table/table.interact.ts";
 import { wrapHtml } from "../helpers/charts.ts";
 import { createRoot, removeRoots } from "../helpers/dom.ts";
+import { INTERACTION_SETTINGS } from "../helpers/interact.ts";
 
 /** 操作を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadInteract = () => import("../../../src/interact.ts");
@@ -51,6 +52,7 @@ test("test_attach_interactions", async () => {
     attachInteractions({
       root,
       features: { ...features, tabs: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -97,7 +99,14 @@ test("test_attach_interactions_when_row_in_closed_section", async () => {
   });
   // 実行・検証: #ID のまま付ける
   history.replaceState(null, "", "#もも");
-  detachers.push(attachInteractions({ root, features, placement: "top" }));
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
   expect(hiddenWhenScrolled).toEqual([false]);
   expect(row?.hasAttribute("data-target")).toBe(true);
   // 実行・検証: セクションをもう一度閉じ、まとめた HTML の # の構造に変えて hashchange を送信する
@@ -122,11 +131,13 @@ test("test_attach_interactions_when_hints_off", async () => {
     attachInteractions({
       root: on.root,
       features: { ...on.features, hints: true },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
     attachInteractions({
       root: off.root,
       features: { ...off.features, hints: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -178,11 +189,13 @@ test("test_attach_interactions_when_code_off", async () => {
     attachInteractions({
       root: on.root,
       features: on.features,
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
     attachInteractions({
       root: off.root,
       features: { ...off.features, code: false, table: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -206,6 +219,7 @@ test("test_attach_interactions_when_tree_off", async () => {
     attachInteractions({
       root,
       features: { ...features, tree: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -226,6 +240,7 @@ test("test_attach_interactions_when_lightbox_off", async () => {
     attachInteractions({
       root,
       features: { ...features, lightbox: false, gif: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -269,6 +284,7 @@ test("test_attach_interactions_when_part_states", async () => {
   const detachFirst = attachInteractions({
     root: first.root,
     features: first.features,
+    ...INTERACTION_SETTINGS,
     placement: "top",
     partStates,
   });
@@ -294,7 +310,13 @@ test("test_attach_interactions_when_part_states", async () => {
   const { root, features } = createRoot(markdown);
   // 実行
   detachers.push(
-    attachInteractions({ root, features, placement: "top", partStates }),
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+      partStates,
+    }),
   );
   // 検証
   expect(
@@ -321,6 +343,7 @@ test("test_attach_interactions_when_media_off", async () => {
     attachInteractions({
       root,
       features: { ...features, media: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -342,6 +365,7 @@ test("test_attach_interactions_when_media_autoplay", async () => {
     attachInteractions({
       root,
       features: { ...features, media: true },
+      ...INTERACTION_SETTINGS,
       placement: "top",
       mediaAutoplay: () => false,
     }),
@@ -376,12 +400,14 @@ test("test_attach_interactions_when_code_wrap", async () => {
     attachInteractions({
       root: on.root,
       features: on.features,
+      ...INTERACTION_SETTINGS,
       placement: "top",
       codeWrap: true,
     } as Parameters<typeof attachInteractions>[0]),
     attachInteractions({
       root: off.root,
       features: { ...off.features, code: false, tree: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
       codeWrap: true,
     } as Parameters<typeof attachInteractions>[0]),
@@ -409,6 +435,7 @@ test("test_attach_interactions_when_media_ratio", async () => {
     attachInteractions({
       root: on.root,
       features: on.features,
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -417,6 +444,7 @@ test("test_attach_interactions_when_media_ratio", async () => {
     attachInteractions({
       root: off.root,
       features: { ...off.features, images: false, media: false },
+      ...INTERACTION_SETTINGS,
       placement: "top",
     }),
   );
@@ -468,6 +496,7 @@ test("test_attach_interactions_when_document_states", async () => {
   const detachFirst = attachInteractions({
     root: first.root,
     features: first.features,
+    ...INTERACTION_SETTINGS,
     placement: "top",
     tabStates,
     tableStates,
@@ -487,6 +516,7 @@ test("test_attach_interactions_when_document_states", async () => {
     attachInteractions({
       root,
       features,
+      ...INTERACTION_SETTINGS,
       placement: "top",
       tabStates,
       tableStates,
@@ -530,7 +560,14 @@ test("test_attach_interactions_when_compare_has_code_fold", async () => {
     ].join("\n"),
   );
   // 実行
-  detachers.push(attachInteractions({ root, features, placement: "top" }));
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
   const lines = [
     ...root.querySelectorAll<HTMLElement>(
       ".mdmark-compare-body .mdmark-code-line",

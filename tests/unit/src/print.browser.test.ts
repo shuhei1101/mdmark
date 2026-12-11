@@ -3,6 +3,7 @@ import {
   createRoot as createDocumentRoot,
   removeRoots,
 } from "../helpers/dom.ts";
+import { INTERACTION_SETTINGS } from "../helpers/interact.ts";
 
 /** 印刷の処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadPrint = () => import("../../../src/print.ts");
@@ -127,7 +128,14 @@ test("test_attach_print_when_syntax", async () => {
   // 準備
   const { attachInteractions } = await loadInteract();
   const { root, features } = createDocumentRoot(SYNTAX_MARKDOWN);
-  detachers.push(attachInteractions({ root, features, placement: "top" }));
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
   root.querySelectorAll<HTMLElement>('[role="tab"]')[1].click();
   await attachTracked(root, () => true);
   const section = root.querySelector<HTMLElement>('[id="section-閉じる"]');
@@ -166,7 +174,14 @@ test("test_attach_print_when_tree", async () => {
       "",
     ].join("\n"),
   );
-  detachers.push(attachInteractions({ root, features, placement: "top" }));
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
   await attachTracked(root, () => true);
   const button = [
     ...root.querySelectorAll<HTMLElement>(".mdmark-tree-toggle"),
@@ -210,7 +225,14 @@ test("test_attach_print_when_code_folded", async () => {
   // 準備
   const { attachInteractions } = await loadInteract();
   const { root, features } = createDocumentRoot(FOLDED_MARKDOWN);
-  detachers.push(attachInteractions({ root, features, placement: "top" }));
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
   await attachTracked(root, () => true);
   const lines = [...root.querySelectorAll<HTMLElement>(".mdmark-code-line")];
   const inner = root.querySelector<HTMLDetailsElement>(

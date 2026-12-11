@@ -1,0 +1,260 @@
+id: MOD-472-373
+visibility: internal
+title: ライブラリ本体 / 設定と機能 / syntax-definitions.ts
+lead: 記法・機能の定義（機能の名前・既定・説明と、マーカーの名前・機能・引数のスキーマ・今の書き方の例・拡張で上書きできるか・引数の既定）を 1 か所に持ち、記法・機能を追加するときに参照する。
+test_files:
+  - tests/unit/src/syntax-definitions.test.ts
+data_models:
+  - name: FeatureDefinition
+    title: 機能の定義
+    container: src/syntax-definitions.ts
+    usecase: 共通
+    summary: 機能 1 つの既定と説明
+    properties:
+      - name: default
+        type: boolean
+        description: 設定・文書で指定しないときのオン・オフ
+      - name: description
+        type: string
+        description: 設定の JSON Schema の `features.properties.{機能}.description` に書き出す説明
+  - name: MarkDefinition
+    title: マーカーの定義
+    container: src/syntax-definitions.ts
+    usecase: 共通
+    summary: 記法・機能・ページのマーカー 1 つの機能・引数のスキーマ・今の書き方の例・拡張で上書きできるか・引数の既定
+    properties:
+      - name: feature
+        type: keyof typeof FEATURE_DEFINITIONS | null
+        description: そのマーカーの記法の機能の名前。`features`・`page` のマーカーは `null`
+      - name: schema
+        type: object | undefined
+        description: 引数の JSON Schema（`schemas/marks/{名前}.schema.json` を読み込んだ値）。引数を検証しないマーカーは持たない
+      - name: example
+        type: string | undefined
+        description: 今の書き方の記載の警告に添える JSON のオブジェクトの例。持たないマーカーは `<!-- {名前} -->` を例にする
+      - name: overridable
+        type: boolean
+        description: 同じ名前の拡張・設定の `libraries` で上書きできるか。図の部品のマーカー（`chart`・`param`）と廃止した図の部品のマーカー（`flow`・`sequence`・`er`）だけが `true`
+      - name: defaults
+        type: Readonly<Record<string, unknown>>
+        description: 引数を省いたときの値（最上位のキーの固定の値だけ）。描く処理はこの値を参照し、値を直書きしない
+constants:
+  - name: FEATURE_DEFINITIONS
+    title: 機能の定義の表
+    container: src/syntax-definitions.ts
+    summary: 機能の名前から `FeatureDefinition` を参照する表（`as const satisfies Record<string, FeatureDefinition>`）。機能を作る Issue が行を追加する
+    value: 名前と既定は設計書『設定』（CFG-472-3）の `features.*` の行と同じ
+  - name: MARK_DEFINITIONS
+    title: マーカーの定義の表
+    container: src/syntax-definitions.ts
+    summary: マーカーの名前から `MarkDefinition` を参照する表（`as const satisfies Record<string, MarkDefinition>`）。記法を作る Issue が行を追加する
+    entries:
+      - key: table
+        value: "{ feature: \"table\", schema: table.schema.json, example: '<!-- table: {\"kind\": \"data\"} -->', overridable: false, defaults: {} }"
+      - key: tabs
+        value: "{ feature: \"tabs\", schema: tabs.schema.json, example: '<!-- tabs: {\"group\": \"os\"} -->', overridable: false, defaults: { wrap: false } }"
+      - key: steps
+        value: "{ feature: \"steps\", schema: steps.schema.json, example: '<!-- steps: {\"collapse\": {\"open\": true}} -->', overridable: false, defaults: {} }"
+      - key: tree
+        value: "{ feature: \"tree\", schema: tree.schema.json, example: '<!-- tree: {\"depth\": 2} -->', overridable: false, defaults: { depth: \"all\", wrap: false } }"
+      - key: section
+        value: "{ feature: \"sections\", schema: section.schema.json, example: '<!-- section: {\"open\": false} -->', overridable: false, defaults: { open: true } }"
+      - key: row-detail
+        value: "{ feature: \"row-details\", schema: row-detail.schema.json, example: '<!-- row-detail: {\"at\": 1} -->', overridable: false, defaults: {} }"
+      - key: fig
+        value: "{ feature: \"figures\", schema: fig.schema.json, example: '<!-- fig: {\"id\": \"flow\"} -->', overridable: false, defaults: {} }"
+      - key: toc
+        value: '{ feature: "toc", overridable: false, defaults: {} }'
+      - key: glossary
+        value: "{ feature: \"glossary\", schema: glossary.schema.json, example: '<!-- glossary: {\"term\": {\"column\": \"用語\"}, \"meaning\": {\"column\": \"意味\"}} -->', overridable: false, defaults: {} }"
+      - key: view
+        value: "{ feature: \"views\", schema: view.schema.json, example: '<!-- view: {\"board\": {\"group\": {\"column\": \"状態\"}}} -->', overridable: false, defaults: {} }"
+      - key: flow
+        value: '{ feature: "diagrams", overridable: true, defaults: {} }'
+      - key: sequence
+        value: '{ feature: "diagrams", overridable: true, defaults: {} }'
+      - key: chart
+        value: '{ feature: "diagrams", overridable: true, defaults: {} }'
+      - key: param
+        value: '{ feature: "diagrams", overridable: true, defaults: {} }'
+      - key: er
+        value: '{ feature: "diagrams", overridable: true, defaults: {} }'
+      - key: html
+        value: '{ feature: "html", overridable: false, defaults: {} }'
+      - key: code
+        value: "{ feature: \"code\", schema: code.schema.json, example: '<!-- code: {\"title\": \"app.ts\"} -->', overridable: false, defaults: { wrap: false, tree_warning: true, raw: false } }"
+      - key: gallery
+        value: "{ feature: \"gallery\", schema: gallery.schema.json, example: '<!-- gallery: {\"columns\": 3} -->', overridable: false, defaults: { columns: 2 } }"
+      - key: columns
+        value: '{ feature: "columns", overridable: false, defaults: {} }'
+      - key: column
+        value: '{ feature: "columns", overridable: false, defaults: {} }'
+      - key: details
+        value: "{ feature: \"details\", schema: details.schema.json, example: '<!-- details: {\"title\": \"補足\"} -->', overridable: false, defaults: { title: \"詳細\", open: false } }"
+      - key: pagebreak
+        value: '{ feature: "pagebreak", overridable: false, defaults: {} }'
+      - key: include
+        value: "{ feature: \"include\", schema: include.schema.json, example: '<!-- include: {\"path\": \"a.md\"} -->', overridable: false, defaults: {} }"
+      - key: wide
+        value: "{ feature: \"wide\", schema: wide.schema.json, example: '<!-- wide: {\"open\": false} -->', overridable: false, defaults: { open: true } }"
+      - key: cards
+        value: '{ feature: "card-grid", overridable: false, defaults: {} }'
+      - key: map
+        value: '{ feature: "map", overridable: false, defaults: { arrange: "tidy" } }'
+      - key: map-data
+        value: '{ feature: "map", overridable: false, defaults: {} }'
+      - key: compare
+        value: "{ feature: \"compare\", schema: compare.schema.json, example: '<!-- compare: {\"mode\": \"side-by-side\"} -->', overridable: false, defaults: {} }"
+      - key: features
+        value: "{ feature: null, schema: features.schema.json, example: '<!-- features: {\"toc\": false} -->', overridable: false, defaults: {} }"
+      - key: page
+        value: "{ feature: null, schema: page.schema.json, example: '<!-- page: {\"scheme\": \"dark\"} -->', overridable: false, defaults: {} }"
+functions:
+  - name: featureDefaults
+    title: 機能の既定を導く
+    container: src/syntax-definitions.ts
+    kind: 関数
+    scope: public
+    summary: '`FEATURE_DEFINITIONS` から機能の名前 → 既定の表を作る。`DEFAULT_FEATURES` の値になる'
+    returns:
+      type: Record<string, boolean>
+      description: 機能の名前から既定
+    unit_tests:
+      - name: test_feature_defaults_match_config_design
+        case: 正常
+        summary: 設定の設計書と一致する
+        condition: リポジトリの `docs/config/CFG-472-3.yaml` の `features.*` の行のキーと既定
+        mock: なし
+        expected: 名前と既定の食い違いが 0 件
+      - name: test_feature_defaults_match_config_schema
+        case: 正常
+        summary: コミットした設定の JSON Schema と一致する
+        condition: リポジトリの `schemas/mdmark.config.schema.json` の `features.properties` のキーと説明と `features.default`
+        mock: なし
+        expected: 名前・説明・既定の食い違いが 0 件
+      - name: test_feature_defaults_match_guide
+        case: 正常
+        summary: ガイド『設定』の機能の一覧と一致する
+        condition: リポジトリの `docs/guide/設定.mark.md` の `features` の機能の表の名前と既定
+        mock: なし
+        expected: 名前と既定の食い違いが 0 件
+  - name: syntaxMarkFeatures
+    title: 記法のマーカーの機能を導く
+    container: src/syntax-definitions.ts
+    kind: 関数
+    scope: public
+    summary: '`MARK_DEFINITIONS` のうち `feature` を持つマーカーから、マーカーの名前 → 機能の名前の表を作る。`SYNTAX_MARKS` の値になる'
+    returns:
+      type: Record<string, string>
+      description: マーカーの名前から機能の名前
+    unit_tests:
+      - name: test_syntax_mark_features_known
+        case: 正常
+        summary: マーカーの機能が全て機能の定義にある
+        condition: '`syntaxMarkFeatures()` の値'
+        mock: なし
+        expected: どの値も `FEATURE_DEFINITIONS` のキー
+      - name: test_syntax_mark_features_match_schemas
+        case: 正常
+        summary: 引数のスキーマを持つマーカーが `MARK_SCHEMAS` と一致する
+        condition: '`MARK_DEFINITIONS` のうち `schema` を持つマーカーの名前と、`MARK_SCHEMAS` のキー'
+        mock: なし
+        expected: 2 つの名前の集合が同じ
+      - name: test_syntax_mark_features_match_style_handlers
+        case: 正常
+        summary: mdmark-style の処理の表のマーカーが定義にある
+        condition: '`src/mdmark-style/blocks.ts` の `MARKER_HANDLERS` のキーと `STACK_MARKERS` の名前'
+        mock: なし
+        expected: どの名前も `MARK_DEFINITIONS` のキー
+      - name: test_syntax_mark_features_match_guide
+        case: 正常
+        summary: ガイド『記法』のマーカーの一覧と一致する
+        condition: リポジトリの `docs/guide/記法.mark.md` のマーカーの一覧の表の名前と機能
+        mock: なし
+        expected: 名前と機能の食い違いが 0 件
+  - name: legacyExamples
+    title: 今の書き方の例を導く
+    container: src/syntax-definitions.ts
+    kind: 関数
+    scope: public
+    summary: '`MARK_DEFINITIONS` のうち `example` を持つマーカーから、マーカーの名前 → 例の表を作る。`LEGACY_EXAMPLES` の値になる'
+    returns:
+      type: Record<string, string>
+      description: マーカーの名前から例
+    unit_tests:
+      - name: test_legacy_examples_valid
+        case: 正常
+        summary: 例が引数のスキーマに合う
+        condition: '`legacyExamples()` の各例の JSON のオブジェクトを `validateMarkOptions` で検証する'
+        mock: なし
+        expected: どの例も `problems` と `unknownKeys` が空
+  - name: reservedDirectives
+    title: 拡張に使用できない名前を導く
+    container: src/syntax-definitions.ts
+    kind: 関数
+    scope: public
+    summary: '`MARK_DEFINITIONS` のうち `overridable` が `false` のマーカーの名前の集合を作る。`RESERVED_DIRECTIVES` の値になる'
+    returns:
+      type: ReadonlySet<string>
+      description: 拡張に使用できない名前
+    unit_tests:
+      - name: test_reserved_directives
+        case: 正常
+        summary: 図の部品を除く記法のマーカーと features・page を予約する
+        condition: '`reservedDirectives()` の値'
+        mock: なし
+        expected: '`features`・`page`・`table`・`tree`・`view`・`map` を持ち、`flow`・`sequence`・`chart`・`param`・`er` を持たない'
+  - name: markDefaults
+    title: マーカーの引数の既定を参照する
+    container: src/syntax-definitions.ts
+    kind: 関数
+    scope: public
+    summary: マーカーの名前の `defaults` を返却する
+    args:
+      - name: name
+        type: keyof typeof MARK_DEFINITIONS
+        required: true
+        description: マーカーの名前
+    returns:
+      type: Readonly<Record<string, unknown>>
+      description: 引数の既定
+    unit_tests:
+      - name: test_mark_defaults_keys_in_schema
+        case: 正常
+        summary: 既定のキーが引数のスキーマにある
+        condition: '`schema` を持つマーカーの `defaults` のキー'
+        mock: なし
+        expected: どのキーもそのマーカーのスキーマの `properties` のキー
+      - name: test_mark_defaults_match_data_design
+        case: 正常
+        summary: 既定がマーカーの設定のデータ設計と一致する
+        condition: リポジトリの `docs/data/DATA-472-13.yaml`〜`DATA-472-32.yaml` のうちマーカー 1 つの設定のデータの `fields` の行の、`description` の `省くと` の後ろの値
+        mock: なし
+        expected: '`defaults` の各キーの値と、同じキーの行の `省くと` の後ろの値が同じで、最上位のキー（`.` を持たない `key`）で `省くと` の後ろに固定の値を持つ行が全て `defaults` にある'
+  - name: overridableMarks
+    title: 拡張で上書きできるマーカーを導く
+    container: src/syntax-definitions.ts
+    kind: 関数
+    scope: public
+    summary: '`MARK_DEFINITIONS` のうち `overridable` が `true` のマーカーの名前の集合を作る'
+    returns:
+      type: ReadonlySet<string>
+      description: 拡張・設定の `libraries` で上書きできるマーカーの名前
+    unit_tests:
+      - name: test_overridable_marks
+        case: 正常
+        summary: 図の部品のマーカーだけを返却する
+        condition: '`overridableMarks()` の値'
+        mock: なし
+        expected: '`flow`・`sequence`・`chart`・`param`・`er` の 5 件だけ'
+      - name: test_overridable_marks_disjoint_reserved
+        case: 正常
+        summary: 上書きできる名前と予約した名前が重ならない
+        condition: '`overridableMarks()` と `reservedDirectives()`'
+        mock: なし
+        expected: 2 つの集合の共通部分が空で、和が `MARK_DEFINITIONS` のキーの全て
+tags:
+  - name: topic:マーカー
+  - name: topic:記法
+  - name: topic:機能フラグ
+  - name: topic:設定

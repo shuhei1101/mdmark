@@ -227,12 +227,12 @@ flows:
       - 'その後 `<!-- greet: {"target": "world"} -->` を `mount` しても、マーカーの場所が配置されない（未知のマーカーとして取り除かれる）'
     test: test_error_when_extension_invalid
   - name: 異常系（名前の重なり・Error）
-    summary: 記法のマーカーや登録済みの拡張と同じ directive は登録せずに Error を投げる
+    summary: 拡張で上書きできない記法のマーカーや登録済みの拡張と同じ directive は登録せずに Error を投げる
     setup:
       - name: 配布物を読み込んだページ
         description: 正常系と同じ。正常系の拡張を登録済み
       - name: 名前の重なる拡張
-        description: '`directive` が `table` の拡張と、`directive` が `greet` の 2 つ目の拡張'
+        description: '`directive` が `table` の拡張と、`directive` が `tree` の拡張と、`directive` が `greet` の 2 つ目の拡張'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -244,13 +244,15 @@ flows:
         participant M as mdmark
         P->>M: registerExtension({ directive: "table", ... })
         M-->>P: Error
+        P->>M: registerExtension({ directive: "tree", ... })
+        M-->>P: Error
         P->>M: registerExtension({ directive: "greet", ... })
         M-->>P: Error
       ```
 
       <!-- /map -->
     expected:
-      - どちらの呼び出しも `Error` を投げ、メッセージに重なった名前を含む
+      - 3 つの呼び出しがどれも `Error` を投げ、メッセージに重なった名前を含む
       - 'その後 `<!-- greet: {"target": "world"} -->` を `mount` すると、最初に登録した拡張の `load` が呼ばれる'
     test: test_error_when_directive_taken
   - name: 正常系（部品の定義を指定する）
@@ -368,9 +370,9 @@ request:
     required: true
     location: argument
     description: '拡張のマーカーの名前（`<!-- {directive}: {JSON のオブジェクト} -->`）'
-    constraints: 英小文字で始まり、英小文字・数字・`-` だけ。`features` と記法のマーカー（`table`・`tabs`・`steps`・`section`・`row-detail`・`fig`・`toc`）と登録済みの拡張の `directive` は使用できない
+    constraints: 英小文字で始まり、英小文字・数字・`-` だけ。`features`・`page` と、記法・機能の定義で拡張で上書きできないマーカー（図の部品のマーカー `chart`・`param` と廃止した `flow`・`sequence`・`er` を除く記法のマーカー）と、登録済みの拡張の `directive` は使用できない
     example: greet
-    notes: 設定の `libraries` や図の部品のマーカー（`chart`・`param`・`er`）と、廃止した `flow`・`sequence` と同じ名前のときは、拡張を優先する。この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない
+    notes: 設定の `libraries` や図の部品のマーカー（`chart`・`param`）と、廃止した `flow`・`sequence`・`er` と同じ名前のときは、拡張を優先する。この名前で登録した拡張はそのまま動き、そのページではその名前の図の部品を描かず、廃止した図の範囲の警告も出さない
   - name: extension.load
     type: () => Promise<MdmarkExtensionModule>
     required: true
@@ -425,8 +427,8 @@ exceptions:
     condition: '`name` が空、`directive` がマーカーの名前の書式に合わない、`load` が関数でない、または `schema` が `~standard` を持たない'
     notes: 登録しない。メッセージに合わない項目の名前を含める
   - name: Error（名前の重なり）
-    condition: '`directive` が `features`・記法のマーカー、または登録済みの拡張の `directive` と同じ'
-    notes: 登録しない。ビューのマーカー `view` も記法のマーカーとして予約する。メッセージに重なった名前を含める
+    condition: '`directive` が `features`・`page`・拡張で上書きできない記法のマーカー、または登録済みの拡張の `directive` と同じ'
+    notes: 登録しない。メッセージに重なった名前を含める
 constraints:
   - item: マーカーの引数の構造
     constraint: '`MdmarkMarkArgs` は `{ options: Record<string, unknown>; definition?: unknown }`。

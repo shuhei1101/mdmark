@@ -345,9 +345,13 @@ test("test_error_when_directive_taken", async () => {
   // 実行・検証
   const reserved = () =>
     built.registerExtension({ ...second.extension, directive: "table" });
+  const syntax = () =>
+    built.registerExtension({ ...second.extension, directive: "tree" });
   const duplicated = () => built.registerExtension(second.extension);
   expect(reserved).toThrow(Error);
   expect(reserved).toThrow("table");
+  expect(syntax).toThrow(Error);
+  expect(syntax).toThrow("tree");
   expect(duplicated).toThrow(Error);
   expect(duplicated).toThrow("greet");
   mountTracked(built, el, '<!-- greet: {"target": "world"} -->\n');

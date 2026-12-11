@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { PartStates } from "../../../../src/shared/part-states.interact.ts";
 import { restoreClipboard, stubClipboard } from "../../helpers/clipboard.ts";
 import { addStyles, createRoot, removeRoots } from "../../helpers/dom.ts";
+import { INTERACTION_SETTINGS } from "../../helpers/interact.ts";
 
 /** 操作を付ける処理を読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadInteract = () => import("../../../../src/interact.ts");
@@ -73,7 +74,14 @@ async function attach(markdown: string): Promise<HTMLElement> {
   addStyles();
   const { attachInteractions } = await loadInteract();
   const { root, features } = createRoot(markdown);
-  detachers.push(attachInteractions({ root, features, placement: "top" }));
+  detachers.push(
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+    }),
+  );
   return root;
 }
 
@@ -240,6 +248,7 @@ test("test_attach_table_tree_when_states", async () => {
   const detachFirst = attachInteractions({
     root: first.root,
     features: first.features,
+    ...INTERACTION_SETTINGS,
     placement: "top",
     partStates,
   });
@@ -251,7 +260,13 @@ test("test_attach_table_tree_when_states", async () => {
   const { root, features } = createRoot(markdown);
   // 実行
   detachers.push(
-    attachInteractions({ root, features, placement: "top", partStates }),
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+      partStates,
+    }),
   );
   // 検証: aliases[] の子孫は畳んだまま始まる
   expect(rowOf(root, "aliases[].id").hidden).toBe(true);
@@ -272,6 +287,7 @@ test("test_attach_table_tree_when_example_states", async () => {
   const detachFirst = attachInteractions({
     root: first.root,
     features: first.features,
+    ...INTERACTION_SETTINGS,
     placement: "top",
     partStates,
   });
@@ -283,7 +299,13 @@ test("test_attach_table_tree_when_example_states", async () => {
   const { root, features } = createRoot(EXAMPLE_DOC);
   // 実行
   detachers.push(
-    attachInteractions({ root, features, placement: "top", partStates }),
+    attachInteractions({
+      root,
+      features,
+      ...INTERACTION_SETTINGS,
+      placement: "top",
+      partStates,
+    }),
   );
   // 検証
   expect([...partStates.keys()].some((key) => key.endsWith("#example"))).toBe(

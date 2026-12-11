@@ -219,16 +219,16 @@ export function attachInteractions(options: {
   features: Record<string, boolean>;
   /** 既定を適用した設定の、本文の用語・脚注のツールチップを出す場所 */
   placement: TooltipPlacement;
-  /** 既定を適用した設定の、図・ヒント・グラフの項目のツールチップを出す場所（既定 `bottom`） */
-  diagramPlacement?: TooltipPlacement;
+  /** 既定を適用した設定の、図・ヒント・グラフの項目のツールチップを出す場所 */
+  diagramPlacement: TooltipPlacement;
   /** 描いた操作できる部品の定義。`div.mdmark-param` の並びと同じ順（既定 `[]`） */
   paramDefinitions?: MdmarkParamDefinition[];
-  /** 既定を適用した設定の、表のピン止めの動き（既定 `each`） */
-  pinMode?: TablePinMode;
-  /** 既定を適用した設定の、描いた直後に既定の列を留めるか（既定 `false`） */
-  pinDefault?: boolean;
-  /** 既定を適用した設定の、マーカーの無いコードブロックとファイルツリーを描いた直後に折り返すか（既定 `false`） */
-  codeWrap?: boolean;
+  /** 既定を適用した設定の、表のピン止めの動き */
+  pinMode: TablePinMode;
+  /** 既定を適用した設定の、描いた直後に既定の列を留めるか */
+  pinDefault: boolean;
+  /** 既定を適用した設定の、マーカーの無いコードブロックとファイルツリーを描いた直後に折り返すか */
+  codeWrap: boolean;
   /** 既定を適用した設定の、長文の列の最小の幅（em） */
   longColumnMin?: number;
   /** 列の表示を切り替えたときに通知する */
@@ -256,11 +256,11 @@ export function attachInteractions(options: {
     root: options.root,
     features: options.features,
     placement: options.placement,
-    diagramPlacement: options.diagramPlacement ?? "bottom",
+    diagramPlacement: options.diagramPlacement,
     paramDefinitions: options.paramDefinitions ?? [],
-    pinMode: options.pinMode ?? "each",
-    pinDefault: options.pinDefault ?? false,
-    codeWrap: options.codeWrap ?? false,
+    pinMode: options.pinMode,
+    pinDefault: options.pinDefault,
+    codeWrap: options.codeWrap,
     longColumnMin: options.longColumnMin,
     onColumnsChange: options.onColumnsChange,
     mediaAutoplay: options.mediaAutoplay,
