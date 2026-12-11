@@ -113,7 +113,7 @@ classes:
           1. `theme` が `light`・`dark` なら `root` に class `mdmark-theme-light`・`mdmark-theme-dark` を付け、`auto` なら両方を削除する
           2. 再描画する前の `scrollTop` と `uri` を記録し、`uri` を `render` の `uri` にする
           3. `previous` を持つときは、`diffTexts` が無ければ作り、`modified` を `markdown`、`original` を `previous` に書き換える
-          4. `configKey` が同じで `handle` があれば `handle.update({ markdown })`（`includes` を持てば `includes` も指定する）、違えば `handle?.destroy()` の後に描く先の要素へ `mount(element, { markdown, config, includes, aliases, documentKey: uri })`（`aliases` は持つときだけ指定する。`documentKey` で、別の Markdown へ切り替えて戻ったときに読者が変えた部品の状態をその Markdown の状態で描く）。`diffTexts` があるときは `diffSource: createDiffSource(diffTexts)`・`docId: DIFF_DOC_ID`・`diffMode: "blocks"` も指定する
+          4. `configKey` が同じで `handle` があれば `handle.update({ markdown })`（`includes` を持てば `includes` も指定する）、違えば `handle?.destroy()` の後に描く先の要素へ `mount({ el: element, markdown, config, includes, aliases, documentKey: uri })`（`aliases` は持つときだけ指定する。`documentKey` で、別の Markdown へ切り替えて戻ったときに読者が変えた部品の状態をその Markdown の状態で描く）。`diffTexts` があるときは `diffSource: createDiffSource(diffTexts)`・`docId: DIFF_DOC_ID`・`diffMode: "blocks"` も指定する
           5. `saved` があり `saved.uri` が `render` の `uri` と同じなら `scrollToLine(saved.line)` で配置する（`pendingScrollTop` に覚えるため `revealLine` は送信しない）。`saved` は配置しなかったときも削除する。`saved` で配置しないときは、記録した `uri` が `render` の `uri` と違えば先頭（`scrollTop` が 0）へ、同じなら記録した `scrollTop` に戻す
           6. `saved` で配置したときは、次の `requestAnimationFrame` で `scrollTop` が配置した値から動いていなければ、もう一度 `scrollToLine` でもう一度配置する（差分のパネルは描いた後に色分けで再描画し、行より上の高さが変わる）
         exceptions:
