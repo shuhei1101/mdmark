@@ -68,7 +68,7 @@ scenarios:
       <!-- /map -->
     expected:
       - 次の比較元に差し替えた後、段落 D だけが追加のブロックとして強調され、削除のブロックが無い
-      - 第 2 引数を省いて `update` を呼んだ後も、前の比較元（次の比較元）との強調のまま
+      - '`baseMarkdown` を省いて `update` を呼んだ後も、前の比較元（次の比較元）との強調のまま'
       - '`baseMarkdown: null` で `update` を呼んだ後、追加・変更・削除のブロックが無い'
     test: test_normal_when_base_replaced
   - name: 正常シナリオ（比較元を指定しない）

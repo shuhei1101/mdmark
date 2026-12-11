@@ -2126,7 +2126,7 @@ events:
   - name: 並べ替える
     when: 列の見出しのボタンを押す
     value: 列の `th` の `aria-sort`
-    description: '`mount` が降順 → 昇順 → 元の並びの順に行を並べ替える。`opts.documentKey` を指定した `mount` では、並べた列と向きを sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` が降順 → 昇順 → 元の並びの順に行を並べ替える。`documentKey` を指定した `mount` では、並べた列と向きを sessionStorage に記載し、同じ文書のキーで描いたときに戻す（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
   - name: ピン止めする
     when: 列のピン止めのボタンを押す
     value: ボタンの `aria-pressed`
@@ -2134,7 +2134,7 @@ events:
   - name: 絞り込む
     when: 絞り込みのボタンでドロワーを開き、値を選ぶか入れる。「絞り込みを解除」で戻す
     value: ボタンの `aria-expanded` と、ドロワーの入力欄の値
-    description: '`mount` が列ごとの絞り込みを重ねて行に適用する。`opts.documentKey` を指定した `mount` では、列の見出しの文字ごとの絞り込みを sessionStorage に記載し、同じ文書のキーで描いたときに戻す。ドロワーの開閉は記載しない（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
+    description: '`mount` が列ごとの絞り込みを重ねて行に適用する。`documentKey` を指定した `mount` では、列の見出しの文字ごとの絞り込みを sessionStorage に記載し、同じ文書のキーで描いたときに戻す。ドロワーの開閉は記載しない（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）'
   - name: 列の表示を切り替える
     when: テーブル設定の目のアイコンを押す
     value: 一覧の行の `data-column`（列の位置）と目のアイコンの `aria-pressed`

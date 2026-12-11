@@ -320,7 +320,7 @@ scenarios:
   - name: 正常シナリオ（テーマを選ぶ）
     setup:
       - name: テーマを選ぶ設定
-        description: テーマを選ぶキーに theme-paper を記載した `opts.config`
+        description: テーマを選ぶキーに theme-paper を記載した `config`
         notes: OS の配色はライト
       - name: 見本の Markdown
         description: 正常シナリオと同じ文書
@@ -334,7 +334,7 @@ scenarios:
         actor U as 利用者
         participant P as 利用側のページ
         participant M as mdmark
-        P->>M: mount(要素, Markdown, opts.config にテーマ)
+        P->>M: mount({ el: 要素, markdown: Markdown, config: テーマ })
         M-->>P: 選んだテーマの値が該当した本文
         P->>M: 本文を差し替える
         M-->>P: 同じテーマのままの本文

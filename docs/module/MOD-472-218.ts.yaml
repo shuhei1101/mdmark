@@ -63,7 +63,7 @@ constants:
     summary: 設定の `table.long_column_min` が無いか読み込めないときの、長文の列の最小の幅（em）
     value: '45'
     refs:
-      - IF-472-35#request[opts.config.table.long_column_min]
+      - IF-472-35#request[config.table.long_column_min]
     status: planned
   - name: DEFAULT_TABLE_PIN_MODE
     title: 表のピン止めの動きの既定

@@ -47,7 +47,7 @@ elements:
     position: 描く先を包む要素
     description: 'mdmark の `mount` に指定する描く先の要素。React が中身を持たない要素として配置し、中身は mdmark の `mount`・`update` だけが書き換える。中身と外観は画面設計『文書』のままで、拡張機能は手を加えない。差分のパネルは `diffMode: "blocks"` で描き、画面設計『文書』の差分のブロックを出す'
     visible_when: 配布物を読み込み終え、最初の `rendered` を送信した後
-    source: プレビューを再描画するの送信する中身（全文・差分のパネルの `previous`・重ねた設定のうち `mount` の `opts.config` が読み込むキー）。重ねた設定の `theme` の CSS と `extensions` の部品が該当する
+    source: プレビューを再描画するの送信する中身（全文・差分のパネルの `previous`・重ねた設定のうち `mount` の `config` が読み込むキー）。重ねた設定の `theme` の CSS と `extensions` の部品が該当する
     action: 本文のリンクを押すと `#` で始まるリンクはこの中で移り、それ以外は `openLink` を送信する。スクロールすると `revealLine` を送信する
     action_ref: SCR-472-4#
     refs:

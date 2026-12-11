@@ -299,7 +299,7 @@ functions:
     callees:
       - '#functions[isAllowedUrl]'
     refs:
-      - IF-472-34#request[opts.resolveIdLink]
+      - IF-472-34#request[resolveIdLink]
     unit_tests:
       - name: test_resolve_id_href
         case: 正常

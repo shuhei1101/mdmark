@@ -259,7 +259,7 @@ scenarios:
   - name: 正常シナリオ（設定で下に出す）
     setup:
       - name: mdmark を読み込むページ
-        description: 設定の `tooltips.placement` を `bottom` にした `opts.config` を指定して文書を描く。ほかは正常シナリオと同じ
+        description: 設定の `tooltips.placement` を `bottom` にした `config` を指定して文書を描く。ほかは正常シナリオと同じ
       - name: 用語を持つ索引
         description: 正常シナリオと同じ
       - name: 用語が出る Markdown

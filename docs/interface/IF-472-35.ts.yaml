@@ -5422,7 +5422,7 @@ flows:
       - 「変更表示」のボタンと差分の場所が無い
     test: test_normal_when_base_markdown
   - name: 正常系（比較元を差し替える）
-    summary: '`update` の第 2 引数で比較元を差し替え、省くと前の比較元を保ち、`null` で強調を解除する'
+    summary: '`update` の `baseMarkdown` で比較元を差し替え、省くと前の比較元を保ち、`null` で強調を解除する'
     setup:
       - name: 文書を描いた要素
         description: 正常系（比較元の Markdown で強調する）の比較元と描く Markdown を `mount` で描いた要素
@@ -5448,7 +5448,7 @@ flows:
       <!-- /map -->
     expected:
       - 次の比較元へ差し替えた後、`data-kind="add"` の要素は段落 D の 1 つだけで、`data-kind="del"` の要素が無い
-      - 第 2 引数を省いた `update` の後も、`data-kind="add"` の要素は段落 D の 1 つだけ
+      - '`baseMarkdown` を省いた `update` の後も、`data-kind="add"` の要素は段落 D の 1 つだけ'
       - '`baseMarkdown: null` の `update` の後、class `mdmark-diff-block` の要素が無く、本文が `baseMarkdown` を省いて描いたときと同じ HTML'
     test: test_normal_when_base_replaced
   - name: 正常系（取り出し元と比較元を両方渡す）
@@ -12663,7 +12663,7 @@ request:
     location: argument
     description: 比較元の Markdown。指定すると、本文の中で比較元から追加・変更したブロックと削除したブロックを、`diffMode` が `blocks` のときと同じ色で塗り分ける
     constraints: 文字列か `null`。それ以外は `TypeError`
-    notes: '`diffSource` は要らない。`null` は省いたときと同じ。`update` の第 2 引数で差し替える'
+    notes: '`diffSource` は要らない。`null` は省いたときと同じ。`update` の `baseMarkdown` で差し替える'
   - name: onColumnsChange
     type: '(event: MdmarkColumnsChange) => void'
     required: false
@@ -13633,7 +13633,7 @@ constraints:
     constraint: 配布物の `dist/index.js` は `diffModes`（`readonly ["button", "open", "blocks", "side-by-side"]`）を名前付きで公開する。利用側は、読み込んだ配布物が `diffModes` を持たないか目的の出し方を含まないとき、その出し方に対応しないバージョンと見なす
     notes: '`diffMode` を知らない前のバージョンの `mount` は指定を黙って無視するため、利用側が描く前に見分けられるようにする（VS Code 拡張機能の差分に対応しないバージョンの理由）'
   - item: 型の配布
-    constraint: '`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`update` の第 2 引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する'
+    constraint: '`baseMarkdown`・`onColumnsChange`・`mediaAutoplay`・`update` の引数・`reloadComments`・`focusComment` を `dist/mount.d.ts` の `MountOptions`・`MountHandle` に入れ、`MdmarkColumnsChange` を `dist/mount.d.ts` に書き出して `dist/index.d.ts` から名前付きで公開する'
   - item: 描いた文書のブロックの色分け
     constraint: |-
       前と後の Markdown をそれぞれ今の描き方で描き、ブロックに分ける。

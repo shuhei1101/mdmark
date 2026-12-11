@@ -7,7 +7,7 @@ files:
     manages: 読み込む mdmark のバージョン・設定ファイルの場所・プレビューの再描画とスクロールの同期と配色・書き出す先
     notes: VS Code の利用者の設定とワークスペースの設定（`.vscode/settings.json`）。後者が前者に勝つ
   - file: mdmark.config.yaml
-    manages: ライブラリ本体と同じキー。端末の設定と上のフォルダの設定と重ねて読み込み、`mount` の `opts.config` が読み込むキーと `theme`・`extensions`・`assets.root` を使用する
+    manages: ライブラリ本体と同じキー。端末の設定と上のフォルダの設定と重ねて読み込み、`mount` の `config` が読み込むキーと `theme`・`extensions`・`assets.root` を使用する
     notes: 場所は `mdmark.configPath`（空のときは Markdown のフォルダから上へ探す）。重ね方はインターフェース定義『設定を重ねて読み込む』。キーの意味は設定『ライブラリ本体』
   - file: 環境変数
     manages: 結合テストのときだけ差し替える配布物の配信元とタグ一覧の取得先
@@ -111,7 +111,7 @@ settings:
     type: Record<string, boolean>
     required: false
     default: なし（`mount` に指定せず mdmark の既定で描く）
-    description: 拡張機能は記載した値をそのまま `mount` の `opts.config.features` に指定する。フロントマターの表示（`frontmatter`）もこのキーで切り替え、`settings.json` にはキーを持たない
+    description: 拡張機能は記載した値をそのまま `mount` の `config.features` に指定する。フロントマターの表示（`frontmatter`）もこのキーで切り替え、`settings.json` にはキーを持たない
     reload: immediate
     refs:
       - CFG-472-3#settings[features]
@@ -123,7 +123,7 @@ settings:
     type: Record<string, string>
     required: false
     default: なし（`mount` に指定しない）
-    description: 相対 URL は設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では文書にマーカーがあるモジュールをまとめた `data:` の URL にして `mount` の `opts.config.libraries` に指定する。`http:`・`https:` の URL はそのまま指定する
+    description: 相対 URL は設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では文書にマーカーがあるモジュールをまとめた `data:` の URL にして `mount` の `config.libraries` に指定する。`http:`・`https:` の URL はそのまま指定する
     reload: immediate
     refs:
       - CFG-472-3#settings[libraries]
@@ -160,7 +160,7 @@ settings:
     type: Record<string, unknown>
     required: false
     default: なし（`mount` に指定せず mdmark の既定の `hover` で描く）
-    description: 拡張機能は記載した値をそのまま `mount` の `opts.config["side-toc"]` に指定する。プレビューと書き出した HTML の右側の目次の出し方になる
+    description: 拡張機能は記載した値をそのまま `mount` の `config["side-toc"]` に指定する。プレビューと書き出した HTML の右側の目次の出し方になる
     reload: immediate
     refs:
       - CFG-472-3#settings[side-toc.mode]
@@ -172,7 +172,7 @@ settings:
     type: Record<string, unknown>
     required: false
     default: なし（`mount` に指定せず mdmark の既定の文言で描く）
-    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.labels` に指定する。プレビューと書き出した HTML の操作できる部品の今の値をコピーするボタンの文言になる
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.labels` に指定する。プレビューと書き出した HTML の操作できる部品の今の値をコピーするボタンの文言になる
     reload: immediate
     refs:
       - CFG-472-3#settings[labels.paramCopy]
@@ -199,7 +199,7 @@ settings:
     type: string
     required: false
     default: なし（`mount` に指定せず mdmark の既定の dev-swiss で描く）
-    description: '`mdmark.colorTheme` が空のときだけ、拡張機能は記載した値をそのまま `mount` の `opts.config.colorTheme` に指定する。`mdmark.colorTheme` が空でないときはその値で置き換える'
+    description: '`mdmark.colorTheme` が空のときだけ、拡張機能は記載した値をそのまま `mount` の `config.colorTheme` に指定する。`mdmark.colorTheme` が空でないときはその値で置き換える'
     reload: immediate
     refs:
       - CFG-472-3#settings[colorTheme]
@@ -211,7 +211,7 @@ settings:
     type: string
     required: false
     default: なし（`mount` に指定せず、VS Code のテーマの明暗で描く）
-    description: '`mdmark.preview.theme` が `auto` のときだけ、拡張機能は記載した値をそのまま `mount` の `opts.config.colorScheme` に指定する。`light`・`dark` のときは指定しない'
+    description: '`mdmark.preview.theme` が `auto` のときだけ、拡張機能は記載した値をそのまま `mount` の `config.colorScheme` に指定する。`light`・`dark` のときは指定しない'
     reload: immediate
     refs:
       - CFG-472-3#settings[colorScheme]
@@ -236,7 +236,7 @@ settings:
     type: string
     required: false
     default: なし（`mount` に指定せず、ライブラリ本体の既定を適用する）
-    description: '`libraries` と同じく、相対 URL は設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では変換のライブラリをまとめた `data:` の URL にして `mount` の `opts.config.html-scripts.url` に指定する。`http:`・`https:` の URL はそのまま指定し、その origin を CSP の `script-src` に含める'
+    description: '`libraries` と同じく、相対 URL は設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では変換のライブラリをまとめた `data:` の URL にして `mount` の `config.html-scripts.url` に指定する。`http:`・`https:` の URL はそのまま指定し、その origin を CSP の `script-src` に含める'
     reload: immediate
     refs:
       - CFG-472-3#settings[html-scripts.url]
@@ -249,7 +249,7 @@ settings:
     type: map
     required: false
     default: なし（`mount` に指定せず、ライブラリ本体の既定を適用する）
-    description: '`url`・`theme`・`themeVariables` を `mount` の `opts.config.mermaid` に指定する。相対の `url` は `html-scripts.url` と同じく、設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では本体と chunk をまとめた `data:` の URL にする。`http:`・`https:` の `url` はそのまま指定し、その origin（`url` が無いときは既定の jsDelivr の origin）を CSP の `script-src` に含める'
+    description: '`url`・`theme`・`themeVariables` を `mount` の `config.mermaid` に指定する。相対の `url` は `html-scripts.url` と同じく、設定ファイルのあるフォルダを基準に解決し、プレビューでは Webview で読み込める URL、書き出した HTML では本体と chunk をまとめた `data:` の URL にする。`http:`・`https:` の `url` はそのまま指定し、その origin（`url` が無いときは既定の jsDelivr の origin）を CSP の `script-src` に含める'
     reload: immediate
     refs:
       - CFG-472-3#settings[mermaid.url]
@@ -262,7 +262,7 @@ settings:
     type: object[]
     required: false
     default: なし（エイリアスを指定しない）
-    description: プレビューと書き出す HTML で、重ねた設定の行の `paths` の YAML を CLI と同じく読み込んでエイリアスを作り、`mount` の `opts.aliases` に指定する。行の `paths` はその値を記載した設定ファイルのフォルダから解決する。使用できない行・レコードは除き、出力チャネルに警告を記載する。プレビューは、行の `paths` に該当した YAML を保存すると再描画する
+    description: プレビューと書き出す HTML で、重ねた設定の行の `paths` の YAML を CLI と同じく読み込んでエイリアスを作り、`mount` の `aliases` に指定する。行の `paths` はその値を記載した設定ファイルのフォルダから解決する。使用できない行・レコードは除き、出力チャネルに警告を記載する。プレビューは、行の `paths` に該当した YAML を保存すると再描画する
     reload: immediate
     refs:
       - CFG-472-3#settings[aliases]
@@ -276,7 +276,7 @@ settings:
     type: Record<string, unknown>
     required: false
     default: 'なし（`mount` に指定せず mdmark の既定の `table.pin: each`・`table.pin_default: false` で描く）'
-    description: 拡張機能は記載した値をそのまま `mount` の `opts.config.table` に指定する。プレビューと書き出した HTML の表のピン止めの動きになる
+    description: 拡張機能は記載した値をそのまま `mount` の `config.table` に指定する。プレビューと書き出した HTML の表のピン止めの動きになる
     reload: immediate
     refs:
       - CFG-472-3#settings[table.pin]
@@ -289,7 +289,7 @@ settings:
     type: Record<string, unknown>
     required: false
     default: なし（`mount` に指定せず mdmark の既定の場所に出す）
-    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.tooltips` に指定する。プレビューと書き出した HTML のツールチップを出す場所になる
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.tooltips` に指定する。プレビューと書き出した HTML のツールチップを出す場所になる
     reload: immediate
     refs:
       - CFG-472-3#settings[tooltips.placement]
@@ -302,7 +302,7 @@ settings:
     type: string
     required: false
     default: なし（`mount` に指定せず、ライブラリ本体の既定の jsDelivr の URL から読み込む）
-    description: '`syntax` を `mount` の `opts.config.syntax` に指定する。相対の `url` は設定ファイルのあるフォルダを基準に解決し、プレビューでは末尾に `/` を付けた Webview で読み込める URL、書き出した HTML では本体と文書が使用する言語のモジュールを `data:` の URL にして import map で割り当てる。`http:`・`https:` の `url` はそのまま指定し、その origin（`url` が無いときは既定の jsDelivr の origin）を CSP の `script-src` に含める'
+    description: '`syntax` を `mount` の `config.syntax` に指定する。相対の `url` は設定ファイルのあるフォルダを基準に解決し、プレビューでは末尾に `/` を付けた Webview で読み込める URL、書き出した HTML では本体と文書が使用する言語のモジュールを `data:` の URL にして import map で割り当てる。`http:`・`https:` の `url` はそのまま指定し、その origin（`url` が無いときは既定の jsDelivr の origin）を CSP の `script-src` に含める'
     reload: immediate
     refs:
       - CFG-472-3#settings[syntax.url]
@@ -316,7 +316,7 @@ settings:
     type: Record<string, unknown>
     required: false
     default: なし（`mount` に指定せず mdmark の既定で描く）
-    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.map` に指定する。プレビューと書き出した HTML の map の図の描き方になる
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.map` に指定する。プレビューと書き出した HTML の map の図の描き方になる
     reload: immediate
     refs:
       - CFG-472-3#settings[map.node_fit]
@@ -332,7 +332,7 @@ settings:
     type: Record<string, unknown>
     required: false
     default: なし（`mount` に指定せず mdmark の既定の折り返さない描き方で描く）
-    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.code` に指定する。プレビューと書き出した HTML の、`wrap` の無いコードブロックの既定の折り返しになる
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.code` に指定する。プレビューと書き出した HTML の、`wrap` の無いコードブロックの既定の折り返しになる
     reload: immediate
     refs:
       - CFG-472-3#settings[code.wrap]
@@ -344,7 +344,7 @@ settings:
     type: Record<string, unknown>
     required: false
     default: なし（`mount` に指定せず mdmark の既定の大きさで描く）
-    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `opts.config.media` に指定する。プレビューと書き出した HTML の動画の幅と、動画と画像の高さの上限になる
+    description: 拡張機能は値がマップのときだけ、記載した値をそのまま `mount` の `config.media` に指定する。プレビューと書き出した HTML の動画の幅と、動画と画像の高さの上限になる
     reload: immediate
     refs:
       - CFG-472-3#settings[media.width]
