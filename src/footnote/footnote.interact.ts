@@ -1,5 +1,6 @@
 import type { TooltipPlacement } from "../config.ts";
 import { openEnclosing } from "../section/section.interact.ts";
+import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import { chooseTipSide } from "../shared/placement.logic.ts";
 
 // ポインターが番号とツールチップの間を移る間、閉じるのを待つ時間（ミリ秒）
@@ -166,7 +167,7 @@ export function attachFootnotes(options: {
   const { root, placement } = options;
   attachCounter += 1;
   renumberIds(root, attachCounter);
-  const refs = [...root.querySelectorAll<HTMLElement>(".mdmark-fn-ref")];
+  const refs = ownedElements<HTMLElement>(root, ".mdmark-fn-ref");
   const timers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
 
   /** ツールチップを閉じ、配置した位置を削除する */
@@ -261,7 +262,7 @@ export function attachFootnotes(options: {
       event.target instanceof Element
         ? event.target.closest(".mdmark-fn-link, .mdmark-fn-back")
         : null;
-    if (!link || !root.contains(link)) {
+    if (!link || !root.contains(link) || !ownsElement(root, link)) {
       return;
     }
     const ref = link.closest<HTMLElement>(".mdmark-fn-ref");

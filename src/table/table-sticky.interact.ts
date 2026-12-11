@@ -1,3 +1,4 @@
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import { readStickyTop } from "../shared/sticky-top.ts";
 import { stickyRange, stickyShift } from "./table.logic.ts";
 
@@ -200,7 +201,7 @@ function updateShift(table: HTMLTableElement, stickyTop: number): void {
 /** `root` の中の本文の行を持つ全ての表の見出し行をスクロールする場所の上端（`--mdmark-sticky-top`）に、集計の行をその下端に、表がスクロールする場所にかかっている間だけ留める。受け取りと `ResizeObserver` を削除し、属性と CSS 変数を取り除く関数を返却する */
 export function attachStickyRows(root: HTMLElement): () => void {
   const timelineSupported = CSS.supports(TIMELINE_SUPPORT);
-  const tables = [...root.querySelectorAll<HTMLTableElement>("table")].filter(
+  const tables = ownedElements<HTMLTableElement>(root, "table").filter(
     (table) => table.tHead !== null && (table.tBodies[0]?.rows.length ?? 0) > 0,
   );
   /** 表ごとの留め方。スクロールする場所が変わると選び直す */

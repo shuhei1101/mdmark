@@ -1,3 +1,4 @@
+import { ownsElement } from "../shared/own-scope.interact.ts";
 import { renderChart } from "./chart.part.ts";
 import type { MdmarkParamDefinition } from "./definition.ts";
 import { DIAGRAM_REDRAW_EVENT, renumberIds } from "./diagram.interact.ts";
@@ -123,8 +124,8 @@ export function attachParams(
   root
     .querySelectorAll<HTMLElement>(".mdmark-param")
     .forEach((param, index) => {
-      const definition = definitions[index];
-      if (!definition) {
+      const definition = definitions[Number(param.dataset.paramIndex ?? index)];
+      if (!definition || !ownsElement(root, param)) {
         return;
       }
       const title = param.getAttribute("aria-labelledby") ?? "";

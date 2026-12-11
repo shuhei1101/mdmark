@@ -1,3 +1,5 @@
+import { ownedElements } from "../shared/own-scope.interact.ts";
+
 // 縦横の比を入れる図（`{width=…}` を記載した画像と動画。表のセルとギャラリーの中を除く）
 const RATIO_FIGURE_SELECTOR = "figure[data-fixed-width]";
 // 図に入れる縦横の比（幅 ÷ 高さ）の CSS 変数
@@ -35,7 +37,8 @@ export const attachMediaRatios = (options: {
   const controller = new AbortController();
   const { signal } = controller;
   const figures: HTMLElement[] = [];
-  for (const figure of options.root.querySelectorAll<HTMLElement>(
+  for (const figure of ownedElements<HTMLElement>(
+    options.root,
     RATIO_FIGURE_SELECTOR,
   )) {
     const media = mediaOf(figure);

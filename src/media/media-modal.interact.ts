@@ -1,3 +1,4 @@
+import { ownsElement } from "../shared/own-scope.interact.ts";
 import { renderMediaModal } from "./media-modal.part.ts";
 
 // 再生のボタン
@@ -137,7 +138,12 @@ export const attachMediaModal = (
       const opener = (event.target as Element).closest<HTMLButtonElement>(
         OPENER_SELECTOR,
       );
-      if (opener && root.contains(opener) && closeOpen === undefined) {
+      if (
+        opener &&
+        root.contains(opener) &&
+        ownsElement(root, opener) &&
+        closeOpen === undefined
+      ) {
         open(opener);
       }
     },

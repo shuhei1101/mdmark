@@ -1,4 +1,5 @@
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import {
   type PartStates,
   partKey,
@@ -428,9 +429,9 @@ export function attachFileTrees(
   root: HTMLElement,
   states?: PartStates,
 ): () => void {
-  const detachers = [
-    ...root.querySelectorAll<HTMLElement>("div.mdmark-tree"),
-  ].map((tree) => attachTree(tree, root, states));
+  const detachers = ownedElements<HTMLElement>(root, "div.mdmark-tree").map(
+    (tree) => attachTree(tree, root, states),
+  );
   return () => {
     for (const detach of detachers.reverse()) {
       detach();

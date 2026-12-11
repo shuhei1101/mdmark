@@ -1,3 +1,4 @@
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import {
   type PartStates,
   partKey,
@@ -220,7 +221,8 @@ function detailOwners(
   root: HTMLElement,
 ): Map<HTMLTableRowElement, HTMLTableRowElement[]> {
   const owners = new Map<HTMLTableRowElement, HTMLTableRowElement[]>();
-  for (const detail of root.querySelectorAll<HTMLTableRowElement>(
+  for (const detail of ownedElements<HTMLTableRowElement>(
+    root,
     "tr.mdmark-row-detail",
   )) {
     let owner = detail.previousElementSibling;
@@ -363,9 +365,7 @@ export function attachSections(options: {
   } = options;
   const cleanups: Array<() => void> = [];
   if (sections) {
-    for (const heading of root.querySelectorAll<HTMLElement>(
-      ".mdmark-heading",
-    )) {
+    for (const heading of ownedElements<HTMLElement>(root, ".mdmark-heading")) {
       const body = bodyOf(heading);
       if (body !== null) {
         cleanups.push(attachSection(heading, body, states));

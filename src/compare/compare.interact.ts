@@ -1,5 +1,5 @@
 import { createSegmenter, scopeIds } from "../diff/panel.ts";
-import { attachTabs } from "../tabs/tabs.interact.ts";
+import { attachTabGroup } from "../tabs/tabs.interact.ts";
 import {
   COMPARE_MODES,
   type CompareMode,
@@ -121,6 +121,49 @@ const elementOf = (html: string): HTMLElement => {
   return element;
 };
 
+/** 範囲の中の操作できる部品に、`root` の中の順を `data-param-index` で残す。描き直した部品も、`root` に指定した部品の定義を同じ順で参照する */
+const tagParams = (root: HTMLElement, element: HTMLElement): void => {
+  const params = [...root.querySelectorAll<HTMLElement>(".mdmark-param")];
+  for (const param of element.querySelectorAll<HTMLElement>(".mdmark-param")) {
+    param.dataset.paramIndex ??= String(params.indexOf(param));
+  }
+};
+
+/** 描き直した範囲の中身に操作を付け、削除する関数を返却する。タブの見せ方は範囲のタブの組だけに切り替えを付けてタブの並びをバーの左へ移し、中身へは文ごとに操作を付ける */
+const attachShown = (options: {
+  element: HTMLElement;
+  next: CompareMode;
+  attach: AttachContent;
+}): (() => void) => {
+  const { element, next, attach } = options;
+  const detachers: Array<() => void> = [];
+  const body = element.querySelector<HTMLElement>(
+    ":scope > .mdmark-compare-body",
+  );
+  const tabs = body?.querySelector<HTMLElement>(":scope > .mdmark-tabs");
+  if (next === "tabs" && tabs) {
+    detachers.push(attachTabGroup(tabs));
+    const tablist =
+      tabs.querySelector(":scope > .mdmark-tablist-wrap") ??
+      tabs.querySelector(":scope > .mdmark-tablist");
+    if (tablist !== null) {
+      element.querySelector(".mdmark-compare-lead")?.append(tablist);
+    }
+    for (const panel of tabs.querySelectorAll<HTMLElement>(
+      ":scope > .mdmark-tab-panel",
+    )) {
+      detachers.push(attach(panel));
+    }
+  } else if (body) {
+    detachers.push(attach(body));
+  }
+  return () => {
+    for (const detach of detachers) {
+      detach();
+    }
+  };
+};
+
 /** 範囲の通し番号 */
 let compareCount = 0;
 
@@ -131,6 +174,7 @@ const attachOne = (options: {
   attach: AttachContent;
 }): (() => void) => {
   const { root, attach } = options;
+  tagParams(root, options.element);
   const source = readCompare(options.element);
   compareCount += 1;
   const idPrefix = `mdmark-compare-${compareCount}`;
@@ -173,31 +217,13 @@ const attachOne = (options: {
     if (next === undefined) {
       return;
     }
-    const detachers: Array<() => void> = [];
-    if (next === "tabs") {
-      detachers.push(attachTabs(replaced, { followHash: false }));
-      const tablist =
-        replaced.querySelector(".mdmark-tablist-wrap") ??
-        replaced.querySelector(".mdmark-tablist");
-      if (tablist !== null) {
-        replaced.querySelector(".mdmark-compare-lead")?.append(tablist);
-      }
-    }
-    const body = replaced.querySelector<HTMLElement>(".mdmark-compare-body");
-    if (body !== null) {
-      detachers.push(attach(body));
-    }
-    detachContent = () => {
-      for (const detach of detachers) {
-        detach();
-      }
-    };
+    detachContent = attachShown({ element: replaced, next, attach });
   };
 
-  /** 見せ方のボタン */
+  /** 見せ方のボタン（中身の比べる範囲のボタンを除く） */
   const buttons = () => [
     ...element.querySelectorAll<HTMLButtonElement>(
-      ".mdmark-compare-modes > button",
+      ":scope > .mdmark-compare-bar .mdmark-compare-modes > button",
     ),
   ];
 
@@ -206,7 +232,10 @@ const attachOne = (options: {
       ".mdmark-compare-mode",
     );
     const mode = button?.getAttribute("data-mode") ?? null;
-    if (!element.contains(button ?? null) || !isCompareMode(mode)) {
+    if (
+      button?.closest(".mdmark-compare") !== element ||
+      !isCompareMode(mode)
+    ) {
       return;
     }
     chosen = mode;

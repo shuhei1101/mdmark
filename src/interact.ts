@@ -23,6 +23,7 @@ import {
   attachSections,
   type SectionStates,
 } from "./section/section.interact.ts";
+import { ownedElements } from "./shared/own-scope.interact.ts";
 import {
   attachDetailsStates,
   type PartStates,
@@ -58,7 +59,7 @@ type InteractionContext = {
   mediaWidths: Map<string, number>;
   revealHash: boolean | undefined;
   followHash: boolean;
-  /** 描き直した中身に、同じ記法の操作を付けて削除する関数を返却する */
+  /** 描き直した中身に、同じ記法の操作を、開閉・選択・大きさを記録せずに付けて削除する関数を返却する */
   attachContent: (element: HTMLElement) => () => void;
 };
 
@@ -186,7 +187,8 @@ function attachMedia(context: InteractionContext): Array<() => void> {
     detachers.push(attachEmbeddedHtml(root));
     // ヒントのマーカーと中身は、`hints` がオンのときだけ `render` が出す。操作もオンのときだけ付ける
     if (features.hints === true) {
-      for (const embedded of root.querySelectorAll<HTMLElement>(
+      for (const embedded of ownedElements<HTMLElement>(
+        root,
         "div.mdmark-html",
       )) {
         detachers.push(
@@ -270,13 +272,23 @@ export function attachInteractions(options: {
     mediaWidths: options.mediaWidths ?? new Map(),
     revealHash: options.revealHash,
     followHash: options.followHash !== false,
-    attachContent: (element) =>
-      attachInteractions({
-        ...options,
+    attachContent: (element) => {
+      const {
+        sectionStates: _sections,
+        partStates: _parts,
+        tabStates: _tabs,
+        tableStates: _tables,
+        diagramHeights: _heights,
+        mediaWidths: _widths,
+        ...rest
+      } = options;
+      return attachInteractions({
+        ...rest,
         root: element,
         revealHash: false,
         followHash: false,
-      }),
+      });
+    },
   };
   const detachers = [
     ...attachLayouts(context),

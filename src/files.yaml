@@ -2299,6 +2299,12 @@ files:
     related:
       - to: MOD-472-348
         type: implements
+  - path: shared/own-scope.interact.ts
+    description: 描いた文書に操作を付ける各関数が対象にする要素の範囲を受け持ち、描き直した中身へ自分で操作を付ける範囲を変えるときに参照する。
+    tags: [topic:dom, topic:差分, action:操作]
+    related:
+      - to: MOD-928-6
+        type: implements
   - path: mdmark-style/mod.tsx
     description: モジュール構成『mdmark-style の入口』を受け持つ。フックの登録を変えるときに参照する。
     tags: [topic:フック, tool:claude-code, topic:プラグイン]

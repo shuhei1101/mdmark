@@ -1,3 +1,4 @@
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import { renderGifToggle } from "./gif.part.ts";
 
 // 拡大のボタン（GIF を包むときはボタンごと包む）
@@ -25,7 +26,7 @@ export function attachGifs(root: HTMLElement): () => void {
   const reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
-  for (const img of root.querySelectorAll<HTMLImageElement>("img[data-gif]")) {
+  for (const img of ownedElements<HTMLImageElement>(root, "img[data-gif]")) {
     img
       .decode()
       .then(() => {
