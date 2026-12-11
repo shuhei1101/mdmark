@@ -23900,6 +23900,8 @@ test("test_normal_when_map_mindmap_focused", async () => {
   expect(mapNode(figure, "n9").classList.contains("map-mindmap-root")).toBe(
     false,
   );
+  // 検証: マーカーの focus は強調に使用せず、どの項目も薄くしない
+  expect(figure.querySelectorAll(".map-dim")).toHaveLength(0);
   // 検証: クエリ文字列に map-1 以外の値が書き込まれず、sessionStorage に中へ入った記録が無い
   expect(location.search).toBe("?map-1=n9");
   const stored = Object.values(sessionStorage).join("\n");
