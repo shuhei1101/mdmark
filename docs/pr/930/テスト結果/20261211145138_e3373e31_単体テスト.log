@@ -1334,3 +1334,15 @@ src/extensions-bundle.ts:3:25: ERROR: Could not resolve "esbuild-wasm/lib/browse
    Start at  14:50:57
    Duration  26.07s (worker 86%, tests 9%, import 4%, transform 1%)
 
+
+## 要件の終了の条件の確認（このファイルだけを実行。commit d576be48）
+$ npx vitest run --project 'unit*' tests/unit/src/knowledge/term.interact.browser.test.ts
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/fix-knowledge-term-tip-close-test-flaky
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  14:56:05
+   Duration  1.24s (tests 51%, import 36%, worker 13%)
+
