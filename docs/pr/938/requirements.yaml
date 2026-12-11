@@ -1,0 +1,584 @@
+use_cases:
+  - kind: single
+    scenario: docs/scenario/SC-472-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-2.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-3.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-4.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-5.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-6.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-7.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-8.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-9.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-10.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-11.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-12.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-13.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-14.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-15.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-16.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-17.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-18.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-19.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-20.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-21.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-22.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-23.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-24.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-25.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-26.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-27.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-28.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-29.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-30.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-31.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-32.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-33.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-34.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-35.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-36.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-37.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-38.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-39.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-40.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-41.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-42.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-43.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-44.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-45.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-46.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-47.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-48.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-49.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-50.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-51.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-52.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-53.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-54.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-55.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-56.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-57.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-58.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-59.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-60.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-61.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-62.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-63.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-64.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-65.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-66.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-67.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-68.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-69.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-70.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-71.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-72.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-73.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-74.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-75.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-76.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-77.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-78.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-79.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-80.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-81.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-82.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-83.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-84.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-85.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-86.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-87.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-88.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-89.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-90.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-91.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-92.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-93.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-94.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-95.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-96.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-97.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-98.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-99.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-100.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-101.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-102.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-472-103.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-477-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-477-2.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-616-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-793-2.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-797-2.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-801-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-805-2.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-900-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+  - kind: single
+    scenario: docs/scenario/SC-928-1.yaml
+    impact: run_only
+    detail: 関数の記載方法と引数の構造の書き換えが挙動を壊していないかを確認する
+    depends_on: []
+scope_out:
+  - item: 公開ドキュメント（docs/guide/）の利用側のコードの例（拡張のモジュールの `export function draw` など）の記載方法
+    reason: ESLint の検査の対象の TypeScript ではなく、利用側が記載するコードの例のため。要件の `未確定` で案 A に決定したら、引数の構造の変更に合わせる修正だけをドキュメント修正で行う
+    plan: none
+  - item: 規約『TypeScript のスタイル』のうち機械で判定できない項目（satisfies での確認・never での網羅・戻り値の導出・依存の注入・関数型エイリアスの契約・generics の範囲）の点検
+    reason: '要望は除外の一覧に固定した違反の修正で、ESLint で判定できない項目を含まない（PR #936 も none にした）'
+    plan: none
+docs: []
