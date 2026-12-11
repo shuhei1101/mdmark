@@ -1,0 +1,14 @@
+develop のテストの全件実行の確認:
+  説明: マージした develop で、テストの全件実行（layer=unit）とキャッシュを作成するジョブを 1 回ずつ起動し、20261207 以降の画像のランナーで Chromium と OS の依存が入りテストまで進むことと、develop のキャッシュが #926 の対処に合ったキャッシュになっていることを確認する（ジョブ cache は develop の ref でだけ動き、マージで lockfile が変わらないと自動では起動しないため）
+  タグ: [CI, キャッシュ]
+  実行者: planner
+  時期: マージの後
+  回数: 1 回限り
+  可逆: true
+  疎通確認: null
+  実行: null
+  確認: null
+  切り戻し: null
+  失敗時: ジョブの起動をもう 1 回、2 回連続で失敗したら依頼元へ返却する
+  確認方法: "`gh run list --workflow test.yml --branch develop` の最新の実行のジョブ cache と test が success で、test のログの「Chromium をインストールする」か「Chromium の OS のライブラリを入れる」のステップが exit code 0 で終わっている"
+  状態: skipped

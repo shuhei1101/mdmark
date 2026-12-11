@@ -1,3 +1,4 @@
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import { renderWideBar } from "./wide.part.ts";
 
 /** 広げた幅が本文の幅より広いと判定する余裕（px） */
@@ -43,9 +44,7 @@ const availableEdges = (root: HTMLElement): { left: number; right: number } => {
 
 /** `div.mdmark-wide-range` の直前に切り替えのボタンの帯を配置し、押すたびに `data-state` と `aria-pressed` を入れ替える。描く先の要素の幅が本文の幅以下なら帯を隠す */
 export const attachWideToggles = (root: HTMLElement): (() => void) => {
-  const ranges = [
-    ...root.querySelectorAll<HTMLElement>("div.mdmark-wide-range"),
-  ];
+  const ranges = ownedElements<HTMLElement>(root, "div.mdmark-wide-range");
   if (ranges.length === 0) {
     return () => {};
   }

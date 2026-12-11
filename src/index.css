@@ -7064,6 +7064,225 @@
     }
   }
 
+  /* 2 つの文を比べる範囲: 左に見せ方の中身の頭（タブ名の並びか凡例）、右に見せ方の切り替えを並べたバーの下に、選んだ見せ方の中身を出す */
+  .mdmark {
+    .mdmark-compare {
+      margin-block: 1em;
+    }
+
+    /* 見せ方を持たない状態（描いた直後・印刷）の文の名前 */
+    .mdmark-compare-name {
+      margin: 0.75em 0 0.25em;
+      font-weight: 600;
+    }
+
+    .mdmark-compare-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 0.5rem;
+    }
+
+    .mdmark-compare-lead {
+      flex: 1 1 16rem;
+      min-inline-size: 0;
+    }
+
+    /* タブの見せ方: タブの並びをバーへ移すため、タブの入れ物の上の線をバーの線にする */
+    .mdmark-compare[data-shown="tabs"] {
+      .mdmark-compare-bar {
+        border-block-end: 1px solid var(--mdmark-color-border);
+      }
+
+      .mdmark-compare-lead .mdmark-tablist {
+        padding-inline-start: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .mdmark-tabs {
+        border-block-start: 0;
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+      }
+    }
+
+    /* タブ名: 2 つの名前を常に両方見せるため、並びの幅を 2 つで分け合い、収まらない名前はタブの中で折り返す */
+    .mdmark-compare .mdmark-tab {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: start;
+    }
+
+    /* 見せ方の切り替え: ビューの切り替えと同じ線で囲んだセグメント */
+    .mdmark-compare-modes {
+      display: inline-flex;
+      flex: 0 0 auto;
+      margin-block-end: 0.375rem;
+      margin-inline-start: auto;
+      padding: 2px;
+      border: 1px solid var(--mdmark-color-border);
+      border-radius: var(--mdmark-radius);
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    .mdmark-compare-mode {
+      min-height: 1.75rem;
+      padding: 0 0.8em;
+      border: 1px solid transparent;
+      border-radius: calc(var(--mdmark-radius) - 2px);
+      background: transparent;
+      color: var(--mdmark-color-muted);
+      font: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:hover:not([aria-pressed="true"]) {
+        color: var(--mdmark-color-text);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--mdmark-color-link);
+        outline-offset: 1px;
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--mdmark-color-heading);
+        color: var(--mdmark-color-bg-opaque);
+      }
+    }
+
+    /* インラインの凡例: どちらの文が削除の色・追加の色かを示す */
+    .mdmark-compare-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin-inline-end: 1rem;
+      padding-block: 0.375rem;
+      color: var(--mdmark-color-muted);
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
+
+    .mdmark-compare-legend-sign {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 1.25em;
+      block-size: 1.25em;
+      border-radius: 3px;
+    }
+
+    .mdmark-compare-legend[data-kind="del"] .mdmark-compare-legend-sign {
+      background: var(--mdmark-color-diff-del-bg);
+      color: var(--mdmark-color-diff-del-sign);
+    }
+
+    .mdmark-compare-legend[data-kind="add"] .mdmark-compare-legend-sign {
+      background: var(--mdmark-color-diff-add-bg);
+      color: var(--mdmark-color-diff-add-sign);
+    }
+
+    .mdmark-compare-body {
+      padding-block-start: 0.5rem;
+    }
+
+    /* 横並びの列の間: 差分のブロックが列の外へ広げる記号の列と余白の合計より広くし、左右の色の面を離す */
+    .mdmark-compare .mdmark-diff-pair {
+      column-gap: calc(
+        var(--mdmark-diff-block-gutter) +
+        var(--mdmark-diff-block-pad-inline) +
+        0.5rem
+      );
+    }
+
+    .mdmark-compare .mdmark-diff-pair-head {
+      overflow-wrap: anywhere;
+    }
+
+    /* 行を単位に色分けした表: 変えた行だけに面の色と記号を付ける */
+    .mdmark-compare tr[data-kind="del"] > td {
+      background: var(--mdmark-color-diff-del-bg);
+    }
+
+    .mdmark-compare tr[data-kind="add"] > td {
+      background: var(--mdmark-color-diff-add-bg);
+    }
+
+    .mdmark-compare tr[data-kind] > td:first-child {
+      position: relative;
+      padding-inline-start: 1.8em;
+
+      &::before {
+        position: absolute;
+        inset-inline-start: 0.6em;
+      }
+    }
+
+    .mdmark-compare tr[data-kind="del"] > td:first-child::before {
+      content: "−";
+      color: var(--mdmark-color-diff-del-sign);
+    }
+
+    .mdmark-compare tr[data-kind="add"] > td:first-child::before {
+      content: "+";
+      color: var(--mdmark-color-diff-add-sign);
+    }
+
+    /* 反対の文だけにある行の位置の空き */
+    .mdmark-compare tr[aria-hidden="true"] > td,
+    .mdmark-compare .mdmark-code-line[aria-hidden="true"] {
+      background: repeating-linear-gradient(
+        135deg,
+        transparent 0 6px,
+        var(--mdmark-color-border) 6px 7px
+      );
+    }
+
+    /* 空きの行は中身が空でも、反対の列の文字の行と同じ高さにする */
+    .mdmark-compare tr[aria-hidden="true"] > td:first-child::after,
+    .mdmark-compare
+      .mdmark-code-line[aria-hidden="true"]
+      .mdmark-code-text::after {
+      content: "\200b";
+    }
+
+    /* 描く先が狭いとき（`mount` が描く先の幅で `data-narrow` を付ける）: 横並びのボタンを出さず、見せ方の切り替えをタブ名の並びの上の行へ移してタブ名の並びに幅全体を使わせる */
+    .mdmark-compare[data-narrow] {
+      .mdmark-compare-mode[data-mode="side-by-side"] {
+        display: none;
+      }
+
+      &[data-shown="tabs"] {
+        .mdmark-compare-modes {
+          order: -1;
+          margin-block-end: 0;
+        }
+
+        .mdmark-compare-lead {
+          flex-basis: 100%;
+        }
+      }
+    }
+
+    @media print {
+      .mdmark-compare-modes {
+        display: none;
+      }
+
+      /* 印刷では描く先の幅によらず、左右に並べる差分を 2 列で出す */
+      .mdmark-diff-pair[data-print-pair] {
+        display: grid;
+      }
+
+      .mdmark-diff-pair-stacked[data-print-pair] {
+        display: none;
+      }
+    }
+  }
+
   /* ミニマップの帯: `document.body` の直下に配置するため `.mdmark` の外で適用する。差分を開いている間、画面（スクロールする枠の中の差分は枠）の右端に貼り付け、スクロールバーと一体に見せる */
   .mdmark-diff-minimap {
     position: fixed;

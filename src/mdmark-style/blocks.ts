@@ -45,6 +45,7 @@ export const STACK_MARKERS = [
   "cards",
   "wide",
   "view",
+  "compare",
 ] as const;
 
 /** 縦に並べる範囲の種類 */
@@ -260,7 +261,7 @@ const closeRowDetail = (state: State, frame: Frame): void => {
   }
 };
 
-/** タブの範囲を、範囲の中で最初に出る見出しの階層で区切る */
+/** タブと 2 つの文を比べる範囲を、範囲の中で最初に出る見出しの階層で区切る */
 const tabSections = (
   body: ReplyBlock[],
 ): { title?: string; body: ReplyBlock[] }[] => {
@@ -330,7 +331,7 @@ const cardBlock = (block: ReplyBlock): ReplyBlock => {
 const closeStack = (state: State, frame: Frame): void => {
   const kind = frame.stack ?? "wide";
   const sections =
-    kind === "tabs"
+    kind === "tabs" || kind === "compare"
       ? tabSections(frame.body)
       : kind === "columns"
         ? columnSections(frame.body, frame.cuts ?? [])

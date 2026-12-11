@@ -8,6 +8,7 @@ import { buildCallouts } from "../callout/callout.syntax.ts";
 import { buildCards } from "../card/card.syntax.ts";
 import { buildCardGrid } from "../card/card-grid.syntax.ts";
 import { buildCodeBlocks } from "../code-block/code-block.syntax.ts";
+import { buildCompare } from "../compare/compare.syntax.ts";
 import type { LibraryEntry, PageSettings } from "../config.ts";
 import type { MdmarkParamDefinition } from "../diagram/definition.ts";
 import { buildDiagrams } from "../diagram/diagram.syntax.ts";
@@ -397,6 +398,7 @@ export function createParser(): MarkdownItParser {
     ["mdmark_build_csv_tables", buildCsvTables],
     ["mdmark_decorate_tables", decorateTables],
     ["mdmark_build_tabs", buildTabs],
+    ["mdmark_build_compare", buildCompare],
     ["mdmark_build_steps", buildSteps],
     ["mdmark_build_callouts", buildCallouts],
     ["mdmark_build_file_trees", buildFileTrees],

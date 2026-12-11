@@ -3,6 +3,7 @@ import {
   attachCodeWraps,
 } from "./code-block/code-block.interact.ts";
 import { attachCodeFolds } from "./code-block/code-fold.interact.ts";
+import { attachCompare } from "./compare/compare.interact.ts";
 import type { TablePinMode, TooltipPlacement } from "./config.ts";
 import type { MdmarkParamDefinition } from "./diagram/definition.ts";
 import { attachDiagrams } from "./diagram/diagram.interact.ts";
@@ -22,6 +23,7 @@ import {
   attachSections,
   type SectionStates,
 } from "./section/section.interact.ts";
+import { ownedElements } from "./shared/own-scope.interact.ts";
 import {
   attachDetailsStates,
   type PartStates,
@@ -57,9 +59,11 @@ type InteractionContext = {
   mediaWidths: Map<string, number>;
   revealHash: boolean | undefined;
   followHash: boolean;
+  /** 描き直した中身に、同じ記法の操作を、開閉・選択・大きさを記録せずに付けて削除する関数を返却する */
+  attachContent: (element: HTMLElement) => () => void;
 };
 
-/** セクションと行の詳細・表・CSV・wide・タブの操作を付ける */
+/** セクションと行の詳細・表・CSV・wide・タブ・2 つの文を比べる範囲の操作を付ける */
 function attachLayouts(context: InteractionContext): Array<() => void> {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
@@ -110,6 +114,9 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
         states: context.tabStates,
       }),
     );
+  }
+  if (features.compare === true) {
+    detachers.push(attachCompare(root, { attach: context.attachContent }));
   }
   return detachers;
 }
@@ -180,7 +187,8 @@ function attachMedia(context: InteractionContext): Array<() => void> {
     detachers.push(attachEmbeddedHtml(root));
     // ヒントのマーカーと中身は、`hints` がオンのときだけ `render` が出す。操作もオンのときだけ付ける
     if (features.hints === true) {
-      for (const embedded of root.querySelectorAll<HTMLElement>(
+      for (const embedded of ownedElements<HTMLElement>(
+        root,
         "div.mdmark-html",
       )) {
         detachers.push(
@@ -203,7 +211,7 @@ function attachMedia(context: InteractionContext): Array<() => void> {
   return detachers;
 }
 
-/** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、まとめて削除する関数を返却する */
+/** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、`compare` がオンなら 2 つの文を比べる範囲の見せ方の切り替えを付け、まとめて削除する関数を返却する */
 export function attachInteractions(options: {
   /** 描いた要素 */
   root: HTMLElement;
@@ -264,6 +272,23 @@ export function attachInteractions(options: {
     mediaWidths: options.mediaWidths ?? new Map(),
     revealHash: options.revealHash,
     followHash: options.followHash !== false,
+    attachContent: (element) => {
+      const {
+        sectionStates: _sections,
+        partStates: _parts,
+        tabStates: _tabs,
+        tableStates: _tables,
+        diagramHeights: _heights,
+        mediaWidths: _widths,
+        ...rest
+      } = options;
+      return attachInteractions({
+        ...rest,
+        root: element,
+        revealHash: false,
+        followHash: false,
+      });
+    },
   };
   const detachers = [
     ...attachLayouts(context),

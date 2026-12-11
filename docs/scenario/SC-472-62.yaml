@@ -547,6 +547,37 @@ scenarios:
       - 補足の文字とマーカーの文字が出ていない
       - 記載の警告が出ていない
     test: test_normal_when_map_disabled
+  - name: 正常シナリオ（2 つの文を比べる記法を解除する）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 設定の `features.compare` は記載しない（既定のオン）
+      - name: 記法を解除する Markdown
+        description: '先頭に `<!-- features: {"compare": false} -->` を持ち、`<!-- compare -->` 〜 `<!-- /compare -->` で `### 現状`・`### 今後` とそれぞれの下の段落を囲んだ文書'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 利用者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 設定の features に文書のマーカーを重ねる
+        M-->>P: 範囲を普通の Markdown として描く
+        P-->>U: 見出しと段落を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`現状`・`今後` の見出しと段落が、記載した順に本文として出ている'
+      - 見せ方を選ぶボタンと色分けが無い
+      - 本文にマーカーの文字が出ていない
+    test: test_normal_when_compare_disabled
+    refs:
+      - SC-928-1#
 lead: '利用側が設定の `features` で機能のオン・オフの既定を決め、文書の作成者が文書の `<!-- features: {"機能": true か false} -->` でその文書だけ上書きする。機能の印刷（`print`）で確認する。'
 primary_actor: 文書の作成者
 stakeholders:

@@ -240,3 +240,41 @@ test("test_normal_when_heading_named", async () => {
   expect(markdown).toContain("- [メモ](#memo-a)");
   expect(markdown).toContain("- [使用方法](#使用方法)");
 });
+
+// compare の範囲のマーカーを取り除き、2 つの名前の見出しと中身を記載した順に残す（正常系（2 つの文を比べる範囲））
+test("test_normal_when_compare", async () => {
+  // 準備
+  const { toPureMarkdown } = await loadBuilt();
+  const document = [
+    '<!-- compare: {"mode": "side-by-side"} -->',
+    "",
+    "### 現状",
+    "",
+    "- 読み込みは 1 回",
+    "- 書き込みは 2 回",
+    "",
+    "### 今後",
+    "",
+    "- 読み込みは 1 回",
+    "- 書き込みは 1 回",
+    "",
+    "<!-- /compare -->",
+    "",
+  ].join("\n");
+  // 実行
+  const { markdown, warnings } = await toPureMarkdown(document);
+  // 検証
+  expect(markdown).not.toContain("<!--");
+  const kept = markdown
+    .split("\n")
+    .filter((line) => line.startsWith("### ") || line.startsWith("- "));
+  expect(kept).toEqual([
+    "### 現状",
+    "- 読み込みは 1 回",
+    "- 書き込みは 2 回",
+    "### 今後",
+    "- 読み込みは 1 回",
+    "- 書き込みは 1 回",
+  ]);
+  expect(warnings).toEqual([]);
+});

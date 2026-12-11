@@ -13,12 +13,14 @@ functions:
       セルの中身は、`same` は `before`（`data-source-line` を外す。前のリビジョンの行番号で、描いた文書の行と対応しない）・`after` をそのまま、`change` は前の列に `renderDiffBlock({ kind: "del", unit: "block", html: before })`・後の列に `renderDiffBlock({ kind: "add", unit: "block", html: after })`、`add` は前の列に `div.mdmark-diff-pair-gap`（`aria-hidden="true"`）・後の列に追加のブロック、`del` は前の列に削除のブロック・後の列に空きにする。
       列の `section` には `style="--mdmark-diff-pair-rows: {行の数 + 1}"` を付け、CSS が subgrid の行の数に使用する。
       狭い幅は `div.mdmark-diff-pair-stacked` の中に `rows` の順に、`same` は `after` を 1 回、`change` は `前: {before.label}` の小さい見出し（`p.mdmark-diff-pair-label`）と削除のブロック、`後: {after.label}` の小さい見出しと追加のブロック、`add` は `後:` の見出しと追加のブロック、`del` は `前:` の見出しと削除のブロックを並べる。
+      `before.heading`・`after.heading` を指定すると、列の見出しと狭い幅の小さい見出しの文字を、`前: {label}`・`後: {label}` の代わりにその文字（行内の HTML）にする。
+      `printPair` が真なら `div.mdmark-diff-pair` と `div.mdmark-diff-pair-stacked` の親に `data-print-pair` を付け、印刷では描く先が狭くても 2 列の並びを出す（CSS）。
       狭い幅の並びの中のブロックの `id` は、`scopeIds` と同じ書き方で `{idPrefix}-stacked-` を頭に付ける（呼ぶ側の `attachDiff` が付ける）。
     kind: 関数
     scope: internal
     args:
       - name: options
-        type: '{ before: { label: string }; after: { label: string }; rows: SideBySideRow[]; idPrefix: string }'
+        type: '{ before: { label: string; heading?: string }; after: { label: string; heading?: string }; rows: SideBySideRow[]; idPrefix: string; printPair?: boolean }'
         required: true
         description: 部品設計の引数と、列の見出しの `id` の頭（差分の場所の `id`）
     returns:
@@ -37,6 +39,12 @@ functions:
         condition: '`test_render_diff_side_by_side` と同じ 4 行'
         mock: なし
         expected: '`div.mdmark-diff-pair-stacked` の子が、変えていないブロック、`前:`・削除の色・`後:`・追加の色、`後:`・追加の色、`前:`・削除の色の順'
+      - name: test_render_diff_side_by_side_when_heading
+        case: 正常
+        summary: 列の見出しを指定した文字にし、印刷で 2 列にする属性を付ける
+        condition: '`before.heading` が `変更前`、`after.heading` が `変更後`、`printPair` が `true` で `change` の 1 行'
+        mock: なし
+        expected: '2 つの列の見出しが `変更前`・`変更後` で `前: `・`後: ` を持たず、狭い幅の小さい見出しも `変更前`・`変更後`で、`data-print-pair` を持つ'
     callees:
       - 'MOD-472-200#functions[renderDiffBlock]'
     refs:

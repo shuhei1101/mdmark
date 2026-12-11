@@ -1,0 +1,118 @@
+id: MOD-928-3
+visibility: internal
+title: ライブラリ本体 / 2つの文を比べる / compare.part.ts
+lead: 2 つの文を比べる部品が返却する HTML を受け持ち、2 つの文を比べる範囲の外観や構造を変えるときに参照する。
+test_files:
+  - tests/unit/src/compare/compare.part.test.ts
+enums:
+  - name: CompareMode
+    title: 見せ方
+    container: src/compare/compare.part.ts
+    summary: 2 つの文を比べる範囲の見せ方
+    values:
+      - value: tabs
+        title: タブ
+        description: 2 つの文を名前のタブで切り替える
+      - value: side-by-side
+        title: 横並び
+        description: 2 つの文を左右の 2 列に並べ、変えた所に色を付ける
+      - value: inline
+        title: インライン
+        description: 2 つの文を 1 つにまとめ、削除と追加を色で分ける
+functions:
+  - name: renderCompare
+    title: 2 つの文を比べる範囲を描く
+    container: src/compare/compare.part.ts
+    kind: 関数
+    scope: internal
+    summary: 部品設計『2つの文を比べる』の HTML を返却する
+    description: |-
+      `shown` が無ければ、`div.mdmark-compare` の中に文ごとの `div.mdmark-compare-text`（`p.mdmark-compare-name` の名前と中身）を並べる。`sources` を指定すると、文ごとに `data-source`（エスケープした中身の Markdown）と `data-source-line`（開始の行）を付ける。
+      `shown` を指定すると、`div.mdmark-compare-bar` と `div.mdmark-compare-body` を配置し、`sources` の属性を持つ文の要素は `hidden` で残す（`mount` が再び描くときに参照する）。
+      中身は見せ方ごとに次のとおり描く。
+
+      | `shown` | 中身 |
+      | --- | --- |
+      | `tabs` | `renderTabs`（`titles` に `names`、`panels` に `texts`。`selected` は指定しない）を中身に配置し、バーの左にタブの並びの受け皿 `div.mdmark-compare-lead`（空）を配置する。タブの並びは `attachTabs` が作り、`attachCompare` が受け皿へ移す |
+      | `side-by-side` | `renderDiffSideBySide`（`before.heading`・`after.heading` に名前、`printPair` に `true`、`rows` の `unit` が `line`・`row` の組も `before`・`after` をそのまま指定する） |
+      | `inline` | バーの左の `div.mdmark-compare-lead` に凡例（`aria-hidden` の `−`・`+` と名前）を配置し、`rows` の順に、`same` は `after`、`unit` が `block` の `change` は `renderDiffBlock` の削除のブロックの後に追加のブロック、`add`・`del` はそれぞれのブロック、`unit` が `line`・`row` の `change` は `merged` を並べる |
+
+      `rows` の全ての `kind` が `same` で `shown` が `tabs` でないときは、中身の頭に `renderDiffMessage({ kind: "identical" })` を配置し、中身を `after` の 1 つだけにする。
+      `collapse` が `closed`・`open` なら、`renderCollapsible` の折り畳み（見出しは `title` か `比較（{名前のタグを除いた文字を・で並べたもの}）`）に入れる。
+      `narrow` が真なら `div.mdmark-compare` に `data-narrow` を付ける。
+      名前は行内の HTML（エスケープ済み）としてそのまま配置する。
+    args:
+      - name: options
+        type: '{ names: string[]; texts: string[]; sources?: { markdown: string; line: number }[]; mode?: CompareMode; shown?: CompareMode; rows?: CompareRow[]; idPrefix?: string; collapse?: "none" | "closed" | "open"; title?: string; narrow?: boolean }'
+        required: true
+        description: 部品設計の引数と、文ごとの中身の Markdown と開始の行、横並びの列の見出しの `id` の頭（`shown` が `side-by-side` のときに必須）
+    returns:
+      type: string
+      description: '`<div class="mdmark-compare"` で始まる HTML（折り畳みのときは `<details class="mdmark-collapsible"`）'
+    callees:
+      - MOD-472-316#functions[renderTabs]
+      - MOD-472-372#functions[renderDiffSideBySide]
+      - MOD-472-200#functions[renderDiffBlock]
+      - MOD-472-199#functions[renderDiffMessage]
+      - MOD-472-325#functions[renderCollapsible]
+    unit_tests:
+      - name: test_render_compare
+        case: 正常
+        summary: shown が無ければ 2 つの文を名前つきで順に出す
+        condition: 部品設計の `Unmounted`
+        mock: なし
+        expected: '`data-mode="tabs"` の `mdmark-compare` の中に `mdmark-compare-name` が `変更前`・`変更後` の順にあり、`mdmark-compare-bar` が無い'
+      - name: test_render_compare_when_tabs
+        case: 正常
+        summary: タブの見せ方で見せ方のボタンを付ける
+        condition: 部品設計の `Tabs`
+        mock: なし
+        expected: '`role="group"`・`aria-label="見せ方"` の中に `タブ`・`横並び`・`インライン` の 3 つの `button` があり、`タブ` だけが `aria-pressed="true"`。バーの中でボタンの並びの前に空の `mdmark-compare-lead` があり、`mdmark-compare-body` の `mdmark-tabs` に `mdmark-tab-title` が 2 つある'
+      - name: test_render_compare_when_side_by_side
+        case: 正常
+        summary: 横並びの列の見出しを名前にし、印刷でも 2 列にする
+        condition: 部品設計の `SideBySide`
+        mock: なし
+        expected: '`mdmark-diff-pair` の列の見出しが `変更前`・`変更後` で、`data-print-pair` を持つ'
+      - name: test_render_compare_when_inline
+        case: 正常
+        summary: インラインは凡例と、削除の後に追加のブロックを並べる
+        condition: 部品設計の `Inline`
+        mock: なし
+        expected: 凡例の `−`・`+` が `aria-hidden` で、2 項目めの組は削除のブロックの後に追加のブロックがある
+      - name: test_render_compare_when_code_and_table
+        case: 正常
+        summary: 行の単位の組はインラインで merged を出す
+        condition: 部品設計の `CodeAndTable`
+        mock: なし
+        expected: コードブロックが 1 つだけで、`data-kind="del"` の行が `data-kind="add"` の行の前にある
+      - name: test_render_compare_when_identical
+        case: 正常
+        summary: 2 つの文が同じなら差分なしと中身を 1 つ出す
+        condition: 部品設計の `Identical` と、同じ `rows` で `shown` が `tabs`
+        mock: なし
+        expected: 1 つ目は `差分なし` と段落が 1 つで、2 つ目は `差分なし` が無い
+      - name: test_render_compare_when_collapsed
+        case: 正常
+        summary: 折り畳みの見出しを名前か title にする
+        condition: 部品設計の `Closed` と `OpenTitle`
+        mock: なし
+        expected: 1 つ目が `<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary>` で始まり、2 つ目が `<details class="mdmark-collapsible" open><summary>設定の読み込み</summary>` で始まる
+      - name: test_render_compare_when_sources
+        case: 正常
+        summary: 中身の Markdown をエスケープして付ける
+        condition: '`sources` が `[{ markdown: "<b>A</b> & \"B\"", line: 3 }, { markdown: "C", line: 5 }]`'
+        mock: なし
+        expected: 1 つ目の `mdmark-compare-text` が `data-source="&lt;b&gt;A&lt;/b&gt; &amp; &quot;B&quot;"` と `data-source-line="3"` を持つ
+      - name: test_render_compare_when_narrow
+        case: 正常
+        summary: 描く先が狭いときは data-narrow を付ける
+        condition: タブの見せ方で `narrow` を `true` にしたものと、指定しないもの
+        mock: なし
+        expected: 1 つ目の `mdmark-compare` が `data-narrow` を持ち、2 つ目は持たない
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:部品
+  - name: tool:html
+  - name: action:描画

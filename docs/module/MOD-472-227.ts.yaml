@@ -16,6 +16,7 @@ functions:
       | 機能 | 呼ぶ関数 |
       | --- | --- |
       | 記法の機能 | `attachSections`・`attachTables`・`attachTabs` の順 |
+      | `compare` | `attachCompare`（`attachTabs` の後。`attach` は描き直した中身に同じ操作を付ける） |
       | `table` | `wrapTableCodes(root)` の後に `attachTables`。`attachStickyRows` は `table` のオン・オフによらず、`attachTables` の後（オフなら `attachTables` を呼ばずに）呼ぶ |
       | `code` | `attachCodeCopy` と `attachCodeFolds` |
       | `tree` | `attachFileTrees` |
@@ -34,6 +35,10 @@ functions:
       `partStates` を指定したときは、`attachSections`・`attachTables`・`attachCodeFolds`・`attachFileTrees`・`attachDiagrams` にも指定し、`attachDetailsStates` を呼ぶ。
       `tabStates` を指定したときは `attachTabs` に `states`、`tableStates` を指定したときは `attachTables` に `sortFilterStates` として指定する。
       `diagramHeights` は `attachDiagrams` に `heights` として指定する（`diagramHeights`・`mediaWidths` を省くと、付けるたびに空の `Map` にする）
+
+      各関数は、`root` の中の比べる範囲（`.mdmark-compare`）の中身の要素を、要素を選ぶときもイベントを受けるときも対象から除く（`ownedElements`・`ownsElement`）。
+      `attachCompare` の `attach` は、描き直した中身を `root` にして `attachInteractions` を呼び直す。
+      呼び直すときは `revealHash`・`followHash` を `false` にし、`sectionStates`・`partStates`・`tabStates`・`tableStates`・`diagramHeights`・`mediaWidths` を指定しない（記録の鍵が文書の部品の鍵と重なるため）
     args:
       - name: options
         type: '{ root: HTMLElement; features: Record<string, boolean>; placement: TooltipPlacement; diagramPlacement: TooltipPlacement; pinMode?: TablePinMode; pinDefault?: boolean; longColumnMin?: number; onColumnsChange?: (event: MdmarkColumnsChange) => void; mediaAutoplay?: () => boolean; sectionStates?: SectionStates; partStates?: PartStates; tabStates?: TabStates; tableStates?: TableSortFilterStates; diagramHeights?: Map<string, number>; mediaWidths?: Map<string, number>; revealHash?: boolean; followHash?: boolean }'
@@ -59,6 +64,8 @@ functions:
       - MOD-805-2#functions[attachMediaResizes]
       - MOD-855-1#functions[attachMediaRatios]
       - MOD-898-2#functions[wrapTableCodes]
+      - MOD-928-5#functions[attachCompare]
+      - MOD-928-6#functions[ownedElements]
     unit_tests:
       - name: test_attach_interactions
         case: 正常
@@ -132,6 +139,12 @@ functions:
         condition: '`button.mdmark-media-open` を描いた要素に、`media` がオンで `false` を返却する `mediaAutoplay` を指定して付け、ボタンを押す'
         mock: なし
         expected: '`dialog.mdmark-media-modal` の `video` が `autoplay` を持たない'
+      - name: test_attach_interactions_when_compare_has_code_fold
+        case: 正常
+        summary: 比べる範囲の中身の操作は、範囲が付けた 1 回だけにする
+        condition: '`<!-- compare -->` の 1 つ目の文に `<!-- code: {"fold": [1]} -->` の 3 行の `yaml` のコードブロックを持つ範囲を描いた要素に、全ての機能がオンで付け、1 行目の開閉のボタンを押す'
+        mock: なし
+        expected: 1 行目の開閉のボタンが 1 つで、範囲の中の `mdmark-code-meta` が 1 つ。押す前は 2・3 行目が `hidden` を持ち、押した後は `hidden` を持つ行が無い
 lead: '描いた文書への記法の操作の付与を受け持ち、描いた文書での読者の操作を追加・変更するときに参照する。'
 tags:
   - name: action:操作

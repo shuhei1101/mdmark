@@ -1,3 +1,4 @@
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import {
   type PartStates,
   partKey,
@@ -311,7 +312,7 @@ export function attachCodeFolds(
   root: HTMLElement,
   states?: PartStates,
 ): () => void {
-  const blocks = [...root.querySelectorAll<HTMLElement>("pre > code")].filter(
+  const blocks = ownedElements<HTMLElement>(root, "pre > code").filter(
     (code) =>
       code.querySelector(":scope > .mdmark-code-line[data-fold-lines]") !==
       null,

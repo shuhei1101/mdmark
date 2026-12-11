@@ -185,6 +185,42 @@ test("test_render_stack_tabs", async () => {
   expect(findNodes(node, (n) => n.type === "Button")).toEqual([]);
 });
 
+// 2 つの文を比べる範囲は名前の見出しと字下げで縦に並べる（正常系）
+test("test_render_stack_compare", async () => {
+  // 準備
+  const { renderStack } = await loadParts();
+  const { styleColor } = await loadTokens();
+  const $ = createFakeEngine();
+  const block = {
+    kind: "stack" as const,
+    line: 1,
+    stack: {
+      kind: "compare" as const,
+      sections: [
+        { title: "変更前", body: [paragraph("書き込みは 2 回。")] },
+        { title: "変更後", body: [paragraph("書き込みは 1 回。")] },
+      ],
+    },
+  };
+  // 実行
+  const node = renderStack({ block, context: contextOf($), renderBody });
+  // 検証
+  const heading = styleColor({ name: "heading", theme: "dark" });
+  for (const title of ["変更前", "変更後"]) {
+    expect(textNodes(node, title)[0]?.props).toEqual(
+      expect.objectContaining({ bold: true, color: heading }),
+    );
+  }
+  const indented = findNodes(
+    node,
+    (n) =>
+      n.type === "Box" &&
+      n.props.paddingLeft === 2 &&
+      n.children.some((child) => (child as FakeNode).type === "Body"),
+  );
+  expect(indented).toHaveLength(2);
+});
+
 // 段組みは見出しを付けない（正常系）
 test("test_render_stack_columns", async () => {
   // 準備

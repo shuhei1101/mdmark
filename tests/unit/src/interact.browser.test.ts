@@ -502,3 +502,52 @@ test("test_attach_interactions_when_document_states", async () => {
     ),
   ).toEqual(["33", "10", "2"]);
 });
+
+// 比べる範囲の中身の操作は、範囲が付けた 1 回だけにする（正常系）
+test("test_attach_interactions_when_compare_has_code_fold", async () => {
+  // 準備
+  const { attachInteractions } = await loadInteract();
+  const { root, features } = createRoot(
+    [
+      "<!-- compare -->",
+      "",
+      "### 変更前",
+      "",
+      '<!-- code: {"fold": [1]} -->',
+      "",
+      "```yaml",
+      "a:",
+      "  b: 1",
+      "  c: 2",
+      "```",
+      "",
+      "### 変更後",
+      "",
+      "a",
+      "",
+      "<!-- /compare -->",
+      "",
+    ].join("\n"),
+  );
+  // 実行
+  detachers.push(attachInteractions({ root, features, placement: "top" }));
+  const lines = [
+    ...root.querySelectorAll<HTMLElement>(
+      ".mdmark-compare-body .mdmark-code-line",
+    ),
+  ];
+  const toggles = lines[0]?.querySelectorAll<HTMLButtonElement>(
+    "button.mdmark-code-fold",
+  );
+  const hidden = () =>
+    lines.flatMap((line, index) => (line.hidden ? [index + 1] : []));
+  const folded = hidden();
+  toggles?.[0]?.click();
+  // 検証: 畳んだ行を 1 回の押下で開く
+  expect(toggles?.length).toBe(1);
+  expect(
+    root.querySelectorAll(".mdmark-compare-body .mdmark-code-meta"),
+  ).toHaveLength(1);
+  expect(folded).toEqual([2, 3]);
+  expect(hidden()).toEqual([]);
+});

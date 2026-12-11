@@ -130,6 +130,31 @@ functions:
     refs:
       - IF-472-39#constraints[マーカーの設定の点検]
     status: planned
+  - name: warningBlock
+    title: 記載の警告のトークンを作る
+    container: src/shared/syntax-warning.syntax.ts
+    kind: 関数
+    scope: internal
+    summary: '`pushWarning` と同じ記載の警告のトークンを作って返却する。差し込む位置は呼ぶ側が決める'
+    args:
+      - name: state
+        type: StateCore
+        required: true
+        description: markdown-it の状態
+      - name: warning
+        type: SyntaxWarning
+        required: true
+        description: '`pushWarning` の `warning` と同じ値'
+      - name: source
+        type: Token | undefined
+        required: false
+        description: 警告の元になったマーカーのトークン（範囲なら開きのマーカー）。`pushWarning` の `warning.source` と同じ
+    returns:
+      type: Token
+      description: 記載の警告の `html_block` のトークン
+    callees:
+      - MOD-472-314#functions[renderSyntaxWarning]
+      - MOD-472-311#functions[markOwn]
 lead: '記載の警告の差し込みと収集を受け持ち、記載の警告の出し方を変えるときに参照する。'
 tags:
   - name: action:描画

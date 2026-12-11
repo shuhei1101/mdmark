@@ -30,7 +30,7 @@ functions:
     scope: internal
     summary: 各 `mdmark-tabs` にタブの並びを配置し、タブを選ぶ操作を付ける
     description: |-
-      各 `mdmark-tabs` の頭にタブの並びを配置し、中身を `role="tabpanel"` にする。
+      `root` の中の比べる範囲の中身を除いた各 `mdmark-tabs`（`ownedElements`）に `attachTabGroup` を付け、頭にタブの並びを配置し、中身を `role="tabpanel"` にする。
       `data-group` を持つものは `loadTabChoice` のタブ名のタブ、無ければ 1 つ目を選ぶ。
       `data-group` を持たないものは、`states` を指定したとき、`partKey`（種類 `tabs`）の鍵の記録の `marker` が今のタブ名の並びの `JSON.stringify` と同じで、記録のタブ名が並びにあればそのタブを選ぶ（それ以外は 1 つ目）。読者が押すかキーで選ぶたびに、その鍵へ `{ name, marker }` を書き込む。
       中身の選び方を `tabPanelSelectors` に登録する。
@@ -74,6 +74,8 @@ functions:
       - '#functions[attachTablistScroll]'
       - '#functions[revealSelectedTab]'
       - MOD-472-348#functions[partKey]
+      - '#functions[attachTabGroup]'
+      - MOD-928-6#functions[ownedElements]
     unit_tests:
       - name: test_attach_tabs
         case: 正常
@@ -326,6 +328,24 @@ functions:
         condition: 付けた後に返った関数を呼ぶ
         mock: なし
         expected: '`mdmark-tablist-wrap` と `mdmark-tablist-scroll` が無く、並びが元の親の同じ位置にある'
+  - name: attachTabGroup
+    title: タブ 1 組に操作を付ける
+    container: src/tabs/tabs.interact.ts
+    kind: 関数
+    scope: internal
+    summary: '`mdmark-tabs` 1 つに、`attachTabs` が各 `mdmark-tabs` に付けるタブの並びと切り替えを付ける。2 つの文を比べる範囲が、範囲のタブの組だけに付けるときにも使用する'
+    args:
+      - name: tabs
+        type: HTMLElement
+        required: true
+        description: '`mdmark-tabs` の要素'
+      - name: record
+        type: '{ root: HTMLElement; states: TabStates } | undefined'
+        required: false
+        description: 組の無いタブの選択の記録と、記録の鍵を作る描いた要素（省くと記録しない）
+    returns:
+      type: () => void
+      description: タブの並びを取り除き、中身を `render` の構造に戻す関数
 lead: 'タブの切り替えと、URL のアンカーが指すタブの選択を受け持ち、タブの操作を変えるときに参照する。'
 tags:
   - name: topic:タブ

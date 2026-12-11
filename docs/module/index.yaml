@@ -814,6 +814,18 @@ items:
   summary: 見出しの ID とアンカー・セクションの囲み・目次のコアルールと部品と、`mount` が付けるセクションと行の詳細の開閉・右側の目次・先頭へ戻るボタンの操作。操作だけはブラウザでだけ動く。
 - page: MOD-583-9.yaml
   summary: '`<!-- tabs -->` の範囲を見出しで区切ってタブにするコアルールと部品と、`mount` が付けるタブの切り替えの操作。操作だけはブラウザでだけ動く。'
+- page: MOD-928-1.yaml
+  summary: '`<!-- compare -->` の範囲を見出しで 2 つの文に区切るコアルールと部品と、`mount` が付ける見せ方の切り替えと差分の色の操作。操作だけはブラウザでだけ動く。'
+- page: MOD-928-2.ts.yaml
+  summary: ライブラリ本体 / 2つの文を比べる / compare.syntax.ts
+- page: MOD-928-3.ts.yaml
+  summary: ライブラリ本体 / 2つの文を比べる / compare.part.ts
+- page: MOD-928-4.ts.yaml
+  summary: ライブラリ本体 / 2つの文を比べる / rows.ts
+- page: MOD-928-5.ts.yaml
+  summary: ライブラリ本体 / 2つの文を比べる / compare.interact.ts
+- page: MOD-928-6.ts.yaml
+  summary: ライブラリ本体 / 記法の共通 / own-scope.interact.ts
 - page: MOD-583-10.yaml
   summary: '`<!-- steps -->` の範囲の番号付きリストを手順にするコアルールと部品。DOM に頼らず、ブラウザと Node で同じ出力になる。'
 - page: MOD-583-11.yaml

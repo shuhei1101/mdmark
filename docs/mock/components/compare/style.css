@@ -1,0 +1,318 @@
+/* #928 の 2 つの文を比べる部品のモックだけの規則: 配布物の CSS の上に、見せ方の切り替え・インラインの凡例・行の単位の色分け・カタログの並びを重ねる */
+
+/* モック専用の操作列のボタン: 共有のアセットのリンクと同じ見た目にし、押した状態を背景の反転で示す */
+.mock-bar-item {
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    border-color: #ffffff;
+    background: #ffffff;
+    color: #2d2a3d;
+  }
+}
+
+/* カタログの並び */
+.catalog {
+  box-sizing: border-box;
+  max-width: 1200px;
+  display: block;
+  margin: 0 auto;
+  padding: 16px;
+
+  & > h1 {
+    margin: 8px 0 16px;
+    font-size: 28px;
+  }
+  & > h2 {
+    margin: 48px 0 8px;
+    font-size: 22px;
+  }
+  & h3 {
+    margin: 24px 0 4px;
+    font-size: 17px;
+  }
+  & p.state-note {
+    margin: 0 0 8px;
+    color: var(--mdmark-color-muted);
+    font-size: 13px;
+  }
+}
+
+/* 見本を囲む枠: 描いた文書の外側の境界 */
+.sample {
+  box-sizing: border-box;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  background: var(--mdmark-color-bg);
+}
+
+/* 見本の描いた文書: 配布物の CSS の幅の条件（@container mdmark）を見本の幅で判定する */
+.sample.mdmark,
+.phone.mdmark,
+.print-sheet.mdmark {
+  container: mdmark / inline-size;
+}
+
+/* 案を左右に並べる（狭い幅では 1 列） */
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  gap: 24px;
+}
+
+/* 案を縦に並べる（横並びの見せ方を広い幅で見せる） */
+.option-stack {
+  display: grid;
+  gap: 24px;
+}
+
+/* スマホの幅の見本 */
+.phone {
+  box-sizing: border-box;
+  inline-size: min(390px, 100%);
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: var(--mdmark-color-bg);
+}
+
+/* ---- ここから部品の見た目の案（実装で配布物の CSS へ移す） ---- */
+
+/* 部品の外枠: 枠線は持たず、本文と同じ面に配置する。見せ方の切り替えと中身の間だけを線で区切る */
+.mdmark-compare {
+  container-type: inline-size;
+  margin-block: 1em;
+}
+
+/* 見せ方の切り替えの行: 右端に配置した 1 行。タブの見せ方ではタブ名の並びと同じ行に入る */
+.mdmark-compare-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: end;
+  gap: 8px;
+  border-block-end: 1px solid var(--mdmark-color-border);
+
+  & > .mdmark-tablist {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    border-block-end: 0;
+  }
+  & > .mdmark-compare-legend {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+}
+
+/* 凡例が長いときは、見せ方の切り替えを次の行の右端へ送る */
+.mdmark-compare-bar:has(> .mdmark-compare-legend) {
+  flex-wrap: wrap;
+}
+
+/* 描く先が狭いとき: 見せ方の切り替えを上の行の右端に配置し、タブ名の並びに幅全体を使わせる */
+@container mdmark (width < 48rem) {
+  .mdmark-compare-bar:has(> .mdmark-tablist) {
+    flex-wrap: wrap;
+
+    & > .mdmark-compare-modes {
+      order: -1;
+      margin-block-end: 0;
+    }
+    & > .mdmark-tablist {
+      flex-basis: 100%;
+    }
+  }
+}
+
+/* タブ名: 2 つの名前を常に両方見せるため、並びの幅を 2 つで分け合い、収まらない名前はタブの中で折り返す */
+.mdmark-compare .mdmark-tab {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+/* 横並びの列の間: 差分のブロックが列の外へ広げる記号の列と余白の合計より広くし、左右の色の面を離す（配布物の .mdmark-diff-pair へ移す） */
+.mdmark .mdmark-diff-pair {
+  column-gap: calc(var(--mdmark-diff-block-gutter) + var(--mdmark-diff-block-pad-inline) + 0.5rem);
+}
+
+/* 見せ方の切り替え: 3 つのボタンのセグメント。押した状態は面の色と文字の太さを変えずに背景色で示す */
+.mdmark-compare-modes {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-block-end: 6px;
+  margin-inline-start: auto;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: var(--mdmark-radius);
+  overflow: hidden;
+
+  & > button {
+    min-block-size: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-inline-start: 1px solid var(--mdmark-color-border);
+    background: var(--mdmark-color-bg-opaque);
+    color: var(--mdmark-color-text);
+    font: inherit;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  & > button:first-child {
+    border-inline-start: 0;
+  }
+  & > button:hover {
+    background: var(--mdmark-color-surface);
+  }
+  & > button[aria-pressed="true"] {
+    background: var(--mdmark-color-link);
+    color: var(--mdmark-color-bg-opaque);
+  }
+  & > button:focus-visible {
+    position: relative;
+    outline: 2px solid var(--mdmark-color-link);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 3px var(--mdmark-color-bg-opaque);
+  }
+}
+
+/* インラインの見せ方の凡例: どちらの文が赤・緑かを示す */
+.mdmark-compare-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-block: 6px;
+  color: var(--mdmark-color-muted);
+  font-size: 0.8125rem;
+
+  & > code > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  & .mdmark-diff-block-sign {
+    position: static;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    border-radius: 3px;
+  }
+  & [data-kind="del"] .mdmark-diff-block-sign {
+    background: var(--mdmark-color-diff-del-bg);
+  }
+  & [data-kind="add"] .mdmark-diff-block-sign {
+    background: var(--mdmark-color-diff-add-bg);
+  }
+}
+
+/* 中身の領域 */
+.mdmark-compare-body {
+  padding-block-start: 8px;
+}
+
+/* 横並びの列の見出しは文の名前だけにする（今の差分の「前: 」「後: 」を付けない） */
+.mdmark-compare .mdmark-diff-pair-head {
+  overflow-wrap: anywhere;
+}
+
+/* 2 つの文が同じときの通知: 中身の上に 1 行で出す */
+.mdmark-compare-same {
+  margin: 0 0 8px;
+  color: var(--mdmark-color-muted);
+  font-size: 0.875rem;
+}
+
+/* 行を単位に色分けしたコードブロック（案 B）: 変えた行だけに面の色と記号を付ける */
+.compare-code {
+  margin: 0;
+  padding: 8px 0;
+  border: 1px solid var(--mdmark-color-border);
+  border-radius: var(--mdmark-radius);
+  background: var(--mdmark-color-surface);
+  font-family: var(--mdmark-font-mono, ui-monospace, monospace);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-x: auto;
+
+  & > code {
+    display: block;
+  }
+  & > code > span {
+    display: block;
+    padding-inline: 2em 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    position: relative;
+  }
+  & > code > span[data-kind="del"] {
+    background: var(--mdmark-color-diff-del-bg);
+  }
+  & > code > span[data-kind="add"] {
+    background: var(--mdmark-color-diff-add-bg);
+  }
+  & > code > span[data-kind]::before {
+    position: absolute;
+    inset-inline-start: 0.6em;
+  }
+  & > code > span[data-kind="del"]::before {
+    content: "−";
+    color: var(--mdmark-color-diff-del-sign);
+  }
+  & > code > span[data-kind="add"]::before {
+    content: "+";
+    color: var(--mdmark-color-diff-add-sign);
+  }
+  & > code > span[data-gap] {
+    background: repeating-linear-gradient(135deg, transparent 0 6px, var(--mdmark-color-border) 6px 7px);
+  }
+}
+
+/* 行を単位に色分けした表（案 A・B 共通）: 変えた行だけに面の色を付ける */
+.mdmark table tr[data-kind="del"] > td {
+  background: var(--mdmark-color-diff-del-bg);
+}
+.mdmark table tr[data-kind="add"] > td {
+  background: var(--mdmark-color-diff-add-bg);
+}
+.mdmark table tr[data-kind] > td:first-child {
+  position: relative;
+  padding-inline-start: 1.8em;
+}
+.mdmark table tr[data-kind] > td:first-child::before {
+  position: absolute;
+  inset-inline-start: 0.6em;
+}
+.mdmark table tr[data-kind="del"] > td:first-child::before {
+  content: "−";
+  color: var(--mdmark-color-diff-del-sign);
+}
+.mdmark table tr[data-kind="add"] > td:first-child::before {
+  content: "+";
+  color: var(--mdmark-color-diff-add-sign);
+}
+
+/* 印刷の見本: 紙の幅の枠線の中に、ボタンを出さずに描く */
+.print-sheet {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 760px;
+  border: 1px solid var(--mdmark-color-border);
+  padding: 24px 32px;
+  background: #fff;
+  color: #000;
+
+  & .mdmark-compare-modes {
+    display: none;
+  }
+  & .mdmark-compare-print-name {
+    margin: 12px 0 4px;
+    font-weight: 600;
+  }
+}

@@ -945,6 +945,65 @@ test("test_check_maps_when_map_disabled", async () => {
   expect(issues).toEqual([]);
 });
 
+/** 見出しごとに 1 段落を持つ 2 つの文を比べる範囲の行（`headings` の数だけ文を持つ） */
+const compareLines = (headings: string[]): string[] => [
+  "<!-- compare -->",
+  "",
+  ...headings.flatMap((heading) => [
+    `### ${heading}`,
+    "",
+    `${heading}の文`,
+    "",
+  ]),
+  "<!-- /compare -->",
+];
+
+// 文が 2 つでない範囲をずれにする（正常系）
+test("test_check_compares", async () => {
+  // 準備
+  const { checkCompares } = await loadCheck();
+  const { resolveConfig } = await import("../../../../src/config.ts");
+  const three = compareLines(["現状", "今後", "案"]);
+  const two = compareLines(["変更前", "変更後"]);
+  const lines = ["# A", "", ...three];
+  // 2 つめの範囲を 20 行目から始める
+  while (lines.length < 19) {
+    lines.push("");
+  }
+  lines.push(...two, "");
+  const markdown = lines.join("\n");
+  // 実行
+  const issues = checkCompares(
+    [{ path: "docs/a.md", markdown }],
+    resolveConfig({}),
+  );
+  // 検証
+  expect(issues).toHaveLength(1);
+  expect(issues[0]).toMatchObject({
+    file: "docs/a.md",
+    where: "3",
+    kind: "compare_text_count",
+  });
+  expect(issues[0]?.message).toContain("3");
+});
+
+// 機能を解除した文書（正常系）
+test("test_check_compares_when_disabled", async () => {
+  // 準備
+  const { checkCompares } = await loadCheck();
+  const { resolveConfig } = await import("../../../../src/config.ts");
+  const markdown = [
+    '<!-- features: {"compare": false} -->',
+    "",
+    ...compareLines(["現状", "今後", "案"]),
+    "",
+  ].join("\n");
+  // 実行
+  const issues = checkCompares([{ path: "a.md", markdown }], resolveConfig({}));
+  // 検証
+  expect(issues).toEqual([]);
+});
+
 // 今の書き方・知らないキー・適用しない列の設定・型の誤りを行の順のずれにする（正常系）
 test("test_check_mark_options", async () => {
   // 準備

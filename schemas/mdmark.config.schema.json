@@ -39,6 +39,12 @@
           "type": "boolean",
           "default": true
         },
+        "compare": {
+          "title": "2 つの文を比べる機能",
+          "description": "`<!-- compare -->` の範囲を見出しで区切った 2 つの文にし、タブ・横並び・インラインの見せ方で比べる。オフのときは範囲の中身をそのまま描く。",
+          "type": "boolean",
+          "default": true
+        },
         "steps": {
           "title": "ステップの機能",
           "description": "`<!-- steps -->` の範囲の番号付きリストを手順にする。オフのときは番号付きリストのまま描く。",
@@ -295,7 +301,8 @@
         "media": true,
         "gif": true,
         "cards": true,
-        "card-grid": true
+        "card-grid": true,
+        "compare": true
       }
     },
     "index": {

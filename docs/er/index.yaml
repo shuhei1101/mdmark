@@ -18,6 +18,8 @@ items:
   summary: 表のマーカーの設定の構造
 - page: ER-477-3.yaml
   summary: タブのマーカーの設定の構造
+- page: ER-928-1.yaml
+  summary: 2 つの文を比べるマーカーの設定の構造
 - page: ER-477-4.yaml
   summary: ステップのマーカーの設定の構造
 - page: ER-477-5.yaml

@@ -77,3 +77,16 @@ test("test_loading_spinner", async () => {
     .evaluate((element) => getComputedStyle(element).animationName);
   expect(animation).toBe("none");
 });
+
+// compare の範囲の 2 つの文に変更が無いとき、差分なしを出す（Identical）
+test("test_identical", async () => {
+  // 準備・実行
+  const page = await holder.openStory("parts-diffmessage--identical");
+  // 検証
+  await expect(page.locator(".mdmark-diff-empty").innerText()).resolves.toBe(
+    "差分なし",
+  );
+  await expect(
+    page.locator(".mdmark-diff-empty").getAttribute("role"),
+  ).resolves.toBeNull();
+});

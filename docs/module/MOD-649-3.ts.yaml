@@ -54,7 +54,7 @@ functions:
       1. `parseMindmap`・`parseMapData` で参照し、補足の `notes`・`layout`・`walkthroughs` の `nodes`・マーカーの引数の `focus` のキーを `mindmapItemOf` で項目の `stateKey` にする。`ambiguous`・`missing` のキーはどの項目にも適用しない。`layout` は `color` と `collapsed` だけを使用し、`walkthroughs` の `enter` は使用しない
       2. `readMapState` に、`ids` に全ての項目の `stateKey`、`collapsed` に `layout` の `collapsed` が `true` の `stateKey`、`urlState` に `false`、`focus` に `undefined` を指定して状態を参照し、戻り値の `entered` を捨てて `undefined` にする（クエリの `map-n` と記録の `entered` を使用しない）。引数の `focus` の項目があれば、その祖先を `collapsed` から除外し、最初の描画でその状態を `writeMapState` に書いて開閉の状態として保つ。状態を書くときは常に `writeMapState` に `urlState: false` を指定し、書く状態の `entered` を `undefined` にする
       3. `layoutMindmap`（`arrange` は引数の `arrange`。無ければ `tidy`）で配置し、`renderMapMindmap`（`readMapAnnotations` の注記、`hints` は `config.features.hints`）を部品『図の枠』（種類 `map`・凡例無し・`wide`・`fitMin` 1）に入れる。ツールのボタンは「全ての枝を開く」・「全ての枝を閉じる」・「配置と選択を元に戻す」（選んだときだけ押せる）。図のツールチップと拡大と縮小・ドラッグでのスクロールは `attachDiagrams` で付け、描くたびに `linkAnnotationOwners` で注記の持ち主を合わせる。項目にはドラッグの操作を付けない（項目の上のドラッグは図の枠の中のスクロールになる）
-      4. 描いた項目の大きさ（配置の幅を解除した中身の幅。丸は幅と高さの大きいほうの正方形）を測り、`layoutMindmap` に指定した大きさと違う項目があれば、測った大きさで再配置して再描画する。最初に描いたときは、引数の `focus` の項目があればその項目が、無ければ根が表示する枠に入るように表示する枠の中をスクロールする。根は、`tidy` なら `scrollLeft` を 0 にして縦だけ根の中心を表示する枠の中央に合わせ、`radial` なら根の中心を表示する枠の中央に合わせる
+      4. 描いた項目の大きさ（配置の幅を解除した中身の幅。`getBoundingClientRect` の小数の幅と高さを図の拡大率（描く先の `getBoundingClientRect().width` を `offsetWidth` で割った値。1 との差が 0.001 未満か 0 なら 1）で割ってから切り上げた値で、四捨五入した幅で名前が折り返らず、拡大・縮小した図でも図の中の大きさで測る。丸は幅と高さの大きいほうの正方形）を測り、`layoutMindmap` に指定した大きさと違う項目があれば、測った大きさで再配置して再描画する。最初に描いたときは、引数の `focus` の項目があればその項目が、無ければ根が表示する枠に入るように表示する枠の中をスクロールする。根は、`tidy` なら `scrollLeft` を 0 にして縦だけ根の中心を表示する枠の中央に合わせ、`radial` なら根の中心を表示する枠の中央に合わせる
       5. 項目の開閉のボタン（`data-mindmap-toggle`）で `collapsed` を切り替える。「全ての枝を閉じる」は、構成図の入れ子のグループと同じく、子を持つ全ての項目（根を除く）を閉じる
       6. 項目の押せる要素か名前の文字（`.mdmark-diagram-node-name`）を押すと、その項目だけを `selected` にする（選んだ項目を押すと選択を解除する）。名前の文字の `click` は、その時点の文字の選択（`getSelection()` の文字列）が空のときだけ選ぶ（ドラッグで文字を選んだときは選ばない）。説明のマーカー・開閉のボタンでは選ばない。押せる要素にフォーカスして Enter か Space でも選ぶ。Esc は、選んでいれば選択を解除する
       7. 再描画した後、押したボタンか項目の押せる要素へフォーカスを戻し、消えたときは表示する枠へ移す
@@ -120,6 +120,18 @@ functions:
         condition: アドレスが `?map-1=n9`、状態の記録の `entered` が「体制」で、`config.map.url_state` が `true` のときにモックの `MINDMAP` の範囲を付け、「体制」の開閉のボタンを押す
         mock: '`writeMapState`・`history.replaceState`'
         expected: 項目が 14 の全体の図を描く。`writeMapState` に渡した状態の `entered` が `undefined` で `urlState` が `false`、`history.replaceState` を呼ばない
+      - name: test_attach_map_mindmap_when_fractional_width
+        case: 正常
+        summary: 幅が小数の名前を 1 行で描く
+        condition: 描いた幅が小数（`.4` を含む）になる名前を持つ項目のマインドマップの範囲を付ける
+        mock: Chromium の `document`
+        expected: その項目の名前の高さが 1 行分で、配置の幅が測った小数の幅以上
+      - name: test_attach_map_mindmap_when_scaled
+        case: 正常
+        summary: 縮小した図で、項目の幅を図の中の大きさで測る
+        condition: '`.mdmark-map` を `transform: scale(0.5)` で縮小し、モックの `MINDMAP` の範囲を付ける'
+        mock: Chromium の `document`
+        expected: 項目の配置の幅が、配置の幅を解除した中身の `offsetWidth` 以上で、名前の高さが 1 行分
     refs:
       - IF-472-35#constraints[map のマインドマップ]
 refs:

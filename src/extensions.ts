@@ -50,6 +50,7 @@ export const RESERVED_DIRECTIVES: ReadonlySet<string> = new Set([
   "fig",
   "toc",
   "glossary",
+  "compare",
 ]);
 
 /** 拡張の登録表: `directive` から拡張を参照する。ページに 1 つ */

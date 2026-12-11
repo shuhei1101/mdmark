@@ -1,5 +1,6 @@
 import type { TooltipPlacement } from "../config.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import {
   findScrollContainer,
   type ScrollContainer,
@@ -580,9 +581,10 @@ export function attachDiagrams(options: {
   )) {
     if (image.complete && image.naturalWidth === 0) image.remove();
   }
-  const figures = [
-    ...root.querySelectorAll<HTMLElement>("figure.mdmark-diagram"),
-  ].filter((figure) => !figure.closest("dialog"));
+  const figures = ownedElements<HTMLElement>(
+    root,
+    "figure.mdmark-diagram",
+  ).filter((figure) => !figure.closest("dialog"));
   const targets = options.figures ? new Set(options.figures) : undefined;
   // 高さの鍵の通し番号は、後から描かれる map の図を数えない（map の図の範囲を root にしたときは数える）
   const keyed = root.matches("div.mdmark-map")

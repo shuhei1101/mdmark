@@ -64,6 +64,9 @@ constraints:
   - item: develop のキャッシュ
     constraint: ジョブ `cache` は、ジョブ `test` と同じパス・キーで復元し、復元できなかったときだけ `npm ci`・`npm --prefix vscode ci`・`npx playwright install --with-deps chromium` を実行して保存する。テストは回さない。ジョブ `test` は `workflow_dispatch` のときだけ、ジョブ `cache` は develop の ref のときだけ動かす（develop の `workflow_dispatch` では両方が動く）
     notes: 定期の起動の周期は「7 日アクセスの無いキャッシュを GitHub が削除する」上限から導いた。規約『資源の値の決め方』の周期の導き方と安全率 20% で 7 日 × 0.8 = 5.6 日を上限にし、定期の起動の失敗を 1 回許すためその半分以下の 3 日にした
+  - item: Ubuntu の apt のリポジトリ
+    constraint: 'step「Ubuntu の apt のリポジトリを有効にする」は、`apt-cache policy` の出力に `ubuntu.com` を含む行が無いときだけ、`/etc/apt/sources.list.d/ubuntu.sources` に deb822 の形式で `archive.ubuntu.com` の `{codename}`・`{codename}-updates`・`{codename}-backports` と `security.ubuntu.com` の `{codename}-security`（どれも `main`・`restricted`・`universe`・`multiverse`、`Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg`）を記載して `apt-get update` を実行する。`{codename}` は `/etc/os-release` の `VERSION_CODENAME`。ジョブ `test` は step「依存とブラウザを復元する」の前、ジョブ `cache` は step「依存と Chromium を入れる」の前に回す'
+    notes: ランナーのイメージ 20261207 の Ubuntu 26.04 は apt の参照先が `packages.microsoft.com` だけで、`playwright install-deps` が入れるフォントのパッケージが見つからない。`ubuntu-latest` のまま、イメージによらず同じ参照先から入れる
 overall_flow: |-
   <!-- map -->
 
@@ -74,6 +77,7 @@ overall_flow: |-
     subgraph test
       a[ブランチを取得する]
       n[Node をインストールする]
+      ap[Ubuntu の apt のリポジトリを有効にする]
       r[依存とブラウザを復元する]
       d[依存をインストールする]
       c[Chromium をインストールする]
@@ -87,12 +91,14 @@ overall_flow: |-
     subgraph cache
       ca[ブランチを取得する]
       cr[依存とブラウザを復元する]
+      cap[Ubuntu の apt のリポジトリを有効にする]
       cd[依存と Chromium を入れる]
       cs[キャッシュを保存する]
     end
     s --> a
     a -- 成功 --> n
-    n -- 成功 --> r
+    n -- 成功 --> ap
+    ap -- 成功 --> r
     r -- 復元できない --> d
     d -- 成功 --> c
     r -- cache-hit --> o
@@ -106,12 +112,13 @@ overall_flow: |-
     i -->|"成功・失敗（paths が vscode/ を含まない）"| l
     u -->|"成功・失敗（if: always()）"| l
     v -->|"成功・失敗（if: always()）"| l
-    a & n & r & d & c & o & t -->|"失敗（if: always()）"| l
+    a & n & ap & r & d & c & o & t -->|"失敗（if: always()）"| l
     l -->|"全ての step が成功"| ok([成功])
     l -->|"どれかの step が失敗"| ng([失敗])
     p --> ca
     ca -- 成功 --> cr
-    cr -- 復元できない --> cd
+    cr -- 復元できない --> cap
+    cap -- 成功 --> cd
     cd -- 成功 --> cs
     cr -- cache-hit --> cok([成功（保存しない）])
     cs --> cok2([成功])
@@ -310,6 +317,36 @@ flows:
     expected:
       - 実行の結論が `success` で、ジョブ `test` が動いていない
       - '`gh cache list --ref refs/heads/develop` に、その lockfile のハッシュの `test-deps-Linux-` で始まるキーがある'
+  - name: 正常系（Ubuntu のアーカイブを参照しないイメージ）
+    summary: apt の参照先に Ubuntu のアーカイブが無いイメージのランナーでも、Ubuntu のアーカイブを追加してから Chromium の OS のライブラリと結合テストの道具を入れ、成功で終わる
+    setup:
+      - name: Mock
+        description: なし（本物の GitHub Actions で回す）
+      - name: ランナーのイメージ
+        description: '`apt-cache policy` に `ubuntu.com` を含む行が無いイメージ（20261207 の Ubuntu 26.04）'
+      - name: ブランチ
+        description: 全件が pass するブランチ
+        notes: '`layer: integration`・`paths` は空'
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      flowchart TD
+        s([layer: integration で起動]) --> a[ブランチを取得する] --> n[Node をインストールする] --> ap[Ubuntu の apt のリポジトリを有効にする]
+        ap -- Ubuntu のアーカイブを追加して apt-get update --> r[依存とブラウザを復元する]
+        r -- cache-hit --> o[Chromium の OS のライブラリを入れる]
+        o -- layer が integration --> t[結合テストの道具を用意する]
+        t -- 成功 --> i[結合テストを回す]
+        i -- 全件 pass・paths が空 --> v[VS Code 拡張機能の結合テストを回す]
+        v -- 全件 pass --> l[ログを成果物に上げる] --> e([成功])
+      ```
+
+      <!-- /map -->
+    expected:
+      - 実行の結論が `success`
+      - step「Ubuntu の apt のリポジトリを有効にする」のログに `archive.ubuntu.com` の `Get` か `Hit` の行がある
+      - step「Chromium の OS のライブラリを入れる」のログに `Unable to locate package` と `has no installation candidate` の行が無い
+      - Ubuntu のアーカイブを参照するイメージのランナーでは、step「Ubuntu の apt のリポジトリを有効にする」が参照先を追加せずに成功する
 notes:
   確認の方法: フローは、テストのファイルを持たず、規約『Git フックと CI で動かすもの』の手順で作業ブランチのランナーを動かして確認する。
   止めた実行の結論: '排他（`cancel-in-progress: true`）で止めた実行の結論は `cancelled` になる。テスト実行方法の `run_runner` は、`gh run watch --exit-status` の終了コードで `cancelled` も失敗として終える。'

@@ -1,3 +1,4 @@
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import { fileNameOf } from "./media.part.ts";
 
 /** 1 回の `↑`・`↓` で変える高さ・幅の下限・ドラッグにする動きの下限（px） */
@@ -216,7 +217,8 @@ export const attachMediaResizes = (options: {
 }): (() => void) => {
   const { root, widths } = options;
   const cleanups: Array<() => void> = [];
-  const videos = root.querySelectorAll<HTMLVideoElement>(
+  const videos = ownedElements<HTMLVideoElement>(
+    root,
     "figure.mdmark-media > video",
   );
   videos.forEach((video, index) => {

@@ -1,3 +1,4 @@
+import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import { renderRawToggle } from "./table.part.ts";
 
 // 表と、表を包む横のスクロールの要素
@@ -52,11 +53,10 @@ const showRaw = (wrapper: HTMLElement, shown: boolean): void => {
 
 /** CSV の表の元の CSV の右上に「表で表示」のボタンを配置し、表のメニューの「元の CSV を表示」と「表で表示」で表と元の CSV を入れ替える。並べ替え・絞り込み・ピン止めの状態は触らない */
 export const attachCsvRaw = (root: HTMLElement): (() => void) => {
-  const wrappers = [
-    ...root.querySelectorAll<HTMLElement>(
-      'div.mdmark-table[data-source="csv"]',
-    ),
-  ];
+  const wrappers = ownedElements<HTMLElement>(
+    root,
+    'div.mdmark-table[data-source="csv"]',
+  );
   const added: Element[] = [];
   for (const wrapper of wrappers) {
     const raw = rawOf(wrapper);
@@ -79,7 +79,7 @@ export const attachCsvRaw = (root: HTMLElement): (() => void) => {
     const wrapper = button?.closest<HTMLElement>(
       'div.mdmark-table[data-source="csv"]',
     );
-    if (!button || !wrapper) {
+    if (!button || !wrapper || !ownsElement(root, button)) {
       return;
     }
     showRaw(wrapper, !button.classList.contains("mdmark-raw-toggle"));

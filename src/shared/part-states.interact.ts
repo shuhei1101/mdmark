@@ -1,3 +1,5 @@
+import { ownedElements } from "./own-scope.interact.ts";
+
 /** 読者が開閉した部品の要素の開閉を、`partKey` の鍵から引く記録。`mount` ごとに 1 つ作る */
 export type PartStates = Map<string, { open: boolean; marker: string }>;
 
@@ -90,7 +92,8 @@ export const attachDetailsStates = (options: {
   const cleanups: Array<() => void> = [];
   const kinds = ["details", "callout", "frontmatter"] as const;
   for (const kind of kinds) {
-    for (const details of root.querySelectorAll<HTMLDetailsElement>(
+    for (const details of ownedElements<HTMLDetailsElement>(
+      root,
       PART_SELECTORS[kind],
     )) {
       const key = partKey({ root, part: details, kind });

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport: スマホ幅で等倍に表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- color-scheme: 明るい配色とダークの両方を持つことをブラウザへ伝える -->
+  <meta name="color-scheme" content="light dark">
+  <title>compare（2 つの文を比べる） | mdmark のモック</title>
+  <!-- 配布物の CSS（ライブラリ本体。タブ・差分のブロック・横並びの差分・記載の警告を含む） -->
+  <link rel="stylesheet" href="../../../../dist/index.css">
+  <!-- 利用側のページの外観（#287 で共有するアセット） -->
+  <link rel="stylesheet" href="../../refs/287/assets/scene.css">
+  <!-- この部品の案とカタログの並び -->
+  <link rel="stylesheet" href="style.css">
+  <!-- 見本の 2 つの文と、見せ方ごとに描くスクリプト -->
+  <script src="samples.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="mdmark-theme-light">
+  <!-- モック専用の操作列: 配色の切り替え -->
+  <div class="mock-bar" data-mock-bar>
+    <div class="mock-bar-group" role="group" aria-label="配色">
+      <button class="mock-bar-item" type="button" data-scheme="light" aria-pressed="true">明るい配色</button>
+      <button class="mock-bar-item" type="button" data-scheme="dark" aria-pressed="false">ダーク</button>
+    </div>
+  </div>
+  <header class="host-bar">利用側のアプリ</header>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <a href="../index.md">components</a> / compare
+  </nav>
+  <main class="catalog">
+    <h1>compare</h1>
+    <p class="state-note">範囲の中の 2 つの文（見出しで区切り、見出しの文字を名前にする）を、タブ・横並び・インラインの 3 つの見せ方で切り替える。右上のボタンを押すと、その見本の見せ方が切り替わる</p>
+
+    <h2 id="mode-tabs">タブ（既定の見せ方）</h2>
+    <p class="state-note">2 つの文を今のタブと同じ並びで切り替える。差分の色は付けない。タブ名の並びと見せ方のボタンを 1 行に並べる</p>
+    <article class="sample mdmark">
+      <div class="mdmark-compare" id="c-tabs" data-compare="basic" data-mode="tabs"></div>
+    </article>
+
+    <h3 id="mode-tabs-second">2 つ目の文を選んだ</h3>
+    <article class="sample mdmark">
+      <div class="mdmark-compare" id="c-tabs-2" data-compare="basic" data-mode="tabs" data-selected="1"></div>
+    </article>
+
+    <h2 id="mode-side">横並び</h2>
+    <p class="state-note">左に 1 つ目の文、右に 2 つ目の文を並べ、変えていないブロックを同じ高さで向かい合わせる。変えたブロックは今の差分のブロックの色と記号（削除 −・追加 +）で示し、向かいに対の無いブロックの向かいは斜線の空きにする。列の見出しは文の名前</p>
+    <article class="sample mdmark">
+      <div class="mdmark-compare" id="c-side" data-compare="basic" data-mode="side-by-side"></div>
+    </article>
+
+    <h2 id="mode-unified">インライン</h2>
+    <p class="state-note">1 つの並びにまとめ、1 つ目の文だけにあるブロックを赤と −、2 つ目の文だけにあるブロックを緑と + で出す。凡例で、どちらの文が赤・緑かを示す</p>
+    <article class="sample mdmark">
+      <div class="mdmark-compare" id="c-unified" data-compare="basic" data-mode="unified"></div>
+    </article>
+
+    <h2 id="focus">キーボードで見せ方を選ぶ</h2>
+    <p class="state-note">Tab で見せ方のボタンへ移り、← → で隣のボタンへ、Enter・Space で押す。押した後もフォーカスは押したボタンに残る</p>
+    <article class="sample mdmark">
+      <div class="mdmark-compare" id="c-focus" data-compare="basic" data-mode="tabs"></div>
+    </article>
+
+    <h2 id="unit">コードブロックと表を含む文（色分けの単位）</h2>
+    <p class="state-note">表は行、コードブロックは変えた行だけを色分けする（案 B を採用）</p>
+    <div class="option-stack">
+      <section>
+        <h3 id="unit-b-side">コードブロックは行の単位・横並び</h3>
+        <p class="state-note">変えた行だけに色と記号を付け、向かいに対の無い行は斜線の空きにする</p>
+        <article class="sample mdmark">
+          <div class="mdmark-compare" id="c-unit-b-side" data-compare="code" data-mode="side-by-side" data-unit="line"></div>
+        </article>
+        <h3 id="unit-b-unified">コードブロックは行の単位・インライン</h3>
+        <article class="sample mdmark">
+          <div class="mdmark-compare" id="c-unit-b-unified" data-compare="code" data-mode="unified" data-unit="line"></div>
+        </article>
+      </section>
+      <section>
+        <h3 id="unit-a-side">（採用しなかった案 A）コードブロックはブロックの単位・横並び</h3>
+        <p class="state-note">1 行でも変えたコードブロックは、全体を削除・追加の色で塗る（今の差分のブロックと同じ）</p>
+        <article class="sample mdmark">
+          <div class="mdmark-compare" id="c-unit-a-side" data-compare="code" data-mode="side-by-side" data-unit="block"></div>
+        </article>
+        <h3 id="unit-a-unified">（採用しなかった案 A）インライン</h3>
+        <article class="sample mdmark">
+          <div class="mdmark-compare" id="c-unit-a-unified" data-compare="code" data-mode="unified" data-unit="block"></div>
+        </article>
+      </section>
+    </div>
+
+    <h2 id="same">2 つの文が同じ</h2>
+    <p class="state-note">横並び・インラインの見せ方で、色を付けずに中身を出し、上に「差分なし」を 1 行で出す</p>
+    <div class="option-grid">
+      <article class="sample mdmark">
+        <div class="mdmark-compare" id="c-same-side" data-compare="same" data-mode="side-by-side"></div>
+      </article>
+      <article class="sample mdmark">
+        <div class="mdmark-compare" id="c-same-unified" data-compare="same" data-mode="unified"></div>
+      </article>
+    </div>
+
+    <h2 id="narrow">狭い幅（390px）</h2>
+    <p class="state-note">描く先が 48rem 未満のときは横並びのボタンを出さず、タブ・インラインの 2 つにする。横並びを選んでいた（マーカーで既定にした）範囲はインラインで描く。見せ方のボタンはタブ名の並びの上の行の右端に配置する</p>
+    <div class="option-grid">
+      <div class="phone mdmark">
+        <div class="mdmark-compare" id="c-narrow-tabs" data-compare="basic" data-mode="tabs"></div>
+      </div>
+      <div class="phone mdmark">
+        <div class="mdmark-compare" id="c-narrow-side" data-compare="basic" data-mode="side-by-side"></div>
+      </div>
+      <div class="phone mdmark">
+        <div class="mdmark-compare" id="c-narrow-unified" data-compare="code" data-mode="unified"></div>
+      </div>
+    </div>
+
+    <h2 id="data">データの量</h2>
+    <h3 id="data-long">長い: 文の名前と切れ目の無い文字</h3>
+    <p class="state-note">描く先が 48rem 未満のときは見せ方の切り替えを上の行へ配置し、タブ名の並びに幅全体を使う。2 つのタブ名は並びの幅を分け合い、収まらない名前はタブの中で折り返す。列の見出し・凡例も折り返す。長い URL とコードの行は枠線の中で折り返す</p>
+    <div class="option-grid">
+      <article class="sample mdmark">
+        <div class="mdmark-compare" id="c-long-tabs" data-compare="long" data-mode="tabs"></div>
+      </article>
+      <article class="sample mdmark">
+        <div class="mdmark-compare" id="c-long-side" data-compare="long" data-mode="side-by-side"></div>
+      </article>
+      <article class="sample mdmark">
+        <div class="mdmark-compare" id="c-long-unified" data-compare="long" data-mode="unified"></div>
+      </article>
+      <div class="phone mdmark">
+        <div class="mdmark-compare" id="c-long-narrow" data-compare="long" data-mode="tabs"></div>
+      </div>
+    </div>
+    <h3 id="data-many">多い: 変えた行が多いコードブロック</h3>
+    <article class="sample mdmark">
+      <div class="mdmark-compare" id="c-many" data-compare="many" data-mode="side-by-side"></div>
+    </article>
+    <h3 id="data-empty">空: 1 つ目の文に中身が無い</h3>
+    <div class="option-grid">
+      <article class="sample mdmark">
+        <div class="mdmark-compare" id="c-empty-side" data-compare="empty" data-mode="side-by-side"></div>
+      </article>
+      <article class="sample mdmark">
+        <div class="mdmark-compare" id="c-empty-unified" data-compare="empty" data-mode="unified"></div>
+      </article>
+    </div>
+
+    <h2 id="warning">記載の警告</h2>
+    <h3 id="warning-count">文が 2 つでない</h3>
+    <p class="state-note">見出しで区切った文が 3 つある範囲。範囲の中身を区切らずにそのまま描き、前に記載の警告を出す</p>
+    <article class="sample mdmark" id="s-warning-count">
+      <div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p><code>&lt;!-- compare --&gt;</code>範囲の中の文が 3 つあります。比べる文は 2 つにしてください。範囲の中身をそのまま表示しています。</p></div>
+      <h4>変更前</h4>
+      <p>設定は起動のときに 1 回だけ読み込みます。</p>
+      <h4>案 A</h4>
+      <p>設定は起動のときと、ファイルを保存したときに読み込みます。</p>
+      <h4>案 B</h4>
+      <p>設定は 10 秒ごとに読み込みます。</p>
+    </article>
+    <h3 id="warning-mode">知らない見せ方</h3>
+    <p class="state-note"><code>mode</code> に <code>split</code> を記載した範囲。既定の見せ方（タブ）で描き、前に記載の警告を出す</p>
+    <article class="sample mdmark" id="s-warning-mode">
+      <div class="mdmark-syntax-warning" role="note"><p class="mdmark-syntax-warning-title">記載の警告</p><p><code>&lt;!-- compare: {"mode": "split"} --&gt;</code><code>mode</code> は <code>tabs</code>・<code>side-by-side</code>・<code>unified</code> のどれかにしてください。タブで表示しています。</p></div>
+      <div class="mdmark-compare" id="c-warning-mode" data-compare="basic" data-mode="tabs"></div>
+    </article>
+
+    <h2 id="print">印刷</h2>
+    <p class="state-note">要件の未確定（決める工程: インターフェース定義設計）の案 A。選んでいる見せ方のまま印刷し、見せ方のボタンを出さない。タブは 2 つの文を名前の見出しつきで順に出す</p>
+    <div class="option-grid">
+      <div class="print-sheet mdmark">
+        <div class="mdmark-compare" id="c-print-tabs" data-compare="basic" data-mode="tabs" data-print></div>
+      </div>
+      <div class="print-sheet mdmark">
+        <div class="mdmark-compare" id="c-print-side" data-compare="basic" data-mode="side-by-side" data-print></div>
+      </div>
+      <div class="print-sheet mdmark">
+        <div class="mdmark-compare" id="c-print-unified" data-compare="basic" data-mode="unified" data-print></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

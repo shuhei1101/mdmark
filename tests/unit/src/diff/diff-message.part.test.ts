@@ -13,6 +13,7 @@ test("test_render_diff_message", async () => {
   const single = renderDiffMessage({ kind: "single" });
   const loading = renderDiffMessage({ kind: "loading", spinner: true });
   const loadingPlain = renderDiffMessage({ kind: "loading" });
+  const identical = renderDiffMessage({ kind: "identical" });
   // 検証
   expect(plainText(same)).toContain(
     "選んだ 2 つのリビジョンの本文に、変更はありません。",
@@ -27,4 +28,5 @@ test("test_render_diff_message", async () => {
   );
   expect(plainText(loadingPlain)).toContain("変更を読み込んでいます");
   expect(loadingPlain).not.toContain("mdmark-diff-spinner");
+  expect(plainText(identical)).toContain("差分なし");
 });

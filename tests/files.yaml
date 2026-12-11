@@ -308,6 +308,14 @@ files:
         type: tests
       - to: CMP-472-56
         type: see_also
+  - path: integration/lib/compare.story.test.ts
+    description: 部品設計『2つの文を比べる』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テスト。部品の引数や状態を変えたときに参照する。
+    tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest, topic:差分]
+    related:
+      - to: src/compare/compare.part.ts
+        type: tests
+      - to: CMP-928-1
+        type: see_also
   - path: integration/lib/diagram-frame.story.test.ts
     description: 部品設計『図の枠』のストーリーを実際のブラウザで開き、状態ごとの描画を確認する結合テスト。部品の引数や状態を変えたときに参照する。
     tags: [topic:結合テスト, topic:ストーリー, tool:playwright, tool:vitest, topic:図]
@@ -2808,6 +2816,9 @@ files:
   - path: unit/src/shared/part-states.interact.browser.test.ts
     description: 'src/shared/part-states.interact.ts を確認するブラウザで実行する単体テスト。part-states.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest]
+  - path: unit/src/shared/own-scope.interact.browser.test.ts
+    description: 'src/shared/own-scope.interact.ts を確認するブラウザで実行する単体テスト。own-scope.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
+    tags: [topic:単体テスト, tool:vitest]
   - path: unit/src/shared/scroller.interact.browser.test.ts
     description: 'src/shared/scroller.interact.ts（「要素をスクロールする一番近い祖先の要素を見つける（先頭へ戻るボタンと差分のミニマップが使用する）」）を確認するブラウザで実行する単体テスト。scroller.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント]
@@ -3162,6 +3173,30 @@ files:
   - path: integration/ClaudeCodeプラグイン/mdmark-style/world.ts
     description: mdmark-style の結合テストで、Claude Code の代わりにファイル・環境変数・プロジェクト・設定・ログ・コピーを回答するフックと、用語集の fixture。結合テストの準備を変えたときに参照する。
     tags: [topic:結合テスト, tool:claude-code, topic:フィクスチャ]
+  - path: unit/src/compare/compare.syntax.test.ts
+    description: src/compare/compare.syntax.ts（「2 つの文を比べる範囲」）を確認する単体テスト。compare.syntax.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:差分]
+    related:
+      - to: src/compare/compare.syntax.ts
+        type: tests
+  - path: unit/src/compare/compare.part.test.ts
+    description: src/compare/compare.part.ts（「2 つの文を比べる部品」）を確認する単体テスト。compare.part.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:差分]
+    related:
+      - to: src/compare/compare.part.ts
+        type: tests
+  - path: unit/src/compare/rows.browser.test.ts
+    description: src/compare/rows.ts（「2 つの文を向かい合う組にする処理」）を確認するブラウザで実行する単体テスト。rows.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:差分, topic:dom]
+    related:
+      - to: src/compare/rows.ts
+        type: tests
+  - path: unit/src/compare/compare.interact.browser.test.ts
+    description: src/compare/compare.interact.ts（「見せ方の切り替え・狭い幅での切り替え・印刷の前後の切り替え」）を確認するブラウザで実行する単体テスト。compare.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:差分, topic:dom, topic:イベント]
+    related:
+      - to: src/compare/compare.interact.ts
+        type: tests
 checkpoint:
   commit: c8628addc2098383b1d95215547ac435a55ac166
   reviewed: []

@@ -1,5 +1,6 @@
 import type { TooltipPlacement } from "../config.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
+import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import { chooseTipSide } from "../shared/placement.logic.ts";
 import {
   COMMAND_COPY_STATES,
@@ -154,7 +155,7 @@ export function attachTermTips(options: {
   const { root, placement } = options;
   attachCounter += 1;
   renumberIds(root, attachCounter);
-  const wraps = [...root.querySelectorAll<HTMLElement>(".mdmark-term-wrap")];
+  const wraps = ownedElements<HTMLElement>(root, ".mdmark-term-wrap");
   const timers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
 
   /** ツールチップを閉じ、配置した位置を削除する */
@@ -291,7 +292,7 @@ export function attachTermTips(options: {
       event.target instanceof Element
         ? event.target.closest<HTMLElement>("button.mdmark-term-tip-copy")
         : null;
-    if (!button) {
+    if (!button || !ownsElement(root, button)) {
       return;
     }
     clearTimeout(copyTimers.get(button));

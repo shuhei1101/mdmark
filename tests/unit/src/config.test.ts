@@ -22,6 +22,7 @@ const DEFAULT_FEATURES = {
   table: true,
   callout: true,
   tabs: true,
+  compare: true,
   steps: true,
   tree: true,
   badge: true,

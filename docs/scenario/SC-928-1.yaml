@@ -1,0 +1,264 @@
+id: SC-928-1
+visibility: internal
+title: 2つの文を見せ方を切り替えて比べる
+lead: 文書の作成者が `<!-- compare -->` 〜 `<!-- /compare -->` で名前を付けた 2 つの文を囲み、読者がタブ・横並び・インラインの 3 つの見せ方を切り替えて、変えた所を色分けで見比べる。
+primary_actor: 読者
+stakeholders:
+  - name: 読者
+    interest: 2 つの文のどこが変わったかを、自分で見比べて探さずに色分けで読み取れる
+  - name: 文書の作成者
+    interest: 2 つの文を 1 か所に記載するだけで、既定の見せ方を選んで読者に見せられる
+trigger: 利用側のページが、compare のマーカーを持つ文書を描かせる
+preconditions:
+  - ページがバージョンを固定した URL で mdmark の JavaScript と CSS を読み込んでいる
+  - 2 つの文を比べる記法の機能がオン（既定）
+success_guarantee: 範囲の 2 つの文が、記載した既定の見せ方（記載しないときはタブ）で描かれ、読者が 3 つの見せ方を切り替えられる。横並びとインラインでは、削除した所が削除の色、追加した所が追加の色で出る。
+minimal_guarantee: 文が 2 つでない範囲と知らない見せ方は、記載の警告を出し、範囲の中身を記載した順か既定の見せ方で描く。
+scenarios:
+  - name: 正常シナリオ
+    setup:
+      - name: mdmark を読み込むページ
+        description: バージョンを固定した URL で `dist/index.js` と `dist/index.css` を読み込み、設定を指定して文書を描く HTML
+        notes: 画面と描く先の要素の幅は 1280px
+      - name: compare の範囲を持つ Markdown
+        description: '`<!-- compare: {"mode": "side-by-side"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の 2 つの見出しと、それぞれの下の箇条書きを囲んだ文書'
+        notes: '`現状` は 3 項目。`今後` は、`現状` の 2 項目めの文字を書き換え、3 項目めを削除し、末尾に 1 項目を追加したもの'
+      - name: Mock
+        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 見出しで 2 つの文に分け、差分の比べ方で比べる
+        M-->>P: 横並びの見せ方で描く
+        P-->>U: 現状を左、今後を右に並べ、変えた所を色分けして表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見せ方を選ぶボタンが `タブ`・`横並び`・`インライン` の 3 つあり、`横並び` が選ばれている
+      - 左の列の上に `現状`、右の列の上に `今後` の名前が出ている
+      - 左の列の書き換えた項目と削除した項目が削除の色、右の列の書き換えた項目と追加した項目が追加の色で、変えていない項目と書き換えた項目の対は左右で同じ高さに向かい合っている
+      - 変えていない 1 項目めは色が付いていない
+      - 名前にした見出しは本文の見出しとして残っていない
+      - 本文にマーカーの文字が出ていない
+    test: test_normal
+  - name: 正常シナリオ（見せ方を切り替える）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 見せ方を記載しない compare の範囲を持つ Markdown
+        description: '`<!-- compare -->` 〜 `<!-- /compare -->` で、正常シナリオと同じ 2 つの見出しと箇条書きを囲んだ文書'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 既定のタブの見せ方で描く
+        P-->>U: 現状の文を表示
+        U->>P: 今後のタブを押す
+        P-->>U: 今後の文を表示
+        U->>P: インラインのボタンを押す
+        P-->>U: 2 つの文を 1 つにまとめ、削除と追加を色分けして表示
+        U->>P: 横並びのボタンを押す
+        P-->>U: 2 つの文を左右に並べて表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、`タブ` のボタンが選ばれ、`現状` のタブの `aria-selected` が `true` で、`現状` の箇条書きだけが色を付けずに表示されている
+      - '`今後` のタブを押した後、`今後` の箇条書きだけが色を付けずに表示されている'
+      - '`インライン` を押した後、1 つの箇条書きの中で、削除した項目と書き換える前の項目が削除の色と左の余白の `−`、追加した項目と書き換えた後の項目が追加の色と `+` で、変えていない項目は色を付けずに出ている'
+      - '`横並び` を押した後、正常シナリオと同じく左右に並んでいる'
+      - どの見せ方でも、見せ方を選ぶボタンは範囲の上の同じ位置にある
+    test: test_normal_when_mode_switched
+  - name: 正常シナリオ（キーボードで切り替える）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 見せ方を記載しない compare の範囲を持つ Markdown
+        description: 正常シナリオ（見せ方を切り替える）と同じ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: タブの見せ方で描く
+        U->>P: Tab キーでインラインのボタンへフォーカスを移し、Enter キーを押す
+        P-->>U: インラインの見せ方で表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`インライン` のボタンにフォーカスがあり、`aria-pressed` が `true`'
+      - インラインの見せ方で表示されている
+      - 削除・追加の項目に、スクリーンリーダー向けの名前 `削除:`・`追加:` がある
+    test: test_normal_when_keyboard
+  - name: 正常シナリオ（コードブロックと表を比べる）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: コードブロックと表を比べる Markdown
+        description: '`<!-- compare: {"mode": "inline"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下にそれぞれ 5 行の言語 `yaml` のコードブロックと 3 行の表を持つ文書'
+        notes: '`今後` は、コードブロックの 3 行めだけを書き換え、表の 2 行めの 1 つのセルだけを書き換えたもの'
+      - name: Mock
+        description: 正常シナリオと同じ。色分けのライブラリの本体と `yaml` のモジュールも、jsDelivr と同じパスで返却する手元の応答に差し替える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: コードブロックと表は行を単位に比べる
+        M-->>P: インラインの見せ方で描く
+        P-->>U: 変えた行だけを色分けして表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - コードブロックは 1 つにまとまり、3 行めの書き換える前の行が削除の色、書き換えた後の行が追加の色で、ほかの 4 行は色が付いていない
+      - 表は 1 つにまとまり、2 行めの書き換える前の行が削除の色、書き換えた後の行が追加の色で、1 行めと 3 行めは色が付いていない
+      - コードブロックの行の中のキーワード・文字列は、差分の色の上に色分けの色で出ている
+    test: test_normal_when_code_and_table
+  - name: 正常シナリオ（狭い画面の横並び）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+        notes: 画面と描く先の要素の幅は 390px
+      - name: compare の範囲を持つ Markdown
+        description: 正常シナリオと同じ文書
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M-->>P: 横並びのボタンを出さず、インラインの見せ方で描く
+        P-->>U: 変えた所を 1 つの並びで色分けして表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見せ方を選ぶボタンが `タブ`・`インライン` の 2 つで、`インライン` が選ばれている
+      - 色分けは、正常シナリオで `インライン` を押した後と同じ
+      - 文書に横のスクロールが出ていない
+    test: test_normal_when_narrow
+    refs:
+      - SC-472-61#scenarios[正常シナリオ（狭い画面）]
+  - name: 正常シナリオ（2 つの文が同じ）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 同じ 2 つの文を持つ Markdown
+        description: '`<!-- compare: {"mode": "inline"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下に同じ段落を持つ文書'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 変えた所が無い
+        M-->>P: インラインの見せ方で、色を付けずに描く
+        P-->>U: 段落と、変えた所が無いことを表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 段落が 1 つだけ色を付けずに出ている
+      - 範囲の中に `差分なし` が出ている
+      - 記載の警告が出ていない
+    test: test_normal_when_identical
+  - name: 異常シナリオ（文が 2 つでない）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 文が 2 つでない Markdown
+        description: '`### 現状` の見出し 1 つだけを囲んだ compare の範囲と、`### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ compare の範囲を並べた文書'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: 文が 1 つと 3 つで、比べられない
+        M-->>P: 記載の警告と、範囲の中身を記載した順に描く
+        P-->>U: 記載の警告と本文を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - それぞれの範囲の上に、文の数と、比べられるのが 2 つの文であることを記載した記載の警告がある
+      - 範囲の中の見出しと本文が、記載した順に出ている
+      - 見せ方を選ぶボタンが無い
+    test: test_error_when_not_two_texts
+  - name: 異常シナリオ（知らない見せ方）
+    setup:
+      - name: mdmark を読み込むページ
+        description: 正常シナリオと同じ
+      - name: 知らない見せ方を持つ Markdown
+        description: '`<!-- compare: {"mode": "split"} -->` 〜 `<!-- /compare -->` で、正常シナリオと同じ 2 つの見出しと箇条書きを囲んだ文書'
+      - name: Mock
+        description: 正常シナリオと同じ
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        actor U as 読者
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: 設定と Markdown を指定して描かせる
+        M->>M: mode の値が 3 つの見せ方に無い
+        M-->>P: 記載の警告と、既定のタブの見せ方で描く
+        P-->>U: 記載の警告と、切り替えられる 2 つの文を表示
+      ```
+
+      <!-- /map -->
+    expected:
+      - 範囲の上に、`split` を読み込めないことと、記載できる値 `tabs`・`side-by-side`・`inline` を記載した記載の警告がある
+      - '`タブ` の見せ方で描かれ、ほかの 2 つの見せ方へ切り替えられる'
+    test: test_error_when_unknown_mode
+test_file: tests/e2e/単一ユースケース/2つの文を見せ方を切り替えて比べる.spec.ts
+refs:
+  - SC-472-23#
+  - SC-472-55#
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:タブ
+  - name: action:切り替え

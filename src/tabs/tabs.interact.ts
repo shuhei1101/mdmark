@@ -1,4 +1,5 @@
 import { iconSvg } from "../shared/icons.part.ts";
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import { partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { findScrollContainer } from "../shared/scroller.interact.ts";
@@ -92,7 +93,7 @@ function tabRecord(options: {
 }
 
 /** タブ 1 組に、タブの並びと切り替えを付け、削除する関数を返却する。`record` を指定すると、組の無いタブの選んだタブ名を記録から戻して記録する */
-function attachTabGroup(
+export function attachTabGroup(
   tabs: HTMLElement,
   record?: { root: HTMLElement; states: TabStates },
 ): () => void {
@@ -362,7 +363,7 @@ export function attachTabs(
   } = {},
 ): () => void {
   const { states } = options;
-  const detachers = [...root.querySelectorAll<HTMLElement>(".mdmark-tabs")].map(
+  const detachers = ownedElements<HTMLElement>(root, ".mdmark-tabs").map(
     (tabs) =>
       attachTabGroup(tabs, states === undefined ? undefined : { root, states }),
   );

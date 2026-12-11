@@ -1,0 +1,507 @@
+# ランナーの実行 https://github.com/shuhei1101/mdmark/actions/runs/48718499062 （head c69660ca）
+
+ RUN  v5.0.4 /home/runner/work/mdmark/mdmark
+
+5:10:40 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-aRccbL/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t};function Tv(e){let{diff:t,texts:n}=e,r={texts:n,deleted:new Set,added:new Set,sam...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(i==="</span>"?n.pop():i.startsWith("<span")&&n.push(i),r+=i...
+95 |  ...:n,ignoreIllegals:!0});return g6(o)}var h6;var b6=e=>import(e);function jv(e,t,n){console.error(`${e}\u3092\u8AAD\...
+   |                                                                 ^
+96 |  ${t}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-aRccbL/dist/index.js
+5:10:40 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-aRccbL/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t};function Tv(e){let{diff:t,texts:n}=e,r={texts:n,deleted:new Set,added:new Set,sam...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(i==="</span>"?n.pop():i.startsWith("<span")&&n.push(i),r+=i...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',v6;var E6=e=>import(e);function S6(e){let{cache:t,importModule:n}=e,r=new ...
+   |                                                                 ^
+96 |  ${t}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-aRccbL/dist/index.js
+5:10:40 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-aRccbL/dist/index.js
+96 |  ${t}
+97 |  });
+98 |  ...:l});m&&d.push(m)}return P6(d)}var F6="1.59.0",Kv=e=>import(e),Vv=e=>fetch(e,{method:"HEAD"}),al=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):(t.textContent??"").replace(/\n$/,"")}function ap(e,t){let n=document.createElement("template");n.innerHTML=Gs({st...
+100|  `)return;let S=document.createElement("span");return S.className="mdmark-code-break",w.replaceWith(S),S.append(w),S})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-aRccbL/dist/index.js
+5:10:40 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-aRccbL/dist/index.js
+106 |  `," ")),segmenter:r,engine:o}),l=gE(t),d=gE(n),c=b=>fE(t,i[b],l+b),u=b=>fE(n,s[b],d+b),m=[],f=[],p=0,h=0,g=()=>{for(l...
+107 |  `).map(o=>{let i=e.ownerDocument.createElement("span");i.className="mdmark-code-line";let s=e.ownerDocument.createEle...
+108 |  ...verse())r()}}var HV="data-mdmark-drawn",zp;var PV=e=>import(e);async function gC(e){let{root:t,libraries:n,isCurre...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",iG=async e=>{let{mermaid:t,source:n,root:r,scope:o,config:i,id:s,frameId:a}=e,{title:l,body:d,kind:...
+110 |  `),i=Vr({markdown:o,config:t,index:n.index,docId:n.docId,references:n.references,aliases:n.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-aRccbL/dist/index.js
+5:10:40 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-aRccbL/dist/index.js
+106 |  `," ")),segmenter:r,engine:o}),l=gE(t),d=gE(n),c=b=>fE(t,i[b],l+b),u=b=>fE(n,s[b],d+b),m=[],f=[],p=0,h=0,g=()=>{for(l...
+107 |  `).map(o=>{let i=e.ownerDocument.createElement("span");i.className="mdmark-code-line";let s=e.ownerDocument.createEle...
+108 |  ..."attachMap"]},Kp=new Map,kC=new Map,xC=new Map,qV=e=>import(e);function yC(e,t){return e instanceof Error?(e.cause...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",iG=async e=>{let{mermaid:t,source:n,root:r,scope:o,config:i,id:s,frameId:a}=e,{title:l,body:d,kind:...
+110 |  `),i=Vr({markdown:o,config:t,index:n.index,docId:n.docId,references:n.references,aliases:n.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-aRccbL/dist/index.js
+5:10:40 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-aRccbL/dist/index.js
+106 |  `," ")),segmenter:r,engine:o}),l=gE(t),d=gE(n),c=b=>fE(t,i[b],l+b),u=b=>fE(n,s[b],d+b),m=[],f=[],p=0,h=0,g=()=>{for(l...
+107 |  `).map(o=>{let i=e.ownerDocument.createElement("span");i.className="mdmark-code-line";let s=e.ownerDocument.createEle...
+108 |  ...-theme-light",MC;var vC=Promise.resolve(),Jp=0,GV=e=>import(e),Yp=e=>typeof e=="object"&&e!==null&&typeof e.initia...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",iG=async e=>{let{mermaid:t,source:n,root:r,scope:o,config:i,id:s,frameId:a}=e,{title:l,body:d,kind:...
+110 |  `),i=Vr({markdown:o,config:t,index:n.index,docId:n.docId,references:n.references,aliases:n.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-aRccbL/dist/index.js
+5:10:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-CbVszd/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t};function Tv(e){let{diff:t,texts:n}=e,r={texts:n,deleted:new Set,added:new Set,sam...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(i==="</span>"?n.pop():i.startsWith("<span")&&n.push(i),r+=i...
+95 |  ...:n,ignoreIllegals:!0});return g6(o)}var h6;var b6=e=>import(e);function jv(e,t,n){console.error(`${e}\u3092\u8AAD\...
+   |                                                                 ^
+96 |  ${t}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-CbVszd/dist/index.js
+5:10:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-CbVszd/dist/index.js
+93 |  `);return t.at(-1)===""&&t.pop(),t};function Tv(e){let{diff:t,texts:n}=e,r={texts:n,deleted:new Set,added:new Set,sam...
+94 |  `?(r+="</span>".repeat(n.length),t.push(r),r=n.join("")):(i==="</span>"?n.pop():i.startsWith("<span")&&n.push(i),r+=i...
+95 |  ...3066\u3044\u307E\u3059\u3002</p></div>',v6;var E6=e=>import(e);function S6(e){let{cache:t,importModule:n}=e,r=new ...
+   |                                                                 ^
+96 |  ${t}
+97 |  });
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-CbVszd/dist/index.js
+5:10:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-CbVszd/dist/index.js
+96 |  ${t}
+97 |  });
+98 |  ...:l});m&&d.push(m)}return P6(d)}var F6="1.59.0",Kv=e=>import(e),Vv=e=>fetch(e,{method:"HEAD"}),al=e=>`https://cdn.j...
+   |                                                                 ^
+99 |  `):(t.textContent??"").replace(/\n$/,"")}function ap(e,t){let n=document.createElement("template");n.innerHTML=Gs({st...
+100|  `)return;let S=document.createElement("span");return S.className="mdmark-code-break",w.replaceWith(S),S.append(w),S})...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-CbVszd/dist/index.js
+5:10:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-CbVszd/dist/index.js
+106 |  `," ")),segmenter:r,engine:o}),l=gE(t),d=gE(n),c=b=>fE(t,i[b],l+b),u=b=>fE(n,s[b],d+b),m=[],f=[],p=0,h=0,g=()=>{for(l...
+107 |  `).map(o=>{let i=e.ownerDocument.createElement("span");i.className="mdmark-code-line";let s=e.ownerDocument.createEle...
+108 |  ...verse())r()}}var HV="data-mdmark-drawn",zp;var PV=e=>import(e);async function gC(e){let{root:t,libraries:n,isCurre...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",iG=async e=>{let{mermaid:t,source:n,root:r,scope:o,config:i,id:s,frameId:a}=e,{title:l,body:d,kind:...
+110 |  `),i=Vr({markdown:o,config:t,index:n.index,docId:n.docId,references:n.references,aliases:n.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-CbVszd/dist/index.js
+5:10:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-CbVszd/dist/index.js
+106 |  `," ")),segmenter:r,engine:o}),l=gE(t),d=gE(n),c=b=>fE(t,i[b],l+b),u=b=>fE(n,s[b],d+b),m=[],f=[],p=0,h=0,g=()=>{for(l...
+107 |  `).map(o=>{let i=e.ownerDocument.createElement("span");i.className="mdmark-code-line";let s=e.ownerDocument.createEle...
+108 |  ..."attachMap"]},Kp=new Map,kC=new Map,xC=new Map,qV=e=>import(e);function yC(e,t){return e instanceof Error?(e.cause...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",iG=async e=>{let{mermaid:t,source:n,root:r,scope:o,config:i,id:s,frameId:a}=e,{title:l,body:d,kind:...
+110 |  `),i=Vr({markdown:o,config:t,index:n.index,docId:n.docId,references:n.references,aliases:n.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-CbVszd/dist/index.js
+5:10:41 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-CbVszd/dist/index.js
+106 |  `," ")),segmenter:r,engine:o}),l=gE(t),d=gE(n),c=b=>fE(t,i[b],l+b),u=b=>fE(n,s[b],d+b),m=[],f=[],p=0,h=0,g=()=>{for(l...
+107 |  `).map(o=>{let i=e.ownerDocument.createElement("span");i.className="mdmark-code-line";let s=e.ownerDocument.createEle...
+108 |  ...-theme-light",MC;var vC=Promise.resolve(),Jp=0,GV=e=>import(e),Yp=e=>typeof e=="object"&&e!==null&&typeof e.initia...
+    |                                                                 ^
+109 |  `)[0]?.trim()??"",iG=async e=>{let{mermaid:t,source:n,root:r,scope:o,config:i,id:s,frameId:a}=e,{title:l,body:d,kind:...
+110 |  `),i=Vr({markdown:o,config:t,index:n.index,docId:n.docId,references:n.references,aliases:n.aliases}),s=document.creat...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-CbVszd/dist/index.js
+ ✓  integration-browser-touch (chromium)  tests/integration/lib/mount.browser.test.ts (385 tests | 383 skipped) 2746ms
+   ✓ test_normal_when_unmarked_table_sorted_by_touch 2457ms
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_table_row_linked
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓  integration-node  tests/integration/lib/render.test.ts (118 tests) 7401ms
+   ✓ test_normal 1038ms
+   ✓ test_normal_when_syntax 735ms
+   ✓ test_normal_when_heading_named 1029ms
+   ✓ test_normal_when_no_intl_segmenter 1209ms
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_printed_with_syntax
+[Error: ResizeObserver loop completed with undelivered notifications.]
+5:10:54 AM [vite] (client) warning: 
+/tmp/mdmark-integration-dist-aRccbL/dist/map.js
+2  |  `:ha(e.children):fa(e)?ha(e.children):Ct(e)?e.data:""}function ar(e){return Array.isArray(e)?e.map(ar).join(""):_e(e)...
+3  |  `||A==="\f"||A==="\r"}function n(A){var C,_=A.exec(e.substring(g));if(_)return C=_[0],g+=C.length,C}for(var r=e.lengt...
+4  |  ...<p>${o}${nd(n)}</p>${s}</div>`}var xp="1.59.0",bp=e=>import(e),yp=e=>fetch(e,{method:"HEAD"}),wp=e=>`https://cdn.j...
+   |                                                                 ^
+5  |  `)){let o="";for(let s of a)o!==""&&n(o+s)>t&&(r.push(o),o=""),o+=s;r.push(o)}return r},ws=(e,t)=>Math.max(...e.split(`
+6  |  `).map(n=>t(n))),ks=e=>{let{nameSize:t,kindSize:n,lineHeight:r,padY:a}=ze;return Math.ceil((n+e*t)*r)+a*2+16},bh=(e,t...
+The above dynamic import cannot be analyzed by Vite.
+See https://vite.dev/guide/features#dynamic-import for supported dynamic import formats. If this is intended to be left as-is, you can use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
+
+  Plugin: vite:import-analysis
+  File: /tmp/mdmark-integration-dist-aRccbL/dist/map.js
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_diagram_zoomed
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_diagram_panned
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓  integration-node  tests/integration/lib/check-config.test.ts (42 tests) 44171ms
+   ✓ test_normal 674ms
+   ✓ test_normal_when_drift 709ms
+   ✓ test_normal_when_no_documents 766ms
+   ✓ test_error_when_config_missing 433ms
+   ✓ test_error_when_config_unreadable 320ms
+   ✓ test_normal_when_unknown_mark 942ms
+   ✓ test_normal_when_plain_md_has_marks 1001ms
+   ✓ test_normal_when_extension_hint_disabled 1047ms
+   ✓ test_normal_when_known_extension_and_ignored_mark 1085ms
+   ✓ test_normal_when_extension_unloadable 1234ms
+   ✓ test_normal_when_base_given 1360ms
+   ✓ test_error_when_base_unknown 1182ms
+   ✓ test_normal_when_alias_drift 1107ms
+   ✓ test_normal_when_unknown_color_theme 2661ms
+   ✓ test_normal_when_unknown_color_scheme 1717ms
+   ✓ test_normal_when_files_missing 362ms
+   ✓ test_normal_when_diagram_drift 1175ms
+   ✓ test_normal_when_retired_diagram 1303ms
+   ✓ test_normal_when_text 1005ms
+   ✓ test_normal_when_text_warnings 1584ms
+   ✓ test_normal_when_text_unknown_mark_args 897ms
+   ✓ test_normal_when_yaml_key 1378ms
+   ✓ test_normal_when_text_extension_mark 1252ms
+   ✓ test_error_when_key_missing 949ms
+   ✓ test_normal_when_include_targets_missing 616ms
+   ✓ test_normal_when_include_circular_or_outside 519ms
+   ✓ test_normal_when_diagram_placement_invalid 2514ms
+   ✓ test_normal_when_map_data_drift 828ms
+   ✓ test_normal_when_map_er_state_data_drift 912ms
+   ✓ test_normal_when_map_class_arch_c4_data_drift 865ms
+   ✓ test_normal_when_text_map_warnings 900ms
+   ✓ test_normal_when_map_config_drift 862ms
+   ✓ test_normal_when_legacy_mark 1319ms
+   ✓ test_normal_when_mark_options_drift 1568ms
+   ✓ test_normal_when_text_legacy_mark 1119ms
+   ✓ test_normal_when_text_mark_args_not_json 1022ms
+   ✓ test_normal_when_map_mindmap_data_drift 859ms
+   ✓ test_normal_when_map_axis_grid_data_drift 782ms
+   ✓ test_normal_when_map_node_id_link_checked 750ms
+   ✓ test_normal_when_map_changes_drift 748ms
+   ✓ test_normal_when_glossary_alias_row_missing 855ms
+   ✓ test_normal_when_compare_drift 990ms
+ ✓  integration-node  tests/integration/ClaudeCodeプラグイン/check.test.ts (9 tests) 8617ms
+   ✓ test_normal 672ms
+   ✓ test_normal_when_drift 1025ms
+   ✓ test_error_when_config_missing 516ms
+   ✓ test_normal_when_base_given 1682ms
+   ✓ test_normal_when_plain_md_has_marks 1036ms
+   ✓ test_error_when_project_dir_missing 484ms
+   ✓ test_normal_when_text_and_key 1551ms
+   ✓ test_normal_when_include_targets_missing 1068ms
+   ✓ test_normal_annotations 580ms
+ ✓  integration-node  tests/integration/lib/to-pure-markdown.test.ts (7 tests) 705ms
+   ✓ test_normal 423ms
+ ✓  integration-node  tests/integration/lib/upgrade.test.ts (28 tests) 52769ms
+   ✓ test_normal 696ms
+   ✓ test_normal_when_settings 469ms
+   ✓ test_normal_when_plan 401ms
+   ✓ test_normal_when_value_asked 494ms
+   ✓ test_normal_when_version_missing 982ms
+   ✓ test_normal_when_up_to_date 479ms
+   ✓ test_normal_when_destructive_with_yes 469ms
+   ✓ test_normal_when_reapplied 945ms
+   ✓ test_normal_when_tag_vocabulary_dropped 658ms
+   ✓ test_error_when_destructive_declined 341ms
+   ✓ test_error_when_step_fails 451ms
+   ✓ test_error_when_check_fails 465ms
+   ✓ test_error_when_local_version_newer 405ms
+   ✓ test_error_when_version_format_invalid 720ms
+   ✓ test_error_when_answer_missing 377ms
+   ✓ test_error_when_steps_invalid 454ms
+   ✓ test_error_when_config_missing 405ms
+   ✓ test_error_when_diagram_drift 498ms
+   ✓ test_normal_when_retired_diagrams_migrated 2309ms
+   ✓ test_normal_when_retired_er_migrated 1033ms
+   ✓ test_normal_when_retired_map_options_migrated 1555ms
+   ✓ test_normal_when_document_marks_migrated 1046ms
+   ✓ test_error_when_local_version_develop 533ms
+   ✓ test_normal_when_cli_built_from_develop 691ms
+   ✓ test_error_when_develop_build_has_unreleased_steps 565ms
+   ✓ test_error_when_build_out_of_schema 618ms
+   ✓ test_error_when_index_points_outside 777ms
+   ✓ test_error_when_document_outside_config_dir 668ms
+ ✓  integration-storybook  tests/integration/lib/compare.story.test.ts (14 tests) 29840ms
+   ✓ test_unmounted 2046ms
+   ✓ test_tabs 2177ms
+   ✓ test_tabs_second 2251ms
+   ✓ test_side_by_side 2060ms
+   ✓ test_inline 3077ms
+   ✓ test_code_and_table 2570ms
+   ✓ test_code_and_table_side_by_side 1931ms
+   ✓ test_identical 2127ms
+   ✓ test_narrow 2110ms
+   ✓ test_narrow_long_names 1690ms
+   ✓ test_closed 1591ms
+   ✓ test_open_title 2030ms
+   ✓ test_dark 2252ms
+   ✓ test_side_by_side_print_narrow 1838ms
+ ✓  integration-storybook  tests/integration/lib/map-mindmap.story.test.ts (11 tests) 21868ms
+   ✓ test_default 2058ms
+   ✓ test_radial 2215ms
+   ✓ test_collapsed 1826ms
+   ✓ test_selected 1621ms
+   ✓ test_plain_selected 1567ms
+   ✓ test_colored 1233ms
+   ✓ test_walked 1661ms
+   ✓ test_hints_off 1696ms
+   ✓ test_narrow 2196ms
+   ✓ test_accessibility 2096ms
+   ✓ test_item_appearance 3640ms
+ ✓  integration-storybook  tests/integration/lib/diff-message.story.test.ts (5 tests) 9542ms
+   ✓ test_same 1646ms
+   ✓ test_single 1648ms
+   ✓ test_loading 1987ms
+   ✓ test_loading_spinner 2185ms
+   ✓ test_identical 2017ms
+ ✓  integration-storybook  tests/integration/lib/diff-side-by-side.story.test.ts (6 tests) 11823ms
+   ✓ test_wide 2211ms
+   ✓ test_long_block 1695ms
+   ✓ test_narrow 2071ms
+   ✓ test_dark 2195ms
+   ✓ test_headings 1946ms
+   ✓ test_print_pair_narrow 1634ms
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_compare_narrow
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_compare_narrow
+[Error: ResizeObserver loop completed with undelivered notifications.]
+stderr | tests/integration/lib/mount.browser.test.ts > test_normal_when_compare_narrow
+[Error: ResizeObserver loop completed with undelivered notifications.]
+ ✓  integration-browser (chromium)  tests/integration/lib/mount.browser.test.ts (385 tests | 2 skipped) 103576ms
+   ✓ test_normal 1411ms
+   ✓ test_normal_when_library_mark 371ms
+   ✓ test_normal_when_table_counted_and_columns_toggled 568ms
+   ✓ test_normal_when_table_pinned 325ms
+   ✓ test_normal_when_table_pin_and_wide 361ms
+   ✓ test_normal_when_table_header_stuck 2605ms
+   ✓ test_normal_when_table_header_stuck_in_scroller 1661ms
+   ✓ test_normal_when_every_table_header_stuck 2160ms
+   ✓ test_normal_when_code_copied 2131ms
+   ✓ test_normal_when_parts_kept_on_update 337ms
+   ✓ test_normal_when_notation_differs 928ms
+   ✓ test_normal_when_diagram_zoomed 1062ms
+   ✓ test_normal_when_diagram_panned 1520ms
+   ✓ test_normal_when_diagram_fullscreen 554ms
+   ✓ test_normal_when_diagram_tooltip 788ms
+   ✓ test_normal_when_diagram_tooltip_touch 497ms
+   ✓ test_normal_when_diagram_pinched 620ms
+   ✓ test_normal_when_destroyed_while_waiting 1109ms
+   ✓ test_normal_when_diff_blocks_updated 958ms
+   ✓ test_normal_when_comment_added 301ms
+   ✓ test_error_when_part_module_unavailable 501ms
+   ✓ test_normal_when_tooltip_placement_bottom 381ms
+   ✓ test_normal_when_bg_transparent_with_opaque 365ms
+   ✓ test_normal_when_no_syntax_target 310ms
+   ✓ test_normal_when_side_toc_hovered_and_pinned 485ms
+   ✓ test_normal_when_side_toc_focused 478ms
+   ✓ test_normal_when_side_toc_into_closed_section 326ms
+   ✓ test_normal_when_back_to_top_pressed 753ms
+   ✓ test_normal_when_back_to_top_in_scroll_container 953ms
+   ✓ test_normal_when_back_to_top_avoids_side_parts 1064ms
+   ✓ test_normal_when_lightbox_opened 366ms
+   ✓ test_normal_when_media_modal_opened 365ms
+   ✓ test_normal_when_lightbox_pinched 443ms
+   ✓ test_normal_when_gif_toggled 2122ms
+   ✓ test_normal_when_gif_reduced_motion 704ms
+   ✓ test_normal_when_side_toc_over_table 371ms
+   ✓ test_normal_when_side_toc_scrolled_to_end 354ms
+   ✓ test_normal_when_side_toc_at_scroll_edge 837ms
+   ✓ test_normal_when_node_link_opened 305ms
+   ✓ test_normal_when_wide_with_side_toc 318ms
+   ✓ test_normal_when_glossary_touch 460ms
+   ✓ test_normal_when_columns_reordered 363ms
+   ✓ test_normal_when_reordered_within_groups 309ms
+   ✓ test_normal_when_diagram_placement_top 673ms
+   ✓ test_normal_when_chart_item_tooltip 868ms
+   ✓ test_normal_when_diagram_resized 1980ms
+   ✓ test_normal_when_video_resized 1519ms
+   ✓ test_normal_when_range_scripts 414ms
+   ✓ test_normal_when_range_scripts_enabled_by_mark 335ms
+   ✓ test_error_when_range_script_invalid 342ms
+   ✓ test_normal_when_block_spacing 2485ms
+   ✓ test_normal_when_mermaid_drawn 1044ms
+   ✓ test_normal_when_mermaid_scheme_changed 1115ms
+   ✓ test_normal_when_mermaid_printed 2201ms
+   ✓ test_normal_when_mermaid_theme_configured 1071ms
+   ✓ test_normal_when_no_mermaid_target 311ms
+   ✓ test_error_when_mermaid_syntax_invalid 1046ms
+   ✓ test_normal_when_mermaid_node_link 2599ms
+   ✓ test_normal_when_frontmatter_enabled 362ms
+   ✓ test_normal_when_table_menu_opened 839ms
+   ✓ test_normal_when_settings_opened_in_phone_width 472ms
+   ✓ test_normal_when_map_walkthrough_played 1757ms
+   ✓ test_normal_when_map_items_moved 428ms
+   ✓ test_normal_when_diagram_and_frontmatter_kept_on_update 334ms
+   ✓ test_normal_when_map_args 322ms
+   ✓ test_normal_when_many_tables_column_widths 1073ms
+   ✓ test_normal_when_map_hints_off 557ms
+   ✓ test_normal_when_plain_mermaid_map 467ms
+   ✓ test_normal_when_mermaid_syntax_samples 10417ms
+   ✓ test_normal_when_map_section_toggled 610ms
+   ✓ test_normal_when_map_axis_grid_layout 553ms
+   ✓ test_normal_when_map_exported 3415ms
+   ✓ test_normal_when_map_list_view 552ms
+   ✓ test_error_when_map_png_unavailable 1047ms
+   ✓ test_normal_when_rendered 463ms
+   ✓ test_normal_when_map_group_resized 624ms
+   ✓ test_normal_when_map_fullscreen 756ms
+   ✓ test_normal_when_document_key_restores_states 736ms
+
+ Test Files  11 passed (11)
+      Tests  625 passed | 385 skipped (1010)
+   Start at  05:10:04
+   Duration  139.46s (tests 95%, import 3%, transform 2%, worker 1%)
+
+
+# mdmark-style（手元で npm run test:mdmark-style。head c69660ca と同じ内容のコード）
+
+> test:mdmark-style
+> node scripts/test-mdmark-style.ts
+
+Validating plugin manifest: /tmp/mdmark-style-test-JVcXJy/mdmark-style/.claude-plugin/plugin.json
+
+⚠ Found 2 warnings:
+
+  ❯ version: No version specified. Consider adding a version following semver (e.g., "1.0.0")
+  ❯ author: No author information provided. Consider adding author details for plugin attribution
+
+Validating hooks: /tmp/mdmark-style-test-JVcXJy/mdmark-style/hooks/hooks.json
+
+  ❯ ./mod/mod.js hooks: ui.render{component=AssistantMessage}, ui.render{component=UserMessage}, classic.SessionStart
+  ❯ ./mod/mod.js gating hook without .catch: classic.SessionStart
+  ❯ ./mod/mod.js calls: $.env.get (via readSettings, settingsPath), $.fs.exists (via readSettings), $.fs.list (via listFiles), $.fs.read (via loadAliases, loadGlossary, readSettings, readYaml), $.session.root (via readSettings), $.settings.read, $.ui.copy, $.ui.invalidate, $.ui.log, $.ui.resolve
+  ❯ ./mod/mod.js env writes: nothing
+  ❯ ./mod/mod.js env reads: HOME, MDMARK_STYLE_CONFIG, XDG_CONFIG_HOME
+
+Provides:
+
+  ❯ modules: hooks/mod/mod.js
+
+Plugin directory checks for /tmp/mdmark-style-test-JVcXJy/mdmark-style. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+✘ Found 2 problems the plugin directory refuses a submission for:
+
+  ❯ README.md: README missing (README_MISSING). This plugin has no README.md. People who install it and the directory's automated review read the README to learn what it does; the first line of a README in the plugin folder also stands in as the listing summary when plugin.json has no description.
+    Fix: Add a README.md to the plugin folder describing what the plugin does, how to use it, and any setup it needs, in at least 40 words. A README at the repository root also counts for a plugin in a sub-folder.
+  ❯ LICENSE: License missing (LICENSE_MISSING). This plugin has no LICENSE file and plugin.json has no `license`. The directory requires one of them.
+    Fix: Add a LICENSE file to the plugin folder, or set `license` (an SPDX id) in plugin.json. A LICENSE at the repository root also counts for a plugin in a sub-folder.
+
+⚠ Found 1 plugin directory warning:
+
+  ❯ .claude-plugin/plugin.json icon: No icon (ICON_MISSING). No icon found in the plugin. The validator looked for `icon` in plugin.json and for a file at .claude-plugin/icon.png or .svg, assets/icon.png or .svg, or a similar path.
+    Fix: Add a square PNG to the plugin folder at .claude-plugin/icon.png, or set `icon` in plugin.json to the path of a square PNG or JPEG in the plugin: 512 to 2048 px on each side, under 2 MB. SVG and WebP are not accepted. That file may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal. Adding or changing it later does not change the icon.
+
+About these checks:
+
+  ❯ hooks/hooks.json names a hooks module (a code file listed under `modules`). The plugin directory has rules of its own for such code, and these checks apply none of them, so passing here does not mean the directory accepts the plugin. The developer portal's own validation applies those rules.
+
+These plugin directory checks do not change the result below. To fail on problems the directory refuses a submission for, run this command with --profile directory.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+✔ Validation passed with warnings
+Testing the mod in /tmp/mdmark-style-test-JVcXJy/mdmark-style
+
+tests/inject-marker-guide.test.ts:
+(pass) test_normal [130.92ms]
+(pass) test_normal_when_cleared [119.04ms]
+(pass) test_normal_when_injection_disabled [103.91ms]
+(pass) test_error_when_config_unreadable [126.39ms]
+
+tests/mark-user-terms.test.tsx:
+(pass) test_normal [188.54ms]
+(pass) test_normal_when_glossary_not_set [129.87ms]
+(pass) test_normal_when_hover_card_disabled [115.26ms]
+(pass) test_normal_when_no_term [106.00ms]
+(pass) test_error_when_glossary_unreadable [86.08ms]
+
+tests/render-reply.test.tsx:
+(pass) test_normal [154.87ms]
+(pass) test_normal_when_part_disabled [139.61ms]
+(pass) test_normal_when_assistant_not_targeted [108.76ms]
+(pass) test_normal_when_table_wider_than_viewport [105.42ms]
+(pass) test_normal_when_code_decorated [95.32ms]
+(pass) test_normal_when_fold_pressed [99.31ms]
+(pass) test_normal_when_tree_over_limit [527.37ms]
+(pass) test_error_when_glossary_unreadable [98.39ms]
+(pass) test_error_when_config_unreadable [88.41ms]
+(pass) test_normal_when_document_parts [101.88ms]
+(pass) test_normal_when_row_detail_pressed [93.57ms]
+(pass) test_normal_when_document_part_disabled [90.23ms]
+(pass) test_normal_when_tree_unreadable [88.73ms]
+(pass) test_normal_when_section_closed [100.16ms]
+(pass) test_normal_when_legacy_marker [86.63ms]
+
+tests/screen.test.tsx:
+(pass) test_reply_elements [151.81ms]
+(pass) test_reply_elements_when_parts_disabled [125.36ms]
+(pass) test_term_elements [155.34ms]
+(pass) test_term_elements_when_footnote_and_card_disabled [118.38ms]
+(pass) test_user_band_when_light_theme [95.87ms]
+(pass) test_document_part_elements [105.31ms]
+(pass) test_document_part_elements_when_parts_disabled [110.26ms]
+
+ 31 pass
+ 0 fail
+Ran 31 tests across 4 files. [2.12s]

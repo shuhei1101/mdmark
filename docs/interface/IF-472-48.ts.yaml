@@ -12,6 +12,7 @@ callers:
   - SC-472-102#scenarios[正常シナリオ（コピーする）]
   - IF-472-33#
   - IF-472-38#
+  - SC-472-101#scenarios[正常シナリオ（2 つの文を比べる範囲を書き出す）]
 request:
   - name: markdown
     type: string
@@ -284,6 +285,32 @@ flows:
     test: test_normal_when_heading_named
     refs:
       - SC-472-101#scenarios[正常シナリオ（名前を付けた見出しを書き出す）]
+  - name: 正常系（2 つの文を比べる範囲）
+    summary: compare の範囲のマーカーを取り除き、2 つの名前の見出しと中身を記載した順に残す
+    setup:
+      - name: compare の範囲を持つ文書
+        description: '`<!-- compare: {"mode": "side-by-side"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` とそれぞれの下の箇条書きを囲んだ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant C as 呼ぶ側
+        participant IF as toPureMarkdown
+        C->>IF: markdown
+        IF-->>C: markdown・warnings
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`markdown` に `<!--` が 0 件'
+      - '`### 現状`・`### 今後` の見出しとそれぞれの箇条書きが、記載した順に残っている'
+      - '`warnings` が空'
+    test: test_normal_when_compare
+    refs:
+      - SC-472-101#scenarios[正常シナリオ（2 つの文を比べる範囲を書き出す）]
 refs:
   - IF-472-34#
   - IF-472-32#

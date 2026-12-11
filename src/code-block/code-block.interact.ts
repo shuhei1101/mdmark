@@ -1,4 +1,5 @@
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
+import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import {
   type PartStates,
   partKey,
@@ -59,7 +60,8 @@ function setState(meta: Element, state: CodeCopyState): void {
 /** 各 `mdmark-code-bar` の右端にコピーのボタンを配置し、押すとコードをクリップボードへ書き込む。ボタンとタイマーを取り除く関数を返却する */
 export function attachCodeCopy(root: HTMLElement): () => void {
   const added: HTMLElement[] = [];
-  for (const bar of root.querySelectorAll<HTMLElement>(
+  for (const bar of ownedElements<HTMLElement>(
+    root,
     ".mdmark-code > .mdmark-code-bar",
   )) {
     if (bar.querySelector(".mdmark-code-meta")) {
@@ -76,7 +78,7 @@ export function attachCodeCopy(root: HTMLElement): () => void {
     const button = findCopyButton(event.target);
     const meta = button?.closest(".mdmark-code-meta");
     const block = button?.closest(".mdmark-code");
-    if (!button || !meta || !block) {
+    if (!button || !meta || !block || !ownsElement(root, button)) {
       return;
     }
     clearTimeout(timers.get(meta));
@@ -130,7 +132,7 @@ function wrapTargets(
   if (selector === "") {
     return targets;
   }
-  for (const block of root.querySelectorAll<HTMLElement>(selector)) {
+  for (const block of ownedElements<HTMLElement>(root, selector)) {
     const bar = block.querySelector<HTMLElement>(":scope > .mdmark-code-bar");
     if (!bar) {
       continue;

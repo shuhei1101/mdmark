@@ -62,12 +62,14 @@ export const SYNTAX_MARKS: Readonly<Record<string, string>> = {
   cards: "card-grid",
   map: "map",
   "map-data": "map",
+  compare: "compare",
 };
 
 /** 記法・機能・ページのマーカーの名前から、今の書き方の記載の警告に添える JSON のオブジェクトの固定の例。表に無い名前（引数を持たないマーカー）は `<!-- {名前} -->` */
 const LEGACY_EXAMPLES: Readonly<Record<string, string>> = {
   table: '<!-- table: {"kind": "data"} -->',
   tabs: '<!-- tabs: {"group": "os"} -->',
+  compare: '<!-- compare: {"mode": "side-by-side"} -->',
   steps: '<!-- steps: {"collapse": {"open": true}} -->',
   tree: '<!-- tree: {"depth": 2} -->',
   section: '<!-- section: {"open": false} -->',

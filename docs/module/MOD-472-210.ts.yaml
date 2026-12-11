@@ -104,6 +104,8 @@ constants:
         value: wide
       - key: tree
         value: tree
+      - key: compare
+        value: compare
   - name: LEGACY_EXAMPLES
     title: 今の書き方の記載の警告の例
     container: src/render/marks.ts
@@ -141,6 +143,8 @@ constants:
         value: '<!-- page: {"scheme": "dark"} -->'
       - key: tree
         value: '<!-- tree: {"depth": 2} -->'
+      - key: compare
+        value: '<!-- compare: {"mode": "side-by-side"} -->'
 functions:
   - name: takeMarks
     title: マーカーを取得して置き換える

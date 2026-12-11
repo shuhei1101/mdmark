@@ -27224,3 +27224,622 @@ test("test_normal_when_table_code_wrapped", async () => {
   expect(window.getSelection()?.toString()).toBe(LONG_PATH);
   window.getSelection()?.removeAllRanges();
 });
+
+/** 2 つの文を比べる範囲を `marker` で囲んだ Markdown。今後は、現状の 2 項目めの文字を書き換え、3 項目めを削除し、末尾に 1 項目を追加したもの */
+function compareMarkdown(marker: string): string {
+  return [
+    marker,
+    "",
+    "### 現状",
+    "",
+    "- 読み込みは 1 回",
+    "- 書き込みは 2 回",
+    "- 保存は手動",
+    "",
+    "### 今後",
+    "",
+    "- 読み込みは 1 回",
+    "- 書き込みは 1 回",
+    "- 通知を出す",
+    "",
+    "<!-- /compare -->",
+    "",
+  ].join("\n");
+}
+
+/** 要素の中の、入れ子でない比べる範囲を文書の順に返却する（描き直しで要素が入れ替わるため毎回参照する） */
+function compares(el: Element): HTMLElement[] {
+  return [...el.querySelectorAll<HTMLElement>(".mdmark-compare")].filter(
+    (compare) => compare.parentElement?.closest(".mdmark-compare") === null,
+  );
+}
+
+/** 範囲の見せ方のボタンのうち表示しているものの、文言と `aria-pressed` */
+function compareModes(compare: Element): Array<[string, string | null]> {
+  return [
+    ...compare.querySelectorAll<HTMLElement>(
+      ":scope > .mdmark-compare-bar .mdmark-compare-mode",
+    ),
+  ]
+    .filter((button) => getComputedStyle(button).display !== "none")
+    .map((button) => [
+      button.textContent ?? "",
+      button.getAttribute("aria-pressed"),
+    ]);
+}
+
+/** 範囲の見せ方のボタン（文言で選ぶ） */
+function compareModeButton(compare: Element, label: string): HTMLElement {
+  const button = [
+    ...compare.querySelectorAll<HTMLElement>(
+      ":scope > .mdmark-compare-bar .mdmark-compare-mode",
+    ),
+  ].find((item) => item.textContent === label);
+  if (!button) {
+    throw new Error(`見せ方のボタンが無い: ${label}`);
+  }
+  return button;
+}
+
+/** 範囲の本体の差分のブロックの `data-kind` を文書の順に返却する */
+function compareBlockKinds(compare: Element): Array<string | null> {
+  return [
+    ...compare.querySelectorAll(
+      ":scope > .mdmark-compare-body .mdmark-diff-block",
+    ),
+  ].map((block) => block.getAttribute("data-kind"));
+}
+
+/** 横並びの 2 列が、名前の見出しで向かい合い、書き換え・削除・追加の項目を色と空きで示し、左右の色の面が離れていることを確認する */
+function expectCompareSideBySide(compare: Element): void {
+  const columns = [...compare.querySelectorAll(".mdmark-diff-pair-col")].map(
+    (column) => ({
+      head:
+        document.getElementById(column.getAttribute("aria-labelledby") ?? "")
+          ?.textContent ?? "",
+      cells: [...column.querySelectorAll(".mdmark-diff-pair-cell")].map(
+        (cell) => ({
+          kind: cell.querySelector(".mdmark-diff-pair-gap")
+            ? `gap:${cell.querySelector(".mdmark-diff-pair-gap")?.getAttribute("aria-hidden")}`
+            : (cell
+                .querySelector(".mdmark-diff-block")
+                ?.getAttribute("data-kind") ?? "same"),
+          top: cell.getBoundingClientRect().top,
+        }),
+      ),
+      faces: [...column.querySelectorAll(".mdmark-diff-block")].map((block) =>
+        block.getBoundingClientRect(),
+      ),
+    }),
+  );
+  const [before, after] = columns;
+  if (!before || !after) throw new Error("列が 2 つ無い");
+  expect([before.head, after.head]).toEqual(["現状", "今後"]);
+  expect(before.cells.map((cell) => cell.kind)).toEqual([
+    "same",
+    "del",
+    "del",
+    "gap:true",
+  ]);
+  expect(after.cells.map((cell) => cell.kind)).toEqual([
+    "same",
+    "add",
+    "gap:true",
+    "add",
+  ]);
+  expect(
+    Math.abs((before.cells[1]?.top ?? 0) - (after.cells[1]?.top ?? 0)),
+  ).toBeLessThanOrEqual(1);
+  const leftRight = Math.max(...before.faces.map((face) => face.right));
+  const rightLeft = Math.min(...after.faces.map((face) => face.left));
+  expect(rightLeft - leftRight).toBeGreaterThan(0);
+}
+
+/** インラインの見せ方の色分け（1 つの箇条書きとして項目の行頭が縦にそろい、書き換える前と削除した項目が削除の色、書き換えた後と追加した項目が追加の色） */
+function expectCompareInline(compare: Element): void {
+  const body = find(compare, ":scope > .mdmark-compare-body");
+  const items = [...body.querySelectorAll("li")].map((item) => {
+    const block = item.closest(".mdmark-diff-block");
+    return {
+      text: item.textContent,
+      kind: block?.getAttribute("data-kind") ?? null,
+      name:
+        block?.querySelector(":scope > .mdmark-visually-hidden")?.textContent ??
+        null,
+      left: item.getBoundingClientRect().left,
+    };
+  });
+  expect(items.map(({ text, kind, name }) => [text, kind, name])).toEqual([
+    ["読み込みは 1 回", null, null],
+    ["書き込みは 2 回", "del", "削除:"],
+    ["書き込みは 1 回", "add", "追加:"],
+    ["保存は手動", "del", "削除:"],
+    ["通知を出す", "add", "追加:"],
+  ]);
+  expect(
+    items.map((item) => Math.abs(item.left - (items[0]?.left ?? 0)) < 1),
+  ).toEqual(items.map(() => true));
+}
+
+// mode が side-by-side の compare の範囲を、2 つの文の名前を列の見出しにして左右に並べ、変えたブロックを差分のブロックの色で示す（正常系（2 つの文を横並びで比べる））
+test("test_normal_when_compare_side_by_side", async () => {
+  // 準備
+  const el = createElement();
+  el.style.width = "1280px";
+  // 実行
+  await mountTracked(el, {
+    markdown: compareMarkdown('<!-- compare: {"mode": "side-by-side"} -->'),
+  });
+  // 検証
+  const [compare] = compares(el);
+  if (!compare) throw new Error("比べる範囲が無い");
+  expect(compareModes(compare)).toEqual([
+    ["タブ", "false"],
+    ["横並び", "true"],
+    ["インライン", "false"],
+  ]);
+  expectCompareSideBySide(compare);
+  expect(el.querySelectorAll("h3")).toHaveLength(0);
+  expect(
+    [...el.querySelectorAll(".mdmark-toc a, .mdmark-section-toggle")].some(
+      (item) => /現状|今後/.test(item.textContent ?? ""),
+    ),
+  ).toBe(false);
+  expect(el.innerHTML).not.toContain("&lt;!--");
+  expect(el.textContent).not.toContain("<!--");
+});
+
+// mode を記載しない compare の範囲をタブで描き、タブ・見せ方のボタンを押すかキーボードで操作して、タブ・インライン・横並びを切り替える（正常系（2 つの文の見せ方を切り替える））
+test("test_normal_when_compare_mode_switched", async () => {
+  // 準備
+  const el = createElement();
+  el.style.width = "1280px";
+  await mountTracked(el, { markdown: compareMarkdown("<!-- compare -->") });
+  const current = (): HTMLElement => {
+    const [compare] = compares(el);
+    if (!compare) throw new Error("比べる範囲が無い");
+    return compare;
+  };
+  const modesTop = () =>
+    find(
+      current(),
+      ":scope > .mdmark-compare-bar .mdmark-compare-modes",
+    ).getBoundingClientRect().top - current().getBoundingClientRect().top;
+  // 検証: 描いた直後
+  expect(compareModes(current())).toEqual([
+    ["タブ", "true"],
+    ["横並び", "false"],
+    ["インライン", "false"],
+  ]);
+  const tabs = [
+    ...find(current(), '[role="tablist"]').querySelectorAll<HTMLElement>(
+      '[role="tab"]',
+    ),
+  ];
+  expect(
+    tabs.map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]),
+  ).toEqual([
+    ["現状", "true"],
+    ["今後", "false"],
+  ]);
+  const panels = () => [
+    ...current().querySelectorAll<HTMLElement>('[role="tabpanel"]'),
+  ];
+  expect(panels().map((panel) => panel.hasAttribute("hidden"))).toEqual([
+    false,
+    true,
+  ]);
+  expect(current().querySelectorAll("[data-kind]")).toHaveLength(0);
+  const tops = [modesTop()];
+  // 実行・検証: 今後のタブを押す
+  tabs[1]?.click();
+  expect(panels().map((panel) => panel.hasAttribute("hidden"))).toEqual([
+    true,
+    false,
+  ]);
+  expect(panels()[1]?.textContent).toContain("通知を出す");
+  // 実行・検証: インラインを押す
+  compareModeButton(current(), "インライン").click();
+  expectCompareInline(current());
+  tops.push(modesTop());
+  // 実行・検証: 横並びを押す
+  compareModeButton(current(), "横並び").click();
+  expectCompareSideBySide(current());
+  tops.push(modesTop());
+  expect(tops.map((top) => Math.abs(top - (tops[0] ?? 0)) < 1)).toEqual([
+    true,
+    true,
+    true,
+  ]);
+  // 実行・検証: タブを押し、Tab キーでインラインのボタンへ移って Enter を押す
+  compareModeButton(current(), "タブ").click();
+  for (let count = 0; count < 4; count += 1) {
+    if (document.activeElement?.textContent === "インライン") break;
+    await userEvent.tab();
+  }
+  expect(document.activeElement?.textContent).toBe("インライン");
+  await userEvent.keyboard("{Enter}");
+  expectCompareInline(current());
+  expect(document.activeElement).toBe(
+    compareModeButton(current(), "インライン"),
+  );
+  expect(document.activeElement?.getAttribute("aria-pressed")).toBe("true");
+});
+
+// コードブロックは行、表は行を単位に比べ、変えた行だけを差分の色にし、コードブロックの行は色分けの色を重ねる（正常系（2 つの文のコードブロックと表を比べる））
+test("test_normal_when_compare_code_and_table", async () => {
+  // 準備
+  const el = createElement();
+  const text = (third: string, cell: string): string[] => [
+    "```yaml",
+    'name: "mdmark"',
+    "count: 1",
+    `mode: ${third}`,
+    "enabled: true",
+    "items: []",
+    "```",
+    "",
+    "| 列 | 値 |",
+    "| --- | --- |",
+    "| x | 1 |",
+    `| y | ${cell} |`,
+    "| z | 3 |",
+    "",
+  ];
+  const markdown = [
+    '<!-- compare: {"mode": "inline"} -->',
+    "",
+    "### 現状",
+    "",
+    ...text('"tabs"', "2"),
+    "### 今後",
+    "",
+    ...text('"inline"', "20"),
+    "<!-- /compare -->",
+    "",
+  ].join("\n");
+  const config = { syntax: { url: highlightUrl("compare") } };
+  // 実行
+  await mountTracked(el, { markdown, config });
+  // 検証
+  const [compare] = compares(el);
+  if (!compare) throw new Error("比べる範囲が無い");
+  const body = find(compare, ":scope > .mdmark-compare-body");
+  expect(body.querySelectorAll("pre")).toHaveLength(1);
+  expect(
+    [...body.querySelectorAll(".mdmark-code-line")].map((line) =>
+      line.getAttribute("data-kind"),
+    ),
+  ).toEqual([null, null, "del", "add", null, null]);
+  expect(body.querySelectorAll("table")).toHaveLength(1);
+  expect(
+    [...body.querySelectorAll("tbody tr")].map((row) =>
+      row.getAttribute("data-kind"),
+    ),
+  ).toEqual([null, "del", "add", null]);
+  await vi.waitFor(() => {
+    const [current] = compares(el);
+    expect(
+      current?.querySelector(
+        '.mdmark-code-line[data-kind] span[class^="hljs-"]',
+      ),
+    ).not.toBeNull();
+  });
+});
+
+// 描く先が 48rem 未満のときは横並びのボタンを出さず、横並びの範囲をインラインで描き、幅が広がると読者が選んでいる見せ方に戻す（正常系（狭い幅で 2 つの文を比べる））
+test("test_normal_when_compare_narrow", async () => {
+  // 準備
+  const el = createElement();
+  el.style.width = "390px";
+  const current = (): HTMLElement => {
+    const [compare] = compares(el);
+    if (!compare) throw new Error("比べる範囲が無い");
+    return compare;
+  };
+  // 実行
+  await mountTracked(el, {
+    markdown: compareMarkdown('<!-- compare: {"mode": "side-by-side"} -->'),
+  });
+  // 検証: 狭い幅
+  expect(compareModes(current())).toEqual([
+    ["タブ", "false"],
+    ["インライン", "true"],
+  ]);
+  expectCompareInline(current());
+  expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth);
+  // 実行・検証: 幅を 1280px にする
+  el.style.width = "1280px";
+  await vi.waitFor(() => {
+    expect(compareModes(current())).toEqual([
+      ["タブ", "false"],
+      ["横並び", "true"],
+      ["インライン", "false"],
+    ]);
+  });
+  expectCompareSideBySide(current());
+  // 実行・検証: タブを押してから横並びを押し、幅を 390px にして 1280px に戻す
+  compareModeButton(current(), "タブ").click();
+  compareModeButton(current(), "横並び").click();
+  el.style.width = "390px";
+  await vi.waitFor(() => {
+    expect(current().getAttribute("data-shown")).toBe("inline");
+  });
+  el.style.width = "1280px";
+  await vi.waitFor(() => {
+    expect(compareModes(current())).toEqual([
+      ["タブ", "false"],
+      ["横並び", "true"],
+      ["インライン", "false"],
+    ]);
+  });
+  expectCompareSideBySide(current());
+});
+
+// 変えた所が無い 2 つの文は、色を付けずに 1 つだけ描き、差分なしを出す（正常系（同じ 2 つの文を比べる））
+test("test_normal_when_compare_identical", async () => {
+  // 準備
+  const el = createElement();
+  const markdown = [
+    '<!-- compare: {"mode": "inline"} -->',
+    "",
+    "### 現状",
+    "",
+    "設定を 1 つのファイルから読み込む。",
+    "",
+    "### 今後",
+    "",
+    "設定を 1 つのファイルから読み込む。",
+    "",
+    "<!-- /compare -->",
+    "",
+  ].join("\n");
+  // 実行
+  await mountTracked(el, { markdown });
+  // 検証
+  const [compare] = compares(el);
+  if (!compare) throw new Error("比べる範囲が無い");
+  const body = find(compare, ":scope > .mdmark-compare-body");
+  expect(
+    [...body.querySelectorAll("p:not(.mdmark-diff-empty)")].map(
+      (paragraph) => paragraph.textContent,
+    ),
+  ).toEqual(["設定を 1 つのファイルから読み込む。"]);
+  expect(body.querySelectorAll("[data-kind]")).toHaveLength(0);
+  expect(body.textContent).toContain("差分なし");
+  expect(el.querySelector(".mdmark-syntax-warning")).toBeNull();
+});
+
+/** 印刷の前: タブの見せ方の範囲は 2 つの文を名前の見出しつきで縦に並べ、狭い幅の横並びは 2 列、インラインは色と記号を残し、見せ方のボタンを出さない */
+function expectComparePrinted(el: HTMLElement): void {
+  const [tabs, pair, inline] = compares(el);
+  if (!tabs || !pair || !inline) throw new Error("比べる範囲が 3 つ無い");
+  const texts = [
+    ...tabs.querySelectorAll<HTMLElement>(":scope > .mdmark-compare-text"),
+  ];
+  expect(
+    texts.map((text) => [
+      text.querySelector(".mdmark-compare-name")?.textContent,
+      text.checkVisibility(),
+    ]),
+  ).toEqual([
+    ["現状", true],
+    ["今後", true],
+  ]);
+  expect(
+    (texts[0]?.getBoundingClientRect().top ?? 0) <
+      (texts[1]?.getBoundingClientRect().top ?? 0),
+  ).toBe(true);
+  expect(getComputedStyle(find(pair, ".mdmark-diff-pair")).display).toBe(
+    "grid",
+  );
+  expect(
+    getComputedStyle(find(pair, ".mdmark-diff-pair-stacked")).display,
+  ).toBe("none");
+  expect(
+    pair.querySelectorAll(".mdmark-diff-pair .mdmark-diff-block[data-kind]")
+      .length,
+  ).toBeGreaterThan(0);
+  expect(compareBlockKinds(inline)).toEqual(["del", "add"]);
+  expect(
+    [...inline.querySelectorAll(".mdmark-diff-block-sign")].map(
+      (sign) => sign.textContent,
+    ),
+  ).toEqual(["−", "+"]);
+  expect(
+    [...el.querySelectorAll(".mdmark-compare-modes")].map(
+      (modes) => getComputedStyle(modes).display,
+    ),
+  ).toEqual(["none", "none"]);
+}
+
+/** 印刷の後: タブの見せ方は 1 つ目のタブだけを出し、狭い幅の横並びはインラインに戻る */
+function expectCompareRestored(el: HTMLElement): void {
+  const [tabsAfter, pairAfter] = compares(el);
+  expect(
+    [
+      ...(tabsAfter?.querySelectorAll<HTMLElement>('[role="tabpanel"]') ?? []),
+    ].map((panel) => [panel.textContent?.includes("2 回"), panel.hidden]),
+  ).toEqual([
+    [true, false],
+    [false, true],
+  ]);
+  expect(pairAfter?.getAttribute("data-shown")).toBe("inline");
+}
+
+// 印刷の前にタブの見せ方の範囲は 2 つの文を名前の見出しつきで縦に並べ、横並び・インラインは選んでいる見せ方のまま、見せ方のボタンを出さずに印刷し、印刷の後に戻す（正常系（2 つの文を比べる範囲を印刷する））
+test("test_normal_when_compare_printed", async () => {
+  // 準備
+  const el = createElement();
+  el.style.width = "390px";
+  const range = (marker: string): string =>
+    [
+      marker,
+      "",
+      "### 現状",
+      "",
+      "- 読み込みは 1 回",
+      "- 書き込みは 2 回",
+      "",
+      "### 今後",
+      "",
+      "- 読み込みは 1 回",
+      "- 書き込みは 1 回",
+      "",
+      "<!-- /compare -->",
+      "",
+    ].join("\n");
+  const markdown = [
+    range("<!-- compare -->"),
+    range('<!-- compare: {"mode": "side-by-side"} -->'),
+    range('<!-- compare: {"mode": "inline"} -->'),
+  ].join("\n");
+  await mountTracked(el, { markdown });
+  try {
+    // 実行: 印刷の前
+    await cdp().send("Emulation.setEmulatedMedia", { media: "print" });
+    sendPrintEvent("beforeprint");
+    // 検証
+    expectComparePrinted(el);
+    // 実行: 印刷の後
+    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+    sendPrintEvent("afterprint");
+    // 検証
+    expectCompareRestored(el);
+  } finally {
+    await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
+  }
+});
+
+// 文書のマーカーか設定で機能 compare をオフにすると、範囲を普通の Markdown として描く（正常系（2 つの文を比べる記法を解除する））
+test("test_normal_when_compare_disabled", async () => {
+  // 準備
+  const range = [
+    "<!-- compare -->",
+    "",
+    "### 現状",
+    "",
+    "現状の段落",
+    "",
+    "### 今後",
+    "",
+    "今後の段落",
+    "",
+    "<!-- /compare -->",
+    "",
+  ];
+  const expectPlain = (el: HTMLElement): void => {
+    const content = find(el, ".mdmark-content");
+    expect(
+      [...content.querySelectorAll("h3, p")]
+        .filter((node) => node.closest(".mdmark-syntax-warning") === null)
+        .map((node) => [node.tagName, node.textContent?.trim()]),
+    ).toEqual([
+      ["H3", "現状"],
+      ["P", "現状の段落"],
+      ["H3", "今後"],
+      ["P", "今後の段落"],
+    ]);
+    expect(el.querySelector(".mdmark-compare")).toBeNull();
+    expect(el.querySelector(".mdmark-compare-modes")).toBeNull();
+    expect(el.querySelector(".mdmark-diff-block")).toBeNull();
+    expect(el.textContent).not.toContain("<!--");
+  };
+  // 実行・検証: 文書のマーカーでオフにする
+  const byMarker = createElement();
+  await mountTracked(byMarker, {
+    markdown: ['<!-- features: {"compare": false} -->', "", ...range].join(
+      "\n",
+    ),
+  });
+  expectPlain(byMarker);
+  // 実行・検証: 設定でオフにする
+  const byConfig = createElement();
+  await mountTracked(byConfig, {
+    markdown: range.join("\n"),
+    config: { features: { compare: false } },
+  });
+  expectPlain(byConfig);
+});
+
+// 区切った文が 2 つでない範囲は、記載の警告を出し、範囲の中身を区切らずに記載した順に描く（異常系（文が 2 つでない・記載の警告））
+test("test_error_when_compare_not_two_texts", async () => {
+  // 準備
+  const el = createElement();
+  const markdown = [
+    "<!-- compare -->",
+    "",
+    "### 現状",
+    "",
+    "現状の段落",
+    "",
+    "<!-- /compare -->",
+    "",
+    "<!-- compare -->",
+    "",
+    "### 現状",
+    "",
+    "現状の段落",
+    "",
+    "### 今後",
+    "",
+    "今後の段落",
+    "",
+    "### 案",
+    "",
+    "案の段落",
+    "",
+    "<!-- /compare -->",
+    "",
+  ].join("\n");
+  // 実行
+  await mountTracked(el, { markdown });
+  // 検証
+  const warnings = [...el.querySelectorAll(".mdmark-syntax-warning")].map(
+    (warning) => warning.textContent ?? "",
+  );
+  expect(warnings).toHaveLength(2);
+  expect(warnings[0]).toContain("1");
+  expect(warnings[1]).toContain("3");
+  for (const warning of warnings) expect(warning).toContain("2 つの文");
+  expect(
+    [...el.querySelectorAll(".mdmark-content h3")].map((heading) =>
+      heading.textContent?.trim(),
+    ),
+  ).toEqual(["現状", "現状", "今後", "案"]);
+  expect(
+    [...el.querySelectorAll(".mdmark-content p")]
+      .map((paragraph) => paragraph.textContent ?? "")
+      .filter((text) => text.endsWith("の段落")),
+  ).toEqual(["現状の段落", "現状の段落", "今後の段落", "案の段落"]);
+  expect(el.querySelector(".mdmark-compare-modes")).toBeNull();
+});
+
+// mode が 3 つの見せ方のどれでもない範囲は、記載の警告を出し、タブの見せ方で描く（異常系（知らない見せ方・記載の警告））
+test("test_error_when_compare_unknown_mode", async () => {
+  // 準備
+  const el = createElement();
+  el.style.width = "1280px";
+  // 実行
+  await mountTracked(el, {
+    markdown: compareMarkdown('<!-- compare: {"mode": "split"} -->'),
+  });
+  // 検証
+  const warning = find(el, ".mdmark-syntax-warning").textContent ?? "";
+  for (const value of ["split", "tabs", "side-by-side", "inline"])
+    expect(warning).toContain(value);
+  const current = (): HTMLElement => {
+    const [compare] = compares(el);
+    if (!compare) throw new Error("比べる範囲が無い");
+    return compare;
+  };
+  expect(compareModes(current())).toEqual([
+    ["タブ", "true"],
+    ["横並び", "false"],
+    ["インライン", "false"],
+  ]);
+  compareModeButton(current(), "横並び").click();
+  expectCompareSideBySide(current());
+  compareModeButton(current(), "インライン").click();
+  expectCompareInline(current());
+});

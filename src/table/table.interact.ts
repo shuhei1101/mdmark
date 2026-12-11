@@ -2,6 +2,7 @@ import type { TablePinMode } from "../config.ts";
 import type { MdmarkColumnsChange } from "../mount.ts";
 import { COPIED_NOTICE_MS, copyText } from "../shared/clipboard.interact.ts";
 import { iconSvg } from "../shared/icons.part.ts";
+import { ownedElements } from "../shared/own-scope.interact.ts";
 import { type PartStates, partKey } from "../shared/part-states.interact.ts";
 import { rowIdFromHash } from "../shared/row-hash.logic.ts";
 import { cellValue, visibleText } from "../shared/text.interact.ts";
@@ -2308,7 +2309,7 @@ export function attachTables(
   const detachers: Array<() => void> = [];
   // 列の表示を付けた表の、削除したブロックの中を除いた文書の順の位置
   let columnsIndex = 0;
-  for (const wrapper of root.querySelectorAll<HTMLElement>(".mdmark-table")) {
+  for (const wrapper of ownedElements<HTMLElement>(root, ".mdmark-table")) {
     const table = wrapper.querySelector("table");
     if (!table) {
       continue;

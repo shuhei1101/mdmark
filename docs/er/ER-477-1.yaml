@@ -28,13 +28,13 @@ tables:
     datastore: JSON
     access: 全件
     scale: ~1
-    summary: 表・タブ・ステップの範囲を入れる折り畳み
+    summary: 表・タブ・ステップ・2 つの文を比べる範囲を入れる折り畳み
     columns:
       - name: collapse
         title: 範囲を折り畳みに入れる
         source: DATA-472-13#fields[collapse]
         type: object
-        description: 範囲を折り畳みに入れる。省くと折り畳まない。表・タブ・ステップで使用する
+        description: 範囲を折り畳みに入れる。省くと折り畳まない。表・タブ・ステップ・2 つの文を比べる範囲で使用する
         example: '{"open": false}'
       - name: collapse.open
         title: 描いた直後に開くか
@@ -146,6 +146,7 @@ refs:
   - ER-477-16#
   - ER-477-17#
   - ER-477-18#
+  - ER-928-1#
 decisions:
   - D-312
   - D-334

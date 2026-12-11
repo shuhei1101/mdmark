@@ -99,9 +99,12 @@ const ancestorKeysOf = (mindmap: Mindmap, key: string): string[] => {
   return keys;
 };
 
-/** 描いた項目の、中身から決まる大きさ（丸は幅と高さの大きいほうの正方形） */
+/** 描いた項目の、中身から決まる大きさ（小数の幅と高さを切り上げた値で、四捨五入した幅で名前を折り返さない。丸は幅と高さの大きいほうの正方形） */
 const measureItems = (stage: HTMLElement): Map<string, Size> => {
   const sizes = new Map<string, Size>();
+  // 拡大・縮小した図では、画面の上の大きさを拡大率で割って図の中の大きさにする
+  const scale = stage.getBoundingClientRect().width / (stage.offsetWidth || 1);
+  const ratio = Math.abs(scale - 1) < 0.001 || scale === 0 ? 1 : scale;
   for (const element of stage.querySelectorAll<HTMLElement>(
     ".map-mindmap-item",
   )) {
@@ -110,7 +113,11 @@ const measureItems = (stage: HTMLElement): Map<string, Size> => {
     const minHeight = element.style.minHeight;
     element.style.width = "";
     element.style.minHeight = "";
-    const size = { width: element.offsetWidth, height: element.offsetHeight };
+    const rect = element.getBoundingClientRect();
+    const size = {
+      width: Math.ceil(rect.width / ratio),
+      height: Math.ceil(rect.height / ratio),
+    };
     element.style.width = width;
     element.style.minHeight = minHeight;
     const side = Math.max(size.width, size.height);

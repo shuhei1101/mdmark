@@ -1,0 +1,55 @@
+confirmations:
+  - topic: コードブロック・表を含むときの色分けの単位
+    decision: 表は行、コードブロックは変えた行だけを色分けする（推奨案 B）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881800540
+  - topic: 2 つの文が同じときに出す文の文面
+    decision: 「差分なし」（別案）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881874891
+  - topic: 見せ方を切り替えるボタンの文言
+    decision: 「タブ」・「横並び」・「インライン」。描く先が狭い幅では横並びのボタンを出さず、横並びを選んでいた範囲はインラインで描く（別案）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881863207
+  - topic: 見本の 2 つの文の名前
+    decision: 「変更前」・「変更後」（別案）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881879228
+  - topic: 既定の見せ方 mode の値
+    decision: '`tabs`・`side-by-side`・`inline`（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882009047
+  - topic: 2 つの文の区切り方と名前の記載方法
+    decision: タブと同じく、範囲の中の最初の見出しの階層で区切り、見出しの文字を名前にする（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882009552
+  - topic: 折り畳みの既定の見出し
+    decision: '`比較（{2 つの文の名前を・で並べたもの}）`（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882009977
+  - topic: 2 つの文を比べるマーカーの名前
+    decision: '`compare`（推奨案 A）'
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: d15bd8f5
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882008440
+  - topic: 2 つの文を比べる範囲の印刷での見せ方
+    decision: 読者が選んでいる見せ方で印刷する。タブは 2 つの文を名前の見出しつきで順に出し、横並びは左右の 2 列のまま出す（推奨案 A）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit: c4555eda
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4882500191

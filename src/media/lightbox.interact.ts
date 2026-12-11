@@ -1,3 +1,4 @@
+import { ownedElements, ownsElement } from "../shared/own-scope.interact.ts";
 import { attachZoom, type ZoomControl } from "../shared/zoom.interact.ts";
 import { renderImageOpener } from "./image.part.ts";
 import { renderLightbox } from "./lightbox.part.ts";
@@ -24,7 +25,7 @@ function elementFrom<T extends Element>(html: string): T {
 
 /** `root` の中の拡大のボタンを文書の順に並べ、今の配色で隠れている図の中のものを除いて返却する */
 export function collectLightboxImages(root: HTMLElement): HTMLButtonElement[] {
-  return [...root.querySelectorAll<HTMLButtonElement>(OPENER_SELECTOR)].filter(
+  return ownedElements<HTMLButtonElement>(root, OPENER_SELECTOR).filter(
     (opener) => {
       const figure = opener.closest("figure");
       return figure === null || getComputedStyle(figure).display !== "none";
@@ -57,7 +58,8 @@ export function attachLightbox(root: HTMLElement): () => void {
   const controller = new AbortController();
   const wrapped: Array<{ opener: HTMLButtonElement; img: HTMLImageElement }> =
     [];
-  for (const img of root.querySelectorAll<HTMLImageElement>(
+  for (const img of ownedElements<HTMLImageElement>(
+    root,
     LIGHTBOX_IMAGE_SELECTOR,
   )) {
     const opener = elementFrom<HTMLButtonElement>(
@@ -248,7 +250,12 @@ export function attachLightbox(root: HTMLElement): () => void {
       const opener = (event.target as Element).closest<HTMLButtonElement>(
         OPENER_SELECTOR,
       );
-      if (opener && root.contains(opener) && closeOpen === undefined) {
+      if (
+        opener &&
+        root.contains(opener) &&
+        ownsElement(root, opener) &&
+        closeOpen === undefined
+      ) {
         open(opener);
       }
     },

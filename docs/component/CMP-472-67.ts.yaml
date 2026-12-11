@@ -34,6 +34,21 @@ args:
     required: false
     enabled_when: '`kind` が `same`・`change`・`add` のとき'
     description: 後のリビジョンのブロックの描いた HTML
+  - name: before.heading
+    type: string
+    required: false
+    default: '`前: {before.label}`'
+    description: 左の列の見出しと、狭い幅の小さい見出しの文字
+  - name: after.heading
+    type: string
+    required: false
+    default: '`後: {after.label}`'
+    description: 右の列の見出しと、狭い幅の小さい見出しの文字
+  - name: printPair
+    type: boolean
+    required: false
+    default: 'false'
+    description: '`true` のとき、印刷の媒体では描く先の幅が 48rem 未満でも狭い幅の並びに切り替えず、2 列で描く。`false` は画面と同じく 48rem 未満で狭い幅の並びにする'
 states:
   - name: Wide
     description: 幅 1280px。見出し・段落・表を変えず、段落の単語を書き換え、1 つ追加し、1 つ削除した。対の無い向かいは斜線の空き
@@ -43,6 +58,21 @@ states:
     description: 幅 390px。変えたブロックだけ `前:` の小さい見出しと削除の色の下に `後:` と追加の色を並べ、変えていないブロックは 1 回だけ出す
   - name: Dark
     description: ダークの配色で Wide と同じ差分
+  - name: Headings
+    description: 幅 1280px。`before.heading`・`after.heading` を指定し、左の列の見出しが `変更前`、右が `変更後`。中身は Wide と同じ
+    args:
+      - name: before.heading
+        value: 変更前
+      - name: after.heading
+        value: 変更後
+  - name: PrintPairNarrow
+    description: 描く先の幅 390px で `printPair` を `true` にし、印刷の媒体で出した。狭い幅の並びに切り替わらず、2 列のまま。中身は Wide と同じ
+    viewport: mobile
+    args:
+      - name: printPair
+        value: 'true'
+    notes:
+      媒体: '印刷の媒体（Storybook で `page.emulateMedia({ media: "print" })`）で出す'
 accessibility:
   rules:
     - 広い幅の左右の列はそれぞれ `section` で、列の見出しを `aria-labelledby` で指す。DOM の順は前の列の全てのブロックの後に後の列のブロックで、読み上げは前の本文を最後まで読み上げた後に後の本文を読み上げる

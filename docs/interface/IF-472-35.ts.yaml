@@ -12196,6 +12196,304 @@ flows:
     test: test_normal_when_map_mindmap_focused
     refs:
       - SC-472-8#scenarios[正常シナリオ（マインドマップの項目を最初に表示する）]
+  - name: 正常系（2 つの文を横並びで比べる）
+    summary: '`mode` が `side-by-side` の compare の範囲を、2 つの文の名前を列の見出しにして左右に並べ、変えたブロックを差分のブロックの色で示す'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: 描く先の要素の幅は 1280px
+      - name: compare の範囲を持つ Markdown
+        description: '`<!-- compare: {"mode": "side-by-side"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の 2 つの見出しと、それぞれの下の箇条書きを囲んだ文書'
+        notes: '`現状` は 3 項目。`今後` は、`現状` の 2 項目めの文字を書き換え、3 項目めを削除し、末尾に 1 項目を追加したもの'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>M: 範囲の最初の見出しの階層で 2 つの文に分け、差分の比べ方で比べる
+        M->>P: 見せ方のボタンと、左右に並べた 2 つの文を描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 範囲の上に `タブ`・`横並び`・`インライン` の順の 3 つの見せ方のボタンがあり、`横並び` が選ばれている
+      - 左の列の見出しが `現状`、右の列の見出しが `今後`
+      - 書き換えた項目は左が `data-kind="del"`、右が `data-kind="add"` の差分のブロックで、左右の上端の差が 1px 以内
+      - 削除した項目は左だけに `data-kind="del"`、追加した項目は右だけに `data-kind="add"` で出て、反対の列の同じ行に `aria-hidden` の空きがある
+      - 変えていない 1 項目めは差分のブロックの色を持たない
+      - 左の列の色の面の右端と右の列の色の面の左端の間が 0 より大きい
+      - '`現状`・`今後` が本文の `h3` として残らず、目次とセクションの開閉に出ない'
+      - 本文に `<!--` の文字が無い
+    test: test_normal_when_compare_side_by_side
+    refs:
+      - SC-928-1#scenarios[正常シナリオ]
+  - name: 正常系（2 つの文の見せ方を切り替える）
+    summary: '`mode` を記載しない compare の範囲をタブで描き、タブ・見せ方のボタンを押すかキーボードで操作して、タブ・インライン・横並びを切り替える'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: 描く先の要素の幅は 1280px
+      - name: 見せ方を記載しない compare の範囲を持つ Markdown
+        description: '`<!-- compare -->` 〜 `<!-- /compare -->` で、正常系（2 つの文を横並びで比べる）と同じ 2 つの見出しと箇条書きを囲んだ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>P: タブの見せ方で現状を出す
+        P->>M: 今後のタブを押す
+        M->>P: 今後を出す
+        P->>M: インラインのボタンを押す
+        M->>P: 2 つの文を 1 つにまとめ、削除と追加を色分けして出す
+        P->>M: 横並びのボタンを押す
+        M->>P: 2 つの文を左右に並べて出す
+        P->>M: タブを押し、Tab キーでインラインのボタンへ移って Enter を押す
+        M->>P: インラインの見せ方で出す
+      ```
+
+      <!-- /map -->
+    expected:
+      - 描いた直後、`タブ` のボタンが選ばれ、`role="tablist"` の中に `現状`・`今後` の `role="tab"` があり、`現状` の `aria-selected` が `true` で、`今後` の `role="tabpanel"` が `hidden` を持ち、どのブロックも差分のブロックの色を持たない
+      - '`今後` のタブを押した後、`今後` の箇条書きだけが出ている'
+      - '`インライン` を押した後、1 つの箇条書きの中で、削除した項目と書き換える前の項目が `data-kind="del"`、追加した項目と書き換えた後の項目が `data-kind="add"` の差分のブロックで、スクリーンリーダー向けの名前 `削除:`・`追加:` を持ち、変えていない項目は色を持たない'
+      - '`横並び` を押した後、正常系（2 つの文を横並びで比べる）と同じく左右に並ぶ'
+      - 3 つの見せ方で、見せ方のボタンの並びの上端の位置が同じ
+      - Enter の後、インラインの見せ方で出て、フォーカスが `インライン` のボタンにあり、`aria-pressed` が `true`
+    test: test_normal_when_compare_mode_switched
+    refs:
+      - SC-928-1#scenarios[正常シナリオ（見せ方を切り替える）]
+      - SC-928-1#scenarios[正常シナリオ（キーボードで切り替える）]
+  - name: 正常系（2 つの文のコードブロックと表を比べる）
+    summary: コードブロックは行、表は行を単位に比べ、変えた行だけを差分の色にし、コードブロックの行は色分けの色を重ねる
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: コードブロックと表を比べる Markdown
+        description: '`<!-- compare: {"mode": "inline"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下にそれぞれ 5 行の言語 `yaml` のコードブロックと 3 行の表を持つ文書'
+        notes: '`今後` は、コードブロックの 3 行めだけを書き換え、表の 2 行めの 1 つのセルだけを書き換えたもの'
+      - name: Mock
+        description: 色分けのライブラリの本体と `yaml` のモジュールを、手元の応答で返却する
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        participant L as 色分けのライブラリ
+        P->>M: mount(el, { markdown })
+        M->>M: コードブロックと表は行を単位に比べる
+        M->>P: インラインの見せ方で、変えた行だけを色分けして描く
+        M->>L: yaml のモジュールを読み込む
+        L-->>M: モジュール
+        M->>P: コードブロックの行を色分けする
+      ```
+
+      <!-- /map -->
+    expected:
+      - コードブロックは 1 つにまとまり、3 行めの書き換える前の行が `data-kind="del"`、書き換えた後の行が `data-kind="add"` で、ほかの 4 行は差分の色を持たない
+      - 表は 1 つにまとまり、2 行めの書き換える前の行が `data-kind="del"`、書き換えた後の行が `data-kind="add"` で、1 行めと 3 行めは差分の色を持たない
+      - 差分の色を持つコードブロックの行の中に、キーワード・文字列の色分けの要素がある
+    test: test_normal_when_compare_code_and_table
+    refs:
+      - SC-928-1#scenarios[正常シナリオ（コードブロックと表を比べる）]
+  - name: 正常系（狭い幅で 2 つの文を比べる）
+    summary: 描く先が 48rem 未満のときは横並びのボタンを出さず、横並びの範囲をインラインで描き、幅が広がると読者が選んでいる見せ方に戻す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: 描く先の要素の幅は 390px
+      - name: compare の範囲を持つ Markdown
+        description: 正常系（2 つの文を横並びで比べる）と同じ文書
+      - name: Mock
+        description: 差し替える依存は無い。幅の変更は描く先の要素の `style.width` を書き換えることで代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>P: 横並びのボタンを出さず、インラインの見せ方で描く
+        P->>M: 描く先の幅を 1280px にする
+        M->>P: 横並びのボタンを出し、左右に並べて描く
+        P->>M: タブを押し、横並びを押す
+        P->>M: 描く先の幅を 390px にし、もう一度 1280px にする
+        M->>P: 読者が選んだ横並びで描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 見せ方のボタンが `タブ`・`インライン` の 2 つで、`インライン` が選ばれている
+      - 色分けが正常系（2 つの文の見せ方を切り替える）で `インライン` を押した後と同じ
+      - 描く先の要素の `scrollWidth` が `clientWidth` 以下
+      - 幅を 1280px にした後、`横並び` のボタンが出て選ばれ、正常系（2 つの文を横並びで比べる）と同じく左右に並ぶ
+      - 1280px で `タブ` を押してから `横並び` を押し、幅を 390px にして 1280px に戻すと、読者が選んだ `横並び` が選ばれ、左右に並ぶ（マーカーの `mode` の値には戻らない）
+    test: test_normal_when_compare_narrow
+    refs:
+      - SC-928-1#scenarios[正常シナリオ（狭い画面の横並び）]
+  - name: 正常系（同じ 2 つの文を比べる）
+    summary: 変えた所が無い 2 つの文は、色を付けずに 1 つだけ描き、`差分なし` を出す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 同じ 2 つの文を持つ Markdown
+        description: '`<!-- compare: {"mode": "inline"} -->` 〜 `<!-- /compare -->` で、`### 現状`・`### 今後` の下に同じ段落を持つ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>M: 2 つの文を比べ、変えた所が無い
+        M->>P: インラインの見せ方で、段落と差分なしを描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 範囲の中に段落が 1 つだけあり、差分のブロックの色を持たない
+      - 範囲の中に `差分なし` の文字がある
+      - 記載の警告が無い
+    test: test_normal_when_compare_identical
+    refs:
+      - SC-928-1#scenarios[正常シナリオ（2 つの文が同じ）]
+  - name: 正常系（2 つの文を比べる範囲を印刷する）
+    summary: 印刷の前にタブの見せ方の範囲は 2 つの文を名前の見出しつきで縦に並べ、横並び・インラインは選んでいる見せ方のまま、見せ方のボタンを出さずに印刷し、印刷の後に戻す
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: 描く先の要素の幅は 390px
+      - name: compare の範囲を持つ Markdown
+        description: '見せ方を記載しない `<!-- compare -->` の範囲と `<!-- compare: {"mode": "side-by-side"} -->` の範囲と `<!-- compare: {"mode": "inline"} -->` の範囲を並べた文書。どれも `### 現状`・`### 今後` の下に、項目を 1 つ書き換えた箇条書きを持つ'
+      - name: Mock
+        description: 印刷は、媒体を `print` にして `window` へ `beforeprint` を送信し、媒体を `screen` に戻して `afterprint` を送信することで代える
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        P->>M: beforeprint
+        M->>P: タブの見せ方の範囲は 2 つの文を開き、横並びの範囲は左右の 2 列で描く
+        P->>M: afterprint
+        M->>P: 印刷の前の表示に戻す
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`beforeprint` の後、タブの見せ方の範囲は `現状`・`今後` の 2 つの文が名前をタイトルにして縦に並んで出ている'
+      - '`beforeprint` の後、横並びの範囲は描く先の幅が 48rem 未満でも左右の 2 列で、差分のブロックの色を持つ'
+      - '`beforeprint` の後、インラインの範囲は差分のブロックの色と左の余白の `−`・`+` を持つ'
+      - 媒体が `print` のとき、見せ方のボタンが表示されていない
+      - '`afterprint` の後、タブの見せ方の範囲は `現状` だけが出ていて、横並びの範囲はインラインで描かれている'
+    test: test_normal_when_compare_printed
+    refs:
+      - SC-472-58#scenarios[正常シナリオ（2 つの文を比べる範囲を印刷する）]
+  - name: 正常系（2 つの文を比べる記法を解除する）
+    summary: 文書のマーカーか設定で機能 `compare` をオフにすると、範囲を普通の Markdown として描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+        notes: '1 回目は `opts.config.features` を指定しない。2 回目は文書の先頭のマーカーを除いて `opts.config.features` に `{ compare: false }` を指定する'
+      - name: 記法を解除する Markdown
+        description: '先頭に `<!-- features: {"compare": false} -->` を持ち、`<!-- compare -->` 〜 `<!-- /compare -->` で `### 現状`・`### 今後` とそれぞれの下の段落を囲んだ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>M: 設定の features に文書のマーカーを重ねる
+        M->>P: 範囲を普通の Markdown として描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - '`現状`・`今後` の `h3` と段落が、記載した順に本文に出ている'
+      - 見せ方のボタンと差分のブロックの色が無い
+      - 本文に `<!--` の文字が無い
+      - 2 回目の描画も同じ
+    test: test_normal_when_compare_disabled
+    refs:
+      - SC-472-62#scenarios[正常シナリオ（2 つの文を比べる記法を解除する）]
+  - name: 異常系（文が 2 つでない・記載の警告）
+    summary: 区切った文が 2 つでない範囲は、記載の警告を出し、範囲の中身を区切らずに記載した順に描く
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 文が 2 つでない Markdown
+        description: '`### 現状` の見出し 1 つだけを囲んだ compare の範囲と、`### 現状`・`### 今後`・`### 案` の 3 つの見出しを囲んだ compare の範囲を並べた文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>M: 文が 1 つと 3 つで、比べられない
+        M->>P: 記載の警告と、範囲の中身を記載した順に描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - それぞれの範囲の上に、文の数（`1`・`3`）と、比べられるのが 2 つの文であることを本文に持つ記載の警告がある
+      - 範囲の中の `h3` と本文が、記載した順に出ている
+      - 見せ方のボタンが無い
+    test: test_error_when_compare_not_two_texts
+    refs:
+      - SC-928-1#scenarios[異常シナリオ（文が 2 つでない）]
+  - name: 異常系（知らない見せ方・記載の警告）
+    summary: '`mode` が 3 つの見せ方のどれでもない範囲は、記載の警告を出し、タブの見せ方で描く'
+    setup:
+      - name: 配布物を読み込んだページ
+        description: 正常系と同じ
+      - name: 知らない見せ方を持つ Markdown
+        description: '`<!-- compare: {"mode": "split"} -->` 〜 `<!-- /compare -->` で、正常系（2 つの文を横並びで比べる）と同じ 2 つの見出しと箇条書きを囲んだ文書'
+      - name: Mock
+        description: 差し替える依存は無い
+    flow: |-
+      <!-- map -->
+
+      ```mermaid
+      sequenceDiagram
+        participant P as 利用側のページ
+        participant M as mdmark
+        P->>M: mount(el, { markdown })
+        M->>M: mode の値が 3 つの見せ方に無い
+        M->>P: 記載の警告と、タブの見せ方で描く
+      ```
+
+      <!-- /map -->
+    expected:
+      - 範囲の上に、`split` と、記載できる値 `tabs`・`side-by-side`・`inline` を本文に持つ記載の警告がある
+      - '`タブ` のボタンが選ばれ、`横並び`・`インライン` を押すとその見せ方に切り替わる'
+    test: test_error_when_compare_unknown_mode
+    refs:
+      - SC-928-1#scenarios[異常シナリオ（知らない見せ方）]
 lead: 利用側のページが、要素と Markdown と設定を指定し、要素の中に文書を描く。戻り値で本文の差し替えと片付けができる。
 idempotent: false
 side_effects: '条件ごとの副作用は次のとおり。
@@ -12285,6 +12583,7 @@ callers:
   - SC-472-54#
   - SC-472-16#
   - SC-472-102#
+  - SC-928-1#
 exclusivity: 同じ要素へ 2 回目の `mount` を呼ぶと、前の `mount` の `destroy` を先に行う。`update`・`destroy` の後に、前の描画で始めた外部ライブラリの読み込みが終わっても、その結果は描かない
 request:
   - name: el
