@@ -61,6 +61,11 @@ constants:
     container: src/render/marks.ts
     summary: 記法・機能・ページのマーカーの名前から、今の書き方の記載の警告に添える JSON のオブジェクトの固定の例を参照する。表に無い名前（引数を持たないマーカー）は `<!-- {名前} -->`
     value: '`legacyExamples()`（[syntax-definitions.ts](id:MOD-472-373#functions[legacyExamples])）の値'
+  - name: DIAGRAM_MARKS
+    title: 拡張を優先する記法のマーカー
+    container: src/render/marks.ts
+    summary: 同じ名前の拡張（`extensionFor`）か設定の `libraries` の対応表があるとき、記法として取り出さずに拡張・対応表で描くマーカーの名前（`ReadonlySet<string>`）。マーカーだけの `html_block` から記法のマーカーを取り出す処理は、この集合にある名前だけを拡張・対応表の有無で判定する
+    value: '`overridableMarks()`（[syntax-definitions.ts](id:MOD-472-373#functions[overridableMarks])）の値'
 functions:
   - name: takeMarks
     title: マーカーを取得して置き換える

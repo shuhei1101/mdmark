@@ -34,7 +34,7 @@ functions:
     kind: 関数
     scope: internal
     summary: '`render` と同じ設定の markdown-it でトークンに分け、行の範囲（`map`）で元の行を `PureBlock` の並びにする'
-    description: マーカーの取り出しは `findMarkTexts` と同じ規則。範囲を持つマーカー（`<!-- 名前 -->` 〜 `<!-- /名前 -->`）は閉じるマーカーまでを 1 つのブロックにする。範囲の最初の `json` のコードブロックは `definition` に読み込む。拡張の判定は `extensionFor`、機能がオフの記法のマーカーも `mark` にし、`off` を `true` にする
+    description: マーカーの取り出しは `findMarkTexts` と同じ規則。範囲を持つマーカー（`<!-- 名前 -->` 〜 `<!-- /名前 -->`）は閉じるマーカーまでを 1 つのブロックにする。範囲の最初の `json` のコードブロックは `definition` に読み込む。ブロックの種類は、`overridableMarks()`（[syntax-definitions.ts](id:MOD-472-373#functions[overridableMarks])）にある名前で `extensionFor` が拡張を返却すれば `extension`、次に図・記法のマーカー、次に `RESERVED_DIRECTIVES` に無い名前で `extensionFor` が拡張を返却すれば `extension` の順で決める（描く処理と同じく、図の部品のマーカーは拡張を優先する）。機能がオフの記法のマーカーも `mark` にし、`off` を `true` にする
     args:
       - name: options
         type: '{ markdown: string; features: Record<string, boolean> }'
@@ -60,6 +60,12 @@ functions:
         condition: '`features.table` が `false` で表のマーカーを持つ文書'
         mock: なし
         expected: '表のマーカーのブロックが `kind: "mark"`・`off: true` になる'
+      - name: test_split_pure_blocks_when_diagram_extension
+        case: 正常
+        summary: 図の部品のマーカーと同じ名前の拡張を優先する
+        condition: '`chart` の拡張を登録し、文書に `<!-- chart -->` 〜 `<!-- /chart -->` の範囲を持つ'
+        mock: '`registerExtension` で `chart` の拡張を登録し、テストの後に `resetExtensions` を呼ぶ'
+        expected: その範囲のブロックの `kind` が `extension`
   - name: convertPureBlock
     title: ブロックを純粋な Markdown にする
     container: src/markdown/pure-blocks.logic.ts

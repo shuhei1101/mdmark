@@ -231,6 +231,28 @@ functions:
         condition: リポジトリの `docs/data/DATA-472-13.yaml`〜`DATA-472-32.yaml` のうちマーカー 1 つの設定のデータの `fields` の行の、`description` の `省くと` の後ろの値
         mock: なし
         expected: '`defaults` の各キーの値と、同じキーの行の `省くと` の後ろの値が同じで、最上位のキー（`.` を持たない `key`）で `省くと` の後ろに固定の値を持つ行が全て `defaults` にある'
+  - name: overridableMarks
+    title: 拡張で上書きできるマーカーを導く
+    container: src/syntax-definitions.ts
+    kind: 関数
+    scope: public
+    summary: '`MARK_DEFINITIONS` のうち `overridable` が `true` のマーカーの名前の集合を作る'
+    returns:
+      type: ReadonlySet<string>
+      description: 拡張・設定の `libraries` で上書きできるマーカーの名前
+    unit_tests:
+      - name: test_overridable_marks
+        case: 正常
+        summary: 図の部品のマーカーだけを返却する
+        condition: '`overridableMarks()` の値'
+        mock: なし
+        expected: '`flow`・`sequence`・`chart`・`param`・`er` の 5 件だけ'
+      - name: test_overridable_marks_disjoint_reserved
+        case: 正常
+        summary: 上書きできる名前と予約した名前が重ならない
+        condition: '`overridableMarks()` と `reservedDirectives()`'
+        mock: なし
+        expected: 2 つの集合の共通部分が空で、和が `MARK_DEFINITIONS` のキーの全て
 tags:
   - name: topic:マーカー
   - name: topic:記法
