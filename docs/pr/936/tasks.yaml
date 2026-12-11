@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T08:09:45.001695+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: MOD-472-41（適用の範囲・閾値）・MOD-472-250（eslintConfig の規則）・MOD-472-252（runEslint の除外の一覧の指定）を修正し、max-params の値とクラスを許可する範囲を決める
+    updated_by: planner
+    updated_at: '2026-12-11T08:17:15.586801+00:00'
   - process: ドキュメント修正
     status: todo
     note: LIB-472-12・TP-472-1・CMD-472-1・files.yaml の tools/eslint/eslint.config.js の行
