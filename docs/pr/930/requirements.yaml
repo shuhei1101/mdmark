@@ -1,0 +1,10 @@
+use_cases: []
+docs:
+  - page: docs/module/MOD-472-266.ts.yaml
+    new: false
+    change: test_attach_term_tips_when_no_room_above の condition をテストの準備に合わせる（閉じる処理を修正する場合は attachTermTips の記載も合わせる）
+    status: todo
+scope_out:
+  - item: ほかの単体テストのファイルで、前のテストのポインターの位置・フォーカスを持ち越して不安定になる箇所の洗い出し
+    reason: 要望は 1 件のテストの fail の修正で、ほかのファイルで同じ事象は報告されていない
+    plan: none
