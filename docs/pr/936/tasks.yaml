@@ -90,8 +90,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T08:30:49.638482+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
     note: tests/unit/scripts/eslint.test.ts に runEslint が除外の一覧の場所を ESLint に指定するケースを追加する
+    updated_by: planner
+    updated_at: '2026-12-11T08:35:54.973753+00:00'
   - process: 実装
     status: todo
     note: tools/eslint/eslint.config.js・scripts/eslint.ts の修正と、除外の一覧の作成
