@@ -3,6 +3,7 @@ import MarkdownIt from "markdown-it";
 import { readCodeSpec } from "../code-block/code-block.syntax.ts";
 import { DEFAULT_DETAILS_TITLE } from "../layout/details.syntax.ts";
 import { type MarkOptions, readMarkArgs } from "../render/mark-options.ts";
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import { parseCsv } from "../table/csv.syntax.ts";
 import {
   countTreeLines,
@@ -465,9 +466,7 @@ const jsonArgsOf = (args: string): MarkOptions | undefined => {
 const argOf = ({ args, key }: { args: string; key: string }): unknown => {
   try {
     const value: unknown = JSON.parse(args);
-    return typeof value === "object" && value !== null
-      ? (value as Record<string, unknown>)[key]
-      : undefined;
+    return isRecord(value) ? value[key] : undefined;
   } catch {
     return undefined;
   }
@@ -678,11 +677,22 @@ const handleHtml = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
   pushMarkdown(state, chunk);
 };
 
+/** 見出しの階層 */
+const HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
+
+/** 見出しの開きのトークンの `h1`〜`h6` の階層（読めなければ 6） */
+const headingLevelOf = (
+  token: Token | undefined,
+): (typeof HEADING_LEVELS)[number] => {
+  const level = Number(token?.tag.slice(1));
+  return oneOf(HEADING_LEVELS)(level) ? level : 6;
+};
+
 /** 見出しの塊 */
 const handleHeading = (
   ...[state, chunk]: [state: State, chunk: Chunk]
 ): void => {
-  const level = Number(chunk.tokens[0]?.tag.slice(1)) as 1 | 2 | 3 | 4 | 5 | 6;
+  const level = headingLevelOf(chunk.tokens[0]);
   closeSections({ state, level });
   if (!state.parts.heading) {
     pushMarkdown(state, chunk);
@@ -915,7 +925,8 @@ const handleFence = (...[state, chunk]: [state: State, chunk: Chunk]): void => {
   }
   const lines = source.split("\n").map((...[text, index]) => {
     const match = CODE_MARK.exec(text);
-    const mark = match?.[1] as CodeLineMark | undefined;
+    const found = match?.[1];
+    const mark = oneOf(CODE_LINE_MARKS)(found) ? found : undefined;
     const line = { text: match === null ? text : text.slice(0, match.index) };
     if (mark !== undefined) {
       return { ...line, mark };
@@ -950,7 +961,7 @@ const calloutHeadOf = ({
   const [, rawType = "", sign = "", rawTitle = ""] =
     CALLOUT_HEAD.exec(line) ?? [];
   const type = rawType.toUpperCase();
-  if (!parts.callout || !(CALLOUT_TYPES as readonly string[]).includes(type)) {
+  if (!parts.callout || !oneOf(CALLOUT_TYPES)(type)) {
     return undefined;
   }
   return { type, closed: sign === "-" && parts.fold, title: rawTitle.trim() };

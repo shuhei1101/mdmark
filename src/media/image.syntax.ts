@@ -1,3 +1,4 @@
+import { isRecord, oneOf } from "../shared/narrow.logic.ts";
 import type { StateCore, Token } from "markdown-it";
 import { DEFAULT_MEDIA_MAX_HEIGHT } from "../config.ts";
 import type { WarningItem } from "../extensions.ts";
@@ -218,13 +219,13 @@ const readAlignAttribute = (
         "文の中の画像には記載できない属性です。画像だけの段落にしてください。",
     };
   }
-  if (!ALIGNS.includes(value as (typeof ALIGNS)[number])) {
+  if (!oneOf(ALIGNS)(value)) {
     return {
       label: part,
       message: `配置は ${codes(ALIGNS)} で記載してください。`,
     };
   }
-  attributes.align = value as (typeof ALIGNS)[number];
+  attributes.align = value;
   return undefined;
 };
 
@@ -390,11 +391,18 @@ export const readImageAttributes = ({
   return attributes;
 };
 
+/** `readImages` が `meta.mdmarkImage` に配置した属性か */
+const isImageAttributes = (value: unknown): value is ImageAttributes =>
+  isRecord(value) &&
+  typeof value.kind === "string" &&
+  typeof value.lightbox === "boolean";
+
 /** 画像のトークンの属性。`readImages` が `meta.mdmarkImage` に配置する */
 export const imageAttributesOf = (
   token: Token,
 ): ImageAttributes | undefined => {
-  return (token.meta as { mdmarkImage?: ImageAttributes } | null)?.mdmarkImage;
+  const attributes = token.meta?.mdmarkImage;
+  return isImageAttributes(attributes) ? attributes : undefined;
 };
 
 /** 段落の行内の子のうち、前後の空白の `text` を除いて画像 1 つだけなら、その画像を返却する */
@@ -603,7 +611,8 @@ export const altOf = (image: Token): string => {
 
 /** テーマごとの画像のフラグメントから出す配色を返却する */
 export const onlyOf = (src: string): "dark" | "light" | undefined => {
-  return ONLY_PATTERN.exec(src)?.[1] as "dark" | "light" | undefined;
+  const only = ONLY_PATTERN.exec(src)?.[1];
+  return only === "dark" || only === "light" ? only : undefined;
 };
 
 /** 画像の title をキャプションにする（無ければ指定しない） */

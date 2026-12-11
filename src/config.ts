@@ -94,6 +94,9 @@ export type TooltipPlacement = "top" | "bottom";
 /** 右側の目次の出し方。`hover` は右端の線を出し、指すかフォーカスで目次を重ねて出す。`fixed` は目次を出すボタンでサイドバーを開閉する */
 export type SideTocMode = "hover" | "fixed";
 
+/** 右側の目次の出し方 */
+export const SIDE_TOC_MODES: readonly SideTocMode[] = ["hover", "fixed"];
+
 /** 表のピン止めの動き。`each` は押した列だけを留め、留めた列より左を表示している間は右端に、過ぎた後は左端に留める。`through` は押した列までを左端に留める */
 export type TablePinMode = "each" | "through";
 

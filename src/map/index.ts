@@ -4,6 +4,7 @@ import { renderLegendItems } from "../diagram/diagram.part.ts";
 import { findIconNode } from "../inline-icons.ts";
 import type { ResolveIdLink } from "../render/sanitize.ts";
 import { iconNodeSvg, type MdmarkIconNode } from "../shared/icon-node.logic.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { renderSyntaxWarning } from "../shared/syntax-warning.part.ts";
 import { attachMapArchitecture } from "./architecture-view.ts";
 import { attachMapAxisGrid } from "./axis-grid-view.ts";
@@ -11,6 +12,7 @@ import { attachMapC4 } from "./c4-view.ts";
 import {
   collectMapProblems,
   collectPlainMapProblems,
+  isMapKindName,
   mermaidIdsOf,
 } from "./check.ts";
 import { attachMapClass } from "./class-view.ts";
@@ -142,7 +144,7 @@ const warnRange = ({
         annotationIds:
           annotations === undefined
             ? undefined
-            : new Set(Object.keys(JSON.parse(annotations) as object)),
+            : new Set(Object.keys(readDataObject(annotations))),
       },
       config: config.map,
       options: {
@@ -214,10 +216,10 @@ const plainProblemsOf = ({
   range: HTMLElement;
   source: MapRangeSource;
 }): string[] =>
-  range.dataset.mapPlain === undefined
+  range.dataset.mapPlain === undefined || !isMapKindName(range.dataset.mapKind)
     ? []
     : collectPlainMapProblems({
-        kind: (range.dataset.mapKind ?? "") as MapKindName,
+        kind: range.dataset.mapKind,
         mermaid: source.mermaid ?? "",
         line: undefined,
       }).map((item) => item.message);
@@ -540,9 +542,7 @@ const readDataObject = (text: string): Record<string, unknown> => {
   if (text.trim() === "") return {};
   try {
     const value: unknown = JSON.parse(text);
-    return typeof value === "object" && value !== null && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
+    return isRecord(value) ? value : {};
   } catch {
     return {};
   }
@@ -550,9 +550,7 @@ const readDataObject = (text: string): Record<string, unknown> => {
 
 /** 補足の `changes`（オブジェクトでなければ空） */
 const changesOf = (data: Record<string, unknown>): Record<string, unknown> =>
-  typeof data.changes === "object" && data.changes !== null
-    ? (data.changes as Record<string, unknown>)
-    : {};
+  isRecord(data.changes) ? data.changes : {};
 
 /** 範囲の補足の要素。無ければ隠した `pre.mdmark-map-data` を範囲の末尾に作る */
 const mapDataElementOf = (range: HTMLElement): HTMLElement => {

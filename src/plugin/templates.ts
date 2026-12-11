@@ -9,6 +9,7 @@ import templatesSchema from "../../schemas/mdmark.templates.schema.json" with {
 };
 import { CliError } from "../cli/errors.ts";
 import { findConfigChain, resolveSettingsPath } from "../config-files.ts";
+import { errorCodeOf, isRecord } from "../shared/narrow.logic.ts";
 
 /** 索引の `templates` の 1 行 */
 export type TemplateEntry = {
@@ -55,7 +56,12 @@ export const TEMPLATES_SCHEMA_VERSION = 1;
 export const TEMPLATE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** 検査の関数。初めて使用するときに作り、以降は使い回す */
-let validator: ValidateFunction | undefined;
+/** 索引の JSON Schema に合う値 */
+type RawTemplatesIndex = {
+  templates: (Omit<TemplateEntry, "tags"> & { tags?: string[] })[];
+};
+
+let validator: ValidateFunction<RawTemplatesIndex> | undefined;
 
 /** 登録の書き込みを 1 つずつ順に進める連鎖の末尾 */
 let writing: Promise<unknown> = Promise.resolve();
@@ -119,9 +125,11 @@ const describeSchemaError = ({
     return `${path} の ${keyError}。`;
   }
   const where = base === "" ? "(最上位)" : base;
+  const parent: unknown = error?.parentSchema;
   const description =
-    (error?.parentSchema as { description?: string } | undefined)
-      ?.description ?? "索引の決まりに合う値にしてください。";
+    isRecord(parent) && typeof parent.description === "string"
+      ? parent.description
+      : "索引の決まりに合う値にしてください。";
   const reason =
     `の値 ${JSON.stringify(error?.data)} は使用できません。${description}`.replace(
       /。$/,
@@ -130,29 +138,41 @@ const describeSchemaError = ({
   return `${path} の ${where} ${reason}。`;
 };
 
-/** 値を索引の JSON Schema で検査し、最初に合わないところを、索引のパス・キーのパス・修正方法の 1 文で返却する */
-export const validateTemplatesIndex = (options: {
+/** 値を索引の JSON Schema で検査し、合えば索引の値、合わなければ最初に合わないところの 1 文を返却する */
+const checkTemplatesIndex = (options: {
   value: unknown;
   path: string;
-}): string | undefined => {
+}): { index: RawTemplatesIndex } | { message: string } => {
   const { value, path } = options;
   validator ??= new Ajv2020({
     allErrors: true,
     strict: true,
     verbose: true,
-  }).compile(templatesSchema);
+  }).compile<RawTemplatesIndex>(templatesSchema);
   if (!validator(value)) {
-    return describeSchemaError({ error: validator.errors?.[0], path });
+    return {
+      message: describeSchemaError({ error: validator.errors?.[0], path }),
+    };
   }
   const names = new Set<string>();
-  const rows = (value as { templates: { name: string }[] }).templates;
-  for (const [position, row] of rows.entries()) {
+  for (const [position, row] of value.templates.entries()) {
     if (names.has(row.name)) {
-      return `${path} の templates[${position}].name の ${row.name} が重なっています。名前を変えるか、行を 1 つにしてください。`;
+      return {
+        message: `${path} の templates[${position}].name の ${row.name} が重なっています。名前を変えるか、行を 1 つにしてください。`,
+      };
     }
     names.add(row.name);
   }
-  return undefined;
+  return { index: value };
+};
+
+/** 値を索引の JSON Schema で検査し、最初に合わないところを、索引のパス・キーのパス・修正方法の 1 文で返却する */
+export const validateTemplatesIndex = (options: {
+  value: unknown;
+  path: string;
+}): string | undefined => {
+  const checked = checkTemplatesIndex(options);
+  return "message" in checked ? checked.message : undefined;
 };
 
 /** テンプレートのフォルダの索引を読み込んで検査し、無ければ空の索引を返却する */
@@ -164,7 +184,7 @@ export const readTemplatesIndex = async (
   try {
     text = await fs.readFile(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return { schema: TEMPLATES_SCHEMA_VERSION, templates: [] };
     }
     throw error;
@@ -181,13 +201,11 @@ export const readTemplatesIndex = async (
     }
     throw error;
   }
-  const message = validateTemplatesIndex({ value: raw, path });
-  if (message !== undefined) {
-    throw new CliError(message);
+  const checked = checkTemplatesIndex({ value: raw, path });
+  if ("message" in checked) {
+    throw new CliError(checked.message);
   }
-  const index = raw as {
-    templates: (Omit<TemplateEntry, "tags"> & { tags?: string[] })[];
-  };
+  const { index } = checked;
   return {
     schema: TEMPLATES_SCHEMA_VERSION,
     templates: index.templates.map((row) => ({ ...row, tags: row.tags ?? [] })),
@@ -229,7 +247,7 @@ const readIfExists = async (path: string): Promise<Buffer | undefined> => {
   try {
     return await fs.readFile(path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;

@@ -28,9 +28,9 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
   setPartModuleLoader({ name: "map", loader: loadMap });
 });
@@ -230,8 +230,8 @@ test("test_render_now_when_options_extended", async () => {
   // 準備
   await loadElement();
   const map = await loadMap();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const calls: Array<{ html: string; hooks: unknown }> = [];
   setPartModuleLoader({
     name: "map",

@@ -64,8 +64,26 @@ export const partModuleLoaders = new Map<
   () => Promise<Record<string, unknown>>
 >();
 
+/** 部品の名前ごとの読み込みの Promise */
+type PartCache = { [Name in PartName]?: Promise<LoadedPart<Name>> };
+
 /** 部品の名前から読み込みの Promise を参照する。ページの中で 1 回だけ読み込む（失敗も記録し、再読み込みしない） */
-export const partModules = new Map<PartName, Promise<LoadedPart<PartName>>>();
+const partModules: PartCache = {};
+
+/** 読み込んだ部品のモジュールの記録を消す（テストが読み込みをやり直すときに呼ぶ） */
+export const clearPartModules = (): void => {
+  for (const name of Object.keys(PART_MODULE_FILES)) {
+    Reflect.deleteProperty(partModules, name);
+  }
+};
+
+/** 読み込んだモジュールが、部品の名前の export を全て関数で持つかを確認する関数を作る */
+const isPartModuleOf =
+  <Name extends PartName>(name: Name) =>
+  (module: Record<string, unknown>): module is PartModules[Name] =>
+    PART_EXPORTS[name].every(
+      (exported) => typeof module[exported] === "function",
+    );
 
 /** `mermaid` の名前から、`loader` を呼んだ Promise を参照する。ページの中で 1 回だけ呼ぶ（失敗も記録し、呼び直さない）。`mount` ごとに記録する URL の mermaid と分けて持つ */
 export const mermaidByLoader = new Map<
@@ -86,44 +104,45 @@ const withUrl = ({ error, url }: { error: unknown; url: string }): Error => {
 };
 
 /** 部品のモジュールを読み込み、export の構造を確認して返却する。`url` はエラーの `cause` と戻り値に持たせる */
-const readPartModule = async ({
+const readPartModule = async <Name extends PartName>({
   name,
   url,
   importModule,
 }: {
-  name: PartName;
+  name: Name;
   url: string;
   importModule: ImportModule;
-}): Promise<LoadedPart<PartName>> => {
+}): Promise<LoadedPart<Name>> => {
   let module: Record<string, unknown>;
   try {
     module = await importModule(url);
   } catch (error) {
     throw withUrl({ error, url });
   }
-  for (const exported of PART_EXPORTS[name]) {
-    if (typeof module[exported] !== "function") {
-      throw new Error(
-        `モジュールが ${exported} を export していません: ${name}`,
-        {
-          cause: url,
-        },
-      );
-    }
+  if (!isPartModuleOf(name)(module)) {
+    const exported = PART_EXPORTS[name].find(
+      (key) => typeof module[key] !== "function",
+    );
+    throw new Error(
+      `モジュールが ${exported} を export していません: ${name}`,
+      {
+        cause: url,
+      },
+    );
   }
-  return { url, module: module as unknown as PartModules[PartName] };
+  return { url, module };
 };
 
 /** `baseUrl` の隣の配布ファイルを読み込む。URL を作れないときは同期で投げずに reject し、エラーの `cause` に配布ファイルの名前を持たせる */
-const readSiblingPartModule = async ({
+const readSiblingPartModule = async <Name extends PartName>({
   name,
   importModule,
   baseUrl,
 }: {
-  name: PartName;
+  name: Name;
   importModule: ImportModule;
   baseUrl: string;
-}): Promise<LoadedPart<PartName>> => {
+}): Promise<LoadedPart<Name>> => {
   let url: string;
   try {
     url = new URL(`./${PART_MODULE_FILES[name]}`, baseUrl).href;
@@ -143,9 +162,9 @@ export const loadPartModule = <Name extends PartName>({
   importModule?: ImportModule;
   baseUrl?: string;
 }): Promise<LoadedPart<Name>> => {
-  const loaded = partModules.get(name);
+  const loaded: Promise<LoadedPart<Name>> | undefined = partModules[name];
   if (loaded !== undefined) {
-    return loaded as Promise<LoadedPart<Name>>;
+    return loaded;
   }
   const loader = partModuleLoaders.get(name);
   const loading =
@@ -156,8 +175,9 @@ export const loadPartModule = <Name extends PartName>({
           url: PART_MODULE_FILES[name],
           importModule: loader,
         });
-  partModules.set(name, loading);
-  return loading as Promise<LoadedPart<Name>>;
+  const cache: PartCache = { [name]: loading };
+  Object.assign(partModules, cache);
+  return loading;
 };
 
 /** `setPartModuleLoader` で `mermaid` に指定した関数をページの中で 1 回だけ呼び、その Promise を返却する。指定が無ければ `undefined` を返却する。関数が拒否するか同期で投げたときは元のエラーで reject する。構造の確認は呼ぶ側（mermaid.ts）がする */

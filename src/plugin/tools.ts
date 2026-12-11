@@ -18,6 +18,7 @@ import {
   writeMarkdownFiles,
 } from "../cli/export-markdown.ts";
 import { checkMarkdownSource } from "../cli/markdown-check.ts";
+import { isRecord } from "../shared/narrow.logic.ts";
 import { checkArguments, type ToolInputSchema } from "./arguments.ts";
 import {
   addTemplate,
@@ -254,6 +255,59 @@ export const runApplyTemplate = async ({
   return { json: result };
 };
 
+/** 検査を通った引数の文字列の値（無ければ `undefined`） */
+const optionalText = ({
+  args,
+  key,
+}: {
+  args: Record<string, unknown>;
+  key: string;
+}): string | undefined => {
+  const value = args[key];
+  return typeof value === "string" ? value : undefined;
+};
+
+/** 検査を通った引数の必須の文字列の値 */
+const requiredText = ({
+  args,
+  key,
+}: {
+  args: Record<string, unknown>;
+  key: string;
+}): string => {
+  const value = args[key];
+  if (typeof value !== "string") {
+    throw new CliError(`引数 ${key} を文字列で指定してください。`);
+  }
+  return value;
+};
+
+/** 検査を通った引数の真偽の値（無ければ `undefined`） */
+const optionalFlag = ({
+  args,
+  key,
+}: {
+  args: Record<string, unknown>;
+  key: string;
+}): boolean | undefined => {
+  const value = args[key];
+  return typeof value === "boolean" ? value : undefined;
+};
+
+/** 検査を通った引数の文字列の並び（無ければ `undefined`） */
+const optionalTexts = ({
+  args,
+  key,
+}: {
+  args: Record<string, unknown>;
+  key: string;
+}): string[] | undefined => {
+  const value = args[key];
+  return Array.isArray(value)
+    ? value.filter((item) => typeof item === "string")
+    : undefined;
+};
+
 /** 登録するツールの定義（どのツールも引数の `project_dir` を必須にし、`project_dir` は `inputSchema` に含めない） */
 export const TOOLS: ToolDefinition[] = [
   {
@@ -276,11 +330,11 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runExportHtml({
-        args: args as {
-          file: string;
-          out?: string;
-          config?: string;
-          keep_traces?: boolean;
+        args: {
+          file: requiredText({ args, key: "file" }),
+          out: optionalText({ args, key: "out" }),
+          config: optionalText({ args, key: "config" }),
+          keep_traces: optionalFlag({ args, key: "keep_traces" }),
         },
         context,
       }),
@@ -304,7 +358,11 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runExportMarkdown(
-        args as { file: string; out?: string; config?: string },
+        {
+          file: requiredText({ args, key: "file" }),
+          out: optionalText({ args, key: "out" }),
+          config: optionalText({ args, key: "config" }),
+        },
         context,
       ),
   },
@@ -322,7 +380,10 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runBuildSite({
-        args: args satisfies { config?: string; keep_traces?: boolean },
+        args: {
+          config: optionalText({ args, key: "config" }),
+          keep_traces: optionalFlag({ args, key: "keep_traces" }),
+        },
         context,
       }),
   },
@@ -360,12 +421,12 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runCheckTool({
-        args: args satisfies {
-          config?: string;
-          base?: string;
-          text?: string;
-          file?: string;
-          key?: string;
+        args: {
+          config: optionalText({ args, key: "config" }),
+          base: optionalText({ args, key: "base" }),
+          text: optionalText({ args, key: "text" }),
+          file: optionalText({ args, key: "file" }),
+          key: optionalText({ args, key: "key" }),
         },
         context,
       }),
@@ -420,12 +481,12 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runAddTemplate({
-        args: args as {
-          file: string;
-          name: string;
-          description: string;
-          tags?: string[];
-          overwrite?: boolean;
+        args: {
+          file: requiredText({ args, key: "file" }),
+          name: requiredText({ args, key: "name" }),
+          description: requiredText({ args, key: "description" }),
+          tags: optionalTexts({ args, key: "tags" }),
+          overwrite: optionalFlag({ args, key: "overwrite" }),
         },
         context,
       }),
@@ -457,7 +518,11 @@ export const TOOLS: ToolDefinition[] = [
     },
     run: (...[args, context]) =>
       runApplyTemplate({
-        args: args as { name: string; dir?: string; overwrite?: boolean },
+        args: {
+          name: requiredText({ args, key: "name" }),
+          dir: optionalText({ args, key: "dir" }),
+          overwrite: optionalFlag({ args, key: "overwrite" }),
+        },
         context,
       }),
   },
@@ -489,13 +554,10 @@ export const callTool = async (options: {
     isError: true,
   });
   // 作業のフォルダは引数から取り出して前提に入れ、ツールの引数の検査には指定しない
-  if (typeof options.args !== "object" || options.args === null) {
+  if (!isRecord(options.args)) {
     return failure(PROJECT_DIR_ERROR_MESSAGE);
   }
-  const { [PROJECT_DIR_ARG]: projectDir, ...args } = options.args as Record<
-    string,
-    unknown
-  >;
+  const { [PROJECT_DIR_ARG]: projectDir, ...args } = options.args;
   if (!isProjectDir(projectDir)) {
     return failure(PROJECT_DIR_ERROR_MESSAGE);
   }

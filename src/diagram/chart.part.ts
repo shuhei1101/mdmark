@@ -9,6 +9,18 @@ import { type DiagramPart, renderDiagramTip } from "./diagram.part.ts";
 import { niceTicks, stackSeries } from "./geometry.ts";
 
 /** グラフの点の形状より広い、ツールチップを取得する透明の円の半径（px） */
+/** 系列の点のうち数の点（折れ線・棒・面などの系列） */
+const numberPoints = (entry: MdmarkChartSeries): number[] => {
+  const points: ReadonlyArray<number | number[]> = entry.points;
+  return points.filter((point) => typeof point === "number");
+};
+
+/** 系列の点のうち数の組の点（散布図・バブルの系列） */
+const tuplePoints = (entry: MdmarkChartSeries): number[][] => {
+  const points: ReadonlyArray<number | number[]> = entry.points;
+  return points.filter((point) => Array.isArray(point));
+};
+
 export const ITEM_HIT_RADIUS = 12;
 
 /** グラフの項目 1 つ */
@@ -1148,8 +1160,6 @@ const comboAxes = ({
   onY2: (entry: MdmarkChartSeries) => boolean;
 } => {
   const series = definition.series ?? [];
-  const pointsOf = (entry: MdmarkChartSeries): number[] =>
-    entry.points as number[];
   const onY2 = (entry: MdmarkChartSeries): boolean =>
     entry.axis === "y2" && definition.y2 !== undefined;
   const area: ChartBox = definition.y2
@@ -1157,12 +1167,12 @@ const comboAxes = ({
     : box;
   const left = axisOf({
     axis: definition.y,
-    values: series.filter((entry) => !onY2(entry)).flatMap(pointsOf),
+    values: series.filter((entry) => !onY2(entry)).flatMap(numberPoints),
   });
   const right = definition.y2
     ? axisOf({
         axis: definition.y2,
-        values: series.filter(onY2).flatMap(pointsOf),
+        values: series.filter(onY2).flatMap(numberPoints),
       })
     : undefined;
   const leftAt = yScale({ axis: left, box: area });
@@ -1189,8 +1199,6 @@ const comboChart = ({
   const { id, tips } = context;
   const ticks = definition.x?.ticks ?? [];
   const series = definition.series ?? [];
-  const pointsOf = (entry: MdmarkChartSeries): number[] =>
-    entry.points as number[];
   const { area, left, right, leftAt, rightAt, onY2 } = comboAxes({
     definition,
     box,
@@ -1227,14 +1235,14 @@ const comboChart = ({
       lines.push(
         ...seriesLineSvg({
           n,
-          points: pointsOf(entry).map(
+          points: numberPoints(entry).map(
             (...[value, position]): [number, number] => [
               xAt(position),
               yAt(value),
             ],
           ),
           options: {
-            hits: pointsOf(entry).map((...[value, position]) =>
+            hits: numberPoints(entry).map((...[value, position]) =>
               attrsOf({ entry, position, value }),
             ),
           },
@@ -1243,7 +1251,7 @@ const comboChart = ({
       return;
     }
     const order = bars.indexOf(entry);
-    const rects = pointsOf(entry).map((...[value, position]) =>
+    const rects = numberPoints(entry).map((...[value, position]) =>
       barRect({
         n,
         id,
@@ -1271,7 +1279,7 @@ const comboChart = ({
       ticks,
       series: series.map((entry) => ({
         name: entry.name,
-        points: pointsOf(entry),
+        points: numberPoints(entry),
       })),
       yAxis: definition.y,
       xLabel: definition.x?.label ?? "",
@@ -1301,13 +1309,19 @@ export const renderChart = ({
   const tips = createItemTips(id);
   const input: TickedChart = {
     ticks: definition.x?.ticks ?? [],
-    series: series as Array<{ name: string; points: number[] }>,
+    series: series.map((entry) => ({
+      name: entry.name,
+      points: numberPoints(entry),
+    })),
     yAxis: definition.y,
     xLabel,
     tips,
   };
   const scatterInput = {
-    series: series as Array<{ name: string; points: number[][] }>,
+    series: series.map((entry) => ({
+      name: entry.name,
+      points: tuplePoints(entry),
+    })),
     xLabel,
     yAxis: definition.y,
     tips,

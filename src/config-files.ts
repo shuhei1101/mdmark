@@ -8,6 +8,7 @@ import {
   type MdmarkConfig,
   MEDIA_PERCENT_PATTERN,
 } from "./config.ts";
+import { errorCodeOf } from "./shared/narrow.logic.ts";
 
 /** `mdmark build` が読み込む設定の `build` */
 export type BuildConfig = {
@@ -154,8 +155,12 @@ const validateBuild = (
       );
     }
   }
-  return issues.length === before ? (value as BuildConfig) : undefined;
+  return issues.length === before && isBuildConfig(value) ? value : undefined;
 };
+
+/** `build` の値が、`BUILD_RULES` の全ての決まりに合うか */
+const isBuildConfig = (value: Record<string, unknown>): value is BuildConfig =>
+  BUILD_RULES.every((rule) => rule(value) === undefined);
 
 /** 設定のキーの値を検めた結果。`value` があればその値で残し、`undefined` なら設定から取り除く */
 type KeyChecked = { value: unknown } | undefined;
@@ -1069,11 +1074,22 @@ const mergeValue = ({
 
 /** 層を前から順に重ね、マップはキーごとに、それ以外は後の値で置き換える */
 export const mergeConfigs = (layers: CliConfig[]): CliConfig =>
-  layers.reduce<CliConfig>(
-    (...[merged, layer]) =>
-      mergeValue({ before: merged, after: layer }) as CliConfig,
-    {},
-  );
+  layers.reduce<CliConfig>((...[before, after]) => {
+    const merged: CliConfig = { ...before, ...after };
+    for (const key of Object.keys(after)) {
+      if (key in before) {
+        Reflect.set(
+          merged,
+          key,
+          mergeValue({
+            before: Reflect.get(before, key),
+            after: Reflect.get(after, key),
+          }),
+        );
+      }
+    }
+    return merged;
+  }, {});
 
 /** `path` が `dir` の下にあるか */
 const isInside = ({ path, dir }: { path: string; dir: string }): boolean => {
@@ -1197,7 +1213,7 @@ const readLayer = async ({
   try {
     text = await readFile(path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return { kind: "missing" };
     }
     throw error;
@@ -1299,9 +1315,8 @@ export const loadLayeredConfig = async (options: {
   const cascade = switches.cascade === true;
   const applyToExport = switches.applyToExport !== false;
   if (settings) {
-    const { config: _config, ...config } = settings.config as CliConfig & {
-      config?: unknown;
-    };
+    const config: CliConfig = { ...settings.config };
+    Reflect.deleteProperty(config, "config");
     layers.push({
       file: { path: settingsPath, layer: "settings" },
       config: absolutizeConfigPaths({ config, dir: dirname(settingsPath) }),

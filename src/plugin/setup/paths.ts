@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parse, YAMLParseError } from "yaml";
 import { resolveSettingsPath } from "../../config-files.ts";
+import { errorCodeOf } from "../../shared/narrow.logic.ts";
 import { readPort } from "../port.ts";
 
 /** 端末の設定に `serve.tmuxSession` が無いときのセッション名 */
@@ -161,7 +162,7 @@ export const readYamlFile = async (options: {
   try {
     text = await options.readFile(options.path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;

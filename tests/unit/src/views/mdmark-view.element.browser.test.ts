@@ -28,9 +28,9 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
   setPartModuleLoader({ name: "view", loader: loadViews });
 });
@@ -124,8 +124,8 @@ test("test_connected_callback_when_upgraded", async () => {
 test("test_disconnected_callback", async () => {
   // 準備
   await loadElement();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const { record, module } = recordingModule();
   setPartModuleLoader({ name: "view", loader: async () => module });
   const element = createView();
@@ -147,8 +147,8 @@ test("test_disconnected_callback", async () => {
 test("test_schedule_render", async () => {
   // 準備
   await loadElement();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const { record, module } = recordingModule();
   setPartModuleLoader({ name: "view", loader: async () => module });
   const element = createView();
@@ -342,8 +342,8 @@ test("test_render_now_when_selected_reassigned", async () => {
   // 準備
   await loadElement();
   const views = await loadViews();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   let draws = 0;
   setPartModuleLoader({
     name: "view",
@@ -424,8 +424,8 @@ type BoardViewElement = ViewElement & {
 /** drawView の hooks を記録する代役をビューの部品のモジュールに重ねる */
 const recordDrawView = async () => {
   const views = await loadViews();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const calls: Array<Record<string, unknown> | undefined> = [];
   setPartModuleLoader({
     name: "view",
@@ -555,8 +555,8 @@ test("test_render_now_when_sort_order", async () => {
   // 準備
   await loadElement();
   const views = await loadViews();
-  const { partModules, setPartModuleLoader } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, setPartModuleLoader } = await loadPartModules();
+  clearPartModules();
   const opts: Array<Record<string, unknown>> = [];
   setPartModuleLoader({
     name: "view",

@@ -1452,9 +1452,9 @@ test("test_mount_when_comments_delegated", async () => {
   // 準備
   const recorder = { reload: 0, focus: [] satisfies string[] };
   globalThis.__mdmarkMountCommentsTest = recorder;
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   const url = URL.createObjectURL(
     new Blob(
       [
@@ -1495,7 +1495,7 @@ export async function attachComments() {
     expect(recorder.reload).toBe(1);
     expect(recorder.focus).toEqual(["c1"]);
   } finally {
-    partModules.clear();
+    clearPartModules();
     partModuleLoaders.clear();
     URL.revokeObjectURL(url);
     globalThis.__mdmarkMountCommentsTest = undefined;
@@ -1598,9 +1598,9 @@ test(
   async () => {
     // 準備: map の部品のモジュールはソースから読み込み、mermaid のモジュールの読み込みを記録する
     addStyles();
-    const { partModules, partModuleLoaders, setPartModuleLoader } =
+    const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
       await import("../../../src/part-modules.ts");
-    partModules.clear();
+    clearPartModules();
     setPartModuleLoader({
       name: "map",
       loader: () => import("../../../src/map/index.ts"),
@@ -1647,7 +1647,7 @@ test(
     expect(mermaidLoads).toEqual([]);
     handle.destroy();
     expect(counts()).toEqual([0, 0]);
-    partModules.clear();
+    clearPartModules();
     partModuleLoaders.clear();
   },
   MERMAID_WAIT_MS * 2 + 30_000,
@@ -1706,9 +1706,9 @@ const withStubPart = async ({
 }): Promise<void> => {
   const record: Recorder = { attached: [], detached: 0 };
   globalThis.__mdmarkMountTest = record;
-  const { partModules, partModuleLoaders, setPartModuleLoader } =
+  const { clearPartModules, partModuleLoaders, setPartModuleLoader } =
     await loadPartModules();
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
   const url = URL.createObjectURL(
     new Blob([part.code], { type: "text/javascript" }),
@@ -1723,7 +1723,7 @@ const withStubPart = async ({
     for (const handle of handles.splice(0)) {
       handle.destroy();
     }
-    partModules.clear();
+    clearPartModules();
     partModuleLoaders.clear();
     URL.revokeObjectURL(url);
     globalThis.__mdmarkMountTest = undefined;
@@ -2278,10 +2278,10 @@ const MAP_STATE_MARKDOWN = [
 /** map の部品をソースから読み込み、mermaid は手元のモジュールから読み込む */
 const useLocalParts = async (): Promise<void> => {
   addStyles();
-  const { partModules, setPartModuleLoader } = await import(
+  const { clearPartModules, setPartModuleLoader } = await import(
     "../../../src/part-modules.ts"
   );
-  partModules.clear();
+  clearPartModules();
   setPartModuleLoader({
     name: "map",
     loader: () => import("../../../src/map/index.ts"),

@@ -1,3 +1,4 @@
+import { oneOf } from "../shared/narrow.logic.ts";
 /** ノードの面・枠線・文字の色 */
 export type MermaidNodeStyle = {
   fill?: string;
@@ -47,8 +48,7 @@ const readColors = (text: string): MermaidNodeStyle => {
       .slice(at + 1)
       .trim()
       .replaceAll("\\,", ",");
-    if ((COLOR_KEYS as readonly string[]).includes(key) && value !== "")
-      out[key as (typeof COLOR_KEYS)[number]] = value;
+    if (oneOf(COLOR_KEYS)(key) && value !== "") out[key] = value;
   }
   return out;
 };
@@ -253,16 +253,16 @@ const rgbOf = (color: string): [number, number, number] | undefined => {
   const hex = NAMED_COLORS[value] ?? value;
   const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])(?:[0-9a-f])?$/.exec(hex);
   if (short) {
-    return [short[1], short[2], short[3]].map((digit) =>
-      Number.parseInt(`${digit}${digit}`, 16),
-    ) as [number, number, number];
+    const channel = (digit: string | undefined): number =>
+      Number.parseInt(`${digit}${digit}`, 16);
+    return [channel(short[1]), channel(short[2]), channel(short[3])];
   }
   const long =
     /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})(?:[0-9a-f]{2})?$/.exec(hex);
   if (long) {
-    return [long[1], long[2], long[3]].map((pair) =>
-      Number.parseInt(pair ?? "0", 16),
-    ) as [number, number, number];
+    const channel = (pair: string | undefined): number =>
+      Number.parseInt(pair ?? "0", 16);
+    return [channel(long[1]), channel(long[2]), channel(long[3])];
   }
   const rgb = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(value);
   if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];

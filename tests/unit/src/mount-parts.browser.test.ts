@@ -82,8 +82,8 @@ const resetParts = async (): Promise<Recorder> => {
     focus: [],
   };
   globalThis.__mdmarkPartTest = recorder;
-  const { partModules, partModuleLoaders } = await loadPartModules();
-  partModules.clear();
+  const { clearPartModules, partModuleLoaders } = await loadPartModules();
+  clearPartModules();
   partModuleLoaders.clear();
   return recorder;
 };

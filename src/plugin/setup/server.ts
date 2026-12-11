@@ -5,6 +5,7 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+import { errorCodeOf } from "../../shared/narrow.logic.ts";
 import { CONNECT_TIMEOUT_MS, isPortListening } from "../port.ts";
 import {
   type Launcher,
@@ -136,7 +137,7 @@ const readLogTail = async (path: string): Promise<string> => {
       .slice(-LOG_TAIL_LINES)
       .join("\n");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return "";
     }
     throw error;
@@ -166,7 +167,7 @@ const readUnitFile = async (path: string): Promise<string | undefined> => {
   try {
     return await readFile(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;

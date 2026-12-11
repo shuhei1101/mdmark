@@ -7,7 +7,7 @@ const loadPartModules = () => import("../../../src/part-modules.ts");
 /** 読み込んだ記録と読み込みの差し替えを空にした、部品のモジュールを読み込む処理を返却する */
 const freshPartModules = async () => {
   const partModules = await loadPartModules();
-  partModules.partModules.clear();
+  partModules.clearPartModules();
   partModules.partModuleLoaders.clear();
   return partModules;
 };

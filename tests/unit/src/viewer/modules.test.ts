@@ -29,10 +29,10 @@ afterEach(async () => {
   vi.restoreAllMocks();
   const { setEmbeddedSyntax } = await loadHighlight();
   const { setEmbeddedLibraries } = await loadLibraries();
-  const { partModules, partModuleLoaders } = await loadPartModules();
+  const { clearPartModules, partModuleLoaders } = await loadPartModules();
   setEmbeddedSyntax(undefined);
   setEmbeddedLibraries(undefined);
-  partModules.clear();
+  clearPartModules();
   partModuleLoaders.clear();
 });
 
@@ -41,8 +41,8 @@ test("test_prepare_modules", async () => {
   // 準備
   const { prepareModules } = await loadModules();
   const libraries = await loadLibraries();
-  const { loadPartModule, partModules } = await loadPartModules();
-  partModules.clear();
+  const { loadPartModule, clearPartModules } = await loadPartModules();
+  clearPartModules();
   const chart = async () => ({ draw: () => {} });
   const register = vi.fn();
   const embeddedLibraries = { chart };

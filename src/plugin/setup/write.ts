@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { parse, parseDocument } from "yaml";
 import { validateConfig, validateSettingsKeys } from "../../config-files.ts";
+import { errorCodeOf } from "../../shared/narrow.logic.ts";
 import { resolveSetupPaths, SetupError } from "./paths.ts";
 
 /** プラグインの直下からの、端末の設定の雛形 */
@@ -45,7 +46,7 @@ const readIfExists = async (path: string): Promise<string | undefined> => {
   try {
     return await readFile(path, "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       return undefined;
     }
     throw error;

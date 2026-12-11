@@ -24,3 +24,7 @@ export const entryOf = <V>({
   table: Readonly<Record<string, V>>;
   key: string;
 }): V | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
+
+/** 例外の `code`（Node の `ErrnoException` の `ENOENT` など。無ければ `undefined`） */
+export const errorCodeOf = (error: unknown): unknown =>
+  isRecord(error) ? error.code : undefined;

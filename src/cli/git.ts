@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
+import { errorCodeOf, isRecord } from "../shared/narrow.logic.ts";
 import { CliError } from "./errors.ts";
 
 const execFileAsync = promisify(execFile);
@@ -33,11 +34,14 @@ const runGit = async (options: {
     });
     return stdout;
   } catch (error) {
-    const failure = error as NodeJS.ErrnoException & { stderr?: string };
-    if (failure.code === "ENOENT") {
+    if (errorCodeOf(error) === "ENOENT") {
       throw unresolvableBase({ base, reason: "git が見つかりません" });
     }
-    const reason = (failure.stderr ?? failure.message).trim().split("\n")[0];
+    const stderr = isRecord(error) ? error.stderr : undefined;
+    const message = error instanceof Error ? error.message : String(error);
+    const reason = (typeof stderr === "string" ? stderr : message)
+      .trim()
+      .split("\n")[0];
     throw unresolvableBase({ base, reason: reason || "git が失敗しました" });
   }
 };

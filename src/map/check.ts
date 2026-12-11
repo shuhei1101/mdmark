@@ -64,6 +64,10 @@ const REF_HINTS = {
   block: "ブロックの ID か、入れ子のブロックの ID にしてください。",
 } as const satisfies Record<MapKindName, string>;
 
+/** map の図の種類の名前か */
+export const isMapKindName = (value: unknown): value is MapKindName =>
+  typeof value === "string" && Object.hasOwn(REF_HINTS, value);
+
 /** ER 図の補足の groups の、無いテーブル・無い親・2 つの分類に入るテーブル・テーブル名と同じ分類の ID の項目 */
 const groupProblems = ({
   data,

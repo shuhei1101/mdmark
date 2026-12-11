@@ -13,6 +13,10 @@ import type { Logger } from "./log.ts";
 /** 雛形を作るかの確認のボタン */
 const CREATE_LABEL = "作成";
 
+/** ファイルが既にあるときの例外か */
+const isAlreadyExists = (error: unknown): boolean =>
+  error instanceof Error && "code" in error && error.code === "EEXIST";
+
 /** 開くファイル（無ければ最も近い設定ファイル）をエディタで開く。無ければ雛形を作るかを尋ね、「作成」を選んだときだけ、フォルダを作って雛形を書き込んで開く */
 export const openConfigFile = async (options: {
   /** 開くファイル（帯から呼んだときは帯に出したファイル） */
@@ -66,7 +70,9 @@ export const openConfigFile = async (options: {
     await writeFile(path, CONFIG_TEMPLATE, { encoding: "utf8", flag: "wx" });
     log.info("設定ファイルの雛形を作った", path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
+    if (
+      !(error instanceof Error && "code" in error && error.code === "EEXIST")
+    ) {
       const reason = error instanceof Error ? error : new Error(String(error));
       log.error("設定ファイルの雛形を書き込めない", path, reason);
       await window.showErrorMessage(
