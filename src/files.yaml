@@ -218,6 +218,12 @@ files:
     related:
       - to: MOD-472-304
         type: implements
+  - path: syntax-definitions.ts
+    description: モジュール構成『ライブラリ本体 / 設定と機能 / syntax-definitions.ts』を受け持ち、機能の名前・既定・説明と、マーカーの名前・機能・引数のスキーマ・今の書き方の例・拡張で上書きできるか・引数の既定を 1 か所に持つ。記法・機能を追加するときに参照する。
+    tags: [topic:記法, topic:マーカー, topic:機能フラグ, topic:設定]
+    related:
+      - to: MOD-472-373
+        type: implements
   - path: diagram/definition.ts
     description: モジュール構成『ライブラリ本体 / 図』のうち「定義の型・JSON の読み取り・構造の確認」を受け持つ。図の部品の描き方や操作を変えるときに参照する。
     tags: [topic:図, tool:svg]

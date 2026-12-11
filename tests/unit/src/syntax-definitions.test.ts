@@ -37,6 +37,53 @@ const omittedValue = (description: string): unknown => {
   }
 };
 
+/** ガイド『記法』の見出し `## {title}` の節の「機能の名前は `…`」の機能。無ければ `undefined` */
+const guideSectionFeature = (
+  lines: string[],
+  title: string,
+): string | undefined => {
+  for (let i = lines.indexOf(`## ${title}`) + 1; i < lines.length; i++) {
+    if (lines[i]?.startsWith("## ")) {
+      return undefined;
+    }
+    const match = lines[i]?.match(/^機能の名前は `([^`]+)`/);
+    if (match) {
+      return match[1];
+    }
+  }
+  return undefined;
+};
+
+/** ガイド『記法』の一覧の表の記載方法にあるマーカーの名前から、その行の節の機能を参照する表 */
+const guideMarkFeatures = (lines: string[]): Record<string, string> => {
+  const features: Record<string, string> = {};
+  const start = lines.indexOf("## 一覧");
+  const end = lines.findIndex(
+    (line, index) => index > start && line.startsWith("<!-- /table"),
+  );
+  for (const line of lines.slice(start, end)) {
+    const row = line.match(/^\| \[([^\]]+)\]\(#[^)]+\) \| (.*?) \| /);
+    const feature = row ? guideSectionFeature(lines, row[1] ?? "") : undefined;
+    for (const mark of (row?.[2] ?? "").matchAll(/<!-- ([a-z][a-z0-9-]*)/g)) {
+      if (mark[1] !== undefined && feature !== undefined) {
+        features[mark[1]] ??= feature;
+      }
+    }
+  }
+  return features;
+};
+
+/** マーカーの設定のデータ設計の、最上位のキーのうち `省くと` の後ろに固定の値を持つキーから、その値を参照する表 */
+const fixedOmittedValues = (fields: DesignRow[]): Record<string, unknown> =>
+  Object.fromEntries(
+    fields.flatMap((field) => {
+      const value = omittedValue(String(field.description));
+      return value === undefined || field.key.includes(".")
+        ? []
+        : [[field.key, value]];
+    }),
+  );
+
 // 機能の既定が設定の設計書と一致する（正常系）
 test("test_feature_defaults_match_config_design", async () => {
   // 準備
@@ -150,35 +197,7 @@ test("test_syntax_mark_features_match_guide", async () => {
     "../../../src/diagram/definition.ts"
   );
   const lines = (await readRepoFile("docs/guide/記法.mark.md")).split("\n");
-  const sectionFeature = (title: string): string | undefined => {
-    const heading = lines.indexOf(`## ${title}`);
-    for (let i = heading + 1; i < lines.length; i++) {
-      if (lines[i]?.startsWith("## ")) {
-        return undefined;
-      }
-      const match = lines[i]?.match(/^機能の名前は `([^`]+)`/);
-      if (match) {
-        return match[1];
-      }
-    }
-    return undefined;
-  };
-  const expected: Record<string, string> = {};
-  for (let i = lines.indexOf("## 一覧"); i < lines.length; i++) {
-    if (lines[i]?.startsWith("<!-- /table")) {
-      break;
-    }
-    const row = lines[i]?.match(/^\| \[([^\]]+)\]\(#[^)]+\) \| (.*?) \| /);
-    if (!row) {
-      continue;
-    }
-    for (const mark of (row[2] ?? "").matchAll(/<!-- ([a-z][a-z0-9-]*)/g)) {
-      const feature = sectionFeature(row[1] ?? "");
-      if (mark[1] !== undefined && feature !== undefined) {
-        expected[mark[1]] ??= feature;
-      }
-    }
-  }
+  const expected = guideMarkFeatures(lines);
   // 実行
   const features = syntaxMarkFeatures();
   // 検証
@@ -266,20 +285,9 @@ test("test_mark_defaults_match_data_design", async () => {
     const name = (table ?? "").replaceAll("_", "-");
     expect(Object.keys(MARK_DEFINITIONS), name).toContain(name);
     const defaults = markDefaults(name as keyof typeof MARK_DEFINITIONS);
-    const fixed: Record<string, unknown> = {};
-    for (const field of data.fields as DesignRow[]) {
-      const value = omittedValue(String(field.description));
-      if (value !== undefined && !field.key.includes(".")) {
-        fixed[field.key] = value;
-      }
-    }
+    const fixed = fixedOmittedValues(data.fields as DesignRow[]);
     for (const [key, value] of Object.entries(fixed)) {
       expect(defaults[key], `${name}.${key}`).toEqual(value);
-    }
-    for (const [key, value] of Object.entries(defaults)) {
-      if (Object.hasOwn(fixed, key)) {
-        expect(value, `${name}.${key}`).toEqual(fixed[key]);
-      }
     }
     checked.push(name);
   }

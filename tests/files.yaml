@@ -791,6 +791,9 @@ files:
   - path: unit/helpers/glob.d.ts
     description: 単体テストが Vite の import.meta.glob を使用するための型宣言を受け持つ。単体テストの準備や比べ方を変えるときに参照する。
     tags: [topic:単体テスト, tool:vitest, tool:vite, tool:typescript]
+  - path: unit/helpers/interact.ts
+    description: 単体テストが attachInteractions に指定する、設定を省いたときの図のツールチップを出す場所・表のピン止め・コードブロックの折り返しの既定を受け持つ。単体テストの準備や比べ方を変えるときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:設定]
   - path: unit/helpers/html.ts
     description: 単体テストで HTML の文字から開始タグを取り出す処理を受け持つ。単体テストの準備や比べ方を変えるときに参照する。
     tags: [topic:単体テスト, tool:vitest, tool:html]
@@ -1273,6 +1276,12 @@ files:
     tags: [topic:単体テスト, tool:vitest, topic:dom, topic:イベント, topic:テーブル]
     related:
       - to: src/table/table.interact.ts
+        type: tests
+  - path: unit/src/syntax-definitions.test.ts
+    description: src/syntax-definitions.ts（記法・機能の定義）を確認し、定義と設定の設計書・設定の JSON Schema・マーカーのデータ設計・ガイド『設定』『記法』の食い違いを見つける単体テスト。syntax-definitions.ts を変えたときに、合わせて再確認するケースを探すときに参照する。
+    tags: [topic:単体テスト, tool:vitest, topic:記法, topic:機能フラグ]
+    related:
+      - to: src/syntax-definitions.ts
         type: tests
   - path: unit/src/tabs/tabs.interact.browser.test.ts
     description: 'src/tabs/tabs.interact.ts（「タブの切り替えと、URL の #ID の指すタブを選ぶ処理」）を確認するブラウザで実行する単体テスト。tabs.interact.ts を変えたときに、合わせて再確認するケースを探すときに参照する。'
