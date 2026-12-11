@@ -294,7 +294,7 @@ flows:
       - SC-472-82#scenarios[正常シナリオ（出したバージョンの移行の手順を書き換えない）]
 lead: '`src/` の TypeScript と CSS を、バージョンを埋めた ES モジュールの `dist/index.js` と `dist/index.css` と、公開関数と拡張の型定義 `dist/index.d.ts` と、Node で動く CLI の `dist/cli.js` と、CLI が書き出す HTML に埋める起動の処理 `dist/viewer.js`・`dist/viewer.css` にビルドする。'
 idempotent: true
-side_effects: '`dist/` と、`migrations/` の中の出していないバージョンのフォルダのうち、`marker-json.mjs` を持つフォルダの `legacy-marks.js`（ソースの `src/render/legacy-marks.ts` があるときだけ） と `retired-diagrams.mjs` を持つフォルダの `retired-diagrams.js`、それぞれのフォルダの `THIRD_PARTY_LICENSES.txt` を書き換える。出したバージョンのフォルダは書き換えない'
+side_effects: '`dist/` と、`schemas/mdmark.config.schema.json` の `features`（機能の定義と食い違うときだけ）と、`migrations/` の中の出していないバージョンのフォルダのうち、`marker-json.mjs` を持つフォルダの `legacy-marks.js`（ソースの `src/render/legacy-marks.ts` があるときだけ） と `retired-diagrams.mjs` を持つフォルダの `retired-diagrams.js`、それぞれのフォルダの `THIRD_PARTY_LICENSES.txt` を書き換える。出したバージョンのフォルダは書き換えない'
 callers:
   - SC-472-82#
 request:

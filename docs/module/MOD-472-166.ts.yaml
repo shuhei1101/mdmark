@@ -113,12 +113,13 @@ functions:
       - '#functions[findTooLargeOutputs]'
       - MOD-472-14#functions[removePluginOutputs]
       - MOD-472-14#functions[buildPlugin]
+      - '#functions[writeConfigFeatures]'
     refs:
       - IF-472-41#
     description: ファイルの末尾で、`import.meta.main` が `true`（`node scripts/build.ts` でエントリーポイントとして実行された）ときだけ `main(process.argv.slice(2))` を呼び、戻り値を `process.exitCode` に入れる。単体テストが import したときは呼ばない。
     process: |-
       1. `dist/` とプラグインの生成物を削除する（プラグインの生成物を削除する）
-      2. バージョンを決め、移行の手順を点検する（バージョンを決める・移行の手順を点検する）
+      2. バージョンを決め、設定の JSON Schema の `features` を機能の定義から書き込み、移行の手順を点検する（バージョンを決める・設定の JSON Schema の機能を書き込む・移行の手順を点検する）
       3. `dist/` を書き込み、上限を超えた配布ファイルを標準エラーに出す（配布物を書き込む・上限を超えた配布ファイルを取得する）
       4. 超えたものが無ければ、対応ブラウザの下限に無い API の使用を 1 件 1 行（`{配布ファイル}:{行}:{列} {メッセージ}`）で標準エラーに出す（対応ブラウザの下限に無い API を取得する）
       5. 下限に無い API も無ければプラグインをビルドし、問題の行を標準エラーに出す（プラグインをビルドする）
@@ -460,6 +461,41 @@ functions:
         condition: '`migrations/v0.3.0/` と `migrations/next/` が `marker-json.mjs` を持つ'
         mock: 一時フォルダ（git のリポジトリでない）
         expected: '`["migrations/next", "migrations/v0.3.0"]`'
+  - name: writeConfigFeatures
+    title: 設定の JSON Schema の機能を書き込む
+    container: scripts/build.ts
+    kind: 関数
+    scope: public
+    summary: '`schemas/mdmark.config.schema.json` の `properties.features` の `properties`（機能ごとの `{ type: "boolean", description }`）と `default` を、`FEATURE_DEFINITIONS`（[syntax-definitions.ts](id:MOD-472-373#constants[FEATURE_DEFINITIONS])）の並びで置き換える'
+    description: ほかのキーと `features` のほかのキーは書き換えない。書き出す JSON は 2 文字の字下げと末尾の改行。書き換えた後の移行の手順の点検が、変わった Schema に移行の手順か `migrations/no-steps.yaml` の行を求める
+    side_effects: '`{root}/schemas/mdmark.config.schema.json` を書き換える（中身が変わらないときは書き込まない）'
+    args:
+      - name: root
+        type: string
+        required: true
+        description: 作業ツリーの場所
+    returns:
+      type: boolean
+      description: 書き換えたら `true`、中身が変わらないか Schema のファイルが無いときは `false`
+    unit_tests:
+      - name: test_write_config_features
+        case: 正常
+        summary: 機能の定義の全ての機能を書き込む
+        condition: '`features.properties` に `print` だけを持ち、`features` に `additionalProperties: false` を持つ Schema'
+        mock: 一時フォルダに `schemas/mdmark.config.schema.json` を配置する
+        expected: '`true` を返却し、`features.properties` のキー・説明と `features.default` が `FEATURE_DEFINITIONS` と同じで、`additionalProperties` が残る'
+      - name: test_write_config_features_when_unchanged
+        case: 正常
+        summary: 同じ中身なら書き込まない
+        condition: 一度書き込んだ Schema にもう一度呼ぶ
+        mock: 一時フォルダに `schemas/mdmark.config.schema.json` を配置する
+        expected: '`false` を返却し、ファイルの更新の時刻が変わらない'
+      - name: test_write_config_features_when_schema_missing
+        case: 正常
+        summary: Schema が無い作業ツリーでは何もしない
+        condition: '`schemas/` が無い作業ツリー'
+        mock: 空の一時フォルダ
+        expected: '`false` を返却し、ファイルを作らない'
 lead: '配布物のビルドと、移行のスクリプトが読み込む書き換えの処理のまとめを受け持ち、配布物のビルドの流れを変えるときに参照する。'
 tags:
   - name: topic:バンドル

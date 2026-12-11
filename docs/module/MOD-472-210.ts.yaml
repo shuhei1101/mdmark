@@ -55,96 +55,12 @@ constants:
     title: 記法のマーカーと機能
     container: src/render/marks.ts
     summary: 記法のマーカーの名前から、その記法の機能の名前を参照する
-    entries:
-      - key: table
-        value: table
-      - key: tabs
-        value: tabs
-      - key: steps
-        value: steps
-      - key: section
-        value: sections
-      - key: row-detail
-        value: row-details
-      - key: fig
-        value: figures
-      - key: toc
-        value: toc
-      - key: glossary
-        value: glossary
-      - key: flow
-        value: diagrams
-      - key: sequence
-        value: diagrams
-      - key: chart
-        value: diagrams
-      - key: param
-        value: diagrams
-      - key: er
-        value: diagrams
-      - key: html
-        value: html
-      - key: view
-        value: views
-      - key: code
-        value: code
-      - key: gallery
-        value: gallery
-      - key: columns
-        value: columns
-      - key: column
-        value: columns
-      - key: details
-        value: details
-      - key: pagebreak
-        value: pagebreak
-      - key: include
-        value: include
-      - key: wide
-        value: wide
-      - key: tree
-        value: tree
-      - key: compare
-        value: compare
+    value: '`syntaxMarkFeatures()`（[syntax-definitions.ts](id:MOD-472-373#functions[syntaxMarkFeatures])）の値'
   - name: LEGACY_EXAMPLES
     title: 今の書き方の記載の警告の例
     container: src/render/marks.ts
     summary: 記法・機能・ページのマーカーの名前から、今の書き方の記載の警告に添える JSON のオブジェクトの固定の例を参照する。表に無い名前（引数を持たないマーカー）は `<!-- {名前} -->`
-    entries:
-      - key: table
-        value: '<!-- table: {"kind": "data"} -->'
-      - key: tabs
-        value: '<!-- tabs: {"group": "os"} -->'
-      - key: steps
-        value: '<!-- steps: {"collapse": {"open": true}} -->'
-      - key: section
-        value: '<!-- section: {"open": false} -->'
-      - key: row-detail
-        value: '<!-- row-detail: {"at": 1} -->'
-      - key: fig
-        value: '<!-- fig: {"id": "flow"} -->'
-      - key: glossary
-        value: '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->'
-      - key: view
-        value: '<!-- view: {"board": {"group": {"column": "状態"}}} -->'
-      - key: code
-        value: '<!-- code: {"title": "app.ts"} -->'
-      - key: gallery
-        value: '<!-- gallery: {"columns": 3} -->'
-      - key: details
-        value: '<!-- details: {"title": "補足"} -->'
-      - key: include
-        value: '<!-- include: {"path": "a.md"} -->'
-      - key: wide
-        value: '<!-- wide: {"open": false} -->'
-      - key: features
-        value: '<!-- features: {"toc": false} -->'
-      - key: page
-        value: '<!-- page: {"scheme": "dark"} -->'
-      - key: tree
-        value: '<!-- tree: {"depth": 2} -->'
-      - key: compare
-        value: '<!-- compare: {"mode": "side-by-side"} -->'
+    value: '`legacyExamples()`（[syntax-definitions.ts](id:MOD-472-373#functions[legacyExamples])）の値'
 functions:
   - name: takeMarks
     title: マーカーを取得して置き換える

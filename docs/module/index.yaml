@@ -130,6 +130,8 @@ items:
   summary: ライブラリ本体 / 拡張 / extensions.ts
 - page: MOD-472-305.ts.yaml
   summary: ライブラリ本体 / 設定と機能 / features.ts
+- page: MOD-472-373.ts.yaml
+  summary: ライブラリ本体 / 設定と機能 / syntax-definitions.ts
 - page: MOD-472-209.ts.yaml
   summary: ライブラリ本体 / 描く / highlight-lines.ts
 - page: MOD-472-205.ts.yaml
