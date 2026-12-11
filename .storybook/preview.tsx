@@ -128,12 +128,15 @@ const attachStoryTables = async (): Promise<void> => {
         table?.hasAttribute("data-auto-width") === true ||
         table?.querySelector("th.is-resized") !== null;
       if (table && scroller && headRows?.length === 1 && !widthsGiven) {
-        attachAutoColumnWidths(table, {
-          wrapper,
-          scroller,
-          headCells: [...headRows[0].cells],
-          longColumnMin: STORY_LONG_COLUMN_MIN_EM,
-          onApply: place,
+        attachAutoColumnWidths({
+          table,
+          options: {
+            wrapper,
+            scroller,
+            headCells: [...headRows[0].cells],
+            longColumnMin: STORY_LONG_COLUMN_MIN_EM,
+            onApply: place,
+          },
         });
       }
       // `scrollLeft` を持つストーリーは、ピン止めした列に左の位置（行の中で前にあるピン止めした列の幅の合計）を入れ、表を指定した量だけ横にスクロールした状態にする

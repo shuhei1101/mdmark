@@ -19347,6 +19347,11 @@ test("test_normal_when_rendered_before_attached", async () => {
   });
 });
 
+/** 全角の文字を `count` 文字並べる */
+const fullWidth = (count: number): string => {
+  return "あ".repeat(count);
+};
+
 /** 列ごとの中身の幅が違う 4 列 3 行の表（コードは空白を持たない 40 文字の行内のコード、ID は区切りの無い 40 文字の英数字） */
 const CONTENT_WIDTH_ROWS = [1, 2, 3].map((no) => [
   `名前${no}`,
@@ -24769,11 +24774,6 @@ test("test_normal_when_map_class_arch_walked", async () => {
   expect(arch().querySelectorAll(".map-dim")).toHaveLength(0);
   expect(arch().querySelector(".map-group-title.is-current")).toBeNull();
 });
-
-/** 全角の文字を `count` 文字並べる */
-const fullWidth = (count: number): string => {
-  return "あ".repeat(count);
-};
 
 /** 列の幅を中身から決める確認の 6 列 3 行の表（`No`・`状態`・`更新日`・`名前`・`手順`・`説明`）の Markdown（`mark` は表のマーカーの中身） */
 const contentTableMarkdown = (mark = '{"kind": "data"}'): string => {
