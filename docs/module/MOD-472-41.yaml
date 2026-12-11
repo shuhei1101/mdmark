@@ -4,9 +4,9 @@ title: ライブラリ本体 / 検査
 lead: ESLint の道具と設定（`tools/eslint/`）・検査の npm scripts と、テストの起動で Git のリポジトリの場所を指す環境変数を削除する処理。配布物には入らない。
 notes:
   道具を分ける理由: 直下の `typescript` 7.0 は JavaScript の API（`createProgram` など）を持たず、typescript-eslint 8 は TypeScript 6.1 未満だけに対応する。`eslint-plugin-jsx-a11y` 6.10 は ESLint 9 までに対応する。このため ESLint の実行に要るものを `tools/eslint/` に分け、直下の型検査・`scripts/baseline.ts` の ESLint 10 には手を入れない
-  適用の範囲: 複雑さの規則は `src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/` とテストコード（`tests/`・`vscode/tests/`）の TypeScript に、同じ閾値で適用する。他の ESLint の規則は Webview（`vscode/src/webview/`）だけに適用する
-  外部が引数を決めるコールバック: 'markdown-it のルール・`String.prototype.replace` の置き換えの関数など、呼び出し元が 4 つ以上の引数を指定する関数は、残余引数（`...args: Parameters<RenderRule>` など）で 1 つの引数に受けて分割代入する。違反を `eslint-disable` のコメントで除外しない'
-  閾値: knowledge の規約『設計原則』が上限の値を持たないため、`sonarjs/cognitive-complexity` は規則の既定（15）、`max-depth` は ESLint の既定（4）、`max-params` は 3（オブジェクトの引数にまとめる今の記載方法に合わせる）、`complexity` は 10 にする
+  適用の範囲: 複雑さの規則と、knowledge の規約『TypeScript のスタイル』のうち機械で判定できる記載方法の規則（関数の記載方法・型の断定・継承を持たないクラス・`interface`・`enum`・`any`・`import type`・`export default`）は、`src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/` とテストコード（`tests/`・`vscode/tests/`）の TypeScript に、同じ値で適用する。他の ESLint の規則は Webview（`vscode/src/webview/`）だけに適用する
+  外部が引数を決めるコールバック: '`Array.prototype.sort`・`reduce`・markdown-it のルール・`String.prototype.replace` の置き換えの関数など、呼び出し元が 2 つ以上の引数を指定する関数は、残余引数（`...args: Parameters<RenderRule>` など）で 1 つの引数に受けて分割代入する。違反を `eslint-disable` のコメントで除外しない'
+  閾値: knowledge の規約『設計原則』が上限の値を持たないため、`sonarjs/cognitive-complexity` は規則の既定（15）、`max-depth` は ESLint の既定（4）、`complexity` は 10 にする。`max-params` は規約『TypeScript のスタイル』の「引数が 2 つ以上ならオブジェクトで受ける」に合わせて 1 にする
   テストの環境変数: 削除する変数は Git が返却する一覧に任せ、名前を列挙しない。削除するのはテストの起動（`vitest.config.ts`）にし、Vitest の呼び出し元を問わず守る
   開発用の処理の配置場所: npm は GitHub の参照から入れるとき、バージョンのタグの中身で `prepare` を実行するため、`tools/eslint/` の依存の導入を `prepare` に配置しない。`tools/eslint/` の依存は `runEslint` が起動で無いときだけ入れる。`tools/eslint/package-lock.json` が変わった取り込みの後は、開発コマンドの取り込み後の追従でもう一度入れる
   ディレクトリ: |-
@@ -14,19 +14,26 @@ notes:
     {リポジトリの直下}/
     ├── tools/
     │   └── eslint/
-    │       ├── package.json       # ESLint 9・TypeScript 6.0・typescript-eslint・plugin だけを持つ package
+    │       ├── package.json               # ESLint 9・TypeScript 6.0・typescript-eslint・plugin だけを持つ package
     │       ├── package-lock.json
-    │       └── eslint.config.js   # 既存の TypeScript とテストコードに複雑さの規則を、Webview（vscode/src/webview/）に他の規則も適用する ESLint の Flat Config
+    │       ├── eslint.config.js           # 既存の TypeScript とテストコードに複雑さと記載方法の規則を、Webview（vscode/src/webview/）に他の規則も適用する ESLint の Flat Config
+    │       └── eslint-suppressions.json   # 記載方法の規則の既存の違反を、ファイルと規則ごとの件数で固定する除外の一覧
     ├── scripts/
-    │   └── eslint.ts              # tools/eslint/ の ESLint が無ければ入れてから起動する
+    │   └── eslint.ts                      # tools/eslint/ の ESLint が無ければ入れてから、除外の一覧を指定して起動する
     ├── tests/
-    │   └── git-env.ts             # Git のリポジトリの場所を指す環境変数を削除する
-    ├── vitest.config.ts           # 読み込んだ時点で git-env.ts の処理を呼ぶ
-    └── package.json               # 検査の npm scripts（lint:eslint・typecheck:vscode・check）
+    │   └── git-env.ts                     # Git のリポジトリの場所を指す環境変数を削除する
+    ├── vitest.config.ts                   # 読み込んだ時点で git-env.ts の処理を呼ぶ
+    ├── biome.json                         # 除外の一覧を検査と整形の対象から除外する
+    └── package.json                       # 検査の npm scripts（lint:eslint・typecheck:vscode・check）
     ```
 
-    整形とリポジトリ全体の lint は今と同じ Biome（`biome check .`）が受け持ち、ESLint は Biome に無い複雑さの規則を `src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に、React・アクセシビリティ・import の向き・Tailwind の規則を Webview に適用する。
+    整形とリポジトリ全体の lint は今と同じ Biome（`biome check .`）が受け持ち、ESLint は Biome に無い複雑さと記載方法の規則を `src/`・`scripts/`・`vscode/src/`・`vscode/scripts/`・`plugin/`・`tests/`・`vscode/tests/` の TypeScript に、React・アクセシビリティ・import の向き・Tailwind の規則を Webview に適用する。
     配布物の対応ブラウザの下限の確認（`eslint-plugin-compat`）は今と同じく `scripts/baseline.ts` が ESLint の `Linter` を直接呼ぶ（この設定を読み込まない）。
+  除外の一覧: 記載方法の規則を適用した時点の既存の違反は、ESLint の除外の一覧 `tools/eslint/eslint-suppressions.json`（ファイルと規則ごとの件数）に入れて git で管理する。ESLint は一覧の件数を超える違反だけを報告し、一覧より違反が減ったファイルが残ると失敗する（`--pass-on-unpruned-suppressions` を指定しない）。違反を修正した作業は `npm run lint:eslint -- --prune-suppressions` で一覧の件数を減らして同じ commit に入れる。規則を追加したときだけ `--suppress-rule` でその規則の違反を一覧に加え、他の規則の件数を増やさない。一覧は ESLint が書き出す形式のまま持ち、Biome の検査と整形の対象から除外する
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | 除外の一覧 `tools/eslint/eslint-suppressions.json` | suppress・除外の一覧・eslint-disable | 設計書・コードに ESLint の違反を除外する一覧は無い（`suppress` はクリックの抑止の変数だけ） | 新規作成する |
 tags:
   - name: topic:検査
     main: true

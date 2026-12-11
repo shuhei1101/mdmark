@@ -8,10 +8,11 @@ constants:
     summary: '`export default` する Flat Config の配列。除外するファイルと規則のまとまりごとの対象を持つ'
     description: |-
       `basePath` をリポジトリの直下にし、`ignores` で `**/node_modules/**`・`**/dist/**`・JavaScript（`**/*.{js,mjs,cjs}`）を除外する。
-      複雑さの規則のまとまりの `files` は `src/**/*.ts`・`scripts/**/*.ts`・`vscode/src/**/*.{ts,tsx}`・`vscode/scripts/**/*.ts`・`plugin/**/*.ts`・`tests/**/*.{ts,tsx}`・`vscode/tests/**/*.{ts,tsx}`、他の規則のまとまりの `files` は `vscode/src/webview/**/*.{ts,tsx}`（ストーリーと `testing/` を含む）
+      複雑さと記載方法の規則のまとまりの `files` は `src/**/*.ts`・`scripts/**/*.ts`・`vscode/src/**/*.{ts,tsx}`・`vscode/scripts/**/*.ts`・`plugin/**/*.ts`・`tests/**/*.{ts,tsx}`・`vscode/tests/**/*.{ts,tsx}`、他の規則のまとまりの `files` は `vscode/src/webview/**/*.{ts,tsx}`（ストーリーと `testing/` を含む）。
+      Webview のまとまりは、複雑さと記載方法のまとまりの規則を上書きしない
     entries:
       - key: 型の情報
-        value: 'typescript-eslint の `recommendedTypeChecked`、`parserOptions.projectService: true`、`@typescript-eslint/no-deprecated`・`no-non-null-assertion`・`consistent-type-definitions: ["error", "type"]`'
+        value: 'Webview だけ。typescript-eslint の `recommendedTypeChecked`、`parserOptions.projectService: true`、`@typescript-eslint/no-deprecated`'
       - key: React
         value: '`eslint-plugin-react-hooks` の `recommended-latest`（React Compiler の規則を含む）'
       - key: アクセシビリティ
@@ -21,9 +22,11 @@ constants:
       - key: Tailwind
         value: '`eslint-plugin-better-tailwindcss` の `recommended-error`（`entryPoint` は `vscode/src/webview/shared/styles/panel.css`）から、整形の規則 `enforce-consistent-line-wrapping` を削除したものと、任意値の class（`[` を含む class）を禁じる `better-tailwindcss/no-restricted-classes`。登録の無い class の検査は、結合テストが探す `mdmark-` で始まる class を除く'
       - key: 複雑さ
-        value: '`complexity: ["error", 10]`・`max-depth: ["error", 4]`・`max-params: ["error", 3]`・`sonarjs/cognitive-complexity: ["error", 15]`（`eslint-plugin-sonarjs`）。このまとまりは typescript-eslint のパーサーだけを指定し、`projectService` を指定しない（4 規則は型の情報を使用しない）'
+        value: '`complexity: ["error", 10]`・`max-depth: ["error", 4]`・`max-params: ["error", 1]`・`sonarjs/cognitive-complexity: ["error", 15]`（`eslint-plugin-sonarjs`）。このまとまりは typescript-eslint のパーサーだけを指定し、`projectService` を指定しない（複雑さと記載方法の規則は型の情報を使用しない）'
       - key: 記載方法
-        value: '`func-style: ["error", "expression"]`・`no-restricted-syntax` で `TSEnumDeclaration` を禁じる・`import/no-default-export`（`*.stories.ts`・`*.stories.tsx` は除く）'
+        value: '複雑さと同じまとまりに、`func-style: ["error", "expression"]`・`@typescript-eslint/no-non-null-assertion`・`@typescript-eslint/consistent-type-definitions: ["error", "type"]`・`@typescript-eslint/no-explicit-any`・`@typescript-eslint/consistent-type-imports`・`import-x/no-default-export` を配置する。`import-x/no-default-export` はストーリー（`**/*.stories.{ts,tsx}`）と型の宣言（`**/*.d.ts`）では off にする'
+      - key: 禁じる構文
+        value: 複雑さと同じまとまりの `no-restricted-syntax` で、`TSEnumDeclaration`（`enum`）・継承を持たないクラス（`ClassDeclaration[superClass=null]`・`ClassExpression[superClass=null]`）・`<T>x` の断定（`TSTypeAssertion`）・`as` の断定（`TSAsExpression`）を止める。`as` は、断定する型が `const` か DOM の型（名前が `HTML*Element`・`SVG*Element`・`Element`・`Node`・`Text`・`ShadowRoot`・`Document`・`DocumentFragment`・`EventTarget`・`*Event`）の型の参照のものを除く。Error の派生・カスタム要素・ライブラリの型を継承するクラスは止めない。型の断定を `@typescript-eslint/consistent-type-assertions` でなく `no-restricted-syntax` で止めるのは、DOM の型への断定を型の名前で許可するため。構文ごとの `message` に規約『TypeScript のスタイル』の項目と書き換え方を記載する
       - key: Biome との重なり
         value: 整形は Biome が受け持つため、ESLint は整形の規則を持たない（Prettier は入れない。class の並びの規則は整形ではないため残す）
     refs:
