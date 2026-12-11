@@ -50,7 +50,6 @@ functions:
         condition: '`tools/eslint/node_modules/` が無く、`npm ci` が 1 で終わる'
         mock: 一時フォルダを `root` にし、`run` を npm には 1 を返却する関数に差し替える
         expected: 1 を返却し、ESLint を呼ばない
-    status: planned
     notes:
       除外の一覧の場所: 除外の一覧の場所は ESLint の既定（作業ディレクトリの `eslint-suppressions.json`）と異なるため、常に `--suppressions-location` で指定する。`--prune-suppressions`・`--suppress-rule` は `argv` で指定する
 lead: 'ESLint の道具が無ければ入れてから起動する処理を受け持ち、Webview の ESLint の起動を変えるときに参照する。'
