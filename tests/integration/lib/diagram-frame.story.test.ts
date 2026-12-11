@@ -441,9 +441,7 @@ test("test_resized", async () => {
     ].map((selector) =>
       page
         .locator(selector)
-        .evaluate((node) =>
-          unchecked<DOMRect>(node.getBoundingClientRect().toJSON()),
-        ),
+        .evaluate((node): DOMRect => node.getBoundingClientRect().toJSON()),
     ),
   );
   const strip = {

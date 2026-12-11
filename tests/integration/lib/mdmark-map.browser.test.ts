@@ -423,8 +423,8 @@ const MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/";
 
 /** CDP の送信と受信（`vitest/browser` の `cdp()` を使用する型） */
 type CdpSession = {
-  send: (args: { method: string; params?: unknown }) => Promise<unknown>;
-  on: (args: { event: string; handler: (params: unknown) => void }) => void;
+  send: (...args: [method: string, params?: unknown]) => Promise<unknown>;
+  on: (...args: [event: string, handler: (params: unknown) => void]) => void;
 };
 
 /** ArrayBuffer を base64 の文字にする */
@@ -441,40 +441,31 @@ const toBase64 = (buffer: ArrayBuffer): string => {
 /** jsDelivr の mermaid への要求を、結合テストの開発サーバーが配る同じ版の mermaid に差し替える。返却する関数で差し替えを削除する */
 const serveMermaidLocally = async (): Promise<() => Promise<void>> => {
   const session = unchecked<CdpSession>(cdp());
-  session.on({
-    event: "Fetch.requestPaused",
-    handler: (params: unknown) => {
-      const { requestId, request } = unchecked<{
-        requestId: string;
-        request: { url: string };
-      }>(params);
-      const rest = request.url.slice(MERMAID_CDN.length);
-      void fetch(`/fixtures/mermaid/map/${rest}`)
-        .then((response) => response.arrayBuffer())
-        .then((body) =>
-          session.send({
-            method: "Fetch.fulfillRequest",
-            params: {
-              requestId,
-              responseCode: 200,
-              responseHeaders: [
-                { name: "Content-Type", value: "text/javascript" },
-                { name: "Access-Control-Allow-Origin", value: "*" },
-              ],
-              body: toBase64(body),
-            },
-          }),
-        );
-    },
+  session.on("Fetch.requestPaused", (params: unknown) => {
+    const { requestId, request } = unchecked<{
+      requestId: string;
+      request: { url: string };
+    }>(params);
+    const rest = request.url.slice(MERMAID_CDN.length);
+    void fetch(`/fixtures/mermaid/map/${rest}`)
+      .then((response) => response.arrayBuffer())
+      .then((body) =>
+        session.send("Fetch.fulfillRequest", {
+          requestId,
+          responseCode: 200,
+          responseHeaders: [
+            { name: "Content-Type", value: "text/javascript" },
+            { name: "Access-Control-Allow-Origin", value: "*" },
+          ],
+          body: toBase64(body),
+        }),
+      );
   });
-  await session.send({
-    method: "Fetch.enable",
-    params: {
-      patterns: [{ urlPattern: `${MERMAID_CDN}*` }],
-    },
+  await session.send("Fetch.enable", {
+    patterns: [{ urlPattern: `${MERMAID_CDN}*` }],
   });
   return async () => {
-    await session.send({ method: "Fetch.disable" });
+    await session.send("Fetch.disable");
   };
 };
 

@@ -824,12 +824,12 @@ suite("ブラウザで開く", () => {
 /** `window.print` を呼ばれた時刻と、その時の `details` の開閉を記録する */
 const recordPrint = async (page: playwright.Page): Promise<void> => {
   await page.addInitScript(() => {
-    const target = unchecked<{ __prints: unknown[] }>(window);
-    target.__prints = [];
+    const records: unknown[] = [];
+    Reflect.set(window, "__prints", records);
     // ブラウザの印刷は、ダイアログの前後に beforeprint・afterprint を送信する
     window.print = () => {
       window.dispatchEvent(new Event("beforeprint"));
-      target.__prints.push({
+      records.push({
         drawn: document.querySelectorAll(".mdmark-embed[data-mdmark-drawn]")
           .length,
         details: [...document.querySelectorAll("details")].map(
@@ -846,10 +846,8 @@ const prints = async (
   page: playwright.Page,
 ): Promise<Array<{ drawn: number; details: boolean[] }>> => {
   return page.evaluate(
-    () =>
-      unchecked<{
-        __prints: Array<{ drawn: number; details: boolean[] }>;
-      }>(window).__prints,
+    (): Array<{ drawn: number; details: boolean[] }> =>
+      Reflect.get(window, "__prints"),
   );
 };
 
@@ -898,7 +896,7 @@ suite("PDF に印刷", () => {
     const exported = await openExported({ path, setup: recordPrint });
     try {
       await exported.page.waitForFunction(
-        () => unchecked<{ __prints: unknown[] }>(window).__prints.length > 0,
+        () => Number(Reflect.get(window, "__prints")?.length) > 0,
       );
       await sleep(500);
       const calls = await prints(exported.page);
@@ -980,10 +978,9 @@ suite("PDF に印刷", () => {
         await page.emulateMedia({ colorScheme: "dark" });
         // 印刷のダイアログの代わりに、呼ばれたことだけを記録する
         await page.addInitScript(() => {
-          const target = unchecked<{ __printed: boolean }>(window);
-          target.__printed = false;
+          Reflect.set(window, "__printed", false);
           window.print = () => {
-            target.__printed = true;
+            Reflect.set(window, "__printed", true);
           };
         });
       },
@@ -998,7 +995,7 @@ suite("PDF に印刷", () => {
       });
     try {
       await exported.page.waitForFunction(
-        () => unchecked<{ __printed: boolean }>(window).__printed,
+        () => Reflect.get(window, "__printed") === true,
       );
       // ダークの画面では theme-slate の暗い配色（印刷にする前に確認する）
       assert.strictEqual(await readLinkColor(), "rgb(125, 211, 252)");

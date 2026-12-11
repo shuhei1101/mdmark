@@ -397,25 +397,21 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async () => {
-    const axe = unchecked<{
-      axe: {
-        run: (args: { context: Element; options: object }) => Promise<{
-          violations: Array<{ nodes: Array<{ target: string[] }> }>;
+    const axe: {
+      run: (...args: [context: Element, options: object]) => Promise<{
+        violations: Array<{
+          nodes: Array<{ target: string[]; failureSummary?: string }>;
         }>;
-      };
-    }>(window).axe;
+      }>;
+    } = Reflect.get(window, "axe");
     const stage = document.querySelector(".mdmark-diagram-stage");
     if (!stage) throw new Error("図の中身が無い");
-    const result = await axe.run({
-      context: stage,
-      options: {
-        runOnly: { type: "rule", values: ["target-size"] },
-      },
+    const result = await axe.run(stage, {
+      runOnly: { type: "rule", values: ["target-size"] },
     });
     return result.violations.flatMap((violation) =>
       violation.nodes.map(
-        (node) =>
-          `${node.target.join(" ")} ${(unchecked<{ failureSummary?: string }>(node)).failureSummary ?? ""}`,
+        (node) => `${node.target.join(" ")} ${node.failureSummary ?? ""}`,
       ),
     );
   });

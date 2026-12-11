@@ -2397,20 +2397,17 @@ const tableAxeViolations = async ({
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async (ruleId) => {
-    const axe = unchecked<{
-      axe: {
-        run: (args: { context: Element; options: object }) => Promise<{
-          violations: Array<{ nodes: Array<{ target: string[] }> }>;
+    const axe: {
+      run: (...args: [context: Element, options: object]) => Promise<{
+        violations: Array<{
+          nodes: Array<{ target: string[]; failureSummary?: string }>;
         }>;
-      };
-    }>(window).axe;
+      }>;
+    } = Reflect.get(window, "axe");
     const table = document.querySelector("#storybook-root .mdmark-table");
     if (!table) throw new Error("表が無い");
-    const result = await axe.run({
-      context: table,
-      options: {
-        runOnly: { type: "rule", values: [ruleId] },
-      },
+    const result = await axe.run(table, {
+      runOnly: { type: "rule", values: [ruleId] },
     });
     return result.violations.flatMap((violation) =>
       violation.nodes.map((node) => node.target.join(" ")),
@@ -2912,8 +2909,7 @@ test("test_array_values_rendered", async () => {
   const cells = await bodyRowLocator(page).evaluateAll((rows) =>
     rows.map((row) => ({
       chips: row.children[4]?.querySelectorAll("span.mdmark-cell-chip").length,
-      values: unchecked<HTMLElement | undefined>(row.children[4])?.dataset
-        .values,
+      values: row.children[4]?.getAttribute("data-values") ?? undefined,
     })),
   );
   expect(cells.map((cell) => cell.chips)).toEqual([0, 0, 0, 0, 0]);

@@ -68,12 +68,15 @@ test("test_default_when_keyboard", async () => {
   // 準備
   const page = await holder.openStory({ id: "vscode-configband--default" });
   await page.evaluate(() => {
-    const target = unchecked<{ __clicks: number }>(window);
-    target.__clicks = 0;
+    Reflect.set(window, "__clicks", 0);
     document
       .querySelector('[data-action="openConfig"]')
       ?.addEventListener("click", () => {
-        target.__clicks += 1;
+        Reflect.set(
+          window,
+          "__clicks",
+          Number(Reflect.get(window, "__clicks")) + 1,
+        );
       });
   });
   // 実行
@@ -83,7 +86,7 @@ test("test_default_when_keyboard", async () => {
   const result = await page.evaluate(() => ({
     action: (document.activeElement as HTMLElement).dataset.action,
     outline: getComputedStyle(document.activeElement as Element).outlineStyle,
-    clicks: unchecked<{ __clicks: number }>(window).__clicks,
+    clicks: Number(Reflect.get(window, "__clicks")),
   }));
   expect(result.action).toBe("openConfig");
   expect(result.outline).not.toBe("none");

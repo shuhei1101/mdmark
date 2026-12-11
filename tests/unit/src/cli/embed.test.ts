@@ -312,7 +312,7 @@ test("test_create_viewer_entry", async () => {
   expect(source).toContain('() => import("/w/ext.js")');
   expect(staticImports).not.toContain("https://cdn.example/chart.js");
   expect(staticImports).not.toContain("/w/ext.js");
-  expect(source.match(/startViewer\(document,/g)).toHaveLength(1);
+  expect(source.match(/startViewer\(\{ doc: document,/g)).toHaveLength(1);
 });
 
 // 埋めるものが無ければ起動の処理だけを取り込む（正常系）
@@ -356,7 +356,7 @@ test("test_create_viewer_entry_when_mermaid", async () => {
         line.includes(JSON.stringify(url)),
     );
   expect(mermaidImports).toHaveLength(1);
-  expect(source).toMatch(/startViewer\(document,[\s\S]*\bmermaid\b/);
+  expect(source).toMatch(/startViewer\(\{ doc: document,[\s\S]*\bmermaid\b/);
 });
 
 // 隠すときは範囲のスクリプトの表の鍵を仮の文字列で記載する（正常系）
@@ -397,7 +397,7 @@ const writeViewerFixture = async ({
     root: dir,
     files: {
       "viewer.js":
-        "export function startViewer(doc, embedded) { globalThis.__embedded = embedded; }\n",
+        "export function startViewer({ doc, embedded }) { globalThis.__embedded = embedded; }\n",
       "ext.js": extension,
       "part.js": 'export const partMarker = "part-module-marker";\n',
     },
@@ -408,7 +408,7 @@ const writeViewerFixture = async ({
 const fixtureEntry = (dir: string): string => {
   return [
     `import { startViewer } from ${JSON.stringify(join(dir, "viewer.js"))};`,
-    `startViewer(document, { parts: {}, libraries: {}, extensions: [() => import(${JSON.stringify(join(dir, "ext.js"))})] });`,
+    `startViewer({ doc: document, embedded: { parts: {}, libraries: {}, extensions: [() => import(${JSON.stringify(join(dir, "ext.js"))})] } });`,
   ].join("\n");
 };
 

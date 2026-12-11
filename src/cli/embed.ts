@@ -207,7 +207,7 @@ const partsEntry = (options: {
   };
 };
 
-/** 起動の処理・部品・色分けを静的な `import`、外部ライブラリと拡張をリテラルの動的 `import()` を返却する関数で取り込み、`startViewer(document, 埋めたモジュール)` を呼ぶ入口のモジュールのソースを返却する */
+/** 起動の処理・部品・色分けを静的な `import`、外部ライブラリと拡張をリテラルの動的 `import()` を返却する関数で取り込み、`startViewer({ doc: document, embedded: 埋めたモジュール })` を呼ぶ入口のモジュールのソースを返却する */
 export const createViewerEntry = (options: {
   /** `dist/viewer.js` の絶対パス */
   viewer: string;
@@ -243,7 +243,7 @@ export const createViewerEntry = (options: {
   });
   const mermaid = embeds.mermaid ? ", mermaid: mermaidModule" : "";
   lines.push(
-    `startViewer(document, { parts: ${parts.argument}${syntax.argument}${mermaid}, libraries: { ${libraries} }, extensions: [${extensions}]${htmlScripts} });`,
+    `startViewer({ doc: document, embedded: { parts: ${parts.argument}${syntax.argument}${mermaid}, libraries: { ${libraries} }, extensions: [${extensions}]${htmlScripts} } });`,
   );
   return `${lines.join("\n")}\n`;
 };

@@ -397,10 +397,10 @@ export const openWithCsp = async ({
     viewport: { width: 1200, height: 800 },
   });
   await page.addInitScript(() => {
-    const store = unchecked<{ __violations: string[] }>(globalThis);
-    store.__violations = [];
+    const violations: string[] = [];
+    Reflect.set(globalThis, "__violations", violations);
     document.addEventListener("securitypolicyviolation", (event) => {
-      store.__violations.push(`${event.violatedDirective} ${event.blockedURI}`);
+      violations.push(`${event.violatedDirective} ${event.blockedURI}`);
     });
   });
   const inlineUrls: string[] = [];
@@ -422,9 +422,7 @@ export const openWithCsp = async ({
   return {
     page,
     violations: () =>
-      page.evaluate(
-        () => unchecked<{ __violations: string[] }>(globalThis).__violations,
-      ),
+      page.evaluate((): string[] => Reflect.get(globalThis, "__violations")),
     inlineUrlScripts: () => inlineUrls,
     consoleErrors: () => errors,
     close: async () => {

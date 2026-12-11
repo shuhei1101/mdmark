@@ -902,7 +902,7 @@ test("test_shared_side", async () => {
         return {
           id: path.getAttribute("data-wire") ?? "",
           start: points[0] satisfies number[],
-          end: defined(points.at(-1)),
+          end: points.at(-1) ?? [],
         };
       }),
     );
