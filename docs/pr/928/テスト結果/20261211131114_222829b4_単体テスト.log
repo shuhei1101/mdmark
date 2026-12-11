@@ -1,0 +1,742 @@
+# 単体テスト（Red）: commit 222829b4
+# 実行: npx vitest run --project 'unit*' tests/unit/src/compare tests/unit/src/cli/check.test.ts tests/unit/src/diff/diff-side-by-side.part.test.ts tests/unit/src/diff/diff-message.part.test.ts tests/unit/src/map/mindmap-view.browser.test.ts tests/unit/src/mdmark-style/document-parts.test.ts
+# 失敗 36 件は全て実装が無いことによる（実装のファイルが無い・checkCompares が無い・identical と heading が未対応・マインドマップの幅を切り捨てて測る・compare の記法が未登録）
+# test_render_stack_compare は実行前から pass する。renderStack（src/mdmark-style/document-parts.tsx、commit 05322626）が区切りの title の有無で見出しと字下げを描き、stack の kind で分岐しないため。実装の工程では stack の kind に compare を追加し、blocks.ts（MOD-472-353）で compare の範囲を stack にする変更が残る（振る舞いを変えない変更で Red にならない）
+
+
+ RUN  v5.0.4 /home/shuhei2441/repo/mdmark/.claude/worktrees/feat-lib-compare-mindmap-measure-test-deps
+
+ ❯ |unit| tests/unit/src/diff/diff-message.part.test.ts (1 test | 1 failed) 84ms
+   × test_render_diff_message 83ms
+ ❯ |unit| tests/unit/src/compare/compare.part.test.ts (8 tests | 8 failed) 13ms
+   × test_render_compare 6ms
+   × test_render_compare_when_tabs 0ms
+   × test_render_compare_when_side_by_side 0ms
+   × test_render_compare_when_inline 0ms
+   × test_render_compare_when_code_and_table 0ms
+   × test_render_compare_when_identical 0ms
+   × test_render_compare_when_collapsed 0ms
+   × test_render_compare_when_sources 0ms
+ ❯ |unit| tests/unit/src/diff/diff-side-by-side.part.test.ts (3 tests | 1 failed) 493ms
+   × test_render_diff_side_by_side_when_heading 4ms
+ ❯ |unit| tests/unit/src/compare/compare.syntax.test.ts (9 tests | 9 failed) 40ms
+   × test_build_compare 24ms
+   × test_build_compare_when_three_texts 4ms
+   × test_build_compare_when_unknown_mode 2ms
+   × test_build_compare_when_collapsed 4ms
+   × test_build_compare_when_sources 3ms
+   × test_read_compare_options 0ms
+   × test_read_compare_options_when_none 0ms
+   × test_split_compare_texts 0ms
+   × test_split_compare_texts_when_no_heading 0ms
+ ❯ |unit-browser (chromium)| tests/unit/src/compare/rows.browser.test.ts (6 tests | 6 failed) 699ms
+   × test_pair_compare_rows 283ms
+   × test_pair_compare_rows_when_code_and_table 78ms
+   × test_pair_compare_rows_when_identical 52ms
+   × test_pair_list_items 125ms
+   × test_pair_code_lines 80ms
+   × test_pair_table_rows 80ms
+ ❯ |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts (11 tests | 1 failed) 499ms
+   × test_attach_map_mindmap_when_fractional_width 184ms
+ ❯ |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts (8 tests | 8 failed) 830ms
+   × test_attach_compare 286ms
+   × test_attach_compare_when_switched 94ms
+   × test_attach_compare_when_arrow_key 68ms
+   × test_attach_compare_when_narrow 108ms
+   × test_attach_compare_when_print_narrow 64ms
+   × test_attach_compare_when_detached 80ms
+   × test_attach_compare_when_tabs 66ms
+   × test_attach_compare_when_print_tabs 64ms
+ ❯ |unit| tests/unit/src/cli/check.test.ts (40 tests | 2 failed) 2373ms
+   × test_check_compares 3ms
+   × test_check_compares_when_disabled 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/src/cli/check.test.ts > test_check_compares
+TypeError: checkCompares is not a function
+ ❯ tests/unit/src/cli/check.test.ts:976:18
+    974|   const markdown = lines.join("\n");
+    975|   // 実行
+    976|   const issues = checkCompares(
+       |                  ^
+    977|     [{ path: "docs/a.md", markdown }],
+    978|     resolveConfig({}),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/36]⎯
+
+ FAIL  |unit| tests/unit/src/cli/check.test.ts > test_check_compares_when_disabled
+TypeError: checkCompares is not a function
+ ❯ tests/unit/src/cli/check.test.ts:1002:18
+    1000|   ].join("\n");
+    1001|   // 実行
+    1002|   const issues = checkCompares([{ path: "a.md", markdown }], resolveCo…
+       |                  ^
+    1003|   // 検証
+    1004|   expect(issues).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:120:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare_when_tabs
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:135:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare_when_side_by_side
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:168:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare_when_inline
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:192:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare_when_code_and_table
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:222:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare_when_identical
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:245:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare_when_collapsed
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:278:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.part.test.ts > test_render_compare_when_sources
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadPart tests/unit/src/compare/compare.part.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.part.test.ts:309:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_build_compare
+AssertionError: expected '\n<h3 class="mdmark-heading" id="変更前"…' to contain '<div class="mdmark-compare" data-mode…'
+
+- Expected
++ Received
+
+- <div class="mdmark-compare" data-mode="tabs">
++
++ <h3 class="mdmark-heading" id="変更前">変更前<a class="mdmark-anchor" href="#変更前" aria-label="「変更前」へのリンク"></a></h3><div class="mdmark-section-body" id="section-変更前" data-section="open"><ul>
++ <li>変更前の項目</li>
++ </ul>
++ </div><h3 class="mdmark-heading" id="変更後">変更後<a class="mdmark-anchor" href="#変更後" aria-label="「変更後」へのリンク"></a></h3><div class="mdmark-section-body" id="section-変更後" data-section="open"><ul>
++ <li>変更後の項目</li>
++ </ul>
++
++ </div>
+
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:41:16
+     39|   const { html } = renderDoc(markdown);
+     40|   // 検証
+     41|   expect(html).toContain('<div class="mdmark-compare" data-mode="tabs"…
+       |                ^
+     42|   expect(matches(html, /class="mdmark-compare-text"/g)).toHaveLength(2…
+     43|   const names = [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_build_compare_when_three_texts
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:59:20
+     57|   // 検証
+     58|   const warnings = findTags(html, "mdmark-syntax-warning");
+     59|   expect(warnings).toHaveLength(1);
+       |                    ^
+     60|   const warning = html.slice(0, html.indexOf("<h3"));
+     61|   expect(plainText(warning)).toContain("3");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_build_compare_when_unknown_mode
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:76:51
+     74|   const { html } = renderDoc(markdown);
+     75|   // 検証
+     76|   expect(findTags(html, "mdmark-syntax-warning")).toHaveLength(1);
+       |                                                   ^
+     77|   const warning = plainText(html.slice(0, html.indexOf("mdmark-compare…
+     78|   for (const word of ["split", "tabs", "side-by-side", "inline"]) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_build_compare_when_collapsed
+AssertionError: expected '\n<h3 class="mdmark-heading" id="変更前"…' to contain '<details class="mdmark-collapsible"><…'
+
+- Expected
++ Received
+
+- <details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary><div class="mdmark-compare"
++
++ <h3 class="mdmark-heading" id="変更前">変更前<a class="mdmark-anchor" href="#変更前" aria-label="「変更前」へのリンク"></a></h3><div class="mdmark-section-body" id="section-変更前" data-section="open"><ul>
++ <li>変更前の項目</li>
++ </ul>
++ </div><h3 class="mdmark-heading" id="変更後">変更後<a class="mdmark-anchor" href="#変更後" aria-label="「変更後」へのリンク"></a></h3><div class="mdmark-section-body" id="section-変更後" data-section="open"><ul>
++ <li>変更後の項目</li>
++ </ul>
++
++ </div>
+
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:94:16
+     92|   const { html } = renderDoc(markdown);
+     93|   // 検証
+     94|   expect(html).toContain(
+       |                ^
+     95|     '<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary…
+     96|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_build_compare_when_sources
+AssertionError: expected [] to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:121:17
+    119|   // 検証
+    120|   const texts = findTags(html, 'class="mdmark-compare-text"');
+    121|   expect(texts).toHaveLength(2);
+       |                 ^
+    122|   expect(texts[0]).toMatch(/data-source="[^"]*A &amp; B[^"]*"/);
+    123|   expect(texts[0]).toContain('data-source-line="4"');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_read_compare_options
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadCompare tests/unit/src/compare/compare.syntax.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:130:40
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_read_compare_options_when_none
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadCompare tests/unit/src/compare/compare.syntax.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:149:40
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_split_compare_texts
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadCompare tests/unit/src/compare/compare.syntax.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:169:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/36]⎯
+
+ FAIL  |unit| tests/unit/src/compare/compare.syntax.test.ts > test_split_compare_texts_when_no_heading
+Error: 実装のファイルがありません
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadCompare tests/unit/src/compare/compare.syntax.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.syntax.test.ts:204:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/36]⎯
+
+ FAIL  |unit| tests/unit/src/diff/diff-message.part.test.ts > test_render_diff_message
+AssertionError: expected 'undefined' to contain '差分なし'
+
+Expected: "差分なし"
+Received: "undefined"
+
+ ❯ tests/unit/src/diff/diff-message.part.test.ts:31:32
+     29|   expect(plainText(loadingPlain)).toContain("変更を読み込んでいます");
+     30|   expect(loadingPlain).not.toContain("mdmark-diff-spinner");
+     31|   expect(plainText(identical)).toContain("差分なし");
+       |                                ^
+     32| });
+     33|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/36]⎯
+
+ FAIL  |unit| tests/unit/src/diff/diff-side-by-side.part.test.ts > test_render_diff_side_by_side_when_heading
+AssertionError: expected '前: 初版' to contain '変更前'
+
+Expected: "変更前"
+Received: "前: 初版"
+
+ ❯ tests/unit/src/diff/diff-side-by-side.part.test.ts:116:18
+    114|   const before = innerHtml(wide, 'id="mdmark-diff-panel-1-before"');
+    115|   const after = innerHtml(wide, 'id="mdmark-diff-panel-1-after"');
+    116|   expect(before).toContain("変更前");
+       |                  ^
+    117|   expect(after).toContain("変更後");
+    118|   expect(before).not.toContain("前: ");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ attach tests/unit/src/compare/compare.interact.browser.test.ts:52:35
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:97:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_switched
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare_when_switched.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ attach tests/unit/src/compare/compare.interact.browser.test.ts:52:35
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:107:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_arrow_key
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare_when_arrow_key.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ attach tests/unit/src/compare/compare.interact.browser.test.ts:52:35
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:121:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_narrow
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare_when_narrow.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ attach tests/unit/src/compare/compare.interact.browser.test.ts:52:35
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:136:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_print_narrow
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare_when_print_narrow.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ attach tests/unit/src/compare/compare.interact.browser.test.ts:52:35
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:152:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_detached
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare_when_detached.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:167:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_tabs
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare_when_tabs.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ attach tests/unit/src/compare/compare.interact.browser.test.ts:52:35
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:182:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/compare.interact.browser.test.ts > test_attach_compare_when_print_tabs
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/compare.interact.browser.test.ts/test_attach_compare_when_print_tabs.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadInteract tests/unit/src/compare/compare.interact.browser.test.ts:13:3
+ ❯ attach tests/unit/src/compare/compare.interact.browser.test.ts:52:35
+ ❯ tests/unit/src/compare/compare.interact.browser.test.ts:208:9
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/rows.browser.test.ts > test_pair_compare_rows
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/rows.browser.test.ts/test_pair_compare_rows.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadRows tests/unit/src/compare/rows.browser.test.ts:9:3
+ ❯ tests/unit/src/compare/rows.browser.test.ts:79:37
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/rows.browser.test.ts > test_pair_compare_rows_when_code_and_table
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/rows.browser.test.ts/test_pair_compare_rows_when_code_and_table.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadRows tests/unit/src/compare/rows.browser.test.ts:9:3
+ ❯ tests/unit/src/compare/rows.browser.test.ts:94:37
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/rows.browser.test.ts > test_pair_compare_rows_when_identical
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/rows.browser.test.ts/test_pair_compare_rows_when_identical.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadRows tests/unit/src/compare/rows.browser.test.ts:9:3
+ ❯ tests/unit/src/compare/rows.browser.test.ts:113:37
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/rows.browser.test.ts > test_pair_list_items
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/rows.browser.test.ts/test_pair_list_items.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadRows tests/unit/src/compare/rows.browser.test.ts:9:3
+ ❯ tests/unit/src/compare/rows.browser.test.ts:129:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/rows.browser.test.ts > test_pair_code_lines
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/rows.browser.test.ts/test_pair_code_lines.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadRows tests/unit/src/compare/rows.browser.test.ts:9:3
+ ❯ tests/unit/src/compare/rows.browser.test.ts:163:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/compare/rows.browser.test.ts > test_pair_table_rows
+Error: 実装のファイルがありません
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/rows.browser.test.ts/test_pair_table_rows.png
+
+ ❯ loadSource tests/unit/helpers/lazy.ts:7:27
+      5|   const loader = Object.values(loaders)[0];
+      6|   if (loader === undefined) {
+      7|     return Promise.reject(new Error("実装のファイルがありません"));
+       |                           ^
+      8|   }
+      9|   return loader();
+ ❯ loadRows tests/unit/src/compare/rows.browser.test.ts:9:3
+ ❯ tests/unit/src/compare/rows.browser.test.ts:201:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:4120:35
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:26
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5721:20
+ ❯ runWithCancel node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5716:10
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5705:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/36]⎯
+
+ FAIL  |unit-browser (chromium)| tests/unit/src/map/mindmap-view.browser.test.ts > test_attach_map_mindmap_when_fractional_width
+AssertionError: expected 149 to be greater than or equal to 149.390625
+
+Failure screenshot:
+  - .vitest/attachments/failure-screenshots/mindmap-view.browser.test.ts/test_attach_map_mindmap_when_fractional_width.png
+
+ ❯ tests/unit/src/map/mindmap-view.browser.test.ts:148:25
+    146|     const lineHeight = name.getBoundingClientRect().height;
+    147|     expect(measuredWidth - Math.floor(measuredWidth)).toBeCloseTo(0.4,…
+    148|     expect(placedWidth).toBeGreaterThanOrEqual(measuredWidth);
+       |                         ^
+    149|     expect(placedNameHeight).toBe(lineHeight);
+    150|   } finally {
+ ❯ node_modules/.vite/vitest/72d889179a05531fdf8a120ba4a59c85ced67e0f/deps/plugins.DPQHVT0p-DBatioj1.js?v=a52c0088:5230:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/36]⎯
+
+
+ Test Files  8 failed | 1 passed (9)
+      Tests  36 failed | 56 passed (92)
+   Start at  13:10:46
+   Duration  3.38s (tests 42%, transform 28%, worker 20%, import 10%)
+

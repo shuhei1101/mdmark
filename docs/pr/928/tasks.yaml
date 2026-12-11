@@ -90,7 +90,9 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T03:48:36.332360+00:00'
   - process: 単体テスト作成
-    status: todo
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T04:11:23.741563+00:00'
   - process: 実装
     status: todo
     note: '`schemas/marks/compare.schema.json` の新規作成、`schemas/mdmark.config.schema.json` の `features.compare` の追加、`migrations/no-steps.yaml` の行の追加（設定のスキーマを変えるため）'
