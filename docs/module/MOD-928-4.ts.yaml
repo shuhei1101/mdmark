@@ -105,7 +105,7 @@ functions:
       `before` は 1 つ目のコードブロックを複製し、削除した行に `data-kind="del"` を付け、2 つ目だけにある行の位置に `aria-hidden` の空きの行を入れる。
       `after` は 2 つ目を複製し、追加した行に `data-kind="add"` を付け、1 つ目だけにある行の位置に空きの行を入れる。
       `merged` は 2 つ目を複製し、削除した行を追加した行の前に配置して、どちらも `data-kind` を付ける。
-      行に `data-kind` を持つ `pre` には、コードブロックの行のマーカーと同じく class `mdmark-code-signs` を付ける。
+      行に分け直した `pre` には class `mdmark-code-lines` を、行に `data-kind` を持つ `pre` には class `mdmark-code-signs` を、コードブロックの行のマーカーと同じく付ける。
     args:
       - name: options
         type: '{ before: HTMLElement; after: HTMLElement; engine: DiffEngine }'
@@ -122,7 +122,7 @@ functions:
         summary: 変えた行だけに data-kind を付ける
         condition: 5 行の `yaml` のコードブロックと、3 行目を書き換えたコードブロック
         mock: なし
-        expected: '`before` は 3 行目が `data-kind="del"` で空きの行が 1 つ、`after` は 3 行目が `data-kind="add"` で空きの行が 1 つ、`merged` は 6 行で `del` の行が `add` の行の前。空きの行は `aria-hidden="true"`'
+        expected: '`before` は 3 行目が `data-kind="del"` で空きの行が 1 つ、`after` は 3 行目が `data-kind="add"` で空きの行が 1 つ、`merged` は 6 行で `del` の行が `add` の行の前。空きの行は `aria-hidden="true"`。3 つの `pre` は class `mdmark-code-lines`・`mdmark-code-signs` を持つ'
   - name: pairTableRows
     title: 表を行の単位の組にする
     container: src/compare/rows.ts
