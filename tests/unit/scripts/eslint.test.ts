@@ -34,7 +34,7 @@ test("test_run_eslint", async () => {
   const { calls, run } = createRun(() => 0);
 
   // 実行
-  const code = await runEslint(["a.ts"], { root, run });
+  const code = await runEslint({ argv: ["a.ts"], options: { root, run } });
 
   // 検証
   expect(code).toBe(0);
@@ -61,7 +61,7 @@ test("test_run_eslint_when_not_installed", async () => {
   const { calls, run } = createRun(() => 0);
 
   // 実行
-  const code = await runEslint(["a.ts"], { root, run });
+  const code = await runEslint({ argv: ["a.ts"], options: { root, run } });
 
   // 検証
   expect(code).toBe(0);
@@ -90,7 +90,7 @@ test("test_run_eslint_when_install_fails", async () => {
   const { calls, run } = createRun((command) => (command === "npm" ? 1 : 0));
 
   // 実行
-  const code = await runEslint(["a.ts"], { root, run });
+  const code = await runEslint({ argv: ["a.ts"], options: { root, run } });
 
   // 検証
   expect(code).toBe(1);

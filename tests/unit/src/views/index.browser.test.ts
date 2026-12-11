@@ -74,7 +74,7 @@ test("test_draw_view", async () => {
   const el = createHost();
   // 実行
   detachers.push(
-    drawView(el, { columns: COLUMNS, items: ITEMS, group: "状態" }),
+    drawView({ el, opts: { columns: COLUMNS, items: ITEMS, group: "状態" } }),
   );
   // 検証
   expect(el.querySelector(":scope > .mdmark > .mdmark-view")).not.toBeNull();
@@ -99,12 +99,15 @@ test("test_draw_view_when_filtered", async () => {
   const { drawView } = await loadViews();
   const el = createHost();
   detachers.push(
-    drawView(el, {
-      columns: COLUMNS,
-      items: ITEMS,
-      group: "状態",
-      default: "table",
-      filter: { 担当: "select" },
+    drawView({
+      el,
+      opts: {
+        columns: COLUMNS,
+        items: ITEMS,
+        group: "状態",
+        default: "table",
+        filter: { 担当: "select" },
+      },
     }),
   );
   const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
@@ -132,13 +135,16 @@ test("test_draw_view_when_sort_order", async () => {
   const { drawView } = await loadViews();
   const el = createHost();
   detachers.push(
-    drawView(el, {
-      columns: COLUMNS,
-      items: ITEMS,
-      group: "状態",
-      default: "table",
-      sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
-    } as Parameters<typeof drawView>[1]),
+    drawView({
+      el,
+      opts: {
+        columns: COLUMNS,
+        items: ITEMS,
+        group: "状態",
+        default: "table",
+        sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
+      } as Parameters<typeof drawView>[1],
+    }),
   );
   const wrapper = el.querySelector<HTMLElement>(
     ".mdmark-view-table .mdmark-table",
@@ -161,10 +167,13 @@ test("test_draw_view_when_destroyed", async () => {
   // 準備
   const { drawView } = await loadViews();
   const el = createHost();
-  const detach = drawView(el, {
-    columns: COLUMNS,
-    items: ITEMS,
-    group: "状態",
+  const detach = drawView({
+    el,
+    opts: {
+      columns: COLUMNS,
+      items: ITEMS,
+      group: "状態",
+    },
   });
   // 実行
   detach();
@@ -241,14 +250,14 @@ test("test_draw_view_when_item_clicked", async () => {
   const el = createHost();
   const clicks: string[] = [];
   detachers.push(
-    drawView(
+    drawView({
       el,
-      { columns: COLUMNS, items: ITEMS, group: "状態" },
-      {
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: {
         keys: ["K1", "K2", "K3", "K4", "K5"],
         onItemClick: (key: string) => clicks.push(key),
       },
-    ),
+    }),
   );
   // 実行
   el.querySelector<HTMLElement>('.mdmark-view-card[data-key="K2"]')?.click();
@@ -309,12 +318,16 @@ test("test_draw_view_when_card_rendered", async () => {
   const clicked: string[] = [];
   // 実行
   detachers.push(
-    drawView(el, { columns: COLUMNS, items: ITEMS, group: "状態" }, {
-      keys: KEYS,
-      renderCard: starCard,
-      selected: "T2",
-      onItemClick: (key: string) => clicked.push(key),
-    } as Parameters<typeof drawView>[2]),
+    drawView({
+      el,
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: {
+        keys: KEYS,
+        renderCard: starCard,
+        selected: "T2",
+        onItemClick: (key: string) => clicked.push(key),
+      } as Parameters<typeof drawView>[2],
+    }),
   );
   boardCard(el, "T1").querySelector<HTMLButtonElement>(".app-star")?.click();
   // 検証
@@ -429,16 +442,16 @@ test("test_select_view_item", async () => {
   const { drawView, selectViewItem } = await loadViews();
   const el = createHost();
   detachers.push(
-    drawView(
+    drawView({
       el,
-      {
+      opts: {
         columns: COLUMNS,
         items: ITEMS,
         group: "状態",
         filter: { 状態: "select" },
       },
-      { keys: KEYS, selected: "T2" } as Parameters<typeof drawView>[2],
-    ),
+      hooks: { keys: KEYS, selected: "T2" } as Parameters<typeof drawView>[2],
+    }),
   );
   switchButton(el, "table").click();
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
@@ -454,7 +467,7 @@ test("test_select_view_item", async () => {
   const root = el.querySelector(":scope > .mdmark");
   const shownBefore = visibleRows(el);
   // 実行
-  selectViewItem(el, "T3");
+  selectViewItem({ el, key: "T3" });
   // 検証
   expect(selectedKeys(el).sort()).toEqual(["li:T3", "tr:T3"]);
   expect(switchButton(el, "table").getAttribute("aria-pressed")).toBe("true");
@@ -470,15 +483,15 @@ test("test_draw_view_when_board_options", async () => {
   const el = createHost();
   // 実行
   detachers.push(
-    drawView(
+    drawView({
       el,
-      {
+      opts: {
         columns: COLUMNS,
         items: ITEMS,
         group: "状態",
         filter: { 担当: "select" },
       },
-      {
+      hooks: {
         keys: KEYS,
         order: ["完了", "保留", "進行中", "未着手"],
         columnEmptyText: { 保留: "保留中の項目はありません" },
@@ -486,7 +499,7 @@ test("test_draw_view_when_board_options", async () => {
         filterDrawer: false,
         stacked: true,
       } as Parameters<typeof drawView>[2],
-    ),
+    }),
   );
   // 検証
   expect(columnNames(el)).toEqual(["完了", "保留", "進行中", "未着手"]);
@@ -549,11 +562,11 @@ async function wideBoard(hooks: Record<string, unknown>): Promise<HTMLElement> {
   const el = createHost();
   el.style.width = "600px";
   detachers.push(
-    drawView(
+    drawView({
       el,
-      { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
-      hooks as Parameters<typeof drawView>[2],
-    ),
+      opts: { columns: COLUMNS, items: WIDE_ITEMS, group: "状態" },
+      hooks: hooks as Parameters<typeof drawView>[2],
+    }),
   );
   return el;
 }
@@ -649,11 +662,11 @@ test("test_set_view_stacked", async () => {
   };
   const el = createHost();
   detachers.push(
-    views.drawView(
+    views.drawView({
       el,
-      { columns: COLUMNS, items: ITEMS, group: "状態" },
-      { keys: KEYS },
-    ),
+      opts: { columns: COLUMNS, items: ITEMS, group: "状態" },
+      hooks: { keys: KEYS },
+    }),
   );
   const board = el.querySelector(".mdmark-view-board");
   const second = el.querySelectorAll<HTMLElement>(

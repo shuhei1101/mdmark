@@ -50,7 +50,7 @@ test("test_render", async () => {
   // 準備
   const { render } = await loadRender();
   // 実行
-  const html = render("# 見出し");
+  const html = render({ markdown: "# 見出し" });
   // 検証
   expect(html).toMatch(/<h1[^>]*>見出し/);
 });
@@ -133,7 +133,10 @@ test("test_render_when_aliases", async () => {
     },
   ];
   // 実行
-  const html = render("ワークスペースと単体テストを実行する。\n", { aliases });
+  const html = render({
+    markdown: "ワークスペースと単体テストを実行する。\n",
+    aliases,
+  });
   // 検証
   // 下線の単語の隣に、種類の区分と内容を持つツールチップがある
   expect(html).toMatch(/<span class="mdmark-term"[^>]*>ワークスペース<\/span>/);
@@ -179,7 +182,10 @@ test("test_collect_warnings", async () => {
     { line: 22, kind: "syntax_warning" },
   ]);
   // 本文と項目をつなぐ空白は画面の文字に無いため、空白を除いて比べる
-  const text = plainText(render(WARNINGS_MARKDOWN)).replace(/\s+/g, "");
+  const text = plainText(render({ markdown: WARNINGS_MARKDOWN })).replace(
+    /\s+/g,
+    "",
+  );
   for (const warning of warnings) {
     expect(text).toContain(warning.message.replace(/\s+/g, ""));
   }

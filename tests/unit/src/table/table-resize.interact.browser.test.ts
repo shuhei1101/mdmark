@@ -105,10 +105,13 @@ test("test_attach_column_resize_when_dragged", async () => {
   const { table, headCells, handles } = resizableTable();
   const onResize = vi.fn();
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => 2000,
-      onResize,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize,
+      },
     }),
   );
   const before = headCells.map((cell) => cell.offsetWidth);
@@ -139,11 +142,14 @@ test("test_attach_column_resize_when_auto_width", async () => {
   table.setAttribute("data-auto-width", "");
   const calls: string[] = [];
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => 2000,
-      onResize: () => calls.push("resize"),
-      onWidthWritten: () => calls.push("written"),
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize: () => calls.push("resize"),
+        onWidthWritten: () => calls.push("written"),
+      },
     }),
   );
   // 実行: 1 列目のつまみを右へ 80px 動かす
@@ -163,10 +169,13 @@ test("test_attach_column_resize_when_key", async () => {
   const { attachColumnResize } = await loadResize();
   const { table, headCells, handles } = resizableTable();
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => 2000,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize: () => undefined,
+      },
     }),
   );
   const before = headCells[0].offsetWidth;
@@ -223,10 +232,13 @@ test("test_attach_column_resize_when_clamped", async () => {
   );
   first.style.setProperty("--mdmark-column-head-width", `${headWidth}px`);
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => 200,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 200,
+        onResize: () => undefined,
+      },
     }),
   );
   // 実行: 右へ 2000px
@@ -253,10 +265,13 @@ test("test_attach_column_resize_when_double_tap", async () => {
   const { attachColumnResize } = await loadResize();
   const { table, headCells, handles } = resizableTable();
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => 2000,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize: () => undefined,
+      },
     }),
   );
   const before = headCells[0].offsetWidth;
@@ -289,10 +304,13 @@ test("test_attach_column_resize_when_detached", async () => {
   addStyles();
   const { attachColumnResize } = await loadResize();
   const { table, headCells, handles } = resizableTable();
-  const { detach } = attachColumnResize(table, {
-    headCells,
-    maxWidth: () => 2000,
-    onResize: () => undefined,
+  const { detach } = attachColumnResize({
+    table,
+    options: {
+      headCells,
+      maxWidth: () => 2000,
+      onResize: () => undefined,
+    },
   });
   const before = headCells[0].offsetWidth;
   press(handles[0], "ArrowRight");
@@ -314,10 +332,13 @@ test("test_attach_column_resize_when_max_below_width", async () => {
   const width = headCells[0].offsetWidth;
   // 実行
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => width - 40,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => width - 40,
+        onResize: () => undefined,
+      },
     }),
   );
   // 検証
@@ -342,10 +363,13 @@ test("test_attach_column_resize_when_not_laid_out", async () => {
   root.style.display = "none";
   // 実行
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => table.parentElement?.clientWidth ?? 0,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => table.parentElement?.clientWidth ?? 0,
+        onResize: () => undefined,
+      },
     }),
   );
   // 検証
@@ -370,10 +394,13 @@ test("test_attach_column_resize_when_content_width", async () => {
   const { table, headCells, handles } = resizableTable();
   headCells[0]?.style.setProperty("--mdmark-column-content-width", "320px");
   track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => 2000,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 2000,
+        onResize: () => undefined,
+      },
     }),
   );
   // 実行
@@ -396,10 +423,13 @@ test("test_attach_column_resize_when_attached_after", async () => {
   }
   root.remove();
   const { refreshValues } = track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => 400,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => 400,
+        onResize: () => undefined,
+      },
     }),
   );
   // 検証: 取り付ける前も NaN でない整数
@@ -432,10 +462,13 @@ test("test_attach_column_resize_when_refreshed_after_max_changed", async () => {
   const { table, headCells, handles } = resizableTable();
   let limit = 800;
   const { refreshValues } = track(
-    attachColumnResize(table, {
-      headCells,
-      maxWidth: () => limit,
-      onResize: () => undefined,
+    attachColumnResize({
+      table,
+      options: {
+        headCells,
+        maxWidth: () => limit,
+        onResize: () => undefined,
+      },
     }),
   );
   for (const handle of handles) {

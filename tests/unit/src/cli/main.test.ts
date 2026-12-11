@@ -25,7 +25,7 @@ test("test_main", async () => {
   const dir = await createTempDir();
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await main(["init", dir], io, failingAsk);
+  const code = await main({ argv: ["init", dir], io, ask: failingAsk });
   // 検証
   expect(code).toBe(0);
   expect(stdout.some((line) => line.startsWith("配置した:"))).toBe(true);
@@ -42,11 +42,11 @@ test("test_main_when_keep_traces", async () => {
   });
   const { io } = createIo(dir);
   // 実行
-  const code = await main(
-    ["export", "guide.md", "--keep-traces"],
+  const code = await main({
+    argv: ["export", "guide.md", "--keep-traces"],
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   expect(await readFile(join(dir, "guide.html"), "utf8")).toContain(
@@ -61,7 +61,7 @@ test("test_main_when_command_unknown", async () => {
   const dir = await createTempDir();
   const { io, stderr } = createIo(dir);
   // 実行
-  const code = await main(["deploy"], io, failingAsk);
+  const code = await main({ argv: ["deploy"], io, ask: failingAsk });
   // 検証
   expect(code).toBe(1);
   const text = stderr.join("\n");
@@ -77,7 +77,7 @@ test("test_main_when_cli_error", async () => {
   const dir = await createTempDir();
   const { io, stderr } = createIo(dir);
   // 実行
-  const code = await main(["check"], io, failingAsk);
+  const code = await main({ argv: ["check"], io, ask: failingAsk });
   // 検証
   expect(code).toBe(1);
   expect(stderr.join("\n")).toContain("mdmark init");
@@ -92,7 +92,7 @@ test("test_main_when_upgrade", async () => {
   await writeFiles(dir, { "mdmark.config.yaml": "version: v0.5.0\n" });
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await main(["upgrade", "--plan"], io, failingAsk);
+  const code = await main({ argv: ["upgrade", "--plan"], io, ask: failingAsk });
   // 検証
   expect(code).toBe(0);
   expect(stdout.join("\n")).toContain("適用する手順はありません");
@@ -110,11 +110,11 @@ test("test_main_when_export_markdown", async () => {
   const dir = await createTempDir();
   const { io } = createIo(dir);
   // 実行
-  const code = await main(
-    ["export-markdown", "guide.md", "--out", "out"],
+  const code = await main({
+    argv: ["export-markdown", "guide.md", "--out", "out"],
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   expect(runExportMarkdown).toHaveBeenCalledTimes(1);

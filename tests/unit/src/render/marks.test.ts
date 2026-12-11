@@ -59,10 +59,10 @@ test("test_take_marks_when_library_mark", async () => {
   const { html, env } = await parse(markdown, libraries);
   // 検証
   expect(html).toContain(
-    markOwn(
-      renderEmbed({ name: "test-lib", options: { items: ["a", "b"] } }),
-      env.nonce,
-    ),
+    markOwn({
+      html: renderEmbed({ name: "test-lib", options: { items: ["a", "b"] } }),
+      nonce: env.nonce,
+    }),
   );
 });
 
@@ -247,13 +247,13 @@ test("test_take_marks_when_extension_mark", async () => {
     const { html, env } = await parse(markdown);
     // 検証
     expect(html).toContain(
-      markOwn(
-        renderEmbed({
+      markOwn({
+        html: renderEmbed({
           name: "greet",
           options: { target: "world", lang: "ja" },
         }),
-        env.nonce,
-      ),
+        nonce: env.nonce,
+      }),
     );
   } finally {
     resetExtensions();

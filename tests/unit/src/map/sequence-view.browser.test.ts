@@ -38,9 +38,13 @@ async function setUp() {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapSequence(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs("").args,
-      states,
+    attachMapSequence({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs("").args,
+        states,
+      },
     }),
   );
   return root;
@@ -182,11 +186,11 @@ test("test_attach_map_sequence_when_actor_default", async () => {
     const root = createRootFromHtml(renderDoc(mapRange({ mermaid })).html);
     const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
     handles.push(
-      attachMapSequence(
+      attachMapSequence({
         range,
-        resolveConfig({ config: { map: { ...CONFIG, kinds } } }),
-        { args: parseMapArgs("").args, states },
-      ),
+        config: resolveConfig({ config: { map: { ...CONFIG, kinds } } }),
+        options: { args: parseMapArgs("").args, states },
+      }),
     );
     return root;
   };
@@ -381,9 +385,13 @@ test("test_attach_map_sequence_when_list", async () => {
   const root = createRootFromHtml(renderDoc(mapRange({ mermaid })).html);
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapSequence(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs("").args,
-      states,
+    attachMapSequence({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs("").args,
+        states,
+      },
     }),
   );
   // 実行
@@ -412,15 +420,15 @@ test("test_attach_map_sequence_when_packet_style", async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapSequence(
+    attachMapSequence({
       range,
-      resolveConfig({
+      config: resolveConfig({
         config: {
           map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
         },
       }),
-      { args: parseMapArgs("").args, states },
-    ),
+      options: { args: parseMapArgs("").args, states },
+    }),
   );
   // 実行: mount の参加者の箱にポインターを乗せる
   point(lifelineHitOf(root, "mount"), "pointerover");

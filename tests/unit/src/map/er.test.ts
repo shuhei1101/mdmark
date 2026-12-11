@@ -75,9 +75,9 @@ test("test_er_column_for", async () => {
   const table = er.tables[0];
   if (!table) throw new Error("テーブルが読めない");
   // 実行・検証
-  expect(erColumnFor(table, "社員")?.name).toBe("承認者ID");
-  expect(erColumnFor(table, "顧客")?.name).toBe("顧客ID");
-  expect(erColumnFor(table, "商品")?.name).toBe("id");
+  expect(erColumnFor({ table, other: "社員" })?.name).toBe("承認者ID");
+  expect(erColumnFor({ table, other: "顧客" })?.name).toBe("顧客ID");
+  expect(erColumnFor({ table, other: "商品" })?.name).toBe("id");
 });
 
 // 最短の経路が 2 本（正常系）
@@ -86,7 +86,7 @@ test("test_er_fanouts", async () => {
   const { erFanouts, parseErDiagram } = await loadEr();
   const er = parseErDiagram(ER);
   // 実行
-  const result = erFanouts(er.relations, "顧客", "明細");
+  const result = erFanouts({ relations: er.relations, a: "顧客", b: "明細" });
   // 検証
   expect(result?.tables.slice().sort()).toEqual(
     ["商品", "明細", "注文", "顧客"].sort(),
@@ -107,7 +107,9 @@ test("test_er_fanouts_when_disconnected", async () => {
     "erDiagram\n  A {\n    int id PK\n  }\n  B {\n    int id PK\n  }\n",
   );
   // 実行・検証
-  expect(erFanouts(er.relations, "A", "B")).toBeUndefined();
+  expect(
+    erFanouts({ relations: er.relations, a: "A", b: "B" }),
+  ).toBeUndefined();
 });
 
 // 分類（正常系）
@@ -118,7 +120,7 @@ test("test_er_to_flowchart", async () => {
   const er = parseErDiagram(ER);
   const { data } = parseMapData(ER_DATA);
   // 実行
-  const chart = erToFlowchart(er, data.groups);
+  const chart = erToFlowchart({ er, groups: data.groups });
   // 検証
   expect(chart.nodes).toHaveLength(5);
   expect(chart.groups.map((group) => group.id)).toEqual(["記録"]);

@@ -21,11 +21,15 @@ async function flowArgs(entered?: string) {
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const chart = parseFlowchart(FLOW);
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [], entered },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [], entered },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   return {
     layout,
     kinds: CONFIG.kinds,
@@ -175,10 +179,13 @@ test("test_render_map_sequence_when_wire_hit_segments", async () => {
   node->>am: request_job
   node->>node: 完了ファイルを待つ
   node->>am: get（ジョブ）`);
-  const rows = sequenceRows(sequence, {
-    order: sequence.participants.map((item) => item.id),
-    collapsed: [],
-    entered: undefined,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order: sequence.participants.map((item) => item.id),
+      collapsed: [],
+      entered: undefined,
+    },
   });
   // 実行
   const { html } = renderMapSequence({
@@ -219,11 +226,15 @@ test("test_render_map_flow_when_note_node", async () => {
   const { renderMapFlow } = await loadParts();
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
-  const layout = layoutMap(
-    parseFlowchart(FLOW),
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+  const layout = layoutMap({
+    chart: parseFlowchart(FLOW),
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   // 実行
   const { html } = renderMapFlow({
     ...(await flowArgs()),
@@ -281,7 +292,7 @@ test("test_render_map_sequence", async () => {
     collapsed: [],
     entered: undefined,
   };
-  const rows = sequenceRows(sequence, view);
+  const rows = sequenceRows({ sequence, view });
   // 実行
   const { html } = renderMapSequence({
     sequence,
@@ -311,7 +322,7 @@ test("test_render_map_sequence_when_lifeline_hits", async () => {
     collapsed: [],
     entered: undefined,
   };
-  const rows = sequenceRows(sequence, view);
+  const rows = sequenceRows({ sequence, view });
   // 実行
   const { html } = renderMapSequence({
     sequence,
@@ -550,11 +561,15 @@ test("test_render_map_flow_when_terms", async () => {
   const chart = parseFlowchart(
     FLOW.replace('data["補足の検査"]', 'data["<b>補足</b>の検査"]'),
   );
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   // 実行
   const { html, tips } = renderMapFlow({
     ...(await flowArgs()),
@@ -594,10 +609,13 @@ test("test_render_map_sequence_when_terms", async () => {
       "mount->>marker: 補足を読む",
     ),
   );
-  const rows = sequenceRows(sequence, {
-    order: sequence.participants.map((item) => item.id),
-    collapsed: [],
-    entered: undefined,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order: sequence.participants.map((item) => item.id),
+      collapsed: [],
+      entered: undefined,
+    },
   });
   // 実行
   const { html, tips } = renderMapSequence({
@@ -632,10 +650,13 @@ test("test_render_map_sequence_when_self_message", async () => {
   node->>am: request_job
   node->>node: 完了ファイルを待つ
   node->>am: get（ジョブ）`);
-  const rows = sequenceRows(sequence, {
-    order: sequence.participants.map((item) => item.id),
-    collapsed: [],
-    entered: undefined,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order: sequence.participants.map((item) => item.id),
+      collapsed: [],
+      entered: undefined,
+    },
   });
   // 実行
   const { html } = renderMapSequence({
@@ -719,10 +740,13 @@ test("test_render_map_sequence_when_notes", async () => {
   const { parseSequence } = await loadSequence();
   const { sequenceRows } = await loadRows();
   const sequence = parseSequence(SEQUENCE);
-  const rows = sequenceRows(sequence, {
-    order: sequence.participants.map((item) => item.id),
-    collapsed: [],
-    entered: undefined,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order: sequence.participants.map((item) => item.id),
+      collapsed: [],
+      entered: undefined,
+    },
   });
   // 実行
   const { html, tips } = renderMapSequence({
@@ -761,10 +785,13 @@ test("test_render_map_sequence_when_participant_hit", async () => {
   const { parseSequence } = await loadSequence();
   const { sequenceRows } = await loadRows();
   const sequence = parseSequence(SEQUENCE);
-  const rows = sequenceRows(sequence, {
-    order: sequence.participants.map((item) => item.id),
-    collapsed: [],
-    entered: undefined,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order: sequence.participants.map((item) => item.id),
+      collapsed: [],
+      entered: undefined,
+    },
   });
   // 実行
   const { html } = renderMapSequence({
@@ -816,10 +843,13 @@ test("test_render_map_sequence_when_hints_off", async () => {
   const { parseSequence } = await loadSequence();
   const { sequenceRows } = await loadRows();
   const sequence = parseSequence(SEQUENCE);
-  const rows = sequenceRows(sequence, {
-    order: sequence.participants.map((item) => item.id),
-    collapsed: [],
-    entered: undefined,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order: sequence.participants.map((item) => item.id),
+      collapsed: [],
+      entered: undefined,
+    },
   });
   // 実行
   const { html, tips } = renderMapSequence({
@@ -854,11 +884,15 @@ test("test_render_map_flow_when_collapsed_count", async () => {
   const { renderMapFlow } = await loadParts();
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
-  const layout = layoutMap(
-    parseFlowchart(FLOW),
-    { collapsed: ["read"], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+  const layout = layoutMap({
+    chart: parseFlowchart(FLOW),
+    view: { collapsed: ["read"], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   // 実行
   const { html } = renderMapFlow({
     ...(await flowArgs()),
@@ -948,11 +982,15 @@ test("test_render_map_flow_when_merged_notes", async () => {
   const { renderMapFlow } = await loadParts();
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
-  const layout = layoutMap(
-    parseFlowchart(FLOW),
-    { collapsed: ["read"], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+  const layout = layoutMap({
+    chart: parseFlowchart(FLOW),
+    view: { collapsed: ["read"], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   const args = { ...(await flowArgs()), layout, collapsed: ["read"] };
   // 実行
   const noted = renderMapFlow({
@@ -1145,15 +1183,15 @@ async function erArgs(collapsed: string[]) {
     columns: table.columns,
     notes: {},
   }));
-  const placed = layoutMap(
-    erToFlowchart(er, {}),
-    { collapsed },
-    {
-      overrides: erOverrides(er, new Set(collapsed)),
+  const placed = layoutMap({
+    chart: erToFlowchart({ er, groups: {} }),
+    view: { collapsed },
+    options: {
+      overrides: erOverrides({ er, collapsed: new Set(collapsed) }),
       nodeFit: "height",
       measureText: estimateTextWidth,
     },
-  );
+  });
   const layout = {
     ...placed,
     wires: rewireMapEr({ layout: placed, tables, relations, collapsed }),
@@ -1474,12 +1512,15 @@ test("test_render_map_state_diagram", async () => {
   const { chart, loops: selfLoops } = stateToFlowchart(
     parseStateDiagram(STATE),
   );
-  const { shapes, loops, overrides } = statePartInputs(chart, selfLoops);
-  const layout = layoutMap(
+  const { shapes, loops, overrides } = statePartInputs({
     chart,
-    { collapsed: [] },
-    { overrides, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    loops: selfLoops,
+  });
+  const layout = layoutMap({
+    chart,
+    view: { collapsed: [] },
+    options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+  });
   // 実行
   const part = renderMapStateDiagram({
     layout,
@@ -1539,11 +1580,15 @@ test("test_render_map_flow_when_group_note", async () => {
   const opened = { ...(await flowArgs()), notes };
   const closed = {
     ...opened,
-    layout: layoutMap(
-      parseFlowchart(FLOW),
-      { collapsed: ["read"], entered: undefined },
-      { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-    ),
+    layout: layoutMap({
+      chart: parseFlowchart(FLOW),
+      view: { collapsed: ["read"], entered: undefined },
+      options: {
+        overrides: {},
+        nodeFit: "height",
+        measureText: estimateTextWidth,
+      },
+    }),
     collapsed: ["read"],
   };
   // 実行
@@ -1623,17 +1668,20 @@ async function classArgs(hints?: boolean) {
   const { CLASS } = await import("../../helpers/map.ts");
   const diagram = parseClassDiagram(CLASS);
   const chart = classToFlowchart(diagram);
-  const { classes, ends, overrides } = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 220,
-    measureText: estimateTextWidth,
+  const { classes, ends, overrides } = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: estimateTextWidth,
+    },
   });
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [] },
-    { overrides, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [] },
+    options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+  });
   return {
     layout: { ...layout, wires: spreadWireEnds(layout) },
     kinds: {},
@@ -1797,11 +1845,11 @@ async function archLayout() {
   const { ARCH } = await import("../../helpers/map.ts");
   const diagram = parseArchitecture(ARCH);
   const { chart, overrides } = architectureToFlowchart(diagram);
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [] },
-    { overrides, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [] },
+    options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+  });
   const wires = rewireMapArchitecture({
     layout,
     edges: diagram.edges,
@@ -1935,11 +1983,11 @@ test("test_render_map_c4_diagram", async () => {
   const { MAP_C4_KINDS } = await import("../../../../src/map/c4.ts");
   const diagram = parseC4(C4);
   const { chart, overrides, reversed } = c4ToFlowchart(diagram);
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [] },
-    { overrides, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [] },
+    options: { overrides, nodeFit: "height", measureText: estimateTextWidth },
+  });
   // 実行
   const part = renderMapC4Diagram({
     terms: { 支払い: "注文の代金の受け取り" },
@@ -1996,11 +2044,15 @@ test("test_render_map_flow_when_no_kind", async () => {
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const chart = parseFlowchart("flowchart LR\n  A[受付]:::step --> B[回答]\n");
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   // 実行
   const { html } = renderMapFlow({
     ...(await flowArgs()),
@@ -2510,15 +2562,15 @@ test("test_rewire_map_er_when_near_side", async () => {
     columns: table.columns,
   }));
   // 実行
-  const placed = layoutMap(
-    erToFlowchart(er, groups),
-    { collapsed: [] },
-    {
-      overrides: erOverrides(er, new Set()),
+  const placed = layoutMap({
+    chart: erToFlowchart({ er, groups }),
+    view: { collapsed: [] },
+    options: {
+      overrides: erOverrides({ er, collapsed: new Set() }),
       nodeFit: "height",
       measureText: estimateTextWidth,
     },
-  );
+  });
   const wires = rewireMapEr({
     layout: placed,
     tables,
@@ -2596,11 +2648,15 @@ async function mermaidFlowArgs(source: string) {
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const chart = parseFlowchart(source);
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   const wireIds = chart.edges.map((edge) => edge.id);
   const wires = Object.fromEntries(
     Object.entries(chart.styles.wires).map(([index, style]) => [
@@ -2707,11 +2763,15 @@ async function plainFlowArgs(source: string) {
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const chart = parseFlowchart(source);
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   return {
     layout,
     kinds: {},
@@ -2859,10 +2919,13 @@ test("test_render_map_sequence_when_packet_style", async () => {
   node->>am: 1 通目
   node->>am: 2 通目
   node->>am: 3 通目`);
-  const rows = sequenceRows(sequence, {
-    order: sequence.participants.map((item) => item.id),
-    collapsed: [],
-    entered: undefined,
+  const rows = sequenceRows({
+    sequence,
+    view: {
+      order: sequence.participants.map((item) => item.id),
+      collapsed: [],
+      entered: undefined,
+    },
   });
   // 実行
   const { html } = renderMapSequence({

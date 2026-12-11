@@ -42,7 +42,7 @@ const lineMatchesOf = ({
   words: string[];
 }): LineMatch[] =>
   [...byChild].flatMap(([position, offsets]) =>
-    findWords(childContent(inline, position), words).map((found) => {
+    findWords({ text: childContent(inline, position), words }).map((found) => {
       const from = offsets[found.start] ?? -1;
       const to = offsets[found.end] ?? -1;
       const row = body.slice(0, from).split("\n").length;
@@ -128,9 +128,10 @@ test("test_inline_offsets", async () => {
   }
   // 地の文の `ワークスペース` は、本文の最後の綴りを指す
   const last = aligned.byChild.get(positions[1] as number) ?? [];
-  const found = findWords(childContent(inline, positions[1] as number), [
-    "ワークスペース",
-  ]);
+  const found = findWords({
+    text: childContent(inline, positions[1] as number),
+    words: ["ワークスペース"],
+  });
   expect(found).toHaveLength(1);
   expect(last[found[0]?.start ?? -1]).toBe(body.lastIndexOf("ワークスペース"));
   expect(aligned.end).toBe(body.length);

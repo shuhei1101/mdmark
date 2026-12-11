@@ -300,7 +300,7 @@ test("test_attach_mermaid_when_loader_set", async () => {
   setEmbeddedMermaid({});
   const mermaid = await importMermaid();
   const loader = vi.fn(async () => mermaid as Record<string, unknown>);
-  setPartModuleLoader("mermaid", loader);
+  setPartModuleLoader({ name: "mermaid", loader });
   const root = createMermaidRoot();
   const importModule = vi.fn<SyntaxImport>(importMermaid);
   try {
@@ -331,7 +331,7 @@ test("test_attach_mermaid_when_loader_fails", async () => {
     // 準備
     const { attachMermaid } = await loadMermaid();
     const { setPartModuleLoader } = await freshPartModules();
-    setPartModuleLoader("mermaid", loader);
+    setPartModuleLoader({ name: "mermaid", loader });
     const root = createMermaidRoot();
     const importModule = vi.fn<SyntaxImport>(importMermaid);
     const consoleError = vi

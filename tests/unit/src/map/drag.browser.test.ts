@@ -549,8 +549,11 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout();
   // 実行: 縦の区間（番号 1）を C の左右の端の内側で右へ 20px
-  const { wires } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+  const { wires } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+    },
   });
   // 検証
   const points = wires[0]?.points as Array<[number, number]>;
@@ -567,8 +570,11 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout();
   // 実行: 縦の区間を C の右端（420）より 30px 右（450）へ
-  const { wires, attachments } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 90, count: 3 }] },
+  const { wires, attachments } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 90, count: 3 }] },
+    },
   });
   // 検証
   const points = wires[0]?.points as Array<[number, number]>;
@@ -586,8 +592,11 @@ test("test_apply_wire_shifts_when_node_moved", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout(-16);
   // 実行
-  const { wires } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+  const { wires } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 3 }] },
+    },
   });
   // 検証
   const points = wires[0]?.points as Array<[number, number]>;
@@ -602,8 +611,11 @@ test("test_apply_wire_shifts_when_points_changed", async () => {
   const { applyWireShifts } = await loadDrag();
   const layout = lLayout();
   // 実行
-  const { wires, wireShifts } = applyWireShifts(layout, {
-    wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 5 }] },
+  const { wires, wireShifts } = applyWireShifts({
+    layout,
+    state: {
+      wireShifts: { "A->C": [{ segment: 1, offset: 20, count: 5 }] },
+    },
   });
   // 検証
   expect(wires[0]?.points).toEqual(layout.wires[0]?.points);

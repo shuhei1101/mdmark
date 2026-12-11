@@ -26,7 +26,7 @@ export const createMdmark = (
       element.replaceChildren();
     }
   });
-  const mount = vi.fn((element: HTMLElement) => {
+  const mount = vi.fn(({ el: element }: { el: HTMLElement }) => {
     elements.push(element);
     for (let line = 0; line < BLOCK_COUNT; line += 1) {
       const block = document.createElement("div");
@@ -51,7 +51,7 @@ export const createMdmarkModuleUrl = (): string =>
     new Blob(
       [
         `export const diffModes = ["blocks"];
-export const mount = (element) => {
+export const mount = ({ el: element }) => {
   for (let line = 0; line < ${MODULE_BLOCK_COUNT}; line += 1) {
     const block = document.createElement("div");
     block.dataset.sourceLine = String(line);

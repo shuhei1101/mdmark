@@ -12,7 +12,7 @@ test("test_render_param", async () => {
   const { renderParam } = await loadParam();
   const definition = parsed<MdmarkParamDefinition>(STRENGTH_TEXT);
   // 実行
-  const html = renderParam(definition, { id: "p1" });
+  const html = renderParam({ definition, state: { id: "p1" } });
   // 検証
   const range = findTag(html, 'type="range"');
   expect(range).toContain('min="0"');
@@ -32,10 +32,16 @@ test("test_render_param_when_copy_label", async () => {
   const { renderParam } = await loadParam();
   const definition = parsed<MdmarkParamDefinition>(STRENGTH_TEXT);
   // 実行
-  const html = renderParam(definition, { id: "p1", copyLabel: "コピー" });
-  const escaped = renderParam(definition, {
-    id: "p2",
-    copyLabel: "<b>写す</b>",
+  const html = renderParam({
+    definition,
+    state: { id: "p1", copyLabel: "コピー" },
+  });
+  const escaped = renderParam({
+    definition,
+    state: {
+      id: "p2",
+      copyLabel: "<b>写す</b>",
+    },
   });
   // 検証
   expect(plainText(innerHtml(html, "mdmark-param-copy"))).toBe("コピー");
@@ -50,7 +56,7 @@ test("test_param_json", async () => {
   const { paramJson } = await loadParam();
   const { knob } = parsed<MdmarkParamDefinition>(STRENGTH_TEXT);
   // 実行
-  const json = paramJson(knob, 8);
+  const json = paramJson({ knob, value: 8 });
   // 検証
   expect(JSON.parse(json)).toEqual({
     strength: { name: "反応の強さ", value: 8 },

@@ -50,7 +50,7 @@ function createCompareRoot(mode: string, width: number): HTMLElement {
 /** 範囲に操作を付ける（描き直した中身には何も付けない） */
 async function attach(root: HTMLElement): Promise<void> {
   const { attachCompare } = await loadInteract();
-  detachers.push(attachCompare(root, { attach: () => () => {} }));
+  detachers.push(attachCompare({ root, options: { attach: () => () => {} } }));
 }
 
 /** 文言の見せ方のボタン */
@@ -192,7 +192,7 @@ test("test_attach_compare_when_detached", async () => {
   // 準備
   const root = createCompareRoot("tabs", 1280);
   const { attachCompare } = await loadInteract();
-  const detach = attachCompare(root, { attach: () => () => {} });
+  const detach = attachCompare({ root, options: { attach: () => () => {} } });
   // 実行
   detach();
   // 検証

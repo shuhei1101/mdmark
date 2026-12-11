@@ -165,9 +165,12 @@ test("test_read_retired_definition", async () => {
   const { readRetiredDefinition } = await loadConvert();
   // 実行
   const results = [
-    readRetiredDefinition("flow", [INQUIRY_TEXT]),
-    readRetiredDefinition("sequence", [INQUIRY_SEQ_TEXT]),
-    readRetiredDefinition("flow", [JUDGEMENT_TEXT]),
+    readRetiredDefinition({ directive: "flow", blocks: [INQUIRY_TEXT] }),
+    readRetiredDefinition({
+      directive: "sequence",
+      blocks: [INQUIRY_SEQ_TEXT],
+    }),
+    readRetiredDefinition({ directive: "flow", blocks: [JUDGEMENT_TEXT] }),
   ];
   // 検証
   for (const result of results) {
@@ -186,7 +189,10 @@ test("test_read_retired_definition_when_wire_end_missing", async () => {
     wire.id === "w-mail" ? { ...wire, to: "recieve" } : wire,
   );
   // 実行
-  const result = readRetiredDefinition("flow", [JSON.stringify(definition)]);
+  const result = readRetiredDefinition({
+    directive: "flow",
+    blocks: [JSON.stringify(definition)],
+  });
   // 検証
   expect(result.ok).toBe(false);
   expect(result.ok ? "" : result.reason).toContain("recieve");
@@ -210,7 +216,10 @@ test("test_flow_to_map", async () => {
     hint: "仕様の文書",
     href: "https://example.com/spec",
   });
-  const read = readRetiredDefinition("flow", [JSON.stringify(source)]);
+  const read = readRetiredDefinition({
+    directive: "flow",
+    blocks: [JSON.stringify(source)],
+  });
   if (!read.ok) throw new Error(read.reason);
   // 実行
   const result = flowToMap(read.definition as never);
@@ -251,7 +260,10 @@ test("test_flow_to_map", async () => {
 test("test_flow_to_map_when_judgement", async () => {
   // 準備
   const { flowToMap, readRetiredDefinition } = await loadConvert();
-  const read = readRetiredDefinition("flow", [JUDGEMENT_TEXT]);
+  const read = readRetiredDefinition({
+    directive: "flow",
+    blocks: [JUDGEMENT_TEXT],
+  });
   if (!read.ok) throw new Error(read.reason);
   // 実行
   const result = flowToMap(read.definition as never);
@@ -280,19 +292,22 @@ test("test_flow_to_map_when_judgement", async () => {
 test("test_flow_to_map_when_id_unreadable", async () => {
   // 準備
   const { flowToMap, readRetiredDefinition } = await loadConvert();
-  const read = readRetiredDefinition("flow", [
-    JSON.stringify({
-      title: "置き換え",
-      nodes: [
-        { id: "web-api", kind: "script", name: "API" },
-        { id: "end", kind: "result", name: "終わり", href: "./end.md" },
-        { id: "n1", kind: "script", name: "既にある" },
-      ],
-      wires: [
-        { id: "w", from: "web-api", to: "end", line: "flow", tip: "応答" },
-      ],
-    }),
-  ]);
+  const read = readRetiredDefinition({
+    directive: "flow",
+    blocks: [
+      JSON.stringify({
+        title: "置き換え",
+        nodes: [
+          { id: "web-api", kind: "script", name: "API" },
+          { id: "end", kind: "result", name: "終わり", href: "./end.md" },
+          { id: "n1", kind: "script", name: "既にある" },
+        ],
+        wires: [
+          { id: "w", from: "web-api", to: "end", line: "flow", tip: "応答" },
+        ],
+      }),
+    ],
+  });
   if (!read.ok) throw new Error(read.reason);
   // 実行
   const result = flowToMap(read.definition as never);
@@ -316,13 +331,16 @@ test("test_flow_to_map_when_id_unreadable", async () => {
 test("test_flow_to_map_when_name_has_symbols", async () => {
   // 準備
   const { flowToMap, readRetiredDefinition } = await loadConvert();
-  const read = readRetiredDefinition("flow", [
-    JSON.stringify({
-      title: "記号",
-      nodes: [{ id: "a", kind: "script", name: '"a" [b]' }],
-      wires: [],
-    }),
-  ]);
+  const read = readRetiredDefinition({
+    directive: "flow",
+    blocks: [
+      JSON.stringify({
+        title: "記号",
+        nodes: [{ id: "a", kind: "script", name: '"a" [b]' }],
+        wires: [],
+      }),
+    ],
+  });
   if (!read.ok) throw new Error(read.reason);
   // 実行
   const result = flowToMap(read.definition as never);
@@ -336,7 +354,10 @@ test("test_flow_to_map_when_name_has_symbols", async () => {
 test("test_sequence_to_map", async () => {
   // 準備
   const { sequenceToMap, readRetiredDefinition } = await loadConvert();
-  const read = readRetiredDefinition("sequence", [INQUIRY_SEQ_TEXT]);
+  const read = readRetiredDefinition({
+    directive: "sequence",
+    blocks: [INQUIRY_SEQ_TEXT],
+  });
   if (!read.ok) throw new Error(read.reason);
   // 実行
   const result = sequenceToMap(read.definition as never);
@@ -371,16 +392,19 @@ test("test_sequence_to_map", async () => {
 test("test_sequence_to_map_when_id_unreadable", async () => {
   // 準備
   const { sequenceToMap, readRetiredDefinition } = await loadConvert();
-  const read = readRetiredDefinition("sequence", [
-    JSON.stringify({
-      title: "置き換え",
-      participants: [
-        { id: "web-api", kind: "script", name: "API" },
-        { id: "end", kind: "data", name: "記録" },
-      ],
-      steps: [{ from: "web-api", to: "end", label: "書く" }],
-    }),
-  ]);
+  const read = readRetiredDefinition({
+    directive: "sequence",
+    blocks: [
+      JSON.stringify({
+        title: "置き換え",
+        participants: [
+          { id: "web-api", kind: "script", name: "API" },
+          { id: "end", kind: "data", name: "記録" },
+        ],
+        steps: [{ from: "web-api", to: "end", label: "書く" }],
+      }),
+    ],
+  });
   if (!read.ok) throw new Error(read.reason);
   // 実行
   const result = sequenceToMap(read.definition as never);
@@ -573,7 +597,7 @@ test("test_er_to_map", async () => {
   const read = readRetiredErDefinition([erText(shopErFolded())]);
   if (!read.ok) throw new Error(read.reason);
   // 実行
-  const result = erToMap(read.definition, 1);
+  const result = erToMap({ definition: read.definition, line: 1 });
   // 検証
   if (!result.ok) throw new Error(result.reason);
   expect(result.lines[0]).toBe('<!-- map: {"title": "注文のデータ"} -->');
@@ -649,7 +673,7 @@ test("test_er_to_map_when_unwritable", async () => {
   const results = [spacedName, quotedDesc, duplicated].map((definition) => {
     const read = readRetiredErDefinition([erText(definition)]);
     if (!read.ok) throw new Error(read.reason);
-    return erToMap(read.definition, 1);
+    return erToMap({ definition: read.definition, line: 1 });
   });
   // 検証
   const reasons = results.map((result) => (result.ok ? "" : result.reason));

@@ -42,12 +42,16 @@ test("test_read_image_attributes", async () => {
   // 準備
   const { readImageAttributes } = await loadImages();
   // 実行
-  const first = readImageAttributes(
-    "width=300 align=center nolightbox",
-    "image",
-    { inline: false },
-  );
-  const second = readImageAttributes("width=40%", "image", { inline: false });
+  const first = readImageAttributes({
+    text: "width=300 align=center nolightbox",
+    kind: "image",
+    position: { inline: false },
+  });
+  const second = readImageAttributes({
+    text: "width=40%",
+    kind: "image",
+    position: { inline: false },
+  });
   // 検証
   expect(first).toMatchObject({
     width: "300px",
@@ -63,11 +67,11 @@ test("test_read_image_attributes_when_media", async () => {
   // 準備
   const { readImageAttributes } = await loadImages();
   // 実行
-  const attributes = readImageAttributes(
-    "autoplay loop poster=demo.png width=480",
-    "video",
-    { inline: false },
-  );
+  const attributes = readImageAttributes({
+    text: "autoplay loop poster=demo.png width=480",
+    kind: "video",
+    position: { inline: false },
+  });
   // 検証
   expect(attributes).toMatchObject({
     autoplay: true,
@@ -83,12 +87,16 @@ test("test_read_image_attributes_when_unreadable", async () => {
   // 準備
   const { readImageAttributes } = await loadImages();
   // 実行
-  const block = readImageAttributes(
-    "width=big width=0% width=101% foo autoplay",
-    "image",
-    { inline: false },
-  );
-  const inline = readImageAttributes("align=left", "image", { inline: true });
+  const block = readImageAttributes({
+    text: "width=big width=0% width=101% foo autoplay",
+    kind: "image",
+    position: { inline: false },
+  });
+  const inline = readImageAttributes({
+    text: "align=left",
+    kind: "image",
+    position: { inline: true },
+  });
   // 検証
   expect(block.width).toBeUndefined();
   const labels = block.items.map((item) => item.label);
@@ -262,9 +270,17 @@ test("test_read_image_attributes_when_modal", async () => {
   // 準備
   const { readImageAttributes } = await loadImages();
   // 実行
-  const audio = readImageAttributes("modal", "audio", { inline: false });
-  const video = readImageAttributes("thumbnail poster=p.png", "video", {
-    inline: false,
+  const audio = readImageAttributes({
+    text: "modal",
+    kind: "audio",
+    position: { inline: false },
+  });
+  const video = readImageAttributes({
+    text: "thumbnail poster=p.png",
+    kind: "video",
+    position: {
+      inline: false,
+    },
   });
   // 検証
   expect(audio).toMatchObject({ modal: true, opener: true, items: [] });
@@ -276,15 +292,35 @@ test("test_read_image_attributes_when_modal_unreadable", async () => {
   // 準備
   const { readImageAttributes } = await loadImages();
   // 実行
-  const image = readImageAttributes("modal", "image", { inline: false });
-  const audio = readImageAttributes("thumbnail", "audio", { inline: false });
-  const video = readImageAttributes("thumbnail", "video", { inline: false });
-  const sized = readImageAttributes("modal width=320 align=center", "video", {
-    inline: false,
+  const image = readImageAttributes({
+    text: "modal",
+    kind: "image",
+    position: { inline: false },
   });
-  const cell = readImageAttributes("align=right", "video", {
-    inline: false,
-    opener: true,
+  const audio = readImageAttributes({
+    text: "thumbnail",
+    kind: "audio",
+    position: { inline: false },
+  });
+  const video = readImageAttributes({
+    text: "thumbnail",
+    kind: "video",
+    position: { inline: false },
+  });
+  const sized = readImageAttributes({
+    text: "modal width=320 align=center",
+    kind: "video",
+    position: {
+      inline: false,
+    },
+  });
+  const cell = readImageAttributes({
+    text: "align=right",
+    kind: "video",
+    position: {
+      inline: false,
+      opener: true,
+    },
   });
   // 検証
   const labels = (attributes: ImageAttributes) =>
@@ -434,11 +470,19 @@ test("test_read_image_attributes_when_max_height", async () => {
   // 準備
   const { readImageAttributes } = await loadImages();
   // 実行
-  const image = readImageAttributes("max-height=40%", "image", {
-    inline: false,
+  const image = readImageAttributes({
+    text: "max-height=40%",
+    kind: "image",
+    position: {
+      inline: false,
+    },
   });
-  const video = readImageAttributes("max-height=40% width=320", "video", {
-    inline: false,
+  const video = readImageAttributes({
+    text: "max-height=40% width=320",
+    kind: "video",
+    position: {
+      inline: false,
+    },
   });
   // 検証
   expect(image.maxHeight).toBe("40%");
@@ -456,15 +500,39 @@ test("test_read_image_attributes_when_max_height_unreadable", async () => {
     attributes.items.map((item) => item.label);
   // 実行
   const cases = [
-    readImageAttributes("max-height=0%", "image", { inline: false }),
-    readImageAttributes("max-height=101%", "image", { inline: false }),
-    readImageAttributes("max-height=40dvh", "image", { inline: false }),
-    readImageAttributes("max-height=40%", "audio", { inline: false }),
-    readImageAttributes("max-height=40%", "image", {
-      inline: false,
-      cell: true,
+    readImageAttributes({
+      text: "max-height=0%",
+      kind: "image",
+      position: { inline: false },
     }),
-    readImageAttributes("modal max-height=40%", "video", { inline: false }),
+    readImageAttributes({
+      text: "max-height=101%",
+      kind: "image",
+      position: { inline: false },
+    }),
+    readImageAttributes({
+      text: "max-height=40dvh",
+      kind: "image",
+      position: { inline: false },
+    }),
+    readImageAttributes({
+      text: "max-height=40%",
+      kind: "audio",
+      position: { inline: false },
+    }),
+    readImageAttributes({
+      text: "max-height=40%",
+      kind: "image",
+      position: {
+        inline: false,
+        cell: true,
+      },
+    }),
+    readImageAttributes({
+      text: "modal max-height=40%",
+      kind: "video",
+      position: { inline: false },
+    }),
   ];
   // 検証
   expect(cases.map((attributes) => attributes.maxHeight)).toEqual([

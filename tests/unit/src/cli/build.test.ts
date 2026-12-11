@@ -40,7 +40,7 @@ test("test_run_build", async () => {
   const distDir = await writeDist(dir);
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runBuild({ distDir }, io);
+  const code = await runBuild({ options: { distDir }, io });
   // 検証
   expect(code).toBe(0);
   expect(stdout).toEqual(["書き出した: dist/docs.html（文書 3 件）"]);
@@ -68,7 +68,7 @@ test("test_run_build_when_link_outside_bundle", async () => {
   const distDir = await writeDist(dir);
   const { io, stderr } = createIo(dir);
   // 実行
-  const code = await runBuild({ distDir }, io);
+  const code = await runBuild({ options: { distDir }, io });
   // 検証
   expect(code).toBe(0);
   expect(
@@ -105,7 +105,7 @@ test("test_run_build_when_glossary_without_index", async () => {
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  await runBuild({ distDir }, io);
+  await runBuild({ options: { distDir }, io });
   // 検証
   const payload = readPayload(
     await readFile(join(dir, "dist", "docs.html"), "utf8"),
@@ -130,7 +130,7 @@ test("test_run_build_when_build_missing", async () => {
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runBuild({ distDir }, io);
+  const result = runBuild({ options: { distDir }, io });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("build.include");
@@ -153,7 +153,7 @@ test("test_run_build_when_no_documents", async () => {
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runBuild({ distDir }, io);
+  const result = runBuild({ options: { distDir }, io });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   expect(existsSync(join(dir, "dist", "docs.html"))).toBe(false);

@@ -100,8 +100,12 @@ test("test_check_comment_store", async () => {
     remove: async () => {},
   };
   // 実行・検証
-  expect(() => checkCommentStore(minimal, "commentStore")).not.toThrow();
-  expect(() => checkCommentStore(editable, "commentStore")).not.toThrow();
+  expect(() =>
+    checkCommentStore({ store: minimal, name: "commentStore" }),
+  ).not.toThrow();
+  expect(() =>
+    checkCommentStore({ store: editable, name: "commentStore" }),
+  ).not.toThrow();
 });
 
 // 合わない関数ごとに名前を含めて投げる（異常系）
@@ -116,8 +120,10 @@ test("test_check_comment_store_when_invalid", async () => {
   ];
   // 実行・検証
   for (const store of cases) {
-    expect(() => checkCommentStore(store, "commentStore")).toThrow(TypeError);
-    expect(() => checkCommentStore(store, "commentStore")).toThrow(
+    expect(() => checkCommentStore({ store, name: "commentStore" })).toThrow(
+      TypeError,
+    );
+    expect(() => checkCommentStore({ store, name: "commentStore" })).toThrow(
       "commentStore",
     );
   }

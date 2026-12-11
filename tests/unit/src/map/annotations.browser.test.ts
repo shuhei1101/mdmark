@@ -41,10 +41,12 @@ test("test_read_map_annotations", async () => {
   if (!range) throw new Error("範囲が無い");
   // 実行
   const annotations = readMapAnnotations({
-    range,
-    notes: {
-      judge: { text: "判定", annotations: ["img", "cond"] },
-      e1: { annotations: ["missing"] },
+    range: {
+      range,
+      notes: {
+        judge: { text: "判定", annotations: ["img", "cond"] },
+        e1: { annotations: ["missing"] },
+      },
     },
   });
   // 検証

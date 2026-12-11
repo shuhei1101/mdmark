@@ -10,8 +10,8 @@ test("test_slugify", async () => {
   const { slugify } = await loadHeadings();
   const used = new Map<string, number>();
   // 実行
-  const english = slugify("Hello, World!", used);
-  const japanese = slugify("使用方法", used);
+  const english = slugify({ text: "Hello, World!", used });
+  const japanese = slugify({ text: "使用方法", used });
   // 検証
   expect(english).toBe("hello-world");
   expect(japanese).toBe("使用方法");
@@ -24,9 +24,9 @@ test("test_slugify_when_duplicated", async () => {
   const used = new Map<string, number>();
   // 実行
   const ids = [
-    slugify("使用方法", used),
-    slugify("使用方法", used),
-    slugify("使用方法", used),
+    slugify({ text: "使用方法", used }),
+    slugify({ text: "使用方法", used }),
+    slugify({ text: "使用方法", used }),
   ];
   // 検証
   expect(ids).toEqual(["使用方法", "使用方法-1", "使用方法-2"]);

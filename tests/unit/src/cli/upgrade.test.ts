@@ -117,7 +117,7 @@ test("test_write_config_version", async () => {
   await writeFiles(work, { "mdmark.config.yaml": before });
   const configPath = join(work, "mdmark.config.yaml");
   // 実行
-  await writeConfigVersion(configPath, "v0.5.0");
+  await writeConfigVersion({ configPath, version: "v0.5.0" });
   // 検証
   expect(await readFile(configPath, "utf8")).toBe(
     before.replace("version: v0.3.0", "version: v0.5.0"),
@@ -134,7 +134,7 @@ test("test_write_config_version_when_missing", async () => {
   });
   const configPath = join(work, "mdmark.config.yaml");
   // 実行
-  await writeConfigVersion(configPath, "v0.5.0");
+  await writeConfigVersion({ configPath, version: "v0.5.0" });
   // 検証
   const config = parse(await readFile(configPath, "utf8"));
   expect(Object.keys(config)[0]).toBe("version");
@@ -148,8 +148,8 @@ test("test_run_upgrade", async () => {
   const fixture = await createFixture();
   const { io, stdout } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -157,8 +157,8 @@ test("test_run_upgrade", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   const config = parse(await fixture.read("mdmark.config.yaml"));
@@ -177,8 +177,8 @@ test("test_run_upgrade_when_plan", async () => {
   const fixture = await createFixture();
   const { io } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: true,
       yes: false,
       packageDir: fixture.packageDir,
@@ -186,8 +186,8 @@ test("test_run_upgrade_when_plan", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   expect(await fixture.read("mdmark.config.yaml")).toBe(OLD_CONFIG);
@@ -204,8 +204,8 @@ test("test_run_upgrade_when_up_to_date", async () => {
   });
   const { io, stdout } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -213,8 +213,8 @@ test("test_run_upgrade_when_up_to_date", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   expect(stdout.join("\n")).toContain("適用する手順はありません");
@@ -230,8 +230,8 @@ test("test_run_upgrade_when_version_missing", async () => {
   const { io } = createIo(fixture.work);
   const { ask, asked } = createAnswers(["v0.3.0"]);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -240,7 +240,7 @@ test("test_run_upgrade_when_version_missing", async () => {
     },
     io,
     ask,
-  );
+  });
   // 検証
   expect(code).toBe(0);
   expect(asked).toHaveLength(1);
@@ -258,8 +258,8 @@ test("test_run_upgrade_when_local_newer", async () => {
   });
   const { io } = createIo(fixture.work);
   // 実行
-  const result = runUpgrade(
-    {
+  const result = runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -267,8 +267,8 @@ test("test_run_upgrade_when_local_newer", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("v0.6.0");
@@ -292,8 +292,8 @@ test("test_run_upgrade_when_declined", async () => {
   const { io } = createIo(fixture.work);
   const { ask } = createAnswers(["n"]);
   // 実行
-  const result = runUpgrade(
-    {
+  const result = runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -302,7 +302,7 @@ test("test_run_upgrade_when_declined", async () => {
     },
     io,
     ask,
-  );
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("--yes");
@@ -328,8 +328,8 @@ test("test_run_upgrade_when_step_fails", async () => {
   });
   const { io } = createIo(fixture.work);
   // 実行
-  const result = runUpgrade(
-    {
+  const result = runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -337,8 +337,8 @@ test("test_run_upgrade_when_step_fails", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   const config = parse(await fixture.read("mdmark.config.yaml"));
@@ -365,8 +365,8 @@ test("test_run_upgrade_when_check_fails", async () => {
   });
   const { io, stderr } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -374,8 +374,8 @@ test("test_run_upgrade_when_check_fails", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(1);
   expect(
@@ -397,8 +397,8 @@ test("test_run_upgrade_when_answer_missing", async () => {
   const { io } = createIo(fixture.work);
   const { ask } = createAnswers([undefined]);
   // 実行
-  const result = runUpgrade(
-    {
+  const result = runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -407,7 +407,7 @@ test("test_run_upgrade_when_answer_missing", async () => {
     },
     io,
     ask,
-  );
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   expect(existsSync(join(fixture.work, ".mdmark"))).toBe(false);
@@ -430,8 +430,8 @@ test("test_run_upgrade_when_plan_with_ask", async () => {
   });
   const { io } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: true,
       yes: false,
       packageDir: fixture.packageDir,
@@ -439,8 +439,8 @@ test("test_run_upgrade_when_plan_with_ask", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   expect(await fixture.read("mdmark.config.yaml")).toBe(OLD_CONFIG);
@@ -466,8 +466,8 @@ test("test_run_upgrade_when_script_prints", async () => {
   });
   const { io, stdout } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -475,8 +475,8 @@ test("test_run_upgrade_when_script_prints", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   const index = stdout.findIndex(
@@ -504,8 +504,8 @@ test("test_run_upgrade_when_settings", async () => {
   vi.stubEnv("MDMARK_CONFIG", settingsPath);
   const { io } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       settings: true,
       plan: false,
       yes: false,
@@ -514,8 +514,8 @@ test("test_run_upgrade_when_settings", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   const after = await readFile(settingsPath, "utf8");
@@ -560,8 +560,8 @@ test("test_run_upgrade_when_settings_with_config_call", async () => {
   vi.stubEnv("MDMARK_CONFIG", settingsPath);
   const { io } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       settings: true,
       plan: false,
       yes: false,
@@ -570,8 +570,8 @@ test("test_run_upgrade_when_settings_with_config_call", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   const settings = parse(await readFile(settingsPath, "utf8"));
@@ -589,8 +589,8 @@ test("test_run_upgrade_when_local_version_develop", async () => {
   const fixture = await createFixture({ config });
   const { io } = createIo(fixture.work);
   // 実行
-  const result = runUpgrade(
-    {
+  const result = runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -598,8 +598,8 @@ test("test_run_upgrade_when_local_version_develop", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("develop");
@@ -615,8 +615,8 @@ test("test_run_upgrade_when_develop_build", async () => {
   const fixture = await createFixture();
   const { io } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -624,8 +624,8 @@ test("test_run_upgrade_when_develop_build", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(0);
   const config = parse(await fixture.read("mdmark.config.yaml"));
@@ -649,8 +649,8 @@ test("test_run_upgrade_when_develop_build_has_unreleased_steps", async () => {
   });
   const { io } = createIo(fixture.work);
   // 実行
-  const result = runUpgrade(
-    {
+  const result = runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -658,8 +658,8 @@ test("test_run_upgrade_when_develop_build_has_unreleased_steps", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow(
@@ -704,7 +704,7 @@ test("test_collect_script_documents", async () => {
   });
   const raw = { version: "v0.3.0", build: { include: ["docs/*.md"] } };
   // 実行
-  const paths = await collectScriptDocuments(work, raw);
+  const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
   expect(relativeSorted(work, paths)).toEqual(["docs/a.md", "docs/b.md"]);
 });
@@ -720,7 +720,7 @@ test("test_collect_script_documents_when_values_not_strings", async () => {
   });
   const raw = { build: { include: ["docs/*.md", 1], exclude: "docs/b.md" } };
   // 実行
-  const paths = await collectScriptDocuments(work, raw);
+  const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
   expect(relativeSorted(work, paths)).toEqual(["docs/a.md"]);
 });
@@ -743,7 +743,7 @@ test("test_collect_script_documents_when_index_points_outside", async () => {
   });
   const raw = { index: "docs/index.yaml" };
   // 実行
-  const paths = await collectScriptDocuments(work, raw);
+  const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
   expect(relativeSorted(work, paths)).toContain("notes/c.md");
 });
@@ -765,7 +765,7 @@ test("test_collect_script_documents_when_index_path_missing", async () => {
   });
   const raw = { index: "docs/index.yaml" };
   // 実行
-  const paths = await collectScriptDocuments(work, raw);
+  const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
   expect(relativeSorted(work, paths)).not.toContain("docs/missing.md");
 });
@@ -785,7 +785,7 @@ test("test_collect_script_documents_when_index_unreadable", async () => {
     build: { include: ["docs/*.md"] },
   };
   // 実行
-  const paths = await collectScriptDocuments(work, raw);
+  const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
   expect(relativeSorted(work, paths)).toEqual(["docs/a.md", "docs/b.md"]);
 });
@@ -807,8 +807,8 @@ test("test_run_upgrade_when_build_out_of_schema", async () => {
   });
   const { io, stderr } = createIo(fixture.work);
   // 実行
-  const code = await runUpgrade(
-    {
+  const code = await runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir: fixture.packageDir,
@@ -816,8 +816,8 @@ test("test_run_upgrade_when_build_out_of_schema", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   expect(code).toBe(1);
   expect(
@@ -862,8 +862,8 @@ test("test_run_upgrade_when_document_outside_config_dir", async () => {
   });
   const { io } = createIo(work);
   // 実行
-  const result = runUpgrade(
-    {
+  const result = runUpgrade({
+    options: {
       plan: false,
       yes: false,
       packageDir,
@@ -871,8 +871,8 @@ test("test_run_upgrade_when_document_outside_config_dir", async () => {
       now: NOW,
     },
     io,
-    failingAsk,
-  );
+    ask: failingAsk,
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("outside.md");
@@ -900,7 +900,7 @@ test("test_collect_script_documents_when_include_matches_folder", async () => {
   });
   const raw = { build: { include: ["docs/**"] } };
   // 実行
-  const paths = await collectScriptDocuments(work, raw);
+  const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
   expect(relativeSorted(work, paths)).toEqual(["docs/a.md", "docs/sub/c.md"]);
 });

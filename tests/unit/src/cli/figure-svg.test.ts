@@ -36,7 +36,7 @@ function references(svg: string): string[] {
 test("test_figure_to_svg_chart", async () => {
   // 準備
   const { figureToSvg } = await loadFigureSvg();
-  const html = render(wrapDirective("chart", INQUIRY_COUNT_TEXT));
+  const html = render({ markdown: wrapDirective("chart", INQUIRY_COUNT_TEXT) });
   const dir = await createTempDir();
   // 実行
   const { svg } = await figureToSvg({

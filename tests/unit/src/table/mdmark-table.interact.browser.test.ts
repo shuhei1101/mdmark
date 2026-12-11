@@ -93,7 +93,7 @@ test("test_attach_table_rows_when_row_clicked", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
   cellAt(root, 1, 0).click();
   root.querySelector<HTMLButtonElement>("thead button")?.click();
@@ -109,7 +109,7 @@ test("test_attach_table_rows_when_keyboard", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   bodyRows(root)[0]?.focus();
   // 実行
   press(document.activeElement ?? root, "ArrowDown");
@@ -127,7 +127,7 @@ test("test_attach_table_rows_when_hidden_by_filter", async () => {
   // 準備
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
-  detachers.push(attachTableRows(wrapper, createHandlers()));
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
   // 実行
   const first = bodyRows(root)[0];
   if (first) {
@@ -144,7 +144,7 @@ test("test_attach_table_rows_when_cell_edited", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
   cellAt(root, 1, 2).click();
   const input = cellAt(root, 1, 2).querySelector<HTMLInputElement>("input");
@@ -174,7 +174,7 @@ test("test_attach_table_rows_when_edit_cancelled", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   const before = cellAt(root, 2, 2).innerHTML;
   // 実行
   bodyRows(root)[2]?.focus();
@@ -201,7 +201,7 @@ test("test_attach_table_rows_when_edit_rejected", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers({ editResult: false });
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   const before = cellAt(root, 1, 2).innerHTML;
   // 実行
   cellAt(root, 1, 2).click();
@@ -224,7 +224,7 @@ test("test_attach_table_rows_when_row_added", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
   root.querySelector<HTMLButtonElement>(".mdmark-table-add-button")?.click();
   // 検証
@@ -237,7 +237,7 @@ test("test_attach_table_rows_when_detached", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createHandlers();
-  const detach = attachTableRows(wrapper, handlers);
+  const detach = attachTableRows({ wrapper, handlers });
   const before = cellAt(root, 1, 2).innerHTML;
   // 実行
   cellAt(root, 1, 2).click();
@@ -276,7 +276,7 @@ test("test_apply_cell_renderers", async () => {
     })),
   };
   // 実行
-  applyCellRenderers(wrapper, spec);
+  applyCellRenderers({ wrapper, spec });
   // 検証
   expect(cellAt(root, 0, 1).querySelector("span.app-badge")?.textContent).toBe(
     "未着手",
@@ -309,7 +309,7 @@ test("test_apply_cell_renderers_when_render_throws", async () => {
     ],
   };
   // 実行
-  applyCellRenderers(wrapper, spec);
+  applyCellRenderers({ wrapper, spec });
   // 検証
   expect(cellAt(root, 0, 1).textContent).toBe("未着手");
   expect(errorSpy).toHaveBeenCalledTimes(1);
@@ -379,7 +379,7 @@ test("test_attach_table_rows_when_add_input", async () => {
     { kind: "kept" },
     { kind: "added" },
   ]);
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行: 開く
   addButton(root).click();
   // 検証
@@ -426,7 +426,7 @@ test("test_attach_table_rows_when_add_input_cancelled", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createTable();
   const handlers = createAddHandlers([]);
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行: キャンセル
   addButton(root).click();
   addInputPart<HTMLButtonElement>(root, '[data-add-action="cancel"]').click();
@@ -477,7 +477,7 @@ test("test_attach_table_rows_when_row_locked", async () => {
   const { attachTableRows } = await loadRows();
   const { root, wrapper } = await createLockedTable();
   const handlers = createHandlers();
-  detachers.push(attachTableRows(wrapper, handlers));
+  detachers.push(attachTableRows({ wrapper, handlers }));
   // 実行
   cellAt(root, 1, 2).click();
   const row = bodyRows(root)[1];
@@ -529,9 +529,9 @@ test("test_focus_row_by_key", async () => {
   // 準備
   const { attachTableRows, focusRowByKey } = await loadRows();
   const { root, wrapper } = await createLongTable();
-  detachers.push(attachTableRows(wrapper, createHandlers()));
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
   // 実行
-  const moved = focusRowByKey(wrapper, "T-25");
+  const moved = focusRowByKey({ wrapper, key: "T-25" });
   // 検証
   const target = root.querySelector('tr[data-key="T-25"]');
   expect(moved).toBe(true);
@@ -551,7 +551,7 @@ test("test_focus_row_by_key_when_missing", async () => {
   // 準備
   const { attachTableRows, focusRowByKey } = await loadRows();
   const { root, wrapper } = await createLongTable();
-  detachers.push(attachTableRows(wrapper, createHandlers()));
+  detachers.push(attachTableRows({ wrapper, handlers: createHandlers() }));
   const hidden = root.querySelector<HTMLTableRowElement>('tr[data-key="T-2"]');
   if (hidden) {
     hidden.hidden = true;
@@ -559,7 +559,10 @@ test("test_focus_row_by_key_when_missing", async () => {
   const before = document.activeElement;
   const tabIndexes = bodyRows(root).map((row) => row.tabIndex);
   // 実行
-  const results = [focusRowByKey(wrapper, "X"), focusRowByKey(wrapper, "T-2")];
+  const results = [
+    focusRowByKey({ wrapper, key: "X" }),
+    focusRowByKey({ wrapper, key: "T-2" }),
+  ];
   // 検証
   expect(results).toEqual([false, false]);
   expect(document.activeElement).toBe(before);
@@ -664,7 +667,10 @@ test("test_attach_table_rows_when_edit_caret_pointer", async () => {
     editCaretOf: (column: number) => (column === 1 ? "pointer" : "select"),
   };
   detachers.push(
-    attachTableRows(wrapper, handlers as Parameters<typeof attachTableRows>[1]),
+    attachTableRows({
+      wrapper,
+      handlers: handlers as Parameters<typeof attachTableRows>[1],
+    }),
   );
   const selection = (input: HTMLInputElement | null | undefined) => [
     input?.selectionStart,

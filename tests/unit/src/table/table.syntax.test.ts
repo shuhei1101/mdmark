@@ -17,7 +17,11 @@ test("test_read_table_spec", async () => {
     collapse: { open: false },
   };
   // 実行
-  const spec = readTableSpec(options, ["名前", "値", "更新日"], 10);
+  const spec = readTableSpec({
+    options,
+    headers: ["名前", "値", "更新日"],
+    rowCount: 10,
+  });
   // 検証: kind を省いた列は kind を持たない
   expect(spec.filters[0]).not.toHaveProperty("kind");
   expect(spec).toMatchObject({
@@ -43,7 +47,11 @@ test("test_read_table_spec_when_features", async () => {
     },
   };
   // 実行
-  const spec = readTableSpec(options, ["名前", "説明", "数量"], 10);
+  const spec = readTableSpec({
+    options,
+    headers: ["名前", "説明", "数量"],
+    rowCount: 10,
+  });
   // 検証
   expect(spec.features).toEqual([
     "sort",
@@ -79,11 +87,11 @@ test("test_read_table_spec_when_columns", async () => {
     },
   };
   // 実行
-  const spec = readTableSpec(
+  const spec = readTableSpec({
     options,
-    ["No", "物理名", "説明", "必須", "既定"],
-    10,
-  );
+    headers: ["No", "物理名", "説明", "必須", "既定"],
+    rowCount: 10,
+  });
   // 検証
   expect(spec.pin).toEqual([1]);
   expect(spec.unpinned).toEqual([0]);
@@ -99,7 +107,7 @@ test("test_row_id_of", async () => {
   const taken = new Set(["みかん", "みかん-1"]);
   // 実行
   const ids = ["りんご", "みかん", "みかん"].map((text) =>
-    rowIdOf(text, taken),
+    rowIdOf({ text, taken }),
   );
   // 検証
   expect(ids).toEqual(["りんご", "みかん-2", "みかん-3"]);
@@ -111,7 +119,7 @@ test("test_row_id_of_when_empty", async () => {
   const { rowIdOf } = await loadTables();
   const taken = new Set<string>();
   // 実行
-  const ids = ["!!!", ""].map((text) => rowIdOf(text, taken));
+  const ids = ["!!!", ""].map((text) => rowIdOf({ text, taken }));
   // 検証
   expect(ids).toEqual(["row", "row-1"]);
 });
@@ -571,7 +579,7 @@ test("test_column_lines_of", async () => {
   );
   const tableOpen = tokens.findIndex((token) => token.type === "table_open");
   // 実行
-  const columns = columnLinesOf(tokens, tableOpen);
+  const columns = columnLinesOf({ tokens, tableOpen });
   // 検証
   expect(columns.map((column) => column.head)).toEqual([
     ["手順"],
@@ -607,7 +615,11 @@ test("test_read_table_colors", async () => {
     ["c", "未着手", "3"],
   ];
   // 実行
-  const colors = readTableColors(options, ["名前", "状態", "金額"], cells);
+  const colors = readTableColors({
+    options,
+    headers: ["名前", "状態", "金額"],
+    cells,
+  });
   // 検証
   expect(colors.highlight).toEqual([{ column: 2, color: "blue" }]);
   expect(colors.rows).toEqual(["green", "yellow", "red"]);
@@ -636,7 +648,11 @@ test("test_read_table_colors_when_overlap", async () => {
     ["c", "完了", "3"],
   ];
   // 実行
-  const colors = readTableColors(options, ["名前", "状態", "金額"], cells);
+  const colors = readTableColors({
+    options,
+    headers: ["名前", "状態", "金額"],
+    cells,
+  });
   // 検証
   expect(colors.highlight).toEqual([
     { column: 0, color: "red" },
@@ -663,7 +679,7 @@ test("test_read_table_colors_when_unreadable", async () => {
     ["b", "保留"],
   ];
   // 実行
-  const colors = readTableColors(options, ["名前", "状態"], cells);
+  const colors = readTableColors({ options, headers: ["名前", "状態"], cells });
   // 検証
   expect(colors.highlight).toEqual([]);
   expect(colors.rows).toEqual([null, null]);
@@ -775,7 +791,11 @@ test("test_read_table_spec_when_unknown_column", async () => {
     columns: { 無い列: { filter: {} }, 名前: { pinned: true } },
   };
   // 実行
-  const spec = readTableSpec(options, ["名前", "値"], 10);
+  const spec = readTableSpec({
+    options,
+    headers: ["名前", "値"],
+    rowCount: 10,
+  });
   // 検証
   expect(spec.filters).toEqual([]);
   expect(spec.pin).toEqual([0]);
@@ -796,7 +816,11 @@ test("test_read_table_spec_when_feature_disabled", async () => {
     columns: { 数量: { total: [{ calc: "sum" }] } },
   };
   // 実行
-  const spec = readTableSpec(options, ["名前", "数量"], 10);
+  const spec = readTableSpec({
+    options,
+    headers: ["名前", "数量"],
+    rowCount: 10,
+  });
   // 検証
   expect(spec.features).not.toContain("total");
   expect(spec.totals).toEqual([]);
@@ -809,7 +833,11 @@ test("test_read_table_spec_when_first_column_hidden", async () => {
   const { readTableSpec } = await loadTables();
   const options = { kind: "data", columns: { 名前: { hidden: true } } };
   // 実行
-  const spec = readTableSpec(options, ["名前", "数量"], 10);
+  const spec = readTableSpec({
+    options,
+    headers: ["名前", "数量"],
+    rowCount: 10,
+  });
   // 検証
   expect(spec.hide).toEqual([]);
   expect(spec.warnings).toHaveLength(1);
@@ -822,7 +850,11 @@ test("test_read_table_spec_when_header", async () => {
   const { readTableSpec } = await loadTables();
   const options = { kind: "data", header: { rows: 2, columns: 1 } };
   // 実行
-  const spec = readTableSpec(options, ["A", "B", "C", "D"], 5);
+  const spec = readTableSpec({
+    options,
+    headers: ["A", "B", "C", "D"],
+    rowCount: 5,
+  });
   // 検証
   expect(spec.headRows).toBe(2);
   expect(spec.rowHeader).toBe(1);
@@ -835,7 +867,11 @@ test("test_read_table_spec_when_header_too_large", async () => {
   const { readTableSpec } = await loadTables();
   const options = { kind: "data", header: { rows: 5, columns: 3 } };
   // 実行
-  const spec = readTableSpec(options, ["A", "B", "C"], 3);
+  const spec = readTableSpec({
+    options,
+    headers: ["A", "B", "C"],
+    rowCount: 3,
+  });
   // 検証
   expect(spec.headRows).toBe(1);
   expect(spec.rowHeader).toBe(0);
@@ -860,7 +896,11 @@ test("test_read_table_spec_when_tree", async () => {
     },
   };
   // 実行
-  const spec = readTableSpec(options, ["キー", "型", "説明"], 10);
+  const spec = readTableSpec({
+    options,
+    headers: ["キー", "型", "説明"],
+    rowCount: 10,
+  });
   // 検証
   expect(spec.tree).toBe(0);
   expect(spec.treeType).toBe(1);
@@ -882,8 +922,16 @@ test("test_read_table_spec_when_column_sort", async () => {
     columns: { 名前: { sort: true } },
   };
   // 実行
-  const first = readTableSpec(plain, ["名前", "説明"], 10);
-  const second = readTableSpec(disabled, ["名前", "説明"], 10);
+  const first = readTableSpec({
+    options: plain,
+    headers: ["名前", "説明"],
+    rowCount: 10,
+  });
+  const second = readTableSpec({
+    options: disabled,
+    headers: ["名前", "説明"],
+    rowCount: 10,
+  });
   // 検証
   expect(first.features).toContain("sort");
   expect(first.sorts).toEqual([
@@ -980,8 +1028,16 @@ test("test_read_table_spec_when_sort_order", async () => {
     columns: { 状態: { sort_order: { 未着手: 1 } } },
   };
   // 実行
-  const dataSpec = readTableSpec(data, ["名前", "状態"], 10);
-  const plainSpec = readTableSpec(plain, ["名前", "状態"], 10);
+  const dataSpec = readTableSpec({
+    options: data,
+    headers: ["名前", "状態"],
+    rowCount: 10,
+  });
+  const plainSpec = readTableSpec({
+    options: plain,
+    headers: ["名前", "状態"],
+    rowCount: 10,
+  });
   // 検証
   expect(dataSpec.sortOrders).toEqual([
     { column: 1, order: { 未着手: 1, 完了: 4 } },

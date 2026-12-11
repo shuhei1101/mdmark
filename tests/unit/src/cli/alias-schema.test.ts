@@ -26,7 +26,10 @@ test("test_validate_alias_rows", async () => {
   // 準備
   const { validateAliasRows } = await loadAliasSchema();
   // 実行
-  const result = validateAliasRows([VALID_ROW], "mdmark.config.yaml");
+  const result = validateAliasRows({
+    rows: [VALID_ROW],
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(result.issues).toEqual([]);
   expect(result.rows).toEqual([VALID_ROW]);
@@ -38,7 +41,10 @@ test("test_validate_alias_rows_when_required_missing", async () => {
   const { validateAliasRows } = await loadAliasSchema();
   const { alias_type: _aliasType, ...withoutType } = VALID_ROW;
   // 実行
-  const result = validateAliasRows([withoutType], "mdmark.config.yaml");
+  const result = validateAliasRows({
+    rows: [withoutType],
+    file: "mdmark.config.yaml",
+  });
   // 検証
   expect(result.issues).toHaveLength(1);
   expect(result.issues[0]?.kind).toBe("schema");
@@ -54,7 +60,7 @@ test("test_validate_alias_rows_when_alias_type_unknown", async () => {
   const { validateAliasRows } = await loadAliasSchema();
   const row = { ...VALID_ROW, alias_type: "memo" };
   // 実行
-  const result = validateAliasRows([row], "mdmark.config.yaml");
+  const result = validateAliasRows({ rows: [row], file: "mdmark.config.yaml" });
   // 検証
   expect(result.issues).toHaveLength(1);
   expect(result.issues[0]?.where).toBe("aliases[0].alias_type");
@@ -74,7 +80,7 @@ test("test_validate_alias_rows_when_v020_metadata", async () => {
     metadata: { name: { type: "ref", field: "term" } },
   };
   // 実行
-  const result = validateAliasRows([row], "mdmark.config.yaml");
+  const result = validateAliasRows({ rows: [row], file: "mdmark.config.yaml" });
   // 検証
   expect(result.issues).toHaveLength(1);
   expect(result.issues[0]?.where).toBe("aliases[0].metadata.name");

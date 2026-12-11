@@ -109,7 +109,7 @@ test("test_attach_file_trees", async () => {
     ),
   );
   // 実行
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   // 検証
   const tree = treeOf(root);
   expect(
@@ -142,7 +142,7 @@ test("test_attach_file_trees_when_open", async () => {
     ),
   );
   // 実行
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   // 検証
   const names = ["app/", "src/", "parts/"];
   expect(expandedOf(treeOf(root, 0), names)).toEqual(["true", "true", "false"]);
@@ -157,7 +157,7 @@ test("test_attach_file_trees_when_toggled", async () => {
   const { root } = createRoot(
     markdownOf('<!-- tree: {"depth": "all"} -->', "", ...NESTED_TREE),
   );
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   const tree = treeOf(root);
   const names = ["app/", "src/", "parts/"];
   // 実行
@@ -182,7 +182,7 @@ test("test_attach_file_trees_when_found", async () => {
   const { root } = createRoot(
     markdownOf('<!-- tree: {"depth": 1} -->', "", ...NESTED_TREE),
   );
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   const tree = treeOf(root);
   const button = toggleOf(tree, "src/");
   const list = nestedListOf(button);
@@ -206,7 +206,7 @@ test("test_attach_file_trees_when_copied", async () => {
   const { root } = createRoot(
     markdownOf("```tree", ...COPY_SOURCE.split("\n"), "```"),
   );
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   const tree = treeOf(root);
   const button = copyButtonOf(tree);
   // 実行
@@ -241,7 +241,7 @@ test("test_attach_file_trees_when_copy_denied", async () => {
   const { root } = createRoot(
     markdownOf("```tree", ...COPY_SOURCE.split("\n"), "```"),
   );
-  detachers.push(attachFileTrees(root));
+  detachers.push(attachFileTrees({ root }));
   const tree = treeOf(root);
   const button = copyButtonOf(tree);
   try {
@@ -281,7 +281,7 @@ test("test_attach_file_trees_when_detached", async () => {
   const { root } = createRoot(
     markdownOf('<!-- tree: {"depth": 1} -->', "", ...NESTED_TREE),
   );
-  const detach = attachFileTrees(root);
+  const detach = attachFileTrees({ root });
   const tree = treeOf(root);
   expect(tree.querySelector("ul[hidden]")).not.toBeNull();
   // 実行: コピーのボタンを押してすぐ削除し、2 秒進める
@@ -301,13 +301,13 @@ test("test_attach_file_trees_when_states", async () => {
   const states: PartStates = new Map();
   const markdown = markdownOf(...NESTED_TREE);
   const first = createRoot(markdown).root;
-  const detachFirst = attachFileTrees(first, states);
+  const detachFirst = attachFileTrees({ root: first, states });
   toggleOf(treeOf(first), "src/").click();
   detachFirst();
   first.remove();
   const { root } = createRoot(markdown);
   // 実行
-  const detach = attachFileTrees(root, states);
+  const detach = attachFileTrees({ root, states });
   // 検証: src/ は押した後の閉じた状態で始まる
   const tree = treeOf(root);
   expect(expandedOf(tree, ["app/", "src/"])).toEqual(["true", "false"]);
@@ -320,7 +320,7 @@ test("test_attach_file_trees_when_states", async () => {
   const changed = createRoot(
     markdownOf('<!-- tree: {"depth": 1} -->', "", ...NESTED_TREE),
   ).root;
-  detachers.push(attachFileTrees(changed, states));
+  detachers.push(attachFileTrees({ root: changed, states }));
   // 検証: マーカーのとおり app/ だけが開く
   expect(expandedOf(treeOf(changed), ["app/", "src/"])).toEqual([
     "true",

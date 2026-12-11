@@ -46,7 +46,7 @@ function mountDocument(markdown: string, width: number): HTMLElement {
   addStyles();
   const element = place(document.createElement("div"));
   element.style.width = `${width}px`;
-  handles.push(mount(element, { markdown }));
+  handles.push(mount({ el: element, markdown }));
   return element;
 }
 
@@ -187,7 +187,7 @@ test("test_top_for_line", async () => {
     { line: 10, top: 400 },
   ];
   // 実行
-  const tops = [5, 0, 30].map((line) => topForLine(anchors, line));
+  const tops = [5, 0, 30].map((line) => topForLine({ anchors, line }));
   // 検証
   expect(tops).toEqual([200, 0, 400]);
 });
@@ -197,7 +197,7 @@ test("test_top_for_line_when_no_anchor", async () => {
   // 準備
   const { topForLine } = await loadScroll();
   // 実行
-  const top = topForLine([], 5);
+  const top = topForLine({ anchors: [], line: 5 });
   // 検証
   expect(top).toBe(0);
 });
@@ -212,7 +212,7 @@ test("test_top_for_line_when_collapsed", async () => {
     { line: 12, top: 140 },
   ];
   // 実行
-  const tops = [4, 11, 12].map((line) => topForLine(anchors, line));
+  const tops = [4, 11, 12].map((line) => topForLine({ anchors, line }));
   // 検証
   expect(tops).toEqual([100, 100, 140]);
 });
@@ -226,7 +226,7 @@ test("test_line_for_top", async () => {
     { line: 10, top: 400 },
   ];
   // 実行
-  const lines = [210, 900].map((top) => lineForTop(anchors, top));
+  const lines = [210, 900].map((top) => lineForTop({ anchors, top }));
   // 検証
   expect(lines).toEqual([5, 10]);
 });
@@ -240,7 +240,9 @@ test("test_fractional_line_for_top", async () => {
     { line: 10, top: 400 },
   ];
   // 実行
-  const lines = [210, 900, -5].map((top) => fractionalLineForTop(anchors, top));
+  const lines = [210, 900, -5].map((top) =>
+    fractionalLineForTop({ anchors, top }),
+  );
   // 検証
   expect(lines).toEqual([5.25, 10, 0]);
 });
@@ -256,7 +258,7 @@ test("test_fractional_line_for_top_when_round_trip", async () => {
   ];
   // 実行
   const tops = [210, 700].map((top) =>
-    topForLine(anchors, fractionalLineForTop(anchors, top)),
+    topForLine({ anchors, line: fractionalLineForTop({ anchors, top }) }),
   );
   // 検証
   expect(tops).toEqual([210, 700]);

@@ -30,9 +30,13 @@ test("test_collect_map_problems", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(range(FLOW, DATA), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: SKIP,
+  const problems = collectMapProblems({
+    range: range(FLOW, DATA),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: SKIP,
+    },
   });
   // 検証
   expect(problems).toEqual([]);
@@ -43,11 +47,14 @@ test("test_collect_map_problems_when_unknown_ref", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    range(FLOW, '{"version": 1, "notes": {"ghost": {"text": "無いノード"}}}'),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: range(
+      FLOW,
+      '{"version": 1, "notes": {"ghost": {"text": "無いノード"}}}',
+    ),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual(["map_unknown_ref"]);
   expect(problems[0]?.message).toContain("notes.ghost");
@@ -58,14 +65,14 @@ test("test_collect_map_problems_when_group_note", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    range(
+  const problems = collectMapProblems({
+    range: range(
       FLOW,
       '{"version": 1, "notes": {"lib": {"text": "記法を読み取る部分"}}}',
     ),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems).toEqual([]);
 });
@@ -75,11 +82,11 @@ test("test_collect_map_problems_when_link_not_allowed", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    range('flowchart LR\n  a --> b\n  click a "javascript:alert(1)"\n'),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: range('flowchart LR\n  a --> b\n  click a "javascript:alert(1)"\n'),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual([
     "map_invalid_value",
@@ -93,14 +100,14 @@ test("test_collect_map_problems_when_wire_override_on_node", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    range(
+  const problems = collectMapProblems({
+    range: range(
       FLOW,
       '{"version": 1, "layout": {"mount": {"via": [{"x": 0, "y": 0}]}}}',
     ),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual([
     "map_invalid_value",
@@ -113,11 +120,11 @@ test("test_collect_map_problems_when_unknown_class", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    range("flowchart LR\n  A:::queue --> B\n"),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: range("flowchart LR\n  A:::queue --> B\n"),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual([
     "map_unknown_class",
@@ -130,14 +137,14 @@ test("test_collect_map_problems_when_unknown_line", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    range(
+  const problems = collectMapProblems({
+    range: range(
       "flowchart LR\n  A --> B\n",
       '{"version": 1, "layout": {"A->B": {"line": "fast"}}}',
     ),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual(["map_unknown_line"]);
   expect(problems[0]?.message).toContain("fast");
@@ -157,9 +164,13 @@ test("test_collect_map_problems_when_unknown_icon", async () => {
     "",
   ].join("\n");
   // 実行
-  const problems = collectMapProblems(range(mermaid), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: SKIP,
+  const problems = collectMapProblems({
+    range: range(mermaid),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: SKIP,
+    },
   });
   const unknown = problems.filter(
     (problem) => problem.kind === "map_unknown_icon",
@@ -177,11 +188,17 @@ test("test_collect_map_problems_when_no_mermaid", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    { args: "", mermaid: undefined, mermaidCount: 0, data: DATA, dataCount: 1 },
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: {
+      args: "",
+      mermaid: undefined,
+      mermaidCount: 0,
+      data: DATA,
+      dataCount: 1,
+    },
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual(["map_invalid"]);
 });
@@ -191,9 +208,13 @@ test("test_collect_map_problems_when_unsupported_kind", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(range('pie\n  "a": 1\n'), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: SKIP,
+  const problems = collectMapProblems({
+    range: range('pie\n  "a": 1\n'),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: SKIP,
+    },
   });
   // 検証
   expect(problems).toHaveLength(1);
@@ -222,13 +243,21 @@ test("test_collect_map_problems_when_unknown_arg", async () => {
   const { collectMapProblems } = await loadCheck();
   const withArg = range("flowchart LR\n  A --> B\n", undefined, '{"mdoe": 1}');
   // 実行
-  const checked = collectMapProblems(withArg, CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: SKIP,
+  const checked = collectMapProblems({
+    range: withArg,
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: SKIP,
+    },
   });
-  const drawn = collectMapProblems(withArg, CONFIG, {
-    includeUnknownKeys: false,
-    idLinks: SKIP,
+  const drawn = collectMapProblems({
+    range: withArg,
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: false,
+      idLinks: SKIP,
+    },
   });
   // 検証
   expect(checked.map((problem) => problem.kind)).toEqual(["map_unknown_key"]);
@@ -277,9 +306,13 @@ test("test_collect_map_problems_when_er", async () => {
     },
   });
   // 実行
-  const problems = collectMapProblems(range(mermaid, data), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: SKIP,
+  const problems = collectMapProblems({
+    range: range(mermaid, data),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: SKIP,
+    },
   });
   // 検証
   expect(
@@ -300,11 +333,11 @@ test("test_collect_map_problems_when_state", async () => {
   const { collectMapProblems } = await loadCheck();
   const data = JSON.stringify({ version: 1, notes: { t2: { text: "a" } } });
   // 実行
-  const problems = collectMapProblems(
-    range("stateDiagram-v2\n  [*] --> 下書き\n", data),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: range("stateDiagram-v2\n  [*] --> 下書き\n", data),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems).toHaveLength(1);
   expect(problems[0]?.kind).toBe("map_unknown_ref");
@@ -319,21 +352,21 @@ test("test_collect_map_problems_when_class_architecture_c4", async () => {
   const data = (value: object) => JSON.stringify({ version: 1, ...value });
   // 実行
   const problems = [
-    ...collectMapProblems(
-      range(CLASS, data({ notes: { "図面.幽霊": { text: "a" } } })),
-      CONFIG,
-      { includeUnknownKeys: true, idLinks: SKIP },
-    ),
-    ...collectMapProblems(
-      range(ARCH, data({ notes: { r9: { text: "a" } } })),
-      CONFIG,
-      { includeUnknownKeys: true, idLinks: SKIP },
-    ),
-    ...collectMapProblems(
-      range(C4, data({ layout: { ghost: { color: "blue" } } })),
-      CONFIG,
-      { includeUnknownKeys: true, idLinks: SKIP },
-    ),
+    ...collectMapProblems({
+      range: range(CLASS, data({ notes: { "図面.幽霊": { text: "a" } } })),
+      config: CONFIG,
+      options: { includeUnknownKeys: true, idLinks: SKIP },
+    }),
+    ...collectMapProblems({
+      range: range(ARCH, data({ notes: { r9: { text: "a" } } })),
+      config: CONFIG,
+      options: { includeUnknownKeys: true, idLinks: SKIP },
+    }),
+    ...collectMapProblems({
+      range: range(C4, data({ layout: { ghost: { color: "blue" } } })),
+      config: CONFIG,
+      options: { includeUnknownKeys: true, idLinks: SKIP },
+    }),
   ];
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual([
@@ -361,11 +394,11 @@ test("test_collect_map_problems_when_mindmap", async () => {
     },
   });
   // 実行
-  const problems = collectMapProblems(
-    range(MINDMAP, data, '{"focus": "課題"}'),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: range(MINDMAP, data, '{"focus": "課題"}'),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   const of = (kind: string) =>
     problems.filter((problem) => problem.kind === kind);
@@ -399,11 +432,11 @@ test("test_collect_map_problems_when_mindmap_enter", async () => {
   const { collectMapProblems } = await loadCheck();
   const { MINDMAP, MINDMAP_WALK_DATA } = await import("../../helpers/map.ts");
   // 実行
-  const problems = collectMapProblems(
-    range(MINDMAP, MINDMAP_WALK_DATA),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: range(MINDMAP, MINDMAP_WALK_DATA),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   const of = (kind: string) =>
     problems.filter((problem) => problem.kind === kind);
@@ -420,11 +453,11 @@ test("test_collect_map_problems_when_mindmap_second_root", async () => {
   const { collectMapProblems } = await loadCheck();
   const { MINDMAP_UNREADABLE } = await import("../../helpers/map.ts");
   // 実行
-  const problems = collectMapProblems(
-    { ...range(MINDMAP_UNREADABLE), mermaidLine: 3 },
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const problems = collectMapProblems({
+    range: { ...range(MINDMAP_UNREADABLE), mermaidLine: 3 },
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual(["map_invalid"]);
   expect(problems[0]?.line).toBeGreaterThan(3);
@@ -438,8 +471,8 @@ test("test_collect_map_problems_when_axis_grid", async () => {
   const data = (body: object) => JSON.stringify({ version: 1, ...body });
   // 実行
   const problems = [
-    ...collectMapProblems(
-      range(
+    ...collectMapProblems({
+      range: range(
         GANTT,
         data({
           notes: { 幽霊: { text: "無い" } },
@@ -449,22 +482,26 @@ test("test_collect_map_problems_when_axis_grid", async () => {
           },
         }),
       ),
-      CONFIG,
-      { includeUnknownKeys: true, idLinks: SKIP },
-    ),
-    ...collectMapProblems(
-      range(gitGraph, data({ notes: { 同じ: { text: "どちらか" } } })),
-      CONFIG,
-      { includeUnknownKeys: true, idLinks: SKIP },
-    ),
-    ...collectMapProblems(
-      range(BLOCK, data({ layout: { ghost: { color: "green" } } })),
-      CONFIG,
-      { includeUnknownKeys: true, idLinks: SKIP },
-    ),
-    ...collectMapProblems(range(TIMELINE, TIMELINE_DATA), CONFIG, {
-      includeUnknownKeys: true,
-      idLinks: SKIP,
+      config: CONFIG,
+      options: { includeUnknownKeys: true, idLinks: SKIP },
+    }),
+    ...collectMapProblems({
+      range: range(gitGraph, data({ notes: { 同じ: { text: "どちらか" } } })),
+      config: CONFIG,
+      options: { includeUnknownKeys: true, idLinks: SKIP },
+    }),
+    ...collectMapProblems({
+      range: range(BLOCK, data({ layout: { ghost: { color: "green" } } })),
+      config: CONFIG,
+      options: { includeUnknownKeys: true, idLinks: SKIP },
+    }),
+    ...collectMapProblems({
+      range: range(TIMELINE, TIMELINE_DATA),
+      config: CONFIG,
+      options: {
+        includeUnknownKeys: true,
+        idLinks: SKIP,
+      },
     }),
   ];
   // 検証
@@ -492,13 +529,21 @@ test("test_collect_map_problems_when_id_link", async () => {
   const source =
     'flowchart LR\n  A --> B\n  B --> C\n  click A "id:SC-1"\n  click C "javascript:alert(1)"\n';
   // 実行
-  const skipped = collectMapProblems(range(source), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: SKIP,
+  const skipped = collectMapProblems({
+    range: range(source),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: SKIP,
+    },
   });
-  const resolved = collectMapProblems(range(source), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: { mode: "resolve", resolveIdLink: undefined },
+  const resolved = collectMapProblems({
+    range: range(source),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: { mode: "resolve", resolveIdLink: undefined },
+    },
   });
   // 検証
   expect(skipped.map((problem) => problem.kind)).toEqual(["map_invalid_value"]);
@@ -518,13 +563,21 @@ test("test_collect_map_problems_when_class_id_link", async () => {
   const source =
     'classDiagram\n  class A\n  class C\n  click A href "id:SC-1"\n  link C "javascript:alert(1)"\n';
   // 実行
-  const skipped = collectMapProblems(range(source), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: SKIP,
+  const skipped = collectMapProblems({
+    range: range(source),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: SKIP,
+    },
   });
-  const resolved = collectMapProblems(range(source), CONFIG, {
-    includeUnknownKeys: true,
-    idLinks: { mode: "resolve", resolveIdLink: undefined },
+  const resolved = collectMapProblems({
+    range: range(source),
+    config: CONFIG,
+    options: {
+      includeUnknownKeys: true,
+      idLinks: { mode: "resolve", resolveIdLink: undefined },
+    },
   });
   // 検証
   expect(skipped.map((problem) => problem.kind)).toEqual(["map_invalid_value"]);
@@ -545,16 +598,22 @@ test("test_collect_map_problems_when_changes", async () => {
   const er =
     'erDiagram\n  注文 {\n    int id PK\n  }\n  明細 {\n    int id PK\n  }\n  注文 ||--|{ 明細 : "含む"\n';
   // 実行
-  const flow = collectMapProblems(
-    range(FLOW, '{"version": 1, "changes": {"ghost": {"type": "added"}}}'),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
-  const table = collectMapProblems(
-    range(er, '{"version": 1, "changes": {"注文.id": {"type": "changed"}}}'),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+  const flow = collectMapProblems({
+    range: range(
+      FLOW,
+      '{"version": 1, "changes": {"ghost": {"type": "added"}}}',
+    ),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
+  const table = collectMapProblems({
+    range: range(
+      er,
+      '{"version": 1, "changes": {"注文.id": {"type": "changed"}}}',
+    ),
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(flow.map((problem) => problem.kind)).toEqual(["map_unknown_ref"]);
   expect(flow[0]?.message).toContain("changes.ghost");
@@ -567,14 +626,14 @@ test("test_collect_map_problems_when_changes_unsupported_kind", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
   // 実行
-  const problems = collectMapProblems(
-    range(
+  const problems = collectMapProblems({
+    range: range(
       "sequenceDiagram\n  participant a as A\n  participant b as B\n  a->>b: 送る\n",
       '{"version": 1, "changes": {"1": {"type": "added"}}}',
     ),
-    CONFIG,
-    { includeUnknownKeys: true, idLinks: SKIP },
-  );
+    config: CONFIG,
+    options: { includeUnknownKeys: true, idLinks: SKIP },
+  });
   // 検証
   expect(problems.map((problem) => problem.kind)).toEqual([
     "map_invalid_value",

@@ -90,7 +90,7 @@ test("test_to_pure_markdown", async () => {
   // 準備
   const { toPureMarkdown } = await loadPureMarkdown();
   // 実行
-  const result = await toPureMarkdown(DOCUMENT);
+  const result = await toPureMarkdown({ markdown: DOCUMENT });
   // 検証
   expect(result.markdown).not.toContain("<!--");
   expect(result.markdown).not.toContain("<div");
@@ -116,7 +116,8 @@ test("test_to_pure_markdown_when_heading_named", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await toPureMarkdown(markdown, {
+  const result = await toPureMarkdown({
+    markdown,
     includes: {
       "資料.md": "## 前置き\n\nA\n\n### メモ {#c-memo}\n\nC のメモ\n",
     },
@@ -137,7 +138,7 @@ test("test_to_pure_markdown_when_figure_given", async () => {
     (f: { kind: string; index: number }) => `![${f.kind}](f-${f.index}.svg)`,
   );
   // 実行
-  const result = await toPureMarkdown(FIGURES, { figure });
+  const result = await toPureMarkdown({ markdown: FIGURES, figure });
   // 検証
   expect(figure).toHaveBeenCalledTimes(3);
   expect(figure.mock.calls.map(([f]) => [f.kind, f.index])).toEqual([
@@ -165,7 +166,7 @@ test("test_to_pure_markdown_when_extension_marks", async () => {
   });
   registerExtension({ name: "無言", directive: "silent", load });
   // 実行
-  const result = await toPureMarkdown(EXTENSION_MARKS);
+  const result = await toPureMarkdown({ markdown: EXTENSION_MARKS });
   // 検証
   expect(result.markdown).toContain("**world**");
   expect(result.markdown).not.toContain("hidden");
@@ -191,7 +192,9 @@ test("test_to_pure_markdown_when_hook_throws", async () => {
     },
   });
   // 実行
-  const result = await toPureMarkdown('<!-- greet: {"target": "world"} -->\n');
+  const result = await toPureMarkdown({
+    markdown: '<!-- greet: {"target": "world"} -->\n',
+  });
   // 検証
   expect(result.markdown).not.toContain("<!--");
   expect(result.markdown).not.toContain("world");
@@ -204,7 +207,7 @@ test("test_to_pure_markdown_when_markdown_not_string", async () => {
   const { toPureMarkdown } = await loadPureMarkdown();
   // 実行・検証
   await expect(
-    toPureMarkdown(null as unknown as string),
+    toPureMarkdown({ markdown: null as unknown as string }),
   ).rejects.toBeInstanceOf(TypeError);
 });
 

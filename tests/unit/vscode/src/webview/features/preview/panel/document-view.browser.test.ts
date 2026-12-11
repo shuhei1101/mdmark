@@ -72,7 +72,7 @@ test("test_render", async () => {
   // 検証
   expect(record.mount).toHaveBeenCalledTimes(1);
   expect(record.update).toHaveBeenCalledTimes(1);
-  expect(record.update).toHaveBeenCalledWith("# 2 回目");
+  expect(record.update).toHaveBeenCalledWith({ markdown: "# 2 回目" });
   expect(record.destroy).not.toHaveBeenCalled();
 });
 
@@ -91,7 +91,7 @@ test("test_render_when_config_changed", async () => {
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
   const secondCall = record.mount.mock.calls[1] as unknown[];
-  expect(secondCall[1]).toMatchObject({ config });
+  expect(secondCall[0]).toMatchObject({ config });
   expect(record.destroy.mock.invocationCallOrder[0]).toBeLessThan(
     record.mount.mock.invocationCallOrder[1] ?? 0,
   );
@@ -117,11 +117,11 @@ test("test_render_when_aliases_changed", async () => {
   view.render({ ...renderMessage("# レンダリング"), aliases });
   // 検証
   const firstCall = record.mount.mock.calls[0] as unknown[];
-  expect(firstCall[1]).not.toHaveProperty("aliases");
+  expect(firstCall[0]).not.toHaveProperty("aliases");
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
   const secondCall = record.mount.mock.calls[1] as unknown[];
-  expect(secondCall[1]).toMatchObject({ aliases });
+  expect(secondCall[0]).toMatchObject({ aliases });
   expect(record.update).not.toHaveBeenCalled();
 });
 
@@ -150,7 +150,7 @@ test("test_render_when_diff", async () => {
   /** `update` が呼ばれた時点の取り出し元の全文（変更後・変更前） */
   let contentsAtUpdate: Promise<string[]> | undefined;
   record.update.mockImplementation(() => {
-    const options = record.mount.mock.calls[0]?.[1] as {
+    const options = record.mount.mock.calls[0]?.[0] as {
       diffSource: DiffSource;
     };
     contentsAtUpdate = Promise.all(
@@ -162,7 +162,7 @@ test("test_render_when_diff", async () => {
   // 実行: 1 回目
   view.render(renderMessage("A2", { previous: "A1" }));
   // 検証
-  const options = record.mount.mock.calls[0]?.[1] as {
+  const options = record.mount.mock.calls[0]?.[0] as {
     docId: string;
     diffMode: string;
     diffSource: DiffSource;
@@ -177,7 +177,7 @@ test("test_render_when_diff", async () => {
   view.render(renderMessage("A3", { previous: "A1" }));
   // 検証
   expect(record.mount).toHaveBeenCalledTimes(1);
-  expect(record.update).toHaveBeenCalledWith("A3");
+  expect(record.update).toHaveBeenCalledWith({ markdown: "A3" });
   expect(await contentsAtUpdate).toEqual(["A3", "A1"]);
 });
 
@@ -244,7 +244,7 @@ test("test_render_when_switched_back", async () => {
   expect(record.mount).toHaveBeenCalledTimes(3);
   expect(
     record.mount.mock.calls.map(
-      (call: unknown[]) => (call[1] as { documentKey?: string }).documentKey,
+      (call: unknown[]) => (call[0] as { documentKey?: string }).documentKey,
     ),
   ).toEqual(["file:///a.md", "file:///b.md", "file:///a.md"]);
   expect(record.destroy).toHaveBeenCalledTimes(2);
@@ -381,7 +381,7 @@ test("test_inspect", async () => {
   placed.push(holder);
   await (holder.querySelector("img") as HTMLImageElement).decode();
   // 実行
-  const [heading, image] = await view.inspect("h1, img");
+  const [heading, image] = await view.inspect({ selector: "h1, img" });
   // 検証
   expect(heading).toMatchObject({
     tagName: "h1",
@@ -414,7 +414,7 @@ test("test_inspect_when_play", async () => {
   document.body.append(holder);
   placed.push(holder);
   // 実行
-  const [video] = await view.inspect("video", true);
+  const [video] = await view.inspect({ selector: "video", play: true });
   // 検証
   expect(video?.tagName).toBe("video");
   expect(video?.currentTime).toBeGreaterThanOrEqual(0.5);

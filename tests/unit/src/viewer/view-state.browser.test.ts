@@ -56,7 +56,7 @@ afterEach(() => {
 function drawDocument(markdown: string): HTMLElement {
   const view = document.createElement("main");
   document.body.append(view);
-  mount(view, { markdown });
+  mount({ el: view, markdown });
   return view;
 }
 

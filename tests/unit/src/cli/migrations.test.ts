@@ -112,10 +112,10 @@ test("test_validate_steps", async () => {
     ],
   };
   // 実行
-  const { steps, problems } = validateSteps(
+  const { steps, problems } = validateSteps({
     raw,
-    "migrations/v0.5.0/steps.yaml",
-  );
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toEqual([]);
   expect(steps).toHaveLength(5);
@@ -136,7 +136,10 @@ test("test_validate_steps_when_required_missing", async () => {
     ],
   };
   // 実行
-  const { problems } = validateSteps(raw, "migrations/v0.5.0/steps.yaml");
+  const { problems } = validateSteps({
+    raw,
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain("migrations/v0.5.0/steps.yaml");
@@ -165,7 +168,10 @@ test("test_validate_steps_when_not_reapplicable", async () => {
     ],
   };
   // 実行
-  const { problems } = validateSteps(raw, "migrations/v0.5.0/steps.yaml");
+  const { problems } = validateSteps({
+    raw,
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toHaveLength(2);
 });
@@ -185,7 +191,10 @@ test("test_validate_steps_when_script_ts", async () => {
     ],
   };
   // 実行
-  const { problems } = validateSteps(raw, "migrations/v0.5.0/steps.yaml");
+  const { problems } = validateSteps({
+    raw,
+    file: "migrations/v0.5.0/steps.yaml",
+  });
   // 検証
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain("steps[0].script");
@@ -287,7 +296,7 @@ test("test_rename_key", async () => {
     ].join("\n"),
   );
   // 実行
-  const changed = renameKey(doc, "build.out", "build.output");
+  const changed = renameKey({ doc, from: "build.out", to: "build.output" });
   // 検証
   expect(changed).toBe(true);
   expect(String(doc)).toBe(
@@ -308,7 +317,7 @@ test("test_rename_key_when_already_renamed", async () => {
   const text = "build:\n  output: dist/docs.html\n";
   const doc = parseDocument(text);
   // 実行
-  const changed = renameKey(doc, "build.out", "build.output");
+  const changed = renameKey({ doc, from: "build.out", to: "build.output" });
   // 検証
   expect(changed).toBe(false);
   expect(String(doc)).toBe(text);
@@ -320,7 +329,7 @@ test("test_set_default", async () => {
   const { setDefault } = await loadModule();
   const doc = parseDocument("features:\n  print: true\n");
   // 実行
-  const changed = setDefault(doc, "features.diff", true);
+  const changed = setDefault({ doc, key: "features.diff", value: true });
   // 検証
   expect(changed).toBe(true);
   expect(doc.getIn(["features", "diff"])).toBe(true);
@@ -332,7 +341,7 @@ test("test_set_default_when_present", async () => {
   const { setDefault } = await loadModule();
   const doc = parseDocument("features:\n  diff: false\n");
   // 実行
-  const changed = setDefault(doc, "features.diff", true);
+  const changed = setDefault({ doc, key: "features.diff", value: true });
   // 検証
   expect(changed).toBe(false);
   expect(doc.getIn(["features", "diff"])).toBe(false);
@@ -346,8 +355,12 @@ test("test_map_values", async () => {
     ["build:", "  include:", "    - docs/**/*.md", "    - a.md", ""].join("\n"),
   );
   // 実行
-  const changed = mapValues(doc, "build.include", {
-    "docs/**/*.md": "**/*.md",
+  const changed = mapValues({
+    doc,
+    key: "build.include",
+    mapping: {
+      "docs/**/*.md": "**/*.md",
+    },
   });
   // 検証
   expect(changed).toBe(true);
@@ -360,9 +373,9 @@ test("test_map_values_when_no_match", async () => {
   const { mapValues } = await loadModule();
   const mapping = { "docs/**/*.md": "**/*.md" };
   const doc = parseDocument("build:\n  include:\n    - docs/**/*.md\n");
-  mapValues(doc, "build.include", mapping);
+  mapValues({ doc, key: "build.include", mapping });
   // 実行
-  const changed = mapValues(doc, "build.include", mapping);
+  const changed = mapValues({ doc, key: "build.include", mapping });
   // 検証
   expect(changed).toBe(false);
 });
@@ -373,7 +386,11 @@ test("test_replace_mark", async () => {
   const { replaceMark } = await loadModule();
   const text = "前\n<!-- note -->\n中\n<!-- note -->\n後\n";
   // 実行
-  const replaced = replaceMark(text, "<!-- note -->", "<!-- callout -->");
+  const replaced = replaceMark({
+    text,
+    from: "<!-- note -->",
+    to: "<!-- callout -->",
+  });
   // 検証
   expect(replaced).toBe("前\n<!-- callout -->\n中\n<!-- callout -->\n後\n");
 });
@@ -413,7 +430,7 @@ test("test_step_files", async () => {
     ]),
   ];
   // 実行
-  const files = stepFiles(versions, target);
+  const files = stepFiles({ versions, target });
   // 検証
   expect(files).toHaveLength(4);
   expect(files[0]).toBe(target.configPath);
@@ -444,7 +461,7 @@ test("test_step_files_when_no_index", async () => {
     ]),
   ];
   // 実行
-  const files = stepFiles(versions, target);
+  const files = stepFiles({ versions, target });
   // 検証
   expect(files).toEqual(["/work/mdmark.config.yaml"]);
 });

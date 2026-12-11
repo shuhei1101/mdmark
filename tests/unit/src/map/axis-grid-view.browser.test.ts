@@ -51,10 +51,14 @@ async function setUp(ranges: Array<{ mermaid: string; data?: string }>) {
   );
   for (const range of root.querySelectorAll<HTMLElement>(".mdmark-map")) {
     handles.push(
-      attachMapAxisGrid(range, resolveConfig({}), {
-        args: parseMapArgs("").args,
-        states,
-        today: () => "2026-11-12",
+      attachMapAxisGrid({
+        range,
+        config: resolveConfig({}),
+        options: {
+          args: parseMapArgs("").args,
+          states,
+          today: () => "2026-11-12",
+        },
       }),
     );
   }

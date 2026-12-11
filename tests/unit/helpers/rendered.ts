@@ -17,7 +17,7 @@ export async function renderedDoc(options: {
     config: resolveConfig({ config }),
     aliases,
   });
-  const pure = await toPureMarkdown(markdown, { config });
+  const pure = await toPureMarkdown({ markdown, config });
   return {
     path,
     title,

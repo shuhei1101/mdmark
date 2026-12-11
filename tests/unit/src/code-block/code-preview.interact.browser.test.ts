@@ -45,7 +45,7 @@ async function setUp(
   const { attachCodePreviews } = await loadPreviews();
   const root = createRootFromHtml(html);
   detachers.push(attachCodeCopy(root));
-  const detach = attachCodePreviews(root, renderPreview);
+  const detach = attachCodePreviews({ root, renderPreview });
   detachers.push(detach);
   return { root, detach };
 }
@@ -172,9 +172,12 @@ test("test_attach_code_previews_when_nested_raw", async () => {
   const renderNested = (el: HTMLElement, markdown: string): (() => void) => {
     el.innerHTML = `<h2 id="x">${markdown}</h2>${codeBlock("## x", { raw: true })}`;
     const detachCopy = attachCodeCopy(el);
-    const detachPreviews = attachCodePreviews(el, (inner) => {
-      inner.innerHTML = '<h2 id="x">x</h2>';
-      return () => {};
+    const detachPreviews = attachCodePreviews({
+      root: el,
+      renderPreview: (inner) => {
+        inner.innerHTML = '<h2 id="x">x</h2>';
+        return () => {};
+      },
     });
     return () => {
       detachPreviews();
@@ -208,7 +211,7 @@ test("test_prefix_preview_ids", async () => {
     '<h2 id="x">x</h2><a class="inner" href="#x">x</a><button aria-controls="x y">b</button><a class="outer" href="#outer">o</a>',
   );
   // 実行
-  prefixPreviewIds(el, 2);
+  prefixPreviewIds({ el, n: 2 });
   // 検証
   expect(el.querySelector("h2")?.id).toBe("mdmark-preview-2-x");
   expect(el.querySelector("a.inner")?.getAttribute("href")).toBe(

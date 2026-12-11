@@ -57,11 +57,11 @@ async function setUp(search = "", mermaid = FLOW) {
     renderDoc(mapRange({ mermaid, data: DATA })).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
-  const handle = attachMapFlow(
+  const handle = attachMapFlow({
     range,
-    resolveConfig({ config: { map: CONFIG } }),
-    { args: parseMapArgs("").args, states },
-  );
+    config: resolveConfig({ config: { map: CONFIG } }),
+    options: { args: parseMapArgs("").args, states },
+  });
   handles.push(handle);
   return root;
 }
@@ -424,7 +424,8 @@ test("test_attach_map_flow_when_crowded", async () => {
   // 検証
   expect(layoutMap.mock.calls.length).toBeGreaterThanOrEqual(2);
   expect(
-    (layoutMap.mock.calls[1]?.[2] as { spread?: number } | undefined)?.spread,
+    (layoutMap.mock.calls[1]?.[0]?.options as { spread?: number } | undefined)
+      ?.spread,
   ).toBe(16);
   const first = (
     layoutMap.mock.results[1]?.value as {
@@ -501,7 +502,7 @@ const measuredHeights = async (id: string) => {
     nodes: Placed;
     groups: Placed;
   };
-  const second = (calls[1]?.[2] ?? { overrides: {} }) as {
+  const second = (calls[1]?.[0]?.options ?? { overrides: {} }) as {
     overrides: Overrides;
   };
   const placed = [...first.nodes, ...first.groups].find(
@@ -605,9 +606,13 @@ test("test_attach_map_flow_when_walk_into_closed_group", async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs("").args,
-      states,
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs("").args,
+        states,
+      },
     }),
   );
   // 実行
@@ -668,11 +673,11 @@ async function setUpMeasured() {
       .html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
-  const handle = attachMapFlow(
+  const handle = attachMapFlow({
     range,
-    resolveConfig({ config: { map: CONFIG } }),
-    { args: parseMapArgs("").args, states },
-  );
+    config: resolveConfig({ config: { map: CONFIG } }),
+    options: { args: parseMapArgs("").args, states },
+  });
   handles.push(handle);
   return { root, handle };
 }
@@ -756,8 +761,12 @@ async function setUpWithData(data: string, mermaid = FLOW) {
   const { attachMap } = await import("../../../../src/map/index.ts");
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(renderDoc(mapRange({ mermaid, data })).html);
-  const detach = attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
-    states,
+  const detach = attachMap({
+    root,
+    config: resolveConfig({ config: { map: CONFIG } }),
+    hooks: {
+      states,
+    },
   });
   handles.push({ destroy: detach });
   return root;
@@ -857,9 +866,13 @@ test("test_attach_map_flow_when_mermaid_styles", async () => {
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   // 実行
   handles.push(
-    attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs("").args,
-      states,
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs("").args,
+        states,
+      },
     }),
   );
   // 検証
@@ -887,15 +900,15 @@ test("test_attach_map_flow_when_packet_style", async () => {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow(
+    attachMapFlow({
       range,
-      resolveConfig({
+      config: resolveConfig({
         config: {
           map: { ...CONFIG, packets: { fill: "glow", palette: "vivid" } },
         },
       }),
-      { args: parseMapArgs("").args, states },
-    ),
+      options: { args: parseMapArgs("").args, states },
+    }),
   );
   const node = root.querySelector<HTMLElement>(
     '.mdmark-diagram-node[data-node="mount"] .mdmark-diagram-node-kind',
@@ -935,9 +948,13 @@ test("test_attach_map_flow_when_packet_color_overridden", async () => {
   doc.style.setProperty("--mdmark-map-packet-gray", "rgb(1, 2, 3)");
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs("").args,
-      states,
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs("").args,
+        states,
+      },
     }),
   );
   const node = root.querySelector<HTMLElement>(

@@ -153,7 +153,7 @@ test("test_main", { timeout: MAIN_BUILD_TIMEOUT_MS }, async () => {
   const { main } = await loadBuild();
   const root = await createBuildRoot("v0.0.0\n");
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(0);
   expect(await readFile(join(root, "dist", "index.js"), "utf8")).toContain(
@@ -169,9 +169,12 @@ test("test_main_when_version_given", {
   const { main } = await loadBuild();
   const root = await createBuildRoot("v0.0.0\n");
   // 実行
-  const code = await main(["--version", "v0.0.1"], {
-    root,
-    maxBytes: MAX_BYTES,
+  const code = await main({
+    argv: ["--version", "v0.0.1"],
+    options: {
+      root,
+      maxBytes: MAX_BYTES,
+    },
   });
   // 検証
   expect(code).toBe(0);
@@ -188,7 +191,10 @@ test("test_main_when_version_format_invalid", async () => {
   await createPreviousDist(root);
   const stderr = captureStderr();
   // 実行
-  const code = await main(["--version", "1.2"], { root, maxBytes: MAX_BYTES });
+  const code = await main({
+    argv: ["--version", "1.2"],
+    options: { root, maxBytes: MAX_BYTES },
+  });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -204,7 +210,7 @@ test("test_main_when_version_ini_missing", async () => {
   await createPreviousDist(root);
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -220,7 +226,7 @@ test("test_main_when_build_fails", async () => {
   await createPreviousDist(root);
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -236,7 +242,7 @@ test("test_main_when_dist_file_too_large", {
   const root = await createBuildRoot("v0.0.0\n");
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: 1 });
+  const code = await main({ argv: [], options: { root, maxBytes: 1 } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -264,7 +270,7 @@ test("test_main_when_migrations_invalid", {
   );
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -297,7 +303,7 @@ test("test_main_when_guide_index_invalid", {
   }
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -318,7 +324,7 @@ test("test_main_when_api_missing_in_baseline_browser", {
   );
   const stderr = captureStderr();
   // 実行
-  const code = await main([], { root, maxBytes: MAX_BYTES });
+  const code = await main({ argv: [], options: { root, maxBytes: MAX_BYTES } });
   // 検証
   expect(code).toBe(1);
   expect(existsSync(join(root, "dist"))).toBe(false);
@@ -333,7 +339,7 @@ test("test_resolve_version", async () => {
   const { resolveVersion } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   // 実行
-  const version = resolveVersion([], root);
+  const version = resolveVersion({ argv: [], root });
   // 検証
   expect(version).toBe("v0.0.0");
 });
@@ -344,7 +350,7 @@ test("test_resolve_version_when_version_given", async () => {
   const { resolveVersion } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   // 実行
-  const version = resolveVersion(["--version", "v0.0.1"], root);
+  const version = resolveVersion({ argv: ["--version", "v0.0.1"], root });
   // 検証
   expect(version).toBe("v0.0.1");
 });
@@ -354,9 +360,9 @@ test("test_resolve_version_when_format_invalid", async () => {
   // 準備
   const { resolveVersion, VersionFormatError } = await loadBuild();
   // 実行・検証
-  expect(() => resolveVersion(["--version", "1.2"], tmpdir())).toThrow(
-    VersionFormatError,
-  );
+  expect(() =>
+    resolveVersion({ argv: ["--version", "1.2"], root: tmpdir() }),
+  ).toThrow(VersionFormatError);
 });
 
 // バージョンを埋めた JS と CSS とライセンスのファイルを 1 つずつ記載する（正常系）
@@ -365,7 +371,7 @@ test("test_build_dist", async () => {
   const { buildDist } = await loadBuild();
   const root = await createBuildRoot("v0.0.0\n");
   // 実行
-  const outputs = await buildDist("v0.0.1", root);
+  const outputs = await buildDist({ version: "v0.0.1", root });
   // 検証
   const paths = Object.keys(outputs).sort();
   expect(paths).toHaveLength(3);
@@ -386,7 +392,7 @@ test("test_build_dist_when_nested_css", async () => {
   const root = await createBuildRoot("v0.0.0\n");
   await writeFile(join(root, "src", "index.css"), ".a { .b { color: red } }\n");
   // 実行
-  await buildDist("v0.0.1", root);
+  await buildDist({ version: "v0.0.1", root });
   // 検証
   const css = await readFile(join(root, "dist", "index.css"), "utf8");
   expect(css).toContain(".a .b{color:red}");
@@ -403,7 +409,7 @@ test("test_build_dist_when_postcss_imported", async () => {
     'import { parse } from "postcss";\nexport { parse };\n',
   );
   // 実行
-  await buildDist("v0.0.1", root);
+  await buildDist({ version: "v0.0.1", root });
   // 検証
   const js = await readFile(join(root, "dist", "index.js"), "utf8");
   expect(js).not.toContain("CssSyntaxError");
@@ -436,7 +442,7 @@ test("test_build_dist_when_cli_and_viewer", async () => {
     ".a { color: red }\n",
   );
   // 実行
-  const outputs = await buildDist("v0.0.1", root);
+  const outputs = await buildDist({ version: "v0.0.1", root });
   // 検証
   const paths = Object.keys(outputs);
   for (const name of ["dist/cli.js", "dist/viewer.js", "dist/viewer.css"]) {
@@ -468,7 +474,7 @@ test("test_build_legacy_marks", async () => {
     "steps: []\n",
   );
   // 実行
-  const written = await buildLegacyMarks("v0.0.1", root);
+  const written = await buildLegacyMarks({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual(["migrations/next/legacy-marks.js"]);
   const module = (await import(
@@ -513,7 +519,7 @@ test("test_build_legacy_marks_when_package_bundled", async () => {
   await mkdir(join(root, "migrations", "next"), { recursive: true });
   await writeFile(join(root, "migrations", "next", "marker-json.mjs"), "\n");
   // 実行
-  await buildLegacyMarks("v0.0.1", root);
+  await buildLegacyMarks({ version: "v0.0.1", root });
   // 検証
   const text = await readFile(
     join(root, "migrations", "next", "THIRD_PARTY_LICENSES.txt"),
@@ -539,7 +545,7 @@ test("test_build_legacy_marks_when_source_removed", async () => {
     "書き込み済みのライセンス\n",
   );
   // 実行
-  const written = await buildLegacyMarks("v0.0.1", root);
+  const written = await buildLegacyMarks({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual([]);
   expect(
@@ -606,7 +612,7 @@ test("test_build_legacy_marks_when_released", async () => {
   });
   await commitAndTag(root, ["v0.3.0"]);
   // 実行
-  const written = await buildLegacyMarks("v0.3.0", root);
+  const written = await buildLegacyMarks({ version: "v0.3.0", root });
   // 検証
   expect(written).toEqual(["migrations/next/legacy-marks.js"]);
   expect(
@@ -690,7 +696,7 @@ test("test_build_retired_diagrams", async () => {
     await writeFile(join(root, path), text);
   }
   // 実行
-  const written = await buildRetiredDiagrams("v0.0.1", root);
+  const written = await buildRetiredDiagrams({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual(["migrations/next/retired-diagrams.js"]);
   const module = (await import(
@@ -731,7 +737,7 @@ test("test_build_retired_diagrams_when_er", async () => {
     await writeFile(join(root, path), text);
   }
   // 実行
-  const written = await buildRetiredDiagrams("v0.0.1", root);
+  const written = await buildRetiredDiagrams({ version: "v0.0.1", root });
   // 検証
   expect(written).toEqual([
     "migrations/next/retired-diagrams.js",
@@ -763,7 +769,7 @@ test("test_build_retired_diagrams_when_released", async () => {
   });
   await commitAndTag(root, ["v0.13.0"]);
   // 実行
-  const written = await buildRetiredDiagrams("v0.13.0", root);
+  const written = await buildRetiredDiagrams({ version: "v0.13.0", root });
   // 検証
   expect(written).toEqual(["migrations/next/retired-diagrams.js"]);
   expect(
@@ -809,7 +815,7 @@ test("test_build_dist_when_cli_bundles_package", async () => {
     ].join("\n"),
   );
   // 実行
-  await buildDist("v0.0.1", root);
+  await buildDist({ version: "v0.0.1", root });
   // 検証
   const text = await readFile(
     join(root, "dist", "THIRD_PARTY_LICENSES.txt"),
@@ -945,10 +951,10 @@ test("test_find_too_large_outputs", async () => {
   // 準備
   const { findTooLargeOutputs } = await loadBuild();
   // 実行
-  const tooLarge = findTooLargeOutputs(
-    { "dist/index.js": 100, "dist/index.css": 200 },
-    200,
-  );
+  const tooLarge = findTooLargeOutputs({
+    outputs: { "dist/index.js": 100, "dist/index.css": 200 },
+    maxBytes: 200,
+  });
   // 検証
   expect(tooLarge).toEqual([]);
 });
@@ -958,10 +964,10 @@ test("test_find_too_large_outputs_when_over_limit", async () => {
   // 準備
   const { findTooLargeOutputs } = await loadBuild();
   // 実行
-  const tooLarge = findTooLargeOutputs(
-    { "dist/index.js": 100, "dist/index.css": 201 },
-    200,
-  );
+  const tooLarge = findTooLargeOutputs({
+    outputs: { "dist/index.js": 100, "dist/index.css": 201 },
+    maxBytes: 200,
+  });
   // 検証
   expect(tooLarge).toEqual([{ path: "dist/index.css", bytes: 201 }]);
 });
@@ -971,10 +977,10 @@ test("test_find_too_large_outputs_when_unsized", async () => {
   // 準備
   const { findTooLargeOutputs } = await loadBuild();
   // 実行
-  const tooLarge = findTooLargeOutputs(
-    { "dist/cli.js": 300, "dist/index.js": 100 },
-    200,
-  );
+  const tooLarge = findTooLargeOutputs({
+    outputs: { "dist/cli.js": 300, "dist/index.js": 100 },
+    maxBytes: 200,
+  });
   // 検証
   expect(tooLarge).toEqual([]);
 });
@@ -990,17 +996,17 @@ const CONSUMER = [
   '  name: "greet",',
   '  directive: "greet",',
   "  load: async () => ({",
-  "    draw: (slot: HTMLElement, value: MdmarkMarkArgs) => {",
+  "    draw: ({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) => {",
   '      slot.textContent = String(value.options.target ?? "");',
   "    },",
   "  }),",
   "};",
   "registerExtension(extension);",
   "",
-  'const handle = mount(document.body, { markdown: "# 見出し" });',
-  'handle.update("# 次の見出し");',
+  'const handle = mount({ el: document.body, markdown: "# 見出し" });',
+  'handle.update({ markdown: "# 次の見出し" });',
   "handle.destroy();",
-  "export const html: string = render(version());",
+  "export const html: string = render({ markdown: version() });",
   "export type Schema = StandardSchemaV1<MdmarkMarkArgs>;",
   "",
 ].join("\n");
@@ -1088,7 +1094,7 @@ test("test_build_retired_diagrams_when_legacy_source_removed", async () => {
     await writeFile(join(root, path), text);
   }
   // 実行
-  const written = await buildRetiredDiagrams("v0.0.1", root);
+  const written = await buildRetiredDiagrams({ version: "v0.0.1", root });
   // 検証
   expect(existsSync(join(root, "src", "render", "legacy-marks.ts"))).toBe(
     false,

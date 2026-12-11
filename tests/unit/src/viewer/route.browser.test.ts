@@ -16,7 +16,7 @@ test("test_rewrite_links", async () => {
   ].join("");
   const paths = new Set(["使い方/guide.md", "リファレンス/api.md"]);
   // 実行
-  rewriteLinks(root, "使い方/guide.md", paths);
+  rewriteLinks({ root, docPath: "使い方/guide.md", paths });
   // 検証
   const links = [...root.querySelectorAll("a")];
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
@@ -42,7 +42,7 @@ test("test_resolve_route", async () => {
   const { resolveRoute } = await loadRoute();
   const hash = "#/%E4%BD%BF%E3%81%84%E6%96%B9/guide.md#%E6%8F%8F%E3%81%8F";
   // 実行
-  const route = resolveRoute(hash, PATHS, ENTRY);
+  const route = resolveRoute({ hash, paths: PATHS, entry: ENTRY });
   // 検証
   expect(route).toEqual({
     path: "使い方/guide.md",
@@ -56,7 +56,7 @@ test("test_resolve_route_when_no_hash", async () => {
   // 準備
   const { resolveRoute } = await loadRoute();
   // 実行
-  const route = resolveRoute("", PATHS, ENTRY);
+  const route = resolveRoute({ hash: "", paths: PATHS, entry: ENTRY });
   // 検証
   expect(route).toEqual({ path: ENTRY, heading: null, missing: false });
 });
@@ -66,7 +66,7 @@ test("test_resolve_route_when_heading_only", async () => {
   // 準備
   const { resolveRoute } = await loadRoute();
   // 実行
-  const route = resolveRoute("#描く", PATHS, ENTRY);
+  const route = resolveRoute({ hash: "#描く", paths: PATHS, entry: ENTRY });
   // 検証
   expect(route).toEqual({ path: ENTRY, heading: null, missing: false });
 });
@@ -76,7 +76,11 @@ test("test_resolve_route_when_missing_document", async () => {
   // 準備
   const { resolveRoute } = await loadRoute();
   // 実行
-  const route = resolveRoute("#/下書き/メモ.md", PATHS, ENTRY);
+  const route = resolveRoute({
+    hash: "#/下書き/メモ.md",
+    paths: PATHS,
+    entry: ENTRY,
+  });
   // 検証
   expect(route).toEqual({ path: ENTRY, heading: null, missing: true });
 });

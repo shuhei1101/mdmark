@@ -15,7 +15,7 @@ test("test_lucide_icon_of", async () => {
     " FA6-SOLID:Server ",
     "logos:aws-lambda",
     "anchor",
-  ].map((name) => lucideIconOf(name));
+  ].map((name) => lucideIconOf({ name }));
   // 検証
   expect(results).toEqual([
     { icon: "hard-drive", known: true },
@@ -37,9 +37,9 @@ test("test_lucide_icon_of_when_unknown", async () => {
     "fa:no-such-icon",
     "logos:no-such-icon",
     "mdi:queue-unknown",
-  ].map((name) => lucideIconOf(name));
-  const listed = lucideIconOf("no-such-icon", lucideNames);
-  const unlisted = lucideIconOf("no-such-icon");
+  ].map((name) => lucideIconOf({ name }));
+  const listed = lucideIconOf({ name: "no-such-icon", lucideNames });
+  const unlisted = lucideIconOf({ name: "no-such-icon" });
   // 検証
   for (const result of [...external, listed]) {
     expect(result).toEqual({ icon: "box", known: false });

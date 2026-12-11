@@ -20,10 +20,10 @@ test("test_run_init", async () => {
   const dir = await createTempDir();
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runInit(
-    { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
+  const code = await runInit({
+    options: { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
     io,
-  );
+  });
   // 検証
   expect(code).toBe(0);
   const placed = [
@@ -47,10 +47,10 @@ test("test_run_init_when_javascript", async () => {
   const dir = await createTempDir();
   const { io } = createIo(dir);
   // 実行
-  await runInit(
-    { dir, js: true, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
+  await runInit({
+    options: { dir, js: true, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
     io,
-  );
+  });
   // 検証
   expect(existsSync(join(dir, "extensions", "example.js"))).toBe(true);
   expect(existsSync(join(dir, "extensions", "example.ts"))).toBe(false);
@@ -68,10 +68,10 @@ test("test_run_init_when_file_exists", async () => {
   await writeFiles(dir, { "mdmark.config.yaml": "x: 1\n" });
   const { io, stdout } = createIo(dir);
   // 実行
-  await runInit(
-    { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
+  await runInit({
+    options: { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
     io,
-  );
+  });
   // 検証
   expect(await readFile(join(dir, "mdmark.config.yaml"), "utf8")).toBe(
     "x: 1\n",
@@ -90,10 +90,10 @@ test("test_run_init_writes_version", async () => {
     "utf8",
   );
   // 実行
-  await runInit(
-    { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
+  await runInit({
+    options: { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
     io,
-  );
+  });
   // 検証
   const placed = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
   expect(parse(placed).version).toBe("v0.5.0");
@@ -107,10 +107,10 @@ test("test_run_init_config_comment_on_cascade", async () => {
   const dir = await createTempDir();
   const { io } = createIo(dir);
   // 実行
-  await runInit(
-    { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
+  await runInit({
+    options: { dir, js: false, templatesDir: TEMPLATES_DIR, version: "v0.5.0" },
     io,
-  );
+  });
   // 検証
   const placed = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
   expect(placed.split("\n").slice(0, 2)).toEqual([

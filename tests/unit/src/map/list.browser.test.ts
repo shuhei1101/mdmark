@@ -35,8 +35,12 @@ async function setUp() {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs("").args,
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs("").args,
+      },
     }),
   );
   return range;

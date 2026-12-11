@@ -20,7 +20,7 @@ test("test_find_config_file", async () => {
   const cwd = join(root, "a", "b");
   await mkdir(cwd, { recursive: true });
   // 実行
-  const found = await findConfigFile(cwd, undefined);
+  const found = await findConfigFile({ cwd });
   // 検証
   expect(found).toBe(join(root, "mdmark.config.yaml"));
 });
@@ -35,7 +35,10 @@ test("test_find_config_file_when_explicit", async () => {
     "docs/mdmark.config.yaml": "features: {}\n",
   });
   // 実行
-  const found = await findConfigFile(root, "docs/mdmark.config.yaml");
+  const found = await findConfigFile({
+    cwd: root,
+    explicit: "docs/mdmark.config.yaml",
+  });
   // 検証
   expect(found).toBe(join(root, "docs", "mdmark.config.yaml"));
 });
@@ -47,7 +50,7 @@ test("test_find_config_file_when_missing", async () => {
   const { CliError } = await loadMain();
   const cwd = await createTempDir();
   // 実行
-  const result = findConfigFile(cwd, undefined);
+  const result = findConfigFile({ cwd });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("mdmark init");
@@ -92,7 +95,7 @@ test("test_require_config_when_invalid", async () => {
   const root = await createTempDir();
   await writeFiles(root, { "mdmark.config.yaml": "libraries: chart.js\n" });
   // 実行
-  const result = requireConfig(root, undefined);
+  const result = requireConfig({ cwd: root });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("libraries");

@@ -437,7 +437,7 @@ test("test_panel_screen_when_assets", async () => {
   const api = createFakeVsCodeApi();
   const mdmark = {
     diffModes: ["blocks"],
-    mount: (element: HTMLElement) => {
+    mount: ({ el: element }: { el: HTMLElement }) => {
       element.innerHTML =
         '<figure class="mdmark-figure mdmark-media"><video src="m/demo.mp4" controls aria-label="操作"></video></figure>';
       return {

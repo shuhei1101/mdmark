@@ -105,10 +105,16 @@ test("test_class_part_inputs", async () => {
   const diagram = parseClassDiagram(CLASS);
   // 実行
   const view = { widths: {}, maxWidth: 220, measureText: await estimate() };
-  const open = classPartInputs(diagram, { ...view, collapsed: new Set() });
-  const closed = classPartInputs(diagram, {
-    ...view,
-    collapsed: new Set(["基本図形"]),
+  const open = classPartInputs({
+    diagram,
+    view: { ...view, collapsed: new Set() },
+  });
+  const closed = classPartInputs({
+    diagram,
+    view: {
+      ...view,
+      collapsed: new Set(["基本図形"]),
+    },
   });
   // 検証
   expect(closed.ends.filter((end) => end.shape !== undefined)).toHaveLength(6);
@@ -218,11 +224,14 @@ test("test_class_part_inputs_when_long_members", async () => {
   const { MAP_CLASS } = await loadSizes();
   const diagram = parseClassDiagram(LONG_CLASS);
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 220,
-    measureText: await estimate(),
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
   // 検証
   const lines = inputs.classes[0]?.members[0]?.lines ?? 0;
@@ -240,17 +249,23 @@ test("test_class_part_inputs_when_width", async () => {
   const { parseClassDiagram, classPartInputs } = await loadClass();
   const diagram = parseClassDiagram(LONG_CLASS);
   // 実行
-  const given = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: { 検索: 480 },
-    maxWidth: 220,
-    measureText: await estimate(),
+  const given = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: { 検索: 480 },
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
-  const wide = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 360,
-    measureText: await estimate(),
+  const wide = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 360,
+      measureText: await estimate(),
+    },
   });
   // 検証
   expect(given.overrides.検索?.size?.w).toBe(480);
@@ -289,8 +304,8 @@ test("test_class_part_inputs_when_labels", async () => {
     ].join("\n"),
   );
   // 実行
-  const top = classPartInputs(outside, view).overrides;
-  const nested = classPartInputs(inside, view).overrides;
+  const top = classPartInputs({ diagram: outside, view }).overrides;
+  const nested = classPartInputs({ diagram: inside, view }).overrides;
   // 検証
   const need = (label: string) =>
     label.length * MAP_ER.labelChar + MAP_CLASS.labelGap * 2;
@@ -314,11 +329,14 @@ test("test_class_part_inputs_when_long_note", async () => {
   const { leafHeight } = await import("../../../../src/map/layout.ts");
   const diagram = parseClassDiagram(MAP_LONG_CLASS);
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 220,
-    measureText: await estimate(),
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
   // 検証
   expect(inputs.overrides.note_1?.size).toEqual({ w: 220, h: leafHeight(2) });
@@ -334,11 +352,14 @@ test("test_class_part_inputs_when_short_note", async () => {
     ["classDiagram", "  class 検索", '  note for 検索 "短い"'].join("\n"),
   );
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 220,
-    measureText: await estimate(),
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 220,
+      measureText: await estimate(),
+    },
   });
   // 検証
   expect(inputs.overrides.note_1?.size).toEqual({
@@ -360,11 +381,14 @@ test("test_class_part_inputs_when_measured_name", async () => {
     ].join("\n"),
   );
   // 実行
-  const inputs = classPartInputs(diagram, {
-    collapsed: new Set(),
-    widths: {},
-    maxWidth: 360,
-    measureText: (text: string) => [...text].length * 10,
+  const inputs = classPartInputs({
+    diagram,
+    view: {
+      collapsed: new Set(),
+      widths: {},
+      maxWidth: 360,
+      measureText: (text: string) => [...text].length * 10,
+    },
   });
   // 検証
   expect(inputs.overrides.MarkdownDocumentRenderer?.size?.w).toBe(281);

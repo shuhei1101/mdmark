@@ -31,7 +31,7 @@ beforeEach(async () => {
     await loadPartModules();
   partModules.clear();
   partModuleLoaders.clear();
-  setPartModuleLoader("map", loadMap);
+  setPartModuleLoader({ name: "map", loader: loadMap });
 });
 
 afterEach(() => {
@@ -232,13 +232,16 @@ test("test_render_now_when_options_extended", async () => {
   const { partModules, setPartModuleLoader } = await loadPartModules();
   partModules.clear();
   const calls: Array<{ html: string; hooks: unknown }> = [];
-  setPartModuleLoader("map", async () => ({
-    ...map,
-    attachMap: (...args: Parameters<typeof map.attachMap>) => {
-      calls.push({ html: args[0].innerHTML, hooks: args[2] });
-      return map.attachMap(...args);
-    },
-  }));
+  setPartModuleLoader({
+    name: "map",
+    loader: async () => ({
+      ...map,
+      attachMap: (...args: Parameters<typeof map.attachMap>) => {
+        calls.push({ html: args[0].root.innerHTML, hooks: args[0].hooks });
+        return map.attachMap(...args);
+      },
+    }),
+  });
   const element = createMap();
   // 実行
   element.source = SOURCE;
@@ -265,10 +268,10 @@ test(
     // 準備
     await loadElement();
     const { setPartModuleLoader } = await loadPartModules();
-    setPartModuleLoader(
-      "mermaid",
-      () => import(/* @vite-ignore */ MERMAID_URL),
-    );
+    setPartModuleLoader({
+      name: "mermaid",
+      loader: () => import(/* @vite-ignore */ MERMAID_URL),
+    });
     const element = createMap();
     // 実行
     element.source = 'pie\n  "設計" : 3\n  "実装" : 5\n  "確認" : 2\n';
@@ -319,10 +322,10 @@ test(
     // 準備
     await loadElement();
     const { setPartModuleLoader } = await loadPartModules();
-    setPartModuleLoader(
-      "mermaid",
-      () => import(/* @vite-ignore */ MERMAID_URL),
-    );
+    setPartModuleLoader({
+      name: "mermaid",
+      loader: () => import(/* @vite-ignore */ MERMAID_URL),
+    });
     const cases = [
       { source: SOURCE, options: { fill: true }, kind: "map" },
       {

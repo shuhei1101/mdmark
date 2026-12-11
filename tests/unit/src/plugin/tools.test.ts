@@ -244,7 +244,7 @@ test("test_run_export_html", async () => {
   });
   await writeDist(context.packageDir);
   // 実行
-  const result = await runExportHtml({ file: "guide.md" }, context);
+  const result = await runExportHtml({ args: { file: "guide.md" }, context });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/guide.html`);
   expect(result.json?.warnings).toEqual([]);
@@ -261,7 +261,10 @@ test("test_run_export_html_when_keep_traces", async () => {
   });
   await writeDist(context.packageDir);
   // 実行
-  await runExportHtml({ file: "guide.md", keep_traces: true }, context);
+  await runExportHtml({
+    args: { file: "guide.md", keep_traces: true },
+    context,
+  });
   // 検証
   expect(
     await readFile(join(context.projectDir, "guide.html"), "utf8"),
@@ -281,10 +284,14 @@ test("test_run_export_html_when_cwd_differs", async () => {
   const strayOut = join(process.cwd(), "out", "a.html");
   expect(existsSync(strayOut)).toBe(false);
   // 実行
-  const result = await runExportHtml(
-    { file: "guide.md", out: "out/a.html", config: "conf/mdmark.config.yaml" },
+  const result = await runExportHtml({
+    args: {
+      file: "guide.md",
+      out: "out/a.html",
+      config: "conf/mdmark.config.yaml",
+    },
     context,
-  );
+  });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/out/a.html`);
   expect(existsSync(`${context.projectDir}/out/a.html`)).toBe(true);
@@ -308,7 +315,7 @@ test("test_run_build_site", async () => {
   });
   await writeDist(context.packageDir);
   // 実行
-  const result = await runBuildSite({}, context);
+  const result = await runBuildSite({ args: {}, context });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/dist/docs.html`);
   expect(result.json?.docs).toBe(2);
@@ -331,7 +338,7 @@ test("test_run_build_site_when_keep_traces", async () => {
   });
   await writeDist(context.packageDir);
   // 実行
-  await runBuildSite({ keep_traces: true }, context);
+  await runBuildSite({ args: { keep_traces: true }, context });
   // 検証
   expect(
     await readFile(join(context.projectDir, "dist", "docs.html"), "utf8"),
@@ -356,7 +363,7 @@ test("test_run_build_site_when_cwd_differs", async () => {
   const strayOut = join(process.cwd(), "site", "docs.html");
   expect(existsSync(strayOut)).toBe(false);
   // 実行
-  const result = await runBuildSite({}, context);
+  const result = await runBuildSite({ args: {}, context });
   // 検証
   expect(result.json?.out).toBe(`${context.projectDir}/site/docs.html`);
   expect(existsSync(`${context.projectDir}/site/docs.html`)).toBe(true);
@@ -380,7 +387,7 @@ test("test_run_check_tool", async () => {
     ].join("\n"),
   });
   // 実行
-  const result = await runCheckTool({}, context);
+  const result = await runCheckTool({ args: {}, context });
   // 検証
   const issues = result.json?.issues as { kind: string }[];
   expect(issues.filter((issue) => issue.kind === "missing_doc")).toHaveLength(
@@ -395,7 +402,7 @@ test("test_run_check_tool_when_base_given", async () => {
   const context = await createContext();
   await setUpChangeTogetherRepository(context.projectDir);
   // 実行
-  const result = await runCheckTool({ base: BASE_TAG }, context);
+  const result = await runCheckTool({ args: { base: BASE_TAG }, context });
   // 検証
   expect(result.json?.issues).toMatchObject([
     { file: "b.md", where: "", kind: "missed_change_together" },
@@ -412,14 +419,15 @@ test("test_run_check_tool_when_base_unknown", async () => {
   const context = await createContext();
   await setUpChangeTogetherRepository(context.projectDir);
   // `mdmark check --base no-such-ref` が標準エラーに出す文
-  const cli = await runCheck(
-    { base: "no-such-ref" },
-    { cwd: context.projectDir, stdout: () => {}, stderr: () => {} },
-  ).catch((caught: unknown) => caught);
+  const cli = await runCheck({
+    options: { base: "no-such-ref" },
+    io: { cwd: context.projectDir, stdout: () => {}, stderr: () => {} },
+  }).catch((caught: unknown) => caught);
   // 実行・検証
-  const error = await runCheckTool({ base: "no-such-ref" }, context).catch(
-    (caught: unknown) => caught,
-  );
+  const error = await runCheckTool({
+    args: { base: "no-such-ref" },
+    context,
+  }).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(CliError);
   expect((error as Error).message).toBe((cli as Error).message);
 });
@@ -445,11 +453,11 @@ test("test_run_check_tool_when_text_and_key", async () => {
     ].join("\n"),
   });
   // 実行
-  const byText = await runCheckTool({ text: markdown }, context);
-  const byKey = await runCheckTool(
-    { file: "records.yaml", key: "items[0].body" },
+  const byText = await runCheckTool({ args: { text: markdown }, context });
+  const byKey = await runCheckTool({
+    args: { file: "records.yaml", key: "items[0].body" },
     context,
-  );
+  });
   // 検証
   const pick = (result: typeof byText) =>
     (
@@ -507,10 +515,10 @@ test("test_run_add_template", async () => {
   const templatesDir = await stubSettingsDir();
   await writeFiles(context.projectDir, { "brand.css": "h1 {}" });
   // 実行
-  const result = await runAddTemplate(
-    { file: "brand.css", name: "brand", description: "x" },
+  const result = await runAddTemplate({
+    args: { file: "brand.css", name: "brand", description: "x" },
     context,
-  );
+  });
   // 検証
   expect(result.json.path).toBe(join(templatesDir, "brand.css"));
   expect(result.json.replaced).toBe(false);
@@ -533,10 +541,10 @@ test("test_run_apply_template", async () => {
     "docs/guide.md": "# 見出し\n",
   });
   // 実行
-  const result = await runApplyTemplate(
-    { name: "brand" },
-    { ...context, projectDir: join(context.projectDir, "docs") },
-  );
+  const result = await runApplyTemplate({
+    args: { name: "brand" },
+    context: { ...context, projectDir: join(context.projectDir, "docs") },
+  });
   // 検証
   expect(result.json.theme).toBe("./brand.css");
   expect(existsSync(join(context.projectDir, "brand.css"))).toBe(true);
@@ -567,14 +575,14 @@ test("test_run_export_markdown_tool", async () => {
   await writeDist(context.packageDir);
   // 実行
   const result = await runExportMarkdown({ file: "guide.mark.md" }, context);
-  await runCli(
-    { file: "guide.mark.md", distDir: context.distDir },
-    {
+  await runCli({
+    options: { file: "guide.mark.md", distDir: context.distDir },
+    io: {
       cwd: join(context.projectDir, "cli"),
       stdout: () => {},
       stderr: () => {},
     },
-  );
+  });
   // 検証
   const out = `${context.projectDir}/guide-markdown/guide.md`;
   expect(result.json?.out).toBe(out);

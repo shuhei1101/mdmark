@@ -196,7 +196,7 @@ test("test_mark_source_lines", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(/<h1[^>]*data-source-line="0"/);
   expect(html).toMatch(/<p[^>]*data-source-line="2"/);
@@ -223,7 +223,7 @@ test("test_mark_source_lines_when_table_and_code", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(/<table[^>]*data-source-line="0"/);
   expect(html).toMatch(/<tr[^>]*data-source-line="2"/);
@@ -250,7 +250,7 @@ test("test_mark_source_lines_when_mark_range", async () => {
     "",
   ].join("\n");
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toMatch(/<[a-z]+[^>]*data-source-line="0"/);
   expect(html).toMatch(/<table[^>]*data-source-line="2"/);
@@ -263,7 +263,7 @@ test("test_mark_source_lines_when_raw_html", async () => {
   const { render } = await loadRender();
   const markdown = '<div class="x">地</div>\n';
   // 実行
-  const html = render(markdown);
+  const html = render({ markdown });
   // 検証
   expect(html).toContain("地");
   expect(html).not.toContain("data-source-line");
@@ -278,7 +278,8 @@ test("test_resolve_id_links", async () => {
       ? `https://docs.example.com/${href.slice("id:".length)}`
       : undefined;
   // 実行
-  const html = render("[仕様](id:SC-1) と [無い](id:unknown)\n", {
+  const html = render({
+    markdown: "[仕様](id:SC-1) と [無い](id:unknown)\n",
     resolveIdLink,
   });
   // 検証
@@ -298,7 +299,8 @@ test("test_resolve_id_links_when_encoded_characters", async () => {
     return `https://docs.example.com/${href.slice("id:".length)}`;
   };
   // 実行
-  const html = render("[一覧](id:SC-1#scenarios[正常シナリオ])\n", {
+  const html = render({
+    markdown: "[一覧](id:SC-1#scenarios[正常シナリオ])\n",
     resolveIdLink,
   });
   // 検証

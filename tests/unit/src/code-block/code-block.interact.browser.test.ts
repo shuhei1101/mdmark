@@ -184,7 +184,7 @@ test("test_attach_code_copy_when_folded", async () => {
       "",
     ].join("\n"),
   );
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   detachers.push(attachCodeCopy(root));
   // 実行
   copyButton(root).click();

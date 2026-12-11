@@ -52,10 +52,13 @@ test("test_apply_asset_urls", async () => {
     ].join(""),
   );
   // 実行
-  applyAssetUrls(root, {
-    "m/demo.mp4": "https://w/demo.mp4",
-    "a.png": "https://w/a.png",
-    "none.png": null,
+  applyAssetUrls({
+    root,
+    urls: {
+      "m/demo.mp4": "https://w/demo.mp4",
+      "a.png": "https://w/a.png",
+      "none.png": null,
+    },
   });
   // 検証
   const video = root.querySelector("video");
@@ -110,9 +113,12 @@ test("test_apply_asset_urls_when_media_open", async () => {
     '<button class="mdmark-media-open" type="button" data-media-kind="video" data-media-src="m/demo.mp4" data-media-poster="m/p.png"></button>',
   );
   // 実行
-  applyAssetUrls(root, {
-    "m/demo.mp4": "https://w/demo.mp4",
-    "m/p.png": "https://w/p.png",
+  applyAssetUrls({
+    root,
+    urls: {
+      "m/demo.mp4": "https://w/demo.mp4",
+      "m/p.png": "https://w/p.png",
+    },
   });
   // 検証
   const button = root.querySelector("button.mdmark-media-open");
@@ -127,7 +133,10 @@ test("test_attach_media_errors_when_modal", async () => {
   const root = createRoot(
     '<p><button class="mdmark-media-open" type="button" data-media-kind="video" data-media-src="media/clip.webm"></button></p>',
   );
-  applyAssetUrls(root, { "media/clip.webm": "https://w/media/clip.webm" });
+  applyAssetUrls({
+    root,
+    urls: { "media/clip.webm": "https://w/media/clip.webm" },
+  });
   const detach = attachMediaErrors(root);
   const button = root.querySelector("button.mdmark-media-open") as HTMLElement;
   const dialog = document.createElement("dialog");

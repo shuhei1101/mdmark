@@ -22,8 +22,11 @@ test("test_collect_build_documents", async () => {
     "a/x.txt": "x\n",
   });
   // 実行
-  const paths = await collectBuildDocuments(dir, {
-    include: ["README.md", "**/*.md"],
+  const paths = await collectBuildDocuments({
+    dir,
+    build: {
+      include: ["README.md", "**/*.md"],
+    },
   });
   // 検証
   expect(paths).toEqual(["README.md", "a/x.md", "b/y.md"]);
@@ -36,9 +39,12 @@ test("test_collect_build_documents_when_excluded", async () => {
   const dir = await createTempDir();
   await writeFiles(dir, { "下書き/メモ.md": "# M\n", "a.md": "# A\n" });
   // 実行
-  const paths = await collectBuildDocuments(dir, {
-    include: ["**/*.md"],
-    exclude: ["下書き/**"],
+  const paths = await collectBuildDocuments({
+    dir,
+    build: {
+      include: ["**/*.md"],
+      exclude: ["下書き/**"],
+    },
   });
   // 検証
   expect(paths).toEqual(["a.md"]);

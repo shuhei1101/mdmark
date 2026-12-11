@@ -456,7 +456,10 @@ test("test_render_now_when_state_assigned", async () => {
 
 /** 行のキーの入力を持つ 5 行の表（行のキーは T-1〜T-5） */
 function createKeyedTable(
-  validateKey: (key: string, values: Record<string, string>) => string | null,
+  validateKey: (params: {
+    key: string;
+    values: Record<string, string>;
+  }) => string | null,
 ): TableElement {
   const element = createTable();
   element.columns = columns();
@@ -498,7 +501,7 @@ const addError = (element: HTMLElement): string | null =>
 test("test_render_now_when_row_added_with_key", async () => {
   // 準備
   await loadElement();
-  const element = createKeyedTable((key) =>
+  const element = createKeyedTable(({ key }) =>
     key.startsWith("T-") ? null : "T- で始めてください。",
   );
   await flush();

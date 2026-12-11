@@ -35,8 +35,12 @@ async function setUp(data = DATA, args = '{"title": "全体の構成"}') {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapFlow(range, resolveConfig({ config: { map: CONFIG } }), {
-      args: parseMapArgs(args).args,
+    attachMapFlow({
+      range,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      options: {
+        args: parseMapArgs(args).args,
+      },
     }),
   );
   const stage = range.querySelector<HTMLElement>(
@@ -217,7 +221,10 @@ test("test_attach_map_export", async () => {
   const { range } = await setUp();
   const downloads = captureDownloads();
   detachers.push(
-    attachMapExport(range, { index: 1, title: () => "全体の構成" }),
+    attachMapExport({
+      range,
+      options: { index: 1, title: () => "全体の構成" },
+    }),
   );
   const button = range.querySelector<HTMLButtonElement>(
     '[data-tool="export"]',
@@ -241,7 +248,10 @@ test("test_attach_map_export_when_escape", async () => {
   const { attachMapExport } = await loadExport();
   const { range } = await setUp();
   detachers.push(
-    attachMapExport(range, { index: 1, title: () => "全体の構成" }),
+    attachMapExport({
+      range,
+      options: { index: 1, title: () => "全体の構成" },
+    }),
   );
   range.querySelector<HTMLButtonElement>('[data-tool="more"]')?.click();
   const button = range.querySelector<HTMLButtonElement>(
@@ -273,7 +283,10 @@ test("test_attach_map_export_when_png_unavailable", async () => {
     (callback: BlobCallback) => callback(null),
   );
   detachers.push(
-    attachMapExport(range, { index: 1, title: () => "全体の構成" }),
+    attachMapExport({
+      range,
+      options: { index: 1, title: () => "全体の構成" },
+    }),
   );
   range.querySelector<HTMLButtonElement>('[data-tool="export"]')?.click();
   const status = () =>

@@ -33,10 +33,10 @@ afterEach(() => {
 /** 幅 `width`・高さ `height` の mermaid の図を図の枠に描いた HTML（枠の id は `id`） */
 function mermaidFigure(width: number, height: number, id: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="none"></rect></svg>`;
-  return renderDiagramFrame(
-    { kind: "mermaid", title: "大きさを決めた図", legend: [], id },
-    renderMermaidDiagram({ svg, width, height }),
-  );
+  return renderDiagramFrame({
+    frame: { kind: "mermaid", title: "大きさを決めた図", legend: [], id },
+    body: renderMermaidDiagram({ svg, width, height }),
+  });
 }
 
 /** 幅 `rootWidth`px の描く先の要素に、幅 `width`・高さ `height` の mermaid の図を描く */
@@ -92,10 +92,14 @@ const TIP_FLOW: MdmarkFlowDefinition = {
 /** 幅 600px の描く先の要素に、説明を持つノード 2 つの map の構成図を描く */
 function createTipRoot(): HTMLElement {
   const root = createRootFromHtml(
-    renderDiagramFrame(
-      { kind: "map", title: "問い合わせの処理", legend: [], id: "tips" },
-      renderFlow(TIP_FLOW, "tips", { hints: true }),
-    ),
+    renderDiagramFrame({
+      frame: { kind: "map", title: "問い合わせの処理", legend: [], id: "tips" },
+      body: renderFlow({
+        definition: TIP_FLOW,
+        id: "tips",
+        options: { hints: true },
+      }),
+    }),
   );
   root.style.width = "600px";
   root.style.setProperty("--mdmark-padding", "0");
@@ -622,7 +626,7 @@ test("test_renumber_ids", async () => {
     '<span aria-describedby="map-1-tip-0"></span>',
   ].join("");
   // 実行
-  renumberIds(scope, "map-1", "map-1-modal");
+  renumberIds({ scope, from: "map-1", to: "map-1-modal" });
   // 検証
   expect(
     [...scope.querySelectorAll("marker")].map((marker) => marker.id),
@@ -641,16 +645,16 @@ test("test_renumber_ids", async () => {
 function framedFigure(extra: Record<string, unknown>, id: string): string {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="400" viewBox="0 0 1100 400"><rect width="1100" height="400" fill="none"></rect></svg>';
-  return renderDiagramFrame(
-    {
+  return renderDiagramFrame({
+    frame: {
       kind: "mermaid",
       title: "大きさを決めた図",
       legend: [],
       id,
       ...extra,
     } as Parameters<typeof renderDiagramFrame>[0],
-    renderMermaidDiagram({ svg, width: 1100, height: 400 }),
-  );
+    body: renderMermaidDiagram({ svg, width: 1100, height: 400 }),
+  });
 }
 
 // Raw のボタンで図と記法を切り替え、倍率を保つ（正常系）

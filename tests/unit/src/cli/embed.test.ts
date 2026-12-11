@@ -36,7 +36,7 @@ test("test_bundle_module", async () => {
   await writeFiles(dir, {
     "lib.ts": [
       'import { label } from "./dep.ts";',
-      "export function draw(slot: HTMLElement): void {",
+      "export function draw({ slot }: { slot: HTMLElement }): void {",
       "  slot.textContent = label;",
       "}",
       "",
@@ -44,7 +44,11 @@ test("test_bundle_module", async () => {
     "dep.ts": 'export const label: string = "ラベル";\n',
   });
   // 実行
-  const result = await bundleModule("lib.ts", dir, { build });
+  const result = await bundleModule({
+    entry: "lib.ts",
+    baseDir: dir,
+    deps: { build },
+  });
   // 検証
   if (!("code" in result)) {
     throw new Error(`まとめられなかった: ${result.error}`);
@@ -73,9 +77,13 @@ test("test_bundle_module_when_url", async () => {
     return body;
   });
   // 実行
-  const result = await bundleModule("https://cdn.example/npm/a/+esm", dir, {
-    fetchText,
-    build,
+  const result = await bundleModule({
+    entry: "https://cdn.example/npm/a/+esm",
+    baseDir: dir,
+    deps: {
+      fetchText,
+      build,
+    },
   });
   // 検証
   if (!("code" in result)) {
@@ -93,7 +101,11 @@ test("test_bundle_module_when_unreachable", async () => {
   const { build } = await import("esbuild");
   const dir = await createTempDir();
   // 実行
-  const result = await bundleModule("missing.js", dir, { build });
+  const result = await bundleModule({
+    entry: "missing.js",
+    baseDir: dir,
+    deps: { build },
+  });
   // 検証
   if (!("error" in result)) {
     throw new Error("まとめられてしまった");
@@ -110,7 +122,10 @@ test("test_inline_images", async () => {
     "img/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
   });
   // 実行
-  const result = await inlineImages("![図](img/a.png)\n", join(dir, "doc.md"));
+  const result = await inlineImages({
+    markdown: "![図](img/a.png)\n",
+    docFile: join(dir, "doc.md"),
+  });
   // 検証
   expect(result.markdown).toContain("data:image/png;base64,");
   expect(result.warnings).toEqual([]);
@@ -123,7 +138,7 @@ test("test_inline_images_when_missing", async () => {
   const dir = await createTempDir();
   const markdown = "![図](img/missing.png)\n";
   // 実行
-  const result = await inlineImages(markdown, join(dir, "doc.md"));
+  const result = await inlineImages({ markdown, docFile: join(dir, "doc.md") });
   // 検証
   expect(result.markdown).toBe(markdown);
   expect(result.warnings.join("\n")).toContain("img/missing.png");
@@ -136,7 +151,7 @@ test("test_inline_images_when_absolute_url", async () => {
   const dir = await createTempDir();
   const markdown = "![図](https://example.com/a.png)\n";
   // 実行
-  const result = await inlineImages(markdown, join(dir, "doc.md"));
+  const result = await inlineImages({ markdown, docFile: join(dir, "doc.md") });
   // 検証
   expect(result.markdown).toBe(markdown);
   expect(result.warnings.join("\n")).toContain("https://example.com/a.png");
@@ -154,11 +169,11 @@ test("test_find_outside_links", async () => {
     "",
   ].join("\n");
   // 実行
-  const links = findOutsideLinks(
+  const links = findOutsideLinks({
     markdown,
-    "README.md",
-    new Set(["README.md", "使い方/guide.md"]),
-  );
+    docPath: "README.md",
+    paths: new Set(["README.md", "使い方/guide.md"]),
+  });
   // 検証
   expect(links).toEqual(["下書き/メモ.md"]);
 });
@@ -178,8 +193,12 @@ test("test_inline_images_when_assets_root", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = await inlineImages(markdown, join(dir, "doc.md"), {
-    assetsRoot: join(dir, "assets"),
+  const result = await inlineImages({
+    markdown,
+    docFile: join(dir, "doc.md"),
+    options: {
+      assetsRoot: join(dir, "assets"),
+    },
   });
   // 検証
   expect(result.markdown).toMatch(
@@ -201,14 +220,18 @@ test("test_inline_images_when_shared", async () => {
   });
   const assets = new Map<string, { key: string; url: string }>();
   // 実行
-  const first = await inlineImages("![図](img/a.png)\n", join(dir, "a.md"), {
-    assets,
+  const first = await inlineImages({
+    markdown: "![図](img/a.png)\n",
+    docFile: join(dir, "a.md"),
+    options: {
+      assets,
+    },
   });
-  const second = await inlineImages(
-    "![同じ図](img/a.png)\n",
-    join(dir, "b.md"),
-    { assets },
-  );
+  const second = await inlineImages({
+    markdown: "![同じ図](img/a.png)\n",
+    docFile: join(dir, "b.md"),
+    options: { assets },
+  });
   // 検証
   const keyOf = (markdown: string) =>
     /\]\((mdmark-asset:[^)\s]+)\)/.exec(markdown)?.[1];

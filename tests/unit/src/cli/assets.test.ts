@@ -87,7 +87,7 @@ test("test_resolve_asset_file", async () => {
   // 実行
   const found = await Promise.all(
     ["a.png?v=1#x", "b.png", "c.png"].map((src) =>
-      resolveAssetFile(src, options),
+      resolveAssetFile({ src, options }),
     ),
   );
   // 検証

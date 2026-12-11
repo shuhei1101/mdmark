@@ -56,8 +56,8 @@ async function setup(mediaAutoplay?: () => boolean): Promise<{
   );
   const detach =
     mediaAutoplay === undefined
-      ? attachMediaModal(root)
-      : attachMediaModal(root, mediaAutoplay);
+      ? attachMediaModal({ root })
+      : attachMediaModal({ root, mediaAutoplay });
   detachers.push(detach);
   const buttons = [
     ...root.querySelectorAll<HTMLButtonElement>("button.mdmark-media-open"),

@@ -3323,9 +3323,6 @@
   "tests/unit/helpers/find-words-cases.ts": {
     "func-style": {
       "count": 2
-    },
-    "max-params": {
-      "count": 1
     }
   },
   "tests/unit/helpers/git.ts": {
@@ -4569,7 +4566,7 @@
       "count": 16
     },
     "max-params": {
-      "count": 7
+      "count": 6
     },
     "no-restricted-syntax": {
       "count": 28
@@ -4578,9 +4575,6 @@
   "tests/unit/src/part-modules.test.ts": {
     "func-style": {
       "count": 2
-    },
-    "max-params": {
-      "count": 1
     },
     "no-restricted-syntax": {
       "count": 5
@@ -4867,7 +4861,7 @@
       "count": 8
     },
     "max-params": {
-      "count": 8
+      "count": 7
     },
     "no-restricted-syntax": {
       "count": 10

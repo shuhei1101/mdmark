@@ -27,8 +27,12 @@ async function setUp() {
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapArchitecture(range, resolveConfig({}), {
-      args: parseMapArgs("").args,
+    attachMapArchitecture({
+      range,
+      config: resolveConfig({}),
+      options: {
+        args: parseMapArgs("").args,
+      },
     }),
   );
   return root;

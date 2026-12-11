@@ -467,7 +467,7 @@ const keyedRows = () =>
   }));
 
 /** T- で始まらないキーを誤りにする検査 */
-const validateKey = (key: string): string | null =>
+const validateKey = ({ key }: { key: string }): string | null =>
   key.startsWith("T-") ? null : "T- で始めてください。";
 
 // 誤りが無ければ null（正常系）
@@ -729,7 +729,7 @@ test("test_to_table_options_when_filter_options", async () => {
         key: "tags",
         title: "タグ",
         filter: { options: ["表"] },
-        render: (value: unknown) => String(value),
+        render: ({ value }: { value: unknown }) => String(value),
       },
     ],
     rows: [

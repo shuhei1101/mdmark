@@ -7,11 +7,11 @@ const loadGuard = () =>
 // 先頭から 6 行を超えた先の行だけ動かす（正常系）
 test("test_should_reveal", async () => {
   // 準備
-  const { EditorScrollGuard } = await loadGuard();
+  const { createEditorScrollGuard } = await loadGuard();
   const visibleStart = 100;
   // 実行
   const results = [106, 107, 99].map((line) =>
-    new EditorScrollGuard().shouldReveal(line, visibleStart),
+    createEditorScrollGuard().shouldReveal({ line, visibleStart }),
   );
   // 検証
   expect(results).toEqual([false, true, true]);
@@ -20,9 +20,9 @@ test("test_should_reveal", async () => {
 // 動かした行を含む最初の通知だけを捨てる（正常系）
 test("test_take_visible_range", async () => {
   // 準備
-  const { EditorScrollGuard } = await loadGuard();
-  const guard = new EditorScrollGuard();
-  guard.shouldReveal(150, 0);
+  const { createEditorScrollGuard } = await loadGuard();
+  const guard = createEditorScrollGuard();
+  guard.shouldReveal({ line: 150, visibleStart: 0 });
   // 実行
   const first = guard.takeVisibleRange({ start: 145, end: 190 });
   const second = guard.takeVisibleRange({ start: 145, end: 190 });
@@ -34,9 +34,9 @@ test("test_take_visible_range", async () => {
 // 動かした行を含まない通知は送信し、覚えを削除する（正常系）
 test("test_take_visible_range_when_not_containing", async () => {
   // 準備
-  const { EditorScrollGuard } = await loadGuard();
-  const guard = new EditorScrollGuard();
-  guard.shouldReveal(150, 0);
+  const { createEditorScrollGuard } = await loadGuard();
+  const guard = createEditorScrollGuard();
+  guard.shouldReveal({ line: 150, visibleStart: 0 });
   // 実行
   const outside = guard.takeVisibleRange({ start: 10, end: 50 });
   const containing = guard.takeVisibleRange({ start: 145, end: 190 });

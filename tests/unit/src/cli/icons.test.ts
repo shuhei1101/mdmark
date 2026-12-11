@@ -12,7 +12,7 @@ test("test_collect_icon_nodes", async () => {
     "`icon:no-such-icon` と `icon:sailboat`",
   ];
   // 実行
-  const result = collectIconNodes(markdowns);
+  const result = collectIconNodes({ markdowns });
   // 検証
   expect(Object.keys(result.icons)).toEqual(["sailboat"]);
   expect(result.icons.sailboat?.[0]?.[0]).toBe("path");
@@ -44,8 +44,11 @@ test("test_collect_icon_nodes_when_map", async () => {
     "",
   ].join("\n");
   // 実行
-  const result = collectIconNodes([markdown], {
-    step: { label: "処理", icon: "cog" },
+  const result = collectIconNodes({
+    markdowns: [markdown],
+    mapKinds: {
+      step: { label: "処理", icon: "cog" },
+    },
   });
   // 検証
   expect(Object.keys(result.icons).sort()).toEqual(

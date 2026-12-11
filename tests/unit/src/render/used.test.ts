@@ -38,7 +38,10 @@ test("test_used_library_marks", async () => {
     "",
   ].join("\n");
   // 実行
-  const marks = usedLibraryMarks([markdown], { chart: "chart.js" });
+  const marks = usedLibraryMarks({
+    markdowns: [markdown],
+    libraries: { chart: "chart.js" },
+  });
   // 検証
   expect([...marks]).toEqual(["chart"]);
 });

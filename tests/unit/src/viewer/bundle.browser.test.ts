@@ -97,7 +97,7 @@ test("test_start_bundle", async () => {
   await placeSkeleton();
   history.replaceState(null, "", "#/b.md");
   // 実行
-  startBundle(document, PAYLOAD, {});
+  startBundle({ doc: document, payload: PAYLOAD, config: {} });
   // 検証
   expect(
     document.querySelector(".mdmark-bundle-main .mdmark h1")?.textContent,
@@ -118,7 +118,7 @@ test("test_start_bundle_when_missing_document", async () => {
   await placeSkeleton();
   history.replaceState(null, "", "#/下書き/メモ.md");
   // 実行
-  startBundle(document, PAYLOAD, {});
+  startBundle({ doc: document, payload: PAYLOAD, config: {} });
   // 検証
   expect(
     document.querySelector(".mdmark-bundle-main .mdmark h1")?.textContent,
@@ -144,7 +144,7 @@ test("test_start_bundle_when_side_toc_link_into_closed_section", async () => {
     ],
   };
   history.replaceState(null, "", "#/b.md");
-  startBundle(document, payload, {});
+  startBundle({ doc: document, payload, config: {} });
   const body = document.querySelector<HTMLElement>('[id="section-導入"]');
   const link = document.querySelector<HTMLAnchorElement>(
     '.mdmark-side-toc a[data-heading-id="注意"]',
@@ -167,7 +167,7 @@ test("test_start_bundle_when_back_restores_view_state", async () => {
   await placeSkeleton();
   sessionStorage.clear();
   history.replaceState(null, "", "#/a.md");
-  startBundle(document, LONG_PAYLOAD, {});
+  startBundle({ doc: document, payload: LONG_PAYLOAD, config: {} });
   await leaveLongDocument();
   const scrollAfterLink = window.scrollY;
   // 実行
@@ -201,7 +201,7 @@ test("test_start_bundle_when_back_focuses_title", async () => {
     ],
   };
   history.replaceState(null, "", "#/a.md");
-  startBundle(document, payload, {});
+  startBundle({ doc: document, payload, config: {} });
   const tab = document.querySelector<HTMLButtonElement>(
     ".mdmark-bundle-main .mdmark-tab:nth-of-type(2)",
   );
@@ -232,7 +232,7 @@ test("test_start_bundle_when_heading_link_keeps_entry_id", async () => {
   const { startBundle } = await loadBundle();
   await placeSkeleton();
   history.replaceState(null, "", "#/b.md");
-  startBundle(document, LONG_PAYLOAD, {});
+  startBundle({ doc: document, payload: LONG_PAYLOAD, config: {} });
   const before = history.state?.mdmarkEntry;
   const link = document.querySelector<HTMLAnchorElement>(
     '.mdmark-bundle-main .mdmark-toc a[href^="#/b.md#"]',
@@ -257,7 +257,7 @@ test("test_start_bundle_when_session_storage_unavailable", async () => {
   });
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   history.replaceState(null, "", "#/a.md");
-  startBundle(document, LONG_PAYLOAD, {});
+  startBundle({ doc: document, payload: LONG_PAYLOAD, config: {} });
   await leaveLongDocument();
   // 実行
   const back = nextHashchange();
@@ -277,8 +277,11 @@ test("test_restore_assets", async () => {
   const { restoreAssets } = await loadBundle();
   const markdown = "![図](mdmark-asset:a1#only-dark)\n";
   // 実行
-  const restored = restoreAssets(markdown, {
-    a1: "data:image/png;base64,AA==",
+  const restored = restoreAssets({
+    markdown,
+    assets: {
+      a1: "data:image/png;base64,AA==",
+    },
   });
   // 検証
   expect(restored).toBe("![図](data:image/png;base64,AA==#only-dark)\n");
@@ -290,7 +293,7 @@ test("test_restore_assets_when_unknown", async () => {
   const { restoreAssets } = await loadBundle();
   const markdown = "![図](mdmark-asset:zz)\n";
   // 実行
-  const restored = restoreAssets(markdown, {});
+  const restored = restoreAssets({ markdown, assets: {} });
   // 検証
   expect(restored).toBe(markdown);
 });
@@ -301,7 +304,7 @@ test("test_start_bundle_when_back_to_entry_without_hash", async () => {
   const { startBundle } = await loadBundle();
   await placeSkeleton();
   history.replaceState(null, "", location.pathname + location.search);
-  startBundle(document, PAYLOAD, {});
+  startBundle({ doc: document, payload: PAYLOAD, config: {} });
   const link = [
     ...document.querySelectorAll<HTMLAnchorElement>(".mdmark-bundle-side a"),
   ].find((item) => item.getAttribute("data-doc-path") === "b.md");
@@ -325,7 +328,7 @@ test("test_start_bundle_when_switch_clears_map_query", async () => {
   const { startBundle } = await loadBundle();
   await placeSkeleton();
   history.replaceState(null, "", "?map-1=place&x=1#/a.md");
-  startBundle(document, PAYLOAD, {});
+  startBundle({ doc: document, payload: PAYLOAD, config: {} });
   const link = [
     ...document.querySelectorAll<HTMLAnchorElement>(".mdmark-bundle-side a"),
   ].find((item) => item.getAttribute("data-doc-path") === "b.md");
@@ -360,7 +363,7 @@ test("test_start_bundle_with_rendered", async () => {
   };
   history.replaceState(null, "", "#/b.md");
   // 実行
-  startBundle(document, payload, {});
+  startBundle({ doc: document, payload, config: {} });
   // 検証
   const view = document.querySelector<HTMLElement>(
     ".mdmark-bundle-main .mdmark",

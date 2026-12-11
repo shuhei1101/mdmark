@@ -242,9 +242,11 @@ test("test_folder_open_by_default", async () => {
   const { folderOpenByDefault } = await loadTree();
   const depths = [0, 1, 2];
   // 実行
-  const unset = depths.map((depth) => folderOpenByDefault(depth, undefined));
-  const all = depths.map((depth) => folderOpenByDefault(depth, "all"));
-  const two = depths.map((depth) => folderOpenByDefault(depth, "2"));
+  const unset = depths.map((depth) => folderOpenByDefault({ depth }));
+  const all = depths.map((depth) =>
+    folderOpenByDefault({ depth, open: "all" }),
+  );
+  const two = depths.map((depth) => folderOpenByDefault({ depth, open: "2" }));
   // 検証
   expect(unset).toEqual([true, true, true]);
   expect(all).toEqual([true, true, true]);

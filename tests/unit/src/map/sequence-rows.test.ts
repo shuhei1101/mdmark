@@ -14,10 +14,13 @@ async function rows(view: {
   const { sequenceRows } = await loadRows();
   const { parseSequence } = await loadSequence();
   const sequence = parseSequence(SEQUENCE);
-  return sequenceRows(sequence, {
-    order: view.order ?? sequence.participants.map((item) => item.id),
-    collapsed: view.collapsed ?? [],
-    entered: view.entered,
+  return sequenceRows({
+    sequence,
+    view: {
+      order: view.order ?? sequence.participants.map((item) => item.id),
+      collapsed: view.collapsed ?? [],
+      entered: view.entered,
+    },
   });
 }
 

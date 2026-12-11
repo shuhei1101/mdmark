@@ -8,10 +8,13 @@ test("test_asset_candidates", async () => {
   // 準備
   const { assetCandidates } = await loadAssets();
   // 実行
-  const candidates = assetCandidates("m/demo.mp4?v=1#t=3", {
-    docDir: "/w/docs",
-    assetsRoot: "/w/assets",
-    workspaceDirs: ["/w"],
+  const candidates = assetCandidates({
+    path: "m/demo.mp4?v=1#t=3",
+    options: {
+      docDir: "/w/docs",
+      assetsRoot: "/w/assets",
+      workspaceDirs: ["/w"],
+    },
   });
   // 検証
   expect(candidates).toEqual({
@@ -25,9 +28,12 @@ test("test_asset_candidates_when_outside", async () => {
   // 準備
   const { assetCandidates } = await loadAssets();
   // 実行
-  const candidates = assetCandidates("../../etc/passwd", {
-    docDir: "/w/docs",
-    workspaceDirs: ["/w"],
+  const candidates = assetCandidates({
+    path: "../../etc/passwd",
+    options: {
+      docDir: "/w/docs",
+      workspaceDirs: ["/w"],
+    },
   });
   // 検証
   expect(candidates.files).toEqual([]);

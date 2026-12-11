@@ -97,7 +97,7 @@ test("test_render_chart_when_stacked_bar", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const [first] = rectsOf(seriesGroup(html, 1));
   const [second] = rectsOf(seriesGroup(html, 2));
@@ -125,7 +125,7 @@ test("test_render_chart_when_stacked_negative", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const [first] = rectsOf(seriesGroup(html, 1));
   const [second] = rectsOf(seriesGroup(html, 2));
@@ -148,11 +148,14 @@ test("test_render_chart_when_area", async () => {
     ],
   };
   // 実行
-  const area = renderChart(chartOf({ type: "area", ...base }), "d1").html;
-  const stacked = renderChart(
-    chartOf({ type: "stacked-area", ...base }),
-    "d2",
-  ).html;
+  const area = renderChart({
+    definition: chartOf({ type: "area", ...base }),
+    id: "d1",
+  }).html;
+  const stacked = renderChart({
+    definition: chartOf({ type: "stacked-area", ...base }),
+    id: "d2",
+  }).html;
   // 検証
   for (const [html, id] of [
     [area, "d1"],
@@ -197,7 +200,7 @@ test("test_render_chart_when_horizontal_bar", async () => {
     series: [{ name: "件数", points: [2, 5] }],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const [small, large] = rectsOf(html);
   expect(small && large).toBeTruthy();
@@ -220,7 +223,7 @@ test("test_render_chart_when_donut", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const slices = matches(html, /<path[^>]*class="mdmark-diagram-slice"[^>]*>/g);
   expect(slices).toHaveLength(3);
@@ -248,7 +251,7 @@ test("test_render_chart_when_radar", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   expect(matches(html, /<line[^>]*class="mdmark-diagram-axis"/g)).toHaveLength(
     5,
@@ -284,7 +287,7 @@ test("test_render_chart_when_bubble", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const radii = matches(seriesGroup(html, 1), /<circle\b[^>]*>/g).map((tag) =>
     Number(attrOf(tag, "r")),
@@ -308,7 +311,7 @@ test("test_render_chart_when_combo", async () => {
     ],
   });
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   expect(rectsOf(seriesGroup(html, 1))).toHaveLength(3);
   expect(html).toMatch(
@@ -341,7 +344,7 @@ test("test_render_chart_when_six_series", async () => {
     "utf8",
   );
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   for (const n of [1, 2, 3, 4, 5, 6]) {
     expect(html).toMatch(
@@ -381,8 +384,8 @@ test("test_render_chart_when_item_tips", async () => {
   const line = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
   const pie = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
   // 実行
-  const lineChart = renderChart(line, "d1");
-  const pieChart = renderChart(pie, "d2");
+  const lineChart = renderChart({ definition: line, id: "d1" });
+  const pieChart = renderChart({ definition: pie, id: "d2" });
   // 検証
   const hits = matches(
     lineChart.html,
@@ -442,7 +445,7 @@ test("test_render_chart", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(REPLY_TIME_TEXT);
   // 実行
-  const { html, tips } = renderChart(definition, "d1");
+  const { html, tips } = renderChart({ definition, id: "d1" });
   // 検証
   expect(matches(html, /<path[^>]*data-series="1"/g)).toHaveLength(1);
   expect(matches(html, /<path[^>]*data-series="2"/g)).toHaveLength(1);
@@ -459,7 +462,7 @@ test("test_render_chart_when_bar", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(INQUIRY_COUNT_TEXT);
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   expect(matches(html, /<rect[^>]*class="mdmark-diagram-bar"/g)).toHaveLength(
     8,
@@ -477,7 +480,7 @@ test("test_render_chart_when_pie", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(REPLY_KIND_TEXT);
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   expect(matches(html, /<path[^>]*class="mdmark-diagram-slice"/g)).toHaveLength(
     3,
@@ -496,7 +499,7 @@ test("test_render_chart_when_scatter", async () => {
   const { renderChart } = await loadChart();
   const definition = parsed<MdmarkChartDefinition>(LENGTH_TIME_TEXT);
   // 実行
-  const { html } = renderChart(definition, "d1");
+  const { html } = renderChart({ definition, id: "d1" });
   // 検証
   const first = /<g data-series="1">([\s\S]*?)<\/g>/.exec(html)?.[1] ?? "";
   const second = /<g data-series="2">([\s\S]*?)<\/g>/.exec(html)?.[1] ?? "";

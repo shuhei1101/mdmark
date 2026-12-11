@@ -53,9 +53,12 @@ async function openSettings(
   const { attachTables } = await loadTables();
   const { root } = createRoot(markdown);
   detachers.push(
-    attachTables(root, {
-      ...(onColumnsChange ? { onColumnsChange } : {}),
-      ...(pinMode ? { pinMode } : {}),
+    attachTables({
+      root,
+      options: {
+        ...(onColumnsChange ? { onColumnsChange } : {}),
+        ...(pinMode ? { pinMode } : {}),
+      },
     }),
   );
   const toggle = root.querySelector<HTMLButtonElement>(

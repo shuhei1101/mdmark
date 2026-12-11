@@ -20,8 +20,8 @@ test("test_load_part_module", async () => {
   const { loadPartModule } = await freshPartModules();
   const importModule = vi.fn(async (_url: string) => VIEW_MODULE);
   // 実行
-  const first = await loadPartModule("view", importModule);
-  const second = await loadPartModule("view", importModule);
+  const first = await loadPartModule({ name: "view", importModule });
+  const second = await loadPartModule({ name: "view", importModule });
   // 検証
   expect(importModule).toHaveBeenCalledTimes(1);
   expect(importModule.mock.calls[0]?.[0]).toMatch(/view\.js$/);
@@ -34,9 +34,9 @@ test("test_load_part_module_when_loader", async () => {
   // 準備
   const { loadPartModule, setPartModuleLoader } = await freshPartModules();
   const importModule = vi.fn(async (_url: string) => VIEW_MODULE);
-  setPartModuleLoader("view", async () => VIEW_MODULE);
+  setPartModuleLoader({ name: "view", loader: async () => VIEW_MODULE });
   // 実行
-  const loaded = await loadPartModule("view", importModule);
+  const loaded = await loadPartModule({ name: "view", importModule });
   // 検証
   expect(importModule).not.toHaveBeenCalled();
   expect(loaded.module).toBe(VIEW_MODULE);
@@ -49,7 +49,7 @@ test("test_load_part_module_when_shape_mismatch", async () => {
   const { loadPartModule } = await freshPartModules();
   const importModule = vi.fn(async (_url: string) => ({}));
   // 実行
-  const loading = loadPartModule("comments", importModule);
+  const loading = loadPartModule({ name: "comments", importModule });
   // 検証
   const error: unknown = await loading.then(
     () => undefined,
@@ -69,8 +69,12 @@ test("test_load_part_module_when_rejected", async () => {
     throw failure;
   });
   // 実行・検証
-  await expect(loadPartModule("view", importModule)).rejects.toBe(failure);
-  await expect(loadPartModule("view", importModule)).rejects.toBe(failure);
+  await expect(loadPartModule({ name: "view", importModule })).rejects.toBe(
+    failure,
+  );
+  await expect(loadPartModule({ name: "view", importModule })).rejects.toBe(
+    failure,
+  );
   expect(importModule).toHaveBeenCalledTimes(1);
 });
 
@@ -85,7 +89,11 @@ test("test_load_part_module_when_url_unresolvable", async () => {
   // 実行
   let loading: Promise<unknown> | undefined;
   expect(() => {
-    loading = loadPartModule("map", importModule, "blob:null/0");
+    loading = loadPartModule({
+      name: "map",
+      importModule,
+      baseUrl: "blob:null/0",
+    });
   }).not.toThrow();
   // 検証
   const error: unknown = await (loading as Promise<unknown>).then(
@@ -101,12 +109,19 @@ test("test_load_part_module_when_url_unresolvable", async () => {
 test("test_set_part_module_loader_when_args_invalid", async () => {
   // 準備
   const { setPartModuleLoader, partModuleLoaders } = await freshPartModules();
-  const set = setPartModuleLoader as (name: unknown, loader: unknown) => void;
+  const set = setPartModuleLoader as (params: {
+    name: unknown;
+    loader: unknown;
+  }) => void;
   // 実行・検証
-  expect(() => set("chart", async () => MAP_MODULE)).toThrow(TypeError);
-  expect(() => set("chart", async () => MAP_MODULE)).toThrow(/name/);
-  expect(() => set("map", "map.js")).toThrow(TypeError);
-  expect(() => set("map", "map.js")).toThrow(/loader/);
+  expect(() => set({ name: "chart", loader: async () => MAP_MODULE })).toThrow(
+    TypeError,
+  );
+  expect(() => set({ name: "chart", loader: async () => MAP_MODULE })).toThrow(
+    /name/,
+  );
+  expect(() => set({ name: "map", loader: "map.js" })).toThrow(TypeError);
+  expect(() => set({ name: "map", loader: "map.js" })).toThrow(/loader/);
   expect(partModuleLoaders.size).toBe(0);
 });
 
@@ -116,10 +131,10 @@ test("test_set_part_module_loader_when_replaced", async () => {
   const { loadPartModule, setPartModuleLoader } = await freshPartModules();
   const first = vi.fn(async () => MAP_MODULE);
   const second = vi.fn(async () => MAP_MODULE);
-  setPartModuleLoader("map", first);
-  setPartModuleLoader("map", second);
+  setPartModuleLoader({ name: "map", loader: first });
+  setPartModuleLoader({ name: "map", loader: second });
   // 実行
-  await loadPartModule("map");
+  await loadPartModule({ name: "map" });
   // 検証
   expect(second).toHaveBeenCalledTimes(1);
   expect(first).not.toHaveBeenCalled();
@@ -141,7 +156,7 @@ test("test_set_part_module_loader_when_mermaid", async () => {
   const { setPartModuleLoader, partModuleLoaders } = await freshMermaidLoader();
   const loader = async () => MERMAID_MODULE;
   // 実行・検証
-  expect(() => setPartModuleLoader("mermaid", loader)).not.toThrow();
+  expect(() => setPartModuleLoader({ name: "mermaid", loader })).not.toThrow();
   expect(partModuleLoaders.get("mermaid")).toBe(loader);
 });
 
@@ -151,7 +166,7 @@ test("test_load_mermaid_by_loader", async () => {
   const { loadMermaidByLoader, setPartModuleLoader } =
     await freshMermaidLoader();
   const loader = vi.fn(async () => MERMAID_MODULE);
-  setPartModuleLoader("mermaid", loader);
+  setPartModuleLoader({ name: "mermaid", loader });
   // 実行
   const first = loadMermaidByLoader();
   const second = loadMermaidByLoader();
@@ -169,7 +184,7 @@ test("test_load_mermaid_by_loader_when_not_set", async () => {
   // 実行: 指定せずに呼ぶ
   const before = loadMermaidByLoader();
   // 実行: 指定してから呼ぶ
-  setPartModuleLoader("mermaid", async () => MERMAID_MODULE);
+  setPartModuleLoader({ name: "mermaid", loader: async () => MERMAID_MODULE });
   const after = loadMermaidByLoader();
   // 検証
   expect(before).toBeUndefined();
@@ -190,7 +205,7 @@ test("test_load_mermaid_by_loader_when_rejected", async () => {
     // 準備
     const { loadMermaidByLoader, setPartModuleLoader } =
       await freshMermaidLoader();
-    setPartModuleLoader("mermaid", loader);
+    setPartModuleLoader({ name: "mermaid", loader });
     // 実行
     let first: Promise<Record<string, unknown>> | undefined;
     let second: Promise<Record<string, unknown>> | undefined;

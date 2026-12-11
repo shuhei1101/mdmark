@@ -89,7 +89,7 @@ test("test_attach_code_folds", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   // 検証: 1・2 行目にだけ開いた状態のボタンを配置する
   expect(foldToggle(lines[0]).getAttribute("aria-expanded")).toBe("true");
@@ -122,7 +122,7 @@ test("test_attach_code_folds_when_shift", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   // 実行・検証: 1 回目で 1・2 行目をまとめて畳む
   shiftClick(foldToggle(lines[0]));
@@ -142,7 +142,7 @@ test("test_attach_code_folds_when_initial", async () => {
   const { root } = createRoot(FOLDED_YAML);
   const lines = codeLines(root);
   // 実行
-  const detach = attachCodeFolds(root);
+  const detach = attachCodeFolds({ root });
   // 検証: 2・6 行目を畳み、後ろの行を隠す
   expect(foldToggle(lines[1]).getAttribute("aria-expanded")).toBe("false");
   expect(foldToggle(lines[5]).getAttribute("aria-expanded")).toBe("false");
@@ -159,7 +159,7 @@ test("test_attach_code_folds_when_hovered", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   const activeLines = (): number[] =>
     lines.flatMap((line, index) =>
@@ -189,7 +189,7 @@ test("test_attach_code_folds_when_fold_column_hovered", async () => {
   // 準備
   const { attachCodeFolds } = await loadCodeFolds();
   const { root } = createRoot(NESTED_YAML);
-  const detach = attachCodeFolds(root);
+  const detach = attachCodeFolds({ root });
   const lines = codeLines(root);
   const pre = root.querySelector("pre");
   const firstToggle = foldToggle(lines[0]);
@@ -226,15 +226,15 @@ test("test_set_code_fold_open", async () => {
   const { root } = createRoot(
     ['<!-- code: {"fold": [2]} -->', "", NESTED_YAML].join("\n"),
   );
-  detachers.push(attachCodeFolds(root));
+  detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   const toggle = foldToggle(lines[1]);
   // 実行・検証: 開くと後ろの行を出し ⋯ を削除する
-  setCodeFoldOpen(toggle, true);
+  setCodeFoldOpen({ toggle, open: true });
   expect(lines[2]?.hidden).toBe(false);
   expect(lines[1]?.querySelector("button.mdmark-code-fold-more")).toBeNull();
   // 実行・検証: 畳むと hidden と ⋯ が戻る
-  setCodeFoldOpen(toggle, false);
+  setCodeFoldOpen({ toggle, open: false });
   expect(lines[2]?.hidden).toBe(true);
   expect(
     lines[1]?.querySelector("button.mdmark-code-fold-more"),
@@ -247,20 +247,20 @@ test("test_attach_code_folds_when_states", async () => {
   const { attachCodeFolds, setCodeFoldOpen } = await loadCodeFolds();
   const states: PartStates = new Map();
   const first = createRoot(FOLDED_YAML).root;
-  const detachFirst = attachCodeFolds(first, states);
+  const detachFirst = attachCodeFolds({ root: first, states });
   foldToggle(codeLines(first)[1]).click();
   detachFirst();
   first.remove();
   const { root } = createRoot(FOLDED_YAML);
   const lines = codeLines(root);
   // 実行
-  detachers.push(attachCodeFolds(root, states));
+  detachers.push(attachCodeFolds({ root, states }));
   // 検証: 2 行目は開いたまま、6 行目はマーカーのとおり畳んだまま
   expect(foldToggle(lines[1]).getAttribute("aria-expanded")).toBe("true");
   expect(foldToggle(lines[5]).getAttribute("aria-expanded")).toBe("false");
   expect(hiddenLineNumbers(lines)).toEqual([7]);
   // 実行・検証: setCodeFoldOpen で開閉した行は記録しない
   const recorded = new Map(states);
-  setCodeFoldOpen(foldToggle(lines[5]), true);
+  setCodeFoldOpen({ toggle: foldToggle(lines[5]), open: true });
   expect(states).toEqual(recorded);
 });

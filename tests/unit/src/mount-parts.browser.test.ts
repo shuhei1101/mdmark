@@ -105,7 +105,7 @@ async function useFakeModule(name: "view" | "comments"): Promise<string> {
   const url = moduleUrl(
     name === "view" ? VIEW_MODULE_CODE : COMMENTS_MODULE_CODE,
   );
-  setPartModuleLoader(name, () => import(/* @vite-ignore */ url));
+  setPartModuleLoader({ name, loader: () => import(/* @vite-ignore */ url) });
   return url;
 }
 
@@ -118,7 +118,7 @@ async function useBrokenModule(
     new Blob(["export {};"], { type: "text/javascript" }),
   );
   URL.revokeObjectURL(url);
-  setPartModuleLoader(name, () => import(/* @vite-ignore */ url));
+  setPartModuleLoader({ name, loader: () => import(/* @vite-ignore */ url) });
   return url;
 }
 
@@ -174,7 +174,7 @@ test("test_mount_view", async () => {
   await useFakeModule("view");
   const el = createHost();
   // 実行
-  const handle = await mountView(el, VIEW_OPTIONS);
+  const handle = await mountView({ el, ...VIEW_OPTIONS });
   handle.destroy();
   handle.destroy();
   // 検証
@@ -192,7 +192,7 @@ test("test_mount_view_when_invalid", async () => {
   await useFakeModule("view");
   const el = createHost("前の中身");
   // 実行・検証
-  expect(() => mountView(el, { ...VIEW_OPTIONS, group: "優先度" })).toThrow(
+  expect(() => mountView({ el, ...VIEW_OPTIONS, group: "優先度" })).toThrow(
     TypeError,
   );
   await settle();
@@ -209,7 +209,7 @@ test("test_mount_view_when_module_unavailable", async () => {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createHost();
   // 実行・検証
-  await expect(mountView(el, VIEW_OPTIONS)).rejects.toBeDefined();
+  await expect(mountView({ el, ...VIEW_OPTIONS })).rejects.toBeDefined();
   expect(
     el.querySelector(".mdmark .mdmark-notice .mdmark-notice-title")
       ?.textContent,
@@ -227,7 +227,7 @@ test("test_mount_comments", async () => {
   const el = createHost();
   const store = { load: vi.fn(async () => []), save: vi.fn() };
   // 実行
-  const handle = await mountComments(el, { store, docId: "panel-setup" });
+  const handle = await mountComments({ el, store, docId: "panel-setup" });
   handle.destroy();
   handle.destroy();
   // 検証
@@ -249,7 +249,8 @@ test("test_mount_comments_when_match_ignore", async () => {
   const el = createHost();
   const store = { load: vi.fn(async () => []), save: vi.fn() };
   // 実行
-  const handle = await mountComments(el, {
+  const handle = await mountComments({
+    el,
     store,
     docId: "panel-setup",
     matchIgnore: "「」",
@@ -270,10 +271,10 @@ test("test_mount_comments_when_invalid", async () => {
   const store = { load: vi.fn(async () => []) };
   // 実行・検証
   expect(() =>
-    mountComments(el, { store: store as never, docId: "panel-setup" }),
+    mountComments({ el, store: store as never, docId: "panel-setup" }),
   ).toThrow(TypeError);
   expect(() =>
-    mountComments(el, { store: store as never, docId: "panel-setup" }),
+    mountComments({ el, store: store as never, docId: "panel-setup" }),
   ).toThrow("opts.store");
 });
 
@@ -287,7 +288,7 @@ test("test_mount_comments_when_module_unavailable", async () => {
   const store = { load: vi.fn(async () => []), save: vi.fn() };
   // 実行・検証
   await expect(
-    mountComments(el, { store, docId: "panel-setup" }),
+    mountComments({ el, store, docId: "panel-setup" }),
   ).rejects.toBeDefined();
   expect(el.innerHTML).toBe("前の中身");
   expect(store.load).not.toHaveBeenCalled();
@@ -461,12 +462,13 @@ test("test_attach_parts_when_parts_mounted_inside", async () => {
   const outside = createHost();
   const [viewHost, commentsHost] = [...root.querySelectorAll("div")];
   const store = { load: vi.fn(async () => []), save: vi.fn() };
-  await mountView(viewHost as HTMLElement, VIEW_OPTIONS);
-  await mountComments(commentsHost as HTMLElement, {
+  await mountView({ el: viewHost as HTMLElement, ...VIEW_OPTIONS });
+  await mountComments({
+    el: commentsHost as HTMLElement,
     store,
     docId: "panel-setup",
   });
-  await mountView(outside, VIEW_OPTIONS);
+  await mountView({ el: outside, ...VIEW_OPTIONS });
   const { detach } = attachParts({
     root,
     features: {},

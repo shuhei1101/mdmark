@@ -100,10 +100,14 @@ const TIP_FLOW: MdmarkFlowDefinition = {
 /** map の構成図のノードと線を図の枠に描いた `figure` */
 function createFigure(): HTMLElement {
   const root = createRootFromHtml(
-    renderDiagramFrame(
-      { kind: "map", title: "問い合わせの処理", legend: [], id: "tips" },
-      renderFlow(TIP_FLOW, "tips", { hints: true }),
-    ),
+    renderDiagramFrame({
+      frame: { kind: "map", title: "問い合わせの処理", legend: [], id: "tips" },
+      body: renderFlow({
+        definition: TIP_FLOW,
+        id: "tips",
+        options: { hints: true },
+      }),
+    }),
   );
   const figure = root.querySelector<HTMLElement>("figure.mdmark-diagram");
   if (!figure) {

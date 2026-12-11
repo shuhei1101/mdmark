@@ -110,7 +110,7 @@ test("test_attach_sticky_rows_when_timeline", async () => {
   const { attachStickyRows } = await loadSticky();
   const { attachTables } = await loadTables();
   const { root } = createRoot(longTable(30));
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   // 実行
   const detach = attachStickyRows(root);
   // 検証: 付けた後は表を包む要素が属性を持ち、動く範囲が入る
@@ -137,7 +137,7 @@ test("test_attach_sticky_rows_when_script", async () => {
   const { attachStickyRows } = await loadSticky();
   const { attachTables } = await loadTables();
   const { root } = createRoot(longTable(60));
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headTop = head.getBoundingClientRect().top + window.scrollY;
   detachers.push(attachStickyRows(root));
@@ -166,7 +166,7 @@ test("test_attach_sticky_rows_when_detached", async () => {
   const { attachStickyRows } = await loadSticky();
   const { attachTables } = await loadTables();
   const { root } = createRoot(longTable(60));
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const headTop = headCell(root).getBoundingClientRect().top + window.scrollY;
   const detach = attachStickyRows(root);
   detach();
@@ -193,7 +193,7 @@ test("test_attach_sticky_rows_when_in_scroller", async () => {
   document.body.append(scroller);
   scroller.append(root);
   detachers.push(() => scroller.remove());
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headOffset =
     head.getBoundingClientRect().top -
@@ -274,7 +274,7 @@ test("test_attach_sticky_rows_when_in_wide_range", async () => {
   range.style.overflowX = "auto";
   range.append(...root.childNodes);
   root.append(range);
-  detachers.push(attachTables(root));
+  detachers.push(attachTables({ root }));
   const head = headCell(root);
   const headTop = head.getBoundingClientRect().top + window.scrollY;
   detachers.push(attachStickyRows(root));
@@ -334,7 +334,7 @@ test.each([false, true])(
     const { attachStickyRows } = await loadSticky();
     const { attachTables } = await loadTables();
     const { root } = createRoot(menuTable(60));
-    detachers.push(attachTables(root));
+    detachers.push(attachTables({ root }));
     const head = headCell(root);
     const button = root.querySelector<HTMLButtonElement>(
       "button.mdmark-table-menu",

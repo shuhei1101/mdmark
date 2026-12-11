@@ -36,8 +36,9 @@ test("test_prepare_embeds", async () => {
   await writeFiles(dir, {
     "guide.md": '<!-- test-lib: {"items": ["a"]} -->\n',
     "lib/test-lib.js":
-      "export function draw(slot) { slot.textContent = 'x'; }\n",
-    "lib/other.js": "export function draw(slot) { slot.textContent = 'y'; }\n",
+      "export function draw({ slot }) { slot.textContent = 'x'; }\n",
+    "lib/other.js":
+      "export function draw({ slot }) { slot.textContent = 'y'; }\n",
     "extensions/greet.js":
       'export default { name: "greet", directive: "greet", load: async () => ({ draw() {} }) };\n',
     "theme.css": ".mdmark { --mdmark-radius: 0; }\n",
@@ -144,7 +145,7 @@ test("test_run_export", async () => {
   const distDir = await writeDist(dir);
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runExport({ file: "guide.md", distDir }, io);
+  const code = await runExport({ options: { file: "guide.md", distDir }, io });
   // 検証
   expect(code).toBe(0);
   expect(await readFile(join(dir, "guide.html"), "utf8")).toContain(
@@ -163,7 +164,7 @@ test("test_run_export_when_document_missing", async () => {
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExport({ file: "missing.md", distDir }, io);
+  const result = runExport({ options: { file: "missing.md", distDir }, io });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("missing.md");
@@ -183,10 +184,10 @@ test("test_run_export_when_output_unwritable", async () => {
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExport(
-    { file: "guide.md", out: "blocked/guide.html", distDir },
+  const result = runExport({
+    options: { file: "guide.md", out: "blocked/guide.html", distDir },
     io,
-  );
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow("blocked/guide.html");

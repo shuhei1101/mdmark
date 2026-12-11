@@ -85,8 +85,11 @@ test("test_load_libraries", async () => {
   const [first, second] = findSlots(root);
   expect(importModule).toHaveBeenCalledTimes(1);
   expect(importModule).toHaveBeenCalledWith(MODULE_URL);
-  expect(draw).toHaveBeenCalledWith(first, { items: ["a", "b"] });
-  expect(draw).toHaveBeenCalledWith(second, {});
+  expect(draw).toHaveBeenCalledWith({
+    slot: first,
+    options: { items: ["a", "b"] },
+  });
+  expect(draw).toHaveBeenCalledWith({ slot: second, options: {} });
   for (const slot of [first, second]) {
     expect(slot.hasAttribute("role")).toBe(false);
     expect(slot.hasAttribute("data-mdmark-drawn")).toBe(true);
@@ -240,7 +243,7 @@ test("test_load_libraries_when_draw_removes_slot", async () => {
   const { renderEmbed } = await loadEmbed();
   const root = createRoot(renderEmbed({ name: "test-lib" }));
   const importModule = vi.fn<ImportModule>(async () => ({
-    draw: (slot) => {
+    draw: ({ slot }) => {
       slot.remove();
       throw new Error("描けない");
     },
@@ -282,8 +285,9 @@ test("test_load_libraries_when_extension", async () => {
   expect(extensionLoad).toHaveBeenCalledTimes(1);
   expect(draw).toHaveBeenCalledTimes(2);
   for (const slot of findSlots(root)) {
-    expect(draw).toHaveBeenCalledWith(slot, {
-      options: { target: "world", lang: "ja" },
+    expect(draw).toHaveBeenCalledWith({
+      slot,
+      value: { options: { target: "world", lang: "ja" } },
     });
   }
 });
@@ -397,7 +401,7 @@ test("test_load_libraries_when_embedded", async () => {
   expect(importModule).not.toHaveBeenCalled();
   const drawn = root.querySelector('[data-mdmark-slot="test-lib"]');
   expect(drawn?.hasAttribute("data-mdmark-drawn")).toBe(true);
-  expect(draw).toHaveBeenCalledWith(drawn, {});
+  expect(draw).toHaveBeenCalledWith({ slot: drawn, options: {} });
   expect(root.querySelector('[data-mdmark-slot="other"]')).toBeNull();
   expect(root.innerHTML).toContain(
     normalize(renderNotice({ name: "other", figure: true })),

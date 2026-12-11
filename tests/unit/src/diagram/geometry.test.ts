@@ -20,8 +20,8 @@ test("test_fit_scale", async () => {
   const { fitScale } = await loadGeometry();
   const box = { width: 600, height: 576 };
   // 実行
-  const wide = fitScale({ width: 1100, height: 560 }, box);
-  const small = fitScale({ width: 300, height: 200 }, box);
+  const wide = fitScale({ content: { width: 1100, height: 560 }, box });
+  const small = fitScale({ content: { width: 300, height: 200 }, box });
   // 検証
   expect(wide).toBeCloseTo(600 / 1100);
   expect(small).toBe(1);

@@ -41,11 +41,15 @@ async function laid(
 ) {
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const { parseFlowchart } = await loadFlowchart();
-  return layoutMap(
-    parseFlowchart(source),
-    { collapsed: [], ...view },
-    { overrides, nodeFit, measureText: measureText ?? estimateTextWidth },
-  );
+  return layoutMap({
+    chart: parseFlowchart(source),
+    view: { collapsed: [], ...view },
+    options: {
+      overrides,
+      nodeFit,
+      measureText: measureText ?? estimateTextWidth,
+    },
+  });
 }
 
 // 重なりと横切りが無い（正常系）
@@ -410,7 +414,7 @@ test("test_split_lines_when_measure", async () => {
   // 準備
   const { splitLines } = await loadLayout();
   // 実行
-  const lines = splitLines("abcdef", 30, perChar(10));
+  const lines = splitLines({ text: "abcdef", width: 30, measure: perChar(10) });
   // 検証
   expect(lines).toEqual(["abc", "def"]);
 });
@@ -499,16 +503,16 @@ test("test_layout_map_when_spread", async () => {
   const { parseFlowchart } = await loadFlowchart();
   const chart = parseFlowchart("flowchart LR\n  A --> B\n  A --> C\n");
   const place = (spread?: number) =>
-    layoutMap(
+    layoutMap({
       chart,
-      { collapsed: [] },
-      {
+      view: { collapsed: [] },
+      options: {
         overrides: {},
         nodeFit: "height",
         spread,
         measureText: estimateTextWidth,
       },
-    );
+    });
   // 実行
   const plain = place();
   const spread = place(16);
@@ -1198,11 +1202,15 @@ test("test_layout_map_when_length_and_invisible", async () => {
     ["flowchart TB", "  A --> B", "  A ----> C", "  B ~~~ D"].join("\n"),
   );
   // 実行
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   const top = (id: string) =>
     layout.nodes.find((node) => node.id === id)?.y ?? Number.NaN;
   // 検証
@@ -1223,11 +1231,15 @@ test("test_layout_map_when_wire_to_group", async () => {
     ),
   );
   // 実行
-  const layout = layoutMap(
+  const layout = layoutMap({
     chart,
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   // 検証
   const wire = layout.wires.find((item) => item.id === "A->g");
   const group = layout.groups.find((item) => item.id === "g");

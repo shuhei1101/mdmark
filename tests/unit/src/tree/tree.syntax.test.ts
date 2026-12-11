@@ -22,7 +22,7 @@ test("test_parse_tree", async () => {
   // 準備
   const { parseTree } = await loadTree();
   // 実行
-  const result = parseTree(VALID_TREE.join("\n"));
+  const result = parseTree({ source: VALID_TREE.join("\n") });
   // 検証
   expect(result).toEqual({
     nodes: [
@@ -42,7 +42,7 @@ test("test_parse_tree_when_too_deep", async () => {
   // 準備
   const { parseTree } = await loadTree();
   // 実行
-  const result = parseTree(TOO_DEEP_TREE.join("\n"));
+  const result = parseTree({ source: TOO_DEEP_TREE.join("\n") });
   // 検証
   expect(result).toEqual({ line: 3, depth: 2 });
 });
@@ -83,7 +83,10 @@ test("test_parse_tree_when_notes", async () => {
     "└── #notes.md",
   ].join("\n");
   // 実行
-  const result = parseTree(source, (markdown) => `<em>${markdown}</em>`);
+  const result = parseTree({
+    source,
+    renderNote: (markdown) => `<em>${markdown}</em>`,
+  });
   // 検証
   expect(result).toEqual({
     nodes: [
@@ -115,7 +118,7 @@ test("test_parse_tree_when_ascii", async () => {
     "    `-- ...",
   ].join("\n");
   // 実行
-  const result = parseTree(source);
+  const result = parseTree({ source });
   // 検証
   expect(result).toEqual({
     nodes: [

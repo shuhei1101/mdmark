@@ -22,7 +22,10 @@ async function attach(markdown: string) {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(renderDoc(markdown).html);
-  const detach = attachMap(root, resolveConfig({ config: { map: CONFIG } }));
+  const detach = attachMap({
+    root,
+    config: resolveConfig({ config: { map: CONFIG } }),
+  });
   detachers.push(detach);
   return { root, detach };
 }
@@ -96,7 +99,7 @@ test("test_attach_map_when_annotation_undefined", async () => {
   const off = createRootFromHtml(
     renderDoc(markdown, { annotations: false }).html,
   );
-  detachers.push(attachMap(off, config));
+  detachers.push(attachMap({ root: off, config }));
   // 検証
   const warnings = root.querySelectorAll(".mdmark-syntax-warning");
   expect(warnings).toHaveLength(1);
@@ -186,7 +189,9 @@ test("test_attach_map_when_plain_styled", async () => {
     ).html,
   );
   // 実行
-  detachers.push(attachMap(root, resolveConfig({ config: { map: CONFIG } })));
+  detachers.push(
+    attachMap({ root, config: resolveConfig({ config: { map: CONFIG } }) }),
+  );
   // 検証
   expect(root.querySelectorAll("[data-mdmark-mermaid]")).toHaveLength(0);
   const ranges = [...root.querySelectorAll<HTMLElement>("div.mdmark-map")];
@@ -277,11 +282,15 @@ test("test_attach_map_when_id_link", async () => {
   );
   // 実行
   detachers.push(
-    attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
-      resolveIdLink: (href) =>
-        href.startsWith("id:SC-")
-          ? `https://docs.example.com/${href.slice("id:".length)}`
-          : undefined,
+    attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: {
+        resolveIdLink: (href) =>
+          href.startsWith("id:SC-")
+            ? `https://docs.example.com/${href.slice("id:".length)}`
+            : undefined,
+      },
     }),
   );
   // 検証
@@ -312,11 +321,15 @@ test("test_attach_map_when_class_id_link", async () => {
   );
   // 実行
   detachers.push(
-    attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
-      resolveIdLink: (href) =>
-        href.startsWith("id:SC-")
-          ? `https://docs.example.com/${href.slice("id:".length)}`
-          : undefined,
+    attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: {
+        resolveIdLink: (href) =>
+          href.startsWith("id:SC-")
+            ? `https://docs.example.com/${href.slice("id:".length)}`
+            : undefined,
+      },
     }),
   );
   // 検証
@@ -369,8 +382,12 @@ test("test_attach_map_when_node_clicked", async () => {
   );
   const onNodeClick = vi.fn();
   detachers.push(
-    attachMap(root, resolveConfig({ config: { map: CONFIG } }), {
-      onNodeClick,
+    attachMap({
+      root,
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: {
+        onNodeClick,
+      },
     }),
   );
   /** 要素の中央をポインターで押す */
@@ -413,11 +430,11 @@ async function attachWithHooks(
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(renderDoc(markdown).html);
   detachers.push(
-    attachMap(
+    attachMap({
       root,
-      resolveConfig({ config: { map: CONFIG } }),
-      hooks as Parameters<typeof attachMap>[2],
-    ),
+      config: resolveConfig({ config: { map: CONFIG } }),
+      hooks: hooks as Parameters<typeof attachMap>[2],
+    }),
   );
   return root;
 }

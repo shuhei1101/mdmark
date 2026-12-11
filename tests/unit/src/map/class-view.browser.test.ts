@@ -33,9 +33,13 @@ async function setUp(
   const root = createRootFromHtml(renderDoc(mapRange({ mermaid, data })).html);
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
-    attachMapClass(range, resolveConfig({}), {
-      args: parseMapArgs("").args,
-      resolveIdLink,
+    attachMapClass({
+      range,
+      config: resolveConfig({}),
+      options: {
+        args: parseMapArgs("").args,
+        resolveIdLink,
+      },
     }),
   );
   return root;

@@ -82,14 +82,14 @@ test("test_icon_svg_when_sanitized", async () => {
   const nonce = "test-nonce";
   // 実行・検証
   for (const name of ICON_NAMES) {
-    const owned = markOwn(iconSvg(name), nonce);
-    const sanitized = sanitize(owned, nonce);
+    const owned = markOwn({ html: iconSvg(name), nonce });
+    const sanitized = sanitize({ html: owned, nonce });
     expect(shapeOf(sanitized), name).toEqual(shapeOf(owned));
   }
-  expect(shapeOf(markOwn(iconSvg("database" as IconName), nonce))).toContain(
-    "ellipse:cx,cy,rx,ry",
-  );
-  expect(shapeOf(markOwn(iconSvg("copy" as IconName), nonce))).toContain(
-    "rect:height,rx,ry,width,x,y",
-  );
+  expect(
+    shapeOf(markOwn({ html: iconSvg("database" as IconName), nonce })),
+  ).toContain("ellipse:cx,cy,rx,ry");
+  expect(
+    shapeOf(markOwn({ html: iconSvg("copy" as IconName), nonce })),
+  ).toContain("rect:height,rx,ry,width,x,y");
 });

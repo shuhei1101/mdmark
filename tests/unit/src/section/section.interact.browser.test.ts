@@ -186,7 +186,7 @@ test("test_attach_sections_when_row_has_term", async () => {
   const root = document.createElement("div");
   document.body.append(root);
   // 実行
-  const handle = mount(root, { markdown });
+  const handle = mount({ el: root, markdown });
   // 検証
   try {
     const toggle = root.querySelector<HTMLButtonElement>(
@@ -230,7 +230,7 @@ test("test_attach_sections_when_hash_in_tab", async () => {
     ].join("\n"),
   );
   detachers.push(attachSections({ root, sections: true, rowDetails: true }));
-  detachers.push(attachTabs(root));
+  detachers.push(attachTabs({ root }));
   const closed = sectionBody(root, "補足");
   const windows = [...root.querySelectorAll<HTMLElement>('[role="tab"]')].find(
     (tab) => tab.textContent === "Windows",

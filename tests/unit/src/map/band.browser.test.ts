@@ -243,7 +243,7 @@ async function setUpFollow(reducedMotion: boolean) {
   });
   const focusRect = vi.spyOn(zoom, "focusRect").mockImplementation(() => {});
   const centerRect = vi.spyOn(zoom, "centerRect").mockImplementation(() => {});
-  const follow = createFollow(figure, reducedMotion);
+  const follow = createFollow({ figure, reducedMotion });
   return {
     follow,
     viewport,

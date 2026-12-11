@@ -46,18 +46,20 @@ test("test_prepare_modules", async () => {
   const register = vi.fn();
   const embeddedLibraries = { chart };
   // 実行
-  await prepareModules(
-    {
+  await prepareModules({
+    embedded: {
       parts: { view: VIEW_MODULE },
       libraries: embeddedLibraries,
       extensions: [async () => ({ default: GREET })],
     },
-    { register },
-  );
+    deps: { register },
+  });
   // 検証
-  const view = await loadPartModule("view");
+  const view = await loadPartModule({ name: "view" });
   expect(view.module).toBe(VIEW_MODULE);
-  await expect(loadPartModule("comments")).rejects.toBeInstanceOf(Error);
+  await expect(loadPartModule({ name: "comments" })).rejects.toBeInstanceOf(
+    Error,
+  );
   expect(libraries.embeddedLibraries).toBe(embeddedLibraries);
   expect(register).toHaveBeenCalledTimes(1);
   expect(register).toHaveBeenCalledWith(GREET);
@@ -72,8 +74,8 @@ test("test_prepare_modules_when_extension_fails", async () => {
     .mockImplementation(() => undefined);
   const register = vi.fn();
   // 実行
-  const prepared = prepareModules(
-    {
+  const prepared = prepareModules({
+    embedded: {
       parts: {},
       libraries: {},
       extensions: [
@@ -83,8 +85,8 @@ test("test_prepare_modules_when_extension_fails", async () => {
         async () => ({ default: GREET }),
       ],
     },
-    { register },
-  );
+    deps: { register },
+  });
   // 検証
   await expect(prepared).resolves.toBeUndefined();
   expect(register).toHaveBeenCalledTimes(1);
@@ -103,12 +105,15 @@ test("test_prepare_modules_when_syntax", async () => {
   };
   const deps = { register: vi.fn() };
   // 実行
-  await prepareModules(
-    { parts: {}, syntax, libraries: {}, extensions: [] },
+  await prepareModules({
+    embedded: { parts: {}, syntax, libraries: {}, extensions: [] },
     deps,
-  );
+  });
   const embedded = highlight.embeddedSyntax;
-  await prepareModules({ parts: {}, libraries: {}, extensions: [] }, deps);
+  await prepareModules({
+    embedded: { parts: {}, libraries: {}, extensions: [] },
+    deps,
+  });
   const missing = highlight.embeddedSyntax;
   // 検証
   expect(embedded).toBe(syntax);
@@ -126,12 +131,15 @@ test("test_prepare_modules_when_mermaid", async () => {
   };
   const deps = { register: vi.fn() };
   // 実行
-  await prepareModules(
-    { parts: {}, mermaid, libraries: {}, extensions: [] },
+  await prepareModules({
+    embedded: { parts: {}, mermaid, libraries: {}, extensions: [] },
     deps,
-  );
+  });
   const embedded = mermaidModule.embeddedMermaid;
-  await prepareModules({ parts: {}, libraries: {}, extensions: [] }, deps);
+  await prepareModules({
+    embedded: { parts: {}, libraries: {}, extensions: [] },
+    deps,
+  });
   const missing = mermaidModule.embeddedMermaid;
   // 検証
   expect(embedded).toBe(mermaid);

@@ -321,7 +321,7 @@ test("test_find_tabs_close", async () => {
   const tokens = parseWithRules(markdown, []);
   const marks = tabsMarkIndexes(markdown);
   // 実行
-  const found = findTabsClose(tokens, marks[0] ?? -1);
+  const found = findTabsClose({ tokens, openIndex: marks[0] ?? -1 });
   // 検証
   expect(marks).toHaveLength(4);
   expect(found).toEqual({ close: marks[3], nested: true });
@@ -335,7 +335,7 @@ test("test_find_tabs_close_when_unclosed", async () => {
   const tokens = parseWithRules(markdown, []);
   const marks = tabsMarkIndexes(markdown);
   // 実行
-  const found = findTabsClose(tokens, marks[0] ?? -1);
+  const found = findTabsClose({ tokens, openIndex: marks[0] ?? -1 });
   // 検証
   expect(marks).toHaveLength(3);
   expect(found).toEqual({ close: -1, nested: true });

@@ -50,7 +50,10 @@ test("test_run_export_markdown", async () => {
   const distDir = await writeDist(dir);
   const { io, stdout } = createIo(dir);
   // 実行
-  const code = await runExportMarkdown({ file: "guide.mark.md", distDir }, io);
+  const code = await runExportMarkdown({
+    options: { file: "guide.mark.md", distDir },
+    io,
+  });
   // 検証
   expect(code).toBe(0);
   expect(existsSync(join(dir, "guide-markdown", "guide.md"))).toBe(true);
@@ -70,7 +73,10 @@ test("test_run_export_markdown_when_document_missing", async () => {
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExportMarkdown({ file: "missing.md", distDir }, io);
+  const result = runExportMarkdown({
+    options: { file: "missing.md", distDir },
+    io,
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   expect(existsSync(join(dir, "missing-markdown"))).toBe(false);
@@ -90,10 +96,10 @@ test("test_run_export_markdown_when_output_unwritable", async () => {
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
   // 実行
-  const result = runExportMarkdown(
-    { file: "guide.mark.md", out: "blocked", distDir },
+  const result = runExportMarkdown({
+    options: { file: "guide.mark.md", out: "blocked", distDir },
     io,
-  );
+  });
   // 検証
   await expect(result).rejects.toBeInstanceOf(CliError);
   await expect(result).rejects.toThrow(/blocked[\s\S]*--out/);

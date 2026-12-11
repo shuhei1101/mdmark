@@ -18,10 +18,13 @@ test("test_resolve_include_path", async () => {
   const { resolveIncludePath } = await loadIncludes();
   // 実行
   const results = [
-    resolveIncludePath("", "./共通/手順.md#実行"),
-    resolveIncludePath("共通/手順.md", "../src/app.ts#L3-L5"),
-    resolveIncludePath("", "src/app.ts#L5"),
-    resolveIncludePath("", "a.md#L3-L5"),
+    resolveIncludePath({ fromPath: "", written: "./共通/手順.md#実行" }),
+    resolveIncludePath({
+      fromPath: "共通/手順.md",
+      written: "../src/app.ts#L3-L5",
+    }),
+    resolveIncludePath({ fromPath: "", written: "src/app.ts#L5" }),
+    resolveIncludePath({ fromPath: "", written: "a.md#L3-L5" }),
   ];
   // 検証
   expect(results).toEqual([
@@ -115,8 +118,8 @@ test("test_select_heading_section", async () => {
     {},
   );
   // 実行
-  const found = selectHeadingSection(tokens, "実行");
-  const missing = selectHeadingSection(tokens, "無い");
+  const found = selectHeadingSection({ tokens, id: "実行" });
+  const missing = selectHeadingSection({ tokens, id: "無い" });
   // 検証
   const contents = (found ?? []).map((token) => token.content);
   expect(contents[1]).toBe("実行");
@@ -136,8 +139,8 @@ test("test_select_heading_section_when_named", async () => {
     {},
   );
   // 実行
-  const byName = selectHeadingSection(tokens, "a-memo");
-  const preferred = selectHeadingSection(tokens, "メモ");
+  const byName = selectHeadingSection({ tokens, id: "a-memo" });
+  const preferred = selectHeadingSection({ tokens, id: "メモ" });
   // 検証
   const named = (byName ?? []).map((token) => token.content);
   expect(named[1]).toBe("メモ {#a-memo}");
@@ -155,8 +158,12 @@ test("test_select_lines", async () => {
   // 準備
   const { selectLines } = await loadIncludes();
   // 実行
-  const inside = selectLines(TWELVE_LINES.replaceAll("\n", "\r\n"), 3, 5);
-  const outside = selectLines(TWELVE_LINES, 20, 22);
+  const inside = selectLines({
+    text: TWELVE_LINES.replaceAll("\n", "\r\n"),
+    from: 3,
+    to: 5,
+  });
+  const outside = selectLines({ text: TWELVE_LINES, from: 20, to: 22 });
   // 検証
   expect(inside).toEqual({ text: "line 3\nline 4\nline 5" });
   expect(outside).toEqual({ lineCount: 12 });

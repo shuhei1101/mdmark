@@ -68,7 +68,7 @@ test("test_attach_params", async () => {
       written.push(text);
     },
   );
-  detachers.push(attachParams(root, definitions));
+  detachers.push(attachParams({ root, definitions }));
   // 実行
   setSlider(root, 8);
   await copy(root);
@@ -88,7 +88,7 @@ test("test_attach_params_when_clipboard_denied", async () => {
   vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
     new DOMException("denied", "NotAllowedError"),
   );
-  detachers.push(attachParams(root, definitions));
+  detachers.push(attachParams({ root, definitions }));
   setSlider(root, 8);
   // 実行
   await copy(root);

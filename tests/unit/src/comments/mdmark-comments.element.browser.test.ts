@@ -54,7 +54,7 @@ beforeEach(async () => {
     await loadPartModules();
   partModules.clear();
   partModuleLoaders.clear();
-  setPartModuleLoader("comments", loadComments);
+  setPartModuleLoader({ name: "comments", loader: loadComments });
 });
 
 afterEach(() => {

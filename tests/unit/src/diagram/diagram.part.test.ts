@@ -24,11 +24,15 @@ const defaultFlow = async (): Promise<MdmarkFlowDefinition> => {
     "../../../../src/map/layout.ts"
   );
   const notes = parsed<{ notes: Record<string, { text: string }> }>(DATA).notes;
-  const layout = layoutMap(
-    parseFlowchart(FLOW),
-    { collapsed: [], entered: undefined },
-    { overrides: {}, nodeFit: "height", measureText: estimateTextWidth },
-  );
+  const layout = layoutMap({
+    chart: parseFlowchart(FLOW),
+    view: { collapsed: [], entered: undefined },
+    options: {
+      overrides: {},
+      nodeFit: "height",
+      measureText: estimateTextWidth,
+    },
+  });
   const kinds: Record<string, { label?: string; icon?: string }> = CONFIG.kinds;
   return {
     width: layout.width,
@@ -133,7 +137,7 @@ test("test_render_diagram_frame", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   expect(html).toContain("figure");
   expect(html).toContain("mdmark-diagram");
@@ -179,7 +183,7 @@ test("test_render_diagram_frame_when_modal", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   expect(html).toContain('aria-label="全画面を閉じる"');
   expect(html).not.toContain('aria-label="全画面で開く"');
@@ -226,8 +230,16 @@ test("test_render_flow", async () => {
     ],
   };
   // 実行
-  const { html, tips } = renderFlow(definition, "d1", { hints: true });
-  const jumped = renderFlow(crossing, "d2", { hints: true });
+  const { html, tips } = renderFlow({
+    definition,
+    id: "d1",
+    options: { hints: true },
+  });
+  const jumped = renderFlow({
+    definition: crossing,
+    id: "d2",
+    options: { hints: true },
+  });
   // 検証
   expect(matches(html, /class="mdmark-diagram-node[ "]/g)).toHaveLength(
     definition.nodes.length,
@@ -251,7 +263,11 @@ test("test_render_flow_when_text_escaped", async () => {
     { id: "c", name: "c" },
   ]);
   // 実行
-  const { html } = renderFlow(definition, "d1", { hints: true });
+  const { html } = renderFlow({
+    definition,
+    id: "d1",
+    options: { hints: true },
+  });
   // 検証
   expect(html).not.toContain("<img");
   expect(html).toContain("&lt;img");
@@ -341,7 +357,7 @@ test("test_render_diagram_frame_when_zoom_button", async () => {
   };
   const zoomName = "倍率 125%。全体が収まる倍率に戻す";
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   const names = matches(
     html,
@@ -370,8 +386,8 @@ test("test_render_flow_when_hint", async () => {
   ]);
   const mark = 'aria-label="「窓口の MCP」の説明"';
   // 実行
-  const on = renderFlow(definition, "d1", { hints: true });
-  const off = renderFlow(definition, "d1", { hints: false });
+  const on = renderFlow({ definition, id: "d1", options: { hints: true } });
+  const off = renderFlow({ definition, id: "d1", options: { hints: false } });
   // 検証
   expect(matches(on.html, /class="mdmark-diagram-info"/g)).toHaveLength(1);
   expect(on.html).toContain(mark);
@@ -442,7 +458,11 @@ test("test_render_flow_when_node_link", async () => {
     { id: "store", name: "記録する" },
   ]);
   // 実行
-  const { html } = renderFlow(definition, "d1", { hints: true });
+  const { html } = renderFlow({
+    definition,
+    id: "d1",
+    options: { hints: true },
+  });
   // 検証
   expect(
     matches(
@@ -477,7 +497,11 @@ test("test_render_flow_when_img", async () => {
     { id: "store", name: "記録する" },
   ]);
   // 実行
-  const { html } = renderFlow(definition, "d1", { hints: true });
+  const { html } = renderFlow({
+    definition,
+    id: "d1",
+    options: { hints: true },
+  });
   // 検証
   const recv = outerHtml(html, 'data-node="recv"');
   expect(recv).toMatch(
@@ -500,10 +524,19 @@ test("test_render_diagram_frame_when_resizable", async () => {
     id: "d1",
   };
   // 実行
-  const omitted = renderDiagramFrame(base, BODY);
-  const off = renderDiagramFrame({ ...base, resizable: false }, BODY);
-  const modal = renderDiagramFrame({ ...base, modal: true }, BODY);
-  const low = renderDiagramFrame(base, { ...BODY, height: 80 });
+  const omitted = renderDiagramFrame({ frame: base, body: BODY });
+  const off = renderDiagramFrame({
+    frame: { ...base, resizable: false },
+    body: BODY,
+  });
+  const modal = renderDiagramFrame({
+    frame: { ...base, modal: true },
+    body: BODY,
+  });
+  const low = renderDiagramFrame({
+    frame: base,
+    body: { ...BODY, height: 80 },
+  });
   // 検証
   const handle = findTag(omitted, 'class="mdmark-diagram-resize"');
   expect(handle).toContain('role="separator"');
@@ -540,7 +573,7 @@ test("test_render_diagram_frame_when_no_legend", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   expect(findTag(html, 'aria-label="凡例"')).toMatch(/\bhidden\b/);
 });
@@ -557,7 +590,7 @@ test("test_render_diagram_frame_when_mermaid", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   const figure = findTag(html, "<figure");
   expect(figure).toContain('data-diagram="mermaid"');
@@ -586,7 +619,7 @@ test("test_render_diagram_frame_when_map", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   const caption =
     /<figcaption[^>]*>([\s\S]*?)<\/figcaption>/.exec(html)?.[1] ?? "";
@@ -619,7 +652,7 @@ test("test_render_diagram_frame_when_resize_strip", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   const handle =
     /<div[^>]*class="mdmark-diagram-resize"[^>]*>([\s\S]*?)<\/div>/.exec(html);
@@ -661,7 +694,7 @@ test("test_render_diagram_frame_when_panel_open", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   expect(findTag(html, '<div class="mdmark-diagram-tools"')).toContain(
     "data-open",
@@ -680,8 +713,8 @@ test("test_render_diagram_frame_when_bounds", async () => {
   const { renderDiagramFrame } = await loadDiagram();
   /** 倍率 zoom で描いた枠の縮小・拡大の disabled と、表示する枠の data-at-fit */
   const stateAt = (zoom: number) => {
-    const html = renderDiagramFrame(
-      {
+    const html = renderDiagramFrame({
+      frame: {
         kind: "chart" as const,
         title: "タイトル",
         legend: [],
@@ -689,8 +722,8 @@ test("test_render_diagram_frame_when_bounds", async () => {
         fit: 1,
         id: "d1",
       },
-      BODY,
-    );
+      body: BODY,
+    });
     return {
       out: findTag(html, 'data-tool="out"').includes("disabled"),
       in: findTag(html, 'data-tool="in"').includes("disabled"),
@@ -719,7 +752,7 @@ test("test_render_diagram_frame_when_exportable", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   const screen = innerHtml(html, 'data-group="screen"');
   const button = findTag(screen, 'data-tool="export"');
@@ -737,7 +770,7 @@ test("test_render_diagram_frame_when_exportable", async () => {
   expect(findTag(inside, 'data-export="png"')).toBeTruthy();
   expect(findTag(inside, 'role="status"')).toBeTruthy();
   expect(
-    renderDiagramFrame({ ...frame, exportable: false }, BODY),
+    renderDiagramFrame({ frame: { ...frame, exportable: false }, body: BODY }),
   ).not.toContain('data-tool="export"');
 });
 
@@ -757,7 +790,7 @@ test("test_render_diagram_frame_when_listable", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(frame, BODY);
+  const html = renderDiagramFrame({ frame, body: BODY });
   // 検証
   const group = innerHtml(html, 'data-group="map"');
   expect(group.trimStart().startsWith("<button")).toBe(true);
@@ -768,9 +801,9 @@ test("test_render_diagram_frame_when_listable", async () => {
   expect(button).toContain('aria-label="一覧で表示"');
   expect(button).toContain('aria-pressed="true"');
   expect(findTag(html, "mdmark-diagram-sizer")).toContain("hidden");
-  expect(renderDiagramFrame({ ...frame, listable: false }, BODY)).not.toContain(
-    'data-tool="list"',
-  );
+  expect(
+    renderDiagramFrame({ frame: { ...frame, listable: false }, body: BODY }),
+  ).not.toContain('data-tool="list"');
 });
 
 /** 部品設計『図の枠』の状態 MapRaw・MapRawOff の引数 */
@@ -793,16 +826,17 @@ test("test_render_diagram_frame_when_raw", async () => {
   const source =
     "flowchart LR\n  screen[<b>画面</b>] --> api[API]\n  api --> cache[(キャッシュ)]";
   // 実行
-  const shown = renderDiagramFrame(
-    rawFrame(true, source) as Parameters<typeof renderDiagramFrame>[0],
-    BODY,
-  );
-  const off = renderDiagramFrame(
-    rawFrame(false, "flowchart LR\n  screen[画面] --> api[API]") as Parameters<
-      typeof renderDiagramFrame
-    >[0],
-    BODY,
-  );
+  const shown = renderDiagramFrame({
+    frame: rawFrame(true, source) as Parameters<typeof renderDiagramFrame>[0],
+    body: BODY,
+  });
+  const off = renderDiagramFrame({
+    frame: rawFrame(
+      false,
+      "flowchart LR\n  screen[画面] --> api[API]",
+    ) as Parameters<typeof renderDiagramFrame>[0],
+    body: BODY,
+  });
   // 検証
   for (const html of [shown, off]) {
     const tools = outerHtml(html, 'class="mdmark-diagram-tools"');
@@ -834,10 +868,10 @@ test("test_render_diagram_frame_when_diff_legend", async () => {
     id: "d1",
   };
   // 実行
-  const html = renderDiagramFrame(
-    frame as Parameters<typeof renderDiagramFrame>[0],
-    BODY,
-  );
+  const html = renderDiagramFrame({
+    frame: frame as Parameters<typeof renderDiagramFrame>[0],
+    body: BODY,
+  });
   // 検証
   const legend = outerHtml(html, 'class="mdmark-diagram-legend"');
   expect(

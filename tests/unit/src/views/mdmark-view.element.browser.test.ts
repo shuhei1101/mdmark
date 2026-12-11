@@ -31,7 +31,7 @@ beforeEach(async () => {
     await loadPartModules();
   partModules.clear();
   partModuleLoaders.clear();
-  setPartModuleLoader("view", loadViews);
+  setPartModuleLoader({ name: "view", loader: loadViews });
 });
 
 afterEach(() => {
@@ -126,7 +126,7 @@ test("test_disconnected_callback", async () => {
   const { partModules, setPartModuleLoader } = await loadPartModules();
   partModules.clear();
   const { record, module } = recordingModule();
-  setPartModuleLoader("view", async () => module);
+  setPartModuleLoader({ name: "view", loader: async () => module });
   const element = createView();
   element.columns = columns();
   element.items = items();
@@ -149,7 +149,7 @@ test("test_schedule_render", async () => {
   const { partModules, setPartModuleLoader } = await loadPartModules();
   partModules.clear();
   const { record, module } = recordingModule();
-  setPartModuleLoader("view", async () => module);
+  setPartModuleLoader({ name: "view", loader: async () => module });
   const element = createView();
   // 実行
   element.columns = columns();
@@ -344,13 +344,16 @@ test("test_render_now_when_selected_reassigned", async () => {
   const { partModules, setPartModuleLoader } = await loadPartModules();
   partModules.clear();
   let draws = 0;
-  setPartModuleLoader("view", async () => ({
-    ...views,
-    drawView: (...args: Parameters<typeof views.drawView>) => {
-      draws += 1;
-      return views.drawView(...args);
-    },
-  }));
+  setPartModuleLoader({
+    name: "view",
+    loader: async () => ({
+      ...views,
+      drawView: (...args: Parameters<typeof views.drawView>) => {
+        draws += 1;
+        return views.drawView(...args);
+      },
+    }),
+  });
   const element = createView() as CardViewElement;
   element.columns = columns();
   element.items = items();
@@ -423,13 +426,16 @@ async function recordDrawView() {
   const { partModules, setPartModuleLoader } = await loadPartModules();
   partModules.clear();
   const calls: Array<Record<string, unknown> | undefined> = [];
-  setPartModuleLoader("view", async () => ({
-    ...views,
-    drawView: (...args: Parameters<typeof views.drawView>) => {
-      calls.push(args[2] as Record<string, unknown> | undefined);
-      return views.drawView(...args);
-    },
-  }));
+  setPartModuleLoader({
+    name: "view",
+    loader: async () => ({
+      ...views,
+      drawView: (...args: Parameters<typeof views.drawView>) => {
+        calls.push(args[2] as Record<string, unknown> | undefined);
+        return views.drawView(...args);
+      },
+    }),
+  });
   return calls;
 }
 
@@ -551,13 +557,16 @@ test("test_render_now_when_sort_order", async () => {
   const { partModules, setPartModuleLoader } = await loadPartModules();
   partModules.clear();
   const opts: Array<Record<string, unknown>> = [];
-  setPartModuleLoader("view", async () => ({
-    ...views,
-    drawView: (...args: Parameters<typeof views.drawView>) => {
-      opts.push(args[1] as Record<string, unknown>);
-      return views.drawView(...args);
-    },
-  }));
+  setPartModuleLoader({
+    name: "view",
+    loader: async () => ({
+      ...views,
+      drawView: (...args: Parameters<typeof views.drawView>) => {
+        opts.push(args[1] as Record<string, unknown>);
+        return views.drawView(...args);
+      },
+    }),
+  });
   const element = createView() as ViewElement & { sortOrder?: unknown };
   element.columns = columns();
   element.items = items();
