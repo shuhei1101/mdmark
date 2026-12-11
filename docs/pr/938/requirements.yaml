@@ -630,3 +630,15 @@ docs:
     new: false
     change: 設定の libraries のモジュールの draw と呼び出しの例を 1 つのオブジェクトの引数に修正
     status: todo
+  - page: docs/guide/VSCode拡張機能.mark.md
+    change: mount の引数の名前（opts.config・opts.aliases）を 1 つのオブジェクトの引数の名前に修正
+    status: todo
+  - page: docs/guide/カスタマイズ-部品をカスタム要素で使用する.mark.md
+    change: mountComments・mount の引数の名前（opts.matchIgnore・opts.icons）を 1 つのオブジェクトの引数の名前に修正
+    status: todo
+  - page: docs/guide/コアコンセプト-文書を描く仕組み.md
+    change: mount・render・toPureMarkdown の引数の名前（opts.rendered・opts.docId・opts.figure など）を 1 つのオブジェクトの引数の名前に修正
+    status: todo
+  - page: docs/guide/カスタマイズ-テーマを上書きする.md
+    change: mount の引数の名前（opts.config）を 1 つのオブジェクトの引数の名前に修正
+    status: todo

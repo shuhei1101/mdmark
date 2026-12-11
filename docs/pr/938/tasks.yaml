@@ -80,8 +80,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T08:58:58.521423+00:00'
   - process: モジュール構成設計
-    status: todo
+    status: done
     note: 引数をオブジェクトにまとめる関数・書き換える enum とクラスを持つモジュール構成を docs/module/ から洗い出して修正する
+    updated_by: planner
+    updated_at: '2026-12-11T10:08:43.946368+00:00'
   - process: ドキュメント修正
     status: todo
     note: 要件の `未確定` で案 A に決定したら、公開関数のリファレンス（docs/guide/）と「使い方」のページを修正する
