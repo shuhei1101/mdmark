@@ -6,7 +6,10 @@ const loadLayout = () => import("../../../../src/map/mindmap-layout.ts");
 const loadMindmap = () => import("../../../../src/map/mindmap.ts");
 
 /** 全ての項目の大きさを 100 × 40 にしてモックのマインドマップを配置する */
-const layoutMock = async (options: {
+const layoutMock = async ({
+  arrange,
+  collapsed,
+}: {
   arrange?: "tidy" | "radial";
   collapsed?: string[];
 }) => {
@@ -18,8 +21,8 @@ const layoutMock = async (options: {
   );
   const layout = layoutMindmap({
     mindmap,
-    arrange: options.arrange ?? "tidy",
-    collapsed: new Set(options.collapsed ?? []),
+    arrange: arrange ?? "tidy",
+    collapsed: new Set(collapsed ?? []),
     sizes,
   });
   /** 表示する文字の項目の配置（同じ文字は最初の項目。描いていなければ undefined） */

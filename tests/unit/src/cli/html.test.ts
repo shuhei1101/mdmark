@@ -9,13 +9,17 @@ const loadHtml = () => import("../../../../src/cli/html.ts");
 const SCRIPT = "console.log(1);";
 
 /** 描いた結果の HTML と純粋な Markdown を持つ文書 1 つ */
-const payloadDoc = (options: {
+const payloadDoc = ({
+  path,
+  title,
+  html,
+  pureMarkdown,
+}: {
   path: string;
   title: string;
   html: string;
   pureMarkdown: string;
 }): PayloadView["docs"][number] => {
-  const { path, title, html, pureMarkdown } = options;
   return {
     path,
     title,

@@ -31,16 +31,20 @@ const listNames = async (dir: string): Promise<string[]> => {
 };
 
 /** `file_path` への `tool_name` の PreToolUse の呼び出しの JSON */
-const toolInput = (options: {
+const toolInput = ({
+  sessionId,
+  toolName,
+  filePath,
+}: {
   sessionId: string;
   toolName: "Write" | "Edit";
   filePath: string;
 }): string => {
   return JSON.stringify({
-    session_id: options.sessionId,
+    session_id: sessionId,
     hook_event_name: "PreToolUse",
-    tool_name: options.toolName,
-    tool_input: { file_path: options.filePath, content: "# A" },
+    tool_name: toolName,
+    tool_input: { file_path: filePath, content: "# A" },
   });
 };
 

@@ -809,7 +809,13 @@ const visibleActions = (): HTMLElement | undefined => {
 };
 
 /** 選んだ箇所のボタンを付けて段落の文字を選び、コメントのボタンと並びの位置を返却する */
-const showSelectionActions = async (options: {
+const showSelectionActions = async ({
+  width,
+  html,
+  count,
+  onSelectionAction,
+  range,
+}: {
   width: number;
   count: number;
   html?: string;
@@ -821,10 +827,10 @@ const showSelectionActions = async (options: {
     suffix: string;
   }) => void;
 }) => {
-  await page.viewport(options.width, 800);
+  await page.viewport(width, 800);
   addStyles();
   const { attachComments } = await loadComments();
-  const root = createRoot(options.html);
+  const root = createRoot(html);
   const store = createStore();
   detachers.push(
     (
@@ -832,8 +838,8 @@ const showSelectionActions = async (options: {
         root,
         store,
         docId: DOC_ID,
-        selectionActions: selectionActions(options.count),
-        onSelectionAction: options.onSelectionAction,
+        selectionActions: selectionActions(count),
+        onSelectionAction,
       })
     ).detach,
   );
@@ -841,7 +847,7 @@ const showSelectionActions = async (options: {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  const [start, end] = options.range(paragraph.textContent ?? "");
+  const [start, end] = range(paragraph.textContent ?? "");
   select({ element: paragraph, start, end });
   await vi.waitFor(() => expect(visibleActions()).toBeDefined());
   const button = visibleButton();

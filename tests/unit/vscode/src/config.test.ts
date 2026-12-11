@@ -172,17 +172,21 @@ const GLOSSARY = [
 ].join("\n");
 
 /** 一時フォルダの実のファイルを読み込む `loadConfig` の引数 */
-const fsOptions = (options: {
+const fsOptions = ({
+  cwd,
+  purpose,
+  settings,
+}: {
   cwd: string;
   settings: string;
   purpose?: "preview" | "export";
 }) => ({
-  cwd: options.cwd,
+  cwd,
   configPath: "",
-  baseDir: options.cwd,
-  purpose: options.purpose ?? ("preview" as const),
-  env: { MDMARK_CONFIG: options.settings },
-  home: options.cwd,
+  baseDir: cwd,
+  purpose: purpose ?? ("preview" as const),
+  env: { MDMARK_CONFIG: settings },
+  home: cwd,
   readFile: (path: string) => readFile(path, "utf8"),
   isFile: async (path: string) => {
     const { isFile } = await loadModule();

@@ -22,11 +22,17 @@ const stepsOf = (count: number) =>
   }));
 
 /** 図の枠を配置して帯を付ける */
-const setUp = async (options: { count?: number; width?: number } = {}) => {
+const setUp = async ({
+  count,
+  width,
+}: {
+  count?: number;
+  width?: number;
+} = {}) => {
   const { attachBand } = await loadBand();
-  const steps = stepsOf(options.count ?? 4);
+  const steps = stepsOf(count ?? 4);
   const root = createRootFromHtml(
-    `<figure class="mdmark-diagram" style="width: ${options.width ?? 1280}px"><div class="mdmark-diagram-box"><div class="mdmark-diagram-viewport" style="height: 200px; overflow: auto"><div class="stage" style="width: 2000px; height: 2000px"><div data-node="n0" style="width: 40px; height: 40px"></div></div></div></div></figure>`,
+    `<figure class="mdmark-diagram" style="width: ${width ?? 1280}px"><div class="mdmark-diagram-box"><div class="mdmark-diagram-viewport" style="height: 200px; overflow: auto"><div class="stage" style="width: 2000px; height: 2000px"><div data-node="n0" style="width: 40px; height: 40px"></div></div></div></div></figure>`,
   );
   const figure = root.querySelector("figure") as HTMLElement;
   const stage = root.querySelector(".stage") as HTMLElement;

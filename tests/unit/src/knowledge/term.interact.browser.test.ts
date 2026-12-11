@@ -380,16 +380,15 @@ test("test_attach_term_tips_when_mouse_pressed", async () => {
 });
 
 /** 先頭の列をピン止めした表の HTML。見出しの行を高くし、本文の 1 行目のセルの上に開いたツールチップが見出し行と重なるようにする */
-const pinnedTableHtml = (options: {
+const pinnedTableHtml = ({
+  headFirst = "用語",
+  headSecond = "説明",
+  bodyFirst = "項目",
+}: {
   headFirst?: string;
   headSecond?: string;
   bodyFirst?: string;
 }): string => {
-  const {
-    headFirst = "用語",
-    headSecond = "説明",
-    bodyFirst = "項目",
-  } = options;
   return `<div class="mdmark-table"><table><thead><tr><th class="is-pinned-col" style="left: 0; height: 240px">${headFirst}</th><th style="height: 240px">${headSecond}</th></tr></thead><tbody><tr><td class="is-pinned-col" style="left: 0">${bodyFirst}</td><td>説明の文</td></tr></tbody></table></div>`;
 };
 

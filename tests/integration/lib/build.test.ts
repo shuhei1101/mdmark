@@ -103,14 +103,14 @@ const git = async ({
 };
 
 /** 手順を 1 つ持つ `steps.yaml` の本文（`to` を省いて構造の誤りにもできる） */
-const stepsYaml = (options?: { withoutTo?: boolean }): string => {
+const stepsYaml = ({ withoutTo }: { withoutTo?: boolean } = {}): string => {
   return [
     "steps:",
     "  - op: rename_key",
     "    description: legacy を renamed に改める",
     "    file: config",
     "    from: legacy",
-    ...(options?.withoutTo ? [] : ["    to: renamed"]),
+    ...(withoutTo ? [] : ["    to: renamed"]),
     "",
   ].join("\n");
 };

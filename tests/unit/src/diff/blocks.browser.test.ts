@@ -73,16 +73,19 @@ const renderFragment = (markdown: string): DocumentFragment => {
 };
 
 /** 前と後の Markdown を描いて色分けし、色分けした後の断片を返却する */
-const colorBlocks = async (options: {
+const colorBlocks = async ({
+  before: beforeOption,
+  after: afterOption,
+}: {
   before: string;
   after: string;
 }): Promise<DocumentFragment> => {
   const { colorDiffBlocks } = await loadBlocks();
-  const before = renderFragment(options.before);
-  const after = renderFragment(options.after);
+  const before = renderFragment(beforeOption);
+  const after = renderFragment(afterOption);
   colorDiffBlocks({
-    before: { root: before, markdown: options.before },
-    after: { root: after, markdown: options.after },
+    before: { root: before, markdown: beforeOption },
+    after: { root: after, markdown: afterOption },
     segmenter: createSegmenter(),
   });
   return after;
@@ -555,19 +558,23 @@ const renderFrontmatterFragment = (markdown: string): DocumentFragment => {
 };
 
 /** 機能 frontmatter をオンにして前と後を描き、元の機能のオン・オフを指定して色分けした後の断片を返却する */
-const colorFrontmatterBlocks = async (options: {
+const colorFrontmatterBlocks = async ({
+  before: beforeOption,
+  after: afterOption,
+  frontmatter,
+}: {
   before: string;
   after: string;
   frontmatter: boolean;
 }): Promise<DocumentFragment> => {
   const { colorDiffBlocks } = await loadBlocks();
-  const before = renderFrontmatterFragment(options.before);
-  const after = renderFrontmatterFragment(options.after);
+  const before = renderFrontmatterFragment(beforeOption);
+  const after = renderFrontmatterFragment(afterOption);
   colorDiffBlocks({
-    before: { root: before, markdown: options.before },
-    after: { root: after, markdown: options.after },
+    before: { root: before, markdown: beforeOption },
+    after: { root: after, markdown: afterOption },
     segmenter: createSegmenter(),
-    frontmatter: options.frontmatter,
+    frontmatter,
   });
   return after;
 };

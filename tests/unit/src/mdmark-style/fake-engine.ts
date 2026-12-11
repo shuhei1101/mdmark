@@ -86,9 +86,14 @@ export type FakeEngineOptions = {
 };
 
 /** mod の `$` の代わり。呼び出しを確かめるため、関数を `vi.fn` にする */
-export const createFakeEngine = (options: FakeEngineOptions = {}) => {
-  const env = options.env ?? { HOME: "/home/u" };
-  const files = options.files ?? {};
+export const createFakeEngine = ({
+  env: envOption,
+  files: filesOption,
+  root,
+  theme,
+}: FakeEngineOptions = {}) => {
+  const env = envOption ?? { HOME: "/home/u" };
+  const files = filesOption ?? {};
   return {
     env: { get: vi.fn(async (name: string) => env[name]) },
     fs: {
@@ -124,10 +129,10 @@ export const createFakeEngine = (options: FakeEngineOptions = {}) => {
         }));
       }),
     },
-    session: { root: vi.fn(async () => options.root ?? "/work/project") },
+    session: { root: vi.fn(async () => root ?? "/work/project") },
     settings: {
-      read: vi.fn(async (args?: { key?: string }) =>
-        args?.key === "theme" ? (options.theme ?? "dark") : {},
+      read: vi.fn(async ({ key }: { key?: string } = {}) =>
+        key === "theme" ? (theme ?? "dark") : {},
       ),
     },
     ui: {

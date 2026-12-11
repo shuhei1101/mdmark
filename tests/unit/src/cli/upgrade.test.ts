@@ -69,11 +69,15 @@ const CHANGELOG = [
 ].join("\n");
 
 /** バージョンを上げる手順を実行する一時フォルダ（手元のフォルダとパッケージ）を作る */
-const createFixture = async (options?: {
+const createFixture = async ({
+  config,
+  stepsV050,
+  packageFiles,
+}: {
   config?: string;
   stepsV050?: string;
   packageFiles?: Record<string, string>;
-}): Promise<{
+} = {}): Promise<{
   work: string;
   packageDir: string;
   configPath: string;
@@ -84,7 +88,7 @@ const createFixture = async (options?: {
   await writeFiles({
     root: work,
     files: {
-      "mdmark.config.yaml": options?.config ?? OLD_CONFIG,
+      "mdmark.config.yaml": config ?? OLD_CONFIG,
       "docs/index.yaml": CLEAN_INDEX,
       "docs/a.md": "# A\n\n<!-- note -->\n",
       "docs/b.md": "# B\n\n<!-- note -->\n",
@@ -94,9 +98,9 @@ const createFixture = async (options?: {
     root: packageDir,
     files: {
       "migrations/v0.4.0/steps.yaml": STEPS_V040,
-      "migrations/v0.5.0/steps.yaml": options?.stepsV050 ?? STEPS_V050,
+      "migrations/v0.5.0/steps.yaml": stepsV050 ?? STEPS_V050,
       "docs/guide/変更履歴.mark.md": CHANGELOG,
-      ...options?.packageFiles,
+      ...packageFiles,
     },
   });
   return {

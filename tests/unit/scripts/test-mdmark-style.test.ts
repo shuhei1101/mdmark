@@ -7,10 +7,10 @@ import { expect, test } from "vitest";
 const loadScript = () => import("../../../scripts/test-mdmark-style.ts");
 
 /** 作業ツリーの代わりの一時フォルダを作る */
-const createRoot = async (options: { built: boolean }) => {
+const createRoot = async ({ built }: { built: boolean }) => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-style-root-"));
   await mkdir(join(root, "mdmark-style/hooks/mod"), { recursive: true });
-  if (options.built) {
+  if (built) {
     await writeFile(join(root, "mdmark-style/hooks/mod/mod.js"), "export {}\n");
   }
   const tests = join(

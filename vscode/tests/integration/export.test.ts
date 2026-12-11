@@ -67,7 +67,7 @@ const openExported = async ({
 };
 
 /** 見出し・表・注意書き・図と画像、本文の `</script>` を持つ見本の文書を `docs/guide.md` に書き込んで開く */
-const openGuide = async (options: { extra?: string } = {}): Promise<void> => {
+const openGuide = async ({ extra }: { extra?: string } = {}): Promise<void> => {
   await writeFixture({
     relative: "docs/images/figure.png",
     content: PIXEL_PNG,
@@ -84,7 +84,7 @@ const openGuide = async (options: { extra?: string } = {}): Promise<void> => {
       "",
       "<!-- 原本だけの目印 6 -->",
       "",
-      options.extra ?? "",
+      extra ?? "",
     ].join("\n"),
   });
   await openMarkdown("docs/guide.md");

@@ -110,12 +110,15 @@ const openLong = async (): Promise<{
 };
 
 /** 倍率のコマンドを実行し、`zoom` が `count` 個になったら、その `level` と描く先を包む要素の CSS の `zoom` を確認する */
-const zoomTo = async (options: {
+const zoomTo = async ({
+  record,
+  command,
+  level,
+}: {
   record: RecordedPanel;
   command: "zoomIn" | "zoomOut" | "zoomReset";
   level: number;
 }): Promise<void> => {
-  const { record, command, level } = options;
   const before = zooms(record).length;
   await vscode.commands.executeCommand(`mdmark.preview.${command}`);
   await waitFor({

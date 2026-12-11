@@ -133,13 +133,15 @@ const features = (extra: MdmarkTableFeatures = {}): MdmarkTableFeatures => ({
 });
 
 /** 幅 800px の `<mdmark-table>` を配置する（後ろに文字 `後ろの段落` の段落を持つ）。`display` が `false` なら利用側の CSS で `display` を指定しない */
-const placeTable = async (
-  options: { display?: boolean } = {},
-): Promise<TableElement> => {
+const placeTable = async ({
+  display,
+}: {
+  display?: boolean;
+} = {}): Promise<TableElement> => {
   await loadBuilt();
   const container = document.createElement("div");
   const element: TableElement = document.createElement("mdmark-table");
-  if (options.display !== false) {
+  if (display !== false) {
     element.style.display = "block";
   }
   element.style.width = `${TABLE_WIDTH}px`;

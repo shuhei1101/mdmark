@@ -4144,9 +4144,11 @@ const mountWideMermaid = async (
 };
 
 /** 幅 600px の描く先の要素に、系列 2 つ・点 5 つずつの折れ線のグラフ（`extra` を後ろに足す）を描き、図と表示する枠を返却する */
-const mountChart = async (
-  options: { extra?: string } = {},
-): Promise<{
+const mountChart = async ({
+  extra,
+}: {
+  extra?: string;
+} = {}): Promise<{
   el: HTMLElement;
   figure: HTMLElement;
   viewport: HTMLElement;
@@ -4157,7 +4159,7 @@ const mountChart = async (
   await mountTracked({
     el,
     opts: {
-      markdown: `${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}\n${options.extra ?? ""}`,
+      markdown: `${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}\n${extra ?? ""}`,
     },
   });
   const figure = find<HTMLElement>({
@@ -7546,7 +7548,7 @@ const waitPlacementMap = async (el: HTMLElement): Promise<void> => {
 };
 
 /** ツールチップの配置する側を確認する文書: 1 行目の用語、2 つ目のセクションの用語・補足の `notes` で説明を持つテーブル 1 つの map の ER 図・`data-hint` を持つ `div`。`tail` を指定すると、末尾に用語を追加する */
-const placementMarkdown = (options: { tail: boolean }): string => {
+const placementMarkdown = ({ tail }: { tail: boolean }): string => {
   const filler = Array.from(
     { length: 80 },
     (...[_, i]) => `詰め物の段落 ${i}\n`,
@@ -7562,7 +7564,7 @@ const placementMarkdown = (options: { tail: boolean }): string => {
     wrapHtml({
       html: '<div data-hint="ブロックの説明" style="width: 20rem; padding: 1rem">ブロックの文字</div>',
     }),
-    ...(options.tail ? [...filler, "## 末尾", "", "末尾の索引。", ""] : []),
+    ...(tail ? [...filler, "## 末尾", "", "末尾の索引。", ""] : []),
   ].join("\n");
 };
 
@@ -7795,16 +7797,19 @@ test("test_normal_when_source_lines", async () => {
 });
 
 /** 描く先を包む要素（`wrap`）と描く先（`el`）を配置し、`body` の class と OS の配色を先に決めて見本の Markdown を描く */
-const mountThemed = async (options: {
+const mountThemed = async ({
+  bodyClass,
+  colorScheme,
+}: {
   bodyClass: string;
   colorScheme: "light" | "dark";
 }): Promise<{ wrap: HTMLElement; el: HTMLElement }> => {
   const wrap = createElement();
   const el = document.createElement("div");
   wrap.append(el);
-  document.body.className = options.bodyClass;
+  document.body.className = bodyClass;
   await cdp().send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-color-scheme", value: options.colorScheme }],
+    features: [{ name: "prefers-color-scheme", value: colorScheme }],
   });
   await mountTracked({
     el,
@@ -10444,18 +10449,22 @@ test("test_normal_when_folded_tabs_and_steps_opened", async () => {
 });
 
 /** 指定した大きさと色で塗った PNG の data: URL（手元の画像の応答の代わり） */
-const pngUrl = (options: {
+const pngUrl = ({
+  width,
+  height,
+  color,
+}: {
   width: number;
   height: number;
   color: string;
 }): string => {
   const canvas = document.createElement("canvas");
-  canvas.width = options.width;
-  canvas.height = options.height;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext("2d");
   if (context) {
-    context.fillStyle = options.color;
-    context.fillRect(0, 0, options.width, options.height);
+    context.fillStyle = color;
+    context.fillRect(0, 0, width, height);
   }
   return canvas.toDataURL("image/png");
 };

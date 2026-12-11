@@ -33,18 +33,18 @@ const exists = async (path: string): Promise<boolean> => {
 };
 
 /** フックを呼び、書き込んだ行を返却する */
-const run = async (options: {
+const run = async ({
+  dir,
+  input,
+}: {
   dir: string;
   input: Record<string, unknown> | string;
 }): Promise<{ code: number; stdout: string[] }> => {
   const { runGuideNotice } = await loadGuideNotice();
   const stdout: string[] = [];
   const code = await runGuideNotice({
-    env: { MDMARK_GUIDE_NOTICE_DIR: options.dir },
-    input:
-      typeof options.input === "string"
-        ? options.input
-        : JSON.stringify(options.input),
+    env: { MDMARK_GUIDE_NOTICE_DIR: dir },
+    input: typeof input === "string" ? input : JSON.stringify(input),
     stdout: (line) => stdout.push(line),
     tmpdir: () => tmpdir(),
     root: join(process.cwd(), "plugin"),

@@ -70,9 +70,13 @@ const INDEX = [
 ].join("\n");
 
 /** 移行の前の文書を持つ一時フォルダを作り、手順の関数に指定する引数を返却する */
-const createFolder = async (
-  options: { build?: string; directives?: string[] } = {},
-): Promise<{
+const createFolder = async ({
+  build,
+  directives,
+}: {
+  build?: string;
+  directives?: string[];
+} = {}): Promise<{
   config: unknown;
   configPath: string;
   configDir: string;
@@ -84,7 +88,7 @@ const createFolder = async (
     files: {
       "mdmark.config.yaml": CONFIG,
       "index.yaml": INDEX,
-      "docs/orders.md": options.build ?? RETIRED_ER_DOCUMENT,
+      "docs/orders.md": build ?? RETIRED_ER_DOCUMENT,
       "notes/extra.md": RETIRED_ER_DOCUMENT,
     },
   });
@@ -92,7 +96,7 @@ const createFolder = async (
     config: parse(CONFIG),
     configPath: join(configDir, "mdmark.config.yaml"),
     configDir,
-    directives: new Set(options.directives ?? []),
+    directives: new Set(directives ?? []),
   };
 };
 

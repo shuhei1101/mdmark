@@ -70,17 +70,21 @@ export const resolveColor = ({
 };
 
 /** ページ座標の細い帯を撮り、指定した色（`rgb(r, g, b)`）と同じ色の画素の数を返却する */
-export const countColorPixels = async (options: {
+export const countColorPixels = async ({
+  color,
+  page,
+  clip,
+}: {
   page: Page;
   clip: { x: number; y: number; width: number; height: number };
   color: string;
 }): Promise<number> => {
-  const target = (options.color.match(/\d+/g) ?? []).slice(0, 3).map(Number);
-  const png = await options.page.screenshot({
-    clip: options.clip,
+  const target = (color.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+  const png = await page.screenshot({
+    clip,
     fullPage: true,
   });
-  return options.page.evaluate(
+  return page.evaluate(
     async ({ data, rgb }) => {
       const image = new Image();
       image.src = `data:image/png;base64,${data}`;

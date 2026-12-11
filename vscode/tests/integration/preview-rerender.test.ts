@@ -293,14 +293,18 @@ const replaceLine = async ({
 };
 
 /** 設定ファイルを持たず注意書きを持つ Markdown でプレビューを開き、最初の描画を待つ */
-const openGuide = async (
-  options: { config?: string; configPath?: string } = {},
-): Promise<{ editor: vscode.TextEditor; record: RecordedPanel }> => {
+const openGuide = async ({
+  config,
+  configPath,
+}: {
+  config?: string;
+  configPath?: string;
+} = {}): Promise<{ editor: vscode.TextEditor; record: RecordedPanel }> => {
   await writeFixture({ relative: "guide.md", content: await guideMarkdown() });
-  if (options.config !== undefined) {
+  if (config !== undefined) {
     await writeFixture({
-      relative: options.configPath ?? "mdmark.config.yaml",
-      content: options.config,
+      relative: configPath ?? "mdmark.config.yaml",
+      content: config,
     });
   }
   const editor = await openMarkdown("guide.md");

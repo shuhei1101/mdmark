@@ -22,12 +22,15 @@ const loadCheck = () => import("../../../../src/cli/check.ts");
 const createTempDir = useTempDirs();
 
 /** build の設定を `lines` で書き換えられる、ずれの無いフォルダを作る */
-const createCleanDir = async (options?: {
+const createCleanDir = async ({
+  buildLines: buildLinesOption,
+  extraDocs,
+}: {
   buildLines?: string[];
   extraDocs?: string;
-}): Promise<string> => {
+} = {}): Promise<string> => {
   const dir = await createTempDir();
-  const buildLines = options?.buildLines ?? [
+  const buildLines = buildLinesOption ?? [
     '  include: ["docs/*.md"]',
     "  out: dist/docs.html",
   ];
@@ -40,9 +43,7 @@ const createCleanDir = async (options?: {
         ...buildLines,
         "",
       ].join("\n"),
-      "docs/index.yaml": options?.extraDocs
-        ? `${CLEAN_INDEX}${options.extraDocs}`
-        : CLEAN_INDEX,
+      "docs/index.yaml": extraDocs ? `${CLEAN_INDEX}${extraDocs}` : CLEAN_INDEX,
       "docs/a.md": "# A\n",
       "docs/b.md": "# B\n",
     },
@@ -145,27 +146,30 @@ test("test_collect_check_issues", async () => {
 });
 
 /** 設定ファイルのフォルダの直下に索引（`index.yaml`）と文書 `a.md`・`b.md` を配置したフォルダを作る */
-const createRootDir = async (options?: {
+const createRootDir = async ({
+  configLines,
+  extraDocs,
+  aMarkdown,
+  files,
+}: {
   configLines?: string[];
   aMarkdown?: string;
   extraDocs?: string;
   files?: Record<string, string>;
-}): Promise<string> => {
+} = {}): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles({
     root: dir,
     files: {
       "mdmark.config.yaml": [
         "index: index.yaml",
-        ...(options?.configLines ?? []),
+        ...(configLines ?? []),
         "",
       ].join("\n"),
-      "index.yaml": options?.extraDocs
-        ? `${CLEAN_INDEX}${options.extraDocs}`
-        : CLEAN_INDEX,
-      "a.md": options?.aMarkdown ?? "# A\n",
+      "index.yaml": extraDocs ? `${CLEAN_INDEX}${extraDocs}` : CLEAN_INDEX,
+      "a.md": aMarkdown ?? "# A\n",
       "b.md": "# B\n",
-      ...options?.files,
+      ...files,
     },
   });
   return dir;

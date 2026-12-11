@@ -2176,22 +2176,26 @@ test("test_render_map_flow_when_no_kind", async () => {
 });
 
 /** 部品『mapのマインドマップ』の Default の引数（全ての項目の大きさ 100 × 40） */
-const mindmapArgs = async (
-  options: {
-    collapsed?: string[];
-    selected?: string;
-    hints?: boolean;
-    annotations?: Record<string, Array<{ number: number; html: string }>>;
-    terms?: Record<string, string>;
-  } = {},
-) => {
+const mindmapArgs = async ({
+  collapsed: collapsedOption,
+  selected,
+  annotations,
+  hints,
+  terms,
+}: {
+  collapsed?: string[];
+  selected?: string;
+  hints?: boolean;
+  annotations?: Record<string, Array<{ number: number; html: string }>>;
+  terms?: Record<string, string>;
+} = {}) => {
   const { MINDMAP } = await import("../../helpers/map.ts");
   const { parseMindmap } = await import("../../../../src/map/mindmap.ts");
   const { layoutMindmap } = await import(
     "../../../../src/map/mindmap-layout.ts"
   );
   const mindmap = parseMindmap(MINDMAP);
-  const collapsed = options.collapsed ?? [];
+  const collapsed = collapsedOption ?? [];
   const tree = layoutMindmap({
     mindmap,
     arrange: "tidy",
@@ -2205,16 +2209,16 @@ const mindmapArgs = async (
     tree,
     filled: new Set<string>(),
     collapsed,
-    selected: options.selected,
+    selected,
     focus: undefined,
     notes: {
       a1: "利用者の数と、続けて使う割合の 2 つで測る",
       人手が足りない: "開発 2 名・デザイン 0 名",
     },
-    annotations: options.annotations ?? {},
-    hints: options.hints,
+    annotations: annotations ?? {},
+    hints,
     id: "map-1",
-    terms: options.terms,
+    terms,
     arrange: "tidy" as const,
   };
 };
@@ -2362,20 +2366,23 @@ test("test_render_map_mindmap_when_terms", async () => {
 });
 
 /** 部品『mapの軸と格子の配置の図』の引数 */
-const axisGridArgs = async (
-  options: {
-    kind?: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
-    collapsed?: string[];
-    entered?: string;
-    selected?: { kind: "item" | "branch" | "actor"; key: string };
-  } = {},
-) => {
+const axisGridArgs = async ({
+  kind: kindOption,
+  collapsed: collapsedOption,
+  entered,
+  selected,
+}: {
+  kind?: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
+  collapsed?: string[];
+  entered?: string;
+  selected?: { kind: "item" | "branch" | "actor"; key: string };
+} = {}) => {
   const samples = await import("../../helpers/map.ts");
   const { parseAxisGrid } = await import("../../../../src/map/axis-grid.ts");
   const { layoutAxisGrid } = await import(
     "../../../../src/map/axis-grid-layout.ts"
   );
-  const kind = options.kind ?? "gantt";
+  const kind = kindOption ?? "gantt";
   const sources = {
     gantt: samples.GANTT,
     timeline: samples.TIMELINE,
@@ -2384,13 +2391,13 @@ const axisGridArgs = async (
     block: samples.BLOCK,
   };
   const grid = parseAxisGrid({ kind, source: sources[kind] });
-  const collapsed = options.collapsed ?? [];
+  const collapsed = collapsedOption ?? [];
   const layout = layoutAxisGrid({
     grid,
-    entered: options.entered,
+    entered,
     collapsed: new Set(collapsed),
     today: "2026-11-12",
-    selected: options.selected,
+    selected,
   });
   return {
     grid,
@@ -2398,8 +2405,8 @@ const axisGridArgs = async (
     filled: new Set<string>(),
     colors: {},
     collapsed,
-    entered: options.entered,
-    selected: options.selected,
+    entered,
+    selected,
     focus: undefined,
     notes: {},
     annotations: {},

@@ -23,8 +23,16 @@ const KEY = "0:clip.mp4";
 const MAX_WIDTH = 800;
 
 /** 動画の図の HTML（幅は `--mdmark-image-width`、無ければ本文の幅） */
-const figureHtml = (options: { label: string; src: string; style?: string }) =>
-  `<figure class="mdmark-figure mdmark-media" style="margin: 0;${options.style === undefined ? "" : ` ${options.style}`}"><video src="${options.src}" controls preload="metadata" aria-label="${options.label}" style="display: block; width: var(--mdmark-image-width, 100%)"></video></figure>`;
+const figureHtml = ({
+  style,
+  src,
+  label,
+}: {
+  label: string;
+  src: string;
+  style?: string;
+}) =>
+  `<figure class="mdmark-figure mdmark-media" style="margin: 0;${style === undefined ? "" : ` ${style}`}"><video src="${src}" controls preload="metadata" aria-label="${label}" style="display: block; width: var(--mdmark-image-width, 100%)"></video></figure>`;
 
 /** 動画の縦横の大きさを 1100×720 にする */
 const setVideoSize = (video: HTMLVideoElement): void => {

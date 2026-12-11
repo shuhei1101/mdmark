@@ -18,7 +18,7 @@ export type MountRecord = {
 
 /** 元の行番号を持つブロックを縦に追加した `mount` と、戻り値の `update`・`destroy` を記録する mdmark の代役を作る */
 export const createMdmark = (
-  options: { diffModes?: unknown } = {},
+  { diffModes }: { diffModes?: unknown } = { diffModes: ["blocks"] },
 ): { mdmark: { mount: never; diffModes?: unknown }; record: MountRecord } => {
   const elements: HTMLElement[] = [];
   const update = vi.fn();
@@ -40,7 +40,7 @@ export const createMdmark = (
   return {
     mdmark: {
       mount: unchecked<never>(mount),
-      diffModes: "diffModes" in options ? options.diffModes : ["blocks"],
+      diffModes,
     },
     record: { mount, update, destroy, elements },
   };

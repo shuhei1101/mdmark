@@ -747,14 +747,16 @@ export type LibraryServer = {
 };
 
 /** `delayMs` 遅らせてモジュールを返却する（`hang` のときは応えない）代役の配信を起動する */
-export const startLibraryServer = async (options: {
+export const startLibraryServer = async ({
+  delayMs,
+}: {
   delayMs: number | "hang";
 }): Promise<LibraryServer> => {
   let count = 0;
   const sockets = new Set<NetModule.Socket>();
   const server: Server = createServer((...[_request, response]) => {
     count += 1;
-    if (options.delayMs === "hang") {
+    if (delayMs === "hang") {
       return;
     }
     setTimeout(() => {
@@ -763,7 +765,7 @@ export const startLibraryServer = async (options: {
         "Access-Control-Allow-Origin": "*",
       });
       response.end(LIBRARY_MODULE);
-    }, options.delayMs);
+    }, delayMs);
   });
   server.on("connection", (socket) => {
     sockets.add(socket);

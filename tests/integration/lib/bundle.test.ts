@@ -52,15 +52,18 @@ const createConfig = (buildLines: string[]): string => {
 };
 
 /** 見本の文書群を作る: 入口 `README.md`・用語集の表を持つ `用語集.md`・外部ライブラリのマーカーと画像を持つ `使い方/guide.md` と、3 つを記載した索引 */
-const createSampleDir = async (options?: {
+const createSampleDir = async ({
+  buildLines,
+  readme,
+}: {
   buildLines?: string[];
   readme?: string;
-}): Promise<string> => {
+} = {}): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles({
     root: dir,
     files: {
-      "mdmark.config.yaml": createConfig(options?.buildLines ?? BUILD_BASE),
+      "mdmark.config.yaml": createConfig(buildLines ?? BUILD_BASE),
       "index.yaml": [
         "schema: 2",
         "docs:",
@@ -76,7 +79,7 @@ const createSampleDir = async (options?: {
         "",
       ].join("\n"),
       "README.md":
-        options?.readme ??
+        readme ??
         "# 入口\n\n[使用方法](使い方/guide.md) を読み込む。\n\nマーカーを記載する。\n",
       "用語集.md": [
         "# 用語集",

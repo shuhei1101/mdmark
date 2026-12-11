@@ -30,10 +30,14 @@ const createTempDir = useTempDirs();
 const OUT_LINE = "  out: dist/docs.html\n";
 
 /** ずれの無いフォルダを作る: `mdmark init` の雛形に文書 2 つを追加し、索引に 2 つとも記載する */
-const createCleanDir = async (options?: { js?: boolean }): Promise<string> => {
+const createCleanDir = async ({
+  js,
+}: {
+  js?: boolean;
+} = {}): Promise<string> => {
   const dir = await createTempDir();
   await runCli({
-    args: ["init", dir, ...(options?.js ? ["--js"] : [])],
+    args: ["init", dir, ...(js ? ["--js"] : [])],
     cwd: dir,
   });
   await writeFiles({
@@ -855,20 +859,22 @@ const snapshotFiles = async ({
 };
 
 /** map の範囲の行（3 行目から始まるよう `# A` と空行を前に置く） */
-const mapLines = (options: {
+const mapLines = ({
+  args,
+  mermaid,
+  data,
+}: {
   args?: string;
   mermaid: string[];
   data?: string;
 }): string[] => [
-  options.args === undefined ? "<!-- map -->" : `<!-- map: ${options.args} -->`,
+  args === undefined ? "<!-- map -->" : `<!-- map: ${args} -->`,
   "",
   "```mermaid",
-  ...options.mermaid,
+  ...mermaid,
   "```",
   "",
-  ...(options.data === undefined
-    ? []
-    : [`<!-- map-data: ${options.data} -->`, ""]),
+  ...(data === undefined ? [] : [`<!-- map-data: ${data} -->`, ""]),
   "<!-- /map -->",
 ];
 

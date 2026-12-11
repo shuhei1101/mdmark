@@ -118,22 +118,25 @@ const gripOf = ({
 };
 
 /** 列名の項目の上半分の位置で、ドラッグの受け取りを送信する */
-const dropOn = (options: {
+const dropOn = ({
+  root,
+  to,
+  side,
+  from,
+}: {
   root: HTMLElement;
   from: string;
   to: string;
   side: "before" | "after";
 }): void => {
-  const target = items(options.root).find(
-    (item) => item.dataset.name === options.to,
-  );
+  const target = items(root).find((item) => item.dataset.name === to);
   if (!target) {
-    throw new Error(`項目が無い: ${options.to}`);
+    throw new Error(`項目が無い: ${to}`);
   }
   const rect = target.getBoundingClientRect();
-  const clientY = options.side === "before" ? rect.top + 1 : rect.bottom - 1;
+  const clientY = side === "before" ? rect.top + 1 : rect.bottom - 1;
   const dataTransfer = new DataTransfer();
-  gripOf({ root: options.root, name: options.from }).dispatchEvent(
+  gripOf({ root, name: from }).dispatchEvent(
     new DragEvent("dragstart", { bubbles: true, dataTransfer }),
   );
   for (const type of ["dragenter", "dragover", "drop"]) {
@@ -147,7 +150,7 @@ const dropOn = (options: {
       }),
     );
   }
-  gripOf({ root: options.root, name: options.from }).dispatchEvent(
+  gripOf({ root, name: from }).dispatchEvent(
     new DragEvent("dragend", { bubbles: true, dataTransfer }),
   );
 };

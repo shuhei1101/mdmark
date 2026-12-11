@@ -644,12 +644,15 @@ const layoutOf = ({
 });
 
 /** 左右の 2 つのノード L・R の間を縦に通る n 本の線（上のノード S{i} から下のノード T{i} へ） */
-const corridorLayout = (options: {
+const corridorLayout = ({
+  n,
+  lineX,
+  rightX,
+}: {
   n: number;
   lineX: number;
   rightX: number;
 }) => {
-  const { n, lineX, rightX } = options;
   const nodes: Array<Rect & { id: string }> = [
     { id: "L", x: 0, y: 0, w: 100, h: 300 },
     { id: "R", x: rightX, y: 0, w: 100, h: 300 },
@@ -908,21 +911,26 @@ test("test_separate_wires_when_short_end", async () => {
 });
 
 /** 上の n 本の線の点の並び（向こう側の点の x を左から順に持ち、最後の点が N の辺の上の (endX, endY) にある） */
-const endingWires = (options: {
+const endingWires = ({
+  farXs,
+  bendY,
+  endX,
+  endY,
+}: {
   farXs: number[];
   endX: number;
   endY: number;
   bendY: number;
 }): TestWire[] =>
-  options.farXs.map((...[farX, index]) => ({
+  farXs.map((...[farX, index]) => ({
     id: `S${index}->N`,
     from: `S${index}`,
     to: "N",
     points: [
       [farX, -40],
-      [farX, options.bendY],
-      [options.endX, options.bendY],
-      [options.endX, options.endY],
+      [farX, bendY],
+      [endX, bendY],
+      [endX, endY],
     ],
   }));
 

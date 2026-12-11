@@ -30,10 +30,13 @@ const createStore = () => {
 };
 
 /** `一つ目`・`二つ目` の 2 件の吹き出しをページに配置して操作を付け、吹き出しと記録を返却する */
-const setup = async (options?: {
+const setup = async ({
+  store: storeOption,
+  isActive,
+}: {
   store?: ReturnType<typeof createStore>;
   isActive?: () => boolean;
-}) => {
+} = {}) => {
   const { attachCommentActions } = await loadBubble();
   const { renderCommentBubble } = await loadParts();
   const template = document.createElement("template");
@@ -47,14 +50,14 @@ const setup = async (options?: {
   const bubble = template.content.firstElementChild as HTMLElement;
   document.body.append(bubble);
   bubbles.push(bubble);
-  const store = options?.store ?? createStore();
+  const store = storeOption ?? createStore();
   const onUpdated = vi.fn();
   const onRemoved = vi.fn(() => true);
   const actions = attachCommentActions({
     bubble,
     store,
     docId: DOC_ID,
-    isActive: options?.isActive ?? (() => true),
+    isActive: isActive ?? (() => true),
     onUpdated,
     onRemoved,
   });

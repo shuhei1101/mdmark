@@ -9,7 +9,10 @@ const loadFrontmatter = () =>
   import("../../../../src/frontmatter/frontmatter.syntax.ts");
 
 /** 機能を決めたフロントマターを持つ状態に、フロントマターの表示のコアルールだけを当てたトークンの並び */
-const insertWithFrontmatter = async (options: {
+const insertWithFrontmatter = async ({
+  content,
+  frontmatter,
+}: {
   content: string;
   frontmatter: boolean;
 }) => {
@@ -17,8 +20,8 @@ const insertWithFrontmatter = async (options: {
   const { insertFrontmatter } = await loadFrontmatter();
   const parser = createParser();
   const env = createEnv({
-    frontmatter: { content: options.content, endLine: 2 },
-    features: { frontmatter: options.frontmatter },
+    frontmatter: { content, endLine: 2 },
+    features: { frontmatter },
   });
   const state = new parser.core.State("", parser, env);
   insertFrontmatter(state);

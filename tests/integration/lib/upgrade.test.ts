@@ -252,15 +252,18 @@ const CHANGELOG = [
 ].join("\n");
 
 /** 変更履歴と、v0.4.0・v0.5.0 の手順を持つパッケージのファイル */
-const migrationFiles = (options?: {
+const migrationFiles = ({
+  stepsV050: stepsV050Option,
+  extra,
+}: {
   stepsV050?: string;
   extra?: Record<string, string>;
-}): Record<string, string> => {
+} = {}): Record<string, string> => {
   return {
     "migrations/v0.4.0/steps.yaml": STEPS_V040,
-    "migrations/v0.5.0/steps.yaml": options?.stepsV050 ?? stepsV050(),
+    "migrations/v0.5.0/steps.yaml": stepsV050Option ?? stepsV050(),
     "docs/guide/変更履歴.mark.md": CHANGELOG,
-    ...options?.extra,
+    ...extra,
   };
 };
 

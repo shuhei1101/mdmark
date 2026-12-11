@@ -74,22 +74,28 @@ const INDEX = [
 ].join("\n");
 
 /** 移行の前の文書を持つ一時フォルダを作り、手順の関数に渡す引数を返却する */
-const createFolder = async (
-  options: { config?: string; build?: string; directives?: string[] } = {},
-): Promise<{
+const createFolder = async ({
+  config: configOption,
+  build,
+  directives,
+}: {
+  config?: string;
+  build?: string;
+  directives?: string[];
+} = {}): Promise<{
   config: unknown;
   configPath: string;
   configDir: string;
   directives: Set<string>;
 }> => {
   const configDir = await createTempDir();
-  const config = options.config ?? CONFIG;
+  const config = configOption ?? CONFIG;
   await writeFiles({
     root: configDir,
     files: {
       "mdmark.config.yaml": config,
       "index.yaml": INDEX,
-      "docs/reply.md": options.build ?? RETIRED_DOCUMENT,
+      "docs/reply.md": build ?? RETIRED_DOCUMENT,
       "notes/extra.md": RETIRED_DOCUMENT,
     },
   });
@@ -97,7 +103,7 @@ const createFolder = async (
     config: parse(config),
     configPath: join(configDir, "mdmark.config.yaml"),
     configDir,
-    directives: new Set(options.directives ?? []),
+    directives: new Set(directives ?? []),
   };
 };
 

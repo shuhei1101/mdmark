@@ -15,16 +15,22 @@ const loadTables = () => import("../../../../src/table/table.interact.ts");
 const detachers: Array<() => void> = [];
 
 /** 名前と値の 3 行の data の表。`filter` を指定すると絞り込みの列を指定する */
-const dataTable = (options: { filter?: string; values: string[] }): string => {
-  const mark = options.filter
-    ? `<!-- table: {"kind": "data", "columns": {"${options.filter}": {"filter": {}}}} -->`
+const dataTable = ({
+  filter,
+  values,
+}: {
+  filter?: string;
+  values: string[];
+}): string => {
+  const mark = filter
+    ? `<!-- table: {"kind": "data", "columns": {"${filter}": {"filter": {}}}} -->`
     : '<!-- table: {"kind": "data"} -->';
   return [
     mark,
     "",
     "| 名前 | 値 |",
     "| --- | --- |",
-    ...options.values.map((...[value, i]) => `| ${"abc"[i]} | ${value} |`),
+    ...values.map((...[value, i]) => `| ${"abc"[i]} | ${value} |`),
     "",
     "<!-- /table -->",
     "",
@@ -3506,9 +3512,11 @@ test("test_attach_tables_when_menu_space_moved", async () => {
 });
 
 /** 部品設計の状態 ArrayValues の表（タグの列が値の配列）を描いて操作を付ける */
-const arrayTable = async (
-  options: { onStateChange?: () => void } = {},
-): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
+const arrayTable = async ({
+  onStateChange,
+}: {
+  onStateChange?: () => void;
+} = {}): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
@@ -3540,7 +3548,7 @@ const arrayTable = async (
       }),
     ),
   );
-  detachers.push(attachTables({ root, options }));
+  detachers.push(attachTables({ root, options: { onStateChange } }));
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
   if (!wrapper) {
     throw new Error("表の囲みがありません");
@@ -3675,9 +3683,11 @@ test("test_capture_table_state_when_array_column", async () => {
 });
 
 /** 担当と更新日を 767px 以下で隠す 4 列の表を、中身の幅が 767px を超える `narrowTarget`（幅 900px。描く先の余白を除いても広い） の中で付ける */
-const narrowTable = async (
-  options: { onStateChange?: () => void } = {},
-): Promise<{
+const narrowTable = async ({
+  onStateChange,
+}: {
+  onStateChange?: () => void;
+} = {}): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
   target: HTMLElement;
@@ -3713,7 +3723,7 @@ const narrowTable = async (
   );
   setRootWidth({ root, width: 900 });
   detachers.push(
-    attachTables({ root, options: { ...options, narrowTarget: root } }),
+    attachTables({ root, options: { onStateChange, narrowTarget: root } }),
   );
   const wrapper = root.querySelector<HTMLElement>(".mdmark-table");
   if (!wrapper) {

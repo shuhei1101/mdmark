@@ -117,21 +117,20 @@ export const CONFIG = {
 };
 
 /** map の範囲の Markdown を組み立てる */
-export const mapRange = (options: {
+export const mapRange = ({
+  args,
+  mermaid,
+  data: dataOption,
+}: {
   args?: string;
   mermaid?: string;
   data?: string;
 }): string => {
-  const open =
-    options.args === undefined
-      ? "<!-- map -->"
-      : `<!-- map: ${options.args} -->`;
+  const open = args === undefined ? "<!-- map -->" : `<!-- map: ${args} -->`;
   const block =
-    options.mermaid === undefined
-      ? ""
-      : `\n\n\`\`\`mermaid\n${options.mermaid}\`\`\`\n`;
+    mermaid === undefined ? "" : `\n\n\`\`\`mermaid\n${mermaid}\`\`\`\n`;
   const data =
-    options.data === undefined ? "" : `\n<!-- map-data: ${options.data} -->\n`;
+    dataOption === undefined ? "" : `\n<!-- map-data: ${dataOption} -->\n`;
   return `${open}${block}${data}\n<!-- /map -->\n`;
 };
 

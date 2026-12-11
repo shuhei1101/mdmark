@@ -79,10 +79,10 @@ const values: Record<string, Array<string | number | null>> = {
 };
 
 /** 呼ばれた引数を記録する通知先 */
-const createHandlers = (options: { editResult?: boolean } = {}) => {
+const createHandlers = ({ editResult }: { editResult?: boolean } = {}) => {
   return {
     onRowClick: vi.fn<(key: string) => void>(),
-    onCellEdit: vi.fn(() => options.editResult ?? true),
+    onCellEdit: vi.fn(() => editResult ?? true),
     onRowAdd: vi.fn<() => void>(),
     renderCell: vi.fn(),
     valueOf: ({ key, column }: { key: string; column: number }) =>

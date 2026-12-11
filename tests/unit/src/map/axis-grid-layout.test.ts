@@ -18,7 +18,13 @@ const present = <T>(value: T | undefined): T => {
 };
 
 /** 読み取って配置する */
-const layOut = async (options: {
+const layOut = async ({
+  kind,
+  source,
+  entered,
+  collapsed,
+  selected,
+}: {
   kind: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
   source: string;
   entered?: string;
@@ -27,13 +33,13 @@ const layOut = async (options: {
 }) => {
   const { parseAxisGrid } = await loadAxisGrid();
   const { layoutAxisGrid } = await loadLayout();
-  const grid = parseAxisGrid({ kind: options.kind, source: options.source });
+  const grid = parseAxisGrid({ kind, source });
   const layout = layoutAxisGrid({
     grid,
-    entered: options.entered,
-    collapsed: new Set(options.collapsed ?? []),
+    entered,
+    collapsed: new Set(collapsed ?? []),
     today: "2026-11-12",
-    selected: options.selected,
+    selected,
   });
   const keyOf = (label: string) =>
     grid.items.find((item) => item.label === label || item.id === label)

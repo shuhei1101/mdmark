@@ -63,7 +63,7 @@ const sha256 = (text: string): string => {
 };
 
 /** Schema を commit した git のリポジトリを作る（`tag` があれば最初の commit に打つ） */
-const createRepo = async (options?: { tag?: string }): Promise<string> => {
+const createRepo = async ({ tag }: { tag?: string } = {}): Promise<string> => {
   const root = await createTempDir();
   await writeFiles({
     root,
@@ -76,8 +76,8 @@ const createRepo = async (options?: { tag?: string }): Promise<string> => {
   await git({ root, args: ["init", "--quiet"] });
   await git({ root, args: ["add", "."] });
   await git({ root, args: ["commit", "--quiet", "-m", "初期"] });
-  if (options?.tag !== undefined) {
-    await git({ root, args: ["tag", options.tag] });
+  if (tag !== undefined) {
+    await git({ root, args: ["tag", tag] });
   }
   return root;
 };
