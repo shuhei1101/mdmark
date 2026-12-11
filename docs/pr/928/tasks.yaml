@@ -82,7 +82,7 @@ tasks:
     note: '#918 の記法のモジュールと登録先（marks・mark-schema・extensions・config・parser・interact・print・pure-blocks・diff・mdmark-style）・#925 の MOD-649-3'
   - process: ドキュメント修正
     status: todo
-    note: 記法・本文を部品で組む・用語集・機能をオン・オフする・印刷する・変更履歴の対象、テスト実行方法 TP-472-1（#926 で前提が変わる場合）
+    note: 記法・本文を部品で組む・用語集・機能をオン・オフする・印刷する・変更履歴の対象、CLI・点検するのずれの種類の一覧（`compare_text_count`）、テスト実行方法 TP-472-1（#926 で前提が変わる場合）
   - process: 単体テスト作成
     status: todo
   - process: 実装
