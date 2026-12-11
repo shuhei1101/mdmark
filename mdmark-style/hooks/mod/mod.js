@@ -17423,467 +17423,6 @@ var DEFAULT_PACKET_STYLE = {
   palette: "accent"
 };
 
-// src/table/table.logic.ts
-var collator = new Intl.Collator("ja", { numeric: true });
-var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
-var DEFAULT_LONG_COLUMN_MIN_EM = 45;
-
-// src/config.ts
-var MDMARK_CONFIG_KEY_SET = {
-  features: true,
-  libraries: true,
-  tooltips: true,
-  syntax: true,
-  assets: true,
-  "side-toc": true,
-  media: true,
-  code: true,
-  table: true,
-  colorTheme: true,
-  colorScheme: true,
-  labels: true,
-  "html-scripts": true,
-  mermaid: true,
-  map: true
-};
-var MDMARK_CONFIG_KEYS = Object.keys(
-  MDMARK_CONFIG_KEY_SET
-);
-var COLOR_THEMES = [
-  "dev-swiss",
-  "theme-paper",
-  "theme-slate",
-  "theme-contrast"
-];
-var DEFAULT_COLOR_THEME = "dev-swiss";
-var COLOR_SCHEMES = ["light", "dark", "auto"];
-var DEFAULT_COLOR_SCHEME = "auto";
-var DEFAULT_LABELS = {
-  paramCopy: "\u4ECA\u306E\u5024\u3092\u30B3\u30D4\u30FC\u3059\u308B"
-};
-var DEFAULT_FEATURES = {
-  print: true,
-  table: true,
-  callout: true,
-  tabs: true,
-  steps: true,
-  tree: true,
-  badge: true,
-  footnotes: true,
-  annotations: true,
-  code: true,
-  syntax: true,
-  toc: true,
-  anchors: true,
-  sections: true,
-  "row-details": true,
-  figures: true,
-  diagrams: true,
-  "diagram-resize": true,
-  glossary: true,
-  backlinks: true,
-  html: true,
-  hints: true,
-  mermaid: true,
-  views: true,
-  comments: false,
-  "html-scripts": false,
-  "side-toc": true,
-  "back-to-top": true,
-  "markdown-buttons": true,
-  "text-color": true,
-  images: true,
-  gallery: true,
-  lightbox: true,
-  media: true,
-  "media-resize": true,
-  gif: true,
-  cards: true,
-  icon: true,
-  columns: true,
-  highlight: true,
-  kbd: true,
-  details: true,
-  pagebreak: true,
-  include: true,
-  wide: true,
-  csv: true,
-  "card-grid": true,
-  frontmatter: false,
-  map: true,
-  compare: true
-};
-var DEFAULT_SYNTAX_URL = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/";
-var DEFAULT_HTML_SCRIPTS_URL = "https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm";
-var DEFAULT_MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs";
-var MERMAID_THEMES = [
-  "mdmark",
-  "default",
-  "neutral",
-  "dark",
-  "forest",
-  "base"
-];
-var FIXED_MERMAID_VARIABLES = /* @__PURE__ */ new Set(["useGradient", "dropShadow"]);
-var pickThemeVariables = (given) => {
-  const themeVariables = {};
-  if (given === null || typeof given !== "object" || Array.isArray(given)) {
-    return themeVariables;
-  }
-  for (const [key, value] of Object.entries(given)) {
-    if (typeof value === "string" && !FIXED_MERMAID_VARIABLES.has(key)) {
-      themeVariables[key] = value;
-    }
-  }
-  return themeVariables;
-};
-var resolveMermaid = (mermaid) => ({
-  url: urlOr(mermaid?.url, DEFAULT_MERMAID_URL),
-  theme: MERMAID_THEMES.find((name) => name === mermaid?.theme) ?? "mdmark",
-  themeVariables: pickThemeVariables(mermaid?.themeVariables)
-});
-var DEFAULT_LIBRARIES = {};
-var MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
-function resolveFeatures(given) {
-  const features = { ...DEFAULT_FEATURES };
-  for (const name of Object.keys(DEFAULT_FEATURES)) {
-    const value = given?.[name];
-    if (typeof value === "boolean") {
-      features[name] = value;
-    }
-  }
-  return features;
-}
-function resolveLibraries(given, defaultLibraries) {
-  const libraries = {};
-  for (const [name, entry] of Object.entries(defaultLibraries)) {
-    libraries[name] = { ...entry };
-  }
-  for (const [name, url] of Object.entries(given ?? {})) {
-    if (!MARK_NAME_PATTERN.test(name) || typeof url !== "string") {
-      continue;
-    }
-    const existing = Object.hasOwn(libraries, name) ? libraries[name] : void 0;
-    libraries[name] = existing ? { ...existing, url } : { url, figure: true };
-  }
-  return libraries;
-}
-function resolveTooltips(tooltips) {
-  return {
-    placement: tooltips?.placement === "bottom" ? "bottom" : "top",
-    diagramPlacement: tooltips?.diagramPlacement === "top" ? "top" : "bottom"
-  };
-}
-function urlOr(url, fallback) {
-  return typeof url === "string" ? url : fallback;
-}
-function resolveTable(table2) {
-  const requestedMin = table2?.long_column_min;
-  const valid = typeof requestedMin === "number" && Number.isFinite(requestedMin) && requestedMin > 0;
-  return {
-    pin: table2?.pin === "through" ? "through" : "each",
-    pinDefault: table2?.pin_default === true,
-    longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM
-  };
-}
-function resolveLabels(labels) {
-  const paramCopy = labels?.paramCopy;
-  return {
-    paramCopy: typeof paramCopy === "string" && paramCopy !== "" ? paramCopy : DEFAULT_LABELS.paramCopy
-  };
-}
-var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
-var DEFAULT_MEDIA_MAX_HEIGHT = "80%";
-var resolveMediaPercent = (value, fallback) => typeof value === "string" && MEDIA_PERCENT_PATTERN.test(value) && value !== fallback ? value : void 0;
-var resolveMedia = (media) => ({
-  width: resolveMediaPercent(media?.width, "100%"),
-  maxHeight: resolveMediaPercent(
-    media?.["max-height"],
-    DEFAULT_MEDIA_MAX_HEIGHT
-  )
-});
-function resolveConfig(options) {
-  const { config: config2 = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
-  return {
-    features: resolveFeatures(config2.features),
-    libraries: resolveLibraries(config2.libraries, defaultLibraries),
-    tooltips: resolveTooltips(config2.tooltips),
-    syntax: { url: urlOr(config2.syntax?.url, DEFAULT_SYNTAX_URL) },
-    htmlScripts: {
-      url: urlOr(config2["html-scripts"]?.url, DEFAULT_HTML_SCRIPTS_URL)
-    },
-    mermaid: resolveMermaid(config2.mermaid),
-    // 右側の目次の出し方は、fixed だけを受け、他の値は hover にする
-    sideToc: { mode: config2["side-toc"]?.mode === "fixed" ? "fixed" : "hover" },
-    media: resolveMedia(config2.media),
-    code: resolveCode(config2.code),
-    table: resolveTable(config2.table),
-    // テーマ・明暗は、COLOR_THEMES・COLOR_SCHEMES にある値だけを受け、他の値は既定にする
-    colorTheme: oneOf(COLOR_THEMES, config2.colorTheme) ?? DEFAULT_COLOR_THEME,
-    colorScheme: oneOf(COLOR_SCHEMES, config2.colorScheme) ?? DEFAULT_COLOR_SCHEME,
-    labels: resolveLabels(config2.labels),
-    map: resolveMapConfig(config2.map)
-  };
-}
-var resolveCode = (code2) => ({
-  wrap: code2?.wrap === true
-});
-var MAP_SHAPES = ["rounded", "rect", "pill", "double"];
-var MAP_DASHES = [
-  "solid",
-  "dashed",
-  "dotted",
-  "dash-dot",
-  "long-dash"
-];
-var MAP_WIDTHS = ["thin", "normal", "thick"];
-var MAP_HEADS = ["filled", "open", "none"];
-var isRecord2 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var oneOf = (list2, value) => typeof value === "string" && list2.includes(value) ? value : void 0;
-var recordEntries = (value) => Object.entries(isRecord2(value) ? value : {});
-var resolveMapKind = (kind) => {
-  const entry = {};
-  if (typeof kind.label === "string") entry.label = kind.label;
-  if (typeof kind.icon === "string") entry.icon = kind.icon;
-  const shape = oneOf(MAP_SHAPES, kind.shape);
-  if (shape) entry.shape = shape;
-  if (typeof kind.color === "string") entry.color = kind.color;
-  return entry;
-};
-var resolveMapLine = (line) => {
-  const entry = {};
-  const dash = oneOf(MAP_DASHES, line.dash);
-  if (dash) entry.dash = dash;
-  const width = oneOf(MAP_WIDTHS, line.width);
-  if (width) entry.width = width;
-  const head = oneOf(MAP_HEADS, line.head);
-  if (head) entry.head = head;
-  if (typeof line.color === "string") entry.color = line.color;
-  return entry;
-};
-var resolveMapConfig = (value) => {
-  const map3 = isRecord2(value) ? value : {};
-  const kinds = {};
-  for (const [name, kind] of recordEntries(map3.kinds)) {
-    if (isRecord2(kind)) kinds[name] = resolveMapKind(kind);
-  }
-  const lines = {};
-  for (const [name, line] of recordEntries(map3.lines)) {
-    if (isRecord2(line)) lines[name] = resolveMapLine(line);
-  }
-  return {
-    node_fit: map3.node_fit === "width" ? "width" : "height",
-    url_state: typeof map3.url_state === "boolean" ? map3.url_state : true,
-    kinds,
-    lines,
-    packets: resolvePacketStyle(map3.packets)
-  };
-};
-var resolvePacketStyle = (value) => {
-  const packets = isRecord2(value) ? value : {};
-  const fill = PACKET_FILLS.find((item) => item === packets.fill);
-  const palette = PACKET_PALETTES.find((item) => item === packets.palette);
-  return {
-    fill: fill ?? DEFAULT_PACKET_STYLE.fill,
-    palette: palette ?? DEFAULT_PACKET_STYLE.palette
-  };
-};
-
-// src/extensions.ts
-var extensions = /* @__PURE__ */ new Map();
-function extensionFor(directive) {
-  return extensions.get(directive);
-}
-
-// src/features.ts
-function resolveFeatures2(options) {
-  const features = { ...options.defaults };
-  for (const mark of options.marks) {
-    for (const [name, value] of Object.entries(mark)) {
-      if (typeof value === "boolean" && Object.hasOwn(features, name)) {
-        features[name] = value;
-      }
-    }
-  }
-  return features;
-}
-
-// src/shared/embed.part.ts
-var LOADING_TEXT = "\u56F3\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u307E\u3059";
-function renderEmbed(options) {
-  const { name, options: markOptions = {}, definition } = options;
-  const index = definition === void 0 ? "" : ` data-mdmark-definition="${definition}"`;
-  return `<div class="mdmark-embed" data-mdmark-slot="${escapeHtml2(name)}" data-mdmark-args="${escapeHtml2(JSON.stringify(markOptions))}"${index} role="status">${LOADING_TEXT}</div>`;
-}
-
-// src/shared/own.logic.ts
-function markOwn(html, nonce) {
-  return html.replace(
-    /<([a-zA-Z][a-zA-Z0-9-]*)/g,
-    `<$1 data-mdmark-own="${nonce}"`
-  );
-}
-
-// src/render/mark-options.ts
-var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var jsonErrorIndex = (text2) => {
-  let index = 0;
-  const fail = (at) => {
-    throw at;
-  };
-  const skip = () => {
-    while (/\s/.test(text2[index] ?? "")) {
-      index++;
-    }
-  };
-  const literal = (word) => {
-    for (const char of word) {
-      if (text2[index] !== char) {
-        fail(index);
-      }
-      index++;
-    }
-  };
-  const string2 = () => {
-    index++;
-    while (index < text2.length && text2[index] !== '"') {
-      index += text2[index] === "\\" ? 2 : 1;
-    }
-    if (index >= text2.length) {
-      fail(text2.length);
-    }
-    index++;
-  };
-  const number = () => {
-    const match = /^-?\d+(\.\d+)?([eE][+-]?\d+)?/.exec(text2.slice(index));
-    if (!match) {
-      fail(index);
-    }
-    index += match?.[0].length ?? 0;
-  };
-  const value = () => {
-    skip();
-    const char = text2[index];
-    if (char === "{") {
-      container("}", true);
-    } else if (char === "[") {
-      container("]", false);
-    } else if (char === '"') {
-      string2();
-    } else if (char === "t") {
-      literal("true");
-    } else if (char === "f") {
-      literal("false");
-    } else if (char === "n") {
-      literal("null");
-    } else {
-      number();
-    }
-  };
-  const container = (close, keyed) => {
-    index++;
-    skip();
-    if (text2[index] === close) {
-      index++;
-      return;
-    }
-    for (; ; ) {
-      skip();
-      if (keyed) {
-        if (text2[index] !== '"') {
-          fail(index);
-        }
-        string2();
-        skip();
-        if (text2[index] !== ":") {
-          fail(index);
-        }
-        index++;
-      }
-      value();
-      skip();
-      if (text2[index] === ",") {
-        index++;
-        continue;
-      }
-      if (text2[index] === close) {
-        index++;
-        return;
-      }
-      fail(index);
-    }
-  };
-  try {
-    value();
-    skip();
-    return index < text2.length ? index : text2.length;
-  } catch (at) {
-    return typeof at === "number" ? Math.min(at, text2.length) : text2.length;
-  }
-};
-var isUnquotedValue = (text2, position) => {
-  const before = text2.slice(0, position).trimEnd();
-  const char = text2[position] ?? "";
-  return (before.endsWith(":") || before.endsWith(",") || before.endsWith("[")) && !/["\d{[\]tfn-]/.test(char);
-};
-var hasUnclosedString = (text2) => {
-  let quotes = 0;
-  for (let index = 0; index < text2.length; index++) {
-    if (text2[index] === "\\") {
-      index++;
-      continue;
-    }
-    if (text2[index] === '"') {
-      quotes++;
-    }
-  }
-  return quotes % 2 === 1;
-};
-var jsonErrorMessage = (options) => {
-  const { text: text2 } = options;
-  if (hasUnclosedString(text2)) {
-    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u6587\u5B57\u306E\u5024\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306B `-->` \u3092\u8A18\u8F09\u3059\u308B\u3068\u3001\u30B3\u30E1\u30F3\u30C8\u304C\u305D\u3053\u3067\u9589\u3058\u307E\u3059\u3002`>` \u3092 `\\u003e` \u306B\u3057\u305F `--\\u003e` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
-  }
-  const position = jsonErrorIndex(text2);
-  if (position >= text2.length) {
-    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002`{` \u3068 `}` \u306E\u5BFE\u5FDC\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
-  }
-  const char = text2[position] ?? "";
-  const where = `${position + 1} \u6587\u5B57\u76EE\u306E \`${char}\``;
-  if (isUnquotedValue(text2, position)) {
-    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u3067\u3001\u5024\u306E\u6587\u5B57\u3092 \`"\` \u3067\u56F2\u3093\u3067\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306E\u6587\u5B57\u306F \`"\` \u3067\u56F2\u3093\u3067\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-  }
-  if (char === "}" || char === "]") {
-    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u306E\u524D\u306B\u3001\u4F59\u5206\u306A \`,\` \u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u6700\u5F8C\u306E\u5024\u306E\u5F8C\u308D\u306E \`,\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-  }
-  return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where}\uFF09\u3002JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306E\u8A18\u8F09\u65B9\u6CD5\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
-};
-var readMarkArgs = (text2) => {
-  const trimmed = text2.trim();
-  if (trimmed === "") {
-    return { kind: "none" };
-  }
-  if (!trimmed.startsWith("{")) {
-    return { kind: "legacy", text: trimmed };
-  }
-  let value;
-  try {
-    value = JSON.parse(trimmed);
-  } catch (error2) {
-    return {
-      kind: "invalid",
-      message: jsonErrorMessage({ text: trimmed, error: error2 })
-    };
-  }
-  if (!isMarkOptions(value)) {
-    return {
-      kind: "invalid",
-      message: "\u306E\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\u3002`{` \u3068 `}` \u3067\u56F2\u3093\u3060\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002"
-    };
-  }
-  return { kind: "json", options: value };
-};
-
 // schemas/marks/code.schema.json
 var code_schema_default = {
   $id: "code.schema.json",
@@ -17941,60 +17480,6 @@ var code_schema_default = {
     }
   },
   additionalProperties: false
-};
-
-// schemas/marks/common.schema.json
-var common_schema_default = {
-  $id: "common.schema.json",
-  $defs: {
-    collapse: {
-      type: "object",
-      properties: {
-        open: {
-          type: "boolean"
-        },
-        title: {
-          type: "string"
-        }
-      },
-      additionalProperties: false
-    },
-    line_range: {
-      type: "object",
-      properties: {
-        from: {
-          type: "integer",
-          minimum: 1
-        },
-        to: {
-          type: "integer",
-          minimum: 1
-        }
-      },
-      required: ["from"],
-      additionalProperties: false
-    },
-    column_ref: {
-      type: "object",
-      properties: {
-        column: {
-          type: "string",
-          minLength: 1
-        }
-      },
-      required: ["column"],
-      additionalProperties: false
-    },
-    feature: {
-      type: "object",
-      properties: {
-        enabled: {
-          type: "boolean"
-        }
-      },
-      additionalProperties: false
-    }
-  }
 };
 
 // schemas/marks/compare.schema.json
@@ -18563,30 +18048,844 @@ var wide_schema_default = {
   additionalProperties: false
 };
 
+// src/syntax-definitions.ts
+var FEATURE_DEFINITIONS = {
+  print: {
+    default: true,
+    description: "\u5370\u5237\u306E\u524D\u306B\u9589\u3058\u305F\u6298\u308A\u7573\u307F\u3068\u3001\u30BF\u30D6\u30FB\u9589\u3058\u305F\u30BB\u30AF\u30B7\u30E7\u30F3\u30FB\u884C\u306E\u8A73\u7D30\u3092\u958B\u304D\u3001\u5370\u5237\u306E\u5F8C\u306B\u623B\u3059\u3002"
+  },
+  table: {
+    default: true,
+    description: "\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u3068\u3001\u30DE\u30FC\u30AB\u30FC\u3067\u56F2\u307E\u306A\u3044\u8868\u306B\u3001\u7A2E\u985E\u3054\u3068\u306E\u4E26\u3079\u66FF\u3048\u30FB\u30D4\u30F3\u6B62\u3081\u30FB\u7D5E\u308A\u8FBC\u307F\u3068\u958B\u9589\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u3044\u3066\u666E\u901A\u306E\u8868\u3092\u63CF\u304F\u3002"
+  },
+  callout: {
+    default: true,
+    description: "1 \u884C\u76EE\u304C `[!NOTE]` \u306A\u3069\u306E\u5F15\u7528\u3092\u3001\u7A2E\u985E\u3054\u3068\u306E\u30BF\u30A4\u30C8\u30EB\u30FB\u8272\u30FB\u30A2\u30A4\u30B3\u30F3\u3092\u6301\u3064\u67A0\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u5F15\u7528\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  tabs: {
+    default: true,
+    description: "`<!-- tabs -->` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F\u30BF\u30D6\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u4E2D\u8EAB\u3092\u305D\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  steps: {
+    default: true,
+    description: "`<!-- steps -->` \u306E\u7BC4\u56F2\u306E\u756A\u53F7\u4ED8\u304D\u30EA\u30B9\u30C8\u3092\u624B\u9806\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u756A\u53F7\u4ED8\u304D\u30EA\u30B9\u30C8\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  tree: {
+    default: true,
+    description: "\u8A00\u8A9E `tree` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u30D5\u30A9\u30EB\u30C0\u3068\u30D5\u30A1\u30A4\u30EB\u306E\u30C4\u30EA\u30FC\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  badge: {
+    default: true,
+    description: "\u982D\u306B `badge:` \u3092\u4ED8\u3051\u305F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092\u672D\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  footnotes: {
+    default: true,
+    description: "`[^\u30E9\u30D9\u30EB]`\u30FB`[^\u30E9\u30D9\u30EB]: \u4E2D\u8EAB`\u30FB`^[\u4E2D\u8EAB]` \u3092\u3001\u672C\u6587\u306E\u756A\u53F7\u3068\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u3068\u672B\u5C3E\u306E\u811A\u6CE8\u306E\u4E00\u89A7\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  annotations: {
+    default: true,
+    description: "\u884C\u982D\u306E `\u203B[ID]: \u672C\u6587` \u3067\u5B9A\u7FA9\u3057\u305F\u6CE8\u8A18\u3092\u3001\u672C\u6587\u30FB\u8868\u306E\u30BB\u30EB\u306E `\u203B[ID]` \u3068 map \u306E\u88DC\u8DB3\u306E `notes.{ID}.annotations` \u304B\u3089\u53C2\u7167\u3057\u3001`\u203B` \u3068\u756A\u53F7\u306E\u30DE\u30FC\u30AB\u30FC\u30FB\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u30FB\u672B\u5C3E\u306E\u6CE8\u8A18\u306E\u4E00\u89A7\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  code: {
+    default: true,
+    description: "\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B\u3001\u76F4\u524D\u306E `<!-- code: -->` \u306E\u30BF\u30A4\u30C8\u30EB\u30FB\u884C\u756A\u53F7\u30FB\u884C\u306E\u5F37\u8ABF\u3068\u3001\u884C\u672B\u306E\u30B3\u30FC\u30C9\u306E\u884C\u306E\u30DE\u30FC\u30AB\u30FC\uFF08`[!code ++]`\u30FB`[!code --]`\u30FB`[!code highlight]`\uFF09\u3092\u9069\u7528\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30BF\u30A4\u30C8\u30EB\u30FB\u884C\u756A\u53F7\u30FB\u884C\u306E\u5F37\u8ABF\u3092\u4ED8\u3051\u305A\u3001\u30B3\u30FC\u30C9\u306E\u884C\u306E\u30DE\u30FC\u30AB\u30FC\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  syntax: {
+    default: true,
+    description: "\u60C5\u5831\u6587\u5B57\u5217\u306E\u8A00\u8A9E\u304C\u8272\u5206\u3051\u306E\u5BFE\u5FDC\u8868\u306B\u3042\u308B\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u3001\u63CF\u3044\u305F\u5F8C\u306B\u8A00\u8A9E\u306B\u5FDC\u3058\u3066\u8272\u5206\u3051\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8272\u5206\u3051\u306E\u30E9\u30A4\u30D6\u30E9\u30EA\u3092\u8AAD\u307F\u8FBC\u307E\u305A\u3001\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u8272\u5206\u3051\u305B\u305A\u306B\u63CF\u304F\u3002"
+  },
+  toc: {
+    default: true,
+    description: "`<!-- toc -->` \u306E\u5834\u6240\u306B h2\u301Ch3 \u306E\u76EE\u6B21\u3092\u914D\u7F6E\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304F\u3002"
+  },
+  anchors: {
+    default: true,
+    description: "\u898B\u51FA\u3057\u306B\u3001\u898B\u51FA\u3057\u306E ID \u3078\u306E\u30EA\u30F3\u30AF\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u3082\u30EA\u30F3\u30AF\u3092\u4ED8\u3051\u306A\u3044\u3060\u3051\u3067\u3001\u898B\u51FA\u3057\u306E ID \u306F\u4ED8\u3051\u308B\u3002"
+  },
+  sections: {
+    default: true,
+    description: "h1\u301Ch4 \u306E\u30BB\u30AF\u30B7\u30E7\u30F3\u3092\u898B\u51FA\u3057\u304B\u3089\u958B\u9589\u3067\u304D\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30BB\u30AF\u30B7\u30E7\u30F3\u3092\u56F2\u307E\u305A\u3001`section` \u306E\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304F\u3002"
+  },
+  "row-details": {
+    default: true,
+    description: "`<!-- row-detail -->` \u306E\u7BC4\u56F2\u3092\u8868\u306E\u884C\u306E\u4E0B\u306B\u958B\u9589\u3057\u3066\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u4E2D\u8EAB\u3092\u8868\u306E\u5F8C\u306E\u672C\u6587\u3068\u3057\u3066\u63CF\u304F\u3002"
+  },
+  figures: {
+    default: true,
+    description: "`<!-- fig -->` \u306E\u76F4\u5F8C\u306E\u56F3\u3068\u8868\u306B\u756A\u53F7\u3092\u4ED8\u3051\u3001`#fig-ID` \u3078\u306E\u30EA\u30F3\u30AF\u306E\u6587\u5B57\u3092\u756A\u53F7\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u30EA\u30F3\u30AF\u306E\u6587\u5B57\u3092\u5909\u3048\u306A\u3044\u3002"
+  },
+  diagrams: {
+    default: true,
+    description: "`<!-- chart -->`\u30FB`<!-- param -->` \u306E\u7BC4\u56F2\u306E\u90E8\u54C1\u306E\u5B9A\u7FA9\u304B\u3089\u30B0\u30E9\u30D5\u3068\u64CD\u4F5C\u3067\u304D\u308B\u90E8\u54C1\u3092\u63CF\u304F\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u5B9A\u7FA9\u3092 JSON \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  "diagram-resize": {
+    default: true,
+    description: "\u56F3\u306E\u90E8\u54C1\u306E\u8868\u793A\u3059\u308B\u67A0\u306E\u53F3\u4E0B\u306B\u3001\u9AD8\u3055\u3092\u5909\u3048\u308B\u30EA\u30B5\u30A4\u30BA\u30CF\u30F3\u30C9\u30EB\u3092\u914D\u7F6E\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u914D\u7F6E\u305B\u305A\u3001\u8868\u793A\u3059\u308B\u67A0\u306F\u5B9A\u7FA9\u304B\u3089\u6C7A\u307E\u308B\u9AD8\u3055\u306E\u307E\u307E\u306B\u3059\u308B\u3002"
+  },
+  glossary: {
+    default: true,
+    description: "\u7D22\u5F15\u306E `terms` \u3068\u7528\u8A9E\u96C6\u306E\u8868\u306E\u7528\u8A9E\u306B\u4E0B\u7DDA\u3068\u610F\u5473\u306E\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u3092\u4ED8\u3051\u3001`<!-- glossary -->` \u306E\u8868\u3092\u7528\u8A9E\u96C6\u306B\u5165\u308C\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u8868\u3092\u666E\u901A\u306E\u8868\u3068\u3057\u3066\u63CF\u304F\u3002"
+  },
+  backlinks: {
+    default: true,
+    description: "\u6587\u66F8\u306E\u672B\u5C3E\u306B\u95A2\u9023\u6587\u66F8\uFF08\u88AB\u53C2\u7167\uFF09\u306E\u4E00\u89A7\u3092\u914D\u7F6E\u3057\u3001\u7D22\u5F15\u306E\u6587\u66F8\u306E `aliases` \u306B\u4E00\u81F4\u3057\u305F\u5358\u8A9E\u306E\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u306B\u95A2\u9023\u6587\u66F8\u3092\u51FA\u3059\u3002\u30AA\u30D5\u306E\u6587\u66F8\u306F\u53C2\u7167\u306E\u8868\u3067\u53C2\u7167\u5143\u306B\u3082\u53C2\u7167\u5148\u306B\u3082\u306A\u3089\u306A\u3044\u3002"
+  },
+  html: {
+    default: true,
+    description: "`<!-- html -->` \u306E\u7BC4\u56F2\u306E `html` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u4E2D\u8EAB\u3092 HTML \u3068\u3057\u3066\u63CF\u304D\u3001\u4E2D\u306E\u56F3\u306E\u90E8\u54C1\u306E custom element \u3092\u56F3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  hints: {
+    default: true,
+    description: "\u57CB\u3081\u8FBC\u3093\u3060 HTML \u306E `data-hint`\u3001\u56F3\u306E\u30CE\u30FC\u30C9\u306E `hint`\u30FB`io`\u3001\u7DDA\u306E `tip` \u306E\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u3092\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3068\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u306E\u4E2D\u8EAB\u3092\u51FA\u3055\u305A\u3001\u7DDA\u306E\u30E9\u30D9\u30EB\u3068\u30CE\u30FC\u30C9\u306E\u540D\u524D\u306F\u51FA\u3059\u3002"
+  },
+  mermaid: {
+    default: true,
+    description: "\u8A00\u8A9E `mermaid` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u56F3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304D\u3001mermaid \u3092\u8AAD\u307F\u8FBC\u307E\u306A\u3044\u3002\u6587\u66F8\u306E `<!-- features: -mermaid -->` \u304C\u305D\u306E\u6587\u66F8\u3060\u3051\u4E0A\u66F8\u304D\u3059\u308B\u3002"
+  },
+  views: {
+    default: true,
+    description: "`<!-- view -->` \u306E\u7BC4\u56F2\u306E\u8868\u3092\u3001\u30DC\u30FC\u30C9\u8868\u793A\u3068\u8868\u5F62\u5F0F\u3092\u5207\u308A\u66FF\u3048\u308B\u30D3\u30E5\u30FC\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u8868\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  comments: {
+    default: false,
+    description: "\u8AAD\u8005\u304C\u672C\u6587\u306E\u9078\u3093\u3060\u7B87\u6240\u306B\u30B3\u30E1\u30F3\u30C8\u3092\u4ED8\u3051\u3089\u308C\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u5229\u7528\u5074\u304C `mount` \u306B\u30B3\u30E1\u30F3\u30C8\u306E\u8AAD\u307F\u8FBC\u307F\u3068\u4FDD\u5B58\u306E\u95A2\u6570\uFF08`commentStore`\uFF09\u3092\u6307\u5B9A\u3057\u305F\u3068\u304D\u3060\u3051\u6709\u52B9\u306B\u306A\u308B\u3002\u30B3\u30E1\u30F3\u30C8\u306F\u5229\u7528\u5074\u306E\u4FDD\u5B58\u5148\u304C\u8981\u308A\u3001\u4F7F\u7528\u3057\u306A\u3044\u6587\u66F8\u3067\u6587\u5B57\u3092\u9078\u3076\u305F\u3073\u306B\u30DC\u30BF\u30F3\u3092\u51FA\u3055\u306A\u3044\u305F\u3081\u3001\u65E2\u5B9A\u3092\u30AA\u30D5\u306B\u3059\u308B\u3002"
+  },
+  "html-scripts": {
+    default: false,
+    description: "`<!-- html -->` \u306E\u7BC4\u56F2\u306E `css`\u30FB`ts`\u30FB`js` \u3092\u63CF\u3044\u305F HTML \u306B\u9069\u7528\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E `html` \u3060\u3051\u3092\u63CF\u304D\u3001`css`\u30FB`ts`\u30FB`js` \u3092\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002\u6587\u66F8\u306E `<!-- features: +html-scripts -->` \u304C\u305D\u306E\u6587\u66F8\u3060\u3051\u4E0A\u66F8\u304D\u3059\u308B\u3002"
+  },
+  "side-toc": {
+    default: true,
+    description: "\u63CF\u3044\u305F\u6587\u66F8\u306E\u53F3\u5074\u306B h1\u301Ch3 \u306E\u76EE\u6B21\u3092\u914D\u7F6E\u3059\u308B\u3002\u898B\u51FA\u3057\u304C\u7121\u3044\u6587\u66F8\u306B\u306F\u914D\u7F6E\u3057\u306A\u3044\u3002\u6587\u66F8\u306E `<!-- features: +\u6A5F\u80FD -\u6A5F\u80FD -->` \u3067\u305D\u306E\u6587\u66F8\u3060\u3051\u30AA\u30F3\u30FB\u30AA\u30D5\u3067\u304D\u308B\u3002"
+  },
+  "back-to-top": {
+    default: true,
+    description: "\u63CF\u3044\u305F\u6587\u66F8\u3092\u30B9\u30AF\u30ED\u30FC\u30EB\u3059\u308B\u5834\u6240\u306E\u9AD8\u3055\u5206\u30B9\u30AF\u30ED\u30FC\u30EB\u3059\u308B\u3068\u3001\u30B9\u30AF\u30ED\u30FC\u30EB\u3059\u308B\u5834\u6240\u306E\u53F3\u4E0B\u306B\u5148\u982D\u3078\u623B\u308B\u30DC\u30BF\u30F3\u3092\u51FA\u3059\u3002\u6587\u66F8\u306E `<!-- features: +\u6A5F\u80FD -\u6A5F\u80FD -->` \u3067\u305D\u306E\u6587\u66F8\u3060\u3051\u30AA\u30F3\u30FB\u30AA\u30D5\u3067\u304D\u308B\u3002"
+  },
+  "markdown-buttons": {
+    default: true,
+    description: "\u53F3\u5074\u306E\u76EE\u6B21\u306E\u982D\u306B\u3001\u63CF\u3044\u3066\u3044\u308B\u6587\u66F8\u3092\u7D14\u7C8B\u306A Markdown\uFF08GFM \u3068 Mermaid\uFF09\u306B\u3057\u3066\u30B3\u30D4\u30FC\u3059\u308B\u30DC\u30BF\u30F3\u3068\u3001\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58\u3059\u308B\u30DC\u30BF\u30F3\u3092\u914D\u7F6E\u3059\u308B\u3002\u53F3\u5074\u306E\u76EE\u6B21\u306E\u6A5F\u80FD\u304C\u30AA\u30D5\u306E\u3068\u304D\u30FB\u898B\u51FA\u3057\u304C\u7121\u3044\u6587\u66F8\u306B\u306F\u914D\u7F6E\u3057\u306A\u3044\u3002\u6587\u66F8\u306E `<!-- features: +\u6A5F\u80FD -\u6A5F\u80FD -->` \u3067\u305D\u306E\u6587\u66F8\u3060\u3051\u30AA\u30F3\u30FB\u30AA\u30D5\u3067\u304D\u308B\u3002"
+  },
+  "text-color": {
+    default: true,
+    description: "`[\u6587\u5B57]{color=\u8272}` \u306E\u6587\u5B57\u306B\u540D\u524D\u306E\u8272\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  images: {
+    default: true,
+    description: "\u753B\u50CF\u306E\u5F8C\u308D\u306E `{\u2026}` \u306E\u5C5E\u6027\u3092\u5F53\u3066\u3001\u753B\u50CF\u3060\u3051\u306E\u6BB5\u843D\u3092\u56F3\u306B\u3057\u3001`#only-dark`\u30FB`#only-light` \u306E\u753B\u50CF\u3092\u914D\u8272\u306B\u5408\u308F\u305B\u3066\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F `{\u2026}` \u3092\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  gallery: {
+    default: true,
+    description: "`<!-- gallery -->` \u306E\u7BC4\u56F2\u306E\u753B\u50CF\u3092\u683C\u5B50\u306B\u4E26\u3079\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u753B\u50CF\u3092\u4E26\u3079\u306A\u3044\u3002"
+  },
+  lightbox: {
+    default: true,
+    description: "\u753B\u50CF\u3092\u62BC\u3059\u3068\u62E1\u5927\u3057\u3066\u958B\u304F\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u753B\u50CF\u3092\u62BC\u3057\u3066\u3082\u62E1\u5927\u3057\u306A\u3044\u3002"
+  },
+  media: {
+    default: true,
+    description: "\u52D5\u753B\u30FB\u97F3\u58F0\u306E\u62E1\u5F35\u5B50\u306E\u753B\u50CF\u3092\u518D\u751F\u30D0\u30FC\u4ED8\u304D\u306E\u52D5\u753B\u3068\u97F3\u58F0\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u753B\u50CF\u3068\u3057\u3066\u63CF\u304F\u3002"
+  },
+  "media-resize": {
+    default: true,
+    description: "\u518D\u751F\u30D0\u30FC\u3092\u6301\u3064\u52D5\u753B\u306E\u53F3\u4E0B\u306E\u89D2\u306B\u3001\u7E26\u6A2A\u306E\u6BD4\u3092\u4FDD\u3063\u3066\u5927\u304D\u3055\u3092\u5909\u3048\u308B\u30EA\u30B5\u30A4\u30BA\u30CF\u30F3\u30C9\u30EB\u3092\u914D\u7F6E\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u914D\u7F6E\u305B\u305A\u3001\u52D5\u753B\u306F\u8A18\u8F09\u3057\u305F\u5E45\u306E\u307E\u307E\u306B\u3059\u308B\u3002"
+  },
+  gif: {
+    default: true,
+    description: "GIF \u306B\u6B62\u3081\u308B\u30FB\u518D\u751F\u3059\u308B\u30DC\u30BF\u30F3\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DC\u30BF\u30F3\u3092\u4ED8\u3051\u306A\u3044\u3002"
+  },
+  cards: {
+    default: true,
+    description: "\u30EA\u30F3\u30AF 1 \u3064\u3060\u3051\u306E\u6BB5\u843D\u3092\u30EA\u30F3\u30AF\u3068\u6DFB\u4ED8\u306E\u30AB\u30FC\u30C9\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30EA\u30F3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  icon: {
+    default: true,
+    description: "\u982D\u306B `icon:` \u3092\u4ED8\u3051\u305F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092 Lucide \u306E\u30A2\u30A4\u30B3\u30F3\u306B\u3057\u3001\u914D\u5E03\u7269\u306B\u307E\u3068\u3081\u3066\u3044\u306A\u3044\u540D\u524D\u306F\u4F7F\u7528\u3059\u308B\u6587\u66F8\u3067\u3060\u3051 jsDelivr \u304B\u3089\u8AAD\u307F\u8FBC\u3080\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  columns: {
+    default: true,
+    description: "`<!-- columns -->` \u306E\u7BC4\u56F2\u3092 `<!-- column -->` \u3067\u533A\u5207\u3063\u305F\u4E2D\u8EAB\u3092 2\u301C3 \u5217\u306B\u6A2A\u306B\u4E26\u3079\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u4E2D\u8EAB\u3092\u9806\u306B\u63CF\u304F\u3002"
+  },
+  highlight: {
+    default: true,
+    description: "`==\u6587\u5B57==` \u3092\u86CD\u5149\u30DA\u30F3\u306E\u30DE\u30FC\u30AB\u30FC\u306B\u3057\u3001\u76F4\u5F8C\u306E `{color=\u8272}` \u3067\u305D\u306E\u8272\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  kbd: {
+    default: true,
+    description: "\u982D\u306B `kbd:` \u3092\u4ED8\u3051\u305F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092\u3001`+` \u3067\u533A\u5207\u3063\u305F\u30AD\u30FC\u306E\u5916\u89B3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  details: {
+    default: true,
+    description: '`<!-- details: {"title": "\u30BF\u30A4\u30C8\u30EB"} -->` \u306E\u7BC4\u56F2\u3092\u3001\u30BF\u30A4\u30C8\u30EB\u304B\u3089\u958B\u9589\u3059\u308B\u6298\u308A\u305F\u305F\u307F\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u4E2D\u8EAB\u3092\u9806\u306B\u63CF\u304F\u3002'
+  },
+  pagebreak: {
+    default: true,
+    description: "`<!-- pagebreak -->` \u306E\u5834\u6240\u3067\u3001\u5370\u5237\u306E\u3068\u304D\u306B\u6539\u30DA\u30FC\u30B8\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304F\u3002"
+  },
+  include: {
+    default: true,
+    description: '`<!-- include: {"path": "\u30D1\u30B9"} -->` \u306E\u5834\u6240\u306B\u3001\u5229\u7528\u5074\u304C\u6307\u5B9A\u3057\u305F\u53D6\u308A\u8FBC\u3080\u6587\u66F8\u306E\u5168\u4F53\u30FB\u898B\u51FA\u3057\u306E\u4E2D\u30FB\u884C\u306E\u7BC4\u56F2\u3092\u63CF\u304F\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u53D6\u308A\u8FBC\u307E\u306A\u3044\u3002'
+  },
+  wide: {
+    default: true,
+    description: "`<!-- wide -->` \u306E\u7BC4\u56F2\u3092\u672C\u6587\u306E\u5E45\u3092\u8D8A\u3048\u3066\u5E83\u3052\u3001\u7BC4\u56F2\u306E\u4E0A\u306E\u30DC\u30BF\u30F3\u3067\u672C\u6587\u306E\u5E45\u3068\u5207\u308A\u66FF\u3048\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u672C\u6587\u306E\u5E45\u3067\u63CF\u304F\u3002"
+  },
+  csv: {
+    default: true,
+    description: "\u8A00\u8A9E `csv` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u8868\u306B\u3057\u3001\u8868\u306E\u53F3\u7AEF\u306E\u30DC\u30BF\u30F3\u3067\u5143\u306E CSV \u3068\u5207\u308A\u66FF\u3048\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  "card-grid": {
+    default: true,
+    description: "`<!-- cards -->` \u306E\u30DE\u30FC\u30AB\u30FC\u3067\u56F2\u3093\u3060\u30EA\u30B9\u30C8\u3092\u30AB\u30FC\u30C9\u306E\u683C\u5B50\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30EA\u30B9\u30C8\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  frontmatter: {
+    default: false,
+    description: "\u6587\u66F8\u306E\u5148\u982D\u306E YAML \u306E\u30D5\u30ED\u30F3\u30C8\u30DE\u30BF\u30FC\u3092\u3001\u672C\u6587\u306E\u5148\u982D\u306E\u9589\u3058\u305F\u6298\u308A\u305F\u305F\u307F\u306B\u8A00\u8A9E yaml \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3067\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u3082\u30D5\u30ED\u30F3\u30C8\u30DE\u30BF\u30FC\u306F\u672C\u6587\u304B\u3089\u9664\u5916\u3059\u308B\u3002"
+  },
+  map: {
+    default: true,
+    description: "`<!-- map -->` \u306E\u7BC4\u56F2\u306E Mermaid \u3068\u88DC\u8DB3\u3092\u3001\u5165\u308C\u5B50\u306E\u30B0\u30EB\u30FC\u30D7\u3092\u81EA\u52D5\u3067\u914D\u7F6E\u3057\u305F\u56F3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u30DE\u30FC\u30AB\u30FC\u3068\u88DC\u8DB3\u3092\u53D6\u308A\u9664\u304D\u3001Mermaid \u306E\u30D6\u30ED\u30C3\u30AF\u3092 mermaid \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3068\u3057\u3066\u63CF\u304F\u3002\u6587\u66F8\u306E `<!-- features: -map -->` \u304C\u305D\u306E\u6587\u66F8\u3060\u3051\u4E0A\u66F8\u304D\u3059\u308B\u3002"
+  },
+  compare: {
+    default: true,
+    description: "`<!-- compare -->` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F 2 \u3064\u306E\u6587\u306B\u3057\u3001\u30BF\u30D6\u30FB\u6A2A\u4E26\u3073\u30FB\u30A4\u30F3\u30E9\u30A4\u30F3\u306E\u898B\u305B\u65B9\u3067\u6BD4\u3079\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u4E2D\u8EAB\u3092\u305D\u306E\u307E\u307E\u63CF\u304F\u3002"
+  }
+};
+var MARK_DEFINITIONS = {
+  table: {
+    feature: "table",
+    schema: table_schema_default,
+    example: '<!-- table: {"kind": "data"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  tabs: {
+    feature: "tabs",
+    schema: tabs_schema_default,
+    example: '<!-- tabs: {"group": "os"} -->',
+    overridable: false,
+    defaults: { wrap: false }
+  },
+  steps: {
+    feature: "steps",
+    schema: steps_schema_default,
+    example: '<!-- steps: {"collapse": {"open": true}} -->',
+    overridable: false,
+    defaults: {}
+  },
+  tree: {
+    feature: "tree",
+    schema: tree_schema_default,
+    example: '<!-- tree: {"depth": 2} -->',
+    overridable: false,
+    defaults: { depth: "all", wrap: false }
+  },
+  section: {
+    feature: "sections",
+    schema: section_schema_default,
+    example: '<!-- section: {"open": false} -->',
+    overridable: false,
+    defaults: { open: true }
+  },
+  "row-detail": {
+    feature: "row-details",
+    schema: row_detail_schema_default,
+    example: '<!-- row-detail: {"at": 1} -->',
+    overridable: false,
+    defaults: {}
+  },
+  fig: {
+    feature: "figures",
+    schema: fig_schema_default,
+    example: '<!-- fig: {"id": "flow"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  toc: { feature: "toc", overridable: false, defaults: {} },
+  glossary: {
+    feature: "glossary",
+    schema: glossary_schema_default,
+    example: '<!-- glossary: {"term": {"column": "\u7528\u8A9E"}, "meaning": {"column": "\u610F\u5473"}} -->',
+    overridable: false,
+    defaults: {}
+  },
+  view: {
+    feature: "views",
+    schema: view_schema_default,
+    example: '<!-- view: {"board": {"group": {"column": "\u72B6\u614B"}}} -->',
+    overridable: false,
+    defaults: {}
+  },
+  flow: { feature: "diagrams", overridable: true, defaults: {} },
+  sequence: { feature: "diagrams", overridable: true, defaults: {} },
+  chart: { feature: "diagrams", overridable: true, defaults: {} },
+  param: { feature: "diagrams", overridable: true, defaults: {} },
+  er: { feature: "diagrams", overridable: true, defaults: {} },
+  html: { feature: "html", overridable: false, defaults: {} },
+  code: {
+    feature: "code",
+    schema: code_schema_default,
+    example: '<!-- code: {"title": "app.ts"} -->',
+    overridable: false,
+    defaults: { wrap: false, tree_warning: true, raw: false }
+  },
+  gallery: {
+    feature: "gallery",
+    schema: gallery_schema_default,
+    example: '<!-- gallery: {"columns": 3} -->',
+    overridable: false,
+    defaults: { columns: 2 }
+  },
+  columns: { feature: "columns", overridable: false, defaults: {} },
+  column: { feature: "columns", overridable: false, defaults: {} },
+  details: {
+    feature: "details",
+    schema: details_schema_default,
+    example: '<!-- details: {"title": "\u88DC\u8DB3"} -->',
+    overridable: false,
+    defaults: { title: "\u8A73\u7D30", open: false }
+  },
+  pagebreak: { feature: "pagebreak", overridable: false, defaults: {} },
+  include: {
+    feature: "include",
+    schema: include_schema_default,
+    example: '<!-- include: {"path": "a.md"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  wide: {
+    feature: "wide",
+    schema: wide_schema_default,
+    example: '<!-- wide: {"open": false} -->',
+    overridable: false,
+    defaults: { open: true }
+  },
+  cards: { feature: "card-grid", overridable: false, defaults: {} },
+  map: { feature: "map", overridable: false, defaults: { arrange: "tidy" } },
+  "map-data": { feature: "map", overridable: false, defaults: {} },
+  compare: {
+    feature: "compare",
+    schema: compare_schema_default,
+    example: '<!-- compare: {"mode": "side-by-side"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  features: {
+    feature: null,
+    schema: features_schema_default,
+    example: '<!-- features: {"toc": false} -->',
+    overridable: false,
+    defaults: {}
+  },
+  page: {
+    feature: null,
+    schema: page_schema_default,
+    example: '<!-- page: {"scheme": "dark"} -->',
+    overridable: false,
+    defaults: {}
+  }
+};
+var markEntries = () => Object.entries(MARK_DEFINITIONS);
+var featureDefaults = () => Object.fromEntries(
+  Object.entries(FEATURE_DEFINITIONS).map(([name, definition]) => [
+    name,
+    definition.default
+  ])
+);
+var syntaxMarkFeatures = () => Object.fromEntries(
+  markEntries().flatMap(
+    ([name, definition]) => definition.feature === null ? [] : [[name, definition.feature]]
+  )
+);
+var legacyExamples = () => Object.fromEntries(
+  markEntries().flatMap(
+    ([name, definition]) => definition.example === void 0 ? [] : [[name, definition.example]]
+  )
+);
+var reservedDirectives = () => new Set(
+  markEntries().filter(([, definition]) => !definition.overridable).map(([name]) => name)
+);
+var overridableMarks = () => new Set(
+  markEntries().filter(([, definition]) => definition.overridable).map(([name]) => name)
+);
+var markDefaults = (name) => MARK_DEFINITIONS[name].defaults;
+
+// src/table/table.logic.ts
+var DEFAULT_TABLE_PIN_MODE = "each";
+var collator = new Intl.Collator("ja", { numeric: true });
+var totalFormat = new Intl.NumberFormat("ja", { maximumFractionDigits: 2 });
+var DEFAULT_LONG_COLUMN_MIN_EM = 45;
+
+// src/config.ts
+var MDMARK_CONFIG_KEY_SET = {
+  features: true,
+  libraries: true,
+  tooltips: true,
+  syntax: true,
+  assets: true,
+  "side-toc": true,
+  media: true,
+  code: true,
+  table: true,
+  colorTheme: true,
+  colorScheme: true,
+  labels: true,
+  "html-scripts": true,
+  mermaid: true,
+  map: true
+};
+var MDMARK_CONFIG_KEYS = Object.keys(
+  MDMARK_CONFIG_KEY_SET
+);
+var COLOR_THEMES = [
+  "dev-swiss",
+  "theme-paper",
+  "theme-slate",
+  "theme-contrast"
+];
+var DEFAULT_COLOR_THEME = "dev-swiss";
+var COLOR_SCHEMES = ["light", "dark", "auto"];
+var DEFAULT_COLOR_SCHEME = "auto";
+var DEFAULT_LABELS = {
+  paramCopy: "\u4ECA\u306E\u5024\u3092\u30B3\u30D4\u30FC\u3059\u308B"
+};
+var DEFAULT_FEATURES = featureDefaults();
+var DEFAULT_SYNTAX_URL = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/";
+var DEFAULT_HTML_SCRIPTS_URL = "https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm";
+var DEFAULT_MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs";
+var MERMAID_THEMES = [
+  "mdmark",
+  "default",
+  "neutral",
+  "dark",
+  "forest",
+  "base"
+];
+var FIXED_MERMAID_VARIABLES = /* @__PURE__ */ new Set(["useGradient", "dropShadow"]);
+var pickThemeVariables = (given) => {
+  const themeVariables = {};
+  if (given === null || typeof given !== "object" || Array.isArray(given)) {
+    return themeVariables;
+  }
+  for (const [key, value] of Object.entries(given)) {
+    if (typeof value === "string" && !FIXED_MERMAID_VARIABLES.has(key)) {
+      themeVariables[key] = value;
+    }
+  }
+  return themeVariables;
+};
+var resolveMermaid = (mermaid) => ({
+  url: urlOr(mermaid?.url, DEFAULT_MERMAID_URL),
+  theme: MERMAID_THEMES.find((name) => name === mermaid?.theme) ?? "mdmark",
+  themeVariables: pickThemeVariables(mermaid?.themeVariables)
+});
+var DEFAULT_LIBRARIES = {};
+var MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
+function resolveFeatures(given) {
+  const features = { ...DEFAULT_FEATURES };
+  for (const name of Object.keys(DEFAULT_FEATURES)) {
+    const value = given?.[name];
+    if (typeof value === "boolean") {
+      features[name] = value;
+    }
+  }
+  return features;
+}
+function resolveLibraries(given, defaultLibraries) {
+  const libraries = {};
+  for (const [name, entry] of Object.entries(defaultLibraries)) {
+    libraries[name] = { ...entry };
+  }
+  for (const [name, url] of Object.entries(given ?? {})) {
+    if (!MARK_NAME_PATTERN.test(name) || typeof url !== "string") {
+      continue;
+    }
+    const existing = Object.hasOwn(libraries, name) ? libraries[name] : void 0;
+    libraries[name] = existing ? { ...existing, url } : { url, figure: true };
+  }
+  return libraries;
+}
+function resolveTooltips(tooltips) {
+  return {
+    placement: tooltips?.placement === "bottom" ? "bottom" : "top",
+    diagramPlacement: tooltips?.diagramPlacement === "top" ? "top" : "bottom"
+  };
+}
+function urlOr(url, fallback) {
+  return typeof url === "string" ? url : fallback;
+}
+function resolveTable(table2) {
+  const requestedMin = table2?.long_column_min;
+  const valid = typeof requestedMin === "number" && Number.isFinite(requestedMin) && requestedMin > 0;
+  return {
+    pin: table2?.pin === "through" ? "through" : DEFAULT_TABLE_PIN_MODE,
+    pinDefault: table2?.pin_default === true,
+    longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM
+  };
+}
+function resolveLabels(labels) {
+  const paramCopy = labels?.paramCopy;
+  return {
+    paramCopy: typeof paramCopy === "string" && paramCopy !== "" ? paramCopy : DEFAULT_LABELS.paramCopy
+  };
+}
+var MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
+var DEFAULT_MEDIA_MAX_HEIGHT = "80%";
+var resolveMediaPercent = (value, fallback) => typeof value === "string" && MEDIA_PERCENT_PATTERN.test(value) && value !== fallback ? value : void 0;
+var resolveMedia = (media) => ({
+  width: resolveMediaPercent(media?.width, "100%"),
+  maxHeight: resolveMediaPercent(
+    media?.["max-height"],
+    DEFAULT_MEDIA_MAX_HEIGHT
+  )
+});
+function resolveConfig(options) {
+  const { config: config2 = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
+  return {
+    features: resolveFeatures(config2.features),
+    libraries: resolveLibraries(config2.libraries, defaultLibraries),
+    tooltips: resolveTooltips(config2.tooltips),
+    syntax: { url: urlOr(config2.syntax?.url, DEFAULT_SYNTAX_URL) },
+    htmlScripts: {
+      url: urlOr(config2["html-scripts"]?.url, DEFAULT_HTML_SCRIPTS_URL)
+    },
+    mermaid: resolveMermaid(config2.mermaid),
+    // 右側の目次の出し方は、fixed だけを受け、他の値は hover にする
+    sideToc: { mode: config2["side-toc"]?.mode === "fixed" ? "fixed" : "hover" },
+    media: resolveMedia(config2.media),
+    code: resolveCode(config2.code),
+    table: resolveTable(config2.table),
+    // テーマ・明暗は、COLOR_THEMES・COLOR_SCHEMES にある値だけを受け、他の値は既定にする
+    colorTheme: oneOf(COLOR_THEMES, config2.colorTheme) ?? DEFAULT_COLOR_THEME,
+    colorScheme: oneOf(COLOR_SCHEMES, config2.colorScheme) ?? DEFAULT_COLOR_SCHEME,
+    labels: resolveLabels(config2.labels),
+    map: resolveMapConfig(config2.map)
+  };
+}
+var resolveCode = (code2) => ({
+  wrap: code2?.wrap === true
+});
+var MAP_SHAPES = ["rounded", "rect", "pill", "double"];
+var MAP_DASHES = [
+  "solid",
+  "dashed",
+  "dotted",
+  "dash-dot",
+  "long-dash"
+];
+var MAP_WIDTHS = ["thin", "normal", "thick"];
+var MAP_HEADS = ["filled", "open", "none"];
+var isRecord2 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var oneOf = (list2, value) => typeof value === "string" && list2.includes(value) ? value : void 0;
+var recordEntries = (value) => Object.entries(isRecord2(value) ? value : {});
+var resolveMapKind = (kind) => {
+  const entry = {};
+  if (typeof kind.label === "string") entry.label = kind.label;
+  if (typeof kind.icon === "string") entry.icon = kind.icon;
+  const shape = oneOf(MAP_SHAPES, kind.shape);
+  if (shape) entry.shape = shape;
+  if (typeof kind.color === "string") entry.color = kind.color;
+  return entry;
+};
+var resolveMapLine = (line) => {
+  const entry = {};
+  const dash = oneOf(MAP_DASHES, line.dash);
+  if (dash) entry.dash = dash;
+  const width = oneOf(MAP_WIDTHS, line.width);
+  if (width) entry.width = width;
+  const head = oneOf(MAP_HEADS, line.head);
+  if (head) entry.head = head;
+  if (typeof line.color === "string") entry.color = line.color;
+  return entry;
+};
+var resolveMapConfig = (value) => {
+  const map3 = isRecord2(value) ? value : {};
+  const kinds = {};
+  for (const [name, kind] of recordEntries(map3.kinds)) {
+    if (isRecord2(kind)) kinds[name] = resolveMapKind(kind);
+  }
+  const lines = {};
+  for (const [name, line] of recordEntries(map3.lines)) {
+    if (isRecord2(line)) lines[name] = resolveMapLine(line);
+  }
+  return {
+    node_fit: map3.node_fit === "width" ? "width" : "height",
+    url_state: typeof map3.url_state === "boolean" ? map3.url_state : true,
+    kinds,
+    lines,
+    packets: resolvePacketStyle(map3.packets)
+  };
+};
+var resolvePacketStyle = (value) => {
+  const packets = isRecord2(value) ? value : {};
+  const fill = PACKET_FILLS.find((item) => item === packets.fill);
+  const palette = PACKET_PALETTES.find((item) => item === packets.palette);
+  return {
+    fill: fill ?? DEFAULT_PACKET_STYLE.fill,
+    palette: palette ?? DEFAULT_PACKET_STYLE.palette
+  };
+};
+
+// src/extensions.ts
+var RESERVED_DIRECTIVES = reservedDirectives();
+var extensions = /* @__PURE__ */ new Map();
+function extensionFor(directive) {
+  return extensions.get(directive);
+}
+
+// src/features.ts
+function resolveFeatures2(options) {
+  const features = { ...options.defaults };
+  for (const mark of options.marks) {
+    for (const [name, value] of Object.entries(mark)) {
+      if (typeof value === "boolean" && Object.hasOwn(features, name)) {
+        features[name] = value;
+      }
+    }
+  }
+  return features;
+}
+
+// src/shared/embed.part.ts
+var LOADING_TEXT = "\u56F3\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u307E\u3059";
+function renderEmbed(options) {
+  const { name, options: markOptions = {}, definition } = options;
+  const index = definition === void 0 ? "" : ` data-mdmark-definition="${definition}"`;
+  return `<div class="mdmark-embed" data-mdmark-slot="${escapeHtml2(name)}" data-mdmark-args="${escapeHtml2(JSON.stringify(markOptions))}"${index} role="status">${LOADING_TEXT}</div>`;
+}
+
+// src/shared/own.logic.ts
+function markOwn(html, nonce) {
+  return html.replace(
+    /<([a-zA-Z][a-zA-Z0-9-]*)/g,
+    `<$1 data-mdmark-own="${nonce}"`
+  );
+}
+
+// src/render/mark-options.ts
+var isMarkOptions = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var jsonErrorIndex = (text2) => {
+  let index = 0;
+  const fail = (at) => {
+    throw at;
+  };
+  const skip = () => {
+    while (/\s/.test(text2[index] ?? "")) {
+      index++;
+    }
+  };
+  const literal = (word) => {
+    for (const char of word) {
+      if (text2[index] !== char) {
+        fail(index);
+      }
+      index++;
+    }
+  };
+  const string2 = () => {
+    index++;
+    while (index < text2.length && text2[index] !== '"') {
+      index += text2[index] === "\\" ? 2 : 1;
+    }
+    if (index >= text2.length) {
+      fail(text2.length);
+    }
+    index++;
+  };
+  const number = () => {
+    const match = /^-?\d+(\.\d+)?([eE][+-]?\d+)?/.exec(text2.slice(index));
+    if (!match) {
+      fail(index);
+    }
+    index += match?.[0].length ?? 0;
+  };
+  const value = () => {
+    skip();
+    const char = text2[index];
+    if (char === "{") {
+      container("}", true);
+    } else if (char === "[") {
+      container("]", false);
+    } else if (char === '"') {
+      string2();
+    } else if (char === "t") {
+      literal("true");
+    } else if (char === "f") {
+      literal("false");
+    } else if (char === "n") {
+      literal("null");
+    } else {
+      number();
+    }
+  };
+  const container = (close, keyed) => {
+    index++;
+    skip();
+    if (text2[index] === close) {
+      index++;
+      return;
+    }
+    for (; ; ) {
+      skip();
+      if (keyed) {
+        if (text2[index] !== '"') {
+          fail(index);
+        }
+        string2();
+        skip();
+        if (text2[index] !== ":") {
+          fail(index);
+        }
+        index++;
+      }
+      value();
+      skip();
+      if (text2[index] === ",") {
+        index++;
+        continue;
+      }
+      if (text2[index] === close) {
+        index++;
+        return;
+      }
+      fail(index);
+    }
+  };
+  try {
+    value();
+    skip();
+    return index < text2.length ? index : text2.length;
+  } catch (at) {
+    return typeof at === "number" ? Math.min(at, text2.length) : text2.length;
+  }
+};
+var isUnquotedValue = (text2, position) => {
+  const before = text2.slice(0, position).trimEnd();
+  const char = text2[position] ?? "";
+  return (before.endsWith(":") || before.endsWith(",") || before.endsWith("[")) && !/["\d{[\]tfn-]/.test(char);
+};
+var hasUnclosedString = (text2) => {
+  let quotes = 0;
+  for (let index = 0; index < text2.length; index++) {
+    if (text2[index] === "\\") {
+      index++;
+      continue;
+    }
+    if (text2[index] === '"') {
+      quotes++;
+    }
+  }
+  return quotes % 2 === 1;
+};
+var jsonErrorMessage = (options) => {
+  const { text: text2 } = options;
+  if (hasUnclosedString(text2)) {
+    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u6587\u5B57\u306E\u5024\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306B `-->` \u3092\u8A18\u8F09\u3059\u308B\u3068\u3001\u30B3\u30E1\u30F3\u30C8\u304C\u305D\u3053\u3067\u9589\u3058\u307E\u3059\u3002`>` \u3092 `\\u003e` \u306B\u3057\u305F `--\\u003e` \u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
+  }
+  const position = jsonErrorIndex(text2);
+  if (position >= text2.length) {
+    return "\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u9589\u3058\u3066\u3044\u307E\u305B\u3093\uFF09\u3002`{` \u3068 `}` \u306E\u5BFE\u5FDC\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002";
+  }
+  const char = text2[position] ?? "";
+  const where = `${position + 1} \u6587\u5B57\u76EE\u306E \`${char}\``;
+  if (isUnquotedValue(text2, position)) {
+    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u3067\u3001\u5024\u306E\u6587\u5B57\u3092 \`"\` \u3067\u56F2\u3093\u3067\u3044\u307E\u305B\u3093\uFF09\u3002\u5024\u306E\u6587\u5B57\u306F \`"\` \u3067\u56F2\u3093\u3067\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+  }
+  if (char === "}" || char === "]") {
+    return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where} \u306E\u524D\u306B\u3001\u4F59\u5206\u306A \`,\` \u304C\u3042\u308A\u307E\u3059\uFF09\u3002\u6700\u5F8C\u306E\u5024\u306E\u5F8C\u308D\u306E \`,\` \u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+  }
+  return `\u306E\u5F15\u6570\u3092 JSON \u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\uFF08${where}\uFF09\u3002JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u306E\u8A18\u8F09\u65B9\u6CD5\u3092\u78BA\u304B\u3081\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002`;
+};
+var readMarkArgs = (text2) => {
+  const trimmed = text2.trim();
+  if (trimmed === "") {
+    return { kind: "none" };
+  }
+  if (!trimmed.startsWith("{")) {
+    return { kind: "legacy", text: trimmed };
+  }
+  let value;
+  try {
+    value = JSON.parse(trimmed);
+  } catch (error2) {
+    return {
+      kind: "invalid",
+      message: jsonErrorMessage({ text: trimmed, error: error2 })
+    };
+  }
+  if (!isMarkOptions(value)) {
+    return {
+      kind: "invalid",
+      message: "\u306E\u5F15\u6570\u3092 JSON \u306E\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3068\u3057\u3066\u8AAD\u3081\u307E\u305B\u3093\u3002`{` \u3068 `}` \u3067\u56F2\u3093\u3060\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3067\u8A18\u8F09\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u65E2\u5B9A\u306E\u8A2D\u5B9A\u3067\u63CF\u3044\u3066\u3044\u307E\u3059\u3002"
+    };
+  }
+  return { kind: "json", options: value };
+};
+
+// schemas/marks/common.schema.json
+var common_schema_default = {
+  $id: "common.schema.json",
+  $defs: {
+    collapse: {
+      type: "object",
+      properties: {
+        open: {
+          type: "boolean"
+        },
+        title: {
+          type: "string"
+        }
+      },
+      additionalProperties: false
+    },
+    line_range: {
+      type: "object",
+      properties: {
+        from: {
+          type: "integer",
+          minimum: 1
+        },
+        to: {
+          type: "integer",
+          minimum: 1
+        }
+      },
+      required: ["from"],
+      additionalProperties: false
+    },
+    column_ref: {
+      type: "object",
+      properties: {
+        column: {
+          type: "string",
+          minLength: 1
+        }
+      },
+      required: ["column"],
+      additionalProperties: false
+    },
+    feature: {
+      type: "object",
+      properties: {
+        enabled: {
+          type: "boolean"
+        }
+      },
+      additionalProperties: false
+    }
+  }
+};
+
 // src/render/mark-schema.ts
 var withCommon = (schema4) => ({
   ...schema4,
   $defs: common_schema_default.$defs ?? {}
 });
-var MARK_SCHEMAS = {
-  code: withCommon(code_schema_default),
-  compare: withCommon(compare_schema_default),
-  details: withCommon(details_schema_default),
-  features: withCommon(features_schema_default),
-  fig: withCommon(fig_schema_default),
-  gallery: withCommon(gallery_schema_default),
-  glossary: withCommon(glossary_schema_default),
-  include: withCommon(include_schema_default),
-  page: withCommon(page_schema_default),
-  "row-detail": withCommon(row_detail_schema_default),
-  section: withCommon(section_schema_default),
-  steps: withCommon(steps_schema_default),
-  table: withCommon(table_schema_default),
-  tabs: withCommon(tabs_schema_default),
-  tree: withCommon(tree_schema_default),
-  view: withCommon(view_schema_default),
-  wide: withCommon(wide_schema_default)
-};
+var MARK_SCHEMAS = Object.fromEntries(
+  Object.entries(MARK_DEFINITIONS).flatMap(
+    ([name, definition]) => "schema" in definition ? [[name, withCommon(definition.schema)]] : []
+  )
+);
 var REMOVED = /* @__PURE__ */ Symbol("removed");
 var resolve = (node, root) => {
   if (node.$ref === void 0) {
@@ -18953,56 +19252,9 @@ var markOptionNotes = (options) => {
 var MARK_PATTERN = /<!--\s*(\/)?([a-z][a-z0-9-]*)(?::\s*(.*?))?\s*-->/gs;
 var FEATURES_MARK = "features";
 var PAGE_MARK = "page";
-var SYNTAX_MARKS = {
-  table: "table",
-  tabs: "tabs",
-  steps: "steps",
-  tree: "tree",
-  section: "sections",
-  "row-detail": "row-details",
-  fig: "figures",
-  toc: "toc",
-  glossary: "glossary",
-  view: "views",
-  flow: "diagrams",
-  sequence: "diagrams",
-  chart: "diagrams",
-  param: "diagrams",
-  er: "diagrams",
-  html: "html",
-  code: "code",
-  gallery: "gallery",
-  columns: "columns",
-  column: "columns",
-  details: "details",
-  pagebreak: "pagebreak",
-  include: "include",
-  wide: "wide",
-  cards: "card-grid",
-  map: "map",
-  "map-data": "map",
-  compare: "compare"
-};
-var LEGACY_EXAMPLES = {
-  table: '<!-- table: {"kind": "data"} -->',
-  tabs: '<!-- tabs: {"group": "os"} -->',
-  compare: '<!-- compare: {"mode": "side-by-side"} -->',
-  steps: '<!-- steps: {"collapse": {"open": true}} -->',
-  tree: '<!-- tree: {"depth": 2} -->',
-  section: '<!-- section: {"open": false} -->',
-  "row-detail": '<!-- row-detail: {"at": 1} -->',
-  fig: '<!-- fig: {"id": "flow"} -->',
-  glossary: '<!-- glossary: {"term": {"column": "\u7528\u8A9E"}, "meaning": {"column": "\u610F\u5473"}} -->',
-  view: '<!-- view: {"board": {"group": {"column": "\u72B6\u614B"}}} -->',
-  code: '<!-- code: {"title": "app.ts"} -->',
-  gallery: '<!-- gallery: {"columns": 3} -->',
-  details: '<!-- details: {"title": "\u88DC\u8DB3"} -->',
-  include: '<!-- include: {"path": "a.md"} -->',
-  wide: '<!-- wide: {"open": false} -->',
-  features: '<!-- features: {"toc": false} -->',
-  page: '<!-- page: {"scheme": "dark"} -->'
-};
-var DIAGRAM_MARKS = ["flow", "sequence", "chart", "param", "er"];
+var SYNTAX_MARKS = syntaxMarkFeatures();
+var LEGACY_EXAMPLES = legacyExamples();
+var DIAGRAM_MARKS = overridableMarks();
 var MARK_TOKEN = "mdmark_mark";
 var REQUIRED_KEY_MARKS = /* @__PURE__ */ new Set(["include", "fig", "row-detail"]);
 var UNVALIDATED_MARKS = /* @__PURE__ */ new Set(["map", "map-data"]);
@@ -19185,7 +19437,7 @@ function soleSyntaxMark(content, env) {
   if (!mark || !Object.hasOwn(SYNTAX_MARKS, mark.name)) {
     return void 0;
   }
-  const overridden = DIAGRAM_MARKS.includes(mark.name) && (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
+  const overridden = DIAGRAM_MARKS.has(mark.name) && (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
   return overridden ? void 0 : mark;
 }
 function isJsonFence(token) {
@@ -20257,6 +20509,7 @@ var MAP_ARG_READERS = {
 };
 
 // src/code-block/code-block.syntax.ts
+var codeDefaults = markDefaults("code");
 function readLineNumbers(options) {
   const { key, entries, lineStart, lineCount, warnings } = options;
   const numbers = /* @__PURE__ */ new Set();
@@ -20311,9 +20564,9 @@ function readCodeSpec(options) {
     title: typeof spec.title === "string" ? spec.title : "",
     lineNumbers: lines !== void 0,
     lineStart,
-    wrap: spec.wrap === true,
-    raw: spec.raw === true,
-    treeWarning: spec.tree_warning !== false,
+    wrap: typeof spec.wrap === "boolean" ? spec.wrap : codeDefaults.wrap,
+    raw: typeof spec.raw === "boolean" ? spec.raw : codeDefaults.raw,
+    treeWarning: typeof spec.tree_warning === "boolean" ? spec.tree_warning : codeDefaults.tree_warning,
     highlights,
     folds,
     warnings
@@ -20322,7 +20575,7 @@ function readCodeSpec(options) {
 
 // src/layout/details.syntax.ts
 var titleParser = new MarkdownItCallable();
-var DEFAULT_DETAILS_TITLE = "\u8A73\u7D30";
+var DEFAULT_DETAILS_TITLE = markDefaults("details").title;
 
 // src/table/csv.syntax.ts
 var endRow = (reader) => {

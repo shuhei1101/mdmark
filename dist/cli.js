@@ -66748,7 +66748,7 @@ function compareVersions(a, b) {
   return 0;
 }
 function cliVersion() {
-  return "v0.15.0+develop.1e8ad19";
+  return "v0.15.0+develop.0e4684a";
 }
 var DEVELOP_VERSION = "develop";
 var DEVELOP_BUILD_PATTERN = /^(v\d+\.\d+\.\d+)\+develop\.[0-9a-f]{7,}$/;
@@ -66792,7 +66792,995 @@ var PACKET_SHAPES = [
   "triangle"
 ];
 
+// schemas/marks/code.schema.json
+var code_schema_default = {
+  $id: "code.schema.json",
+  type: "object",
+  properties: {
+    title: {
+      type: "string"
+    },
+    lines: {
+      type: "object",
+      properties: {
+        start: {
+          type: "integer",
+          minimum: 0
+        }
+      },
+      additionalProperties: false
+    },
+    highlight: {
+      type: "array",
+      items: {
+        anyOf: [
+          {
+            type: "integer",
+            minimum: 1
+          },
+          {
+            $ref: "common.schema.json#/$defs/line_range"
+          }
+        ]
+      }
+    },
+    fold: {
+      type: "array",
+      items: {
+        anyOf: [
+          {
+            type: "integer",
+            minimum: 1
+          },
+          {
+            $ref: "common.schema.json#/$defs/line_range"
+          }
+        ]
+      }
+    },
+    wrap: {
+      type: "boolean"
+    },
+    tree_warning: {
+      type: "boolean"
+    },
+    raw: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/compare.schema.json
+var compare_schema_default = {
+  $id: "compare.schema.json",
+  type: "object",
+  properties: {
+    mode: {
+      enum: ["tabs", "side-by-side", "inline"]
+    },
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/details.schema.json
+var details_schema_default = {
+  $id: "details.schema.json",
+  type: "object",
+  properties: {
+    title: {
+      type: "string"
+    },
+    open: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/features.schema.json
+var features_schema_default = {
+  $id: "features.schema.json",
+  type: "object",
+  properties: {},
+  additionalProperties: {
+    type: "boolean"
+  }
+};
+
+// schemas/marks/fig.schema.json
+var fig_schema_default = {
+  $id: "fig.schema.json",
+  type: "object",
+  properties: {
+    id: {
+      type: "string"
+    }
+  },
+  additionalProperties: false,
+  required: ["id"]
+};
+
+// schemas/marks/gallery.schema.json
+var gallery_schema_default = {
+  $id: "gallery.schema.json",
+  type: "object",
+  properties: {
+    columns: {
+      type: "integer",
+      minimum: 1,
+      maximum: 6
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/glossary.schema.json
+var glossary_schema_default = {
+  $id: "glossary.schema.json",
+  type: "object",
+  properties: {
+    term: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    meaning: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    aliases: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    avoid: {
+      $ref: "common.schema.json#/$defs/column_ref"
+    },
+    alias_row: {
+      type: "string",
+      minLength: 1
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/include.schema.json
+var include_schema_default = {
+  $id: "include.schema.json",
+  type: "object",
+  properties: {
+    path: {
+      type: "string"
+    },
+    heading: {
+      type: "string"
+    },
+    lines: {
+      $ref: "common.schema.json#/$defs/line_range"
+    }
+  },
+  additionalProperties: false,
+  required: ["path"]
+};
+
+// schemas/marks/page.schema.json
+var page_schema_default = {
+  $id: "page.schema.json",
+  type: "object",
+  properties: {
+    scheme: {
+      type: "string",
+      enum: ["light", "dark", "auto"]
+    },
+    theme: {
+      type: "string",
+      enum: ["dev-swiss", "theme-paper", "theme-slate", "theme-contrast"]
+    },
+    toc: {
+      type: "object",
+      properties: {
+        mode: {
+          type: "string",
+          enum: ["hover", "fixed"]
+        }
+      },
+      additionalProperties: false
+    },
+    media: {
+      type: "object",
+      properties: {
+        width: {
+          type: "string",
+          pattern: "^(?:100|[1-9][0-9]?)%$",
+          examples: ["80%"]
+        },
+        "max-height": {
+          type: "string",
+          pattern: "^(?:100|[1-9][0-9]?)%$",
+          examples: ["60%"]
+        }
+      },
+      additionalProperties: false
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/row-detail.schema.json
+var row_detail_schema_default = {
+  $id: "row-detail.schema.json",
+  type: "object",
+  properties: {
+    at: {
+      type: "integer",
+      minimum: 1
+    }
+  },
+  additionalProperties: false,
+  required: ["at"]
+};
+
+// schemas/marks/section.schema.json
+var section_schema_default = {
+  $id: "section.schema.json",
+  type: "object",
+  properties: {
+    open: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/steps.schema.json
+var steps_schema_default = {
+  $id: "steps.schema.json",
+  type: "object",
+  properties: {
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/table.schema.json
+var table_schema_default = {
+  $id: "table.schema.json",
+  type: "object",
+  properties: {
+    kind: {
+      type: "string",
+      enum: ["data", "plain"]
+    },
+    features: {
+      type: "object",
+      properties: {
+        sort: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        pin: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        filter: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        resize: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        count: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        columns: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        reorder: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        total: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        copy: {
+          $ref: "common.schema.json#/$defs/feature"
+        },
+        rowlink: {
+          $ref: "common.schema.json#/$defs/feature"
+        }
+      },
+      additionalProperties: false
+    },
+    columns: {
+      type: "object",
+      properties: {},
+      additionalProperties: {
+        type: "object",
+        properties: {
+          filter: {
+            type: "object",
+            properties: {
+              type: {
+                type: "string",
+                enum: ["select", "text", "date"]
+              }
+            },
+            additionalProperties: false
+          },
+          hidden: {
+            type: "boolean"
+          },
+          pinned: {
+            type: "boolean"
+          },
+          sort: {
+            type: "boolean"
+          },
+          sort_order: {
+            type: "object",
+            additionalProperties: {
+              type: "integer"
+            }
+          },
+          total: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                calc: {
+                  type: "string",
+                  enum: ["sum", "avg", "count"]
+                }
+              },
+              additionalProperties: false,
+              required: ["calc"]
+            }
+          },
+          width: {
+            type: "object",
+            properties: {
+              mode: {
+                type: "string",
+                enum: ["auto", "nowrap"]
+              },
+              min: {
+                type: "number",
+                minimum: 0
+              },
+              max: {
+                type: "number",
+                minimum: 0
+              }
+            },
+            additionalProperties: false
+          },
+          format: {
+            type: "object",
+            properties: {
+              type: {
+                type: "string",
+                enum: ["check"]
+              }
+            },
+            additionalProperties: false,
+            required: ["type"]
+          },
+          highlight: {
+            type: "object",
+            properties: {
+              color: {
+                type: "string",
+                enum: [
+                  "blue",
+                  "red",
+                  "green",
+                  "yellow",
+                  "orange",
+                  "purple",
+                  "gray"
+                ]
+              }
+            },
+            additionalProperties: false
+          }
+        },
+        additionalProperties: false
+      }
+    },
+    header: {
+      type: "object",
+      properties: {
+        rows: {
+          type: "integer",
+          minimum: 1
+        },
+        columns: {
+          type: "integer",
+          minimum: 0
+        }
+      },
+      additionalProperties: false
+    },
+    rows: {
+      type: "object",
+      properties: {
+        colors: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              column: {
+                type: "string"
+              },
+              value: {
+                type: "string"
+              },
+              at: {
+                anyOf: [
+                  {
+                    type: "integer",
+                    minimum: 1
+                  },
+                  {
+                    $ref: "common.schema.json#/$defs/line_range"
+                  }
+                ]
+              },
+              color: {
+                type: "string",
+                enum: [
+                  "blue",
+                  "red",
+                  "green",
+                  "yellow",
+                  "orange",
+                  "purple",
+                  "gray"
+                ]
+              }
+            },
+            additionalProperties: false,
+            required: ["color"]
+          }
+        }
+      },
+      additionalProperties: false
+    },
+    tree: {
+      type: "object",
+      properties: {
+        key: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        type: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        required: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        default: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        example: {
+          type: "object",
+          properties: {
+            heading: {
+              type: "string"
+            }
+          },
+          additionalProperties: false,
+          required: ["heading"]
+        }
+      },
+      additionalProperties: false,
+      required: ["key"]
+    },
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/tabs.schema.json
+var tabs_schema_default = {
+  $id: "tabs.schema.json",
+  type: "object",
+  properties: {
+    group: {
+      type: "string",
+      minLength: 1
+    },
+    wrap: {
+      type: "boolean"
+    },
+    collapse: {
+      $ref: "common.schema.json#/$defs/collapse"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/tree.schema.json
+var tree_schema_default = {
+  $id: "tree.schema.json",
+  type: "object",
+  properties: {
+    depth: {
+      anyOf: [
+        {
+          type: "string",
+          enum: ["all"]
+        },
+        {
+          type: "integer",
+          minimum: 1
+        }
+      ]
+    },
+    wrap: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/view.schema.json
+var view_schema_default = {
+  $id: "view.schema.json",
+  type: "object",
+  properties: {
+    board: {
+      type: "object",
+      properties: {
+        group: {
+          $ref: "common.schema.json#/$defs/column_ref"
+        },
+        values: {
+          type: "object",
+          properties: {},
+          additionalProperties: {
+            type: "object",
+            properties: {
+              icon: {
+                type: "string",
+                enum: [
+                  "circle-dashed",
+                  "circle-dot",
+                  "circle-pause",
+                  "circle-check",
+                  "circle-x",
+                  "circle",
+                  "inbox",
+                  "archive",
+                  "clock",
+                  "flag",
+                  "star",
+                  "bug",
+                  "eye",
+                  "lock",
+                  "zap",
+                  "ban"
+                ]
+              }
+            },
+            additionalProperties: false
+          }
+        }
+      },
+      additionalProperties: false,
+      required: ["group"]
+    },
+    initial: {
+      type: "string",
+      enum: ["board", "table"]
+    },
+    columns: {
+      type: "object",
+      properties: {},
+      additionalProperties: {
+        type: "object",
+        properties: {
+          filter: {
+            type: "object",
+            properties: {
+              type: {
+                type: "string",
+                enum: ["select", "text", "date"]
+              }
+            },
+            additionalProperties: false
+          },
+          sort: {
+            type: "boolean"
+          },
+          sort_order: {
+            type: "object",
+            additionalProperties: {
+              type: "integer"
+            }
+          }
+        },
+        additionalProperties: false
+      }
+    }
+  },
+  additionalProperties: false
+};
+
+// schemas/marks/wide.schema.json
+var wide_schema_default = {
+  $id: "wide.schema.json",
+  type: "object",
+  properties: {
+    open: {
+      type: "boolean"
+    }
+  },
+  additionalProperties: false
+};
+
+// src/syntax-definitions.ts
+var FEATURE_DEFINITIONS = {
+  print: {
+    default: true,
+    description: "\u5370\u5237\u306E\u524D\u306B\u9589\u3058\u305F\u6298\u308A\u7573\u307F\u3068\u3001\u30BF\u30D6\u30FB\u9589\u3058\u305F\u30BB\u30AF\u30B7\u30E7\u30F3\u30FB\u884C\u306E\u8A73\u7D30\u3092\u958B\u304D\u3001\u5370\u5237\u306E\u5F8C\u306B\u623B\u3059\u3002"
+  },
+  table: {
+    default: true,
+    description: "\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u3068\u3001\u30DE\u30FC\u30AB\u30FC\u3067\u56F2\u307E\u306A\u3044\u8868\u306B\u3001\u7A2E\u985E\u3054\u3068\u306E\u4E26\u3079\u66FF\u3048\u30FB\u30D4\u30F3\u6B62\u3081\u30FB\u7D5E\u308A\u8FBC\u307F\u3068\u958B\u9589\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8868\u306E\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u3044\u3066\u666E\u901A\u306E\u8868\u3092\u63CF\u304F\u3002"
+  },
+  callout: {
+    default: true,
+    description: "1 \u884C\u76EE\u304C `[!NOTE]` \u306A\u3069\u306E\u5F15\u7528\u3092\u3001\u7A2E\u985E\u3054\u3068\u306E\u30BF\u30A4\u30C8\u30EB\u30FB\u8272\u30FB\u30A2\u30A4\u30B3\u30F3\u3092\u6301\u3064\u67A0\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u5F15\u7528\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  tabs: {
+    default: true,
+    description: "`<!-- tabs -->` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F\u30BF\u30D6\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u4E2D\u8EAB\u3092\u305D\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  steps: {
+    default: true,
+    description: "`<!-- steps -->` \u306E\u7BC4\u56F2\u306E\u756A\u53F7\u4ED8\u304D\u30EA\u30B9\u30C8\u3092\u624B\u9806\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u756A\u53F7\u4ED8\u304D\u30EA\u30B9\u30C8\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  tree: {
+    default: true,
+    description: "\u8A00\u8A9E `tree` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u30D5\u30A9\u30EB\u30C0\u3068\u30D5\u30A1\u30A4\u30EB\u306E\u30C4\u30EA\u30FC\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  badge: {
+    default: true,
+    description: "\u982D\u306B `badge:` \u3092\u4ED8\u3051\u305F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092\u672D\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  footnotes: {
+    default: true,
+    description: "`[^\u30E9\u30D9\u30EB]`\u30FB`[^\u30E9\u30D9\u30EB]: \u4E2D\u8EAB`\u30FB`^[\u4E2D\u8EAB]` \u3092\u3001\u672C\u6587\u306E\u756A\u53F7\u3068\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u3068\u672B\u5C3E\u306E\u811A\u6CE8\u306E\u4E00\u89A7\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  annotations: {
+    default: true,
+    description: "\u884C\u982D\u306E `\u203B[ID]: \u672C\u6587` \u3067\u5B9A\u7FA9\u3057\u305F\u6CE8\u8A18\u3092\u3001\u672C\u6587\u30FB\u8868\u306E\u30BB\u30EB\u306E `\u203B[ID]` \u3068 map \u306E\u88DC\u8DB3\u306E `notes.{ID}.annotations` \u304B\u3089\u53C2\u7167\u3057\u3001`\u203B` \u3068\u756A\u53F7\u306E\u30DE\u30FC\u30AB\u30FC\u30FB\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u30FB\u672B\u5C3E\u306E\u6CE8\u8A18\u306E\u4E00\u89A7\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  code: {
+    default: true,
+    description: "\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306B\u3001\u76F4\u524D\u306E `<!-- code: -->` \u306E\u30BF\u30A4\u30C8\u30EB\u30FB\u884C\u756A\u53F7\u30FB\u884C\u306E\u5F37\u8ABF\u3068\u3001\u884C\u672B\u306E\u30B3\u30FC\u30C9\u306E\u884C\u306E\u30DE\u30FC\u30AB\u30FC\uFF08`[!code ++]`\u30FB`[!code --]`\u30FB`[!code highlight]`\uFF09\u3092\u9069\u7528\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30BF\u30A4\u30C8\u30EB\u30FB\u884C\u756A\u53F7\u30FB\u884C\u306E\u5F37\u8ABF\u3092\u4ED8\u3051\u305A\u3001\u30B3\u30FC\u30C9\u306E\u884C\u306E\u30DE\u30FC\u30AB\u30FC\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  syntax: {
+    default: true,
+    description: "\u60C5\u5831\u6587\u5B57\u5217\u306E\u8A00\u8A9E\u304C\u8272\u5206\u3051\u306E\u5BFE\u5FDC\u8868\u306B\u3042\u308B\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u3001\u63CF\u3044\u305F\u5F8C\u306B\u8A00\u8A9E\u306B\u5FDC\u3058\u3066\u8272\u5206\u3051\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8272\u5206\u3051\u306E\u30E9\u30A4\u30D6\u30E9\u30EA\u3092\u8AAD\u307F\u8FBC\u307E\u305A\u3001\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u8272\u5206\u3051\u305B\u305A\u306B\u63CF\u304F\u3002"
+  },
+  toc: {
+    default: true,
+    description: "`<!-- toc -->` \u306E\u5834\u6240\u306B h2\u301Ch3 \u306E\u76EE\u6B21\u3092\u914D\u7F6E\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304F\u3002"
+  },
+  anchors: {
+    default: true,
+    description: "\u898B\u51FA\u3057\u306B\u3001\u898B\u51FA\u3057\u306E ID \u3078\u306E\u30EA\u30F3\u30AF\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u3082\u30EA\u30F3\u30AF\u3092\u4ED8\u3051\u306A\u3044\u3060\u3051\u3067\u3001\u898B\u51FA\u3057\u306E ID \u306F\u4ED8\u3051\u308B\u3002"
+  },
+  sections: {
+    default: true,
+    description: "h1\u301Ch4 \u306E\u30BB\u30AF\u30B7\u30E7\u30F3\u3092\u898B\u51FA\u3057\u304B\u3089\u958B\u9589\u3067\u304D\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30BB\u30AF\u30B7\u30E7\u30F3\u3092\u56F2\u307E\u305A\u3001`section` \u306E\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304F\u3002"
+  },
+  "row-details": {
+    default: true,
+    description: "`<!-- row-detail -->` \u306E\u7BC4\u56F2\u3092\u8868\u306E\u884C\u306E\u4E0B\u306B\u958B\u9589\u3057\u3066\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u4E2D\u8EAB\u3092\u8868\u306E\u5F8C\u306E\u672C\u6587\u3068\u3057\u3066\u63CF\u304F\u3002"
+  },
+  figures: {
+    default: true,
+    description: "`<!-- fig -->` \u306E\u76F4\u5F8C\u306E\u56F3\u3068\u8868\u306B\u756A\u53F7\u3092\u4ED8\u3051\u3001`#fig-ID` \u3078\u306E\u30EA\u30F3\u30AF\u306E\u6587\u5B57\u3092\u756A\u53F7\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u30EA\u30F3\u30AF\u306E\u6587\u5B57\u3092\u5909\u3048\u306A\u3044\u3002"
+  },
+  diagrams: {
+    default: true,
+    description: "`<!-- chart -->`\u30FB`<!-- param -->` \u306E\u7BC4\u56F2\u306E\u90E8\u54C1\u306E\u5B9A\u7FA9\u304B\u3089\u30B0\u30E9\u30D5\u3068\u64CD\u4F5C\u3067\u304D\u308B\u90E8\u54C1\u3092\u63CF\u304F\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u5B9A\u7FA9\u3092 JSON \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  "diagram-resize": {
+    default: true,
+    description: "\u56F3\u306E\u90E8\u54C1\u306E\u8868\u793A\u3059\u308B\u67A0\u306E\u53F3\u4E0B\u306B\u3001\u9AD8\u3055\u3092\u5909\u3048\u308B\u30EA\u30B5\u30A4\u30BA\u30CF\u30F3\u30C9\u30EB\u3092\u914D\u7F6E\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u914D\u7F6E\u305B\u305A\u3001\u8868\u793A\u3059\u308B\u67A0\u306F\u5B9A\u7FA9\u304B\u3089\u6C7A\u307E\u308B\u9AD8\u3055\u306E\u307E\u307E\u306B\u3059\u308B\u3002"
+  },
+  glossary: {
+    default: true,
+    description: "\u7D22\u5F15\u306E `terms` \u3068\u7528\u8A9E\u96C6\u306E\u8868\u306E\u7528\u8A9E\u306B\u4E0B\u7DDA\u3068\u610F\u5473\u306E\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u3092\u4ED8\u3051\u3001`<!-- glossary -->` \u306E\u8868\u3092\u7528\u8A9E\u96C6\u306B\u5165\u308C\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u8868\u3092\u666E\u901A\u306E\u8868\u3068\u3057\u3066\u63CF\u304F\u3002"
+  },
+  backlinks: {
+    default: true,
+    description: "\u6587\u66F8\u306E\u672B\u5C3E\u306B\u95A2\u9023\u6587\u66F8\uFF08\u88AB\u53C2\u7167\uFF09\u306E\u4E00\u89A7\u3092\u914D\u7F6E\u3057\u3001\u7D22\u5F15\u306E\u6587\u66F8\u306E `aliases` \u306B\u4E00\u81F4\u3057\u305F\u5358\u8A9E\u306E\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u306B\u95A2\u9023\u6587\u66F8\u3092\u51FA\u3059\u3002\u30AA\u30D5\u306E\u6587\u66F8\u306F\u53C2\u7167\u306E\u8868\u3067\u53C2\u7167\u5143\u306B\u3082\u53C2\u7167\u5148\u306B\u3082\u306A\u3089\u306A\u3044\u3002"
+  },
+  html: {
+    default: true,
+    description: "`<!-- html -->` \u306E\u7BC4\u56F2\u306E `html` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u4E2D\u8EAB\u3092 HTML \u3068\u3057\u3066\u63CF\u304D\u3001\u4E2D\u306E\u56F3\u306E\u90E8\u54C1\u306E custom element \u3092\u56F3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  hints: {
+    default: true,
+    description: "\u57CB\u3081\u8FBC\u3093\u3060 HTML \u306E `data-hint`\u3001\u56F3\u306E\u30CE\u30FC\u30C9\u306E `hint`\u30FB`io`\u3001\u7DDA\u306E `tip` \u306E\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u3092\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3068\u30C4\u30FC\u30EB\u30C1\u30C3\u30D7\u306E\u4E2D\u8EAB\u3092\u51FA\u3055\u305A\u3001\u7DDA\u306E\u30E9\u30D9\u30EB\u3068\u30CE\u30FC\u30C9\u306E\u540D\u524D\u306F\u51FA\u3059\u3002"
+  },
+  mermaid: {
+    default: true,
+    description: "\u8A00\u8A9E `mermaid` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u56F3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304D\u3001mermaid \u3092\u8AAD\u307F\u8FBC\u307E\u306A\u3044\u3002\u6587\u66F8\u306E `<!-- features: -mermaid -->` \u304C\u305D\u306E\u6587\u66F8\u3060\u3051\u4E0A\u66F8\u304D\u3059\u308B\u3002"
+  },
+  views: {
+    default: true,
+    description: "`<!-- view -->` \u306E\u7BC4\u56F2\u306E\u8868\u3092\u3001\u30DC\u30FC\u30C9\u8868\u793A\u3068\u8868\u5F62\u5F0F\u3092\u5207\u308A\u66FF\u3048\u308B\u30D3\u30E5\u30FC\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u8868\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  comments: {
+    default: false,
+    description: "\u8AAD\u8005\u304C\u672C\u6587\u306E\u9078\u3093\u3060\u7B87\u6240\u306B\u30B3\u30E1\u30F3\u30C8\u3092\u4ED8\u3051\u3089\u308C\u308B\u3088\u3046\u306B\u3059\u308B\u3002\u5229\u7528\u5074\u304C `mount` \u306B\u30B3\u30E1\u30F3\u30C8\u306E\u8AAD\u307F\u8FBC\u307F\u3068\u4FDD\u5B58\u306E\u95A2\u6570\uFF08`commentStore`\uFF09\u3092\u6307\u5B9A\u3057\u305F\u3068\u304D\u3060\u3051\u6709\u52B9\u306B\u306A\u308B\u3002\u30B3\u30E1\u30F3\u30C8\u306F\u5229\u7528\u5074\u306E\u4FDD\u5B58\u5148\u304C\u8981\u308A\u3001\u4F7F\u7528\u3057\u306A\u3044\u6587\u66F8\u3067\u6587\u5B57\u3092\u9078\u3076\u305F\u3073\u306B\u30DC\u30BF\u30F3\u3092\u51FA\u3055\u306A\u3044\u305F\u3081\u3001\u65E2\u5B9A\u3092\u30AA\u30D5\u306B\u3059\u308B\u3002"
+  },
+  "html-scripts": {
+    default: false,
+    description: "`<!-- html -->` \u306E\u7BC4\u56F2\u306E `css`\u30FB`ts`\u30FB`js` \u3092\u63CF\u3044\u305F HTML \u306B\u9069\u7528\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E `html` \u3060\u3051\u3092\u63CF\u304D\u3001`css`\u30FB`ts`\u30FB`js` \u3092\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002\u6587\u66F8\u306E `<!-- features: +html-scripts -->` \u304C\u305D\u306E\u6587\u66F8\u3060\u3051\u4E0A\u66F8\u304D\u3059\u308B\u3002"
+  },
+  "side-toc": {
+    default: true,
+    description: "\u63CF\u3044\u305F\u6587\u66F8\u306E\u53F3\u5074\u306B h1\u301Ch3 \u306E\u76EE\u6B21\u3092\u914D\u7F6E\u3059\u308B\u3002\u898B\u51FA\u3057\u304C\u7121\u3044\u6587\u66F8\u306B\u306F\u914D\u7F6E\u3057\u306A\u3044\u3002\u6587\u66F8\u306E `<!-- features: +\u6A5F\u80FD -\u6A5F\u80FD -->` \u3067\u305D\u306E\u6587\u66F8\u3060\u3051\u30AA\u30F3\u30FB\u30AA\u30D5\u3067\u304D\u308B\u3002"
+  },
+  "back-to-top": {
+    default: true,
+    description: "\u63CF\u3044\u305F\u6587\u66F8\u3092\u30B9\u30AF\u30ED\u30FC\u30EB\u3059\u308B\u5834\u6240\u306E\u9AD8\u3055\u5206\u30B9\u30AF\u30ED\u30FC\u30EB\u3059\u308B\u3068\u3001\u30B9\u30AF\u30ED\u30FC\u30EB\u3059\u308B\u5834\u6240\u306E\u53F3\u4E0B\u306B\u5148\u982D\u3078\u623B\u308B\u30DC\u30BF\u30F3\u3092\u51FA\u3059\u3002\u6587\u66F8\u306E `<!-- features: +\u6A5F\u80FD -\u6A5F\u80FD -->` \u3067\u305D\u306E\u6587\u66F8\u3060\u3051\u30AA\u30F3\u30FB\u30AA\u30D5\u3067\u304D\u308B\u3002"
+  },
+  "markdown-buttons": {
+    default: true,
+    description: "\u53F3\u5074\u306E\u76EE\u6B21\u306E\u982D\u306B\u3001\u63CF\u3044\u3066\u3044\u308B\u6587\u66F8\u3092\u7D14\u7C8B\u306A Markdown\uFF08GFM \u3068 Mermaid\uFF09\u306B\u3057\u3066\u30B3\u30D4\u30FC\u3059\u308B\u30DC\u30BF\u30F3\u3068\u3001\u30D5\u30A1\u30A4\u30EB\u306B\u4FDD\u5B58\u3059\u308B\u30DC\u30BF\u30F3\u3092\u914D\u7F6E\u3059\u308B\u3002\u53F3\u5074\u306E\u76EE\u6B21\u306E\u6A5F\u80FD\u304C\u30AA\u30D5\u306E\u3068\u304D\u30FB\u898B\u51FA\u3057\u304C\u7121\u3044\u6587\u66F8\u306B\u306F\u914D\u7F6E\u3057\u306A\u3044\u3002\u6587\u66F8\u306E `<!-- features: +\u6A5F\u80FD -\u6A5F\u80FD -->` \u3067\u305D\u306E\u6587\u66F8\u3060\u3051\u30AA\u30F3\u30FB\u30AA\u30D5\u3067\u304D\u308B\u3002"
+  },
+  "text-color": {
+    default: true,
+    description: "`[\u6587\u5B57]{color=\u8272}` \u306E\u6587\u5B57\u306B\u540D\u524D\u306E\u8272\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  images: {
+    default: true,
+    description: "\u753B\u50CF\u306E\u5F8C\u308D\u306E `{\u2026}` \u306E\u5C5E\u6027\u3092\u5F53\u3066\u3001\u753B\u50CF\u3060\u3051\u306E\u6BB5\u843D\u3092\u56F3\u306B\u3057\u3001`#only-dark`\u30FB`#only-light` \u306E\u753B\u50CF\u3092\u914D\u8272\u306B\u5408\u308F\u305B\u3066\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F `{\u2026}` \u3092\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  gallery: {
+    default: true,
+    description: "`<!-- gallery -->` \u306E\u7BC4\u56F2\u306E\u753B\u50CF\u3092\u683C\u5B50\u306B\u4E26\u3079\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u753B\u50CF\u3092\u4E26\u3079\u306A\u3044\u3002"
+  },
+  lightbox: {
+    default: true,
+    description: "\u753B\u50CF\u3092\u62BC\u3059\u3068\u62E1\u5927\u3057\u3066\u958B\u304F\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u753B\u50CF\u3092\u62BC\u3057\u3066\u3082\u62E1\u5927\u3057\u306A\u3044\u3002"
+  },
+  media: {
+    default: true,
+    description: "\u52D5\u753B\u30FB\u97F3\u58F0\u306E\u62E1\u5F35\u5B50\u306E\u753B\u50CF\u3092\u518D\u751F\u30D0\u30FC\u4ED8\u304D\u306E\u52D5\u753B\u3068\u97F3\u58F0\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u753B\u50CF\u3068\u3057\u3066\u63CF\u304F\u3002"
+  },
+  "media-resize": {
+    default: true,
+    description: "\u518D\u751F\u30D0\u30FC\u3092\u6301\u3064\u52D5\u753B\u306E\u53F3\u4E0B\u306E\u89D2\u306B\u3001\u7E26\u6A2A\u306E\u6BD4\u3092\u4FDD\u3063\u3066\u5927\u304D\u3055\u3092\u5909\u3048\u308B\u30EA\u30B5\u30A4\u30BA\u30CF\u30F3\u30C9\u30EB\u3092\u914D\u7F6E\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u914D\u7F6E\u305B\u305A\u3001\u52D5\u753B\u306F\u8A18\u8F09\u3057\u305F\u5E45\u306E\u307E\u307E\u306B\u3059\u308B\u3002"
+  },
+  gif: {
+    default: true,
+    description: "GIF \u306B\u6B62\u3081\u308B\u30FB\u518D\u751F\u3059\u308B\u30DC\u30BF\u30F3\u3092\u4ED8\u3051\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DC\u30BF\u30F3\u3092\u4ED8\u3051\u306A\u3044\u3002"
+  },
+  cards: {
+    default: true,
+    description: "\u30EA\u30F3\u30AF 1 \u3064\u3060\u3051\u306E\u6BB5\u843D\u3092\u30EA\u30F3\u30AF\u3068\u6DFB\u4ED8\u306E\u30AB\u30FC\u30C9\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30EA\u30F3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  icon: {
+    default: true,
+    description: "\u982D\u306B `icon:` \u3092\u4ED8\u3051\u305F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092 Lucide \u306E\u30A2\u30A4\u30B3\u30F3\u306B\u3057\u3001\u914D\u5E03\u7269\u306B\u307E\u3068\u3081\u3066\u3044\u306A\u3044\u540D\u524D\u306F\u4F7F\u7528\u3059\u308B\u6587\u66F8\u3067\u3060\u3051 jsDelivr \u304B\u3089\u8AAD\u307F\u8FBC\u3080\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  columns: {
+    default: true,
+    description: "`<!-- columns -->` \u306E\u7BC4\u56F2\u3092 `<!-- column -->` \u3067\u533A\u5207\u3063\u305F\u4E2D\u8EAB\u3092 2\u301C3 \u5217\u306B\u6A2A\u306B\u4E26\u3079\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u4E2D\u8EAB\u3092\u9806\u306B\u63CF\u304F\u3002"
+  },
+  highlight: {
+    default: true,
+    description: "`==\u6587\u5B57==` \u3092\u86CD\u5149\u30DA\u30F3\u306E\u30DE\u30FC\u30AB\u30FC\u306B\u3057\u3001\u76F4\u5F8C\u306E `{color=\u8272}` \u3067\u305D\u306E\u8272\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u8A18\u8F09\u3057\u305F\u6587\u5B57\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  kbd: {
+    default: true,
+    description: "\u982D\u306B `kbd:` \u3092\u4ED8\u3051\u305F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u3092\u3001`+` \u3067\u533A\u5207\u3063\u305F\u30AD\u30FC\u306E\u5916\u89B3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u884C\u5185\u306E\u30B3\u30FC\u30C9\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  details: {
+    default: true,
+    description: '`<!-- details: {"title": "\u30BF\u30A4\u30C8\u30EB"} -->` \u306E\u7BC4\u56F2\u3092\u3001\u30BF\u30A4\u30C8\u30EB\u304B\u3089\u958B\u9589\u3059\u308B\u6298\u308A\u305F\u305F\u307F\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u4E2D\u8EAB\u3092\u9806\u306B\u63CF\u304F\u3002'
+  },
+  pagebreak: {
+    default: true,
+    description: "`<!-- pagebreak -->` \u306E\u5834\u6240\u3067\u3001\u5370\u5237\u306E\u3068\u304D\u306B\u6539\u30DA\u30FC\u30B8\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304F\u3002"
+  },
+  include: {
+    default: true,
+    description: '`<!-- include: {"path": "\u30D1\u30B9"} -->` \u306E\u5834\u6240\u306B\u3001\u5229\u7528\u5074\u304C\u6307\u5B9A\u3057\u305F\u53D6\u308A\u8FBC\u3080\u6587\u66F8\u306E\u5168\u4F53\u30FB\u898B\u51FA\u3057\u306E\u4E2D\u30FB\u884C\u306E\u7BC4\u56F2\u3092\u63CF\u304F\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u53D6\u308A\u8FBC\u307E\u306A\u3044\u3002'
+  },
+  wide: {
+    default: true,
+    description: "`<!-- wide -->` \u306E\u7BC4\u56F2\u3092\u672C\u6587\u306E\u5E45\u3092\u8D8A\u3048\u3066\u5E83\u3052\u3001\u7BC4\u56F2\u306E\u4E0A\u306E\u30DC\u30BF\u30F3\u3067\u672C\u6587\u306E\u5E45\u3068\u5207\u308A\u66FF\u3048\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30DE\u30FC\u30AB\u30FC\u3092\u53D6\u308A\u9664\u304D\u3001\u672C\u6587\u306E\u5E45\u3067\u63CF\u304F\u3002"
+  },
+  csv: {
+    default: true,
+    description: "\u8A00\u8A9E `csv` \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3092\u8868\u306B\u3057\u3001\u8868\u306E\u53F3\u7AEF\u306E\u30DC\u30BF\u30F3\u3067\u5143\u306E CSV \u3068\u5207\u308A\u66FF\u3048\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  "card-grid": {
+    default: true,
+    description: "`<!-- cards -->` \u306E\u30DE\u30FC\u30AB\u30FC\u3067\u56F2\u3093\u3060\u30EA\u30B9\u30C8\u3092\u30AB\u30FC\u30C9\u306E\u683C\u5B50\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u30EA\u30B9\u30C8\u306E\u307E\u307E\u63CF\u304F\u3002"
+  },
+  frontmatter: {
+    default: false,
+    description: "\u6587\u66F8\u306E\u5148\u982D\u306E YAML \u306E\u30D5\u30ED\u30F3\u30C8\u30DE\u30BF\u30FC\u3092\u3001\u672C\u6587\u306E\u5148\u982D\u306E\u9589\u3058\u305F\u6298\u308A\u305F\u305F\u307F\u306B\u8A00\u8A9E yaml \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3067\u51FA\u3059\u3002\u30AA\u30D5\u306E\u3068\u304D\u3082\u30D5\u30ED\u30F3\u30C8\u30DE\u30BF\u30FC\u306F\u672C\u6587\u304B\u3089\u9664\u5916\u3059\u308B\u3002"
+  },
+  map: {
+    default: true,
+    description: "`<!-- map -->` \u306E\u7BC4\u56F2\u306E Mermaid \u3068\u88DC\u8DB3\u3092\u3001\u5165\u308C\u5B50\u306E\u30B0\u30EB\u30FC\u30D7\u3092\u81EA\u52D5\u3067\u914D\u7F6E\u3057\u305F\u56F3\u306B\u3059\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u30DE\u30FC\u30AB\u30FC\u3068\u88DC\u8DB3\u3092\u53D6\u308A\u9664\u304D\u3001Mermaid \u306E\u30D6\u30ED\u30C3\u30AF\u3092 mermaid \u306E\u30B3\u30FC\u30C9\u30D6\u30ED\u30C3\u30AF\u3068\u3057\u3066\u63CF\u304F\u3002\u6587\u66F8\u306E `<!-- features: -map -->` \u304C\u305D\u306E\u6587\u66F8\u3060\u3051\u4E0A\u66F8\u304D\u3059\u308B\u3002"
+  },
+  compare: {
+    default: true,
+    description: "`<!-- compare -->` \u306E\u7BC4\u56F2\u3092\u898B\u51FA\u3057\u3067\u533A\u5207\u3063\u305F 2 \u3064\u306E\u6587\u306B\u3057\u3001\u30BF\u30D6\u30FB\u6A2A\u4E26\u3073\u30FB\u30A4\u30F3\u30E9\u30A4\u30F3\u306E\u898B\u305B\u65B9\u3067\u6BD4\u3079\u308B\u3002\u30AA\u30D5\u306E\u3068\u304D\u306F\u7BC4\u56F2\u306E\u4E2D\u8EAB\u3092\u305D\u306E\u307E\u307E\u63CF\u304F\u3002"
+  }
+};
+var MARK_DEFINITIONS = {
+  table: {
+    feature: "table",
+    schema: table_schema_default,
+    example: '<!-- table: {"kind": "data"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  tabs: {
+    feature: "tabs",
+    schema: tabs_schema_default,
+    example: '<!-- tabs: {"group": "os"} -->',
+    overridable: false,
+    defaults: { wrap: false }
+  },
+  steps: {
+    feature: "steps",
+    schema: steps_schema_default,
+    example: '<!-- steps: {"collapse": {"open": true}} -->',
+    overridable: false,
+    defaults: {}
+  },
+  tree: {
+    feature: "tree",
+    schema: tree_schema_default,
+    example: '<!-- tree: {"depth": 2} -->',
+    overridable: false,
+    defaults: { depth: "all", wrap: false }
+  },
+  section: {
+    feature: "sections",
+    schema: section_schema_default,
+    example: '<!-- section: {"open": false} -->',
+    overridable: false,
+    defaults: { open: true }
+  },
+  "row-detail": {
+    feature: "row-details",
+    schema: row_detail_schema_default,
+    example: '<!-- row-detail: {"at": 1} -->',
+    overridable: false,
+    defaults: {}
+  },
+  fig: {
+    feature: "figures",
+    schema: fig_schema_default,
+    example: '<!-- fig: {"id": "flow"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  toc: { feature: "toc", overridable: false, defaults: {} },
+  glossary: {
+    feature: "glossary",
+    schema: glossary_schema_default,
+    example: '<!-- glossary: {"term": {"column": "\u7528\u8A9E"}, "meaning": {"column": "\u610F\u5473"}} -->',
+    overridable: false,
+    defaults: {}
+  },
+  view: {
+    feature: "views",
+    schema: view_schema_default,
+    example: '<!-- view: {"board": {"group": {"column": "\u72B6\u614B"}}} -->',
+    overridable: false,
+    defaults: {}
+  },
+  flow: { feature: "diagrams", overridable: true, defaults: {} },
+  sequence: { feature: "diagrams", overridable: true, defaults: {} },
+  chart: { feature: "diagrams", overridable: true, defaults: {} },
+  param: { feature: "diagrams", overridable: true, defaults: {} },
+  er: { feature: "diagrams", overridable: true, defaults: {} },
+  html: { feature: "html", overridable: false, defaults: {} },
+  code: {
+    feature: "code",
+    schema: code_schema_default,
+    example: '<!-- code: {"title": "app.ts"} -->',
+    overridable: false,
+    defaults: { wrap: false, tree_warning: true, raw: false }
+  },
+  gallery: {
+    feature: "gallery",
+    schema: gallery_schema_default,
+    example: '<!-- gallery: {"columns": 3} -->',
+    overridable: false,
+    defaults: { columns: 2 }
+  },
+  columns: { feature: "columns", overridable: false, defaults: {} },
+  column: { feature: "columns", overridable: false, defaults: {} },
+  details: {
+    feature: "details",
+    schema: details_schema_default,
+    example: '<!-- details: {"title": "\u88DC\u8DB3"} -->',
+    overridable: false,
+    defaults: { title: "\u8A73\u7D30", open: false }
+  },
+  pagebreak: { feature: "pagebreak", overridable: false, defaults: {} },
+  include: {
+    feature: "include",
+    schema: include_schema_default,
+    example: '<!-- include: {"path": "a.md"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  wide: {
+    feature: "wide",
+    schema: wide_schema_default,
+    example: '<!-- wide: {"open": false} -->',
+    overridable: false,
+    defaults: { open: true }
+  },
+  cards: { feature: "card-grid", overridable: false, defaults: {} },
+  map: { feature: "map", overridable: false, defaults: { arrange: "tidy" } },
+  "map-data": { feature: "map", overridable: false, defaults: {} },
+  compare: {
+    feature: "compare",
+    schema: compare_schema_default,
+    example: '<!-- compare: {"mode": "side-by-side"} -->',
+    overridable: false,
+    defaults: {}
+  },
+  features: {
+    feature: null,
+    schema: features_schema_default,
+    example: '<!-- features: {"toc": false} -->',
+    overridable: false,
+    defaults: {}
+  },
+  page: {
+    feature: null,
+    schema: page_schema_default,
+    example: '<!-- page: {"scheme": "dark"} -->',
+    overridable: false,
+    defaults: {}
+  }
+};
+var markEntries = () => Object.entries(MARK_DEFINITIONS);
+var featureDefaults = () => Object.fromEntries(
+  Object.entries(FEATURE_DEFINITIONS).map(([name, definition]) => [
+    name,
+    definition.default
+  ])
+);
+var syntaxMarkFeatures = () => Object.fromEntries(
+  markEntries().flatMap(
+    ([name, definition]) => definition.feature === null ? [] : [[name, definition.feature]]
+  )
+);
+var legacyExamples = () => Object.fromEntries(
+  markEntries().flatMap(
+    ([name, definition]) => definition.example === void 0 ? [] : [[name, definition.example]]
+  )
+);
+var reservedDirectives = () => new Set(
+  markEntries().filter(([, definition]) => !definition.overridable).map(([name]) => name)
+);
+var overridableMarks = () => new Set(
+  markEntries().filter(([, definition]) => definition.overridable).map(([name]) => name)
+);
+var markDefaults = (name) => MARK_DEFINITIONS[name].defaults;
+
 // src/table/table.logic.ts
+var DEFAULT_TABLE_PIN_MODE = "each";
 function parseNumberCell(text2) {
   const normalized = text2.replaceAll(",", "").trim();
   if (normalized === "" || !Number.isFinite(Number(normalized))) {
@@ -67017,58 +68005,7 @@ var DEFAULT_COLOR_SCHEME = "auto";
 var DEFAULT_LABELS = {
   paramCopy: "\u4ECA\u306E\u5024\u3092\u30B3\u30D4\u30FC\u3059\u308B"
 };
-var DEFAULT_FEATURES = {
-  print: true,
-  table: true,
-  callout: true,
-  tabs: true,
-  steps: true,
-  tree: true,
-  badge: true,
-  footnotes: true,
-  annotations: true,
-  code: true,
-  syntax: true,
-  toc: true,
-  anchors: true,
-  sections: true,
-  "row-details": true,
-  figures: true,
-  diagrams: true,
-  "diagram-resize": true,
-  glossary: true,
-  backlinks: true,
-  html: true,
-  hints: true,
-  mermaid: true,
-  views: true,
-  comments: false,
-  "html-scripts": false,
-  "side-toc": true,
-  "back-to-top": true,
-  "markdown-buttons": true,
-  "text-color": true,
-  images: true,
-  gallery: true,
-  lightbox: true,
-  media: true,
-  "media-resize": true,
-  gif: true,
-  cards: true,
-  icon: true,
-  columns: true,
-  highlight: true,
-  kbd: true,
-  details: true,
-  pagebreak: true,
-  include: true,
-  wide: true,
-  csv: true,
-  "card-grid": true,
-  frontmatter: false,
-  map: true,
-  compare: true
-};
+var DEFAULT_FEATURES = featureDefaults();
 var DEFAULT_SYNTAX_URL = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/es/";
 var DEFAULT_HTML_SCRIPTS_URL = "https://cdn.jsdelivr.net/npm/@babel/standalone@8.1.1/+esm";
 var DEFAULT_MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs";
@@ -67137,7 +68074,7 @@ function resolveTable(table2) {
   const requestedMin = table2?.long_column_min;
   const valid = typeof requestedMin === "number" && Number.isFinite(requestedMin) && requestedMin > 0;
   return {
-    pin: table2?.pin === "through" ? "through" : "each",
+    pin: table2?.pin === "through" ? "through" : DEFAULT_TABLE_PIN_MODE,
     pinDefault: table2?.pin_default === true,
     longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM
   };
@@ -73360,18 +74297,7 @@ function definitionWarning(directive, problems) {
 }
 
 // src/extensions.ts
-var RESERVED_DIRECTIVES = /* @__PURE__ */ new Set([
-  "features",
-  "table",
-  "tabs",
-  "steps",
-  "section",
-  "row-detail",
-  "fig",
-  "toc",
-  "glossary",
-  "compare"
-]);
+var RESERVED_DIRECTIVES = reservedDirectives();
 var extensions = /* @__PURE__ */ new Map();
 function shapeError(extension) {
   if (typeof extension.name !== "string" || extension.name === "") {
@@ -73773,65 +74699,6 @@ var readMarkArgs = (text2) => {
   return { kind: "json", options: value };
 };
 
-// schemas/marks/code.schema.json
-var code_schema_default = {
-  $id: "code.schema.json",
-  type: "object",
-  properties: {
-    title: {
-      type: "string"
-    },
-    lines: {
-      type: "object",
-      properties: {
-        start: {
-          type: "integer",
-          minimum: 0
-        }
-      },
-      additionalProperties: false
-    },
-    highlight: {
-      type: "array",
-      items: {
-        anyOf: [
-          {
-            type: "integer",
-            minimum: 1
-          },
-          {
-            $ref: "common.schema.json#/$defs/line_range"
-          }
-        ]
-      }
-    },
-    fold: {
-      type: "array",
-      items: {
-        anyOf: [
-          {
-            type: "integer",
-            minimum: 1
-          },
-          {
-            $ref: "common.schema.json#/$defs/line_range"
-          }
-        ]
-      }
-    },
-    wrap: {
-      type: "boolean"
-    },
-    tree_warning: {
-      type: "boolean"
-    },
-    raw: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
 // schemas/marks/common.schema.json
 var common_schema_default = {
   $id: "common.schema.json",
@@ -73886,596 +74753,16 @@ var common_schema_default = {
   }
 };
 
-// schemas/marks/compare.schema.json
-var compare_schema_default = {
-  $id: "compare.schema.json",
-  type: "object",
-  properties: {
-    mode: {
-      enum: ["tabs", "side-by-side", "inline"]
-    },
-    collapse: {
-      $ref: "common.schema.json#/$defs/collapse"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/details.schema.json
-var details_schema_default = {
-  $id: "details.schema.json",
-  type: "object",
-  properties: {
-    title: {
-      type: "string"
-    },
-    open: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/features.schema.json
-var features_schema_default = {
-  $id: "features.schema.json",
-  type: "object",
-  properties: {},
-  additionalProperties: {
-    type: "boolean"
-  }
-};
-
-// schemas/marks/fig.schema.json
-var fig_schema_default = {
-  $id: "fig.schema.json",
-  type: "object",
-  properties: {
-    id: {
-      type: "string"
-    }
-  },
-  additionalProperties: false,
-  required: ["id"]
-};
-
-// schemas/marks/gallery.schema.json
-var gallery_schema_default = {
-  $id: "gallery.schema.json",
-  type: "object",
-  properties: {
-    columns: {
-      type: "integer",
-      minimum: 1,
-      maximum: 6
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/glossary.schema.json
-var glossary_schema_default = {
-  $id: "glossary.schema.json",
-  type: "object",
-  properties: {
-    term: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    meaning: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    aliases: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    avoid: {
-      $ref: "common.schema.json#/$defs/column_ref"
-    },
-    alias_row: {
-      type: "string",
-      minLength: 1
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/include.schema.json
-var include_schema_default = {
-  $id: "include.schema.json",
-  type: "object",
-  properties: {
-    path: {
-      type: "string"
-    },
-    heading: {
-      type: "string"
-    },
-    lines: {
-      $ref: "common.schema.json#/$defs/line_range"
-    }
-  },
-  additionalProperties: false,
-  required: ["path"]
-};
-
-// schemas/marks/page.schema.json
-var page_schema_default = {
-  $id: "page.schema.json",
-  type: "object",
-  properties: {
-    scheme: {
-      type: "string",
-      enum: ["light", "dark", "auto"]
-    },
-    theme: {
-      type: "string",
-      enum: ["dev-swiss", "theme-paper", "theme-slate", "theme-contrast"]
-    },
-    toc: {
-      type: "object",
-      properties: {
-        mode: {
-          type: "string",
-          enum: ["hover", "fixed"]
-        }
-      },
-      additionalProperties: false
-    },
-    media: {
-      type: "object",
-      properties: {
-        width: {
-          type: "string",
-          pattern: "^(?:100|[1-9][0-9]?)%$",
-          examples: ["80%"]
-        },
-        "max-height": {
-          type: "string",
-          pattern: "^(?:100|[1-9][0-9]?)%$",
-          examples: ["60%"]
-        }
-      },
-      additionalProperties: false
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/row-detail.schema.json
-var row_detail_schema_default = {
-  $id: "row-detail.schema.json",
-  type: "object",
-  properties: {
-    at: {
-      type: "integer",
-      minimum: 1
-    }
-  },
-  additionalProperties: false,
-  required: ["at"]
-};
-
-// schemas/marks/section.schema.json
-var section_schema_default = {
-  $id: "section.schema.json",
-  type: "object",
-  properties: {
-    open: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/steps.schema.json
-var steps_schema_default = {
-  $id: "steps.schema.json",
-  type: "object",
-  properties: {
-    collapse: {
-      $ref: "common.schema.json#/$defs/collapse"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/table.schema.json
-var table_schema_default = {
-  $id: "table.schema.json",
-  type: "object",
-  properties: {
-    kind: {
-      type: "string",
-      enum: ["data", "plain"]
-    },
-    features: {
-      type: "object",
-      properties: {
-        sort: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        pin: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        filter: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        resize: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        count: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        columns: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        reorder: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        total: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        copy: {
-          $ref: "common.schema.json#/$defs/feature"
-        },
-        rowlink: {
-          $ref: "common.schema.json#/$defs/feature"
-        }
-      },
-      additionalProperties: false
-    },
-    columns: {
-      type: "object",
-      properties: {},
-      additionalProperties: {
-        type: "object",
-        properties: {
-          filter: {
-            type: "object",
-            properties: {
-              type: {
-                type: "string",
-                enum: ["select", "text", "date"]
-              }
-            },
-            additionalProperties: false
-          },
-          hidden: {
-            type: "boolean"
-          },
-          pinned: {
-            type: "boolean"
-          },
-          sort: {
-            type: "boolean"
-          },
-          sort_order: {
-            type: "object",
-            additionalProperties: {
-              type: "integer"
-            }
-          },
-          total: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                calc: {
-                  type: "string",
-                  enum: ["sum", "avg", "count"]
-                }
-              },
-              additionalProperties: false,
-              required: ["calc"]
-            }
-          },
-          width: {
-            type: "object",
-            properties: {
-              mode: {
-                type: "string",
-                enum: ["auto", "nowrap"]
-              },
-              min: {
-                type: "number",
-                minimum: 0
-              },
-              max: {
-                type: "number",
-                minimum: 0
-              }
-            },
-            additionalProperties: false
-          },
-          format: {
-            type: "object",
-            properties: {
-              type: {
-                type: "string",
-                enum: ["check"]
-              }
-            },
-            additionalProperties: false,
-            required: ["type"]
-          },
-          highlight: {
-            type: "object",
-            properties: {
-              color: {
-                type: "string",
-                enum: [
-                  "blue",
-                  "red",
-                  "green",
-                  "yellow",
-                  "orange",
-                  "purple",
-                  "gray"
-                ]
-              }
-            },
-            additionalProperties: false
-          }
-        },
-        additionalProperties: false
-      }
-    },
-    header: {
-      type: "object",
-      properties: {
-        rows: {
-          type: "integer",
-          minimum: 1
-        },
-        columns: {
-          type: "integer",
-          minimum: 0
-        }
-      },
-      additionalProperties: false
-    },
-    rows: {
-      type: "object",
-      properties: {
-        colors: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              column: {
-                type: "string"
-              },
-              value: {
-                type: "string"
-              },
-              at: {
-                anyOf: [
-                  {
-                    type: "integer",
-                    minimum: 1
-                  },
-                  {
-                    $ref: "common.schema.json#/$defs/line_range"
-                  }
-                ]
-              },
-              color: {
-                type: "string",
-                enum: [
-                  "blue",
-                  "red",
-                  "green",
-                  "yellow",
-                  "orange",
-                  "purple",
-                  "gray"
-                ]
-              }
-            },
-            additionalProperties: false,
-            required: ["color"]
-          }
-        }
-      },
-      additionalProperties: false
-    },
-    tree: {
-      type: "object",
-      properties: {
-        key: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        type: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        required: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        default: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        example: {
-          type: "object",
-          properties: {
-            heading: {
-              type: "string"
-            }
-          },
-          additionalProperties: false,
-          required: ["heading"]
-        }
-      },
-      additionalProperties: false,
-      required: ["key"]
-    },
-    collapse: {
-      $ref: "common.schema.json#/$defs/collapse"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/tabs.schema.json
-var tabs_schema_default = {
-  $id: "tabs.schema.json",
-  type: "object",
-  properties: {
-    group: {
-      type: "string",
-      minLength: 1
-    },
-    wrap: {
-      type: "boolean"
-    },
-    collapse: {
-      $ref: "common.schema.json#/$defs/collapse"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/tree.schema.json
-var tree_schema_default = {
-  $id: "tree.schema.json",
-  type: "object",
-  properties: {
-    depth: {
-      anyOf: [
-        {
-          type: "string",
-          enum: ["all"]
-        },
-        {
-          type: "integer",
-          minimum: 1
-        }
-      ]
-    },
-    wrap: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/view.schema.json
-var view_schema_default = {
-  $id: "view.schema.json",
-  type: "object",
-  properties: {
-    board: {
-      type: "object",
-      properties: {
-        group: {
-          $ref: "common.schema.json#/$defs/column_ref"
-        },
-        values: {
-          type: "object",
-          properties: {},
-          additionalProperties: {
-            type: "object",
-            properties: {
-              icon: {
-                type: "string",
-                enum: [
-                  "circle-dashed",
-                  "circle-dot",
-                  "circle-pause",
-                  "circle-check",
-                  "circle-x",
-                  "circle",
-                  "inbox",
-                  "archive",
-                  "clock",
-                  "flag",
-                  "star",
-                  "bug",
-                  "eye",
-                  "lock",
-                  "zap",
-                  "ban"
-                ]
-              }
-            },
-            additionalProperties: false
-          }
-        }
-      },
-      additionalProperties: false,
-      required: ["group"]
-    },
-    initial: {
-      type: "string",
-      enum: ["board", "table"]
-    },
-    columns: {
-      type: "object",
-      properties: {},
-      additionalProperties: {
-        type: "object",
-        properties: {
-          filter: {
-            type: "object",
-            properties: {
-              type: {
-                type: "string",
-                enum: ["select", "text", "date"]
-              }
-            },
-            additionalProperties: false
-          },
-          sort: {
-            type: "boolean"
-          },
-          sort_order: {
-            type: "object",
-            additionalProperties: {
-              type: "integer"
-            }
-          }
-        },
-        additionalProperties: false
-      }
-    }
-  },
-  additionalProperties: false
-};
-
-// schemas/marks/wide.schema.json
-var wide_schema_default = {
-  $id: "wide.schema.json",
-  type: "object",
-  properties: {
-    open: {
-      type: "boolean"
-    }
-  },
-  additionalProperties: false
-};
-
 // src/render/mark-schema.ts
 var withCommon = (schema) => ({
   ...schema,
   $defs: common_schema_default.$defs ?? {}
 });
-var MARK_SCHEMAS = {
-  code: withCommon(code_schema_default),
-  compare: withCommon(compare_schema_default),
-  details: withCommon(details_schema_default),
-  features: withCommon(features_schema_default),
-  fig: withCommon(fig_schema_default),
-  gallery: withCommon(gallery_schema_default),
-  glossary: withCommon(glossary_schema_default),
-  include: withCommon(include_schema_default),
-  page: withCommon(page_schema_default),
-  "row-detail": withCommon(row_detail_schema_default),
-  section: withCommon(section_schema_default),
-  steps: withCommon(steps_schema_default),
-  table: withCommon(table_schema_default),
-  tabs: withCommon(tabs_schema_default),
-  tree: withCommon(tree_schema_default),
-  view: withCommon(view_schema_default),
-  wide: withCommon(wide_schema_default)
-};
+var MARK_SCHEMAS = Object.fromEntries(
+  Object.entries(MARK_DEFINITIONS).flatMap(
+    ([name, definition]) => "schema" in definition ? [[name, withCommon(definition.schema)]] : []
+  )
+);
 var REMOVED = /* @__PURE__ */ Symbol("removed");
 var resolve3 = (node2, root2) => {
   if (node2.$ref === void 0) {
@@ -74867,56 +75154,9 @@ var readPageSettings = (options) => {
 var MARK_PATTERN = /<!--\s*(\/)?([a-z][a-z0-9-]*)(?::\s*(.*?))?\s*-->/gs;
 var FEATURES_MARK = "features";
 var PAGE_MARK = "page";
-var SYNTAX_MARKS = {
-  table: "table",
-  tabs: "tabs",
-  steps: "steps",
-  tree: "tree",
-  section: "sections",
-  "row-detail": "row-details",
-  fig: "figures",
-  toc: "toc",
-  glossary: "glossary",
-  view: "views",
-  flow: "diagrams",
-  sequence: "diagrams",
-  chart: "diagrams",
-  param: "diagrams",
-  er: "diagrams",
-  html: "html",
-  code: "code",
-  gallery: "gallery",
-  columns: "columns",
-  column: "columns",
-  details: "details",
-  pagebreak: "pagebreak",
-  include: "include",
-  wide: "wide",
-  cards: "card-grid",
-  map: "map",
-  "map-data": "map",
-  compare: "compare"
-};
-var LEGACY_EXAMPLES = {
-  table: '<!-- table: {"kind": "data"} -->',
-  tabs: '<!-- tabs: {"group": "os"} -->',
-  compare: '<!-- compare: {"mode": "side-by-side"} -->',
-  steps: '<!-- steps: {"collapse": {"open": true}} -->',
-  tree: '<!-- tree: {"depth": 2} -->',
-  section: '<!-- section: {"open": false} -->',
-  "row-detail": '<!-- row-detail: {"at": 1} -->',
-  fig: '<!-- fig: {"id": "flow"} -->',
-  glossary: '<!-- glossary: {"term": {"column": "\u7528\u8A9E"}, "meaning": {"column": "\u610F\u5473"}} -->',
-  view: '<!-- view: {"board": {"group": {"column": "\u72B6\u614B"}}} -->',
-  code: '<!-- code: {"title": "app.ts"} -->',
-  gallery: '<!-- gallery: {"columns": 3} -->',
-  details: '<!-- details: {"title": "\u88DC\u8DB3"} -->',
-  include: '<!-- include: {"path": "a.md"} -->',
-  wide: '<!-- wide: {"open": false} -->',
-  features: '<!-- features: {"toc": false} -->',
-  page: '<!-- page: {"scheme": "dark"} -->'
-};
-var DIAGRAM_MARKS = ["flow", "sequence", "chart", "param", "er"];
+var SYNTAX_MARKS = syntaxMarkFeatures();
+var LEGACY_EXAMPLES = legacyExamples();
+var DIAGRAM_MARKS = overridableMarks();
 var MARK_TOKEN = "mdmark_mark";
 var REQUIRED_KEY_MARKS = /* @__PURE__ */ new Set(["include", "fig", "row-detail"]);
 var UNVALIDATED_MARKS = /* @__PURE__ */ new Set(["map", "map-data"]);
@@ -75099,7 +75339,7 @@ function soleSyntaxMark(content, env) {
   if (!mark || !Object.hasOwn(SYNTAX_MARKS, mark.name)) {
     return void 0;
   }
-  const overridden = DIAGRAM_MARKS.includes(mark.name) && (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
+  const overridden = DIAGRAM_MARKS.has(mark.name) && (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
   return overridden ? void 0 : mark;
 }
 function isJsonFence(token) {
@@ -78068,7 +78308,7 @@ function renderPinButton(parts) {
     pinVisible = false,
     pinPressed = false,
     pinUnpinned = false,
-    pinMode = "each"
+    pinMode = DEFAULT_TABLE_PIN_MODE
   } = options;
   const pinLabel = pinButtonLabel({
     label: escapedLabel,
@@ -78496,7 +78736,7 @@ function pinStateOf(options) {
     pinnedEdge += 1;
   }
   return {
-    pinMode: options.pinMode ?? "each",
+    pinMode: options.pinMode ?? DEFAULT_TABLE_PIN_MODE,
     pinned,
     unpinned,
     pinnedEdge,
@@ -83775,6 +84015,7 @@ function renderCodeBlock(options) {
 }
 
 // src/code-block/code-block.syntax.ts
+var codeDefaults = markDefaults("code");
 var LINE_MARK_KINDS = {
   "++": "add",
   "--": "del",
@@ -83849,9 +84090,9 @@ function readCodeSpec(options) {
     title: typeof spec.title === "string" ? spec.title : "",
     lineNumbers: lines !== void 0,
     lineStart,
-    wrap: spec.wrap === true,
-    raw: spec.raw === true,
-    treeWarning: spec.tree_warning !== false,
+    wrap: typeof spec.wrap === "boolean" ? spec.wrap : codeDefaults.wrap,
+    raw: typeof spec.raw === "boolean" ? spec.raw : codeDefaults.raw,
+    treeWarning: typeof spec.tree_warning === "boolean" ? spec.tree_warning : codeDefaults.tree_warning,
     highlights,
     folds,
     warnings
@@ -87434,10 +87675,10 @@ function backlinksRule(state) {
 
 // src/layout/details.syntax.ts
 var titleParser = new MarkdownItCallable();
-var DEFAULT_DETAILS_TITLE = "\u8A73\u7D30";
+var DEFAULT_DETAILS_TITLE = markDefaults("details").title;
 var readDetailsOptions = (options) => ({
   title: typeof options.title === "string" && options.title !== "" ? options.title : DEFAULT_DETAILS_TITLE,
-  open: options.open === true
+  open: typeof options.open === "boolean" ? options.open : markDefaults("details").open
 });
 var buildDetailsRanges = (state) => {
   if (!featureOn(state, "details")) {
@@ -87671,7 +87912,8 @@ var wideOpen = (state, open2) => {
   if (close === -1) {
     return [warningBlock(state, unclosedWarning(mark))];
   }
-  const rangeState = mark.options.open === false ? "narrow" : "wide";
+  const opened = typeof mark.options.open === "boolean" ? mark.options.open : markDefaults("wide").open;
+  const rangeState = opened ? "wide" : "narrow";
   const [head = ""] = splitSlots(
     renderWide({ body: SLOT_MARKER, state: rangeState, toggle: false })
   );
@@ -87688,7 +87930,11 @@ function renderGallery(options) {
 }
 
 // src/media/gallery.syntax.ts
-var GALLERY_COLS = { min: 1, max: 6, default: 2 };
+var GALLERY_COLS = {
+  min: 1,
+  max: 6,
+  default: markDefaults("gallery").columns
+};
 var SUBFIGURE_LETTERS = "abcdefghijklmnopqrstuvwxyz";
 function readGalleryOptions(mark) {
   const { columns } = mark.options;
@@ -87872,7 +88118,7 @@ function openSection(writer, heading2, section) {
     level,
     id: String(token.attrGet("id") ?? ""),
     title: TITLE_MARKER,
-    open: section?.options.open !== false,
+    open: typeof section?.options.open === "boolean" ? section.options.open : markDefaults("section").open,
     toggle: false,
     anchor: false,
     body: SLOT_MARKER
@@ -88379,7 +88625,7 @@ function readTabsOptions(mark) {
   const group = typeof mark.options.group === "string" ? mark.options.group : void 0;
   return {
     ...group === void 0 ? {} : { group },
-    wrap: mark.options.wrap === true,
+    wrap: typeof mark.options.wrap === "boolean" ? mark.options.wrap : markDefaults("tabs").wrap,
     collapse,
     ...title === void 0 ? {} : { title }
   };
@@ -88719,7 +88965,10 @@ function parseTree(source, renderNote = escapeHtml2) {
 function readTreeOptions(mark) {
   const { depth, wrap } = mark.options;
   const open2 = depth === "all" || typeof depth === "number" ? String(depth) : void 0;
-  return { ...open2 === void 0 ? {} : { open: open2 }, wrap: wrap === true };
+  return {
+    ...open2 === void 0 ? {} : { open: open2 },
+    wrap: typeof wrap === "boolean" ? wrap : markDefaults("tree").wrap
+  };
 }
 function renderNoteInline(state, markdown) {
   const env = state.env;
@@ -90480,7 +90729,11 @@ function definitionOf(ranges) {
     return void 0;
   }
 }
+var OVERRIDABLE_MARKS = overridableMarks();
 function classify(name, features) {
+  if (OVERRIDABLE_MARKS.has(name) && extensionFor(name)) {
+    return { kind: "extension", off: false };
+  }
   const figure = FIGURE_MARKS[name];
   if (figure !== void 0) {
     return features[figure] === false ? { kind: "mark", off: true } : { kind: "figure", off: false };

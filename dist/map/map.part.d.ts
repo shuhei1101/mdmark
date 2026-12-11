@@ -18,6 +18,8 @@ export type MapPacketMark = {
     shape: PacketShape | undefined;
     fill?: PacketFill | undefined;
 };
+/** 引数の `id` を省いた図の番号（ツールチップと矢じりの id の頭）。シーケンス図は後ろに `-seq` を付ける */
+export declare const DEFAULT_MAP_ID = "map";
 /** 色の名前を CSS 変数にする。色の名前の一覧に無い値は undefined（利用側の文字を CSS の値にそのまま埋めない） */
 export declare const colorVar: (name: string | undefined, tone?: "text" | "bg") => string | undefined;
 /** 部品『mapの構成図』の引数 */

@@ -1,4 +1,6 @@
 import type { TablePinMode } from "../config.ts";
+/** 設定の `table.pin` が `through` でないときと、表の部品に `pinMode` を省いたときのピン止めの動き */
+export declare const DEFAULT_TABLE_PIN_MODE: TablePinMode;
 /** 絞り込みの種類 */
 export type FilterKind = "select" | "text" | "date";
 /** `filter=` に記載できる絞り込みの種類。省いたときは先頭 */

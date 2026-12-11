@@ -31,7 +31,7 @@ export type WarningItem = {
     /** 項目の本文 */
     message: string;
 };
-/** 拡張に使用できないマーカーの名前: `features` と記法のマーカー */
+/** 拡張に使用できないマーカーの名前: 図の部品を除く記法・機能・ページのマーカー */
 export declare const RESERVED_DIRECTIVES: ReadonlySet<string>;
 /** 拡張の構造を確認して登録表に追加する。合わない項目があれば `TypeError`、名前が重なれば `Error` を投げて登録しない */
 export declare function registerExtension(extension: MdmarkExtension): void;
