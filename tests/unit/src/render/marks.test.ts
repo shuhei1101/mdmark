@@ -24,15 +24,15 @@ const loadExtensions = () => import("../../../../src/extensions.ts");
 const loadRenderHelper = () => import("../../helpers/render.ts");
 
 /** マーカーを取得する規則を持つ解析器で Markdown を HTML にし、取得したマーカーを入れた環境と一緒に返却する */
-async function parse(
+const parse = async (
   markdown: string,
   libraries: ResolvedConfig["libraries"] = {},
-): Promise<{ html: string; env: RenderEnv }> {
+): Promise<{ html: string; env: RenderEnv }> => {
   const { createParser } = await loadParser();
   const env = createEnv({ libraries });
   const html = stripSourceLine(createParser().render(markdown, env));
   return { html, env };
-}
+};
 
 // 機能のマーカーの JSON のオブジェクトを記載した順に取得し、本文から取り除く（正常系）
 test("test_take_marks", async () => {

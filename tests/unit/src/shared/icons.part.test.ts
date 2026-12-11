@@ -47,7 +47,7 @@ const ICON_NAMES = [
 ] as IconName[];
 
 /** 開始タグの名前と属性の名前を、現れた順の `タグ:属性,属性` の並びにする */
-function shapeOf(html: string): string[] {
+const shapeOf = (html: string): string[] => {
   return (html.match(/<[a-zA-Z][^>]*>/g) ?? []).map((tag) => {
     const name = /^<([a-zA-Z0-9]+)/.exec(tag)?.[1] ?? "";
     const attributes = [...tag.matchAll(/\s([a-zA-Z:-]+)=/g)]
@@ -56,7 +56,7 @@ function shapeOf(html: string): string[] {
       .sort();
     return `${name}:${attributes.join(",")}`;
   });
-}
+};
 
 // lucide の構造をそのまま出す（正常系）
 test("test_icon_svg", async () => {

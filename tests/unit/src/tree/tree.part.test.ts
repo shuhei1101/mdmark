@@ -29,9 +29,9 @@ const NESTED_NODES = [
 ];
 
 /** `button.mdmark-tree-toggle` の開始タグを現れた順に返却する */
-function togglesOf(html: string): string[] {
+const togglesOf = (html: string): string[] => {
   return findTags(html, "mdmark-tree-toggle");
-}
+};
 
 // フォルダとファイルを分け、名前と元のテキストをエスケープする（正常系）
 test("test_render_tree", async () => {

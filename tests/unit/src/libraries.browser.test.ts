@@ -19,12 +19,12 @@ const loadExtensions = () => import("../../../src/extensions.ts");
 const cleanups: Array<() => void> = [];
 
 /** 登録表を空にしてから拡張を登録し、後始末のために空にする関数を記録する */
-async function registerTracked(extension: MdmarkExtension): Promise<void> {
+const registerTracked = async (extension: MdmarkExtension): Promise<void> => {
   const { registerExtension, resetExtensions } = await loadExtensions();
   resetExtensions();
   registerExtension(extension);
   cleanups.push(resetExtensions);
-}
+};
 
 // 対応表の URL を解決した結果（ページの URL を基準にする）
 const MODULE_URL = `${location.origin}/fixtures/test-lib.js`;
@@ -35,26 +35,26 @@ const TEST_LIB: Record<string, LibraryEntry> = {
 };
 
 /** HTML を中に持つ描く先の要素を作る */
-function createRoot(html: string): HTMLElement {
+const createRoot = (html: string): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML = html;
   return root;
-}
+};
 
 /** DOM が書き出す構造に統一した HTML にする */
-function normalize(html: string): string {
+const normalize = (html: string): string => {
   return createRoot(html).innerHTML;
-}
+};
 
 /** マーカーの場所の要素を、文書の並びの順に返却する */
-function findSlots(root: HTMLElement): HTMLElement[] {
+const findSlots = (root: HTMLElement): HTMLElement[] => {
   return [...root.querySelectorAll<HTMLElement>("[data-mdmark-slot]")];
-}
+};
 
 /** console.error の出力を黙らせて見張る */
-function spyConsoleError() {
+const spyConsoleError = () => {
   return vi.spyOn(console, "error").mockImplementation(() => {});
-}
+};
 
 afterEach(() => {
   vi.restoreAllMocks();

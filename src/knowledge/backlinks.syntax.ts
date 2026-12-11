@@ -8,7 +8,7 @@ import { fileTitle, relativeHref } from "./paths.ts";
 const TITLE_ID = "mdmark-backlinks-title";
 
 /** `backlinks` がオンで描く文書を参照している文書があれば、本文の末尾に関連文書の一覧を追加する */
-export function backlinksRule(state: StateCore): void {
+export const backlinksRule = (state: StateCore): void => {
   const env = envOf(state);
   const { index, docId } = env;
   if (
@@ -38,4 +38,4 @@ export function backlinksRule(state: StateCore): void {
   if (html !== "") {
     state.tokens.push(ownBlock({ state, html }));
   }
-}
+};

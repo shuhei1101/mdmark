@@ -586,23 +586,23 @@ export const applyCellRenderers = ({
 };
 
 /** `pointer` で押して始めたときだけ、押した位置の文字の番号を返却する */
-function pointerOffset(options: {
+const pointerOffset = (options: {
   cell: HTMLTableCellElement;
   mode: MdmarkTableEditCaret;
   point: { x: number; y: number } | undefined;
-}): number | undefined {
+}): number | undefined => {
   const { cell, mode, point } = options;
   return mode === "pointer" && point
     ? caretOffsetAt({ cell, ...point })
     : undefined;
-}
+};
 
 /** 編集を始めた入力欄に、`select` なら全てを選び、`pointer` なら押した位置の文字の間か末尾に入力位置を配置する */
-export function placeCaret(options: {
+export const placeCaret = (options: {
   input: HTMLInputElement;
   mode: MdmarkTableEditCaret;
   offset?: number;
-}): void {
+}): void => {
   const { input, mode } = options;
   if (mode === "select") {
     input.select();
@@ -611,19 +611,19 @@ export function placeCaret(options: {
   const length = input.value.length;
   const offset = Math.min(Math.max(options.offset ?? length, 0), length);
   input.setSelectionRange(offset, offset);
-}
+};
 
 /** 座標の文字の位置（ノードと、その中の文字の番号） */
 type CaretPoint = { node: Node; offset: number };
 
 /** `caretPositionFromPoint`（無いブラウザは `caretRangeFromPoint`）で座標の文字の位置を求める */
-function caretPointAt({
+const caretPointAt = ({
   x,
   y,
 }: {
   x: number;
   y: number;
-}): CaretPoint | undefined {
+}): CaretPoint | undefined => {
   const doc = document as Document & {
     caretPositionFromPoint?: (
       x: number,
@@ -644,10 +644,10 @@ function caretPointAt({
       : undefined;
   }
   return undefined;
-}
+};
 
 /** 文字のノードの中の `offset` 文字目の前後の文字が、座標の横の位置を含むか */
-function isOverText({
+const isOverText = ({
   text,
   offset,
   x,
@@ -655,7 +655,7 @@ function isOverText({
   text: Text;
   offset: number;
   x: number;
-}): boolean {
+}): boolean => {
   const range = document.createRange();
   for (const [start, end] of [
     [offset - 1, offset],
@@ -672,14 +672,14 @@ function isOverText({
     }
   }
   return false;
-}
+};
 
 /** 編集を始める前のセルで、押した座標がセルの文字の何文字目の後ろかを返却する。文字の上でないときは `undefined` */
-export function caretOffsetAt(options: {
+export const caretOffsetAt = (options: {
   cell: HTMLTableCellElement;
   x: number;
   y: number;
-}): number | undefined {
+}): number | undefined => {
   const { cell, x, y } = options;
   const point = caretPointAt({ x, y });
   if (
@@ -700,4 +700,4 @@ export function caretOffsetAt(options: {
     offset += node.textContent?.length ?? 0;
   }
   return offset;
-}
+};

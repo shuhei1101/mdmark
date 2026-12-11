@@ -27,7 +27,7 @@ const wrapLengthsOf = (root: HTMLElement): { max: number; start: number } => {
 };
 
 /** 描いた表のセルの中の、最大の文字数より長い行内のコードを、区切った部分の `span` と `wbr` に差し替える */
-export function wrapTableCodes(root: HTMLElement): void {
+export const wrapTableCodes = (root: HTMLElement): void => {
   const { max, start } = wrapLengthsOf(root);
   for (const code of root.querySelectorAll<HTMLElement>(
     ":is(th, td) code:not(.mdmark-code-wrap)",
@@ -50,4 +50,4 @@ export function wrapTableCodes(root: HTMLElement): void {
     code.classList.add("mdmark-code-wrap");
     code.replaceChildren(...nodes);
   }
-}
+};

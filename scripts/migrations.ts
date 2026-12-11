@@ -28,47 +28,47 @@ type NoStepsEntry = {
 };
 
 /** 値が連想配列（`null`・配列を除くオブジェクト）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
 /** ファイルの中身の SHA-256（16 進数） */
-function sha256(text: string): string {
+const sha256 = (text: string): string => {
   return createHash("sha256").update(text).digest("hex");
-}
+};
 
 /** パスがフォルダとして在るか */
-async function isDirectory(path: string): Promise<boolean> {
+const isDirectory = async (path: string): Promise<boolean> => {
   try {
     return (await stat(path)).isDirectory();
   } catch {
     return false;
   }
-}
+};
 
 /** パスがファイルとして在るか */
-async function isFile(path: string): Promise<boolean> {
+const isFile = async (path: string): Promise<boolean> => {
   try {
     return (await stat(path)).isFile();
   } catch {
     return false;
   }
-}
+};
 
 /** git を作業ツリーの直下で実行し、標準出力を返却する */
-async function git({
+const git = async ({
   root,
   args,
 }: {
   root: string;
   args: string[];
-}): Promise<string> {
+}): Promise<string> => {
   const { stdout } = await execFileAsync("git", args, { cwd: root });
   return stdout;
-}
+};
 
 /** `git tag --list v*` のうちバージョンの書式に合うタグを返却する。git の作業ツリーでないときは空 */
-export async function versionTags(root: string): Promise<string[]> {
+export const versionTags = async (root: string): Promise<string[]> => {
   let output: string;
   try {
     output = await git({ root, args: ["tag", "--list", "v*"] });
@@ -79,23 +79,23 @@ export async function versionTags(root: string): Promise<string[]> {
     .split("\n")
     .map((line) => line.trim())
     .filter((tag) => VERSION_PATTERN.test(tag));
-}
+};
 
 /** `versionTags` のうち最も新しいバージョンを返却する。git の作業ツリーでないとき・タグが無いときは `undefined` */
-export async function latestVersionTag(
+export const latestVersionTag = async (
   root: string,
-): Promise<string | undefined> {
+): Promise<string | undefined> => {
   return (await versionTags(root)).sort(compareVersions).at(-1);
-}
+};
 
 /** `no-steps.yaml` の 1 行の構造の誤りを、場所と文の組で返却する */
-function noStepsEntryProblems({
+const noStepsEntryProblems = ({
   item,
   where,
 }: {
   item: Record<string, unknown>;
   where: string;
-}): Array<[string, string]> {
+}): Array<[string, string]> => {
   const problems: Array<[string, string]> = [];
   const version = item.version;
   if (
@@ -129,13 +129,19 @@ function noStepsEntryProblems({
     ]);
   }
   return problems;
-}
+};
 
 /** 読み込んだ `no-steps.yaml` の中身から、構造の誤りと行を取り出す */
-function readNoStepsEntries({ raw, label }: { raw: unknown; label: string }): {
+const readNoStepsEntries = ({
+  raw,
+  label,
+}: {
+  raw: unknown;
+  label: string;
+}): {
   entries: NoStepsEntry[];
   problems: string[];
-} {
+} => {
   const problems: string[] = [];
   const problem = ({ where, message }: { where: string; message: string }) => {
     problems.push(`${label}: ${where}: ${message}`);
@@ -171,12 +177,12 @@ function readNoStepsEntries({ raw, label }: { raw: unknown; label: string }): {
     }
   }
   return { entries, problems };
-}
+};
 
 /** `no-steps.yaml` を読み込み、構造の誤りと行を返却する。ファイルが無ければ空 */
-async function readNoSteps(
+const readNoSteps = async (
   root: string,
-): Promise<{ entries: NoStepsEntry[]; problems: string[] }> {
+): Promise<{ entries: NoStepsEntry[]; problems: string[] }> => {
   const label = `${MIGRATIONS_DIR.root}/${MIGRATIONS_DIR.noSteps}`;
   const path = join(root, MIGRATIONS_DIR.root, MIGRATIONS_DIR.noSteps);
   if (!(await isFile(path))) {
@@ -193,10 +199,10 @@ async function readNoSteps(
     };
   }
   return readNoStepsEntries({ raw, label });
-}
+};
 
 /** 全てのバージョンの手順の構造の誤りを返却する */
-async function stepsFileProblems(migrations: string): Promise<string[]> {
+const stepsFileProblems = async (migrations: string): Promise<string[]> => {
   if (!(await isDirectory(migrations))) {
     return [];
   }
@@ -213,16 +219,16 @@ async function stepsFileProblems(migrations: string): Promise<string[]> {
     }
   }
   return problems;
-}
+};
 
 /** Schema 1 つをタグの時点と比べ、変えたのに移行の手順も手順なしの一覧の合う行も無ければ修正方法つきの文を返却する */
-async function schemaChangeProblem(options: {
+const schemaChangeProblem = async (options: {
   root: string;
   tag: string;
   name: string;
   watched: string;
   noSteps: NoStepsEntry[];
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   const { root, tag, name, watched, noSteps } = options;
   const currentPath = join(root, "schemas", name);
   // 作業ツリーに無い Schema は比べない
@@ -257,13 +263,13 @@ async function schemaChangeProblem(options: {
     return undefined;
   }
   return `schemas/${name} をタグ ${tag} から変えましたが、移行の手順がありません。${MIGRATIONS_DIR.root}/${watched}/${MIGRATIONS_DIR.steps} に手順を配置するか、広げるだけの変更なら ${MIGRATIONS_DIR.root}/${MIGRATIONS_DIR.noSteps} に version: ${watched}・schema: ${name}・sha256: ${hash}・reason の行を配置してください。`;
-}
+};
 
 /** スキーマを最新のバージョンのタグから変えたのに移行の手順も手順なしの一覧の合う行も無いこと・release のビルドで出していないバージョンの手順が残ること・手順の構造の誤りを、修正方法つきの文で返却する */
-export async function checkMigrations(options: {
+export const checkMigrations = async (options: {
   root: string;
   version: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const { root, version } = options;
   const migrations = join(root, MIGRATIONS_DIR.root);
   // 全てのバージョンの手順の構造を検める
@@ -303,4 +309,4 @@ export async function checkMigrations(options: {
     }
   }
   return problems;
-}
+};

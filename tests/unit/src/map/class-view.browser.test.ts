@@ -22,11 +22,11 @@ afterEach(() => {
 });
 
 /** クラス図を描いて付ける */
-async function setUp(
+const setUp = async (
   mermaid = CLASS,
   data = CLASS_DATA,
   resolveIdLink?: (href: string) => string | undefined,
-) {
+) => {
   const { attachMapClass } = await loadClassView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -43,7 +43,7 @@ async function setUp(
     }),
   );
   return root;
-}
+};
 
 /** クラスのノード */
 const nodeOf = (root: HTMLElement, id: string) =>

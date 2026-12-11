@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 /** 構成図を描いて付ける */
-async function setUp() {
+const setUp = async () => {
   addStyles();
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
@@ -44,7 +44,7 @@ async function setUp() {
     }),
   );
   return range;
-}
+};
 
 /** キーを押す */
 const press = (target: Element, key: string) =>

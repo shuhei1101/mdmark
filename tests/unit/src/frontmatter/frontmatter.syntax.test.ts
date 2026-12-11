@@ -9,10 +9,10 @@ const loadFrontmatter = () =>
   import("../../../../src/frontmatter/frontmatter.syntax.ts");
 
 /** 機能を決めたフロントマターを持つ状態に、フロントマターの表示のコアルールだけを当てたトークンの並び */
-async function insertWithFrontmatter(options: {
+const insertWithFrontmatter = async (options: {
   content: string;
   frontmatter: boolean;
-}) {
+}) => {
   const { createParser } = await loadParser();
   const { insertFrontmatter } = await loadFrontmatter();
   const parser = createParser();
@@ -23,7 +23,7 @@ async function insertWithFrontmatter(options: {
   const state = new parser.core.State("", parser, env);
   insertFrontmatter(state);
   return state.tokens;
-}
+};
 
 // 機能がオンなら、折りたたみの開きと閉じの間に yaml の fence を入れる（正常系）
 test("test_insert_frontmatter", async () => {

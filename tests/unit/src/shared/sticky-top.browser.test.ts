@@ -12,7 +12,7 @@ const loadStickyTop = () =>
 const elements: HTMLElement[] = [];
 
 /** `--mdmark-sticky-top` を適用した要素をページに配置する */
-function createElement(stickyTop?: string): HTMLElement {
+const createElement = (stickyTop?: string): HTMLElement => {
   const el = document.createElement("div");
   if (stickyTop !== undefined) {
     el.style.setProperty("--mdmark-sticky-top", stickyTop);
@@ -20,7 +20,7 @@ function createElement(stickyTop?: string): HTMLElement {
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 afterEach(() => {
   for (const el of elements.splice(0)) {

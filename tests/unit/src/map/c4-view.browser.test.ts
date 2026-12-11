@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 /** C4 図を描いて付ける */
-async function setUp(args?: string, mermaid = C4, data = C4_DATA) {
+const setUp = async (args?: string, mermaid = C4, data = C4_DATA) => {
   const { attachMapC4 } = await loadC4View();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -49,7 +49,7 @@ async function setUp(args?: string, mermaid = C4, data = C4_DATA) {
     }),
   );
   return root;
-}
+};
 
 /** 図の枠のタイトル */
 const titleOf = (root: HTMLElement) =>

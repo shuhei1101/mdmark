@@ -19,9 +19,9 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1100 };
 
 /** map の ER 図のストーリーを開く */
-function openEr(id: string, viewport = WIDE): Promise<Page> {
+const openEr = (id: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-maper--${id}`, viewport);
-}
+};
 
 /** 矩形の並びのどの 2 つも重ならないことを確かめる（失敗のメッセージは `nameOf` の名前の対） */
 const expectApart = <T extends Box>({
@@ -45,7 +45,7 @@ const isInside = ({ inner, outer }: { inner: Box; outer: Box | undefined }) =>
   inner.bottom <= outer.bottom;
 
 /** セレクターの要素ごとの ID と矩形（ページの座標） */
-function boxesOf({
+const boxesOf = ({
   page,
   selector,
   attribute,
@@ -53,7 +53,7 @@ function boxesOf({
   page: Page;
   selector: string;
   attribute: string;
-}) {
+}) => {
   return page.locator(selector).evaluateAll(
     (...[elements, name]) =>
       elements.map((element) => {
@@ -68,10 +68,10 @@ function boxesOf({
       }),
     attribute,
   );
-}
+};
 
 /** テーブル・関連の線・多重度とラベルの文字の、薄くしたか */
-function dimsOf(page: Page) {
+const dimsOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], path.mdmark-diagram-wire[data-wire], [data-wire-mark])",
@@ -89,10 +89,10 @@ function dimsOf(page: Page) {
         opacity: Number(getComputedStyle(element).opacity),
       })),
     );
-}
+};
 
 /** 関連の線の端の点（ページの座標） */
-function wireEnds({ page, wire }: { page: Page; wire: string }) {
+const wireEnds = ({ page, wire }: { page: Page; wire: string }) => {
   return page
     .locator(`path.mdmark-diagram-wire[data-wire="${wire}"]`)
     .evaluate((element) => {
@@ -109,10 +109,10 @@ function wireEnds({ page, wire }: { page: Page; wire: string }) {
       };
       return { start: at(0), end: at(path.getTotalLength()) };
     });
-}
+};
 
 /** テーブルのノードの中の列の行の矩形 */
-async function rowBox({
+const rowBox = async ({
   page,
   table,
   column,
@@ -120,7 +120,7 @@ async function rowBox({
   page: Page;
   table: string;
   column: string;
-}) {
+}) => {
   const [box] = await boxesOf({
     page,
     selector: `.mdmark-diagram-node[data-node="${table}"] .map-er-column[data-column="${column}"]`,
@@ -128,7 +128,7 @@ async function rowBox({
   });
   if (!box) throw new Error(`${table}.${column} の行が無い`);
   return box;
-}
+};
 
 // テーブル 5 つ・分類「記録」・関連 5 本。列の行・関連の端・両端の多重度・ラベルを描き、ノード・ラベル・多重度が重ならない（Default）
 test("test_default", async () => {

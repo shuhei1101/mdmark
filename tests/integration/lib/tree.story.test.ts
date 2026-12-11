@@ -8,14 +8,14 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ファイルツリーのストーリーを開く */
-function open(id: string): Promise<Page> {
+const open = (id: string): Promise<Page> => {
   return holder.openStory(`parts-filetree--${id}`);
-}
+};
 
 /** 項目の名前の `::before`（アイコン）の `mask-image` と色を、名前の文字ごとに返却する */
-function iconsOf(
+const iconsOf = (
   page: Page,
-): Promise<Record<string, { mask: string; color: string }>> {
+): Promise<Record<string, { mask: string; color: string }>> => {
   return page.locator(".mdmark-tree-name").evaluateAll((names) =>
     Object.fromEntries(
       names.map((name) => {
@@ -27,30 +27,30 @@ function iconsOf(
       }),
     ),
   );
-}
+};
 
 /** 開閉のボタンの `aria-expanded` を、並んだ順に返却する */
-function expandedStates(page: Page): Promise<Array<string | null>> {
+const expandedStates = (page: Page): Promise<Array<string | null>> => {
   return page
     .locator("button.mdmark-tree-toggle")
     .evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("aria-expanded")),
     );
-}
+};
 
 /** 名前の文字の項目が見えているか */
-function nameVisible({
+const nameVisible = ({
   page,
   text,
 }: {
   page: Page;
   text: string;
-}): Promise<boolean> {
+}): Promise<boolean> => {
   return page
     .locator(".mdmark-tree-name", { hasText: text })
     .first()
     .isVisible();
-}
+};
 
 // フォルダとファイルに、種類ごとのアイコンを付け、全ての項目を開いて並べる。帯と開閉のボタンは持たない（Basic）
 test("test_basic", async () => {
@@ -326,7 +326,7 @@ test("test_wrap", async () => {
 });
 
 /** ツリーの帯の高さ・余白・背景と、コピーのボタンの帯の右端からの位置 */
-function treeBarLayout(page: Page) {
+const treeBarLayout = (page: Page) => {
   return page.locator(".mdmark-tree > .mdmark-code-bar").evaluate((bar) => {
     const rect = bar.getBoundingClientRect();
     const copy = bar
@@ -340,12 +340,12 @@ function treeBarLayout(page: Page) {
       copyRight: copy ? Math.round(rect.right - copy.right) : undefined,
     };
   });
-}
+};
 
 /** コードブロックの帯の高さ・余白・背景と、コピーのボタンの帯の右端からの位置 */
-async function codeBarLayout(): Promise<
+const codeBarLayout = async (): Promise<
   Awaited<ReturnType<typeof treeBarLayout>>
-> {
+> => {
   const page = await holder.openStory("parts-codeblock--language-label");
   return page.locator(".mdmark-code > .mdmark-code-bar").evaluate((bar) => {
     const rect = bar.getBoundingClientRect();
@@ -360,7 +360,7 @@ async function codeBarLayout(): Promise<
       copyRight: copy ? Math.round(rect.right - copy.right) : undefined,
     };
   });
-}
+};
 
 // 言語 text のコードブロックの罫線から描いた。帯の左端のラベルが text で、帯の高さ・余白・背景・コピーボタンの位置がコードブロックの帯と同じ（PlainLanguage）
 test("test_plain_language", async () => {

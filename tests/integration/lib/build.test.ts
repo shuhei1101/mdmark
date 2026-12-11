@@ -65,7 +65,7 @@ afterAll(async () => {
 });
 
 /** 一時フォルダに作業ツリー（コピー元・version.ini・依存）を作り、そのパスを返却する */
-async function createWorkTree(versionIni: string): Promise<string> {
+const createWorkTree = async (versionIni: string): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-integration-build-"));
   createdRoots.push(root);
   await cp(templateRoot, root, { recursive: true });
@@ -76,16 +76,16 @@ async function createWorkTree(versionIni: string): Promise<string> {
     "dir",
   );
   return root;
-}
+};
 
 /** 一時フォルダの git で、署名なしに git を実行する */
-async function git({
+const git = async ({
   root,
   args,
 }: {
   root: string;
   args: string[];
-}): Promise<void> {
+}): Promise<void> => {
   await execFileAsync(
     "git",
     [
@@ -99,10 +99,10 @@ async function git({
     ],
     { cwd: root },
   );
-}
+};
 
 /** 手順を 1 つ持つ `steps.yaml` の本文（`to` を省いて構造の誤りにもできる） */
-function stepsYaml(options?: { withoutTo?: boolean }): string {
+const stepsYaml = (options?: { withoutTo?: boolean }): string => {
   return [
     "steps:",
     "  - op: rename_key",
@@ -112,10 +112,10 @@ function stepsYaml(options?: { withoutTo?: boolean }): string {
     ...(options?.withoutTo ? [] : ["    to: renamed"]),
     "",
   ].join("\n");
-}
+};
 
 /** `v0.3.0` のタグを打った作業ツリーを作る。タグの commit は今の Schema と、手順なしの一覧が空の `migrations/` を持つ */
-async function createTaggedWorkTree(versionIni: string): Promise<string> {
+const createTaggedWorkTree = async (versionIni: string): Promise<string> => {
   const root = await createWorkTree(versionIni);
   await mkdir(join(root, "migrations"), { recursive: true });
   await writeFile(join(root, "migrations", "no-steps.yaml"), "entries: []\n");
@@ -124,21 +124,21 @@ async function createTaggedWorkTree(versionIni: string): Promise<string> {
   await git({ root, args: ["commit", "--quiet", "-m", "初期"] });
   await git({ root, args: ["tag", "v0.3.0"] });
   return root;
-}
+};
 
 /** ファイルの中身の SHA-256（16 進数） */
-function sha256(text: string): string {
+const sha256 = (text: string): string => {
   return createHash("sha256").update(text).digest("hex");
-}
+};
 
 /** 手順なしの一覧の本文を 1 行で作る */
-function noStepsYaml({
+const noStepsYaml = ({
   schema,
   hash,
 }: {
   schema: string;
   hash: string;
-}): string {
+}): string => {
   return [
     "entries:",
     "  - version: next",
@@ -147,16 +147,16 @@ function noStepsYaml({
     "    reason: 省いてよいキーを追加しただけで、古い設定もそのまま合う",
     "",
   ].join("\n");
-}
+};
 
 /** 入口 `node scripts/build.ts` を子プロセスとして実行し、終了コードと標準エラーを返却する */
-async function runBuild({
+const runBuild = async ({
   root,
   args,
 }: {
   root: string;
   args: string[];
-}): Promise<{ code: number; stderr: string }> {
+}): Promise<{ code: number; stderr: string }> => {
   try {
     const { stderr } = await execFileAsync(
       process.execPath,
@@ -168,22 +168,22 @@ async function runBuild({
     const failed = error as { code?: number; stderr?: string };
     return { code: failed.code ?? -1, stderr: failed.stderr ?? "" };
   }
-}
+};
 
 /** 作業ツリーの `plugin/.claude-plugin/plugin.json` の本文を返却する */
-async function readPluginManifest(root: string): Promise<string> {
+const readPluginManifest = async (root: string): Promise<string> => {
   return readFile(
     join(root, "plugin", ".claude-plugin", "plugin.json"),
     "utf8",
   );
-}
+};
 
 /** ビルドした dist/index.js を読み込み、version() の戻り値を返却する */
-async function readBuiltVersion(root: string): Promise<string> {
+const readBuiltVersion = async (root: string): Promise<string> => {
   const url = pathToFileURL(join(root, "dist", "index.js")).href;
   const built: { version: () => string } = await import(url);
   return built.version();
-}
+};
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -354,15 +354,15 @@ test("test_error_when_dist_file_too_large", {
 });
 
 /** 作業ツリーの `src/index.ts` の末尾（最上位）に、コードを追加する */
-async function appendToEntry({
+const appendToEntry = async ({
   root,
   code,
 }: {
   root: string;
   code: string;
-}): Promise<void> {
+}): Promise<void> => {
   await appendFile(join(root, "src", "index.ts"), `\n${code}\n`);
-}
+};
 
 // 下限に無い API を確認せずに使用すると、記載した配布物を削除して終わる（異常系）
 test("test_error_when_api_missing_in_baseline_browser", {

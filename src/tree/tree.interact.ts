@@ -34,20 +34,20 @@ const measureContext =
     : document.createElement("canvas").getContext("2d");
 
 /** 開閉のボタンが開閉する入れ子の `ul` を返却する */
-function controlledList(toggle: Element): HTMLElement | null {
+const controlledList = (toggle: Element): HTMLElement | null => {
   return (
     toggle.closest("li")?.querySelector<HTMLElement>(":scope > ul") ?? null
   );
-}
+};
 
 /** フォルダを開く・閉じる。閉じた入れ子の `ul` は `hidden="until-found"` にして、ページ内検索が中を見つけられるようにする */
-export function setFolderOpen({
+export const setFolderOpen = ({
   toggle,
   open,
 }: {
   toggle: Element;
   open: boolean;
-}): void {
+}): void => {
   toggle.setAttribute("aria-expanded", String(open));
   const list = controlledList(toggle);
   if (open) {
@@ -55,16 +55,16 @@ export function setFolderOpen({
   } else {
     list?.setAttribute("hidden", "until-found");
   }
-}
+};
 
 /** 押したフォルダを開閉する。`deep` が真なら、入れ子のフォルダも同じ向きにする */
-function toggleFolder({
+const toggleFolder = ({
   toggle,
   deep,
 }: {
   toggle: Element;
   deep: boolean;
-}): void {
+}): void => {
   const open = toggle.getAttribute("aria-expanded") !== "true";
   setFolderOpen({ toggle, open });
   if (!deep) {
@@ -75,16 +75,16 @@ function toggleFolder({
   ) ?? []) {
     setFolderOpen({ toggle: inner, open });
   }
-}
+};
 
 /** リストの中の要素の、ルートを 0 とした深さ（入れ子の `ul` の数）を返却する */
-function depthOf({
+const depthOf = ({
   element,
   list,
 }: {
   element: Element;
   list: Element;
-}): number {
+}): number => {
   let depth = 0;
   for (
     let parent = element.parentElement;
@@ -96,10 +96,10 @@ function depthOf({
     }
   }
   return depth;
-}
+};
 
 /** 入れ子のリストの字下げの幅（左の余白・線・内側の余白）。入れ子が無ければ 0 */
-function nestedIndent(list: HTMLElement): number {
+const nestedIndent = (list: HTMLElement): number => {
   const nested = list.querySelector("ul");
   if (!nested) {
     return 0;
@@ -110,36 +110,36 @@ function nestedIndent(list: HTMLElement): number {
     Number.parseFloat(style.borderInlineStartWidth) +
     Number.parseFloat(style.paddingInlineStart)
   );
-}
+};
 
 /** 行の名前の文字の幅（「ほかにもある」はスクリーンリーダーの文だけなので 0） */
-function nameWidth({
+const nameWidth = ({
   row,
   context,
 }: {
   row: HTMLElement;
   context: CanvasRenderingContext2D;
-}): number {
+}): number => {
   if (row.closest(".mdmark-tree-more")) {
     return 0;
   }
   const name = row.querySelector(".mdmark-tree-name")?.textContent?.trim();
   return context.measureText(name ?? "").width;
-}
+};
 
 /** 名前の塊の種類（開閉のボタンか、ボタンでない名前か） */
-function headKind(head: Element | null): "toggle" | "plain" {
+const headKind = (head: Element | null): "toggle" | "plain" => {
   return head?.classList.contains("mdmark-tree-toggle") ? "toggle" : "plain";
-}
+};
 
 /** 見えている行の名前の塊の幅から文字の幅（注釈を持つ行は注釈の前の間も）を引き、名前の塊の種類ごとに文字の前の幅を求める */
-function measureLeads({
+const measureLeads = ({
   rows,
   measure,
 }: {
   rows: HTMLElement[];
   measure: { textWidth: (row: HTMLElement) => number; gap: number };
-}): Map<string, number> {
+}): Map<string, number> => {
   const leads = new Map<string, number>();
   for (const row of rows) {
     const head = row.firstElementChild;
@@ -160,16 +160,16 @@ function measureLeads({
     );
   }
   return leads;
-}
+};
 
 /** 注釈の左端を、注釈を持つ全ての行で同じ位置にそろえる値（`--mdmark-tree-note-start`・`--mdmark-tree-indent` と各行の `--mdmark-tree-depth`）を `tree` に入れ、取り除く関数を返却する */
-function alignNotes({
+const alignNotes = ({
   tree,
   list,
 }: {
   tree: HTMLElement;
   list: HTMLElement;
-}): () => void {
+}): (() => void) => {
   const rows = [...list.querySelectorAll<HTMLElement>(".mdmark-tree-row")];
   const noted = rows.filter((row) =>
     row.querySelector(":scope > .mdmark-tree-note"),
@@ -211,18 +211,18 @@ function alignNotes({
   }
   tree.style.setProperty("--mdmark-tree-note-start", `${Math.ceil(widest)}px`);
   return reset;
-}
+};
 
 /** `render` が出したファイルツリーの注釈の列の位置を測って入れる（Storybook が帯と開閉のボタンを描いたツリーに使用する） */
-export function alignFileTreeNotes(tree: HTMLElement): void {
+export const alignFileTreeNotes = (tree: HTMLElement): void => {
   const list = tree.querySelector<HTMLElement>(":scope > .mdmark-tree-list");
   if (list) {
     alignNotes({ tree, list });
   }
-}
+};
 
 /** ファイルツリー 1 つに、帯・開閉のボタン・コピーを付け、取り除く関数を返却する */
-function attachTree({
+const attachTree = ({
   tree,
   root,
   states,
@@ -230,7 +230,7 @@ function attachTree({
   tree: HTMLElement;
   root: HTMLElement;
   states: PartStates | undefined;
-}): () => void {
+}): (() => void) => {
   const list = tree.querySelector<HTMLElement>(":scope > .mdmark-tree-list");
   if (!list) {
     return () => {};
@@ -459,16 +459,16 @@ function attachTree({
       cleanup();
     }
   };
-}
+};
 
 /** 描いた要素の中のファイルツリーに、帯とコピーのボタン・フォルダの開閉・注釈の列の位置を付け、まとめて削除して `render` の出した状態に戻す関数を返却する */
-export function attachFileTrees({
+export const attachFileTrees = ({
   root,
   states,
 }: {
   root: HTMLElement;
   states?: PartStates;
-}): () => void {
+}): (() => void) => {
   const detachers = ownedElements<HTMLElement>({
     root,
     selector: "div.mdmark-tree",
@@ -478,4 +478,4 @@ export function attachFileTrees({
       detach();
     }
   };
-}
+};

@@ -61,7 +61,7 @@ const API_TARGET = {
 const UNICODE_ESCAPE = ["\\", "u30a2"].join("");
 
 /** 系列 1 つのグラフの定義の行（系列の名前を `name` にする） */
-function chartDefinition(name: string): string[] {
+const chartDefinition = (name: string): string[] => {
   return [
     "{",
     '  "title": "件数",',
@@ -72,23 +72,23 @@ function chartDefinition(name: string): string[] {
     `  "series": [{ "name": "${name}", "points": [1, 2] }]`,
     "}",
   ];
-}
+};
 
 /** 一致の行・始まり・終わりで本文を切り出した文字 */
-function cut(
+const cut = (
   body: string,
   match: { line: number; start: number; end: number },
-): string {
+): string => {
   return (body.split("\n")[match.line - 1] ?? "").slice(match.start, match.end);
-}
+};
 
 /** 本文の頭からの位置を、1 から数える行に修正する */
-function lineOf(body: string, offset: number): number {
+const lineOf = (body: string, offset: number): number => {
   return body.slice(0, offset).split("\n").length;
-}
+};
 
 /** 本文を読み込んだトークンと、文書 `guide` の辞書 */
-function prepare(body: string, index: MdmarkIndex = MATCH_INDEX) {
+const prepare = (body: string, index: MdmarkIndex = MATCH_INDEX) => {
   const { tokens, features } = parseDocument({
     body,
     docId: "guide",
@@ -101,7 +101,7 @@ function prepare(body: string, index: MdmarkIndex = MATCH_INDEX) {
     features,
   });
   return { tokens, dictionary };
-}
+};
 
 // 本文に出たやめた言い方を一致にも参照先にも入れない（正常系）
 test("test_collect_matches_ignores_avoided_terms", async () => {
@@ -132,7 +132,7 @@ test("test_collect_matches_ignores_avoided_terms", async () => {
 });
 
 /** 用語 `ワークスペース`（`ws`）に、やめた言い方 `avoid` を持たせた、文書 `guide`・`api` の索引 */
-function avoidIndex(avoid: string[]): MdmarkIndex {
+const avoidIndex = (avoid: string[]): MdmarkIndex => {
   return {
     schema: 2,
     docs: [
@@ -148,7 +148,7 @@ function avoidIndex(avoid: string[]): MdmarkIndex {
       },
     ],
   };
-}
+};
 
 // 本文に出たやめた言い方の全ての出現を、代わりの用語と位置つきで avoided に返却する（正常系）
 test("test_collect_matches_returns_avoided_terms", async () => {

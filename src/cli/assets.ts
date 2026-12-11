@@ -51,33 +51,35 @@ const KIND_LABELS: Readonly<Record<AssetRef["kind"], string>> = {
 };
 
 /** 相対パスの参照か（絶対 URL・`data:`・`#`・`/` で始まるものを除く） */
-function isRelative(src: string): boolean {
+const isRelative = (src: string): boolean => {
   return (
     src !== "" &&
     !EXTERNAL_PATTERN.test(src) &&
     !src.startsWith("#") &&
     !src.startsWith("/")
   );
-}
+};
 
 /** クエリとフラグメントを除いたパスの拡張子（小文字。`.` を含まない） */
-function extensionOf(src: string): string {
+const extensionOf = (src: string): string => {
   return extname(src.split(/[?#]/, 1)[0] ?? "")
     .slice(1)
     .toLowerCase();
-}
+};
 
 /** 画像の `src` の種類を参照の種類にする */
-function refKindOf(src: string): AssetRef["kind"] {
+const refKindOf = (src: string): AssetRef["kind"] => {
   const kind = mediaKindOf(src);
   return kind === "video" || kind === "audio" ? kind : "image";
-}
+};
 
 /** 本文の位置から行（1 から）を返却する関数 */
-function lineFinder(markdown: string): {
+const lineFinder = (
+  markdown: string,
+): {
   lineStarts: number[];
   lineOf: (offset: number) => number;
-} {
+} => {
   const lineStarts = [0];
   for (const [index, char] of [...markdown].entries()) {
     if (char === "\n") {
@@ -95,16 +97,16 @@ function lineFinder(markdown: string): {
     return line + 1;
   };
   return { lineStarts, lineOf };
-}
+};
 
 /** 画像の `src`。直後の文字に動画の `poster` があれば、それも加える */
-function imageSources({
+const imageSources = ({
   children,
   position,
 }: {
   children: Token[];
   position: number;
-}): Array<{ src: string; kind: AssetRef["kind"] }> {
+}): Array<{ src: string; kind: AssetRef["kind"] }> => {
   const child = children[position] as Token;
   const src = String(child.attrGet("src") ?? "");
   const next = children[position + 1];
@@ -114,16 +116,16 @@ function imageSources({
     { src, kind: refKindOf(src) },
     ...(poster === undefined ? [] : [{ src: poster, kind: "poster" as const }]),
   ];
-}
+};
 
 /** 行内の子 1 つが参照するファイル: 画像・添付のリンク・行内の HTML の `img` */
-function childSources({
+const childSources = ({
   children,
   position,
 }: {
   children: Token[];
   position: number;
-}): Array<{ src: string; kind: AssetRef["kind"] }> {
+}): Array<{ src: string; kind: AssetRef["kind"] }> => {
   const child = children[position] as Token;
   if (child.type === "image") {
     return imageSources({ children, position });
@@ -141,10 +143,10 @@ function childSources({
     }));
   }
   return [];
-}
+};
 
 /** 本文の位置から `src` を探し、記載したままの `src` と位置を返却する（無ければ位置は -1）。markdown-it が符号化した `src` は、記載したままの構造に戻して探す */
-function locateSrc({
+const locateSrc = ({
   markdown,
   parsed,
   cursor,
@@ -152,19 +154,19 @@ function locateSrc({
   markdown: string;
   parsed: string;
   cursor: number;
-}): { src: string; offset: number } {
+}): { src: string; offset: number } => {
   const src = [parsed, decodeSrc(parsed)].find(
     (candidate) => markdown.indexOf(candidate, cursor) >= 0,
   );
   return src === undefined
     ? { src: parsed, offset: -1 }
     : { src, offset: markdown.indexOf(src, cursor) };
-}
+};
 
 /** トークンが参照するファイル（行内の子の順、HTML のブロックの `img` は最後） */
-function tokenSources(
+const tokenSources = (
   token: Token,
-): Array<{ src: string; kind: AssetRef["kind"] }> {
+): Array<{ src: string; kind: AssetRef["kind"] }> => {
   const children = token.children ?? [];
   const sources = children.flatMap((...[_, position]) =>
     childSources({ children, position }),
@@ -189,17 +191,17 @@ function tokenSources(
     );
   }
   return sources;
-}
+};
 
 /** mermaid のノードの `@{ … img: "{パス}" … }` の画像のパス */
-function mermaidImgSources(mermaid: string): string[] {
+const mermaidImgSources = (mermaid: string): string[] => {
   return [...mermaid.matchAll(MERMAID_IMG_PATTERN)].map(
     (match) => match[1] ?? "",
   );
-}
+};
 
 /** markdown-it のトークンから相対パスの参照を、記載した場所つきで記載した順に返却する */
-export function findAssetRefs(markdown: string): LocatedAssetRef[] {
+export const findAssetRefs = (markdown: string): LocatedAssetRef[] => {
   const tokens = new MarkdownIt({ html: true }).parse(markdown, {});
   const { lineStarts, lineOf } = lineFinder(markdown);
   const refs: LocatedAssetRef[] = [];
@@ -220,46 +222,46 @@ export function findAssetRefs(markdown: string): LocatedAssetRef[] {
     }
   }
   return refs;
-}
+};
 
 /** HTML の文字列の `img` の `src` を取得する */
-function imgSources(html: string): string[] {
+const imgSources = (html: string): string[] => {
   return [...html.matchAll(IMG_SRC_PATTERN)].map(
     (match) => match[1] ?? match[2] ?? "",
   );
-}
+};
 
 /** 文書が相対パスで指す画像・動画・音声・`poster`・添付のファイルを、記載した順に返却する */
-export function collectAssetRefs(markdown: string): AssetRef[] {
+export const collectAssetRefs = (markdown: string): AssetRef[] => {
   return findAssetRefs(markdown).map(({ src, kind, line }) => ({
     src,
     kind,
     line,
   }));
-}
+};
 
 /** パーセント符号化を戻す。戻せないときはそのまま返却する */
-function decodeSrc(src: string): string {
+const decodeSrc = (src: string): string => {
   try {
     return decodeURI(src);
   } catch {
     return src;
   }
-}
+};
 
 /** パーセント符号化を戻したパス（クエリとフラグメントを除く） */
-function pathOf(src: string): string {
+const pathOf = (src: string): string => {
   return decodeSrc(src.split(/[?#]/, 1)[0] ?? "");
-}
+};
 
 /** 記載したパスを文書のフォルダで探し、無ければ `assetsRoot` で探して、見つかったファイルの絶対パスを返却する */
-export async function resolveAssetFile({
+export const resolveAssetFile = async ({
   src,
   options,
 }: {
   src: string;
   options: { docDir: string; assetsRoot?: string | undefined };
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   const path = pathOf(src);
   const roots =
     options.assetsRoot === undefined
@@ -276,21 +278,21 @@ export async function resolveAssetFile({
     }
   }
   return undefined;
-}
+};
 
 /** 記載したパスのクエリとフラグメント（`?` か `#` から後ろ） */
-function suffixOf(src: string): string {
+const suffixOf = (src: string): string => {
   const at = src.search(/[?#]/);
   return at < 0 ? "" : src.slice(at);
-}
+};
 
 /** パスの区切りを `/` にする */
-function toPosix(path: string): string {
+const toPosix = (path: string): string => {
   return path.split(sep).join("/");
-}
+};
 
 /** `_files/` の中のコピー先のパス。基準の外のファイルは `external/{名前}` にし、使用しているパスと重なれば `-1`・`-2` を付ける */
-function copyTargetOf({
+const copyTargetOf = ({
   file,
   baseDir,
   used,
@@ -298,7 +300,7 @@ function copyTargetOf({
   file: string;
   baseDir: string;
   used: ReadonlySet<string>;
-}): string {
+}): string => {
   const inside = relative(baseDir, file);
   if (inside !== "" && !inside.startsWith("..") && !isAbsolute(inside)) {
     return toPosix(inside);
@@ -310,15 +312,15 @@ function copyTargetOf({
     name = `external/${stem}-${count}${extension}`;
   }
   return name;
-}
+};
 
 /** ファイルを `_files/` へコピーし、`_files/` の中のパスを返却する。この書き出しでコピー済みのファイルはコピーしない */
-async function copyOnce(options: {
+const copyOnce = async (options: {
   file: string;
   baseDir: string;
   filesDir: string;
   copied: Map<string, string>;
-}): Promise<string> {
+}): Promise<string> => {
   const { file, baseDir, filesDir, copied } = options;
   const known = copied.get(file);
   if (known !== undefined) {
@@ -341,10 +343,10 @@ async function copyOnce(options: {
   }
   copied.set(file, target);
   return target;
-}
+};
 
 /** 文書の動画と音声を `{出力の名前}_files/` へコピーし、Markdown の `src` を HTML からの相対パスに替える。`copied` のファイルはコピーせず同じパスを使用する */
-export async function copyMedia(options: {
+export const copyMedia = async (options: {
   /** 文書の Markdown */
   markdown: string;
   /** 文書の絶対パス */
@@ -357,7 +359,7 @@ export async function copyMedia(options: {
   out: string;
   /** この書き出しでコピーしたファイルから `_files/` の中のパスを参照する表（文書をまたいで共有する） */
   copied: Map<string, string>;
-}): Promise<{ markdown: string; warnings: string[] }> {
+}): Promise<{ markdown: string; warnings: string[] }> => {
   const { markdown, docFile, assetsRoot, baseDir, out, copied } = options;
   const filesName = `${basename(out, extname(out))}_files`;
   const filesDir = join(dirname(out), filesName);
@@ -394,10 +396,10 @@ export async function copyMedia(options: {
     result = `${result.slice(0, offset)}${to}${result.slice(offset + src.length)}`;
   }
   return { markdown: result, warnings };
-}
+};
 
 /** 文書の参照のうち、文書のフォルダにも `assets.root` にも無いものを `missing_file` のずれにする */
-export async function checkMissingFiles(options: {
+export const checkMissingFiles = async (options: {
   /** 文書の Markdown */
   markdown: string;
   /** 文書の絶対パス */
@@ -406,7 +408,7 @@ export async function checkMissingFiles(options: {
   file: string;
   /** `assets.root` の絶対パス */
   assetsRoot?: string | undefined;
-}): Promise<CheckIssue[]> {
+}): Promise<CheckIssue[]> => {
   const issues: CheckIssue[] = [];
   for (const ref of collectAssetRefs(options.markdown)) {
     const found = await resolveAssetFile({
@@ -426,4 +428,4 @@ export async function checkMissingFiles(options: {
     }
   }
   return issues;
-}
+};

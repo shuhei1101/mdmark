@@ -14,9 +14,9 @@ const HEADINGS = [
 ] as const;
 
 /** 属性が値なしの構造（`data-open` か `data-open=""`）で付いているかを返却する */
-function hasBooleanAttribute(tag: string, name: string): boolean {
+const hasBooleanAttribute = (tag: string, name: string): boolean => {
   return new RegExp(`\\s${name}(?=[\\s=>])`).test(tag);
-}
+};
 
 // 見出しを入れ子にし、右端の線とスクリーンリーダー向けの名前を付ける（正常系）
 test("test_render_side_toc", async () => {

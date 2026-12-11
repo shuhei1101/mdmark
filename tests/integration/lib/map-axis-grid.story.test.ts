@@ -11,12 +11,12 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-function openStory(id: string, viewport = WIDE): Promise<Page> {
+const openStory = (id: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-mapaxisgrid--${id}`, viewport);
-}
+};
 
 /** 描いた項目の data-node・形状・矩形・薄くしたか・中の文字 */
-function itemsOf(page: Page) {
+const itemsOf = (page: Page) => {
   return page.locator(".map-axis-item").evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect();
@@ -32,30 +32,30 @@ function itemsOf(page: Page) {
       };
     }),
   );
-}
+};
 
 /** data-node の項目 */
-async function itemOf({ page, id }: { page: Page; id: string }) {
+const itemOf = async ({ page, id }: { page: Page; id: string }) => {
   const item = (await itemsOf(page)).find((entry) => entry.id === id);
   if (!item) throw new Error(`項目 ${id} が無い`);
   return item;
-}
+};
 
 /** 薄くしていない項目の data-node（並べ替えた） */
-async function keptOf(page: Page): Promise<string[]> {
+const keptOf = async (page: Page): Promise<string[]> => {
   return (await itemsOf(page))
     .filter((item) => !item.dim)
     .map((item) => item.id)
     .sort();
-}
+};
 
 /** 項目が互いに重ならないことを確かめる */
-async function expectNoOverlap(page: Page) {
+const expectNoOverlap = async (page: Page) => {
   const items = (await itemsOf(page)).filter((item) => item.shape !== "space");
   for (const [i, a] of items.entries())
     for (const b of items.slice(i + 1))
       expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
-}
+};
 
 // section 4 つ・タスク 8 つのガントチャートで、今日の線と説明のマーカーを描く（Gantt）
 test("test_gantt", async () => {

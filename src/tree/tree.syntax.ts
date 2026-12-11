@@ -42,7 +42,7 @@ const RULE_WIDTH = 4;
 const NOTE_SEPARATOR = /\s#/;
 
 /** 行の頭の字下げと罫線から階層を数え、罫線の後ろの文字を取り出す */
-function readLine(line: string): { depth: number; text: string } {
+const readLine = (line: string): { depth: number; text: string } => {
   let depth = 0;
   let position = 0;
   while (INDENT_UNITS.some((unit) => line.startsWith(unit, position))) {
@@ -54,16 +54,16 @@ function readLine(line: string): { depth: number; text: string } {
     depth += 1;
   }
   return { depth, text: line.slice(position) };
-}
+};
 
 /** 罫線の後ろの文字を、前に空白がある最初の `#` で名前と注釈に分ける */
-function splitNote({
+const splitNote = ({
   text,
   renderNote,
 }: {
   text: string;
   renderNote: (markdown: string) => string;
-}): { name: string; note?: string } {
+}): { name: string; note?: string } => {
   const separator = NOTE_SEPARATOR.exec(text);
   if (!separator) {
     return { name: text.trim() };
@@ -71,16 +71,16 @@ function splitNote({
   const name = text.slice(0, separator.index).trim();
   const note = text.slice(separator.index + separator[0].length).trim();
   return note === "" ? { name } : { name, note: renderNote(note) };
-}
+};
 
 /** 罫線（`├── `・`└── `・`│   ` と ASCII の `|-- `・`` `-- ``・`|   `）と字下げで記載した行を `TreeNode` の入れ子にする。前に空白がある最初の `#` から後ろを注釈にし、`renderNote` で HTML にする。上の行より 2 段以上深い行があれば、その行番号と階層の差を返却する */
-export function parseTree({
+export const parseTree = ({
   source,
   renderNote = escapeHtml,
 }: {
   source: string;
   renderNote?: (markdown: string) => string;
-}): { nodes: TreeNode[] } | { line: number; depth: number } {
+}): { nodes: TreeNode[] } | { line: number; depth: number } => {
   const nodes: TreeNode[] = [];
   // 各階層の最後の項目（次の行の親になる）
   const stack: TreeNode[] = [];
@@ -103,10 +103,12 @@ export function parseTree({
     previous = depth;
   }
   return { nodes };
-}
+};
 
 /** ファイルツリーのマーカーの設定から `depth` と `wrap` を読み込む。`depth` を省いたときは開く階層を入れない */
-export function readTreeOptions(mark: Mark): { open?: string; wrap: boolean } {
+export const readTreeOptions = (
+  mark: Mark,
+): { open?: string; wrap: boolean } => {
   const { depth, wrap } = mark.options;
   const open =
     depth === "all" || typeof depth === "number" ? String(depth) : undefined;
@@ -114,16 +116,16 @@ export function readTreeOptions(mark: Mark): { open?: string; wrap: boolean } {
     ...(open === undefined ? {} : { open }),
     wrap: typeof wrap === "boolean" ? wrap : markDefaults("tree").wrap,
   };
-}
+};
 
 /** 注釈の Markdown を、行内の要素だけの HTML にする。注釈に記載した生の HTML は文字にする（mdmark が出したバッジなどの要素だけ残す） */
-function renderNoteInline({
+const renderNoteInline = ({
   state,
   markdown,
 }: {
   state: StateCore;
   markdown: string;
-}): string {
+}): string => {
   const env = state.env;
   const own = `data-mdmark-own="${envOf(state).nonce}"`;
   const children = (state.md.parseInline(markdown, env)[0]?.children ?? []).map(
@@ -135,7 +137,7 @@ function renderNoteInline({
     },
   );
   return state.md.renderer.renderInline(children, state.md.options, env);
-}
+};
 
 /** 読み込めないファイルツリーの記載の警告 */
 const tooDeepWarning = ({
@@ -153,7 +155,7 @@ const tooDeepWarning = ({
   });
 
 /** `tree` がオンなら、言語 `tree` のコードブロックを読み込んでファイルツリーの部品にする。直前に `tree` のマーカーがあれば `open=` を読み込んで部品へ指定し、読み込めない指定は警告を差し込む。罫線を読み込めなければ警告を差し込み、コードブロックのままにする */
-export function buildFileTrees(state: StateCore): void {
+export const buildFileTrees = (state: StateCore): void => {
   if (!featureOn({ state, name: "tree" })) {
     return;
   }
@@ -190,7 +192,7 @@ export function buildFileTrees(state: StateCore): void {
     );
   }
   state.tokens = out;
-}
+};
 
 /** 言語が `tree` でない `fence` をファイルツリーにする対象か（直前の `code` のマーカーは `previous`） */
 const isPlainTree = ({

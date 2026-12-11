@@ -169,11 +169,11 @@ const URL_ALIAS: MdmarkAlias = {
 };
 
 /** HTML の見出し（`mdmark-term-tip-heading`）の文字を、現れた順に返却する */
-function headings(html: string): string[] {
+const headings = (html: string): string[] => {
   return [...html.matchAll(/class="mdmark-term-tip-heading">([^<]*)</g)].map(
     (found) => found[1] ?? "",
   );
-}
+};
 
 // エイリアスの種類ごとの区分と role を返却する（正常系）
 test("test_render_term_tip_alias", async () => {

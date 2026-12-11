@@ -86,34 +86,37 @@ type TableElement = HTMLElement & {
 };
 
 /** ページに配置した <mdmark-table> */
-function createTable(): TableElement {
+const createTable = (): TableElement => {
   const element = document.createElement("mdmark-table") as TableElement;
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** マイクロタスクを終えるまで待つ */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** 本文の行 */
-function bodyRows(element: HTMLElement): HTMLTableRowElement[] {
+const bodyRows = (element: HTMLElement): HTMLTableRowElement[] => {
   return [
     ...element.querySelectorAll<HTMLTableRowElement>(
       "tbody tr:not(.mdmark-table-empty)",
     ),
   ];
-}
+};
 
 /** 表示している本文の行のキー */
-function shownKeys(element: HTMLElement): string[] {
+const shownKeys = (element: HTMLElement): string[] => {
   return bodyRows(element)
     .filter((row) => !row.hidden)
     .map((row) => row.dataset.key ?? "");
-}
+};
 
 /** 列の見出しの並べ替えのボタン */
-function sortButton(element: HTMLElement, column: number): HTMLButtonElement {
+const sortButton = (
+  element: HTMLElement,
+  column: number,
+): HTMLButtonElement => {
   const button = element
     .querySelectorAll<HTMLTableCellElement>("thead th")
     [column]?.querySelector<HTMLButtonElement>(".mdmark-sort");
@@ -121,10 +124,10 @@ function sortButton(element: HTMLElement, column: number): HTMLButtonElement {
     throw new Error("並べ替えのボタンがありません");
   }
   return button;
-}
+};
 
 /** 状態の列の絞り込みで値を 1 つ選ぶ */
-function filterState(element: HTMLElement, value: string): void {
+const filterState = (element: HTMLElement, value: string): void => {
   element.querySelector<HTMLButtonElement>(".mdmark-filter")?.click();
   const drawer = element.querySelector<HTMLElement>(
     ".mdmark-filter-drawer:not([hidden])",
@@ -134,7 +137,7 @@ function filterState(element: HTMLElement, value: string): void {
       []),
   ].find((input) => input.closest("label")?.textContent?.includes(value));
   checkbox?.click();
-}
+};
 
 // 登録する前に代入したプロパティで描く（正常系）
 test("test_connected_callback_when_upgraded", async () => {
@@ -455,12 +458,12 @@ test("test_render_now_when_state_assigned", async () => {
 });
 
 /** 行のキーの入力を持つ 5 行の表（行のキーは T-1〜T-5） */
-function createKeyedTable(
+const createKeyedTable = (
   validateKey: (params: {
     key: string;
     values: Record<string, string>;
   }) => string | null,
-): TableElement {
+): TableElement => {
   const element = createTable();
   element.columns = columns();
   element.rows = rows().map((row, index) => ({
@@ -469,10 +472,10 @@ function createKeyedTable(
   }));
   element.features = { add: { keyTitle: "行のキー", validateKey } };
   return element;
-}
+};
 
 /** 入力行を開き、行のキーを入れて「追加」を押す */
-function submitKey(element: HTMLElement, key: string): void {
+const submitKey = (element: HTMLElement, key: string): void => {
   if (!element.querySelector(".mdmark-table-add-input")) {
     element
       .querySelector<HTMLButtonElement>(".mdmark-table-add-button")
@@ -491,7 +494,7 @@ function submitKey(element: HTMLElement, key: string): void {
       '.mdmark-table-add-input [data-add-action="submit"]',
     )
     ?.click();
-}
+};
 
 /** 入力行の誤りの文言（無ければ null） */
 const addError = (element: HTMLElement): string | null =>
@@ -625,7 +628,7 @@ test("test_focus_row", async () => {
 });
 
 /** セルの文字の `offset` 文字目の前を座標つきで押す */
-function clickBefore(cell: HTMLElement, offset: number): void {
+const clickBefore = (cell: HTMLElement, offset: number): void => {
   const node = [...cell.childNodes].find(
     (child) => child.nodeType === Node.TEXT_NODE,
   );
@@ -644,7 +647,7 @@ function clickBefore(cell: HTMLElement, offset: number): void {
       clientY: rect.top + rect.height / 2,
     }),
   );
-}
+};
 
 // 列の editCaret を要素の editCaret より優先する（正常系）
 test("test_render_now_when_edit_caret", async () => {

@@ -8,25 +8,25 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ビューのストーリーを開く */
-function open(id: string): Promise<Page> {
+const open = (id: string): Promise<Page> => {
   return holder.openStory(`parts-view--${id}`);
-}
+};
 
 /** ボードの列の見出しの値を、並びの順に返却する */
-function columnNames(page: Page): Promise<string[]> {
+const columnNames = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-view-column-name")
     .allInnerTexts()
     .then((names) => names.map((name) => name.trim()));
-}
+};
 
 /** ボードの列の見出しの項目の数を、並びの順に返却する */
-function columnCounts(page: Page): Promise<string[]> {
+const columnCounts = (page: Page): Promise<string[]> => {
   return page.locator(".mdmark-view-column-count").allInnerTexts();
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行の数 */
-function visibleRows(page: Page): Promise<number> {
+const visibleRows = (page: Page): Promise<number> => {
   return page.evaluate(
     () =>
       [
@@ -35,23 +35,23 @@ function visibleRows(page: Page): Promise<number> {
         ),
       ].filter((row) => !row.hidden).length,
   );
-}
+};
 
 /** 切り替えのボタンの `aria-pressed` を返却する */
-function pressed({
+const pressed = ({
   page,
   mode,
 }: {
   page: Page;
   mode: "board" | "table";
-}): Promise<string | null> {
+}): Promise<string | null> => {
   return page
     .locator(`.mdmark-view-switch-item[data-mode="${mode}"]`)
     .getAttribute("aria-pressed");
-}
+};
 
 /** ボードと表形式のうち、隠れているほうを返却する */
-function hiddenView(page: Page): Promise<string[]> {
+const hiddenView = (page: Page): Promise<string[]> => {
   return page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLElement>(
@@ -61,16 +61,16 @@ function hiddenView(page: Page): Promise<string[]> {
       .filter((view) => view.hidden)
       .map((view) => view.className),
   );
-}
+};
 
 /** ボードの列の見出しのアイコンの形状を、並びの順に返却する */
-function columnIcons(page: Page): Promise<string[]> {
+const columnIcons = (page: Page): Promise<string[]> => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-view-column-head svg")].map(
       (icon) => icon.innerHTML,
     ),
   );
-}
+};
 
 // 状態の列の値ごとの列に、タイトルと残りの列を並べたボードで開く（Board）
 test("test_board", async () => {
@@ -324,14 +324,14 @@ test("test_table_selected", async () => {
 });
 
 /** 項目の無い列の空の枠の文言（列の並びの順。空の枠の無い列は `null`） */
-function emptyTexts(page: Page): Promise<Array<string | null>> {
+const emptyTexts = (page: Page): Promise<Array<string | null>> => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-view-column")].map((column) => {
       const empty = column.querySelector(".mdmark-view-column-empty");
       return empty ? (empty.textContent?.trim() ?? "") : null;
     }),
   );
-}
+};
 
 // order と保留の列の空の文言を指定したボードで開く（OrderedWithEmpty）
 test("test_ordered_with_empty", async () => {

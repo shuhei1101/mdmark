@@ -16,14 +16,14 @@ const loadTermTip = () => import("../../../../src/knowledge/term-tip.part.ts");
 const detachers: Array<() => void> = [];
 
 /** 意味だけのツールチップを持つ単語の HTML */
-async function termHtml(): Promise<string> {
+const termHtml = async (): Promise<string> => {
   const { renderTermTip } = await loadTermTip();
   return renderTermTip({
     text: "ワークスペース",
     id: "tip",
     meaning: "話し合いの記録を配置するフォルダ",
   });
-}
+};
 
 /** ポインターを画面の右下の単語の無い位置へ移す（前のテストが残したポインターの位置で単語に `:hover` が該当しないようにする） */
 const movePointerToCorner = async (): Promise<void> => {
@@ -36,11 +36,11 @@ const movePointerToCorner = async (): Promise<void> => {
 };
 
 /** 今フォーカスのある要素にキーを押す */
-function press(key: string): void {
+const press = (key: string): void => {
   document.activeElement?.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true }),
   );
-}
+};
 
 beforeAll(() => {
   addStyles();
@@ -154,7 +154,7 @@ test("test_attach_term_tips_when_no_room_above", async () => {
 });
 
 /** `command` のエイリアスの単語とツールチップの HTML */
-async function commandHtml(): Promise<string> {
+const commandHtml = async (): Promise<string> => {
   const { renderTermTip } = await loadTermTip();
   return renderTermTip({
     text: "単体テスト",
@@ -168,7 +168,7 @@ async function commandHtml(): Promise<string> {
       command: "npm run test:unit",
     },
   });
-}
+};
 
 // コピーのボタンでコマンドを記載し、ボタンとスクリーンリーダー向けの要素で通知し、待った後に戻す（正常系）
 test("test_attach_term_tips_copy_command", async () => {
@@ -242,19 +242,19 @@ test("test_attach_term_tips_copy_command_denied", async () => {
 });
 
 /** ポインターの種類を指定したポインターのイベント */
-function pointer(type: string, pointerType: string): PointerEvent {
+const pointer = (type: string, pointerType: string): PointerEvent => {
   return new PointerEvent(type, {
     pointerType,
     bubbles: type === "pointerdown" || type === "pointerup",
   });
-}
+};
 
 /**
  * 単語へのタッチのタップを、実際の順序（`pointerenter`・`pointerdown`・`pointerup`・`pointerleave` の後にフォーカス）で発生させる。
  * `pointerenter`・`pointerleave` は泡立たないため、ブラウザと同じく単語の枠と単語の両方に送信する。
  * `focus()` は既にフォーカスを持つ単語では `focus` を発火しない
  */
-function tap(wrap: HTMLElement, term: HTMLElement): void {
+const tap = (wrap: HTMLElement, term: HTMLElement): void => {
   wrap.dispatchEvent(pointer("pointerenter", "touch"));
   term.dispatchEvent(pointer("pointerenter", "touch"));
   term.dispatchEvent(pointer("pointerdown", "touch"));
@@ -262,20 +262,22 @@ function tap(wrap: HTMLElement, term: HTMLElement): void {
   term.dispatchEvent(pointer("pointerleave", "touch"));
   wrap.dispatchEvent(pointer("pointerleave", "touch"));
   term.focus();
-}
+};
 
 /** 単語の枠と単語を取り出す */
-function termParts(root: HTMLElement): {
+const termParts = (
+  root: HTMLElement,
+): {
   wrap: HTMLElement;
   term: HTMLElement;
-} {
+} => {
   const wrap = root.querySelector<HTMLElement>(".mdmark-term-wrap");
   const term = root.querySelector<HTMLElement>(".mdmark-term");
   if (!wrap || !term) {
     throw new Error("用語の単語が描かれていない");
   }
   return { wrap, term };
-}
+};
 
 // タッチの 1 回のタップで開き、もう一度のタップで閉じる（正常系）
 test("test_attach_term_tips_when_touch_tapped", async () => {
@@ -366,24 +368,24 @@ test("test_attach_term_tips_when_mouse_pressed", async () => {
 });
 
 /** 先頭の列をピン止めした表の HTML。見出しの行を高くし、本文の 1 行目のセルの上に開いたツールチップが見出し行と重なるようにする */
-function pinnedTableHtml(options: {
+const pinnedTableHtml = (options: {
   headFirst?: string;
   headSecond?: string;
   bodyFirst?: string;
-}): string {
+}): string => {
   const {
     headFirst = "用語",
     headSecond = "説明",
     bodyFirst = "項目",
   } = options;
   return `<div class="mdmark-table"><table><thead><tr><th class="is-pinned-col" style="left: 0; height: 240px">${headFirst}</th><th style="height: 240px">${headSecond}</th></tr></thead><tbody><tr><td class="is-pinned-col" style="left: 0">${bodyFirst}</td><td>説明の文</td></tr></tbody></table></div>`;
-}
+};
 
 /** 要素の中の点 (x, y) で一番手前に描かれる要素が、`container` の中にあるか */
-function frontmostWithin(container: Element, x: number, y: number): boolean {
+const frontmostWithin = (container: Element, x: number, y: number): boolean => {
   const hit = document.elementFromPoint(x, y);
   return hit !== null && container.contains(hit);
-}
+};
 
 // ピン止めした列のセルの中のツールチップを、上に開いたときに留めた見出し行より手前に描く（正常系）
 test("test_attach_term_tips_when_in_pinned_cell", async () => {

@@ -245,9 +245,9 @@ export const DEFAULT_LIBRARIES: Record<string, LibraryEntry> = {};
 export const MARK_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
 
 /** 機能は、知っているものだけを真偽値で置き換える */
-function resolveFeatures(
+const resolveFeatures = (
   given: MdmarkConfig["features"],
-): Record<string, boolean> {
+): Record<string, boolean> => {
   const features = { ...DEFAULT_FEATURES };
   for (const name of Object.keys(DEFAULT_FEATURES)) {
     const value = given?.[name];
@@ -256,16 +256,16 @@ function resolveFeatures(
     }
   }
   return features;
-}
+};
 
 /** 対応表は、既定の行をコピーしてから設定の行を重ねる。既定にある名前は URL だけを置き換え、無い名前は図のマーカーとして追加する */
-function resolveLibraries({
+const resolveLibraries = ({
   given,
   defaultLibraries,
 }: {
   given: MdmarkConfig["libraries"];
   defaultLibraries: Record<string, LibraryEntry>;
-}): Record<string, LibraryEntry> {
+}): Record<string, LibraryEntry> => {
   const libraries: Record<string, LibraryEntry> = {};
   for (const [name, entry] of Object.entries(defaultLibraries)) {
     libraries[name] = { ...entry };
@@ -280,25 +280,33 @@ function resolveLibraries({
     libraries[name] = existing ? { ...existing, url } : { url, figure: true };
   }
   return libraries;
-}
+};
 
 /** 出す場所は、本文の用語などは bottom だけ、図は top だけを受け、他の値は既定にする */
-function resolveTooltips(
+const resolveTooltips = (
   tooltips: MdmarkConfig["tooltips"],
-): ResolvedConfig["tooltips"] {
+): ResolvedConfig["tooltips"] => {
   return {
     placement: tooltips?.placement === "bottom" ? "bottom" : "top",
     diagramPlacement: tooltips?.diagramPlacement === "top" ? "top" : "bottom",
   };
-}
+};
 
 /** 読み込み先の URL は、文字列のときだけ受け、他の値は既定にする */
-function urlOr({ url, fallback }: { url: unknown; fallback: string }): string {
+const urlOr = ({
+  url,
+  fallback,
+}: {
+  url: unknown;
+  fallback: string;
+}): string => {
   return typeof url === "string" ? url : fallback;
-}
+};
 
 /** 表の設定。ピン止めの動きは through だけを受け、他の値は each にする。既定の列を留めるかは true だけを受け、他の値は false にする。長文の列の最小の幅は、0 より大きい有限の数だけを受け、他の値は既定にする */
-function resolveTable(table: MdmarkConfig["table"]): ResolvedConfig["table"] {
+const resolveTable = (
+  table: MdmarkConfig["table"],
+): ResolvedConfig["table"] => {
   const requestedMin = table?.long_column_min;
   const valid =
     typeof requestedMin === "number" &&
@@ -309,12 +317,12 @@ function resolveTable(table: MdmarkConfig["table"]): ResolvedConfig["table"] {
     pinDefault: table?.pin_default === true,
     longColumnMin: valid ? requestedMin : DEFAULT_LONG_COLUMN_MIN_EM,
   };
-}
+};
 
 /** 部品の文言は、空でない文字列だけを受け、他の値は既定にする */
-function resolveLabels(
+const resolveLabels = (
   labels: MdmarkConfig["labels"],
-): ResolvedConfig["labels"] {
+): ResolvedConfig["labels"] => {
   const paramCopy = labels?.paramCopy;
   return {
     paramCopy:
@@ -322,7 +330,7 @@ function resolveLabels(
         ? paramCopy
         : DEFAULT_LABELS.paramCopy,
   };
-}
+};
 
 /** 設定とページの設定の `media.width`・`media.max-height` が合うべき書式（`1%` 〜 `100%` の整数の %） */
 export const MEDIA_PERCENT_PATTERN = /^(?:100|[1-9][0-9]?)%$/;
@@ -356,12 +364,12 @@ const resolveMedia = (
 });
 
 /** 利用側の設定に既定を当て、型の合わない値を落とした設定を返却する */
-export function resolveConfig(options: {
+export const resolveConfig = (options: {
   /** 利用側の設定 */
   config?: MdmarkConfig;
   /** 既定の対応表（単体テストで差し替える） */
   defaultLibraries?: Record<string, LibraryEntry>;
-}): ResolvedConfig {
+}): ResolvedConfig => {
   const { config = {}, defaultLibraries = DEFAULT_LIBRARIES } = options;
   return {
     features: resolveFeatures(config.features),
@@ -392,7 +400,7 @@ export function resolveConfig(options: {
     labels: resolveLabels(config.labels),
     map: resolveMapConfig(config.map),
   };
-}
+};
 
 /** コードブロックとファイルツリーの設定: `wrap` は `true` のときだけ `true` */
 const resolveCode = (code: MdmarkConfig["code"]): ResolvedConfig["code"] => ({

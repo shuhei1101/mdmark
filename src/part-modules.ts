@@ -77,16 +77,16 @@ export const mermaidByLoader = new Map<
 const importByUrl: ImportModule = (url) => import(/* @vite-ignore */ url);
 
 /** エラーに読み込んだ URL を `cause` として持たせる。持っていれば変えない */
-function withUrl({ error, url }: { error: unknown; url: string }): Error {
+const withUrl = ({ error, url }: { error: unknown; url: string }): Error => {
   if (error instanceof Error) {
     error.cause ??= url;
     return error;
   }
   return new Error(String(error), { cause: url });
-}
+};
 
 /** 部品のモジュールを読み込み、export の構造を確認して返却する。`url` はエラーの `cause` と戻り値に持たせる */
-async function readPartModule({
+const readPartModule = async ({
   name,
   url,
   importModule,
@@ -94,7 +94,7 @@ async function readPartModule({
   name: PartName;
   url: string;
   importModule: ImportModule;
-}): Promise<LoadedPart<PartName>> {
+}): Promise<LoadedPart<PartName>> => {
   let module: Record<string, unknown>;
   try {
     module = await importModule(url);
@@ -112,10 +112,10 @@ async function readPartModule({
     }
   }
   return { url, module: module as unknown as PartModules[PartName] };
-}
+};
 
 /** `baseUrl` の隣の配布ファイルを読み込む。URL を作れないときは同期で投げずに reject し、エラーの `cause` に配布ファイルの名前を持たせる */
-async function readSiblingPartModule({
+const readSiblingPartModule = async ({
   name,
   importModule,
   baseUrl,
@@ -123,7 +123,7 @@ async function readSiblingPartModule({
   name: PartName;
   importModule: ImportModule;
   baseUrl: string;
-}): Promise<LoadedPart<PartName>> {
+}): Promise<LoadedPart<PartName>> => {
   let url: string;
   try {
     url = new URL(`./${PART_MODULE_FILES[name]}`, baseUrl).href;
@@ -131,10 +131,10 @@ async function readSiblingPartModule({
     throw withUrl({ error, url: PART_MODULE_FILES[name] });
   }
   return readPartModule({ name, url, importModule });
-}
+};
 
 /** 部品の配布ファイルをページの中で 1 回だけ読み込み、export の構造を確認して返却する。読み込めない・構造が合わない・隣の URL を作れないときは元のエラーで reject し、エラーの `cause` に URL（作れないときは配布ファイルの名前）を持たせる */
-export function loadPartModule<Name extends PartName>({
+export const loadPartModule = <Name extends PartName>({
   name,
   importModule = importByUrl,
   baseUrl = import.meta.url,
@@ -142,7 +142,7 @@ export function loadPartModule<Name extends PartName>({
   name: Name;
   importModule?: ImportModule;
   baseUrl?: string;
-}): Promise<LoadedPart<Name>> {
+}): Promise<LoadedPart<Name>> => {
   const loaded = partModules.get(name);
   if (loaded !== undefined) {
     return loaded as Promise<LoadedPart<Name>>;
@@ -158,12 +158,12 @@ export function loadPartModule<Name extends PartName>({
         });
   partModules.set(name, loading);
   return loading as Promise<LoadedPart<Name>>;
-}
+};
 
 /** `setPartModuleLoader` で `mermaid` に指定した関数をページの中で 1 回だけ呼び、その Promise を返却する。指定が無ければ `undefined` を返却する。関数が拒否するか同期で投げたときは元のエラーで reject する。構造の確認は呼ぶ側（mermaid.ts）がする */
-export function loadMermaidByLoader():
+export const loadMermaidByLoader = ():
   | Promise<Record<string, unknown>>
-  | undefined {
+  | undefined => {
   const loaded = mermaidByLoader.get("mermaid");
   if (loaded !== undefined) {
     return loaded;
@@ -175,16 +175,16 @@ export function loadMermaidByLoader():
   const loading = (async () => loader())();
   mermaidByLoader.set("mermaid", loading);
   return loading;
-}
+};
 
 /** 部品か mermaid のモジュールの読み込みを、モジュールを返却する関数に差し替える。`dist/index.js` の公開関数で、書き出した HTML の起動の処理も呼ぶ。名前か関数が誤っていると `TypeError` を投げ、差し替えを変えない */
-export function setPartModuleLoader({
+export const setPartModuleLoader = ({
   name,
   loader,
 }: {
   name: PartLoaderName;
   loader: () => Promise<Record<string, unknown>>;
-}): void {
+}): void => {
   if (!PART_LOADER_NAMES.includes(name)) {
     throw new TypeError(
       `name は ${PART_LOADER_NAMES.join("・")} のどれかを指定してください: ${String(name)}`,
@@ -194,4 +194,4 @@ export function setPartModuleLoader({
     throw new TypeError("loader はモジュールを返却する関数を指定してください");
   }
   partModuleLoaders.set(name, loader);
-}
+};

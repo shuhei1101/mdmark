@@ -41,18 +41,18 @@ const MEDIA_SAMPLE_DIR = fileURLToPath(
 );
 
 /** 見本の動画（mp4）・音声（mp3）・動く GIF の中身を読み込む */
-export async function readMediaSamples(): Promise<{
+export const readMediaSamples = async (): Promise<{
   mp4: Buffer;
   mp3: Buffer;
   gif: Buffer;
-}> {
+}> => {
   const [mp4, mp3, gif] = await Promise.all(
     ["demo.mp4", "voice.mp3", "build.gif"].map((name) =>
       readFile(join(MEDIA_SAMPLE_DIR, name)),
     ),
   );
   return { mp4: mp4 as Buffer, mp3: mp3 as Buffer, gif: gif as Buffer };
-}
+};
 
 /** 外部ライブラリの代役: `draw` でマーカーの場所の文字を `drawn:` と `options.items` を `,` で結んだものにする */
 export const TEST_LIB_SOURCE = `export function draw({ slot, options }) {
@@ -100,7 +100,9 @@ export const VIEW_SOURCE = [
 ].join("\n");
 
 /** 色分けのライブラリの本体と `typescript` のモジュールを、`vendor/highlightjs/es/` の下のファイルの中身にして返却する */
-export async function readHighlightVendor(): Promise<Record<string, string>> {
+export const readHighlightVendor = async (): Promise<
+  Record<string, string>
+> => {
   const vendor: Record<string, string> = {};
   for (const file of ["core.min.js", "languages/typescript.min.js"]) {
     vendor[`vendor/highlightjs/es/${file}`] = await readFile(
@@ -114,7 +116,7 @@ export async function readHighlightVendor(): Promise<Record<string, string>> {
     );
   }
   return vendor;
-}
+};
 
 /** 利用側の CSS の見本: 角丸の変数を上書きする */
 export const THEME_SOURCE = ".mdmark { --mdmark-radius: 0px; }\n";
@@ -126,7 +128,7 @@ export const NO_SETTINGS = join(
 );
 
 /** ビルドした `dist/cli.js` を、`cwd` で子プロセスとして実行する。終了コードが 0 以外でも例外を投げず、結果を返却する。`env` で環境変数を追加する（`MDMARK_CONFIG` の既定は `NO_SETTINGS`） */
-export async function runCli({
+export const runCli = async ({
   args,
   cwd,
   env = {},
@@ -134,7 +136,7 @@ export async function runCli({
   args: string[];
   cwd: string;
   env?: Record<string, string>;
-}): Promise<CliResult> {
+}): Promise<CliResult> => {
   const cli = join(inject("builtRoot"), "dist", "cli.js");
   try {
     const { stdout, stderr } = await execFileAsync(
@@ -151,10 +153,10 @@ export async function runCli({
       stderr: failed.stderr ?? "",
     };
   }
-}
+};
 
 /** テストごとに作った一時フォルダを削除する。一時フォルダを作る関数を返却する */
-export function useTempDirs(): () => Promise<string> {
+export const useTempDirs = (): (() => Promise<string>) => {
   const created: string[] = [];
   afterEach(async () => {
     await Promise.all(
@@ -166,30 +168,30 @@ export function useTempDirs(): () => Promise<string> {
     created.push(dir);
     return dir;
   };
-}
+};
 
 /** フォルダの下にファイルを書き込む（親のフォルダは作る） */
-export async function writeFiles({
+export const writeFiles = async ({
   root,
   files,
 }: {
   root: string;
   files: Record<string, string | Uint8Array>;
-}): Promise<void> {
+}): Promise<void> => {
   for (const [path, content] of Object.entries(files)) {
     const file = join(root, path);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content);
   }
-}
+};
 
 /** フォルダで git を 1 回呼び、標準出力を返却する */
-export async function git(
+export const git = async (
   ...[cwd, ...args]: [cwd: string, ...args: string[]]
-): Promise<string> {
+): Promise<string> => {
   const { stdout } = await execFileAsync("git", args, { cwd });
   return stdout;
-}
+};
 
 /** 最初のコミットに付けるタグの名前 */
 export const BASE_TAG = "base";
@@ -219,9 +221,9 @@ const CHANGE_TOGETHER_INDEX = [
  * `mdmark init` の雛形に、互いを `change_together` で記載した文書 `a`・`b` を追加した git のフォルダを作る。
  * 全てをコミットしてタグ `base` を付け、その後 `a.mark.md` だけを書き換えてコミットする
  */
-export async function createChangeTogetherDir(
+export const createChangeTogetherDir = async (
   createTempDir: () => Promise<string>,
-): Promise<string> {
+): Promise<string> => {
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
   await writeFiles({
@@ -246,12 +248,12 @@ export async function createChangeTogetherDir(
   await git(dir, "add", "-A");
   await git(dir, "commit", "-q", "-m", "a を書き換える");
   return dir;
-}
+};
 
 /** 標準出力・標準エラーを行に分ける（空行は除く） */
-export function linesOf(text: string): string[] {
+export const linesOf = (text: string): string[] => {
   return text.split("\n").filter((line) => line !== "");
-}
+};
 
 /** 書き出した HTML を、1 つだけ空のフォルダへコピーして file:// で開いた結果 */
 export type OpenedHtml = {
@@ -262,14 +264,16 @@ export type OpenedHtml = {
 };
 
 /** テストファイルの間で使用する、Chromium の起動と終了と、書き出した HTML を開く関数を返却する */
-export function useBrowser(createTempDir: () => Promise<string>): {
+export const useBrowser = (
+  createTempDir: () => Promise<string>,
+): {
   openHtml: (
     htmlFile: string,
     size?: { width: number; height: number },
   ) => Promise<OpenedHtml>;
   openWithFiles: (htmlFile: string, filesDir: string) => Promise<OpenedHtml>;
   openWithCsp: (htmlFile: string) => Promise<CspOpenedHtml>;
-} {
+} => {
   let browser: Browser | undefined;
   beforeAll(async () => {
     browser = await chromium.launch();
@@ -334,7 +338,7 @@ export function useBrowser(createTempDir: () => Promise<string>): {
       return { page, externalRequests: () => requests };
     },
   };
-}
+};
 
 /** `blob:` と `data:` のスクリプトを許さない CSP。動的 `import()` で読み込むスクリプトも、ページ自身のほかは許さない */
 export const STRICT_SCRIPT_CSP = "script-src 'unsafe-inline'";
@@ -354,13 +358,13 @@ export type CspOpenedHtml = {
 };
 
 /** HTML を `STRICT_SCRIPT_CSP` のヘッダーを付けて返却する手元のサーバーを起動し、Chromium で開く */
-export async function openWithCsp({
+export const openWithCsp = async ({
   browser,
   htmlFile,
 }: {
   browser: Browser;
   htmlFile: string;
-}): Promise<CspOpenedHtml> {
+}): Promise<CspOpenedHtml> => {
   const html = await readFile(htmlFile);
   const server = createServer((...[_request, response]) => {
     response.writeHead(200, {
@@ -415,10 +419,10 @@ export async function openWithCsp({
       });
     },
   };
-}
+};
 
 /** mermaid（`mermaid@12.3.0` の `dist/` の ES モジュールと chunk）を `dir` の `vendor/mermaid/` に写す */
-export async function copyMermaidVendor(dir: string): Promise<void> {
+export const copyMermaidVendor = async (dir: string): Promise<void> => {
   const source = fileURLToPath(
     new URL("../../node_modules/mermaid/dist/", import.meta.url),
   );
@@ -431,14 +435,14 @@ export async function copyMermaidVendor(dir: string): Promise<void> {
     join(dir, "vendor", "mermaid", "chunks", "mermaid.esm.min"),
     { recursive: true },
   );
-}
+};
 
 /** HTML の script 要素の中の動的 `import()` の呼び出しの数 */
-export function countDynamicImportsInScripts(html: string): number {
+export const countDynamicImportsInScripts = (html: string): number => {
   return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
     .map((match) => (match[1] ?? "").match(/\bimport\s*\(/g)?.length ?? 0)
     .reduce((...[sum, count]) => sum + count, 0);
-}
+};
 
 /** map の設定（`map.kinds` の store・`map.lines` の -.->・`map.node_fit: width`）の YAML の行 */
 export const MAP_STORE_CONFIG = [
@@ -472,12 +476,14 @@ export const mapStoreDoc = (title: string, links = ""): string =>
   ].join("\n");
 
 /** 既定で隠して書き出した HTML の map の図で、`doc` のノードの種類の行と、`doc->read` の線を読む（図とアイコンが描かれるまで待つ） */
-export async function readMapStore(page: Page): Promise<{
+export const readMapStore = async (
+  page: Page,
+): Promise<{
   label: string;
   shape: string | undefined;
   color: string | undefined;
   dash: string | null;
-}> {
+}> => {
   await page.waitForSelector(
     'article figure.zq-diagram[data-diagram="map"] .zq-diagram-node[data-node="doc"] .zq-diagram-node-kind svg',
     { timeout: 60_000 },
@@ -496,4 +502,4 @@ export async function readMapStore(page: Page): Promise<{
           ?.getAttribute("stroke-dasharray") ?? null,
     };
   });
-}
+};

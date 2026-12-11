@@ -43,7 +43,7 @@ const fetchByUrl: FetchText = async (url) => {
 };
 
 /** URL の import を `fetchText` で読み込んでまとめる esbuild のプラグイン。取得したモジュールの中の import は、そのモジュールの URL を基準に解く */
-export function urlPlugin(fetchText: FetchText): Plugin {
+export const urlPlugin = (fetchText: FetchText): Plugin => {
   return {
     name: URL_NAMESPACE,
     setup(pluginBuild) {
@@ -67,7 +67,7 @@ export function urlPlugin(fetchText: FetchText): Plugin {
       );
     },
   };
-}
+};
 
 /** 入口とファイルのパスの import を `node:fs/promises` で読み込む esbuild のプラグイン */
 const localPlugin: Plugin = {
@@ -92,7 +92,7 @@ const localPlugin: Plugin = {
 };
 
 /** URL かファイルのモジュールを、import する先も含めて指定した esbuild の `build` で 1 つの ES モジュールのコードにまとめる。届かない・まとめられないときは例外を投げずに理由を返却する */
-export async function bundleModule({
+export const bundleModule = async ({
   entry,
   baseDir,
   deps,
@@ -100,7 +100,7 @@ export async function bundleModule({
   entry: string;
   baseDir: string;
   deps: { fetchText?: FetchText; build: BuildFunction };
-}): Promise<{ code: string } | { error: string }> {
+}): Promise<{ code: string } | { error: string }> => {
   const { fetchText, build } = deps;
   try {
     const result = await build({
@@ -126,10 +126,12 @@ export async function bundleModule({
       error instanceof Error ? error.message.split("\n")[0] : String(error);
     return { error: `${entry}: ${reason}` };
   }
-}
+};
 
 /** 同じ URL を 1 回だけ読み込む `FetchText` を返却する。拒否した読み込みも記録し、再読み込みしない */
-export function cacheFetchText(fetchText: FetchText = fetchByUrl): FetchText {
+export const cacheFetchText = (
+  fetchText: FetchText = fetchByUrl,
+): FetchText => {
   const cache = new Map<string, Promise<string>>();
   return (url) => {
     let pending = cache.get(url);
@@ -139,4 +141,4 @@ export function cacheFetchText(fetchText: FetchText = fetchByUrl): FetchText {
     }
     return pending;
   };
-}
+};

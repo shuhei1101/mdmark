@@ -11,12 +11,12 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 1280, height: 800 };
 
 /** カードの格子のストーリーを開く */
-function open(id: string, viewport = WIDE_VIEWPORT): Promise<Page> {
+const open = (id: string, viewport = WIDE_VIEWPORT): Promise<Page> => {
   return holder.openStory(`parts-cardgrid--${id}`, viewport);
-}
+};
 
 /** カードごとの要素・文字・位置と、格子の列の数 */
-function readGrid(page: Page) {
+const readGrid = (page: Page) => {
   return page.evaluate(() => {
     const grid = document.querySelector("ul.mdmark-card-grid") as HTMLElement;
     const cards = [...grid.querySelectorAll(":scope > li")].map((li) => {
@@ -48,7 +48,7 @@ function readGrid(page: Page) {
     });
     return { cards, listStyle: getComputedStyle(grid).listStyleType };
   });
-}
+};
 
 // リンクのカードを、アイコン・タイトル・説明で入るだけ横に並べる（Wide）
 test("test_wide", async () => {

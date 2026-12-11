@@ -36,7 +36,7 @@ const LANGUAGES: Record<string, unknown> = {
 };
 
 /** 行に分けない typescript のコードブロックと、行番号を付けて 3 行に分けた yaml のコードブロックを持つ要素を作る */
-function createRoot(): HTMLElement {
+const createRoot = (): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML =
     renderCodeBlock({
@@ -54,10 +54,10 @@ function createRoot(): HTMLElement {
       syntax: "yaml",
     });
   return root;
-}
+};
 
 /** 本体と言語のモジュールを返却し、`failing` の URL は拒否する読み込みの関数を作る */
-function createImport(failing: Record<string, Error> = {}) {
+const createImport = (failing: Record<string, Error> = {}) => {
   const hljs = core.newInstance();
   return vi.fn<SyntaxImport>(async (url) => {
     const error = failing[url];
@@ -70,7 +70,7 @@ function createImport(failing: Record<string, Error> = {}) {
     const name = /\/([a-z]+)\.min\.js$/.exec(url)?.[1] ?? "yaml";
     return { default: LANGUAGES[name] };
   });
-}
+};
 
 /** 色分けの `span` を持つ `code` を返却する */
 const coloredCodes = (root: HTMLElement): HTMLElement[] =>

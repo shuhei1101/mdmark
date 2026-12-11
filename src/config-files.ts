@@ -50,19 +50,19 @@ export type CheckConfig = {
 };
 
 /** 値が連想配列（`null`・配列を除くオブジェクト）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
 /** 値が文字列だけの並びか */
-function isStringArray(value: unknown): value is string[] {
+const isStringArray = (value: unknown): value is string[] => {
   return (
     Array.isArray(value) && value.every((item) => typeof item === "string")
   );
-}
+};
 
 /** 設定のずれ 1 件を作る */
-function schemaIssue({
+const schemaIssue = ({
   file,
   where,
   message,
@@ -70,9 +70,9 @@ function schemaIssue({
   file: string;
   where: string;
   message: string;
-}): CheckIssue {
+}): CheckIssue => {
   return { file, where, kind: "schema", message };
-}
+};
 
 /** `build` のキー 1 つを検め、合わなければ通知する場所と文言を返却する */
 type BuildRule = (
@@ -132,9 +132,9 @@ const BUILD_RULES: BuildRule[] = [
 ];
 
 /** `build` の構造を検め、合うときだけ `build` を返却する。合わないところは `issues` に追加する */
-function validateBuild(
+const validateBuild = (
   ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): BuildConfig | undefined {
+): BuildConfig | undefined => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -155,7 +155,7 @@ function validateBuild(
     }
   }
   return issues.length === before ? (value as BuildConfig) : undefined;
-}
+};
 
 /** 設定のキーの値を検めた結果。`value` があればその値で残し、`undefined` なら設定から取り除く */
 type KeyChecked = { value: unknown } | undefined;
@@ -167,13 +167,13 @@ type KeyValidator = (
 ) => KeyChecked;
 
 /** 値が型に合えば残し、合わなければ `message` を通知して取り除く検め方 */
-function typed({
+const typed = ({
   test,
   message,
 }: {
   test: (value: unknown) => boolean;
   message: string;
-}): KeyValidator {
+}): KeyValidator => {
   return (value, { key, file, issues }) => {
     if (test(value)) {
       return { value };
@@ -181,25 +181,25 @@ function typed({
     issues.push(schemaIssue({ file, where: key, message }));
     return undefined;
   };
-}
+};
 
 /** 真偽を返却する検め方から、合えば値をそのまま残す検め方を作る */
-function kept(
+const kept = (
   valid: (value: unknown, file: string, issues: CheckIssue[]) => boolean,
-): KeyValidator {
+): KeyValidator => {
   return (value, { file, issues }) =>
     valid(value, file, issues) ? { value } : undefined;
-}
+};
 
 /** 合うときだけ検めた値を返却する検め方から、検めた値に置き換える検め方を作る */
-function replaced(
+const replaced = (
   validate: (value: unknown, file: string, issues: CheckIssue[]) => unknown,
-): KeyValidator {
+): KeyValidator => {
   return (value, { file, issues }) => {
     const checked = validate(value, file, issues);
     return checked === undefined ? undefined : { value: checked };
   };
-}
+};
 
 /** `features` を検め、真偽の機能だけを残す */
 const validateFeatures: KeyValidator = (value, { file, issues }) => {
@@ -279,6 +279,489 @@ const validateAliases: KeyValidator = (value, { file, issues }) => {
 /** 文字列か */
 const isString = (value: unknown): boolean => typeof value === "string";
 
+/** 読み込んだ値を `schemas/mdmark.config.schema.json` と同じ構造で検め、合うところだけを残した設定と、合わないところごとの `schema` のずれを返却する */
+export const validateConfig = ({
+  raw,
+  file,
+}: {
+  raw: unknown;
+  file: string;
+}): {
+  config: CliConfig;
+  issues: CheckIssue[];
+} => {
+  const issues: CheckIssue[] = [];
+  if (!isRecord(raw)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "",
+        message: `${file} が空か、キーと値の構造ではありません。設定のキーを記載してください。`,
+      }),
+    );
+    return { config: {}, issues };
+  }
+  // 知らないキーは拒まず、そのまま残す
+  const config: Record<string, unknown> = { ...raw };
+  for (const [key, validate] of CONFIG_KEY_VALIDATORS) {
+    if (raw[key] === undefined) {
+      continue;
+    }
+    const checked = validate(raw[key], { key, file, issues });
+    if (checked) {
+      config[key] = checked.value;
+    } else {
+      delete config[key];
+    }
+  }
+  return { config: config as CliConfig, issues };
+};
+
+/** 設定の `map` を検める。オブジェクトでなければ `schema` のずれを追加して `false` を返却する（値はここでは拒まず設定に残し、`mdmark check` が点検する） */
+const isValidMap = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (isRecord(value)) return true;
+  issues.push(
+    schemaIssue({
+      file,
+      where: "map",
+      message:
+        "`map` は `node_fit`・`url_state`・`kinds`・`lines` を持つキーと値で記載してください。",
+    }),
+  );
+  return false;
+};
+
+/** 設定の `tooltips` を検める。キーと値の構造でなければ、`placement`・`diagramPlacement` が `top` と `bottom` のどちらでもなければ、`schema` のずれを追加して `false` を返却する */
+const isValidTooltips = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "tooltips",
+        message:
+          "`tooltips` は `placement`・`diagramPlacement` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  let valid = true;
+  for (const key of ["placement", "diagramPlacement"] as const) {
+    const placement = value[key];
+    if (
+      placement !== undefined &&
+      placement !== "top" &&
+      placement !== "bottom"
+    ) {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `tooltips.${key}`,
+          message: `\`tooltips.${key}\` は \`top\` か \`bottom\` で記載してください。`,
+        }),
+      );
+      valid = false;
+    }
+  }
+  return valid;
+};
+
+/** 設定の `labels` を検める。キーと値の構造でなければ、`paramCopy` が空でない文字列でなければ、`schema` のずれを追加して `false` を返却する（知らないキーは拒まない） */
+const isValidLabels = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "labels",
+        message: "`labels` は部品の文言のキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (
+    value.paramCopy !== undefined &&
+    (typeof value.paramCopy !== "string" || value.paramCopy === "")
+  ) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "labels.paramCopy",
+        message: "`labels.paramCopy` は空でない文字列で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `side-toc` を検める。キーと値の構造でなければ、`mode` が `hover` と `fixed` のどちらでもなければ、`schema` のずれを追加して `false` を返却する */
+const isValidSideToc = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "side-toc",
+        message: "`side-toc` は `mode` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (
+    value.mode !== undefined &&
+    value.mode !== "hover" &&
+    value.mode !== "fixed"
+  ) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "side-toc.mode",
+        message: "`side-toc.mode` は `hover` か `fixed` で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `media` を検める。キーと値の構造でなければ、`width`・`max-height` が `MEDIA_PERCENT_PATTERN` に合う文字列でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidMedia = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "media",
+        message: "`media` は `width` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  for (const [key, example] of [
+    ["width", "50%"],
+    ["max-height", "60%"],
+  ] as const) {
+    const given = value[key];
+    if (
+      given !== undefined &&
+      !(typeof given === "string" && MEDIA_PERCENT_PATTERN.test(given))
+    ) {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `media.${key}`,
+          message: `\`media.${key}\` は \`1%\`〜\`100%\` の整数の %（例 \`${example}\`）で記載してください。`,
+        }),
+      );
+      return false;
+    }
+  }
+  return true;
+};
+
+/** 設定の `code` を検める。キーと値の構造でなければ、`wrap` が真偽値でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidCode = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "code",
+        message: "`code` は `wrap` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (value.wrap !== undefined && typeof value.wrap !== "boolean") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "code.wrap",
+        message: "`code.wrap` は `true` か `false` で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `table` を検める。キーと値の構造でなければ、`pin` が `each` と `through` のどちらでもなければ、`pin_default` が真偽値でなければ、`long_column_min` が 0 より大きい有限の数でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidTable = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table",
+        message: "`table` は `pin` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (
+    value.pin !== undefined &&
+    value.pin !== "each" &&
+    value.pin !== "through"
+  ) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table.pin",
+        message: "`table.pin` は `each` か `through` で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (!isValidPinDefault({ value: value.pin_default, file, issues })) {
+    return false;
+  }
+  const min = value.long_column_min;
+  if (
+    min !== undefined &&
+    (typeof min !== "number" || !Number.isFinite(min) || min <= 0)
+  ) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "table.long_column_min",
+        message:
+          "`table.long_column_min` は 0 より大きい数で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `table.pin_default` を検める。あって真偽値でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidPinDefault = ({
+  value,
+  file,
+  issues,
+}: {
+  value: unknown;
+  file: string;
+  issues: CheckIssue[];
+}): boolean => {
+  if (value === undefined || typeof value === "boolean") {
+    return true;
+  }
+  issues.push(
+    schemaIssue({
+      file,
+      where: "table.pin_default",
+      message: "`table.pin_default` は `true` か `false` で記載してください。",
+    }),
+  );
+  return false;
+};
+
+/** 設定の `assets` を検める。キーと値の構造でなければ、`root` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidAssets = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "assets",
+        message: "`assets` は `root` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (value.root !== undefined && typeof value.root !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "assets.root",
+        message:
+          "`assets.root` は設定ファイルのフォルダからのフォルダのパスの文字列で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `syntax` を検める。キーと値の構造でなければ、`url` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidSyntax = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "syntax",
+        message: "`syntax` は `url` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (value.url !== undefined && typeof value.url !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "syntax.url",
+        message:
+          "`syntax.url` は色分けのライブラリの `es/` フォルダの URL かパスの文字列で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `html-scripts` を検める。キーと値の構造でなければ、`url` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
+const isValidHtmlScripts = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "html-scripts",
+        message: "`html-scripts` は `url` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (value.url !== undefined && typeof value.url !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "html-scripts.url",
+        message:
+          "`html-scripts.url` は変換のライブラリの ES モジュールの URL かパスの文字列で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `mermaid` を検める。キーと値の構造でなければ、`url`・`theme` が文字列でなければ、`themeVariables` がキーと値の構造でなければ、`schema` のずれを追加して `false` を返却する。`theme` の知らない名前は拒まない */
+const isValidMermaid = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): boolean => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid",
+        message:
+          "`mermaid` は `url`・`theme`・`themeVariables` を持つキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (value.url !== undefined && typeof value.url !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid.url",
+        message:
+          "`mermaid.url` は mermaid の ES モジュールの URL かパスの文字列で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (value.theme !== undefined && typeof value.theme !== "string") {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid.theme",
+        message:
+          "`mermaid.theme` は `mdmark` か mermaid のテーマの名前の文字列で記載してください。",
+      }),
+    );
+    return false;
+  }
+  if (value.themeVariables !== undefined && !isRecord(value.themeVariables)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "mermaid.themeVariables",
+        message:
+          "`mermaid.themeVariables` は、mermaid のテーマの変数の名前と値のキーと値で記載してください。",
+      }),
+    );
+    return false;
+  }
+  return true;
+};
+
+/** 設定の `check` を検める。オブジェクトでなければ `schema` のずれにして `undefined` を返却し、`ignore` はマーカーの名前の書式に合う値だけを残し、真偽値でない `suggestMarkExtension` を落とす */
+const validateCheck = (
+  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
+): CheckConfig | undefined => {
+  if (!isRecord(value)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "check",
+        message: "`check` は `ignore` を持つキーと値で記載してください。",
+      }),
+    );
+    return undefined;
+  }
+  if (
+    value.suggestMarkExtension !== undefined &&
+    typeof value.suggestMarkExtension !== "boolean"
+  ) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "check.suggestMarkExtension",
+        message:
+          "`check.suggestMarkExtension` は `true` か `false` で記載してください。",
+      }),
+    );
+    const rest = { ...value };
+    delete rest.suggestMarkExtension;
+    return validateCheck(rest, file, issues);
+  }
+  if (value.ignore === undefined) {
+    return value as CheckConfig;
+  }
+  if (!Array.isArray(value.ignore)) {
+    issues.push(
+      schemaIssue({
+        file,
+        where: "check.ignore",
+        message: "`check.ignore` はマーカーの名前の並びで記載してください。",
+      }),
+    );
+    const rest = { ...value };
+    delete rest.ignore;
+    return rest as CheckConfig;
+  }
+  const ignore: string[] = [];
+  for (const [position, name] of value.ignore.entries()) {
+    if (typeof name === "string" && MARK_NAME_PATTERN.test(name)) {
+      ignore.push(name);
+    } else {
+      issues.push(
+        schemaIssue({
+          file,
+          where: `check.ignore[${position}]`,
+          message: `\`check.ignore[${position}]\` は、英小文字で始まり、英小文字・数字・\`-\` が続くマーカーの名前で記載してください。`,
+        }),
+      );
+    }
+  }
+  return { ...value, ignore };
+};
+
 /** 設定のキーと検め方を、検める順に並べた表 */
 const CONFIG_KEY_VALIDATORS: Array<[string, KeyValidator]> = [
   ["features", validateFeatures],
@@ -345,483 +828,6 @@ const CONFIG_KEY_VALIDATORS: Array<[string, KeyValidator]> = [
   ["aliases", validateAliases],
   ["check", replaced(validateCheck)],
 ];
-
-/** 読み込んだ値を `schemas/mdmark.config.schema.json` と同じ構造で検め、合うところだけを残した設定と、合わないところごとの `schema` のずれを返却する */
-export function validateConfig({ raw, file }: { raw: unknown; file: string }): {
-  config: CliConfig;
-  issues: CheckIssue[];
-} {
-  const issues: CheckIssue[] = [];
-  if (!isRecord(raw)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "",
-        message: `${file} が空か、キーと値の構造ではありません。設定のキーを記載してください。`,
-      }),
-    );
-    return { config: {}, issues };
-  }
-  // 知らないキーは拒まず、そのまま残す
-  const config: Record<string, unknown> = { ...raw };
-  for (const [key, validate] of CONFIG_KEY_VALIDATORS) {
-    if (raw[key] === undefined) {
-      continue;
-    }
-    const checked = validate(raw[key], { key, file, issues });
-    if (checked) {
-      config[key] = checked.value;
-    } else {
-      delete config[key];
-    }
-  }
-  return { config: config as CliConfig, issues };
-}
-
-/** 設定の `map` を検める。オブジェクトでなければ `schema` のずれを追加して `false` を返却する（値はここでは拒まず設定に残し、`mdmark check` が点検する） */
-function isValidMap(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (isRecord(value)) return true;
-  issues.push(
-    schemaIssue({
-      file,
-      where: "map",
-      message:
-        "`map` は `node_fit`・`url_state`・`kinds`・`lines` を持つキーと値で記載してください。",
-    }),
-  );
-  return false;
-}
-
-/** 設定の `tooltips` を検める。キーと値の構造でなければ、`placement`・`diagramPlacement` が `top` と `bottom` のどちらでもなければ、`schema` のずれを追加して `false` を返却する */
-function isValidTooltips(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "tooltips",
-        message:
-          "`tooltips` は `placement`・`diagramPlacement` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  let valid = true;
-  for (const key of ["placement", "diagramPlacement"] as const) {
-    const placement = value[key];
-    if (
-      placement !== undefined &&
-      placement !== "top" &&
-      placement !== "bottom"
-    ) {
-      issues.push(
-        schemaIssue({
-          file,
-          where: `tooltips.${key}`,
-          message: `\`tooltips.${key}\` は \`top\` か \`bottom\` で記載してください。`,
-        }),
-      );
-      valid = false;
-    }
-  }
-  return valid;
-}
-
-/** 設定の `labels` を検める。キーと値の構造でなければ、`paramCopy` が空でない文字列でなければ、`schema` のずれを追加して `false` を返却する（知らないキーは拒まない） */
-function isValidLabels(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "labels",
-        message: "`labels` は部品の文言のキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (
-    value.paramCopy !== undefined &&
-    (typeof value.paramCopy !== "string" || value.paramCopy === "")
-  ) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "labels.paramCopy",
-        message: "`labels.paramCopy` は空でない文字列で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `side-toc` を検める。キーと値の構造でなければ、`mode` が `hover` と `fixed` のどちらでもなければ、`schema` のずれを追加して `false` を返却する */
-function isValidSideToc(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "side-toc",
-        message: "`side-toc` は `mode` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (
-    value.mode !== undefined &&
-    value.mode !== "hover" &&
-    value.mode !== "fixed"
-  ) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "side-toc.mode",
-        message: "`side-toc.mode` は `hover` か `fixed` で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `media` を検める。キーと値の構造でなければ、`width`・`max-height` が `MEDIA_PERCENT_PATTERN` に合う文字列でなければ、`schema` のずれを追加して `false` を返却する */
-function isValidMedia(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "media",
-        message: "`media` は `width` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  for (const [key, example] of [
-    ["width", "50%"],
-    ["max-height", "60%"],
-  ] as const) {
-    const given = value[key];
-    if (
-      given !== undefined &&
-      !(typeof given === "string" && MEDIA_PERCENT_PATTERN.test(given))
-    ) {
-      issues.push(
-        schemaIssue({
-          file,
-          where: `media.${key}`,
-          message: `\`media.${key}\` は \`1%\`〜\`100%\` の整数の %（例 \`${example}\`）で記載してください。`,
-        }),
-      );
-      return false;
-    }
-  }
-  return true;
-}
-
-/** 設定の `code` を検める。キーと値の構造でなければ、`wrap` が真偽値でなければ、`schema` のずれを追加して `false` を返却する */
-function isValidCode(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "code",
-        message: "`code` は `wrap` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (value.wrap !== undefined && typeof value.wrap !== "boolean") {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "code.wrap",
-        message: "`code.wrap` は `true` か `false` で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `table` を検める。キーと値の構造でなければ、`pin` が `each` と `through` のどちらでもなければ、`pin_default` が真偽値でなければ、`long_column_min` が 0 より大きい有限の数でなければ、`schema` のずれを追加して `false` を返却する */
-function isValidTable(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "table",
-        message: "`table` は `pin` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (
-    value.pin !== undefined &&
-    value.pin !== "each" &&
-    value.pin !== "through"
-  ) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "table.pin",
-        message: "`table.pin` は `each` か `through` で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (!isValidPinDefault({ value: value.pin_default, file, issues })) {
-    return false;
-  }
-  const min = value.long_column_min;
-  if (
-    min !== undefined &&
-    (typeof min !== "number" || !Number.isFinite(min) || min <= 0)
-  ) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "table.long_column_min",
-        message:
-          "`table.long_column_min` は 0 より大きい数で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `table.pin_default` を検める。あって真偽値でなければ、`schema` のずれを追加して `false` を返却する */
-function isValidPinDefault({
-  value,
-  file,
-  issues,
-}: {
-  value: unknown;
-  file: string;
-  issues: CheckIssue[];
-}): boolean {
-  if (value === undefined || typeof value === "boolean") {
-    return true;
-  }
-  issues.push(
-    schemaIssue({
-      file,
-      where: "table.pin_default",
-      message: "`table.pin_default` は `true` か `false` で記載してください。",
-    }),
-  );
-  return false;
-}
-
-/** 設定の `assets` を検める。キーと値の構造でなければ、`root` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
-function isValidAssets(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "assets",
-        message: "`assets` は `root` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (value.root !== undefined && typeof value.root !== "string") {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "assets.root",
-        message:
-          "`assets.root` は設定ファイルのフォルダからのフォルダのパスの文字列で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `syntax` を検める。キーと値の構造でなければ、`url` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
-function isValidSyntax(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "syntax",
-        message: "`syntax` は `url` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (value.url !== undefined && typeof value.url !== "string") {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "syntax.url",
-        message:
-          "`syntax.url` は色分けのライブラリの `es/` フォルダの URL かパスの文字列で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `html-scripts` を検める。キーと値の構造でなければ、`url` が文字列でなければ、`schema` のずれを追加して `false` を返却する */
-function isValidHtmlScripts(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "html-scripts",
-        message: "`html-scripts` は `url` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (value.url !== undefined && typeof value.url !== "string") {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "html-scripts.url",
-        message:
-          "`html-scripts.url` は変換のライブラリの ES モジュールの URL かパスの文字列で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `mermaid` を検める。キーと値の構造でなければ、`url`・`theme` が文字列でなければ、`themeVariables` がキーと値の構造でなければ、`schema` のずれを追加して `false` を返却する。`theme` の知らない名前は拒まない */
-function isValidMermaid(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): boolean {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "mermaid",
-        message:
-          "`mermaid` は `url`・`theme`・`themeVariables` を持つキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (value.url !== undefined && typeof value.url !== "string") {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "mermaid.url",
-        message:
-          "`mermaid.url` は mermaid の ES モジュールの URL かパスの文字列で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (value.theme !== undefined && typeof value.theme !== "string") {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "mermaid.theme",
-        message:
-          "`mermaid.theme` は `mdmark` か mermaid のテーマの名前の文字列で記載してください。",
-      }),
-    );
-    return false;
-  }
-  if (value.themeVariables !== undefined && !isRecord(value.themeVariables)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "mermaid.themeVariables",
-        message:
-          "`mermaid.themeVariables` は、mermaid のテーマの変数の名前と値のキーと値で記載してください。",
-      }),
-    );
-    return false;
-  }
-  return true;
-}
-
-/** 設定の `check` を検める。オブジェクトでなければ `schema` のずれにして `undefined` を返却し、`ignore` はマーカーの名前の書式に合う値だけを残し、真偽値でない `suggestMarkExtension` を落とす */
-function validateCheck(
-  ...[value, file, issues]: [value: unknown, file: string, issues: CheckIssue[]]
-): CheckConfig | undefined {
-  if (!isRecord(value)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "check",
-        message: "`check` は `ignore` を持つキーと値で記載してください。",
-      }),
-    );
-    return undefined;
-  }
-  if (
-    value.suggestMarkExtension !== undefined &&
-    typeof value.suggestMarkExtension !== "boolean"
-  ) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "check.suggestMarkExtension",
-        message:
-          "`check.suggestMarkExtension` は `true` か `false` で記載してください。",
-      }),
-    );
-    const rest = { ...value };
-    delete rest.suggestMarkExtension;
-    return validateCheck(rest, file, issues);
-  }
-  if (value.ignore === undefined) {
-    return value as CheckConfig;
-  }
-  if (!Array.isArray(value.ignore)) {
-    issues.push(
-      schemaIssue({
-        file,
-        where: "check.ignore",
-        message: "`check.ignore` はマーカーの名前の並びで記載してください。",
-      }),
-    );
-    const rest = { ...value };
-    delete rest.ignore;
-    return rest as CheckConfig;
-  }
-  const ignore: string[] = [];
-  for (const [position, name] of value.ignore.entries()) {
-    if (typeof name === "string" && MARK_NAME_PATTERN.test(name)) {
-      ignore.push(name);
-    } else {
-      issues.push(
-        schemaIssue({
-          file,
-          where: `check.ignore[${position}]`,
-          message: `\`check.ignore[${position}]\` は、英小文字で始まり、英小文字・数字・\`-\` が続くマーカーの名前で記載してください。`,
-        }),
-      );
-    }
-  }
-  return { ...value, ignore };
-}
 
 /** 設定ファイルの名前 */
 export const CONFIG_FILE = "mdmark.config.yaml";
@@ -908,7 +914,7 @@ const relativize = ({ value, dir }: { value: string; dir: string }): string =>
     : value;
 
 /** 設定の値が `url`（`root`）の文字列を持つときだけ、そのパスを `map` で写す */
-function mapNestedPath<T>({
+const mapNestedPath = <T>({
   value,
   key,
   map,
@@ -916,21 +922,21 @@ function mapNestedPath<T>({
   value: T;
   key: "url" | "root";
   map: (value: string) => string;
-}): T | undefined {
+}): T | undefined => {
   if (!isRecord(value) || typeof value[key] !== "string") {
     return undefined;
   }
   return { ...value, [key]: map(value[key]) } as T;
-}
+};
 
 /** `build` のパスを `map` で写す */
-function mapBuildPaths({
+const mapBuildPaths = ({
   config,
   map,
 }: {
   config: BuildConfig;
   map: (value: string) => string;
-}): BuildConfig {
+}): BuildConfig => {
   const build = { ...config };
   build.include = build.include.map(map);
   build.out = map(build.out);
@@ -944,16 +950,16 @@ function mapBuildPaths({
     build.entry = map(build.entry);
   }
   return build;
-}
+};
 
 /** エイリアスの元の行の `paths` を `map` で写す */
-function mapAliasPaths({
+const mapAliasPaths = ({
   rows,
   map,
 }: {
   rows: unknown[];
   map: (value: string) => string;
-}): unknown[] {
+}): unknown[] => {
   return rows.map((row) =>
     isRecord(row) && Array.isArray(row.paths)
       ? {
@@ -964,7 +970,7 @@ function mapAliasPaths({
         }
       : row,
   );
-}
+};
 
 /** `url`・`root` の文字列を持つ設定のキーと、そのパスのキー */
 const NESTED_PATH_KEYS = [
@@ -1064,10 +1070,10 @@ export const mergeConfigs = (layers: CliConfig[]): CliConfig =>
   );
 
 /** `path` が `dir` の下にあるか */
-function isInside({ path, dir }: { path: string; dir: string }): boolean {
+const isInside = ({ path, dir }: { path: string; dir: string }): boolean => {
   const rel = relative(dir, path);
   return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
-}
+};
 
 /** 基準のフォルダの中なら相対パス、外ならホームを `~` にしたパスを返却する（区切りは `/`） */
 export const displayConfigPath = (options: {

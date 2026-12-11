@@ -43,7 +43,7 @@ const INLINE_CONFIG_NOTICE =
 const DIST_DIR = "dist";
 
 /** esbuild の target の記載方法（`chrome99`）を browserslist の記載方法（`chrome 99`）に修正する */
-export function toBrowserslist(targets: string[]): string[] {
+export const toBrowserslist = (targets: string[]): string[] => {
   return targets.map((target) => {
     const match = TARGET_PATTERN.exec(target);
     if (!match) {
@@ -51,14 +51,14 @@ export function toBrowserslist(targets: string[]): string[] {
     }
     return `${match[1]} ${match[2]}`;
   });
-}
+};
 
 /** ノードの中（自分を含む）に、`api` と同じ文字列の `typeof` の単項式があるかを返却する */
-function containsTypeofOf(options: {
+const containsTypeofOf = (options: {
   sourceCode: SourceCode;
   node: AstNode;
   api: string;
-}): boolean {
+}): boolean => {
   const { sourceCode, node, api } = options;
   if (
     node.type === "UnaryExpression" &&
@@ -79,10 +79,10 @@ function containsTypeofOf(options: {
         containsTypeofOf({ sourceCode, node: item as AstNode, api }),
     );
   });
-}
+};
 
 /** 報告の位置が、同じ API の `typeof` を条件に持つ `if` の中（ブロックか条件の式）にあるかを返却する */
-export function isGuardedByTypeof(options: {
+export const isGuardedByTypeof = (options: {
   /** まとめた JS の `SourceCode` */
   sourceCode: SourceCode;
   /** 報告の行（1 始まり） */
@@ -91,7 +91,7 @@ export function isGuardedByTypeof(options: {
   column: number;
   /** API の名前 */
   api: string;
-}): boolean {
+}): boolean => {
   const { sourceCode, line, column, api } = options;
   // `getIndexFromLoc` の列は 0 始まり
   const index = sourceCode.getIndexFromLoc({ line, column: column - 1 });
@@ -104,15 +104,15 @@ export function isGuardedByTypeof(options: {
       ancestor.type === "IfStatement" &&
       containsTypeofOf({ sourceCode, node: ancestor.test, api }),
   );
-}
+};
 
 /** まとめた JS 1 つに eslint-plugin-compat を実行し、同じ API の `typeof` の確認の中を除いた報告を返却する。照らせなかったときは例外を投げる */
-export function lintBundle(options: {
+export const lintBundle = (options: {
   /** まとめた JS */
   code: string;
   /** 照らした JS に該当する配布ファイル。ESLint に指定するファイル名を兼ねる */
   file: string;
-}): BaselineViolation[] {
+}): BaselineViolation[] => {
   const { code, file } = options;
   const linter = new Linter({ configType: "flat" });
   const messages = linter.verify(
@@ -173,15 +173,15 @@ export function lintBundle(options: {
           api: violation.api,
         }),
     );
-}
+};
 
 /** 利用側のブラウザが読み込む JS を minify せずにまとめ、対応ブラウザの下限に無い API の使用を返却する */
-export async function findBaselineViolations(options: {
+export const findBaselineViolations = async (options: {
   /** 作業ツリーの場所 */
   root: string;
   /** `define` に埋めるバージョン */
   version: string;
-}): Promise<BaselineViolation[]> {
+}): Promise<BaselineViolation[]> => {
   const { root, version } = options;
   const entries = BASELINE_ENTRIES.filter((entry) =>
     existsSync(join(root, entry.in)),
@@ -213,4 +213,4 @@ export async function findBaselineViolations(options: {
     }
     return lintBundle({ code: output.text, file });
   });
-}
+};

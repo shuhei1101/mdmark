@@ -83,7 +83,7 @@ const GUIDE = [
 ].join("\n");
 
 /** 見本のフォルダを作る: 設定（`theme`・`index`・`extensions`・`libraries`）と、文書 `guide.md`・`api.md` */
-async function createSampleDir(): Promise<string> {
+const createSampleDir = async (): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles({
     root: dir,
@@ -116,7 +116,7 @@ async function createSampleDir(): Promise<string> {
     },
   });
   return dir;
-}
+};
 
 // 設定・索引・外部ライブラリ・拡張・画像を埋めた HTML を書き出す（正常系）
 test("test_normal", async () => {
@@ -444,7 +444,7 @@ const ALIAS_RECORD_FILES: Record<string, string> = {
 };
 
 /** 書き出した HTML に埋めたエイリアスの `id` を並べて返却する */
-function embeddedAliasIds(html: string): string[] {
+const embeddedAliasIds = (html: string): string[] => {
   const payload = /<script[^>]*id="zq-payload"[^>]*>([\s\S]*?)<\/script>/.exec(
     html,
   )?.[1];
@@ -452,7 +452,7 @@ function embeddedAliasIds(html: string): string[] {
     aliases?: Array<{ id: string }>;
   };
   return (parsed.aliases ?? []).map((alias) => alias.id);
-}
+};
 
 // 設定の aliases の YAML から作ったエイリアスを埋め、env を埋めずに書き出す（正常系（エイリアスを読み込む））
 test("test_normal_when_aliases", async () => {
@@ -1074,11 +1074,11 @@ test("test_normal_when_map_config", async () => {
 }, 180_000);
 
 /** 隠す書き出しの結合テストのフォルダを作り、隠した書き出しと `--keep-traces` の書き出しの両方を書き出す */
-async function exportBothTraces(): Promise<{
+const exportBothTraces = async (): Promise<{
   dir: string;
   hidden: Awaited<ReturnType<typeof runCli>>;
   kept: Awaited<ReturnType<typeof runCli>>;
-}> {
+}> => {
   const dir = await createTempDir();
   await copyMermaidVendor(dir);
   await writeFiles({ root: dir, files: TRACES_FILES });
@@ -1091,10 +1091,10 @@ async function exportBothTraces(): Promise<{
     cwd: dir,
   });
   return { dir, hidden, kept };
-}
+};
 
 /** CSP を付けて開き、mermaid の図と範囲の部品が描かれるまで待つ */
-async function openTraces(file: string) {
+const openTraces = async (file: string) => {
   const opened = await browser.openWithCsp(file);
   await opened.page.waitForSelector(
     'article figure[data-diagram="mermaid"] svg[aria-roledescription]',
@@ -1109,7 +1109,7 @@ async function openTraces(file: string) {
         ?.textContent?.includes("greet:利用者") === true,
   );
   return opened;
-}
+};
 
 // 隠さない書き出しを指定しないとき、mdmark の名前を別名へ置き換え、コメント・バージョン・mdmark 自身のライセンスの表記を削除して書き出す（正常系（mdmark を使用していることを隠す））
 test("test_normal_when_traces_hidden", async () => {

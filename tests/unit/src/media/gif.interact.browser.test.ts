@@ -22,14 +22,14 @@ const GIF_URL =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 /** GIF の画像の図を配置した要素を返却する */
-function createGifRoot(src = GIF_URL): HTMLElement {
+const createGifRoot = (src = GIF_URL): HTMLElement => {
   return createRootFromHtml(
     `<figure class="mdmark-figure mdmark-image"><img src="${src}" alt="ビルド" data-gif></figure>`,
   );
-}
+};
 
 /** 止める・再生するボタンが付くまで待って返却する */
-async function waitForToggle(root: ParentNode): Promise<HTMLButtonElement> {
+const waitForToggle = async (root: ParentNode): Promise<HTMLButtonElement> => {
   return vi.waitFor(() => {
     const toggle = root.querySelector<HTMLButtonElement>(
       "button.mdmark-gif-toggle",
@@ -39,10 +39,10 @@ async function waitForToggle(root: ParentNode): Promise<HTMLButtonElement> {
     }
     return toggle;
   });
-}
+};
 
 /** `prefers-reduced-motion: reduce` だけに合う `matchMedia` に替える */
-function emulateReducedMotion(): void {
+const emulateReducedMotion = (): void => {
   window.matchMedia = ((query: string) => ({
     matches: query.includes("prefers-reduced-motion: reduce"),
     media: query,
@@ -53,7 +53,7 @@ function emulateReducedMotion(): void {
     removeListener: () => {},
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
-}
+};
 
 // 包んでボタンで止める・再生する（正常系）
 test("test_attach_gifs", async () => {

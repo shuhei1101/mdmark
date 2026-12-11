@@ -79,7 +79,7 @@ const ROW_STEPS: Readonly<
 };
 
 /** `start` の表の直下の見出しの行と本文の行を集める（中の表は数えない） */
-function collectRows({
+const collectRows = ({
   tokens,
   start,
   end,
@@ -92,7 +92,7 @@ function collectRows({
   body: RowRange[];
   bodyOpen: number;
   bodyClose: number;
-} {
+} => {
   const walk: RowWalk = {
     head: [],
     body: [],
@@ -116,19 +116,19 @@ function collectRows({
   }
   const { head, body, bodyOpen, bodyClose } = walk;
   return { head, body, bodyOpen, bodyClose };
-}
+};
 
 /** セルの中身の文字 */
-function cellText({
+const cellText = ({
   tokens,
   cell,
 }: {
   tokens: Token[];
   cell: { open: number } | undefined;
-}): string {
+}): string => {
   const inline = cell ? tokens[cell.open + 1] : undefined;
   return inline?.type === "inline" ? textOf(inline).trim() : "";
-}
+};
 
 /** 階層の表の行を作るときに引く値 */
 type TreeContext = {
@@ -147,38 +147,38 @@ type TreeContext = {
 };
 
 /** マーカーを付けた HTML の `html_inline` を作る */
-function inlineHtml({
+const inlineHtml = ({
   context,
   html,
 }: {
   context: TreeContext;
   html: string;
-}): Token {
+}): Token => {
   const token = new context.state.Token("html_inline", "", 0);
   token.content = markOwn({ html, nonce: context.nonce });
   return token;
-}
+};
 
 /** 開きのトークンに、mdmark が付けた属性として値を付ける */
-function setOwn({
+const setOwn = ({
   token,
   attribute,
 }: {
   token: Token;
   attribute: { name: string; value: string; nonce: string };
-}): void {
+}): void => {
   token.attrSet(attribute.name, attribute.value);
   token.attrSet("data-mdmark-own", attribute.nonce);
-}
+};
 
 /** 見出しの行の必須の列のセルのトークンの位置 */
-function droppedHeadCells({
+const droppedHeadCells = ({
   head,
   required,
 }: {
   head: RowRange[];
   required: number | undefined;
-}): Set<number> {
+}): Set<number> => {
   const dropped = new Set<number>();
   if (required === undefined) {
     return dropped;
@@ -190,16 +190,16 @@ function droppedHeadCells({
     }
   }
   return dropped;
-}
+};
 
 /** 表にある行のセルの中身を、キー・型・既定の列で替える */
-function decorateSourceCell({
+const decorateSourceCell = ({
   context,
   cell,
 }: {
   context: TreeContext;
   cell: { column: number; open: number; keyHtml: string };
-}): void {
+}): void => {
   const { tokens, tree, spec, nonce } = context;
   const { column, keyHtml } = cell;
   const open = tokens[cell.open] as Token;
@@ -221,16 +221,16 @@ function decorateSourceCell({
       inlineHtml({ context, html: "</span>" }),
     ];
   }
-}
+};
 
 /** 表にある行のセルのトークン（必須の列を除く） */
-function sourceCells({
+const sourceCells = ({
   context,
   row,
 }: {
   context: TreeContext;
   row: { source: RowRange; keyHtml: string };
-}): Token[] {
+}): Token[] => {
   const { tokens, required } = context;
   const out: Token[] = [];
   for (const [column, cell] of row.source.cells.entries()) {
@@ -248,16 +248,16 @@ function sourceCells({
     out.push(...tokens.slice(cell.open, cell.close + 1));
   }
   return out;
-}
+};
 
 /** 表に無い親の行は、キーのセルだけ中身を持つ空の行にする */
-function virtualCells({
+const virtualCells = ({
   context,
   keyHtml,
 }: {
   context: TreeContext;
   keyHtml: string;
-}): Token[] {
+}): Token[] => {
   const { state, tree, required, level, columns, nonce } = context;
   const out: Token[] = [];
   for (let column = 0; column < columns; column++) {
@@ -281,16 +281,16 @@ function virtualCells({
     out.push(open, inline, close);
   }
   return out;
-}
+};
 
 /** 行の描き方 1 つの行のトークン（パスと深さを付ける） */
-function treeRowTokens({
+const treeRowTokens = ({
   context,
   row,
 }: {
   context: TreeContext;
   row: { plan: ReturnType<typeof planTreeRows>[number]; body: RowRange[] };
-}): Token[] {
+}): Token[] => {
   const { state, tokens, required, level, nonce } = context;
   const { plan, body } = row;
   const source = plan.source === undefined ? undefined : body[plan.source];
@@ -339,16 +339,16 @@ function treeRowTokens({
     : new state.Token("tr_close", "tr", -1);
   trClose.level = level;
   return [trOpen, ...cellsOut, trClose];
-}
+};
 
 /** 階層の表の行を作るときに引く値（行の深さとセルの数は、本文の最初の行に合わせる） */
-function treeContextOf({
+const treeContextOf = ({
   state,
   table,
 }: {
   state: StateCore;
   table: { spec: TableSpec; tree: number; sample: RowRange | undefined };
-}): TreeContext {
+}): TreeContext => {
   const { spec, tree, sample } = table;
   const tokens = state.tokens;
   return {
@@ -361,10 +361,10 @@ function treeContextOf({
     level: sample ? (tokens[sample.open]?.level ?? 0) : 0,
     columns: sample?.cells.length ?? 0,
   };
-}
+};
 
 /** `tree` の表の本文の各行にパスと深さを付け、表に無い親の行を差し込み、キー・型・必須・既定の列のセルを替える */
-export function decorateTreeTable(options: {
+export const decorateTreeTable = (options: {
   /** markdown-it の状態 */
   state: StateCore;
   /** 表の `table_open` の位置 */
@@ -373,7 +373,7 @@ export function decorateTreeTable(options: {
   end: number;
   /** `readTableSpec` の結果（`tree` を持つ） */
   spec: TableSpec;
-}): void {
+}): void => {
   const { state, start, end, spec } = options;
   const tree = spec.tree;
   if (tree === undefined || end < 0) {
@@ -412,32 +412,32 @@ export function decorateTreeTable(options: {
     ...rest,
     ...tokens.slice(bodyClose),
   ];
-}
+};
 
 /** 文字が `text` の見出しの位置を返却する（無ければ `-1`） */
-function findHeading({
+const findHeading = ({
   tokens,
   text,
 }: {
   tokens: Token[];
   text: string;
-}): number {
+}): number => {
   return tokens.findIndex(
     (...[token, index]) =>
       token.type === "heading_open" &&
       tokens[index + 1]?.type === "inline" &&
       textOf(tokens[index + 1] as Token).trim() === text,
   );
-}
+};
 
 /** 見出しの直下のタブの範囲の `start` と `end` の境目の位置を返却する（無ければ `undefined`） */
-function tabsAfterHeading({
+const tabsAfterHeading = ({
   tokens,
   heading,
 }: {
   tokens: Token[];
   heading: number;
-}): { from: number; to: number } | undefined {
+}): { from: number; to: number } | undefined => {
   let index = heading + 3;
   while (markOf(tokens[index])) {
     index += 1;
@@ -458,20 +458,20 @@ function tabsAfterHeading({
     }
   }
   return undefined;
-}
+};
 
 /** HTML の文字参照を文字に戻す */
-function unescapeHtml(html: string): string {
+const unescapeHtml = (html: string): string => {
   return html
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
     .replaceAll("&amp;", "&");
-}
+};
 
 /** 見本の `yaml` のコードブロックの行を `span.mdmark-yaml-line` にし、キーを持つ行に `data-path` を付ける */
-function linkYamlLines(html: string): string {
+const linkYamlLines = (html: string): string => {
   if (!html.includes("language-yaml")) {
     return html;
   }
@@ -493,16 +493,16 @@ function linkYamlLines(html: string): string {
       return `<span${before} class="mdmark-code-line mdmark-yaml-line"${after}${pathAttribute}>${rest}`;
     },
   );
-}
+};
 
 /** `meta.role` の値が `role` の `html_block` を、`from` から `step` の向きに探す */
-function findRole({
+const findRole = ({
   tokens,
   search,
 }: {
   tokens: Token[];
   search: { from: number; step: 1 | -1; role: string };
-}): number {
+}): number => {
   const { from, step, role } = search;
   for (let index = from; index >= 0 && index < tokens.length; index += step) {
     if ((tokens[index]?.meta as { role?: string } | null)?.role === role) {
@@ -510,10 +510,10 @@ function findRole({
     }
   }
   return -1;
-}
+};
 
 /** タブの範囲を表の直後の見本に移し、表と見本を `div.mdmark-tree-layout` で囲み、次に読むトークンの 1 つ前の位置を返却する */
-function wrapTreeExample({
+const wrapTreeExample = ({
   state,
   place,
 }: {
@@ -525,7 +525,7 @@ function wrapTreeExample({
     id: string;
     example: string;
   };
-}): number {
+}): number => {
   const { tabs, wrapperOpen, wrapperClose, id, example } = place;
   const tokens = state.tokens;
   const moved = tokens.slice(tabs.from, tabs.to + 1).map((moving) => {
@@ -559,16 +559,16 @@ function wrapTreeExample({
     ...remaining.slice(close + 1),
   ];
   return close + 1 + moved.length + 2;
-}
+};
 
 /** 階層の表 1 つの見本を配置し、次に読むトークンの 1 つ前の位置と、見本を配置したかを返却する。見本の見出しかタブが無ければ記載の警告にする */
-function placeTreeExample({
+const placeTreeExample = ({
   state,
   table,
 }: {
   state: StateCore;
   table: { index: number; example: string; meta: TreeTableMeta; id: string };
-}): { index: number; placed: boolean } {
+}): { index: number; placed: boolean } => {
   const { index, example, meta, id } = table;
   const tokens = state.tokens;
   const wrapperOpen = findRole({
@@ -613,22 +613,22 @@ function placeTreeExample({
   });
   tokens.splice(Math.max(wrapperOpen, index), 0, warning);
   return { index: index + 1, placed: false };
-}
+};
 
 /** `example` を持つ階層の表の `table_open` なら、表の指定と見本の見出し */
-function treeExampleOf(
+const treeExampleOf = (
   token: Token | undefined,
-): { meta: TreeTableMeta; example: string } | undefined {
+): { meta: TreeTableMeta; example: string } | undefined => {
   const meta = token?.meta as TreeTableMeta | null | undefined;
   const example = meta?.treeSpec?.example;
   if (token?.type !== "table_open" || !meta || example === undefined) {
     return undefined;
   }
   return { meta, example };
-}
+};
 
 /** コアルール。`example` を持つ階層の表ごとに、見出しの直下のタブの範囲を表の直後の見本に移し、表と見本を `div.mdmark-tree-layout` で囲む */
-export function linkTreeExamples(state: StateCore): void {
+export const linkTreeExamples = (state: StateCore): void => {
   if (!featureOn({ state, name: "table" })) {
     return;
   }
@@ -651,4 +651,4 @@ export function linkTreeExamples(state: StateCore): void {
       serial += 1;
     }
   }
-}
+};

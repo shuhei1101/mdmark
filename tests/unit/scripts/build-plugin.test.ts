@@ -11,17 +11,17 @@ const loadBuildPlugin = () => import("../../../scripts/build-plugin.ts");
 const createTempDir = useTempDirs();
 
 /** ガイドの索引の行を作る（`page` は `docs/{名前}.md`） */
-function createEntry(name: string, page = `docs/${name}.md`) {
+const createEntry = (name: string, page = `docs/${name}.md`) => {
   return {
     name,
     when: `${name} を記載するとき`,
     summary: `${name} の概要`,
     page,
   };
-}
+};
 
 /** 行を `plugin/guide-index.yaml` の中身にする */
-function guideYaml(entries: ReturnType<typeof createEntry>[]): string {
+const guideYaml = (entries: ReturnType<typeof createEntry>[]): string => {
   return [
     "schema: 1",
     "guides:",
@@ -33,17 +33,17 @@ function guideYaml(entries: ReturnType<typeof createEntry>[]): string {
     ]),
     "",
   ].join("\n");
-}
+};
 
 /** 入力のパスだけを持つ esbuild の出力を作る */
-function createMetafile(inputs: string[]): Metafile {
+const createMetafile = (inputs: string[]): Metafile => {
   return {
     inputs: Object.fromEntries(
       inputs.map((path) => [path, { bytes: 1, imports: [] }]),
     ),
     outputs: {},
   };
-}
+};
 
 // 合う索引は問題が無い（正常系）
 test("test_check_guide_source", async () => {
@@ -155,7 +155,7 @@ test("test_list_embedded_packages_when_no_map", async () => {
 });
 
 /** まとめたパッケージ `pkg`（ソースマップが `ajv` を指す）を一時フォルダに配置する */
-async function writeBundledPackage(root: string): Promise<Metafile> {
+const writeBundledPackage = async (root: string): Promise<Metafile> => {
   await writeFiles(root, {
     "node_modules/pkg/package.json": JSON.stringify({
       name: "pkg",
@@ -171,7 +171,7 @@ async function writeBundledPackage(root: string): Promise<Metafile> {
   });
   await mkdir(join(root, "plugin"), { recursive: true });
   return createMetafile(["node_modules/pkg/dist/a.mjs"]);
-}
+};
 
 // まとめたパッケージと取り込まれたパッケージの本文を記載する（正常系）
 test("test_write_plugin_licenses", async () => {

@@ -22,7 +22,7 @@ const PNG = Uint8Array.from(
 );
 
 /** SVG の href・src・url( の値を並べる */
-function references(svg: string): string[] {
+const references = (svg: string): string[] => {
   const attributes = [...svg.matchAll(/\s(?:href|src)="([^"]*)"/g)].map(
     (match) => match[1] ?? "",
   );
@@ -30,7 +30,7 @@ function references(svg: string): string[] {
     (match) => match[1] ?? "",
   );
   return [...attributes, ...urls];
-}
+};
 
 // chart の svg を取り出し、外を参照しない（正常系）
 test("test_figure_to_svg_chart", async () => {

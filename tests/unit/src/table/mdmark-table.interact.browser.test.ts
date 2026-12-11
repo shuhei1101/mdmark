@@ -16,10 +16,10 @@ afterEach(() => {
 });
 
 /** 3 行の表（担当の列を編集できる・行追加のボタンを持つ）を描いた要素と、その中の表の囲み */
-async function createTable(): Promise<{
+const createTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
   const html = renderTable({
     kind: "data",
@@ -42,25 +42,29 @@ async function createTable(): Promise<{
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 /** 本文の行 */
-function bodyRows(root: HTMLElement): HTMLTableRowElement[] {
+const bodyRows = (root: HTMLElement): HTMLTableRowElement[] => {
   return [
     ...root.querySelectorAll<HTMLTableRowElement>(
       "tbody tr:not(.mdmark-table-empty)",
     ),
   ];
-}
+};
 
 /** 本文の行の指定した列のセル */
-function cellAt(root: HTMLElement, row: number, column: number): HTMLElement {
+const cellAt = (
+  root: HTMLElement,
+  row: number,
+  column: number,
+): HTMLElement => {
   const cell = bodyRows(root)[row]?.children[column];
   if (!(cell instanceof HTMLElement)) {
     throw new Error("セルがありません");
   }
   return cell;
-}
+};
 
 /** 行の値（行のキーと列の位置から、編集する前の値を返却する） */
 const values: Record<string, Array<string | number | null>> = {
@@ -70,7 +74,7 @@ const values: Record<string, Array<string | number | null>> = {
 };
 
 /** 呼ばれた引数を記録する通知先 */
-function createHandlers(options: { editResult?: boolean } = {}) {
+const createHandlers = (options: { editResult?: boolean } = {}) => {
   return {
     onRowClick: vi.fn<(key: string) => void>(),
     onCellEdit: vi.fn(() => options.editResult ?? true),
@@ -78,14 +82,14 @@ function createHandlers(options: { editResult?: boolean } = {}) {
     renderCell: vi.fn(),
     valueOf: (key: string, column: number) => values[key]?.[column] ?? null,
   };
-}
+};
 
 /** キーを押す */
-function press(target: Element, key: string): void {
+const press = (target: Element, key: string): void => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
   );
-}
+};
 
 // 編集できない列のセルを押すと行のキーで通知し、ボタンでは通知しない（正常系）
 test("test_attach_table_rows_when_row_clicked", async () => {
@@ -318,9 +322,9 @@ test("test_apply_cell_renderers_when_render_throws", async () => {
 });
 
 /** 行のキーの入力行を開く通知先（`onSubmit` は呼ばれるたびに `results` を順に返却する） */
-function createAddHandlers(
+const createAddHandlers = (
   results: Array<{ kind: "error" | "kept" | "added"; message?: string }>,
-) {
+) => {
   const onSubmit = vi.fn(
     (_input: { key: string; values: Record<string, string> }) =>
       results.shift() ?? { kind: "added" as const },
@@ -338,28 +342,28 @@ function createAddHandlers(
       onSubmit,
     },
   };
-}
+};
 
 /** 入力行の中の要素 */
-function addInputPart<T extends Element>(
+const addInputPart = <T extends Element>(
   root: HTMLElement,
   selector: string,
-): T {
+): T => {
   const element = root.querySelector<T>(`.mdmark-table-add-input ${selector}`);
   if (!element) {
     throw new Error(`入力行の ${selector} がありません`);
   }
   return element;
-}
+};
 
 /** 入力欄に文字を入れる */
-function typeInto(input: HTMLInputElement, value: string): void {
+const typeInto = (input: HTMLInputElement, value: string): void => {
   input.value = value;
   input.dispatchEvent(new Event("input", { bubbles: true }));
-}
+};
 
 /** 行追加のボタン */
-function addButton(root: HTMLElement): HTMLButtonElement {
+const addButton = (root: HTMLElement): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(
     ".mdmark-table-add-button",
   );
@@ -367,7 +371,7 @@ function addButton(root: HTMLElement): HTMLButtonElement {
     throw new Error("行追加のボタンがありません");
   }
   return button;
-}
+};
 
 // addInput を持つと行追加で入力行を開き、確定の結果で誤り・残す・閉じるを切り替える（正常系）
 test("test_attach_table_rows_when_add_input", async () => {
@@ -443,10 +447,10 @@ test("test_attach_table_rows_when_add_input_cancelled", async () => {
 });
 
 /** 2 行目を編集できない行にした 3 行の表 */
-async function createLockedTable(): Promise<{
+const createLockedTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
   const html = renderTable({
     kind: "data",
@@ -469,7 +473,7 @@ async function createLockedTable(): Promise<{
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 // 編集できない行の編集できる列のセルは行の押下になる（正常系）
 test("test_attach_table_rows_when_row_locked", async () => {
@@ -490,10 +494,10 @@ test("test_attach_table_rows_when_row_locked", async () => {
 });
 
 /** 高さ 120px で縦にスクロールする場所に描いた 30 行の表 */
-async function createLongTable(): Promise<{
+const createLongTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
   const keys = Array.from({ length: 30 }, (_, index) => `T-${index + 1}`);
   const html = renderTable({
@@ -513,16 +517,16 @@ async function createLongTable(): Promise<{
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 /** 行の矩形が描く先の矩形の中にあるか */
-function isInside(row: Element, root: HTMLElement): boolean {
+const isInside = (row: Element, root: HTMLElement): boolean => {
   const rowRect = row.getBoundingClientRect();
   const rootRect = root.getBoundingClientRect();
   return (
     rowRect.top >= rootRect.top - 1 && rowRect.bottom <= rootRect.bottom + 1
   );
-}
+};
 
 // 画面に入っていない行へフォーカスを移し、↑↓ の起点にする（正常系）
 test("test_focus_row_by_key", async () => {
@@ -570,10 +574,10 @@ test("test_focus_row_by_key_when_missing", async () => {
 });
 
 /** 担当が `鈴木太郎` の行を持つ表（担当と状態の列を編集できる）を描いた要素と、その中の表の囲み */
-async function createCaretTable(): Promise<{
+const createCaretTable = async (): Promise<{
   root: HTMLElement;
   wrapper: HTMLElement;
-}> {
+}> => {
   const { renderTable } = await loadPart();
   const html = renderTable({
     kind: "data",
@@ -597,7 +601,7 @@ async function createCaretTable(): Promise<{
     cell.style.width = "240px";
   }
   return { root, wrapper };
-}
+};
 
 /** createCaretTable の行の値 */
 const caretValues: Record<string, string[]> = {
@@ -606,10 +610,10 @@ const caretValues: Record<string, string[]> = {
 };
 
 /** セルの文字の `offset` 文字目の前の座標 */
-function pointBefore(
+const pointBefore = (
   cell: HTMLElement,
   offset: number,
-): { x: number; y: number } {
+): { x: number; y: number } => {
   const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
   let rest = offset;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -624,16 +628,16 @@ function pointBefore(
     rest -= length;
   }
   throw new Error("文字がありません");
-}
+};
 
 /** セルの右端の余白の座標 */
-function pointRightBlank(cell: HTMLElement): { x: number; y: number } {
+const pointRightBlank = (cell: HTMLElement): { x: number; y: number } => {
   const rect = cell.getBoundingClientRect();
   return { x: rect.right - 4, y: rect.top + rect.height / 2 };
-}
+};
 
 /** 座標を持つ押下を送る */
-function clickAt(target: Element, point: { x: number; y: number }): void {
+const clickAt = (target: Element, point: { x: number; y: number }): void => {
   target.dispatchEvent(
     new MouseEvent("click", {
       bubbles: true,
@@ -642,10 +646,10 @@ function clickAt(target: Element, point: { x: number; y: number }): void {
       clientY: point.y,
     }),
   );
-}
+};
 
 /** 値 `鈴木太郎` の入力欄をページに配置する */
-function createInput(): HTMLInputElement {
+const createInput = (): HTMLInputElement => {
   const root = createRootFromHtml('<input type="text" value="鈴木太郎">');
   const input = root.querySelector("input");
   if (!input) {
@@ -653,7 +657,7 @@ function createInput(): HTMLInputElement {
   }
   input.focus();
   return input;
-}
+};
 
 // pointer の列は押した位置、F2 は末尾、select の列は全てを選ぶ（正常系）
 test("test_attach_table_rows_when_edit_caret_pointer", async () => {

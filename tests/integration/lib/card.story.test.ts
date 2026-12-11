@@ -8,13 +8,13 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** カードのストーリーを開き、カードの中身を返却する */
-async function open(id: string) {
+const open = async (id: string) => {
   const page = await holder.openStory(`parts-card--${id}`);
   return { page, card: await readCard(page) };
-}
+};
 
 /** カードの種類・文字・アイコンの形状 */
-function readCard(page: Page) {
+const readCard = (page: Page) => {
   return page.evaluate(() => {
     const card = document.querySelector("a.mdmark-card") as HTMLElement;
     const icon = card.querySelector(".mdmark-card-icon") as HTMLElement;
@@ -38,7 +38,7 @@ function readCard(page: Page) {
       ].map((element) => element.className),
     };
   });
-}
+};
 
 // リンクのカードは、記載した文字・ドメイン・URL を出す（Link）
 test("test_link", async () => {

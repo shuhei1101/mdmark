@@ -8,19 +8,19 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 余白のマーカーのストーリーを開く */
-function open(id: string): Promise<Page> {
+const open = (id: string): Promise<Page> => {
   return holder.openStory(`parts-commentmarginmarker--${id}`);
-}
+};
 
 /** ストーリーの余白のマーカー */
-function marker(page: Page): Locator {
+const marker = (page: Page): Locator => {
   return page.locator("button.mdmark-comment-marker");
-}
+};
 
 /** マーカーの線の種類を返却する */
-function borderStyle(page: Page): Promise<string> {
+const borderStyle = (page: Page): Promise<string> => {
   return marker(page).evaluate((el) => getComputedStyle(el).borderTopStyle);
-}
+};
 
 // 箇所が 1 つの行は、数を出さず、選んだ文字をスクリーンリーダー向けの名前に入れたボタンにする（Default）
 test("test_default", async () => {

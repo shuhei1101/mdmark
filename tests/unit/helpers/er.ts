@@ -43,7 +43,7 @@ export type MdmarkErDefinition = {
 };
 
 /** モックの `shop-er` のテーブル（顧客・注文・注文の明細・商品。注文は列が多い） */
-function shopTables(): MdmarkErTable[] {
+const shopTables = (): MdmarkErTable[] => {
   return [
     {
       id: "customers",
@@ -139,10 +139,10 @@ function shopTables(): MdmarkErTable[] {
       ],
     },
   ];
-}
+};
 
 /** モックの `shop-er` の定義 */
-export function shopEr(): MdmarkErDefinition {
+export const shopEr = (): MdmarkErDefinition => {
   return {
     title: "注文のデータ",
     scope: "注文の DB",
@@ -180,10 +180,10 @@ export function shopEr(): MdmarkErDefinition {
       },
     ],
   };
-}
+};
 
 /** モックの `shop-er-colors` の定義（商品を緑、種類の無い注文の明細を紫） */
-export function shopErColors(): MdmarkErDefinition {
+export const shopErColors = (): MdmarkErDefinition => {
   const base = shopEr();
   return {
     ...base,
@@ -199,10 +199,10 @@ export function shopErColors(): MdmarkErDefinition {
       return t;
     }),
   };
-}
+};
 
 /** モックの `shop-er-folded` の定義（注文のテーブルを畳む） */
-export function shopErFolded(): MdmarkErDefinition {
+export const shopErFolded = (): MdmarkErDefinition => {
   const base = shopEr();
   return {
     ...base,
@@ -210,10 +210,10 @@ export function shopErFolded(): MdmarkErDefinition {
       t.id === "orders" ? { ...t, folded: true } : t,
     ),
   };
-}
+};
 
 /** 主キー 1 つ・ほかの列 10 個・12 番目に外部キーを持つ `orders` と、その外部キーへ関係を持つ `customers` の定義 */
-export function foldEr(): MdmarkErDefinition {
+export const foldEr = (): MdmarkErDefinition => {
   const others = Array.from({ length: 10 }, (_, i) => ({
     name: `c${i + 1}`,
     type: "text",
@@ -261,9 +261,9 @@ export function foldEr(): MdmarkErDefinition {
       },
     ],
   };
-}
+};
 
 /** 定義の JSON */
-export function erText(definition: MdmarkErDefinition): string {
+export const erText = (definition: MdmarkErDefinition): string => {
   return JSON.stringify(definition, null, 2);
-}
+};

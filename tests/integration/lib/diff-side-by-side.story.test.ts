@@ -11,7 +11,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 広い幅の列ごとの、セルの中身の種類（変えていない・削除の色・追加の色・空き）と上端 */
-function columns(page: Page) {
+const columns = (page: Page) => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-diff-pair-col")].map((column) => ({
       label: column.getAttribute("aria-labelledby"),
@@ -34,10 +34,10 @@ function columns(page: Page) {
       ),
     })),
   );
-}
+};
 
 /** 表示しているほうの並び */
-function shown(page: Page) {
+const shown = (page: Page) => {
   return page.evaluate(() => ({
     pair:
       getComputedStyle(document.querySelector(".mdmark-diff-pair") as Element)
@@ -47,17 +47,17 @@ function shown(page: Page) {
         document.querySelector(".mdmark-diff-pair-stacked") as Element,
       ).display !== "none",
   }));
-}
+};
 
 /** 広い幅の前の列と後の列（2 つ無ければ失敗させる） */
-async function pairColumns(page: Page) {
+const pairColumns = async (page: Page) => {
   const [before, after] = await columns(page);
   if (!before || !after) throw new Error("列が 2 つ無い");
   return { before, after };
-}
+};
 
 /** 2 列のセルが同じ行で上端をそろえていることを確かめる */
-async function expectAligned(page: Page): Promise<void> {
+const expectAligned = async (page: Page): Promise<void> => {
   const { before, after } = await pairColumns(page);
   expect(before.head.startsWith("前: ")).toBe(true);
   expect(after.head.startsWith("後: ")).toBe(true);
@@ -85,7 +85,7 @@ async function expectAligned(page: Page): Promise<void> {
     (cell) => cell.kind === "gap",
   );
   expect(gaps.map((cell) => cell.gapHidden)).toEqual(gaps.map(() => "true"));
-}
+};
 
 // 広い幅の 2 列に、変えていないブロックと書き換えたブロックを同じ高さで向かい合わせ、対の無い向かいに斜線の空きを入れる（Wide）
 test("test_wide", async () => {

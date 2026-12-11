@@ -53,12 +53,12 @@ afterEach(() => {
 });
 
 /** 文書を新しい要素に描き、その要素を返す */
-function drawDocument(markdown: string): HTMLElement {
+const drawDocument = (markdown: string): HTMLElement => {
   const view = document.createElement("main");
   document.body.append(view);
   mount({ el: view, markdown });
   return view;
-}
+};
 
 // ID が無ければ振り、2 回目は同じ ID を返す（正常系）
 test("test_ensure_entry_id", async () => {
@@ -90,13 +90,13 @@ test("test_capture_view_state", async () => {
 });
 
 /** 先頭の段落の高さを `px` だけ増やす */
-function growFirstParagraph(view: HTMLElement, px: number): void {
+const growFirstParagraph = (view: HTMLElement, px: number): void => {
   const paragraph = view.querySelector<HTMLElement>("p");
   if (paragraph === null) {
     throw new Error("段落が無い");
   }
   paragraph.style.paddingTop = `${px}px`;
-}
+};
 
 /** ResizeObserver の呼び出しを待つ */
 const nextFrames = () =>

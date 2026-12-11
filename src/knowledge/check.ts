@@ -58,30 +58,30 @@ type TermSite = {
 const DEFAULT_INDEX_FILE = "index.yaml";
 
 /** 正規化した単語に該当する、用語の単語か別名の位置 */
-function positionOfWord({
+const positionOfWord = ({
   site,
   word,
 }: {
   site: TermSite;
   word: string;
-}): number {
+}): number => {
   return site.words.findIndex((candidate) => normalizeWord(candidate) === word);
-}
+};
 
 /** ずれに記載する用語の場所を、`{ファイル} の {場所}` の構造にする。`word` は正規化した単語 */
-function describeSite({
+const describeSite = ({
   site,
   word,
 }: {
   site: TermSite;
   word: string;
-}): string {
+}): string => {
   const position = Math.max(positionOfWord({ site, word }), 0);
   return `\`${site.file}\` の \`${site.wheres[position]}\``;
-}
+};
 
 /** 重なった用語のずれを返却する。後に出た用語ごとに、単語か別名が正規化した後に重なる先の用語のうち最初の 1 つとの組を 1 件にする */
-function duplicateTerms(sites: TermSite[]): MdmarkIndexIssue[] {
+const duplicateTerms = (sites: TermSite[]): MdmarkIndexIssue[] => {
   const issues: MdmarkIndexIssue[] = [];
   sites.forEach((...[site, position]) => {
     for (const [wordPosition, word] of site.words.entries()) {
@@ -105,10 +105,10 @@ function duplicateTerms(sites: TermSite[]): MdmarkIndexIssue[] {
     }
   });
   return issues;
-}
+};
 
 /** 行内のトークンごとに、表のセルなど `map` を持たないトークンの行を参照するための、直前の `tr_open` の開始行（0 から）を返却する */
-function rowStarts(tokens: Token[]): Map<Token, number | undefined> {
+const rowStarts = (tokens: Token[]): Map<Token, number | undefined> => {
   const starts = new Map<Token, number | undefined>();
   let row: number | undefined;
   for (const token of tokens) {
@@ -119,20 +119,20 @@ function rowStarts(tokens: Token[]): Map<Token, number | undefined> {
     }
   }
   return starts;
-}
+};
 
 /** `findAvoidedTerms` が探す用語: 単語・別名・やめた言い方 */
 type AvoidableTerm = Pick<MdmarkIndexTerm, "term" | "aliases" | "avoid">;
 
 /** 1 つの文書のトークンから、用語のやめた言い方が出た行とやめた言い方の組を `avoided_term` のずれにする */
-export function findAvoidedTerms(options: {
+export const findAvoidedTerms = (options: {
   /** ずれの `file` に出す文書のパス */
   file: string;
   /** `parseDocument` のトークン */
   tokens: Token[];
   /** 用語（索引の用語の後に、索引の `docs` の順の文書の用語集の表の用語を続けた並び。同じやめた言い方は先の用語を使用する） */
   terms: AvoidableTerm[];
-}): MdmarkIndexIssue[] {
+}): MdmarkIndexIssue[] => {
   const { file, tokens, terms } = options;
   // 正規化したやめた言い方から、記載した表記と代わりに使用する用語の単語を参照する（同じ言い方は先の用語を使用する）
   const avoidedBy = new Map<string, { written: string; term: string }>();
@@ -199,18 +199,18 @@ export function findAvoidedTerms(options: {
       kind: "avoided_term" as const,
       message: `\`${avoidedBy.get(word)?.written}\` はやめた言い方です。用語 \`${avoidedBy.get(word)?.term}\` に書き換えてください。`,
     }));
-}
+};
 
 /** 文書が `change_together` で記載している関連の相手の `id` の並び */
-function changeTogetherTargets(doc: MdmarkIndexDoc): string[] {
+const changeTogetherTargets = (doc: MdmarkIndexDoc): string[] => {
   return (doc.related ?? [])
     .map(readRelated)
     .filter((related) => related.type === "change_together")
     .map((related) => related.to);
-}
+};
 
 /** 索引の関連から `untyped_related`・`one_sided_change_together`・`related_link_overlap` をこの順で返却する。同じ種類の中は索引の `docs` の並び、文書の中は `related` の並び */
-export function findRelatedIssues(options: {
+export const findRelatedIssues = (options: {
   /** 検査で合う要素だけにした索引 */
   index: MdmarkIndex;
   /** 文書の `id` から、本文のリンクが指す文書のパス。本文を持たない文書はキーを持たない */
@@ -219,7 +219,7 @@ export function findRelatedIssues(options: {
   indexFile: string;
   /** `where` に出す文書の位置。省くと `index.docs` の位置 */
   positionOf?: (doc: MdmarkIndexDoc) => number;
-}): MdmarkIndexIssue[] {
+}): MdmarkIndexIssue[] => {
   const { index, links, indexFile } = options;
   const positionOf =
     options.positionOf ?? ((doc: MdmarkIndexDoc) => index.docs.indexOf(doc));
@@ -269,15 +269,15 @@ export function findRelatedIssues(options: {
     });
   }
   return [...untyped, ...oneSided, ...overlap];
-}
+};
 
 /** `change_together` の組のうち、片方の文書だけが `changedPaths` にある組を `missed_change_together` で返却する。組は向きを問わず 1 回だけ確認し、先に記載した側の文書の索引の並びで返却する */
-export function findMissedChangeTogether(options: {
+export const findMissedChangeTogether = (options: {
   /** 検査で合う要素だけにした索引 */
   index: MdmarkIndex;
   /** 比べる基準から変わった文書のパス */
   changedPaths: string[];
-}): MdmarkIndexIssue[] {
+}): MdmarkIndexIssue[] => {
   const { index } = options;
   const changed = new Set(options.changedPaths.map(normalizePath));
   const byId = new Map(index.docs.map((doc) => [doc.id, doc]));
@@ -308,19 +308,19 @@ export function findMissedChangeTogether(options: {
     }
   }
   return issues;
-}
+};
 
 /** フロントマターと比べるキー（比べる順） */
 const COMPARED_KEYS = ["title", "description", "aliases", "tags"] as const;
 
 /** 比べるキーの値を、並びの違いを除いて比べられる文字列の集合にする */
-function comparableOf({
+const comparableOf = ({
   key,
   value,
 }: {
   key: (typeof COMPARED_KEYS)[number];
   value: NonNullable<FrontmatterMetadata[(typeof COMPARED_KEYS)[number]]>;
-}): Set<string> {
+}): Set<string> => {
   if (typeof value === "string") {
     return new Set([value]);
   }
@@ -334,15 +334,15 @@ function comparableOf({
     );
   }
   return new Set(value as string[]);
-}
+};
 
 /** 比べるキーの値を、ずれの `message` に記載する文字列にする */
-function describeValue(value: unknown): string {
+const describeValue = (value: unknown): string => {
   return typeof value === "string" ? value : JSON.stringify(value);
-}
+};
 
 /** 索引の文書とフロントマターの両方に使用できる値があり、値の違うキーごとに `frontmatter_mismatch` を返却する。並びは索引の `docs` の順、文書の中は `title`・`description`・`aliases`・`tags` の順 */
-export function findFrontmatterMismatches(options: {
+export const findFrontmatterMismatches = (options: {
   /** `normalizeIndex` で検査した索引 */
   index: MdmarkIndex;
   /** 正規化した文書のパスから、`supplementIndexDocs` で取り出したメタデータ */
@@ -351,7 +351,7 @@ export function findFrontmatterMismatches(options: {
   indexFile: string;
   /** `where` に出す文書の位置。省くと `index.docs` の位置 */
   positionOf?: (doc: MdmarkIndexDoc) => number;
-}): MdmarkIndexIssue[] {
+}): MdmarkIndexIssue[] => {
   const { index, metadata, indexFile } = options;
   const positionOf =
     options.positionOf ?? ((doc: MdmarkIndexDoc) => index.docs.indexOf(doc));
@@ -381,18 +381,18 @@ export function findFrontmatterMismatches(options: {
       ];
     });
   });
-}
+};
 
 /** 読み込んだ文書（正規化したパスから、記載したパスと本文） */
 type DocumentEntries = Map<string, { path: string; body: string }>;
 
 /** 索引の文書が見つからないずれと、`related` が索引の文書を指さないずれ */
-function findDocIssues(options: {
+const findDocIssues = (options: {
   index: MdmarkIndex;
   documents: DocumentEntries;
   indexFile: string;
   positionOf: (doc: MdmarkIndexDoc) => number;
-}): { missing: MdmarkIndexIssue[]; broken: MdmarkIndexIssue[] } {
+}): { missing: MdmarkIndexIssue[]; broken: MdmarkIndexIssue[] } => {
   const { index, documents, indexFile, positionOf } = options;
   const ids = new Set(index.docs.map((doc) => doc.id));
   const missing: MdmarkIndexIssue[] = [];
@@ -422,16 +422,16 @@ function findDocIssues(options: {
     });
   }
   return { missing, broken };
-}
+};
 
 /** 索引に無い文書のずれ（パスの順） */
-function orphanIssues({
+const orphanIssues = ({
   index,
   documents,
 }: {
   index: MdmarkIndex;
   documents: DocumentEntries;
-}): MdmarkIndexIssue[] {
+}): MdmarkIndexIssue[] => {
   const indexedPaths = new Set(
     index.docs.map((doc) => normalizePath(doc.path)),
   );
@@ -445,7 +445,7 @@ function orphanIssues({
       kind: "orphan_doc" as const,
       message: `\`${path}\` が索引にありません。索引の \`docs\` に追加してください。`,
     }));
-}
+};
 
 /** 読み込んだ索引の文書 */
 type ParsedDoc = {
@@ -455,13 +455,13 @@ type ParsedDoc = {
 };
 
 /** 索引の文書のうち、見つかった文書を全て読み込む（やめた言い方は、表を持たない文書の本文からも探すため） */
-function parseIndexedDocs({
+const parseIndexedDocs = ({
   index,
   documents,
 }: {
   index: MdmarkIndex;
   documents: DocumentEntries;
-}): ParsedDoc[] {
+}): ParsedDoc[] => {
   return index.docs.flatMap((doc) => {
     const entry = documents.get(normalizePath(doc.path));
     if (!entry) {
@@ -479,14 +479,14 @@ function parseIndexedDocs({
       },
     ];
   });
-}
+};
 
 /** 索引の `terms` の用語の場所。索引の値の `terms` の並びでの位置で示す */
-function indexTermSites(options: {
+const indexTermSites = (options: {
   index: MdmarkIndex;
   rawTerms: unknown[];
   indexFile: string;
-}): TermSite[] {
+}): TermSite[] => {
   const { index, rawTerms, indexFile } = options;
   return (index.terms ?? []).map((term) => {
     const position = rawTerms.indexOf(term);
@@ -502,10 +502,10 @@ function indexTermSites(options: {
       ],
     };
   });
-}
+};
 
 /** 文書の用語集の表の用語の場所と、やめた言い方を探す用語、本文のリンクが指す文書のパスを、索引の `docs` の順に集める */
-function collectGlossary({
+const collectGlossary = ({
   parsedDocs,
   into,
 }: {
@@ -515,7 +515,7 @@ function collectGlossary({
     avoidable: AvoidableTerm[];
     links: Record<string, string[]>;
   };
-}): void {
+}): void => {
   for (const { doc, path, parsed } of parsedDocs) {
     into.links[doc.id] = [...linkedPaths({ doc, tokens: parsed.tokens })];
     for (const { entry: term, line } of parsed.glossary) {
@@ -531,10 +531,10 @@ function collectGlossary({
       });
     }
   }
-}
+};
 
 /** 索引と文書の本文から、`schema`・`missing_doc`・`orphan_doc`・`broken_ref`・`untyped_related`・`one_sided_change_together`・`related_link_overlap`・`missed_change_together`・`frontmatter_mismatch`・`duplicate_term`・`avoided_term` のずれをこの順で返却する */
-export function checkIndex(input: {
+export const checkIndex = (input: {
   /** 索引の値（構造を確認する前のもの） */
   index: unknown;
   /** 文書のパスから本文を参照する表 */
@@ -545,7 +545,7 @@ export function checkIndex(input: {
   changedPaths?: string[];
   /** 文書のパスから、解析したフロントマターの値を参照する表。指定したときだけ索引の文書を補い、`frontmatter_mismatch` を確認する */
   frontmatter?: Record<string, unknown> | undefined;
-}): MdmarkIndexIssue[] {
+}): MdmarkIndexIssue[] => {
   const indexFile = input.indexFile ?? DEFAULT_INDEX_FILE;
   const { index: normalized, problems } = normalizeIndex(input.index);
   const schema: MdmarkIndexIssue[] = problems.map((problem) => ({
@@ -621,4 +621,4 @@ export function checkIndex(input: {
     ...duplicateTerms(sites),
     ...avoided,
   ];
-}
+};

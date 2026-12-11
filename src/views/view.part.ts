@@ -65,40 +65,40 @@ export const VIEW_ICON_PATHS: Readonly<Record<string, string>> =
   );
 
 /** 名前のアイコンの svg を返却する。知らない名前は既定のアイコンにする */
-function viewIcon(name: string): string {
+const viewIcon = (name: string): string => {
   const body = Object.hasOwn(VIEW_ICON_PATHS, name)
     ? VIEW_ICON_PATHS[name]
     : VIEW_ICON_PATHS[FALLBACK_VALUE_ICON];
   return iconSvgOf(body ?? "");
-}
+};
 
 /** 切り替えのボタン 1 つの HTML を返却する */
-function switchButton(options: {
+const switchButton = (options: {
   mode: "board" | "table";
   label: string;
   current: "board" | "table";
   disabledBy?: string | undefined;
-}): string {
+}): string => {
   const { mode, label, current, disabledBy } = options;
   const disabled = disabledBy
     ? ` disabled aria-describedby="${escapeHtml(disabledBy)}"`
     : "";
   return `<button class="mdmark-view-switch-item" type="button" data-mode="${mode}" aria-pressed="${mode === current}"${disabled}>${viewIcon(mode)}${label}</button>`;
-}
+};
 
 /** 「ボード」「表」の切り替えの HTML を返却する */
-export function renderViewSwitch(props: {
+export const renderViewSwitch = (props: {
   /** 出すビュー */
   mode: "board" | "table";
   /** ボードにできない理由の記載の警告の `id` */
   boardDisabled?: string | undefined;
-}): string {
+}): string => {
   const { mode, boardDisabled } = props;
   return `<div class="mdmark-view-switch" role="group" aria-label="ビューの表示">${switchButton({ mode: "board", label: "ボード", current: mode, disabledBy: boardDisabled })}${switchButton({ mode: "table", label: "表", current: mode })}</div>`;
-}
+};
 
 /** ボードの項目の残りの列（先頭の列・`group` の列・空の値を除く）の列名と値の組（無ければ空） */
-function cardFields({
+const cardFields = ({
   columns,
   row,
   group,
@@ -106,7 +106,7 @@ function cardFields({
   columns: string[];
   row: string[];
   group: number;
-}): string {
+}): string => {
   const fields = columns
     .map((...[name, index]) => ({ name, value: row[index] ?? "", index }))
     .filter(
@@ -118,10 +118,10 @@ function cardFields({
     )
     .join("");
   return fields ? `<dl class="mdmark-view-fields">${fields}</dl>` : "";
-}
+};
 
 /** ボードの項目 1 つの HTML を返却する: 先頭の列の値をタイトルにし、`group` の列と空の値を除いた列を列名と値の組で並べる */
-function renderCard(options: {
+const renderCard = (options: {
   columns: string[];
   row: string[];
   group: number;
@@ -133,7 +133,7 @@ function renderCard(options: {
   cardSlots?: boolean;
   /** 選択中の項目か */
   selected?: boolean;
-}): string {
+}): string => {
   const {
     columns,
     row,
@@ -153,10 +153,10 @@ function renderCard(options: {
       ? `<div class="mdmark-view-card-body" data-key="${escapeHtml(key)}"></div>`
       : `<p class="mdmark-view-card-title">${escapeHtml(row[0] ?? "")}</p>${cardFields({ columns, row, group })}`;
   return `<li class="mdmark-view-card"${pressable}${selectedAttribute}>${content}</li>`;
-}
+};
 
 /** 値ごとの列に項目を並べたボードの HTML を返却する。`group` が列の位置でなければ空のボード */
-export function renderViewBoard(props: {
+export const renderViewBoard = (props: {
   /** 列名 */
   columns: string[];
   /** 項目ごとの値（`columns` と同じ並び） */
@@ -181,7 +181,7 @@ export function renderViewBoard(props: {
   stacked?: boolean | undefined;
   /** 背景のドラッグで横にスクロールするか */
   dragScroll?: boolean | undefined;
-}): string {
+}): string => {
   const {
     columns,
     items,
@@ -240,34 +240,34 @@ export function renderViewBoard(props: {
     return `<div class="mdmark-view-column"><p class="mdmark-view-column-head">${viewIcon(iconName ?? FALLBACK_VALUE_ICON)}<span class="mdmark-view-column-name">${label}</span><span class="mdmark-view-column-count">${rows.length.toLocaleString("ja-JP")}</span></p>${body}</div>`;
   });
   return `${open}${columnsHtml.join("")}</div>`;
-}
+};
 
 /** 表形式に渡す絞り込みの状態を返却する */
-function tableFilterState(props: {
+const tableFilterState = (props: {
   filterValues?: FilterValue[] | undefined;
   openFilter?: number | undefined;
-}): { filterValues: FilterValue[]; openFilter?: number } {
+}): { filterValues: FilterValue[]; openFilter?: number } => {
   return {
     filterValues: props.filterValues ?? [],
     ...(props.openFilter === undefined ? {} : { openFilter: props.openFilter }),
   };
-}
+};
 
 /** `keys` にある選択中の項目のキー（無ければ `undefined`） */
-function selectedKeyOf({
+const selectedKeyOf = ({
   selected,
   keys,
 }: {
   selected: string | undefined;
   keys: string[] | undefined;
-}): string | undefined {
+}): string | undefined => {
   return selected !== undefined && keys?.includes(selected)
     ? selected
     : undefined;
-}
+};
 
 /** 表形式の行のキー・押せる行・選択中の行の指定（`keys` が無ければ空） */
-function tableKeyOptions({
+const tableKeyOptions = ({
   columns,
   keys,
   selected,
@@ -275,7 +275,7 @@ function tableKeyOptions({
   columns: string[];
   keys: string[] | undefined;
   selected: string | undefined;
-}): Partial<TableOptions> {
+}): Partial<TableOptions> => {
   if (keys === undefined) {
     return {};
   }
@@ -285,7 +285,7 @@ function tableKeyOptions({
     columnKeys: columns,
     ...(selected === undefined ? {} : { selectedRow: keys.indexOf(selected) }),
   };
-}
+};
 
 /** 切り替えとボードの HTML */
 const viewHead = (options: {
@@ -319,21 +319,21 @@ const viewHead = (options: {
 };
 
 /** 列名をキーにした値ごとの並べ替えの順を、表の部品の列の位置をキーにした `sortOrder` にする（列名に無いキーは除く。空ならキーを持たない） */
-function tableSortOrder({
+const tableSortOrder = ({
   columns,
   sortOrder,
 }: {
   columns: string[];
   sortOrder: Record<string, Record<string, number>> | undefined;
-}): { sortOrder?: Record<number, Record<string, number>> } {
+}): { sortOrder?: Record<number, Record<string, number>> } => {
   const entries = Object.entries(sortOrder ?? {})
     .map(([name, order]) => [columns.indexOf(name), order] as const)
     .filter(([column]) => column >= 0);
   return entries.length > 0 ? { sortOrder: Object.fromEntries(entries) } : {};
-}
+};
 
 /** 項目の表を、`group` の列の値ごとに並べたボードと、表形式で切り替えて出す HTML を返却する */
-export function renderView(props: {
+export const renderView = (props: {
   /** 列名 */
   columns: string[];
   /** 項目ごとの値（`columns` と同じ並び） */
@@ -374,7 +374,7 @@ export function renderView(props: {
   dragScroll?: boolean | undefined;
   /** 表形式で値ごとの並べ替えの順を指定する列名と、値と順の番号の組 */
   sortOrder?: Record<string, Record<string, number>> | undefined;
-}): string {
+}): string => {
   const { columns, items, group, id, keys } = props;
   const drawer = props.filterDrawer !== false;
   const filters = drawer ? (props.filters ?? []) : [];
@@ -397,4 +397,4 @@ export function renderView(props: {
     id: `${id}-table`,
   });
   return `<div class="mdmark-view">${head}<div class="mdmark-view-table"${hiddenIf(mode !== "table")}>${table}</div></div>`;
-}
+};

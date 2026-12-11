@@ -13,7 +13,7 @@ export const NODE_BANNER = [
   "const require = __createRequire(import.meta.url);",
 ].join("\n");
 /** まとめるときに `define` で埋める値: mdmark のバージョンと、まとめる lucide のバージョン（mdmark の `package.json` の `dependencies`。まとめる場所 `root` によらない） */
-export function bundleDefines(version: string): Record<string, string> {
+export const bundleDefines = (version: string): Record<string, string> => {
   const manifest = JSON.parse(
     readFileSync(join(import.meta.dirname, "..", "package.json"), "utf8"),
   ) as { dependencies?: Record<string, string> };
@@ -23,7 +23,7 @@ export function bundleDefines(version: string): Record<string, string> {
       manifest.dependencies?.lucide ?? "",
     ),
   };
-}
+};
 
 /** まとめたパッケージの入力のパスにある、依存の配置場所 */
 export const NODE_MODULES_SEGMENT = "node_modules/";
@@ -35,13 +35,13 @@ const STUB_NAMESPACE = "stub";
 const LICENSE_FILE_PATTERN = /^licen[sc]e/i;
 
 /** `node_modules/` の後ろから `@scope/name` か `name` を取り出す */
-export function packageNameAfter(path: string): string {
+export const packageNameAfter = (path: string): string => {
   const [first, second] = path.split("/");
   return first?.startsWith("@") ? `${first}/${second}` : (first ?? "");
-}
+};
 
 /** esbuild の `metafile` の入力からまとめたパッケージの名前を、名前の順に返却する */
-export function listBundledPackages(metafile: Metafile): string[] {
+export const listBundledPackages = (metafile: Metafile): string[] => {
   const names = new Set<string>();
   for (const path of Object.keys(metafile.inputs)) {
     const index = path.lastIndexOf(NODE_MODULES_SEGMENT);
@@ -53,15 +53,15 @@ export function listBundledPackages(metafile: Metafile): string[] {
     );
   }
   return [...names].sort();
-}
+};
 
 /** `node_modules` のパッケージの名前・バージョン・ライセンスと、ライセンスのファイルの本文を並べた 1 ブロックを返却する */
-export function readLicenseBlock(options: {
+export const readLicenseBlock = (options: {
   /** 作業ツリーの場所 */
   root: string;
   /** パッケージの名前 */
   name: string;
-}): string {
+}): string => {
   const dir = join(options.root, "node_modules", options.name);
   const pkg: { version: string; license: string } = JSON.parse(
     readFileSync(join(dir, "package.json"), "utf8"),
@@ -74,15 +74,15 @@ export function readLicenseBlock(options: {
   }
   const text = readFileSync(join(dir, licenseFile), "utf8");
   return `${options.name} ${pkg.version} (${pkg.license})\n\n${text}`;
-}
+};
 
 /** まとめたパッケージの配布物に取り込まれたパッケージの名前と、`EMBEDDED_LICENSES_DIR` のライセンスの本文を並べた 1 ブロックを返却する。本文のファイルが無ければ例外を投げる */
-export function readEmbeddedLicenseBlock(options: {
+export const readEmbeddedLicenseBlock = (options: {
   /** 作業ツリーの場所 */
   root: string;
   /** パッケージの名前 */
   name: string;
-}): string {
+}): string => {
   const { root, name } = options;
   const file = `${name.replace("/", "__")}.txt`;
   const path = join(root, EMBEDDED_LICENSES_DIR, file);
@@ -92,7 +92,7 @@ export function readEmbeddedLicenseBlock(options: {
     );
   }
   return `${name}\n\n${readFileSync(path, "utf8")}`;
-}
+};
 
 /** `postcss` の import を、`parse` を呼ぶと例外を投げる空の部品に差し替える esbuild のプラグイン */
 export const postcssStubPlugin: Plugin = {

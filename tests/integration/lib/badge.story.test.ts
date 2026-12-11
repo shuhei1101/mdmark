@@ -52,7 +52,7 @@ test("test_long", async () => {
 });
 
 /** 色のバッジの面と文字の色と、色のプリセットの値 */
-async function readColored({ page, color }: { page: Page; color: string }) {
+const readColored = async ({ page, color }: { page: Page; color: string }) => {
   const badge = await page.locator(".mdmark-badge").evaluate((element) => ({
     dataColor: element.getAttribute("data-color"),
     background: getComputedStyle(element).backgroundColor,
@@ -71,7 +71,7 @@ async function readColored({ page, color }: { page: Page; color: string }) {
     }),
   };
   return { badge, preset };
-}
+};
 
 // 色のバッジは、面の薄い色と文字の色で描く（Colored）
 test("test_colored", async () => {

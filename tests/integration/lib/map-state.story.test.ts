@@ -19,18 +19,18 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 900 };
 
 /** map の状態遷移図のストーリーを開く */
-function openState(id: string, viewport = WIDE): Promise<Page> {
+const openState = (id: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-mapstate--${id}`, viewport);
-}
+};
 
 /** 要素の矩形（ページの座標） */
-function rectOf({
+const rectOf = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<Box> {
+}): Promise<Box> => {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -40,10 +40,10 @@ function rectOf({
       bottom: box.bottom,
     };
   });
-}
+};
 
 /** 状態のノードと遷移の線の、薄くしたか */
-function dimsOf(page: Page) {
+const dimsOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], path.mdmark-diagram-wire[data-wire], path.map-state-loop[data-wire])",
@@ -59,10 +59,10 @@ function dimsOf(page: Page) {
         opacity: Number(getComputedStyle(element).opacity),
       })),
     );
-}
+};
 
 /** 線の端の点（ページの座標） */
-function wireEnd({ page, wire }: { page: Page; wire: string }) {
+const wireEnd = ({ page, wire }: { page: Page; wire: string }) => {
   return page
     .locator(`path.mdmark-diagram-wire[data-wire="${wire}"]`)
     .evaluate((element) => {
@@ -76,7 +76,7 @@ function wireEnd({ page, wire }: { page: Page; wire: string }) {
         y: (box?.top ?? 0) + point.y * scale,
       };
     });
-}
+};
 
 // 開始（黒丸）・終了（二重丸）・分岐（ひし形）の形状・入れ子の状態・同じ状態への遷移・注記を描き、ノードとラベルが重ならない（Default）
 test("test_default", async () => {
@@ -341,7 +341,7 @@ test("test_accessibility", async () => {
 });
 
 /** ノードの名前の行の数と、名前の最後の行の下端がノードの下の余白より上にあるか */
-function nameFitOf({ page, node }: { page: Page; node: string }) {
+const nameFitOf = ({ page, node }: { page: Page; node: string }) => {
   return page
     .locator(`.mdmark-diagram-node[data-node="${node}"]`)
     .evaluate((element) => {
@@ -363,7 +363,7 @@ function nameFitOf({ page, node }: { page: Page; node: string }) {
           element.querySelector(".mdmark-diagram-node-kind")?.textContent ?? "",
       };
     });
-}
+};
 
 // 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（WrappedName）
 test("test_wrapped_name", async () => {

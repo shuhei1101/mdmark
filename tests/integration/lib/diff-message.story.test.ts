@@ -28,7 +28,7 @@ test("test_single", async () => {
 });
 
 /** 読み込み中のブロックの線の種類と、スクリーンリーダーの属性 */
-async function readLoading(id: string) {
+const readLoading = async (id: string) => {
   const page = await holder.openStory(id);
   const info = await page.evaluate(() => {
     const box = document.querySelector(".mdmark-diff-loading") as HTMLElement;
@@ -47,7 +47,7 @@ async function readLoading(id: string) {
     };
   });
   return { page, info };
-}
+};
 
 // 待ちが 1 秒を過ぎたとき、破線の枠に文を出し、スクリーンリーダーの対象にしない（Loading）
 test("test_loading", async () => {

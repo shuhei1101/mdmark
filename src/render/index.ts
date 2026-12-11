@@ -37,24 +37,24 @@ export type RenderedDocument = {
 };
 
 /** 描くごとに作る、mdmark が出した要素のマーカーの値（乱数 16 バイトの 16 進） */
-function createNonce(): string {
+const createNonce = (): string => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
     "",
   );
-}
+};
 
 /** 解析器: モジュールで 1 つだけ作り、初めて使用するときに作る */
 let parser: MarkdownIt | undefined;
 
 /** 描く索引: 検査した索引の `docs` を参照の表の `docs` に替え（索引が無いときも `docs` だけの索引にする）、`title` の無い文書を拡張子を落としたファイル名で補う */
-function indexOf({
+const indexOf = ({
   value,
   references,
 }: {
   value: MdmarkIndex | undefined;
   references: MdmarkReferences | undefined;
-}): MdmarkIndex | undefined {
+}): MdmarkIndex | undefined => {
   const normalized =
     value === undefined ? undefined : normalizeIndex(value).index;
   const docs = references?.docs ?? normalized?.docs;
@@ -67,10 +67,10 @@ function indexOf({
       doc.title === undefined ? { ...doc, title: fileTitle(doc.path) } : doc,
     ),
   };
-}
+};
 
 /** Markdown を本文の HTML にし、文書のマーカーで決まった機能のオン・オフと一緒に返却する */
-export function renderDocument(options: {
+export const renderDocument = (options: {
   /** Markdown */
   markdown: string;
   /** 既定を適用した設定 */
@@ -91,7 +91,7 @@ export function renderDocument(options: {
   resolveIdLink?: ResolveIdLink | undefined;
   /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
   path?: string | undefined;
-}): RenderedDocument {
+}): RenderedDocument => {
   parser ??= createParser();
   const index = indexOf({
     value: options.index,
@@ -131,10 +131,10 @@ export function renderDocument(options: {
   }
   const html = sanitize({ html: parser.render(body, env), nonce: env.nonce });
   return { html, ...renderedOf(env) };
-}
+};
 
 /** 描いた後の環境から、描いた文書の HTML のほかの値 */
-function renderedOf(env: RenderEnv): Omit<RenderedDocument, "html"> {
+const renderedOf = (env: RenderEnv): Omit<RenderedDocument, "html"> => {
   return {
     features: env.features,
     extensionDefinitions: env.extensionDefinitions ?? [],
@@ -143,18 +143,18 @@ function renderedOf(env: RenderEnv): Omit<RenderedDocument, "html"> {
     page: env.page ?? {},
     annotationIds: [...(env.mdmarkAnnotations?.definitions.keys() ?? [])],
   };
-}
+};
 
 /** `render` と同じ設定の当て方で描き、描いたときに配置する記載の警告を HTML にせずに返却する */
-export function collectWarnings(
+export const collectWarnings = (
   ...[markdown, opts = {}]: [markdown: string, opts?: { config?: MdmarkConfig }]
-): CollectedWarning[] {
+): CollectedWarning[] => {
   const config = resolveConfig({ config: opts.config });
   return renderDocument({ markdown, config }).warnings;
-}
+};
 
 /** 画面を持たずに Markdown を本文の HTML 文字列にする */
-export function render(options: {
+export const render = (options: {
   markdown: string;
   config?: MdmarkConfig;
   index?: MdmarkIndex;
@@ -171,7 +171,7 @@ export function render(options: {
   resolveIdLink?: ResolveIdLink;
   /** 描く文書の、設定ファイルのフォルダからの相対パス。エイリアスの行から描く用語集の表の詳細のリンク先を解くのに使用する */
   path?: string;
-}): string {
+}): string => {
   const { markdown, ...opts } = options;
   const config = resolveConfig({ config: opts.config });
   return renderDocument({
@@ -186,4 +186,4 @@ export function render(options: {
     resolveIdLink: opts.resolveIdLink,
     path: opts.path,
   }).html;
-}
+};

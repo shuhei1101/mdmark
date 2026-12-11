@@ -21,10 +21,10 @@ const loadCheck = () => import("../../../../src/cli/check.ts");
 const createTempDir = useTempDirs();
 
 /** build の設定を `lines` で書き換えられる、ずれの無いフォルダを作る */
-async function createCleanDir(options?: {
+const createCleanDir = async (options?: {
   buildLines?: string[];
   extraDocs?: string;
-}): Promise<string> {
+}): Promise<string> => {
   const dir = await createTempDir();
   const buildLines = options?.buildLines ?? [
     '  include: ["docs/*.md"]',
@@ -44,7 +44,7 @@ async function createCleanDir(options?: {
     "docs/b.md": "# B\n",
   });
   return dir;
-}
+};
 
 // ずれの無いフォルダで 0 件（正常系）
 test("test_run_check", async () => {
@@ -141,12 +141,12 @@ test("test_collect_check_issues", async () => {
 });
 
 /** 設定ファイルのフォルダの直下に索引（`index.yaml`）と文書 `a.md`・`b.md` を配置したフォルダを作る */
-async function createRootDir(options?: {
+const createRootDir = async (options?: {
   configLines?: string[];
   aMarkdown?: string;
   extraDocs?: string;
   files?: Record<string, string>;
-}): Promise<string> {
+}): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles(dir, {
     "mdmark.config.yaml": [
@@ -162,7 +162,7 @@ async function createRootDir(options?: {
     ...options?.files,
   });
   return dir;
-}
+};
 
 /** 3 行目に知らないマーカー `<!-- tabz -->` を持つ文書 */
 const TABZ_MARKDOWN = "# A\n\n<!-- tabz -->\n";
@@ -176,12 +176,12 @@ const BROKEN_EXTENSION = [
 ].join("\n");
 
 /** 設定ファイルのフォルダを `dir` にした読み込み済みの設定を作る */
-function createLoaded(
+const createLoaded = (
   dir: string,
   config: Record<string, unknown>,
-): LoadedConfig {
+): LoadedConfig => {
   return { path: join(dir, "mdmark.config.yaml"), dir, config };
-}
+};
 
 // 知っているマーカーに該当しないマーカーだけをずれにする（正常系）
 test("test_check_unknown_marks", async () => {

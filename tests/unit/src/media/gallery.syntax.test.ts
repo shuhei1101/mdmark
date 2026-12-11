@@ -8,7 +8,7 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadGallery = () => import("../../../../src/media/gallery.syntax.ts");
 
 /** 文書の最初のギャラリーのマーカーを返却する */
-async function galleryMark(markdown: string) {
+const galleryMark = async (markdown: string) => {
   const mark = parseWithRules(markdown, []).find(
     (token) => token.type === "mdmark_mark" && token.meta?.name === "gallery",
   );
@@ -16,15 +16,15 @@ async function galleryMark(markdown: string) {
     throw new Error("ギャラリーのマーカーが無い");
   }
   return mark.meta as Mark;
-}
+};
 
 /** `count` 枚の画像だけの段落を並べた Markdown を返却する */
-function imageParagraphs(count: number): string[] {
+const imageParagraphs = (count: number): string[] => {
   return Array.from({ length: count }, (_, index) => [
     `![画像 ${index + 1}](img-${index + 1}.png "画像 ${index + 1}")`,
     "",
   ]).flat();
-}
+};
 
 // 列の数を読み込み、省けば既定にする（正常系）
 test("test_read_gallery_options", async () => {

@@ -51,18 +51,18 @@ export const ACCEPT_ALL_VALIDATOR: jsonSchemaValidator = {
 };
 
 /** 値がオブジェクト（配列と null を除く）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
 /** 値の型が、引数の構造の型のどれかに該当するか */
-function matchesType({
+const matchesType = ({
   schema,
   value,
 }: {
   schema: ArgumentSchema;
   value: unknown;
-}): boolean {
+}): boolean => {
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
   return types.some((type) => {
     switch (type) {
@@ -86,26 +86,26 @@ function matchesType({
         return false;
     }
   });
-}
+};
 
 /** 配列の引数の、合う値の説明 */
-function describeArray(schema: ArgumentSchema): string {
+const describeArray = (schema: ArgumentSchema): string => {
   if (schema.items?.enum !== undefined) {
     return `${schema.items.enum.join(" か ")} の配列`;
   }
   return schema.items === undefined ? "配列" : "文字列の配列";
-}
+};
 
 /** 配列・整数・真偽値・文字列でない引数の、合う値の説明 */
-function describeObject(types: string[]): string {
+const describeObject = (types: string[]): string => {
   if (types.includes("object") && types.includes("null")) {
     return "オブジェクトか null";
   }
   return types.includes("object") ? "オブジェクト" : "null";
-}
+};
 
 /** 型が合わないときに「〜で指定してください」へ入れる、合う値の説明 */
-function describeType(schema: ArgumentSchema): string {
+const describeType = (schema: ArgumentSchema): string => {
   if (schema.enum !== undefined) {
     return schema.enum.join(" か ");
   }
@@ -125,47 +125,47 @@ function describeType(schema: ArgumentSchema): string {
     return schema.minLength === undefined ? "文字列" : "空でない文字列";
   }
   return describeObject(types);
-}
+};
 
 /** 数の引数が `minimum`・`maximum` の外か */
-function outOfRange({
+const outOfRange = ({
   schema,
   value,
 }: {
   schema: ArgumentSchema;
   value: unknown;
-}): boolean {
+}): boolean => {
   return (
     typeof value === "number" &&
     ((schema.minimum !== undefined && value < schema.minimum) ||
       (schema.maximum !== undefined && value > schema.maximum))
   );
-}
+};
 
 /** 配列の引数に、`items.enum` に無い要素があるか */
-function hasUnknownItem({
+const hasUnknownItem = ({
   schema,
   value,
 }: {
   schema: ArgumentSchema;
   value: unknown;
-}): boolean {
+}): boolean => {
   const allowed = schema.items?.enum;
   return (
     allowed !== undefined &&
     Array.isArray(value) &&
     value.some((item) => !allowed.includes(item))
   );
-}
+};
 
 /** 配列・文字列の引数の長さが足りないときの、合う値の説明 */
-function describeTooShort({
+const describeTooShort = ({
   schema,
   value,
 }: {
   schema: ArgumentSchema;
   value: unknown;
-}): string | undefined {
+}): string | undefined => {
   if (
     schema.minItems !== undefined &&
     Array.isArray(value) &&
@@ -181,16 +181,16 @@ function describeTooShort({
     return "空でない文字列";
   }
   return undefined;
-}
+};
 
 /** 引数 1 つを検査し、合わなければ合う値の説明を返却する */
-function describeMismatch({
+const describeMismatch = ({
   schema,
   value,
 }: {
   schema: ArgumentSchema;
   value: unknown;
-}): string | undefined {
+}): string | undefined => {
   if (!matchesType({ schema, value })) {
     return describeType(schema);
   }
@@ -201,15 +201,15 @@ function describeMismatch({
     return describeType(schema);
   }
   return describeTooShort({ schema, value });
-}
+};
 
 /** 引数をツールの引数の構造で検査し、最初に合わないところを、何が合わないかと修正方法の日本語の 1 文で返却する。合えば `undefined` */
-export function checkArguments(options: {
+export const checkArguments = (options: {
   /** 引数の構造 */
   schema: ToolInputSchema;
   /** 指定された引数 */
   args: unknown;
-}): string | undefined {
+}): string | undefined => {
   const { schema, args } = options;
   if (!isRecord(args)) {
     return "引数はオブジェクトで指定してください。";
@@ -233,4 +233,4 @@ export function checkArguments(options: {
     }
   }
   return undefined;
-}
+};

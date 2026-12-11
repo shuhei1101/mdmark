@@ -13,13 +13,13 @@ const detachers: Array<() => void> = [];
 const hosts: HTMLElement[] = [];
 
 /** ビューを描く先の要素をページに配置する */
-function createHost(html = ""): HTMLElement {
+const createHost = (html = ""): HTMLElement => {
   const host = document.createElement("div");
   host.innerHTML = html;
   document.body.append(host);
   hosts.push(host);
   return host;
-}
+};
 
 /** タイトル・状態・担当の列名 */
 const COLUMNS = ["タイトル", "状態", "担当"];
@@ -34,14 +34,14 @@ const ITEMS = [
 ];
 
 /** ボードの列の見出しの値を、並びの順に返却する */
-function columnNames(root: HTMLElement): string[] {
+const columnNames = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll(".mdmark-view-column-name")].map(
     (name) => name.textContent ?? "",
   );
-}
+};
 
 /** 切り替えのボタンを返却する */
-function switchButton(root: HTMLElement, mode: string): HTMLButtonElement {
+const switchButton = (root: HTMLElement, mode: string): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(
     `.mdmark-view-switch button[data-mode="${mode}"]`,
   );
@@ -49,14 +49,14 @@ function switchButton(root: HTMLElement, mode: string): HTMLButtonElement {
     throw new Error(`切り替えのボタンが無い: ${mode}`);
   }
   return button;
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行の数 */
-function visibleRows(root: HTMLElement): number {
+const visibleRows = (root: HTMLElement): number => {
   return [...root.querySelectorAll<HTMLElement>(".mdmark-view-table tbody tr")]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden).length;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -182,7 +182,7 @@ test("test_draw_view_when_destroyed", async () => {
 });
 
 /** タイトル・状態の表を `div.mdmark-view` に入れた HTML。`data-view` を指定する */
-function viewHtml(spec: string): string {
+const viewHtml = (spec: string): string => {
   return [
     `<div class="mdmark-view" data-view='${spec}'>`,
     '<div class="mdmark-table" data-kind="data" data-features="sort">',
@@ -191,7 +191,7 @@ function viewHtml(spec: string): string {
     "<tr><td>表を絞り込む</td><td>完了</td></tr></tbody></table>",
     "</div></div>",
   ].join("");
-}
+};
 
 // マーカーの表からボードを追加し、削除すると戻す（正常系）
 test("test_attach_view", async () => {
@@ -288,7 +288,7 @@ const starCard = (item: { key: string; values: Record<string, string> }) => {
 };
 
 /** ボードのカード（`li`）を項目のキーで返却する */
-function boardCard(el: HTMLElement, key: string): HTMLElement {
+const boardCard = (el: HTMLElement, key: string): HTMLElement => {
   const card = el.querySelector<HTMLElement>(
     `.mdmark-view-board li[data-key="${key}"]`,
   );
@@ -296,10 +296,10 @@ function boardCard(el: HTMLElement, key: string): HTMLElement {
     throw new Error(`カードが無い: ${key}`);
   }
   return card;
-}
+};
 
 /** `aria-current="true"` を持つカードと `aria-selected="true"` を持つ表形式の行の `data-key` */
-function selectedKeys(el: HTMLElement): string[] {
+const selectedKeys = (el: HTMLElement): string[] => {
   return [
     ...el.querySelectorAll<HTMLElement>(
       'li[aria-current="true"], tr[aria-selected="true"]',
@@ -308,7 +308,7 @@ function selectedKeys(el: HTMLElement): string[] {
     (element) =>
       `${element.tagName.toLowerCase()}:${element.dataset.key ?? ""}`,
   );
-}
+};
 
 // renderCard と selected を指定するとカードの中身を差し替え、選択中を示す（正常系）
 test("test_draw_view_when_card_rendered", async () => {
@@ -339,7 +339,7 @@ test("test_draw_view_when_card_rendered", async () => {
 });
 
 /** ボードを描き、カードの中身を差し込む場所だけを持つビューを返却する */
-async function slotView(): Promise<HTMLElement> {
+const slotView = async (): Promise<HTMLElement> => {
   const { renderView } = await import("../../../../src/views/view.part.ts");
   const el = createHost(
     renderView({
@@ -358,10 +358,10 @@ async function slotView(): Promise<HTMLElement> {
     throw new Error("ビューが無い");
   }
   return view;
-}
+};
 
 /** 差し込む場所を項目のキーで返却する */
-function cardBody(view: HTMLElement, key: string): HTMLElement {
+const cardBody = (view: HTMLElement, key: string): HTMLElement => {
   const body = view.querySelector<HTMLElement>(
     `.mdmark-view-card-body[data-key="${key}"]`,
   );
@@ -369,7 +369,7 @@ function cardBody(view: HTMLElement, key: string): HTMLElement {
     throw new Error(`差し込む場所が無い: ${key}`);
   }
   return body;
-}
+};
 
 // 返却した Node と文字をカードに入れる（正常系）
 test("test_fill_card_slots", async () => {
@@ -525,11 +525,11 @@ const WIDE_ITEMS = Array.from({ length: 8 }, (_, index) => ({
 }));
 
 /** ポインターのイベントを送る */
-function pointer(
+const pointer = (
   target: Element,
   type: string,
   at: { x: number; y: number; pointerType?: string },
-): void {
+): void => {
   target.dispatchEvent(
     new PointerEvent(type, {
       bubbles: true,
@@ -543,10 +543,10 @@ function pointer(
       pointerType: at.pointerType ?? "mouse",
     }),
   );
-}
+};
 
 /** 押した要素の中心から左へ `dx` だけ動かして放す */
-function dragLeft(target: Element, dx: number, pointerType = "mouse"): void {
+const dragLeft = (target: Element, dx: number, pointerType = "mouse"): void => {
   const rect = target.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -554,10 +554,12 @@ function dragLeft(target: Element, dx: number, pointerType = "mouse"): void {
   pointer(target, "pointermove", { x: x - dx / 2, y: y, pointerType });
   pointer(target, "pointermove", { x: x - dx, y: y, pointerType });
   pointer(target, "pointerup", { x: x - dx, y: y, pointerType });
-}
+};
 
 /** 幅 600px の要素に 8 列のボードを描く */
-async function wideBoard(hooks: Record<string, unknown>): Promise<HTMLElement> {
+const wideBoard = async (
+  hooks: Record<string, unknown>,
+): Promise<HTMLElement> => {
   const { addStyles } = await import("../../helpers/dom.ts");
   addStyles();
   const { drawView } = await loadViews();
@@ -571,16 +573,16 @@ async function wideBoard(hooks: Record<string, unknown>): Promise<HTMLElement> {
     }),
   );
   return el;
-}
+};
 
 /** ボードの列の背景（列の見出し） */
-function columnBackground(el: HTMLElement): HTMLElement {
+const columnBackground = (el: HTMLElement): HTMLElement => {
   const head = el.querySelector<HTMLElement>(".mdmark-view-column-head");
   if (!head) {
     throw new Error("列の見出しがありません");
   }
   return head;
-}
+};
 
 // 背景のドラッグで横にスクロールし、動かした後は項目の押下を通知しない（正常系）
 test("test_draw_view_when_drag_scroll", async () => {

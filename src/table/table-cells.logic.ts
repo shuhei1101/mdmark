@@ -29,21 +29,21 @@ export type CellMergePlan = {
 };
 
 /** 結合できないセルの警告の項目 */
-function mergeWarning(options: {
+const mergeWarning = (options: {
   label: string;
   row: number;
   column: number;
   reason: string;
-}): WarningItem {
+}): WarningItem => {
   const { label, row, column, reason } = options;
   return {
     label,
     message: `${row + 1} 行目の ${column + 1} 列目は、${reason}。記載した文字のまま描いています。`,
   };
-}
+};
 
 /** 結合したセルなら始まりのセルの位置、そうでなければ自分の位置を返却する */
-function sourceOf({
+const sourceOf = ({
   cells,
   row,
   column,
@@ -51,15 +51,15 @@ function sourceOf({
   cells: PlannedCell[][];
   row: number;
   column: number;
-}): [number, number] {
+}): [number, number] => {
   return cells[row]?.[column]?.source ?? [row, column];
-}
+};
 
 /** 表のセルの文字の格子から、`^^`・`<<` の結合を決める */
-export function planCellMerges(options: {
+export const planCellMerges = (options: {
   cells: string[][];
   headRows: number;
-}): CellMergePlan {
+}): CellMergePlan => {
   const { cells: texts, headRows } = options;
   const cells: PlannedCell[][] = texts.map((row) =>
     row.map(() => ({ rowspan: 1, colspan: 1 })),
@@ -84,27 +84,27 @@ export function planCellMerges(options: {
     mergeColumns: [...mergeColumns].sort((...[a, b]) => a - b),
     warnings,
   };
-}
+};
 
 /** `^^` は上へ、`<<` は左へ結合する。結合できないときは理由を返却する */
-function planMerge(options: {
+const planMerge = (options: {
   cells: PlannedCell[][];
   row: number;
   column: number;
   headRows: number;
   text: string;
-}): string | undefined {
+}): string | undefined => {
   const { text, ...place } = options;
   return text === MERGE_UP ? planUp(place) : planLeft(place);
-}
+};
 
 /** `^^` のセルを上のセルの始まりのセルに結合する。結合できないときは理由を返却する */
-function planUp(options: {
+const planUp = (options: {
   cells: PlannedCell[][];
   row: number;
   column: number;
   headRows: number;
-}): string | undefined {
+}): string | undefined => {
   const { cells, row, column, headRows } = options;
   if (row === 0) {
     return "上に結合するセルがありません";
@@ -130,14 +130,14 @@ function planUp(options: {
     cell.source = [sourceRow, sourceColumn];
   }
   return undefined;
-}
+};
 
 /** `<<` のセルを左のセルの始まりのセルに結合する。結合できないときは理由を返却する */
-function planLeft(options: {
+const planLeft = (options: {
   cells: PlannedCell[][];
   row: number;
   column: number;
-}): string | undefined {
+}): string | undefined => {
   const { cells, row, column } = options;
   if (column === 0) {
     return "左に結合するセルがありません";
@@ -164,15 +164,15 @@ function planLeft(options: {
     cell.source = [sourceRow, sourceColumn];
   }
   return undefined;
-}
+};
 
 /** 見出しの結合の計画から、最下段の列ごとに、その列を覆う上の行の `colspan` を持つ見出しの `{行}:{位置}` を返却する（無ければ `undefined`） */
-export function headerGroupsOf(options: {
+export const headerGroupsOf = (options: {
   /** 見出しの行のセルの文字 */
   head: string[][];
   /** `planCellMerges` の結果 */
   plan: CellMergePlan;
-}): Array<string | undefined> {
+}): Array<string | undefined> => {
   const { head, plan } = options;
   const bottom = head.length - 1;
   const columns = head[bottom]?.length ?? 0;
@@ -194,4 +194,4 @@ export function headerGroupsOf(options: {
     }
     return undefined;
   });
-}
+};

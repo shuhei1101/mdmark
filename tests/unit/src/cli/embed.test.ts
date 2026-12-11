@@ -374,25 +374,25 @@ test("test_create_viewer_entry_when_traces_hidden", async () => {
 });
 
 /** startViewer を export する起動の処理と、load の中で ./part.js を動的 import で読み込む拡張を配置する */
-async function writeViewerFixture(
+const writeViewerFixture = async (
   dir: string,
   extension: string,
-): Promise<void> {
+): Promise<void> => {
   await writeFiles(dir, {
     "viewer.js":
       "export function startViewer(doc, embedded) { globalThis.__embedded = embedded; }\n",
     "ext.js": extension,
     "part.js": 'export const partMarker = "part-module-marker";\n',
   });
-}
+};
 
 /** viewer.js を静的に、ext.js を関数で取り込む入口 */
-function fixtureEntry(dir: string): string {
+const fixtureEntry = (dir: string): string => {
   return [
     `import { startViewer } from ${JSON.stringify(join(dir, "viewer.js"))};`,
     `startViewer(document, { parts: {}, libraries: {}, extensions: [() => import(${JSON.stringify(join(dir, "ext.js"))})] });`,
   ].join("\n");
-}
+};
 
 // 入口と関数で取り込んだモジュールを 1 つにまとめ、動的 import を残さない（正常系）
 test("test_bundle_viewer", async () => {
@@ -484,7 +484,7 @@ test("test_bundle_viewer_when_traces_hidden", async () => {
 });
 
 /** 範囲に `html` と、言語 `lang` のコードブロックを配置した文書 */
-function rangeScriptDoc(lang: string, code: string): string {
+const rangeScriptDoc = (lang: string, code: string): string => {
   return [
     "<!-- html -->",
     "",
@@ -499,7 +499,7 @@ function rangeScriptDoc(lang: string, code: string): string {
     "<!-- /html -->",
     "",
   ].join("\n");
-}
+};
 
 /** 型の注釈を持つ既定のエクスポートの関数の `ts` */
 const TYPED_SCRIPT =

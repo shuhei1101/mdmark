@@ -14,12 +14,12 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 状態の名前（ケバブケース）のストーリーを開く */
-function openCompare(name: string, viewport = WIDE): Promise<Page> {
+const openCompare = (name: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-compare--${name}`, viewport);
-}
+};
 
 /** 表示している見せ方のボタンの文言と `aria-pressed` */
-function modeButtons(page: Page) {
+const modeButtons = (page: Page) => {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".mdmark-compare-mode")]
       .filter((button) => getComputedStyle(button).display !== "none")
@@ -28,10 +28,10 @@ function modeButtons(page: Page) {
         button.getAttribute("aria-pressed"),
       ]),
   );
-}
+};
 
 /** タブ名と `aria-selected`、中身の `hidden` */
-function tabState(page: Page) {
+const tabState = (page: Page) => {
   return page.evaluate(() => ({
     tabs: [...document.querySelectorAll('[role="tab"]')].map((tab) => [
       tab.textContent,
@@ -41,10 +41,10 @@ function tabState(page: Page) {
       panel.hasAttribute("hidden"),
     ),
   }));
-}
+};
 
 /** 横並びの列ごとの、見出しの文字とセルの中身の種類（変えていない・削除の色・追加の色・空き）と上端 */
-function pairColumns(page: Page) {
+const pairColumns = (page: Page) => {
   return page.evaluate(() =>
     [...document.querySelectorAll(".mdmark-diff-pair-col")].map((column) => ({
       head:
@@ -62,10 +62,10 @@ function pairColumns(page: Page) {
       ),
     })),
   );
-}
+};
 
 /** 横並びの 2 列が、名前の見出しと SideBySide の組の並びで向かい合い、左右の色の面が離れていることを確認する */
-async function expectSideBySide(page: Page): Promise<void> {
+const expectSideBySide = async (page: Page): Promise<void> => {
   const [before, after] = await pairColumns(page);
   if (!before || !after) throw new Error("列が 2 つ無い");
   expect([before.head, after.head]).toEqual(["変更前", "変更後"]);
@@ -98,22 +98,22 @@ async function expectSideBySide(page: Page): Promise<void> {
   const leftRight = Math.max(...(faces[0] ?? []).map((face) => face.right));
   const rightLeft = Math.min(...(faces[1] ?? []).map((face) => face.left));
   expect(rightLeft - leftRight).toBeGreaterThan(0);
-}
+};
 
 /** 本体の差分のブロックの `data-kind` を文書の順に返却する */
-function blockKinds(page: Page) {
+const blockKinds = (page: Page) => {
   return page
     .locator(".mdmark-compare-body .mdmark-diff-block")
     .evaluateAll((blocks) =>
       blocks.map((block) => block.getAttribute("data-kind")),
     );
-}
+};
 
 /** 行（コードブロックの行・表の行）の要素の、色の種類か空き（`blank`）と上端 */
 type LineState = { kind: string | null; top: number };
 
 /** 横並びの列ごとの、コードブロックの行と表の行の状態 */
-function pairLines(page: Page) {
+const pairLines = (page: Page) => {
   return page.evaluate(() => {
     const state = (line: Element) => ({
       kind:
@@ -129,20 +129,20 @@ function pairLines(page: Page) {
       }),
     );
   });
-}
+};
 
 /** 2 つの列の同じ位置の行の上端の差が 1px 未満か */
-function aligned({
+const aligned = ({
   before,
   after,
 }: {
   before: LineState[];
   after: LineState[];
-}): boolean[] {
+}): boolean[] => {
   return before.map(
     (...[line, index]) => Math.abs(line.top - (after[index]?.top ?? 0)) < 1,
   );
-}
+};
 
 // render が出した状態: 2 つの文が名前をタイトルにして縦に並び、見せ方のボタンと差分の色が無い（Unmounted）
 test("test_unmounted", async () => {

@@ -296,20 +296,20 @@ const MERMAID_FIXTURE_NAME = /^[a-z0-9-]+$/;
 const MERMAID_STORY_MIN_FIT = 0.75;
 
 /** mermaid の図の見本の SVG を読み込む。書式に合わない名前と無い名前は `undefined` */
-function readMermaidFixture(name: string): string | undefined {
+const readMermaidFixture = (name: string): string | undefined => {
   if (!MERMAID_FIXTURE_NAME.test(name)) {
     return undefined;
   }
   const file = join(MERMAID_FIXTURES_DIR, `${name}.svg`);
   return existsSync(file) ? readFileSync(file, "utf8").trim() : undefined;
-}
+};
 
 /** 見本の SVG を種類 `mermaid` の図の枠に入れた HTML を返却する。見本が無ければ `undefined` */
-function renderMermaidStory(options: {
+const renderMermaidStory = (options: {
   svg: string;
   printSvg?: string | undefined;
   title: string;
-}): string | undefined {
+}): string | undefined => {
   const svg = readMermaidFixture(options.svg);
   if (svg === undefined) {
     return undefined;
@@ -335,7 +335,7 @@ function renderMermaidStory(options: {
     },
     body: part,
   });
-}
+};
 
 // 図のストーリーに追加するマーカー: Storybook の `preview.js` が見つけ、描いた直後の倍率（全体が収まる倍率）にする操作を付ける
 const DIAGRAM_FIT_MARKER = "<span hidden data-story-fit></span>";
@@ -449,7 +449,7 @@ const SAMPLE_TERMS: Record<string, string> = {
 };
 
 /** 見本の文書から、見本の定義の JSON の文字を取り出す */
-function sampleText(name: string): string {
+const sampleText = (name: string): string => {
   const blocks = [
     ...readFileSync(SAMPLE_DOCUMENT, "utf8").matchAll(
       /```json\n([\s\S]*?)\n```/g,
@@ -464,7 +464,7 @@ function sampleText(name: string): string {
     throw new Error(`見本の定義が無い: ${name}`);
   }
   return text;
-}
+};
 
 // #275 で追加したグラフの種類の見本（モックと同じ定義）
 const CHART_SAMPLES_FILE = join(
@@ -478,7 +478,7 @@ const CHART_SAMPLES_FILE = join(
 );
 
 /** モックの見本のスクリプトから、名前 `name` のグラフの定義を取り出す（モックの表の `kind` は定義に含めない） */
-function mockChart(name: string): MdmarkChartDefinition {
+const mockChart = (name: string): MdmarkChartDefinition => {
   const window: { mdmarkMockDiagrams: Record<string, unknown> } = {
     mdmarkMockDiagrams: {},
   };
@@ -491,26 +491,26 @@ function mockChart(name: string): MdmarkChartDefinition {
   }
   const { kind: _kind, ...definition } = found;
   return JSON.parse(JSON.stringify(definition)) as MdmarkChartDefinition;
-}
+};
 
 /** 図のストーリーの操作の指定: 保った高さ（`height`）と、付けた後にフォーカスする要素（`focus`）をマーカーに持たせる */
-function storyMarker({
+const storyMarker = ({
   args,
   focus,
 }: {
   args: PartArgs;
   focus?: string;
-}): string {
+}): string => {
   const height =
     typeof args.height === "number"
       ? ` data-story-height="${args.height}"`
       : "";
   const target = focus === undefined ? "" : ` data-story-focus="${focus}"`;
   return `<span hidden data-story-fit${height}${target}></span>`;
-}
+};
 
 /** 系列が上限より多いストーリーの記載の警告: 見本の 6 つの系列に 1 つ追加して読み込ませる */
-function tooManySeriesDefinition(): string {
+const tooManySeriesDefinition = (): string => {
   const definition = mockChart("reply-time-6");
   definition.series?.push({ name: "代理店", points: [33, 30, 28, 27, 25] });
   const { message, items } = definitionWarning({
@@ -521,21 +521,21 @@ function tooManySeriesDefinition(): string {
     }).problems,
   });
   return renderSyntaxWarning({ message, items });
-}
+};
 
 /** 見本の定義を読み込んだ値 */
-function sampleDefinition<T>(name: string): T {
+const sampleDefinition = <T>(name: string): T => {
   return JSON.parse(sampleText(name)) as T;
-}
+};
 
 /** 定義を読み込めないストーリーの記載の警告: 見本の閉じの `}` を落として読み込ませる */
-function invalidDefinition({
+const invalidDefinition = ({
   directive,
   name,
 }: {
   directive: DiagramDirective;
   name: string;
-}): string {
+}): string => {
   const text = sampleText(name);
   const broken = text.slice(0, text.lastIndexOf("}"));
   const { message, items } = definitionWarning({
@@ -543,15 +543,15 @@ function invalidDefinition({
     problems: readDefinition({ directive, blocks: [broken] }).problems,
   });
   return renderSyntaxWarning({ message, items });
-}
+};
 
 /** `zoom` を指定しないストーリーは、描いた直後に全体が収まる倍率にするマーカーを追加する */
-function fitted({ html, args }: { html: string; args: PartArgs }): string {
+const fitted = ({ html, args }: { html: string; args: PartArgs }): string => {
   return typeof args.zoom === "number" ? html : html + DIAGRAM_FIT_MARKER;
-}
+};
 
 /** 種類 `mermaid` の図の枠のストーリー。`svg` は見本の名前、`maxHeight` は表示する枠の高さの上限（`--mdmark-diagram-max-height`）を縮め、縦に長い図を枠で切る。`fill` は `data-fill` を持つ `mdmark-map` の要素（高さは `fillHeight`）で包む */
-function mermaidFrameStory(args: PartArgs): string {
+const mermaidFrameStory = (args: PartArgs): string => {
   const frame = fitted({
     html:
       renderMermaidStory({
@@ -567,25 +567,27 @@ function mermaidFrameStory(args: PartArgs): string {
   return typeof args.maxHeight === "number"
     ? `<div style="--mdmark-diagram-max-height: ${args.maxHeight}px">${placed}</div>`
     : placed;
-}
+};
 
 /** `data-fill` を持つ `mdmark-map` の要素（カスタム要素は登録しない）で包む。`fillHeight` が数なら要素の高さにする */
-function fillHost({ html, args }: { html: string; args: PartArgs }): string {
+const fillHost = ({ html, args }: { html: string; args: PartArgs }): string => {
   const height =
     typeof args.fillHeight === "number"
       ? ` style="height: ${args.fillHeight}px"`
       : "";
   return `<mdmark-map data-fill${height}>${html}</mdmark-map>`;
-}
+};
 
 /** 図の部品のストーリーの引数: 見本・状態 */
-function diagramArgs(args: PartArgs): {
+const diagramArgs = (
+  args: PartArgs,
+): {
   zoom?: number;
   fit?: number;
   modal?: boolean;
   resizable?: boolean;
   panelOpen?: boolean;
-} {
+} => {
   return {
     ...(args.resizable === false ? { resizable: false } : {}),
     ...(args.panelOpen === true ? { panelOpen: true } : {}),
@@ -593,7 +595,7 @@ function diagramArgs(args: PartArgs): {
     ...(typeof args.fit === "number" ? { fit: args.fit } : {}),
     ...(args.modal === true ? { modal: true } : {}),
   };
-}
+};
 
 /** カードの格子のストーリーで使用する、配布物に入れない Lucide のアイコン */
 const CARD_GRID_ICONS: Record<string, MdmarkIconNode> = {
@@ -628,13 +630,13 @@ const CARD_GRID_ICONS: Record<string, MdmarkIconNode> = {
 };
 
 /** 問い合わせの引数の値を戻す: JSON として読み込める値（配列・オブジェクト・数・真偽値）は JSON として読み込み、読み込めなければ文字列のまま */
-function decodeValue(value: string): unknown {
+const decodeValue = (value: string): unknown => {
   try {
     return JSON.parse(value);
   } catch {
     return value;
   }
-}
+};
 
 /** 部品の関数に指定する引数 */
 type PartArgs = Record<string, unknown>;
@@ -660,17 +662,17 @@ const SAMPLE_MEDIA_TYPES: Record<string, string> = {
 };
 
 /** リサイズハンドルを持つ動画のストーリーに、ハンドルの状態のマーカーを付ける（preview がハンドルを付けて状態にする） */
-function mediaResizeMarker(args: Record<string, unknown>): string {
+const mediaResizeMarker = (args: Record<string, unknown>): string => {
   if (args.resizable !== true) {
     return "";
   }
   const state =
     typeof args.resizeState === "string" ? args.resizeState : "idle";
   return `<span data-story-media-resize="${escapeHtml(state)}" hidden></span>`;
-}
+};
 
 /** ストーリーの `src` に記載した見本のファイルを data: URL にする（`#` の後ろは除く）。見本に無い名前はそのまま返却する */
-function sampleMedia(src: unknown): string {
+const sampleMedia = (src: unknown): string => {
   const name = String(src ?? "").split("#", 1)[0] ?? "";
   const type = SAMPLE_MEDIA_TYPES[name.slice(name.lastIndexOf(".") + 1)];
   if (type === undefined || name.includes("/")) {
@@ -682,7 +684,7 @@ function sampleMedia(src: unknown): string {
   } catch {
     return name;
   }
-}
+};
 
 // 回り込みを見せるストーリーで図の後ろに配置する段落
 const WRAP_PARAGRAPH =
@@ -720,7 +722,7 @@ const storyImageSize = (
 });
 
 /** 画像の図のストーリーの引数から、見本の画像を適用した画像の図を描く */
-function storyImageFigure(args: PartArgs): string {
+const storyImageFigure = (args: PartArgs): string => {
   const align = args.align as "left" | "center" | "right" | undefined;
   const html = renderImageFigure({
     src: sampleMedia(args.src),
@@ -735,16 +737,16 @@ function storyImageFigure(args: PartArgs): string {
   return align === "left" || align === "right"
     ? `${html}${WRAP_PARAGRAPH}`
     : html;
-}
+};
 
 /** ギャラリーのストーリーの HTML（`numbered` のときは 2 枚に番号を付ける） */
-function storyGallery({
+const storyGallery = ({
   cols,
   numbered,
 }: {
   cols: number;
   numbered: boolean;
-}): string {
+}): string => {
   const body = numbered
     ? NUMBERED_GALLERY_SAMPLES.map(({ src, caption, letter }) =>
         renderImageFigure({
@@ -763,10 +765,10 @@ function storyGallery({
         }),
       ).join("");
   return renderGallery({ cols, body });
-}
+};
 
 /** ライトボックスのストーリー: 閉じた `dialog` を開いた状態で文書の中に配置し、倍率を掛けた大きさで画像を描く */
-function storyLightbox(args: PartArgs): string {
+const storyLightbox = (args: PartArgs): string => {
   const zoom = typeof args.zoom === "number" ? args.zoom : undefined;
   const html = renderLightbox({
     src: sampleMedia(args.src),
@@ -795,10 +797,10 @@ function storyLightbox(args: PartArgs): string {
       /(<div class="mdmark-lightbox-sizer"[^>]*><img )/,
       `$1style="width: ${size.width}px; height: ${size.height}px; transform: scale(${scale})" `,
     );
-}
+};
 
 /** 見本の SVG の `width`・`height` を読み込む（読み込めなければ `DEFAULT_SAMPLE_SIZE`） */
-function sampleImageSize(src: unknown): { width: number; height: number } {
+const sampleImageSize = (src: unknown): { width: number; height: number } => {
   const name = String(src ?? "").split("#", 1)[0] ?? "";
   try {
     const svg = readFileSync(join(SAMPLE_MEDIA_DIR, name), "utf8");
@@ -811,21 +813,27 @@ function sampleImageSize(src: unknown): { width: number; height: number } {
     // 見本に無い名前は既定の大きさにする
   }
   return DEFAULT_SAMPLE_SIZE;
-}
+};
 
 /** 本文の文字の色のストーリー: 文字の中の `[文字](URL)` をリンクにする */
-function storyTextColor(args: PartArgs): string {
+const storyTextColor = (args: PartArgs): string => {
   const text = String(args.text ?? "").replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
     '<a href="$2">$1</a>',
   );
   return `<p>${renderTextColor({ color: args.color as ColorName, text })}</p>`;
-}
+};
 
 /** 中身を持つ部品の中身: ストーリーの引数 `body` があればそれ、無ければ見本 */
-function bodyOf({ args, sample }: { args: PartArgs; sample: string }): string {
+const bodyOf = ({
+  args,
+  sample,
+}: {
+  args: PartArgs;
+  sample: string;
+}): string => {
   return typeof args.body === "string" ? args.body : sample;
-}
+};
 
 // 差分のストーリーの見本: 行の差分に使用する前と後の Markdown
 const DIFF_TEXT_BEFORE =
@@ -838,9 +846,9 @@ const DIFF_LONG_AFTER =
   "返信の下書きは https://example.com/inquiry/workspace/drafts/2026/10/second-week/answers-from-frequently-asked-questions-table に配置します。\n";
 
 /** 埋め込んだ HTML の範囲を 1 つ持つ Markdown。表のメール欄の件数を引数で変える */
-function diffTable(mail: number, extra = ""): string {
+const diffTable = (mail: number, extra = ""): string => {
   return `<!-- html -->\n\`\`\`html\n<table><tr><th>窓口</th><th>件数</th></tr><tr><td>メール</td><td>${mail}</td></tr>${extra}</table>\n\`\`\`\n<!-- /html -->\n`;
-}
+};
 
 // 埋め込んだ HTML の差分の見本: 前と後の Markdown
 const DIFF_HTML_SAMPLES: Record<string, { before: string; after: string }> = {
@@ -869,7 +877,7 @@ const DIFF_STORY_LABELS = {
 };
 
 /** 差分の見本を比べる。単語の区切りは `Intl.Segmenter`（`ja`・`word`）で、`char` の見本だけ持たないことにして 1 文字ずつ比べる */
-function storyDiff({
+const storyDiff = ({
   before,
   after,
   segmented,
@@ -877,7 +885,7 @@ function storyDiff({
   before: string;
   after: string;
   segmented: boolean;
-}) {
+}) => {
   return computeDiff({
     before,
     after,
@@ -885,10 +893,10 @@ function storyDiff({
       ? new Intl.Segmenter("ja", { granularity: "word" })
       : undefined,
   });
-}
+};
 
 /** 差分の行のストーリー */
-function storyDiffLines(args: PartArgs): string {
+const storyDiffLines = (args: PartArgs): string => {
   const sample = String(args.sample);
   const [before, after] =
     sample === "long"
@@ -917,10 +925,10 @@ function storyDiffLines(args: PartArgs): string {
     sides: "side",
     labels: DIFF_STORY_LABELS,
   });
-}
+};
 
 /** 埋め込んだ HTML の差分のストーリー */
-function storyDiffHtml(args: PartArgs): string {
+const storyDiffHtml = (args: PartArgs): string => {
   const sample =
     DIFF_HTML_SAMPLES[String(args.sample)] ?? DIFF_HTML_SAMPLES.table;
   const result = storyDiff({
@@ -947,18 +955,18 @@ function storyDiffHtml(args: PartArgs): string {
     before: safe({ html: block.before, label: DIFF_STORY_LABELS.before }),
     after: safe({ html: block.after, label: DIFF_STORY_LABELS.after }),
   });
-}
+};
 
 // コメントのボタン・入力欄・吹き出しのストーリーに追加する規則: 本物は `document.body` の直下で `position: fixed` だが、ストーリーではその場に配置する
 /** 選んだ箇所のボタンのストーリーのアイコン: 配布物にまとめたアイコン → lucide のパッケージの順に探す（ストーリーは Lucide のモジュールを読み込まない） */
-function storyIconSvg(name: string): string | undefined {
+const storyIconSvg = (name: string): string | undefined => {
   const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) =>
     c.toUpperCase(),
   );
   const node =
     bundledIconNode(name) ?? (lucideIcons as Record<string, unknown>)[pascal];
   return node === undefined ? undefined : iconNodeSvg(node as MdmarkIconNode);
-}
+};
 
 /** ストーリーで余白のマーカーを重ねる本文の段落 */
 const OVERLAID_PARAGRAPH =
@@ -969,7 +977,7 @@ const STATIC_POPOVER_STYLE =
 
 // 部品の id から、部品の関数を呼ぶ表
 /** 範囲のスクリプトと CSS のストーリー: 通し番号 `scope` の範囲に、根の要素の中に限った `css` の `style` と、実行しない `script` の `template` を配置し、範囲の外に同じ class のノードを持つ範囲を続ける。`opened` のときは根の要素に class `is-open` を付ける */
-function rangeScopeStory(args: PartArgs): string {
+const rangeScopeStory = (args: PartArgs): string => {
   const scope = Number(args.scope);
   const css = typeof args.css === "string" ? args.css : "";
   // 問い合わせの値は JSON として読み込んだ後に届く
@@ -986,7 +994,7 @@ function rangeScopeStory(args: PartArgs): string {
     ? `<template class="mdmark-html-script" data-lang="${escapeHtml(script.lang)}">${escapeHtml(script.code)}</template>`
     : "";
   return `<div class="mdmark-html${opened}" data-html-scope="${scope}">${style}<div class="box">範囲のノード</div>${template}</div>${renderEmbeddedHtml({ html: '<div class="box">範囲の外のノード</div>' })}`;
-}
+};
 
 /** map のシーケンス図の全ての矢印の種類と autonumber の見本 */
 const MAP_SEQUENCE_ARROWS = `sequenceDiagram
@@ -1290,7 +1298,7 @@ const axisGridKeyed = <T>({
   );
 
 /** 境界か配置先のノード `at` が `boundary` か、その中にあるか */
-function c4Under({
+const c4Under = ({
   diagram,
   at,
   boundary,
@@ -1298,7 +1306,7 @@ function c4Under({
   diagram: ReturnType<typeof parseC4>;
   at: string | undefined;
   boundary: string;
-}): boolean {
+}): boolean => {
   for (
     let id = at;
     id !== undefined;
@@ -1306,7 +1314,7 @@ function c4Under({
   )
     if (id === boundary) return true;
   return false;
-}
+};
 
 /** mapのC4図のストーリーの見本（引数 `kind` で選ぶ） */
 const C4_SAMPLES: Record<string, { mermaid: string; data: string }> = {
@@ -1322,7 +1330,7 @@ const C4_SAMPLES: Record<string, { mermaid: string; data: string }> = {
 };
 
 /** 案内の帯のストーリーの再生の単位（引数に無いか知らない値なら message） */
-function bandUnitOf(args: PartArgs): MapBandUnit {
+const bandUnitOf = (args: PartArgs): MapBandUnit => {
   return args.unit === "transition" ||
     args.unit === "task" ||
     args.unit === "period" ||
@@ -1330,17 +1338,17 @@ function bandUnitOf(args: PartArgs): MapBandUnit {
     args.unit === "relation"
     ? args.unit
     : "message";
-}
+};
 
 /** 案内の帯のストーリーの手順ごとのタイトル（引数に無ければ「手順 {番号}」を手順の数だけ並べる） */
-function bandTitlesOf(args: PartArgs): string[] {
+const bandTitlesOf = (args: PartArgs): string[] => {
   if (Array.isArray(args.titles)) return args.titles.map(String);
   const total = typeof args.total === "number" ? args.total : 4;
   return Array.from({ length: total }, (...[_, i]) => `手順 ${i + 1}`);
-}
+};
 
 /** 部品『mapの軸と格子の配置の図』のストーリー（`kind` で種類、`layout: colored` でガントチャートの補足の layout を選ぶ） */
-function mapAxisGridStory(args: PartArgs): string {
+const mapAxisGridStory = (args: PartArgs): string => {
   const kind = (
     typeof args.kind === "string" && args.kind in AXIS_GRID_SAMPLES
       ? args.kind
@@ -1407,7 +1415,7 @@ function mapAxisGridStory(args: PartArgs): string {
         `<ul class="mdmark-diagram-legend" aria-label="凡例">${renderMapAxisGridLegend({ grid, selected })}</ul>`,
       )
     : html;
-}
+};
 
 /** 計画した変更のストーリーの構成図（見本の構成図に、削除する予定の「旧版の読み取り」とそこへの線を足す） */
 const MAP_FLOW_CHANGES = MAP_FLOW.replace(
@@ -1698,7 +1706,7 @@ const sequenceSourceOf = (source: unknown): string =>
   MAP_SEQUENCE;
 
 /** 部品『mapのシーケンス図』のストーリー（`source` で見本、`title` で図の枠のタイトルを選ぶ） */
-function mapSequenceStory(args: PartArgs): string {
+const mapSequenceStory = (args: PartArgs): string => {
   const sequence = parseSequence(sequenceSourceOf(args.source));
   const collapsed = jsonList(args.collapsed).map(Number);
   // 問い合わせの値は数に読み替わって届く
@@ -1750,7 +1758,7 @@ function mapSequenceStory(args: PartArgs): string {
     },
   });
   return framed;
-}
+};
 
 /** ストーリーの引数 `mapTools`・`panelOpen` から、map の図のパネルのツールと開いているかを決める */
 const mapStoryPanel = ({
@@ -1769,7 +1777,7 @@ const mapStoryPanel = ({
 });
 
 /** 見本のグラフの部品の定義を、引数の見本・種類・系列の数から選ぶ */
-function chartStoryDefinition(args: PartArgs): MdmarkChartDefinition {
+const chartStoryDefinition = (args: PartArgs): MdmarkChartDefinition => {
   if (typeof args.sample === "string") {
     return mockChart(args.sample);
   }
@@ -1791,16 +1799,16 @@ function chartStoryDefinition(args: PartArgs): MdmarkChartDefinition {
     );
   }
   return definition;
-}
+};
 
 /** 注記の区分を持つツールチップのストーリー */
-function annotatedTipStory({
+const annotatedTipStory = ({
   args,
   open,
 }: {
   args: PartArgs;
   open: boolean;
-}): string {
+}): string => {
   // 注記の区分を持つツールチップ: ノードのマーカーか、注記だけを持つ線の押せる帯の上に出す
   const hint = args.kind === "hint";
   const tip = renderDiagramTip({
@@ -1821,16 +1829,16 @@ function annotatedTipStory({
     ? '<button class="mdmark-diagram-info" type="button" aria-label="「判定」の説明と注記" aria-describedby="story-tip">i</button>'
     : '<svg width="160" height="40" aria-hidden="true"><path class="mdmark-diagram-wire" d="M0 20 L160 20" stroke-width="1.5" style="stroke:var(--mdmark-color-diagram-line)"></path></svg>';
   return `<div style="padding-block-start:${open ? "11rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${tip}</div></div>`;
-}
+};
 
 /** 折れ線の点・map の構成図のグループのタイトルのマーカーのツールチップのストーリー */
-function itemOrGroupTipStory({
+const itemOrGroupTipStory = ({
   args,
   open,
 }: {
   args: PartArgs;
   open: boolean;
-}): string {
+}): string => {
   // 折れ線の点・map の構成図のグループのタイトルのマーカーで開いた状態: 持ち主の下に出す
   const tip = (
     args.kind === "item"
@@ -1857,7 +1865,7 @@ function itemOrGroupTipStory({
       ? '<svg width="40" height="40" aria-hidden="true"><circle class="mdmark-diagram-item-hit" cx="20" cy="20" r="12" tabindex="0" aria-describedby="story-tip"></circle></svg>'
       : '<div class="map-group-head"><button class="map-group-title" type="button">記法の読み取り</button><button class="mdmark-diagram-info mdmark-diagram-group-info" type="button" aria-label="「記法の読み取り」の説明" aria-describedby="story-tip">i</button></div>';
   return `<div style="padding-block-end:${open ? "8rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${tip}</div></div>`;
-}
+};
 
 /** 部品『mapの構成図』の 1 つの図の枠 */
 const mapFlowStory = (args: PartArgs): string => {
@@ -2060,13 +2068,13 @@ const routeAfterDrag = (layout: MapLayout): MapLayout["wires"] => {
 };
 
 /** ノードのマーカー・線のラベル・用語のツールチップのストーリー */
-function plainTipStory({
+const plainTipStory = ({
   args,
   open,
 }: {
   args: PartArgs;
   open: boolean;
-}): string {
+}): string => {
   const kind = args.kind === "hint" ? "hint" : "wire";
   const tip =
     args.term === true
@@ -2099,7 +2107,7 @@ function plainTipStory({
         ? '<button class="mdmark-diagram-info" type="button" aria-label="「窓口の MCP」の説明" aria-describedby="story-tip">i</button>'
         : '<span class="mdmark-diagram-label has-tip" tabindex="0" aria-describedby="story-tip">本文</span>';
   return `<div style="padding-block-start:${open ? "11rem" : "0"}"><div class="mdmark-diagram-box" style="min-height:11rem;padding:1rem">${owner}${placedTip}</div></div>`;
-}
+};
 
 /** 表の行ごとの指定のストーリーが持つ、利用側の見本の CSS（モック `docs/mock/refs/839/assets/mock.css` と同じ規則） */
 const STORY_ROW_CLASS_STYLE =
@@ -3234,7 +3242,7 @@ const PART_RENDERERS: Record<string, (args: PartArgs) => string> = {
 const requireModule = createRequire(import.meta.url);
 
 /** 部品の HTML の行の中身（行に分けないときは `code` の中身）を、`language` の言語で色分けした HTML に置き換える。色分けしない言語は部品の HTML のまま返却する */
-function highlightCodeBlock({
+const highlightCodeBlock = ({
   html,
   language,
   lines,
@@ -3242,7 +3250,7 @@ function highlightCodeBlock({
   html: string;
   language: string;
   lines: CodeLine[];
-}): string {
+}): string => {
   const name = syntaxLanguageOf(language);
   if (name === undefined) {
     return html;
@@ -3273,10 +3281,10 @@ function highlightCodeBlock({
     (_, open: string, close: string) =>
       `${open}${colored.join("\n")}\n${close}`,
   );
-}
+};
 
 /** 通知ブロックの部品を、問い合わせの引数で描く */
-function renderNoticePart(params: URLSearchParams): string {
+const renderNoticePart = (params: URLSearchParams): string => {
   const name = params.get("name") ?? "";
   // 真偽値は問い合わせの文字列で届くため、`"false"` のときだけ偽にする
   const figure = params.get("figure") !== "false";
@@ -3291,19 +3299,19 @@ function renderNoticePart(params: URLSearchParams): string {
       ? requested
       : "library";
   return `<div class="mdmark">${renderNotice({ name, figure, source })}</div>`;
-}
+};
 
 /** 埋め込みの部品を、問い合わせの引数で描く */
-function renderEmbedPart(params: URLSearchParams): string {
+const renderEmbedPart = (params: URLSearchParams): string => {
   const name = params.get("name") ?? "";
   // 引数の JSON のオブジェクトは JSON の文字列で届く
   const text = params.get("options");
   const options = text ? (JSON.parse(text) as Record<string, unknown>) : {};
   return `<div class="mdmark">${renderEmbed({ name, options })}</div>`;
-}
+};
 
 /** mermaid の図の部品を、問い合わせの引数で描く。見本の SVG が無ければ `undefined` */
-function renderMermaidPart(params: URLSearchParams): string | undefined {
+const renderMermaidPart = (params: URLSearchParams): string | undefined => {
   // 見本の SVG はファイルの名前で届く
   const html = renderMermaidStory({
     svg: params.get("svg") ?? "",
@@ -3316,7 +3324,7 @@ function renderMermaidPart(params: URLSearchParams): string | undefined {
   const className =
     params.get("scheme") === "dark" ? "mdmark mdmark-theme-dark" : "mdmark";
   return `<div class="${className}">${html}${DIAGRAM_FIT_MARKER}</div>`;
-}
+};
 
 /** 問い合わせの引数をそのまま受けて描く部品 */
 const QUERY_PART_RENDERERS: Record<
@@ -3329,12 +3337,12 @@ const QUERY_PART_RENDERERS: Record<
 };
 
 /** ストーリーの `server.id` の部品を、問い合わせの引数で描き、描く先の要素（class `mdmark`）で包んで返却する。知らない部品は `undefined` */
-export function renderPart(options: {
+export const renderPart = (options: {
   /** 部品の id */
   component: string;
   /** 問い合わせの引数 */
   params: URLSearchParams;
-}): string | undefined {
+}): string | undefined => {
   const { component, params } = options;
   const query = Object.hasOwn(QUERY_PART_RENDERERS, component)
     ? QUERY_PART_RENDERERS[component]
@@ -3370,7 +3378,7 @@ export function renderPart(options: {
   }
   // `transparentBg` のストーリーは、利用側が `--mdmark-color-bg` を透明にした描く先の要素を、縞模様のページの上に描く
   return `<div style="${STORY_STRIPED_PAGE_STYLE}"><div class="${className}" style="--mdmark-color-bg: transparent"${scroll}>${framed}</div></div>`;
-}
+};
 
 /** 利用側が `--mdmark-color-bg` を透明にしたページの背景。部品の後ろが透けると縞模様が見える */
 const STORY_STRIPED_PAGE_STYLE =
@@ -3378,11 +3386,11 @@ const STORY_STRIPED_PAGE_STYLE =
 
 /** 操作の処理（`source`）をブラウザの ES モジュールにまとめた文字。経路ごとに、初めて求められたときにまとめる */
 const scriptCodes = new Map<string, Promise<string>>();
-function bundledScript(options: {
+const bundledScript = (options: {
   root: string;
   path: string;
   source: string;
-}): Promise<string> {
+}): Promise<string> => {
   const key = `${options.root}\0${options.path}`;
   let code = scriptCodes.get(key);
   if (code === undefined) {
@@ -3397,13 +3405,13 @@ function bundledScript(options: {
     scriptCodes.set(key, code);
   }
   return code;
-}
+};
 
 /** `GET /render/index.css` に `src/index.css` を、`GET /render/diagram.js`・`GET /render/sticky.js`・`GET /render/tables.js`・`GET /render/table-width.js`・`GET /render/trees.js`・`GET /render/media-resize.js`・`GET /render/tabs.js` に操作の処理をまとめたものを、`GET /render/{部品の id}` に部品の HTML を返却する HTTP サーバーを作る（待ち受けは呼び出し側） */
-export function createRenderServer(options: {
+export const createRenderServer = (options: {
   /** 作業ツリーの場所（`src/index.css` を読み込む） */
   root: string;
-}): Server {
+}): Server => {
   return createServer((...[request, response]) => {
     const url = new URL(request.url ?? "/", `http://${RENDER_HOST}`);
     if (url.pathname === CSS_PATH) {
@@ -3449,10 +3457,10 @@ export function createRenderServer(options: {
     response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     response.end(html);
   });
-}
+};
 
 /** 環境変数 `RENDER_PORT` のポートで、`RENDER_HOST` に描画のインターフェースを待ち受ける */
-export function main(): void {
+export const main = (): void => {
   const port = Number(process.env.RENDER_PORT);
   if (!Number.isInteger(port) || port < MIN_PORT || port > MAX_PORT) {
     console.error(
@@ -3462,7 +3470,7 @@ export function main(): void {
     return;
   }
   createRenderServer({ root: REPO_ROOT }).listen(port, RENDER_HOST);
-}
+};
 
 // `node scripts/storybook-render.ts` で入口として実行されたときだけ実行する
 if (import.meta.main) {

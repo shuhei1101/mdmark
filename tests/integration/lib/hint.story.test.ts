@@ -12,9 +12,9 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ヒントのツールチップ */
-function tipOf(page: Page) {
+const tipOf = (page: Page) => {
   return page.locator('[role="tooltip"]');
-}
+};
 
 // ブロックの要素は右上にマーカーがあり、閉じている（Block）
 test("test_block", async () => {

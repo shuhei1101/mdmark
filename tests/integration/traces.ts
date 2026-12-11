@@ -127,7 +127,7 @@ export type TraceReport = {
 };
 
 /** 隠した HTML の中身を、別名の `#zq-payload` から取り出して数える */
-export function reportTraces(html: string): TraceReport {
+export const reportTraces = (html: string): TraceReport => {
   const match =
     /(<script type="application\/json" id="zq-payload">)([\s\S]*?)(<\/script>)/.exec(
       html,
@@ -166,10 +166,10 @@ export function reportTraces(html: string): TraceReport {
     markdown,
     pureMarkdown: docs.map((doc) => doc.pureMarkdown).join("\n"),
   };
-}
+};
 
 /** 開いた文書の要素を、別名を `mdmark` に戻した class と計算後のスタイルで並べる。本文のコードの例（`-chart>{}` を持つ `pre`）の中は除く */
-export async function snapshotDom(page: Page): Promise<string[]> {
+export const snapshotDom = async (page: Page): Promise<string[]> => {
   return page.evaluate(() => {
     const normalize = (text: string) =>
       text.replace(/\bzq/g, "mdmark").replace(/\bZq/g, "Mdmark");
@@ -197,10 +197,10 @@ export async function snapshotDom(page: Page): Promise<string[]> {
     }
     return rows;
   });
-}
+};
 
 /** 開いた文書の DOM のコメントのノードの数 */
-export async function countCommentNodes(page: Page): Promise<number> {
+export const countCommentNodes = async (page: Page): Promise<number> => {
   return page.evaluate(() => {
     const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
     let count = 0;
@@ -209,4 +209,4 @@ export async function countCommentNodes(page: Page): Promise<number> {
     }
     return count;
   });
-}
+};

@@ -11,7 +11,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ツールチップと単語の画面に対する上端・下端 */
-function tipAndTermRects(page: Page) {
+const tipAndTermRects = (page: Page) => {
   return page.evaluate(() => {
     const tip = document.querySelector(".mdmark-term-tip");
     const term = document.querySelector(".mdmark-term");
@@ -27,10 +27,10 @@ function tipAndTermRects(page: Page) {
       termBottom: w.bottom,
     };
   });
-}
+};
 
 /** ツールチップの外側の要素の上下の余白と、内側の枠の 4 辺の枠線の色・幅と画面に対する上端・下端 */
-function frameLayout(page: Page) {
+const frameLayout = (page: Page) => {
   return page.evaluate(() => {
     const tip = document.querySelector(".mdmark-term-tip");
     const frame = tip?.querySelector(":scope > .mdmark-term-tip-frame");
@@ -60,19 +60,19 @@ function frameLayout(page: Page) {
       frameBottom: rect.bottom,
     };
   });
-}
+};
 
 /** 内側の枠の 4 辺の枠線が、透明でない同じ色と同じ幅で出ていることを確認する */
-function expectFourBorders(layout: Awaited<ReturnType<typeof frameLayout>>) {
+const expectFourBorders = (layout: Awaited<ReturnType<typeof frameLayout>>) => {
   expect(new Set(layout.colors).size).toBe(1);
   expect(layout.colors[0]).not.toBe("rgba(0, 0, 0, 0)");
   expect(new Set(layout.widths).size).toBe(1);
   expect(layout.widths[0]).toBeGreaterThan(0);
   expect(layout.outerBorderWidth).toBe(0);
-}
+};
 
 /** 広い画面でストーリーを開き、開いたツールチップが単語の上にあり、内側の枠の 4 辺に枠線が出て、単語との間の余白が下側にあることを確認する */
-async function expectOpenedAbove(id: string): Promise<void> {
+const expectOpenedAbove = async (id: string): Promise<void> => {
   const page = await holder.openStory(id, WIDE_VIEWPORT);
   const rects = await tipAndTermRects(page);
   expect(rects.tipBottom).toBeLessThanOrEqual(rects.termTop);
@@ -81,7 +81,7 @@ async function expectOpenedAbove(id: string): Promise<void> {
   expect(layout.paddingBottom).toBeGreaterThan(1);
   expect(layout.paddingTop).toBe(0);
   expect(layout.frameBottom).toBeLessThan(rects.termTop - 1);
-}
+};
 
 // 用語だけに一致した単語は、意味だけを持つ role="tooltip" のツールチップを開く（TermOnly）
 test("test_term_only", async () => {
@@ -298,11 +298,11 @@ test("test_avoided_closed", async () => {
 });
 
 /** ストーリーのツールチップの区分の見出しを並べて返却する */
-function tipHeadings(page: Page): Promise<string[]> {
+const tipHeadings = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-term-tip .mdmark-term-tip-heading")
     .allInnerTexts();
-}
+};
 
 // term のエイリアスは、「用語」の区分に名前と説明を持つ role="tooltip" のツールチップを開く（AliasTerm）
 test("test_alias_term", async () => {

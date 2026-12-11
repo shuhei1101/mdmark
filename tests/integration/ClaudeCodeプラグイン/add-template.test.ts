@@ -16,11 +16,13 @@ const BRAND_CSS = "h1 { color: #c00; }\n";
 const CHANGED_CSS = "h1 { color: #00c; }\n";
 
 /** 一時フォルダの端末の設定・テンプレートのフォルダと、`brand.css` を持つ作業のフォルダ */
-async function createFixture(css: string = BRAND_CSS): Promise<{
+const createFixture = async (
+  css: string = BRAND_CSS,
+): Promise<{
   env: Record<string, string>;
   templatesDir: string;
   work: string;
-}> {
+}> => {
   const settingsDir = await createTempDir();
   await writeFiles({
     root: settingsDir,
@@ -33,7 +35,7 @@ async function createFixture(css: string = BRAND_CSS): Promise<{
     templatesDir: join(settingsDir, "templates", "css"),
     work,
   };
-}
+};
 
 /** 登録の引数 */
 const ARGS = {

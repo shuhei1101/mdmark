@@ -5,12 +5,12 @@ import { join } from "node:path";
 export const RELEASE_TAG_PATTERN = /^vscode-v(\d+\.\d+\.\d+)$/;
 
 /** タグが `RELEASE_TAG_PATTERN` に合い、`vscode-v` の後ろが `package.json` の `version` と等しいかを返却する */
-export function checkReleaseTag(options: {
+export const checkReleaseTag = (options: {
   /** push されたタグ */
   tag: string;
   /** `package.json` の `version` */
   version: string;
-}): { ok: true } | { ok: false; message: string } {
+}): { ok: true } | { ok: false; message: string } => {
   const { tag, version } = options;
   const tagVersion = RELEASE_TAG_PATTERN.exec(tag)?.[1];
   if (tagVersion === undefined) {
@@ -26,7 +26,7 @@ export function checkReleaseTag(options: {
     };
   }
   return { ok: true };
-}
+};
 
 // `node scripts/release-check.ts {タグ}` で入口として実行されたときだけ実行する
 if (import.meta.main) {

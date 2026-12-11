@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 /** map の範囲を描いた文書に attachMap を付ける */
-async function attach(markdown: string) {
+const attach = async (markdown: string) => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(renderDoc(markdown).html);
@@ -28,7 +28,7 @@ async function attach(markdown: string) {
   });
   detachers.push(detach);
   return { root, detach };
-}
+};
 
 // 構成図とシーケンス図（正常系）
 test("test_attach_map", async () => {
@@ -422,10 +422,10 @@ const DIFF_BEFORE =
   "flowchart LR\n  screen[画面] --> api[API]\n  api --> db[(DB)]\n";
 
 /** 指定と hooks を付けて map の範囲を描く */
-async function attachWithHooks(
+const attachWithHooks = async (
   markdown: string,
   hooks: Record<string, unknown>,
-) {
+) => {
   const { attachMap } = await loadMap();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(renderDoc(markdown).html);
@@ -437,7 +437,7 @@ async function attachWithHooks(
     }),
   );
   return root;
-}
+};
 
 // 差分を計画した変更の外観と凡例で描き、補足の changes を優先する（正常系）
 test("test_attach_map_when_before_given", async () => {

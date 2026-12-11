@@ -7,7 +7,7 @@ type FindWords = (params: {
 }) => Array<{ start: number; end: number; word: string }>;
 
 /** 区切りに一致する単語だけを返却することを確認する。区切り方は実行環境の辞書に依るため、Node とブラウザの両方で呼ぶ */
-export function expectFindWords(findWords: FindWords): void {
+export const expectFindWords = (findWords: FindWords): void => {
   const words = ["印", "ワークスペース", "WS"];
   // `印刷` の `マーカー` は入らない
   expect(findWords({ text: "本文の印は印刷でも使う", words })).toEqual([
@@ -17,10 +17,12 @@ export function expectFindWords(findWords: FindWords): void {
     { start: 0, end: 7, word: "ワークスペース" },
     { start: 8, end: 10, word: "WS" },
   ]);
-}
+};
 
 /** 全角と半角・英字の大文字と小文字だけが違う単語を、元の文字列の位置で返却することを確認する。区切り方は実行環境の辞書に依るため、Node とブラウザの両方で呼ぶ */
-export function expectFindWordsWhenNotationDiffers(findWords: FindWords): void {
+export const expectFindWordsWhenNotationDiffers = (
+  findWords: FindWords,
+): void => {
   const words = ["ワークスペース", "ws", "MCP"];
   // 半角カナの `ﾜｰｸｽﾍﾟｰｽ`（8 文字）は正規化すると 7 文字になるが、位置は元の文字列のまま
   expect(findWords({ text: "ﾜｰｸｽﾍﾟｰｽとＷＳ", words })).toEqual([
@@ -31,4 +33,4 @@ export function expectFindWordsWhenNotationDiffers(findWords: FindWords): void {
     { start: 0, end: 3, word: "MCP" },
     { start: 6, end: 9, word: "MCP" },
   ]);
-}
+};

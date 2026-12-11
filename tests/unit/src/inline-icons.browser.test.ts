@@ -7,14 +7,14 @@ import { createRootFromHtml, removeRoots } from "../helpers/dom.ts";
 const loadInlineIcons = () => import("../../../src/inline-icons.ts");
 
 /** 中が空の行内のアイコンを段落に入れた HTML */
-function emptyIcons(names: string[]): string {
+const emptyIcons = (names: string[]): string => {
   return names
     .map(
       (name) =>
         `<p><span class="mdmark-inline-icon" data-icon="${name}" aria-hidden="true"></span> 本文</p>`,
     )
     .join("");
-}
+};
 
 /** 構造を 1 つ持つ Lucide のアイコンのモジュール */
 const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };

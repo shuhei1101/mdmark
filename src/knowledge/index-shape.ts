@@ -154,28 +154,28 @@ export type IndexProblem = {
 };
 
 /** 値がオブジェクト（配列でない）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
 /** 文字列のキーの値を確かめ、合わなければ理由を返却する。空にできるキーだけ空文字を受ける */
-function checkString({
+const checkString = ({
   key,
   value,
 }: {
   key: string;
   value: unknown;
-}): string | undefined {
+}): string | undefined => {
   if (typeof value !== "string") {
     return `${key} は文字列にします`;
   }
   return value === "" && !EMPTY_ALLOWED.has(key)
     ? `${key} は空にできません`
     : undefined;
-}
+};
 
 /** 値が型に合うか。合わなければ理由を返却する */
-function checkType({
+const checkType = ({
   key,
   value,
   shape,
@@ -183,7 +183,7 @@ function checkType({
   key: string;
   value: unknown;
   shape: KeyShape;
-}): string | undefined {
+}): string | undefined => {
   if (shape.type === "integer") {
     return Number.isInteger(value) ? undefined : `${key} は整数にします`;
   }
@@ -200,14 +200,14 @@ function checkType({
     Array.isArray(value) &&
     value.every((item) => typeof item === "string" && item !== "");
   return ok ? undefined : `${key} は空でない文字列の並びにします`;
-}
+};
 
 /** 文書のタグの並びを検査し、合わない場所を `problems` に追加する。要素は空でない文字列か、`name`（必須）と `main` だけを持つオブジェクト。1 つでも合わなければ `false` */
-function checkDocTags(options: {
+const checkDocTags = (options: {
   value: unknown;
   where: string;
   problems: IndexProblem[];
-}): boolean {
+}): boolean => {
   const { value, where, problems } = options;
   if (!Array.isArray(value)) {
     problems.push({ where, message: "tags は並びにします" });
@@ -242,14 +242,14 @@ function checkDocTags(options: {
     }
   });
   return valid;
-}
+};
 
 /** 文書の関連の並びを検査し、合わない場所を `problems` に追加する。要素は空でない文字列か、`to`・`type`・`when`（必須）と `paths` だけを持つオブジェクト。1 つでも合わなければ `false` */
-function checkDocRelated(options: {
+const checkDocRelated = (options: {
   value: unknown;
   where: string;
   problems: IndexProblem[];
-}): boolean {
+}): boolean => {
   const { value, where, problems } = options;
   if (!Array.isArray(value)) {
     problems.push({ where, message: "related は並びにします" });
@@ -301,16 +301,16 @@ function checkDocRelated(options: {
     }
   });
   return valid;
-}
+};
 
 /** 項目の 1 つのキーの値を確かめ、合わなければ `problems` に追加して偽を返却する。無いキーは必須のときだけ合わない */
-function checkKey(options: {
+const checkKey = (options: {
   value: unknown;
   key: string;
   shape: KeyShape;
   where: string;
   problems: IndexProblem[];
-}): boolean {
+}): boolean => {
   const { value, key, shape, where, problems } = options;
   if (value === undefined) {
     if (shape.required) {
@@ -329,15 +329,15 @@ function checkKey(options: {
     problems.push({ where, message });
   }
   return message === undefined;
-}
+};
 
 /** 要素 1 つをキーごとに検査し、合わない場所を `problems` に追加する。1 つでも合わなければ `false` */
-function checkItem(options: {
+const checkItem = (options: {
   item: unknown;
   shape: Record<string, KeyShape>;
   where: string;
   problems: IndexProblem[];
-}): boolean {
+}): boolean => {
   const { item, shape, where, problems } = options;
   if (!isRecord(item)) {
     problems.push({ where, message: `${where} はオブジェクトにします` });
@@ -364,16 +364,16 @@ function checkItem(options: {
     }
   }
   return valid;
-}
+};
 
 /** 要素の並びを検査し、合う要素だけを返却する。`unique` のキーの値が先の要素と重なる要素は除く（先の 1 つを残す） */
-function checkList<Item>(options: {
+const checkList = <Item>(options: {
   list: unknown[];
   name: string;
   shape: Record<string, KeyShape>;
   unique: string[];
   problems: IndexProblem[];
-}): Item[] {
+}): Item[] => {
   const { list, name, shape, unique, problems } = options;
   const seen = new Map<string, Set<unknown>>(
     unique.map((key) => [key, new Set()]),
@@ -402,13 +402,15 @@ function checkList<Item>(options: {
     items.push(item as Item);
   });
   return items;
-}
+};
 
 /** 値を索引の構造で検査し、合う文書・用語だけの索引と、合わない場所の一覧を返却する */
-export function normalizeIndex(value: unknown): {
+export const normalizeIndex = (
+  value: unknown,
+): {
   index: MdmarkIndex;
   problems: IndexProblem[];
-} {
+} => {
   const problems: IndexProblem[] = [];
   const index: MdmarkIndex = { schema: CURRENT_SCHEMA, docs: [] };
   if (!isRecord(value)) {
@@ -455,17 +457,17 @@ export function normalizeIndex(value: unknown): {
     });
   }
   return { index, problems };
-}
+};
 
 /** 最上位の `docs`・`terms` を検査する。並びでなければ空を返却し、必須の欠けと型の違いを追加する */
-function checkTop<Item>(options: {
+const checkTop = <Item>(options: {
   list: unknown;
   name: string;
   shape: Record<string, KeyShape>;
   unique: string[];
   required: boolean;
   problems: IndexProblem[];
-}): Item[] {
+}): Item[] => {
   const { list, name, required, problems } = options;
   if (list === undefined) {
     if (required) {
@@ -478,19 +480,21 @@ function checkTop<Item>(options: {
     return [];
   }
   return checkList<Item>({ ...options, list });
-}
+};
 
 /** 文書の関連の要素を、`to`・`type`・`when` を持つオブジェクトにそろえる。文字列の要素は `type` と `when` が `null` のオブジェクトにする */
-export function readRelated(item: string | MdmarkIndexRelated): {
+export const readRelated = (
+  item: string | MdmarkIndexRelated,
+): {
   to: string;
   type: MdmarkRelationType | null;
   when: string | null;
   paths?: string[];
-} {
+} => {
   if (typeof item === "string") {
     return { to: item, type: null, when: null };
   }
   return item.paths === undefined
     ? { to: item.to, type: item.type, when: item.when }
     : { to: item.to, type: item.type, when: item.when, paths: item.paths };
-}
+};

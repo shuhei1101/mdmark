@@ -13,15 +13,15 @@ const TABLE = [
 ].join("\n");
 
 /** ビューのマーカーの設定を指定して、表をマーカーで囲んだ文書にする */
-function viewMarkdown(options: Record<string, unknown>): string {
+const viewMarkdown = (options: Record<string, unknown>): string => {
   return `<!-- view: ${JSON.stringify(options)} -->\n\n${TABLE}\n<!-- /view -->\n`;
-}
+};
 
 /** 状態の列でボードに分ける設定 */
 const BOARD = { group: { column: "状態" } };
 
 /** `div.mdmark-view` の `data-view` を JSON として読み込む */
-function readViewSpec(html: string): unknown {
+const readViewSpec = (html: string): unknown => {
   const tag = findTag(html, 'class="mdmark-view"');
   const raw = /data-view="([^"]*)"/.exec(tag)?.[1] ?? "";
   return JSON.parse(
@@ -31,7 +31,7 @@ function readViewSpec(html: string): unknown {
       .replaceAll("&gt;", ">")
       .replaceAll("&amp;", "&"),
   );
-}
+};
 
 // 範囲を囲みにし、表を data の種類にする（正常系）
 test("test_build_views", () => {

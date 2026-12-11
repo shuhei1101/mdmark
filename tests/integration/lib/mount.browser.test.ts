@@ -111,12 +111,12 @@ let stylesheetLoaded: Promise<void> | undefined;
 let built: Promise<Built> | undefined;
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
-function distUrl(file: string): string {
+const distUrl = (file: string): string => {
   return `/@fs${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** ビルドした CSS を 1 度だけ読み込む */
-function loadStylesheet(): Promise<void> {
+const loadStylesheet = (): Promise<void> => {
   stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -126,83 +126,83 @@ function loadStylesheet(): Promise<void> {
     document.head.append(link);
   });
   return stylesheetLoaded;
-}
+};
 
 /** ビルドした JS を 1 度だけ読み込み、CSS と合わせて使用できる状態にする */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   return built;
-}
+};
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 /** 要素に文書を描き、後始末のために戻り値を記録する */
-async function mountTracked({
+const mountTracked = async ({
   el,
   opts,
 }: {
   el: HTMLElement;
   opts: Omit<Parameters<Built["mount"]>[0], "el">;
-}): Promise<MountHandle> {
+}): Promise<MountHandle> => {
   const { mount } = await loadBuilt();
   const handle = mount({ el, ...opts });
   handles.push(handle);
   return handle;
-}
+};
 
 /** 要素の中を CSS セレクタで 1 つ参照する（無ければ失敗する） */
-function find<T extends Element>({
+const find = <T extends Element>({
   el,
   selector,
 }: {
   el: Element;
   selector: string;
-}): T {
+}): T => {
   const found = el.querySelector<T>(selector);
   if (!found) {
     throw new Error(`見つからない: ${selector}`);
   }
   return found;
-}
+};
 
 /** 要素の直下の段落の文字を並べて返却する（通知ブロックの中の段落は含めない） */
-function paragraphTexts(el: Element): string[] {
+const paragraphTexts = (el: Element): string[] => {
   return [...el.querySelectorAll(":scope > p")].map((p) => p.textContent ?? "");
-}
+};
 
 /** 印刷の前後のイベントを送信する */
-function sendPrintEvent(type: "beforeprint" | "afterprint"): void {
+const sendPrintEvent = (type: "beforeprint" | "afterprint"): void => {
   window.dispatchEvent(new Event(type));
-}
+};
 
 /** 外部ライブラリの代役のモジュールを読み込んだ要求の件数を数える */
-function countRequests(path: string): number {
+const countRequests = (path: string): number => {
   return performance
     .getEntriesByType("resource")
     .filter((entry) => entry.name.endsWith(path)).length;
-}
+};
 
 /** 色分けのライブラリを `name` の名前で配る `es/` フォルダの URL（`syntax.url` に指定する） */
-function highlightUrl(name: string): string {
+const highlightUrl = (name: string): string => {
   return `${HIGHLIGHT_BASE}${name}/es/`;
-}
+};
 
 /** 色分けのライブラリを読み込んだ要求の URL を、並べ替えて返却する */
-function highlightRequests(name: string): string[] {
+const highlightRequests = (name: string): string[] => {
   const prefix = `${location.origin}${highlightUrl(name)}`;
   return performance
     .getEntriesByType("resource")
     .map((entry) => entry.name)
     .filter((url) => url.startsWith(prefix))
     .sort();
-}
+};
 
 /** 色分けの対象の見本: マーカーを持たない `ts`、`<!-- code: {"lines": {}} -->` の直後に 3 行のブロックスカラーを持つ `yml`、色分けしない `text` のコードブロック */
 const HIGHLIGHT_MARKDOWN = [
@@ -226,16 +226,16 @@ const HIGHLIGHT_MARKDOWN = [
 ].join("\n");
 
 /** `code` の HTML を、文書の順に並べて返却する */
-function codeHtmls(el: Element): string[] {
+const codeHtmls = (el: Element): string[] => {
   return [...el.querySelectorAll("code")].map((code) => code.outerHTML);
-}
+};
 
 /** class が `hljs-` で始まる `span` を持つ `code` の言語の class を、文書の順に並べて返却する */
-function coloredLanguages(el: Element): string[] {
+const coloredLanguages = (el: Element): string[] => {
   return [...el.querySelectorAll("code")]
     .filter((code) => code.querySelector('span[class^="hljs-"]') !== null)
     .map((code) => code.className);
-}
+};
 
 afterEach(() => {
   for (const handle of handles.splice(0)) {
@@ -641,13 +641,13 @@ const TABS_MARKDOWN = [
 ].join("\n");
 
 /** 表の本文の行の指定した列の文字を、上から並べて返却する */
-function columnTexts({
+const columnTexts = ({
   el,
   column,
 }: {
   el: Element;
   column: number;
-}): string[] {
+}): string[] => {
   return [...el.querySelectorAll("tbody tr")]
     .filter(
       (row) =>
@@ -655,17 +655,17 @@ function columnTexts({
         !row.classList.contains("mdmark-table-empty"),
     )
     .map((row) => row.querySelectorAll("td")[column]?.textContent ?? "");
-}
+};
 
 /** 表の本文の行のうち、隠れていないものの数 */
-function visibleRows(el: Element): number {
+const visibleRows = (el: Element): number => {
   return [...el.querySelectorAll<HTMLElement>("tbody tr")].filter(
     (row) =>
       !row.classList.contains("mdmark-row-detail") &&
       !row.classList.contains("mdmark-table-empty") &&
       !row.hidden,
   ).length;
-}
+};
 
 /** 値ごとの並べ替えの順を記載した表と、記載しない同じ表を並べた文書 */
 const SORT_ORDER_TABLE_MARKDOWN = [
@@ -885,13 +885,13 @@ test("test_normal_when_long_column_not_sortable", async () => {
 });
 
 /** 表の本文の行の指定した列のセル（隠れた行も含む）と、その列の見出し・集計のセルを返却する */
-function columnCells({
+const columnCells = ({
   el,
   column,
 }: {
   el: Element;
   column: number;
-}): HTMLElement[] {
+}): HTMLElement[] => {
   const head = el.querySelectorAll<HTMLElement>("thead th")[column];
   const body = [...el.querySelectorAll<HTMLElement>("tbody tr")]
     .filter(
@@ -904,16 +904,16 @@ function columnCells({
   return [head, ...body, total].filter(
     (cell): cell is HTMLElement => cell !== undefined,
   );
-}
+};
 
 /** 表の絞り込みのボタンを押して開き、含む文字の欄に文字を入れる */
-function inputFilterText({
+const inputFilterText = ({
   table,
   text,
 }: {
   table: Element;
   text: string;
-}): void {
+}): void => {
   find<HTMLButtonElement>({
     el: table,
     selector: "button.mdmark-filter",
@@ -924,31 +924,31 @@ function inputFilterText({
   });
   input.value = text;
   input.dispatchEvent(new Event("input", { bubbles: true }));
-}
+};
 
 /** lucide のアイコンの中身（`<svg>` の中） */
-function iconBody(name: "check" | "ellipsis" | "circle-alert"): string {
+const iconBody = (name: "check" | "ellipsis" | "circle-alert"): string => {
   const holder = document.createElement("div");
   holder.innerHTML = iconSvg(name);
   return holder.querySelector("svg")?.innerHTML ?? "";
-}
+};
 
 /** 表のメニューのボタン */
-function tableMenuButton(table: Element): HTMLButtonElement {
+const tableMenuButton = (table: Element): HTMLButtonElement => {
   return find<HTMLButtonElement>({
     el: table,
     selector: "button.mdmark-table-menu",
   });
-}
+};
 
 /** 表のメニューのボタンを押してメニューを開き、`action` の項目を押して、押した項目を返却する */
-function chooseTableMenuItem({
+const chooseTableMenuItem = ({
   table,
   action,
 }: {
   table: Element;
   action: "settings" | "totals" | "copy" | "raw";
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   tableMenuButton(table).click();
   const item = find<HTMLButtonElement>({
     el: table,
@@ -956,15 +956,17 @@ function chooseTableMenuItem({
   });
   item.click();
   return item;
-}
+};
 
 /** 表のメニューの「テーブル設定」でパネルを開き、表のメニューのボタン・パネルと、元の列の位置から一覧の目のアイコン・つまみを参照する関数を返却する */
-function openTableSettings(table: Element): {
+const openTableSettings = (
+  table: Element,
+): {
   toggle: HTMLButtonElement;
   panel: HTMLElement;
   eye: (column: number) => HTMLButtonElement;
   grip: (column: number) => HTMLButtonElement;
-} {
+} => {
   const toggle = tableMenuButton(table);
   chooseTableMenuItem({ table, action: "settings" });
   const panel = find<HTMLElement>({
@@ -990,30 +992,32 @@ function openTableSettings(table: Element): {
         selector: ".mdmark-table-settings-grip",
       }),
   };
-}
+};
 
 /** 表のメニューのボタンのバッジの文字 */
-function settingsBadge(table: Element): string {
+const settingsBadge = (table: Element): string => {
   return (
     find({
       el: table,
       selector: "button.mdmark-table-menu .mdmark-table-tool-badge",
     }).textContent ?? ""
   );
-}
+};
 
 /** `navigator.clipboard.writeText` を差し替える */
-function stubClipboard(writeText: (text: string) => Promise<void>): void {
+const stubClipboard = (writeText: (text: string) => Promise<void>): void => {
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText },
     configurable: true,
   });
-}
+};
 
 /** 差し替えた `writeText` に最初に渡した文字（呼ばれていなければ空） */
-function firstCopiedText(writeText: { mock: { calls: string[][] } }): string {
+const firstCopiedText = (writeText: {
+  mock: { calls: string[][] };
+}): string => {
   return writeText.mock.calls[0]?.[0] ?? "";
-}
+};
 
 // 絞り込みに合わせて件数を書き換え、テーブル設定のパネルの目のアイコンで列を出し入れする（正常系）
 test("test_normal_when_table_counted_and_columns_toggled", async () => {
@@ -1101,7 +1105,7 @@ test("test_normal_when_table_counted_and_columns_toggled", async () => {
 });
 
 /** 要素の中を axe-core の `label-content-name-mismatch` だけで検査し、違反の要素を返却する */
-async function labelInNameViolations(element: Element): Promise<string[]> {
+const labelInNameViolations = async (element: Element): Promise<string[]> => {
   const { default: axe } = await import("axe-core");
   const result = await axe.run(element, {
     runOnly: { type: "rule", values: ["label-content-name-mismatch"] },
@@ -1110,17 +1114,17 @@ async function labelInNameViolations(element: Element): Promise<string[]> {
   return result.violations.flatMap((violation) =>
     violation.nodes.map((node) => node.target.join(" ")),
   );
-}
+};
 
 /** 集計の行の計算の種類を、上から並べて返却する */
-function totalKinds(el: Element): Array<string | undefined> {
+const totalKinds = (el: Element): Array<string | undefined> => {
   return [...el.querySelectorAll<HTMLElement>("tfoot tr")].map(
     (row) => row.dataset.totalKind,
   );
-}
+};
 
 /** 集計の行ごとに、セルの文字（計算の名前と値）を空白を除いてつないだものを、計算の種類をキーにして返却する */
-function totalRowTexts(el: Element): Record<string, string[]> {
+const totalRowTexts = (el: Element): Record<string, string[]> => {
   return Object.fromEntries(
     [...el.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map((row) => [
       row.dataset.totalKind ?? "",
@@ -1129,10 +1133,10 @@ function totalRowTexts(el: Element): Record<string, string[]> {
       ),
     ]),
   );
-}
+};
 
 /** 集計の行の指定した計算の、指定した列のセル */
-function totalCell({
+const totalCell = ({
   el,
   kind,
   column,
@@ -1140,7 +1144,7 @@ function totalCell({
   el: Element;
   kind: string;
   column: number;
-}): HTMLElement {
+}): HTMLElement => {
   const cell = find<HTMLTableRowElement>({
     el,
     selector: `tfoot tr[data-total-kind="${kind}"]`,
@@ -1149,44 +1153,50 @@ function totalCell({
     throw new Error(`集計のセルが無い: ${kind} ${column}`);
   }
   return cell;
-}
+};
 
 /** 集計の行の指定した計算の、先頭のセルの計算の名前と値 */
-function firstTotalCell({ el, kind }: { el: Element; kind: string }): {
+const firstTotalCell = ({
+  el,
+  kind,
+}: {
+  el: Element;
+  kind: string;
+}): {
   name: string;
   value: string;
-} {
+} => {
   const cell = totalCell({ el, kind, column: 0 });
   return {
     name: cell.querySelector(".mdmark-total-name")?.textContent ?? "",
     value: cell.querySelector(".mdmark-total-value")?.textContent ?? "",
   };
-}
+};
 
 /** 要素が画面に出ているか（`display: none` の中や取り除いた要素は出ていない） */
-function isShown(element: Element | null | undefined): boolean {
+const isShown = (element: Element | null | undefined): boolean => {
   return (element?.getClientRects().length ?? 0) > 0;
-}
+};
 
 /** 表を囲む要素のスクリーンリーダー向けの要素の文字 */
-function statusText(el: Element): string {
+const statusText = (el: Element): string => {
   return find({ el, selector: ".mdmark-table-status" }).textContent ?? "";
-}
+};
 
 /** 表のメニューの「表をコピー」で形式のメニューを開き、指定した形式のボタンを押す */
-function chooseCopyFormat({
+const chooseCopyFormat = ({
   el,
   format,
 }: {
   el: Element;
   format: "markdown" | "tsv";
-}): void {
+}): void => {
   chooseTableMenuItem({ table: el, action: "copy" });
   find<HTMLButtonElement>({
     el,
     selector: `button.mdmark-copy-format[data-format="${format}"]`,
   }).click();
-}
+};
 
 /** 集計の 3 つの計算（`数量` の合計・`単価` の平均・`名前` の件数）を持つ表の Markdown */
 const TOTALS_MARKDOWN = [
@@ -1630,9 +1640,9 @@ const ROW_LINK_MARKDOWN = [
 ].join("\n");
 
 /** `location.hash` をデコードして返却する */
-function decodedHash(): string {
+const decodedHash = (): string => {
   return decodeURIComponent(location.hash);
-}
+};
 
 // 行へのリンクのマーカーを押すと、行へ移る動きはそのままに、解決済みの href を記載して通知する（正常系）
 test("test_normal_when_row_url_copied", async () => {
@@ -1997,17 +2007,17 @@ test("test_normal_when_table_check_column", async () => {
 });
 
 /** 次の描画を 2 回待つ */
-function nextFrames(): Promise<void> {
+const nextFrames = (): Promise<void> => {
   return new Promise((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
   );
-}
+};
 
 /** ページを縦に `top` までスクロールし、描画の更新を待つ */
-async function scrollPageTo(top: number): Promise<void> {
+const scrollPageTo = async (top: number): Promise<void> => {
   window.scrollTo(0, top);
   await nextFrames();
-}
+};
 
 /** 見出し行と集計の行を留める確認の表の行数 */
 const STICKY_ROWS = 60;
@@ -2044,13 +2054,13 @@ const STICKY_MARKDOWN = (() => {
 })();
 
 /** `cell` の画面の中の位置と幅 */
-function cellBox(cell: Element): { left: number; width: number } {
+const cellBox = (cell: Element): { left: number; width: number } => {
   const rect = cell.getBoundingClientRect();
   return { left: rect.left, width: rect.width };
-}
+};
 
 /** 見出し行と集計の行を留める一連の確認を、`animation-timeline` で動かす留め方（`timeline`）か、JS でずらす留め方（`script`）で実行する */
-async function checkStickyRows(mode: "timeline" | "script"): Promise<void> {
+const checkStickyRows = async (mode: "timeline" | "script"): Promise<void> => {
   if (mode === "script") {
     // `animation-timeline` を持たないブラウザの代わりに、その問い合わせだけを偽にする
     const supports = CSS.supports.bind(CSS) as (...args: string[]) => boolean;
@@ -2185,7 +2195,7 @@ async function checkStickyRows(mode: "timeline" | "script"): Promise<void> {
     vi.restoreAllMocks();
     window.scrollTo(0, 0);
   }
-}
+};
 
 // ページのスクロールで、見出し行を画面の上端からずれの分だけ下に、集計の行を画面の下端に留め、表が削除されると一緒に削除する（正常系）
 test("test_normal_when_table_header_stuck", async () => {
@@ -2203,19 +2213,21 @@ test("test_normal_when_table_header_stuck", async () => {
 });
 
 /** `animation-timeline` を持たないブラウザの代わりに、その問い合わせだけを偽にする */
-function mockNoTimeline(): void {
+const mockNoTimeline = (): void => {
   const supports = CSS.supports.bind(CSS) as (...args: string[]) => boolean;
   vi.spyOn(CSS, "supports").mockImplementation(((...args: string[]) =>
     args[0]?.includes("animation-timeline")
       ? false
       : supports(...args)) as typeof CSS.supports);
-}
+};
 
 /** 画面の上端に高さ 48px の固定のヘッダーを、その下に高さ 600px の縦にスクロールする区画を配置し、区画の中の描く先の要素を返却する */
-function createScroller(stickyTop?: string): {
+const createScroller = (
+  stickyTop?: string,
+): {
   scroller: HTMLElement;
   el: HTMLElement;
-} {
+} => {
   const header = createElement();
   header.style.cssText =
     "position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #fff; z-index: 10";
@@ -2229,16 +2241,16 @@ function createScroller(stickyTop?: string): {
   }
   scroller.append(el);
   return { scroller, el };
-}
+};
 
 /** 区画の中に描いた表の見出し行と集計の行の位置を、区画を表の途中までと表の後までスクロールして測る */
-async function measureStickyInScroller({
+const measureStickyInScroller = async ({
   mode,
   stickyTop,
 }: {
   mode: "timeline" | "script";
   stickyTop: string | undefined;
-}): Promise<{ head: number; foot: number; after: number }> {
+}): Promise<{ head: number; foot: number; after: number }> => {
   if (mode === "script") {
     mockNoTimeline();
   }
@@ -2280,7 +2292,7 @@ async function measureStickyInScroller({
     scroller.remove();
     vi.restoreAllMocks();
   }
-}
+};
 
 // 縦にスクロールする区画の中に描いた文書で、見出し行を区画の上端からずれの分だけ下に、集計の行を区画の下端に、どのブラウザでも同じ位置に留める（正常系）
 test("test_normal_when_table_header_stuck_in_scroller", async () => {
@@ -2359,7 +2371,7 @@ const EVERY_TABLE_MARKDOWN = (() => {
 })();
 
 /** 描いた文書の表ごとに、ページを表の途中までスクロールした後の見出し行の最初のセルの上端を返却する */
-async function stuckHeadTops(el: HTMLElement): Promise<number[]> {
+const stuckHeadTops = async (el: HTMLElement): Promise<number[]> => {
   const tops: number[] = [];
   for (const table of el.querySelectorAll<HTMLTableElement>("table")) {
     const tableTop = table.getBoundingClientRect().top + window.scrollY;
@@ -2374,16 +2386,16 @@ async function stuckHeadTops(el: HTMLElement): Promise<number[]> {
   }
   window.scrollTo(0, 0);
   return tops;
-}
+};
 
 /** 留め方と features.table の組み合わせで描き、どの表も見出し行が画面の上端に留まることを確かめる */
-async function checkEveryTableStuck({
+const checkEveryTableStuck = async ({
   mode,
   table,
 }: {
   mode: "timeline" | "script";
   table: boolean;
-}): Promise<void> {
+}): Promise<void> => {
   if (mode === "script") {
     mockNoTimeline();
   }
@@ -2413,7 +2425,7 @@ async function checkEveryTableStuck({
     el.remove();
     vi.restoreAllMocks();
   }
-}
+};
 
 // 表の種類・+機能・-機能・設定の features.table によらず、本文の行を持つ全ての表の見出し行を留める（正常系）
 test("test_normal_when_every_table_header_stuck", async () => {
@@ -2445,16 +2457,16 @@ const FOLD_TABLE_MARKDOWN = [
 ].join("\n");
 
 /** 描く先の要素の幅を決める */
-function setElementWidth({
+const setElementWidth = ({
   el,
   width,
 }: {
   el: HTMLElement;
   width: number;
-}): void {
+}): void => {
   el.style.boxSizing = "border-box";
   el.style.width = `${width}px`;
-}
+};
 
 /** コードの行のマーカーと、言語の無いコードブロックと、ファイルツリーに描く `tree` のコードブロックを持つ Markdown */
 const CODE_COPY_MARKDOWN = [
@@ -2477,14 +2489,14 @@ const CODE_COPY_MARKDOWN = [
 ].join("\n");
 
 /** コードブロックのコピーのボタンを、文書の順に返却する */
-function codeCopyButtons(el: Element): HTMLButtonElement[] {
+const codeCopyButtons = (el: Element): HTMLButtonElement[] => {
   // ファイルツリーの帯もコードブロックと同じコピーのボタンを持つため、コードブロックの中に絞る
   return [
     ...el.querySelectorAll<HTMLButtonElement>(
       ".mdmark-code button.mdmark-code-copy",
     ),
   ];
-}
+};
 
 // コピーボタンで、削除した行を含めない変更後のコードをクリップボードへ書き込み、ボタンで通知する（正常系）
 test("test_normal_when_code_copied", async () => {
@@ -2650,7 +2662,7 @@ const PREVIEW_MARKDOWN = [
 ].join("\n");
 
 /** コードブロックの pre・描いた結果・Raw のボタン */
-function previewParts(block: Element) {
+const previewParts = (block: Element) => {
   return {
     pre: find<HTMLElement>({ el: block, selector: ":scope > pre" }),
     preview: find<HTMLElement>({
@@ -2666,7 +2678,7 @@ function previewParts(block: Element) {
       selector: "button.mdmark-code-copy",
     }),
   };
-}
+};
 
 // 言語 markdown・md のコードブロックの中身を描いた結果で出し、Raw のボタンで元の Markdown と切り替える（正常系）
 test("test_normal_when_markdown_code_previewed", async () => {
@@ -2886,20 +2898,20 @@ test("test_normal_when_fragment_in_tab", async () => {
 });
 
 /** class `mdmark-code` の `code` を持つコードブロックの色分けの色を、要素の `--mdmark-*` の変数から解決した色にする */
-function resolvedColor({
+const resolvedColor = ({
   el,
   variable,
 }: {
   el: HTMLElement;
   variable: string;
-}): string {
+}): string => {
   const probe = document.createElement("span");
   probe.style.color = `var(${variable})`;
   el.append(probe);
   const color = getComputedStyle(probe).color;
   probe.remove();
   return color;
-}
+};
 
 // dockerfile・diff と別名のコードブロックを、言語ごとに 1 回読んだモジュールで色分けし、コードの行のマーカーと両立させる（正常系）
 test("test_normal_when_dockerfile_and_diff_highlighted", async () => {
@@ -3670,9 +3682,9 @@ const GLOSSARY_INDEX: MdmarkIndex = {
 };
 
 /** ツールチップが開いているか（表示されているか） */
-function isOpen(tip: Element): boolean {
+const isOpen = (tip: Element): boolean => {
   return getComputedStyle(tip).display !== "none";
-}
+};
 
 // 索引の用語と文書の別名に下線を付け、ポインター・フォーカス・Tab・Esc でツールチップを操作する（正常系）
 test("test_normal_when_glossary", async () => {
@@ -3866,11 +3878,11 @@ test("test_normal_when_notation_differs", async () => {
 });
 
 /** 単語の `aria-describedby` が指すツールチップ */
-function tipOfTerm(term: Element): HTMLElement {
+const tipOfTerm = (term: Element): HTMLElement => {
   return document.getElementById(
     term.getAttribute("aria-describedby") ?? "",
   ) as HTMLElement;
-}
+};
 
 // ブラウザで配布物の render を呼んでも、やめた言い方つきの出力が固定値と等しい（正常系）
 test("test_normal_when_avoided_term_in_browser", async () => {
@@ -4093,7 +4105,7 @@ const WIDE_MERMAID = [
 ].join("\n");
 
 /** mermaid の図を描いた図の枠を待つ */
-async function waitMermaidFigure(el: HTMLElement): Promise<HTMLElement> {
+const waitMermaidFigure = async (el: HTMLElement): Promise<HTMLElement> => {
   return vi.waitFor(
     () =>
       find<HTMLElement>({
@@ -4102,14 +4114,16 @@ async function waitMermaidFigure(el: HTMLElement): Promise<HTMLElement> {
       }),
     { timeout: MERMAID_WAIT_MS },
   );
-}
+};
 
 /** 横に広い mermaid の図を描き、描く先の要素の幅を図の幅の 0.85 倍（mermaid の図の収まる倍率の下限 0.75 より大きく 1 より小さい倍率で収まる幅）にして、図と表示する枠を返却する */
-async function mountWideMermaid(name: string): Promise<{
+const mountWideMermaid = async (
+  name: string,
+): Promise<{
   el: HTMLElement;
   figure: HTMLElement;
   viewport: HTMLElement;
-}> {
+}> => {
   const el = createElement();
   el.style.setProperty("--mdmark-padding", "0");
   await mountTracked({
@@ -4129,14 +4143,16 @@ async function mountWideMermaid(name: string): Promise<{
   });
   await vi.waitFor(() => expect(scaleOf(figure)).toBeGreaterThan(0.8));
   return { el, figure, viewport };
-}
+};
 
 /** 幅 600px の描く先の要素に、系列 2 つ・点 5 つずつの折れ線のグラフ（`extra` を後ろに足す）を描き、図と表示する枠を返却する */
-async function mountChart(options: { extra?: string } = {}): Promise<{
+const mountChart = async (
+  options: { extra?: string } = {},
+): Promise<{
   el: HTMLElement;
   figure: HTMLElement;
   viewport: HTMLElement;
-}> {
+}> => {
   const el = createElement();
   el.style.width = "600px";
   el.style.setProperty("--mdmark-padding", "0");
@@ -4155,43 +4171,43 @@ async function mountChart(options: { extra?: string } = {}): Promise<{
     selector: '[role="group"][aria-roledescription="図"]',
   });
   return { el, figure, viewport };
-}
+};
 
 /** スクリーンリーダー向けの名前でボタンを探す */
-function buttonOf({
+const buttonOf = ({
   root,
   name,
 }: {
   root: ParentNode;
   name: string;
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   return find<HTMLButtonElement>({
     el: root as Element,
     selector: `button[aria-label="${name}"]`,
   });
-}
+};
 
 /** 図の倍率（図の本体に掛けた `scale()`） */
-function scaleOf(figure: Element): number {
+const scaleOf = (figure: Element): number => {
   const stage = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-stage",
   });
   return new DOMMatrixReadOnly(getComputedStyle(stage).transform).a;
-}
+};
 
 /** 倍率のボタン（スクリーンリーダー向けの名前が `倍率 {今の倍率}。全体が収まる倍率に戻す`） */
-function zoomButton(figure: Element): HTMLButtonElement {
+const zoomButton = (figure: Element): HTMLButtonElement => {
   return find<HTMLButtonElement>({
     el: figure,
     selector: 'button[aria-label^="倍率"]',
   });
-}
+};
 
 /** 倍率の表示の文字 */
-function zoomText(figure: Element): string {
+const zoomText = (figure: Element): string => {
   return zoomButton(figure).textContent ?? "";
-}
+};
 
 // 図を収まる倍率で描き、右上に重ねたパネルを開いてボタンとキーで拡大・縮小・戻す。倍率は収まる倍率の 0.25 倍から 5 倍まで。ホイールは文書のスクロールにする（正常系）
 test("test_normal_when_diagram_zoomed", async () => {
@@ -4318,34 +4334,34 @@ test("test_normal_when_diagram_zoomed", async () => {
 });
 
 /** 右上のパネルの見えているボタンの、スクリーンリーダー向けの名前（「。」より前。DOM の順） */
-function visibleToolNames(figure: Element): string[] {
+const visibleToolNames = (figure: Element): string[] => {
   return visibleTools(figure).map(
     (tool) => tool.getAttribute("aria-label")?.split("。")[0] ?? "",
   );
-}
+};
 
 /** 右上のパネルの見えているボタンの上端（px） */
-function visibleToolTops(figure: Element): number[] {
+const visibleToolTops = (figure: Element): number[] => {
   return visibleTools(figure).map((tool) =>
     Math.round(tool.getBoundingClientRect().top),
   );
-}
+};
 
 /** 右上のパネルの見えているボタン */
-function visibleTools(figure: Element): HTMLButtonElement[] {
+const visibleTools = (figure: Element): HTMLButtonElement[] => {
   return [
     ...figure.querySelectorAll<HTMLButtonElement>(
       ".mdmark-diagram-tools button",
     ),
   ].filter((tool) => tool.getClientRects().length > 0);
-}
+};
 
 /** 収まる倍率のときのホイールは何もせず、拡大して縦にはみ出している図の上のホイールは、倍率と表示する枠を変えずに文書をスクロールすることを確かめる */
-async function expectWheelScrollsDocument(view: {
+const expectWheelScrollsDocument = async (view: {
   el: HTMLElement;
   figure: HTMLElement;
   viewport: HTMLElement;
-}): Promise<void> {
+}): Promise<void> => {
   const { el, figure, viewport } = view;
   // 準備: 図の下に文書をスクロールできる余白を置き、収まる倍率に戻す
   viewport.focus();
@@ -4397,10 +4413,10 @@ async function expectWheelScrollsDocument(view: {
     spacer.remove();
     window.scrollTo(0, 0);
   }
-}
+};
 
 /** 表示する枠の中で、ノード・線・ボタンの上でない位置（表示する枠の左上からの px）。左へ 100px 動かせるよう、左端から 100px より右を探す */
-function blankPointOf(viewport: HTMLElement): { x: number; y: number } {
+const blankPointOf = (viewport: HTMLElement): { x: number; y: number } => {
   const rect = viewport.getBoundingClientRect();
   for (let y = rect.bottom - 8; y > rect.top + 8; y -= 8) {
     for (let x = rect.left + 120; x < rect.right - 8; x += 8) {
@@ -4417,7 +4433,7 @@ function blankPointOf(viewport: HTMLElement): { x: number; y: number } {
     }
   }
   throw new Error("表示する枠に余白が無い");
-}
+};
 
 // 拡大した図を、余白のドラッグと矢印キーで動かし、文字の上では動かさず文字を選ばせる（正常系）
 test("test_normal_when_diagram_panned", async () => {
@@ -4500,14 +4516,14 @@ test("test_normal_when_diagram_panned", async () => {
 });
 
 /** 持ち主が指すツールチップ */
-function tipOf(owner: Element): HTMLElement {
+const tipOf = (owner: Element): HTMLElement => {
   const id = owner.getAttribute("aria-describedby") ?? "";
   const tip = document.getElementById(id);
   if (!tip) {
     throw new Error(`ツールチップが無い: ${id}`);
   }
   return tip;
-}
+};
 
 // 全画面のボタンで図をモーダルに開き、Esc でツールチップ→モーダルの順に閉じる（正常系）
 test("test_normal_when_diagram_fullscreen", async () => {
@@ -4721,7 +4737,7 @@ test("test_normal_when_diagram_tooltip", async () => {
 });
 
 /** `pointerType` の種類を持つポインターの操作を発火する */
-function firePointer({
+const firePointer = ({
   target,
   type,
   pointerType,
@@ -4729,17 +4745,17 @@ function firePointer({
   target: Element;
   type: string;
   pointerType: "touch" | "mouse";
-}): void {
+}): void => {
   target.dispatchEvent(
     new PointerEvent(type, {
       pointerType,
       bubbles: type === "pointerdown" || type === "pointerup",
     }),
   );
-}
+};
 
 /** 持ち主をタッチでタップする（既にフォーカスを持つ持ち主では `focus` は発火しない） */
-function tapOwner(owner: HTMLElement): void {
+const tapOwner = (owner: HTMLElement): void => {
   for (const type of [
     "pointerenter",
     "pointerdown",
@@ -4749,7 +4765,7 @@ function tapOwner(owner: HTMLElement): void {
     firePointer({ target: owner, type, pointerType: "touch" });
   }
   owner.focus();
-}
+};
 
 // タッチでは持ち主のタップで開閉を切り替え、ツールチップと持ち主の外の pointerdown で閉じる（正常系）
 test("test_normal_when_diagram_tooltip_touch", async () => {
@@ -4804,7 +4820,7 @@ test("test_normal_when_diagram_tooltip_touch", async () => {
 });
 
 /** 表示する枠の中の位置に、`pointerType` が `touch` のポインターのイベントを発火する */
-function fireTouchAt({
+const fireTouchAt = ({
   target,
   type,
   point,
@@ -4812,7 +4828,7 @@ function fireTouchAt({
   target: Element;
   type: string;
   point: { x: number; y: number };
-}): void {
+}): void => {
   target.dispatchEvent(
     new PointerEvent(type, {
       pointerType: "touch",
@@ -4823,7 +4839,7 @@ function fireTouchAt({
       clientY: point.y,
     }),
   );
-}
+};
 
 /** ノード 12 個を横につなぎ、描くと表示する枠より広い map の構成図の範囲 */
 const WIDE_MAP = mapRange({
@@ -4921,10 +4937,13 @@ test("test_normal_when_diagram_touch_drag", async () => {
 });
 
 /** テストの文書の上の点を、CDP の入力の座標（いちばん外のページの座標）に直す */
-function toPagePoint(point: { x: number; y: number }): {
+const toPagePoint = (point: {
   x: number;
   y: number;
-} {
+}): {
+  x: number;
+  y: number;
+} => {
   let { x, y } = point;
   let view: Window = window;
   while (view.frameElement) {
@@ -4936,16 +4955,16 @@ function toPagePoint(point: { x: number; y: number }): {
     view = view.parent;
   }
   return { x, y };
-}
+};
 
 /** CDP の Input.dispatchTouchEvent で、指（`points` の並びが指の ID）を置く・動かす・離す */
-async function dispatchTouch({
+const dispatchTouch = async ({
   type,
   points,
 }: {
   type: "touchStart" | "touchMove" | "touchEnd";
   points: Array<{ x: number; y: number }>;
-}): Promise<void> {
+}): Promise<void> => {
   await cdp().send("Input.dispatchTouchEvent", {
     type,
     touchPoints: points.map((...[point, id]) => ({
@@ -4953,16 +4972,16 @@ async function dispatchTouch({
       id,
     })),
   });
-}
+};
 
 /** 中点 `center` を挟んで横に並べた 2 本の指を、`gaps` の間隔の順に置いて動かし、離す */
-async function pinchAt({
+const pinchAt = async ({
   center,
   gaps,
 }: {
   center: { x: number; y: number };
   gaps: number[];
-}): Promise<void> {
+}): Promise<void> => {
   const fingers = (gap: number) => [
     { x: center.x - gap / 2, y: center.y },
     { x: center.x + gap / 2, y: center.y },
@@ -4973,10 +4992,10 @@ async function pinchAt({
     await dispatchTouch({ type: "touchMove", points: fingers(gap) });
   }
   await dispatchTouch({ type: "touchEnd", points: [] });
-}
+};
 
 /** `run` を実行し（タッチのエミュレーションは有効にしない。有効にすると後のテストのホバーが効かなくなる）、文書に届いた touchmove の指の数と `defaultPrevented` を記録して渡す。記録した後は取り消し、ページを拡大させない */
-async function withTouch(
+const withTouch = async (
   run: (
     moves: Array<{
       touches: number;
@@ -4984,7 +5003,7 @@ async function withTouch(
       target: EventTarget | null;
     }>,
   ) => Promise<void>,
-): Promise<void> {
+): Promise<void> => {
   const moves: Array<{
     touches: number;
     prevented: boolean;
@@ -5006,7 +5025,7 @@ async function withTouch(
   } finally {
     window.removeEventListener("touchmove", record);
   }
-}
+};
 
 // 図の上の 2 本の指の間隔の変化を中点を保った倍率の変更にし、図の上だけブラウザのページの拡大を止める（正常系）
 test("test_normal_when_diagram_pinched", async () => {
@@ -5125,17 +5144,20 @@ test("test_normal_when_diagram_pinched", async () => {
 });
 
 /** 操作できる部品を描いた要素と、その要素の部品の要素 */
-async function mountParam(): Promise<{ el: HTMLElement; param: HTMLElement }> {
+const mountParam = async (): Promise<{
+  el: HTMLElement;
+  param: HTMLElement;
+}> => {
   const el = createElement();
   await mountTracked({
     el,
     opts: { markdown: wrapDirective("param", STRENGTH_TEXT) },
   });
   return { el, param: find<HTMLElement>({ el, selector: ".mdmark-param" }) };
-}
+};
 
 /** スライダーのボタンを押して、今の値を写すボタンを返却する */
-function copyButtonOf(param: ParentNode): HTMLButtonElement {
+const copyButtonOf = (param: ParentNode): HTMLButtonElement => {
   const found = [...param.querySelectorAll("button")].find((button) =>
     button.textContent?.includes("コピーする"),
   );
@@ -5143,7 +5165,7 @@ function copyButtonOf(param: ParentNode): HTMLButtonElement {
     throw new Error("今の値を写すボタンが無い");
   }
   return found;
-}
+};
 
 // スライダーの値でグラフを再描画し、今の値を JSON でクリップボードへ写す（正常系）
 test("test_normal_when_param", async () => {
@@ -5266,13 +5288,13 @@ test("test_normal_when_param_copy_label_configured", async () => {
 });
 
 /** 描く先の要素の幅を 600px にして、埋め込んだ HTML の文書を描く */
-async function mountEmbedded(markdown: string): Promise<HTMLElement> {
+const mountEmbedded = async (markdown: string): Promise<HTMLElement> => {
   const el = createElement();
   el.style.width = "600px";
   el.style.setProperty("--mdmark-padding", "0");
   await mountTracked({ el, opts: { markdown } });
   return el;
-}
+};
 
 // 埋め込んだ HTML の中のチャートだけに拡大・縮小・移動を付け、列より広い HTML を中で横にスクロールさせる（正常系）
 test("test_normal_when_embedded_chart", async () => {
@@ -5401,7 +5423,7 @@ const DIFF_CONTENTS: Record<string, string> = {
 };
 
 /** 呼ばれた引数を記録し、本文をすぐに返却する取り出し元を作る */
-function createDiffSource({
+const createDiffSource = ({
   override = {},
   revisions = DIFF_REVISIONS,
   contents = DIFF_CONTENTS,
@@ -5409,7 +5431,7 @@ function createDiffSource({
   override?: Partial<RecordingSource>;
   revisions?: unknown;
   contents?: Record<string, string>;
-} = {}): RecordingSource {
+} = {}): RecordingSource => {
   const source: RecordingSource = {
     revisionsCalls: [],
     contentCalls: [],
@@ -5423,42 +5445,42 @@ function createDiffSource({
     },
   };
   return Object.assign(source, override);
-}
+};
 
 /** 取り出し元を指定して文書を描く。文書は `h1` で始まり、本文の段落を 1 つ持つ */
-async function mountDiff(
+const mountDiff = async (
   source: RecordingSource,
   markdown = "# ガイド\n\n本文の段落。\n",
-): Promise<HTMLElement> {
+): Promise<HTMLElement> => {
   const el = createElement();
   await mountTracked({
     el,
     opts: { markdown, docId: "guide", diffSource: source },
   });
   return el;
-}
+};
 
 /** 差分を開いている間に、隠した要素に付く属性 */
 const DIFF_HIDDEN_ATTRIBUTE = "data-mdmark-diff-hidden";
 
 /** `mountDiff` の文書の `h1` のセクションの中身 */
-function diffSectionBody(el: HTMLElement): HTMLElement {
+const diffSectionBody = (el: HTMLElement): HTMLElement => {
   return find<HTMLElement>({ el, selector: '[id="section-ガイド"]' });
-}
+};
 
 /** 「変更表示」のボタン */
-function diffToggle(el: HTMLElement): HTMLButtonElement {
+const diffToggle = (el: HTMLElement): HTMLButtonElement => {
   return find<HTMLButtonElement>({ el, selector: ".mdmark-diff-toggle" });
-}
+};
 
 /** `ラベルの文字` を持つ label が指す select */
-function diffSelect({
+const diffSelect = ({
   el,
   labelText,
 }: {
   el: HTMLElement;
   labelText: string;
-}): HTMLSelectElement {
+}): HTMLSelectElement => {
   const label = [...el.querySelectorAll("label")].find(
     (candidate) => candidate.textContent?.trim() === labelText,
   );
@@ -5466,35 +5488,35 @@ function diffSelect({
     el,
     selector: `#${CSS.escape(label?.htmlFor ?? "")}`,
   });
-}
+};
 
 /** 差分の行が描かれるのを待つ */
-async function waitForDiffLines(el: HTMLElement): Promise<void> {
+const waitForDiffLines = async (el: HTMLElement): Promise<void> => {
   await vi.waitFor(() => {
     expect(el.querySelector(".mdmark-diff-line")).not.toBeNull();
   });
-}
+};
 
 /** `document.body` の直下のミニマップの帯 */
-function minimapBands(): HTMLElement[] {
+const minimapBands = (): HTMLElement[] => {
   return [
     ...document.body.querySelectorAll<HTMLElement>(
       ":scope > .mdmark-diff-minimap",
     ),
   ];
-}
+};
 
 /** 選ぶ欄の選択肢 1 つが選べないか */
-function isDisabled({
+const isDisabled = ({
   select,
   value,
 }: {
   select: HTMLSelectElement;
   value: string;
-}): boolean {
+}): boolean => {
   return [...select.options].find((option) => option.value === value)
     ?.disabled as boolean;
-}
+};
 
 // 取り出し元を指定して描き、「変更表示」で一番新しい 2 つのリビジョンの差分を出す（正常系）
 test("test_normal_when_diff_opened", async () => {
@@ -5710,14 +5732,14 @@ test("test_normal_when_segmenter_missing", async () => {
 });
 
 /** 埋め込んだ HTML の範囲を、`html` のコードブロックで包む */
-function diffRange(body: string): string {
+const diffRange = (body: string): string => {
   return ["<!-- html -->", "```html", body, "```", "<!-- /html -->"].join("\n");
-}
+};
 
 /** 表の 1 つのセルが数を持つ埋め込んだ HTML */
-function diffTable(count: number): string {
+const diffTable = (count: number): string => {
   return `<table><tr><td>${count}</td></tr></table>`;
-}
+};
 
 // 変えた埋め込んだ HTML の範囲を、ソースの色分けから前と後のプレビューへ切り替えて戻す（正常系）
 test("test_normal_when_html_previewed", async () => {
@@ -6223,7 +6245,7 @@ const SIDE_AFTER = [
 ].join("\n");
 
 /** 左右に並べる差分を描き、差分の場所を返却する */
-async function mountSideBySide(width: number): Promise<HTMLElement> {
+const mountSideBySide = async (width: number): Promise<HTMLElement> => {
   const el = createElement();
   el.style.width = `${width}px`;
   await mountTracked({
@@ -6242,22 +6264,22 @@ async function mountSideBySide(width: number): Promise<HTMLElement> {
     expect(el.querySelector(".mdmark-diff-pair")).not.toBeNull();
   });
   return find<HTMLElement>({ el, selector: ".mdmark-diff" });
-}
+};
 
 /** 列の中で、文字を含むセル */
-function pairCell({
+const pairCell = ({
   column,
   text,
 }: {
   column: Element;
   text: string;
-}): HTMLElement {
+}): HTMLElement => {
   const cell = [
     ...column.querySelectorAll<HTMLElement>(".mdmark-diff-pair-cell"),
   ].find((item) => item.textContent?.includes(text));
   if (!cell) throw new Error(`セルが無い: ${text}`);
   return cell;
-}
+};
 
 // `diffMode: "side-by-side"` で、前と後のリビジョンを描いた本文を左右に並べ、変えたブロックを差分のブロックの色で示す（正常系（左右に並べる差分））
 test("test_normal_when_side_by_side", async () => {
@@ -6396,13 +6418,13 @@ const BLOCKS_AFTER = [
 ].join("\n");
 
 /** 新しい順に `r2`・`r1` を返却し、リビジョンごとの本文を返却する取り出し元を作る */
-function createBlocksSource({
+const createBlocksSource = ({
   contents,
   override = {},
 }: {
   contents: Record<string, string>;
   override?: Partial<RecordingSource>;
-}): RecordingSource {
+}): RecordingSource => {
   return createDiffSource({
     override,
     revisions: [DIFF_REVISIONS[1], DIFF_REVISIONS[2]].map(
@@ -6413,29 +6435,29 @@ function createBlocksSource({
     ),
     contents,
   });
-}
+};
 
 /** 追加の色で包まれたブロック */
-function addedBlocks(el: HTMLElement): HTMLElement[] {
+const addedBlocks = (el: HTMLElement): HTMLElement[] => {
   return [
     ...el.querySelectorAll<HTMLElement>(
       'div.mdmark-diff-block[data-kind="add"]',
     ),
   ];
-}
+};
 
 /** 要素の最初の段落の文字 */
-function firstParagraph(el: Element): string {
+const firstParagraph = (el: Element): string => {
   return el.querySelector("p")?.textContent ?? "";
-}
+};
 
 /** 要素の中のスクリーンリーダーにだけ出す文字と、`aria-hidden` の記号 */
-function marksOf(el: Element): { name: string; sign: string } {
+const marksOf = (el: Element): { name: string; sign: string } => {
   return {
     name: find({ el, selector: ".mdmark-visually-hidden" }).textContent ?? "",
     sign: find({ el, selector: '[aria-hidden="true"]' }).textContent ?? "",
   };
-}
+};
 
 // `diffMode: "blocks"` で、後のリビジョンを描いた文書のブロックを追加と削除の色で塗り分ける（正常系）
 test("test_normal_when_diff_blocks", async () => {
@@ -6741,13 +6763,13 @@ test("test_error_when_unknown_diff_mode", async () => {
 });
 
 /** `### {タイトル}` で区切ったタブの範囲の Markdown。`group` が無ければ組を持たない */
-function tabsRange({
+const tabsRange = ({
   titles,
   group,
 }: {
   titles: string[];
   group?: string;
-}): string {
+}): string => {
   return [
     group === undefined
       ? "<!-- tabs -->"
@@ -6757,23 +6779,23 @@ function tabsRange({
     "<!-- /tabs -->",
     "",
   ].join("\n");
-}
+};
 
 /** 描いた要素の中の `i` 番目のタブ群で、選んでいるタブの名前 */
-function selectedTab({
+const selectedTab = ({
   el,
   i,
 }: {
   el: Element;
   i: number;
-}): string | null | undefined {
+}): string | null | undefined => {
   return el
     .querySelectorAll(".mdmark-tabs")
     [i]?.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
-}
+};
 
 /** 描いた要素の中の `i` 番目のタブ群で、名前のタブ */
-function tabNamed({
+const tabNamed = ({
   el,
   i,
   name,
@@ -6781,7 +6803,7 @@ function tabNamed({
   el: Element;
   i: number;
   name: string;
-}): HTMLElement {
+}): HTMLElement => {
   const tab = [
     ...(el
       .querySelectorAll(".mdmark-tabs")
@@ -6791,7 +6813,7 @@ function tabNamed({
     throw new Error(`タブが無い: ${name}`);
   }
   return tab;
-}
+};
 
 // 同じ group のタブ群を同じタブ名へ統一し、選んだタブ名を localStorage に残す（正常系）
 test("test_normal_when_tab_group_synced", async () => {
@@ -6919,9 +6941,9 @@ const VIEW_TABLE = [
 ].join("\n");
 
 /** ビューのマーカーの引数を指定して、表をマーカーで囲んだ文書にする */
-function viewMarkdown(args: string): string {
+const viewMarkdown = (args: string): string => {
   return `<!-- view: ${args} -->\n\n${VIEW_TABLE}\n\n<!-- /view -->\n`;
-}
+};
 
 /** コメントを付ける段落の文字 */
 const COMMENT_TEXT = "描いた文書の外観はテーマの変数で変える。";
@@ -6939,46 +6961,52 @@ const THEME_COMMENT: MdmarkComment = {
 };
 
 /** ビルドした配布物のファイルを、名前ごとに別の URL で配る URL にする（別の名前は、ページの中の読み込み済みのモジュールを共有しない） */
-function namedDistUrl({ name, file }: { name: string; file: string }): string {
+const namedDistUrl = ({
+  name,
+  file,
+}: {
+  name: string;
+  file: string;
+}): string => {
   return `/fixtures/dist/${name}${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** 名前ごとに別の URL で配るビルドした JS を読み込む。`blocked` はビューとコメントの部品のモジュールを 404 にして配る */
-async function loadNamedBuilt(name: string): Promise<Built> {
+const loadNamedBuilt = async (name: string): Promise<Built> => {
   await loadStylesheet();
   return import(/* @vite-ignore */ namedDistUrl({ name, file: "index.js" }));
-}
+};
 
 /** ボードの列の見出しの値を、並びの順に返却する */
-function viewColumnNames(el: Element): string[] {
+const viewColumnNames = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-name")].map(
     (name) => name.textContent ?? "",
   );
-}
+};
 
 /** ビューの切り替えのボタンを返却する */
-function viewSwitchButton({
+const viewSwitchButton = ({
   el,
   mode,
 }: {
   el: Element;
   mode: "board" | "table";
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   return find<HTMLButtonElement>({
     el,
     selector: `.mdmark-view-switch button[data-mode="${mode}"]`,
   });
-}
+};
 
 /** ビューの表形式の本文の行のうち、隠れていない行の数 */
-function viewVisibleRows(el: Element): number {
+const viewVisibleRows = (el: Element): number => {
   return [...el.querySelectorAll<HTMLElement>(".mdmark-view-table tbody tr")]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden).length;
-}
+};
 
 /** 要素の中の最初の文字のセクションの、始まりと終わりの位置の間を選ぶ */
-function selectText({
+const selectText = ({
   element,
   start,
   end,
@@ -6986,7 +7014,7 @@ function selectText({
   element: Element;
   start: number;
   end: number;
-}): void {
+}): void => {
   const text = element.firstChild;
   if (!text) {
     throw new Error("選ぶ文字が無い");
@@ -6997,29 +7025,29 @@ function selectText({
   const selection = window.getSelection();
   selection?.removeAllRanges();
   selection?.addRange(range);
-}
+};
 
 /** 隠れていないコメントのボタンを返却する（無ければ `undefined`） */
-function visibleCommentButton(): HTMLElement | undefined {
+const visibleCommentButton = (): HTMLElement | undefined => {
   const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
   return button && !button.hidden ? button : undefined;
-}
+};
 
 /** 少し待つ（出ないことを確認する前に、選びの受け取りが動き終わるのを待つ） */
-function settle(): Promise<void> {
+const settle = (): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, 100));
-}
+};
 
 /** `console.error` に出た引数を 1 つの文字にする */
-function loggedText(spy: { mock: { calls: unknown[][] } }): string {
+const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
   return spy.mock.calls
     .flat()
     .map((value) => (value instanceof Error ? value.message : String(value)))
     .join(" ");
-}
+};
 
 /** 読み込みと保存の関数。`save` は受けた下書きに `id: "c1"` を追加して返却する */
-function createCommentStore(loaded: MdmarkComment[] = []) {
+const createCommentStore = (loaded: MdmarkComment[] = []) => {
   return {
     load: vi.fn(async (_target: { docId: string }) => loaded),
     save: vi.fn(
@@ -7029,7 +7057,7 @@ function createCommentStore(loaded: MdmarkComment[] = []) {
       }): Promise<MdmarkComment> => ({ id: "c1", ...target.comment }),
     ),
   };
-}
+};
 
 // ビューのマーカーで囲んだ表をボード表示で描き、表形式と切り替える（正常系）
 test("test_normal_when_view_drawn", async () => {
@@ -7501,7 +7529,7 @@ const PLACEMENT_MAP_ER = mapRange({
 });
 
 /** map の図を描き終え、テーブルの説明のマーカーが出るのを待つ */
-async function waitPlacementMap(el: HTMLElement): Promise<void> {
+const waitPlacementMap = async (el: HTMLElement): Promise<void> => {
   await vi.waitFor(
     () =>
       find({
@@ -7511,10 +7539,10 @@ async function waitPlacementMap(el: HTMLElement): Promise<void> {
       }),
     { timeout: MAP_WAIT_MS },
   );
-}
+};
 
 /** ツールチップの配置する側を確認する文書: 1 行目の用語、2 つ目のセクションの用語・補足の `notes` で説明を持つテーブル 1 つの map の ER 図・`data-hint` を持つ `div`。`tail` を指定すると、末尾に用語を追加する */
-function placementMarkdown(options: { tail: boolean }): string {
+const placementMarkdown = (options: { tail: boolean }): string => {
   const filler = Array.from(
     { length: 80 },
     (...[_, i]) => `詰め物の段落 ${i}\n`,
@@ -7532,10 +7560,10 @@ function placementMarkdown(options: { tail: boolean }): string {
     ),
     ...(options.tail ? [...filler, "## 末尾", "", "末尾の索引。", ""] : []),
   ].join("\n");
-}
+};
 
 /** 持ち主が指すツールチップ（用語は同じ枠の中のツールチップ） */
-function tooltipOf(owner: HTMLElement): HTMLElement {
+const tooltipOf = (owner: HTMLElement): HTMLElement => {
   const id = owner.getAttribute("aria-describedby") ?? "";
   // 同じページに描いた 2 つ目の文書の図のツールチップは、持ち主の図の中から探す
   const tip = owner.classList.contains("mdmark-term")
@@ -7547,30 +7575,32 @@ function tooltipOf(owner: HTMLElement): HTMLElement {
     throw new Error("ツールチップが無い");
   }
   return tip;
-}
+};
 
 /** 持ち主を画面の中ほど（`block` が `end` なら下端）へ送信し、ポインターを乗せて、持ち主とツールチップの枠を返却する */
-async function hoverAndMeasure({
+const hoverAndMeasure = async ({
   owner,
   block,
 }: {
   owner: HTMLElement;
   block: "center" | "end";
-}): Promise<{ owner: DOMRect; tip: DOMRect }> {
+}): Promise<{ owner: DOMRect; tip: DOMRect }> => {
   owner.scrollIntoView({ block });
   await userEvent.hover(owner);
   return {
     owner: owner.getBoundingClientRect(),
     tip: tooltipOf(owner).getBoundingClientRect(),
   };
-}
+};
 
 /** 文書の持ち主: 用語の並びと、2 つ目のセクションのテーブルの説明のマーカー・ヒントのマーカー */
-function placementOwners(el: HTMLElement): {
+const placementOwners = (
+  el: HTMLElement,
+): {
   terms: HTMLElement[];
   label: HTMLElement;
   mark: HTMLElement;
-} {
+} => {
   return {
     terms: [...el.querySelectorAll<HTMLElement>(".mdmark-term")],
     label: find<HTMLElement>({
@@ -7580,14 +7610,16 @@ function placementOwners(el: HTMLElement): {
     }),
     mark: find<HTMLElement>({ el, selector: ".mdmark-hint-mark" }),
   };
-}
+};
 
 /** 用語のツールチップの外側の要素の上下の余白と、内側の枠の画面に対する上端・下端 */
-function termTipGap(term: HTMLElement): {
+const termTipGap = (
+  term: HTMLElement,
+): {
   paddingTop: number;
   paddingBottom: number;
   frame: DOMRect;
-} {
+} => {
   const tip = tooltipOf(term);
   const style = getComputedStyle(tip);
   return {
@@ -7598,7 +7630,7 @@ function termTipGap(term: HTMLElement): {
       selector: ":scope > .mdmark-term-tip-frame",
     }).getBoundingClientRect(),
   };
-}
+};
 
 // 用語のツールチップを単語の上に、図・ヒントのツールチップを持ち主の下に出し、上に収まらない単語だけ下に出す。狭い画面でもスクリプトが配置したツールチップは、単語との間の余白を単語の側に持つ（正常系（ツールチップを上に出す））
 test("test_normal_when_tooltip_above", async () => {
@@ -7707,11 +7739,13 @@ test("test_normal_when_tooltip_placement_bottom", async () => {
 });
 
 /** 元の行番号を持つ要素の位置と色 */
-function snapshotBlocks(el: Element): Array<{
+const snapshotBlocks = (
+  el: Element,
+): Array<{
   top: number;
   height: number;
   color: string;
-}> {
+}> => {
   return ["h1", "p", ".mdmark-table", ".mdmark-code"].map((selector) => {
     const block = find({ el, selector });
     const rect = block.getBoundingClientRect();
@@ -7721,7 +7755,7 @@ function snapshotBlocks(el: Element): Array<{
       color: getComputedStyle(block).color,
     };
   });
-}
+};
 
 // 描いたブロックと差し替えた本文のブロックが、元の行番号を持ち、外観は変わらない（正常系）
 test("test_normal_when_source_lines", async () => {
@@ -7760,10 +7794,10 @@ test("test_normal_when_source_lines", async () => {
 });
 
 /** 描く先を包む要素（`wrap`）と描く先（`el`）を配置し、`body` の class と OS の配色を先に決めて見本の Markdown を描く */
-async function mountThemed(options: {
+const mountThemed = async (options: {
   bodyClass: string;
   colorScheme: "light" | "dark";
-}): Promise<{ wrap: HTMLElement; el: HTMLElement }> {
+}): Promise<{ wrap: HTMLElement; el: HTMLElement }> => {
   const wrap = createElement();
   const el = document.createElement("div");
   wrap.append(el);
@@ -7778,18 +7812,18 @@ async function mountThemed(options: {
     },
   });
   return { wrap, el };
-}
+};
 
 /** `body` の class と、OS の配色・印刷のメディアの切り替えを元に戻す */
-async function resetThemed(): Promise<void> {
+const resetThemed = async (): Promise<void> => {
   document.body.className = "";
   await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
-}
+};
 
 /** 描く先の要素の `--mdmark-color-bg` の計算値 */
-function readBackground(el: HTMLElement): string {
+const readBackground = (el: HTMLElement): string => {
   return getComputedStyle(el).getPropertyValue("--mdmark-color-bg").trim();
-}
+};
 
 // OS の配色がライトでも、祖先の `vscode-dark` でダークの値を当て、class を削除すると戻す（正常系）
 test("test_normal_when_parent_class_dark", async () => {
@@ -7856,11 +7890,11 @@ const SLATE_LIGHT_BG = "#f8fafc";
 const SLATE_DARK_BG = "#0f172a";
 
 /** OS の配色を切り替える */
-async function emulateColorScheme(scheme: "light" | "dark"): Promise<void> {
+const emulateColorScheme = async (scheme: "light" | "dark"): Promise<void> => {
   await cdp().send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-color-scheme", value: scheme }],
   });
-}
+};
 
 // `opts.config.colorTheme` で選んだテーマの明るい配色で描き、利用側の CSS が勝ち、destroy でテーマを解除する（正常系）
 test("test_normal_when_color_theme_selected", async () => {
@@ -7964,15 +7998,15 @@ const SMALL_TABLE =
   "| a | b | c |\n| --- | --- | --- |\n| 1 | 2 | 3 |\n| 4 | 5 | 6 |\n| 7 | 8 | 9 |\n";
 
 /** 層の外の CSS を追加し、後始末のために記録する */
-function addOuterStyle(text: string): void {
+const addOuterStyle = (text: string): void => {
   const style = document.createElement("style");
   style.textContent = text;
   document.head.append(style);
   addedStyles.push(style);
-}
+};
 
 /** 要素の範囲を撮った PNG の、要素の左上からの CSS の px の位置の画素の色 */
-async function pixelAt({
+const pixelAt = async ({
   element,
   x,
   y,
@@ -7980,7 +8014,7 @@ async function pixelAt({
   element: HTMLElement;
   x: number;
   y: number;
-}): Promise<string> {
+}): Promise<string> => {
   const png = await page.screenshot({ element, save: false });
   const image = new Image();
   image.src = `data:image/png;base64,${png}`;
@@ -7998,10 +8032,10 @@ async function pixelAt({
     1,
   ).data;
   return `rgb(${data?.[0]}, ${data?.[1]}, ${data?.[2]})`;
-}
+};
 
 /** テーブルの説明のボタンにポインターを乗せて開いた、図のツールチップ */
-async function openDiagramTip(figure: Element): Promise<HTMLElement> {
+const openDiagramTip = async (figure: Element): Promise<HTMLElement> => {
   const info = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-info",
@@ -8010,12 +8044,12 @@ async function openDiagramTip(figure: Element): Promise<HTMLElement> {
   const tip = tipOf(info);
   expect(tip.hidden).toBe(false);
   return tip;
-}
+};
 
 /** 補足の `notes` で説明を持つテーブル 1 つの map の ER 図（`extra` を後ろに足す）を描き、図を返却する */
-async function mountNotedMapEr(
+const mountNotedMapEr = async (
   extra: string,
-): Promise<{ el: HTMLElement; figure: HTMLElement }> {
+): Promise<{ el: HTMLElement; figure: HTMLElement }> => {
   const el = createElement();
   await mountTracked({
     el,
@@ -8035,7 +8069,7 @@ async function mountNotedMapEr(
     { timeout: MAP_WAIT_MS },
   );
   return { el, figure };
-}
+};
 
 // 地を透明にし `--mdmark-color-bg-opaque` に周りの面の色を指定すると、本文の地は透け、表の覆い・図のツールチップ・全画面の図はその色で描く（正常系）
 test("test_normal_when_bg_transparent_with_opaque", async () => {
@@ -8295,11 +8329,11 @@ test("test_error_when_language_module_not_found", async () => {
 });
 
 /** 画面の高さより長くなる段落の並び（見出しを画面の上端までスクロールできるようにする） */
-function sideTocFiller(): string {
+const sideTocFiller = (): string => {
   return Array.from({ length: 30 }, (...[_, i]) => `段落 ${i + 1}\n`).join(
     "\n",
   );
-}
+};
 
 /** 見出しを持つ Markdown: `# 手引き`・`## 導入`・`### 前提`・`#### 手順`・`## 使用方法` と、それぞれ画面の高さより長い段落 */
 const SIDE_TOC_MARKDOWN = [
@@ -8321,13 +8355,13 @@ const SIDE_TOC_MARKDOWN = [
 ].join("\n");
 
 /** 画面を `width`×800 にして `run` を実行し、終わったら元の大きさに戻す */
-async function withViewport({
+const withViewport = async ({
   width,
   run,
 }: {
   width: number;
   run: () => Promise<void>;
-}) {
+}) => {
   const original = { width: window.innerWidth, height: window.innerHeight };
   await page.viewport(width, 800);
   try {
@@ -8337,10 +8371,10 @@ async function withViewport({
     history.replaceState(null, "", location.pathname);
     await page.viewport(original.width, original.height);
   }
-}
+};
 
 /** 右側の目次の要素と、よく使用する部分を返却する */
-function sideTocOf(el: HTMLElement) {
+const sideTocOf = (el: HTMLElement) => {
   const aside = find<HTMLElement>({ el, selector: "aside.mdmark-side-toc" });
   return {
     aside,
@@ -8361,33 +8395,33 @@ function sideTocOf(el: HTMLElement) {
         selector: `a[data-heading-id="${id}"]`,
       }),
   };
-}
+};
 
 /** パネルの不透明度を返却する */
-function panelOpacity(panel: HTMLElement): string {
+const panelOpacity = (panel: HTMLElement): string => {
   return getComputedStyle(panel).opacity;
-}
+};
 
 /** 見出しが画面の中にあるか */
-function inViewport(element: Element): boolean {
+const inViewport = (element: Element): boolean => {
   const { top } = element.getBoundingClientRect();
   return top >= -1 && top < window.innerHeight;
-}
+};
 
 /** セクションの開閉のボタンの `aria-expanded` を、指定した ID の順に返却する */
-function expandedOf({
+const expandedOf = ({
   el,
   ids,
 }: {
   el: HTMLElement;
   ids: string[];
-}): (string | null)[] {
+}): (string | null)[] => {
   return ids.map((id) =>
     find({ el, selector: `[aria-controls="section-${id}"]` }).getAttribute(
       "aria-expanded",
     ),
   );
-}
+};
 
 // 右端の線にポインターを乗せると右側の目次を出し、項目で見出しへ移り、ピン止めで出し続ける（正常系（右側の目次をホバーで出してピン止めする））
 test("test_normal_when_side_toc_hovered_and_pinned", async () => {
@@ -9057,38 +9091,38 @@ const BACK_TO_TOP_GAP_PX = 16;
 const BACK_TO_TOP_AVOID_GAP_PX = 8;
 
 /** 描く先の要素の子の先頭へ戻るボタン */
-function backToTopOf(el: HTMLElement): HTMLButtonElement {
+const backToTopOf = (el: HTMLElement): HTMLButtonElement => {
   return find<HTMLButtonElement>({
     el,
     selector: ":scope > button.mdmark-back-to-top",
   });
-}
+};
 
 /** 画面全体を末尾までスクロールし、再配置のフレームを待つ */
-async function scrollPageToEnd(): Promise<void> {
+const scrollPageToEnd = async (): Promise<void> => {
   const scroller = document.scrollingElement as HTMLElement;
   await scrollPageTo(scroller.scrollHeight - scroller.clientHeight);
-}
+};
 
 /** 描く先の要素の上端の、画面全体の先頭からの位置 */
-function pageTopOf(el: HTMLElement): number {
+const pageTopOf = (el: HTMLElement): number => {
   return el.getBoundingClientRect().top + window.scrollY;
-}
+};
 
 /** `window.scrollTo` に指定した引数を、オブジェクトの構造で並べて返却する */
-function scrollToCalls(spy: {
+const scrollToCalls = (spy: {
   mock: { calls: unknown[][] };
-}): ScrollToOptions[] {
+}): ScrollToOptions[] => {
   return spy.mock.calls.map((call) => call[0] as ScrollToOptions);
-}
+};
 
 /** 本文の列の中で最初にフォーカスできる要素 */
-function firstFocusableIn(content: HTMLElement): HTMLElement {
+const firstFocusableIn = (content: HTMLElement): HTMLElement => {
   return find<HTMLElement>({
     el: content,
     selector: 'a[href], button:not([hidden]), [tabindex]:not([tabindex="-1"])',
   });
-}
+};
 
 // 画面の高さ分スクロールすると右下に先頭へ戻るボタンを出し、押すと文書の先頭へ戻ってフォーカスを本文の列へ移す（正常系（先頭へ戻るボタンを出して押す））
 test("test_normal_when_back_to_top_pressed", async () => {
@@ -9494,24 +9528,24 @@ test("test_normal_when_back_to_top_not_placed", async () => {
 });
 
 /** 使用できないエイリアス（`env` を含む）を、型の検査にかけずに `aliases` へ指定する構造にする */
-function rawAliases(aliases: unknown[]): MdmarkAlias[] {
+const rawAliases = (aliases: unknown[]): MdmarkAlias[] => {
   return aliases as MdmarkAlias[];
-}
+};
 
 /** ツールチップの区分の見出しの文字を並べて返却する */
-function tipHeadings(tip: Element): string[] {
+const tipHeadings = (tip: Element): string[] => {
   return [...tip.querySelectorAll(".mdmark-term-tip-heading")].map(
     (heading) => heading.textContent ?? "",
   );
-}
+};
 
 /** 単語に付いたツールチップを返却する */
-function tipInWrap(term: Element): HTMLElement {
+const tipInWrap = (term: Element): HTMLElement => {
   return find<HTMLElement>({
     el: term.closest(".mdmark-term-wrap") as HTMLElement,
     selector: ".mdmark-term-tip",
   });
-}
+};
 
 // 指定したエイリアスの名前と別名に下線を付け、種類ごとのツールチップを出す。env は照合しない（正常系）
 test("test_normal_when_aliases", async () => {
@@ -10033,13 +10067,13 @@ const NESTED_TREE_LINES = [
 ];
 
 /** ツリーの中の、名前のフォルダの開閉のボタンを返却する */
-function folderToggle({
+const folderToggle = ({
   tree,
   name,
 }: {
   tree: Element;
   name: string;
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   const toggle = [
     ...tree.querySelectorAll<HTMLButtonElement>("button.mdmark-tree-toggle"),
   ].find((candidate) => candidate.textContent?.trim().startsWith(name));
@@ -10047,23 +10081,23 @@ function folderToggle({
     throw new Error(`開閉のボタンが無い: ${name}`);
   }
   return toggle;
-}
+};
 
 /** ツリーの中の、フォルダの開閉のボタンの `aria-expanded` を名前の順に返却する */
-function foldersExpanded({
+const foldersExpanded = ({
   tree,
   names,
 }: {
   tree: Element;
   names: string[];
-}): Array<string | null> {
+}): Array<string | null> => {
   return names.map((name) =>
     folderToggle({ tree, name }).getAttribute("aria-expanded"),
   );
-}
+};
 
 /** ボタンが開閉する入れ子の `ul` を返却する */
-function foldedList(toggle: HTMLElement): HTMLElement {
+const foldedList = (toggle: HTMLElement): HTMLElement => {
   const list = document.getElementById(
     toggle.getAttribute("aria-controls") ?? "",
   );
@@ -10071,18 +10105,18 @@ function foldedList(toggle: HTMLElement): HTMLElement {
     throw new Error("aria-controls が指す ul が無い");
   }
   return list;
-}
+};
 
 /** ボタンの `::before`（フォルダのアイコン）の `mask-image` */
-function folderIcon(toggle: HTMLElement): string {
+const folderIcon = (toggle: HTMLElement): string => {
   return getComputedStyle(
     find({ el: toggle, selector: ".mdmark-tree-name" }),
     "::before",
   ).maskImage;
-}
+};
 
 /** Shift を押しながら要素を押す */
-function shiftClick(element: Element): void {
+const shiftClick = (element: Element): void => {
   element.dispatchEvent(
     new MouseEvent("click", {
       bubbles: true,
@@ -10090,7 +10124,7 @@ function shiftClick(element: Element): void {
       shiftKey: true,
     }),
   );
-}
+};
 
 // ファイルツリーを depth の階層まで（省くと全てのフォルダを）開いて描き、フォルダの名前・アイコンの押下と Enter で開閉し、Shift を押しながらなら入れ子も同じ状態にする（正常系）
 test("test_normal_when_tree_folders_toggled", async () => {
@@ -10328,9 +10362,9 @@ test("test_normal_when_tree_copy_denied", async () => {
 });
 
 /** 要素が見えているか。閉じた `details` の中身のように描かれない要素は見えていない（`checkVisibility` が描かれない祖先も確認する） */
-function isVisible(element: Element | null | undefined): boolean {
+const isVisible = (element: Element | null | undefined): boolean => {
   return element?.checkVisibility() ?? false;
-}
+};
 
 // 閉じたタブとステップを見出しだけで描き、見出しを押すと開き、開いたタブも切り替えられる（正常系）
 test("test_normal_when_folded_tabs_and_steps_opened", async () => {
@@ -10409,11 +10443,11 @@ test("test_normal_when_folded_tabs_and_steps_opened", async () => {
 });
 
 /** 指定した大きさと色で塗った PNG の data: URL（手元の画像の応答の代わり） */
-function pngUrl(options: {
+const pngUrl = (options: {
   width: number;
   height: number;
   color: string;
-}): string {
+}): string => {
   const canvas = document.createElement("canvas");
   canvas.width = options.width;
   canvas.height = options.height;
@@ -10423,7 +10457,7 @@ function pngUrl(options: {
     context.fillRect(0, 0, options.width, options.height);
   }
   return canvas.toDataURL("image/png");
-}
+};
 
 /** 無限ループで、フレームの間隔が 100ms の GIF（モックの見本） */
 const ANIMATED_GIF_URL = new URL(
@@ -10432,13 +10466,13 @@ const ANIMATED_GIF_URL = new URL(
 ).href;
 
 /** 2 つの `rgb(r, g, b)` の色のコントラスト比（WCAG 2） */
-function contrastRatio({
+const contrastRatio = ({
   first,
   second,
 }: {
   first: string;
   second: string;
-}): number {
+}): number => {
   const luminance = (color: string) => {
     const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? [])
       .slice(0, 3)
@@ -10454,32 +10488,32 @@ function contrastRatio({
     (...[a, b]) => b - a,
   );
   return (light + 0.05) / (dark + 0.05);
-}
+};
 
 /** 色の式を、要素の中で解決した computed の色の文字列にする */
-function resolveColorIn({
+const resolveColorIn = ({
   el,
   expression,
 }: {
   el: HTMLElement;
   expression: string;
-}): string {
+}): string => {
   const probe = document.createElement("span");
   probe.style.color = expression;
   el.append(probe);
   const resolved = getComputedStyle(probe).color;
   probe.remove();
   return resolved;
-}
+};
 
 /** 開いているライトボックス（無ければ undefined） */
-function openLightbox(el: HTMLElement): HTMLDialogElement | undefined {
+const openLightbox = (el: HTMLElement): HTMLDialogElement | undefined => {
   const dialog = el.querySelector<HTMLDialogElement>("dialog.mdmark-lightbox");
   return dialog?.open ? dialog : undefined;
-}
+};
 
 /** ライトボックスの画像の src と枚数の表示 */
-function lightboxState(el: HTMLElement): { src: string; count: string } {
+const lightboxState = (el: HTMLElement): { src: string; count: string } => {
   const dialog = openLightbox(el);
   if (!dialog) {
     throw new Error("ライトボックスが開いていない");
@@ -10493,7 +10527,7 @@ function lightboxState(el: HTMLElement): { src: string; count: string } {
       find({ el: dialog, selector: ".mdmark-lightbox-count" }).textContent ??
       "",
   };
-}
+};
 
 // 画像を押すと全画面のダイアログで拡大し、前後に切り替え、Esc と背景で閉じて押した画像へフォーカスを戻す（正常系）
 test("test_normal_when_lightbox_opened", async () => {
@@ -10589,21 +10623,21 @@ const SAMPLE_AUDIO_URL = new URL(
 ).href;
 
 /** 開いている再生のダイアログ（無ければ undefined） */
-function openMediaModal(el: HTMLElement): HTMLDialogElement | undefined {
+const openMediaModal = (el: HTMLElement): HTMLDialogElement | undefined => {
   const dialog = el.querySelector<HTMLDialogElement>(
     "dialog.mdmark-media-modal",
   );
   return dialog?.open ? dialog : undefined;
-}
+};
 
 /** ラベルで再生のボタンを探す */
-function mediaOpener({
+const mediaOpener = ({
   el,
   label,
 }: {
   el: HTMLElement;
   label: string;
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   const button = [
     ...el.querySelectorAll<HTMLButtonElement>("button.mdmark-media-open"),
   ].find(
@@ -10616,7 +10650,7 @@ function mediaOpener({
     throw new Error(`再生のボタンが無い: ${label}`);
   }
   return button;
-}
+};
 
 // 再生のボタンを押すと全画面のダイアログで動画を再生し、Esc と閉じるボタンで閉じて再生を止め、押したボタンへフォーカスを戻す（正常系）
 test("test_normal_when_media_modal_opened", async () => {
@@ -11109,20 +11143,20 @@ test("test_normal_when_nolightbox", async () => {
 });
 
 /** GIF の範囲を撮った PNG の base64 */
-function snapGif(el: HTMLElement): Promise<string> {
+const snapGif = (el: HTMLElement): Promise<string> => {
   return page.screenshot({
     element: find({ el, selector: ".mdmark-gif" }),
     save: false,
   });
-}
+};
 
 /** 500ms 空けて GIF の範囲を 2 枚撮り、画素が同じかを返却する */
-async function gifStill(el: HTMLElement): Promise<boolean> {
+const gifStill = async (el: HTMLElement): Promise<boolean> => {
   const first = await snapGif(el);
   await new Promise((resolve) => setTimeout(resolve, 500));
   const second = await snapGif(el);
   return first === second;
-}
+};
 
 // GIF に止める・再生するボタンを付け、押すたびに最初のフレームで止めるか動かす（正常系）
 test("test_normal_when_gif_toggled", async () => {
@@ -11199,7 +11233,7 @@ const PRESET = {
 } as const;
 
 /** 色とテーマごとの画像を持つ見本の Markdown */
-function colorMarkdown(): string {
+const colorMarkdown = (): string => {
   const dark = pngUrl({ width: 200, height: 120, color: "#111113" });
   const light = pngUrl({ width: 200, height: 120, color: "#ffffff" });
   return [
@@ -11210,10 +11244,10 @@ function colorMarkdown(): string {
     `![明るい構成](${light}#only-light)`,
     "",
   ].join("\n");
-}
+};
 
 /** バッジと本文の文字の色・太さと、テーマごとの画像の図の display */
-function readColors(el: HTMLElement) {
+const readColors = (el: HTMLElement) => {
   const badge = find({ el, selector: ".mdmark-badge[data-color]" });
   const text = find({ el, selector: ".mdmark-color[data-color]" });
   const figure = (alt: string) =>
@@ -11231,7 +11265,7 @@ function readColors(el: HTMLElement) {
     darkImage: figure("暗い構成"),
     lightImage: figure("明るい構成"),
   };
-}
+};
 
 // 色の名前の要素に今の配色の色のプリセットを当て、今の配色に合わない画像を隠す（正常系）
 test("test_normal_when_color_preset_and_theme_images", async () => {
@@ -11426,34 +11460,34 @@ test("test_normal_when_color_preset_overridden", async () => {
 });
 
 /** 要素の最初の行の縦の中ほど（画面の上端から） */
-function lineMiddle(element: Element): number {
+const lineMiddle = (element: Element): number => {
   const rect = element.getClientRects()[0] ?? element.getBoundingClientRect();
   return rect.top + rect.height / 2;
-}
+};
 
 /** 余白のマーカーの縦の中ほど（画面の上端から） */
-function markerMiddle(marker: Element): number {
+const markerMiddle = (marker: Element): number => {
   const rect = marker.getBoundingClientRect();
   return rect.top + rect.height / 2;
-}
+};
 
 /** 余白の列の余白のマーカーを上から並べて返却する */
-function marginMarkers(el: Element): HTMLButtonElement[] {
+const marginMarkers = (el: Element): HTMLButtonElement[] => {
   return [
     ...el.querySelectorAll<HTMLButtonElement>(
       ":scope > .mdmark-comment-margin > button.mdmark-comment-marker",
     ),
   ];
-}
+};
 
 /** 選んだ文字を `aria-label` に持つ余白のマーカーを返却する */
-function markerOf({
+const markerOf = ({
   el,
   quote,
 }: {
   el: Element;
   quote: string;
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   const found = marginMarkers(el).find((marker) =>
     marker.getAttribute("aria-label")?.includes(`「${quote}」`),
   );
@@ -11461,16 +11495,16 @@ function markerOf({
     throw new Error(`「${quote}」の余白のマーカーが無い`);
   }
   return found;
-}
+};
 
 /** 選んだ文字のコメントのマーカーを返却する */
-function commentMarkOf({
+const commentMarkOf = ({
   el,
   quote,
 }: {
   el: Element;
   quote: string;
-}): HTMLElement {
+}): HTMLElement => {
   const found = [
     ...el.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
   ].find((mark) => mark.textContent === quote);
@@ -11478,18 +11512,18 @@ function commentMarkOf({
     throw new Error(`「${quote}」のマーカーが無い`);
   }
   return found;
-}
+};
 
 /** 前後の文字を持たない、選んだ文字だけのコメント */
-function quoteComment({
+const quoteComment = ({
   id,
   quote,
 }: {
   id: string;
   quote: string;
-}): MdmarkComment {
+}): MdmarkComment => {
   return { id, quote, prefix: "", suffix: "", body: `${quote}へのコメント` };
-}
+};
 
 /** h2 の見出しを 1 つ持ち、画面の高さを超える段落を並べた文書 */
 const MARGIN_MARKDOWN = [
@@ -11652,7 +11686,7 @@ const CLOSED_MARGIN_MARKDOWN = [
 ].join("\n");
 
 /** マーカーを包むいちばん外側の閉じた要素を `aria-controls` で指す開くボタン */
-function openerOfMark({
+const openerOfMark = ({
   el,
   mark,
   selector,
@@ -11660,13 +11694,13 @@ function openerOfMark({
   el: Element;
   mark: Element;
   selector: string;
-}): HTMLElement {
+}): HTMLElement => {
   const closed = mark.closest(selector) as HTMLElement;
   return find<HTMLElement>({
     el,
     selector: `[aria-controls="${CSS.escape(closed.id)}"]`,
   });
-}
+};
 
 // 閉じた中のマーカーは開くボタンの行に破線のマーカーを配置し、押すと開いてからマーカーへ移る（正常系）
 test("test_normal_when_margin_marker_in_closed", async () => {
@@ -11798,26 +11832,26 @@ const BASE_TARGET = [
 ].join("\n");
 
 /** 差分のブロックの種類ごとに、包んだ段落の文字を上から順に返却する */
-function diffBlockTexts({
+const diffBlockTexts = ({
   el,
   kind,
 }: {
   el: HTMLElement;
   kind: "add" | "del";
-}): string[] {
+}): string[] => {
   return [
     ...el.querySelectorAll(`div.mdmark-diff-block[data-kind="${kind}"]`),
   ].map((block) => block.querySelector("p")?.textContent ?? "");
-}
+};
 
 /** 文字を含む段落 */
-function paragraphWith({
+const paragraphWith = ({
   el,
   text,
 }: {
   el: HTMLElement;
   text: string;
-}): HTMLElement {
+}): HTMLElement => {
   const found = [...el.querySelectorAll<HTMLElement>("p")].find((p) =>
     p.textContent?.includes(text),
   );
@@ -11825,7 +11859,7 @@ function paragraphWith({
     throw new Error(`段落が見つからない: ${text}`);
   }
   return found;
-}
+};
 
 // 比較元を指定すると、取り出し元を使用せずに本文の中のブロックを追加と削除の色で塗り分ける（正常系）
 test("test_normal_when_base_markdown", async () => {
@@ -11903,14 +11937,14 @@ const FRONTMATTER_R2 = "---\ntitle: B\n---\n\n段落 P です。\n";
 const FRONTMATTER_R3 = "段落 P です。\n";
 
 /** 本文の最初の要素（描く先の直下の本文の列の最初の子） */
-function firstBodyElement(el: HTMLElement): Element {
+const firstBodyElement = (el: HTMLElement): Element => {
   const block = el.querySelector(".mdmark-diff-block, p, details");
   const body = block?.parentElement;
   if (!body?.firstElementChild) {
     throw new Error("本文の要素が無い");
   }
   return body.firstElementChild;
-}
+};
 
 // 比較元と本文の先頭のフロントマターが違うとき、機能 frontmatter がオフなら変更・削除したフロントマターを本文の先頭に差し込み、オンなら既にある表示を差分のブロックで包む（正常系）
 test("test_normal_when_base_markdown_frontmatter_changed", async () => {
@@ -12075,13 +12109,13 @@ const TOC_TARGET = [
 ].join("\n");
 
 /** 右側の目次の項目のリンクのうち、変更のマーカーを持つものの見出しの ID */
-function changedTocIds(el: HTMLElement): string[] {
+const changedTocIds = (el: HTMLElement): string[] => {
   return [
     ...el.querySelectorAll<HTMLAnchorElement>(
       ".mdmark-side-toc-list a[data-changed]",
     ),
   ].map((link) => link.dataset.headingId ?? "");
-}
+};
 
 // 色分けしたブロックを持つセクションと祖先の項目と線に変更のマーカーを付け、比較元を解除すると消す（正常系）
 test("test_normal_when_side_toc_marked", async () => {
@@ -12223,7 +12257,7 @@ const COLUMNS_MARKDOWN = [
 ].join("\n");
 
 /** 表のメニューに「テーブル設定」を持つ表のうち、指定した番号の表のパネルを開く */
-function openSettingsOf({ el, index }: { el: Element; index: number }) {
+const openSettingsOf = ({ el, index }: { el: Element; index: number }) => {
   const table = [...el.querySelectorAll<HTMLElement>(".mdmark-table")].filter(
     (candidate) =>
       candidate.querySelector(
@@ -12234,7 +12268,7 @@ function openSettingsOf({ el, index }: { el: Element; index: number }) {
     throw new Error(`テーブル設定の項目が無い: ${index}`);
   }
   return openTableSettings(table);
-}
+};
 
 // 列を出し入れするたびに、表の番号と隠している列の名前を onColumnsChange に指定する（正常系）
 test("test_normal_when_columns_changed", async () => {
@@ -12337,7 +12371,7 @@ const EDIT_CSS_COMMENT: MdmarkComment = {
 };
 
 /** `update`・`remove` を持つ読み込みと保存の関数 */
-function createEditableStore(loaded: MdmarkComment[]) {
+const createEditableStore = (loaded: MdmarkComment[]) => {
   return {
     ...createCommentStore(loaded),
     update: vi.fn(
@@ -12345,10 +12379,16 @@ function createEditableStore(loaded: MdmarkComment[]) {
     ),
     remove: vi.fn(async (_target: { docId: string; id: string }) => {}),
   };
-}
+};
 
 /** 文字のマーカー */
-function commentMark({ el, text }: { el: Element; text: string }): HTMLElement {
+const commentMark = ({
+  el,
+  text,
+}: {
+  el: Element;
+  text: string;
+}): HTMLElement => {
   const found = [
     ...el.querySelectorAll<HTMLElement>("mark.mdmark-comment-mark"),
   ].find((mark) => mark.textContent === text);
@@ -12356,21 +12396,21 @@ function commentMark({ el, text }: { el: Element; text: string }): HTMLElement {
     throw new Error(`マーカーが見つからない: ${text}`);
   }
   return found;
-}
+};
 
 /** マーカーを押して開いた吹き出し */
-function openCommentBubble(mark: HTMLElement): HTMLElement {
+const openCommentBubble = (mark: HTMLElement): HTMLElement => {
   mark.click();
   return find<HTMLElement>({
     el: document.body,
     selector: ".mdmark-comment-bubble",
   });
-}
+};
 
 /** 修正と削除の段落を、読み込みと保存の関数を指定して描き、マーカーが付くのを待つ */
-async function mountEditable(
+const mountEditable = async (
   store: ReturnType<typeof createEditableStore>,
-): Promise<HTMLElement> {
+): Promise<HTMLElement> => {
   const el = createElement();
   await mountTracked({
     el,
@@ -12385,16 +12425,16 @@ async function mountEditable(
     expect(el.querySelectorAll("mark.mdmark-comment-mark")).toHaveLength(2),
   );
   return el;
-}
+};
 
 /** 吹き出しの「編集」を押し、本文を書き換えて保存する */
-function editAndSave({
+const editAndSave = ({
   bubble,
   body,
 }: {
   bubble: HTMLElement;
   body: string;
-}): HTMLTextAreaElement {
+}): HTMLTextAreaElement => {
   find<HTMLButtonElement>({
     el: bubble,
     selector: 'button[aria-label="編集"]',
@@ -12407,7 +12447,7 @@ function editAndSave({
     selector: "button.is-primary",
   }).click();
   return field;
-}
+};
 
 // 吹き出しの「編集」から修正し、確認を経て削除する（正常系）
 test("test_normal_when_comment_edited_and_removed", async () => {
@@ -13071,27 +13111,29 @@ const CODE_FOLD_MARKDOWN = [
 ].join("\n");
 
 /** コードブロックの行を上から並べて返却する */
-function codeLines(el: Element): HTMLElement[] {
+const codeLines = (el: Element): HTMLElement[] => {
   return [...el.querySelectorAll<HTMLElement>("pre .mdmark-code-line")];
-}
+};
 
 /** 行の開閉のボタン（無ければ undefined） */
-function foldToggle(line: Element | undefined): HTMLButtonElement | undefined {
+const foldToggle = (
+  line: Element | undefined,
+): HTMLButtonElement | undefined => {
   return (
     line?.querySelector<HTMLButtonElement>(":scope > .mdmark-code-fold") ??
     undefined
   );
-}
+};
 
 /** 行の開閉のボタンの `aria-expanded`（ボタンが無ければ `undefined`） */
-function foldExpanded(line: Element | undefined): string | null | undefined {
+const foldExpanded = (line: Element | undefined): string | null | undefined => {
   return foldToggle(line)?.getAttribute("aria-expanded");
-}
+};
 
 /** 行ごとに `hidden` を持つかを並べて返却する */
-function hiddenLines(el: Element): boolean[] {
+const hiddenLines = (el: Element): boolean[] => {
   return codeLines(el).map((line) => line.hidden === true);
-}
+};
 
 // 畳める行の開閉のボタンと `⋯` で行を畳んで開き、Shift で入れ子をまとめて開閉する（正常系）
 test("test_normal_when_code_folded", async () => {
@@ -13220,9 +13262,9 @@ test("test_normal_when_code_guide_hovered", async () => {
 });
 
 /** 開閉のボタンの `opacity` の計算値 */
-function foldOpacity(toggle: HTMLElement | undefined): number {
+const foldOpacity = (toggle: HTMLElement | undefined): number => {
   return toggle ? Number(getComputedStyle(toggle).opacity) : Number.NaN;
-}
+};
 
 // 開閉のボタンは乗せた行だけに出し、開閉のボタンの列に乗せたときは全てのボタンを出す（正常系（開閉のボタンの列にポインターを乗せる））
 test("test_normal_when_code_fold_column_hovered", async () => {
@@ -13303,7 +13345,7 @@ test("test_normal_when_code_fold_column_hovered", async () => {
 });
 
 /** 配布物の CSS のうち `(hover: none)` の中で `selector` に当てる `opacity` を返却する（無ければ undefined） */
-function hoverNoneOpacity(selector: string): string | undefined {
+const hoverNoneOpacity = (selector: string): string | undefined => {
   const visit = ({
     rules,
     inHoverNone,
@@ -13344,7 +13386,7 @@ function hoverNoneOpacity(selector: string): string | undefined {
     }
   }
   return undefined;
-}
+};
 
 /** 2 行目と 6 行目が畳める行の 8 行の yaml を、`fold=2,6` で畳んで描く Markdown */
 const CODE_FOLD_INITIAL_MARKDOWN = [
@@ -13497,13 +13539,13 @@ const FOOTNOTES_MARKDOWN = [
 ].join("\n");
 
 /** 描いた要素の中の、`n` 番目（1 から）の脚注の番号の組 */
-function footnoteRef({ el, n }: { el: Element; n: number }): HTMLElement {
+const footnoteRef = ({ el, n }: { el: Element; n: number }): HTMLElement => {
   const ref = el.querySelectorAll<HTMLElement>(".mdmark-fn-ref")[n - 1];
   if (!ref) {
     throw new Error(`脚注の番号が無い: ${n}`);
   }
   return ref;
-}
+};
 
 // 脚注の番号にポインター・フォーカスでツールチップを出し、番号との間の余白にポインターを移しても出たままで、中のリンクへ Tab で移り、Esc で削除する（正常系）
 test("test_normal_when_footnote_tooltip", async () => {
@@ -13607,7 +13649,7 @@ test("test_normal_when_footnote_jump", async () => {
 });
 
 /** 番号のリンクをタッチでタップし、`click` の既定の動作が止められたかを返却する。`pointerenter`・`pointerleave` は泡立たないため、ブラウザと同じく `sup` とリンクの両方に送信する（既にフォーカスを持つリンクでは `focus` は発火しない） */
-function tapFootnote(ref: HTMLElement): boolean {
+const tapFootnote = (ref: HTMLElement): boolean => {
   const link = find<HTMLElement>({ el: ref, selector: ".mdmark-fn-link" });
   firePointer({ target: ref, type: "pointerenter", pointerType: "touch" });
   firePointer({ target: link, type: "pointerenter", pointerType: "touch" });
@@ -13619,7 +13661,7 @@ function tapFootnote(ref: HTMLElement): boolean {
   const click = new MouseEvent("click", { bubbles: true, cancelable: true });
   link.dispatchEvent(click);
   return click.defaultPrevented;
-}
+};
 
 // タッチのタップで閉じた番号のツールチップを開き、開いた番号のタップで一覧へ移り、ツールチップと番号の外の pointerdown で閉じる（正常系）
 test("test_normal_when_footnote_touch", async () => {
@@ -13777,7 +13819,7 @@ test("test_normal_when_annotations_printed", async () => {
 });
 
 /** 表と重なる位置で右側の目次を出す Markdown: `## 導入` と `## 使用方法` の間に、集計の行とピン止めした列を持つ 10 列 30 行の表 */
-function sideTocTableMarkdown(): string {
+const sideTocTableMarkdown = (): string => {
   const columns = [
     "名前",
     "数量",
@@ -13807,13 +13849,13 @@ function sideTocTableMarkdown(): string {
     "",
     sideTocFiller(),
   ].join("\n");
-}
+};
 
 /** 計算した `z-index` を数にする（`auto` は 0） */
-function zIndexOf(element: Element): number {
+const zIndexOf = (element: Element): number => {
   const value = getComputedStyle(element).zIndex;
   return value === "auto" ? 0 : Number(value);
-}
+};
 
 // 表の見出し行を画面の上端に留めた位置で、hover で開いた右側の目次を表より手前に出す（正常系（表と重なる位置で右側の目次を出す））
 test("test_normal_when_side_toc_over_table", async () => {
@@ -13951,15 +13993,15 @@ test("test_normal_when_side_toc_scrolled_to_end", async () => {
 });
 
 /** 右端の線の右端から、見えている枠のスクロールバーを除いた右端までの距離（px） */
-function railGapToFrame({
+const railGapToFrame = ({
   rail,
   frameRight,
 }: {
   rail: HTMLElement;
   frameRight: number;
-}): number {
+}): number => {
   return frameRight - rail.getBoundingClientRect().right;
-}
+};
 
 // 描く先の要素が画面より狭いときも、ピン止めしていない右端の線とパネルをスクロールする場所の右端から 1rem に配置し、差分のミニマップを回避する（正常系（右側の目次をスクロールする場所の右端に配置する））
 test("test_normal_when_side_toc_at_scroll_edge", async () => {
@@ -14374,7 +14416,7 @@ const WRAP_TREE = [
 ];
 
 /** 要素の中の最初の文字のノードの、行ごとの矩形 */
-function textLineRects(element: Element): DOMRect[] {
+const textLineRects = (element: Element): DOMRect[] => {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const node = walker.nextNode();
   if (node === null) {
@@ -14383,7 +14425,7 @@ function textLineRects(element: Element): DOMRect[] {
   const range = document.createRange();
   range.selectNodeContents(node);
   return [...range.getClientRects()];
-}
+};
 
 // wrap のコードブロックとファイルツリーだけを折り返し、利用側の pre への汎用の CSS では既定を変えない（正常系）
 test("test_normal_when_wrap", async () => {
@@ -14543,9 +14585,9 @@ const LUCIDE_PROBE_TIMEOUT_MS = 1_000;
 const LUCIDE_PROBE_DEADLINE_MS = 5_000;
 
 /** jsDelivr の Lucide のアイコンへの要求を差し替え、受けた要求を記録する。返却する関数で差し替えを削除する */
-async function stubLucide(
+const stubLucide = async (
   respond: NonNullable<typeof lucideResponder>,
-): Promise<{ requests: string[]; restore: () => Promise<void> }> {
+): Promise<{ requests: string[]; restore: () => Promise<void> }> => {
   const session = cdp() as unknown as CdpSession;
   lucideResponder = respond;
   lucideRequests.length = 0;
@@ -14606,7 +14648,7 @@ async function stubLucide(
       await session.send("Fetch.disable");
     },
   };
-}
+};
 
 /** Lucide のアイコンのモジュールの代役（構造を 1 つ持つ） */
 const LUCIDE_MODULE = 'export default [["path",{"d":"M3 12h18"}]];';
@@ -14753,16 +14795,16 @@ const WIDE_MARKDOWN = [
 ].join("\n");
 
 /** 本文の幅を 640px にした描く先の要素を作る */
-function createContentElement(): HTMLElement {
+const createContentElement = (): HTMLElement => {
   const el = createElement();
   el.style.setProperty("--mdmark-content-width", "640px");
   return el;
-}
+};
 
 /** 要素の幅（px） */
-function widthOf(element: Element): number {
+const widthOf = (element: Element): number => {
   return element.getBoundingClientRect().width;
-}
+};
 
 // wide の範囲の幅を、本文の幅と広げた幅で切り替える（正常系（wide の範囲の幅を切り替える））
 test("test_normal_when_wide_toggled", async () => {
@@ -14944,9 +14986,9 @@ const CSV_MARKDOWN = [
 ].join("\n");
 
 /** 要素が描かれているか（表と元の CSV は、隠した側も場所を保つため `visibility` で隠す） */
-function isPainted(element: Element): boolean {
+const isPainted = (element: Element): boolean => {
   return element.checkVisibility({ visibilityProperty: true });
-}
+};
 
 // 表のメニューの「元の CSV を表示」と、元の CSV に重ねた「表で表示」のボタンで、記載したとおりの CSV と表を切り替える（正常系（CSV の表と元の CSV を切り替える））
 test("test_normal_when_csv_raw_toggled", async () => {
@@ -15077,10 +15119,12 @@ test("test_normal_when_pagebreak_and_details_printed", async () => {
 });
 
 /** `共通/手順.md#実行` を取り込む文書と、取り込む文書の表を返却する */
-function includeFixture(rowText: string): {
+const includeFixture = (
+  rowText: string,
+): {
   markdown: string;
   includes: Record<string, string>;
-} {
+} => {
   return {
     markdown:
       '# 案内\n\n<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->\n\n後ろの段落\n',
@@ -15104,7 +15148,7 @@ function includeFixture(rowText: string): {
       ].join("\n"),
     },
   };
-}
+};
 
 // update の options.includes で取り込む文書の表を差し替えて再描画する（正常系（取り込む文書を差し替える））
 test("test_normal_when_includes_updated", async () => {
@@ -15196,7 +15240,7 @@ test("test_normal_when_highlight_with_comments", async () => {
 });
 
 /** 単語をタッチでタップする。`pointerenter`・`pointerleave` は泡立たないため、ブラウザと同じく単語の枠と単語の両方に送信する（既にフォーカスを持つ単語では `focus` は発火しない） */
-function tapTerm(term: HTMLElement): void {
+const tapTerm = (term: HTMLElement): void => {
   const wrap = term.closest<HTMLElement>(".mdmark-term-wrap");
   if (!wrap) {
     throw new Error("単語の枠が無い");
@@ -15208,7 +15252,7 @@ function tapTerm(term: HTMLElement): void {
   firePointer({ target: term, type: "pointerleave", pointerType: "touch" });
   firePointer({ target: wrap, type: "pointerleave", pointerType: "touch" });
   term.focus();
-}
+};
 
 // タッチのタップで用語のツールチップを開閉し、ツールチップと単語の外の pointerdown で閉じる（正常系）
 test("test_normal_when_glossary_touch", async () => {
@@ -15286,7 +15330,7 @@ const REORDER_MARKDOWN = [
 ].join("\n");
 
 /** 表の見出しの最下段のセルと、本文の行ごとのセルの文字（並べ替えのボタンなどの文字を除いた列名）を、列の並んだ順に返却する */
-function headAndRowTexts(table: Element): string[][] {
+const headAndRowTexts = (table: Element): string[][] => {
   const lastHead = [...table.querySelectorAll("thead tr")].at(-1);
   const headTexts = [...(lastHead?.children ?? [])].map(
     (cell) =>
@@ -15298,14 +15342,14 @@ function headAndRowTexts(table: Element): string[][] {
     [...row.children].map((cell) => cell.textContent?.trim() ?? ""),
   );
   return [headTexts, ...rows];
-}
+};
 
 /** 一覧の項目の列名を、並んだ順に返却する */
-function settingsNames(panel: Element): string[] {
+const settingsNames = (panel: Element): string[] => {
   return [
     ...panel.querySelectorAll<HTMLElement>(".mdmark-table-settings-item"),
   ].map((item) => item.dataset.name ?? "");
-}
+};
 
 // テーブル設定の一覧のつまみで列を動かし、目のアイコンで列を隠す（正常系）
 test("test_normal_when_columns_reordered", async () => {
@@ -15502,7 +15546,7 @@ test("test_normal_when_reordered_within_groups", async () => {
 });
 
 /** 10 列 30 行の、マーカーで囲まない表の Markdown */
-function wideTableMarkdown(): string {
+const wideTableMarkdown = (): string => {
   const headers = Array.from({ length: 10 }, (...[_, i]) => `列の名前${i + 1}`);
   return [
     `| ${headers.join(" | ")} |`,
@@ -15514,7 +15558,7 @@ function wideTableMarkdown(): string {
     ),
     "",
   ].join("\n");
-}
+};
 
 // table.pin: through の表は、押した列までを左端に留め、もう一度押すと全て解除する（正常系）
 test("test_normal_when_table_pinned_through", async () => {
@@ -15800,7 +15844,7 @@ const TREE_TABLE_ROWS = [
 ];
 
 /** 表のマーカーの `tree` に `tree` のキーを、最上位に `top` のキーを加えた階層の表の文書 */
-function treeMarkdown(extra: { tree?: string; top?: string } = {}): string {
+const treeMarkdown = (extra: { tree?: string; top?: string } = {}): string => {
   return [
     `<!-- table: {"kind": "data", "tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "required": {"column": "必須"}, "default": {"column": "既定"}${extra.tree ?? ""}}${extra.top ?? ""}} -->`,
     "",
@@ -15809,10 +15853,10 @@ function treeMarkdown(extra: { tree?: string; top?: string } = {}): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 横の目盛り `1月`〜`4月`・系列 2 つの、折れ線か棒のグラフの定義の JSON */
-function monthlyChartText(type: "line" | "bar"): string {
+const monthlyChartText = (type: "line" | "bar"): string => {
   return JSON.stringify({
     type,
     title: type === "line" ? "月ごとの返信の件数" : "月ごとの起票の件数",
@@ -15825,7 +15869,7 @@ function monthlyChartText(type: "line" | "bar"): string {
       { name: "担当者", points: [8, 14, 19, 22] },
     ],
   });
-}
+};
 
 /** 項目 `A`・`B`・`C`（値 50・30・20）の円のグラフの定義の JSON */
 const ABC_PIE_TEXT = JSON.stringify({
@@ -15864,16 +15908,16 @@ const SIX_POINTS_SCATTER_TEXT = JSON.stringify({
 });
 
 /** 図の `figure` を、文書の順に返却する */
-function diagramFiguresOf(el: Element): HTMLElement[] {
+const diagramFiguresOf = (el: Element): HTMLElement[] => {
   return [...el.querySelectorAll<HTMLElement>("figure.mdmark-diagram")];
-}
+};
 
 /** 図の中のツールチップの持ち主（グラフの項目と、点のクリックを受ける円）を返却する */
-function itemOwners(figure: Element): HTMLElement[] {
+const itemOwners = (figure: Element): HTMLElement[] => {
   return [...figure.querySelectorAll<HTMLElement>("[data-tip-owner]")].filter(
     (owner) => !owner.classList.contains("mdmark-diagram-info"),
   );
-}
+};
 
 /** 説明を持つ線・ノード・グループと、注記 `cond` を参照するノードの map の構成図 */
 const HINT_MAP_FLOW = mapRange({
@@ -16097,15 +16141,15 @@ test("test_normal_when_chart_item_tooltip", async () => {
 });
 
 /** 図の表示する枠 */
-function viewportOf(figure: Element): HTMLElement {
+const viewportOf = (figure: Element): HTMLElement => {
   return find<HTMLElement>({
     el: figure,
     selector: '[role="group"][aria-roledescription="図"]',
   });
-}
+};
 
 /** 表示する枠の中の要素の位置（表示する枠の左上から、px）で、表示する枠の上を押して動かして離す */
-async function dragViewport({
+const dragViewport = async ({
   viewport,
   from,
   to,
@@ -16113,28 +16157,28 @@ async function dragViewport({
   viewport: HTMLElement;
   from: { x: number; y: number };
   to: { x: number; y: number };
-}): Promise<void> {
+}): Promise<void> => {
   await userEvent.dragAndDrop(viewport, viewport, {
     sourcePosition: from,
     targetPosition: to,
   });
-}
+};
 
 /** 要素の中心の、表示する枠の左上からの位置 */
-function centerIn({
+const centerIn = ({
   viewport,
   element,
 }: {
   viewport: Element;
   element: Element;
-}): { x: number; y: number } {
+}): { x: number; y: number } => {
   const outer = viewport.getBoundingClientRect();
   const inner = element.getBoundingClientRect();
   return {
     x: inner.left + inner.width / 2 - outer.left,
     y: inner.top + inner.height / 2 - outer.top,
   };
-}
+};
 
 // 拡大したグラフの点の上で、しきい値より小さく動かしても図を動かさずツールチップを残し、越えたら動かしてツールチップを閉じる（正常系（グラフの項目の上で動かす））
 test("test_normal_when_drag_on_chart_item", async () => {
@@ -16210,7 +16254,7 @@ const TALL_MERMAID = [
 ].join("\n");
 
 /** 図の中身の幅と高さ（倍率を掛ける前の px） */
-function contentSize(figure: Element): { width: number; height: number } {
+const contentSize = (figure: Element): { width: number; height: number } => {
   const stage = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-stage",
@@ -16219,12 +16263,12 @@ function contentSize(figure: Element): { width: number; height: number } {
     width: Number.parseFloat(stage.style.width),
     height: Number.parseFloat(stage.style.height),
   };
-}
+};
 
 /** 図の表示する枠の高さ（px） */
-function viewportHeight(figure: Element): number {
+const viewportHeight = (figure: Element): number => {
   return viewportOf(figure).getBoundingClientRect().height;
-}
+};
 
 // リサイズハンドルのドラッグと上下キーで表示する枠の高さを変え、倍率をもう一度求め、sessionStorage に保ち、ダブルクリックで図の全体が収まる高さにする（正常系（図の高さを変える））
 test("test_normal_when_diagram_resized", async () => {
@@ -16398,22 +16442,22 @@ test("test_normal_when_diagram_resize_disabled", async () => {
 });
 
 /** 図の動画の大きさが分かるまで待つ */
-async function waitVideoSize(figure: Element): Promise<HTMLVideoElement> {
+const waitVideoSize = async (figure: Element): Promise<HTMLVideoElement> => {
   const video = find<HTMLVideoElement>({ el: figure, selector: "video" });
   await vi.waitFor(() => expect(video.videoWidth).toBeGreaterThan(0), {
     timeout: 10000,
   });
   return video;
-}
+};
 
 /** リサイズハンドルを `dx` px だけ横へドラッグする */
-function dragMediaHandle({
+const dragMediaHandle = ({
   handle,
   dx,
 }: {
   handle: HTMLElement;
   dx: number;
-}): void {
+}): void => {
   const box = handle.getBoundingClientRect();
   const pointer = {
     bubbles: true,
@@ -16432,7 +16476,7 @@ function dragMediaHandle({
   handle.dispatchEvent(
     new PointerEvent("pointerup", { ...pointer, clientX: x + dx }),
   );
-}
+};
 
 /** 幅 1100×720 の見本の動画（本文の幅 800px より広い） */
 const SAMPLE_CLIP_URL = new URL(
@@ -16441,10 +16485,12 @@ const SAMPLE_CLIP_URL = new URL(
 ).href;
 
 /** 動画の描いた幅と高さ */
-function videoBox(video: HTMLVideoElement): { width: number; height: number } {
+const videoBox = (
+  video: HTMLVideoElement,
+): { width: number; height: number } => {
   const box = video.getBoundingClientRect();
   return { width: box.width, height: box.height };
-}
+};
 
 // リサイズハンドルのドラッグ・上下キーで縦横の比を保って動画の幅を変え、sessionStorage に保ち、ダブルクリックで開いた直後の大きさに戻す（正常系（動画の大きさを変える））
 test("test_normal_when_video_resized", async () => {
@@ -16547,12 +16593,12 @@ const MEDIA_SAMPLE_URL = (name: string): string =>
     .href;
 
 /** 画像の読み込みを待つ */
-async function waitImageLoaded(image: HTMLImageElement): Promise<void> {
+const waitImageLoaded = async (image: HTMLImageElement): Promise<void> => {
   await vi.waitFor(
     () => expect(image.complete && image.naturalWidth > 0).toBe(true),
     { timeout: 10000 },
   );
-}
+};
 
 // 再生バーを持つ動画と本文の画像を画面の高さの割合に収め、{width=…} の無い動画と画像は元の大きさより引き延ばさない（正常系（動画と画像を画面の高さに収める））
 test("test_normal_when_media_fit_to_viewport_height", async () => {
@@ -16681,7 +16727,7 @@ test("test_normal_when_video_resize_disabled", async () => {
 });
 
 /** 列名と 3 行の表を、`<!-- table: {"kind": "data"} -->` で囲んだ Markdown にする */
-function dataTableMarkdown(columns: string[]): string {
+const dataTableMarkdown = (columns: string[]): string => {
   const rows = [1, 2, 3].map(
     (row) =>
       `| ${columns.map((...[_, i]) => `値 ${row}-${i + 1}`).join(" | ")} |`,
@@ -16696,7 +16742,7 @@ function dataTableMarkdown(columns: string[]): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 見本を結んだ階層の表と、見出し `設定の見本` の下の `最小`・`エイリアス` のタブを持つ文書 */
 const TREE_EXAMPLE_MARKDOWN = [
@@ -16727,13 +16773,13 @@ const TREE_EXAMPLE_MARKDOWN = [
 ].join("\n");
 
 /** パスの階層の行（無ければ失敗する） */
-function treeRow({
+const treeRow = ({
   el,
   path,
 }: {
   el: Element;
   path: string;
-}): HTMLTableRowElement {
+}): HTMLTableRowElement => {
   const row = [
     ...el.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row"),
   ].find((candidate) => candidate.dataset.path === path);
@@ -16741,28 +16787,28 @@ function treeRow({
     throw new Error(`行が無い: ${path}`);
   }
   return row;
-}
+};
 
 /** 表示している階層の行のパスを、並んだ順に返却する */
-function shownTreePaths(el: Element): string[] {
+const shownTreePaths = (el: Element): string[] => {
   return [...el.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row")]
     .filter((row) => !row.hidden)
     .map((row) => row.dataset.path ?? "");
-}
+};
 
 /** パスの行の開閉のボタン */
-function treeToggle({
+const treeToggle = ({
   el,
   path,
 }: {
   el: Element;
   path: string;
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   return find<HTMLButtonElement>({
     el: treeRow({ el, path }),
     selector: "button.mdmark-tree-toggle",
   });
-}
+};
 
 // 階層の表のキーに全体のパスのツールチップとコピーのボタンを付ける（正常系）
 test("test_normal_when_tree", async () => {
@@ -16953,17 +16999,17 @@ test("test_normal_when_tree_row_selected", async () => {
 });
 
 /** 見本の中の、表示しているタブのパスの行 */
-function shownExampleLine({
+const shownExampleLine = ({
   el,
   path,
 }: {
   el: Element;
   path: string;
-}): HTMLElement | null {
+}): HTMLElement | null => {
   return el.querySelector<HTMLElement>(
     `.mdmark-tree-example [role="tabpanel"]:not([hidden]) .mdmark-yaml-line[data-path="${path}"]`,
   );
-}
+};
 
 // 表の行と見本の行を互いに強調し、見本の表示を切り替える（正常系）
 test("test_normal_when_tree_linked_to_example", async () => {
@@ -17083,7 +17129,7 @@ const RANGE_SCRIPT_MARKDOWN = [
 ].join("\n");
 
 /** 範囲のスクリプトの記録を `window` から削除する */
-function clearRangeMarks(): void {
+const clearRangeMarks = (): void => {
   for (const key of [
     "__mdmarkDestroyed",
     "__mdmarkScriptRan",
@@ -17091,27 +17137,33 @@ function clearRangeMarks(): void {
   ]) {
     Reflect.deleteProperty(window, key);
   }
-}
+};
 
 /** 範囲の根の要素の `index` 番目のノード */
-function rangeBox({ el, index }: { el: Element; index: number }): HTMLElement {
+const rangeBox = ({
+  el,
+  index,
+}: {
+  el: Element;
+  index: number;
+}): HTMLElement => {
   const box = el.querySelectorAll<HTMLElement>("div.mdmark-html .box")[index];
   if (!box) {
     throw new Error(`範囲のノードが無い: ${index}`);
   }
   return box;
-}
+};
 
 /** 変換のライブラリ（約 2.3MB）を読み込んで範囲のスクリプトを動かすまでの待ちの上限。負荷の無いときは 200ms 以内、ほかのテストと重なると 1 秒を超える。テストの上限（5 秒）から待ちの後の処理の分を残す */
 const BABEL_WAIT_MS = 4000;
 
 /** `html-scripts` をオンにし、変換のライブラリをテストごとに別の URL で読み込む設定 */
-function rangeScriptConfig(name: string) {
+const rangeScriptConfig = (name: string) => {
   return {
     features: { "html-scripts": true },
     "html-scripts": { url: `/fixtures/babel.mjs?${name}` },
   };
-}
+};
 
 // html-scripts がオンのとき、範囲の ts を変換して根の要素で呼び、再描画する前に destroy を呼ぶ（正常系）
 test("test_normal_when_range_scripts", async () => {
@@ -17236,7 +17288,7 @@ test("test_normal_when_range_scripts_enabled_by_mark", async () => {
 });
 
 /** 範囲に `html` と、言語 `lang` のコードブロックを配置した Markdown */
-function scriptRange(lang: "ts" | "js", code: string, css = ""): string {
+const scriptRange = (lang: "ts" | "js", code: string, css = ""): string => {
   return [
     "<!-- html -->",
     "",
@@ -17252,7 +17304,7 @@ function scriptRange(lang: "ts" | "js", code: string, css = ""): string {
     "<!-- /html -->",
     "",
   ].join("\n");
-}
+};
 
 // 既定のエクスポートが関数でない範囲と例外を投げる範囲と構文エラーの範囲の前に記載の警告を配置し、ほかは描く（異常系）
 test("test_error_when_range_script_invalid", async () => {
@@ -17351,7 +17403,7 @@ test("test_error_when_transpiler_unavailable", async () => {
 });
 
 /** 要素の見えている文字（スクリーンリーダー向けの文字を除く）の行の数（行の矩形の上端の数） */
-function textLineCount(element: Element): number {
+const textLineCount = (element: Element): number => {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const tops = new Set<number>();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -17368,7 +17420,7 @@ function textLineCount(element: Element): number {
     }
   }
   return tops.size;
-}
+};
 
 /** h2 を 3 つと段落を持つ本文（page のマーカーの後ろに続ける） */
 const PAGE_BODY = [
@@ -18025,9 +18077,9 @@ test("test_normal_when_block_spacing", async () => {
 const MERMAID_WAIT_MS = 60_000;
 
 /** mermaid（`mermaid@12.3.0` の `dist/`）を `name` の名前で配る ES モジュールの URL（`mermaid.url` に指定する） */
-function mermaidUrl(name: string): string {
+const mermaidUrl = (name: string): string => {
   return `/fixtures/mermaid/${name}/mermaid.esm.min.mjs`;
-}
+};
 
 /** front matter の `title` を持つ flowchart と、`actor` を持つ sequenceDiagram の mermaid のコードブロックを持つ文書 */
 const MERMAID_MARKDOWN = [
@@ -18063,39 +18115,39 @@ const MERMAID_FLOWCHART = [
 ].join("\n");
 
 /** 描く先の中で `value` の色を計算済みの色（`rgb(…)`）にする */
-function mermaidColor({
+const mermaidColor = ({
   el,
   value,
 }: {
   el: HTMLElement;
   value: string;
-}): string {
+}): string => {
   const probe = document.createElement("span");
   probe.style.color = value;
   el.append(probe);
   const color = getComputedStyle(probe).color;
   probe.remove();
   return color;
-}
+};
 
 /** 描いた mermaid の図の枠を、文書の順に並べて返却する */
-function mermaidFigures(el: Element): HTMLElement[] {
+const mermaidFigures = (el: Element): HTMLElement[] => {
   return [
     ...el.querySelectorAll<HTMLElement>(
       'figure.mdmark-diagram[data-diagram="mermaid"]',
     ),
   ];
-}
+};
 
 /** 図の枠の中の、画面に出ている mermaid の SVG を返却する */
-function visibleMermaidSvgs(figure: Element): SVGSVGElement[] {
+const visibleMermaidSvgs = (figure: Element): SVGSVGElement[] => {
   return [
     ...figure.querySelectorAll<SVGSVGElement>(".mdmark-mermaid svg[id]"),
   ].filter((svg) => svg.checkVisibility());
-}
+};
 
 /** SVG の中の flowchart の最初のノードの構造 */
-function firstNodeShape(svg: Element): SVGElement {
+const firstNodeShape = (svg: Element): SVGElement => {
   const shape = svg.querySelector<SVGElement>(
     "g.node rect.label-container, g.node path.label-container, g.node rect, g.node path",
   );
@@ -18103,18 +18155,18 @@ function firstNodeShape(svg: Element): SVGElement {
     throw new Error("flowchart のノードが無い");
   }
   return shape;
-}
+};
 
 /** OS の配色をエミュレートする */
-async function emulateMermaidMedia(
+const emulateMermaidMedia = async (
   scheme: "light" | "dark",
   media = "",
-): Promise<void> {
+): Promise<void> => {
   await cdp().send("Emulation.setEmulatedMedia", {
     media,
     features: [{ name: "prefers-color-scheme", value: scheme }],
   });
-}
+};
 
 // mermaid のコードブロックがあるときだけ mermaid を読み込み、描く先の要素の CSS 変数から作ったテーマで図にして図の枠に入れる（正常系）
 test(
@@ -18502,7 +18554,7 @@ const MERMAID_LINKED = [
 ].join("\n");
 
 /** SVG の中で、mermaid のノードの ID が `id` のノード（`g.node`） */
-function mermaidNode({ svg, id }: { svg: Element; id: string }): Element {
+const mermaidNode = ({ svg, id }: { svg: Element; id: string }): Element => {
   const node = [...svg.querySelectorAll("g.node")].find((g) =>
     new RegExp(`-(?:flowchart|classId)-${id}-\\d+$`).test(g.id),
   );
@@ -18510,7 +18562,7 @@ function mermaidNode({ svg, id }: { svg: Element; id: string }): Element {
     throw new Error(`mermaid のノード ${id} が無い`);
   }
   return node;
-}
+};
 
 // mermaid が click・link の URL の行から出力した a のうち、許可するものに href を付けて開けるようにし、許可しないものを除外する（正常系（mermaid のノードのリンクを開く））
 test(
@@ -18646,22 +18698,22 @@ const FRONTMATTER_MARKDOWN_LINES = [
 ];
 
 /** 本文の見出しの文字を、現れた順に返却する */
-function headingTexts(el: HTMLElement): string[] {
+const headingTexts = (el: HTMLElement): string[] => {
   return [
     ...find({ el, selector: ".mdmark-content" }).querySelectorAll(
       "h1, h2, h3, h4, h5, h6",
     ),
   ].map((heading) => heading.textContent?.trim() ?? "");
-}
+};
 
 /** 右側の目次の項目の文字を、現れた順に返却する */
-function sideTocTexts(el: HTMLElement): string[] {
+const sideTocTexts = (el: HTMLElement): string[] => {
   return [
     ...find({ el, selector: "aside.mdmark-side-toc" }).querySelectorAll(
       "a[data-heading-id]",
     ),
   ].map((link) => link.textContent?.trim() ?? "");
-}
+};
 
 // 先頭のフロントマターを本文・見出し・右側の目次に出さず、元の行番号は元の Markdown のままにする（正常系（フロントマターを除外する））
 test("test_normal_when_frontmatter", async () => {
@@ -18741,7 +18793,7 @@ test("test_normal_when_frontmatter_enabled", async () => {
 });
 
 /** 名前・説明・更新日の 3 列 3 行の表の Markdown（`mark` は表のマーカーの中身。省くと囲まない） */
-function resizeTable(mark?: string): string {
+const resizeTable = (mark?: string): string => {
   const table = [
     "| 名前 | 説明 | 更新日 |",
     "| --- | --- | --- |",
@@ -18755,10 +18807,10 @@ function resizeTable(mark?: string): string {
       ? table
       : [`<!-- table: ${mark} -->`, "", ...table, "<!-- /table -->", ""]
   ).join("\n");
-}
+};
 
 /** 列の幅のつまみに `pointerdown` から `pointerup` までを送信する（`dx` は横の移動量の px） */
-function dragResizeHandle({
+const dragResizeHandle = ({
   handle,
   dx,
   pointerType = "mouse",
@@ -18766,7 +18818,7 @@ function dragResizeHandle({
   handle: HTMLElement;
   dx: number;
   pointerType?: "mouse" | "touch";
-}): void {
+}): void => {
   const rect = handle.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -18780,71 +18832,73 @@ function dragResizeHandle({
   handle.dispatchEvent(
     new PointerEvent("pointerup", { ...init, clientX: x + dx, clientY: y }),
   );
-}
+};
 
 /** 表の最下段の見出しのセルと、そのつまみ */
-function resizeParts(table: Element): {
+const resizeParts = (
+  table: Element,
+): {
   heads: HTMLTableCellElement[];
   handles: HTMLElement[];
-} {
+} => {
   const heads = [...table.querySelectorAll<HTMLTableCellElement>("thead th")];
   const handles = heads.map((head) =>
     find<HTMLElement>({ el: head, selector: ":scope > .mdmark-col-resize" }),
   );
   return { heads, handles };
-}
+};
 
 /** 並びの指定した番目の要素（無ければ例外） */
-function itemAt<T>({
+const itemAt = <T>({
   items,
   index,
 }: {
   items: readonly T[];
   index: number;
-}): T {
+}): T => {
   const item = items[index];
   if (item === undefined) {
     throw new Error(`${index} 番目の要素が無い`);
   }
   return item;
-}
+};
 
 /** 見出しのセルの `offsetWidth` の並び */
-function headWidths(heads: HTMLTableCellElement[]): number[] {
+const headWidths = (heads: HTMLTableCellElement[]): number[] => {
   return heads.map((head) => head.offsetWidth);
-}
+};
 
 /** 矩形 `a` が矩形 `b` と重なるか */
-function rectsOverlap({ a, b }: { a: DOMRect; b: DOMRect }): boolean {
+const rectsOverlap = ({ a, b }: { a: DOMRect; b: DOMRect }): boolean => {
   return (
     a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
   );
-}
+};
 
 /** 矩形 `inner` が矩形 `outer` の中に収まるか（1px の誤差を許す） */
-function rectInside({
+const rectInside = ({
   inner,
   outer,
 }: {
   inner: DOMRect;
   outer: DOMRect;
-}): boolean {
+}): boolean => {
   return (
     inner.left >= outer.left - 1 &&
     inner.right <= outer.right + 1 &&
     inner.top >= outer.top - 1 &&
     inner.bottom <= outer.bottom + 1
   );
-}
+};
 
 /** 要素の中を axe-core で検査し、違反のルールと要素を返却する */
-async function axeViolations(element: Element): Promise<string[]> {
+const axeViolations = async (element: Element): Promise<string[]> => {
   const { default: axe } = await import("axe-core");
   const result = await axe.run(element);
   return result.violations.flatMap((violation) =>
     violation.nodes.map((node) => `${violation.id} ${node.target.join(" ")}`),
   );
-}
+};
 
 /** 表のメニューの表と、表のメニューを持たない表・件数だけの表を持つ文書 */
 const TABLE_MENU_MARKDOWN = [
@@ -18858,11 +18912,11 @@ const TABLE_MENU_MARKDOWN = [
   .join("\n");
 
 /** Esc を今のフォーカスへ送信する */
-function pressEscape(): void {
+const pressEscape = (): void => {
   document.activeElement?.dispatchEvent(
     new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
-}
+};
 
 // 見出し行の右上の表のメニューのボタンで、件数と機能の項目を並べたメニューを開閉する（正常系（表のメニュー））
 test("test_normal_when_table_menu_opened", async () => {
@@ -19280,11 +19334,11 @@ const CONTENT_WIDTH_ROWS = [1, 2, 3].map((no) => [
 ]);
 
 /** 表のセルのうち、中身がセルの幅からはみ出すセルの文字 */
-function overflowingCells(wrapper: Element): string[] {
+const overflowingCells = (wrapper: Element): string[] => {
   return [...wrapper.querySelectorAll<HTMLElement>("th, td")]
     .filter((cell) => !cell.hidden && cell.scrollWidth > cell.clientWidth)
     .map((cell) => cell.textContent ?? "");
-}
+};
 
 // 折り返さない列を一番長い行の幅以上で描き、折り返す列も一番長い半角の単語の幅より狭くせず、つまみで狭めてもセルの中身を隣の列にはみ出させない（正常系（列の中身が隣の列に重ならない））
 test("test_normal_when_cell_content_stays_in_column", async () => {
@@ -19586,7 +19640,7 @@ test("test_normal_when_pinned_column_resized", async () => {
 });
 
 /** どの列も同じ長さの値を持つ 10 列 30 行の表の Markdown（390px では留める列が 2 列までしか収まらない） */
-function evenTableMarkdown(): string {
+const evenTableMarkdown = (): string => {
   const headers = Array.from({ length: 10 }, (...[_, i]) => `列名${i + 1}`);
   return [
     `| ${headers.join(" | ")} |`,
@@ -19597,7 +19651,7 @@ function evenTableMarkdown(): string {
     ),
     "",
   ].join("\n");
-}
+};
 
 /** 留まっていない列のボタンの名前に付く文言 */
 const UNPINNED_SUFFIX = "（表の幅に収まらないため留まっていません）";
@@ -19765,7 +19819,7 @@ test("test_normal_when_pinned_through_exceed_visible_width", async () => {
 });
 
 /** 列名 `列 1`〜`列 10`・3 行のマーカーの無い表と、同じ表を plain で囲んだ文書 */
-function unmarkedTableMarkdown(): string {
+const unmarkedTableMarkdown = (): string => {
   const headers = Array.from({ length: 10 }, (...[_, i]) => `列 ${i + 1}`);
   const rows = ["10", "2", "33"].map(
     (...[first, row]) =>
@@ -19786,10 +19840,10 @@ function unmarkedTableMarkdown(): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 見出しのセルの中身（`.mdmark-th`）が収まる外側の幅 */
-function headContentWidth(head: HTMLElement): number {
+const headContentWidth = (head: HTMLElement): number => {
   const style = getComputedStyle(head);
   return (
     find<HTMLElement>({ el: head, selector: ":scope > .mdmark-th" })
@@ -19799,12 +19853,12 @@ function headContentWidth(head: HTMLElement): number {
     Number.parseFloat(style.borderLeftWidth) +
     Number.parseFloat(style.borderRightWidth)
   );
-}
+};
 
 /** ピン止めのボタンが見えているか（`opacity` で隠す間も、`visibility`・`display`・`hidden` はそのまま） */
-function pinShown(pin: HTMLElement): boolean {
+const pinShown = (pin: HTMLElement): boolean => {
   return Number(getComputedStyle(pin).opacity) > 0;
-}
+};
 
 // マーカーの無い表に並べ替えを付け、ポインターを乗せられる端末では押していないピン止めのボタンを見出しにポインターかフォーカスがある間だけ見せ、列の最小幅を見出しの中身が収まる幅より狭くしない（正常系（マーカーの無い表を並べ替え、ピン止めのボタンをポインターとフォーカスで出す））
 test("test_normal_when_unmarked_table_sorted", async () => {
@@ -20057,7 +20111,7 @@ const MAP_FLOW_PARALLEL = `${MAP_FLOW_THICK}  subgraph from [送り元]
 `;
 
 /** 構成図の舞台の上のノードの矩形（線のパスと同じ座標） */
-function mapStageRect({ figure, id }: { figure: Element; id: string }) {
+const mapStageRect = ({ figure, id }: { figure: Element; id: string }) => {
   const node = find<HTMLElement>({
     el: figure,
     selector: `.mdmark-diagram-stage > [data-node="${id}"]`,
@@ -20068,10 +20122,10 @@ function mapStageRect({ figure, id }: { figure: Element; id: string }) {
     w: node.offsetWidth,
     h: node.offsetHeight,
   };
-}
+};
 
 /** 上のノードから下の段のノードへ出る線が、上のノードの下の辺から出て、下の段のノードの上の辺に入る */
-function expectMapWiresFacingDown({
+const expectMapWiresFacingDown = ({
   figure,
   from,
   targets,
@@ -20079,7 +20133,7 @@ function expectMapWiresFacingDown({
   figure: Element;
   from: string;
   targets: string[];
-}): void {
+}): void => {
   const source = mapStageRect({ figure, id: from });
   for (const target of targets) {
     const rect = mapStageRect({ figure, id: target });
@@ -20087,10 +20141,10 @@ function expectMapWiresFacingDown({
     expect(points[0]?.[1], target).toBeCloseTo(source.y + source.h, 0);
     expect(points.at(-1)?.[1], target).toBeCloseTo(rect.y, 0);
   }
-}
+};
 
 /** ER 図の見本で、「注文」→「明細」の線が左右の辺のうち相手に近い方の辺につながり、どの線も両端以外のテーブルを横切らない */
-function expectMapErWiresNearAndClear(figure: Element): void {
+const expectMapErWiresNearAndClear = (figure: Element): void => {
   const orderRect = mapStageRect({ figure, id: "注文" });
   const detailRect = mapStageRect({ figure, id: "明細" });
   const r2 = mapWirePoints({ figure, id: "r2" });
@@ -20133,16 +20187,16 @@ function expectMapErWiresNearAndClear(figure: Element): void {
       ).toBe(false);
     }
   }
-}
+};
 
 /** 見える線のパスの点（飛び越えの弧は除く） */
-function mapWirePoints({
+const mapWirePoints = ({
   figure,
   id,
 }: {
   figure: Element;
   id: string;
-}): Array<[number, number]> {
+}): Array<[number, number]> => {
   const d =
     find<SVGPathElement>({
       el: figure,
@@ -20151,16 +20205,16 @@ function mapWirePoints({
   return [...d.matchAll(/[ML](-?[\d.]+)[ ,](-?[\d.]+)/g)].map(
     (match) => [Number(match[1]), Number(match[2])] as [number, number],
   );
-}
+};
 
 /** 縦横の折れ線のどれかの区間が、矩形の内側（辺を除く）を通るか */
-function mapPolylineEntersRect({
+const mapPolylineEntersRect = ({
   points,
   rect,
 }: {
   points: Array<[number, number]>;
   rect: { x: number; y: number; w: number; h: number };
-}): boolean {
+}): boolean => {
   const inside = ({ x, y }: { x: number; y: number }) =>
     x > rect.x + 0.5 &&
     x < rect.x + rect.w - 0.5 &&
@@ -20175,7 +20229,7 @@ function mapPolylineEntersRect({
     }
     return false;
   });
-}
+};
 
 /** 矩形 */
 type MapRect = { left: number; top: number; right: number; bottom: number };
@@ -20185,15 +20239,15 @@ const mapOverlaps = ({ a, b }: { a: MapRect; b: MapRect }): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /** URL のクエリ文字列から map-* を消す */
-function clearMapQuery(): void {
+const clearMapQuery = (): void => {
   const url = new URL(location.href);
   for (const key of [...url.searchParams.keys()])
     if (key.startsWith("map-")) url.searchParams.delete(key);
   history.replaceState(null, "", url);
-}
+};
 
 /** map の範囲を `documentKey` `a` で描き、map の図の枠が描かれるまで待つ（sessionStorage と map-* のクエリ文字列は描く前に空にする） */
-async function mountMap({
+const mountMap = async ({
   markdown,
   config = {},
   options = {},
@@ -20201,7 +20255,7 @@ async function mountMap({
   markdown: string;
   config?: Record<string, unknown>;
   options?: { search?: string };
-}): Promise<{ el: HTMLElement; figures: () => HTMLElement[] }> {
+}): Promise<{ el: HTMLElement; figures: () => HTMLElement[] }> => {
   sessionStorage.clear();
   clearMapQuery();
   if (options.search !== undefined)
@@ -20228,10 +20282,10 @@ async function mountMap({
     timeout: MAP_WAIT_MS,
   });
   return { el, figures };
-}
+};
 
 /** 描いた map を片付け、同じ要素に同じ Markdown を同じ `documentKey` でもう一度描く（sessionStorage とクエリ文字列は残す） */
-async function remountMap({
+const remountMap = async ({
   el,
   markdown,
   config = {},
@@ -20239,7 +20293,7 @@ async function remountMap({
   el: HTMLElement;
   markdown: string;
   config?: Record<string, unknown>;
-}): Promise<void> {
+}): Promise<void> => {
   handles.pop()?.destroy();
   el.replaceChildren();
   await mountTracked({
@@ -20260,7 +20314,7 @@ async function remountMap({
       ).not.toBeNull(),
     { timeout: MAP_WAIT_MS },
   );
-}
+};
 
 /** 構成図とシーケンス図の 2 つの map を持つ Markdown（シーケンス図は構成図の上で再生する） */
 const MAP_BOTH = `${mapRange({ args: '{"title": "全体の構成"}', mermaid: MAP_FLOW, data: MAP_DATA })}\n${mapRange({ args: '{"title": "描くまでの流れ"}', mermaid: MAP_SEQUENCE, data: '{"version": 1, "plays_over": 1}' })}`;
@@ -20378,7 +20432,7 @@ const dimmedTextContrast = (element: HTMLElement): number => {
 };
 
 /** 図の中の要素を、ポインターで押して離す（動かさない） */
-function pressMap(target: Element, dx = 0, dy = 0): void {
+const pressMap = (target: Element, dx = 0, dy = 0): void => {
   const box = target.getBoundingClientRect();
   const at = {
     bubbles: true,
@@ -20404,7 +20458,7 @@ function pressMap(target: Element, dx = 0, dy = 0): void {
       clientY: at.clientY + dy,
     }),
   );
-}
+};
 
 /** 手順を繰り返している間に進める時間（ミリ秒）。区切りを塗るアニメーションが無く、次の手順へ進まないことを確かめる */
 const MAP_STEP_MS = 2000;
@@ -20413,21 +20467,21 @@ const MAP_STEP_MS = 2000;
 const MAP_FOCUS_MS = 300;
 
 /** 帯の手順のバーの区切りを押す（番号は 1 から） */
-function pressSegment({
+const pressSegment = ({
   figure,
   step,
 }: {
   figure: Element;
   step: number;
-}): void {
+}): void => {
   find<HTMLElement>({
     el: figure,
     selector: `.map-band-seg[data-index="${step - 1}"]`,
   }).click();
-}
+};
 
 /** 帯の左右の矢印のボタンを押す（押したボタンにフォーカスを移してから押す） */
-function pressArrow(figure: Element, dir: -1 | 1, times = 1): void {
+const pressArrow = (figure: Element, dir: -1 | 1, times = 1): void => {
   for (let i = 0; i < times; i++) {
     const arrow = find<HTMLButtonElement>({
       el: figure,
@@ -20436,7 +20490,7 @@ function pressArrow(figure: Element, dir: -1 | 1, times = 1): void {
     arrow.focus({ preventScroll: true });
     arrow.click();
   }
-}
+};
 
 /** 帯の手順のバー（スライダー） */
 const bandSlider = (figure: Element): HTMLElement =>
@@ -20453,7 +20507,7 @@ const bandFill = (figure: Element): number =>
   );
 
 /** 図の枠の空いた場所を押して、`dx` だけ動かして離す */
-function pressBlank(figure: Element, dx = 0): void {
+const pressBlank = (figure: Element, dx = 0): void => {
   const viewport = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-viewport",
@@ -20466,39 +20520,39 @@ function pressBlank(figure: Element, dx = 0): void {
   viewport.dispatchEvent(
     new PointerEvent("pointerup", { ...at, clientX: box.x + 4 + dx }),
   );
-}
+};
 
 /** 図の枠の中の倍率 */
-function mapScale(figure: Element): number {
+const mapScale = (figure: Element): number => {
   const stage = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-viewport [style*='scale(']",
   });
   return Number(/scale\(([\d.]+)\)/.exec(stage.style.transform)?.[1] ?? 1);
-}
+};
 
 /** 表示する枠で拡大のキーを `times` 回押す */
-function pressZoomIn({
+const pressZoomIn = ({
   viewport,
   times,
 }: {
   viewport: HTMLElement;
   times: number;
-}): void {
+}): void => {
   for (let i = 0; i < times; i += 1)
     viewport.dispatchEvent(
       new KeyboardEvent("keydown", { key: "+", bubbles: true }),
     );
-}
+};
 
 /** ノードを囲む矩形の中心と、表示する枠の中心の差（px）。図の端で移せない向きは除く */
-function mapCenterGaps({
+const mapCenterGaps = ({
   figure,
   ids,
 }: {
   figure: Element;
   ids: string[];
-}): number[] {
+}): number[] => {
   const viewport = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-viewport",
@@ -20530,16 +20584,16 @@ function mapCenterGaps({
   return axes
     .filter((axis) => axis.scroll > 0 && axis.scroll < axis.max - 1)
     .map((axis) => Math.abs(axis.rect - axis.frame));
-}
+};
 
 /** ノードの矩形が、図の枠の表示する枠に収まっているか */
-function mapNodesShown({
+const mapNodesShown = ({
   figure,
   ids,
 }: {
   figure: Element;
   ids: string[];
-}): boolean {
+}): boolean => {
   const view = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-viewport",
@@ -20553,7 +20607,7 @@ function mapNodesShown({
       box.bottom <= view.bottom + 1
     );
   });
-}
+};
 
 // map の構成図を描く（正常系）
 test("test_normal_when_map_flowchart_drawn", async () => {
@@ -21547,7 +21601,7 @@ test("test_normal_when_map_items_selected", async () => {
 });
 
 /** 拡大して表示する枠をスクロールできるとき、マウスでノード・グループのタイトルの行と縁・線の区間を動かしても、表示する枠と文書をスクロールしないことを確かめる */
-function expectNoScrollWhileDragging(figure: HTMLElement): void {
+const expectNoScrollWhileDragging = (figure: HTMLElement): void => {
   for (let i = 0; i < 3; i++) {
     find<HTMLButtonElement>({
       el: figure,
@@ -21585,12 +21639,12 @@ function expectNoScrollWhileDragging(figure: HTMLElement): void {
     pressMap(target, -30, 30);
     expect(scrolls()).toEqual(still);
   }
-}
+};
 
 /** L 字の線の縦の区間を右上のノードの右端より右へ動かし、線がそのノードの右の辺へ回り込み、動かした区間の位置を保つことを確かめる */
-async function expectWireRoutedAround(
+const expectWireRoutedAround = async (
   points: (path: SVGPathElement) => Array<[number, number]>,
-): Promise<void> {
+): Promise<void> => {
   const lShape = await mountMap({ markdown: MAP_L_SHAPE });
   const lFigure = () => lShape.figures()[0] as HTMLElement;
   const vertical = [
@@ -21642,7 +21696,7 @@ async function expectWireRoutedAround(
     const [x1, y1] = lPoints[index] as number[];
     expect(x0 === x1 || y0 === y1).toBe(true);
   }
-}
+};
 
 // map のノード・グループ・線を動かす（正常系）
 test("test_normal_when_map_items_moved", async () => {
@@ -22734,7 +22788,7 @@ const MAP_STATE_MARKDOWN = mapRange({
 });
 
 /** 同じ向きの区間が同じ直線の上で重なる 2 本の線の組（「{線} と {線}」。同じ点から出る・入る線の端の区間は除く） */
-function mapWireOverlaps(figure: Element): string[] {
+const mapWireOverlaps = (figure: Element): string[] => {
   const paths = [
     ...figure.querySelectorAll<SVGPathElement>(
       "path.mdmark-diagram-wire[data-wire]",
@@ -22801,16 +22855,16 @@ function mapWireOverlaps(figure: Element): string[] {
       if (a.wire !== b.wire && overlap({ a, b }) > 1)
         pairs.add(`${a.wire} と ${b.wire}`);
   return [...pairs];
-}
+};
 
 /** 閉じたグループのタイトルの行の下に数の行があり、2 つの行の矩形が重ならず、どちらもノードに収まるかを確かめる */
-function expectCountBelowTitle({
+const expectCountBelowTitle = ({
   closed,
   count,
 }: {
   closed: Element;
   count: string;
-}): void {
+}): void => {
   const head = find<HTMLElement>({ el: closed, selector: ".map-group-head" });
   const row = find<HTMLElement>({ el: closed, selector: ".map-closed-count" });
   expect(row.textContent).toBe(count);
@@ -22821,13 +22875,19 @@ function expectCountBelowTitle({
   expect(mapOverlaps({ a: headBox, b: rowBox })).toBe(false);
   expect(rowBox.bottom).toBeLessThanOrEqual(box.bottom + 0.5);
   expect(headBox.top).toBeGreaterThanOrEqual(box.top - 0.5);
-}
+};
 
 /** 線の終わりの点（画面の座標） */
-function mapWireEnd({ figure, wire }: { figure: Element; wire: string }): {
+const mapWireEnd = ({
+  figure,
+  wire,
+}: {
+  figure: Element;
+  wire: string;
+}): {
   x: number;
   y: number;
-} {
+} => {
   const path = find<SVGPathElement>({
     el: figure,
     selector: `.mdmark-diagram-wire[data-wire="${wire}"]`,
@@ -22836,15 +22896,15 @@ function mapWireEnd({ figure, wire }: { figure: Element; wire: string }): {
   const ctm = path.getScreenCTM();
   const at = ctm ? new DOMPoint(point.x, point.y).matrixTransform(ctm) : point;
   return { x: at.x, y: at.y };
-}
+};
 
 /** 要素の aria-describedby が指すツールチップが開いているときの文字（閉じていれば undefined） */
-function openTipText(owner: Element): string | undefined {
+const openTipText = (owner: Element): string | undefined => {
   const tip = document.getElementById(
     owner.getAttribute("aria-describedby") ?? "",
   );
   return tip && !tip.hidden ? (tip.textContent ?? "") : undefined;
-}
+};
 
 /** ノードの種類の行を押して選ぶ */
 const pressKind = ({ figure, id }: { figure: Element; id: string }): void =>
@@ -23480,10 +23540,16 @@ const mermaidLoads = (): number =>
     .filter((entry) => entry.name.includes("mermaid.esm")).length;
 
 /** 線の始まりの点（画面の座標） */
-function mapWireStart({ figure, wire }: { figure: Element; wire: string }): {
+const mapWireStart = ({
+  figure,
+  wire,
+}: {
+  figure: Element;
+  wire: string;
+}): {
   x: number;
   y: number;
-} {
+} => {
   const path = find<SVGPathElement>({
     el: figure,
     selector: `.mdmark-diagram-wire[data-wire="${wire}"]`,
@@ -23492,10 +23558,10 @@ function mapWireStart({ figure, wire }: { figure: Element; wire: string }): {
   const ctm = path.getScreenCTM();
   const at = ctm ? new DOMPoint(point.x, point.y).matrixTransform(ctm) : point;
   return { x: at.x, y: at.y };
-}
+};
 
 /** 点が矩形の辺の中ほどにあるか（画面の座標。誤差 2px） */
-function atSideMiddle({
+const atSideMiddle = ({
   point,
   box,
   side,
@@ -23503,7 +23569,7 @@ function atSideMiddle({
   point: { x: number; y: number };
   box: DOMRect;
   side: "top" | "right" | "bottom" | "left";
-}): boolean {
+}): boolean => {
   const expected = {
     top: [box.left + box.width / 2, box.top],
     right: [box.right, box.top + box.height / 2],
@@ -23513,7 +23579,7 @@ function atSideMiddle({
   return (
     Math.abs(point.x - expected[0]) <= 2 && Math.abs(point.y - expected[1]) <= 2
   );
-}
+};
 
 /** 図の中の線の矢じりの属性（marker-end・marker-start のどちらかを持つか） */
 const hasHead = ({
@@ -24045,7 +24111,7 @@ test("test_normal_when_map_c4_drawn", async () => {
 });
 
 /** 線が、両端のノードとその祖先のグループのほかのノード・グループの矩形を横切る線の ID */
-function mapWiresThrough(figure: Element): string[] {
+const mapWiresThrough = (figure: Element): string[] => {
   const nodes = [
     ...figure.querySelectorAll<HTMLElement>(
       ".mdmark-diagram-stage > .mdmark-diagram-node[data-node]",
@@ -24106,7 +24172,7 @@ function mapWiresThrough(figure: Element): string[] {
       through.push(path.dataset.wire ?? "");
   }
   return through;
-}
+};
 
 // map の C4 のコンテナ図・コンポーネント図・動的図・配置図を描く（正常系）
 test("test_normal_when_map_c4_other_kinds_drawn", async () => {
@@ -24652,12 +24718,12 @@ test("test_normal_when_map_class_arch_walked", async () => {
 });
 
 /** 全角の文字を `count` 文字並べる */
-function fullWidth(count: number): string {
+const fullWidth = (count: number): string => {
   return "あ".repeat(count);
-}
+};
 
 /** 列の幅を中身から決める確認の 6 列 3 行の表（`No`・`状態`・`更新日`・`名前`・`手順`・`説明`）の Markdown（`mark` は表のマーカーの中身） */
-function contentTableMarkdown(mark = '{"kind": "data"}'): string {
+const contentTableMarkdown = (mark = '{"kind": "data"}'): string => {
   return [
     `<!-- table: ${mark} -->`,
     "",
@@ -24671,10 +24737,10 @@ function contentTableMarkdown(mark = '{"kind": "data"}'): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 列名と行ごとのセルの文字から、表のマーカーで囲んだ表の Markdown を作る */
-function markedTableMarkdown({
+const markedTableMarkdown = ({
   mark,
   columns,
   rows,
@@ -24682,7 +24748,7 @@ function markedTableMarkdown({
   mark: string;
   columns: string[];
   rows: string[][];
-}): string {
+}): string => {
   return [
     `<!-- table: ${mark} -->`,
     "",
@@ -24693,7 +24759,7 @@ function markedTableMarkdown({
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 名前・説明（全角 120 文字）・備考（全角 80 文字）の 3 列 3 行の表の Markdown */
 const LONG_NOTE_TABLE_MARKDOWN = markedTableMarkdown({
@@ -24703,7 +24769,7 @@ const LONG_NOTE_TABLE_MARKDOWN = markedTableMarkdown({
 });
 
 /** 本文の段落と表を描き、全ての表に自動の列の幅が入るまで待って、表の囲みを返却する */
-async function mountAutoTables({
+const mountAutoTables = async ({
   el,
   markdown,
   config = {},
@@ -24711,7 +24777,7 @@ async function mountAutoTables({
   el: HTMLElement;
   markdown: string;
   config?: Record<string, unknown>;
-}): Promise<HTMLElement[]> {
+}): Promise<HTMLElement[]> => {
   await mountTracked({
     el,
     opts: {
@@ -24730,15 +24796,15 @@ async function mountAutoTables({
     }
   });
   return wrappers;
-}
+};
 
 /** 本文の段落の幅 */
-function bodyWidth(el: HTMLElement): number {
+const bodyWidth = (el: HTMLElement): number => {
   return find<HTMLElement>({ el, selector: "p" }).getBoundingClientRect().width;
-}
+};
 
 /** 表の左右の枠線を除いた幅 */
-function innerTableWidth(wrapper: HTMLElement): number {
+const innerTableWidth = (wrapper: HTMLElement): number => {
   const table = find<HTMLElement>({ el: wrapper, selector: "table" });
   const style = getComputedStyle(table);
   return (
@@ -24746,21 +24812,21 @@ function innerTableWidth(wrapper: HTMLElement): number {
     Number.parseFloat(style.borderLeftWidth) -
     Number.parseFloat(style.borderRightWidth)
   );
-}
+};
 
 /** 最下段の見出しのセルを左から並べて返却する */
-function headCellsOf(wrapper: HTMLElement): HTMLElement[] {
+const headCellsOf = (wrapper: HTMLElement): HTMLElement[] => {
   return [...wrapper.querySelectorAll<HTMLElement>("thead th")];
-}
+};
 
 /** セルの中に文字を折り返さずに置いたときの幅に、余白と罫線と 2px を足して切り上げた幅（列の最も長い行の幅） */
-function lineWidthIn({
+const lineWidthIn = ({
   cell,
   text,
 }: {
   cell: HTMLElement;
   text: string;
-}): number {
+}): number => {
   const probe = document.createElement("span");
   probe.style.cssText =
     "position:absolute;visibility:hidden;white-space:nowrap";
@@ -24777,19 +24843,19 @@ function lineWidthIn({
       Number.parseFloat(style.borderRightWidth) +
       2,
   );
-}
+};
 
 /** 見出しのセルの文字の大きさ（px）に `em` を掛けた幅 */
-function emWidth({ head, em }: { head: HTMLElement; em: number }): number {
+const emWidth = ({ head, em }: { head: HTMLElement; em: number }): number => {
   return Number.parseFloat(getComputedStyle(head).fontSize) * em;
-}
+};
 
 /** ページが横にはみ出していないことを確認する */
-function expectNoPageOverflow(): void {
+const expectNoPageOverflow = (): void => {
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
     document.documentElement.clientWidth,
   );
-}
+};
 
 // 列ごとに最も長い行の幅を測り、長文でない列を最も長い行の幅で、長文の説明の列を残りの幅で折り返して描く（正常系（列の幅を中身から決める））
 test("test_normal_when_column_widths_fit_content", async () => {
@@ -25214,7 +25280,7 @@ test("test_normal_when_long_column_min_configured", async () => {
 const TABLE_HEAVY_DOCUMENT_COLUMN_WIDTH_MS = 1000;
 
 /** 列の幅を中身から決める確認の 6 列の表を 5 行にし、手順の列に半角の単語を混ぜた表を 16 個並べた Markdown（本文のセルは 480 個） */
-function tableHeavyMarkdown(): string {
+const tableHeavyMarkdown = (): string => {
   const table = (index: number): string =>
     [
       `## 表 ${index + 1}`,
@@ -25232,7 +25298,7 @@ function tableHeavyMarkdown(): string {
       "",
     ].join("\n");
   return Array.from({ length: 16 }, (...[_, index]) => table(index)).join("\n");
-}
+};
 
 // 表の多い文書を描いても、全ての表の列の幅を上限の時間の中で決める（正常系（表の多い文書の列の幅を決める））
 test("test_normal_when_many_tables_column_widths", async () => {
@@ -25550,18 +25616,20 @@ test("test_normal_when_row_detail_in_narrow_width", async () => {
 });
 
 /** 帯と、帯の直後の `pre` と、言語のラベルの計算値 */
-function codeBarStyles(bar: HTMLElement): {
+const codeBarStyles = (
+  bar: HTMLElement,
+): {
   bar: CSSStyleDeclaration;
   pre: CSSStyleDeclaration;
   lang: HTMLElement;
-} {
+} => {
   const pre = bar.nextElementSibling as HTMLElement;
   return {
     bar: getComputedStyle(bar),
     pre: getComputedStyle(pre),
     lang: find<HTMLElement>({ el: bar, selector: ".mdmark-code-lang" }),
   };
-}
+};
 
 // コードブロックの帯を本文と同じ地にし、帯と本文の間に線を出さず、言語のラベルを帯の上端に接した塗りのタブにする（正常系（コードブロックの帯と本文の間に線を出さない））
 test("test_normal_when_code_bar_without_divider", async () => {
@@ -25934,11 +26002,11 @@ const mermaidBlock = (lines: string[]): string[] => [
 ];
 
 /** map の図の項目の名前の並び */
-function mindmapLabels(figure: Element): string[] {
+const mindmapLabels = (figure: Element): string[] => {
   return [...figure.querySelectorAll(".map-mindmap-item")].map(
     (item) => item.textContent?.trim() ?? "",
   );
-}
+};
 
 // 設定の行・見た目を指定する行を持つ純粋な Mermaid も map の図で描き、style・classDef・linkStyle の色を適用する（正常系（範囲の外の map の図の設定の行と見た目を指定する行））
 test(
@@ -26367,7 +26435,7 @@ const mindmapKeys = (figure: Element): string[] =>
   );
 
 /** マインドマップの子を持つ項目に、項目の枠線の内側の名前の前に 24px 四方の開閉のボタンがあり、中へ入るボタンが無い */
-function expectMindmapToggles(figure: HTMLElement): void {
+const expectMindmapToggles = (figure: HTMLElement): void => {
   const parents = Object.keys(MINDMAP_CHILDREN).filter((key) => key !== "root");
   for (const key of parents) {
     const item = mapNode({ figure, id: key }).getBoundingClientRect();
@@ -26385,7 +26453,7 @@ function expectMindmapToggles(figure: HTMLElement): void {
     parents.length,
   );
   expect(figure.querySelector("[data-mindmap-enter]")).toBeNull();
-}
+};
 
 /** マインドマップの項目の子孫（記載順） */
 const mindmapDescendants = (key: string): string[] =>
@@ -26395,7 +26463,7 @@ const mindmapDescendants = (key: string): string[] =>
   ]);
 
 /** tidy の配置: 根がどの項目よりも左、子は親より右、同じ親の子は記載順に上から並び、親は子の並び（子孫の全体）の縦の中央 */
-function expectMindmapTidy(figure: HTMLElement): void {
+const expectMindmapTidy = (figure: HTMLElement): void => {
   const rootLeft = mapNode({ figure, id: "root" }).getBoundingClientRect().left;
   for (const key of mindmapKeys(figure).filter((key) => key !== "root"))
     expect(
@@ -26418,7 +26486,7 @@ function expectMindmapTidy(figure: HTMLElement): void {
     const bottom = Math.max(...spans.map((box) => box.bottom));
     expect(Math.abs(parentY - (top + bottom) / 2), parent).toBeLessThan(2);
   }
-}
+};
 
 // map のマインドマップを、根を左端に置いて子を右へ並べる配置で描く（正常系（map のマインドマップを描く））
 test("test_normal_when_map_mindmap_drawn", async () => {
@@ -26534,19 +26602,19 @@ const placedY = ({
 }): number => places[key]?.[1] ?? 0;
 
 /** 2 つの時点の項目ごとの中心が、どの項目も 2px 未満の差で同じ */
-function expectSamePlaces({
+const expectSamePlaces = ({
   before,
   after,
 }: {
   before: Record<string, number[]>;
   after: Record<string, number[]>;
-}): void {
+}): void => {
   for (const [key, at] of Object.entries(before)) {
     const now = after[key] ?? [];
     expect(Math.abs((now[0] ?? 0) - (at[0] ?? 0)), key).toBeLessThan(2);
     expect(Math.abs((now[1] ?? 0) - (at[1] ?? 0)), key).toBeLessThan(2);
   }
-}
+};
 
 // map のマインドマップの枝を項目の中の開閉のボタンで開閉し、開閉の状態を同じタブで保つ（正常系（map のマインドマップの枝を開閉する））
 test("test_normal_when_map_mindmap_toggled", async () => {
@@ -26875,7 +26943,7 @@ test("test_normal_when_map_mindmap_radial", async () => {
 });
 
 /** 2 つの要素の間（after が無ければ before より前）にある記載の警告 */
-function warningBetween({
+const warningBetween = ({
   warnings,
   after,
   before,
@@ -26883,7 +26951,7 @@ function warningBetween({
   warnings: HTMLElement[];
   after: Element | undefined;
   before: Element;
-}): HTMLElement {
+}): HTMLElement => {
   const found = warnings.find(
     (warning) =>
       (after === undefined ||
@@ -26898,7 +26966,7 @@ function warningBetween({
   );
   if (!found) throw new Error("記載の警告がありません");
   return found;
-}
+};
 
 // マインドマップの arrange の知らない値と、マインドマップでない図の arrange を記載の警告にし、既定で描く（異常系（map の arrange の記載の誤り））
 test("test_error_when_map_arrange_invalid", async () => {
@@ -27077,7 +27145,7 @@ const fixToday = () => {
 };
 
 /** 説明のマーカーにフォーカスして、出たツールチップの文字 */
-async function tipText(owner: Element): Promise<string> {
+const tipText = async (owner: Element): Promise<string> => {
   const info = find<HTMLButtonElement>({
     el: owner,
     selector: ".mdmark-diagram-info",
@@ -27092,7 +27160,7 @@ async function tipText(owner: Element): Promise<string> {
     text = tip?.textContent ?? "";
   });
   return text;
-}
+};
 
 // map のガントチャートを、日付の軸に沿ってタスクを 1 行ずつの棒で描き、今日の線を出す（正常系（map のガントチャートを描く））
 test("test_normal_when_map_gantt_drawn", async () => {
@@ -28097,27 +28165,27 @@ const boxesOverlap = ({ a, b }: { a: DOMRect; b: DOMRect }): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /** 矩形が外側の矩形の中に収まる */
-function expectBoxInside({
+const expectBoxInside = ({
   box,
   outer,
 }: {
   box: DOMRect;
   outer: DOMRect;
-}): void {
+}): void => {
   expect(box.left).toBeGreaterThanOrEqual(outer.left - 0.5);
   expect(box.top).toBeGreaterThanOrEqual(outer.top - 0.5);
   expect(box.right).toBeLessThanOrEqual(outer.right + 0.5);
   expect(box.bottom).toBeLessThanOrEqual(outer.bottom + 0.5);
-}
+};
 
 /** クラスのメンバーの行が、名前の行・他の行と重ならずにノードの中に収まり、文字が行の中に収まる */
-function expectClassMembersInside({
+const expectClassMembersInside = ({
   figure,
   id,
 }: {
   figure: HTMLElement;
   id: string;
-}): void {
+}): void => {
   const element = mapNode({ figure, id });
   const node = element.getBoundingClientRect();
   const name = find<HTMLElement>({
@@ -28141,7 +28209,7 @@ function expectClassMembersInside({
         text.closest(".map-class-member") as HTMLElement
       ).getBoundingClientRect(),
     });
-}
+};
 
 // 折り返すメンバー・型の引数・長いラベルを持つクラス図を、クラス・メンバーの行・ラベルを重ねずに描く（正常系）
 test("test_normal_when_map_class_long_members_drawn", async () => {
@@ -28223,10 +28291,12 @@ test("test_normal_when_map_class_long_members_drawn", async () => {
 });
 
 /** ノードの名前の行の数と、名前の最後の行の下端がノードの下の余白より上にあるか */
-function nameFitsAboveBottomPadding(node: HTMLElement): {
+const nameFitsAboveBottomPadding = (
+  node: HTMLElement,
+): {
   lines: number;
   fits: boolean;
-} {
+} => {
   const range = document.createRange();
   range.selectNodeContents(
     find<HTMLElement>({ el: node, selector: ".mdmark-diagram-node-name" }),
@@ -28242,7 +28312,7 @@ function nameFitsAboveBottomPadding(node: HTMLElement): {
     lines: new Set(rects.map((rect) => Math.round(rect.top))).size,
     fits: Math.max(...rects.map((rect) => rect.bottom)) <= limit + 0.5,
   };
-}
+};
 
 // map の構成図・状態遷移図で折り返すノードの名前をノードに収めて描く（正常系）
 test("test_normal_when_map_wrapped_node_names_drawn", async () => {
@@ -28305,7 +28375,7 @@ test("test_normal_when_map_wrapped_node_names_drawn", async () => {
 });
 
 /** ノードの名前（ノートは文）の文字の矩形と、ノードの矩形・下の余白の上端・右の余白の左端 */
-function nameBox(node: HTMLElement) {
+const nameBox = (node: HTMLElement) => {
   const range = document.createRange();
   range.selectNodeContents(
     find<HTMLElement>({ el: node, selector: ".mdmark-diagram-node-name" }),
@@ -28328,7 +28398,7 @@ function nameBox(node: HTMLElement) {
       Number.parseFloat(style.borderRightWidth) -
       Number.parseFloat(style.paddingRight),
   };
-}
+};
 
 // map の構成図・状態遷移図・クラス図で名前の幅と形状の余白からノードの大きさを決めて描く（正常系）
 test("test_normal_when_map_node_size_from_measured_name", async () => {
@@ -28436,13 +28506,13 @@ const MARKDOWN_BUTTON_DOCUMENT = [
 ].join("\n");
 
 /** Markdown のボタンを持つ右側の目次を fixed の出し方で開いて描き、頭のボタンと読み上げの要素を返却する */
-async function mountMarkdownButtons({
+const mountMarkdownButtons = async ({
   markdown,
   config = {},
 }: {
   markdown: string;
   config?: Omit<Parameters<Built["mount"]>[0], "el">["config"];
-}) {
+}) => {
   const el = createElement();
   await mountTracked({
     el,
@@ -28457,7 +28527,7 @@ async function mountMarkdownButtons({
     selector: ".mdmark-side-toc-toggle",
   }).click();
   return { el, aside };
-}
+};
 
 // 頭のボタンの並び・書き込む文字列・2 秒で戻るアイコンを確かめる（正常系（Markdown でコピーする））
 test("test_normal_when_markdown_copied", async () => {
@@ -28644,7 +28714,7 @@ test("test_normal_when_markdown_buttons_off", async () => {
 });
 
 /** 構成図の補足（`DATA`）に、キーを足した補足の JSON */
-function mapDataWith(extra: Record<string, unknown>): string {
+const mapDataWith = (extra: Record<string, unknown>): string => {
   const data = JSON.parse(MAP_DATA) as Record<string, unknown>;
   const layout = (data.layout ?? {}) as Record<string, unknown>;
   const extraLayout = (extra.layout ?? {}) as Record<string, unknown>;
@@ -28653,26 +28723,26 @@ function mapDataWith(extra: Record<string, unknown>): string {
     ...extra,
     layout: { ...layout, ...extraLayout },
   });
-}
+};
 
 /** CSS の値を、描いた文書の中で計算した色にする */
-function mapResolvedColor({
+const mapResolvedColor = ({
   el,
   value,
 }: {
   el: HTMLElement;
   value: string;
-}): string {
+}): string => {
   const probe = document.createElement("span");
   probe.style.color = value;
   el.append(probe);
   const color = getComputedStyle(probe).color;
   probe.remove();
   return color;
-}
+};
 
 /** 書き出しの保存を受け取る（`a` の `click` を止めて、ファイル名と Blob を記録する） */
-function captureMapDownloads(): Array<{ name: string; blob: Blob }> {
+const captureMapDownloads = (): Array<{ name: string; blob: Blob }> => {
   const saved: Array<{ name: string; blob: Blob }> = [];
   const blobs = new Map<string, Blob>();
   const create = URL.createObjectURL.bind(URL);
@@ -28689,10 +28759,10 @@ function captureMapDownloads(): Array<{ name: string; blob: Blob }> {
       saved.push({ name: this.download, blob });
   });
   return saved;
-}
+};
 
 /** 図の倍率の文字・表示する枠の位置・選んだノード */
-function mapViewState(figure: HTMLElement): string {
+const mapViewState = (figure: HTMLElement): string => {
   const viewport = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-viewport",
@@ -28705,10 +28775,12 @@ function mapViewState(figure: HTMLElement): string {
       (node) => (node as HTMLElement).dataset.node,
     ),
   });
-}
+};
 
 /** パネルを開き、書き出すボタンを押して「SVG」「PNG」の要素を開く */
-async function openMapExport(figure: HTMLElement): Promise<HTMLButtonElement> {
+const openMapExport = async (
+  figure: HTMLElement,
+): Promise<HTMLButtonElement> => {
   const more = find<HTMLButtonElement>({
     el: figure,
     selector: '[data-tool="more"]',
@@ -28721,16 +28793,16 @@ async function openMapExport(figure: HTMLElement): Promise<HTMLButtonElement> {
   });
   await userEvent.click(button);
   return button;
-}
+};
 
 /** map の範囲の前の記載の警告の項目の文 */
-function mapWarningsBefore(figure: HTMLElement): string[] {
+const mapWarningsBefore = (figure: HTMLElement): string[] => {
   const warning = figure.closest(".mdmark-map")?.previousElementSibling;
   if (!warning) return [];
   return [...warning.querySelectorAll("li")].map(
     (item) => item.textContent ?? "",
   );
-}
+};
 
 // map の計画した変更を描く（正常系）
 test("test_normal_when_map_planned_changes", async () => {
@@ -29139,13 +29211,13 @@ test("test_error_when_map_png_unavailable", async () => {
 });
 
 /** 書き出しと同じ処理（`renderDocument`・`toPureMarkdown`）で、Markdown を描いた結果と純粋な Markdown にする */
-async function renderedOf({
+const renderedOf = async ({
   markdown,
   opts = {},
 }: {
   markdown: string;
   opts?: { config?: Record<string, unknown>; aliases?: MdmarkAlias[] };
-}) {
+}) => {
   const { renderDocument } = await import("../../../src/render/index.ts");
   const { resolveConfig } = await import("../../../src/config.ts");
   const { toPureMarkdown } = await import(
@@ -29167,7 +29239,7 @@ async function renderedOf({
     },
     pureMarkdown: pure.markdown,
   };
-}
+};
 
 // 描いた結果の HTML を要素に入れ、Markdown から描いたときと同じ操作を付ける（正常系（描いた結果から描く））
 test("test_normal_when_rendered", async () => {
@@ -29642,7 +29714,7 @@ const WRAP_MARKDOWN = [
 ].join("\n");
 
 /** 文書の順のコードブロックの pre とツリーの、折り返しの class と横にはみ出すか・ボタンの押した状態 */
-function wrapStatesOf(el: Element) {
+const wrapStatesOf = (el: Element) => {
   return [
     ...el.querySelectorAll<HTMLElement>(".mdmark-code pre, div.mdmark-tree"),
   ].map((block) => {
@@ -29661,7 +29733,7 @@ function wrapStatesOf(el: Element) {
         ?.getAttribute("aria-pressed"),
     };
   });
-}
+};
 
 // 読者が帯の折り返しのボタンでブロックごとに折り返しを切り替え、update では保ち、もう一度 mount すると戻る（正常系）
 test("test_normal_when_wrap_toggled", async () => {
@@ -29876,16 +29948,22 @@ test("test_normal_when_audio_bar_fully_shown", async () => {
 });
 
 /** 第 1〜7 章の見出しを `open` で囲んだタブの範囲 */
-function chapterTabs(open: string, note = false): string {
+const chapterTabs = (open: string, note = false): string => {
   const panels = [1, 2, 3, 4, 5, 6, 7].map(
     (no) =>
       `### 第 ${no} 章\n\n段落\n\n${note && no === 7 ? "#### 第 7 章の注意\n\n段落\n\n" : ""}`,
   );
   return `${open}\n\n${panels.join("")}<!-- /tabs -->\n`;
-}
+};
 
 /** `index` 番目のタブ群の並び */
-function tablistAt({ el, index }: { el: Element; index: number }): HTMLElement {
+const tablistAt = ({
+  el,
+  index,
+}: {
+  el: Element;
+  index: number;
+}): HTMLElement => {
   const tablist = el
     .querySelectorAll(".mdmark-tabs")
     [index]?.querySelector<HTMLElement>('[role="tablist"]');
@@ -29893,52 +29971,52 @@ function tablistAt({ el, index }: { el: Element; index: number }): HTMLElement {
     throw new Error(`並びが無い: ${index}`);
   }
   return tablist;
-}
+};
 
 /** タブが並びの見える範囲に入っているか */
-function inTablistView({
+const inTablistView = ({
   tablist,
   tab,
 }: {
   tablist: HTMLElement;
   tab: HTMLElement;
-}): boolean {
+}): boolean => {
   const list = tablist.getBoundingClientRect();
   const rect = tab.getBoundingClientRect();
   return rect.left >= list.left - 1 && rect.right <= list.right + 1;
-}
+};
 
 /** 並びの端のボタン */
-function tablistScrollButton({
+const tablistScrollButton = ({
   tablist,
   dir,
 }: {
   tablist: HTMLElement;
   dir: "start" | "end";
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   return find<HTMLButtonElement>({
     el: tablist.parentElement ?? tablist,
     selector: `.mdmark-tablist-scroll[data-dir="${dir}"]`,
   });
-}
+};
 
 /** タブの行の数 */
-function tabRowCount(tablist: HTMLElement): number {
+const tabRowCount = (tablist: HTMLElement): number => {
   return new Set(
     [...tablist.querySelectorAll<HTMLElement>('[role="tab"]')].map(
       (tab) => tab.offsetTop,
     ),
   ).size;
-}
+};
 
-function pressKey(key: string): void {
+const pressKey = (key: string): void => {
   document.activeElement?.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true }),
   );
-}
+};
 
 /** 端のボタンが `shown` の側だけ出ている */
-function expectScrollButtons({
+const expectScrollButtons = ({
   el,
   index,
   shown,
@@ -29946,7 +30024,7 @@ function expectScrollButtons({
   el: Element;
   index: number;
   shown: "start" | "end";
-}): void {
+}): void => {
   const tablist = tablistAt({ el, index });
   for (const dir of ["start", "end"] as const) {
     const button = tablistScrollButton({ tablist, dir });
@@ -29957,7 +30035,7 @@ function expectScrollButtons({
   const button = tablistScrollButton({ tablist, dir: shown });
   expect(button.offsetWidth).toBeGreaterThanOrEqual(24);
   expect(button.offsetHeight).toBeGreaterThanOrEqual(24);
-}
+};
 
 // タブ名の並びを折り返さず並びの中で横にスクロールさせ、URL の ID・同じ組の切り替え・キーで選んだタブを並びの見える範囲へ入れ、縦のスクロール位置は動かさない（正常系（タブ名の並びがはみ出す））
 test("test_normal_when_tablist_overflows", async () => {
@@ -30210,11 +30288,13 @@ const DOCUMENT_KEY_CONFIG = {
 };
 
 /** map の図・mermaid の図・動画を描き終えるまで待ち、`lib` の開閉・図の表示する枠の高さ・動画の幅を返す */
-async function documentKeySizes(el: HTMLElement): Promise<{
+const documentKeySizes = async (
+  el: HTMLElement,
+): Promise<{
   libClosed: boolean;
   height: number;
   width: number;
-}> {
+}> => {
   await vi.waitFor(
     () => expect(el.querySelector('[data-group="lib"]')).not.toBeNull(),
     { timeout: MAP_WAIT_MS },
@@ -30228,7 +30308,7 @@ async function documentKeySizes(el: HTMLElement): Promise<{
     height: viewportHeight(figure),
     width: videoBox(video).width,
   };
-}
+};
 
 /** 文書のキーの状態を保つ部品の要素を、描き直すたびに参照し直す */
 const documentKeyParts = (el: HTMLElement) => {
@@ -30863,7 +30943,7 @@ test("test_normal_when_table_code_wrapped", async () => {
 });
 
 /** 2 つの文を比べる範囲を `marker` で囲んだ Markdown。今後は、現状の 2 項目めの文字を書き換え、3 項目めを削除し、末尾に 1 項目を追加したもの */
-function compareMarkdown(marker: string): string {
+const compareMarkdown = (marker: string): string => {
   return [
     marker,
     "",
@@ -30882,17 +30962,17 @@ function compareMarkdown(marker: string): string {
     "<!-- /compare -->",
     "",
   ].join("\n");
-}
+};
 
 /** 要素の中の、入れ子でない比べる範囲を文書の順に返却する（描き直しで要素が入れ替わるため毎回参照する） */
-function compares(el: Element): HTMLElement[] {
+const compares = (el: Element): HTMLElement[] => {
   return [...el.querySelectorAll<HTMLElement>(".mdmark-compare")].filter(
     (compare) => compare.parentElement?.closest(".mdmark-compare") === null,
   );
-}
+};
 
 /** 範囲の見せ方のボタンのうち表示しているものの、文言と `aria-pressed` */
-function compareModes(compare: Element): Array<[string, string | null]> {
+const compareModes = (compare: Element): Array<[string, string | null]> => {
   return [
     ...compare.querySelectorAll<HTMLElement>(
       ":scope > .mdmark-compare-bar .mdmark-compare-mode",
@@ -30903,16 +30983,16 @@ function compareModes(compare: Element): Array<[string, string | null]> {
       button.textContent ?? "",
       button.getAttribute("aria-pressed"),
     ]);
-}
+};
 
 /** 範囲の見せ方のボタン（文言で選ぶ） */
-function compareModeButton({
+const compareModeButton = ({
   compare,
   label,
 }: {
   compare: Element;
   label: string;
-}): HTMLElement {
+}): HTMLElement => {
   const button = [
     ...compare.querySelectorAll<HTMLElement>(
       ":scope > .mdmark-compare-bar .mdmark-compare-mode",
@@ -30922,19 +31002,19 @@ function compareModeButton({
     throw new Error(`見せ方のボタンが無い: ${label}`);
   }
   return button;
-}
+};
 
 /** 範囲の本体の差分のブロックの `data-kind` を文書の順に返却する */
-function compareBlockKinds(compare: Element): Array<string | null> {
+const compareBlockKinds = (compare: Element): Array<string | null> => {
   return [
     ...compare.querySelectorAll(
       ":scope > .mdmark-compare-body .mdmark-diff-block",
     ),
   ].map((block) => block.getAttribute("data-kind"));
-}
+};
 
 /** 横並びの 2 列が、名前の見出しで向かい合い、書き換え・削除・追加の項目を色と空きで示し、左右の色の面が離れていることを確認する */
-function expectCompareSideBySide(compare: Element): void {
+const expectCompareSideBySide = (compare: Element): void => {
   const columns = [...compare.querySelectorAll(".mdmark-diff-pair-col")].map(
     (column) => ({
       head:
@@ -30976,10 +31056,10 @@ function expectCompareSideBySide(compare: Element): void {
   const leftRight = Math.max(...before.faces.map((face) => face.right));
   const rightLeft = Math.min(...after.faces.map((face) => face.left));
   expect(rightLeft - leftRight).toBeGreaterThan(0);
-}
+};
 
 /** インラインの見せ方の色分け（1 つの箇条書きとして項目の行頭が縦にそろい、書き換える前と削除した項目が削除の色、書き換えた後と追加した項目が追加の色） */
-function expectCompareInline(compare: Element): void {
+const expectCompareInline = (compare: Element): void => {
   const body = find({ el: compare, selector: ":scope > .mdmark-compare-body" });
   const items = [...body.querySelectorAll("li")].map((item) => {
     const block = item.closest(".mdmark-diff-block");
@@ -31002,7 +31082,7 @@ function expectCompareInline(compare: Element): void {
   expect(
     items.map((item) => Math.abs(item.left - (items[0]?.left ?? 0)) < 1),
   ).toEqual(items.map(() => true));
-}
+};
 
 // mode が side-by-side の compare の範囲を、2 つの文の名前を列の見出しにして左右に並べ、変えたブロックを差分のブロックの色で示す（正常系（2 つの文を横並びで比べる））
 test("test_normal_when_compare_side_by_side", async () => {
@@ -31264,7 +31344,7 @@ test("test_normal_when_compare_identical", async () => {
 });
 
 /** 印刷の前: タブの見せ方の範囲は 2 つの文を名前の見出しつきで縦に並べ、狭い幅の横並びは 2 列、インラインは色と記号を残し、見せ方のボタンを出さない */
-function expectComparePrinted(el: HTMLElement): void {
+const expectComparePrinted = (el: HTMLElement): void => {
   const [tabs, pair, inline] = compares(el);
   if (!tabs || !pair || !inline) throw new Error("比べる範囲が 3 つ無い");
   const texts = [
@@ -31305,10 +31385,10 @@ function expectComparePrinted(el: HTMLElement): void {
       (modes) => getComputedStyle(modes).display,
     ),
   ).toEqual(["none", "none"]);
-}
+};
 
 /** 印刷の後: タブの見せ方は 1 つ目のタブだけを出し、狭い幅の横並びはインラインに戻る */
-function expectCompareRestored(el: HTMLElement): void {
+const expectCompareRestored = (el: HTMLElement): void => {
   const [tabsAfter, pairAfter] = compares(el);
   expect(
     [
@@ -31319,7 +31399,7 @@ function expectCompareRestored(el: HTMLElement): void {
     [false, true],
   ]);
   expect(pairAfter?.getAttribute("data-shown")).toBe("inline");
-}
+};
 
 // 印刷の前にタブの見せ方の範囲は 2 つの文を名前の見出しつきで縦に並べ、横並び・インラインは選んでいる見せ方のまま、見せ方のボタンを出さずに印刷し、印刷の後に戻す（正常系（2 つの文を比べる範囲を印刷する））
 test("test_normal_when_compare_printed", async () => {

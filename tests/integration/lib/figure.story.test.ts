@@ -7,7 +7,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 図表のストーリーを開き、`figure` の id とタイトルの文字を返却する */
-async function open(id: string) {
+const open = async (id: string) => {
   const page = await holder.openStory(`parts-figure--${id}`);
   const figure = page.locator("figure.mdmark-figure");
   return {
@@ -15,7 +15,7 @@ async function open(id: string) {
     figure,
     caption: figure.locator("figcaption.mdmark-figure-caption"),
   };
-}
+};
 
 // 画像はタイトルを下に配置し、番号の後ろに画像の title を続ける（ImageWithCaption）
 test("test_image_with_caption", async () => {

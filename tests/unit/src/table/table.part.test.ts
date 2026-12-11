@@ -13,20 +13,20 @@ import {
 const loadTable = () => import("../../../../src/table/table.part.ts");
 
 /** 部品の HTML の `tr` を、現れた順に返却する */
-function rowsOf(html: string): string[] {
+const rowsOf = (html: string): string[] => {
   return html.match(/<tr\b[\s\S]*?<\/tr>/g) ?? [];
-}
+};
 
 /** 中身の差し込みインターフェースの処理を読み込む */
 const loadOwn = () => import("../../../../src/shared/own.logic.ts");
 
 /** lucide のアイコンの中身（`<svg>` の中）を返却する */
-async function iconBody(
+const iconBody = async (
   name: "circle-alert" | "code-xml" | "table" | "check",
-): Promise<string> {
+): Promise<string> => {
   const { iconSvg } = await import("../../../../src/shared/icons.part.ts");
   return innerHtml(iconSvg(name), "<svg");
-}
+};
 
 // 囲みに種類・機能・絞り込みを属性で持たせる（正常系）
 test("test_render_table", async () => {
@@ -907,14 +907,14 @@ const MERGED: TableOptions = {
 };
 
 /** 本文の各行の 1 列目の `<th scope="row">` の開始タグと文字 */
-function rowHeadsOf(html: string): Array<{ tag: string; text: string }> {
+const rowHeadsOf = (html: string): Array<{ tag: string; text: string }> => {
   return rowsOf(innerHtml(html, "<tbody"))
     .filter((row) => row.includes('scope="row"'))
     .map((row) => {
       const tag = findTag(row, 'scope="row"');
       return { tag, text: plainText(innerHtml(row, 'scope="row"')).trim() };
     });
-}
+};
 
 // 多段の見出しと行見出しと結合したセルを描き、ボタンを最下段に配置する（正常系）
 test("test_render_table_when_merged", async () => {
@@ -1770,22 +1770,22 @@ test("test_render_plain_table_when_valign_top", async () => {
 });
 
 /** 属性の値の文字参照を元の文字に戻す */
-function decodeAttribute(value: string): string {
+const decodeAttribute = (value: string): string => {
   return value
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
-}
+};
 
 /** ドロワーの候補の `value` を、並んだ順に返却する */
-function drawerOptions(html: string): (string | undefined)[] {
+const drawerOptions = (html: string): (string | undefined)[] => {
   const drawer = outerHtml(html, "mdmark-filter-drawer");
   return findTags(drawer, 'type="checkbox"').map(
     (tag) => tag.match(/value="([^"]*)"/)?.[1],
   );
-}
+};
 
 // チップの無い値の配列の列を、`arrayValues` の値で候補と照合を作る（正常系）
 test("test_render_table_when_array_values_rendered", async () => {

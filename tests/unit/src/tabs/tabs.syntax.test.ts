@@ -9,7 +9,7 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadTabs = () => import("../../../../src/tabs/tabs.syntax.ts");
 
 /** マーカーの開きを `open` にして `### macOS`・`### Windows` を囲んだ Markdown */
-function tabsMarkdown(open: string): string {
+const tabsMarkdown = (open: string): string => {
   return [
     open,
     "",
@@ -24,7 +24,7 @@ function tabsMarkdown(open: string): string {
     "<!-- /tabs -->",
     "",
   ].join("\n");
-}
+};
 
 // 見出しごとの中身に区切る（正常系）
 test("test_build_tabs", () => {
@@ -206,7 +206,7 @@ test("test_build_tabs_when_wrap", () => {
 });
 
 /** 外側のタブで `### macOS`・`### **Windows**` を囲み、`macOS` の中に `#### zsh`・`#### bash` の内側のタブを配置した Markdown（`innerClose` が偽なら内側の閉じを記載しない） */
-function nestedTabsMarkdown(innerClose: boolean): string {
+const nestedTabsMarkdown = (innerClose: boolean): string => {
   return [
     "<!-- tabs -->",
     "",
@@ -230,15 +230,15 @@ function nestedTabsMarkdown(innerClose: boolean): string {
     "<!-- /tabs -->",
     "",
   ].join("\n");
-}
+};
 
 /** Markdown の中のタブのマーカーのトークンの位置 */
-function tabsMarkIndexes(markdown: string): number[] {
+const tabsMarkIndexes = (markdown: string): number[] => {
   const tokens = parseWithRules(markdown, []);
   return tokens.flatMap((token, index) =>
     markOf(token)?.name === "tabs" ? [index] : [],
   );
-}
+};
 
 // 入れ子のタブを外側の中身の中のタブにする（正常系）
 test("test_build_tabs_when_nested", () => {

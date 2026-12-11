@@ -11,53 +11,53 @@ const NOTICE_BODY =
   "記載する前に、mdmark の MCP の instructions のとおりにガイドを参照し、記載した後は check で点検する。";
 
 /** 記録のフォルダを一時フォルダの下に用意し、フックに渡す環境変数と一緒に返却する */
-async function createNoticeDir(): Promise<{
+const createNoticeDir = async (): Promise<{
   root: string;
   dir: string;
   env: Record<string, string>;
-}> {
+}> => {
   const root = await createTempDir();
   const dir = join(root, "notices");
   return { root, dir, env: { MDMARK_GUIDE_NOTICE_DIR: dir } };
-}
+};
 
 /** フォルダの中のファイルの名前。フォルダが無ければ空 */
-async function listNames(dir: string): Promise<string[]> {
+const listNames = async (dir: string): Promise<string[]> => {
   try {
     return (await readdir(dir)).sort();
   } catch {
     return [];
   }
-}
+};
 
 /** `file_path` への `tool_name` の PreToolUse の呼び出しの JSON */
-function toolInput(options: {
+const toolInput = (options: {
   sessionId: string;
   toolName: "Write" | "Edit";
   filePath: string;
-}): string {
+}): string => {
   return JSON.stringify({
     session_id: options.sessionId,
     hook_event_name: "PreToolUse",
     tool_name: options.toolName,
     tool_input: { file_path: options.filePath, content: "# A" },
   });
-}
+};
 
 /** `prompt` の UserPromptSubmit の呼び出しの JSON */
-function promptInput({
+const promptInput = ({
   sessionId,
   prompt,
 }: {
   sessionId: string;
   prompt: string;
-}): string {
+}): string => {
   return JSON.stringify({
     session_id: sessionId,
     hook_event_name: "UserPromptSubmit",
     prompt,
   });
-}
+};
 
 // .mark.md への Write でセッションの 1 回目だけ案内し、記録してから返却する（正常系）
 test("test_normal", async () => {

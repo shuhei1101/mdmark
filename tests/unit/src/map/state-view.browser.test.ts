@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 /** 状態遷移図を描いて付ける */
-async function setUp(data = STATE_DATA) {
+const setUp = async (data = STATE_DATA) => {
   const { attachMapState } = await loadStateView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -38,7 +38,7 @@ async function setUp(data = STATE_DATA) {
     }),
   );
   return root;
-}
+};
 
 // 形状と付け替え（正常系）
 test("test_attach_map_state", async () => {

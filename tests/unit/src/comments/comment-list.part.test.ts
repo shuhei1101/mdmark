@@ -56,7 +56,7 @@ const ACTIONS = [
 ];
 
 /** コメントの `li` を ID で返却する */
-function itemOf(html: string, id: string): string {
+const itemOf = (html: string, id: string): string => {
   const item = matches(html, /<li\b[\s\S]*?<\/li>/g).find((candidate) =>
     candidate.includes(`data-id="${id}"`),
   );
@@ -64,7 +64,7 @@ function itemOf(html: string, id: string): string {
     throw new Error(`コメントが無い: ${id}`);
   }
   return item;
-}
+};
 
 // 文書ごとにまとめ、HTML に見える文字は文字のまま出す（正常系）
 test("test_render_comment_list", async () => {

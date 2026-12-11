@@ -66,7 +66,7 @@ const execFileAsync = promisify(execFile);
 export class VersionFormatError extends Error {}
 
 /** ビルドした作業ツリーの HEAD の短縮 SHA を返却する。参照できなければ投げる */
-function headShortSha(root: string): string {
+const headShortSha = (root: string): string => {
   try {
     return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
       cwd: root,
@@ -78,16 +78,16 @@ function headShortSha(root: string): string {
       `--develop のビルドで HEAD の commit を参照できない: ${root}（git の作業ツリーでビルドする）`,
     );
   }
-}
+};
 
 /** `--version` があればその値、無ければ `version.ini` の先頭行を返却し、書式を検査する。`--develop` があれば `+develop.{短縮 SHA}` を添える */
-export function resolveVersion({
+export const resolveVersion = ({
   argv,
   root,
 }: {
   argv: string[];
   root: string;
-}): string {
+}): string => {
   const index = argv.indexOf(VERSION_OPTION);
   const version =
     index >= 0
@@ -103,17 +103,17 @@ export function resolveVersion({
   return argv.includes(DEVELOP_OPTION)
     ? `${version}+develop.${headShortSha(root)}`
     : version;
-}
+};
 
 /** まとめたパッケージと、その中に取り込まれたパッケージの名前・バージョン・ライセンス・ライセンスの本文を、名前の順に `outfile` に書き込む。複数の `metafile` で同じパッケージは 1 回だけ記載する */
-export async function writeThirdPartyLicenses(options: {
+export const writeThirdPartyLicenses = async (options: {
   /** まとめた esbuild の出力 */
   metafiles: Metafile[];
   /** 作業ツリーの場所 */
   root: string;
   /** 書き込むファイルの `root` からのパス */
   outfile: string;
-}): Promise<void> {
+}): Promise<void> => {
   const { metafiles, root, outfile } = options;
   const bundled = new Set(metafiles.flatMap(listBundledPackages));
   const embedded = new Set(
@@ -126,10 +126,10 @@ export async function writeThirdPartyLicenses(options: {
       : readEmbeddedLicenseBlock({ root, name }),
   );
   writeFileSync(join(root, outfile), blocks.join("\n\n"));
-}
+};
 
 /** 作業ツリーの `tsc` を実行し、`src/index.ts` から辿れる型定義を `dist/` に書き込む。`tsc` が失敗したら、その出力を含む例外を投げる */
-export async function emitDeclarations(root: string): Promise<void> {
+export const emitDeclarations = async (root: string): Promise<void> => {
   try {
     await execFileAsync(
       join(root, "node_modules", ".bin", "tsc"),
@@ -143,16 +143,16 @@ export async function emitDeclarations(root: string): Promise<void> {
     };
     throw new Error(`tsc が失敗した:\n${stdout}${stderr}`);
   }
-}
+};
 
 /** ビュー・コメント・map の部品のモジュール `src/views/index.ts`・`src/comments/index.ts`・`src/map/index.ts` を `dist/view.js`・`dist/comments.js`・`dist/map.js` にまとめる。使用する関数はそれぞれのファイルにまとめ、`dist/index.js` は読み込まない。ソースが無ければ何も書き込まない */
-async function buildParts({
+const buildParts = async ({
   version,
   root,
 }: {
   version: string;
   root: string;
-}): Promise<Record<string, number>> {
+}): Promise<Record<string, number>> => {
   const entryPoints = [
     { in: "src/views/index.ts", out: "view" },
     { in: "src/comments/index.ts", out: "comments" },
@@ -180,16 +180,16 @@ async function buildParts({
       output.bytes,
     ]),
   );
-}
+};
 
 /** 書き出した HTML の起動の処理 `src/viewer/index.ts` と `src/viewer/viewer.css` を `dist/viewer.js` と `dist/viewer.css` にまとめる。ソースが無ければ何も書き込まない */
-async function buildViewer({
+const buildViewer = async ({
   version,
   root,
 }: {
   version: string;
   root: string;
-}): Promise<Record<string, number>> {
+}): Promise<Record<string, number>> => {
   const entryPoints = [
     { in: "src/viewer/index.ts", out: "viewer" },
     { in: "src/viewer/viewer.css", out: "viewer" },
@@ -216,16 +216,16 @@ async function buildViewer({
       output.bytes,
     ]),
   );
-}
+};
 
 /** CLI の `src/cli/main.ts` を Node で動く `dist/cli.js` にまとめる（`yaml` と `esbuild` はまとめない）。出力のパスとバイト数と、ライセンスを記載するための esbuild の出力を返却する。ソースが無ければ何も書き込まず、出力を持たない */
-async function buildCli({
+const buildCli = async ({
   version,
   root,
 }: {
   version: string;
   root: string;
-}): Promise<{ outputs: Record<string, number>; metafile?: Metafile }> {
+}): Promise<{ outputs: Record<string, number>; metafile?: Metafile }> => {
   if (!existsSync(join(root, "src", "cli", "main.ts"))) {
     return { outputs: {} };
   }
@@ -254,13 +254,13 @@ async function buildCli({
     ),
     metafile: result.metafile,
   };
-}
+};
 
 /** `migrations/` の直下のフォルダのうち、`scripts` のどれかを持ち、フォルダの名前が `versionTags` のタグに無い（出していないバージョンの）フォルダを、`migrations/{名前}` のパスで名前の順に返却する */
-export async function unreleasedMigrationFolders(options: {
+export const unreleasedMigrationFolders = async (options: {
   root: string;
   scripts: readonly string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const migrations = join(options.root, "migrations");
   const released = new Set(await versionTags(options.root));
   return readdirSync(migrations, { withFileTypes: true })
@@ -274,16 +274,16 @@ export async function unreleasedMigrationFolders(options: {
     )
     .map((entry) => `migrations/${entry.name}`)
     .sort();
-}
+};
 
 /** `src/render/legacy-marks.ts` を、依存を含めて Node で動く 1 つのファイルにまとめ、`unreleasedMigrationFolders` が返却する `marker-json.mjs` を持つ出していないバージョンのフォルダごとに `legacy-marks.js` として書き込み、まとめた依存のライセンスを同じフォルダの `LICENSES_FILE` に書き込み、書き込んだ `legacy-marks.js` のパスを返却する。ソースが無ければ何も書き込まない（今の書き方を読む処理を消した後も、書き込み済みのファイルで移行の手順が動く） */
-export async function buildLegacyMarks({
+export const buildLegacyMarks = async ({
   version,
   root,
 }: {
   version: string;
   root: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const migrations = join(root, "migrations");
   if (
     !existsSync(join(root, "src", "render", "legacy-marks.ts")) ||
@@ -317,16 +317,16 @@ export async function buildLegacyMarks({
     });
   }
   return folders.map((folder) => `${folder}/${LEGACY_MARKS_FILE}`);
-}
+};
 
 /** `src/map/convert.ts` の `convertRetiredDiagrams`・`convertRetiredEr` と、拡張の `directive` と設定を読み込む `loadExtensionDirectives`・`loadConfig` を、Node で動く 1 つのファイルにまとめ、`unreleasedMigrationFolders` が返却する `retired-diagrams.mjs` か `retired-er.mjs` を持つ出していないバージョンのフォルダごとに `retired-diagrams.js` として書き込み、まとめた依存のライセンスを同じフォルダの `LICENSES_FILE` に書き込み、書き込んだ `retired-diagrams.js` のパスを返却する。ソースが無ければ何も書き込まない（廃止の前の定義を読む処理を消した後も、書き込み済みのファイルで移行の手順が動く） */
-export async function buildRetiredDiagrams({
+export const buildRetiredDiagrams = async ({
   version,
   root,
 }: {
   version: string;
   root: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const migrations = join(root, "migrations");
   if (
     !existsSync(join(root, "src", "map", "convert.ts")) ||
@@ -384,16 +384,16 @@ export async function buildRetiredDiagrams({
     });
   }
   return folders.map((folder) => `${folder}/${RETIRED_DIAGRAMS_FILE}`);
-}
+};
 
 /** esbuild で `src/index.ts` と `src/index.css` を、バージョンを埋めた `dist/` にまとめ、型定義を書き込み、配布物と CLI にまとめた依存のライセンスを書き込む */
-export async function buildDist({
+export const buildDist = async ({
   version,
   root,
 }: {
   version: string;
   root: string;
-}): Promise<Record<string, number>> {
+}): Promise<Record<string, number>> => {
   const result = await build({
     absWorkingDir: root,
     entryPoints: ["src/index.ts", "src/index.css"],
@@ -431,33 +431,33 @@ export async function buildDist({
     join(root, "dist", LICENSES_FILE),
   ).size;
   return outputs;
-}
+};
 
 /** 出力ファイルのうち `UNSIZED_OUTPUTS` に無く上限を超えたものを返却する */
-export function findTooLargeOutputs({
+export const findTooLargeOutputs = ({
   outputs,
   maxBytes,
 }: {
   outputs: Record<string, number>;
   maxBytes: number;
-}): Array<{ path: string; bytes: number }> {
+}): Array<{ path: string; bytes: number }> => {
   return Object.entries(outputs)
     .filter(
       ([path, bytes]) => !UNSIZED_OUTPUTS.includes(path) && bytes > maxBytes,
     )
     .map(([path, bytes]) => ({ path, bytes }));
-}
+};
 
 /** 問題を標準エラーへ 1 行ずつ出し、問題が無ければ `true` を返却する */
-function reportProblems(problems: string[]): boolean {
+const reportProblems = (problems: string[]): boolean => {
   for (const problem of problems) {
     console.error(problem);
   }
   return problems.length === 0;
-}
+};
 
 /** `dist/` を書き込んでサイズと対応ブラウザの下限を検査し、プラグインをビルドする。どれかで問題があれば `false` を返却する */
-async function buildAndCheck({
+const buildAndCheck = async ({
   version,
   root,
   maxBytes,
@@ -465,7 +465,7 @@ async function buildAndCheck({
   version: string;
   root: string;
   maxBytes: number;
-}): Promise<boolean> {
+}): Promise<boolean> => {
   const outputs = await buildDist({ version, root });
   const tooLarge = findTooLargeOutputs({ outputs, maxBytes });
   const sized = reportProblems(
@@ -489,10 +489,10 @@ async function buildAndCheck({
     return false;
   }
   return reportProblems(await buildPlugin({ version, root }));
-}
+};
 
 /** 設定の JSON Schema の `features` の機能ごとの説明と既定を、機能の定義の並びで置き換える。書き換えたら `true`、中身が変わらないか Schema が無いときは `false` */
-export function writeConfigFeatures(root: string): boolean {
+export const writeConfigFeatures = (root: string): boolean => {
   const path = join(root, "schemas", "mdmark.config.schema.json");
   if (!existsSync(path)) {
     return false;
@@ -516,10 +516,10 @@ export function writeConfigFeatures(root: string): boolean {
   }
   writeFileSync(path, after);
   return true;
-}
+};
 
 /** 前回の `dist/` とプラグインの生成物を削除してから、バージョンを決めて検査し、設定の JSON Schema の `features` を機能の定義から書き込み、移行の手順を点検し、`dist/` を書き込んでサイズと対応ブラウザの下限を検査し、プラグインをビルドし、終了コードを返却する */
-export async function main({
+export const main = async ({
   argv,
   options = {
     root: process.cwd(),
@@ -531,7 +531,7 @@ export async function main({
     root: string;
     maxBytes: number;
   };
-}): Promise<0 | 1> {
+}): Promise<0 | 1> => {
   const { root, maxBytes } = options;
   const distDir = join(root, "dist");
   // 失敗したときに前回の配布物が残らないよう、最初に削除する
@@ -553,7 +553,7 @@ export async function main({
   rmSync(distDir, { recursive: true, force: true });
   removePluginOutputs(root);
   return 1;
-}
+};
 
 // `node scripts/build.ts` で入口として実行されたときだけ実行する
 if (import.meta.main) {

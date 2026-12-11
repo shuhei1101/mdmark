@@ -21,17 +21,17 @@ const TIP_OPEN_CELL_CLASS = "is-tip-open";
 const OPEN_TIP_SELECTOR = ".mdmark-term-wrap.is-open, .mdmark-fn-ref.is-open";
 
 /** 開いたツールチップを持つ要素が表のセルの中にあれば、セルに `is-tip-open` を付ける */
-function markTipCell(element: HTMLElement): void {
+const markTipCell = (element: HTMLElement): void => {
   element.closest("th, td")?.classList.add(TIP_OPEN_CELL_CLASS);
-}
+};
 
 /** 閉じた後、表のセルの中に開いたツールチップが残っていなければ、セルの `is-tip-open` を削除する */
-function unmarkTipCell(element: HTMLElement): void {
+const unmarkTipCell = (element: HTMLElement): void => {
   const cell = element.closest("th, td");
   if (cell && !cell.querySelector(OPEN_TIP_SELECTOR)) {
     cell.classList.remove(TIP_OPEN_CELL_CLASS);
   }
-}
+};
 
 // もう一度振る `id` の頭（長い頭から適用する）。注記は脚注の部品と同じ要素で、map の図の持ち主を含む
 const ID_PREFIXES = [
@@ -54,11 +54,11 @@ const POINTER_ATTRIBUTES = ["aria-describedby", "aria-details"];
 let attachCounter = 0;
 
 /** もう一度振った `id` を指す `href`。まだ描かれていない持ち主へ戻るリンクは、持ち主の `id` を図を描くときに合わせる値にする。変えないリンクは `undefined` */
-function renumberedHref(options: {
+const renumberedHref = (options: {
   href: string;
   renamed: Map<string, string>;
   base: number;
-}): string | undefined {
+}): string | undefined => {
   const { href, renamed, base } = options;
   const target = renamed.get(href.slice(1));
   if (href.startsWith("#") && target !== undefined) {
@@ -68,16 +68,16 @@ function renumberedHref(options: {
     return `#${OWNER_PREFIX}${base}-${href.slice(OWNER_PREFIX.length + 1)}`;
   }
   return undefined;
-}
+};
 
 /** 番号・ツールチップ・一覧の項目の `id` を、ページの中で一意な値にもう一度振り、それを指す `href`・`aria-describedby`・`aria-details` も修正する */
-function renumberIds({
+const renumberIds = ({
   root,
   base,
 }: {
   root: HTMLElement;
   base: number;
-}): void {
+}): void => {
   const renamed = new Map<string, string>();
   for (const element of root.querySelectorAll<HTMLElement>(
     `.mdmark-fn-link[id], .mdmark-fn-tip[id], .mdmark-fn-item[id], [id^="${OWNER_PREFIX}"]`,
@@ -108,13 +108,13 @@ function renumberIds({
       }
     }
   }
-}
+};
 
 /** ツールチップを番号の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する */
-function place(options: {
+const place = (options: {
   ref: HTMLElement;
   placement: TooltipPlacement;
-}): void {
+}): void => {
   const { ref, placement } = options;
   const anchor = ref.querySelector(".mdmark-fn-link")?.getBoundingClientRect();
   const tip = ref.querySelector<HTMLElement>(".mdmark-fn-tip");
@@ -140,10 +140,10 @@ function place(options: {
   tip.style.top = `${below ? anchor.bottom : anchor.top - height}px`;
   tip.style.bottom = "auto";
   tip.style.left = `${Math.max(left, VIEWPORT_MARGIN_PX)}px`;
-}
+};
 
 /** ツールチップの配置した位置を削除する */
-function clearPlace(ref: HTMLElement): void {
+const clearPlace = (ref: HTMLElement): void => {
   const tip = ref.querySelector<HTMLElement>(".mdmark-fn-tip");
   if (tip) {
     tip.style.position = "";
@@ -151,31 +151,31 @@ function clearPlace(ref: HTMLElement): void {
     tip.style.bottom = "";
     tip.style.left = "";
   }
-}
+};
 
 /** `root` の中から、`href` の最後の `#` の後ろの `id` の要素を参照する。まとめた HTML は同じ文書の中のアンカーを `#/{文書のパス}#{id}` に書き換える */
-function targetOf({
+const targetOf = ({
   root,
   link,
 }: {
   root: HTMLElement;
   link: Element;
-}): HTMLElement | null {
+}): HTMLElement | null => {
   const href = link.getAttribute("href") ?? "";
   return href.startsWith("#")
     ? root.querySelector<HTMLElement>(
         `[id="${CSS.escape(href.slice(href.lastIndexOf("#") + 1))}"]`,
       )
     : null;
-}
+};
 
 /** mount が描いた脚注の番号と注記のマーカーにツールチップを開閉する操作を、番号・マーカーと末尾の一覧の項目（注記は map の図の持ち主も）に行き来する操作を付け、削除する関数を返却する */
-export function attachFootnotes(options: {
+export const attachFootnotes = (options: {
   /** 描いた文書の要素 */
   root: HTMLElement;
   /** ツールチップを先に出す側 */
   placement: TooltipPlacement;
-}): () => void {
+}): (() => void) => {
   const { root, placement } = options;
   attachCounter += 1;
   renumberIds({ root, base: attachCounter });
@@ -394,4 +394,4 @@ export function attachFootnotes(options: {
       clearTimeout(timer);
     }
   };
-}
+};

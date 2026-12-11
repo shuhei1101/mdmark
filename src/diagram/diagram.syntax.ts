@@ -37,41 +37,41 @@ export const DIAGRAM_META = "diagram";
 export const PARAM_COUNT_META = "params";
 
 /** 範囲の言語 `json` のコードブロック */
-export function jsonFences(tokens: Token[]): Token[] {
+export const jsonFences = (tokens: Token[]): Token[] => {
   return tokens.filter(
     (token) =>
       token.type === "fence" && token.info.trim().split(/\s+/)[0] === "json",
   );
-}
+};
 
 /** 範囲の言語 `json` のコードブロックの中身 */
-function jsonBlocks(tokens: Token[]): string[] {
+const jsonBlocks = (tokens: Token[]): string[] => {
   return jsonFences(tokens).map((token) => token.content);
-}
+};
 
 /** 廃止した図の範囲の記載の警告の本文 */
-export function retiredDiagramMessage(
+export const retiredDiagramMessage = (
   directive: RetiredDiagramDirective,
-): string {
+): string => {
   return `\`<!-- ${directive} -->\` の図の記載方法は廃止しました。\`mdmark upgrade\` を実行すると、map の範囲（Mermaid と補足）へ書き換えます。この図は描いていません。`;
-}
+};
 
 /** 埋め込んだ HTML の中の廃止した図の要素（`<mdmark-flow>`・`<mdmark-sequence>`）の記載の警告の本文 */
-export function retiredElementMessage(
+export const retiredElementMessage = (
   directive: RetiredDiagramDirective,
-): string {
+): string => {
   return `\`<mdmark-${directive}>\` の要素は廃止しました。埋め込んだ HTML の外に \`<!-- map -->\` の範囲で記載し直してください。この図は描いていません。`;
-}
+};
 
 /** 廃止した図の部品のマーカーの名前か */
-export function isRetiredDiagram(
+export const isRetiredDiagram = (
   name: string,
-): name is RetiredDiagramDirective {
+): name is RetiredDiagramDirective => {
   return (RETIRED_DIAGRAM_DIRECTIVES as readonly string[]).includes(name);
-}
+};
 
 /** 拡張に無い廃止した図の範囲を、範囲の中身ごと廃止した図の記載の警告に置き換える（機能 `diagrams` のオン・オフによらない） */
-function replaceRetiredDiagrams(state: StateCore): void {
+const replaceRetiredDiagrams = (state: StateCore): void => {
   const tokens = state.tokens;
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
@@ -97,7 +97,7 @@ function replaceRetiredDiagrams(state: StateCore): void {
     index = closeIndex < 0 ? tokens.length : closeIndex;
   }
   state.tokens = out;
-}
+};
 
 /** 図の部品を描くときに、文書の全ての図で共通に使用するもの */
 type DiagramContext = {
@@ -106,18 +106,18 @@ type DiagramContext = {
 };
 
 /** 開きの図の部品のマーカーなら、マーカーの名前を返却する */
-function openDiagramDirective(
+const openDiagramDirective = (
   token: Token | undefined,
-): DiagramDirective | undefined {
+): DiagramDirective | undefined => {
   const mark = markOf(token);
   if (!mark || mark.closing || !Object.hasOwn(DIAGRAM_DIRECTIVES, mark.name)) {
     return undefined;
   }
   return mark.name as DiagramDirective;
-}
+};
 
 /** 読み込んだ定義を、図か操作できる部品の HTML にする。操作できる部品の定義は文書の環境に追加する */
-function diagramHtml({
+const diagramHtml = ({
   directive,
   definition,
   context,
@@ -125,7 +125,7 @@ function diagramHtml({
   directive: DiagramDirective;
   definition: NonNullable<ReturnType<typeof readDefinition>["definition"]>;
   context: DiagramContext;
-}): string {
+}): string => {
   const { env, resizable } = context;
   env.diagramCount = (env.diagramCount ?? 0) + 1;
   const count = env.diagramCount;
@@ -147,10 +147,10 @@ function diagramHtml({
     id: `${DIAGRAM_ID_PREFIX}-${count}`,
     resizable,
   });
-}
+};
 
 /** 図の部品の範囲 1 つの定義を読み込み、図か操作できる部品のトークンにする。読み込めない定義は記載の警告にする */
-function diagramToken({
+const diagramToken = ({
   state,
   range,
   context,
@@ -158,7 +158,7 @@ function diagramToken({
   state: StateCore;
   range: { token: Token; directive: DiagramDirective; blocks: string[] };
   context: DiagramContext;
-}): Token {
+}): Token => {
   const { token, directive, blocks } = range;
   const result = readDefinition({ directive, blocks });
   const definition = result.definition;
@@ -182,10 +182,10 @@ function diagramToken({
     [PARAM_COUNT_META]: directive === "param" ? 1 : 0,
   };
   return block;
-}
+};
 
 /** 拡張に無い廃止した図の範囲を記載の警告にする。`diagrams` がオンなら、図の部品のマーカーの範囲の `json` のコードブロックを定義として読み込み、図か操作できる部品の HTML にする。読み込めない定義は記載の警告にする。範囲の中身は出力に残さない。オフのときはマーカーだけを取り除く */
-export function buildDiagrams(state: StateCore): void {
+export const buildDiagrams = (state: StateCore): void => {
   replaceRetiredDiagrams(state);
   if (!featureOn({ state, name: "diagrams" })) {
     return;
@@ -229,7 +229,7 @@ export function buildDiagrams(state: StateCore): void {
     index = end;
   }
   state.tokens = out;
-}
+};
 
 /** 点検と移行の手順が読み込む図の部品の範囲: マーカーの名前・開きと閉じのマーカーの行の番号（1 から。閉じが無ければ文書の最後の行）・範囲の `json` のコードブロックの中身 */
 export type DiagramBlocks = {
@@ -240,9 +240,9 @@ export type DiagramBlocks = {
 };
 
 /** 生の HTML のブロックがマーカー 1 つだけのとき、そのマーカーの名前と閉じのマーカーか */
-function blockMark(
+const blockMark = (
   token: Token,
-): { name: string; closing: boolean } | undefined {
+): { name: string; closing: boolean } | undefined => {
   if (token.type !== "html_block") {
     return undefined;
   }
@@ -256,12 +256,12 @@ function blockMark(
     return undefined;
   }
   return { name: only[2] ?? "", closing: only[1] === "/" };
-}
+};
 
 /** 図の部品か廃止した図の部品の開きのマーカーなら、そのマーカーを返却する */
-function openBlockMark(
+const openBlockMark = (
   token: Token | undefined,
-): { name: string; closing: boolean } | undefined {
+): { name: string; closing: boolean } | undefined => {
   const mark = token ? blockMark(token) : undefined;
   if (!mark || mark.closing) {
     return undefined;
@@ -270,10 +270,10 @@ function openBlockMark(
     isRetiredDiagram(mark.name)
     ? mark
     : undefined;
-}
+};
 
 /** `index` の開きのマーカーと同じ名前・同じ深さの閉じのマーカーの位置を返却する。無ければ `tokens.length` */
-function findBlockClose({
+const findBlockClose = ({
   tokens,
   index,
   name,
@@ -281,7 +281,7 @@ function findBlockClose({
   tokens: Token[];
   index: number;
   name: string;
-}): number {
+}): number => {
   const level = tokens[index]?.level;
   for (let next = index + 1; next < tokens.length; next++) {
     const candidate = tokens[next];
@@ -291,10 +291,10 @@ function findBlockClose({
     }
   }
   return tokens.length;
-}
+};
 
 /** Markdown の図の部品のマーカーと廃止した図の部品のマーカーの範囲ごとに、マーカーの名前・開きと閉じのマーカーの行の番号・`json` のコードブロックの中身を返却する（`buildDiagrams` と同じ範囲の読み込み方。埋め込んだ HTML の中の custom element は返却しない） */
-export function findDiagramBlocks(markdown: string): DiagramBlocks[] {
+export const findDiagramBlocks = (markdown: string): DiagramBlocks[] => {
   const tokens = new MarkdownIt({ html: true }).parse(markdown, {});
   const lines = markdown.split("\n");
   const lastLine = lines.at(-1) === "" ? lines.length - 1 : lines.length;
@@ -318,4 +318,4 @@ export function findDiagramBlocks(markdown: string): DiagramBlocks[] {
     index = end;
   }
   return found;
-}
+};

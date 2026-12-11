@@ -16,7 +16,7 @@ export type TestIo = {
 export type PayloadView = ExportPayload;
 
 /** テストごとに作った一時フォルダを削除する。一時フォルダを作る関数を返却する */
-export function useTempDirs(): () => Promise<string> {
+export const useTempDirs = (): (() => Promise<string>) => {
   const created: string[] = [];
   afterEach(async () => {
     await Promise.all(
@@ -28,26 +28,28 @@ export function useTempDirs(): () => Promise<string> {
     created.push(dir);
     return dir;
   };
-}
+};
 
 /** フォルダの下にファイルを書き込む（親のフォルダは作る） */
-export async function writeFiles(
+export const writeFiles = async (
   root: string,
   files: Record<string, string | Uint8Array>,
-): Promise<void> {
+): Promise<void> => {
   for (const [path, content] of Object.entries(files)) {
     const file = join(root, path);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content);
   }
-}
+};
 
 /** 出力を配列に貯める入出力を作る */
-export function createIo(cwd: string): {
+export const createIo = (
+  cwd: string,
+): {
   io: TestIo;
   stdout: string[];
   stderr: string[];
-} {
+} => {
   const stdout: string[] = [];
   const stderr: string[] = [];
   return {
@@ -59,7 +61,7 @@ export function createIo(cwd: string): {
     stdout,
     stderr,
   };
-}
+};
 
 /** 呼ばれたら失敗にする質問（質問が出ないはずの場面で指定する） */
 export const failingAsk: Prompter = async (question) => {
@@ -67,10 +69,12 @@ export const failingAsk: Prompter = async (question) => {
 };
 
 /** 決めた回答を問われた順に返却する質問と、問われた文を貯める配列を作る */
-export function createAnswers(answers: Array<string | undefined>): {
+export const createAnswers = (
+  answers: Array<string | undefined>,
+): {
   ask: Prompter;
   asked: string[];
-} {
+} => {
   const queue = [...answers];
   const asked: string[] = [];
   return {
@@ -80,10 +84,10 @@ export function createAnswers(answers: Array<string | undefined>): {
     },
     asked,
   };
-}
+};
 
 /** 書き出した HTML から、埋めた中身（`#mdmark-payload` か、隠した書き出しの `#zq-payload` の JSON）を読み込む */
-export function readPayload(html: string): PayloadView {
+export const readPayload = (html: string): PayloadView => {
   const match =
     /<script[^>]*id="(?:mdmark|zq)-payload"[^>]*>([\s\S]*?)<\/script>/.exec(
       html,
@@ -92,17 +96,17 @@ export function readPayload(html: string): PayloadView {
     throw new Error("#mdmark-payload（隠した書き出しは #zq-payload）が無い");
   }
   return JSON.parse(match[1]) as PayloadView;
-}
+};
 
 /** 中身を短くした dist/ を配置し、そのフォルダの絶対パスを返却する */
-export async function writeDist(root: string): Promise<string> {
+export const writeDist = async (root: string): Promise<string> => {
   await writeFiles(root, {
     "dist/index.css": "/* dist css */",
     "dist/viewer.js": "export async function startViewer() {}",
     "dist/view.js": "export const drawView = () => () => {};",
   });
   return join(root, "dist");
-}
+};
 
 /** ずれの無い索引（文書 a・b を記載する） */
 export const CLEAN_INDEX = [

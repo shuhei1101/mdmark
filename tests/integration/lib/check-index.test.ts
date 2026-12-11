@@ -14,13 +14,13 @@ type Built = {
 };
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** 用語集の表を 1 つ持つ本文。`rows` は `[用語, 意味]` の並びで、最初の行が 5 行目になる */
-function glossaryDocument(rows: Array<[string, string]>): string {
+const glossaryDocument = (rows: Array<[string, string]>): string => {
   return [
     '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
     "",
@@ -31,7 +31,7 @@ function glossaryDocument(rows: Array<[string, string]>): string {
     "<!-- /glossary -->",
     "",
   ].join("\n");
-}
+};
 
 // ずれの無い索引と文書で空の一覧を返却する（正常系）
 test("test_normal", async () => {

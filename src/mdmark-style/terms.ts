@@ -54,13 +54,13 @@ const MD = new MarkdownIt({ html: true });
 const INLINE_EXCLUDED = /`[^`]*`|!?\[[^\]]*\]\([^)]*\)|<[a-z][\w+.-]*:[^>]*>/gi;
 
 /** YAML のファイルを読み込む。無いか読めなければ GlossaryError */
-async function readYaml({
+const readYaml = async ({
   $,
   path,
 }: {
   $: GlossaryEngine;
   path: string;
-}): Promise<unknown> {
+}): Promise<unknown> => {
   let text: string;
   try {
     text = await $.fs.read(path);
@@ -78,7 +78,7 @@ async function readYaml({
       `mdmark-style の用語集を読めない: ${path}（${reason}）`,
     );
   }
-}
+};
 
 /** glob を、`**` が `/` をまたぎ、`*`・`?` がまたがない正規表現にする */
 const globToRegExp = (glob: string): RegExp => {
@@ -100,11 +100,11 @@ const globToRegExp = (glob: string): RegExp => {
 };
 
 /** フォルダの下のファイルを、フォルダからの相対パスで全て返却する */
-async function listFiles(
+const listFiles = async (
   $: GlossaryEngine,
   dir: string,
   prefix = "",
-): Promise<string[]> {
+): Promise<string[]> => {
   const entries = await $.fs.list(prefix === "" ? dir : `${dir}/${prefix}`);
   const files: string[] = [];
   for (const entry of entries) {
@@ -116,16 +116,16 @@ async function listFiles(
     }
   }
   return files;
-}
+};
 
 /** `aliases` の行の `paths` に該当する YAML を読み込み、エイリアスを作る */
-async function loadAliases({
+const loadAliases = async ({
   $,
   options,
 }: {
   $: GlossaryEngine;
   options: { rows: unknown[]; configDir: string };
-}): Promise<MdmarkAlias[]> {
+}): Promise<MdmarkAlias[]> => {
   const { rows, configDir } = options;
   const sources: MdmarkAliasSource[] = [];
   let files: string[] | undefined;
@@ -158,16 +158,16 @@ async function loadAliases({
     }
   }
   return buildAliases({ rows, sources }).aliases;
-}
+};
 
 /** `glossary` の `mdmark.config.yaml` と、その `index`・`aliases` の行が指すファイル・索引の文書を、呼ばれるたびに `$.fs` で読み込む */
-export async function loadGlossary({
+export const loadGlossary = async ({
   $,
   options,
 }: {
   $: GlossaryEngine;
   options: { configPath: string };
-}): Promise<Glossary> {
+}): Promise<Glossary> => {
   const { configPath } = options;
   const raw = await readYaml({ $, path: configPath });
   const config = (
@@ -196,7 +196,7 @@ export async function loadGlossary({
     ? await loadAliases({ $, options: { rows: config.aliases, configDir } })
     : [];
   return { index, documents, config, aliases };
-}
+};
 
 /** 見出し・表・コードの行（1 から）の集合 */
 const excludedLines = (text: string): Set<number> => {

@@ -51,9 +51,9 @@ export const PORT_IN_USE_MESSAGE =
 const BODYLESS_METHODS = ["GET", "HEAD"];
 
 /** 端末の設定を読み込む。読み込めなければ `undefined` にする（読み込めないことは `mdmark check` が通知する） */
-async function readServeSettings(
+const readServeSettings = async (
   env: NodeJS.ProcessEnv,
-): Promise<Record<string, unknown> | undefined> {
+): Promise<Record<string, unknown> | undefined> => {
   try {
     const settings = await readYamlFile({
       path: resolveSetupPaths(env).settingsPath,
@@ -66,25 +66,25 @@ async function readServeSettings(
     }
     throw error;
   }
-}
+};
 
 /** `MDMARK_LAUNCHER` と端末の設定の unit の名前・tmux のセッション名から、常駐サーバーが動いている場所の文を作る */
-async function readServeLocation(env: NodeJS.ProcessEnv): Promise<string> {
+const readServeLocation = async (env: NodeJS.ProcessEnv): Promise<string> => {
   const settings = await readServeSettings(env);
   return describeServerLocation({
     launcher: env.MDMARK_LAUNCHER,
     unit: readUnitName(settings),
     session: readSessionName(settings),
   });
-}
+};
 
 /** パス・Host・Origin を確認し、通った要求だけを MCP のハンドラーへ指定する。パスが違えば 404、Host か Origin が localhost でなければ 403 を返却する */
-export async function routeRequest(options: {
+export const routeRequest = async (options: {
   /** 組み込みの `Request` にした要求 */
   request: Request;
   /** `createMcpHandler` が返却したハンドラー */
   handler: McpHttpHandler;
-}): Promise<Response> {
+}): Promise<Response> => {
   const { request, handler } = options;
   if (new URL(request.url).pathname !== MCP_PATH) {
     return new Response("Not Found", { status: 404 });
@@ -96,15 +96,15 @@ export async function routeRequest(options: {
     return rejected;
   }
   return handler.fetch(request);
-}
+};
 
 /** `node:http` の要求を、メソッド・ヘッダー・本文を移した組み込みの `Request` にする */
-export function toRequest(options: {
+export const toRequest = (options: {
   /** 受けた要求 */
   req: IncomingMessage;
   /** 待ち受けているポート */
   port: number;
-}): Request {
+}): Request => {
   const { req, port } = options;
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
@@ -127,15 +127,15 @@ export function toRequest(options: {
     duplex: "half",
   };
   return new Request(url, init);
-}
+};
 
 /** 組み込みの `Response` のステータスとヘッダーを記載し、本文を読み込みながら `res` に実行して閉じる。実行している間に相手が切れたら本文を読み込むのをやめる */
-export async function writeResponse(options: {
+export const writeResponse = async (options: {
   /** 返却する応答 */
   response: Response;
   /** 書き込む先 */
   res: ServerResponse;
-}): Promise<void> {
+}): Promise<void> => {
   const { response, res } = options;
   // 同じ名前のヘッダー（set-cookie）を別々の行で記載するため、名前と値の並びで指定する
   res.writeHead(response.status, [...response.headers].flat());
@@ -153,16 +153,16 @@ export async function writeResponse(options: {
     res.write(value);
   }
   res.end();
-}
+};
 
 /** 要求を変換して振り分け、応答を記載する。想定しない例外は標準エラーに書き込み、その要求だけを 500 にする */
-async function respond(options: {
+const respond = async (options: {
   handler: McpHttpHandler;
   req: IncomingMessage;
   res: ServerResponse;
   port: number;
   stderr: (line: string) => void;
-}): Promise<void> {
+}): Promise<void> => {
   const { handler, req, res, port, stderr } = options;
   try {
     const response = await routeRequest({
@@ -179,10 +179,10 @@ async function respond(options: {
     }
     res.end();
   }
-}
+};
 
 /** `mdmark serve` の本体。`LISTEN_HOST` の `MCP_PATH` で待ち受け、`signal` が止める合図になったら閉じて 0 を返却する。ポートが使用されていれば理由を標準エラーに書き込んで 1 を返却する */
-export async function runServe(options: {
+export const runServe = async (options: {
   /** 環境変数 */
   env: NodeJS.ProcessEnv;
   /** `mdmark serve` を起動したパッケージの直下 */
@@ -195,7 +195,7 @@ export async function runServe(options: {
   stdout: (line: string) => void;
   /** 標準エラーへ 1 行書く */
   stderr: (line: string) => void;
-}): Promise<0 | 1> {
+}): Promise<0 | 1> => {
   const { env, packageDir, version, signal, stdout, stderr } = options;
   const port = readPort({ env });
   const roots: ServerRoots = {
@@ -249,4 +249,4 @@ export async function runServe(options: {
     server.closeAllConnections();
   });
   return 0;
-}
+};

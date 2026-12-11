@@ -11,20 +11,22 @@ const BADGE_PREFIX = "badge:";
 const ESCAPED_PREFIX = "badge\\:";
 
 /** 最初の `:` の前が色の名前なら色とラベルに分け、そうでなければ全てをラベルにする */
-export function splitBadgeColor(text: string): {
+export const splitBadgeColor = (
+  text: string,
+): {
   color?: ColorName;
   label: string;
-} {
+} => {
   const at = text.indexOf(":");
   const head = text.slice(0, at);
   if (at < 0 || !isColorName(head)) {
     return { label: text };
   }
   return { color: head, label: text.slice(at + 1) };
-}
+};
 
 /** `badge` がオンなら、頭が `badge:` で後ろに空白以外の文字を持つ行内のコードをバッジにし、`badge\:` のものは `\` を削除したコードにする */
-export function buildBadges(state: StateCore): void {
+export const buildBadges = (state: StateCore): void => {
   if (!featureOn({ state, name: "badge" })) {
     return;
   }
@@ -46,4 +48,4 @@ export function buildBadges(state: StateCore): void {
       }
     }
   }
-}
+};

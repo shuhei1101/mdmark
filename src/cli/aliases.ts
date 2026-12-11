@@ -11,15 +11,15 @@ import type { LoadedConfig } from "./config.ts";
 import { globFiles } from "./documents.ts";
 
 /** 値がキーと値の組か */
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
 /** 読み込む `aliases` の行か（`enabled: false`・`id` が空・`paths` が無い・前の行と同じ `id` の行は、`buildAliases` が使用しないためファイルも読み込まない） */
-function isReadRow(
+const isReadRow = (
   row: unknown,
   rowIds: Set<string>,
-): row is Record<string, unknown> & { id: string; paths: unknown[] } {
+): row is Record<string, unknown> & { id: string; paths: unknown[] } => {
   return (
     isRecord(row) &&
     row.enabled !== false &&
@@ -28,16 +28,16 @@ function isReadRow(
     Array.isArray(row.paths) &&
     !rowIds.has(row.id)
   );
-}
+};
 
 /** glob の並びに該当したファイル（重なりを除き、glob の順） */
-async function filesOf({
+const filesOf = async ({
   dir,
   patterns,
 }: {
   dir: string;
   patterns: string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const files: string[] = [];
   for (const pattern of patterns) {
     for (const file of await globFiles({ cwd: dir, pattern, exclude: [] })) {
@@ -47,14 +47,14 @@ async function filesOf({
     }
   }
   return files;
-}
+};
 
 /** YAML を読み込む。YAML として読めなければ、ずれを返却する */
-async function readAliasFile(options: {
+const readAliasFile = async (options: {
   absolute: string;
   file: string;
   rowId: string;
-}): Promise<{ source: MdmarkAliasSource } | { issue: CheckIssue }> {
+}): Promise<{ source: MdmarkAliasSource } | { issue: CheckIssue }> => {
   const { absolute, file, rowId } = options;
   try {
     const data: unknown = parse(await readFile(absolute, "utf8"));
@@ -74,14 +74,16 @@ async function readAliasFile(options: {
       },
     };
   }
-}
+};
 
 /** 設定の `aliases` の行の `paths` を設定ファイルのフォルダから参照して YAML を読み込み、`buildAliases` に指定して、エイリアスとずれと、該当した YAML の絶対パスを返却する。設定に `aliases` が無ければファイルを読み込まず `undefined` を返却する */
-export async function loadAliases(loaded: LoadedConfig): Promise<{
+export const loadAliases = async (
+  loaded: LoadedConfig,
+): Promise<{
   aliases: MdmarkAlias[] | undefined;
   issues: CheckIssue[];
   files: string[];
-}> {
+}> => {
   const rows = loaded.config.aliases;
   if (rows === undefined) {
     return { aliases: undefined, issues: [], files: [] };
@@ -126,4 +128,4 @@ export async function loadAliases(loaded: LoadedConfig): Promise<{
     issues: [...readIssues, ...built.problems],
     files: [...matched],
   };
-}
+};

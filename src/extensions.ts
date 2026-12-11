@@ -50,7 +50,7 @@ export const RESERVED_DIRECTIVES: ReadonlySet<string> = reservedDirectives();
 const extensions = new Map<string, MdmarkExtension>();
 
 /** 拡張の `name`・`directive`・`load`・`schema`・`toMarkdown` が型に合わなければ、合わないところの文言 */
-function shapeError(extension: MdmarkExtension): string | undefined {
+const shapeError = (extension: MdmarkExtension): string | undefined => {
   if (typeof extension.name !== "string" || extension.name === "") {
     return "name が空";
   }
@@ -64,10 +64,10 @@ function shapeError(extension: MdmarkExtension): string | undefined {
     return "load が関数でない";
   }
   return optionalShapeError(extension);
-}
+};
 
 /** 省略できる `schema`・`toMarkdown` が型に合わなければ、合わないところの文言 */
-function optionalShapeError(extension: MdmarkExtension): string | undefined {
+const optionalShapeError = (extension: MdmarkExtension): string | undefined => {
   if (
     extension.schema !== undefined &&
     typeof extension.schema["~standard"]?.validate !== "function"
@@ -81,10 +81,10 @@ function optionalShapeError(extension: MdmarkExtension): string | undefined {
     return "toMarkdown が関数でない";
   }
   return undefined;
-}
+};
 
 /** 拡張の構造を確認して登録表に追加する。合わない項目があれば `TypeError`、名前が重なれば `Error` を投げて登録しない */
-export function registerExtension(extension: MdmarkExtension): void {
+export const registerExtension = (extension: MdmarkExtension): void => {
   const error = shapeError(extension);
   if (error !== undefined) {
     throw new TypeError(error);
@@ -96,25 +96,29 @@ export function registerExtension(extension: MdmarkExtension): void {
     throw new Error(`directive が重なっている: ${extension.directive}`);
   }
   extensions.set(extension.directive, extension);
-}
+};
 
 /** `directive` の拡張を返却する。無ければ `undefined` */
-export function extensionFor(directive: string): MdmarkExtension | undefined {
+export const extensionFor = (
+  directive: string,
+): MdmarkExtension | undefined => {
   return extensions.get(directive);
-}
+};
 
 /** 単体テストの前に登録表を空にする。公開の入口からは export しない */
-export function resetExtensions(): void {
+export const resetExtensions = (): void => {
   extensions.clear();
-}
+};
 
 /** issue の `path` の要素から、キーを取り出す */
-function keyOf(segment: PropertyKey | StandardSchemaV1.PathSegment): unknown {
+const keyOf = (
+  segment: PropertyKey | StandardSchemaV1.PathSegment,
+): unknown => {
   return typeof segment === "object" ? segment.key : segment;
-}
+};
 
 /** キーの並びを `.`（数の要素は `[位置]`）でつないだパスにする */
-function pathOf(keys: unknown[]): string {
+const pathOf = (keys: unknown[]): string => {
   return keys
     .map((...[key, index]) =>
       typeof key === "number" || /^\d+$/.test(String(key))
@@ -122,15 +126,15 @@ function pathOf(keys: unknown[]): string {
         : `${index === 0 ? "" : "."}${String(key)}`,
     )
     .join("");
-}
+};
 
 /** issue の `path` が `options` の中のキーに届けば `options` の後ろのキーのパス、`definition` の中に届けば `definition.{パス}` をラベルにし、`message` を本文にする */
-export function formatIssue({
+export const formatIssue = ({
   issue,
 }: {
   issue: StandardSchemaV1.Issue;
   value: MdmarkMarkArgs;
-}): WarningItem {
+}): WarningItem => {
   const [group, ...keys] = (issue.path ?? []).map(keyOf);
   let label = "";
   if (group === "options" && keys.length > 0) {
@@ -139,19 +143,19 @@ export function formatIssue({
     label = `definition.${pathOf(keys)}`;
   }
   return { label, message: issue.message };
-}
+};
 
 /** `schema` で引数を検査し、合えば空、合わなければ issue ごとの項目を返却する。`validate` の例外・拒否はそのまま投げる */
-export async function validateMarkArgs({
+export const validateMarkArgs = async ({
   schema,
   value,
 }: {
   schema: StandardSchemaV1<MdmarkMarkArgs>;
   value: MdmarkMarkArgs;
-}): Promise<WarningItem[]> {
+}): Promise<WarningItem[]> => {
   const result = await schema["~standard"].validate(value);
   if (!result.issues) {
     return [];
   }
   return result.issues.map((issue) => formatIssue({ issue, value }));
-}
+};

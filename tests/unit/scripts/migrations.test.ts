@@ -34,7 +34,7 @@ const STEPS = [
 ].join("\n");
 
 /** 一時フォルダで git を実行する */
-async function git(root: string, args: string[]): Promise<string> {
+const git = async (root: string, args: string[]): Promise<string> => {
   const { stdout } = await execFileAsync(
     "git",
     [
@@ -49,15 +49,15 @@ async function git(root: string, args: string[]): Promise<string> {
     { cwd: root },
   );
   return stdout;
-}
+};
 
 /** 文字列の SHA-256（16 進数） */
-function sha256(text: string): string {
+const sha256 = (text: string): string => {
   return createHash("sha256").update(text).digest("hex");
-}
+};
 
 /** Schema を commit した git のリポジトリを作る（`tag` があれば最初の commit に打つ） */
-async function createRepo(options?: { tag?: string }): Promise<string> {
+const createRepo = async (options?: { tag?: string }): Promise<string> => {
   const root = await createTempDir();
   await writeFiles(root, {
     "schemas/mdmark.config.schema.json": CONFIG_SCHEMA,
@@ -71,12 +71,12 @@ async function createRepo(options?: { tag?: string }): Promise<string> {
     await git(root, ["tag", options.tag]);
   }
   return root;
-}
+};
 
 /** 手順なしの一覧の本文を作る */
-function noStepsYaml(
+const noStepsYaml = (
   rows: Array<{ version: string; schema: string; sha256: string }>,
-): string {
+): string => {
   return [
     "entries:",
     ...rows.flatMap((row) => [
@@ -87,7 +87,7 @@ function noStepsYaml(
     ]),
     "",
   ].join("\n");
-}
+};
 
 // 数として最も新しいタグを返却する（正常系）
 test("test_latest_version_tag", async () => {

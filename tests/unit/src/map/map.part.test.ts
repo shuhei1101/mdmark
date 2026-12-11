@@ -17,7 +17,7 @@ const loadSequence = () => import("../../../../src/map/sequence.ts");
 const loadRows = () => import("../../../../src/map/sequence-rows.ts");
 
 /** 部品『mapの構成図』の Default の引数 */
-async function flowArgs(entered?: string) {
+const flowArgs = async (entered?: string) => {
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const chart = parseFlowchart(FLOW);
@@ -41,7 +41,7 @@ async function flowArgs(entered?: string) {
     packets: [],
     dragging: undefined,
   };
-}
+};
 
 // グループとノード（正常系）
 test("test_render_map_flow", async () => {
@@ -1063,7 +1063,7 @@ test("test_render_map_band_when_relation", async () => {
 });
 
 /** 部品『mapのER図』の Default の「注文」 */
-async function orderTable(collapsed: boolean) {
+const orderTable = async (collapsed: boolean) => {
   const { parseErDiagram } = await import("../../../../src/map/er.ts");
   const { ER } = await import("../../helpers/map.ts");
   const table = parseErDiagram(ER).tables[1];
@@ -1074,7 +1074,7 @@ async function orderTable(collapsed: boolean) {
     notes: { 状態: "下書き・確定・発送済み・取り消し" },
     collapsed,
   };
-}
+};
 
 // 列の行（正常系）
 test("test_render_map_er", async () => {
@@ -1170,7 +1170,7 @@ test("test_render_map_state", async () => {
 });
 
 /** ER 図の見本を配置し、関連の線を付け替えた引数 */
-async function erArgs(collapsed: string[]) {
+const erArgs = async (collapsed: string[]) => {
   const { parseErDiagram, erToFlowchart, erOverrides, erPartRelations } =
     await import("../../../../src/map/er.ts");
   const { layoutMap, estimateTextWidth } = await loadLayout();
@@ -1197,7 +1197,7 @@ async function erArgs(collapsed: string[]) {
     wires: rewireMapEr({ layout: placed, tables, relations, collapsed }),
   };
   return { er, relations, tables, layout };
-}
+};
 
 // 関連の端を列の行へ付け替える（正常系）
 test("test_rewire_map_er", async () => {
@@ -1322,9 +1322,9 @@ const erRelation = (id: string, from: string, to: string) => ({
 });
 
 /** `renderMapErMarks` の文字の矩形（文字の幅と高さの見積もり） */
-async function erTextBoxes(
+const erTextBoxes = async (
   svg: string,
-): Promise<Array<Box & { name: string }>> {
+): Promise<Array<Box & { name: string }>> => {
   const { MAP_ER } = await loadParts();
   return [
     ...svg.matchAll(
@@ -1345,7 +1345,7 @@ async function erTextBoxes(
       bottom: Number(y),
     };
   });
-}
+};
 
 // 行が増える関連のマーカーを、ほかの関連のラベルの文字と重ならない場所に置く（正常系）
 test("test_render_map_er_fanouts_when_label_nearby", async () => {
@@ -1659,7 +1659,7 @@ test("test_render_map_flow_when_hints_off", async () => {
 });
 
 /** クラス図を配置した部品の引数（`hints` だけ変えられる） */
-async function classArgs(hints?: boolean) {
+const classArgs = async (hints?: boolean) => {
   const { parseClassDiagram, classToFlowchart, classPartInputs } = await import(
     "../../../../src/map/class-diagram.ts"
   );
@@ -1697,7 +1697,7 @@ async function classArgs(hints?: boolean) {
     classes,
     ends,
   };
-}
+};
 
 // クラス図の部品（正常系）
 test("test_render_map_class_diagram", async () => {
@@ -1836,7 +1836,7 @@ test("test_render_map_class_members_when_collapsed", async () => {
 });
 
 /** アーキテクチャ図を配置して引き直した結果 */
-async function archLayout() {
+const archLayout = async () => {
   const { parseArchitecture, architectureToFlowchart } = await import(
     "../../../../src/map/architecture.ts"
   );
@@ -1857,7 +1857,7 @@ async function archLayout() {
     ends: { r2: { to: "top" } },
   });
   return { diagram, layout: { ...layout, wires } };
-}
+};
 
 /** 点が矩形の辺の中ほどにあるか */
 const atSide = (
@@ -2069,7 +2069,7 @@ test("test_render_map_flow_when_no_kind", async () => {
 });
 
 /** 部品『mapのマインドマップ』の Default の引数（全ての項目の大きさ 100 × 40） */
-async function mindmapArgs(
+const mindmapArgs = async (
   options: {
     collapsed?: string[];
     selected?: string;
@@ -2077,7 +2077,7 @@ async function mindmapArgs(
     annotations?: Record<string, Array<{ number: number; html: string }>>;
     terms?: Record<string, string>;
   } = {},
-) {
+) => {
   const { MINDMAP } = await import("../../helpers/map.ts");
   const { parseMindmap } = await import("../../../../src/map/mindmap.ts");
   const { layoutMindmap } = await import(
@@ -2110,7 +2110,7 @@ async function mindmapArgs(
     terms: options.terms,
     arrange: "tidy" as const,
   };
-}
+};
 
 // 項目・開閉のボタン・曲線（正常系）
 test("test_render_map_mindmap", async () => {
@@ -2239,14 +2239,14 @@ test("test_render_map_mindmap_when_terms", async () => {
 });
 
 /** 部品『mapの軸と格子の配置の図』の引数 */
-async function axisGridArgs(
+const axisGridArgs = async (
   options: {
     kind?: "gantt" | "timeline" | "gitGraph" | "journey" | "block";
     collapsed?: string[];
     entered?: string;
     selected?: { kind: "item" | "branch" | "actor"; key: string };
   } = {},
-) {
+) => {
   const samples = await import("../../helpers/map.ts");
   const { parseAxisGrid } = await import("../../../../src/map/axis-grid.ts");
   const { layoutAxisGrid } = await import(
@@ -2284,7 +2284,7 @@ async function axisGridArgs(
     id: "map-1",
     terms: undefined,
   };
-}
+};
 
 /** 項目の開始タグ */
 const axisItems = (html: string) =>
@@ -2644,7 +2644,7 @@ test("test_render_map_flow_when_changes", async () => {
 });
 
 /** Mermaid から部品『mapの構成図』の引数を作る（`styles` を持つ） */
-async function mermaidFlowArgs(source: string) {
+const mermaidFlowArgs = async (source: string) => {
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const chart = parseFlowchart(source);
@@ -2676,7 +2676,7 @@ async function mermaidFlowArgs(source: string) {
     dragging: undefined,
     styles: { ...chart.styles, wires },
   };
-}
+};
 
 /** 部品設計『mapの構成図』の状態 Styled の Mermaid */
 const STYLED = [
@@ -2759,7 +2759,7 @@ test("test_render_map_flow_when_wire_ends_and_shapes", async () => {
 });
 
 /** Mermaid の flowchart から、部品『mapの構成図』の引数を作る（色を指定したノードを持たない） */
-async function plainFlowArgs(source: string) {
+const plainFlowArgs = async (source: string) => {
   const { parseFlowchart } = await loadFlowchart();
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const chart = parseFlowchart(source);
@@ -2783,7 +2783,7 @@ async function plainFlowArgs(source: string) {
     packets: [],
     dragging: undefined,
   };
-}
+};
 
 /** 1 つのノードから同じ長さの 3 本の線が出る図（部品設計の状態 PacketVariety） */
 const VARIETY = `flowchart LR

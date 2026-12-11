@@ -30,7 +30,7 @@ const SECTIONS = 10;
 const SECTION_LINES = 82;
 
 /** 見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown */
-function longDocument(): string {
+const longDocument = (): string => {
   return Array.from({ length: SECTIONS }, (...[_, section]) =>
     [
       `## セクション ${section + 1}`,
@@ -41,18 +41,18 @@ function longDocument(): string {
       ]).flat(),
     ].join("\n"),
   ).join("\n");
-}
+};
 
 /** 閉じたセクションの番号（1 始まり） */
 const CLOSED_SECTION = 8;
 
 /** 長い文書の `CLOSED_SECTION` 番目のセクションを `<!-- section: {"open": false} -->` で閉じ、3 つの段落にした Markdown と、その見出し・最後の段落・次の見出しの行（0 始まり） */
-function closedDocument(): {
+const closedDocument = (): {
   markdown: string;
   heading: number;
   lastParagraph: number;
   nextHeading: number;
-} {
+} => {
   const lines: string[] = [];
   let heading = -1;
   let lastParagraph = -1;
@@ -78,24 +78,24 @@ function closedDocument(): {
     }
   }
   return { markdown: lines.join("\n"), heading, lastParagraph, nextHeading };
-}
+};
 
 /** 狭い幅の帯とみなす右側の目次の高さの上限（px） */
 const BAND_MAX_HEIGHT = 120;
 
 /** `n` 番目のセクション（1 始まり）の見出しの行（0 始まり） */
-function headingLine(n: number): number {
+const headingLine = (n: number): number => {
   return (n - 1) * SECTION_LINES;
-}
+};
 
 /** 開いた長い文書の数。前のテストで動かしたエディタの位置を VS Code が復元しないよう、開くたびに別の名前にする */
 let opened = 0;
 
 /** 長い文書をエディタと横の列のプレビューで開く */
-async function openLong(): Promise<{
+const openLong = async (): Promise<{
   editor: vscode.TextEditor;
   record: RecordedPanel;
-}> {
+}> => {
   opened += 1;
   const name = `long-${opened}.md`;
   await writeFixture({ relative: name, content: longDocument() });
@@ -106,23 +106,23 @@ async function openLong(): Promise<{
   // 開いた直後の位置合わせが落ち着くまで待つ
   await sleep(500);
   return { editor, record };
-}
+};
 
 /** 先頭の行 */
-function visibleStart(editor: vscode.TextEditor): number {
+const visibleStart = (editor: vscode.TextEditor): number => {
   return editor.visibleRanges[0]?.start.line ?? 0;
-}
+};
 
 /** 最後に送信した `scrollToLine` の行 */
-function lastScrollLine(record: RecordedPanel): number | undefined {
+const lastScrollLine = (record: RecordedPanel): number | undefined => {
   const sent = record.sent
     .filter((message) => message.type === "scrollToLine")
     .at(-1);
   return sent?.type === "scrollToLine" ? sent.line : undefined;
-}
+};
 
 /** `line` 以前で最も後ろから始まるブロック */
-async function blockAt(line: number) {
+const blockAt = async (line: number) => {
   const blocks = (await inspect({ selector: "[data-source-line]" }))
     .map((item) => ({
       ...item,
@@ -130,22 +130,22 @@ async function blockAt(line: number) {
     }))
     .filter((item) => item.source <= line);
   return blocks.sort((...[x, y]) => y.source - x.source)[0];
-}
+};
 
 /** 狭い幅で右側の目次を上端の帯にしているときの、帯の下端（帯が無いときは 0） */
-async function bandBottom(): Promise<number> {
+const bandBottom = async (): Promise<number> => {
   const [aside] = await inspect({ selector: ".mdmark-side-toc" });
   // 広い幅の右の列は画面の高さいっぱいの縦長で、帯は 1 行分の高さ
   return aside !== undefined && aside.height < BAND_MAX_HEIGHT
     ? aside.top + aside.height
     : 0;
-}
+};
 
 /** `scrollToLine` を送信した数 */
-function scrollCount(record: RecordedPanel): number {
+const scrollCount = (record: RecordedPanel): number => {
   return record.sent.filter((message) => message.type === "scrollToLine")
     .length;
-}
+};
 
 suite("エディタとプレビューのスクロールを合わせる", () => {
   suiteSetup(() => {

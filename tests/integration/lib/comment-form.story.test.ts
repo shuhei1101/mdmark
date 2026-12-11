@@ -13,30 +13,30 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** コメントの入力欄のストーリーを開く */
-function open(id: string): Promise<Page> {
+const open = (id: string): Promise<Page> => {
   return holder.openStory(`parts-commentform--${id}`);
-}
+};
 
 /** 入力欄の枠が `role="dialog"` で、タイトルに選んだ文字を出すことを確認する */
-async function expectFrame({
+const expectFrame = async ({
   page,
   quote,
 }: {
   page: Page;
   quote: string;
-}): Promise<void> {
+}): Promise<void> => {
   const form = page.locator(".mdmark-comment-form");
   await expect(form.getAttribute("role")).resolves.toBe("dialog");
   await expect(form.getAttribute("aria-label")).resolves.toBe("コメント追加");
   await expect(page.locator(".mdmark-comment-quote").innerText()).resolves.toBe(
     `「${quote}」へのコメント`,
   );
-}
+};
 
 /** 通知が見えているか */
-function alertVisible(page: Page): Promise<boolean> {
+const alertVisible = (page: Page): Promise<boolean> => {
   return page.locator(".mdmark-comment-error").isVisible();
-}
+};
 
 // 開いた直後は、本文の欄が空で通知を出さない（Idle）
 test("test_idle", async () => {

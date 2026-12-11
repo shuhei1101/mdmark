@@ -78,50 +78,50 @@ const REQUIRED_KEY_MARKS = new Set(["include", "fig", "row-detail"]);
 const UNVALIDATED_MARKS = new Set(["map", "map-data"]);
 
 /** 拡張か設定の `libraries` のマーカーか */
-function isEmbedMark({
+const isEmbedMark = ({
   name,
   env,
 }: {
   name: string;
   env: RenderEnv | undefined;
-}): boolean {
+}): boolean => {
   return (
     extensionFor(name) !== undefined ||
     (env !== undefined && Object.hasOwn(env.libraries, name))
   );
-}
+};
 
 /** 記法・機能・ページのマーカーか（JSON Schema で検証し、今の書き方は引数を適用せずに記載の警告にする） */
-function isOwnMark(name: string): boolean {
+const isOwnMark = (name: string): boolean => {
   return (
     name === FEATURES_MARK ||
     name === PAGE_MARK ||
     Object.hasOwn(SYNTAX_MARKS, name)
   );
-}
+};
 
 /** 引数を読む前のマーカー */
 type MarkBase = Pick<Mark, "name" | "raw" | "closing" | "rest">;
 
 /** 引数を持たないマーカー */
-function emptyMark({
+const emptyMark = ({
   base,
   source,
 }: {
   base: MarkBase;
   source: Mark["source"];
-}): Mark {
+}): Mark => {
   return { ...base, options: {}, source, problems: [], unknownKeys: [] };
-}
+};
 
 /** JSON のオブジェクトの引数を検証したマーカー（記法・機能・ページのマーカーのほかは検証しない） */
-function jsonMark({
+const jsonMark = ({
   base,
   options,
 }: {
   base: MarkBase;
   options: MarkOptions;
-}): Mark {
+}): Mark => {
   const { name } = base;
   if (UNVALIDATED_MARKS.has(name) || !isOwnMark(name)) {
     return { ...base, options, source: "json", problems: [], unknownKeys: [] };
@@ -134,10 +134,10 @@ function jsonMark({
     problems: checked.problems,
     unknownKeys: checked.unknownKeys,
   };
-}
+};
 
 /** 正規表現のマッチの各部分からマーカーを作り、引数を読んで検証する */
-function toMark({
+const toMark = ({
   raw,
   parts,
 }: {
@@ -147,7 +147,7 @@ function toMark({
     name: string;
     rest: string | undefined;
   };
-}): Mark {
+}): Mark => {
   const { closing, name, rest } = parts;
   const base = { name, raw, closing: closing === "/", rest: rest ?? "" };
   // map の範囲は引数を今の読み方で読み、map の点検の種類で通知する
@@ -170,21 +170,21 @@ function toMark({
     default:
       return args satisfies never;
   }
-}
+};
 
 /** 記載の警告に、行があればその行を付ける */
-function withLine({
+const withLine = ({
   warning,
   line,
 }: {
   warning: SyntaxWarning;
   line: number | undefined;
-}): SyntaxWarning {
+}): SyntaxWarning => {
   return { ...warning, ...(line === undefined ? {} : { line }) };
-}
+};
 
 /** マーカーの誤りを記載の警告にする。誤りが無ければ `undefined` */
-function markProblemWarning(mark: Mark): SyntaxWarning | undefined {
+const markProblemWarning = (mark: Mark): SyntaxWarning | undefined => {
   if (
     mark.source === "legacy" &&
     isOwnMark(mark.name) &&
@@ -211,16 +211,16 @@ function markProblemWarning(mark: Mark): SyntaxWarning | undefined {
     message: "の読み込めない指定を当てずに描いています。",
     items,
   };
-}
+};
 
 /** 機能のマーカーの、真偽値の値を持つ機能の名前と値 */
-function featureOptionsOf({
+const featureOptionsOf = ({
   text,
   mark,
 }: {
   text: string;
   mark: Mark;
-}): Record<string, boolean> {
+}): Record<string, boolean> => {
   const args = readMarkArgs(text);
   const options = args.kind === "json" ? args.options : mark.options;
   return Object.fromEntries(
@@ -228,10 +228,10 @@ function featureOptionsOf({
       (entry): entry is [string, boolean] => typeof entry[1] === "boolean",
     ),
   );
-}
+};
 
 /** マーカーの注記（知らないキー・今の書き方・適用しない列の設定）を作る */
-function notesOf({ mark, env }: { mark: Mark; env: RenderEnv }): MarkNote[] {
+const notesOf = ({ mark, env }: { mark: Mark; env: RenderEnv }): MarkNote[] => {
   if (mark.closing) {
     return [];
   }
@@ -250,20 +250,20 @@ function notesOf({ mark, env }: { mark: Mark; env: RenderEnv }): MarkNote[] {
     unknownKeys: mark.unknownKeys,
     isExtension,
   });
-}
+};
 
 /** 今の書き方の記法・機能・ページのマーカーの記載の警告 */
-function legacySyntaxWarning(mark: Mark): SyntaxWarning {
+const legacySyntaxWarning = (mark: Mark): SyntaxWarning => {
   const example = LEGACY_EXAMPLES[mark.name] ?? `<!-- ${mark.name} -->`;
   return {
     mark: mark.raw,
     message: `の引数は今の書き方のため、当てずに描いています。\`mdmark upgrade\` で JSON のオブジェクトへ書き換えるか、JSON のオブジェクトで記載してください（例: \`${example}\`）。`,
     legacySyntax: true,
   };
-}
+};
 
 /** 今の書き方の拡張と対応表のマーカーの記載の警告 */
-function legacyEmbedWarning(mark: Mark): SyntaxWarning {
+const legacyEmbedWarning = (mark: Mark): SyntaxWarning => {
   const example = mark.rest
     ? ` \`<!-- ${mark.name}: {"…": "${mark.rest.replaceAll('"', "'").split(/\s+/)[0] ?? ""}"} -->\``
     : "";
@@ -272,10 +272,10 @@ function legacyEmbedWarning(mark: Mark): SyntaxWarning {
     message: `の引数は JSON のオブジェクトで記載してください（例:${example}）。拡張 \`${mark.name}\` の部品は描いていません。\`mdmark upgrade\` の移行の報告で、記載し直す箇所を確かめられます。`,
     legacySyntax: true,
   };
-}
+};
 
 /** HTML の中のマーカーを、`features` は設定を取得して取り除き、対応表と拡張の名前はマーカーの場所の要素に置き換え、それ以外は取り除く。記載の警告にする誤りは `warnings` に追加する */
-function replaceMarks({
+const replaceMarks = ({
   html,
   env,
   context,
@@ -283,7 +283,7 @@ function replaceMarks({
   html: string;
   env: RenderEnv;
   context: { line: number | undefined; warnings: SyntaxWarning[] };
-}): string {
+}): string => {
   return html.replace(
     MARK_PATTERN,
     (
@@ -309,16 +309,16 @@ function replaceMarks({
       });
     },
   );
-}
+};
 
 /** マーカーの場所に置く HTML。`features` は設定を取得して取り除き、対応表と拡張の名前は要素に置き換え、それ以外は取り除く */
-function replacementOf({
+const replacementOf = ({
   mark,
   context,
 }: {
   mark: Mark;
   context: { env: RenderEnv; warnings: SyntaxWarning[] };
-}): string {
+}): string => {
   const { env, warnings } = context;
   if (mark.name === FEATURES_MARK) {
     // 知らない機能の名前は `resolveFeatures` が無視し、点検が注記で通知する
@@ -333,16 +333,16 @@ function replacementOf({
   return isEmbedMark({ name: mark.name, env })
     ? embedOf({ mark, context })
     : "";
-}
+};
 
 /** 対応表と拡張のマーカーの場所の要素（今の書き方と読めない引数は、要素を置かずに記載の警告にする） */
-function embedOf({
+const embedOf = ({
   mark,
   context,
 }: {
   mark: Mark;
   context: { env: RenderEnv; warnings: SyntaxWarning[] };
-}): string {
+}): string => {
   if (mark.source === "legacy") {
     context.warnings.push(legacyEmbedWarning(mark));
     return "";
@@ -358,10 +358,10 @@ function embedOf({
     html: renderEmbed({ name: mark.name, options: mark.options }),
     nonce: context.env.nonce,
   });
-}
+};
 
 /** マーカーだけの `html_block` の内容から、マーカーを取り出す。マーカーだけでなければ `undefined` */
-function soleMark(content: string): Mark | undefined {
+const soleMark = (content: string): Mark | undefined => {
   const matches = [...content.matchAll(MARK_PATTERN)];
   const [only] = matches;
   if (
@@ -379,16 +379,16 @@ function soleMark(content: string): Mark | undefined {
       rest: only[3],
     },
   });
-}
+};
 
 /** マーカーだけの `html_block` から、記法のマーカーを取り出す。記法のマーカーでなければ `undefined`。図の部品のマーカーは、同じ名前の拡張と対応表が先に使用される */
-function soleSyntaxMark({
+const soleSyntaxMark = ({
   content,
   env,
 }: {
   content: string;
   env: RenderEnv;
-}): Mark | undefined {
+}): Mark | undefined => {
   const mark = soleMark(content);
   if (!mark || !Object.hasOwn(SYNTAX_MARKS, mark.name)) {
     return undefined;
@@ -397,15 +397,15 @@ function soleSyntaxMark({
     DIAGRAM_MARKS.has(mark.name) &&
     (extensionFor(mark.name) || Object.hasOwn(env.libraries, mark.name));
   return overridden ? undefined : mark;
-}
+};
 
 /** 範囲の言語 `json` のコードブロックか */
-function isJsonFence(token: Token): boolean {
+const isJsonFence = (token: Token): boolean => {
   return token.type === "fence" && token.info.trim().split(/\s+/)[0] === "json";
-}
+};
 
 /** `index` の開きのマーカーに対する閉じのマーカーの位置を、同じ階層で探す。無ければ `-1` */
-function closeOf({
+const closeOf = ({
   tokens,
   index,
   mark,
@@ -413,7 +413,7 @@ function closeOf({
   tokens: Token[];
   index: number;
   mark: Mark;
-}): number {
+}): number => {
   const level = tokens[index]?.level;
   return tokens.findIndex((...[token, position]) => {
     if (position <= index || token.type !== "html_block") {
@@ -426,46 +426,46 @@ function closeOf({
       other.name === mark.name
     );
   });
-}
+};
 
 /** マーカーの名前を `takeMarks` が扱うか（機能のマーカー・記法のマーカー・対応表のマーカー） */
-function isHandledMark({
+const isHandledMark = ({
   name,
   env,
 }: {
   name: string;
   env: RenderEnv;
-}): boolean {
+}): boolean => {
   return (
     name === FEATURES_MARK ||
     name === PAGE_MARK ||
     Object.hasOwn(SYNTAX_MARKS, name) ||
     Object.hasOwn(env.libraries, name)
   );
-}
+};
 
 /** mdmark が出した要素としてマーカーを付けた HTML を、`html_block` のトークンにする */
-function ownHtmlBlock({
+const ownHtmlBlock = ({
   state,
   html,
 }: {
   state: StateCore;
   html: string;
-}): Token {
+}): Token => {
   const token = new state.Token("html_block", "", 0);
   token.block = true;
   token.content = markOwn({ html, nonce: (state.env as RenderEnv).nonce });
   return token;
-}
+};
 
 /** 範囲の `json` のコードブロックが 1 つで JSON として読めるかを確かめ、読めなければ記載の警告の文を返却する */
-function readFence({
+const readFence = ({
   fences,
   extensionName,
 }: {
   fences: Token[];
   extensionName: string;
-}): { ok: true; value: unknown } | { ok: false; message: string } {
+}): { ok: true; value: unknown } | { ok: false; message: string } => {
   const [fence] = fences;
   if (!fence || fences.length > 1) {
     return {
@@ -487,17 +487,17 @@ function readFence({
     ok: false,
     message: `の部品の定義を JSON として読み込めません（${detail}）。拡張 \`${extensionName}\` の部品は描いていません。`,
   };
-}
+};
 
 /** 範囲で記載した拡張のマーカーの `json` のコードブロックを読み込み、マーカーの場所の要素にする。コードブロックが 2 つ以上ある、または JSON として読み込めなければ記載の警告にする */
-function extensionSlot(options: {
+const extensionSlot = (options: {
   state: StateCore;
   mark: Mark;
   fences: Token[];
   extensionName: string;
   /** 開きのマーカーのトークンの `map[0]` */
   line?: number | undefined;
-}): Token {
+}): Token => {
   const { state, mark, fences, extensionName, line } = options;
   const env = state.env as RenderEnv;
   const read = readFence({ fences, extensionName });
@@ -525,10 +525,10 @@ function extensionSlot(options: {
     state,
     html: renderEmbed({ name: mark.name, options: mark.options, definition }),
   });
-}
+};
 
 /** 範囲で記載したマーカーのうち、登録した拡張のマーカーは `json` のコードブロックを定義として読み込んでマーカーの場所の要素 1 つ（コードブロックが 2 つ以上なら記載の警告）にし、登録していないマーカーは中身が `json` のコードブロックだけなら中身ごと取り除く。範囲の中身は出力に残さない */
-function takeDefinitionRanges(state: StateCore): void {
+const takeDefinitionRanges = (state: StateCore): void => {
   const env = state.env as RenderEnv;
   const tokens = state.tokens;
   const out: Token[] = [];
@@ -561,10 +561,10 @@ function takeDefinitionRanges(state: StateCore): void {
     });
   }
   state.tokens = out;
-}
+};
 
 /** 範囲 1 つを、拡張の要素にするか中身ごと取り除き、次に読むトークンの 1 つ前の位置を返却する（どちらでもなければ開きのマーカーを残す） */
-function takeDefinitionRange({
+const takeDefinitionRange = ({
   state,
   range,
 }: {
@@ -576,7 +576,7 @@ function takeDefinitionRange({
     extension: ReturnType<typeof extensionFor>;
     out: Token[];
   };
-}): number {
+}): number => {
   const { tokens, index, mark, extension, out } = range;
   const token = tokens[index] as Token;
   const closeIndex = closeOf({ tokens, index, mark });
@@ -599,18 +599,18 @@ function takeDefinitionRange({
   }
   out.push(token);
   return index;
-}
+};
 
 /** マーカーと空白だけの `html_block` か */
-function isMarksOnly(token: Token): boolean {
+const isMarksOnly = (token: Token): boolean => {
   return (
     token.type === "html_block" &&
     token.content.replace(MARK_PATTERN, "").trim() === ""
   );
-}
+};
 
 /** マーカーだけの `html_block` の page のマーカーを取得する。文書の先頭（それより前がマーカーだけの `html_block`）のマーカーは設定を環境へ追加して取り除き（誤りがあればその場所を記載の警告にする）、先頭に無いマーカーは記載の警告に置き換える */
-function takePageMarks(state: StateCore): void {
+const takePageMarks = (state: StateCore): void => {
   let atTop = true;
   state.tokens = state.tokens.map((token) => {
     const mark =
@@ -621,16 +621,16 @@ function takePageMarks(state: StateCore): void {
     }
     return takePageMark({ state, page: { token, mark, atTop } });
   });
-}
+};
 
 /** page のマーカー 1 つ。文書の先頭なら設定を環境へ追加して取り除き、先頭に無いマーカーは記載の警告に置き換える */
-function takePageMark({
+const takePageMark = ({
   state,
   page,
 }: {
   state: StateCore;
   page: { token: Token; mark: Mark; atTop: boolean };
-}): Token {
+}): Token => {
   const env = state.env as RenderEnv;
   const { token, mark, atTop } = page;
   const line = token.map?.[0];
@@ -661,10 +661,10 @@ function takePageMark({
   }
   token.content = "";
   return token;
-}
+};
 
 /** 値の `-->` でコメントが閉じたマーカー（`<!-- 名前: {"title": "a -->` の後ろに文字が続く `html_block`）を、マーカーだけの `html_block` と、続く文字の段落に分ける */
-function splitEarlyClosedMarks(state: StateCore): void {
+const splitEarlyClosedMarks = (state: StateCore): void => {
   const out: Token[] = [];
   for (const token of state.tokens) {
     const match =
@@ -692,16 +692,16 @@ function splitEarlyClosedMarks(state: StateCore): void {
     out.push(open, inline, close);
   }
   state.tokens = out;
-}
+};
 
 /** マーカーだけの `html_block` の記法のマーカーを、マーカーのトークンにする（誤りは記載の警告にして前に差し込む）。記法のマーカーでなければ `false` を返却する */
-function takeSyntaxMark({
+const takeSyntaxMark = ({
   state,
   block,
 }: {
   state: StateCore;
   block: { token: Token; line: number | undefined; out: Token[] };
-}): boolean {
+}): boolean => {
   const env = state.env as RenderEnv;
   const { token, line, out } = block;
   const mark = soleSyntaxMark({ content: token.content, env });
@@ -727,16 +727,16 @@ function takeSyntaxMark({
   token.content = "";
   out.push(token);
   return true;
-}
+};
 
 /** 行内の HTML（inline トークンの子）のマーカーを置き換え、記載の警告を返却する */
-function replaceInlineMarks({
+const replaceInlineMarks = ({
   token,
   context,
 }: {
   token: Token;
   context: { env: RenderEnv; line: number | undefined };
-}): SyntaxWarning[] {
+}): SyntaxWarning[] => {
   const warnings: SyntaxWarning[] = [];
   for (const child of token.children ?? []) {
     if (child.type === "html_inline") {
@@ -751,10 +751,10 @@ function replaceInlineMarks({
     }
   }
   return warnings;
-}
+};
 
 /** マーカーを取得し、`features` は設定を環境へ追加し、`page` は文書の先頭なら環境へ追加し、対応表と拡張の名前はマーカーの場所の要素にし、記法のマーカーはマーカーのトークンにし、それ以外は取り除く。引数の誤りは記載の警告にしてマーカーの前に差し込み、注記を記録する */
-export function takeMarks(state: StateCore): void {
+export const takeMarks = (state: StateCore): void => {
   const env = state.env as RenderEnv;
   splitEarlyClosedMarks(state);
   takeDefinitionRanges(state);
@@ -785,26 +785,26 @@ export function takeMarks(state: StateCore): void {
     out.push(token);
   }
   state.tokens = out;
-}
+};
 
 /** `takeMarks` の後に、設定の `features` に文書の `features` のマーカーを重ねて `env.features` に入れる */
-export function resolveDocumentFeatures(state: StateCore): void {
+export const resolveDocumentFeatures = (state: StateCore): void => {
   const env = state.env as RenderEnv;
   env.features = resolveFeatures({
     defaults: env.defaults,
     marks: env.featureOptions,
   });
-}
+};
 
 /** `takeMarks` が取得した先頭の page のマーカーの設定を記載した順に重ねて `env.page` に入れる */
-export function resolvePageSettings(state: StateCore): void {
+export const resolvePageSettings = (state: StateCore): void => {
   const env = state.env as RenderEnv;
   env.page = readPageSettings(
     (env.pageOptions ?? []).map((mark) => mark.options),
   );
-}
+};
 
 /** 最後に、記法が使用しなかったマーカーのトークン（オフの記法のマーカーを含む）を取り除く */
-export function dropMarks(state: StateCore): void {
+export const dropMarks = (state: StateCore): void => {
   state.tokens = state.tokens.filter((token) => token.type !== MARK_TOKEN);
-}
+};

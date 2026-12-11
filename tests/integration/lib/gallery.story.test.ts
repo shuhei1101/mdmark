@@ -10,7 +10,7 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 900, height: 700 };
 
 /** ギャラリーのストーリーを開き、列の数と画像の図の位置を返却する */
-async function open(id: string, viewport = WIDE_VIEWPORT) {
+const open = async (id: string, viewport = WIDE_VIEWPORT) => {
   const page = await holder.openStory(`parts-gallery--${id}`, viewport);
   const layout = await page.evaluate(() => {
     const grid = document.querySelector(".mdmark-gallery-grid") as HTMLElement;
@@ -32,17 +32,17 @@ async function open(id: string, viewport = WIDE_VIEWPORT) {
     };
   });
   return { page, layout };
-}
+};
 
 /** 上から順に並ぶ行ごとの画像の数 */
-function countPerRow(boxes: { top: number }[]): number[] {
+const countPerRow = (boxes: { top: number }[]): number[] => {
   const rows = new Map<number, number>();
   for (const box of boxes) {
     const key = Math.round(box.top);
     rows.set(key, (rows.get(key) ?? 0) + 1);
   }
   return [...rows.entries()].sort(([a], [b]) => a - b).map(([, n]) => n);
-}
+};
 
 // cols=3 の 4 枚は、3 列で並べて 4 枚目を 2 行目に配置する（ThreeColumns）
 test("test_three_columns", async () => {

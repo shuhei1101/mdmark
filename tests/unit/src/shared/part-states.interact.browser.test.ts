@@ -26,32 +26,32 @@ afterEach(() => {
 const TREE_HTML = '<div class="mdmark-tree"><ul></ul></div>';
 
 /** 中身の `id` を持つセクションの HTML */
-function sectionHtml(id: string, body: string): string {
+const sectionHtml = (id: string, body: string): string => {
   return `<div class="mdmark-section-body" id="${id}">${body}</div>`;
-}
+};
 
 /** `details` の `toggle` を待つ */
-function nextToggle(details: HTMLDetailsElement): Promise<unknown> {
+const nextToggle = (details: HTMLDetailsElement): Promise<unknown> => {
   return new Promise((resolve) =>
     details.addEventListener("toggle", resolve, { once: true }),
   );
-}
+};
 
 /** `details` の `summary` を押し、`toggle` を待つ */
-async function clickSummary(details: HTMLDetailsElement): Promise<void> {
+const clickSummary = async (details: HTMLDetailsElement): Promise<void> => {
   const toggled = nextToggle(details);
   details.querySelector("summary")?.click();
   await toggled;
-}
+};
 
 /** 描いた要素の中の最初の `details` を返却する（無ければ例外） */
-function firstDetails(root: HTMLElement): HTMLDetailsElement {
+const firstDetails = (root: HTMLElement): HTMLDetailsElement => {
   const details = root.querySelector<HTMLDetailsElement>("details");
   if (!details) {
     throw new Error("details が無い");
   }
   return details;
-}
+};
 
 // 囲むセクションとその中の順番で鍵を作る（正常系）
 test("test_part_key", async () => {

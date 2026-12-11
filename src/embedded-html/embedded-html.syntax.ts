@@ -63,23 +63,23 @@ const RANGE_SCRIPT_LANGUAGES = ["css", "ts", "js"] as const;
 type RangeScriptLanguage = (typeof RANGE_SCRIPT_LANGUAGES)[number];
 
 /** `fence` のトークンの言語 */
-function fenceLanguage(token: Token): string {
+const fenceLanguage = (token: Token): string => {
   return token.type === "fence"
     ? (token.info.trim().split(/\s+/)[0] ?? "")
     : "";
-}
+};
 
 /** 範囲の `css`・`ts`・`js` のコードブロックか */
-function isRangeScriptFence(token: Token): boolean {
+const isRangeScriptFence = (token: Token): boolean => {
   return (RANGE_SCRIPT_LANGUAGES as readonly string[]).includes(
     fenceLanguage(token),
   );
-}
+};
 
 /** 範囲のスクリプトの言語ごとに、2 つ以上あるコードブロックと、`ts` と `js` が両方ある組み合わせの警告を返却する */
-function rangeScriptWarnings(
+const rangeScriptWarnings = (
   byLang: (lang: RangeScriptLanguage) => Token[],
-): WarningItem[] {
+): WarningItem[] => {
   const warnings: WarningItem[] = [];
   for (const lang of RANGE_SCRIPT_LANGUAGES) {
     if (byLang(lang).length > 1) {
@@ -97,15 +97,17 @@ function rangeScriptWarnings(
     });
   }
   return warnings;
-}
+};
 
 /** `<!-- html -->` の範囲の `fence` を言語ごとに数え、`html`・`css`・スクリプトと読み込めない組み合わせの警告を返却する */
-export function readRangeScripts(tokens: Token[]): {
+export const readRangeScripts = (
+  tokens: Token[],
+): {
   html: Token | undefined;
   css: string | undefined;
   script: { lang: "ts" | "js"; code: string } | undefined;
   warnings: WarningItem[];
-} {
+} => {
   const fences = tokens.filter((token) => token.type === "fence");
   const html = fences.filter(isHtmlFence);
   const byLang = (lang: RangeScriptLanguage): Token[] =>
@@ -123,32 +125,32 @@ export function readRangeScripts(tokens: Token[]): {
       : undefined,
     warnings,
   };
-}
+};
 
 /** 範囲の言語 `html` のコードブロックか */
-export function isHtmlFence(token: Token): boolean {
+export const isHtmlFence = (token: Token): boolean => {
   return token.type === "fence" && token.info.trim().split(/\s+/)[0] === "html";
-}
+};
 
 /** sanitize-html が逃がした文字（`&amp;`・`&lt;`・`&gt;`・`&quot;`）を文字に戻す */
-export function unescapeHtml(text: string): string {
+export const unescapeHtml = (text: string): string => {
   return text
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
     .replaceAll("&amp;", "&");
-}
+};
 
 /** 範囲の記載の警告。範囲の中身はそのまま描く */
-function blockCountWarning(): { message: string } {
+const blockCountWarning = (): { message: string } => {
   return {
     message:
       "`<!-- html -->` の範囲に `html` のコードブロックを 1 つだけ配置してください。範囲の中身はそのまま描いています。",
   };
-}
+};
 
 /** コードブロックの HTML の中の図の部品の custom element を、図の部品の HTML に置き換える準備: 要素の場所にマーカーの要素を配置し、図の部品の HTML を並べて返却する */
-function takeParts(options: {
+const takeParts = (options: {
   source: string;
   state: StateCore;
   /** この範囲の前にある操作できる部品の数（文書の中の並びで定義を差し込む位置） */
@@ -158,7 +160,7 @@ function takeParts(options: {
   parts: string[];
   params: number;
   warnings: WarningMeta[];
-} {
+} => {
   const { source, state, paramsBefore } = options;
   const env = envOf(state);
   const diagrams = featureOn({ state, name: "diagrams" });
@@ -235,10 +237,10 @@ function takeParts(options: {
   env.paramDefinitions ??= [];
   env.paramDefinitions.splice(paramsBefore, 0, ...definitions);
   return { html, parts, params: definitions.length, warnings };
-}
+};
 
 /** 預けたマーカーの要素を、図の部品の HTML に戻す。戻せなかったマーカーの要素（記載した人が似せて記載したもの）は取り除く */
-function restoreParts({
+const restoreParts = ({
   html,
   parts,
   nonce,
@@ -246,7 +248,7 @@ function restoreParts({
   html: string;
   parts: string[];
   nonce: string;
-}): string {
+}): string => {
   const tag = EMBED_PART_TAG;
   let restored = html;
   parts.forEach((...[part, index]) => {
@@ -256,7 +258,7 @@ function restoreParts({
     restored = restored.replace(pattern, () => part);
   });
   return restored.replace(new RegExp(`</?${tag}[^>]*>`, "g"), "");
-}
+};
 
 /** 要素の `data-hint` の属性 */
 const HINT_ATTRIBUTE = /\sdata-hint="([^"]*)"/;
@@ -277,12 +279,12 @@ type OpenTag = {
 type OpenedTag = { text: string; open?: OpenElement };
 
 /** 閉じタグで閉じる要素か */
-function isContainer(tag: OpenTag): boolean {
+const isContainer = (tag: OpenTag): boolean => {
   return tag.selfClosing === "" && !VOID_TAGS.has(tag.name);
-}
+};
 
 /** ヒントのマーカー・下線・ツールチップの中身を付けた開きタグ */
-function hintOpenTag({
+const hintOpenTag = ({
   tag,
   text,
   env,
@@ -290,7 +292,7 @@ function hintOpenTag({
   tag: OpenTag;
   text: string;
   env: RenderEnv;
-}): OpenedTag {
+}): OpenedTag => {
   env.hintCount = (env.hintCount ?? 0) + 1;
   const markup = renderHintMarkup({
     tag: tag.name,
@@ -308,10 +310,10 @@ function hintOpenTag({
     text: start,
     open: { name: tag.name, inside: markup.inside, after: markup.after },
   };
-}
+};
 
 /** 開きタグ 1 つを、`data-hint` があればヒントを付けた（`hints` がオフなら `data-hint` を削除した）HTML にする */
-function openTagHtml({
+const openTagHtml = ({
   tag,
   env,
   hints,
@@ -319,7 +321,7 @@ function openTagHtml({
   tag: OpenTag;
   env: RenderEnv;
   hints: boolean;
-}): OpenedTag {
+}): OpenedTag => {
   const found = HINT_ATTRIBUTE.exec(tag.attributes);
   if (found !== null && hints) {
     return hintOpenTag({ tag, text: found[1] ?? "", env });
@@ -328,25 +330,25 @@ function openTagHtml({
   return isContainer(tag)
     ? { text, open: { name: tag.name, inside: "", after: "" } }
     : { text };
-}
+};
 
 /** 閉じタグの前と後ろに、開いている要素のツールチップの中身を配置する */
-function closeTagHtml({
+const closeTagHtml = ({
   raw,
   open,
 }: {
   raw: string;
   open: OpenElement | undefined;
-}): string {
+}): string => {
   return `${open?.inside ?? ""}${raw}${open?.after ?? ""}`;
-}
+};
 
 /** `data-hint` を持つ要素にマーカー・下線・ツールチップの中身を付ける。`hints` がオフなら `data-hint` を削除する。入力は `sanitizeEmbedded` の出力で、タグは閉じてある */
-function applyHints(options: {
+const applyHints = (options: {
   html: string;
   env: RenderEnv;
   hints: boolean;
-}): string {
+}): string => {
   const { html, env, hints } = options;
   const tag = /<(\/?)([a-z][a-z0-9-]*)\b([^>]*?)(\/?)>/gi;
   const stack: OpenElement[] = [];
@@ -378,10 +380,10 @@ function applyHints(options: {
     }
   }
   return out + html.slice(last);
-}
+};
 
 /** 中の文字の用語に下線を付ける関数を作る。`glossary` と `backlinks` が両方オフ・辞書が空なら、文字のままにする */
-function termsFilter(state: StateCore): (text: string) => string {
+const termsFilter = (state: StateCore): ((text: string) => string) => {
   const env = envOf(state);
   if (env.features.glossary !== true && env.features.backlinks !== true) {
     return (text) => text;
@@ -421,10 +423,10 @@ function termsFilter(state: StateCore): (text: string) => string {
         segment.kind === "text" ? escapeHtml(segment.content) : segment.html,
       )
       .join("");
-}
+};
 
 /** コードブロックの HTML を、許可の検査にかけ、図の部品・ヒント・用語の下線を追加した、枠で包んだ HTML にする */
-function buildHtml(options: {
+const buildHtml = (options: {
   state: StateCore;
   source: string;
   paramsBefore: number;
@@ -435,7 +437,7 @@ function buildHtml(options: {
         script: { lang: "ts" | "js"; code: string } | undefined;
       }
     | undefined;
-}): { html: string; params: number; warnings: WarningMeta[] } {
+}): { html: string; params: number; warnings: WarningMeta[] } => {
   const { state, source, paramsBefore, scripts } = options;
   const env = envOf(state);
   const taken = takeParts({ source, state, paramsBefore });
@@ -481,27 +483,27 @@ function buildHtml(options: {
     params: taken.params,
     warnings: taken.warnings,
   };
-}
+};
 
 /** 開きの `html` のマーカーなら、そのマーカーを返却する */
-function openHtmlMark(token: Token): Mark | undefined {
+const openHtmlMark = (token: Token): Mark | undefined => {
   const mark = markOf(token);
   return mark && !mark.closing && mark.name === "html" ? mark : undefined;
-}
+};
 
 /** トークンが持つ操作できる部品の数 */
-function paramCountOf(token: Token): number {
+const paramCountOf = (token: Token): number => {
   return Number(token.meta?.[PARAM_COUNT_META] ?? 0);
-}
+};
 
 /** 範囲の言語 `html` のコードブロックが 1 つだけなら、そのコードブロックを返却する */
-function onlyHtmlFence(tokens: Token[]): Token | undefined {
+const onlyHtmlFence = (tokens: Token[]): Token | undefined => {
   const fences = tokens.filter(isHtmlFence);
   return fences.length === 1 ? fences[0] : undefined;
-}
+};
 
 /** 組み立てた HTML を、範囲の開きのマーカーの行で埋め込んだ図の部品の警告を集める `html_block` にする */
-function embeddedToken({
+const embeddedToken = ({
   state,
   token,
   built,
@@ -509,7 +511,7 @@ function embeddedToken({
   state: StateCore;
   token: Token;
   built: ReturnType<typeof buildHtml>;
-}): Token {
+}): Token => {
   const block = new state.Token("html_block", "", 0);
   block.block = true;
   block.content = built.html;
@@ -521,10 +523,10 @@ function embeddedToken({
     ),
   };
   return block;
-}
+};
 
 /** `<!-- html -->` の範囲 1 つを、範囲のスクリプトの警告と埋め込んだ HTML のトークンにし、範囲の中の操作できる部品の数を返却する。範囲のスクリプトの機能がオフのときは、`css`・`ts`・`js` をコードのまま範囲の後ろに残す */
-function embeddedRange({
+const embeddedRange = ({
   state,
   range,
   place,
@@ -532,7 +534,7 @@ function embeddedRange({
   state: StateCore;
   range: { token: Token; inner: Token[]; fence: Token };
   place: { scripting: boolean; scope: number; params: number };
-}): { tokens: Token[]; params: number } {
+}): { tokens: Token[]; params: number } => {
   const { token, inner, fence } = range;
   const { scripting, scope, params } = place;
   const scripts = readRangeScripts(inner);
@@ -558,10 +560,10 @@ function embeddedRange({
     out.push(...inner.filter(isRangeScriptFence));
   }
   return { tokens: out, params: built.params };
-}
+};
 
 /** `html` がオンなら、`<!-- html -->` の範囲の `html` のコードブロックを、コードでなく生の HTML として描く。範囲のコードブロックが 1 つでないときは記載の警告を配置し、範囲の中身はそのまま残す。オフのときは何もしない（マーカーは `dropMarks` が取り除く） */
-export function buildEmbeddedHtml(state: StateCore): void {
+export const buildEmbeddedHtml = (state: StateCore): void => {
   if (!featureOn({ state, name: "html" })) {
     return;
   }
@@ -610,4 +612,4 @@ export function buildEmbeddedHtml(state: StateCore): void {
     index = end;
   }
   state.tokens = out;
-}
+};

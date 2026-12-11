@@ -8,18 +8,18 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 部品『mapの一覧』のストーリーを開く */
-function openList({
+const openList = ({
   id,
   viewport,
 }: {
   id: string;
   viewport?: { width: number; height: number };
-}) {
+}) => {
   return holder.openStory(`parts-maplist--${id}`, viewport);
-}
+};
 
 /** 一覧の項目の ID・階層・開閉・名前（DOM の順） */
-function itemsOf(page: Page) {
+const itemsOf = (page: Page) => {
   return page.locator('[role="treeitem"]').evaluateAll((items) =>
     items.map((item) => ({
       id: item.getAttribute("data-id"),
@@ -29,7 +29,7 @@ function itemsOf(page: Page) {
       label: item.getAttribute("aria-label") ?? "",
     })),
   );
-}
+};
 
 // 構成図の一覧は、グループを入れ子の項目にし、ノードの項目が名前・種類・説明・出る線を持つ（Flow）
 test("test_flow", async () => {

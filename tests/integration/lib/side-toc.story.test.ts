@@ -11,7 +11,7 @@ afterAll(holder.close);
 const WIDE = { width: 1280, height: 800 };
 
 /** 右側の目次の中の要素の computed style の値を返却する */
-function styleOf({
+const styleOf = ({
   page,
   selector,
   property,
@@ -19,7 +19,7 @@ function styleOf({
   page: Page;
   selector: string;
   property: string;
-}): Promise<string> {
+}): Promise<string> => {
   return page
     .locator(selector)
     .first()
@@ -27,31 +27,31 @@ function styleOf({
       (...[element, name]) => getComputedStyle(element).getPropertyValue(name),
       property,
     );
-}
+};
 
 /** `aria-current` を持つ項目の `data-heading-id` を返却する */
-function currentIds(page: Page): Promise<(string | null)[]> {
+const currentIds = (page: Page): Promise<(string | null)[]> => {
   return page
     .locator('.mdmark-side-toc a[aria-current="location"]')
     .evaluateAll((links) =>
       links.map((link) => link.getAttribute("data-heading-id")),
     );
-}
+};
 
 /** 目次の頭の子の class を並びの順に返却する */
-function headChildren(page: Page): Promise<string[]> {
+const headChildren = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-side-toc-head")
     .evaluate((head) => [...head.children].map((child) => child.className));
-}
+};
 
 /** パネルの左端が画面の中にあるか */
-function panelInViewport(page: Page): Promise<boolean> {
+const panelInViewport = (page: Page): Promise<boolean> => {
   return page.locator(".mdmark-side-toc-panel").evaluate((panel) => {
     const rect = panel.getBoundingClientRect();
     return rect.left >= 0 && rect.right <= window.innerWidth;
   });
-}
+};
 
 // 右端に見出しの数の線だけを出し、目次は隠す（HoverRail）
 test("test_hover_rail", async () => {
@@ -247,13 +247,13 @@ test("test_long_heading", async () => {
 });
 
 /** 変更のマーカーを持つ項目の `data-heading-id` を返却する */
-function changedIds(page: Page): Promise<(string | null)[]> {
+const changedIds = (page: Page): Promise<(string | null)[]> => {
   return page
     .locator(".mdmark-side-toc-list a[data-changed]")
     .evaluateAll((links) =>
       links.map((link) => link.getAttribute("data-heading-id")),
     );
-}
+};
 
 // 変わったセクションの項目に変更のマーカー、線に橙を出し、今いるセクションの線は今いるセクションの色を優先する（HoverChanged）
 test("test_hover_changed", async () => {
@@ -339,20 +339,20 @@ test("test_long_heading_changed", async () => {
 });
 
 /** Markdown のボタンの `aria-label` を並びの順に返却する */
-function markdownButtonLabels(page: Page): Promise<(string | null)[]> {
+const markdownButtonLabels = (page: Page): Promise<(string | null)[]> => {
   return page
     .locator(".mdmark-markdown-button")
     .evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("aria-label")),
     );
-}
+};
 
 /** コピーのボタンのアイコンの svg の中身 */
-function copyIcon(page: Page): Promise<string> {
+const copyIcon = (page: Page): Promise<string> => {
   return page
     .locator('.mdmark-markdown-button[data-markdown="copy"] svg')
     .evaluate((svg) => svg.innerHTML);
-}
+};
 
 // 頭にすべて展開・すべて折りたたむ・Markdown でコピー・Markdown でエクスポートを並べ、線で囲んだ正方形のボタンにする（MarkdownButtons）
 test("test_markdown_buttons", async () => {

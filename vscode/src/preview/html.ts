@@ -4,23 +4,23 @@ import { escapeHtml } from "../escape.ts";
 export const DIST_BASE = "https://cdn.jsdelivr.net/gh/shuhei1101/mdmark";
 
 /** `{配信元}@{バージョン}/dist/{ファイル}` を返却する */
-export function distUrl(options: {
+export const distUrl = (options: {
   /** 配信元（`DIST_BASE` か `MDMARK_VSCODE_DIST_BASE`） */
   base: string;
   /** mdmark のバージョン */
   version: string;
   /** 配布物のファイル */
   file: "index.js" | "index.css";
-}): string {
+}): string => {
   const { base, version, file } = options;
   return `${base}@${version}/dist/${file}`;
-}
+};
 
 /** インターフェース定義の制約「CSP」のとおりの `Content-Security-Policy` の値を組む */
 /** まとめていない名前のアイコンを読み込む jsDelivr の origin */
 const ICONS_ORIGIN = "https://cdn.jsdelivr.net";
 
-export function buildCsp(options: {
+export const buildCsp = (options: {
   /** この HTML の nonce */
   nonce: string;
   /** 配布物の origin */
@@ -29,7 +29,7 @@ export function buildCsp(options: {
   libraryOrigins: string[];
   /** `Webview.cspSource` */
   cspSource: string;
-}): string {
+}): string => {
   const { nonce, distOrigin, libraryOrigins, cspSource } = options;
   return [
     "default-src 'none'",
@@ -40,10 +40,10 @@ export function buildCsp(options: {
     `font-src ${distOrigin} ${cspSource}`,
     `connect-src ${[...new Set([distOrigin, ICONS_ORIGIN])].join(" ")}`,
   ].join("; ");
-}
+};
 
 /** Webview の HTML を組む。CSP・`<base>`・配布物の CSS・パネルの CSS・描く先を包む要素・nonce 付きのパネルのスクリプトを持つ。属性に入れる値はエスケープする。バージョンを決められないときは配布物の `link` と `data-dist-js` を持たず `data-status="versionUndecidable"` を持つ */
-export function buildPreviewHtml(options: {
+export const buildPreviewHtml = (options: {
   /** 全ての `script` に付ける nonce */
   nonce: string;
   /** `Content-Security-Policy` の値 */
@@ -68,7 +68,7 @@ export function buildPreviewHtml(options: {
   extensions: string[];
   /** テストのときだけ `data-test` を持つ */
   test: boolean;
-}): string {
+}): string => {
   const { nonce, distJs, distCss, version } = options;
   const attributes = [
     'id="mdmark-preview"',
@@ -105,10 +105,10 @@ ${distLink}${themeLink}<link rel="stylesheet" href="${escapeHtml(options.styleUr
 </body>
 </html>
 `;
-}
+};
 
 /** `crypto.getRandomValues` の 16 バイトを base64url にした文字列を返却する（HTML を入れるたびに再作成する） */
-export function createNonce(): string {
+export const createNonce = (): string => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Buffer.from(bytes).toString("base64url");
-}
+};

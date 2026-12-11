@@ -86,13 +86,13 @@ type Size = { w: number; h: number };
 type ScopedDecls = Map<string, Record<string, string>>;
 
 /** 入れ子の規則の選択子を、親の選択子に展開する */
-function expandSelectors({
+const expandSelectors = ({
   rule,
   parents,
 }: {
   rule: Rule;
   parents: string[];
-}): string[] {
+}): string[] => {
   if (parents.length === 0) {
     return rule.selectors;
   }
@@ -103,19 +103,19 @@ function expandSelectors({
         : `${parent} ${child}`,
     ),
   );
-}
+};
 
 /** `@layer`・`@supports`・`@media screen` の中だけをたどる */
-function descends(at: AtRule): boolean {
+const descends = (at: AtRule): boolean => {
   return (
     at.name === "layer" ||
     at.name === "supports" ||
     (at.name === "media" && at.params.trim() === "screen")
   );
-}
+};
 
 /** 入れ子の規則を平らな規則の並びにする（screen 以外の `@media`・`@keyframes`・`@container` は除く） */
-function flatten({
+const flatten = ({
   nodes,
   parents,
   out,
@@ -123,7 +123,7 @@ function flatten({
   nodes: ChildNode[];
   parents: string[];
   out: FlatRule[];
-}): void {
+}): void => {
   for (const node of nodes) {
     if (node.type === "atrule") {
       if (descends(node)) {
@@ -149,10 +149,10 @@ function flatten({
       out,
     });
   }
-}
+};
 
 /** 括弧の中（`:is`・`:not`・`:where`・`:has` の引数）と属性の選択子を除いた選択子 */
-function stripParens(selector: string): string {
+const stripParens = (selector: string): string => {
   let depth = 0;
   let out = "";
   for (const char of selector) {
@@ -165,14 +165,14 @@ function stripParens(selector: string): string {
     }
   }
   return out.replace(/\[[^\]]*\]/g, "");
-}
+};
 
 /** 選択子の class と要素名が全て図にあるか。ライト以外の配色・別のテーマ・VS Code の選択子は適用しない */
-function selectorApplies(options: {
+const selectorApplies = (options: {
   selector: string;
   classes: Set<string>;
   tags: Set<string>;
-}): boolean {
+}): boolean => {
   const { selector, classes, tags } = options;
   if (selector === ":root") {
     return true;
@@ -188,32 +188,32 @@ function selectorApplies(options: {
     (match) => tags.has(match[1] ?? ""),
   );
   return classOk && tagOk;
-}
+};
 
 /** `:root` の宣言から CSS 変数の宣言を集める */
-function collectRootVars({
+const collectRootVars = ({
   decls,
   into,
 }: {
   decls: string;
   into: Map<string, string>;
-}): void {
+}): void => {
   for (const decl of decls.split(/;(?![^(]*\))/)) {
     const name = decl.slice(0, decl.indexOf(":")).trim();
     if (name.startsWith("--")) {
       into.set(name, decl);
     }
   }
-}
+};
 
 /** 残した規則が参照する変数を、`:root` の定義からたどって集める */
-function usedVars({
+const usedVars = ({
   kept,
   rootVars,
 }: {
   kept: string;
   rootVars: Map<string, string>;
-}): string[] {
+}): string[] => {
   const used = new Set<string>();
   const queue = [...kept.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1] ?? "");
   while (queue.length > 0) {
@@ -227,17 +227,17 @@ function usedVars({
     }
   }
   return [...used].flatMap((name) => rootVars.get(name) ?? []);
-}
+};
 
 /** 配布物の CSS から、図の中にあるクラスとタグに該当する規則と、その規則が参照する明るい配色の CSS 変数だけを残す */
-export function pruneCss(options: {
+export const pruneCss = (options: {
   /** 配布物の CSS */
   css: string;
   /** 図の中のクラス */
   classes: Set<string>;
   /** 図の中のタグ */
   tags: Set<string>;
-}): string {
+}): string => {
   const { css, classes, tags } = options;
   const rules: FlatRule[] = [];
   flatten({ nodes: postcss.parse(css).nodes, parents: [], out: rules });
@@ -256,21 +256,21 @@ export function pruneCss(options: {
   const vars = usedVars({ kept: kept.join(""), rootVars }).join(";");
   // 描く先の要素の余白・幅の上限・角丸は画像の中では要らないため打ち消す
   return `:root{${vars}}${kept.join("\n")}\n.mdmark{padding:0!important;max-width:none!important;border-radius:0!important}`;
-}
+};
 
 /** 要素の class の並び */
-function classesOf(element: Element): string[] {
+const classesOf = (element: Element): string[] => {
   return (element.attribs.class ?? "").split(/\s+/).filter(Boolean);
-}
+};
 
 /** 木の要素を順にたどる */
-function walk({
+const walk = ({
   node,
   visit,
 }: {
   node: AnyNode;
   visit: (element: Element) => void;
-}): void {
+}): void => {
   if (isTag(node)) {
     visit(node);
   }
@@ -279,16 +279,16 @@ function walk({
       walk({ node: child, visit });
     }
   }
-}
+};
 
 /** 条件に当たる要素を並べる */
-function findAll({
+const findAll = ({
   root,
   test,
 }: {
   root: AnyNode;
   test: (element: Element) => boolean;
-}): Element[] {
+}): Element[] => {
   const found: Element[] = [];
   walk({
     node: root,
@@ -299,26 +299,28 @@ function findAll({
     },
   });
   return found;
-}
+};
 
 /** 要素の中の文字 */
-function textOf(node: AnyNode): string {
+const textOf = (node: AnyNode): string => {
   if (isText(node)) {
     return node.data;
   }
   return "children" in node ? node.children.map(textOf).join("") : "";
-}
+};
 
 /** 要素を親から除く */
-function removeNode(node: AnyNode): void {
+const removeNode = (node: AnyNode): void => {
   const parent = node.parent;
   if (parent !== null && "children" in parent) {
     parent.children = parent.children.filter((child) => child !== node);
   }
-}
+};
 
 /** 図の中の class と要素名 */
-function inventory(root: AnyNode): { classes: Set<string>; tags: Set<string> } {
+const inventory = (
+  root: AnyNode,
+): { classes: Set<string>; tags: Set<string> } => {
   const classes = new Set<string>(["mdmark"]);
   const tags = new Set<string>(["svg", "div"]);
   walk({
@@ -331,10 +333,10 @@ function inventory(root: AnyNode): { classes: Set<string>; tags: Set<string> } {
     },
   });
   return { classes, tags };
-}
+};
 
 /** XML として直列化する。SVG の属性の大文字小文字を戻し、`svg` に名前空間を付ける */
-function toXml(node: AnyNode): string {
+const toXml = (node: AnyNode): string => {
   walk({
     node,
     visit: (element) => {
@@ -355,31 +357,31 @@ function toXml(node: AnyNode): string {
     selfClosingTags: true,
     decodeEntities: true,
   });
-}
+};
 
 /** 背景の矩形と style 要素を持つ SVG の文字列 */
-function svgFile(options: {
+const svgFile = (options: {
   width: number;
   height: number;
   css: string;
   body: string;
-}): string {
+}): string => {
   const { width, height, css, body } = options;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${css}</style><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
-}
+};
 
 /** グラフの svg の幅と高さ。属性が無ければ `viewBox` から参照する */
-function svgSize(svg: Element): Size {
+const svgSize = (svg: Element): Size => {
   const box = (svg.attribs.viewbox ?? svg.attribs.viewBox ?? "")
     .split(/[\s,]+/)
     .map(Number);
   const w = Number(svg.attribs.width ?? box[2] ?? 0);
   const h = Number(svg.attribs.height ?? box[3] ?? 0);
   return { w: Number.isFinite(w) ? w : 0, h: Number.isFinite(h) ? h : 0 };
-}
+};
 
 /** `chart`・`param` の図から、グラフの svg を取り出して SVG にする */
-function chartToSvg({ root, css }: { root: AnyNode; css: string }): string {
+const chartToSvg = ({ root, css }: { root: AnyNode; css: string }): string => {
   const svgs = findAll({ root, test: (e) => e.name === "svg" });
   const wires =
     svgs.find((e) => classesOf(e).includes("mdmark-diagram-wires")) ?? svgs[0];
@@ -397,24 +399,24 @@ function chartToSvg({ root, css }: { root: AnyNode; css: string }): string {
     css: pruneCss({ css, classes, tags }),
     body,
   });
-}
+};
 
 /** PNG の幅と高さ。PNG でなければ `undefined` */
-function pngSize(buffer: Buffer): Size | undefined {
+const pngSize = (buffer: Buffer): Size | undefined => {
   const signature = buffer.subarray(1, 4).toString("ascii");
   return signature === "PNG" && buffer.length >= 24
     ? { w: buffer.readUInt32BE(16), h: buffer.readUInt32BE(20) }
     : undefined;
-}
+};
 
 /** 画像 1 つを `data:` の URL にする。外部の画像・文書のフォルダの外部の画像・読み込めない画像は除いて警告を返却する */
-async function embedImage({
+const embedImage = async ({
   img,
   baseDir,
 }: {
   img: Element;
   baseDir: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const src = img.attribs.src ?? "";
   if (src.startsWith("data:")) {
     return [];
@@ -438,16 +440,16 @@ async function embedImage({
     img.attribs.height ??= String(size.h);
   }
   return [];
-}
+};
 
 /** 範囲のスクリプト・パネル・ハンドル・ツールチップを除き、画像を `data:` の URL にする */
-async function prepareHtml({
+const prepareHtml = async ({
   root,
   baseDir,
 }: {
   root: AnyNode;
   baseDir: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   for (const element of findAll({
     root,
     test: (e) =>
@@ -462,10 +464,10 @@ async function prepareHtml({
     warnings.push(...(await embedImage({ img, baseDir })));
   }
   return warnings;
-}
+};
 
 /** 文字の幅（全角 1em・半角 0.6em） */
-function textWidth(text: string): number {
+const textWidth = (text: string): number => {
   let width = 0;
   for (const char of text.replace(/\s+/g, " ")) {
     width +=
@@ -474,10 +476,10 @@ function textWidth(text: string): number {
         : FONT;
   }
   return width;
-}
+};
 
 /** 表の大きさ */
-function estimateTable(table: Element): Size {
+const estimateTable = (table: Element): Size => {
   const rows = findAll({ root: table, test: (e) => e.name === "tr" });
   const columns: number[] = [];
   for (const row of rows) {
@@ -494,10 +496,10 @@ function estimateTable(table: Element): Size {
     w: columns.reduce((...[a, b]) => a + b, 0) + 2,
     h: rows.length * (LINE + FONT * 0.9 + 1) + 1,
   };
-}
+};
 
 /** CSS の宣言の並びを、名前から値の表にする */
-function parseDecls(text: string): Record<string, string> {
+const parseDecls = (text: string): Record<string, string> => {
   return Object.fromEntries(
     text
       .split(";")
@@ -505,10 +507,10 @@ function parseDecls(text: string): Record<string, string> {
       .filter((pair) => pair.length === 2 && pair[0] !== "")
       .map(([name = "", value = ""]) => [name, value]),
   );
-}
+};
 
 /** 範囲の CSS から、最後が class 1 つの選択子の宣言を class ごとに集める */
-function collectScoped(css: string): ScopedDecls {
+const collectScoped = (css: string): ScopedDecls => {
   const map: ScopedDecls = new Map();
   postcss.parse(css).walkRules((rule) => {
     const decls = parseDecls(
@@ -522,22 +524,22 @@ function collectScoped(css: string): ScopedDecls {
     }
   });
   return map;
-}
+};
 
 /** 値の先頭の px */
-function px(value: string | undefined): number {
+const px = (value: string | undefined): number => {
   const match = /(-?[\d.]+)px/.exec(value ?? "");
   return match === null ? 0 : Number(match[1]);
-}
+};
 
 /** 要素の内側の余白と枠線の太さ（左右・上下の合計）と外側の余白（上下の合計） */
-function boxOf({
+const boxOf = ({
   element,
   scoped,
 }: {
   element: Element;
   scoped: ScopedDecls;
-}): { x: number; y: number; margin: number } {
+}): { x: number; y: number; margin: number } => {
   const decls: Record<string, string> = {};
   for (const name of classesOf(element)) {
     Object.assign(decls, scoped.get(name));
@@ -546,16 +548,16 @@ function boxOf({
   const edge =
     (px(decls.padding) + px(decls.border ?? decls["border-width"])) * 2;
   return { x: edge, y: edge, margin: px(decls.margin) * 2 };
-}
+};
 
 /** 範囲の中のグラフの図: 上下の余白・タイトル・タイトルとの間・グラフ・凡例 */
-function estimateDiagram({
+const estimateDiagram = ({
   figure,
   maxWidth,
 }: {
   figure: Element;
   maxWidth: number;
-}): Size {
+}): Size => {
   const wires = findAll({
     root: figure,
     test: (e) =>
@@ -574,16 +576,16 @@ function estimateDiagram({
       Number(wires?.attribs.height ?? 0) +
       legend,
   };
-}
+};
 
 /** 要素でない・決まった大きさの要素の大きさ。ブロックの積み重ねで大きさが決定する要素は `undefined` */
-function leafSize({
+const leafSize = ({
   node,
   maxWidth,
 }: {
   node: AnyNode;
   maxWidth: number;
-}): Size | undefined {
+}): Size | undefined => {
   if (isText(node)) {
     const w = textWidth(node.data.trim());
     return w === 0
@@ -606,10 +608,10 @@ function leafSize({
     return estimateDiagram({ figure: node, maxWidth });
   }
   return undefined;
-}
+};
 
 /** 子を、行内の並びとブロックの積み重ねに分けて合計した大きさ */
-function stackSize({
+const stackSize = ({
   node,
   inner,
   scoped,
@@ -617,7 +619,7 @@ function stackSize({
   node: Element;
   inner: number;
   scoped: ScopedDecls;
-}): Size {
+}): Size => {
   let w = 0;
   let h = 0;
   let inline = 0;
@@ -649,10 +651,10 @@ function stackSize({
   }
   flush();
   return { w, h };
-}
+};
 
 /** 要素の大きさを、文字の幅と範囲の CSS の余白から見積もる */
-function estimate({
+const estimate = ({
   node,
   maxWidth,
   scoped,
@@ -660,7 +662,7 @@ function estimate({
   node: AnyNode;
   maxWidth: number;
   scoped: ScopedDecls;
-}): Size {
+}): Size => {
   const leaf = leafSize({ node, maxWidth });
   if (leaf !== undefined || !isTag(node)) {
     return leaf ?? { w: 0, h: 0 };
@@ -668,14 +670,14 @@ function estimate({
   const box = boxOf({ element: node, scoped });
   const { w, h } = stackSize({ node, inner: maxWidth - box.x, scoped });
   return { w: w + box.x, h: h + box.y + box.margin };
-}
+};
 
 /** 埋め込んだ HTML を `foreignObject` に包んだ SVG にする */
-async function htmlToSvg(options: {
+const htmlToSvg = async (options: {
   root: AnyNode;
   css: string;
   baseDir: string;
-}): Promise<{ svg: string; warnings: string[] }> {
+}): Promise<{ svg: string; warnings: string[] }> => {
   const { root, css, baseDir } = options;
   const warnings = await prepareHtml({ root, baseDir });
   // 範囲の CSS は範囲の data-html-scope の選択子で当たるため、そのまま SVG の style へ移す
@@ -701,17 +703,17 @@ async function htmlToSvg(options: {
     }),
     warnings,
   };
-}
+};
 
 /** `render` が返却する図の HTML を、ほかのファイル・URL を参照しない 1 つの SVG にする */
-export async function figureToSvg(options: {
+export const figureToSvg = async (options: {
   /** 図 */
   figure: MdmarkFigure;
   /** 配布物の CSS */
   css: string;
   /** 文書のフォルダ（相対パスの画像の基準） */
   baseDir: string;
-}): Promise<{ svg: string; warnings: string[] }> {
+}): Promise<{ svg: string; warnings: string[] }> => {
   const { figure, css, baseDir } = options;
   const document = parseDocument(figure.html);
   if (figure.kind === "html") {
@@ -724,4 +726,4 @@ export async function figureToSvg(options: {
     removeNode(element);
   }
   return { svg: chartToSvg({ root: document, css }), warnings: [] };
-}
+};

@@ -5,14 +5,14 @@ import type { RenderEnv } from "../../../src/render/parser.ts";
 const NONCE = "test-nonce";
 
 /** 知っている機能を全てオフにした機能のオン・オフ */
-export function featuresOff(): Record<string, boolean> {
+export const featuresOff = (): Record<string, boolean> => {
   return Object.fromEntries(
     Object.keys(DEFAULT_FEATURES).map((k) => [k, false]),
   );
-}
+};
 
 /** 解析器に指定する env を作る（機能は既定、`overrides` で上書きする） */
-export function createEnv(overrides: Partial<RenderEnv> = {}): RenderEnv {
+export const createEnv = (overrides: Partial<RenderEnv> = {}): RenderEnv => {
   return {
     libraries: {},
     defaults: { ...DEFAULT_FEATURES },
@@ -24,4 +24,4 @@ export function createEnv(overrides: Partial<RenderEnv> = {}): RenderEnv {
     ownGlossary: [],
     ...overrides,
   };
-}
+};

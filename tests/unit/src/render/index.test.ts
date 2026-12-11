@@ -14,9 +14,9 @@ import { innerHtml, outerHtml, plainText } from "../../helpers/html.ts";
 const loadRender = () => import("../../../../src/render/index.ts");
 
 /** 既定を適用した設定を作る */
-function resolvedConfig(
+const resolvedConfig = (
   libraries: ResolvedConfig["libraries"] = {},
-): ResolvedConfig {
+): ResolvedConfig => {
   return {
     features: { print: true },
     libraries,
@@ -43,7 +43,7 @@ function resolvedConfig(
       packets: { fill: "tinted", palette: "accent" },
     },
   };
-}
+};
 
 // 設定を指定しなくても本文の HTML を返却する（正常系）
 test("test_render", async () => {

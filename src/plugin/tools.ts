@@ -83,13 +83,13 @@ const CONFIG_DESCRIPTION =
   "使用する設定ファイルのパス。省くと、セッションのフォルダから上へ mdmark.config.yaml を探す";
 
 /** 文書を HTML に書き出す: 作業のフォルダを基準に `mdmark export` と同じ処理で書き出し、絶対パスと警告を返却する */
-export async function runExportHtml({
+export const runExportHtml = async ({
   args,
   context,
 }: {
   args: { file: string; out?: string; config?: string; keep_traces?: boolean };
   context: ToolContext;
-}): Promise<ToolOutput> {
+}): Promise<ToolOutput> => {
   const { out, warnings } = await exportDocument({
     cwd: context.projectDir,
     file: args.file,
@@ -99,15 +99,15 @@ export async function runExportHtml({
     keepTraces: args.keep_traces,
   });
   return { json: { out, warnings } };
-}
+};
 
 /** 文書を Markdown に書き出す: 作業のフォルダを基準に `mdmark export-markdown` と同じ処理で書き出し、Markdown と SVG の絶対パスと警告を返却する */
-export async function runExportMarkdown(
+export const runExportMarkdown = async (
   ...[args, context]: [
     args: { file: string; out?: string; config?: string },
     context: ToolContext,
   ]
-): Promise<ToolOutput> {
+): Promise<ToolOutput> => {
   const loaded = await requireConfig({
     cwd: context.projectDir,
     explicit: args.config,
@@ -138,16 +138,16 @@ export async function runExportMarkdown(
   return {
     json: { out: written.markdown, images: written.images, warnings },
   };
-}
+};
 
 /** 複数の文書を 1 枚にまとめる: 作業のフォルダを基準に `mdmark build` と同じ処理でまとめ、絶対パス・文書の数・警告を返却する */
-export async function runBuildSite({
+export const runBuildSite = async ({
   args,
   context,
 }: {
   args: { config?: string; keep_traces?: boolean };
   context: ToolContext;
-}): Promise<ToolOutput> {
+}): Promise<ToolOutput> => {
   const { out, docs, warnings } = await buildSite({
     cwd: context.projectDir,
     config: args.config,
@@ -155,10 +155,10 @@ export async function runBuildSite({
     keepTraces: args.keep_traces,
   });
   return { json: { out, docs, warnings } };
-}
+};
 
 /** 点検する: 作業のフォルダから設定ファイルを探し、`mdmark check` と同じずれの一覧を返却する。`base` を指定すると `change_together` の修正漏れも返却する。`text` か `file` と `key` を指定すると、`mdmark check --text`・`--file --key` と同じく指定した Markdown の記法だけを点検する */
-export async function runCheckTool({
+export const runCheckTool = async ({
   args,
   context,
 }: {
@@ -170,7 +170,7 @@ export async function runCheckTool({
     key?: string;
   };
   context: ToolContext;
-}): Promise<ToolOutput> {
+}): Promise<ToolOutput> => {
   validateSourceArgs(args);
   if (args.text !== undefined || args.file !== undefined) {
     const issues = await checkMarkdownSource({
@@ -196,21 +196,21 @@ export async function runCheckTool({
     },
   });
   return { json: { issues } };
-}
+};
 
 /** `mdmark serve` のプロセスの環境変数から、テンプレートのフォルダを決める */
 const templatesDir = (): string =>
   resolveTemplatesDir({ env: process.env, home: homedir() });
 
 /** CSS のテンプレートの一覧を返却する: テンプレートのフォルダの索引の行を、CSS の絶対パスを付けて返却する */
-export async function runListTemplates(
+export const runListTemplates = async (
   _context: ToolContext,
-): Promise<ToolOutput> {
+): Promise<ToolOutput> => {
   return { json: { templates: await listTemplates(templatesDir()) } };
-}
+};
 
 /** CSS のテンプレートを登録する: `file` を作業のフォルダから解決し、テンプレートに登録する */
-export async function runAddTemplate({
+export const runAddTemplate = async ({
   args,
   context,
 }: {
@@ -222,7 +222,7 @@ export async function runAddTemplate({
     overwrite?: boolean;
   };
   context: ToolContext;
-}): Promise<ToolOutput> {
+}): Promise<ToolOutput> => {
   const result = await addTemplate({
     dir: templatesDir(),
     source: resolve(context.projectDir, args.file),
@@ -232,16 +232,16 @@ export async function runAddTemplate({
     overwrite: args.overwrite ?? false,
   });
   return { json: result };
-}
+};
 
 /** CSS のテンプレートを配置する: `dir` を作業のフォルダから解決し、テンプレートを配置する */
-export async function runApplyTemplate({
+export const runApplyTemplate = async ({
   args,
   context,
 }: {
   args: { name: string; dir?: string; overwrite?: boolean };
   context: ToolContext;
-}): Promise<ToolOutput> {
+}): Promise<ToolOutput> => {
   const result = await applyTemplate({
     dir: templatesDir(),
     name: args.name,
@@ -253,7 +253,7 @@ export async function runApplyTemplate({
     overwrite: args.overwrite ?? false,
   });
   return { json: result };
-}
+};
 
 /** 登録するツールの定義（どのツールも引数の `project_dir` を必須にし、`project_dir` は `inputSchema` に含めない） */
 export const TOOLS: ToolDefinition[] = [
@@ -465,16 +465,16 @@ export const TOOLS: ToolDefinition[] = [
 ];
 
 /** `project_dir` の値が、あるフォルダの絶対パスか */
-function isProjectDir(value: unknown): value is string {
+const isProjectDir = (value: unknown): value is string => {
   return (
     typeof value === "string" &&
     isAbsolute(value) &&
     statSync(value, { throwIfNoEntry: false })?.isDirectory() === true
   );
-}
+};
 
 /** 引数を検査してツールの処理を呼び、結果か誤りを MCP のツールの結果にする。どの誤りでもサーバーを止めず、その呼び出しだけを `isError` にする */
-export async function callTool(options: {
+export const callTool = async (options: {
   /** 呼ぶツール */
   tool: ToolDefinition;
   /** 指定された引数 */
@@ -483,7 +483,7 @@ export async function callTool(options: {
   roots: ServerRoots;
   /** 標準エラーへ 1 行書く */
   stderr: (line: string) => void;
-}): Promise<CallToolResult> {
+}): Promise<CallToolResult> => {
   const { tool, roots, stderr } = options;
   const failure = (text: string): CallToolResult => ({
     content: [{ type: "text", text }],
@@ -517,4 +517,4 @@ export async function callTool(options: {
     );
     return failure(message);
   }
-}
+};

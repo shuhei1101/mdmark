@@ -44,11 +44,11 @@ const GROUPED_TABLE = [
 ].join("\n");
 
 /** 表を描いて操作を付け、表のメニューのテーブル設定でパネルを開いて返却する（`toggle` は表のメニューのボタン） */
-async function openSettings(
+const openSettings = async (
   markdown: string,
   onColumnsChange?: () => void,
   pinMode?: TablePinMode,
-) {
+) => {
   addStyles();
   const { attachTables } = await loadTables();
   const { root } = createRoot(markdown);
@@ -74,10 +74,10 @@ async function openSettings(
     )
     ?.click();
   return { root, toggle };
-}
+};
 
 /** 見出しの最下段の行と、本文の各行の、セルの `data-col` を並んだ順に返却する */
-function rowOrders(root: HTMLElement): string[][] {
+const rowOrders = (root: HTMLElement): string[][] => {
   const head = [...root.querySelectorAll<HTMLTableRowElement>("thead tr")].at(
     -1,
   );
@@ -89,15 +89,15 @@ function rowOrders(root: HTMLElement): string[][] {
   return [head, ...body].map((row) =>
     [...(row?.cells ?? [])].map((cell) => cell.dataset.col ?? ""),
   );
-}
+};
 
 /** パネルの一覧の項目を、並んだ順に返却する */
-function items(root: HTMLElement): HTMLElement[] {
+const items = (root: HTMLElement): HTMLElement[] => {
   return [...root.querySelectorAll<HTMLElement>(".mdmark-table-settings-item")];
-}
+};
 
 /** 列名の項目のつまみを返却する */
-function gripOf(root: HTMLElement, name: string): HTMLButtonElement {
+const gripOf = (root: HTMLElement, name: string): HTMLButtonElement => {
   const grip = items(root)
     .find((item) => item.dataset.name === name)
     ?.querySelector<HTMLButtonElement>(".mdmark-table-settings-grip");
@@ -105,15 +105,15 @@ function gripOf(root: HTMLElement, name: string): HTMLButtonElement {
     throw new Error(`つまみが無い: ${name}`);
   }
   return grip;
-}
+};
 
 /** 列名の項目の上半分の位置で、ドラッグの受け取りを送信する */
-function dropOn(options: {
+const dropOn = (options: {
   root: HTMLElement;
   from: string;
   to: string;
   side: "before" | "after";
-}): void {
+}): void => {
   const target = items(options.root).find(
     (item) => item.dataset.name === options.to,
   );
@@ -140,7 +140,7 @@ function dropOn(options: {
   gripOf(options.root, options.from).dispatchEvent(
     new DragEvent("dragend", { bubbles: true, dataTransfer }),
   );
-}
+};
 
 // ドラッグ＆ドロップで列を動かし、全ての行のセルをもう一度並べる（正常系）
 test("test_attach_table_settings_when_dragged", async () => {

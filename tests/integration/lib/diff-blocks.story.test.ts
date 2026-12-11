@@ -11,13 +11,13 @@ afterAll(holder.close);
 const BLOCK = ".mdmark-diff-block";
 
 /** 色を適用したブロックの背景色の計算値と、種類ごとの地の色の変数の値 */
-async function backgrounds({
+const backgrounds = async ({
   page,
   kind,
 }: {
   page: Page;
   kind: "add" | "del";
-}): Promise<{ actual: string; expected: string }> {
+}): Promise<{ actual: string; expected: string }> => {
   const actual = await page
     .locator(BLOCK)
     .evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -26,10 +26,10 @@ async function backgrounds({
     expression: `var(--mdmark-color-diff-${kind}-bg)`,
   });
   return { actual, expected };
-}
+};
 
 /** 色を適用したブロックの先頭の、スクリーンリーダーにだけ出す名前と記号 */
-async function marks(page: Page): Promise<{ name: string; sign: string }> {
+const marks = async (page: Page): Promise<{ name: string; sign: string }> => {
   return {
     name: await page.locator(`${BLOCK} .mdmark-visually-hidden`).innerText(),
     sign: await page
@@ -37,7 +37,7 @@ async function marks(page: Page): Promise<{ name: string; sign: string }> {
       .first()
       .innerText(),
   };
-}
+};
 
 // 単語を書き換えた段落と追加した段落は、追加の地の色と左の余白の + で出し、スクリーンリーダー向けの名前を持つ（AddParagraph）
 test("test_add_paragraph", async () => {

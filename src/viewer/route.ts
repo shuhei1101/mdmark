@@ -7,16 +7,16 @@ export const DOC_HASH_PREFIX = "#/";
 const DOC_PATH_ATTRIBUTE = "data-doc-path";
 
 /** `#` のあとの文字を、パーセント符号化を戻して返却する。戻せないときはそのまま返却する */
-function decode(text: string): string {
+const decode = (text: string): string => {
   try {
     return decodeURIComponent(text);
   } catch {
     return text;
   }
-}
+};
 
 /** URL の `#` が指す文書と見出しを読み込む。`#/` で始まらないときと 1 枚に無い文書を指すときは `entry` を返却する */
-export function resolveRoute({
+export const resolveRoute = ({
   hash,
   paths,
   entry,
@@ -24,7 +24,7 @@ export function resolveRoute({
   hash: string;
   paths: ReadonlySet<string>;
   entry: string;
-}): { path: string; heading: string | null; missing: boolean } {
+}): { path: string; heading: string | null; missing: boolean } => {
   if (!hash.startsWith(DOC_HASH_PREFIX)) {
     return { path: entry, heading: null, missing: false };
   }
@@ -40,10 +40,10 @@ export function resolveRoute({
     heading: headingText === "" ? null : headingText,
     missing: false,
   };
-}
+};
 
 /** 描いた文書のリンクのうち、まとめた文書への相対リンクと同じ文書の中のアンカーを、1 枚の中の文書へ移るリンクに書き換える */
-export function rewriteLinks({
+export const rewriteLinks = ({
   root,
   docPath,
   paths,
@@ -51,7 +51,7 @@ export function rewriteLinks({
   root: HTMLElement;
   docPath: string;
   paths: ReadonlySet<string>;
-}): void {
+}): void => {
   for (const link of root.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href") ?? "";
     // 同じ文書の中のアンカー: 描いた文書のパスを追加する
@@ -70,4 +70,4 @@ export function rewriteLinks({
     link.setAttribute("href", `${DOC_HASH_PREFIX}${target}${fragment}`);
     link.setAttribute(DOC_PATH_ATTRIBUTE, target);
   }
-}
+};

@@ -16,27 +16,27 @@ afterEach(async () => {
 });
 
 /** 一時フォルダを作り、その下の記録のフォルダのパスを返却する */
-async function createNoticeDir(): Promise<{ root: string; dir: string }> {
+const createNoticeDir = async (): Promise<{ root: string; dir: string }> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-guide-notice-test-"));
   created.push(root);
   return { root, dir: join(root, "notices") };
-}
+};
 
 /** ファイルがあるか */
-async function exists(path: string): Promise<boolean> {
+const exists = async (path: string): Promise<boolean> => {
   try {
     await stat(path);
     return true;
   } catch {
     return false;
   }
-}
+};
 
 /** フックを呼び、書き込んだ行を返却する */
-async function run(options: {
+const run = async (options: {
   dir: string;
   input: Record<string, unknown> | string;
-}): Promise<{ code: number; stdout: string[] }> {
+}): Promise<{ code: number; stdout: string[] }> => {
   const { runGuideNotice } = await loadGuideNotice();
   const stdout: string[] = [];
   const code = await runGuideNotice({
@@ -50,7 +50,7 @@ async function run(options: {
     root: join(process.cwd(), "plugin"),
   });
   return { code, stdout };
-}
+};
 
 /** `a.mark.md` への Write の呼び出し */
 const writeMarkMd = (sessionId: string) => ({

@@ -3,10 +3,10 @@ import { pathToFileURL } from "node:url";
 import { expect, inject, test } from "vitest";
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<typeof import("../../../src/index.ts")> {
+const loadBuilt = async (): Promise<typeof import("../../../src/index.ts")> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** 用語のレコードを `terms` の配列から作る行 */
 const TERMS_ROW = {
@@ -52,7 +52,7 @@ const COMMANDS_SOURCE = {
 };
 
 /** 種類を `alias_type` にした、ファイル 1 つを 1 件にする行 */
-function typedRow({
+const typedRow = ({
   id,
   aliasType,
   extra = {},
@@ -60,14 +60,14 @@ function typedRow({
   id: string;
   aliasType: string;
   extra?: Record<string, unknown>;
-}): Record<string, unknown> {
+}): Record<string, unknown> => {
   return {
     id,
     paths: [`${id}/*.yaml`],
     alias_type: aliasType,
     ...extra,
   };
-}
+};
 
 // records を持つ行と持たない行から、metadata を適用したエイリアスを並びの順に作り、env と読み込まない行を除く（正常系）
 test("test_normal", async () => {

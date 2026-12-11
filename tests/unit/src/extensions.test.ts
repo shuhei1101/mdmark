@@ -18,16 +18,16 @@ const GREET_SCHEMA = v.object({
 });
 
 /** 構造の合う拡張を作る */
-function createExtension(
+const createExtension = (
   overrides: Partial<MdmarkExtension> = {},
-): MdmarkExtension {
+): MdmarkExtension => {
   return {
     name: "greet",
     directive: "greet",
     load: async () => ({ draw: () => {} }),
     ...overrides,
   };
-}
+};
 
 beforeEach(async () => {
   const { resetExtensions } = await loadExtensions();
@@ -105,14 +105,14 @@ test("test_register_extension_when_directive_taken", async () => {
 });
 
 /** 関数が投げた例外を返却する（投げなければ undefined） */
-function catchError(fn: () => void): Error | undefined {
+const catchError = (fn: () => void): Error | undefined => {
   try {
     fn();
   } catch (error) {
     return error as Error;
   }
   return undefined;
-}
+};
 
 // 合う値は空を返却する（正常系）
 test("test_validate_mark_args", async () => {

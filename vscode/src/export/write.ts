@@ -3,12 +3,12 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 
 /** フォルダが無ければ作り、同じフォルダの `.{名前}.{乱数}.tmp` に記載してから `rename` で置き換える。失敗したら一時ファイルを削除してもう一度投げる */
-export async function writeFileAtomically(options: {
+export const writeFileAtomically = async (options: {
   /** 書き出す先 */
   path: string;
   /** 中身 */
   content: string;
-}): Promise<void> {
+}): Promise<void> => {
   const { path, content } = options;
   const directory = dirname(path);
   await mkdir(directory, { recursive: true });
@@ -23,4 +23,4 @@ export async function writeFileAtomically(options: {
     await rm(temporary, { force: true });
     throw error;
   }
-}
+};

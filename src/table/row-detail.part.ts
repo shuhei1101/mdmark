@@ -1,7 +1,7 @@
 import { escapeHtml } from "../shared/escape.logic.ts";
 
 /** 行の詳細の行と、行の先頭のセルの開閉のボタンの HTML を返却する */
-export function renderRowDetail(options: {
+export const renderRowDetail = (options: {
   /** 詳細の行の id（開閉のボタンの `aria-controls` が指す） */
   id: string;
   /** 詳細を持つ行の位置（見出し行を除いて 1 から） */
@@ -16,7 +16,7 @@ export function renderRowDetail(options: {
   toggle?: boolean;
   /** 詳細の中身の HTML（`SLOT_MARKER` を指定できる） */
   body: string;
-}): { row: string; toggle: string } {
+}): { row: string; toggle: string } => {
   const {
     id,
     row,
@@ -33,4 +33,4 @@ export function renderRowDetail(options: {
       ? `<button class="mdmark-row-toggle" type="button" aria-expanded="${open}" aria-controls="${escapeHtml(id)}" aria-label="「${escapeHtml(label)}」の詳細"></button>`
       : "",
   };
-}
+};

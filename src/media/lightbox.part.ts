@@ -6,18 +6,18 @@ import { type IconName, iconSvg } from "../shared/icons.part.ts";
 const ZOOM_EPSILON = 0.001;
 
 /** ライトボックスのボタン 1 つの HTML */
-function tool(options: {
+const tool = (options: {
   name: string;
   label: string;
   icon: IconName;
   disabled?: boolean;
-}): string {
+}): string => {
   const { name, label, icon, disabled = false } = options;
   return `<button class="mdmark-lightbox-tool" type="button" data-tool="${name}" aria-label="${label}" title="${label}"${disabled ? " disabled" : ""}>${iconSvg(icon)}</button>`;
-}
+};
 
 /** ライトボックスの `dialog` の HTML を返却する */
-export function renderLightbox(options: {
+export const renderLightbox = (options: {
   /** 画像の URL */
   src: string;
   /** 画像の代わりの文字 */
@@ -32,7 +32,7 @@ export function renderLightbox(options: {
   zoom?: number;
   /** 全体が収まる倍率（既定 1） */
   fit?: number;
-}): string {
+}): string => {
   const { src, alt, caption = "", index, total, fit = 1 } = options;
   const zoom = options.zoom ?? fit;
   const nav =
@@ -46,4 +46,4 @@ export function renderLightbox(options: {
   const stage = `<div class="mdmark-lightbox-stage" tabindex="0" aria-label="拡大した画像。ドラッグか矢印キーで動かす"><div class="mdmark-lightbox-sizer"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"></div></div>`;
   const captionHtml = `<p class="mdmark-lightbox-caption"${caption === "" ? " hidden" : ""}>${escapeHtml(caption)}</p>`;
   return `<dialog class="mdmark-lightbox" aria-label="画像の拡大">${head}${stage}${captionHtml}</dialog>`;
-}
+};

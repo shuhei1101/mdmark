@@ -53,21 +53,21 @@ const WITHIN_HEADING_A = HEADING_A_LINE + 0.5;
 const HEADING_B_LINE = 26;
 
 /** 段落を `count` 個並べた行（段落ごとに空行を挟む） */
-function paragraphs({
+const paragraphs = ({
   prefix,
   count,
 }: {
   prefix: string;
   count: number;
-}): string[] {
+}): string[] => {
   return Array.from({ length: count }, (...[_, index]) => [
     `${prefix}-${index + 1} 段落の本文です。`,
     "",
   ]).flat();
-}
+};
 
 /** 見出し A・B の後ろに画面の高さを大きく超える段落を持つ Markdown。`first` は最初の段落の文 */
-function longMarkdown(first = "最初の段落です。"): string {
+const longMarkdown = (first = "最初の段落です。"): string => {
   const lines = [
     "# 長い文書",
     "",
@@ -84,23 +84,23 @@ function longMarkdown(first = "最初の段落です。"): string {
   assert.strictEqual(lines[HEADING_A_LINE], "## 見出し A");
   assert.strictEqual(lines[HEADING_B_LINE], "## 見出し B");
   return lines.join("\n");
-}
+};
 
 /** Webview で、`text` を含む見出し（h2）の見えている範囲の先頭からの位置 */
-async function headingTop(text: string): Promise<number | undefined> {
+const headingTop = async (text: string): Promise<number | undefined> => {
   return (await inspect({ selector: "h2" })).find((item) =>
     item.text.includes(text),
   )?.top;
-}
+};
 
 /** プレビューを `line` の位置が先頭に来るまでスクロールし、止まった後の見出し A の位置を返却する（エディタは動かさない） */
-async function scrollPreviewTo({
+const scrollPreviewTo = async ({
   record,
   line,
 }: {
   record: RecordedPanel;
   line: number;
-}): Promise<number> {
+}): Promise<number> => {
   const start = await headingTop("見出し A");
   // 拡張機能を経由せずに Webview へ送信し、Webview の中だけでスクロールする
   await record.postRaw({ type: "scrollToLine", line });
@@ -115,27 +115,27 @@ async function scrollPreviewTo({
   const top = await headingTop("見出し A");
   assert.ok(top !== undefined, "見出し A が無い");
   return top;
-}
+};
 
 /** 狭い幅の右側の目次を上端の帯にしているときの、帯の下端（帯が無いときは 0）。帯は 1 行分の高さで、広い幅の右の列は画面の高さいっぱいの縦長 */
-async function bandBottom(): Promise<number> {
+const bandBottom = async (): Promise<number> => {
   const [aside] = await inspect({ selector: ".mdmark-side-toc" });
   return aside !== undefined && aside.height < 120
     ? aside.top + aside.height
     : 0;
-}
+};
 
 /** 見出し A の上端が、見えている範囲の先頭（上端の帯があればその下端）より上に出ていることを確認する */
-async function assertWithinHeadingA(top: number): Promise<void> {
+const assertWithinHeadingA = async (top: number): Promise<void> => {
   const inset = await bandBottom();
   assert.ok(
     top < inset,
     `見出し A の上端が見えている範囲の先頭より上に出ていない: ${top}（先頭 ${inset}）`,
   );
-}
+};
 
 /** `panel` と同じ列で Markdown でないファイルを開き、パネルを背面に回す（Markdown を開くとプレビューがその文書へ追従する） */
-async function hidePanel(record: RecordedPanel): Promise<void> {
+const hidePanel = async (record: RecordedPanel): Promise<void> => {
   await writeFixture({ relative: "notes.txt", content: "メモ\n" });
   const notes = await vscode.workspace.openTextDocument(
     vscode.Uri.file(join(workspaceDir(), "notes.txt")),
@@ -145,7 +145,7 @@ async function hidePanel(record: RecordedPanel): Promise<void> {
     condition: () => !record.panel.visible,
     options: { message: "背面に回らない" },
   });
-}
+};
 
 /** セクションの数 */
 const SECTIONS = 10;
@@ -155,16 +155,16 @@ const SECTION_LINES = 82;
 const B_HEADER_LINES = 6;
 
 /** `prefix` の見出しで区切った 10 のセクションを持ち、画面の高さの 3 倍を超える Markdown の行 */
-function sectionLines(prefix: string): string[] {
+const sectionLines = (prefix: string): string[] => {
   return Array.from({ length: SECTIONS }, (...[_, section]) => [
     `## ${prefix} ${section + 1}`,
     "",
     ...paragraphs({ prefix: `${prefix}${section + 1}`, count: 40 }),
   ]).flat();
-}
+};
 
 /** 注意書きと相対パスの画像 `images/b.png` の後ろに 10 のセクションを持つ `b.md` の Markdown */
-function bMarkdown(): string {
+const bMarkdown = (): string => {
   const header = [
     "> [!NOTE]",
     "> b の注意書き",
@@ -175,12 +175,12 @@ function bMarkdown(): string {
   ];
   assert.strictEqual(header.length, B_HEADER_LINES);
   return [...header, ...sectionLines("B セクション")].join("\n");
-}
+};
 
 /** `n` 番目のセクション（1 始まり）の見出しの行（0 始まり）。`offset` は見出しの前の行数 */
-function sectionLine(n: number, offset = 0): number {
+const sectionLine = (n: number, offset = 0): number => {
   return offset + (n - 1) * SECTION_LINES;
-}
+};
 
 /** 1 x 1 の PNG */
 const PNG = Buffer.from(
@@ -189,7 +189,7 @@ const PNG = Buffer.from(
 );
 
 /** Webview で、`text` を含む見出し（h2）が、見えている先頭（狭い幅の帯があればその下端）から 1 行分の高さの中にあるか */
-async function headingNearTop(text: string): Promise<boolean> {
+const headingNearTop = async (text: string): Promise<boolean> => {
   const top = await headingTop(text);
   const [paragraph] = await inspect({ selector: "p[data-source-line]" });
   const inset = await bandBottom();
@@ -198,30 +198,30 @@ async function headingNearTop(text: string): Promise<boolean> {
     paragraph !== undefined &&
     Math.abs(top - inset) <= paragraph.height
   );
-}
+};
 
 /** エディタで `line` を見えている先頭にし、スクロールが止まるまで待つ */
-async function revealAtTop({
+const revealAtTop = async ({
   editor,
   line,
 }: {
   editor: vscode.TextEditor;
   line: number;
-}): Promise<number> {
+}): Promise<number> => {
   editor.revealRange(
     new vscode.Range(line, 0, line, 0),
     vscode.TextEditorRevealType.AtTop,
   );
   return settledStart(editor);
-}
+};
 
 /** 長い `a.md` と、`docs/` に配置した注意書きと画像を持つ長い `b.md`（`docs/mdmark.config.yaml` で `features.callout: false`）を左の列のタブで開き、`b.md` の見えている先頭を 5 番目のセクションの見出しにして、`a.md` を表にして右の列にプレビューを開く。`bStart` は `b.md` の見えている先頭の行 */
-async function openTwoFolders(): Promise<{
+const openTwoFolders = async (): Promise<{
   a: vscode.TextEditor;
   b: vscode.TextEditor;
   bStart: number;
   record: RecordedPanel;
-}> {
+}> => {
   await writeFixture({
     relative: "a.md",
     content: sectionLines("A セクション").join("\n"),
@@ -243,16 +243,16 @@ async function openTwoFolders(): Promise<{
   await waitForRendered(record);
   await sleep(500);
   return { a, b, bStart, record };
-}
+};
 
 /** 左の列で `editor` の文書のタブを選び、VS Code が `start` の行まで見えている位置を復元するまで待つ */
-async function selectTab({
+const selectTab = async ({
   editor,
   start,
 }: {
   editor: vscode.TextEditor;
   start: number;
-}): Promise<void> {
+}): Promise<void> => {
   const shown = await vscode.window.showTextDocument(
     editor.document,
     vscode.ViewColumn.One,
@@ -264,15 +264,15 @@ async function selectTab({
         `${editor.document.fileName} の見えている先頭が ${start} 行に戻らない: ${shown.visibleRanges[0]?.start.line}`,
     },
   });
-}
+};
 
 /** `relative` の文書の URI の文字列 */
-function uriOf(relative: string): string {
+const uriOf = (relative: string): string => {
   return vscode.Uri.file(join(workspaceDir(), relative)).toString();
-}
+};
 
 /** Markdown の文書の `line` 行目を書き換える（保存はしない） */
-async function replaceLine({
+const replaceLine = async ({
   editor,
   line,
   text,
@@ -280,15 +280,15 @@ async function replaceLine({
   editor: vscode.TextEditor;
   line: number;
   text: string;
-}): Promise<void> {
+}): Promise<void> => {
   const range = editor.document.lineAt(line).range;
   await editor.edit((builder) => builder.replace(range, text));
-}
+};
 
 /** 設定ファイルを持たず注意書きを持つ Markdown でプレビューを開き、最初の描画を待つ */
-async function openGuide(
+const openGuide = async (
   options: { config?: string; configPath?: string } = {},
-): Promise<{ editor: vscode.TextEditor; record: RecordedPanel }> {
+): Promise<{ editor: vscode.TextEditor; record: RecordedPanel }> => {
   await writeFixture({ relative: "guide.md", content: await guideMarkdown() });
   if (options.config !== undefined) {
     await writeFixture({
@@ -301,7 +301,7 @@ async function openGuide(
   const record = lastPanel();
   await waitForRendered(record);
   return { editor, record };
-}
+};
 
 suite("プレビューを再描画する", () => {
   suiteSetup(() => {

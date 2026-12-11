@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 /** ER 図を描いて付ける */
-async function setUp() {
+const setUp = async () => {
   const { attachMapEr } = await loadErView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -35,7 +35,7 @@ async function setUp() {
     }),
   );
   return root;
-}
+};
 
 /** テーブルのノード */
 const tableOf = (root: HTMLElement, name: string) =>

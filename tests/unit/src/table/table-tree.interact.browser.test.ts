@@ -29,7 +29,7 @@ const TREE_ROWS = [
 ];
 
 /** 表のマーカーで囲んだ階層の表の Markdown */
-function treeTable(mark: Record<string, unknown>): string {
+const treeTable = (mark: Record<string, unknown>): string => {
   return [
     `<!-- table: ${JSON.stringify(mark)} -->`,
     "",
@@ -38,7 +38,7 @@ function treeTable(mark: Record<string, unknown>): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 見本を結んだ階層の表と、見出し `設定の見本` の下の 2 つのタブを持つ文書 */
 const EXAMPLE_DOC = [
@@ -70,7 +70,7 @@ const EXAMPLE_DOC = [
 ].join("\n");
 
 /** 文書を描いて操作を付け、描いた要素を返却する */
-async function attach(markdown: string): Promise<HTMLElement> {
+const attach = async (markdown: string): Promise<HTMLElement> => {
   addStyles();
   const { attachInteractions } = await loadInteract();
   const { root, features } = createRoot(markdown);
@@ -83,10 +83,10 @@ async function attach(markdown: string): Promise<HTMLElement> {
     }),
   );
   return root;
-}
+};
 
 /** パスの階層の行を返却する（無ければ例外） */
-function rowOf(root: HTMLElement, path: string): HTMLTableRowElement {
+const rowOf = (root: HTMLElement, path: string): HTMLTableRowElement => {
   const row = [
     ...root.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row"),
   ].find((candidate) => candidate.dataset.path === path);
@@ -94,14 +94,14 @@ function rowOf(root: HTMLElement, path: string): HTMLTableRowElement {
     throw new Error(`行が無い: ${path}`);
   }
   return row;
-}
+};
 
 /** 表示している階層の行のパスを、並んだ順に返却する */
-function shownPaths(root: HTMLElement): string[] {
+const shownPaths = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tr.mdmark-tree-row")]
     .filter((row) => !row.hidden)
     .map((row) => row.dataset.path ?? "");
-}
+};
 
 // 開閉のボタンで子孫を畳み、Shift で入れ子もまとめて開閉する（正常系）
 test("test_attach_table_tree_when_folded", async () => {

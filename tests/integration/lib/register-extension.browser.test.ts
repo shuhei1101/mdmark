@@ -21,12 +21,12 @@ let stylesheetLoaded: Promise<void> | undefined;
 let loadCount = 0;
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
-function distUrl(file: string): string {
+const distUrl = (file: string): string => {
   return `/@fs${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** ビルドした CSS を 1 度だけ読み込む */
-function loadStylesheet(): Promise<void> {
+const loadStylesheet = (): Promise<void> => {
   stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -36,25 +36,25 @@ function loadStylesheet(): Promise<void> {
     document.head.append(link);
   });
   return stylesheetLoaded;
-}
+};
 
 /** ビルドした JS を、テストごとに新しいモジュールとして読み込む（拡張の登録表をテストの間で持ち越さない） */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   loadCount += 1;
   return import(/* @vite-ignore */ `${distUrl("index.js")}?test=${loadCount}`);
-}
+};
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 /** 要素に文書を描き、後始末のために戻り値を記録する */
-function mountTracked({
+const mountTracked = ({
   built,
   el,
   markdown,
@@ -62,53 +62,55 @@ function mountTracked({
   built: Built;
   el: HTMLElement;
   markdown: string;
-}): MountHandle {
+}): MountHandle => {
   const handle = built.mount({ el, markdown });
   handles.push(handle);
   return handle;
-}
+};
 
 /** 要素の中を CSS セレクタで 1 つ参照する（無ければ失敗する） */
-function find<T extends Element>({
+const find = <T extends Element>({
   el,
   selector,
 }: {
   el: Element;
   selector: string;
-}): T {
+}): T => {
   const found = el.querySelector<T>(selector);
   if (!found) {
     throw new Error(`見つからない: ${selector}`);
   }
   return found;
-}
+};
 
 /** 要素の直下の段落の文字を並べて返却する */
-function paragraphTexts(el: Element): string[] {
+const paragraphTexts = (el: Element): string[] => {
   return [...el.querySelectorAll(":scope > p")].map((p) => p.textContent ?? "");
-}
+};
 
 /** 拡張の代役のモジュールを読み込む（URL は開発サーバーが配るため、Vite に解決させない） */
-function importFixture(path: string): Promise<MdmarkExtensionModule> {
+const importFixture = (path: string): Promise<MdmarkExtensionModule> => {
   return import(/* @vite-ignore */ path);
-}
+};
 
 /** 呼ばれた回数を数える `load` を持つ、`greet` の拡張を作る */
-function createGreet(overrides: Partial<MdmarkExtension> = {}): {
+const createGreet = (
+  overrides: Partial<MdmarkExtension> = {},
+): {
   extension: MdmarkExtension;
   load: ReturnType<typeof vi.fn>;
-} {
+} => {
   const load = vi.fn(() => importFixture(GREET_PATH));
   return {
     extension: { name: "greet", directive: "greet", load, ...overrides },
     load,
   };
-}
+};
 
 /** `console.error` を黙らせて、呼ばれた引数を記録する */
-function spyConsoleError() {
+const spyConsoleError = () => {
   return vi.spyOn(console, "error").mockImplementation(() => {});
-}
+};
 
 // options.target を英小文字の文字列だけで、options.count を数だけで許す schema
 const INVALID_ARGS_SCHEMA = v.object({
@@ -377,7 +379,7 @@ test("test_error_when_directive_taken", async () => {
 });
 
 /** 範囲で記載した拡張のマーカーの Markdown: `json` のコードブロックを `blocks` の数だけ配置する */
-function rangeMarkdown(blocks: string[]): string {
+const rangeMarkdown = (blocks: string[]): string => {
   const fences = blocks.flatMap((json) => ["```json", json, "```", ""]);
   return [
     "前の段落",
@@ -390,7 +392,7 @@ function rangeMarkdown(blocks: string[]): string {
     "後の段落",
     "",
   ].join("\n");
-}
+};
 
 // 範囲で記載した拡張のマーカーの json を、definition として schema と draw へ指定する（正常系）
 test("test_normal_when_definition", async () => {

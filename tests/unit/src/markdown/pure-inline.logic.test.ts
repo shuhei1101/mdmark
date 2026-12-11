@@ -5,10 +5,10 @@ const loadInline = () =>
   import("../../../../src/markdown/pure-inline.logic.ts");
 
 /** 番号の表と機能を空にして 1 行を変換する */
-async function convert(line: string, numbers = new Map<string, string>()) {
+const convert = async (line: string, numbers = new Map<string, string>()) => {
   const { convertPureInline } = await loadInline();
   return convertPureInline({ line, numbers, features: {} });
-}
+};
 
 // HTML のコメントと行内のタグを取り除く（正常系）
 test("test_convert_pure_inline_comments_and_html", async () => {

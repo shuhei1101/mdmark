@@ -16,25 +16,25 @@ type Line = { kind: "same" | "del" | "add"; parts: Part[] };
 type Block = { type: "lines" | "html"; lines: Line[] };
 
 /** 結果の全ての行を、上から順に平らにして返却する */
-function allLines(blocks: Block[]): Line[] {
+const allLines = (blocks: Block[]): Line[] => {
   return blocks.flatMap((block) => block.lines);
-}
+};
 
 /** 行の文字を切れから組み立てる */
-function textOf(line: Line): string {
+const textOf = (line: Line): string => {
   return line.parts.map((part) => part.text).join("");
-}
+};
 
 /** 行の中で変わった切れだけをつないだ文字を返却する */
-function changedOf(line: Line): string {
+const changedOf = (line: Line): string => {
   return line.parts
     .filter((part) => part.changed)
     .map((part) => part.text)
     .join("");
-}
+};
 
 /** 指定した種類の行のうち、変わった切れを持つものを返却する */
-function pairedLine(blocks: Block[], kind: "del" | "add"): Line {
+const pairedLine = (blocks: Block[], kind: "del" | "add"): Line => {
   const line = allLines(blocks).find(
     (candidate) => candidate.kind === kind && changedOf(candidate) !== "",
   );
@@ -42,7 +42,7 @@ function pairedLine(blocks: Block[], kind: "del" | "add"): Line {
     throw new Error(`変わった切れを持つ ${kind} の行が無い`);
   }
   return line;
-}
+};
 
 // 行の差と対の行の単語の差を出す（正常系）
 test("test_compute_diff", async () => {
@@ -174,9 +174,9 @@ test("test_compute_diff_when_engine", async () => {
 });
 
 /** 結果の行を、種類と文字の組にして上から順に返却する */
-function kindsOf(blocks: Block[]): [Line["kind"], string][] {
+const kindsOf = (blocks: Block[]): [Line["kind"], string][] => {
   return allLines(blocks).map((line) => [line.kind, textOf(line)]);
-}
+};
 
 // 1 行の段落だけの文書で、空行の一致を手がかりにせず、変えていない段落を同じ行にする（正常系）
 test("test_compute_diff_when_one_line_paragraphs", async () => {

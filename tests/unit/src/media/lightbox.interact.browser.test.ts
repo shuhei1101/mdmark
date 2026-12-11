@@ -24,29 +24,29 @@ afterEach(() => {
 });
 
 /** 幅 `width`・高さ `height` の SVG の画像の data: URL */
-function svgUrl(width: number, height: number): string {
+const svgUrl = (width: number, height: number): string => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#888"/></svg>`;
   return `data:image/svg+xml;base64,${btoa(svg)}`;
-}
+};
 
 /** `render` が出す画像の図（拡大のボタンは付けない） */
-function figureHtml(
+const figureHtml = (
   alt: string,
   options: { src?: string; caption?: string; className?: string } = {},
-): string {
+): string => {
   const { src = svgUrl(400, 300), caption = alt, className = "" } = options;
   return `<figure class="mdmark-figure mdmark-image${className}"><img src="${src}" alt="${alt}"><figcaption class="mdmark-figure-caption">${caption}</figcaption></figure>`;
-}
+};
 
 /** 拡大のボタンを全て返却する */
-function openers(root: ParentNode): HTMLButtonElement[] {
+const openers = (root: ParentNode): HTMLButtonElement[] => {
   return [
     ...root.querySelectorAll<HTMLButtonElement>("button.mdmark-image-open"),
   ];
-}
+};
 
 /** 開いているライトボックスを返却する */
-function openDialog(root: ParentNode): HTMLDialogElement {
+const openDialog = (root: ParentNode): HTMLDialogElement => {
   const dialog = root.querySelector<HTMLDialogElement>(
     "dialog.mdmark-lightbox[open]",
   );
@@ -54,10 +54,10 @@ function openDialog(root: ParentNode): HTMLDialogElement {
     throw new Error("開いたライトボックスが無い");
   }
   return dialog;
-}
+};
 
 /** スクリーンリーダー向けの名前でボタンを探す */
-function button(root: ParentNode, name: string): HTMLButtonElement {
+const button = (root: ParentNode, name: string): HTMLButtonElement => {
   const found = root.querySelector<HTMLButtonElement>(
     `button[aria-label="${name}"]`,
   );
@@ -65,17 +65,17 @@ function button(root: ParentNode, name: string): HTMLButtonElement {
     throw new Error(`ボタンが無い: ${name}`);
   }
   return found;
-}
+};
 
 /** ライトボックスの枚数の文字 */
-function countText(dialog: ParentNode): string {
+const countText = (dialog: ParentNode): string => {
   return dialog.querySelector(".mdmark-lightbox-count")?.textContent ?? "";
-}
+};
 
 /** ライトボックスの倍率の文字 */
-function zoomText(dialog: ParentNode): string {
+const zoomText = (dialog: ParentNode): string => {
   return dialog.querySelector(".mdmark-lightbox-zoom")?.textContent ?? "";
-}
+};
 
 // 隠れている配色の画像を除く（正常系）
 test("test_collect_lightbox_images", async () => {
@@ -258,10 +258,10 @@ test("test_attach_lightbox_when_gif", async () => {
 });
 
 /** 幅 1600 の画像のライトボックスを開いて拡大を 3 回押し、ダイアログと画像の場所を返却する */
-async function openZoomed(): Promise<{
+const openZoomed = async (): Promise<{
   dialog: HTMLDialogElement;
   stage: HTMLElement;
-}> {
+}> => {
   const { attachLightbox } = await loadLightbox();
   const root = createRootFromHtml(
     figureHtml("広い画像", { src: svgUrl(1600, 1000) }),
@@ -280,7 +280,7 @@ async function openZoomed(): Promise<{
     throw new Error("画像の場所が無い");
   }
   return { dialog, stage };
-}
+};
 
 // 拡大中も移動のボタンを出さず、矢印キーで動かす（正常系）
 test("test_attach_lightbox_when_zoomed_without_move_button", async () => {

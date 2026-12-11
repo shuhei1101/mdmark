@@ -28,7 +28,7 @@ const createTempDir = useTempDirs();
 const OUT_LINE = "  out: dist/docs.html\n";
 
 /** ずれの無いフォルダを作る: `mdmark init` の雛形に文書 2 つを追加し、索引に 2 つとも記載する */
-async function createCleanDir(options?: { js?: boolean }): Promise<string> {
+const createCleanDir = async (options?: { js?: boolean }): Promise<string> => {
   const dir = await createTempDir();
   await runCli({
     args: ["init", dir, ...(options?.js ? ["--js"] : [])],
@@ -53,16 +53,16 @@ async function createCleanDir(options?: { js?: boolean }): Promise<string> {
     },
   });
   return dir;
-}
+};
 
 /** フォルダの設定・索引・文書の中身を返却する（変わっていないことを確認する） */
-async function snapshot(dir: string): Promise<string[]> {
+const snapshot = async (dir: string): Promise<string[]> => {
   return Promise.all(
     ["mdmark.config.yaml", "index.yaml", "a.mark.md", "b.mark.md"].map((path) =>
       readFile(join(dir, path), "utf8"),
     ),
   );
-}
+};
 
 // ずれの無いフォルダで 0 件を返却する（正常系）
 test("test_normal", async () => {
@@ -168,13 +168,13 @@ test("test_error_when_config_unreadable", async () => {
 });
 
 /** 設定ファイルの末尾に、キーを追加する */
-async function appendConfig({
+const appendConfig = async ({
   dir,
   lines,
 }: {
   dir: string;
   lines: string[];
-}): Promise<void> {
+}): Promise<void> => {
   const path = join(dir, "mdmark.config.yaml");
   await writeFiles({
     root: dir,
@@ -182,7 +182,7 @@ async function appendConfig({
       "mdmark.config.yaml": `${await readFile(path, "utf8")}\n${lines.join("\n")}\n`,
     },
   });
-}
+};
 
 // 文書の本文の知らないマーカーを、文書と行を指す unknown_mark の行にして終了コード 1 で終わる（正常系（知らないマーカーがある））
 test("test_normal_when_unknown_mark", async () => {
@@ -208,7 +208,7 @@ test("test_normal_when_unknown_mark", async () => {
 });
 
 /** 記法を含む純粋な .md・.mark.md・GFM と Mermaid だけの .md を持ち、check.ignore に prettier-ignore を記載したフォルダを作る */
-async function createPlainMarkdownDir(): Promise<string> {
+const createPlainMarkdownDir = async (): Promise<string> => {
   const dir = await createCleanDir();
   const table = '<!-- table: {"kind": "data"} -->';
   await appendConfig({ dir, lines: ["check:", "  ignore: [prettier-ignore]"] });
@@ -264,7 +264,7 @@ async function createPlainMarkdownDir(): Promise<string> {
     },
   });
   return dir;
-}
+};
 
 // 拡張子が純粋な .md で mdmark の記法を含む文書を、最初の記法の行を指す plain_md_with_marks の行にして終了コード 1 で終わる（正常系（記法を含む純粋な .md がある））
 test("test_normal_when_plain_md_has_marks", async () => {
@@ -632,13 +632,13 @@ test("test_normal_when_files_missing", async () => {
 });
 
 /** 図の部品のマーカーの範囲の行にする */
-function diagramLines({
+const diagramLines = ({
   directive,
   definition,
 }: {
   directive: string;
   definition: unknown;
-}): string[] {
+}): string[] => {
   return [
     `<!-- ${directive} -->`,
     "",
@@ -648,7 +648,7 @@ function diagramLines({
     "",
     `<!-- /${directive} -->`,
   ];
-}
+};
 
 // 図の定義の読み込めない箇所を、文書と行を指す行で出し、終了コード 1 で終わる（正常系（図の定義にずれがある））
 test("test_normal_when_diagram_drift", async () => {
@@ -780,7 +780,7 @@ test("test_normal_when_retired_diagram", async () => {
 });
 
 /** ビルドした `dist/cli.js` を `cwd` で実行し、`input` を標準入力に記載する。終了コードと出力を返却する */
-function runCliWithInput({
+const runCliWithInput = ({
   args,
   cwd,
   input,
@@ -788,7 +788,7 @@ function runCliWithInput({
   args: string[];
   cwd: string;
   input: string;
-}): Promise<{ code: number; stdout: string; stderr: string }> {
+}): Promise<{ code: number; stdout: string; stderr: string }> => {
   const cli = join(inject("builtRoot"), "dist", "cli.js");
   return new Promise((...[resolve, reject]) => {
     const child = spawn(process.execPath, [cli, ...args], { cwd });
@@ -804,7 +804,7 @@ function runCliWithInput({
     child.on("close", (code) => resolve({ code: code ?? -1, stdout, stderr }));
     child.stdin.end(input);
   });
-}
+};
 
 /** `items[0].body` が 5 行目の `|` で始まり、値の 3 行目（ファイルの 8 行目）に `<!-- tabz -->` を持ち、`items[1].body` に正しい Markdown を持つ YAML */
 const RECORDS_YAML = [
@@ -823,15 +823,15 @@ const RECORDS_YAML = [
 ].join("\n");
 
 /** フォルダの中のファイルの一覧と中身（変わっていないことを確認する） */
-async function folderSnapshot({
+const folderSnapshot = async ({
   dir,
   paths,
 }: {
   dir: string;
   paths: string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   return Promise.all(paths.map((path) => readFile(join(dir, path), "utf8")));
-}
+};
 
 /** `docs/*.md` を build の対象にした設定 */
 const DOCS_CONFIG = [
@@ -842,15 +842,15 @@ const DOCS_CONFIG = [
 ].join("\n");
 
 /** フォルダの中のファイルの中身を、名前の順に返却する（変わっていないことを確認する） */
-async function snapshotFiles({
+const snapshotFiles = async ({
   dir,
   paths,
 }: {
   dir: string;
   paths: string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   return Promise.all(paths.map((path) => readFile(join(dir, path), "utf8")));
-}
+};
 
 /** map の範囲の行（3 行目から始まるよう `# A` と空行を前に置く） */
 const mapLines = (options: {
@@ -871,7 +871,7 @@ const mapLines = (options: {
 ];
 
 /** `docs/a.mark.md` だけを索引に持つフォルダを作る */
-async function createMapDir(a: string[], config = ""): Promise<string> {
+const createMapDir = async (a: string[], config = ""): Promise<string> => {
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
   const base = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
@@ -891,7 +891,7 @@ async function createMapDir(a: string[], config = ""): Promise<string> {
     },
   });
   return dir;
-}
+};
 
 const MAP_FILES = ["mdmark.config.yaml", "index.yaml", "docs/a.mark.md"];
 

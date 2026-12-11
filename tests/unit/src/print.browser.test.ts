@@ -50,31 +50,31 @@ const DETAILS_HTML =
 const detachers: Array<() => void> = [];
 
 /** 折り畳みを持つ描く先の要素を作る */
-function createRoot(): HTMLElement {
+const createRoot = (): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML = DETAILS_HTML;
   return root;
-}
+};
 
 /** 印刷の受け取りを付け、後始末のために削除する関数を記録する */
-async function attachTracked(
+const attachTracked = async (
   root: HTMLElement,
   isEnabled: () => boolean,
-): Promise<() => void> {
+): Promise<() => void> => {
   const { attachPrint } = await loadPrint();
   const detach = attachPrint({ root, isEnabled });
   detachers.push(detach);
   return detach;
-}
+};
 
 /** 要素の中の折り畳みを id で返却する */
-function findDetails(root: HTMLElement, id: string): HTMLDetailsElement {
+const findDetails = (root: HTMLElement, id: string): HTMLDetailsElement => {
   const details = root.querySelector<HTMLDetailsElement>(`#${id}`);
   if (!details) {
     throw new Error(`折り畳みが無い: ${id}`);
   }
   return details;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {

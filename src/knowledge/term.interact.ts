@@ -26,27 +26,27 @@ const TIP_OPEN_CELL_CLASS = "is-tip-open";
 const OPEN_TIP_SELECTOR = ".mdmark-term-wrap.is-open, .mdmark-fn-ref.is-open";
 
 /** 開いたツールチップを持つ要素が表のセルの中にあれば、セルに `is-tip-open` を付ける */
-function markTipCell(element: HTMLElement): void {
+const markTipCell = (element: HTMLElement): void => {
   element.closest("th, td")?.classList.add(TIP_OPEN_CELL_CLASS);
-}
+};
 
 /** 閉じた後、表のセルの中に開いたツールチップが残っていなければ、セルの `is-tip-open` を削除する */
-function unmarkTipCell(element: HTMLElement): void {
+const unmarkTipCell = (element: HTMLElement): void => {
   const cell = element.closest("th, td");
   if (cell && !cell.querySelector(OPEN_TIP_SELECTOR)) {
     cell.classList.remove(TIP_OPEN_CELL_CLASS);
   }
-}
+};
 
 // `id` を重ならせないための、操作を付けた回数の通し番号
 let attachCounter = 0;
 
 /** 単語に付けた `aria-describedby`・`aria-details` を、もう一度振った `id` に合わせる */
-function renameReferences(options: {
+const renameReferences = (options: {
   term: Element;
   oldId: string;
   newId: string;
-}): void {
+}): void => {
   const { term, oldId, newId } = options;
   for (const name of ["aria-describedby", "aria-details"]) {
     const value = term.getAttribute(name);
@@ -56,16 +56,16 @@ function renameReferences(options: {
       term.setAttribute(name, `${newId}-meaning`);
     }
   }
-}
+};
 
 /** ツールチップと関連文書の一覧のタイトルの `id` を、ページの中で一意な値にもう一度振る */
-function renumberIds({
+const renumberIds = ({
   root,
   base,
 }: {
   root: HTMLElement;
   base: number;
-}): void {
+}): void => {
   root
     .querySelectorAll<HTMLElement>(".mdmark-term-wrap")
     .forEach((...[wrap, i]) => {
@@ -94,13 +94,13 @@ function renumberIds({
         nav.setAttribute("aria-labelledby", title.id);
       }
     });
-}
+};
 
 /** ツールチップを単語の上か下（`placement` の側を先に、収まらなければ反対側）に、画面からはみ出さないよう配置する。行をまたぐ単語は、下なら最後の行、上なら最初の行に付ける */
-function place(options: {
+const place = (options: {
   wrap: HTMLElement;
   placement: TooltipPlacement;
-}): void {
+}): void => {
   const { wrap, placement } = options;
   const rects = wrap.querySelector(".mdmark-term")?.getClientRects();
   const tip = wrap.querySelector<HTMLElement>(".mdmark-term-tip");
@@ -129,10 +129,10 @@ function place(options: {
   tip.style.top = `${below ? last.bottom : first.top - height}px`;
   tip.style.bottom = "auto";
   tip.style.left = `${Math.max(left, VIEWPORT_MARGIN_PX)}px`;
-}
+};
 
 /** ツールチップの配置した位置を削除する */
-function clearPlace(wrap: HTMLElement): void {
+const clearPlace = (wrap: HTMLElement): void => {
   const tip = wrap.querySelector<HTMLElement>(".mdmark-term-tip");
   if (tip) {
     tip.style.position = "";
@@ -140,16 +140,16 @@ function clearPlace(wrap: HTMLElement): void {
     tip.style.bottom = "";
     tip.style.left = "";
   }
-}
+};
 
 /** コピーのボタンの状態・中身と、同じ区分のスクリーンリーダー向けの要素の文字を適用する */
-function setCopyState({
+const setCopyState = ({
   button,
   state,
 }: {
   button: HTMLElement;
   state: TermTipCopyState;
-}): void {
+}): void => {
   button.dataset.state = state;
   button.innerHTML = renderTermTipCopy(state);
   const status = button
@@ -159,15 +159,15 @@ function setCopyState({
     status.textContent =
       state === "idle" ? "" : `コマンドを${COMMAND_COPY_STATES[state].text}`;
   }
-}
+};
 
 /** mount が描いた用語の下線に、ツールチップを開閉する操作を付け、削除する関数を返却する */
-export function attachTermTips(options: {
+export const attachTermTips = (options: {
   /** 描いた文書の要素 */
   root: HTMLElement;
   /** ツールチップを先に出す側 */
   placement: TooltipPlacement;
-}): () => void {
+}): (() => void) => {
   const { root, placement } = options;
   attachCounter += 1;
   renumberIds({ root, base: attachCounter });
@@ -373,4 +373,4 @@ export function attachTermTips(options: {
       clearTimeout(timer);
     }
   };
-}
+};

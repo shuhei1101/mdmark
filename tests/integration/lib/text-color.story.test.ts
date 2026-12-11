@@ -12,7 +12,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 文字の色のストーリーを開き、文字の色・太さ・地の色と色のプリセットの値を返却する */
-async function open({ id, color }: { id: string; color: string }) {
+const open = async ({ id, color }: { id: string; color: string }) => {
   const page = await holder.openStory(`parts-textcolor--${id}`);
   const span = page.locator("span.mdmark-color");
   const computed = await span.evaluate((element) => {
@@ -34,7 +34,7 @@ async function open({ id, color }: { id: string; color: string }) {
     expression: `var(--mdmark-color-accent-${color}-text)`,
   });
   return { page, span, style: { ...computed, background }, preset };
-}
+};
 
 // blue の文字は、色のプリセットの文字の色と太字で強調する（Blue）
 test("test_blue", async () => {

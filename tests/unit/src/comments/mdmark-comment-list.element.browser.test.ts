@@ -72,37 +72,37 @@ type ListElement = HTMLElement & {
 };
 
 /** ページに配置した <mdmark-comment-list> */
-function createList(): ListElement {
+const createList = (): ListElement => {
   const element = document.createElement("mdmark-comment-list") as ListElement;
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** マイクロタスクを終えるまで待つ */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** 3 件と 2 つの操作を描いた要素 */
-async function drawnList(): Promise<ListElement> {
+const drawnList = async (): Promise<ListElement> => {
   await loadElement();
   const element = createList();
   element.comments = comments();
   element.actions = actions();
   await flush();
   return element;
-}
+};
 
 /** イベントの `detail` を記録する */
-function record(element: HTMLElement, type: string): unknown[] {
+const record = (element: HTMLElement, type: string): unknown[] => {
   const details: unknown[] = [];
   element.addEventListener(type, (event) => {
     details.push((event as CustomEvent).detail);
   });
   return details;
-}
+};
 
 /** コメントの `li` */
-function itemOf(element: HTMLElement, id: string): HTMLElement {
+const itemOf = (element: HTMLElement, id: string): HTMLElement => {
   const item = element
     .querySelector(
       `.mdmark-comment-list-main[data-id="${id}"], input[data-id="${id}"]`,
@@ -112,10 +112,10 @@ function itemOf(element: HTMLElement, id: string): HTMLElement {
     throw new Error(`コメントが無い: ${id}`);
   }
   return item;
-}
+};
 
 /** コメントのチェックボックス */
-function checkboxOf(element: HTMLElement, id: string): HTMLInputElement {
+const checkboxOf = (element: HTMLElement, id: string): HTMLInputElement => {
   const input = element.querySelector<HTMLInputElement>(
     `input[type="checkbox"][data-id="${id}"]`,
   );
@@ -123,10 +123,10 @@ function checkboxOf(element: HTMLElement, id: string): HTMLInputElement {
     throw new Error(`チェックボックスが無い: ${id}`);
   }
   return input;
-}
+};
 
 /** コメントの中の、`aria-label` か文字が `label` のボタン */
-function buttonIn(item: HTMLElement, label: string): HTMLButtonElement {
+const buttonIn = (item: HTMLElement, label: string): HTMLButtonElement => {
   const button = [...item.querySelectorAll<HTMLButtonElement>("button")].find(
     (candidate) =>
       candidate.getAttribute("aria-label") === label ||
@@ -136,14 +136,14 @@ function buttonIn(item: HTMLElement, label: string): HTMLButtonElement {
     throw new Error(`ボタンが無い: ${label}`);
   }
   return button;
-}
+};
 
 /** 修正を始め、本文を入れて保存する */
-async function editAndSave(
+const editAndSave = async (
   element: HTMLElement,
   id: string,
   body: string,
-): Promise<void> {
+): Promise<void> => {
   buttonIn(itemOf(element, id), "修正").click();
   await flush();
   const textarea = itemOf(element, id).querySelector("textarea");
@@ -153,7 +153,7 @@ async function editAndSave(
   textarea.value = body;
   buttonIn(itemOf(element, id), "保存").click();
   await flush();
-}
+};
 
 /** コメントの本文の文字 */
 const bodyOf = (element: HTMLElement, id: string): string =>
@@ -570,7 +570,7 @@ type AppListElement = ListElement & {
 };
 
 /** checkCommentList の引数（指定していないキーは undefined） */
-function listSpec(spec: Record<string, unknown>) {
+const listSpec = (spec: Record<string, unknown>) => {
   return {
     comments: comments(),
     selected: undefined,
@@ -584,10 +584,13 @@ function listSpec(spec: Record<string, unknown>) {
     renderBody: undefined,
     ...spec,
   };
-}
+};
 
 /** 元に戻す行の「元に戻す」のボタン */
-function restoreButtonOf(element: HTMLElement, id: string): HTMLButtonElement {
+const restoreButtonOf = (
+  element: HTMLElement,
+  id: string,
+): HTMLButtonElement => {
   const button = element.querySelector<HTMLButtonElement>(
     `button[data-restore][data-id="${id}"], li[data-id="${id}"] button[data-restore]`,
   );
@@ -595,7 +598,7 @@ function restoreButtonOf(element: HTMLElement, id: string): HTMLButtonElement {
     throw new Error(`元に戻すのボタンが無い: ${id}`);
   }
   return button;
-}
+};
 
 // 追加した指定の誤りの名前を返却する（異常系）
 test("test_check_comment_list_when_options_invalid", async () => {

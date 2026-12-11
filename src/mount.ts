@@ -152,10 +152,10 @@ const mounted = new WeakMap<HTMLElement, MountHandle>();
 let mountCount = 0;
 
 /** 差分のプレビューに出す埋め込んだ HTML の範囲を、文書に描くときと同じ描き方で描く関数を作る: 範囲の HTML を `html` のコードブロックに入れ `<!-- html -->` で囲んだ Markdown を文書を描く処理に経由し、得た枠の中身と、配置した要素にその描画の機能のオン・オフと操作できる部品の定義で記法の操作を付ける関数を返却する。`html` の機能がオフのときは枠が無く、空の文字と何もしない関数を返却する */
-function createDiffHtmlRenderer(options: {
+const createDiffHtmlRenderer = (options: {
   config: ResolvedConfig;
   opts: MountOptions;
-}): DiffHtmlRenderer {
+}): DiffHtmlRenderer => {
   const { config, opts } = options;
   return (html) => {
     const markdown = [
@@ -194,7 +194,7 @@ function createDiffHtmlRenderer(options: {
         }),
     };
   };
-}
+};
 
 /** 描くたびに付け直すものを、片付ける順に並べた名前（範囲のスクリプト・mermaid の図・先頭へ戻るボタン・記法の操作・右側の目次・包んだ本文の列・差分・ビューとコメントの部品） */
 const DETACH_ORDER = [
@@ -213,9 +213,9 @@ const DETACH_ORDER = [
 type Detachers = Partial<Record<(typeof DETACH_ORDER)[number], () => void>>;
 
 /** 言語 markdown のコードブロックの描いた結果を描く mount に、外の文書から引き継ぐ引数 */
-function previewOptionsOf(
+const previewOptionsOf = (
   opts: MountOptions,
-): Omit<MountOptions, "markdown" | "config" | "includes"> {
+): Omit<MountOptions, "markdown" | "config" | "includes"> => {
   const { index, references, aliases, icons, resolveIdLink } = opts;
   return {
     ...(index ? { index } : {}),
@@ -224,10 +224,10 @@ function previewOptionsOf(
     ...(icons ? { icons } : {}),
     ...(resolveIdLink ? { resolveIdLink } : {}),
   };
-}
+};
 
 /** 外の文書の設定の機能に、描いた結果で切る機能を `false` で重ねた設定 */
-function previewConfigOf(config: MdmarkConfig | undefined): MdmarkConfig {
+const previewConfigOf = (config: MdmarkConfig | undefined): MdmarkConfig => {
   return {
     ...config,
     features: {
@@ -235,38 +235,38 @@ function previewConfigOf(config: MdmarkConfig | undefined): MdmarkConfig {
       ...Object.fromEntries(PREVIEW_CUT_FEATURES.map((name) => [name, false])),
     },
   };
-}
+};
 
 /** 片付ける順に全て片付け、空にする */
-function detachAll(detachers: Detachers): void {
+const detachAll = (detachers: Detachers): void => {
   for (const key of DETACH_ORDER) {
     const detach = detachers[key];
     delete detachers[key];
     detach?.();
   }
-}
+};
 
 /** Markdown を描いた結果 */
 type RenderedDocument = ReturnType<typeof renderDocument>;
 
 /** 比較元が文字列か `null` か `undefined` かを確認し、違えば `baseMarkdown` を含む `TypeError` を投げる */
-export function checkBaseMarkdown(
+export const checkBaseMarkdown: (
   value: unknown,
-): asserts value is string | null | undefined {
+) => asserts value is string | null | undefined = (value) => {
   if (value !== undefined && value !== null && typeof value !== "string") {
     throw new TypeError("baseMarkdown は文字列か null で指定してください");
   }
-}
+};
 
 /** HTML 文字列から要素を 1 つ作る */
-function parseElement(html: string): HTMLElement {
+const parseElement = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 後と前の文書を、機能 `frontmatter` だけをオンにした同じ引数で描き、前の文書と比べて追加と削除の色を適用した後の文書の中身にする */
-function drawColoredBlocks(options: {
+const drawColoredBlocks = (options: {
   /** 後の Markdown */
   after: string;
   /** 前の Markdown */
@@ -275,7 +275,7 @@ function drawColoredBlocks(options: {
   render: (markdown: string) => string;
   /** 元の機能 `frontmatter` のオン・オフ */
   frontmatter: boolean;
-}): DocumentFragment {
+}): DocumentFragment => {
   const afterTemplate = document.createElement("template");
   afterTemplate.innerHTML = options.render(options.after);
   const beforeTemplate = document.createElement("template");
@@ -287,32 +287,32 @@ function drawColoredBlocks(options: {
     frontmatter: options.frontmatter,
   });
   return afterTemplate.content;
-}
+};
 
 /** 描いた結果の入れ子の `mount` が描く先の要素。URL の `#ID` を追わず、外の文書の開いた位置を動かさない */
 const previewTargets = new WeakSet<HTMLElement>();
 
 /** 描く先の要素の子を本文の列（`div.mdmark-content`）に包み、本文の列を返却する */
-function wrapContent(el: HTMLElement): HTMLElement {
+const wrapContent = (el: HTMLElement): HTMLElement => {
   const content = document.createElement("div");
   content.className = "mdmark-content";
   content.append(...el.childNodes);
   el.append(content);
   return content;
-}
+};
 
 /** 利用側の関数を受け取る `onColumnsChange`・`mediaAutoplay` が、指定されて関数でないときに名前を含む `TypeError` を投げる */
-function checkCallbacks(opts: MountOptions): void {
+const checkCallbacks = (opts: MountOptions): void => {
   for (const name of ["onColumnsChange", "mediaAutoplay"] as const) {
     const value = opts[name];
     if (value !== undefined && typeof value !== "function") {
       throw new TypeError(`${name} は関数で指定してください`);
     }
   }
-}
+};
 
 /** `markdown` も `rendered` も無いときと、`rendered` を差分・比較元・コメントと一緒に指定したときに `TypeError` を投げる */
-function checkRendered(opts: MountOptions): void {
+const checkRendered = (opts: MountOptions): void => {
   if (opts.rendered === undefined) {
     if (typeof opts.markdown !== "string") {
       throw new TypeError(
@@ -335,7 +335,7 @@ function checkRendered(opts: MountOptions): void {
       `rendered は ${mixed.join("・")} と一緒に指定できません。差分・比較元・コメントを使用するときは markdown を指定してください`,
     );
   }
-}
+};
 
 /** sessionStorage（参照で例外になるときは `console.warn` に出して `null`） */
 const sessionStorageOrNull = (): Storage | null => {
@@ -419,9 +419,9 @@ const createStoredStates = ({
 };
 
 /** 要素の中に文書を描き、記法の操作を付け、外部ライブラリと拡張のマーカーを描かせ、ビューとコメントの部品を付け、印刷の受け取りを付けて、再描画と片付けの関数を返却する。`diffSource` か `commentStore` を指定して `docId` が無いとき、`commentStore`・`baseMarkdown`・`onColumnsChange`・`mediaAutoplay` が合わないときは、何も描かずに `TypeError` を投げる */
-export function mount(
+export const mount = (
   options: MountOptions & { el: HTMLElement },
-): MountHandle {
+): MountHandle => {
   const { el, ...opts } = options;
   const { diffSource, commentStore, docId, onColumnsChange, mediaAutoplay } =
     opts;
@@ -868,7 +868,7 @@ export function mount(
   };
   mounted.set(el, handle);
   return handle;
-}
+};
 
 /** `renderForMount` の第 2 引数（開いたときに `mount` に指定するのと同じ値） */
 export type RenderForMountOptions = {
@@ -891,9 +891,9 @@ export type RenderForMountOptions = {
 };
 
 /** `mount` が `opts.markdown` を描くのと同じ処理で描き、`opts.rendered` に指定する描いた結果と `opts.pureMarkdown` に指定する純粋な Markdown を返却する（DOM を使用しない） */
-export async function renderForMount(
+export const renderForMount = async (
   options: RenderForMountOptions & { markdown: string },
-): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> {
+): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> => {
   const { markdown, ...opts } = options;
   if (typeof markdown !== "string") {
     throw new TypeError(
@@ -929,4 +929,4 @@ export async function renderForMount(
     },
     pureMarkdown: pure.markdown,
   };
-}
+};

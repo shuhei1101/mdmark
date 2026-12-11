@@ -4,22 +4,22 @@ import { expect, test } from "vitest";
 const loadDocList = () => import("../../../../src/viewer/doc-list.part.ts");
 
 /** フォルダの見出し（`mdmark-doc-list-folder`）の文字を、出た順に返却する */
-function folderHeadings(html: string): string[] {
+const folderHeadings = (html: string): string[] => {
   return [
     ...html.matchAll(
       /<p[^>]*class="[^"]*mdmark-doc-list-folder[^"]*"[^>]*>([^<]*)<\/p>/g,
     ),
   ].map((match) => match[1] ?? "");
-}
+};
 
 /** `data-doc-path` が path のリンクの開きタグを返却する */
-function linkTag(html: string, path: string): string {
+const linkTag = (html: string, path: string): string => {
   const match = new RegExp(`<a [^>]*data-doc-path="${path}"[^>]*>`).exec(html);
   if (!match) {
     throw new Error(`リンクが無い: ${path}`);
   }
   return match[0];
-}
+};
 
 // フォルダの無い文書を先に、フォルダごとに最初に出た順でまとめる（正常系）
 test("test_render_doc_list", async () => {

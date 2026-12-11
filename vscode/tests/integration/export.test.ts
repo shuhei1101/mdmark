@@ -51,22 +51,22 @@ type OpenedPage = {
 let browser: playwright.Browser | undefined;
 
 /** Playwright の Chromium で書き出した HTML を `file:` で開く */
-async function openExported({
+const openExported = async ({
   path,
   setup,
 }: {
   path: string;
   setup?: (page: playwright.Page) => Promise<void>;
-}): Promise<OpenedPage> {
+}): Promise<OpenedPage> => {
   browser ??= await playwright.chromium.launch();
   const page = await browser.newPage();
   await setup?.(page);
   await page.goto(pathToFileURL(path).href);
   return { page, close: () => page.close() };
-}
+};
 
 /** 見出し・表・注意書き・図と画像、本文の `</script>` を持つ見本の文書を `docs/guide.md` に書き込んで開く */
-async function openGuide(options: { extra?: string } = {}): Promise<void> {
+const openGuide = async (options: { extra?: string } = {}): Promise<void> => {
   await writeFixture({
     relative: "docs/images/figure.png",
     content: PIXEL_PNG,
@@ -87,7 +87,7 @@ async function openGuide(options: { extra?: string } = {}): Promise<void> {
     ].join("\n"),
   });
   await openMarkdown("docs/guide.md");
-}
+};
 
 /** 脚注の番号が画面の途中に来るよう前に段落を並べ、`ts` のコードブロックを持つ文書 */
 const TOOLTIP_SYNTAX_MARKDOWN = [
@@ -108,22 +108,22 @@ const TOOLTIP_SYNTAX_MARKDOWN = [
 const UNUSED_LANGUAGE_SIGN = "unused-language-sign-484";
 
 /** `@highlightjs/cdn-assets` の `es/` フォルダをワークスペースの `hljs/` に写す */
-async function copyHighlight(): Promise<void> {
+const copyHighlight = async (): Promise<void> => {
   await cp(
     join(REPO_ROOT, "node_modules", "@highlightjs", "cdn-assets", "es"),
     join(workspaceDir(), "hljs"),
     { recursive: true },
   );
   trackFile("hljs");
-}
+};
 
 /** 書き出した HTML の `file:` の URL */
-function exportedUrl(relative: string): string {
+const exportedUrl = (relative: string): string => {
   return pathToFileURL(join(workspaceDir(), relative)).href;
-}
+};
 
 /** 書き出せない通知の文: 書き出す先のパスと、OS が返却した理由を含む */
-function assertExportFailedNotice(message: string | undefined): void {
+const assertExportFailedNotice = (message: string | undefined): void => {
   const path = join(workspaceDir(), "locked", "out", "guide.html");
   assert.ok(message, "書き出せない通知が出ていない");
   assert.ok(message.startsWith(`HTML を書き出せませんでした: ${path}（`));
@@ -133,18 +133,20 @@ function assertExportFailedNotice(message: string | undefined): void {
       "）。設定 mdmark.export.outputDir を書き込めるフォルダに修正してください。",
     ),
   );
-}
+};
 
 /** 書き込みを許さないフォルダを作る */
-async function createReadOnlyDir(relative: string): Promise<void> {
+const createReadOnlyDir = async (relative: string): Promise<void> => {
   const path = join(workspaceDir(), relative);
   await mkdir(path, { recursive: true });
   await chmod(path, 0o555);
   trackFile(relative);
-}
+};
 
 /** 書き出した HTML に埋めた本文と設定の JSON */
-function exportedData(html: string): {
+const exportedData = (
+  html: string,
+): {
   config: {
     libraries?: Record<string, string>;
     "html-scripts"?: { url?: string };
@@ -154,26 +156,26 @@ function exportedData(html: string): {
     code?: { wrap?: boolean };
     media?: { width?: string; "max-height"?: string };
   };
-} {
+} => {
   const found = html.match(
     /<script type="application\/json" id="mdmark-data">([\s\S]*?)<\/script>/,
   );
   assert.ok(found?.[1], "埋めた JSON が無い");
   return JSON.parse(found[1]);
-}
+};
 
 /** 書き出した HTML の `data:` の URL をすべて復号してつなげる */
-function decodedDataUrls(html: string): string {
+const decodedDataUrls = (html: string): string => {
   return [...html.matchAll(/data:text\/javascript;charset=utf-8,([^"\\]+)/g)]
     .map((match) => decodeURIComponent(match[1] ?? ""))
     .join("\n");
-}
+};
 
 /** マーカーの無いライブラリの目印の文字列 */
 const UNUSED_LIBRARY_SIGN = "unused-library-sign-369";
 
 /** 相対パスの `libraries` と `html-scripts.url` を記載した設定と、手元のライブラリを配置する */
-async function writeLocalLibraries(): Promise<void> {
+const writeLocalLibraries = async (): Promise<void> => {
   await writeFixture({
     relative: "libs/test-lib.js",
     content:
@@ -208,7 +210,7 @@ async function writeLocalLibraries(): Promise<void> {
       "",
     ].join("\n"),
   });
-}
+};
 
 /** `test-lib` のマーカーと、`.box` に記載する `ts` の範囲 */
 const LOCAL_LIBRARIES_EXTRA = [
@@ -819,7 +821,7 @@ suite("ブラウザで開く", () => {
 });
 
 /** `window.print` を呼ばれた時刻と、その時の `details` の開閉を記録する */
-async function recordPrint(page: playwright.Page): Promise<void> {
+const recordPrint = async (page: playwright.Page): Promise<void> => {
   await page.addInitScript(() => {
     const target = window as unknown as { __prints: unknown[] };
     target.__prints = [];
@@ -836,12 +838,12 @@ async function recordPrint(page: playwright.Page): Promise<void> {
       window.dispatchEvent(new Event("afterprint"));
     };
   });
-}
+};
 
 /** 記録した `window.print` の呼び出し */
-async function prints(
+const prints = async (
   page: playwright.Page,
-): Promise<Array<{ drawn: number; details: boolean[] }>> {
+): Promise<Array<{ drawn: number; details: boolean[] }>> => {
   return page.evaluate(
     () =>
       (
@@ -850,7 +852,7 @@ async function prints(
         }
       ).__prints,
   );
-}
+};
 
 suite("PDF に印刷", () => {
   let library: LibraryServer | undefined;
@@ -872,7 +874,7 @@ suite("PDF に印刷", () => {
   });
 
   /** 外部ライブラリのマーカーと閉じた `details` を持つ見本を開く */
-  async function openPrintGuide(delayMs: number | "hang"): Promise<void> {
+  const openPrintGuide = async (delayMs: number | "hang"): Promise<void> => {
     library = await startLibraryServer({ delayMs });
     await writeFixture({
       relative: "mdmark.config.yaml",
@@ -883,7 +885,7 @@ suite("PDF に印刷", () => {
         "<details><summary>概要</summary>本文</details>\n\n<!-- my-lib -->\n",
     });
     trackFile("docs/guide.html");
-  }
+  };
 
   // 描き終えた後に印刷のダイアログを出す HTML を書き出して開く
   test("test_normal", async () => {

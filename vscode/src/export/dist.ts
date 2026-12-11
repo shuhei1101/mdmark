@@ -80,7 +80,7 @@ const saveLatest = async (context: {
 };
 
 /** 決めたバージョンの jsDelivr の `dist/index.js` を拡張機能の保存先に保存して読み込み、`renderForMount` を返却する */
-export async function loadDistRenderer(options: {
+export const loadDistRenderer = async (options: {
   /** 読み込む mdmark のバージョン */
   version: string;
   /** 保存先のフォルダ（`ExtensionContext.globalStorageUri` の `fsPath`） */
@@ -89,7 +89,7 @@ export async function loadDistRenderer(options: {
   distBase: string;
   /** 取得する関数。省くと `fetch` で取得する */
   fetchText?: (url: string) => Promise<string>;
-}): Promise<DistRenderer> {
+}): Promise<DistRenderer> => {
   const { version, storageDir, distBase } = options;
   const fetchText = options.fetchText ?? fetchTextByDefault;
   const url = distUrl({ base: distBase, version, file: "index.js" });
@@ -112,4 +112,4 @@ export async function loadDistRenderer(options: {
   const renderForMount = module.renderForMount;
   if (typeof renderForMount !== "function") return { kind: "unsupported" };
   return { kind: "ok", renderForMount: renderForMount as RenderForMount };
-}
+};

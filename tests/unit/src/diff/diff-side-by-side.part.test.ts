@@ -19,7 +19,7 @@ const ROWS = [
 ] as const;
 
 /** 4 行を描く */
-async function render(): Promise<string> {
+const render = async (): Promise<string> => {
   const { renderDiffSideBySide } = await loadPart();
   return renderDiffSideBySide({
     before: { label: "初版" },
@@ -27,23 +27,23 @@ async function render(): Promise<string> {
     rows: [...ROWS],
     idPrefix: "mdmark-diff-panel-1",
   });
-}
+};
 
 /** セルの中身を、変えていない・削除の色・追加の色・空きのどれかに分ける */
-function cellKind(cell: string): string {
+const cellKind = (cell: string): string => {
   if (cell.includes("mdmark-diff-pair-gap")) return "gap";
   if (cell.includes('data-kind="del"')) return "del";
   if (cell.includes('data-kind="add"')) return "add";
   return "same";
-}
+};
 
 /** 列の中のセルを、上から順に分ける */
-function columnKinds(column: string): string[] {
+const columnKinds = (column: string): string[] => {
   return column
     .split('<div class="mdmark-diff-pair-cell"')
     .slice(1)
     .map(cellKind);
-}
+};
 
 // 広い幅の 2 列に、行の種類ごとのセルを並べる（正常系）
 test("test_render_diff_side_by_side", async () => {

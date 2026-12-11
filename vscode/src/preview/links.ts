@@ -14,12 +14,12 @@ const SCHEME_PATTERN = /^([a-zA-Z][a-zA-Z0-9+.-]*):/;
 const EXTERNAL_SCHEMES = new Set(["http", "https", "mailto"]);
 
 /** `http:`・`https:`・`mailto:` は `external`、それ以外のスキームは `none`、相対パスは `#` 以降を落として Markdown のフォルダから解決し、拡張子が `.md` なら `markdown`、他は `file` を返却する */
-export function resolveLink(options: {
+export const resolveLink = (options: {
   /** 記載したままの `href` */
   href: string;
   /** Markdown のフォルダの絶対パス */
   markdownDir: string;
-}): LinkTarget {
+}): LinkTarget => {
   const { href, markdownDir } = options;
   const scheme = SCHEME_PATTERN.exec(href)?.[1]?.toLowerCase();
   if (scheme !== undefined) {
@@ -42,4 +42,4 @@ export function resolveLink(options: {
   return path.toLowerCase().endsWith(".md")
     ? { kind: "markdown", path }
     : { kind: "file", path };
-}
+};

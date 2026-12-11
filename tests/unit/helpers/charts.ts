@@ -74,11 +74,8 @@ export const LENGTH_TIME_TEXT: string = JSON.stringify(
   2,
 );
 
-/** 見本のノードの hint を持つフロー図の定義（`inquiry-hint`）の JSON: `inquiry` のノード `mcp` に、`io` を持たない `hint` だけを追加する */
-export const INQUIRY_HINT_TEXT: string = JSON.stringify(inquiryHint(), null, 2);
-
 /** `inquiry` のノード `mcp` に `hint` を追加した定義 */
-function inquiryHint(): { nodes: Array<{ id: string; hint?: string }> } {
+const inquiryHint = (): { nodes: Array<{ id: string; hint?: string }> } => {
   const definition = parsed<{ nodes: Array<{ id: string; hint?: string }> }>(
     INQUIRY_TEXT,
   );
@@ -89,10 +86,13 @@ function inquiryHint(): { nodes: Array<{ id: string; hint?: string }> } {
   node.hint =
     "保存と送信のツールだけを持つ MCP サーバー。メールの本文は読み込まず、下書きの ID で頼まれた操作をする";
   return definition;
-}
+};
+
+/** 見本のノードの hint を持つフロー図の定義（`inquiry-hint`）の JSON: `inquiry` のノード `mcp` に、`io` を持たない `hint` だけを追加する */
+export const INQUIRY_HINT_TEXT: string = JSON.stringify(inquiryHint(), null, 2);
 
 /** `<!-- html -->` の範囲に、`html` のコードブロック 1 つを配置した文書にする。`head` は文書の先頭に配置する行（マーカーなど） */
-export function wrapHtml(html: string, head = ""): string {
+export const wrapHtml = (html: string, head = ""): string => {
   return [
     ...(head === "" ? [] : [head, ""]),
     "<!-- html -->",
@@ -104,7 +104,7 @@ export function wrapHtml(html: string, head = ""): string {
     "<!-- /html -->",
     "",
   ].join("\n");
-}
+};
 
 /** タイトル・範囲・更新日 */
 const CHART_BASE = {

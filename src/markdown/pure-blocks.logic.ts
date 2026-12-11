@@ -69,28 +69,28 @@ const FENCE_OPEN_PATTERN = /^(\s*)(`{3,}|~{3,})(.*)$/;
 let parser: MarkdownItParser | undefined;
 
 /** 文書をトークンにする */
-function parse(markdown: string): Token[] {
+const parse = (markdown: string): Token[] => {
   parser ??= new MarkdownIt({ html: true });
   return parser.parse(markdown, {});
-}
+};
 
 /** 1 つ目のトークンの範囲 */
 type Range = { token: Token; start: number; end: number };
 
 /** 一番外側のブロックの範囲を、文書の順に返却する */
-function topRanges(tokens: Token[]): Range[] {
+const topRanges = (tokens: Token[]): Range[] => {
   return tokens
     .filter((token) => token.level === 0 && token.nesting !== -1 && token.map)
     .map((token) => {
       const [start = 0, end = 0] = token.map ?? [];
       return { token, start, end };
     });
-}
+};
 
 /** 生の HTML のブロックの頭のマーカー。頭がマーカーでなければ `undefined` */
-function leadingMark(
+const leadingMark = (
   range: Range | undefined,
-): { name: string; closing: boolean; args: string } | undefined {
+): { name: string; closing: boolean; args: string } | undefined => {
   if (range?.token.type !== "html_block") {
     return undefined;
   }
@@ -104,10 +104,10 @@ function leadingMark(
     closing: match[1] === "/",
     args: match[3] ?? "",
   };
-}
+};
 
 /** `from` の開きのマーカーに対応する閉じのマーカーの範囲の位置。無ければ -1 */
-function closingIndex({
+const closingIndex = ({
   ranges,
   from,
   name,
@@ -115,7 +115,7 @@ function closingIndex({
   ranges: Range[];
   from: number;
   name: string;
-}): number {
+}): number => {
   let depth = 0;
   for (let index = from; index < ranges.length; index++) {
     const mark = leadingMark(ranges[index]);
@@ -128,16 +128,16 @@ function closingIndex({
     }
   }
   return -1;
-}
+};
 
 /** マーカーの引数の JSON のオブジェクト */
-function optionsOf(args: string): Record<string, unknown> {
+const optionsOf = (args: string): Record<string, unknown> => {
   const read = readMarkArgs(args);
   return read.kind === "json" ? read.options : {};
-}
+};
 
 /** 範囲の最初の `json` のコードブロックを読み込む。無い・読めないときは `undefined` */
-function definitionOf(ranges: Range[]): unknown {
+const definitionOf = (ranges: Range[]): unknown => {
   const fence = ranges.find(
     ({ token }) => token.type === "fence" && token.info.trim() === "json",
   );
@@ -149,19 +149,19 @@ function definitionOf(ranges: Range[]): unknown {
   } catch {
     return undefined;
   }
-}
+};
 
 /** 同じ名前の拡張が先に使用される図の部品のマーカーの名前 */
 const OVERRIDABLE_MARKS = overridableMarks();
 
 /** マーカーの名前と機能から、ブロックの種類とオフかを決める。図の部品のマーカーは同じ名前の拡張を優先する */
-function classify({
+const classify = ({
   name,
   features,
 }: {
   name: string;
   features: Record<string, boolean>;
-}): { kind: PureBlockKind; off: boolean } {
+}): { kind: PureBlockKind; off: boolean } => {
   if (OVERRIDABLE_MARKS.has(name) && extensionFor(name)) {
     return { kind: "extension", off: false };
   }
@@ -179,15 +179,15 @@ function classify({
     return { kind: "extension", off: false };
   }
   return { kind: "mark", off: false };
-}
+};
 
 /** `index` の範囲から始まるマーカーのブロックと、次に参照する範囲の位置 */
-function markBlock(options: {
+const markBlock = (options: {
   ranges: Range[];
   index: number;
   lines: string[];
   features: Record<string, boolean>;
-}): { block: PureBlock; next: number } {
+}): { block: PureBlock; next: number } => {
   const { ranges, index, lines, features } = options;
   const first = ranges[index] as Range;
   const head = leadingMark(first) ?? { name: "", closing: true, args: "" };
@@ -218,24 +218,24 @@ function markBlock(options: {
     },
     next: last + 1,
   };
-}
+};
 
 /** マーカーでない範囲の種類 */
-function plainKind(range: Range): PureBlockKind {
+const plainKind = (range: Range): PureBlockKind => {
   const { type } = range.token;
   if (type === "html_block") {
     return "html";
   }
   return type === "fence" || type === "code_block" ? "fence" : "text";
-}
+};
 
 /** 文書を、マーカー・コードブロック・生の HTML・普通の行のブロックに分ける */
-export function splitPureBlocks(options: {
+export const splitPureBlocks = (options: {
   /** 文書 */
   markdown: string;
   /** 機能のオン・オフ（無い機能はオン） */
   features: Record<string, boolean>;
-}): PureBlock[] {
+}): PureBlock[] => {
   const { markdown, features } = options;
   const lines = markdown.split("\n");
   const ranges = topRanges(parse(markdown));
@@ -265,10 +265,10 @@ export function splitPureBlocks(options: {
     index += 1;
   }
   return blocks;
-}
+};
 
 /** 行の並びから、一番外側のマーカーだけの生の HTML のブロックの行を除く */
-function dropMarkerLines(lines: string[]): string[] {
+const dropMarkerLines = (lines: string[]): string[] => {
   const dropped = new Set<number>();
   for (const { token, start, end } of topRanges(parse(lines.join("\n")))) {
     const onlyMarks =
@@ -279,10 +279,10 @@ function dropMarkerLines(lines: string[]): string[] {
     }
   }
   return lines.filter((...[_, index]) => !dropped.has(index));
-}
+};
 
 /** コードブロックの行から、飾りの引数と行末の `[!code …]` を除き、言語 `tree` を除外する */
-function convertFence(lines: string[]): string[] {
+const convertFence = (lines: string[]): string[] => {
   const [open = "", ...rest] = lines;
   const match = FENCE_OPEN_PATTERN.exec(open);
   if (!match) {
@@ -292,10 +292,10 @@ function convertFence(lines: string[]): string[] {
   const language = info.trim().split(/\s+/)[0] ?? "";
   const head = `${indent}${fence}${language === "tree" ? "" : language}`;
   return [head, ...rest.map((line) => line.replace(CODE_NOTATION_PATTERN, ""))];
-}
+};
 
 /** 行の並びの一番外側のコードブロックを変換する */
-function convertFences(lines: string[]): string[] {
+const convertFences = (lines: string[]): string[] => {
   const ranges = topRanges(parse(lines.join("\n")));
   const converted = [...lines];
   for (const { token, start, end } of ranges) {
@@ -308,10 +308,10 @@ function convertFences(lines: string[]): string[] {
     }
   }
   return converted;
-}
+};
 
 /** map の範囲から Mermaid のコードブロックだけを返却する */
-function mermaidOnly(lines: string[]): string[] {
+const mermaidOnly = (lines: string[]): string[] => {
   return topRanges(parse(lines.join("\n")))
     .filter(
       ({ token }) =>
@@ -320,16 +320,16 @@ function mermaidOnly(lines: string[]): string[] {
     )
     .flatMap(({ start, end }) => ["", ...lines.slice(start, end)])
     .slice(1);
-}
+};
 
 /** 機能がオンの記法のマーカーのブロックを変換する */
-function convertMark({
+const convertMark = ({
   block,
   headings,
 }: {
   block: PureBlock & { mark: PureMark };
   headings: PureHeading[];
-}): string[] {
+}): string[] => {
   const { name, options } = block.mark;
   if (EMPTY_MARKS.has(name)) {
     return [];
@@ -347,7 +347,7 @@ function convertMark({
   const title = typeof options.title === "string" ? options.title : "";
   const fences = convertFences(inner);
   return title === "" ? fences : [`**${title}**`, "", ...fences];
-}
+};
 
 /** 目次に使用する文書の見出し（`text` は `{#名前}` を除いた文字、`name` は見出しの名前） */
 export type PureHeading = { level: number; text: string; name?: string };
@@ -365,12 +365,12 @@ const dropHeadingName = (line: string): string => {
 };
 
 /** `text`・`fence`・`html`・`mark` のブロックを、純粋な Markdown の行にする（行内は呼ぶ側が変換する） */
-export function convertPureBlock(options: {
+export const convertPureBlock = (options: {
   /** ブロック */
   block: PureBlock;
   /** 目次に使用する文書の見出し */
   headings: PureHeading[];
-}): string[] {
+}): string[] => {
   const { block, headings } = options;
   switch (block.kind) {
     case "text":
@@ -392,10 +392,10 @@ export function convertPureBlock(options: {
       return never;
     }
   }
-}
+};
 
 /** h2〜h3 の見出しを、見出しの名前（無ければ見出しのアンカー）へのリンクの入れ子の箇条書きにする */
-export function tocList(headings: PureHeading[]): string[] {
+export const tocList = (headings: PureHeading[]): string[] => {
   // 同じ名前の 2 つ目からは名前を使用しない
   const names = new Set<string>();
   const idNames = headings.map(({ name }) => {
@@ -418,4 +418,4 @@ export function tocList(headings: PureHeading[]): string[] {
     lines.push(`${indent}- [${text}](#${anchor})`);
   }
   return lines;
-}
+};

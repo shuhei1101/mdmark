@@ -8,14 +8,14 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 蛍光ペンの文字と面の色 */
-async function readMark(page: Page) {
+const readMark = async (page: Page) => {
   return page.locator("mark.mdmark-highlight").evaluate((mark) => ({
     color: getComputedStyle(mark).color,
     background: getComputedStyle(mark).backgroundColor,
     paragraph: getComputedStyle(mark.parentElement as Element).color,
     rects: mark.getClientRects().length,
   }));
-}
+};
 
 // 色を指定しない蛍光ペンは、本文の文字の色のまま黄色の面を敷く（Default）
 test("test_default", async () => {

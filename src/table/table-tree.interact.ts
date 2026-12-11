@@ -24,7 +24,7 @@ export type TableTreeHandle = {
 };
 
 /** 行の計画を DOM の行から作る */
-function planOf(row: HTMLTableRowElement): TreeRowPlan {
+const planOf = (row: HTMLTableRowElement): TreeRowPlan => {
   const path = row.dataset.path ?? "";
   return {
     path,
@@ -35,22 +35,22 @@ function planOf(row: HTMLTableRowElement): TreeRowPlan {
     hasChildren: row.classList.contains("has-children"),
     source: undefined,
   };
-}
+};
 
 /** 末尾の名前に配列の `[]` を付けた名前（絞り込みの照合に使用する） */
-function nameOf(row: HTMLTableRowElement): string {
+const nameOf = (row: HTMLTableRowElement): string => {
   const name = row.querySelector(".mdmark-tree-name")?.textContent ?? "";
   return row.querySelector(".mdmark-tree-array") ? `${name}[]` : name;
-}
+};
 
 /** 行の開閉のボタン（子を持たない行は同じ幅の空き）を、最後の罫線の後か先頭に配置する */
-function insertToggle({
+const insertToggle = ({
   cell,
   row,
 }: {
   cell: HTMLElement;
   row: HTMLTableRowElement;
-}): Element[] {
+}): Element[] => {
   const guides = cell.querySelectorAll(".mdmark-tree-guide");
   const anchor = guides[guides.length - 1] ?? null;
   let element: Element | null;
@@ -76,15 +76,15 @@ function insertToggle({
     cell.prepend(element);
   }
   return [element];
-}
+};
 
 /** 行の名前に全体のパスのツールチップと、パスのコピーのボタンを配置する。配置した要素を返却する */
-function insertTipAndCopy(options: {
+const insertTipAndCopy = (options: {
   cell: HTMLElement;
   name: HTMLElement;
   path: string;
   tipId: string;
-}): HTMLElement[] {
+}): HTMLElement[] => {
   const { cell, name, path, tipId } = options;
   const tip = document.createElement("span");
   tip.className = "mdmark-tree-tip";
@@ -102,16 +102,16 @@ function insertTipAndCopy(options: {
   }
   cell.append(copy);
   return [tip, copy];
-}
+};
 
 /** 行に開閉のボタン・パスのツールチップ・コピーのボタンを配置し、ツールチップの出し入れを付ける。元に戻す関数を返却する（名前の無い行は何もしない） */
-function attachRowTools({
+const attachRowTools = ({
   row,
   tipId,
 }: {
   row: HTMLTableRowElement;
   tipId: string;
-}): (() => void) | undefined {
+}): (() => void) | undefined => {
   const cell = row.querySelector<HTMLElement>(".mdmark-tree-cell");
   const name = cell?.querySelector<HTMLElement>(".mdmark-tree-name");
   if (!cell || !name) {
@@ -149,16 +149,16 @@ function attachRowTools({
       element.remove();
     }
   };
-}
+};
 
 /** 行の名前の中の該当した単語にマーカーを付ける。単語が空なら、名前をマーカーの無い文字に戻す */
-function markTreeHit({
+const markTreeHit = ({
   row,
   word,
 }: {
   row: HTMLTableRowElement;
   word: string;
-}): void {
+}): void => {
   const name = row.querySelector<HTMLElement>(".mdmark-tree-name");
   if (!name) {
     return;
@@ -174,16 +174,16 @@ function markTreeHit({
   mark.className = "mdmark-tree-hit";
   mark.textContent = text.slice(at, at + word.length);
   name.append(text.slice(0, at), mark, text.slice(at + word.length));
-}
+};
 
 /** 行の開閉のボタンの `aria-expanded` と名前（`aria-label`・`title`）を、開いているかに合わせる */
-function labelToggle({
+const labelToggle = ({
   row,
   expanded,
 }: {
   row: HTMLTableRowElement;
   expanded: boolean;
-}): void {
+}): void => {
   const toggle = row.querySelector<HTMLButtonElement>(
     "button.mdmark-tree-toggle",
   );
@@ -194,23 +194,23 @@ function labelToggle({
   const label = `${row.dataset.path ?? ""} を${expanded ? "畳む" : "開く"}`;
   toggle.setAttribute("aria-label", label);
   toggle.title = label;
-}
+};
 
 /** 子を持つ行のパス */
-function foldablePaths(rows: HTMLTableRowElement[]): string[] {
+const foldablePaths = (rows: HTMLTableRowElement[]): string[] => {
   return rows
     .filter((row) => row.classList.contains("has-children"))
     .map((row) => row.dataset.path ?? "");
-}
+};
 
 /** 選んだ行と同じ親の行と、その子孫の行の、選んだ行の深さの罫線を強調する */
-function activateGuides({
+const activateGuides = ({
   rows,
   selected,
 }: {
   rows: HTMLTableRowElement[];
   selected: HTMLTableRowElement;
-}): void {
+}): void => {
   const parent = selected.dataset.parent ?? "";
   const depth = Number(selected.dataset.depth ?? 0);
   const siblings = rows.filter((row) => row.dataset.parent === parent);
@@ -228,10 +228,10 @@ function activateGuides({
       .querySelectorAll(".mdmark-tree-guide")
       [depth - 1]?.classList.add("is-active");
   }
-}
+};
 
 /** 表の上に見本の表示を切り替えるボタンの帯を配置し、記録した表示で始めて切り替えるたびに記録する。元に戻す関数を返却する */
-function attachExampleBar(options: {
+const attachExampleBar = (options: {
   wrapper: HTMLElement;
   layout: HTMLElement;
   example: HTMLElement;
@@ -239,7 +239,7 @@ function attachExampleBar(options: {
   states: PartStates | undefined;
   /** 見本の表示の記録の鍵 */
   key: string;
-}): () => void {
+}): (() => void) => {
   const { wrapper, layout, example, states, key } = options;
   const bar = document.createElement("div");
   bar.className = "mdmark-tree-bar";
@@ -279,16 +279,16 @@ function attachExampleBar(options: {
     layout.classList.remove("is-example-hidden");
     example.hidden = false;
   };
-}
+};
 
 /** 階層の表の行の開閉の記録の鍵の頭。記録しないときは空 */
-function treeStateBase({
+const treeStateBase = ({
   wrapper,
   states,
 }: {
   wrapper: HTMLElement;
   states: PartStates | undefined;
-}): string {
+}): string => {
   if (states === undefined) {
     return "";
   }
@@ -296,17 +296,17 @@ function treeStateBase({
     wrapper.parentElement?.closest<HTMLElement>(".mdmark") ??
     wrapper.ownerDocument.body;
   return partKey({ root, part: wrapper, kind: "table-tree" });
-}
+};
 
 /** `data-tree` の表の子を持つ行に開閉のボタン、各行にパスのコピーのボタンと全体のパスのツールチップを配置し、開閉・行の選択・見本との連動と見本の表示の切り替えを付ける */
-export function attachTableTree(options: {
+export const attachTableTree = (options: {
   /** `div.mdmark-table[data-tree]` */
   wrapper: HTMLElement;
   /** ツールチップを出す場所 */
   placement: TooltipPlacement;
   /** 部品の開閉の記録（省くと記録しない） */
   states?: PartStates;
-}): TableTreeHandle {
+}): TableTreeHandle => {
   const { wrapper, states } = options;
   /** 行の記録の鍵 */
   const base = treeStateBase({ wrapper, states });
@@ -601,4 +601,4 @@ export function attachTableTree(options: {
       }
     },
   };
-}
+};

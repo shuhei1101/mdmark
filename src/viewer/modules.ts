@@ -34,13 +34,13 @@ const PART_NAMES: readonly PartName[] = ["view", "comments", "map"];
 const defaultDeps: ModuleDeps = { register: registerExtension };
 
 /** 埋めた部品・色分け・外部ライブラリを読み込みに指定し、拡張を 1 つずつ読み込んで `registerExtension` で登録する。`URL.createObjectURL` と URL を読み込む動的 `import()` を使用しない */
-export async function prepareModules({
+export const prepareModules = async ({
   embedded,
   deps = defaultDeps,
 }: {
   embedded: EmbeddedModules;
   deps?: ModuleDeps;
-}): Promise<void> {
+}): Promise<void> => {
   for (const name of PART_NAMES) {
     const module = embedded.parts[name];
     setPartModuleLoader({
@@ -67,4 +67,4 @@ export async function prepareModules({
       console.error("拡張を登録できません:", error);
     }
   }
-}
+};

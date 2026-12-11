@@ -6,11 +6,11 @@ const loadRows = () => import("../../../../src/map/sequence-rows.ts");
 const loadSequence = () => import("../../../../src/map/sequence.ts");
 
 /** 見せ方で行を決める */
-async function rows(view: {
+const rows = async (view: {
   order?: string[];
   collapsed?: number[];
   entered?: number;
-}) {
+}) => {
   const { sequenceRows } = await loadRows();
   const { parseSequence } = await loadSequence();
   const sequence = parseSequence(SEQUENCE);
@@ -22,7 +22,7 @@ async function rows(view: {
       entered: view.entered,
     },
   });
-}
+};
 
 // 全体（正常系）
 test("test_sequence_rows", async () => {

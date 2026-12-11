@@ -5,14 +5,14 @@ import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 const loadLightbox = () => import("../../../../src/media/lightbox.part.ts");
 
 /** スクリーンリーダー向けの名前が `label` のボタンの開始タグを返却する */
-function toolTag(html: string, label: string): string {
+const toolTag = (html: string, label: string): string => {
   return findTag(html, `aria-label="${label}"`);
-}
+};
 
 /** 開始タグが `disabled` を持つか */
-function isDisabled(tag: string): boolean {
+const isDisabled = (tag: string): boolean => {
   return /\sdisabled\b/.test(tag);
-}
+};
 
 // 途中の画像は前後に送信でき、枚数を出す（正常系）
 test("test_render_lightbox", async () => {

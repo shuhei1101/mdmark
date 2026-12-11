@@ -558,7 +558,9 @@ test("test_normalize_word", async () => {
 });
 
 /** `Intl.Segmenter` を取り除いた間だけ `run` を実行し、終わったら戻す */
-async function withoutIntlSegmenter(run: () => Promise<void>): Promise<void> {
+const withoutIntlSegmenter = async (
+  run: () => Promise<void>,
+): Promise<void> => {
   const original = Intl.Segmenter;
   Reflect.deleteProperty(Intl, "Segmenter");
   try {
@@ -570,7 +572,7 @@ async function withoutIntlSegmenter(run: () => Promise<void>): Promise<void> {
       writable: true,
     });
   }
-}
+};
 
 /** ほかのテストと共有しない新しいモジュールとして、照合の辞書の処理を読み込む（`key` ごとに別のモジュールになる） */
 const loadFreshDictionary = (key: string) =>

@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 const loadLines = () => import("../../../src/highlight-lines.ts");
 
 /** タグを削除してエスケープを戻した文字にする */
-function plainText(html: string): string {
+const plainText = (html: string): string => {
   return html
     .replace(/<[^>]*>/g, "")
     .replaceAll("&lt;", "<")
@@ -14,7 +14,7 @@ function plainText(html: string): string {
     .replaceAll("&quot;", '"')
     .replaceAll("&#x27;", "'")
     .replaceAll("&amp;", "&");
-}
+};
 
 // 行をまたぐ文字列を色分けし、行の数と文字を変えない（正常系）
 test("test_highlight_lines", async () => {

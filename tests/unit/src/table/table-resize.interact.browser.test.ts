@@ -12,10 +12,10 @@ const loadResize = () =>
 const detachers: Array<() => void> = [];
 
 /** 付けた操作の `detach` をテストの終わりに呼ぶ一覧へ登録し、付けた操作をそのまま返却する */
-function track<T extends { detach: () => void }>(attached: T): T {
+const track = <T extends { detach: () => void }>(attached: T): T => {
   detachers.push(attached.detach);
   return attached;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -32,11 +32,11 @@ const ARIA_VALUES = ["aria-valuenow", "aria-valuemin", "aria-valuemax"];
 const INITIAL_MIN_WIDTH = "90px";
 
 /** 名前・説明・更新日の 3 列で、各列の見出しの右端につまみを持つ表を配置し、表と見出しのセルとつまみを返却する */
-function resizableTable(): {
+const resizableTable = (): {
   table: HTMLTableElement;
   headCells: HTMLTableCellElement[];
   handles: HTMLElement[];
-} {
+} => {
   const names = ["名前", "説明", "更新日"];
   const head = names
     .map(
@@ -59,14 +59,14 @@ function resizableTable(): {
     ...table.querySelectorAll<HTMLElement>(".mdmark-col-resize"),
   ];
   return { table, headCells, handles };
-}
+};
 
 /** つまみに `pointerdown` から `pointerup` までを送信する（`dx` は横の移動量の px） */
-function drag(
+const drag = (
   handle: HTMLElement,
   dx: number,
   pointerType: "mouse" | "touch" = "mouse",
-): void {
+): void => {
   const rect = handle.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -80,21 +80,21 @@ function drag(
   handle.dispatchEvent(
     new PointerEvent("pointerup", { ...init, clientX: x + dx, clientY: y }),
   );
-}
+};
 
 /** つまみにキーを送信する */
-function press(handle: HTMLElement, key: string): void {
+const press = (handle: HTMLElement, key: string): void => {
   handle.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
   );
-}
+};
 
 /** 合成したポインターは捕まえられないので、捕まえる処理だけを止める */
-function stubPointerCapture(): void {
+const stubPointerCapture = (): void => {
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
     () => undefined,
   );
-}
+};
 
 // ドラッグで列の幅だけを変え、ダブルクリックで戻す（正常系）
 test("test_attach_column_resize_when_dragged", async () => {

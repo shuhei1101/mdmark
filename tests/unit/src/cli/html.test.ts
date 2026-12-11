@@ -8,12 +8,12 @@ const loadHtml = () => import("../../../../src/cli/html.ts");
 const SCRIPT = "console.log(1);";
 
 /** 描いた結果の HTML と純粋な Markdown を持つ文書 1 つ */
-function payloadDoc(options: {
+const payloadDoc = (options: {
   path: string;
   title: string;
   html: string;
   pureMarkdown: string;
-}): PayloadView["docs"][number] {
+}): PayloadView["docs"][number] => {
   const { path, title, html, pureMarkdown } = options;
   return {
     path,
@@ -27,21 +27,21 @@ function payloadDoc(options: {
     },
     pureMarkdown,
   };
-}
+};
 
 /** 書き出しの中身を作る */
-function createPayload(
+const createPayload = (
   kind: "document" | "bundle",
   html: string,
   pureMarkdown = "# タイトル\n",
-): PayloadView {
+): PayloadView => {
   return {
     kind,
     config: {},
     docs: [payloadDoc({ path: "a.md", title: "タイトル", html, pureMarkdown })],
     entry: "a.md",
   };
-}
+};
 
 // 配布物の CSS が利用側の CSS より前にあり、中身を JSON.parse すると元に戻る（正常系）
 test("test_assemble_html", async () => {

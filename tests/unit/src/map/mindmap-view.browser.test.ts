@@ -49,11 +49,11 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** マインドマップを描いて付ける。`width` を指定すると、その幅の置き場所に描く。`args` はマーカーの引数、`config` は設定 */
-async function setUp(
+const setUp = async (
   data = MINDMAP_DATA,
   width?: number,
   options: { mermaid?: string; args?: string; config?: object } = {},
-) {
+) => {
   const { attachMapMindmap } = await loadMindmapView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -73,7 +73,7 @@ async function setUp(
     }),
   );
   return root;
-}
+};
 
 /** 項目の要素 */
 const itemOf = (root: HTMLElement, key: string) =>

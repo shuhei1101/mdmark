@@ -8,22 +8,22 @@ import { knowledgeOptions, renderedOptions } from "./options.ts";
 const PAYLOAD_ID = "mdmark-payload";
 
 /** 埋めた中身を読み込む。無ければ例外を投げる */
-function readPayload(doc: Document): ExportPayload {
+const readPayload = (doc: Document): ExportPayload => {
   const element = doc.getElementById(PAYLOAD_ID);
   if (!element?.textContent) {
     throw new Error(`#${PAYLOAD_ID} がありません`);
   }
   return JSON.parse(element.textContent) as ExportPayload;
-}
+};
 
 /** 書き出した HTML を起動する: 埋めた中身を読み込み、まとめたモジュールと拡張を用意してから、1 文書は描く先の要素に描き、まとめた HTML は画面を起動する。CLI がまとめる入口のモジュールが呼ぶ */
-export async function startViewer({
+export const startViewer = async ({
   doc,
   embedded,
 }: {
   doc: Document;
   embedded: EmbeddedModules;
-}): Promise<void> {
+}): Promise<void> => {
   const payload = readPayload(doc);
   await prepareModules({ embedded });
   const config = payload.config;
@@ -44,4 +44,4 @@ export async function startViewer({
     ...(payload.icons ? { icons: payload.icons } : {}),
     documentKey: entry.path,
   });
-}
+};

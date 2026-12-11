@@ -24,14 +24,14 @@ const loadMigrateAliasRows = async (): Promise<MigrateAliasRows> => {
 const createTempDir = useTempDirs();
 
 /** 設定の本文と、設定のフォルダに配置するファイルから、読み込んだ設定とフォルダを作る */
-async function createConfig(
+const createConfig = async (
   lines: string[],
   files: Record<string, string> = {},
-): Promise<{ doc: ReturnType<typeof parseDocument>; configDir: string }> {
+): Promise<{ doc: ReturnType<typeof parseDocument>; configDir: string }> => {
   const configDir = await createTempDir();
   await writeFiles(configDir, files);
   return { doc: parseDocument([...lines, ""].join("\n")), configDir };
-}
+};
 
 // custom と種類が 1 つの ref の alias_type を行へ移し、ref の値を列名にする（正常系）
 test("test_migrate_alias_rows", async () => {

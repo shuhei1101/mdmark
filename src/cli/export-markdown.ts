@@ -30,32 +30,32 @@ const DOCUMENT_EXTENSION_PATTERN = /(?:\.mark)?\.md$/i;
 type ImageFile = { name: string; svg: string };
 
 /** OS の区切りを `/` にそろえる */
-function toPosix(path: string): string {
+const toPosix = (path: string): string => {
   return path.split(sep).join("/");
-}
+};
 
 /** 失敗の理由を 1 行の文字にする */
-function reasonOf(error: unknown): string {
+const reasonOf = (error: unknown): string => {
   return (
     (error instanceof Error ? error.message : String(error)).split("\n")[0] ??
     ""
   );
-}
+};
 
 /** 文書のファイル名から `.mark.md`・`.md` を除いた名前と、文書と同じフォルダの `{名前}-markdown` の出力のフォルダ */
-export function markdownOutDir(file: string): { name: string; dir: string } {
+export const markdownOutDir = (file: string): { name: string; dir: string } => {
   const name = basename(file).replace(DOCUMENT_EXTENSION_PATTERN, "");
   return { name, dir: join(dirname(file), `${name}-markdown`) };
-}
+};
 
 /** 図の場所に入れる Markdown の行。`chart`・`param` はタイトル・画像・系列が 2 つ以上のときの系列の行、埋め込んだ HTML は画像だけ */
-function figureLines({
+const figureLines = ({
   figure,
   name,
 }: {
   figure: MdmarkFigure;
   name: string;
-}): string {
+}): string => {
   const alt = figure.title ?? `図 ${figure.index}`;
   const image = `![${alt}](${IMAGES_DIR}/${name})`;
   if (figure.kind === "html") {
@@ -66,12 +66,12 @@ function figureLines({
       ? ["", ...figure.legend.map((item) => `- ${item}`)]
       : [];
   return [`**${alt}**`, "", image, ...legend].join("\n");
-}
+};
 
 /** 設定の `extensions` の拡張を Node で読み込んで登録する。読み込めない拡張は警告にして続ける */
-export async function registerConfigExtensions(
+export const registerConfigExtensions = async (
   loaded: LoadedConfig,
-): Promise<string[]> {
+): Promise<string[]> => {
   resetExtensions();
   const warnings: string[] = [];
   for (const [position, path] of (loaded.config.extensions ?? []).entries()) {
@@ -99,17 +99,17 @@ export async function registerConfigExtensions(
     }
   }
   return warnings;
-}
+};
 
 /** 設定の `extensions` を登録してから文書を純粋な Markdown にし、図の SVG を集めて、書き込まずにファイルの中身を返却する */
-export async function exportMarkdownFiles(options: {
+export const exportMarkdownFiles = async (options: {
   /** 文書の絶対パス */
   file: string;
   /** 読み込んだ設定 */
   loaded: LoadedConfig;
   /** `dist/` の場所 */
   distDir: string;
-}): Promise<{ markdown: string; images: ImageFile[]; warnings: string[] }> {
+}): Promise<{ markdown: string; images: ImageFile[]; warnings: string[] }> => {
   const { file, loaded, distDir } = options;
   const { distCss } = await readDistAssets({ distDir, kind: "document" });
   const warnings = await registerConfigExtensions(loaded);
@@ -144,10 +144,10 @@ export async function exportMarkdownFiles(options: {
     images,
     warnings: [...warnings, ...result.warnings, ...svgWarnings],
   };
-}
+};
 
 /** 出力のフォルダを書き込める状態にする。ファイルを指す・作れないときは `CliError` */
-async function prepareDir(dir: string): Promise<void> {
+const prepareDir = async (dir: string): Promise<void> => {
   const unwritable = (reason: string): CliError =>
     new CliError(
       `書き込めない: ${dir} に書き込めません（${reason}）。--out で別のフォルダを指定してください。`,
@@ -161,10 +161,10 @@ async function prepareDir(dir: string): Promise<void> {
   } catch (error) {
     throw unwritable(reasonOf(error));
   }
-}
+};
 
 /** 出力のフォルダに、`images/` を空にしてから SVG を、最後に Markdown を書き込む */
-export async function writeMarkdownFiles(options: {
+export const writeMarkdownFiles = async (options: {
   /** 出力のフォルダ */
   dir: string;
   /** Markdown のファイル名（拡張子を除く） */
@@ -173,7 +173,7 @@ export async function writeMarkdownFiles(options: {
   markdown: string;
   /** `images/` に置く SVG */
   images: ImageFile[];
-}): Promise<{ markdown: string; images: string[] }> {
+}): Promise<{ markdown: string; images: string[] }> => {
   const { dir, name, markdown, images } = options;
   await prepareDir(dir);
   const imagesDir = join(dir, IMAGES_DIR);
@@ -196,10 +196,10 @@ export async function writeMarkdownFiles(options: {
     markdown: markdownFile,
     images: images.map((image) => join(imagesDir, image.name)),
   };
-}
+};
 
 /** 設定と文書を読み込み、Markdown と SVG を書き込んで、警告と書き出したファイルを出す */
-export async function runExportMarkdown({
+export const runExportMarkdown = async ({
   options,
   io,
 }: {
@@ -214,7 +214,7 @@ export async function runExportMarkdown({
     distDir: string;
   };
   io: CliIo;
-}): Promise<0> {
+}): Promise<0> => {
   const loaded = await requireConfig({ cwd: io.cwd, explicit: options.config });
   const file = resolve(io.cwd, options.file);
   try {
@@ -245,4 +245,4 @@ export async function runExportMarkdown({
     `書き出した: ${toPosix(relative(io.cwd, written.markdown))} （SVG ${written.images.length} 件）`,
   );
   return 0;
-}
+};

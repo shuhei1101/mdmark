@@ -23,10 +23,10 @@ type Built = {
 };
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** 目次・番号を付けた表・map の範囲・chart・param・埋め込んだ HTML・script と div の生の HTML を持つ文書 */
 const DOCUMENT = [

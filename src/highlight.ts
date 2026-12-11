@@ -20,15 +20,17 @@ export type EmbeddedSyntax = {
 export let embeddedSyntax: EmbeddedSyntax | undefined;
 
 /** 埋めた色分けのモジュールを置き換える。`undefined` で `syntax.url` から読み込む構造に戻す */
-export function setEmbeddedSyntax(modules: EmbeddedSyntax | undefined): void {
+export const setEmbeddedSyntax = (
+  modules: EmbeddedSyntax | undefined,
+): void => {
   embeddedSyntax = modules;
-}
+};
 
 /** 既定の読み込み: 動的 `import()` */
 const importByUrl: SyntaxImport = (url) => import(/* @vite-ignore */ url);
 
 /** 読み込みの失敗を `console.error` に出す */
-function reportFailure({
+const reportFailure = ({
   what,
   url,
   error,
@@ -36,9 +38,9 @@ function reportFailure({
   what: string;
   url: string;
   error: unknown;
-}): void {
+}): void => {
   console.error(`${what}を読み込めません:`, url, error);
-}
+};
 
 /** 読み込む言語のモジュール 1 つ */
 type LanguageTarget = {
@@ -48,11 +50,11 @@ type LanguageTarget = {
 };
 
 /** 色分けのライブラリの本体。埋めたモジュールがあれば URL を読み込まず、埋めていなければ `undefined`。読み込めなければ `console.error` に出して `undefined` */
-async function loadCore(options: {
+const loadCore = async (options: {
   embedded: EmbeddedSyntax | undefined;
   folder: URL;
   load: (target: string) => Promise<SyntaxModule>;
-}): Promise<HLJSApi | undefined> {
+}): Promise<HLJSApi | undefined> => {
   const { embedded, folder, load } = options;
   if (embedded) {
     return embedded.core?.default as HLJSApi | undefined;
@@ -64,15 +66,15 @@ async function loadCore(options: {
     reportFailure({ what: "色分けのライブラリ", url: coreUrl, error });
     return undefined;
   }
-}
+};
 
 /** 言語のモジュールの読み込み先。埋めたモジュールがあれば埋めた言語だけ、無ければ `languages/{名前}.min.js` */
-function languageTargets(options: {
+const languageTargets = (options: {
   names: string[];
   embedded: EmbeddedSyntax | undefined;
   folder: URL;
   load: (target: string) => Promise<SyntaxModule>;
-}): LanguageTarget[] {
+}): LanguageTarget[] => {
   const { names, embedded, folder, load } = options;
   return names.flatMap((name) => {
     if (embedded) {
@@ -86,16 +88,16 @@ function languageTargets(options: {
     const target = new URL(`languages/${name}.min.js`, folder).href;
     return [{ name, url: target, read: () => load(target) }];
   });
-}
+};
 
 /** 言語のモジュールを読み込んで本体に登録し、読み込めた言語の名前を返却する。読み込めないモジュールは `console.error` に出す */
-async function registerLanguages({
+const registerLanguages = async ({
   hljs,
   targets,
 }: {
   hljs: HLJSApi;
   targets: LanguageTarget[];
-}): Promise<Set<string>> {
+}): Promise<Set<string>> => {
   const settled = await Promise.allSettled(
     targets.map((target) => target.read()),
   );
@@ -119,10 +121,10 @@ async function registerLanguages({
     ready.add(target.name);
   }
   return ready;
-}
+};
 
 /** `code` の中身を色分けした HTML に置き換える。行に分けた `code` は行ごとに置き換える */
-function paintCode({
+const paintCode = ({
   hljs,
   code,
   language,
@@ -130,7 +132,7 @@ function paintCode({
   hljs: HLJSApi;
   code: HTMLElement;
   language: string;
-}): void {
+}): void => {
   const texts = [...code.querySelectorAll<HTMLElement>(".mdmark-code-text")];
   if (texts.length === 0) {
     code.innerHTML = hljs.highlight(code.textContent ?? "", {
@@ -147,10 +149,10 @@ function paintCode({
   for (const [index, text] of texts.entries()) {
     text.innerHTML = lines[index] ?? "";
   }
-}
+};
 
 /** 要素の中の `code[data-mdmark-syntax]` が 1 つ以上あれば、色分けのライブラリの本体と使用する言語のモジュールを読み込み、読み込めた言語の `code` の中身を色分けした HTML に置き換える。読み込めないモジュールは `console.error` に出して色分けせずに残し、例外は投げない */
-export async function highlightCodeBlocks(options: {
+export const highlightCodeBlocks = async (options: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 既定を適用した設定の `syntax.url` */
@@ -161,7 +163,7 @@ export async function highlightCodeBlocks(options: {
   modules: Map<string, Promise<SyntaxModule>>;
   /** モジュールを読み込む関数 */
   importModule?: SyntaxImport;
-}): Promise<void> {
+}): Promise<void> => {
   const { root, url, isCurrent, modules, importModule = importByUrl } = options;
   const codes = [
     ...root.querySelectorAll<HTMLElement>(`code[${SYNTAX_ATTRIBUTE}]`),
@@ -202,4 +204,4 @@ export async function highlightCodeBlocks(options: {
       paintCode({ hljs, code, language });
     }
   }
-}
+};

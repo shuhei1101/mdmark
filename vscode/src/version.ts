@@ -25,23 +25,23 @@ export type VersionDecision =
 export type FetchLatestVersion = () => Promise<string | undefined>;
 
 /** `candidate` が `current` より新しいか（メジャー・マイナー・パッチの順に数で比べる） */
-function isNewer({
+const isNewer = ({
   candidate,
   current,
 }: {
   candidate: number[];
   current: number[];
-}): boolean {
+}): boolean => {
   for (let index = 0; index < candidate.length; index += 1) {
     if (candidate[index] !== current[index]) {
       return (candidate[index] ?? 0) > (current[index] ?? 0);
     }
   }
   return false;
-}
+};
 
 /** タグの名前から `VERSION_TAG_PATTERN` に合うものだけを取得し、メジャー・マイナー・パッチを数で比べた最大を返却する */
-export function pickLatestVersion(names: string[]): string | undefined {
+export const pickLatestVersion = (names: string[]): string | undefined => {
   let latest: { name: string; parts: number[] } | undefined;
   for (const name of names) {
     const match = VERSION_TAG_PATTERN.exec(name);
@@ -57,20 +57,20 @@ export function pickLatestVersion(names: string[]): string | undefined {
     }
   }
   return latest?.name;
-}
+};
 
 /** 応答の header `Link` から `rel="next"` の URL を取り出す。無ければ `undefined` */
-export function nextPageUrl(link: string | null): string | undefined {
+export const nextPageUrl = (link: string | null): string | undefined => {
   return link === null ? undefined : NEXT_LINK_PATTERN.exec(link)?.[1];
-}
+};
 
 /** タグ一覧の 1 ページを読み込み、タグの名前と次のページの URL を返却する。取れなければログを出して `undefined` */
-async function fetchTagPage(options: {
+const fetchTagPage = async (options: {
   url: string;
   signal: AbortSignal;
   fetch: typeof fetch;
   log: Logger;
-}): Promise<{ names: string[]; next: string | undefined } | undefined> {
+}): Promise<{ names: string[]; next: string | undefined } | undefined> => {
   const { url, signal, log } = options;
   let response: Response;
   let body: unknown;
@@ -93,10 +93,10 @@ async function fetchTagPage(options: {
     .filter((entry) => typeof entry?.name === "string")
     .map((entry) => entry.name as string);
   return { names, next: nextPageUrl(response.headers.get("Link")) };
-}
+};
 
 /** タグ一覧を `rel="next"` が無くなるまで辿り、最新のバージョンを返却する。取れなければ例外を投げず `undefined` */
-export async function fetchLatestVersion(options: {
+export const fetchLatestVersion = async (options: {
   /** 最初のページの URL */
   url: string;
   /** 全てのページを読み込み終えるまでの合計の待ちの上限（ミリ秒） */
@@ -105,7 +105,7 @@ export async function fetchLatestVersion(options: {
   fetch: typeof fetch;
   /** ログの出力先 */
   log: Logger;
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   const { timeoutMs, log } = options;
   // 全てのページの要求に同じ中断の合図を指定し、合計の待ちにする
   const signal = AbortSignal.timeout(timeoutMs);
@@ -124,10 +124,10 @@ export async function fetchLatestVersion(options: {
     log.warn("mdmark のバージョンのタグが無い", names.length);
   }
   return latest;
-}
+};
 
 /** `mdmark.version` が `latest` ならタグ一覧の最新を、取れなければ前回のバージョンを、`latest` でなければ記載したバージョンを使用する */
-export async function decideVersion(options: {
+export const decideVersion = async (options: {
   /** `mdmark.version` の値 */
   setting: string;
   /** `globalState` の `mdmark.lastVersion` */
@@ -136,7 +136,7 @@ export async function decideVersion(options: {
   fetchLatest: FetchLatestVersion;
   /** ログの出力先 */
   log: Logger;
-}): Promise<VersionDecision> {
+}): Promise<VersionDecision> => {
   const { setting, lastVersion, fetchLatest, log } = options;
   if (setting !== LATEST) {
     return { kind: "decided", version: setting, fetched: false };
@@ -151,4 +151,4 @@ export async function decideVersion(options: {
   }
   log.warn("読み込むバージョンを決められない");
   return { kind: "undecidable" };
-}
+};

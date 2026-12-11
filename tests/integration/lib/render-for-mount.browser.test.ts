@@ -7,23 +7,23 @@ let built: Promise<Built> | undefined;
 const elements: HTMLElement[] = [];
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
-function distUrl(file: string): string {
+const distUrl = (file: string): string => {
   return `/@fs${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** ビルドした配布物の JS を 1 度だけ読み込む */
-function loadBuilt(): Promise<Built> {
+const loadBuilt = (): Promise<Built> => {
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   return built;
-}
+};
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 afterEach(() => {
   for (const el of elements.splice(0)) el.remove();

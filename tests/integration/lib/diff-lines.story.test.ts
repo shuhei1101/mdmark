@@ -7,7 +7,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 行の種類ごとの地の色と、行頭のマーカー */
-async function readLines(id: string) {
+const readLines = async (id: string) => {
   const page = await holder.openStory(id);
   const info = await page.evaluate(() => {
     const kinds = (kind: string) => [
@@ -47,7 +47,7 @@ async function readLines(id: string) {
     };
   });
   return { page, info };
-}
+};
 
 // 削除した行は赤、追加した行は緑で、対の行は変わった単語だけを濃い色にする（Normal）
 test("test_normal", async () => {

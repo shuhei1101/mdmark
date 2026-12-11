@@ -10,13 +10,13 @@ export type AttachmentKind =
   | "text";
 
 /** リンク先のパス（クエリとフラグメントを除く）の最後の部分 */
-function fileNameOf(href: string): string {
+const fileNameOf = (href: string): string => {
   const path = href.split(/[?#]/, 1)[0] ?? "";
   return path.slice(path.lastIndexOf("/") + 1);
-}
+};
 
 /** リンクと添付のカードの HTML を返却する */
-export function renderCard(options: {
+export const renderCard = (options: {
   /** リンクか添付か */
   kind: "link" | "file";
   /** リンク先 */
@@ -25,7 +25,7 @@ export function renderCard(options: {
   title: string;
   /** 添付の種類（`file` のとき） */
   fileKind?: AttachmentKind;
-}): string {
+}): string => {
   const { kind, href, title, fileKind } = options;
   const name = fileNameOf(href);
   const domain =
@@ -38,4 +38,4 @@ export function renderCard(options: {
       ? ` data-file-kind="${fileKind}"`
       : "";
   return `<a class="mdmark-card" data-card="${kind}"${fileAttribute} href="${escapeHtml(href)}"><span class="mdmark-card-icon" aria-hidden="true"></span><span class="mdmark-card-title">${escapeHtml(title)}</span><span class="mdmark-card-meta"><span class="mdmark-card-domain">${escapeHtml(domain)}</span><span class="mdmark-card-url">${escapeHtml(url)}</span></span></a>`;
-}
+};

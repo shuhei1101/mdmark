@@ -8,18 +8,18 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 一覧のフォルダの見出しの文字を、出た順に返却する */
-function folderHeadings(page: Page): Promise<string[]> {
+const folderHeadings = (page: Page): Promise<string[]> => {
   return page.locator(".mdmark-doc-list-folder").allTextContents();
-}
+};
 
 /** 開いている文書として示された行の `data-doc-path` を返却する */
-function currentPaths(page: Page): Promise<(string | null)[]> {
+const currentPaths = (page: Page): Promise<(string | null)[]> => {
   return page
     .locator('.mdmark-doc-list a[aria-current="page"]')
     .evaluateAll((links) =>
       links.map((link) => link.getAttribute("data-doc-path")),
     );
-}
+};
 
 // フォルダの無い文書を先に、フォルダごとに 1 階層の見出しでまとめ、開いている文書を示す（Grouped）
 test("test_grouped", async () => {

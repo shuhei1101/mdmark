@@ -52,7 +52,7 @@ export const loadServerPrompts = async (options: {
 };
 
 /** `instructions` を持ち、`TOOLS` のツールを登録した `McpServer` を作る */
-export function createMcpServer(options: {
+export const createMcpServer = (options: {
   /** サーバーの読み込む場所 */
   roots: ServerRoots;
   /** サーバーのバージョン（mdmark のバージョン） */
@@ -61,7 +61,7 @@ export function createMcpServer(options: {
   prompts: ServerPrompts;
   /** 標準エラーへ 1 行書く */
   stderr: (line: string) => void;
-}): McpServer {
+}): McpServer => {
   const { roots, version, prompts, stderr } = options;
   const server = new McpServer(
     { name: SERVER_NAME, version },
@@ -83,4 +83,4 @@ export function createMcpServer(options: {
     );
   }
   return server;
-}
+};

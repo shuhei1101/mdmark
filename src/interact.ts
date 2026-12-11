@@ -64,7 +64,7 @@ type InteractionContext = {
 };
 
 /** セクションと行の詳細・表・CSV・wide・タブ・2 つの文を比べる範囲の操作を付ける */
-function attachLayouts(context: InteractionContext): Array<() => void> {
+const attachLayouts = (context: InteractionContext): Array<() => void> => {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
   // 閉じたセクションの中の行へは、`attachTables` が行へ送信する前に `attachSections` がセクションを開いておく
@@ -127,10 +127,10 @@ function attachLayouts(context: InteractionContext): Array<() => void> {
     );
   }
   return detachers;
-}
+};
 
 /** コードブロック・ファイルツリー・図と操作できる部品・脚注と注記・用語の操作を付ける */
-function attachBlocks(context: InteractionContext): Array<() => void> {
+const attachBlocks = (context: InteractionContext): Array<() => void> => {
   const { root, features, placement, partStates } = context;
   const detachers: Array<() => void> = [];
   if (features.code === true) {
@@ -168,10 +168,12 @@ function attachBlocks(context: InteractionContext): Array<() => void> {
     detachers.push(attachTermTips({ root, placement }));
   }
   return detachers;
-}
+};
 
 /** 画像の拡大・画像と動画の縦横の比・再生のダイアログ・動画のリサイズハンドルを付ける */
-function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
+const attachImagesAndVideos = (
+  context: InteractionContext,
+): Array<() => void> => {
   const { root, features } = context;
   const detachers: Array<() => void> = [];
   if (features.lightbox === true) {
@@ -189,10 +191,10 @@ function attachImagesAndVideos(context: InteractionContext): Array<() => void> {
     }
   }
   return detachers;
-}
+};
 
 /** 埋め込んだ HTML の幅とヒント・画像と動画・部品の開閉の記録・GIF の操作を付ける */
-function attachMedia(context: InteractionContext): Array<() => void> {
+const attachMedia = (context: InteractionContext): Array<() => void> => {
   const { root, features, partStates } = context;
   const detachers: Array<() => void> = [];
   if (features.html === true) {
@@ -221,10 +223,10 @@ function attachMedia(context: InteractionContext): Array<() => void> {
     detachers.push(attachGifs(root));
   }
   return detachers;
-}
+};
 
 /** 機能がオンの記法だけ（セクションと行の詳細・表・タブの順に）操作を付け、`table` がオンなら表の見出し行と集計の行を留める処理を、`code` がオンならコードブロックのコピーを付け、`tree` がオンならファイルツリーの開閉とコピーを付け、`footnotes` がオンなら脚注のツールチップと一覧への移動を付け、`diagrams` がオンなら図と操作できる部品の操作を付け、`glossary` か `backlinks` がオンなら用語のツールチップの操作を付け、`html` がオンなら埋め込んだ HTML の幅の操作を（`hints` もオンならヒントの操作も）付け、`lightbox` がオンなら画像の拡大を、`gif` がオンならその後に GIF の止める・再生するボタンを付け、`media` がオンなら再生のボタンで開く再生のダイアログを付け、`csv` がオンなら CSV の表と元の CSV の切り替えを、`wide` がオンなら wide の範囲の幅の切り替えを付け、`compare` がオンなら 2 つの文を比べる範囲の見せ方の切り替えを付け、まとめて削除する関数を返却する */
-export function attachInteractions(options: {
+export const attachInteractions = (options: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 文書で決まった機能のオン・オフ */
@@ -263,7 +265,7 @@ export function attachInteractions(options: {
   revealHash?: boolean;
   /** URL の `#ID` を追うか。`false` ならセクション・タブ・表の行を `#ID` で開かない（既定 `true`） */
   followHash?: boolean;
-}): () => void {
+}): (() => void) => {
   const context: InteractionContext = {
     root: options.root,
     features: options.features,
@@ -312,4 +314,4 @@ export function attachInteractions(options: {
       detach();
     }
   };
-}
+};

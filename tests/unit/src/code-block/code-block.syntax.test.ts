@@ -553,14 +553,14 @@ test("test_read_folds_when_not_foldable", async () => {
 });
 
 /** `code` の HTML の中の `mdmark-code-line` の開始タグを、コードブロックごとに返却する */
-function codeLineTags(html: string): string[][] {
+const codeLineTags = (html: string): string[][] => {
   return html
     .split("<pre")
     .slice(1)
     .map((block) =>
       findTags(block.slice(0, block.indexOf("</pre>")), 'mdmark-code-line"'),
     );
-}
+};
 
 // インデントのある行と畳める行を行に分け、fold の行を畳んだ状態にする（正常系）
 test("test_build_code_blocks_when_foldable", () => {

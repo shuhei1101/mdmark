@@ -43,42 +43,42 @@ const VERSION_QUESTION =
 const CONFIRM_QUESTION = `壊す手順を適用してよいですか（${CONFIRM_ANSWER} で適用する）:`;
 
 /** 値が連想配列（`null`・配列を除くオブジェクト）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
 /** OS の区切りを `/` にそろえる */
-function toPosix(path: string): string {
+const toPosix = (path: string): string => {
   return path.split(sep).join("/");
-}
+};
 
 /** ファイルが在るか */
-async function isFile(path: string): Promise<boolean> {
+const isFile = async (path: string): Promise<boolean> => {
   try {
     return (await stat(path)).isFile();
   } catch {
     return false;
   }
-}
+};
 
 /** バージョンの書式が `v{MAJOR}.{MINOR}.{PATCH}` でなければ誤りを投げる */
-function assertVersion(value: unknown): string {
+const assertVersion = (value: unknown): string => {
   if (typeof value !== "string" || parseVersion(value) === undefined) {
     throw new CliError(
       `手元のバージョン ${String(value)} の書式が違います。v{MAJOR}.{MINOR}.{PATCH} で記載してください。`,
     );
   }
   return value;
-}
+};
 
 /** 質問を出して回答を受ける。回答する前に入力が終わっていれば、書き換えの前に誤りを投げる */
-async function askRequired({
+const askRequired = async ({
   ask,
   question,
 }: {
   ask: Prompter;
   question: string;
-}): Promise<string> {
+}): Promise<string> => {
   const answer = await ask(question);
   if (answer === undefined) {
     throw new CliError(
@@ -86,16 +86,16 @@ async function askRequired({
     );
   }
   return answer;
-}
+};
 
 /** 設定ファイルの `version` をバージョンにし、無ければ最上位の先頭に追加する */
-export async function writeConfigVersion({
+export const writeConfigVersion = async ({
   configPath,
   version,
 }: {
   configPath: string;
   version: string;
-}): Promise<void> {
+}): Promise<void> => {
   const doc = parseDocument(await readFile(configPath, "utf8"));
   if (doc.contents === null || doc.has("version")) {
     doc.set("version", version);
@@ -108,10 +108,10 @@ export async function writeConfigVersion({
     );
   }
   await writeFile(configPath, doc.toString({ flowCollectionPadding: false }));
-}
+};
 
 /** `build` の対象と索引の文書の絶対パス（重なりなし）。索引を読み込めないことは、適用した後の点検が通知する */
-async function targetDocuments(loaded: LoadedConfig): Promise<string[]> {
+const targetDocuments = async (loaded: LoadedConfig): Promise<string[]> => {
   const { dir, config } = loaded;
   const documents = new Set<string>();
   for (const path of config.build
@@ -130,24 +130,24 @@ async function targetDocuments(loaded: LoadedConfig): Promise<string[]> {
     }
   }
   return [...documents];
-}
+};
 
 /** 値を文字の並びにする（文字 1 つは並び 1 つ。並びの中の文字でない要素と、文字でも並びでもない値は飛ばす） */
-function stringsOf(value: unknown): string[] {
+const stringsOf = (value: unknown): string[] => {
   if (Array.isArray(value)) {
     return value.filter((item): item is string => typeof item === "string");
   }
   return typeof value === "string" ? [value] : [];
-}
+};
 
 /** glob の並びに該当するパスを、フォルダからの相対パスで集める */
-async function globPaths({
+const globPaths = async ({
   dir,
   patterns,
 }: {
   dir: string;
   patterns: string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const found: string[] = [];
   for (const pattern of patterns) {
     for await (const path of glob(pattern, { cwd: dir })) {
@@ -155,16 +155,16 @@ async function globPaths({
     }
   }
   return found;
-}
+};
 
 /** 検める前の設定の `build` の `include` に該当し `exclude` に該当しないファイルの絶対パス（`call` のスクリプトと同じく、`exclude` は集めたパスと一致するものだけを除く） */
-async function scriptBuildDocuments({
+const scriptBuildDocuments = async ({
   dir,
   build,
 }: {
   dir: string;
   build: unknown;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const settings = isRecord(build) ? build : {};
   const excluded = new Set(
     await globPaths({ dir, patterns: stringsOf(settings.exclude) }),
@@ -181,25 +181,25 @@ async function scriptBuildDocuments({
     }
   }
   return found;
-}
+};
 
 /** 索引の YAML を読み込む。読み込めなければ `undefined`（`call` のスクリプトが移行の報告に挙げる） */
-async function readRawIndex(indexPath: string): Promise<unknown> {
+const readRawIndex = async (indexPath: string): Promise<unknown> => {
   try {
     return parse(await readFile(indexPath, "utf8"));
   } catch {
     return undefined;
   }
-}
+};
 
 /** 検める前の設定の `index` が指す索引の `docs[].path` のうち、ファイルがあるものの絶対パス（索引を読み込めなければ空） */
-async function scriptIndexDocuments({
+const scriptIndexDocuments = async ({
   dir,
   index,
 }: {
   dir: string;
   index: unknown;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   if (typeof index !== "string") {
     return [];
   }
@@ -218,16 +218,16 @@ async function scriptIndexDocuments({
     }
   }
   return found;
-}
+};
 
 /** `call` のスクリプトと同じ集め方で、検める前の設定の `build` の対象と索引の `docs[].path` の文書の絶対パスを集める（重なりなし） */
-export async function collectScriptDocuments({
+export const collectScriptDocuments = async ({
   dir,
   raw,
 }: {
   dir: string;
   raw: unknown;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const settings = isRecord(raw) ? raw : {};
   return [
     ...new Set([
@@ -235,28 +235,28 @@ export async function collectScriptDocuments({
       ...(await scriptIndexDocuments({ dir, index: settings.index })),
     ]),
   ];
-}
+};
 
 /** 設定の `index` が指す、ある索引の絶対パス（無ければ `undefined`） */
-async function existingIndex({
+const existingIndex = async ({
   dir,
   index,
 }: {
   dir: string;
   index: string | undefined;
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   if (index === undefined) {
     return undefined;
   }
   const indexPath = resolve(dir, index);
   return (await isFile(indexPath)) ? indexPath : undefined;
-}
+};
 
 /** 手順を適用する設定・索引・文書の場所を作る（回答は適用する前に聞くため空） */
-async function createTarget(options: {
+const createTarget = async (options: {
   configPath: string;
   raw: unknown;
-}): Promise<MigrationTarget> {
+}): Promise<MigrationTarget> => {
   const { configPath, raw } = options;
   const dir = dirname(configPath);
   const file = basename(configPath);
@@ -274,16 +274,16 @@ async function createTarget(options: {
     ],
     answers: new Map(),
   };
-}
+};
 
 /** 手順の行と変更履歴の行を標準出力に出す */
-async function printPlan(options: {
+const printPlan = async (options: {
   versions: MigrationVersion[];
   packageDir: string;
   from: string;
   to: string;
   io: CliIo;
-}): Promise<void> {
+}): Promise<void> => {
   const { versions, packageDir, from, to, io } = options;
   for (const version of versions) {
     // 手順のないバージョンは行を出さない
@@ -311,14 +311,14 @@ async function printPlan(options: {
       io.stdout(`  ${row.version} ${row.pr} ${row.change}`);
     }
   }
-}
+};
 
 /** 値を聞く `set_default` の手順 1 つの値を聞く。書き換える YAML が無いか、キーが既にあれば聞かない */
-async function askValue(options: {
+const askValue = async (options: {
   step: MigrationStep;
   target: MigrationTarget;
   ask: Prompter;
-}): Promise<void> {
+}): Promise<void> => {
   const { step, target, ask } = options;
   if (step.op !== "set_default" || step.ask === undefined) {
     return;
@@ -340,54 +340,54 @@ async function askValue(options: {
     );
   }
   target.answers.set(step, answer);
-}
+};
 
 /** キーが無い `set_default` の `ask` を適用する順に聞き、回答を当て先に入れる */
-async function askValues(options: {
+const askValues = async (options: {
   versions: MigrationVersion[];
   target: MigrationTarget;
   ask: Prompter;
-}): Promise<void> {
+}): Promise<void> => {
   const { versions, target, ask } = options;
   for (const step of versions.flatMap(({ steps }) => steps)) {
     await askValue({ step, target, ask });
   }
-}
+};
 
 /** 端末の設定を再読み込みし、`mdmark.config.yaml` のキーと端末の設定だけのキーの構造を点検する */
-async function collectSettingsIssues(path: string) {
+const collectSettingsIssues = async (path: string) => {
   const { raw } = await loadConfig(path);
   const file = basename(path);
   return [
     ...validateConfig({ raw, file }).issues,
     ...validateSettingsKeys({ raw, file }),
   ];
-}
+};
 
 /** 書き換える設定ファイルのパス。`--settings` は端末の設定 */
-async function upgradeConfigPath({
+const upgradeConfigPath = async ({
   options,
   cwd,
 }: {
   options: { config?: string | undefined; settings?: boolean | undefined };
   cwd: string;
-}): Promise<string> {
+}): Promise<string> => {
   if (options.settings && options.config !== undefined) {
     throw new CliError("--config と --settings は一緒に指定できません。");
   }
   return options.settings
     ? resolveSettingsPath({ env: process.env, home: homedir() })
     : await findConfigFile({ cwd, explicit: options.config });
-}
+};
 
 /** 手元のバージョン（設定に無ければ聞く） */
-async function localVersion({
+const localVersion = async ({
   raw,
   ask,
 }: {
   raw: unknown;
   ask: Prompter;
-}): Promise<string> {
+}): Promise<string> => {
   const value =
     isRecord(raw) && raw.version !== undefined
       ? raw.version
@@ -398,16 +398,16 @@ async function localVersion({
     );
   }
   return assertVersion(value);
-}
+};
 
 /** develop のビルドで出していないバージョンの手順（`migrations/next/steps.yaml`）があれば止める */
-async function assertNoUnreleasedSteps({
+const assertNoUnreleasedSteps = async ({
   packageDir,
   cliVersion,
 }: {
   packageDir: string;
   cliVersion: string;
-}): Promise<void> {
+}): Promise<void> => {
   if (!isDevelopBuild(cliVersion)) {
     return;
   }
@@ -421,10 +421,10 @@ async function assertNoUnreleasedSteps({
       `この develop のビルド（${cliVersion}）は、出していないバージョンの移行の手順を持ちます。npx github:shuhei1101/mdmark#${releaseVersionOf(cliVersion)} upgrade のように、タグを指定した mdmark で呼んでください。`,
     );
   }
-}
+};
 
 /** 端末の設定は設定ファイルの手順（設定ファイルだけを書き換える call を含む）だけを当て、索引と文書の手順は飛ばす */
-function settingsVersions(versions: MigrationVersion[]): MigrationVersion[] {
+const settingsVersions = (versions: MigrationVersion[]): MigrationVersion[] => {
   return versions.map((version) => ({
     ...version,
     steps: version.steps.filter((step) =>
@@ -433,14 +433,14 @@ function settingsVersions(versions: MigrationVersion[]): MigrationVersion[] {
         : "file" in step && step.file === "config",
     ),
   }));
-}
+};
 
 /** 壊す手順があれば、`--yes` が無いときは確認を聞き、確認の答えでなければ例外を投げる */
-async function confirmDestructive(options: {
+const confirmDestructive = async (options: {
   steps: MigrationStep[];
   yes: boolean;
   ask: Prompter;
-}): Promise<void> {
+}): Promise<void> => {
   const { steps, yes, ask } = options;
   if (yes || !steps.some((step) => step.destructive === true)) {
     return;
@@ -451,14 +451,14 @@ async function confirmDestructive(options: {
       "何も適用していません。確認せずに適用するときは --yes を付けてください。",
     );
   }
-}
+};
 
 /** 手順を順に適用し、スクリプトが出した行を手順ごとに出力する */
-async function applyVersions(options: {
+const applyVersions = async (options: {
   versions: MigrationVersion[];
   target: MigrationTarget;
   io: CliIo;
-}): Promise<void> {
+}): Promise<void> => {
   const { versions, target, io } = options;
   for (const version of versions) {
     for (const step of version.steps) {
@@ -472,16 +472,16 @@ async function applyVersions(options: {
       }
     }
   }
-}
+};
 
 /** 適用した後の点検のずれ。移行の報告に挙げた今の書き方のマーカーは、点検の失敗に数えない */
-async function upgradeIssues({
+const upgradeIssues = async ({
   configPath,
   settings,
 }: {
   configPath: string;
   settings: boolean | undefined;
-}): Promise<CheckIssue[]> {
+}): Promise<CheckIssue[]> => {
   if (settings) {
     return collectSettingsIssues(configPath);
   }
@@ -490,16 +490,16 @@ async function upgradeIssues({
     options: { unknownMarks: false },
   });
   return issues.filter((issue) => issue.kind !== "legacy_mark");
-}
+};
 
 /** 手順を適用して点検し、ずれがあればコピーから戻してずれを出力する。点検が通ったかを返却する */
-async function applyAndCheck(options: {
+const applyAndCheck = async (options: {
   versions: MigrationVersion[];
   target: MigrationTarget;
   settings: boolean | undefined;
   backup: { dir: string; backupDir: string };
   io: CliIo;
-}): Promise<boolean> {
+}): Promise<boolean> => {
   const { versions, target, settings, backup, io } = options;
   try {
     await applyVersions({ versions, target, io });
@@ -522,10 +522,10 @@ async function applyAndCheck(options: {
     await restoreBackup(backup);
     throw error;
   }
-}
+};
 
 /** 手元のバージョンから呼んだ CLI のバージョンまでの移行の手順を当て、点検が通ったら設定のバージョンを書き換える */
-export async function runUpgrade({
+export const runUpgrade = async ({
   options,
   io,
   ask,
@@ -541,7 +541,7 @@ export async function runUpgrade({
   };
   io: CliIo;
   ask: Prompter;
-}): Promise<0 | 1> {
+}): Promise<0 | 1> => {
   const configPath = await upgradeConfigPath({ options, cwd: io.cwd });
   const loaded = await loadConfig(configPath);
   const dir = loaded.dir;
@@ -613,4 +613,4 @@ export async function runUpgrade({
   io.stdout(`コピー: ${toPosix(relative(dir, backupDir))}`);
   io.stdout(`バージョンを ${target} にしました`);
   return 0;
-}
+};

@@ -21,7 +21,7 @@ const stepsOf = (count: number) =>
   }));
 
 /** 図の枠を配置して帯を付ける */
-async function setUp(options: { count?: number; width?: number } = {}) {
+const setUp = async (options: { count?: number; width?: number } = {}) => {
   const { attachBand } = await loadBand();
   const steps = stepsOf(options.count ?? 4);
   const root = createRootFromHtml(
@@ -67,10 +67,10 @@ async function setUp(options: { count?: number; width?: number } = {}) {
     bar,
     fill,
   };
-}
+};
 
 /** 押して離す（離す位置は押した位置から `dx` だけ右） */
-function press(target: Element, dx = 0) {
+const press = (target: Element, dx = 0) => {
   target.dispatchEvent(
     new PointerEvent("pointerdown", {
       bubbles: true,
@@ -86,14 +86,14 @@ function press(target: Element, dx = 0) {
     }),
   );
   (target as HTMLElement).click();
-}
+};
 
 /** バーにキーを送る */
-function key(target: Element, name: string) {
+const key = (target: Element, name: string) => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key: name, bubbles: true }),
   );
-}
+};
 
 // 区切りで手順へ移る（正常系）
 test("test_attach_band_when_segment", async () => {
@@ -223,7 +223,7 @@ test("test_attach_band_when_dense", async () => {
 });
 
 /** 図の枠とノード 2 つを配置して拡大・縮小を付け、矩形へ移す処理を見張る */
-async function setUpFollow(reducedMotion: boolean) {
+const setUpFollow = async (reducedMotion: boolean) => {
   const { createFollow } = await loadBand();
   const { attachZoom } = await import(
     "../../../../src/shared/zoom.interact.ts"
@@ -251,7 +251,7 @@ async function setUpFollow(reducedMotion: boolean) {
     centerRect,
     detach: () => zoom.detach(),
   };
-}
+};
 
 // 読者が触る（正常系）
 test("test_create_follow_when_touched", async () => {

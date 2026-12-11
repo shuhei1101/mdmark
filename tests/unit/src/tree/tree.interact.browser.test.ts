@@ -22,21 +22,21 @@ const NESTED_TREE = [
 const COPY_SOURCE = "src/\n└── index.ts";
 
 /** ツリーを記載した Markdown を作る（行を改行でつなぐ） */
-function markdownOf(...lines: string[]): string {
+const markdownOf = (...lines: string[]): string => {
   return [...lines, ""].join("\n");
-}
+};
 
 /** 描いた要素の中の `index` 番目のファイルツリーを返却する */
-function treeOf(root: HTMLElement, index = 0): HTMLElement {
+const treeOf = (root: HTMLElement, index = 0): HTMLElement => {
   const tree = root.querySelectorAll<HTMLElement>("div.mdmark-tree")[index];
   if (!tree) {
     throw new Error(`ファイルツリーが無い: ${index}`);
   }
   return tree;
-}
+};
 
 /** ツリーの中で、名前のフォルダの開閉のボタンを返却する */
-function toggleOf(tree: HTMLElement, name: string): HTMLButtonElement {
+const toggleOf = (tree: HTMLElement, name: string): HTMLButtonElement => {
   const button = [
     ...tree.querySelectorAll<HTMLButtonElement>("button.mdmark-tree-toggle"),
   ].find((candidate) => candidate.textContent?.trim().startsWith(name));
@@ -44,26 +44,29 @@ function toggleOf(tree: HTMLElement, name: string): HTMLButtonElement {
     throw new Error(`開閉のボタンが無い: ${name}`);
   }
   return button;
-}
+};
 
 /** ツリーの中の、開閉のボタンの `aria-expanded` を名前の順に返却する */
-function expandedOf(tree: HTMLElement, names: string[]): Array<string | null> {
+const expandedOf = (
+  tree: HTMLElement,
+  names: string[],
+): Array<string | null> => {
   return names.map((name) =>
     toggleOf(tree, name).getAttribute("aria-expanded"),
   );
-}
+};
 
 /** 開閉のボタンが開閉する入れ子の `ul` を返却する */
-function nestedListOf(button: HTMLButtonElement): HTMLElement {
+const nestedListOf = (button: HTMLButtonElement): HTMLElement => {
   const list = button.closest("li")?.querySelector<HTMLElement>(":scope > ul");
   if (!list) {
     throw new Error("入れ子の ul が無い");
   }
   return list;
-}
+};
 
 /** Shift を押しながらボタンを押す */
-function shiftClick(button: HTMLElement): void {
+const shiftClick = (button: HTMLElement): void => {
   button.dispatchEvent(
     new MouseEvent("click", {
       bubbles: true,
@@ -71,10 +74,10 @@ function shiftClick(button: HTMLElement): void {
       shiftKey: true,
     }),
   );
-}
+};
 
 /** ツリーのコピーのボタンを返却する */
-function copyButtonOf(tree: HTMLElement): HTMLButtonElement {
+const copyButtonOf = (tree: HTMLElement): HTMLButtonElement => {
   const button = tree.querySelector<HTMLButtonElement>(
     ".mdmark-tree > .mdmark-code-bar button.mdmark-code-copy",
   );
@@ -82,7 +85,7 @@ function copyButtonOf(tree: HTMLElement): HTMLButtonElement {
     throw new Error("コピーのボタンが無い");
   }
   return button;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {

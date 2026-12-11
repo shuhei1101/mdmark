@@ -31,10 +31,10 @@ type RecordingSource = DiffSource & {
 };
 
 /** 呼ばれた引数を記録し、リビジョンごとの全文を返却する取り出し元を作る */
-function createSource(
+const createSource = (
   override: Partial<DiffSource> = {},
   revisions: DiffRevision[] = REVISIONS,
-): RecordingSource {
+): RecordingSource => {
   const revisionsCalls: string[] = [];
   const contentCalls: ContentCall[] = [];
   const texts: Record<string, string> = {
@@ -54,26 +54,26 @@ function createSource(
     },
     ...override,
   };
-}
+};
 
 /** 単語の区切り（本番の `mount` と同じ） */
-function createSegmenter(): Intl.Segmenter {
+const createSegmenter = (): Intl.Segmenter => {
   return new Intl.Segmenter("ja", { granularity: "word" });
-}
+};
 
 /** Markdown を既定の設定で描いた中身を、画面に配置する前の断片として返却する（元の行番号を残す） */
-function renderFragment(markdown: string): DocumentFragment {
+const renderFragment = (markdown: string): DocumentFragment => {
   const config = resolveConfig({ config: { features: {} } });
   const template = document.createElement("template");
   template.innerHTML = renderDocument({ markdown, config }).html;
   return template.content;
-}
+};
 
 /** 前と後の Markdown を描いて色分けし、色分けした後の断片を返却する */
-async function colorBlocks(options: {
+const colorBlocks = async (options: {
   before: string;
   after: string;
-}): Promise<DocumentFragment> {
+}): Promise<DocumentFragment> => {
   const { colorDiffBlocks } = await loadBlocks();
   const before = renderFragment(options.before);
   const after = renderFragment(options.after);
@@ -83,19 +83,19 @@ async function colorBlocks(options: {
     segmenter: createSegmenter(),
   });
   return after;
-}
+};
 
 /** 断片の HTML を返却する */
-function htmlOf(fragment: DocumentFragment): string {
+const htmlOf = (fragment: DocumentFragment): string => {
   const holder = document.createElement("div");
   holder.append(fragment.cloneNode(true));
   return holder.innerHTML;
-}
+};
 
 /** 要素の中の最初の段落の文字を返却する */
-function paragraphText(element: Element): string {
+const paragraphText = (element: Element): string => {
   return element.querySelector("p")?.textContent ?? "";
-}
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -526,19 +526,19 @@ test("test_color_diff_blocks_when_same", async () => {
 });
 
 /** Markdown を機能 frontmatter をオンにした設定で描いた中身を、画面に配置する前の断片として返却する */
-function renderFrontmatterFragment(markdown: string): DocumentFragment {
+const renderFrontmatterFragment = (markdown: string): DocumentFragment => {
   const config = resolveConfig({ config: { features: { frontmatter: true } } });
   const template = document.createElement("template");
   template.innerHTML = renderDocument({ markdown, config }).html;
   return template.content;
-}
+};
 
 /** 機能 frontmatter をオンにして前と後を描き、元の機能のオン・オフを指定して色分けした後の断片を返却する */
-async function colorFrontmatterBlocks(options: {
+const colorFrontmatterBlocks = async (options: {
   before: string;
   after: string;
   frontmatter: boolean;
-}): Promise<DocumentFragment> {
+}): Promise<DocumentFragment> => {
   const { colorDiffBlocks } = await loadBlocks();
   const before = renderFrontmatterFragment(options.before);
   const after = renderFrontmatterFragment(options.after);
@@ -549,17 +549,20 @@ async function colorFrontmatterBlocks(options: {
     frontmatter: options.frontmatter,
   });
   return after;
-}
+};
 
 /** 差分のブロックが 1 つだけで、文字を持つ段落が差分のブロックに包まれていないことを確かめる */
-function expectParagraphNotColored(root: DocumentFragment, text: string): void {
+const expectParagraphNotColored = (
+  root: DocumentFragment,
+  text: string,
+): void => {
   expect(root.querySelectorAll(".mdmark-diff-block")).toHaveLength(1);
   const paragraph = [...root.querySelectorAll("p")].find((p) =>
     p.textContent?.includes(text),
   );
   expect(paragraph).toBeDefined();
   expect(paragraph?.closest(".mdmark-diff-block")).toBeNull();
-}
+};
 
 // 機能 frontmatter がオフのとき、書き換えたフロントマターを開いた折りたたみで追加の色にして本文の先頭に配置し、削除したフロントマターは削除の色で差し込む（正常系）
 test("test_color_diff_blocks_when_frontmatter_changed", async () => {

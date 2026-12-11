@@ -8,12 +8,12 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 再生のダイアログのストーリーを開く */
-function open(id: string): Promise<Page> {
+const open = (id: string): Promise<Page> => {
   return holder.openStory(`parts-mediamodal--${id}`);
-}
+};
 
 /** 再生のダイアログのタイトル・キャプション・閉じるボタン・再生の要素 */
-async function readModal(page: Page) {
+const readModal = async (page: Page) => {
   return page.evaluate(() => {
     const dialog = document.querySelector(
       "dialog.mdmark-media-modal",
@@ -47,7 +47,7 @@ async function readModal(page: Page) {
       nav: dialog.querySelector('[data-tool="prev"], [data-tool="next"]'),
     };
   });
-}
+};
 
 // title を持つ動画は、再生バー・タイトル・キャプションを出す（Video）
 test("test_video", async () => {

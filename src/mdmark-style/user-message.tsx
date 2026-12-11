@@ -318,13 +318,13 @@ export const renderFootnotes = (options: {
   );
 
 /** 用語集を集めて本文と照合する。用語集を読み込めなければデバッグログに理由を記載して空を返却する */
-export async function termMarksOf({
+export const termMarksOf = async ({
   $,
   options,
 }: {
   $: RenderEngine;
   options: { settings: StyleSettings; text: string };
-}): Promise<TermMark[]> {
+}): Promise<TermMark[]> => {
   const { settings, text } = options;
   if (!settings.parts.terms || settings.glossary === undefined) {
     return [];
@@ -342,16 +342,16 @@ export async function termMarksOf({
     $.ui.log(error.message, { to: "debug" });
     return [];
   }
-}
+};
 
 /** `UserMessage` の `ui.render` で、描き換える条件を満たすときだけ、行頭の `❯` と用語のマーカー付きの本文を背景の帯の Box で描く */
-export async function renderUserMessage(
+export const renderUserMessage = async (
   ...[$, e, next]: [
     $: RenderEngine,
     e: RenderEvent,
     next: (e: RenderEvent) => Promise<UiNode>,
   ]
-): Promise<UiNode> {
+): Promise<UiNode> => {
   let settings: StyleSettings;
   try {
     settings = await readSettings($);
@@ -404,4 +404,4 @@ export async function renderUserMessage(
     ),
     ...(settings.parts.footnote ? renderFootnotes({ elements, marks }) : []),
   );
-}
+};

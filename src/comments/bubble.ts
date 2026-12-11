@@ -21,14 +21,14 @@ type OpenItem = {
 let fieldCounter = 0;
 
 /** HTML の文字から要素 1 つを作る */
-function elementFrom(html: string): HTMLElement {
+const elementFrom = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 開いた吹き出しのコメントごとの「編集」「削除」に、入力欄・削除の確認と `store.update`・`store.remove` の呼び出しを付け、開いている入力欄か削除の確認を閉じる関数を返却する */
-export function attachCommentActions(options: {
+export const attachCommentActions = (options: {
   /** `renderCommentBubble` で開いた吹き出し */
   bubble: HTMLElement;
   /** 読み込みと保存の関数 */
@@ -43,7 +43,7 @@ export function attachCommentActions(options: {
   onRemoved: (id: string) => boolean;
   /** 修正・削除の関数の戻り値を待たずに編集欄・削除の確認を閉じ、本文の表示を変えないか（既定 `false`） */
   closeOnEvent?: boolean;
-}): { cancel: () => boolean } {
+}): { cancel: () => boolean } => {
   const {
     bubble,
     store,
@@ -399,4 +399,4 @@ export function attachCommentActions(options: {
       return true;
     },
   };
-}
+};

@@ -157,12 +157,12 @@ test("test_attach_interactions_when_hints_off", async () => {
 });
 
 /** 要素かその中に行を留める方法の属性があるか */
-function hasStickyMode(root: HTMLElement): boolean {
+const hasStickyMode = (root: HTMLElement): boolean => {
   return (
     root.hasAttribute("data-mdmark-sticky") ||
     root.querySelector("[data-mdmark-sticky]") !== null
   );
-}
+};
 
 // code がオフならコードブロックにコピーのボタンを付けず、table がオフでも行を留める（正常系）
 test("test_attach_interactions_when_code_off", async () => {

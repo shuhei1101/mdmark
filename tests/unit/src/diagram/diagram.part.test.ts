@@ -109,7 +109,7 @@ const BODY = {
 };
 
 /** `html` の中で `needles` が記載した順に現れるか */
-function inOrder(html: string, needles: string[]): boolean {
+const inOrder = (html: string, needles: string[]): boolean => {
   let from = 0;
   for (const needle of needles) {
     const at = html.indexOf(needle, from);
@@ -119,7 +119,7 @@ function inOrder(html: string, needles: string[]): boolean {
     from = at + needle.length;
   }
   return true;
-}
+};
 
 // タイトル・パネル・凡例をこの順に出す（正常系）
 test("test_render_diagram_frame", async () => {

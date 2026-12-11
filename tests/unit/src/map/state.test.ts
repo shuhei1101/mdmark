@@ -14,15 +14,15 @@ const at = (search: string) =>
 type States = Map<string, Record<string, unknown>>;
 
 /** 図の番号 1 に状態を入れた記録 */
-function stored(state: object): States {
+const stored = (state: object): States => {
   return new Map([[KEY, { ...state }]]);
-}
+};
 
 /** 空の記録 */
 const empty = (): States => new Map();
 
 /** replaceState の呼び出しを記録する History の代わり */
-function recordingHistory() {
+const recordingHistory = () => {
   const calls: string[] = [];
   const history = {
     length: 1,
@@ -31,7 +31,7 @@ function recordingHistory() {
       calls.push(url),
   } as unknown as History;
   return { history, calls };
-}
+};
 
 // クエリ文字列を先に読む（正常系）
 test("test_read_map_state_when_query", async () => {

@@ -55,12 +55,12 @@ export type MdmarkSelectionAction = {
 const SELECTION_ACTION_KEYS = ["id", "label", "icon"] as const;
 
 /** 空でない文字列か */
-function isFilled(value: unknown): value is string {
+const isFilled = (value: unknown): value is string => {
   return typeof value === "string" && value !== "";
-}
+};
 
 /** `load`・`save` が返却した値が `MdmarkComment` の構造かを返却する */
-export function isComment(value: unknown): value is MdmarkComment {
+export const isComment = (value: unknown): value is MdmarkComment => {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -72,16 +72,16 @@ export function isComment(value: unknown): value is MdmarkComment {
     typeof record.suffix === "string" &&
     typeof record.body === "string"
   );
-}
+};
 
 /** 読み込みと保存の関数が `load`・`save` の関数を持ち、`update`・`remove` を持つなら関数かを確認し、合わなければ `name` を含む `TypeError` を投げる */
-export function checkCommentStore({
+export const checkCommentStore = ({
   store,
   name,
 }: {
   store: unknown;
   name: string;
-}): void {
+}): void => {
   const record = (store ?? {}) as Partial<
     Record<keyof MdmarkCommentStore, unknown>
   >;
@@ -96,15 +96,15 @@ export function checkCommentStore({
   ) {
     throw new TypeError(`${name} の update と remove は関数で指定してください`);
   }
-}
+};
 
 /** `mountComments` の引数を確認し、合わなければ誤った引数の名前を含む `TypeError` を投げる */
-export function checkCommentOptions(options: unknown): asserts options is {
+export const checkCommentOptions: (options: unknown) => asserts options is {
   el: HTMLElement;
   store: MdmarkCommentStore;
   docId: string;
   matchIgnore?: string;
-} {
+} = (options) => {
   const { el, store, docId, matchIgnore } = (options ?? {}) as {
     el?: unknown;
     store?: unknown;
@@ -121,13 +121,15 @@ export function checkCommentOptions(options: unknown): asserts options is {
   if (matchIgnore !== undefined && typeof matchIgnore !== "string") {
     throw new TypeError("matchIgnore は文字列で指定してください");
   }
-}
+};
 
 /** `selectionActions` に代入した値から正しい指定の要素を指定の順に取り出し、最初の誤りの指定の名前を返却する */
-export function checkSelectionActions(value: unknown): {
+export const checkSelectionActions = (
+  value: unknown,
+): {
   actions: Array<MdmarkSelectionAction & { index: number }>;
   error?: string;
-} {
+} => {
   if (!Array.isArray(value)) {
     return { actions: [], error: "selectionActions" };
   }
@@ -160,4 +162,4 @@ export function checkSelectionActions(value: unknown): {
   });
   const [error] = errors;
   return error === undefined ? { actions } : { actions, error };
-}
+};

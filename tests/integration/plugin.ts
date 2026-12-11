@@ -86,35 +86,37 @@ const REPO_NODE_MODULES = resolve(import.meta.dirname, "../../node_modules");
 const projectDirs = new WeakMap<Client, string>();
 
 /** ビルドした作業ツリーの `plugin/` */
-export function builtPluginDir(): string {
+export const builtPluginDir = (): string => {
   return join(inject("builtRoot"), "plugin");
-}
+};
 
 /** ビルドした `plugin/` を別の場所へコピーする */
-export async function copyBuiltPlugin(destination: string): Promise<void> {
+export const copyBuiltPlugin = async (destination: string): Promise<void> => {
   await cp(builtPluginDir(), destination, { recursive: true });
-}
+};
 
 /** ビルドしたパッケージ（`dist/`・`plugin/`・`content/`・`package.json`）を別の場所へコピーし、依存の配置場所をつなぐ。コピー先の `dist/cli.js` を `mdmark serve` として起動できる */
-export async function copyBuiltPackage(destination: string): Promise<void> {
+export const copyBuiltPackage = async (destination: string): Promise<void> => {
   const root = inject("builtRoot");
   for (const name of ["dist", "plugin", "content", "package.json"]) {
     await cp(join(root, name), join(destination, name), { recursive: true });
   }
   await symlink(REPO_NODE_MODULES, join(destination, "node_modules"), "dir");
-}
+};
 
 /** 環境変数に `overrides` を重ねた子プロセスの環境。実機の `CLAUDE_PROJECT_DIR`・`MDMARK_PORT` は引き継がず、`MDMARK_CONFIG` は既定で `NO_SETTINGS`（開発者の端末の設定を混ぜない） */
-function childEnv(overrides: Record<string, string>): Record<string, string> {
+const childEnv = (
+  overrides: Record<string, string>,
+): Record<string, string> => {
   const env = { ...(process.env as Record<string, string>) };
   for (const name of LEAKING_ENV) {
     delete env[name];
   }
   return { ...env, MDMARK_CONFIG: NO_SETTINGS, ...overrides };
-}
+};
 
 /** 空いているポートを 1 つ返却する */
-export async function findFreePort(): Promise<number> {
+export const findFreePort = async (): Promise<number> => {
   const server = createServer();
   await new Promise<void>((resolve) =>
     server.listen(0, LISTEN_HOST, () => resolve()),
@@ -125,15 +127,15 @@ export async function findFreePort(): Promise<number> {
     throw new Error("空いているポートを取れなかった");
   }
   return address.port;
-}
+};
 
 /** コマンドを子プロセスとして起動し、出力を溜める */
-function launch(options: {
+const launch = (options: {
   command: string;
   args: string[];
   cwd: string;
   env: Record<string, string>;
-}): Spawned {
+}): Spawned => {
   const { command, args, cwd, env } = options;
   const child = spawn(command, args, { cwd, env });
   let stdout = "";
@@ -148,16 +150,16 @@ function launch(options: {
     child.once("close", (code) => resolve(code ?? -1));
   });
   return { child, stdout: () => stdout, stderr: () => stderr, exited };
-}
+};
 
 /** `hooks/hooks.json` の `event` の `index` 番目の行のコマンドを、`CLAUDE_PLUGIN_ROOT` を `pluginDir` にして子プロセスで実行する。`input` を標準入力に指定する。終了コードが 0 以外でも例外を投げず、結果を返却する */
-async function runHook(options: {
+const runHook = async (options: {
   pluginDir: string;
   event: "PreToolUse" | "SessionStart" | "UserPromptSubmit" | "PreCompact";
   index?: number;
   env: Record<string, string>;
   input: string;
-}): Promise<HookResult> {
+}): Promise<HookResult> => {
   const { pluginDir, event, env, input } = options;
   const hooks = JSON.parse(
     await readFile(join(pluginDir, "hooks", "hooks.json"), "utf8"),
@@ -179,24 +181,24 @@ async function runHook(options: {
   run.child.stdin?.end(input);
   const code = await run.exited;
   return { code, stdout: run.stdout(), stderr: run.stderr() };
-}
+};
 
 /** `hooks/hooks.json` の PreToolUse のコマンドを、標準入力に `input` を指定して実行する。`env` は子プロセスの環境変数に重ねる（`CLAUDE_PROJECT_DIR` はここで指定したものだけが届く） */
-export async function runPreToolUseHook(options: {
+export const runPreToolUseHook = async (options: {
   pluginDir: string;
   env: Record<string, string>;
   input: string;
-}): Promise<HookResult> {
+}): Promise<HookResult> => {
   return runHook({ ...options, event: "PreToolUse" });
-}
+};
 
 /** `hooks/hooks.json` の案内のフック（`Write|Edit` の PreToolUse の行・UserPromptSubmit・PreCompact）のコマンドを、標準入力に `input` を指定して実行する。`env` は子プロセスの環境変数に重ねる */
-export async function runGuideNoticeHook(options: {
+export const runGuideNoticeHook = async (options: {
   pluginDir: string;
   event: "PreToolUse" | "UserPromptSubmit" | "PreCompact";
   env: Record<string, string>;
   input: string;
-}): Promise<HookResult> {
+}): Promise<HookResult> => {
   const hooks = JSON.parse(
     await readFile(join(options.pluginDir, "hooks", "hooks.json"), "utf8"),
   );
@@ -207,22 +209,22 @@ export async function runGuideNoticeHook(options: {
         )
       : 0;
   return runHook({ ...options, index });
-}
+};
 
 /** `hooks/hooks.json` の SessionStart のコマンドを実行する。`env` は子プロセスの環境変数に重ねる */
-export async function runSessionStartHook(options: {
+export const runSessionStartHook = async (options: {
   pluginDir: string;
   env: Record<string, string>;
-}): Promise<HookResult> {
+}): Promise<HookResult> => {
   return runHook({ ...options, event: "SessionStart", input: "{}" });
-}
+};
 
 /** ビルドした `plugin/bin/setup.js` を `args` で子プロセスとして実行する。`env` は子プロセスの環境変数に重ねる。終了コードが 0 以外でも例外を投げず、結果を返却する */
-export async function runSetupScript(options: {
+export const runSetupScript = async (options: {
   args: string[];
   env: Record<string, string>;
   pluginDir?: string;
-}): Promise<HookResult> {
+}): Promise<HookResult> => {
   const pluginDir = options.pluginDir ?? builtPluginDir();
   const run = launch({
     command: process.execPath,
@@ -232,10 +234,10 @@ export async function runSetupScript(options: {
   });
   const code = await run.exited;
   return { code, stdout: run.stdout(), stderr: run.stderr() };
-}
+};
 
 /** テストごとに起動した `mdmark serve` と作った MCP のクライアントを閉じる。起動・接続する関数を返却する */
-export function useMcpServers(): {
+export const useMcpServers = (): {
   /** ビルドした `dist/cli.js serve` を起動し、待ち受けの URL が標準出力に出るまで待つ。`env` は子プロセスの環境変数に重ねる（`MDMARK_PORT` はここで指定したものだけが届く） */
   startServe: (options: {
     env: Record<string, string>;
@@ -253,7 +255,7 @@ export function useMcpServers(): {
   }) => Promise<Client>;
   /** 待ち受けている URL に HTTP でつなぐ */
   connectUrl: (url: string) => Promise<Client>;
-} {
+} => {
   const processes: Spawned[] = [];
   const closers: Array<() => Promise<void>> = [];
   afterEach(async () => {
@@ -361,7 +363,7 @@ export function useMcpServers(): {
   };
 
   return { startServe, runServeToExit, connectHttp, connectUrl };
-}
+};
 
 /** ツールを呼び、内容のテキストと `isError` を返却する。`connectHttp` に作業のフォルダを指定したクライアントでは、`project_dir` にそのフォルダを入れる */
 export async function callTool({

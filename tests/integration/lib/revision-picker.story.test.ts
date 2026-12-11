@@ -7,13 +7,13 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 選ぶ欄の選択肢の状態 */
-async function readSelect({
+const readSelect = async ({
   page,
   label,
 }: {
   page: Awaited<ReturnType<typeof holder.openStory>>;
   label: string;
-}) {
+}) => {
   return page.evaluate((labelText) => {
     const found = [...document.querySelectorAll("label")].find(
       (candidate) => candidate.textContent === labelText,
@@ -32,7 +32,7 @@ async function readSelect({
         .width,
     };
   }, label);
-}
+};
 
 // 3 つのリビジョンを新しい順に並べ、一番新しいものとその 1 つ前を選ぶ（Normal）
 test("test_normal", async () => {

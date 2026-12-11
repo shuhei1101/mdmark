@@ -27,26 +27,26 @@ const RENAME_STEP: MigrationStep = {
 };
 
 /** `steps.yaml` の本文を作る（手順は 1 つ） */
-function stepsYaml(lines: string[]): string {
+const stepsYaml = (lines: string[]): string => {
   return ["steps:", ...lines, ""].join("\n");
-}
+};
 
 /** 一時フォルダのパッケージに `migrations/{バージョン}/` のファイルを配置する */
-async function writeMigrations(
+const writeMigrations = async (
   packageDir: string,
   files: Record<string, string>,
-): Promise<void> {
+): Promise<void> => {
   const prefixed = Object.fromEntries(
     Object.entries(files).map(([path, text]) => [`migrations/${path}`, text]),
   );
   await writeFiles(packageDir, prefixed);
-}
+};
 
 /** 設定だけを持つ当て先と、設定ファイルの絶対パスを作る */
-async function createTarget(
+const createTarget = async (
   config: string,
   overrides?: Partial<MigrationTarget>,
-): Promise<{ dir: string; target: MigrationTarget }> {
+): Promise<{ dir: string; target: MigrationTarget }> => {
   const dir = await createTempDir();
   await writeFiles(dir, { "mdmark.config.yaml": config });
   return {
@@ -59,16 +59,16 @@ async function createTarget(
       ...overrides,
     },
   };
-}
+};
 
 /** バージョンと手順だけを持つ適用するバージョンを作る */
-function createVersion(
+const createVersion = (
   steps: MigrationStep[],
   version = "v0.5.0",
   dir = "/package/migrations/v0.5.0",
-): MigrationVersion {
+): MigrationVersion => {
   return { version, dir, steps };
-}
+};
 
 // 5 つの種類の手順をそのまま返却する（正常系）
 test("test_validate_steps", async () => {

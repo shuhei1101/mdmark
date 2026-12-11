@@ -9,11 +9,11 @@ const loadParser = () => import("../../../../src/render/parser.ts");
 const loadRender = () => import("../../../../src/render/index.ts");
 
 /** 記法の機能を全てオフにした解析器で Markdown を HTML にする */
-async function parse(markdown: string): Promise<string> {
+const parse = async (markdown: string): Promise<string> => {
   const { createParser } = await loadParser();
   const env = createEnv({ defaults: featuresOff() });
   return stripSourceLine(createParser().render(markdown, env));
-}
+};
 
 // タスクリストの項目をチェックボックスにする（正常系）
 test("test_create_parser_when_task_list", async () => {

@@ -43,10 +43,10 @@ type RecordingSource = DiffSource & {
 };
 
 /** 呼ばれた引数を記録し、本文をすぐに返却する取り出し元を作る */
-function createSource(
+const createSource = (
   override: Partial<DiffSource> = {},
   revisions: DiffRevision[] = REVISIONS,
-): RecordingSource {
+): RecordingSource => {
   const revisionsCalls: string[] = [];
   const contentCalls: ContentCall[] = [];
   return {
@@ -62,44 +62,47 @@ function createSource(
     },
     ...override,
   };
-}
+};
 
 const roots: HTMLElement[] = [];
 const detaches: (() => void)[] = [];
 
 /** 見出しと段落を描いた、描く先の要素をページに配置する */
-function createRoot(): HTMLElement {
+const createRoot = (): HTMLElement => {
   const root = document.createElement("div");
   root.className = "mdmark";
   root.innerHTML = "<h1>ガイド</h1><p>段落</p>";
   document.body.append(root);
   roots.push(root);
   return root;
-}
+};
 
 /** 差分を付け、後始末のために削除する関数を記録する */
-async function attachTracked(
+const attachTracked = async (
   root: HTMLElement,
   source: DiffSource,
   renderHtml: DiffHtmlRenderer = (html) => ({ html, attach: () => () => {} }),
-): Promise<() => void> {
+): Promise<() => void> => {
   const { attachDiff } = await loadPanel();
   const detach = attachDiff({ root, source, docId: "guide", renderHtml });
   detaches.push(detach);
   return detach;
-}
+};
 
 /** 「変更表示」のボタンを押す */
-function clickToggle(root: HTMLElement): void {
+const clickToggle = (root: HTMLElement): void => {
   const toggle = root.querySelector<HTMLButtonElement>(".mdmark-diff-toggle");
   if (toggle === null) {
     throw new Error("変更表示のボタンが無い");
   }
   toggle.click();
-}
+};
 
 /** `ラベルの文字` を持つ label が指す select を返却する */
-function findSelect(root: HTMLElement, labelText: string): HTMLSelectElement {
+const findSelect = (
+  root: HTMLElement,
+  labelText: string,
+): HTMLSelectElement => {
   const label = [...root.querySelectorAll("label")].find(
     (candidate) => candidate.textContent?.trim() === labelText,
   );
@@ -108,20 +111,20 @@ function findSelect(root: HTMLElement, labelText: string): HTMLSelectElement {
     throw new Error(`select が無い: ${labelText}`);
   }
   return select;
-}
+};
 
 /** 差分の行の文字を、上から順に返却する */
-function lineTexts(root: HTMLElement): string[] {
+const lineTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll(".mdmark-diff-line")].map(
     (line) => line.textContent ?? "",
   );
-}
+};
 
 /** 保留した `content` の呼び出し */
 type Pending = { revisionId: string; resolve: (text: string) => void };
 
 /** `content` が結果を返却するのを保留して、呼ばれた順に記録する取り出し元を作る */
-function createPendingSource(): { source: DiffSource; pending: Pending[] } {
+const createPendingSource = (): { source: DiffSource; pending: Pending[] } => {
   const pending: Pending[] = [];
   const source: DiffSource = {
     revisions: async () => REVISIONS,
@@ -131,7 +134,7 @@ function createPendingSource(): { source: DiffSource; pending: Pending[] } {
       }),
   };
   return { source, pending };
-}
+};
 
 afterEach(() => {
   vi.useRealTimers();
@@ -439,9 +442,9 @@ test("test_attach_diff_when_content_loading", async () => {
 });
 
 /** 埋め込んだ HTML の範囲を 1 つ持つ本文。表のセルの件数を引数で変える */
-function tableDocument(count: number): string {
+const tableDocument = (count: number): string => {
   return `# ガイド\n<!-- html -->\n\`\`\`html\n<table><tr><td>${count}</td></tr></table>\n\`\`\`\n<!-- /html -->\n`;
-}
+};
 
 // プレビューの前と後に操作を付け、再選択と閉じるで削除する（正常系）
 test("test_attach_diff_when_preview_attached", async () => {

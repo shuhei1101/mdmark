@@ -29,11 +29,11 @@ export type SeenTerms = {
 };
 
 /** 用語・文書の別名の単語の後ろに、やめた言い方の単語を追加した並びを返却する。同じ長さなら先の単語が該当する */
-function matchWords(dictionary: Dictionary): string[] {
+const matchWords = (dictionary: Dictionary): string[] => {
   return dictionary.avoided.size === 0
     ? dictionary.words
     : [...new Set([...dictionary.words, ...dictionary.avoided.keys()])];
-}
+};
 
 /** 単語にツールチップを付けるときに、文字の中の全ての単語で共通に使用するもの */
 type TipContext = {
@@ -48,7 +48,7 @@ type TipContext = {
 type FoundWord = ReturnType<typeof findWords>[number];
 
 /** やめた言い方に、言い換えのツールチップを付ける。同じ言い方に付けてあれば `undefined` */
-function avoidedTip({
+const avoidedTip = ({
   found,
   replacement,
   context,
@@ -56,7 +56,7 @@ function avoidedTip({
   found: FoundWord;
   replacement: { term: string; meaning?: string | undefined };
   context: TipContext;
-}): string | undefined {
+}): string | undefined => {
   const { text, seen, nextTipId } = context;
   if (seen.avoided.has(found.word)) {
     return undefined;
@@ -72,10 +72,10 @@ function avoidedTip({
         : { meaning: replacement.meaning }),
     },
   });
-}
+};
 
 /** エイリアスは、文書の別名と同じ単語でも関連文書を出さず、エイリアスごとに最初の 1 回だけ下線を付ける */
-function aliasTip({
+const aliasTip = ({
   found,
   term,
   context,
@@ -83,7 +83,7 @@ function aliasTip({
   found: FoundWord;
   term: { id: string; alias: MdmarkAlias };
   context: TipContext;
-}): string | undefined {
+}): string | undefined => {
   const { text, seen, nextTipId } = context;
   if (seen.terms.has(term.id)) {
     return undefined;
@@ -94,10 +94,10 @@ function aliasTip({
     id: nextTipId(),
     alias: term.alias,
   });
-}
+};
 
 /** 用語の意味と、単語を別名に持つ関連文書のツールチップを付ける。用語にも文書にも付けてあれば `undefined` */
-function meaningTip({
+const meaningTip = ({
   found,
   term,
   context,
@@ -105,7 +105,7 @@ function meaningTip({
   found: FoundWord;
   term: { id: string; meaning: string } | undefined;
   context: TipContext;
-}): string | undefined {
+}): string | undefined => {
   const { text, dictionary, ownPath, seen, nextTipId } = context;
   const activeTerm =
     term !== undefined && !seen.terms.has(term.id) ? term : undefined;
@@ -133,16 +133,16 @@ function meaningTip({
         : { description: doc.description }),
     })),
   });
-}
+};
 
 /** 該当した単語 1 つのツールチップの HTML。用語 → やめた言い方 → 文書の別名の順に参照する。文書の別名と同じやめた言い方は、関連文書を出さずにやめた言い方にする */
-function tipOf({
+const tipOf = ({
   found,
   context,
 }: {
   found: FoundWord;
   context: TipContext;
-}): string | undefined {
+}): string | undefined => {
   const term = context.dictionary.terms.get(found.word);
   const replacement =
     term === undefined ? context.dictionary.avoided.get(found.word) : undefined;
@@ -157,10 +157,10 @@ function tipOf({
     });
   }
   return meaningTip({ found, term, context });
-}
+};
 
 /** 文字を辞書の単語で区切る。同じ用語・文書は `seen` にあれば付けず、付けたら `seen` に追加する。ツールチップの `id` は `nextTipId` が決める。単語が 1 つも該当しなければ文字 1 つだけを返却する */
-export function termSegments(options: {
+export const termSegments = (options: {
   /** 照合する文字 */
   text: string;
   /** 辞書 */
@@ -173,7 +173,7 @@ export function termSegments(options: {
   nextTipId: () => string;
   /** mdmark が出した要素のマーカーの値 */
   nonce: string;
-}): TermSegment[] {
+}): TermSegment[] => {
   const { text, dictionary, nonce } = options;
   const segments: TermSegment[] = [];
   let cursor = 0;
@@ -192,10 +192,10 @@ export function termSegments(options: {
     segments.push({ kind: "text", content: text.slice(cursor) });
   }
   return segments;
-}
+};
 
 /** `glossary` か `backlinks` がオンなら、本文の文字を辞書の単語と照合し、該当した単語を単語とツールチップの組に置き換える */
-export function termsRule(state: StateCore): void {
+export const termsRule = (state: StateCore): void => {
   const env = envOf(state);
   if (env.features.glossary !== true && env.features.backlinks !== true) {
     return;
@@ -268,17 +268,17 @@ export function termsRule(state: StateCore): void {
       inline.children = rebuilt;
     },
   });
-}
+};
 
 /** 文字だけのトークンを作る */
-function textToken({
+const textToken = ({
   state,
   content,
 }: {
   state: StateCore;
   content: string;
-}): Token {
+}): Token => {
   const token = new state.Token("text", "", 0);
   token.content = content;
   return token;
-}
+};

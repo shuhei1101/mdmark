@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 const loadHtml = () => import("../../../../../vscode/src/preview/html.ts");
 
 /** 属性の値の HTML の文字参照を戻す */
-function unescapeAttribute(value: string): string {
+const unescapeAttribute = (value: string): string => {
   return value
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
@@ -12,17 +12,17 @@ function unescapeAttribute(value: string): string {
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
-}
+};
 
 /** 開始タグの文字列のうち、`selector` の属性を持つものを返却する */
-function findTag(html: string, pattern: RegExp): string | undefined {
+const findTag = (html: string, pattern: RegExp): string | undefined => {
   return html.match(pattern)?.[0];
-}
+};
 
 /** 全ての `script` の開始タグを返却する */
-function scriptTags(html: string): string[] {
+const scriptTags = (html: string): string[] => {
   return html.match(/<script\b[^>]*>/g) ?? [];
-}
+};
 
 const BASE_OPTIONS = {
   nonce: "abc",

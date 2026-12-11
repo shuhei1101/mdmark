@@ -45,12 +45,12 @@ const FOLDED_YAML = [
 ].join("\n");
 
 /** 描いたコードブロックの行の要素を、上から返却する */
-function codeLines(root: HTMLElement): HTMLElement[] {
+const codeLines = (root: HTMLElement): HTMLElement[] => {
   return [...root.querySelectorAll<HTMLElement>(".mdmark-code-line")];
-}
+};
 
 /** 行の開閉のボタンを返却する（無ければ例外） */
-function foldToggle(line: HTMLElement | undefined): HTMLButtonElement {
+const foldToggle = (line: HTMLElement | undefined): HTMLButtonElement => {
   const button = line?.querySelector<HTMLButtonElement>(
     "button.mdmark-code-fold",
   );
@@ -58,15 +58,15 @@ function foldToggle(line: HTMLElement | undefined): HTMLButtonElement {
     throw new Error("開閉のボタンが無い");
   }
   return button;
-}
+};
 
 /** 行のうち `hidden` を持つ行の番号（1 から）を返却する */
-function hiddenLineNumbers(lines: HTMLElement[]): number[] {
+const hiddenLineNumbers = (lines: HTMLElement[]): number[] => {
   return lines.flatMap((line, index) => (line.hidden ? [index + 1] : []));
-}
+};
 
 /** Shift を押しながら要素を押す */
-function shiftClick(element: HTMLElement): void {
+const shiftClick = (element: HTMLElement): void => {
   element.dispatchEvent(
     new MouseEvent("click", {
       bubbles: true,
@@ -74,7 +74,7 @@ function shiftClick(element: HTMLElement): void {
       shiftKey: true,
     }),
   );
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {

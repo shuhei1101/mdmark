@@ -42,7 +42,7 @@ const states = new Map<string, Partial<MapState>>();
 const saved = (order = 1) => states.get(String(order)) ?? {};
 
 /** 範囲を並べて描き、全ての図を付ける */
-async function setUp(ranges: Array<{ mermaid: string; data?: string }>) {
+const setUp = async (ranges: Array<{ mermaid: string; data?: string }>) => {
   const { attachMapAxisGrid } = await loadAxisGridView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -63,7 +63,7 @@ async function setUp(ranges: Array<{ mermaid: string; data?: string }>) {
     );
   }
   return root;
-}
+};
 
 /** 範囲の中の図の枠（`order` は 1 から数えた図の番号） */
 const figureOf = (root: HTMLElement, order = 1) =>

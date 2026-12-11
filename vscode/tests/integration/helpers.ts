@@ -35,15 +35,15 @@ export const STUB_ORIGIN = new URL(
 ).origin;
 
 /** 代役の配信が配布物を返却する経路 `/mdmark@{バージョン}/dist/{ファイル}` */
-export function distPath({
+export const distPath = ({
   version,
   file,
 }: {
   version: string;
   file: "index.js" | "index.css" | "map.js";
-}): string {
+}): string => {
   return `/mdmark@${version}/dist/${file}`;
-}
+};
 
 /** 拡張機能が `activate` で返却する、テストのときだけのインターフェース */
 type TestApi = {
@@ -78,7 +78,7 @@ const recorded: RecordedPanel[] = [];
 let recorderInstalled = false;
 
 /** `window.createWebviewPanel` を包み、開いたパネルのメッセージを記録する（1 度だけ） */
-export function installRecorder(): void {
+export const installRecorder = (): void => {
   if (recorderInstalled) {
     return;
   }
@@ -122,7 +122,7 @@ export function installRecorder(): void {
     recorded.push(record);
     return panel;
   };
-}
+};
 
 /** Webview に追加する、テストの操作の中継のスクリプト。`testClick` はセレクタに該当する最初の要素を押し、`testFocus` はその要素にフォーカスを移し、`testScrollIntoView` はその要素の上端を見えている範囲の先頭までスクロールし、`testDrag` はその要素の中央で押して横に `dx` 動かして離す（動かす・離すは `window` へ送信し、`click` は送信しない）（合成のポインターは捕捉できないため、`setPointerCapture` を何もしない関数にする） */
 const RELAY_SCRIPT = [
@@ -147,7 +147,7 @@ const RELAY_SCRIPT = [
 ].join("");
 
 /** `testClick` のメッセージを受けたら、セレクタに該当する最初の要素を押す（クリックの代わり）スクリプトを、Webview の HTML に追加する。HTML を入れるたびに、その HTML の nonce を付けて追加する */
-function injectClickRelay(webview: vscode.Webview): void {
+const injectClickRelay = (webview: vscode.Webview): void => {
   let descriptor: PropertyDescriptor | undefined;
   for (
     let proto: object | null = Object.getPrototypeOf(webview);
@@ -177,49 +177,49 @@ function injectClickRelay(webview: vscode.Webview): void {
       );
     },
   });
-}
+};
 
 /** Webview の要素を押す（`injectClickRelay` が追加したスクリプトが受ける） */
-export function clickInPreview({
+export const clickInPreview = ({
   record,
   selector,
 }: {
   record: RecordedPanel;
   selector: string;
-}): void {
+}): void => {
   void record.postRaw({ type: "testClick", selector });
-}
+};
 
 /** Webview の要素にフォーカスを移す（`injectClickRelay` が追加したスクリプトが受ける） */
-export function focusInPreview({
+export const focusInPreview = ({
   record,
   selector,
 }: {
   record: RecordedPanel;
   selector: string;
-}): void {
+}): void => {
   void record.postRaw({ type: "testFocus", selector });
-}
+};
 
 /** Webview の要素の上端を見えている範囲の先頭までスクロールする（利用者のスクロールと同じく `scroll` が発生する。`injectClickRelay` が追加したスクリプトが受ける） */
-export function scrollIntoViewInPreview({
+export const scrollIntoViewInPreview = ({
   record,
   selector,
 }: {
   record: RecordedPanel;
   selector: string;
-}): void {
+}): void => {
   void record.postRaw({ type: "testScrollIntoView", selector });
-}
+};
 
 /** 描く先を包む要素の CSS の `zoom` の値（指定が無ければ `undefined`） */
-export async function previewZoomStyle(): Promise<string | undefined> {
+export const previewZoomStyle = async (): Promise<string | undefined> => {
   const [root] = await inspect({ selector: "#mdmark-preview" });
   return /zoom:\s*([\d.]+)/.exec(root?.attributes.style ?? "")?.[1];
-}
+};
 
 /** Webview の要素の中央で押したまま横に `dx` 動かして離す（`injectClickRelay` が追加したスクリプトが受ける） */
-export function dragInPreview({
+export const dragInPreview = ({
   record,
   selector,
   dx,
@@ -227,50 +227,52 @@ export function dragInPreview({
   record: RecordedPanel;
   selector: string;
   dx: number;
-}): void {
+}): void => {
   void record.postRaw({ type: "testDrag", selector, dx });
-}
+};
 
 /** Webview から `message` が届いたことにして、拡張機能の受け取りを呼ぶ */
-export function deliver({
+export const deliver = ({
   record,
   message,
 }: {
   record: RecordedPanel;
   message: WebviewMessage;
-}): void {
+}): void => {
   record.received.push(message);
   for (const listener of record.listeners) {
     listener(message);
   }
-}
+};
 
 /** 記録したパネル（開いた順） */
-export function recordedPanels(): RecordedPanel[] {
+export const recordedPanels = (): RecordedPanel[] => {
   return recorded;
-}
+};
 
 /** 最後に開いたパネル */
-export function lastPanel(): RecordedPanel {
+export const lastPanel = (): RecordedPanel => {
   const record = recorded.at(-1);
   assert.ok(record, "パネルが開いていない");
   return record;
-}
+};
 
 /** Markdown の文書の 1 行目を書き換える（保存はしない） */
-export async function replaceFirstLine({
+export const replaceFirstLine = async ({
   editor,
   text,
 }: {
   editor: vscode.TextEditor;
   text: string;
-}): Promise<void> {
+}): Promise<void> => {
   const line = editor.document.lineAt(0);
   await editor.edit((builder) => builder.replace(line.range, text));
-}
+};
 
 /** エディタの先頭の行が動き終わるまで待ち、その行を返却する（スクロールは少しずつ動く） */
-export async function settledStart(editor: vscode.TextEditor): Promise<number> {
+export const settledStart = async (
+  editor: vscode.TextEditor,
+): Promise<number> => {
   let last = -1;
   for (let attempt = 0; attempt < 50; attempt += 1) {
     const current = editor.visibleRanges[0]?.start.line ?? 0;
@@ -281,10 +283,10 @@ export async function settledStart(editor: vscode.TextEditor): Promise<number> {
     await new Promise((resolveWait) => setTimeout(resolveWait, 250));
   }
   throw new Error("エディタのスクロールが止まらない");
-}
+};
 
 /** 条件が成り立つまで待つ。成り立たなければ例外を投げる */
-export async function waitFor({
+export const waitFor = async ({
   condition,
   options = {},
 }: {
@@ -293,7 +295,7 @@ export async function waitFor({
     timeout?: number;
     message?: string | (() => string | Promise<string>);
   };
-}): Promise<void> {
+}): Promise<void> => {
   const timeout = options.timeout ?? 15000;
   const start = Date.now();
   while (!(await condition())) {
@@ -307,35 +309,35 @@ export async function waitFor({
     }
     await new Promise((resolveWait) => setTimeout(resolveWait, 50));
   }
-}
+};
 
 /** 指定した時間待つ */
-export function sleep(ms: number): Promise<void> {
+export const sleep = (ms: number): Promise<void> => {
   return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
-}
+};
 
 /** 拡張機能を動かして、テストのときだけのインターフェースを返却する */
-export async function api(): Promise<TestApi> {
+export const api = async (): Promise<TestApi> => {
   const extension = vscode.extensions.getExtension(EXTENSION_ID);
   assert.ok(extension, "拡張機能が見つからない");
   return (await extension.activate()) as TestApi;
-}
+};
 
 /** Webview の要素を調べる。`play` のときは、該当した動画・音声を再生してから調べる */
-export async function inspect({
+export const inspect = async ({
   selector,
   play = false,
 }: {
   selector: string;
   play?: boolean;
-}): Promise<InspectedElement[]> {
+}): Promise<InspectedElement[]> => {
   return (await api()).inspectPreview({ selector, play });
-}
+};
 
 /** パネルの部品（状態の表示・帯）を axe で検査し、違反を返却する（描いた文書は検査しない） */
-export async function audit(): Promise<AxeViolation[]> {
+export const audit = async (): Promise<AxeViolation[]> => {
   return (await api()).auditPreview();
-}
+};
 
 /** 狭い幅の帯とみなす右側の目次の高さの上限（px）。広い幅の右の列は画面の高さいっぱいの縦長 */
 const BAND_MAX_HEIGHT = 120;
@@ -364,23 +366,23 @@ const topBlock = async (
 };
 
 /** `line` の行を含むブロックが、プレビューの見えている先頭にあるか */
-export async function blockAtTop(line: number): Promise<boolean> {
+export const blockAtTop = async (line: number): Promise<boolean> => {
   const { block, inset } = await topBlock(line);
   return (
     block !== undefined &&
     block.top - inset <= 5 &&
     block.top + block.height > inset
   );
-}
+};
 
 /** `blockAtTop` が成り立たなかったときのメッセージ。`label` の後ろにブロックと見えている先頭の位置を添える */
-export function blockAtTopMessage({
+export const blockAtTopMessage = ({
   label,
   line,
 }: {
   label: string;
   line: number;
-}): () => Promise<string> {
+}): (() => Promise<string>) => {
   return async () => {
     const { block, inset } = await topBlock(line);
     const aside = (await inspect({ selector: ".mdmark-side-toc" })).map(
@@ -391,62 +393,62 @@ export function blockAtTopMessage({
     );
     return `${label}（行 ${line}・ブロック ${JSON.stringify(block)}・見えている先頭 ${inset}・右側の目次 ${JSON.stringify(aside)}）`;
   };
-}
+};
 
 /** `globalState` の `mdmark.previewZoom` に記載した値 */
-export async function readZoom(): Promise<unknown> {
+export const readZoom = async (): Promise<unknown> => {
   return (await api()).readPreviewZoom();
-}
+};
 
 /** `globalState` の `mdmark.previewZoom` に値を記載する（`undefined` で削除する） */
-export async function writeZoom(value: unknown): Promise<void> {
+export const writeZoom = async (value: unknown): Promise<void> => {
   await (await api()).writePreviewZoom(value);
-}
+};
 
 /** コンテキストキー `mdmark.previewOpen` に最後に入れた値 */
-export async function previewOpen(): Promise<boolean> {
+export const previewOpen = async (): Promise<boolean> => {
   return (await api()).isPreviewOpen();
-}
+};
 
 /** `rendered` を `count` 回受けるまで待つ */
-export async function waitForRendered(
+export const waitForRendered = async (
   record: RecordedPanel,
   count = 1,
-): Promise<void> {
+): Promise<void> => {
   await waitFor({
     condition: () =>
       record.received.filter((message) => message.type === "rendered").length >=
       count,
     options: { message: `rendered を ${count} 回受けていない` },
   });
-}
+};
 
 /** 記録した `render` を送信したメッセージ */
-export function renders(record: RecordedPanel) {
+export const renders = (record: RecordedPanel) => {
   return record.sent.filter(
     (message): message is Extract<HostMessage, { type: "render" }> =>
       message.type === "render",
   );
-}
+};
 
 /** ワークスペースのフォルダ */
-export function workspaceDir(): string {
+export const workspaceDir = (): string => {
   const folder = vscode.workspace.workspaceFolders?.[0];
   assert.ok(folder, "ワークスペースが開いていない");
   return folder.uri.fsPath;
-}
+};
 
 /** テストが作ったファイル（後始末で削除する） */
 const createdFiles = new Set<string>();
 
 /** ワークスペースの下にファイルを書き込む（フォルダが無ければ作る） */
-export async function writeFixture({
+export const writeFixture = async ({
   relative,
   content,
 }: {
   relative: string;
   content: string | Buffer;
-}): Promise<string> {
+}): Promise<string> => {
   const path = join(workspaceDir(), relative);
   await mkdir(dirname(path), { recursive: true });
   // 書き込みかけを見張りに読み込ませないよう、別の名前に記載してから置き換える
@@ -455,22 +457,22 @@ export async function writeFixture({
   await rename(temporary, path);
   createdFiles.add(path);
   return path;
-}
+};
 
 /** 拡張機能が作るファイルを、後始末で削除するものに加える */
-export function trackFile(relative: string): void {
+export const trackFile = (relative: string): void => {
   createdFiles.add(join(workspaceDir(), relative));
-}
+};
 
 /** ワークスペースの下のファイルを読み込む */
-export function readFixture(relative: string): Promise<string> {
+export const readFixture = (relative: string): Promise<string> => {
   return readFile(join(workspaceDir(), relative), "utf8");
-}
+};
 
 /** Markdown をエディタで開く */
-export async function openMarkdown(
+export const openMarkdown = async (
   relative: string,
-): Promise<vscode.TextEditor> {
+): Promise<vscode.TextEditor> => {
   const uri = vscode.Uri.file(join(workspaceDir(), relative));
   const document = await vscode.workspace.openTextDocument(uri);
   // 同じファイルを前のテストで開いたままだと、ディスクの内容へ追いつくまで古い全文を返却する
@@ -482,20 +484,20 @@ export async function openMarkdown(
     },
   });
   return vscode.window.showTextDocument(document, vscode.ViewColumn.One);
-}
+};
 
 /** `mdmark.*` の設定をワークスペースの設定に記載する（`undefined` で削除する） */
-export async function setSetting({
+export const setSetting = async ({
   key,
   value,
 }: {
   key: string;
   value: unknown;
-}): Promise<void> {
+}): Promise<void> => {
   await vscode.workspace
     .getConfiguration("mdmark")
     .update(key, value, vscode.ConfigurationTarget.Workspace);
-}
+};
 
 /** 代役の配信の状態 */
 export const stub = {
@@ -533,7 +535,7 @@ export const stub = {
 };
 
 /** 拡張機能の出力チャネル `mdmark` を VS Code が記載するログファイル（`{ユーザーデータ}/logs/{起動}/window*\/exthost/{拡張機能の ID}/mdmark.log`）のうち、最後に記載されたもの。見つからなければ `undefined` */
-async function extensionLogPath(): Promise<string | undefined> {
+const extensionLogPath = async (): Promise<string | undefined> => {
   const userDataDir = process.env.MDMARK_TEST_USER_DATA_DIR;
   if (userDataDir === undefined) {
     return undefined;
@@ -554,16 +556,16 @@ async function extensionLogPath(): Promise<string | undefined> {
     }
   }
   return latest?.path;
-}
+};
 
 /** 拡張機能のログの今の長さ（バイト）。`extensionLogSince` に指定して、これより後に記載された分を読み込む */
-export async function extensionLogSize(): Promise<number> {
+export const extensionLogSize = async (): Promise<number> => {
   const path = await extensionLogPath();
   return path === undefined ? 0 : (await stat(path)).size;
-}
+};
 
 /** 拡張機能のログのうち、`offset` バイトより後に記載された行。ログファイルが無ければその旨を返却する */
-export async function extensionLogSince(offset: number): Promise<string[]> {
+export const extensionLogSince = async (offset: number): Promise<string[]> => {
   const path = await extensionLogPath();
   if (path === undefined) {
     return ["（拡張機能のログファイルが見つからない）"];
@@ -573,20 +575,20 @@ export async function extensionLogSince(offset: number): Promise<string[]> {
     .toString("utf8")
     .split("\n")
     .filter((line) => line !== "");
-}
+};
 
 /** 配布物の要求だけ（タグ一覧を除く） */
-export async function distRequests(): Promise<string[]> {
+export const distRequests = async (): Promise<string[]> => {
   return (await stub.requests()).filter((path) => path !== "/tags");
-}
+};
 
 /** タグ一覧の要求の数 */
-export async function tagRequestCount(): Promise<number> {
+export const tagRequestCount = async (): Promise<number> => {
   return (await stub.requests()).filter((path) => path === "/tags").length;
-}
+};
 
 /** 見本の map の構成図の範囲（`docs/guide/図を描く-見本.mark.md` の最初の `<!-- map -->` から `<!-- /map -->` まで） */
-export async function sampleMapRange(): Promise<string> {
+export const sampleMapRange = async (): Promise<string> => {
   const sample = await readFile(
     join(REPO_ROOT, "docs", "guide", "図を描く-見本.mark.md"),
     "utf8",
@@ -594,10 +596,10 @@ export async function sampleMapRange(): Promise<string> {
   const range = /<!-- map: [\s\S]*?<!-- \/map -->/.exec(sample)?.[0];
   assert.ok(range, "見本に map の構成図の範囲が無い");
   return range;
-}
+};
 
 /** 見本の操作できる部品の範囲（`docs/guide/図を描く-見本.mark.md` の `<!-- param -->` から `<!-- /param -->` まで）を持つ Markdown */
-export async function paramMarkdown(): Promise<string> {
+export const paramMarkdown = async (): Promise<string> => {
   const sample = await readFile(
     join(REPO_ROOT, "docs", "guide", "図を描く-見本.mark.md"),
     "utf8",
@@ -605,10 +607,10 @@ export async function paramMarkdown(): Promise<string> {
   const range = /<!-- param -->[\s\S]*?<!-- \/param -->/.exec(sample)?.[0];
   assert.ok(range, "見本に操作できる部品の範囲が無い");
   return ["# 部品", "", range, ""].join("\n");
-}
+};
 
 /** 見出し・表・注意書き・map の構成図を持つ Markdown */
-export async function guideMarkdown(): Promise<string> {
+export const guideMarkdown = async (): Promise<string> => {
   return [
     "# 見出し",
     "",
@@ -622,10 +624,10 @@ export async function guideMarkdown(): Promise<string> {
     await sampleMapRange(),
     "",
   ].join("\n");
-}
+};
 
 /** 全てのパネルとエディタを閉じ、テストが作ったファイルと記載した設定を戻し、代役の配信を元の状態に戻す */
-export async function resetEnvironment(): Promise<void> {
+export const resetEnvironment = async (): Promise<void> => {
   for (const record of recorded.splice(0)) {
     record.panel.dispose();
   }
@@ -660,7 +662,7 @@ export async function resetEnvironment(): Promise<void> {
   await stub.clear();
   clearMessages();
   opened.length = 0;
-}
+};
 
 /** 通知（`showInformationMessage`・`showErrorMessage`）に出た文と、ボタンの回答 */
 export const messages = {
@@ -679,7 +681,7 @@ export const messages = {
 let messagesInstalled = false;
 
 /** 通知を出さずに記録する関数に替える（1 度だけ） */
-export function installMessages(): void {
+export const installMessages = (): void => {
   if (messagesInstalled) {
     return;
   }
@@ -699,16 +701,16 @@ export function installMessages(): void {
     messages.error.push(message);
     return Promise.resolve(undefined);
   };
-}
+};
 
 /** 通知の記録を空にする */
-export function clearMessages(): void {
+export const clearMessages = (): void => {
   messages.info.length = 0;
   messages.error.length = 0;
   messages.infoItems.length = 0;
   messages.infoOptions.length = 0;
   messages.answer = undefined;
-}
+};
 
 /** `env.openExternal` に指定された URL */
 export const opened: string[] = [];
@@ -716,7 +718,7 @@ export const opened: string[] = [];
 let openInstalled = false;
 
 /** `env.openExternal` を、指定された URL を記録するだけの関数に替える（1 度だけ） */
-export function installOpenExternal(): void {
+export const installOpenExternal = (): void => {
   if (openInstalled) {
     return;
   }
@@ -727,7 +729,7 @@ export function installOpenExternal(): void {
     opened.push(target.toString());
     return Promise.resolve(true);
   };
-}
+};
 
 /** 外部ライブラリの代役のモジュール: `draw({ slot })` で `slot` の文字を `drawn` にする */
 const LIBRARY_MODULE =
@@ -743,9 +745,9 @@ export type LibraryServer = {
 };
 
 /** `delayMs` 遅らせてモジュールを返却する（`hang` のときは応えない）代役の配信を起動する */
-export async function startLibraryServer(options: {
+export const startLibraryServer = async (options: {
   delayMs: number | "hang";
-}): Promise<LibraryServer> {
+}): Promise<LibraryServer> => {
   let count = 0;
   const sockets = new Set<import("node:net").Socket>();
   const server: Server = createServer((...[_request, response]) => {
@@ -780,16 +782,16 @@ export async function startLibraryServer(options: {
         server.close(() => resolveClose());
       }),
   };
-}
+};
 
 /** Git のコマンドを `cwd` で実行し、標準出力の前後の空白を除いて返却する（コミットの作者と署名はテスト用に固定する） */
-export async function git({
+export const git = async ({
   cwd,
   args,
 }: {
   cwd: string;
   args: string[];
-}): Promise<string> {
+}): Promise<string> => {
   const { stdout } = await promisify(execFile)(
     "git",
     [
@@ -804,7 +806,7 @@ export async function git({
     { cwd },
   );
   return stdout.trim();
-}
+};
 
 /** VS Code の Git 拡張の API のうち、テストが使用するもの */
 type GitApi = {
@@ -813,33 +815,33 @@ type GitApi = {
 };
 
 /** VS Code の Git 拡張を動かして、API を返却する */
-export async function gitApi(): Promise<GitApi> {
+export const gitApi = async (): Promise<GitApi> => {
   const extension = vscode.extensions.getExtension<{
     getAPI: (version: 1) => GitApi;
   }>("vscode.git");
   assert.ok(extension, "Git 拡張が見つからない");
   const exports = await extension.activate();
   return exports.getAPI(1);
-}
+};
 
 /** `createRepo` が作り、VS Code に開かせたリポジトリのフォルダ */
 const openedRepos: string[] = [];
 
 /** `createRepo` が開かせたリポジトリを VS Code の Git 拡張に閉じさせる。フォルダを削除した後も Git 拡張が `git` を発生させ続けないよう、後始末でフォルダを削除する前に呼ぶ */
-export async function closeRepositories(): Promise<void> {
+export const closeRepositories = async (): Promise<void> => {
   for (const dir of openedRepos.splice(0)) {
     await vscode.commands.executeCommand("git.close", vscode.Uri.file(dir));
   }
-}
+};
 
 /** ワークスペースの下に Git のリポジトリを作り、`files` を最初のコミットにして VS Code に開かせる。リポジトリのフォルダの絶対パスを返却する（後始末で削除する） */
-export async function createRepo({
+export const createRepo = async ({
   name,
   files,
 }: {
   name: string;
   files: Record<string, string>;
-}): Promise<string> {
+}): Promise<string> => {
   for (const [file, content] of Object.entries(files)) {
     await writeFixture({ relative: join(name, file), content });
   }
@@ -851,40 +853,40 @@ export async function createRepo({
   await (await gitApi()).openRepository(vscode.Uri.file(dir));
   openedRepos.push(dir);
   return dir;
-}
+};
 
 /** リポジトリの変更を全てコミットし、コミットの ID を返却する */
-export async function commitAll({
+export const commitAll = async ({
   dir,
   message,
 }: {
   dir: string;
   message: string;
-}): Promise<string> {
+}): Promise<string> => {
   await git({ cwd: dir, args: ["add", "-A"] });
   await git({ cwd: dir, args: ["commit", "-q", "-m", message] });
   return git({ cwd: dir, args: ["rev-parse", "HEAD"] });
-}
+};
 
 /** `file` の `ref` の内容を指す Git の URI（`HEAD` やコミットの ID） */
-export async function gitUri({
+export const gitUri = async ({
   file,
   ref,
 }: {
   file: vscode.Uri;
   ref: string;
-}): Promise<vscode.Uri> {
+}): Promise<vscode.Uri> => {
   return (await gitApi()).toGitUri(file, ref);
-}
+};
 
 /** 2 つの URI の差分ビューを開き、アクティブなタブが差分ビューになるまで待つ */
-export async function openDiffView({
+export const openDiffView = async ({
   original,
   modified,
 }: {
   original: vscode.Uri;
   modified: vscode.Uri;
-}): Promise<void> {
+}): Promise<void> => {
   await vscode.commands.executeCommand(
     "vscode.diff",
     original,
@@ -897,25 +899,25 @@ export async function openDiffView({
       vscode.TabInputTextDiff,
     options: { message: "差分ビューが開かない" },
   });
-}
+};
 
 /** 変更後の側のエディタ */
-export function modifiedEditor(uri: vscode.Uri): vscode.TextEditor {
+export const modifiedEditor = (uri: vscode.Uri): vscode.TextEditor => {
   const editor = vscode.window.visibleTextEditors.find(
     (candidate) => candidate.document.uri.toString() === uri.toString(),
   );
   assert.ok(editor, "変更後の側のエディタが見えていない");
   return editor;
-}
+};
 
 /** 拡張機能のまとめ先。子プロセスを発生させた呼び出しの出典を見分けるのに使用する */
 const EXTENSION_BUNDLE = join(REPO_ROOT, "vscode", "dist", "extension.cjs");
 
 /** `child_process` の起動の関数を包み、この拡張機能（mdmark）のまとめ先から呼ばれた回数を数える。止めると元に戻す */
-export function watchChildProcesses(): {
+export const watchChildProcesses = (): {
   fromExtension: () => number;
   stop: () => void;
-} {
+} => {
   const childProcess = createRequire(import.meta.url)(
     "node:child_process",
   ) as Record<string, (...args: unknown[]) => unknown>;
@@ -951,7 +953,7 @@ export function watchChildProcesses(): {
       }
     },
   };
-}
+};
 
 /** `wrap` のマーカーの無い長い 1 行の `ts` のコードブロックと、大きさを記載しない動画を持つ Markdown */
 export const CODE_WRAP_MEDIA_MARKDOWN = [

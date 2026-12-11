@@ -11,12 +11,12 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 900, height: 600 };
 
 /** ライトボックスのストーリーを開く */
-function open(id: string, viewport = WIDE_VIEWPORT): Promise<Page> {
+const open = (id: string, viewport = WIDE_VIEWPORT): Promise<Page> => {
   return holder.openStory(`parts-lightbox--${id}`, viewport);
-}
+};
 
 /** 帯のボタンの押せるかと出ているか */
-async function readTools(page: Page) {
+const readTools = async (page: Page) => {
   return page.evaluate(() => {
     const dialog = document.querySelector(
       "dialog.mdmark-lightbox",
@@ -48,7 +48,7 @@ async function readTools(page: Page) {
       caption: textOf(".mdmark-lightbox-caption") ?? "",
     };
   });
-}
+};
 
 // 15 枚の 3 枚目は、全体が収まる倍率で前後のボタンと縮小を押せ、移動のボタンを出さない（Middle）
 test("test_middle", async () => {

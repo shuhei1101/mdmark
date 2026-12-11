@@ -7,7 +7,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 注意書きのストーリーを開き、種類の class・タイトルの文字・タイトルと面と枠の線の色を確認する */
-async function expectKind({
+const expectKind = async ({
   id,
   kind,
   title,
@@ -15,7 +15,7 @@ async function expectKind({
   id: string;
   kind: string;
   title: string;
-}): Promise<void> {
+}): Promise<void> => {
   const page = await holder.openStory(`parts-callout--${id}`);
   const alert = page.locator(`.markdown-alert-${kind}`);
   await expect(alert.count()).resolves.toBe(1);
@@ -51,7 +51,7 @@ async function expectKind({
     (element) => getComputedStyle(element, "::before").maskImage,
   );
   expect(icon).toContain("data:image/svg+xml");
-}
+};
 
 // 補足の注意書きは、タイトル「補足」を種類の色で出す（Note）
 test("test_note", () =>

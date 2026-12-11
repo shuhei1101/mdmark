@@ -14,7 +14,7 @@ import type { Logger } from "./log.ts";
 const CREATE_LABEL = "作成";
 
 /** 開くファイル（無ければ最も近い設定ファイル）をエディタで開く。無ければ雛形を作るかを尋ね、「作成」を選んだときだけ、フォルダを作って雛形を書き込んで開く */
-export async function openConfigFile(options: {
+export const openConfigFile = async (options: {
   /** 開くファイル（帯から呼んだときは帯に出したファイル） */
   path?: string | undefined;
   /** Markdown のフォルダ */
@@ -25,7 +25,7 @@ export async function openConfigFile(options: {
   baseDir: string;
   /** ログの出力先 */
   log: Logger;
-}): Promise<void> {
+}): Promise<void> => {
   const { configPath, baseDir, log } = options;
   const path =
     options.path ??
@@ -76,4 +76,4 @@ export async function openConfigFile(options: {
     }
   }
   await window.showTextDocument(uri);
-}
+};

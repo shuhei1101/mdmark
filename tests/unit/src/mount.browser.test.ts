@@ -47,37 +47,37 @@ const elements: HTMLElement[] = [];
 const handles: MountHandle[] = [];
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 /** 要素に文書を描き、後始末のために戻り値を記録する */
-async function mountTracked(
+const mountTracked = async (
   el: HTMLElement,
   opts: MountOptions,
-): Promise<MountHandle> {
+): Promise<MountHandle> => {
   const { mount } = await loadMount();
   const handle = mount({ el, ...opts });
   handles.push(handle);
   return handle;
-}
+};
 
 /** 要素の中の折り畳みを返却する */
-function findDetails(el: HTMLElement): HTMLDetailsElement {
+const findDetails = (el: HTMLElement): HTMLDetailsElement => {
   const details = el.querySelector("details");
   if (!details) {
     throw new Error("details が描かれていない");
   }
   return details;
-}
+};
 
 /** 印刷の前のイベントを送信する */
-function sendBeforePrint(): void {
+const sendBeforePrint = (): void => {
   window.dispatchEvent(new Event("beforeprint"));
-}
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -313,7 +313,7 @@ test("test_mount_when_updated_with_syntax", async () => {
 });
 
 /** 範囲で記載した拡張のマーカーを持つ文書 */
-function definitionMarkdown(json: string): string {
+const definitionMarkdown = (json: string): string => {
   return [
     "前の段落",
     "",
@@ -328,7 +328,7 @@ function definitionMarkdown(json: string): string {
     "後ろの段落",
     "",
   ].join("\n");
-}
+};
 
 // 範囲の部品の定義を schema と draw に指定し、定義の JSON を文書に残さない（正常系）
 test("test_mount_when_extension_definition", async () => {
@@ -675,13 +675,13 @@ test("test_mount_when_side_toc_kept_on_update", async () => {
 });
 
 /** セクションの ID の中身の要素を返却する */
-function sectionBody(el: HTMLElement, id: string): HTMLElement {
+const sectionBody = (el: HTMLElement, id: string): HTMLElement => {
   const body = el.querySelector<HTMLElement>(`[id="section-${id}"]`);
   if (!body) {
     throw new Error(`セクションの中身が無い: ${id}`);
   }
   return body;
-}
+};
 
 // 閉じた補足の中に注意を持つ文書
 const SECTIONS_MARKDOWN = [
@@ -839,11 +839,11 @@ const DIFF_REVISIONS = [
 ];
 
 /** 追加の色で包まれたブロックの最初の段落の文字を、上から順に返却する */
-function addedParagraphs(el: HTMLElement): (string | undefined)[] {
+const addedParagraphs = (el: HTMLElement): (string | undefined)[] => {
   return [...el.querySelectorAll('div.mdmark-diff-block[data-kind="add"]')].map(
     (block) => block.querySelector("p")?.textContent ?? undefined,
   );
-}
+};
 
 // open では描いた時点で差分を開き、update の後も開いたままにする（正常系）
 test("test_mount_when_diff_mode_open", async () => {
@@ -1089,14 +1089,14 @@ test("test_mount_when_diff_blocks_failed", async () => {
 });
 
 /** 差分のブロックの種類ごとに、包んだ段落の文字を上から順に返却する */
-function blockParagraphs(
+const blockParagraphs = (
   el: HTMLElement,
   kind: "add" | "del",
-): (string | undefined)[] {
+): (string | undefined)[] => {
   return [
     ...el.querySelectorAll(`div.mdmark-diff-block[data-kind="${kind}"]`),
   ].map((block) => block.querySelector("p")?.textContent ?? undefined);
-}
+};
 
 // 比較元を指定すると、取り出し元なしで変えたブロックを色分けして描く（正常系）
 test("test_mount_when_base_markdown", async () => {
@@ -1578,10 +1578,10 @@ export async function attachComments({ root }) {
 `;
 
 /** 部品の代役のモジュールを登録して `run` を実行し、後始末をする */
-async function withStubPart(
+const withStubPart = async (
   part: { name: PartName; code: string },
   run: (record: Recorder) => Promise<void>,
-): Promise<void> {
+): Promise<void> => {
   const record: Recorder = { attached: [], detached: 0 };
   globalThis.__mdmarkMountTest = record;
   const { partModules, partModuleLoaders, setPartModuleLoader } =
@@ -1606,7 +1606,7 @@ async function withStubPart(
     URL.revokeObjectURL(url);
     globalThis.__mdmarkMountTest = undefined;
   }
-}
+};
 
 // ビューのマーカーがあると部品を付け、再描画すると前の部品を削除する（正常系）
 test("test_mount_when_view_marked", async () => {
@@ -1758,10 +1758,10 @@ test("test_mount_when_markdown_preview_hash", async () => {
 });
 
 /** 書き出しと同じ処理で、Markdown を描いた結果と純粋な Markdown を作る */
-async function renderedOf(
+const renderedOf = async (
   markdown: string,
   config: MountOptions["config"] = {},
-) {
+) => {
   const { renderDocument } = await import("../../../src/render/index.ts");
   const { resolveConfig } = await import("../../../src/config.ts");
   const { toPureMarkdown } = await import(
@@ -1780,7 +1780,7 @@ async function renderedOf(
   };
   const pure = await toPureMarkdown({ markdown, config });
   return { rendered, pureMarkdown: pure.markdown };
-}
+};
 
 // 描いた結果から描くページの設定・表・タブを持つ文書
 const RENDERED_MARKDOWN = [
@@ -2012,7 +2012,7 @@ const DOCUMENT_STATE_MARKDOWN = [
 ].join("\n");
 
 /** セクションと details を開き、2 つ目のタブを押し、表を値の降順に並べる */
-async function operateDocumentState(el: HTMLElement): Promise<void> {
+const operateDocumentState = async (el: HTMLElement): Promise<void> => {
   el.querySelector<HTMLButtonElement>(
     '[aria-controls="section-概要"]',
   )?.click();
@@ -2029,21 +2029,21 @@ async function operateDocumentState(el: HTMLElement): Promise<void> {
   el.querySelectorAll("thead th")[1]
     ?.querySelector<HTMLButtonElement>(".mdmark-sort")
     ?.click();
-}
+};
 
 /** 表の値の列の文字 */
-function valueTexts(el: HTMLElement): string[] {
+const valueTexts = (el: HTMLElement): string[] => {
   return [...el.querySelectorAll("tbody tr")].map(
     (row) => row.querySelectorAll("td")[1]?.textContent ?? "",
   );
-}
+};
 
 /** sessionStorage の文書の状態のキー */
-function documentStateKeys(): string[] {
+const documentStateKeys = (): string[] => {
   return Object.keys(sessionStorage).filter((key) =>
     key.startsWith("mdmark-document-state:"),
   );
-}
+};
 
 // 文書のキーで、読者が変えた状態を描き直した mount で戻す（正常系）
 test("test_mount_when_document_key", async () => {
@@ -2126,7 +2126,7 @@ const MAP_STATE_MARKDOWN = [
 ].join("\n");
 
 /** map の部品をソースから読み込み、mermaid は手元のモジュールから読み込む */
-async function useLocalParts(): Promise<void> {
+const useLocalParts = async (): Promise<void> => {
   addStyles();
   const { partModules, setPartModuleLoader } = await import(
     "../../../src/part-modules.ts"
@@ -2140,10 +2140,10 @@ async function useLocalParts(): Promise<void> {
     name: "mermaid",
     loader: () => import(/* @vite-ignore */ MERMAID_URL),
   });
-}
+};
 
 /** map の図・mermaid の図・動画を描き終えるまで待つ */
-async function waitParts(el: HTMLElement): Promise<void> {
+const waitParts = async (el: HTMLElement): Promise<void> => {
   await vi.waitFor(
     () => {
       expect(el.querySelector('[data-group-toggle="lib"]')).not.toBeNull();
@@ -2156,12 +2156,12 @@ async function waitParts(el: HTMLElement): Promise<void> {
     },
     { timeout: MERMAID_WAIT_MS },
   );
-}
+};
 
 /** map の図の lib を閉じ、mermaid の図の高さと動画の幅をキーで変えて、変えた後の値を返す */
-async function operateMapState(
+const operateMapState = async (
   el: HTMLElement,
-): Promise<{ height: string; width: string }> {
+): Promise<{ height: string; width: string }> => {
   el.querySelector<HTMLButtonElement>(
     '[data-group-toggle="lib"][aria-expanded="true"]',
   )?.click();
@@ -2188,7 +2188,7 @@ async function operateMapState(
         .querySelector<HTMLElement>("figure.mdmark-media")
         ?.style.getPropertyValue("--mdmark-image-width") ?? "",
   };
-}
+};
 
 // 文書のキーで map の図・図の高さ・動画の幅を戻す（正常系）
 test(

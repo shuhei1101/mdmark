@@ -38,24 +38,24 @@ const IMAGE_MIME: Readonly<Record<string, string>> = {
 const EXTERNAL_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
 /** 埋める文書にビューのマーカーがあれば `true` を返却する。書き出した HTML はコメントの読み込みと保存の関数を持たないため、コメントの部品はまとめない */
-export function usedParts(options: {
+export const usedParts = (options: {
   /** 埋める文書の Markdown */
   markdowns: string[];
-}): boolean {
+}): boolean => {
   return options.markdowns.some((markdown) =>
     [...markdown.matchAll(MARK_PATTERN)].some(
       ([, closing, name]) => closing !== "/" && name === "view",
     ),
   );
-}
+};
 
 /** まとめたコードに残った動的 `import()` の呼び出しの並び（`import` と `(` の間の空白を許す） */
 const DYNAMIC_IMPORT_PATTERN = /\bimport\s*\(/;
 
 /** まとめたコードに動的 `import()` の呼び出しが残るかを返却する。変数を指定する `import()` は esbuild が取り込めず、まとめた後も残る */
-export function hasDynamicImport(code: string): boolean {
+export const hasDynamicImport = (code: string): boolean => {
   return DYNAMIC_IMPORT_PATTERN.test(code);
-}
+};
 
 /** `prepareEmbeds` がまとめられることを確認した、起動の処理と 1 つのスクリプトにまとめるモジュールの読み込み先（URL か絶対パス） */
 export type ViewerEmbeds = {
@@ -76,7 +76,7 @@ export type ViewerEmbeds = {
 };
 
 /** 文書ごとに `collectRangeScripts` で範囲の `ts`・`js` を集め、esbuild の `transform` で CommonJS に変える。同じコードは 1 回だけ変え、変えられない範囲は警告にする */
-export async function compileHtmlScripts(options: {
+export const compileHtmlScripts = async (options: {
   /** 書き出す文書 */
   documents: Array<{ path: string; markdown: string }>;
   /** 設定 */
@@ -84,7 +84,7 @@ export async function compileHtmlScripts(options: {
 }): Promise<{
   scripts: Array<{ source: string; code: string }>;
   warnings: string[];
-}> {
+}> => {
   const scripts: Array<{ source: string; code: string }> = [];
   const warnings: string[] = [];
   const seen = new Set<string>();
@@ -114,32 +114,34 @@ export async function compileHtmlScripts(options: {
     }
   }
   return { scripts, warnings };
-}
+};
 
 /** map の範囲の要素 */
 const MAP_PATTERN = /<div\b[^>]*\sclass="mdmark-map"/;
 
 /** 文書ごとに `render` を設定と一緒に呼び、返った HTML に `div.mdmark-map` があれば `true` を返す。`prepareEmbeds` が `embeds.map` に入れる */
-export function usesMap(options: {
+export const usesMap = (options: {
   /** 埋める文書の Markdown */
   markdowns: string[];
   /** 読み込んだ設定 */
   config: MdmarkConfig;
-}): boolean {
+}): boolean => {
   const config = resolveConfig({ config: options.config });
   return options.markdowns.some((markdown) =>
     MAP_PATTERN.test(renderDocument({ markdown, config }).html),
   );
-}
+};
 
 /** 文字列を JavaScript の文字列のリテラルにする */
 const literal = (value: string): string => JSON.stringify(value);
 
 /** まとめる色分けのモジュールの `import` の行と、`startViewer` の `syntax` の引数（埋めないときは空） */
-function syntaxEntry(syntax: ViewerEmbeds["syntax"]): {
+const syntaxEntry = (
+  syntax: ViewerEmbeds["syntax"],
+): {
   imports: string[];
   argument: string;
-} {
+} => {
   if (!syntax) {
     return { imports: [], argument: "" };
   }
@@ -161,16 +163,16 @@ function syntaxEntry(syntax: ViewerEmbeds["syntax"]): {
     imports,
     argument: `, syntax: { core: { default: syntaxCore }, languages: { ${entries} } }`,
   };
-}
+};
 
 /** 範囲のスクリプトの表の引数。範囲のスクリプトは、範囲のコードの文字を鍵に、CommonJS のコードを包んだ関数で既定のエクスポートを返却する（無いときは空） */
-function htmlScriptsArgument({
+const htmlScriptsArgument = ({
   htmlScripts,
   hideTraces,
 }: {
   htmlScripts: ViewerEmbeds["htmlScripts"];
   hideTraces: boolean | undefined;
-}): string {
+}): string => {
   if (!htmlScripts?.length) {
     return "";
   }
@@ -181,14 +183,14 @@ function htmlScriptsArgument({
     )
     .join(", ");
   return `, htmlScripts: new Map([${entries}])`;
-}
+};
 
 /** まとめる部品のモジュールの `import` の行と、`startViewer` の `parts` の引数 */
-function partsEntry(options: {
+const partsEntry = (options: {
   view: string;
   map?: string | undefined;
   embeds: ViewerEmbeds;
-}): { imports: string[]; argument: string } {
+}): { imports: string[]; argument: string } => {
   const { view, map, embeds } = options;
   const withMap = embeds.map && map !== undefined;
   const imports = [
@@ -203,10 +205,10 @@ function partsEntry(options: {
     imports,
     argument: parts.length > 0 ? `{ ${parts.join(", ")} }` : "{}",
   };
-}
+};
 
 /** 起動の処理・部品・色分けを静的な `import`、外部ライブラリと拡張をリテラルの動的 `import()` を返却する関数で取り込み、`startViewer(document, 埋めたモジュール)` を呼ぶ入口のモジュールのソースを返却する */
-export function createViewerEntry(options: {
+export const createViewerEntry = (options: {
   /** `dist/viewer.js` の絶対パス */
   viewer: string;
   /** `dist/view.js` の絶対パス */
@@ -217,7 +219,7 @@ export function createViewerEntry(options: {
   embeds: ViewerEmbeds;
   /** 範囲のスクリプトの表の鍵を、`bundleViewer` が隠した後に戻す仮の文字列で記載するか */
   hideTraces?: boolean | undefined;
-}): string {
+}): string => {
   const { viewer, embeds } = options;
   const parts = partsEntry(options);
   const syntax = syntaxEntry(embeds.syntax);
@@ -244,10 +246,10 @@ export function createViewerEntry(options: {
     `startViewer(document, { parts: ${parts.argument}${syntax.argument}${mermaid}, libraries: { ${libraries} }, extensions: [${extensions}]${htmlScripts} });`,
   );
   return `${lines.join("\n")}\n`;
-}
+};
 
 /** `createViewerEntry` のソースを入口に、分割せずに 1 つの ES モジュールのスクリプトにまとめ、`</script` を `<\/script` に、`<!--` を `<\x21--` に替えて返却する。まとめる失敗は例外のまま投げる */
-export async function bundleViewer(options: {
+export const bundleViewer = async (options: {
   /** `createViewerEntry` のソース */
   entry: string;
   /** 設定ファイルのあるフォルダ */
@@ -256,7 +258,7 @@ export async function bundleViewer(options: {
   fetchText: FetchText;
   /** 隠すときだけ指定する。`keys` は `createViewerEntry` に指定した範囲のスクリプトの `source` の並び */
   hideTraces?: { keys: string[] } | undefined;
-}): Promise<string> {
+}): Promise<string> => {
   const { entry, baseDir, fetchText } = options;
   const result = await build({
     absWorkingDir: baseDir,
@@ -280,10 +282,10 @@ export async function bundleViewer(options: {
     : bundled;
   // `script` 要素が途中で閉じない・script data escaped state に入らないように替える（どちらも文字列・正規表現・コメントの中にしか現れない）
   return code.replace(/<\/(script)/gi, "<\\/$1").replaceAll("<!--", "<\\x21--");
-}
+};
 
 /** トークンが表示する画像の `src`（行内の子の順、HTML のブロックの `img` は最後） */
-function tokenImageSources(token: Token): string[] {
+const tokenImageSources = (token: Token): string[] => {
   const sources = (token.children ?? []).flatMap((child) => {
     if (child.type === "image") {
       const src = child.attrGet("src");
@@ -295,12 +297,12 @@ function tokenImageSources(token: Token): string[] {
     sources.push(...imgSources(token.content));
   }
   return sources;
-}
+};
 
 /** Markdown の画像の場所の一覧: その場所を含む行の範囲と、`src` の文字 */
-function findImageSources(
+const findImageSources = (
   markdown: string,
-): Array<{ start: number; end: number; src: string }> {
+): Array<{ start: number; end: number; src: string }> => {
   const tokens = new MarkdownIt({ html: true }).parse(markdown, {});
   return tokens.flatMap((token) => {
     if (!token.map) {
@@ -311,17 +313,17 @@ function findImageSources(
       .filter((src) => src !== "")
       .map((src) => ({ start, end, src }));
   });
-}
+};
 
 /** HTML の文字列の `img` の `src` を取得する */
-function imgSources(html: string): string[] {
+const imgSources = (html: string): string[] => {
   return [
     ...html.matchAll(/<img\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
   ].map((match) => match[1] ?? match[2] ?? "");
-}
+};
 
 /** 絶対 URL の画像（動画・音声を除く）を、`src` ごとに 1 回だけ警告する文言 */
-function absoluteImageWarnings(markdown: string): string[] {
+const absoluteImageWarnings = (markdown: string): string[] => {
   const warned = new Set<string>();
   for (const { src } of findImageSources(markdown)) {
     const media = ["video", "audio"].includes(mediaKindOf(src));
@@ -333,10 +335,10 @@ function absoluteImageWarnings(markdown: string): string[] {
     (src) =>
       `画像 \`${src}\` は絶対 URL のため埋めません。開いたときに外へ要求します。`,
   );
-}
+};
 
 /** Markdown の画像の相対パス（画像の属性の `poster=` を含む）を、文書のフォルダか `assetsRoot` で探して読み込んだ `data:` URL に替える（フラグメントは後ろに残す）。`assets` を指定したときは `mdmark-asset:{キー}` に替え、`data:` URL を `assets` に入れる。動画・音声は替えない。読み込めない画像は記載したまま残して警告に、絶対 URL の画像は読み込まずに残して警告にする */
-export async function inlineImages({
+export const inlineImages = async ({
   markdown,
   docFile,
   options = {},
@@ -349,7 +351,7 @@ export async function inlineImages({
     /** `build` が文書をまたいで共有する、埋めた画像のファイルからキーと `data:` URL を参照する表 */
     assets?: Map<string, { key: string; url: string }>;
   };
-}): Promise<{ markdown: string; warnings: string[] }> {
+}): Promise<{ markdown: string; warnings: string[] }> => {
   const warnings = absoluteImageWarnings(markdown);
   // 同じ `src` は 1 回だけ読み込む
   const urls = new Map<string, string | undefined>();
@@ -378,24 +380,24 @@ export async function inlineImages({
     result = `${result.slice(0, offset)}${to}${result.slice(offset + src.length)}`;
   }
   return { markdown: result, warnings };
-}
+};
 
 /** 埋めない絶対 URL の画像か（`data:` を除く） */
-function isAbsoluteSrc(src: string): boolean {
+const isAbsoluteSrc = (src: string): boolean => {
   return (
     !src.startsWith("data:") &&
     (EXTERNAL_PATTERN.test(src) || src.startsWith("/"))
   );
-}
+};
 
 /** 記載したパスのフラグメント（`#` から後ろ） */
-function fragmentOf(src: string): string {
+const fragmentOf = (src: string): string => {
   const at = src.indexOf("#");
   return at < 0 ? "" : src.slice(at);
-}
+};
 
 /** 画像 1 つを探して読み込み、`data:` URL（`assets` を指定したときは `mdmark-asset:{キー}`）にする。埋められないときは理由を `warnings` に追加して `undefined` を返却する */
-async function readImage(target: {
+const readImage = async (target: {
   src: string;
   docFile: string;
   options: {
@@ -403,7 +405,7 @@ async function readImage(target: {
     assets?: Map<string, { key: string; url: string }>;
   };
   warnings: string[];
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   const { src, docFile, options, warnings } = target;
   const mime = IMAGE_MIME[extname(src.split(/[?#]/)[0] ?? "").toLowerCase()];
   if (mime === undefined) {
@@ -441,19 +443,19 @@ async function readImage(target: {
     );
     return undefined;
   }
-}
+};
 
 /** パーセント符号化を戻す。戻せないときはそのまま返却する */
-function decodeHref(href: string): string {
+const decodeHref = (href: string): string => {
   try {
     return decodeURI(href);
   } catch {
     return href;
   }
-}
+};
 
 /** 文書の相対リンクのうち、`.md` を指してまとめる文書に無いものを、記載したままの `href` で記載した順に返却する */
-export function findOutsideLinks({
+export const findOutsideLinks = ({
   markdown,
   docPath,
   paths,
@@ -461,7 +463,7 @@ export function findOutsideLinks({
   markdown: string;
   docPath: string;
   paths: ReadonlySet<string>;
-}): string[] {
+}): string[] => {
   const tokens = new MarkdownIt({ html: true }).parse(markdown, {});
   const outside = new Set<string>();
   for (const token of tokens) {
@@ -482,4 +484,4 @@ export function findOutsideLinks({
     }
   }
   return [...outside];
-}
+};

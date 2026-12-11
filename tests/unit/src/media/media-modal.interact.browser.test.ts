@@ -40,16 +40,18 @@ afterEach(() => {
 });
 
 /** `render` が出す再生のボタン */
-function openerHtml(src: string, label: string): string {
+const openerHtml = (src: string, label: string): string => {
   return `<button class="mdmark-media-open" type="button" aria-haspopup="dialog" data-media-kind="video" data-media-src="${src}"><span class="mdmark-media-open-label">${label}</span></button>`;
-}
+};
 
 /** 再生のボタン 2 つを描いた要素に操作を付けて返却する。`mediaAutoplay` を指定するとそのまま操作へ指定する */
-async function setup(mediaAutoplay?: () => boolean): Promise<{
+const setup = async (
+  mediaAutoplay?: () => boolean,
+): Promise<{
   root: HTMLElement;
   buttons: HTMLButtonElement[];
   detach: () => void;
-}> {
+}> => {
   const { attachMediaModal } = await loadMediaModal();
   const root = createRootFromHtml(
     `<p>${openerHtml("m1.mp4", "素材 1")}</p><p>${openerHtml("m2.mp4", "素材 2")}</p>`,
@@ -63,10 +65,10 @@ async function setup(mediaAutoplay?: () => boolean): Promise<{
     ...root.querySelectorAll<HTMLButtonElement>("button.mdmark-media-open"),
   ];
   return { root, buttons, detach };
-}
+};
 
 /** 開いている再生のダイアログを返却する */
-function openDialog(root: ParentNode): HTMLDialogElement {
+const openDialog = (root: ParentNode): HTMLDialogElement => {
   const dialog = root.querySelector<HTMLDialogElement>(
     "dialog.mdmark-media-modal[open]",
   );
@@ -74,7 +76,7 @@ function openDialog(root: ParentNode): HTMLDialogElement {
     throw new Error("開いた再生のダイアログが無い");
   }
   return dialog;
-}
+};
 
 // ボタンで開いて再生し、Esc で閉じて止める（正常系）
 test("test_attach_media_modal", async () => {

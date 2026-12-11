@@ -55,18 +55,18 @@ const COMMANDS_SOURCE = {
 };
 
 /** 種類を `alias_type` にした、ファイル 1 つを 1 件にする行 */
-function typedRow(
+const typedRow = (
   id: string,
   aliasType: string,
   extra: Record<string, unknown> = {},
-): Record<string, unknown> {
+): Record<string, unknown> => {
   return {
     id,
     paths: [`${id}/*.yaml`],
     alias_type: aliasType,
     ...extra,
   };
-}
+};
 
 // records を持つ行と持たない行から、metadata を適用したエイリアスを並びの順に作り、env と読み込まない行を除く（正常系）
 test("test_build_aliases", async () => {

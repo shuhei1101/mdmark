@@ -48,7 +48,7 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** 構成図を描いて付ける */
-async function setUp(search = "", mermaid = FLOW) {
+const setUp = async (search = "", mermaid = FLOW) => {
   history.replaceState(null, "", `${location.pathname}${search}`);
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
@@ -64,7 +64,7 @@ async function setUp(search = "", mermaid = FLOW) {
   });
   handles.push(handle);
   return root;
-}
+};
 
 // グループを閉じる（正常系）
 test("test_attach_map_flow_when_toggle", async () => {
@@ -663,7 +663,7 @@ const MEASURED_FLOW = `flowchart LR
 `;
 
 /** 描いた文書の CSS を当てて、名前の幅を測る構成図を描いて付ける */
-async function setUpMeasured() {
+const setUpMeasured = async () => {
   addStyles();
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
@@ -680,7 +680,7 @@ async function setUpMeasured() {
   });
   handles.push(handle);
   return { root, handle };
-}
+};
 
 /** 描いたノードの幅と、名前の文字の幅と高さ */
 const nodeBox = (root: HTMLElement, id: string) => {
@@ -756,7 +756,7 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
 });
 
 /** 補足を指定して構成図を描き、文書と同じく記載の警告とともに付ける */
-async function setUpWithData(data: string, mermaid = FLOW) {
+const setUpWithData = async (data: string, mermaid = FLOW) => {
   addStyles();
   const { attachMap } = await import("../../../../src/map/index.ts");
   const { resolveConfig } = await loadConfig();
@@ -770,7 +770,7 @@ async function setUpWithData(data: string, mermaid = FLOW) {
   });
   handles.push({ destroy: detach });
   return root;
-}
+};
 
 /** 描いた文書の中で CSS 変数を色にした計算値 */
 const resolvedColor = (root: HTMLElement, variable: string): string => {
@@ -1051,7 +1051,7 @@ test("test_attach_map_flow_when_wire_moved_beyond_edge", async () => {
 });
 
 /** 要素の左上の近くを押し、`dx` px だけ右へ動かして離す（イベントは要素から window まで伝わる） */
-function pressAndRelease(element: Element, dx: number): void {
+const pressAndRelease = (element: Element, dx: number): void => {
   const box = element.getBoundingClientRect();
   const point = (offset: number) => ({
     bubbles: true,
@@ -1063,16 +1063,16 @@ function pressAndRelease(element: Element, dx: number): void {
   element.dispatchEvent(new PointerEvent("pointerdown", point(0)));
   element.dispatchEvent(new PointerEvent("pointermove", point(dx)));
   element.dispatchEvent(new PointerEvent("pointerup", point(dx)));
-}
+};
 
 /** 描いた図のノード `id` の位置 */
-function nodePosition(root: HTMLElement, id: string): [number, number] {
+const nodePosition = (root: HTMLElement, id: string): [number, number] => {
   const node = root.querySelector<HTMLElement>(`[data-node="${id}"]`);
   return [
     Number.parseFloat(node?.style.left ?? "NaN"),
     Number.parseFloat(node?.style.top ?? "NaN"),
   ];
-}
+};
 
 // 動かさずに押しても移動のボタンとメニューを出さない（正常系）
 test("test_attach_map_flow_when_click_without_drag", async () => {

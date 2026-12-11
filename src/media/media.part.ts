@@ -3,12 +3,12 @@ import { iconSvg } from "../shared/icons.part.ts";
 import { figureSizeAttributes } from "./image.part.ts";
 
 /** 再生の属性（`controls`・`autoplay` など）を、頭に空白を付けて返却する */
-function mediaFlags(options: {
+const mediaFlags = (options: {
   video: boolean;
   autoplay: boolean;
   muted: boolean;
   loop: boolean;
-}): string {
+}): string => {
   const { video, autoplay, muted, loop } = options;
   return [
     "controls",
@@ -20,17 +20,17 @@ function mediaFlags(options: {
     .filter((flag) => flag !== "")
     .map((flag) => ` ${flag}`)
     .join("");
-}
+};
 
 /** キャプションの HTML を返却する（無ければ空） */
-function renderMediaCaption(caption: string | undefined): string {
+const renderMediaCaption = (caption: string | undefined): string => {
   return caption === undefined || caption === ""
     ? ""
     : `<figcaption class="mdmark-figure-caption">${escapeHtml(caption)}</figcaption>`;
-}
+};
 
 /** 動画と音声の HTML を返却する */
-export function renderMedia(options: {
+export const renderMedia = (options: {
   /** 動画か音声か */
   kind: "video" | "audio";
   /** ファイルの URL */
@@ -53,7 +53,7 @@ export function renderMedia(options: {
   muted?: boolean;
   /** 繰り返し再生する */
   loop?: boolean;
-}): string {
+}): string => {
   const {
     kind,
     src,
@@ -83,16 +83,16 @@ export function renderMedia(options: {
     maxHeight: video ? maxHeight : undefined,
   });
   return `<figure class="mdmark-figure mdmark-media"${size}>${player}${print}${figcaption}</figure>`;
-}
+};
 
 /** `src` からクエリとフラグメントを除いたファイル名 */
-export function fileNameOf(src: string): string {
+export const fileNameOf = (src: string): string => {
   const path = src.split(/[?#]/)[0] ?? "";
   return path.slice(path.lastIndexOf("/") + 1);
-}
+};
 
 /** 再生のボタンの `data-media-*` の属性を、頭に空白を付けて返却する */
-function openerData(options: {
+const openerData = (options: {
   kind: "video" | "audio";
   src: string;
   caption?: string | undefined;
@@ -100,7 +100,7 @@ function openerData(options: {
   autoplay: boolean;
   muted: boolean;
   loop: boolean;
-}): string {
+}): string => {
   const { kind, src, caption, poster, autoplay, muted, loop } = options;
   return [
     ` data-media-kind="${kind}"`,
@@ -111,10 +111,10 @@ function openerData(options: {
     autoplay || muted ? " data-media-muted" : "",
     loop ? " data-media-loop" : "",
   ].join("");
-}
+};
 
 /** 再生のボタン（ラベルと再生のアイコン、`thumbnail` は `poster` のサムネイル）の HTML を返却する */
-export function renderMediaOpener(options: {
+export const renderMediaOpener = (options: {
   /** 動画か音声か */
   kind: "video" | "audio";
   /** ファイルの URL */
@@ -135,7 +135,7 @@ export function renderMediaOpener(options: {
   opener: "button" | "thumbnail";
   /** 表のセルの中・文の途中か（`false` は段落ごと包む） */
   inline: boolean;
-}): string {
+}): string => {
   const {
     kind,
     src,
@@ -162,29 +162,29 @@ export function renderMediaOpener(options: {
     opener === "thumbnail" && kind === "video" ? poster : undefined;
   const button = openerButton({ kind, label, data, thumbnail });
   return wrapOpener({ button, caption, inline });
-}
+};
 
 /** 再生のボタンの `button` の HTML（`thumbnail` を渡すとサムネイル） */
-function openerButton(options: {
+const openerButton = (options: {
   kind: "video" | "audio";
   label: string;
   data: string;
   thumbnail: string | undefined;
-}): string {
+}): string => {
   const { kind, label, data, thumbnail } = options;
   if (thumbnail !== undefined) {
     return `<button class="mdmark-media-open mdmark-media-thumb" type="button" aria-haspopup="dialog" aria-label="${escapeHtml(label)}"${data}><img src="${escapeHtml(thumbnail)}" alt=""><span class="mdmark-media-thumb-icon">${iconSvg("play")}</span></button>`;
   }
   const icon = iconSvg(kind === "video" ? "play" : "volume-2");
   return `<button class="mdmark-media-open" type="button" aria-haspopup="dialog"${data}>${icon}<span class="mdmark-media-open-label">${escapeHtml(label)}</span></button>`;
-}
+};
 
 /** ボタンの後ろにキャプションを置き、段落なら `div.mdmark-media-inline-figure` で包む */
-function wrapOpener(options: {
+const wrapOpener = (options: {
   button: string;
   caption: string | undefined;
   inline: boolean;
-}): string {
+}): string => {
   const { button, caption, inline } = options;
   const captionHtml = caption
     ? `<span class="mdmark-media-open-caption">${escapeHtml(caption)}</span>`
@@ -192,4 +192,4 @@ function wrapOpener(options: {
   return inline
     ? `${button}${captionHtml}`
     : `<div class="mdmark-media-inline-figure">${button}${captionHtml}</div>`;
-}
+};

@@ -54,14 +54,14 @@ afterEach(() => {
 });
 
 /** 次の `hashchange` を待つ */
-function nextHashchange(): Promise<void> {
+const nextHashchange = (): Promise<void> => {
   return new Promise((resolve) => {
     window.addEventListener("hashchange", () => resolve(), { once: true });
   });
-}
+};
 
 /** 描いた文書の中の、指した文書へのリンクを返す */
-function linkTo(path: string): HTMLAnchorElement {
+const linkTo = (path: string): HTMLAnchorElement => {
   const link = document.querySelector<HTMLAnchorElement>(
     `.mdmark-bundle-main a[href="#/${path}"]`,
   );
@@ -69,18 +69,18 @@ function linkTo(path: string): HTMLAnchorElement {
     throw new Error(`${path} へのリンクが無い`);
   }
   return link;
-}
+};
 
 /** a.md を 3000px スクロールして b.md へのリンクを押し、b.md へ移るまで待つ */
-async function leaveLongDocument(): Promise<void> {
+const leaveLongDocument = async (): Promise<void> => {
   window.scrollTo(0, 3000);
   const changed = nextHashchange();
   linkTo("b.md").click();
   await changed;
-}
+};
 
 /** 書き出す HTML と同じ画面の骨組みをページに配置する */
-async function placeSkeleton(): Promise<void> {
+const placeSkeleton = async (): Promise<void> => {
   const { assembleHtml } = await loadHtml();
   const html = assembleHtml({ payload: PAYLOAD, distCss: "", script: "" });
   const parsed = new DOMParser().parseFromString(html, "text/html");
@@ -88,7 +88,7 @@ async function placeSkeleton(): Promise<void> {
     script.remove();
   }
   document.body.replaceChildren(...parsed.body.childNodes);
-}
+};
 
 // URL が指す文書を描き、一覧で開いている文書を示す（正常系）
 test("test_start_bundle", async () => {

@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 const loadUsed = () => import("../../../../src/render/used.ts");
 
 /** 範囲の言語とコードを持つ `<!-- html -->` の範囲 */
-function rangeScriptDoc(lang: string, code: string): string {
+const rangeScriptDoc = (lang: string, code: string): string => {
   return [
     "<!-- html -->",
     "",
@@ -19,7 +19,7 @@ function rangeScriptDoc(lang: string, code: string): string {
     "<!-- /html -->",
     "",
   ].join("\n");
-}
+};
 
 /** `'` と `<` を含む `ts` のコード */
 const ESCAPED_SCRIPT =

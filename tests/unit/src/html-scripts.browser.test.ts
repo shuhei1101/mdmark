@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 /** 範囲に `html` と、言語 `lang` のコードブロックを配置した Markdown */
-function range(lang: "ts" | "js", code: string): string {
+const range = (lang: "ts" | "js", code: string): string => {
   return [
     "<!-- html -->",
     "",
@@ -31,18 +31,20 @@ function range(lang: "ts" | "js", code: string): string {
     "<!-- /html -->",
     "",
   ].join("\n");
-}
+};
 
 /** `html-scripts` をオンにして範囲を描いた要素と、範囲の根の要素を返却する */
-function mountRanges(ranges: string[]): {
+const mountRanges = (
+  ranges: string[],
+): {
   root: HTMLElement;
   scopes: HTMLElement[];
-} {
+} => {
   const { html } = renderDoc(ranges.join("\n"), { "html-scripts": true });
   const root = createRootFromHtml(html);
   const scopes = [...root.querySelectorAll<HTMLElement>("div.mdmark-html")];
   return { root, scopes };
-}
+};
 
 /** 型の注釈と enum を持ち、根の要素に `data-ran` を付け、`destroy` で `data-destroyed` を付ける `ts` */
 const TYPED_TS = [

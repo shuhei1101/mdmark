@@ -69,7 +69,7 @@ const CHANGELOG = [
 ].join("\n");
 
 /** バージョンを上げる手順を実行する一時フォルダ（手元のフォルダとパッケージ）を作る */
-async function createFixture(options?: {
+const createFixture = async (options?: {
   config?: string;
   stepsV050?: string;
   packageFiles?: Record<string, string>;
@@ -78,7 +78,7 @@ async function createFixture(options?: {
   packageDir: string;
   configPath: string;
   read: (path: string) => Promise<string>;
-}> {
+}> => {
   const work = await createTempDir();
   const packageDir = await createTempDir();
   await writeFiles(work, {
@@ -99,7 +99,7 @@ async function createFixture(options?: {
     configPath: join(work, "mdmark.config.yaml"),
     read: (path) => readFile(join(work, path), "utf8"),
   };
-}
+};
 
 // ある version を書き換え、コメントとフロー形式の並びを残す（正常系）
 test("test_write_config_version", async () => {

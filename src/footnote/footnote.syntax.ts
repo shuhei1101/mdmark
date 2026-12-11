@@ -77,22 +77,22 @@ type DefinitionMeta = { key: string; first: boolean; source: string };
 type ReferenceMeta = { id: number; refIndex: number; source: string };
 
 /** 解析の環境の脚注の状態を返却する。無ければ作る */
-function footnoteStateOf(env: RenderEnv): FootnoteState {
+const footnoteStateOf = (env: RenderEnv): FootnoteState => {
   env.mdmarkFootnotes ??= {
     definitions: new Map(),
     notes: [],
     numbers: new Map(),
   };
   return env.mdmarkFootnotes;
-}
+};
 
 /** 空白・タブ・改行か */
-function isWhitespace(code: number): boolean {
+const isWhitespace = (code: number): boolean => {
   return code === SPACE || code === TAB || code === NEWLINE;
-}
+};
 
 /** `pos` の `[^` から始まるラベルの閉じの `]` の位置を返却する。空・空白を含む・閉じが無いときは `-1` */
-function labelEnd({
+const labelEnd = ({
   src,
   pos,
   max,
@@ -100,7 +100,7 @@ function labelEnd({
   src: string;
   pos: number;
   max: number;
-}): number {
+}): number => {
   for (let at = pos + 2; at < max; at++) {
     const code = src.charCodeAt(at);
     if (isWhitespace(code)) {
@@ -111,7 +111,7 @@ function labelEnd({
     }
   }
   return -1;
-}
+};
 
 /** markdown-it のブロックのルールの引数 */
 type BlockRuleArgs = Parameters<
@@ -119,13 +119,13 @@ type BlockRuleArgs = Parameters<
 >;
 
 /** 行頭の脚注の定義の始まりと、閉じの `]`・行末の位置（定義でなければ `undefined`。字下げ 4 以上はコードブロック） */
-function findDefinition({
+const findDefinition = ({
   state,
   startLine,
 }: {
   state: StateBlock;
   startLine: number;
-}): { start: number; close: number; max: number } | undefined {
+}): { start: number; close: number; max: number } | undefined => {
   const src = state.src;
   const start = (state.bMarks[startLine] ?? 0) + (state.tShift[startLine] ?? 0);
   const max = state.eMarks[startLine] ?? 0;
@@ -143,16 +143,16 @@ function findDefinition({
     return undefined;
   }
   return { start, close, max };
-}
+};
 
 /** `pos` から行末まで空白を飛ばし、飛ばした後の位置と字下げの幅を返却する */
-function skipIndent({
+const skipIndent = ({
   src,
   from,
 }: {
   src: string;
   from: { pos: number; max: number; offset: number };
-}): { pos: number; offset: number } {
+}): { pos: number; offset: number } => {
   let { pos, offset } = from;
   while (pos < from.max) {
     const code = src.charCodeAt(pos);
@@ -166,10 +166,10 @@ function skipIndent({
     pos += 1;
   }
   return { pos, offset };
-}
+};
 
 /** `:` の後ろの空白を飛ばし、その後ろを字下げ 4 の中身の 1 行目として、続く行までを解析する */
-function tokenizeBody({
+const tokenizeBody = ({
   state,
   range,
 }: {
@@ -181,7 +181,7 @@ function tokenizeBody({
     afterColon: number;
     max: number;
   };
-}): void {
+}): void => {
   const { startLine, endLine, start, afterColon, max } = range;
   const oldBMark = state.bMarks[startLine] ?? 0;
   const oldTShift = state.tShift[startLine] ?? 0;
@@ -211,10 +211,10 @@ function tokenizeBody({
   state.tShift[startLine] = oldTShift;
   state.sCount[startLine] = oldSCount;
   state.bMarks[startLine] = oldBMark;
-}
+};
 
 /** 行頭の `[^ラベル]:` を脚注の定義として読み込み、字下げ 4 で続く行までを中身として囲む */
-export function readFootnoteDefinition(...args: BlockRuleArgs): boolean {
+export const readFootnoteDefinition = (...args: BlockRuleArgs): boolean => {
   const [state, startLine, endLine, silent] = args;
   const found = findDefinition({ state, startLine });
   if (!found) {
@@ -246,10 +246,10 @@ export function readFootnoteDefinition(...args: BlockRuleArgs): boolean {
   open.map = [startLine, state.line];
   state.push(DEF_CLOSE, "", -1);
   return true;
-}
+};
 
 /** 本文の参照のトークンを追加し、脚注の参照の数を増やす */
-function pushReference({
+const pushReference = ({
   state,
   id,
   source,
@@ -257,7 +257,7 @@ function pushReference({
   state: StateInline;
   id: number;
   source: string;
-}): void {
+}): void => {
   const footnotes = footnoteStateOf(state.env as RenderEnv);
   const note = footnotes.notes[id];
   if (note === undefined) {
@@ -270,12 +270,12 @@ function pushReference({
     source,
   } satisfies ReferenceMeta;
   note.refCount += 1;
-}
+};
 
 /** `[^ラベル]` を、定義のあるラベルのときだけ本文の参照として読み込む */
-export function readFootnoteReference(
+export const readFootnoteReference = (
   ...[state, silent]: [state: StateInline, silent: boolean]
-): boolean {
+): boolean => {
   const { src, pos: start, posMax: max } = state;
   if (
     src.charCodeAt(start) !== OPEN_BRACKET ||
@@ -304,12 +304,12 @@ export function readFootnoteReference(
   }
   state.pos = close + 1;
   return true;
-}
+};
 
 /** `^[中身]` を行内の脚注として読み込み、中身を行内の Markdown として解析する */
-export function readInlineFootnote(
+export const readInlineFootnote = (
   ...[state, silent]: [state: StateInline, silent: boolean]
-): boolean {
+): boolean => {
   const { src, pos: start } = state;
   if (
     src.charCodeAt(start) !== CARET ||
@@ -336,16 +336,16 @@ export function readInlineFootnote(
   }
   state.pos = close + 1;
   return true;
-}
+};
 
 /** `openIndex` の定義の囲み（脚注か注記）の開きに対する閉じの位置を返却する */
-export function findDefinitionClose({
+export const findDefinitionClose = ({
   tokens,
   openIndex,
 }: {
   tokens: Token[];
   openIndex: number;
-}): number {
+}): number => {
   const open = tokens[openIndex]?.type ?? "";
   const close = DEFINITION_CLOSES[open];
   let depth = 0;
@@ -361,10 +361,10 @@ export function findDefinitionClose({
     }
   }
   throw new Error("脚注の定義の閉じが無い");
-}
+};
 
 /** 機能がオフのとき、定義の中身の最初の段落の頭に定義の頭の文字（`[^ラベル]: ` など）を戻す（段落が無ければ文字だけの段落を作る） */
-export function restoreDefinition({
+export const restoreDefinition = ({
   state,
   source,
   inner,
@@ -372,7 +372,7 @@ export function restoreDefinition({
   state: StateCore;
   source: string;
   inner: Token[];
-}): Token[] {
+}): Token[] => {
   const [first, second] = inner;
   if (first?.type === "paragraph_open" && second?.type === "inline") {
     const text = new state.Token("text", "", 0);
@@ -389,16 +389,16 @@ export function restoreDefinition({
   inline.children = [text];
   const close = new state.Token("paragraph_close", "p", -1);
   return [open, inline, close, ...inner];
-}
+};
 
 /** 機能がオフのとき、本文の参照を記載した文字に戻す */
-function restoreReferences({
+const restoreReferences = ({
   state,
   tokens,
 }: {
   state: StateCore;
   tokens: Token[];
-}): void {
+}): void => {
   for (const token of tokens) {
     if (token.type !== "inline" || !token.children) {
       continue;
@@ -412,10 +412,10 @@ function restoreReferences({
       return text;
     });
   }
-}
+};
 
 /** 脚注の機能がオンなら行内の脚注の中身を定義の囲みにして文書の末尾に追加し（後のコアルールを本文と同じく経由するため）、オフなら参照と定義を記載した文字のまま記載した位置に戻す */
-export function collectFootnotes(state: StateCore): void {
+export const collectFootnotes = (state: StateCore): void => {
   const env = envOf(state);
   const footnotes = env.mdmarkFootnotes;
   if (footnotes === undefined) {
@@ -456,10 +456,10 @@ export function collectFootnotes(state: StateCore): void {
   state.tokens = out;
   restoreReferences({ state, tokens: out });
   delete env.mdmarkFootnotes;
-}
+};
 
 /** 行内の脚注の中身を 1 段落の定義の囲みにし、脚注に定義のキーを適用する */
-function inlineDefinition({
+const inlineDefinition = ({
   state,
   note,
   id,
@@ -467,7 +467,7 @@ function inlineDefinition({
   state: StateCore;
   note: FootnoteNote;
   id: number;
-}): Token[] {
+}): Token[] => {
   const key = `${INLINE_KEY_PREFIX}${id}`;
   envOf(state).mdmarkFootnotes?.definitions.set(key, null);
   const open = new state.Token(DEF_OPEN, "", 1);
@@ -483,10 +483,10 @@ function inlineDefinition({
   note.key = key;
   note.inline = null;
   return [open, paragraphOpen, inline, paragraphClose, close];
-}
+};
 
 /** 脚注と注記の定義の囲みの外のトークンだけを返却する（用語の下線を脚注と注記の中身に付けないため） */
-export function outsideFootnoteDefinitions(tokens: Token[]): Token[] {
+export const outsideFootnoteDefinitions = (tokens: Token[]): Token[] => {
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
@@ -497,10 +497,10 @@ export function outsideFootnoteDefinitions(tokens: Token[]): Token[] {
     }
   }
   return out;
-}
+};
 
 /** 全てのコアルールを経由した定義の囲みを本文から取り除き、ラベルごとの最初の定義を記録する */
-export function takeFootnoteDefinitions(state: StateCore): void {
+export const takeFootnoteDefinitions = (state: StateCore): void => {
   const footnotes = envOf(state).mdmarkFootnotes;
   if (footnotes === undefined) {
     return;
@@ -526,10 +526,10 @@ export function takeFootnoteDefinitions(state: StateCore): void {
     index = close;
   }
   state.tokens = out;
-}
+};
 
 /** 段落でないブロックを描いた HTML から要素を除き、ツールチップの 1 段落の文字にする（描いた文字はエスケープ済み） */
-function blockText({
+const blockText = ({
   md,
   env,
   tokens,
@@ -537,34 +537,34 @@ function blockText({
   md: MarkdownIt;
   env: RenderEnv;
   tokens: Token[];
-}): string {
+}): string => {
   return md.renderer
     .render(tokens, md.options, env)
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-}
+};
 
 /** 脚注 1 つの中身を、ツールチップの段落ごとの行内の HTML と、一覧のブロックの HTML にする */
-export function footnoteBodies(options: {
+export const footnoteBodies = (options: {
   md: MarkdownIt;
   env: RenderEnv;
   note: FootnoteNote;
-}): { bodies: string[]; html: string } {
+}): { bodies: string[]; html: string } => {
   const { md, env, note } = options;
   const tokens =
     (note.key === null
       ? null
       : env.mdmarkFootnotes?.definitions.get(note.key)) ?? [];
   return definitionBodies({ md, env, tokens });
-}
+};
 
 /** 定義の中身のトークンを、ツールチップの段落ごとの行内の HTML と、一覧のブロックの HTML にする */
-export function definitionBodies(options: {
+export const definitionBodies = (options: {
   md: MarkdownIt;
   env: RenderEnv;
   tokens: Token[];
-}): { bodies: string[]; html: string } {
+}): { bodies: string[]; html: string } => {
   const { md, env, tokens } = options;
   const bodies: string[] = [];
   for (let index = 0; index < tokens.length; index++) {
@@ -593,10 +593,10 @@ export function definitionBodies(options: {
     index = end;
   }
   return { bodies, html: md.renderer.render(tokens, md.options, env) };
-}
+};
 
 /** 部品の HTML のうち、`fills` の中身（文書から描いた HTML）を除いた部分にだけ mdmark が出した要素のマーカーを付ける。`fills` は `FOOTNOTE_BODY_OPEN` の直後に順に並ぶ */
-export function markOwnAroundBodies({
+export const markOwnAroundBodies = ({
   html,
   fills,
   nonce,
@@ -604,7 +604,7 @@ export function markOwnAroundBodies({
   html: string;
   fills: string[];
   nonce: string;
-}): string {
+}): string => {
   let cursor = 0;
   let out = "";
   for (const fill of fills) {
@@ -614,10 +614,10 @@ export function markOwnAroundBodies({
     cursor = at + fill.length;
   }
   return out + markOwn({ html: html.slice(cursor), nonce });
-}
+};
 
 /** 本文の参照のトークンを、番号とツールチップの HTML にする */
-function renderReference({
+const renderReference = ({
   md,
   token,
   env,
@@ -625,7 +625,7 @@ function renderReference({
   md: MarkdownIt;
   token: Token;
   env: RenderEnv;
-}): string {
+}): string => {
   const { id, refIndex } = token.meta as ReferenceMeta;
   const note = env.mdmarkFootnotes?.notes[id];
   if (note === undefined) {
@@ -634,10 +634,16 @@ function renderReference({
   const { bodies } = footnoteBodies({ md, env, note });
   const html = renderFootnoteRef({ number: id + 1, refIndex, bodies });
   return markOwnAroundBodies({ html, fills: bodies, nonce: env.nonce });
-}
+};
 
 /** 脚注の一覧の HTML にする */
-function renderList({ md, env }: { md: MarkdownIt; env: RenderEnv }): string {
+const renderList = ({
+  md,
+  env,
+}: {
+  md: MarkdownIt;
+  env: RenderEnv;
+}): string => {
   return renderDefinitionList({
     md,
     env,
@@ -651,10 +657,10 @@ function renderList({ md, env }: { md: MarkdownIt; env: RenderEnv }): string {
       refCount: note.refCount,
     })),
   });
-}
+};
 
 /** 脚注か注記の一覧の HTML にする。戻るリンクを最後の段落の閉じの前に配置させるため、中身を閉じの前後の差し込みインターフェースに分けて部品に指定し、中身の外にだけマーカーを付ける */
-export function renderDefinitionList(options: {
+export const renderDefinitionList = (options: {
   md: MarkdownIt;
   env: RenderEnv;
   kind: FootnoteKind;
@@ -664,7 +670,7 @@ export function renderDefinitionList(options: {
     refCount: number;
     refs?: FootnoteBackRef[];
   }>;
-}): string {
+}): string => {
   const { md, env, kind } = options;
   const fills: string[] = [];
   const items = options.items.map(({ number, tokens, refCount, refs }) => {
@@ -688,20 +694,20 @@ export function renderDefinitionList(options: {
   )
     .map((...[part, index]) => `${part}${fills[index] ?? ""}`)
     .join("");
-}
+};
 
 /** 脚注が 1 つ以上あれば、文書の末尾に脚注の一覧のトークンを追加する（中身は全てのコアルールの後に描く） */
-export function buildFootnoteList(state: StateCore): void {
+export const buildFootnoteList = (state: StateCore): void => {
   if ((envOf(state).mdmarkFootnotes?.notes.length ?? 0) === 0) {
     return;
   }
   const token = new state.Token(LIST, "", 0);
   token.block = true;
   state.tokens.push(token);
-}
+};
 
 /** 解析器に、脚注の定義・参照・行内の脚注のルールと、参照の描き方を登録する */
-export function useFootnotes(parser: MarkdownIt): void {
+export const useFootnotes = (parser: MarkdownIt): void => {
   parser.block.ruler.before(
     "reference",
     "mdmark_footnote_def",
@@ -732,4 +738,4 @@ export function useFootnotes(parser: MarkdownIt): void {
     }
     return renderReference({ md: parser, token, env: env as RenderEnv });
   };
-}
+};

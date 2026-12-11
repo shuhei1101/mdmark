@@ -86,7 +86,7 @@ export type ImageAttributes = {
 };
 
 /** `src` からクエリとフラグメントを除いた拡張子で、画像の種類を見分ける */
-export function mediaKindOf(src: string): MediaKind {
+export const mediaKindOf = (src: string): MediaKind => {
   const path = src.split(/[?#]/)[0] ?? "";
   const name = path.slice(path.lastIndexOf("/") + 1);
   const dot = name.lastIndexOf(".");
@@ -98,10 +98,10 @@ export function mediaKindOf(src: string): MediaKind {
     return "audio";
   }
   return extension === "gif" ? "gif" : "image";
-}
+};
 
 /** `width=` の値を `300px` か `40%` の構造にする。読み込めなければ `undefined` */
-function readWidth(value: string): string | undefined {
+const readWidth = (value: string): string | undefined => {
   const pixels = /^(\d+)(?:px)?$/.exec(value);
   if (pixels && Number(pixels[1]) >= 1) {
     return `${Number(pixels[1])}px`;
@@ -112,7 +112,7 @@ function readWidth(value: string): string | undefined {
     return `${amount}%`;
   }
   return undefined;
-}
+};
 
 /** 属性 1 つ（記載した文字・名前・`=` の後ろの値と、画像の種類・文の中の画像か） */
 type AttributePart = {
@@ -315,13 +315,13 @@ const readAttribute = ({
 };
 
 /** 記載した属性の並びで、再生のボタンにするか（引数 `opener` か、読み込める `modal`・`thumbnail` を持つ） */
-function opensOf({
+const opensOf = ({
   parts,
   media,
 }: {
   parts: string[];
   media: { kind: MediaKind; opener: boolean };
-}): boolean {
+}): boolean => {
   const { kind, opener } = media;
   if (kind !== "video" && kind !== "audio") {
     return false;
@@ -332,10 +332,10 @@ function opensOf({
     parts.includes("modal") ||
     (kind === "video" && poster && parts.includes("thumbnail"))
   );
-}
+};
 
 /** `{` と `}` の中の文字を空白で区切って画像の属性を読み込む。読み込めない属性は当てずに `items` に入れる */
-export function readImageAttributes({
+export const readImageAttributes = ({
   text,
   kind,
   position,
@@ -343,7 +343,7 @@ export function readImageAttributes({
   text: string;
   kind: MediaKind;
   position: { inline: boolean; opener?: boolean; cell?: boolean };
-}): ImageAttributes {
+}): ImageAttributes => {
   const { inline, opener = false, cell = false } = position;
   const attributes: ImageAttributes = {
     kind,
@@ -389,34 +389,42 @@ export function readImageAttributes({
     attributes.muted = true;
   }
   return attributes;
-}
+};
 
 /** 画像のトークンの属性。`readImages` が `meta.mdmarkImage` に配置する */
-export function imageAttributesOf(token: Token): ImageAttributes | undefined {
+export const imageAttributesOf = (
+  token: Token,
+): ImageAttributes | undefined => {
   return (token.meta as { mdmarkImage?: ImageAttributes } | null)?.mdmarkImage;
-}
+};
 
 /** 段落の行内の子のうち、前後の空白の `text` を除いて画像 1 つだけなら、その画像を返却する */
-export function soleImageOf(inline: Token | undefined): Token | undefined {
+export const soleImageOf = (inline: Token | undefined): Token | undefined => {
   const rest = (inline?.children ?? []).filter(
     (child) => !(child.type === "text" && child.content.trim() === ""),
   );
   const [only] = rest;
   return rest.length === 1 && only?.type === "image" ? only : undefined;
-}
+};
 
 /** 動画と音声を、`media` がオンのときだけ見分ける */
-function kindOf({ state, src }: { state: StateCore; src: string }): MediaKind {
+const kindOf = ({
+  state,
+  src,
+}: {
+  state: StateCore;
+  src: string;
+}): MediaKind => {
   const kind = mediaKindOf(src);
   const media = kind === "video" || kind === "audio";
   return media && !featureOn({ state, name: "media" }) ? "image" : kind;
-}
+};
 
 /** 記載の警告の本文に並べる、記載できる属性の一覧 */
 const ATTRIBUTE_LIST = codes(IMAGE_ATTRIBUTE_NAMES);
 
 /** 画像の直後の文字の頭の `{…}` を削除し、`{` と `}` の中の文字を返却する（無ければ空） */
-function takeAttributeText(next: Token | undefined): string {
+const takeAttributeText = (next: Token | undefined): string => {
   if (next?.type !== "text") {
     return "";
   }
@@ -426,10 +434,10 @@ function takeAttributeText(next: Token | undefined): string {
   }
   next.content = next.content.slice(found[0].length);
   return found[1] ?? "";
-}
+};
 
 /** 段落の画像 1 つの種類と、`images` がオンなら直後の `{…}` の属性を読み込んで `meta.mdmarkImage` に配置し、`{…}` を削除する。読み込めない属性を返却する */
-function readImage({
+const readImage = ({
   state,
   image,
 }: {
@@ -441,7 +449,7 @@ function readImage({
     images: boolean;
     cell: boolean;
   };
-}): WarningItem[] {
+}): WarningItem[] => {
   const { children, position, sole, images, cell } = image;
   const child = children[position] as Token;
   const kind = kindOf({ state, src: String(child.attrGet("src") ?? "") });
@@ -468,16 +476,16 @@ function readImage({
     },
   });
   return attributes.items;
-}
+};
 
 /** GIF の印と、文の中の画像の幅を画像のトークンに付ける */
-function markImageToken({
+const markImageToken = ({
   state,
   image,
 }: {
   state: StateCore;
   image: { child: Token; kind: string; width: string | undefined };
-}): void {
+}): void => {
   const { child, kind, width } = image;
   if (kind === "gif") {
     child.attrSet("data-gif", "");
@@ -486,10 +494,10 @@ function markImageToken({
     child.attrSet("style", `--mdmark-image-width: ${width}`);
     child.attrSet("data-mdmark-own", envOf(state).nonce);
   }
-}
+};
 
 /** 画像ごとに種類と、`images` がオンなら直後の `{…}` の属性を読み込んで `meta.mdmarkImage` に配置し、`{…}` を削除する。読み込めない属性は段落の前に 1 つの警告を配置する */
-export function readImages(state: StateCore): void {
+export const readImages = (state: StateCore): void => {
   const images = featureOn({ state, name: "images" });
   const warnings: Array<{ index: number; items: WarningItem[] }> = [];
   let cell = false;
@@ -529,16 +537,16 @@ export function readImages(state: StateCore): void {
       }),
     );
   }
-}
+};
 
 /** トークンを順に見たときに、表のセル（`th`・`td`）の中にいるか */
-function cellStateOf({
+const cellStateOf = ({
   token,
   current,
 }: {
   token: Token;
   current: boolean;
-}): boolean {
+}): boolean => {
   if (token.type === "th_open" || token.type === "td_open") {
     return true;
   }
@@ -546,16 +554,16 @@ function cellStateOf({
     return false;
   }
   return current;
-}
+};
 
 /** `position` の画像が、直後の `{…}` を除けば段落の唯一の中身か */
-function isSoleWithAttributes({
+const isSoleWithAttributes = ({
   children,
   position,
 }: {
   children: Token[];
   position: number;
-}): boolean {
+}): boolean => {
   return children.every((...[child, at]) => {
     if (at === position) {
       return true;
@@ -569,35 +577,35 @@ function isSoleWithAttributes({
         : child.content;
     return content.trim() === "";
   });
-}
+};
 
 /** `index` のトークンを含む、入れ子の深さ 0 のブロックの開きの位置を返却する */
-export function blockStartOf({
+export const blockStartOf = ({
   tokens,
   index,
 }: {
   tokens: Token[];
   index: number;
-}): number {
+}): number => {
   let at = index;
   while (at > 0 && (tokens[at]?.level ?? 0) > 0) {
     at -= 1;
   }
   return at;
-}
+};
 
 /** 画像のトークンの代わりの文字 */
-export function altOf(image: Token): string {
+export const altOf = (image: Token): string => {
   const children = image.children ?? [];
   return children.length
     ? children.map((child) => child.content).join("")
     : image.content;
-}
+};
 
 /** テーマごとの画像のフラグメントから出す配色を返却する */
-export function onlyOf(src: string): "dark" | "light" | undefined {
+export const onlyOf = (src: string): "dark" | "light" | undefined => {
   return ONLY_PATTERN.exec(src)?.[1] as "dark" | "light" | undefined;
-}
+};
 
 /** 画像の title をキャプションにする（無ければ指定しない） */
 const captionOf = (image: Token): { caption?: string } => {
@@ -638,7 +646,7 @@ const bodySizeOf = ({
 };
 
 /** 画像のトークンから部品『画像の図』の HTML を作る（`opener: false`）。本文の画像は `state` を指定して高さの上限と記載した幅の印を付ける（ギャラリーの画像には指定しない） */
-export function imageFigureHtml({
+export const imageFigureHtml = ({
   image,
   extra = {},
   state,
@@ -646,7 +654,7 @@ export function imageFigureHtml({
   image: Token;
   extra?: { id?: string; label?: string };
   state?: StateCore;
-}): string {
+}): string => {
   const src = String(image.attrGet("src") ?? "");
   const attributes = imageAttributesOf(image);
   const only = onlyOf(src);
@@ -661,7 +669,7 @@ export function imageFigureHtml({
     opener: false,
     gif: attributes?.kind === "gif",
   });
-}
+};
 
 /** 動画と音声に渡す、属性の幅・再生前の画像・再生のしかた */
 const mediaAttributesOf = (
@@ -688,7 +696,7 @@ const playbackOf = (
 });
 
 /** 動画か音声の画像のトークンから部品『動画と音声』の HTML を作る。`width` の属性の無い動画は、ページの設定か設定の動画の既定の幅にする */
-function mediaHtml({
+const mediaHtml = ({
   state,
   image,
   kind,
@@ -696,7 +704,7 @@ function mediaHtml({
   state: StateCore;
   image: Token;
   kind: "video" | "audio";
-}): string {
+}): string => {
   const own = imageAttributesOf(image);
   const attributes = mediaAttributesOf(own);
   const env = envOf(state);
@@ -715,16 +723,16 @@ function mediaHtml({
       : { width: defaultWidth }),
     ...(kind === "video" ? bodySizeOf({ state, attributes: own }) : {}),
   });
-}
+};
 
 /** 再生のボタンにする動画か音声の画像のトークンから、部品『動画と音声』の再生のボタンの HTML を作る */
-function mediaOpenerHtml({
+const mediaOpenerHtml = ({
   image,
   options,
 }: {
   image: Token;
   options: { kind: "video" | "audio"; inline: boolean };
-}): string {
+}): string => {
   const attributes = imageAttributesOf(image);
   const thumbnail =
     attributes?.thumbnail === true && attributes.poster !== undefined;
@@ -738,30 +746,30 @@ function mediaOpenerHtml({
     opener: thumbnail ? "thumbnail" : "button",
     inline: options.inline,
   });
-}
+};
 
 /** 再生のボタンにする動画・音声か */
-function opensModal(image: Token): boolean {
+const opensModal = (image: Token): boolean => {
   return imageAttributesOf(image)?.opener === true;
-}
+};
 
 /** 画像の種類が動画か音声なら、その種類を返却する */
-function mediaKindOfToken(image: Token): "video" | "audio" | undefined {
+const mediaKindOfToken = (image: Token): "video" | "audio" | undefined => {
   const kind = imageAttributesOf(image)?.kind;
   return kind === "video" || kind === "audio" ? kind : undefined;
-}
+};
 
 /** 図にするかを決める機能のオン・オフ */
 type FigureFeatures = { images: boolean; media: boolean };
 
 /** 画像 1 つだけの段落を、動画・音声か画像の図にする（図にしなければ `undefined`） */
-function soleFigure({
+const soleFigure = ({
   state,
   paragraph,
 }: {
   state: StateCore;
   paragraph: { token: Token; inline: Token; features: FigureFeatures };
-}): Token | undefined {
+}): Token | undefined => {
   const { token, inline, features } = paragraph;
   const sole = soleImageOf(inline);
   if (!sole) {
@@ -787,16 +795,16 @@ function soleFigure({
         source: token,
       })
     : undefined;
-}
+};
 
 /** 文の中の動画と音声は段落から除外し、段落の後ろに配置する図を返却する。テーマごとの画像には配色の class を付ける */
-function splitInlineMedia({
+const splitInlineMedia = ({
   state,
   paragraph,
 }: {
   state: StateCore;
   paragraph: { token: Token; inline: Token; features: FigureFeatures };
-}): Token[] {
+}): Token[] => {
   const { token, inline, features } = paragraph;
   const after: Token[] = [];
   let linkDepth = 0;
@@ -824,10 +832,10 @@ function splitInlineMedia({
   }
   inline.children = children;
   return after;
-}
+};
 
 /** 画像のトークンを、記載した場所の再生のボタンの `html_inline` にする */
-function openerInline({
+const openerInline = ({
   state,
   image,
   kind,
@@ -835,37 +843,37 @@ function openerInline({
   state: StateCore;
   image: Token;
   kind: "video" | "audio";
-}): Token {
+}): Token => {
   const token = new state.Token("html_inline", "", 0);
   token.content = markOwn({
     html: mediaOpenerHtml({ image, options: { kind, inline: true } }),
     nonce: envOf(state).nonce,
   });
   return token;
-}
+};
 
 /** `media` がオンで、表のセルの中の `inline` なら、その中の動画・音声を再生のボタンにする */
-function buildCellOpenersIn({
+const buildCellOpenersIn = ({
   state,
   options,
 }: {
   state: StateCore;
   options: { token: Token; cell: boolean; media: boolean };
-}): void {
+}): void => {
   const { token, cell, media } = options;
   if (cell && media && token.type === "inline") {
     buildCellOpeners({ state, inline: token });
   }
-}
+};
 
 /** 表のセルの中の動画・音声を、記載した場所の再生のボタンにする */
-function buildCellOpeners({
+const buildCellOpeners = ({
   state,
   inline,
 }: {
   state: StateCore;
   inline: Token;
-}): void {
+}): void => {
   let linkDepth = 0;
   inline.children = (inline.children ?? []).map((child) => {
     linkDepth +=
@@ -875,16 +883,16 @@ function buildCellOpeners({
       ? openerInline({ state, image: child, kind })
       : child;
   });
-}
+};
 
 /** テーマごとの画像に、出す配色の class を付ける */
-function markOnlyImage({
+const markOnlyImage = ({
   state,
   image,
 }: {
   state: StateCore;
   image: { child: Token; images: boolean };
-}): void {
+}): void => {
   const { child, images } = image;
   if (child.type !== "image" || !images) {
     return;
@@ -894,10 +902,10 @@ function markOnlyImage({
     child.attrJoin("class", `mdmark-only-${only}`);
     child.attrSet("data-mdmark-own", envOf(state).nonce);
   }
-}
+};
 
 /** `images` がオンなら画像 1 つだけの段落を画像の図にし、`media` がオンなら動画と音声を再生バー付きの図にする（文の中のものは段落の後ろに配置する） */
-export function buildImageFigures(state: StateCore): void {
+export const buildImageFigures = (state: StateCore): void => {
   const features = {
     images: featureOn({ state, name: "images" }),
     media: featureOn({ state, name: "media" }),
@@ -932,4 +940,4 @@ export function buildImageFigures(state: StateCore): void {
     index += 2;
   }
   state.tokens = out;
-}
+};

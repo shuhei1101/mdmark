@@ -7,11 +7,11 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 見出しの開閉のボタンの `::after`（開閉のマーカー）の変形を返却する */
-function markTransform(page: import("playwright").Page): Promise<string> {
+const markTransform = (page: import("playwright").Page): Promise<string> => {
   return page
     .locator(".mdmark-section-toggle")
     .evaluate((element) => getComputedStyle(element, "::after").transform);
-}
+};
 
 // 開いたセクションは、開いた向きのマーカーを持ち、見出しを指すとアンカーが出る（Open）
 test("test_open", async () => {

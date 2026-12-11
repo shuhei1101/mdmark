@@ -54,29 +54,31 @@ const COLOR_THEMES = [
 ] as const;
 
 /** 文字列の設定を読み込む。文字列でなければ既定 */
-function stringOf({
+const stringOf = ({
   value,
   fallback,
 }: {
   value: unknown;
   fallback: string;
-}): string {
+}): string => {
   return typeof value === "string" ? value : fallback;
-}
+};
 
 /** 真偽値の設定を読み込む。真偽値でなければ既定 */
-function booleanOf({
+const booleanOf = ({
   value,
   fallback,
 }: {
   value: unknown;
   fallback: boolean;
-}): boolean {
+}): boolean => {
   return typeof value === "boolean" ? value : fallback;
-}
+};
 
 /** `mdmark` の設定の値を読み込み、型が違う値と範囲の外の値を `SETTING_DEFAULTS` に戻して返却する。`get` は `mdmark.` を除いたキーの値を返却する */
-export function readSettings(get: (key: string) => unknown): PreviewSettings {
+export const readSettings = (
+  get: (key: string) => unknown,
+): PreviewSettings => {
   const delay = get("preview.updateDelayMs");
   const theme = get("preview.theme");
   const colorTheme = get("colorTheme");
@@ -117,4 +119,4 @@ export function readSettings(get: (key: string) => unknown): PreviewSettings {
       COLOR_THEMES.find((name) => name === colorTheme) ??
       SETTING_DEFAULTS.colorTheme,
   };
-}
+};

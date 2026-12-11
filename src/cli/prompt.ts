@@ -4,10 +4,10 @@ import { createInterface, type Interface } from "node:readline";
 export type Prompter = (question: string) => Promise<string | undefined>;
 
 /** 質問の文を書き出し、入力の次の 1 行を回答にする `Prompter` を返却する */
-export function createLinePrompter(options: {
+export const createLinePrompter = (options: {
   input: NodeJS.ReadableStream;
   write: (line: string) => void;
-}): Prompter {
+}): Prompter => {
   // 質問が無いまま終わるときは入力を読み込まないよう、最初の質問で入力を読み込み始める
   let reader: Interface | undefined;
   let lines: AsyncIterator<string> | undefined;
@@ -31,4 +31,4 @@ export function createLinePrompter(options: {
     }
     return next.done ? undefined : next.value.trim();
   };
-}
+};

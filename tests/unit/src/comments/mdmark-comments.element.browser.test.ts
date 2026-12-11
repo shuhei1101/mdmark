@@ -84,19 +84,19 @@ type CommentsElement = HTMLElement & {
 };
 
 /** `導入の手順を整える。` の `p` を持つ <mdmark-comments> をページに配置する */
-function createComments(): CommentsElement {
+const createComments = (): CommentsElement => {
   const element = document.createElement("mdmark-comments") as CommentsElement;
   element.innerHTML = `<p>${TEXT}</p>`;
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 付け終えるまで待つ（部品のモジュールの読み込みを含む） */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** 段落の最初の 5 文字（`導入の手順`）を選び、コメントのボタンを押して入力欄を返却する */
-async function openForm(element: HTMLElement): Promise<HTMLElement> {
+const openForm = async (element: HTMLElement): Promise<HTMLElement> => {
   const textNode = element.querySelector("p")?.firstChild;
   if (!textNode) {
     throw new Error("選ぶ文字が無い");
@@ -118,7 +118,7 @@ async function openForm(element: HTMLElement): Promise<HTMLElement> {
     throw new Error("入力欄が開かない");
   }
   return form;
-}
+};
 
 // 指定したコメントにマーカーを付ける（正常系）
 test("test_attach_now", async () => {
@@ -190,7 +190,7 @@ test("test_attach_now_when_invalid", async () => {
 });
 
 /** 段落の最初の 5 文字（`導入の手順`）を選び、コメントのボタンが出るまで待って返却する */
-async function selectQuote(element: HTMLElement): Promise<HTMLElement> {
+const selectQuote = async (element: HTMLElement): Promise<HTMLElement> => {
   const textNode = element.querySelector("p")?.firstChild;
   if (!textNode) {
     throw new Error("選ぶ文字が無い");
@@ -211,7 +211,7 @@ async function selectQuote(element: HTMLElement): Promise<HTMLElement> {
     throw new Error("コメントのボタンが無い");
   }
   return button;
-}
+};
 
 // externalForm のときは入力欄を開かずに選んだ箇所を 1 回送信する（正常系）
 test("test_attach_now_when_external_form", async () => {
@@ -432,7 +432,7 @@ test("test_resolve_action_icons_when_offline", async () => {
 const ASK = { id: "ask", label: "AI に質問", icon: "message-circle-question" };
 
 /** 段落の最初の 5 文字（`導入の手順`）を選ぶ */
-function selectHead(element: HTMLElement): void {
+const selectHead = (element: HTMLElement): void => {
   const textNode = element.querySelector(":scope > p")?.firstChild;
   if (!textNode) {
     throw new Error("選ぶ文字が無い");
@@ -444,7 +444,7 @@ function selectHead(element: HTMLElement): void {
   selection?.removeAllRanges();
   selection?.addRange(range);
   document.dispatchEvent(new Event("selectionchange"));
-}
+};
 
 /** 隠れていない選んだ箇所のボタン */
 const visibleActions = (): HTMLButtonElement[] =>

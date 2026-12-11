@@ -35,13 +35,13 @@ const hasTmux = (() => {
 })();
 
 /** 空いたポートを取って閉じ、その番号を返却する */
-async function findFreePort(): Promise<number> {
+const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
   const { port } = probe.address() as AddressInfo;
   await new Promise<void>((resolve) => probe.close(() => resolve()));
   return port;
-}
+};
 
 /** 実際のコマンドを実行する RunCommand */
 const runReal = (env: NodeJS.ProcessEnv) => (command: string, args: string[]) =>
@@ -55,12 +55,12 @@ const runReal = (env: NodeJS.ProcessEnv) => (command: string, args: string[]) =>
   });
 
 /** 呼ばれた引数を貯め、応答を関数で決める RunCommand */
-function createFakeRun(
+const createFakeRun = (
   respond: (
     args: string[],
     calls: string[][],
   ) => { code: number; stdout?: string },
-) {
+) => {
   const calls: string[][] = [];
   const run = async (_command: string, args: string[]) => {
     calls.push(args);
@@ -68,10 +68,10 @@ function createFakeRun(
     return { code, stdout };
   };
   return { run, calls };
-}
+};
 
 /** 一時の端末の環境変数 */
-async function createTerminal(extra: NodeJS.ProcessEnv = {}) {
+const createTerminal = async (extra: NodeJS.ProcessEnv = {}) => {
   const home = await createTempDir();
   const env: NodeJS.ProcessEnv = {
     HOME: home,
@@ -82,7 +82,7 @@ async function createTerminal(extra: NodeJS.ProcessEnv = {}) {
     ...extra,
   };
   return { home, env };
-}
+};
 
 const noSleep = async () => {};
 
@@ -288,7 +288,7 @@ test("test_start_with_tmux_when_port_taken", async () => {
 });
 
 /** 常駐サーバー（MCP）を空いたポートで起動し、止める関数を返却する */
-async function serveMcp(port: number): Promise<() => Promise<void>> {
+const serveMcp = async (port: number): Promise<() => Promise<void>> => {
   const { runServe } = await loadHttp();
   const controller = new AbortController();
   const lines: string[] = [];
@@ -305,17 +305,17 @@ async function serveMcp(port: number): Promise<() => Promise<void>> {
     controller.abort();
     await serving;
   };
-}
+};
 
 /** 呼ばれたコマンドと引数を貯め、応答を関数で決める RunCommand */
-function createFakeCommands(
+const createFakeCommands = (
   respond: (
     command: string,
     args: string[],
   ) =>
     | Promise<{ code: number; stdout?: string }>
     | { code: number; stdout?: string },
-) {
+) => {
   const calls: Array<{ command: string; args: string[] }> = [];
   const run = async (command: string, args: string[]) => {
     calls.push({ command, args });
@@ -335,7 +335,7 @@ function createFakeCommands(
         args.every((arg, index) => call.args[index] === arg),
     );
   return { run, calls, has, indexOf };
-}
+};
 
 /** 偽のコマンドの応答 */
 type FakeResponse = { code: number; stdout?: string };
@@ -367,14 +367,14 @@ const showLines = (state: {
   `ActiveState=${state.active}\nSubState=${state.sub ?? "running"}\nNRestarts=${state.restarts ?? 0}\nMainPID=${state.active === "active" ? 100 : 0}\nUnitFileState=${state.enabled ? "enabled" : "disabled"}\n`;
 
 /** 書き込みを数える writeFile */
-function countingWriteFile() {
+const countingWriteFile = () => {
   const written: string[] = [];
   const write = async (path: string, data: string) => {
     written.push(path);
     await writeFile(path, data);
   };
   return { write, written };
-}
+};
 
 // auto は systemd が使えれば systemd、引数は移し替えをしない（正常系）
 test("test_resolve_launcher", async () => {
@@ -471,14 +471,14 @@ test("test_wait_for_listening", async () => {
 });
 
 /** systemd --user が使える端末の環境変数と、unit の名前 */
-async function createSystemdTerminal(extra: NodeJS.ProcessEnv = {}) {
+const createSystemdTerminal = async (extra: NodeJS.ProcessEnv = {}) => {
   const { home, env } = await createTerminal(extra);
   env.XDG_CONFIG_HOME = join(home, "config");
   await writeFiles(home, {
     "settings.yaml": "serve:\n  systemdUnit: mdmark-test-u\n",
   });
   return { home, env, unit: "mdmark-test-u" };
-}
+};
 
 // unit が無ければ記載して enable --now する（正常系）
 test("test_start_with_systemd", async () => {

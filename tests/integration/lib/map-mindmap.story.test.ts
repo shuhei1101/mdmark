@@ -16,12 +16,12 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-function openStory(id: string, viewport = WIDE): Promise<Page> {
+const openStory = (id: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-mapmindmap--${id}`, viewport);
-}
+};
 
 /** 描いた項目の data-node と矩形と薄くしたか */
-function itemsOf(page: Page) {
+const itemsOf = (page: Page) => {
   return page.locator(".map-mindmap-item").evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect();
@@ -35,7 +35,7 @@ function itemsOf(page: Page) {
       };
     }),
   );
-}
+};
 
 /** 「課題」のうち記載順の番号が num の項目の data-node */
 const issue = (num: number) => `n${num}`;

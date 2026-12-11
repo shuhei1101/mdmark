@@ -10,15 +10,15 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadImages = () => import("../../../../src/media/image.syntax.ts");
 
 /** 画像の属性を読み込むコアルールだけを適用して、`image` のトークンを現れた順に返却する */
-async function imageTokens(
+const imageTokens = async (
   markdown: string,
   features: Record<string, boolean> = {},
-) {
+) => {
   const { readImages } = await loadImages();
   return flattenTokens(parseWithRules(markdown, [readImages], features)).filter(
     (token) => token.type === "image",
   );
-}
+};
 
 // 拡張子で種類を見分ける（正常系）
 test("test_media_kind_of", async () => {

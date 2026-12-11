@@ -28,14 +28,14 @@ const RECORDS_YAML = [
 ].join("\n");
 
 /** 設定ファイルを配置したフォルダを作る */
-async function createConfigDir(extra: Record<string, string> = {}) {
+const createConfigDir = async (extra: Record<string, string> = {}) => {
   const dir = await createTempDir();
   await writeFiles(dir, {
     "mdmark.config.yaml": "index: docs/index.yaml\n",
     ...extra,
   });
   return dir;
-}
+};
 
 // 警告・知らないマーカーを行の順に返却し、廃止した図の範囲を 1 件にする（正常系）
 test("test_check_markdown_source", async () => {

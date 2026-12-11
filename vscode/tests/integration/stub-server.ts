@@ -43,25 +43,25 @@ type Stub = {
 };
 
 /** 要求の本文を JSON として読み込む */
-async function readJson(request: IncomingMessage): Promise<unknown> {
+const readJson = async (request: IncomingMessage): Promise<unknown> => {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
     chunks.push(chunk as Buffer);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-}
+};
 
 /** 応答を JSON で返却する */
-function sendJson({
+const sendJson = ({
   response,
   body,
 }: {
   response: ServerResponse;
   body: unknown;
-}): void {
+}): void => {
   response.writeHead(200, { "Content-Type": "application/json" });
   response.end(JSON.stringify(body));
-}
+};
 
 /** 配布物を遅らせて返却するときの遅れ（ミリ秒）。読み込み中の表示を出す 1 秒より長くする */
 const SLOW_DIST_MS = 6000;
@@ -75,7 +75,7 @@ const NO_DIFF_DIST_JS =
   "export function mount() { return { update() {}, destroy() {} }; }\n";
 
 /** 配布物の経路 `/mdmark@{バージョン}/dist/{ファイル}` を、どのバージョンと `develop` でも `distDir` のファイルに参照する。`MISSING_VERSION` だけ 404 を返却し、`NO_DIFF_VERSION` の `index.js` は差分に対応しない配布物を返却する */
-async function serveDist({
+const serveDist = async ({
   path,
   distDir,
   response,
@@ -83,7 +83,7 @@ async function serveDist({
   path: string;
   distDir: string;
   response: ServerResponse;
-}): Promise<void> {
+}): Promise<void> => {
   const match = /^\/mdmark@(v[^/]+|develop)\/dist\/([^/]+)$/.exec(path);
   const file = match?.[2];
   if (match === null || file === undefined || match[1] === MISSING_VERSION) {
@@ -113,13 +113,13 @@ async function serveDist({
     response.writeHead(404);
     response.end();
   }
-}
+};
 
 /** タグ一覧の要求を記録し、代役の振る舞いに合わせて応答する（応答しない・403・タグの一覧） */
-function serveTags(
+const serveTags = (
   stub: Stub,
   { request, response }: { request: IncomingMessage; response: ServerResponse },
-): void {
+): void => {
   stub.requests.push("/tags");
   const received = performance.now();
   const timing: TagRequestTiming = {
@@ -141,10 +141,10 @@ function serveTags(
     return;
   }
   sendJson({ response, body: stub.tags.map((name) => ({ name })) });
-}
+};
 
 /** 配布物の要求を記録し、代役の振る舞いに合わせて接続を切る・遅らせてから配布物を返却する */
-async function serveDistRequest(
+const serveDistRequest = async (
   stub: Stub,
   {
     request,
@@ -157,7 +157,7 @@ async function serveDistRequest(
     path: string;
     distDir: string;
   },
-): Promise<void> {
+): Promise<void> => {
   stub.requests.push(path);
   if (stub.mode.dist === "drop") {
     request.socket.destroy();
@@ -169,16 +169,16 @@ async function serveDistRequest(
   // ブラウザの配布物の読み込みは別のオリジンのため、CORS を許す
   response.setHeader("Access-Control-Allow-Origin", "*");
   await serveDist({ path, distDir, response });
-}
+};
 
 /** 待ち受けを始めていない代役の配信のサーバーを作る。配布物とタグ一覧に加えて、テストが状態を切り替える `PUT /tags`・`PUT /mode` と、受けた要求を読み込む `GET /requests`・`DELETE /requests`・`GET /tag-requests` を持つ */
-export function createStubServer({
+export const createStubServer = ({
   stub,
   distDir,
 }: {
   stub: Stub;
   distDir: string;
-}): Server {
+}): Server => {
   return createServer(async (...[request, response]) => {
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
     const path = url.pathname;
@@ -210,4 +210,4 @@ export function createStubServer({
     }
     await serveDistRequest(stub, { request, response, path, distDir });
   });
-}
+};

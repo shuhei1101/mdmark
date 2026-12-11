@@ -51,10 +51,10 @@ const GUIDE_SOURCE = "plugin/guide-index.yaml";
 const PLUGIN_LICENSES_FILE = "plugin/THIRD_PARTY_LICENSES.txt";
 
 /** ガイドの索引を読み込んで構造と指すページの有無を検査する。合う行と、標準エラーに出す問題の行を返却する */
-export async function checkGuideSource(options: {
+export const checkGuideSource = async (options: {
   /** 作業ツリーの場所 */
   root: string;
-}): Promise<{ entries: GuideEntry[]; problems: string[] }> {
+}): Promise<{ entries: GuideEntry[]; problems: string[] }> => {
   const { root } = options;
   let raw: unknown;
   try {
@@ -88,15 +88,15 @@ export async function checkGuideSource(options: {
     });
   }
   return { entries, problems };
-}
+};
 
 /** まとめた入力のソースマップの `sources` から、パッケージの配布物に取り込まれた別のパッケージの名前を、名前の順に返却する。まとめたパッケージ自身は含めない */
-export function listEmbeddedPackages(options: {
+export const listEmbeddedPackages = (options: {
   /** esbuild の出力 */
   metafile: Metafile;
   /** 作業ツリーの場所 */
   root: string;
-}): string[] {
+}): string[] => {
   const { metafile, root } = options;
   const bundled = new Set(listBundledPackages(metafile));
   const embedded = new Set<string>();
@@ -125,17 +125,17 @@ export function listEmbeddedPackages(options: {
     }
   }
   return [...embedded].sort();
-}
+};
 
 /** まとめたパッケージと、その中に取り込まれたパッケージのライセンスの本文を `plugin/THIRD_PARTY_LICENSES.txt` に書き込む */
-export async function writePluginLicenses(options: {
+export const writePluginLicenses = async (options: {
   /** esbuild の出力 */
   metafile: Metafile;
   /** 作業ツリーの場所 */
   root: string;
   /** 記載するファイルの、作業ツリーの直下からのパス */
   file?: string;
-}): Promise<void> {
+}): Promise<void> => {
   const { metafile, root, file = PLUGIN_LICENSES_FILE } = options;
   const blocks = listBundledPackages(metafile).map((name) =>
     readLicenseBlock({ root, name }),
@@ -145,22 +145,22 @@ export async function writePluginLicenses(options: {
   }
   await mkdir(dirname(join(root, file)), { recursive: true });
   await writeFile(join(root, file), blocks.join("\n\n"));
-}
+};
 
 /** `PLUGIN_OUTPUTS` を削除する。無いものは飛ばす */
-export function removePluginOutputs(root: string): void {
+export const removePluginOutputs = (root: string): void => {
   for (const path of PLUGIN_OUTPUTS) {
     rmSync(join(root, path), { recursive: true, force: true });
   }
-}
+};
 
 /** ガイドの索引を検査し、合えばフックをまとめ、ライセンスを `plugin/` に書き込む。問題があれば `plugin/` に何も書き込まずに問題の行を返却する。`src/plugin/pre-tool-use.ts` が無ければ何もしない */
-export async function buildPlugin(options: {
+export const buildPlugin = async (options: {
   /** 埋めるバージョン */
   version: string;
   /** 作業ツリーの場所 */
   root: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const { version, root } = options;
   if (!existsSync(join(root, "src", "plugin", "pre-tool-use.ts"))) {
     return [];
@@ -198,13 +198,13 @@ export async function buildPlugin(options: {
     });
   }
   return [];
-}
+};
 
 /** mod のプラグイン mdmark-style を、Node・DOM の無い mod の環境で読み込める ES モジュールの 1 ファイルにまとめる */
-async function buildMdmarkStyle(options: {
+const buildMdmarkStyle = async (options: {
   root: string;
   version: string;
-}): Promise<Metafile> {
+}): Promise<Metafile> => {
   const result = await build({
     absWorkingDir: options.root,
     entryPoints: [MDMARK_STYLE_ENTRY.from],
@@ -223,4 +223,4 @@ async function buildMdmarkStyle(options: {
     logLevel: "silent",
   });
   return result.metafile;
-}
+};

@@ -50,13 +50,13 @@ const LINE_MARK_LIST =
 type LineEntry = number | { from?: unknown; to?: unknown };
 
 /** `highlight`・`fold` の要素を、`lineStart` から数えた行の番号として位置（1 から）に読み込む。コードブロックに無い番号と、`from` より小さい `to` は当てずに警告にする */
-function readLineNumbers(options: {
+const readLineNumbers = (options: {
   key: string;
   entries: unknown;
   lineStart: number;
   lineCount: number;
   warnings: WarningItem[];
-}): Set<number> {
+}): Set<number> => {
   const { key, entries, lineStart, lineCount, warnings } = options;
   const numbers = new Set<number>();
   if (!Array.isArray(entries)) {
@@ -91,10 +91,10 @@ function readLineNumbers(options: {
     }
   });
   return numbers;
-}
+};
 
 /** `code` のマーカーの設定を、タイトル・行番号の有無と最初の行の番号・強調する行・最初から畳む行・折り返すか・既定で元の Markdown を出すかに読み込む */
-export function readCodeSpec(options: {
+export const readCodeSpec = (options: {
   options: MarkOptions;
   lineCount: number;
 }): {
@@ -107,7 +107,7 @@ export function readCodeSpec(options: {
   highlights: Set<number>;
   folds: Set<number>;
   warnings: WarningItem[];
-} {
+} => {
   const { options: spec, lineCount } = options;
   const warnings: WarningItem[] = [];
   const lines = spec.lines as { start?: unknown } | undefined;
@@ -140,15 +140,15 @@ export function readCodeSpec(options: {
     folds,
     warnings,
   };
-}
+};
 
 /** `[\!code …]` の `\` を削除する */
-function unescapeMarks(text: string): string {
+const unescapeMarks = (text: string): string => {
   return text.replace(ESCAPED_MARK_PATTERN, "[!code");
-}
+};
 
 /** 行末のマーカーの前の文字から、マーカーだけを持っていた行コメントの頭を削除する。`//`・`/*`・`<!--` は前の文字を問わず、`#`・`--`・`;` は行頭か空白の後ろにあるときだけ頭として削除する（`foo();` の `;` は残す） */
-function dropCommentHead(text: string): string {
+const dropCommentHead = (text: string): string => {
   const trimmed = text.trimEnd();
   for (const head of LINE_COMMENT_HEADS) {
     if (!trimmed.endsWith(head)) {
@@ -164,13 +164,16 @@ function dropCommentHead(text: string): string {
     }
   }
   return trimmed;
-}
+};
 
 /** 行の文字から `measureIndents` でインデントのレベルを、`foldLinesOf` で畳む行の数を決めて行に付け、`folds` の行のうち畳める行に `folded` を付ける。畳めない行は当てずに警告にする */
-export function readFolds(options: { lines: CodeLine[]; folds: Set<number> }): {
+export const readFolds = (options: {
+  lines: CodeLine[];
+  folds: Set<number>;
+}): {
   lines: CodeLine[];
   warnings: WarningItem[];
-} {
+} => {
   const { lines, folds } = options;
   const indents = measureIndents(lines.map((line) => line.text));
   const foldLines = foldLinesOf(indents);
@@ -198,13 +201,15 @@ export function readFolds(options: { lines: CodeLine[]; folds: Set<number> }): {
     }),
     warnings,
   };
-}
+};
 
 /** コードブロックの中身を行に分け、行末の `[!code ++]`・`[!code --]`・`[!code highlight]`・`[!code focus]`・`[!code error]`・`[!code warning]` を行の種類にしてマーカーを削除する。行コメントがマーカーだけならマーカーの直前の行コメントの頭も削除し、削除した後の行末の空白も削除する。`[\!code …]` は `\` を削除した文字にする。知らないマーカー（`[!code blink]` など）はその行に当てず記載した文字のままにし、警告にする */
-export function readLineMarks(source: string): {
+export const readLineMarks = (
+  source: string,
+): {
   lines: CodeLine[];
   warnings: WarningItem[];
-} {
+} => {
   const warnings: WarningItem[] = [];
   const body = source.endsWith("\n") ? source.slice(0, -1) : source;
   if (body === "" && source === "") {
@@ -229,10 +234,10 @@ export function readLineMarks(source: string): {
     };
   });
   return { lines, warnings };
-}
+};
 
 /** 警告の項目を持つ記載の警告を差し込む対象にまとめる */
-function pushWarnings({
+const pushWarnings = ({
   out,
   state,
   options,
@@ -245,7 +250,7 @@ function pushWarnings({
     message: string;
     items: WarningItem[];
   };
-}): void {
+}): void => {
   if (options.items.length === 0) {
     return;
   }
@@ -260,13 +265,15 @@ function pushWarnings({
       },
     }),
   );
-}
+};
 
 /** 情報文字列の最初の単語を最初の `:` で分け、前を言語、後ろをファイル名にする。`:` が無ければ単語の全てが言語でファイル名は空。`:` の前が空なら言語もファイル名も空にする */
-export function splitInfoString(info: string): {
+export const splitInfoString = (
+  info: string,
+): {
   language: string;
   fileName: string;
-} {
+} => {
   const word = info.trim().split(/\s+/)[0] ?? "";
   const colon = word.indexOf(":");
   if (colon < 0) {
@@ -276,19 +283,19 @@ export function splitInfoString(info: string): {
     return { language: "", fileName: "" };
   }
   return { language: word.slice(0, colon), fileName: word.slice(colon + 1) };
-}
+};
 
 /** `fence` のまま描くとき、情報文字列の最初の単語を言語だけにする（`ts:app.ts` は `ts`、`:a.txt` は最初の単語を削除する） */
-function keepLanguageOnly({
+const keepLanguageOnly = ({
   token,
   language,
 }: {
   token: Token;
   language: string;
-}): void {
+}): void => {
   const rest = token.info.trim().split(/\s+/).slice(1);
   token.info = [language, ...rest].filter(Boolean).join(" ");
-}
+};
 
 /** 情報文字列の言語（小文字）がこれに含まれるコードブロックに、描いた結果と Raw のボタンを付ける */
 export const MARKDOWN_LANGUAGES: readonly string[] = ["markdown", "md"];
@@ -325,39 +332,39 @@ export const SYNTAX_LANGUAGES: Readonly<Record<string, string>> = {
 };
 
 /** 情報文字列の言語の単語を小文字にして `SYNTAX_LANGUAGES` を引き、色分けの言語のモジュール名を返却する。表に無ければ `undefined` */
-export function syntaxLanguageOf(language: string): string | undefined {
+export const syntaxLanguageOf = (language: string): string | undefined => {
   const name = language.toLowerCase();
   return Object.hasOwn(SYNTAX_LANGUAGES, name)
     ? SYNTAX_LANGUAGES[name]
     : undefined;
-}
+};
 
 /** `code` がオフのときのコードブロックの中身を、行のマーカーを読み込まずに行へ分ける */
-function plainLines(source: string): CodeLine[] {
+const plainLines = (source: string): CodeLine[] => {
   const body = source.endsWith("\n") ? source.slice(0, -1) : source;
   if (body === "" && source === "") {
     return [];
   }
   return body.split("\n").map((text): CodeLine => ({ text }));
-}
+};
 
 /** `code`・`syntax`・`mermaid` の機能のオン・オフ */
 type CodeFeatures = { codeOn: boolean; syntaxOn: boolean; mermaidOn: boolean };
 
 /** 開きの `code` のマーカーなら、そのマーカーを返却する */
-function openCodeMark(token: Token | undefined): Mark | undefined {
+const openCodeMark = (token: Token | undefined): Mark | undefined => {
   const mark = markOf(token);
   return mark?.name === "code" && !mark.closing ? mark : undefined;
-}
+};
 
 /** 後ろが `fence` でない `code` のマーカーの場所に差し込む警告 */
-function missingFenceWarning({
+const missingFenceWarning = ({
   state,
   target,
 }: {
   state: StateCore;
   target: { mark: Mark; token: Token };
-}): Token {
+}): Token => {
   const { mark, token } = target;
   return warningBlock({
     state,
@@ -368,10 +375,10 @@ function missingFenceWarning({
         "の直後にコードブロックがありません。マーカーの次の行にコードブロックを記載してください。",
     },
   });
-}
+};
 
 /** コードブロックの中身を行に分け、`code` のマーカーの指定（`highlight`・`fold`）を当てる */
-function readFenceLines(options: {
+const readFenceLines = (options: {
   token: Token;
   code: Mark | undefined;
   codeOn: boolean;
@@ -380,7 +387,7 @@ function readFenceLines(options: {
   spec: ReturnType<typeof readCodeSpec> | undefined;
   lineWarnings: WarningItem[];
   foldWarnings: WarningItem[];
-} {
+} => {
   const { token, code, codeOn } = options;
   const { lines: read, warnings: lineWarnings } = codeOn
     ? readLineMarks(token.content)
@@ -399,10 +406,10 @@ function readFenceLines(options: {
     ? readFolds({ lines: marked, folds: spec?.folds ?? new Set() })
     : { lines: marked, warnings: [] };
   return { lines, spec, lineWarnings, foldWarnings };
-}
+};
 
 /** 読み込めない指定と知らない行のマーカーの警告を返却する。知らないマーカーは 1 つにつき 1 つの警告にする */
-function readWarnings({
+const readWarnings = ({
   state,
   read,
 }: {
@@ -414,7 +421,7 @@ function readWarnings({
     lineWarnings: WarningItem[];
     foldWarnings: WarningItem[];
   };
-}): Token[] {
+}): Token[] => {
   const { code, previous, spec, lineWarnings, foldWarnings } = read;
   const out: Token[] = [];
   pushWarnings({
@@ -431,10 +438,10 @@ function readWarnings({
     out.push(warningBlock({ state, warning: { message: warning.message } }));
   }
   return out;
-}
+};
 
 /** 情報文字列から、言語・ファイル名と、mermaid の対象か・描いた結果を付けるか・色分けの言語・罫線の行を確かめるかを決める */
-function fenceKind({
+const fenceKind = ({
   token,
   target,
 }: {
@@ -446,7 +453,7 @@ function fenceKind({
   mermaid: boolean;
   markdown: boolean;
   syntax: string | undefined;
-} {
+} => {
   const { codeOn, syntaxOn, mermaidOn } = target.features;
   const { language, fileName } = splitInfoString(token.info);
   const isMermaid = token.info.trim().split(/\s+/)[0] === "mermaid";
@@ -461,7 +468,7 @@ function fenceKind({
     markdown: plain && MARKDOWN_LANGUAGES.includes(language.toLowerCase()),
     syntax: syntaxOn && !mermaid ? syntaxLanguageOf(language) : undefined,
   };
-}
+};
 
 /** `code` のマーカーを持たないコードブロックの指定 */
 const NO_CODE_SPEC = {
@@ -473,7 +480,7 @@ const NO_CODE_SPEC = {
 } as const;
 
 /** 部品『コードブロック』のトークン */
-function codeBlockToken({
+const codeBlockToken = ({
   state,
   block,
 }: {
@@ -485,7 +492,7 @@ function codeBlockToken({
     spec: ReturnType<typeof readCodeSpec> | undefined;
     bar: boolean;
   };
-}): Token {
+}): Token => {
   const { token, kind, lines, bar } = block;
   const spec = block.spec ?? NO_CODE_SPEC;
   return ownBlock({
@@ -506,10 +513,10 @@ function codeBlockToken({
     }),
     source: token,
   });
-}
+};
 
 /** `fence` のトークン 1 つを、警告と部品『コードブロック』（部品にしないときは言語だけを書き換えた `fence`）のトークンにする */
-function renderFence({
+const renderFence = ({
   state,
   target,
 }: {
@@ -519,7 +526,7 @@ function renderFence({
     previous: Token | undefined;
     features: CodeFeatures;
   };
-}): Token[] {
+}): Token[] => {
   const { token, previous, features } = target;
   const code = features.codeOn ? openCodeMark(previous) : undefined;
   const { lines, spec, lineWarnings, foldWarnings } = readFenceLines({
@@ -550,10 +557,10 @@ function renderFence({
     }),
   );
   return out;
-}
+};
 
 /** 残っている `fence` のトークンごとに、情報文字列を `splitInfoString` で言語とファイル名に分けてから次の処理をする。`code` がオンのときは `readLineMarks` で行を読み込み、直前のトークンが `code` のマーカーなら `readCodeSpec` で指定を読み込み、全てのコードブロックを部品『コードブロック』（言語・ファイル名・タイトル・行番号・行と、`syntax` がオンなら言語を `syntaxLanguageOf` で参照した色分けの言語）に置き換える。帯の右端のコピーのボタンは `mount` が付ける。`code` がオフのときは行のマーカーを削除せず中身の行をそのまま使用し、`syntax` がオンで色分けの言語を持つコードブロックだけを帯を持たない部品に置き換え、それ以外は `fence` のまま情報文字列の最初の単語を言語に書き換える。読み込めない指定は、コードブロックの前に警告を差し込む。後ろが `fence` でない `code` のマーカーの場所にも警告を差し込む（`code` がオンのときだけ）。`mermaid` がオンで情報文字列の最初の単語がちょうど `mermaid` のコードブロックは、`code` のオン・オフによらず mermaid の対象の部品に置き換え、色分けしない */
-export function buildCodeBlocks(state: StateCore): void {
+export const buildCodeBlocks = (state: StateCore): void => {
   const features: CodeFeatures = {
     codeOn: featureOn({ state, name: "code" }),
     syntaxOn: featureOn({ state, name: "syntax" }),
@@ -586,4 +593,4 @@ export function buildCodeBlocks(state: StateCore): void {
     );
   }
   state.tokens = out;
-}
+};

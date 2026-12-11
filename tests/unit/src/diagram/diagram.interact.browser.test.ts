@@ -31,34 +31,34 @@ afterEach(() => {
 });
 
 /** 幅 `width`・高さ `height` の mermaid の図を図の枠に描いた HTML（枠の id は `id`） */
-function mermaidFigure(width: number, height: number, id: string): string {
+const mermaidFigure = (width: number, height: number, id: string): string => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="none"></rect></svg>`;
   return renderDiagramFrame({
     frame: { kind: "mermaid", title: "大きさを決めた図", legend: [], id },
     body: renderMermaidDiagram({ svg, width, height }),
   });
-}
+};
 
 /** 幅 `rootWidth`px の描く先の要素に、幅 `width`・高さ `height` の mermaid の図を描く */
-function createSizedRoot(
+const createSizedRoot = (
   size: { width: number; height: number },
   rootWidth = 600,
-): HTMLElement {
+): HTMLElement => {
   const root = createRootFromHtml(mermaidFigure(size.width, size.height, "d1"));
   root.style.width = `${rootWidth}px`;
   root.style.setProperty("--mdmark-padding", "0");
   return root;
-}
+};
 
 /** 幅 600px の描く先の要素に、幅 1100 の mermaid の図を描く */
-function createDiagramRoot(): HTMLElement {
+const createDiagramRoot = (): HTMLElement => {
   return createSizedRoot({ width: 1100, height: 400 });
-}
+};
 
 /** 幅 600px の描く先の要素に、幅 600・高さ 1200 の mermaid の図（全体が収まる倍率が 1 になる縦長の図）を描く */
-function createTallDiagramRoot(): HTMLElement {
+const createTallDiagramRoot = (): HTMLElement => {
   return createSizedRoot({ width: 600, height: 1200 });
-}
+};
 
 /** 説明を持つノード 2 つの map の構成図（幅 1100） */
 const TIP_FLOW: MdmarkFlowDefinition = {
@@ -90,7 +90,7 @@ const TIP_FLOW: MdmarkFlowDefinition = {
 };
 
 /** 幅 600px の描く先の要素に、説明を持つノード 2 つの map の構成図を描く */
-function createTipRoot(): HTMLElement {
+const createTipRoot = (): HTMLElement => {
   const root = createRootFromHtml(
     renderDiagramFrame({
       frame: { kind: "map", title: "問い合わせの処理", legend: [], id: "tips" },
@@ -104,10 +104,10 @@ function createTipRoot(): HTMLElement {
   root.style.width = "600px";
   root.style.setProperty("--mdmark-padding", "0");
   return root;
-}
+};
 
 /** スクリーンリーダー向けの名前でボタンを探す */
-function button(root: ParentNode, name: string): HTMLButtonElement {
+const button = (root: ParentNode, name: string): HTMLButtonElement => {
   const found = root.querySelector<HTMLButtonElement>(
     `button[aria-label="${name}"]`,
   );
@@ -115,10 +115,10 @@ function button(root: ParentNode, name: string): HTMLButtonElement {
     throw new Error(`ボタンが無い: ${name}`);
   }
   return found;
-}
+};
 
 /** 倍率のボタン（スクリーンリーダー向けの名前が `倍率 {今の倍率}。全体が収まる倍率に戻す`） */
-function zoomButton(root: ParentNode): HTMLButtonElement {
+const zoomButton = (root: ParentNode): HTMLButtonElement => {
   const found = root.querySelector<HTMLButtonElement>(
     'button[aria-label^="倍率"]',
   );
@@ -126,15 +126,15 @@ function zoomButton(root: ParentNode): HTMLButtonElement {
     throw new Error("倍率のボタンが無い");
   }
   return found;
-}
+};
 
 /** 倍率の表示 */
-function zoomText(root: ParentNode): string {
+const zoomText = (root: ParentNode): string => {
   return zoomButton(root).textContent ?? "";
-}
+};
 
 /** 図の表示する枠 */
-function viewportOf(root: ParentNode): HTMLElement {
+const viewportOf = (root: ParentNode): HTMLElement => {
   const found = root.querySelector<HTMLElement>(
     '[role="group"][aria-roledescription="図"]',
   );
@@ -142,7 +142,7 @@ function viewportOf(root: ParentNode): HTMLElement {
     throw new Error("表示する枠が無い");
   }
   return found;
-}
+};
 
 // 全体が収まる倍率で開き、拡大と戻すができる（正常系）
 test("test_attach_diagrams", async () => {
@@ -384,13 +384,13 @@ test("test_open_diagram_dialog_when_tip_open", async () => {
 });
 
 /** 表示する枠の右下のリサイズハンドル */
-function handleOf(root: ParentNode): HTMLElement {
+const handleOf = (root: ParentNode): HTMLElement => {
   const found = root.querySelector<HTMLElement>(".mdmark-diagram-resize");
   if (!found) {
     throw new Error("リサイズハンドルが無い");
   }
   return found;
-}
+};
 
 // リサイズハンドルで高さを変えると、全体が収まる倍率を幅と高さでもう一度求め、もう一度付けても保つ（正常系）
 test("test_attach_diagrams_when_handle_resized", async () => {
@@ -461,7 +461,7 @@ test("test_attach_diagrams_when_figures_given", async () => {
 });
 
 /** 幅 600・高さ 1200 の図に高さ 60px の参加者の行を入れた、表示する枠が高さ 400px の map のシーケンス図の描く先の要素 */
-function createSequenceRoot(): HTMLElement {
+const createSequenceRoot = (): HTMLElement => {
   const root = createSizedRoot({ width: 600, height: 1200 });
   root.style.setProperty("--mdmark-diagram-max-height", "400px");
   root.style.setProperty("--mdmark-sticky-top", "48px");
@@ -474,7 +474,7 @@ function createSequenceRoot(): HTMLElement {
       '<div class="mdmark-diagram-seq-heads" style="width:600px;height:60px"></div>',
     );
   return root;
-}
+};
 
 /** 参加者の行の `transform` */
 const headsTransform = (root: ParentNode): string =>
@@ -642,7 +642,7 @@ test("test_renumber_ids", async () => {
 });
 
 /** 幅 1100 の mermaid の図を、図の枠の追加の引数を付けて描いた HTML */
-function framedFigure(extra: Record<string, unknown>, id: string): string {
+const framedFigure = (extra: Record<string, unknown>, id: string): string => {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="400" viewBox="0 0 1100 400"><rect width="1100" height="400" fill="none"></rect></svg>';
   return renderDiagramFrame({
@@ -655,7 +655,7 @@ function framedFigure(extra: Record<string, unknown>, id: string): string {
     } as Parameters<typeof renderDiagramFrame>[0]["frame"],
     body: renderMermaidDiagram({ svg, width: 1100, height: 400 }),
   });
-}
+};
 
 // Raw のボタンで図と記法を切り替え、倍率を保つ（正常系）
 test("test_attach_diagrams_when_raw_toggled", async () => {
@@ -733,10 +733,10 @@ test("test_attach_diagrams_when_wheel_zoom", async () => {
 });
 
 /** `tag` の要素（`data-fill` を付ける）の中に、幅 600・高さ 1200 の mermaid の図を描いた描く先の要素を入れる */
-function createFillHost(
+const createFillHost = (
   tag: string,
   size: { width: number; height?: number },
-): { host: HTMLElement; root: HTMLElement } {
+): { host: HTMLElement; root: HTMLElement } => {
   const root = createTallDiagramRoot();
   root.style.removeProperty("width");
   const host = document.createElement(tag);
@@ -749,31 +749,31 @@ function createFillHost(
   host.append(root);
   detachers.push(() => host.remove());
   return { host, root };
-}
+};
 
 /** 図の枠 */
-function figureOf(root: ParentNode): HTMLElement {
+const figureOf = (root: ParentNode): HTMLElement => {
   const found = root.querySelector<HTMLElement>("figure.mdmark-diagram");
   if (!found) {
     throw new Error("図の枠が無い");
   }
   return found;
-}
+};
 
 /** 図の中身に掛けた倍率（`transform` の `scale()` の値） */
-function stageScale(root: ParentNode): number {
+const stageScale = (root: ParentNode): number => {
   const transform =
     root.querySelector<HTMLElement>(".mdmark-diagram-stage")?.style.transform ??
     "";
   return Number.parseFloat(/scale\(([^)]+)\)/.exec(transform)?.[1] ?? "NaN");
-}
+};
 
 /** 図の枠の下端と要素の下端の差 */
-function bottomGap(figure: HTMLElement, host: HTMLElement): number {
+const bottomGap = (figure: HTMLElement, host: HTMLElement): number => {
   return Math.abs(
     figure.getBoundingClientRect().bottom - host.getBoundingClientRect().bottom,
   );
-}
+};
 
 // data-fill を持つ mdmark-map の要素の中の図を高さいっぱいに描き、高さの変化で全体が収まる倍率を求め直す（正常系）
 test("test_attach_diagrams_when_fill", async () => {

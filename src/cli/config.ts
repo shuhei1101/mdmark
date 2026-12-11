@@ -32,22 +32,22 @@ export type LoadedConfig = {
 };
 
 /** ファイルが在るか */
-async function isFile(path: string): Promise<boolean> {
+const isFile = async (path: string): Promise<boolean> => {
   try {
     return (await stat(path)).isFile();
   } catch {
     return false;
   }
-}
+};
 
 /** `--config` があればそのパスを、無ければ今のフォルダから上へ順に最初に見つかった設定ファイルの絶対パスを返却する */
-export async function findConfigFile({
+export const findConfigFile = async ({
   cwd,
   explicit,
 }: {
   cwd: string;
   explicit?: string | undefined;
-}): Promise<string> {
+}): Promise<string> => {
   if (explicit !== undefined) {
     const path = resolve(cwd, explicit);
     if (await isFile(path)) {
@@ -71,12 +71,12 @@ export async function findConfigFile({
     }
     dir = parent;
   }
-}
+};
 
 /** 設定ファイルを YAML として読み込み、構造を検めずに返却する */
-export async function loadConfig(
+export const loadConfig = async (
   path: string,
-): Promise<{ path: string; dir: string; raw: unknown }> {
+): Promise<{ path: string; dir: string; raw: unknown }> => {
   const name = basename(path);
   let text: string;
   try {
@@ -98,15 +98,15 @@ export async function loadConfig(
     }
     throw error;
   }
-}
+};
 
 /** 端末の設定と、今のフォルダから上の設定ファイルを重ねて読み込む。`--config` のファイルが無ければ `CliError` を投げる */
-export async function readLayeredConfig(options: {
+export const readLayeredConfig = async (options: {
   cwd: string;
   explicit: string | undefined;
   purpose: "preview" | "export";
   keepInvalid?: boolean;
-}): Promise<LayeredConfig> {
+}): Promise<LayeredConfig> => {
   const { cwd, explicit, purpose, keepInvalid = false } = options;
   try {
     return await loadLayeredConfig({
@@ -126,16 +126,16 @@ export async function readLayeredConfig(options: {
     }
     throw error;
   }
-}
+};
 
 /** 端末の設定と上のフォルダの設定ファイルを重ねて読み込み、読み込めない・構造が合わなければ `mdmark check` で確認できることを添えた誤りを投げる */
-export async function requireConfig({
+export const requireConfig = async ({
   cwd,
   explicit,
 }: {
   cwd: string;
   explicit?: string | undefined;
-}): Promise<LoadedConfig> {
+}): Promise<LoadedConfig> => {
   const layered = await readLayeredConfig({ cwd, explicit, purpose: "export" });
   const shown = (path: string) =>
     displayConfigPath({ path, base: cwd, home: homedir() });
@@ -163,4 +163,4 @@ export async function requireConfig({
     dir,
     config: relativizeConfigPaths({ config: layered.config, dir }),
   };
-}
+};

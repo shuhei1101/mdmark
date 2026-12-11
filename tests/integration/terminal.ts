@@ -52,10 +52,10 @@ export const systemctl = (args: string[]) =>
   });
 
 /** テストごとにテスト専用の unit の名前を作り、終わったら unit を止めて unit のファイルを削除する。手元の `mdmark-mcp` には触れない */
-export function useTestUnits(): {
+export const useTestUnits = (): {
   createUnitName: () => string;
   unitPath: (unit: string) => string;
-} {
+} => {
   const names: string[] = [];
   const unitPath = (unit: string) =>
     join(USER_CONFIG_HOME, "systemd", "user", `${unit}.service`);
@@ -78,7 +78,7 @@ export function useTestUnits(): {
     return unit;
   };
   return { createUnitName, unitPath };
-}
+};
 
 /** `TMUX`・`TMUX_PANE` を削除した環境。あると tmux は `TMUX_TMPDIR` を確認せず、テストを実行している手元の tmux サーバーにつなぐ */
 const isolatedEnv = (env: Record<string, string>): Record<string, string> => {
@@ -102,13 +102,13 @@ const runTmux = (...[terminal, args]: [terminal: Terminal, args: string[]]) =>
   });
 
 /** テストごとに一時の端末を作り、終わったらその tmux サーバーのセッションを 1 つずつ閉じる */
-export function useTerminals(): {
+export const useTerminals = (): {
   createTerminal: (extra?: Record<string, string>) => Promise<Terminal>;
   tmux: (
     terminal: Terminal,
     args: string[],
   ) => Promise<{ code: number; stdout: string }>;
-} {
+} => {
   const createTempDir = useTempDirs();
   const created: Terminal[] = [];
   afterEach(async () => {
@@ -151,4 +151,4 @@ export function useTerminals(): {
     return terminal;
   };
   return { createTerminal, tmux: runTmux };
-}
+};

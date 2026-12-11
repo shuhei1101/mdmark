@@ -61,17 +61,17 @@ import { hideNames } from "./traces.ts";
 const GLOSSARY_ID_PREFIX = "mdmark-glossary-";
 
 /** OS の区切りを `/` にそろえる */
-function toPosix(path: string): string {
+const toPosix = (path: string): string => {
   return path.split(sep).join("/");
-}
+};
 
 /** 失敗の理由を 1 行の文字にする */
-function reasonOf(error: unknown): string {
+const reasonOf = (error: unknown): string => {
   return (
     (error instanceof Error ? error.message : String(error)).split("\n")[0] ??
     ""
   );
-}
+};
 
 /** 画像を埋めた文書、まとめた外部ライブラリと拡張、読み込んだ利用側の CSS を持つ書き出しの中身を用意するための入力 */
 type EmbedOptions = {
@@ -95,18 +95,18 @@ type EmbedOptions = {
 const URL_PATTERN = /^https?:\/\//;
 
 /** まとめる読み込み先: URL はそのまま、パスは設定ファイルのあるフォルダを基準にした絶対パス */
-function moduleSource({
+const moduleSource = ({
   path,
   baseDir,
 }: {
   path: string;
   baseDir: string;
-}): string {
+}): string => {
   return URL_PATTERN.test(path) ? path : resolve(baseDir, path);
-}
+};
 
 /** `build.glossary` の文書を、参照の表に指定する文書に追加する（索引に無い文書は、索引の文書として追加する） */
-function addGlossaryDocs({
+const addGlossaryDocs = ({
   options,
   target,
 }: {
@@ -116,7 +116,7 @@ function addGlossaryDocs({
     documents: Record<string, string>;
     indexPathOf: (path: string) => string;
   };
-}): void {
+}): void => {
   const { loaded, kind, markdowns } = options;
   const { referenceDocs, documents, indexPathOf } = target;
   const glossaryPaths =
@@ -140,15 +140,15 @@ function addGlossaryDocs({
       });
     }
   });
-}
+};
 
 /** 参照の表を作る。索引の文書が無いときは `undefined` */
-function referencesOf(options: {
+const referencesOf = (options: {
   index: MdmarkIndex;
   documents: Record<string, string>;
   loaded: LoadedConfig;
   withFrontmatter: boolean;
-}): MdmarkReferences | undefined {
+}): MdmarkReferences | undefined => {
   const { index, documents, loaded, withFrontmatter } = options;
   if (index.docs.length === 0) {
     return undefined;
@@ -159,17 +159,17 @@ function referencesOf(options: {
     config: { features: loaded.config.features ?? {} },
     ...(withFrontmatter && { frontmatter: readFrontmatterValues(documents) }),
   });
-}
+};
 
 /** 索引と参照の表を用意する: 索引があれば読み込み、`bundle` では `build.glossary` の文書を追加して参照の表を作る */
-async function prepareReferences(
+const prepareReferences = async (
   options: EmbedOptions & { markdowns: Map<string, string> },
 ): Promise<{
   index: MdmarkIndex | undefined;
   references: MdmarkReferences | undefined;
   docIdOf: (path: string) => string | undefined;
   titleOf: (path: string) => string | undefined;
-}> {
+}> => {
   const { loaded } = options;
   const info = await readIndexWithDocuments(loaded);
   const index = info ? normalizeIndex(info.raw).index : undefined;
@@ -203,16 +203,16 @@ async function prepareReferences(
     docIdOf: (path) => byPath(path)?.id,
     titleOf: (path) => byPath(path)?.title,
   };
-}
+};
 
 /** 色分けのライブラリの本体と、文書が使用する言語のモジュールを `syntax.url` からまとめられるか確認し、読み込み先を返却する。使用する言語が無い、または本体をまとめられないときは `undefined`（まとめられなければ警告に追加する）。言語のモジュールだけまとめられなければ、その言語を入れずに警告に追加する */
-async function bundleSyntax(options: {
+const bundleSyntax = async (options: {
   languages: string[];
   url: string;
   loaded: LoadedConfig;
   warnings: string[];
   fetchText: FetchText;
-}): Promise<ViewerEmbeds["syntax"]> {
+}): Promise<ViewerEmbeds["syntax"]> => {
   const { languages, url, loaded, warnings, fetchText } = options;
   if (languages.length === 0) {
     return undefined;
@@ -247,16 +247,16 @@ async function bundleSyntax(options: {
     }
   }
   return { core, languages: bundled };
-}
+};
 
 /** 設定の `assets.root` を設定ファイルのフォルダから解決する。フォルダが無ければ警告にして `undefined` を返却する */
-async function resolveAssetsRoot({
+const resolveAssetsRoot = async ({
   loaded,
   warnings,
 }: {
   loaded: LoadedConfig;
   warnings: string[];
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   const root = loaded.config.assets?.root;
   if (root === undefined) {
     return undefined;
@@ -273,10 +273,10 @@ async function resolveAssetsRoot({
     `${basename(loaded.path)}: \`assets.root\` のフォルダ \`${root}\` がありません。文書のフォルダだけで探します。`,
   );
   return undefined;
-}
+};
 
 /** 文書を読み込み、動画と音声をコピーしてから画像を埋める（`bundle` は同じ画像を 1 回だけ埋める） */
-async function readDocuments(
+const readDocuments = async (
   options: EmbedOptions & {
     assetsRoot: string | undefined;
     warnings: string[];
@@ -285,7 +285,7 @@ async function readDocuments(
   originals: Map<string, string>;
   inlined: Map<string, string>;
   assets: Map<string, { key: string; url: string }> | undefined;
-}> {
+}> => {
   const { loaded, docs, kind, out, assetsRoot, warnings } = options;
   const originals = new Map<string, string>();
   const inlined = new Map<string, string>();
@@ -321,10 +321,10 @@ async function readDocuments(
     );
   }
   return { originals, inlined, assets };
-}
+};
 
 /** 文書の include のマーカーの取り込み先を読み込む（設定ファイルのフォルダの中だけ。同じファイルの本文は 1 回だけ埋める） */
-async function readIncludes(options: {
+const readIncludes = async (options: {
   loaded: LoadedConfig;
   docs: EmbedOptions["docs"];
   originals: Map<string, string>;
@@ -332,7 +332,7 @@ async function readIncludes(options: {
 }): Promise<{
   includeTexts: Record<string, string>;
   includeKeys: Map<string, Record<string, string>>;
-}> {
+}> => {
   const { loaded, docs, originals, warnings } = options;
   const includeTexts: Record<string, string> = {};
   const includeKeys = new Map<string, Record<string, string>>();
@@ -368,16 +368,16 @@ async function readIncludes(options: {
     }
   }
   return { includeTexts, includeKeys };
-}
+};
 
 /** 文書にマーカーのある外部ライブラリを、URL ごとに 1 回だけまとめてみて、まとめられたマーカーの読み込み先を返却する */
-async function bundleLibraries(options: {
+const bundleLibraries = async (options: {
   loaded: LoadedConfig;
   urls: Record<string, string>;
   markdowns: string[];
   fetchText: FetchText;
   warnings: string[];
-}): Promise<Record<string, string>> {
+}): Promise<Record<string, string>> => {
   const { loaded, urls, markdowns, fetchText, warnings } = options;
   const configName = basename(loaded.path);
   const bundled = new Map<string, ReturnType<typeof bundleModule>>();
@@ -411,14 +411,14 @@ async function bundleLibraries(options: {
     }
   }
   return modules;
-}
+};
 
 /** 設定の拡張を 1 つずつまとめてみて、まとめられた拡張の読み込み先を返却する */
-async function bundleExtensions(options: {
+const bundleExtensions = async (options: {
   loaded: LoadedConfig;
   fetchText: FetchText;
   warnings: string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const { loaded, fetchText, warnings } = options;
   const configName = basename(loaded.path);
   const extensions: string[] = [];
@@ -442,16 +442,16 @@ async function bundleExtensions(options: {
     }
   }
   return extensions;
-}
+};
 
 /** 利用側の CSS を読み込む（設定に無ければ `undefined`。読み込めなければ警告にして `undefined`） */
-async function readThemeCss({
+const readThemeCss = async ({
   loaded,
   warnings,
 }: {
   loaded: LoadedConfig;
   warnings: string[];
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   const theme = loaded.config.theme;
   if (theme === undefined) {
     return undefined;
@@ -464,15 +464,15 @@ async function readThemeCss({
     );
     return undefined;
   }
-}
+};
 
 /** 文書に mermaid のコードブロックがあれば、mermaid をまとめてみて読み込み先を返却する（まとめられなければ警告にして `undefined`） */
-async function bundleMermaid(options: {
+const bundleMermaid = async (options: {
   loaded: LoadedConfig;
   used: boolean;
   fetchText: FetchText;
   warnings: string[];
-}): Promise<string | undefined> {
+}): Promise<string | undefined> => {
   const { loaded, used, fetchText, warnings } = options;
   if (!used) {
     return undefined;
@@ -490,26 +490,26 @@ async function bundleMermaid(options: {
     `${basename(loaded.path)}: mermaid \`${url}\` をまとめられません（${result.error}）。\`mermaid.url\` を修正してください。`,
   );
   return undefined;
-}
+};
 
 /** 知らないテーマの名前の警告。知らない名前は埋める設定にもコピーし、開いたときに `mount` が既定のテーマで描く */
-function colorThemeWarnings(loaded: LoadedConfig): string[] {
+const colorThemeWarnings = (loaded: LoadedConfig): string[] => {
   const colorTheme = loaded.config.colorTheme;
   return colorTheme === undefined || COLOR_THEMES.some((t) => t === colorTheme)
     ? []
     : [
         `${basename(loaded.path)}: 不明なテーマ名 ${colorTheme} です。既定の ${DEFAULT_COLOR_THEME} で描画します。`,
       ];
-}
+};
 
 /** 埋める設定。mermaid の url は除いて写し（開いたときに外へ要求しない）、外部ライブラリの値はマーカーの名前にする（埋めたモジュールは開いたときにまとめたモジュールを指定するため、埋められなかったマーカーが外へ要求しない） */
-function payloadConfig({
+const payloadConfig = ({
   config,
   libraryNames,
 }: {
   config: LoadedConfig["config"];
   libraryNames: string[];
-}): ExportPayload["config"] {
+}): ExportPayload["config"] => {
   const { url: _mermaidUrl, ...mermaid } = config.mermaid ?? {};
   const picked = {
     features: config.features,
@@ -528,26 +528,26 @@ function payloadConfig({
     ),
     libraries: Object.fromEntries(libraryNames.map((name) => [name, name])),
   } as ExportPayload["config"];
-}
+};
 
 /** 値を持つときだけ、キーと値の組（空のオブジェクトは持たないものとする） */
-function whenFilled<K extends string, V extends object>({
+const whenFilled = <K extends string, V extends object>({
   key,
   value,
 }: {
   key: K;
   value: V | undefined;
-}): Partial<Record<K, V>> {
+}): Partial<Record<K, V>> => {
   return value !== undefined && Object.keys(value).length > 0
     ? ({ [key]: value } as Record<K, V>)
     : {};
-}
+};
 
 /** `bundle` で 1 回だけ埋めた画像を指す `src` の頭 */
 const ASSET_PREFIX = "mdmark-asset:";
 
 /** 画像・動画・音声を置き換えた文書の Markdown を、開いたときに `mount` に指定する値と同じ値で公開関数 `renderForMount` にかけ、書き出しの中身の文書 1 つの描いた結果と純粋な Markdown を作る */
-export async function renderPayloadDoc(options: {
+export const renderPayloadDoc = async (options: {
   /** 画像・動画・音声を置き換えた文書の Markdown */
   markdown: string;
   /** 利用側の設定 */
@@ -566,47 +566,49 @@ export async function renderPayloadDoc(options: {
   icons?: Record<string, MdmarkIconNode> | undefined;
   /** 文書の、設定ファイルのフォルダからの相対パス */
   path: string;
-}): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> {
+}): Promise<{ rendered: MdmarkRendered; pureMarkdown: string }> => {
   return renderForMount(options);
-}
+};
 
 /** `bundle` の画像のキーを `data:` URL に戻した Markdown（`assets` が無ければそのまま） */
-function withAssetUrls({
+const withAssetUrls = ({
   markdown,
   assets,
 }: {
   markdown: string;
   assets: Map<string, { key: string; url: string }> | undefined;
-}): string {
+}): string => {
   let restored = markdown;
   for (const asset of assets?.values() ?? []) {
     restored = restored.replaceAll(`${ASSET_PREFIX}${asset.key}`, asset.url);
   }
   return restored;
-}
+};
 
 /** 描いた HTML の `data:` URL を、`bundle` の画像のキーに戻す（同じ画像を 1 回だけ埋めるため） */
-function withAssetKeys({
+const withAssetKeys = ({
   html,
   assets,
 }: {
   html: string;
   assets: Map<string, { key: string; url: string }> | undefined;
-}): string {
+}): string => {
   let keyed = html;
   for (const asset of assets?.values() ?? []) {
     keyed = keyed.replaceAll(asset.url, `${ASSET_PREFIX}${asset.key}`);
   }
   return keyed;
-}
+};
 
 /** 文書の画像を埋め、マーカーのある外部ライブラリと設定の拡張と色分けのモジュールがまとめられることを確認して読み込み先を集め、`theme` を読み込み、索引があれば参照の表を作って、書き出しの中身と警告を返却する */
-export async function prepareEmbeds(options: EmbedOptions): Promise<{
+export const prepareEmbeds = async (
+  options: EmbedOptions,
+): Promise<{
   payload: ExportPayload;
   embeds: ViewerEmbeds;
   themeCss?: string | undefined;
   warnings: string[];
-}> {
+}> => {
   const { loaded, docs, kind, entry, fetchText } = options;
   const warnings: string[] = [];
   const assetsRoot = await resolveAssetsRoot({ loaded, warnings });
@@ -758,26 +760,26 @@ export async function prepareEmbeds(options: EmbedOptions): Promise<{
     ...(compiled.scripts.length > 0 ? { htmlScripts: compiled.scripts } : {}),
   };
   return { payload, embeds, themeCss, warnings };
-}
+};
 
 /** まとめた後も動的 `import()` が残る外部ライブラリ・拡張の警告 */
-function dynamicImportWarning({
+const dynamicImportWarning = ({
   configName,
   what,
 }: {
   configName: string;
   what: string;
-}): string {
+}): string => {
   return `${configName}: ${what} はまとめた後も動的 import() が残り、blob: と動的 import を許さない環境では読み込めません。読み込む先をリテラルの文字列にしてください。`;
-}
+};
 
 /** 配布物の CSS を読み込み、起動の処理（`dist/viewer.js`）・ビューの部品のモジュール（`dist/view.js`）があることを確認して絶対パスを返却する。`bundle` では画面の規則（`viewer.css`）を CSS の後ろに追加する */
-export async function readDistAssets(options: {
+export const readDistAssets = async (options: {
   /** `dist/` の場所 */
   distDir: string;
   /** 書き出しの種類 */
   kind: "document" | "bundle";
-}): Promise<{ distCss: string; viewer: string; view: string; map: string }> {
+}): Promise<{ distCss: string; viewer: string; view: string; map: string }> => {
   const { distDir, kind } = options;
   let distCss: string;
   const viewer = resolve(distDir, "viewer.js");
@@ -804,17 +806,17 @@ export async function readDistAssets(options: {
     }
   }
   return { distCss, viewer, view, map };
-}
+};
 
 /** HTML を書き込む。親のフォルダが無ければ作り、書き込めなければ書き込めなかったパスを示す誤りを投げる */
-export async function writeHtml(options: {
+export const writeHtml = async (options: {
   /** 記載する先の絶対パス */
   file: string;
   /** 利用者に見せる記載する先のパス */
   display: string;
   /** HTML */
   html: string;
-}): Promise<void> {
+}): Promise<void> => {
   const { file, display, html } = options;
   try {
     await mkdir(dirname(file), { recursive: true });
@@ -824,10 +826,10 @@ export async function writeHtml(options: {
       `書き込めない: ${display} に書き込めません（${reasonOf(error)}）。出力先のフォルダを確認してください。`,
     );
   }
-}
+};
 
 /** 文書 1 つを `kind: document` の中身にして HTML を書き込み、書き込んだ絶対パス・利用者に見せるパス・警告を返却する。標準出力・標準エラーには書き込まない */
-export async function exportDocument(options: {
+export const exportDocument = async (options: {
   /** 今のフォルダ */
   cwd: string;
   /** 書き出す Markdown のパス */
@@ -840,7 +842,7 @@ export async function exportDocument(options: {
   distDir: string;
   /** 開発のときに mdmark の名前・HTML のコメント・バージョンを残すか */
   keepTraces?: boolean | undefined;
-}): Promise<{ out: string; display: string; warnings: string[] }> {
+}): Promise<{ out: string; display: string; warnings: string[] }> => {
   const { cwd } = options;
   const loaded = await requireConfig({ cwd, explicit: options.config });
   const docFile = resolve(cwd, options.file);
@@ -895,10 +897,10 @@ export async function exportDocument(options: {
     }),
   });
   return { out: outFile, display, warnings };
-}
+};
 
 /** 文書 1 つを HTML に書き出し、警告と `書き出した: {出力}` を出す */
-export async function runExport({
+export const runExport = async ({
   options,
   io,
 }: {
@@ -915,7 +917,7 @@ export async function runExport({
     keepTraces?: boolean | undefined;
   };
   io: CliIo;
-}): Promise<0> {
+}): Promise<0> => {
   const { display, warnings } = await exportDocument({
     cwd: io.cwd,
     ...options,
@@ -925,4 +927,4 @@ export async function runExport({
   }
   io.stdout(`書き出した: ${display}`);
   return 0;
-}
+};

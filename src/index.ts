@@ -193,9 +193,9 @@ declare global {
 declare const __MDMARK_VERSION__: string;
 
 /** ビルドで埋めたバージョン（`v{MAJOR}.{MINOR}.{PATCH}`）を返却する */
-export function version(): string {
+export const version = (): string => {
   return __MDMARK_VERSION__;
-}
+};
 export type { PageSettings as MdmarkPageSettings } from "./config.ts";
 
 defineElements();

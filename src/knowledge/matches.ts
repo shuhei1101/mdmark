@@ -83,11 +83,11 @@ type Found = {
 };
 
 /** 単語の終わりの本文の位置。次の文字の位置までに飛ばした改行の `\r` は含めない */
-function wordEnd(options: {
+const wordEnd = (options: {
   body: string;
   offsets: number[];
   end: number;
-}): number {
+}): number => {
   const { body, offsets } = options;
   const previous = offsets[options.end - 1] as number;
   let end = offsets[options.end] as number;
@@ -95,25 +95,25 @@ function wordEnd(options: {
     end -= 1;
   }
   return end;
-}
+};
 
 /** 本文の各行の頭の、本文の頭からの位置 */
-function lineStartsOf(body: string): number[] {
+const lineStartsOf = (body: string): number[] => {
   const starts = [0];
   for (let at = body.indexOf("\n"); at >= 0; at = body.indexOf("\n", at + 1)) {
     starts.push(at + 1);
   }
   return starts;
-}
+};
 
 /** 本文の頭からの位置が属する行の番号（0 から）。行の頭の位置を二分探索する */
-function lineIndexOf({
+const lineIndexOf = ({
   lineStarts,
   offset,
 }: {
   lineStarts: number[];
   offset: number;
-}): number {
+}): number => {
   let low = 0;
   let high = lineStarts.length - 1;
   while (low < high) {
@@ -125,16 +125,16 @@ function lineIndexOf({
     }
   }
   return low;
-}
+};
 
 /** マーカーの範囲ごとに、範囲の中のトークンを返却する（範囲の見つけ方は描く処理と同じ） */
-function markedRanges({
+const markedRanges = ({
   tokens,
   accept,
 }: {
   tokens: Token[];
   accept: (name: string) => boolean;
-}): Token[][] {
+}): Token[][] => {
   const ranges: Token[][] = [];
   for (let index = 0; index < tokens.length; index++) {
     const mark = markOf(tokens[index]);
@@ -147,14 +147,14 @@ function markedRanges({
     index = end;
   }
   return ranges;
-}
+};
 
 /** コードブロックの中身の、本文の頭からの範囲。閉じの行は含まない */
-function fenceRange(options: {
+const fenceRange = (options: {
   fence: Token;
   body: string;
   lineStarts: number[];
-}): { from: number; to: number } | undefined {
+}): { from: number; to: number } | undefined => {
   const { fence, body, lineStarts } = options;
   const [first, last] = fence.map ?? [];
   if (first === undefined || last === undefined) {
@@ -167,15 +167,15 @@ function fenceRange(options: {
     from: lineStarts[first + 1] ?? body.length,
     to: (closed ? lineStarts[last - 1] : lineStarts[last]) ?? body.length,
   };
-}
+};
 
 /** 範囲に配置したコードブロックが 1 つだけならその範囲と中身を返却する */
-function singleFenceRange(options: {
+const singleFenceRange = (options: {
   range: Token[];
   isFence: (token: Token) => boolean;
   body: string;
   lineStarts: number[];
-}): { from: number; to: number; fence: Token } | undefined {
+}): { from: number; to: number; fence: Token } | undefined => {
   const { range, isFence, body, lineStarts } = options;
   const fences = range.filter(isFence);
   const [fence] = fences;
@@ -184,14 +184,14 @@ function singleFenceRange(options: {
   }
   const span = fenceRange({ fence, body, lineStarts });
   return span === undefined ? undefined : { ...span, fence };
-}
+};
 
 /** `<!-- html -->` の範囲の `html` のコードブロックの文字を、描くときと同じ範囲で照合し、本文の位置を返却する */
-export function embeddedHtmlMatches(options: {
+export const embeddedHtmlMatches = (options: {
   body: string;
   tokens: Token[];
   dictionary: Dictionary;
-}): Found[] {
+}): Found[] => {
   const { body, tokens, dictionary } = options;
   if (dictionary.words.length === 0) {
     return [];
@@ -254,7 +254,7 @@ export function embeddedHtmlMatches(options: {
     });
   }
   return found;
-}
+};
 
 /** JSON の文字列の 1 文字だけのエスケープの読み */
 const JSON_SIMPLE_ESCAPES: Record<string, string> = {
@@ -269,10 +269,16 @@ const JSON_SIMPLE_ESCAPES: Record<string, string> = {
 };
 
 /** 文字列の中の位置の 1 文字（エスケープはその読み）と、元の文字列での長さ */
-function decodeJsonChar({ raw, position }: { raw: string; position: number }): {
+const decodeJsonChar = ({
+  raw,
+  position,
+}: {
+  raw: string;
+  position: number;
+}): {
   decoded: string;
   length: number;
-} {
+} => {
   const char = raw[position] as string;
   if (char !== "\\") {
     return { decoded: char, length: 1 };
@@ -286,14 +292,20 @@ function decodeJsonChar({ raw, position }: { raw: string; position: number }): {
     };
   }
   return { decoded: JSON_SIMPLE_ESCAPES[next] ?? next, length: 2 };
-}
+};
 
 /** `"` の次の位置から閉じる `"` までの文字列を読み、読んだ文字列と文字ごとの元の位置、閉じる `"` の位置を返却する（閉じなければ `closed` が偽） */
-function readJsonString({ raw, from }: { raw: string; from: number }): {
+const readJsonString = ({
+  raw,
+  from,
+}: {
+  raw: string;
+  from: number;
+}): {
   string: { text: string; starts: number[]; ends: number[] };
   closed: boolean;
   end: number;
-} {
+} => {
   let text = "";
   const starts: number[] = [];
   const ends: number[] = [];
@@ -312,14 +324,16 @@ function readJsonString({ raw, from }: { raw: string; from: number }): {
     closed: position < raw.length,
     end: position,
   };
-}
+};
 
 /** 定義の JSON の文字列を、戻した文字と各文字の元の位置で返却する。位置は `raw` の頭からの位置 */
-function jsonStrings(raw: string): Array<{
+const jsonStrings = (
+  raw: string,
+): Array<{
   text: string;
   starts: number[];
   ends: number[];
-}> {
+}> => {
   const strings: Array<{ text: string; starts: number[]; ends: number[] }> = [];
   let at = 0;
   while (at < raw.length) {
@@ -334,14 +348,14 @@ function jsonStrings(raw: string): Array<{
     at = read.end + 1;
   }
   return strings;
-}
+};
 
 /** 定義の JSON（`raw`。本文の `base` の位置から始まる）の `{{単語}}` のうち、意味のある用語の位置を返却する */
-function definitionTerms(options: {
+const definitionTerms = (options: {
   raw: string;
   base: number;
   dictionary: Dictionary;
-}): Found[] {
+}): Found[] => {
   const { raw, base, dictionary } = options;
   const found: Found[] = [];
   for (const string of jsonStrings(raw)) {
@@ -363,15 +377,15 @@ function definitionTerms(options: {
     }
   }
   return found;
-}
+};
 
 /** 図の部品の範囲の定義と、埋め込んだ HTML の中の custom element の定義の `{{単語}}` のうち、意味のある用語の位置を返却する */
-export function diagramTermMatches(options: {
+export const diagramTermMatches = (options: {
   body: string;
   tokens: Token[];
   dictionary: Dictionary;
   html: boolean;
-}): Found[] {
+}): Found[] => {
   const { body, tokens, dictionary, html } = options;
   if (dictionary.words.length === 0) {
     return [];
@@ -432,7 +446,7 @@ export function diagramTermMatches(options: {
     }
   }
   return found;
-}
+};
 
 /** flowchart の行の中の、角括弧・丸括弧・波括弧・`|` で囲んだラベルの文字（開きの記号の後ろの位置と文字） */
 const FLOW_LABEL =
@@ -447,13 +461,13 @@ const SEQUENCE_KEYWORDS =
   /^\s*(loop|alt|else|opt|par|and|critical|option|break|rect|end|autonumber|activate|deactivate|box|%%)\b/;
 
 /** Mermaid の 1 行の、照合する文字（行の中の始まりの位置と文字）を返却する */
-function mermaidTexts({
+const mermaidTexts = ({
   line,
   kind,
 }: {
   line: string;
   kind: "flowchart" | "sequence";
-}): Array<{ start: number; text: string }> {
+}): Array<{ start: number; text: string }> => {
   if (kind === "flowchart") {
     if (FLOW_SKIPPED.test(line)) {
       return [];
@@ -476,24 +490,26 @@ function mermaidTexts({
   }
   const colon = line.indexOf(":");
   return colon < 0 ? [] : [{ start: colon + 1, text: line.slice(colon + 1) }];
-}
+};
 
 /** マップの mermaid の最初の行から、図の種類（流れ図か順番の図。それ以外は `undefined`） */
-function mapDiagramKind(lines: string[]): "flowchart" | "sequence" | undefined {
+const mapDiagramKind = (
+  lines: string[],
+): "flowchart" | "sequence" | undefined => {
   const head = lines.find((line) => line.trim() !== "")?.trim() ?? "";
   if (/^(flowchart|graph)\b/.test(head)) {
     return "flowchart";
   }
   return /^sequenceDiagram\b/.test(head) ? "sequence" : undefined;
-}
+};
 
 /** 図の文字の中の、意味を持つ用語（エイリアスを除く）の一致を、本文の位置で返却する */
-function termOnlyMatches(options: {
+const termOnlyMatches = (options: {
   text: string;
   /** 文字の頭の本文の位置 */
   offset: number;
   dictionary: Dictionary;
-}): Found[] {
+}): Found[] => {
   const { text, offset, dictionary } = options;
   return findWords({ text, words: dictionary.words }).flatMap((word) => {
     const meaning = dictionary.term(word.word)?.meaning;
@@ -511,15 +527,15 @@ function termOnlyMatches(options: {
       },
     ];
   });
-}
+};
 
 /** マップの mermaid のコードブロックの行ごとの、ノードとメッセージの文字の中の用語の一致 */
-function mapBlockMatches(options: {
+const mapBlockMatches = (options: {
   source: string;
   /** コードブロックの頭の本文の位置 */
   from: number;
   dictionary: Dictionary;
-}): Found[] {
+}): Found[] => {
   const { source, from, dictionary } = options;
   const lines = source.split("\n");
   const kind = mapDiagramKind(lines);
@@ -537,14 +553,14 @@ function mapBlockMatches(options: {
     lineStart += line.length + 1;
   }
   return found;
-}
+};
 
 /** map の範囲の `mermaid` のブロックの、ノード・参加者の名前とメッセージ・注記の文のうち、意味のある用語の位置を返却する */
-export function mapTermMatches(options: {
+export const mapTermMatches = (options: {
   body: string;
   tokens: Token[];
   dictionary: Dictionary;
-}): Found[] {
+}): Found[] => {
   const { body, tokens, dictionary } = options;
   if (dictionary.words.length === 0) {
     return [];
@@ -574,15 +590,15 @@ export function mapTermMatches(options: {
     }
   }
   return found;
-}
+};
 
 /** 行内のトークンの子の文字の一致を、子の文字ごとの本文の位置で返却する */
-function wordMatches(options: {
+const wordMatches = (options: {
   content: string;
   offsets: number[];
   body: string;
   dictionary: Dictionary;
-}): Found[] {
+}): Found[] => {
   const { content, offsets, body, dictionary } = options;
   return findWords({ text: content, words: dictionary.words }).map((word) => ({
     word: dictionary.written.get(word.word) ?? word.word,
@@ -590,15 +606,15 @@ function wordMatches(options: {
     offset: offsets[word.start] as number,
     end: wordEnd({ body, offsets, end: word.end }),
   }));
-}
+};
 
 /** 地の文（コード・リンク・見出し・用語集の表の中を除く）の一致を、本文の位置で返却する */
-function paragraphMatches(options: {
+const paragraphMatches = (options: {
   body: string;
   tokens: Token[];
   dictionary: Dictionary;
   lineStarts: number[];
-}): Found[] {
+}): Found[] => {
   const { body, tokens, dictionary, lineStarts } = options;
   const found: Found[] = [];
   let previous: { line: number; end: number } | undefined;
@@ -618,15 +634,18 @@ function paragraphMatches(options: {
     },
   });
   return found;
-}
+};
 
 /** 本文の頭からの位置で表した一致を、行（1 から）と行の中の位置（0 から）に修正する */
-function locate(options: { found: Found; lineStarts: number[] }): {
+const locate = (options: {
+  found: Found;
+  lineStarts: number[];
+}): {
   text: string;
   line: number;
   start: number;
   end: number;
-} {
+} => {
   const { found, lineStarts } = options;
   const lineIndex = lineIndexOf({ lineStarts, offset: found.offset });
   const lineStart = lineStarts[lineIndex] as number;
@@ -636,16 +655,16 @@ function locate(options: { found: Found; lineStarts: number[] }): {
     start: found.offset - lineStart,
     end: found.end - lineStart,
   };
-}
+};
 
 /** 地の文と（`html` がオンなら）埋め込んだ HTML の中の、やめた言い方の一致を本文の位置で返却する。用語・文書の別名にやめた言い方の単語を加えた辞書で照合し、やめた言い方の単語の一致だけを残す */
-function avoidedFound(options: {
+const avoidedFound = (options: {
   body: string;
   tokens: Token[];
   dictionary: Dictionary;
   lineStarts: number[];
   html: boolean;
-}): Found[] {
+}): Found[] => {
   const { body, tokens, dictionary, lineStarts, html } = options;
   // 描いた文書の `matchWords` と同じ単語の集まり
   const withAvoided: Dictionary = {
@@ -664,10 +683,10 @@ function avoidedFound(options: {
     );
   }
   return found.filter(({ key }) => dictionary.avoided.has(key));
-}
+};
 
 /** エイリアスの参照先（`avoid` の種類は代わりの用語の側で作るため、ここへは来ない） */
-function aliasTarget(alias: MdmarkAlias): MdmarkMatchTarget {
+const aliasTarget = (alias: MdmarkAlias): MdmarkMatchTarget => {
   return {
     kind: "alias",
     aliasType: alias.alias_type as Exclude<MdmarkAliasType, "avoid">,
@@ -677,7 +696,7 @@ function aliasTarget(alias: MdmarkAlias): MdmarkMatchTarget {
       ? {}
       : { description: alias.description }),
   };
-}
+};
 
 /** 用語の参照先（文書・エイリアスを除く） */
 type TermTarget = Omit<MdmarkMatchTarget, "kind" | "aliasType"> & {
@@ -685,13 +704,13 @@ type TermTarget = Omit<MdmarkMatchTarget, "kind" | "aliasType"> & {
 };
 
 /** 辞書が返却する用語の `id` から、参照先の種類・タイトル・説明を参照する表 */
-function termTargetsOf({
+const termTargetsOf = ({
   glossary,
   terms,
 }: {
   glossary: MdmarkGlossaryEntry[];
   terms: MdmarkIndex["terms"];
-}): Map<string, TermTarget> {
+}): Map<string, TermTarget> => {
   const targets = new Map<string, TermTarget>();
   for (const entry of glossary) {
     const id = `glossary:${entry.docId}:${entry.term}`;
@@ -711,15 +730,15 @@ function termTargetsOf({
     });
   }
   return targets;
-}
+};
 
 /** 文書の地の文・埋め込んだ HTML・図・マップの、機能がオンの場所の一致（本文の頭からの順。同じ位置は用語、文書の順） */
-function documentFound(options: {
+const documentFound = (options: {
   body: string;
   parsed: ReturnType<typeof parseDocument>;
   dictionary: Dictionary;
   lineStarts: number[];
-}): Found[] {
+}): Found[] => {
   const { body, parsed, dictionary, lineStarts } = options;
   if (dictionary.words.length === 0) {
     return [];
@@ -737,14 +756,14 @@ function documentFound(options: {
       : []),
   ];
   return found.sort((...[a, b]) => a.offset - b.offset);
-}
+};
 
 /** 一致した単語の参照先: 用語（エイリアスを含む）と、図の部品の一致でなければ別名を持つ文書 */
-function referencedOf(options: {
+const referencedOf = (options: {
   item: Found;
   dictionary: Dictionary;
   termTargets: Map<string, TermTarget>;
-}): MdmarkMatchTarget[] {
+}): MdmarkMatchTarget[] => {
   const { item, dictionary, termTargets } = options;
   const term = dictionary.terms.get(item.key);
   const termTarget =
@@ -765,7 +784,7 @@ function referencedOf(options: {
       }),
     ),
   ];
-}
+};
 
 /** やめた言い方の代わりの用語 */
 type Replacement =
@@ -778,13 +797,13 @@ type AvoidedTarget = Omit<
 >;
 
 /** やめた言い方の代わりの用語の参照先 */
-function avoidedTargetOf({
+const avoidedTargetOf = ({
   replacement,
   termTargets,
 }: {
   replacement: Replacement | undefined;
   termTargets: Map<string, TermTarget>;
-}): AvoidedTarget | undefined {
+}): AvoidedTarget | undefined => {
   if (replacement === undefined) {
     return undefined;
   }
@@ -800,16 +819,16 @@ function avoidedTargetOf({
       ? {}
       : { description: replacement.meaning }),
   };
-}
+};
 
 /** やめた言い方の一致を、代わりの用語を参照する一致にする（本文の頭からの順） */
-function avoidedMatchesOf(options: {
+const avoidedMatchesOf = (options: {
   body: string;
   parsed: ReturnType<typeof parseDocument>;
   dictionary: Dictionary;
   lineStarts: number[];
   termTargets: Map<string, TermTarget>;
-}): MdmarkAvoidedMatch[] {
+}): MdmarkAvoidedMatch[] => {
   const { body, parsed, dictionary, lineStarts, termTargets } = options;
   if (dictionary.avoided.size === 0) {
     return [];
@@ -830,10 +849,10 @@ function avoidedMatchesOf(options: {
       ? []
       : [{ ...target, ...locate({ found: item, lineStarts }) }];
   });
-}
+};
 
 /** 索引と文書の本文から、文書ごとの本文の一致と、重なりを除いた参照先を返却する */
-export function collectMatches(input: {
+export const collectMatches = (input: {
   /** 索引 */
   index: MdmarkIndex;
   /** 文書のパスから本文を参照する表 */
@@ -844,7 +863,7 @@ export function collectMatches(input: {
   aliases?: MdmarkAlias[];
   /** 文書のパスから、解析したフロントマターの値を参照する表 */
   frontmatter?: Record<string, unknown> | undefined;
-}): MdmarkMatches {
+}): MdmarkMatches => {
   // 索引の文書をフロントマターの値で補った並びを、索引の `docs` の代わりに使用する
   const normalized = normalizeIndex(input.index).index;
   const index: MdmarkIndex = {
@@ -926,4 +945,4 @@ export function collectMatches(input: {
     });
   }
   return { byDocument, avoided, targets: [...targets.values()] };
-}
+};

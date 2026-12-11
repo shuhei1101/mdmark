@@ -80,34 +80,34 @@ const TABLE = "table, .mdmark-table";
 const HEADING = /^H[1-6]$/;
 
 /** HTML 文字列から要素を作る（`li`・`tr` も作れる） */
-function parseElement(html: string): HTMLElement {
+const parseElement = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 要素か、最初の子孫が持つ `data-source-line`（無ければ `undefined`） */
-function lineOf(element: Element): number | undefined {
+const lineOf = (element: Element): number | undefined => {
   const value = (
     element.hasAttribute("data-source-line")
       ? element
       : element.querySelector("[data-source-line]")
   )?.getAttribute("data-source-line");
   return value === null || value === undefined ? undefined : Number(value);
-}
+};
 
 /** 空白だけの行か */
-function isBlank(text: string | undefined): boolean {
+const isBlank = (text: string | undefined): boolean => {
   return (text ?? "").trim() === "";
-}
+};
 
 /** 取り出し元の一覧を 1 回、前と後の本文を 1 回ずつ呼び、ブロックの色分けに使用する 2 つの Markdown を返却する。取り出せないときは `console.error` に出し、`failed` を返却する */
-export async function loadDiffPair(options: {
+export const loadDiffPair = async (options: {
   /** `mount` に指定された取り出し元 */
   source: DiffSource;
   /** 文書の `id` */
   docId: string;
-}): Promise<DiffPair> {
+}): Promise<DiffPair> => {
   const { source, docId } = options;
   let revisions: DiffRevision[];
   try {
@@ -154,16 +154,16 @@ export async function loadDiffPair(options: {
     before: texts[0] as string,
     after: texts[1] as string,
   };
-}
+};
 
 /** 描いた文書の 1 つの要素を色分けの単位に分ける: リストは項目ごと、表は表と行ごと、それ以外は 1 つのブロック */
-function blockEntries({
+const blockEntries = ({
   child,
   start,
 }: {
   child: HTMLElement;
   start: number;
-}): Omit<BlockRange, "end">[] {
+}): Omit<BlockRange, "end">[] => {
   if (child.matches("ul, ol")) {
     return [...child.children]
       .filter(
@@ -188,15 +188,15 @@ function blockEntries({
     }
   }
   return entries;
-}
+};
 
 /** 描いた文書の要素を色分けの単位のブロックに分け、元の行の範囲を付けて上から順に返却する */
-export function collectBlockRanges(options: {
+export const collectBlockRanges = (options: {
   /** 描いた文書の中身 */
   root: ParentNode;
   /** その Markdown の行の数 */
   lineCount: number;
-}): BlockRange[] {
+}): BlockRange[] => {
   const { root, lineCount } = options;
   const entries: Omit<BlockRange, "end">[] = [];
   const walk = (parent: ParentNode): void => {
@@ -219,10 +219,10 @@ export function collectBlockRanges(options: {
     ...entry,
     end: (entries[position + 1]?.start ?? lineCount) - 1,
   }));
-}
+};
 
 /** 対の 2 つのブロックの文字を単語ごとに比べ、同じ文字の数が長い方の文字の数の半分以上なら true（書き換え）を返却する。どちらも空なら true */
-export function isRewrite(options: {
+export const isRewrite = (options: {
   /** 削除の候補の文字 */
   before: string;
   /** 追加のブロックの文字 */
@@ -231,7 +231,7 @@ export function isRewrite(options: {
   segmenter: Intl.Segmenter | undefined;
   /** 比較の計算 */
   engine: DiffEngine;
-}): boolean {
+}): boolean => {
   const { before, after, segmenter, engine } = options;
   const longer = Math.max(before.length, after.length);
   if (longer === 0) {
@@ -242,7 +242,7 @@ export function isRewrite(options: {
     .filter((change) => !change.added && !change.removed)
     .reduce((...[total, change]) => total + change.value.length, 0);
   return same * 2 >= longer;
-}
+};
 
 /** Markdown の行。末尾の改行で出る空の行は数えない */
 const splitSourceLines = (markdown: string): string[] => {
@@ -254,12 +254,12 @@ const splitSourceLines = (markdown: string): string[] => {
 };
 
 /** 比べた結果を、前と後の行番号で参照できる構造にする。`same` でない行が続くところを 1 つの変えた塊にする */
-function classifyLines(options: {
+const classifyLines = (options: {
   /** 前と後の比較の結果 */
   diff: DiffResult;
   /** 前と後の行の文字 */
   texts: { before: string[]; after: string[] };
-}): LineMap {
+}): LineMap => {
   const { diff, texts } = options;
   const map: LineMap = {
     texts,
@@ -298,16 +298,16 @@ function classifyLines(options: {
     }
   }
   return map;
-}
+};
 
 /** ブロックの範囲の、空白だけでない行番号 */
-function contentLines({
+const contentLines = ({
   texts,
   range,
 }: {
   texts: string[];
   range: BlockRange;
-}): number[] {
+}): number[] => {
   const result: number[] = [];
   const last = Math.min(range.end, texts.length - 1);
   for (let line = range.start; line <= last; line += 1) {
@@ -316,10 +316,10 @@ function contentLines({
     }
   }
   return result;
-}
+};
 
 /** 同じ単位のブロックのうち、行を範囲に含む最も狭いもの */
-function ownerOf({
+const ownerOf = ({
   ranges,
   unit,
   line,
@@ -327,7 +327,7 @@ function ownerOf({
   ranges: BlockRange[];
   unit: BlockUnit;
   line: number;
-}): BlockRange | undefined {
+}): BlockRange | undefined => {
   return ranges
     .filter(
       (candidate) =>
@@ -343,14 +343,14 @@ function ownerOf({
           : narrowest,
       undefined,
     );
-}
+};
 
 /** ブロックの開始の行が動いた（空行で分けた・つないだ）後のブロック */
-function regroupedRanges(options: {
+const regroupedRanges = (options: {
   lines: LineMap;
   beforeRanges: BlockRange[];
   afterRanges: BlockRange[];
-}): Set<BlockRange> {
+}): Set<BlockRange> => {
   const { lines, beforeRanges, afterRanges } = options;
   /** `same` の後の行番号から前の行番号 */
   const sameAfter = new Map(
@@ -381,14 +381,14 @@ function regroupedRanges(options: {
     regrouped.add(owner);
   }
   return regrouped;
-}
+};
 
 /** 前のブロックの開始の行を途中に含む後のブロック */
-function splitOwners(options: {
+const splitOwners = (options: {
   lines: LineMap;
   beforeRanges: BlockRange[];
   afterRanges: BlockRange[];
-}): BlockRange[] {
+}): BlockRange[] => {
   const { lines, beforeRanges, afterRanges } = options;
   return beforeRanges.flatMap((range) => {
     const afterLine = lines.same.get(range.start);
@@ -398,15 +398,15 @@ function splitOwners(options: {
         : ownerOf({ ranges: afterRanges, unit: range.unit, line: afterLine });
     return owner !== undefined && owner.start !== afterLine ? [owner] : [];
   });
-}
+};
 
 /** 同じ変えた塊の中で、削除の候補と追加のブロックを前から順に対にし、書き換えの対の削除の候補を返却する */
-function rewrittenRemovals(options: {
+const rewrittenRemovals = (options: {
   removals: Removal[];
   adds: BlockRange[];
   chunkOf: (range: BlockRange) => number;
   compare: { segmenter: Intl.Segmenter | undefined; engine: DiffEngine };
-}): Set<Removal> {
+}): Set<Removal> => {
   const { removals, adds, chunkOf, compare } = options;
   const chunks = new Map<number, { removals: Removal[]; adds: BlockRange[] }>();
   const chunkEntry = (chunk: number) => {
@@ -437,10 +437,10 @@ function rewrittenRemovals(options: {
     });
   }
   return dropped;
-}
+};
 
 /** 追加のブロックに色を適用する。本文のブロックは元の要素を包みの中へ移し（中の項目・行の範囲が指す要素を保つ）、項目と行は要素そのものに色を適用する */
-function colorAddedRanges(ranges: BlockRange[]): void {
+const colorAddedRanges = (ranges: BlockRange[]): void => {
   for (const range of ranges) {
     if (range.unit === "block") {
       const wrapper = parseElement(
@@ -461,10 +461,10 @@ function colorAddedRanges(ranges: BlockRange[]): void {
     range.element.replaceWith(colored);
     range.element = colored;
   }
-}
+};
 
 /** 前と後の Markdown を行で比べ、後の文書を描いた中身に追加の色を当て、前の文書から削除したブロックを前の位置に差し込む。`after.root` を書き換え、`before.root` の要素を `after.root` へ複製する */
-export function colorDiffBlocks(options: {
+export const colorDiffBlocks = (options: {
   before: Side;
   after: Side;
   /** 単語の区切り。持たないブラウザでは `undefined` */
@@ -473,7 +473,7 @@ export function colorDiffBlocks(options: {
   engine?: DiffEngine;
   /** 元の機能 `frontmatter` のオン・オフ（前と後の中身は機能 `frontmatter` をオンにして描いたもの。既定 `false`） */
   frontmatter?: boolean;
-}): void {
+}): void => {
   const kept = takeFrontmatter({
     before: options.before,
     after: options.after,
@@ -483,14 +483,14 @@ export function colorDiffBlocks(options: {
   if (kept) {
     options.after.root.prepend(kept);
   }
-}
+};
 
 /** 前と後の中身の直下のフロントマターの折りたたみを取り外し、本文の先頭に戻す要素を返却する。中身が違えば後を追加の色、前にだけあれば前を削除の色で包み、同じか両方に無ければ `shown` のときだけ後をそのまま返却する */
-function takeFrontmatter(options: {
+const takeFrontmatter = (options: {
   before: Side;
   after: Side;
   shown: boolean;
-}): Element | undefined {
+}): Element | undefined => {
   const { before, after, shown } = options;
   const beforeDetails = frontmatterDetails(before.root);
   const afterDetails = frontmatterDetails(after.root);
@@ -521,22 +521,22 @@ function takeFrontmatter(options: {
     );
   }
   return shown ? afterDetails : undefined;
-}
+};
 
 /** 中身の直下のフロントマターの折りたたみ（無ければ `undefined`） */
-function frontmatterDetails(root: ParentNode): Element | undefined {
+const frontmatterDetails = (root: ParentNode): Element | undefined => {
   return [...root.children].find((child) =>
     child.matches("details.mdmark-frontmatter"),
   );
-}
+};
 
 /** 前と後の本文のブロックを比べ、追加・変更したブロックと削除したブロックに色を適用する */
-function colorBodyBlocks(options: {
+const colorBodyBlocks = (options: {
   before: Side;
   after: Side;
   segmenter: Intl.Segmenter | undefined;
   engine?: DiffEngine;
-}): void {
+}): void => {
   const { before, after, segmenter, engine = jsdiffEngine } = options;
   const texts = {
     before: splitSourceLines(before.markdown),
@@ -616,16 +616,16 @@ function colorBodyBlocks(options: {
     afterRanges,
     same: lines.same,
   });
-}
+};
 
 /** 前の文書から、削除したブロックにする要素を文書の順に集める。セクションごと・リストごと・表ごと消えたときは 1 つにまとめる */
-function collectRemovals(options: {
+const collectRemovals = (options: {
   root: ParentNode;
   ranges: BlockRange[];
   byElement: Map<Element, BlockRange>;
   isRemoved: (range: BlockRange) => boolean;
   chunkOf: (range: BlockRange) => number;
-}): Removal[] {
+}): Removal[] => {
   const { root, ranges, byElement, isRemoved, chunkOf } = options;
   const result: Removal[] = [];
   /** 要素の中のブロックが全て消えたか */
@@ -725,16 +725,16 @@ function collectRemovals(options: {
   };
   visit(root);
   return result;
-}
+};
 
 /** 削除したブロックを、前の文書で直前にあった変えていないブロックの後ろに差し込む */
-function insertRemovals(options: {
+const insertRemovals = (options: {
   removals: Removal[];
   afterRoot: ParentNode;
   afterRanges: BlockRange[];
   /** 同じ行の、前の行番号から後の行番号 */
   same: Map<number, number>;
-}): void {
+}): void => {
   const { removals, afterRoot, afterRanges, same } = options;
   /** 同じ場所へ続けて差し込むときの、最後に差し込んだ要素 */
   const lastAfter = new Map<Element, HTMLElement>();
@@ -907,16 +907,16 @@ function insertRemovals(options: {
       insertItem({ first, inserted, unit: removal.unit });
     }
   }
-}
+};
 
 /** 左右に並べるブロックを上から順に集める: 本文かセクションの中身の直下の要素を 1 つずつ（リスト・表は全体を 1 つ、見出しは見出しだけ）にし、元の行の範囲を付ける */
-function pairRanges({
+const pairRanges = ({
   root,
   lineCount,
 }: {
   root: ParentNode;
   lineCount: number;
-}): BlockRange[] {
+}): BlockRange[] => {
   const entries: Omit<BlockRange, "end">[] = [];
   const walk = (parent: ParentNode): void => {
     for (const child of parent.children) {
@@ -938,7 +938,7 @@ function pairRanges({
     ...entry,
     end: (entries[position + 1]?.start ?? lineCount) - 1,
   }));
-}
+};
 
 /** ブロックの HTML（見出しはセクションの中身を含めない） */
 const blockHtml = (range: BlockRange): string => range.element.outerHTML;
@@ -958,12 +958,12 @@ type PairContext = {
 };
 
 /** 前と後の Markdown を行で比べ、左右に並べるブロックと判定の関数を用意する */
-function pairContext(options: {
+const pairContext = (options: {
   before: Side;
   after: Side;
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
-}): PairContext {
+}): PairContext => {
   const { before, after, segmenter, engine } = options;
   const texts = {
     before: splitSourceLines(before.markdown),
@@ -1022,10 +1022,10 @@ function pairContext(options: {
         engine,
       }),
   };
-}
+};
 
 /** 後のブロックと組にする前のブロック。変えていない行を持つ前のブロックか、変えていない行を持たない追加のブロックは同じ変えた塊の残っている前のブロックの先頭のうち書き換えのもの */
-function counterpartOf({
+const counterpartOf = ({
   context,
   range,
   used,
@@ -1033,7 +1033,7 @@ function counterpartOf({
   context: PairContext;
   range: BlockRange;
   used: Set<BlockRange>;
-}): BlockRange | undefined {
+}): BlockRange | undefined => {
   const owners = context.ownersOf(range);
   const owner = owners.find((candidate) => !used.has(candidate));
   if (owner !== undefined || owners.length > 0 || !context.isAdded(range)) {
@@ -1049,10 +1049,10 @@ function counterpartOf({
   return candidate !== undefined && context.rewritten(candidate, range)
     ? candidate
     : undefined;
-}
+};
 
 /** 後のブロック 1 つと、組にした前のブロックの行 */
-function rowOfPair({
+const rowOfPair = ({
   range,
   pair,
   added,
@@ -1060,7 +1060,7 @@ function rowOfPair({
   range: BlockRange;
   pair: BlockRange | undefined;
   added: boolean;
-}): SideBySideRow {
+}): SideBySideRow => {
   if (pair !== undefined) {
     return {
       kind: added ? "change" : "same",
@@ -1071,17 +1071,17 @@ function rowOfPair({
   return added
     ? { kind: "add", after: blockHtml(range) }
     : { kind: "same", before: blockHtml(range), after: blockHtml(range) };
-}
+};
 
 /** 前と後の文書を描いた中身を、`colorDiffBlocks` と同じ比べ方で、向かい合う 1 組のブロックの並びにする（`root` は書き換えない） */
-export function pairSideBySide(options: {
+export const pairSideBySide = (options: {
   before: Side;
   after: Side;
   /** 単語の区切り。持たないブラウザでは `undefined` */
   segmenter: Intl.Segmenter | undefined;
   /** 比較の計算。既定は `jsdiffEngine` */
   engine?: DiffEngine;
-}): SideBySideRow[] {
+}): SideBySideRow[] => {
   const context = pairContext({
     ...options,
     engine: options.engine ?? jsdiffEngine,
@@ -1110,4 +1110,4 @@ export function pairSideBySide(options: {
     }
   }
   return rows;
-}
+};

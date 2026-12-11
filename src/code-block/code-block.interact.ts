@@ -13,15 +13,17 @@ import {
 } from "./code-block.part.ts";
 
 /** コードブロックのコピーのボタンを返却する。ボタンの外のクリックは `undefined` */
-function findCopyButton(target: EventTarget | null): HTMLElement | undefined {
+const findCopyButton = (
+  target: EventTarget | null,
+): HTMLElement | undefined => {
   if (!(target instanceof Element)) {
     return undefined;
   }
   return target.closest<HTMLElement>(".mdmark-code-copy") ?? undefined;
-}
+};
 
 /** コピーする文字: 行のマーカーを持つブロックは `data-kind="del"` の行を除いた各行の文字を改行でつなぎ、それ以外は `code` の文字から末尾の改行を 1 つ除く */
-function codeToCopy(block: Element): string {
+const codeToCopy = (block: Element): string => {
   const code = block.querySelector("pre > code");
   if (!code) {
     return "";
@@ -34,16 +36,16 @@ function codeToCopy(block: Element): string {
       .join("\n");
   }
   return (code.textContent ?? "").replace(/\n$/, "");
-}
+};
 
 /** ボタンの状態・アイコン・名前とツールチップの文言と、スクリーンリーダー向けの要素の文字を適用する */
-function setState({
+const setState = ({
   meta,
   state,
 }: {
   meta: Element;
   state: CodeCopyState;
-}): void {
+}): void => {
   const template = document.createElement("template");
   template.innerHTML = renderCodeCopy({ state });
   const button = meta.querySelector<HTMLElement>(".mdmark-code-copy");
@@ -61,10 +63,10 @@ function setState({
     status.textContent =
       next.querySelector(".mdmark-code-status")?.textContent ?? "";
   }
-}
+};
 
 /** 各 `mdmark-code-bar` の右端にコピーのボタンを配置し、押すとコードをクリップボードへ書き込む。ボタンとタイマーを取り除く関数を返却する */
-export function attachCodeCopy(root: HTMLElement): () => void {
+export const attachCodeCopy = (root: HTMLElement): (() => void) => {
   const added: HTMLElement[] = [];
   for (const bar of ownedElements<HTMLElement>({
     root,
@@ -109,7 +111,7 @@ export function attachCodeCopy(root: HTMLElement): () => void {
       meta.remove();
     }
   };
-}
+};
 
 /** 折り返しを切り替えるブロック（コードブロックの pre かファイルツリー）と、折り返したときの class・記録の鍵 */
 type WrapTarget = {
@@ -126,13 +128,13 @@ type WrapTarget = {
 };
 
 /** 帯を持つコードブロックとファイルツリーのうち `blocks` がオンの種類を、文書の順に返却する */
-function wrapTargets({
+const wrapTargets = ({
   root,
   blocks,
 }: {
   root: HTMLElement;
   blocks: { code: boolean; tree: boolean };
-}): WrapTarget[] {
+}): WrapTarget[] => {
   const targets: WrapTarget[] = [];
   const selector = [
     ...(blocks.code ? [".mdmark-code"] : []),
@@ -168,10 +170,10 @@ function wrapTargets({
     }
   }
   return targets;
-}
+};
 
 /** 帯のコピーのボタンの前に折り返しのボタンを配置し、押すたびにそのブロックだけの折り返しを切り替える。ボタンと受け取りを取り除く関数を返却する */
-export function attachCodeWraps(
+export const attachCodeWraps = (
   ...[root, options]: [
     root: HTMLElement,
     options: {
@@ -183,7 +185,7 @@ export function attachCodeWraps(
       blocks?: { code: boolean; tree: boolean };
     },
   ]
-): () => void {
+): (() => void) => {
   const {
     defaultWrap,
     partStates,
@@ -231,4 +233,4 @@ export function attachCodeWraps(
       button.remove();
     }
   };
-}
+};

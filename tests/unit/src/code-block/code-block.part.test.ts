@@ -256,7 +256,7 @@ test("test_render_code_copy", async () => {
 });
 
 /** 部品設計『コードブロック』の `Foldable` の行（`foldedLine` の行番号の行だけ `folded`） */
-function foldableLines(foldedLine?: number) {
+const foldableLines = (foldedLine?: number) => {
   const lines = [
     {
       text: "export function mount(element, markdown, options = {}) {",
@@ -281,13 +281,13 @@ function foldableLines(foldedLine?: number) {
   return lines.map((line, index) =>
     index + 1 === foldedLine ? { ...line, folded: true } : line,
   );
-}
+};
 
 /** HTML の `mdmark-code-line` を、行ごとの開始タグから次の行の手前までの文字列にして返却する */
-function codeLinesOf(html: string): string[] {
+const codeLinesOf = (html: string): string[] => {
   const parts = html.split('<span class="mdmark-code-line"').slice(1);
   return parts.map((part) => `<span class="mdmark-code-line"${part}`);
-}
+};
 
 // focus・error・warning の行に種類を付ける（正常系）
 test("test_render_code_block_when_line_kinds", async () => {
@@ -576,9 +576,9 @@ test("test_render_code_bar", async () => {
 });
 
 /** 開始タグの属性の値を返却する（無ければ undefined） */
-function attrOf(tag: string, name: string): string | undefined {
+const attrOf = (tag: string, name: string): string | undefined => {
   return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
-}
+};
 
 // 文言を画面に出さず、名前とツールチップに持たせる（正常系）
 test("test_render_code_copy_when_icon_only", async () => {

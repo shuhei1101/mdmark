@@ -32,14 +32,14 @@ const TABS_MARKDOWN = [
 ].join("\n");
 
 /** 今フォーカスのある要素にキーを押す */
-function press(key: string): void {
+const press = (key: string): void => {
   document.activeElement?.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true }),
   );
-}
+};
 
 /** タブ 1 組の HTML（`group` が無ければ `data-group` を付けない） */
-function tabsHtml(titles: string[], group?: string): string {
+const tabsHtml = (titles: string[], group?: string): string => {
   const attribute =
     group === undefined
       ? ""
@@ -51,17 +51,20 @@ function tabsHtml(titles: string[], group?: string): string {
     )
     .join("");
   return `<div class="mdmark-tabs"${attribute}>${panels}</div>`;
-}
+};
 
 /** 描いた要素の中の `mdmark-tabs` のうち `index` 番目で、選んでいるタブの名前 */
-function selectedTitle(root: HTMLElement, index: number): string | undefined {
+const selectedTitle = (
+  root: HTMLElement,
+  index: number,
+): string | undefined => {
   return root
     .querySelectorAll(".mdmark-tabs")
     [index]?.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
-}
+};
 
 /** 描いた要素の中の `mdmark-tabs` のうち `index` 番目で、名前のタブ */
-function tabOf(root: HTMLElement, index: number, name: string): HTMLElement {
+const tabOf = (root: HTMLElement, index: number, name: string): HTMLElement => {
   const tab = [
     ...(root
       .querySelectorAll(".mdmark-tabs")
@@ -71,10 +74,10 @@ function tabOf(root: HTMLElement, index: number, name: string): HTMLElement {
     throw new Error(`タブが無い: ${name}`);
   }
   return tab;
-}
+};
 
 /** `window.localStorage` を読み込むと `SecurityError` を投げる状態にし、元に戻す関数を返却する */
-function blockLocalStorage(): () => void {
+const blockLocalStorage = (): (() => void) => {
   const original = Object.getOwnPropertyDescriptor(window, "localStorage");
   Object.defineProperty(window, "localStorage", {
     configurable: true,
@@ -89,7 +92,7 @@ function blockLocalStorage(): () => void {
       Reflect.deleteProperty(window, "localStorage");
     }
   };
-}
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -264,11 +267,11 @@ test("test_save_tab_choice_when_storage_unavailable", async () => {
 });
 
 /** 見出しを 1 つ持つタブの中身の HTML */
-function panelWithHeading(title: string, heading?: string): string {
+const panelWithHeading = (title: string, heading?: string): string => {
   const body =
     heading === undefined ? "" : `<h3 id="${heading}">${heading}</h3>`;
   return `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">${title}</p><p>${title} の手順</p>${body}</div>`;
-}
+};
 
 // URL の #ID が指す要素を含むタブを、残したタブ名より先に選ぶ（正常系）
 test("test_attach_tabs_when_hash_in_tab", async () => {
@@ -419,27 +422,27 @@ test("test_attach_tabs_when_link_title", async () => {
 });
 
 /** 段落を 30 個持つ `長文` と段落を 1 つ持つ `短文` のタブ 1 組の HTML（段落は高さ 40px） */
-function heightTabsHtml(group?: string): string {
+const heightTabsHtml = (group?: string): string => {
   const attribute = group === undefined ? "" : ` data-group="${group}"`;
   const paragraph = '<p style="height: 40px; margin: 0">段落</p>';
   return `<div class="mdmark-tabs"${attribute}><div class="mdmark-tab-panel"><p class="mdmark-tab-title">長文</p>${paragraph.repeat(30)}</div><div class="mdmark-tab-panel"><p class="mdmark-tab-title">短文</p>${paragraph}</div></div>`;
-}
+};
 
 /** 高さ 1200px の空の要素の HTML */
 const SPACER_HTML = '<div style="height: 1200px"></div>';
 
 /** スクロールのアンカリングを持たないブラウザ（Safari）と同じく、画面全体のアンカリングを止め、戻す関数を返却する */
-function disableScrollAnchoring(): () => void {
+const disableScrollAnchoring = (): (() => void) => {
   document.documentElement.style.overflowAnchor = "none";
   return () => {
     document.documentElement.style.removeProperty("overflow-anchor");
   };
-}
+};
 
 /** 要素の画面の上端からの位置 */
-function topOf(element: Element): number {
+const topOf = (element: Element): number => {
   return element.getBoundingClientRect().top;
-}
+};
 
 // 高さの違うタブへ切り替えても、押したタブのボタンの画面の位置を保つ（正常系）
 test("test_attach_tabs_when_position_kept", async () => {
@@ -510,11 +513,11 @@ test("test_attach_tabs_when_cannot_restore", async () => {
 });
 
 /** 次の描画のフレームを 2 回待つ */
-async function nextFrames(): Promise<void> {
+const nextFrames = async (): Promise<void> => {
   for (let count = 0; count < 2; count += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-}
+};
 
 // スクロールのアンカリングを持つブラウザでも、補正が二重に効かず押したタブのボタンの位置を保つ（正常系）
 test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
@@ -543,29 +546,29 @@ test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
 });
 
 /** 7 つのタブ（それぞれ幅 100px）を持つ、幅 320px・余白 0 の並びの HTML。並びは折り返さず並びの中で横にスクロールする */
-function overflowTablistHtml(selected: number): string {
+const overflowTablistHtml = (selected: number): string => {
   const buttons = Array.from(
     { length: 7 },
     (_, index) =>
       `<button class="mdmark-tab" type="button" role="tab" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}" style="flex: none; width: 100px">第 ${index + 1} 章</button>`,
   ).join("");
   return `<div class="mdmark-tabs"><div class="mdmark-tablist" role="tablist" style="display: flex; flex-wrap: nowrap; overflow-x: auto; width: 320px; padding: 0">${buttons}</div></div>`;
-}
+};
 
 /** 描いた要素の中の並び */
-function tablistOf(root: HTMLElement): HTMLElement {
+const tablistOf = (root: HTMLElement): HTMLElement => {
   const tablist = root.querySelector<HTMLElement>('[role="tablist"]');
   if (!tablist) {
     throw new Error("並びが無い");
   }
   return tablist;
-}
+};
 
 /** 並びを包む要素の、向きの端のボタン */
-function scrollButtonOf(
+const scrollButtonOf = (
   tablist: HTMLElement,
   dir: "start" | "end",
-): HTMLButtonElement {
+): HTMLButtonElement => {
   const button = tablist.parentElement?.querySelector<HTMLButtonElement>(
     `.mdmark-tablist-scroll[data-dir="${dir}"]`,
   );
@@ -573,25 +576,25 @@ function scrollButtonOf(
     throw new Error(`端のボタンが無い: ${dir}`);
   }
   return button;
-}
+};
 
 /** 並びの位置のタブを選んだ状態にする */
-function markSelected(tablist: HTMLElement, selected: number): void {
+const markSelected = (tablist: HTMLElement, selected: number): void => {
   tablist
     .querySelectorAll<HTMLElement>('[role="tab"]')
     .forEach((tab, index) => {
       tab.setAttribute("aria-selected", String(index === selected));
     });
-}
+};
 
 /** 位置のタブのボタン */
-function tabAt(tablist: HTMLElement, index: number): HTMLElement {
+const tabAt = (tablist: HTMLElement, index: number): HTMLElement => {
   const tab = tablist.querySelectorAll<HTMLElement>('[role="tab"]')[index];
   if (!tab) {
     throw new Error(`タブが無い: ${index}`);
   }
   return tab;
-}
+};
 
 // 右の外にある選んだタブを入れる（正常系）
 test("test_reveal_selected_tab", async () => {
@@ -756,21 +759,21 @@ test("test_attach_tablist_scroll_when_detached", async () => {
 });
 
 /** 7 つの長いタブ名のタブ 1 組の HTML（`attribute` を `mdmark-tabs` に付ける） */
-function manyTabsHtml(attribute: string): string {
+const manyTabsHtml = (attribute: string): string => {
   const panels = Array.from(
     { length: 7 },
     (_, index) =>
       `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">第 ${index + 1} 章 とても長いタブ名</p><p>第 ${index + 1} 章の中身</p></div>`,
   ).join("");
   return `<div class="mdmark-tabs"${attribute}>${panels}</div>`;
-}
+};
 
 /** 並びが `mdmark-tablist-wrap` に包まれ、7 つ目のタブが並びの見える範囲に入っている */
-function expectRevealedInWrap(
+const expectRevealedInWrap = (
   root: HTMLElement,
   lists: HTMLElement[],
   index: number,
-): void {
+): void => {
   const tablist = lists[index];
   if (!tablist) {
     throw new Error(`並びが無い: ${index}`);
@@ -786,7 +789,7 @@ function expectRevealedInWrap(
   ).getBoundingClientRect();
   expect(tab.left).toBeGreaterThanOrEqual(list.left - 1);
   expect(tab.right).toBeLessThanOrEqual(list.right + 1);
-}
+};
 
 // はみ出す並びで選んだタブを見える範囲へ入れ、data-wrap のタブ群には付けない（正常系）
 test("test_attach_tabs_when_tablist_overflows", async () => {

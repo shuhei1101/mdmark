@@ -13,40 +13,40 @@ const loadRows = () =>
   );
 
 /** 単語の区切り（本番の `mount` と同じ） */
-function createSegmenter(): Intl.Segmenter {
+const createSegmenter = (): Intl.Segmenter => {
   return new Intl.Segmenter("ja", { granularity: "word" });
-}
+};
 
 /** Markdown を既定の設定で描いた中身を、画面に配置する前の断片として返却する（元の行番号を残す） */
-function renderFragment(markdown: string): DocumentFragment {
+const renderFragment = (markdown: string): DocumentFragment => {
   const config = resolveConfig({ config: { features: {} } });
   const template = document.createElement("template");
   template.innerHTML = renderDocument({ markdown, config }).html;
   return template.content;
-}
+};
 
 /** Markdown を描いた中身から、セレクタに該当する最初の要素を返却する */
-function renderElement(markdown: string, selector: string): HTMLElement {
+const renderElement = (markdown: string, selector: string): HTMLElement => {
   const element = renderFragment(markdown).querySelector<HTMLElement>(selector);
   if (element === null) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
-}
+};
 
 /** HTML の文字列を要素の並びにする */
-function parse(html: string | undefined): HTMLElement {
+const parse = (html: string | undefined): HTMLElement => {
   const holder = document.createElement("div");
   holder.innerHTML = html ?? "";
   return holder;
-}
+};
 
 /** 読み上げない空きの行を除いた行の `data-kind` の並び */
-function kindsOf(lines: Iterable<Element>): Array<string | null> {
+const kindsOf = (lines: Iterable<Element>): Array<string | null> => {
   return [...lines]
     .filter((line) => line.getAttribute("aria-hidden") !== "true")
     .map((line) => line.getAttribute("data-kind"));
-}
+};
 
 /** 項目の箇条書きの Markdown */
 const list = (items: string[]): string =>

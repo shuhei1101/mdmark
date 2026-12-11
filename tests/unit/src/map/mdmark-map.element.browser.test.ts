@@ -52,25 +52,25 @@ type MapElement = HTMLElement & {
 };
 
 /** ページに配置した <mdmark-map> */
-function createMap(): MapElement {
+const createMap = (): MapElement => {
   const element = document.createElement("mdmark-map") as MapElement;
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 描き終えるまで待つ（部品のモジュールの読み込みを含む） */
-async function settled(element: HTMLElement): Promise<void> {
+const settled = async (element: HTMLElement): Promise<void> => {
   await vi.waitFor(() =>
     expect(
       element.querySelector('figure.mdmark-diagram[data-diagram="map"]') ??
         element.querySelector(".mdmark-notice"),
     ).not.toBeNull(),
   );
-}
+};
 
 /** 要素の中央をポインターで押す */
-function press(target: Element): void {
+const press = (target: Element): void => {
   const box = target.getBoundingClientRect();
   const point = {
     bubbles: true,
@@ -82,16 +82,16 @@ function press(target: Element): void {
   target.dispatchEvent(new PointerEvent("pointerdown", point));
   window.dispatchEvent(new PointerEvent("pointerup", point));
   target.dispatchEvent(new MouseEvent("click", point));
-}
+};
 
 /** 図の外に描かれた本文（図の枠と通知ブロックのほかの段落） */
-function strayParagraphs(element: HTMLElement): Element[] {
+const strayParagraphs = (element: HTMLElement): Element[] => {
   return [...element.querySelectorAll("p")].filter(
     (paragraph) =>
       !paragraph.closest("figure.mdmark-diagram") &&
       !paragraph.closest(".mdmark-notice"),
   );
-}
+};
 
 // Mermaid と補足から構成図を描き、ノードの押下を送信する（正常系）
 test("test_render_now", async () => {

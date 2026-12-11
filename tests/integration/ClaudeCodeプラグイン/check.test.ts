@@ -18,22 +18,22 @@ const { connectHttp } = useMcpServers();
 type Issue = { file: string; where: string; kind: string; message: string };
 
 /** ずれを `mdmark check` の出力の行にする */
-function toLine(issue: Issue): string {
+const toLine = (issue: Issue): string => {
   const place =
     issue.where === "" ? issue.file : `${issue.file}:${issue.where}`;
   return `${place}: ${issue.kind}: ${issue.message}`;
-}
+};
 
 /** フォルダの下のファイルの中身を、パスと並べて読み込む */
-async function snapshot({
+const snapshot = async ({
   dir,
   paths,
 }: {
   dir: string;
   paths: string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   return Promise.all(paths.map((path) => readFile(join(dir, path), "utf8")));
-}
+};
 
 // ずれの無いフォルダで空の一覧を返却する（正常系）
 test("test_normal", async () => {

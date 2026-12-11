@@ -42,14 +42,14 @@ test("test_source", async () => {
 });
 
 /** プレビューの前と後の位置 */
-async function sidesOf(page: Awaited<ReturnType<typeof holder.openStory>>) {
+const sidesOf = async (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   return page.evaluate(() => {
     const [first, second] = [
       ...document.querySelectorAll(".mdmark-diff-side"),
     ].map((element) => element.getBoundingClientRect());
     return { first, second };
   });
-}
+};
 
 // プレビューで前と後を横に並べる（PreviewSide）
 test("test_preview_side", async () => {

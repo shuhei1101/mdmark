@@ -15,10 +15,10 @@ const BRAND_CSS = "h1 { color: #c00; }\n";
 const OTHER_CSS = "h1 { color: #00c; }\n";
 
 /** テンプレート `brand` を 1 つ登録した端末の設定と、`/work/mdmark.config.yaml` と `/work/docs` を持つ作業のフォルダ */
-async function createFixture(): Promise<{
+const createFixture = async (): Promise<{
   env: Record<string, string>;
   work: string;
-}> {
+}> => {
   const settingsDir = await createTempDir();
   await writeFiles({
     root: settingsDir,
@@ -39,7 +39,7 @@ async function createFixture(): Promise<{
     },
   });
   return { env: { MDMARK_CONFIG: join(settingsDir, "settings.yaml") }, work };
-}
+};
 
 // 最も近い設定ファイルのフォルダへコピーし、theme に記載する値を返却する（正常系）
 test("test_normal", async () => {

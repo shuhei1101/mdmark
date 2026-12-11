@@ -17,7 +17,7 @@ const DOC_ID = "panel-setup";
 const bubbles: HTMLElement[] = [];
 
 /** 修正と削除を持つ読み込みと保存の関数 */
-function createStore() {
+const createStore = () => {
   return {
     load: vi.fn(async () => []),
     save: vi.fn(async () => {
@@ -28,13 +28,13 @@ function createStore() {
     ),
     remove: vi.fn(async (_target: { docId: string; id: string }) => {}),
   };
-}
+};
 
 /** `一つ目`・`二つ目` の 2 件の吹き出しをページに配置して操作を付け、吹き出しと記録を返却する */
-async function setup(options?: {
+const setup = async (options?: {
   store?: ReturnType<typeof createStore>;
   isActive?: () => boolean;
-}) {
+}) => {
   const { attachCommentActions } = await loadBubble();
   const { renderCommentBubble } = await loadParts();
   const template = document.createElement("template");
@@ -60,50 +60,50 @@ async function setup(options?: {
     onRemoved,
   });
   return { bubble, store, onUpdated, onRemoved, actions };
-}
+};
 
 /** 吹き出しの `li` を並んだ順に返却する */
-function items(bubble: HTMLElement): HTMLElement[] {
+const items = (bubble: HTMLElement): HTMLElement[] => {
   return [...bubble.querySelectorAll<HTMLElement>(".mdmark-comment-list > li")];
-}
+};
 
 /** 要素の中のセレクタに合う要素を返却する（無ければ例外） */
-function find(parent: Element | undefined, selector: string): HTMLElement {
+const find = (parent: Element | undefined, selector: string): HTMLElement => {
   const element = parent?.querySelector<HTMLElement>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
-}
+};
 
 /** 本文の欄を返却する */
-function field(item: HTMLElement | undefined): HTMLTextAreaElement {
+const field = (item: HTMLElement | undefined): HTMLTextAreaElement => {
   return find(item, "textarea") as HTMLTextAreaElement;
-}
+};
 
 /** 本文の欄に記載する */
-function type(item: HTMLElement | undefined, body: string): void {
+const type = (item: HTMLElement | undefined, body: string): void => {
   const textarea = field(item);
   textarea.value = body;
   textarea.dispatchEvent(new Event("input", { bubbles: true }));
-}
+};
 
 /** `console.error` に出た引数を 1 つの文字にする */
-function loggedText(spy: { mock: { calls: unknown[][] } }): string {
+const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
   return spy.mock.calls
     .flat()
     .map((value) => (value instanceof Error ? value.message : String(value)))
     .join(" ");
-}
+};
 
 /** 合図で解決する Promise と、その解決の関数 */
-function deferred(): { promise: Promise<void>; resolve: () => void } {
+const deferred = (): { promise: Promise<void>; resolve: () => void } => {
   let resolve: () => void = () => {};
   const promise = new Promise<void>((done) => {
     resolve = done;
   });
   return { promise, resolve };
-}
+};
 
 afterEach(() => {
   for (const bubble of bubbles.splice(0)) {

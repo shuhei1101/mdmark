@@ -7,7 +7,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** ボタンの属性と、線・地の色 */
-async function readToggle(id: string) {
+const readToggle = async (id: string) => {
   const page = await holder.openStory(id);
   const button = page.locator(".mdmark-diff-toggle");
   const info = await button.evaluate((element) => {
@@ -22,7 +22,7 @@ async function readToggle(id: string) {
     };
   });
   return { page, button, info };
-}
+};
 
 // 差分を閉じている間は、アイコンと「変更表示」を出す（Closed）
 test("test_closed", async () => {

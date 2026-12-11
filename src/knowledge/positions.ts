@@ -40,12 +40,12 @@ const DROPPED_TAGS = new Set([
 ]);
 
 /** 本文の位置の実体参照が、照合した文字の位置から始まる文字に戻るなら、実体参照とその戻した文字 */
-function entityAt(options: {
+const entityAt = (options: {
   body: string;
   at: number;
   text: string;
   position: number;
-}): { entity: string; decoded: string } | undefined {
+}): { entity: string; decoded: string } | undefined => {
   const { body, at, text, position } = options;
   if (body[at] !== "&") {
     return undefined;
@@ -60,15 +60,15 @@ function entityAt(options: {
   return decoded !== entity && text.startsWith(decoded, position)
     ? { entity, decoded }
     : undefined;
-}
+};
 
 /** 照合した文字を本文へ当てる 1 歩: 当てた文字ごとの本文の位置と、次の本文の位置と照合した文字の位置 */
-function alignStep(options: {
+const alignStep = (options: {
   body: string;
   text: string;
   at: number;
   position: number;
-}): { offsets: number[]; at: number; position: number } {
+}): { offsets: number[]; at: number; position: number } => {
   const { body, text, at, position } = options;
   // 本文の最後まで探しても該当しない文字は、本文の終わりを指す
   if (at >= body.length) {
@@ -93,14 +93,14 @@ function alignStep(options: {
   }
   // どれにも該当しない本文の文字（記法の記号・字下げ・引用のマーカー）は飛ばす
   return { offsets: [], at: at + 1, position };
-}
+};
 
 /** 本文の位置 `cursor` から、照合した文字を 1 文字ずつ本文へ当て、各文字の本文の位置と当て終えた位置を返却する */
-export function alignText(options: {
+export const alignText = (options: {
   body: string;
   cursor: number;
   text: string;
-}): { offsets: number[]; end: number } {
+}): { offsets: number[]; end: number } => {
   const { body, text } = options;
   const offsets: number[] = [];
   let at = options.cursor;
@@ -113,14 +113,14 @@ export function alignText(options: {
   }
   offsets.push(at);
   return { offsets, end: at };
-}
+};
 
 /** リンクのタイトルの引用符なら、閉じの引用符の位置（引用符でないか閉じが無ければ `position`）。引用符の中の括弧は数えない */
-function skipTitleQuote(options: {
+const skipTitleQuote = (options: {
   body: string;
   position: number;
   open: string;
-}): number {
+}): number => {
   const { body, position, open } = options;
   const char = body[position] ?? "";
   const quote =
@@ -132,15 +132,15 @@ function skipTitleQuote(options: {
   }
   const quoteEnd = body.indexOf(char, position + 1);
   return quoteEnd >= 0 ? quoteEnd : position;
-}
+};
 
 /** `at` の開き括弧から、入れ子を数えて閉じ括弧の次の位置を返却する。閉じが無いときは開き括弧の次の位置 */
-function skipGroup(options: {
+const skipGroup = (options: {
   body: string;
   at: number;
   open: string;
   close: string;
-}): number {
+}): number => {
   const { body, at, open, close } = options;
   let depth = 0;
   for (let position = at; position < body.length; position++) {
@@ -159,10 +159,10 @@ function skipGroup(options: {
     }
   }
   return at + 1;
-}
+};
 
 /** `from` 以降で行の中身が始まる位置を返却する。リストのマーカー・引用のマーカー・字下げを飛ばし、見つからなければ `from` */
-function locateLine({
+const locateLine = ({
   body,
   from,
   line,
@@ -170,14 +170,14 @@ function locateLine({
   body: string;
   from: number;
   line: string;
-}): number {
+}): number => {
   const text = line.trimEnd();
   if (text === "") {
     return from;
   }
   const at = body.indexOf(text, from);
   return at < 0 ? from : at;
-}
+};
 
 /** 行内のトークンの子を本文へ当てる間に参照する、本文と行内のトークンの行 */
 type InlineContext = {
@@ -192,13 +192,13 @@ type InlineContext = {
 type Advance = (child: Token, cursor: number, context: InlineContext) => number;
 
 /** `[`・`(` で始まるリンク先・参照の名前を飛ばした位置 */
-function skipDestination({
+const skipDestination = ({
   body,
   cursor,
 }: {
   body: string;
   cursor: number;
-}): number {
+}): number => {
   if (body[cursor] === "(") {
     return skipGroup({ body, at: cursor, open: "(", close: ")" });
   }
@@ -206,10 +206,10 @@ function skipDestination({
     return skipGroup({ body, at: cursor, open: "[", close: "]" });
   }
   return cursor;
-}
+};
 
 /** 開きと同じ長さのバッククォートの連なりの閉じの次の位置（無ければ `undefined`） */
-function codeClose({
+const codeClose = ({
   body,
   from,
   length,
@@ -217,7 +217,7 @@ function codeClose({
   body: string;
   from: number;
   length: number;
-}): number | undefined {
+}): number | undefined => {
   let at = from;
   while (at < body.length) {
     const next = body.indexOf("`", at);
@@ -234,7 +234,7 @@ function codeClose({
     at = run;
   }
   return undefined;
-}
+};
 
 /** 行内のコード: 同じ長さのバッククォートの連なりが閉じ */
 const advanceCode: Advance = (child, cursor, { body }) => {
@@ -316,11 +316,11 @@ const ADVANCES = new Map<string, Advance>([
 ]);
 
 /** 行内のトークンの子を頭から本文へ当て、照合してよい `text` の子ごとに各文字の本文の位置を返却する */
-export function inlineOffsets(options: {
+export const inlineOffsets = (options: {
   body: string;
   inline: Token;
   start: number;
-}): { byChild: Map<number, number[]>; end: number } {
+}): { byChild: Map<number, number[]>; end: number } => {
   const { body, inline } = options;
   const keep = new Set(matchableChildren(inline));
   const byChild = new Map<number, number[]>();
@@ -344,10 +344,10 @@ export function inlineOffsets(options: {
     cursor = aligned.end;
   });
   return { byChild, end: cursor };
-}
+};
 
 /** `from` の次から、同じ名前の要素の入れ子を数えて閉じタグの次の位置を返却する。閉じが無いときは文字列の終わり */
-function elementEnd({
+const elementEnd = ({
   html,
   from,
   name,
@@ -355,7 +355,7 @@ function elementEnd({
   html: string;
   from: number;
   name: string;
-}): number {
+}): number => {
   const pattern = new RegExp(
     `<(/?)${name}(?![A-Za-z0-9-])((?:"[^"]*"|'[^']*'|[^'">])*)>`,
     "gi",
@@ -373,7 +373,7 @@ function elementEnd({
     }
   }
   return html.length;
-}
+};
 
 /** 伏せる範囲と、開いている要素の名前（外側から） */
 type MaskState = { hidden: Uint8Array; open: string[] };
@@ -447,7 +447,7 @@ const MASKERS: Masker[] = [
 ];
 
 /** 位置から始まる `<` の範囲を伏せ、伏せた次の位置を返却する（どれも始まらなければ `undefined`） */
-function maskMarkup({
+const maskMarkup = ({
   html,
   at,
   state,
@@ -455,7 +455,7 @@ function maskMarkup({
   html: string;
   at: number;
   state: MaskState;
-}): number | undefined {
+}): number | undefined => {
   for (const mask of MASKERS) {
     const next = mask(html, at, state);
     if (next !== undefined) {
@@ -463,10 +463,10 @@ function maskMarkup({
     }
   }
   return undefined;
-}
+};
 
 /** 埋め込んだ HTML のうち、照合に渡らない範囲を、どの文字にも該当しない文字で伏せた同じ長さの文字列を返却する */
-export function maskEmbeddedHtml(html: string): string {
+export const maskEmbeddedHtml = (html: string): string => {
   const state: MaskState = { hidden: new Uint8Array(html.length), open: [] };
   let at = 0;
   while (at < html.length) {
@@ -487,4 +487,4 @@ export function maskEmbeddedHtml(html: string): string {
     masked += state.hidden[position] ? MASK_CHAR : html[position];
   }
   return masked;
-}
+};

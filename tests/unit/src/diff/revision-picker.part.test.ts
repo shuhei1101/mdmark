@@ -36,7 +36,7 @@ const NORMAL = {
 type Option = { attributes: string; text: string };
 
 /** `ラベルの文字` を持つ label が指す select の選択肢を返却する */
-function optionsOf(html: string, labelText: string): Map<string, Option> {
+const optionsOf = (html: string, labelText: string): Map<string, Option> => {
   const label = /<label[^>]*for="([^"]+)"[^>]*>([^<]*)<\/label>/g;
   let id: string | undefined;
   for (let match = label.exec(html); match; match = label.exec(html)) {
@@ -57,7 +57,7 @@ function optionsOf(html: string, labelText: string): Map<string, Option> {
     }
   }
   return options;
-}
+};
 
 /** 選択肢が属性を持つか */
 const has = (option: Option | undefined, attribute: string): boolean =>

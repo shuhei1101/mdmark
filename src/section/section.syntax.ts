@@ -24,23 +24,23 @@ type SectionWriter = {
 };
 
 /** セクションの中身の閉じ。タブの先頭の数が今のセクションの数を超えないよう統一する */
-function closeBody(writer: SectionWriter): void {
+const closeBody = (writer: SectionWriter): void => {
   const { levels, tabBases } = writer;
   levels.pop();
   writer.out.push(ownBlock({ state: writer.state, html: "</div>" }));
   for (let i = 0; i < tabBases.length; i++) {
     tabBases[i] = Math.min(tabBases[i] ?? 0, levels.length);
   }
-}
+};
 
 /** タブの境界を読む。タブの中身の中で開いたセクションを、中身の終わりで閉じる */
-function readTabBoundary({
+const readTabBoundary = ({
   writer,
   boundary,
 }: {
   writer: SectionWriter;
   boundary: NonNullable<ReturnType<typeof tabBoundaryOf>>;
-}): void {
+}): void => {
   const { levels, tabBases } = writer;
   if (boundary === "start") {
     tabBases.push(levels.length);
@@ -52,24 +52,24 @@ function readTabBoundary({
   if (boundary === "end") {
     tabBases.pop();
   }
-}
+};
 
 /** 見出しの階層と同じか深いセクションを閉じる */
-function closeDeeper({
+const closeDeeper = ({
   writer,
   level,
 }: {
   writer: SectionWriter;
   level: number;
-}): void {
+}): void => {
   const { levels } = writer;
   while (levels.length && (levels[levels.length - 1] ?? 0) >= level) {
     closeBody(writer);
   }
-}
+};
 
 /** 見出しの後ろにセクションの中身の開きを配置し、セクションを開く。見出しの直後の `section` のマーカーの `open`（省くと `true`）で開閉を決める */
-function openSection({
+const openSection = ({
   writer,
   heading,
   section,
@@ -77,7 +77,7 @@ function openSection({
   writer: SectionWriter;
   heading: { token: Token; inline: Token; level: 1 | 2 | 3 | 4 };
   section: Mark | undefined;
-}): void {
+}): void => {
   const { token, inline, level } = heading;
   const html = renderSection({
     level,
@@ -99,10 +99,10 @@ function openSection({
     ownBlock({ state: writer.state, html: body }),
   );
   writer.levels.push(level);
-}
+};
 
 /** 最上位の見出し 1 つを読み、h1〜h4 ならセクションを開く。読んだ後に飛ばすトークンの数（見出しの 3 つのトークンと、使用したマーカー）を返却する */
-function readHeading({
+const readHeading = ({
   writer,
   tokens,
   index,
@@ -110,7 +110,7 @@ function readHeading({
   writer: SectionWriter;
   tokens: Token[];
   index: number;
-}): number {
+}): number => {
   const token = tokens[index] as Token;
   const level = Number(token.tag.slice(1));
   closeDeeper({ writer, level });
@@ -127,10 +127,10 @@ function readHeading({
     section,
   });
   return section ? 3 : 2;
-}
+};
 
 /** `sections` がオンなら、h1〜h4 の見出しの後ろから次の同じか上の階層の見出しの前までをセクションの中身の要素で囲む。タブの中身の中で開いたセクションは、次の見出しより前にその中身が終わるときは中身の終わりで閉じる（タブの外で開いたセクションはタブをまたいで続く） */
-export function wrapSections(state: StateCore): void {
+export const wrapSections = (state: StateCore): void => {
   if (!featureOn({ state, name: "sections" })) {
     return;
   }
@@ -152,4 +152,4 @@ export function wrapSections(state: StateCore): void {
     closeBody(writer);
   }
   state.tokens = writer.out;
-}
+};

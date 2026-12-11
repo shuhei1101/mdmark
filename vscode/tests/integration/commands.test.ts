@@ -56,11 +56,11 @@ type Contributes = {
 };
 
 /** 拡張機能が追加するもの */
-function contributes(): Contributes {
+const contributes = (): Contributes => {
   const extension = vscode.extensions.getExtension(EXTENSION_ID);
   assert.ok(extension, "拡張機能が見つからない");
   return extension.packageJSON.contributes as Contributes;
-}
+};
 
 suite("コマンドと通知の入口", () => {
   // コマンドの表示名・カテゴリ・登録

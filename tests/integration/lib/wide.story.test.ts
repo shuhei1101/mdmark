@@ -8,7 +8,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 帯のボタンと範囲の状態 */
-async function readWide(page: Page) {
+const readWide = async (page: Page) => {
   return page.evaluate(() => {
     const button = document.querySelector(".mdmark-wide-toggle");
     const shown = (selector: string) => {
@@ -28,7 +28,7 @@ async function readWide(page: Page) {
         ?.getAttribute("data-state"),
     };
   });
-}
+};
 
 // 広げた状態は、ボタンに縮めるアイコンだけを出す（Wide）
 test("test_wide", async () => {

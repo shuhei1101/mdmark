@@ -7,24 +7,24 @@ import { CliError } from "./errors.ts";
 const execFileAsync = promisify(execFile);
 
 /** 比べる基準を参照できないときの文。ref を修正するか、履歴を取得する修正方法を添える */
-function unresolvableBase({
+const unresolvableBase = ({
   base,
   reason,
 }: {
   base: string;
   reason: string;
-}): CliError {
+}): CliError => {
   return new CliError(
     `比べる基準 ${base} を参照できません（${reason}）。ref を修正するか、履歴を取得してください（CI の checkout は fetch-depth: 0）。`,
   );
-}
+};
 
 /** フォルダで git を 1 回呼び、標準出力を返却する。引数は配列で指定し、シェルを経由しない。失敗したら `base` を参照できない誤りにする */
-async function runGit(options: {
+const runGit = async (options: {
   cwd: string;
   base: string;
   args: string[];
-}): Promise<string> {
+}): Promise<string> => {
   const { cwd, base, args } = options;
   try {
     const { stdout } = await execFileAsync("git", args, {
@@ -40,22 +40,22 @@ async function runGit(options: {
     const reason = (failure.stderr ?? failure.message).trim().split("\n")[0];
     throw unresolvableBase({ base, reason: reason || "git が失敗しました" });
   }
-}
+};
 
 /** NUL 区切りの出力を、空の要素を除いたパスの並びにする */
-function splitPaths(output: string): string[] {
+const splitPaths = (output: string): string[] => {
   return output.split("\0").filter((path) => path !== "");
-}
+};
 
 /** git の ref と HEAD の merge-base から作業ツリーまでに変わったファイルと、git が管理していない新しいファイルを、索引のフォルダからの相対パス（区切りは `/`）で返却する */
-export async function changedPathsSince(options: {
+export const changedPathsSince = async (options: {
   /** git を呼ぶフォルダ（設定ファイルのフォルダ） */
   cwd: string;
   /** 比べる基準の ref */
   base: string;
   /** 索引のファイルのフォルダの絶対パス */
   indexDir: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const { cwd, base, indexDir } = options;
   // `-` で始まる ref は git のオプションと読み込まれるため、参照できないものとして扱う
   if (base.startsWith("-")) {
@@ -90,4 +90,4 @@ export async function changedPathsSince(options: {
     ),
   );
   return [...paths];
-}
+};

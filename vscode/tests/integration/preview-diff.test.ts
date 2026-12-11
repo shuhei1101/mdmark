@@ -55,7 +55,7 @@ type DiffView = {
 };
 
 /** 見出しで区切った 10 のセクションを持つ長い Markdown。`edit` が `true` のとき、5 番目のセクションの最初の段落を削除し、8 番目のセクションの末尾に段落を追加する */
-function longDocument(edit: boolean): string {
+const longDocument = (edit: boolean): string => {
   return Array.from({ length: 10 }, (...[_, index]) => {
     const section = index + 1;
     const paragraphs = Array.from(
@@ -71,16 +71,16 @@ function longDocument(edit: boolean): string {
       ...paragraphs.flatMap((p) => [p, ""]),
     ].join("\n");
   }).join("\n");
-}
+};
 
 /** 新しいリポジトリに `before` をコミットして `guide.md` を配置する。`after` があれば、作業ツリーの `guide.md` を `after` に書き換える（保存した状態でステージはしない） */
-async function createDiffRepo({
+const createDiffRepo = async ({
   before,
   after,
 }: {
   before: string;
   after?: string;
-}): Promise<DiffView> {
+}): Promise<DiffView> => {
   serial += 1;
   const name = `diff-repo-${serial}`;
   const dir = await createRepo({ name, files: { "guide.md": before } });
@@ -89,10 +89,12 @@ async function createDiffRepo({
     await writeFixture({ relative, content: after });
   }
   return { dir, modified: vscode.Uri.file(join(dir, "guide.md")), relative };
-}
+};
 
 /** 作業ツリーの変更の差分ビュー（変更前は `HEAD`、変更後は作業ツリーのファイル）を開き、プレビューを横に開いて最初の描画を待つ */
-async function openWorkingTreePreview(view: DiffView): Promise<RecordedPanel> {
+const openWorkingTreePreview = async (
+  view: DiffView,
+): Promise<RecordedPanel> => {
   await openDiffView({
     original: await gitUri({ file: view.modified, ref: "HEAD" }),
     modified: view.modified,
@@ -101,16 +103,16 @@ async function openWorkingTreePreview(view: DiffView): Promise<RecordedPanel> {
   const record = lastPanel();
   await waitForRendered(record);
   return record;
-}
+};
 
 /** 変更後の側のエディタで、`line` の行を先頭にして、止まった先頭の行を返却する。差分エディタでは `AtTop` が指定した行の手前に空ける行数が通常のエディタと違うため、`line` が先頭になるまで手前の行数を替えて試す */
-async function revealAtTop({
+const revealAtTop = async ({
   editor,
   line,
 }: {
   editor: vscode.TextEditor;
   line: number;
-}): Promise<number> {
+}): Promise<number> => {
   let start = -1;
   for (const offset of [4, 3, 5, 2, 1, 0]) {
     const target = line + offset;
@@ -124,30 +126,30 @@ async function revealAtTop({
     }
   }
   return start;
-}
+};
 
 /** 狭い幅の右側の目次を上端の帯にしているときの、帯の下端（帯が無いときは 0）。帯は 1 行分の高さで、広い幅の右の列は画面の高さいっぱいの縦長 */
-async function bandBottom(): Promise<number> {
+const bandBottom = async (): Promise<number> => {
   const [aside] = await inspect({ selector: ".mdmark-side-toc" });
   return aside !== undefined && aside.height < 120
     ? aside.top + aside.height
     : 0;
-}
+};
 
 /** 追加・削除のブロックが出るのを待つ */
-async function waitForBlocks(selector: string): Promise<void> {
+const waitForBlocks = async (selector: string): Promise<void> => {
   await waitFor({
     condition: async () => (await inspect({ selector: selector })).length > 0,
     options: {
       message: `${selector} が出ない`,
     },
   });
-}
+};
 
 /** `selector` に該当する要素の文字を並べて返却する */
-async function texts(selector: string): Promise<string[]> {
+const texts = async (selector: string): Promise<string[]> => {
   return (await inspect({ selector: selector })).map((item) => item.text);
-}
+};
 
 suite("差分ビューの変更をプレビューで確認する", () => {
   suiteSetup(() => {

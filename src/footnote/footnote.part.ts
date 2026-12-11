@@ -43,12 +43,12 @@ export const FOOTNOTE_BODY_OPEN = '<span class="mdmark-fn-tip-body">';
 const BACK_LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
 /** 中身がリンク（`a` 要素）を持つか */
-function hasLink(bodies: string[]): boolean {
+const hasLink = (bodies: string[]): boolean => {
   return bodies.some((body) => /<a\s/i.test(body));
-}
+};
 
 /** 本文の脚注の番号と、隣のツールチップの HTML を返却する。`bodies` は描いた HTML なのでエスケープしない */
-export function renderFootnoteRef(options: {
+export const renderFootnoteRef = (options: {
   /** 脚注の番号 */
   number: number;
   /** その脚注の何回目の参照か（0 から） */
@@ -61,7 +61,7 @@ export function renderFootnoteRef(options: {
   kind?: FootnoteKind;
   /** 文字を挟まずに脚注の番号か注記のマーカーの直後に続く参照か */
   afterRef?: boolean;
-}): string {
+}): string => {
   const {
     number,
     refIndex = 0,
@@ -84,19 +84,19 @@ export function renderFootnoteRef(options: {
     .map((body) => `${FOOTNOTE_BODY_OPEN}${body}</span>`)
     .join("");
   return `<sup class="${classes}"><a class="mdmark-fn-link" id="${names.refId}${number}-${refIndex}" href="#${names.itemId}${number}" ${pointer}><span class="mdmark-visually-hidden">${names.label} </span>${number}</a><span class="mdmark-fn-tip" id="${tipId}" ${role}><span class="mdmark-fn-tip-frame"><span class="mdmark-fn-tip-title">${label}</span>${items}</span></span></sup>`;
-}
+};
 
 /** 参照 1 つへ戻るリンクの行き先 */
 export type FootnoteBackRef = { href: string; owner?: string };
 
 /** 参照 1 つへ戻るリンクの HTML を返却する */
-function renderBackLink(options: {
+const renderBackLink = (options: {
   label: string;
   number: number;
   index: number;
   count: number;
   ref: FootnoteBackRef;
-}): string {
+}): string => {
   const { label: name, number, index, count, ref } = options;
   const several = count > 1;
   const label = several
@@ -108,10 +108,10 @@ function renderBackLink(options: {
       ? ""
       : ` data-note-owner="${escapeHtml(ref.owner)}"`;
   return `<a class="mdmark-fn-back" href="${escapeHtml(ref.href)}"${owner} aria-label="${label}">${iconSvg("corner-up-left")}${letter}</a>`;
-}
+};
 
 /** 文書の末尾に配置する、閉じた脚注の一覧の HTML を返却する。項目が無ければ空文字。`html` は描いた HTML なのでエスケープしない */
-export function renderFootnotes(options: {
+export const renderFootnotes = (options: {
   /** 脚注の項目（番号の順）。`refs` があれば `refCount` の代わりに戻るリンクの行き先にする */
   items: Array<{
     number: number;
@@ -123,7 +123,7 @@ export function renderFootnotes(options: {
   open?: boolean;
   /** 脚注の一覧か注記の一覧か */
   kind?: FootnoteKind;
-}): string {
+}): string => {
   const { items, open = false, kind = "footnote" } = options;
   const names = KINDS[kind];
   if (items.length === 0) {
@@ -157,4 +157,4 @@ export function renderFootnotes(options: {
     })
     .join("");
   return `<details class="mdmark-footnotes${names.listClass}"${open ? " open" : ""}><summary>${names.label}（${items.length} 件）</summary><ol class="mdmark-footnotes-list">${lis}</ol></details>`;
-}
+};

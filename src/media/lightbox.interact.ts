@@ -17,14 +17,16 @@ const CLICK_SLOP = 4;
 const ZOOM_EPSILON = 0.001;
 
 /** HTML 文字列の最初の要素を作る */
-function elementFrom<T extends Element>(html: string): T {
+const elementFrom = <T extends Element>(html: string): T => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as T;
-}
+};
 
 /** `root` の中の拡大のボタンを文書の順に並べ、今の配色で隠れている図の中のものを除いて返却する */
-export function collectLightboxImages(root: HTMLElement): HTMLButtonElement[] {
+export const collectLightboxImages = (
+  root: HTMLElement,
+): HTMLButtonElement[] => {
   return ownedElements<HTMLButtonElement>({
     root,
     selector: OPENER_SELECTOR,
@@ -32,33 +34,33 @@ export function collectLightboxImages(root: HTMLElement): HTMLButtonElement[] {
     const figure = opener.closest("figure");
     return figure === null || getComputedStyle(figure).display !== "none";
   });
-}
+};
 
 /** 本文の画像を包む `figure` のキャプションの文字。無ければ空 */
-function captionOf(source: HTMLImageElement | null): string {
+const captionOf = (source: HTMLImageElement | null): string => {
   return (
     source?.closest("figure")?.querySelector("figcaption")?.textContent ?? ""
   );
-}
+};
 
 /** 本文の画像の URL・代替テキスト・キャプションを、拡大の画像とキャプションに写す */
-function copyImage({
+const copyImage = ({
   source,
   target,
 }: {
   source: HTMLImageElement | null;
   target: { img: HTMLImageElement; caption: HTMLElement };
-}): void {
+}): void => {
   const { img, caption } = target;
   img.src = source?.currentSrc || source?.src || "";
   img.alt = source?.alt ?? "";
   const text = captionOf(source);
   caption.textContent = text;
   caption.hidden = text === "";
-}
+};
 
 /** 画像を拡大のボタンで包み、押すとライトボックスで開いて切り替え・拡大・縮小・移動を付ける。削除する関数を返却する */
-export function attachLightbox(root: HTMLElement): () => void {
+export const attachLightbox = (root: HTMLElement): (() => void) => {
   const controller = new AbortController();
   const wrapped: Array<{ opener: HTMLButtonElement; img: HTMLImageElement }> =
     [];
@@ -276,4 +278,4 @@ export function attachLightbox(root: HTMLElement): () => void {
       opener.replaceWith(img);
     }
   };
-}
+};

@@ -10,7 +10,9 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 800, height: 360 };
 
 /** 本文とボタンの位置 */
-async function readLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
+const readLayout = async (
+  page: Awaited<ReturnType<typeof holder.openStory>>,
+) => {
   return page.evaluate(() => {
     const band = document.querySelector(".mdmark-config-band") as HTMLElement;
     const text = band.querySelector(
@@ -30,7 +32,7 @@ async function readLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
       position: getComputedStyle(band).position,
     };
   });
-}
+};
 
 // 設定ファイルを読み込めない行を通知し、「設定ファイルを開く」を横に並べる（Default）
 test("test_default", async () => {

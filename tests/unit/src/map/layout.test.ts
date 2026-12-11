@@ -26,7 +26,7 @@ const segmentCrosses = (a: [number, number], b: [number, number], r: Rect) => {
 };
 
 /** 構成図を読んで配置する */
-async function laid(
+const laid = async (
   view = {},
   overrides = {},
   {
@@ -38,7 +38,7 @@ async function laid(
     source?: string;
     measureText?: (text: string) => number;
   } = {},
-) {
+) => {
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const { parseFlowchart } = await loadFlowchart();
   return layoutMap({
@@ -50,7 +50,7 @@ async function laid(
       measureText: measureText ?? estimateTextWidth,
     },
   });
-}
+};
 
 // 重なりと横切りが無い（正常系）
 test("test_layout_map", async () => {

@@ -28,64 +28,67 @@ const loadInteractions = () => import("../../../../src/interact.ts");
 const detachers: Array<() => void> = [];
 
 /** 削除する関数を記録する（後始末で付けた順の逆に削除する） */
-function track(detach: () => void): void {
+const track = (detach: () => void): void => {
   detachers.push(detach);
-}
+};
 
 /** 付けたときの右側の目次の状態を作る */
-function createState(overrides: Partial<SideTocState> = {}): SideTocState {
+const createState = (overrides: Partial<SideTocState> = {}): SideTocState => {
   return { open: false, pinned: false, ...overrides };
-}
+};
 
 /** 本文の高さを稼ぐ段落を並べた Markdown を返却する（見出しを画面の上端へスクロールできるようにする） */
-function filler(count = 30): string {
+const filler = (count = 30): string => {
   return Array.from(
     { length: count },
     (_, index) => `段落 ${index + 1}\n`,
   ).join("\n");
-}
+};
 
 /** 右側の目次の中で `aria-current` を持つ項目の `href` を返却する */
-function currentHrefs(aside: HTMLElement): string[] {
+const currentHrefs = (aside: HTMLElement): string[] => {
   return [...aside.querySelectorAll('a[aria-current="location"]')].map(
     (link) => link.getAttribute("href") ?? "",
   );
-}
+};
 
 /** 右端の線が `data-current` を持つかを、上から順に返却する */
-function currentBars(aside: HTMLElement): boolean[] {
+const currentBars = (aside: HTMLElement): boolean[] => {
   return [...aside.querySelectorAll(".mdmark-side-toc-bar")].map((bar) =>
     bar.hasAttribute("data-current"),
   );
-}
+};
 
 /** 右側の目次の中の要素を返却する（無ければ例外） */
-function find<T extends HTMLElement>(aside: HTMLElement, selector: string): T {
+const find = <T extends HTMLElement>(
+  aside: HTMLElement,
+  selector: string,
+): T => {
   const element = aside.querySelector<T>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
-}
+};
 
 /** 本文の中の要素を返却する（無ければ例外） */
-function queryContent(root: HTMLElement, selector: string): HTMLElement {
+const queryContent = (root: HTMLElement, selector: string): HTMLElement => {
   const element = root.querySelector<HTMLElement>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
-}
+};
 
 /** セクションの ID の開閉のボタンの `aria-expanded` を、指定した順に返却する */
-function expandedStates(root: HTMLElement, ids: string[]): string[] {
+const expandedStates = (root: HTMLElement, ids: string[]): string[] => {
   return ids.map(
     (id) =>
       root
         .querySelector(`[aria-controls="section-${id}"]`)
         ?.getAttribute("aria-expanded") ?? "",
   );
-}
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -547,21 +550,21 @@ test("test_attach_side_toc_when_fold_all_moves_current", async () => {
 });
 
 /** ルートの文字の大きさ（px）。`--mdmark-space` などの rem を px にする */
-function rootFontSize(): number {
+const rootFontSize = (): number => {
   return Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-}
+};
 
 /** 見出しが 3 つの、画面より長い本文の Markdown を返却する */
-function longDocument(): string {
+const longDocument = (): string => {
   return ["一つ目", "二つ目", "三つ目"]
     .map((title) => `## ${title}\n\n${filler()}`)
     .join("\n");
-}
+};
 
 /** aside に入れた CSS 変数の値を返却する */
-function panelVariable(aside: HTMLElement, name: string): string {
+const panelVariable = (aside: HTMLElement, name: string): string => {
   return aside.style.getPropertyValue(name);
-}
+};
 
 // hover で開く目次の枠の位置を、見えている枠の上端と右端の線から決める（正常系）
 test("test_attach_side_toc_when_hover_panel_placed", async () => {
@@ -861,20 +864,23 @@ test("test_attach_side_toc_when_hover_edge_clamped", async () => {
 });
 
 /** 段落の HTML */
-function paragraph(text: string): string {
+const paragraph = (text: string): string => {
   return `<p>${text}</p>`;
-}
+};
 
 /** 見出しの HTML（`id` を持つ） */
-function heading(level: 1 | 2 | 3, text: string): string {
+const heading = (level: 1 | 2 | 3, text: string): string => {
   return `<h${level} id="${text}">${text}</h${level}>`;
-}
+};
 
 /** `renderDiffBlock` で包んだブロックの HTML */
-async function diffBlock(kind: "add" | "del", html: string): Promise<string> {
+const diffBlock = async (
+  kind: "add" | "del",
+  html: string,
+): Promise<string> => {
   const { renderDiffBlock } = await loadDiffBlocks();
   return renderDiffBlock({ kind, unit: "block", html });
-}
+};
 
 // 色分けしたブロックを持つセクションと、その祖先の見出しを集める（正常系）
 test("test_find_changed_headings", async () => {
@@ -1001,7 +1007,7 @@ const MARKDOWN_DOCUMENT = "# 手引き\n\n<!-- toc -->\n\n## 導入\n\n本文。
 const CONVERTED = "# 手引き\n\n- [導入](#導入)\n\n## 導入\n\n本文。\n";
 
 /** Markdown のボタンを出して右側の目次を付ける。変換する関数は CONVERTED を返却する */
-async function attachWithMarkdownButtons(markdown: string) {
+const attachWithMarkdownButtons = async (markdown: string) => {
   const { attachSideToc } = await loadSideToc();
   const { root } = createRoot(markdown);
   const pureMarkdown = vi.fn(async () => ({
@@ -1021,7 +1027,7 @@ async function attachWithMarkdownButtons(markdown: string) {
     throw new Error("右側の目次が無い");
   }
   return { root, aside: result.aside, pureMarkdown };
-}
+};
 
 // 変換した Markdown をクリップボードへ書き込み、アイコンと読み上げの文を戻す（正常系）
 test("test_attach_side_toc_when_markdown_copied", async () => {

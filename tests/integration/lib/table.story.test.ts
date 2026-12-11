@@ -19,24 +19,24 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 表のストーリーを開く */
-function open({
+const open = ({
   id,
   viewport,
 }: {
   id: string;
   viewport?: { width: number; height: number };
-}): Promise<Page> {
+}): Promise<Page> => {
   return holder.openStory(`parts-table--${id}`, viewport);
-}
+};
 
 /** 表の本文の行の指定した列の文字を、上から並べて返却する（隠れた行も含む） */
-function columnTexts({
+const columnTexts = ({
   page,
   column,
 }: {
   page: Page;
   column: number;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   return page.evaluate((index) => {
     return [
       ...document.querySelectorAll(
@@ -44,10 +44,10 @@ function columnTexts({
       ),
     ].map((row) => row.querySelectorAll("td")[index]?.textContent ?? "");
   }, column);
-}
+};
 
 /** 表の本文の最初の行のうち、`position` の計算値が `sticky` のセルの列の位置を返却する */
-function pinnedColumns(page: Page): Promise<number[]> {
+const pinnedColumns = (page: Page): Promise<number[]> => {
   return page.evaluate(() =>
     [
       ...(document
@@ -57,10 +57,10 @@ function pinnedColumns(page: Page): Promise<number[]> {
       getComputedStyle(cell).position === "sticky" ? [index] : [],
     ),
   );
-}
+};
 
 /** 表の本文の行のうち、隠れていない行の数 */
-function visibleRows(page: Page): Promise<number> {
+const visibleRows = (page: Page): Promise<number> => {
   return page.evaluate(
     () =>
       [
@@ -69,17 +69,17 @@ function visibleRows(page: Page): Promise<number> {
         ),
       ].filter((row) => !row.hidden).length,
   );
-}
+};
 
 /** 表の外側の枠の色を返却する */
-function frameColor(page: Page): Promise<string> {
+const frameColor = (page: Page): Promise<string> => {
   return page
     .locator(".mdmark-table table")
     .evaluate((el) => getComputedStyle(el).borderTopColor);
-}
+};
 
 /** 表の見えている右端（表と、表を包む要素の右端のうち左のほう）から 10px 内側（右の角の丸みと、右端のセルの文字の間）の x と、表の下端の y を返却する */
-function tableBottom(page: Page): Promise<{ x: number; y: number }> {
+const tableBottom = (page: Page): Promise<{ x: number; y: number }> => {
   return page.locator(".mdmark-table table").evaluate((el) => {
     const rect = el.getBoundingClientRect();
     const scroller = el.parentElement?.getBoundingClientRect();
@@ -89,20 +89,20 @@ function tableBottom(page: Page): Promise<{ x: number; y: number }> {
       y: Math.floor(rect.bottom + window.scrollY),
     };
   });
-}
+};
 
 /** 表の下端の線の太さ（枠の色の画素の数）を返却する。見えている最後の行の下の線と重なって 2px になっていないかを確認する */
-async function bottomLineWidth(page: Page): Promise<number> {
+const bottomLineWidth = async (page: Page): Promise<number> => {
   const { x, y } = await tableBottom(page);
   return countColorPixels({
     page,
     clip: { x, y: y - 5, width: 1, height: 7 },
     color: await frameColor(page),
   });
-}
+};
 
 /** 集計の行の上の線の太さ（枠の色の画素の数）を返却する */
-async function footerTopLineWidth(page: Page): Promise<number> {
+const footerTopLineWidth = async (page: Page): Promise<number> => {
   const { x } = await tableBottom(page);
   const top = await page
     .locator("#storybook-root tfoot td")
@@ -115,16 +115,16 @@ async function footerTopLineWidth(page: Page): Promise<number> {
     clip: { x, y: top - 4, width: 1, height: 6 },
     color: await frameColor(page),
   });
-}
+};
 
 /** 指定した行（見出し・本文・集計）の高さの真ん中で、表の右端の線の太さ（枠の色の画素の数）を返却する */
-async function rightEdgeWidth({
+const rightEdgeWidth = async ({
   page,
   row,
 }: {
   page: Page;
   row: string;
-}): Promise<number> {
+}): Promise<number> => {
   const { right, y } = await page
     .locator(row)
     .first()
@@ -141,22 +141,22 @@ async function rightEdgeWidth({
     clip: { x: right - 5, y, width: 7, height: 1 },
     color: await frameColor(page),
   });
-}
+};
 
 /** 見出し行・本文の行・集計の行の右端の線の太さを、上から並べて返却する */
-async function rightEdgeWidths({
+const rightEdgeWidths = async ({
   page,
   rows,
 }: {
   page: Page;
   rows: string[];
-}): Promise<number[]> {
+}): Promise<number[]> => {
   const widths: number[] = [];
   for (const row of rows) {
     widths.push(await rightEdgeWidth({ page, row }));
   }
   return widths;
-}
+};
 
 const BODY_ROW =
   "#storybook-root tbody tr:not([hidden]):not(.mdmark-table-empty)";
@@ -635,14 +635,16 @@ test("test_pinned_each", async () => {
 });
 
 /** ピン止めのボタンごとの、押した状態・留まっていない状態・名前 */
-function pinStates(page: Page): Promise<
+const pinStates = (
+  page: Page,
+): Promise<
   Array<{
     pressed: string | null;
     unpinned: boolean;
     label: string | null;
     title: string | null;
   }>
-> {
+> => {
   return page
     .locator("#storybook-root thead button.mdmark-pin")
     .evaluateAll((buttons) =>
@@ -653,7 +655,7 @@ function pinStates(page: Page): Promise<
         title: button.getAttribute("title"),
       })),
     );
-}
+};
 
 // pinMode: each で 1・3・9 列目を選び、unpinned の 9 列目を留めず、ボタンを押したまま破線のピンにする（PinnedOverflowEach）
 test("test_pinned_overflow_each", async () => {
@@ -877,13 +879,13 @@ test("test_long_cells", async () => {
 });
 
 /** 表の本文の行の隠れた列を含む、指定した列のセルが `hidden` かを上から並べて返却する */
-function hiddenCells({
+const hiddenCells = ({
   page,
   column,
 }: {
   page: Page;
   column: number;
-}): Promise<boolean[]> {
+}): Promise<boolean[]> => {
   return page.evaluate((index) => {
     const cells = [
       document.querySelectorAll("#storybook-root thead th")[index],
@@ -898,10 +900,10 @@ function hiddenCells({
       .filter((cell): cell is Element => cell !== undefined)
       .map((cell) => cell.hasAttribute("hidden"));
   }, column);
-}
+};
 
 /** 集計の行ごとに、セルの文字を空白を除いて左から並べて返却する */
-function totalRows(page: Page): Promise<string[][]> {
+const totalRows = (page: Page): Promise<string[][]> => {
   return page.evaluate(() =>
     [...document.querySelectorAll("#storybook-root tfoot tr")].map((row) =>
       [...row.querySelectorAll("td")].map((cell) =>
@@ -909,30 +911,30 @@ function totalRows(page: Page): Promise<string[][]> {
       ),
     ),
   );
-}
+};
 
 /** 表のメニューのボタンの `aria-label` の件数（`{表示している行の数} / {全ての行の数} 件`）を返却する */
-async function countText(page: Page): Promise<string> {
+const countText = async (page: Page): Promise<string> => {
   const label =
     (await page
       .locator("button.mdmark-table-menu")
       .getAttribute("aria-label")) ?? "";
   return /（(\d+ \/ \d+ 件)/.exec(label)?.[1] ?? "";
-}
+};
 
 /** lucide のアイコンの path の `d` の値 */
-function iconPaths(name: "check" | "circle-alert" | "ellipsis"): string[] {
+const iconPaths = (name: "check" | "circle-alert" | "ellipsis"): string[] => {
   return [...iconSvg(name).matchAll(/\sd="([^"]*)"/g)].map(
     (match) => match[1] ?? "",
   );
-}
+};
 
 /** 表のメニューのボタンのアイコンの path の `d` の値 */
-function menuIconPaths(page: Page): Promise<string[]> {
+const menuIconPaths = (page: Page): Promise<string[]> => {
   return page
     .locator("button.mdmark-table-menu svg path")
     .evaluateAll((paths) => paths.map((path) => path.getAttribute("d") ?? ""));
-}
+};
 
 // 件数を表のメニューのボタンの名前に出し、表の上にバーを配置しない（Count）
 test("test_count", async () => {
@@ -1270,12 +1272,14 @@ test("test_copy_fallback", async () => {
 });
 
 /** 行へのリンクの通知の、行の ID・状態・文字・画面に出ているかを返却する */
-function rowLinkNotice(page: Page): Promise<{
+const rowLinkNotice = (
+  page: Page,
+): Promise<{
   row: string | undefined;
   state: string | null;
   text: string;
   visible: boolean;
-}> {
+}> => {
   return page.evaluate(() => {
     const row = document.querySelector<HTMLElement>(
       "#storybook-root tr[data-target]",
@@ -1288,7 +1292,7 @@ function rowLinkNotice(page: Page): Promise<{
       visible: (notice?.getClientRects().length ?? 0) > 0,
     };
   });
-}
+};
 
 // 2 行目の行へのリンクの URL をコピーすると、マーカーの横に「リンクをコピーしました」を出す（RowLinkCopied）
 test("test_row_link_copied", async () => {
@@ -1322,14 +1326,16 @@ test("test_row_link_failed", async () => {
 const WIDE_VIEWPORT = { width: 1280, height: 400 };
 
 /** 最下段の見出しのセルの外側の幅と、表の左右の枠線を除いた幅・表を包む要素のはみ出し、本文の 1 行目のセルの文字の行の数を返却する */
-function widthLayout(page: Page): Promise<{
+const widthLayout = (
+  page: Page,
+): Promise<{
   heads: number[];
   table: number;
   autoWidth: boolean;
   scrollWidth: number;
   clientWidth: number;
   lines: number[];
-}> {
+}> => {
   return page.locator(".mdmark-table table").evaluate((table) => {
     const scroller = table.parentElement as HTMLElement;
     const cells = [
@@ -1360,21 +1366,21 @@ function widthLayout(page: Page): Promise<{
       }),
     };
   });
-}
+};
 
 /** 幅の並びが、期待した幅の並びと 1px 以内で一致することを確認する */
-function expectWidths({
+const expectWidths = ({
   actual,
   expected,
 }: {
   actual: number[];
   expected: number[];
-}): void {
+}): void => {
   expect(actual).toHaveLength(expected.length);
   actual.forEach((...[width, index]) => {
     expect(Math.abs(width - (expected[index] ?? 0))).toBeLessThanOrEqual(1);
   });
-}
+};
 
 // 列の少ない表を、本文の幅まで広げず列の幅の合計で描き、横にスクロールしない（FitsContent）
 test("test_fits_content", async () => {
@@ -1520,7 +1526,7 @@ test("test_sticky_rows_plain", async () => {
 });
 
 /** 本文の行ごとの色の名前と、各セルの面の色・文字の色・下の罫線の色・上の線（box-shadow） */
-function rowColors(page: Page) {
+const rowColors = (page: Page) => {
   return page.evaluate(() =>
     [
       ...document.querySelectorAll(
@@ -1541,10 +1547,10 @@ function rowColors(page: Page) {
       }),
     })),
   );
-}
+};
 
 /** 色のプリセットの面の薄い色と文字の色を、表の中で解決した色にする */
-async function accent({ page, color }: { page: Page; color: string }) {
+const accent = async ({ page, color }: { page: Page; color: string }) => {
   return {
     bg: await resolveColorIn({
       page,
@@ -1557,7 +1563,7 @@ async function accent({ page, color }: { page: Page; color: string }) {
       expression: `var(--mdmark-color-accent-${color}-text)`,
     }),
   };
-}
+};
 
 /** 描いた表の行ごとの色 */
 type RowColor = Awaited<ReturnType<typeof rowColors>>[number];
@@ -1720,9 +1726,9 @@ test("test_row_colors_dark", async () => {
 });
 
 /** 表の本文の行の行見出し（`th`）について、文字・隠れているか・`rowspan` を上から並べて返却する（隠れた行も含む） */
-function rowHeaders(
+const rowHeaders = (
   page: Page,
-): Promise<Array<{ text: string; hidden: boolean; rowSpan: number }>> {
+): Promise<Array<{ text: string; hidden: boolean; rowSpan: number }>> => {
   return page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLTableRowElement>(
@@ -1737,7 +1743,7 @@ function rowHeaders(
       };
     }),
   );
-}
+};
 
 // 多段の見出しと行見出しは、上期・下期を 2 列にまたいで中央に配置し、同じ地域を縦に結合して上に配置する（Merged）
 test("test_merged", async () => {
@@ -1932,13 +1938,13 @@ test("test_csv_raw", async () => {
 });
 
 /** テーブル設定の一覧の項目の列名を、並んだ順に返却する */
-function settingsNames(page: Page): Promise<string[]> {
+const settingsNames = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-table-settings-item")
     .evaluateAll((items) =>
       items.map((item) => (item as HTMLElement).dataset.name ?? ""),
     );
-}
+};
 
 // `+reorder +columns` の表でパネルを開くと、各行につまみと目のアイコンがある（SettingsOpenReorder）
 test("test_settings_open_reorder", async () => {
@@ -2164,7 +2170,7 @@ test("test_reorder_groups", async () => {
 });
 
 /** 階層の表の行の `data-path` を、表示しているものだけ上から並べて返却する */
-function shownTreePaths(page: Page): Promise<string[]> {
+const shownTreePaths = (page: Page): Promise<string[]> => {
   return page
     .locator("#storybook-root tr.mdmark-tree-row")
     .evaluateAll((rows) =>
@@ -2172,7 +2178,7 @@ function shownTreePaths(page: Page): Promise<string[]> {
         .filter((row) => !(row as HTMLElement).hidden)
         .map((row) => (row as HTMLElement).dataset.path ?? ""),
     );
-}
+};
 
 // 表に無い親を薄い斜体で補い、型のバッジとチップ・必須の *・既定を出す（Tree）
 test("test_tree", async () => {
@@ -2328,7 +2334,7 @@ test("test_tree_example_hidden", async () => {
 });
 
 /** 表のメニューのボタンの見えている文字（スクリーンリーダー向けの文字とバッジを除く）と、幅・高さ */
-function toolBoxes(page: Page) {
+const toolBoxes = (page: Page) => {
   return page
     .locator("#storybook-root button.mdmark-table-menu")
     .evaluateAll((buttons) =>
@@ -2349,7 +2355,7 @@ function toolBoxes(page: Page) {
         };
       }),
     );
-}
+};
 
 // 表のメニューのボタンはアイコンだけで、隠した列の数のバッジを持つ（ColumnsButtonA）
 test("test_columns_button_a", async () => {
@@ -2374,13 +2380,13 @@ test("test_columns_button_a", async () => {
 });
 
 /** ページに axe-core を読み込み、表（`.mdmark-table`）の中の、指定したルールの違反の要素（`target` のセレクタ）を返却する */
-async function tableAxeViolations({
+const tableAxeViolations = async ({
   page,
   rule,
 }: {
   page: Page;
   rule: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const path = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path });
   return page.evaluate(async (ruleId) => {
@@ -2405,10 +2411,12 @@ async function tableAxeViolations({
       violation.nodes.map((node) => node.target.join(" ")),
     );
   }, rule);
-}
+};
 
 /** 表の列ごとの見出しのセルとつまみの状態を返却する */
-function resizeHandles(page: Page): Promise<
+const resizeHandles = (
+  page: Page,
+): Promise<
   Array<{
     label: string | null;
     role: string | null;
@@ -2419,7 +2427,7 @@ function resizeHandles(page: Page): Promise<
     resized: boolean;
     width: number;
   }>
-> {
+> => {
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("#storybook-root thead th")].map(
       (head) => {
@@ -2448,7 +2456,7 @@ function resizeHandles(page: Page): Promise<
       },
     ),
   );
-}
+};
 
 // resize の表の最下段の各列の見出しの右端に、線を出していないつまみがあり、操作を付けない描画でも値の属性を持ち、axe-core の aria-required-attr が出ない（Resizable）
 test("test_resizable", async () => {
@@ -2537,43 +2545,45 @@ test("test_wide_resized", async () => {
 });
 
 /** preview が表のメニューのボタンの位置（囲む要素の `--mdmark-table-menu-end`）を入れるまで待つ */
-async function waitForMenuPlaced(page: Page): Promise<void> {
+const waitForMenuPlaced = async (page: Page): Promise<void> => {
   await page.waitForFunction(() =>
     [...document.querySelectorAll<HTMLElement>(".mdmark-table")].some(
       (wrapper) => wrapper.style.getPropertyValue("--mdmark-table-menu-end"),
     ),
   );
-}
+};
 
 /** 要素の矩形（無ければ例外） */
-async function boxOf(locator: Locator): Promise<{
+const boxOf = async (
+  locator: Locator,
+): Promise<{
   x: number;
   y: number;
   width: number;
   height: number;
-}> {
+}> => {
   const box = await locator.boundingBox();
   if (!box) {
     throw new Error("矩形が無い");
   }
   return box;
-}
+};
 
 /** 2 つの矩形が重なるか */
-function boxesOverlap({
+const boxesOverlap = ({
   a,
   b,
 }: {
   a: { x: number; y: number; width: number; height: number };
   b: { x: number; y: number; width: number; height: number };
-}): boolean {
+}): boolean => {
   return (
     a.x < b.x + b.width &&
     b.x < a.x + a.width &&
     a.y < b.y + b.height &&
     b.y < a.y + a.height
   );
-}
+};
 
 // 見出し行の右上の表のメニューを開くと、件数と「テーブル設定」「集計」「表をコピー」の項目を並べ、ボタンは最後の列のつまみの左にある（TableMenuOpen）
 test("test_table_menu_open", async () => {
@@ -2719,9 +2729,9 @@ test("test_long_code_cells", async () => {
 });
 
 /** 本文の行（一致なしの行を除く） */
-function bodyRowLocator(page: Page): Locator {
+const bodyRowLocator = (page: Page): Locator => {
   return page.locator("#storybook-root tbody tr:not(.mdmark-table-empty)");
-}
+};
 
 // 行ごとの指定を持つ表で開く（RowOptions）
 test("test_row_options", async () => {
@@ -2768,16 +2778,16 @@ test("test_row_selected", async () => {
 });
 
 /** 行の追加の入力行の見えるラベルと値 */
-function addFields(
+const addFields = (
   page: Page,
-): Promise<Array<{ label: string; value: string }>> {
+): Promise<Array<{ label: string; value: string }>> => {
   return page.locator("label.mdmark-table-add-label").evaluateAll((labels) =>
     labels.map((label) => ({
       label: label.childNodes[0]?.textContent?.trim() ?? "",
       value: label.querySelector("input")?.value ?? "",
     })),
   );
-}
+};
 
 // 行の追加の入力行を開いた表で開く（AddInput）
 test("test_add_input", async () => {
@@ -2803,9 +2813,9 @@ test("test_add_input", async () => {
 });
 
 /** 行のキーの入力欄の `aria-invalid` と、`aria-describedby` が指す誤りの文言 */
-function keyError(
+const keyError = (
   page: Page,
-): Promise<{ invalid: string | null; message: string }> {
+): Promise<{ invalid: string | null; message: string }> => {
   return page.locator(".mdmark-table-add-key").evaluate((input) => {
     const id = input.getAttribute("aria-describedby") ?? "";
     return {
@@ -2813,7 +2823,7 @@ function keyError(
       message: (id && document.getElementById(id)?.textContent) || "",
     };
   });
-}
+};
 
 // 既にある行のキーで追加を押した表で開く（AddInputDuplicateKey）
 test("test_add_input_duplicate_key", async () => {
@@ -2974,7 +2984,7 @@ test("test_input_cells", async () => {
 });
 
 /** 画面に出している最下段の見出しの文字（`hidden` と `display: none` を除く） */
-function visibleHeadTexts(page: Page): Promise<string[]> {
+const visibleHeadTexts = (page: Page): Promise<string[]> => {
   return page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLElement>(
@@ -2986,7 +2996,7 @@ function visibleHeadTexts(page: Page): Promise<string[]> {
       )
       .map((head) => head.textContent?.trim() ?? ""),
   );
-}
+};
 
 // 狭い幅で担当と更新日の列を隠し、タイトルと状態の 2 列が幅に収まる（NarrowHidden）
 test("test_narrow_hidden", async () => {
@@ -3076,13 +3086,13 @@ test("test_cells_top", async () => {
 });
 
 /** 要素ごとに、自身から祖先へたどって最初に背景を塗る要素の背景（色と画像）。透明な要素は後ろの塗りを見せるため、見えている塗りを返却する */
-function paintedBackgrounds({
+const paintedBackgrounds = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<Array<{ color: string; image: string }>> {
+}): Promise<Array<{ color: string; image: string }>> => {
   return page.locator(selector).evaluateAll((elements) =>
     elements.map((element) => {
       for (
@@ -3112,16 +3122,16 @@ function paintedBackgrounds({
       return { color: "transparent", image: "none" };
     }),
   );
-}
+};
 
 /** 本文の行のセル・ピン止めした列・開いた浮く部品に見えている塗りが、縞模様でない不透明な色か */
-async function expectOpaque({
+const expectOpaque = async ({
   page,
   floating,
 }: {
   page: Page;
   floating: string;
-}): Promise<void> {
+}): Promise<void> => {
   for (const selector of [
     "#storybook-root tbody td",
     "#storybook-root tbody .is-pinned-col",
@@ -3136,7 +3146,7 @@ async function expectOpaque({
       });
     }
   }
-}
+};
 
 // --mdmark-color-bg を透明にした表でテーブル設定を開く（TransparentPageBg）
 test("test_transparent_page_bg", async () => {

@@ -78,11 +78,11 @@ const STATE = {
 };
 
 /** 要素をドラッグする（pointerdown → move → up） */
-function drag(
+const drag = (
   target: Element,
   { dx, dy }: { dx: number; dy: number },
   start = { x: 50, y: 50 },
-) {
+) => {
   const base = { bubbles: true, pointerId: 1, button: 0 };
   const down = new PointerEvent("pointerdown", {
     ...base,
@@ -105,10 +105,10 @@ function drag(
     }),
   );
   return down;
-}
+};
 
 /** ノードと線の要素を配置して、押したときにドラッグを始める */
-async function setUp(selector: string) {
+const setUp = async (selector: string) => {
   const { startDrag } = await loadDrag();
   const root = createRootFromHtml(
     '<div data-node="A"></div><div data-node="B"></div><div data-node="C"></div><svg><path class="map-wire-hit" data-wire="A->C" data-segment="2"></path></svg>',
@@ -126,7 +126,7 @@ async function setUp(selector: string) {
     });
   });
   return { target, moves, clicks };
-}
+};
 
 // 押しただけ（正常系）
 test("test_start_drag_when_click", async () => {
@@ -271,7 +271,7 @@ test("test_start_drag_when_cancelled", async () => {
 });
 
 /** グループ page の中のノード A の配置（右のノード B を置くかは引数で決める） */
-function groupLayout(right: number | undefined) {
+const groupLayout = (right: number | undefined) => {
   const node = ({
     id,
     x,
@@ -316,10 +316,10 @@ function groupLayout(right: number | undefined) {
     ],
     wires: [],
   };
-}
+};
 
 /** グループの縁の帯・角のボタンを配置して、押したときにドラッグを始める */
-async function setUpGroup(selector: string) {
+const setUpGroup = async (selector: string) => {
   const { startDrag } = await loadDrag();
   const root = createRootFromHtml(
     '<div data-group="page"><div class="map-group-bar is-left"></div><button class="map-group-resize"></button><div data-node="A"></div></div>',
@@ -337,7 +337,7 @@ async function setUpGroup(selector: string) {
     });
   });
   return { target, moves };
-}
+};
 
 // グループの角で大きさを変える（正常系）
 test("test_start_drag_when_group_corner", async () => {

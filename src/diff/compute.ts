@@ -72,20 +72,20 @@ const HTML_CLOSE = "<!-- /html -->";
 const FENCE_PATTERN = /^\s*(```|~~~)/;
 
 /** 切れの値を行に分ける。末尾の改行で出る空の行は数えない */
-function splitLines(value: string): string[] {
+const splitLines = (value: string): string[] => {
   const lines = value.split("\n");
   if (lines.at(-1) === "") {
     lines.pop();
   }
   return lines;
-}
+};
 
 /** 行ごとの比較の結果を、削除した行を先・追加した行を後に並べた行の並びにする。対の行は単語ごとに比べる */
-function toLines(options: {
+const toLines = (options: {
   changes: DiffChange[];
   segmenter: Intl.Segmenter | undefined;
   engine: DiffEngine;
-}): DiffLine[] {
+}): DiffLine[] => {
   const { changes, segmenter, engine } = options;
   const out: DiffLine[] = [];
   /** 変えた塊 1 つ分の削除した行と追加した行 */
@@ -135,29 +135,29 @@ function toLines(options: {
   }
   flush();
   return out;
-}
+};
 
 /** 単語ごとの比較の結果から、片側（削除した側は `removed`、追加した側は `added`）の切れの並びを作る */
-function partsOf({
+const partsOf = ({
   changes,
   side,
 }: {
   changes: DiffChange[];
   side: "removed" | "added";
-}): DiffPart[] {
+}): DiffPart[] => {
   const other = side === "removed" ? "added" : "removed";
   return changes
     .filter((change) => !change[other])
     .map((change) => ({ text: change.value, changed: change[side] }));
-}
+};
 
 /** 行の文字をつなぐ */
-function textOf(line: DiffLine): string {
+const textOf = (line: DiffLine): string => {
   return line.parts.map((part) => part.text).join("");
-}
+};
 
 /** 範囲の側の行から、`html` のコードブロックの中身を取り出す。範囲の行が無ければ `null` */
-function extractHtml(lines: DiffLine[]): string | null {
+const extractHtml = (lines: DiffLine[]): string | null => {
   if (lines.length === 0) {
     return null;
   }
@@ -174,10 +174,10 @@ function extractHtml(lines: DiffLine[]): string | null {
     return "";
   }
   return texts.slice(open + 1, close).join("\n");
-}
+};
 
 /** 行の並びを、埋め込んだ HTML の範囲の塊とその外の行の塊に分ける */
-function toBlocks(lines: DiffLine[]): DiffBlock[] {
+const toBlocks = (lines: DiffLine[]): DiffBlock[] => {
   const blocks: DiffBlock[] = [];
   let range: DiffLine[] | undefined;
   /** 範囲の塊を閉じる */
@@ -216,12 +216,12 @@ function toBlocks(lines: DiffLine[]): DiffBlock[] {
   }
   closeRange();
   return blocks;
-}
+};
 
 /** 空白だけの行か */
-function isBlank(text: string): boolean {
+const isBlank = (text: string): boolean => {
   return text.trim() === "";
-}
+};
 
 /** 片側のソースの、空白だけでない行と、その行（先頭は `-1`）の後ろに続く空白だけの行 */
 type ContentLines = {
@@ -232,7 +232,7 @@ type ContentLines = {
 };
 
 /** ソースを空白だけでない行と、それぞれの行の後ろに続く空白だけの行に分ける */
-function toContentLines(source: string): ContentLines {
+const toContentLines = (source: string): ContentLines => {
   const blanks = new Map<number, string[]>();
   const contents: string[] = [];
   for (const text of splitLines(source)) {
@@ -247,15 +247,15 @@ function toContentLines(source: string): ContentLines {
     markdown: contents.map((text) => `${text}\n`).join(""),
     blanks,
   };
-}
+};
 
 /** 空白だけでない行の比較の結果に、除いた空白だけの行を直前の行の後ろへ戻した切れの並びを返却する */
-function withBlankLines(options: {
+const withBlankLines = (options: {
   /** 空白だけでない行どうしの比較の結果 */
   changes: DiffChange[];
   before: ContentLines;
   after: ContentLines;
-}): DiffChange[] {
+}): DiffChange[] => {
   const { changes, before, after } = options;
   const out: DiffChange[] = [];
   const push = ({
@@ -343,10 +343,10 @@ function withBlankLines(options: {
     }
   }
   return out;
-}
+};
 
 /** 2 つの Markdown のソースを、空白だけの行を除いて行ごとに比べ、対の行を単語ごとに比べ、埋め込んだ HTML の範囲を塊に分ける */
-export function computeDiff(options: {
+export const computeDiff = (options: {
   /** 前の Markdown */
   before: string;
   /** 後の Markdown */
@@ -355,7 +355,7 @@ export function computeDiff(options: {
   segmenter: Intl.Segmenter | undefined;
   /** 比較の計算。既定は `jsdiffEngine` */
   engine?: DiffEngine;
-}): DiffResult {
+}): DiffResult => {
   const { segmenter, engine = jsdiffEngine } = options;
   const before = toContentLines(options.before);
   const after = toContentLines(options.after);
@@ -373,4 +373,4 @@ export function computeDiff(options: {
     add: lines.filter((line) => line.kind === "add").length,
   };
   return { blocks: toBlocks(lines), counts };
-}
+};

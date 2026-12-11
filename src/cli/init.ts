@@ -40,9 +40,9 @@ const CONFIG_TEMPLATE = "mdmark.config.yaml";
 const VERSION_LINE_PATTERN = /^version: .*$/m;
 
 /** 失敗の理由を 1 行の文字にする */
-function reasonOf(error: unknown): string {
+const reasonOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
-}
+};
 
 /** 書き込めないときの例外 */
 const writeError = ({
@@ -57,11 +57,11 @@ const writeError = ({
   );
 
 /** 雛形 1 つを配置する。既にあるファイルは中身を読み込まずに飛ばし、配置したかを返却する */
-async function placeTemplate(options: {
+const placeTemplate = async (options: {
   target: string;
   path: string;
   content: string;
-}): Promise<boolean> {
+}): Promise<boolean> => {
   const { target, path, content } = options;
   try {
     await mkdir(dirname(target), { recursive: true });
@@ -77,10 +77,10 @@ async function placeTemplate(options: {
     }
     throw writeError({ path, error });
   }
-}
+};
 
 /** `TEMPLATE_FILES` のうち配置先に無いものをコピーし、配置した・配置しなかった行を出す */
-export async function runInit({
+export const runInit = async ({
   options,
   io,
 }: {
@@ -95,7 +95,7 @@ export async function runInit({
     version: string;
   };
   io: CliIo;
-}): Promise<0> {
+}): Promise<0> => {
   const { dir, js, templatesDir, version } = options;
   const wanted = js ? "js" : "ts";
   const templates = TEMPLATE_FILES.filter(
@@ -123,4 +123,4 @@ export async function runInit({
     );
   }
   return 0;
-}
+};

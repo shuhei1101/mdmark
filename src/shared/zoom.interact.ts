@@ -166,7 +166,7 @@ const listenWheelToScroller = (options: {
 };
 
 /** 表示する枠と中身に、全体が収まる倍率の `ZOOM.minRatio` 倍から `ZOOM.maxRatio` 倍までの拡大・縮小（ボタン・キー・ピンチ）と、拡大中の移動（キー・ドラッグ）を付ける */
-export function attachZoom(options: {
+export const attachZoom = (options: {
   /** 表示する枠 */
   viewport: HTMLElement;
   /** 倍率を掛ける中身（親の要素を倍率を掛けた大きさのノードにする） */
@@ -195,7 +195,7 @@ export function attachZoom(options: {
   touchPan?: "native" | "pointer";
   /** 拡大して縦にスクロールできる間のホイールを、縦にスクロールする祖先へ渡すか（既定 `false`） */
   wheelToScroller?: boolean;
-}): ZoomControl {
+}): ZoomControl => {
   const {
     viewport,
     content,
@@ -755,4 +755,4 @@ export function attachZoom(options: {
   };
   controls.set(viewport, control);
   return control;
-}
+};

@@ -24,11 +24,11 @@ afterEach(() => {
 });
 
 /** 次の描画の後まで待つ（ResizeObserver の通知を待つ） */
-function nextFrame(): Promise<void> {
+const nextFrame = (): Promise<void> => {
   return new Promise((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
   );
-}
+};
 
 // ボタンを配置して状態を入れ替える（正常系）
 test("test_attach_wide_toggles", async () => {

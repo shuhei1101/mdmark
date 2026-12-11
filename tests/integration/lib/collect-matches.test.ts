@@ -17,10 +17,10 @@ type Built = {
 };
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** 用語 `ワークスペース`（別名 `WS`）と、別名 `公開関数` の文書 `api` を持つ索引 */
 const INDEX: MdmarkIndex = {
@@ -68,15 +68,15 @@ const API_TARGET = {
 };
 
 /** 一致の行・始まり・終わりで本文を切り出した文字 */
-function cut({
+const cut = ({
   body,
   match,
 }: {
   body: string;
   match: Pick<MdmarkMatch, "line" | "start" | "end">;
-}): string {
+}): string => {
   return (body.split("\n")[match.line - 1] ?? "").slice(match.start, match.end);
-}
+};
 
 // 索引の用語・別名と文書の別名の一致を、参照先と本文の位置つきで返却する（正常系）
 test("test_normal", async () => {
@@ -531,7 +531,7 @@ const WORD_COUNT = 676;
 const WORD_CHARS = "かきくけこさしすせそたちつてと漢字表現文書資料用語索引";
 
 /** 表 16 個・本文のセル 480 個の Markdown（6 列 5 行の表を 16 個並べる） */
-function tableHeavyMarkdown(): string {
+const tableHeavyMarkdown = (): string => {
   const table = (index: number): string =>
     [
       `## 表 ${index + 1}`,
@@ -549,17 +549,17 @@ function tableHeavyMarkdown(): string {
       "",
     ].join("\n");
   return Array.from({ length: 16 }, (...[_, index]) => table(index)).join("\n");
-}
+};
 
 /** `no` 番目の単語（5〜20 文字のかなと漢字の後ろに 3 桁の連番） */
-function word(no: number): string {
+const word = (no: number): string => {
   const length = 5 + (no % 16);
   const head = Array.from(
     { length },
     (...[_, at]) => WORD_CHARS[(no * 7 + at) % WORD_CHARS.length],
   ).join("");
   return `${head}${String(no).padStart(3, "0")}`;
-}
+};
 
 // 本文の文書 1 件と、1 つの単語だけを本文に持つ文書・用語を 676 件ずつ指定しても、上限の時間の中で一致を返却する（正常系（多くの文書と用語の一致を求める））
 test("test_normal_when_many_documents_and_terms", async () => {

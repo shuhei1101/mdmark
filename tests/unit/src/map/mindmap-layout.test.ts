@@ -6,10 +6,10 @@ const loadLayout = () => import("../../../../src/map/mindmap-layout.ts");
 const loadMindmap = () => import("../../../../src/map/mindmap.ts");
 
 /** 全ての項目の大きさを 100 × 40 にしてモックのマインドマップを配置する */
-async function layoutMock(options: {
+const layoutMock = async (options: {
   arrange?: "tidy" | "radial";
   collapsed?: string[];
-}) {
+}) => {
   const { layoutMindmap } = await loadLayout();
   const { parseMindmap } = await loadMindmap();
   const mindmap = parseMindmap(MINDMAP);
@@ -41,7 +41,7 @@ async function layoutMock(options: {
     return mindmap.items.find((item) => item.order === order)?.stateKey;
   };
   return { mindmap, layout, find, placed, parentOf };
-}
+};
 
 /** 曲線の始点と終点 */
 const endsOf = (d: string) => {

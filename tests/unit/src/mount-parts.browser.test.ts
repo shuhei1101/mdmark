@@ -71,7 +71,7 @@ const hosts: HTMLElement[] = [];
 const blobUrls: string[] = [];
 
 /** 記録を空にして、部品のモジュールの読み込み済みと URL の差し替えを空にする */
-async function resetParts(): Promise<Recorder> {
+const resetParts = async (): Promise<Recorder> => {
   const recorder: Recorder = {
     imports: [],
     drawView: [],
@@ -88,31 +88,31 @@ async function resetParts(): Promise<Recorder> {
   partModules.clear();
   partModuleLoaders.clear();
   return recorder;
-}
+};
 
 /** コードを持つモジュールの URL を作る */
-function moduleUrl(code: string): string {
+const moduleUrl = (code: string): string => {
   const url = URL.createObjectURL(
     new Blob([code], { type: "text/javascript" }),
   );
   blobUrls.push(url);
   return url;
-}
+};
 
 /** 部品のモジュールを代役のモジュールに差し替える */
-async function useFakeModule(name: "view" | "comments"): Promise<string> {
+const useFakeModule = async (name: "view" | "comments"): Promise<string> => {
   const { setPartModuleLoader } = await loadPartModules();
   const url = moduleUrl(
     name === "view" ? VIEW_MODULE_CODE : COMMENTS_MODULE_CODE,
   );
   setPartModuleLoader({ name, loader: () => import(/* @vite-ignore */ url) });
   return url;
-}
+};
 
 /** 読み込みが必ず失敗する URL に差し替える */
-async function useBrokenModule(
+const useBrokenModule = async (
   name: "view" | "comments" | "map",
-): Promise<string> {
+): Promise<string> => {
   const { setPartModuleLoader } = await loadPartModules();
   const url = URL.createObjectURL(
     new Blob(["export {};"], { type: "text/javascript" }),
@@ -120,29 +120,29 @@ async function useBrokenModule(
   URL.revokeObjectURL(url);
   setPartModuleLoader({ name, loader: () => import(/* @vite-ignore */ url) });
   return url;
-}
+};
 
 /** HTML を入れた要素をページに配置する */
-function createHost(html = ""): HTMLElement {
+const createHost = (html = ""): HTMLElement => {
   const host = document.createElement("div");
   host.innerHTML = html;
   document.body.append(host);
   hosts.push(host);
   return host;
-}
+};
 
 /** 少し待つ（読み込みが起きないことを確認する前に、非同期の処理が動き終わるのを待つ） */
-function settle(): Promise<void> {
+const settle = (): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, 50));
-}
+};
 
 /** `console.error` に出た引数を 1 つの文字にする */
-function loggedText(spy: { mock: { calls: unknown[][] } }): string {
+const loggedText = (spy: { mock: { calls: unknown[][] } }): string => {
   return spy.mock.calls
     .flat()
     .map((value) => (value instanceof Error ? value.message : String(value)))
     .join(" ");
-}
+};
 
 /** ビューのマーカーの囲みを 2 つ持つ HTML */
 const TWO_VIEWS =
@@ -486,9 +486,9 @@ test("test_attach_parts_when_parts_mounted_inside", async () => {
 const loadSections = () => import("../../../src/section/section.interact.ts");
 
 /** コメントの読み込みと保存の関数 */
-function createStore() {
+const createStore = () => {
   return { load: vi.fn(async () => []), save: vi.fn() };
-}
+};
 
 // reloadComments と focusComment を付けたコメントに任せる（正常系）
 test("test_attach_parts_when_comments_reloaded", async () => {

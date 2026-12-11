@@ -14,13 +14,13 @@ const EXTENSION_DIR = join(REPO_ROOT, "vscode");
 const PACKAGE_TIMEOUT_MS = 180000;
 
 /** `npm --prefix vscode run {script}` を実行し、終了コードと出力を返却する */
-async function runScript({
+const runScript = async ({
   script,
   args = [],
 }: {
   script: string;
   args?: string[];
-}): Promise<{ code: number; stdout: string; stderr: string }> {
+}): Promise<{ code: number; stdout: string; stderr: string }> => {
   try {
     const { stdout, stderr } = await execFileAsync(
       "npm",
@@ -50,25 +50,25 @@ async function runScript({
       stderr: failed.stderr ?? "",
     };
   }
-}
+};
 
 /** .vsix の中のファイルの一覧 */
-async function listVsix(path: string): Promise<string[]> {
+const listVsix = async (path: string): Promise<string[]> => {
   const { stdout } = await execFileAsync("unzip", ["-Z1", path]);
   return stdout.split("\n").filter((line) => line !== "");
-}
+};
 
 /** .vsix の中のファイルを読み込む */
-async function readVsix({
+const readVsix = async ({
   path,
   name,
 }: {
   path: string;
   name: string;
-}): Promise<string> {
+}): Promise<string> => {
   const { stdout } = await execFileAsync("unzip", ["-p", path, name]);
   return stdout;
-}
+};
 
 suite("拡張機能の配布物を作る", () => {
   const vsix = join(EXTENSION_DIR, "mdmark-0.3.2.vsix");

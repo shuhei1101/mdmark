@@ -212,7 +212,7 @@ test("test_to_pure_markdown_when_markdown_not_string", async () => {
 });
 
 /** 文書の最初の図のブロックを返却する */
-async function firstFigureBlock(markdown: string, features = {}) {
+const firstFigureBlock = async (markdown: string, features = {}) => {
   const { splitPureBlocks } = await loadBlocks();
   const block = splitPureBlocks({ markdown, features }).find(
     (item) => item.kind === "figure",
@@ -221,7 +221,7 @@ async function firstFigureBlock(markdown: string, features = {}) {
     throw new Error("図のブロックが無い");
   }
   return block;
-}
+};
 
 // chart のタイトルと系列の名前（正常系）
 test("test_figure_of_chart", async () => {

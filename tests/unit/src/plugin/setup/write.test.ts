@@ -14,11 +14,11 @@ const createTempDir = useTempDirs();
 const PLUGIN_ROOT = join(import.meta.dirname, "../../../../../plugin");
 
 /** 一時の端末の環境変数（端末の設定は既定と違うパス） */
-async function createTerminal(): Promise<{
+const createTerminal = async (): Promise<{
   env: NodeJS.ProcessEnv;
   settingsPath: string;
   claudeSettingsPath: string;
-}> {
+}> => {
   const home = await createTempDir();
   const settingsPath = join(home, "x", "settings.yaml");
   const claudeDir = join(home, "c");
@@ -31,7 +31,7 @@ async function createTerminal(): Promise<{
     settingsPath,
     claudeSettingsPath: join(claudeDir, "settings.json"),
   };
-}
+};
 
 // 値を YAML として読み込む（正常系）
 test("test_parse_set_args", async () => {

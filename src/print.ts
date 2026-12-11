@@ -13,7 +13,7 @@ type Expanded = {
 };
 
 /** 何も開いていない状態 */
-function nothingExpanded(): Expanded {
+const nothingExpanded = (): Expanded => {
   return {
     details: [],
     sections: [],
@@ -23,10 +23,10 @@ function nothingExpanded(): Expanded {
     folders: [],
     codeFolds: [],
   };
-}
+};
 
 /** 要素の中の、閉じた折り畳み・閉じたセクション・行の詳細・タブの中身・ファイルツリーの閉じたフォルダ・コードブロックの畳んだ行 */
-function collectClosed(root: HTMLElement): Expanded {
+const collectClosed = (root: HTMLElement): Expanded => {
   return {
     details: [...root.querySelectorAll("details")].filter(
       (details) => !details.open,
@@ -48,26 +48,26 @@ function collectClosed(root: HTMLElement): Expanded {
       ...root.querySelectorAll('.mdmark-code-fold[aria-expanded="false"]'),
     ],
   };
-}
+};
 
 /** ファイルツリーのフォルダ・コードブロックの畳んだ行を開く・畳む */
-function setFoldsOpen({
+const setFoldsOpen = ({
   expanded,
   open,
 }: {
   expanded: Expanded;
   open: boolean;
-}): void {
+}): void => {
   for (const folder of expanded.folders) {
     setFolderOpen({ toggle: folder, open });
   }
   for (const toggle of expanded.codeFolds) {
     setCodeFoldOpen({ toggle, open });
   }
-}
+};
 
 /** 印刷の前に閉じていたものを全て開く。印刷の CSS がタブの並びを隠し、タブ名をタイトルにして中身を縦に並べる */
-function openClosed(expanded: Expanded): void {
+const openClosed = (expanded: Expanded): void => {
   setFoldsOpen({ expanded, open: true });
   for (const details of expanded.details) {
     details.open = true;
@@ -82,10 +82,10 @@ function openClosed(expanded: Expanded): void {
   for (const tabs of expanded.tabs) {
     tabs.setAttribute("data-printing", "");
   }
-}
+};
 
 /** 印刷の前に開いたものだけを閉じ直す */
-function closeExpanded(expanded: Expanded): void {
+const closeExpanded = (expanded: Expanded): void => {
   for (const details of expanded.details) {
     details.open = false;
   }
@@ -99,16 +99,16 @@ function closeExpanded(expanded: Expanded): void {
     tabs.removeAttribute("data-printing");
   }
   setFoldsOpen({ expanded, open: false });
-}
+};
 
 /** 畳んだ階層の表の行と、隠した YAML の見本を出す・隠す */
-function setTreeHidden({
+const setTreeHidden = ({
   hidden,
   targets,
 }: {
   hidden: boolean;
   targets: { treeRows: HTMLElement[]; examples: HTMLElement[] };
-}): void {
+}): void => {
   for (const row of targets.treeRows) {
     row.hidden = hidden;
   }
@@ -119,15 +119,15 @@ function setTreeHidden({
       aside.hidden = hidden;
     }
   }
-}
+};
 
 /** 印刷の前に、要素の中の閉じた折り畳み・閉じたセクション・行の詳細・ファイルツリーの閉じたフォルダ・コードブロックの畳んだ行を開き、タブの全ての中身を出し、印刷の後に開いたものだけを戻す受け取りを `window` に付け、削除する関数を返却する */
-export function attachPrint(options: {
+export const attachPrint = (options: {
   /** 描いた要素 */
   root: HTMLElement;
   /** 印刷の機能がオンか（印刷のたびに読み込む） */
   isEnabled: () => boolean;
-}): () => void {
+}): (() => void) => {
   const { root, isEnabled } = options;
   let expanded = nothingExpanded();
   // 畳んだ階層の表の行と、隠した YAML の見本
@@ -166,4 +166,4 @@ export function attachPrint(options: {
     window.removeEventListener("beforeprint", onBeforePrint);
     window.removeEventListener("afterprint", onAfterPrint);
   };
-}
+};

@@ -1,16 +1,10 @@
 {
   "scripts/baseline.ts": {
-    "func-style": {
-      "count": 5
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "scripts/build-plugin.ts": {
-    "func-style": {
-      "count": 6
-    },
     "max-params": {
       "count": 1
     },
@@ -19,17 +13,11 @@
     }
   },
   "scripts/build.ts": {
-    "func-style": {
-      "count": 16
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "scripts/bundle.ts": {
-    "func-style": {
-      "count": 5
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -45,9 +33,6 @@
     }
   },
   "scripts/migrations.ts": {
-    "func-style": {
-      "count": 13
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -58,9 +43,6 @@
     }
   },
   "scripts/storybook-render.ts": {
-    "func-style": {
-      "count": 44
-    },
     "max-params": {
       "count": 7
     },
@@ -68,20 +50,7 @@
       "count": 120
     }
   },
-  "src/bundle-module.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "src/callout/callout.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/callout/callout.syntax.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -96,23 +65,12 @@
       "count": 4
     }
   },
-  "src/card/card.part.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/card/card.syntax.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/cli/alias-schema.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 1
     },
@@ -121,97 +79,43 @@
     }
   },
   "src/cli/aliases.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     }
   },
   "src/cli/assets.ts": {
-    "func-style": {
-      "count": 21
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "src/cli/backup.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     }
   },
-  "src/cli/build.ts": {
-    "func-style": {
-      "count": 7
-    }
-  },
-  "src/cli/changelog.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
   "src/cli/check.ts": {
-    "func-style": {
-      "count": 32
-    },
     "no-restricted-syntax": {
       "count": 9
     }
   },
-  "src/cli/config.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
-  "src/cli/documents.ts": {
-    "func-style": {
-      "count": 6
-    }
-  },
   "src/cli/embed.ts": {
-    "func-style": {
-      "count": 19
-    },
     "max-params": {
       "count": 3
     }
   },
   "src/cli/export-markdown.ts": {
-    "func-style": {
-      "count": 9
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/cli/export.ts": {
-    "func-style": {
-      "count": 26
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
-  "src/cli/figure-svg.ts": {
-    "func-style": {
-      "count": 33
-    }
-  },
   "src/cli/git.ts": {
-    "func-style": {
-      "count": 4
-    },
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/cli/html.ts": {
-    "func-style": {
-      "count": 5
     }
   },
   "src/cli/icons.ts": {
@@ -224,38 +128,17 @@
       "count": 1
     }
   },
-  "src/cli/init.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "src/cli/main.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
   "src/cli/markdown-check.ts": {
-    "func-style": {
-      "count": 12
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/cli/migrations.ts": {
-    "func-style": {
-      "count": 26
-    },
     "max-params": {
       "count": 2
     },
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/cli/prompt.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "src/cli/traces.ts": {
@@ -266,30 +149,7 @@
       "count": 2
     }
   },
-  "src/cli/upgrade.ts": {
-    "func-style": {
-      "count": 28
-    }
-  },
-  "src/cli/versions.ts": {
-    "func-style": {
-      "count": 7
-    }
-  },
-  "src/code-block/code-block.interact.ts": {
-    "func-style": {
-      "count": 6
-    }
-  },
-  "src/code-block/code-block.part.ts": {
-    "func-style": {
-      "count": 19
-    }
-  },
   "src/code-block/code-block.syntax.ts": {
-    "func-style": {
-      "count": 19
-    },
     "max-params": {
       "count": 1
     },
@@ -297,51 +157,17 @@
       "count": 1
     }
   },
-  "src/code-block/code-fold.interact.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
-  "src/code-block/code-fold.logic.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
   "src/code-block/code-preview.interact.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 1
-    }
-  },
-  "src/comments/anchor.ts": {
-    "func-style": {
-      "count": 8
     }
   },
   "src/comments/bubble.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
-  "src/comments/comment.part.ts": {
-    "func-style": {
-      "count": 12
-    }
-  },
-  "src/comments/index.ts": {
-    "func-style": {
-      "count": 10
-    }
-  },
   "src/comments/margin.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     },
@@ -358,17 +184,11 @@
     }
   },
   "src/comments/mdmark-comments.element.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 7
     }
   },
   "src/comments/spec.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     },
@@ -387,9 +207,6 @@
     }
   },
   "src/config-files.ts": {
-    "func-style": {
-      "count": 25
-    },
     "max-params": {
       "count": 9
     },
@@ -398,17 +215,11 @@
     }
   },
   "src/config.ts": {
-    "func-style": {
-      "count": 7
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/diagram/chart.part.ts": {
-    "func-style": {
-      "count": 40
-    },
     "max-params": {
       "count": 4
     },
@@ -417,9 +228,6 @@
     }
   },
   "src/diagram/definition.ts": {
-    "func-style": {
-      "count": 28
-    },
     "max-params": {
       "count": 1
     },
@@ -427,23 +235,12 @@
       "count": 14
     }
   },
-  "src/diagram/diagram-tips.interact.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/diagram/diagram.interact.ts": {
-    "func-style": {
-      "count": 13
-    },
     "max-params": {
       "count": 2
     }
   },
   "src/diagram/diagram.part.ts": {
-    "func-style": {
-      "count": 41
-    },
     "max-params": {
       "count": 1
     },
@@ -452,24 +249,13 @@
     }
   },
   "src/diagram/diagram.syntax.ts": {
-    "func-style": {
-      "count": 14
-    },
     "no-restricted-syntax": {
       "count": 5
     }
   },
   "src/diagram/geometry.ts": {
-    "func-style": {
-      "count": 14
-    },
     "max-params": {
       "count": 1
-    }
-  },
-  "src/diagram/hint.part.ts": {
-    "func-style": {
-      "count": 3
     }
   },
   "src/diagram/mdmark-graph.element.ts": {
@@ -478,22 +264,11 @@
     }
   },
   "src/diagram/param.interact.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
-  "src/diagram/param.part.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
   "src/diff/blocks.ts": {
-    "func-style": {
-      "count": 25
-    },
     "max-params": {
       "count": 2
     },
@@ -501,58 +276,12 @@
       "count": 3
     }
   },
-  "src/diff/compute.ts": {
-    "func-style": {
-      "count": 10
-    }
-  },
   "src/diff/diff-blocks.part.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     }
   },
-  "src/diff/diff-html.part.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "src/diff/diff-lines.part.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "src/diff/diff-message.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/diff/diff-minimap.part.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "src/diff/diff-side-by-side.part.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "src/diff/diff-toggle.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/diff/minimap.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
   "src/diff/panel.ts": {
-    "func-style": {
-      "count": 6
-    },
     "max-params": {
       "count": 1
     },
@@ -560,15 +289,7 @@
       "count": 8
     }
   },
-  "src/diff/revision-picker.part.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "src/diff/source.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     },
@@ -576,95 +297,32 @@
       "count": 2
     }
   },
-  "src/embedded-html/embedded-html.interact.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/embedded-html/embedded-html.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/embedded-html/embedded-html.syntax.ts": {
-    "func-style": {
-      "count": 22
-    },
     "no-restricted-syntax": {
       "count": 7
     }
   },
-  "src/embedded-html/scope-css.logic.ts": {
-    "func-style": {
-      "count": 10
-    }
-  },
-  "src/extensions.ts": {
-    "func-style": {
-      "count": 9
-    }
-  },
-  "src/features.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/figure/figure.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/figure/figure.syntax.ts": {
-    "func-style": {
-      "count": 12
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/footnote/annotations.syntax.ts": {
-    "func-style": {
-      "count": 25
-    },
     "no-restricted-syntax": {
       "count": 11
-    }
-  },
-  "src/footnote/footnote.interact.ts": {
-    "func-style": {
-      "count": 8
-    }
-  },
-  "src/footnote/footnote.part.ts": {
-    "func-style": {
-      "count": 4
     }
   },
   "src/footnote/footnote.syntax.ts": {
-    "func-style": {
-      "count": 26
-    },
     "no-restricted-syntax": {
       "count": 11
     }
   },
-  "src/highlight-lines.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/highlight.ts": {
-    "func-style": {
-      "count": 7
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/html-scripts.ts": {
-    "func-style": {
-      "count": 15
-    },
     "max-params": {
       "count": 1
     },
@@ -672,26 +330,8 @@
       "count": 8
     }
   },
-  "src/index.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/inline-icons.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/inline/badge.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/inline/badge.syntax.ts": {
-    "func-style": {
       "count": 2
     }
   },
@@ -705,54 +345,22 @@
       "count": 1
     }
   },
-  "src/inline/text-color.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/inline/text-color.syntax.ts": {
-    "func-style": {
-      "count": 10
-    },
     "no-restricted-syntax": {
       "count": 4
     }
   },
-  "src/interact.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
   "src/knowledge/aliases.ts": {
-    "func-style": {
-      "count": 26
-    },
     "no-restricted-syntax": {
       "count": 7
     }
   },
-  "src/knowledge/backlinks.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/knowledge/backlinks.syntax.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/knowledge/check.ts": {
-    "func-style": {
-      "count": 17
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/knowledge/dictionary.ts": {
-    "func-style": {
-      "count": 15
-    },
     "max-params": {
       "count": 1
     },
@@ -761,38 +369,21 @@
     }
   },
   "src/knowledge/glossary.syntax.ts": {
-    "func-style": {
-      "count": 18
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/knowledge/index-shape.ts": {
-    "func-style": {
-      "count": 11
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/knowledge/matches.ts": {
-    "func-style": {
-      "count": 28
-    },
     "no-restricted-syntax": {
       "count": 17
     }
   },
-  "src/knowledge/paths.ts": {
-    "func-style": {
-      "count": 7
-    }
-  },
   "src/knowledge/positions.ts": {
-    "func-style": {
-      "count": 12
-    },
     "max-params": {
       "count": 12
     },
@@ -801,29 +392,13 @@
     }
   },
   "src/knowledge/references.ts": {
-    "func-style": {
-      "count": 11
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "src/knowledge/term-tip.part.ts": {
-    "func-style": {
-      "count": 15
-    },
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/knowledge/term.interact.ts": {
-    "func-style": {
-      "count": 8
-    }
-  },
-  "src/knowledge/term.syntax.ts": {
-    "func-style": {
-      "count": 8
     }
   },
   "src/layout/layout-columns.syntax.ts": {
@@ -832,9 +407,6 @@
     }
   },
   "src/libraries.ts": {
-    "func-style": {
-      "count": 10
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1046,25 +618,16 @@
     }
   },
   "src/markdown/pure-blocks.logic.ts": {
-    "func-style": {
-      "count": 17
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/markdown/pure-inline.logic.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     }
   },
   "src/markdown/pure-markdown.ts": {
-    "func-style": {
-      "count": 23
-    },
     "no-restricted-syntax": {
       "count": 5
     }
@@ -1078,25 +641,16 @@
     }
   },
   "src/mdmark-style/marker-guide.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
   },
   "src/mdmark-style/settings.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/mdmark-style/terms.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     },
@@ -1104,38 +658,12 @@
       "count": 3
     }
   },
-  "src/media/gallery.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/media/gallery.syntax.ts": {
-    "func-style": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
-  "src/media/gif.interact.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "src/media/gif.part.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "src/media/image.part.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
   "src/media/image.syntax.ts": {
-    "func-style": {
-      "count": 28
-    },
     "max-params": {
       "count": 1
     },
@@ -1144,26 +672,13 @@
     }
   },
   "src/media/lightbox.interact.ts": {
-    "func-style": {
-      "count": 5
-    },
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/media/lightbox.part.ts": {
-    "func-style": {
-      "count": 2
     }
   },
   "src/media/media-modal.interact.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/media/media.part.ts": {
-    "func-style": {
-      "count": 8
     }
   },
   "src/mermaid.ts": {
@@ -1174,39 +689,22 @@
       "count": 2
     }
   },
-  "src/mount-parts.ts": {
-    "func-style": {
-      "count": 6
-    }
-  },
   "src/mount.ts": {
-    "func-style": {
-      "count": 12
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "src/part-modules.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 4
     }
   },
   "src/plugin/arguments.ts": {
-    "func-style": {
-      "count": 10
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "src/plugin/guide.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     },
@@ -1215,27 +713,11 @@
     }
   },
   "src/plugin/http.ts": {
-    "func-style": {
-      "count": 7
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/plugin/mcp.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/plugin/port.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/plugin/pre-tool-use.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1285,18 +767,10 @@
     }
   },
   "src/plugin/tools.ts": {
-    "func-style": {
-      "count": 9
-    },
     "max-params": {
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 7
-    }
-  },
-  "src/print.ts": {
-    "func-style": {
       "count": 7
     }
   },
@@ -1308,20 +782,12 @@
       "count": 1
     }
   },
-  "src/render/index.ts": {
-    "func-style": {
-      "count": 6
-    }
-  },
   "src/render/mark-schema.ts": {
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "src/render/marks.ts": {
-    "func-style": {
-      "count": 34
-    },
     "no-restricted-syntax": {
       "count": 9
     }
@@ -1332,17 +798,11 @@
     }
   },
   "src/render/parser.ts": {
-    "func-style": {
-      "count": 14
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "src/render/sanitize.ts": {
-    "func-style": {
-      "count": 17
-    },
     "max-params": {
       "count": 1
     },
@@ -1350,69 +810,22 @@
       "count": 3
     }
   },
-  "src/render/used.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
-  "src/section/back-to-top.interact.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "src/section/back-to-top.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/section/heading.syntax.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "src/section/section.interact.ts": {
-    "func-style": {
-      "count": 15
-    }
-  },
-  "src/section/section.part.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/section/section.syntax.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "src/section/side-toc.interact.ts": {
-    "func-style": {
-      "count": 11
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/section/side-toc.part.ts": {
-    "func-style": {
-      "count": 9
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/section/toc.part.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/section/toc.syntax.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1422,28 +835,12 @@
       "count": 1
     }
   },
-  "src/shared/clipboard.interact.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/shared/collapse.logic.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/shared/collapsible.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/shared/colors.logic.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1453,89 +850,22 @@
       "count": 2
     }
   },
-  "src/shared/embed.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/shared/escape.logic.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/shared/icon-node.logic.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "src/shared/icons.part.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/shared/notice.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/shared/own.logic.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "src/shared/placement.logic.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/shared/row-hash.logic.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/shared/scroller.interact.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/shared/sticky-top.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/shared/syntax-warning.part.ts": {
-    "func-style": {
-      "count": 2
     }
   },
   "src/shared/syntax-warning.syntax.ts": {
-    "func-style": {
-      "count": 8
-    },
     "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/shared/text.interact.ts": {
-    "func-style": {
       "count": 2
     }
   },
   "src/shared/tokens.syntax.ts": {
-    "func-style": {
-      "count": 9
-    },
     "no-restricted-syntax": {
       "count": 4
     }
   },
   "src/shared/zoom.interact.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 3
     },
@@ -1551,15 +881,7 @@
       "count": 1
     }
   },
-  "src/steps/steps.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/steps/steps.syntax.ts": {
-    "func-style": {
-      "count": 4
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1575,9 +897,6 @@
     }
   },
   "src/table/mdmark-table.interact.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 4
     },
@@ -1590,58 +909,12 @@
       "count": 1
     }
   },
-  "src/table/row-detail.part.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/table/row-detail.syntax.ts": {
-    "func-style": {
-      "count": 8
-    }
-  },
-  "src/table/table-cells.logic.ts": {
-    "func-style": {
-      "count": 7
-    }
-  },
-  "src/table/table-code-wrap.interact.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "src/table/table-code-wrap.logic.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "src/table/table-settings.interact.ts": {
-    "func-style": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/table/table-sticky.interact.ts": {
-    "func-style": {
-      "count": 13
-    }
-  },
-  "src/table/table-tree.interact.ts": {
-    "func-style": {
-      "count": 12
-    }
-  },
-  "src/table/table-tree.logic.ts": {
-    "func-style": {
-      "count": 12
-    }
-  },
   "src/table/table-tree.syntax.ts": {
-    "func-style": {
-      "count": 20
-    },
     "max-params": {
       "count": 1
     },
@@ -1655,9 +928,6 @@
     }
   },
   "src/table/table.interact.ts": {
-    "func-style": {
-      "count": 53
-    },
     "max-params": {
       "count": 1
     },
@@ -1666,25 +936,16 @@
     }
   },
   "src/table/table.logic.ts": {
-    "func-style": {
-      "count": 20
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/table/table.part.ts": {
-    "func-style": {
-      "count": 119
-    },
     "max-params": {
       "count": 1
     }
   },
   "src/table/table.syntax.ts": {
-    "func-style": {
-      "count": 62
-    },
     "max-params": {
       "count": 11
     },
@@ -1693,22 +954,11 @@
     }
   },
   "src/tabs/tabs.interact.ts": {
-    "func-style": {
-      "count": 10
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/tabs/tabs.part.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "src/tabs/tabs.syntax.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 1
     },
@@ -1716,28 +966,12 @@
       "count": 1
     }
   },
-  "src/tree/tree.interact.ts": {
-    "func-style": {
-      "count": 12
-    }
-  },
   "src/tree/tree.part.ts": {
-    "func-style": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/tree/tree.syntax.ts": {
-    "func-style": {
-      "count": 6
-    }
-  },
   "src/viewer/bundle.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     },
@@ -1746,32 +980,18 @@
     }
   },
   "src/viewer/doc-list.part.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     }
   },
   "src/viewer/index.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/viewer/modules.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/viewer/route.ts": {
-    "func-style": {
-      "count": 3
     }
   },
   "src/viewer/view-state.ts": {
@@ -1780,9 +1000,6 @@
     }
   },
   "src/views/index.ts": {
-    "func-style": {
-      "count": 19
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1793,55 +1010,23 @@
     }
   },
   "src/views/spec.ts": {
-    "func-style": {
-      "count": 11
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "src/views/view.part.ts": {
-    "func-style": {
-      "count": 11
-    },
     "max-params": {
       "count": 1
     }
   },
   "src/views/view.syntax.ts": {
-    "func-style": {
-      "count": 10
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
-  "tests/integration/ClaudeCodeプラグイン/add-template.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/ClaudeCodeプラグイン/apply-template.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/integration/ClaudeCodeプラグイン/check.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 6
-    }
-  },
-  "tests/integration/ClaudeCodeプラグイン/guide-notice.test.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
-  "tests/integration/ClaudeCodeプラグイン/list-templates.test.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/integration/ClaudeCodeプラグイン/mdmark-style/inject-marker-guide.test.ts": {
@@ -1896,30 +1081,12 @@
       "count": 1
     }
   },
-  "tests/integration/built-root.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/integration/cli.ts": {
-    "func-style": {
-      "count": 13
-    },
     "max-params": {
       "count": 3
     },
     "no-restricted-syntax": {
       "count": 9
-    }
-  },
-  "tests/integration/colors.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/fixtures-plugin.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/integration/global-setup.ts": {
@@ -1927,59 +1094,22 @@
       "count": 1
     }
   },
-  "tests/integration/lib/badge.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/integration/lib/build-aliases.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 2
     }
   },
   "tests/integration/lib/build.test.ts": {
-    "func-style": {
-      "count": 10
-    },
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/bundle.test.ts": {
-    "func-style": {
-      "count": 8
-    }
-  },
-  "tests/integration/lib/callout.story.test.ts": {
-    "func-style": {
       "count": 1
     }
   },
   "tests/integration/lib/card-grid.story.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
-  "tests/integration/lib/card.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/chart.story.test.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
   "tests/integration/lib/check-config.test.ts": {
-    "func-style": {
-      "count": 9
-    },
     "max-params": {
       "count": 1
     },
@@ -1987,231 +1117,65 @@
       "count": 2
     }
   },
-  "tests/integration/lib/check-index.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/code-block.story.test.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
   "tests/integration/lib/collect-matches.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "no-restricted-syntax": {
       "count": 5
     }
   },
   "tests/integration/lib/collect-references.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
-  "tests/integration/lib/comment-bubble.story.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "tests/integration/lib/comment-form.story.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "tests/integration/lib/comment-list.story.test.ts": {
-    "func-style": {
-      "count": 7
-    }
-  },
-  "tests/integration/lib/comment-mark.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/comment-marker.story.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "tests/integration/lib/compare.story.test.ts": {
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/integration/lib/diagram-frame.story.test.ts": {
-    "func-style": {
-      "count": 14
-    },
     "max-params": {
       "count": 1
     },
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "tests/integration/lib/diff-blocks.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/diff-html.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/diff-lines.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/diff-message.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/diff-minimap.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/diff-side-by-side.story.test.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
-  "tests/integration/lib/diff-toggle.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/doc-list.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/export-markdown.test.ts": {
-    "func-style": {
-      "count": 2
     }
   },
   "tests/integration/lib/export.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
-  "tests/integration/lib/figure.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/footnote.story.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "tests/integration/lib/gallery.story.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 2
     }
   },
-  "tests/integration/lib/gif.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/highlight.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/hint.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/image-figure.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/init.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/kbd.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/layout-columns.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/integration/lib/lightbox.story.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/integration/lib/map-architecture.story.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/integration/lib/map-axis-grid.story.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     }
   },
-  "tests/integration/lib/map-band.story.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "tests/integration/lib/map-c4.story.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/integration/lib/map-class.story.test.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/integration/lib/map-er.story.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     },
@@ -2220,9 +1184,6 @@
     }
   },
   "tests/integration/lib/map-flow.story.test.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 1
     },
@@ -2230,15 +1191,7 @@
       "count": 4
     }
   },
-  "tests/integration/lib/map-list.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "tests/integration/lib/map-mindmap.story.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     },
@@ -2246,15 +1199,7 @@
       "count": 3
     }
   },
-  "tests/integration/lib/map-sequence.story.test.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
   "tests/integration/lib/map-state.story.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     }
@@ -2300,27 +1245,9 @@
       "count": 9
     }
   },
-  "tests/integration/lib/media-modal.story.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "tests/integration/lib/media.story.test.ts": {
-    "func-style": {
-      "count": 6
-    }
-  },
-  "tests/integration/lib/mermaid-diagram.story.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "tests/integration/lib/mount-comments.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 16
     },
     "max-params": {
       "count": 1
@@ -2333,9 +1260,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 13
-    },
     "no-restricted-syntax": {
       "count": 5
     }
@@ -2343,9 +1267,6 @@
   "tests/integration/lib/mount.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 304
     },
     "max-params": {
       "count": 11
@@ -2358,9 +1279,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 11
-    },
     "no-restricted-syntax": {
       "count": 6
     }
@@ -2369,17 +1287,11 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "tests/integration/lib/render.test.ts": {
-    "func-style": {
-      "count": 26
-    },
     "max-params": {
       "count": 2
     },
@@ -2387,16 +1299,8 @@
       "count": 4
     }
   },
-  "tests/integration/lib/revision-picker.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/integration/lib/section.story.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "func-style": {
       "count": 1
     }
   },
@@ -2412,9 +1316,6 @@
     }
   },
   "tests/integration/lib/side-toc.story.test.ts": {
-    "func-style": {
-      "count": 7
-    },
     "no-restricted-syntax": {
       "count": 3
     }
@@ -2422,15 +1323,9 @@
   "tests/integration/lib/syntax-warning.story.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 2
     }
   },
   "tests/integration/lib/table.story.test.ts": {
-    "func-style": {
-      "count": 36
-    },
     "max-params": {
       "count": 1
     },
@@ -2438,25 +1333,7 @@
       "count": 4
     }
   },
-  "tests/integration/lib/tabs.story.test.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
-  "tests/integration/lib/term-tip.story.test.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
-  "tests/integration/lib/text-color.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/integration/lib/to-pure-markdown.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -2465,17 +1342,11 @@
     }
   },
   "tests/integration/lib/tree.story.test.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "tests/integration/lib/upgrade.test.ts": {
-    "func-style": {
-      "count": 10
-    },
     "max-params": {
       "count": 2
     },
@@ -2483,29 +1354,9 @@
       "count": 5
     }
   },
-  "tests/integration/lib/version.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/lib/view.story.test.ts": {
-    "func-style": {
-      "count": 8
-    }
-  },
-  "tests/integration/lib/wide.story.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/integration/plugin-inputs.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "tests/integration/plugin.ts": {
     "func-style": {
-      "count": 13
+      "count": 1
     },
     "max-params": {
       "count": 1
@@ -2515,9 +1366,6 @@
     }
   },
   "tests/integration/story.ts": {
-    "func-style": {
-      "count": 12
-    },
     "max-params": {
       "count": 2
     },
@@ -2526,17 +1374,11 @@
     }
   },
   "tests/integration/storybook-setup.ts": {
-    "func-style": {
-      "count": 7
-    },
     "import-x/no-default-export": {
       "count": 1
     }
   },
   "tests/integration/terminal.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     },
@@ -2545,24 +1387,13 @@
     }
   },
   "tests/integration/traces.ts": {
-    "func-style": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "tests/integration/vscode/config-band.story.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 4
-    }
-  },
-  "tests/integration/vscode/media-error.story.test.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/migrations-dir.ts": {
@@ -2571,17 +1402,11 @@
     }
   },
   "tests/unit/helpers/charts.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/helpers/cli.ts": {
-    "func-style": {
-      "count": 6
-    },
     "max-params": {
       "count": 1
     },
@@ -2589,23 +1414,12 @@
       "count": 1
     }
   },
-  "tests/unit/helpers/clipboard.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "tests/unit/helpers/core-rules.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/helpers/diagrams.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     },
@@ -2613,58 +1427,19 @@
       "count": 2
     }
   },
-  "tests/unit/helpers/dom.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
-  "tests/unit/helpers/env.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "tests/unit/helpers/er.ts": {
-    "func-style": {
-      "count": 6
-    },
     "max-params": {
       "count": 1
     }
   },
-  "tests/unit/helpers/find-words-cases.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "tests/unit/helpers/git.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 2
     }
   },
   "tests/unit/helpers/html.ts": {
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 5
-    }
-  },
-  "tests/unit/helpers/index-fixtures.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/unit/helpers/lazy.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/unit/helpers/map.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/unit/helpers/marks.ts": {
@@ -2673,15 +1448,7 @@
     }
   },
   "tests/unit/helpers/render.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
-      "count": 1
-    }
-  },
-  "tests/unit/helpers/rendered.ts": {
-    "func-style": {
       "count": 1
     }
   },
@@ -2690,23 +1457,12 @@
       "count": 1
     }
   },
-  "tests/unit/helpers/source-line.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/helpers/storage.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/migrations/alias-rows.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -2715,9 +1471,6 @@
     }
   },
   "tests/unit/migrations/marker-json.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 2
     }
@@ -2741,17 +1494,11 @@
     }
   },
   "tests/unit/scripts/baseline.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/scripts/build-plugin.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     },
@@ -2760,9 +1507,6 @@
     }
   },
   "tests/unit/scripts/build.test.ts": {
-    "func-style": {
-      "count": 11
-    },
     "max-params": {
       "count": 4
     },
@@ -2776,9 +1520,6 @@
     }
   },
   "tests/unit/scripts/migrations.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     }
@@ -2789,17 +1530,11 @@
     }
   },
   "tests/unit/scripts/storybook-render.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "tests/unit/src/callout/callout.syntax.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
@@ -2813,9 +1548,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 2
     },
@@ -2824,25 +1556,16 @@
     }
   },
   "tests/unit/src/cli/build.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "tests/unit/src/cli/changelog.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/cli/check.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     },
@@ -2851,25 +1574,14 @@
     }
   },
   "tests/unit/src/cli/embed.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 2
     },
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "tests/unit/src/cli/export-markdown.test.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/unit/src/cli/export.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -2877,23 +1589,12 @@
       "count": 2
     }
   },
-  "tests/unit/src/cli/figure-svg.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/cli/git.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "tests/unit/src/cli/html.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     },
@@ -2906,15 +1607,7 @@
       "count": 1
     }
   },
-  "tests/unit/src/cli/markdown-check.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/cli/migrations.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 3
     },
@@ -2928,9 +1621,6 @@
     }
   },
   "tests/unit/src/cli/upgrade.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 2
     }
@@ -2938,15 +1628,9 @@
   "tests/unit/src/code-block/code-block.interact.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
-    },
-    "func-style": {
-      "count": 5
     }
   },
   "tests/unit/src/code-block/code-block.part.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 3
     },
@@ -2954,17 +1638,9 @@
       "count": 1
     }
   },
-  "tests/unit/src/code-block/code-block.syntax.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/code-block/code-fold.interact.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 4
     },
     "max-params": {
       "count": 3
@@ -2979,9 +1655,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 7
     }
@@ -2989,9 +1662,6 @@
   "tests/unit/src/comments/anchor.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 3
     },
     "max-params": {
       "count": 2
@@ -3001,18 +1671,12 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 2
     }
   },
   "tests/unit/src/comments/comment-list.part.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "func-style": {
       "count": 1
     },
     "max-params": {
@@ -3025,9 +1689,6 @@
   "tests/unit/src/comments/index.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 16
     },
     "max-params": {
       "count": 4
@@ -3048,9 +1709,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 9
-    },
     "max-params": {
       "count": 9
     },
@@ -3061,9 +1719,6 @@
   "tests/unit/src/comments/mdmark-comments.element.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 4
     },
     "max-params": {
       "count": 1
@@ -3083,9 +1738,6 @@
   "tests/unit/src/compare/compare.interact.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 5
     },
     "max-params": {
       "count": 2
@@ -3108,9 +1760,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     }
@@ -3129,9 +1778,6 @@
     }
   },
   "tests/unit/src/diagram/chart.part.test.ts": {
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 4
     },
@@ -3145,25 +1791,16 @@
     }
   },
   "tests/unit/src/diagram/diagram-resize.interact.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 2
     }
   },
   "tests/unit/src/diagram/diagram-tips.interact.browser.test.ts": {
-    "func-style": {
-      "count": 9
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/diagram/diagram.interact.browser.test.ts": {
-    "func-style": {
-      "count": 16
-    },
     "max-params": {
       "count": 7
     },
@@ -3172,9 +1809,6 @@
     }
   },
   "tests/unit/src/diagram/diagram.part.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 5
     },
@@ -3183,9 +1817,6 @@
     }
   },
   "tests/unit/src/diagram/geometry.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
@@ -3193,9 +1824,6 @@
   "tests/unit/src/diagram/mdmark-graph.element.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 3
     },
     "no-restricted-syntax": {
       "count": 4
@@ -3207,9 +1835,6 @@
     }
   },
   "tests/unit/src/diagram/param.interact.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     }
@@ -3217,9 +1842,6 @@
   "tests/unit/src/diff/blocks.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 9
     },
     "max-params": {
       "count": 4
@@ -3229,9 +1851,6 @@
     }
   },
   "tests/unit/src/diff/compute.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 1
     },
@@ -3242,15 +1861,9 @@
   "tests/unit/src/diff/diff-side-by-side.part.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 3
     }
   },
   "tests/unit/src/diff/minimap.browser.test.ts": {
-    "func-style": {
-      "count": 6
-    },
     "max-params": {
       "count": 6
     },
@@ -3259,43 +1872,21 @@
     }
   },
   "tests/unit/src/diff/panel.browser.test.ts": {
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 4
     }
   },
   "tests/unit/src/diff/revision-picker.part.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 2
     }
   },
-  "tests/unit/src/embedded-html/embedded-html.interact.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
-  "tests/unit/src/embedded-html/embedded-html.syntax.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/extensions.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 9
     }
   },
   "tests/unit/src/footnote/annotations.syntax.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     },
@@ -3304,53 +1895,26 @@
     }
   },
   "tests/unit/src/footnote/footnote.interact.browser.test.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 2
     }
   },
   "tests/unit/src/footnote/footnote.syntax.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
-      "count": 1
-    }
-  },
-  "tests/unit/src/frontmatter/frontmatter.syntax.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "tests/unit/src/highlight-lines.test.ts": {
-    "func-style": {
       "count": 1
     }
   },
   "tests/unit/src/highlight.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 2
     }
   },
   "tests/unit/src/html-scripts.browser.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 3
     },
     "no-restricted-syntax": {
       "count": 3
-    }
-  },
-  "tests/unit/src/inline-icons.browser.test.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/unit/src/inline/inline-icon.syntax.test.ts": {
@@ -3359,9 +1923,6 @@
     }
   },
   "tests/unit/src/interact.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -3373,15 +1934,7 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
-      "count": 1
-    }
-  },
-  "tests/unit/src/knowledge/check.test.ts": {
-    "func-style": {
       "count": 1
     }
   },
@@ -3389,25 +1942,16 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "tests/unit/src/knowledge/glossary.syntax.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/knowledge/index-shape.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 3
     },
@@ -3419,9 +1963,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 4
     },
@@ -3430,9 +1971,6 @@
     }
   },
   "tests/unit/src/knowledge/positions.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 4
     },
@@ -3446,38 +1984,21 @@
     }
   },
   "tests/unit/src/knowledge/term-tip.part.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/knowledge/term.interact.browser.test.ts": {
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 3
     }
   },
-  "tests/unit/src/layout/wide.interact.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/libraries.browser.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "tests/unit/src/map/architecture-view.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 2
     },
@@ -3485,16 +2006,8 @@
       "count": 4
     }
   },
-  "tests/unit/src/map/axis-grid-layout.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/map/axis-grid-view.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "func-style": {
       "count": 1
     },
     "max-params": {
@@ -3507,9 +2020,6 @@
     }
   },
   "tests/unit/src/map/band.browser.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 4
     },
@@ -3518,9 +2028,6 @@
     }
   },
   "tests/unit/src/map/c4-view.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 5
     }
@@ -3536,9 +2043,6 @@
     }
   },
   "tests/unit/src/map/class-view.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 6
     },
@@ -3555,9 +2059,6 @@
     }
   },
   "tests/unit/src/map/drag.browser.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 4
     },
@@ -3566,17 +2067,11 @@
     }
   },
   "tests/unit/src/map/er-view.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 2
     }
   },
   "tests/unit/src/map/export.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -3588,9 +2083,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 9
     },
@@ -3599,9 +2091,6 @@
     }
   },
   "tests/unit/src/map/index.browser.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     },
@@ -3610,9 +2099,6 @@
     }
   },
   "tests/unit/src/map/layout.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 24
     },
@@ -3621,9 +2107,6 @@
     }
   },
   "tests/unit/src/map/list.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 2
     },
@@ -3632,9 +2115,6 @@
     }
   },
   "tests/unit/src/map/map.part.test.ts": {
-    "func-style": {
-      "count": 10
-    },
     "max-params": {
       "count": 14
     },
@@ -3646,26 +2126,17 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 4
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "tests/unit/src/map/mindmap-layout.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 4
     }
   },
   "tests/unit/src/map/mindmap-view.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "func-style": {
       "count": 1
     },
     "max-params": {
@@ -3680,31 +2151,17 @@
       "count": 1
     }
   },
-  "tests/unit/src/map/sequence-rows.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/map/sequence-view.browser.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 6
     }
   },
   "tests/unit/src/map/state-view.browser.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "tests/unit/src/map/state.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     },
@@ -3713,25 +2170,16 @@
     }
   },
   "tests/unit/src/markdown/pure-blocks.logic.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 2
     }
   },
   "tests/unit/src/markdown/pure-inline.logic.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/markdown/pure-markdown.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -3774,9 +2222,6 @@
     }
   },
   "tests/unit/src/media/gallery.syntax.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     },
@@ -3785,17 +2230,11 @@
     }
   },
   "tests/unit/src/media/gif.interact.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "tests/unit/src/media/image.syntax.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -3804,25 +2243,16 @@
     }
   },
   "tests/unit/src/media/lightbox.interact.browser.test.ts": {
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 3
     }
   },
   "tests/unit/src/media/lightbox.part.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/media/media-modal.interact.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     }
@@ -3833,9 +2263,6 @@
     }
   },
   "tests/unit/src/media/media-resize.interact.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 2
     }
@@ -3865,17 +2292,11 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 2
     },
-    "func-style": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
   "tests/unit/src/mount.browser.test.ts": {
-    "func-style": {
-      "count": 16
-    },
     "max-params": {
       "count": 6
     },
@@ -3884,38 +2305,21 @@
     }
   },
   "tests/unit/src/part-modules.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 5
     }
   },
   "tests/unit/src/plugin/arguments.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 1
     }
   },
-  "tests/unit/src/plugin/guide-notice.test.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "tests/unit/src/plugin/guide.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/plugin/http.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 5
     },
@@ -3924,38 +2328,21 @@
     }
   },
   "tests/unit/src/plugin/mcp.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "tests/unit/src/plugin/port.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
-  "tests/unit/src/plugin/pre-tool-use.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/plugin/session-start.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "tests/unit/src/plugin/setup/server.test.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 19
     },
@@ -3973,34 +2360,20 @@
       "count": 2
     }
   },
-  "tests/unit/src/plugin/setup/write.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/plugin/templates.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 3
     },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/plugin/tools.test.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 7
     }
   },
   "tests/unit/src/print.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 2
     }
@@ -4011,9 +2384,6 @@
     }
   },
   "tests/unit/src/render/index.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 3
     }
@@ -4027,9 +2397,6 @@
     }
   },
   "tests/unit/src/render/marks.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     },
@@ -4037,23 +2404,12 @@
       "count": 2
     }
   },
-  "tests/unit/src/render/parser.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/src/render/used.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/section/back-to-top.interact.browser.test.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 1
     },
@@ -4062,17 +2418,11 @@
     }
   },
   "tests/unit/src/section/section.interact.browser.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 3
     }
   },
   "tests/unit/src/section/side-toc.interact.browser.test.ts": {
-    "func-style": {
-      "count": 15
-    },
     "max-params": {
       "count": 7
     },
@@ -4081,9 +2431,6 @@
     }
   },
   "tests/unit/src/section/side-toc.part.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
@@ -4094,17 +2441,11 @@
     }
   },
   "tests/unit/src/shared/icons.part.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 4
     }
   },
   "tests/unit/src/shared/notice.part.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
@@ -4118,23 +2459,12 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
-      "count": 1
-    }
-  },
-  "tests/unit/src/shared/scroller.interact.browser.test.ts": {
-    "func-style": {
       "count": 1
     }
   },
   "tests/unit/src/shared/sticky-top.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "func-style": {
       "count": 1
     }
   },
@@ -4144,17 +2474,11 @@
     }
   },
   "tests/unit/src/shared/syntax-warning.syntax.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/shared/zoom.interact.browser.test.ts": {
-    "func-style": {
-      "count": 9
-    },
     "max-params": {
       "count": 7
     }
@@ -4168,9 +2492,6 @@
     }
   },
   "tests/unit/src/table/mdmark-table.element.browser.test.ts": {
-    "func-style": {
-      "count": 8
-    },
     "max-params": {
       "count": 7
     },
@@ -4179,9 +2500,6 @@
     }
   },
   "tests/unit/src/table/mdmark-table.interact.browser.test.ts": {
-    "func-style": {
-      "count": 17
-    },
     "max-params": {
       "count": 10
     },
@@ -4214,17 +2532,11 @@
     }
   },
   "tests/unit/src/table/table-resize.interact.browser.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 6
     }
   },
   "tests/unit/src/table/table-settings.interact.browser.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 2
     }
@@ -4233,25 +2545,16 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 10
-    },
     "max-params": {
       "count": 4
     }
   },
   "tests/unit/src/table/table-tree.interact.browser.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/table/table-tree.syntax.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 2
     },
@@ -4268,9 +2571,6 @@
     }
   },
   "tests/unit/src/table/table.interact.browser.test.ts": {
-    "func-style": {
-      "count": 44
-    },
     "max-params": {
       "count": 46
     },
@@ -4279,9 +2579,6 @@
     }
   },
   "tests/unit/src/table/table.part.test.ts": {
-    "func-style": {
-      "count": 5
-    },
     "max-params": {
       "count": 4
     },
@@ -4290,9 +2587,6 @@
     }
   },
   "tests/unit/src/tabs/tabs.interact.browser.test.ts": {
-    "func-style": {
-      "count": 17
-    },
     "max-params": {
       "count": 13
     },
@@ -4301,24 +2595,13 @@
     }
   },
   "tests/unit/src/tabs/tabs.syntax.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/tree/tree.interact.browser.test.ts": {
-    "func-style": {
-      "count": 7
-    },
     "max-params": {
       "count": 3
-    }
-  },
-  "tests/unit/src/tree/tree.part.test.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/unit/src/tree/tree.syntax.test.ts": {
@@ -4327,17 +2610,11 @@
     }
   },
   "tests/unit/src/viewer/bundle.browser.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "max-params": {
       "count": 1
     }
   },
   "tests/unit/src/viewer/doc-list.part.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 2
     }
@@ -4353,9 +2630,6 @@
     }
   },
   "tests/unit/src/viewer/view-state.browser.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 2
     }
@@ -4363,9 +2637,6 @@
   "tests/unit/src/views/index.browser.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    },
-    "func-style": {
-      "count": 13
     },
     "max-params": {
       "count": 7
@@ -4378,9 +2649,6 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 4
-    },
     "no-restricted-syntax": {
       "count": 13
     }
@@ -4391,17 +2659,11 @@
     }
   },
   "tests/unit/src/views/view.part.test.ts": {
-    "func-style": {
-      "count": 4
-    },
     "no-restricted-syntax": {
       "count": 9
     }
   },
   "tests/unit/src/views/view.syntax.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -4416,11 +2678,6 @@
       "count": 1
     }
   },
-  "tests/unit/vscode/src/export/embed.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/vscode/src/export/html.test.ts": {
     "max-params": {
       "count": 1
@@ -4429,15 +2686,7 @@
       "count": 1
     }
   },
-  "tests/unit/vscode/src/export/write.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/vscode/src/preview/html.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "max-params": {
       "count": 1
     },
@@ -4445,25 +2694,12 @@
       "count": 1
     }
   },
-  "tests/unit/vscode/src/settings.test.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "tests/unit/vscode/src/version.test.ts": {
-    "func-style": {
-      "count": 2
-    },
     "max-params": {
       "count": 3
     },
     "no-restricted-syntax": {
       "count": 8
-    }
-  },
-  "tests/unit/vscode/src/webview/features/preview/panel/assets.browser.test.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "tests/unit/vscode/src/webview/features/preview/panel/document-view.browser.test.ts": {
@@ -4506,9 +2742,6 @@
     }
   },
   "tests/unit/vscode/src/webview/features/preview/panel/scroll.browser.test.ts": {
-    "func-style": {
-      "count": 6
-    },
     "max-params": {
       "count": 5
     }
@@ -4527,80 +2760,41 @@
     }
   },
   "vscode/scripts/release-check.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "vscode/src/config-file.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "vscode/src/config.ts": {
-    "func-style": {
-      "count": 13
-    },
     "no-restricted-syntax": {
       "count": 3
     }
   },
-  "vscode/src/escape.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "vscode/src/export/dist.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "vscode/src/export/embed.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "vscode/src/export/export.ts": {
-    "func-style": {
-      "count": 8
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "vscode/src/export/html.ts": {
-    "func-style": {
-      "count": 5
-    }
-  },
-  "vscode/src/export/write.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "vscode/src/extension.ts": {
-    "func-style": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "vscode/src/extensions-bundle.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -4610,28 +2804,8 @@
       "count": 3
     }
   },
-  "vscode/src/preview/assets.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
-  "vscode/src/preview/diff-target.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
-  "vscode/src/preview/html.ts": {
-    "func-style": {
-      "count": 4
-    }
-  },
   "vscode/src/preview/includes.ts": {
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "vscode/src/preview/links.ts": {
-    "func-style": {
       "count": 1
     }
   },
@@ -4640,25 +2814,12 @@
       "count": 1
     }
   },
-  "vscode/src/preview/panel.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "vscode/src/preview/zoom.ts": {
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "vscode/src/settings.ts": {
-    "func-style": {
-      "count": 3
-    }
-  },
   "vscode/src/version.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -4668,23 +2829,12 @@
       "count": 2
     }
   },
-  "vscode/src/workspace.ts": {
-    "func-style": {
-      "count": 1
-    }
-  },
   "vscode/tests/integration/commands.test.ts": {
-    "func-style": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "vscode/tests/integration/export.test.ts": {
-    "func-style": {
-      "count": 12
-    },
     "no-restricted-syntax": {
       "count": 12
     }
@@ -4693,19 +2843,11 @@
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
     },
-    "func-style": {
-      "count": 53
-    },
     "max-params": {
       "count": 3
     },
     "no-restricted-syntax": {
       "count": 21
-    }
-  },
-  "vscode/tests/integration/index.ts": {
-    "func-style": {
-      "count": 1
     }
   },
   "vscode/tests/integration/open-config.test.ts": {
@@ -4718,28 +2860,12 @@
       "count": 2
     }
   },
-  "vscode/tests/integration/preview-diff.test.ts": {
-    "func-style": {
-      "count": 7
-    }
-  },
-  "vscode/tests/integration/preview-link.test.ts": {
-    "func-style": {
-      "count": 2
-    }
-  },
   "vscode/tests/integration/preview-open.test.ts": {
-    "func-style": {
-      "count": 6
-    },
     "no-restricted-syntax": {
       "count": 2
     }
   },
   "vscode/tests/integration/preview-rerender.test.ts": {
-    "func-style": {
-      "count": 17
-    },
     "max-params": {
       "count": 1
     },
@@ -4748,30 +2874,16 @@
     }
   },
   "vscode/tests/integration/release.test.ts": {
-    "func-style": {
-      "count": 3
-    },
     "no-restricted-syntax": {
       "count": 4
     }
   },
   "vscode/tests/integration/run.ts": {
-    "func-style": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "vscode/tests/integration/scroll-sync.test.ts": {
-    "func-style": {
-      "count": 9
-    }
-  },
   "vscode/tests/integration/stub-server.ts": {
-    "func-style": {
-      "count": 6
-    },
     "max-params": {
       "count": 2
     },

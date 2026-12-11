@@ -14,21 +14,21 @@ type Anchor = { line: number; top: number; collapsed?: boolean };
 const placed: HTMLElement[] = [];
 
 /** 要素をページの末尾に配置する */
-function place<T extends HTMLElement>(element: T, parent?: HTMLElement): T {
+const place = <T extends HTMLElement>(element: T, parent?: HTMLElement): T => {
   (parent ?? document.body).append(element);
   if (parent === undefined) {
     placed.push(element);
   }
   return element;
-}
+};
 
 /** 元の行番号と高さを持つ要素を作る */
-function block(line: number, height: number): HTMLElement {
+const block = (line: number, height: number): HTMLElement => {
   const element = document.createElement("div");
   element.dataset.sourceLine = String(line);
   element.style.height = `${height}px`;
   return element;
-}
+};
 
 const handles: Array<{ destroy: () => void }> = [];
 
@@ -42,18 +42,18 @@ afterEach(() => {
 });
 
 /** 幅 `width`（px）の要素に `markdown` を `mount` で描き、描いた要素を返却する */
-function mountDocument(markdown: string, width: number): HTMLElement {
+const mountDocument = (markdown: string, width: number): HTMLElement => {
   addStyles();
   const element = place(document.createElement("div"));
   element.style.width = `${width}px`;
   handles.push(mount({ el: element, markdown }));
   return element;
-}
+};
 
 /** スクロールする要素 */
-function pageScroller(): Element {
+const pageScroller = (): Element => {
   return document.scrollingElement ?? document.documentElement;
-}
+};
 
 // 行と位置が増えていく並びにする（正常系）
 test("test_collect_anchors", async () => {
@@ -78,19 +78,19 @@ test("test_collect_anchors", async () => {
 });
 
 /** 元の行番号と高さを持つ見出しを作る */
-function heading(line: number, height: number): HTMLElement {
+const heading = (line: number, height: number): HTMLElement => {
   const element = block(line, height);
   element.classList.add("mdmark-heading");
   return element;
-}
+};
 
 /** 閉じたセクションの中身を作る */
-function closedBody(): HTMLElement {
+const closedBody = (): HTMLElement => {
   const element = document.createElement("div");
   element.className = "mdmark-section-body";
   element.setAttribute("hidden", "until-found");
   return element;
-}
+};
 
 // 閉じたセクションの中の要素を除き、見出しに collapsed を付ける（正常系）
 test("test_collect_anchors_when_closed_section", async () => {

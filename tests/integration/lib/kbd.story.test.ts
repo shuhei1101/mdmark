@@ -8,7 +8,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** キーの枠の線と面と書体 */
-async function readKey(page: Page) {
+const readKey = async (page: Page) => {
   return page
     .locator(".mdmark-kbd")
     .first()
@@ -22,7 +22,7 @@ async function readKey(page: Page) {
         background: style.backgroundColor,
       };
     });
-}
+};
 
 // キー 1 つを、下端を太くした枠で描く（Single）
 test("test_single", async () => {

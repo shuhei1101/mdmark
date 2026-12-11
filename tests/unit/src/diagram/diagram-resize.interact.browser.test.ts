@@ -20,7 +20,7 @@ afterEach(() => {
 const KEY = "0:図";
 
 /** 高さ 300px の表示する枠とリサイズハンドルを配置し、リサイズハンドルを付ける */
-async function setUp(heights: Map<string, number>, fit = 1000) {
+const setUp = async (heights: Map<string, number>, fit = 1000) => {
   const { attachDiagramResize } = await loadResize();
   const root = createRootFromHtml(
     '<div class="viewport" style="height: 300px; overflow: auto"></div><div class="handle" role="separator" tabindex="0"></div>',
@@ -43,10 +43,10 @@ async function setUp(heights: Map<string, number>, fit = 1000) {
   });
   detachers.push(result.detach);
   return { viewport, handle, resized, result };
-}
+};
 
 /** リサイズハンドルを `dy` px だけ縦にドラッグする */
-function drag(handle: HTMLElement, dy: number): void {
+const drag = (handle: HTMLElement, dy: number): void => {
   const point = { bubbles: true, pointerId: 1, button: 0, clientX: 10 };
   handle.dispatchEvent(
     new PointerEvent("pointerdown", { ...point, clientY: 100 }),
@@ -57,7 +57,7 @@ function drag(handle: HTMLElement, dy: number): void {
   handle.dispatchEvent(
     new PointerEvent("pointerup", { ...point, clientY: 100 + dy }),
   );
-}
+};
 
 // ドラッグと上下キーで高さを変えて保つ（正常系）
 test("test_attach_diagram_resize", async () => {
@@ -127,9 +127,9 @@ test("test_diagram_height_key", async () => {
 });
 
 /** 開いている大きさのメニューを返却する（無ければ null） */
-function sizeMenu(): HTMLElement | null {
+const sizeMenu = (): HTMLElement | null => {
   return document.querySelector<HTMLElement>(".mdmark-step-menu");
-}
+};
 
 // 動かさずに押しても Enter・Space でもメニューを開かない（正常系）
 test("test_attach_diagram_resize_when_click_without_drag", async () => {

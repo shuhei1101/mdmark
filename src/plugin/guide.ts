@@ -22,18 +22,18 @@ const PAGE_PREFIX = "docs/";
 const PAGE_SUFFIX = ".md";
 
 /** 値がオブジェクト（配列でない）か */
-function isRecord(value: unknown): value is Record<string, unknown> {
+const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
 /** 行のキーと値の型の合わない場所 */
-function entryShapeProblems({
+const entryShapeProblems = ({
   item,
   where,
 }: {
   item: Record<string, unknown>;
   where: string;
-}): IndexProblem[] {
+}): IndexProblem[] => {
   const problems: IndexProblem[] = [];
   for (const key of Object.keys(item)) {
     if (!(ENTRY_KEYS as readonly string[]).includes(key)) {
@@ -53,10 +53,10 @@ function entryShapeProblems({
     }
   }
   return problems;
-}
+};
 
 /** 行の合わない場所。名前は `names` に記録し、前の行と重なれば合わない場所にする */
-function entryProblems({
+const entryProblems = ({
   item,
   where,
   names,
@@ -64,7 +64,7 @@ function entryProblems({
   item: Record<string, unknown>;
   where: string;
   names: Set<string>;
-}): IndexProblem[] {
+}): IndexProblem[] => {
   const problems = entryShapeProblems({ item, where });
   const { name, page } = item;
   if (typeof name === "string" && name !== "") {
@@ -87,13 +87,15 @@ function entryProblems({
     });
   }
   return problems;
-}
+};
 
 /** 値をガイドの索引の構造で検査し、合う行と合わない場所の一覧を返却する */
-export function parseGuideIndex(value: unknown): {
+export const parseGuideIndex = (
+  value: unknown,
+): {
   entries: GuideEntry[];
   problems: IndexProblem[];
-} {
+} => {
   const entries: GuideEntry[] = [];
   const problems: IndexProblem[] = [];
   if (!isRecord(value)) {
@@ -132,4 +134,4 @@ export function parseGuideIndex(value: unknown): {
     }
   });
   return { entries, problems };
-}
+};

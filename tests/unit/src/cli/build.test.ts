@@ -19,9 +19,9 @@ const loadMain = () => import("../../../../src/cli/main.ts");
 const createTempDir = useTempDirs();
 
 /** build の設定を持つ設定ファイルの中身を作る */
-function createConfig(buildLines: string[]): string {
+const createConfig = (buildLines: string[]): string => {
   return ["build:", ...buildLines, ""].join("\n");
-}
+};
 
 // 3 つの文書をまとめて build.out に記載する（正常系）
 test("test_run_build", async () => {

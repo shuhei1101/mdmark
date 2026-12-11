@@ -34,7 +34,7 @@ const servers: Server[] = [];
 const createdRoots: string[] = [];
 
 /** 一時フォルダに作業ツリーの代わりを作り、css があれば src/index.css に配置する */
-async function createRoot(css?: string): Promise<string> {
+const createRoot = async (css?: string): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-render-"));
   createdRoots.push(root);
   if (css !== undefined) {
@@ -42,19 +42,19 @@ async function createRoot(css?: string): Promise<string> {
     await writeFile(join(root, "src", "index.css"), css);
   }
   return root;
-}
+};
 
 /** 127.0.0.1 の空きポートで待ち受け、そのポートを返却する */
-async function listen(server: Server): Promise<number> {
+const listen = async (server: Server): Promise<number> => {
   servers.push(server);
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
   return (server.address() as AddressInfo).port;
-}
+};
 
 /** 標準エラーへの出力を集め、集めた文字列を返却する関数を返却する */
-function captureStderr(): () => string {
+const captureStderr = (): (() => string) => {
   const chunks: string[] = [];
   vi.spyOn(process.stderr, "write").mockImplementation((chunk: unknown) => {
     chunks.push(String(chunk));
@@ -64,7 +64,7 @@ function captureStderr(): () => string {
     chunks.push(args.join(" "));
   });
   return () => chunks.join("\n");
-}
+};
 
 afterEach(async () => {
   vi.restoreAllMocks();

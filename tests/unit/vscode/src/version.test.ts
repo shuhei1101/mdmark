@@ -4,15 +4,15 @@ import { expect, test, vi } from "vitest";
 const loadVersion = () => import("../../../../vscode/src/version.ts");
 
 /** 呼ばれたものを記録するログの出力先の代役 */
-function createLog() {
+const createLog = () => {
   return { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-}
+};
 
 /** タグ一覧の 1 ページ分の応答を作る */
-function tagsResponse(
+const tagsResponse = (
   names: string[],
   init: { link?: string; status?: number } = {},
-): Response {
+): Response => {
   const headers = new Headers();
   if (init.link !== undefined) {
     headers.set("Link", init.link);
@@ -21,7 +21,7 @@ function tagsResponse(
     status: init.status ?? 200,
     headers,
   });
-}
+};
 
 const FIRST_URL = "https://api.github.com/repositories/1/tags?per_page=100";
 const SECOND_URL = `${FIRST_URL}&page=2`;

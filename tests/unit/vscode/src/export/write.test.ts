@@ -9,11 +9,11 @@ const loadWrite = () => import("../../../../../vscode/src/export/write.ts");
 const roots: string[] = [];
 
 /** 一時フォルダを作る */
-async function createRoot(): Promise<string> {
+const createRoot = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-write-"));
   roots.push(root);
   return root;
-}
+};
 
 afterEach(async () => {
   await Promise.all(

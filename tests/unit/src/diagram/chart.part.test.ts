@@ -13,42 +13,44 @@ import { findTag, matches, plainText } from "../../helpers/html.ts";
 const loadChart = () => import("../../../../src/diagram/chart.part.ts");
 
 /** 塗りの模様 `id` の中身を返却する */
-function patternOf(html: string, id: string): string {
+const patternOf = (html: string, id: string): string => {
   const pattern = new RegExp(
     `<pattern[^>]*id="${id}"[^>]*>([\\s\\S]*?)</pattern>`,
   );
   return pattern.exec(html)?.[1] ?? "";
-}
+};
 
 /** 軸の目盛りの文字のうち数だけを、現れた順に返却する */
-function axisNumbers(html: string): number[] {
+const axisNumbers = (html: string): number[] => {
   return matches(
     html,
     /<text[^>]*class="mdmark-diagram-axis-text"[^>]*>-?\d+(?:\.\d+)?<\/text>/g,
   ).map((text) => Number(plainText(text)));
-}
+};
 
 /** タイトル・範囲・更新日に `rest` を加えたグラフの定義 */
-function chartOf(rest: Partial<MdmarkChartDefinition>): MdmarkChartDefinition {
+const chartOf = (
+  rest: Partial<MdmarkChartDefinition>,
+): MdmarkChartDefinition => {
   return {
     title: "確認のグラフ",
     scope: "10 月",
     updated: "2026-11-03",
     ...rest,
   } as MdmarkChartDefinition;
-}
+};
 
 /** 系列 `n` の `<g data-series>` の中身（無ければ空） */
-function seriesGroup(html: string, n: number): string {
+const seriesGroup = (html: string, n: number): string => {
   return (
     new RegExp(`<g data-series="${n}">([\\s\\S]*?)</g>`).exec(html)?.[1] ?? ""
   );
-}
+};
 
 /** `rect` の開始タグの `y` と `height` と `x` と `width` */
-function rectsOf(
+const rectsOf = (
   html: string,
-): Array<{ x: number; y: number; width: number; height: number }> {
+): Array<{ x: number; y: number; width: number; height: number }> => {
   return matches(html, /<rect\b[^>]*class="mdmark-diagram-bar"[^>]*>/g).map(
     (tag) => {
       const attr = (name: string) =>
@@ -61,27 +63,27 @@ function rectsOf(
       };
     },
   );
-}
+};
 
 /** パスの `d` の座標の組を、現れた順に返却する */
-function pathPoints(d: string): Array<[number, number]> {
+const pathPoints = (d: string): Array<[number, number]> => {
   const numbers = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
   const points: Array<[number, number]> = [];
   for (let index = 0; index + 1 < numbers.length; index += 2) {
     points.push([numbers[index] ?? 0, numbers[index + 1] ?? 0]);
   }
   return points;
-}
+};
 
 /** 開始タグの属性 `name` の値 */
-function attrOf(tag: string, name: string): string {
+const attrOf = (tag: string, name: string): string => {
   return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
-}
+};
 
 /** 値が近いか（小数の丸めの差を許す） */
-function near(a: number, b: number): boolean {
+const near = (a: number, b: number): boolean => {
   return Math.abs(a - b) < 0.6;
-}
+};
 
 // 系列を積み上げ、棒の上に合計を配置する（正常系）
 test("test_render_chart_when_stacked_bar", async () => {

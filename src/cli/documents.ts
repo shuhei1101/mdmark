@@ -10,16 +10,16 @@ import { CliError } from "./errors.ts";
 const MARKDOWN_EXTENSION = ".md";
 
 /** OS の区切りを `/` にそろえる */
-function toPosix(path: string): string {
+const toPosix = (path: string): string => {
   return path.split(sep).join("/");
-}
+};
 
 /** `cwd` の下で `pattern` に該当し `exclude` に該当しないファイルの、`cwd` からの相対パスを `/` 区切りで返却する */
-export async function globFiles(options: {
+export const globFiles = async (options: {
   cwd: string;
   pattern: string;
   exclude: string[];
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const found: string[] = [];
   for await (const entry of glob(options.pattern, {
     cwd: options.cwd,
@@ -33,16 +33,16 @@ export async function globFiles(options: {
     }
   }
   return found.sort();
-}
+};
 
 /** `build.include` の glob に該当し `build.exclude` に該当しない `.md` のパスを、glob の並び・同じ glob の中はパスの順で、重なりを除いて返却する */
-export async function collectBuildDocuments({
+export const collectBuildDocuments = async ({
   dir,
   build,
 }: {
   dir: string;
   build: Pick<BuildConfig, "include" | "exclude">;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   const seen = new Set<string>();
   for (const pattern of build.include) {
     const files = await globFiles({
@@ -57,10 +57,12 @@ export async function collectBuildDocuments({
     }
   }
   return [...seen];
-}
+};
 
 /** 設定の `index` の YAML と、索引のフォルダの下の `.md`（`build.exclude` に該当しないもの）を読み込む。設定に `index` が無ければ `undefined` */
-export async function readIndexWithDocuments(loaded: LoadedConfig): Promise<
+export const readIndexWithDocuments = async (
+  loaded: LoadedConfig,
+): Promise<
   | {
       indexFile: string;
       indexDir: string;
@@ -68,7 +70,7 @@ export async function readIndexWithDocuments(loaded: LoadedConfig): Promise<
       documents: Record<string, string>;
     }
   | undefined
-> {
+> => {
   const index = loaded.config.index;
   if (index === undefined) {
     return undefined;
@@ -102,22 +104,22 @@ export async function readIndexWithDocuments(loaded: LoadedConfig): Promise<
     documents[key] = await readFile(join(loaded.dir, file), "utf8");
   }
   return { indexFile, indexDir, raw, documents };
-}
+};
 
 /** 文書のタイトルを決める: `resolveDocTitle` に委ね、索引の `title`、無ければフロントマターの `title`、無ければ本文の最初の h1 の文字、無ければ拡張子を落としたファイル名 */
-export function documentTitle(doc: {
+export const documentTitle = (doc: {
   path: string;
   markdown: string;
   indexTitle?: string | undefined;
   frontmatterTitle?: string | undefined;
-}): string {
+}): string => {
   return resolveDocTitle(doc);
-}
+};
 
 /** 各文書の先頭のフロントマターの中身を YAML として解析した値の表。フロントマターを持たない文書と、解析できない文書は入れない */
-export function readFrontmatterValues(
+export const readFrontmatterValues = (
   markdowns: Record<string, string>,
-): Record<string, unknown> {
+): Record<string, unknown> => {
   const values: Record<string, unknown> = {};
   for (const [path, markdown] of Object.entries(markdowns)) {
     const { content } = splitFrontmatter(markdown);
@@ -131,4 +133,4 @@ export function readFrontmatterValues(
     }
   }
   return values;
-}
+};

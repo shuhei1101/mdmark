@@ -82,20 +82,20 @@ const PNG = Buffer.from(
 );
 
 /** パネルを閉じ、プレビューを開いた Markdown のエディタも閉じる */
-async function closePreviews(): Promise<void> {
+const closePreviews = async (): Promise<void> => {
   for (const record of recordedPanels().splice(0)) {
     record.panel.dispose();
   }
   await vscode.commands.executeCommand("workbench.action.closeAllEditors");
   // 閉じる前の読み込みの要求が、後の要求の記録に混ざらないよう待つ
   await sleep(500);
-}
+};
 
 /** `guide.md` のプレビューを右の列に開き、見出しの異なる `other.md` を左の列で開いて、パネルの列で `notes.txt` を開いてパネルを背面に回し、左の列の `other.md` にフォーカスを戻す */
-async function openThenHide(): Promise<{
+const openThenHide = async (): Promise<{
   record: RecordedPanel;
   other: vscode.TextEditor;
-}> {
+}> => {
   await writeFixture({ relative: "guide.md", content: await guideMarkdown() });
   await writeFixture({ relative: "other.md", content: "# 別の文書\n" });
   await writeFixture({ relative: "notes.txt", content: "メモ\n" });
@@ -122,16 +122,16 @@ async function openThenHide(): Promise<{
     vscode.ViewColumn.One,
   );
   return { record, other };
-}
+};
 
 /** パネルのタイトルが `プレビュー other.md` で、`received` の `receivedBefore` 番目より後で Webview が `other.md` を描き終え、見出しが `other.md` の見出しになるまで待つ */
-async function waitForOtherShown({
+const waitForOtherShown = async ({
   record,
   receivedBefore,
 }: {
   record: RecordedPanel;
   receivedBefore: number;
-}): Promise<void> {
+}): Promise<void> => {
   await waitFor({
     condition: () => record.panel.title === "プレビュー other.md",
     options: {
@@ -155,7 +155,7 @@ async function waitForOtherShown({
       ),
     options: { message: "Webview の見出しが other.md の見出しにならない" },
   });
-}
+};
 
 /** 範囲に html・css・ts を配置し、ts がノードを押すと根の要素に class `is-open` を付与・解除する文書 */
 const RANGE_SCRIPT_MARKDOWN = [
@@ -184,11 +184,11 @@ const RANGE_SCRIPT_MARKDOWN = [
 ].join("\n");
 
 /** 範囲の `ts` の変換のライブラリ（`@babel/standalone` の UMD）を、既定のエクスポートを持つ ES モジュールに包んで配る手元の配信を起動する */
-async function startTranspilerServer(): Promise<{
+const startTranspilerServer = async (): Promise<{
   url: string;
   requests: () => number;
   close: () => void;
-}> {
+}> => {
   const body = await readFile(
     join(REPO_ROOT, "node_modules", "@babel", "standalone", "babel.min.js"),
     "utf8",
@@ -211,14 +211,14 @@ async function startTranspilerServer(): Promise<{
     requests: () => count,
     close: () => server.close(),
   };
-}
+};
 
 /** mermaid（`mermaid@12.3.0` の `dist/` の本体と chunk）を、jsDelivr と同じパス `/npm/mermaid@12.3.0/dist/` で配る手元の配信を起動する */
-async function startMermaidServer(): Promise<{
+const startMermaidServer = async (): Promise<{
   url: string;
   requests: () => number;
   close: () => void;
-}> {
+}> => {
   const dist = join(REPO_ROOT, "node_modules", "mermaid", "dist");
   const prefix = "/npm/mermaid@12.3.0/dist/";
   let count = 0;
@@ -256,7 +256,7 @@ async function startMermaidServer(): Promise<{
     requests: () => count,
     close: () => server.close(),
   };
-}
+};
 
 /** 脚注の番号が画面の途中に来るよう前に段落を並べ、`ts` のコードブロックを持つ文書 */
 const TOOLTIP_SYNTAX_MARKDOWN = [
@@ -274,14 +274,14 @@ const TOOLTIP_SYNTAX_MARKDOWN = [
 ].join("\n");
 
 /** `@highlightjs/cdn-assets` の `es/` フォルダをワークスペースの `hljs/` に写す */
-async function copyHighlight(): Promise<void> {
+const copyHighlight = async (): Promise<void> => {
   await cp(
     join(REPO_ROOT, "node_modules", "@highlightjs", "cdn-assets", "es"),
     join(workspaceDir(), "hljs"),
     { recursive: true },
   );
   trackFile("hljs");
-}
+};
 
 suite("プレビューを開く", () => {
   suiteSetup(() => {

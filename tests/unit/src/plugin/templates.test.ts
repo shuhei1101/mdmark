@@ -23,21 +23,21 @@ const createTempDir = useTempDirs();
 type Row = { name: string; file: string; description: string; tags?: string[] };
 
 /** テンプレートのフォルダに CSS と索引を書き込む */
-async function writeTemplates(
+const writeTemplates = async (
   dir: string,
   rows: Row[],
   css: Record<string, string> = {},
-): Promise<void> {
+): Promise<void> => {
   await writeFiles(dir, {
     "templates.yaml": stringify({ schema: 1, templates: rows }),
     ...css,
   });
-}
+};
 
 /** テンプレートのフォルダの索引を読み込む */
-async function readIndex(dir: string): Promise<{ templates: Row[] }> {
+const readIndex = async (dir: string): Promise<{ templates: Row[] }> => {
   return parse(await readFile(join(dir, "templates.yaml"), "utf8"));
-}
+};
 
 /** 見出しの色を変える CSS */
 const BRAND_CSS = "h1 { color: #c00; }\n";
@@ -447,7 +447,7 @@ test("test_add_template_when_index_write_fails", async () => {
 });
 
 /** 登録済みのテンプレートのフォルダと、`mdmark.config.yaml` を直下に持つ作業のフォルダを作る */
-async function createApplyFixture(): Promise<{ dir: string; work: string }> {
+const createApplyFixture = async (): Promise<{ dir: string; work: string }> => {
   const dir = await createTempDir();
   await writeTemplates(
     dir,
@@ -461,7 +461,7 @@ async function createApplyFixture(): Promise<{ dir: string; work: string }> {
     "styles/.keep": "",
   });
   return { dir, work };
-}
+};
 
 // 最も近い設定ファイルのフォルダへ配置する（正常系）
 test("test_apply_template", async () => {

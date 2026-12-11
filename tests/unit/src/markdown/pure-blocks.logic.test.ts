@@ -28,9 +28,9 @@ const DOCUMENT = [
 ].join("\n");
 
 /** 指定した文字列を最初に含む行の行番号（1 から） */
-function lineOf(markdown: string, needle: string): number {
+const lineOf = (markdown: string, needle: string): number => {
   return markdown.split("\n").findIndex((line) => line.includes(needle)) + 1;
-}
+};
 
 // 記法ごとにブロックに分ける（正常系）
 test("test_split_pure_blocks", async () => {
@@ -73,14 +73,14 @@ test("test_split_pure_blocks_when_feature_off", async () => {
 });
 
 /** 1 つ目のブロックを変換した行 */
-async function convertFirst(markdown: string, features = {}) {
+const convertFirst = async (markdown: string, features = {}) => {
   const { splitPureBlocks, convertPureBlock } = await loadBlocks();
   const [block] = splitPureBlocks({ markdown, features });
   if (block === undefined) {
     throw new Error("ブロックが無い");
   }
   return convertPureBlock({ block, headings: [] });
-}
+};
 
 // 範囲のマーカーの行を除き中身を残す（正常系）
 test("test_convert_pure_block_marks_removed", async () => {

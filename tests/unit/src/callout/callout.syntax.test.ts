@@ -8,7 +8,9 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadCallouts = () => import("../../../../src/callout/callout.syntax.ts");
 
 /** Markdown を解析した状態と、引用の開きのトークンの位置 */
-function quoteStates(markdown: string): { state: StateCore; opens: number[] } {
+const quoteStates = (
+  markdown: string,
+): { state: StateCore; opens: number[] } => {
   let captured: StateCore | undefined;
   parseWithRules(markdown, [
     (state) => {
@@ -22,7 +24,7 @@ function quoteStates(markdown: string): { state: StateCore; opens: number[] } {
     token.type === "blockquote_open" ? [index] : [],
   );
   return { state: captured, opens };
-}
+};
 
 // 5 種を種類ごとの枠にする（正常系）
 test("test_build_callouts", () => {

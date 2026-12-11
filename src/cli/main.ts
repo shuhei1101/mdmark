@@ -33,29 +33,29 @@ const USAGE = [
 const STDIN_TEXT = "-";
 
 /** 標準入力を終わりまで読み込む */
-async function readStdin(): Promise<string> {
+const readStdin = async (): Promise<string> => {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) {
     chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
   }
   return Buffer.concat(chunks).toString("utf8");
-}
+};
 
 /** 雛形と配布物を配置したパッケージの直下を探すマーカーのファイル */
 const PACKAGE_FILE = "package.json";
 
 /** `parseArgs` が投げる、知らない引数・値の足りない引数の誤りか */
-function isParseArgsError(error: unknown): error is TypeError {
+const isParseArgsError = (error: unknown): error is TypeError => {
   return (
     error instanceof TypeError &&
     "code" in error &&
     typeof error.code === "string" &&
     error.code.startsWith("ERR_PARSE_ARGS")
   );
-}
+};
 
 /** このファイルのあるフォルダから上へ、`package.json` を持つ最初のフォルダ（パッケージの直下）を探す */
-function findPackageRoot(from: string): string {
+const findPackageRoot = (from: string): string => {
   let dir = from;
   while (!existsSync(join(dir, PACKAGE_FILE))) {
     const parent = dirname(dir);
@@ -67,7 +67,7 @@ function findPackageRoot(from: string): string {
     dir = parent;
   }
   return dir;
-}
+};
 
 /** コマンドの引数の決まり */
 const ARG_OPTIONS = {
@@ -192,7 +192,7 @@ const COMMANDS: Record<string, (context: CommandContext) => Promise<0 | 1>> = {
 };
 
 /** 最初の引数のコマンド名で `init`・`check`・`export`・`export-markdown`・`build`・`upgrade`・`serve` を呼び分け、終了コードを返却する */
-export async function main({
+export const main = async ({
   argv,
   io,
   ask,
@@ -200,7 +200,7 @@ export async function main({
   argv: string[];
   io: CliIo;
   ask: Prompter;
-}): Promise<0 | 1> {
+}): Promise<0 | 1> => {
   try {
     const { values, positionals } = parseArgs({
       args: argv,
@@ -233,7 +233,7 @@ export async function main({
     }
     return 1;
   }
-}
+};
 
 // `node dist/cli.js` などで入口として実行されたときだけ実行する
 if (import.meta.main) {

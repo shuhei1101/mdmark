@@ -15,13 +15,13 @@ afterEach(() => {
 });
 
 /** HTML を入れた描いた文書の要素をページに配置する */
-function createRoot(html: string): HTMLElement {
+const createRoot = (html: string): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML = html;
   document.body.append(root);
   roots.push(root);
   return root;
-}
+};
 
 // 相対パスだけを重ねずに集める（正常系）
 test("test_collect_asset_paths", async () => {

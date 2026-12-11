@@ -19,12 +19,12 @@ afterAll(holder.close);
 const WIDE = { width: 1280, height: 1200 };
 
 /** map のシーケンス図のストーリーを開く */
-function openSequence(id: string): Promise<Page> {
+const openSequence = (id: string): Promise<Page> => {
   return holder.openStory(`parts-mapsequence--${id}`, WIDE);
-}
+};
 
 /** 参加者の ID を左から並べる */
-function participantOrder(page: Page) {
+const participantOrder = (page: Page) => {
   return page.locator(".map-participant").evaluateAll((boxes) =>
     boxes
       .map((box) => ({
@@ -34,10 +34,10 @@ function participantOrder(page: Page) {
       .sort((...[a, b]) => a.left - b.left)
       .map((box) => box.id),
   );
-}
+};
 
 /** メッセージの線の番号ごとの、薄くしたか */
-function messageDims(page: Page) {
+const messageDims = (page: Page) => {
   return page
     .locator("path.mdmark-diagram-wire[data-message]")
     .evaluateAll((paths) =>
@@ -48,19 +48,19 @@ function messageDims(page: Page) {
         ]),
       ),
     );
-}
+};
 
 /** データの印を流しているメッセージの番号 */
-function packetMessages(page: Page) {
+const packetMessages = (page: Page) => {
   return page
     .locator(".map-packets .map-packet")
     .evaluateAll((packets) => [
       ...new Set(packets.map((packet) => packet.getAttribute("data-message"))),
     ]);
-}
+};
 
 /** ブロックのタブの、種類と、開閉のボタン・名前のボタンの有無 */
-function fragmentTabs(page: Page) {
+const fragmentTabs = (page: Page) => {
   return page.locator(".map-seq-fragment-tab").evaluateAll((tabs) =>
     tabs.map((tab) => ({
       kind: tab.getAttribute("data-kind"),
@@ -69,7 +69,7 @@ function fragmentTabs(page: Page) {
       text: tab.textContent ?? "",
     })),
   );
-}
+};
 
 // 名前を持つ rect・loop の中の alt / else・注記・活性化・点線・× の矢じりを描く（Default）
 test("test_default", async () => {

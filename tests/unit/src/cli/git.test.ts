@@ -17,7 +17,7 @@ const createTempDir = useTempDirs();
  * `docs/a.md` を書き換えてコミットし、`docs/b.md` をコミットせずに書き換え、
  * `docs/d.md` と `docs/x.log` を新しく配置した git のフォルダを作る
  */
-async function createChangedRepository(): Promise<string> {
+const createChangedRepository = async (): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles(dir, {
     ".gitignore": "*.log\n",
@@ -36,7 +36,7 @@ async function createChangedRepository(): Promise<string> {
     "docs/x.log": "ログ\n",
   });
   return dir;
-}
+};
 
 // merge-base からのコミット済み・未コミットの変更と新しいファイルを、索引のフォルダからのパスで返却する（正常系）
 test("test_changed_paths_since", async () => {

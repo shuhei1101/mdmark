@@ -4,9 +4,9 @@ import { expect, test } from "vitest";
 const loadModule = () => import("../../../../src/cli/changelog.ts");
 
 /** 変更履歴の行を作る */
-function row(version: string, pr: number, change: string): string {
+const row = (version: string, pr: number, change: string): string => {
   return `| ${version} | [#${pr}](https://github.com/shuhei1101/mdmark/blob/${version}/dev/pr/${pr}/README.md) | ${change} |`;
-}
+};
 
 // 範囲のバージョンの行だけを表の並びで返却する（正常系）
 test("test_changelog_rows", async () => {

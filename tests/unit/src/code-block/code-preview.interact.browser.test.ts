@@ -37,10 +37,10 @@ const codeBlock = (
 };
 
 /** コードブロックを配置し、コピーのボタンを付けてから描いた結果を付ける */
-async function setUp(
+const setUp = async (
   html: string,
   renderPreview: (el: HTMLElement, markdown: string) => () => void,
-) {
+) => {
   const { attachCodeCopy } = await loadCopy();
   const { attachCodePreviews } = await loadPreviews();
   const root = createRootFromHtml(html);
@@ -48,7 +48,7 @@ async function setUp(
   const detach = attachCodePreviews({ root, renderPreview });
   detachers.push(detach);
   return { root, detach };
-}
+};
 
 /** 描いた結果の要素に HTML を入れる `renderPreview` */
 const renderInto =

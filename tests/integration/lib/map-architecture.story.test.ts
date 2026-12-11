@@ -17,18 +17,18 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-function openStory(id: string, viewport = WIDE): Promise<Page> {
+const openStory = (id: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-maparchitecture--${id}`, viewport);
-}
+};
 
 /** 要素の矩形（ページの座標） */
-function rectOf({
+const rectOf = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<Box> {
+}): Promise<Box> => {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -38,10 +38,10 @@ function rectOf({
       bottom: box.bottom,
     };
   });
-}
+};
 
 /** ノードと線の、薄くしたか */
-function dimsOf(page: Page) {
+const dimsOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], path.mdmark-diagram-wire[data-wire])",
@@ -55,10 +55,10 @@ function dimsOf(page: Page) {
         dim: element.classList.contains("map-dim"),
       })),
     );
-}
+};
 
 /** 表示しているノードのうち、どの 2 つも重ならないことを確かめる */
-async function expectNoOverlap(page: Page): Promise<void> {
+const expectNoOverlap = async (page: Page): Promise<void> => {
   const boxes = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
     .evaluateAll((elements) =>
@@ -76,10 +76,10 @@ async function expectNoOverlap(page: Page): Promise<void> {
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
       expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
-}
+};
 
 /** 幅 390px の置き場所では、表示する枠の中で横にスクロールし、ページははみ出さない */
-async function expectNarrow(page: Page): Promise<void> {
+const expectNarrow = async (page: Page): Promise<void> => {
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
     .evaluate((element) => ({
@@ -88,7 +88,7 @@ async function expectNarrow(page: Page): Promise<void> {
     }));
   expect(viewport.scroll).toBeGreaterThan(viewport.client);
   await expect(pageOverflows(page)).resolves.toBe(false);
-}
+};
 
 // service のアイコン・group のアイコンつきのタイトル・junction の点を描き、ノードが重ならない（Default）
 test("test_default", async () => {

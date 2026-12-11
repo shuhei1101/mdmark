@@ -182,13 +182,13 @@ test("test_long_line_and_title", async () => {
 });
 
 /** ボタンの中の `svg` の中身が、アイコンの HTML の中身と同じか */
-function hasIcon({
+const hasIcon = ({
   button,
   icon,
 }: {
   button: Locator;
   icon: Parameters<typeof iconSvg>[0];
-}) {
+}) => {
   return button.locator("svg").evaluate((...[svg, expected]) => {
     const template = document.createElement("template");
     template.innerHTML = expected;
@@ -196,10 +196,10 @@ function hasIcon({
       svg.innerHTML === (template.content.querySelector("svg")?.innerHTML ?? "")
     );
   }, iconSvg(icon));
-}
+};
 
 /** 帯の左端の言語のラベルと右端のコピーのボタンの、帯の中での位置を返却する */
-function barLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
+const barLayout = (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   return page.locator(".mdmark-code-bar").evaluate((bar) => {
     const rect = bar.getBoundingClientRect();
     const lang = bar
@@ -215,7 +215,7 @@ function barLayout(page: Awaited<ReturnType<typeof holder.openStory>>) {
       height: rect.height,
     };
   });
-}
+};
 
 // 言語のラベルを帯の左端の上端のタブに、コピーのボタンを右端に配置し、帯を本文と同じ地にして間に線を引かない（LanguageLabel）
 test("test_language_label", async () => {
@@ -377,11 +377,11 @@ test("test_copy_failed", async () => {
 });
 
 /** コードの行の不透明度を、上から並べて返却する */
-function lineOpacities(lines: Locator): Promise<number[]> {
+const lineOpacities = (lines: Locator): Promise<number[]> => {
   return lines.evaluateAll((elements) =>
     elements.map((element) => Number(getComputedStyle(element).opacity)),
   );
-}
+};
 
 // focus の 3〜4 行目のほかを薄くし、ポインターを乗せると全ての行を戻す（Focus）
 test("test_focus", async () => {
@@ -603,7 +603,7 @@ test("test_wrap", async () => {
 });
 
 /** Raw のボタン・描いた結果・pre の表示と、ボタンの位置と色 */
-function previewState(page: Awaited<ReturnType<typeof holder.openStory>>) {
+const previewState = (page: Awaited<ReturnType<typeof holder.openStory>>) => {
   return page.evaluate(() => {
     const pick = (selector: string) =>
       document.querySelector(selector) as HTMLElement;
@@ -625,7 +625,7 @@ function previewState(page: Awaited<ReturnType<typeof holder.openStory>>) {
       heading: preview.querySelector("h1")?.textContent,
     };
   });
-}
+};
 
 // 言語 markdown のコードブロックで、コピーのボタンの左に Raw のボタンを置き、描いた結果を出して pre を隠す（MarkdownPreview）
 test("test_markdown_preview", async () => {
@@ -669,7 +669,7 @@ test("test_markdown_raw", async () => {
 });
 
 /** 帯の右の塊の中のボタンの class・名前・ツールチップ・押した状態・文字と大きさを、並び順に返却する */
-function metaButtons(page: Page) {
+const metaButtons = (page: Page) => {
   return page.locator(".mdmark-code-meta button").evaluateAll((buttons) =>
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
@@ -685,7 +685,7 @@ function metaButtons(page: Page) {
       };
     }),
   );
-}
+};
 
 // マーカーの wrap を持たないブロックは、コピーのボタンの前にアイコンだけの押していない折り返しのボタンを持ち、長い行を折り返さない（WrapButton）
 test("test_wrap_button", async () => {

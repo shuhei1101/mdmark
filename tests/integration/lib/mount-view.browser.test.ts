@@ -22,17 +22,17 @@ let stylesheetLoaded: Promise<void> | undefined;
 let built: Promise<Built> | undefined;
 
 /** ビルドした配布物のファイルを、テスト用の開発サーバーが配る URL にする */
-function distUrl(file: string): string {
+const distUrl = (file: string): string => {
   return `/@fs${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** 部品のモジュールを 404 にして配る、ビルドした配布物のファイルの URL にする */
-function blockedDistUrl(file: string): string {
+const blockedDistUrl = (file: string): string => {
   return `/fixtures/dist/blocked${inject("builtRoot")}/dist/${file}`;
-}
+};
 
 /** ビルドした CSS を 1 度だけ読み込む */
-function loadStylesheet(): Promise<void> {
+const loadStylesheet = (): Promise<void> => {
   stylesheetLoaded ??= new Promise((...[resolve, reject]) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -42,66 +42,66 @@ function loadStylesheet(): Promise<void> {
     document.head.append(link);
   });
   return stylesheetLoaded;
-}
+};
 
 /** ビルドした JS を 1 度だけ読み込み、CSS と合わせて使用できる状態にする */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   await loadStylesheet();
   built ??= import(/* @vite-ignore */ distUrl("index.js"));
   return built;
-}
+};
 
 /** 描く先の要素を作り、ページに配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   document.body.append(el);
   elements.push(el);
   return el;
-}
+};
 
 /** ビューを描き、後始末のために戻り値を記録する */
-async function mountViewTracked({
+const mountViewTracked = async ({
   el,
   opts,
 }: {
   el: HTMLElement;
   opts: Omit<Parameters<Built["mountView"]>[0], "el">;
-}): Promise<MdmarkViewHandle> {
+}): Promise<MdmarkViewHandle> => {
   const { mountView } = await loadBuilt();
   const handle = await mountView({ el, ...opts });
   handles.push(handle);
   return handle;
-}
+};
 
 /** ボードの列の見出しの値を、並びの順に返却する */
-function columnNames(el: Element): string[] {
+const columnNames = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-name")].map(
     (name) => name.textContent ?? "",
   );
-}
+};
 
 /** ボードの列の見出しの項目の数を、並びの順に返却する */
-function columnCounts(el: Element): string[] {
+const columnCounts = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-count")].map(
     (count) => count.textContent ?? "",
   );
-}
+};
 
 /** ボードの列の見出しのアイコンの形状を、並びの順に返却する */
-function columnIcons(el: Element): string[] {
+const columnIcons = (el: Element): string[] => {
   return [...el.querySelectorAll(".mdmark-view-column-head svg")].map(
     (icon) => icon.innerHTML,
   );
-}
+};
 
 /** 切り替えのボタンを返却する */
-function switchButton({
+const switchButton = ({
   el,
   mode,
 }: {
   el: Element;
   mode: "board" | "table";
-}): HTMLButtonElement {
+}): HTMLButtonElement => {
   const button = el.querySelector<HTMLButtonElement>(
     `.mdmark-view-switch button[data-mode="${mode}"]`,
   );
@@ -109,26 +109,26 @@ function switchButton({
     throw new Error(`切り替えのボタンが無い: ${mode}`);
   }
   return button;
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行の数 */
-function visibleRows(el: Element): number {
+const visibleRows = (el: Element): number => {
   return [...el.querySelectorAll<HTMLElement>(".mdmark-view-table tbody tr")]
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden).length;
-}
+};
 
 /** 絞り込みのボタンで担当の列のドロワーを開き、ラベルの文字に合う候補を選ぶ */
-function chooseOption({ el, text }: { el: Element; text: string }): void {
+const chooseOption = ({ el, text }: { el: Element; text: string }): void => {
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const label = [...el.querySelectorAll("label")].find((candidate) =>
     candidate.textContent?.includes(text),
   );
   (label?.control as HTMLInputElement | null)?.click();
-}
+};
 
 /** `document` に付けた受け取りの数（付けた数から解除した数を減算した値）を、種類ごとに数える */
-function trackDocumentListeners(): { balance: (type: string) => number } {
+const trackDocumentListeners = (): { balance: (type: string) => number } => {
   const counts = new Map<string, number>();
   const add = document.addEventListener.bind(document);
   const remove = document.removeEventListener.bind(document);
@@ -145,7 +145,7 @@ function trackDocumentListeners(): { balance: (type: string) => number } {
     },
   );
   return { balance: (type) => counts.get(type) ?? 0 };
-}
+};
 
 afterEach(() => {
   for (const handle of handles.splice(0)) {

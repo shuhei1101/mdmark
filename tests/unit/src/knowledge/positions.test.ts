@@ -11,14 +11,14 @@ import { parseDocument } from "../../../../src/knowledge/references.ts";
 const loadPositions = () => import("../../../../src/knowledge/positions.ts");
 
 /** 本文の行内のトークンを、本文の頭から順に返却する */
-function inlineTokens(body: string): Token[] {
+const inlineTokens = (body: string): Token[] => {
   const { tokens } = parseDocument({
     body,
     docId: "guide",
     defaults: DEFAULT_FEATURES,
   });
   return tokens.filter((token) => token.type === "inline");
-}
+};
 
 /** 行内のトークンの子の文字（子が無ければ空） */
 const childContent = (inline: Token | undefined, position: number) =>

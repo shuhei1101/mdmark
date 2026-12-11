@@ -13,6 +13,6 @@ export const COLOR_NAMES = [
 export type ColorName = (typeof COLOR_NAMES)[number];
 
 /** 文字が色の名前のどれかと一致するか（大文字と小文字を区別する） */
-export function isColorName(value: string): value is ColorName {
+export const isColorName = (value: string): value is ColorName => {
   return (COLOR_NAMES as readonly string[]).includes(value);
-}
+};

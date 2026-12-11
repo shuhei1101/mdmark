@@ -47,7 +47,7 @@ export type MdmarkSelectionActionDetail = MdmarkCommentQuoteDetail & {
 type ResolvedAction = MdmarkSelectionAction & { svg?: string };
 
 /** 選んだ箇所のボタンの指定ごとに、アイコンの名前を配布物にまとめたアイコン → Lucide のモジュールの順に探して svg を付け、Lucide に無い名前を返却する */
-export async function resolveActionIcons(options: {
+export const resolveActionIcons = async (options: {
   /** `checkSelectionActions` の `actions` */
   actions: Array<MdmarkSelectionAction & { index: number }>;
   /** モジュールを読み込む関数（省くと `findIconNode` の既定） */
@@ -57,7 +57,7 @@ export async function resolveActionIcons(options: {
 }): Promise<{
   buttons: ResolvedAction[];
   missing: Array<{ index: number; name: string }>;
-}> {
+}> => {
   const { actions, importModule, fetchHead } = options;
   const names = [...new Set(actions.map((action) => action.icon))];
   const found = new Map(
@@ -96,7 +96,7 @@ export async function resolveActionIcons(options: {
     .filter((action) => found.get(action.icon) === false)
     .map(({ index, icon }) => ({ index, name: icon }));
   return { buttons, missing };
-}
+};
 
 /** カスタム要素の名前 */
 export const COMMENTS_ELEMENT_NAME = "mdmark-comments";

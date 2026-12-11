@@ -46,14 +46,16 @@ const DIST_BASE_ENV = "MDMARK_VSCODE_DIST_BASE";
 const TAGS_URL_ENV = "MDMARK_VSCODE_TAGS_URL";
 
 /** コマンドの引数の URI。エディタのタイトルのボタンからは VS Code が文書の URI を指定する */
-function uriArgument(value: unknown): Uri | undefined {
+const uriArgument = (value: unknown): Uri | undefined => {
   return typeof value === "object" && value !== null && "fsPath" in value
     ? (value as Uri)
     : undefined;
-}
+};
 
 /** ワークスペースの全ての `mdmark.config.yaml` の作成・変更・削除を見張る（パネルごとの見張るファイルは `PreviewManager` が張る） */
-function watchConfigFiles(onChange: (path: string) => void): FileSystemWatcher {
+const watchConfigFiles = (
+  onChange: (path: string) => void,
+): FileSystemWatcher => {
   const watcher = workspace.createFileSystemWatcher(`**/${CONFIG_FILE}`);
   const notify = (uri: Uri) => {
     onChange(uri.fsPath);
@@ -62,10 +64,10 @@ function watchConfigFiles(onChange: (path: string) => void): FileSystemWatcher {
   watcher.onDidChange(notify);
   watcher.onDidDelete(notify);
   return watcher;
-}
+};
 
 /** コマンドと VS Code の通知を登録し、テストのときだけ `TestApi` を返却する */
-export function activate(context: ExtensionContext): TestApi | undefined {
+export const activate = (context: ExtensionContext): TestApi | undefined => {
   const test = context.extensionMode === ExtensionMode.Test;
   const output = window.createOutputChannel("mdmark", { log: true });
   const log: Logger = output;
@@ -182,4 +184,4 @@ export function activate(context: ExtensionContext): TestApi | undefined {
     },
     isPreviewOpen: () => previewOpen,
   };
-}
+};

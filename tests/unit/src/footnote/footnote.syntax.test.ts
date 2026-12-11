@@ -37,9 +37,9 @@ const FOOTNOTES_MARKDOWN = [
 ].join("\n");
 
 /** `id` の要素の中身を返却する */
-function byId(html: string, id: string): string {
+const byId = (html: string, id: string): string => {
   return innerHtml(html, `id="${id}"`);
-}
+};
 
 // 参照・定義・行内の脚注を番号とツールチップにする（正常系）
 test("test_use_footnotes", () => {

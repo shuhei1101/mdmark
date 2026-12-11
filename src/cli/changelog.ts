@@ -20,40 +20,40 @@ const HEADER_PATTERN = /^\|\s*バージョン\s*\|\s*PR\s*\|\s*変更\s*\|\s*$/;
 const LINK_TEXT_PATTERN = /^\[([^\]]*)\]/;
 
 /** 表の 1 行を、エスケープされていない `|` で区切ったセルにする */
-function splitCells(line: string): string[] {
+const splitCells = (line: string): string[] => {
   const body = line.trim().replace(/^\|/, "").replace(/\|$/, "");
   return body.split(/(?<!\\)\|/).map((cell) => cell.trim());
-}
+};
 
 /** 表の行の版・PR・変更（版として読めない行は `undefined`） */
-function rowOf(line: string): ChangelogRow | undefined {
+const rowOf = (line: string): ChangelogRow | undefined => {
   const [version = "", pr = "", change = ""] = splitCells(line);
   if (parseVersion(version) === undefined) {
     return undefined;
   }
   return { version, pr: LINK_TEXT_PATTERN.exec(pr)?.[1] ?? pr, change };
-}
+};
 
 /** 版が `from` より後で `to` 以前か */
-function inRange({
+const inRange = ({
   version,
   range,
 }: {
   version: string;
   range: { from: string; to: string };
-}): boolean {
+}): boolean => {
   return (
     compareVersions(version, range.from) > 0 &&
     compareVersions(version, range.to) <= 0
   );
-}
+};
 
 /** 変更履歴の表から、バージョンの列が手元のバージョンより新しく目標のバージョン以下の行を、表の並びで返却する */
-export function changelogRows(options: {
+export const changelogRows = (options: {
   text: string;
   from: string;
   to: string;
-}): ChangelogRow[] {
+}): ChangelogRow[] => {
   const lines = options.text.split("\n");
   const header = lines.findIndex((line) => HEADER_PATTERN.test(line.trim()));
   if (header < 0) {
@@ -71,4 +71,4 @@ export function changelogRows(options: {
     }
   }
   return rows;
-}
+};

@@ -13,16 +13,16 @@ const loadDiffBlocks = () => import("../../../../src/diff/diff-blocks.part.ts");
 const detachers: Array<() => void> = [];
 
 /** セクションの ID の中身の要素を返却する */
-function sectionBody(root: HTMLElement, id: string): HTMLElement {
+const sectionBody = (root: HTMLElement, id: string): HTMLElement => {
   const body = root.querySelector<HTMLElement>(`[id="section-${id}"]`);
   if (!body) {
     throw new Error(`セクションの中身が無い: ${id}`);
   }
   return body;
-}
+};
 
 /** セクションの ID の開閉のボタンを返却する */
-function sectionToggle(root: HTMLElement, id: string): HTMLButtonElement {
+const sectionToggle = (root: HTMLElement, id: string): HTMLButtonElement => {
   const toggle = root.querySelector<HTMLButtonElement>(
     `[aria-controls="section-${id}"]`,
   );
@@ -30,14 +30,14 @@ function sectionToggle(root: HTMLElement, id: string): HTMLButtonElement {
     throw new Error(`開閉のボタンが無い: ${id}`);
   }
   return toggle;
-}
+};
 
 /** セクションの ID の開閉のボタンの `aria-expanded` を、指定した順に返却する */
-function expandedStates(root: HTMLElement, ids: string[]): string[] {
+const expandedStates = (root: HTMLElement, ids: string[]): string[] => {
   return ids.map(
     (id) => sectionToggle(root, id).getAttribute("aria-expanded") ?? "",
   );
-}
+};
 
 // Shift の開閉の確認に使用する入れ子のセクション（A の中に B、B の中に閉じた C、A の外に D）
 const NESTED_MARKDOWN = [

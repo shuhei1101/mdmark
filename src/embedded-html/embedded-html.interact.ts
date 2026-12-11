@@ -7,7 +7,7 @@ const WIDE_TOLERANCE_PX = 1;
 const WIDE_CLASS = "is-wide";
 
 /** `root` の中の埋め込んだ HTML（`div.mdmark-html`）ごとに幅を確認して、列より広い間だけ class `is-wide` と `tabindex="0"` を付け、その中で横にスクロールさせる。幅が変わるたびにもう一度判定する。返却する関数で監視を解除し、付けた class と `tabindex` を削除する */
-export function attachEmbeddedHtml(root: HTMLElement): () => void {
+export const attachEmbeddedHtml = (root: HTMLElement): (() => void) => {
   const elements = ownedElements<HTMLElement>({
     root,
     selector: "div.mdmark-html",
@@ -38,4 +38,4 @@ export function attachEmbeddedHtml(root: HTMLElement): () => void {
       element.removeAttribute("tabindex");
     }
   };
-}
+};

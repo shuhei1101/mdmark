@@ -45,18 +45,18 @@ const CODE_PREFIXES = {
 } as const satisfies Record<string, string>;
 
 /** 機能がオフでなければ真（`features` に無い機能はオン） */
-function featureOn({
+const featureOn = ({
   features,
   name,
 }: {
   features: Record<string, boolean>;
   name: string;
-}): boolean {
+}): boolean => {
   return features[name] !== false;
-}
+};
 
 /** 行内のコードの中身を、記法を除いた行内のコードにする。アイコンは空にする */
-function convertCode({
+const convertCode = ({
   ticks,
   content,
   features,
@@ -64,7 +64,7 @@ function convertCode({
   ticks: string;
   content: string;
   features: Record<string, boolean>;
-}): string {
+}): string => {
   for (const [prefix, feature] of Object.entries(CODE_PREFIXES)) {
     const escaped = `${prefix.slice(0, -1)}\\:`;
     if (content.startsWith(escaped) && featureOn({ features, name: feature })) {
@@ -84,15 +84,15 @@ function convertCode({
     return `${ticks}${label}${ticks}`;
   }
   return `${ticks}${content}${ticks}`;
-}
+};
 
 /** 行内のコードの外の文字を変換する */
-function convertText(options: {
+const convertText = (options: {
   text: string;
   numbers: Map<string, string>;
   features: Record<string, boolean>;
   lineHead: boolean;
-}): string {
+}): string => {
   const { numbers, features, lineHead } = options;
   let text = options.text
     .replace(COMMENT_PATTERN, "")
@@ -120,17 +120,17 @@ function convertText(options: {
     const label = numbers.get(id);
     return label === undefined ? whole : `[${label}](#${id})`;
   });
-}
+};
 
 /** 1 行の中の mdmark だけの行内の書き方と生の HTML を、mdmark の無い表示で読める文字にする */
-export function convertPureInline(options: {
+export const convertPureInline = (options: {
   /** 1 行 */
   line: string;
   /** 番号を振った図・表の ID（`fig-` を含む）から、表示する番号（`図 1`・`表 1`）の表 */
   numbers: Map<string, string>;
   /** 機能のオン・オフ */
   features: Record<string, boolean>;
-}): string {
+}): string => {
   const { line, numbers, features } = options;
   let converted = "";
   let last = 0;
@@ -163,4 +163,4 @@ export function convertPureInline(options: {
     return `${quote}[!${kind}]\n${quote.trimEnd()} **${title}**`;
   }
   return converted;
-}
+};

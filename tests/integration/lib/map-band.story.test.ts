@@ -8,7 +8,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 左右の矢印のボタンの、スクリーンリーダー向けの名前・title・大きさ・位置 */
-function arrowButtons(page: Page) {
+const arrowButtons = (page: Page) => {
   return page.locator('.map-band [data-band="step"]').evaluateAll((buttons) =>
     buttons.map((button) => {
       const box = button.getBoundingClientRect();
@@ -22,10 +22,10 @@ function arrowButtons(page: Page) {
       };
     }),
   );
-}
+};
 
 /** 手順のバー（スライダー）の属性 */
-function sliderOf(page: Page) {
+const sliderOf = (page: Page) => {
   return page.locator('.map-band [role="slider"]').evaluate((bar) => ({
     label: bar.getAttribute("aria-label"),
     min: bar.getAttribute("aria-valuemin"),
@@ -34,14 +34,14 @@ function sliderOf(page: Page) {
     text: bar.getAttribute("aria-valuetext"),
     tabindex: bar.getAttribute("tabindex"),
   }));
-}
+};
 
 /** 区切りの class */
-function segmentClasses(page: Page) {
+const segmentClasses = (page: Page) => {
   return page
     .locator(".map-band-seg")
     .evaluateAll((segments) => segments.map((segment) => segment.className));
-}
+};
 
 // 始める前は帯の枠線と面が無く、4 つの区切りのバーと左右の矢印だけ。帯は名前を持つ region で、文は aria-live（Idle）
 test("test_idle", async () => {

@@ -16,28 +16,28 @@ import { guideRangeOf, hiddenLinesOf } from "./code-fold.logic.ts";
 export const codeFoldSetters = new WeakMap<Element, (open: boolean) => void>();
 
 /** 開閉のボタンから `codeFoldSetters` の関数を参照して、その行を開くか畳む。登録の無いボタンは何もしない */
-export function setCodeFoldOpen({
+export const setCodeFoldOpen = ({
   toggle,
   open,
 }: {
   toggle: Element;
   open: boolean;
-}): void {
+}): void => {
   codeFoldSetters.get(toggle)?.(open);
-}
+};
 
 // コードブロックの id を文書の中で重ならせないための通し番号
 let codeCounter = 0;
 
 /** HTML の文字列から最初の要素を作る */
-function elementOf(html: string): HTMLElement {
+const elementOf = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** コードブロック 1 つの行に開閉を付け、削除する関数を返却する */
-function attachCodeBlock({
+const attachCodeBlock = ({
   code,
   root,
   states,
@@ -45,7 +45,7 @@ function attachCodeBlock({
   code: HTMLElement;
   root: HTMLElement;
   states: PartStates | undefined;
-}): () => void {
+}): (() => void) => {
   codeCounter += 1;
   const base = `mdmark-code-${codeCounter}`;
   const lines = [
@@ -321,26 +321,26 @@ function attachCodeBlock({
       lineBreak?.replaceWith(...lineBreak.childNodes);
     }
   };
-}
+};
 
 /** 行を見せ、ガイドの印と深さを除く（空になった `style` も除く） */
-function resetFoldLine(line: HTMLElement): void {
+const resetFoldLine = (line: HTMLElement): void => {
   line.hidden = false;
   line.removeAttribute("data-guide-active");
   line.style.removeProperty("--mdmark-code-guide-depth");
   if (line.getAttribute("style") === "") {
     line.removeAttribute("style");
   }
-}
+};
 
 /** `data-fold-lines` の行を持つコードブロックに、行の開閉のボタン・`⋯`・縦線の範囲を付け、削除する関数を返却する */
-export function attachCodeFolds({
+export const attachCodeFolds = ({
   root,
   states,
 }: {
   root: HTMLElement;
   states?: PartStates;
-}): () => void {
+}): (() => void) => {
   const blocks = ownedElements<HTMLElement>({
     root,
     selector: "pre > code",
@@ -357,4 +357,4 @@ export function attachCodeFolds({
       detach();
     }
   };
-}
+};

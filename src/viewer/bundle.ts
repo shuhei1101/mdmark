@@ -24,38 +24,44 @@ const CURRENT_ATTRIBUTE = "aria-current";
 const ASSET_PATTERN = new RegExp(`${ASSET_SCHEME}([A-Za-z0-9_-]+)`, "g");
 
 /** 文書の Markdown の `mdmark-asset:{キー}` を `assets` の `data:` URL に替える。後ろのフラグメントは残し、`assets` に無いキーは替えない */
-export function restoreAssets({
+export const restoreAssets = ({
   markdown,
   assets,
 }: {
   markdown: string;
   assets: Record<string, string> | undefined;
-}): string {
+}): string => {
   if (assets === undefined) {
     return markdown;
   }
   return markdown.replace(ASSET_PATTERN, (found, key: string) =>
     Object.hasOwn(assets, key) ? (assets[key] as string) : found,
   );
-}
+};
 
 /** 画面の骨組みの要素を参照する。無ければ例外を投げる */
-function requireElement<T extends Element>({
+const requireElement = <T extends Element>({
   parent,
   selector,
 }: {
   parent: ParentNode;
   selector: string;
-}): T {
+}): T => {
   const element = parent.querySelector<T>(selector);
   if (!element) {
     throw new Error(`画面の要素がありません: ${selector}`);
   }
   return element;
-}
+};
 
 /** 横とパネルの両方の一覧で、開いている文書の行だけに `aria-current` を付ける */
-function markCurrentDoc({ doc, path }: { doc: Document; path: string }): void {
+const markCurrentDoc = ({
+  doc,
+  path,
+}: {
+  doc: Document;
+  path: string;
+}): void => {
   for (const link of doc.querySelectorAll<HTMLAnchorElement>(
     ".mdmark-doc-list a",
   )) {
@@ -65,10 +71,10 @@ function markCurrentDoc({ doc, path }: { doc: Document; path: string }): void {
       link.removeAttribute(CURRENT_ATTRIBUTE);
     }
   }
-}
+};
 
 /** 修飾キーの無い主ボタンの押下で、既定の動きを止めていないか */
-function isPlainClick(event: MouseEvent): boolean {
+const isPlainClick = (event: MouseEvent): boolean => {
   return (
     event.button === 0 &&
     !event.metaKey &&
@@ -77,10 +83,10 @@ function isPlainClick(event: MouseEvent): boolean {
     !event.altKey &&
     !event.defaultPrevented
   );
-}
+};
 
 /** まとめた HTML を起動する: 横の一覧とパネルに文書の一覧を配置し、URL の `#` が指す文書を `mount` で描き、`hashchange` で文書を行き来する */
-export function startBundle({
+export const startBundle = ({
   doc,
   payload,
   config,
@@ -88,7 +94,7 @@ export function startBundle({
   doc: Document;
   payload: ExportPayload;
   config: MdmarkConfig;
-}): void {
+}): void => {
   const win = doc.defaultView ?? window;
   const side = requireElement<HTMLElement>({
     parent: doc,
@@ -351,4 +357,4 @@ export function startBundle({
       panel.close();
     }
   });
-}
+};

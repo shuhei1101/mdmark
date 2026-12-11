@@ -4,9 +4,9 @@ import { expect, test } from "vitest";
 const loadNotice = () => import("../../../../src/shared/notice.part.ts");
 
 /** 通知ブロックの HTML を、タイトルとマーカーの名前（エスケープ済み）から組み立てる */
-function expectedNotice(title: string, escapedName: string): string {
+const expectedNotice = (title: string, escapedName: string): string => {
   return `<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">${title}</strong><p>表示に使用するライブラリ（<code>${escapedName}</code>）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。</p></div>`;
-}
+};
 
 // 図のマーカーのタイトルと、マーカーの名前を入れた本文を返却する（正常系）
 test("test_render_notice", async () => {

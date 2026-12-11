@@ -38,7 +38,7 @@ const MIN_PORT = 1;
 const MAX_PORT = 65535;
 
 /** 待ち受けるポートを決める。`PORT_ENV` が無いか空なら `DEFAULT_PORT`、1〜65535 の整数ならその数、それ以外は `CliError` を投げる */
-export function readPort(options: { env: NodeJS.ProcessEnv }): number {
+export const readPort = (options: { env: NodeJS.ProcessEnv }): number => {
   const value = options.env[PORT_ENV];
   if (value === undefined || value === "") {
     return DEFAULT_PORT;
@@ -48,4 +48,4 @@ export function readPort(options: { env: NodeJS.ProcessEnv }): number {
     throw new CliError(INVALID_PORT_MESSAGE.replace("{value}", value));
   }
   return port;
-}
+};

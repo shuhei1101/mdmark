@@ -22,21 +22,21 @@ type ChartItem = {
 };
 
 /** 散布図・バブルの項目の値の文（バブルは大きさを添える） */
-function pointItemText(item: ChartItem): string {
+const pointItemText = (item: ChartItem): string => {
   const { type, definition } = item;
   const [x = 0, y = 0, size = 0] = item.point ?? [];
   const { x: xAxis, y: yAxis } = definition;
   const base = `${xAxis?.label ?? "x"} ${x}・${yAxis?.label ?? "y"} ${y}`;
   return type === "bubble" ? `${base}・${sizeLabel(definition)} ${size}` : base;
-}
+};
 
 /** バブルの大きさの軸の名前（無いか空なら「大きさ」） */
-function sizeLabel(definition: MdmarkChartDefinition): string {
+const sizeLabel = (definition: MdmarkChartDefinition): string => {
   return definition.size?.label || "大きさ";
-}
+};
 
 /** グラフの項目の値の文（部品設計『図のツールチップ』の `value`） */
-export function chartItemText(item: ChartItem): string {
+export const chartItemText = (item: ChartItem): string => {
   const { type, definition } = item;
   if (type === "pie" || type === "donut") {
     return `${item.value ?? 0}${definition.unit ?? ""}（${item.percent ?? 0}%）`;
@@ -45,7 +45,7 @@ export function chartItemText(item: ChartItem): string {
     return pointItemText(item);
   }
   return `${item.tick ?? ""}: ${item.value ?? 0}`;
-}
+};
 
 /** グラフの項目のツールチップを集める入れ物 */
 type ItemTips = {
@@ -56,7 +56,7 @@ type ItemTips = {
 };
 
 /** `id` の頭から通し番号の `id` を振る、グラフの項目のツールチップの入れ物を作る */
-function createItemTips(prefix: string): ItemTips {
+const createItemTips = (prefix: string): ItemTips => {
   const rendered: string[] = [];
   return {
     attrs: (...[label, value]) => {
@@ -70,10 +70,10 @@ function createItemTips(prefix: string): ItemTips {
     },
     html: () => rendered.join(""),
   };
-}
+};
 
 /** 点の周りのツールチップを取得する透明の円 */
-function itemHit({
+const itemHit = ({
   attrs,
   x,
   y,
@@ -81,9 +81,9 @@ function itemHit({
   attrs: string;
   x: number;
   y: number;
-}): string {
+}): string => {
   return `<circle class="mdmark-diagram-item-hit" cx="${num(x)}" cy="${num(y)}" r="${ITEM_HIT_RADIUS}"${attrs}></circle>`;
-}
+};
 
 /** 系列の点の形状 */
 type PointShape =
@@ -191,22 +191,22 @@ const BUBBLE_MAX_RADIUS = 24;
 const CENTER_COS = 0.2;
 
 /** 数を小数 2 桁までの文字にする */
-function num(value: number): string {
+const num = (value: number): string => {
   return String(Number(value.toFixed(2)));
-}
+};
 
 /** 系列の位置（1 から）の点の形状。7 つ目以降は先頭から繰り返す */
-function pointShapeOf(series: number): PointShape {
+const pointShapeOf = (series: number): PointShape => {
   return SERIES_STYLES[(series - 1) % SERIES_STYLES.length]?.point ?? "circle";
-}
+};
 
 /** 点の並びを閉じた `path` の点のマーカーにする */
-function polygonPoint(points: Array<[number, number]>): string {
+const polygonPoint = (points: Array<[number, number]>): string => {
   return `<path class="mdmark-diagram-point" d="M${points.map(([x, y]) => `${num(x)},${num(y)}`).join(" L")} z"></path>`;
-}
+};
 
 /** 系列の点のマーカー（`SERIES_STYLES` の点の形状） */
-export function pointSvg({
+export const pointSvg = ({
   series,
   at,
   size = POINT_SIZE,
@@ -214,7 +214,7 @@ export function pointSvg({
   series: number;
   at: [number, number];
   size?: number;
-}): string {
+}): string => {
   const [x, y] = at;
   const s = size;
   const shape = pointShapeOf(series);
@@ -260,7 +260,7 @@ export function pointSvg({
       ]);
     }
   }
-}
+};
 
 /** 塗りの模様ごとの `pattern` の中身（塗りつぶし以外は色の薄い地に重ねる）。色は CSS が系列の番号で適用する */
 const FILL_BODIES: Readonly<Record<FillShape, string>> = {
@@ -275,7 +275,7 @@ const FILL_BODIES: Readonly<Record<FillShape, string>> = {
 };
 
 /** 系列の塗りの模様（`SERIES_STYLES` の塗りの模様）の `pattern` */
-export function fillPatterns(id: string): string {
+export const fillPatterns = (id: string): string => {
   const tint =
     '<rect class="mdmark-diagram-pattern-tint" width="8" height="8"></rect>';
   return SERIES_STYLES.map((...[style, index]) => {
@@ -285,7 +285,7 @@ export function fillPatterns(id: string): string {
         : `${tint}${FILL_BODIES[style.fill]}`;
     return `<pattern id="${id}-fill-${index + 1}" data-series="${index + 1}" patternunits="userSpaceOnUse" width="8" height="8">${body}</pattern>`;
   }).join("");
-}
+};
 
 /** 描く範囲 */
 type ChartBox = { left: number; right: number; top: number; bottom: number };
@@ -294,13 +294,13 @@ type ChartBox = { left: number; right: number; top: number; bottom: number };
 type AxisRange = { min: number; max: number; step: number };
 
 /** 縦の軸の範囲。定義が `min`・`max`・`step` を持つならそのまま、省いていればデータから切る */
-function axisOf({
+const axisOf = ({
   axis,
   values,
 }: {
   axis: MdmarkChartYAxis | undefined;
   values: number[];
-}): AxisRange {
+}): AxisRange => {
   if (
     axis?.min !== undefined &&
     axis.max !== undefined &&
@@ -309,39 +309,39 @@ function axisOf({
     return { min: axis.min, max: axis.max, step: axis.step };
   }
   return niceTicks(values);
-}
+};
 
 /** 目盛りの値を並べる（刻みの誤差で桁が崩れないよう丸める） */
-function ticksOf(axis: AxisRange): number[] {
+const ticksOf = (axis: AxisRange): number[] => {
   const values: number[] = [];
   const rows = Math.round((axis.max - axis.min) / axis.step);
   for (let index = 0; index <= rows; index++) {
     values.push(Number((axis.min + index * axis.step).toPrecision(12)));
   }
   return values;
-}
+};
 
 /** 値から縦の位置を求める関数を作る */
-function yScale({
+const yScale = ({
   axis,
   box,
 }: {
   axis: AxisRange;
   box: ChartBox;
-}): (value: number) => number {
+}): ((value: number) => number) => {
   return (value) =>
     box.bottom -
     ((value - axis.min) * (box.bottom - box.top)) / (axis.max - axis.min);
-}
+};
 
 /** 縦の軸の補助線・目盛りの値・軸の名前。`side` が `right` なら右の軸にし、補助線を描かない */
-function yAxisSvg(options: {
+const yAxisSvg = (options: {
   axis: AxisRange;
   label: string;
   yAt: (value: number) => number;
   box: ChartBox;
   side?: "left" | "right";
-}): string[] {
+}): string[] => {
   const { axis, label, yAt, box, side = "left" } = options;
   const right = side === "right";
   const x = right ? box.right + 8 : box.left - 8;
@@ -360,10 +360,14 @@ function yAxisSvg(options: {
     `<text class="mdmark-diagram-axis-text" x="${x}" y="${box.top - 18}" text-anchor="${right ? "end" : "start"}">${escapeHtml(label)}</text>`,
   );
   return svg;
-}
+};
 
 /** 軸の線と、横の軸の名前（目盛りの下）。`right` が真なら右の縦の軸の線も描く */
-function axisLinesSvg(label: string, box: ChartBox, right = false): string[] {
+const axisLinesSvg = (
+  label: string,
+  box: ChartBox,
+  right = false,
+): string[] => {
   return [
     `<line class="mdmark-diagram-axis" x1="${box.left}" y1="${box.bottom}" x2="${box.right}" y2="${box.bottom}"></line>`,
     `<line class="mdmark-diagram-axis" x1="${box.left}" y1="${box.top - 8}" x2="${box.left}" y2="${box.bottom}"></line>`,
@@ -374,10 +378,10 @@ function axisLinesSvg(label: string, box: ChartBox, right = false): string[] {
       : []),
     `<text class="mdmark-diagram-axis-text" x="${num((box.left + box.right) / 2)}" y="${box.bottom + 44}" text-anchor="middle">${escapeHtml(label)}</text>`,
   ];
-}
+};
 
 /** 横の目盛りが項目の名前の軸の目盛りの値 */
-function xTicksSvg({
+const xTicksSvg = ({
   ticks,
   xAt,
   box,
@@ -385,20 +389,20 @@ function xTicksSvg({
   ticks: string[];
   xAt: (index: number) => number;
   box: ChartBox;
-}): string[] {
+}): string[] => {
   return ticks.map(
     (...[tick, index]) =>
       `<text class="mdmark-diagram-axis-text" x="${num(xAt(index))}" y="${box.bottom + 20}" text-anchor="middle">${escapeHtml(tick)}</text>`,
   );
-}
+};
 
 /** 点の並びを `M x,y L x,y …` のパスにする。`close` が真なら閉じる */
-function pathOf(points: Array<[number, number]>, close = false): string {
+const pathOf = (points: Array<[number, number]>, close = false): string => {
   return `M${points.map(([x, y]) => `${num(x)},${num(y)}`).join(" L")}${close ? " Z" : ""}`;
-}
+};
 
 /** 系列の折れ線と点のマーカー。`hits` を指定すると、点ごとにその属性を持つクリックを受ける円を重ねる */
-function seriesLineSvg({
+const seriesLineSvg = ({
   n,
   points,
   options = {},
@@ -406,27 +410,27 @@ function seriesLineSvg({
   n: number;
   points: Array<[number, number]>;
   options?: { close?: boolean; hits?: string[] };
-}): string[] {
+}): string[] => {
   const { close = false, hits = [] } = options;
   return [
     `<path class="mdmark-diagram-series" data-series="${n}" d="${pathOf(points, close)}"></path>`,
     `<g data-series="${n}">${points.map(([x, y]) => pointSvg({ series: n, at: [x, y] })).join("")}${points.map(([x, y], i) => (hits[i] === undefined ? "" : itemHit({ attrs: hits[i], x, y }))).join("")}</g>`,
   ];
-}
+};
 
 /** 系列の塗りの模様で塗った面 */
-function seriesAreaSvg(options: {
+const seriesAreaSvg = (options: {
   n: number;
   id: string;
   className: string;
   points: Array<[number, number]>;
-}): string {
+}): string => {
   const { n, id, className, points } = options;
   return `<g data-series="${n}"><path class="${className}" d="${pathOf(points, true)}" fill="url(#${id}-fill-${n})"></path></g>`;
-}
+};
 
 /** 系列の棒 1 本 */
-function barRect(options: {
+const barRect = (options: {
   n: number;
   id: string;
   x: number;
@@ -434,10 +438,10 @@ function barRect(options: {
   width: number;
   height: number;
   attrs?: string;
-}): string {
+}): string => {
   const { n, id, x, y, width, height, attrs = "" } = options;
   return `<rect class="mdmark-diagram-bar" x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" fill="url(#${id}-fill-${n})"${attrs}></rect>`;
-}
+};
 
 /** 描いたグラフの中身 */
 type ChartBody = { svg: string[]; label: string };
@@ -453,50 +457,56 @@ type TickedChart = {
 };
 
 /** 目盛りの軸のグラフの項目 1 つに付ける属性 */
-function tickedAttrs({
+const tickedAttrs = ({
   input,
   item,
 }: {
   input: TickedChart;
   item: { name: string; position: number; value: number };
-}): string {
+}): string => {
   const { name, position, value } = item;
   return input.tips.attrs(name, `${input.ticks[position] ?? ""}: ${value}`);
-}
+};
 
 /** 目盛りの軸のグラフのスクリーンリーダー: 系列ごとに目盛りと値を並べる */
-function tickedLabel(input: TickedChart): string {
+const tickedLabel = (input: TickedChart): string => {
   return input.series
     .map(
       (entry) =>
         `${entry.name}: ${entry.points.map((...[value, position]) => `${input.ticks[position]} ${value}`).join("・")}`,
     )
     .join("。");
-}
+};
 
 /** 目盛りを等間隔に端から端へ配置する横の位置の関数 */
-function edgeScale({
+const edgeScale = ({
   ticks,
   box,
 }: {
   ticks: string[];
   box: ChartBox;
-}): (index: number) => number {
+}): ((index: number) => number) => {
   return (index) =>
     box.left + (index * (box.right - box.left)) / Math.max(1, ticks.length - 1);
-}
+};
 
 /** 目盛りを項目の幅の中央に配置する横の位置の関数と、項目の幅 */
-function bandScale({ count, box }: { count: number; box: ChartBox }): {
+const bandScale = ({
+  count,
+  box,
+}: {
+  count: number;
+  box: ChartBox;
+}): {
   band: number;
   xAt: (index: number) => number;
-} {
+} => {
   const band = (box.right - box.left) / Math.max(1, count);
   return { band, xAt: (index) => box.left + band * (index + 0.5) };
-}
+};
 
 /** 折れ線と面: 系列を色と線の模様・点のマーカーの組で引き、`area` が真なら線の下を系列の塗りの模様で塗る */
-function lineChart({
+const lineChart = ({
   input,
   box,
   options,
@@ -504,7 +514,7 @@ function lineChart({
   input: TickedChart;
   box: ChartBox;
   options: { id: string; area: boolean };
-}): ChartBody {
+}): ChartBody => {
   const { ticks, series, yAxis, xLabel } = input;
   const axis = axisOf({
     axis: yAxis,
@@ -556,10 +566,10 @@ function lineChart({
       .map((entry) => `${entry.name}: ${entry.points.join("・")}`)
       .join("。"),
   };
-}
+};
 
 /** 積み上げの面: `stackSeries` で追加し、下の系列の上端から自分の上端までを系列の塗りの模様で塗る */
-function stackedAreaChart({
+const stackedAreaChart = ({
   input,
   box,
   id,
@@ -567,7 +577,7 @@ function stackedAreaChart({
   input: TickedChart;
   box: ChartBox;
   id: string;
-}): ChartBody {
+}): ChartBody => {
   const { ticks, series, yAxis, xLabel } = input;
   const stacked = stackSeries(series.map((entry) => entry.points));
   const axis = axisOf({
@@ -622,10 +632,10 @@ function stackedAreaChart({
   });
   svg.push(...axisLinesSvg(xLabel, box));
   return { svg, label: tickedLabel(input) };
-}
+};
 
 /** 棒: 項目ごとに系列の棒を横に並べ、系列を色と塗りの模様の組で分ける */
-function barChart({
+const barChart = ({
   input,
   box,
   id,
@@ -633,7 +643,7 @@ function barChart({
   input: TickedChart;
   box: ChartBox;
   id: string;
-}): ChartBody {
+}): ChartBody => {
   const { ticks, series, yAxis, xLabel } = input;
   const axis = axisOf({
     axis: yAxis,
@@ -668,10 +678,10 @@ function barChart({
   });
   svg.push(...axisLinesSvg(xLabel, box));
   return { svg, label: tickedLabel(input) };
-}
+};
 
 /** 積み上げの棒: 項目ごとに 1 本の棒に `stackSeries` で系列を追加し、棒の上に合計を配置する */
-function stackedBarChart({
+const stackedBarChart = ({
   input,
   box,
   id,
@@ -679,7 +689,7 @@ function stackedBarChart({
   input: TickedChart;
   box: ChartBox;
   id: string;
-}): ChartBody {
+}): ChartBody => {
   const { ticks, series, yAxis, xLabel } = input;
   const stacked = stackSeries(series.map((entry) => entry.points));
   const axis = axisOf({
@@ -729,10 +739,10 @@ function stackedBarChart({
   });
   svg.push(...axisLinesSvg(xLabel, box));
   return { svg, label: tickedLabel(input) };
-}
+};
 
 /** 横棒: 項目を縦に並べ、値を横の長さにする。縦の軸の定義（`y`）を横の値の軸に使用する */
-function horizontalBarChart({
+const horizontalBarChart = ({
   input,
   box,
   id,
@@ -740,7 +750,7 @@ function horizontalBarChart({
   input: TickedChart;
   box: ChartBox;
   id: string;
-}): ChartBody {
+}): ChartBody => {
   const { ticks, series, yAxis, xLabel } = input;
   const area: ChartBox = { ...box, left: HORIZONTAL_PAD };
   const axis = axisOf({
@@ -791,10 +801,10 @@ function horizontalBarChart({
     `<text class="mdmark-diagram-axis-text" x="${num((area.left + area.right) / 2)}" y="${area.bottom + 44}" text-anchor="middle">${escapeHtml(yAxis?.label ?? "")}</text>`,
   );
   return { svg, label: tickedLabel(input) };
-}
+};
 
 /** 割合（整数の %）。合計が 100 になるよう最大剰余法で丸める */
-function percentsOf(values: number[]): number[] {
+const percentsOf = (values: number[]): number[] => {
   const total = values.reduce((...[sum, value]) => sum + value, 0);
   const exact = values.map((value) => (value / total) * 100);
   const floors = exact.map(Math.floor);
@@ -813,26 +823,26 @@ function percentsOf(values: number[]): number[] {
     rest -= 1;
   }
   return floors;
-}
+};
 
 /** 角の向きから、角の先に配置する文字の統一方を決める */
-function anchorOf(angle: number): "middle" | "start" | "end" {
+const anchorOf = (angle: number): "middle" | "start" | "end" => {
   const cos = Math.cos(angle);
   if (Math.abs(cos) < CENTER_COS) {
     return "middle";
   }
   return cos > 0 ? "start" : "end";
-}
+};
 
 /** 扇形 1 つのパス。`inner` が 0 より大きければ中を空ける */
-function slicePath(options: {
+const slicePath = (options: {
   cx: number;
   cy: number;
   radius: number;
   inner: number;
   from: number;
   sweep: number;
-}): string {
+}): string => {
   const { cx, cy, radius, inner, from, sweep } = options;
   const at = ({
     angle,
@@ -848,16 +858,16 @@ function slicePath(options: {
     return `M${cx},${cy} L${outer} Z`;
   }
   return `M${outer} L${at({ angle: from + sweep, distance: inner })} A${num(inner)},${num(inner)} 0 ${large} 0 ${at({ angle: from, distance: inner })} Z`;
-}
+};
 
 /** 円とドーナツ: 12 時から時計回りに項目の値の割合の角度で扇形を描き、扇形の外に割合を出す。`donut` が真なら中を空け、中央に合計と `合計{unit}` を配置する */
-function pieChart(options: {
+const pieChart = (options: {
   items: Array<{ name: string; value: number }>;
   unit: string;
   id: string;
   donut: boolean;
   tips: ItemTips;
-}): ChartBody {
+}): ChartBody => {
   const { items, unit, id, donut, tips } = options;
   const cx = CHART.width / 2;
   const cy = CHART.height / 2;
@@ -907,16 +917,16 @@ function pieChart(options: {
       )
       .join("。"),
   };
-}
+};
 
 /** レーダー: `x.ticks` の軸を 12 時から時計回りに放射状に並べ、系列を色と線の模様・点の形状の多角形で描く */
-function radarChart({
+const radarChart = ({
   input,
   id,
 }: {
   input: TickedChart;
   id: string;
-}): ChartBody {
+}): ChartBody => {
   const { ticks, series, yAxis } = input;
   const axis = axisOf({
     axis: yAxis,
@@ -985,10 +995,10 @@ function radarChart({
   });
   svg.push(...lines);
   return { svg, label: tickedLabel(input) };
-}
+};
 
 /** 数値の横の軸の補助線と目盛りの値 */
-function xNumberAxisSvg({
+const xNumberAxisSvg = ({
   axis,
   xAt,
   box,
@@ -996,15 +1006,15 @@ function xNumberAxisSvg({
   axis: AxisRange;
   xAt: (value: number) => number;
   box: ChartBox;
-}): string[] {
+}): string[] => {
   return ticksOf(axis).flatMap((value) => [
     `<line class="mdmark-diagram-grid" x1="${num(xAt(value))}" y1="${box.top}" x2="${num(xAt(value))}" y2="${box.bottom}"></line>`,
     `<text class="mdmark-diagram-axis-text" x="${num(xAt(value))}" y="${box.bottom + 20}" text-anchor="middle">${num(value)}</text>`,
   ]);
-}
+};
 
 /** 散布図とバブル: 横と縦の両方を数値の軸にし、散布図は系列の点のマーカー、バブルは 3 つ目の値に面積が比例する円を配置する（線で結ばない） */
-function scatterChart({
+const scatterChart = ({
   input,
   box,
 }: {
@@ -1017,7 +1027,7 @@ function scatterChart({
     definition: MdmarkChartDefinition;
   };
   box: ChartBox;
-}): ChartBody {
+}): ChartBody => {
   const { series, xLabel, yAxis, bubble, tips, definition } = input;
   const xAxis = niceTicks(
     series.flatMap((entry) => entry.points.map((p) => p[0] ?? 0)),
@@ -1082,16 +1092,16 @@ function scatterChart({
       )
       .join("。"),
   };
-}
+};
 
 /** 複合グラフの左の縦の軸と、`y2` があれば右の縦の軸 */
-function comboYAxesSvg({
+const comboYAxesSvg = ({
   definition,
   axes,
 }: {
   definition: MdmarkChartDefinition;
   axes: Omit<ReturnType<typeof comboAxes>, "onY2">;
-}): string[] {
+}): string[] => {
   const { area, left, right, leftAt, rightAt } = axes;
   return [
     ...yAxisSvg({
@@ -1110,10 +1120,10 @@ function comboYAxesSvg({
         })
       : []),
   ];
-}
+};
 
 /** 複合グラフの縦の軸。`y2` があれば右の軸を加え、描く範囲の右を空ける */
-function comboAxes({
+const comboAxes = ({
   definition,
   box,
 }: {
@@ -1126,7 +1136,7 @@ function comboAxes({
   leftAt: (value: number) => number;
   rightAt: (value: number) => number;
   onY2: (entry: MdmarkChartSeries) => boolean;
-} {
+} => {
   const series = definition.series ?? [];
   const pointsOf = (entry: MdmarkChartSeries): number[] =>
     entry.points as number[];
@@ -1154,10 +1164,10 @@ function comboAxes({
     rightAt: right ? yScale({ axis: right, box: area }) : leftAt,
     onY2,
   };
-}
+};
 
 /** 折れ線と棒の組み合わせ: 系列ごとに `as` の描き方で重ね、`axis` が `y2` の系列を右の縦の軸で示す */
-function comboChart({
+const comboChart = ({
   definition,
   box,
   context,
@@ -1165,7 +1175,7 @@ function comboChart({
   definition: MdmarkChartDefinition;
   box: ChartBox;
   context: { id: string; tips: ItemTips };
-}): ChartBody {
+}): ChartBody => {
   const { id, tips } = context;
   const ticks = definition.x?.ticks ?? [];
   const series = definition.series ?? [];
@@ -1254,16 +1264,16 @@ function comboChart({
       tips,
     }),
   };
-}
+};
 
 /** グラフを種類ごとに描く。定義は `readDefinition` が構造を確認したもの。`id` は塗りの模様の `pattern` の `id` の頭 */
-export function renderChart({
+export const renderChart = ({
   definition,
   id,
 }: {
   definition: MdmarkChartDefinition;
   id: string;
-}): DiagramPart {
+}): DiagramPart => {
   const { pad } = CHART;
   const box: ChartBox = {
     left: pad.left,
@@ -1325,4 +1335,4 @@ export function renderChart({
     jumps: false,
     terms: false,
   };
-}
+};

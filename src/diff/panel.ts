@@ -66,27 +66,27 @@ let serial = 0;
 export const DIFF_HIDDEN_ATTRIBUTE = "data-mdmark-diff-hidden";
 
 /** HTML 文字列から要素を作る */
-function parseElement(html: string): HTMLElement {
+const parseElement = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 単語の区切り。`Intl.Segmenter` を持たないブラウザでは `undefined` */
-export function createSegmenter(): Intl.Segmenter | undefined {
+export const createSegmenter = (): Intl.Segmenter | undefined => {
   if (typeof Intl.Segmenter !== "undefined") {
     return new Intl.Segmenter("ja", { granularity: "word" });
   }
   return undefined;
-}
+};
 
 /** 要素の中の `id` に頭を付け、その `id` を指す属性も書き換えて、前と後のプレビューと本文の間で `id` を重ならせない。表に無い `id`（範囲の外を指すもの）は変えない */
-export function scopeIds(options: {
+export const scopeIds = (options: {
   /** プレビューの側の中身 */
   root: HTMLElement;
   /** 付ける頭 */
   prefix: string;
-}): void {
+}): void => {
   const { root, prefix } = options;
   const scoped = new Map<string, string>();
   for (const element of root.querySelectorAll("[id]")) {
@@ -104,10 +104,10 @@ export function scopeIds(options: {
       }
     }
   }
-}
+};
 
 /** `id` を指す属性の値を、頭を付けた `id` を指す値にする。`id` を指さない属性は `undefined` */
-function scopedValue({
+const scopedValue = ({
   name,
   value,
   scoped,
@@ -115,7 +115,7 @@ function scopedValue({
   name: string;
   value: string;
   scoped: Map<string, string>;
-}): string | undefined {
+}): string | undefined => {
   if (ID_LIST_ATTRIBUTES.includes(name)) {
     return value
       .split(/\s+/)
@@ -131,16 +131,16 @@ function scopedValue({
     );
   }
   return undefined;
-}
+};
 
 /** 埋め込んだ HTML の範囲の塊の前と後を、今の描画で描く。描いた中身に置き換えたブロックと、範囲ごとの操作を付ける関数を返却する */
-function renderBlocks({
+const renderBlocks = ({
   blocks,
   renderHtml,
 }: {
   blocks: DiffBlock[];
   renderHtml: DiffHtmlRenderer;
-}): { blocks: DiffBlock[]; ranges: RangeAttaches[] } {
+}): { blocks: DiffBlock[]; ranges: RangeAttaches[] } => {
   const ranges: RangeAttaches[] = [];
   const render = (html: string | null) =>
     html === null ? null : renderHtml(html);
@@ -161,10 +161,10 @@ function renderBlocks({
     };
   });
   return { blocks: rendered, ranges };
-}
+};
 
 /** 描いた文書に「変更表示」と差分の場所を配置し、開く・もう一度選ぶ・閉じるを受け取って取り出し元を呼び、差分を描く。差分を閉じ、待ちと受け取りとミニマップを片付け、配置した要素を取り除く関数を返却する */
-export function attachDiff(options: {
+export const attachDiff = (options: {
   /** 描いた本文（右側の目次を配置したときは本文の列） */
   root: HTMLElement;
   /** 利用側の取り出し元 */
@@ -183,7 +183,7 @@ export function attachDiff(options: {
   layout?: "lines" | "side-by-side";
   /** 前と後の本文を文書と同じ描き方で描いた HTML を返却する関数 */
   renderMarkdown?: (markdown: string) => string;
-}): () => void {
+}): (() => void) => {
   const {
     root,
     source,
@@ -587,4 +587,4 @@ export function attachDiff(options: {
     bar.remove();
     panel.remove();
   };
-}
+};

@@ -15,7 +15,7 @@ export type ParamOptions = {
 };
 
 /** 操作できる部品 1 つに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付け、削除する関数を返却する */
-function attachParam({
+const attachParam = ({
   root,
   definition,
   options,
@@ -23,7 +23,7 @@ function attachParam({
   root: HTMLElement;
   definition: MdmarkParamDefinition;
   options: ParamOptions;
-}): () => void {
+}): (() => void) => {
   const input = root.querySelector<HTMLInputElement>('input[type="range"]');
   const output = root.querySelector<HTMLOutputElement>(
     ".mdmark-param-knob output",
@@ -124,10 +124,10 @@ function attachParam({
   );
 
   return () => controller.abort();
-}
+};
 
 /** `root` の中の操作できる部品ごとに、スライダーの値でグラフを再描画する操作と、今の値を写す操作を付ける。`definitions` は `div.mdmark-param` の並びと同じ順。付けた操作を削除する関数を返却する */
-export function attachParams({
+export const attachParams = ({
   root,
   definitions,
   options = {},
@@ -135,7 +135,7 @@ export function attachParams({
   root: HTMLElement;
   definitions: MdmarkParamDefinition[];
   options?: ParamOptions;
-}): () => void {
+}): (() => void) => {
   attachCounter += 1;
   const detachers: Array<() => void> = [];
   root
@@ -159,4 +159,4 @@ export function attachParams({
       detach();
     }
   };
-}
+};

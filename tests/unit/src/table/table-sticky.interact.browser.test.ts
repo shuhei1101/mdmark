@@ -23,7 +23,7 @@ const loadTables = () => import("../../../../src/table/table.interact.ts");
 const detachers: Array<() => void> = [];
 
 /** 行の数と集計の行を持つ data の表の文書 */
-function longTable(rows: number): string {
+const longTable = (rows: number): string => {
   return [
     '<!-- table: {"kind": "data", "columns": {"数量": {"total": [{"calc": "sum"}]}}} -->',
     "",
@@ -34,15 +34,15 @@ function longTable(rows: number): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 次の描画の更新を待つ */
-function nextFrame(): Promise<void> {
+const nextFrame = (): Promise<void> => {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
-}
+};
 
 /** 表の囲みか表自身に入れた CSS 変数の値を返却する（入れていなければ空） */
-function stickyVar(root: HTMLElement, name: string): string {
+const stickyVar = (root: HTMLElement, name: string): string => {
   const elements = root.querySelectorAll<HTMLElement>(
     ".mdmark-table, .mdmark-table table",
   );
@@ -53,10 +53,10 @@ function stickyVar(root: HTMLElement, name: string): string {
     }
   }
   return "";
-}
+};
 
 /** 留め方の属性を、描く先の要素かその中の要素から探して値を返却する */
-function stickyMode(root: HTMLElement): string | null {
+const stickyMode = (root: HTMLElement): string | null => {
   return (
     root.getAttribute("data-mdmark-sticky") ??
     root
@@ -64,34 +64,34 @@ function stickyMode(root: HTMLElement): string | null {
       ?.getAttribute("data-mdmark-sticky") ??
     null
   );
-}
+};
 
 /** 表を包む横のスクロールの要素の留め方の属性を返却する（包む要素が無ければ null） */
-function wrapperMode(root: HTMLElement): string | null {
+const wrapperMode = (root: HTMLElement): string | null => {
   return (
     root
       .querySelector(".mdmark-table-scroll")
       ?.getAttribute("data-mdmark-sticky") ?? null
   );
-}
+};
 
 /** 表の部品で包まない、行の数だけ本文の行を持つ表の HTML */
-function bareTable(rows: number): string {
+const bareTable = (rows: number): string => {
   const body = Array.from(
     { length: rows },
     (_, i) => `<tr><td>${i + 1}</td><td>${i + 1}</td></tr>`,
   ).join("");
   return `<table><thead><tr><th>番号</th><th>数量</th></tr></thead><tbody>${body}</tbody></table>`;
-}
+};
 
 /** 表の見出し行の最初のセルを返却する */
-function headCell(root: HTMLElement): HTMLElement {
+const headCell = (root: HTMLElement): HTMLElement => {
   const cell = root.querySelector<HTMLElement>("thead th");
   if (!cell) {
     throw new Error("見出し行が無い");
   }
   return cell;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -290,19 +290,19 @@ test("test_attach_sticky_rows_when_in_wide_range", async () => {
 });
 
 /** `columns` の機能と集計の行を持ち、本文の行の数だけ行を持つ表の文書 */
-function menuTable(rows: number): string {
+const menuTable = (rows: number): string => {
   return longTable(rows).replace(
     '"kind": "data", ',
     '"kind": "data", "features": {"columns": {}}, ',
   );
-}
+};
 
 /** セレクタの要素の上端がボタンの下端の直下（±4px）にあり、矩形が画面の中に入っていることを確かめる */
-function expectBelowButton(
+const expectBelowButton = (
   root: HTMLElement,
   selector: string,
   button: HTMLElement,
-): void {
+): void => {
   const element = root.querySelector<HTMLElement>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
@@ -312,17 +312,17 @@ function expectBelowButton(
     Math.abs(rect.top - button.getBoundingClientRect().bottom),
   ).toBeLessThanOrEqual(4);
   expect(inViewport(rect)).toBe(true);
-}
+};
 
 /** 矩形が画面の中に入っているか */
-function inViewport(rect: DOMRect): boolean {
+const inViewport = (rect: DOMRect): boolean => {
   return (
     rect.top >= 0 &&
     rect.left >= 0 &&
     rect.bottom <= document.documentElement.clientHeight &&
     rect.right <= document.documentElement.clientWidth
   );
-}
+};
 
 // 表のメニューのボタンを見出し行と同じだけ下へずらす（正常系）
 test.each([false, true])(

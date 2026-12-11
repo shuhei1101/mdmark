@@ -11,24 +11,27 @@ const loadArguments = () => import("../../../../src/plugin/arguments.ts");
 const loadTools = () => import("../../../../src/plugin/tools.ts");
 
 /** 名前のツールの引数の構造を参照する */
-async function schemaOf(name: string) {
+const schemaOf = async (name: string) => {
   const { TOOLS } = await loadTools();
   const tool = TOOLS.find((candidate) => candidate.name === name);
   if (!tool) {
     throw new Error(`ツール ${name} が無い`);
   }
   return tool.inputSchema;
-}
+};
 
 /** テストの中で作る、引数 1 つの構造 */
-function schemaWith(name: string, argument: ArgumentSchema): ToolInputSchema {
+const schemaWith = (
+  name: string,
+  argument: ArgumentSchema,
+): ToolInputSchema => {
   return {
     type: "object",
     properties: { [name]: argument },
     required: [],
     additionalProperties: false,
   };
-}
+};
 
 // 合う引数は undefined（正常系）
 test("test_check_arguments", async () => {

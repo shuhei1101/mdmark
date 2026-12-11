@@ -42,7 +42,7 @@ const entryScript = [
 const createdRoots: string[] = [];
 
 /** 一時フォルダに src/ と version.ini を配置し、そのパスを返却する */
-async function createRoot(versionIni: string): Promise<string> {
+const createRoot = async (versionIni: string): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-build-"));
   createdRoots.push(root);
   await mkdir(join(root, "src"));
@@ -50,13 +50,13 @@ async function createRoot(versionIni: string): Promise<string> {
   await writeFile(join(root, "src", "index.css"), "/* entry */\n");
   await writeFile(join(root, "version.ini"), versionIni);
   return root;
-}
+};
 
 /** 作業ツリーの node_modules へのリンクと tsconfig を一時フォルダに配置する（型定義を記載する tsc を実行できるようにする）。`entriesOnly` なら、中身を 1 つずつリンクした node_modules を配置し、一時フォルダにだけパッケージを追加できるようにする */
-async function linkTooling(
+const linkTooling = async (
   root: string,
   options: { entriesOnly?: boolean } = {},
-): Promise<void> {
+): Promise<void> => {
   const source = join(process.cwd(), "node_modules");
   if (options.entriesOnly) {
     await mkdir(join(root, "node_modules"));
@@ -71,29 +71,29 @@ async function linkTooling(
       await copyFile(join(process.cwd(), name), join(root, name));
     }
   }
-}
+};
 
 /** 型定義まで記載できるビルドの一時フォルダを作る（src/ と version.ini に加えて tsc の道具を配置する） */
-async function createBuildRoot(versionIni: string): Promise<string> {
+const createBuildRoot = async (versionIni: string): Promise<string> => {
   const root = await createRoot(versionIni);
   await linkTooling(root);
   return root;
-}
+};
 
 /** src/ を持たず tsc の道具だけを配置した一時フォルダを作る */
-async function createToolingRoot(): Promise<string> {
+const createToolingRoot = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-tooling-"));
   createdRoots.push(root);
   await linkTooling(root);
   return root;
-}
+};
 
 /** 一時フォルダの node_modules にパッケージを配置する（licenseText があれば直下の LICENSE に記載する） */
-async function createPackage(
+const createPackage = async (
   root: string,
   name: string,
   options: { version: string; license: string; licenseText?: string },
-): Promise<void> {
+): Promise<void> => {
   const dir = join(root, "node_modules", name);
   await mkdir(dir, { recursive: true });
   await writeFile(
@@ -107,26 +107,26 @@ async function createPackage(
   if (options.licenseText !== undefined) {
     await writeFile(join(dir, "LICENSE"), options.licenseText);
   }
-}
+};
 
 /** 入力のパスだけを持つ esbuild の metafile を作る */
-function createMetafile(inputPaths: string[]): Metafile {
+const createMetafile = (inputPaths: string[]): Metafile => {
   return {
     inputs: Object.fromEntries(
       inputPaths.map((path) => [path, { bytes: 1, imports: [] }]),
     ),
     outputs: {},
   };
-}
+};
 
 /** 前回のビルドの dist/index.js を配置する */
-async function createPreviousDist(root: string): Promise<void> {
+const createPreviousDist = async (root: string): Promise<void> => {
   await mkdir(join(root, "dist"));
   await writeFile(join(root, "dist", "index.js"), "// 前回のビルド\n");
-}
+};
 
 /** 標準エラーへの出力を集め、集めた文字列を返却する関数を返却する */
-function captureStderr(): () => string {
+const captureStderr = (): (() => string) => {
   const chunks: string[] = [];
   vi.spyOn(process.stderr, "write").mockImplementation((chunk: unknown) => {
     chunks.push(String(chunk));
@@ -136,7 +136,7 @@ function captureStderr(): () => string {
     chunks.push(args.join(" "));
   });
   return () => chunks.join("\n");
-}
+};
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -563,7 +563,7 @@ test("test_build_legacy_marks_when_source_removed", async () => {
 });
 
 /** 一時フォルダを git のリポジトリにして全てのファイルを commit し、`tags` のタグを打つ */
-async function commitAndTag(root: string, tags: string[]): Promise<void> {
+const commitAndTag = async (root: string, tags: string[]): Promise<void> => {
   const git = (args: string[]) =>
     execFileAsync(
       "git",
@@ -584,18 +584,18 @@ async function commitAndTag(root: string, tags: string[]): Promise<void> {
   for (const tag of tags) {
     await git(["tag", tag]);
   }
-}
+};
 
 /** 一時フォルダに相対パスと本文の組のファイルを書き込む */
-async function writeTree(
+const writeTree = async (
   root: string,
   files: Record<string, string>,
-): Promise<void> {
+): Promise<void> => {
   for (const [path, text] of Object.entries(files)) {
     await mkdir(join(root, path, ".."), { recursive: true });
     await writeFile(join(root, path), text);
   }
-}
+};
 
 // 出したバージョンのフォルダは書き換えない（正常系）
 test("test_build_legacy_marks_when_released", async () => {
@@ -1109,7 +1109,7 @@ test("test_build_retired_diagrams_when_legacy_source_removed", async () => {
 });
 
 /** 一時フォルダに features.properties に print だけを持つ設定の JSON Schema を配置し、そのパスを返却する */
-async function createConfigSchemaRoot(): Promise<string> {
+const createConfigSchemaRoot = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-config-schema-"));
   createdRoots.push(root);
   await mkdir(join(root, "schemas"));
@@ -1130,7 +1130,7 @@ async function createConfigSchemaRoot(): Promise<string> {
     `${JSON.stringify(schema, null, 2)}\n`,
   );
   return root;
-}
+};
 
 // 機能の定義の全ての機能を設定の JSON Schema に書き込む（正常系）
 test("test_write_config_features", async () => {

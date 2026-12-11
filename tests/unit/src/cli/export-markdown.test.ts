@@ -33,10 +33,10 @@ const CHART_DOCUMENT = [
 ].join("\n");
 
 /** フォルダの中のファイルの名前を、下のフォルダも含めて並べる */
-async function listFiles(dir: string): Promise<string[]> {
+const listFiles = async (dir: string): Promise<string[]> => {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   return entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
-}
+};
 
 // 既定の出力のフォルダに書き込む（正常系）
 test("test_run_export_markdown", async () => {

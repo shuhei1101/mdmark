@@ -22,12 +22,12 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 720 };
 
 /** map の構成図のストーリーを開く */
-function openMap(id: string, viewport = WIDE): Promise<Page> {
+const openMap = (id: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-mapflow--${id}`, viewport);
-}
+};
 
 /** ノード・線・グループの要素の、薄くしたか・強調したか・選んだか */
-function marksOf(page: Page) {
+const marksOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is([data-node], path.mdmark-diagram-wire[data-wire], .map-group[data-group], .map-closed-group[data-group])",
@@ -45,19 +45,19 @@ function marksOf(page: Page) {
         opacity: Number(getComputedStyle(element).opacity),
       })),
     );
-}
+};
 
 /** データの印を流している線の ID */
-function packetWires(page: Page) {
+const packetWires = (page: Page) => {
   return page
     .locator(".map-packets .map-packet")
     .evaluateAll((packets) => [
       ...new Set(packets.map((packet) => packet.getAttribute("data-wire"))),
     ]);
-}
+};
 
 /** 要素の矩形（ページの座標） */
-function rectOf({ page, selector }: { page: Page; selector: string }) {
+const rectOf = ({ page, selector }: { page: Page; selector: string }) => {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -67,7 +67,7 @@ function rectOf({ page, selector }: { page: Page; selector: string }) {
       bottom: box.bottom,
     };
   });
-}
+};
 
 // 入れ子のグループと色を持つグループを面で重ね、凡例を出さず、全てのノードに高さ 24px の種類の行を置く（Default）
 test("test_default", async () => {
@@ -638,7 +638,7 @@ test("test_plain", async () => {
 });
 
 /** ノードの名前の行の数と、名前の最後の行の下端がノードの下の余白より上にあるか */
-function nameFitOf({ page, node }: { page: Page; node: string }) {
+const nameFitOf = ({ page, node }: { page: Page; node: string }) => {
   return page
     .locator(`.mdmark-diagram-node[data-node="${node}"]`)
     .evaluate((element) => {
@@ -660,7 +660,7 @@ function nameFitOf({ page, node }: { page: Page; node: string }) {
           element.querySelector(".mdmark-diagram-node-kind")?.textContent ?? "",
       };
     });
-}
+};
 
 // 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（WrappedName）
 test("test_wrapped_name", async () => {
@@ -928,7 +928,7 @@ test("test_wire_hit_target_size", async () => {
 });
 
 /** データの印の線ごとの形状・塗り方・色（縁の計算値）・1 周の時間・SVG の座標での幅と高さ */
-function packetsOf(page: Page) {
+const packetsOf = (page: Page) => {
   return page.locator(".map-packets .map-packet").evaluateAll((packets) =>
     packets.map((packet) => {
       const shape = packet.querySelector("circle, rect, polygon");
@@ -949,7 +949,7 @@ function packetsOf(page: Page) {
       };
     }),
   );
-}
+};
 
 /** 色の計算値のうち、描かれていない（黒・透明・無し）もの */
 const UNPAINTED = ["", "none", "rgb(0, 0, 0)", "rgba(0, 0, 0, 0)"];
@@ -1153,7 +1153,7 @@ test("test_wire_route_after_drag", async () => {
 });
 
 /** ノードの形状・種類の行のアイコン・画像の有無とスクリーンリーダー向けの名前 */
-function nodeFacts(page: Page) {
+const nodeFacts = (page: Page) => {
   return page
     .locator(".mdmark-diagram-stage .mdmark-diagram-node[data-node]")
     .evaluateAll((nodes) =>
@@ -1196,7 +1196,7 @@ function nodeFacts(page: Page) {
         }),
       ),
     );
-}
+};
 
 // アイコン・画像・円柱のノードと、対応の無いアイコンの名前のノード（IconsAndShapes）
 test("test_icons_and_shapes", async () => {

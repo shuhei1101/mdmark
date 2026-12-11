@@ -107,12 +107,12 @@ export const missingIconMessage = (name: string): string =>
   `の \`${name}\` は Lucide に無いアイコンの名前です。https://lucide.dev/icons/ で名前を確認してください。記載した文字のまま表示しています。`;
 
 /** 描けなかったアイコンを記載した文字に戻し、Lucide に無い名前なら、ブロックの前に記載の警告を配置する */
-function revertIcons(options: {
+const revertIcons = (options: {
   root: HTMLElement;
   name: string;
   elements: HTMLElement[];
   notFound: boolean;
-}): void {
+}): void => {
   const { root, name, elements, notFound } = options;
   for (const element of elements) {
     const code = revertToCode({ element, name });
@@ -126,7 +126,7 @@ function revertIcons(options: {
       );
     }
   }
-}
+};
 
 /** 中が空の行内のアイコンの名前ごとに、`icons` に無ければ jsDelivr のモジュールを 1 回だけ読み込み、svg を同じ名前の全ての場所に入れる。読み込めない名前は行内のコードに戻し、404 は記載の警告、それ以外は文書の先頭に通知ブロックを 1 つだけ配置する */
 export const loadInlineIcons = async (options: {

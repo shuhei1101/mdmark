@@ -25,7 +25,7 @@ import {
 } from "./helpers.ts";
 
 /** リンクを持つ文書のプレビューを開く（見出しへの `#` のリンクと、無いファイルへのリンクを含む） */
-async function openLinkGuide() {
+const openLinkGuide = async () => {
   await writeFixture({
     relative: "guide.md",
     content: [
@@ -49,10 +49,10 @@ async function openLinkGuide() {
   const record = lastPanel();
   await waitForRendered(record);
   return { editor, record };
-}
+};
 
 /** パネルが 1 つのままで、タイトルが `プレビュー other.md`、Webview の見出しが `other.md` の見出しになるまで待つ */
-async function waitForOtherShown(record: RecordedPanel): Promise<void> {
+const waitForOtherShown = async (record: RecordedPanel): Promise<void> => {
   await waitFor({
     condition: () =>
       renders(record).at(-1)?.uri ===
@@ -73,7 +73,7 @@ async function waitForOtherShown(record: RecordedPanel): Promise<void> {
     options: { message: "Webview の見出しが other.md の見出しにならない" },
   });
   assert.strictEqual(recordedPanels().length, 1);
-}
+};
 
 suite("プレビューのリンクを開く", () => {
   suiteSetup(() => {

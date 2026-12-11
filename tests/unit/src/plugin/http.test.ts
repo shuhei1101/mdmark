@@ -31,22 +31,22 @@ afterEach(async () => {
 });
 
 /** 127.0.0.1 の空いているポートを 1 つ得る（得た後に閉じるため、すぐ使用する） */
-async function findFreePort(): Promise<number> {
+const findFreePort = async (): Promise<number> => {
   const probe = createServer();
   await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
   const { port } = probe.address() as AddressInfo;
   await new Promise<void>((resolve) => probe.close(() => resolve()));
   return port;
-}
+};
 
 /** 要求を受ける関数で 127.0.0.1 の空いているポートを待ち受けるサーバーを起動し、ポートを返却する */
-async function listen(
+const listen = async (
   onRequest: (
     req: IncomingMessage,
     res: ServerResponse,
     port: number,
   ) => void | Promise<void>,
-): Promise<number> {
+): Promise<number> => {
   let port = 0;
   const server = createServer((req, res) => {
     void onRequest(req, res, port);
@@ -55,16 +55,16 @@ async function listen(
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   port = (server.address() as AddressInfo).port;
   return port;
-}
+};
 
 /** 呼ばれたかを記録し、200 を返却する `fetch` を持つハンドラーを作る */
-function createHandler(): {
+const createHandler = (): {
   handler: McpHttpHandler;
   fetch: ReturnType<typeof vi.fn>;
-} {
+} => {
   const fetch = vi.fn(async () => new Response("ok", { status: 200 }));
   return { handler: { fetch } as unknown as McpHttpHandler, fetch };
-}
+};
 
 // localhost の /mcp はハンドラーへ指定する（正常系）
 test("test_route_request", async () => {

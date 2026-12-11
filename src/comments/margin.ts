@@ -23,12 +23,12 @@ type Anchor = {
 };
 
 /** 行の上端と高さの並びから、同じ行をまとめ、重ならないように下げたマーカーの縦の中ほどを返却する */
-export function layoutMarkers(options: {
+export const layoutMarkers = (options: {
   /** 箇所ごとの行の上端と高さ（並びは問わない） */
   lines: Line[];
   /** マーカーの高さ（px） */
   markerSize: number;
-}): Array<{ center: number; indexes: number[] }> {
+}): Array<{ center: number; indexes: number[] }> => {
   const { lines, markerSize } = options;
   const order = lines
     .map((...[line, index]) => ({ line, index }))
@@ -52,16 +52,16 @@ export function layoutMarkers(options: {
     previous = center;
     return { center, indexes };
   });
-}
+};
 
 /** マーカーを包む `hidden` の祖先のうち、いちばん外側の要素を返却する */
-function outermostHidden({
+const outermostHidden = ({
   mark,
   content,
 }: {
   mark: HTMLElement;
   content: HTMLElement;
-}): HTMLElement | undefined {
+}): HTMLElement | undefined => {
   let found: HTMLElement | undefined;
   for (
     let el = mark.parentElement;
@@ -73,16 +73,16 @@ function outermostHidden({
     }
   }
   return found;
-}
+};
 
 /** 閉じた要素を `aria-controls` で指す開くボタンを返却する */
-function openerOf({
+const openerOf = ({
   hidden,
   content,
 }: {
   hidden: HTMLElement;
   content: HTMLElement;
-}): HTMLElement | undefined {
+}): HTMLElement | undefined => {
   if (hidden.id === "") {
     return undefined;
   }
@@ -91,10 +91,10 @@ function openerOf({
       `[aria-controls="${CSS.escape(hidden.id)}"]`,
     ) ?? undefined
   );
-}
+};
 
 /** 閉じた要素の種類を返却する */
-function closedKindOf(hidden: HTMLElement): CommentClosedKind {
+const closedKindOf = (hidden: HTMLElement): CommentClosedKind => {
   if (hidden.matches('[role="tabpanel"]')) {
     return "tab";
   }
@@ -102,13 +102,13 @@ function closedKindOf(hidden: HTMLElement): CommentClosedKind {
     return "row";
   }
   return "section";
-}
+};
 
 /** 本文の列の右に余白の列を配置し、マーカーの行の縦の中ほどに余白のマーカーを配置して、押すとマーカーへ移る操作と再配置を付け、削除する関数を返却する */
-export function attachMarginMarkers(options: {
+export const attachMarginMarkers = (options: {
   /** 本文の列（`div.mdmark-content`） */
   content: HTMLElement;
-}): () => void {
+}): (() => void) => {
   const { content } = options;
   const margin = document.createElement("div");
   margin.className = "mdmark-comment-margin";
@@ -242,4 +242,4 @@ export function attachMarginMarkers(options: {
     margin.remove();
     content.parentElement?.removeAttribute("data-comment-margin");
   };
-}
+};

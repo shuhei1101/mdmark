@@ -17,12 +17,12 @@ const loadCodeBlocks = (): Promise<
 const detachers: Array<() => void> = [];
 
 /** 言語 `ts` のコードブロック 1 つの文書 */
-function tsBlock(lines: string[]): string {
+const tsBlock = (lines: string[]): string => {
   return ["```ts", ...lines, "```", ""].join("\n");
-}
+};
 
 /** コードブロックのコピーのボタンを返却する（無ければ例外） */
-function copyButton(root: HTMLElement): HTMLButtonElement {
+const copyButton = (root: HTMLElement): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(
     ".mdmark-code-bar button.mdmark-code-copy",
   );
@@ -30,7 +30,7 @@ function copyButton(root: HTMLElement): HTMLButtonElement {
     throw new Error("コピーのボタンが無い");
   }
   return button;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -247,16 +247,16 @@ const WRAP_DOC = [
 ].join("\n");
 
 /** 帯の折り返しのボタンを文書の順に返却する */
-function wrapToggles(root: HTMLElement): HTMLButtonElement[] {
+const wrapToggles = (root: HTMLElement): HTMLButtonElement[] => {
   return [
     ...root.querySelectorAll<HTMLButtonElement>(
       ".mdmark-code-bar button.mdmark-code-wrap-toggle",
     ),
   ];
-}
+};
 
 /** コードブロックの pre とファイルツリーが折り返しているかを文書の順に返却する */
-function wrapStates(root: HTMLElement): boolean[] {
+const wrapStates = (root: HTMLElement): boolean[] => {
   return [
     ...root.querySelectorAll<HTMLElement>(".mdmark-code pre, div.mdmark-tree"),
   ].map((element) =>
@@ -264,10 +264,10 @@ function wrapStates(root: HTMLElement): boolean[] {
       element.matches("pre") ? "mdmark-code-wrap" : "mdmark-tree-wrap",
     ),
   );
-}
+};
 
 /** ファイルツリーに帯と操作を付ける（折り返しのボタンを配置する帯は attachFileTrees が付ける） */
-async function attachTrees(root: HTMLElement): Promise<void> {
+const attachTrees = async (root: HTMLElement): Promise<void> => {
   const { attachFileTrees } = await import(
     /* @vite-ignore */ new URL(
       "../../../../src/tree/tree.interact.ts",
@@ -275,7 +275,7 @@ async function attachTrees(root: HTMLElement): Promise<void> {
     ).href
   );
   detachers.push(attachFileTrees({ root }));
-}
+};
 
 // 押したブロックだけを切り替える（正常系）
 test("test_attach_code_wraps", async () => {

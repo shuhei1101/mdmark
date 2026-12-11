@@ -8,30 +8,30 @@ import { escapeHtml } from "../escape.ts";
 export const PRINT_WAIT_MS = 10000;
 
 /** 書き出す HTML のパスを決める。`outputDir` が空なら Markdown と同じフォルダ、相対パスならワークスペースのフォルダから、絶対パスならそのまま。拡張子を `.html` に替えた名前を付ける */
-export function resolveExportPath(options: {
+export const resolveExportPath = (options: {
   /** Markdown の絶対パス */
   markdownPath: string;
   /** `mdmark.export.outputDir` */
   outputDir: string;
   /** Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ） */
   workspaceDir: string;
-}): string {
+}): string => {
   const { markdownPath, outputDir, workspaceDir } = options;
   const name = `${basename(markdownPath, extname(markdownPath))}.html`;
   const directory =
     outputDir === "" ? dirname(markdownPath) : resolve(workspaceDir, outputDir);
   return resolve(directory, name);
-}
+};
 
 /** `JSON.stringify` し、`<` を JSON の Unicode エスケープ（6 文字）に置き換えて返却する。本文の `</script>` で `script` 要素が閉じない */
-export function escapeScriptJson(value: unknown): string {
+export const escapeScriptJson = (value: unknown): string => {
   return JSON.stringify(value).replaceAll("<", "\\u003c");
-}
+};
 
 /** ES モジュールのコードを、`file:` のページから `import()` で読み込める `data:` の URL にする */
-export function moduleDataUrl(code: string): string {
+export const moduleDataUrl = (code: string): string => {
   return `data:text/javascript;charset=utf-8,${encodeURIComponent(code)}`;
-}
+};
 
 /** まとめた拡張を順に読み込み、`mount` の前に登録する（読み込めない拡張は飛ばす） */
 const REGISTER_EXTENSIONS_SCRIPT = `
@@ -72,14 +72,14 @@ setTimeout(print, PRINT_WAIT_MS);
 `;
 
 /** 書き出す HTML の `mdmark-data` の JSON に埋める値（`aliases`・`documentKey` は持つときだけ） */
-function exportData(options: {
+const exportData = (options: {
   rendered: MdmarkRendered;
   pureMarkdown: string;
   config: PreviewConfig;
   extensions: string[];
   aliases?: MdmarkAlias[] | undefined;
   documentKey?: string | undefined;
-}): Record<string, unknown> {
+}): Record<string, unknown> => {
   return {
     rendered: options.rendered,
     pureMarkdown: options.pureMarkdown,
@@ -91,10 +91,10 @@ function exportData(options: {
       ? {}
       : { documentKey: options.documentKey }),
   };
-}
+};
 
 /** 書き出す HTML を組む。`<base>`・そのバージョンの `index.css` の `<link>`・描いた結果・純粋な Markdown・設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで `mount` を呼ぶ `<script type="module">` を持つ。`aliases` があるときは JSON に埋めて `mount` の `opts.aliases` に指定する。`documentKey` は JSON に埋めて `mount` の `opts.documentKey` に指定する。`print` が `true` のときだけ印刷を待つ処理を追加する */
-export function buildExportHtml(options: {
+export const buildExportHtml = (options: {
   /** 配布物の `renderForMount` で描いた結果（元の Markdown は受け取らない） */
   rendered: MdmarkRendered;
   /** 配布物の `renderForMount` が作った純粋な Markdown */
@@ -121,7 +121,7 @@ export function buildExportHtml(options: {
   aliases?: MdmarkAlias[] | undefined;
   /** `mount` の `opts.documentKey`（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。無いときは JSON にも `mount` にも指定しない */
   documentKey?: string | undefined;
-}): string {
+}): string => {
   const data = escapeScriptJson(exportData(options));
   const themeStyle =
     options.themeCss === undefined
@@ -155,4 +155,4 @@ mount({ el: main, rendered: data.rendered, pureMarkdown: data.pureMarkdown, conf
 </body>
 </html>
 `;
-}
+};

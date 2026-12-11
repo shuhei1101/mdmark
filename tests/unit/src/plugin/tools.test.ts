@@ -15,14 +15,14 @@ const loadErrors = () => import("../../../../src/cli/errors.ts");
 const createTempDir = useTempDirs();
 
 /** ツールの結果のテキストを並べる */
-function textsOf(result: { content: unknown[] }): string[] {
+const textsOf = (result: { content: unknown[] }): string[] => {
   return (result.content as { type: string; text: string }[]).map(
     (item) => item.text,
   );
-}
+};
 
 /** 引数を持たないツールを作る（`run` はテストごとに指定する） */
-function createTool(run: ToolDefinition["run"]): ToolDefinition {
+const createTool = (run: ToolDefinition["run"]): ToolDefinition => {
   return {
     name: "check",
     annotations: { readOnlyHint: true },
@@ -34,25 +34,25 @@ function createTool(run: ToolDefinition["run"]): ToolDefinition {
     },
     run,
   };
-}
+};
 
 /** サーバーの読み込む場所（配布物のフォルダ）を作る。配布物のフォルダの親は `packageDir` */
-async function createRoots(): Promise<{
+const createRoots = async (): Promise<{
   packageDir: string;
   distDir: string;
-}> {
+}> => {
   const packageDir = await createTempDir();
   return { packageDir, distDir: join(packageDir, "dist") };
-}
+};
 
 /** 作業のフォルダと、サーバーの読み込む場所を一時フォルダに作る */
-async function createContext(): Promise<{
+const createContext = async (): Promise<{
   projectDir: string;
   packageDir: string;
   distDir: string;
-}> {
+}> => {
   return { projectDir: await createTempDir(), ...(await createRoots()) };
-}
+};
 
 // json を 1 つのテキストにする（正常系）
 test("test_call_tool", async () => {
@@ -151,7 +151,7 @@ test("test_call_tool_when_unexpected_error", async () => {
 });
 
 /** `config` を受けられるツールを作る */
-function createProjectDirTool(run: ToolDefinition["run"]): ToolDefinition {
+const createProjectDirTool = (run: ToolDefinition["run"]): ToolDefinition => {
   const base = createTool(run);
   return {
     ...base,
@@ -162,7 +162,7 @@ function createProjectDirTool(run: ToolDefinition["run"]): ToolDefinition {
       additionalProperties: false,
     },
   };
-}
+};
 
 // project_dir を前提に入れ、引数から除いて処理を呼ぶ（正常系）
 test("test_call_tool_when_project_dir", async () => {
@@ -476,11 +476,11 @@ test("test_run_check_tool_when_text_and_key", async () => {
 });
 
 /** 一時フォルダを端末の設定のフォルダにし、そのテンプレートのフォルダを返却する */
-async function stubSettingsDir(): Promise<string> {
+const stubSettingsDir = async (): Promise<string> => {
   const settingsDir = await createTempDir();
   vi.stubEnv("MDMARK_CONFIG", join(settingsDir, "settings.yaml"));
   return join(settingsDir, "templates", "css");
-}
+};
 
 // `MDMARK_CONFIG` のフォルダのテンプレートを返却する（正常系）
 test("test_run_list_templates", async () => {

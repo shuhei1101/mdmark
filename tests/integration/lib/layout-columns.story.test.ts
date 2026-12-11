@@ -8,7 +8,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 列の左端と上端 */
-async function readColumns(page: Page) {
+const readColumns = async (page: Page) => {
   return page.locator(".mdmark-layout-column").evaluateAll((columns) =>
     columns.map((column) => {
       const rect = column.getBoundingClientRect();
@@ -19,7 +19,7 @@ async function readColumns(page: Page) {
       };
     }),
   );
-}
+};
 
 // 2 列を等しい幅で横に並べる（Two）
 test("test_two", async () => {

@@ -41,20 +41,20 @@ export type HintMarkup = {
 };
 
 /** `data-hint` を持つ要素の種類からマーカーの付け方を決める */
-export function placementOf(tag: string): HintPlacement {
+export const placementOf = (tag: string): HintPlacement => {
   const name = tag.toLowerCase();
   return INLINE_TAGS.has(name) || VOID_TAGS.has(name) ? "inline" : "block";
-}
+};
 
 /** ヒントのマーカーと中身を作る。ブロックの要素には右上のマーカーのボタンを、行内の要素には `tabindex` を付け、ツールチップの中身を要素の後ろに配置する */
-export function renderHintMarkup(hint: {
+export const renderHintMarkup = (hint: {
   /** 要素のタグ名 */
   tag: string;
   /** `data-hint` の値（文字として出す） */
   text: string;
   /** ツールチップの `id`（`mdmark-hint-{n}`） */
   id: string;
-}): HintMarkup {
+}): HintMarkup => {
   const { tag, text, id } = hint;
   const placement = placementOf(tag);
   const after = renderDiagramTip({
@@ -82,10 +82,10 @@ export function renderHintMarkup(hint: {
     inside: `<button type="button" class="mdmark-hint-mark" aria-label="説明" aria-describedby="${safeId}"></button>`,
     after,
   };
-}
+};
 
 /** 部品設計『ヒント』: `data-hint` を持つ要素にマーカーか下線とツールチップを付けた HTML（Storybook のストーリーが開く）。`open` のときはツールチップを開いて見せる */
-export function renderHint(props: {
+export const renderHint = (props: {
   /** `data-hint` の文 */
   text: string;
   /** マーカーの付け方 */
@@ -96,7 +96,7 @@ export function renderHint(props: {
   body?: string;
   /** 要素に追加する `style`（記載した人が地の色を付けたブロックの要素を見せるときに使用する） */
   style?: string;
-}): string {
+}): string => {
   const { text, placement, open = false } = props;
   const id = "story-hint";
   const markup = renderHintMarkup({
@@ -131,4 +131,4 @@ export function renderHint(props: {
   }
   const body = props.body ?? "行内の単語";
   return `<p style="${frame}">本文の<span${attributes}>${body}</span>${tip}を読み込む。</p>`;
-}
+};

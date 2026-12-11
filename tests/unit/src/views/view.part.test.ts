@@ -17,9 +17,9 @@ const ITEMS = [
 ];
 
 /** ボードの列を、見出しから次の列の前までの HTML に分けて返却する */
-function splitColumns(html: string): string[] {
+const splitColumns = (html: string): string[] => {
   return html.split('<div class="mdmark-view-column">').slice(1);
-}
+};
 
 // ボードの列を値の出た順に並べ、項目の数を出す（正常系）
 test("test_render_view", async () => {
@@ -148,14 +148,14 @@ const KEYED_ITEMS = [
 ];
 
 /** カードの `aria-current="true"` と行の `aria-selected="true"` を持つ開始タグの `data-key` を、タグの名前ごとに返却する */
-function selectedKeys(html: string): string[] {
+const selectedKeys = (html: string): string[] => {
   return matches(
     html,
     /<(li\b[^>]*aria-current|tr\b[^>]*aria-selected)="true"[^>]*>/g,
   ).map(
     (tag) => `${tag.slice(1, 3)}:${/data-key="([^"]*)"/.exec(tag)?.[1] ?? ""}`,
   );
-}
+};
 
 // 選択中の項目をボードのカードと表形式の行で示す（正常系）
 test("test_render_view_when_selected", async () => {
@@ -225,18 +225,18 @@ test("test_render_view_board_when_card_slots", async () => {
 });
 
 /** ボードの列の名前を並びの順に返却する */
-function columnNames(html: string): string[] {
+const columnNames = (html: string): string[] => {
   return matches(html, /mdmark-view-column-name">[^<]*/g).map((name) =>
     name.replace('mdmark-view-column-name">', ""),
   );
-}
+};
 
 /** ボードの列の件数を並びの順に返却する */
-function columnCounts(html: string): string[] {
+const columnCounts = (html: string): string[] => {
   return matches(html, /mdmark-view-column-count">[^<]*/g).map((count) =>
     count.replace('mdmark-view-column-count">', ""),
   );
-}
+};
 
 // viewSwitch と filterDrawer が false のときは切り替えと絞り込みを出さない（正常系）
 test("test_render_view_when_no_controls", async () => {

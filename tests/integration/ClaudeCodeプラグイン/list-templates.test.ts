@@ -8,10 +8,10 @@ const createTempDir = useTempDirs();
 const { connectHttp } = useMcpServers();
 
 /** 一時フォルダの端末の設定と、そのテンプレートのフォルダ */
-async function createSettings(): Promise<{
+const createSettings = async (): Promise<{
   env: Record<string, string>;
   templatesDir: string;
-}> {
+}> => {
   const settingsDir = await createTempDir();
   await writeFiles({
     root: settingsDir,
@@ -21,7 +21,7 @@ async function createSettings(): Promise<{
     env: { MDMARK_CONFIG: join(settingsDir, "settings.yaml") },
     templatesDir: join(settingsDir, "templates", "css"),
   };
-}
+};
 
 // 索引の行を、名前・説明・タグ・CSS の絶対パスで返却する（正常系）
 test("test_normal", async () => {

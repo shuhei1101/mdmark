@@ -30,7 +30,7 @@ afterEach(async () => {
 });
 
 /** サーバーを作り、`InMemoryTransport` で SDK のクライアントとつなぐ */
-async function connectClient(): Promise<Client> {
+const connectClient = async (): Promise<Client> => {
   const { createMcpServer } = await loadMcp();
   const { TOOLS } = await loadTools();
   const packageDir = await createTempDir();
@@ -50,7 +50,7 @@ async function connectClient(): Promise<Client> {
     () => server.close(),
   );
   return client;
-}
+};
 
 // 7 つのツールと instructions と annotations を出す（正常系）
 test("test_create_mcp_server", async () => {

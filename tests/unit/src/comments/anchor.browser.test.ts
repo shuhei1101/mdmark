@@ -12,16 +12,16 @@ const loadAnchor = () =>
 const roots: HTMLElement[] = [];
 
 /** HTML を入れた範囲の要素をページに配置する */
-function createRoot(html: string): HTMLElement {
+const createRoot = (html: string): HTMLElement => {
   const root = document.createElement("div");
   root.innerHTML = html;
   document.body.append(root);
   roots.push(root);
   return root;
-}
+};
 
 /** 要素の最初の文字のセクションの、始まりと終わりの位置の間を選んだ範囲 */
-function selectText(root: HTMLElement, start: number, end: number): Range {
+const selectText = (root: HTMLElement, start: number, end: number): Range => {
   const textNode = root.querySelector("p")?.firstChild;
   if (textNode === null || textNode === undefined) {
     throw new Error("段落の文字が無い");
@@ -30,7 +30,7 @@ function selectText(root: HTMLElement, start: number, end: number): Range {
   range.setStart(textNode, start);
   range.setEnd(textNode, end);
   return range;
-}
+};
 
 afterEach(() => {
   for (const root of roots.splice(0)) {
@@ -106,9 +106,9 @@ const TEXT = "導入の手順を整える。次に実行の手順を確認する
 const SECOND = TEXT.lastIndexOf("手順");
 
 /** `quote` が「手順」のコメント */
-function comment(id: string, prefix: string, suffix: string) {
+const comment = (id: string, prefix: string, suffix: string) => {
   return { id, quote: "手順", prefix, suffix, body: `本文 ${id}` };
-}
+};
 
 // 前後の文字で箇所を決める（正常系）
 test("test_locate_comments", async () => {

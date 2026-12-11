@@ -96,19 +96,19 @@ let hintUsers = 0;
 let popoverCounter = 0;
 
 /** HTML の文字から要素 1 つを作る */
-function elementFrom(html: string): HTMLElement {
+const elementFrom = (html: string): HTMLElement => {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content.firstElementChild as HTMLElement;
-}
+};
 
 /** 枠を箇所の下に配置し、下に収まらなければ上に配置し、左右は画面の中に収める */
-export function placePopover(options: {
+export const placePopover = (options: {
   /** 配置する枠 */
   element: HTMLElement;
   /** 箇所の矩形 */
   rect: DOMRect;
-}): void {
+}): void => {
   const { element, rect } = options;
   const left = Math.min(
     Math.max(rect.left, POPOVER_GUTTER_PX),
@@ -124,7 +124,7 @@ export function placePopover(options: {
       : below;
   element.style.left = `${left}px`;
   element.style.top = `${top}px`;
-}
+};
 
 /** 開いている入力欄か吹き出し */
 type OpenPopover = {
@@ -139,10 +139,12 @@ type OpenPopover = {
 };
 
 /** 今の選びの範囲と、その範囲にコメントを付けられるブロック。選びが無い・空・付けられないときは無い */
-function selectedBlock(root: HTMLElement): {
+const selectedBlock = (
+  root: HTMLElement,
+): {
   range?: Range;
   block?: HTMLElement;
-} {
+} => {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
     return {};
@@ -152,10 +154,10 @@ function selectedBlock(root: HTMLElement): {
     return { range };
   }
   return { range, block: blockOf({ root, range }) };
-}
+};
 
 /** 真なら属性に `true` を入れ、偽なら属性を削除する */
-function setFlag({
+const setFlag = ({
   element,
   name,
   on,
@@ -163,22 +165,22 @@ function setFlag({
   element: Element | null;
   name: string;
   on: boolean;
-}): void {
+}): void => {
   if (on) {
     element?.setAttribute(name, "true");
   } else {
     element?.removeAttribute(name);
   }
-}
+};
 
 /** 入力欄の状態を DOM に記載する */
-function setFormState({
+const setFormState = ({
   form,
   state,
 }: {
   form: HTMLElement;
   state: "idle" | "saving" | "empty" | "failed";
-}): void {
+}): void => {
   const error = form.querySelector<HTMLElement>(".mdmark-comment-error");
   const submit = form.querySelector<HTMLButtonElement>(".is-primary");
   const message = state === "empty" || state === "failed" ? state : undefined;
@@ -200,16 +202,16 @@ function setFormState({
       state === "saving" ? "保存しています…" : "コメントを保存";
   }
   setFlag({ element: form, name: "aria-busy", on: state === "saving" });
-}
+};
 
 /** 範囲の端の要素から、同じ 1 つのコメントを付けられるブロックを返却する。付けられなければ `undefined` */
-function blockOf({
+const blockOf = ({
   root,
   range,
 }: {
   root: HTMLElement;
   range: Range;
-}): HTMLElement | undefined {
+}): HTMLElement | undefined => {
   const closest = (node: Node): HTMLElement | null =>
     (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(
       COMMENT_BLOCKS,
@@ -229,7 +231,7 @@ function blockOf({
     return undefined;
   }
   return start;
-}
+};
 
 /** 選んだ箇所のボタンの並びの操作。指定が無いときの操作は何もしない */
 type SelectionActionRow = {
@@ -261,23 +263,23 @@ const NO_SELECTION_ACTION_ROW: SelectionActionRow = {
 };
 
 /** 選んだ箇所のボタンの並びの 1 行の幅（ボタンの幅とボタンどうしの間の合計） */
-function actionLineWidth(row: HTMLElement): number {
+const actionLineWidth = (row: HTMLElement): number => {
   const buttons = [...row.children] as HTMLElement[];
   const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
   return (
     buttons.reduce((...[sum, button]) => sum + button.offsetWidth, 0) +
     gap * Math.max(buttons.length - 1, 0)
   );
-}
+};
 
 /** 並びを、1 行に収まればコメントのボタンの右（右端を超える分はボタンとまとめて左へずらす）、収まらなければボタンの下に折り返して配置する */
-function placeSelectionActions({
+const placeSelectionActions = ({
   row,
   button,
 }: {
   row: HTMLElement;
   button: HTMLElement;
-}): void {
+}): void => {
   const lineWidth = actionLineWidth(row);
   const buttonWidth = button.offsetWidth;
   const top = Number.parseFloat(button.style.top) || 0;
@@ -305,12 +307,12 @@ function placeSelectionActions({
   button.style.left = `${left}px`;
   row.style.left = `${left + buttonWidth + SELECTION_ACTIONS_GAP_PX}px`;
   row.style.top = `${top}px`;
-}
+};
 
 /** 選んだ箇所のボタンの並びを作り、その操作を返却する。指定が無いか空なら何もしない操作を返却する */
-function createSelectionActionRow(
+const createSelectionActionRow = (
   actions: Array<MdmarkSelectionAction & { svg?: string }> | undefined,
-): SelectionActionRow {
+): SelectionActionRow => {
   if (actions === undefined || actions.length === 0) {
     return NO_SELECTION_ACTION_ROW;
   }
@@ -337,10 +339,10 @@ function createSelectionActionRow(
     },
     remove: () => row.remove(),
   };
-}
+};
 
 /** 読み込んだコメントにマーカーを付け、文字の選び・ボタン・入力欄・吹き出しの操作を付け、削除する関数を返却する */
-export async function attachComments(options: {
+export const attachComments = async (options: {
   /** 範囲の要素 */
   root: HTMLElement;
   /** 読み込みと保存の関数 */
@@ -361,7 +363,7 @@ export async function attachComments(options: {
   selectionActions?: Array<MdmarkSelectionAction & { svg?: string }>;
   /** 選んだ箇所のボタンを押したときに、ボタンの `id` と選んだ箇所を受け取る */
   onSelectionAction?: SelectionActionHandler;
-}): Promise<CommentsController> {
+}): Promise<CommentsController> => {
   const {
     root,
     store,
@@ -998,4 +1000,4 @@ export async function attachComments(options: {
   // 付け終える前に選んだ文字にも、selectionchange を待たずにボタンを出す
   syncButton();
   return { detach, reload, focus };
-}
+};

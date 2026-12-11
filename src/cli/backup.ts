@@ -13,12 +13,12 @@ const IGNORE_FILE = ".gitignore";
 const IGNORE_CONTENT = "*\n";
 
 /** 失敗の理由を 1 行の文字にする */
-function reasonOf(error: unknown): string {
+const reasonOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
-}
+};
 
 /** 時刻を手元の時刻の `yyyymmddHHMMSS` にする */
-function stamp(now: Date): string {
+const stamp = (now: Date): string => {
   const pad = (value: number, length = 2) =>
     String(value).padStart(length, "0");
   return [
@@ -29,24 +29,24 @@ function stamp(now: Date): string {
     pad(now.getMinutes()),
     pad(now.getSeconds()),
   ].join("");
-}
+};
 
 /** パスが在るか */
-async function exists(path: string): Promise<boolean> {
+const exists = async (path: string): Promise<boolean> => {
   try {
     await stat(path);
     return true;
   } catch {
     return false;
   }
-}
+};
 
 /** ファイルを `.mdmark/backup/{yyyymmddHHMMSS}/` へ、設定ファイルのフォルダからの相対パスを保ってコピーし、コピーのフォルダの絶対パスを返却する */
-export async function takeBackup(options: {
+export const takeBackup = async (options: {
   dir: string;
   files: string[];
   now: Date;
-}): Promise<string> {
+}): Promise<string> => {
   const { dir, files, now } = options;
   // 何も記載する前に、写すファイルが全て設定ファイルのフォルダの中にあることを確認する
   for (const file of files) {
@@ -78,13 +78,13 @@ export async function takeBackup(options: {
       `${dir} のコピーを取れません（${reasonOf(error)}）。何も書き換えていません。`,
     );
   }
-}
+};
 
 /** コピーの全てのファイルを元の場所へ書き込んで戻す */
-export async function restoreBackup(options: {
+export const restoreBackup = async (options: {
   dir: string;
   backupDir: string;
-}): Promise<void> {
+}): Promise<void> => {
   const entries = await readdir(options.backupDir, {
     recursive: true,
     withFileTypes: true,
@@ -98,4 +98,4 @@ export async function restoreBackup(options: {
     await mkdir(dirname(target), { recursive: true });
     await copyFile(source, target);
   }
-}
+};

@@ -12,7 +12,7 @@ export type CollapseSpec = {
 };
 
 /** 表・タブ・ステップのマーカーの設定の `collapse`（共通のオブジェクトの折り畳み）を読み込む */
-export function readCollapse(options: MarkOptions): CollapseSpec {
+export const readCollapse = (options: MarkOptions): CollapseSpec => {
   const collapse = options.collapse as
     | { open?: unknown; title?: unknown }
     | undefined;
@@ -24,4 +24,4 @@ export function readCollapse(options: MarkOptions): CollapseSpec {
       ? collapse.title
       : undefined;
   return { collapse: collapse.open === true ? "open" : "closed", title };
-}
+};

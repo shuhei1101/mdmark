@@ -31,7 +31,7 @@ type TableInfo = {
 };
 
 /** 行の範囲の最初のセルの文字 */
-function rowLabel({
+const rowLabel = ({
   tokens,
   rowStart,
   rowEnd,
@@ -39,15 +39,15 @@ function rowLabel({
   tokens: Token[];
   rowStart: number;
   rowEnd: number;
-}): string {
+}): string => {
   const first = tokens
     .slice(rowStart, rowEnd)
     .find((token) => token.type === "inline");
   return first ? textOf(first) : "";
-}
+};
 
 /** `table_open` から `table_close` までを読み込み、列の数と本文の行を集める */
-function readTable({
+const readTable = ({
   tokens,
   openIndex,
   closeIndex,
@@ -55,7 +55,7 @@ function readTable({
   tokens: Token[];
   openIndex: number;
   closeIndex: number;
-}): TableInfo {
+}): TableInfo => {
   let columns = 0;
   const rows: TableRow[] = [];
   let inBody = false;
@@ -76,7 +76,7 @@ function readTable({
     }
   }
   return { columns, rows };
-}
+};
 
 /** トークンの並びに当てる書き換え */
 type RowDetailEdits = {
@@ -91,13 +91,13 @@ type RowDetailEdits = {
 };
 
 /** `table_close` と同じ深さの `table_open` の位置 */
-function findTableOpen({
+const findTableOpen = ({
   tokens,
   tableClose,
 }: {
   tokens: Token[];
   tableClose: number;
-}): number {
+}): number => {
   const level = tokens[tableClose]?.level;
   let tableOpen = tableClose;
   while (
@@ -110,25 +110,25 @@ function findTableOpen({
     tableOpen -= 1;
   }
   return tableOpen;
-}
+};
 
 /** 表のマーカーの閉じのマーカーを飛ばした位置（挟んでいても、表の直後として読み込む） */
-function skipTableCloses({
+const skipTableCloses = ({
   tokens,
   position,
 }: {
   tokens: Token[];
   position: number;
-}): number {
+}): number => {
   let at = position;
   while (markOf(tokens[at])?.name === "table" && markOf(tokens[at])?.closing) {
     at += 1;
   }
   return at;
-}
+};
 
 /** 範囲の中身を、行の詳細の行のトークンにする */
-function detailTokens({
+const detailTokens = ({
   state,
   range,
   table,
@@ -136,7 +136,7 @@ function detailTokens({
   state: StateCore;
   range: { position: number; end: number; row: number };
   table: { columns: number; label: string; id: string };
-}): Token[] {
+}): Token[] => {
   const { position, end, row } = range;
   const html = renderRowDetail({
     id: table.id,
@@ -152,10 +152,10 @@ function detailTokens({
     ...state.tokens.slice(position + 1, end),
     ownBlock({ state, html: tail }),
   ];
-}
+};
 
 /** `row-detail` の範囲 1 つを、指した行の直後に移す書き換えにする。表に無い行は警告を差し込み、中身を表の後に残す */
-function attachRowDetail({
+const attachRowDetail = ({
   state,
   edits,
   range,
@@ -163,7 +163,7 @@ function attachRowDetail({
   state: StateCore;
   edits: RowDetailEdits;
   range: { position: number; mark: Mark; table: TableInfo };
-}): number {
+}): number => {
   const tokens = state.tokens;
   const { position, mark, table } = range;
   const closeIndex = findClose({
@@ -221,10 +221,10 @@ function attachRowDetail({
     edits.before.set(position, warnings);
   }
   return end + 1;
-}
+};
 
 /** 表の直後に続く `row-detail` の範囲を順に読み込む */
-function attachTableDetails({
+const attachTableDetails = ({
   state,
   edits,
   tableClose,
@@ -232,7 +232,7 @@ function attachTableDetails({
   state: StateCore;
   edits: RowDetailEdits;
   tableClose: number;
-}): void {
+}): void => {
   const tokens = state.tokens;
   const table = readTable({
     tokens,
@@ -252,10 +252,10 @@ function attachTableDetails({
     });
     mark = markOf(tokens[position]);
   }
-}
+};
 
 /** `row-details` がオンなら、表の直後の `row-detail` の範囲の中身を、その行の直後の行の詳細の行に移す。表に無い行は警告を差し込み、中身を表の後に残す */
-export function attachRowDetails(state: StateCore): void {
+export const attachRowDetails = (state: StateCore): void => {
   if (!featureOn({ state, name: "row-details" })) {
     return;
   }
@@ -280,4 +280,4 @@ export function attachRowDetails(state: StateCore): void {
     out.push(...(edits.after.get(index) ?? []));
   });
   state.tokens = out;
-}
+};

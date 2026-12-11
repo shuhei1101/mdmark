@@ -8,7 +8,9 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** タブの `aria-selected` と `tabindex` を並んだ順に返却する */
-function tabStates(page: Page): Promise<Array<[string | null, string | null]>> {
+const tabStates = (
+  page: Page,
+): Promise<Array<[string | null, string | null]>> => {
   return page
     .locator("[role=tab]")
     .evaluateAll((tabs) =>
@@ -17,16 +19,16 @@ function tabStates(page: Page): Promise<Array<[string | null, string | null]>> {
         tab.getAttribute("tabindex"),
       ]),
     );
-}
+};
 
 /** 中身の `hidden` を並んだ順に返却する */
-function panelHidden(page: Page): Promise<boolean[]> {
+const panelHidden = (page: Page): Promise<boolean[]> => {
   return page
     .locator(".mdmark-tab-panel")
     .evaluateAll((panels) =>
       panels.map((panel) => panel.hasAttribute("hidden")),
     );
-}
+};
 
 // 1 つ目のタブだけが選ばれ、その中身だけが見える（First）
 test("test_first", async () => {
@@ -78,31 +80,31 @@ test("test_second", async () => {
 });
 
 /** タブのボタンの `offsetTop` の種類の数 */
-function tabRows(page: Page): Promise<number> {
+const tabRows = (page: Page): Promise<number> => {
   return page
     .locator("[role=tab]")
     .evaluateAll(
       (tabs) => new Set(tabs.map((tab) => (tab as HTMLElement).offsetTop)).size,
     );
-}
+};
 
 /** 端のボタンのうち `hidden` を持たないものの `data-dir` */
-function shownScrollButtons(page: Page): Promise<Array<string | null>> {
+const shownScrollButtons = (page: Page): Promise<Array<string | null>> => {
   return page
     .locator(".mdmark-tablist-scroll:not([hidden])")
     .evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("data-dir")),
     );
-}
+};
 
 /** 名前のタブのボタンの左端と右端が、並びの見える範囲に入っているか */
-function tabInView({
+const tabInView = ({
   page,
   name,
 }: {
   page: Page;
   name: string;
-}): Promise<boolean> {
+}): Promise<boolean> => {
   return page.locator("[role=tablist]").evaluate((...[list, text]) => {
     const tab = [...list.querySelectorAll("[role=tab]")].find(
       (candidate) => candidate.textContent === text,
@@ -114,7 +116,7 @@ function tabInView({
     const rect = tab.getBoundingClientRect();
     return rect.left >= outer.left - 1 && rect.right <= outer.right + 1;
   }, name);
-}
+};
 
 // タブが多く名前が長くても、並びは折り返さず並びの中で横にスクロールし、右端の › だけが出る（Many）
 test("test_many", async () => {

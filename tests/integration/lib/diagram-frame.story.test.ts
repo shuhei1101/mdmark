@@ -8,13 +8,13 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 図の枠のストーリーを開く。`zoom` を指定しないストーリーは、収まる倍率になるまで待つ */
-async function openFrame({
+const openFrame = async ({
   id,
   fitted,
 }: {
   id: string;
   fitted: boolean;
-}): Promise<Page> {
+}): Promise<Page> => {
   const page = await holder.openStory(`parts-diagramframe--${id}`);
   if (fitted) {
     await page.waitForFunction(() =>
@@ -25,26 +25,26 @@ async function openFrame({
     );
   }
   return page;
-}
+};
 
 /** 表示するノードの既定の線（`inset 0 0 0 1px` の `--mdmark-color-border`）の computed の `box-shadow` */
-async function defaultBoxShadow(page: Page): Promise<string> {
+const defaultBoxShadow = async (page: Page): Promise<string> => {
   const border = await resolveColor({
     page,
     expression: "var(--mdmark-color-border)",
   });
   return `${border} 0px 0px 0px 1px inset`;
-}
+};
 
 /** 表示するノード（`selector` の中のもの）の computed の `box-shadow` */
-function boxShadow(page: Page, selector = ".mdmark-diagram-box") {
+const boxShadow = (page: Page, selector = ".mdmark-diagram-box") => {
   return page
     .locator(selector)
     .evaluate((box) => getComputedStyle(box).boxShadow);
-}
+};
 
 /** リサイズハンドル（フォーカスできる separator）が、描いた直後から高さの値（aria-valuenow・aria-valuemin・aria-valuemax）を持つ */
-async function expectResizeValues(page: Page): Promise<void> {
+const expectResizeValues = async (page: Page): Promise<void> => {
   const values = await page
     .locator(".mdmark-diagram-resize")
     .evaluate((handle) => ({
@@ -57,15 +57,15 @@ async function expectResizeValues(page: Page): Promise<void> {
   expect(values.now).toBeGreaterThanOrEqual(values.min);
   expect(values.max).toBeGreaterThanOrEqual(values.now);
   expect(values.text).toBe(`${values.now}px`);
-}
+};
 
 /** スクリーンリーダー向けの名前を持つボタンの状態 */
-function tool({ page, name }: { page: Page; name: string }) {
+const tool = ({ page, name }: { page: Page; name: string }) => {
   return page.locator(`button[aria-label="${name}"]`);
-}
+};
 
 /** 右上のパネルの見えているボタンの、スクリーンリーダー向けの名前（「。」より前）・上端・大きさ（DOM の順） */
-function visibleTools(page: Page) {
+const visibleTools = (page: Page) => {
   return page.locator(".mdmark-diagram-tools button").evaluateAll((buttons) =>
     buttons
       .filter((button) => button.getClientRects().length > 0)
@@ -79,15 +79,15 @@ function visibleTools(page: Page) {
         };
       }),
   );
-}
+};
 
 /** 表示する枠が `data-at-fit` を持つかと、縦のはみ出しの計算値 */
-function viewportState(page: Page) {
+const viewportState = (page: Page) => {
   return page.locator(".mdmark-diagram-viewport").evaluate((viewport) => ({
     atFit: viewport.hasAttribute("data-at-fit"),
     overflowY: getComputedStyle(viewport).overflowY,
   }));
-}
+};
 
 // 開いたときは全体が収まる倍率で、右上のパネルは倍率のボタンと開閉のボタンだけに畳み（倍率のボタンは押せるが何も変わらない）、縦にスクロールしない（Fit）
 test("test_fit", async () => {
@@ -145,7 +145,7 @@ test("test_fit_tall", async () => {
 });
 
 /** 図の枠を包む `mdmark-map` の要素と図の枠の上端・下端、表示する枠と図の中身の矩形、リサイズハンドルが見えるか */
-function fillLayout(page: Page) {
+const fillLayout = (page: Page) => {
   return page.locator("mdmark-map[data-fill]").evaluate((host) => {
     const figure = host.querySelector<HTMLElement>("figure.mdmark-diagram");
     const viewport = host.querySelector<HTMLElement>(
@@ -175,7 +175,7 @@ function fillLayout(page: Page) {
         handle !== null && !handle.hidden && handle.getClientRects().length > 0,
     };
   });
-}
+};
 
 // 置き場所の高さいっぱいに広げた図の枠は、上端と下端が置き場所にそろい、縦に長い図の全体が表示する枠に収まり、リサイズハンドルが無い（Fill）
 test("test_fill", async () => {
@@ -330,7 +330,7 @@ test("test_in_framed_surface_fullscreen", async () => {
 const MAX_HEIGHT_PX = 576;
 
 /** 表示する枠の今の倍率での図の高さ（大きさのノードの `style.height`）と、表示する枠の `clientHeight` */
-function viewportHeights(page: Page) {
+const viewportHeights = (page: Page) => {
   return page.locator(".mdmark-diagram-viewport").evaluate((viewport) => {
     const sizer = viewport.querySelector<HTMLElement>(".mdmark-diagram-sizer");
     return {
@@ -338,7 +338,7 @@ function viewportHeights(page: Page) {
       client: viewport.clientHeight,
     };
   });
-}
+};
 
 // 利用側が高さを広げると、36rem を超えて定義の高さ × 倍率まで広がる（Fit から拡大した状態）
 test("test_fit_when_resized", async () => {
@@ -391,7 +391,7 @@ test("test_fit_when_printed", async () => {
 });
 
 /** 表示する枠の高さと、全体が収まる倍率を確認する値（表示する枠の幅と高さ・図の大きさ） */
-function frameSizes(page: Page) {
+const frameSizes = (page: Page) => {
   return page.locator(".mdmark-diagram-viewport").evaluate((viewport) => {
     const sizer = viewport.querySelector<HTMLElement>(".mdmark-diagram-sizer");
     const stage = viewport.querySelector<HTMLElement>(".mdmark-diagram-stage");
@@ -406,7 +406,7 @@ function frameSizes(page: Page) {
         : 0,
     };
   });
-}
+};
 
 // リサイズハンドルで表示する枠を低くした状態は、全体が収まる倍率を幅と高さで求め、倍率のボタンは 100%（Resized）
 test("test_resized", async () => {
@@ -577,7 +577,7 @@ test("test_plain_map", async () => {
 });
 
 /** 要素の矩形（ページの座標） */
-function boxOf({ page, selector }: { page: Page; selector: string }) {
+const boxOf = ({ page, selector }: { page: Page; selector: string }) => {
   return page
     .locator(selector)
     .first()
@@ -590,20 +590,20 @@ function boxOf({ page, selector }: { page: Page; selector: string }) {
         bottom: rect.bottom,
       };
     });
-}
+};
 
 /** 2 つの矩形が重なるか */
-function boxesOverlap({
+const boxesOverlap = ({
   a,
   b,
 }: {
   a: { left: number; top: number; right: number; bottom: number };
   b: { left: number; top: number; right: number; bottom: number };
-}): boolean {
+}): boolean => {
   return (
     a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
   );
-}
+};
 
 // 種類 map で書き出すボタンを押した状態は、全画面のボタンの隣に開いた書き出すボタンと「SVG」「PNG」の要素を出す（MapExportOpen）
 test("test_map_export_open", async () => {
@@ -715,18 +715,18 @@ test("test_map_export_failed", async () => {
 });
 
 /** パネルの Raw のボタン */
-function rawButton(page: Page) {
+const rawButton = (page: Page) => {
   return page.locator(".mdmark-diagram-tools .mdmark-code-raw");
-}
+};
 
 /** 要素が表示されて高さを持つか */
-function shown({
+const shown = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<boolean> {
+}): Promise<boolean> => {
   return page.evaluate((target) => {
     const element = document.querySelector<HTMLElement>(target);
     return (
@@ -735,7 +735,7 @@ function shown({
       element.getBoundingClientRect().height > 0
     );
   }, selector);
-}
+};
 
 // 種類 map で Raw を押した図の枠で開く（MapRaw）
 test("test_map_raw", async () => {

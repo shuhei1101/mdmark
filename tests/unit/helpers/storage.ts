@@ -1,5 +1,7 @@
 /** `Map` で包んだ `Storage` の構造のオブジェクト（sessionStorage の代わりに指定する） */
-export function memoryStorage(initial: Record<string, string> = {}): Storage {
+export const memoryStorage = (
+  initial: Record<string, string> = {},
+): Storage => {
   const map = new Map<string, string>(Object.entries(initial));
   return {
     get length() {
@@ -15,10 +17,10 @@ export function memoryStorage(initial: Record<string, string> = {}): Storage {
       map.set(key, String(value));
     },
   };
-}
+};
 
 /** 読み込みと保存のたびに例外を投げる `Storage` の構造のオブジェクト */
-export function throwingStorage(): Storage {
+export const throwingStorage = (): Storage => {
   const fail = (): never => {
     throw new Error("storage is not available");
   };
@@ -30,4 +32,4 @@ export function throwingStorage(): Storage {
     removeItem: fail,
     setItem: fail,
   };
-}
+};

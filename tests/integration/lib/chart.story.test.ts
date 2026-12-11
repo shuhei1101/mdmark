@@ -50,20 +50,20 @@ test("test_invalid", async () => {
 });
 
 /** svg の文字（`innerText` を持たない）を、現れた順に返却する */
-function svgTexts({
+const svgTexts = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<string[]> {
+}): Promise<string[]> => {
   return page
     .locator(selector)
     .evaluateAll((texts) => texts.map((text) => text.textContent ?? ""));
-}
+};
 
 /** 系列ごとの塗りの模様の `pattern` の中身（要素の名前を並べた文字）を、系列の順に返却する */
-function patternKinds(page: Page): Promise<string[]> {
+const patternKinds = (page: Page): Promise<string[]> => {
   return page
     .locator("svg[role=img] pattern")
     .evaluateAll((patterns) =>
@@ -71,7 +71,7 @@ function patternKinds(page: Page): Promise<string[]> {
         [...pattern.children].map((child) => child.tagName).join(","),
       ),
     );
-}
+};
 
 // 棒は、系列ごとに違う塗りの模様で描き、縦の軸をデータから切る（Bar）
 test("test_bar", async () => {
@@ -183,24 +183,24 @@ test("test_scatter", async () => {
 });
 
 /** 凡例の項目の文字を、並んだ順に返却する */
-function legendTexts(page: Page): Promise<string[]> {
+const legendTexts = (page: Page): Promise<string[]> => {
   return page.locator(".mdmark-diagram-legend-item > span").allTextContents();
-}
+};
 
 /** 図の中の `selector` の要素の `fill` の属性を、現れた順に返却する */
-function fillsOf({
+const fillsOf = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<Array<string | null>> {
+}): Promise<Array<string | null>> => {
   return page
     .locator(`svg[role=img] ${selector}`)
     .evaluateAll((elements) =>
       elements.map((element) => element.getAttribute("fill")),
     );
-}
+};
 
 // 系列 6 つは、線の色と模様の組が全て違い、5 つ目と 6 つ目の点を逆三角と十字で描く（SixSeries）
 test("test_six_series", async () => {

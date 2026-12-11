@@ -57,11 +57,11 @@ import { createEditorScrollGuard } from "./scroll-guard.ts";
 const INSPECT_TIMEOUT_MS = 5000;
 
 /** 重ねた設定ファイル・`theme`・`extensions`・用語のファイル・`mdmark.configPath`・読み込めない設定ファイルの、見張るパスの並び */
-function watchedFiles(options: {
+const watchedFiles = (options: {
   load: Awaited<ReturnType<typeof loadConfig>>;
   configPath: string;
   baseDir: string;
-}): string[] {
+}): string[] => {
   const { load, configPath, baseDir } = options;
   const watched = [
     ...load.files,
@@ -74,7 +74,7 @@ function watchedFiles(options: {
     watched.push(load.problem.path);
   }
   return watched;
-}
+};
 
 /** 1 つのパネル。差分でないパネルは描く Markdown を替えられる。読み込むバージョンと設定を決めて HTML を入れ、Webview とメッセージをやり取りし、再描画の待ちを 1 つだけ持つ */
 export const createPreviewPanel = (options: {

@@ -78,7 +78,9 @@ let tableCounter = 0;
 const restoringTables = new WeakSet<HTMLElement>();
 
 /** 絞り込みを付ける列と種類を、`data-filter`（`0:select 2:date 4:select:all`）から読み込む */
-function readFilterKinds(value: string | undefined): Map<number, FilterKind> {
+const readFilterKinds = (
+  value: string | undefined,
+): Map<number, FilterKind> => {
   const kinds = new Map<number, FilterKind>();
   for (const item of (value ?? "").split(/\s+/).filter(Boolean)) {
     const [column, kind] = item.split(":");
@@ -87,12 +89,12 @@ function readFilterKinds(value: string | undefined): Map<number, FilterKind> {
     }
   }
   return kinds;
-}
+};
 
 /** 値の配列の列の、描いた直後の絞り込みの方法を `data-filter` の 3 つ目の値から読み込む */
-function readFilterMatches(
+const readFilterMatches = (
   value: string | undefined,
-): Map<number, "any" | "all"> {
+): Map<number, "any" | "all"> => {
   const matches = new Map<number, "any" | "all">();
   for (const item of (value ?? "").split(/\s+/).filter(Boolean)) {
     const [column, , match] = item.split(":");
@@ -101,10 +103,12 @@ function readFilterMatches(
     }
   }
   return matches;
-}
+};
 
 /** `data-filter-options`（列の位置をキーにした候補の並びの JSON）を読み込む */
-function readFilterOptions(value: string | undefined): Map<number, string[]> {
+const readFilterOptions = (
+  value: string | undefined,
+): Map<number, string[]> => {
   const options = new Map<number, string[]>();
   if (!value) {
     return options;
@@ -124,12 +128,12 @@ function readFilterOptions(value: string | undefined): Map<number, string[]> {
     }
   }
   return options;
-}
+};
 
 /** `data-sort-order`（列の位置をキーにした JSON）から、列ごとの値の並べ替えの順の組を読み込む。読み込めない属性と組でない値の列は持たない */
-function readSortOrders(
+const readSortOrders = (
   raw: string | undefined,
-): Map<number, Record<string, number>> {
+): Map<number, Record<string, number>> => {
   const orders = new Map<number, Record<string, number>>();
   if (raw === undefined) {
     return orders;
@@ -149,10 +153,10 @@ function readSortOrders(
     }
   }
   return orders;
-}
+};
 
 /** 値の配列のセルの値（`data-values` があればその値、無ければチップの文字） */
-function arrayCellValues(cell: HTMLElement | undefined): string[] {
+const arrayCellValues = (cell: HTMLElement | undefined): string[] => {
   const raw = cell?.dataset.values;
   if (raw !== undefined) {
     try {
@@ -165,30 +169,30 @@ function arrayCellValues(cell: HTMLElement | undefined): string[] {
     }
   }
   return chipTexts(cell);
-}
+};
 
 /** セルのチップの文字（値の配列のセル） */
-function chipTexts(cell: Element | undefined): string[] {
+const chipTexts = (cell: Element | undefined): string[] => {
   return cell
     ? [...cell.querySelectorAll(".mdmark-cell-chip")].map(
         (chip) => chip.textContent ?? "",
       )
     : [];
-}
+};
 
 /** `data-hide`（`1 3`）から隠す列の位置を読み込む */
-function readColumnList(value: string | undefined): number[] {
+const readColumnList = (value: string | undefined): number[] => {
   return (value ?? "")
     .split(/\s+/)
     .filter(Boolean)
     .map(Number)
     .filter(Number.isInteger);
-}
+};
 
 /** `data-narrow-hide`（`2:767 3:767`）から狭い幅で隠す列としきい値（px）を取り出す */
-function readNarrowHide(
+const readNarrowHide = (
   value: string | undefined,
-): Array<{ column: number; maxWidth: number }> {
+): Array<{ column: number; maxWidth: number }> => {
   return (value ?? "")
     .split(/\s+/)
     .filter(Boolean)
@@ -198,16 +202,16 @@ function readNarrowHide(
         ? [{ column: column as number, maxWidth: maxWidth as number }]
         : [];
     });
-}
+};
 
 /** 表の全てのセルに、狭い幅で隠している列かを class `is-narrow-hidden` で付ける */
-function markNarrowHiddenCells({
+const markNarrowHiddenCells = ({
   table,
   narrowHidden,
 }: {
   table: HTMLTableElement;
   narrowHidden: Set<number>;
-}): void {
+}): void => {
   for (const row of table.rows) {
     [...row.cells].forEach((...[cell, index]) => {
       const column =
@@ -215,42 +219,42 @@ function markNarrowHiddenCells({
       cell.classList.toggle("is-narrow-hidden", narrowHidden.has(column));
     });
   }
-}
+};
 
 /** テーブル設定の案内の、狭い幅で隠している列の文を、隠している列がある間だけ配置する */
-function updateNarrowHiddenNote({
+const updateNarrowHiddenNote = ({
   menu,
   shown,
 }: {
   menu: HTMLElement | null;
   shown: boolean;
-}): void {
+}): void => {
   menu?.querySelector(".mdmark-table-settings-narrow-note")?.remove();
   if (shown) {
     menu
       ?.querySelector(".mdmark-table-settings-note")
       ?.insertAdjacentHTML("beforeend", renderNarrowHiddenNote());
   }
-}
+};
 
 /** 幅を測る要素（`narrowTarget` を省くと描いた要素） */
-function narrowTargetOf({
+const narrowTargetOf = ({
   narrowTarget,
   root,
 }: {
   narrowTarget: HTMLElement | undefined;
   root: HTMLElement;
-}): HTMLElement {
+}): HTMLElement => {
   return narrowTarget ?? root;
-}
+};
 
 /** `narrowTarget` の幅を `ResizeObserver` で確認し、狭い幅で隠す列の集まりが変わったときだけ `apply` を呼ぶ。最初の判定は `ResizeObserver` の最初の通知で行い、付けた直後に続けて戻す表の状態を、全ての列を表示した状態で適用させる。狭い幅で隠す列が無ければ何もしない。`ResizeObserver` を解除する関数を返却する */
-function attachNarrowHide(options: {
+const attachNarrowHide = (options: {
   narrowTarget: HTMLElement;
   narrowHide: Array<{ column: number; maxWidth: number }>;
   current: Set<number>;
   apply: (next: Set<number>) => void;
-}): () => void {
+}): (() => void) => {
   const { narrowTarget, narrowHide, current, apply } = options;
   if (narrowHide.length === 0) {
     return () => {};
@@ -280,10 +284,10 @@ function attachNarrowHide(options: {
   });
   observer.observe(narrowTarget);
   return () => observer.disconnect();
-}
+};
 
 /** `data-total`（`2:sum 0:count`）から集計する列と計算を読み込む */
-function readTotalSpecs(value: string | undefined): TableTotal[] {
+const readTotalSpecs = (value: string | undefined): TableTotal[] => {
   const totals: TableTotal[] = [];
   for (const item of (value ?? "").split(/\s+/).filter(Boolean)) {
     const [column, calc] = item.split(":");
@@ -292,10 +296,10 @@ function readTotalSpecs(value: string | undefined): TableTotal[] {
     }
   }
   return totals;
-}
+};
 
 /** 行の直後に続く行の詳細の行を返却する */
-function detailsOf(row: HTMLTableRowElement): HTMLTableRowElement[] {
+const detailsOf = (row: HTMLTableRowElement): HTMLTableRowElement[] => {
   const details: HTMLTableRowElement[] = [];
   for (
     let next = row.nextElementSibling;
@@ -306,48 +310,48 @@ function detailsOf(row: HTMLTableRowElement): HTMLTableRowElement[] {
     details.push(next);
   }
   return details;
-}
+};
 
 /** 表の本文の行（行の詳細の行と一致なしの行を除く）を返却する */
-function bodyRows(table: HTMLTableElement): HTMLTableRowElement[] {
+const bodyRows = (table: HTMLTableElement): HTMLTableRowElement[] => {
   return [...(table.tBodies[0]?.rows ?? [])].filter(
     (row) =>
       !row.classList.contains("mdmark-row-detail") &&
       !row.classList.contains("mdmark-table-empty"),
   );
-}
+};
 
 /** 囲みの中の要素のうち、その囲み自身の表に属するもの（中の表の囲みの要素を除く）を返却する */
-function ownElements<T extends Element>({
+const ownElements = <T extends Element>({
   wrapper,
   selector,
 }: {
   wrapper: HTMLElement;
   selector: string;
-}): T[] {
+}): T[] => {
   return [...wrapper.querySelectorAll<T>(selector)].filter(
     (element) => element.closest(".mdmark-table") === wrapper,
   );
-}
+};
 
 /** 囲みの中の要素のうち、その囲み自身の表に属する最初のもの（無ければ `null`）を返却する */
-function ownElement<T extends Element>({
+const ownElement = <T extends Element>({
   wrapper,
   selector,
 }: {
   wrapper: HTMLElement;
   selector: string;
-}): T | null {
+}): T | null => {
   return ownElements<T>({ wrapper, selector })[0] ?? null;
-}
+};
 
 /** 見出しのセルがまたぐ格子のマスを、埋まったマスに加える */
-function markTaken(options: {
+const markTaken = (options: {
   taken: Array<Set<number>>;
   row: number;
   column: number;
   cell: HTMLTableCellElement;
-}): void {
+}): void => {
   const { taken, row, column, cell } = options;
   for (let r = row; r < row + cell.rowSpan; r++) {
     const line = taken[r] ?? new Set<number>();
@@ -356,12 +360,12 @@ function markTaken(options: {
       line.add(c);
     }
   }
-}
+};
 
 /** 見出しの行ごとのセルの左端の列の位置を、`rowspan`・`colspan` の格子から決める */
-function headColumnsOf(
+const headColumnsOf = (
   table: HTMLTableElement,
-): Map<HTMLTableCellElement, number> {
+): Map<HTMLTableCellElement, number> => {
   const columns = new Map<HTMLTableCellElement, number>();
   const taken: Array<Set<number>> = [];
   for (const [row, line] of [...(table.tHead?.rows ?? [])].entries()) {
@@ -376,10 +380,10 @@ function headColumnsOf(
     }
   }
   return columns;
-}
+};
 
 /** 列ごとの、ボタンを配置する見出しのセルを返却する。見出しが多段なら `bottomHeadCells` で決めた最下段のセルで、複数の列をまたぐセルしか無い列は DOM に配置しない空のセルにする */
-function columnHeadsOf(table: HTMLTableElement): HTMLTableCellElement[] {
+const columnHeadsOf = (table: HTMLTableElement): HTMLTableCellElement[] => {
   const rows = [...(table.tHead?.rows ?? [])];
   if (rows.length <= 1) {
     return [...(rows[0]?.cells ?? [])];
@@ -396,16 +400,16 @@ function columnHeadsOf(table: HTMLTableElement): HTMLTableCellElement[] {
       (item ? rows[item.row]?.cells[item.cell] : undefined) ??
       document.createElement("th"),
   );
-}
+};
 
 /** 描いた直後に留める列（元の列の位置）。`data-pin` の列、無ければ `pinDefault` のときだけ行見出しの列（行見出しも無ければ先頭の列）を `initialPinnedColumns` で決める。`pin` の無い表は空 */
-function initialPinned(options: {
+const initialPinned = (options: {
   wrapper: HTMLElement;
   features: string[];
   originalRows: HTMLTableRowElement[];
   mode: TablePinMode;
   pinDefault: boolean;
-}): number[] {
+}): number[] => {
   const { wrapper, features, originalRows, mode, pinDefault } = options;
   if (!features.includes("pin")) {
     return [];
@@ -421,18 +425,18 @@ function initialPinned(options: {
     pinDefault,
     unpin: readColumnList(wrapper.dataset.unpin),
   });
-}
+};
 
 /** 見出しの `aria-sort` の次の並べ替えの向き（降順 → 昇順 → 元の並び） */
-function nextSortDirection(
+const nextSortDirection = (
   cell: HTMLTableCellElement,
-): (typeof SORT_CYCLE)[number] {
+): (typeof SORT_CYCLE)[number] => {
   const current = (cell.getAttribute("aria-sort") ??
     "none") as (typeof SORT_CYCLE)[number];
   return (
     SORT_CYCLE[(SORT_CYCLE.indexOf(current) + 1) % SORT_CYCLE.length] ?? "none"
   );
-}
+};
 
 /** 今の列の並びでの、列ごとの幅（`offsetWidth`。隠した列は 0）と留める列の位置 */
 type PinLayout = {
@@ -453,11 +457,11 @@ type PinnedEdges = {
 };
 
 /** 見えている範囲（スクロールの位置からの左右）で、左端に留まった最も右の列と、右端に留まった最も左の列を決める。`through` は留めた列の最も右の列だけ */
-function pinnedEdges(options: {
+const pinnedEdges = (options: {
   layout: PinLayout;
   view: { start: number; end: number };
   mode: TablePinMode;
-}): PinnedEdges {
+}): PinnedEdges => {
   const { layout, view, mode } = options;
   const { order: positions, widths, naturalLefts, offsets } = layout;
   const starts: number[] = [];
@@ -476,14 +480,14 @@ function pinnedEdges(options: {
     startColumn: starts.length > 0 ? positions[Math.max(...starts)] : undefined,
     endColumn: ends.length > 0 ? positions[Math.min(...ends)] : undefined,
   };
-}
+};
 
 /** 留めたセルが左端・右端の境の列なら、境の線の class を付ける */
-function markEdgeCell(options: {
+const markEdgeCell = (options: {
   cell: HTMLTableCellElement;
   headColumns: Map<HTMLTableCellElement, number>;
   edges: PinnedEdges;
-}): void {
+}): void => {
   const { cell, headColumns, edges } = options;
   const first = Number(cell.dataset.col);
   const last = first + (headColumns.has(cell) ? cell.colSpan : 1) - 1;
@@ -496,10 +500,10 @@ function markEdgeCell(options: {
     "is-pinned-edge-end",
     isPinned && edges.endColumn !== undefined && first === edges.endColumn,
   );
-}
+};
 
 /** 並びの位置ごとの、それより左の列の幅の合計 */
-function cumulativeLefts(widths: number[]): number[] {
+const cumulativeLefts = (widths: number[]): number[] => {
   const lefts: number[] = [];
   let left = 0;
   for (const width of widths) {
@@ -507,18 +511,18 @@ function cumulativeLefts(widths: number[]): number[] {
     left += width;
   }
   return lefts;
-}
+};
 
 /** 1 つのセルが全ての列にまたがる行（行の詳細の行と一致なしの行）か */
-function isWideRow(row: HTMLTableRowElement): boolean {
+const isWideRow = (row: HTMLTableRowElement): boolean => {
   return (
     row.classList.contains("mdmark-row-detail") ||
     row.classList.contains("mdmark-table-empty")
   );
-}
+};
 
 /** セルを、またぐ列が全て留める列のときだけ `left`（`each` は `right` も）で留め、それ以外は留めを外す。見出しのセルは格子の列で数える */
-function pinCell(options: {
+const pinCell = (options: {
   cell: HTMLTableCellElement;
   /** セルがまたぐ列の数 */
   span: number;
@@ -527,7 +531,7 @@ function pinCell(options: {
   positionOf: Map<number, number>;
   offsets: PinLayout["offsets"];
   mode: TablePinMode;
-}): void {
+}): void => {
   const { cell, span, applied, positionOf, offsets, mode } = options;
   const first =
     cell.dataset.col === undefined ? cell.cellIndex : Number(cell.dataset.col);
@@ -545,16 +549,16 @@ function pinCell(options: {
   const endOffset = offsets.get(Math.max(...positions));
   cell.style.left = `${startOffset?.start ?? 0}px`;
   cell.style.right = mode === "each" ? `${endOffset?.end ?? 0}px` : "";
-}
+};
 
 /** ピン止めのボタンに、押した状態と、収まらずに留まっていないことを示す */
-function updatePinButton({
+const updatePinButton = ({
   pin,
   state,
 }: {
   pin: HTMLElement;
   state: { pressed: boolean; notFit: boolean };
-}): void {
+}): void => {
   const { pressed, notFit } = state;
   pin.setAttribute("aria-pressed", String(pressed));
   pin.classList.toggle("is-unpinned", notFit);
@@ -569,10 +573,10 @@ function updatePinButton({
     pin.setAttribute("aria-label", base);
     pin.removeAttribute("title");
   }
-}
+};
 
 /** 隠している列のセルを隠す。行の詳細の行と一致なしの行（1 つのセルが全ての列にまたがる）は、利用者が隠した列と狭い幅で隠した列を除いた列の数にまたがらせる */
-function hideColumnCells({
+const hideColumnCells = ({
   table,
   options,
 }: {
@@ -582,7 +586,7 @@ function hideColumnCells({
     narrowHidden: Set<number>;
     columnCount: number;
   };
-}): void {
+}): void => {
   const { hiddenColumns, narrowHidden, columnCount } = options;
   const shownCount =
     columnCount - new Set([...hiddenColumns, ...narrowHidden]).size;
@@ -600,10 +604,10 @@ function hideColumnCells({
       cell.hidden = hiddenColumns.has(column);
     });
   }
-}
+};
 
 /** 列の表示のメニューの目のボタンに、列を隠しているかを示す。Markdown に記載した先頭の列と、狭い幅で隠している列は切り替えられない */
-function updateEyeButton({
+const updateEyeButton = ({
   eye,
   hiddenColumns,
   narrowHidden,
@@ -611,7 +615,7 @@ function updateEyeButton({
   eye: HTMLButtonElement;
   hiddenColumns: Set<number>;
   narrowHidden: Set<number>;
-}): void {
+}): void => {
   const item = eye.closest<HTMLElement>(".mdmark-table-settings-item");
   const column = Number(item?.dataset.column);
   if (narrowHidden.has(column)) {
@@ -632,35 +636,37 @@ function updateEyeButton({
   );
   eye.innerHTML = iconSvg(hidden ? "eye-off" : "eye");
   eye.disabled = column === 0;
-}
+};
 
 /** 適用している、列の絞り込み */
 type ActiveFilter = { value: FilterValue; kind: FilterKind };
 
 /** 行の詳細の行を、親の行が隠れたら一緒に隠す。出すときは開閉の状態に戻す */
-function hideDetails({
+const hideDetails = ({
   row,
   shown,
 }: {
   row: HTMLTableRowElement;
   shown: boolean;
-}): void {
+}): void => {
   const toggle = row.querySelector(".mdmark-row-toggle");
   const folded =
     toggle !== null && toggle.getAttribute("aria-expanded") !== "true";
   for (const detail of detailsOf(row)) {
     detail.hidden = !shown || folded;
   }
-}
+};
 
 /** 横にスクロールさせる、表を包む要素（包まれていない表はその表） */
-function scrollerOf(table: HTMLTableElement): HTMLElement {
+const scrollerOf = (table: HTMLTableElement): HTMLElement => {
   const parent = table.parentElement;
   return parent?.classList.contains(SCROLL_CLASS) === true ? parent : table;
-}
+};
 
 /** 囲みの `data-*` から、表の機能・絞り込みの種類・並べ替えない列・結合する列・隠す列・集計を読み込む */
-function readTableSpec(wrapper: HTMLElement): {
+const readTableSpec = (
+  wrapper: HTMLElement,
+): {
   features: string[];
   filterKinds: ReturnType<typeof readFilterKinds>;
   filterMatches: ReturnType<typeof readFilterMatches>;
@@ -672,7 +678,7 @@ function readTableSpec(wrapper: HTMLElement): {
   hiddenColumns: Set<number>;
   narrowHide: ReturnType<typeof readNarrowHide>;
   totalSpecs: ReturnType<typeof readTotalSpecs>;
-} {
+} => {
   const { dataset } = wrapper;
   const features = (dataset.features ?? "").split(/\s+/).filter(Boolean);
   return {
@@ -691,16 +697,16 @@ function readTableSpec(wrapper: HTMLElement): {
     narrowHide: readNarrowHide(dataset.narrowHide),
     totalSpecs: features.includes("total") ? readTotalSpecs(dataset.total) : [],
   };
-}
+};
 
 /** 列を並べ替えてもセルの元の列の位置で参照できるよう、各セルに描いたときの列の位置を持たせる */
-function numberCells({
+const numberCells = ({
   rows,
   headColumns,
 }: {
   rows: HTMLTableRowElement[];
   headColumns: Map<HTMLTableCellElement, number>;
-}): void {
+}): void => {
   for (const row of rows) {
     [...row.cells].forEach((...[cell, column]) => {
       cell.dataset.col = String(column);
@@ -709,16 +715,16 @@ function numberCells({
   for (const [cell, column] of headColumns) {
     cell.dataset.col = String(column);
   }
-}
+};
 
 /** 階層の表なら、キーの列の位置と階層の操作の取っ手 */
-function treeOf({
+const treeOf = ({
   wrapper,
   partStates,
 }: {
   wrapper: HTMLElement;
   partStates: PartStates | undefined;
-}): { treeColumn: number | undefined; tree: TableTreeHandle | undefined } {
+}): { treeColumn: number | undefined; tree: TableTreeHandle | undefined } => {
   if (wrapper.dataset.tree === undefined) {
     return { treeColumn: undefined, tree: undefined };
   }
@@ -726,10 +732,10 @@ function treeOf({
     treeColumn: Number(wrapper.dataset.tree),
     tree: attachTableTree({ wrapper, placement: "top", states: partStates }),
   };
-}
+};
 
 /** 並べ替え・絞り込み・ピン止め・列の幅の機能があれば、見出しにボタンを、囲みに絞り込みのドロワーを配置し、列の位置からドロワーを参照できる構造で返却する */
-function insertHeadTools(options: {
+const insertHeadTools = (options: {
   wrapper: HTMLElement;
   id: string;
   headCells: HTMLTableCellElement[];
@@ -742,7 +748,7 @@ function insertHeadTools(options: {
   };
   pinMode: TablePinMode;
   valuesOf: (column: number) => string[];
-}): Map<number, HTMLElement> {
+}): Map<number, HTMLElement> => {
   const { wrapper, id, headCells, features, filter, pinMode, valuesOf } =
     options;
   const drawers = new Map<number, HTMLElement>();
@@ -781,16 +787,16 @@ function insertHeadTools(options: {
     drawers.set(Number(drawer.dataset.column), drawer);
   }
   return drawers;
-}
+};
 
 /** 本文の幅に広げる前の見出しのセルの幅を、列の最小の幅にする */
-function fixMinWidths({
+const fixMinWidths = ({
   table,
   headCells,
 }: {
   table: HTMLTableElement;
   headCells: HTMLTableCellElement[];
-}): void {
+}): void => {
   const width = table.style.width;
   table.style.width = "auto";
   for (const cell of headCells) {
@@ -800,25 +806,25 @@ function fixMinWidths({
     );
   }
   table.style.width = width;
-}
+};
 
 /** 絞り込みで 1 行も無いときに出す、一致なしの行 */
-function emptyRow(columns: number): HTMLTableRowElement {
+const emptyRow = (columns: number): HTMLTableRowElement => {
   const empty = document.createElement("tr");
   empty.className = "mdmark-table-empty";
   empty.hidden = true;
   empty.innerHTML = `<td colspan="${columns}">一致する行がありません</td>`;
   return empty;
-}
+};
 
 /** 列のまとまりの見出しのセルの文字を、まとまりの鍵（`{見出しの行}:{列}`）から参照できる構造で返却する */
-function groupLabelsOf({
+const groupLabelsOf = ({
   headColumns,
   groups,
 }: {
   headColumns: Map<HTMLTableCellElement, number>;
   groups: Array<string | undefined>;
-}): Record<string, string> {
+}): Record<string, string> => {
   const labels: Record<string, string> = {};
   for (const [cell, column] of headColumns) {
     const row = (cell.parentElement as HTMLTableRowElement | null)
@@ -829,28 +835,28 @@ function groupLabelsOf({
     }
   }
   return labels;
-}
+};
 
 /** 列の表示の一覧を分ける、留めた列の数。分けるのは `through` の表の `pin=` で留めた列だけ（既定の先頭の列の留めは、表がはみ出す間だけ該当する。`each` の表は分けない） */
-function barPinnedCount(options: {
+const barPinnedCount = (options: {
   wrapper: HTMLElement;
   features: string[];
   originalRows: HTMLTableRowElement[];
   mode: TablePinMode;
   pinDefault: boolean;
-}): number {
+}): number => {
   if (options.mode !== "through" || options.wrapper.dataset.pin === undefined) {
     return 0;
   }
   return initialPinned(options).length;
-}
+};
 
 /** 表のメニューのボタンを表を包む要素の後ろに、表のメニュー・テーブル設定のパネルをその後ろに配置し、取り除く関数を返却する */
-function insertTableMenu(options: {
+const insertTableMenu = (options: {
   wrapper: HTMLElement;
   scroller: HTMLElement;
   parts: { button: string; menus: string };
-}): () => void {
+}): (() => void) => {
   const { wrapper, scroller, parts } = options;
   const before = new Set(wrapper.children);
   scroller.insertAdjacentHTML("afterend", `${parts.button}${parts.menus}`);
@@ -860,16 +866,16 @@ function insertTableMenu(options: {
       element.remove();
     }
   };
-}
+};
 
 /** 表のメニュー・テーブル設定のパネル・絞り込みのドロワーを、押したボタンの下に右端をそろえて配置する。画面の端からはみ出さないようにし、下に入らなければボタンの上に配置する */
-function placeDrawerAt({
+const placeDrawerAt = ({
   drawer,
   button,
 }: {
   drawer: HTMLElement;
   button: HTMLElement;
-}): void {
+}): void => {
   const rect = button.getBoundingClientRect();
   const left = Math.min(
     Math.max(rect.right - drawer.offsetWidth, VIEWPORT_GUTTER),
@@ -882,10 +888,10 @@ function placeDrawerAt({
       : below;
   drawer.style.left = `${left}px`;
   drawer.style.top = `${top}px`;
-}
+};
 
 /** 囲む要素の中の `hidden` を持たない表のメニューとテーブル設定のパネルを、表のメニューのボタンの下に右端をそろえて配置する。ボタンが無ければ何もしない */
-export function placeOpenTablePanels(wrapper: HTMLElement): void {
+export const placeOpenTablePanels = (wrapper: HTMLElement): void => {
   const button = ownElement<HTMLElement>({
     wrapper,
     selector: "button.mdmark-table-menu",
@@ -901,10 +907,10 @@ export function placeOpenTablePanels(wrapper: HTMLElement): void {
       placeDrawerAt({ drawer: panel, button });
     }
   }
-}
+};
 
 /** 表のメニューのボタンを持つ囲む要素に、ボタンを見出し行の縦の中央と表の見えている右端に合わせる位置を CSS 変数（`--mdmark-table-menu-top`・`--mdmark-table-menu-end`）で入れる。ボタンや表が無ければ何もしない */
-export function placeTableMenuButton(wrapper: HTMLElement): void {
+export const placeTableMenuButton = (wrapper: HTMLElement): void => {
   const button = ownElement<HTMLElement>({
     wrapper,
     selector: "button.mdmark-table-menu",
@@ -929,10 +935,10 @@ export function placeTableMenuButton(wrapper: HTMLElement): void {
     "--mdmark-table-menu-end",
     `${Math.max(0, wrapper.clientWidth - right)}px`,
   );
-}
+};
 
 /** 表 1 つに、並べ替え・ピン止め・絞り込みを付け、削除する関数を返却する */
-function attachTable({
+const attachTable = ({
   wrapper,
   table,
   options,
@@ -949,7 +955,7 @@ function attachTable({
     onStateChange: (() => void) | undefined;
     narrowTarget: HTMLElement;
   };
-}): () => void {
+}): (() => void) => {
   const {
     notifyColumns,
     pinMode,
@@ -1041,7 +1047,7 @@ function attachTable({
     }),
   );
   /** 表示している本文の行の並びで、結合する列の隣り合う同じ値をもう一度結合する。結合で隠したセルも値を持ったまま残す */
-  function applyMerges(): void {
+  const applyMerges = (): void => {
     if (mergeColumns.length === 0) {
       return;
     }
@@ -1073,7 +1079,7 @@ function attachTable({
         cell.hidden = span === 0 || hiddenColumns.has(column);
       });
     });
-  }
+  };
   applyMerges();
 
   // ─── 見出しのボタンとドロワー ───
@@ -1479,7 +1485,7 @@ function attachTable({
     }
   };
   /** ドロワーを閉じる。`returnFocus` が真なら、開いたボタンへフォーカスを戻す */
-  function closeDrawer(returnFocus: boolean): void {
+  const closeDrawer = (returnFocus: boolean): void => {
     if (!openState) {
       return;
     }
@@ -1497,7 +1503,7 @@ function attachTable({
     if (returnFocus) {
       button.focus();
     }
-  }
+  };
   /** ドロワーを開いてボタンの下に配置し、最初の入力欄へフォーカスを移す。ほかのドロワーは閉じる */
   const openDrawer = ({
     drawer,
@@ -2193,7 +2199,7 @@ function attachTable({
     }
   };
   /** 表のメニューの中のメニューを全て閉じる */
-  function closeSubmenus(): void {
+  const closeSubmenus = (): void => {
     for (const submenu of submenus) {
       submenu.hidden = true;
     }
@@ -2203,7 +2209,7 @@ function attachTable({
     })) {
       item.setAttribute("aria-expanded", "false");
     }
-  }
+  };
   /** 帯のメニューがあれば開く・閉じ、メニューがあるかを返却する */
   const menuAction = ({
     menuElement,
@@ -2439,16 +2445,16 @@ function attachTable({
       cleanup();
     }
   };
-}
+};
 
 /** 表の列の表示の切り替えを、文書の順の位置を添えて通知する関数。通知が例外を投げたらコンソールに出す（通知を指定しなければ `undefined`） */
-function columnsNotifier({
+const columnsNotifier = ({
   onColumnsChange,
   tableIndex,
 }: {
   onColumnsChange: ((event: MdmarkColumnsChange) => void) | undefined;
   tableIndex: number;
-}): ((hidden: string[]) => void) | undefined {
+}): ((hidden: string[]) => void) | undefined => {
   if (!onColumnsChange) {
     return undefined;
   }
@@ -2463,10 +2469,10 @@ function columnsNotifier({
       );
     }
   };
-}
+};
 
 /** 各 `mdmark-table` の `data-features`・`data-filter`・`data-pin` を読み込み、見出しにボタンとドロワーを配置して、並べ替え・ピン止め・絞り込みを付ける。`onColumnsChange` を指定したときは列の表示を切り替えるたびに通知する。ボタン・ドロワー・受け取り・`ResizeObserver` を削除する関数を返却する */
-export function attachTables({
+export const attachTables = ({
   root,
   options = {},
 }: {
@@ -2491,7 +2497,7 @@ export function attachTables({
     /** 文書のキーで保つ並べ替えと絞り込みの記録（省くと記録しない） */
     sortFilterStates?: TableSortFilterStates | undefined;
   };
-}): () => void {
+}): (() => void) => {
   const {
     onColumnsChange,
     pinMode = "each",
@@ -2554,7 +2560,7 @@ export function attachTables({
       detach();
     }
   };
-}
+};
 
 /** 表の操作の状態（列を列のキーで指す） */
 export type TableState = {
@@ -2737,7 +2743,7 @@ const sortStateOf = (heads: HTMLTableCellElement[]): TableState["sort"] => {
 };
 
 /** `attachTables` を付けた表から、並べ替え・絞り込み・列の表示と順・列の幅・ピン止めを記録する */
-export function captureTableState(wrapper: HTMLElement): TableState {
+export const captureTableState = (wrapper: HTMLElement): TableState => {
   const heads = keyedHeads(wrapper).filter((head) => keyOf(head) !== "");
   const original = keysByOriginal(wrapper);
   const filters = [
@@ -2761,7 +2767,7 @@ export function captureTableState(wrapper: HTMLElement): TableState {
       .map((head) => ({ key: keyOf(head), width: head.offsetWidth })),
     pinned: heads.filter(pressed).map(keyOf),
   };
-}
+};
 
 /** キーを押す */
 const pressKey = ({ target, key }: { target: Element; key: string }): void => {
@@ -3026,29 +3032,29 @@ const restoreFilters = ({
 };
 
 /** `attachTables` を付けた直後の表に、記録した状態のうち今の表にある列の状態を、利用者の操作と同じ処理で適用する */
-export function restoreTableState({
+export const restoreTableState = ({
   wrapper,
   state,
 }: {
   wrapper: HTMLElement;
   state: TableState;
-}): void {
+}): void => {
   restoringTables.add(wrapper);
   try {
     applyTableState({ wrapper, state });
   } finally {
     restoringTables.delete(wrapper);
   }
-}
+};
 
 /** 記録した状態を、利用者の操作と同じ処理で適用する */
-function applyTableState({
+const applyTableState = ({
   wrapper,
   state,
 }: {
   wrapper: HTMLElement;
   state: TableState;
-}): void {
+}): void => {
   const original = keysByOriginal(wrapper);
   restoreOrder({ wrapper, state, original });
   restoreHidden({ wrapper, state, original });
@@ -3058,4 +3064,4 @@ function applyTableState({
   restorePins({ wrapper, state });
   restoreFilters({ wrapper, state, original });
   restoreSort({ wrapper, sort: state.sort });
-}
+};

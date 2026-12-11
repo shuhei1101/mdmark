@@ -35,7 +35,7 @@ export const ARCH_DOCUMENTS: Record<string, string> = {
 };
 
 /** 用語集の表を 1 つ持つ Markdown。`rows` は `[用語, 意味]` の並びで、最初の行が 5 行目になる */
-export function glossaryDocument(rows: Array<[string, string]>): string {
+export const glossaryDocument = (rows: Array<[string, string]>): string => {
   return [
     '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
     "",
@@ -46,7 +46,7 @@ export function glossaryDocument(rows: Array<[string, string]>): string {
     "<!-- /glossary -->",
     "",
   ].join("\n");
-}
+};
 
 /** やめた言い方 `作業場` を持つ用語 `ワークスペース` */
 export const AVOIDED_TERMS: MdmarkIndexTerm[] = [

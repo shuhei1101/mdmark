@@ -29,7 +29,7 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** シーケンス図を描いて付ける */
-async function setUp() {
+const setUp = async () => {
   const { attachMapSequence } = await loadSequenceView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -48,7 +48,7 @@ async function setUp() {
     }),
   );
   return root;
-}
+};
 
 // Alt + →（正常系）
 test("test_attach_map_sequence_when_reorder", async () => {
@@ -442,7 +442,7 @@ test("test_attach_map_sequence_when_packet_style", async () => {
 });
 
 /** 要素の中央を押し、動かさずに離す（ブラウザと同じく離した後に click も送る。イベントは要素から window まで伝わる） */
-function pressStill(element: Element): void {
+const pressStill = (element: Element): void => {
   const box = element.getBoundingClientRect();
   const point = {
     bubbles: true,
@@ -454,7 +454,7 @@ function pressStill(element: Element): void {
   element.dispatchEvent(new PointerEvent("pointerdown", point));
   element.dispatchEvent(new PointerEvent("pointerup", point));
   element.dispatchEvent(new MouseEvent("click", point));
-}
+};
 
 /** 参加者 `id` の箱 */
 const participantBox = (root: HTMLElement, id: string) =>

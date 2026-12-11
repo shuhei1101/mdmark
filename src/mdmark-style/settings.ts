@@ -110,7 +110,7 @@ export const dirOf = (path: string): string =>
   path.slice(0, path.lastIndexOf("/")) || "/";
 
 /** `MDMARK_STYLE_CONFIG` があればそのパス、無ければ `DEFAULT_CONFIG_PATH` を、先頭の `~` をホームに展開して返却する */
-export async function settingsPath($: SettingsEngine): Promise<string> {
+export const settingsPath = async ($: SettingsEngine): Promise<string> => {
   const home = (await $.env.get("HOME")) ?? "";
   const given = await $.env.get("MDMARK_STYLE_CONFIG");
   if (given !== undefined && given !== "") {
@@ -118,7 +118,7 @@ export async function settingsPath($: SettingsEngine): Promise<string> {
   }
   const base = (await $.env.get("XDG_CONFIG_HOME")) || `${home}/.config`;
   return `${expandHome({ path: base, home })}/mdmark-style/settings.yaml`;
-}
+};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -302,7 +302,9 @@ export const mergeSettings = (options: {
 };
 
 /** 設定ファイルを呼ばれるたびに `$.fs.read` で読み込み、重ねた設定を返却する */
-export async function readSettings($: SettingsEngine): Promise<StyleSettings> {
+export const readSettings = async (
+  $: SettingsEngine,
+): Promise<StyleSettings> => {
   const path = await settingsPath($);
   if (!(await $.fs.exists(path))) {
     return DEFAULT_SETTINGS;
@@ -323,4 +325,4 @@ export async function readSettings($: SettingsEngine): Promise<StyleSettings> {
     configDir: dirOf(path),
     home: (await $.env.get("HOME")) ?? "",
   });
-}
+};

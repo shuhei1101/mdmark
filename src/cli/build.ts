@@ -15,12 +15,12 @@ import { prepareEmbeds, readDistAssets, writeHtml } from "./export.ts";
 import { assembleHtml } from "./html.ts";
 
 /** 最初に開く文書: 無いか、まとめる文書に該当しないときは、まとめる文書の最初の 1 つ（該当しないときは警告を加える） */
-function chooseEntry(options: {
+const chooseEntry = (options: {
   build: BuildConfig;
   first: string;
   included: ReadonlySet<string>;
   warnings: string[];
-}): string {
+}): string => {
   const { build, first, included, warnings } = options;
   if (build.entry === undefined) {
     return first;
@@ -33,32 +33,32 @@ function chooseEntry(options: {
     `${build.entry}: build.entry がまとめる文書に該当しません。まとめる文書の最初の 1 つ（${first}）を開きます。`,
   );
   return first;
-}
+};
 
 /** まとめる文書に該当しない用語集の表の文書の警告 */
-function glossaryWarnings({
+const glossaryWarnings = ({
   build,
   included,
 }: {
   build: BuildConfig;
   included: ReadonlySet<string>;
-}): string[] {
+}): string[] => {
   return (build.glossary ?? [])
     .filter((glossary) => !included.has(normalizePath(glossary)))
     .map(
       (glossary) =>
         `${glossary}: build.glossary がまとめる文書に該当しません。用語集の表を飛ばします。`,
     );
-}
+};
 
 /** 1 枚に含まれない文書へのリンクを持つ文書とリンク先の警告 */
-function outsideLinkWarnings({
+const outsideLinkWarnings = ({
   docs,
   included,
 }: {
   docs: Array<{ path: string; markdown: string }>;
   included: ReadonlySet<string>;
-}): string[] {
+}): string[] => {
   return docs.flatMap((doc) =>
     findOutsideLinks({
       markdown: doc.markdown,
@@ -69,12 +69,12 @@ function outsideLinkWarnings({
         `${doc.path}: \`${href}\` へのリンクはまとめた HTML に含まれません。記載したままのリンクで残します。まとめるなら \`build.include\` に追加してください。`,
     ),
   );
-}
+};
 
 /** まとめる設定と、まとめる文書（1 つ以上）。無ければ例外を投げる */
-async function requireBuild(
+const requireBuild = async (
   loaded: LoadedConfig,
-): Promise<{ build: BuildConfig; paths: string[]; first: string }> {
+): Promise<{ build: BuildConfig; paths: string[]; first: string }> => {
   const build = loaded.config.build;
   if (!build) {
     throw new CliError(
@@ -89,10 +89,10 @@ async function requireBuild(
     );
   }
   return { build, paths, first };
-}
+};
 
 /** `build` の対象の文書を `kind: bundle` の中身にして `build.out` に HTML を書き込み、書き込んだ絶対パス・`build.out` のままのパス・文書の数・警告を返却する。標準出力・標準エラーには書き込まない */
-export async function buildSite(options: {
+export const buildSite = async (options: {
   /** 今のフォルダ */
   cwd: string;
   /** 使用する設定ファイルのパス */
@@ -106,7 +106,7 @@ export async function buildSite(options: {
   display: string;
   docs: number;
   warnings: string[];
-}> {
+}> => {
   const loaded = await requireConfig({
     cwd: options.cwd,
     explicit: options.config,
@@ -167,15 +167,15 @@ export async function buildSite(options: {
     }),
   });
   return { out, display: build.out, docs: paths.length, warnings };
-}
+};
 
 /** 範囲のスクリプトの表の鍵（範囲のコードの文字） */
-function htmlScriptKeys(embeds: ViewerEmbeds): string[] {
+const htmlScriptKeys = (embeds: ViewerEmbeds): string[] => {
   return (embeds.htmlScripts ?? []).map(({ source }) => source);
-}
+};
 
 /** `build` の対象の文書を `build.out` に HTML として記載し、警告と `書き出した: {build.out}（文書 {件数} 件）` を出す */
-export async function runBuild({
+export const runBuild = async ({
   options,
   io,
 }: {
@@ -188,7 +188,7 @@ export async function runBuild({
     keepTraces?: boolean | undefined;
   };
   io: CliIo;
-}): Promise<0> {
+}): Promise<0> => {
   const { display, docs, warnings } = await buildSite({
     cwd: io.cwd,
     ...options,
@@ -198,4 +198,4 @@ export async function runBuild({
   }
   io.stdout(`書き出した: ${display}（文書 ${docs} 件）`);
   return 0;
-}
+};

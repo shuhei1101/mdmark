@@ -18,34 +18,34 @@ type AnnotationState = {
 };
 
 /** Markdown を解析し、トークンと解析の環境を返却する */
-async function parse(
+const parse = async (
   markdown: string,
-): Promise<{ tokens: Token[]; env: RenderEnv }> {
+): Promise<{ tokens: Token[]; env: RenderEnv }> => {
   const { createParser } = await loadParser();
   const env = createEnv();
   const tokens = createParser().parse(markdown, env);
   return { tokens, env };
-}
+};
 
 /** 解析の環境の注記の状態 */
-function annotationsOf(env: RenderEnv): AnnotationState {
+const annotationsOf = (env: RenderEnv): AnnotationState => {
   const state = (env as RenderEnv & { mdmarkAnnotations?: AnnotationState })
     .mdmarkAnnotations;
   if (state === undefined) {
     throw new Error("注記の状態が無い");
   }
   return state;
-}
+};
 
 /** 行内のトークンを全て返却する */
-function inlineChildren(tokens: Token[]): Token[] {
+const inlineChildren = (tokens: Token[]): Token[] => {
   return tokens.flatMap((token) => token.children ?? []);
-}
+};
 
 /** `id` の要素の中身を返却する */
-function byId(html: string, id: string): string {
+const byId = (html: string, id: string): string => {
   return innerHtml(html, `id="${id}"`);
-}
+};
 
 /** インターフェース定義『文書をHTML文字列にする』の「正常系（注記）」の文書 */
 const ANNOTATIONS_MARKDOWN = [

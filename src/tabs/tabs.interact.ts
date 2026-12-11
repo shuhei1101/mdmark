@@ -26,7 +26,7 @@ const tabPanelSelectors = new WeakMap<
 >();
 
 /** localStorage に残したタブ名を読み込む。取り出しと読み込み出しで例外が出たら `console.warn` に出して `undefined` を返却する */
-export function loadTabChoice(group: string): string | undefined {
+export const loadTabChoice = (group: string): string | undefined => {
   try {
     return (
       window.localStorage.getItem(`${TAB_CHOICE_KEY_PREFIX}${group}`) ??
@@ -36,10 +36,13 @@ export function loadTabChoice(group: string): string | undefined {
     console.warn("選んだタブを読み込めませんでした", error);
     return undefined;
   }
-}
+};
 
 /** 選んだタブ名を localStorage に残す。取り出しと書き込みで例外が出たら `console.warn` に出して続ける */
-export function saveTabChoice(choice: { group: string; name: string }): void {
+export const saveTabChoice = (choice: {
+  group: string;
+  name: string;
+}): void => {
   try {
     window.localStorage.setItem(
       `${TAB_CHOICE_KEY_PREFIX}${choice.group}`,
@@ -48,14 +51,14 @@ export function saveTabChoice(choice: { group: string; name: string }): void {
   } catch (error) {
     console.warn("選んだタブを残せませんでした", error);
   }
-}
+};
 
 /** ページの中の、操作を付けた `group` の `mdmark-tabs`（`tabs` を除く）を同じタブ名へ切り替える。そのタブ名が無いタブは変えない */
-function syncTabGroup(options: {
+const syncTabGroup = (options: {
   tabs: HTMLElement;
   group: string;
   name: string;
-}): void {
+}): void => {
   const { tabs, group, name } = options;
   // 組の名前に記号が入っても照合できるよう、セレクタに入れず dataset で絞る
   for (const other of document.querySelectorAll<HTMLElement>(
@@ -65,17 +68,17 @@ function syncTabGroup(options: {
       tabSelectors.get(other)?.(name);
     }
   }
-}
+};
 
 /** 組の無いタブの記録したタブ名と、選んだタブ名を記録する関数を返却する。組を持つタブか、記録を指定しないときは何も記録しない */
-function tabRecord(options: {
+const tabRecord = (options: {
   /** 対象のタブ群 */
   tabs: HTMLElement;
   /** タブ名の並び */
   titles: string[];
   /** 鍵の基準の要素と記録 */
   record: { root: HTMLElement; states: TabStates } | undefined;
-}): { recorded: string | undefined; save: (name: string) => void } {
+}): { recorded: string | undefined; save: (name: string) => void } => {
   const { tabs, titles, record } = options;
   if (record === undefined || tabs.dataset.group !== undefined) {
     return { recorded: undefined, save: () => undefined };
@@ -90,16 +93,16 @@ function tabRecord(options: {
       record.states.set(key, { name, marker });
     },
   };
-}
+};
 
 /** タブ 1 組に、タブの並びと切り替えを付け、削除する関数を返却する。`record` を指定すると、組の無いタブの選んだタブ名を記録から戻して記録する */
-export function attachTabGroup({
+export const attachTabGroup = ({
   tabs,
   record,
 }: {
   tabs: HTMLElement;
   record?: { root: HTMLElement; states: TabStates };
-}): () => void {
+}): (() => void) => {
   tabsCounter += 1;
   const base = `mdmark-tabs-${tabsCounter}`;
   const panels = [
@@ -250,25 +253,25 @@ export function attachTabGroup({
       panel.removeAttribute("hidden");
     }
   };
-}
+};
 
 /** 端のボタンの幅（ボタンが無いか `hidden` なら 0） */
-function scrollButtonWidth({
+const scrollButtonWidth = ({
   tablist,
   dir,
 }: {
   tablist: HTMLElement;
   dir: "start" | "end";
-}): number {
+}): number => {
   return (
     tablist.parentElement?.querySelector<HTMLElement>(
       `:scope > .mdmark-tablist-scroll[data-dir="${dir}"]`,
     )?.offsetWidth ?? 0
   );
-}
+};
 
 /** 並びの選んだタブのボタンが見える範囲（左右から端のボタンの幅を除いた範囲）の外にあれば、並びの横のスクロール位置だけを動かして全体を入れる（最初・最後のタブは並びの端まで動かす）。配置が無い（`clientWidth` が 0）ときは何もしない */
-export function revealSelectedTab(tablist: HTMLElement): void {
+export const revealSelectedTab = (tablist: HTMLElement): void => {
   const selected = tablist.querySelector<HTMLElement>(
     ':scope > [role="tab"][aria-selected="true"]',
   );
@@ -291,10 +294,10 @@ export function revealSelectedTab(tablist: HTMLElement): void {
         ? tablist.scrollWidth
         : tablist.scrollLeft + (tab.right - right);
   }
-}
+};
 
 /** 並びを `div.mdmark-tablist-wrap` で包み、残りのタブがある側の端にだけ、押すと並びを見える幅の 8 割だけ動かすボタンを出す。外す関数を返却する */
-export function attachTablistScroll(tablist: HTMLElement): () => void {
+export const attachTablistScroll = (tablist: HTMLElement): (() => void) => {
   const wrap = document.createElement("div");
   wrap.className = "mdmark-tablist-wrap";
   tablist.before(wrap);
@@ -346,10 +349,10 @@ export function attachTablistScroll(tablist: HTMLElement): () => void {
     tablist.removeEventListener("scroll", update);
     wrap.replaceWith(tablist);
   };
-}
+};
 
 /** 要素を含む `role="tabpanel"` を外側から順にたどり、その中身のタブを選ぶ。選んだタブ名は残さず、同じ組のタブも統一しない。タブの中に無ければ何もしない */
-export function revealTabTarget(target: Element): void {
+export const revealTabTarget = (target: Element): void => {
   const panels: HTMLElement[] = [];
   for (
     let panel = target.closest<HTMLElement>('[role="tabpanel"]');
@@ -365,10 +368,10 @@ export function revealTabTarget(target: Element): void {
       tabPanelSelectors.get(tabs)?.(panel);
     }
   }
-}
+};
 
 /** 各 `mdmark-tabs` の頭にタブの並びを配置し、中身を `role="tabpanel"` にして 1 つ目（組を持つなら残したタブ名のタブ）を選ぶ。URL の `#ID` が選ばれていない中身の中を指すときは、残したタブ名より先にそのタブを選んで要素へ移る。タブの並びを取り除き、中身を `render` の構造に戻す関数を返却する */
-export function attachTabs({
+export const attachTabs = ({
   root,
   options = {},
 }: {
@@ -379,7 +382,7 @@ export function attachTabs({
     /** 組の無いタブの選択の記録（省くと記録しない） */
     states?: TabStates;
   };
-}): () => void {
+}): (() => void) => {
   const { states } = options;
   const detachers = ownedElements<HTMLElement>({
     root,
@@ -405,4 +408,4 @@ export function attachTabs({
       detach();
     }
   };
-}
+};

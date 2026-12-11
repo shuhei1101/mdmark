@@ -5,23 +5,23 @@ import { renderGifToggle } from "./gif.part.ts";
 const OPENER_SELECTOR = "button.mdmark-image-open";
 
 /** 止める・再生するボタンの状態を、`renderGifToggle` が出す属性に合わせる */
-function applyToggleState({
+const applyToggleState = ({
   toggle,
   paused,
 }: {
   toggle: HTMLButtonElement;
   paused: boolean;
-}): void {
+}): void => {
   const template = document.createElement("template");
   template.innerHTML = renderGifToggle({ paused });
   const rendered = template.content.firstElementChild;
   for (const name of ["aria-pressed", "aria-label", "title"]) {
     toggle.setAttribute(name, rendered?.getAttribute(name) ?? "");
   }
-}
+};
 
 /** GIF の画像を包み、最初のフレームの絵と止める・再生するボタンを付ける。削除する関数を返却する */
-export function attachGifs(root: HTMLElement): () => void {
+export const attachGifs = (root: HTMLElement): (() => void) => {
   const controller = new AbortController();
   const { signal } = controller;
   const wrapped: Array<{
@@ -84,4 +84,4 @@ export function attachGifs(root: HTMLElement): () => void {
       wrapper.replaceWith(target);
     }
   };
-}
+};

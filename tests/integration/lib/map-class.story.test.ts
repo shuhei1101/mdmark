@@ -17,18 +17,18 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-function openStory(id: string, viewport = WIDE): Promise<Page> {
+const openStory = (id: string, viewport = WIDE): Promise<Page> => {
   return holder.openStory(`parts-mapclass--${id}`, viewport);
-}
+};
 
 /** 要素の矩形（ページの座標） */
-function rectOf({
+const rectOf = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<Box> {
+}): Promise<Box> => {
   return page.locator(selector).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -38,10 +38,10 @@ function rectOf({
       bottom: box.bottom,
     };
   });
-}
+};
 
 /** ノードと線の、薄くしたか */
-function dimsOf(page: Page) {
+const dimsOf = (page: Page) => {
   return page
     .locator(
       ".mdmark-diagram-stage :is(.mdmark-diagram-node[data-node], path.mdmark-diagram-wire[data-wire])",
@@ -55,10 +55,10 @@ function dimsOf(page: Page) {
         dim: element.classList.contains("map-dim"),
       })),
     );
-}
+};
 
 /** 表示しているノードのうち、どの 2 つも重ならないことを確かめる */
-async function expectNoOverlap(page: Page): Promise<void> {
+const expectNoOverlap = async (page: Page): Promise<void> => {
   const boxes = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
     .evaluateAll((elements) =>
@@ -76,10 +76,10 @@ async function expectNoOverlap(page: Page): Promise<void> {
   for (const [i, a] of boxes.entries())
     for (const b of boxes.slice(i + 1))
       expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
-}
+};
 
 /** 幅 390px の置き場所では、表示する枠の中で横にスクロールし、ページははみ出さない */
-async function expectNarrow(page: Page): Promise<void> {
+const expectNarrow = async (page: Page): Promise<void> => {
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
     .evaluate((element) => ({
@@ -88,7 +88,7 @@ async function expectNarrow(page: Page): Promise<void> {
     }));
   expect(viewport.scroll).toBeGreaterThan(viewport.client);
   await expect(pageOverflows(page)).resolves.toBe(false);
-}
+};
 
 // クラスのメンバーの区画・注釈・関係の端の形と多重度・namespace・ノートを描き、ノードが重ならない（Default）
 test("test_default", async () => {
@@ -247,13 +247,13 @@ test("test_linked_class", async () => {
 });
 
 /** セレクタに当たる全ての要素の矩形（ページの座標） */
-function rectsOf({
+const rectsOf = ({
   page,
   selector,
 }: {
   page: Page;
   selector: string;
-}): Promise<Box[]> {
+}): Promise<Box[]> => {
   return page.locator(selector).evaluateAll((elements) =>
     elements.map((element) => {
       const box = element.getBoundingClientRect();
@@ -265,16 +265,16 @@ function rectsOf({
       };
     }),
   );
-}
+};
 
 /** クラスのメンバーの文字が、行とクラスのノードの中に収まる */
-async function expectMembersInside({
+const expectMembersInside = async ({
   page,
   id,
 }: {
   page: Page;
   id: string;
-}): Promise<void> {
+}): Promise<void> => {
   const node = await rectOf({
     page,
     selector: `.mdmark-diagram-node[data-node="${id}"]`,
@@ -296,7 +296,7 @@ async function expectMembersInside({
     expect(row.text).toBeLessThanOrEqual(node.bottom + 0.5);
     expect(row.right).toBeLessThanOrEqual(node.right + 0.5);
   }
-}
+};
 
 // 長いメンバー・型の引数・補足の幅・長いラベルを、クラス・ノート・namespace のタイトルと重ねずに描く（LongMembers）
 test("test_long_members", async () => {

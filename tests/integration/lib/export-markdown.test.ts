@@ -24,7 +24,7 @@ net.Socket.prototype.connect = function (...args) { record(JSON.stringify(args[0
 `;
 
 /** 記録のモジュールを置き、CLI を実行して、終了コード・出力と記録した接続を返却する */
-async function runRecorded({ args, cwd }: { args: string[]; cwd: string }) {
+const runRecorded = async ({ args, cwd }: { args: string[]; cwd: string }) => {
   const recorder = join(cwd, ".network-recorder.mjs");
   const log = join(cwd, ".network.log");
   await writeFile(recorder, NETWORK_RECORDER);
@@ -39,10 +39,10 @@ async function runRecorded({ args, cwd }: { args: string[]; cwd: string }) {
   });
   const requests = (await readFile(log, "utf8")).split("\n").filter(Boolean);
   return { ...result, requests };
-}
+};
 
 /** SVG の href・src・url( の値を並べる */
-function references(svg: string): string[] {
+const references = (svg: string): string[] => {
   const attributes = [...svg.matchAll(/\s(?:href|src)="([^"]*)"/g)].map(
     (match) => match[1] ?? "",
   );
@@ -50,7 +50,7 @@ function references(svg: string): string[] {
     (match) => match[1] ?? "",
   );
   return [...attributes, ...urls];
-}
+};
 
 /** 目次・表・chart・param・埋め込んだ HTML を持つ文書 */
 const GUIDE = [

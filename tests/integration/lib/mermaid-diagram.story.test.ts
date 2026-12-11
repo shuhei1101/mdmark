@@ -8,7 +8,7 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** mermaid の図のストーリーを開き、全体が収まる倍率を当て終えるまで待つ */
-async function openMermaid(id: string): Promise<Page> {
+const openMermaid = async (id: string): Promise<Page> => {
   const page = await holder.openStory(`parts-mermaiddiagram--${id}`);
   await page.waitForFunction(() =>
     (
@@ -17,16 +17,16 @@ async function openMermaid(id: string): Promise<Page> {
     ).startsWith("scale("),
   );
   return page;
-}
+};
 
 /** 描く先の中で `value` の色を計算済みの色（`rgb(…)`）にする */
-function resolvedColor({
+const resolvedColor = ({
   page,
   value,
 }: {
   page: Page;
   value: string;
-}): Promise<string> {
+}): Promise<string> => {
   return page.evaluate((color) => {
     const root = document.querySelector(".mdmark") as HTMLElement;
     const probe = document.createElement("span");
@@ -36,10 +36,10 @@ function resolvedColor({
     probe.remove();
     return resolved;
   }, value);
-}
+};
 
 /** 画面に出ている mermaid の SVG の中の、セレクタに該当する最初の要素の計算済みのスタイルの値 */
-function shapeStyle({
+const shapeStyle = ({
   page,
   selector,
   property,
@@ -47,7 +47,7 @@ function shapeStyle({
   page: Page;
   selector: string;
   property: "fill" | "stroke" | "filter" | "fillOpacity";
-}): Promise<string> {
+}): Promise<string> => {
   return page.evaluate(
     ({ selector, property }) => {
       const svg = [
@@ -58,7 +58,7 @@ function shapeStyle({
     },
     { selector, property },
   );
-}
+};
 
 // flowchart のタイトルを図に重ねず、ノードを CSS 変数の色でグラデーションと影なく描く（Flowchart）
 test("test_flowchart", async () => {

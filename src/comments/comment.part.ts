@@ -45,13 +45,13 @@ export type CommentRemoveState = "idle" | "removing" | "failed";
 const EDIT_FIELD_ID = "mdmark-comment-edit";
 
 /** 「コメント」のボタンの HTML を返却する */
-export function renderCommentButton(): string {
+export const renderCommentButton = (): string => {
   const icon = iconSvgOf(iconNodeBody(MessageSquarePlus));
   return `<button class="mdmark-comment-add" type="button">${icon}コメント</button>`;
-}
+};
 
 /** コメントを記載して保存する入力欄の HTML を返却する */
-export function renderCommentForm(props: {
+export const renderCommentForm = (props: {
   /** 選んだ文字 */
   quote: string;
   /** 本文の欄に入っている文字 */
@@ -60,7 +60,7 @@ export function renderCommentForm(props: {
   state?: CommentFormState;
   /** 入力欄の要素の `id` の頭 */
   id: string;
-}): string {
+}): string => {
   const { quote, body = "", state = "idle", id } = props;
   const message =
     state === "empty" || state === "failed" ? COMMENT_MESSAGES[state] : "";
@@ -69,42 +69,42 @@ export function renderCommentForm(props: {
   const errorId = `${escapeHtml(id)}-error`;
   const icon = iconSvgOf(iconNodeBody(CircleAlert));
   return `<div class="mdmark-comment-popover mdmark-comment-form" role="dialog" aria-label="コメント追加"${saving ? ' aria-busy="true"' : ""}><form novalidate><p class="mdmark-comment-quote">「${escapeHtml(quote)}」へのコメント</p><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="${errorId}"${invalid ? ' aria-invalid="true"' : ""}>${escapeHtml(body)}</textarea></label><p class="mdmark-comment-error" id="${errorId}" role="alert"${invalid ? "" : " hidden"}>${icon}<span>${escapeHtml(message)}</span></p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit"${saving ? " disabled" : ""}>${saving ? "保存しています…" : "コメントを保存"}</button></div></form></div>`;
-}
+};
 
 /** コメントが付いた本文の文字を包むマーカーの HTML を返却する */
-export function renderCommentMark(props: {
+export const renderCommentMark = (props: {
   /** 包む本文の文字 */
   text: string;
   /** 吹き出しを開いているか（既定 `false`） */
   expanded?: boolean;
   /** `focusComment` で移ったマーカーか（既定 `false`） */
   focused?: boolean;
-}): string {
+}): string => {
   const { text, expanded = false, focused = false } = props;
   return `<mark class="mdmark-comment-mark" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="${expanded}" aria-describedby="${COMMENT_HINT_ID}"${focused ? " data-focused" : ""}>${escapeHtml(text)}</mark>`;
-}
+};
 
 /** 本文の欄の通知の HTML を返却する。`message` が空なら隠す */
-function renderError({
+const renderError = ({
   message,
   id,
 }: {
   message: string;
   id?: string;
-}): string {
+}): string => {
   const icon = iconSvgOf(iconNodeBody(CircleAlert));
   const idAttribute = id === undefined ? "" : ` id="${escapeHtml(id)}"`;
   return `<p class="mdmark-comment-error"${idAttribute} role="alert"${message === "" ? " hidden" : ""}>${icon}<span>${escapeHtml(message)}</span></p>`;
-}
+};
 
 /** 本文を書き換える入力欄の項目 */
-function renderEditItem({
+const renderEditItem = ({
   edit,
   idAttribute,
 }: {
   edit: { draft: string; state: CommentFormState; fieldId: string };
   idAttribute: string;
-}): string {
+}): string => {
   const message =
     edit.state === "empty"
       ? COMMENT_MESSAGES.empty
@@ -114,14 +114,14 @@ function renderEditItem({
   const saving = edit.state === "saving";
   const errorId = `${edit.fieldId}-error`;
   return `<li class="mdmark-comment-item"${idAttribute}><form novalidate${saving ? ' aria-busy="true"' : ""}><label class="mdmark-comment-field">コメント<textarea name="body" rows="3" aria-describedby="${escapeHtml(errorId)}"${message === "" ? "" : ' aria-invalid="true"'}>${escapeHtml(edit.draft)}</textarea></label>${renderError({ message, id: errorId })}<div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel-edit">キャンセル</button><button class="mdmark-comment-button is-primary" type="submit"${saving ? " disabled" : ""}>${saving ? "保存しています…" : "保存"}</button></div></form></li>`;
-}
+};
 
 /** 削除の確認を出す項目 */
-function renderConfirmItem(options: {
+const renderConfirmItem = (options: {
   text: string;
   state: CommentRemoveState;
   idAttribute: string;
-}): string {
+}): string => {
   const { text, state, idAttribute } = options;
   const removing = state === "removing";
   const error =
@@ -129,16 +129,16 @@ function renderConfirmItem(options: {
       ? renderError({ message: COMMENT_MESSAGES.removeFailed })
       : "";
   return `<li class="mdmark-comment-item is-icon-actions"${idAttribute}>${text}${error}<div class="mdmark-comment-confirm"><p>${escapeHtml(COMMENT_MESSAGES.removeConfirm)}</p><div class="mdmark-comment-actions"><button class="mdmark-comment-button" type="button" data-action="cancel-remove">キャンセル</button><button class="mdmark-comment-button is-danger" type="button" data-action="confirm-remove"${removing ? " disabled" : ""}>${removing ? "削除しています…" : "削除"}</button></div></div></li>`;
-}
+};
 
 /** 「編集」「削除」のアイコンのボタン */
-function renderIconButtons({
+const renderIconButtons = ({
   canEdit,
   canRemove,
 }: {
   canEdit: boolean;
   canRemove: boolean;
-}): string {
+}): string => {
   const iconButton = ({
     action,
     label,
@@ -165,10 +165,10 @@ function renderIconButtons({
         })
       : "",
   ].join("");
-}
+};
 
 /** 吹き出しのコメント 1 件の `li` の HTML を、本文の表示・入力欄・削除の確認のどれかで返却する */
-export function renderCommentItem(props: {
+export const renderCommentItem = (props: {
   /** コメントの本文 */
   body: string;
   /** コメントの `id` */
@@ -181,7 +181,7 @@ export function renderCommentItem(props: {
   edit?: { draft: string; state: CommentFormState; fieldId: string };
   /** 削除の確認を出すときの状態 */
   confirm?: { state: CommentRemoveState };
-}): string {
+}): string => {
   const { body, id, canEdit = false, canRemove = false, edit, confirm } = props;
   const idAttribute =
     id === undefined ? "" : ` data-comment-id="${escapeHtml(id)}"`;
@@ -196,10 +196,10 @@ export function renderCommentItem(props: {
     return `<li${idAttribute}>${text}</li>`;
   }
   return `<li class="mdmark-comment-item is-icon-actions"${idAttribute}>${text}<div class="mdmark-comment-icon-actions">${renderIconButtons({ canEdit, canRemove })}</div></li>`;
-}
+};
 
 /** マーカーの下に開く、その箇所に付いたコメントの本文を並べた吹き出しの HTML を返却する */
-export function renderCommentBubble(props: {
+export const renderCommentBubble = (props: {
   /** マーカーの文字 */
   quote: string;
   /** 付いたコメントの本文（保存した順） */
@@ -222,7 +222,7 @@ export function renderCommentBubble(props: {
   removeState?: CommentRemoveState;
   /** 本文の欄の通知を指す `id` の頭（既定 `mdmark-comment-edit`） */
   id?: string;
-}): string {
+}): string => {
   const {
     quote,
     bodies,
@@ -257,15 +257,15 @@ export function renderCommentBubble(props: {
     )
     .join("");
   return `<div class="mdmark-comment-popover mdmark-comment-bubble" role="dialog" aria-label="コメント" tabindex="-1"><div class="mdmark-comment-head"><p class="mdmark-comment-quote">「${escapeHtml(quote)}」へのコメント</p><button class="mdmark-comment-close" type="button" aria-label="閉じる" title="閉じる">${close}</button></div><ul class="mdmark-comment-list">${items}</ul></div>`;
-}
+};
 
 /** 箇所が見つからないコメントを、選んだ文字と本文の組で並べた一覧の HTML を返却する。空なら空の文字 */
-export function renderCommentOrphans(props: {
+export const renderCommentOrphans = (props: {
   /** 箇所が見つからないコメント */
   comments: Array<{ quote: string; body: string }>;
   /** タイトルの `id` */
   id: string;
-}): string {
+}): string => {
   const { comments, id } = props;
   if (comments.length === 0) {
     return "";
@@ -278,10 +278,10 @@ export function renderCommentOrphans(props: {
     .join("");
   const label = escapeHtml(id);
   return `<section class="mdmark-comment-orphans" aria-labelledby="${label}"><h2 id="${label}">箇所が見つからないコメント</h2><p class="mdmark-comment-orphans-lead">本文が書き換わり、コメントを付けた文字が見つかりません。</p><ul>${items}</ul></section>`;
-}
+};
 
 /** 本文の右の余白の列に、コメントの箇所の行の高さで配置するボタンの HTML を返却する */
-export function renderCommentMarker(props: {
+export const renderCommentMarker = (props: {
   /** 行の最初の箇所の選んだ文字 */
   quote: string;
   /** 同じ行の箇所の数（既定 1） */
@@ -290,7 +290,7 @@ export function renderCommentMarker(props: {
   current?: boolean;
   /** 箇所を包む、いちばん外側の閉じた要素の種類 */
   closed?: CommentClosedKind;
-}): string {
+}): string => {
   const { quote, count = 1, current = false, closed } = props;
   const merged = count > 1;
   const where = closed === undefined ? "" : `（${CLOSED_LABELS[closed]}）`;
@@ -300,15 +300,15 @@ export function renderCommentMarker(props: {
   const icon = iconSvgOf(iconNodeBody(MessageSquare));
   const attributes = `${closed === undefined ? "" : ` data-closed="${closed}"`}${current ? " data-current" : ""}`;
   return `<button class="mdmark-comment-marker" type="button" aria-label="${label}" title="${label}"${attributes}>${icon}${merged ? `<span>${count}</span>` : ""}</button>`;
-}
+};
 
 /** 本文を選んだときにコメントのボタンの右に並べる、利用側が指定したアイコンだけのボタンの並びの HTML を返却する */
-export function renderSelectionActions(props: {
+export const renderSelectionActions = (props: {
   /** 指定の順のボタン。`svg` は探したアイコン（見つからなければ持たない） */
   actions: Array<MdmarkSelectionAction & { svg?: string }>;
   /** コメントのボタンの下に折り返して並べるか（既定 `false`） */
   wrapped?: boolean;
-}): string {
+}): string => {
   const { actions, wrapped = false } = props;
   const buttons = actions
     .map(({ id, label, svg }) => {
@@ -319,4 +319,4 @@ export function renderSelectionActions(props: {
     })
     .join("");
   return `<div class="mdmark-selection-actions"${wrapped ? " data-wrapped" : ""}>${buttons}</div>`;
-}
+};

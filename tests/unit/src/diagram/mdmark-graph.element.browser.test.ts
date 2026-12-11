@@ -37,31 +37,31 @@ afterEach(() => {
 type GraphElement = HTMLElement & { definition?: unknown };
 
 /** ページに配置した要素 */
-function createElement(name: "mdmark-graph" | "mdmark-param-graph") {
+const createElement = (name: "mdmark-graph" | "mdmark-param-graph") => {
   const element = document.createElement(name) as GraphElement;
   document.body.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 描き終えるまで待つ */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** 見本の操作できる部品の定義のスライダーのキーを `rate` にしたもの */
-function rateDefinition(): Record<string, unknown> {
+const rateDefinition = (): Record<string, unknown> => {
   const definition = parsed<Record<string, unknown>>(STRENGTH_TEXT);
   return {
     ...definition,
     knob: { ...(definition.knob as Record<string, unknown>), key: "rate" },
   };
-}
+};
 
 /** 図の枠の中の SVG の要素の名前を並べる（ID の振り直しに左右されない比べ方） */
-function svgShape(root: ParentNode): string[] {
+const svgShape = (root: ParentNode): string[] => {
   return [...root.querySelectorAll("figure.mdmark-diagram svg *")].map(
     (node) => node.tagName,
   );
-}
+};
 
 // 定義から図の枠とグラフを描く（正常系）
 test("test_render_now", async () => {

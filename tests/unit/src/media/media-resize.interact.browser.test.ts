@@ -27,20 +27,20 @@ const figureHtml = (options: { label: string; src: string; style?: string }) =>
   `<figure class="mdmark-figure mdmark-media" style="margin: 0;${options.style === undefined ? "" : ` ${options.style}`}"><video src="${options.src}" controls preload="metadata" aria-label="${options.label}" style="display: block; width: var(--mdmark-image-width, 100%)"></video></figure>`;
 
 /** 動画の縦横の大きさを 1100×720 にする */
-function setVideoSize(video: HTMLVideoElement): void {
+const setVideoSize = (video: HTMLVideoElement): void => {
   Object.defineProperty(video, "videoWidth", { value: 1100 });
   Object.defineProperty(video, "videoHeight", { value: 720 });
-}
+};
 
 /** 幅 800px の本文に動画の図とリサイズハンドルを配置し、操作を付ける */
-async function setUp(
+const setUp = async (
   widths: Map<string, number>,
   figureStyle?: string,
 ): Promise<{
   figure: HTMLElement;
   handle: HTMLButtonElement;
   restored: number | null;
-}> {
+}> => {
   const { attachMediaResize } = await loadResize();
   const root = createRootFromHtml(
     `${figureHtml({ label: "素材の確認", src: "clip.mp4", ...(figureStyle === undefined ? {} : { style: figureStyle }) })}<button type="button" class="mdmark-media-resize">ハンドル</button>`,
@@ -63,10 +63,10 @@ async function setUp(
   });
   detachers.push(result.detach);
   return { figure, handle, restored: result.restored };
-}
+};
 
 /** ハンドルを `dx`・`dy` px だけドラッグする */
-function drag(handle: HTMLElement, dx: number, dy = 0): void {
+const drag = (handle: HTMLElement, dx: number, dy = 0): void => {
   const point = { bubbles: true, pointerId: 1, button: 0 };
   handle.dispatchEvent(
     new PointerEvent("pointerdown", { ...point, clientX: 100, clientY: 100 }),
@@ -85,7 +85,7 @@ function drag(handle: HTMLElement, dx: number, dy = 0): void {
       clientY: 100 + dy,
     }),
   );
-}
+};
 
 /** 図の `--mdmark-image-width` の値 */
 const widthOf = (figure: HTMLElement): string =>

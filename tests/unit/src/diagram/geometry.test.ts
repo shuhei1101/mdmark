@@ -5,14 +5,17 @@ import type { MdmarkDiagramWire } from "../../../../src/diagram/definition.ts";
 const loadGeometry = () => import("../../../../src/diagram/geometry.ts");
 
 /** 点だけを変えた線 */
-function wire(id: string, points: Array<[number, number]>): MdmarkDiagramWire {
+const wire = (
+  id: string,
+  points: Array<[number, number]>,
+): MdmarkDiagramWire => {
   return { id, from: "a", to: "b", points, style: {} };
-}
+};
 
 /** svg のパスの数字を全て取り出す */
-function numbers(path: string): number[] {
+const numbers = (path: string): number[] => {
   return (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-}
+};
 
 // 広い図は幅で収め、小さい図は 1 にする（正常系）
 test("test_fit_scale", async () => {

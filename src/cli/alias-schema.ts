@@ -20,48 +20,48 @@ const TYPE_NAMES: Record<string, string> = {
 let validator: ValidateFunction | undefined;
 
 /** 検査の関数を作る（`$data` は使用しない） */
-function getValidator(): ValidateFunction {
+const getValidator = (): ValidateFunction => {
   validator ??= new Ajv2020({
     allErrors: true,
     strict: true,
     verbose: true,
   }).compile(aliasSchema);
   return validator;
-}
+};
 
 /** JSON Pointer の各部分を、`~1`・`~0` を戻して返却する */
-function pointerParts(pointer: string): string[] {
+const pointerParts = (pointer: string): string[] => {
   return pointer === ""
     ? []
     : pointer
         .slice(1)
         .split("/")
         .map((part) => part.replaceAll("~1", "/").replaceAll("~0", "~"));
-}
+};
 
 /** `/1/alias_type` を `aliases[1].alias_type` の構造にする */
-function whereOf(pointer: string): string {
+const whereOf = (pointer: string): string => {
   return pointerParts(pointer).reduce(
     (...[path, part]) =>
       /^\d+$/.test(part) ? `${path}[${part}]` : `${path}.${part}`,
     "aliases",
   );
-}
+};
 
 /** エラーの `parentSchema` の `title` */
-function titleOf(error: ErrorObject): string {
+const titleOf = (error: ErrorObject): string => {
   const parent = error.parentSchema as { title?: string } | undefined;
   return parent?.title ?? "";
-}
+};
 
 /** `required` の Schema のずれの文言。足りないキーの `title` があれば添える */
-function requiredMessage({
+const requiredMessage = ({
   error,
   where,
 }: {
   error: ErrorObject;
   where: string;
-}): string {
+}): string => {
   const name = String(
     (error.params as Record<string, unknown>).missingProperty,
   );
@@ -71,7 +71,7 @@ function requiredMessage({
       | undefined
   )?.properties?.[name]?.title;
   return `\`${where}\` に \`${name}\`${child === undefined ? "" : `（${child}）`}がありません。記載してください。`;
-}
+};
 
 /** Schema のキーワードごとの、ずれの文言の作り方（`label` は場所の `title` を括弧で囲んだもの） */
 const KEYWORD_MESSAGES: Record<
@@ -91,13 +91,13 @@ const KEYWORD_MESSAGES: Record<
 };
 
 /** エラーを、日本語の 1 文にする */
-function messageOf({
+const messageOf = ({
   error,
   where,
 }: {
   error: ErrorObject;
   where: string;
-}): string {
+}): string => {
   if (error.keyword === "required") {
     return requiredMessage({ error, where });
   }
@@ -110,16 +110,16 @@ function messageOf({
   return message
     ? message(where, label, params)
     : `\`${where}\`${label}が Schema に合いません（${error.message ?? ""}）。`;
-}
+};
 
 /** 設定の `aliases` の配列に、取り込んだ alias-inject の Schema を当て、合わない行を `null` にした配列と、日本語の 1 文の `schema` のずれを返却する */
-export function validateAliasRows({
+export const validateAliasRows = ({
   rows,
   file,
 }: {
   rows: unknown[];
   file: string;
-}): { rows: unknown[]; issues: CheckIssue[] } {
+}): { rows: unknown[]; issues: CheckIssue[] } => {
   const validate = getValidator();
   const passed: boolean = validate(rows);
   if (passed) {
@@ -159,4 +159,4 @@ export function validateAliasRows({
     ),
     issues,
   };
-}
+};

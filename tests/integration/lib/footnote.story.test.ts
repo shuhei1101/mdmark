@@ -17,16 +17,16 @@ beforeAll(holder.launch);
 afterAll(holder.close);
 
 /** 番号のリンクの文字（視覚で隠す `脚注 ` を含む）と、前後に CSS で付ける角括弧 */
-function linkText(page: Page) {
+const linkText = (page: Page) => {
   return page.locator(".mdmark-fn-link").evaluate((element) => ({
     text: element.textContent,
     before: getComputedStyle(element, "::before").content,
     after: getComputedStyle(element, "::after").content,
   }));
-}
+};
 
 /** ツールチップと番号のリンクの画面に対する上端・下端と、外側の要素の上下の余白、内側の枠の 4 辺の枠線の色・幅と上端・下端 */
-function tipLayout(page: Page) {
+const tipLayout = (page: Page) => {
   return page.evaluate(() => {
     const tip = document.querySelector(".mdmark-fn-tip");
     const link = document.querySelector(".mdmark-fn-link");
@@ -67,16 +67,16 @@ function tipLayout(page: Page) {
       ].map(Number.parseFloat),
     };
   });
-}
+};
 
 /** 内側の枠の 4 辺の枠線が、透明でない同じ色と同じ幅で出ていることを確認する */
-function expectFourBorders(layout: Awaited<ReturnType<typeof tipLayout>>) {
+const expectFourBorders = (layout: Awaited<ReturnType<typeof tipLayout>>) => {
   expect(new Set(layout.colors).size).toBe(1);
   expect(layout.colors[0]).not.toBe("rgba(0, 0, 0, 0)");
   expect(new Set(layout.widths).size).toBe(1);
   expect(layout.widths[0]).toBeGreaterThan(0);
   expect(layout.outerBorderWidth).toBe(0);
-}
+};
 
 // 開く前は、番号の色の角括弧付きの上付きの番号だけが出て、ツールチップは隠れている（Closed）
 test("test_footnote_ref_closed", async () => {

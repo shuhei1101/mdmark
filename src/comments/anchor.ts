@@ -21,7 +21,7 @@ export type CommentText = {
 };
 
 /** `root` の中の、`TEXT_EXCLUDED` に入らない文字のセクションを順に集め、つないだ文字とセクションごとの始まりの位置を返却する */
-export function commentText(root: HTMLElement): CommentText {
+export const commentText = (root: HTMLElement): CommentText => {
   const nodes: CommentText["nodes"] = [];
   let text = "";
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -35,10 +35,10 @@ export function commentText(root: HTMLElement): CommentText {
     text += node.textContent ?? "";
   }
   return { text, nodes };
-}
+};
 
 /** 範囲の端（要素の中の位置を含む）を、本文の文字の中の位置にする */
-function positionOf({
+const positionOf = ({
   collected,
   container,
   offset,
@@ -46,7 +46,7 @@ function positionOf({
   collected: CommentText;
   container: Node;
   offset: number;
-}): number {
+}): number => {
   const hit = collected.nodes.find(({ node }) => node === container);
   if (hit) {
     return hit.start + offset;
@@ -59,17 +59,17 @@ function positionOf({
     ({ node }) => point.comparePoint(node, 0) > 0,
   );
   return after ? after.start : collected.text.length;
-}
+};
 
 /** 範囲の文字と、範囲の前後の本文の文字から、コメントの下書きを作る */
-export function draftFromRange(options: {
+export const draftFromRange = (options: {
   /** 範囲の要素 */
   root: HTMLElement;
   /** 選んだ範囲 */
   range: Range;
   /** コメントの本文 */
   body: string;
-}): MdmarkCommentDraft {
+}): MdmarkCommentDraft => {
   const { root, range, body } = options;
   const collected = commentText(root);
   let start = positionOf({
@@ -95,7 +95,7 @@ export function draftFromRange(options: {
     suffix: collected.text.slice(end, end + CONTEXT_CHARS).trimEnd(),
     body: body.trim(),
   };
-}
+};
 
 /** 本文の文字に付ける箇所と、そこに付くコメント */
 export type CommentAnchor = {
@@ -108,13 +108,13 @@ export type CommentAnchor = {
 };
 
 /** `quote` が本文に現れる位置を全て返却する */
-function occurrences({
+const occurrences = ({
   text,
   quote,
 }: {
   text: string;
   quote: string;
-}): number[] {
+}): number[] => {
   const positions: number[] = [];
   for (
     let found = text.indexOf(quote);
@@ -124,31 +124,31 @@ function occurrences({
     positions.push(found);
   }
   return positions;
-}
+};
 
 /** コメント 1 つの `quote` の始まりの位置を探す。前後の文字を含めて一致する最初の位置、無ければ `quote` が 1 か所だけ一致する位置。見つからなければ `undefined` */
-function findStart({
+const findStart = ({
   text,
   comment,
 }: {
   text: string;
   comment: MdmarkComment;
-}): number | undefined {
+}): number | undefined => {
   const full = text.indexOf(comment.prefix + comment.quote + comment.suffix);
   if (full >= 0) {
     return full + comment.prefix.length;
   }
   const only = occurrences({ text, quote: comment.quote });
   return only.length === 1 ? only[0] : undefined;
-}
+};
 
 /** 空白と `ignore` の文字を除いた文字と、除いた文字のコード単位ごとの除く前の位置を返却する */
-export function stripForMatch(options: {
+export const stripForMatch = (options: {
   /** 除く前の文字 */
   text: string;
   /** 空白のほかに除外する文字 */
   ignore: string;
-}): { text: string; positions: number[] } {
+}): { text: string; positions: number[] } => {
   const ignored = new Set(options.ignore);
   const positions: number[] = [];
   let text = "";
@@ -163,10 +163,10 @@ export function stripForMatch(options: {
     position += char.length;
   }
   return { text, positions };
-}
+};
 
 /** コメント 1 つの箇所を探す。`matchIgnore` があれば、除いた本文の文字 `stripped` の中で、コメントから空白と除外する文字を除いて探し、除く前の位置に戻す。除いた `quote` が空か、見つからなければ `undefined` */
-function findRange({
+const findRange = ({
   text,
   comment,
   match,
@@ -176,7 +176,7 @@ function findRange({
   match:
     | { ignore: string; stripped: { text: string; positions: number[] } }
     | undefined;
-}): { start: number; end: number } | undefined {
+}): { start: number; end: number } | undefined => {
   if (match === undefined) {
     const start = findStart({ text, comment });
     return start === undefined
@@ -203,17 +203,17 @@ function findRange({
     start: stripped.positions[start] ?? 0,
     end: (stripped.positions[end - 1] ?? 0) + 1,
   };
-}
+};
 
 /** 本文の文字の中で、コメントごとに箇所を探し、同じ箇所のコメントをまとめ、見つからないものを分ける */
-export function locateComments(options: {
+export const locateComments = (options: {
   /** 本文の文字 */
   text: string;
   /** 読み込んだコメント */
   comments: MdmarkComment[];
   /** 比べる前に、空白のほかに除外する文字。省くと除外しない */
   matchIgnore?: string;
-}): { anchors: CommentAnchor[]; orphans: MdmarkComment[] } {
+}): { anchors: CommentAnchor[]; orphans: MdmarkComment[] } => {
   const { text, comments, matchIgnore } = options;
   const orphans: MdmarkComment[] = [];
   const found = new Map<string, CommentAnchor>();
@@ -252,4 +252,4 @@ export function locateComments(options: {
     }
   }
   return { anchors, orphans };
-}
+};

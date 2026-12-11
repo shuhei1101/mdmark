@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 /** アーキテクチャ図を描いて付ける */
-async function setUp() {
+const setUp = async () => {
   const { attachMapArchitecture } = await loadArchView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -36,7 +36,7 @@ async function setUp() {
     }),
   );
   return root;
-}
+};
 
 /** 要素の配置の矩形（style の left・top・width・height） */
 const rectOf = (element: HTMLElement | null) => {

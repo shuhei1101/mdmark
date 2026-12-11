@@ -7,10 +7,12 @@ const loadScroller = () =>
 const elements: HTMLElement[] = [];
 
 /** 高さ 600px の縦にスクロールする枠の中に、指定した高さの中身を入れてページに配置し、中身を返却する */
-function createBox(innerHeight: number): {
+const createBox = (
+  innerHeight: number,
+): {
   box: HTMLElement;
   inner: HTMLElement;
-} {
+} => {
   const box = document.createElement("div");
   box.style.height = "600px";
   box.style.overflowY = "auto";
@@ -20,7 +22,7 @@ function createBox(innerHeight: number): {
   document.body.append(box);
   elements.push(box);
   return { box, inner };
-}
+};
 
 afterEach(() => {
   for (const element of elements.splice(0)) {

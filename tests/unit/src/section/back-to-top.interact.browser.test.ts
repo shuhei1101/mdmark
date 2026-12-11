@@ -21,7 +21,7 @@ const elements: HTMLElement[] = [];
 const detachers: Array<() => void> = [];
 
 /** 高さ DOCUMENT_HEIGHT の段落を持つ、描く先の要素をページの先頭に配置する */
-function createElement(): HTMLElement {
+const createElement = (): HTMLElement => {
   const el = document.createElement("div");
   el.className = "mdmark";
   const paragraph = document.createElement("p");
@@ -31,18 +31,18 @@ function createElement(): HTMLElement {
   document.body.prepend(el);
   elements.push(el);
   return el;
-}
+};
 
 /** 描く先の要素に先頭へ戻るボタンを付け、後始末のために削除する関数を記録する */
-async function attach(el: HTMLElement, content: HTMLElement = el) {
+const attach = async (el: HTMLElement, content: HTMLElement = el) => {
   const { attachBackToTop } = await loadBackToTop();
   const detach = attachBackToTop({ el, content });
   detachers.push(detach);
   return detach;
-}
+};
 
 /** 描く先の要素の中のボタンを返却する（無ければ例外） */
-function findButton(el: HTMLElement): HTMLButtonElement {
+const findButton = (el: HTMLElement): HTMLButtonElement => {
   const button = el.querySelector<HTMLButtonElement>(
     ":scope > button.mdmark-back-to-top",
   );
@@ -50,30 +50,30 @@ function findButton(el: HTMLElement): HTMLButtonElement {
     throw new Error("先頭へ戻るボタンが無い");
   }
   return button;
-}
+};
 
 /** 次の 2 フレームを待つ（スクロールの受け取りと、予約した再配置のフレーム） */
-async function nextFrames(): Promise<void> {
+const nextFrames = async (): Promise<void> => {
   for (let count = 0; count < 2; count += 1) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-}
+};
 
 /** ページを指定の量までスクロールし、再配置を待つ */
-async function scrollPage(top: number): Promise<void> {
+const scrollPage = async (top: number): Promise<void> => {
   document.documentElement.scrollTop = top;
   window.dispatchEvent(new Event("scroll"));
   await nextFrames();
-}
+};
 
 /** 部品の左端から、ボタンをずらした先の右の位置（画面の右端からの px）を返却する */
-function avoidedRight(obstacle: HTMLElement): string {
+const avoidedRight = (obstacle: HTMLElement): string => {
   const { left } = obstacle.getBoundingClientRect();
   return `${document.documentElement.clientWidth - left + 8}px`;
-}
+};
 
 /** `matchMedia` を、動きを減らす設定に該当するかを決めた偽物に替える */
-function fakeReducedMotion(reduce: boolean): void {
+const fakeReducedMotion = (reduce: boolean): void => {
   window.matchMedia = vi.fn(
     (query: string) =>
       ({
@@ -83,7 +83,7 @@ function fakeReducedMotion(reduce: boolean): void {
         removeEventListener: () => {},
       }) as unknown as MediaQueryList,
   );
-}
+};
 
 beforeEach(async () => {
   // ボタンの `position: fixed` と大きさは mdmark の CSS で決まる

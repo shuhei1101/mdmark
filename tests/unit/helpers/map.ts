@@ -117,11 +117,11 @@ export const CONFIG = {
 };
 
 /** map の範囲の Markdown を組み立てる */
-export function mapRange(options: {
+export const mapRange = (options: {
   args?: string;
   mermaid?: string;
   data?: string;
-}): string {
+}): string => {
   const open =
     options.args === undefined
       ? "<!-- map -->"
@@ -133,7 +133,7 @@ export function mapRange(options: {
   const data =
     options.data === undefined ? "" : `\n<!-- map-data: ${options.data} -->\n`;
   return `${open}${block}${data}\n<!-- /map -->\n`;
-}
+};
 
 /** ER 図（テーブル 5・関連 5。モック `docs/mock/refs/531/assets/samples.js` の `ER` と同じ） */
 export const ER = `erDiagram

@@ -40,7 +40,7 @@ const BUILD_BASE = [
 ];
 
 /** 設定ファイルの中身を作る */
-function createConfig(buildLines: string[]): string {
+const createConfig = (buildLines: string[]): string => {
   return [
     "index: index.yaml",
     "libraries:",
@@ -49,13 +49,13 @@ function createConfig(buildLines: string[]): string {
     ...buildLines,
     "",
   ].join("\n");
-}
+};
 
 /** 見本の文書群を作る: 入口 `README.md`・用語集の表を持つ `用語集.md`・外部ライブラリのマーカーと画像を持つ `使い方/guide.md` と、3 つを記載した索引 */
-async function createSampleDir(options?: {
+const createSampleDir = async (options?: {
   buildLines?: string[];
   readme?: string;
-}): Promise<string> {
+}): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles({
     root: dir,
@@ -97,7 +97,7 @@ async function createSampleDir(options?: {
     },
   });
   return dir;
-}
+};
 
 // 3 つの文書を、文書をまたぐ用語と被参照が有効になる 1 枚にまとめる（正常系）
 test("test_normal", async () => {
@@ -407,7 +407,7 @@ test("test_normal_when_page_settings_per_document", async () => {
 });
 
 /** 2 つの文書が同じ画像と別々の動画・音声を指すフォルダを作る */
-async function createMediaDir(): Promise<string> {
+const createMediaDir = async (): Promise<string> => {
   const dir = await createTempDir();
   const media = await readMediaSamples();
   await writeFiles({
@@ -445,7 +445,7 @@ async function createMediaDir(): Promise<string> {
     },
   });
   return dir;
-}
+};
 
 // 2 つの文書が指す同じ画像を 1 回だけ埋め、動画・音声を出力の隣のフォルダへコピーする（正常系（画像・動画・音声を埋める））
 test("test_normal_when_media_embedded", async () => {
@@ -774,7 +774,7 @@ test("test_normal_when_mermaid_embedded", async () => {
 }, 240_000);
 
 /** 段落 200 個を持ち、100 個目の段落に b.md へのリンクを持つ a.md（entry）と、段落 200 個の末尾に a.md へのリンクを持つ b.md をまとめたフォルダを作る */
-async function createLongDir(): Promise<string> {
+const createLongDir = async (): Promise<string> => {
   const dir = await createTempDir();
   const paragraphs = (link: { at: number; text: string }) =>
     Array.from({ length: 200 }, (...[_, index]) =>
@@ -795,36 +795,36 @@ async function createLongDir(): Promise<string> {
     },
   });
   return dir;
-}
+};
 
 /** 開いている文書の h1 がその文字を持つまで待つ */
-async function waitForTitle({
+const waitForTitle = async ({
   page,
   title,
 }: {
   page: Page;
   title: string;
-}): Promise<void> {
+}): Promise<void> => {
   await page.waitForFunction(
     (text) =>
       document.querySelector("article.zq h1")?.textContent?.includes(text),
     title,
   );
-}
+};
 
 /** `scrollY` がその値（±1px）になるまで待つ */
-async function waitForScrollY({
+const waitForScrollY = async ({
   page,
   y,
 }: {
   page: Page;
   y: number;
-}): Promise<void> {
+}): Promise<void> => {
   await page.waitForFunction(
     (expected) => Math.abs(window.scrollY - expected) <= 1,
     y,
   );
-}
+};
 
 // 文書間のリンクで移ってから戻る・進むと、その履歴の項目を離れたときのスクロール位置で描く（正常系（戻る・進むで離れたときの位置に戻る））
 test("test_normal_when_back_forward_restore_scroll", async () => {
@@ -1248,12 +1248,12 @@ test("test_normal_when_map_config", async () => {
 }, 180_000);
 
 /** 隠す書き出しの結合テストのフォルダを 2 つ作り、隠したまとめと `--keep-traces` のまとめを書き出す */
-async function buildBothTraces(): Promise<{
+const buildBothTraces = async (): Promise<{
   hiddenDir: string;
   keptDir: string;
   hidden: Awaited<ReturnType<typeof runCli>>;
   kept: Awaited<ReturnType<typeof runCli>>;
-}> {
+}> => {
   const hiddenDir = await createTempDir();
   const keptDir = await createTempDir();
   for (const dir of [hiddenDir, keptDir]) {
@@ -1263,10 +1263,10 @@ async function buildBothTraces(): Promise<{
   const hidden = await runCli({ args: ["build"], cwd: hiddenDir });
   const kept = await runCli({ args: ["build", "--keep-traces"], cwd: keptDir });
   return { hiddenDir, keptDir, hidden, kept };
-}
+};
 
 /** CSP を付けて開き、入口の文書の mermaid の図と拡張が描かれるまで待つ */
-async function openBundleTraces(file: string) {
+const openBundleTraces = async (file: string) => {
   const opened = await browser.openWithCsp(file);
   await opened.page.waitForSelector(
     'article figure[data-diagram="mermaid"] svg[aria-roledescription]',
@@ -1281,7 +1281,7 @@ async function openBundleTraces(file: string) {
         ?.textContent?.includes("greet:利用者") === true,
   );
   return opened;
-}
+};
 
 // 隠さない書き出しを指定しないとき、文書をHTMLに書き出すと同じく隠し、ファイル名に mdmark を含む文書へも行き来できる（正常系（mdmark を使用していることを隠す））
 test("test_normal_when_traces_hidden", async () => {

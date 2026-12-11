@@ -3,7 +3,7 @@ import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 import { renderDoc } from "../../helpers/render.ts";
 
 /** 表のマーカーと見出し・行から、マーカーで囲んだ表の Markdown を作る */
-function treeTable(mark: Record<string, unknown>, rows: string[]): string {
+const treeTable = (mark: Record<string, unknown>, rows: string[]): string => {
   return [
     `<!-- table: ${JSON.stringify(mark)} -->`,
     "",
@@ -12,19 +12,19 @@ function treeTable(mark: Record<string, unknown>, rows: string[]): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 階層の表の行の開始タグを、並んだ順に返却する */
-function treeRows(html: string): string[] {
+const treeRows = (html: string): string[] => {
   return findTags(html, "mdmark-tree-row").filter((tag) =>
     tag.startsWith("<tr"),
   );
-}
+};
 
 /** 開始タグの属性の値を返却する（無ければ `undefined`） */
-function attr(tag: string, name: string): string | undefined {
+const attr = (tag: string, name: string): string | undefined => {
   return new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
-}
+};
 
 // 表に無い親の行を補い、行にパスと深さを付ける（正常系）
 test("test_decorate_tree_table", () => {

@@ -55,13 +55,13 @@ const createTempDir = useTempDirs();
 const packages = new Map<string, string>();
 
 /** 作業ツリーの `src`・`templates` と依存を一時フォルダへコピーし、`--version` でバージョンを埋めた `dist/cli.js` をビルドする */
-async function buildPackage({
+const buildPackage = async ({
   version,
   options,
 }: {
   version: string;
   options?: { develop?: boolean };
-}): Promise<string> {
+}): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-integration-upgrade-"));
   await cp(join(REPO_ROOT, "src"), join(root, "src"), { recursive: true });
   await cp(join(REPO_ROOT, "schemas"), join(root, "schemas"), {
@@ -112,7 +112,7 @@ async function buildPackage({
   }
   packages.set(options?.develop ? `${version}+develop` : version, root);
   return root;
-}
+};
 
 beforeAll(async () => {
   await buildPackage({ version: "v0.5.0" });
@@ -129,29 +129,29 @@ afterAll(async () => {
 });
 
 /** バージョンを埋めたパッケージの直下 */
-function packageOf(version: string): string {
+const packageOf = (version: string): string => {
   const root = packages.get(version);
   if (!root) {
     throw new Error(`${version} を埋めたパッケージが無い`);
   }
   return root;
-}
+};
 
 /** パッケージの `migrations/` と変更履歴を、テスト用のものに差し替える */
-async function setMigrations({
+const setMigrations = async ({
   pkg,
   files,
 }: {
   pkg: string;
   files: Record<string, string>;
-}): Promise<void> {
+}): Promise<void> => {
   await rm(join(pkg, "migrations"), { recursive: true, force: true });
   await rm(join(pkg, "docs"), { recursive: true, force: true });
   await writeFiles({ root: pkg, files });
-}
+};
 
 /** パッケージの `dist/cli.js` で `upgrade` を実行する。終了コードが 0 以外でも例外を投げず、結果を返却する */
-function runUpgrade({
+const runUpgrade = ({
   pkg,
   options,
 }: {
@@ -162,7 +162,7 @@ function runUpgrade({
     stdin?: string;
     env?: Record<string, string>;
   };
-}): Promise<CliResult> {
+}): Promise<CliResult> => {
   return new Promise((resolveResult) => {
     const child = execFile(
       process.execPath,
@@ -179,7 +179,7 @@ function runUpgrade({
     );
     child.stdin?.end(options.stdin ?? "");
   });
-}
+};
 
 /** 手元のバージョンが古い設定（コメントと、点検が拒まない最上位の知らないキー `legacy` を持つ） */
 const OLD_CONFIG = [
@@ -225,7 +225,7 @@ const STEPS_V040 = [
 ].join("\n");
 
 /** v0.5.0 の手順: 文書のマーカーを書き換える（`destructive` を付けるときは先頭に追加する） */
-function stepsV050(destructive = false): string {
+const stepsV050 = (destructive = false): string => {
   return [
     "steps:",
     "  - op: replace_mark",
@@ -235,7 +235,7 @@ function stepsV050(destructive = false): string {
     "    to: <!-- callout -->",
     "",
   ].join("\n");
-}
+};
 
 /** テスト用の変更履歴（v0.3.0・v0.4.0・v0.5.0 の行） */
 const CHANGELOG = [
@@ -250,49 +250,51 @@ const CHANGELOG = [
 ].join("\n");
 
 /** 変更履歴と、v0.4.0・v0.5.0 の手順を持つパッケージのファイル */
-function migrationFiles(options?: {
+const migrationFiles = (options?: {
   stepsV050?: string;
   extra?: Record<string, string>;
-}): Record<string, string> {
+}): Record<string, string> => {
   return {
     "migrations/v0.4.0/steps.yaml": STEPS_V040,
     "migrations/v0.5.0/steps.yaml": options?.stepsV050 ?? stepsV050(),
     "docs/guide/変更履歴.mark.md": CHANGELOG,
     ...options?.extra,
   };
-}
+};
 
 /** 手元のフォルダを作り、その場所を返却する */
-async function createWork(config = OLD_CONFIG): Promise<string> {
+const createWork = async (config = OLD_CONFIG): Promise<string> => {
   const dir = await createTempDir();
   await writeFiles({
     root: dir,
     files: { "mdmark.config.yaml": config, ...WORK_FILES },
   });
   return dir;
-}
+};
 
 /** 手元のフォルダの設定と文書を読み込む */
-async function readWork(dir: string): Promise<{
+const readWork = async (
+  dir: string,
+): Promise<{
   config: string;
   a: string;
   b: string;
-}> {
+}> => {
   return {
     config: await readFile(join(dir, "mdmark.config.yaml"), "utf8"),
     a: await readFile(join(dir, "docs", "a.md"), "utf8"),
     b: await readFile(join(dir, "docs", "b.md"), "utf8"),
   };
-}
+};
 
 /** 設定・索引・文書が実行する前と同じ中身で、`.mdmark/` が無いことを確認する */
-async function expectUntouched(dir: string, config = OLD_CONFIG) {
+const expectUntouched = async (dir: string, config = OLD_CONFIG) => {
   const work = await readWork(dir);
   expect(work.config).toBe(config);
   expect(work.a).toBe(WORK_FILES["docs/a.md"]);
   expect(work.b).toBe(WORK_FILES["docs/b.md"]);
   expect(existsSync(join(dir, ".mdmark"))).toBe(false);
-}
+};
 
 // 2 つのバージョンの手順をバージョンの順に当て、点検に合格してバージョンを書き換える（正常系）
 test("test_normal", async () => {
@@ -1373,13 +1375,13 @@ test("test_error_when_develop_build_has_unreleased_steps", async () => {
 });
 
 /** 文書のマーカー `<!-- note -->` を `<!-- callout -->` に書き換えた後、終了コードで終わる `call` のスクリプト（設定を Schema で検めずに読む移行のスクリプトの代わり） */
-function rewriteScript({
+const rewriteScript = ({
   paths,
   exitCode,
 }: {
   paths: string[];
   exitCode: number;
-}): string {
+}): string => {
   return [
     'import { readFile, writeFile } from "node:fs/promises";',
     `for (const path of ${JSON.stringify(paths)}) {`,
@@ -1389,7 +1391,7 @@ function rewriteScript({
     `process.exit(${exitCode});`,
     "",
   ].join("\n");
-}
+};
 
 /** 文書を書き換える `call` の手順（`files: [documents]`） */
 const CALL_DOCUMENTS_STEPS = [

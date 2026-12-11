@@ -31,7 +31,7 @@ type IndexSchema = SchemaObject & {
 };
 
 /** JSON Schema のキー 1 つを、`INDEX_SHAPE` と同じ型の記載方法（`string[]` など）にする */
-function shapeType(key: string, property: SchemaProperty): string {
+const shapeType = (key: string, property: SchemaProperty): string => {
   if (property.type === "array") {
     if (property.items?.anyOf !== undefined) {
       return key === "related" ? "doc_related" : "doc_tags";
@@ -39,12 +39,12 @@ function shapeType(key: string, property: SchemaProperty): string {
     return property.items?.type === "string" ? "string[]" : "array";
   }
   return property.type ?? "";
-}
+};
 
 /** JSON Schema の要素を、`INDEX_SHAPE` の 1 要素と同じ構造（キーから型と必須か）にする */
-function shapeOf(
+const shapeOf = (
   schema: SchemaObject,
-): Record<string, { type: string; required: boolean }> {
+): Record<string, { type: string; required: boolean }> => {
   const required = new Set(schema.required ?? []);
   return Object.fromEntries(
     Object.entries(schema.properties ?? {}).map(([key, property]) => [
@@ -52,7 +52,7 @@ function shapeOf(
       { type: shapeType(key, property), required: required.has(key) },
     ]),
   );
-}
+};
 
 // 合う索引はそのまま返却し、合わない場所が無い（正常系）
 test("test_normalize_index", async () => {

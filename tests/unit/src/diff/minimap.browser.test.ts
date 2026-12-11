@@ -12,10 +12,10 @@ const detaches: (() => void)[] = [];
 const originalMatchMedia = window.matchMedia;
 
 /** 差分の行の並びを作り、`kinds` の位置の行を削除した行・追加した行にする */
-function createLines(
+const createLines = (
   count: number,
   kinds: Record<number, "del" | "add">,
-): HTMLElement {
+): HTMLElement => {
   const lines = document.createElement("div");
   lines.className = "mdmark-diff-lines";
   for (let index = 0; index < count; index += 1) {
@@ -27,40 +27,40 @@ function createLines(
     lines.append(line);
   }
   return lines;
-}
+};
 
 /** 要素をページの末尾に配置する */
-function place<T extends HTMLElement>(element: T, parent?: HTMLElement): T {
+const place = <T extends HTMLElement>(element: T, parent?: HTMLElement): T => {
   (parent ?? document.body).append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** ミニマップを付け、後始末のために削除する関数を記録する */
-async function attachTracked(lines: HTMLElement): Promise<() => void> {
+const attachTracked = async (lines: HTMLElement): Promise<() => void> => {
   const { attachMinimap } = await loadMinimap();
   const detach = attachMinimap(lines);
   detaches.push(detach);
   return detach;
-}
+};
 
 /** `document.body` の直下にある帯を返却する */
-function findBands(): HTMLElement[] {
+const findBands = (): HTMLElement[] => {
   return [
     ...document.body.querySelectorAll<HTMLElement>(
       ":scope > .mdmark-diff-minimap",
     ),
   ];
-}
+};
 
 /** 帯のマーカーを種類ごとに数える */
-function countMarks(band: HTMLElement, kind: "del" | "add"): number {
+const countMarks = (band: HTMLElement, kind: "del" | "add"): number => {
   return band.querySelectorAll(`.mdmark-diff-minimap-mark[data-kind="${kind}"]`)
     .length;
-}
+};
 
 /** 帯の上の位置（上端からの割合）でポインターを押したことにする */
-function pressBand(band: HTMLElement, ratio: number): void {
+const pressBand = (band: HTMLElement, ratio: number): void => {
   // 合成したイベントには押されているポインターが無いため、捕まえる操作は偽物に替える
   band.setPointerCapture = vi.fn();
   band.hasPointerCapture = vi.fn(() => true);
@@ -73,7 +73,7 @@ function pressBand(band: HTMLElement, ratio: number): void {
       clientY: rect.top + rect.height * ratio,
     }),
   );
-}
+};
 
 beforeEach(() => {
   // 帯の `position: fixed` と幅は mdmark の CSS で決まる

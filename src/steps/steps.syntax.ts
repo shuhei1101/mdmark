@@ -16,22 +16,24 @@ import {
 } from "../shared/tokens.syntax.ts";
 
 /** ステップのマーカーの設定の `collapse` を読み込む */
-export function readStepsOptions(mark: Mark): {
+export const readStepsOptions = (
+  mark: Mark,
+): {
   collapse: CollapseMode;
   title?: string | undefined;
-} {
+} => {
   const { collapse, title } = readCollapse(mark.options);
   return { collapse, ...(title === undefined ? {} : { title }) };
-}
+};
 
 /** 入れ子を除く、手順の `ol` の項目の数を数える */
-function itemCount({
+const itemCount = ({
   tokens,
   listOpen,
 }: {
   tokens: Token[];
   listOpen: number;
-}): number {
+}): number => {
   const level = tokens[listOpen]?.level ?? 0;
   let count = 0;
   for (let index = listOpen + 1; index < tokens.length; index++) {
@@ -44,16 +46,16 @@ function itemCount({
     }
   }
   return count;
-}
+};
 
 /** steps の開きのマーカー 1 つの範囲の手順のリストに class を付け、折り畳みに入れ、次に読むトークンの 1 つ前の位置を返却する */
-function buildStepsAt({
+const buildStepsAt = ({
   state,
   range,
 }: {
   state: StateCore;
   range: { index: number; mark: Mark; out: Token[] };
-}): number {
+}): number => {
   const { index, mark, out } = range;
   const tokens = state.tokens;
   const token = tokens[index];
@@ -106,10 +108,10 @@ function buildStepsAt({
   out.push(...tokens.slice(listStart, listClose + 1));
   out.push(ownBlock({ state, html: tail }));
   return listClose;
-}
+};
 
 /** `steps` がオンなら、`steps` の範囲の最初の番号付きリスト（入れ子は除く）の `ol` に class `mdmark-steps` を付ける。`closed`・`open` なら折り畳みに入れる。読み込めない指定と、番号付きリストが無いときは警告を差し込む */
-export function buildSteps(state: StateCore): void {
+export const buildSteps = (state: StateCore): void => {
   if (!featureOn({ state, name: "steps" })) {
     return;
   }
@@ -127,4 +129,4 @@ export function buildSteps(state: StateCore): void {
     index = buildStepsAt({ state, range: { index, mark, out } });
   }
   state.tokens = out;
-}
+};

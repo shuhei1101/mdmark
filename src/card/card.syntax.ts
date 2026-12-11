@@ -50,15 +50,15 @@ export type CardSpec = {
 };
 
 /** リンク先のパス（クエリとフラグメントを除く）の拡張子を小文字で返却する */
-function extensionOf(href: string): string {
+const extensionOf = (href: string): string => {
   const path = href.split(/[?#]/, 1)[0] ?? "";
   const name = path.slice(path.lastIndexOf("/") + 1);
   const dot = name.lastIndexOf(".");
   return dot < 0 ? "" : name.slice(dot + 1).toLowerCase();
-}
+};
 
 /** リンク先の拡張子が添付の種類にあれば `file`、`http`・`https` の URL なら `link` のカードの指定を返却する。カードにしないリンクは `undefined` */
-export function cardOf({
+export const cardOf = ({
   href,
   text,
   autolinked,
@@ -66,7 +66,7 @@ export function cardOf({
   href: string;
   text: string;
   autolinked: boolean;
-}): CardSpec | undefined {
+}): CardSpec | undefined => {
   if (href.startsWith("#")) {
     return undefined;
   }
@@ -79,12 +79,12 @@ export function cardOf({
   }
   const title = autolinked ? text.replace(WEB_URL_PATTERN, "") : text;
   return { kind: "link", href, title };
-}
+};
 
 /** 段落の行内の子が、前後の空白を除いてリンク 1 つだけなら、リンクの開きと記載した文字を返却する */
-function soleLinkOf(
+const soleLinkOf = (
   inline: Token | undefined,
-): { open: Token; text: string } | undefined {
+): { open: Token; text: string } | undefined => {
   const rest = (inline?.children ?? []).filter(
     (child) => !(child.type === "text" && child.content.trim() === ""),
   );
@@ -102,22 +102,22 @@ function soleLinkOf(
     return undefined;
   }
   return { open, text: inner.map((child) => child.content).join("") };
-}
+};
 
 /** 脚注と注記の定義の開きなら 1、閉じなら -1、それ以外は 0 */
-function definitionStep(token: Token): number {
+const definitionStep = (token: Token): number => {
   if (token.type === DEF_OPEN || token.type === ANNOTATION_DEF_OPEN) {
     return 1;
   }
   return token.type === DEF_CLOSE || token.type === ANNOTATION_DEF_CLOSE
     ? -1
     : 0;
-}
+};
 
 /** 段落の行内がリンク 1 つだけでカードになるなら、カードの指定（スキームの無いドメインの自動リンクは、後で文字に戻すためカードにしない） */
-function cardSpecOf(
+const cardSpecOf = (
   inline: Token | undefined,
-): ReturnType<typeof cardOf> | undefined {
+): ReturnType<typeof cardOf> | undefined => {
   const link = soleLinkOf(inline);
   if (!link) {
     return undefined;
@@ -131,10 +131,10 @@ function cardSpecOf(
     text: link.text,
     autolinked,
   });
-}
+};
 
 /** `cards` がオンなら、リンク 1 つだけの段落のうちカードになるものを、リンクと添付のカードに置き換える */
-export function buildCards(state: StateCore): void {
+export const buildCards = (state: StateCore): void => {
   if (!featureOn({ state, name: "cards" })) {
     return;
   }
@@ -157,4 +157,4 @@ export function buildCards(state: StateCore): void {
     index += 2;
   }
   state.tokens = out;
-}
+};

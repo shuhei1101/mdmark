@@ -4,13 +4,13 @@ import { toPureMarkdown } from "../../../src/markdown/pure-markdown.ts";
 import { renderDocument } from "../../../src/render/index.ts";
 
 /** 書き出しと同じく、Markdown を描いた結果と純粋な Markdown を持つ書き出しの中身の文書 1 つを作る */
-export async function renderedDoc(options: {
+export const renderedDoc = async (options: {
   path: string;
   title: string;
   markdown: string;
   config?: MdmarkConfig;
   aliases?: MdmarkAlias[];
-}) {
+}) => {
   const { path, title, markdown, config = {}, aliases } = options;
   const result = renderDocument({
     markdown,
@@ -30,4 +30,4 @@ export async function renderedDoc(options: {
     },
     pureMarkdown: pure.markdown,
   };
-}
+};

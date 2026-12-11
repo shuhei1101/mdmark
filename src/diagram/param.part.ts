@@ -18,29 +18,29 @@ const COPY_MESSAGES = {
 };
 
 /** スライダーの値を表の見出しの文字にする。小数の誤差は落とす */
-export function knobKey(value: number): string {
+export const knobKey = (value: number): string => {
   return String(Number(value.toFixed(10)));
-}
+};
 
 /** 今の値を 2 字下げの JSON にする: `{"{key}": {"name": "{label}", "value": {値}}}` */
-export function paramJson({
+export const paramJson = ({
   knob,
   value,
 }: {
   knob: MdmarkParamDefinition["knob"];
   value: number;
-}): string {
+}): string => {
   return JSON.stringify({ [knob.key]: { name: knob.label, value } }, null, 2);
-}
+};
 
 /** グラフの定義: 今の値と既定の値の 2 つの系列を、定義の `table` の点で描く */
-export function paramChart({
+export const paramChart = ({
   definition,
   value,
 }: {
   definition: MdmarkParamDefinition;
   value: number;
-}): MdmarkChartDefinition {
+}): MdmarkChartDefinition => {
   const { knob, table, chart } = definition;
   return {
     ...chart,
@@ -52,16 +52,16 @@ export function paramChart({
       },
     ],
   };
-}
+};
 
 /** コピーした結果の通知の中身（アイコンと文言） */
-export function renderCopyStatus(state: "copied" | "failed"): string {
+export const renderCopyStatus = (state: "copied" | "failed"): string => {
   const icon = iconSvg(state === "copied" ? "check" : "circle-alert");
   return `${icon}${escapeHtml(COPY_MESSAGES[state])}`;
-}
+};
 
 /** 操作できる部品を描く: タイトル・スライダー・今の値・写すボタン・通知し・写せなかったときの `pre` と、今の値と既定の値の系列のグラフ */
-export function renderParam({
+export const renderParam = ({
   definition,
   state,
 }: {
@@ -73,7 +73,7 @@ export function renderParam({
     copyLabel?: string;
     resizable?: boolean;
   };
-}): string {
+}): string => {
   const { knob } = definition;
   const value = state.value ?? knob.value;
   const copy = state.copy ?? "none";
@@ -90,4 +90,4 @@ export function renderParam({
     resizable: state.resizable !== false,
   });
   return `<div class="mdmark-param" role="group" aria-labelledby="${id}-title"><p class="mdmark-param-title" id="${id}-title">${escapeHtml(definition.title)}</p><div class="mdmark-param-controls"><div class="mdmark-param-knob"><label for="${id}-knob">${escapeHtml(knob.label)}</label><output for="${id}-knob" id="${id}-value">${value}</output><input type="range" id="${id}-knob" min="${knob.min}" max="${knob.max}" step="${knob.step}" value="${value}"><span class="mdmark-param-range" aria-hidden="true"><small>${knob.min}</small><small>${knob.max}</small></span></div><div class="mdmark-param-actions"><button class="mdmark-param-copy" type="button">${iconSvg("copy")}${escapeHtml(state.copyLabel ?? DEFAULT_LABELS.paramCopy)}</button>${status}</div>${fallback}</div>${chart}</div>`;
-}
+};

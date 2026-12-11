@@ -17,26 +17,26 @@ const loadAliasesModule = (): Promise<
 const createTempDir = useTempDirs();
 
 /** `command` の種類の行 */
-function row(
+const row = (
   paths: string[],
   extra: Record<string, unknown> = {},
-): Record<string, unknown> {
+): Record<string, unknown> => {
   return {
     id: "records",
     paths,
     alias_type: "command",
     ...extra,
   };
-}
+};
 
 /** 読み込んだ設定を作る */
-function createLoaded(dir: string, config: Record<string, unknown>) {
+const createLoaded = (dir: string, config: Record<string, unknown>) => {
   return {
     path: join(dir, "mdmark.config.yaml"),
     dir,
     config,
   } as unknown as LoadedConfig;
-}
+};
 
 // 行の paths の YAML を読み込んでエイリアスを作る（正常系）
 test("test_load_aliases", async () => {

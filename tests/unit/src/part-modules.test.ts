@@ -4,12 +4,12 @@ import { expect, test, vi } from "vitest";
 const loadPartModules = () => import("../../../src/part-modules.ts");
 
 /** 読み込んだ記録と読み込みの差し替えを空にした、部品のモジュールを読み込む処理を返却する */
-async function freshPartModules() {
+const freshPartModules = async () => {
   const partModules = await loadPartModules();
   partModules.partModules.clear();
   partModules.partModuleLoaders.clear();
   return partModules;
-}
+};
 
 /** ビューの部品のモジュールの構造 */
 const VIEW_MODULE = { drawView: () => () => {}, attachView: () => () => {} };
@@ -141,11 +141,11 @@ test("test_set_part_module_loader_when_replaced", async () => {
 });
 
 /** 読み込んだ記録・読み込みの差し替え・関数で読み込んだ mermaid の記録を空にした、部品のモジュールを読み込む処理を返却する */
-async function freshMermaidLoader() {
+const freshMermaidLoader = async () => {
   const partModules = await freshPartModules();
   partModules.mermaidByLoader.clear();
   return partModules;
-}
+};
 
 /** mermaid の `loader` が返却するモジュール */
 const MERMAID_MODULE = { default: {} };

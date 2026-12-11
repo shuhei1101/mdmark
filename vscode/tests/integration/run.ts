@@ -17,15 +17,15 @@ const TEST_COLOR_THEME = "Dark 2026";
 const EXTENSION_PATH = resolve(import.meta.dirname, "..", "..");
 
 /** 127.0.0.1 の空きポートで待ち受け、そのポートを返却する */
-async function listen(server: Server): Promise<number> {
+const listen = async (server: Server): Promise<number> => {
   await new Promise<void>((resolveListen) => {
     server.listen(0, "127.0.0.1", resolveListen);
   });
   return (server.address() as AddressInfo).port;
-}
+};
 
 /** 代役の配信（このブランチでビルドした mdmark の配布物とタグ一覧）を起動し、`TEST_VSCODE_VERSIONS` のそれぞれで `runTests` を呼ぶ */
-export async function runIntegrationTests(): Promise<void> {
+export const runIntegrationTests = async (): Promise<void> => {
   const stub: Parameters<typeof createStubServer>[0]["stub"] = {
     tags: ["v0.10.0"],
     mode: { tags: "ok", dist: "ok" },
@@ -81,7 +81,7 @@ export async function runIntegrationTests(): Promise<void> {
     await rm(workspacePath, { recursive: true, force: true });
     await built.dispose();
   }
-}
+};
 
 // `node tests/integration/run.ts` で入口として実行されたときだけ実行する。どれかが落ちたら終了コードを 1 にする
 if (import.meta.main) {

@@ -13,13 +13,13 @@ const SAMPLE_BLOCKS: string[] = [
 ].map((match) => match[1] ?? "");
 
 /** 見本の `json` のコードブロックのうち、`key` のキーを持つ最初の中身を返却する */
-function block(key: string): string {
+const block = (key: string): string => {
   const text = SAMPLE_BLOCKS.find((item) => item.includes(`"${key}"`));
   if (text === undefined) {
     throw new Error(`見本に ${key} を持つ定義が無い`);
   }
   return text;
-}
+};
 
 /** 見本のグラフの定義（`reply-time`）の JSON */
 export const REPLY_TIME_TEXT: string = block("series");
@@ -28,12 +28,12 @@ export const REPLY_TIME_TEXT: string = block("series");
 export const STRENGTH_TEXT: string = block("knob");
 
 /** 定義の JSON を読み込んだ値 */
-export function parsed<T>(text: string): T {
+export const parsed = <T>(text: string): T => {
   return JSON.parse(text) as T;
-}
+};
 
 /** 部品のマーカーで囲んだ文書にする */
-export function wrapDirective(directive: string, json: string): string {
+export const wrapDirective = (directive: string, json: string): string => {
   return [
     `<!-- ${directive} -->`,
     "",
@@ -44,7 +44,7 @@ export function wrapDirective(directive: string, json: string): string {
     `<!-- /${directive} -->`,
     "",
   ].join("\n");
-}
+};
 
 /** モックの `judgement-auto` から座標・`points`・`width`・`height` を除き、線に `from`・`to` を追加した定義の JSON */
 export const JUDGEMENT_AUTO_TEXT: string = JSON.stringify({

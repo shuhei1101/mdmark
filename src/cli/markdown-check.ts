@@ -37,7 +37,7 @@ const KEY_PART_PATTERN = /([^.[\]]+)|\[(\d+)\]/g;
 const KEY_PATH_PATTERN = /^[^.[\]]+(?:\[\d+\])*(?:\.[^.[\]]+(?:\[\d+\])*)*$/;
 
 /** 同じ行のずれを並べる順（警告・知らないマーカーとスキップした引数・map のずれ） */
-function issueRank(issue: CheckIssue): number {
+const issueRank = (issue: CheckIssue): number => {
   if (
     issue.kind === "diagram_invalid" ||
     issue.kind === "retired_diagram" ||
@@ -48,17 +48,17 @@ function issueRank(issue: CheckIssue): number {
   return issue.kind === "unknown_mark" || issue.kind === "unknown_mark_arg"
     ? 1
     : 2;
-}
+};
 
 /** キーのパスを、マップのキーの文字と配列の位置の並びに分ける */
-function splitKeyPath(key: string): Array<string | number> {
+const splitKeyPath = (key: string): Array<string | number> => {
   return [...key.matchAll(KEY_PART_PATTERN)].map((match) =>
     match[2] === undefined ? (match[1] ?? "") : Number(match[2]),
   );
-}
+};
 
 /** たどったキーのパスの文字（`items[0]`） */
-function joinKeyPath(parts: Array<string | number>): string {
+const joinKeyPath = (parts: Array<string | number>): string => {
   return parts
     .map((...[part, position]) =>
       typeof part === "number"
@@ -68,10 +68,10 @@ function joinKeyPath(parts: Array<string | number>): string {
           : `.${part}`,
     )
     .join("");
-}
+};
 
 /** 値の YAML の型の名前（文字列でないときの通知に記載する） */
-function nodeTypeName(node: Node | null | undefined): string {
+const nodeTypeName = (node: Node | null | undefined): string => {
   if (isMap(node)) {
     return "マップ";
   }
@@ -82,16 +82,16 @@ function nodeTypeName(node: Node | null | undefined): string {
     return node.value === null ? "null" : typeof node.value;
   }
   return "値なし";
-}
+};
 
 /** YAML のファイルを読み込み、文書と行の数え方を返却する。開けない・YAML として読めないときは例外を投げる */
-async function readYamlDocument({
+const readYamlDocument = async ({
   path,
   name,
 }: {
   path: string;
   name: string;
-}): Promise<{ document: Document.Parsed; lineCounter: LineCounter }> {
+}): Promise<{ document: Document.Parsed; lineCounter: LineCounter }> => {
   let text: string;
   try {
     text = await readFile(path, "utf8");
@@ -111,15 +111,15 @@ async function readYamlDocument({
     );
   }
   return { document, lineCounter };
-}
+};
 
 /** キーのパスをたどる 1 歩: 配列の要素かマップのキーへ進み、進んだ値と、値を持つキーの位置を返却する。たどれなければ例外を投げる */
-function stepKeyPath(options: {
+const stepKeyPath = (options: {
   node: Node | null | undefined;
   part: string | number;
   /** ずれの文言の、ファイル名・キーのパス・たどった親 */
   names: { name: string; key: string; parent: string };
-}): { node: Node | null | undefined; offset: number | undefined } {
+}): { node: Node | null | undefined; offset: number | undefined } => {
   const { node, part } = options;
   const { name, key, parent } = options.names;
   if (typeof part === "number") {
@@ -154,13 +154,13 @@ function stepKeyPath(options: {
     node: pair.value as Node | null,
     offset: (pair.key as Scalar).range?.[0],
   };
-}
+};
 
 /** YAML のファイルを読み込み、キーのパスをたどって文字列の値と、値の中の行（1 から）をファイルの行（1 から）に置き換える関数を返却する */
-export async function readYamlKey(options: {
+export const readYamlKey = async (options: {
   path: string;
   key: string;
-}): Promise<{ value: string; lineOf: (line: number) => number }> {
+}): Promise<{ value: string; lineOf: (line: number) => number }> => {
   const { path, key } = options;
   const name = basename(path);
   const { document, lineCounter } = await readYamlDocument({ path, name });
@@ -189,14 +189,14 @@ export async function readYamlKey(options: {
     value: node.value,
     lineOf: valueLineOf({ node, lineCounter, keyOffset }),
   };
-}
+};
 
 /** 値の行から YAML のファイルの行を返却する関数。ブロックスカラーは値の行ごと、それ以外は値を持つキーの行 */
-function valueLineOf(options: {
+const valueLineOf = (options: {
   node: Scalar;
   lineCounter: LineCounter;
   keyOffset: number;
-}): (line: number) => number {
+}): ((line: number) => number) => {
   const { node, lineCounter, keyOffset } = options;
   const block =
     node.type === Scalar.BLOCK_LITERAL || node.type === Scalar.BLOCK_FOLDED;
@@ -207,16 +207,16 @@ function valueLineOf(options: {
   }
   const keyLine = lineCounter.linePos(keyOffset).line;
   return () => keyLine;
-}
+};
 
 /** `cwd` から上へ探した設定ファイル（`config` を指定すればそのファイル）を読み込む。`config` を指定せずに見つからなければ `undefined` */
-async function readConfigIfAny({
+const readConfigIfAny = async ({
   cwd,
   config,
 }: {
   cwd: string;
   config: string | undefined;
-}): Promise<LoadedConfig | undefined> {
+}): Promise<LoadedConfig | undefined> => {
   let path: string;
   try {
     path = await findConfigFile({ cwd, explicit: config });
@@ -232,10 +232,10 @@ async function readConfigIfAny({
     file: basename(path),
   });
   return { path, dir: read.dir, config: validated };
-}
+};
 
 /** 点検する Markdown と、ずれの `file`・行の直し方。`--file` は YAML のキーの値、それ以外は `--text` の文字列 */
-async function readMarkdownSource({
+const readMarkdownSource = async ({
   options,
   loaded,
 }: {
@@ -250,7 +250,7 @@ async function readMarkdownSource({
   markdown: string;
   file: string;
   lineOf: (line: number) => number;
-}> {
+}> => {
   const { cwd } = options;
   if (options.file === undefined) {
     return {
@@ -268,14 +268,14 @@ async function readMarkdownSource({
       .join("/"),
     lineOf: read.lineOf,
   };
-}
+};
 
 /** 描いたときの警告のずれ。取り込み先を読み込まないため、include の取り込み先が無い警告は出さない。map の警告は checkMaps の項目ごとのずれにする */
-function markdownWarnings(options: {
+const markdownWarnings = (options: {
   markdown: string;
   config: CliConfig;
   file: string;
-}): CheckIssue[] {
+}): CheckIssue[] => {
   const { markdown, config, file } = options;
   return collectWarnings(markdown, {
     config: {
@@ -294,17 +294,17 @@ function markdownWarnings(options: {
           },
         ],
   );
-}
+};
 
 /** Markdown の文字列か、YAML のファイルのキーの値を、描いたときの記載の警告・スキップした記法のマーカーの引数・知らないマーカー・図の配置のずれにして返却する */
-export async function checkMarkdownSource(options: {
+export const checkMarkdownSource = async (options: {
   cwd: string;
   config?: string | undefined;
   text?: string | undefined;
   file?: string | undefined;
   key?: string | undefined;
   importCode: (code: string) => Promise<unknown>;
-}): Promise<CheckIssue[]> {
+}): Promise<CheckIssue[]> => {
   const { cwd, importCode } = options;
   const loaded = await readConfigIfAny({ cwd, config: options.config });
   const config: CliConfig = loaded?.config ?? {};
@@ -344,4 +344,4 @@ export async function checkMarkdownSource(options: {
       ...issue,
       where: String(lineOf(Number(issue.where))),
     }));
-}
+};

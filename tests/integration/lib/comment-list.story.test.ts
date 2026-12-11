@@ -13,22 +13,24 @@ const NARROW = { width: 390, height: 844 };
 const MIN_TARGET_PX = 24;
 
 /** コメントの一覧のストーリーを開く */
-function open({
+const open = ({
   id,
   viewport,
 }: {
   id: string;
   viewport?: { width: number; height: number };
-}): Promise<Page> {
+}): Promise<Page> => {
   return holder.openStory(`parts-commentlist--${id}`, viewport);
-}
+};
 
 /** 選択のバーの件数・すべて選択の状態・操作のボタンの押せるか */
-function barState(page: Page): Promise<{
+const barState = (
+  page: Page,
+): Promise<{
   count: string;
   all: { checked: boolean; indeterminate: boolean };
   actions: Array<{ label: string; disabled: boolean }>;
-}> {
+}> => {
   return page.evaluate(() => {
     const all = document.querySelector<HTMLInputElement>(
       "input[data-select-all]",
@@ -52,16 +54,16 @@ function barState(page: Page): Promise<{
       })),
     };
   });
-}
+};
 
 /** 選んだコメントの ID */
-function selectedIds(page: Page): Promise<string[]> {
+const selectedIds = (page: Page): Promise<string[]> => {
   return page
     .locator(".mdmark-comment-list-items input[type=checkbox]:checked")
     .evaluateAll((inputs) =>
       inputs.map((input) => (input as HTMLElement).dataset.id ?? ""),
     );
-}
+};
 
 // 2 つの文書の 3 件の一覧で開く（Default）
 test("test_default", async () => {
@@ -206,13 +208,15 @@ test("test_long_values", async () => {
 });
 
 /** 文書に紐付かないまとまり（先頭のまとまり）の状態 */
-function unanchoredGroup(page: Page): Promise<{
+const unanchoredGroup = (
+  page: Page,
+): Promise<{
   first: boolean;
   label: string | null;
   head: string | null;
   quotes: number;
   checks: string[];
-}> {
+}> => {
   return page.evaluate(() => {
     const group = document.querySelector(
       ".mdmark-comment-list-doc.is-unanchored",
@@ -234,7 +238,7 @@ function unanchoredGroup(page: Page): Promise<{
       ),
     };
   });
-}
+};
 
 // docId を持たない 2 件と 2 つの文書の 2 件の一覧で開く（Unanchored）
 test("test_unanchored", async () => {
@@ -288,13 +292,19 @@ test("test_unanchored_long", async () => {
 });
 
 /** 元に戻す行の状態 */
-function removedRow({ page, id }: { page: Page; id: string }): Promise<{
+const removedRow = ({
+  page,
+  id,
+}: {
+  page: Page;
+  id: string;
+}): Promise<{
   text: string;
   restore: { label: string | null; height: number } | null;
   checkbox: boolean;
   itemButtons: number;
   slots: number;
-}> {
+}> => {
   return page.evaluate((key) => {
     const row = document.querySelector(
       `li.mdmark-comment-list-item.is-removed[data-id="${key}"]`,
@@ -319,7 +329,7 @@ function removedRow({ page, id }: { page: Page; id: string }): Promise<{
         ).length ?? -1,
     };
   }, id);
-}
+};
 
 /** 押せる高さの最小（px） */
 const MIN_RESTORE_PX = 32;
@@ -342,7 +352,9 @@ test("test_removed", async () => {
 });
 
 /** スロットを持つ行の中身の状態 */
-function slotRows(page: Page): Promise<
+const slotRows = (
+  page: Page,
+): Promise<
   Array<{
     id: string;
     lead: boolean;
@@ -351,7 +363,7 @@ function slotRows(page: Page): Promise<
     mainBody: boolean;
     mainQuote: boolean;
   }>
-> {
+> => {
   return page.evaluate(() => {
     /** 行の中の要素の文字（無ければ空） */
     const textIn = ({
@@ -385,7 +397,7 @@ function slotRows(page: Page): Promise<
       };
     });
   });
-}
+};
 
 // 行の頭・本文・本文の下にアプリの見本の中身を入れた一覧で開く（RowSlots）
 test("test_row_slots", async () => {
@@ -462,7 +474,7 @@ test("test_row_slots_narrow", async () => {
 const QUOTE_LINES = 2;
 
 /** コメントの場所の文字・場所の次の要素のクラス・引用の高さと行数分の高さ */
-function locationState({
+const locationState = ({
   page,
   selector,
 }: {
@@ -473,7 +485,7 @@ function locationState({
   bold: boolean;
   next: string;
   quote: QuoteSize | null;
-}> {
+}> => {
   return page.evaluate((target) => {
     const location = document.querySelector(
       `${target} > .mdmark-comment-list-location:first-child`,
@@ -493,7 +505,7 @@ function locationState({
       quote: quote ? size(quote) : null,
     };
   }, selector);
-}
+};
 
 /** 引用の高さ */
 type QuoteSize = { height: number; scrollHeight: number; lineHeight: number };

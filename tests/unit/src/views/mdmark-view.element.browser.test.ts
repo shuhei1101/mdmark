@@ -61,18 +61,18 @@ type ViewElement = HTMLElement & {
 };
 
 /** ページに配置した <mdmark-view> */
-function createView(parent: HTMLElement = document.body): ViewElement {
+const createView = (parent: HTMLElement = document.body): ViewElement => {
   const element = document.createElement("mdmark-view") as ViewElement;
   parent.append(element);
   elements.push(element);
   return element;
-}
+};
 
 /** 描き終えるまで待つ（部品のモジュールの読み込みを含む） */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** ビューの部品の代役のモジュール。`drawView` を呼ばれた回数と片付けを記録する */
-function recordingModule() {
+const recordingModule = () => {
   const record = { draws: 0, detaches: 0 };
   const module = {
     drawView: ({ el }: { el: HTMLElement }) => {
@@ -85,10 +85,10 @@ function recordingModule() {
     attachView: () => () => {},
   };
   return { record, module };
-}
+};
 
 /** 表形式の本文の行のうち、隠れていない行のキー */
-function shownKeys(element: HTMLElement): string[] {
+const shownKeys = (element: HTMLElement): string[] => {
   return [
     ...element.querySelectorAll<HTMLTableRowElement>(
       ".mdmark-view-table tbody tr",
@@ -97,7 +97,7 @@ function shownKeys(element: HTMLElement): string[] {
     .filter((row) => !row.classList.contains("mdmark-table-empty"))
     .filter((row) => !row.hidden)
     .map((row) => row.dataset.key ?? "");
-}
+};
 
 // 登録する前に代入したプロパティで描く（正常系）
 test("test_connected_callback_when_upgraded", async () => {
@@ -421,7 +421,7 @@ type BoardViewElement = ViewElement & {
 };
 
 /** drawView の hooks を記録する代役をビューの部品のモジュールに重ねる */
-async function recordDrawView() {
+const recordDrawView = async () => {
   const views = await loadViews();
   const { partModules, setPartModuleLoader } = await loadPartModules();
   partModules.clear();
@@ -437,7 +437,7 @@ async function recordDrawView() {
     }),
   });
   return calls;
-}
+};
 
 // 列の並び・0 件の文言・切り替えと絞り込みの有無・ドラッグを drawView に指定する（正常系）
 test("test_render_now_when_board_options", async () => {

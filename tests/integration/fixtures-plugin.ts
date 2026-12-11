@@ -61,7 +61,7 @@ const pathSegmentsOf = (url: string | undefined): string[] =>
   (url ?? "").split("?")[0]?.split("/") ?? [];
 
 /** 結合テストの開発サーバーに、色分けのライブラリを `/fixtures/highlightjs/{名前}/es/` で配る経路（名前が `no-yaml` のときは `languages/yaml.min.js` を 404 にする）と、404 を返却する `/fixtures/missing/` を追加する。ほかに、外部ライブラリの代役 `/fixtures/test-lib.js`・拡張の代役 `/fixtures/greet.js`・部品の定義を受ける拡張の代役 `/fixtures/definition.js` と、404 を返却する `/fixtures/missing.js` を追加する。mermaid の `dist/` は `/fixtures/mermaid/{名前}/` で配る。範囲の `ts`・`js` の変換のライブラリは `/fixtures/babel.mjs` で配る（クエリが違えば別のモジュールとして読み込ませられる）。ビルドした配布物は `/fixtures/dist/{名前}{絶対パス}` でも配り、名前ごとに別の URL にして、ページの中のモジュールの読み込み済みを分ける（名前が `blocked` のときは部品のモジュール `view.js`・`comments.js` を 404 にする） */
-export function fixturesPlugin(): Plugin {
+export const fixturesPlugin = (): Plugin => {
   return {
     name: "mdmark-fixtures",
     configureServer(server) {
@@ -199,4 +199,4 @@ export function fixturesPlugin(): Plugin {
       });
     },
   };
-}
+};

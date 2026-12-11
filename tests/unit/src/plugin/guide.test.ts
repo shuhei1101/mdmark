@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 const loadGuide = () => import("../../../../src/plugin/guide.ts");
 
 /** 索引の行を作る（`page` は `docs/{名前}.md`） */
-function createEntry(name: string, overrides: Record<string, string> = {}) {
+const createEntry = (name: string, overrides: Record<string, string> = {}) => {
   return {
     name,
     when: `${name} を記載するとき`,
@@ -12,7 +12,7 @@ function createEntry(name: string, overrides: Record<string, string> = {}) {
     page: `docs/${name}.md`,
     ...overrides,
   };
-}
+};
 
 // 合う索引の行を全て返却する（正常系）
 test("test_parse_guide_index", async () => {

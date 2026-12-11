@@ -82,32 +82,32 @@ type Built = {
 };
 
 /** ビルドした配布物を Node で読み込む */
-async function loadBuilt(): Promise<Built> {
+const loadBuilt = async (): Promise<Built> => {
   const url = pathToFileURL(join(inject("builtRoot"), "dist", "index.js")).href;
   return await import(url);
-}
+};
 
 /** ビルドした配布物を Node で読み込み、`render` をそのまま返却する */
-async function loadRawRender(): Promise<Built["render"]> {
+const loadRawRender = async (): Promise<Built["render"]> => {
   return (await loadBuilt()).render;
-}
+};
 
 /** ビルドした配布物を Node で読み込み、元の行番号の属性を取り除いた出力を返却する `render` を返却する。元の行番号以外の出力を比べるテストが使用する */
-async function loadRender(): Promise<Built["render"]> {
+const loadRender = async (): Promise<Built["render"]> => {
   const render = await loadRawRender();
   return (...[markdown, opts]) => stripSourceLine(render(markdown, opts));
-}
+};
 
 /** HTML 文字列の中の、指定した要素の開始タグを全て返却する */
-function startTags({
+const startTags = ({
   html,
   tagName,
 }: {
   html: string;
   tagName: string;
-}): string[] {
+}): string[] => {
   return html.match(new RegExp(`<${tagName}(?:\\s[^>]*)?>`, "g")) ?? [];
-}
+};
 
 // DOM を使用せずに Markdown を HTML 文字列にする（正常系）
 test("test_normal", async () => {
@@ -1125,9 +1125,9 @@ test("test_normal_when_avoided_term", async () => {
 });
 
 /** `Intl.Segmenter` を取り除いた間だけ、ほかのテストと共有しない新しいモジュールとして配布物の入口を読み込んで `run` に指定する */
-async function withoutIntlSegmenter(
+const withoutIntlSegmenter = async (
   run: (built: Built) => Promise<void>,
-): Promise<void> {
+): Promise<void> => {
   const original = Intl.Segmenter;
   Reflect.deleteProperty(Intl, "Segmenter");
   try {
@@ -1141,7 +1141,7 @@ async function withoutIntlSegmenter(
       writable: true,
     });
   }
-}
+};
 
 // `Intl.Segmenter` を持たない環境でも配布物を読み込め、英数字の単語の一部に下線を付けずに用語を照合する（正常系）
 test("test_normal_when_no_intl_segmenter", async () => {
@@ -1169,11 +1169,11 @@ test("test_normal_when_no_intl_segmenter", async () => {
 });
 
 /** `figure.mdmark-diagram` の開始タグを、現れた順に返却する */
-function diagramFigures(html: string): string[] {
+const diagramFigures = (html: string): string[] => {
   return startTags({ html, tagName: "figure" }).filter((tag) =>
     tag.includes('class="mdmark-diagram"'),
   );
-}
+};
 
 // 図の部品の定義から、タイトル・図・凡例を持つ図を描き、定義の JSON と文書のスクリプトを出さない（正常系）
 test("test_normal_when_diagram", async () => {
@@ -1372,7 +1372,7 @@ test("test_normal_when_extension_definition", async () => {
 });
 
 /** 開始タグのうち `needle` を含む最初のものを返却する（無ければ失敗する） */
-function tagOf({ html, needle }: { html: string; needle: string }): string {
+const tagOf = ({ html, needle }: { html: string; needle: string }): string => {
   const tag = (html.match(/<[a-zA-Z][^>]*>/g) ?? []).find((candidate) =>
     candidate.includes(needle),
   );
@@ -1380,15 +1380,15 @@ function tagOf({ html, needle }: { html: string; needle: string }): string {
     throw new Error(`開始タグが無い: ${needle}`);
   }
   return tag;
-}
+};
 
 /** `id` を持つ要素の中の文字（タグを除いたもの） */
-function textById({ html, id }: { html: string; id: string }): string {
+const textById = ({ html, id }: { html: string; id: string }): string => {
   const pattern = new RegExp(
     `<([a-z]+)[^>]*\\sid="${id}"[^>]*>([\\s\\S]*?)</\\1>`,
   );
   return plainText(pattern.exec(html)?.[2] ?? "");
-}
+};
 
 /** 埋め込んだ HTML の見本: 許されない宣言・スクリプト・ボタン・ヒント・チャートを持つ */
 const EMBEDDED_BODY = [
@@ -1601,12 +1601,12 @@ test("test_normal_when_view_marked", async () => {
 });
 
 /** HTML 文字列の中の、コードブロックの `pre` を記載した順に全て返却する */
-function codeBlocks(html: string): string[] {
+const codeBlocks = (html: string): string[] => {
   return html.match(/<pre[\s\S]*?<\/pre>/g) ?? [];
-}
+};
 
 /** HTML 文字列の中の、タイトルを持つコードブロックのタイトルの文字（`figcaption` から言語とファイル名のラベルを除いたもの）を記載した順に全て返却する */
-function codeTitles(html: string): string[] {
+const codeTitles = (html: string): string[] => {
   return [...html.matchAll(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/g)].map(
     ([, inner = ""]) =>
       inner.replace(
@@ -1614,12 +1614,12 @@ function codeTitles(html: string): string[] {
         "",
       ),
   );
-}
+};
 
 /** HTML 文字列の中の、記載の警告の枠を記載した順に全て返却する */
-function warnings(html: string): string[] {
+const warnings = (html: string): string[] => {
   return html.match(/<div class="mdmark-syntax-warning"[\s\S]*?<\/div>/g) ?? [];
-}
+};
 
 // コードブロックのマーカーと行のマーカーから、タイトル・行番号・行の強調・行の種類を付ける（正常系）
 test("test_normal_when_code_block_decorated", async () => {
@@ -1999,12 +1999,12 @@ test("test_normal_when_aliases", async () => {
 });
 
 /** 記載の警告の枠の中身を、現れた順に返却する（警告の枠は入れ子の `div` を持たない） */
-function warningBodies(html: string): string[] {
+const warningBodies = (html: string): string[] => {
   return html
     .split('<div class="mdmark-syntax-warning" role="note">')
     .slice(1)
     .map((part) => part.slice(0, part.indexOf("</div>")));
-}
+};
 
 // closed・open の表・タブ・ステップを、title= か中身から作った見出しの details に入れる（正常系）
 test("test_normal_when_syntax_folded", async () => {
@@ -2845,15 +2845,15 @@ test("test_normal_when_media_features_disabled", async () => {
 const CHART_META = { scope: "10 月", updated: "2026-10-31" };
 
 /** グラフの部品の定義を `<!-- chart -->` の範囲の json のコードブロックにする */
-function chartBlock(definition: Record<string, unknown>): string {
+const chartBlock = (definition: Record<string, unknown>): string => {
   return wrapDirective(
     "chart",
     JSON.stringify({ ...CHART_META, ...definition }, null, 2),
   );
-}
+};
 
 /** 横の軸の目盛り 3 つと、2 つの系列を持つグラフの部品の定義 */
-function twoSeriesChart(type: string): Record<string, unknown> {
+const twoSeriesChart = (type: string): Record<string, unknown> => {
   return {
     type,
     title: `${type} のグラフ`,
@@ -2864,10 +2864,10 @@ function twoSeriesChart(type: string): Record<string, unknown> {
       { name: "フォーム", points: [4, 1, 6] },
     ],
   };
-}
+};
 
 /** 系列の数を指定した折れ線のグラフの部品の定義 */
-function lineChart(count: number): Record<string, unknown> {
+const lineChart = (count: number): Record<string, unknown> => {
   return {
     type: "line",
     title: `${count} つの系列`,
@@ -2878,7 +2878,7 @@ function lineChart(count: number): Record<string, unknown> {
       points: [index, index + 1, index + 2],
     })),
   };
-}
+};
 
 /** 項目 2 つのドーナツのグラフの部品の定義 */
 const DONUT_CHART = {
@@ -2903,17 +2903,19 @@ const COMBO_CHART = {
 };
 
 /** 描いた HTML の図を、`figure.mdmark-diagram` ごとに記載した順に返却する */
-function chartFigures(html: string): string[] {
+const chartFigures = (html: string): string[] => {
   return html.split('<figure class="mdmark-diagram"').slice(1);
-}
+};
 
 /** 棒の `rect` の属性の値を数にして返却する */
-function rectBox(tag: string): {
+const rectBox = (
+  tag: string,
+): {
   x: number;
   y: number;
   width: number;
   height: number;
-} {
+} => {
   const value = (name: string): number =>
     Number(new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1]);
   return {
@@ -2922,13 +2924,13 @@ function rectBox(tag: string): {
     width: value("width"),
     height: value("height"),
   };
-}
+};
 
 /** 図の中の、凡例の見本を除いた棒の `rect` を記載した順に返却する */
-function chartBars(figure: string): string[] {
+const chartBars = (figure: string): string[] => {
   const svg = /<svg[^>]*role="img"[\s\S]*?<\/svg>/.exec(figure)?.[0] ?? "";
   return matches(svg, /<rect[^>]*class="mdmark-diagram-bar"[^>]*>/g);
-}
+};
 
 // 表のマーカーの `header-rows=`・`row-header=` と `^^`・`<<` で、多段の見出し・行見出し・結合したセルを出す（正常系）
 test("test_normal_when_table_cells_merged", async () => {
@@ -3059,7 +3061,7 @@ test("test_normal_when_callout_titled_and_nested", async () => {
 });
 
 /** 外側のタブの `macOS` の中に内側のタブを配置した Markdown。`closeInner` が偽なら内側の閉じのマーカーを記載しない */
-function nestedTabs(closeInner: boolean): string {
+const nestedTabs = (closeInner: boolean): string => {
   return [
     "<!-- tabs -->",
     "",
@@ -3083,7 +3085,7 @@ function nestedTabs(closeInner: boolean): string {
     "<!-- /tabs -->",
     "",
   ].join("\n");
-}
+};
 
 // タブの中にタブを入れ子にし、強調したタブ名を強調のまま出す（正常系）
 test("test_normal_when_tabs_nested", async () => {
@@ -3346,11 +3348,11 @@ test("test_normal_when_code_focus_error_warning", async () => {
 });
 
 /** 行に分けたコードブロックの、行ごとの開始タグを記載した順に返却する */
-function codeLineTags(block: string): string[] {
+const codeLineTags = (block: string): string[] => {
   return startTags({ html: block, tagName: "span" }).filter((tag) =>
     tag.includes('"mdmark-code-line"'),
   );
-}
+};
 
 // インデントのある行に深さと畳める行の数を付け、`fold=` の行を畳んで出す（正常系）
 test("test_normal_when_code_foldable", async () => {
@@ -4399,7 +4401,7 @@ const TREE_TABLE_ROWS = [
 ];
 
 /** 表のマーカーの `tree` に `extra` のキーを加えた階層の表の文書 */
-function treeMarkdown(extra = ""): string {
+const treeMarkdown = (extra = ""): string => {
   return [
     `<!-- table: {"kind": "data", "tree": {"key": {"column": "キー"}, "type": {"column": "型"}, "required": {"column": "必須"}, "default": {"column": "既定"}${extra}}} -->`,
     "",
@@ -4408,21 +4410,27 @@ function treeMarkdown(extra = ""): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 階層の行の開始タグを、上から並べて返却する */
-function treeRowTags(html: string): string[] {
+const treeRowTags = (html: string): string[] => {
   return startTags({ html, tagName: "tr" }).filter((tag) =>
     tag.includes("mdmark-tree-row"),
   );
-}
+};
 
 /** パスの階層の行の HTML（開始タグから `</tr>` まで） */
-function treeRowHtml({ html, path }: { html: string; path: string }): string {
+const treeRowHtml = ({
+  html,
+  path,
+}: {
+  html: string;
+  path: string;
+}): string => {
   const at = html.indexOf(`data-path="${path}"`);
   const start = html.lastIndexOf("<tr", at);
   return html.slice(start, html.indexOf("</tr>", at) + "</tr>".length);
-}
+};
 
 // tree.key.column の列を階層の行にし、表に無い親の行を補い、型・必須・既定の列を替える（正常系）
 test("test_normal_when_table_tree", async () => {
@@ -5707,7 +5715,7 @@ test("test_normal_when_view_sort_order", async () => {
 });
 
 /** 2 つの文を比べる範囲を `marker` で囲んだ Markdown（`### 現状`・`### 今後` の下に箇条書き） */
-function compareRange(marker: string): string {
+const compareRange = (marker: string): string => {
   return [
     marker,
     "",
@@ -5726,26 +5734,26 @@ function compareRange(marker: string): string {
     "<!-- /compare -->",
     "",
   ].join("\n");
-}
+};
 
 /** 正規表現（`g` 付き）の 1 つ目のグループを、合った順に並べて返却する */
-function firstGroups({
+const firstGroups = ({
   text,
   pattern,
 }: {
   text: string;
   pattern: RegExp;
-}): string[] {
+}): string[] => {
   return [...text.matchAll(pattern)].map((match) => match[1] ?? "");
-}
+};
 
 /** 範囲の中の文ごとの名前を並べて返却する */
-function compareNames(html: string): string[] {
+const compareNames = (html: string): string[] => {
   return firstGroups({
     text: html,
     pattern: /<p class="mdmark-compare-name">([^<]*)<\/p>/g,
   });
-}
+};
 
 // compare の範囲を、最初の見出しの階層で 2 つの文に分け、名前と中身の組を 2 つ持つ要素にする（正常系（2 つの文を比べる範囲））
 test("test_normal_when_compare", async () => {

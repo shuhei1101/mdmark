@@ -24,9 +24,9 @@ const NO_FETCH = async (url: string): Promise<string> => {
 };
 
 /** 読み込んだ設定を作る */
-function createLoaded(dir: string, config: Record<string, unknown>) {
+const createLoaded = (dir: string, config: Record<string, unknown>) => {
   return { path: join(dir, "mdmark.config.yaml"), dir, config };
-}
+};
 
 // マーカーのあるモジュールだけをまとめ、拡張と theme を読み込む（正常系）
 test("test_prepare_embeds", async () => {

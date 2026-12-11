@@ -15,13 +15,13 @@ import {
 const CALLOUT_PATTERN = /^\[!([A-Za-z]+)\]([-+]?)(?:\s+|$)/;
 
 /** 引用の最初の段落の 1 行目（最初の `softbreak` の手前まで）の行内のトークン（段落で始まらなければ空） */
-function firstLineOf({
+const firstLineOf = ({
   tokens,
   openIndex,
 }: {
   tokens: Token[];
   openIndex: number;
-}): Token[] {
+}): Token[] => {
   const paragraph = tokens[openIndex + 1];
   const inline = tokens[openIndex + 2];
   if (paragraph?.type !== "paragraph_open" || inline?.type !== "inline") {
@@ -30,16 +30,16 @@ function firstLineOf({
   const children = inline.children ?? [];
   const lineEnd = children.findIndex((child) => child.type === "softbreak");
   return children.slice(0, lineEnd < 0 ? children.length : lineEnd);
-}
+};
 
 /** 引用の最初の段落の 1 行目（最初の `softbreak` の手前まで）から、注意書きの種類・開閉・タイトルの HTML を読み込む。注意書きでなければ `undefined` */
-export function readCallout(options: {
+export const readCallout = (options: {
   state: StateCore;
   tokens: Token[];
   openIndex: number;
 }):
   | { kind: CalloutKind; collapsed: boolean; open: boolean; title?: string }
-  | undefined {
+  | undefined => {
   const { state, tokens, openIndex } = options;
   const [first, ...others] = firstLineOf({ tokens, openIndex });
   const match =
@@ -54,14 +54,16 @@ export function readCallout(options: {
     .renderInline([rest, ...others], state.md.options, state.env)
     .trim();
   return { ...calloutKindOf(match), ...(title ? { title } : {}) };
-}
+};
 
 /** `[!種類]` の種類（知らない種類は `note`）と、末尾の `-`・`+` の開閉 */
-function calloutKindOf(match: RegExpExecArray): {
+const calloutKindOf = (
+  match: RegExpExecArray,
+): {
   kind: CalloutKind;
   collapsed: boolean;
   open: boolean;
-} {
+} => {
   const name = (match[1] ?? "").toLowerCase();
   const sign = match[2] ?? "";
   return {
@@ -69,16 +71,16 @@ function calloutKindOf(match: RegExpExecArray): {
     collapsed: sign !== "",
     open: sign === "+",
   };
-}
+};
 
 /** 種類とタイトルの 1 行を、引用の最初の段落から除外する。段落が空になれば段落ごと削除する */
-function removeTitleLine({
+const removeTitleLine = ({
   tokens,
   openIndex,
 }: {
   tokens: Token[];
   openIndex: number;
-}): Token[] {
+}): Token[] => {
   const inline = tokens[openIndex + 2] as Token;
   const children = inline.children ?? [];
   const lineEnd = children.findIndex((child) => child.type === "softbreak");
@@ -89,24 +91,24 @@ function removeTitleLine({
     return [];
   }
   return tokens.slice(openIndex + 1, openIndex + 4);
-}
+};
 
 /** `callout` がオンなら、1 行目が `[!種類]` の引用を注意書きの部品にし、1 行目を本文から除外する。知らない種類は `note`。注意書きの本文の中の引用も注意書きにする */
-export function buildCallouts(state: StateCore): void {
+export const buildCallouts = (state: StateCore): void => {
   if (!featureOn({ state, name: "callout" })) {
     return;
   }
   state.tokens = buildCalloutsIn({ state, tokens: state.tokens });
-}
+};
 
 /** トークンの並びの中の注意書きの引用を部品にした並びを返却する */
-function buildCalloutsIn({
+const buildCalloutsIn = ({
   state,
   tokens,
 }: {
   state: StateCore;
   tokens: Token[];
-}): Token[] {
+}): Token[] => {
   const out: Token[] = [];
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
@@ -136,4 +138,4 @@ function buildCalloutsIn({
     index = closeIndex;
   }
   return out;
-}
+};

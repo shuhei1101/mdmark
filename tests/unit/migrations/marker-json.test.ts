@@ -93,7 +93,10 @@ const INDEX_DOCUMENT = [
 ].join("\n");
 
 /** 移行の前の文書を持つ一時フォルダを作り、読み込んだ設定と一緒に返却する */
-async function createFolder(): Promise<{ config: unknown; configDir: string }> {
+const createFolder = async (): Promise<{
+  config: unknown;
+  configDir: string;
+}> => {
   const configDir = await createTempDir();
   await writeFiles(configDir, {
     "mdmark.config.yaml": CONFIG,
@@ -102,7 +105,7 @@ async function createFolder(): Promise<{ config: unknown; configDir: string }> {
     "notes/extra.md": INDEX_DOCUMENT,
   });
   return { config: parse(CONFIG), configDir };
-}
+};
 
 // build の対象と索引の文書を書き換えて報告の行を出す（正常系）
 test("test_migrate_document_marks", async () => {

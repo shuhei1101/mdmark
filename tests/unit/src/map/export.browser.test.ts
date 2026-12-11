@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 /** 構成図を描いて付け、範囲と stage を返す */
-async function setUp(data = DATA, args = '{"title": "全体の構成"}') {
+const setUp = async (data = DATA, args = '{"title": "全体の構成"}') => {
   addStyles();
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
@@ -47,7 +47,7 @@ async function setUp(data = DATA, args = '{"title": "全体の構成"}') {
     ".mdmark-diagram-stage",
   ) as HTMLElement;
   return { root, range, stage };
-}
+};
 
 /** 保存の `a` の `click` を受け取り、押された `download` を記録する */
 const captureDownloads = (): string[] => {

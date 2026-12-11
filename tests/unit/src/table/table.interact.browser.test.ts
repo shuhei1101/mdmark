@@ -14,7 +14,7 @@ const loadTables = () => import("../../../../src/table/table.interact.ts");
 const detachers: Array<() => void> = [];
 
 /** 名前と値の 3 行の data の表。`filter` を指定すると絞り込みの列を指定する */
-function dataTable(options: { filter?: string; values: string[] }): string {
+const dataTable = (options: { filter?: string; values: string[] }): string => {
   const mark = options.filter
     ? `<!-- table: {"kind": "data", "columns": {"${options.filter}": {"filter": {}}}} -->`
     : '<!-- table: {"kind": "data"} -->';
@@ -28,24 +28,24 @@ function dataTable(options: { filter?: string; values: string[] }): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 表の本文の行（詳細の行と通知の行を除く） */
-function bodyRows(root: HTMLElement): HTMLTableRowElement[] {
+const bodyRows = (root: HTMLElement): HTMLTableRowElement[] => {
   return [
     ...root.querySelectorAll<HTMLTableRowElement>(
       "tbody tr:not(.mdmark-row-detail):not(.mdmark-table-empty)",
     ),
   ];
-}
+};
 
 /** 表の本文の行の指定した列の文字を、並んだ順に返却する */
-function columnTexts(root: HTMLElement, column: number): string[] {
+const columnTexts = (root: HTMLElement, column: number): string[] => {
   return bodyRows(root).map((row) => row.cells[column]?.textContent ?? "");
-}
+};
 
 /** 絞り込みのドロワーの中の、ラベルの文字に合う入力欄を返却する */
-function findCheckbox(drawer: HTMLElement, text: string): HTMLInputElement {
+const findCheckbox = (drawer: HTMLElement, text: string): HTMLInputElement => {
   const label = [...drawer.querySelectorAll("label")].find((candidate) =>
     candidate.textContent?.includes(text),
   );
@@ -54,13 +54,15 @@ function findCheckbox(drawer: HTMLElement, text: string): HTMLInputElement {
     throw new Error(`候補の入力欄が無い: ${text}`);
   }
   return control;
-}
+};
 
 /** 絞り込みのボタンを押してドロワーを開き、ボタンとドロワーを返却する */
-function openDrawer(root: HTMLElement): {
+const openDrawer = (
+  root: HTMLElement,
+): {
   button: HTMLButtonElement;
   drawer: HTMLElement;
-} {
+} => {
   const button = root.querySelector<HTMLButtonElement>("button.mdmark-filter");
   const drawer = root.querySelector<HTMLElement>(".mdmark-filter-drawer");
   if (!button || !drawer) {
@@ -68,13 +70,13 @@ function openDrawer(root: HTMLElement): {
   }
   button.click();
   return { button, drawer };
-}
+};
 
 /** 表のコピーなどの処理を読み込む */
 const loadLogic = () => import("../../../../src/table/table.logic.ts");
 
 /** 表の絞り込みのボタンを押して開き、含む文字の欄に文字を入れる */
-function inputFilterText(table: HTMLElement, text: string): void {
+const inputFilterText = (table: HTMLElement, text: string): void => {
   table.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const input = table.querySelector<HTMLInputElement>(
     ".mdmark-filter-drawer input",
@@ -84,35 +86,35 @@ function inputFilterText(table: HTMLElement, text: string): void {
   }
   input.value = text;
   input.dispatchEvent(new Event("input", { bubbles: true }));
-}
+};
 
 /** 表のその列の見出し・本文のセル・集計のセルを返却する */
-function columnCells(root: HTMLElement, column: number): HTMLElement[] {
+const columnCells = (root: HTMLElement, column: number): HTMLElement[] => {
   const head = root.querySelectorAll<HTMLElement>("thead th")[column];
   const cells = bodyRows(root).map((row) => row.cells[column]);
   const total = root.querySelectorAll<HTMLElement>("tfoot td")[column];
   return [head, ...cells, ...(total ? [total] : [])];
-}
+};
 
 /** 集計の行ごとに、セルの文字を空白を除いてつないだものを、行の順に返却する */
-function totalRowTexts(root: HTMLElement): string[] {
+const totalRowTexts = (root: HTMLElement): string[] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map(
     (row) =>
       [...row.cells]
         .map((cell) => (cell.textContent ?? "").replace(/\s+/g, ""))
         .join(""),
   );
-}
+};
 
 /** 集計の行ごとに、セルの文字を空白を除いて返却する */
-function totalRowCells(root: HTMLElement): string[][] {
+const totalRowCells = (root: HTMLElement): string[][] => {
   return [...root.querySelectorAll<HTMLTableRowElement>("tfoot tr")].map(
     (row) => [...row.cells].map((cell) => (cell.textContent ?? "").trim()),
   );
-}
+};
 
 /** `+copy` の data の表（名前 `a`・`b`・`c`、値は指定した順） */
-function dataTableWithCopy(values: string[]): string {
+const dataTableWithCopy = (values: string[]): string => {
   return [
     '<!-- table: {"kind": "data", "features": {"copy": {}}} -->',
     "",
@@ -123,27 +125,27 @@ function dataTableWithCopy(values: string[]): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 表のメニューの先頭の件数の文字を返却する */
-function countText(root: HTMLElement): string {
+const countText = (root: HTMLElement): string => {
   return root.querySelector(".mdmark-table-count")?.textContent ?? "";
-}
+};
 
 /** 表のメニューのボタンのスクリーンリーダー向けの名前を返却する */
-function menuLabel(root: HTMLElement): string {
+const menuLabel = (root: HTMLElement): string => {
   return (
     root
       .querySelector("button.mdmark-table-menu")
       ?.getAttribute("aria-label") ?? ""
   );
-}
+};
 
 /** 表のメニューのボタンを押してメニューを開き、`action` の項目を押す */
-function chooseMenuItem(
+const chooseMenuItem = (
   root: HTMLElement,
   action: "settings" | "totals" | "copy" | "raw",
-): HTMLButtonElement {
+): HTMLButtonElement => {
   findButton(root, "button.mdmark-table-menu").click();
   const item = findButton(
     root,
@@ -151,33 +153,33 @@ function chooseMenuItem(
   );
   item.click();
   return item;
-}
+};
 
 /** lucide のアイコンの中身（`<svg>` の中）を返却する */
-async function iconBody(name: "check" | "circle-alert"): Promise<string> {
+const iconBody = async (name: "check" | "circle-alert"): Promise<string> => {
   const { iconSvg } = await import("../../../../src/shared/icons.part.ts");
   const holder = document.createElement("div");
   holder.innerHTML = iconSvg(name);
   return holder.querySelector("svg")?.innerHTML ?? "";
-}
+};
 
 /** 描いた要素から、クラスで探したボタンを返却する（無ければ例外） */
-function findButton(root: HTMLElement, selector: string): HTMLButtonElement {
+const findButton = (root: HTMLElement, selector: string): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(selector);
   if (!button) {
     throw new Error(`ボタンが無い: ${selector}`);
   }
   return button;
-}
+};
 
 /** 要素の中のセレクタに合う要素を返却する（無ければ例外） */
-function findButtonLike(parent: HTMLElement, selector: string): HTMLElement {
+const findButtonLike = (parent: HTMLElement, selector: string): HTMLElement => {
   const element = parent.querySelector<HTMLElement>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
   }
   return element;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {
@@ -867,15 +869,15 @@ test("test_attach_tables_when_escape", async () => {
 });
 
 /** 表の本文の最初の行のセルが `position: sticky` かを、列の順に返却する */
-function stickyColumns(table: HTMLElement): boolean[] {
+const stickyColumns = (table: HTMLElement): boolean[] => {
   const row = table.querySelector<HTMLTableRowElement>("tbody tr");
   return [...(row?.cells ?? [])].map(
     (cell) => getComputedStyle(cell).position === "sticky",
   );
-}
+};
 
 /** `count` 列の表の Markdown。`mark` を指定すると表のマーカーで囲む */
-function wideTable(count: number, mark?: string): string[] {
+const wideTable = (count: number, mark?: string): string[] => {
   const headers = Array.from(
     { length: count },
     (_, i) => `とても長い列の名前${i + 1}`,
@@ -887,7 +889,7 @@ function wideTable(count: number, mark?: string): string[] {
     "",
   ];
   return mark ? [mark, "", ...table, "<!-- /table -->", ""] : table;
-}
+};
 
 // はみ出す表だけピン止めのボタンを出して先頭の列を既定で留め、押した列だけを留める（正常系）
 test("test_attach_tables_when_pinned", async () => {
@@ -1315,9 +1317,9 @@ test("test_attach_tables_when_counted", async () => {
 });
 
 /** セレクタの要素が `hidden` を持つか（要素が無ければ `undefined`） */
-function hiddenAt(root: HTMLElement, selector: string): boolean | undefined {
+const hiddenAt = (root: HTMLElement, selector: string): boolean | undefined => {
   return root.querySelector(selector)?.hasAttribute("hidden");
-}
+};
 
 // テーブル設定のパネルの目のアイコンで列を出し入れし、Esc でパネルを閉じる（正常系）
 test("test_attach_tables_when_columns_toggled", async () => {
@@ -1376,18 +1378,21 @@ test("test_attach_tables_when_columns_toggled", async () => {
 });
 
 /** 表のメニューの「表をコピー」でコピーの形式のメニューを開き、形式のボタンを押す */
-function chooseCopyFormat(root: HTMLElement, format: "markdown" | "tsv"): void {
+const chooseCopyFormat = (
+  root: HTMLElement,
+  format: "markdown" | "tsv",
+): void => {
   chooseMenuItem(root, "copy");
   findButton(
     root,
     `button.mdmark-copy-format[data-format="${format}"]`,
   ).click();
-}
+};
 
 /** 表を囲む要素のスクリーンリーダー向けの要素の文字を返却する */
-function statusText(root: HTMLElement): string {
+const statusText = (root: HTMLElement): string => {
   return root.querySelector(".mdmark-table-status")?.textContent ?? "";
-}
+};
 
 // 形式のメニューで TSV を選び、表示している行と列をコピーして 2 秒でボタンを戻す（正常系）
 test("test_attach_tables_when_copied", async () => {
@@ -1810,17 +1815,17 @@ const FOLDABLE_TABLE = [
 ].join("\n");
 
 /** 描く先の要素の幅を決める */
-function setRootWidth(root: HTMLElement, width: number): void {
+const setRootWidth = (root: HTMLElement, width: number): void => {
   root.style.boxSizing = "border-box";
   root.style.width = `${width}px`;
-}
+};
 
 /** 描画の更新を 2 回待つ（`ResizeObserver` の呼び出しが済むまで） */
-function nextFrames(): Promise<void> {
+const nextFrames = (): Promise<void> => {
   return new Promise((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
   });
-}
+};
 
 /** 親の表の囲み・行の詳細の中の表の囲み・親の表を返却する */
 const nestedTableParts = (root: HTMLElement) => {
@@ -2159,7 +2164,7 @@ test("test_attach_tables_when_pinned_through", async () => {
 });
 
 /** どの列も同じ長さの値を持つ 10 列の表の Markdown（390px では留める列が 2 列までしか収まらない） */
-function evenTable(): string {
+const evenTable = (): string => {
   const names = Array.from({ length: 10 }, (_, i) => `列名${i + 1}`);
   return [
     `| ${names.join(" | ")} |`,
@@ -2167,16 +2172,16 @@ function evenTable(): string {
     `| ${names.map(() => "あいうえおかきくけこ").join(" | ")} |`,
     "",
   ].join("\n");
-}
+};
 
 /** 見出しのセルの指定した列の `offsetWidth` の合計 */
-function headWidths(table: HTMLElement, columns: number[]): number {
+const headWidths = (table: HTMLElement, columns: number[]): number => {
   const heads = table.querySelectorAll<HTMLTableCellElement>("thead th");
   return columns.reduce(
     (sum, column) => sum + (heads[column]?.offsetWidth ?? 0),
     0,
   );
-}
+};
 
 const UNPINNED_SUFFIX = "（表の幅に収まらないため留まっていません）";
 
@@ -2671,7 +2676,7 @@ test("test_merge_spans_when_left_breaks", async () => {
 });
 
 /** `+columns` の表の Markdown（列 `名前`・`状態`・`説明`）。`hide` を指定すると最初から隠す列を指定する */
-function columnsTable(hide?: string): string {
+const columnsTable = (hide?: string): string => {
   return [
     hide
       ? `<!-- table: {"kind": "data", "columns": {"${hide}": {"hidden": true}}} -->`
@@ -2685,17 +2690,17 @@ function columnsTable(hide?: string): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** テーブル設定のパネルを開き、列ごとの目のアイコンを返却する */
-function columnEyes(wrapper: HTMLElement): HTMLButtonElement[] {
+const columnEyes = (wrapper: HTMLElement): HTMLButtonElement[] => {
   chooseMenuItem(wrapper, "settings");
   return [
     ...wrapper.querySelectorAll<HTMLButtonElement>(
       ".mdmark-table-settings button.mdmark-table-settings-eye",
     ),
   ];
-}
+};
 
 // 階層の表のコピーに畳んだ行を含め、キーを全体のパスで記載し、補った行を含めない（正常系）
 test("test_attach_tables_when_tree_copied", async () => {
@@ -2797,25 +2802,25 @@ test("test_attach_tables_when_columns_callback_throws", async () => {
 });
 
 /** 表のメニューのボタンのバッジの文字（隠していれば null） */
-function badgeText(root: HTMLElement): string | null {
+const badgeText = (root: HTMLElement): string | null => {
   const badge = root.querySelector<HTMLElement>(
     "button.mdmark-table-menu .mdmark-table-tool-badge",
   );
   return badge && !badge.hidden ? (badge.textContent ?? "") : null;
-}
+};
 
 /** 表のメニューのボタンのスクリーンリーダー向けの名前 */
-function toggleName(root: HTMLElement): string {
+const toggleName = (root: HTMLElement): string => {
   return menuLabel(root);
-}
+};
 
 /** テーブル設定のパネルの、元の位置 `column` の列の目のアイコンを押す */
-function clickEye(root: HTMLElement, column: number): void {
+const clickEye = (root: HTMLElement, column: number): void => {
   findButton(
     root,
     `.mdmark-table-settings-item[data-column="${column}"] button.mdmark-table-settings-eye`,
   ).click();
-}
+};
 
 // 列の表示を切り替えるたびにバッジとスクリーンリーダー向けの名前を書き換える（正常系）
 test("test_attach_tables_when_columns_badge", async () => {
@@ -2944,11 +2949,11 @@ test("test_column_width_limit", async () => {
 });
 
 /** つまみにキーを送信する */
-function pressResizeKey(handle: HTMLElement, key: string): void {
+const pressResizeKey = (handle: HTMLElement, key: string): void => {
   handle.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
   );
-}
+};
 
 // resize の表は、留めた列の幅を変えると留める位置を計算し直し、上限で止める（正常系）
 test("test_attach_tables_when_column_resized", async () => {
@@ -3140,9 +3145,9 @@ test("test_attach_tables_when_resized_refreshes_width", async () => {
 });
 
 /** 列のキーを持つ 4 列・5 行の data の表を描き、表の操作を付けた要素 */
-async function keyedTable(
+const keyedTable = async (
   columns: Array<{ key: string; title: string }>,
-): Promise<{ root: HTMLElement; wrapper: HTMLElement }> {
+): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
@@ -3183,7 +3188,7 @@ async function keyedTable(
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 /** 4 列（タイトル・状態・担当・更新日）の列のキーと列名 */
 const keyedColumns = [
@@ -3194,7 +3199,7 @@ const keyedColumns = [
 ];
 
 /** 4 列の表で、更新日を降順に並べ、状態を 進行中 に絞り込み、担当を隠す */
-function operateKeyedTable(root: HTMLElement): void {
+const operateKeyedTable = (root: HTMLElement): void => {
   const updated = root
     .querySelectorAll("thead th")[3]
     ?.querySelector<HTMLButtonElement>(".mdmark-sort");
@@ -3211,7 +3216,7 @@ function operateKeyedTable(root: HTMLElement): void {
     '[data-column="2"] button[aria-pressed]',
   );
   eye?.click();
-}
+};
 
 // 操作した状態を列のキーで記録する（正常系）
 test("test_capture_table_state", async () => {
@@ -3280,7 +3285,7 @@ test("test_restore_table_state_when_column_removed", async () => {
 });
 
 /** 3 列 3 行の表を、指定した `features` の表のマーカーで囲んだ Markdown */
-function menuTable(features: string[]): string {
+const menuTable = (features: string[]): string => {
   const json = Object.fromEntries(features.map((name) => [name, {}]));
   return [
     `<!-- table: {"kind": "data", "features": ${JSON.stringify(json)}} -->`,
@@ -3294,7 +3299,7 @@ function menuTable(features: string[]): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 // 表のメニューを開閉し、最初の項目へフォーカスを移し、Esc と外で閉じる（正常系）
 test("test_attach_tables_when_menu_opened", async () => {
@@ -3371,9 +3376,9 @@ test("test_attach_tables_when_menu_space_moved", async () => {
 });
 
 /** 部品設計の状態 ArrayValues の表（タグの列が値の配列）を描いて操作を付ける */
-async function arrayTable(
+const arrayTable = async (
   options: { onStateChange?: () => void } = {},
-): Promise<{ root: HTMLElement; wrapper: HTMLElement }> {
+): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
@@ -3409,23 +3414,23 @@ async function arrayTable(
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 /** 表示している本文の行のタイトル */
-function shownTitles(root: HTMLElement): string[] {
+const shownTitles = (root: HTMLElement): string[] => {
   return bodyRows(root)
     .filter((row) => !row.hidden)
     .map((row) => row.cells[0]?.textContent ?? "");
-}
+};
 
 /** タグのドロワーを開いて設計・表を選び、全てを含むを押す */
-function filterTagsAll(root: HTMLElement): HTMLElement {
+const filterTagsAll = (root: HTMLElement): HTMLElement => {
   const { drawer } = openDrawer(root);
   findCheckbox(drawer, "設計").click();
   findCheckbox(drawer, "表").click();
   findButton(drawer, '.mdmark-filter-match [data-match="all"]').click();
   return drawer;
-}
+};
 
 // 配列の値の列はチップごとの値を候補にし、どれか・全てで絞り込む（正常系）
 test("test_attach_tables_when_array_column_filtered", async () => {
@@ -3532,9 +3537,13 @@ test("test_capture_table_state_when_array_column", async () => {
 });
 
 /** 担当と更新日を 767px 以下で隠す 4 列の表を、中身の幅が 767px を超える `narrowTarget`（幅 900px。描く先の余白を除いても広い） の中で付ける */
-async function narrowTable(
+const narrowTable = async (
   options: { onStateChange?: () => void } = {},
-): Promise<{ root: HTMLElement; wrapper: HTMLElement; target: HTMLElement }> {
+): Promise<{
+  root: HTMLElement;
+  wrapper: HTMLElement;
+  target: HTMLElement;
+}> => {
   addStyles();
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
@@ -3570,16 +3579,16 @@ async function narrowTable(
   }
   await nextFrames();
   return { root, wrapper, target: root };
-}
+};
 
 /** 列の位置の見出し・本文のセル */
-function cellsOfColumn(root: HTMLElement, column: number): HTMLElement[] {
+const cellsOfColumn = (root: HTMLElement, column: number): HTMLElement[] => {
   return [
     ...root.querySelectorAll<HTMLElement>(
       `.mdmark-table table :is(th, td)[data-col="${column}"]`,
     ),
   ];
-}
+};
 
 // 要素の幅がしきい値以下の間だけ列を隠し、状態の通知をしない（正常系）
 test("test_attach_tables_when_narrow_hidden", async () => {
@@ -3818,7 +3827,7 @@ test("test_attach_tables_when_narrow_hidden_redistributes", async () => {
 });
 
 /** 名前・状態・値の列を持つ data の表（状態の列は絞り込める）。`extra` を指定すると列を 1 つ加える */
-function stateTable(extra?: string): string {
+const stateTable = (extra?: string): string => {
   const head = extra === undefined ? "" : ` ${extra} |`;
   const rule = extra === undefined ? "" : " --- |";
   const cell = extra === undefined ? "" : " - |";
@@ -3834,10 +3843,10 @@ function stateTable(extra?: string): string {
     "<!-- /table -->",
     "",
   ].join("\n");
-}
+};
 
 /** 値の列を降順に並べ、状態を 進行中 に絞り込む */
-function sortAndFilterStateTable(root: HTMLElement): void {
+const sortAndFilterStateTable = (root: HTMLElement): void => {
   root
     .querySelectorAll("thead th")[2]
     ?.querySelector<HTMLButtonElement>(".mdmark-sort")
@@ -3850,14 +3859,14 @@ function sortAndFilterStateTable(root: HTMLElement): void {
     throw new Error("絞り込みのドロワーが無い");
   }
   findCheckbox(drawer, "進行中").click();
-}
+};
 
 /** 表示している行のその列の文字 */
-function visibleColumnTexts(root: HTMLElement, column: number): string[] {
+const visibleColumnTexts = (root: HTMLElement, column: number): string[] => {
   return bodyRows(root)
     .filter((row) => !row.hidden)
     .map((row) => row.cells[column]?.textContent ?? "");
-}
+};
 
 // Markdown の表の並べ替えと絞り込みを記録し、描き直しで戻す（正常系）
 test("test_attach_tables_when_sort_filter_states", async () => {
@@ -3939,9 +3948,9 @@ test("test_capture_table_state_when_markdown_table", async () => {
 });
 
 /** 表の部品の引数で描いた表に操作を付け、根と囲みを返却する */
-async function attachedTable(
+const attachedTable = async (
   tableOptions: Record<string, unknown>,
-): Promise<{ root: HTMLElement; wrapper: HTMLElement }> {
+): Promise<{ root: HTMLElement; wrapper: HTMLElement }> => {
   const { renderPlainTable, renderTable } = await import(
     "../../../../src/table/table.part.ts"
   );
@@ -3957,14 +3966,14 @@ async function attachedTable(
     throw new Error("表の囲みがありません");
   }
   return { root, wrapper };
-}
+};
 
 /** ドロワーの候補の文字（`shownOnly` のときは見えている候補だけ）を並んだ順に返却する */
-function drawerCandidates(drawer: HTMLElement, shownOnly = false): string[] {
+const drawerCandidates = (drawer: HTMLElement, shownOnly = false): string[] => {
   return [...drawer.querySelectorAll<HTMLElement>(".mdmark-filter-options li")]
     .filter((item) => !shownOnly || !item.hidden)
     .map((item) => item.textContent?.trim() ?? "");
-}
+};
 
 // チップの無い値の配列の列も `data-values` の値で候補を作り、絞り込む（正常系）
 test("test_attach_tables_when_array_values_rendered", async () => {

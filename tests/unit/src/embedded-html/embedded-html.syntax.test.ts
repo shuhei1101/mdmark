@@ -250,14 +250,14 @@ const loadHtml = () =>
   import("../../../../src/embedded-html/embedded-html.syntax.ts");
 
 /** コードブロックを並べた Markdown を記法のルールを経由せずに解析し、`fence` のトークンを返却する */
-function fenceTokens(languages: string[]) {
+const fenceTokens = (languages: string[]) => {
   const markdown = languages
     .map((lang) => [`\`\`\`${lang}`, `${lang} の中身`, "```", ""].join("\n"))
     .join("\n");
   return new MarkdownIt()
     .parse(markdown, {})
     .filter((token) => token.type === "fence");
-}
+};
 
 // `html-scripts` がオンのとき、`css` を根の要素に限った `style` にし、`ts` を `template` に入れる（正常系）
 test("test_build_embedded_html_when_range_scripts", async () => {

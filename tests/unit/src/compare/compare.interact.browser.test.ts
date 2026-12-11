@@ -38,23 +38,23 @@ const compareMarkdown = (mode: string): string =>
   ].join("\n");
 
 /** 文書を元の行番号を残して描き、`width` の幅の描く先に配置する */
-function createCompareRoot(mode: string, width: number): HTMLElement {
+const createCompareRoot = (mode: string, width: number): HTMLElement => {
   addStyles();
   const config = resolveConfig({ config: { features: {} } });
   const { html } = renderDocument({ markdown: compareMarkdown(mode), config });
   const root = createRootFromHtml(html);
   root.style.width = `${width}px`;
   return root;
-}
+};
 
 /** 範囲に操作を付ける（描き直した中身には何も付けない） */
-async function attach(root: HTMLElement): Promise<void> {
+const attach = async (root: HTMLElement): Promise<void> => {
   const { attachCompare } = await loadInteract();
   detachers.push(attachCompare({ root, options: { attach: () => () => {} } }));
-}
+};
 
 /** 文言の見せ方のボタン */
-function modeButton(root: HTMLElement, label: string): HTMLButtonElement {
+const modeButton = (root: HTMLElement, label: string): HTMLButtonElement => {
   const button = [
     ...root.querySelectorAll<HTMLButtonElement>(
       ".mdmark-compare-bar button[aria-pressed]",
@@ -64,22 +64,22 @@ function modeButton(root: HTMLElement, label: string): HTMLButtonElement {
     throw new Error(`見せ方のボタンが無い: ${label}`);
   }
   return button;
-}
+};
 
 /** インラインの中身（削除と追加のブロック）がある */
-function hasInline(root: HTMLElement): boolean {
+const hasInline = (root: HTMLElement): boolean => {
   const body = root.querySelector(".mdmark-compare-body");
   return (
     body?.querySelector('[data-kind="del"]') !== null &&
     body?.querySelector('[data-kind="add"]') !== null &&
     root.querySelector(".mdmark-diff-pair") === null
   );
-}
+};
 
 /** 要素が見えている（表示の領域を持つ） */
-function isVisible(element: Element | null | undefined): boolean {
+const isVisible = (element: Element | null | undefined): boolean => {
   return element instanceof HTMLElement && element.getClientRects().length > 0;
-}
+};
 
 afterEach(() => {
   for (const detach of detachers.splice(0)) {

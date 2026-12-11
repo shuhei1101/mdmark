@@ -27,10 +27,10 @@ const TOOLS_HTML = [
 ].join("");
 
 /** 幅 600px・高さ 400px の表示する枠に、幅 1100・高さ 300 の中身を配置し、拡大・縮小・移動を付ける */
-async function setUp(
+const setUp = async (
   onChange?: (zoom: number, fit: number) => void,
   percentBase?: "fit" | "content",
-) {
+) => {
   const { attachZoom } = await loadZoom();
   const root = createRootFromHtml(
     `${TOOLS_HTML}<div class="viewport" tabindex="0" style="width: 600px; height: 400px; overflow: auto"><div class="sizer"><div class="content" style="width: 1100px; height: 300px"></div></div></div>`,
@@ -51,10 +51,10 @@ async function setUp(
   });
   detachers.push(() => zoom.detach());
   return { root, tools, viewport, zoom };
-}
+};
 
 /** スクリーンリーダー向けの名前でボタンを探す */
-function button(root: ParentNode, name: string): HTMLButtonElement {
+const button = (root: ParentNode, name: string): HTMLButtonElement => {
   const found = root.querySelector<HTMLButtonElement>(
     `button[aria-label="${name}"]`,
   );
@@ -62,12 +62,12 @@ function button(root: ParentNode, name: string): HTMLButtonElement {
     throw new Error(`ボタンが無い: ${name}`);
   }
   return found;
-}
+};
 
 /** 倍率のボタンの文字 */
-function zoomText(root: ParentNode): string {
+const zoomText = (root: ParentNode): string => {
   return root.querySelector('[data-tool="fit"]')?.textContent ?? "";
-}
+};
 
 // 収まる倍率で始め、拡大・縮小と戻す（正常系）
 test("test_attach_zoom", async () => {
@@ -147,7 +147,7 @@ test("test_attach_zoom_when_detached", async () => {
 });
 
 /** 中身の中にリンク先を持つノードのリンクを配置し、拡大を 2 回押した状態にする */
-async function setUpWithLink() {
+const setUpWithLink = async () => {
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const view = await setUp();
   const link = document.createElement("a");
@@ -158,10 +158,10 @@ async function setUpWithLink() {
   button(view.root, "拡大").click();
   button(view.root, "拡大").click();
   return { ...view, link };
-}
+};
 
 /** リンクの上で押し、横へ dx 動かして離す */
-function dragOnLink(link: HTMLElement, dx: number): void {
+const dragOnLink = (link: HTMLElement, dx: number): void => {
   const point = { bubbles: true, pointerId: 1, button: 0, clientY: 100 };
   link.dispatchEvent(
     new PointerEvent("pointerdown", { ...point, clientX: 300 }),
@@ -172,7 +172,7 @@ function dragOnLink(link: HTMLElement, dx: number): void {
   link.dispatchEvent(
     new PointerEvent("pointerup", { ...point, clientX: 300 - dx }),
   );
-}
+};
 
 // リンクの上から動かした後の click を window で止め、次のタスクで受け取りを解除する（正常系）
 test("test_attach_zoom_when_dragged_on_link", async () => {
@@ -327,9 +327,9 @@ test("test_attach_zoom_when_refit", async () => {
 });
 
 /** 幅 600px・高さ 400px の表示する枠に、幅 1200・高さ 800 の中身を配置して拡大・縮小を付ける */
-async function setUpFocus(
+const setUpFocus = async (
   extra: { fitMin?: number; percentBase?: "fit" | "content" } = {},
-) {
+) => {
   const { attachZoom } = await loadZoom();
   const root = createRootFromHtml(
     `${TOOLS_HTML}<div class="viewport" tabindex="0" style="width: 600px; height: 400px; overflow: auto"><div class="sizer"><div class="content" style="width: 1200px; height: 800px"></div></div></div>`,
@@ -348,7 +348,7 @@ async function setUpFocus(
   const scale = () =>
     Number(/scale\(([^)]+)\)/.exec(content.style.transform)?.[1] ?? "1");
   return { root, viewport, zoom, scale };
-}
+};
 
 // 矩形が収まる倍率と位置へ移す（正常系）
 test("test_attach_zoom_when_focus_rect", async () => {
@@ -511,24 +511,24 @@ test("test_attach_zoom_when_tall_at_fit", async () => {
 });
 
 /** 表示する枠の上の点に指を置いた Touch を作る */
-function touchAt(
+const touchAt = (
   target: Element,
   finger: { id: number; x: number; y: number },
-): Touch {
+): Touch => {
   return new Touch({
     identifier: finger.id,
     target,
     clientX: finger.x,
     clientY: finger.y,
   });
-}
+};
 
 /** 中点 `center` を挟んで横に `gap` だけ離した 2 本の指の touch のイベントを発火し、イベントを返却する */
-function pinch(
+const pinch = (
   target: Element,
   type: "touchstart" | "touchmove",
   fingers: { center: { x: number; y: number }; gap: number },
-): TouchEvent {
+): TouchEvent => {
   const { center, gap } = fingers;
   const touches = [
     touchAt(target, { id: 1, x: center.x - gap / 2, y: center.y }),
@@ -543,7 +543,7 @@ function pinch(
   });
   target.dispatchEvent(event);
   return event;
-}
+};
 
 // 2 本の指の間隔の変化で、中点を保って倍率を変える（正常系）
 test("test_attach_zoom_when_pinched", async () => {
@@ -738,17 +738,17 @@ test("test_scroll_parent_of", async () => {
 });
 
 /** 余白 32 で幅 536・高さ 336 の矩形へ移し、倍率を 1 にする */
-function zoomToOne(zoom: {
+const zoomToOne = (zoom: {
   focusRect: (
     rect: { x: number; y: number; width: number; height: number },
     options: { margin: number; duration: number },
   ) => void;
-}): void {
+}): void => {
   zoom.focusRect(
     { x: 0, y: 0, width: 536, height: 336 },
     { margin: 32, duration: 0 },
   );
-}
+};
 
 // 倍率を変えずに矩形を中央へ移す（正常系）
 test("test_attach_zoom_when_center_rect", async () => {
