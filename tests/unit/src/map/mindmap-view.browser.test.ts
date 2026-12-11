@@ -115,6 +115,43 @@ test("test_attach_map_mindmap", async () => {
   expect(root.querySelector('[data-tool="back"]')).toBeNull();
 });
 
+// 幅が小数の名前を 1 行で描く（正常系）
+test("test_attach_map_mindmap_when_fractional_width", async () => {
+  // 準備
+  addStyles();
+  const key = "人手が足りない";
+  const probe = itemOf(await setUp(MINDMAP_DATA, 1280), key) as HTMLElement;
+  probe.style.width = "";
+  const width = probe.getBoundingClientRect().width;
+  const fraction = width - Math.floor(width);
+  // 名前の右の余白を足して、描いた幅の小数を .4 にする
+  const extra = fraction <= 0.4 ? 0.4 - fraction : 1.4 - fraction;
+  const padding =
+    Number.parseFloat(getComputedStyle(probe).paddingInlineEnd) + extra;
+  for (const handle of handles.splice(0)) handle.destroy();
+  removeRoots();
+  const style = document.createElement("style");
+  style.textContent = `.map-mindmap-item[data-node="${key}"] { padding-inline-end: ${padding}px; }`;
+  document.head.append(style);
+  try {
+    // 実行
+    const root = await setUp(MINDMAP_DATA, 1280);
+    // 検証
+    const item = itemOf(root, key) as HTMLElement;
+    const name = item.querySelector(".mdmark-diagram-node-name") as HTMLElement;
+    const placedWidth = item.getBoundingClientRect().width;
+    const placedNameHeight = name.getBoundingClientRect().height;
+    item.style.width = "";
+    const measuredWidth = item.getBoundingClientRect().width;
+    const lineHeight = name.getBoundingClientRect().height;
+    expect(measuredWidth - Math.floor(measuredWidth)).toBeCloseTo(0.4, 1);
+    expect(placedWidth).toBeGreaterThanOrEqual(measuredWidth);
+    expect(placedNameHeight).toBe(lineHeight);
+  } finally {
+    style.remove();
+  }
+});
+
 // 枝を閉じる（正常系）
 test("test_attach_map_mindmap_when_toggled", async () => {
   // 準備

@@ -94,3 +94,36 @@ test("test_render_diff_side_by_side_when_stacked", async () => {
     "del",
   ]);
 });
+
+// 列の見出しを指定した文字にし、印刷で 2 列にする属性を付ける（正常系）
+test("test_render_diff_side_by_side_when_heading", async () => {
+  // 準備
+  const { renderDiffSideBySide } = await loadPart();
+  // 実行
+  const html = renderDiffSideBySide({
+    before: { label: "初版", heading: "変更前" },
+    after: { label: "件数を修正する", heading: "変更後" },
+    rows: [
+      { kind: "change", before: "<p>前の段落</p>", after: "<p>後の段落</p>" },
+    ],
+    idPrefix: "mdmark-diff-panel-1",
+    printPair: true,
+  });
+  // 検証
+  const wide = outerHtml(html, 'class="mdmark-diff-pair"');
+  const before = innerHtml(wide, 'id="mdmark-diff-panel-1-before"');
+  const after = innerHtml(wide, 'id="mdmark-diff-panel-1-after"');
+  expect(before).toContain("変更前");
+  expect(after).toContain("変更後");
+  expect(before).not.toContain("前: ");
+  expect(after).not.toContain("後: ");
+  const labels = [
+    ...innerHtml(html, "mdmark-diff-pair-stacked").matchAll(
+      /<p class="mdmark-diff-pair-label">([^<]*)<\/p>/g,
+    ),
+  ].map((match) => match[1]);
+  expect(labels).toEqual(["変更前", "変更後"]);
+  expect(findTag(html, 'class="mdmark-diff-pair"')).toContain(
+    "data-print-pair",
+  );
+});
