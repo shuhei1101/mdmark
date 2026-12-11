@@ -3,7 +3,7 @@ visibility: internal
 title: 文書をHTML文字列にする
 entry:
   kind: operation
-  value: '`render(markdown, opts)`（配布物 `dist/index.js` の公開関数）'
+  value: '`render({ markdown, … })`（配布物 `dist/index.js` の公開関数）'
 flows:
   - name: 正常系
     summary: DOM を使用せずに Markdown を HTML 文字列にする
@@ -12,7 +12,7 @@ flows:
         description: ビルドした `dist/index.js` を `import()` で読み込む。`document` を持たない
       - name: 見本の Markdown
         description: 見出し・段落・リスト・表（見出しが `列A`・`列B`、`列B` が右寄せ）・コードブロック（`ts`）・リンクを持つ文書
-        notes: '`opts` は指定しない'
+        notes: '`markdown` のほかは指定しない'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -22,7 +22,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: Markdown を解析し、マーカーを取得する
         M->>M: 許可していない要素・属性・URL を落とす
         M-->>C: HTML 文字列
@@ -51,7 +51,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: タスクリスト・取り消し線・www の自動リンクの規則を適用する
         M-->>C: HTML 文字列
       ```
@@ -79,7 +79,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: マーカーを取得して取り除く
         M->>M: script 要素・on で始まる属性・javascript: の URL・style 属性を落とす
         M-->>C: HTML 文字列
@@ -101,7 +101,7 @@ flows:
       - name: 外部ライブラリのマーカーを持つ Markdown
         description: '段落の間に `<!-- test-lib: {"label": "a b", "size": 2} -->` を持つ文書'
       - name: 設定
-        description: '`opts.config.libraries` に `{ "test-lib": "https://example.invalid/test-lib.js" }`'
+        description: '`config.libraries` に `{ "test-lib": "https://example.invalid/test-lib.js" }`'
       - name: Mock
         description: 差し替える依存は無い（`render` は URL を読み込まないため、存在しないホストを指定する）
     flow: |-
@@ -111,7 +111,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config })
+        C->>M: render({ markdown, config })
         M->>M: 対応表にあるマーカーをマーカーの場所の要素に置き換える
         M-->>C: HTML 文字列
       ```
@@ -130,7 +130,7 @@ flows:
       - name: 今の書き方のマーカーを持つ Markdown
         description: '段落の間に `<!-- test-lib: a b -->` と、登録した拡張の `<!-- greet: world -->` を持つ文書'
       - name: 設定と拡張
-        description: '`opts.config.libraries` に `{ "test-lib": "https://example.invalid/test-lib.js" }`。`registerExtension` で `directive` が `greet` の拡張を登録する'
+        description: '`config.libraries` に `{ "test-lib": "https://example.invalid/test-lib.js" }`。`registerExtension` で `directive` が `greet` の拡張を登録する'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -140,7 +140,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config })
+        C->>M: render({ markdown, config })
         M->>M: 対応表と拡張のマーカーの引数が JSON のオブジェクトでない
         M-->>C: マーカーの場所に記載の警告を持つ HTML 文字列
       ```
@@ -158,7 +158,7 @@ flows:
         description: 正常系と同じ
       - name: 記法を持つ Markdown
         description: '`<!-- toc -->`、`<!-- table: {"kind": "data", "columns": {"名前": {"filter": {}}}, "collapse": {"open": false}} -->` 〜 `<!-- /table -->` で囲んだ 3 行の表（列は `名前`・`値`）、`### macOS`・`### Windows` を持つ `<!-- tabs: {"group": "os"} -->` の範囲、`> [!WARNING]` と `> [!NOTE]-` の引用、番号付きリストを囲んだ `<!-- steps -->` の範囲、言語 `tree` のコードブロック（`src/` の下に `index.ts`）、`` `badge:v1` ``、直後に `<!-- section: {"open": false} -->` を持つ `## 補足`、直後に `<!-- row-detail: {"at": 1} -->` 〜 `<!-- /row-detail -->` を持つ 2 行の表、`<!-- fig: {"id": "arch"} -->` の直後の title `全体の構成` の画像と `[図](#fig-arch)` のリンクを持つ文書'
-        notes: '`opts` は指定しない（記法の機能は既定でオン）'
+        notes: '`markdown` のほかは指定しない（記法の機能は既定でオン）'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -168,7 +168,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: マーカーの範囲と引数を読み込む
         M->>M: 記法ごとの HTML にする
         M->>M: 許可していない要素・属性・URL を落とす
@@ -206,7 +206,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 見出しの文字から ID を作り、重なりに番号を付ける
         M-->>C: HTML 文字列
       ```
@@ -232,7 +232,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 設定の features に文書のマーカーを重ねる
         M->>M: オフの記法のマーカーを取り除き、普通の Markdown として描く
         M-->>C: HTML 文字列
@@ -261,7 +261,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -292,7 +292,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 生の HTML から記法の class・data-*・id を落とす
         M-->>C: HTML 文字列
       ```
@@ -319,7 +319,7 @@ flows:
         participant C as 利用側の処理
         participant M as mdmark
         C->>M: registerExtension({ name, directive: "greet", load, schema })
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 拡張のマーカーをマーカーの場所の要素に置き換える
         M-->>C: HTML 文字列
       ```
@@ -336,7 +336,7 @@ flows:
         description: 正常系と同じ
       - name: 索引と参照の表
         description: '`mount` の「正常系（被参照の一覧）」と同じ索引と参照の表に、用語 `ワークスペース` を追加したもの'
-        notes: '`opts.docId` は `arch`'
+        notes: '`docId` は `arch`'
       - name: 用語が出る Markdown
         description: 段落に `ワークスペース` と `公開関数` が出る文書
       - name: Mock
@@ -348,7 +348,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { index, docId, references })
+        C->>M: render({ markdown, index, docId, references })
         M-->>C: HTML 文字列
       ```
 
@@ -376,7 +376,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 図の部品の範囲から定義を読み込み、構造を確認する
         M->>M: タイトル・図・凡例を描く
         M-->>C: HTML 文字列
@@ -406,7 +406,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めない定義の場所を記載の警告に替える
         M-->>C: HTML 文字列
       ```
@@ -433,7 +433,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: flow・sequence・er の範囲を、廃止した記載方法として扱う
         M-->>C: 範囲ごとに記載の警告を持つ HTML 文字列
       ```
@@ -463,7 +463,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: html の範囲のコードブロックを生の HTML として読み込む
         M->>M: 許可していない要素・属性・宣言を落とし、図の部品とヒントを配置する
         M-->>C: HTML 文字列
@@ -495,9 +495,9 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(-html の文書)
+        C->>M: render({ markdown: -html の文書 })
         M-->>C: コードブロックのままの HTML 文字列
-        C->>M: render(-hints の文書)
+        C->>M: render({ markdown: -hints の文書 })
         M-->>C: ツールチップの無い HTML 文字列
       ```
 
@@ -522,7 +522,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めない範囲と要素の場所を記載の警告に替える
         M-->>C: HTML 文字列
       ```
@@ -551,7 +551,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 種類ごとにグラフを描く
         M-->>C: HTML 文字列
       ```
@@ -585,7 +585,7 @@ flows:
         participant C as 利用側の処理
         participant M as mdmark
         C->>M: 配布物のエントリーポイントを読み込む
-        C->>M: render(markdown, { index })
+        C->>M: render({ markdown, index })
         M-->>C: HTML 文字列
       ```
 
@@ -612,7 +612,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 表のマーカーの機能とキーを読み込む
         M->>M: 見出しの ID を決め、行の ID を作る
         M-->>C: HTML 文字列
@@ -642,7 +642,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -672,7 +672,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 表のマーカーの列名を見出しの位置として解釈する
         M-->>C: HTML 文字列
       ```
@@ -705,7 +705,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -735,7 +735,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 列ごとに、見出しとセルを改行で分けた 1 行の文字数から長文の列を決める
         M-->>C: HTML 文字列
       ```
@@ -766,7 +766,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 長文の列と columns.{列名}.sort から並べ替えを付けない列を決める
         M-->>C: HTML 文字列
       ```
@@ -800,7 +800,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 長文の列とビューのマーカーの columns.{列名}.sort から並べ替えを付けない列を決める
         M-->>C: HTML 文字列
       ```
@@ -830,7 +830,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M-->>C: HTML 文字列
       ```
 
@@ -847,7 +847,7 @@ flows:
         description: 正常系と同じ
       - name: 飾ったコードブロックを持つ Markdown
         description: '`<!-- code: {"title": "app.ts", "lines": {}, "highlight": [1]} -->` の直後に、2 行目が `let count = 1; // [!code ++]`、3 行目の行末に `foo(); // 削除する [!code --]` を持つ 3 行の言語 `ts` のコードブロックと、行末に `# [!code highlight]` を持つ 2 行の言語 `python` のコードブロックと、行末に `// [\!code ++]` を持つ 1 行の言語 `ts` のコードブロックを持つ文書'
-        notes: '`opts` は指定しない（`code` は既定でオン）'
+        notes: '`markdown` のほかは指定しない（`code` は既定でオン）'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -857,7 +857,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: コードブロックのマーカーと行のマーカーを読み込む
         M->>M: タイトル・行番号・行の種類を付けた HTML にする
         M-->>C: HTML 文字列
@@ -888,7 +888,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -919,7 +919,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 設定の features に文書のマーカーを重ねる
         M->>M: コードブロックのマーカーを取り除き、今のとおり描く
         M-->>C: HTML 文字列
@@ -947,7 +947,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: ブロックのトークンの開始の行を属性にする
         M-->>C: data-source-line を持つ HTML 文字列
       ```
@@ -965,7 +965,7 @@ flows:
         description: 正常系と同じ
       - name: 索引
         description: '`mount` の「正常系（やめた言い方のマーカー）」と同じ索引'
-        notes: '`opts.docId` は `guide`'
+        notes: '`docId` は `guide`'
       - name: やめた言い方が出る Markdown
         description: 段落に `ワークスペース` と `作業場` が出る文書
       - name: Mock
@@ -977,7 +977,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { index, docId })
+        C->>M: render({ markdown, index, docId })
         M-->>C: HTML 文字列
       ```
 
@@ -995,7 +995,7 @@ flows:
         description: 正常系と同じ
       - name: ラベルを持つ Markdown
         description: '情報文字列が `python:hoge.py` のコードブロック、`ts` のコードブロック、情報文字列の無いコードブロック、`:a.txt` のコードブロック、`tree:src` のコードブロック、`<!-- code: {"title": "app.ts"} -->` の直後の `ts:src/app.ts` のコードブロックを持つ文書'
-        notes: '`opts` は指定しない（`code` は既定でオン）'
+        notes: '`markdown` のほかは指定しない（`code` は既定でオン）'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -1005,7 +1005,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 情報文字列を言語とファイル名に分ける
         M->>M: コードブロックを帯で囲み、ラベルを配置する
         M-->>C: HTML 文字列
@@ -1027,7 +1027,7 @@ flows:
         description: 正常系と同じ
       - name: 空のバッジを持つ Markdown
         description: '`` `badge:` ``・`` `badge: ` ``・`` `badge:v1` `` を持つ段落の文書'
-        notes: '`opts` は指定しない'
+        notes: '`markdown` のほかは指定しない'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -1037,7 +1037,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 行内のコードの頭を読み込む
         M-->>C: HTML 文字列
       ```
@@ -1064,7 +1064,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 集計する列のセルを数として読み込む
         M-->>C: 表の前に記載の警告を配置した HTML 文字列
       ```
@@ -1091,7 +1091,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: h1〜h4 の見出しの後ろをセクションの中身で囲む
         M-->>C: HTML 文字列
       ```
@@ -1121,7 +1121,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { aliases })
+        C->>M: render({ markdown, aliases })
         M-->>C: HTML 文字列
       ```
 
@@ -1150,7 +1150,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: collapse の open と title を読み込む
         M->>M: 範囲を details に入れ、見出しを collapse.title か中身から作る
         M-->>C: HTML 文字列
@@ -1183,7 +1183,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 罫線から階層を数え、名前と注釈を分ける
         M->>M: 項目の種類と拡張子ごとのアイコンの種類を決める
         M-->>C: HTML 文字列
@@ -1217,7 +1217,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の範囲の前に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -1249,7 +1249,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 表のマーカーの columns の highlight と rows.colors を読み込む
         M->>M: バッジの頭と本文の属性の色の名前を色の名前の一覧と照らす
         M-->>C: HTML 文字列
@@ -1281,7 +1281,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: pink が色の名前の一覧に無い
         M-->>C: 表と段落の前に記載の警告を配置した HTML 文字列
       ```
@@ -1310,7 +1310,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 画像の後ろの属性を読み込む
         M->>M: 画像だけの段落の画像を図にする
         M-->>C: HTML 文字列
@@ -1343,7 +1343,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: width の値と foo、文の中の画像の align を読み込めない
         M-->>C: 記載の警告と、読み込めた属性だけを適用した画像の HTML 文字列
       ```
@@ -1373,7 +1373,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: ギャラリーの範囲の画像を格子に入れる
         M->>M: fig のマーカーの番号と、範囲の中の順のサブ図の番号を付ける
         M-->>C: HTML 文字列
@@ -1405,7 +1405,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: src の拡張子で動画・音声・GIF を分ける
         M-->>C: HTML 文字列
       ```
@@ -1435,7 +1435,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: リンク 1 つだけの段落を拡張子でリンクと添付に分ける
         M-->>C: HTML 文字列
       ```
@@ -1467,7 +1467,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 設定の features に文書のマーカーを重ねる
         M-->>C: 削除した記法を普通の Markdown として描いた HTML 文字列
       ```
@@ -1497,7 +1497,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 見出しの行の数と行見出しの列の数を読み込む
         M->>M: ^^ と << を結合し、本文の結合したセルに値を入れる
         M-->>C: HTML 文字列
@@ -1529,7 +1529,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -1559,7 +1559,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 種類・+ とタイトルを読み込み、中の引用も注意書きにする
         M-->>C: HTML 文字列
       ```
@@ -1591,7 +1591,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: タブの開きと閉じを内側から対応させる
         M-->>C: HTML 文字列
       ```
@@ -1621,7 +1621,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 閉じの無い外側の開きに記載の警告を配置する
         M-->>C: HTML 文字列
       ```
@@ -1650,7 +1650,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 種類ごとにグラフを描く
         M-->>C: HTML 文字列
       ```
@@ -1683,7 +1683,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 系列の多すぎる定義の場所を記載の警告に替える
         M-->>C: HTML 文字列
       ```
@@ -1711,7 +1711,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: custom element の定義を図の部品として読み込む
         M-->>C: HTML 文字列
       ```
@@ -1739,7 +1739,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 行のマーカーを行の種類にする
         M-->>C: HTML 文字列
       ```
@@ -1768,7 +1768,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 行のインデントのレベルと畳む範囲を決める
         M-->>C: HTML 文字列
       ```
@@ -1799,7 +1799,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -1829,7 +1829,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 脚注の定義と参照を読み込み、参照した順に番号を振る
         M-->>C: 番号・ツールチップ・末尾の一覧を持つ HTML 文字列
       ```
@@ -1861,7 +1861,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: ラベルを正規化して照合し、最初の定義を採る
         M-->>C: HTML 文字列
       ```
@@ -1894,7 +1894,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 文書のマーカーで脚注の機能を解除し、脚注のトークンを文字に戻す
         M-->>C: HTML 文字列
       ```
@@ -1924,7 +1924,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 注記の定義と参照を読み込み、最初に参照した順に番号を振る
         M-->>C: 注記のマーカー・ツールチップ・末尾の注記の一覧を持つ HTML 文字列
       ```
@@ -1956,7 +1956,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 定義の無い参照・参照されていない定義・2 つ目の定義を見つける
         M-->>C: 記載の警告を持つ HTML 文字列
       ```
@@ -1987,7 +1987,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: リンクになる [ID] を先に決め、残りの ※[ID] を注記の参照にする
         M-->>C: HTML 文字列
       ```
@@ -2017,7 +2017,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 文書のマーカーで注記の機能を解除する
         M-->>C: HTML 文字列
       ```
@@ -2046,7 +2046,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 表のマーカーの reorder と見出しの結合を読み込む
         M-->>C: HTML 文字列
       ```
@@ -2075,7 +2075,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 種類の機能に +機能・-機能を適用する
         M-->>C: HTML 文字列
       ```
@@ -2105,7 +2105,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: キーを . と [] で分け、表に無い親の行を補う
         M-->>C: HTML 文字列
       ```
@@ -2138,7 +2138,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 見出しの下のタブを表の下へ移し、見本の行のパスを求める
         M-->>C: HTML 文字列
       ```
@@ -2167,7 +2167,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めない指定を見つけ、読み込めた指定だけを適用する
         M-->>C: HTML 文字列
       ```
@@ -2184,7 +2184,7 @@ flows:
     summary: '`html-scripts` がオンのとき、範囲の `css` を根の要素に限った `style` にし、`ts` を実行しない `template` に入れる'
     setup:
       - name: 配布物を読み込んだ Node の処理
-        description: '正常系と同じ。`opts.config.features` に `{ "html-scripts": true }`'
+        description: '正常系と同じ。`config.features` に `{ "html-scripts": true }`'
       - name: 範囲に html・css・ts を持つ Markdown
         description: '`<!-- html -->` の範囲に `html`（class `box` の `div` と `<script>` 1 つ）・`css`（`.box { background-color: red }`）・`ts` のコードブロックを 1 つずつ配置した文書'
       - name: Mock
@@ -2196,7 +2196,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config })
+        C->>M: render({ markdown, config })
         M->>M: 範囲の html を読み込み、css を根の要素に限り、ts を template に入れる
         M-->>C: HTML 文字列
       ```
@@ -2214,7 +2214,7 @@ flows:
     summary: '`html-scripts` がオフのとき、範囲の `html` だけを描き、`css`・`ts` をコードのまま出す'
     setup:
       - name: 配布物を読み込んだ Node の処理
-        description: 正常系と同じ。`opts.config` は指定しない
+        description: 正常系と同じ。`config` は指定しない
       - name: 範囲に html・css・ts を持つ Markdown
         description: 正常系（範囲のスクリプトと CSS）と同じ
       - name: Mock
@@ -2226,7 +2226,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 範囲の html だけを HTML として読み込む
         M-->>C: HTML 文字列
       ```
@@ -2255,7 +2255,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config })
+        C->>M: render({ markdown, config })
         M->>M: 範囲に ts と js が両方あることを見つける
         M-->>C: HTML 文字列
       ```
@@ -2275,7 +2275,7 @@ flows:
         description: 正常系と同じ
       - name: 行内の記法を持つ Markdown
         description: 見出し ``## `icon:flag` はじめに``、段落の `` `icon:sailboat` ``・`` `icon\:check` ``・`` `kbd:Ctrl+C` ``・`` `kbd:Ctrl++` ``・`==決め手==`・`==例外=={color=green}`・`<ruby>漢字<rt>かんじ</rt></ruby>` を持つ文書
-        notes: '`flag` は配布物にまとめた名前、`sailboat` はまとめていない名前。`opts.icons` は指定しない'
+        notes: '`flag` は配布物にまとめた名前、`sailboat` はまとめていない名前。`icons` は指定しない'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -2285,7 +2285,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: icon:・kbd:・== を記法の要素にする
         M-->>C: HTML 文字列
       ```
@@ -2304,14 +2304,14 @@ flows:
       - SC-472-20#scenarios[正常シナリオ（アイコン・キー・ルビ）]
       - SC-472-36#scenarios[正常シナリオ（蛍光ペンのマーカー）]
   - name: 正常系（アイコンの形状の表）
-    summary: '`opts.icons` にあるまとめていない名前を、その構造の svg で描く'
+    summary: '`icons` にあるまとめていない名前を、その構造の svg で描く'
     setup:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
       - name: まとめていない名前のアイコンを持つ Markdown
         description: 段落に `` `icon:sailboat` `` を持つ文書
       - name: アイコンの形状の表
-        description: '`opts.icons` に `{ "sailboat": [["path", { "d": "M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4Z" }], ["path", { "d": "M21 14 10 2 3 14h18Z", "onclick": "x" }]] }`'
+        description: '`icons` に `{ "sailboat": [["path", { "d": "M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4Z" }], ["path", { "d": "M21 14 10 2 3 14h18Z", "onclick": "x" }]] }`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -2321,7 +2321,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { icons })
+        C->>M: render({ markdown, icons })
         M->>M: 表の構造で svg を作る
         M-->>C: HTML 文字列
       ```
@@ -2347,7 +2347,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 範囲のマーカーを読み込み、記法ごとの要素で囲む
         M-->>C: HTML 文字列
       ```
@@ -2371,7 +2371,7 @@ flows:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
       - name: 取り込む文書の表
-        description: '`opts.includes` に、`共通/手順.md`（`## 準備`・`## 実行`・`## 片付け` の見出しと段落。`## 実行` の下に `<!-- table: {"kind": "data"} -->` で囲んだ表と `<!-- include: {"path": "../src/app.ts", "heading": "L1"} -->` を持つ）と `src/app.ts`（12 行）'
+        description: '`includes` に、`共通/手順.md`（`## 準備`・`## 実行`・`## 片付け` の見出しと段落。`## 実行` の下に `<!-- table: {"kind": "data"} -->` で囲んだ表と `<!-- include: {"path": "../src/app.ts", "heading": "L1"} -->` を持つ）と `src/app.ts`（12 行）'
       - name: include のマーカーを持つ Markdown
         description: '段落の間に `<!-- include: {"path": "共通/手順.md"} -->`・`<!-- include: {"path": "./共通/手順.md", "heading": "実行"} -->`・`<!-- include: {"path": "src/app.ts", "lines": {"from": 3, "to": 5}} -->` を持つ文書'
       - name: Mock
@@ -2383,7 +2383,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { includes })
+        C->>M: render({ markdown, includes })
         M->>M: マーカーのパスを解き、表から本文を参照する
         M->>M: 全体・見出しの中・行の範囲を描く
         M-->>C: HTML 文字列
@@ -2407,7 +2407,7 @@ flows:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
       - name: 取り込む文書の表
-        description: '`opts.includes` に `共通/手順.md`（正常系（取り込む文書を指定する）と同じ）・`src/app.ts`（12 行）・`a.md`（段落 `A` と `<!-- include: {"path": "b.md"} -->`）・`b.md`（段落 `B` と `<!-- include: {"path": "a.md"} -->`）'
+        description: '`includes` に `共通/手順.md`（正常系（取り込む文書を指定する）と同じ）・`src/app.ts`（12 行）・`a.md`（段落 `A` と `<!-- include: {"path": "b.md"} -->`）・`b.md`（段落 `B` と `<!-- include: {"path": "a.md"} -->`）'
       - name: 取り込めないマーカーを持つ Markdown
         description: '`<!-- include: {"path": "missing.md"} -->`・`<!-- include: {"path": "共通/手順.md", "heading": "無い見出し"} -->`・`<!-- include: {"path": "src/app.ts", "lines": {"from": 20, "to": 22}} -->`・`<!-- include: {"path": "a.md"} -->` を段落の間に持つ文書'
       - name: Mock
@@ -2419,7 +2419,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { includes })
+        C->>M: render({ markdown, includes })
         M->>M: 取り込めないマーカーに記載の警告を配置する
         M->>M: 取り込みの途中の同じファイルを取り込まない
         M-->>C: HTML 文字列
@@ -2429,7 +2429,7 @@ flows:
     expected:
       - '`missing.md`・`無い見出し`・`src/app.ts` のマーカーの場所に `<div class="mdmark-syntax-warning" role="note">` があり、本文にそれぞれ `missing.md`、`無い見出し`、`20〜22 行目` と `12 行` がある'
       - 段落 `A` と `B` が 1 回ずつあり、`b.md` の中の `a.md` のマーカーの場所の警告の本文に `a.md → b.md → a.md` がある
-      - '`opts.includes` を指定せずに呼ぶと、4 つのマーカーの場所に取り込み先が無い警告がある'
+      - '`includes` を指定せずに呼ぶと、4 つのマーカーの場所に取り込み先が無い警告がある'
       - マーカーの前後の段落がある
     test: test_normal_when_include_errors
     refs:
@@ -2451,7 +2451,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: csv のコードブロックを行と値に読み込む
         M->>M: 表にし、元の CSV を隠して添える
         M-->>C: HTML 文字列
@@ -2487,7 +2487,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: page のマーカーを取り除き、cards の範囲をカードにする
         M-->>C: HTML 文字列
       ```
@@ -2520,7 +2520,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めた指定だけを適用する
         M->>M: 読み込めない指定の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -2550,7 +2550,7 @@ flows:
       - name: 新しい記法の機能を解除する Markdown
         description: '先頭に `<!-- features: {"icon": false, "columns": false, "highlight": false, "kbd": false, "details": false, "pagebreak": false, "include": false, "wide": false, "csv": false} -->` を持ち、`` `icon:check` ``・`` `kbd:Ctrl+C` ``・`==決め手==`・2 列の columns の範囲・details の範囲・`<!-- pagebreak -->`・`<!-- include: {"path": "part.md"} -->`・wide の範囲・言語 `csv` のコードブロックを 1 つずつ持つ文書'
       - name: 取り込む文書の表
-        description: '`opts.includes` に `part.md`（段落 `取り込んだ段落`）'
+        description: '`includes` に `part.md`（段落 `取り込んだ段落`）'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -2560,7 +2560,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { includes })
+        C->>M: render({ markdown, includes })
         M->>M: 設定の features に文書のマーカーを重ねる
         M->>M: オフの記法のマーカーを取り除き、普通の Markdown として描く
         M-->>C: HTML 文字列
@@ -2593,7 +2593,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: code と tree のマーカーの wrap を読み込む
         M-->>C: HTML 文字列
       ```
@@ -2622,7 +2622,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 言語が tree でないコードブロックの罫線の行を数え、2 行以上ならファイルツリーとして読み取る
         M-->>C: 罫線のコードブロックをファイルツリーにした HTML 文字列
       ```
@@ -2651,7 +2651,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M-->>C: data-mdmark-mermaid を付けたコードブロックの HTML 文字列
       ```
 
@@ -2668,7 +2668,7 @@ flows:
         description: 正常系と同じ
       - name: フロントマターを持つ Markdown
         description: '1〜4 行目に `---`・`title: テスト`・`tags: [a, b]`・`---`、6 行目に `# 見出し`、8 行目に段落を配置した文書'
-        notes: '`opts.config` は指定しない（`features.frontmatter` は既定の `false`）'
+        notes: '`config` は指定しない（`features.frontmatter` は既定の `false`）'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -2678,7 +2678,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 先頭のフロントマターの範囲を取り出し、本文から除外する
         M->>M: 残りを解析し、ブロックに元の Markdown の行番号を付ける
         M-->>C: HTML 文字列
@@ -2698,7 +2698,7 @@ flows:
       - name: フロントマターを持つ Markdown
         description: 正常系（フロントマターを除外する）と同じ文書
       - name: 設定
-        description: '`opts.config.features` に `{ frontmatter: true }`'
+        description: '`config.features` に `{ frontmatter: true }`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -2708,7 +2708,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config })
+        C->>M: render({ markdown, config })
         M->>M: 先頭のフロントマターを本文から除外する
         M->>M: 本文の先頭に、フロントマターの中身を持つ閉じた折りたたみを配置する
         M-->>C: HTML 文字列
@@ -2728,7 +2728,7 @@ flows:
         description: 正常系と同じ
       - name: 閉じる行の無い Markdown
         description: 1 行目に `---`、3 行目に段落、5 行目に `## 見出し` を配置し、2 行目以降に `---` と `...` だけの行を持たない文書
-        notes: '`opts.config.features` に `{ frontmatter: true }`'
+        notes: '`config.features` に `{ frontmatter: true }`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -2738,7 +2738,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config })
+        C->>M: render({ markdown, config })
         M->>M: 閉じる行が無いため、フロントマターが無いものとして解析する
         M-->>C: HTML 文字列
       ```
@@ -2754,10 +2754,10 @@ flows:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
       - name: 取り込む文書の表
-        description: '`共通/手順.md`（1〜3 行目に `---`・`title: 手順`・`---`、5 行目に `## 実行`、7 行目に段落）を持つ `opts.includes`'
+        description: '`共通/手順.md`（1〜3 行目に `---`・`title: 手順`・`---`、5 行目に `## 実行`、7 行目に段落）を持つ `includes`'
       - name: include のマーカーを持つ Markdown
         description: 'フロントマターを持たず、段落の間に `<!-- include: {"path": "共通/手順.md"} -->` を持つ文書'
-        notes: '`opts.config.features` に `{ frontmatter: true }`'
+        notes: '`config.features` に `{ frontmatter: true }`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -2767,7 +2767,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config, includes })
+        C->>M: render({ markdown, config, includes })
         M->>M: 取り込む文書の先頭のフロントマターを除外して、マーカーの場所に入れる
         M-->>C: HTML 文字列
       ```
@@ -2794,7 +2794,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: map の範囲の mermaid のブロックと補足を読み込み、補足をスキーマで検査する
         M-->>C: map の場所の要素とソースのコードブロックの HTML 文字列
       ```
@@ -2824,7 +2824,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 範囲の形（印の引数・図の種類・ブロックと補足の数）を確認する
         M-->>C: 書き方の警告と map の場所の HTML 文字列
       ```
@@ -2854,7 +2854,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M-->>C: map の範囲を普通の Markdown として描いた HTML 文字列
       ```
 
@@ -2880,10 +2880,10 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(今の書き方の markdown)
+        C->>M: render({ markdown: 今の書き方の markdown })
         M->>M: 今の書き方の引数を適用せず、マーカーの場所に記載の警告を配置する
         M-->>C: HTML 文字列
-        C->>M: render(引数の無いマーカーの markdown)
+        C->>M: render({ markdown: 引数の無いマーカーの markdown })
         M-->>C: HTML 文字列
       ```
 
@@ -2910,10 +2910,10 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(複数行の markdown)
+        C->>M: render({ markdown: 複数行の markdown })
         M->>M: マーカーの名前の後ろから --> の前までを、改行を含めて 1 つの JSON として読み取る
         M-->>C: HTML 文字列
-        C->>M: render(1 行の markdown)
+        C->>M: render({ markdown: 1 行の markdown })
         M-->>C: HTML 文字列
       ```
 
@@ -2940,7 +2940,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 引数を JSON として読み取り、マーカーの JSON Schema で確認する
         M->>M: 読み取れない引数・型の合わない値の箇所に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -2972,7 +2972,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M-->>C: HTML 文字列
       ```
 
@@ -2990,7 +2990,7 @@ flows:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
       - name: 取り込む文書の表
-        description: '`opts.includes` に `共通/手順.md` と `src/app.ts` を持つ'
+        description: '`includes` に `共通/手順.md` と `src/app.ts` を持つ'
       - name: 記載できない組み合わせの Markdown
         description: 'シナリオ『ほかの文書を取り込む』の「異常シナリオ（記載できない取り込みの組み合わせ）」と同じ 2 つのマーカーを持つ文書'
       - name: Mock
@@ -3002,7 +3002,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { includes })
+        C->>M: render({ markdown, includes })
         M-->>C: マーカーの場所に記載の警告を持つ HTML 文字列
       ```
 
@@ -3029,7 +3029,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M-->>C: HTML 文字列
       ```
 
@@ -3042,26 +3042,26 @@ flows:
       - SC-472-29#scenarios[正常シナリオ（値ごとのアイコンを指定する）]
       - SC-472-29#scenarios[異常シナリオ（列に無い値のアイコン）]
   - name: '正常系（id: のリンク先を URL に変える関数を指定する）'
-    summary: '`opts.resolveIdLink` を指定し、本文の `[名前](id:...)` のリンクを関数が返却した URL にする'
+    summary: '`resolveIdLink` を指定し、本文の `[名前](id:...)` のリンクを関数が返却した URL にする'
     setup:
       - name: Markdown
         description: 段落に `[一覧](id:SC-1#scenarios[正常シナリオ])`・`[設計書](id:SC-2)`・`[不明](id:unknown)` の 3 つのリンクを持つ文書
-      - name: opts
-        description: '`opts.resolveIdLink` に、`id:SC-` で始まる値を `https://docs.example.com/{id: の後ろ}` に変え、ほかの値には何も返却しない関数'
+      - name: 引数
+        description: '`resolveIdLink` に、`id:SC-` で始まる値を `https://docs.example.com/{id: の後ろ}` に変え、ほかの値には何も返却しない関数'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
       sequenceDiagram
         actor U as 利用側
         participant R as render
-        U->>R: render(markdown, { resolveIdLink })
+        U->>R: render({ markdown, resolveIdLink })
         R->>U: resolveIdLink("id:SC-1#scenarios[正常シナリオ]")
         U-->>R: URL
         R-->>U: HTML 文字列
     expected:
       - 「一覧」の `a` の `href` が `https://docs.example.com/SC-1#scenarios[正常シナリオ]`、「設計書」の `a` の `href` が `https://docs.example.com/SC-2`
       - 関数が何も返却しない「不明」の `a` は `href` を持たない
-      - '`opts.resolveIdLink` を指定しないで描くと、3 つの `a` がどれも `href` を持たない'
+      - '`resolveIdLink` を指定しないで描くと、3 つの `a` がどれも `href` を持たない'
     test: test_normal_when_id_link_resolved
     refs:
       - 'SC-472-8#scenarios[正常シナリオ（id: のリンク先を持つノード）]'
@@ -3073,7 +3073,7 @@ flows:
       - name: エイリアス
         description: '`row` が `terms` の `term` の `マーカー`（別名 `マーク`、やめた言い方 `印`、説明 `HTML コメントで記載する指定`、`details` が `{ title: 文書を描く仕組み, href: docs/guide/コアコンセプト-文書を描く仕組み.md }`）と `term` の `機能`（説明 `オン・オフを決められる働き`）、`row` が `docs` の `doc` の `使用方法`'
       - name: Markdown と文書のパス
-        description: '`<!-- glossary: {"alias_row": "terms"} -->` と、後の段落 `マークを記載する`。`opts.path` は `docs/guide/用語集.mark.md`'
+        description: '`<!-- glossary: {"alias_row": "terms"} -->` と、後の段落 `マークを記載する`。`path` は `docs/guide/用語集.mark.md`'
       - name: Mock
         description: 差し替える依存は無い
     flow: |-
@@ -3083,7 +3083,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { aliases, path })
+        C->>M: render({ markdown, aliases, path })
         M->>M: row が terms の term のエイリアスから用語集の表を作る
         M-->>C: HTML 文字列
       ```
@@ -3112,7 +3112,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { aliases })
+        C->>M: render({ markdown, aliases })
         M->>M: 指した行のエイリアスが無い
         M-->>C: 記載の警告を持つ HTML 文字列
       ```
@@ -3139,7 +3139,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 表のセルの中と modal・thumbnail の動画・音声を見分ける
         M-->>C: 再生のボタンを持つ HTML 文字列
       ```
@@ -3172,7 +3172,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 読み込めない modal・thumbnail を除いて属性を適用する
         M-->>C: 記載の警告を持つ HTML 文字列
       ```
@@ -3203,11 +3203,11 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config: { media: { width: "50%" } } })
+        C->>M: render({ markdown, config: { media: { width: "50%" } } })
         M-->>C: 属性の無い動画を 50% にした HTML 文字列
-        C->>M: render(page のマーカーを持つ markdown, { config: { media: { width: "50%" } } })
+        C->>M: render({ markdown: page のマーカーを持つ markdown, config: { media: { width: "50%" } } })
         M-->>C: 属性の無い動画を 80% にした HTML 文字列
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M-->>C: 今と同じ HTML 文字列
       ```
 
@@ -3235,7 +3235,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: wrap が true の範囲だけに data-wrap を付ける
         M->>M: 真偽値でない wrap の範囲の前に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -3267,11 +3267,11 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { config: { media: { "max-height": "60%" } } })
+        C->>M: render({ markdown, config: { media: { "max-height": "60%" } } })
         M-->>C: 属性の無い動画と画像を 60dvh、max-height の動画を 40dvh にした HTML 文字列
-        C->>M: render(page のマーカーを持つ markdown, { config: { media: { "max-height": "60%" } } })
+        C->>M: render({ markdown: page のマーカーを持つ markdown, config: { media: { "max-height": "60%" } } })
         M-->>C: 属性の無い動画と画像を 100dvh にした HTML 文字列
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M-->>C: 属性の無い動画と画像に変数を付けない HTML 文字列
       ```
 
@@ -3302,7 +3302,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: columns.{列名}.sort_order を読み込み、読み込めた列を data-sort-order に写す
         M->>M: 読み込めない指定の表の前に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -3334,7 +3334,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: ビューのマーカーの columns.{列名}.sort_order を読み込み、範囲の表の data-sort-order に写す
         M->>M: 読み込めない指定のビューの範囲の上に記載の警告を配置する
         M-->>C: HTML 文字列
@@ -3365,7 +3365,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 見出しの名前を先に ID にし、文字から作る ID を重ならないように付ける
         M-->>C: HTML 文字列
       ```
@@ -3386,7 +3386,7 @@ flows:
       - name: 配布物を読み込んだ Node の処理
         description: 正常系と同じ
       - name: 取り込む文書の表
-        description: '`opts.includes` に、上から `## メモ` と段落「共通のメモ」、`## 案 A` とその下の `### メモ {#a-memo}` と段落「A のメモ」、`## 案 C` とその下の `### メモ {#c-memo}` と段落「C のメモ」、`## 決定 {#メモ}` と段落「決定のメモ」を持つ `資料.md`'
+        description: '`includes` に、上から `## メモ` と段落「共通のメモ」、`## 案 A` とその下の `### メモ {#a-memo}` と段落「A のメモ」、`## 案 C` とその下の `### メモ {#c-memo}` と段落「C のメモ」、`## 決定 {#メモ}` と段落「決定のメモ」を持つ `資料.md`'
       - name: include のマーカーを持つ Markdown
         description: '段落の間に `<!-- include: {"path": "資料.md", "heading": "c-memo"} -->`・`<!-- include: {"path": "資料.md", "heading": "案-a"} -->`・`<!-- include: {"path": "資料.md", "heading": "メモ"} -->` を持つ文書'
       - name: Mock
@@ -3398,7 +3398,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown, { includes })
+        C->>M: render({ markdown, includes })
         M->>M: heading に一致する名前、無ければ文字の ID の見出しを探す
         M-->>C: HTML 文字列
       ```
@@ -3428,7 +3428,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 範囲の最初の見出しの階層で 2 つの文に分ける
         M-->>C: HTML 文字列
       ```
@@ -3457,7 +3457,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: collapse の open と title を読み込む
         M->>M: 範囲を details に入れ、見出しを collapse.title か 2 つの文の名前から作る
         M-->>C: HTML 文字列
@@ -3485,7 +3485,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: render(markdown)
+        C->>M: render({ markdown })
         M->>M: 文の数と mode の値を確認する
         M-->>C: 記載の警告を持つ HTML 文字列
       ```
@@ -3510,38 +3510,38 @@ request:
     required: true
     location: argument
     description: HTML にする Markdown
-  - name: opts.config
+  - name: config
     type: MdmarkConfig
     required: false
     default: なし（全てのキーに既定を適用する）
     location: argument
-    description: '`mount` の `opts.config` と同じ。この操作が読み込むのは `features`（記法の機能とフロントマターの表示のオン・オフ）・`libraries` の名前（どのマーカーをマーカーの場所の要素にするか）・`labels.paramCopy`（操作できる部品の今の値をコピーするボタンの文言。既定の当て方は `mount` と同じ）だけ'
-  - name: opts.index
+    description: '`mount` の `config` と同じ。この操作が読み込むのは `features`（記法の機能とフロントマターの表示のオン・オフ）・`libraries` の名前（どのマーカーをマーカーの場所の要素にするか）・`labels.paramCopy`（操作できる部品の今の値をコピーするボタンの文言。既定の当て方は `mount` と同じ）だけ'
+  - name: index
     type: MdmarkIndex
     required: false
     default: なし
     location: argument
-    description: '`mount` の `opts.index` と同じ'
-  - name: opts.docId
+    description: '`mount` の `index` と同じ'
+  - name: docId
     type: string
     required: false
     default: なし
     location: argument
-    description: '`mount` の `opts.docId` と同じ'
-  - name: opts.references
+    description: '`mount` の `docId` と同じ'
+  - name: references
     type: MdmarkReferences
     required: false
     default: なし
     location: argument
-    description: '`mount` の `opts.references` と同じ'
-  - name: opts.aliases
+    description: '`mount` の `references` と同じ'
+  - name: aliases
     type: MdmarkAlias[]
     required: false
     default: なし
     location: argument
-    description: '`mount` の `opts.aliases` と同じ'
+    description: '`mount` の `aliases` と同じ'
     status: planned
-  - name: opts.includes
+  - name: includes
     type: Record<string, string>
     required: false
     location: argument
@@ -3550,14 +3550,14 @@ request:
     constraints: キーに `#` を含めない
     notes: mdmark はファイルを読み込まない。読み込むファイルは利用側が include のマーカーから決める（制約「取り込み」）
     example: '{ "共通/手順.md": "## 準備\n…", "src/app.ts": "…" }'
-  - name: opts.icons
+  - name: icons
     type: Record<string, MdmarkIconNode>
     required: false
     location: argument
     default: なし（まとめていない名前のアイコンは中が空の要素にする）
     description: 配布物にまとめていない名前のアイコンの形状の表。キーは Lucide の名前、値は Lucide の IconNode（`[要素名, 属性][]`）
     notes: 書き出し・まとめで CLI が依存の lucide から使用する名前の分だけ作って指定する。属性は制約「アイコン」の許可する要素・属性だけを使用し、それ以外は落とす
-  - name: opts.resolveIdLink
+  - name: resolveIdLink
     type: '(ref: string) => string | undefined'
     required: false
     location: argument
@@ -3566,7 +3566,7 @@ request:
     constraints: 返った文字も制約「URL のスキーム」の許可で確認する。文字以外を返却したときと例外を投げたときは URL を返却しなかったものとして扱い（`href` を落とす）、描画を続ける
     notes: '確認ログ『map の flowchart の click の id: をどこで URL に変えるか』'
     example: (ref) => `https://docs.example.com/${ref.slice(3)}`
-  - name: opts.path
+  - name: path
     type: string
     required: false
     default: なし（詳細のページのリンク先を設定ファイルのフォルダからの相対パスのまま出す）
@@ -3577,7 +3577,7 @@ response:
   - name: '-'
     type: string
     description: 本文の HTML 文字列。描く先の要素は含まない。利用側が class `mdmark` の要素の中に配置すると mdmark の CSS が該当する
-response_notes: 同じ `markdown` と `opts` には、ブラウザでも Node でも同じ文字列を返却する。
+response_notes: 同じ引数には、ブラウザでも Node でも同じ文字列を返却する。
 exceptions:
   - name: なし（正常終了）
     condition: 常に HTML 文字列を返却する。未知のマーカーと許可していない要素・属性は落とす
@@ -3628,7 +3628,7 @@ constraints:
       図の部品が定義から出した要素だけに、`svg` とその中の `defs`・`marker`・`pattern`・`g`・`path`・`rect`・`circle`・`ellipse`・`line`・`polyline`・`polygon`・`text`、`button`・`output`・`label`・`input type="range"`、属性の `role`・`hidden`・`tabindex`・`aria-describedby`・`aria-label`・`aria-labelledby`・`aria-hidden`・`type`・`min`・`max`・`step`・`value`・`for`・`abbr` の `title` と svg の描画の属性（`d`・`viewBox`・`marker-end`・塗りの模様の `patternUnits` など。一覧はモジュール構成設計）を許可し、記法の class・`data-*` と同じ見分けで出力の全体を sanitize-html に経由する（記法のアイコンは CSS で付ける）'
     notes: docs/library/LIB-472-23
   - item: URL のスキーム
-    constraint: '`href`・`src` は `http`・`https`・`mailto` と相対 URL だけを残す。`id:` で始まる `href`（本文の `[名前](id:{ID}#{項目のパス})`）は、`opts.resolveIdLink` を指定したときだけ、`id:` を含む値を指定して返った文字に置き換え、置き換えた値を同じ許可で確認する。関数を指定しない・関数が文字を返却しない・関数が例外を投げるときは、ほかの許可しないスキームと同じく `href` を落とし、描画を続ける（確認ログ『map の flowchart の click の id: をどこで URL に変えるか』）'
+    constraint: '`href`・`src` は `http`・`https`・`mailto` と相対 URL だけを残す。`id:` で始まる `href`（本文の `[名前](id:{ID}#{項目のパス})`）は、`resolveIdLink` を指定したときだけ、`id:` を含む値を指定して返った文字に置き換え、置き換えた値を同じ許可で確認する。関数を指定しない・関数が文字を返却しない・関数が例外を投げるときは、ほかの許可しないスキームと同じく `href` を落とし、描画を続ける（確認ログ『map の flowchart の click の id: をどこで URL に変えるか』）'
   - item: 列の配置
     constraint: 表の列の配置は `text-align` の値（`left`・`center`・`right`）だけを class `mdmark-align-{値}` に移す
   - item: 表のセルの列名
@@ -3864,7 +3864,7 @@ constraints:
 
       `max-height` は `--mdmark-media-max-height: {値}dvh` を `width` と同じ場所に配置する。
 
-      `max-height` を記載しない画像（表のセルの中とギャラリーを除く）と再生バーを持つ動画は、ページの設定のマーカーの `media.max-height`、無ければ `opts.config.media.max-height` の値を同じ場所に配置する（どちらも無いか値が `80%` のときは配置せず、`mount` の CSS の既定の `80dvh` に任せる）。
+      `max-height` を記載しない画像（表のセルの中とギャラリーを除く）と再生バーを持つ動画は、ページの設定のマーカーの `media.max-height`、無ければ `config.media.max-height` の値を同じ場所に配置する（どちらも無いか値が `80%` のときは配置せず、`mount` の CSS の既定の `80dvh` に任せる）。
 
       `align` は画像だけの段落の `figure` の `data-align` にする。
 
@@ -3892,7 +3892,7 @@ constraints:
 
       title は `figcaption` にする。
 
-      `width` の属性を持たない `video` の `figure` は、ページの設定のマーカーの `media.width`、無ければ `opts.config.media.width` の値を `style="--mdmark-image-width: {値}"` に入れる（どちらも無いか値が `100%` のときは `style` を付けない）。`width` の属性を持つ動画はその幅を優先する。音声と再生のボタンには適用しない。
+      `width` の属性を持たない `video` の `figure` は、ページの設定のマーカーの `media.width`、無ければ `config.media.width` の値を `style="--mdmark-image-width: {値}"` に入れる（どちらも無いか値が `100%` のときは `style` を付けない）。`width` の属性を持つ動画はその幅を優先する。音声と再生のボタンには適用しない。
 
       `media` がオフのときは、今のとおり画像として描く'
     notes: '`mdmark-media-print` は印刷のときだけ CSS で出す。プレビューで再生できない形式は VS Code 拡張機能が通知する'
@@ -4002,7 +4002,7 @@ constraints:
   - item: アイコン
     constraint: '`icon` がオンのとき、頭が `icon:` の行内のコードで、後ろが Lucide の名前の記載方法（英小文字か数字で始まり、英小文字・数字・`-` だけ）のものを `<span class="mdmark-inline-icon" data-icon="{名前}" aria-hidden="true">` にする。
 
-      配布物にまとめた名前と `opts.icons` にある名前は、中に `<svg class="mdmark-icon" viewBox="0 0 24 24">` とその構造の要素を配置し、それ以外の名前は中を空にする（`mount` が読み込んで入れる。`render` はアイコンを読み込まない）。
+      配布物にまとめた名前と `icons` にある名前は、中に `<svg class="mdmark-icon" viewBox="0 0 24 24">` とその構造の要素を配置し、それ以外の名前は中を空にする（`mount` が読み込んで入れる。`render` はアイコンを読み込まない）。
 
       制約「残す要素・属性」の図の部品と同じ見分けで、アイコンの `svg` と `path`・`circle`・`rect`・`line`・`polyline`・`polygon`・`ellipse` と描画の属性を許可する。
 
@@ -4050,7 +4050,7 @@ constraints:
   - item: 改ページ
     constraint: '`pagebreak` がオンのとき、`<!-- pagebreak -->` を `<div class="mdmark-pagebreak" aria-hidden="true"></div>` にする。画面では高さを持たず、印刷のときだけ `break-before: page` を適用する（CSS）。`pagebreak` がオフのときはマーカーを取り除く'
   - item: 取り込み
-    constraint: '`include` がオンのとき、`<!-- include: {"path": "パス"} -->`・`<!-- include: {"path": "パス", "heading": "見出しの名前か ID"} -->`・`<!-- include: {"path": "パス", "lines": {"from": 開始, "to": 終了}} -->`（`to` を省くと `from` の 1 行）を、`opts.includes` から参照した中身に置き換え、`<div class="mdmark-include" data-include="{path}">` で囲む（`heading` を持てば `{path}#{heading}`、`lines` を持てば `{path}#L{from}-L{to}`）。
+    constraint: '`include` がオンのとき、`<!-- include: {"path": "パス"} -->`・`<!-- include: {"path": "パス", "heading": "見出しの名前か ID"} -->`・`<!-- include: {"path": "パス", "lines": {"from": 開始, "to": 終了}} -->`（`to` を省くと `from` の 1 行）を、`includes` から参照した中身に置き換え、`<div class="mdmark-include" data-include="{path}">` で囲む（`heading` を持てば `{path}#{heading}`、`lines` を持てば `{path}#L{from}-L{to}`）。
 
       パスはマーカーを記載した文書のあるフォルダを基準に解き、表のキーと照合する（取り込んだ文書の中のマーカーは、取り込んだ文書のパスのフォルダを基準にする）。
 
@@ -4140,9 +4140,9 @@ constraints:
     notes: 警告の部品は部品設計『書き方の警告』。文言は画面設計『文書』
   - item: エイリアスの行から描く用語集の表
     constraint: |-
-      `<!-- glossary: {"alias_row": "{行の id}"} -->` のマーカーがあるとき（機能 `glossary` がオフのときも、本文の表を囲む用語集の表と同じく描く）、閉じのマーカーを探さず、マーカーの場所に `opts.aliases` のうち `alias_type` が `term` で `row` がその値のエイリアスを、並びの順に 1 行ずつ持つ表を描く。
+      `<!-- glossary: {"alias_row": "{行の id}"} -->` のマーカーがあるとき（機能 `glossary` がオフのときも、本文の表を囲む用語集の表と同じく描く）、閉じのマーカーを探さず、マーカーの場所に `aliases` のうち `alias_type` が `term` で `row` がその値のエイリアスを、並びの順に 1 行ずつ持つ表を描く。
       列は `用語`（`name`）・`別名`（`aliases` を「、」でつなぐ）・`使用しない言い方`（`avoid` を「、」でつなぐ）・`意味`（`description`）・`詳細`（`details` を並びの順にリンクにし「・」でつなぐ）の順で、表の種類は `data` にする。
-      `詳細` のリンク先は、`details[].href` が URL か `#` で始まるときはそのまま、それ以外は `opts.path` のフォルダからの相対パスに解く（`opts.path` が無ければそのまま）。リンクは制約「URL のスキーム」に従う。
+      `詳細` のリンク先は、`details[].href` が URL か `#` で始まるときはそのまま、それ以外は `path` のフォルダからの相対パスに解く（`path` が無ければそのまま）。リンクは制約「URL のスキーム」に従う。
       描いた表は本文の表から入れた用語集の表と同じく、表の中の単語に下線を付けない。表の行を用語として入れ直さない（エイリアスとして照合する）。
       該当するエイリアスが 1 件も無いときは、表を描かずにマーカーの場所に記載の警告を出す。`alias_row` と `term`・`meaning`・`aliases`・`avoid` を一緒に記載したマーカーは、記載の警告を出し、`alias_row` を使用して描く
     notes: 記載の警告の文は、指した行の id と、設定の `aliases` の行の `id` を確認する修正方法を持つ

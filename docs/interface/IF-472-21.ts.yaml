@@ -659,7 +659,7 @@ constraints:
     constraint: Markdown の最後の変更から `mdmark.preview.updateDelayMs` 待って送信する。範囲の外の値は既定の値として扱う
     decided_by: NFR-472-1#requirements[再描画するまでの待ち]
   - item: 送信する中身
-    constraint: '`TextDocument.getText()` の全文（保存していない書き換えを含む）と、インターフェース定義『設定を重ねて読み込む』を `purpose: preview` で呼んで重ねた設定のうち `mount` の `opts.config` が読み込むキー（`mdmark.colorTheme` が空でないときは `colorTheme` をその値で上書きする）、`mdmark.preview.theme`、インターフェース定義『プレビューを開く』の制約「取り込む文書」のとおり再描画するたびに再読み込みした `includes`、プレビューを開く.ts の制約「エイリアス」のとおり作った `aliases`（設定に `aliases` が無いときは持たない）。差分のパネルは、変更後の文書の全文を `markdown`、その時点の変更前の文書の全文を `previous` に入れる。それ以外のパネルは `previous` を送信しない'
+    constraint: '`TextDocument.getText()` の全文（保存していない書き換えを含む）と、インターフェース定義『設定を重ねて読み込む』を `purpose: preview` で呼んで重ねた設定のうち `mount` の `config` が読み込むキー（`mdmark.colorTheme` が空でないときは `colorTheme` をその値で上書きする）、`mdmark.preview.theme`、インターフェース定義『プレビューを開く』の制約「取り込む文書」のとおり再描画するたびに再読み込みした `includes`、プレビューを開く.ts の制約「エイリアス」のとおり作った `aliases`（設定に `aliases` が無いときは持たない）。差分のパネルは、変更後の文書の全文を `markdown`、その時点の変更前の文書の全文を `previous` に入れる。それ以外のパネルは `previous` を送信しない'
   - item: 背面のパネル
     constraint: |-
       パネルが見えていない間は送信せず、最後の全文だけを持つ。
@@ -674,7 +674,7 @@ constraints:
     constraint: '`mdmark.configPath` が空（既定）のときは、Markdown のフォルダを起点にインターフェース定義『設定を重ねて読み込む』で探して重ねる。値を記載したときは Markdown を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）から解決したそのファイルと端末の設定だけを重ねる。設定ファイルが 1 つも無ければ端末の設定だけで描き、通知は出さない。重ねた設定ファイルのどれかを読み込めない・設定の構造に合わないときは、端末の設定 → 上 → 近いの順で最初の 1 つを帯に出す'
     notes: docs/config/CFG-472-2
   - item: 設定の取り出し方
-    constraint: インターフェース定義『設定を重ねて読み込む』で重ねた設定から、ライブラリ本体の `mount` の `opts.config` の型 `MdmarkConfig` のキー（キーの一覧はモジュール構成『設定と機能 / config.ts』の定数、値の意味は設定『ライブラリ本体』）のうち `assets` を除く全てのキーを、`colorTheme`・`colorScheme` は値が文字列のときだけ、他のキーは値がマップのときだけ `config` にする（プレビューでは、`colorScheme` は `mdmark.preview.theme` が `auto` のときだけ指定する。プレビューを開く.ts の制約「配色」。HTML への書き出しは `mdmark.preview.theme` によらず指定する）。`theme` と `extensions` は制約「theme と extensions」のとおり適用する。他のキーは指定しない。キーの中の知らない名前と型の違う値は mdmark が無視する
+    constraint: インターフェース定義『設定を重ねて読み込む』で重ねた設定から、ライブラリ本体の `mount` の `config` の型 `MdmarkConfig` のキー（キーの一覧はモジュール構成『設定と機能 / config.ts』の定数、値の意味は設定『ライブラリ本体』）のうち `assets` を除く全てのキーを、`colorTheme`・`colorScheme` は値が文字列のときだけ、他のキーは値がマップのときだけ `config` にする（プレビューでは、`colorScheme` は `mdmark.preview.theme` が `auto` のときだけ指定する。プレビューを開く.ts の制約「配色」。HTML への書き出しは `mdmark.preview.theme` によらず指定する）。`theme` と `extensions` は制約「theme と extensions」のとおり適用する。他のキーは指定しない。キーの中の知らない名前と型の違う値は mdmark が無視する
     notes: docs/config/CFG-472-3
   - item: libraries の URL
     constraint: '`libraries` の各 URL と `html-scripts.url`・`syntax.url` に適用する。
@@ -691,7 +691,7 @@ constraints:
   - item: 設定ファイルを読み込めないとき
     constraint: '重ねた設定ファイルのどれかを YAML として読み込めないときは `YAMLParseError` の `linePos[0].line`（1 始まり）を `line` に、設定の構造に合わないときは最初のずれのキーを `settingKey` に入れ、そのファイルのパス（『設定を重ねて読み込む』の制約「パスの表示」）を `path` に入れて `configError` を送信する。前に使用した設定があれば残し、無ければそのファイルを除いた残りの設定で描く。読み込めるようになったら、変更後の設定の `render` と `configOk` を送信する'
   - item: 設定が変わったときの描き方
-    constraint: Webview は `render` の `uri`・`config`・`aliases` が前と同じときは `update`、どれかが違うときは `destroy` してから `mount` で描く。`mount` の `opts.documentKey` には `render` の `uri` を指定し、描く Markdown を替えて戻ったときに、読者が変えた部品の状態をその Markdown の状態で描く（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。スクロールの位置は再描画する前の位置を保つ
+    constraint: Webview は `render` の `uri`・`config`・`aliases` が前と同じときは `update`、どれかが違うときは `destroy` してから `mount` で描く。`mount` の `documentKey` には `render` の `uri` を指定し、描く Markdown を替えて戻ったときに、読者が変えた部品の状態をその Markdown の状態で描く（インターフェース定義『文書を描く』の制約「文書のキーで状態を保つ」）。スクロールの位置は再描画する前の位置を保つ
     notes: '`update` は `mount` に指定した設定を使用する（文書を描く.ts のレスポンス）'
   - item: 差分のパネルを再描画するきっかけ
     constraint: 差分のパネルは、変更後の文書の変更・保存だけを制約「再描画するきっかけ」のとおり受け、変更前の文書の変更では再描画しない。設定ファイルと設定の変更は他のパネルと同じ

@@ -337,13 +337,13 @@ request:
     required: false
     default: なし（全てのキーに既定を適用する）
     location: argument
-    description: '`mount` の `opts.config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める）だけ'
+    description: '`mount` の `config` と同じ。読み込むのは `features`（文書ごとの `<!-- features: {…} -->` を重ねて、`glossary`・`backlinks`・`html`・`diagrams` のオン・オフを文書ごとに決める）だけ'
   - name: input.aliases
     type: MdmarkAlias[]
     required: false
     default: なし（エイリアスを照合しない）
     location: argument
-    description: '`mount` の `opts.aliases` と同じ。構造は ER 図『エイリアス』'
+    description: '`mount` の `aliases` と同じ。構造は ER 図『エイリアス』'
     notes: 使用できないエイリアス（`env` を含む）は `mount` と同じく除いて照合する
     status: planned
   - name: input.frontmatter

@@ -1386,7 +1386,7 @@ constraints:
 
       内容は書き方の警告の項目と同じ文。
 
-      flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`opts.resolveIdLink` が利用側にあるためずれにしない。
+      flowchart の `click` と classDiagram の `click`・`link` の `id:` で始まるリンク先は、`resolveIdLink` が利用側にあるためずれにしない。
 
 
       配置は点検しない。
@@ -1397,7 +1397,7 @@ constraints:
     notes: '`--text`・`--file` の点検でも同じ種類にする（制約「記法の点検」の `syntax_warning` にしない）'
   - item: map の設定の点検
     constraint: 設定の `map.node_fit`・`map.url_state`・`map.kinds`・`map.lines` は、制約「設定の点検」の Schema で検査し、`node_fit` の知らない値・`url_state` が真偽値でない値・知らない形・模様・太さ・矢じり・色の名前を `schema` のずれにする。`map.kinds` の `icon` が Lucide に無い名前のものは、1 つにつき 1 件の `map_unknown_icon` のずれにする。ファイルは設定ファイル、場所はキーのパス（`map.kinds.store.icon`）、内容は記載した名前と、Lucide のアイコンの名前にする修正方法の 1 文。Lucide の名前の一覧は、外部ライブラリ『lucide』の採用バージョンのパッケージのアイコンの名前を使用する
-    decided_by: IF-472-35#request[opts.config.map.kinds]
+    decided_by: IF-472-35#request[config.map.kinds]
   - item: フロントマターのメタデータ
     constraint: '`checkIndex` には、索引のフォルダの各文書の先頭のフロントマターの中身を YAML として解析した値を `frontmatter` に指定する。解析できない文書は指定せず、ずれにもしない'
   - item: 用語集の表のエイリアスの行の点検

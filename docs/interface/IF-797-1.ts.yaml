@@ -387,7 +387,7 @@ request:
     required: false
     default: なし（どの列も値の並べ方は今のまま）
     location: argument
-    description: 表形式で値ごとの並べ替えの順を指定する列と、値ごとの番号（要素のプロパティ）。`mountView` の `opts.sortOrder` と同じ
+    description: 表形式で値ごとの並べ替えの順を指定する列と、値ごとの番号（要素のプロパティ）。`mountView` の `sortOrder` と同じ
     notes: データ『ビューのカスタム要素の指定』の `sortOrder`
     example: '{ "状態": { "未着手": 1, "進行中": 2, "完了": 3 } }'
 response:

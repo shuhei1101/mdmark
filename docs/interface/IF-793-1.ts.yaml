@@ -152,7 +152,7 @@ flows:
         participant A as アプリの画面
         participant T as mdmark-table
         A->>T: render を持つ columns と rows を指定する
-        T->>A: render(value, row) を行ごとに呼ぶ
+        T->>A: render({ value, row }) を行ごとに呼ぶ
         A-->>T: span.app-badge
         T->>A: 状態の列がバッジの表
         A->>T: 状態の見出しを押す
@@ -775,7 +775,7 @@ request:
     location: argument
     description: セルを押すと入力欄で編集を始める列
   - name: columns[].render
-    type: '(value: string | number | null, row: MdmarkTableRow) => Node | string'
+    type: '(args: { value: string | number | null; row: MdmarkTableRow }) => Node | string'
     required: false
     default: なし（値を文字で出す）
     location: argument
@@ -841,7 +841,7 @@ request:
     description: 記載すると、「行追加」で表の下に行の追加の入力行を開き、先頭にこの列名で行のキーの入力欄、続けて表示している列ごとの入力欄と「キャンセル」「追加」のボタンを出す
     example: 行のキー
   - name: features.add.validateKey
-    type: '(key: string, values: Record<string, string>) => string | null'
+    type: '(args: { key: string; values: Record<string, string> }) => string | null'
     required: false
     default: なし（空のキーと `rows` にあるキーだけを誤りにする）
     location: argument

@@ -4,7 +4,7 @@ title: 文書を純粋なMarkdownにする
 lead: 利用側（CLI・MCP の書き出しとビュワーのボタン）が、画面を持たずに mdmark の文書を純粋な Markdown（GFM と Mermaid）にする。`chart`・`param`・埋め込んだ HTML は、指定した関数が返却する Markdown に置き換えるか取り除く。
 entry:
   kind: operation
-  value: '`toPureMarkdown(markdown, opts)`（配布物 `dist/index.js` の公開関数）'
+  value: '`toPureMarkdown({ markdown, … })`（配布物 `dist/index.js` の公開関数）'
 idempotent: true
 side_effects: なし（ファイル・画面・外部へ書き込まず、拡張のモジュール（`load`）も読み込まない）
 callers:
@@ -19,31 +19,31 @@ request:
     required: true
     location: argument
     description: 純粋な Markdown にする mdmark の文書
-  - name: opts.config
+  - name: config
     type: MdmarkConfig
     required: false
     location: argument
     default: なし（全ての機能をオンとして変換する）
-    description: '`render` の `opts.config` と同じ。この操作が読み込むのは `features`。オフの機能の記法は変換せずに元の文字のまま残すが、マーカー（HTML のコメント）は取り除く'
-  - name: opts.index
+    description: '`render` の `config` と同じ。この操作が読み込むのは `features`。オフの機能の記法は変換せずに元の文字のまま残すが、マーカー（HTML のコメント）は取り除く'
+  - name: index
     type: MdmarkIndex
     required: false
     location: argument
     default: なし（文書間のリンクと用語を解かない）
-    description: '`render` の `opts.index` と同じ'
-  - name: opts.docId
+    description: '`render` の `index` と同じ'
+  - name: docId
     type: string
     required: false
     location: argument
     default: なし
-    description: '`render` の `opts.docId` と同じ'
-  - name: opts.includes
+    description: '`render` の `docId` と同じ'
+  - name: includes
     type: Record<string, string>
     required: false
     location: argument
     default: なし（取り込みのマーカーを取り除く）
-    description: '`render` の `opts.includes` と同じ。取り込む文書の本文を、取り込みのマーカーの場所へ純粋な Markdown にして入れる'
-  - name: opts.figure
+    description: '`render` の `includes` と同じ。取り込む文書の本文を、取り込みのマーカーの場所へ純粋な Markdown にして入れる'
+  - name: figure
     type: '(figure: MdmarkFigure) => string | undefined | Promise<string | undefined>'
     required: false
     location: argument
@@ -54,30 +54,31 @@ request:
     type: '"chart" | "param" | "html"'
     required: true
     location: argument
-    description: '`opts.figure` が受ける図の種類（`html` は埋め込んだ HTML）'
+    description: '`figure` が受ける図の種類（`html` は埋め込んだ HTML）'
   - name: figure.index
     type: number
     required: true
     location: argument
-    description: '`opts.figure` が受ける、文書の中で何番目の図か（1 から）'
+    description: '`figure` が受ける、文書の中で何番目の図か（1 から）'
   - name: figure.html
     type: string
     required: true
     location: argument
-    description: '`opts.figure` が受ける、`render` がその図に返却する HTML 文字列。埋め込んだ HTML は、範囲のスクリプト（`ts`・`js`）を除いた HTML'
+    description: '`figure` が受ける、`render` がその図に返却する HTML 文字列。埋め込んだ HTML は、範囲のスクリプト（`ts`・`js`）を除いた HTML'
   - name: figure.title
     type: string | undefined
     required: false
     location: argument
-    description: '`opts.figure` が受ける `chart`・`param` のタイトル'
+    description: '`figure` が受ける `chart`・`param` のタイトル'
   - name: figure.legend
     type: string[]
     required: false
     location: argument
-    description: '`opts.figure` が受ける `chart`・`param` の凡例の系列の名前の並び（`param` は今の値と既定の値）'
+    description: '`figure` が受ける `chart`・`param` の凡例の系列の名前の並び（`param` は今の値と既定の値）'
 request_example: |-
   ```js
-  const { markdown, warnings } = await toPureMarkdown(source, {
+  const { markdown, warnings } = await toPureMarkdown({
+    markdown: source,
     config,
     figure: async (f) => `![${f.title ?? "図"}](images/figure-${f.index}.svg)`,
   });
@@ -91,12 +92,12 @@ response:
     description: 取り除いた中身（範囲のスクリプト・`https` の画像・書き出しのフックの無い拡張のマーカー）と場所（元の行番号）の文
 response_notes: |-
   > [!NOTE]
-  > 同じ `markdown`・`opts` では同じ `markdown` を返却する。`opts.figure` は文書の中の順に 1 回ずつ呼ぶ。
+  > 同じ引数では同じ `markdown` を返却する。`figure` は文書の中の順に 1 回ずつ呼ぶ。
 exceptions:
   - name: なし（正常終了）
     condition: 変換できた
   - name: TypeError
-    condition: '`markdown` が文字列でない、または `opts.figure` が関数でない'
+    condition: '`markdown` が文字列でない、または `figure` が関数でない'
   - name: なし（書き出しのフックが例外を送出する）
     condition: 拡張の `toMarkdown` が例外を送出するか、文字列でない値を返却する
     notes: そのマーカーを取り除き、`warnings` に拡張の名前と場所を入れる
@@ -122,7 +123,7 @@ constraints:
   - item: map の範囲
     constraint: Mermaid のコードブロックだけを残し、補足（`map-data` と注記）を取り除く
   - item: chart・param・埋め込んだ HTML
-    constraint: '`opts.figure` が返却する Markdown に置き換える。指定が無いか `undefined` を返却したら取り除く。`chart`・`param` のタイトルと凡例は `opts.figure` の返却する Markdown に含めず、呼ぶ側が決める'
+    constraint: '`figure` が返却する Markdown に置き換える。指定が無いか `undefined` を返却したら取り除く。`chart`・`param` のタイトルと凡例は `figure` の返却する Markdown に含めず、呼ぶ側が決める'
   - item: 拡張のマーカー
     constraint: 登録した拡張が書き出しのフック（`registerExtension` の `toMarkdown`）を持てば、その戻り値をマーカーの場所に入れる。持たなければマーカーと範囲の定義を取り除き、`warnings` に入れる。拡張のモジュール（`load`）は読み込まない
     notes: フックの入出力はインターフェース定義『拡張を登録する』
@@ -162,12 +163,12 @@ flows:
       - '`warnings` が空'
     test: test_normal
   - name: 正常系（図を置き換える関数を指定する）
-    summary: '`opts.figure` が返却する Markdown を図の場所に入れる'
+    summary: '`figure` が返却する Markdown を図の場所に入れる'
     setup:
       - name: 図を持つ文書
         description: '`chart`・`param`・埋め込んだ HTML を 1 つずつ持つ文書'
       - name: Mock
-        description: '`opts.figure` は、受けた `kind` と `index` を持つ画像のリンクを返却する関数'
+        description: '`figure` は、受けた `kind` と `index` を持つ画像のリンクを返却する関数'
     flow: |-
       <!-- map -->
 
@@ -175,7 +176,7 @@ flows:
       sequenceDiagram
         participant C as 呼ぶ側
         participant IF as toPureMarkdown
-        C->>IF: markdown・opts.figure
+        C->>IF: markdown・figure
         IF->>C: figure（chart・param・html の順）
         C-->>IF: 画像のリンク
         IF-->>C: markdown
@@ -183,7 +184,7 @@ flows:
 
       <!-- /map -->
     expected:
-      - '`opts.figure` が 3 回、文書の順に `index` 1〜3 で呼ばれる'
+      - '`figure` が 3 回、文書の順に `index` 1〜3 で呼ばれる'
       - '`chart`・`param` の呼び出しの `title`・`legend` が、定義のタイトルと系列の名前（`param` は今の値と既定の値）'
       - '`markdown` の図の場所に、関数が返却した画像のリンクがある'
     test: test_normal_when_figure_given
@@ -216,12 +217,12 @@ flows:
       - どちらの拡張の `load` も呼ばれていない
     test: test_normal_when_extension_marks
   - name: 正常系（書き出せない中身を持つ埋め込んだ HTML）
-    summary: 範囲のスクリプトを除いた HTML を `opts.figure` に指定し、取り除いたことを警告に入れる
+    summary: 範囲のスクリプトを除いた HTML を `figure` に指定し、取り除いたことを警告に入れる
     setup:
       - name: 範囲のスクリプトを持つ文書
         description: '`html-scripts` をオンにし、範囲の `ts` を持つ埋め込んだ HTML を 1 つ持つ文書'
       - name: Mock
-        description: '`opts.figure` は受けた `html` を記録する'
+        description: '`figure` は受けた `html` を記録する'
     flow: |-
       <!-- map -->
 
@@ -229,7 +230,7 @@ flows:
       sequenceDiagram
         participant C as 呼ぶ側
         participant IF as toPureMarkdown
-        C->>IF: markdown・opts.figure
+        C->>IF: markdown・figure
         IF->>C: figure（スクリプトを除いた html）
         IF-->>C: markdown・warnings
       ```
@@ -273,7 +274,7 @@ flows:
       sequenceDiagram
         participant C as 利用側の処理
         participant M as mdmark
-        C->>M: toPureMarkdown(markdown)
+        C->>M: toPureMarkdown({ markdown })
         M->>M: 見出しの名前を取り除き、目次のリンク先を名前にする
         M-->>C: 純粋な Markdown
       ```
