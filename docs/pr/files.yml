@@ -5440,3 +5440,9 @@ files:
   tags:
   - topic:pr
   - pr:936
+- path: 938/README.md
+  name: 'PR #938 目次と概要'
+  description: 'PR #938「ESLint の除外の一覧に固定した TypeScript のスタイルの既存の違反を修正し、一覧の件数を減らす」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:938
