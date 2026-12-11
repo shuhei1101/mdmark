@@ -129,7 +129,7 @@ functions:
     container: src/map/class-diagram.ts
     usecase: Mermaidと補足で図を描く
     role: 処理
-    summary: '部品に指定するクラスのメンバー・注釈・関係の端と、クラス・ノート・閉じた namespace の配置の上書きを作る'
+    summary: 部品に指定するクラスのメンバー・注釈・関係の端と、クラス・ノート・閉じた namespace の配置の上書きを作る
     description: |-
       部品に指定するクラスのメンバー・注釈・関係の端と、クラスの大きさと左右に空ける幅を指定する配置の上書きを作る。
       クラスの幅は `widths` の幅、無ければ `measureText` で測った名前の幅に左の余白 `LABEL_METRICS.padX`・右の余白 `LABEL_METRICS.padRight`・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅と、メンバーの文字の幅（`mapClassTextWidth`）に可視性・説明のボタンの列と `MAP_CLASS.memberInset` を加えた幅が収まる幅を `MAP_CLASS.width` から `maxWidth` までの間で決め、メンバーごとにその幅で折り返す行の数（`mapClassMemberLines`）を求めて、高さを `mapClassNodeSize` で決める。
@@ -139,11 +139,15 @@ functions:
       ノートのノードは、`measureText` で測った文の幅（`layout.ts` の `textWidth`）に左の余白 `LABEL_METRICS.padX`・右の余白 `LABEL_METRICS.padRight`・左右の枠線（`LABEL_METRICS.border` × 2）を加えた幅を、`MAP_LAYOUT.minWidth` から `maxWidth` までの間で幅にする。その幅から左右の余白と枠線を引いた幅で、文を `measureText` で測って行に分け（`layout.ts` の `splitLines`）、行の数から構成図の既定の見積もりと同じ `layout.ts` の `leafHeight` で高さを決める
     scope: public
     args:
-      - name: diagram
+      - name: params
+        type: '{ diagram: ClassDiagram; view: { collapsed: ReadonlySet<string>; widths: Record<string, number>; maxWidth: number; measureText: (text: string) => number } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.diagram
         type: ClassDiagram
         required: true
         description: 読み取り結果
-      - name: view
+      - name: params.view
         type: '{ collapsed: ReadonlySet<string>; widths: Record<string, number>; maxWidth: number; measureText: (text: string) => number }'
         required: true
         description: 閉じたグループとメンバーを閉じたクラス、補足の `layout` の幅、幅の上限（設定 `map.node_fit` が `width` なら `MAP_LAYOUT.maxWidthWide`、それ以外は `MAP_LAYOUT.maxWidth`）、クラスの名前とノートの文の 1 行の幅を測る関数（`layoutMap` の `measureText` と同じ）

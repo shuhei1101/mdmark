@@ -41,14 +41,14 @@ data_models:
     container: src/diff/source.ts
     usecase: 利用側のページが差分の取り出し元を指定する
     role: DTO
-    summary: '`mount` の `opts.diffMode` の値（公開の型）'
+    summary: '`mount` の `diffMode` の値（公開の型）'
     description: '`(typeof diffModes)[number]`（`"button" | "open" | "blocks" | "side-by-side"`）'
     status: planned
 constants:
   - name: diffModes
     title: 対応する差分の出し方
     container: src/diff/source.ts
-    summary: 配布物が対応する `opts.diffMode` の値の並び。`src/index.ts` が名前付きで公開し、利用側が差分の出し方に対応するバージョンかを見分ける
+    summary: 配布物が対応する `diffMode` の値の並び。`src/index.ts` が名前付きで公開し、利用側が差分の出し方に対応するバージョンかを見分ける
     value: '["button", "open", "blocks", "side-by-side"] as const'
     status: planned
 functions:
@@ -101,14 +101,14 @@ functions:
   - name: normalizeDiffMode
     title: 差分の出し方を決める
     container: src/diff/source.ts
-    summary: '`opts.diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する'
+    summary: '`diffMode` の値が `diffModes` にあればそのまま、無いか知らない値なら `button` を返却する'
     kind: 関数
     scope: internal
     args:
       - name: value
         type: unknown
         required: true
-        description: '`opts.diffMode` に指定された値'
+        description: '`diffMode` に指定された値'
     returns:
       type: DiffMode
       description: 使用する差分の出し方

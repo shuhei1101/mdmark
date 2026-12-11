@@ -18,14 +18,18 @@ functions:
       `close` で動画・音声の `pause()` を呼んで `dialog` を削除し、フォーカスを押したボタンへ戻し、スクロールの位置を開く前のままにする。
       ダイアログの中の左右の矢印キーは受けない（ライトボックスの切り替えに届かない）
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; mediaAutoplay?: (() => boolean) | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: mediaAutoplay
+      - name: params.mediaAutoplay
         type: (() => boolean) | undefined
         required: false
-        description: 再生のダイアログを開くたびに呼ぶ、再生を始めるかを返却する関数（`mount` の `opts.mediaAutoplay`）。省くと開いたら再生を始める
+        description: 再生のダイアログを開くたびに呼ぶ、再生を始めるかを返却する関数（`mount` の `mediaAutoplay`）。省くと開いたら再生を始める
     returns:
       type: () => void
       description: 受け取りを解除し、開いているダイアログを閉じる関数

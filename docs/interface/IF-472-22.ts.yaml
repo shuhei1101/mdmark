@@ -927,7 +927,7 @@ constraints:
 
       それ以外のモードでは読み込まない。
 
-      `ExtensionMode.Test` のときだけ、Webview の HTML に `inspect` を受ける処理を入れ、`activate` は開いているパネルへ `inspect` を送信して `inspected` の `elements` を返却する `inspectPreview(selector)` を戻り値で返却する。
+      `ExtensionMode.Test` のときだけ、Webview の HTML に `inspect` を受ける処理を入れ、`activate` は開いているパネルへ `inspect` を送信して `inspected` の `elements` を返却する `inspectPreview({ selector })` を戻り値で返却する。
 
       同じく `axe` を送信して `axed` の `violations` を返却する `auditPreview()` も返却する。
 
@@ -937,7 +937,7 @@ constraints:
 
       Webview はテストのときだけ `document` の `securitypolicyviolation` を数え、`html` 要素の `data-mdmark-csp-violations` に件数を持つ。
 
-      結合テストは Webview の DOM の期待値・アクセシビリティの違反・CSP の違反の件数（`inspectPreview("html")` の属性）をこの戻り値で確認する'
+      結合テストは Webview の DOM の期待値・アクセシビリティの違反・CSP の違反の件数（`inspectPreview({ selector: "html" })` の属性）をこの戻り値で確認する'
     notes: docs/config/CFG-472-2
   - item: 対応する VS Code
     constraint: '`engines.vscode` の下限より古い VS Code には入らない'

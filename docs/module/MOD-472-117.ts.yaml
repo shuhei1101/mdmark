@@ -14,11 +14,15 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: dir
+      - name: params
+        type: '{ dir: string; build: { include: string[]; exclude?: string[] } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.dir
         type: string
         required: true
         description: 設定ファイルのあるフォルダ
-      - name: build
+      - name: params.build
         type: '{ include: string[]; exclude?: string[] }'
         required: true
         description: 設定の `build`

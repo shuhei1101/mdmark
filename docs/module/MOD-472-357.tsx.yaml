@@ -145,11 +145,15 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: $
+      - name: params
+        type: '{ $: RenderEngine; options: { settings: StyleSettings; text: string } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.$
         type: RenderEngine
         required: true
         description: Claude Code のエンジンのインターフェース
-      - name: options
+      - name: params.options
         type: '{ settings: StyleSettings; text: string }'
         required: true
         description: 重ねた設定とメッセージの Markdown

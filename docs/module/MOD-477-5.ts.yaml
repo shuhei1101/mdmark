@@ -223,16 +223,20 @@ functions:
     usecase: バージョンを上げる
     kind: 関数
     scope: internal
-    summary: '廃止した図の部品の範囲の定義を読み込んで確認する'
+    summary: 廃止した図の部品の範囲の定義を読み込んで確認する
     description: |-
       範囲の `json` のコードブロックが 1 つかを確認し、`parseDefinitionJson` で読み取り、`RetiredFlowDefinition`・`RetiredSequenceDefinition` の必須の項目（ノード・線・相手・メッセージの `id`・`from`・`to`・`name`・`label`）と線の端の `id` を確認する。
       読み取れないときは、廃止の前のバージョンの記載の警告と同じ文を返却する
     args:
-      - name: directive
+      - name: params
+        type: '{ directive: "flow" | "sequence"; blocks: string[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.directive
         type: '"flow" | "sequence"'
         required: true
         description: マーカーの名前
-      - name: blocks
+      - name: params.blocks
         type: string[]
         required: true
         description: 範囲の `json` のコードブロックの中身
@@ -427,11 +431,15 @@ functions:
       `kind`・`color`・`nn`・`scope`・`updated` は報告の行にする。
       map の ER 図の記法で記載できない値か、物理名が重なるテーブルを持つときは、書き換えずに理由を返却する
     args:
-      - name: definition
+      - name: params
+        type: '{ definition: RetiredErDefinition; line: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.definition
         type: RetiredErDefinition
         required: true
         description: 読み取れた定義
-      - name: line
+      - name: params.line
         type: number
         required: true
         description: 範囲の開きのマーカーの行の番号（報告の行に使用する）

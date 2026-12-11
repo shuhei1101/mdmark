@@ -9,17 +9,21 @@ functions:
     container: src/viewer/index.ts
     usecase: 共通
     summary: '`#mdmark-payload` の JSON を読み込み、埋めたモジュールを `prepareModules` に指定して用意してから、`kind` が `document` なら描く先の要素に `mount` で描き、`bundle` なら `startBundle` を呼ぶ'
-    description: '`src/viewer/index.ts` は `startViewer` を export するだけで自分では呼ばない。CLI がまとめるエントリーポイントのモジュールが `startViewer(document, 埋めたモジュール)` を呼ぶ。`document` のときは `opts.docId` に文書の `docId`、`opts.references` に参照の表、`opts.aliases` に `payload.aliases`、`opts.documentKey` に文書のパス（`renderedOptions` の `path` と同じ値）を指定し、`renderedOptions` の `rendered`・`pureMarkdown`・`path` で描く（`opts.markdown`・`opts.includes` は指定しない）'
+    description: '`src/viewer/index.ts` は `startViewer` を export するだけで自分では呼ばない。CLI がまとめるエントリーポイントのモジュールが `startViewer({ doc: document, embedded: 埋めたモジュール })` を呼ぶ。`document` のときは `docId` に文書の `docId`、`references` に参照の表、`aliases` に `payload.aliases`、`documentKey` に文書のパス（`renderedOptions` の `path` と同じ値）を指定し、`renderedOptions` の `rendered`・`pureMarkdown`・`path` で描く（`markdown`・`includes` は指定しない）'
     kind: 関数
     scope: public
     is_async: true
     side_effects: ページに文書を描き、拡張を登録する
     args:
-      - name: doc
+      - name: params
+        type: '{ doc: Document; embedded: EmbeddedModules }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.doc
         type: Document
         required: true
         description: ページの `document`
-      - name: embedded
+      - name: params.embedded
         type: EmbeddedModules
         required: true
         description: 同じスクリプトにまとめたモジュール
@@ -46,8 +50,8 @@ functions:
         mock: Chromium の `document`（`.browser.test.ts` で実行する）とクリップボードの書き込み
         expected: '`article` に `h1` の `タイトル` が描かれ、Markdown でコピーで `# タイトル` が書き込まれる'
     callees:
-      - 'MOD-472-244#functions[prepareModules]'
-      - 'MOD-472-247#functions[startBundle]'
+      - MOD-472-244#functions[prepareModules]
+      - MOD-472-247#functions[startBundle]
       - MOD-647-3#functions[renderedOptions]
 lead: '埋めた中身を読み込んで書き出した HTML を起動する処理を受け持ち、書き出した HTML を開いたときの振る舞いを変えるときに参照する。'
 tags:

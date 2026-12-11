@@ -84,29 +84,25 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: el
+      - name: options
         type: unknown
         required: true
-        description: 範囲の要素
-      - name: opts
-        type: unknown
-        required: true
-        description: '`{ store, docId, matchIgnore }`'
+        description: '`mountComments` が受けた引数（`el` と指定を平らに持つ）'
     returns:
       type: 'asserts opts is { store: MdmarkCommentStore; docId: string; matchIgnore?: string }'
       description: 合えば何も返却しない
     process: |-
       1. `el` が `HTMLElement` でなければ投げる（`el`）
-      2. `checkCommentStore(store, "opts.store")` を呼ぶ
-      3. `docId` が空でない文字列でなければ投げる（`opts.docId`）
-      4. `matchIgnore` が `undefined` でも文字列でもなければ、`opts.matchIgnore は文字列で指定してください` で投げる
+      2. `checkCommentStore({ store, name: "store" })` を呼ぶ
+      3. `docId` が空でない文字列でなければ投げる（`docId`）
+      4. `matchIgnore` が `undefined` でも文字列でもなければ、`matchIgnore は文字列で指定してください` で投げる
     unit_tests:
       - name: test_check_comment_options_when_invalid
         case: 異常
         summary: 合わない引数ごとに名前を含めて投げる
         condition: '`el` に `{}`・`save` の無い `store`・`docId: ""` をそれぞれ指定する'
         mock: なし
-        expected: それぞれ `el`・`opts.store`・`opts.docId` を含む `TypeError`
+        expected: それぞれ `el`・`store`・`docId` を含む `TypeError`
       - name: test_check_comment_options_when_match_ignore
         case: 正常
         summary: matchIgnore を省くか文字列で指定すれば投げない
@@ -118,7 +114,7 @@ functions:
         summary: 文字列でない matchIgnore は名前を含めて投げる
         condition: '`matchIgnore: 1`'
         mock: なし
-        expected: '`opts.matchIgnore` を含む `TypeError`'
+        expected: '`matchIgnore` を含む `TypeError`'
     refs:
       - IF-472-27#exceptions[TypeError]
   - name: checkCommentStore
@@ -128,14 +124,18 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: store
+      - name: params
+        type: '{ store: unknown; name: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.store
         type: unknown
         required: true
         description: 読み込みと保存の関数
-      - name: name
+      - name: params.name
         type: string
         required: true
-        description: '`TypeError` のメッセージに入れる引数の名前（`opts.store` か `commentStore`）'
+        description: '`TypeError` のメッセージに入れる引数の名前（`store` か `commentStore`）'
     returns:
       type: asserts store is MdmarkCommentStore
       description: 合えば何も返却しない

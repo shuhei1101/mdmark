@@ -11,8 +11,8 @@ data_models:
     summary: '`import()` で読み込んだ mdmark の配布物のうち、Webview が使用するもの'
     properties:
       - name: mount
-        type: '(element: HTMLElement, options: { markdown: string; config?: unknown; diffSource?: DiffSource; docId?: string; diffMode?: "blocks"; includes?: Record<string, string>; aliases?: unknown[] }) => MountHandle'
-        description: 描く。`MountHandle` は `update(markdown, options?)`・`destroy()` を持つ
+        type: '(options: { el: HTMLElement; markdown: string; config?: unknown; diffSource?: DiffSource; docId?: string; diffMode?: "blocks"; includes?: Record<string, string>; aliases?: unknown[] }) => MountHandle'
+        description: 描く。`MountHandle` は `update({ markdown, baseMarkdown?, includes? })`・`destroy()` を持つ
       - name: diffModes
         type: unknown
         description: 対応する差分の出し方。持たない前のバージョンもある

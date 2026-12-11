@@ -88,11 +88,15 @@ functions:
     scope: public
     is_async: false
     args:
-      - name: prompt
+      - name: params
+        type: '{ prompt: PromptFile; vars: Record<string, unknown> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.prompt
         type: PromptFile
         required: true
         description: 読み込んだプロンプトファイル
-      - name: vars
+      - name: params.vars
         type: Record<string, unknown>
         required: true
         description: 変数の名前と値

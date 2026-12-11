@@ -80,11 +80,15 @@ functions:
     scope: internal
     summary: 並べ替えの比較。両方が数値（`,` を除いて数になる）なら数の大きさ、それ以外は `Intl.Collator`（`ja`・数字を数として）の順で比べる
     args:
-      - name: a
+      - name: params
+        type: '{ a: string; b: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.a
         type: string
         required: true
         description: セルの文字
-      - name: b
+      - name: params.b
         type: string
         required: true
         description: セルの文字
@@ -111,15 +115,19 @@ functions:
     scope: internal
     summary: '`select` は選んだ値のどれかと等しい、`text` は大文字と小文字を区別せずに含む、`date` は開始日以降かつ終了日以前（片方だけも可。日付として読み込めないセルは合わない）。値が空の絞り込みは全てに合う'
     args:
-      - name: cell
+      - name: params
+        type: '{ cell: string; kind: "select" | "text" | "date"; value: FilterValue }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.cell
         type: string
         required: true
         description: セルの文字
-      - name: kind
+      - name: params.kind
         type: '"select" | "text" | "date"'
         required: true
         description: 絞り込みの種類
-      - name: value
+      - name: params.value
         type: FilterValue
         required: true
         description: 適用した絞り込み
@@ -144,7 +152,7 @@ functions:
     container: src/table/table.logic.ts
     kind: 関数
     scope: internal
-    summary: '列のセルの文字を集計して表示する文字にする'
+    summary: 列のセルの文字を集計して表示する文字にする
     description: |-
       | 計算 | 数えるセル |
       | --- | --- |
@@ -154,11 +162,15 @@ functions:
       値は `Intl.NumberFormat`（`ja`、小数は 2 桁まで）で整え、平均する値が無いときは `—`。
       読み込めないセルを持つ列のセルを空にするのは呼ぶ側（`findUnreadableTotals`）
     args:
-      - name: cells
+      - name: params
+        type: '{ cells: string[]; calc: "sum" | "avg" | "count" }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.cells
         type: string[]
         required: true
         description: 表示している行のその列のセルの文字
-      - name: calc
+      - name: params.calc
         type: '"sum" | "avg" | "count"'
         required: true
         description: 計算
@@ -741,11 +753,15 @@ functions:
     summary: 部品設計『表』の注記「列の幅」の 2 つ目の図で、列ごとの最小の幅・望む幅と表の見える幅から、列の幅（px）と横にスクロールするかを返却する
     description: 最小の幅の合計が `available` を超えるときは各列を最小の幅にして `overflow` を `true` にする。望む幅の合計が `available` 以下なら望む幅にする。どちらでもなければ、`available` から折り返さない列の幅を引いた残りを、折り返す列へ望む幅の比で分け、最小の幅を下回る列は最小の幅で止めて、止めた列を除いた残りをほかの列へ再配分する（止める列が出なくなるまで繰り返す）。`fixed` の列（読者がつまみで幅を変えた列）は `wanted` の幅のまま分けない
     args:
-      - name: columns
+      - name: params
+        type: '{ columns: { wraps: boolean; min: number; wanted: number; fixed?: boolean }[]; available: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.columns
         type: '{ wraps: boolean; min: number; wanted: number; fixed?: boolean }[]'
         required: true
         description: 列ごとの `columnBounds` の結果（読者が幅を変えた列は、その幅を `min`・`wanted` に入れて `fixed` を `true` にする）
-      - name: available
+      - name: params.available
         type: number
         required: true
         description: 表の見える幅から、表の左右の枠線と列ごとに切り上げる 1px を引いた幅（px）
@@ -794,15 +810,19 @@ functions:
     scope: internal
     summary: 順の番号でセルを比べ、番号の無いセルを向きによらず後ろに配置する
     args:
-      - name: a
+      - name: params
+        type: '{ a: SortCell; b: SortCell; options: { direction: 1 | -1; order?: Record<string, number> } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.a
         type: SortCell
         required: true
         description: 比べるセル
-      - name: b
+      - name: params.b
         type: SortCell
         required: true
         description: 比べるセル
-      - name: options
+      - name: params.options
         type: '{ direction: 1 | -1; order?: Record<string, number> }'
         required: true
         description: '`direction` は昇順なら `1`、降順なら `-1`。`order` は値ごとの並べ替えの順（無ければ `compareCells` に `direction` を掛けた値を返却する）'

@@ -9,7 +9,7 @@ classes:
     container: vscode/src/preview/scroll-guard.ts
     usecase: エディタとプレビューのスクロールを合わせる
     summary: '`revealLine` で動かした行を覚え、次に届く見えている範囲の通知が自分の発生させたものかを判定する。時間で捨てない'
-    kind: クラス
+    kind: インタフェース
     properties:
       - name: revealedLine
         type: number | undefined
@@ -21,11 +21,15 @@ classes:
         kind: メソッド
         summary: 行が見えている範囲の先頭から `REVEAL_MARGIN_LINES` 行以内にあれば `false`（覚えを作らない）、それ以外は行を覚えて `true`
         args:
-          - name: line
+          - name: params
+            type: '{ line: number; visibleStart: number }'
+            required: true
+            description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+          - name: params.line
             type: number
             required: true
             description: 動かす行
-          - name: visibleStart
+          - name: params.visibleStart
             type: number
             required: true
             description: 今の `visibleRanges[0].start.line`
@@ -55,19 +59,23 @@ classes:
           - name: test_take_visible_range
             case: 正常
             summary: 動かした行を含む最初の通知だけを捨てる
-            condition: '`shouldReveal(150, 0)` の後、`{ start: 145, end: 190 }` を 2 回'
+            condition: '`shouldReveal({ line: 150, visibleStart: 0 })` の後、`{ start: 145, end: 190 }` を 2 回'
             mock: なし
             expected: 1 回目は `false`、2 回目は `true`
           - name: test_take_visible_range_when_not_containing
             case: 正常
             summary: 動かした行を含まない通知は送信し、覚えを削除する
-            condition: '`shouldReveal(150, 0)` の後、`{ start: 10, end: 50 }`'
+            condition: '`shouldReveal({ line: 150, visibleStart: 0 })` の後、`{ start: 10, end: 50 }`'
             mock: なし
             expected: '`true`。続けて `{ start: 145, end: 190 }` も `true`'
     refs:
       - IF-472-17#constraints[往復の止め方]
       - LIB-472-35#
     status: planned
+    description: '`type` で定義し、`createEditorScrollGuard` が作る。プロパティは関数の中に閉じた状態で、外から読み込まない'
+    implementations:
+      - target: '#functions[createEditorScrollGuard]'
+        notes: クロージャに状態を持つオブジェクトを返却する（knowledge の規約『TypeScript のスタイル』の関数ベースで記載する決まりに合わせ、クラスにしない）
 constants:
   - name: REVEAL_MARGIN_LINES
     title: 動かさない行の幅
@@ -83,3 +91,19 @@ tags:
     main: true
   - name: tool:vscode
   - name: topic:プレビュー
+functions:
+  - name: createEditorScrollGuard
+    title: エディタのスクロールの見張りを作る
+    kind: 関数
+    container: vscode/src/preview/scroll-guard.ts
+    usecase: エディタとプレビューのスクロールを合わせる
+    summary: '`EditorScrollGuard` のメソッドを持つオブジェクトを返却する。動かした行はこの関数の中の変数に持つ'
+    scope: public
+    returns:
+      type: EditorScrollGuard
+      description: エディタのスクロールの見張り
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createEditorScrollGuard` | create・EditorScrollGuard・クロージャ | 同じ処理を持つクラス `EditorScrollGuard` を関数に置き換える。ほかに `EditorScrollGuard` を作る関数は無い。作り方は `createDocumentView`（`vscode/src/webview/features/preview/panel/document-view.ts`）に合わせる | 新規作成する |

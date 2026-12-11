@@ -100,15 +100,19 @@ functions:
     scope: internal
     summary: '`{` と `}` の中の文字を空白で区切って `ImageAttributes` を作る。`width` は `1` 以上の整数か `{整数}px` を px、`1`〜`100` の `{整数}%` を % にし、`max-height` は `1`〜`100` の `{整数}%` を % にする。`autoplay` に `muted` が無いときは `muted` を `true` にする。`modal`・`thumbnail` は真偽値にし、音声の `thumbnail` と `poster` を持たない動画の `thumbnail` も読み込めない属性にする。`position.opener` が `true` か、読み込んだ `modal`・`thumbnail` が `true` なら `opener` を `true` にし、`width`・`align`・`max-height` を読み込めない属性にする。音声の `max-height` と、`position.cell` が `true`（表のセルの中）の画像の `max-height` も読み込めない属性にする。読み込めない属性は適用せずに `items` に入れる'
     args:
-      - name: text
+      - name: params
+        type: '{ text: string; kind: MediaKind; position: { inline: boolean; opener?: boolean; cell?: boolean } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.text
         type: string
         required: true
         description: '`{` と `}` の中の文字'
-      - name: kind
+      - name: params.kind
         type: MediaKind
         required: true
         description: 画像の種類（`mediaKindOf`）
-      - name: position
+      - name: params.position
         type: '{ inline: boolean; opener?: boolean; cell?: boolean }'
         required: true
         description: '`inline` は文の中の画像か（`align` を読み込めない属性にする）、`opener` は表のセルの中の動画・音声か（既定 `false`）、`cell` は表のセルの中の画像か（`max-height` を読み込めない属性にする。既定 `false`）'
@@ -164,7 +168,7 @@ functions:
     container: src/media/image.syntax.ts
     kind: 関数
     scope: internal
-    summary: 'コアルール。画像のトークンに種類と属性を読み込み、読み込めない属性を記載の警告にする'
+    summary: コアルール。画像のトークンに種類と属性を読み込み、読み込めない属性を記載の警告にする
     description: |-
       `inline` の子の `image` のトークンごとに、`mediaKindOf` の種類と、`images` がオンなら直後の `text` の頭の `{…}` を `readImageAttributes` で読み込んだ属性を `meta.mdmarkImage` に配置し、`{…}` を `text` から除外する。
       `gif` の画像に `data-gif` を、文の中の画像の `width` を `img` の `style` の `--mdmark-image-width` に付ける。
@@ -181,7 +185,7 @@ functions:
     callees:
       - '#functions[mediaKindOf]'
       - '#functions[readImageAttributes]'
-      - 'MOD-472-213#functions[pushWarning]'
+      - MOD-472-213#functions[pushWarning]
     refs:
       - IF-472-34#constraints[画像の属性]
       - IF-472-34#constraints[GIF]
@@ -228,7 +232,7 @@ functions:
     container: src/media/image.syntax.ts
     kind: 関数
     scope: internal
-    summary: 'コアルール。画像だけの段落と動画・音声を、部品『画像の図』と部品『動画と音声』にする'
+    summary: コアルール。画像だけの段落と動画・音声を、部品『画像の図』と部品『動画と音声』にする
     description: |-
       `images` がオンなら、画像 1 つだけの段落（前後の空白を除く。図表の番号とギャラリーが図にしたもの・リンクの中の画像を除く）を部品『画像の図』（`opener: false`）の `html_block` に置き換える。
       `media` がオンなら、`video`・`audio` の画像を部品『動画と音声』の `html_block` にし、画像 1 つだけの段落は段落ごと置き換え、文の中のものは段落の後ろに配置する。

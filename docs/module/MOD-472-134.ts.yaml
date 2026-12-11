@@ -171,11 +171,15 @@ functions:
     summary: 動かした線の区間のずらしを線の点に当て、動かした区間の位置だけを保って前後の区間をノードの辺までの直角の経路で引き直し、端のつなぐ辺を決め直す。点の数が変わった線のずらしは捨てる
     scope: public
     args:
-      - name: layout
+      - name: params
+        type: '{ layout: MapLayout; state: Pick<MapState, "wireShifts"> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.layout
         type: MapLayout
         required: true
         description: 配置の結果（ノード・グループを動かした後の位置を含む）
-      - name: state
+      - name: params.state
         type: Pick<MapState, "wireShifts">
         required: true
         description: 線の ID ごとの区間のずらし

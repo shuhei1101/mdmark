@@ -7,7 +7,7 @@ classes:
     container: vscode/src/preview/manager.ts
     usecase: 共通
     summary: 差分でない `PreviewPanel` を 1 つと、変更前と変更後の組ごとに差分の `PreviewPanel` を持ち、コマンドの対象を決め、エディタ・設定・設定ファイルの変更をパネルへ振り分ける。差分でないパネルをアクティブなエディタに追従させ、倍率を全てのパネルへ適用する
-    kind: クラス
+    kind: インタフェース
     properties:
       - name: deps
         type: ExtensionDeps
@@ -51,9 +51,9 @@ classes:
           3. `window.createWebviewPanel(VIEW_TYPE, "プレビュー {ファイル名}", column, { enableScripts: true, retainContextWhenHidden: false, localResourceRoots })` で開き、`PreviewPanel` を作って `preview`（差分のパネルは `diffPanels`）に入れ、読み込ませる（読み込む）。差分のパネルはタイトルを `差分プレビュー {ファイル名}` にし、`PreviewPanel` に変更前の文書も指定する。`localResourceRoots` は Markdown（差分では変更後の `fsPath`）を含むワークスペースのフォルダ（ワークスペースの外の Markdown は Markdown のフォルダ）と拡張機能の `media/`
           4. パネルが閉じたら `preview` か `diffPanels` から削除する。作ったときと閉じたときに `onPanelsChange` を呼ぶ
         callees:
-          - 'MOD-472-90#classes[PreviewPanel]'
-          - 'MOD-472-93#functions[pickDiffTarget]'
-          - 'MOD-472-93#functions[panelKey]'
+          - MOD-472-90#classes[PreviewPanel]
+          - MOD-472-93#functions[pickDiffTarget]
+          - MOD-472-93#functions[panelKey]
         refs:
           - IF-472-22#constraints[パネル]
           - IF-472-22#constraints[差分のパネル]
@@ -128,11 +128,15 @@ classes:
         summary: テストのときだけ `activate` が戻り値で返却する。最後に表に出たパネルへ `inspect` を送信し、`inspected` の `elements` を返却する
         is_async: true
         args:
-          - name: selector
+          - name: params
+            type: '{ selector: string; play?: boolean }'
+            required: true
+            description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+          - name: params.selector
             type: string
             required: true
             description: CSS セレクタ
-          - name: play
+          - name: params.play
             type: boolean
             required: false
             default: 'false'
@@ -222,6 +226,10 @@ classes:
           description: '-'
         callees:
           - MOD-900-1#functions[normalizeZoom]
+    description: '`type` で定義し、`createPreviewManager` が作る。プロパティは関数の中に閉じた状態で、外から読み込まない'
+    implementations:
+      - target: '#functions[createPreviewManager]'
+        notes: クロージャに状態を持つオブジェクトを返却する（knowledge の規約『TypeScript のスタイル』の関数ベースで記載する決まりに合わせ、クラスにしない）
 constants:
   - name: VIEW_TYPE
     title: パネルの種類
@@ -234,3 +242,24 @@ tags:
   - name: topic:プレビュー
     main: true
   - name: tool:vscode
+functions:
+  - name: createPreviewManager
+    title: プレビューの管理を作る
+    kind: 関数
+    container: vscode/src/preview/manager.ts
+    usecase: 共通
+    summary: 依存とパネルの増減の通知を受け、`PreviewManager` のメソッドを持つオブジェクトを返却する。`PreviewManager` のプロパティはこの関数の中の変数に持つ
+    scope: public
+    args:
+      - name: options
+        type: '{ deps: ExtensionDeps; onPanelsChange?: () => void }'
+        required: true
+        description: 拡張機能の依存と、パネルが増減したときに呼ぶ関数
+    returns:
+      type: PreviewManager
+      description: プレビューの管理
+notes:
+  再利用と新規作成の判定: |-
+    | 新規作成するもの | 探した単語 | 見つかった候補 | 判定 |
+    | --- | --- | --- | --- |
+    | `createPreviewManager` | create・PreviewManager・クロージャ | 同じ処理を持つクラス `PreviewManager` を関数に置き換える。ほかに `PreviewManager` を作る関数は無い。作り方は `createDocumentView`（`vscode/src/webview/features/preview/panel/document-view.ts`）に合わせる | 新規作成する |

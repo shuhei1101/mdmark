@@ -43,22 +43,22 @@ functions:
       - name: options
         type: '{ root: HTMLElement; features: Record<string, boolean>; placement: TooltipPlacement; diagramPlacement: TooltipPlacement; pinMode: TablePinMode; pinDefault: boolean; codeWrap: boolean; longColumnMin?: number; onColumnsChange?: (event: MdmarkColumnsChange) => void; mediaAutoplay?: () => boolean; sectionStates?: SectionStates; partStates?: PartStates; tabStates?: TabStates; tableStates?: TableSortFilterStates; diagramHeights?: Map<string, number>; mediaWidths?: Map<string, number>; revealHash?: boolean; followHash?: boolean }'
         required: true
-        description: 描いた要素と文書で決定した機能のオン・オフと、既定を適用した設定のツールチップを出す場所（本文の `placement` と図の `diagramPlacement`）と、`attachTables` に指定する表のピン止めの動き（既定を適用した設定の `table.pin`）と描いた直後に既定の列を留めるか（既定を適用した設定の `table.pinDefault`）とコードブロックを折り返すか（既定を適用した設定の `code.wrap`）と長文の列の最小の幅（既定を適用した設定の `table.longColumnMin`）と列の表示の通知（`mount` の `opts.onColumnsChange`。`MdmarkColumnsChange` は `src/mount.ts` から型だけを読み込む）と、再生の開始の指定（`mount` の `opts.mediaAutoplay`。省くと開いたら再生を始める）と、`attachSections` に `states` として指定するセクションの開閉の記録（`SectionStates` は `src/section/section.interact.ts` から型だけを読み込む）と、部品の開閉の記録（`partStates`。`PartStates` は `src/shared/part-states.interact.ts` から型だけを読み込む。省くと記録しない）と、組の無いタブの選択の記録（`tabStates`。`TabStates` は `src/tabs/tabs.interact.ts` から型だけを読み込む）と、表の並べ替えと絞り込みの記録（`tableStates`。`TableSortFilterStates` は `src/table/table.interact.ts` から型だけを読み込む）と、付けたときに URL の `#ID` で開くか（`revealHash`。既定 `true`）と、URL の `#ID` を追うか（`followHash`。`attachSections`・`attachTables`・`attachTabs` に指定する。既定 `true`）
+        description: 描いた要素と文書で決定した機能のオン・オフと、既定を適用した設定のツールチップを出す場所（本文の `placement` と図の `diagramPlacement`）と、`attachTables` に指定する表のピン止めの動き（既定を適用した設定の `table.pin`）と描いた直後に既定の列を留めるか（既定を適用した設定の `table.pinDefault`）とコードブロックを折り返すか（既定を適用した設定の `code.wrap`）と長文の列の最小の幅（既定を適用した設定の `table.longColumnMin`）と列の表示の通知（`mount` の `onColumnsChange`。`MdmarkColumnsChange` は `src/mount.ts` から型だけを読み込む）と、再生の開始の指定（`mount` の `mediaAutoplay`。省くと開いたら再生を始める）と、`attachSections` に `states` として指定するセクションの開閉の記録（`SectionStates` は `src/section/section.interact.ts` から型だけを読み込む）と、部品の開閉の記録（`partStates`。`PartStates` は `src/shared/part-states.interact.ts` から型だけを読み込む。省くと記録しない）と、組の無いタブの選択の記録（`tabStates`。`TabStates` は `src/tabs/tabs.interact.ts` から型だけを読み込む）と、表の並べ替えと絞り込みの記録（`tableStates`。`TableSortFilterStates` は `src/table/table.interact.ts` から型だけを読み込む）と、付けたときに URL の `#ID` で開くか（`revealHash`。既定 `true`）と、URL の `#ID` を追うか（`followHash`。`attachSections`・`attachTables`・`attachTabs` に指定する。既定 `true`）
     returns:
       type: () => void
       description: 付けた操作を削除する関数
     callees:
-      - 'MOD-472-228#functions[attachTables]'
-      - 'MOD-472-220#functions[attachTabs]'
-      - 'MOD-472-222#functions[attachSections]'
+      - MOD-472-228#functions[attachTables]
+      - MOD-472-220#functions[attachTabs]
+      - MOD-472-222#functions[attachSections]
       - MOD-472-266#functions[attachTermTips]
-      - 'MOD-472-221#functions[attachStickyRows]'
-      - 'MOD-472-233#functions[attachCodeCopy]'
-      - 'MOD-472-235#functions[attachFileTrees]'
-      - 'MOD-472-224#functions[attachLightbox]'
-      - 'MOD-472-236#functions[attachGifs]'
-      - 'MOD-472-225#functions[attachCodeFolds]'
-      - 'MOD-472-238#functions[attachFootnotes]'
+      - MOD-472-221#functions[attachStickyRows]
+      - MOD-472-233#functions[attachCodeCopy]
+      - MOD-472-235#functions[attachFileTrees]
+      - MOD-472-224#functions[attachLightbox]
+      - MOD-472-236#functions[attachGifs]
+      - MOD-472-225#functions[attachCodeFolds]
+      - MOD-472-238#functions[attachFootnotes]
       - MOD-472-348#functions[attachDetailsStates]
       - MOD-801-2#functions[attachMediaModal]
       - MOD-805-2#functions[attachMediaResizes]

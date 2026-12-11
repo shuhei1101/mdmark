@@ -22,7 +22,7 @@ functions:
     container: src/diagram/chart.part.ts
     kind: 関数
     scope: internal
-    summary: 'グラフを `type` ごとに svg に描く'
+    summary: グラフを `type` ごとに svg に描く
     description: |-
       | `type` | 描き方 |
       | --- | --- |
@@ -45,11 +45,15 @@ functions:
       点は点の形状の上に半径 `ITEM_HIT_RADIUS` の透明の `circle.mdmark-diagram-item-hit` を重ね、そちらに属性を付ける。
       項目はどれも Tab で止まる（矢印キーは図の移動に使用するため、ロービング tabindex にしない）
     args:
-      - name: definition
+      - name: params
+        type: '{ definition: MdmarkChartDefinition; id: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.definition
         type: MdmarkChartDefinition
         required: true
         description: 読み込めた定義
-      - name: id
+      - name: params.id
         type: string
         required: true
         description: 塗りの模様の `pattern` の `id` の頭
@@ -142,7 +146,7 @@ functions:
         mock: なし
         expected: 折れ線は `circle.mdmark-diagram-item-hit` が 10 つで `r="12"`・`tabindex="0"`・`aria-describedby` を持ち、`tips` に `role="tooltip"` が 10 つ。円は扇形の `path` が `tabindex="0"` を持ち、ツールチップの本文が `186 件（62%）` の構造
     callees:
-      - 'MOD-472-173#functions[stackSeries]'
+      - MOD-472-173#functions[stackSeries]
       - '#constants[SERIES_STYLES]'
   - name: chartItemText
     title: グラフの項目の値の文

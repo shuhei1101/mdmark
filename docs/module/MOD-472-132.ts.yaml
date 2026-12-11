@@ -89,7 +89,7 @@ functions:
     scope: public
     args:
       - name: options
-        type: '{ figure: HTMLElement; mode: "walkthrough" | "playback"; unit?: "message" | "transition" | "task" | "period" | "commit"; steps: BandStep[]; apply: (step: BandStep | undefined) => void; onStep?: (step: BandStep, index: number) => void }'
+        type: '{ figure: HTMLElement; mode: "walkthrough" | "playback"; unit?: "message" | "transition" | "task" | "period" | "commit"; steps: BandStep[]; apply: (step: BandStep | undefined) => void; onStep?: ({ step, index }: { step: BandStep; index: number }) => void }'
         required: true
         description: 図の枠・モード・再生で進める単位（既定 `message`。`renderMapBand` の `unit` に指定する）・手順・強調を適用する関数・手順へ移ったときに呼ぶ関数（図の移動に使用する）
     returns:
@@ -118,7 +118,7 @@ functions:
         case: 正常
         summary: 同じ区切りをもう一度押す
         condition: 3 つ目の区切りを押し、時計を 1 秒進めてから、同じ区切りを押す
-        mock: '時計・`apply`'
+        mock: 時計・`apply`
         expected: '`apply` に手順 2 が 2 回渡り、今の区切りの塗りが 100% のまま'
       - name: test_attach_band_when_arrows
         case: 正常
@@ -159,11 +159,15 @@ functions:
     summary: 図の枠の中を、指定したノードか参加者を囲む矩形が見える位置へ、倍率を変えずに移し、読者が表示する枠を触ったら `resume` まで止める
     scope: public
     args:
-      - name: figure
+      - name: params
+        type: '{ figure: HTMLElement; reducedMotion: boolean }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.figure
         type: HTMLElement
         required: true
         description: 図の枠
-      - name: reducedMotion
+      - name: params.reducedMotion
         type: boolean
         required: true
         description: 動きを減らす設定（`true` なら時間をかけずに移す）

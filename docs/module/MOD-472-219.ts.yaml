@@ -90,7 +90,7 @@ functions:
   - name: findChangedHeadings
     title: 変わったセクションの見出しを集める
     container: src/section/side-toc.interact.ts
-    summary: '差分のブロックを含むか前にある見出しと、その祖先の見出しの ID を返却する'
+    summary: 差分のブロックを含むか前にある見出しと、その祖先の見出しの ID を返却する
     description: |-
       本文の中の h1〜h3 と `.mdmark-diff-block` を文書の順に 1 回だけたどり、今の見出しとその祖先の見出しの並びを持ちながら、`.mdmark-diff-block` ごとに、そのブロックが含む h1〜h3 の見出しか、無ければ文書の順でそのブロックの前にある最後の h1〜h3 の見出しを起点にし、起点とそれより浅いレベルの前にある見出しを順に祖先として集めて、ID を持つ見出しの ID を返却する。
       数える見出しは本文の中の全ての h1〜h3（削除のブロックの中の `id` を持たない見出しを含む。`.mdmark-html` の中の見出しは除く）で、`id` を持たない見出しは ID を返却せず祖先だけを集める
@@ -184,7 +184,7 @@ functions:
       | ピン止め | `data-pinned` と `aria-pressed` を切り替えて `state` に記録する |
       | 出したパネルで Esc | パネルを隠して目次を出すボタンへフォーカスを戻す |
       | すべて展開・すべて折りたたみ | `foldAllSections` を呼ぶ |
-      | Markdown でコピー | 描いている Markdown を `toPureMarkdown`（`opts.figure` 無し）で変換し `writeClipboard` で書き込む。書き込めたらアイコンを `check` にし、頭の見えない `role="status"` に `Markdown をコピーしました` を入れ、2 秒でどちらも戻す。書き込めないときはアイコンを `circle-alert` にし、頭の後ろに理由つきの `renderCopyPanel` を配置して入力欄を全て選択する。閉じるボタンでパネルを削除し、アイコンを戻してコピーのボタンへフォーカスを戻す |
+      | Markdown でコピー | 描いている Markdown を `toPureMarkdown`（`figure` 無し）で変換し `writeClipboard` で書き込む。書き込めたらアイコンを `check` にし、頭の見えない `role="status"` に `Markdown をコピーしました` を入れ、2 秒でどちらも戻す。書き込めないときはアイコンを `circle-alert` にし、頭の後ろに理由つきの `renderCopyPanel` を配置して入力欄を全て選択する。閉じるボタンでパネルを削除し、アイコンを戻してコピーのボタンへフォーカスを戻す |
       | Markdown でエクスポート | 変換した文字列を `text/markdown` の Blob にし、`markdownFileName` の名前の `a[download]` を押して保存させる |
       | 項目を押す | リンクの `data-heading-id` の ID の見出しを `revealTarget` で開いて移り、`el` の幅が `NARROW_WIDTH_REM` 未満ならパネルを隠す |
 
@@ -232,9 +232,9 @@ functions:
     callees:
       - '#functions[collectSideTocHeadings]'
       - '#functions[pickCurrentHeading]'
-      - 'MOD-472-222#functions[revealTarget]'
-      - 'MOD-472-222#functions[foldAllSections]'
-      - 'MOD-472-234#functions[findScrollContainer]'
+      - MOD-472-222#functions[revealTarget]
+      - MOD-472-222#functions[foldAllSections]
+      - MOD-472-234#functions[findScrollContainer]
     unit_tests:
       - name: test_attach_side_toc
         case: 正常

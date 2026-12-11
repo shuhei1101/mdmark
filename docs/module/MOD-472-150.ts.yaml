@@ -21,11 +21,15 @@ functions:
     is_async: true
     side_effects: 設定ファイルを書き換える
     args:
-      - name: configPath
+      - name: params
+        type: '{ configPath: string; version: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.configPath
         type: string
         required: true
         description: 設定ファイルの絶対パス
-      - name: version
+      - name: params.version
         type: string
         required: true
         description: 記載するバージョン
@@ -57,15 +61,19 @@ functions:
     is_async: true
     side_effects: 設定・索引・文書を書き換え、コピーを配置する
     args:
-      - name: options
+      - name: params
+        type: '{ options: { config?: string | undefined; settings: boolean; plan: boolean; yes: boolean; packageDir: string; cliVersion: string; now: Date }; io: CliIo; ask: Prompter }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.options
         type: '{ config?: string | undefined; settings: boolean; plan: boolean; yes: boolean; packageDir: string; cliVersion: string; now: Date }'
         required: true
         description: '`--config`・`--settings`・`--plan`・`--yes`・パッケージの直下（`migrations/` と変更履歴の基準）・目標のバージョン（`cliVersion()`。テストで差し替える）・今の時刻'
-      - name: io
+      - name: params.io
         type: CliIo
         required: true
         description: 今のフォルダと出力の先
-      - name: ask
+      - name: params.ask
         type: Prompter
         required: true
         description: 質問（テストで差し替える）
@@ -204,12 +212,12 @@ functions:
         mock: test_run_upgrade と同じ
         expected: '`CliError` の文にその文書と `設定ファイルのフォルダの外` が入り、設定・文書が変わらず `.mdmark/` が無い'
     refs:
-      - 'MOD-472-146#functions[loadMigrationVersions]'
-      - 'MOD-472-146#functions[stepFiles]'
-      - 'MOD-472-146#functions[applyStep]'
-      - 'MOD-472-149#functions[takeBackup]'
-      - 'MOD-472-149#functions[restoreBackup]'
-      - 'MOD-472-147#functions[changelogRows]'
+      - MOD-472-146#functions[loadMigrationVersions]
+      - MOD-472-146#functions[stepFiles]
+      - MOD-472-146#functions[applyStep]
+      - MOD-472-149#functions[takeBackup]
+      - MOD-472-149#functions[restoreBackup]
+      - MOD-472-147#functions[changelogRows]
       - '#functions[writeConfigVersion]'
       - MOD-472-109#functions[findConfigFile]
       - MOD-472-117#functions[collectBuildDocuments]
@@ -225,11 +233,15 @@ functions:
     is_async: true
     side_effects: なし（ファイルを読み込むだけ）
     args:
-      - name: dir
+      - name: params
+        type: '{ dir: string; raw: unknown }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.dir
         type: string
         required: true
         description: 設定ファイルのあるフォルダの絶対パス
-      - name: raw
+      - name: params.raw
         type: unknown
         required: true
         description: Schema で検める前の設定の値

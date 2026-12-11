@@ -39,27 +39,31 @@ functions:
       - MOD-472-370#functions[resolvePacketMark]
       - MOD-472-370#functions[renderPackets]
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; onStep?: (message: number | undefined) => void; follow?: (message: number) => void } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: options
+      - name: params.options
         type: '{ args: MapArgs; onStep?: (message: number | undefined) => void; follow?: (message: number) => void }'
         required: true
         description: 印の引数と、再生の通知を受け取る関数
-      - name: options.args
+      - name: params.options.args
         type: MapArgs
         required: true
         description: 印の引数
-      - name: options.onStep
+      - name: params.options.onStep
         type: '(message: number | undefined) => void'
         required: false
         description: 再生で進めたメッセージの番号を受け取る関数（止めたときは `undefined`）
-      - name: options.follow
+      - name: params.options.follow
         type: '(message: number) => void'
         required: false
         description: 再生でメッセージへ移ったときに呼ぶ関数（メッセージの番号）。構成図の図を送り手と受け手へ移すのに使用する

@@ -16,7 +16,7 @@ functions:
     container: src/code-block/code-fold.interact.ts
     kind: 関数
     scope: internal
-    summary: 'コードブロックの畳める行に、畳む・開く操作を付ける'
+    summary: コードブロックの畳める行に、畳む・開く操作を付ける
     description: |-
       `data-fold-lines` の行に `renderCodeFoldToggle` のボタンを配置する（`data-folded` の行は畳んだ状態）。
 
@@ -32,11 +32,15 @@ functions:
       行の高さに関わらず、ボタンを持たない行の上でも列に乗れば付ける。
       開閉を切り替える関数を `codeFoldSetters` に登録する
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; states?: PartStates }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: states
+      - name: params.states
         type: PartStates
         required: false
         description: 部品の開閉の記録（省くと記録しない）。コードブロックを `partKey` の種類 `code`、部品の中の鍵を行番号で引き、`startOpen` の開閉（マーカーは `data-folded` の有無）で始め、読者が開閉のボタンか `⋯` を押すたびに `recordOpen` で書き込む（Shift で同じ状態にした行も書き込む）
@@ -45,8 +49,8 @@ functions:
       description: ボタン・`⋯`・`hidden`・`data-guide-active`・`data-fold-hover`・受け取りを取り除き、`codeFoldSetters` から除外する関数
     side_effects: コードブロックの行に開閉のボタンを配置し、行の `hidden` を書き換える
     callees:
-      - 'MOD-472-237#functions[hiddenLinesOf]'
-      - 'MOD-472-237#functions[guideRangeOf]'
+      - MOD-472-237#functions[hiddenLinesOf]
+      - MOD-472-237#functions[guideRangeOf]
       - MOD-472-306#functions[renderCodeFoldToggle]
       - MOD-472-306#functions[renderCodeFoldMore]
       - MOD-472-348#functions[partKey]
@@ -97,11 +101,15 @@ functions:
     scope: internal
     summary: 開閉のボタンから `codeFoldSetters` の関数を参照して、その行を開くか畳む。登録の無いボタンは何もしない。印刷の前後に使用する
     args:
-      - name: toggle
+      - name: params
+        type: '{ toggle: Element; open: boolean }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.toggle
         type: Element
         required: true
         description: 開閉のボタン
-      - name: open
+      - name: params.open
         type: boolean
         required: true
         description: 開くか

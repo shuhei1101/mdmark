@@ -11,11 +11,15 @@ functions:
     scope: public
     summary: 書き出しの中身が持つ索引・文書の ID・参照の表・用語を、`mount` の引数にする
     args:
-      - name: payload
+      - name: params
+        type: '{ payload: ExportPayload; docId: string | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.payload
         type: ExportPayload
         required: true
         description: 書き出しの中身
-      - name: docId
+      - name: params.docId
         type: string | undefined
         required: true
         description: 開く文書の ID

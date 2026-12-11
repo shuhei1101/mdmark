@@ -120,11 +120,15 @@ functions:
     summary: 範囲の図の枠の書き出すボタンに、「SVG」「PNG」の要素の開閉と保存を付け、片付ける関数を返却する
     description: 図の枠は描き直すたびに作り直されるため、イベントは範囲に委譲で付ける。Popover API は使用しない
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; options: { index: number; title: () => string | undefined } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`'
-      - name: options
+      - name: params.options
         type: '{ index: number; title: () => string | undefined }'
         required: true
         description: 文書の中の map の番号と、今の図の枠のタイトルを返却する関数

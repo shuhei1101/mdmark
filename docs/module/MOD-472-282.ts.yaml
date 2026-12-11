@@ -37,7 +37,7 @@ functions:
     callees:
       - '#functions[readTabsOptions]'
       - MOD-472-316#functions[renderTabs]
-      - 'MOD-472-213#functions[pushWarning]'
+      - MOD-472-213#functions[pushWarning]
       - '#functions[findTabsClose]'
     unit_tests:
       - name: test_build_tabs
@@ -134,7 +134,7 @@ functions:
         mock: なし
         expected: 1 つ目は `wrap` が `true`、2 つ目は `false`
     callees:
-      - 'MOD-472-270#functions[readCollapse]'
+      - MOD-472-270#functions[readCollapse]
   - name: findTabsClose
     title: タブの閉じを探す
     container: src/tabs/tabs.syntax.ts
@@ -142,11 +142,15 @@ functions:
     scope: internal
     summary: '`openIndex` のタブのマーカーと同じ階層のタブの開きと閉じを数え、対応する閉じの位置を返却する。共通の `findClose` は使用しない（タブ以外のマーカーの閉じの対応を変えないため）'
     args:
-      - name: tokens
+      - name: params
+        type: '{ tokens: Token[]; openIndex: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.tokens
         type: Token[]
         required: true
         description: トークンの並び
-      - name: openIndex
+      - name: params.openIndex
         type: number
         required: true
         description: タブの開きのマーカーの位置

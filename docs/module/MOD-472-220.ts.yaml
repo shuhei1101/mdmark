@@ -52,11 +52,15 @@ functions:
       押したタブのボタンの位置を戻すスクロールは、並びを動かした後に測る。
       `data-wrap` を持つ `mdmark-tabs` には、どちらも付けない
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; options?: { followHash?: boolean; states?: TabStates } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: options
+      - name: params.options
         type: '{ followHash?: boolean; states?: TabStates }'
         required: false
         description: URL の `#ID` の指すタブを選ぶか（`followHash`。既定 `true`）と、組の無いタブの選択の記録（`states`。省くと記録しない）
@@ -69,7 +73,7 @@ functions:
       - '#functions[saveTabChoice]'
       - MOD-472-316#functions[renderTabs]
       - '#functions[revealTabTarget]'
-      - 'MOD-583-17#functions[rowIdFromHash]'
+      - MOD-583-17#functions[rowIdFromHash]
       - MOD-472-234#functions[findScrollContainer]
       - '#functions[attachTablistScroll]'
       - '#functions[revealSelectedTab]'
@@ -335,11 +339,15 @@ functions:
     scope: internal
     summary: '`mdmark-tabs` 1 つに、`attachTabs` が各 `mdmark-tabs` に付けるタブの並びと切り替えを付ける。2 つの文を比べる範囲が、範囲のタブの組だけに付けるときにも使用する'
     args:
-      - name: tabs
+      - name: params
+        type: '{ tabs: HTMLElement; record?: { root: HTMLElement; states: TabStates } | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.tabs
         type: HTMLElement
         required: true
         description: '`mdmark-tabs` の要素'
-      - name: record
+      - name: params.record
         type: '{ root: HTMLElement; states: TabStates } | undefined'
         required: false
         description: 組の無いタブの選択の記録と、記録の鍵を作る描いた要素（省くと記録しない）

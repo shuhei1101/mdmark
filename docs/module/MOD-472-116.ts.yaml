@@ -64,11 +64,15 @@ functions:
     kind: 関数
     scope: public
     args:
-      - name: raw
+      - name: params
+        type: '{ raw: unknown; file: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.raw
         type: unknown
         required: true
         description: '`loadConfig` が読み込んだ値'
-      - name: file
+      - name: params.file
         type: string
         required: true
         description: ずれの `file` に出す設定ファイルの名前
@@ -503,11 +507,15 @@ functions:
     summary: 端末の設定の `config` がマップで、`config.cascade`・`config.applyToExport` が真偽値かを検め、合わないところを `schema` のずれで返却する
     scope: internal
     args:
-      - name: raw
+      - name: params
+        type: '{ raw: unknown; file: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.raw
         type: unknown
         required: true
         description: 端末の設定を YAML として読み込んだ値
-      - name: file
+      - name: params.file
         type: string
         required: true
         description: ずれの `file` に入れる端末の設定の絶対パス

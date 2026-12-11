@@ -52,13 +52,13 @@ data_models:
         type: '"message" | "transition" | "relation"'
         description: '`playback` で進める単位（部品設計『案内の帯』の `unit`。既定 `message`）'
       - name: rewire
-        type: '(layout: MapLayout, view: { collapsed: string[] }) => MapLayout["wires"]'
+        type: '({ layout, view }: { layout: MapLayout; view: { collapsed: string[] } }) => MapLayout["wires"]'
         description: 自動配置の後に線の経路を再計算する（ER 図の関連の端の付け替え）
       - name: render
         type: '(args: MapFlowArgs) => MapPart'
         description: '`renderMapFlow` の代わりに図の中身を描く部品（`renderMapErDiagram`・`renderMapStateDiagram`）'
       - name: afterRender
-        type: '(figure: HTMLElement, layout: MapLayout, view: { selected: Set<string>; step: number | undefined }) => void'
+        type: '({ figure, layout, view }: { figure: HTMLElement; layout: MapLayout; view: { selected: Set<string>; step: number | undefined } }) => void'
         description: 強調を適用した後に呼ぶ（行が増える関連のマーカー・同じ状態への遷移を、選択と再生の手順に合わせて再描画する）
       - name: selectionOf
         type: '(selected: Set<string>) => { nodes: Set<string>; wires: Set<string> } | undefined'
@@ -98,11 +98,15 @@ functions:
     summary: 1 つのノードと、そのノードの線と相手のノードを返却する。クラス図・アーキテクチャ図・C4 図の `extension.selectionOf` が 1 つ選んだときに使用する
     scope: public
     args:
-      - name: edges
+      - name: params
+        type: '{ edges: Array<{ id: string; from: string; to: string }>; id: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.edges
         type: 'Array<{ id: string; from: string; to: string }>'
         required: true
         description: 線（向きは見ない）
-      - name: id
+      - name: params.id
         type: string
         required: true
         description: 選んだノードの ID
@@ -118,11 +122,15 @@ functions:
     summary: 2 つのノードをつなぐ最短の経路に乗る全てのノードと線を返却する（つながらなければ 2 つのノードだけ）。クラス図・アーキテクチャ図・C4 図の `extension.selectionOf` が 2 つ選んだときに使用する
     scope: public
     args:
-      - name: edges
+      - name: params
+        type: '{ edges: Array<{ id: string; from: string; to: string }>; ends: [string, string] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.edges
         type: 'Array<{ id: string; from: string; to: string }>'
         required: true
         description: 線（向きは見ない）
-      - name: ends
+      - name: params.ends
         type: '[string, string]'
         required: true
         description: 選んだ 2 つのノードの ID
@@ -151,27 +159,31 @@ functions:
       - MOD-472-141#functions[separateWires]
       - MOD-472-177#functions[zoomControlOf]
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; onWalk?: () => void; extension?: MapFlowExtension; resolveIdLink?: ResolveIdLink } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: options
+      - name: params.options
         type: '{ args: MapArgs; onWalk?: () => void; extension?: MapFlowExtension; resolveIdLink?: ResolveIdLink }'
         required: true
         description: 印の引数と、案内の手順の通知・図の種類の差し込み
-      - name: options.args
+      - name: params.options.args
         type: MapArgs
         required: true
         description: 印の引数
-      - name: options.onWalk
+      - name: params.options.onWalk
         type: () => void
         required: false
         description: 案内の手順を進めたときに呼ぶ関数
-      - name: options.extension
+      - name: params.options.extension
         type: MapFlowExtension
         required: false
         description: ER 図・状態遷移図・クラス図・アーキテクチャ図・C4 図の差し込み。無ければ `flowchart` の構成図
@@ -199,7 +211,7 @@ functions:
         summary: 指の押下ではノードを動かさず、受け取りを残さない
         condition: ノードに `pointerType` が `touch` の `pointerdown` と、下へ 40px の `pointermove` を発火し、`pointercancel` を発火した後に、さらに下へ 40px の `pointermove` を発火する
         mock: '`writeMapState`'
-        expected: 'ノードの位置が押す前と同じで、`writeMapState` が `positions` を変えず、どの `pointermove` でも再描画されない'
+        expected: ノードの位置が押す前と同じで、`writeMapState` が `positions` を変えず、どの `pointermove` でも再描画されない
       - name: test_attach_map_flow_when_node_link
         case: 正常
         summary: リンク先を持つノードを動かしたときは開かず、動かさずに押すと開く
@@ -211,7 +223,7 @@ functions:
         summary: リンク先を持たないノードは、ノードを覆う押せる要素でキー操作を受ける
         condition: '`notes` で `data` に説明を持つ `FLOW` を描き、`data` の `span.mdmark-diagram-node-hit` にフォーカスして Enter、Alt + ArrowRight の順に押す'
         mock: '`writeMapState`'
-        expected: 'Enter で `data` のノードが `data-selected` を持ち、押せる要素の `aria-label` の末尾が `（選択中）` になる。Alt + ArrowRight で `data` のノードが右へ 8px 動き、再描画した後もフォーカスが `data` の `span.mdmark-diagram-node-hit` にある。説明のマーカーにフォーカスしたときは押せる要素とは別の要素で、ツールチップが開く'
+        expected: Enter で `data` のノードが `data-selected` を持ち、押せる要素の `aria-label` の末尾が `（選択中）` になる。Alt + ArrowRight で `data` のノードが右へ 8px 動き、再描画した後もフォーカスが `data` の `span.mdmark-diagram-node-hit` にある。説明のマーカーにフォーカスしたときは押せる要素とは別の要素で、ツールチップが開く
       - name: test_attach_map_flow_when_toggle
         case: 正常
         summary: グループを閉じる

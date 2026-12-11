@@ -21,10 +21,10 @@ data_models:
         type: () => void
         description: 行の追加
       - name: renderCell
-        type: '(cell: HTMLTableCellElement, key: string, column: number) => void'
+        type: '({ cell, key, column }: { cell: HTMLTableCellElement; key: string; column: number }) => void'
         description: 編集を確定したセルをもう一度描く。`<mdmark-table>` が `applyCellRenderers` と同じ処理を指定する
       - name: valueOf
-        type: '(key: string, column: number) => MdmarkTableValue'
+        type: '({ key, column }: { key: string; column: number }) => MdmarkTableValue'
         description: 編集する前の値。`rows` を指定し直してから初めて編集するセルは指定された型のまま、同じ `rows` のまま 2 回目以降に編集するセルは前回確定した文字列（`MdmarkTableElement` の `edits` の値）
       - name: addInput
         type: '{ id: string; keyTitle: string; fields: Array<{ key: string; title: string }>; onSubmit: (input: { key: string; values: Record<string, string> }) => TableRowAddResult } | undefined'
@@ -53,11 +53,15 @@ functions:
     scope: internal
     summary: '`mdmark-row-pressable` の行と `mdmark-cell-editable` のセルと `行追加` のボタンに、行の押下・↑↓ の移動・Enter・F2・セルの編集・行の追加を付ける'
     args:
-      - name: wrapper
+      - name: params
+        type: '{ wrapper: HTMLElement; handlers: TableRowHandlers }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
         type: HTMLElement
         required: true
         description: '`renderTable` が描いた `div.mdmark-table`'
-      - name: handlers
+      - name: params.handlers
         type: TableRowHandlers
         required: true
         description: 通知先
@@ -159,13 +163,17 @@ functions:
     container: src/table/mdmark-table.interact.ts
     kind: 関数
     scope: internal
-    summary: '`render` を持つ列のセルに `data-value` を付け、中身を `render(value, row)` の返却値に置き換える'
+    summary: '`render` を持つ列のセルに `data-value` を付け、中身を `render({ value, row })` の返却値に置き換える'
     args:
-      - name: wrapper
+      - name: params
+        type: '{ wrapper: HTMLElement; spec: { columns: MdmarkTableColumn[]; rows: MdmarkTableRow[] } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
         type: HTMLElement
         required: true
         description: '`div.mdmark-table`'
-      - name: spec
+      - name: params.spec
         type: '{ columns: MdmarkTableColumn[]; rows: MdmarkTableRow[] }'
         required: true
         description: 確認済みの指定
@@ -175,7 +183,7 @@ functions:
     side_effects: セルの中身と `data-value` を書き換える
     process: |-
       1. `render` を持つ列ごとに、`data-key` の行のその列の `td` に `data-value` を `cellText(value)` で付ける（並べ替え・絞り込み・絞り込みの候補は `data-value` を値にする）
-      2. `render(value, row)` を呼び、`Node` はセルの子に置き換え、文字列は `textContent` にする
+      2. `render({ value, row })` を呼び、`Node` はセルの子に置き換え、文字列は `textContent` にする
       3. 例外を投げたか `Node`・文字列でない値を返却したときは、セルを `cellText(value)` の文字のままにし、元のエラーか返却値を `console.error` に出す
     unit_tests:
       - name: test_apply_cell_renderers
@@ -199,7 +207,7 @@ functions:
     container: src/table/mdmark-table.interact.ts
     kind: 関数
     scope: internal
-    summary: 'セルに `data-value` を付け、列の `render` があれば中身を `render(value, row)` の返却値に置き換える（例外のときは値を文字で出して `console.error` に出す）。`applyCellRenderers` と、`<mdmark-table>` の編集の確定の `renderCell` が呼ぶ'
+    summary: セルに `data-value` を付け、列の `render` があれば中身を `render({ value, row })` の返却値に置き換える（例外のときは値を文字で出して `console.error` に出す）。`applyCellRenderers` と、`<mdmark-table>` の編集の確定の `renderCell` が呼ぶ
     args:
       - name: options
         type: '{ cell: HTMLTableCellElement; column: MdmarkTableColumn; row: MdmarkTableRow; value: MdmarkTableValue }'
@@ -215,11 +223,15 @@ functions:
     scope: public
     summary: 表示している行のうち `data-key` が `key` の行を `tabindex="0"`（ほかを `-1`）にし、画面に入るまでスクロールしてフォーカスを移す
     args:
-      - name: wrapper
+      - name: params
+        type: '{ wrapper: HTMLElement; key: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.wrapper
         type: HTMLElement
         required: true
         description: '`attachTableRows` を付けた `div.mdmark-table`'
-      - name: key
+      - name: params.key
         type: string
         required: true
         description: 行のキー

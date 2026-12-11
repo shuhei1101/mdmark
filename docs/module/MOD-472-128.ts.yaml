@@ -12,7 +12,7 @@ data_models:
     summary: '`dist/map.js` が export する関数'
     properties:
       - name: attachMap
-        type: '(root: HTMLElement, config: ResolvedConfig, hooks?: MapHooks) => () => void'
+        type: '({ root, config, hooks }: { root: HTMLElement; config: ResolvedConfig; hooks?: MapHooks }) => () => void'
         description: '`root` の中の `div.mdmark-map` を全て図にし、片付ける関数を返却する'
   - name: MapHooks
     title: mapの図から呼ぶ関数
@@ -38,10 +38,10 @@ data_models:
         description: '`true` のとき図の枠に `data-wheel-zoom` を付け、`attachDiagrams` がホイールで拡大・縮小する'
       - name: icons
         type: Record<string, MdmarkIconNode> | undefined
-        description: '`mount` の `opts.icons`（書き出した HTML に埋めたアイコンの形状）。まとめていない名前の map の図のアイコンを先にここから探す'
+        description: '`mount` の `icons`（書き出した HTML に埋めたアイコンの形状）。まとめていない名前の map の図のアイコンを先にここから探す'
       - name: states
         type: Map<string, Partial<MapState>> | undefined
-        description: '`mount` が指定する、図の状態の記録（`DocumentStates` の `mapStates`。`opts.documentKey` を省いた `mount` は保たない記録を指定する）。省くと `attachMap` ごとに空の `Map` を作る（map の図のカスタム要素）'
+        description: '`mount` が指定する、図の状態の記録（`DocumentStates` の `mapStates`。`documentKey` を省いた `mount` は保たない記録を指定する）。省くと `attachMap` ごとに空の `Map` を作る（map の図のカスタム要素）'
 functions:
   - name: attachMap
     title: mapを付ける
@@ -65,15 +65,19 @@ functions:
       - MOD-653-3#functions[attachMapAxisGrid]
       - MOD-472-135#functions[collectPlainMapProblems]
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; config: ResolvedConfig; hooks?: MapHooks }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: '`mount` が描いた要素'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: hooks
+      - name: params.hooks
         type: MapHooks
         required: false
         description: '`mount` の `resolveIdLink`・`icons` と図の状態の記録'
@@ -108,7 +112,7 @@ functions:
       - name: test_attach_map_when_annotation_undefined
         case: 異常
         summary: 補足の定義の無い注記の参照
-        condition: '定義 `※[cond]` を持つ文書で、補足の `notes.mount.annotations` が `["cond", "gone"]` の範囲。同じ範囲を注記の機能をオフにして描いた文書'
+        condition: 定義 `※[cond]` を持つ文書で、補足の `notes.mount.annotations` が `["cond", "gone"]` の範囲。同じ範囲を注記の機能をオフにして描いた文書
         mock: なし（jsdom）
         expected: 図の枠の前の記載の警告が 1 つで `gone` を含み `cond` の警告を含まない。機能のオフの文書には記載の警告が無い
       - name: test_attach_map_when_missing_participant

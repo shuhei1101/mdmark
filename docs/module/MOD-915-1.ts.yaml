@@ -61,11 +61,15 @@ functions:
       `lucideNames` は点検（`check.ts`）だけが `lucideIconNames()` を指定する。描画（`map.part.ts`・`architecture.ts`）は指定せず、Lucide に無い名前は `attachMap` の手順 4 の読み込みで判定する（`dist/map.js` に Lucide の一覧を束ねないため）
     scope: public
     args:
-      - name: name
+      - name: params
+        type: '{ name: string; lucideNames?: ReadonlySet<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.name
         type: string
         required: true
         description: 'Mermaid の `@{ icon: … }` か、architecture-beta の `({アイコン})` に記載した名前'
-      - name: lucideNames
+      - name: params.lucideNames
         type: ReadonlySet<string>
         required: false
         description: Lucide のアイコンの名前の一覧（点検だけが `lucideIconNames()` を指定する）

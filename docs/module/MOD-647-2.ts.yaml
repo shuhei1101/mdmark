@@ -47,11 +47,15 @@ functions:
     scope: public
     summary: 解析の環境の `features` で、`name` の機能が `true` かを返却する
     args:
-      - name: state
+      - name: params
+        type: '{ state: StateCore; name: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.state
         type: StateCore
         required: true
         description: markdown-it のコアルールの状態
-      - name: name
+      - name: params.name
         type: string
         required: true
         description: 機能の名前
@@ -68,15 +72,19 @@ functions:
     scope: public
     summary: mdmark が出した要素としてマーカーを付けた HTML を、`html_block` のトークンにする
     args:
-      - name: state
+      - name: params
+        type: '{ state: StateCore; html: string; source?: Token }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.state
         type: StateCore
         required: true
         description: markdown-it のコアルールの状態
-      - name: html
+      - name: params.html
         type: string
         required: true
         description: トークンの中身にする HTML
-      - name: source
+      - name: params.source
         type: Token
         required: false
         description: 元の行（`map`）をコピーするトークン
@@ -145,15 +153,19 @@ functions:
     scope: public
     summary: '`openIndex` のマーカーより後ろで、同じ `level` の `name` の閉じのマーカーの位置を返却する'
     args:
-      - name: tokens
+      - name: params
+        type: '{ tokens: Token[]; openIndex: number; name: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.tokens
         type: Token[]
         required: true
         description: markdown-it のトークンの並び
-      - name: openIndex
+      - name: params.openIndex
         type: number
         required: true
         description: 開きのマーカーの位置
-      - name: name
+      - name: params.name
         type: string
         required: true
         description: マーカーの名前
@@ -170,11 +182,15 @@ functions:
     scope: public
     summary: '`openIndex` の開きのトークンに対応する、同じ `level` で型の `_open` を `_close` にした閉じのトークンの位置を返却する'
     args:
-      - name: tokens
+      - name: params
+        type: '{ tokens: Token[]; openIndex: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.tokens
         type: Token[]
         required: true
         description: markdown-it のトークンの並び
-      - name: openIndex
+      - name: params.openIndex
         type: number
         required: true
         description: 開きのトークンの位置

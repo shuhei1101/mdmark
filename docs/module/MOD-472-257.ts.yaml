@@ -143,11 +143,15 @@ functions:
       区切り方は実行環境の辞書に依るため、要件とシナリオの単語の区切りを Node と対応ブラウザの単体テストで確認する。元の文字列を `wordStarts` の区切りごとに NFKC と英字の小文字化をかけてつなぎ、`normalizeWord` で正規化した辞書の単語が区切りの境目から境目までに一致する箇所を、元の文字列の位置に戻して返却する。区切りごとに正規化するため、NFKC で長さが変わる文字があっても位置は元の区切りに一致する。`word` は `words` に指定したままの単語で、正規化した後に同じになる単語が複数あるときは `words` で先の単語。
       `words` の配列ごとに、正規化した単語から `words` の単語を参照する表と、正規化した単語を先頭の文字ごとに長い順に並べた表を、`words` の配列をキーにした `WeakMap` に作って再利用する（同じ配列で呼ぶたびに作り直さない。呼んだ後に配列を書き換えない）。区切りの境目ごとに、その位置の文字で始まる単語だけを長い順に比べる
     args:
-      - name: text
+      - name: params
+        type: '{ text: string; words: string[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.text
         type: string
         required: true
         description: 照合する文字列（テキストのトークン 1 つの中身）
-      - name: words
+      - name: params.words
         type: string[]
         required: true
         description: 辞書の単語（長い単語から）

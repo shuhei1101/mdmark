@@ -26,11 +26,15 @@ functions:
     scope: internal
     summary: マーカーを記載した文書のパスのフォルダを基準に、記載したパスの `./`・`../` を解いて、描く文書のフォルダからのパスにする。`#` の後ろを見出しの ID か行の範囲として分ける（行の範囲は Markdown 以外のファイルだけ）。CLI は同じ関数でパスを解き、単独でまとめる VS Code 拡張機能は同じ解き方を `readIncludes` に持つ
     args:
-      - name: fromPath
+      - name: params
+        type: '{ fromPath: string; written: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.fromPath
         type: string
         required: true
         description: マーカーを記載した文書の、描く文書のフォルダからのパス（描く文書そのものは空文字）
-      - name: written
+      - name: params.written
         type: string
         required: true
         description: マーカーに記載した取り込み先（`#` を含む）
@@ -51,7 +55,7 @@ functions:
     scope: internal
     summary: コアルール（見出しの ID と図表の番号より前）。`include` がオンなら、include のマーカーの場所に取り込む文書の本文を差し込む
     description: |-
-      include のマーカーを `resolveIncludePath` で解き、`opts.includes` の本文を `div.mdmark-include` の中に差し込む。
+      include のマーカーを `resolveIncludePath` で解き、`includes` の本文を `div.mdmark-include` の中に差し込む。
 
       | 取り込む文書 | 差し込むもの |
       | --- | --- |
@@ -66,7 +70,7 @@ functions:
       - name: state
         type: StateCore
         required: true
-        description: markdown-it の状態。`state.env` から `opts.includes` を読み込む
+        description: markdown-it の状態。`state.env` から `includes` を読み込む
     side_effects: '`state.tokens` を書き換える'
     callees:
       - '#functions[resolveIncludePath]'
@@ -76,14 +80,14 @@ functions:
     unit_tests:
       - name: test_expand_includes
         case: 正常
-        condition: '`opts.includes` に `共通/手順.md`（`## 準備`・`## 実行`）と 12 行の `src/app.ts`。文書は `共通/手順.md`・`共通/手順.md#実行`・`src/app.ts#L3-L5` を取り込む'
+        condition: '`includes` に `共通/手順.md`（`## 準備`・`## 実行`）と 12 行の `src/app.ts`。文書は `共通/手順.md`・`共通/手順.md#実行`・`src/app.ts#L3-L5` を取り込む'
         expected: 1 つ目に 2 つの見出し、2 つ目に `実行` の見出しだけ、3 つ目に 3〜5 行の `language-ts` のコードブロック。差し込んだ見出しの ID が重ならない
         mock: なし
         summary: 全体・見出しの中・行の範囲を差し込む
       - name: test_expand_includes_when_frontmatter
         case: 正常
         summary: 取り込む Markdown の先頭のフロントマターを差し込まない
-        condition: '`opts.includes` の `共通/手順.md` が `---\ntitle: 手順\n---\n\n## 実行` で、設定の `features` は `{ frontmatter: true }`'
+        condition: '`includes` の `共通/手順.md` が `---\ntitle: 手順\n---\n\n## 実行` で、設定の `features` は `{ frontmatter: true }`'
         mock: なし
         expected: '差し込んだトークンに `実行` の見出しがあり、`title: 手順` の文字と `mdmark-frontmatter` が無い'
       - name: test_expand_includes_when_missing
@@ -105,11 +109,15 @@ functions:
     scope: internal
     summary: トークンの並びから、`splitHeadingName` の名前が `id` と一致する最初の見出しを先に探し、無ければ名前を除いた見出しの文字を `slugBase` で ID にしたものが `id` と一致する最初の見出しを探して、その見出しから次の同じか上の階層の見出しの前まで（見出しを含む）を返却する
     args:
-      - name: tokens
+      - name: params
+        type: '{ tokens: Token[]; id: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.tokens
         type: Token[]
         required: true
         description: 取り込む文書のブロックのトークン
-      - name: id
+      - name: params.id
         type: string
         required: true
         description: 見出しの名前か ID
@@ -117,7 +125,7 @@ functions:
       type: Token[] | null
       description: 範囲のトークン。見出しが無いとき `null`
     callees:
-      - 'MOD-472-279#functions[slugBase]'
+      - MOD-472-279#functions[slugBase]
       - MOD-472-279#functions[splitHeadingName]
     unit_tests:
       - name: test_select_heading_section
@@ -139,15 +147,19 @@ functions:
     scope: internal
     summary: 本文を行（LF・CRLF）に分け、`from`〜`to` 行目（1 から）を返却する。範囲が行の数を越えるときは行の数を返却する
     args:
-      - name: text
+      - name: params
+        type: '{ text: string; from: number; to: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.text
         type: string
         required: true
         description: ファイルの本文
-      - name: from
+      - name: params.from
         type: number
         required: true
         description: 始めの行
-      - name: to
+      - name: params.to
         type: number
         required: true
         description: 終了の行

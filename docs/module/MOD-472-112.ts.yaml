@@ -60,7 +60,7 @@ functions:
     title: 起動の処理のエントリーポイントを作る
     container: src/cli/embed.ts
     usecase: 共通
-    summary: 起動の処理・部品・色分けを静的な `import`、外部ライブラリと拡張をリテラルの動的 `import()` を返却する関数で取り込み、`startViewer(document, 埋めたモジュール)` を呼ぶエントリーポイントのモジュールのソースを返却する
+    summary: '起動の処理・部品・色分けを静的な `import`、外部ライブラリと拡張をリテラルの動的 `import()` を返却する関数で取り込み、`startViewer({ doc: document, embedded: 埋めたモジュール })` を呼ぶエントリーポイントのモジュールのソースを返却する'
     description: 読み込み先は `JSON.stringify` した文字列リテラルで記載する。`syntax` の本体と言語は `default` の import、ビューの部品は名前空間の import にする
     kind: 関数
     scope: internal
@@ -77,14 +77,14 @@ functions:
       2. `embeds.view` が `true` なら `view` を、`embeds.map` が `true` なら `map`（`dist/map.js`）を名前空間で import する行を配置し、`parts` に入れる
       3. `embeds.syntax` があれば、本体と言語ごとに `default` を import する行を配置する。`embeds.mermaid` があれば、mermaid を名前空間で import する行を配置する（mermaid が中で読み込む chunk の動的 `import()` は同じスクリプトに取り込まれる）
       4. `embeds.htmlScripts` があれば、範囲ごとに `compileHtmlScripts` の CommonJS のコードを `(module, exports, require) => { … }` で包んだ関数を、範囲のコードの文字を鍵にした `htmlScripts` の表に配置する行を配置する。`hideTraces` が `true` のときは、鍵の代わりに `"{HTML_SCRIPT_KEY_PREFIX}{番号}@@"`（番号は `embeds.htmlScripts` の添字）を記載する
-      5. `startViewer(document, { parts, syntax, mermaid, libraries, extensions, htmlScripts })` を呼ぶ行を配置する。`mermaid` は `embeds.mermaid` があれば import した名前空間、無ければ持たない。`libraries` はマーカーの名前ごとの `() => import("{読み込み先}")`、`extensions` は `embeds.extensions` の順の `() => import("{読み込み先}")`
+      5. `startViewer({ doc: document, embedded: { parts, syntax, mermaid, libraries, extensions, htmlScripts } })` を呼ぶ行を配置する。`mermaid` は `embeds.mermaid` があれば import した名前空間、無ければ持たない。`libraries` はマーカーの名前ごとの `() => import("{読み込み先}")`、`extensions` は `embeds.extensions` の順の `() => import("{読み込み先}")`
     unit_tests:
       - name: test_create_viewer_entry
         case: 正常
         summary: 部品と色分けを静的に、外部ライブラリと拡張を関数で取り込む
         condition: '`embeds` が `{ view: true, libraries: { chart: "https://cdn.example/chart.js" }, extensions: ["/w/ext.js"], syntax: { core: "/w/hl/core.min.js", languages: { typescript: "/w/hl/languages/typescript.min.js" } } }`'
         mock: なし
-        expected: ソースに `dist/viewer.js`・`dist/view.js`・`core.min.js`・`typescript.min.js` の静的な `import` があり、`chart` と拡張は `() => import("…")` で、`startViewer(document,` を 1 回呼ぶ
+        expected: 'ソースに `dist/viewer.js`・`dist/view.js`・`core.min.js`・`typescript.min.js` の静的な `import` があり、`chart` と拡張は `() => import("…")` で、`startViewer({ doc: document,` を 1 回呼ぶ'
       - name: test_create_viewer_entry_when_nothing_embedded
         case: 正常
         summary: 埋めるものが無ければ起動の処理だけを取り込む
@@ -96,7 +96,7 @@ functions:
         summary: mermaid を名前空間で静的に取り込む
         condition: '`embeds` が `{ view: false, libraries: {}, extensions: [], mermaid: "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs" }`'
         mock: なし
-        expected: ソースに `import * as` と mermaid の URL の静的な `import` が 1 行あり、`startViewer(document,` に `mermaid` を指定する
+        expected: 'ソースに `import * as` と mermaid の URL の静的な `import` が 1 行あり、`startViewer({ doc: document,` の `embedded` に `mermaid` を指定する'
       - name: test_create_viewer_entry_when_traces_hidden
         case: 正常
         summary: 隠すときは範囲のスクリプトの表の鍵を仮の文字列で記載する
@@ -109,17 +109,13 @@ functions:
     container: src/cli/embed.ts
     usecase: 共通
     summary: '`createViewerEntry` のソースをエントリーポイントに、esbuild で分割せずに 1 つの ES モジュールのスクリプトにまとめ、`</script` の並びを `<\/script` に、`<!--` の並びを `<\x21--` に替えて返却する'
-    description: '`bundleModule` と同じ設定（`bundle: true`・`format: esm`・`minify: true`・対応ブラウザの `target`・`http:`・`https:` の import を `fetchText` で読み込むプラグイン）で、エントリーポイントは `stdin`（`resolveDir` は設定ファイルのあるフォルダ）。
-
+    description: |-
+      `bundleModule` と同じ設定（`bundle: true`・`format: esm`・`minify: true`・対応ブラウザの `target`・`http:`・`https:` の import を `fetchText` で読み込むプラグイン）で、エントリーポイントは `stdin`（`resolveDir` は設定ファイルのあるフォルダ）。
       リテラルとパターンの動的 `import()` は同じスクリプトに取り込まれ、評価は呼び出しまで遅れる。
-
       `</script` の並び（大文字小文字を問わない）は `<\/script` に、`<!--` の並びは `<\x21--` に替え、HTML の `script` 要素が途中で閉じないように、また script data escaped state に入って閉じなくならないようにする。
-
       esbuild はコードのトークンとして `<!--` を出力せず、どちらの並びも文字列・テンプレート・正規表現・コメントの中にしか現れないため、替えても意味は変わらない（`String.raw` の raw の値だけが変わる）。
-
       `prepareEmbeds` が確認したモジュールだけを指定するため、まとめる失敗は例外のまま投げる。
-
-      `hideTraces` があれば、替える前のまとめたコードを `hideScript` に通す'
+      `hideTraces` があれば、替える前のまとめたコードを `hideScript` に通す
     kind: 関数
     scope: internal
     is_async: true
@@ -167,7 +163,7 @@ functions:
     title: 画像を埋める
     container: src/cli/embed.ts
     usecase: 共通
-    summary: 'Markdown の画像の相対パスを、読み込んだ `data:` URL かアセットのキーに替える'
+    summary: Markdown の画像の相対パスを、読み込んだ `data:` URL かアセットのキーに替える
     description: |-
       Markdown の画像（`![]()` と HTML の `img`）の相対パスを、文書のフォルダを基準に読み込んだ `data:` URL に替える。
       `options.assetsRoot` があれば `resolveAssetFile` の順で探し、フラグメントは `data:` URL の後ろに残す。
@@ -180,15 +176,19 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: markdown
+      - name: params
+        type: '{ markdown: string; docFile: string; options?: { assetsRoot?: string; assets?: Map<string, { key: string; url: string }> } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.markdown
         type: string
         required: true
         description: 文書の Markdown
-      - name: docFile
+      - name: params.docFile
         type: string
         required: true
         description: 文書の絶対パス
-      - name: options
+      - name: params.options
         type: '{ assetsRoot?: string; assets?: Map<string, { key: string; url: string }> }'
         required: false
         description: '`assets.root` の絶対パスと、`build` が文書をまたいで共有する埋めた画像の表'
@@ -228,8 +228,8 @@ functions:
         expected: どちらの `markdown` も同じ `mdmark-asset:{キー}` を持ち、`assets` が 1 件
     status: planned
     callees:
-      - 'MOD-472-113#functions[resolveAssetFile]'
-      - 'MOD-472-113#functions[collectAssetRefs]'
+      - MOD-472-113#functions[resolveAssetFile]
+      - MOD-472-113#functions[collectAssetRefs]
   - name: findOutsideLinks
     title: 1 枚に含まれない文書へのリンクを取得する
     container: src/cli/embed.ts
@@ -239,15 +239,19 @@ functions:
     kind: 関数
     scope: public
     args:
-      - name: markdown
+      - name: params
+        type: '{ markdown: string; docPath: string; paths: ReadonlySet<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.markdown
         type: string
         required: true
         description: 文書の Markdown
-      - name: docPath
+      - name: params.docPath
         type: string
         required: true
         description: 文書のパス
-      - name: paths
+      - name: params.paths
         type: ReadonlySet<string>
         required: true
         description: まとめる文書のパス
@@ -323,7 +327,7 @@ functions:
         expected: '`scripts` が空で、`warnings` に文書のパスを含む 1 行'
     status: planned
     callees:
-      - 'MOD-472-118#functions[collectRangeScripts]'
+      - MOD-472-118#functions[collectRangeScripts]
   - name: usesMap
     title: mapの部品を埋めるか
     container: src/cli/embed.ts

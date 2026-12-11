@@ -12,11 +12,15 @@ functions:
     scope: public
     is_async: false
     args:
-      - name: stub
+      - name: params
+        type: '{ stub: Stub; distDir: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.stub
         type: Stub
         required: true
         description: 'タグ一覧・振る舞い（`tags`: `ok` / `hang` / `forbidden`、`dist`: `ok` / `drop` / `slow`）・受けた要求の経路。サーバーが書き換える'
-      - name: distDir
+      - name: params.distDir
         type: string
         required: true
         description: 配る配布物のフォルダ

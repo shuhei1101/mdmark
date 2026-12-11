@@ -27,7 +27,7 @@ functions:
       - name: options
         type: '{ root: HTMLElement; widths: Map<string, number> }'
         required: true
-        description: 描いた文書の根と、幅の記録（`DocumentStates` の `mediaWidths`。`opts.documentKey` を省いたときは `mount` が保たない記録を渡す）
+        description: 描いた文書の根と、幅の記録（`DocumentStates` の `mediaWidths`。`documentKey` を省いたときは `mount` が保たない記録を渡す）
     returns:
       type: () => void
       description: 配置した要素と操作を削除する関数

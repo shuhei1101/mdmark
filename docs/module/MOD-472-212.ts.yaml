@@ -29,15 +29,10 @@ functions:
     scope: public
     summary: 公開関数。設定に既定を適用して `renderDocument` を呼び、本文の HTML だけを返却する
     args:
-      - name: markdown
-        type: string
+      - name: options
+        type: '{ markdown: string; config?: MdmarkConfig; index?: MdmarkIndex; docId?: string; references?: MdmarkReferences; aliases?: MdmarkAlias[]; includes?: Record<string, string>; icons?: Record<string, MdmarkIconNode>; resolveIdLink?: ResolveIdLink }'
         required: true
-        description: HTML にする Markdown
-      - name: opts
-        type: '{ config?: MdmarkConfig; index?: MdmarkIndex; docId?: string; references?: MdmarkReferences; aliases?: MdmarkAlias[]; includes?: Record<string, string>; icons?: Record<string, MdmarkIconNode>; resolveIdLink?: ResolveIdLink }'
-        required: false
-        default: '{}'
-        description: 設定・索引・描く文書の `id`・参照の表・エイリアス・`id:` のリンク先を URL に変える関数
+        description: HTML にする Markdown（`markdown`）と、設定・索引・描く文書の `id`・参照の表・エイリアス・`id:` のリンク先を URL に変える関数を平らに持つオブジェクト
     returns:
       type: string
       description: 本文の HTML 文字列
@@ -75,9 +70,9 @@ functions:
       type: RenderedDocument
       description: 本文の HTML と機能のオン・オフ
     callees:
-      - 'MOD-472-211#functions[createParser]'
-      - 'MOD-472-214#functions[sanitize]'
-      - 'MOD-472-217#functions[splitFrontmatter]'
+      - MOD-472-211#functions[createParser]
+      - MOD-472-214#functions[sanitize]
+      - MOD-472-217#functions[splitFrontmatter]
       - MOD-472-305#functions[resolveFeatures]
       - MOD-472-254#functions[normalizeIndex]
     unit_tests:
@@ -142,15 +137,10 @@ functions:
     scope: internal
     summary: '`render` と同じ設定の当て方で `renderDocument` を呼び、描いたときに配置する記載の警告を HTML にせずに返却する。`mdmark check --text`・`--file` が Node で呼ぶ（ブラウザを使用しない）'
     args:
-      - name: markdown
-        type: string
+      - name: options
+        type: '{ markdown: string; config?: MdmarkConfig }'
         required: true
-        description: 点検する Markdown
-      - name: opts
-        type: '{ config?: MdmarkConfig }'
-        required: false
-        default: '{}'
-        description: 設定（`features`・`libraries` を適用する）
+        description: 点検する Markdown（`markdown`）と、設定（`features`・`libraries` を適用する）を平らに持つオブジェクト
     returns:
       type: CollectedWarning[]
       description: 警告を配置した順の警告（無ければ空）

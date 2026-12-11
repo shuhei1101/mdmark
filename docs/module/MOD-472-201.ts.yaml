@@ -23,7 +23,7 @@ data_models:
     summary: '`load` が返却するモジュールの構造（公開の型）'
     properties:
       - name: draw
-        type: '(slot: HTMLElement, value: MdmarkMarkArgs) => void | Promise<void>'
+        type: '({ slot, value }: { slot: HTMLElement; value: MdmarkMarkArgs }) => void | Promise<void>'
         description: マーカーの場所の要素に描く
   - name: MdmarkExtension
     title: 拡張
@@ -145,11 +145,15 @@ functions:
     summary: '`schema["~standard"].validate(value)` を待ち、合えば `[]`、合わなければ issue ごとの `WarningItem` を返却する'
     description: '`validate` の例外・拒否はそのまま投げる（呼ぶ側が通知ブロックにする）'
     args:
-      - name: schema
+      - name: params
+        type: '{ schema: StandardSchemaV1<MdmarkMarkArgs>; value: MdmarkMarkArgs }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.schema
         type: StandardSchemaV1<MdmarkMarkArgs>
         required: true
         description: 拡張の `schema`
-      - name: value
+      - name: params.value
         type: MdmarkMarkArgs
         required: true
         description: マーカーの引数
@@ -184,11 +188,15 @@ functions:
     scope: internal
     summary: issue の `path`（要素が `{ key }` なら `key` を読み込む）が `options` とキーに届けば `options` の後ろのキーを `.`（数の要素は `[位置]`）でつないだパス、`definition` の中に届けば `definition.{パス}`、それ以外はラベル無しにし、`message` を本文にする
     args:
-      - name: issue
+      - name: params
+        type: '{ issue: StandardSchemaV1.Issue; value: MdmarkMarkArgs }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.issue
         type: StandardSchemaV1.Issue
         required: true
         description: validate の issue
-      - name: value
+      - name: params.value
         type: MdmarkMarkArgs
         required: true
         description: 検査した引数

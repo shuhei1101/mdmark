@@ -47,11 +47,15 @@ functions:
     summary: 文書の `path` を基準に、本文のリンクの `href` を索引のファイルからのパスにする
     description: '`#` 以降と `?` 以降を除き、`decodeURI` で戻し（戻せなければそのまま）、`.`・`..` を解いて `/` 区切りにする。スキームを持つ URL・`/` で始まるパス・`#` だけのリンク・索引のフォルダの外へ出るパスは `undefined`'
     args:
-      - name: fromPath
+      - name: params
+        type: '{ fromPath: string; href: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.fromPath
         type: string
         required: true
         description: リンクを持つ文書の `path`
-      - name: href
+      - name: params.href
         type: string
         required: true
         description: リンクの `href`（markdown-it が符号化したもの）
@@ -78,11 +82,15 @@ functions:
     scope: internal
     summary: 描く文書の `path` から参照先の `path` を指す相対パスを作る。描く文書の `path` が無いときは参照先の `path` のまま
     args:
-      - name: fromPath
+      - name: params
+        type: '{ fromPath: string | undefined; toPath: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.fromPath
         type: string | undefined
         required: true
         description: 描く文書の `path`
-      - name: toPath
+      - name: params.toPath
         type: string
         required: true
         description: 参照先の `path`

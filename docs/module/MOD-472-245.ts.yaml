@@ -8,7 +8,7 @@ data_models:
     title: 表示の状態
     container: src/viewer/view-state.ts
     usecase: まとめたHTMLで文書を行き来する
-    summary: 履歴の項目を離れたときのスクロール位置。sessionStorage に JSON で保存する。開閉・タブなど部品の状態は持たず、`mount` の `opts.documentKey` の文書の状態で戻す
+    summary: 履歴の項目を離れたときのスクロール位置。sessionStorage に JSON で保存する。開閉・タブなど部品の状態は持たず、`mount` の `documentKey` の文書の状態で戻す
     properties:
       - name: path
         type: string
@@ -179,7 +179,7 @@ functions:
 lead: 'まとめた HTML の履歴の項目ごとの表示の状態の保存と復元を受け持ち、文書を行き来したときの表示の戻し方を変えるときに参照する。'
 notes:
   状態を保つ部品の追加先: |-
-    履歴の項目ごとに持つのはスクロール位置だけにする。部品の状態を加えるときは、ここに加えず、モジュール構成『document-state.logic.ts』の追加先に従って文書の状態に加える（まとめた HTML は文書のパスを `opts.documentKey` にして描くため、文書の状態で戻る）
+    履歴の項目ごとに持つのはスクロール位置だけにする。部品の状態を加えるときは、ここに加えず、モジュール構成『document-state.logic.ts』の追加先に従って文書の状態に加える（まとめた HTML は文書のパスを `documentKey` にして描くため、文書の状態で戻る）
 tags:
   - name: topic:ナビゲーション
     main: true

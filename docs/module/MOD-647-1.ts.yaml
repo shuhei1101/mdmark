@@ -11,11 +11,15 @@ functions:
     scope: public
     summary: '`index` のトークンを含む、入れ子の深さ 0 のブロックの開きの位置を返却する'
     args:
-      - name: tokens
+      - name: params
+        type: '{ tokens: Token[]; index: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.tokens
         type: Token[]
         required: true
         description: markdown-it のトークンの並び
-      - name: index
+      - name: params.index
         type: number
         required: true
         description: 探し始めるトークンの位置
@@ -33,11 +37,15 @@ functions:
     scope: public
     summary: 行内のトークンの位置ごとに記録した警告を、それを含むブロックの前に差し込む
     args:
-      - name: state
+      - name: params
+        type: '{ state: StateCore; warnings: Array<{ index: number; warning: SyntaxWarning }> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.state
         type: StateCore
         required: true
         description: markdown-it のコアルールの状態
-      - name: warnings
+      - name: params.warnings
         type: 'Array<{ index: number; warning: SyntaxWarning }>'
         required: true
         description: 警告と、警告を出すトークンの位置の組の並び（位置の昇順）
@@ -58,11 +66,15 @@ functions:
     scope: public
     summary: 名前の範囲のマーカーを、入れ子を数えて開きと閉じの組にする
     args:
-      - name: tokens
+      - name: params
+        type: '{ tokens: Token[]; name: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.tokens
         type: Token[]
         required: true
         description: markdown-it のトークンの並び
-      - name: name
+      - name: params.name
         type: string
         required: true
         description: 組にするマーカーの名前
@@ -83,11 +95,15 @@ functions:
     scope: public
     summary: '`pairRanges` の組のうち、ほかの組の中に入っていない組だけを開きの順に返却する'
     args:
-      - name: pairs
+      - name: params
+        type: '{ pairs: Map<number, number>; length: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.pairs
         type: Map<number, number>
         required: true
         description: '`pairRanges` が返却した開きと閉じの組'
-      - name: length
+      - name: params.length
         type: number
         required: true
         description: トークンの数。閉じの無い組（`-1`）を末尾まで続く範囲として扱うために使用する

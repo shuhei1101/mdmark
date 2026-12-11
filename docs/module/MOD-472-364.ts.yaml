@@ -14,11 +14,15 @@ functions:
     summary: '設定と文書を読み込み、`exportMarkdownFiles` で作った Markdown と SVG を `writeMarkdownFiles` で書き込み、警告と `書き出した: {Markdown} （SVG {数} 件）` を出す'
     description: 設定の読み込み・誤りは `runExport` と同じ。`--out` が無ければ `markdownOutDir` で決める
     args:
-      - name: options
+      - name: params
+        type: '{ options: { file: string; out?: string; config?: string; distDir: string }; io: CliIo }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.options
         type: '{ file: string; out?: string; config?: string; distDir: string }'
         required: true
         description: 文書・`--out`・`--config`・`dist/` の場所
-      - name: io
+      - name: params.io
         type: CliIo
         required: true
         description: 今のフォルダと出力の先
@@ -86,7 +90,7 @@ functions:
     kind: 関数
     scope: public
     is_async: true
-    summary: 設定の `extensions` を登録してから `toPureMarkdown` を呼び、`opts.figure` で `figureToSvg` の SVG を集めて図の場所の Markdown を返却し、書き込まずにファイルの中身を返却する（MCP の `export_markdown` と共有する）
+    summary: 設定の `extensions` を登録してから `toPureMarkdown` を呼び、`figure` で `figureToSvg` の SVG を集めて図の場所の Markdown を返却し、書き込まずにファイルの中身を返却する（MCP の `export_markdown` と共有する）
     description: 図の場所は `chart`・`param` が `**{タイトル}**`・`![{タイトル}](images/figure-{n}.svg)`・系列が 2 つ以上のときの `- {系列}` の行、埋め込んだ HTML は画像のリンクだけ（代替の文字はタイトルか `図 {n}`）。拡張の登録は `mdmark check` と同じく Node で登録する側のモジュールを読み込む。読み込めない拡張は警告にして続ける
     args:
       - name: options

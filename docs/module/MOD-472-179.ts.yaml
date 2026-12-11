@@ -20,7 +20,7 @@ functions:
       高さは `clampDiagramHeight` で収める。
       変えるたびに `aria-valuenow`・`aria-valuemin`・`aria-valuemax`（`RESIZE.min`・今の倍率の図の全体が収まる高さ・今の高さの最大）・`aria-valuetext`（`{高さ}px`）を書き換え、`onResize` を呼ぶ。
 
-      変えた高さは `heights` の `key` に入れる。付けたときは `heights` の `key` の値を読み込む（`mount` が `opts.documentKey` を指定したときは文書のキーの状態の記録、省いたときは保たない記録を渡す）。
+      変えた高さは `heights` の `key` に入れる。付けたときは `heights` の `key` の値を読み込む（`mount` が `documentKey` を指定したときは文書のキーの状態の記録、省いたときは保たない記録を渡す）。
       ドラッグの間はリサイズハンドルに class `is-resizing` を付ける
     args:
       - name: options
@@ -31,7 +31,7 @@ functions:
       type: '{ restored: number | null; detach: () => void }'
       description: 付けたときに `heights` から読み込んで適用した高さ（無ければ `null`）と、操作を削除する関数
     callees:
-      - 'MOD-472-173#functions[clampDiagramHeight]'
+      - MOD-472-173#functions[clampDiagramHeight]
     unit_tests:
       - name: test_attach_diagram_resize
         case: 正常

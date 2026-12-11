@@ -27,11 +27,15 @@ functions:
 
       読者が選んだ見せ方は描き直すまで保持し、保存しない。
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; options: { attach: (element: HTMLElement) => () => void } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: options
+      - name: params.options
         type: '{ attach: (element: HTMLElement) => () => void }'
         required: true
         description: 描き直した中身に、本文と同じ記法の操作を付けて削除する関数を返却する関数

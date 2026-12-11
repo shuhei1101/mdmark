@@ -35,12 +35,16 @@ functions:
 
       ほかのコードブロックの表示と文書のスクロールの位置は変えない
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; renderPreview: ({ el, markdown }: { el: HTMLElement; markdown: string }) => () => void }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた要素
-      - name: renderPreview
-        type: '(el: HTMLElement, markdown: string) => () => void'
+      - name: params.renderPreview
+        type: '({ el, markdown }: { el: HTMLElement; markdown: string }) => () => void'
         required: true
         description: 描いた結果の要素に Markdown を描き、片付ける関数を返却する関数（`mount` が外の文書の操作を付け終えた後に呼ぶときに指定する）
     returns:
@@ -91,11 +95,15 @@ functions:
     summary: 描いた結果の中の `id` と、それを指す `href="#…"`・`aria-controls`・`aria-labelledby`・`aria-describedby`・`for` の値に、`PREVIEW_ID_PREFIX` と通し番号の頭を付ける
     description: '`id` を持つ要素の `id` に `{PREVIEW_ID_PREFIX}{n}-` を付け、同じ要素の中の `href` が `#` で始まるリンクと、ID を指す属性（空白で区切った複数の ID を含む）のうち、付けた `id` を指す値を同じく書き換える。描いた結果の外を指す値は書き換えない'
     args:
-      - name: el
+      - name: params
+        type: '{ el: HTMLElement; n: number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.el
         type: HTMLElement
         required: true
         description: 描いた結果の要素
-      - name: n
+      - name: params.n
         type: number
         required: true
         description: ページで 1 つ持つ通し番号（1 から）

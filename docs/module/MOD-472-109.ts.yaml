@@ -35,11 +35,15 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: cwd
+      - name: params
+        type: '{ cwd: string; explicit?: string | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.cwd
         type: string
         required: true
         description: 今のフォルダ
-      - name: explicit
+      - name: params.explicit
         type: string | undefined
         required: false
         description: '`--config` の値'
@@ -115,11 +119,15 @@ functions:
     scope: public
     is_async: true
     args:
-      - name: cwd
+      - name: params
+        type: '{ cwd: string; explicit?: string | undefined }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.cwd
         type: string
         required: true
         description: 今のフォルダ
-      - name: explicit
+      - name: params.explicit
         type: string | undefined
         required: false
         description: '`--config` の値'

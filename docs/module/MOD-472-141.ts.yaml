@@ -176,31 +176,35 @@ functions:
     callees:
       - MOD-472-141#functions[routeWires]
     args:
-      - name: chart
+      - name: params
+        type: '{ chart: Flowchart; view: MapView; options: { overrides: Record<string, MapOverride>; nodeFit: "height" | "width"; spread?: number; measureText: (text: string) => number } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.chart
         type: Flowchart
         required: true
         description: 読み取った構成図
-      - name: view
+      - name: params.view
         type: MapView
         required: true
         description: 見せ方
-      - name: options
+      - name: params.options
         type: '{ overrides: Record<string, MapOverride>; nodeFit: "height" | "width"; spread?: number; measureText: (text: string) => number }'
         required: true
         description: ID ごとの上書きと、ノードの大きさの合わせ方と、名前の幅の測り方
-      - name: options.overrides
+      - name: params.options.overrides
         type: Record<string, MapOverride>
         required: true
         description: ID ごとの上書き
-      - name: options.nodeFit
+      - name: params.options.nodeFit
         type: '"height" | "width"'
         required: true
         description: 設定の `map.node_fit`
-      - name: options.spread
+      - name: params.options.spread
         type: number | undefined
         required: false
         description: 段の中の間（`gapItem`）と段の間（`gapRank`）に追加する幅（px）。`separateWires` が返却した `crowded` を指定する。省くと 0
-      - name: options.measureText
+      - name: params.options.measureText
         type: '(text: string) => number'
         required: true
         description: ノードの名前の文字（`LABEL_METRICS.nameSize`・太字）の 1 行の幅（px）を返却する関数。ブラウザで描く `attachMapFlow` は描くフォントで測る関数、DOM を持たない呼び出し（部品の描画のサーバー・単体テスト）は `estimateTextWidth` を指定する
@@ -341,15 +345,19 @@ functions:
     summary: 矩形の辺から離した座標と中心の座標の格子の A* で、縦横の折れ線の経路を引く
     scope: internal
     args:
-      - name: nodes
+      - name: params
+        type: '{ nodes: PlacedNode[]; groups: PlacedGroup[]; wires: ViewWire[] }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.nodes
         type: PlacedNode[]
         required: true
         description: 配置したノード
-      - name: groups
+      - name: params.groups
         type: PlacedGroup[]
         required: true
         description: 配置したグループ
-      - name: wires
+      - name: params.wires
         type: ViewWire[]
         required: true
         description: 表示する線
@@ -491,11 +499,15 @@ functions:
     summary: 改行で分けた行ごとに `measure` で幅を測り、最も広い行の幅を返却する。ノードの幅の既定の見積もりと、クラス図のノートの幅の見積もり（`classPartInputs`）が使用する
     scope: public
     args:
-      - name: text
+      - name: params
+        type: '{ text: string; measure: (text: string) => number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.text
         type: string
         required: true
         description: 名前・ノートの文
-      - name: measure
+      - name: params.measure
         type: '(text: string) => number'
         required: true
         description: 1 行の幅（px）を返却する関数（`layoutMap` の `measureText`）
@@ -511,15 +523,19 @@ functions:
     summary: 改行で分けた段落ごとに、先頭から 1 文字ずつ追加した行の幅を `measure` で測り、`width` を超える文字の手前で折り返した行を返却する（行の先頭の 1 文字は幅を超えてもその行に入れる）。ノードの大きさの既定の見積もりと、クラス図のノートの行の数の見積もり（`classPartInputs`）が使用する
     scope: public
     args:
-      - name: text
+      - name: params
+        type: '{ text: string; width: number; measure: (text: string) => number }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.text
         type: string
         required: true
         description: 名前・ノートの文
-      - name: width
+      - name: params.width
         type: number
         required: true
         description: 文字の列の幅（px。ノードの左右の余白を含めない）
-      - name: measure
+      - name: params.measure
         type: '(text: string) => number'
         required: true
         description: 1 行の幅（px）を返却する関数（`layoutMap` の `measureText`）

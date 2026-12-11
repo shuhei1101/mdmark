@@ -115,21 +115,17 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: el
+      - name: options
         type: unknown
         required: true
-        description: 描く先
-      - name: opts
-        type: unknown
-        required: true
-        description: 指定
+        description: '`mountView` が受けた引数（`el` と指定を平らに持つ）'
     returns:
       type: asserts opts is MdmarkViewOptions
       description: 合えば何も返却しない
     process: |-
       1. `el` が `HTMLElement` でなければ投げる（`el`）
-      2. `columns` が 1 つ以上の空でない文字列の配列で重なりが無いか（`opts.columns`）、`items` が配列で要素がオブジェクトか（`opts.items`）を確認する
-      3. `group`・`filter` のキーが `columns` にあるか、`filter` の値が `FILTER_KINDS` か、`default` が `board`・`table` で、`group` が無いのに `board` でないか、`icons` の値が `VIEW_ICON_NAMES` か、`sortOrder` のキーが `columns` にあり値が `isSortOrder`（`src/table/table.logic.ts`）を満たすか（`opts.sortOrder`）を確認する
+      2. `columns` が 1 つ以上の空でない文字列の配列で重なりが無いか（`columns`）、`items` が配列で要素がオブジェクトか（`items`）を確認する
+      3. `group`・`filter` のキーが `columns` にあるか、`filter` の値が `FILTER_KINDS` か、`default` が `board`・`table` で、`group` が無いのに `board` でないか、`icons` の値が `VIEW_ICON_NAMES` か、`sortOrder` のキーが `columns` にあり値が `isSortOrder`（`src/table/table.logic.ts`）を満たすか（`sortOrder`）を確認する
     unit_tests:
       - name: test_check_view_options
         case: 正常
@@ -142,7 +138,7 @@ functions:
         summary: 合わない引数ごとに名前を含めて投げる
         condition: '`columns: []`・列名の重なり・`items` の要素が配列・無い `group`・無い `filter` の列・`filter` の種類 `range`・`group` が無いのに `default: "board"`・`icons` の `rocket`・`sortOrder` の番号に文字列・`sortOrder` の値に配列・`columns` に無い `sortOrder` の列をそれぞれ指定する'
         mock: なし
-        expected: それぞれ `TypeError` を投げ、メッセージに `opts.columns`・`opts.items`・`opts.group`・`opts.filter`・`opts.default`・`opts.icons`・`opts.sortOrder` のうちの該当する名前を含む
+        expected: それぞれ `TypeError` を投げ、メッセージに `columns`・`items`・`group`・`filter`・`default`・`icons`・`sortOrder` のうちの該当する名前を含む
     refs:
       - IF-472-30#exceptions[TypeError]
   - name: checkViewElementOptions

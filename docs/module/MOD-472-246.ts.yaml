@@ -20,15 +20,19 @@ functions:
     kind: 関数
     scope: public
     args:
-      - name: hash
+      - name: params
+        type: '{ hash: string; paths: ReadonlySet<string>; entry: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.hash
         type: string
         required: true
         description: '`location.hash`（パーセント符号化されたまま）'
-      - name: paths
+      - name: params.paths
         type: ReadonlySet<string>
         required: true
         description: まとめた文書のパス
-      - name: entry
+      - name: params.entry
         type: string
         required: true
         description: 最初に開く文書
@@ -71,15 +75,19 @@ functions:
     scope: public
     side_effects: '`root` の中の `a` の `href` と `data-doc-path` を書き換える'
     args:
-      - name: root
+      - name: params
+        type: '{ root: HTMLElement; docPath: string; paths: ReadonlySet<string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.root
         type: HTMLElement
         required: true
         description: 描いた文書の要素
-      - name: docPath
+      - name: params.docPath
         type: string
         required: true
         description: 描いた文書のパス
-      - name: paths
+      - name: params.paths
         type: ReadonlySet<string>
         required: true
         description: まとめた文書のパス

@@ -40,11 +40,15 @@ functions:
 
       `setColumnWidth` は、`clampColumnWidth` で列の最小幅（見出しのセルのインラインの `--mdmark-column-min-width` を解除して測った、その変数の計算値（既定 `6em`）に左右の余白と罫線を追加した外側の幅と、`attachAutoColumnWidths` が入れたインラインの `--mdmark-column-head-width`（見出しの中身が収まる外側の幅）と `--mdmark-column-content-width`（折り返さない列は最も長い行、折り返す列は最も長い半角の単語が収まる外側の幅）のうち最も大きい幅。計算値が数にならないとき（`max-content` など）は 0 として数える）から `maxWidth(column)` までに収めた外側の幅を、見出しのセルの内側の幅に換算して `width`・`min-width`・`--mdmark-column-min-width` に入れる。入れた後、測る前に `onWidthWritten` を呼び、測った外側の幅が指定した幅と違えば、差を追加して再設定する。`data-auto-width` の表では、ほかの列の幅を止めない（ほかの列は `--mdmark-auto-width` が保つ）。列の全てのセルに `is-resized` を付ける。幅を戻すときは、`width`・`min-width` を解除し、`--mdmark-column-min-width` を付けたときの値に戻し、`is-resized` を解除する（`attachAutoColumnWidths` の `--mdmark-auto-width` の幅に戻る）。入れた後と戻した後に `onResize(column)` を呼ぶ。列の最小幅は自動の列の幅の最小の幅（長文の列の `45em` など）と分け、読者は長文の列も 6em・見出しの中身・最も長い半角の単語が収まる幅まで狭められる。`data-auto-width` の表のセルは `min-width` が `0` のため、`min-width` ではなく変数の値を測る。付けたとき・つまみにフォーカスしたとき・入れた後と戻した後と、戻り値の `refreshValues` を呼んだとき（全ての列）に、つまみの `aria-valuenow`・`aria-valuetext`（`{幅}px`）・`aria-valuemin`・`aria-valuemax` を書き換える（最小は切り上げ、上限は切り捨て）。最小が今の幅（見出しのセルの `offsetWidth`）より大きいときは `aria-valuemin` を、上限が今の幅より小さいときは `aria-valuemax` を今の幅にし、`aria-valuemin` ≤ `aria-valuenow` ≤ `aria-valuemax` を常に保つ。配置の無い要素（document に取り付ける前・`display: none` の中）では `getComputedStyle` の余白・罫線・`min-width` が空文字になるため、数にならない計算値はどれも 0 として数え、つまみの属性に `NaN` を入れない
     args:
-      - name: table
+      - name: params
+        type: '{ table: HTMLTableElement; options: { headCells: HTMLTableCellElement[]; maxWidth: (column: number) => number; onResize: (column: number) => void; onWidthWritten?: () => void } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.table
         type: HTMLTableElement
         required: true
         description: つまみを持つ表
-      - name: options
+      - name: params.options
         type: '{ headCells: HTMLTableCellElement[]; maxWidth: (column: number) => number; onResize: (column: number) => void; onWidthWritten?: () => void }'
         required: true
         description: 列ごとの最下段の見出しのセル、列の幅の上限を返却する関数、幅を変えた後と戻した後に呼ぶ関数、見出しのセルに幅を入れた後・外側の幅を測る前に呼ぶ関数（表の幅を列の幅の合計に合わせる）
@@ -53,7 +57,7 @@ functions:
       description: '`detach` は受け取りを削除し、幅の指定を全て戻す関数。`refreshValues` は全ての列のつまみの値を今の幅・列の最小幅・上限で書き換える関数'
     side_effects: 見出しのセルの `style` とセルの class、つまみの `aria-*` を書き換え、つまみに `pointerdown`・`pointermove`・`pointerup`・`pointercancel`・`dblclick`・`keydown`・`focus` を付ける
     callees:
-      - 'MOD-472-218#functions[clampColumnWidth]'
+      - MOD-472-218#functions[clampColumnWidth]
     unit_tests:
       - name: test_attach_column_resize_when_dragged
         case: 正常

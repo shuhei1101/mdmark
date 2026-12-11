@@ -58,17 +58,17 @@ functions:
       ドラッグを始めない要素は、map の図の文字と、mermaid の図の SVG の文字（`text`・`tspan`・`foreignObject` の中の要素）にする
     args:
       - name: options
-        type: '{ root: HTMLElement; placement: TooltipPlacement; heights?: Map<string, number>; figures?: HTMLElement[]; attachModal?: (modal: HTMLElement, source: HTMLElement) => (() => void) }'
+        type: '{ root: HTMLElement; placement: TooltipPlacement; heights?: Map<string, number>; figures?: HTMLElement[]; attachModal?: ({ modal, source }: { modal: HTMLElement; source: HTMLElement }) => (() => void) }'
         required: true
         description: 描いた要素と、図のツールチップを先に出す側（設定の `tooltips.diagramPlacement`。`attachDiagramTips` と `openDiagramDialog` へ指定する）と、高さの記録（`mount` が渡す `DocumentStates` の `diagramHeights`。省くと付けるたびに空の `Map` にし、付け直しをまたいで保たない）と、付ける図（省くと `root` の中の全ての `figure.mdmark-diagram`。mermaid の図は描いた後に指定する。高さの鍵の通し番号は `figures` を指定しても `root` の中の順。後から描かれる map の図（`data-diagram` が `map`）は数えず、map の図の範囲を `root` にしたときだけ数える）と、全画面のモーダルに複製した図へ部品の操作を付け直す関数（`openDiagramDialog` へ指定する）
     returns:
       type: () => void
       description: 付けた操作と監視を解除し、開いている全画面を閉じる関数
     callees:
-      - 'MOD-472-371#functions[readStickyTop]'
-      - 'MOD-472-173#functions[fitScale]'
+      - MOD-472-371#functions[readStickyTop]
+      - MOD-472-173#functions[fitScale]
       - '#functions[openDiagramDialog]'
-      - 'MOD-472-177#functions[attachZoom]'
+      - MOD-472-177#functions[attachZoom]
     unit_tests:
       - name: test_attach_diagrams
         case: 正常
@@ -204,7 +204,7 @@ functions:
     container: src/diagram/diagram.interact.ts
     kind: 関数
     scope: internal
-    summary: '図を全画面の `dialog` で開き、閉じたらフォーカスを全画面のボタンへ戻す'
+    summary: 図を全画面の `dialog` で開き、閉じたらフォーカスを全画面のボタンへ戻す
     description: |-
       図のタイトル・中身・凡例をコピーした `modal` の枠を `dialog` に入れて `root` の中に配置し、`showModal()` で開き、拡大・縮小とツールチップを付ける。
       `attachModal` があれば、複製した図と元の図を指定して呼び、部品の操作（種類 `map` の図の操作）を付け直す。閉じたときに返された解除の関数を呼ぶ。モーダルの図の `DIAGRAM_REDRAW_EVENT` でツールチップを付け直す（部品が中身を描き直したとき）。
@@ -212,14 +212,14 @@ functions:
       閉じるボタンか Esc で閉じたら、`close` で付けた操作と監視を解除して `dialog` を削除し、フォーカスを全画面のボタンへ戻す
     args:
       - name: options
-        type: '{ figure: HTMLElement; opener: HTMLButtonElement; placement: TooltipPlacement; attachModal?: (modal: HTMLElement, source: HTMLElement) => (() => void) }'
+        type: '{ figure: HTMLElement; opener: HTMLButtonElement; placement: TooltipPlacement; attachModal?: ({ modal, source }: { modal: HTMLElement; source: HTMLElement }) => (() => void) }'
         required: true
         description: 開く図・全画面のボタン・モーダルの中のツールチップを先に出す側・複製した図に部品の操作を付け直して解除の関数を返す関数
     returns:
       type: () => void
       description: 開いた全画面を閉じる関数
     callees:
-      - 'MOD-472-184#functions[attachDiagramTips]'
+      - MOD-472-184#functions[attachDiagramTips]
     unit_tests:
       - name: test_open_diagram_dialog
         case: 正常
@@ -247,15 +247,19 @@ functions:
     summary: 図の `id` の頭を付け替え、それを指す属性も合わせて付け替える
     description: 全画面のモーダルに複製した図と、同じページに並べた図の `id` が重ならないよう、`id` の頭 `from` を `to` に付け替える。
     args:
-      - name: scope
+      - name: params
+        type: '{ scope: HTMLElement; from: string; to: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.scope
         type: HTMLElement
         required: true
         description: 付け替える図の要素
-      - name: from
+      - name: params.from
         type: string
         required: true
         description: 付け替える前の `id` の頭（空なら何もしない）
-      - name: to
+      - name: params.to
         type: string
         required: true
         description: 付け替えた後の `id` の頭

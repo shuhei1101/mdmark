@@ -42,17 +42,21 @@ functions:
     kind: 関数
     scope: internal
     args:
-      - name: name
+      - name: params
+        type: '{ name: PartName; importModule?: (url: string) => Promise<Record<string, unknown>>; baseUrl?: string }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.name
         type: PartName
         required: true
         description: '`"view"`・`"comments"`・`"map"`'
-      - name: importModule
+      - name: params.importModule
         type: '(url: string) => Promise<Record<string, unknown>>'
         required: false
         default: 動的 `import()`
         passing: injected
         description: モジュールを読み込む関数（単体テストで差し替える）
-      - name: baseUrl
+      - name: params.baseUrl
         type: string
         required: false
         default: '`import.meta.url`'
@@ -76,7 +80,7 @@ functions:
       - name: test_load_part_module_when_loader
         case: 正常
         summary: 差し替えた関数で読み込み、URL を読み込まない
-        condition: '`setPartModuleLoader("view", 関数)` の後に `view` を読み込む。関数は 2 つの関数を持つオブジェクトを返却する'
+        condition: '`setPartModuleLoader({ name: "view", loader: 関数 })` の後に `view` を読み込む。関数は 2 つの関数を持つオブジェクトを返却する'
         mock: '`importModule` を見張る'
         expected: '`importModule` が呼ばれず、関数が返却したモジュールと `url` の `view.js` を返却する'
       - name: test_load_part_module_when_shape_mismatch
@@ -108,11 +112,15 @@ functions:
     kind: 関数
     scope: public
     args:
-      - name: name
+      - name: params
+        type: '{ name: PartLoaderName; loader: () => Promise<Record<string, unknown>> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.name
         type: PartLoaderName
         required: true
         description: 部品の名前か `mermaid`。`PART_LOADER_NAMES` のどれか
-      - name: loader
+      - name: params.loader
         type: () => Promise<Record<string, unknown>>
         required: true
         description: 部品か mermaid のモジュールを返却する関数。書き出した HTML の起動の処理は、埋めなかった部品に拒否する関数を入れる（`mermaid` は入れない）
@@ -129,7 +137,7 @@ functions:
       - name: test_set_part_module_loader_when_args_invalid
         case: 異常
         summary: 知らない名前と関数でない loader を拒む
-        condition: '`setPartModuleLoader("chart", 関数)` と `setPartModuleLoader("map", "map.js")` を呼ぶ'
+        condition: '`setPartModuleLoader({ name: "chart", loader: 関数 })` と `setPartModuleLoader({ name: "map", loader: "map.js" })` を呼ぶ'
         mock: なし
         expected: どちらも `TypeError` を投げ、メッセージが `name`・`loader` を含む。`partModuleLoaders` が空のまま
       - name: test_set_part_module_loader_when_replaced
@@ -141,7 +149,7 @@ functions:
       - name: test_set_part_module_loader_when_mermaid
         case: 正常
         summary: '`mermaid` の名前を受け付ける'
-        condition: '`setPartModuleLoader("mermaid", 関数)` を呼ぶ'
+        condition: '`setPartModuleLoader({ name: "mermaid", loader: 関数 })` を呼ぶ'
         mock: '関数は `{ default: {} }` を返却する'
         expected: 例外を投げず、`partModuleLoaders` に `mermaid` が入る
     refs:
@@ -164,13 +172,13 @@ functions:
       - name: test_load_mermaid_by_loader
         case: 正常
         summary: 指定した関数を 1 回だけ呼ぶ
-        condition: '`setPartModuleLoader("mermaid", 関数)` の後に 2 回呼ぶ'
+        condition: '`setPartModuleLoader({ name: "mermaid", loader: 関数 })` の後に 2 回呼ぶ'
         mock: '関数は呼ばれた回数を数え、`{ default: {} }` を返却する'
         expected: '関数が 1 回だけ呼ばれ、2 回とも同じ Promise が `{ default: {} }` で解決する'
       - name: test_load_mermaid_by_loader_when_not_set
         case: 正常
         summary: 指定が無ければ undefined を返却する
-        condition: '`mermaidByLoader`・`partModuleLoaders` を `clear()` してから、`mermaid` を指定せずに呼ぶ。その後 `setPartModuleLoader("mermaid", 関数)` してもう一度呼ぶ'
+        condition: '`mermaidByLoader`・`partModuleLoaders` を `clear()` してから、`mermaid` を指定せずに呼ぶ。その後 `setPartModuleLoader({ name: "mermaid", loader: 関数 })` してもう一度呼ぶ'
         mock: '関数は `{ default: {} }` を返却する'
         expected: 1 回目は `undefined`、2 回目は関数の Promise を返却する
       - name: test_load_mermaid_by_loader_when_rejected

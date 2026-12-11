@@ -37,15 +37,19 @@ functions:
       - MOD-562-2#functions[linkAnnotationOwners]
       - MOD-472-144#functions[mermaidKindName]
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; config: ResolvedConfig; options: { args: MapArgs; today?: () => string } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`（`data-map-kind` が `gantt`・`timeline`・`gitGraph`・`journey`・`block`）'
-      - name: config
+      - name: params.config
         type: ResolvedConfig
         required: true
         description: 既定を適用した設定
-      - name: options
+      - name: params.options
         type: '{ args: MapArgs; today?: () => string }'
         required: true
         description: '`parseMapArgs` の結果と、今日の日付を返却する関数（既定は端末の今日の `YYYY-MM-DD`。テストで差し替える）'
@@ -78,7 +82,7 @@ functions:
         summary: 項目・ブランチ・人を選ぶ
         condition: ガントチャートの「設計する」、Git グラフのブランチ名「feat」、ジャーニーの凡例の「AI」をそれぞれ押し、最後に Esc
         mock: '`writeMapState`'
-        expected: '保った `selected` がそれぞれ `["item:des"]`・`["branch:feat"]`・`["actor:AI"]` で、ブランチ名と凡例のボタンが `aria-pressed="true"`。Esc の後は無い'
+        expected: 保った `selected` がそれぞれ `["item:des"]`・`["branch:feat"]`・`["actor:AI"]` で、ブランチ名と凡例のボタンが `aria-pressed="true"`。Esc の後は無い
       - name: test_attach_map_axis_grid_when_layout
         case: 正常
         summary: 補足の layout

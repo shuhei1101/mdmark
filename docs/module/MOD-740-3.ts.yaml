@@ -58,11 +58,15 @@ functions:
     scope: internal
     summary: 図の枠の一覧の表示のボタンで、表示する枠の中を図と `renderMapList` の一覧で切り替え、一覧のキー操作を付けて、片付ける関数を返却する
     args:
-      - name: range
+      - name: params
+        type: '{ range: HTMLElement; options: { items: () => MapListItem[]; label: () => string } }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.range
         type: HTMLElement
         required: true
         description: '`div.mdmark-map`'
-      - name: options
+      - name: params.options
         type: '{ items: () => MapListItem[]; label: () => string }'
         required: true
         description: 押したときの図から項目を作る関数と、一覧のスクリーンリーダー向けの名前を返却する関数

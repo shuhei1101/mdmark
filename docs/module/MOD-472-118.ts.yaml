@@ -12,11 +12,15 @@ functions:
     kind: 関数
     scope: public
     args:
-      - name: markdowns
+      - name: params
+        type: '{ markdowns: string[]; libraries: Record<string, string> }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.markdowns
         type: string[]
         required: true
         description: 文書の Markdown
-      - name: libraries
+      - name: params.libraries
         type: Record<string, string>
         required: true
         description: 既定の対応表に設定の `libraries` を重ねた表
@@ -122,7 +126,7 @@ functions:
       - name: test_collect_range_scripts
         case: 正常
         summary: 設定か文書のマーカーでオンの文書の範囲の `ts` を、エスケープを戻して返却する
-        condition: '`''` と `<` を含む `ts` の範囲を持つ文書を、`features.html-scripts` が `true` の設定と、設定に記載せず文書に `<!-- features: {"html-scripts": true} -->` を持つ場合で呼ぶ'
+        condition: "`'` と `<` を含む `ts` の範囲を持つ文書を、`features.html-scripts` が `true` の設定と、設定に記載せず文書に `<!-- features: {\"html-scripts\": true} -->` を持つ場合で呼ぶ"
         mock: なし
         expected: 'どちらも `[{ lang: "ts", source: 範囲のコード }]`'
       - name: test_collect_range_scripts_when_off_or_no_script

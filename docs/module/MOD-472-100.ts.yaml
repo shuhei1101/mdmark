@@ -68,11 +68,11 @@ functions:
     kind: 関数
     container: vscode/src/export/html.ts
     usecase: HTMLに書き出す
-    summary: '書き出す HTML を、配布物と、描いた結果・純粋な Markdown・設定を読み込んで `mount({ rendered, pureMarkdown, config, documentKey })` を呼ぶ 1 枚に組む'
+    summary: 書き出す HTML を、配布物と、描いた結果・純粋な Markdown・設定を読み込んで `mount({ rendered, pureMarkdown, config, documentKey })` を呼ぶ 1 枚に組む
     description: |-
-      `<base>`・そのバージョンの `index.css` の `<link>`・`theme` の CSS の `<style>`・本文と設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで拡張を `registerExtension` で登録してから `mount(document.querySelector("main"), { markdown, config })` を呼ぶ `<script type="module">` を持つ HTML を組む。
-      `aliases` があるときは JSON に埋め、`mount` の `opts.aliases` に指定する。
-      `documentKey` は JSON に埋め、`mount` の `opts.documentKey` に指定する（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。
+      `<base>`・そのバージョンの `index.css` の `<link>`・`theme` の CSS の `<style>`・本文と設定の JSON の `<script type="application/json">`・`importMap` が空でないときの `<script type="importmap">`・`index.js` を読み込んで拡張を `registerExtension` で登録してから `mount({ el: document.querySelector("main"), markdown, config })` を呼ぶ `<script type="module">` を持つ HTML を組む。
+      `aliases` があるときは JSON に埋め、`mount` の `aliases` に指定する。
+      `documentKey` は JSON に埋め、`mount` の `documentKey` に指定する（読者が変えた部品の状態を、同じタブで開き直したときに戻す）。
       `print` が `true` のときだけ、`mount` の後に「外部ライブラリのマーカーの場所（class `mdmark-embed` と `role="status"` の要素）が無くなり、`document.fonts.ready` が解決したら `window.print()` を 1 回呼ぶ。`PRINT_WAIT_MS` を超えたらそのまま呼ぶ」処理を追加する。
       マーカーの場所は `MutationObserver` で待つ。
       `title` は Markdown のファイル名をエスケープして入れる。
@@ -113,7 +113,7 @@ functions:
         expected: '前者は `<script type="importmap">` が `type="module"` の `script` より前にあり、中身を JSON として読み取ると `{ imports: importMap }`。後者は `importmap` を含まない'
       - name: test_build_export_html_when_aliases
         case: 正常
-        summary: エイリアスを JSON に埋め、mount の opts.aliases に指定する
+        summary: エイリアスを JSON に埋め、mount の aliases に指定する
         condition: '`aliases` が `alias_type` `term`・`name` `描画`・`aliases` `["レンダリング"]` の 1 件のときと、`aliases` を指定しないとき'
         mock: なし
         expected: '前者は `type="application/json"` の `script` の中身を JSON として読み取ると `aliases` が指定した配列で、`type="module"` の `script` が `mount` に `aliases: data.aliases` を指定する。後者は JSON が `aliases` を持たず、`mount` に `aliases` を指定しない'

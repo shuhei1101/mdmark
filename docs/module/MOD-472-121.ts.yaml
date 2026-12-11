@@ -15,11 +15,15 @@ functions:
     is_async: true
     side_effects: '`build.out` に HTML を書き込む'
     args:
-      - name: options
+      - name: params
+        type: '{ options: { config?: string; distDir: string; keepTraces?: boolean }; io: CliIo }'
+        required: true
+        description: 引数をまとめたオブジェクト。名前を付けずに分割代入して受ける
+      - name: params.options
         type: '{ config?: string; distDir: string; keepTraces?: boolean }'
         required: true
         description: '`--config`・`dist/` の場所・`--keep-traces`'
-      - name: io
+      - name: params.io
         type: CliIo
         required: true
         description: 今のフォルダと出力の先
@@ -136,16 +140,16 @@ functions:
         mock: なし（一時フォルダの実ファイル）
         expected: 書き込んだ HTML の中身の `docs` が `markdown` を持たず、1 つ目の `rendered.page.scheme` が `dark`、中身に `includes` が無い
     callees:
-      - 'MOD-472-109#functions[requireConfig]'
-      - 'MOD-472-117#functions[collectBuildDocuments]'
-      - 'MOD-472-112#functions[findOutsideLinks]'
-      - 'MOD-472-120#functions[prepareEmbeds]'
-      - 'MOD-472-120#functions[readDistAssets]'
-      - 'MOD-472-119#functions[cacheFetchText]'
-      - 'MOD-472-112#functions[createViewerEntry]'
-      - 'MOD-472-112#functions[bundleViewer]'
-      - 'MOD-472-111#functions[assembleHtml]'
-      - 'MOD-472-120#functions[writeHtml]'
+      - MOD-472-109#functions[requireConfig]
+      - MOD-472-117#functions[collectBuildDocuments]
+      - MOD-472-112#functions[findOutsideLinks]
+      - MOD-472-120#functions[prepareEmbeds]
+      - MOD-472-120#functions[readDistAssets]
+      - MOD-472-119#functions[cacheFetchText]
+      - MOD-472-112#functions[createViewerEntry]
+      - MOD-472-112#functions[bundleViewer]
+      - MOD-472-111#functions[assembleHtml]
+      - MOD-472-120#functions[writeHtml]
       - MOD-472-120#functions[renderPayloadDoc]
     refs:
       - IF-472-38#
