@@ -5422,3 +5422,9 @@ files:
   tags:
   - topic:pr
   - pr:935
+- path: 936/README.md
+  name: 'PR #936 目次と概要'
+  description: 'PR #936「TypeScript のスタイルの規約（関数の記載方法・型の断定・クラス・引数）を ESLint で全ての TypeScript に適用し、既存の違反を除外の一覧で固定する」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:936
