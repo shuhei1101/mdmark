@@ -45,7 +45,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T06:06:44.433492+00:00'
   - process: データ設計
-    status: todo
+    status: skipped
+    reason: '設定のキー・既定とマーカーの設定の構造は変わらない（設定: ライブラリ本体の features.* は DEFAULT_FEATURES の 50 件と名前・既定が一致し、DATA-472-13〜32 の構造も変えない）。記法・機能の定義の型はモジュール構成設計で記載し、設計書との一致は単体テストで比べるため対象外'
+    updated_by: planner
+    updated_at: '2026-12-11T06:12:15.093001+00:00'
   - process: インターフェース定義設計
     status: todo
   - process: エージェント・MCP サーバー設計
