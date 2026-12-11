@@ -1,0 +1,1 @@
+# 部品設計『図の枠』と tests/files.yaml などから、廃止した flow・sequence を図の種類とする記述を除く

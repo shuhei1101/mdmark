@@ -5404,3 +5404,9 @@ files:
   tags:
   - topic:pr
   - pr:933
+- path: 935/README.md
+  name: 'PR #935 目次と概要'
+  description: 'PR #935「部品設計『図の枠』と tests/files.yaml などから、廃止した flow・sequence を図の種類とする記述を除く」の目次と概要を記載し、その変更の経緯や判断を調べるときに参照する。'
+  tags:
+  - topic:pr
+  - pr:935
