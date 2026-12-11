@@ -192,7 +192,15 @@ const requireCells = (
 };
 
 /** 用語の単語と、その意味を持つツールチップの HTML */
-const termHtml = (word: string, meaning: string, open = false): string =>
+const termHtml = ({
+  word,
+  meaning,
+  open = false,
+}: {
+  word: string;
+  meaning: string;
+  open?: boolean;
+}): string =>
   `<span class="mdmark-term-wrap"><span class="mdmark-term">${word}</span><span class="mdmark-term-tip${open ? " is-open" : ""}">${meaning}</span></span>`;
 
 // ツールチップとスクリーンリーダー用の文字を測らない（正常系）
@@ -210,8 +218,8 @@ test("test_measure_columns_when_hidden_text", async () => {
     ...(table.tBodies[0]?.rows[0]?.cells ?? []),
   ]);
   const meaning = "a".repeat(40);
-  head0.innerHTML = `<span class="mdmark-th">${termHtml("名前", meaning)}</span>`;
-  cell0.innerHTML = termHtml("ab", meaning, true);
+  head0.innerHTML = `<span class="mdmark-th">${termHtml({ word: "名前", meaning })}</span>`;
+  cell0.innerHTML = termHtml({ word: "ab", meaning, open: true });
   cell1.innerHTML = `cd<sup class="mdmark-fn-ref"><a class="mdmark-fn-link"><span class="mdmark-visually-hidden">脚注 </span>1</a><span class="mdmark-fn-tip">${meaning}</span></sup>`;
   const head = expectedWidth({ cell: head0, text: "名前" });
   const longest0 = Math.max(head, expectedWidth({ cell: cell0, text: "ab" }));

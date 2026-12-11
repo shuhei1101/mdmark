@@ -123,7 +123,9 @@ const localUrls = (value: string): string | undefined => {
   let external = false;
   const out = value.replace(
     /url\(\s*(["']?)([^"')]*)\1\s*\)/g,
-    (_all, _quote, target: string) => {
+    (
+      ...[_all, _quote, target]: [_all: string, _quote: any, target: string]
+    ) => {
       const hash = target.indexOf("#");
       if (target.startsWith("data:")) return `url('${target}')`;
       if (hash < 0) {

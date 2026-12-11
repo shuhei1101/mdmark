@@ -155,7 +155,7 @@ const isFilled = (value: unknown): value is string => {
 type StepCheck = {
   item: Record<string, unknown>;
   where: string;
-  problem: (where: string, message: string) => void;
+  problem: (...args: [where: string, message: string]) => void;
   /** 空でない文字列の必須のプロパティを検める */
   requireString: (key: string) => void;
   /** `file` が設定か索引を指すことを検める */
@@ -299,7 +299,7 @@ const validateStep = ({
 }: {
   item: unknown;
   where: string;
-  problem: (where: string, message: string) => void;
+  problem: (...args: [where: string, message: string]) => void;
 }): void => {
   if (!isRecord(item)) {
     problem(where, "手順はキーと値で記載してください。");

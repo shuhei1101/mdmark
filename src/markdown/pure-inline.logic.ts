@@ -116,10 +116,13 @@ const convertText = (options: {
   if (featureOn({ features, name: "highlight" })) {
     text = text.replace(HIGHLIGHT_PATTERN, "$1");
   }
-  return text.replace(FIGURE_LINK_PATTERN, (whole, id: string) => {
-    const label = numbers.get(id);
-    return label === undefined ? whole : `[${label}](#${id})`;
-  });
+  return text.replace(
+    FIGURE_LINK_PATTERN,
+    (...[whole, id]: [whole: string, id: string]) => {
+      const label = numbers.get(id);
+      return label === undefined ? whole : `[${label}](#${id})`;
+    },
+  );
 };
 
 /** 1 行の中の mdmark だけの行内の書き方と生の HTML を、mdmark の無い表示で読める文字にする */

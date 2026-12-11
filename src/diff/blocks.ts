@@ -952,9 +952,9 @@ type PairContext = {
   /** 後のブロックの変えていない行を範囲に持つ前のブロック */
   ownersOf: (range: BlockRange) => BlockRange[];
   /** ブロックが属する変えた塊の番号（無ければ -1） */
-  chunkOf: (range: BlockRange, side: "before" | "after") => number;
+  chunkOf: (...args: [range: BlockRange, side: "before" | "after"]) => number;
   /** 2 つのブロックの文字が書き換えか */
-  rewritten: (before: BlockRange, after: BlockRange) => boolean;
+  rewritten: (...args: [before: BlockRange, after: BlockRange]) => boolean;
 };
 
 /** 前と後の Markdown を行で比べ、左右に並べるブロックと判定の関数を用意する */

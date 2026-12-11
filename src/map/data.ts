@@ -470,7 +470,7 @@ const readVia = ({
 /** layout のキーごとの値の読み方 */
 const LAYOUT_FIELD_READERS: Record<
   string,
-  (reader: DataReader, field: unknown, at: string) => MapLayoutEntry
+  (...args: [reader: DataReader, field: unknown, at: string]) => MapLayoutEntry
 > = {
   align: (...[reader, field, at]) => ({
     align: readText({ reader, value: field, path: at }),

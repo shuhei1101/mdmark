@@ -186,7 +186,7 @@ const HINT_BODY = [
 
 /** ヒントを持つ埋め込んだ HTML を描いた `div.mdmark-html` */
 const createEmbedded = (): HTMLElement => {
-  const { root } = createRoot(wrapHtml(HINT_BODY));
+  const { root } = createRoot(wrapHtml({ html: HINT_BODY }));
   const embedded = root.querySelector<HTMLElement>("div.mdmark-html");
   if (!embedded) {
     throw new Error("埋め込んだ HTML が描かれていない");
@@ -237,7 +237,7 @@ test("test_attach_diagram_tips_when_embedded_hint", async () => {
 test("test_attach_diagram_tips_when_embedded_unique_ids", async () => {
   // 準備
   const { attachDiagramTips } = await loadTips();
-  const { html } = renderDoc({ markdown: wrapHtml(HINT_BODY) });
+  const { html } = renderDoc({ markdown: wrapHtml({ html: HINT_BODY }) });
   const roots = [createRootFromHtml(html), createRootFromHtml(html)];
   // 実行
   for (const root of roots) {

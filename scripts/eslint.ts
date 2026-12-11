@@ -4,9 +4,7 @@ import { join } from "node:path";
 
 /** 子プロセスを `cwd` で起動し、終了コードを返却する */
 export type RunCommand = (
-  command: string,
-  args: string[],
-  cwd: string,
+  ...args: [command: string, args: string[], cwd: string]
 ) => Promise<number>;
 
 /** `tools/eslint/` の ESLint が入っているかを確認するファイル（作業ツリーの直下から） */

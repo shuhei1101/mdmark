@@ -312,8 +312,7 @@ test("test_error_when_args_invalid", async () => {
     /* @vite-ignore */ `${distUrl("index.js")}?case=args-invalid`
   )) as Built;
   const set = mdmark.setPartModuleLoader as (
-    name: unknown,
-    loader: unknown,
+    ...args: [name: unknown, loader: unknown]
   ) => void;
   const el = createElement();
   // 実行・検証

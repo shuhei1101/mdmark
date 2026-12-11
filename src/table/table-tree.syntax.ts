@@ -53,7 +53,7 @@ const closeCell = (...[walk, index]: [walk: RowWalk, index: number]): void => {
 
 /** トークンの種類ごとの、行を集める手順 */
 const ROW_STEPS: Readonly<
-  Record<string, (walk: RowWalk, index: number) => void>
+  Record<string, (...args: [walk: RowWalk, index: number]) => void>
 > = {
   tbody_open: (...[walk, index]) => {
     walk.inBody = true;

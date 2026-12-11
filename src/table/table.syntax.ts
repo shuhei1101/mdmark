@@ -754,8 +754,10 @@ const visitCells = ({
   tokens: Token[];
   tableOpen: number;
   visit: (
-    token: Token,
-    place: { index: number; row: number; column: number; inBody: boolean },
+    ...args: [
+      token: Token,
+      place: { index: number; row: number; column: number; inBody: boolean },
+    ]
   ) => void;
 }): void => {
   let inBody = false;
@@ -796,7 +798,7 @@ const applyTableColors = ({
   visitCells({
     tokens: state.tokens,
     tableOpen,
-    visit: (token, { row, column, inBody }) => {
+    visit: (...[token, { row, column, inBody }]) => {
       if (token.type === "tr_open") {
         const color = inBody ? colors.rows[row] : null;
         if (color) {
@@ -855,7 +857,7 @@ const applyColumnStyles = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (token, { index, column, inBody }) => {
+    visit: (...[token, { index, column, inBody }]) => {
       if (token.type === "tr_open") {
         return;
       }
@@ -963,7 +965,7 @@ const linkRows = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (token, { index, inBody }) => {
+    visit: (...[token, { index, inBody }]) => {
       if (!inBody || token.type !== "tr_open") {
         return;
       }
@@ -1049,12 +1051,17 @@ type AttributeWalk = {
 /** トークンの種類ごとの、名前を付け・見出しを写す手順 */
 const ATTRIBUTE_STEPS: Record<
   string,
-  (walk: AttributeWalk, at: { token: Token; next: Token | undefined }) => void
+  (
+    ...args: [
+      walk: AttributeWalk,
+      at: { token: Token; next: Token | undefined },
+    ]
+  ) => void
 > = {
-  heading_open: (walk, { next }) => {
+  heading_open: (...[walk, { next }]) => {
     walk.heading = next ? textOf(next) : "";
   },
-  table_open: (walk, { token }) => {
+  table_open: (...[walk, { token }]) => {
     token.attrSet("tabindex", "0");
     token.attrSet("aria-label", walk.heading ? `表: ${walk.heading}` : "表");
     walk.outers.push({ headers: walk.headers, column: walk.column });
@@ -1068,10 +1075,10 @@ const ATTRIBUTE_STEPS: Record<
   tr_open: (walk) => {
     walk.column = 0;
   },
-  th_open: (walk, { next }) => {
+  th_open: (...[walk, { next }]) => {
     walk.headers.push(next ? textOf(next) : "");
   },
-  td_open: (walk, { token }) => {
+  td_open: (...[walk, { token }]) => {
     token.attrSet("data-label", walk.headers[walk.column] ?? "");
     walk.column += 1;
   },
@@ -1171,7 +1178,7 @@ export const columnLinesOf = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (token, { index, column, inBody }) => {
+    visit: (...[token, { index, column, inBody }]) => {
       if (token.type === "tr_open") {
         if (inBody) body.push([]);
         else head.length = 0;
@@ -1204,7 +1211,7 @@ export const bodyCellsOf = ({
   visitCells({
     tokens,
     tableOpen,
-    visit: (token, { index, inBody }) => {
+    visit: (...[token, { index, inBody }]) => {
       if (!inBody) {
         return;
       }

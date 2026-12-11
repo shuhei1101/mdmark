@@ -140,7 +140,7 @@ export const attachBand = (options: {
   steps: BandStep[];
   apply: (step: BandStep | undefined) => void;
   /** 手順へ移ったときに呼ぶ関数（図の移動に使う） */
-  onStep?: (step: BandStep, index: number) => void;
+  onStep?: (...args: [step: BandStep, index: number]) => void;
   label?: string;
 }): BandHandle => {
   const { figure, mode, apply } = options;

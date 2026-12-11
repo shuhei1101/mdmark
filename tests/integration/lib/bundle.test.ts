@@ -1224,8 +1224,8 @@ test("test_normal_when_map_config", async () => {
         "  out: dist/docs.html",
         "",
       ].join("\n"),
-      "a.md": mapStoreDoc("A", "[B へ](b.md)"),
-      "b.md": mapStoreDoc("B"),
+      "a.md": mapStoreDoc({ title: "A", links: "[B へ](b.md)" }),
+      "b.md": mapStoreDoc({ title: "B" }),
     },
   });
   // 実行

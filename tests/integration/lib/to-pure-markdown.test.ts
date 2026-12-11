@@ -16,8 +16,7 @@ import {
 
 type Built = {
   toPureMarkdown: (
-    markdown: string,
-    opts?: PureMarkdownOptions,
+    ...args: [markdown: string, opts?: PureMarkdownOptions]
   ) => Promise<PureMarkdownResult>;
   registerExtension: (extension: MdmarkExtension) => void;
 };
@@ -61,7 +60,7 @@ const DOCUMENT = [
   "",
   wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
-  wrapHtml('<div class="box">枠</div>'),
+  wrapHtml({ html: '<div class="box">枠</div>' }),
   "<script>window.__ran = true</script>",
   "",
   '<div class="note">生の HTML</div>',

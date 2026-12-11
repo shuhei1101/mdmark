@@ -29,12 +29,13 @@ import {
 
 /** コマンドと引数を受け、終了コードと標準出力を返却する */
 export type RunCommand = (
-  command: string,
-  args: string[],
+  ...args: [command: string, args: string[]]
 ) => Promise<{ code: number; stdout: string }>;
 
 /** ファイルを書き込む */
-export type WriteTextFile = (path: string, data: string) => Promise<void>;
+export type WriteTextFile = (
+  ...args: [path: string, data: string]
+) => Promise<void>;
 
 /** 待つ */
 export type Sleep = (ms: number) => Promise<void>;

@@ -169,10 +169,16 @@ const enumOf = ({
     .sort();
 
 /** スキーマの中の、検証が参照しないキーワードを集める */
-const unknownKeywordsOf = (node: unknown, path = ""): string[] => {
+const unknownKeywordsOf = ({
+  node,
+  path = "",
+}: {
+  node: unknown;
+  path?: string;
+}): string[] => {
   if (Array.isArray(node)) {
     return node.flatMap((...[item, index]) =>
-      unknownKeywordsOf(item, `${path}[${index}]`),
+      unknownKeywordsOf({ node: item, path: `${path}[${index}]` }),
     );
   }
   if (!isRecord(node)) {
@@ -184,9 +190,9 @@ const unknownKeywordsOf = (node: unknown, path = ""): string[] => {
     const children =
       isNameMap && isRecord(value)
         ? Object.entries(value).flatMap(([name, child]) =>
-            unknownKeywordsOf(child, `${path}/${key}/${name}`),
+            unknownKeywordsOf({ node: child, path: `${path}/${key}/${name}` }),
           )
-        : unknownKeywordsOf(value, `${path}/${key}`);
+        : unknownKeywordsOf({ node: value, path: `${path}/${key}` });
     return [...own, ...children];
   });
 };
@@ -370,7 +376,7 @@ test("test_mark_schemas_match_er", async () => {
     });
   });
   const unknownKeywords = Object.entries(schemas).flatMap(([name, schema]) =>
-    unknownKeywordsOf(schema).map((path) => `${name}${path}`),
+    unknownKeywordsOf({ node: schema }).map((path) => `${name}${path}`),
   );
   // 検証
   expect(Object.keys(schemas).length).toBeGreaterThan(0);

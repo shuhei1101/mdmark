@@ -49,11 +49,15 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** マインドマップを描いて付ける。`width` を指定すると、その幅の置き場所に描く。`args` はマーカーの引数、`config` は設定 */
-const setUp = async (
+const setUp = async ({
   data = MINDMAP_DATA,
-  width?: number,
-  options: { mermaid?: string; args?: string; config?: object } = {},
-) => {
+  width,
+  options = {},
+}: {
+  data?: string;
+  width?: number;
+  options?: { mermaid?: string; args?: string; config?: object };
+} = {}) => {
   const { attachMapMindmap } = await loadMindmapView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -130,7 +134,7 @@ test("test_attach_map_mindmap_when_fractional_width", async () => {
   addStyles();
   const key = "人手が足りない";
   const probe = itemOf({
-    root: await setUp(MINDMAP_DATA, 1280),
+    root: await setUp({ data: MINDMAP_DATA, width: 1280 }),
     key,
   }) as HTMLElement;
   probe.style.width = "";
@@ -147,7 +151,7 @@ test("test_attach_map_mindmap_when_fractional_width", async () => {
   document.head.append(style);
   try {
     // 実行
-    const root = await setUp(MINDMAP_DATA, 1280);
+    const root = await setUp({ data: MINDMAP_DATA, width: 1280 });
     // 検証
     const item = itemOf({ root, key }) as HTMLElement;
     const name = item.querySelector(".mdmark-diagram-node-name") as HTMLElement;
@@ -174,7 +178,7 @@ test("test_attach_map_mindmap_when_scaled", async () => {
   document.head.append(style);
   try {
     // 実行
-    const root = await setUp(MINDMAP_DATA, 1280);
+    const root = await setUp({ data: MINDMAP_DATA, width: 1280 });
     // 検証
     const item = itemOf({ root, key: "人手が足りない" }) as HTMLElement;
     const name = item.querySelector(".mdmark-diagram-node-name") as HTMLElement;
@@ -247,7 +251,7 @@ test("test_attach_map_mindmap_when_layout", async () => {
   const data = JSON.parse(MINDMAP_LAYOUT_DATA);
   data.notes.課題 = { text: "どちらの課題か決まらない" };
   // 実行
-  const root = await setUp(JSON.stringify(data));
+  const root = await setUp({ data: JSON.stringify(data) });
   const { parseMindmap } = await loadMindmap();
   const issues = parseMindmap(MINDMAP).items.filter(
     (item) => item.label === "課題",
@@ -292,7 +296,7 @@ test("test_attach_map_mindmap_when_same_label_collapsed", async () => {
 // 案内（正常系）
 test("test_attach_map_mindmap_when_walked", async () => {
   // 準備
-  const root = await setUp(MINDMAP_WALK_DATA);
+  const root = await setUp({ data: MINDMAP_WALK_DATA });
   const { parseMindmap } = await loadMindmap();
   const issue = parseMindmap(MINDMAP).items.find(
     (item) => item.label === "課題",
@@ -331,10 +335,14 @@ test("test_attach_map_mindmap_when_initial_scroll", async () => {
     };
   };
   // 実行
-  const tidy = await setUp(MINDMAP_DATA, 390);
+  const tidy = await setUp({ data: MINDMAP_DATA, width: 390 });
   const tidyMeasured = measure(tidy);
-  const radial = await setUp(MINDMAP_DATA, 390, {
-    args: '{"arrange": "radial"}',
+  const radial = await setUp({
+    data: MINDMAP_DATA,
+    width: 390,
+    options: {
+      args: '{"arrange": "radial"}',
+    },
   });
   const radialMeasured = measure(radial);
   // 検証
@@ -359,9 +367,13 @@ test("test_attach_map_mindmap_when_focused", async () => {
     "    )予算(\n      b2[課題]",
   );
   // 実行
-  const root = await setUp(MINDMAP_LAYOUT_DATA, 390, {
-    mermaid,
-    args: '{"focus": "b2"}',
+  const root = await setUp({
+    data: MINDMAP_LAYOUT_DATA,
+    width: 390,
+    options: {
+      mermaid,
+      args: '{"focus": "b2"}',
+    },
   });
   // 検証
   expect(toggleOf({ root, key: "予算" })?.getAttribute("aria-expanded")).toBe(
@@ -412,8 +424,11 @@ test("test_attach_map_mindmap_when_entered_recorded", async () => {
   states.set("1", { entered: "体制" });
   const replaceState = vi.spyOn(history, "replaceState");
   // 実行
-  const root = await setUp(MINDMAP_DATA, undefined, {
-    config: { map: { url_state: true } },
+  const root = await setUp({
+    data: MINDMAP_DATA,
+    options: {
+      config: { map: { url_state: true } },
+    },
   });
   const drawn = root.querySelectorAll(".map-mindmap-item").length;
   toggleOf({ root, key: "体制" })?.click();

@@ -234,7 +234,8 @@ const restore = ({
 }): string =>
   text.replace(
     MARK_RE,
-    (_whole, at: string) => reading.quoted[Number(at)] ?? "",
+    (...[_whole, at]: [_whole: string, at: string]) =>
+      reading.quoted[Number(at)] ?? "",
   );
 
 /** クラスを返却する（無ければ今の `namespace` の中に作る） */
@@ -355,7 +356,7 @@ const applyClassTail = ({
 
 /** 行の読み方（先に当たった読み方で読む） */
 const READERS: Array<
-  (reading: ClassReading, text: string, line: number) => boolean
+  (...args: [reading: ClassReading, text: string, line: number]) => boolean
 > = [
   (...[reading, text, line]) => {
     const match = NAMESPACE_RE.exec(text);
@@ -461,10 +462,13 @@ export const parseClassDiagram = (source: string): ClassDiagram => {
     const text = raw
       .replace(/%%.*$/, "")
       .trim()
-      .replace(QUOTED_NAME_RE, (_whole, name: string) => {
-        reading.quoted.push(name);
-        return `\ue000${reading.quoted.length - 1}\ue001`;
-      });
+      .replace(
+        QUOTED_NAME_RE,
+        (...[_whole, name]: [_whole: string, name: string]) => {
+          reading.quoted.push(name);
+          return `\ue000${reading.quoted.length - 1}\ue001`;
+        },
+      );
     if (line === 0 || text === "") continue;
     if (reading.open) {
       readInside({ reading, text });

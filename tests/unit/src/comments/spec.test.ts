@@ -135,7 +135,7 @@ test("test_check_comment_store_when_invalid", async () => {
 });
 
 /** 選んだ箇所のボタンの指定の 1 件 */
-const action = (id: string, label = id) => ({
+const action = ({ id, label = id }: { id: string; label?: string }) => ({
   id,
   label,
   icon: "message-circle-question",
@@ -146,7 +146,10 @@ test("test_check_selection_actions", async () => {
   // 準備
   const { checkSelectionActions } = await loadSpec();
   // 実行
-  const result = checkSelectionActions([action("ask"), action("translate")]);
+  const result = checkSelectionActions([
+    action({ id: "ask" }),
+    action({ id: "translate" }),
+  ]);
   // 検証
   expect(result.actions.map(({ id, index }) => ({ id, index }))).toEqual([
     { id: "ask", index: 0 },
@@ -171,14 +174,14 @@ test("test_check_selection_actions_when_invalid_item", async () => {
   const { checkSelectionActions } = await loadSpec();
   const value = [
     { label: "質問", icon: "message-circle-question" },
-    action("ask"),
-    { ...action("translate"), label: "" },
+    action({ id: "ask" }),
+    { ...action({ id: "translate" }), label: "" },
     null,
   ];
   // 実行
   const result = checkSelectionActions(value);
   // 検証
-  expect(result.actions).toEqual([{ ...action("ask"), index: 1 }]);
+  expect(result.actions).toEqual([{ ...action({ id: "ask" }), index: 1 }]);
   expect(result.error).toBe("selectionActions[0].id");
 });
 
@@ -188,10 +191,12 @@ test("test_check_selection_actions_when_duplicated", async () => {
   const { checkSelectionActions } = await loadSpec();
   // 実行
   const result = checkSelectionActions([
-    action("ask", "質問"),
-    action("ask", "もう 1 つ"),
+    action({ id: "ask", label: "質問" }),
+    action({ id: "ask", label: "もう 1 つ" }),
   ]);
   // 検証
-  expect(result.actions).toEqual([{ ...action("ask", "質問"), index: 0 }]);
+  expect(result.actions).toEqual([
+    { ...action({ id: "ask", label: "質問" }), index: 0 },
+  ]);
   expect(result.error).toBe("selectionActions[1].id");
 });

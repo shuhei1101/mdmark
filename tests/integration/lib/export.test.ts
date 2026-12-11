@@ -1053,7 +1053,7 @@ test("test_normal_when_map_config", async () => {
     root: dir,
     files: {
       "mdmark.config.yaml": MAP_STORE_CONFIG,
-      "guide.md": mapStoreDoc("ガイド"),
+      "guide.md": mapStoreDoc({ title: "ガイド" }),
     },
   });
   // 実行

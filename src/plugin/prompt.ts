@@ -50,9 +50,7 @@ type Visit = { node: unknown; scope: ReadonlySet<string> };
 
 /** ノードの子と、子の中で使用できるループ変数を返却する */
 type ChildrenOf = (
-  node: AnyNode,
-  scope: ReadonlySet<string>,
-  promptId: string,
+  ...args: [node: AnyNode, scope: ReadonlySet<string>, promptId: string]
 ) => Visit[];
 
 /** ノードの並びを、同じループ変数でたどる子にする */

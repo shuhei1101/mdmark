@@ -30,11 +30,15 @@ const payloadDoc = (options: {
 };
 
 /** 書き出しの中身を作る */
-const createPayload = (
-  kind: "document" | "bundle",
-  html: string,
+const createPayload = ({
+  kind,
+  html,
   pureMarkdown = "# タイトル\n",
-): PayloadView => {
+}: {
+  kind: "document" | "bundle";
+  html: string;
+  pureMarkdown?: string;
+}): PayloadView => {
   return {
     kind,
     config: {},
@@ -47,7 +51,10 @@ const createPayload = (
 test("test_assemble_html", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
-  const payload = createPayload("document", "<h1>タイトル</h1>");
+  const payload = createPayload({
+    kind: "document",
+    html: "<h1>タイトル</h1>",
+  });
   // 実行
   const html = assembleHtml({
     payload,
@@ -68,7 +75,11 @@ test("test_assemble_html_when_script_in_markdown", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
   const text = "</script><script>alert(1)</script>";
-  const payload = createPayload("document", `<p>${text}</p>`, text);
+  const payload = createPayload({
+    kind: "document",
+    html: `<p>${text}</p>`,
+    pureMarkdown: text,
+  });
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証
@@ -81,7 +92,7 @@ test("test_assemble_html_when_script_in_markdown", async () => {
 test("test_assemble_html_when_bundle", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
-  const payload = createPayload("bundle", "<h1>タイトル</h1>");
+  const payload = createPayload({ kind: "bundle", html: "<h1>タイトル</h1>" });
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証
@@ -141,7 +152,11 @@ test("test_assemble_html_when_traces_hidden", async () => {
 test("test_assemble_html_without_markdown", async () => {
   // 準備
   const { assembleHtml } = await loadHtml();
-  const payload = createPayload("document", "<h1>タイトル</h1>", "# タイトル");
+  const payload = createPayload({
+    kind: "document",
+    html: "<h1>タイトル</h1>",
+    pureMarkdown: "# タイトル",
+  });
   // 実行
   const html = assembleHtml({ payload, distCss: "", script: SCRIPT });
   // 検証

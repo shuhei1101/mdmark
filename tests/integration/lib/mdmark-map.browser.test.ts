@@ -409,8 +409,8 @@ const MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/";
 
 /** CDP の送信と受信（`vitest/browser` の `cdp()` を使用する型） */
 type CdpSession = {
-  send: (method: string, params?: unknown) => Promise<unknown>;
-  on: (event: string, handler: (params: unknown) => void) => void;
+  send: (...args: [method: string, params?: unknown]) => Promise<unknown>;
+  on: (...args: [event: string, handler: (params: unknown) => void]) => void;
 };
 
 /** ArrayBuffer を base64 の文字にする */

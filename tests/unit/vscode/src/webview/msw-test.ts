@@ -8,7 +8,7 @@ const worker = setupWorker();
 export const test = base.extend<{ worker: typeof worker }>({
   worker: [
     // biome-ignore lint/correctness/noEmptyPattern: Vitest のフィクスチャは 1 つ目の引数を分割代入で受ける決まり
-    async ({}, use) => {
+    async (...[{}, use]) => {
       await worker.start({ quiet: true, onUnhandledFrame: "bypass" });
       await use(worker);
       worker.resetHandlers();

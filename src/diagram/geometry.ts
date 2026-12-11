@@ -18,7 +18,7 @@ type Point = [number, number];
 /** 点をつないだ svg のパス（飛び越えもずらしもしない） */
 export const polylinePath = (points: Point[]): string => {
   return points
-    .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x},${y}`)
+    .map((...[[x, y], index]) => `${index === 0 ? "M" : "L"}${x},${y}`)
     .join(" ");
 };
 

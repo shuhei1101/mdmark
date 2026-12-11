@@ -102,7 +102,7 @@ const openLong = async (): Promise<{
   const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   // 開いた直後の位置合わせが落ち着くまで待つ
   await sleep(500);
   return { editor, record };
@@ -263,7 +263,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     const editor = await openMarkdown("closed.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await sleep(500);
     const before = scrollCount(record);
     // 実行: 8 番目のセクションの 3 つ目の段落の行をエディタの先頭にする
@@ -419,7 +419,7 @@ suite("エディタとプレビューのスクロールを合わせる", () => {
     await openMarkdown("long.md");
     await vscode.commands.executeCommand("mdmark.openPreview");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await waitFor({
       condition: () => vscode.window.visibleTextEditors.length === 0,
       options: {

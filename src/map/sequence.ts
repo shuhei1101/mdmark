@@ -164,7 +164,7 @@ const unreadable = ({
 type LineAt = { line: number; raw: string; blockName?: string | undefined };
 
 /** 行を読み、読んだら `true` を返却する */
-type LineReader = (text: string, where: LineAt) => boolean;
+type LineReader = (...args: [text: string, where: LineAt]) => boolean;
 
 /** ノートの置き場所 */
 const notePlacementOf = (where: string): SequenceNote["placement"] => {

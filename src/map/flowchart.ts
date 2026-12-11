@@ -202,13 +202,16 @@ const NAMED_ENTITIES: Record<string, string> = {
 
 /** Mermaid の文字の参照（`#quot;` などの名前と `#{10 進の番号};`）を文字に戻す。ほかの `#` はそのまま残す */
 export const decodeEntities = (text: string): string =>
-  text.replace(/#([a-z]+|\d+);/g, (whole, name: string) => {
-    if (/^\d+$/.test(name)) {
-      const code = Number(name);
-      return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
-    }
-    return NAMED_ENTITIES[name] ?? whole;
-  });
+  text.replace(
+    /#([a-z]+|\d+);/g,
+    (...[whole, name]: [whole: string, name: string]) => {
+      if (/^\d+$/.test(name)) {
+        const code = Number(name);
+        return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+      }
+      return NAMED_ENTITIES[name] ?? whole;
+    },
+  );
 
 /** 許さないノードのリンク先の書き方の警告の本文 */
 const LINK_NOT_ALLOWED =

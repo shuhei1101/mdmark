@@ -19,7 +19,13 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 900 };
 
 /** map の状態遷移図のストーリーを開く */
-const openState = (id: string, viewport = WIDE): Promise<Page> => {
+const openState = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
   return holder.openStory(`parts-mapstate--${id}`, viewport);
 };
 
@@ -81,7 +87,7 @@ const wireEnd = ({ page, wire }: { page: Page; wire: string }) => {
 // 開始（黒丸）・終了（二重丸）・分岐（ひし形）の形状・入れ子の状態・同じ状態への遷移・注記を描き、ノードとラベルが重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openState("default");
+  const page = await openState({ id: "default" });
   // 検証: 開始・終了・分岐の形状。名前と種類の行を出さず、フォーカスを持たない
   const shapes = await page
     .locator(".mdmark-diagram-node[data-shape]")
@@ -210,7 +216,7 @@ test("test_default", async () => {
 // 再生の 6 本目。その遷移と両端の状態のほかが薄く、その線の上をデータのマーカーが流れる（Playing）
 test("test_playing", async () => {
   // 準備・実行
-  const page = await openState("playing");
+  const page = await openState({ id: "playing" });
   // 検証
   const kept = new Set(["判定", "s1", "t6"]);
   for (const mark of await dimsOf(page)) {
@@ -230,7 +236,7 @@ test("test_playing", async () => {
 // 再生の 2 本目（同じ状態への遷移）。状態から出て戻る線が太く強調される（SelfTransitionPlaying）
 test("test_self_transition_playing", async () => {
   // 準備・実行
-  const page = await openState("self-transition-playing");
+  const page = await openState({ id: "self-transition-playing" });
   // 検証
   const loop = page.locator('[data-loop="t2"] path.map-state-loop');
   await expect(loop.getAttribute("class")).resolves.toContain("is-active");
@@ -246,7 +252,7 @@ test("test_self_transition_playing", async () => {
 // 「確認待ち」を選ぶと、入る遷移 2 本・出る遷移 2 本と相手の状態のほかが薄い（StateSelected）
 test("test_state_selected", async () => {
   // 準備・実行
-  const page = await openState("state-selected");
+  const page = await openState({ id: "state-selected" });
   // 検証
   const marks = await dimsOf(page);
   for (const id of ["確認待ち", "t3", "t4", "t12", "t13"])
@@ -265,7 +271,7 @@ test("test_state_selected", async () => {
 // 「実行中」の中へ入ると、外の状態が薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openState("entered");
+  const page = await openState({ id: "entered" });
   // 検証
   const faded = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
@@ -285,7 +291,7 @@ test("test_entered", async () => {
 // 「実行中」を閉じると、名前の行の下に「状態 2 件」の行を持つ 1 つのノードになる（Collapsed）
 test("test_collapsed", async () => {
   // 準備・実行
-  const page = await openState("collapsed");
+  const page = await openState({ id: "collapsed" });
   // 検証
   await expectCountBelowTitle({
     page,
@@ -297,7 +303,7 @@ test("test_collapsed", async () => {
 // ノードの説明のマーカーは、押せる大きさ 24px 四方以上で描く（Collapsed）
 test("test_collapsed_info_marker_size", async () => {
   // 準備・実行
-  const page = await openState("collapsed");
+  const page = await openState({ id: "collapsed" });
   // 検証
   await expectTargetSize({
     page,
@@ -308,7 +314,10 @@ test("test_collapsed_info_marker_size", async () => {
 // 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openState("narrow", { width: 390, height: 844 });
+  const page = await openState({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
@@ -323,7 +332,7 @@ test("test_narrow", async () => {
 // 状態のノードと同じ状態への遷移の押せる帯は、スクリーンリーダー向けの名前を持つ（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openState("default");
+  const page = await openState({ id: "default" });
   // 検証
   const node = page.locator(
     '.mdmark-diagram-node[data-node="確認待ち"] > .mdmark-diagram-node-hit',
@@ -368,7 +377,7 @@ const nameFitOf = ({ page, node }: { page: Page; node: string }) => {
 // 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（WrappedName）
 test("test_wrapped_name", async () => {
   // 準備・実行
-  const page = await openState("wrapped-name");
+  const page = await openState({ id: "wrapped-name" });
   // 検証
   const first = await nameFitOf({ page, node: "支払い待ち" });
   expect(first.kind).toContain("状態");

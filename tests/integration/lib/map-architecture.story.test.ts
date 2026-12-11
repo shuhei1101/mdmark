@@ -17,7 +17,13 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-const openStory = (id: string, viewport = WIDE): Promise<Page> => {
+const openStory = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
   return holder.openStory(`parts-maparchitecture--${id}`, viewport);
 };
 
@@ -93,7 +99,7 @@ const expectNarrow = async (page: Page): Promise<void> => {
 // service のアイコン・group のアイコンつきのタイトル・junction の点を描き、ノードが重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   await expectNoOverlap(page);
   for (const id of ["web", "api", "worker", "db", "files", "cdn"])
@@ -118,7 +124,7 @@ test("test_default", async () => {
 // group「アプリ」の中へ入ると、外の service が薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openStory("entered");
+  const page = await openStory({ id: "entered" });
   // 検証
   const shown = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
@@ -133,7 +139,7 @@ test("test_entered", async () => {
 // group「アプリ」を閉じると、名前の行の下に「service 2 件」の行を持つ 1 つのノードになる（GroupCollapsed）
 test("test_group_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("group-collapsed");
+  const page = await openStory({ id: "group-collapsed" });
   // 検証
   await expectCountBelowTitle({
     page,
@@ -145,7 +151,7 @@ test("test_group_collapsed", async () => {
 // 「API サーバー」を選ぶと、つながる 3 本の線と相手のほかが薄い（ServiceSelected）
 test("test_service_selected", async () => {
   // 準備・実行
-  const page = await openStory("service-selected");
+  const page = await openStory({ id: "service-selected" });
   // 検証
   const marks = await dimsOf(page);
   for (const id of ["api", "cdn", "worker", "hub", "r2", "r3", "r4"])
@@ -157,7 +163,10 @@ test("test_service_selected", async () => {
 // 幅 390px の置き場所（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openStory("narrow", { width: 390, height: 844 });
+  const page = await openStory({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   await expectNarrow(page);
 });
@@ -165,7 +174,7 @@ test("test_narrow", async () => {
 // service はフォーカスを受け、junction は「分岐点」の名前を持ちフォーカスを持たない（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   const hit = page.locator(
     '.mdmark-diagram-node[data-node="api"] > .mdmark-diagram-node-hit',
@@ -182,7 +191,7 @@ test("test_accessibility", async () => {
 // 対応表の外部のアイコン集の名前は Lucide のアイコンで、対応の無い名前は既定のアイコンで描き、記載の警告を出す（ExternalIcon）
 test("test_external_icon", async () => {
   // 準備・実行
-  const page = await openStory("external-icon");
+  const page = await openStory({ id: "external-icon" });
   // 検証
   const icons = await page
     .locator(".mdmark-diagram-stage .mdmark-diagram-node[data-node]")

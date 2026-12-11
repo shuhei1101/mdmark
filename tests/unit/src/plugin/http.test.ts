@@ -42,9 +42,7 @@ const findFreePort = async (): Promise<number> => {
 /** 要求を受ける関数で 127.0.0.1 の空いているポートを待ち受けるサーバーを起動し、ポートを返却する */
 const listen = async (
   onRequest: (
-    req: IncomingMessage,
-    res: ServerResponse,
-    port: number,
+    ...args: [req: IncomingMessage, res: ServerResponse, port: number]
   ) => void | Promise<void>,
 ): Promise<number> => {
   let port = 0;

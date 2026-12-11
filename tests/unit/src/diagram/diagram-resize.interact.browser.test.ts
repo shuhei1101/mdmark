@@ -20,7 +20,13 @@ afterEach(() => {
 const KEY = "0:図";
 
 /** 高さ 300px の表示する枠とリサイズハンドルを配置し、リサイズハンドルを付ける */
-const setUp = async (heights: Map<string, number>, fit = 1000) => {
+const setUp = async ({
+  heights,
+  fit = 1000,
+}: {
+  heights: Map<string, number>;
+  fit?: number;
+}) => {
   const { attachDiagramResize } = await loadResize();
   const root = createRootFromHtml(
     '<div class="viewport" style="height: 300px; overflow: auto"></div><div class="handle" role="separator" tabindex="0"></div>',
@@ -64,7 +70,7 @@ test("test_attach_diagram_resize", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const heights = new Map<string, number>();
-  const { viewport, handle, resized } = await setUp(heights);
+  const { viewport, handle, resized } = await setUp({ heights });
   // 実行: 200px 下へドラッグする
   drag({ handle, dy: 200 });
   // 検証
@@ -84,7 +90,7 @@ test("test_attach_diagram_resize", async () => {
 test("test_attach_diagram_resize_when_fit", async () => {
   // 準備
   const heights = new Map<string, number>();
-  const { viewport, handle, resized } = await setUp(heights, 760);
+  const { viewport, handle, resized } = await setUp({ heights, fit: 760 });
   // 実行
   handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
   // 検証
@@ -96,19 +102,19 @@ test("test_attach_diagram_resize_when_fit", async () => {
 // 保った高さで開き、読み込めない値は使用しない（正常系）
 test("test_attach_diagram_resize_when_restored", async () => {
   // 準備・実行
-  const kept = await setUp(new Map([[KEY, 420]]));
+  const kept = await setUp({ heights: new Map([[KEY, 420]]) });
   // 検証
   expect(kept.result.restored).toBe(420);
   expect(kept.viewport.style.height).toBe("420px");
   // 準備・実行
   removeRoots();
-  const broken = await setUp(new Map());
+  const broken = await setUp({ heights: new Map() });
   // 検証
   expect(broken.result.restored).toBeNull();
   expect(broken.viewport.style.height).toBe("300px");
   // 準備・実行: 保った高さが図の全体の収まる高さ（1000px）を超える
   removeRoots();
-  const tall = await setUp(new Map([[KEY, 1500]]));
+  const tall = await setUp({ heights: new Map([[KEY, 1500]]) });
   // 検証: 上限を持たないため、保った高さのまま当て、最大値も今の高さにする
   expect(tall.result.restored).toBe(1500);
   expect(tall.viewport.style.height).toBe("1500px");
@@ -135,7 +141,7 @@ const sizeMenu = (): HTMLElement | null => {
 test("test_attach_diagram_resize_when_click_without_drag", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const { viewport, handle } = await setUp(new Map());
+  const { viewport, handle } = await setUp({ heights: new Map() });
   // 実行: 2px だけ動かして離す
   drag({ handle, dy: 2 });
   handle.focus();

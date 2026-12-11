@@ -31,7 +31,15 @@ afterEach(() => {
 });
 
 /** C4 図を描いて付ける */
-const setUp = async (args?: string, mermaid = C4, data = C4_DATA) => {
+const setUp = async ({
+  args,
+  mermaid = C4,
+  data = C4_DATA,
+}: {
+  args?: string;
+  mermaid?: string;
+  data?: string;
+} = {}) => {
   const { attachMapC4 } = await loadC4View();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -85,7 +93,7 @@ test("test_attach_map_c4", async () => {
 // マーカーのタイトルを優先する（正常系）
 test("test_attach_map_c4_when_title", async () => {
   // 準備・実行
-  const root = await setUp('{"title": "全体"}');
+  const root = await setUp({ args: '{"title": "全体"}' });
   // 検証
   expect(titleOf(root)).toContain("全体");
   expect(titleOf(root)).not.toContain("注文のシステムの全体");
@@ -94,10 +102,10 @@ test("test_attach_map_c4_when_title", async () => {
 // 上向きの関係（正常系）
 test("test_attach_map_c4_when_up", async () => {
   // 準備・実行
-  const root = await setUp(
-    undefined,
-    'C4Context\n  System(a, "A")\n  System(b, "B")\n  Rel_U(a, b, "上へ")\n',
-  );
+  const root = await setUp({
+    mermaid:
+      'C4Context\n  System(a, "A")\n  System(b, "B")\n  Rel_U(a, b, "上へ")\n',
+  });
   // 検証: b が a より上にあり、線の終点（矢じり）が b の側にある
   const node = (id: string) =>
     root.querySelector<HTMLElement>(`[data-node="${id}"]`);
@@ -119,10 +127,19 @@ test("test_attach_map_c4_when_up", async () => {
 // 4 種類（正常系）
 test("test_attach_map_c4_when_kinds", async () => {
   // 準備・実行
-  const container = await setUp(undefined, C4_CONTAINER, C4_CONTAINER_DATA);
-  const component = await setUp(undefined, C4_COMPONENT, '{"version": 1}');
-  const dynamic = await setUp(undefined, C4_DYNAMIC, '{"version": 1}');
-  const deployment = await setUp(undefined, C4_DEPLOYMENT, C4_DEPLOYMENT_DATA);
+  const container = await setUp({
+    mermaid: C4_CONTAINER,
+    data: C4_CONTAINER_DATA,
+  });
+  const component = await setUp({
+    mermaid: C4_COMPONENT,
+    data: '{"version": 1}',
+  });
+  const dynamic = await setUp({ mermaid: C4_DYNAMIC, data: '{"version": 1}' });
+  const deployment = await setUp({
+    mermaid: C4_DEPLOYMENT,
+    data: C4_DEPLOYMENT_DATA,
+  });
   // 検証
   const kindRow = ({ root, id }: { root: HTMLElement; id: string }) =>
     root
@@ -158,7 +175,10 @@ test("test_attach_map_c4_when_kinds", async () => {
 // 配置先のノードを閉じる（正常系）
 test("test_attach_map_c4_when_deployment_collapsed", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DEPLOYMENT, C4_DEPLOYMENT_DATA);
+  const root = await setUp({
+    mermaid: C4_DEPLOYMENT,
+    data: C4_DEPLOYMENT_DATA,
+  });
   // 実行
   root
     .querySelector<HTMLButtonElement>('button[data-group-toggle="region"]')
@@ -180,7 +200,10 @@ const dimmed = ({ root, selector }: { root: HTMLElement; selector: string }) =>
 // C4Dynamic の関係の再生（正常系）
 test("test_attach_map_c4_when_dynamic_played", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
   // 実行
   pressSegment({ root, index: 1 });
   // 検証
@@ -222,7 +245,10 @@ test("test_attach_map_c4_when_dynamic_played", async () => {
 // 閉じた境界の中の要素への関係（正常系）
 test("test_attach_map_c4_when_dynamic_boundary", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
   // 実行
   pressSegment({ root, index: 3 });
   // 検証
@@ -252,7 +278,10 @@ test("test_attach_map_c4_when_dynamic_boundary", async () => {
 // 両向きの関係（正常系）
 test("test_attach_map_c4_when_dynamic_both", async () => {
   // 準備
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
   // 実行
   pressSegment({ root, index: 4 });
   // 検証
@@ -269,7 +298,10 @@ test("test_attach_map_c4_when_dynamic_both", async () => {
 // 案内の手順を持つ C4Dynamic（正常系）
 test("test_attach_map_c4_when_dynamic_walkthroughs", async () => {
   // 準備・実行
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_WALK_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_WALK_DATA,
+  });
   // 検証
   const band = root.querySelector<HTMLElement>(".map-band") as HTMLElement;
   expect(band.getAttribute("data-mode")).toBe("walkthrough");
@@ -279,7 +311,7 @@ test("test_attach_map_c4_when_dynamic_walkthroughs", async () => {
 // ほかの種類の図は再生しない（正常系）
 test("test_attach_map_c4_when_container_no_playback", async () => {
   // 準備・実行
-  const root = await setUp(undefined, C4_CONTAINER, C4_CONTAINER_DATA);
+  const root = await setUp({ mermaid: C4_CONTAINER, data: C4_CONTAINER_DATA });
   // 検証
   expect(root.querySelector(".map-band")?.getAttribute("data-mode")).not.toBe(
     "playback",
@@ -289,7 +321,10 @@ test("test_attach_map_c4_when_container_no_playback", async () => {
 // 再生中に別の線を指したときは、再生中の関係のラベルを出さない（正常系）
 test("test_attach_map_c4_when_dynamic_other_wire_pointed", async () => {
   // 準備（2 本目の関係を再生する）
-  const root = await setUp(undefined, C4_DYNAMIC_PLAY, C4_DYNAMIC_PLAY_DATA);
+  const root = await setUp({
+    mermaid: C4_DYNAMIC_PLAY,
+    data: C4_DYNAMIC_PLAY_DATA,
+  });
   pressSegment({ root, index: 1 });
   // 実行（ラベルを持たない、閉じた境界への線を指す）
   root

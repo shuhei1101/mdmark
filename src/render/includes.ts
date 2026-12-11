@@ -325,7 +325,13 @@ const expandMarker = (options: {
   const written = writtenOf(spec);
   const { key, target } = resolveIncludePath({ fromPath, written });
   /** 取り込み先が無い警告（循環を除く）は `includeTarget` を付け、記法の点検が除けるようにする */
-  const warn = (message: string, includeTarget = true): Token[] => {
+  const warn = ({
+    message,
+    includeTarget = true,
+  }: {
+    message: string;
+    includeTarget?: boolean;
+  }): Token[] => {
     const warning: SyntaxWarning = {
       mark: mark?.raw ?? "",
       message,
@@ -337,18 +343,18 @@ const expandMarker = (options: {
   };
   const problem = specProblem({ spec, key, chain });
   if (problem !== undefined) {
-    return warn(problem, false);
+    return warn({ message: problem, includeTarget: false });
   }
   const includes = envOf(state).includes ?? {};
   const text = Object.hasOwn(includes, key) ? includes[key] : undefined;
   if (text === undefined) {
-    return warn(problemMessage({ kind: "missing", key }));
+    return warn({ message: problemMessage({ kind: "missing", key }) });
   }
   const included = isMarkdownPath(key)
     ? includeMarkdown({ state, file: { key, text, target }, chain })
     : includeFile({ state, file: { key, text, target } });
   if ("message" in included) {
-    return warn(included.message);
+    return warn({ message: included.message });
   }
   return [
     tabBoundaryBlock({

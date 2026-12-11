@@ -1112,7 +1112,7 @@ const layoutBox = ({
 };
 
 type Heap = {
-  push: (cost: number, value: number) => void;
+  push: (...args: [cost: number, value: number]) => void;
   pop: () => number | undefined;
   size: () => number;
 };
@@ -1265,7 +1265,13 @@ const gridOf = ({
 };
 
 /** 格子の点の番号 */
-const pointIndex = (grid: Grid, [x, y]: [number, number]): number =>
+const pointIndex = ({
+  grid,
+  point: [x, y],
+}: {
+  grid: Grid;
+  point: [number, number];
+}): number =>
   (grid.yIndex.get(y) as number) * grid.nx + (grid.xIndex.get(x) as number);
 
 /** 立っているビットの数 */
@@ -1412,7 +1418,7 @@ const portsOf = ({
   return list
     .filter((port) => !horizontal || port.dir % 2 === 0)
     .map((port) => ({
-      point: pointIndex(grid, [port.x, port.y]),
+      point: pointIndex({ grid, point: [port.x, port.y] }),
       dir: port.dir,
       border: port.border,
       cost: port.dir === facing ? 0 : MAP_LAYOUT.sideCost,
@@ -1469,7 +1475,7 @@ type Leg = {
   mask: number;
   center: { x: number; y: number; w: number; h: number };
   /** 着く点へ向き dir で着いたときに加える重み（無ければ 0） */
-  arrive?: (point: number, dir: number) => number;
+  arrive?: (...args: [point: number, dir: number]) => number;
 };
 
 /** 残りの距離と、まだ出入りしていない祖先の枠の数（どちらも少なく見積もる） */
@@ -1512,7 +1518,7 @@ const visitSteps = ({
 }: {
   routing: Routing;
   state: number;
-  visit: (next: number, cost: number) => void;
+  visit: (...args: [next: number, cost: number]) => void;
 }): void => {
   const { grid, cells } = routing;
   const { xs, ys, nx, ny } = grid;
@@ -1634,8 +1640,8 @@ const legsOf = ({
   const { via, goals, target } = ends;
   return [
     ...via.map(([x, y]) => ({
-      to: new Set([pointIndex(grid, [x, y])]),
-      mask: cells.maskAt[pointIndex(grid, [x, y])] as number,
+      to: new Set([pointIndex({ grid, point: [x, y] })]),
+      mask: cells.maskAt[pointIndex({ grid, point: [x, y] })] as number,
       center: { x, y, w: 0, h: 0 },
     })),
     {
@@ -1831,7 +1837,7 @@ const routeEdge = ({
     side: sides?.to,
   });
   const via = (context.vias.get(edge.id) ?? []).filter(
-    (point) => cells.blockedAt[pointIndex(grid, point)] !== 1,
+    (point) => cells.blockedAt[pointIndex({ grid, point })] !== 1,
   );
   const { reached, path } = walkLegs({
     routing,
@@ -1843,7 +1849,8 @@ const routeEdge = ({
   markUsed({ grid, context: { used: context.used, path } });
   const first = path[0];
   const startPort = starts.find(
-    (start) => first !== undefined && start.point === pointIndex(grid, first),
+    (start) =>
+      first !== undefined && start.point === pointIndex({ grid, point: first }),
   );
   const goal = goals.find((item) => item.point === reached >> 2);
   const points: Array<[number, number]> = [
@@ -2153,8 +2160,10 @@ const endCountsOf = (wires: PlacedWire[]): Map<string, number> => {
 
 /** 2 点の間の縦か横の区間（斜め・長さ 0 は undefined） */
 const segmentOf = (
-  [p, q]: [[number, number], [number, number]],
-  at: { wire: number; index: number },
+  ...[[p, q], at]: [
+    arg0: [[number, number], [number, number]],
+    at: { wire: number; index: number },
+  ]
 ): Segment | undefined => {
   if (p[0] === q[0] && p[1] === q[1]) return undefined;
   if (p[1] !== q[1] && p[0] !== q[0]) return undefined;
@@ -2189,7 +2198,7 @@ const isSharedEnd = ({
 /** 線の縦と横の区間（同じ点から出る・入る線の端の区間を除く） */
 const segmentsOf = (wires: PlacedWire[]): Segment[] => {
   const shared = endCountsOf(wires);
-  return wires.flatMap(({ points }, wire) =>
+  return wires.flatMap((...[{ points }, wire]) =>
     points.slice(1).flatMap((...[q, index]) => {
       if (isSharedEnd({ points, context: { index, shared } })) return [];
       const segment = segmentOf([points[index] as [number, number], q], {
@@ -2470,7 +2479,7 @@ const farPointOf = ({
 /** 線の両端を、端の点と辺の向きごとに集める */
 const wireEndGroups = (wires: PlacedWire[]): WireEnd[][] => {
   const groups = new Map<string, WireEnd[]>();
-  wires.forEach(({ points }, wire) => {
+  wires.forEach((...[{ points }, wire]) => {
     if (points.length < 2) return;
     for (const head of [true, false]) {
       const end = (head ? points[0] : points.at(-1)) as [number, number];

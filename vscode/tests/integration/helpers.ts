@@ -411,10 +411,13 @@ export const previewOpen = async (): Promise<boolean> => {
 };
 
 /** `rendered` を `count` 回受けるまで待つ */
-export const waitForRendered = async (
-  record: RecordedPanel,
+export const waitForRendered = async ({
+  record,
   count = 1,
-): Promise<void> => {
+}: {
+  record: RecordedPanel;
+  count?: number;
+}): Promise<void> => {
   await waitFor({
     condition: () =>
       record.received.filter((message) => message.type === "rendered").length >=
@@ -810,7 +813,7 @@ export const git = async ({
 
 /** VS Code の Git 拡張の API のうち、テストが使用するもの */
 type GitApi = {
-  toGitUri: (uri: vscode.Uri, ref: string) => vscode.Uri;
+  toGitUri: (...args: [uri: vscode.Uri, ref: string]) => vscode.Uri;
   openRepository: (root: vscode.Uri) => Promise<unknown>;
 };
 

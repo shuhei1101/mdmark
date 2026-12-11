@@ -79,9 +79,11 @@ const STATE = {
 
 /** 要素をドラッグする（pointerdown → move → up） */
 const drag = (
-  target: Element,
-  { dx, dy }: { dx: number; dy: number },
-  start = { x: 50, y: 50 },
+  ...[target, { dx, dy }, start = { x: 50, y: 50 }]: [
+    target: Element,
+    arg1: { dx: number; dy: number },
+    start?: { x: number; y: number },
+  ]
 ) => {
   const base = { bubbles: true, pointerId: 1, button: 0 };
   const down = new PointerEvent("pointerdown", {
@@ -524,10 +526,13 @@ const lLayout = (cTop = 24) => ({
 });
 
 /** 点が矩形のどの辺の上にあるか */
-const sideOn = (
-  rect: { x: number; y: number; w: number; h: number },
-  [x, y]: [number, number],
-): string | undefined => {
+const sideOn = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: { x: number; y: number; w: number; h: number };
+  point: [number, number];
+}): string | undefined => {
   const inX = x >= rect.x && x <= rect.x + rect.w;
   const inY = y >= rect.y && y <= rect.y + rect.h;
   const sides: Array<[string, boolean]> = [
@@ -544,7 +549,7 @@ const orthogonal = (points: Array<[number, number]>): boolean =>
   points
     .slice(1)
     .every(
-      ([x, y], index) =>
+      (...[[x, y], index]) =>
         x === (points[index] as [number, number])[0] ||
         y === (points[index] as [number, number])[1],
     );
@@ -565,8 +570,12 @@ test("test_apply_wire_shifts_when_inside_edge", async () => {
   const points = wires[0]?.points as Array<[number, number]>;
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
   expect(points.some(([x, y]) => x === 380 && y < 230)).toBe(true);
-  expect(sideOn(a as never, points[0] as [number, number])).toBe("right");
-  expect(sideOn(c as never, points.at(-1) as [number, number])).toBe("bottom");
+  expect(
+    sideOn({ rect: a as never, point: points[0] as [number, number] }),
+  ).toBe("right");
+  expect(
+    sideOn({ rect: c as never, point: points.at(-1) as [number, number] }),
+  ).toBe("bottom");
   expect(orthogonal(points)).toBe(true);
 });
 
@@ -585,7 +594,9 @@ test("test_apply_wire_shifts_when_beyond_edge", async () => {
   // 検証
   const points = wires[0]?.points as Array<[number, number]>;
   const c = layout.nodes[1];
-  expect(sideOn(c as never, points.at(-1) as [number, number])).toBe("right");
+  expect(
+    sideOn({ rect: c as never, point: points.at(-1) as [number, number] }),
+  ).toBe("right");
   // 回り込んだ端は記録しない（次に描くときも自動配置の経路にずらしを当てる）
   expect(attachments["A->C"]?.to).toBeUndefined();
   expect(points.some(([x, y]) => x === 450 && y < 230)).toBe(true);
@@ -607,8 +618,12 @@ test("test_apply_wire_shifts_when_node_moved", async () => {
   // 検証
   const points = wires[0]?.points as Array<[number, number]>;
   const [a, c] = [layout.nodes[0], layout.nodes[1]];
-  expect(sideOn(a as never, points[0] as [number, number])).toBeDefined();
-  expect(sideOn(c as never, points.at(-1) as [number, number])).toBeDefined();
+  expect(
+    sideOn({ rect: a as never, point: points[0] as [number, number] }),
+  ).toBeDefined();
+  expect(
+    sideOn({ rect: c as never, point: points.at(-1) as [number, number] }),
+  ).toBeDefined();
 });
 
 // 点の数が変わった線のずらしは捨てる（正常系）

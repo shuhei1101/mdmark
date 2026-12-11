@@ -65,18 +65,20 @@ import {
 
 type Built = {
   render: (
-    markdown: string,
-    opts?: {
-      config?: MdmarkConfig;
-      index?: MdmarkIndex;
-      docId?: string;
-      references?: MdmarkReferences;
-      aliases?: MdmarkAlias[];
-      includes?: Record<string, string>;
-      icons?: Record<string, Array<[string, Record<string, string>]>>;
-      resolveIdLink?: (ref: string) => string | undefined;
-      path?: string;
-    },
+    ...args: [
+      markdown: string,
+      opts?: {
+        config?: MdmarkConfig;
+        index?: MdmarkIndex;
+        docId?: string;
+        references?: MdmarkReferences;
+        aliases?: MdmarkAlias[];
+        includes?: Record<string, string>;
+        icons?: Record<string, Array<[string, Record<string, string>]>>;
+        resolveIdLink?: (ref: string) => string | undefined;
+        path?: string;
+      },
+    ]
   ) => string;
   registerExtension: (extension: MdmarkExtension) => void;
 };
@@ -1282,7 +1284,9 @@ test("test_normal_when_retired_diagram", async () => {
     wrapDirective({ directive: "flow", json: INQUIRY_TEXT }),
     wrapDirective({ directive: "sequence", json: INQUIRY_SEQ_TEXT }),
     wrapDirective({ directive: "er", json: erText(shopEr()) }),
-    wrapHtml(`<p>前</p>\n<mdmark-flow>\n${INQUIRY_TEXT}\n</mdmark-flow>`),
+    wrapHtml({
+      html: `<p>前</p>\n<mdmark-flow>\n${INQUIRY_TEXT}\n</mdmark-flow>`,
+    }),
     "段落",
     "",
   ].join("\n");
@@ -1410,7 +1414,7 @@ test("test_normal_when_embedded_html", async () => {
   // 準備
   const render = await loadRender();
   const outside = ["```html", "<p>範囲の外</p>", "```", ""].join("\n");
-  const markdown = `${wrapHtml(EMBEDDED_BODY)}\n${outside}`;
+  const markdown = `${wrapHtml({ html: EMBEDDED_BODY })}\n${outside}`;
   // 実行
   const html = render(markdown);
   // 検証
@@ -1457,9 +1461,12 @@ test("test_normal_when_embedded_html", async () => {
 test("test_normal_when_html_and_hints_disabled", async () => {
   // 準備
   const render = await loadRender();
-  const htmlOff = wrapHtml(EMBEDDED_BODY, '<!-- features: {"html": false} -->');
+  const htmlOff = wrapHtml({
+    html: EMBEDDED_BODY,
+    head: '<!-- features: {"html": false} -->',
+  });
   const diagramHints = `<!-- features: {"hints": false} -->\n\n${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}`;
-  const hintsOff = `${wrapHtml(EMBEDDED_BODY)}\n${diagramHints}`;
+  const hintsOff = `${wrapHtml({ html: EMBEDDED_BODY })}\n${diagramHints}`;
   // 実行
   const offHtml = render(htmlOff);
   const offHints = render(hintsOff);
@@ -1497,9 +1504,9 @@ test("test_normal_when_embedded_html_invalid", async () => {
     "<!-- /html -->",
     "",
   ].join("\n");
-  const broken = wrapHtml(
-    `<p>読み込めない定義の前</p><mdmark-chart>{"title": "a",</mdmark-chart><p>同じ範囲のほかの HTML</p>`,
-  );
+  const broken = wrapHtml({
+    html: `<p>読み込めない定義の前</p><mdmark-chart>{"title": "a",</mdmark-chart><p>同じ範囲のほかの HTML</p>`,
+  });
   const markdown = [none, two, broken, "後ろの段落", ""].join("\n");
   // 実行
   const html = render(markdown);
@@ -1938,19 +1945,25 @@ test("test_normal_when_source_lines", async () => {
   // 実行
   const html = render(SOURCE_LINE_MARKDOWN);
   // 検証
-  const lineOf = (tag: string, index = 0): string | undefined =>
+  const lineOf = ({
+    tag,
+    index = 0,
+  }: {
+    tag: string;
+    index?: number;
+  }): string | undefined =>
     startTags({ html, tagName: tag })[index]?.match(
       /data-source-line="(\d+)"/,
     )?.[1];
-  expect(lineOf("h1")).toBe("0");
-  expect(lineOf("p")).toBe("2");
+  expect(lineOf({ tag: "h1" })).toBe("0");
+  expect(lineOf({ tag: "p" })).toBe("2");
   expect(html).toMatch(/<div data-source-line="4" class="mdmark-table"/);
-  expect(lineOf("tr", 1)).toBe("6");
+  expect(lineOf({ tag: "tr", index: 1 })).toBe("6");
   expect(html).toMatch(/<div data-source-line="8" class="mdmark-code"/);
-  expect(lineOf("pre")).toBeUndefined();
-  expect(lineOf("ul")).toBe("12");
-  expect(lineOf("li", 0)).toBe("12");
-  expect(lineOf("li", 1)).toBe("13");
+  expect(lineOf({ tag: "pre" })).toBeUndefined();
+  expect(lineOf({ tag: "ul" })).toBe("12");
+  expect(lineOf({ tag: "li", index: 0 })).toBe("12");
+  expect(lineOf({ tag: "li", index: 1 })).toBe("13");
   // コードブロックの行は今のとおり `data-line`（1 から）を持ち、`data-source-line` を持たない
   const codeLine = startTags({ html, tagName: "span" }).find((tag) =>
     tag.includes("mdmark-code-line"),
@@ -3353,7 +3366,9 @@ test("test_normal_when_embedded_chart_types_added", async () => {
   const element = (definition: Record<string, unknown>): string =>
     `<mdmark-chart>${JSON.stringify({ ...CHART_META, ...definition })}</mdmark-chart>`;
   const markdown = [
-    wrapHtml(`<div>${element(DONUT_CHART)}${element(COMBO_CHART)}</div>`),
+    wrapHtml({
+      html: `<div>${element(DONUT_CHART)}${element(COMBO_CHART)}</div>`,
+    }),
     chartBlock(DONUT_CHART),
     chartBlock(COMBO_CHART),
   ].join("\n");

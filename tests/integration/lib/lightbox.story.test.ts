@@ -11,7 +11,13 @@ afterAll(holder.close);
 const WIDE_VIEWPORT = { width: 900, height: 600 };
 
 /** ライトボックスのストーリーを開く */
-const open = (id: string, viewport = WIDE_VIEWPORT): Promise<Page> => {
+const open = ({
+  id,
+  viewport = WIDE_VIEWPORT,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
   return holder.openStory(`parts-lightbox--${id}`, viewport);
 };
 
@@ -53,7 +59,7 @@ const readTools = async (page: Page) => {
 // 15 枚の 3 枚目は、全体が収まる倍率で前後のボタンと縮小を押せ、移動のボタンを出さない（Middle）
 test("test_middle", async () => {
   // 準備・実行
-  const page = await open("middle");
+  const page = await open({ id: "middle" });
   // 検証
   const tools = await readTools(page);
   expect(tools.label).toBe("画像の拡大");
@@ -92,7 +98,7 @@ test("test_middle", async () => {
 // 1 枚目は、前の画像のボタンを押せない（First）
 test("test_first", async () => {
   // 準備・実行
-  const tools = await readTools(await open("first"));
+  const tools = await readTools(await open({ id: "first" }));
   // 検証
   expect(tools.count).toBe("1 / 15");
   expect(tools.prevDisabled).toBe(true);
@@ -102,7 +108,7 @@ test("test_first", async () => {
 // 最後の画像は、次の画像のボタンを押せない（Last）
 test("test_last", async () => {
   // 準備・実行
-  const tools = await readTools(await open("last"));
+  const tools = await readTools(await open({ id: "last" }));
   // 検証
   expect(tools.count).toBe("15 / 15");
   expect(tools.prevDisabled).toBe(false);
@@ -112,7 +118,7 @@ test("test_last", async () => {
 // 画像が 1 枚のときは、前後のボタンと枚数を出さない（Single）
 test("test_single", async () => {
   // 準備・実行
-  const tools = await readTools(await open("single"));
+  const tools = await readTools(await open({ id: "single" }));
   // 検証
   expect(tools.navVisible).toBe(false);
   expect(tools.closeLabel).toBe("拡大を閉じる");
@@ -122,7 +128,7 @@ test("test_single", async () => {
 // 250% に拡大したときは、上の帯のボタンの並びを Middle と同じにし、画像の場所にスクリーンリーダー向けの名前を付ける（Zoomed）
 test("test_zoomed", async () => {
   // 準備・実行
-  const page = await open("zoomed");
+  const page = await open({ id: "zoomed" });
   // 検証
   const tools = await readTools(page);
   expect(tools.zoomText).toBe("250%");
@@ -152,7 +158,7 @@ test("test_zoomed", async () => {
 // 上限（全体が収まる倍率の 5 倍）の 500% では、拡大を押せない（Max）
 test("test_max", async () => {
   // 準備・実行
-  const tools = await readTools(await open("max"));
+  const tools = await readTools(await open({ id: "max" }));
   // 検証
   expect(tools.zoomText).toBe("500%");
   expect(tools.inDisabled).toBe(true);
@@ -163,7 +169,10 @@ test("test_max", async () => {
 // 長いキャプションは、画面の幅の中で折り返す（LongCaption）
 test("test_long_caption", async () => {
   // 準備・実行
-  const page = await open("long-caption", { width: 420, height: 600 });
+  const page = await open({
+    id: "long-caption",
+    viewport: { width: 420, height: 600 },
+  });
   // 検証
   const caption = await page.evaluate(() => {
     const element = document.querySelector(
@@ -191,7 +200,10 @@ test("test_long_caption", async () => {
 test("test_narrow", async () => {
   // 準備・実行
   // ストーリーは幅 390px の枠で描くため、描く先の要素の余白を加算した幅の画面で開く
-  const page = await open("narrow", { width: 480, height: 600 });
+  const page = await open({
+    id: "narrow",
+    viewport: { width: 480, height: 600 },
+  });
   // 検証
   const layout = await page.evaluate(() => {
     const head = document.querySelector(".mdmark-lightbox-head") as HTMLElement;

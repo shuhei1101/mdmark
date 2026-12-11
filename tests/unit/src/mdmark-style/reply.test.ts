@@ -41,7 +41,13 @@ const ALL_PARTS = {
 const ENGINE_NODE = { type: "engine", ref: 1 };
 
 /** 返答の描画の入力を作る */
-const replyEvent = (text: string, requestId = "r1") => ({
+const replyEvent = ({
+  text,
+  requestId = "r1",
+}: {
+  text: string;
+  requestId?: string;
+}) => ({
   component: "AssistantMessage" as const,
   props: { text, isFirstOfReply: true },
   surface: "terminal" as const,
@@ -95,7 +101,7 @@ test("test_render_reply_when_disabled", async () => {
   });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderReply($, replyEvent("## 見出し"), next);
+  const node = await renderReply($, replyEvent({ text: "## 見出し" }), next);
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -109,7 +115,7 @@ test("test_render_reply_when_over_limit", async () => {
   const rows = Array.from({ length: 10_000 }, (...[_, i]) => `| ${i} | x |`);
   const text = ["| a | b |", "| --- | --- |", ...rows].join("\n");
   // 実行
-  const node = await renderReply($, replyEvent(text), next);
+  const node = await renderReply($, replyEvent({ text }), next);
   // 検証
   expect(node).toBe(ENGINE_NODE);
 });
@@ -121,7 +127,7 @@ test("test_render_reply_when_settings_broken", async () => {
   const $ = createFakeEngine({ files: { [CONFIG]: "global: [" } });
   const next = vi.fn(async () => ENGINE_NODE);
   // 実行
-  const node = await renderReply($, replyEvent("## a"), next);
+  const node = await renderReply($, replyEvent({ text: "## a" }), next);
   // 検証
   expect(node).toBe(ENGINE_NODE);
   expect($.ui.log).toHaveBeenCalledTimes(1);
@@ -356,8 +362,8 @@ test("test_render_fold_when_other_block", async () => {
       "",
       "<!-- /details -->",
     ].join("\n");
-  const first = replyEvent(blockOf("一つ目"), "same");
-  const second = replyEvent(blockOf("二つ目"), "same");
+  const first = replyEvent({ text: blockOf("一つ目"), requestId: "same" });
+  const second = replyEvent({ text: blockOf("二つ目"), requestId: "same" });
   // 実行
   const drawnFirst = await renderReply($, first, next);
   const [button] = findNodes({

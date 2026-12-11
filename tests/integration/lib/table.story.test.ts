@@ -2393,10 +2393,7 @@ const tableAxeViolations = async ({
     const axe = (
       window as unknown as {
         axe: {
-          run: (
-            context: Element,
-            options: object,
-          ) => Promise<{
+          run: (...args: [context: Element, options: object]) => Promise<{
             violations: Array<{ nodes: Array<{ target: string[] }> }>;
           }>;
         };

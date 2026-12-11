@@ -4118,7 +4118,13 @@ const attachedTable = async (
 };
 
 /** ドロワーの候補の文字（`shownOnly` のときは見えている候補だけ）を並んだ順に返却する */
-const drawerCandidates = (drawer: HTMLElement, shownOnly = false): string[] => {
+const drawerCandidates = ({
+  drawer,
+  shownOnly = false,
+}: {
+  drawer: HTMLElement;
+  shownOnly?: boolean;
+}): string[] => {
   return [...drawer.querySelectorAll<HTMLElement>(".mdmark-filter-options li")]
     .filter((item) => !shownOnly || !item.hidden)
     .map((item) => item.textContent?.trim() ?? "");
@@ -4174,7 +4180,7 @@ test("test_attach_tables_when_array_values_rendered", async () => {
   });
   // 実行
   const { drawer } = openDrawer(root);
-  const candidates = drawerCandidates(drawer);
+  const candidates = drawerCandidates({ drawer });
   findCheckbox({ drawer, text: "表" }).click();
   // 検証
   expect(candidates).toEqual(["設計", "表", "図"]);
@@ -4205,7 +4211,7 @@ test("test_attach_tables_when_filter_options", async () => {
   });
   // 実行
   const { drawer } = openDrawer(root);
-  const opened = drawerCandidates(drawer);
+  const opened = drawerCandidates({ drawer });
   const search = drawer.querySelector<HTMLInputElement>(
     ".mdmark-filter-search",
   );
@@ -4216,7 +4222,7 @@ test("test_attach_tables_when_filter_options", async () => {
   search.dispatchEvent(new Event("input", { bubbles: true }));
   // 検証
   expect(opened).toEqual(["未着手", "進行中", "完了", "archived", "blocked"]);
-  expect(drawerCandidates(drawer, true)).toEqual(["進行中"]);
+  expect(drawerCandidates({ drawer, shownOnly: true })).toEqual(["進行中"]);
 });
 
 // 数値の列の候補を、数を文字にした値で `data-filter-options` と照合して並べる（正常系）
@@ -4235,7 +4241,7 @@ test("test_attach_tables_when_filter_options_numbers", async () => {
   // 実行
   const { drawer } = openDrawer(root);
   // 検証
-  expect(drawerCandidates(drawer)).toEqual(["3", "1", "2", "10"]);
+  expect(drawerCandidates({ drawer })).toEqual(["3", "1", "2", "10"]);
 });
 
 /** 状態の列の値ごとの並べ替えの順の data-sort-order の値 */

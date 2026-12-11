@@ -19,15 +19,15 @@ const reasonOf = (error: unknown): string => {
 
 /** 時刻を手元の時刻の `yyyymmddHHMMSS` にする */
 const stamp = (now: Date): string => {
-  const pad = (value: number, length = 2) =>
+  const pad = ({ value, length = 2 }: { value: number; length?: number }) =>
     String(value).padStart(length, "0");
   return [
-    pad(now.getFullYear(), 4),
-    pad(now.getMonth() + 1),
-    pad(now.getDate()),
-    pad(now.getHours()),
-    pad(now.getMinutes()),
-    pad(now.getSeconds()),
+    pad({ value: now.getFullYear(), length: 4 }),
+    pad({ value: now.getMonth() + 1 }),
+    pad({ value: now.getDate() }),
+    pad({ value: now.getHours() }),
+    pad({ value: now.getMinutes() }),
+    pad({ value: now.getSeconds() }),
   ].join("");
 };
 

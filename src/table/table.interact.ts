@@ -2045,7 +2045,9 @@ const attachTable = ({
   /** 押した要素の selector と、その要素での動き。動きが偽を返却したら、次の selector を探す */
   const clickActions: Array<{
     selector: string;
-    run: (element: HTMLElement, cell: HTMLTableCellElement | null) => boolean;
+    run: (
+      ...args: [element: HTMLElement, cell: HTMLTableCellElement | null]
+    ) => boolean;
   }> = [
     {
       selector: ".mdmark-sort",

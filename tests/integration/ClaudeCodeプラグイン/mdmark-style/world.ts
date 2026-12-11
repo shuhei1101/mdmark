@@ -77,7 +77,13 @@ const dirOf = (path: string): string =>
   path.slice(0, path.lastIndexOf("/")) || "/";
 
 /** `files` の中で、フォルダの直下にあるファイルとフォルダ */
-const listOf = (files: Record<string, string>, dir: string) => {
+const listOf = ({
+  files,
+  dir,
+}: {
+  files: Record<string, string>;
+  dir: string;
+}) => {
   const names = new Map<string, "file" | "dir">();
   for (const path of Object.keys(files)) {
     if (!path.startsWith(`${dir}/`)) {
@@ -95,38 +101,46 @@ const listOf = (files: Record<string, string>, dir: string) => {
 };
 
 /** フォルダとして扱うパスか（`files` のどれかの親） */
-const isDir = (files: Record<string, string>, path: string): boolean =>
-  Object.keys(files).some((file) => dirOf(file).startsWith(path));
+const isDir = ({
+  files,
+  path,
+}: {
+  files: Record<string, string>;
+  path: string;
+}): boolean => Object.keys(files).some((file) => dirOf(file).startsWith(path));
 
 /**
  * Claude Code の代わりに、mod が呼ぶファイル・環境変数・プロジェクト・設定・ログ・コピーを回答する。
  * `files` に無いパスは無いファイルとして回答する
  */
-export const installWorld = (
-  on: On,
-  options: { files: Record<string, string>; theme?: string },
-): Recorded => {
+export const installWorld = ({
+  on,
+  options,
+}: {
+  on: On;
+  options: { files: Record<string, string>; theme?: string };
+}): Recorded => {
   const { files, theme = "dark" } = options;
   const recorded: Recorded = { logs: [], copies: [] };
   mock.env(on, { HOME: HOME });
-  on("fs.exists", (_, e) => ({
-    value: e.path in files || isDir(files, e.path),
+  on("fs.exists", (...[_, e]) => ({
+    value: e.path in files || isDir({ files, path: e.path }),
   }));
-  on("fs.read", (_, e) => {
+  on("fs.read", (...[_, e]) => {
     const text = files[e.path];
     if (text === undefined) {
       throw new Error(`ENOENT: ${e.path}`);
     }
     return { value: text };
   });
-  on("fs.list", (_, e) => ({ value: listOf(files, e.path) }));
+  on("fs.list", (...[_, e]) => ({ value: listOf({ files, dir: e.path }) }));
   on("session.root", () => ({ value: PROJECT_ROOT }));
   on("settings.read", () => ({ value: { theme } }));
-  on("ui.log", (_, e) => {
+  on("ui.log", (...[_, e]) => {
     recorded.logs.push({ text: e.text, to: e.to });
     return { value: undefined };
   });
-  on("ui.copy", (_, e) => {
+  on("ui.copy", (...[_, e]) => {
     recorded.copies.push(e.text);
     return { value: { isCopied: true } };
   });
@@ -142,17 +156,22 @@ export type DrawnNode = {
 };
 
 /** `ui.drawn()` の部品の木から、条件に合う要素を文書の順に集める */
-export const nodesOf = (
-  node: unknown,
-  match: (node: DrawnNode) => boolean,
-): DrawnNode[] => {
+export const nodesOf = ({
+  node,
+  match,
+}: {
+  node: unknown;
+  match: (node: DrawnNode) => boolean;
+}): DrawnNode[] => {
   if (typeof node !== "object" || node === null || !("type" in node)) {
     return [];
   }
   const drawn = node as DrawnNode;
   return [
     ...(match(drawn) ? [drawn] : []),
-    ...(drawn.children ?? []).flatMap((child) => nodesOf(child, match)),
+    ...(drawn.children ?? []).flatMap((child) =>
+      nodesOf({ node: child, match }),
+    ),
   ];
 };
 
@@ -266,9 +285,14 @@ export const allTexts = (node: unknown): string[] => {
 };
 
 /** 文字が一致する最初の Text の属性（無ければ空） */
-export const textProps = (
-  tree: unknown,
-  text: string,
-): Record<string, unknown> =>
-  nodesOf(tree, (node) => node.type === "Text" && textOf(node) === text)[0]
-    ?.props ?? {};
+export const textProps = ({
+  tree,
+  text,
+}: {
+  tree: unknown;
+  text: string;
+}): Record<string, unknown> =>
+  nodesOf({
+    node: tree,
+    match: (node) => node.type === "Text" && textOf(node) === text,
+  })[0]?.props ?? {};

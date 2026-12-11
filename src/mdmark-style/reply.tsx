@@ -106,7 +106,9 @@ export const renderFold = (options: {
 };
 
 /** 表の罫線の 1 行 */
-const ruleLine = (widths: number[], [left, middle, right]: string[]): string =>
+const ruleLine = (
+  ...[widths, [left, middle, right]]: [widths: number[], arg1: string[]]
+): string =>
   `${left}${widths.map((width) => "─".repeat(width + 2)).join(middle)}${right}`;
 
 /** 表の行（折り返したセル）を、行ごとの文字列にする */

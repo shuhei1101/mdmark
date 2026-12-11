@@ -63,7 +63,7 @@ const readLineNumbers = (options: {
     return numbers;
   }
   const last = lineStart + lineCount - 1;
-  entries.forEach((entry: LineEntry, index) => {
+  entries.forEach((...[entry, index]: [entry: LineEntry, index: number]) => {
     const label = `${key}[${index}]`;
     const from = typeof entry === "number" ? entry : Number(entry.from);
     const to =

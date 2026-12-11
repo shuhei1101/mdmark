@@ -53,7 +53,13 @@ export const renderDiffBlock = (options: {
   }
   const withStartTag = html.replace(
     ROW_START_TAG,
-    (_match, name: string, attributes: string) =>
+    (
+      ...[_match, name, attributes]: [
+        _match: string,
+        name: string,
+        attributes: string,
+      ]
+    ) =>
       `<${name}${addClassAndKind({ attributes, kind })}>${unit === "item" ? marks : ""}`,
   );
   if (unit === "item") {

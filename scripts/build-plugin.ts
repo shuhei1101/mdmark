@@ -78,14 +78,18 @@ export const checkGuideSource = async (options: {
   // 行ごとに、指すページが作業ツリーにあるかを確認する
   const guides = (raw as { guides?: unknown } | null)?.guides;
   if (Array.isArray(guides)) {
-    guides.forEach((item: { page?: unknown } | null, position) => {
-      const page = item?.page;
-      if (typeof page === "string" && !existsSync(join(root, page))) {
-        problems.push(
-          `${GUIDE_SOURCE}:guides[${position}].page: ${page} が無い`,
-        );
-      }
-    });
+    guides.forEach(
+      (
+        ...[item, position]: [item: { page?: unknown } | null, position: number]
+      ) => {
+        const page = item?.page;
+        if (typeof page === "string" && !existsSync(join(root, page))) {
+          problems.push(
+            `${GUIDE_SOURCE}:guides[${position}].page: ${page} が無い`,
+          );
+        }
+      },
+    );
   }
   return { entries, problems };
 };

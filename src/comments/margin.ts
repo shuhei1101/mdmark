@@ -205,7 +205,7 @@ export const attachMarginMarkers = (options: {
       markers[Math.min(focused, markers.length - 1)]?.focus();
     }
     const markerSize = markers[0]?.offsetHeight ?? 0;
-    layoutMarkers({ lines, markerSize }).forEach(({ center }, index) => {
+    layoutMarkers({ lines, markerSize }).forEach((...[{ center }, index]) => {
       const marker = markers[index];
       if (marker) {
         marker.style.top = `${center}px`;

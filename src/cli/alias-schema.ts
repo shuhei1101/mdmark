@@ -76,7 +76,9 @@ const requiredMessage = ({
 /** Schema のキーワードごとの、ずれの文言の作り方（`label` は場所の `title` を括弧で囲んだもの） */
 const KEYWORD_MESSAGES: Record<
   string,
-  (where: string, label: string, params: Record<string, unknown>) => string
+  (
+    ...args: [where: string, label: string, params: Record<string, unknown>]
+  ) => string
 > = {
   type: (...[where, label, params]) =>
     `\`${where}\`${label}は${TYPE_NAMES[String(params.type)] ?? String(params.type)}にしてください。`,

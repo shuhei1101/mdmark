@@ -221,7 +221,7 @@ export const renderViewBoard = (props: {
         : FALLBACK_VALUE_ICON;
     const label = escapeHtml(value);
     const cards = indexes
-      .map(({ row, index }, position) =>
+      .map((...[{ row, index }, position]) =>
         renderCard({
           columns,
           row,

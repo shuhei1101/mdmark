@@ -809,7 +809,13 @@ export class MdmarkCommentListElement extends BaseElement {
   }
 
   /** 要素から `CustomEvent` を送信し、取り消されなかったかを返却する */
-  #send<T>(type: string, detail: T, cancelable = false): boolean {
+  #send<T>(
+    ...[type, detail, cancelable = false]: [
+      type: string,
+      detail: T,
+      cancelable?: boolean,
+    ]
+  ): boolean {
     return this.dispatchEvent(
       new CustomEvent<T>(type, {
         detail,

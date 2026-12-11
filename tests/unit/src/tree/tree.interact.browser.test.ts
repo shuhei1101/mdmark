@@ -27,7 +27,13 @@ const markdownOf = (...lines: string[]): string => {
 };
 
 /** 描いた要素の中の `index` 番目のファイルツリーを返却する */
-const treeOf = (root: HTMLElement, index = 0): HTMLElement => {
+const treeOf = ({
+  root,
+  index = 0,
+}: {
+  root: HTMLElement;
+  index?: number;
+}): HTMLElement => {
   const tree = root.querySelectorAll<HTMLElement>("div.mdmark-tree")[index];
   if (!tree) {
     throw new Error(`ファイルツリーが無い: ${index}`);
@@ -123,7 +129,7 @@ test("test_attach_file_trees", async () => {
   // 実行
   detachers.push(attachFileTrees({ root }));
   // 検証
-  const tree = treeOf(root);
+  const tree = treeOf({ root });
   expect(
     tree.querySelector(":scope > .mdmark-code-bar")?.textContent,
   ).toContain("tree");
@@ -160,17 +166,17 @@ test("test_attach_file_trees_when_open", async () => {
   detachers.push(attachFileTrees({ root }));
   // 検証
   const names = ["app/", "src/", "parts/"];
-  expect(expandedOf({ tree: treeOf(root, 0), names })).toEqual([
+  expect(expandedOf({ tree: treeOf({ root, index: 0 }), names })).toEqual([
     "true",
     "true",
     "false",
   ]);
-  expect(expandedOf({ tree: treeOf(root, 1), names })).toEqual([
+  expect(expandedOf({ tree: treeOf({ root, index: 1 }), names })).toEqual([
     "true",
     "true",
     "true",
   ]);
-  expect(treeOf(root, 1).querySelector("ul[hidden]")).toBeNull();
+  expect(treeOf({ root, index: 1 }).querySelector("ul[hidden]")).toBeNull();
 });
 
 // 押すとそのフォルダだけを、Shift を押しながらなら入れ子も開閉する（正常系）
@@ -181,7 +187,7 @@ test("test_attach_file_trees_when_toggled", async () => {
     markdownOf('<!-- tree: {"depth": "all"} -->', "", ...NESTED_TREE),
   );
   detachers.push(attachFileTrees({ root }));
-  const tree = treeOf(root);
+  const tree = treeOf({ root });
   const names = ["app/", "src/", "parts/"];
   // 実行
   toggleOf({ tree, name: "src/" }).click();
@@ -206,7 +212,7 @@ test("test_attach_file_trees_when_found", async () => {
     markdownOf('<!-- tree: {"depth": 1} -->', "", ...NESTED_TREE),
   );
   detachers.push(attachFileTrees({ root }));
-  const tree = treeOf(root);
+  const tree = treeOf({ root });
   const button = toggleOf({ tree, name: "src/" });
   const list = nestedListOf(button);
   expect(button.getAttribute("aria-expanded")).toBe("false");
@@ -230,7 +236,7 @@ test("test_attach_file_trees_when_copied", async () => {
     markdownOf("```tree", ...COPY_SOURCE.split("\n"), "```"),
   );
   detachers.push(attachFileTrees({ root }));
-  const tree = treeOf(root);
+  const tree = treeOf({ root });
   const button = copyButtonOf(tree);
   // 実行
   button.click();
@@ -265,7 +271,7 @@ test("test_attach_file_trees_when_copy_denied", async () => {
     markdownOf("```tree", ...COPY_SOURCE.split("\n"), "```"),
   );
   detachers.push(attachFileTrees({ root }));
-  const tree = treeOf(root);
+  const tree = treeOf({ root });
   const button = copyButtonOf(tree);
   try {
     // 実行
@@ -305,7 +311,7 @@ test("test_attach_file_trees_when_detached", async () => {
     markdownOf('<!-- tree: {"depth": 1} -->', "", ...NESTED_TREE),
   );
   const detach = attachFileTrees({ root });
-  const tree = treeOf(root);
+  const tree = treeOf({ root });
   expect(tree.querySelector("ul[hidden]")).not.toBeNull();
   // 実行: コピーのボタンを押してすぐ削除し、2 秒進める
   copyButtonOf(tree).click();
@@ -325,14 +331,14 @@ test("test_attach_file_trees_when_states", async () => {
   const markdown = markdownOf(...NESTED_TREE);
   const first = createRoot(markdown).root;
   const detachFirst = attachFileTrees({ root: first, states });
-  toggleOf({ tree: treeOf(first), name: "src/" }).click();
+  toggleOf({ tree: treeOf({ root: first }), name: "src/" }).click();
   detachFirst();
   first.remove();
   const { root } = createRoot(markdown);
   // 実行
   const detach = attachFileTrees({ root, states });
   // 検証: src/ は押した後の閉じた状態で始まる
-  const tree = treeOf(root);
+  const tree = treeOf({ root });
   expect(expandedOf({ tree, names: ["app/", "src/"] })).toEqual([
     "true",
     "false",
@@ -349,6 +355,6 @@ test("test_attach_file_trees_when_states", async () => {
   detachers.push(attachFileTrees({ root: changed, states }));
   // 検証: マーカーのとおり app/ だけが開く
   expect(
-    expandedOf({ tree: treeOf(changed), names: ["app/", "src/"] }),
+    expandedOf({ tree: treeOf({ root: changed }), names: ["app/", "src/"] }),
   ).toEqual(["true", "false"]);
 });

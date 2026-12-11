@@ -136,7 +136,7 @@ export const checkSelectionActions = (
   const actions: Array<MdmarkSelectionAction & { index: number }> = [];
   const errors: string[] = [];
   const ids = new Set<string>();
-  value.forEach((item: unknown, index) => {
+  value.forEach((...[item, index]: [item: unknown, index: number]) => {
     const name = `selectionActions[${index}]`;
     if (typeof item !== "object" || item === null) {
       errors.push(name);

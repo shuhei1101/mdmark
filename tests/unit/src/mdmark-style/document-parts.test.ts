@@ -48,7 +48,13 @@ const contextOf = ($: ReturnType<typeof createFakeEngine>) => ({
 });
 
 /** 段落のブロック */
-const paragraph = (markdown: string, line = 1) => ({
+const paragraph = ({
+  markdown,
+  line = 1,
+}: {
+  markdown: string;
+  line?: number;
+}) => ({
   kind: "markdown" as const,
   line,
   markdown,
@@ -78,7 +84,12 @@ test("test_render_steps", async () => {
   const block = {
     kind: "steps" as const,
     line: 1,
-    steps: { items: [[paragraph("依存を入れる")], [paragraph("ビルドする")]] },
+    steps: {
+      items: [
+        [paragraph({ markdown: "依存を入れる" })],
+        [paragraph({ markdown: "ビルドする" })],
+      ],
+    },
   };
   // 実行
   const node = renderSteps({ block, context: contextOf($), renderBody });
@@ -163,8 +174,11 @@ test("test_render_stack_tabs", async () => {
     stack: {
       kind: "tabs" as const,
       sections: [
-        { title: "macOS", body: [paragraph("brew で入れる。")] },
-        { title: "Windows", body: [paragraph("winget で入れる。")] },
+        { title: "macOS", body: [paragraph({ markdown: "brew で入れる。" })] },
+        {
+          title: "Windows",
+          body: [paragraph({ markdown: "winget で入れる。" })],
+        },
       ],
     },
   };
@@ -200,8 +214,14 @@ test("test_render_stack_compare", async () => {
     stack: {
       kind: "compare" as const,
       sections: [
-        { title: "変更前", body: [paragraph("書き込みは 2 回。")] },
-        { title: "変更後", body: [paragraph("書き込みは 1 回。")] },
+        {
+          title: "変更前",
+          body: [paragraph({ markdown: "書き込みは 2 回。" })],
+        },
+        {
+          title: "変更後",
+          body: [paragraph({ markdown: "書き込みは 1 回。" })],
+        },
       ],
     },
   };
@@ -235,8 +255,8 @@ test("test_render_stack_columns", async () => {
     stack: {
       kind: "columns" as const,
       sections: [
-        { body: [paragraph("左の列")] },
-        { body: [paragraph("右の列")] },
+        { body: [paragraph({ markdown: "左の列" })] },
+        { body: [paragraph({ markdown: "右の列" })] },
       ],
     },
   };

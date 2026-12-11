@@ -70,7 +70,7 @@ const setUp = async (options: { count?: number; width?: number } = {}) => {
 };
 
 /** 押して離す（離す位置は押した位置から `dx` だけ右） */
-const press = (target: Element, dx = 0) => {
+const press = ({ target, dx = 0 }: { target: Element; dx?: number }) => {
   target.dispatchEvent(
     new PointerEvent("pointerdown", {
       bubbles: true,
@@ -181,17 +181,17 @@ test("test_attach_band_when_stopped_outside", async () => {
   const stops = () => applied.filter((value) => value === undefined).length;
   // 実行・検証: 帯のタイトルを押す
   segment(1).click();
-  press(root.querySelector(".map-band-title") as HTMLElement);
+  press({ target: root.querySelector(".map-band-title") as HTMLElement });
   expect(stops()).toBe(1);
   // 実行・検証: 図の枠の空いた場所で 2px 動かして離す
   segment(1).click();
-  press(stage, 2);
+  press({ target: stage, dx: 2 });
   expect(stops()).toBe(2);
   // 実行・検証: 4px・10px 動かして離す、ノードの上で押して離す
   segment(1).click();
-  press(stage, 4);
-  press(stage, 10);
-  press(node);
+  press({ target: stage, dx: 4 });
+  press({ target: stage, dx: 10 });
+  press({ target: node });
   expect(stops()).toBe(2);
 });
 

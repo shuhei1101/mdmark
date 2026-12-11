@@ -871,7 +871,13 @@ const mapLines = (options: {
 ];
 
 /** `docs/a.mark.md` だけを索引に持つフォルダを作る */
-const createMapDir = async (a: string[], config = ""): Promise<string> => {
+const createMapDir = async ({
+  a,
+  config = "",
+}: {
+  a: string[];
+  config?: string;
+}): Promise<string> => {
   const dir = await createTempDir();
   await runCli({ args: ["init", dir], cwd: dir });
   const base = await readFile(join(dir, "mdmark.config.yaml"), "utf8");
@@ -1259,7 +1265,7 @@ test("test_normal_when_map_data_drift", async () => {
     "",
   ];
   expect(a.indexOf("<!-- map -->") + 1).toBe(20);
-  const dir = await createMapDir(a);
+  const dir = await createMapDir({ a });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });
@@ -1332,7 +1338,7 @@ test("test_normal_when_map_er_state_data_drift", async () => {
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([10, 27]);
-  const dir = await createMapDir(a);
+  const dir = await createMapDir({ a });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });
@@ -1431,7 +1437,7 @@ test("test_normal_when_map_class_arch_c4_data_drift", async () => {
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([10, 27, 42, 57]);
-  const dir = await createMapDir(a);
+  const dir = await createMapDir({ a });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });
@@ -1507,9 +1513,9 @@ test("test_normal_when_map_config_drift", async () => {
     }),
     "",
   ];
-  const dir = await createMapDir(
+  const dir = await createMapDir({
     a,
-    [
+    config: [
       "map:",
       "  node_fit: tall",
       "  kinds:",
@@ -1518,7 +1524,7 @@ test("test_normal_when_map_config_drift", async () => {
       "      icon: no-such-icon",
       "",
     ].join("\n"),
-  );
+  });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });
@@ -1799,7 +1805,7 @@ test("test_normal_when_map_mindmap_data_drift", async () => {
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([12, 26]);
-  const dir = await createMapDir(a);
+  const dir = await createMapDir({ a });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });
@@ -1902,7 +1908,7 @@ test("test_normal_when_map_axis_grid_data_drift", async () => {
     line.startsWith("<!-- map-data") ? [index + 1] : [],
   );
   expect(data).toEqual([14, 27, 38, 50]);
-  const dir = await createMapDir(a);
+  const dir = await createMapDir({ a });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });
@@ -1954,7 +1960,7 @@ test("test_normal_when_map_node_id_link_checked", async () => {
     "",
   ];
   expect(a[9]).toContain("javascript:");
-  const dir = await createMapDir(a);
+  const dir = await createMapDir({ a });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });
@@ -2047,7 +2053,7 @@ test("test_normal_when_map_changes_drift", async () => {
   expect(a[9]).toContain("ghost");
   expect(a[26]).toContain('"1"');
   expect(a[39]).toBe("<!-- map -->");
-  const dir = await createMapDir(a);
+  const dir = await createMapDir({ a });
   const before = await snapshotFiles({ dir, paths: MAP_FILES });
   // 実行
   const result = await runCli({ args: ["check"], cwd: dir });

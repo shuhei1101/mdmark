@@ -22,7 +22,7 @@ export type MermaidModule = {
   /** ページの中で 1 つの mermaid の設定を置き換える */
   initialize: (config: Record<string, unknown>) => void;
   /** ソースを SVG の文字列にする。解釈できないソースは例外で拒否する */
-  render: (id: string, source: string) => Promise<{ svg: string }>;
+  render: (...args: [id: string, source: string]) => Promise<{ svg: string }>;
 };
 
 /** ガントチャートを描く幅の下限（px）。目盛りの日付が重ならない幅 */

@@ -92,7 +92,13 @@ const inquiryHint = (): { nodes: Array<{ id: string; hint?: string }> } => {
 export const INQUIRY_HINT_TEXT: string = JSON.stringify(inquiryHint(), null, 2);
 
 /** `<!-- html -->` の範囲に、`html` のコードブロック 1 つを配置した文書にする。`head` は文書の先頭に配置する行（マーカーなど） */
-export const wrapHtml = (html: string, head = ""): string => {
+export const wrapHtml = ({
+  html,
+  head = "",
+}: {
+  html: string;
+  head?: string;
+}): string => {
   return [
     ...(head === "" ? [] : [head, ""]),
     "<!-- html -->",

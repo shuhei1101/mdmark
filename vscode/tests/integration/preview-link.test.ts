@@ -47,7 +47,7 @@ const openLinkGuide = async () => {
   const editor = await openMarkdown("guide.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   return { editor, record };
 };
 
@@ -151,7 +151,7 @@ suite("プレビューのリンクを開く", () => {
     const editor = await openMarkdown("long.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const headingTop = async () =>
       (await inspect({ selector: "h2" })).find((item) =>
         item.text.includes("末尾"),
@@ -213,7 +213,7 @@ suite("プレビューのリンクを開く", () => {
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const sectionBody = async (id = "導入") =>
       (await inspect({ selector: `[id="section-${id}"]` }))[0];
     assert.ok(
@@ -296,7 +296,7 @@ suite("プレビューのリンクを開く", () => {
     await openMarkdown("flow.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const rendersBefore = renders(record).length;
     const linkOf = (id: string) =>
       `[data-node="${id}"] a.mdmark-diagram-node-link`;

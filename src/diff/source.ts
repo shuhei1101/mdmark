@@ -43,7 +43,7 @@ export const checkRevisions = (value: unknown): DiffRevision[] => {
     throw new TypeError("リビジョンの一覧が配列ではない");
   }
   const ids = new Set<string>();
-  value.forEach((item: unknown, position) => {
+  value.forEach((...[item, position]: [item: unknown, position: number]) => {
     const revision = (item ?? {}) as Record<string, unknown>;
     if (typeof revision.id !== "string" || revision.id === "") {
       throw new TypeError(

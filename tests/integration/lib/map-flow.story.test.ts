@@ -22,7 +22,13 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 720 };
 
 /** map の構成図のストーリーを開く */
-const openMap = (id: string, viewport = WIDE): Promise<Page> => {
+const openMap = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
   return holder.openStory(`parts-mapflow--${id}`, viewport);
 };
 
@@ -72,7 +78,7 @@ const rectOf = ({ page, selector }: { page: Page; selector: string }) => {
 // 入れ子のグループと色を持つグループを面で重ね、凡例を出さず、全てのノードに高さ 24px の種類の行を置く（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openMap("default");
+  const page = await openMap({ id: "default" });
   // 検証
   const groups = await page
     .locator(".map-group")
@@ -127,7 +133,7 @@ test("test_default", async () => {
 // 中へ入ると外の要素を薄くし、入ったグループのタイトルをボタンでない文字にする（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openMap("entered");
+  const page = await openMap({ id: "entered" });
   // 検証
   const marks = await marksOf(page);
   const faded = marks.filter((mark) => mark.faded).map((mark) => mark.id);
@@ -152,7 +158,7 @@ test("test_entered", async () => {
 // グループを閉じると、開くボタンを持つ二重の枠線のノードにし、タイトルの行の下に数の行を重ねずに置き、そこへの線を 1 本にまとめて本数とラベルを出さない（Collapsed）
 test("test_collapsed", async () => {
   // 準備・実行
-  const page = await openMap("collapsed");
+  const page = await openMap({ id: "collapsed" });
   // 検証
   const closed = page.locator('.map-closed-group[data-group="read"]');
   await expect(closed.count()).resolves.toBe(1);
@@ -191,7 +197,7 @@ test("test_collapsed", async () => {
 // ノードを 1 つ選ぶと、そのノードとその線のほか（線の相手のノードを含む）を薄くし、その線にデータの印を流す（SelectedOne）
 test("test_selected_one", async () => {
   // 準備・実行
-  const page = await openMap("selected-one");
+  const page = await openMap({ id: "selected-one" });
   // 検証
   const marks = await marksOf(page);
   const mount = marks.find((mark) => mark.id === "mount");
@@ -229,7 +235,7 @@ test("test_selected_one", async () => {
 // ノードを 2 つ選ぶと、選んだノードどうしの線だけを残す（SelectedTwo）
 test("test_selected_two", async () => {
   // 準備・実行
-  const page = await openMap("selected-two");
+  const page = await openMap({ id: "selected-two" });
   // 検証
   const marks = await marksOf(page);
   const kept = marks
@@ -244,7 +250,7 @@ test("test_selected_two", async () => {
 // 案内の手順で強調したノードどうしの線のほかを薄くし、その線にデータの印を流す（Focused）
 test("test_focused", async () => {
   // 準備・実行
-  const page = await openMap("focused");
+  const page = await openMap({ id: "focused" });
   // 検証
   const marks = await marksOf(page);
   const kept = marks
@@ -262,7 +268,7 @@ test("test_focused", async () => {
 // 線の真ん中の区間をノードの上へ動かすと、線と矢じりがノードの上の辺に付く（WireReattached）
 test("test_wire_reattached", async () => {
   // 準備・実行
-  const page = await openMap("wire-reattached");
+  const page = await openMap({ id: "wire-reattached" });
   // 検証
   const end = await page
     .locator('path.mdmark-diagram-wire[data-wire="mount->marker"]')
@@ -291,7 +297,7 @@ test("test_wire_reattached", async () => {
 // map.node_fit が width のときは、名前の長いノードを幅 360px まで広げてから折り返す（NodeFitWidth）
 test("test_node_fit_width", async () => {
   // 準備・実行
-  const page = await openMap("node-fit-width");
+  const page = await openMap({ id: "node-fit-width" });
   // 検証
   const node = await rectOf({
     page,
@@ -310,7 +316,10 @@ test("test_node_fit_width", async () => {
 // 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openMap("narrow", { width: 390, height: 844 });
+  const page = await openMap({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
@@ -329,7 +338,7 @@ test("test_narrow", async () => {
 // リンク先を持つノードは、名前を本文のリンクと同じ色と下線にし、ノードの全体をリンクにして、説明のマーカーをリンクの後ろに置く（LinkedNode）
 test("test_linked_node", async () => {
   // 準備・実行
-  const page = await openMap("linked-node");
+  const page = await openMap({ id: "linked-node" });
   // 検証
   const node = page.locator('[data-node="mount"]');
   await expect(node.getAttribute("class")).resolves.toContain("has-link");
@@ -355,7 +364,7 @@ test("test_linked_node", async () => {
 // 説明を持つグループは、タイトルの右にノードと同じマーカーを持ち、説明を持たないグループには無い（GroupNote）
 test("test_group_note", async () => {
   // 準備・実行
-  const page = await openMap("group-note");
+  const page = await openMap({ id: "group-note" });
   // 検証
   const marker = page.locator(
     '.map-group[data-group="lib"] .map-group-head button.mdmark-diagram-group-info',
@@ -381,7 +390,7 @@ test("test_group_note", async () => {
 // ノードの右上とグループのタイトルの右の説明のマーカーは、押せる大きさ 24px 四方以上で描く（GroupNote）
 test("test_group_note_info_marker_size", async () => {
   // 準備・実行
-  const page = await openMap("group-note");
+  const page = await openMap({ id: "group-note" });
   // 検証
   await expectTargetSize({
     page,
@@ -397,7 +406,7 @@ test("test_group_note_info_marker_size", async () => {
 // 説明を持つノードの右上のマーカーは、ノードの種類の行の文字（アイコンと種類の名前）と名前の文字に重ならない（GroupNote）
 test("test_group_note_info_marker_not_overlapping", async () => {
   // 準備・実行
-  const page = await openMap("group-note");
+  const page = await openMap({ id: "group-note" });
   // 検証
   const nodes = await page
     .locator(".mdmark-diagram-stage .mdmark-diagram-node[data-node]")
@@ -454,7 +463,7 @@ test("test_group_note_info_marker_not_overlapping", async () => {
 // hints が false なら、説明を持つノード・グループ・線にマーカーとツールチップが無く、線のラベル・ノードの名前・グループのタイトルは描く（HintsOff）
 test("test_hints_off", async () => {
   // 準備・実行
-  const page = await openMap("hints-off");
+  const page = await openMap({ id: "hints-off" });
   // 検証
   await expect(page.locator(".mdmark-diagram-info").count()).resolves.toBe(0);
   await expect(page.locator("[data-tip-owner]").count()).resolves.toBe(0);
@@ -473,7 +482,7 @@ test("test_hints_off", async () => {
 // 開閉・中へ入るボタン、ノード、線の押せる帯は、スクリーンリーダー向けの名前とキーを持ち、ノードの名前の文字だけを選べる（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openMap("default");
+  const page = await openMap({ id: "default" });
   // 検証
   const read = page.locator('.map-group[data-group="read"]');
   await expect(
@@ -600,7 +609,7 @@ test("test_accessibility", async () => {
 // 同じ列の 3 つのノードから別のグループへ出る 3 本の線は、同じ向きの区間が同じ直線の上で重ならない（ParallelWires）
 test("test_parallel_wires", async () => {
   // 準備・実行
-  const page = await openMap("parallel-wires");
+  const page = await openMap({ id: "parallel-wires" });
   // 検証
   const wires = await page
     .locator(".map-wire-hits > .map-wire-hit[data-wire]")
@@ -615,7 +624,7 @@ test("test_parallel_wires", async () => {
 // 範囲の外の純粋な Mermaid の構成図は、種類を持たないノードの名前を上下の中央に描く（Plain）
 test("test_plain", async () => {
   // 準備・実行
-  const page = await openMap("plain");
+  const page = await openMap({ id: "plain" });
   // 検証: 分岐のノードは種類の行に分岐のアイコンを持つため、種類の行が空のノードだけを確かめる
   const offsets = await page
     .locator(
@@ -665,7 +674,7 @@ const nameFitOf = ({ page, node }: { page: Page; node: string }) => {
 // 種類の行を持ち名前が折り返すノードは、名前の行が全て入り、最後の行が下の余白より上にある（WrappedName）
 test("test_wrapped_name", async () => {
   // 準備・実行
-  const page = await openMap("wrapped-name");
+  const page = await openMap({ id: "wrapped-name" });
   // 検証
   const first = await nameFitOf({ page, node: "total" });
   expect(first.kind).toContain("処理");
@@ -682,7 +691,7 @@ test("test_wrapped_name", async () => {
 // 補足の changes を持つ構成図は、追加・変更・削除を色・破線・取り消し線・バッジで示す（PlannedChanges）
 test("test_planned_changes", async () => {
   // 準備・実行
-  const page = await openMap("planned-changes");
+  const page = await openMap({ id: "planned-changes" });
   // 検証
   const added = await resolveColorIn({
     page,
@@ -753,7 +762,7 @@ test("test_planned_changes", async () => {
 // style・classDef・linkStyle の色を適用した。ノード A の面と枠線が指定の色、D・E の面が classDef の色で文字が黒、2 本目の線が赤。ほかは map の配色（Styled）
 test("test_styled", async () => {
   // 準備・実行
-  const page = await openMap("styled");
+  const page = await openMap({ id: "styled" });
   // 検証
   const nodes = await page
     .locator(".mdmark-diagram-stage .mdmark-diagram-node[data-node]")
@@ -809,7 +818,7 @@ test("test_styled", async () => {
 // 端に丸・×を付けた線・見えない線でつないだノード・長さを指定した線と、平行四辺形・台形・二重の円・文書の形状のノード（WireEndsAndShapes）
 test("test_wire_ends_and_shapes", async () => {
   // 準備・実行
-  const page = await openMap("wire-ends-and-shapes");
+  const page = await openMap({ id: "wire-ends-and-shapes" });
   // 検証
   const ends = await page
     .locator(".mdmark-diagram-wires path.mdmark-diagram-wire[data-wire]")
@@ -877,7 +886,7 @@ test("test_wire_ends_and_shapes", async () => {
 // 1 つのノードの下の辺から 4 本、上の辺に 2 本の線が出入りし、端は辺の中点に集まらず相手の並びの順に 16px 間隔で並ぶ（SharedSide）
 test("test_shared_side", async () => {
   // 準備・実行
-  const page = await openMap("shared-side");
+  const page = await openMap({ id: "shared-side" });
   // 検証
   const ends = await page
     .locator("path.mdmark-diagram-wire[data-wire]")
@@ -922,7 +931,7 @@ test("test_shared_side", async () => {
 // 同じ辺から出る線の押せる範囲は区間ごとの帯で、線から離れたノードを含まず、axe の target-size の違反が無い（SharedSide）
 test("test_wire_hit_target_size", async () => {
   // 準備・実行
-  const page = await openMap("shared-side");
+  const page = await openMap({ id: "shared-side" });
   // 検証
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
 });
@@ -957,7 +966,7 @@ const UNPAINTED = ["", "none", "rgb(0, 0, 0)", "rgba(0, 0, 0, 0)"];
 // 1 つのノードから出る同じ長さの 3 本の線の印が、形状・色・速さで分かれ、ノードの下を通る（PacketVariety）
 test("test_packet_variety", async () => {
   // 準備・実行
-  const page = await openMap("packet-variety");
+  const page = await openMap({ id: "packet-variety" });
   // 検証
   const packets = await packetsOf(page);
   const first = (wire: string) =>
@@ -993,7 +1002,7 @@ test("test_packet_variety", async () => {
 // 塗り方ごとの印が、外側の縁・光を含めて形状の大きさに収まる（PacketFills）
 test("test_packet_fills", async () => {
   // 準備・実行
-  const page = await openMap("packet-fills");
+  const page = await openMap({ id: "packet-fills" });
   // 検証
   const packets = await packetsOf(page);
   const fills = new Set(packets.map((packet) => packet.fill));
@@ -1018,7 +1027,7 @@ test("test_packet_fills", async () => {
 // 色合いごとに、印が背景と見分けられる 3 色で描かれる（PacketPalettes）
 test("test_packet_palettes", async () => {
   // 準備・実行
-  const page = await openMap("packet-palettes");
+  const page = await openMap({ id: "packet-palettes" });
   // 検証: 色合いごとの図の、3 本の線の縁の色
   const palettes = await page
     .locator("svg.map-packets[data-packet-palette]")
@@ -1059,7 +1068,7 @@ test("test_packet_palettes", async () => {
 // 色を指定したノードから出る線の印はノードの色で、印は線のラベルの下を通る（PacketSourceColor）
 test("test_packet_source_color", async () => {
   // 準備・実行
-  const page = await openMap("packet-source-color");
+  const page = await openMap({ id: "packet-source-color" });
   // 検証
   const packets = await packetsOf(page);
   const hubStroke = await page
@@ -1086,7 +1095,7 @@ test("test_packet_source_color", async () => {
 // 線より長いラベルを線の横に置き、線と矢じりを隠さない（LongWireLabel）
 test("test_long_wire_label", async () => {
   // 準備・実行
-  const page = await openMap("long-wire-label");
+  const page = await openMap({ id: "long-wire-label" });
   // 検証
   const besides = await page
     .locator(".mdmark-diagram-label[data-beside]")
@@ -1120,7 +1129,7 @@ test("test_long_wire_label", async () => {
 // L 字の線の縦の区間を右上のノードの右端より右へ動かした線が、そのノードの右の辺へ回り込む（WireRouteAfterDrag）
 test("test_wire_route_after_drag", async () => {
   // 準備・実行
-  const page = await openMap("wire-route-after-drag");
+  const page = await openMap({ id: "wire-route-after-drag" });
   // 検証
   const points = await page
     .locator('path.mdmark-diagram-wire[data-wire="a->c"]')
@@ -1201,7 +1210,7 @@ const nodeFacts = (page: Page) => {
 // アイコン・画像・円柱のノードと、対応の無いアイコンの名前のノード（IconsAndShapes）
 test("test_icons_and_shapes", async () => {
   // 準備・実行
-  const page = await openMap("icons-and-shapes");
+  const page = await openMap({ id: "icons-and-shapes" });
   // 検証
   const facts = await nodeFacts(page);
   // 記載したアイコンを種類の行に描く（`fa:database` は Lucide の database）
@@ -1226,7 +1235,7 @@ test("test_icons_and_shapes", async () => {
 // 分岐のノードを四角のまま、種類の行に分岐のアイコンを描き、通常のノードと同じ幅で並べる（DecisionNode）
 test("test_decision_node", async () => {
   // 準備・実行
-  const page = await openMap("decision-node");
+  const page = await openMap({ id: "decision-node" });
   // 検証
   const facts = await nodeFacts(page);
   for (const id of ["b", "d"]) {

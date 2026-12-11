@@ -93,7 +93,7 @@ const hideCodeElementNames = (html: string): string =>
       ? piece
       : piece.replace(
           /&lt;(\/?)mdmark-/gi,
-          (found, slash: string) =>
+          (...[found, slash]: [found: string, slash: string]) =>
             `&lt;${slash}${hideNames(found.slice(4 + slash.length, -1))}-`,
         ),
   );
@@ -145,7 +145,9 @@ export const hideCss = (css: string): string =>
 export const hideScript = (options: { code: string; keys: string[] }): string =>
   hideNames(options.code).replace(
     HTML_SCRIPT_KEY_PATTERN,
-    (found, _quote: string, index: string) => {
+    (
+      ...[found, _quote, index]: [found: string, _quote: string, index: string]
+    ) => {
       const key = options.keys[Number(index)];
       return key === undefined ? found : JSON.stringify(key);
     },

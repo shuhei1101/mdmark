@@ -126,8 +126,10 @@ const scopedValue = ({
     return `#${scoped.get(value.slice(1)) ?? value.slice(1)}`;
   }
   if (value.includes("url(#")) {
-    return value.replace(URL_REFERENCE, (match, id: string) =>
-      scoped.has(id) ? `url(#${scoped.get(id)})` : match,
+    return value.replace(
+      URL_REFERENCE,
+      (...[match, id]: [match: string, id: string]) =>
+        scoped.has(id) ? `url(#${scoped.get(id)})` : match,
     );
   }
   return undefined;

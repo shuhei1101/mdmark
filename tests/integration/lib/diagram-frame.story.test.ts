@@ -37,7 +37,13 @@ const defaultBoxShadow = async (page: Page): Promise<string> => {
 };
 
 /** 表示するノード（`selector` の中のもの）の computed の `box-shadow` */
-const boxShadow = (page: Page, selector = ".mdmark-diagram-box") => {
+const boxShadow = ({
+  page,
+  selector = ".mdmark-diagram-box",
+}: {
+  page: Page;
+  selector?: string;
+}) => {
   return page
     .locator(selector)
     .evaluate((box) => getComputedStyle(box).boxShadow);
@@ -122,7 +128,7 @@ test("test_fit", async () => {
   await expect(page.locator('[data-group="pan"]').count()).resolves.toBe(0);
   await expect(pageOverflows(page)).resolves.toBe(false);
   // 面に包まない表示するノードは、既定の線で描く
-  await expect(boxShadow(page)).resolves.toBe(await defaultBoxShadow(page));
+  await expect(boxShadow({ page })).resolves.toBe(await defaultBoxShadow(page));
 });
 
 // 縦に長い図は、全体が収まる倍率でも表示する枠に縦に収まらないため、data-at-fit を持たずに縦にもスクロールする（FitTall）
@@ -310,7 +316,7 @@ test("test_in_framed_surface", async () => {
   // 準備・実行
   const page = await openFrame({ id: "in-framed-surface", fitted: true });
   // 検証
-  await expect(boxShadow(page)).resolves.toBe("none");
+  await expect(boxShadow({ page })).resolves.toBe("none");
 });
 
 // 枠を持つ面の中の図を全画面で開くと、面の値を受け継がず、モーダルの中の表示するノードに既定の線がある（InFramedSurfaceFullscreen）
@@ -322,7 +328,7 @@ test("test_in_framed_surface_fullscreen", async () => {
   });
   // 検証
   await expect(
-    boxShadow(page, ".mdmark-diagram-dialog .mdmark-diagram-box"),
+    boxShadow({ page, selector: ".mdmark-diagram-dialog .mdmark-diagram-box" }),
   ).resolves.toBe(await defaultBoxShadow(page));
 });
 

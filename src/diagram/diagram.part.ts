@@ -861,11 +861,15 @@ const rawTool = (frame: DiagramFrame): string => {
 const renderTools = (frame: DiagramFrame): string => {
   const zoom = frame.zoom ?? 1;
   const fit = frame.fit ?? 1;
-  const tool = (
-    name: string,
-    face: { label: string; icon: IconName },
+  const tool = ({
+    name,
+    face,
     disabled = false,
-  ): string =>
+  }: {
+    name: string;
+    face: { label: string; icon: IconName };
+    disabled?: boolean;
+  }): string =>
     `<button class="mdmark-diagram-tool" type="button" data-tool="${name}" aria-label="${face.label}"${disabled ? ' disabled="disabled"' : ""}>${iconSvg(face.icon)}</button>`;
   const list = frame.listable
     ? `<button class="mdmark-diagram-tool" type="button" data-tool="list" aria-label="一覧で表示" title="一覧で表示" aria-pressed="${frame.listView === true}">${iconSvg("list-tree")}</button>`
@@ -880,7 +884,7 @@ const renderTools = (frame: DiagramFrame): string => {
               `<button class="mdmark-diagram-tool" type="button" data-tool="${escapeHtml(item.name)}" aria-label="${escapeHtml(item.label)}" title="${escapeHtml(item.label)}"${item.disabled ? ' disabled="disabled"' : ""}>${iconSvg(MAP_TOOL_ICONS[item.name] ?? "ellipsis")}</button>`,
           )
           .join("")}</div>`;
-  const screen = `${frame.modal ? tool("close", { label: "全画面を閉じる", icon: "x" }) : tool("fullscreen", { label: "全画面で開く", icon: "expand" })}${exportButton(frame)}`;
+  const screen = `${frame.modal ? tool({ name: "close", face: { label: "全画面を閉じる", icon: "x" } }) : tool({ name: "fullscreen", face: { label: "全画面で開く", icon: "expand" } })}${exportButton(frame)}`;
   const percent = `${Math.round((zoom / fit) * 100)}%`;
   const zoomButton = `<button class="mdmark-diagram-tool mdmark-diagram-zoom" type="button" data-tool="fit" aria-label="倍率 ${percent}。全体が収まる倍率に戻す">${percent}</button>`;
   const open = frame.panelOpen === true;
@@ -888,7 +892,7 @@ const renderTools = (frame: DiagramFrame): string => {
   const atMin = zoom <= fit * ZOOM.minRatio + ZOOM_EPSILON;
   const atMax = zoom >= fit * ZOOM.maxRatio - ZOOM_EPSILON;
   const raw = rawTool(frame);
-  return `<div class="mdmark-diagram-tools" role="toolbar" aria-label="「${escapeHtml(frame.title)}」の表示"${open ? " data-open" : ""}>${extra}${raw}<div class="mdmark-diagram-tools-group" data-group="zoom">${tool("out", { label: "縮小", icon: "minus" }, atMin)}${zoomButton}${tool("in", { label: "拡大", icon: "plus" }, atMax)}</div><div class="mdmark-diagram-tools-group" data-group="screen">${screen}</div><div class="mdmark-diagram-tools-group" data-group="more">${more}</div></div>`;
+  return `<div class="mdmark-diagram-tools" role="toolbar" aria-label="「${escapeHtml(frame.title)}」の表示"${open ? " data-open" : ""}>${extra}${raw}<div class="mdmark-diagram-tools-group" data-group="zoom">${tool({ name: "out", face: { label: "縮小", icon: "minus" }, disabled: atMin })}${zoomButton}${tool({ name: "in", face: { label: "拡大", icon: "plus" }, disabled: atMax })}</div><div class="mdmark-diagram-tools-group" data-group="screen">${screen}</div><div class="mdmark-diagram-tools-group" data-group="more">${more}</div></div>`;
 };
 
 /** 書き出すボタンが開く要素の `id` */

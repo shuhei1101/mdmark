@@ -54,7 +54,7 @@ suite("設定を開く", () => {
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const sentBefore = record.sent.length;
     // 実行: 歯車のボタンはコマンド mdmark.openSettings を呼ぶ
     await vscode.commands.executeCommand("mdmark.openSettings");

@@ -18,7 +18,9 @@ export const PREVIEW_CUT_FEATURES = [
 ] as const;
 
 /** 描いた結果の要素に Markdown を描き、片付ける関数を返却する関数 */
-export type RenderPreview = (el: HTMLElement, markdown: string) => () => void;
+export type RenderPreview = (
+  ...args: [el: HTMLElement, markdown: string]
+) => () => void;
 
 /** ID を指す属性（空白で区切った複数の ID を持てる） */
 const ID_REFERENCE_ATTRIBUTES = [

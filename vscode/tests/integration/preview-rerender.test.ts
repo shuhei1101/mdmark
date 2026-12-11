@@ -178,7 +178,13 @@ const bMarkdown = (): string => {
 };
 
 /** `n` 番目のセクション（1 始まり）の見出しの行（0 始まり）。`offset` は見出しの前の行数 */
-const sectionLine = (n: number, offset = 0): number => {
+const sectionLine = ({
+  n,
+  offset = 0,
+}: {
+  n: number;
+  offset?: number;
+}): number => {
   return offset + (n - 1) * SECTION_LINES;
 };
 
@@ -235,12 +241,12 @@ const openTwoFolders = async (): Promise<{
   const b = await openMarkdown("docs/b.md");
   const bStart = await revealAtTop({
     editor: b,
-    line: sectionLine(5, B_HEADER_LINES),
+    line: sectionLine({ n: 5, offset: B_HEADER_LINES }),
   });
   const a = await openMarkdown("a.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   await sleep(500);
   return { a, b, bStart, record };
 };
@@ -299,7 +305,7 @@ const openGuide = async (
   const editor = await openMarkdown("guide.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   return { editor, record };
 };
 
@@ -414,7 +420,7 @@ suite("プレビューを再描画する", () => {
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行
     await writeFixture({
@@ -464,7 +470,7 @@ suite("プレビューを再描画する", () => {
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const config = (shape: string) =>
       [
         "map:",
@@ -573,7 +579,7 @@ suite("プレビューを再描画する", () => {
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行
     await writeFixture({
@@ -611,7 +617,7 @@ suite("プレビューを再描画する", () => {
     await openMarkdown("docs/guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行: 取り込んでいないファイルを保存する
     const other = await vscode.workspace.openTextDocument(
@@ -674,7 +680,7 @@ suite("プレビューを再描画する", () => {
     const editor = await openMarkdown("long.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await sleep(500);
     const savedTop = await scrollPreviewTo({ record, line: WITHIN_HEADING_A });
     await assertWithinHeadingA(savedTop);
@@ -748,7 +754,7 @@ suite("プレビューを再描画する", () => {
     });
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await waitFor({
       condition: async () =>
         (await inspect({ selector: ".mdmark-diff-block" })).length > 0,
@@ -855,7 +861,7 @@ suite("プレビューを再描画する", () => {
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const before = renders(record).length;
     // 実行
     await openMarkdown("notes.txt");
@@ -888,7 +894,7 @@ suite("プレビューを再描画する", () => {
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const modified = vscode.Uri.file(join(dir, "guide.md"));
     // 実行: 左の列にフォーカスを戻し、差分ビューを開く
     await openMarkdown("a.md");
@@ -944,7 +950,7 @@ suite("プレビューを再描画する", () => {
     this.timeout(60000);
     // 準備: プレビューを a.md の 3 番目のセクションまでスクロールしてから、右の列で notes.txt を開いてパネルを背面に回す
     const { b, bStart: start, record } = await openTwoFolders();
-    await record.postRaw({ type: "scrollToLine", line: sectionLine(3) });
+    await record.postRaw({ type: "scrollToLine", line: sectionLine({ n: 3 }) });
     await waitFor({
       condition: () => headingNearTop("A セクション 3"),
       options: {
@@ -994,11 +1000,11 @@ suite("プレビューを再描画する", () => {
     });
     await writeFixture({ relative: "c.md", content: cMarkdown });
     const c = await openMarkdown("c.md");
-    const start = await revealAtTop({ editor: c, line: sectionLine(5) });
+    const start = await revealAtTop({ editor: c, line: sectionLine({ n: 5 }) });
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await sleep(500);
     const sentBefore = record.sent.length;
     const receivedBefore = record.received.length;
@@ -1068,7 +1074,7 @@ suite("プレビューを再描画する", () => {
     const a = await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     const toggle = "h2 .mdmark-section-toggle";
     /** 導入のセクションのボタンの `aria-expanded` と、`lib` のグループが閉じているか（図を描き終えるまで待つ） */
     const states = async () => {
@@ -1150,7 +1156,7 @@ suite("プレビューを再描画する", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     const expected = record.panel.webview
       .asWebviewUri(
@@ -1282,14 +1288,14 @@ suite("プレビューを再描画する", () => {
       await openMarkdown("guide.md");
       await vscode.commands.executeCommand("mdmark.openPreviewToSide");
       const record = lastPanel();
-      await waitForRendered(record);
+      await waitForRendered({ record });
       // 実行
       await writeFixture({
         relative: "mdmark.config.yaml",
         content: `libraries:\n  my-chart: ${origin}/my-chart.js\n`,
       });
       // 検証
-      await waitForRendered(record, 2);
+      await waitForRendered({ record, count: 2 });
       assert.ok(record.panel.webview.html.includes(origin));
       await waitFor({
         condition: () => requested.includes("/my-chart.js"),

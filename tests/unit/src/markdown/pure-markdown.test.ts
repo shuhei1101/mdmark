@@ -49,7 +49,7 @@ const FIGURES = [
   "",
   wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
-  wrapHtml("<table><tr><td>セル</td></tr></table>"),
+  wrapHtml({ html: "<table><tr><td>セル</td></tr></table>" }),
 ].join("\n");
 
 /** 範囲の ts を持つ埋め込んだ HTML の文書 */
@@ -212,7 +212,13 @@ test("test_to_pure_markdown_when_markdown_not_string", async () => {
 });
 
 /** 文書の最初の図のブロックを返却する */
-const firstFigureBlock = async (markdown: string, features = {}) => {
+const firstFigureBlock = async ({
+  markdown,
+  features = {},
+}: {
+  markdown: string;
+  features?: {};
+}) => {
   const { splitPureBlocks } = await loadBlocks();
   const block = splitPureBlocks({ markdown, features }).find(
     (item) => item.kind === "figure",
@@ -227,9 +233,9 @@ const firstFigureBlock = async (markdown: string, features = {}) => {
 test("test_figure_of_chart", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
-  const block = await firstFigureBlock(
-    wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
-  );
+  const block = await firstFigureBlock({
+    markdown: wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
+  });
   const definition = parsed<{ title: string; series: { name: string }[] }>(
     INQUIRY_COUNT_TEXT,
   );
@@ -247,9 +253,9 @@ test("test_figure_of_chart", async () => {
 test("test_figure_of_param", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
-  const block = await firstFigureBlock(
-    wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
-  );
+  const block = await firstFigureBlock({
+    markdown: wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  });
   // 実行
   const { figure } = figureOf({ block, index: 1 });
   // 検証
@@ -267,7 +273,10 @@ test("test_figure_of_html_with_scripts", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
   const config = { features: { "html-scripts": true } };
-  const block = await firstFigureBlock(HTML_WITH_SCRIPT, config.features);
+  const block = await firstFigureBlock({
+    markdown: HTML_WITH_SCRIPT,
+    features: config.features,
+  });
   // 実行
   const { figure, warnings } = figureOf({ block, index: 1, config });
   // 検証

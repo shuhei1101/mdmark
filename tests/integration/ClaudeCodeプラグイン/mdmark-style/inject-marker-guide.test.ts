@@ -17,9 +17,9 @@ const guidesOf = (result: { additionalContext?: readonly string[] }) =>
   );
 
 // 起動の SessionStart で説明を 1 つ追加する（正常系）
-test("test_normal", async ($, on) => {
+test("test_normal", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: {} });
+  installWorld({ on, options: { files: {} } });
   installOther(on);
   // 実行
   const result = await $.classic.SessionStart({ source: "startup" });
@@ -44,9 +44,9 @@ test("test_normal", async ($, on) => {
 });
 
 // /clear の後の SessionStart でも説明を 1 つ追加する（正常系）
-test("test_normal_when_cleared", async ($, on) => {
+test("test_normal_when_cleared", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: {} });
+  installWorld({ on, options: { files: {} } });
   installOther(on);
   await $.classic.SessionStart({ source: "startup" });
   // 実行
@@ -56,9 +56,12 @@ test("test_normal_when_cleared", async ($, on) => {
 });
 
 // 注入をオフにしている（正常系）
-test("test_normal_when_injection_disabled", async ($, on) => {
+test("test_normal_when_injection_disabled", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: settingsFile("inject_marker_guide: false") });
+  installWorld({
+    on,
+    options: { files: settingsFile("inject_marker_guide: false") },
+  });
   installOther(on);
   // 実行
   const result = await $.classic.SessionStart({ source: "startup" });
@@ -67,9 +70,12 @@ test("test_normal_when_injection_disabled", async ($, on) => {
 });
 
 // 設定ファイルを読めない（異常系）
-test("test_error_when_config_unreadable", async ($, on) => {
+test("test_error_when_config_unreadable", async (...[$, on]) => {
   // 準備
-  const recorded = installWorld(on, { files: { [CONFIG_PATH]: "global: [" } });
+  const recorded = installWorld({
+    on,
+    options: { files: { [CONFIG_PATH]: "global: [" } },
+  });
   installOther(on);
   // 実行
   const result = await $.classic.SessionStart({ source: "startup" });

@@ -13,7 +13,13 @@ const BUILD_OPTIONS = {
 };
 
 /** 描いた結果と純粋な Markdown（`buildExportHtml` の `rendered`・`pureMarkdown`） */
-const payloadOf = (html: string, pureMarkdown = "# タイトル") => ({
+const payloadOf = ({
+  html,
+  pureMarkdown = "# タイトル",
+}: {
+  html: string;
+  pureMarkdown?: string;
+}) => ({
   rendered: {
     html,
     features: {},
@@ -73,7 +79,7 @@ test("test_build_export_html", async () => {
   // 実行
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<h1>タイトル</h1></script>"),
+    ...payloadOf({ html: "<h1>タイトル</h1></script>" }),
     print: false,
   });
   // 検証
@@ -102,7 +108,7 @@ test("test_build_export_html_when_print", async () => {
   // 実行
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<h1>タイトル</h1>"),
+    ...payloadOf({ html: "<h1>タイトル</h1>" }),
     print: true,
   });
   // 検証
@@ -119,14 +125,14 @@ test("test_build_export_html_when_theme_and_extensions", async () => {
   // 実行
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<h1>タイトル</h1>"),
+    ...payloadOf({ html: "<h1>タイトル</h1>" }),
     print: false,
     themeCss: ".a{color:red}</style>",
     extensions: ["export default {name:'x'}"],
   });
   const plain = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<h1>タイトル</h1>"),
+    ...payloadOf({ html: "<h1>タイトル</h1>" }),
     print: false,
   });
   // 検証
@@ -158,13 +164,13 @@ test("test_build_export_html_when_import_map", async () => {
   // 実行
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<h1>タイトル</h1>"),
+    ...payloadOf({ html: "<h1>タイトル</h1>" }),
     print: false,
     importMap,
   });
   const plain = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<h1>タイトル</h1>"),
+    ...payloadOf({ html: "<h1>タイトル</h1>" }),
     print: false,
     importMap: {},
   });
@@ -195,13 +201,13 @@ test("test_build_export_html_when_aliases", async () => {
   // 実行
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<p>レンダリング</p>", "レンダリング"),
+    ...payloadOf({ html: "<p>レンダリング</p>", pureMarkdown: "レンダリング" }),
     print: false,
     aliases,
   });
   const plain = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<p>レンダリング</p>", "レンダリング"),
+    ...payloadOf({ html: "<p>レンダリング</p>", pureMarkdown: "レンダリング" }),
     print: false,
   });
   // 検証
@@ -227,7 +233,7 @@ test("test_build_export_html_when_rendered", async () => {
   // 実行
   const html = buildExportHtml({
     ...BUILD_OPTIONS,
-    ...payloadOf("<p>a</script><b>b</b></p>", "a"),
+    ...payloadOf({ html: "<p>a</script><b>b</b></p>", pureMarkdown: "a" }),
     print: false,
   });
   // 検証

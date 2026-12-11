@@ -117,8 +117,10 @@ const serveDist = async ({
 
 /** タグ一覧の要求を記録し、代役の振る舞いに合わせて応答する（応答しない・403・タグの一覧） */
 const serveTags = (
-  stub: Stub,
-  { request, response }: { request: IncomingMessage; response: ServerResponse },
+  ...[stub, { request, response }]: [
+    stub: Stub,
+    arg1: { request: IncomingMessage; response: ServerResponse },
+  ]
 ): void => {
   stub.requests.push("/tags");
   const received = performance.now();
@@ -145,18 +147,15 @@ const serveTags = (
 
 /** 配布物の要求を記録し、代役の振る舞いに合わせて接続を切る・遅らせてから配布物を返却する */
 const serveDistRequest = async (
-  stub: Stub,
-  {
-    request,
-    response,
-    path,
-    distDir,
-  }: {
-    request: IncomingMessage;
-    response: ServerResponse;
-    path: string;
-    distDir: string;
-  },
+  ...[stub, { request, response, path, distDir }]: [
+    stub: Stub,
+    arg1: {
+      request: IncomingMessage;
+      response: ServerResponse;
+      path: string;
+      distDir: string;
+    },
+  ]
 ): Promise<void> => {
   stub.requests.push(path);
   if (stub.mode.dist === "drop") {

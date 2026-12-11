@@ -11,7 +11,13 @@ const loadBuildPlugin = () => import("../../../scripts/build-plugin.ts");
 const createTempDir = useTempDirs();
 
 /** ガイドの索引の行を作る（`page` は `docs/{名前}.md`） */
-const createEntry = (name: string, page = `docs/${name}.md`) => {
+const createEntry = ({
+  name,
+  page = `docs/${name}.md`,
+}: {
+  name: string;
+  page?: string;
+}) => {
   return {
     name,
     when: `${name} を記載するとき`,
@@ -50,7 +56,7 @@ test("test_check_guide_source", async () => {
   // 準備
   const { checkGuideSource } = await loadBuildPlugin();
   const root = await createTempDir();
-  const entries = [createEntry("a"), createEntry("b")];
+  const entries = [createEntry({ name: "a" }), createEntry({ name: "b" })];
   await writeFiles({
     root,
     files: {
@@ -75,8 +81,8 @@ test("test_check_guide_source_when_page_missing", async () => {
     root,
     files: {
       "plugin/guide-index.yaml": guideYaml([
-        createEntry("a"),
-        createEntry("b"),
+        createEntry({ name: "a" }),
+        createEntry({ name: "b" }),
       ]),
       "docs/a.md": "# A\n",
     },
@@ -280,7 +286,7 @@ test("test_build_plugin_when_guide_invalid", async () => {
     root,
     files: {
       "src/plugin/pre-tool-use.ts": "export {};\n",
-      "plugin/guide-index.yaml": guideYaml([createEntry("a")]),
+      "plugin/guide-index.yaml": guideYaml([createEntry({ name: "a" })]),
     },
   });
   // 実行

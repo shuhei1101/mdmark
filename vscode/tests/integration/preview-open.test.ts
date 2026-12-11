@@ -102,7 +102,7 @@ const openThenHide = async (): Promise<{
   await openMarkdown("guide.md");
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   const otherDocument = await vscode.workspace.openTextDocument(
     vscode.Uri.file(join(workspaceDir(), "other.md")),
   );
@@ -303,7 +303,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     assert.strictEqual(record.options.showOptions, vscode.ViewColumn.Beside);
     assert.strictEqual(record.options.title, "プレビュー guide.md");
@@ -318,7 +318,7 @@ suite("プレビューを開く", () => {
     await stub.setMode({ tags: "hang", dist: "ok" });
     await stub.clear();
     await vscode.commands.executeCommand("mdmark.refreshPreview");
-    await waitForRendered(record, 2);
+    await waitForRendered({ record, count: 2 });
     assert.ok(
       (await distRequests()).includes(
         distPath({ version: "v0.10.0", file: "index.js" }),
@@ -389,7 +389,7 @@ suite("プレビューを開く", () => {
       // 実行
       await vscode.commands.executeCommand("mdmark.openPreviewToSide");
       const record = lastPanel();
-      await waitForRendered(record);
+      await waitForRendered({ record });
       // 検証: mermaid の図
       await waitFor({
         condition: async () =>
@@ -443,7 +443,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証: mount に指定した設定
     const config = renders(record).at(-1)?.config;
     assert.deepStrictEqual(config?.tooltips, { placement: "bottom" });
@@ -505,7 +505,7 @@ suite("プレビューを開く", () => {
       // 実行
       await vscode.commands.executeCommand("mdmark.openPreviewToSide");
       const record = lastPanel();
-      await waitForRendered(record);
+      await waitForRendered({ record });
       // 検証: 範囲の css を根の要素に限って当て、ts を動かす
       await waitFor({
         condition: () => transpiler.requests() === 1,
@@ -578,7 +578,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     const aliases = renders(record).at(-1)?.aliases ?? [];
     assert.strictEqual(aliases.length, 1);
@@ -625,7 +625,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     const aliases = renders(record).at(-1)?.aliases ?? [];
     assert.deepStrictEqual(
@@ -662,7 +662,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     assert.deepStrictEqual(renders(record).at(-1)?.includes, {
       "共通/手順.md": procedure,
@@ -686,7 +686,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreview");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     assert.strictEqual(record.options.showOptions, vscode.ViewColumn.Active);
     assert.strictEqual(record.panel.viewColumn, editor.viewColumn);
@@ -740,7 +740,7 @@ suite("プレビューを開く", () => {
     });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
-    await waitForRendered(lastPanel());
+    await waitForRendered({ record: lastPanel() });
     await closePreviews();
     await setSetting({ key: "version", value: "v0.6.0" });
     await stub.clear();
@@ -748,7 +748,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     const expected = [
       distPath({ version: "v0.6.0", file: "index.css" }),
@@ -764,7 +764,7 @@ suite("プレビューを開く", () => {
     await stub.clear();
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
-    await waitForRendered(lastPanel());
+    await waitForRendered({ record: lastPanel() });
     assert.ok(
       (await distRequests()).includes(
         distPath({ version: "v0.7.0", file: "index.js" }),
@@ -782,7 +782,7 @@ suite("プレビューを開く", () => {
     });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
-    await waitForRendered(lastPanel());
+    await waitForRendered({ record: lastPanel() });
     await closePreviews();
     await setSetting({ key: "version", value: "develop" });
     await stub.clear();
@@ -790,7 +790,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     const expected = [
       distPath({ version: "develop", file: "index.css" }),
@@ -806,7 +806,7 @@ suite("プレビューを開く", () => {
     await stub.clear();
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
-    await waitForRendered(lastPanel());
+    await waitForRendered({ record: lastPanel() });
     assert.ok(
       (await distRequests()).includes(
         distPath({ version: "v0.6.0", file: "index.js" }),
@@ -824,7 +824,7 @@ suite("プレビューを開く", () => {
     });
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
-    await waitForRendered(lastPanel());
+    await waitForRendered({ record: lastPanel() });
     await closePreviews();
     await stub.setTags(["v0.10.0"]);
     await stub.setMode({ tags: "hang", dist: "ok" });
@@ -844,7 +844,7 @@ suite("プレビューを開く", () => {
     });
     const elapsed = performance.now() - startMonotonic;
     const elapsedWall = Date.now() - start;
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証: 待ちの上限（3 秒）より前には要求せず、待ちの上限の中断の合図で /tags の要求を打ち切ってから要求する
     // 負荷で遅れるコマンドの経過時間には上限を置かず、/tags の要求を受けてから打ち切られるまでの時間に上限を置く
     const tagsClosed = async () => {
@@ -902,7 +902,7 @@ suite("プレビューを開く", () => {
     await openMarkdown("guide.md");
     const startForbidden = performance.now();
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
-    await waitForRendered(lastPanel());
+    await waitForRendered({ record: lastPanel() });
     assert.ok(performance.now() - startForbidden < 2800);
     assert.ok(
       (await distRequests()).includes(
@@ -922,14 +922,14 @@ suite("プレビューを開く", () => {
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証: light の間
     const [fixed] = await inspect({ selector: "#mdmark-preview" });
     assert.ok(fixed?.className.split(" ").includes("mdmark-theme-light"));
     assert.ok(!fixed?.className.split(" ").includes("mdmark-theme-dark"));
     // 実行: auto にする
     await setSetting({ key: "preview.theme", value: "auto" });
-    await waitForRendered(record, 2);
+    await waitForRendered({ record, count: 2 });
     // 検証: パネルをもう一度開かずに class が削除される
     const [released] = await inspect({ selector: "#mdmark-preview" });
     assert.ok(!released?.className.includes("mdmark-theme-"));
@@ -953,7 +953,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証: 設定ファイルの明暗を指定する
     assert.strictEqual(renders(record).at(-1)?.config.colorScheme, "light");
     const [light] = await inspect({ selector: "[data-mdmark-color-theme]" });
@@ -971,7 +971,7 @@ suite("プレビューを開く", () => {
         message: "dark で colorScheme を除いた config を送っていない",
       },
     });
-    await waitForRendered(record, renders(record).length);
+    await waitForRendered({ record, count: renders(record).length });
     await waitFor({
       condition: async () =>
         (await inspect({ selector: "#mdmark-preview" }))[0]?.className
@@ -1013,7 +1013,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     await waitFor({
       condition: async () =>
@@ -1036,7 +1036,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await sleep(500);
     // 検証
     const [image] = await inspect({ selector: "img" });
@@ -1145,7 +1145,7 @@ suite("プレビューを開く", () => {
       1,
     );
     // 描き終えたら消え、文書が出る
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await waitFor({
       condition: async () =>
         (await inspect({ selector: ".mdmark-preview-loading" })).length === 0,
@@ -1245,7 +1245,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証
     const webviewUrl = (relative: string) =>
       record.panel.webview
@@ -1311,7 +1311,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証: 再生のボタンの data-media-src が Webview の URL
     const url = record.panel.webview
       .asWebviewUri(
@@ -1376,7 +1376,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証: 2 つの要素の場所に通知ブロックを出す
     await waitFor({
       condition: async () =>
@@ -1445,7 +1445,7 @@ suite("プレビューを開く", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 検証: mount に指定した設定
     const config = renders(record).at(-1)?.config;
     assert.deepStrictEqual(config?.code, { wrap: true });

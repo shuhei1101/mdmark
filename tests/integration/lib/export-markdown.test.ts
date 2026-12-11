@@ -72,7 +72,7 @@ const GUIDE = [
   "",
   wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
-  wrapHtml("<table><tr><td>セル</td></tr></table>"),
+  wrapHtml({ html: "<table><tr><td>セル</td></tr></table>" }),
 ].join("\n");
 
 /** 設定 */
@@ -152,9 +152,9 @@ test("test_normal_when_unexportable_contents", async () => {
     "",
     "<!-- /html -->",
     "",
-    wrapHtml(
-      `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart><img src="pic.png" alt="a"><img src="https://example.com/b.png" alt="b">`,
-    ),
+    wrapHtml({
+      html: `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart><img src="pic.png" alt="a"><img src="https://example.com/b.png" alt="b">`,
+    }),
   ].join("\n");
   await writeFiles({
     root: dir,

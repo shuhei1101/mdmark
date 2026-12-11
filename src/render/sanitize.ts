@@ -120,7 +120,7 @@ const isPreOrTable = (tagName: string): boolean =>
 
 /** 名前ごとの、文書に記載した生の HTML に残す属性の判定 */
 const ATTRIBUTE_KEEPERS: Readonly<
-  Record<string, (tagName: string, value: string) => boolean>
+  Record<string, (...args: [tagName: string, value: string]) => boolean>
 > = {
   // 外部ライブラリのマーカーの場所の `status` だけを残す
   role: (...[tagName, value]) => tagName === "div" && value === "status",

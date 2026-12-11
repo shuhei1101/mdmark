@@ -44,11 +44,15 @@ const createSourceCode = (code: string): SourceCode => {
 };
 
 /** コードの中の `needle` の `occurrence` 番目（1 始まり）の先頭の位置を、行と列（どちらも 1 始まり）で返却する */
-const positionOf = (
-  code: string,
-  needle: string,
+const positionOf = ({
+  code,
+  needle,
   occurrence = 1,
-): { line: number; column: number } => {
+}: {
+  code: string;
+  needle: string;
+  occurrence?: number;
+}): { line: number; column: number } => {
   let index = -1;
   for (let count = 0; count < occurrence; count += 1) {
     index = code.indexOf(needle, index + 1);
@@ -112,7 +116,7 @@ test("test_is_guarded_by_typeof", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, "new"),
+    ...positionOf({ code, needle: "new" }),
     api: API,
   });
   // 検証
@@ -134,7 +138,7 @@ test("test_is_guarded_by_typeof_when_else_block", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, "new"),
+    ...positionOf({ code, needle: "new" }),
     api: API,
   });
   // 検証
@@ -149,7 +153,7 @@ test("test_is_guarded_by_typeof_when_in_test", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, API),
+    ...positionOf({ code, needle: API }),
     api: API,
   });
   // 検証
@@ -164,7 +168,7 @@ test("test_is_guarded_by_typeof_when_just_before_if", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, ";"),
+    ...positionOf({ code, needle: ";" }),
     api: API,
   });
   // 検証
@@ -181,7 +185,7 @@ test("test_is_guarded_by_typeof_when_unrelated_if", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, "new"),
+    ...positionOf({ code, needle: "new" }),
     api: API,
   });
   // 検証
@@ -201,7 +205,7 @@ test("test_is_guarded_by_typeof_when_other_api", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, "new"),
+    ...positionOf({ code, needle: "new" }),
     api: API,
   });
   // 検証
@@ -224,7 +228,7 @@ test("test_is_guarded_by_typeof_when_early_return", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, "new"),
+    ...positionOf({ code, needle: "new" }),
     api: API,
   });
   // 検証
@@ -240,7 +244,7 @@ test("test_is_guarded_by_typeof_when_ternary", async () => {
   // 実行
   const guarded = isGuardedByTypeof({
     sourceCode: createSourceCode(code),
-    ...positionOf(code, "new"),
+    ...positionOf({ code, needle: "new" }),
     api: API,
   });
   // 検証

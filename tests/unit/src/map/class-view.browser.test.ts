@@ -22,11 +22,15 @@ afterEach(() => {
 });
 
 /** クラス図を描いて付ける */
-const setUp = async (
+const setUp = async ({
   mermaid = CLASS,
   data = CLASS_DATA,
-  resolveIdLink?: (href: string) => string | undefined,
-) => {
+  resolveIdLink,
+}: {
+  mermaid?: string;
+  data?: string;
+  resolveIdLink?: (href: string) => string | undefined;
+} = {}) => {
   const { attachMapClass } = await loadClassView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
@@ -138,7 +142,7 @@ test("test_attach_map_class_when_shared_ends", async () => {
     },
   });
   // 実行
-  const root = await setUp(source, data);
+  const root = await setUp({ mermaid: source, data });
   // 検証
   const starts = ["r1", "r2", "r3"].map((wire) => pointsOf({ root, wire })[0]);
   const xs = starts
@@ -180,7 +184,10 @@ test("test_attach_map_class_when_linked", async () => {
     "",
   ].join("\n");
   // 実行
-  const root = await setUp(source, JSON.stringify({ version: 1 }));
+  const root = await setUp({
+    mermaid: source,
+    data: JSON.stringify({ version: 1 }),
+  });
   // 検証
   const linkOf = (id: string) =>
     nodeOf({ root, id }).querySelector("a.mdmark-diagram-node-link");
@@ -213,11 +220,11 @@ test("test_attach_map_class_when_id_link", async () => {
       ? `https://docs.example.com/${href.slice("id:".length)}`
       : undefined;
   // 実行
-  const root = await setUp(
-    source,
-    JSON.stringify({ version: 1 }),
+  const root = await setUp({
+    mermaid: source,
+    data: JSON.stringify({ version: 1 }),
     resolveIdLink,
-  );
+  });
   // 検証
   expect(nodeOf({ root, id: "受付" }).classList.contains("has-link")).toBe(
     true,
@@ -258,8 +265,8 @@ const expectTextsInside = ({ root, id }: { root: HTMLElement; id: string }) => {
 test("test_attach_map_class_when_long_members", async () => {
   // 準備・実行
   addStyles();
-  const root = await setUp(
-    [
+  const root = await setUp({
+    mermaid: [
       "classDiagram",
       "  class 検索 {",
       "    +検索(絞り込み条件, 期間, 件数, 詳細度, 件数のみ) dict",
@@ -273,8 +280,8 @@ test("test_attach_map_class_when_long_members", async () => {
       "  検索 ..> 設定 : ASGI アプリの生成",
       "",
     ].join("\n"),
-    '{"version": 1, "layout": {"設定": {"width": 320}}}',
-  );
+    data: '{"version": 1, "layout": {"設定": {"width": 320}}}',
+  });
   // 検証
   for (const id of ["検索", "単語"]) expectTextsInside({ root, id });
   expect(

@@ -270,7 +270,7 @@ const attachFill = (options: {
   /** CSS が決める残りの高さで描いている間（`data-fill-fallback` を持たない間）は真 */
   filling: () => boolean;
   /** 要素の大きさが変わるたびに確認し直して `onChange` を呼ぶ（付けたときも 1 回呼ぶ） */
-  observe: (onChange: () => void, signal: AbortSignal) => void;
+  observe: (...args: [onChange: () => void, signal: AbortSignal]) => void;
 } => {
   const { figure, viewport, modal } = options;
   const host = modal
@@ -498,8 +498,7 @@ const prepareModalFigure = (figure: HTMLElement): HTMLElement => {
 
 /** 全画面のモーダルに複製した図（modal）に、元の図（source）の部品の操作を付け直し、解除する関数を返す */
 export type AttachModal = (
-  modal: HTMLElement,
-  source: HTMLElement,
+  ...args: [modal: HTMLElement, source: HTMLElement]
 ) => () => void;
 
 /** 図を全画面のモーダルで開き、開いた全画面を閉じる関数を返却する。閉じるボタンか Esc で閉じたら、付けた操作と監視を解除して `dialog` を削除し、フォーカスを全画面のボタンへ戻す */

@@ -58,8 +58,7 @@ export type ToolDefinition = {
   inputSchema: ToolInputSchema;
   /** 検査を通った引数で処理し、結果を返却する。利用者に見せる誤りは `CliError` を投げる */
   run: (
-    args: Record<string, unknown>,
-    context: ToolContext,
+    ...args: [args: Record<string, unknown>, context: ToolContext]
   ) => Promise<ToolOutput>;
   /** `tools/list` に出すツールの annotations。インターフェース定義の `read_only`・`destructive` から導く */
   annotations:

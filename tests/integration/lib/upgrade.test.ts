@@ -288,7 +288,13 @@ const readWork = async (
 };
 
 /** 設定・索引・文書が実行する前と同じ中身で、`.mdmark/` が無いことを確認する */
-const expectUntouched = async (dir: string, config = OLD_CONFIG) => {
+const expectUntouched = async ({
+  dir,
+  config = OLD_CONFIG,
+}: {
+  dir: string;
+  config?: string;
+}) => {
   const work = await readWork(dir);
   expect(work.config).toBe(config);
   expect(work.a).toBe(WORK_FILES["docs/a.md"]);
@@ -404,7 +410,7 @@ test("test_normal_when_plan", async () => {
     lines.some((line) => line.startsWith("  replace_mark（壊す手順）:")),
   ).toBe(true);
   expect(lines).toContain("--plan のため書き換えていません");
-  await expectUntouched(dir);
+  await expectUntouched({ dir });
 });
 
 // set_default の ask で値を聞き、回答した値でキーを追加する（正常系）
@@ -480,7 +486,7 @@ test("test_normal_when_up_to_date", async () => {
   expect(result.stdout).toContain(
     "手元のバージョンが目標のバージョンと同じです。適用する手順はありません",
   );
-  await expectUntouched(dir, config);
+  await expectUntouched({ dir, config });
 });
 
 // --yes なら壊す手順を確認せずに適用する（正常系）
@@ -602,7 +608,7 @@ test("test_error_when_destructive_declined", async () => {
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("--yes");
-  await expectUntouched(dir);
+  await expectUntouched({ dir });
 });
 
 // call のスクリプトが失敗すると、前のバージョンで適用した分もコピーから戻す（異常系）
@@ -684,7 +690,7 @@ test("test_error_when_local_version_newer", async () => {
   expect(result.stderr).toContain(
     "npx github:shuhei1101/mdmark#v0.6.0 upgrade",
   );
-  await expectUntouched(dir, config);
+  await expectUntouched({ dir, config });
 });
 
 // 手元のバージョンの質問に書式の違う回答を返却すると、書式を示して終わる（異常系）
@@ -701,7 +707,7 @@ test("test_error_when_version_format_invalid", async () => {
   // 検証
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("v{MAJOR}.{MINOR}.{PATCH}");
-  await expectUntouched(dir, CONFIG_WITHOUT_VERSION);
+  await expectUntouched({ dir, config: CONFIG_WITHOUT_VERSION });
 });
 
 // 質問に回答する前に標準入力が終わると、何も書き換えずに終わる（異常系）
@@ -716,7 +722,7 @@ test("test_error_when_answer_missing", async () => {
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("手元のバージョン");
   expect(result.stderr).toContain("回答がありません");
-  await expectUntouched(dir, CONFIG_WITHOUT_VERSION);
+  await expectUntouched({ dir, config: CONFIG_WITHOUT_VERSION });
 });
 
 // 適用するバージョンの steps.yaml が Schema に合わないと、書き換える前に終わる（異常系）
@@ -742,7 +748,7 @@ test("test_error_when_steps_invalid", async () => {
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("v0.5.0");
   expect(result.stderr).toContain("to");
-  await expectUntouched(dir);
+  await expectUntouched({ dir });
 });
 
 // 設定ファイルが見つからないと、mdmark init で配置できることを示して終わる（異常系）
@@ -1243,8 +1249,10 @@ test("test_normal_when_document_marks_migrated", async () => {
     pathToFileURL(join(pkg, "dist", "index.js")).href
   )) as {
     render: (
-      markdown: string,
-      opts?: { config?: unknown; includes?: Record<string, string> },
+      ...args: [
+        markdown: string,
+        opts?: { config?: unknown; includes?: Record<string, string> },
+      ]
     ) => string;
   };
   const config = { libraries: { "test-lib": "lib/test-lib.js" } };
@@ -1333,7 +1341,7 @@ test("test_error_when_local_version_develop", async () => {
   expect(result.code).toBe(1);
   expect(result.stderr).toContain("develop");
   expect(result.stderr).toContain("v{MAJOR}.{MINOR}.{PATCH}");
-  await expectUntouched(dir, config);
+  await expectUntouched({ dir, config });
 });
 
 // develop のビルドはビルドの元のバージョンを目標にする（正常系（develop のビルドの CLI））
@@ -1371,7 +1379,7 @@ test("test_error_when_develop_build_has_unreleased_steps", async () => {
   expect(result.stderr).toContain(
     "npx github:shuhei1101/mdmark#v0.5.0 upgrade",
   );
-  await expectUntouched(dir);
+  await expectUntouched({ dir });
 });
 
 /** 文書のマーカー `<!-- note -->` を `<!-- callout -->` に書き換えた後、終了コードで終わる `call` のスクリプト（設定を Schema で検めずに読む移行のスクリプトの代わり） */
@@ -1557,7 +1565,7 @@ test("test_error_when_document_outside_config_dir", async () => {
   expect(result.stderr).toContain("outside.md");
   expect(result.stderr).toContain("設定ファイルのフォルダの外");
   expect(result.stderr).toContain("何も書き換えていません");
-  await expectUntouched(dir);
+  await expectUntouched({ dir });
   expect(await readFile(join(dir, "docs", "index.yaml"), "utf8")).toBe(index);
   expect(await readFile(join(root, "outside.md"), "utf8")).toBe(outside);
 });

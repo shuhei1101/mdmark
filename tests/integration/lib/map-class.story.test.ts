@@ -17,7 +17,13 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-const openStory = (id: string, viewport = WIDE): Promise<Page> => {
+const openStory = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
   return holder.openStory(`parts-mapclass--${id}`, viewport);
 };
 
@@ -93,7 +99,7 @@ const expectNarrow = async (page: Page): Promise<void> => {
 // クラスのメンバーの区画・注釈・関係の端の形と多重度・namespace・ノートを描き、ノードが重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   await expectNoOverlap(page);
   await expect(
@@ -124,7 +130,7 @@ test("test_default", async () => {
 // 「基本図形」のメンバーを閉じると、名前と山形だけの開閉のボタンの 1 行になる（MembersCollapsed）
 test("test_members_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("members-collapsed");
+  const page = await openStory({ id: "members-collapsed" });
   // 検証
   const toggle = page.locator('[data-node="基本図形"] button.map-class-toggle');
   await expect(toggle.innerText()).resolves.toBe("");
@@ -137,7 +143,7 @@ test("test_members_collapsed", async () => {
 // namespace「形状」の中へ入ると、外のクラスが薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openStory("entered");
+  const page = await openStory({ id: "entered" });
   // 検証
   const shown = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
@@ -152,7 +158,7 @@ test("test_entered", async () => {
 // namespace「形状」を閉じると、名前の行の下に「クラス 3 件」の行を持つ 1 つのノードになる（NamespaceCollapsed）
 test("test_namespace_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("namespace-collapsed");
+  const page = await openStory({ id: "namespace-collapsed" });
   // 検証
   await expectCountBelowTitle({
     page,
@@ -164,7 +170,7 @@ test("test_namespace_collapsed", async () => {
 // 「図面」と「円」を選ぶと、2 本の最短の経路のクラスと関係のほかが薄い（PathSelected）
 test("test_path_selected", async () => {
   // 準備・実行
-  const page = await openStory("path-selected");
+  const page = await openStory({ id: "path-selected" });
   // 検証
   const marks = await dimsOf(page);
   for (const id of ["図面", "円", "基本図形", "一覧", "r2", "r3", "r4", "r7"])
@@ -176,7 +182,7 @@ test("test_path_selected", async () => {
 // ヒントをオフにすると、説明のマーカーとメンバーの説明のボタンが無い（HintsOff）
 test("test_hints_off", async () => {
   // 準備・実行
-  const page = await openStory("hints-off");
+  const page = await openStory({ id: "hints-off" });
   // 検証
   await expect(page.locator("button.map-class-note").count()).resolves.toBe(0);
   await expect(
@@ -190,7 +196,10 @@ test("test_hints_off", async () => {
 // 幅 390px の置き場所（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openStory("narrow", { width: 390, height: 844 });
+  const page = await openStory({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   await expectNarrow(page);
 });
@@ -198,7 +207,7 @@ test("test_narrow", async () => {
 // クラスのノード・メンバーの区画・開閉のボタンは、スクリーンリーダー向けの名前と役割を持つ（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openStory("default");
+  const page = await openStory({ id: "default" });
   // 検証
   const hit = page.locator(
     '.mdmark-diagram-node[data-node="基本図形"] > .mdmark-diagram-node-hit',
@@ -234,7 +243,7 @@ test("test_accessibility", async () => {
 // click・link の行のクラスは、クラスの全体が本文のリンクになる（LinkedClass）
 test("test_linked_class", async () => {
   // 準備・実行
-  const page = await openStory("linked-class");
+  const page = await openStory({ id: "linked-class" });
   // 検証
   await expect(
     page
@@ -301,7 +310,7 @@ const expectMembersInside = async ({
 // 長いメンバー・型の引数・補足の幅・長いラベルを、クラス・ノート・namespace のタイトルと重ねずに描く（LongMembers）
 test("test_long_members", async () => {
   // 準備・実行
-  const page = await openStory("long-members");
+  const page = await openStory({ id: "long-members" });
   // 検証
   await expectNoOverlap(page);
   for (const id of ["検索", "時間範囲", "設定"])

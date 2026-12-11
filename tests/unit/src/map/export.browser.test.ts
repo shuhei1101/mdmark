@@ -25,7 +25,13 @@ afterEach(() => {
 });
 
 /** 構成図を描いて付け、範囲と stage を返す */
-const setUp = async (data = DATA, args = '{"title": "全体の構成"}') => {
+const setUp = async ({
+  data = DATA,
+  args = '{"title": "全体の構成"}',
+}: {
+  data?: string;
+  args?: string;
+} = {}) => {
   addStyles();
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();

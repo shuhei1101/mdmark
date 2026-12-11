@@ -10,7 +10,13 @@ const DOC_ID = "panel-setup";
 const BODY = "手順の数を <b>3</b> にする";
 
 /** `quote` が `導入の手順` のコメントを作る */
-const comment = (id: string, quote = "導入の手順"): MdmarkComment => {
+const comment = ({
+  id,
+  quote = "導入の手順",
+}: {
+  id: string;
+  quote?: string;
+}): MdmarkComment => {
   return { id, quote, prefix: "", suffix: "", body: `本文 ${id}` };
 };
 
@@ -222,7 +228,10 @@ test("test_normal", async () => {
 test("test_normal_when_loaded", async () => {
   // 準備
   const { el } = createHost();
-  const store = createStore([comment("c1"), comment("c2", "無い文字")]);
+  const store = createStore([
+    comment({ id: "c1" }),
+    comment({ id: "c2", quote: "無い文字" }),
+  ]);
   // 実行
   await mountCommentsTracked({ el, store });
   // 検証

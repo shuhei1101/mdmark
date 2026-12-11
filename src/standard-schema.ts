@@ -13,8 +13,7 @@ export declare namespace StandardSchemaV1 {
     readonly vendor: string;
     /** 値を検査する。同期でも非同期でもよい */
     readonly validate: (
-      value: unknown,
-      options?: Options | undefined,
+      ...args: [value: unknown, options?: Options | undefined]
     ) => Result<Output> | Promise<Result<Output>>;
     /** 型の推論だけに使用する */
     readonly types?: Types<Input, Output> | undefined;

@@ -67,7 +67,7 @@ export const scrollParentOf = (element: HTMLElement): Element => {
 };
 
 /** 倍率が変わったときに呼ぶ関数 */
-export type ZoomChange = (zoom: number, fit: number) => void;
+export type ZoomChange = (...args: [zoom: number, fit: number]) => void;
 
 /** `attachZoom` が返却する操作 */
 export type ZoomControl = {
@@ -632,8 +632,10 @@ export const attachZoom = (options: {
   };
 
   const focusRect = (
-    rect: FocusRect,
-    { margin, duration }: { margin: number; duration: number },
+    ...[rect, { margin, duration }]: [
+      rect: FocusRect,
+      arg1: { margin: number; duration: number },
+    ]
   ): void => {
     stopMoving();
     const fit = Math.min(
@@ -700,8 +702,7 @@ export const attachZoom = (options: {
   };
 
   const centerRect = (
-    rect: FocusRect,
-    { duration }: { duration: number },
+    ...[rect, { duration }]: [rect: FocusRect, arg1: { duration: number }]
   ): void => {
     stopMoving();
     if (state.atFit && isVisible(rect)) {

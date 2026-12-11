@@ -456,11 +456,15 @@ test("test_attach_mermaid_when_detached", async () => {
 });
 
 /** drawMermaidDiagram に指定する引数を作る */
-const drawOptions = async (
-  scope: HTMLElement,
-  source: string,
+const drawOptions = async ({
+  scope,
+  source,
   config = resolveConfig({}).mermaid,
-) => ({
+}: {
+  scope: HTMLElement;
+  source: string;
+  config?: ReturnType<typeof resolveConfig>["mermaid"];
+}) => ({
   mermaid: (await importMermaid())
     .default as import("../../../src/mermaid.ts").MermaidModule,
   source,
@@ -481,7 +485,7 @@ test("test_draw_mermaid_diagram", async () => {
   // 準備
   const { drawMermaidDiagram } = await loadMermaid();
   const scope = createRootFromHtml("");
-  const options = await drawOptions(scope, FLOWCHART);
+  const options = await drawOptions({ scope, source: FLOWCHART });
   const initialize = vi.spyOn(options.mermaid, "initialize");
   // 実行
   const result = await drawMermaidDiagram(options);
@@ -521,7 +525,7 @@ test("test_draw_mermaid_diagram_when_dark", async () => {
     scope.classList.replace("mdmark-theme-light", "mdmark-theme-dark");
     return color;
   })();
-  const options = await drawOptions(scope, FLOWCHART);
+  const options = await drawOptions({ scope, source: FLOWCHART });
   const initialize = vi.spyOn(options.mermaid, "initialize");
   // 実行
   const result = await drawMermaidDiagram(options);
@@ -555,7 +559,7 @@ test("test_draw_mermaid_diagram_when_theme_configured", async () => {
       },
     },
   }).mermaid;
-  const options = await drawOptions(scope, FLOWCHART, config);
+  const options = await drawOptions({ scope, source: FLOWCHART, config });
   const initialize = vi.spyOn(options.mermaid, "initialize");
   // 実行
   await drawMermaidDiagram(options);
@@ -574,7 +578,7 @@ test("test_draw_mermaid_diagram_when_invalid", async () => {
   // 準備
   const { drawMermaidDiagram } = await loadMermaid();
   const scope = createRootFromHtml("");
-  const options = await drawOptions(scope, INVALID);
+  const options = await drawOptions({ scope, source: INVALID });
   // 実行
   const result = await drawMermaidDiagram(options);
   // 検証
@@ -591,7 +595,7 @@ test("test_draw_mermaid_diagram_when_gantt", async () => {
   const { drawMermaidDiagram } = await loadMermaid();
   const scope = createRootFromHtml("");
   scope.style.width = "400px";
-  const options = await drawOptions(scope, GANTT);
+  const options = await drawOptions({ scope, source: GANTT });
   const initialize = vi.spyOn(options.mermaid, "initialize");
   // 実行
   const result = await drawMermaidDiagram(options);
@@ -657,14 +661,14 @@ test("test_draw_mermaid_diagram_when_end_in_name", async () => {
   const { drawMermaidDiagram } = await loadMermaid();
   const scope = createRootFromHtml("");
   const text = computedColor({ scope, value: "var(--mdmark-color-text)" });
-  const flowchart = await drawOptions(
+  const flowchart = await drawOptions({
     scope,
-    "flowchart LR\n  job_end[(記録)] --> B[次]",
-  );
-  const state = await drawOptions(
+    source: "flowchart LR\n  job_end[(記録)] --> B[次]",
+  });
+  const state = await drawOptions({
     scope,
-    "stateDiagram-v2\n  [*] --> 受付_end\n  受付_end --> [*]",
-  );
+    source: "stateDiagram-v2\n  [*] --> 受付_end\n  受付_end --> [*]",
+  });
   // 実行
   const results = [
     await drawMermaidDiagram(flowchart),

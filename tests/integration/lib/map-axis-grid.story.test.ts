@@ -11,7 +11,13 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1000 };
 
 /** ストーリーを開く */
-const openStory = (id: string, viewport = WIDE): Promise<Page> => {
+const openStory = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
   return holder.openStory(`parts-mapaxisgrid--${id}`, viewport);
 };
 
@@ -60,7 +66,7 @@ const expectNoOverlap = async (page: Page) => {
 // section 4 つ・タスク 8 つのガントチャートで、今日の線と説明のマーカーを描く（Gantt）
 test("test_gantt", async () => {
   // 準備・実行
-  const page = await openStory("gantt");
+  const page = await openStory({ id: "gantt" });
   // 検証
   const items = await itemsOf(page);
   expect(items).toHaveLength(8);
@@ -78,7 +84,7 @@ test("test_gantt", async () => {
 // 期間 6 つ・出来事 9 つのタイムラインで、section の枠を 2 つ描く（Timeline）
 test("test_timeline", async () => {
   // 準備・実行
-  const page = await openStory("timeline");
+  const page = await openStory({ id: "timeline" });
   // 検証
   const items = await itemsOf(page);
   expect(items.filter((item) => item.shape === "period")).toHaveLength(6);
@@ -90,7 +96,7 @@ test("test_timeline", async () => {
 // ブランチ 3 つ・commit 10 個の Git グラフで、6 個目の commit の下に文字が無い（GitGraph）
 test("test_git_graph", async () => {
   // 準備・実行
-  const page = await openStory("git-graph");
+  const page = await openStory({ id: "git-graph" });
   // 検証
   expect(await itemsOf(page)).toHaveLength(10);
   await expect(page.locator("button[data-map-branch]").count()).resolves.toBe(
@@ -107,7 +113,7 @@ test("test_git_graph", async () => {
 // section 3 つ・タスク 7 つのジャーニーで、図の下に人の凡例がある（Journey）
 test("test_journey", async () => {
   // 準備・実行
-  const page = await openStory("journey");
+  const page = await openStory({ id: "journey" });
   // 検証
   const items = await itemsOf(page);
   expect(items).toHaveLength(7);
@@ -121,7 +127,7 @@ test("test_journey", async () => {
 // columns 3 の格子のブロック図で、入れ子 core の枠と 3 本の線を描く（Block）
 test("test_block", async () => {
   // 準備・実行
-  const page = await openStory("block");
+  const page = await openStory({ id: "block" });
   // 検証
   expect(await itemsOf(page)).toHaveLength(7);
   await expect(
@@ -141,9 +147,9 @@ test("test_block", async () => {
 // 開発を閉じると 1 本の棒になり、日付の軸は変わらない（GanttCollapsed）
 test("test_gantt_collapsed", async () => {
   // 準備・実行
-  const open = await openStory("gantt");
+  const open = await openStory({ id: "gantt" });
   const ticks = await open.locator(".map-axis-tick").count();
-  const page = await openStory("gantt-collapsed");
+  const page = await openStory({ id: "gantt-collapsed" });
   // 検証
   const dev = await itemOf({ page, id: "開発" });
   expect(dev.shape).toBe("collapsed");
@@ -159,9 +165,9 @@ test("test_gantt_collapsed", async () => {
 // 記法を作るを閉じると期間 1 つ分の幅になり、後ろの期間が詰まる（TimelineCollapsed）
 test("test_timeline_collapsed", async () => {
   // 準備・実行
-  const open = await openStory("timeline");
+  const open = await openStory({ id: "timeline" });
   const before = (await itemOf({ page: open, id: "2026-08" })).left;
-  const page = await openStory("timeline-collapsed");
+  const page = await openStory({ id: "timeline-collapsed" });
   // 検証
   const closed = await itemOf({ page, id: "記法を作る" });
   expect(closed.text).toContain("（期間 2 件）");
@@ -172,7 +178,7 @@ test("test_timeline_collapsed", async () => {
 // 点検するを閉じると、点数の平均の高さの破線のマーカー 1 つになる（JourneyCollapsed）
 test("test_journey_collapsed", async () => {
   // 準備・実行
-  const page = await openStory("journey-collapsed");
+  const page = await openStory({ id: "journey-collapsed" });
   // 検証
   const closed = await itemOf({ page, id: "点検する" });
   const two = await itemOf({ page, id: "記法を調べる" });
@@ -187,9 +193,9 @@ test("test_journey_collapsed", async () => {
 // core を閉じると、記載した幅のまま 1 行の高さになり、ほかのブロックの列は変わらない（BlockCollapsed）
 test("test_block_collapsed", async () => {
   // 準備・実行
-  const open = await openStory("block");
+  const open = await openStory({ id: "block" });
   const doc = (await itemOf({ page: open, id: "doc" })).left;
-  const page = await openStory("block-collapsed");
+  const page = await openStory({ id: "block-collapsed" });
   // 検証
   const core = await itemOf({ page, id: "core" });
   expect(core.text.replace(/\s+/g, "")).toContain("core（ブロック2件）");
@@ -203,7 +209,7 @@ test("test_block_collapsed", async () => {
 // 2 つ目の準備の中へ入ると、その section の 2 つのタスクと道筋を描き、日付の軸が縮む（GanttEntered）
 test("test_gantt_entered", async () => {
   // 準備・実行
-  const page = await openStory("gantt-entered");
+  const page = await openStory({ id: "gantt-entered" });
   // 検証
   expect((await itemsOf(page)).map((item) => item.id).sort()).toEqual(
     ["env", "手順書を書く"].sort(),
@@ -221,7 +227,7 @@ test("test_gantt_entered", async () => {
 // core の中へ入ると、読み取りと配置だけを columns 2 の格子で描く（BlockEntered）
 test("test_block_entered", async () => {
   // 準備・実行
-  const page = await openStory("block-entered");
+  const page = await openStory({ id: "block-entered" });
   // 検証
   const items = await itemsOf(page);
   expect(items.map((item) => item.id).sort()).toEqual(["layout", "parse"]);
@@ -233,7 +239,7 @@ test("test_block_entered", async () => {
 // 設計するを選ぶと、after の前後のタスクとつながりの線のほかが薄い（GanttSelected）
 test("test_gantt_selected", async () => {
   // 準備・実行
-  const page = await openStory("gantt-selected");
+  const page = await openStory({ id: "gantt-selected" });
   // 検証
   expect(await keptOf(page)).toEqual(["des", "imp", "req"]);
   await expect(page.locator('path[data-wire="after"]').count()).resolves.toBe(
@@ -249,7 +255,7 @@ test("test_gantt_selected", async () => {
 // feat を選ぶと、feat の commit のほかが薄く、ブランチ名のボタンが押した状態（GitBranchSelected）
 test("test_git_branch_selected", async () => {
   // 準備・実行
-  const page = await openStory("git-branch-selected");
+  const page = await openStory({ id: "git-branch-selected" });
   // 検証
   expect(await keptOf(page)).toHaveLength(2);
   expect(await keptOf(page)).toContain("axis");
@@ -261,7 +267,7 @@ test("test_git_branch_selected", async () => {
 // AI を選ぶと、AI のタスクのほかが薄く、AI のタスクだけが線でつながる（JourneyActorSelected）
 test("test_journey_actor_selected", async () => {
   // 準備・実行
-  const page = await openStory("journey-actor-selected");
+  const page = await openStory({ id: "journey-actor-selected" });
   // 検証
   expect(await keptOf(page)).toEqual(
     ["mdmark check を流す", "図を書く", "図を辿る"].sort(),
@@ -277,7 +283,7 @@ test("test_journey_actor_selected", async () => {
 // 再生の手順 6 では、6 個目の commit のほかが薄い（Played）
 test("test_played", async () => {
   // 準備・実行
-  const page = await openStory("played");
+  const page = await openStory({ id: "played" });
   // 検証
   expect(await keptOf(page)).toEqual(["c6"]);
 });
@@ -285,7 +291,7 @@ test("test_played", async () => {
 // 補足の layout で、リリース判定が purple で、公開が閉じて描かれる（Colored）
 test("test_colored", async () => {
   // 準備・実行
-  const page = await openStory("colored");
+  const page = await openStory({ id: "colored" });
   // 検証
   const closed = await itemOf({ page, id: "公開" });
   expect(closed.shape).toBe("collapsed");
@@ -295,7 +301,7 @@ test("test_colored", async () => {
 // ヒントをオフにすると、説明のマーカーが無い（HintsOff）
 test("test_hints_off", async () => {
   // 準備・実行
-  const page = await openStory("hints-off");
+  const page = await openStory({ id: "hints-off" });
   // 検証
   await expect(page.locator(".mdmark-diagram-info").count()).resolves.toBe(0);
 });
@@ -303,7 +309,10 @@ test("test_hints_off", async () => {
 // 幅 390px の置き場所では、等倍のまま図の枠の中を横にスクロールでき、ページははみ出さない（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openStory("narrow", { width: 390, height: 844 });
+  const page = await openStory({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const scroll = await page
     .locator(".mdmark-diagram-viewport")

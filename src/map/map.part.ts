@@ -99,12 +99,12 @@ export const colorVar = ({
 /** 折れ線の SVG の経路と長さ */
 const polyline = (points: Array<[number, number]>) => ({
   d: points
-    .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`)
+    .map((...[[x, y], index]) => `${index === 0 ? "M" : "L"}${x} ${y}`)
     .join(""),
   length: points
     .slice(1)
     .reduce(
-      (sum, [x, y], index) =>
+      (...[sum, [x, y], index]) =>
         sum +
         Math.hypot(
           x - (points[index] as [number, number])[0],
@@ -477,7 +477,7 @@ const markTipTerms = ({
   if (words.length === 0) return tips;
   return tips.replace(
     /<span class="mdmark-term-tip-meaning">([\s\S]*?)<\/span>/g,
-    (whole, text: string) => {
+    (...[whole, text]: [whole: string, text: string]) => {
       const used: string[] = [];
       let out = "";
       let at = 0;
@@ -827,7 +827,8 @@ const markNodeTerms = ({
       new RegExp(
         `(data-node="${regExpValue(node.id)}"[^>]*>[\\s\\S]*?<span class="mdmark-diagram-node-name">)[\\s\\S]*?(</span>)`,
       ),
-      (_whole, head: string, tail: string) => `${head}${marked}${tail}`,
+      (...[_whole, head, tail]: [_whole: string, head: string, tail: string]) =>
+        `${head}${marked}${tail}`,
     );
   }
   return out;
@@ -1059,7 +1060,7 @@ const groupTint = ({ args, id }: { args: MapFlowArgs; id: string }): string => {
 };
 
 /** グループのタイトルの右に配置する説明のマーカー */
-type GroupMark = (id: string, title: string) => string;
+type GroupMark = (...args: [id: string, title: string]) => string;
 
 /** 構成図のグループ 1 つ */
 type MapGroup = MapLayout["groups"][number];
@@ -1175,7 +1176,7 @@ const wireHitBands = ({
   const focusIndex = lengths.indexOf(Math.max(...lengths));
   const half = WIRE_HIT_WIDTH / 2;
   return segments
-    .map(([a, b], index) => {
+    .map((...[[a, b], index]) => {
       const x = Math.min(a[0], b[0]) - half;
       const y = Math.min(a[1], b[1]) - half;
       const width = Math.abs(a[0] - b[0]) + WIRE_HIT_WIDTH;
@@ -2446,7 +2447,7 @@ const fanoutMarkOf = ({
       ? inner.slice(0, -1).map((...[a, at]) => [a, inner[at + 1] as Point])
       : [[points[0] as Point, points[points.length - 1] as Point]];
   segments.sort(
-    ([a, b], [c, d]) =>
+    (...[[a, b], [c, d]]) =>
       Math.hypot(d[0] - c[0], d[1] - c[1]) -
       Math.hypot(b[0] - a[0], b[1] - a[1]),
   );
@@ -2460,7 +2461,9 @@ const fanoutMarkOf = ({
         rect.y + rect.h <= y - half,
     );
   /** 区間の位置 t の、ラベルの反対側（`away`）かラベルの側の点 */
-  const at = ([a, b]: [Point, Point], t: number, away: boolean): Point => {
+  const at = (
+    ...[[a, b], t, away]: [arg0: [Point, Point], t: number, away: boolean]
+  ): Point => {
     const x = a[0] + (b[0] - a[0]) * t;
     const y = a[1] + (b[1] - a[1]) * t;
     const gap = away ? MAP_ER.fanoutGap : -MAP_ER.fanoutGap;
@@ -2817,7 +2820,7 @@ export const stateLoopPoints = (
 export const renderMapState = (args: MapStateLoopArgs): string => {
   const points = stateLoopPoints(args);
   const d = points
-    .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x} ${y}`)
+    .map((...[[x, y], index]) => `${index === 0 ? "M" : "L"}${x} ${y}`)
     .join("");
   const classes = `map-state-loop${args.active ? " is-active" : ""}${args.dim ? " map-dim" : ""}`;
   const name = `${args.label ?? ""}（同じ状態への遷移）`;
@@ -3265,7 +3268,7 @@ const classLabelPlace = ({
       ? inner.slice(0, -1).map((...[a, at]) => [a, inner[at + 1] as Point])
       : [[points[0] as Point, points[points.length - 1] as Point]];
   segments.sort(
-    ([a, b], [c, d]) =>
+    (...[[a, b], [c, d]]) =>
       Math.hypot(d[0] - c[0], d[1] - c[1]) -
       Math.hypot(b[0] - a[0], b[1] - a[1]),
   );
@@ -3585,7 +3588,9 @@ const elbow = ({
 };
 
 /** 縦か横の区間が、矩形の内側（辺を除く）を通るか */
-const segmentInside = ([p, q]: [Point, Point], rect: Rect): boolean => {
+const segmentInside = (
+  ...[[p, q], rect]: [arg0: [Point, Point], rect: Rect]
+): boolean => {
   const [left, right] = [Math.min(p[0], q[0]), Math.max(p[0], q[0])];
   const [top, bottom] = [Math.min(p[1], q[1]), Math.max(p[1], q[1])];
   return (

@@ -211,7 +211,7 @@ const tabPanelTokens = ({
 }): Token[] => {
   const { token, content, separators, pieces } = tabs;
   const out = content.slice(0, separators[0]?.position ?? 0);
-  separators.forEach(({ position }, panel) => {
+  separators.forEach((...[{ position }, panel]) => {
     out.push(
       tabBoundaryBlock({
         state,

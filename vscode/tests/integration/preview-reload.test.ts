@@ -53,7 +53,7 @@ suite("プレビューをリロードする", () => {
     // 実行: 「リロード」のボタンが送信する reload を、Webview から届いたことにする
     deliver({ record, message: { type: "reload" } });
     // 検証
-    await waitForRendered(record);
+    await waitForRendered({ record });
     assert.strictEqual(await tagRequestCount(), 1);
     await waitFor({
       condition: async () =>
@@ -85,13 +85,13 @@ suite("プレビューをリロードする", () => {
     await openMarkdown("guide.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     await stub.setTags(["v0.10.0", "v0.11.0"]);
     await stub.clear();
     // 実行
     await vscode.commands.executeCommand("mdmark.refreshPreview");
     // 検証
-    await waitForRendered(record, 2);
+    await waitForRendered({ record, count: 2 });
     assert.ok(
       (await distRequests()).includes(
         distPath({ version: "v0.11.0", file: "index.js" }),

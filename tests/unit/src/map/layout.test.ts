@@ -35,17 +35,19 @@ const segmentCrosses = ({
 
 /** 構成図を読んで配置する */
 const laid = async (
-  view = {},
-  overrides = {},
-  {
-    nodeFit = "height",
-    source = FLOW,
-    measureText,
-  }: {
-    nodeFit?: "height" | "width";
-    source?: string;
-    measureText?: (text: string) => number;
-  } = {},
+  ...[
+    view = {},
+    overrides = {},
+    { nodeFit = "height", source = FLOW, measureText } = {},
+  ]: [
+    view?: {},
+    overrides?: {},
+    arg2?: {
+      nodeFit?: "height" | "width";
+      source?: string;
+      measureText?: (text: string) => number;
+    },
+  ]
 ) => {
   const { layoutMap, estimateTextWidth } = await loadLayout();
   const { parseFlowchart } = await loadFlowchart();
@@ -999,7 +1001,13 @@ test("test_spread_wire_ends_when_single", async () => {
 type Side = "top" | "right" | "bottom" | "left";
 
 /** 線の端の点がノードのどの辺にあるか */
-const sideAt = (rect: Rect, [x, y]: [number, number]): Side | undefined => {
+const sideAt = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: Rect;
+  point: [number, number];
+}): Side | undefined => {
   if (y === rect.y) return "top";
   if (y === rect.y + rect.h) return "bottom";
   if (x === rect.x) return "left";
@@ -1008,7 +1016,15 @@ const sideAt = (rect: Rect, [x, y]: [number, number]): Side | undefined => {
 };
 
 /** 相手のノードに向いた辺（中心を結ぶ向きのうち縦と横で差が大きい方。`horizontal` は左右だけで、横の差が無いときは右） */
-const facingSide = (self: Rect, other: Rect, horizontal = false): Side => {
+const facingSide = ({
+  self,
+  other,
+  horizontal = false,
+}: {
+  self: Rect;
+  other: Rect;
+  horizontal?: boolean;
+}): Side => {
   const dx = other.x + other.w / 2 - (self.x + self.w / 2);
   const dy = other.y + other.h / 2 - (self.y + self.h / 2);
   if (horizontal) return dx < 0 ? "left" : "right";
@@ -1085,15 +1101,16 @@ const expectFacingEnds = ({
       [to, from, wire.points.at(-1) as [number, number]],
     ];
     for (const [self, other, point] of ends) {
-      const side = facingSide(self, other);
+      const side = facingSide({ self, other });
       const [px, py] = portOf({ rect: self, side });
       const blocked = obstacles.some((rect) =>
         strictlyInside({ x: px, y: py, r: rect }),
       );
       if (!blocked) {
-        expect(sideAt(self, point), `${label} ${wire.from}→${wire.to}`).toBe(
-          side,
-        );
+        expect(
+          sideAt({ rect: self, point }),
+          `${label} ${wire.from}→${wire.to}`,
+        ).toBe(side);
       }
     }
   }
@@ -1135,8 +1152,13 @@ test("test_route_wires_when_facing_side", async () => {
     const target = layout.nodes.find((node) => node.id === id) as Rect;
     const wire = layout.wires.find((item) => item.to === id);
     const points = wire?.points ?? [];
-    expect(sideAt(a, points[0] as [number, number]), id).toBe("bottom");
-    expect(sideAt(target, points.at(-1) as [number, number]), id).toBe("top");
+    expect(sideAt({ rect: a, point: points[0] as [number, number] }), id).toBe(
+      "bottom",
+    );
+    expect(
+      sideAt({ rect: target, point: points.at(-1) as [number, number] }),
+      id,
+    ).toBe("top");
   }
 });
 
@@ -1153,7 +1175,7 @@ test("test_route_wires_when_facing_side_blocked", async () => {
   const wire = layout.wires[0];
   const points = wire?.points ?? [];
   expect(["left", "right"]).toContain(
-    sideAt(b, points.at(-1) as [number, number]),
+    sideAt({ rect: b, point: points.at(-1) as [number, number] }),
   );
   const reserved = { x: b.x, y: b.y - 40, w: b.w, h: 40 };
   for (const [k, point] of points.slice(1).entries()) {
@@ -1186,18 +1208,24 @@ test("test_route_wires_when_sides_horizontal", async () => {
   const a = stacked.nodes.find((node) => node.id === "A") as Rect;
   const b = stacked.nodes.find((node) => node.id === "B") as Rect;
   const points = stacked.wires[0]?.points ?? [];
-  expect(sideAt(a, points[0] as [number, number])).toBe("right");
-  expect(sideAt(b, points.at(-1) as [number, number])).toBe("right");
+  expect(sideAt({ rect: a, point: points[0] as [number, number] })).toBe(
+    "right",
+  );
+  expect(sideAt({ rect: b, point: points.at(-1) as [number, number] })).toBe(
+    "right",
+  );
   // 検証（斜めに並ぶ 2 つは左右のうち相手の中心に近い方の辺）
   for (const wire of diagonal.wires) {
     const from = diagonal.nodes.find((node) => node.id === wire.from) as Rect;
     const to = diagonal.nodes.find((node) => node.id === wire.to) as Rect;
-    expect(sideAt(from, wire.points[0] as [number, number]), wire.to).toBe(
-      facingSide(from, to, true),
-    );
-    expect(sideAt(to, wire.points.at(-1) as [number, number]), wire.to).toBe(
-      facingSide(to, from, true),
-    );
+    expect(
+      sideAt({ rect: from, point: wire.points[0] as [number, number] }),
+      wire.to,
+    ).toBe(facingSide({ self: from, other: to, horizontal: true }));
+    expect(
+      sideAt({ rect: to, point: wire.points.at(-1) as [number, number] }),
+      wire.to,
+    ).toBe(facingSide({ self: to, other: from, horizontal: true }));
   }
 });
 
@@ -1224,8 +1252,10 @@ test("test_route_wires_when_placement_patterns", async () => {
 
 /** 縦横の折れ線が点を通るか（区間の端を含む） */
 const passesPoint = (
-  points: Array<[number, number]>,
-  [px, py]: [number, number],
+  ...[points, [px, py]]: [
+    points: Array<[number, number]>,
+    arg1: [number, number],
+  ]
 ): boolean =>
   points.slice(1).some((...[point, k]) => {
     const previous = points[k] as [number, number];

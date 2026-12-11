@@ -4777,9 +4777,9 @@ test("test_normal_when_diagram_tooltip_touch", async () => {
         'flowchart LR\n  classify["分類"]\n  reply["返信"]\n  classify --> reply\n',
       data: '{"version": 1, "notes": {"classify": {"text": "問い合わせを種類に分ける"}}}',
     }),
-    wrapHtml(
-      '<div data-hint="返信の種類を 1 つ選ぶ" style="display: inline-block; padding: 1rem 2rem">自動返信</div>',
-    ),
+    wrapHtml({
+      html: '<div data-hint="返信の種類を 1 つ選ぶ" style="display: inline-block; padding: 1rem 2rem">自動返信</div>',
+    }),
     "図の外の段落。",
   ].join("\n\n");
   const el = await mountEmbedded(markdown);
@@ -5302,10 +5302,10 @@ const mountEmbedded = async (markdown: string): Promise<HTMLElement> => {
 test("test_normal_when_embedded_chart", async () => {
   // 準備
   const markdown = [
-    wrapHtml(
-      `<p>チャートの前の段落</p>\n<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart>`,
-    ),
-    wrapHtml('<div style="width: 900px">列より広い HTML</div>'),
+    wrapHtml({
+      html: `<p>チャートの前の段落</p>\n<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart>`,
+    }),
+    wrapHtml({ html: '<div style="width: 900px">列より広い HTML</div>' }),
   ].join("\n");
   // 実行
   const el = await mountEmbedded(markdown);
@@ -5361,7 +5361,7 @@ test("test_normal_when_embedded_hint", async () => {
     '<div data-hint="返信の種類を 1 つ選ぶ" style="display: inline-block; padding: 1rem 2rem">自動返信</div>',
     '<p>問い合わせは <span data-hint="本文を読み込んで種類を決める処理">分類</span> する。</p>',
   ].join("\n");
-  const markdown = wrapHtml(body);
+  const markdown = wrapHtml({ html: body });
   // ポインターを前のテストの位置から離しておく
   await userEvent.unhover(document.body);
   const el = await mountEmbedded(markdown);
@@ -5450,10 +5450,13 @@ const createDiffSource = ({
 };
 
 /** 取り出し元を指定して文書を描く。文書は `h1` で始まり、本文の段落を 1 つ持つ */
-const mountDiff = async (
-  source: RecordingSource,
+const mountDiff = async ({
+  source,
   markdown = "# ガイド\n\n本文の段落。\n",
-): Promise<HTMLElement> => {
+}: {
+  source: RecordingSource;
+  markdown?: string;
+}): Promise<HTMLElement> => {
   const el = createElement();
   await mountTracked({
     el,
@@ -5524,7 +5527,7 @@ const isDisabled = ({
 test("test_normal_when_diff_opened", async () => {
   // 準備
   const source = createDiffSource();
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   // 検証: mount の直後は取り出し元を呼ばず、h1 の後ろにボタンがある
   const toggle = diffToggle(el);
   expect(source.revisionsCalls).toEqual([]);
@@ -5634,7 +5637,7 @@ test("test_normal_when_diff_opened", async () => {
 test("test_normal_when_revision_reselected", async () => {
   // 準備
   const source = createDiffSource();
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   diffToggle(el).click();
   await waitForDiffLines(el);
   source.contentCalls.length = 0;
@@ -5662,7 +5665,7 @@ test("test_normal_when_single_revision", async () => {
     override: {},
     revisions: [DIFF_REVISIONS[2]],
   });
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   // 実行
   diffToggle(el).click();
   // 検証
@@ -5688,7 +5691,7 @@ test("test_normal_when_no_change", async () => {
       r2: same,
     },
   });
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   // 実行
   diffToggle(el).click();
   // 検証
@@ -5707,7 +5710,7 @@ test("test_normal_when_segmenter_missing", async () => {
   // 準備
   const segmenter = Intl.Segmenter;
   const source = createDiffSource();
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   Reflect.deleteProperty(Intl, "Segmenter");
   try {
     // 実行
@@ -5771,7 +5774,7 @@ test("test_normal_when_html_previewed", async () => {
       r2: after,
     },
   });
-  const el = await mountDiff(source, "# 表\n\n本文\n");
+  const el = await mountDiff({ source, markdown: "# 表\n\n本文\n" });
   // 実行: 差分を開く
   diffToggle(el).click();
   await waitForDiffLines(el);
@@ -5853,7 +5856,7 @@ test("test_normal_when_scrolled_by_minimap", async () => {
       r2: lines(true),
     },
   });
-  const el = await mountDiff(source, "# 長い文書\n\n本文\n");
+  const el = await mountDiff({ source, markdown: "# 長い文書\n\n本文\n" });
   window.scrollTo(0, 0);
   diffToggle(el).click();
   await waitForDiffLines(el);
@@ -5915,7 +5918,7 @@ test("test_normal_when_scrolled_by_minimap", async () => {
 test("test_normal_when_diff_closed", async () => {
   // 準備
   const source = createDiffSource();
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   const toggle = diffToggle(el);
   toggle.click();
   await waitForDiffLines(el);
@@ -5984,7 +5987,7 @@ test("test_error_when_revisions_rejected", async () => {
       },
     },
   });
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   // 実行
   expect(() => diffToggle(el).click()).not.toThrow();
   // 検証
@@ -6024,7 +6027,7 @@ test("test_error_when_content_rejected", async () => {
     }
     return original(target);
   };
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   diffToggle(el).click();
   await waitForDiffLines(el);
   // 実行: 本文を返却できない r1 を選ぶ
@@ -6068,7 +6071,7 @@ test("test_error_when_revisions_malformed", async () => {
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   const malformed = [{ id: "r1" }, DIFF_REVISIONS[1]];
   const source = createDiffSource({ override: {}, revisions: malformed });
-  const el = await mountDiff(source);
+  const el = await mountDiff({ source });
   // 実行
   expect(() => diffToggle(el).click()).not.toThrow();
   // 検証
@@ -7557,9 +7560,9 @@ const placementMarkdown = (options: { tail: boolean }): string => {
     "索引を 2 つ目のセクションに配置する。",
     "",
     PLACEMENT_MAP_ER,
-    wrapHtml(
-      '<div data-hint="ブロックの説明" style="width: 20rem; padding: 1rem">ブロックの文字</div>',
-    ),
+    wrapHtml({
+      html: '<div data-hint="ブロックの説明" style="width: 20rem; padding: 1rem">ブロックの文字</div>',
+    }),
     ...(options.tail ? [...filler, "## 末尾", "", "末尾の索引。", ""] : []),
   ].join("\n");
 };
@@ -14564,8 +14567,8 @@ type PausedRequest = {
 
 /** CDP の送信と受信（`vitest/browser` の `cdp()` を使用する型） */
 type CdpSession = {
-  send: (method: string, params?: unknown) => Promise<unknown>;
-  on: (event: string, handler: (params: unknown) => void) => void;
+  send: (...args: [method: string, params?: unknown]) => Promise<unknown>;
+  on: (...args: [event: string, handler: (params: unknown) => void]) => void;
 };
 
 /** jsDelivr の Lucide のアイコンへの要求に回答する関数（`stubLucide` が差し替える） */
@@ -17293,7 +17296,15 @@ test("test_normal_when_range_scripts_enabled_by_mark", async () => {
 });
 
 /** 範囲に `html` と、言語 `lang` のコードブロックを配置した Markdown */
-const scriptRange = (lang: "ts" | "js", code: string, css = ""): string => {
+const scriptRange = ({
+  lang,
+  code,
+  css = "",
+}: {
+  lang: "ts" | "js";
+  code: string;
+  css?: string;
+}): string => {
   return [
     "<!-- html -->",
     "",
@@ -17319,12 +17330,12 @@ test("test_error_when_range_script_invalid", async () => {
   const error = new Error("範囲の失敗");
   Reflect.set(window, "__mdmarkRangeError", error);
   const markdown = [
-    scriptRange("ts", "export default 1 as number;"),
-    scriptRange(
-      "js",
-      "export default () => { throw window.__mdmarkRangeError; };",
-    ),
-    scriptRange("js", "export default (root) => {"),
+    scriptRange({ lang: "ts", code: "export default 1 as number;" }),
+    scriptRange({
+      lang: "js",
+      code: "export default () => { throw window.__mdmarkRangeError; };",
+    }),
+    scriptRange({ lang: "js", code: "export default (root) => {" }),
     "後ろの段落",
     "",
   ].join("\n");
@@ -17365,12 +17376,15 @@ test("test_error_when_transpiler_unavailable", async () => {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
   const el = createElement();
   const markdown = [
-    scriptRange(
-      "ts",
-      'export default (root: HTMLElement) => { root.dataset.ran = "1"; };',
-      ".box { background-color: rgb(255, 0, 0); }",
-    ),
-    scriptRange("js", 'export default (root) => { root.dataset.ran = "1"; };'),
+    scriptRange({
+      lang: "ts",
+      code: 'export default (root: HTMLElement) => { root.dataset.ran = "1"; };',
+      css: ".box { background-color: rgb(255, 0, 0); }",
+    }),
+    scriptRange({
+      lang: "js",
+      code: 'export default (root) => { root.dataset.ran = "1"; };',
+    }),
     "後ろの段落",
     "",
   ].join("\n");
@@ -18163,10 +18177,13 @@ const firstNodeShape = (svg: Element): SVGElement => {
 };
 
 /** OS の配色をエミュレートする */
-const emulateMermaidMedia = async (
-  scheme: "light" | "dark",
+const emulateMermaidMedia = async ({
+  scheme,
   media = "",
-): Promise<void> => {
+}: {
+  scheme: "light" | "dark";
+  media?: string;
+}): Promise<void> => {
   await cdp().send("Emulation.setEmulatedMedia", {
     media,
     features: [{ name: "prefers-color-scheme", value: scheme }],
@@ -18253,7 +18270,7 @@ test(
   async () => {
     // 準備
     await loadStylesheet();
-    await emulateMermaidMedia("light");
+    await emulateMermaidMedia({ scheme: "light" });
     const el = createElement();
     const name = "scheme";
     try {
@@ -18268,7 +18285,7 @@ test(
         timeout: MERMAID_WAIT_MS,
       });
       // 実行
-      await emulateMermaidMedia("dark");
+      await emulateMermaidMedia({ scheme: "dark" });
       // 検証
       await vi.waitFor(
         () => {
@@ -18300,7 +18317,7 @@ test(
   async () => {
     // 準備
     await loadStylesheet();
-    await emulateMermaidMedia("dark");
+    await emulateMermaidMedia({ scheme: "dark" });
     const el = createElement();
     try {
       // 実行
@@ -18325,7 +18342,7 @@ test(
         2,
       );
       // 検証: 印刷のメディア
-      await emulateMermaidMedia("dark", "print");
+      await emulateMermaidMedia({ scheme: "dark", media: "print" });
       await vi.waitFor(() => {
         const printed = visibleMermaidSvgs(figure);
         expect(printed).toHaveLength(1);
@@ -18335,7 +18352,7 @@ test(
         ).toBe(mermaidColor({ el, value: LIGHT_SURFACE }));
       });
       // 検証: OS の配色がライトの文書では SVG が 1 つ
-      await emulateMermaidMedia("light");
+      await emulateMermaidMedia({ scheme: "light" });
       const light = createElement();
       await mountTracked({
         el: light,
@@ -18575,7 +18592,7 @@ test(
   async () => {
     // 準備
     await loadStylesheet();
-    await emulateMermaidMedia("dark");
+    await emulateMermaidMedia({ scheme: "dark" });
     const el = createElement();
     // 本文の要素のクリックの処理: 押したリンクの href を記録し、ページを移らせない
     const opened: string[] = [];
@@ -20173,7 +20190,13 @@ const expectMapErWiresNearAndClear = (figure: Element): void => {
     id,
     ...mapStageRect({ figure, id }),
   }));
-  const touches = (rect: (typeof rects)[number], [x, y]: [number, number]) =>
+  const touches = ({
+    rect,
+    point: [x, y],
+  }: {
+    rect: (typeof rects)[number];
+    point: [number, number];
+  }) =>
     x >= rect.x - 0.5 &&
     x <= rect.x + rect.w + 0.5 &&
     y >= rect.y - 0.5 &&
@@ -20184,7 +20207,7 @@ const expectMapErWiresNearAndClear = (figure: Element): void => {
     const points = mapWirePoints({ figure, id: wire.dataset.wire ?? "" });
     const ends = [points[0], points.at(-1)] as Array<[number, number]>;
     for (const rect of rects.filter(
-      (item) => !ends.some((end) => touches(item, end)),
+      (item) => !ends.some((end) => touches({ rect: item, point: end })),
     )) {
       expect(
         mapPolylineEntersRect({ points, rect }),
@@ -20437,7 +20460,15 @@ const dimmedTextContrast = (element: HTMLElement): number => {
 };
 
 /** 図の中の要素を、ポインターで押して離す（動かさない） */
-const pressMap = (target: Element, dx = 0, dy = 0): void => {
+const pressMap = ({
+  target,
+  dx = 0,
+  dy = 0,
+}: {
+  target: Element;
+  dx?: number;
+  dy?: number;
+}): void => {
   const box = target.getBoundingClientRect();
   const at = {
     bubbles: true,
@@ -20486,7 +20517,15 @@ const pressSegment = ({
 };
 
 /** 帯の左右の矢印のボタンを押す（押したボタンにフォーカスを移してから押す） */
-const pressArrow = (figure: Element, dir: -1 | 1, times = 1): void => {
+const pressArrow = ({
+  figure,
+  dir,
+  times = 1,
+}: {
+  figure: Element;
+  dir: -1 | 1;
+  times?: number;
+}): void => {
   for (let i = 0; i < times; i++) {
     const arrow = find<HTMLButtonElement>({
       el: figure,
@@ -20512,7 +20551,13 @@ const bandFill = (figure: Element): number =>
   );
 
 /** 図の枠の空いた場所を押して、`dx` だけ動かして離す */
-const pressBlank = (figure: Element, dx = 0): void => {
+const pressBlank = ({
+  figure,
+  dx = 0,
+}: {
+  figure: Element;
+  dx?: number;
+}): void => {
   const viewport = find<HTMLElement>({
     el: figure,
     selector: ".mdmark-diagram-viewport",
@@ -21024,7 +21069,7 @@ test("test_normal_when_map_walkthrough_played", async () => {
       viewport().scrollTop,
     ];
     const first = barRect();
-    pressArrow(figure(), 1);
+    pressArrow({ figure: figure(), dir: 1 });
     expect(bandStep(figure())).toBe(2);
     const text = find<HTMLElement>({ el: band(), selector: ".map-band-text" });
     expect(text.textContent?.split("\n")).toHaveLength(3);
@@ -21069,7 +21114,7 @@ test("test_normal_when_map_walkthrough_played", async () => {
     vi.advanceTimersByTime(MAP_FOCUS_MS * 2);
     expect(position()).toEqual(shown);
     // 実行・検証: 手順 3 で「配置」の中へ入り、両方の手順で残す線が消えない
-    pressArrow(figure(), 1);
+    pressArrow({ figure: figure(), dir: 1 });
     expect(
       figure().querySelector(".map-group-title.is-current")?.textContent,
     ).toBe("配置");
@@ -21094,10 +21139,10 @@ test("test_normal_when_map_walkthrough_played", async () => {
     expect(sizer.getBoundingClientRect().height).toBeLessThanOrEqual(
       viewport().clientHeight + 1,
     );
-    pressArrow(figure(), 1);
+    pressArrow({ figure: figure(), dir: 1 });
     vi.advanceTimersByTime(MAP_FOCUS_MS * 2);
     // 実行・検証: 最後の次で最初へ回る
-    pressArrow(figure(), 1);
+    pressArrow({ figure: figure(), dir: 1 });
     expect(bandStep(figure())).toBe(1);
     vi.advanceTimersByTime(MAP_FOCUS_MS * 2);
     // 実行: 拡大のキーを 5 回押して 100% より大きくし、手順 2 へ移る
@@ -21131,10 +21176,10 @@ test("test_normal_when_map_walkthrough_played", async () => {
     pressSegment({ figure: figure(), step: 1 });
     vi.advanceTimersByTime(MAP_FOCUS_MS * 2);
     // 実行・検証: 図の枠の空いた場所で 4px 以上動かした操作は停止しない
-    pressBlank(figure(), 6);
+    pressBlank({ figure: figure(), dx: 6 });
     expect(bandStep(figure())).toBe(1);
     // 実行・検証: 図の枠の空いた場所を押すと停止し、始めた段と倍率・スクロールの位置に戻る
-    pressBlank(figure());
+    pressBlank({ figure: figure() });
     expect(bandStep(figure())).toBe(0);
     expect(band().classList.contains("is-idle")).toBe(true);
     expect(figure().querySelectorAll(".map-dim")).toHaveLength(0);
@@ -21142,12 +21187,12 @@ test("test_normal_when_map_walkthrough_played", async () => {
     expect(mapScale(figure())).toBeCloseTo(fit, 3);
     expect([viewport().scrollLeft, viewport().scrollTop]).toEqual(start);
     // 実行・検証: 始める前の左の矢印で最後の手順へ回り、帯のタイトルを押すと停止する
-    pressArrow(figure(), -1);
+    pressArrow({ figure: figure(), dir: -1 });
     expect(bandStep(figure())).toBe(4);
     find<HTMLElement>({ el: band(), selector: ".map-band-title" }).click();
     expect(bandStep(figure())).toBe(0);
     // 実行・検証: 始める前の右の矢印で最初の手順へ移る
-    pressArrow(figure(), 1);
+    pressArrow({ figure: figure(), dir: 1 });
     expect(bandStep(figure())).toBe(1);
     find<HTMLElement>({ el: band(), selector: ".map-band-title" }).click();
     expect(bandStep(figure())).toBe(0);
@@ -21187,7 +21232,7 @@ test("test_normal_when_map_walkthrough_played", async () => {
       await new Promise((resolve) => setTimeout(resolve, MAP_FOCUS_MS + 100));
       expect(placed()).toEqual(whole);
     }
-    pressBlank(figure());
+    pressBlank({ figure: figure() });
   } finally {
     el.style.width = width;
   }
@@ -21202,7 +21247,7 @@ test("test_normal_when_map_walkthrough_played", async () => {
       mapNodesShown({ figure: figure(), ids: ["doc", "index", "data"] }),
     ).toBe(true);
     expect(figure().querySelectorAll(".map-packet").length).toBeGreaterThan(0);
-    pressBlank(figure());
+    pressBlank({ figure: figure() });
   } finally {
     await cdp().send("Emulation.setEmulatedMedia", { media: "", features: [] });
   }
@@ -21257,7 +21302,7 @@ test("test_normal_when_map_walkthrough_dense", async () => {
     figure().querySelectorAll('.map-band [data-band="step"]'),
   ).toHaveLength(2);
   // 実行・検証: 右の矢印で手順 21 の区切りが 24px になり、手順 20 はほかと同じ幅に戻る
-  pressArrow(figure(), 1);
+  pressArrow({ figure: figure(), dir: 1 });
   await new Promise((resolve) => requestAnimationFrame(resolve));
   expect(widths()[20]).toBeCloseTo(24, 0);
   expect(widths()[19]).toBeCloseTo(widths()[0] ?? 0, 0);
@@ -21268,7 +21313,7 @@ test("test_normal_when_map_walkthrough_dense", async () => {
   expect(widths()[20]).toBeCloseTo(widths()[0] ?? 0, 0);
   expect(widths()[0]).toBeGreaterThanOrEqual(12);
   expect(tops().size).toBe(1);
-  pressBlank(figure());
+  pressBlank({ figure: figure() });
 });
 
 // map のシーケンス図を描いて再生する（正常系）
@@ -21398,7 +21443,7 @@ test("test_normal_when_map_sequence_played", async () => {
       seq().querySelectorAll('.map-packet[data-message="0"]').length,
     ).toBeGreaterThan(0);
     // 実行: 右の矢印でメッセージ 2 へ移る
-    pressArrow(seq(), 1);
+    pressArrow({ figure: seq(), dir: 1 });
     vi.advanceTimersByTime(MAP_FOCUS_MS * 2);
     // 検証: 両方の図の枠の倍率のボタンの文字は変わらず、構成図の図の枠の中は送り手と受け手、シーケンス図の図の枠の中は今のメッセージの線が見える
     expect(bandStep(seq())).toBe(2);
@@ -21424,7 +21469,7 @@ test("test_normal_when_map_sequence_played", async () => {
     expect(seq().querySelectorAll(".map-dim")).toHaveLength(0);
     expect(bandStep(flow())).toBe(1);
     expect(mapDimmed(mapNode({ figure: flow(), id: "index" }))).toBe(true);
-    pressBlank(flow());
+    pressBlank({ figure: flow() });
   } finally {
     vi.useRealTimers();
   }
@@ -21459,7 +21504,7 @@ test("test_normal_when_map_items_selected", async () => {
       .disabled;
   expect(reset()).toBe(true);
   // 実行: mount の種類の行を押す
-  pressMap(kindOf({ figure: flow(), id: "mount" }));
+  pressMap({ target: kindOf({ figure: flow(), id: "mount" }) });
   // 検証: mount とその線のほかが薄くなり、その線に印が流れる
   expect(
     mapNode({ figure: flow(), id: "mount" }).classList.contains("is-selected"),
@@ -21472,14 +21517,14 @@ test("test_normal_when_map_items_selected", async () => {
   ).toBeGreaterThan(0);
   expect(reset()).toBe(false);
   // 実行・検証: 2 つ選ぶと、選んだノードどうしの線だけが残る
-  pressMap(kindOf({ figure: flow(), id: "marker" }));
+  pressMap({ target: kindOf({ figure: flow(), id: "marker" }) });
   expect(mapDimmed(wire("mount->marker"))).toBe(false);
   expect(mapDimmed(wire("user->mount"))).toBe(true);
   // 実行・検証: 両端が選ばれた線を押すと両方が解け、3px 動かして押すと両方が選ばれる
-  pressMap(hit("mount->marker"));
+  pressMap({ target: hit("mount->marker") });
   expect(flow().querySelectorAll(".is-selected")).toHaveLength(0);
-  pressMap(kindOf({ figure: flow(), id: "mount" }));
-  pressMap(hit("mount->marker"), 3, 0);
+  pressMap({ target: kindOf({ figure: flow(), id: "mount" }) });
+  pressMap({ target: hit("mount->marker"), dx: 3, dy: 0 });
   expect(
     [...flow().querySelectorAll<HTMLElement>(".is-selected")]
       .map((node) => node.dataset.node)
@@ -21490,7 +21535,7 @@ test("test_normal_when_map_items_selected", async () => {
     el: mapNode({ figure: flow(), id: "user" }),
     selector: ".mdmark-diagram-node-name",
   });
-  pressMap(name);
+  pressMap({ target: name });
   name.click();
   expect(
     mapNode({ figure: flow(), id: "user" }).classList.contains("is-selected"),
@@ -21507,7 +21552,7 @@ test("test_normal_when_map_items_selected", async () => {
   expect(reset()).toBe(true);
   // 実行・検証: 選んだノードの強調が、案内の強調より優先される
   pressSegment({ figure: flow(), step: 1 });
-  pressMap(kindOf({ figure: flow(), id: "index" }));
+  pressMap({ target: kindOf({ figure: flow(), id: "index" }) });
   expect(mapDimmed(mapNode({ figure: flow(), id: "index" }))).toBe(false);
   expect(mapDimmed(mapNode({ figure: flow(), id: "user" }))).toBe(true);
   find<HTMLButtonElement>({
@@ -21641,7 +21686,7 @@ const expectNoScrollWhileDragging = (figure: HTMLElement): void => {
     find<Element>({ el: figure, selector: ".map-wire-hit-segment" }),
   ];
   for (const target of dragged) {
-    pressMap(target, -30, 30);
+    pressMap({ target, dx: -30, dy: 30 });
     expect(scrolls()).toEqual(still);
   }
 };
@@ -21666,7 +21711,7 @@ const expectWireRoutedAround = async (
     id: "c",
   }).getBoundingClientRect();
   const [bandX] = mapCenter(vertical);
-  pressMap(vertical, target.right + 40 - bandX, 0);
+  pressMap({ target: vertical, dx: target.right + 40 - bandX, dy: 0 });
   // 検証: 線の端が右上のノードの右の辺にあり、動かした区間が離した位置のままで、どの区間も水平か垂直
   const lStage = find<HTMLElement>({
     el: lFigure(),
@@ -21746,7 +21791,7 @@ test("test_normal_when_map_items_moved", async () => {
     ).cursor,
   ).toBe("grab");
   // 実行: 2 段目のグループの中のノードを下へ 40px ドラッグする
-  pressMap(kind, 0, 40);
+  pressMap({ target: kind, dx: 0, dy: 40 });
   // 検証: ノードだけが動き、グループが広がる
   expect(Math.abs(box("route").top - route.top - 40)).toBeLessThanOrEqual(1);
   expect(Math.abs(box("route").left - route.left)).toBeLessThanOrEqual(1);
@@ -21759,14 +21804,14 @@ test("test_normal_when_map_items_moved", async () => {
   }
   expect(groupBox("place").height).toBeGreaterThan(place.height);
   // 実行・検証: 4px 未満の動きは押した扱い
-  pressMap(
-    find<HTMLElement>({
+  pressMap({
+    target: find<HTMLElement>({
       el: mapNode({ figure: flow(), id: "route" }),
       selector: ".mdmark-diagram-node-kind",
     }),
-    0,
-    3,
-  );
+    dx: 0,
+    dy: 3,
+  });
   expect(Math.abs(box("route").top - route.top - 40)).toBeLessThanOrEqual(1);
   expect(
     mapNode({ figure: flow(), id: "route" }).classList.contains("is-selected"),
@@ -21777,14 +21822,14 @@ test("test_normal_when_map_items_moved", async () => {
   // 実行: グループのタイトルの行を下へ 60px ドラッグする
   const grown = groupBox("place");
   const layoutBefore = box("layout");
-  pressMap(
-    find<HTMLElement>({
+  pressMap({
+    target: find<HTMLElement>({
       el: flow(),
       selector: '.map-group[data-group="place"] .map-group-bar',
     }),
-    0,
-    60,
-  );
+    dx: 0,
+    dy: 60,
+  });
   // 検証: グループが中身ごと動く
   expect(Math.abs(groupBox("place").top - grown.top - 60)).toBeLessThanOrEqual(
     1,
@@ -22017,12 +22062,12 @@ test("test_normal_when_map_wire_label_and_packets", async () => {
   expect(blockLabel.hasAttribute("data-beside")).toBe(true);
   // 実行: 3 本の線を持つノードを選ぶ
   const select = ({ figure, id }: { figure: HTMLElement; id: string }) =>
-    pressMap(
-      find<HTMLElement>({
+    pressMap({
+      target: find<HTMLElement>({
         el: mapNode({ figure, id }),
         selector: ".mdmark-diagram-node-kind",
       }),
-    );
+    });
   select({ figure: variety as HTMLElement, id: "hub" });
   // 検証: 線ごとに形状・色・速さが違い、塗り方が tinted で、印はノードと線のラベルの下
   const marks = (figure: HTMLElement) =>
@@ -22443,7 +22488,7 @@ test("test_normal_when_map_args", async () => {
     vi.advanceTimersByTime(1000);
     expect(bandFill(seq())).toBe(100);
     expect(bandStep(seq())).toBe(1);
-    pressBlank(seq());
+    pressBlank({ figure: seq() });
   } finally {
     vi.useRealTimers();
   }
@@ -22768,12 +22813,12 @@ test("test_normal_when_map_terms", async () => {
       warning.textContent?.includes("ghost"),
     ),
   ).toBe(true);
-  pressArrow(seq, -1);
+  pressArrow({ figure: seq, dir: -1 });
   expect(seq.querySelector(".map-band-title")?.textContent).toBe(
     "外からの呼び出し",
   );
   expect(flow.querySelectorAll(".map-dim")).toHaveLength(0);
-  pressBlank(seq);
+  pressBlank({ figure: seq });
   // 検証: グループのタイトルのボタンには付けない
   expect(flow.querySelector(".map-group-title .mdmark-term")).toBeNull();
 });
@@ -22913,12 +22958,12 @@ const openTipText = (owner: Element): string | undefined => {
 
 /** ノードの種類の行を押して選ぶ */
 const pressKind = ({ figure, id }: { figure: Element; id: string }): void =>
-  pressMap(
-    find({
+  pressMap({
+    target: find({
       el: mapNode({ figure, id }),
       selector: ".mdmark-diagram-node-kind",
     }),
-  );
+  });
 
 /** 線か、多重度とラベルの文字が薄いか */
 const wireDimmed = ({ figure, id }: { figure: Element; id: string }): boolean =>
@@ -23167,7 +23212,7 @@ test("test_normal_when_map_er_path_selected", async () => {
     el: mapNode({ figure: figure(), id: "注文" }),
     selector: '[data-column="状態"] .map-er-name',
   });
-  pressMap(name);
+  pressMap({ target: name });
   expect(fanouts()).toHaveLength(3);
   expect(getComputedStyle(name).userSelect).not.toBe("none");
   // 実行・検証: 配置と選択を元に戻すで選択が解け、マーカーが消える
@@ -23262,7 +23307,7 @@ test("test_normal_when_map_state_played", async () => {
     figure().querySelectorAll('.map-packet[data-wire="t6"]').length,
   ).toBeGreaterThan(0);
   // 実行・検証: 図の枠の空いた場所を押すと停止し、強調が解ける
-  pressBlank(figure());
+  pressBlank({ figure: figure() });
   expect(figure().querySelectorAll(".map-dim")).toHaveLength(0);
 });
 
@@ -23302,7 +23347,7 @@ test("test_normal_when_map_state_selected", async () => {
     el: mapNode({ figure: figure(), id: "下書き" }),
     selector: ".mdmark-diagram-node-name",
   });
-  pressMap(name);
+  pressMap({ target: name });
   expect(figure().querySelectorAll(".is-selected")).toHaveLength(0);
   expect(getComputedStyle(name).userSelect).not.toBe("none");
   // 検証: 状態のノードはキーボードで選べる
@@ -23364,7 +23409,7 @@ test("test_normal_when_map_er_state_walked", async () => {
   expect(er().querySelectorAll(".map-band-seg")).toHaveLength(2);
   expect(state().querySelectorAll(".map-band-seg")).toHaveLength(2);
   // 実行・検証: ER 図の手順 2 で分類の中へ入り、注文と明細のほかが薄く、その関連にマーカーが流れる
-  pressArrow(er(), 1, 2);
+  pressArrow({ figure: er(), dir: 1, times: 2 });
   expect(bandStep(er())).toBe(2);
   expect(er().querySelector(".map-group-title.is-current")?.textContent).toBe(
     "記録",
@@ -23376,17 +23421,17 @@ test("test_normal_when_map_er_state_walked", async () => {
     er().querySelectorAll('.map-packet[data-wire="r2"]').length,
   ).toBeGreaterThan(0);
   // 実行・検証: 停止で強調が解け、全体の図に戻る
-  pressBlank(er());
+  pressBlank({ figure: er() });
   expect(er().querySelectorAll(".map-dim")).toHaveLength(0);
   expect(er().querySelector(".map-group-title.is-current")).toBeNull();
   // 実行・検証: 状態遷移図の手順 2 で入れ子の状態の中へ入り、処理のほかが薄い
-  pressArrow(state(), 1, 2);
+  pressArrow({ figure: state(), dir: 1, times: 2 });
   expect(
     state().querySelector(".map-group-title.is-current")?.textContent,
   ).toBe("実行中");
   expect(mapDimmed(mapNode({ figure: state(), id: "処理" }))).toBe(false);
   expect(mapDimmed(mapNode({ figure: state(), id: "準備" }))).toBe(true);
-  pressBlank(state());
+  pressBlank({ figure: state() });
   expect(state().querySelectorAll(".map-dim")).toHaveLength(0);
   expect(state().querySelector(".map-group-title.is-current")).toBeNull();
 });
@@ -23766,14 +23811,14 @@ test("test_normal_when_map_class_drawn", async () => {
   const leftBefore = Number.parseFloat(
     mapNode({ figure, id: "基本図形" }).style.left,
   );
-  pressMap(
-    find({
+  pressMap({
+    target: find({
       el: mapNode({ figure, id: "基本図形" }),
       selector: ".mdmark-diagram-node-kind",
     }),
-    40,
-    0,
-  );
+    dx: 40,
+    dy: 0,
+  });
   expect(
     Number.parseFloat(mapNode({ figure, id: "基本図形" }).style.left),
   ).toBeGreaterThan(leftBefore);
@@ -23832,12 +23877,12 @@ test("test_normal_when_map_class_path_selected", async () => {
   expect(wireDimmed({ figure: figure(), id: "r4" })).toBe(false);
   // 実行・検証: メンバーの行を押しても選択は変わらない
   const selectedBefore = figure().querySelectorAll("[data-selected]").length;
-  pressMap(
-    find({
+  pressMap({
+    target: find({
       el: mapNode({ figure: figure(), id: "図面" }),
       selector: ".map-class-member",
     }),
-  );
+  });
   expect(figure().querySelectorAll("[data-selected]")).toHaveLength(
     selectedBefore,
   );
@@ -23996,14 +24041,14 @@ test("test_normal_when_map_architecture_drawn", async () => {
   );
   // 実行・検証: service をドラッグすると動き、線は辺の指定のまま引き直される
   const topBefore = Number.parseFloat(mapNode({ figure, id: "db" }).style.top);
-  pressMap(
-    find({
+  pressMap({
+    target: find({
       el: mapNode({ figure, id: "db" }),
       selector: ".mdmark-diagram-node-kind",
     }),
-    0,
-    40,
-  );
+    dx: 0,
+    dy: 40,
+  });
   expect(
     Number.parseFloat(mapNode({ figure, id: "db" }).style.top),
   ).toBeGreaterThan(topBefore);
@@ -24102,14 +24147,14 @@ test("test_normal_when_map_c4_drawn", async () => {
   const leftBefore = Number.parseFloat(
     mapNode({ figure, id: "pay" }).style.left,
   );
-  pressMap(
-    find({
+  pressMap({
+    target: find({
       el: mapNode({ figure, id: "pay" }),
       selector: ".mdmark-diagram-node-kind",
     }),
-    40,
-    0,
-  );
+    dx: 40,
+    dy: 0,
+  });
   expect(
     Number.parseFloat(mapNode({ figure, id: "pay" }).style.left),
   ).toBeGreaterThan(leftBefore);
@@ -24336,14 +24381,14 @@ test("test_normal_when_map_c4_other_kinds_drawn", async () => {
   const leftBefore = Number.parseFloat(
     mapNode({ figure: container, id: "mail" }).style.left,
   );
-  pressMap(
-    find({
+  pressMap({
+    target: find({
       el: mapNode({ figure: container, id: "mail" }),
       selector: ".mdmark-diagram-node-kind",
     }),
-    40,
-    0,
-  );
+    dx: 40,
+    dy: 0,
+  });
   expect(
     Number.parseFloat(mapNode({ figure: container, id: "mail" }).style.left),
   ).toBeGreaterThan(leftBefore);
@@ -24443,7 +24488,7 @@ test("test_normal_when_map_c4_dynamic_played", async () => {
   expect(label.hidden).toBe(false);
   expect(label.textContent?.trim()).toBe("5: 結果を確かめる");
   // 実行・検証: 図の枠の空いた場所を押すと停止し、強調が解ける
-  pressBlank(play);
+  pressBlank({ figure: play });
   expect(play.querySelectorAll(".map-dim")).toHaveLength(0);
   // 検証: 始めた倍率とスクロールの位置に戻る
   await vi.waitFor(() =>
@@ -24458,7 +24503,7 @@ test("test_normal_when_map_c4_dynamic_played", async () => {
   const walkBand = () => bandOf(walk) as HTMLElement;
   expect(walkBand().querySelectorAll(".map-band-seg")).toHaveLength(2);
   expect(walkBand().getAttribute("data-mode")).toBe("walkthrough");
-  pressArrow(walk, 1);
+  pressArrow({ figure: walk, dir: 1 });
   expect(walkBand().querySelector(".map-band-title")?.textContent).toBe(
     "注文を受け付ける",
   );
@@ -24653,7 +24698,9 @@ test("test_normal_when_map_architecture_c4_selected", async () => {
     el: c4(),
     selector: '[data-tool="reset"]',
   }).click();
-  pressMap(find({ el: c4(), selector: '.map-wire-hit[data-wire="r2"]' }));
+  pressMap({
+    target: find({ el: c4(), selector: '.map-wire-hit[data-wire="r2"]' }),
+  });
   expect(
     [...c4().querySelectorAll<HTMLElement>("[data-node][data-selected]")]
       .map((node) => node.dataset.node)
@@ -24700,24 +24747,24 @@ test("test_normal_when_map_class_arch_walked", async () => {
   expect(cls().querySelectorAll(".map-band-seg")).toHaveLength(2);
   expect(arch().querySelectorAll(".map-band-seg")).toHaveLength(2);
   // 実行・検証: クラス図の手順 2
-  pressArrow(cls(), 1, 2);
+  pressArrow({ figure: cls(), dir: 1, times: 2 });
   expect(cls().querySelector(".map-group-title.is-current")?.textContent).toBe(
     "形状",
   );
   expect(mapDimmed(mapNode({ figure: cls(), id: "基本図形" }))).toBe(false);
   expect(mapDimmed(mapNode({ figure: cls(), id: "円" }))).toBe(false);
   expect(mapDimmed(mapNode({ figure: cls(), id: "図形" }))).toBe(true);
-  pressBlank(cls());
+  pressBlank({ figure: cls() });
   expect(cls().querySelectorAll(".map-dim")).toHaveLength(0);
   expect(cls().querySelector(".map-group-title.is-current")).toBeNull();
   // 実行・検証: アーキテクチャ図の手順 2
-  pressArrow(arch(), 1, 2);
+  pressArrow({ figure: arch(), dir: 1, times: 2 });
   expect(
     arch().querySelector(".map-group-title.is-current")?.textContent,
   ).toContain("アプリ");
   expect(mapDimmed(mapNode({ figure: arch(), id: "worker" }))).toBe(false);
   expect(mapDimmed(mapNode({ figure: arch(), id: "api" }))).toBe(true);
-  pressBlank(arch());
+  pressBlank({ figure: arch() });
   expect(arch().querySelectorAll(".map-dim")).toHaveLength(0);
   expect(arch().querySelector(".map-group-title.is-current")).toBeNull();
 });
@@ -26140,7 +26187,7 @@ test(
       ).toHaveLength(1);
       expect(mindmapLabels(mind)).toEqual(mindmapLabels(plainMind));
       // 検証: 暗い配色に切り替えても色を変えない
-      await emulateMermaidMedia("dark");
+      await emulateMermaidMedia({ scheme: "dark" });
       el.classList.add("dark");
       expectStyled();
     } finally {
@@ -26862,7 +26909,7 @@ test("test_normal_when_map_mindmap_layout", async () => {
   // 検証: ドラッグしても動かず、配置と選択を元に戻すは押せない
   const team = mapNode({ figure, id: "体制" });
   const start = mapCenter(team);
-  pressMap(team, 60, 40);
+  pressMap({ target: team, dx: 60, dy: 40 });
   const end = mapCenter(mapNode({ figure, id: "体制" }));
   expect(Math.abs(end[0] - start[0])).toBeLessThan(2);
   expect(
@@ -26892,16 +26939,16 @@ test("test_normal_when_map_mindmap_walked", async () => {
   expect(warning.textContent).toContain("walkthroughs[1].enter");
   expect(warning.textContent).toContain("手順から enter を削除してください");
   // 実行・検証: 手順 1
-  pressArrow(figure(), 1);
+  pressArrow({ figure: figure(), dir: 1 });
   expect(kept()).toEqual(["root", "a1", "体制"].sort());
   // 実行・検証: 手順 2 は全体の図のまま、根から人手が足りないまでの項目を残す
-  pressArrow(figure(), 1);
+  pressArrow({ figure: figure(), dir: 1 });
   expect(mindmapKeys(figure())).toHaveLength(14);
   expect(kept()).toEqual(["root", "体制", "n5", "人手が足りない"].sort());
   expect(figure().textContent).toContain("体制の課題");
   expect(figure().textContent).toContain("人手の不足がいちばん大きい課題");
   // 実行・検証: 停止で強調が解ける
-  pressBlank(figure());
+  pressBlank({ figure: figure() });
   expect(mindmapKeys(figure())).toHaveLength(14);
   expect(kept()).toHaveLength(14);
 });
@@ -27886,7 +27933,7 @@ test("test_normal_when_map_time_series_played", async () => {
     figure(0).querySelectorAll('.map-band [data-band="step"]'),
   ).toHaveLength(2);
   // 実行・検証: ガントチャートの右の矢印を 2 回押すと設計する
-  pressArrow(figure(0), 1, 2);
+  pressArrow({ figure: figure(0), dir: 1, times: 2 });
   expect(axisKept(figure(0))).toEqual(["des"]);
   expect(find({ el: figure(0), selector: ".map-band-title" }).textContent).toBe(
     "設計する",
@@ -27907,17 +27954,17 @@ test("test_normal_when_map_time_series_played", async () => {
     el: figure(0),
     selector: '[data-map-section-toggle="公開"]',
   }).click();
-  pressArrow(figure(0), 1, 5);
+  pressArrow({ figure: figure(0), dir: 1, times: 5 });
   expect(axisKept(figure(0))).toEqual(["公開"]);
   // 実行・検証: 停止で強調を解除し、矢印キーで進める
-  pressBlank(figure(0));
+  pressBlank({ figure: figure(0) });
   expect(axisKept(figure(0)).length).toBeGreaterThan(1);
   bandSlider(figure(1)).dispatchEvent(
     new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
   );
   expect(bandStep(figure(1))).toBe(1);
   // 実行・検証: walkthroughs を持つ図は案内の手順を進める
-  pressArrow(figure(4), 1);
+  pressArrow({ figure: figure(4), dir: 1 });
   expect(find({ el: figure(4), selector: ".map-band-title" }).textContent).toBe(
     "設計",
   );
@@ -29434,7 +29481,7 @@ test("test_normal_when_map_group_resized", async () => {
   corner.focus();
   expect(document.activeElement).toBe(corner);
   // 実行: 中のグループの角を右下へ 40px ドラッグする
-  pressMap(corner, 40, 40);
+  pressMap({ target: corner, dx: 40, dy: 40 });
   // 検証: 右端と下端だけが動き、中のノードは動かず、外のグループが広がる
   const grown = groupRect({ figure: flow(), id: "place" });
   expect(grown.x).toBe(place.x);
@@ -29444,10 +29491,18 @@ test("test_normal_when_map_group_resized", async () => {
   expect(nodeAt({ figure: flow(), id: "route" })).toEqual(route);
   expect(groupRect({ figure: flow(), id: "lib" }).h).toBeGreaterThan(lib.h);
   // 実行・検証: 4px 未満の動きは押した扱いで大きさを変えない
-  pressMap(groupCorner({ figure: flow(), id: "place" }), 3, 0);
+  pressMap({
+    target: groupCorner({ figure: flow(), id: "place" }),
+    dx: 3,
+    dy: 0,
+  });
   expect(groupRect({ figure: flow(), id: "place" }).w).toBe(grown.w);
   // 実行: 右のノード（frame）に重なる位置まで右へドラッグする
-  pressMap(groupCorner({ figure: flow(), id: "place" }), 200, 0);
+  pressMap({
+    target: groupCorner({ figure: flow(), id: "place" }),
+    dx: 200,
+    dy: 0,
+  });
   // 検証: frame との間が 16px になる手前で止まる
   const frame = nodeAt({ figure: flow(), id: "frame" });
   const blocked = groupRect({ figure: flow(), id: "place" });
@@ -29476,7 +29531,7 @@ test("test_normal_when_map_group_resized", async () => {
     selector: '.map-group[data-group="place"] > .map-group-bar.is-left',
   });
   expect(getComputedStyle(edge).cursor).toBe("grab");
-  pressMap(edge, 30, 0);
+  pressMap({ target: edge, dx: 30, dy: 0 });
   // 検証: グループが中身ごと動く
   expect(groupRect({ figure: flow(), id: "place" }).x).toBe(least.x + 30);
   expect(nodeAt({ figure: flow(), id: "route" }).x).toBe(route.x + 30);
@@ -29487,7 +29542,7 @@ test("test_normal_when_map_group_resized", async () => {
   ] as const) {
     const figure = () => figures()[index] as HTMLElement;
     const before = groupRect({ figure: figure(), id });
-    pressMap(groupCorner({ figure: figure(), id }), 40, 40);
+    pressMap({ target: groupCorner({ figure: figure(), id }), dx: 40, dy: 40 });
     const after = groupRect({ figure: figure(), id });
     expect(Math.abs(after.w - before.w - 40)).toBeLessThanOrEqual(1);
     expect(Math.abs(after.h - before.h - 40)).toBeLessThanOrEqual(1);
@@ -29555,15 +29610,19 @@ test("test_normal_when_map_fullscreen", async () => {
       el: mapNode({ figure: modal, id: "route" }),
       selector: ".mdmark-diagram-node-kind",
     });
-  pressMap(kind());
+  pressMap({ target: kind() });
   expect(
     mapNode({ figure: modal, id: "route" }).classList.contains("is-selected"),
   ).toBe(true);
   // 実行: ノードを下へ 40px 動かし、グループの角で大きさを変え、グループを閉じる
-  pressMap(kind(), 0, 40);
+  pressMap({ target: kind(), dx: 0, dy: 40 });
   expect(nodeAt({ figure: modal, id: "route" }).y).toBe(route.y + 40);
   const store = groupRect({ figure: modal, id: "store" });
-  pressMap(groupCorner({ figure: modal, id: "store" }), 0, 24);
+  pressMap({
+    target: groupCorner({ figure: modal, id: "store" }),
+    dx: 0,
+    dy: 24,
+  });
   expect(groupRect({ figure: modal, id: "store" }).h).toBe(store.h + 24);
   find<HTMLButtonElement>({
     el: modal,
@@ -29599,9 +29658,9 @@ test("test_normal_when_map_fullscreen", async () => {
   ).toBe(false);
   await userEvent.click(exporter);
   // 実行・検証: 案内の帯の手順を進め、図の空いた場所を押して止める
-  pressArrow(modal, 1);
+  pressArrow({ figure: modal, dir: 1 });
   expect(bandStep(modal)).toBe(1);
-  pressBlank(modal);
+  pressBlank({ figure: modal });
   expect(bandStep(modal)).toBe(0);
   // 実行・検証: グループのタイトルを押して中へ入る
   find<HTMLElement>({
@@ -29612,7 +29671,7 @@ test("test_normal_when_map_fullscreen", async () => {
     "配置",
   );
   // 実行: ノードを選び、ツールチップを開いて Esc を 4 回押す
-  pressMap(kind());
+  pressMap({ target: kind() });
   expect(
     mapNode({ figure: modal, id: "route" }).classList.contains("is-selected"),
   ).toBe(true);
@@ -29671,12 +29730,12 @@ test("test_normal_when_map_fullscreen", async () => {
   expect(flow().querySelectorAll(".is-selected")).toHaveLength(0);
   expect(location.search).toBe(search);
   // 検証: 元の図の操作は開く前と同じに動く
-  pressMap(
-    find<HTMLElement>({
+  pressMap({
+    target: find<HTMLElement>({
       el: mapNode({ figure: flow(), id: "route" }),
       selector: ".mdmark-diagram-node-kind",
     }),
-  );
+  });
   expect(
     mapNode({ figure: flow(), id: "route" }).classList.contains("is-selected"),
   ).toBe(true);
@@ -29953,7 +30012,13 @@ test("test_normal_when_audio_bar_fully_shown", async () => {
 });
 
 /** 第 1〜7 章の見出しを `open` で囲んだタブの範囲 */
-const chapterTabs = (open: string, note = false): string => {
+const chapterTabs = ({
+  open,
+  note = false,
+}: {
+  open: string;
+  note?: boolean;
+}): string => {
   const panels = [1, 2, 3, 4, 5, 6, 7].map(
     (no) =>
       `### 第 ${no} 章\n\n段落\n\n${note && no === 7 ? "#### 第 7 章の注意\n\n段落\n\n" : ""}`,
@@ -30052,8 +30117,8 @@ test("test_normal_when_tablist_overflows", async () => {
     el,
     opts: {
       markdown: [
-        chapterTabs('<!-- tabs: {"group": "many"} -->', true),
-        chapterTabs('<!-- tabs: {"group": "many"} -->'),
+        chapterTabs({ open: '<!-- tabs: {"group": "many"} -->', note: true }),
+        chapterTabs({ open: '<!-- tabs: {"group": "many"} -->' }),
       ].join("\n"),
     },
   });
@@ -30128,10 +30193,10 @@ test("test_normal_when_tablist_rendered_before_laid_out", async () => {
     el,
     opts: {
       markdown: [
-        chapterTabs('<!-- tabs: {"group": "many"} -->'),
-        chapterTabs(
-          '<!-- tabs: {"group": "many", "collapse": {"open": false}} -->',
-        ),
+        chapterTabs({ open: '<!-- tabs: {"group": "many"} -->' }),
+        chapterTabs({
+          open: '<!-- tabs: {"group": "many", "collapse": {"open": false}} -->',
+        }),
       ].join("\n"),
     },
   });
@@ -30176,8 +30241,8 @@ test("test_normal_when_tablist_wrap_specified", async () => {
     el,
     opts: {
       markdown: [
-        chapterTabs('<!-- tabs: {"wrap": true} -->'),
-        chapterTabs("<!-- tabs -->"),
+        chapterTabs({ open: '<!-- tabs: {"wrap": true} -->' }),
+        chapterTabs({ open: "<!-- tabs -->" }),
       ].join("\n"),
     },
   });
@@ -30868,7 +30933,9 @@ const wrappedCodeLines = (code: Element): string[] => {
     const top = Math.round(part.getBoundingClientRect().top);
     lines.set(top, `${lines.get(top) ?? ""}${part.textContent ?? ""}`);
   }
-  return [...lines.entries()].sort(([a], [b]) => a - b).map(([, text]) => text);
+  return [...lines.entries()]
+    .sort((...[[a], [b]]) => a - b)
+    .map(([, text]) => text);
 };
 
 // 表のセルの中の 32 文字より長い行内のコードを区切りの記号の後ろか 32 文字で折り返し、列を折り返した後の幅で決める（正常系（表のセルの中の長い行内のコードを折り返す））

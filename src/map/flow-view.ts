@@ -105,16 +105,17 @@ export type MapFlowExtension = {
   collapsibles?: string[];
   /** 自動配置の後に、線の経路を引き直す */
   rewire?: (
-    layout: MapLayout,
-    view: { collapsed: string[] },
+    ...args: [layout: MapLayout, view: { collapsed: string[] }]
   ) => MapLayout["wires"];
   /** renderMapFlow の代わりに図の中身を描く部品 */
   render?: (args: MapFlowArgs) => MapPart;
   /** 強調を当てた後に呼ぶ（行が増える関連のマーカー・同じ状態への遷移を描き直す） */
   afterRender?: (
-    figure: HTMLElement,
-    layout: MapLayout,
-    view: { selected: Set<string>; step: number | undefined },
+    ...args: [
+      figure: HTMLElement,
+      layout: MapLayout,
+      view: { selected: Set<string>; step: number | undefined },
+    ]
   ) => void;
   /** 選んだノードから残すノードと線（undefined なら構成図の選び方） */
   selectionOf?: (

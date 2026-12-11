@@ -16,7 +16,7 @@ export type Viewport = { width: number; height: number };
 export const createBrowserHolder = (): {
   launch: () => Promise<void>;
   close: () => Promise<void>;
-  openStory: (id: string, viewport?: Viewport) => Promise<Page>;
+  openStory: (...args: [id: string, viewport?: Viewport]) => Promise<Page>;
 } => {
   let browser: Browser | undefined;
   return {
@@ -398,10 +398,7 @@ export const targetSizeViolations = async (page: Page): Promise<string[]> => {
     const axe = (
       window as unknown as {
         axe: {
-          run: (
-            context: Element,
-            options: object,
-          ) => Promise<{
+          run: (...args: [context: Element, options: object]) => Promise<{
             violations: Array<{ nodes: Array<{ target: string[] }> }>;
           }>;
         };

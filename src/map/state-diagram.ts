@@ -312,7 +312,9 @@ export const parseStateDiagram = (source: string): StateDiagram => {
     return true;
   };
   /** 行の読み方（先に当たった読み方で読む。`}` は入れ子の状態を閉じる） */
-  const readers: Array<(text: string, line: number, raw: string) => boolean> = [
+  const readers: Array<
+    (...args: [text: string, line: number, raw: string]) => boolean
+  > = [
     readDirection,
     readAlias,
     readChoice,

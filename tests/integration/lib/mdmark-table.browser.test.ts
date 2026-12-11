@@ -277,7 +277,7 @@ const press = ({ target, key }: { target: Element; key: string }): void => {
 /** 表のメニューのテーブル設定を開き、記載した順の列の位置の項目の要素を返却する関数を返却する */
 const openSettings = (
   element: Element,
-): ((column: number, selector: string) => HTMLElement) => {
+): ((...args: [column: number, selector: string]) => HTMLElement) => {
   find<HTMLButtonElement>({
     root: element,
     selector: "button.mdmark-table-menu",
@@ -1397,7 +1397,7 @@ test("test_normal_when_input_cells_rendered", async () => {
     ["佐藤", "さとう", "固有名詞（人名）"],
     ["表", "ひょう", "名詞"],
     ["図", "ず", "名詞"],
-  ].map(([word, reading, part], index) => ({
+  ].map((...[[word, reading, part], index]) => ({
     key: `W${index + 1}`,
     values: { word, reading, part, priority: index + 1, remove: "" },
   }));

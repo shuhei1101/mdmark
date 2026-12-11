@@ -846,27 +846,38 @@ const DIFF_LONG_AFTER =
   "返信の下書きは https://example.com/inquiry/workspace/drafts/2026/10/second-week/answers-from-frequently-asked-questions-table に配置します。\n";
 
 /** 埋め込んだ HTML の範囲を 1 つ持つ Markdown。表のメール欄の件数を引数で変える */
-const diffTable = (mail: number, extra = ""): string => {
+const diffTable = ({
+  mail,
+  extra = "",
+}: {
+  mail: number;
+  extra?: string;
+}): string => {
   return `<!-- html -->\n\`\`\`html\n<table><tr><th>窓口</th><th>件数</th></tr><tr><td>メール</td><td>${mail}</td></tr>${extra}</table>\n\`\`\`\n<!-- /html -->\n`;
 };
 
 // 埋め込んだ HTML の差分の見本: 前と後の Markdown
 const DIFF_HTML_SAMPLES: Record<string, { before: string; after: string }> = {
-  table: { before: diffTable(120), after: diffTable(150) },
-  added: { before: "# タイトル\n", after: `# タイトル\n${diffTable(150)}` },
+  table: { before: diffTable({ mail: 120 }), after: diffTable({ mail: 150 }) },
+  added: {
+    before: "# タイトル\n",
+    after: `# タイトル\n${diffTable({ mail: 150 })}`,
+  },
   unchanged: {
-    before: `${diffTable(120)}前の段落\n`,
-    after: `${diffTable(120)}後の段落\n`,
+    before: `${diffTable({ mail: 120 })}前の段落\n`,
+    after: `${diffTable({ mail: 120 })}後の段落\n`,
   },
   script: {
-    before: diffTable(
-      120,
-      '<tr><td><button onclick="alert(1)">数える</button><script>alert(1)</script></td></tr>',
-    ),
-    after: diffTable(
-      150,
-      '<tr><td><button onclick="alert(1)">数える</button><script>alert(1)</script></td></tr>',
-    ),
+    before: diffTable({
+      mail: 120,
+      extra:
+        '<tr><td><button onclick="alert(1)">数える</button><script>alert(1)</script></td></tr>',
+    }),
+    after: diffTable({
+      mail: 150,
+      extra:
+        '<tr><td><button onclick="alert(1)">数える</button><script>alert(1)</script></td></tr>',
+    }),
   },
 };
 
@@ -903,8 +914,8 @@ const storyDiffLines = (args: PartArgs): string => {
       ? [DIFF_LONG_BEFORE, DIFF_LONG_AFTER]
       : sample === "html"
         ? [
-            `${DIFF_TEXT_BEFORE}${diffTable(120)}`,
-            `${DIFF_TEXT_AFTER}${diffTable(150)}`,
+            `${DIFF_TEXT_BEFORE}${diffTable({ mail: 120 })}`,
+            `${DIFF_TEXT_AFTER}${diffTable({ mail: 150 })}`,
           ]
         : [DIFF_TEXT_BEFORE, DIFF_TEXT_AFTER];
   const result = storyDiff({ before, after, segmented: sample !== "char" });
@@ -960,8 +971,9 @@ const storyDiffHtml = (args: PartArgs): string => {
 // コメントのボタン・入力欄・吹き出しのストーリーに追加する規則: 本物は `document.body` の直下で `position: fixed` だが、ストーリーではその場に配置する
 /** 選んだ箇所のボタンのストーリーのアイコン: 配布物にまとめたアイコン → lucide のパッケージの順に探す（ストーリーは Lucide のモジュールを読み込まない） */
 const storyIconSvg = (name: string): string | undefined => {
-  const pascal = name.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) =>
-    c.toUpperCase(),
+  const pascal = name.replace(
+    /(^|-)([a-z0-9])/g,
+    (...[_, __, c]: [_: string, __: any, c: string]) => c.toUpperCase(),
   );
   const node =
     bundledIconNode(name) ?? (lucideIcons as Record<string, unknown>)[pascal];
@@ -1978,7 +1990,7 @@ const chartSource = (args: PartArgs): string =>
 const fillStoryMapIcons = (html: string): string =>
   html.replace(
     /<span class="mdmark-map-icon" data-icon="([^"]+)" aria-hidden="true"><\/span>/g,
-    (whole, name: string) => {
+    (...[whole, name]: [whole: string, name: string]) => {
       const svg = storyIconSvg(name);
       return svg === undefined
         ? whole
@@ -2136,7 +2148,7 @@ const fillStoryCards = ({
     STORY_CARD_STYLE +
     html.replace(
       /<div class="mdmark-view-card-body" data-key="([^"]*)"><\/div>/g,
-      (_, key: string) =>
+      (...[_, key]: [_: string, key: string]) =>
         `<div class="mdmark-view-card-body" data-key="${key}"><div class="story-card"><div class="story-card-head"><span><span class="story-card-id">${escapeHtml(key)}</span>${escapeHtml(titles.get(key) ?? "")}</span><button type="button" class="story-card-star" aria-pressed="false" aria-label="お気に入り" title="お気に入り">${STORY_STAR_SVG}</button></div><div class="story-card-tags"><button type="button">設計</button><button type="button">表</button></div></div></div>`,
     )
   );
@@ -2190,7 +2202,7 @@ const fillStoryCommentRows = ({
     STORY_COMMENT_ROW_STYLE +
     html.replace(
       /<div class="mdmark-comment-list-(lead|body|footer)" data-id="([^"]*)"><\/div>/g,
-      (_, name: string, id: string) => {
+      (...[_, name, id]: [_: string, name: string, id: string]) => {
         const open = `<div class="mdmark-comment-list-${name}" data-id="${id}">`;
         if (name === "lead") {
           return `${open}<span class="story-badge">${id === "c-1" ? "反映済み" : "未反映"}</span></div>`;
@@ -3272,13 +3284,13 @@ const highlightCodeBlock = ({
     let index = 0;
     return html.replace(
       textPattern,
-      (_, open: string, close: string) =>
+      (...[_, open, close]: [_: string, open: string, close: string]) =>
         `${open}${colored[index++] ?? ""}${close}`,
     );
   }
   return html.replace(
     /(<code[^>]*>)[\s\S]*?(<\/code>)/,
-    (_, open: string, close: string) =>
+    (...[_, open, close]: [_: string, open: string, close: string]) =>
       `${open}${colored.join("\n")}\n${close}`,
   );
 };

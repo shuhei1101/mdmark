@@ -48,10 +48,13 @@ const mermaidFigure = ({
 };
 
 /** 幅 `rootWidth`px の描く先の要素に、幅 `width`・高さ `height` の mermaid の図を描く */
-const createSizedRoot = (
-  size: { width: number; height: number },
+const createSizedRoot = ({
+  size,
   rootWidth = 600,
-): HTMLElement => {
+}: {
+  size: { width: number; height: number };
+  rootWidth?: number;
+}): HTMLElement => {
   const root = createRootFromHtml(
     mermaidFigure({ width: size.width, height: size.height, id: "d1" }),
   );
@@ -62,12 +65,12 @@ const createSizedRoot = (
 
 /** 幅 600px の描く先の要素に、幅 1100 の mermaid の図を描く */
 const createDiagramRoot = (): HTMLElement => {
-  return createSizedRoot({ width: 1100, height: 400 });
+  return createSizedRoot({ size: { width: 1100, height: 400 } });
 };
 
 /** 幅 600px の描く先の要素に、幅 600・高さ 1200 の mermaid の図（全体が収まる倍率が 1 になる縦長の図）を描く */
 const createTallDiagramRoot = (): HTMLElement => {
-  return createSizedRoot({ width: 600, height: 1200 });
+  return createSizedRoot({ size: { width: 600, height: 1200 } });
 };
 
 /** 説明を持つノード 2 つの map の構成図（幅 1100） */
@@ -414,7 +417,7 @@ test("test_attach_diagrams_when_handle_resized", async () => {
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const { attachDiagrams } = await loadDiagrams();
   // 幅 500・高さ 1600 の図（全体が収まる倍率は幅で決まり 1 になる縦長の図）
-  const root = createSizedRoot({ width: 500, height: 1600 });
+  const root = createSizedRoot({ size: { width: 500, height: 1600 } });
   const heights = new Map<string, number>();
   const detach = attachDiagrams({ root, placement: "bottom", heights });
   const viewport = viewportOf(root);
@@ -478,7 +481,7 @@ test("test_attach_diagrams_when_figures_given", async () => {
 
 /** 幅 600・高さ 1200 の図に高さ 60px の参加者の行を入れた、表示する枠が高さ 400px の map のシーケンス図の描く先の要素 */
 const createSequenceRoot = (): HTMLElement => {
-  const root = createSizedRoot({ width: 600, height: 1200 });
+  const root = createSizedRoot({ size: { width: 600, height: 1200 } });
   root.style.setProperty("--mdmark-diagram-max-height", "400px");
   root.style.setProperty("--mdmark-sticky-top", "48px");
   const figure = root.querySelector<HTMLElement>("figure.mdmark-diagram");

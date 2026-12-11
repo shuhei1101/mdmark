@@ -34,8 +34,10 @@ export const restoreAssets = ({
   if (assets === undefined) {
     return markdown;
   }
-  return markdown.replace(ASSET_PATTERN, (found, key: string) =>
-    Object.hasOwn(assets, key) ? (assets[key] as string) : found,
+  return markdown.replace(
+    ASSET_PATTERN,
+    (...[found, key]: [found: string, key: string]) =>
+      Object.hasOwn(assets, key) ? (assets[key] as string) : found,
   );
 };
 

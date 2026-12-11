@@ -580,7 +580,15 @@ const pointer = ({
 };
 
 /** 押した要素の中心から左へ `dx` だけ動かして放す */
-const dragLeft = (target: Element, dx: number, pointerType = "mouse"): void => {
+const dragLeft = ({
+  target,
+  dx,
+  pointerType = "mouse",
+}: {
+  target: Element;
+  dx: number;
+  pointerType?: string;
+}): void => {
   const rect = target.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -642,10 +650,10 @@ test("test_draw_view_when_drag_scroll", async () => {
   const card = boardCard({ el, key: "W1" });
   // 実行
   const before = board.scrollLeft;
-  dragLeft(columnBackground(el), 200);
+  dragLeft({ target: columnBackground(el), dx: 200 });
   columnBackground(el).click();
   const afterBackground = board.scrollLeft;
-  dragLeft(card, 200);
+  dragLeft({ target: card, dx: 200 });
   const afterCard = board.scrollLeft;
   card.click();
   // 検証
@@ -677,7 +685,7 @@ test("test_attach_board_drag_scroll", async () => {
   for (const pointerType of ["mouse", "touch"]) {
     board.scrollLeft = 0;
     // 実行・検証: しきい値以下
-    dragLeft(columnBackground(el), 3, pointerType);
+    dragLeft({ target: columnBackground(el), dx: 3, pointerType });
     expect(board.scrollLeft).toBe(0);
     expect(handle.wasDragged()).toBe(false);
     // 実行・検証: 動かしている間と放した後
@@ -706,7 +714,7 @@ test("test_attach_board_drag_scroll", async () => {
     expect(board.hasAttribute("data-dragging")).toBe(false);
     expect(handle.wasDragged()).toBe(true);
     // 実行・検証: カードの上
-    dragLeft(card, 120, pointerType);
+    dragLeft({ target: card, dx: 120, pointerType });
     expect(board.scrollLeft).toBe(120);
   }
 });

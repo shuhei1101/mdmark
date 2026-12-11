@@ -2559,7 +2559,7 @@ const renderHeadRows = ({
 }: {
   headRows: TableHeadCell[][];
   columns: string[];
-  headCell: (column: string, index: number) => string;
+  headCell: (...args: [column: string, index: number]) => string;
 }): string => {
   const bottom = bottomHeadCells(
     headRows.map((cells) =>

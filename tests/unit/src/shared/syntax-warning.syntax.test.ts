@@ -5,7 +5,7 @@ import { renderDoc } from "../../helpers/render.ts";
 const markdownAt = (blocks: Record<number, string[]>): string => {
   const lines: string[] = [];
   for (const [at, content] of Object.entries(blocks).sort(
-    ([a], [b]) => Number(a) - Number(b),
+    (...[[a], [b]]) => Number(a) - Number(b),
   )) {
     while (lines.length < Number(at) - 1) {
       lines.push("");

@@ -22,7 +22,7 @@ const TERM_INDEX: MdmarkIndex = {
 };
 
 /** 範囲の中の `html` のコードブロックと、範囲の外のコードブロックを持つ文書 */
-const BASIC = `${wrapHtml("<p>こんにちは</p>")}\n${OUTSIDE}`;
+const BASIC = `${wrapHtml({ html: "<p>こんにちは</p>" })}\n${OUTSIDE}`;
 
 /** 範囲のコードブロックが 1 つでない記載の警告の文 */
 const BLOCK_COUNT_WARNING =
@@ -49,9 +49,9 @@ test("test_build_embedded_html", () => {
 // 中の custom element を図の部品にする（正常系）
 test("test_build_embedded_html_when_chart", () => {
   // 準備
-  const markdown = wrapHtml(
-    `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart>`,
-  );
+  const markdown = wrapHtml({
+    html: `<mdmark-chart>\n${INQUIRY_COUNT_TEXT}\n</mdmark-chart>`,
+  });
   // 実行
   const { html } = renderDoc({ markdown });
   // 検証
@@ -69,8 +69,11 @@ test("test_build_embedded_html_when_hint", () => {
   // 準備
   const body =
     '<div data-hint="説明">本文</div><p><span data-hint="分類の説明">分類</span></p>';
-  const on = wrapHtml(body);
-  const off = wrapHtml(body, '<!-- features: {"hints": false} -->');
+  const on = wrapHtml({ html: body });
+  const off = wrapHtml({
+    html: body,
+    head: '<!-- features: {"hints": false} -->',
+  });
   // 実行
   const { html: withHints } = renderDoc({ markdown: on });
   const { html: withoutHints } = renderDoc({ markdown: off });
@@ -95,7 +98,7 @@ test("test_build_embedded_html_when_hint", () => {
 // 中の文字の用語に下線を付ける（正常系）
 test("test_build_embedded_html_when_terms", () => {
   // 準備
-  const markdown = wrapHtml("<p>索引と索引</p>");
+  const markdown = wrapHtml({ html: "<p>索引と索引</p>" });
   // 実行
   const { html } = renderDoc({
     markdown,
@@ -125,7 +128,7 @@ test("test_build_embedded_html_when_alias", () => {
       url: "https://github.com/shuhei1101/mdmark/issues",
     },
   ];
-  const markdown = wrapHtml("<p>課題の一覧と課題の一覧</p>");
+  const markdown = wrapHtml({ html: "<p>課題の一覧と課題の一覧</p>" });
   // 実行
   const { html } = renderDoc({
     markdown,
@@ -158,7 +161,7 @@ test("test_build_embedded_html_when_avoided_term", () => {
       },
     ],
   };
-  const markdown = wrapHtml("<p>作業場と作業場</p>");
+  const markdown = wrapHtml({ html: "<p>作業場と作業場</p>" });
   // 実行
   const { html } = renderDoc({
     markdown,
@@ -226,7 +229,7 @@ test("test_build_embedded_html_when_disabled", () => {
   const markdown = [
     '<!-- features: {"html": false} -->',
     "",
-    wrapHtml("<p>こんにちは</p>"),
+    wrapHtml({ html: "<p>こんにちは</p>" }),
     OUTSIDE,
   ].join("\n");
   // 実行
@@ -246,9 +249,9 @@ test("test_build_embedded_html_when_disabled", () => {
 test("test_build_embedded_html_when_param_copy_label", async () => {
   // 準備
   const { createParser } = await loadParser();
-  const markdown = wrapHtml(
-    `<mdmark-param>\n${STRENGTH_TEXT}\n</mdmark-param>`,
-  );
+  const markdown = wrapHtml({
+    html: `<mdmark-param>\n${STRENGTH_TEXT}\n</mdmark-param>`,
+  });
   const env = createEnv({ labels: { paramCopy: "コピー" } });
   // 実行
   const html = createParser().render(markdown, env);

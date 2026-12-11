@@ -2,7 +2,7 @@ import { renderSyntaxWarning } from "./shared/syntax-warning.part.ts";
 
 /** 範囲のコードを CommonJS に変える変換のライブラリ */
 export type Transpiler = {
-  transform: (code: string, options: object) => { code: string };
+  transform: (...args: [code: string, options: object]) => { code: string };
 };
 
 /** モジュールを読み込む関数 */

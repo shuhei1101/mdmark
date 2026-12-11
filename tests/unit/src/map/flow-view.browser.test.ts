@@ -48,7 +48,13 @@ const states = new Map<string, Partial<MapState>>();
 const saved = () => states.get("1") ?? {};
 
 /** 構成図を描いて付ける */
-const setUp = async (search = "", mermaid = FLOW) => {
+const setUp = async ({
+  search = "",
+  mermaid = FLOW,
+}: {
+  search?: string;
+  mermaid?: string;
+} = {}) => {
   history.replaceState(null, "", `${location.pathname}${search}`);
   const { attachMapFlow } = await loadFlowView();
   const { parseMapArgs } = await loadSpec();
@@ -113,7 +119,7 @@ test("test_attach_map_flow_when_select_wire", async () => {
 // Esc（正常系）
 test("test_attach_map_flow_when_escape", async () => {
   // 準備
-  const root = await setUp("?map-1=read");
+  const root = await setUp({ search: "?map-1=read" });
   const figure = root.querySelector("figure") as HTMLElement;
   // 実行
   figure.dispatchEvent(
@@ -288,10 +294,10 @@ test("test_attach_map_flow_when_drag_cancelled", async () => {
 // リンク先を持つノードを動かしたときは開かず、動かさずに押すと開く（正常系）
 test("test_attach_map_flow_when_node_link", async () => {
   // 準備
-  const root = await setUp(
-    "",
-    `${FLOW}  click mount "https://example.com/spec"\n`,
-  );
+  const root = await setUp({
+    search: "",
+    mermaid: `${FLOW}  click mount "https://example.com/spec"\n`,
+  });
   // document まで届いた click と図が止めたかを記録し、記録した後はテストのページを移らないようにする
   const prevented: boolean[] = [];
   const check = (event: MouseEvent) => {
@@ -456,8 +462,10 @@ const inFlowChildren = (element: Element): Element[] =>
  * 最初の子要素のマージンの上端が内側の上端より `above` 上、最後の子要素のマージンの下端が内側の下端より `below` 下になる
  */
 const placeContent = (
-  selector: string,
-  { above, below }: { above: number; below: number },
+  ...[selector, { above, below }]: [
+    selector: string,
+    arg1: { above: number; below: number },
+  ]
 ) => {
   const original = Element.prototype.getBoundingClientRect;
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
@@ -757,7 +765,13 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
 });
 
 /** 補足を指定して構成図を描き、文書と同じく記載の警告とともに付ける */
-const setUpWithData = async (data: string, mermaid = FLOW) => {
+const setUpWithData = async ({
+  data,
+  mermaid = FLOW,
+}: {
+  data: string;
+  mermaid?: string;
+}) => {
   addStyles();
   const { attachMap } = await import("../../../../src/map/index.ts");
   const { resolveConfig } = await loadConfig();
@@ -804,7 +818,7 @@ test("test_attach_map_flow_when_changes", async () => {
     },
   });
   // 実行
-  const root = await setUpWithData(data);
+  const root = await setUpWithData({ data });
   // 検証
   const node = (id: string) =>
     root.querySelector<HTMLElement>(`.mdmark-diagram-node[data-node="${id}"]`);
@@ -838,7 +852,7 @@ test("test_attach_map_flow_when_changes", async () => {
 // 一覧の表示のボタンと書き出すボタン（正常系）
 test("test_attach_map_flow_when_list", async () => {
   // 準備
-  const root = await setUpWithData(DATA);
+  const root = await setUpWithData({ data: DATA });
   root
     .querySelector<HTMLButtonElement>('button[aria-label="表示の操作を開く"]')
     ?.click();
@@ -1004,13 +1018,13 @@ test("test_attach_map_flow_when_wire_moved_beyond_edge", async () => {
       "a->c": { ends: { from: { side: "right" }, to: { side: "bottom" } } },
     },
   });
-  const root = await setUpWithData(
+  const root = await setUpWithData({
     data,
-    `flowchart LR
+    mermaid: `flowchart LR
   a[左下] --> c[右上]
   x[つながらない]
 `,
-  );
+  });
   for (let i = 0; i < 3; i++) {
     root.querySelector<HTMLButtonElement>('[data-tool="in"]')?.click();
   }

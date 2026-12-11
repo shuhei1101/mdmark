@@ -90,7 +90,7 @@ const openLong = async (): Promise<{
   const editor = await openMarkdown(name);
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   const line = headingLine(5);
   editor.revealRange(
     new vscode.Range(line, 0, line, 0),
@@ -330,7 +330,7 @@ suite("プレビューを拡大・縮小する", () => {
     await openMarkdown("a.md");
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const record = lastPanel();
-    await waitForRendered(record);
+    await waitForRendered({ record });
     // 実行: 左の列で b.md のタブを選ぶ
     await vscode.window.showTextDocument(b.document, vscode.ViewColumn.One);
     // 検証
@@ -391,7 +391,7 @@ suite("プレビューを拡大・縮小する", () => {
     // 実行
     await vscode.commands.executeCommand("mdmark.openPreviewToSide");
     const first = lastPanel();
-    await waitForRendered(first);
+    await waitForRendered({ record: first });
     // 検証
     assertZoomBeforeRender({ sent: first.sent, level: 1.25 });
     await waitFor({
@@ -419,7 +419,7 @@ suite("プレビューを拡大・縮小する", () => {
       },
     });
     const second = lastPanel();
-    await waitForRendered(second);
+    await waitForRendered({ record: second });
     // 検証
     assertZoomBeforeRender({ sent: second.sent, level: 1 });
     await waitFor({

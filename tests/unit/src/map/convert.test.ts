@@ -43,7 +43,15 @@ const rangeParts = (lines: string[]): { mermaid: string; data: string } => {
 };
 
 /** 廃止した図の範囲の文書にする */
-const retiredRange = (directive: string, json: string, args = ""): string =>
+const retiredRange = ({
+  directive,
+  json,
+  args = "",
+}: {
+  directive: string;
+  json: string;
+  args?: string;
+}): string =>
   [
     `<!-- ${directive}${args} -->`,
     "",
@@ -91,13 +99,16 @@ test("test_convert_retired_diagrams", async () => {
 test("test_convert_retired_diagrams_when_unreadable", async () => {
   // 準備
   const { convertRetiredDiagrams } = await loadConvert();
-  const broken = retiredRange("flow", '{ "title": "壊れた図", "nodes": [');
+  const broken = retiredRange({
+    directive: "flow",
+    json: '{ "title": "壊れた図", "nodes": [',
+  });
   const markdown = [
     "# 文書",
     "",
     broken,
     "",
-    retiredRange("sequence", INQUIRY_SEQ_TEXT),
+    retiredRange({ directive: "sequence", json: INQUIRY_SEQ_TEXT }),
     "",
   ].join("\n");
   // 実行
@@ -117,7 +128,7 @@ test("test_convert_retired_diagrams_when_unreadable", async () => {
 test("test_convert_retired_diagrams_when_skipped", async () => {
   // 準備
   const { convertRetiredDiagrams } = await loadConvert();
-  const markdown = `${retiredRange("flow", INQUIRY_TEXT, ': {"target": "world"}')}\n`;
+  const markdown = `${retiredRange({ directive: "flow", json: INQUIRY_TEXT, args: ': {"target": "world"}' })}\n`;
   // 実行
   const result = convertRetiredDiagrams({ markdown, skip: new Set(["flow"]) });
   // 検証
@@ -131,7 +142,7 @@ test("test_convert_retired_diagrams_when_in_code", async () => {
   const { convertRetiredDiagrams } = await loadConvert();
   const markdown = [
     "````markdown",
-    retiredRange("flow", INQUIRY_TEXT),
+    retiredRange({ directive: "flow", json: INQUIRY_TEXT }),
     "````",
     "",
   ].join("\n");
@@ -496,7 +507,10 @@ test("test_convert_retired_er_when_unconvertible", async () => {
     ),
   };
   const ranges = [missing, spaced, duplicated, base].map((definition) =>
-    retiredRange("er", JSON.stringify(definition, null, 2)),
+    retiredRange({
+      directive: "er",
+      json: JSON.stringify(definition, null, 2),
+    }),
   );
   const markdown = `${ranges.join("\n\n")}\n`;
   const lines = markdown.split("\n");
@@ -529,9 +543,9 @@ test("test_convert_retired_er_when_skipped", async () => {
   // 準備
   const { convertRetiredEr } = await loadConvert();
   const markdown = [
-    retiredRange("er", erText(shopEr())),
+    retiredRange({ directive: "er", json: erText(shopEr()) }),
     "",
-    retiredRange("flow", INQUIRY_TEXT),
+    retiredRange({ directive: "flow", json: INQUIRY_TEXT }),
     "",
   ].join("\n");
   // 実行

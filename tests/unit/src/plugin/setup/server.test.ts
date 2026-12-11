@@ -58,10 +58,10 @@ const runReal =
 
 /** 呼ばれた引数を貯め、応答を関数で決める RunCommand */
 const createFakeRun = (
-  respond: (
-    args: string[],
-    calls: string[][],
-  ) => { code: number; stdout?: string },
+  respond: (...args: [args: string[], calls: string[][]]) => {
+    code: number;
+    stdout?: string;
+  },
 ) => {
   const calls: string[][] = [];
   const run = async (
@@ -317,8 +317,7 @@ const serveMcp = async (port: number): Promise<() => Promise<void>> => {
 /** 呼ばれたコマンドと引数を貯め、応答を関数で決める RunCommand */
 const createFakeCommands = (
   respond: (
-    command: string,
-    args: string[],
+    ...args: [command: string, args: string[]]
   ) =>
     | Promise<{ code: number; stdout?: string }>
     | { code: number; stdout?: string },
@@ -360,8 +359,7 @@ const respondBy =
   (
     handlers: Record<string, () => FakeResponse | Promise<FakeResponse>>,
   ): ((
-    command: string,
-    args: string[],
+    ...args: [command: string, args: string[]]
   ) => FakeResponse | Promise<FakeResponse>) =>
   (...[command, args]) =>
     handlers[commandKey({ command, args })]?.() ?? { code: 0 };

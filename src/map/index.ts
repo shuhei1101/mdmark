@@ -88,8 +88,10 @@ type SequenceEntry = {
   playsOver: number | undefined;
   source: string;
   attach: (
-    onStep: (message: number | undefined) => void,
-    follow: (message: number) => void,
+    ...args: [
+      onStep: (message: number | undefined) => void,
+      follow: (message: number) => void,
+    ]
   ) => void;
   /** 構成図の上を強調しているか */
   driving: boolean;

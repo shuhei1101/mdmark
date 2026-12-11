@@ -124,7 +124,7 @@ test("test_attach_interactions_when_row_in_closed_section", async () => {
 test("test_attach_interactions_when_hints_off", async () => {
   // 準備
   const { attachInteractions } = await loadInteract();
-  const markdown = wrapHtml('<div data-hint="説明">本文</div>');
+  const markdown = wrapHtml({ html: '<div data-hint="説明">本文</div>' });
   const on = createRoot(markdown);
   const off = createRoot(markdown);
   detachers.push(

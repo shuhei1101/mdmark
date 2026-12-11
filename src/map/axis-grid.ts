@@ -266,11 +266,15 @@ const addSection = ({
 };
 
 /** 項目を足し、属する section の `members` にも入れる */
-const addItem = (
-  state: ParseState,
-  item: Omit<DraftItem, "order">,
+const addItem = ({
+  state,
+  item,
   member = true,
-): DraftItem => {
+}: {
+  state: ParseState;
+  item: Omit<DraftItem, "order">;
+  member?: boolean;
+}): DraftItem => {
   const draft = { ...item, order: state.items.length + 1 };
   state.items.push(draft);
   const section = state.sections[(item.sectionOrder ?? 0) - 1];
@@ -575,13 +579,16 @@ const addGanttTasks = (context: GanttContext): void => {
       );
       return;
     }
-    const item = addItem(state, {
-      id: task.id,
-      label: task.label,
-      shape: task.tags.includes("milestone") ? "milestone" : "bar",
-      sectionOrder: task.sectionOrder,
-      parent: undefined,
-      detail: { kind: "gantt", ...ganttDays(span), tags: task.tags },
+    const item = addItem({
+      state,
+      item: {
+        id: task.id,
+        label: task.label,
+        shape: task.tags.includes("milestone") ? "milestone" : "bar",
+        sectionOrder: task.sectionOrder,
+        parent: undefined,
+        detail: { kind: "gantt", ...ganttDays(span), tags: task.tags },
+      },
     });
     if (task.id !== undefined) orders.set(task.id, item.order);
     if (task.start?.startsWith("after ")) {
@@ -668,9 +675,9 @@ const addEvents = ({
   const period = context.period;
   if (!period) return;
   for (const label of labels.filter((text) => text !== "")) {
-    addItem(
-      context.state,
-      {
+    addItem({
+      state: context.state,
+      item: {
         id: undefined,
         label,
         shape: "event",
@@ -678,8 +685,8 @@ const addEvents = ({
         parent: period.order,
         detail: { kind: "timeline" },
       },
-      false,
-    );
+      member: false,
+    });
   }
 };
 
@@ -721,13 +728,16 @@ const readTimelineLine = ({
     });
     return;
   }
-  context.period = addItem(context.state, {
-    id: undefined,
-    label: parts[0] ?? text,
-    shape: "period",
-    sectionOrder: context.section,
-    parent: undefined,
-    detail: { kind: "timeline" },
+  context.period = addItem({
+    state: context.state,
+    item: {
+      id: undefined,
+      label: parts[0] ?? text,
+      shape: "period",
+      sectionOrder: context.section,
+      parent: undefined,
+      detail: { kind: "timeline" },
+    },
   });
   addEvents({ context, labels: parts.slice(1) });
 };
@@ -775,17 +785,20 @@ const addCommit = ({
       ? attributeOf({ text, name: "commit" })
       : attributeOf({ text, name: "id" });
   const type = /\btype:\s*(\w+)/.exec(text)?.[1];
-  const item = addItem(state, {
-    id,
-    label: attributeOf({ text, name: "msg" }) ?? "",
-    shape: commitShape({ command: commit.command, type }),
-    sectionOrder: undefined,
-    parent: undefined,
-    detail: {
-      kind: "gitGraph",
-      branch: current,
-      tag: attributeOf({ text, name: "tag" }),
-      source: commit.source,
+  const item = addItem({
+    state,
+    item: {
+      id,
+      label: attributeOf({ text, name: "msg" }) ?? "",
+      shape: commitShape({ command: commit.command, type }),
+      sectionOrder: undefined,
+      parent: undefined,
+      detail: {
+        kind: "gitGraph",
+        branch: current,
+        tag: attributeOf({ text, name: "tag" }),
+        source: commit.source,
+      },
     },
   });
   const parent = context.heads.get(current);
@@ -940,13 +953,16 @@ const readJourneyLine = ({
     .filter((name) => name !== "");
   for (const name of actors)
     if (!state.grid.actors.includes(name)) state.grid.actors.push(name);
-  addItem(state, {
-    id: undefined,
-    label: (match[1] ?? "").trim(),
-    shape: "face",
-    sectionOrder: context.section,
-    parent: undefined,
-    detail: { kind: "journey", score: Number(match[2]), actors },
+  addItem({
+    state,
+    item: {
+      id: undefined,
+      label: (match[1] ?? "").trim(),
+      shape: "face",
+      sectionOrder: context.section,
+      parent: undefined,
+      detail: { kind: "journey", score: Number(match[2]), actors },
+    },
   });
 };
 
@@ -1083,13 +1099,16 @@ const addBlock = ({
     if (context.seen.has(token.id)) return;
     context.seen.add(token.id);
   }
-  addItem(context.state, {
-    id: token.shape === "space" ? undefined : token.id,
-    label: token.label,
-    shape: token.shape,
-    sectionOrder: context.stack.at(-1),
-    parent: undefined,
-    detail: { kind: "block", width: token.width },
+  addItem({
+    state: context.state,
+    item: {
+      id: token.shape === "space" ? undefined : token.id,
+      label: token.label,
+      shape: token.shape,
+      sectionOrder: context.stack.at(-1),
+      parent: undefined,
+      detail: { kind: "block", width: token.width },
+    },
   });
 };
 

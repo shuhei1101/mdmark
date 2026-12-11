@@ -51,14 +51,17 @@ const PARTS_OFF = [
 ];
 
 /** 返答か発言の描画を配置する */
-const mount = (
-  $: Engine,
+const mount = ({
+  $,
+  options,
+}: {
+  $: Engine;
   options: {
     component: "AssistantMessage" | "UserMessage";
     text: string;
     surface: (typeof SURFACES)[number];
-  },
-) =>
+  };
+}) =>
   $.ui.mount({
     plugin: PLUGIN,
     surface: options.surface,
@@ -76,15 +79,18 @@ const glossaryWorld = (...lines: string[]) => ({
 });
 
 // 返答の表・見出し・注意書き・コードブロック・コピーボタン・開閉のボタン（正常系）
-test("test_reply_elements", async ($, on) => {
+test("test_reply_elements", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: {} });
+  installWorld({ on, options: { files: {} } });
   for (const surface of SURFACES) {
     // 実行
-    const ui = await mount($, {
-      component: "AssistantMessage",
-      text: REPLY,
-      surface,
+    const ui = await mount({
+      $,
+      options: {
+        component: "AssistantMessage",
+        text: REPLY,
+        surface,
+      },
     });
     // 検証
     expect(await ui.find({ type: "Box", key: "table-3" })).toBeDefined();
@@ -103,15 +109,18 @@ test("test_reply_elements", async ($, on) => {
 });
 
 // 部品をオフにした返答（正常系）
-test("test_reply_elements_when_parts_disabled", async ($, on) => {
+test("test_reply_elements_when_parts_disabled", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: settingsFile(...PARTS_OFF) });
+  installWorld({ on, options: { files: settingsFile(...PARTS_OFF) } });
   for (const surface of SURFACES) {
     // 実行
-    const ui = await mount($, {
-      component: "AssistantMessage",
-      text: REPLY,
-      surface,
+    const ui = await mount({
+      $,
+      options: {
+        component: "AssistantMessage",
+        text: REPLY,
+        surface,
+      },
     });
     // 検証
     expect(await ui.find({ type: "Box", key: "table-3" })).toBeUndefined();
@@ -127,31 +136,40 @@ test("test_reply_elements_when_parts_disabled", async ($, on) => {
 });
 
 // 発言と返答の用語の下線・カード・脚注の番号・脚注の一覧と、発言の背景の帯（正常系）
-test("test_term_elements", async ($, on) => {
+test("test_term_elements", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: glossaryWorld(), theme: "dark" });
+  installWorld({ on, options: { files: glossaryWorld(), theme: "dark" } });
   for (const surface of SURFACES) {
     // 実行
-    const reply = await mount($, {
-      component: "AssistantMessage",
-      text: TERM_REPLY,
-      surface,
+    const reply = await mount({
+      $,
+      options: {
+        component: "AssistantMessage",
+        text: TERM_REPLY,
+        surface,
+      },
     });
-    const message = await mount($, {
-      component: "UserMessage",
-      text: "WS を作る",
-      surface,
+    const message = await mount({
+      $,
+      options: {
+        component: "UserMessage",
+        text: "WS を作る",
+        surface,
+      },
     });
     // 検証
     for (const ui of [reply, message]) {
       const tree = await ui.drawn();
       expect(
-        nodesOf(tree, (node) => node.props?.underline === true).map(textOf),
+        nodesOf({
+          node: tree,
+          match: (node) => node.props?.underline === true,
+        }).map(textOf),
       ).toEqual(ui === reply ? ["WS", "mdmark"] : ["WS"]);
-      const cards = nodesOf(
-        tree,
-        (node) => node.props?.position === "absolute",
-      );
+      const cards = nodesOf({
+        node: tree,
+        match: (node) => node.props?.position === "absolute",
+      });
       expect(cards.map((card) => card.hover)).toEqual(
         cards.map(() => ({ display: "flex" })),
       );
@@ -170,25 +188,44 @@ test("test_term_elements", async ($, on) => {
 });
 
 // 脚注とカードをオフにした用語（正常系）
-test("test_term_elements_when_footnote_and_card_disabled", async ($, on) => {
+test("test_term_elements_when_footnote_and_card_disabled", async (...[
+  $,
+  on,
+]) => {
   // 準備
-  installWorld(on, {
-    files: glossaryWorld("parts:", "  footnote: false", "  hover_card: false"),
+  installWorld({
+    on,
+    options: {
+      files: glossaryWorld(
+        "parts:",
+        "  footnote: false",
+        "  hover_card: false",
+      ),
+    },
   });
   for (const surface of SURFACES) {
     // 実行
-    const ui = await mount($, {
-      component: "UserMessage",
-      text: "WS を作る",
-      surface,
+    const ui = await mount({
+      $,
+      options: {
+        component: "UserMessage",
+        text: "WS を作る",
+        surface,
+      },
     });
     // 検証
     const tree = await ui.drawn();
     expect(
-      nodesOf(tree, (node) => node.props?.underline === true).map(textOf),
+      nodesOf({
+        node: tree,
+        match: (node) => node.props?.underline === true,
+      }).map(textOf),
     ).toEqual(["WS"]);
     expect(
-      nodesOf(tree, (node) => node.props?.position === "absolute"),
+      nodesOf({
+        node: tree,
+        match: (node) => node.props?.position === "absolute",
+      }),
     ).toEqual([]);
     expect(await ui.find({ type: "Text", text: /\[1\]/ })).toBeUndefined();
     await ui.unmount();
@@ -196,14 +233,17 @@ test("test_term_elements_when_footnote_and_card_disabled", async ($, on) => {
 });
 
 // 明るい配色の発言の背景の帯（正常系）
-test("test_user_band_when_light_theme", async ($, on) => {
+test("test_user_band_when_light_theme", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: glossaryWorld(), theme: "light" });
+  installWorld({ on, options: { files: glossaryWorld(), theme: "light" } });
   // 実行
-  const ui = await mount($, {
-    component: "UserMessage",
-    text: "WS を作る",
-    surface: "terminal",
+  const ui = await mount({
+    $,
+    options: {
+      component: "UserMessage",
+      text: "WS を作る",
+      surface: "terminal",
+    },
   });
   // 検証
   const band = (await ui.drawn()) as { props?: Record<string, unknown> };
@@ -223,49 +263,61 @@ const DOCUMENT_PARTS_OFF = [
 ];
 
 // 返答の行の詳細のボタン・ステップ・ファイルツリー・バッジ・文字の色・キー・タブ名の見出し・表の番号（正常系）
-test("test_document_part_elements", async ($, on) => {
+test("test_document_part_elements", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: {} });
+  installWorld({ on, options: { files: {} } });
   for (const surface of SURFACES) {
     // 実行
-    const ui = await mount($, {
-      component: "AssistantMessage",
-      text: DOCUMENT_PARTS_REPLY,
-      surface,
+    const ui = await mount({
+      $,
+      options: {
+        component: "AssistantMessage",
+        text: DOCUMENT_PARTS_REPLY,
+        surface,
+      },
     });
     // 検証
     const tree = await ui.drawn();
     const texts = (text: string) =>
-      nodesOf(tree, (node) => node.type === "Text" && textOf(node) === text);
+      nodesOf({
+        node: tree,
+        match: (node) => node.type === "Text" && textOf(node) === text,
+      });
     expect((await ui.find({ type: "Button" }))?.props.label).toBe("[ ▸ ]");
-    expect(textProps(tree, "1").bold).toBe(true);
+    expect(textProps({ tree, text: "1" }).bold).toBe(true);
     expect(texts("│")).toHaveLength(1);
-    expect(textProps(tree, "ソース").dimColor).toBe(true);
-    expect(textProps(tree, " 完了 ").backgroundColor).toBeDefined();
-    expect(textProps(tree, "注意").bold).toBe(true);
-    expect(textProps(tree, "決め手").backgroundColor).toBeDefined();
+    expect(textProps({ tree, text: "ソース" }).dimColor).toBe(true);
+    expect(textProps({ tree, text: " 完了 " }).backgroundColor).toBeDefined();
+    expect(textProps({ tree, text: "注意" }).bold).toBe(true);
+    expect(textProps({ tree, text: "決め手" }).backgroundColor).toBeDefined();
     expect(texts("[Ctrl]")).toHaveLength(1);
-    expect(textProps(tree, "macOS").bold).toBe(true);
-    expect(textProps(tree, "表 1").dimColor).toBe(true);
+    expect(textProps({ tree, text: "macOS" }).bold).toBe(true);
+    expect(textProps({ tree, text: "表 1" }).dimColor).toBe(true);
     await ui.unmount();
   }
 });
 
 // 本文の部品をオフにした返答（正常系）
-test("test_document_part_elements_when_parts_disabled", async ($, on) => {
+test("test_document_part_elements_when_parts_disabled", async (...[$, on]) => {
   // 準備
-  installWorld(on, { files: settingsFile(...DOCUMENT_PARTS_OFF) });
+  installWorld({ on, options: { files: settingsFile(...DOCUMENT_PARTS_OFF) } });
   for (const surface of SURFACES) {
     // 実行
-    const ui = await mount($, {
-      component: "AssistantMessage",
-      text: DOCUMENT_PARTS_REPLY,
-      surface,
+    const ui = await mount({
+      $,
+      options: {
+        component: "AssistantMessage",
+        text: DOCUMENT_PARTS_REPLY,
+        surface,
+      },
     });
     // 検証
     const tree = await ui.drawn();
     const texts = (text: string) =>
-      nodesOf(tree, (node) => node.type === "Text" && textOf(node) === text);
+      nodesOf({
+        node: tree,
+        match: (node) => node.type === "Text" && textOf(node) === text,
+      });
     expect(
       (await ui.findAll({ type: "Button" })).map((node) => node.props.label),
     ).not.toContain("[ ▸ ]");
@@ -277,10 +329,10 @@ test("test_document_part_elements_when_parts_disabled", async ($, on) => {
     ).toBeDefined();
     expect(allTexts(tree).join("\n")).toContain("badge:green:完了");
     expect(
-      nodesOf(
-        tree,
-        (node) => node.type === "Box" && node.props?.paddingLeft === 2,
-      ).filter((node) => allTexts(node).join("").includes("brew")),
+      nodesOf({
+        node: tree,
+        match: (node) => node.type === "Box" && node.props?.paddingLeft === 2,
+      }).filter((node) => allTexts(node).join("").includes("brew")),
     ).toEqual([]);
     await ui.unmount();
   }

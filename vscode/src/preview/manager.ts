@@ -30,7 +30,10 @@ export type OpenColumn = ViewColumn.Beside | ViewColumn.Active;
 /** 変わった設定ファイルか、設定の変更 */
 export type ConfigChange =
   | { kind: "file"; path: string }
-  | { kind: "setting"; affects: (section: string, scope: Uri) => boolean };
+  | {
+      kind: "setting";
+      affects: (...args: [section: string, scope: Uri]) => boolean;
+    };
 
 /** アクティブなタブが差分ビューなら、変更前と変更後の URI を返却する */
 const activeDiffTab = ():

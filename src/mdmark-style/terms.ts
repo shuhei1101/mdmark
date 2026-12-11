@@ -100,17 +100,21 @@ const globToRegExp = (glob: string): RegExp => {
 };
 
 /** フォルダの下のファイルを、フォルダからの相対パスで全て返却する */
-const listFiles = async (
-  $: GlossaryEngine,
-  dir: string,
+const listFiles = async ({
+  $,
+  dir,
   prefix = "",
-): Promise<string[]> => {
+}: {
+  $: GlossaryEngine;
+  dir: string;
+  prefix?: string;
+}): Promise<string[]> => {
   const entries = await $.fs.list(prefix === "" ? dir : `${dir}/${prefix}`);
   const files: string[] = [];
   for (const entry of entries) {
     const relative = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
     if (entry.kind === "dir") {
-      files.push(...(await listFiles($, dir, relative)));
+      files.push(...(await listFiles({ $, dir, prefix: relative })));
     } else if (entry.kind === "file") {
       files.push(relative);
     }
@@ -140,7 +144,7 @@ const loadAliases = async ({
     const patterns = paths
       .filter((path): path is string => typeof path === "string")
       .map(globToRegExp);
-    files ??= await listFiles($, configDir);
+    files ??= await listFiles({ $, dir: configDir });
     for (const file of files.filter((path) =>
       patterns.some((re) => re.test(path)),
     )) {

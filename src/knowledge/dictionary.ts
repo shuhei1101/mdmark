@@ -442,7 +442,7 @@ export const forEachInline = ({
   callback,
 }: {
   tokens: Token[];
-  callback: (inline: Token, section: number) => void;
+  callback: (...args: [inline: Token, section: number]) => void;
 }): void => {
   let section = 0;
   let inHeading = false;

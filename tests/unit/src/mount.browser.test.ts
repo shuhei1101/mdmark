@@ -587,7 +587,7 @@ test("test_mount_when_diff_html_has_chart", async () => {
   // 準備
   const el = createElement();
   const chart = (text: string) =>
-    `# 見出し\n\n${wrapHtml(`<mdmark-chart>\n${text}\n</mdmark-chart>`)}\n`;
+    `# 見出し\n\n${wrapHtml({ html: `<mdmark-chart>\n${text}\n</mdmark-chart>` })}\n`;
   const contents: Record<string, string> = {
     r1: chart(INQUIRY_COUNT_TEXT),
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),
@@ -626,7 +626,7 @@ test("test_mount_when_diff_preview_zoomed", async () => {
   const el = createElement();
   el.style.width = "600px";
   const chart = (text: string) =>
-    `# 見出し\n\n${wrapHtml(`<mdmark-chart>\n${text}\n</mdmark-chart>`)}\n`;
+    `# 見出し\n\n${wrapHtml({ html: `<mdmark-chart>\n${text}\n</mdmark-chart>` })}\n`;
   const contents: Record<string, string> = {
     r1: chart(INQUIRY_COUNT_TEXT),
     r2: chart(INQUIRY_COUNT_TEXT.replace("124", "130")),

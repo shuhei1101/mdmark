@@ -248,8 +248,7 @@ const ATTRIBUTE_READERS: Readonly<
   Record<
     string,
     (
-      attributes: ImageAttributes,
-      attribute: AttributePart,
+      ...args: [attributes: ImageAttributes, attribute: AttributePart]
     ) => Unreadable | undefined
   >
 > = {

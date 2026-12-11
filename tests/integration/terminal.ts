@@ -105,8 +105,7 @@ const runTmux = (...[terminal, args]: [terminal: Terminal, args: string[]]) =>
 export const useTerminals = (): {
   createTerminal: (extra?: Record<string, string>) => Promise<Terminal>;
   tmux: (
-    terminal: Terminal,
-    args: string[],
+    ...args: [terminal: Terminal, args: string[]]
   ) => Promise<{ code: number; stdout: string }>;
 } => {
   const createTempDir = useTempDirs();

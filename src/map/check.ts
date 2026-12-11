@@ -439,7 +439,7 @@ type DataContext = {
   /** 補足の中のパスの行を、範囲の開きのマーカーからの行にする */
   lineOf: (path: string) => number | undefined;
   /** 補足の `path` が指す `id` が Mermaid に無ければ、項目を足す */
-  ref: (path: string, id: string | undefined) => void;
+  ref: (...args: [path: string, id: string | undefined]) => void;
   problems: MapProblem[];
 };
 

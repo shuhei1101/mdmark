@@ -101,7 +101,7 @@ const openWorkingTreePreview = async (
   });
   await vscode.commands.executeCommand("mdmark.openPreviewToSide");
   const record = lastPanel();
-  await waitForRendered(record);
+  await waitForRendered({ record });
   return record;
 };
 
@@ -224,7 +224,7 @@ suite("差分ビューの変更をプレビューで確認する", () => {
       // 実行
       await vscode.commands.executeCommand("mdmark.openPreviewToSide");
       const record = lastPanel();
-      await waitForRendered(record);
+      await waitForRendered({ record });
       await waitForBlocks(DELETED);
       // 検証
       assert.strictEqual(record.options.title, "差分プレビュー guide.md");

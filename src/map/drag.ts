@@ -196,14 +196,22 @@ export const resizeGroup = ({
 };
 
 /** 点が矩形の内側（辺を除く）か */
-const inside = (rect: Rect, [x, y]: [number, number]) =>
-  x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
+const inside = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: Rect;
+  point: [number, number];
+}) => x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
 
 /** ノードの上か下の点から、ノードの上下の辺へまっすぐ入れる点 */
-const enterVertically = (
-  rect: Rect,
-  [x, y]: [number, number],
-): [number, number] | undefined => {
+const enterVertically = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: Rect;
+  point: [number, number];
+}): [number, number] | undefined => {
   if (x < rect.x + EDGE_INSET || x > rect.x + rect.w - EDGE_INSET)
     return undefined;
   if (y >= rect.y + rect.h) return [x, rect.y + rect.h];
@@ -212,10 +220,13 @@ const enterVertically = (
 };
 
 /** ノードの左か右の点から、ノードの左右の辺へまっすぐ入れる点 */
-const enterHorizontally = (
-  rect: Rect,
-  [x, y]: [number, number],
-): [number, number] | undefined => {
+const enterHorizontally = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: Rect;
+  point: [number, number];
+}): [number, number] | undefined => {
   if (y < rect.y + EDGE_INSET || y > rect.y + rect.h - EDGE_INSET)
     return undefined;
   if (x >= rect.x + rect.w) return [rect.x + rect.w, y];
@@ -231,10 +242,16 @@ const enterFrom = ({
   rect: Rect;
   point: [number, number];
 }): [number, number] | undefined =>
-  enterVertically(rect, point) ?? enterHorizontally(rect, point);
+  enterVertically({ rect, point }) ?? enterHorizontally({ rect, point });
 
 /** 端の点がノードのどの辺にあるか */
-const sideOf = (rect: Rect, [x, y]: [number, number]): MapSide | undefined => {
+const sideOf = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: Rect;
+  point: [number, number];
+}): MapSide | undefined => {
   if (y === rect.y) return "top";
   if (y === rect.y + rect.h) return "bottom";
   if (x === rect.x) return "left";
@@ -252,20 +269,29 @@ const fixEnd = ({
 }): { points: Array<[number, number]>; around: boolean } => {
   if (!rect || points.length < 3) return { points, around: false };
   let body = points.slice(0, -1);
-  while (body.length > 1 && inside(rect, body.at(-1) as [number, number]))
+  while (
+    body.length > 1 &&
+    inside({ rect, point: body.at(-1) as [number, number] })
+  )
     body = body.slice(0, -1);
   const last = body.at(-1) as [number, number];
   const end = enterFrom({ rect, point: last });
   return end
     ? { points: [...body, end], around: false }
-    : { points: [...body, ...enterAround(rect, last)], around: true };
+    : {
+        points: [...body, ...enterAround({ rect, point: last })],
+        around: true,
+      };
 };
 
 /** まっすぐ入れない点から、越えた側の辺の中央へ縦横に曲げて入れる点（左右を越えたら左右の辺、それ以外は上下の辺） */
-const enterAround = (
-  rect: Rect,
-  [x, y]: [number, number],
-): Array<[number, number]> => {
+const enterAround = ({
+  rect,
+  point: [x, y],
+}: {
+  rect: Rect;
+  point: [number, number];
+}): Array<[number, number]> => {
   const cx = rect.x + rect.w / 2;
   const cy = rect.y + rect.h / 2;
   if (x >= rect.x + rect.w)
@@ -320,10 +346,10 @@ const attachmentOf = ({
   ends: { from: Rect | undefined; to: Rect | undefined };
 }): MapState["attachments"][string] => {
   const fromSide = ends.from
-    ? sideOf(ends.from, points[0] as [number, number])
+    ? sideOf({ rect: ends.from, point: points[0] as [number, number] })
     : undefined;
   const toSide = ends.to
-    ? sideOf(ends.to, points.at(-1) as [number, number])
+    ? sideOf({ rect: ends.to, point: points.at(-1) as [number, number] })
     : undefined;
   return {
     ...(fromSide ? { from: fromSide } : {}),
@@ -718,8 +744,10 @@ const moveWireByKey = ({
 
 /** 区間から点までの直角の向きの距離（点が区間の範囲の外なら `undefined`） */
 const segmentDistance = (
-  [a, b]: [[number, number], [number, number]],
-  point: [number, number],
+  ...[[a, b], point]: [
+    arg0: [[number, number], [number, number]],
+    point: [number, number],
+  ]
 ): number | undefined => {
   const horizontal = a[1] === b[1];
   const along = horizontal ? 0 : 1;

@@ -69,7 +69,15 @@ const setUp = async ({
 };
 
 /** ハンドルを `dx`・`dy` px だけドラッグする */
-const drag = (handle: HTMLElement, dx: number, dy = 0): void => {
+const drag = ({
+  handle,
+  dx,
+  dy = 0,
+}: {
+  handle: HTMLElement;
+  dx: number;
+  dy?: number;
+}): void => {
   const point = { bubbles: true, pointerId: 1, button: 0 };
   handle.dispatchEvent(
     new PointerEvent("pointerdown", { ...point, clientX: 100, clientY: 100 }),
@@ -143,7 +151,7 @@ test("test_attach_media_resize", async () => {
   const widths = new Map<string, number>();
   const { figure, handle } = await setUp({ widths });
   // 実行: 200px 左へドラッグする
-  drag(handle, -200);
+  drag({ handle, dx: -200 });
   // 検証
   expect(widthOf(figure)).toBe("600px");
   expect(figure.hasAttribute("data-media-resized")).toBe(true);
@@ -161,7 +169,7 @@ test("test_attach_media_resize_when_click_without_drag", async () => {
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const { figure, handle } = await setUp({ widths: new Map() });
   // 実行: 3px だけ動かして離し、Enter・Space を押す
-  drag(handle, 3);
+  drag({ handle, dx: 3 });
   handle.click();
   handle.focus();
   await userEvent.keyboard("{Enter}");

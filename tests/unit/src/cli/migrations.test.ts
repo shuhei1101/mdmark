@@ -68,11 +68,15 @@ const createTarget = async ({
 };
 
 /** バージョンと手順だけを持つ適用するバージョンを作る */
-const createVersion = (
-  steps: MigrationStep[],
+const createVersion = ({
+  steps,
   version = "v0.5.0",
   dir = "/package/migrations/v0.5.0",
-): MigrationVersion => {
+}: {
+  steps: MigrationStep[];
+  version?: string;
+  dir?: string;
+}): MigrationVersion => {
   return { version, dir, steps };
 };
 
@@ -422,27 +426,29 @@ test("test_step_files", async () => {
     answers: new Map(),
   };
   const versions = [
-    createVersion([
-      {
-        op: "rename_key",
-        description: "索引のキーを改める",
-        file: "index",
-        from: "a",
-        to: "b",
-      },
-      {
-        op: "replace_mark",
-        description: "マーカーを書き換える",
-        from: "<!-- note -->",
-        to: "<!-- callout -->",
-      },
-      {
-        op: "call",
-        description: "索引と文書を書き換える",
-        script: "move.mjs",
-        files: ["index", "documents"],
-      },
-    ]),
+    createVersion({
+      steps: [
+        {
+          op: "rename_key",
+          description: "索引のキーを改める",
+          file: "index",
+          from: "a",
+          to: "b",
+        },
+        {
+          op: "replace_mark",
+          description: "マーカーを書き換える",
+          from: "<!-- note -->",
+          to: "<!-- callout -->",
+        },
+        {
+          op: "call",
+          description: "索引と文書を書き換える",
+          script: "move.mjs",
+          files: ["index", "documents"],
+        },
+      ],
+    }),
   ];
   // 実行
   const files = stepFiles({ versions, target });
@@ -465,15 +471,17 @@ test("test_step_files_when_no_index", async () => {
     answers: new Map(),
   };
   const versions = [
-    createVersion([
-      {
-        op: "rename_key",
-        description: "索引のキーを改める",
-        file: "index",
-        from: "a",
-        to: "b",
-      },
-    ]),
+    createVersion({
+      steps: [
+        {
+          op: "rename_key",
+          description: "索引のキーを改める",
+          file: "index",
+          from: "a",
+          to: "b",
+        },
+      ],
+    }),
   ];
   // 実行
   const files = stepFiles({ versions, target });
@@ -488,7 +496,7 @@ test("test_apply_step", async () => {
   const { dir, target } = await createTarget({
     config: "legacy: 1\ntitle: タイトル\n",
   });
-  const version = createVersion([RENAME_STEP]);
+  const version = createVersion({ steps: [RENAME_STEP] });
   // 実行
   await applyStep({ step: RENAME_STEP, version, target });
   // 検証
@@ -503,7 +511,7 @@ test("test_apply_step_keeps_flow_style", async () => {
   const { dir, target } = await createTarget({
     config: 'legacy: 1\nbuild:\n  include: ["**/*.md"]\n',
   });
-  const version = createVersion([RENAME_STEP]);
+  const version = createVersion({ steps: [RENAME_STEP] });
   // 実行
   await applyStep({ step: RENAME_STEP, version, target });
   // 検証
@@ -529,7 +537,7 @@ test("test_apply_step_when_asked", async () => {
       answers: new Map([[step, "3"]]),
     },
   });
-  const version = createVersion([step]);
+  const version = createVersion({ steps: [step] });
   // 実行
   await applyStep({ step, version, target });
   // 検証
@@ -549,7 +557,7 @@ test("test_apply_step_when_index_missing", async () => {
     to: "b",
   };
   const { dir, target } = await createTarget({ config: "title: タイトル\n" });
-  const version = createVersion([step]);
+  const version = createVersion({ steps: [step] });
   // 実行
   const result = applyStep({ step, version, target });
   // 検証
@@ -576,7 +584,11 @@ test("test_apply_step_when_script_fails", async () => {
     files: ["config"],
   };
   const { target } = await createTarget({ config: "title: タイトル\n" });
-  const version = createVersion([step], "v0.5.0", scriptDir);
+  const version = createVersion({
+    steps: [step],
+    version: "v0.5.0",
+    dir: scriptDir,
+  });
   // 実行
   const result = applyStep({ step, version, target });
   // 検証
@@ -604,7 +616,11 @@ test("test_apply_step_when_script_prints", async () => {
     files: ["config"],
   };
   const { target } = await createTarget({ config: "title: タイトル\n" });
-  const version = createVersion([step], "v0.5.0", scriptDir);
+  const version = createVersion({
+    steps: [step],
+    version: "v0.5.0",
+    dir: scriptDir,
+  });
   // 実行
   const lines = await applyStep({ step, version, target });
   // 検証
@@ -631,7 +647,11 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
     files: ["config"],
   };
   const { target } = await createTarget({ config: "title: タイトル\n" });
-  const version = createVersion([step], "v0.5.0", scriptDir);
+  const version = createVersion({
+    steps: [step],
+    version: "v0.5.0",
+    dir: scriptDir,
+  });
   // 実行
   const error = await applyStep({ step, version, target }).catch(
     (caught: unknown) => caught,

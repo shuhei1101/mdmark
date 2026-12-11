@@ -162,8 +162,10 @@ type KeyChecked = { value: unknown } | undefined;
 
 /** 設定のキー 1 つの値を検める。合わないところは `at.issues` に追加する */
 type KeyValidator = (
-  value: unknown,
-  at: { key: string; file: string; issues: CheckIssue[] },
+  ...args: [
+    value: unknown,
+    at: { key: string; file: string; issues: CheckIssue[] },
+  ]
 ) => KeyChecked;
 
 /** 値が型に合えば残し、合わなければ `message` を通知して取り除く検め方 */
@@ -174,7 +176,7 @@ const typed = ({
   test: (value: unknown) => boolean;
   message: string;
 }): KeyValidator => {
-  return (value, { key, file, issues }) => {
+  return (...[value, { key, file, issues }]) => {
     if (test(value)) {
       return { value };
     }
@@ -185,24 +187,28 @@ const typed = ({
 
 /** 真偽を返却する検め方から、合えば値をそのまま残す検め方を作る */
 const kept = (
-  valid: (value: unknown, file: string, issues: CheckIssue[]) => boolean,
+  valid: (
+    ...args: [value: unknown, file: string, issues: CheckIssue[]]
+  ) => boolean,
 ): KeyValidator => {
-  return (value, { file, issues }) =>
+  return (...[value, { file, issues }]) =>
     valid(value, file, issues) ? { value } : undefined;
 };
 
 /** 合うときだけ検めた値を返却する検め方から、検めた値に置き換える検め方を作る */
 const replaced = (
-  validate: (value: unknown, file: string, issues: CheckIssue[]) => unknown,
+  validate: (
+    ...args: [value: unknown, file: string, issues: CheckIssue[]]
+  ) => unknown,
 ): KeyValidator => {
-  return (value, { file, issues }) => {
+  return (...[value, { file, issues }]) => {
     const checked = validate(value, file, issues);
     return checked === undefined ? undefined : { value: checked };
   };
 };
 
 /** `features` を検め、真偽の機能だけを残す */
-const validateFeatures: KeyValidator = (value, { file, issues }) => {
+const validateFeatures: KeyValidator = (...[value, { file, issues }]) => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -231,7 +237,7 @@ const validateFeatures: KeyValidator = (value, { file, issues }) => {
 };
 
 /** `libraries` を検め、マーカーの名前と URL の行だけを残す */
-const validateLibraries: KeyValidator = (value, { file, issues }) => {
+const validateLibraries: KeyValidator = (...[value, { file, issues }]) => {
   if (!isRecord(value)) {
     issues.push(
       schemaIssue({
@@ -260,7 +266,7 @@ const validateLibraries: KeyValidator = (value, { file, issues }) => {
 };
 
 /** `aliases` を検め、Schema に合わない行を `null` にした並びにする */
-const validateAliases: KeyValidator = (value, { file, issues }) => {
+const validateAliases: KeyValidator = (...[value, { file, issues }]) => {
   if (!Array.isArray(value)) {
     issues.push(
       schemaIssue({

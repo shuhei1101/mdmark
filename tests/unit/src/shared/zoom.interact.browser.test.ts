@@ -31,7 +31,7 @@ const setUp = async ({
   onChange,
   percentBase,
 }: {
-  onChange?: (zoom: number, fit: number) => void;
+  onChange?: (...args: [zoom: number, fit: number]) => void;
   percentBase?: "fit" | "content";
 } = {}) => {
   const { attachZoom } = await loadZoom();
@@ -764,8 +764,10 @@ test("test_scroll_parent_of", async () => {
 /** 余白 32 で幅 536・高さ 336 の矩形へ移し、倍率を 1 にする */
 const zoomToOne = (zoom: {
   focusRect: (
-    rect: { x: number; y: number; width: number; height: number },
-    options: { margin: number; duration: number },
+    ...args: [
+      rect: { x: number; y: number; width: number; height: number },
+      options: { margin: number; duration: number },
+    ]
   ) => void;
 }): void => {
   zoom.focusRect(

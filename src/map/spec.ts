@@ -98,7 +98,7 @@ const parseJson = (text: string): unknown => {
 type MapArgReader = {
   /** 読めないときの項目に出す、記載できる値 */
   expected: string;
-  read: (item: unknown, args: MapArgs) => boolean;
+  read: (...args: [item: unknown, args: MapArgs]) => boolean;
   /** 読めないときの項目（無ければ `expected` で作る） */
   invalid?: (item: unknown) => MapProblem;
 };

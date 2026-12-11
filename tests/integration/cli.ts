@@ -268,10 +268,11 @@ export const useBrowser = (
   createTempDir: () => Promise<string>,
 ): {
   openHtml: (
-    htmlFile: string,
-    size?: { width: number; height: number },
+    ...args: [htmlFile: string, size?: { width: number; height: number }]
   ) => Promise<OpenedHtml>;
-  openWithFiles: (htmlFile: string, filesDir: string) => Promise<OpenedHtml>;
+  openWithFiles: (
+    ...args: [htmlFile: string, filesDir: string]
+  ) => Promise<OpenedHtml>;
   openWithCsp: (htmlFile: string) => Promise<CspOpenedHtml>;
 } => {
   let browser: Browser | undefined;
@@ -456,7 +457,13 @@ export const MAP_STORE_CONFIG = [
 ].join("\n");
 
 /** `:::store` のノードと -.-> の線を持つ map の範囲の文書 */
-export const mapStoreDoc = (title: string, links = ""): string =>
+export const mapStoreDoc = ({
+  title,
+  links = "",
+}: {
+  title: string;
+  links?: string;
+}): string =>
   [
     `# ${title}`,
     "",

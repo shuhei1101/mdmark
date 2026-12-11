@@ -149,13 +149,13 @@ const syntaxEntry = (
   const imports = [
     `import syntaxCore from ${literal(syntax.core)};`,
     ...languages.map(
-      ([, path], position) =>
+      (...[[, path], position]) =>
         `import syntaxLanguage${position} from ${literal(path)};`,
     ),
   ];
   const entries = languages
     .map(
-      ([name], position) =>
+      (...[[name], position]) =>
         `${literal(name)}: { default: syntaxLanguage${position} }`,
     )
     .join(", ");
@@ -178,7 +178,7 @@ const htmlScriptsArgument = ({
   }
   const entries = htmlScripts
     .map(
-      ({ source, code }, position) =>
+      (...[{ source, code }, position]) =>
         `[${literal(hideTraces ? `${HTML_SCRIPT_KEY_PREFIX}${position}@@` : source)}, () => { const module = { exports: {} }; (function (module, exports, require) {\n${code}\n})(module, module.exports, (name) => { throw new Error("範囲のスクリプトでは require を使用できません: " + name); }); return module.exports.default; }]`,
     )
     .join(", ");

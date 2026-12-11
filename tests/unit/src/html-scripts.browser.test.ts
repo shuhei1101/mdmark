@@ -300,9 +300,7 @@ test("test_wrap_range_script", async () => {
   expect(registered[0]?.index).toBe(2);
   const exports: { default?: () => string } = {};
   const run = registered[0]?.run as (
-    m: unknown,
-    e: unknown,
-    r: unknown,
+    ...args: [m: unknown, e: unknown, r: unknown]
   ) => void;
   run({ exports }, exports, () => {
     throw new Error("require は使用できない");

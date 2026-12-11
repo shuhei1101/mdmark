@@ -17,7 +17,15 @@ const loadCheck = () => import("../../../../src/map/check.ts");
 const SKIP = { mode: "skip" } as const;
 
 /** 範囲を 1 つの mermaid のブロックと補足で組み立てる */
-const range = (mermaid: string, data?: string, args = "") => ({
+const range = ({
+  mermaid,
+  data,
+  args = "",
+}: {
+  mermaid: string;
+  data?: string;
+  args?: string;
+}) => ({
   args,
   mermaid,
   mermaidCount: 1,
@@ -31,7 +39,7 @@ test("test_collect_map_problems", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range(FLOW, DATA),
+    range: range({ mermaid: FLOW, data: DATA }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -48,10 +56,10 @@ test("test_collect_map_problems_when_unknown_ref", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range(
-      FLOW,
-      '{"version": 1, "notes": {"ghost": {"text": "無いノード"}}}',
-    ),
+    range: range({
+      mermaid: FLOW,
+      data: '{"version": 1, "notes": {"ghost": {"text": "無いノード"}}}',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -66,10 +74,10 @@ test("test_collect_map_problems_when_group_note", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range(
-      FLOW,
-      '{"version": 1, "notes": {"lib": {"text": "記法を読み取る部分"}}}',
-    ),
+    range: range({
+      mermaid: FLOW,
+      data: '{"version": 1, "notes": {"lib": {"text": "記法を読み取る部分"}}}',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -83,7 +91,9 @@ test("test_collect_map_problems_when_link_not_allowed", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range('flowchart LR\n  a --> b\n  click a "javascript:alert(1)"\n'),
+    range: range({
+      mermaid: 'flowchart LR\n  a --> b\n  click a "javascript:alert(1)"\n',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -101,10 +111,10 @@ test("test_collect_map_problems_when_wire_override_on_node", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range(
-      FLOW,
-      '{"version": 1, "layout": {"mount": {"via": [{"x": 0, "y": 0}]}}}',
-    ),
+    range: range({
+      mermaid: FLOW,
+      data: '{"version": 1, "layout": {"mount": {"via": [{"x": 0, "y": 0}]}}}',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -121,7 +131,7 @@ test("test_collect_map_problems_when_unknown_class", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range("flowchart LR\n  A:::queue --> B\n"),
+    range: range({ mermaid: "flowchart LR\n  A:::queue --> B\n" }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -138,10 +148,10 @@ test("test_collect_map_problems_when_unknown_line", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range(
-      "flowchart LR\n  A --> B\n",
-      '{"version": 1, "layout": {"A->B": {"line": "fast"}}}',
-    ),
+    range: range({
+      mermaid: "flowchart LR\n  A --> B\n",
+      data: '{"version": 1, "layout": {"A->B": {"line": "fast"}}}',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -165,7 +175,7 @@ test("test_collect_map_problems_when_unknown_icon", async () => {
   ].join("\n");
   // 実行
   const problems = collectMapProblems({
-    range: range(mermaid),
+    range: range({ mermaid }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -209,7 +219,7 @@ test("test_collect_map_problems_when_unsupported_kind", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range('pie\n  "a": 1\n'),
+    range: range({ mermaid: 'pie\n  "a": 1\n' }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -241,7 +251,10 @@ test("test_collect_map_problems_when_unsupported_kind", async () => {
 test("test_collect_map_problems_when_unknown_arg", async () => {
   // 準備
   const { collectMapProblems } = await loadCheck();
-  const withArg = range("flowchart LR\n  A --> B\n", undefined, '{"mdoe": 1}');
+  const withArg = range({
+    mermaid: "flowchart LR\n  A --> B\n",
+    args: '{"mdoe": 1}',
+  });
   // 実行
   const checked = collectMapProblems({
     range: withArg,
@@ -307,7 +320,7 @@ test("test_collect_map_problems_when_er", async () => {
   });
   // 実行
   const problems = collectMapProblems({
-    range: range(mermaid, data),
+    range: range({ mermaid, data }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -334,7 +347,7 @@ test("test_collect_map_problems_when_state", async () => {
   const data = JSON.stringify({ version: 1, notes: { t2: { text: "a" } } });
   // 実行
   const problems = collectMapProblems({
-    range: range("stateDiagram-v2\n  [*] --> 下書き\n", data),
+    range: range({ mermaid: "stateDiagram-v2\n  [*] --> 下書き\n", data }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -353,17 +366,26 @@ test("test_collect_map_problems_when_class_architecture_c4", async () => {
   // 実行
   const problems = [
     ...collectMapProblems({
-      range: range(CLASS, data({ notes: { "図面.幽霊": { text: "a" } } })),
+      range: range({
+        mermaid: CLASS,
+        data: data({ notes: { "図面.幽霊": { text: "a" } } }),
+      }),
       config: CONFIG,
       options: { includeUnknownKeys: true, idLinks: SKIP },
     }),
     ...collectMapProblems({
-      range: range(ARCH, data({ notes: { r9: { text: "a" } } })),
+      range: range({
+        mermaid: ARCH,
+        data: data({ notes: { r9: { text: "a" } } }),
+      }),
       config: CONFIG,
       options: { includeUnknownKeys: true, idLinks: SKIP },
     }),
     ...collectMapProblems({
-      range: range(C4, data({ layout: { ghost: { color: "blue" } } })),
+      range: range({
+        mermaid: C4,
+        data: data({ layout: { ghost: { color: "blue" } } }),
+      }),
       config: CONFIG,
       options: { includeUnknownKeys: true, idLinks: SKIP },
     }),
@@ -395,7 +417,7 @@ test("test_collect_map_problems_when_mindmap", async () => {
   });
   // 実行
   const problems = collectMapProblems({
-    range: range(MINDMAP, data, '{"focus": "課題"}'),
+    range: range({ mermaid: MINDMAP, data, args: '{"focus": "課題"}' }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -433,7 +455,7 @@ test("test_collect_map_problems_when_mindmap_enter", async () => {
   const { MINDMAP, MINDMAP_WALK_DATA } = await import("../../helpers/map.ts");
   // 実行
   const problems = collectMapProblems({
-    range: range(MINDMAP, MINDMAP_WALK_DATA),
+    range: range({ mermaid: MINDMAP, data: MINDMAP_WALK_DATA }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -454,7 +476,7 @@ test("test_collect_map_problems_when_mindmap_second_root", async () => {
   const { MINDMAP_UNREADABLE } = await import("../../helpers/map.ts");
   // 実行
   const problems = collectMapProblems({
-    range: { ...range(MINDMAP_UNREADABLE), mermaidLine: 3 },
+    range: { ...range({ mermaid: MINDMAP_UNREADABLE }), mermaidLine: 3 },
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -472,31 +494,37 @@ test("test_collect_map_problems_when_axis_grid", async () => {
   // 実行
   const problems = [
     ...collectMapProblems({
-      range: range(
-        GANTT,
-        data({
+      range: range({
+        mermaid: GANTT,
+        data: data({
           notes: { 幽霊: { text: "無い" } },
           layout: {
             準備: { collapsed: true },
             tst: { pos: { x: 1, y: 2 } },
           },
         }),
-      ),
+      }),
       config: CONFIG,
       options: { includeUnknownKeys: true, idLinks: SKIP },
     }),
     ...collectMapProblems({
-      range: range(gitGraph, data({ notes: { 同じ: { text: "どちらか" } } })),
+      range: range({
+        mermaid: gitGraph,
+        data: data({ notes: { 同じ: { text: "どちらか" } } }),
+      }),
       config: CONFIG,
       options: { includeUnknownKeys: true, idLinks: SKIP },
     }),
     ...collectMapProblems({
-      range: range(BLOCK, data({ layout: { ghost: { color: "green" } } })),
+      range: range({
+        mermaid: BLOCK,
+        data: data({ layout: { ghost: { color: "green" } } }),
+      }),
       config: CONFIG,
       options: { includeUnknownKeys: true, idLinks: SKIP },
     }),
     ...collectMapProblems({
-      range: range(TIMELINE, TIMELINE_DATA),
+      range: range({ mermaid: TIMELINE, data: TIMELINE_DATA }),
       config: CONFIG,
       options: {
         includeUnknownKeys: true,
@@ -530,7 +558,7 @@ test("test_collect_map_problems_when_id_link", async () => {
     'flowchart LR\n  A --> B\n  B --> C\n  click A "id:SC-1"\n  click C "javascript:alert(1)"\n';
   // 実行
   const skipped = collectMapProblems({
-    range: range(source),
+    range: range({ mermaid: source }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -538,7 +566,7 @@ test("test_collect_map_problems_when_id_link", async () => {
     },
   });
   const resolved = collectMapProblems({
-    range: range(source),
+    range: range({ mermaid: source }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -564,7 +592,7 @@ test("test_collect_map_problems_when_class_id_link", async () => {
     'classDiagram\n  class A\n  class C\n  click A href "id:SC-1"\n  link C "javascript:alert(1)"\n';
   // 実行
   const skipped = collectMapProblems({
-    range: range(source),
+    range: range({ mermaid: source }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -572,7 +600,7 @@ test("test_collect_map_problems_when_class_id_link", async () => {
     },
   });
   const resolved = collectMapProblems({
-    range: range(source),
+    range: range({ mermaid: source }),
     config: CONFIG,
     options: {
       includeUnknownKeys: true,
@@ -599,18 +627,18 @@ test("test_collect_map_problems_when_changes", async () => {
     'erDiagram\n  注文 {\n    int id PK\n  }\n  明細 {\n    int id PK\n  }\n  注文 ||--|{ 明細 : "含む"\n';
   // 実行
   const flow = collectMapProblems({
-    range: range(
-      FLOW,
-      '{"version": 1, "changes": {"ghost": {"type": "added"}}}',
-    ),
+    range: range({
+      mermaid: FLOW,
+      data: '{"version": 1, "changes": {"ghost": {"type": "added"}}}',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
   const table = collectMapProblems({
-    range: range(
-      er,
-      '{"version": 1, "changes": {"注文.id": {"type": "changed"}}}',
-    ),
+    range: range({
+      mermaid: er,
+      data: '{"version": 1, "changes": {"注文.id": {"type": "changed"}}}',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });
@@ -627,10 +655,11 @@ test("test_collect_map_problems_when_changes_unsupported_kind", async () => {
   const { collectMapProblems } = await loadCheck();
   // 実行
   const problems = collectMapProblems({
-    range: range(
-      "sequenceDiagram\n  participant a as A\n  participant b as B\n  a->>b: 送る\n",
-      '{"version": 1, "changes": {"1": {"type": "added"}}}',
-    ),
+    range: range({
+      mermaid:
+        "sequenceDiagram\n  participant a as A\n  participant b as B\n  a->>b: 送る\n",
+      data: '{"version": 1, "changes": {"1": {"type": "added"}}}',
+    }),
     config: CONFIG,
     options: { includeUnknownKeys: true, idLinks: SKIP },
   });

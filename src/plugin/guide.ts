@@ -121,17 +121,19 @@ export const parseGuideIndex = (
     return { entries, problems };
   }
   const names = new Set<string>();
-  value.guides.forEach((item: unknown, position) => {
-    const where = `guides[${position}]`;
-    if (!isRecord(item)) {
-      problems.push({ where, message: "行はオブジェクトにします" });
-      return;
-    }
-    const found = entryProblems({ item, where, names });
-    problems.push(...found);
-    if (found.length === 0) {
-      entries.push(item as GuideEntry);
-    }
-  });
+  value.guides.forEach(
+    (...[item, position]: [item: unknown, position: number]) => {
+      const where = `guides[${position}]`;
+      if (!isRecord(item)) {
+        problems.push({ where, message: "行はオブジェクトにします" });
+        return;
+      }
+      const found = entryProblems({ item, where, names });
+      problems.push(...found);
+      if (found.length === 0) {
+        entries.push(item as GuideEntry);
+      }
+    },
+  );
   return { entries, problems };
 };

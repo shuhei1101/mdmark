@@ -167,8 +167,10 @@ const CODE_MARK =
 /** 行内のマーカーを除き、前後の文字を 1 つの空白でつなぐ */
 const stripInlineMarkers = (line: string): string =>
   line
-    .replace(INLINE_MARKER, (_match, offset: number) =>
-      offset === 0 ? "" : " ",
+    .replace(
+      INLINE_MARKER,
+      (...[_match, offset]: [_match: string, offset: number]) =>
+        offset === 0 ? "" : " ",
     )
     .trimEnd();
 
@@ -489,7 +491,7 @@ const openFrame = ({
   });
 
 /** 単独の行のマーカー 1 つを読み込む処理 */
-type MarkerHandler = (state: State, marker: Marker) => void;
+type MarkerHandler = (...args: [state: State, marker: Marker]) => void;
 
 /** 今開いている範囲が `kind` なら閉じる */
 const closeIfTop =
@@ -1045,7 +1047,10 @@ const handleSteps = ({
 };
 
 /** 塊の最初のトークンの種類ごとの処理。無い種類は `markdown` にする */
-const CHUNK_HANDLERS = new Map<string, (state: State, chunk: Chunk) => void>([
+const CHUNK_HANDLERS = new Map<
+  string,
+  (...args: [state: State, chunk: Chunk]) => void
+>([
   ["html_block", handleHtml],
   ["heading_open", handleHeading],
   ["table_open", handleTable],

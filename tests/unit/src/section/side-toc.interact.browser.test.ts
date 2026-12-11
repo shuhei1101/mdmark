@@ -130,7 +130,7 @@ test("test_collect_side_toc_headings", async () => {
       "",
       "#### 細目",
       "",
-      wrapHtml('<h2 id="embedded">埋め込み</h2>'),
+      wrapHtml({ html: '<h2 id="embedded">埋め込み</h2>' }),
     ].join("\n"),
   );
   track(attachSections({ root, sections: true, rowDetails: true }));

@@ -19,7 +19,7 @@ export const MARKER_GUIDE = [
 
 /** SessionStart で使用する `$` の機能 */
 export type GuideEngine = SettingsEngine & {
-  ui: { log: (text: string, options?: { to?: "debug" }) => void };
+  ui: { log: (...args: [text: string, options?: { to?: "debug" }]) => void };
 };
 
 /** SessionStart の結果のうち、このフックが触るフィールド */

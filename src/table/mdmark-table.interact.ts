@@ -33,9 +33,13 @@ export type TableRowHandlers = {
   /** 行の追加 */
   onRowAdd: () => void;
   /** 編集を確定したセルをもう一度描く */
-  renderCell: (cell: HTMLTableCellElement, key: string, column: number) => void;
+  renderCell: (
+    ...args: [cell: HTMLTableCellElement, key: string, column: number]
+  ) => void;
   /** 編集する前の値 */
-  valueOf: (key: string, column: number) => MdmarkTableValue | string[];
+  valueOf: (
+    ...args: [key: string, column: number]
+  ) => MdmarkTableValue | string[];
   /** 行のキーを入力して行を追加するときだけ指定する。あると「行追加」は入力行を開き、「追加」か Enter で `onSubmit` を呼ぶ */
   addInput?:
     | {
@@ -626,10 +630,9 @@ const caretPointAt = ({
 }): CaretPoint | undefined => {
   const doc = document as Document & {
     caretPositionFromPoint?: (
-      x: number,
-      y: number,
+      ...args: [x: number, y: number]
     ) => { offsetNode: Node; offset: number } | null;
-    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+    caretRangeFromPoint?: (...args: [x: number, y: number]) => Range | null;
   };
   if (typeof doc.caretPositionFromPoint === "function") {
     const position = doc.caretPositionFromPoint(x, y);

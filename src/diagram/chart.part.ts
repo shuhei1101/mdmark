@@ -50,7 +50,7 @@ export const chartItemText = (item: ChartItem): string => {
 /** グラフの項目のツールチップを集める入れ物 */
 type ItemTips = {
   /** ツールチップを追加し、項目に付ける属性（先頭に空白）を返却する */
-  attrs: (label: string, value: string) => string;
+  attrs: (...args: [label: string, value: string]) => string;
   /** 追加したツールチップの HTML */
   html: () => string;
 };
@@ -363,11 +363,15 @@ const yAxisSvg = (options: {
 };
 
 /** 軸の線と、横の軸の名前（目盛りの下）。`right` が真なら右の縦の軸の線も描く */
-const axisLinesSvg = (
-  label: string,
-  box: ChartBox,
+const axisLinesSvg = ({
+  label,
+  box,
   right = false,
-): string[] => {
+}: {
+  label: string;
+  box: ChartBox;
+  right?: boolean;
+}): string[] => {
   return [
     `<line class="mdmark-diagram-axis" x1="${box.left}" y1="${box.bottom}" x2="${box.right}" y2="${box.bottom}"></line>`,
     `<line class="mdmark-diagram-axis" x1="${box.left}" y1="${box.top - 8}" x2="${box.left}" y2="${box.bottom}"></line>`,
@@ -397,7 +401,13 @@ const xTicksSvg = ({
 };
 
 /** 点の並びを `M x,y L x,y …` のパスにする。`close` が真なら閉じる */
-const pathOf = (points: Array<[number, number]>, close = false): string => {
+const pathOf = ({
+  points,
+  close = false,
+}: {
+  points: Array<[number, number]>;
+  close?: boolean;
+}): string => {
   return `M${points.map(([x, y]) => `${num(x)},${num(y)}`).join(" L")}${close ? " Z" : ""}`;
 };
 
@@ -413,8 +423,8 @@ const seriesLineSvg = ({
 }): string[] => {
   const { close = false, hits = [] } = options;
   return [
-    `<path class="mdmark-diagram-series" data-series="${n}" d="${pathOf(points, close)}"></path>`,
-    `<g data-series="${n}">${points.map(([x, y]) => pointSvg({ series: n, at: [x, y] })).join("")}${points.map(([x, y], i) => (hits[i] === undefined ? "" : itemHit({ attrs: hits[i], x, y }))).join("")}</g>`,
+    `<path class="mdmark-diagram-series" data-series="${n}" d="${pathOf({ points, close })}"></path>`,
+    `<g data-series="${n}">${points.map(([x, y]) => pointSvg({ series: n, at: [x, y] })).join("")}${points.map((...[[x, y], i]) => (hits[i] === undefined ? "" : itemHit({ attrs: hits[i], x, y }))).join("")}</g>`,
   ];
 };
 
@@ -426,7 +436,7 @@ const seriesAreaSvg = (options: {
   points: Array<[number, number]>;
 }): string => {
   const { n, id, className, points } = options;
-  return `<g data-series="${n}"><path class="${className}" d="${pathOf(points, true)}" fill="url(#${id}-fill-${n})"></path></g>`;
+  return `<g data-series="${n}"><path class="${className}" d="${pathOf({ points, close: true })}" fill="url(#${id}-fill-${n})"></path></g>`;
 };
 
 /** 系列の棒 1 本 */
@@ -527,7 +537,7 @@ const lineChart = ({
     ...(options.area ? [`<defs>${fillPatterns(options.id)}</defs>`] : []),
     ...yAxisSvg({ axis, label: yAxis?.label ?? "", yAt, box }),
     ...xTicksSvg({ ticks, xAt, box }),
-    ...axisLinesSvg(xLabel, box),
+    ...axisLinesSvg({ label: xLabel, box }),
   ];
   const lines: string[] = [];
   series.forEach((...[entry, index]) => {
@@ -630,7 +640,7 @@ const stackedAreaChart = ({
     );
     svg.push(`<g data-series="${index + 1}">${hits.join("")}</g>`);
   });
-  svg.push(...axisLinesSvg(xLabel, box));
+  svg.push(...axisLinesSvg({ label: xLabel, box }));
   return { svg, label: tickedLabel(input) };
 };
 
@@ -676,7 +686,7 @@ const barChart = ({
     );
     svg.push(`<g data-series="${n}">${bars.join("")}</g>`);
   });
-  svg.push(...axisLinesSvg(xLabel, box));
+  svg.push(...axisLinesSvg({ label: xLabel, box }));
   return { svg, label: tickedLabel(input) };
 };
 
@@ -737,7 +747,7 @@ const stackedBarChart = ({
       `<text class="mdmark-diagram-value-text" x="${num(xAt(position))}" y="${num(yAt(top) - TOTAL_GAP)}" text-anchor="middle">${num(total)}</text>`,
     );
   });
-  svg.push(...axisLinesSvg(xLabel, box));
+  svg.push(...axisLinesSvg({ label: xLabel, box }));
   return { svg, label: tickedLabel(input) };
 };
 
@@ -959,7 +969,7 @@ const radarChart = ({
       at({ index, distance: distanceOf(value) }),
     );
     svg.push(
-      `<path class="mdmark-diagram-radar-grid" d="${pathOf(ring, true)}"></path>`,
+      `<path class="mdmark-diagram-radar-grid" d="${pathOf({ points: ring, close: true })}"></path>`,
       `<text class="mdmark-diagram-axis-text" x="${num(cx + 4)}" y="${num(cy - distanceOf(value) - 3)}" text-anchor="start">${num(value)}</text>`,
     );
   }
@@ -1048,7 +1058,7 @@ const scatterChart = ({
     ...(bubble ? [`<defs>${fillPatterns(bubble.id)}</defs>`] : []),
     ...yAxisSvg({ axis: yRange, label: yAxis?.label ?? "", yAt, box }),
     ...xNumberAxisSvg({ axis: xAxis, xAt, box }),
-    ...axisLinesSvg(xLabel, box),
+    ...axisLinesSvg({ label: xLabel, box }),
   ];
   series.forEach((...[entry, index]) => {
     const n = index + 1;
@@ -1248,7 +1258,11 @@ const comboChart = ({
   });
   // 棒の上に折れ線を重ねる
   svg.push(
-    ...axisLinesSvg(definition.x?.label ?? "", area, right !== undefined),
+    ...axisLinesSvg({
+      label: definition.x?.label ?? "",
+      box: area,
+      right: right !== undefined,
+    }),
     ...lines,
   );
   return {

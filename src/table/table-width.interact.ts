@@ -465,10 +465,13 @@ export const attachAutoColumnWidths = ({
   };
 
   /** 列ごとの最小の幅と望む幅を、測った値から決める。`withPin` が偽のときは、見出しの下限をピン止めのボタンを除いた幅にする */
-  const boundsOf = (
-    columns: ColumnMeasure[],
+  const boundsOf = ({
+    columns,
     withPin = true,
-  ): Array<ColumnBounds & { fixed?: boolean }> =>
+  }: {
+    columns: ColumnMeasure[];
+    withPin?: boolean;
+  }): Array<ColumnBounds & { fixed?: boolean }> =>
     columns.map(({ column, longest, longestWord, em }) => {
       const head = headCells[column];
       if (head?.classList.contains("is-resized")) {
@@ -502,7 +505,7 @@ export const attachAutoColumnWidths = ({
     columns: ColumnMeasure[];
     bounds: Array<ColumnBounds & { fixed?: boolean }>;
   }): void => {
-    columns.forEach(({ column, longest, longestWord }, index) => {
+    columns.forEach((...[{ column, longest, longestWord }, index]) => {
       const bound = bounds[index];
       if (bound && !bound.fixed) {
         const width = bound.wraps ? longestWord : longest;
@@ -540,7 +543,7 @@ export const attachAutoColumnWidths = ({
     bounds: Array<ColumnBounds & { fixed?: boolean }>;
     widths: number[];
   }): void => {
-    columns.forEach(({ column }, index) => {
+    columns.forEach((...[{ column }, index]) => {
       const head = headCells[column];
       const width = Math.ceil(widths[index] ?? 0);
       if (bounds[index]?.fixed) {
@@ -561,13 +564,13 @@ export const attachAutoColumnWidths = ({
     columns: ColumnMeasure[];
     available: number;
   }): Array<ColumnBounds & { fixed?: boolean }> => {
-    const withPin = boundsOf(columns);
+    const withPin = boundsOf({ columns });
     const minTotal = (bounds: ColumnBounds[]): number =>
       bounds.reduce((...[sum, bound]) => sum + bound.min, 0);
     if (minTotal(withPin) <= available) {
       return withPin;
     }
-    const bare = boundsOf(columns, false);
+    const bare = boundsOf({ columns, withPin: false });
     if (minTotal(bare) > available) {
       return withPin;
     }
@@ -630,9 +633,9 @@ export const attachAutoColumnWidths = ({
         !assigned.has(column) &&
         headCells[column]?.classList.contains("is-resized") !== true,
     );
-    const bounds = boundsOf(fresh);
+    const bounds = boundsOf({ columns: fresh });
     writeContentWidths({ columns: fresh, bounds });
-    fresh.forEach(({ column }, index) => {
+    fresh.forEach((...[{ column }, index]) => {
       assigned.set(column, Math.ceil(bounds[index]?.min ?? 0));
     });
     headCells.forEach((...[head, column]) => {

@@ -45,7 +45,7 @@ const setUp = async ({
   renderPreview,
 }: {
   html: string;
-  renderPreview: (el: HTMLElement, markdown: string) => () => void;
+  renderPreview: (...args: [el: HTMLElement, markdown: string]) => () => void;
 }) => {
   const { attachCodeCopy } = await loadCopy();
   const { attachCodePreviews } = await loadPreviews();

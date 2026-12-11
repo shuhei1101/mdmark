@@ -958,7 +958,7 @@ const checkParam = (
 /** 種類ごとの構造の確認 */
 const CHECKERS: Record<
   DiagramDirective,
-  (source: Record<string, unknown>, problems: Problems) => void
+  (...args: [source: Record<string, unknown>, problems: Problems]) => void
 > = {
   chart: checkChart,
   param: checkParam,

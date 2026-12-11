@@ -1969,8 +1969,10 @@ const atSide = ({
 
 /** 線分（前の点から次の点まで）が矩形の中を通るか */
 const crossesRect = (
-  [point, previous]: [[number, number], [number, number]],
-  rect: { x: number; y: number; w: number; h: number },
+  ...[[point, previous], rect]: [
+    arg0: [[number, number], [number, number]],
+    rect: { x: number; y: number; w: number; h: number },
+  ]
 ) => {
   const [left, right] = [
     Math.min(point[0], previous[0]),

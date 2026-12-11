@@ -48,7 +48,7 @@ export const renderDocList = (options: {
   }
   // フォルダの無い文書を先に配置する
   const ordered = [...groups.entries()].sort(
-    ([left], [right]) => Number(right === "") - Number(left === ""),
+    (...[[left], [right]]) => Number(right === "") - Number(left === ""),
   );
   const body = ordered
     .map(([folder, items]) => {

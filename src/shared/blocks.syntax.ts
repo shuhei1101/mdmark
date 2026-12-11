@@ -72,7 +72,7 @@ export const outermostRanges = ({
   pairs: Map<number, number>;
   length: number;
 }): Array<{ open: number; close: number }> => {
-  const sorted = [...pairs].sort(([a], [b]) => a - b);
+  const sorted = [...pairs].sort((...[[a], [b]]) => a - b);
   const result: Array<{ open: number; close: number }> = [];
   let end = -1;
   for (const [open, close] of sorted) {

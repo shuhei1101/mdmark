@@ -19,7 +19,13 @@ afterAll(holder.close);
 const WIDE = { width: 1920, height: 1100 };
 
 /** map の ER 図のストーリーを開く */
-const openEr = (id: string, viewport = WIDE): Promise<Page> => {
+const openEr = ({
+  id,
+  viewport = WIDE,
+}: {
+  id: string;
+  viewport?: { width: number; height: number };
+}): Promise<Page> => {
   return holder.openStory(`parts-maper--${id}`, viewport);
 };
 
@@ -133,7 +139,7 @@ const rowBox = async ({
 // テーブル 5 つ・分類「記録」・関連 5 本。列の行・関連の端・両端の多重度・ラベルを描き、ノード・ラベル・多重度が重ならない（Default）
 test("test_default", async () => {
   // 準備・実行
-  const page = await openEr("default");
+  const page = await openEr({ id: "default" });
   // 検証: テーブルと分類
   const tables = await boxesOf({
     page,
@@ -254,7 +260,7 @@ test("test_default", async () => {
 // 「注文」の列を閉じると、テーブル名と山形だけの開閉のボタンの 1 行になり、関連はノードの辺の中ほどにつながる（ColumnsCollapsed）
 test("test_columns_collapsed", async () => {
   // 準備・実行
-  const page = await openEr("columns-collapsed");
+  const page = await openEr({ id: "columns-collapsed" });
   // 検証
   const order = page.locator('.mdmark-diagram-node[data-node="注文"]');
   await expect(order.locator(".map-er-column").count()).resolves.toBe(0);
@@ -284,7 +290,7 @@ test("test_columns_collapsed", async () => {
 // 分類「記録」を閉じると、名前の行の下に「テーブル 3 件」の行を持つ 1 つのノードになり、中への関連が相手ごとに 1 本にまとまる（GroupCollapsed）
 test("test_group_collapsed", async () => {
   // 準備・実行
-  const page = await openEr("group-collapsed");
+  const page = await openEr({ id: "group-collapsed" });
   // 検証
   await expectCountBelowTitle({
     page,
@@ -303,7 +309,7 @@ test("test_group_collapsed", async () => {
 // 分類「記録」の中へ入ると、外のテーブルが薄い（Entered）
 test("test_entered", async () => {
   // 準備・実行
-  const page = await openEr("entered");
+  const page = await openEr({ id: "entered" });
   // 検証
   const faded = await page
     .locator(".mdmark-diagram-stage > .mdmark-diagram-node[data-node]")
@@ -325,7 +331,7 @@ test("test_entered", async () => {
 // 「明細」を選ぶと、その関連と相手のテーブルのほかが薄い（TableSelected）
 test("test_table_selected", async () => {
   // 準備・実行
-  const page = await openEr("table-selected");
+  const page = await openEr({ id: "table-selected" });
   // 検証
   const marks = await dimsOf(page);
   const kept = new Set(["明細", "注文", "商品", "r2", "r3"]);
@@ -351,7 +357,7 @@ test("test_table_selected", async () => {
 // 「顧客」と「明細」を選ぶと、最短の経路 2 本のテーブルと関連が残り、行が増える関連 3 本にマーカーがある。マーカーはノード・ラベル・多重度と重ならない（PathSelected）
 test("test_path_selected", async () => {
   // 準備・実行
-  const page = await openEr("path-selected");
+  const page = await openEr({ id: "path-selected" });
   // 検証
   const marks = await dimsOf(page);
   const kept = new Set([
@@ -407,7 +413,7 @@ test("test_path_selected", async () => {
 // 行が増える関連のマーカーにフォーカスすると、図のツールチップに行が増える旨が出る（FanoutTip）
 test("test_fanout_tip", async () => {
   // 準備（ストーリーが図の操作を付ける）
-  const page = await openEr("fanout-tip");
+  const page = await openEr({ id: "fanout-tip" });
   const marker = page.locator(
     'button.map-er-fanout[aria-label="顧客 から 注文 で行が増える"]',
   );
@@ -445,7 +451,10 @@ test("test_fanout_tip", async () => {
 // 幅 390px の置き場所では、倍率 1 のまま表示する枠の中で横にスクロールし、ページははみ出さない（Narrow）
 test("test_narrow", async () => {
   // 準備・実行
-  const page = await openEr("narrow", { width: 390, height: 844 });
+  const page = await openEr({
+    id: "narrow",
+    viewport: { width: 390, height: 844 },
+  });
   // 検証
   const viewport = await page
     .locator(".mdmark-diagram-viewport")
@@ -464,7 +473,7 @@ test("test_narrow", async () => {
 // 列の開閉と説明のボタン、テーブルのノードは、スクリーンリーダー向けの名前を持ち、列の名前の文字を選べる（Default）
 test("test_accessibility", async () => {
   // 準備・実行
-  const page = await openEr("default");
+  const page = await openEr({ id: "default" });
   // 検証
   const order = page.locator('.mdmark-diagram-node[data-node="注文"]');
   await expect(order.getAttribute("tabindex")).resolves.toBeNull();
@@ -496,7 +505,7 @@ test("test_accessibility", async () => {
 // 関連の線の押せる範囲は区間ごとの帯で、線から離れたテーブル・ボタンを含まず、axe の target-size の違反が無い（Default）
 test("test_wire_hit_target_size", async () => {
   // 準備・実行
-  const page = await openEr("default");
+  const page = await openEr({ id: "default" });
   // 検証
   await expect(targetSizeViolations(page)).resolves.toEqual([]);
   const bands = await page

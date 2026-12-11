@@ -526,7 +526,7 @@ type FlowContext = {
   /** 元の ID から map の ID */
   idOf: (id: string) => string;
   /** 説明を補足の notes に足す（空なら足さない） */
-  note: (id: string, text: string | undefined) => void;
+  note: (...args: [id: string, text: string | undefined]) => void;
   /** 写したノードの種類 */
   kinds: string[];
   /** 枠のグループの ID */
