@@ -1,9 +1,23 @@
 /* #928 の 2 つの文を比べる部品のモックだけの規則: 配布物の CSS の上に、見せ方の切り替え・重ねるの見出し・行の単位の色分け・カタログの並びを重ねる */
 
+/* モック専用の操作列のボタン: 共有のアセットのリンクと同じ見た目にし、押した状態を背景の反転で示す */
+.mock-bar-item {
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    border-color: #ffffff;
+    background: #ffffff;
+    color: #2d2a3d;
+  }
+}
+
 /* カタログの並び */
 .catalog {
   box-sizing: border-box;
   max-width: 1200px;
+  display: block;
   margin: 0 auto;
   padding: 16px;
 
@@ -35,6 +49,13 @@
   background: var(--mdmark-color-bg);
 }
 
+/* 見本の描いた文書: 配布物の CSS の幅の条件（@container mdmark）を見本の幅で判定する */
+.sample.mdmark,
+.phone.mdmark,
+.print-sheet.mdmark {
+  container: mdmark / inline-size;
+}
+
 /* 案を左右に並べる（狭い幅では 1 列） */
 .option-grid {
   display: grid;
@@ -42,11 +63,16 @@
   gap: 24px;
 }
 
+/* 案を縦に並べる（横並びの見せ方を広い幅で見せる） */
+.option-stack {
+  display: grid;
+  gap: 24px;
+}
+
 /* スマホの幅の見本 */
 .phone {
   box-sizing: border-box;
-  inline-size: 390px;
-  max-inline-size: 100%;
+  inline-size: min(390px, 100%);
   border: 1px solid var(--mdmark-color-border);
   border-radius: 12px;
   padding: 12px 16px;
@@ -129,7 +155,7 @@
   color: var(--mdmark-color-muted);
   font-size: 0.8125rem;
 
-  & > span {
+  & > code > span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -181,32 +207,35 @@
   line-height: 1.6;
   overflow-x: auto;
 
-  & > span {
+  & > code {
+    display: block;
+  }
+  & > code > span {
     display: block;
     padding-inline: 2em 12px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     position: relative;
   }
-  & > span[data-kind="del"] {
+  & > code > span[data-kind="del"] {
     background: var(--mdmark-color-diff-del-bg);
   }
-  & > span[data-kind="add"] {
+  & > code > span[data-kind="add"] {
     background: var(--mdmark-color-diff-add-bg);
   }
-  & > span[data-kind]::before {
+  & > code > span[data-kind]::before {
     position: absolute;
     inset-inline-start: 0.6em;
   }
-  & > span[data-kind="del"]::before {
+  & > code > span[data-kind="del"]::before {
     content: "−";
     color: var(--mdmark-color-diff-del-sign);
   }
-  & > span[data-kind="add"]::before {
+  & > code > span[data-kind="add"]::before {
     content: "+";
     color: var(--mdmark-color-diff-add-sign);
   }
-  & > span[data-gap] {
+  & > code > span[data-gap] {
     background: repeating-linear-gradient(135deg, transparent 0 6px, var(--mdmark-color-border) 6px 7px);
   }
 }

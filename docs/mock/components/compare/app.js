@@ -13,9 +13,10 @@ function block(kind, html) {
   return `<div class="mdmark-diff-block" data-kind="${kind}"><span class="mdmark-visually-hidden">${KIND_NAME[kind]}</span><span class="mdmark-diff-block-sign" aria-hidden="true">${SIGN[kind]}</span>${html}</div>`;
 }
 
-/** 行を単位に色分けしたコードブロック。side が before なら追加の行を空き、after なら削除の行を空きにする */
-function codeLines(lines, side) {
+/** 行を単位に色分けしたコードブロック。gaps が真なら、side が before のとき追加の行を、after のとき削除の行を空きにし、偽なら除く */
+function codeLines(lines, side, gaps) {
   const body = lines
+    .filter((line) => gaps || line.kind !== (side === "before" ? "add" : "del"))
     .map((line) => {
       if (side === "before" && line.kind === "add") return '<span data-gap aria-hidden="true"> </span>';
       if (side === "after" && line.kind === "del") return '<span data-gap aria-hidden="true"> </span>';
@@ -23,14 +24,14 @@ function codeLines(lines, side) {
       return `<span data-kind="${line.kind}"><span class="mdmark-visually-hidden">${KIND_NAME[line.kind]}</span>${line.text}</span>`;
     })
     .join("");
-  return `<pre class="compare-code"><code>${body}</code></pre>`;
+  return `<pre class="compare-code" tabindex="0"><code>${body}</code></pre>`;
 }
 
 /** コードブロックの片方の文だけを、色を付けずに描く */
 function codePlain(lines, side) {
   const skip = side === "before" ? "add" : "del";
   const body = lines.filter((line) => line.kind !== skip).map((line) => `<span>${line.text}</span>`).join("");
-  return `<pre class="compare-code"><code>${body}</code></pre>`;
+  return `<pre class="compare-code" tabindex="0"><code>${body}</code></pre>`;
 }
 
 /** 表を行の単位で描く。side が before / after なら片方の行だけ、unified なら両方の行を色つきで並べる */
@@ -42,14 +43,14 @@ function tableRows(table, side, colored) {
       return `<tr${kind}>${row.cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`;
     })
     .join("");
-  return `<table><thead><tr>${table.head.map((cell) => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table tabindex="0"><thead><tr>${table.head.map((cell) => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /** 1 つの行（向かい合うブロックの組）の、片方の文の中身。colored が偽なら色を付けない */
-function cellOf(row, side, unit, colored) {
+function cellOf(row, side, unit, colored, gaps = true) {
   if (row.type === "code") {
     if (!colored) return codePlain(row.lines, side);
-    if (unit === "line") return codeLines(row.lines, side);
+    if (unit === "line") return codeLines(row.lines, side, gaps);
     const changed = row.lines.some((line) => line.kind !== "same");
     const plain = codePlain(row.lines, side);
     return changed ? block(side === "before" ? "del" : "add", plain) : plain;
@@ -72,20 +73,20 @@ function wholeText(sample, side) {
 function renderSideBySide(sample, id, unit) {
   const rows = sample.rows;
   const column = (side, name) =>
-    `<section class="mdmark-diff-pair-col" aria-labelledby="${id}-${side}" style="--mdmark-diff-pair-rows: ${rows.length + 1}"><div class="mdmark-diff-pair-head" id="${id}-${side}">${name}</div>${rows
+    `<div class="mdmark-diff-pair-col" role="group" aria-labelledby="${id}-${side}" style="--mdmark-diff-pair-rows: ${rows.length + 1}"><div class="mdmark-diff-pair-head" id="${id}-${side}">${name}</div>${rows
       .map((row) => {
         const missing = (side === "before" && row.kind === "add") || (side === "after" && row.kind === "del");
         const inner = missing ? '<div class="mdmark-diff-pair-gap" aria-hidden="true"></div>' : cellOf(row, side, unit, !sample.same);
         return `<div class="mdmark-diff-pair-cell">${inner}</div>`;
       })
-      .join("")}</section>`;
+      .join("")}</div>`;
   const label = (name) => `<p class="mdmark-diff-pair-label">${name}</p>`;
   const stacked = rows
     .map((row) => {
       if (row.kind === "same" && row.type !== "code" && row.type !== "table") return row.after;
       if (row.type === "code" || row.type === "table") {
         if (sample.same) return cellOf(row, "after", unit, false);
-        return label(sample.names[0]) + cellOf(row, "before", unit, true) + label(sample.names[1]) + cellOf(row, "after", unit, true);
+        return label(sample.names[0]) + cellOf(row, "before", unit, true, false) + label(sample.names[1]) + cellOf(row, "after", unit, true, false);
       }
       const parts = [];
       if (row.kind !== "add") parts.push(label(sample.names[0]), cellOf(row, "before", unit, true));
@@ -106,7 +107,7 @@ function renderUnified(sample, unit) {
           const body = row.lines
             .map((line) => (line.kind === "same" ? `<span>${line.text}</span>` : `<span data-kind="${line.kind}"><span class="mdmark-visually-hidden">${KIND_NAME[line.kind]}</span>${line.text}</span>`))
             .join("");
-          return `<pre class="compare-code"><code>${body}</code></pre>`;
+          return `<pre class="compare-code" tabindex="0"><code>${body}</code></pre>`;
         }
         return cellOf(row, "before", unit, true) + cellOf(row, "after", unit, true);
       }
