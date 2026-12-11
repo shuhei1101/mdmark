@@ -1,0 +1,25 @@
+confirmations:
+  - topic: コードブロック・表を含むときの色分けの単位
+    decision: 表は行、コードブロックは変えた行だけを色分けする（推奨案 B）
+    decided_by: thumbs_up
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881800540
+  - topic: 2 つの文が同じときに出す文の文面
+    decision: 「差分なし」（別案）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881874891
+  - topic: 見せ方を切り替えるボタンの文言
+    decision: 「タブ」・「横並び」・「インライン」。描く先が狭い幅では横並びのボタンを出さず、横並びを選んでいた範囲はインラインで描く（別案）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881863207
+  - topic: 見本の 2 つの文の名前
+    decision: 「変更前」・「変更後」（別案）
+    decided_by: reply
+    approver: shuhei1101
+    commit:
+    thread: https://github.com/shuhei1101/mdmark/pull/928#discussion_r4881879228

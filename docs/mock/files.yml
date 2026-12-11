@@ -1439,7 +1439,7 @@ files:
     tags: [topic:モック, topic:差分]
   - path: components/compare/index.html
     visibility: internal
-    description: '部品『compare』のモック: 範囲の中の 2 つの文を、タブ・横並び・重ねるの見せ方の切り替えで比べる見本と、キーボードの操作、コードブロックの色分けの単位の案 A（ブロックの単位）・案 B（行の単位）、2 つの文が同じとき・狭い幅・長い・多い・空のデータ・記載の警告・印刷を並べる。2 つの文を比べる部品の見た目を決めるときに参照する。'
+    description: '部品『compare』のモック: 範囲の中の 2 つの文を、タブ・横並び・インラインの見せ方の切り替えで比べる見本と、キーボードの操作、コードブロックの色分けの単位の案 A（ブロックの単位）・案 B（行の単位）、2 つの文が同じとき・狭い幅・長い・多い・空のデータ・記載の警告・印刷を並べる。2 つの文を比べる部品の見た目を決めるときに参照する。'
     tags: [topic:モック, topic:差分]
   - path: components/compare/style.css
     visibility: internal

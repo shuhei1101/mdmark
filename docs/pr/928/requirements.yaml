@@ -2,7 +2,7 @@ use_cases:
   - kind: single
     scenario: docs/scenario/SC-928-1.yaml
     impact: new
-    detail: 文書の作成者が名前付きの 2 つの文を 1 か所に記載し、読者がタブ・横並び・重ねるの見せ方を切り替えて、変えた所を色分けで見比べる
+    detail: 文書の作成者が名前付きの 2 つの文を 1 か所に記載し、読者がタブ・横並び・インラインの見せ方を切り替えて、変えた所を色分けで見比べる
     depends_on: []
   - kind: single
     scenario: docs/scenario/SC-472-58.yaml

@@ -40,8 +40,10 @@ tasks:
     updated_by: planner
     updated_at: '2026-12-11T00:49:14.017093+00:00'
   - process: モック作成
-    status: todo
+    status: done
     note: '#918 の 2 つの文を比べる部品（3 つの見せ方・切り替えのボタン・コードブロックと表の色分けの単位）。判定フローチャート『モック要否』の Q3 が YES。#925・#926 は見た目を決める余地が無い'
+    updated_by: planner
+    updated_at: '2026-12-11T01:38:32.359116+00:00'
   - process: データ設計
     status: todo
     note: '#918 の記法のマーカーの設定（DATA・ER・schemas/marks）と設定の features。設定のスキーマを変えるため移行の手順か no-steps の行を配置する'
