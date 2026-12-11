@@ -5,7 +5,7 @@
 ## 結果の見方
 
 - fail 1028 件のうち 1026 件は、引数を 1 つのオブジェクトにまとめた呼び出し・関数で作る EditorScrollGuard・mount の代役の受け方に、実装がまだ合っていないことによるもの（位置引数を受ける実装にオブジェクトが渡る TypeError・分割代入の失敗・期待値の不一致）
-- 残りの 2 件（tests/unit/src/plugin/setup/server.test.ts の test_start_with_tmux・tests/unit/src/plugin/setup/write.test.ts の test_write_config）は、このテストコードの変更が触れていないファイルで、ビルドの生成物（dist/cli.js・plugin/templates/mdmark.config.yaml）が新しい worktree に無いことによる。実装の工程でビルドしてから回し直す
+- 残りの 2 件（tests/unit/src/plugin/setup/server.test.ts の test_start_with_tmux・tests/unit/src/plugin/setup/write.test.ts の test_write_config）は、このテストコードの変更が触れていないファイルで、同じ実行の中で `tests/unit/scripts/build.test.ts` が引数をまとめた `buildDist` などを呼び、まだ位置引数を受ける実装が `root` を受け取れずにリポジトリの直下へ書き出して `dist/`・`plugin/` の生成物を消したことによる（消えたファイルは実行の後に元に戻した）。これも実装がまだ合っていないことによる fail
 - 実装の前から pass したテストは、この変更で呼び出しを書き換えていない既存のテストで、確認する振る舞いは作業ブランチのコードに既にある
 
 ## ランナーでの全件実行（run_runner）
