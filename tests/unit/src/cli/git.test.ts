@@ -19,21 +19,30 @@ const createTempDir = useTempDirs();
  */
 const createChangedRepository = async (): Promise<string> => {
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    ".gitignore": "*.log\n",
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
-    "docs/c.md": "# C\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      ".gitignore": "*.log\n",
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+      "docs/c.md": "# C\n",
+    },
   });
   await initRepository(dir);
-  await commitAll(dir, "最初のコミット");
+  await commitAll({ dir, message: "最初のコミット" });
   await git(dir, "tag", BASE_TAG);
-  await writeFiles(dir, { "docs/a.md": "# A\n\n書き換えた。\n" });
-  await commitAll(dir, "a を書き換える");
-  await writeFiles(dir, {
-    "docs/b.md": "# B\n\nコミットしていない。\n",
-    "docs/d.md": "# D\n",
-    "docs/x.log": "ログ\n",
+  await writeFiles({
+    root: dir,
+    files: { "docs/a.md": "# A\n\n書き換えた。\n" },
+  });
+  await commitAll({ dir, message: "a を書き換える" });
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/b.md": "# B\n\nコミットしていない。\n",
+      "docs/d.md": "# D\n",
+      "docs/x.log": "ログ\n",
+    },
   });
   return dir;
 };

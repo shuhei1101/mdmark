@@ -50,20 +50,24 @@ test("test_render_diff_side_by_side", async () => {
   // 準備・実行
   const html = await render();
   // 検証
-  const wide = outerHtml(html, 'class="mdmark-diff-pair"');
-  const sections = findTags(wide, "mdmark-diff-pair-col");
+  const wide = outerHtml({ html, needle: 'class="mdmark-diff-pair"' });
+  const sections = findTags({ html: wide, needle: "mdmark-diff-pair-col" });
   expect(sections).toHaveLength(2);
   expect(sections[0]).toContain('aria-labelledby="mdmark-diff-panel-1-before"');
   expect(sections[1]).toContain('aria-labelledby="mdmark-diff-panel-1-after"');
-  expect(innerHtml(wide, 'id="mdmark-diff-panel-1-before"')).toContain("前: ");
-  expect(innerHtml(wide, 'id="mdmark-diff-panel-1-after"')).toContain("後: ");
+  expect(
+    innerHtml({ html: wide, needle: 'id="mdmark-diff-panel-1-before"' }),
+  ).toContain("前: ");
+  expect(
+    innerHtml({ html: wide, needle: 'id="mdmark-diff-panel-1-after"' }),
+  ).toContain("後: ");
   const [before, after] = wide
     .split("<section")
     .slice(1)
     .map((part) => part.slice(0, part.indexOf("</section>")));
   expect(columnKinds(before ?? "")).toEqual(["same", "del", "gap", "del"]);
   expect(columnKinds(after ?? "")).toEqual(["same", "add", "add", "gap"]);
-  for (const gap of findTags(wide, "mdmark-diff-pair-gap")) {
+  for (const gap of findTags({ html: wide, needle: "mdmark-diff-pair-gap" })) {
     expect(gap).toContain('aria-hidden="true"');
   }
 });
@@ -73,8 +77,10 @@ test("test_render_diff_side_by_side_when_stacked", async () => {
   // 準備・実行
   const html = await render();
   // 検証
-  expect(findTag(html, "mdmark-diff-pair-stacked")).toMatch(/^<div\b/);
-  const stacked = innerHtml(html, "mdmark-diff-pair-stacked");
+  expect(findTag({ html, needle: "mdmark-diff-pair-stacked" })).toMatch(
+    /^<div\b/,
+  );
+  const stacked = innerHtml({ html, needle: "mdmark-diff-pair-stacked" });
   const order = [
     ...stacked.matchAll(
       /<h2>手順<\/h2>|<p class="mdmark-diff-pair-label">(前|後): [^<]*<\/p>|data-kind="(add|del)"/g,
@@ -110,20 +116,26 @@ test("test_render_diff_side_by_side_when_heading", async () => {
     printPair: true,
   });
   // 検証
-  const wide = outerHtml(html, 'class="mdmark-diff-pair"');
-  const before = innerHtml(wide, 'id="mdmark-diff-panel-1-before"');
-  const after = innerHtml(wide, 'id="mdmark-diff-panel-1-after"');
+  const wide = outerHtml({ html, needle: 'class="mdmark-diff-pair"' });
+  const before = innerHtml({
+    html: wide,
+    needle: 'id="mdmark-diff-panel-1-before"',
+  });
+  const after = innerHtml({
+    html: wide,
+    needle: 'id="mdmark-diff-panel-1-after"',
+  });
   expect(before).toContain("変更前");
   expect(after).toContain("変更後");
   expect(before).not.toContain("前: ");
   expect(after).not.toContain("後: ");
   const labels = [
-    ...innerHtml(html, "mdmark-diff-pair-stacked").matchAll(
+    ...innerHtml({ html, needle: "mdmark-diff-pair-stacked" }).matchAll(
       /<p class="mdmark-diff-pair-label">([^<]*)<\/p>/g,
     ),
   ].map((match) => match[1]);
   expect(labels).toEqual(["変更前", "変更後"]);
-  expect(findTag(html, 'class="mdmark-diff-pair"')).toContain(
+  expect(findTag({ html, needle: 'class="mdmark-diff-pair"' })).toContain(
     "data-print-pair",
   );
 });

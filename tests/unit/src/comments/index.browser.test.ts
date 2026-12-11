@@ -67,7 +67,15 @@ const createStore = (comments: StoredComment[] = []) => {
 };
 
 /** 要素の中の最初の文字のセクションの、始まりと終わりの位置の間を選ぶ */
-const select = (element: Element, start: number, end: number): void => {
+const select = ({
+  element,
+  start,
+  end,
+}: {
+  element: Element;
+  start: number;
+  end: number;
+}): void => {
   const textNode = element.firstChild;
   if (textNode === null) {
     throw new Error("選ぶ文字が無い");
@@ -98,7 +106,7 @@ const openForm = async (root: HTMLElement): Promise<HTMLElement> => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   const form = document.querySelector<HTMLElement>(".mdmark-comment-form");
@@ -109,7 +117,7 @@ const openForm = async (root: HTMLElement): Promise<HTMLElement> => {
 };
 
 /** 入力欄の本文の欄に記載する */
-const type = (form: HTMLElement, body: string): void => {
+const type = ({ form, body }: { form: HTMLElement; body: string }): void => {
   const field = form.querySelector("textarea");
   if (!field) {
     throw new Error("本文の欄が無い");
@@ -196,7 +204,7 @@ test("test_attach_comments_when_saved", async () => {
   const store = createStore();
   detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   submit(form);
   // 検証
@@ -253,7 +261,7 @@ test("test_attach_comments_when_save_rejected", async () => {
   store.save.mockRejectedValue(new Error("network"));
   detachers.push((await attachComments({ root, store, docId: DOC_ID })).detach);
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   submit(form);
   // 検証
@@ -284,7 +292,7 @@ test("test_attach_comments_when_load_rejected", async () => {
   expect(loggedText(spy)).toContain("load");
   const paragraph = root.querySelector("p");
   if (paragraph) {
-    select(paragraph, 0, 5);
+    select({ element: paragraph, start: 0, end: 5 });
   }
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
 });
@@ -300,7 +308,7 @@ test("test_attach_comments_when_discarding", async () => {
       .detach,
   );
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   form
     .querySelector("textarea")
@@ -326,7 +334,7 @@ test("test_attach_comments_when_excluded", async () => {
   const code = root.querySelector("code");
   // 実行
   if (code) {
-    select(code, 0, 3);
+    select({ element: code, start: 0, end: 3 });
   }
   await settle();
   // 検証
@@ -530,7 +538,7 @@ test("test_attach_comments_when_reloaded_with_form", async () => {
   });
   detachers.push(controller.detach);
   const form = await openForm(root);
-  type(form, BODY);
+  type({ form, body: BODY });
   // 実行
   await controller.reload();
   // 検証
@@ -661,16 +669,19 @@ test("test_attach_comments_when_table_cell_selected", async () => {
   }
   for (const target of [cell, header]) {
     // 実行・検証
-    await expectButtonAfterTable(table, target);
+    await expectButtonAfterTable({ table, target });
   }
 });
 
 /** セルの文字を選び、ボタンが表の直後にあり、行の子がセルだけで、選んだ文字の下に出ることを確認してから選びを解く */
-const expectButtonAfterTable = async (
-  table: HTMLTableElement,
-  target: HTMLTableCellElement,
-): Promise<void> => {
-  select(target, 0, 2);
+const expectButtonAfterTable = async ({
+  table,
+  target,
+}: {
+  table: HTMLTableElement;
+  target: HTMLTableCellElement;
+}): Promise<void> => {
+  select({ element: target, start: 0, end: 2 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   const button = visibleButton();
   expect(button?.parentElement?.tagName).not.toBe("TR");
@@ -705,7 +716,7 @@ test("test_attach_comments_when_root_in_table", async () => {
     docId: DOC_ID,
   });
   // 実行
-  select(cell, 0, 2);
+  select({ element: cell, start: 0, end: 2 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   // 検証
   expect(table.nextElementSibling).toBe(visibleButton());
@@ -733,7 +744,7 @@ test("test_attach_comments_when_quote_handler", async () => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   const button = document.querySelector<HTMLElement>(".mdmark-comment-add");
   // 実行
@@ -766,14 +777,14 @@ test("test_attach_comments_when_quote_reselected", async () => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   window.getSelection()?.removeAllRanges();
   document.dispatchEvent(new Event("selectionchange"));
   await settle();
   // 実行
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   await vi.waitFor(() => expect(visibleButton()).toBeDefined());
   visibleButton()?.click();
   await settle();
@@ -783,7 +794,7 @@ test("test_attach_comments_when_quote_reselected", async () => {
 
 /** 選んだ箇所のボタンの指定を、指定の件数だけ並べる */
 const selectionActions = (count: number) =>
-  Array.from({ length: count }, (_, i) => ({
+  Array.from({ length: count }, (...[_, i]) => ({
     id: `a${i}`,
     label: `ボタン ${i}`,
     icon: "x",
@@ -832,7 +843,7 @@ const showSelectionActions = async (options: {
     throw new Error("段落が無い");
   }
   const [start, end] = options.range(paragraph.textContent ?? "");
-  select(paragraph, start, end);
+  select({ element: paragraph, start, end });
   await vi.waitFor(() => expect(visibleActions()).toBeDefined());
   const button = visibleButton();
   const actions = visibleActions();
@@ -939,7 +950,7 @@ test("test_attach_comments_when_selected_before_attach", async () => {
   if (!paragraph) {
     throw new Error("段落が無い");
   }
-  select(paragraph, 0, 5);
+  select({ element: paragraph, start: 0, end: 5 });
   // 選んだときの selectionchange を、付ける前に済ませる
   await settle();
   // 実行

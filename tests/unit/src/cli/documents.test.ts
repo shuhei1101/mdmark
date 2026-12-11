@@ -15,11 +15,14 @@ test("test_collect_build_documents", async () => {
   // 準備
   const { collectBuildDocuments } = await loadDocuments();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "README.md": "# R\n",
-    "b/y.md": "# Y\n",
-    "a/x.md": "# X\n",
-    "a/x.txt": "x\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "README.md": "# R\n",
+      "b/y.md": "# Y\n",
+      "a/x.md": "# X\n",
+      "a/x.txt": "x\n",
+    },
   });
   // 実行
   const paths = await collectBuildDocuments({
@@ -37,7 +40,10 @@ test("test_collect_build_documents_when_excluded", async () => {
   // 準備
   const { collectBuildDocuments } = await loadDocuments();
   const dir = await createTempDir();
-  await writeFiles(dir, { "下書き/メモ.md": "# M\n", "a.md": "# A\n" });
+  await writeFiles({
+    root: dir,
+    files: { "下書き/メモ.md": "# M\n", "a.md": "# A\n" },
+  });
   // 実行
   const paths = await collectBuildDocuments({
     dir,
@@ -55,11 +61,14 @@ test("test_read_index_with_documents", async () => {
   // 準備
   const { readIndexWithDocuments } = await loadDocuments();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "docs/index.yaml": "schema: 2\ndocs: []\n",
-    "docs/a.md": "# A\n",
-    "docs/sub/b.md": "# B\n",
-    "docs/c.txt": "c\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/index.yaml": "schema: 2\ndocs: []\n",
+      "docs/a.md": "# A\n",
+      "docs/sub/b.md": "# B\n",
+      "docs/c.txt": "c\n",
+    },
   });
   const loaded = {
     path: join(dir, "mdmark.config.yaml"),

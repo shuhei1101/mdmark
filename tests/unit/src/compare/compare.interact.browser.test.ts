@@ -38,7 +38,13 @@ const compareMarkdown = (mode: string): string =>
   ].join("\n");
 
 /** 文書を元の行番号を残して描き、`width` の幅の描く先に配置する */
-const createCompareRoot = (mode: string, width: number): HTMLElement => {
+const createCompareRoot = ({
+  mode,
+  width,
+}: {
+  mode: string;
+  width: number;
+}): HTMLElement => {
   addStyles();
   const config = resolveConfig({ config: { features: {} } });
   const { html } = renderDocument({ markdown: compareMarkdown(mode), config });
@@ -54,7 +60,13 @@ const attach = async (root: HTMLElement): Promise<void> => {
 };
 
 /** 文言の見せ方のボタン */
-const modeButton = (root: HTMLElement, label: string): HTMLButtonElement => {
+const modeButton = ({
+  root,
+  label,
+}: {
+  root: HTMLElement;
+  label: string;
+}): HTMLButtonElement => {
   const button = [
     ...root.querySelectorAll<HTMLButtonElement>(
       ".mdmark-compare-bar button[aria-pressed]",
@@ -92,23 +104,25 @@ afterEach(() => {
 // マーカーの mode の見せ方でボタンを付ける（正常系）
 test("test_attach_compare", async () => {
   // 準備
-  const root = createCompareRoot("side-by-side", 1280);
+  const root = createCompareRoot({ mode: "side-by-side", width: 1280 });
   // 実行
   await attach(root);
   // 検証
-  expect(modeButton(root, "横並び").getAttribute("aria-pressed")).toBe("true");
+  expect(
+    modeButton({ root, label: "横並び" }).getAttribute("aria-pressed"),
+  ).toBe("true");
   expect(root.querySelector(".mdmark-diff-pair")).not.toBeNull();
 });
 
 // ボタンで見せ方を切り替え、フォーカスを保つ（正常系）
 test("test_attach_compare_when_switched", async () => {
   // 準備
-  const root = createCompareRoot("tabs", 1280);
+  const root = createCompareRoot({ mode: "tabs", width: 1280 });
   await attach(root);
   // 実行
-  modeButton(root, "インライン").click();
+  modeButton({ root, label: "インライン" }).click();
   // 検証
-  const button = modeButton(root, "インライン");
+  const button = modeButton({ root, label: "インライン" });
   expect(button.getAttribute("aria-pressed")).toBe("true");
   expect(document.activeElement).toBe(button);
   expect(hasInline(root)).toBe(true);
@@ -117,22 +131,24 @@ test("test_attach_compare_when_switched", async () => {
 // 矢印のキーはフォーカスだけを移す（正常系）
 test("test_attach_compare_when_arrow_key", async () => {
   // 準備
-  const root = createCompareRoot("tabs", 1280);
+  const root = createCompareRoot({ mode: "tabs", width: 1280 });
   await attach(root);
-  modeButton(root, "タブ").focus();
+  modeButton({ root, label: "タブ" }).focus();
   // 実行
   document.activeElement?.dispatchEvent(
     new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
   );
   // 検証
-  expect(document.activeElement).toBe(modeButton(root, "横並び"));
-  expect(modeButton(root, "タブ").getAttribute("aria-pressed")).toBe("true");
+  expect(document.activeElement).toBe(modeButton({ root, label: "横並び" }));
+  expect(modeButton({ root, label: "タブ" }).getAttribute("aria-pressed")).toBe(
+    "true",
+  );
 });
 
 // 狭い幅では横並びをインラインで出し、幅を戻すと横並びに戻す（正常系）
 test("test_attach_compare_when_narrow", async () => {
   // 準備
-  const root = createCompareRoot("side-by-side", 1280);
+  const root = createCompareRoot({ mode: "side-by-side", width: 1280 });
   await attach(root);
   // 実行
   root.style.width = "390px";
@@ -145,18 +161,20 @@ test("test_attach_compare_when_narrow", async () => {
   await vi.waitFor(() =>
     expect(root.querySelector(".mdmark-diff-pair")).not.toBeNull(),
   );
-  expect(modeButton(root, "横並び").getAttribute("aria-pressed")).toBe("true");
+  expect(
+    modeButton({ root, label: "横並び" }).getAttribute("aria-pressed"),
+  ).toBe("true");
   expect(narrow).toBe(true);
   expect(
     root.querySelector(".mdmark-compare")?.hasAttribute("data-narrow"),
   ).toBe(false);
-  expect(isVisible(modeButton(root, "横並び"))).toBe(true);
+  expect(isVisible(modeButton({ root, label: "横並び" }))).toBe(true);
 });
 
 // タブの見せ方は狭い幅にしても描き直さず、data-narrow で横並びのボタンを隠す（正常系）
 test("test_attach_compare_when_narrow_tabs", async () => {
   // 準備
-  const root = createCompareRoot("tabs", 1280);
+  const root = createCompareRoot({ mode: "tabs", width: 1280 });
   await attach(root);
   const before = root.querySelector(".mdmark-compare");
   // 実行
@@ -168,14 +186,16 @@ test("test_attach_compare_when_narrow_tabs", async () => {
     ).toBe(true),
   );
   expect(root.querySelector(".mdmark-compare")).toBe(before);
-  expect(isVisible(modeButton(root, "横並び"))).toBe(false);
-  expect(modeButton(root, "タブ").getAttribute("aria-pressed")).toBe("true");
+  expect(isVisible(modeButton({ root, label: "横並び" }))).toBe(false);
+  expect(modeButton({ root, label: "タブ" }).getAttribute("aria-pressed")).toBe(
+    "true",
+  );
 });
 
 // 狭い幅の横並びを印刷の前後で切り替える（正常系）
 test("test_attach_compare_when_print_narrow", async () => {
   // 準備
-  const root = createCompareRoot("side-by-side", 390);
+  const root = createCompareRoot({ mode: "side-by-side", width: 390 });
   await attach(root);
   await vi.waitFor(() => expect(hasInline(root)).toBe(true));
   // 実行
@@ -190,7 +210,7 @@ test("test_attach_compare_when_print_narrow", async () => {
 // 削除する関数で render の構造に戻す（正常系）
 test("test_attach_compare_when_detached", async () => {
   // 準備
-  const root = createCompareRoot("tabs", 1280);
+  const root = createCompareRoot({ mode: "tabs", width: 1280 });
   const { attachCompare } = await loadInteract();
   const detach = attachCompare({ root, options: { attach: () => () => {} } });
   // 実行
@@ -205,7 +225,7 @@ test("test_attach_compare_when_detached", async () => {
 // タブの並びをバーへ移して切り替えを保つ（正常系）
 test("test_attach_compare_when_tabs", async () => {
   // 準備
-  const root = createCompareRoot("tabs", 1280);
+  const root = createCompareRoot({ mode: "tabs", width: 1280 });
   await attach(root);
   const bar = root.querySelector(".mdmark-compare-bar");
   const tabs = [...(bar?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
@@ -231,7 +251,7 @@ test("test_attach_compare_when_tabs", async () => {
 // タブの見せ方を印刷の前後で切り替える（正常系）
 test("test_attach_compare_when_print_tabs", async () => {
   // 準備
-  const root = createCompareRoot("tabs", 1280);
+  const root = createCompareRoot({ mode: "tabs", width: 1280 });
   await attach(root);
   // 実行
   window.dispatchEvent(new Event("beforeprint"));

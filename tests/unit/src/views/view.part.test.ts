@@ -35,17 +35,19 @@ test("test_render_view", async () => {
   // 検証
   expect(html.startsWith('<div class="mdmark-view">')).toBe(true);
   expect(
-    matches(html, /mdmark-view-column-name">[^<]*/g).map((name) =>
-      name.replace('mdmark-view-column-name">', ""),
+    matches({ text: html, pattern: /mdmark-view-column-name">[^<]*/g }).map(
+      (name) => name.replace('mdmark-view-column-name">', ""),
     ),
   ).toEqual(["進行中", "未着手", "完了"]);
   expect(
-    matches(html, /mdmark-view-column-count">[^<]*/g).map((count) =>
-      count.replace('mdmark-view-column-count">', ""),
+    matches({ text: html, pattern: /mdmark-view-column-count">[^<]*/g }).map(
+      (count) => count.replace('mdmark-view-column-count">', ""),
     ),
   ).toEqual(["2", "2", "1"]);
-  expect(findTag(html, "mdmark-view-table")).toMatch(/\shidden\b/);
-  expect(findTag(html, "mdmark-view-board")).not.toMatch(/\shidden\b/);
+  expect(findTag({ html, needle: "mdmark-view-table" })).toMatch(/\shidden\b/);
+  expect(findTag({ html, needle: "mdmark-view-board" })).not.toMatch(
+    /\shidden\b/,
+  );
 });
 
 // 列名と値をエスケープする（正常系）
@@ -87,8 +89,8 @@ test("test_render_view_switch_when_board_disabled", async () => {
   // 実行
   const html = renderViewSwitch({ mode: "table", boardDisabled: "w1" });
   // 検証
-  const board = findTag(html, 'data-mode="board"');
-  const table = findTag(html, 'data-mode="table"');
+  const board = findTag({ html, needle: 'data-mode="board"' });
+  const table = findTag({ html, needle: 'data-mode="table"' });
   expect(board).toMatch(/\sdisabled\b/);
   expect(board).toContain('aria-describedby="w1"');
   expect(table).toContain('aria-pressed="true"');
@@ -112,7 +114,7 @@ test("test_render_view_board_icons", async () => {
   });
   // 検証
   const heads = splitColumns(html).map((column) =>
-    innerHtml(column, "mdmark-view-column-head"),
+    innerHtml({ html: column, needle: "mdmark-view-column-head" }),
   );
   expect(heads).toHaveLength(3);
   expect(heads[0]).toContain(VIEW_ICON_PATHS["circle-dashed"]);
@@ -135,7 +137,7 @@ test("test_render_view_board_when_empty_value", async () => {
     icons: {},
   });
   // 検証
-  const card = innerHtml(html, "mdmark-view-card");
+  const card = innerHtml({ html, needle: "mdmark-view-card" });
   expect(card).toContain("印刷を修正する");
   expect(card).not.toContain("<dt>担当</dt>");
 });
@@ -149,10 +151,10 @@ const KEYED_ITEMS = [
 
 /** カードの `aria-current="true"` と行の `aria-selected="true"` を持つ開始タグの `data-key` を、タグの名前ごとに返却する */
 const selectedKeys = (html: string): string[] => {
-  return matches(
-    html,
-    /<(li\b[^>]*aria-current|tr\b[^>]*aria-selected)="true"[^>]*>/g,
-  ).map(
+  return matches({
+    text: html,
+    pattern: /<(li\b[^>]*aria-current|tr\b[^>]*aria-selected)="true"[^>]*>/g,
+  }).map(
     (tag) => `${tag.slice(1, 3)}:${/data-key="([^"]*)"/.exec(tag)?.[1] ?? ""}`,
   );
 };
@@ -209,7 +211,7 @@ test("test_render_view_board_when_card_slots", async () => {
   >[0]);
   const plain = renderViewBoard(base);
   // 検証
-  const cards = matches(slots, /<li\b[^>]*>[\s\S]*?<\/li>/g);
+  const cards = matches({ text: slots, pattern: /<li\b[^>]*>[\s\S]*?<\/li>/g });
   expect(cards).toHaveLength(3);
   for (const card of cards) {
     const inner = card.replace(/^<li\b[^>]*>/, "").replace(/<\/li>$/, "");
@@ -220,22 +222,24 @@ test("test_render_view_board_when_card_slots", async () => {
   expect(slots).not.toContain("mdmark-view-card-title");
   expect(slots).not.toContain("<dl");
   const heads = (html: string) =>
-    matches(html, /mdmark-view-column-(name|count)">[^<]*/g);
+    matches({ text: html, pattern: /mdmark-view-column-(name|count)">[^<]*/g });
   expect(heads(slots)).toEqual(heads(plain));
 });
 
 /** ボードの列の名前を並びの順に返却する */
 const columnNames = (html: string): string[] => {
-  return matches(html, /mdmark-view-column-name">[^<]*/g).map((name) =>
-    name.replace('mdmark-view-column-name">', ""),
-  );
+  return matches({
+    text: html,
+    pattern: /mdmark-view-column-name">[^<]*/g,
+  }).map((name) => name.replace('mdmark-view-column-name">', ""));
 };
 
 /** ボードの列の件数を並びの順に返却する */
 const columnCounts = (html: string): string[] => {
-  return matches(html, /mdmark-view-column-count">[^<]*/g).map((count) =>
-    count.replace('mdmark-view-column-count">', ""),
-  );
+  return matches({
+    text: html,
+    pattern: /mdmark-view-column-count">[^<]*/g,
+  }).map((count) => count.replace('mdmark-view-column-count">', ""));
 };
 
 // viewSwitch と filterDrawer が false のときは切り替えと絞り込みを出さない（正常系）
@@ -256,8 +260,10 @@ test("test_render_view_when_no_controls", async () => {
   // 検証
   expect(html).not.toContain("mdmark-view-switch");
   expect(html).not.toMatch(/class="mdmark-filter( [^"]*)?"/);
-  expect(findTag(html, "mdmark-view-board")).not.toMatch(/\shidden\b/);
-  expect(findTag(html, "mdmark-view-table")).toMatch(/\shidden\b/);
+  expect(findTag({ html, needle: "mdmark-view-board" })).not.toMatch(
+    /\shidden\b/,
+  );
+  expect(findTag({ html, needle: "mdmark-view-table" })).toMatch(/\shidden\b/);
 });
 
 // sortOrder を列の位置に替えて表の data-sort-order に入れる（正常系）
@@ -274,7 +280,7 @@ test("test_render_view_when_sort_order", async () => {
     sortOrder: { 状態: { 未着手: 1, 進行中: 2, 完了: 3 } },
   } as Parameters<typeof renderView>[0]);
   // 検証
-  const table = findTag(html, 'class="mdmark-table"');
+  const table = findTag({ html, needle: 'class="mdmark-table"' });
   expect(table).toContain(
     `data-sort-order="${JSON.stringify({ 1: { 未着手: 1, 進行中: 2, 完了: 3 } }).replaceAll('"', "&quot;")}"`,
   );
@@ -329,10 +335,10 @@ test("test_render_view_board_when_stacked_and_drag_scroll", async () => {
   } as Parameters<typeof renderViewBoard>[0]);
   const off = renderViewBoard(base);
   // 検証
-  const board = findTag(on, "mdmark-view-board");
+  const board = findTag({ html: on, needle: "mdmark-view-board" });
   expect(board).toMatch(/class="mdmark-view-board[^"]*\bis-stacked\b/);
   expect(board).toMatch(/\sdata-drag-scroll\b/);
-  const plain = findTag(off, "mdmark-view-board");
+  const plain = findTag({ html: off, needle: "mdmark-view-board" });
   expect(plain).not.toContain("is-stacked");
   expect(plain).not.toContain("data-drag-scroll");
 });

@@ -9,9 +9,11 @@ export type FakeNode = {
 
 /** `h` の代わりに、部品の名前と属性と子を持つオブジェクトを作る */
 export const fakeH = (
-  type: unknown,
-  props: Record<string, unknown> | null,
-  ...children: unknown[]
+  ...[type, props, ...children]: [
+    type: unknown,
+    props: Record<string, unknown> | null,
+    ...children: unknown[],
+  ]
 ): FakeNode => ({
   type: typeof type === "string" ? type : String(type),
   props: props ?? {},
@@ -37,15 +39,20 @@ export const FAKE_ELEMENTS = {
 };
 
 /** 部品の木をたどり、条件に合うノードを全て返却する */
-export const findNodes = (
-  node: unknown,
-  match: (node: FakeNode) => boolean,
-): FakeNode[] => {
+export const findNodes = ({
+  node,
+  match,
+}: {
+  node: unknown;
+  match: (node: FakeNode) => boolean;
+}): FakeNode[] => {
   if (typeof node !== "object" || node === null || !("type" in node)) {
     return [];
   }
   const current = node as FakeNode;
-  const below = current.children.flatMap((child) => findNodes(child, match));
+  const below = current.children.flatMap((child) =>
+    findNodes({ node: child, match }),
+  );
   return match(current) ? [current, ...below] : below;
 };
 

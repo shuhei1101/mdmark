@@ -21,21 +21,25 @@ test("test_render_card_grid", async () => {
     ],
   });
   // 検証
-  expect(findTag(html, "<ul")).toBe('<ul class="mdmark-card-grid">');
-  expect(findTags(html, "<li")).toHaveLength(2);
-  expect(findTag(html, "mdmark-card-grid-item")).toBe(
+  expect(findTag({ html, needle: "<ul" })).toBe(
+    '<ul class="mdmark-card-grid">',
+  );
+  expect(findTags({ html, needle: "<li" })).toHaveLength(2);
+  expect(findTag({ html, needle: "mdmark-card-grid-item" })).toBe(
     '<a class="mdmark-card-grid-item" href="a.md">',
   );
-  expect(findTag(html, "mdmark-card-grid-icon")).toContain('data-icon="book"');
+  expect(findTag({ html, needle: "mdmark-card-grid-icon" })).toContain(
+    'data-icon="book"',
+  );
   expect(html).toContain(
     '<span class="mdmark-card-grid-title">使用方法</span>',
   );
   expect(html).toContain('<p class="mdmark-card-grid-desc">導入の手順</p>');
-  expect(findTags(html, "mdmark-card-grid-item")[1]).toBe(
+  expect(findTags({ html, needle: "mdmark-card-grid-item" })[1]).toBe(
     '<div class="mdmark-card-grid-item">',
   );
   expect(html).toContain('<span class="mdmark-card-grid-title">準備中</span>');
-  expect(findTags(html, "mdmark-card-grid-desc")).toHaveLength(1);
+  expect(findTags({ html, needle: "mdmark-card-grid-desc" })).toHaveLength(1);
 });
 
 // 許さないリンク先はリンクにしない（異常系）
@@ -47,7 +51,7 @@ test("test_render_card_grid_when_unsafe_href", async () => {
     items: [{ title: "危ない", href: "javascript:alert(1)" }],
   });
   // 検証
-  expect(findTag(html, "mdmark-card-grid-item")).toBe(
+  expect(findTag({ html, needle: "mdmark-card-grid-item" })).toBe(
     '<div class="mdmark-card-grid-item">',
   );
   expect(html).not.toContain("javascript:");

@@ -13,7 +13,7 @@ const folderHeadings = (html: string): string[] => {
 };
 
 /** `data-doc-path` が path のリンクの開きタグを返却する */
-const linkTag = (html: string, path: string): string => {
+const linkTag = ({ html, path }: { html: string; path: string }): string => {
   const match = new RegExp(`<a [^>]*data-doc-path="${path}"[^>]*>`).exec(html);
   if (!match) {
     throw new Error(`リンクが無い: ${path}`);
@@ -41,12 +41,12 @@ test("test_render_doc_list", async () => {
     html.indexOf(`href="#/${path}"`),
   );
   expect(order.every((index) => index >= 0)).toBe(true);
-  expect(order).toEqual([...order].sort((left, right) => left - right));
+  expect(order).toEqual([...order].sort((...[left, right]) => left - right));
   expect(html.indexOf('href="#/README.md"')).toBeLessThan(
     html.indexOf("mdmark-doc-list-folder"),
   );
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-  expect(linkTag(html, "b/y.md")).toContain('aria-current="page"');
+  expect(linkTag({ html, path: "b/y.md" })).toContain('aria-current="page"');
 });
 
 // タイトルとパスの HTML の特殊文字を替える（正常系）

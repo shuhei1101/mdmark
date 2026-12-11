@@ -35,7 +35,7 @@ test("test_render_mermaid_diagram", async () => {
     height: 100,
   });
   // 検証
-  const wrapper = findTag(withPrint.html, "<div");
+  const wrapper = findTag({ html: withPrint.html, needle: "<div" });
   expect(wrapper).toContain('class="mdmark-mermaid mdmark-mermaid-has-print"');
   const svgAt = withPrint.html.indexOf('<svg id="a"');
   const printAt = withPrint.html.indexOf(

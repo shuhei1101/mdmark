@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 /** 幅 `width`・高さ `height` の SVG の画像の URL */
-const svgUrl = (width: number, height: number): string =>
+const svgUrl = ({ width, height }: { width: number; height: number }): string =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"></svg>`)}`;
 
 /** 図の `--mdmark-media-ratio` の値 */
@@ -37,9 +37,9 @@ test("test_attach_media_ratios", async () => {
   const { attachMediaRatios } = await loadRatio();
   const root = createRootFromHtml(
     [
-      `<figure class="mdmark-figure mdmark-image" data-fixed-width style="--mdmark-image-width: 400px"><img src="${svgUrl(200, 120)}" alt="a"></figure>`,
+      `<figure class="mdmark-figure mdmark-image" data-fixed-width style="--mdmark-image-width: 400px"><img src="${svgUrl({ width: 200, height: 120 })}" alt="a"></figure>`,
       '<figure class="mdmark-figure mdmark-media" data-fixed-width style="--mdmark-image-width: 100%"><video src="portrait.mp4" controls aria-label="b"></video></figure>',
-      `<figure class="mdmark-figure mdmark-image"><img src="${svgUrl(200, 120)}" alt="c"></figure>`,
+      `<figure class="mdmark-figure mdmark-image"><img src="${svgUrl({ width: 200, height: 120 })}" alt="c"></figure>`,
     ].join(""),
   );
   await Promise.all([...root.querySelectorAll("img")].map(loaded));
@@ -66,12 +66,12 @@ test("test_attach_media_ratios_when_detached", async () => {
   );
   const image = pending.querySelector("img") as HTMLImageElement;
   const done = createRootFromHtml(
-    `<figure class="mdmark-figure mdmark-image" data-fixed-width style="--mdmark-image-width: 400px"><img src="${svgUrl(200, 120)}" alt="b"></figure>`,
+    `<figure class="mdmark-figure mdmark-image" data-fixed-width style="--mdmark-image-width: 400px"><img src="${svgUrl({ width: 200, height: 120 })}" alt="b"></figure>`,
   );
   await loaded(done.querySelector("img") as HTMLImageElement);
   // 実行: 読み込む前に削除してから読み込ませる
   attachMediaRatios({ root: pending })();
-  image.src = svgUrl(300, 100);
+  image.src = svgUrl({ width: 300, height: 100 });
   await loaded(image);
   // 実行: 読み込み済みの画像の図で削除する
   attachMediaRatios({ root: done })();

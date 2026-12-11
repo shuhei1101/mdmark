@@ -68,7 +68,13 @@ const items = (bubble: HTMLElement): HTMLElement[] => {
 };
 
 /** 要素の中のセレクタに合う要素を返却する（無ければ例外） */
-const find = (parent: Element | undefined, selector: string): HTMLElement => {
+const find = ({
+  parent,
+  selector,
+}: {
+  parent: Element | undefined;
+  selector: string;
+}): HTMLElement => {
   const element = parent?.querySelector<HTMLElement>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
@@ -78,11 +84,17 @@ const find = (parent: Element | undefined, selector: string): HTMLElement => {
 
 /** 本文の欄を返却する */
 const field = (item: HTMLElement | undefined): HTMLTextAreaElement => {
-  return find(item, "textarea") as HTMLTextAreaElement;
+  return find({ parent: item, selector: "textarea" }) as HTMLTextAreaElement;
 };
 
 /** 本文の欄に記載する */
-const type = (item: HTMLElement | undefined, body: string): void => {
+const type = ({
+  item,
+  body,
+}: {
+  item: HTMLElement | undefined;
+  body: string;
+}): void => {
   const textarea = field(item);
   textarea.value = body;
   textarea.dispatchEvent(new Event("input", { bubbles: true }));
@@ -117,12 +129,12 @@ test("test_attach_comment_actions_when_edited", async () => {
   // 準備
   const { bubble, store, onUpdated } = await setup();
   // 実行・検証: 1 件目の「編集」を押す
-  find(items(bubble)[0], '[data-action="edit"]').click();
+  find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }).click();
   expect(document.activeElement).toBe(field(items(bubble)[0]));
   expect(field(items(bubble)[0]).value).toBe("一つ目");
   // 実行: 本文を書き換えて「保存」を押す
-  type(items(bubble)[0], "修正した本文");
-  find(items(bubble)[0], 'button[type="submit"]').click();
+  type({ item: items(bubble)[0], body: "修正した本文" });
+  find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 検証
   await vi.waitFor(() => expect(onUpdated).toHaveBeenCalledTimes(1));
   expect(store.update).toHaveBeenCalledWith({
@@ -132,21 +144,25 @@ test("test_attach_comment_actions_when_edited", async () => {
   });
   expect(onUpdated).toHaveBeenCalledWith("c1", "修正した本文");
   const first = items(bubble)[0];
-  expect(find(first, ".mdmark-comment-body").textContent).toBe("修正した本文");
-  expect(document.activeElement).toBe(find(first, '[data-action="edit"]'));
+  expect(
+    find({ parent: first, selector: ".mdmark-comment-body" }).textContent,
+  ).toBe("修正した本文");
+  expect(document.activeElement).toBe(
+    find({ parent: first, selector: '[data-action="edit"]' }),
+  );
 });
 
 // 本文を空にして保存すると通知を出して update を呼ばない（異常系）
 test("test_attach_comment_actions_when_edit_empty", async () => {
   // 準備
   const { bubble, store } = await setup();
-  find(items(bubble)[0], '[data-action="edit"]').click();
+  find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }).click();
   // 実行
-  type(items(bubble)[0], "  ");
-  find(items(bubble)[0], 'button[type="submit"]').click();
+  type({ item: items(bubble)[0], body: "  " });
+  find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 検証
   const first = items(bubble)[0];
-  expect(find(first, '[role="alert"]').textContent).toBe(
+  expect(find({ parent: first, selector: '[role="alert"]' }).textContent).toBe(
     "コメントを記載してから保存してください。",
   );
   expect(field(first).getAttribute("aria-invalid")).toBe("true");
@@ -160,10 +176,10 @@ test("test_attach_comment_actions_when_update_rejected", async () => {
   const store = createStore();
   store.update.mockRejectedValue(new Error("network"));
   const { bubble, onUpdated } = await setup({ store });
-  find(items(bubble)[0], '[data-action="edit"]').click();
-  type(items(bubble)[0], "修正した本文");
+  find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }).click();
+  type({ item: items(bubble)[0], body: "修正した本文" });
   // 実行
-  find(items(bubble)[0], 'button[type="submit"]').click();
+  find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 検証
   await vi.waitFor(() =>
     expect(
@@ -187,24 +203,29 @@ test("test_attach_comment_actions_when_edit_cancelled", async () => {
   // 実行・検証: 何も開いていないときの cancel()
   expect(actions.cancel()).toBe(false);
   // 実行・検証: 「キャンセル」
-  find(items(bubble)[0], '[data-action="edit"]').click();
-  type(items(bubble)[0], "書き込みかけ");
-  find(items(bubble)[0], '[data-action="cancel-edit"]').click();
-  expect(find(items(bubble)[0], ".mdmark-comment-body").textContent).toBe(
-    "一つ目",
-  );
+  find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }).click();
+  type({ item: items(bubble)[0], body: "書き込みかけ" });
+  find({
+    parent: items(bubble)[0],
+    selector: '[data-action="cancel-edit"]',
+  }).click();
+  expect(
+    find({ parent: items(bubble)[0], selector: ".mdmark-comment-body" })
+      .textContent,
+  ).toBe("一つ目");
   expect(document.activeElement).toBe(
-    find(items(bubble)[0], '[data-action="edit"]'),
+    find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }),
   );
   // 実行・検証: cancel()
-  find(items(bubble)[0], '[data-action="edit"]').click();
-  type(items(bubble)[0], "書き込みかけ");
+  find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }).click();
+  type({ item: items(bubble)[0], body: "書き込みかけ" });
   expect(actions.cancel()).toBe(true);
-  expect(find(items(bubble)[0], ".mdmark-comment-body").textContent).toBe(
-    "一つ目",
-  );
+  expect(
+    find({ parent: items(bubble)[0], selector: ".mdmark-comment-body" })
+      .textContent,
+  ).toBe("一つ目");
   expect(document.activeElement).toBe(
-    find(items(bubble)[0], '[data-action="edit"]'),
+    find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }),
   );
 });
 
@@ -213,23 +234,26 @@ test("test_attach_comment_actions_when_removed", async () => {
   // 準備
   const { bubble, store, onRemoved } = await setup();
   // 実行・検証: 1 件目の「削除」を押す
-  find(items(bubble)[0], '[data-action="remove"]').click();
+  find({
+    parent: items(bubble)[0],
+    selector: '[data-action="remove"]',
+  }).click();
   const first = items(bubble)[0];
-  expect(find(first, ".mdmark-comment-confirm").textContent).toContain(
-    "このコメントを削除しますか? 削除すると元に戻せません。",
-  );
+  expect(
+    find({ parent: first, selector: ".mdmark-comment-confirm" }).textContent,
+  ).toContain("このコメントを削除しますか? 削除すると元に戻せません。");
   expect(document.activeElement).toBe(
-    find(first, '[data-action="cancel-remove"]'),
+    find({ parent: first, selector: '[data-action="cancel-remove"]' }),
   );
   expect(store.remove).not.toHaveBeenCalled();
   // 実行: 確認の「削除」を押す
-  find(first, ".is-danger").click();
+  find({ parent: first, selector: ".is-danger" }).click();
   // 検証
   await vi.waitFor(() => expect(items(bubble)).toHaveLength(1));
   expect(store.remove).toHaveBeenCalledWith({ docId: DOC_ID, id: "c1" });
   expect(onRemoved).toHaveBeenCalledWith("c1");
   expect(document.activeElement).toBe(
-    find(items(bubble)[0], '[data-action="edit"]'),
+    find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }),
   );
 });
 
@@ -238,18 +262,27 @@ test("test_attach_comment_actions_when_remove_cancelled", async () => {
   // 準備
   const { bubble, store, actions } = await setup();
   // 実行・検証: 確認の「キャンセル」
-  find(items(bubble)[0], '[data-action="remove"]').click();
-  find(items(bubble)[0], '[data-action="cancel-remove"]').click();
+  find({
+    parent: items(bubble)[0],
+    selector: '[data-action="remove"]',
+  }).click();
+  find({
+    parent: items(bubble)[0],
+    selector: '[data-action="cancel-remove"]',
+  }).click();
   expect(bubble.querySelector(".mdmark-comment-confirm")).toBeNull();
   expect(document.activeElement).toBe(
-    find(items(bubble)[0], '[data-action="remove"]'),
+    find({ parent: items(bubble)[0], selector: '[data-action="remove"]' }),
   );
   // 実行・検証: cancel()
-  find(items(bubble)[0], '[data-action="remove"]').click();
+  find({
+    parent: items(bubble)[0],
+    selector: '[data-action="remove"]',
+  }).click();
   expect(actions.cancel()).toBe(true);
   expect(bubble.querySelector(".mdmark-comment-confirm")).toBeNull();
   expect(document.activeElement).toBe(
-    find(items(bubble)[0], '[data-action="remove"]'),
+    find({ parent: items(bubble)[0], selector: '[data-action="remove"]' }),
   );
   expect(store.remove).not.toHaveBeenCalled();
 });
@@ -261,9 +294,12 @@ test("test_attach_comment_actions_when_remove_rejected", async () => {
   const store = createStore();
   store.remove.mockRejectedValue(new Error("network"));
   const { bubble, onRemoved } = await setup({ store });
-  find(items(bubble)[0], '[data-action="remove"]').click();
+  find({
+    parent: items(bubble)[0],
+    selector: '[data-action="remove"]',
+  }).click();
   // 実行
-  find(items(bubble)[0], ".is-danger").click();
+  find({ parent: items(bubble)[0], selector: ".is-danger" }).click();
   // 検証
   await vi.waitFor(() =>
     expect(items(bubble)[0]?.querySelector('[role="alert"]')?.textContent).toBe(
@@ -289,9 +325,9 @@ test("test_attach_comment_actions_when_inactive", async () => {
     store,
     isActive: () => active,
   });
-  find(items(bubble)[0], '[data-action="edit"]').click();
-  type(items(bubble)[0], "修正した本文");
-  find(items(bubble)[0], 'button[type="submit"]').click();
+  find({ parent: items(bubble)[0], selector: '[data-action="edit"]' }).click();
+  type({ item: items(bubble)[0], body: "修正した本文" });
+  find({ parent: items(bubble)[0], selector: 'button[type="submit"]' }).click();
   // 実行
   active = false;
   pending.resolve();
@@ -299,7 +335,10 @@ test("test_attach_comment_actions_when_inactive", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   // 検証
   expect(onUpdated).not.toHaveBeenCalled();
-  const submit = find(items(bubble)[0], 'button[type="submit"]');
+  const submit = find({
+    parent: items(bubble)[0],
+    selector: 'button[type="submit"]',
+  });
   expect((submit as HTMLButtonElement).disabled).toBe(true);
   expect(submit.textContent).toBe("保存しています…");
 });

@@ -545,17 +545,41 @@ test("test_check_table_spec_when_column_display_options", async () => {
 test("test_check_table_spec_when_column_display_options_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
-  const withColumn = (index: number, extra: Record<string, unknown>) =>
-    columns().map((column, position) =>
+  const withColumn = ({
+    index,
+    extra,
+  }: {
+    index: number;
+    extra: Record<string, unknown>;
+  }) =>
+    columns().map((...[column, position]) =>
       position === index ? { ...column, ...extra } : column,
     );
   const cases: Array<[Record<string, unknown>[], string]> = [
-    [withColumn(1, { hideMaxWidth: 0 }), "columns[1].hideMaxWidth"],
-    [withColumn(1, { hideMaxWidth: 1.5 }), "columns[1].hideMaxWidth"],
-    [withColumn(1, { hideMaxWidth: "767" }), "columns[1].hideMaxWidth"],
-    [withColumn(0, { hideMaxWidth: 767 }), "columns[0].hideMaxWidth"],
-    [withColumn(1, { sortable: "no" }), "columns[1].sortable"],
-    [withColumn(1, { verticalAlign: "bottom" }), "columns[1].verticalAlign"],
+    [
+      withColumn({ index: 1, extra: { hideMaxWidth: 0 } }),
+      "columns[1].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 1, extra: { hideMaxWidth: 1.5 } }),
+      "columns[1].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 1, extra: { hideMaxWidth: "767" } }),
+      "columns[1].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 0, extra: { hideMaxWidth: 767 } }),
+      "columns[0].hideMaxWidth",
+    ],
+    [
+      withColumn({ index: 1, extra: { sortable: "no" } }),
+      "columns[1].sortable",
+    ],
+    [
+      withColumn({ index: 1, extra: { verticalAlign: "bottom" } }),
+      "columns[1].verticalAlign",
+    ],
   ];
   for (const [specColumns, path] of cases) {
     // 実行
@@ -610,7 +634,7 @@ test("test_to_table_options_when_column_display_options", async () => {
 test("test_check_table_spec_when_add_input_invalid", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
-  const specColumns = columns().map((column, position) =>
+  const specColumns = columns().map((...[column, position]) =>
     position === 1 ? { ...column, addInput: "no" } : column,
   );
   // 実行
@@ -757,7 +781,7 @@ test("test_check_table_spec_when_sort_order", async () => {
   // 準備
   const { checkTableSpec } = await loadLogic();
   const withSortOrder = (sortOrder: unknown) =>
-    columns().map((column, position) =>
+    columns().map((...[column, position]) =>
       position === 1 ? { ...column, sortOrder } : column,
     );
   const values: unknown[] = [

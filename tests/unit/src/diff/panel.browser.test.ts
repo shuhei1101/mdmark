@@ -43,10 +43,13 @@ type RecordingSource = DiffSource & {
 };
 
 /** 呼ばれた引数を記録し、本文をすぐに返却する取り出し元を作る */
-const createSource = (
-  override: Partial<DiffSource> = {},
-  revisions: DiffRevision[] = REVISIONS,
-): RecordingSource => {
+const createSource = ({
+  override = {},
+  revisions = REVISIONS,
+}: {
+  override?: Partial<DiffSource>;
+  revisions?: DiffRevision[];
+} = {}): RecordingSource => {
   const revisionsCalls: string[] = [];
   const contentCalls: ContentCall[] = [];
   return {
@@ -78,11 +81,15 @@ const createRoot = (): HTMLElement => {
 };
 
 /** 差分を付け、後始末のために削除する関数を記録する */
-const attachTracked = async (
-  root: HTMLElement,
-  source: DiffSource,
-  renderHtml: DiffHtmlRenderer = (html) => ({ html, attach: () => () => {} }),
-): Promise<() => void> => {
+const attachTracked = async ({
+  root,
+  source,
+  renderHtml = (html) => ({ html, attach: () => () => {} }),
+}: {
+  root: HTMLElement;
+  source: DiffSource;
+  renderHtml?: DiffHtmlRenderer;
+}): Promise<() => void> => {
   const { attachDiff } = await loadPanel();
   const detach = attachDiff({ root, source, docId: "guide", renderHtml });
   detaches.push(detach);
@@ -99,10 +106,13 @@ const clickToggle = (root: HTMLElement): void => {
 };
 
 /** `ラベルの文字` を持つ label が指す select を返却する */
-const findSelect = (
-  root: HTMLElement,
-  labelText: string,
-): HTMLSelectElement => {
+const findSelect = ({
+  root,
+  labelText,
+}: {
+  root: HTMLElement;
+  labelText: string;
+}): HTMLSelectElement => {
   const label = [...root.querySelectorAll("label")].find(
     (candidate) => candidate.textContent?.trim() === labelText,
   );
@@ -157,7 +167,7 @@ test("test_attach_diff", async () => {
   const root = createRoot();
   const source = createSource();
   // 実行
-  await attachTracked(root, source);
+  await attachTracked({ root, source });
   expect(source.revisionsCalls).toEqual([]);
   clickToggle(root);
   // 検証
@@ -181,14 +191,14 @@ test("test_attach_diff_when_reselected", async () => {
   // 準備
   const root = createRoot();
   const source = createSource();
-  await attachTracked(root, source);
+  await attachTracked({ root, source });
   clickToggle(root);
   await vi.waitFor(() => {
     expect(root.querySelector(".mdmark-diff-line")).not.toBeNull();
   });
   source.contentCalls.length = 0;
   // 実行
-  const before = findSelect(root, "前のリビジョン");
+  const before = findSelect({ root, labelText: "前のリビジョン" });
   before.value = "r1";
   before.dispatchEvent(new Event("change", { bubbles: true }));
   // 検証
@@ -198,7 +208,7 @@ test("test_attach_diff_when_reselected", async () => {
       "r3",
     ]);
   });
-  const after = findSelect(root, "後のリビジョン");
+  const after = findSelect({ root, labelText: "後のリビジョン" });
   const r1 = [...after.options].find((option) => option.value === "r1");
   expect(r1?.disabled).toBe(true);
 });
@@ -208,14 +218,14 @@ test("test_attach_diff_when_stale", async () => {
   // 準備
   const root = createRoot();
   const { source, pending } = createPendingSource();
-  await attachTracked(root, source);
+  await attachTracked({ root, source });
   clickToggle(root);
   await vi.waitFor(() => {
     expect(pending).toHaveLength(2);
   });
   const first = [...pending];
   // 実行: 1 回目の本文を返却しないままもう一度選び、2 回目を先に返却する
-  const before = findSelect(root, "前のリビジョン");
+  const before = findSelect({ root, labelText: "前のリビジョン" });
   before.value = "r1";
   before.dispatchEvent(new Event("change", { bubbles: true }));
   await vi.waitFor(() => {
@@ -242,9 +252,11 @@ test("test_attach_diff_when_loading", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const root = createRoot();
   const source = createSource({
-    revisions: () => new Promise<DiffRevision[]>(() => {}),
+    override: {
+      revisions: () => new Promise<DiffRevision[]>(() => {}),
+    },
   });
-  await attachTracked(root, source);
+  await attachTracked({ root, source });
   // 実行
   clickToggle(root);
   await vi.advanceTimersByTimeAsync(500);
@@ -270,11 +282,13 @@ test("test_attach_diff_when_revisions_rejected", async () => {
   const error = new Error("一覧を返却できない");
   const root = createRoot();
   const source = createSource({
-    revisions: async () => {
-      throw error;
+    override: {
+      revisions: async () => {
+        throw error;
+      },
     },
   });
-  await attachTracked(root, source);
+  await attachTracked({ root, source });
   // 実行
   clickToggle(root);
   // 検証
@@ -299,14 +313,16 @@ test("test_attach_diff_when_content_rejected", async () => {
   const error = new Error("本文を返却できない");
   const root = createRoot();
   const source = createSource({
-    content: async ({ revisionId }) => {
-      if (revisionId === "r2") {
-        throw error;
-      }
-      return CONTENTS[revisionId] ?? "";
+    override: {
+      content: async ({ revisionId }) => {
+        if (revisionId === "r2") {
+          throw error;
+        }
+        return CONTENTS[revisionId] ?? "";
+      },
     },
   });
-  await attachTracked(root, source);
+  await attachTracked({ root, source });
   // 実行
   clickToggle(root);
   // 検証
@@ -332,7 +348,7 @@ test("test_attach_diff_when_detached", async () => {
   // 準備
   const root = createRoot();
   const source = createSource();
-  const detach = await attachTracked(root, source);
+  const detach = await attachTracked({ root, source });
   clickToggle(root);
   await vi.waitFor(() => {
     expect(root.querySelector(".mdmark-diff-line")).not.toBeNull();
@@ -370,7 +386,7 @@ test("test_attach_diff_when_h1_section", async () => {
   const aside = document.createElement("aside");
   document.body.append(aside);
   roots.push(aside);
-  const source = createSource({}, REVISIONS.slice(1));
+  const source = createSource({ override: {}, revisions: REVISIONS.slice(1) });
   detaches.push(
     attachDiff({
       root,
@@ -410,17 +426,19 @@ test("test_attach_diff_when_content_loading", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const root = createRoot();
   const source = createSource({
-    content: ({ revisionId }) =>
-      revisionId === "r1"
-        ? new Promise<string>(() => {})
-        : Promise.resolve(CONTENTS[revisionId] ?? ""),
+    override: {
+      content: ({ revisionId }) =>
+        revisionId === "r1"
+          ? new Promise<string>(() => {})
+          : Promise.resolve(CONTENTS[revisionId] ?? ""),
+    },
   });
-  await attachTracked(root, source);
+  await attachTracked({ root, source });
   clickToggle(root);
   await vi.advanceTimersByTimeAsync(0);
   expect(root.querySelector(".mdmark-diff-line")).not.toBeNull();
   // 実行: 前の欄で、本文を返却しない r1 を選ぶ
-  const before = findSelect(root, "前のリビジョン");
+  const before = findSelect({ root, labelText: "前のリビジョン" });
   before.value = "r1";
   before.dispatchEvent(new Event("change", { bubbles: true }));
   await vi.advanceTimersByTimeAsync(500);
@@ -455,20 +473,26 @@ test("test_attach_diff_when_preview_attached", async () => {
     r1: tableDocument(100),
   };
   const source = createSource({
-    content: async ({ revisionId }) => contents[revisionId] ?? "",
+    override: {
+      content: async ({ revisionId }) => contents[revisionId] ?? "",
+    },
   });
   const attached: HTMLElement[] = [];
   const detached: HTMLElement[] = [];
   const root = createRoot();
-  await attachTracked(root, source, (html) => ({
-    html,
-    attach: (element) => {
-      attached.push(element);
-      return () => {
-        detached.push(element);
-      };
-    },
-  }));
+  await attachTracked({
+    root,
+    source,
+    renderHtml: (html) => ({
+      html,
+      attach: (element) => {
+        attached.push(element);
+        return () => {
+          detached.push(element);
+        };
+      },
+    }),
+  });
   // 実行: 開く
   clickToggle(root);
   await vi.waitFor(() => {
@@ -482,7 +506,7 @@ test("test_attach_diff_when_preview_attached", async () => {
   expect(sides[1]?.contains(attached[1] ?? null)).toBe(true);
   expect(detached).toHaveLength(0);
   // 実行: 前をもう一度選ぶ
-  const before = findSelect(root, "前のリビジョン");
+  const before = findSelect({ root, labelText: "前のリビジョン" });
   before.value = "r1";
   before.dispatchEvent(new Event("change", { bubbles: true }));
   // 検証: 前の 2 つが削除され、新しい 2 つが付く
@@ -524,7 +548,7 @@ test("test_scope_ids", async () => {
 test("test_attach_diff_when_open", async () => {
   // 準備
   const root = createRoot();
-  const source = createSource({}, REVISIONS.slice(1));
+  const source = createSource({ override: {}, revisions: REVISIONS.slice(1) });
   const { attachDiff } = await loadPanel();
   // 実行: 押さずに、配置した時点で開く
   const detach = attachDiff({
@@ -558,7 +582,7 @@ test("test_attach_diff_when_open", async () => {
 const fakeRenderMarkdown = (markdown: string): string =>
   markdown
     .split("\n")
-    .map((line, index) =>
+    .map((...[line, index]) =>
       line === ""
         ? ""
         : line.startsWith("# ")
@@ -601,7 +625,7 @@ test("test_attach_diff_when_side_by_side", async () => {
   // 準備: 本文の見出しは、偽物の描き方の見出しと同じ `id` を持つ
   const root = createRoot();
   root.querySelector("h1")?.setAttribute("id", "heading-0");
-  const source = createSource({}, REVISIONS.slice(1));
+  const source = createSource({ override: {}, revisions: REVISIONS.slice(1) });
   const { attachDiff } = await loadPanel();
   // 実行
   const detach = attachDiff({

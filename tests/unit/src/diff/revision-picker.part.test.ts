@@ -36,7 +36,13 @@ const NORMAL = {
 type Option = { attributes: string; text: string };
 
 /** `ラベルの文字` を持つ label が指す select の選択肢を返却する */
-const optionsOf = (html: string, labelText: string): Map<string, Option> => {
+const optionsOf = ({
+  html,
+  labelText,
+}: {
+  html: string;
+  labelText: string;
+}): Map<string, Option> => {
   const label = /<label[^>]*for="([^"]+)"[^>]*>([^<]*)<\/label>/g;
   let id: string | undefined;
   for (let match = label.exec(html); match; match = label.exec(html)) {
@@ -49,7 +55,7 @@ const optionsOf = (html: string, labelText: string): Map<string, Option> => {
   }
   const options = new Map<string, Option>();
   const pattern = /<option([^>]*)>([^<]*)<\/option>/g;
-  const inner = innerHtml(html, `id="${id}"`);
+  const inner = innerHtml({ html, needle: `id="${id}"` });
   for (let match = pattern.exec(inner); match; match = pattern.exec(inner)) {
     const value = /value="([^"]*)"/.exec(match[1] ?? "")?.[1];
     if (value !== undefined) {
@@ -60,8 +66,13 @@ const optionsOf = (html: string, labelText: string): Map<string, Option> => {
 };
 
 /** 選択肢が属性を持つか */
-const has = (option: Option | undefined, attribute: string): boolean =>
-  new RegExp(`\\b${attribute}\\b`).test(option?.attributes ?? "");
+const has = ({
+  option,
+  attribute,
+}: {
+  option: Option | undefined;
+  attribute: string;
+}): boolean => new RegExp(`\\b${attribute}\\b`).test(option?.attributes ?? "");
 
 // 選んだリビジョンと選べない項目を出す（正常系）
 test("test_render_revision_picker", async () => {
@@ -70,18 +81,18 @@ test("test_render_revision_picker", async () => {
   // 実行
   const html = renderRevisionPicker(NORMAL);
   // 検証
-  const before = optionsOf(html, "前のリビジョン");
-  const after = optionsOf(html, "後のリビジョン");
-  expect(has(before.get("r2"), "selected")).toBe(true);
-  expect(has(after.get("r3"), "selected")).toBe(true);
-  expect(has(before.get("r3"), "disabled")).toBe(true);
-  expect(has(after.get("r2"), "disabled")).toBe(true);
-  expect(has(after.get("r1"), "disabled")).toBe(true);
-  expect(has(before.get("r1"), "disabled")).toBe(false);
-  expect(has(after.get("r3"), "disabled")).toBe(false);
+  const before = optionsOf({ html, labelText: "前のリビジョン" });
+  const after = optionsOf({ html, labelText: "後のリビジョン" });
+  expect(has({ option: before.get("r2"), attribute: "selected" })).toBe(true);
+  expect(has({ option: after.get("r3"), attribute: "selected" })).toBe(true);
+  expect(has({ option: before.get("r3"), attribute: "disabled" })).toBe(true);
+  expect(has({ option: after.get("r2"), attribute: "disabled" })).toBe(true);
+  expect(has({ option: after.get("r1"), attribute: "disabled" })).toBe(true);
+  expect(has({ option: before.get("r1"), attribute: "disabled" })).toBe(false);
+  expect(has({ option: after.get("r3"), attribute: "disabled" })).toBe(false);
   expect(before.get("r2")?.text).toBe(
     "2026/10/19 16:40 件数を修正する（鈴木）",
   );
-  const status = plainText(outerHtml(html, 'role="status"'));
+  const status = plainText(outerHtml({ html, needle: 'role="status"' }));
   expect(status).toContain("削除した行 1・追加した行 8");
 });

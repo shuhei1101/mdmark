@@ -13,7 +13,7 @@ export const memoryStorage = (
     removeItem: (key: string) => {
       map.delete(key);
     },
-    setItem: (key: string, value: string) => {
+    setItem: (...[key, value]: [key: string, value: string]) => {
       map.set(key, String(value));
     },
   };

@@ -155,17 +155,17 @@ test("test_axis_grid_item_of", async () => {
   const gantt = parseAxisGrid({ kind: "gantt", source: GANTT });
   const git = parseAxisGrid({ kind: "gitGraph", source: GIT_GRAPH });
   // 実行
-  const kindOf = (grid: typeof gantt, key: string) =>
+  const kindOf = ({ grid, key }: { grid: typeof gantt; key: string }) =>
     axisGridItemOf({ grid, key }).kind;
   // 検証
-  expect(kindOf(gantt, "imp")).toBe("item");
-  expect(kindOf(gantt, "手順書を書く")).toBe("item");
-  expect(kindOf(gantt, "公開")).toBe("section");
-  expect(kindOf(gantt, "準備")).toBe("ambiguous");
-  expect(kindOf(gantt, "幽霊")).toBe("missing");
-  expect(kindOf(git, "c6")).toBe("item");
-  expect(kindOf(git, "README を書く")).toBe("item");
-  expect(kindOf(git, "feat")).toBe("branch");
+  expect(kindOf({ grid: gantt, key: "imp" })).toBe("item");
+  expect(kindOf({ grid: gantt, key: "手順書を書く" })).toBe("item");
+  expect(kindOf({ grid: gantt, key: "公開" })).toBe("section");
+  expect(kindOf({ grid: gantt, key: "準備" })).toBe("ambiguous");
+  expect(kindOf({ grid: gantt, key: "幽霊" })).toBe("missing");
+  expect(kindOf({ grid: git, key: "c6" })).toBe("item");
+  expect(kindOf({ grid: git, key: "README を書く" })).toBe("item");
+  expect(kindOf({ grid: git, key: "feat" })).toBe("branch");
 });
 
 // mermaid の公式の記法の例のガントチャートのタスクを読み取る（正常系）

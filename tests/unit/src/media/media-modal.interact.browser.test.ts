@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 /** `render` が出す再生のボタン */
-const openerHtml = (src: string, label: string): string => {
+const openerHtml = ({ src, label }: { src: string; label: string }): string => {
   return `<button class="mdmark-media-open" type="button" aria-haspopup="dialog" data-media-kind="video" data-media-src="${src}"><span class="mdmark-media-open-label">${label}</span></button>`;
 };
 
@@ -54,7 +54,7 @@ const setup = async (
 }> => {
   const { attachMediaModal } = await loadMediaModal();
   const root = createRootFromHtml(
-    `<p>${openerHtml("m1.mp4", "素材 1")}</p><p>${openerHtml("m2.mp4", "素材 2")}</p>`,
+    `<p>${openerHtml({ src: "m1.mp4", label: "素材 1" })}</p><p>${openerHtml({ src: "m2.mp4", label: "素材 2" })}</p>`,
   );
   const detach =
     mediaAutoplay === undefined

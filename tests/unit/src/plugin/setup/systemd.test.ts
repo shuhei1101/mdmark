@@ -4,17 +4,21 @@ import { expect, test } from "vitest";
 const loadSystemd = () => import("../../../../../src/plugin/setup/systemd.ts");
 
 /** 決めた終了コードと標準出力を返却する RunCommand */
-const fixedRun = (code: number, stdout: string) => async () => ({
-  code,
-  stdout,
-});
+const fixedRun =
+  ({ code, stdout }: { code: number; stdout: string }) =>
+  async () => ({
+    code,
+    stdout,
+  });
 
 // degraded でも使える（正常系）
 test("test_has_systemd", async () => {
   // 準備
   const { hasSystemd } = await loadSystemd();
   // 実行・検証
-  expect(await hasSystemd(fixedRun(1, "degraded\n"))).toBe(true);
+  expect(await hasSystemd(fixedRun({ code: 1, stdout: "degraded\n" }))).toBe(
+    true,
+  );
 });
 
 // offline・コマンドが無いときは使えない（正常系）
@@ -22,8 +26,10 @@ test("test_has_systemd_when_offline", async () => {
   // 準備
   const { hasSystemd } = await loadSystemd();
   // 実行・検証
-  expect(await hasSystemd(fixedRun(1, "offline\n"))).toBe(false);
-  expect(await hasSystemd(fixedRun(127, ""))).toBe(false);
+  expect(await hasSystemd(fixedRun({ code: 1, stdout: "offline\n" }))).toBe(
+    false,
+  );
+  expect(await hasSystemd(fixedRun({ code: 127, stdout: "" }))).toBe(false);
 });
 
 // 指定子と引用符を打ち消す（正常系）
@@ -100,7 +106,9 @@ test("test_read_unit_state", async () => {
   // 準備
   const { readUnitState } = await loadSystemd();
   const calls: string[][] = [];
-  const run = async (_command: string, args: string[]) => {
+  const run = async (
+    ...[_command, args]: [_command: string, args: string[]]
+  ) => {
     calls.push(args);
     return {
       code: 0,

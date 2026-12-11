@@ -6,11 +6,15 @@ import {
 import { createEnv } from "./env.ts";
 
 /** マーカーを取得して機能を重ねた後に `rules` だけを適用した解析器で Markdown を解析し、トークンを返却する（`features` で機能を上書きする） */
-export const parseWithRules = (
-  markdown: string,
-  rules: Array<(state: StateCore) => void>,
-  features: Record<string, boolean> = {},
-): Token[] => {
+export const parseWithRules = ({
+  markdown,
+  rules,
+  features = {},
+}: {
+  markdown: string;
+  rules: Array<(state: StateCore) => void>;
+  features?: Record<string, boolean>;
+}): Token[] => {
   const parser = new MarkdownIt({ html: true, linkify: true });
   parser.core.ruler.push("test_take_marks", takeMarks);
   parser.core.ruler.push("test_resolve_features", resolveDocumentFeatures);

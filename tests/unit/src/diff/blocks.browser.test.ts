@@ -31,10 +31,13 @@ type RecordingSource = DiffSource & {
 };
 
 /** 呼ばれた引数を記録し、リビジョンごとの全文を返却する取り出し元を作る */
-const createSource = (
-  override: Partial<DiffSource> = {},
-  revisions: DiffRevision[] = REVISIONS,
-): RecordingSource => {
+const createSource = ({
+  override = {},
+  revisions = REVISIONS,
+}: {
+  override?: Partial<DiffSource>;
+  revisions?: DiffRevision[];
+} = {}): RecordingSource => {
   const revisionsCalls: string[] = [];
   const contentCalls: ContentCall[] = [];
   const texts: Record<string, string> = {
@@ -128,7 +131,10 @@ test("test_load_diff_pair", async () => {
 test("test_load_diff_pair_when_single", async () => {
   // 準備
   const { loadDiffPair } = await loadBlocks();
-  const source = createSource({}, [REVISIONS[0] as DiffRevision]);
+  const source = createSource({
+    override: {},
+    revisions: [REVISIONS[0] as DiffRevision],
+  });
   // 実行
   const pair = await loadDiffPair({ source, docId: "guide" });
   // 検証
@@ -143,11 +149,13 @@ test("test_load_diff_pair_when_content_rejected", async () => {
   const { loadDiffPair } = await loadBlocks();
   const error = new Error("本文を返却できない");
   const source = createSource({
-    content: async ({ revisionId }) => {
-      if (revisionId === "original") {
-        throw error;
-      }
-      return "# 手引き\n";
+    override: {
+      content: async ({ revisionId }) => {
+        if (revisionId === "original") {
+          throw error;
+        }
+        return "# 手引き\n";
+      },
     },
   });
   // 実行
@@ -167,7 +175,9 @@ test("test_load_diff_pair_when_revisions_invalid", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { loadDiffPair } = await loadBlocks();
   const source = createSource({
-    revisions: async () => ({}) as unknown as DiffRevision[],
+    override: {
+      revisions: async () => ({}) as unknown as DiffRevision[],
+    },
   });
   // 実行
   const pair = await loadDiffPair({ source, docId: "guide" });
@@ -284,10 +294,13 @@ test("test_color_diff_blocks", async () => {
 });
 
 /** 指定した番目の要素が、指定した文字を含み、差分のブロックの class を持つことを確かめる */
-const expectDiffBlocks = (
-  elements: Element[],
-  expected: Array<[number, string]>,
-) => {
+const expectDiffBlocks = ({
+  elements,
+  expected,
+}: {
+  elements: Element[];
+  expected: Array<[number, string]>;
+}) => {
   for (const [at, text] of expected) {
     const element = elements[at];
     expect(element?.textContent).toContain(text);
@@ -331,10 +344,13 @@ test("test_color_diff_blocks_when_list_and_table", async () => {
     null,
     "add",
   ]);
-  expectDiffBlocks(items, [
-    [3, "項目四"],
-    [5, "項目六"],
-  ]);
+  expectDiffBlocks({
+    elements: items,
+    expected: [
+      [3, "項目四"],
+      [5, "項目六"],
+    ],
+  });
   // 検証: 表の 2 行目は削除の行と追加の行がこの順
   const rows = [...(tableElement?.querySelectorAll("tbody > tr") ?? [])];
   expect(rows.map((row) => row.getAttribute("data-kind"))).toEqual([
@@ -343,10 +359,13 @@ test("test_color_diff_blocks_when_list_and_table", async () => {
     "add",
     null,
   ]);
-  expectDiffBlocks(rows, [
-    [1, "行二"],
-    [2, "更新"],
-  ]);
+  expectDiffBlocks({
+    elements: rows,
+    expected: [
+      [1, "行二"],
+      [2, "更新"],
+    ],
+  });
 });
 
 // 見出しごと削除したセクションを 1 つの削除のブロックにする（正常系）
@@ -386,14 +405,16 @@ test("test_color_diff_blocks_when_section_deleted", async () => {
 // 見出し行を変えて行を削除した表でも、削除した行を差し込む（正常系）
 test("test_color_diff_blocks_when_table_header_changed", async () => {
   // 準備
-  const table = (header: string, rows: string[]) =>
+  const table = ({ header, rows }: { header: string; rows: string[] }) =>
     [header, "| --- | --- |", ...rows, ""].join("\n");
-  const before = table("| 名前 | 値 |", [
-    "| a | 1 |",
-    "| b | 2 |",
-    "| c | 3 |",
-  ]);
-  const after = table("| 名前 | 数 |", ["| a | 1 |", "| c | 3 |"]);
+  const before = table({
+    header: "| 名前 | 値 |",
+    rows: ["| a | 1 |", "| b | 2 |", "| c | 3 |"],
+  });
+  const after = table({
+    header: "| 名前 | 数 |",
+    rows: ["| a | 1 |", "| c | 3 |"],
+  });
   // 実行
   const colored = await colorBlocks({ before, after });
   // 検証: 表が追加のブロックに包まれ、行 a の後ろに行 b が削除の行である
@@ -552,10 +573,13 @@ const colorFrontmatterBlocks = async (options: {
 };
 
 /** 差分のブロックが 1 つだけで、文字を持つ段落が差分のブロックに包まれていないことを確かめる */
-const expectParagraphNotColored = (
-  root: DocumentFragment,
-  text: string,
-): void => {
+const expectParagraphNotColored = ({
+  root,
+  text,
+}: {
+  root: DocumentFragment;
+  text: string;
+}): void => {
   expect(root.querySelectorAll(".mdmark-diff-block")).toHaveLength(1);
   const paragraph = [...root.querySelectorAll("p")].find((p) =>
     p.textContent?.includes(text),
@@ -595,8 +619,8 @@ test("test_color_diff_blocks_when_frontmatter_changed", async () => {
   expect(deletedFirst?.getAttribute("data-kind")).toBe("del");
   expect(deletedFirst?.textContent).toContain("title: A");
   expect(deletedFirst?.textContent).not.toContain("段落 P");
-  expectParagraphNotColored(changed, "段落 P");
-  expectParagraphNotColored(deleted, "段落 P");
+  expectParagraphNotColored({ root: changed, text: "段落 P" });
+  expectParagraphNotColored({ root: deleted, text: "段落 P" });
 });
 
 // フロントマターが同じとき、機能 frontmatter がオフなら折りたたみを取り除き、オンなら色を適用せずに残す（正常系）

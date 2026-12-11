@@ -20,7 +20,7 @@ export const createRoot = (
   root: HTMLElement;
   features: Record<string, boolean>;
 } => {
-  const { html, features } = renderDoc(markdown);
+  const { html, features } = renderDoc({ markdown });
   const root = document.createElement("div");
   root.className = "mdmark";
   root.innerHTML = html;

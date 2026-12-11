@@ -40,7 +40,7 @@ const MARKDOWN = [
   "",
   "<!-- /tabs -->",
   "",
-  ...Array.from({ length: 200 }, (_, index) => `段落 ${index + 1}\n`),
+  ...Array.from({ length: 200 }, (...[_, index]) => `段落 ${index + 1}\n`),
 ].join("\n");
 
 afterEach(() => {
@@ -90,7 +90,13 @@ test("test_capture_view_state", async () => {
 });
 
 /** 先頭の段落の高さを `px` だけ増やす */
-const growFirstParagraph = (view: HTMLElement, px: number): void => {
+const growFirstParagraph = ({
+  view,
+  px,
+}: {
+  view: HTMLElement;
+  px: number;
+}): void => {
   const paragraph = view.querySelector<HTMLElement>("p");
   if (paragraph === null) {
     throw new Error("段落が無い");
@@ -112,7 +118,7 @@ test("test_apply_view_state", async () => {
   // 実行
   const stop = applyViewState({ view, state: { path: "a.md", x: 0, y: 1200 } });
   const first = window.scrollY;
-  growFirstParagraph(view, 300);
+  growFirstParagraph({ view, px: 300 });
   await nextFrames();
   const after = window.scrollY;
   stop();
@@ -132,7 +138,7 @@ test("test_apply_view_state_when_user_scrolls", async () => {
   // 実行
   window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
   window.scrollTo(0, 500);
-  growFirstParagraph(view, 300);
+  growFirstParagraph({ view, px: 300 });
   await nextFrames();
   const after = window.scrollY;
   stop();

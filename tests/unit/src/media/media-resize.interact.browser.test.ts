@@ -33,10 +33,13 @@ const setVideoSize = (video: HTMLVideoElement): void => {
 };
 
 /** 幅 800px の本文に動画の図とリサイズハンドルを配置し、操作を付ける */
-const setUp = async (
-  widths: Map<string, number>,
-  figureStyle?: string,
-): Promise<{
+const setUp = async ({
+  widths,
+  figureStyle,
+}: {
+  widths: Map<string, number>;
+  figureStyle?: string;
+}): Promise<{
   figure: HTMLElement;
   handle: HTMLButtonElement;
   restored: number | null;
@@ -138,7 +141,7 @@ test("test_attach_media_resize", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const widths = new Map<string, number>();
-  const { figure, handle } = await setUp(widths);
+  const { figure, handle } = await setUp({ widths });
   // 実行: 200px 左へドラッグする
   drag(handle, -200);
   // 検証
@@ -156,7 +159,7 @@ test("test_attach_media_resize", async () => {
 test("test_attach_media_resize_when_click_without_drag", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
-  const { figure, handle } = await setUp(new Map());
+  const { figure, handle } = await setUp({ widths: new Map() });
   // 実行: 3px だけ動かして離し、Enter・Space を押す
   drag(handle, 3);
   handle.click();
@@ -173,7 +176,10 @@ test("test_attach_media_resize_when_click_without_drag", async () => {
 test("test_attach_media_resize_when_reset", async () => {
   // 準備
   const widths = new Map([[KEY, 300]]);
-  const { figure, handle } = await setUp(widths, "--mdmark-image-width: 50%");
+  const { figure, handle } = await setUp({
+    widths,
+    figureStyle: "--mdmark-image-width: 50%",
+  });
   expect(widthOf(figure)).toBe("300px");
   // 実行
   handle.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
@@ -186,7 +192,7 @@ test("test_attach_media_resize_when_reset", async () => {
 // 保った幅で開き、保った値が無ければ幅を変えない（正常系）
 test("test_attach_media_resize_when_restored", async () => {
   // 実行: 保った幅が 420
-  const kept = await setUp(new Map([[KEY, 420]]));
+  const kept = await setUp({ widths: new Map([[KEY, 420]]) });
   // 検証
   expect(kept.restored).toBe(420);
   expect(widthOf(kept.figure)).toBe("420px");
@@ -197,7 +203,7 @@ test("test_attach_media_resize_when_restored", async () => {
   }
   removeRoots();
   // 実行: 保った値が無い
-  const unreadable = await setUp(new Map());
+  const unreadable = await setUp({ widths: new Map() });
   // 検証
   expect(unreadable.restored).toBeNull();
   expect(widthOf(unreadable.figure)).toBe("");

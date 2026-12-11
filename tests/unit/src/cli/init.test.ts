@@ -65,7 +65,7 @@ test("test_run_init_when_file_exists", async () => {
   // 準備
   const { runInit } = await loadInit();
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": "x: 1\n" });
+  await writeFiles({ root: dir, files: { "mdmark.config.yaml": "x: 1\n" } });
   const { io, stdout } = createIo(dir);
   // 実行
   await runInit({

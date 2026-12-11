@@ -16,7 +16,7 @@ test("test_render_tabs", async () => {
   });
   // 検証
   expect(html.startsWith('<div class="mdmark-tabs">')).toBe(true);
-  expect(matches(html, /mdmark-tab-title/g)).toHaveLength(2);
+  expect(matches({ text: html, pattern: /mdmark-tab-title/g })).toHaveLength(2);
   expect(html).not.toContain('role="tablist"');
   expect(html).not.toMatch(/\shidden\b/);
 });
@@ -34,12 +34,12 @@ test("test_render_tabs_when_selected", async () => {
   });
   // 検証
   expect(html).toContain('role="tablist"');
-  const tabs = findTags(html, 'role="tab"');
+  const tabs = findTags({ html, needle: 'role="tab"' });
   expect(tabs).toHaveLength(2);
   expect(tabs[1]).toContain('aria-selected="true"');
   expect(tabs[1]).toContain('tabindex="0"');
   expect(tabs[0]).not.toContain('aria-selected="true"');
-  const panels = findTags(html, 'role="tabpanel"');
+  const panels = findTags({ html, needle: 'role="tabpanel"' });
   expect(panels).toHaveLength(2);
   expect(panels[0]).toMatch(/\shidden\b/);
   expect(panels[1]).not.toMatch(/\shidden\b/);

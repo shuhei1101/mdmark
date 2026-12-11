@@ -19,14 +19,17 @@ const memoryFiles = (files: Record<string, string>) => ({
 });
 
 /** `loadLayeredConfig` の共通の引数 */
-const options = (
-  files: Record<string, string>,
-  overrides: {
+const options = ({
+  files,
+  overrides = {},
+}: {
+  files: Record<string, string>;
+  overrides?: {
     cwd?: string;
     explicit?: string;
     purpose?: "preview" | "export";
-  } = {},
-) => ({
+  };
+}) => ({
   cwd: overrides.cwd ?? "/w/a",
   explicit: overrides.explicit,
   purpose: overrides.purpose ?? "preview",
@@ -46,7 +49,7 @@ test("test_load_layered_config", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  table: false\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.config.features).toEqual({ callout: false, table: false });
   expect(layered.config.theme).toBe("/w/theme.css");
@@ -74,7 +77,7 @@ test("test_load_layered_config_when_first_only", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  table: false\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
     SETTINGS,
@@ -94,7 +97,7 @@ test("test_load_layered_config_when_export_without_settings", async () => {
   };
   // 実行
   const layered = await loadLayeredConfig(
-    options(files, { purpose: "export" }),
+    options({ files, overrides: { purpose: "export" } }),
   );
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
@@ -109,7 +112,7 @@ test("test_load_layered_config_when_settings_missing", async () => {
   const { loadLayeredConfig } = await loadModule();
   const files = { "/w/a/mdmark.config.yaml": "features:\n  table: false\n" };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
     "/w/a/mdmark.config.yaml",
@@ -127,7 +130,7 @@ test("test_load_layered_config_when_unreadable", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  table: false\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.unreadable?.path).toBe(SETTINGS);
   expect(layered.unreadable?.line).toBe(3);
@@ -142,7 +145,7 @@ test("test_load_layered_config_when_invalid", async () => {
     "/w/a/mdmark.config.yaml": "features:\n  callout: maybe\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.issues[0]?.file).toBe("/w/a/mdmark.config.yaml");
   expect(layered.issues[0]?.where).toBe("features.callout");
@@ -159,7 +162,7 @@ test("test_load_layered_config_when_folder_has_config_key", async () => {
     "/w/a/mdmark.config.yaml": "config:\n  cascade: true\n",
   };
   // 実行
-  const layered = await loadLayeredConfig(options(files));
+  const layered = await loadLayeredConfig(options({ files }));
   // 検証
   expect(layered.files.map((file) => file.path)).toEqual([
     SETTINGS,
@@ -173,7 +176,7 @@ test("test_load_layered_config_when_explicit_missing", async () => {
   const { loadLayeredConfig, ConfigNotFoundError } = await loadModule();
   // 実行
   const result = loadLayeredConfig(
-    options({}, { explicit: "docs/missing.yaml" }),
+    options({ files: {}, overrides: { explicit: "docs/missing.yaml" } }),
   );
   // 検証
   await expect(result).rejects.toBeInstanceOf(ConfigNotFoundError);

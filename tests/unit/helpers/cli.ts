@@ -31,10 +31,13 @@ export const useTempDirs = (): (() => Promise<string>) => {
 };
 
 /** フォルダの下にファイルを書き込む（親のフォルダは作る） */
-export const writeFiles = async (
-  root: string,
-  files: Record<string, string | Uint8Array>,
-): Promise<void> => {
+export const writeFiles = async ({
+  root,
+  files,
+}: {
+  root: string;
+  files: Record<string, string | Uint8Array>;
+}): Promise<void> => {
   for (const [path, content] of Object.entries(files)) {
     const file = join(root, path);
     await mkdir(dirname(file), { recursive: true });
@@ -100,10 +103,13 @@ export const readPayload = (html: string): PayloadView => {
 
 /** 中身を短くした dist/ を配置し、そのフォルダの絶対パスを返却する */
 export const writeDist = async (root: string): Promise<string> => {
-  await writeFiles(root, {
-    "dist/index.css": "/* dist css */",
-    "dist/viewer.js": "export async function startViewer() {}",
-    "dist/view.js": "export const drawView = () => () => {};",
+  await writeFiles({
+    root,
+    files: {
+      "dist/index.css": "/* dist css */",
+      "dist/viewer.js": "export async function startViewer() {}",
+      "dist/view.js": "export const drawView = () => () => {};",
+    },
   });
   return join(root, "dist");
 };

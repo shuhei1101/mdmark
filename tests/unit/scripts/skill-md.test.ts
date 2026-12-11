@@ -112,16 +112,19 @@ test("test_write_skills", async () => {
   // 準備
   const { writeSkills } = await loadSkillMd();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "docs/agent-flow/index.yaml": stringify({ summary: "目次", items: [] }),
-    "docs/agent-flow/sample.yaml": stringify(createSkillFlow()),
-    "docs/agent-flow/other.yaml": stringify({
-      id: "other",
-      type: "flow",
-      summary: "別の手順",
-      condition: "いつでも",
-      steps: [{ name: "工程" }],
-    }),
+  await writeFiles({
+    root,
+    files: {
+      "docs/agent-flow/index.yaml": stringify({ summary: "目次", items: [] }),
+      "docs/agent-flow/sample.yaml": stringify(createSkillFlow()),
+      "docs/agent-flow/other.yaml": stringify({
+        id: "other",
+        type: "flow",
+        summary: "別の手順",
+        condition: "いつでも",
+        steps: [{ name: "工程" }],
+      }),
+    },
   });
   // 実行
   const written = await writeSkills({ root });

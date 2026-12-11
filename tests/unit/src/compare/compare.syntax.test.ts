@@ -17,7 +17,13 @@ const loadCompare = () =>
   );
 
 /** マーカーの開きを `open` にして、見出しごとの箇条書きを囲んだ Markdown */
-const compareMarkdown = (open: string, headings: string[]): string =>
+const compareMarkdown = ({
+  open,
+  headings,
+}: {
+  open: string;
+  headings: string[];
+}): string =>
   [
     open,
     "",
@@ -34,12 +40,17 @@ const compareMarkdown = (open: string, headings: string[]): string =>
 // 見出しで 2 つの文に区切って部品にする（正常系）
 test("test_build_compare", () => {
   // 準備
-  const markdown = compareMarkdown("<!-- compare -->", ["変更前", "変更後"]);
+  const markdown = compareMarkdown({
+    open: "<!-- compare -->",
+    headings: ["変更前", "変更後"],
+  });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<div class="mdmark-compare" data-mode="tabs">');
-  expect(matches(html, /class="mdmark-compare-text"/g)).toHaveLength(2);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-compare-text"/g }),
+  ).toHaveLength(2);
   const names = [
     ...html.matchAll(/<p class="mdmark-compare-name">([^<]*)<\/p>/g),
   ].map((match) => match[1]);
@@ -51,45 +62,52 @@ test("test_build_compare", () => {
 // 文が 3 つの範囲は記載の警告を出して中身を残す（異常系）
 test("test_build_compare_when_three_texts", () => {
   // 準備
-  const markdown = compareMarkdown("<!-- compare -->", ["現状", "今後", "案"]);
+  const markdown = compareMarkdown({
+    open: "<!-- compare -->",
+    headings: ["現状", "今後", "案"],
+  });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const warnings = findTags(html, 'class="mdmark-syntax-warning"');
+  const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });
   expect(warnings).toHaveLength(1);
   const warning = html.slice(0, html.indexOf("<h3"));
   expect(plainText(warning)).toContain("3");
   expect(html).not.toContain("mdmark-compare");
-  expect(matches(html, /<h3/g)).toHaveLength(3);
+  expect(matches({ text: html, pattern: /<h3/g })).toHaveLength(3);
 });
 
 // 知らない見せ方は記載の警告を出してタブで描く（異常系）
 test("test_build_compare_when_unknown_mode", () => {
   // 準備
-  const markdown = compareMarkdown('<!-- compare: {"mode": "split"} -->', [
-    "現状",
-    "今後",
-  ]);
+  const markdown = compareMarkdown({
+    open: '<!-- compare: {"mode": "split"} -->',
+    headings: ["現状", "今後"],
+  });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTags(html, 'class="mdmark-syntax-warning"')).toHaveLength(1);
+  expect(
+    findTags({ html, needle: 'class="mdmark-syntax-warning"' }),
+  ).toHaveLength(1);
   const warning = plainText(html.slice(0, html.indexOf("mdmark-compare")));
   for (const word of ["split", "tabs", "side-by-side", "inline"]) {
     expect(warning).toContain(word);
   }
-  expect(findTag(html, 'class="mdmark-compare"')).toContain('data-mode="tabs"');
+  expect(findTag({ html, needle: 'class="mdmark-compare"' })).toContain(
+    'data-mode="tabs"',
+  );
 });
 
 // 閉じた折り畳みに入れ、既定の見出しを 2 つの文の名前にする（正常系）
 test("test_build_compare_when_collapsed", () => {
   // 準備
-  const markdown = compareMarkdown(
-    '<!-- compare: {"collapse": {"open": false}} -->',
-    ["変更前", "変更後"],
-  );
+  const markdown = compareMarkdown({
+    open: '<!-- compare: {"collapse": {"open": false}} -->',
+    headings: ["変更前", "変更後"],
+  });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<details class="mdmark-collapsible"><summary>比較（変更前・変更後）</summary><div class="mdmark-compare"',
@@ -117,7 +135,7 @@ test("test_build_compare_when_sources", () => {
     config: resolveConfig({ config: { features: {} } }),
   });
   // 検証
-  const texts = findTags(html, 'class="mdmark-compare-text"');
+  const texts = findTags({ html, needle: 'class="mdmark-compare-text"' });
   expect(texts).toHaveLength(2);
   expect(texts[0]).toMatch(/data-source="[^"]*A &amp; B[^"]*"/);
   expect(texts[0]).toContain('data-source-line="4"');
@@ -130,9 +148,12 @@ test("test_read_compare_options", async () => {
   const { readCompareOptions } = await loadCompare();
   // 実行
   const options = readCompareOptions(
-    jsonMark("compare", {
-      mode: "inline",
-      collapse: { open: true, title: "設定の読み込み" },
+    jsonMark({
+      name: "compare",
+      options: {
+        mode: "inline",
+        collapse: { open: true, title: "設定の読み込み" },
+      },
     }),
   );
   // 検証
@@ -148,7 +169,7 @@ test("test_read_compare_options_when_none", async () => {
   // 準備
   const { readCompareOptions } = await loadCompare();
   // 実行
-  const options = readCompareOptions(jsonMark("compare"));
+  const options = readCompareOptions(jsonMark({ name: "compare" }));
   // 検証
   expect(options.mode).toBe("tabs");
   expect(options.collapse).toBe("none");
@@ -156,8 +177,8 @@ test("test_read_compare_options_when_none", async () => {
 
 /** Markdown の中の最初の `compare` の範囲の中身の最初の位置と閉じの位置を、トークンと一緒に返却する */
 const compareRange = (markdown: string) => {
-  const tokens = parseWithRules(markdown, []);
-  const marks = tokens.flatMap((token, index) =>
+  const tokens = parseWithRules({ markdown, rules: [] });
+  const marks = tokens.flatMap((...[token, index]) =>
     markOf(token)?.name === "compare" ? [index] : [],
   );
   return { tokens, from: (marks[0] ?? -1) + 1, to: marks[1] ?? -1 };

@@ -17,7 +17,9 @@ test("test_render_comment_button", async () => {
   // 実行
   const html = renderCommentButton();
   // 検証
-  expect(findTag(html, "mdmark-comment-add")).toContain('type="button"');
+  expect(findTag({ html, needle: "mdmark-comment-add" })).toContain(
+    'type="button"',
+  );
   expect(plainText(html)).toBe("コメント");
   expect(html).toContain('aria-hidden="true"');
 });
@@ -29,11 +31,11 @@ test("test_render_comment_form", async () => {
   // 実行
   const html = renderCommentForm({ quote: "<b>x</b>", id: "f1" });
   // 検証
-  expect(innerHtml(html, "mdmark-comment-quote")).toBe(
+  expect(innerHtml({ html, needle: "mdmark-comment-quote" })).toBe(
     "「&lt;b&gt;x&lt;/b&gt;」へのコメント",
   );
   expect(html).not.toContain("<b>");
-  expect(findTag(html, 'id="f1-error"')).toMatch(/\shidden\b/);
+  expect(findTag({ html, needle: 'id="f1-error"' })).toMatch(/\shidden\b/);
 });
 
 // 保存を待つ間は押せない（正常系）
@@ -48,10 +50,14 @@ test("test_render_comment_form_when_saving", async () => {
     id: "f1",
   });
   // 検証
-  const submit = findTag(html, "is-primary");
+  const submit = findTag({ html, needle: "is-primary" });
   expect(submit).toMatch(/\sdisabled\b/);
-  expect(plainText(innerHtml(html, "is-primary"))).toBe("保存しています…");
-  expect(findTag(html, "mdmark-comment-form")).toContain('aria-busy="true"');
+  expect(plainText(innerHtml({ html, needle: "is-primary" }))).toBe(
+    "保存しています…",
+  );
+  expect(findTag({ html, needle: "mdmark-comment-form" })).toContain(
+    'aria-busy="true"',
+  );
 });
 
 // 保存できない通知と本文を出す（正常系）
@@ -66,13 +72,17 @@ test("test_render_comment_form_when_failed", async () => {
     id: "f1",
   });
   // 検証
-  const error = findTag(html, 'id="f1-error"');
+  const error = findTag({ html, needle: 'id="f1-error"' });
   expect(error).not.toMatch(/\shidden\b/);
-  expect(plainText(innerHtml(html, 'id="f1-error"'))).toBe(
+  expect(plainText(innerHtml({ html, needle: 'id="f1-error"' }))).toBe(
     COMMENT_MESSAGES.failed,
   );
-  expect(findTag(html, "<textarea")).toContain('aria-invalid="true"');
-  expect(innerHtml(html, "<textarea")).toBe("変数の名前を一覧にしてほしい");
+  expect(findTag({ html, needle: "<textarea" })).toContain(
+    'aria-invalid="true"',
+  );
+  expect(innerHtml({ html, needle: "<textarea" })).toBe(
+    "変数の名前を一覧にしてほしい",
+  );
 });
 
 // 押せるマーカーの属性を持つ（正常系）
@@ -82,13 +92,13 @@ test("test_render_comment_mark", async () => {
   // 実行
   const html = renderCommentMark({ text: "手順" });
   // 検証
-  const mark = findTag(html, "mdmark-comment-mark");
+  const mark = findTag({ html, needle: "mdmark-comment-mark" });
   expect(mark).toContain('tabindex="0"');
   expect(mark).toContain('role="button"');
   expect(mark).toContain('aria-haspopup="dialog"');
   expect(mark).toContain('aria-expanded="false"');
   expect(mark).not.toContain("data-focused");
-  expect(innerHtml(html, "mdmark-comment-mark")).toBe("手順");
+  expect(innerHtml({ html, needle: "mdmark-comment-mark" })).toBe("手順");
 });
 
 // focused なら data-focused を持つ（正常系）
@@ -98,7 +108,9 @@ test("test_render_comment_mark_when_focused", async () => {
   // 実行
   const html = renderCommentMark({ text: "手順", focused: true });
   // 検証
-  expect(findTag(html, "mdmark-comment-mark")).toMatch(/\sdata-focused\b/);
+  expect(findTag({ html, needle: "mdmark-comment-mark" })).toMatch(
+    /\sdata-focused\b/,
+  );
 });
 
 // 本文を文字のまま並べる（正常系）
@@ -111,10 +123,11 @@ test("test_render_comment_bubble", async () => {
     bodies: ["a", "<b>x</b>"],
   });
   // 検証
-  expect(matches(html, /<li\b/g)).toHaveLength(2);
-  const bodies = matches(html, /mdmark-comment-body">[^<]*/g).map((body) =>
-    body.replace('mdmark-comment-body">', ""),
-  );
+  expect(matches({ text: html, pattern: /<li\b/g })).toHaveLength(2);
+  const bodies = matches({
+    text: html,
+    pattern: /mdmark-comment-body">[^<]*/g,
+  }).map((body) => body.replace('mdmark-comment-body">', ""));
   expect(bodies).toEqual(["a", "&lt;b&gt;x&lt;/b&gt;"]);
   expect(html).not.toContain("<b>");
   expect(html).not.toContain("mdmark-comment-icon-button");
@@ -133,10 +146,10 @@ test("test_render_comment_bubble_when_editable", async () => {
     canRemove: true,
   });
   // 検証
-  const item = findTag(html, "<li");
+  const item = findTag({ html, needle: "<li" });
   expect(item).toContain('class="mdmark-comment-item is-icon-actions"');
   expect(item).toContain('data-comment-id="c1"');
-  const buttons = findTags(html, "mdmark-comment-icon-button");
+  const buttons = findTags({ html, needle: "mdmark-comment-icon-button" });
   expect(buttons).toHaveLength(2);
   expect(buttons[0]).toContain('data-action="edit"');
   expect(buttons[0]).toContain('aria-label="編集"');
@@ -161,22 +174,36 @@ test("test_render_comment_item_when_editing", async () => {
     });
   // 実行・検証: idle
   const idle = render("idle");
-  expect(innerHtml(idle, "<textarea")).toBe("&lt;b&gt;x&lt;/b&gt;");
-  expect(findTag(idle, 'id="e1-error"')).toMatch(/\shidden\b/);
+  expect(innerHtml({ html: idle, needle: "<textarea" })).toBe(
+    "&lt;b&gt;x&lt;/b&gt;",
+  );
+  expect(findTag({ html: idle, needle: 'id="e1-error"' })).toMatch(
+    /\shidden\b/,
+  );
   expect(idle).not.toContain("mdmark-comment-icon-button");
   // 実行・検証: saving
   const saving = render("saving");
-  expect(findTag(saving, 'type="submit"')).toMatch(/\sdisabled\b/);
-  expect(plainText(innerHtml(saving, 'type="submit"'))).toBe("保存しています…");
+  expect(findTag({ html: saving, needle: 'type="submit"' })).toMatch(
+    /\sdisabled\b/,
+  );
+  expect(plainText(innerHtml({ html: saving, needle: 'type="submit"' }))).toBe(
+    "保存しています…",
+  );
   // 実行・検証: empty・failed
   for (const [state, message] of [
     ["empty", COMMENT_MESSAGES.empty],
     ["failed", COMMENT_MESSAGES.updateFailed],
   ] as const) {
     const html = render(state);
-    expect(findTag(html, "<textarea")).toContain('aria-invalid="true"');
-    expect(findTag(html, 'id="e1-error"')).not.toMatch(/\shidden\b/);
-    expect(plainText(innerHtml(html, 'id="e1-error"'))).toBe(message);
+    expect(findTag({ html, needle: "<textarea" })).toContain(
+      'aria-invalid="true"',
+    );
+    expect(findTag({ html, needle: 'id="e1-error"' })).not.toMatch(
+      /\shidden\b/,
+    );
+    expect(plainText(innerHtml({ html, needle: 'id="e1-error"' }))).toBe(
+      message,
+    );
   }
 });
 
@@ -199,16 +226,20 @@ test("test_render_comment_item_when_confirming", async () => {
     expect(plainText(html)).toContain(
       "このコメントを削除しますか? 削除すると元に戻せません。",
     );
-    expect(findTags(html, "is-danger")).toHaveLength(1);
+    expect(findTags({ html, needle: "is-danger" })).toHaveLength(1);
     expect(html).not.toContain("mdmark-comment-icon-button");
   }
   // 実行・検証: removing
   const removing = render("removing");
-  expect(findTag(removing, "is-danger")).toMatch(/\sdisabled\b/);
-  expect(plainText(innerHtml(removing, "is-danger"))).toBe("削除しています…");
+  expect(findTag({ html: removing, needle: "is-danger" })).toMatch(
+    /\sdisabled\b/,
+  );
+  expect(plainText(innerHtml({ html: removing, needle: "is-danger" }))).toBe(
+    "削除しています…",
+  );
   // 実行・検証: failed
   const failed = render("failed");
-  expect(plainText(innerHtml(failed, 'role="alert"'))).toBe(
+  expect(plainText(innerHtml({ html: failed, needle: 'role="alert"' }))).toBe(
     "コメントを削除できませんでした。もう一度「削除」を押してください。",
   );
   expect(render("idle")).not.toContain('role="alert"');
@@ -221,7 +252,7 @@ test("test_render_comment_item_when_remove_only", async () => {
   // 実行
   const html = renderCommentItem({ body: "本文", id: "c1", canRemove: true });
   // 検証
-  const buttons = findTags(html, "mdmark-comment-icon-button");
+  const buttons = findTags({ html, needle: "mdmark-comment-icon-button" });
   expect(buttons).toHaveLength(1);
   expect(buttons[0]).toContain('data-action="remove"');
 });
@@ -243,7 +274,7 @@ test("test_render_comment_marker", async () => {
   // 実行
   const html = renderCommentMarker({ quote: "<b>x</b>" });
   // 検証
-  const tag = findTag(html, "mdmark-comment-marker");
+  const tag = findTag({ html, needle: "mdmark-comment-marker" });
   expect(tag).toContain('type="button"');
   expect(tag).toContain('aria-label="コメント 「&lt;b&gt;x&lt;/b&gt;」"');
   expect(html).not.toContain("<b>");
@@ -264,7 +295,7 @@ test("test_render_comment_marker_when_merged_and_closed", async () => {
     current: true,
   });
   // 検証
-  const tag = findTag(html, "mdmark-comment-marker");
+  const tag = findTag({ html, needle: "mdmark-comment-marker" });
   expect(tag).toContain(
     'aria-label="コメント 2 件、「担当者」（選ばれていないタブの中）"',
   );
@@ -293,16 +324,16 @@ test("test_render_selection_actions", async () => {
     ],
   });
   // 検証
-  const buttons = findTags(html, 'mdmark-selection-action"');
+  const buttons = findTags({ html, needle: 'mdmark-selection-action"' });
   expect(
     buttons.map((tag) => /data-action-id="([^"]*)"/.exec(tag)?.[1]),
   ).toEqual(["ask", "translate"]);
   expect(buttons[0]).toContain('type="button"');
   expect(buttons[0]).toContain('aria-label="AI に質問"');
   expect(buttons[0]).toContain('title="AI に質問"');
-  expect(innerHtml(html, 'data-action-id="ask"')).toBe(SVG);
+  expect(innerHtml({ html, needle: 'data-action-id="ask"' })).toBe(SVG);
   expect(plainText(html)).toBe("");
-  expect(findTag(html, "mdmark-selection-actions")).not.toMatch(
+  expect(findTag({ html, needle: "mdmark-selection-actions" })).not.toMatch(
     /\sdata-wrapped\b/,
   );
 });
@@ -316,9 +347,9 @@ test("test_render_selection_actions_when_icon_missing", async () => {
     actions: [{ id: "x", label: "<b>x</b>", icon: "no-such-icon" }],
   });
   // 検証
-  const tag = findTag(html, 'data-action-id="x"');
+  const tag = findTag({ html, needle: 'data-action-id="x"' });
   expect(tag).toContain('aria-label="&lt;b&gt;x&lt;/b&gt;"');
-  expect(innerHtml(html, 'data-action-id="x"')).toBe("&lt;");
+  expect(innerHtml({ html, needle: 'data-action-id="x"' })).toBe("&lt;");
 });
 
 // wrapped なら data-wrapped を持つ（正常系）
@@ -331,5 +362,7 @@ test("test_render_selection_actions_when_wrapped", async () => {
     wrapped: true,
   });
   // 検証
-  expect(findTag(html, "mdmark-selection-actions")).toMatch(/\sdata-wrapped\b/);
+  expect(findTag({ html, needle: "mdmark-selection-actions" })).toMatch(
+    /\sdata-wrapped\b/,
+  );
 });

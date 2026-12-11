@@ -12,7 +12,7 @@ afterEach(() => {
 
 /** 手順の数だけの帯の手順 */
 const stepsOf = (count: number) =>
-  Array.from({ length: count }, (_, index) => ({
+  Array.from({ length: count }, (...[_, index]) => ({
     title: `手順 ${index + 1}`,
     text: "",
     nodes: [`n${index}`],
@@ -41,7 +41,7 @@ const setUp = async (options: { count?: number; width?: number } = {}) => {
           ? undefined
           : steps.indexOf(step as (typeof steps)[number]),
       ),
-    onStep: (_step, index) => stepped.push(index),
+    onStep: (...[_step, index]) => stepped.push(index),
   });
   const segment = (index: number) =>
     root.querySelectorAll<HTMLElement>(".map-band-seg")[index] as HTMLElement;
@@ -89,7 +89,7 @@ const press = (target: Element, dx = 0) => {
 };
 
 /** バーにキーを送る */
-const key = (target: Element, name: string) => {
+const key = ({ target, name }: { target: Element; name: string }) => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key: name, bubbles: true }),
   );
@@ -164,10 +164,10 @@ test("test_attach_band_when_keys", async () => {
   const { applied, bar } = await setUp();
   bar().focus();
   // 実行
-  key(bar(), "ArrowRight");
-  key(bar(), "ArrowRight");
-  key(bar(), "Home");
-  key(bar(), "Escape");
+  key({ target: bar(), name: "ArrowRight" });
+  key({ target: bar(), name: "ArrowRight" });
+  key({ target: bar(), name: "Home" });
+  key({ target: bar(), name: "Escape" });
   // 検証
   expect(applied).toEqual([0, 1, 0, undefined]);
   expect(document.activeElement).toBe(bar());

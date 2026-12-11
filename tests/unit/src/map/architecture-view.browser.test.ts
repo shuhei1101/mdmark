@@ -23,7 +23,7 @@ const setUp = async () => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: ARCH, data: ARCH_DATA })).html,
+    renderDoc({ markdown: mapRange({ mermaid: ARCH, data: ARCH_DATA }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -47,7 +47,7 @@ const rectOf = (element: HTMLElement | null) => {
 };
 
 /** 線の始点と終点 */
-const endsOf = (root: HTMLElement, wire: string) => {
+const endsOf = ({ root, wire }: { root: HTMLElement; wire: string }) => {
   const numbers =
     root
       .querySelector(`path.mdmark-diagram-wire[data-wire="${wire}"]`)
@@ -61,11 +61,15 @@ const endsOf = (root: HTMLElement, wire: string) => {
 };
 
 /** 点が矩形の辺の中ほどにあるか */
-const atMiddleOf = (
-  point: [number, number],
-  rect: { x: number; y: number; w: number; h: number },
-  side: "top" | "right" | "bottom" | "left",
-) => {
+const atMiddleOf = ({
+  point,
+  rect,
+  side,
+}: {
+  point: [number, number];
+  rect: { x: number; y: number; w: number; h: number };
+  side: "top" | "right" | "bottom" | "left";
+}) => {
   const expected = {
     top: [rect.x + rect.w / 2, rect.y],
     right: [rect.x + rect.w, rect.y + rect.h / 2],
@@ -110,12 +114,20 @@ test("test_attach_map_architecture", async () => {
     ),
   ).not.toBeNull();
   expect(node("hub")?.getAttribute("data-shape")).toBe("junction");
-  const r3 = endsOf(root, "r3");
-  expect(atMiddleOf(r3.start, rectOf(node("api")), "bottom")).toBe(true);
-  expect(atMiddleOf(r3.end, rectOf(node("worker")), "top")).toBe(true);
-  expect(atMiddleOf(endsOf(root, "r2").end, rectOf(node("api")), "top")).toBe(
-    true,
-  );
+  const r3 = endsOf({ root, wire: "r3" });
+  expect(
+    atMiddleOf({ point: r3.start, rect: rectOf(node("api")), side: "bottom" }),
+  ).toBe(true);
+  expect(
+    atMiddleOf({ point: r3.end, rect: rectOf(node("worker")), side: "top" }),
+  ).toBe(true);
+  expect(
+    atMiddleOf({
+      point: endsOf({ root, wire: "r2" }).end,
+      rect: rectOf(node("api")),
+      side: "top",
+    }),
+  ).toBe(true);
 });
 
 // group の辺から出る線（正常系）
@@ -132,7 +144,11 @@ test("test_attach_map_architecture_when_group_end", async () => {
   );
   expect(closed?.textContent).toContain("service 2 件");
   expect(
-    atMiddleOf(endsOf(root, "app->hub").start, rectOf(closed), "right"),
+    atMiddleOf({
+      point: endsOf({ root, wire: "app->hub" }).start,
+      rect: rectOf(closed),
+      side: "right",
+    }),
   ).toBe(true);
 });
 

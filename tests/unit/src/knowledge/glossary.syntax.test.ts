@@ -21,10 +21,13 @@ const tableTokens = async (rows: string[]) => {
 };
 
 /** 用語・意味・やめた言い方の列を持つ表のトークンの並び */
-const avoidTableTokens = async (
-  columns: [string, string, string],
-  rows: string[],
-) => {
+const avoidTableTokens = async ({
+  columns,
+  rows,
+}: {
+  columns: [string, string, string];
+  rows: string[];
+}) => {
   const { createParser } = await loadParser();
   const markdown = [
     `| ${columns.join(" | ")} |`,
@@ -188,10 +191,10 @@ test("test_glossary_rule_keeps_avoid", async () => {
 test("test_read_glossary_rows_with_avoid", async () => {
   // 準備
   const { readGlossaryRows } = await loadGlossary();
-  const tokens = await avoidTableTokens(
-    ["用語", "意味", "やめた言い方"],
-    ["| ワークスペース | 作業の配置場所 | 作業場、ワーク場, |"],
-  );
+  const tokens = await avoidTableTokens({
+    columns: ["用語", "意味", "やめた言い方"],
+    rows: ["| ワークスペース | 作業の配置場所 | 作業場、ワーク場, |"],
+  });
   // 実行
   const { rows, warning } = readGlossaryRows({
     options: {

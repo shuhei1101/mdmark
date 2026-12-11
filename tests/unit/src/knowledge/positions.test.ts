@@ -21,8 +21,13 @@ const inlineTokens = (body: string): Token[] => {
 };
 
 /** 行内のトークンの子の文字（子が無ければ空） */
-const childContent = (inline: Token | undefined, position: number) =>
-  inline?.children?.[position]?.content ?? "";
+const childContent = ({
+  inline,
+  position,
+}: {
+  inline: Token | undefined;
+  position: number;
+}) => inline?.children?.[position]?.content ?? "";
 
 /** 一致した語の、本文の行と行の中の位置 */
 type LineMatch = { line: number; start: number; end: number; word: string };
@@ -42,18 +47,20 @@ const lineMatchesOf = ({
   words: string[];
 }): LineMatch[] =>
   [...byChild].flatMap(([position, offsets]) =>
-    findWords({ text: childContent(inline, position), words }).map((found) => {
-      const from = offsets[found.start] ?? -1;
-      const to = offsets[found.end] ?? -1;
-      const row = body.slice(0, from).split("\n").length;
-      const lineStart = lineStarts[row - 1] ?? 0;
-      return {
-        line: row,
-        start: from - lineStart,
-        end: to - lineStart,
-        word: found.word,
-      };
-    }),
+    findWords({ text: childContent({ inline, position }), words }).map(
+      (found) => {
+        const from = offsets[found.start] ?? -1;
+        const to = offsets[found.end] ?? -1;
+        const row = body.slice(0, from).split("\n").length;
+        const lineStart = lineStarts[row - 1] ?? 0;
+        return {
+          line: row,
+          start: from - lineStart,
+          end: to - lineStart,
+          word: found.word,
+        };
+      },
+    ),
   );
 
 // 記法の記号を飛ばして文字を適用する（正常系）
@@ -120,16 +127,16 @@ test("test_inline_offsets", async () => {
   expect(positions).toHaveLength(2);
   // 地の文の子の各文字が、本文の同じ文字を指す
   for (const [position, offsets] of aligned.byChild) {
-    const content = childContent(inline, position);
+    const content = childContent({ inline, position });
     expect(offsets).toHaveLength(content.length + 1);
-    [...content].forEach((char, at) => {
+    [...content].forEach((...[char, at]) => {
       expect(body[offsets[at] ?? -1]).toBe(char);
     });
   }
   // 地の文の `ワークスペース` は、本文の最後の綴りを指す
   const last = aligned.byChild.get(positions[1] as number) ?? [];
   const found = findWords({
-    text: childContent(inline, positions[1] as number),
+    text: childContent({ inline, position: positions[1] as number }),
     words: ["ワークスペース"],
   });
   expect(found).toHaveLength(1);
@@ -178,8 +185,8 @@ test("test_inline_offsets_in_blocks", async () => {
   const body = BLOCKS;
   const lines = body.split("\n");
   // 各行の頭の、本文の頭からの位置
-  const lineStarts = lines.map((_, at) =>
-    lines.slice(0, at).reduce((sum, line) => sum + line.length + 1, 0),
+  const lineStarts = lines.map((...[_, at]) =>
+    lines.slice(0, at).reduce((...[sum, line]) => sum + line.length + 1, 0),
   );
   const words = ["ワークスペース", "WS", "A&B"];
   // 実行

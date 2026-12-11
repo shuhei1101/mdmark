@@ -41,7 +41,13 @@ const columnNames = (root: HTMLElement): string[] => {
 };
 
 /** 切り替えのボタンを返却する */
-const switchButton = (root: HTMLElement, mode: string): HTMLButtonElement => {
+const switchButton = ({
+  root,
+  mode,
+}: {
+  root: HTMLElement;
+  mode: string;
+}): HTMLButtonElement => {
   const button = root.querySelector<HTMLButtonElement>(
     `.mdmark-view-switch button[data-mode="${mode}"]`,
   );
@@ -82,7 +88,7 @@ test("test_draw_view", async () => {
   expect(el.textContent).toContain("<script>alert(1)</script>設計");
   expect(el.querySelector("script")).toBeNull();
   // 実行
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   // 検証
   expect(el.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
     false,
@@ -90,7 +96,9 @@ test("test_draw_view", async () => {
   expect(el.querySelector<HTMLElement>(".mdmark-view-board")?.hidden).toBe(
     true,
   );
-  expect(switchButton(el, "table").getAttribute("aria-pressed")).toBe("true");
+  expect(
+    switchButton({ root: el, mode: "table" }).getAttribute("aria-pressed"),
+  ).toBe("true");
 });
 
 // 表形式の絞り込みはボードに該当せず、戻すと残っている（正常系）
@@ -120,11 +128,11 @@ test("test_draw_view_when_filtered", async () => {
   // 検証
   expect(visibleRows(el)).toBe(2);
   // 実行
-  switchButton(el, "board").click();
+  switchButton({ root: el, mode: "board" }).click();
   // 検証
   expect(el.querySelectorAll(".mdmark-view-card")).toHaveLength(5);
   // 実行
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   // 検証
   expect(visibleRows(el)).toBe(2);
 });
@@ -235,7 +243,7 @@ test("test_attach_view_when_board_disabled", async () => {
   // 実行
   detachers.push(attachView(view));
   // 検証
-  const board = switchButton(view, "board");
+  const board = switchButton({ root: view, mode: "board" });
   expect(board.disabled).toBe(true);
   expect(board.getAttribute("aria-describedby")).toBe("w1");
   expect(view.querySelector<HTMLElement>(".mdmark-view-table")?.hidden).toBe(
@@ -261,7 +269,7 @@ test("test_draw_view_when_item_clicked", async () => {
   );
   // 実行
   el.querySelector<HTMLElement>('.mdmark-view-card[data-key="K2"]')?.click();
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   el.querySelector<HTMLElement>(
     '.mdmark-view-table tbody tr[data-key="K3"]',
   )?.dispatchEvent(
@@ -288,7 +296,13 @@ const starCard = (item: { key: string; values: Record<string, string> }) => {
 };
 
 /** ボードのカード（`li`）を項目のキーで返却する */
-const boardCard = (el: HTMLElement, key: string): HTMLElement => {
+const boardCard = ({
+  el,
+  key,
+}: {
+  el: HTMLElement;
+  key: string;
+}): HTMLElement => {
   const card = el.querySelector<HTMLElement>(
     `.mdmark-view-board li[data-key="${key}"]`,
   );
@@ -329,12 +343,16 @@ test("test_draw_view_when_card_rendered", async () => {
       } as Parameters<typeof drawView>[0]["hooks"],
     }),
   );
-  boardCard(el, "T1").querySelector<HTMLButtonElement>(".app-star")?.click();
+  boardCard({ el, key: "T1" })
+    .querySelector<HTMLButtonElement>(".app-star")
+    ?.click();
   // 検証
   for (const key of KEYS) {
-    expect(boardCard(el, key).querySelector("div.app-card")).not.toBeNull();
+    expect(boardCard({ el, key }).querySelector("div.app-card")).not.toBeNull();
   }
-  expect(boardCard(el, "T2").getAttribute("aria-current")).toBe("true");
+  expect(boardCard({ el, key: "T2" }).getAttribute("aria-current")).toBe(
+    "true",
+  );
   expect(clicked).toEqual([]);
 });
 
@@ -361,7 +379,13 @@ const slotView = async (): Promise<HTMLElement> => {
 };
 
 /** 差し込む場所を項目のキーで返却する */
-const cardBody = (view: HTMLElement, key: string): HTMLElement => {
+const cardBody = ({
+  view,
+  key,
+}: {
+  view: HTMLElement;
+  key: string;
+}): HTMLElement => {
   const body = view.querySelector<HTMLElement>(
     `.mdmark-view-card-body[data-key="${key}"]`,
   );
@@ -394,9 +418,11 @@ test("test_fill_card_slots", async () => {
     renderCard,
   });
   // 検証
-  expect(cardBody(view, "T1").querySelector("div.app-card")).not.toBeNull();
-  expect(cardBody(view, "T2").textContent).toBe("<b>x</b>");
-  expect(cardBody(view, "T2").querySelector("b")).toBeNull();
+  expect(
+    cardBody({ view, key: "T1" }).querySelector("div.app-card"),
+  ).not.toBeNull();
+  expect(cardBody({ view, key: "T2" }).textContent).toBe("<b>x</b>");
+  expect(cardBody({ view, key: "T2" }).querySelector("b")).toBeNull();
   expect(calls).toContainEqual({ key: "T1", values: ITEMS[0] });
 });
 
@@ -427,12 +453,14 @@ test("test_fill_card_slots_when_failed", async () => {
   // 検証
   for (const key of ["T1", "T2"]) {
     expect(
-      cardBody(view, key).querySelector("p.mdmark-view-card-title"),
+      cardBody({ view, key }).querySelector("p.mdmark-view-card-title"),
     ).not.toBeNull();
-    expect(cardBody(view, key).querySelector("dl")).not.toBeNull();
+    expect(cardBody({ view, key }).querySelector("dl")).not.toBeNull();
   }
   expect(consoleError).toHaveBeenCalledTimes(2);
-  expect(cardBody(view, "T3").querySelector("div.app-card")).not.toBeNull();
+  expect(
+    cardBody({ view, key: "T3" }).querySelector("div.app-card"),
+  ).not.toBeNull();
   consoleError.mockRestore();
 });
 
@@ -455,7 +483,7 @@ test("test_select_view_item", async () => {
       >[0]["hooks"],
     }),
   );
-  switchButton(el, "table").click();
+  switchButton({ root: el, mode: "table" }).click();
   el.querySelector<HTMLButtonElement>("button.mdmark-filter")?.click();
   const drawer = el.querySelector<HTMLElement>(".mdmark-filter-drawer");
   const label = [...(drawer?.querySelectorAll("label") ?? [])].find(
@@ -472,7 +500,9 @@ test("test_select_view_item", async () => {
   selectViewItem({ el, key: "T3" });
   // 検証
   expect(selectedKeys(el).sort()).toEqual(["li:T3", "tr:T3"]);
-  expect(switchButton(el, "table").getAttribute("aria-pressed")).toBe("true");
+  expect(
+    switchButton({ root: el, mode: "table" }).getAttribute("aria-pressed"),
+  ).toBe("true");
   expect(visibleRows(el)).toBe(shownBefore);
   expect(document.activeElement).toBe(row);
   expect(el.querySelector(":scope > .mdmark")).toBe(root);
@@ -518,18 +548,22 @@ test("test_draw_view_when_board_options", async () => {
 });
 
 /** 横にはみ出す 8 列のボードの項目（状態ごとに 1 件） */
-const WIDE_ITEMS = Array.from({ length: 8 }, (_, index) => ({
+const WIDE_ITEMS = Array.from({ length: 8 }, (...[_, index]) => ({
   タイトル: `項目 ${index + 1}`,
   状態: `工程 ${index + 1}`,
   担当: "佐藤",
 }));
 
 /** ポインターのイベントを送る */
-const pointer = (
-  target: Element,
-  type: string,
-  at: { x: number; y: number; pointerType?: string },
-): void => {
+const pointer = ({
+  target,
+  type,
+  at,
+}: {
+  target: Element;
+  type: string;
+  at: { x: number; y: number; pointerType?: string };
+}): void => {
   target.dispatchEvent(
     new PointerEvent(type, {
       bubbles: true,
@@ -550,10 +584,18 @@ const dragLeft = (target: Element, dx: number, pointerType = "mouse"): void => {
   const rect = target.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
-  pointer(target, "pointerdown", { x: x, y: y, pointerType });
-  pointer(target, "pointermove", { x: x - dx / 2, y: y, pointerType });
-  pointer(target, "pointermove", { x: x - dx, y: y, pointerType });
-  pointer(target, "pointerup", { x: x - dx, y: y, pointerType });
+  pointer({ target, type: "pointerdown", at: { x: x, y: y, pointerType } });
+  pointer({
+    target,
+    type: "pointermove",
+    at: { x: x - dx / 2, y: y, pointerType },
+  });
+  pointer({
+    target,
+    type: "pointermove",
+    at: { x: x - dx, y: y, pointerType },
+  });
+  pointer({ target, type: "pointerup", at: { x: x - dx, y: y, pointerType } });
 };
 
 /** 幅 600px の要素に 8 列のボードを描く */
@@ -589,7 +631,7 @@ test("test_draw_view_when_drag_scroll", async () => {
   // 準備
   const clicks: string[] = [];
   const el = await wideBoard({
-    keys: WIDE_ITEMS.map((_, index) => `W${index + 1}`),
+    keys: WIDE_ITEMS.map((...[_, index]) => `W${index + 1}`),
     onItemClick: (key: string) => clicks.push(key),
     dragScroll: true,
   });
@@ -597,7 +639,7 @@ test("test_draw_view_when_drag_scroll", async () => {
   if (!board) {
     throw new Error("ボードがありません");
   }
-  const card = boardCard(el, "W1");
+  const card = boardCard({ el, key: "W1" });
   // 実行
   const before = board.scrollLeft;
   dragLeft(columnBackground(el), 200);
@@ -643,10 +685,22 @@ test("test_attach_board_drag_scroll", async () => {
     const rect = head.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    pointer(head, "pointerdown", { x: x, y: y, pointerType });
-    pointer(head, "pointermove", { x: x - 120, y: y, pointerType });
+    pointer({
+      target: head,
+      type: "pointerdown",
+      at: { x: x, y: y, pointerType },
+    });
+    pointer({
+      target: head,
+      type: "pointermove",
+      at: { x: x - 120, y: y, pointerType },
+    });
     const dragging = board.hasAttribute("data-dragging");
-    pointer(head, "pointerup", { x: x - 120, y: y, pointerType });
+    pointer({
+      target: head,
+      type: "pointerup",
+      at: { x: x - 120, y: y, pointerType },
+    });
     expect(dragging).toBe(true);
     expect(board.scrollLeft).toBe(120);
     expect(board.hasAttribute("data-dragging")).toBe(false);

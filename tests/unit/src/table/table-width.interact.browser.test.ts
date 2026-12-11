@@ -51,7 +51,13 @@ const CONTENT_TABLE = [
 ].join("\n");
 
 /** 描く先の要素の幅を決める */
-const setRootWidth = (root: HTMLElement, width: number): void => {
+const setRootWidth = ({
+  root,
+  width,
+}: {
+  root: HTMLElement;
+  width: number;
+}): void => {
   root.style.boxSizing = "border-box";
   root.style.width = `${width}px`;
 };
@@ -84,7 +90,13 @@ const tableParts = (
 };
 
 /** セルの中に文字を折り返さずに置いたときの幅に、余白と罫線と 2px を足して切り上げる */
-const expectedWidth = (cell: HTMLElement, text: string): number => {
+const expectedWidth = ({
+  cell,
+  text,
+}: {
+  cell: HTMLElement;
+  text: string;
+}): number => {
   const probe = document.createElement("span");
   probe.style.cssText =
     "position:absolute;visibility:hidden;white-space:nowrap";
@@ -133,8 +145,11 @@ test("test_measure_columns", async () => {
   if (!bodyCells?.[0] || !bodyCells[1]) {
     throw new Error("本文のセルが無い");
   }
-  const longest = expectedWidth(bodyCells[0], "abcdef");
-  const longestWord = expectedWidth(bodyCells[1], "hello-world");
+  const longest = expectedWidth({ cell: bodyCells[0], text: "abcdef" });
+  const longestWord = expectedWidth({
+    cell: bodyCells[1],
+    text: "hello-world",
+  });
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証
@@ -149,7 +164,7 @@ test("test_measure_columns_when_rows_limited", async () => {
   // 準備
   addStyles();
   const { measureColumns, MEASURE_ROWS } = await loadTableWidth();
-  const rows = Array.from({ length: MEASURE_ROWS + 1 }, (_, index) =>
+  const rows = Array.from({ length: MEASURE_ROWS + 1 }, (...[_, index]) =>
     index === MEASURE_ROWS ? `| ${wide(60)} |` : "| あ |",
   );
   const { root } = createRoot(["| 列 |", "| --- |", ...rows, ""].join("\n"));
@@ -158,7 +173,7 @@ test("test_measure_columns_when_rows_limited", async () => {
   if (!lastCell) {
     throw new Error("201 行目のセルが無い");
   }
-  const longLine = expectedWidth(lastCell, wide(60));
+  const longLine = expectedWidth({ cell: lastCell, text: wide(60) });
   // 実行
   const [column] = measureColumns({ table, headCells });
   // 検証
@@ -198,16 +213,16 @@ test("test_measure_columns_when_hidden_text", async () => {
   head0.innerHTML = `<span class="mdmark-th">${termHtml("名前", meaning)}</span>`;
   cell0.innerHTML = termHtml("ab", meaning, true);
   cell1.innerHTML = `cd<sup class="mdmark-fn-ref"><a class="mdmark-fn-link"><span class="mdmark-visually-hidden">脚注 </span>1</a><span class="mdmark-fn-tip">${meaning}</span></sup>`;
-  const head = expectedWidth(head0, "名前");
-  const longest0 = Math.max(head, expectedWidth(cell0, "ab"));
+  const head = expectedWidth({ cell: head0, text: "名前" });
+  const longest0 = Math.max(head, expectedWidth({ cell: cell0, text: "ab" }));
   const longest1 = Math.max(
-    expectedWidth(head1, "列"),
-    expectedElementWidth(
-      cell1,
-      'cd<sup class="mdmark-fn-ref"><a class="mdmark-fn-link">1</a></sup>',
-    ),
+    expectedWidth({ cell: head1, text: "列" }),
+    expectedElementWidth({
+      cell: cell1,
+      html: 'cd<sup class="mdmark-fn-ref"><a class="mdmark-fn-link">1</a></sup>',
+    }),
   );
-  const meaningWidth = expectedWidth(cell0, meaning);
+  const meaningWidth = expectedWidth({ cell: cell0, text: meaning });
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証
@@ -222,7 +237,13 @@ test("test_measure_columns_when_hidden_text", async () => {
 });
 
 /** セルの中に要素を折り返さずに置いたときの幅に、余白と罫線と 2px を足して切り上げる */
-const expectedElementWidth = (cell: HTMLElement, html: string): number => {
+const expectedElementWidth = ({
+  cell,
+  html,
+}: {
+  cell: HTMLElement;
+  html: string;
+}): number => {
   const probe = document.createElement("span");
   probe.style.cssText =
     "position:absolute;visibility:hidden;white-space:nowrap";
@@ -268,11 +289,14 @@ test("test_measure_columns_when_inline_code", async () => {
   const [cell0, cell1] = requireCells([
     ...(table.tBodies[0]?.rows[0]?.cells ?? []),
   ]);
-  const longest = expectedElementWidth(cell0, `<code>${code}</code>`);
-  const longestWord = expectedElementWidth(
-    cell1,
-    "<code>long_word_in_code</code>",
-  );
+  const longest = expectedElementWidth({
+    cell: cell0,
+    html: `<code>${code}</code>`,
+  });
+  const longestWord = expectedElementWidth({
+    cell: cell1,
+    html: "<code>long_word_in_code</code>",
+  });
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証
@@ -335,10 +359,13 @@ const recordMeasureCalls = (): MeasureCall[] => {
 };
 
 /** 記録の中で、最初と最後に `kind` が出た位置 */
-const firstAndLast = (
-  calls: MeasureCall[],
-  kind: MeasureCall,
-): { first: number; last: number } => ({
+const firstAndLast = ({
+  calls,
+  kind,
+}: {
+  calls: MeasureCall[];
+  kind: MeasureCall;
+}): { first: number; last: number } => ({
   first: calls.indexOf(kind),
   last: calls.lastIndexOf(kind),
 });
@@ -365,15 +392,18 @@ test("test_measure_columns_when_batched", async () => {
   if (!bodyCells?.[0] || !bodyCells[1]) {
     throw new Error("本文のセルが無い");
   }
-  const longest = expectedWidth(bodyCells[0], "abcdef");
-  const longestWord = expectedWidth(bodyCells[1], "hello-world");
+  const longest = expectedWidth({ cell: bodyCells[0], text: "abcdef" });
+  const longestWord = expectedWidth({
+    cell: bodyCells[1],
+    text: "hello-world",
+  });
   const calls = recordMeasureCalls();
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証
-  const appended = firstAndLast(calls, "append");
-  const rects = firstAndLast(calls, "rect");
-  const removed = firstAndLast(calls, "remove");
+  const appended = firstAndLast({ calls, kind: "append" });
+  const rects = firstAndLast({ calls, kind: "rect" });
+  const removed = firstAndLast({ calls, kind: "remove" });
   expect(appended.first).toBeGreaterThanOrEqual(0);
   expect(rects.first).toBeGreaterThanOrEqual(0);
   expect(removed.first).toBeGreaterThanOrEqual(0);
@@ -391,14 +421,14 @@ test("test_attach_auto_column_widths", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(CONTENT_TABLE);
-  setRootWidth(root, 1280);
+  setRootWidth({ root, width: 1280 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   const body = table.tBodies[0]?.rows[0]?.cells;
   if (!body?.[3] || !body[4]) {
     throw new Error("本文の行が無い");
   }
-  const nameWidth = expectedWidth(body[3], wide(6));
-  const stepWidth = expectedWidth(body[4], wide(10));
+  const nameWidth = expectedWidth({ cell: body[3], text: wide(6) });
+  const stepWidth = expectedWidth({ cell: body[4], text: wide(10) });
   // 実行
   const handle = attachAutoColumnWidths({
     table,
@@ -437,7 +467,7 @@ test("test_attach_auto_column_widths_when_resized_container", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(CONTENT_TABLE);
-  setRootWidth(root, 1280);
+  setRootWidth({ root, width: 1280 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   const onApply = vi.fn();
   const handle = attachAutoColumnWidths({
@@ -464,7 +494,10 @@ test("test_attach_auto_column_widths_when_resized_container", async () => {
   handle.refresh();
   // 検証
   expect(first.style.getPropertyValue("--mdmark-auto-width")).toBe("");
-  const sum = headCells.reduce((total, cell) => total + cell.offsetWidth, 0);
+  const sum = headCells.reduce(
+    (...[total, cell]) => total + cell.offsetWidth,
+    0,
+  );
   expect(
     Number.parseFloat(
       table.style.getPropertyValue("--mdmark-auto-table-width"),
@@ -477,7 +510,7 @@ test("test_attach_auto_column_widths_when_resized_container", async () => {
   // 検証: 決め直さない
   expect(onApply).not.toHaveBeenCalled();
   // 実行: 幅を 900px にする
-  setRootWidth(root, 900);
+  setRootWidth({ root, width: 900 });
   // 検証: 決め直し、説明の列が 45em になる
   await vi.waitFor(() => {
     expect(onApply).toHaveBeenCalled();
@@ -491,7 +524,7 @@ test("test_attach_auto_column_widths_when_columns_toggled", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(CONTENT_TABLE);
-  setRootWidth(root, 1280);
+  setRootWidth({ root, width: 1280 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   const handle = attachAutoColumnWidths({
     table,
@@ -532,14 +565,14 @@ test("test_attach_auto_column_widths_when_columns_toggled", async () => {
       table.style.getPropertyValue("--mdmark-auto-table-width"),
     ),
   ).toBe(
-    shown.reduce((sum, column) => sum + autoWidthOf(headCells[column]), 0),
+    shown.reduce((...[sum, column]) => sum + autoWidthOf(headCells[column]), 0),
   );
   // 実行: 手順の列を出す
   setStepHidden(false);
   handle.columnsChanged();
   // 検証: 手順の列は隠す前の幅で、各列の幅は隠す前と同じ
   expect(autoWidthOf(headCells[4])).toBe(stepWidth);
-  headCells.forEach((cell, column) => {
+  headCells.forEach((...[cell, column]) => {
     expect(
       Math.abs(cell.offsetWidth - (before[column] ?? 0)),
     ).toBeLessThanOrEqual(1);
@@ -552,7 +585,7 @@ test("test_attach_auto_column_widths_when_hidden", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(CONTENT_TABLE);
-  setRootWidth(root, 1280);
+  setRootWidth({ root, width: 1280 });
   const panel = document.createElement("div");
   panel.hidden = true;
   root.prepend(panel);
@@ -589,7 +622,7 @@ test("test_attach_auto_column_widths_when_detached", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(CONTENT_TABLE);
-  setRootWidth(root, 1280);
+  setRootWidth({ root, width: 1280 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   const onApply = vi.fn();
@@ -609,7 +642,7 @@ test("test_attach_auto_column_widths_when_detached", async () => {
   // 実行: 取り除いた後に、包む要素の幅とピン止めのボタンの hidden を変える
   handle.detach();
   onApply.mockClear();
-  setRootWidth(root, 900);
+  setRootWidth({ root, width: 900 });
   showPins(root);
   await nextFrames();
   // 検証
@@ -629,7 +662,7 @@ test("test_attach_auto_column_widths_when_detached", async () => {
 const plainTable = (count: number): string => {
   const columns = Array.from(
     { length: count },
-    (_, index) => `列 ${index + 1}`,
+    (...[_, index]) => `列 ${index + 1}`,
   );
   const line = (cells: string[]): string => `| ${cells.join(" | ")} |`;
   return [
@@ -678,7 +711,7 @@ const expectHeadToolsFit = (headCells: HTMLTableCellElement[]): void => {
 
 /** 見出しのセルに、描いた後の表と同じ並べ替え・ピン止めのボタンとつまみを入れる（ピン止めのボタンは `hidden`） */
 const insertHeadTools = (headCells: HTMLTableCellElement[]): void => {
-  headCells.forEach((cell, column) => {
+  headCells.forEach((...[cell, column]) => {
     cell.innerHTML = renderTableTools({
       id: "t",
       column,
@@ -701,7 +734,7 @@ test("test_attach_auto_column_widths_when_head_tools_wider", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(plainTable(10));
-  setRootWidth(root, 320);
+  setRootWidth({ root, width: 320 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   showPins(root);
@@ -729,7 +762,7 @@ test("test_attach_auto_column_widths_when_pin_hidden", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(plainTable(3));
-  setRootWidth(root, 1200);
+  setRootWidth({ root, width: 1200 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   expect(
@@ -755,7 +788,7 @@ test("test_attach_auto_column_widths_when_pin_hidden", async () => {
     expect(table.hasAttribute("data-auto-width")).toBe(true);
   });
   onApply.mockClear();
-  setRootWidth(root, 120);
+  setRootWidth({ root, width: 120 });
   await vi.waitFor(() => {
     expect(onApply).toHaveBeenCalled();
   });
@@ -784,19 +817,19 @@ test("test_attach_auto_column_widths_when_fits_without_pin", async () => {
   showPins(root);
   const measures = measureColumns({ table, headCells });
   const sum = (values: number[]): number =>
-    values.reduce((total, value) => total + value, 0);
+    values.reduce((...[total, value]) => total + value, 0);
   const withPin = sum(
     measures.map((measure) => Math.max(measure.head, measure.longest)),
   );
   const bare = sum(measures.map((measure) => measure.longest));
   // 包む要素の幅が、表の左右の枠線と列の数の 1px を足した 2 つの合計の間になる幅
   const probeWidth = 1000;
-  setRootWidth(root, probeWidth);
+  setRootWidth({ root, width: probeWidth });
   const outside = probeWidth - scroller.clientWidth;
-  setRootWidth(
+  setRootWidth({
     root,
-    Math.floor((withPin + bare) / 2) + measures.length + 2 + outside,
-  );
+    width: Math.floor((withPin + bare) / 2) + measures.length + 2 + outside,
+  });
   // 実行
   const handle = attachAutoColumnWidths({
     table,
@@ -829,7 +862,7 @@ test("test_attach_auto_column_widths_when_batched", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(plainTable(10));
-  setRootWidth(root, 320);
+  setRootWidth({ root, width: 320 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   showPins(root);
@@ -849,9 +882,9 @@ test("test_attach_auto_column_widths_when_batched", async () => {
   detachers.push(handle.detach);
   // 検証
   expect(table.hasAttribute("data-auto-width")).toBe(true);
-  const appended = firstAndLast(recorded, "append");
-  const rects = firstAndLast(recorded, "rect");
-  const headWidths = firstAndLast(recorded, "head-width");
+  const appended = firstAndLast({ calls: recorded, kind: "append" });
+  const rects = firstAndLast({ calls: recorded, kind: "rect" });
+  const headWidths = firstAndLast({ calls: recorded, kind: "head-width" });
   expect(appended.first).toBeGreaterThanOrEqual(0);
   expect(rects.first).toBeGreaterThanOrEqual(0);
   expect(headWidths.first).toBeGreaterThanOrEqual(0);
@@ -884,7 +917,7 @@ test("test_attach_auto_column_widths_when_content_width", async () => {
       "<!-- /table -->",
     ].join("\n"),
   );
-  setRootWidth(root, 600);
+  setRootWidth({ root, width: 600 });
   addCodeStyle(root);
   const { wrapper, table, scroller, headCells } = tableParts(root);
   wrapper.setAttribute("data-long", "1");
@@ -921,7 +954,7 @@ test("test_attach_auto_column_widths_when_decided", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(CONTENT_TABLE);
-  setRootWidth(root, 1280);
+  setRootWidth({ root, width: 1280 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   const calls: string[] = [];
@@ -949,7 +982,7 @@ test("test_attach_auto_column_widths_when_decided", async () => {
   expect(calls).toEqual(["apply", "apply"]);
   // 実行・検証: 包む要素の幅を変えた後に 1 回呼ぶ
   calls.length = 0;
-  setRootWidth(root, 900);
+  setRootWidth({ root, width: 900 });
   await vi.waitFor(() => {
     expect(calls.filter((call) => call === "decided")).toHaveLength(1);
   });
@@ -994,7 +1027,7 @@ test("test_measure_columns_when_input_cells", async () => {
   if (!cells) {
     throw new Error("本文のセルが無い");
   }
-  INPUT_CELLS.forEach((html, index) => {
+  INPUT_CELLS.forEach((...[html, index]) => {
     const cell = cells[index];
     if (cell) {
       cell.innerHTML = html;
@@ -1010,7 +1043,8 @@ test("test_measure_columns_when_input_cells", async () => {
     Number.parseFloat(selectStyle.paddingRight) +
     Number.parseFloat(selectStyle.borderLeftWidth) +
     Number.parseFloat(selectStyle.borderRightWidth);
-  const expected = expectedWidth(cells[2], "固有名詞（人名）") + control;
+  const expected =
+    expectedWidth({ cell: cells[2], text: "固有名詞（人名）" }) + control;
   // 実行
   const columns = measureColumns({ table, headCells });
   style.remove();
@@ -1048,7 +1082,7 @@ test("test_measure_columns_when_pin_hidden", async () => {
   }).map((column) => column.headBare);
   // 検証
   expect(hiddenHeads).toEqual(shownHeads);
-  bareHeads.forEach((bare, index) => {
+  bareHeads.forEach((...[bare, index]) => {
     expect(bare).toBeLessThan(hiddenHeads[index] ?? 0);
   });
   expect(
@@ -1067,11 +1101,11 @@ test("test_attach_auto_column_widths_when_boundary_width", async () => {
   const { wrapper, table, scroller, headCells } = tableParts(root);
   insertHeadTools(headCells);
   const minimum = measureColumns({ table, headCells }).reduce(
-    (sum, column) => sum + column.head,
+    (...[sum, column]) => sum + column.head,
     0,
   );
   // 最小の幅の合計より 1px 狭くし、描いた直後に表がはみ出してピン止めのボタンが出る幅にする
-  setRootWidth(root, minimum - 1);
+  setRootWidth({ root, width: minimum - 1 });
   const onDecided = vi.fn();
   // 表の操作と同じく、幅を入れた後に表がはみ出すかでピン止めのボタンを出し入れする
   const onApply = vi.fn((): void => {
@@ -1098,7 +1132,7 @@ test("test_attach_auto_column_widths_when_boundary_width", async () => {
   });
   await nextFrames();
   for (const step of [1, 2, 3]) {
-    setRootWidth(root, minimum - 1 - step);
+    setRootWidth({ root, width: minimum - 1 - step });
     await vi.waitFor(() => {
       expect(onDecided.mock.calls.length).toBeGreaterThanOrEqual(1 + step);
     });
@@ -1134,7 +1168,7 @@ test("test_attach_auto_column_widths_when_redistributed", async () => {
   addStyles();
   const { attachAutoColumnWidths } = await loadTableWidth();
   const { root } = createRoot(CONTENT_TABLE);
-  setRootWidth(root, 1280);
+  setRootWidth({ root, width: 1280 });
   const { wrapper, table, scroller, headCells } = tableParts(root);
   const handle = attachAutoColumnWidths({
     table,
@@ -1153,7 +1187,7 @@ test("test_attach_auto_column_widths_when_redistributed", async () => {
   for (const row of table.rows) {
     row.cells[5]?.classList.add("is-narrow-hidden");
   }
-  setRootWidth(root, 700);
+  setRootWidth({ root, width: 700 });
   handle.redistribute();
   // 検証: 表の幅の合計が見える幅から枠線と列の数の 1px を引いた幅以下
   const tableWidth = Number.parseFloat(
@@ -1172,7 +1206,7 @@ test("test_measure_columns_when_code_wrapped", async () => {
   const { wrapTableCodes } = await loadCodeWrap();
   const code = Array.from(
     { length: 120 },
-    (_, i) => "abcdefghij0123456789"[i % 20],
+    (...[_, i]) => "abcdefghij0123456789"[i % 20],
   ).join("");
   const { root } = createRoot(
     ["| コード |", "| --- |", `| \`${code}\` |`, ""].join("\n"),
@@ -1181,8 +1215,14 @@ test("test_measure_columns_when_code_wrapped", async () => {
   wrapTableCodes(root);
   const { table, headCells } = tableParts(root);
   const [cell0] = requireCells([table.tBodies[0]?.rows[0]?.cells[0]]);
-  const part = expectedElementWidth(cell0, `<code>${code.slice(0, 32)}</code>`);
-  const whole = expectedElementWidth(cell0, `<code>${code}</code>`);
+  const part = expectedElementWidth({
+    cell: cell0,
+    html: `<code>${code.slice(0, 32)}</code>`,
+  });
+  const whole = expectedElementWidth({
+    cell: cell0,
+    html: `<code>${code}</code>`,
+  });
   // 実行
   const columns = measureColumns({ table, headCells });
   // 検証

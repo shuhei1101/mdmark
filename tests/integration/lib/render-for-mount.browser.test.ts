@@ -45,7 +45,7 @@ const MARKDOWN = [
   "",
   "<!-- /table -->",
   "",
-  wrapDirective("param", STRENGTH_TEXT),
+  wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
   "",
 ].join("\n");
 

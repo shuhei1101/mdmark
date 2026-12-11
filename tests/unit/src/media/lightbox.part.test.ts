@@ -5,8 +5,8 @@ import { findTag, findTags, innerHtml, plainText } from "../../helpers/html.ts";
 const loadLightbox = () => import("../../../../src/media/lightbox.part.ts");
 
 /** スクリーンリーダー向けの名前が `label` のボタンの開始タグを返却する */
-const toolTag = (html: string, label: string): string => {
-  return findTag(html, `aria-label="${label}"`);
+const toolTag = ({ html, label }: { html: string; label: string }): string => {
+  return findTag({ html, needle: `aria-label="${label}"` });
 };
 
 /** 開始タグが `disabled` を持つか */
@@ -30,11 +30,11 @@ test("test_render_lightbox", async () => {
   expect(
     html.startsWith('<dialog class="mdmark-lightbox" aria-label="画像の拡大">'),
   ).toBe(true);
-  expect(isDisabled(toolTag(html, "前の画像"))).toBe(false);
-  expect(isDisabled(toolTag(html, "次の画像"))).toBe(false);
-  expect(plainText(innerHtml(html, 'class="mdmark-lightbox-count"'))).toBe(
-    "3 / 15",
-  );
+  expect(isDisabled(toolTag({ html, label: "前の画像" }))).toBe(false);
+  expect(isDisabled(toolTag({ html, label: "次の画像" }))).toBe(false);
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-lightbox-count"' })),
+  ).toBe("3 / 15");
   expect(html).not.toContain('data-group="pan"');
 });
 
@@ -56,10 +56,10 @@ test("test_render_lightbox_when_edge", async () => {
     total: 15,
   });
   // 検証
-  expect(isDisabled(toolTag(first, "前の画像"))).toBe(true);
-  expect(isDisabled(toolTag(first, "次の画像"))).toBe(false);
-  expect(isDisabled(toolTag(last, "前の画像"))).toBe(false);
-  expect(isDisabled(toolTag(last, "次の画像"))).toBe(true);
+  expect(isDisabled(toolTag({ html: first, label: "前の画像" }))).toBe(true);
+  expect(isDisabled(toolTag({ html: first, label: "次の画像" }))).toBe(false);
+  expect(isDisabled(toolTag({ html: last, label: "前の画像" }))).toBe(false);
+  expect(isDisabled(toolTag({ html: last, label: "次の画像" }))).toBe(true);
 });
 
 // 1 枚なら切り替えのボタンと枚数を出さない（正常系）
@@ -75,7 +75,7 @@ test("test_render_lightbox_when_single", async () => {
     total: 1,
   });
   // 検証
-  expect(findTags(html, "mdmark-lightbox-nav")).toHaveLength(0);
+  expect(findTags({ html, needle: "mdmark-lightbox-nav" })).toHaveLength(0);
 });
 
 // 上限の倍率で拡大を押せなくする（正常系）
@@ -91,10 +91,10 @@ test("test_render_lightbox_when_max", async () => {
     zoom: 5,
   });
   // 検証
-  expect(isDisabled(toolTag(html, "拡大"))).toBe(true);
-  expect(plainText(innerHtml(html, 'class="mdmark-lightbox-zoom"'))).toBe(
-    "500%",
-  );
+  expect(isDisabled(toolTag({ html, label: "拡大" }))).toBe(true);
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-lightbox-zoom"' })),
+  ).toBe("500%");
   expect(html).not.toContain('data-group="pan"');
 });
 

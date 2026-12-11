@@ -41,7 +41,7 @@ const createState = (overrides: Partial<SideTocState> = {}): SideTocState => {
 const filler = (count = 30): string => {
   return Array.from(
     { length: count },
-    (_, index) => `段落 ${index + 1}\n`,
+    (...[_, index]) => `段落 ${index + 1}\n`,
   ).join("\n");
 };
 
@@ -60,10 +60,13 @@ const currentBars = (aside: HTMLElement): boolean[] => {
 };
 
 /** 右側の目次の中の要素を返却する（無ければ例外） */
-const find = <T extends HTMLElement>(
-  aside: HTMLElement,
-  selector: string,
-): T => {
+const find = <T extends HTMLElement>({
+  aside,
+  selector,
+}: {
+  aside: HTMLElement;
+  selector: string;
+}): T => {
   const element = aside.querySelector<T>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
@@ -72,7 +75,13 @@ const find = <T extends HTMLElement>(
 };
 
 /** 本文の中の要素を返却する（無ければ例外） */
-const queryContent = (root: HTMLElement, selector: string): HTMLElement => {
+const queryContent = ({
+  root,
+  selector,
+}: {
+  root: HTMLElement;
+  selector: string;
+}): HTMLElement => {
   const element = root.querySelector<HTMLElement>(selector);
   if (!element) {
     throw new Error(`要素が無い: ${selector}`);
@@ -81,7 +90,13 @@ const queryContent = (root: HTMLElement, selector: string): HTMLElement => {
 };
 
 /** セクションの ID の開閉のボタンの `aria-expanded` を、指定した順に返却する */
-const expandedStates = (root: HTMLElement, ids: string[]): string[] => {
+const expandedStates = ({
+  root,
+  ids,
+}: {
+  root: HTMLElement;
+  ids: string[];
+}): string[] => {
   return ids.map(
     (id) =>
       root
@@ -238,9 +253,18 @@ test("test_attach_side_toc_when_toggled", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const toggle = find<HTMLButtonElement>(aside, ".mdmark-side-toc-toggle");
-  const pin = find<HTMLButtonElement>(aside, ".mdmark-side-toc-pin");
-  const panel = find<HTMLElement>(aside, ".mdmark-side-toc-panel");
+  const toggle = find<HTMLButtonElement>({
+    aside,
+    selector: ".mdmark-side-toc-toggle",
+  });
+  const pin = find<HTMLButtonElement>({
+    aside,
+    selector: ".mdmark-side-toc-pin",
+  });
+  const panel = find<HTMLElement>({
+    aside,
+    selector: ".mdmark-side-toc-panel",
+  });
   // 実行・検証
   toggle.click();
   expect(aside.hasAttribute("data-open")).toBe(true);
@@ -299,18 +323,18 @@ test("test_attach_side_toc_when_link_into_closed_section", async () => {
   const scrollIntoView = vi
     .spyOn(Element.prototype, "scrollIntoView")
     .mockImplementation(() => {});
-  const link = find<HTMLAnchorElement>(
-    result.aside as HTMLElement,
-    'a[href="#注意"]',
-  );
+  const link = find<HTMLAnchorElement>({
+    aside: result.aside as HTMLElement,
+    selector: 'a[href="#注意"]',
+  });
   const click = new MouseEvent("click", { bubbles: true, cancelable: true });
   // 実行
   link.dispatchEvent(click);
   // 検証
-  const body = queryContent(root, '[id="section-導入"]');
+  const body = queryContent({ root, selector: '[id="section-導入"]' });
   expect(body.hasAttribute("hidden")).toBe(false);
   expect(scrollIntoView.mock.contexts).toContain(
-    queryContent(root, '[id="注意"]'),
+    queryContent({ root, selector: '[id="注意"]' }),
   );
   expect(click.defaultPrevented).toBe(false);
 });
@@ -340,21 +364,23 @@ test("test_attach_side_toc_when_href_rewritten", async () => {
   const scrollIntoView = vi
     .spyOn(Element.prototype, "scrollIntoView")
     .mockImplementation(() => {});
-  const link = find<HTMLAnchorElement>(
-    result.aside as HTMLElement,
-    'a[data-heading-id="注意"]',
-  );
+  const link = find<HTMLAnchorElement>({
+    aside: result.aside as HTMLElement,
+    selector: 'a[data-heading-id="注意"]',
+  });
   link.setAttribute("href", "#/a.md#注意");
   // 実行
   link.dispatchEvent(
     new MouseEvent("click", { bubbles: true, cancelable: true }),
   );
   // 検証
-  expect(queryContent(root, '[id="section-導入"]').hasAttribute("hidden")).toBe(
-    false,
-  );
+  expect(
+    queryContent({ root, selector: '[id="section-導入"]' }).hasAttribute(
+      "hidden",
+    ),
+  ).toBe(false);
   expect(scrollIntoView.mock.contexts).toContain(
-    queryContent(root, '[id="注意"]'),
+    queryContent({ root, selector: '[id="注意"]' }),
   );
 });
 
@@ -383,10 +409,16 @@ test("test_attach_side_toc_when_fold_all", async () => {
   const aside = result.aside as HTMLElement;
   const ids = ["手引き", "導入", "前提"];
   // 実行・検証
-  find<HTMLButtonElement>(aside, '[data-fold-all="close"]').click();
-  expect(expandedStates(root, ids)).toEqual(["true", "false", "false"]);
-  find<HTMLButtonElement>(aside, '[data-fold-all="open"]').click();
-  expect(expandedStates(root, ids)).toEqual(["true", "true", "true"]);
+  find<HTMLButtonElement>({
+    aside,
+    selector: '[data-fold-all="close"]',
+  }).click();
+  expect(expandedStates({ root, ids })).toEqual(["true", "false", "false"]);
+  find<HTMLButtonElement>({
+    aside,
+    selector: '[data-fold-all="open"]',
+  }).click();
+  expect(expandedStates({ root, ids })).toEqual(["true", "true", "true"]);
 });
 
 // セクションの開閉がオフならすべて展開・すべて折りたたむを配置しない（正常系）
@@ -424,7 +456,7 @@ test("test_attach_side_toc_when_scrolled", async () => {
   track(result.detach);
   const aside = result.aside as HTMLElement;
   // 実行
-  queryContent(root, '[id="二つ目"]').scrollIntoView();
+  queryContent({ root, selector: '[id="二つ目"]' }).scrollIntoView();
   // 検証
   await vi.waitFor(() => {
     expect(currentHrefs(aside)).toEqual(["#二つ目"]);
@@ -493,7 +525,7 @@ test("test_attach_side_toc_when_heading_in_unselected_tab", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const macos = queryContent(root, 'h3[id^="macos"]');
+  const macos = queryContent({ root, selector: 'h3[id^="macos"]' });
   // 実行
   macos.scrollIntoView();
   // 検証
@@ -535,12 +567,15 @@ test("test_attach_side_toc_when_fold_all_moves_current", async () => {
     }),
   );
   const aside = result.aside as HTMLElement;
-  queryContent(root, '[id="前提"]').scrollIntoView();
+  queryContent({ root, selector: '[id="前提"]' }).scrollIntoView();
   await vi.waitFor(() => {
     expect(currentHrefs(aside)).toEqual(["#前提"]);
   });
   // 実行
-  find<HTMLButtonElement>(aside, '[data-fold-all="close"]').click();
+  find<HTMLButtonElement>({
+    aside,
+    selector: '[data-fold-all="close"]',
+  }).click();
   // 検証
   await vi.waitFor(() => {
     const hrefs = currentHrefs(aside);
@@ -562,7 +597,13 @@ const longDocument = (): string => {
 };
 
 /** aside に入れた CSS 変数の値を返却する */
-const panelVariable = (aside: HTMLElement, name: string): string => {
+const panelVariable = ({
+  aside,
+  name,
+}: {
+  aside: HTMLElement;
+  name: string;
+}): string => {
   return aside.style.getPropertyValue(name);
 };
 
@@ -602,15 +643,17 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
   );
   const expectedEnd = () => `${clientWidth - boxRight + rootFontSize()}px`;
   // 実行・検証: 付けた直後
-  expect(panelVariable(aside, "--mdmark-side-toc-panel-top")).toBe(expectedTop);
-  expect(panelVariable(aside, "--mdmark-side-toc-panel-end")).toBe(
+  expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-top" })).toBe(
+    expectedTop,
+  );
+  expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
     expectedEnd(),
   );
   // 実行・検証: 要素を下へスクロールした後
   box.scrollTop = 300;
   box.dispatchEvent(new Event("scroll"));
   await vi.waitFor(() => {
-    expect(panelVariable(aside, "--mdmark-side-toc-panel-top")).toBe(
+    expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-top" })).toBe(
       expectedTop,
     );
   });
@@ -619,7 +662,9 @@ test("test_attach_side_toc_when_hover_panel_placed", async () => {
   box.style.top = "50px";
   window.dispatchEvent(new Event("resize"));
   box.dispatchEvent(new Event("scroll"));
-  expect(panelVariable(aside, "--mdmark-side-toc-panel-top")).toBe(expectedTop);
+  expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-top" })).toBe(
+    expectedTop,
+  );
 });
 
 // ピン止めしても枠の右端を変えず、本文の列を枠の左へ空ける（正常系）
@@ -647,7 +692,9 @@ test("test_attach_side_toc_when_pinned_keeps_end", async () => {
       throw new Error("目次の枠・ピン止めのボタン・本文の列が無い");
     }
     await vi.waitFor(() =>
-      expect(panelVariable(aside, "--mdmark-side-toc-panel-end")).not.toBe(""),
+      expect(
+        panelVariable({ aside, name: "--mdmark-side-toc-panel-end" }),
+      ).not.toBe(""),
     );
     const before = panel.getBoundingClientRect().right;
     // 実行
@@ -660,15 +707,17 @@ test("test_attach_side_toc_when_pinned_keeps_end", async () => {
       expect(content.getBoundingClientRect().right).toBeLessThanOrEqual(
         panel.getBoundingClientRect().left,
       );
-      expect(panelVariable(aside, "--mdmark-side-toc-pinned-space")).not.toBe(
-        "",
-      );
+      expect(
+        panelVariable({ aside, name: "--mdmark-side-toc-pinned-space" }),
+      ).not.toBe("");
     });
     // 実行: ピン止めを解く
     pin.click();
     // 検証
     await vi.waitFor(() =>
-      expect(panelVariable(aside, "--mdmark-side-toc-pinned-space")).toBe(""),
+      expect(
+        panelVariable({ aside, name: "--mdmark-side-toc-pinned-space" }),
+      ).toBe(""),
     );
     root.remove();
   }
@@ -699,22 +748,22 @@ test("test_attach_side_toc_when_hover_panel_reaches_rail", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const rail = find(aside, ".mdmark-side-toc-rail");
+  const rail = find({ aside, selector: ".mdmark-side-toc-rail" });
   const top = Number.parseFloat(
-    panelVariable(aside, "--mdmark-side-toc-panel-top"),
+    panelVariable({ aside, name: "--mdmark-side-toc-panel-top" }),
   );
   // 検証: 文書の先頭では、右端の線の上端から 2rem の位置まで届く高さ
   expect(rail.getBoundingClientRect().height).toBeGreaterThan(0);
-  expect(panelVariable(aside, "--mdmark-side-toc-panel-min-height")).toBe(
-    `${rail.getBoundingClientRect().top + 2 * rootFontSize() - top}px`,
-  );
+  expect(
+    panelVariable({ aside, name: "--mdmark-side-toc-panel-min-height" }),
+  ).toBe(`${rail.getBoundingClientRect().top + 2 * rootFontSize() - top}px`);
   // 実行: 文書の末尾までスクロールする
   window.scrollTo(0, document.documentElement.scrollHeight);
   // 検証: 右端の線の上端が枠の上端に留まるため、線から 2rem の位置まで届く高さ
   await vi.waitFor(() => {
-    expect(panelVariable(aside, "--mdmark-side-toc-panel-min-height")).toBe(
-      `${2 * rootFontSize()}px`,
-    );
+    expect(
+      panelVariable({ aside, name: "--mdmark-side-toc-panel-min-height" }),
+    ).toBe(`${2 * rootFontSize()}px`);
   });
 });
 
@@ -743,31 +792,35 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   });
   track(result.detach);
   const aside = result.aside as HTMLElement;
-  const rail = find(aside, ".mdmark-side-toc-rail");
+  const rail = find({ aside, selector: ".mdmark-side-toc-rail" });
   const space =
     Number.parseFloat(
       getComputedStyle(root).getPropertyValue("--mdmark-space"),
     ) * rootFontSize();
   const fixedTop = 100 + 8 + space;
   // 検証: スクロールの前は aside の上端
-  expect(panelVariable(aside, "--mdmark-side-toc-rail-top")).toBe(
+  expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-top" })).toBe(
     `${aside.getBoundingClientRect().top}px`,
   );
   expect(
-    Number.parseFloat(panelVariable(aside, "--mdmark-side-toc-rail-top")),
+    Number.parseFloat(
+      panelVariable({ aside, name: "--mdmark-side-toc-rail-top" }),
+    ),
   ).toBeGreaterThan(
-    Number.parseFloat(panelVariable(aside, "--mdmark-side-toc-panel-top")),
+    Number.parseFloat(
+      panelVariable({ aside, name: "--mdmark-side-toc-panel-top" }),
+    ),
   );
   // 実行: 描く先の要素の下端が見えている枠の下端より 50px 下にある位置（文書の末尾の手前）までスクロールする
   box.scrollTop += root.getBoundingClientRect().bottom - (100 + 400) - 50;
   box.dispatchEvent(new Event("scroll"));
   // 検証
   await vi.waitFor(() => {
-    expect(panelVariable(aside, "--mdmark-side-toc-rail-top")).toBe(
+    expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-top" })).toBe(
       `${fixedTop}px`,
     );
   });
-  expect(panelVariable(aside, "--mdmark-side-toc-rail-height")).toBe(
+  expect(panelVariable({ aside, name: "--mdmark-side-toc-rail-height" })).toBe(
     `${100 + 400 - fixedTop - space}px`,
   );
   expect(aside.hasAttribute("data-rail-outside")).toBe(false);
@@ -777,7 +830,9 @@ test("test_attach_side_toc_when_hover_rail_placed", async () => {
   box.dispatchEvent(new Event("scroll"));
   // 検証: 描く先の要素の下端が線の上端より上にあるため、線を出さない
   await vi.waitFor(() => {
-    expect(panelVariable(aside, "--mdmark-side-toc-rail-height")).toBe("0px");
+    expect(
+      panelVariable({ aside, name: "--mdmark-side-toc-rail-height" }),
+    ).toBe("0px");
   });
   expect(aside.hasAttribute("data-rail-outside")).toBe(true);
   expect(getComputedStyle(rail).display).toBe("none");
@@ -816,25 +871,27 @@ test("test_attach_side_toc_when_hover_edge_avoids_minimap", async () => {
   track(() => minimap.remove());
   await vi.waitFor(() => {
     const { left } = minimap.getBoundingClientRect();
-    expect(panelVariable(aside, "--mdmark-side-toc-panel-end")).toBe(
+    expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
       `${document.documentElement.clientWidth - (left - 8)}px`,
     );
   });
   // 実行・検証: 帯を削除した後は、画面の右端（スクロールバーを除く）から 1rem
   minimap.remove();
   await vi.waitFor(() => {
-    expect(panelVariable(aside, "--mdmark-side-toc-panel-end")).toBe(
+    expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
       `${rootFontSize()}px`,
     );
   });
   expect(scroll).not.toHaveBeenCalled();
   expect(resize).not.toHaveBeenCalled();
   // 実行・検証: 削除した後は、帯を追加しても値をもう一度決めない
-  const before = panelVariable(aside, "--mdmark-side-toc-panel-end");
+  const before = panelVariable({ aside, name: "--mdmark-side-toc-panel-end" });
   result.detach();
   document.body.append(minimap);
   await new Promise((resolve) => requestAnimationFrame(resolve));
-  expect(panelVariable(aside, "--mdmark-side-toc-panel-end")).toBe(before);
+  expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
+    before,
+  );
 });
 
 // 画面の右端より右へはみ出すスクロールする要素では、画面の端から右端の位置を決める（正常系）
@@ -858,7 +915,7 @@ test("test_attach_side_toc_when_hover_edge_clamped", async () => {
   });
   // 検証
   const aside = result.aside as HTMLElement;
-  expect(panelVariable(aside, "--mdmark-side-toc-panel-end")).toBe(
+  expect(panelVariable({ aside, name: "--mdmark-side-toc-panel-end" })).toBe(
     `${rootFontSize()}px`,
   );
 });
@@ -869,15 +926,24 @@ const paragraph = (text: string): string => {
 };
 
 /** 見出しの HTML（`id` を持つ） */
-const heading = (level: 1 | 2 | 3, text: string): string => {
+const heading = ({
+  level,
+  text,
+}: {
+  level: 1 | 2 | 3;
+  text: string;
+}): string => {
   return `<h${level} id="${text}">${text}</h${level}>`;
 };
 
 /** `renderDiffBlock` で包んだブロックの HTML */
-const diffBlock = async (
-  kind: "add" | "del",
-  html: string,
-): Promise<string> => {
+const diffBlock = async ({
+  kind,
+  html,
+}: {
+  kind: "add" | "del";
+  html: string;
+}): Promise<string> => {
   const { renderDiffBlock } = await loadDiffBlocks();
   return renderDiffBlock({ kind, unit: "block", html });
 };
@@ -888,12 +954,12 @@ test("test_find_changed_headings", async () => {
   const { findChangedHeadings } = await loadSideToc();
   const root = createRootFromHtml(
     [
-      heading(1, "文書"),
-      heading(2, "A"),
+      heading({ level: 1, text: "文書" }),
+      heading({ level: 2, text: "A" }),
       paragraph("変えていない段落"),
-      heading(2, "B"),
-      await diffBlock("add", paragraph("書き換えた段落")),
-      heading(3, "B1"),
+      heading({ level: 2, text: "B" }),
+      await diffBlock({ kind: "add", html: paragraph("書き換えた段落") }),
+      heading({ level: 3, text: "B1" }),
       paragraph("変えていない段落"),
     ].join(""),
   );
@@ -909,13 +975,13 @@ test("test_find_changed_headings_when_section_deleted", async () => {
   const { findChangedHeadings } = await loadSideToc();
   const root = createRootFromHtml(
     [
-      heading(1, "文書"),
-      heading(2, "A"),
-      heading(3, "A1"),
+      heading({ level: 1, text: "文書" }),
+      heading({ level: 2, text: "A" }),
+      heading({ level: 3, text: "A1" }),
       paragraph("変えていない段落"),
-      await diffBlock("del", heading(2, "E")),
-      await diffBlock("del", paragraph("削除した段落")),
-      heading(2, "C"),
+      await diffBlock({ kind: "del", html: heading({ level: 2, text: "E" }) }),
+      await diffBlock({ kind: "del", html: paragraph("削除した段落") }),
+      heading({ level: 2, text: "C" }),
       paragraph("変えていない段落"),
     ].join(""),
   );
@@ -931,9 +997,15 @@ test("test_find_changed_headings_when_heading_rewritten", async () => {
   const { findChangedHeadings } = await loadSideToc();
   const root = createRootFromHtml(
     [
-      heading(1, "文書"),
-      await diffBlock("del", heading(2, "古い名前")),
-      await diffBlock("add", heading(2, "新しい名前")),
+      heading({ level: 1, text: "文書" }),
+      await diffBlock({
+        kind: "del",
+        html: heading({ level: 2, text: "古い名前" }),
+      }),
+      await diffBlock({
+        kind: "add",
+        html: heading({ level: 2, text: "新しい名前" }),
+      }),
     ].join(""),
   );
   // 実行
@@ -948,14 +1020,14 @@ test("test_find_changed_headings_when_embedded_html", async () => {
   const { findChangedHeadings } = await loadSideToc();
   const root = createRootFromHtml(
     [
-      heading(1, "文書"),
-      heading(2, "A"),
+      heading({ level: 1, text: "文書" }),
+      heading({ level: 2, text: "A" }),
       paragraph("変えていない段落"),
-      heading(2, "B"),
-      await diffBlock(
-        "add",
-        '<div class="mdmark-html"><h2 id="embedded">埋め込み</h2></div>',
-      ),
+      heading({ level: 2, text: "B" }),
+      await diffBlock({
+        kind: "add",
+        html: '<div class="mdmark-html"><h2 id="embedded">埋め込み</h2></div>',
+      }),
     ].join(""),
   );
   // 実行
@@ -969,7 +1041,11 @@ test("test_find_changed_headings_when_no_diff", async () => {
   // 準備
   const { findChangedHeadings } = await loadSideToc();
   const root = createRootFromHtml(
-    [heading(1, "文書"), heading(2, "A"), paragraph("段落")].join(""),
+    [
+      heading({ level: 1, text: "文書" }),
+      heading({ level: 2, text: "A" }),
+      paragraph("段落"),
+    ].join(""),
   );
   // 実行
   const changed = findChangedHeadings(root);
@@ -983,11 +1059,11 @@ test("test_collect_side_toc_headings_when_changed", async () => {
   const { collectSideTocHeadings } = await loadSideToc();
   const root = createRootFromHtml(
     [
-      heading(1, "手引き"),
-      heading(2, "導入"),
+      heading({ level: 1, text: "手引き" }),
+      heading({ level: 2, text: "導入" }),
       paragraph("変えていない段落"),
-      heading(2, "使用方法"),
-      await diffBlock("add", paragraph("追加した段落")),
+      heading({ level: 2, text: "使用方法" }),
+      await diffBlock({ kind: "add", html: paragraph("追加した段落") }),
     ].join(""),
   );
   // 実行
@@ -1038,8 +1114,14 @@ test("test_attach_side_toc_when_markdown_copied", async () => {
   );
   stubClipboard(writeText);
   const { aside } = await attachWithMarkdownButtons(MARKDOWN_DOCUMENT);
-  const button = find<HTMLButtonElement>(aside, 'button[data-markdown="copy"]');
-  const status = find(aside, '.mdmark-side-toc-markdown [role="status"]');
+  const button = find<HTMLButtonElement>({
+    aside,
+    selector: 'button[data-markdown="copy"]',
+  });
+  const status = find({
+    aside,
+    selector: '.mdmark-side-toc-markdown [role="status"]',
+  });
   const idleIcon = button.innerHTML;
   try {
     // 実行
@@ -1068,7 +1150,10 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
     Promise.reject(new DOMException("denied", "NotAllowedError")),
   );
   const { aside } = await attachWithMarkdownButtons(MARKDOWN_DOCUMENT);
-  const button = find<HTMLButtonElement>(aside, 'button[data-markdown="copy"]');
+  const button = find<HTMLButtonElement>({
+    aside,
+    selector: 'button[data-markdown="copy"]',
+  });
   try {
     // 実行
     button.click();
@@ -1076,14 +1161,20 @@ test("test_attach_side_toc_when_markdown_clipboard_denied", async () => {
       expect(aside.querySelector(".mdmark-copy-panel")).not.toBeNull();
     });
     // 検証
-    const panel = find(aside, ".mdmark-copy-panel");
+    const panel = find({ aside, selector: ".mdmark-copy-panel" });
     expect(panel.textContent).toContain("許可されていません");
-    const text = find<HTMLTextAreaElement>(panel, "textarea");
+    const text = find<HTMLTextAreaElement>({
+      aside: panel,
+      selector: "textarea",
+    });
     expect(text.selectionStart).toBe(0);
     expect(text.selectionEnd).toBe(text.value.length);
     expect(text.value).toBe(CONVERTED);
     // 実行・検証: 閉じるとパネルが無くなり、フォーカスがコピーのボタンへ戻る
-    find<HTMLButtonElement>(panel, ".mdmark-copy-panel-close").click();
+    find<HTMLButtonElement>({
+      aside: panel,
+      selector: ".mdmark-copy-panel-close",
+    }).click();
     expect(aside.querySelector(".mdmark-copy-panel")).toBeNull();
     expect(document.activeElement).toBe(button);
   } finally {
@@ -1110,7 +1201,10 @@ test("test_attach_side_toc_when_markdown_exported", async () => {
     "# 返信/の手順\n\n## 導入\n\n本文。\n",
   );
   // 実行
-  find<HTMLButtonElement>(aside, 'button[data-markdown="export"]').click();
+  find<HTMLButtonElement>({
+    aside,
+    selector: 'button[data-markdown="export"]',
+  }).click();
   await vi.waitFor(() => {
     expect(clicked).toHaveLength(1);
   });

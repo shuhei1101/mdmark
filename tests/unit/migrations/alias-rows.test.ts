@@ -15,7 +15,7 @@ type MigrateAliasRows = (options: {
 const loadMigrateAliasRows = async (): Promise<MigrateAliasRows> => {
   const module = (await import(
     /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf("alias-rows.mjs"), "alias-rows.mjs"),
+      join(migrationsDirOf({ script: "alias-rows.mjs" }), "alias-rows.mjs"),
     ).href
   )) as { migrateAliasRows: MigrateAliasRows };
   return module.migrateAliasRows;
@@ -24,12 +24,15 @@ const loadMigrateAliasRows = async (): Promise<MigrateAliasRows> => {
 const createTempDir = useTempDirs();
 
 /** 設定の本文と、設定のフォルダに配置するファイルから、読み込んだ設定とフォルダを作る */
-const createConfig = async (
-  lines: string[],
-  files: Record<string, string> = {},
-): Promise<{ doc: ReturnType<typeof parseDocument>; configDir: string }> => {
+const createConfig = async ({
+  lines,
+  files = {},
+}: {
+  lines: string[];
+  files?: Record<string, string>;
+}): Promise<{ doc: ReturnType<typeof parseDocument>; configDir: string }> => {
   const configDir = await createTempDir();
-  await writeFiles(configDir, files);
+  await writeFiles({ root: configDir, files });
   return { doc: parseDocument([...lines, ""].join("\n")), configDir };
 };
 
@@ -37,8 +40,8 @@ const createConfig = async (
 test("test_migrate_alias_rows", async () => {
   // 準備
   const migrateAliasRows = await loadMigrateAliasRows();
-  const { doc, configDir } = await createConfig(
-    [
+  const { doc, configDir } = await createConfig({
+    lines: [
       "# 設定",
       "aliases:",
       "  - id: terms",
@@ -53,7 +56,7 @@ test("test_migrate_alias_rows", async () => {
       "    metadata:",
       "      alias_type: { type: ref, field: alias_type }",
     ],
-    {
+    files: {
       "terms/a.yaml":
         "terms:\n  - id: ws\n    term: ワークスペース\n    meaning: 話し合いの記録を配置するフォルダ\n",
       "commands/unit-test.yaml":
@@ -61,7 +64,7 @@ test("test_migrate_alias_rows", async () => {
       "commands/build.yaml":
         "alias_type: command\nid: build\ncommand: npm run build\n",
     },
-  );
+  });
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
@@ -86,14 +89,16 @@ test("test_migrate_alias_rows", async () => {
 test("test_migrate_alias_rows_when_custom_value", async () => {
   // 準備
   const migrateAliasRows = await loadMigrateAliasRows();
-  const { doc, configDir } = await createConfig([
-    "aliases:",
-    "  - id: tests",
-    '    paths: ["tests/*.yaml"]',
-    "    metadata:",
-    "      alias_type: { type: custom, value: command }",
-    "      cwd: { type: custom, value: リポジトリの直下 }",
-  ]);
+  const { doc, configDir } = await createConfig({
+    lines: [
+      "aliases:",
+      "  - id: tests",
+      '    paths: ["tests/*.yaml"]',
+      "    metadata:",
+      "      alias_type: { type: custom, value: command }",
+      "      cwd: { type: custom, value: リポジトリの直下 }",
+    ],
+  });
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
@@ -114,20 +119,20 @@ test("test_migrate_alias_rows_when_custom_value", async () => {
 test("test_migrate_alias_rows_when_mixed_types", async () => {
   // 準備
   const migrateAliasRows = await loadMigrateAliasRows();
-  const { doc, configDir } = await createConfig(
-    [
+  const { doc, configDir } = await createConfig({
+    lines: [
       "aliases:",
       "  - id: mixed",
       '    paths: ["mixed/*.yaml"]',
       "    metadata:",
       "      alias_type: { type: ref, field: alias_type }",
     ],
-    {
+    files: {
       "mixed/a.yaml": "alias_type: term\nid: ws\ndescription: 説明\n",
       "mixed/b.yaml":
         "alias_type: command\nid: build\ncommand: npm run build\n",
     },
-  );
+  });
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
@@ -141,13 +146,15 @@ test("test_migrate_alias_rows_when_mixed_types", async () => {
 test("test_migrate_alias_rows_when_no_records", async () => {
   // 準備
   const migrateAliasRows = await loadMigrateAliasRows();
-  const { doc, configDir } = await createConfig([
-    "aliases:",
-    "  - id: empty",
-    '    paths: ["empty/*.yaml"]',
-    "    metadata:",
-    "      alias_type: { type: ref, field: alias_type }",
-  ]);
+  const { doc, configDir } = await createConfig({
+    lines: [
+      "aliases:",
+      "  - id: empty",
+      '    paths: ["empty/*.yaml"]',
+      "    metadata:",
+      "      alias_type: { type: ref, field: alias_type }",
+    ],
+  });
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
   // 検証
@@ -169,7 +176,7 @@ test("test_migrate_alias_rows_when_already_migrated", async () => {
     "    metadata:",
     "      name: term",
   ];
-  const { doc, configDir } = await createConfig(lines);
+  const { doc, configDir } = await createConfig({ lines });
   const before = doc.toString();
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
@@ -182,16 +189,16 @@ test("test_migrate_alias_rows_when_already_migrated", async () => {
 test("test_migrate_alias_rows_when_unreadable", async () => {
   // 準備
   const migrateAliasRows = await loadMigrateAliasRows();
-  const { doc, configDir } = await createConfig(
-    [
+  const { doc, configDir } = await createConfig({
+    lines: [
       "aliases:",
       "  - id: broken",
       '    paths: ["broken/*.yaml"]',
       "    metadata:",
       "      alias_type: { type: ref, field: alias_type }",
     ],
-    { "broken/a.yaml": "items: [1, 2\n" },
-  );
+    files: { "broken/a.yaml": "items: [1, 2\n" },
+  });
   // 実行
   const result = await migrateAliasRows({ doc, configDir });
   // 検証

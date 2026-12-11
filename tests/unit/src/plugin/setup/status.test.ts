@@ -8,7 +8,9 @@ const loadStatus = () => import("../../../../../src/plugin/setup/status.ts");
 const createTempDir = useTempDirs();
 
 /** tmux の -V だけに成功し、has-session には 1 を返却する */
-const runWithoutSession = async (_command: string, args: string[]) =>
+const runWithoutSession = async (
+  ...[_command, args]: [_command: string, args: string[]]
+) =>
   args[0] === "-V" ? { code: 0, stdout: "tmux 3.4" } : { code: 1, stdout: "" };
 
 // 空の端末（正常系）
@@ -40,8 +42,11 @@ test("test_read_terminal_status_when_unreadable", async () => {
   // 準備
   const { readTerminalStatus } = await loadStatus();
   const home = await createTempDir();
-  await writeFiles(home, {
-    "settings.yaml": "version: v0.9.0\nfeatures:\n  table: a: b\n",
+  await writeFiles({
+    root: home,
+    files: {
+      "settings.yaml": "version: v0.9.0\nfeatures:\n  table: a: b\n",
+    },
   });
   const settingsPath = join(home, "settings.yaml");
   // 実行
@@ -62,7 +67,7 @@ test("test_read_terminal_status_when_systemd_available", async () => {
   // 準備
   const { readTerminalStatus } = await loadStatus();
   const home = await createTempDir();
-  const run = async (command: string, args: string[]) => {
+  const run = async (...[command, args]: [command: string, args: string[]]) => {
     if (command === "systemctl" && args[1] === "is-system-running") {
       return { code: 1, stdout: "degraded\n" };
     }

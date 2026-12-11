@@ -31,7 +31,15 @@ afterEach(() => {
 });
 
 /** 幅 `width`・高さ `height` の mermaid の図を図の枠に描いた HTML（枠の id は `id`） */
-const mermaidFigure = (width: number, height: number, id: string): string => {
+const mermaidFigure = ({
+  width,
+  height,
+  id,
+}: {
+  width: number;
+  height: number;
+  id: string;
+}): string => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="none"></rect></svg>`;
   return renderDiagramFrame({
     frame: { kind: "mermaid", title: "大きさを決めた図", legend: [], id },
@@ -44,7 +52,9 @@ const createSizedRoot = (
   size: { width: number; height: number },
   rootWidth = 600,
 ): HTMLElement => {
-  const root = createRootFromHtml(mermaidFigure(size.width, size.height, "d1"));
+  const root = createRootFromHtml(
+    mermaidFigure({ width: size.width, height: size.height, id: "d1" }),
+  );
   root.style.width = `${rootWidth}px`;
   root.style.setProperty("--mdmark-padding", "0");
   return root;
@@ -107,7 +117,13 @@ const createTipRoot = (): HTMLElement => {
 };
 
 /** スクリーンリーダー向けの名前でボタンを探す */
-const button = (root: ParentNode, name: string): HTMLButtonElement => {
+const button = ({
+  root,
+  name,
+}: {
+  root: ParentNode;
+  name: string;
+}): HTMLButtonElement => {
   const found = root.querySelector<HTMLButtonElement>(
     `button[aria-label="${name}"]`,
   );
@@ -153,8 +169,8 @@ test("test_attach_diagrams", async () => {
   detachers.push(attachDiagrams({ root, placement: "top" }));
   // 検証
   expect(zoomText(root)).toBe("100%");
-  expect(button(root, "縮小").disabled).toBe(false);
-  button(root, "拡大").click();
+  expect(button({ root, name: "縮小" }).disabled).toBe(false);
+  button({ root, name: "拡大" }).click();
   expect(zoomText(root)).toBe("125%");
   viewportOf(root).focus();
   await userEvent.keyboard("0");
@@ -169,11 +185,11 @@ test("test_attach_diagrams_when_max", async () => {
   detachers.push(attachDiagrams({ root, placement: "top" }));
   // 実行
   for (let i = 0; i < 10; i += 1) {
-    button(root, "拡大").click();
+    button({ root, name: "拡大" }).click();
   }
   // 検証
   expect(zoomText(root)).toBe("500%");
-  expect(button(root, "拡大").disabled).toBe(true);
+  expect(button({ root, name: "拡大" }).disabled).toBe(true);
 });
 
 // 拡大した間だけ表示する枠の data-at-fit を外し、矢印キーで動かす（正常系）
@@ -183,8 +199,8 @@ test("test_attach_diagrams_when_panned", async () => {
   const root = createDiagramRoot();
   detachers.push(attachDiagrams({ root, placement: "top" }));
   expect(viewportOf(root).hasAttribute("data-at-fit")).toBe(true);
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   const viewport = viewportOf(root);
   const before = viewport.scrollLeft;
   // 実行
@@ -202,8 +218,8 @@ test("test_attach_diagrams_when_zoom_button", async () => {
   const { attachDiagrams } = await loadDiagrams();
   const root = createDiagramRoot();
   detachers.push(attachDiagrams({ root, placement: "top" }));
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   const viewport = viewportOf(root);
   viewport.focus();
   await userEvent.keyboard("{ArrowRight}");
@@ -274,7 +290,7 @@ test("test_attach_diagrams_when_resized", async () => {
   // 検証: 上限で止まる
   expect(viewport.clientHeight).toBe(1200);
   // 実行: 拡大する
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   // 検証: 上限を今の倍率に合わせる
   expect(viewport.style.maxHeight).toBe("1500px");
   // 実行: 開いたときの倍率に戻す
@@ -294,7 +310,7 @@ test("test_attach_diagrams_when_cleaned_up", async () => {
   const detach = attachDiagrams({ root, placement: "top" });
   // 実行
   detach();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   // 検証
   expect(disconnect).toHaveBeenCalledTimes(1);
   expect(zoomText(root)).toBe("100%");
@@ -306,8 +322,8 @@ test("test_open_diagram_dialog", async () => {
   const { attachDiagrams } = await loadDiagrams();
   const root = createDiagramRoot();
   detachers.push(attachDiagrams({ root, placement: "top" }));
-  button(root, "表示の操作を開く").click();
-  const opener = button(root, "全画面で開く");
+  button({ root, name: "表示の操作を開く" }).click();
+  const opener = button({ root, name: "全画面で開く" });
   // 実行
   opener.click();
   // 検証
@@ -328,7 +344,7 @@ test("test_open_diagram_dialog_when_attach_modal", async () => {
     attachDiagrams({
       root,
       placement: "top",
-      attachModal: (modal, source) => {
+      attachModal: (...[modal, source]) => {
         calls.push({ modal, source });
         return () => {
           detached += 1;
@@ -337,16 +353,16 @@ test("test_open_diagram_dialog_when_attach_modal", async () => {
     }),
   );
   const figure = root.querySelector("figure.mdmark-diagram");
-  button(root, "表示の操作を開く").click();
+  button({ root, name: "表示の操作を開く" }).click();
   // 実行
-  button(root, "全画面で開く").click();
+  button({ root, name: "全画面で開く" }).click();
   const dialog = root.querySelector("dialog");
   // 検証
   expect(calls).toHaveLength(1);
   expect(dialog?.contains(calls[0]?.modal ?? null)).toBe(true);
   expect(calls[0]?.source).toBe(figure);
   expect(detached).toBe(0);
-  button(dialog as HTMLElement, "全画面を閉じる").click();
+  button({ root: dialog as HTMLElement, name: "全画面を閉じる" }).click();
   // dialog の close イベントは非同期に届く
   await vi.waitFor(() => expect(detached).toBe(1));
 });
@@ -357,8 +373,8 @@ test("test_open_diagram_dialog_when_tip_open", async () => {
   const { attachDiagrams } = await loadDiagrams();
   const root = createTipRoot();
   detachers.push(attachDiagrams({ root, placement: "top" }));
-  button(root, "表示の操作を開く").click();
-  button(root, "全画面で開く").click();
+  button({ root, name: "表示の操作を開く" }).click();
+  button({ root, name: "全画面で開く" }).click();
   const dialog = root.querySelector("dialog");
   if (!dialog) {
     throw new Error("全画面が開いていない");
@@ -435,7 +451,7 @@ test("test_attach_diagrams_when_figures_given", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
   const root = createRootFromHtml(
-    `${mermaidFigure(1100, 400, "d1")}\n${mermaidFigure(1100, 400, "d2")}`,
+    `${mermaidFigure({ width: 1100, height: 400, id: "d1" })}\n${mermaidFigure({ width: 1100, height: 400, id: "d2" })}`,
   );
   root.style.width = "300px";
   root.style.setProperty("--mdmark-padding", "0");
@@ -453,10 +469,10 @@ test("test_attach_diagrams_when_figures_given", async () => {
   // 検証
   const content = floored.querySelector<HTMLElement>(".mdmark-diagram-stage");
   expect(content?.style.transform).toBe("scale(0.75)");
-  button(floored, "拡大").click();
+  button({ root: floored, name: "拡大" }).click();
   expect(content?.style.transform).not.toBe("scale(0.75)");
   const before = zoomText(other);
-  button(other, "拡大").click();
+  button({ root: other, name: "拡大" }).click();
   expect(zoomText(other)).toBe(before);
 });
 
@@ -522,12 +538,12 @@ test("test_attach_diagrams_when_modal_heads", async () => {
   const { attachDiagrams } = await loadDiagrams();
   const root = createSequenceRoot();
   detachers.push(attachDiagrams({ root, placement: "bottom" }));
-  button(root, "全画面で開く").click();
+  button({ root, name: "全画面で開く" }).click();
   const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
   const modalViewport = viewportOf(dialog as HTMLDialogElement);
   // 全画面の全体が収まる倍率では縦に動かせないため、拡大してから動かす
-  button(dialog as HTMLDialogElement, "拡大").click();
-  button(dialog as HTMLDialogElement, "拡大").click();
+  button({ root: dialog as HTMLDialogElement, name: "拡大" }).click();
+  button({ root: dialog as HTMLDialogElement, name: "拡大" }).click();
   const stage = (dialog as HTMLDialogElement).querySelector<HTMLElement>(
     ".mdmark-diagram-stage",
   );
@@ -562,8 +578,8 @@ test("test_attach_diagrams_when_mermaid_text_drag", async () => {
       '<text x="40" y="40" class="nodeLabel">受付</text>',
     );
   detachers.push(attachDiagrams({ root, placement: "top" }));
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   const viewport = viewportOf(root);
   const text = root.querySelector("svg text") as SVGTextElement;
   const drag = (target: Element) => {
@@ -642,7 +658,13 @@ test("test_renumber_ids", async () => {
 });
 
 /** 幅 1100 の mermaid の図を、図の枠の追加の引数を付けて描いた HTML */
-const framedFigure = (extra: Record<string, unknown>, id: string): string => {
+const framedFigure = ({
+  extra,
+  id,
+}: {
+  extra: Record<string, unknown>;
+  id: string;
+}): string => {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="400" viewBox="0 0 1100 400"><rect width="1100" height="400" fill="none"></rect></svg>';
   return renderDiagramFrame({
@@ -662,11 +684,14 @@ test("test_attach_diagrams_when_raw_toggled", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
   const root = createRootFromHtml(
-    framedFigure({ rawable: true, rawSource: "flowchart LR\n  a --> b" }, "d1"),
+    framedFigure({
+      extra: { rawable: true, rawSource: "flowchart LR\n  a --> b" },
+      id: "d1",
+    }),
   );
   root.style.width = "600px";
   detachers.push(attachDiagrams({ root, placement: "top" }));
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   const zoomed = zoomText(root);
   const raw = root.querySelector<HTMLButtonElement>(".mdmark-code-raw");
   // 実行
@@ -694,7 +719,7 @@ test("test_attach_diagrams_when_wheel_zoom", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
   const root = createRootFromHtml(
-    `${framedFigure({ wheelZoom: true }, "d1")}${framedFigure({}, "d2")}`,
+    `${framedFigure({ extra: { wheelZoom: true }, id: "d1" })}${framedFigure({ extra: {}, id: "d2" })}`,
   );
   root.style.width = "600px";
   detachers.push(attachDiagrams({ root, placement: "top" }));
@@ -733,10 +758,13 @@ test("test_attach_diagrams_when_wheel_zoom", async () => {
 });
 
 /** `tag` の要素（`data-fill` を付ける）の中に、幅 600・高さ 1200 の mermaid の図を描いた描く先の要素を入れる */
-const createFillHost = (
-  tag: string,
-  size: { width: number; height?: number },
-): { host: HTMLElement; root: HTMLElement } => {
+const createFillHost = ({
+  tag,
+  size,
+}: {
+  tag: string;
+  size: { width: number; height?: number };
+}): { host: HTMLElement; root: HTMLElement } => {
   const root = createTallDiagramRoot();
   root.style.removeProperty("width");
   const host = document.createElement(tag);
@@ -769,7 +797,13 @@ const stageScale = (root: ParentNode): number => {
 };
 
 /** 図の枠の下端と要素の下端の差 */
-const bottomGap = (figure: HTMLElement, host: HTMLElement): number => {
+const bottomGap = ({
+  figure,
+  host,
+}: {
+  figure: HTMLElement;
+  host: HTMLElement;
+}): number => {
   return Math.abs(
     figure.getBoundingClientRect().bottom - host.getBoundingClientRect().bottom,
   );
@@ -779,9 +813,12 @@ const bottomGap = (figure: HTMLElement, host: HTMLElement): number => {
 test("test_attach_diagrams_when_fill", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
-  const { host, root } = createFillHost("mdmark-map", {
-    width: 800,
-    height: 600,
+  const { host, root } = createFillHost({
+    tag: "mdmark-map",
+    size: {
+      width: 800,
+      height: 600,
+    },
   });
   // 実行
   detachers.push(attachDiagrams({ root, placement: "top" }));
@@ -790,7 +827,7 @@ test("test_attach_diagrams_when_fill", async () => {
   const viewport = viewportOf(root);
   expect(figure.hasAttribute("data-fill")).toBe(true);
   expect(figure.hasAttribute("data-fill-fallback")).toBe(false);
-  expect(bottomGap(figure, host)).toBeLessThanOrEqual(1);
+  expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1);
   expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
   expect(zoomText(root)).toBe("100%");
   expect(handleOf(root).hidden).toBe(true);
@@ -801,14 +838,14 @@ test("test_attach_diagrams_when_fill", async () => {
   await vi.waitFor(() => expect(stageScale(root)).toBeLessThan(scaleAt600));
   expect(stageScale(root)).toBeCloseTo(viewport.clientHeight / 1200, 2);
   expect(zoomText(root)).toBe("100%");
-  expect(bottomGap(figure, host)).toBeLessThanOrEqual(1);
+  expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1);
   // 実行: 拡大してから要素の高さを 500px にする
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   expect(zoomText(root)).toBe("125%");
   host.style.height = "500px";
   // 検証: 拡大した倍率を保つ
   await vi.waitFor(() =>
-    expect(bottomGap(figure, host)).toBeLessThanOrEqual(1),
+    expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1),
   );
   await new Promise((resolve) => requestAnimationFrame(resolve));
   expect(zoomText(root)).toBe("125%");
@@ -818,7 +855,10 @@ test("test_attach_diagrams_when_fill", async () => {
 test("test_attach_diagrams_when_fill_without_height", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
-  const { host, root } = createFillHost("mdmark-map", { width: 600 });
+  const { host, root } = createFillHost({
+    tag: "mdmark-map",
+    size: { width: 600 },
+  });
   // 実行
   detachers.push(attachDiagrams({ root, placement: "top" }));
   // 検証
@@ -832,18 +872,21 @@ test("test_attach_diagrams_when_fill_without_height", async () => {
   await vi.waitFor(() =>
     expect(figure.hasAttribute("data-fill-fallback")).toBe(false),
   );
-  expect(bottomGap(figure, host)).toBeLessThanOrEqual(1);
+  expect(bottomGap({ figure, host })).toBeLessThanOrEqual(1);
 });
 
 // 要素に高さが無い図は、拡大した後に要素の幅が変わっても表示する枠の高さを保つ（正常系）
 test("test_attach_diagrams_when_fill_without_height_after_zoom", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
-  const { host, root } = createFillHost("mdmark-map", { width: 600 });
+  const { host, root } = createFillHost({
+    tag: "mdmark-map",
+    size: { width: 600 },
+  });
   detachers.push(attachDiagrams({ root, placement: "top" }));
   const figure = figureOf(root);
   const viewport = viewportOf(root);
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   const height = viewport.style.height;
   // 実行: 要素の幅を 500px にする
   host.style.width = "500px";
@@ -859,7 +902,10 @@ test("test_attach_diagrams_when_fill_without_height_after_zoom", async () => {
 test("test_attach_diagrams_when_fill_outside_element", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
-  const { root } = createFillHost("div", { width: 600, height: 600 });
+  const { root } = createFillHost({
+    tag: "div",
+    size: { width: 600, height: 600 },
+  });
   // 実行
   detachers.push(attachDiagrams({ root, placement: "top" }));
   // 検証
@@ -874,7 +920,10 @@ test("test_attach_diagrams_when_fill_outside_element", async () => {
 test("test_attach_diagrams_when_fill_with_fit_min", async () => {
   // 準備
   const { attachDiagrams } = await loadDiagrams();
-  const { root } = createFillHost("mdmark-map", { width: 800, height: 600 });
+  const { root } = createFillHost({
+    tag: "mdmark-map",
+    size: { width: 800, height: 600 },
+  });
   figureOf(root).dataset.fitMin = "1";
   // 実行
   detachers.push(attachDiagrams({ root, placement: "top" }));

@@ -69,7 +69,9 @@ test("test_render_now", async () => {
   await loadElement();
   const element = createElement("mdmark-graph");
   const expected = document.createElement("div");
-  expected.innerHTML = renderDoc(wrapDirective("chart", REPLY_TIME_TEXT)).html;
+  expected.innerHTML = renderDoc({
+    markdown: wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
+  }).html;
   // 実行
   element.definition = parsed(REPLY_TIME_TEXT);
   await flush();

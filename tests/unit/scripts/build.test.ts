@@ -53,10 +53,13 @@ const createRoot = async (versionIni: string): Promise<string> => {
 };
 
 /** 作業ツリーの node_modules へのリンクと tsconfig を一時フォルダに配置する（型定義を記載する tsc を実行できるようにする）。`entriesOnly` なら、中身を 1 つずつリンクした node_modules を配置し、一時フォルダにだけパッケージを追加できるようにする */
-const linkTooling = async (
-  root: string,
-  options: { entriesOnly?: boolean } = {},
-): Promise<void> => {
+const linkTooling = async ({
+  root,
+  options = {},
+}: {
+  root: string;
+  options?: { entriesOnly?: boolean };
+}): Promise<void> => {
   const source = join(process.cwd(), "node_modules");
   if (options.entriesOnly) {
     await mkdir(join(root, "node_modules"));
@@ -76,7 +79,7 @@ const linkTooling = async (
 /** 型定義まで記載できるビルドの一時フォルダを作る（src/ と version.ini に加えて tsc の道具を配置する） */
 const createBuildRoot = async (versionIni: string): Promise<string> => {
   const root = await createRoot(versionIni);
-  await linkTooling(root);
+  await linkTooling({ root });
   return root;
 };
 
@@ -84,16 +87,20 @@ const createBuildRoot = async (versionIni: string): Promise<string> => {
 const createToolingRoot = async (): Promise<string> => {
   const root = await mkdtemp(join(tmpdir(), "mdmark-tooling-"));
   createdRoots.push(root);
-  await linkTooling(root);
+  await linkTooling({ root });
   return root;
 };
 
 /** 一時フォルダの node_modules にパッケージを配置する（licenseText があれば直下の LICENSE に記載する） */
-const createPackage = async (
-  root: string,
-  name: string,
-  options: { version: string; license: string; licenseText?: string },
-): Promise<void> => {
+const createPackage = async ({
+  root,
+  name,
+  options,
+}: {
+  root: string;
+  name: string;
+  options: { version: string; license: string; licenseText?: string };
+}): Promise<void> => {
   const dir = join(root, "node_modules", name);
   await mkdir(dir, { recursive: true });
   await writeFile(
@@ -496,10 +503,14 @@ test("test_build_legacy_marks_when_package_bundled", async () => {
   // 準備
   const { buildLegacyMarks } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
-  await createPackage(root, "legacy-only-pkg", {
-    version: "3.0.0",
-    license: "MIT",
-    licenseText: "Copyright LEGACY holder",
+  await createPackage({
+    root,
+    name: "legacy-only-pkg",
+    options: {
+      version: "3.0.0",
+      license: "MIT",
+      licenseText: "Copyright LEGACY holder",
+    },
   });
   await writeFile(
     join(root, "node_modules", "legacy-only-pkg", "index.js"),
@@ -563,7 +574,13 @@ test("test_build_legacy_marks_when_source_removed", async () => {
 });
 
 /** 一時フォルダを git のリポジトリにして全てのファイルを commit し、`tags` のタグを打つ */
-const commitAndTag = async (root: string, tags: string[]): Promise<void> => {
+const commitAndTag = async ({
+  root,
+  tags,
+}: {
+  root: string;
+  tags: string[];
+}): Promise<void> => {
   const git = (args: string[]) =>
     execFileAsync(
       "git",
@@ -587,10 +604,13 @@ const commitAndTag = async (root: string, tags: string[]): Promise<void> => {
 };
 
 /** 一時フォルダに相対パスと本文の組のファイルを書き込む */
-const writeTree = async (
-  root: string,
-  files: Record<string, string>,
-): Promise<void> => {
+const writeTree = async ({
+  root,
+  files,
+}: {
+  root: string;
+  files: Record<string, string>;
+}): Promise<void> => {
   for (const [path, text] of Object.entries(files)) {
     await mkdir(join(root, path, ".."), { recursive: true });
     await writeFile(join(root, path), text);
@@ -602,15 +622,18 @@ test("test_build_legacy_marks_when_released", async () => {
   // 準備
   const { buildLegacyMarks } = await loadBuild();
   const root = await createRoot("v0.3.0\n");
-  await writeTree(root, {
-    "src/render/legacy-marks.ts":
-      'export const rewriteLegacyMarks = (markdown: string): string => markdown + "!";\n',
-    "migrations/v0.3.0/marker-json.mjs": "\n",
-    "migrations/v0.3.0/legacy-marks.js": "// 出したときの内容\n",
-    "migrations/v0.3.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
-    "migrations/next/marker-json.mjs": "\n",
+  await writeTree({
+    root,
+    files: {
+      "src/render/legacy-marks.ts":
+        'export const rewriteLegacyMarks = (markdown: string): string => markdown + "!";\n',
+      "migrations/v0.3.0/marker-json.mjs": "\n",
+      "migrations/v0.3.0/legacy-marks.js": "// 出したときの内容\n",
+      "migrations/v0.3.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
+      "migrations/next/marker-json.mjs": "\n",
+    },
   });
-  await commitAndTag(root, ["v0.3.0"]);
+  await commitAndTag({ root, tags: ["v0.3.0"] });
   // 実行
   const written = await buildLegacyMarks({ version: "v0.3.0", root });
   // 検証
@@ -634,13 +657,16 @@ test("test_unreleased_migration_folders", async () => {
   // 準備
   const { unreleasedMigrationFolders } = await loadBuild();
   const root = await createRoot("v0.4.0\n");
-  await writeTree(root, {
-    "migrations/v0.3.0/marker-json.mjs": "\n",
-    "migrations/v0.4.0/marker-json.mjs": "\n",
-    "migrations/next/marker-json.mjs": "\n",
-    "migrations/v0.1.0/steps.yaml": "steps: []\n",
+  await writeTree({
+    root,
+    files: {
+      "migrations/v0.3.0/marker-json.mjs": "\n",
+      "migrations/v0.4.0/marker-json.mjs": "\n",
+      "migrations/next/marker-json.mjs": "\n",
+      "migrations/v0.1.0/steps.yaml": "steps: []\n",
+    },
   });
-  await commitAndTag(root, ["v0.3.0"]);
+  await commitAndTag({ root, tags: ["v0.3.0"] });
   // 実行
   const folders = await unreleasedMigrationFolders({
     root,
@@ -655,9 +681,12 @@ test("test_unreleased_migration_folders_when_not_git", async () => {
   // 準備
   const { unreleasedMigrationFolders } = await loadBuild();
   const root = await createRoot("v0.3.0\n");
-  await writeTree(root, {
-    "migrations/v0.3.0/marker-json.mjs": "\n",
-    "migrations/next/marker-json.mjs": "\n",
+  await writeTree({
+    root,
+    files: {
+      "migrations/v0.3.0/marker-json.mjs": "\n",
+      "migrations/next/marker-json.mjs": "\n",
+    },
   });
   // 実行
   const folders = await unreleasedMigrationFolders({
@@ -760,14 +789,17 @@ test("test_build_retired_diagrams_when_released", async () => {
   // 準備
   const { buildRetiredDiagrams } = await loadBuild();
   const root = await createRoot("v0.13.0\n");
-  await writeTree(root, {
-    ...retiredSources(),
-    "migrations/v0.13.0/retired-diagrams.mjs": "\n",
-    "migrations/v0.13.0/retired-diagrams.js": "// 出したときの内容\n",
-    "migrations/v0.13.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
-    "migrations/next/retired-diagrams.mjs": "\n",
+  await writeTree({
+    root,
+    files: {
+      ...retiredSources(),
+      "migrations/v0.13.0/retired-diagrams.mjs": "\n",
+      "migrations/v0.13.0/retired-diagrams.js": "// 出したときの内容\n",
+      "migrations/v0.13.0/THIRD_PARTY_LICENSES.txt": "出したときのライセンス\n",
+      "migrations/next/retired-diagrams.mjs": "\n",
+    },
   });
-  await commitAndTag(root, ["v0.13.0"]);
+  await commitAndTag({ root, tags: ["v0.13.0"] });
   // 実行
   const written = await buildRetiredDiagrams({ version: "v0.13.0", root });
   // 検証
@@ -791,11 +823,15 @@ test("test_build_dist_when_cli_bundles_package", async () => {
   // 準備
   const { buildDist } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
-  await linkTooling(root, { entriesOnly: true });
-  await createPackage(root, "cli-only-pkg", {
-    version: "2.0.0",
-    license: "MIT",
-    licenseText: "Copyright CLI holder",
+  await linkTooling({ root, options: { entriesOnly: true } });
+  await createPackage({
+    root,
+    name: "cli-only-pkg",
+    options: {
+      version: "2.0.0",
+      license: "MIT",
+      licenseText: "Copyright CLI holder",
+    },
   });
   await writeFile(
     join(root, "node_modules", "cli-only-pkg", "index.js"),
@@ -831,15 +867,23 @@ test("test_write_third_party_licenses", async () => {
   const { writeThirdPartyLicenses } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   await mkdir(join(root, "dist"));
-  await createPackage(root, "b", {
-    version: "4.5.6",
-    license: "ISC",
-    licenseText: "Copyright B holder",
+  await createPackage({
+    root,
+    name: "b",
+    options: {
+      version: "4.5.6",
+      license: "ISC",
+      licenseText: "Copyright B holder",
+    },
   });
-  await createPackage(root, "@s/a", {
-    version: "1.2.3",
-    license: "MIT",
-    licenseText: "Copyright A holder",
+  await createPackage({
+    root,
+    name: "@s/a",
+    options: {
+      version: "1.2.3",
+      license: "MIT",
+      licenseText: "Copyright A holder",
+    },
   });
   const metafile = createMetafile([
     "node_modules/b/index.js",
@@ -874,7 +918,11 @@ test("test_write_third_party_licenses_when_license_missing", async () => {
   const { writeThirdPartyLicenses } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   await mkdir(join(root, "dist"));
-  await createPackage(root, "b", { version: "4.5.6", license: "ISC" });
+  await createPackage({
+    root,
+    name: "b",
+    options: { version: "4.5.6", license: "ISC" },
+  });
   const metafile = createMetafile(["node_modules/b/index.js"]);
   // 実行・検証
   await expect(
@@ -892,15 +940,23 @@ test("test_write_third_party_licenses_when_embedded", async () => {
   const { writeThirdPartyLicenses } = await loadBuild();
   const root = await createRoot("v0.0.0\n");
   await mkdir(join(root, "dist"));
-  await createPackage(root, "b", {
-    version: "4.5.6",
-    license: "ISC",
-    licenseText: "Copyright B holder",
+  await createPackage({
+    root,
+    name: "b",
+    options: {
+      version: "4.5.6",
+      license: "ISC",
+      licenseText: "Copyright B holder",
+    },
   });
-  await createPackage(root, "pkg", {
-    version: "1.0.0",
-    license: "MIT",
-    licenseText: "Copyright PKG holder",
+  await createPackage({
+    root,
+    name: "pkg",
+    options: {
+      version: "1.0.0",
+      license: "MIT",
+      licenseText: "Copyright PKG holder",
+    },
   });
   await mkdir(join(root, "node_modules", "pkg", "dist"), { recursive: true });
   await writeFile(

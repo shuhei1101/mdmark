@@ -61,9 +61,11 @@ test("test_build_file_trees", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /<div class="mdmark-tree"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /<div class="mdmark-tree"/g }),
+  ).toHaveLength(1);
   expect(html).toContain(`data-source="${VALID_TREE.join("\n")}"`);
   const warning = html.indexOf("mdmark-syntax-warning");
   expect(warning).toBeGreaterThan(html.indexOf("mdmark-tree"));
@@ -149,7 +151,7 @@ test("test_build_file_trees_when_mark", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<div class="mdmark-tree" data-open="2"');
   expect(html).toContain("<strong>ソース</strong>");
@@ -170,7 +172,7 @@ test("test_build_file_trees_when_mark_unreadable", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   const warning = html.indexOf("mdmark-syntax-warning");
   expect(warning).toBeGreaterThan(-1);
@@ -186,8 +188,12 @@ test("test_read_tree_options", async () => {
   // 準備
   const { readTreeOptions } = await loadTree();
   // 実行
-  const all = readTreeOptions(jsonMark("tree", { depth: "all" }));
-  const levels = readTreeOptions(jsonMark("tree", { depth: 2, wrap: true }));
+  const all = readTreeOptions(
+    jsonMark({ name: "tree", options: { depth: "all" } }),
+  );
+  const levels = readTreeOptions(
+    jsonMark({ name: "tree", options: { depth: 2, wrap: true } }),
+  );
   // 検証
   expect(all).toEqual({ open: "all", wrap: false });
   expect(levels).toEqual({ open: "2", wrap: true });
@@ -198,7 +204,7 @@ test("test_read_tree_options_when_none", async () => {
   // 準備
   const { readTreeOptions } = await loadTree();
   // 実行
-  const options = readTreeOptions(jsonMark("tree"));
+  const options = readTreeOptions(jsonMark({ name: "tree" }));
   // 検証
   expect(options.open).toBeUndefined();
   expect(options.wrap).toBe(false);
@@ -249,7 +255,7 @@ const PLAIN_TOO_DEEP = [
 ];
 
 /** 言語と中身からコードブロックの行を作る */
-const fence = (language: string, lines: string[]) => [
+const fence = ({ language, lines }: { language: string; lines: string[] }) => [
   "```" + language,
   ...lines,
   "```",
@@ -260,33 +266,39 @@ const fence = (language: string, lines: string[]) => [
 test("test_build_plain_file_trees", () => {
   // 準備
   const markdown = [
-    ...fence("text", PLAIN_TREE),
-    ...fence("", ["src/", "|-- index.ts", "`-- parts/"]),
-    ...fence("text", ["└── index.js"]),
-    jsonMark("code", { tree_warning: false }).raw,
+    ...fence({ language: "text", lines: PLAIN_TREE }),
+    ...fence({ language: "", lines: ["src/", "|-- index.ts", "`-- parts/"] }),
+    ...fence({ language: "text", lines: ["└── index.js"] }),
+    jsonMark({ name: "code", options: { tree_warning: false } }).raw,
     "",
-    ...fence("text", PLAIN_TREE),
+    ...fence({ language: "text", lines: PLAIN_TREE }),
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /<div class="mdmark-tree"/g)).toHaveLength(2);
+  expect(
+    matches({ text: html, pattern: /<div class="mdmark-tree"/g }),
+  ).toHaveLength(2);
   expect(html).toContain('data-tree-language="text"');
   // 空の属性は描いた HTML で値を持たない形（`data-tree-language`）になる
   expect(html).toMatch(/data-tree-language(?:="")?[\s>]/);
   expect(html).toContain("└── index.js");
-  expect(matches(html, /<pre/g)).toHaveLength(2);
+  expect(matches({ text: html, pattern: /<pre/g })).toHaveLength(2);
   expect(html).not.toContain("mdmark-syntax-warning");
 });
 
 // 罫線を読み込めない行を持つ言語 text のコードブロック（異常系）
 test("test_build_plain_file_trees_when_unreadable", () => {
   // 準備
-  const markdown = fence("text", PLAIN_TOO_DEEP).join("\n");
+  const markdown = fence({ language: "text", lines: PLAIN_TOO_DEEP }).join(
+    "\n",
+  );
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /mdmark-syntax-warning"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /mdmark-syntax-warning"/g }),
+  ).toHaveLength(1);
   expect(html).toContain("3 行目");
   expect(html).not.toContain('<div class="mdmark-tree"');
   expect(html.indexOf("<pre")).toBeGreaterThan(
@@ -298,25 +310,31 @@ test("test_build_plain_file_trees_when_unreadable", () => {
 test("test_build_plain_file_trees_when_excluded", () => {
   // 準備
   const excluded = [
-    ...fence("mermaid", PLAIN_TREE),
-    ...fence("csv", PLAIN_TREE),
+    ...fence({ language: "mermaid", lines: PLAIN_TREE }),
+    ...fence({ language: "csv", lines: PLAIN_TREE }),
     "<!-- map -->",
     "",
-    ...fence("mermaid", [
-      "flowchart LR",
-      ...PLAIN_TREE.map((line) => `%% ${line}`),
-      "  A --> B",
-    ]),
+    ...fence({
+      language: "mermaid",
+      lines: [
+        "flowchart LR",
+        ...PLAIN_TREE.map((line) => `%% ${line}`),
+        "  A --> B",
+      ],
+    }),
     "<!-- /map -->",
     "",
   ].join("\n");
   const codeOff = [
-    jsonMark("features", { code: false }).raw,
+    jsonMark({ name: "features", options: { code: false } }).raw,
     "",
-    ...fence("text", PLAIN_TREE),
+    ...fence({ language: "text", lines: PLAIN_TREE }),
   ].join("\n");
   // 実行
-  const results = [renderDoc(excluded).html, renderDoc(codeOff).html];
+  const results = [
+    renderDoc({ markdown: excluded }).html,
+    renderDoc({ markdown: codeOff }).html,
+  ];
   // 検証
   for (const html of results) {
     expect(html).not.toContain('<div class="mdmark-tree"');

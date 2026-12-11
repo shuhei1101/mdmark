@@ -19,7 +19,7 @@ test("test_render_media_error", async () => {
   expect(html).toContain("<code>m4a</code>");
   expect(html).toContain("<code>media/&lt;voice&gt;.m4a</code>");
   expect(html).not.toContain("<voice>");
-  const link = findTag(html, 'data-action="openAsset"');
+  const link = findTag({ html, needle: 'data-action="openAsset"' });
   expect(link.startsWith("<a")).toBe(true);
   expect(link).toContain('data-path="media/&lt;voice&gt;.m4a"');
 });

@@ -26,12 +26,15 @@ const SHORT_WEBM = new URL(
 const placed: HTMLElement[] = [];
 
 /** 描く先を包む要素と描く先の要素を配置し、描いた文書を作る。`mdmark` を指定すると配布物を受けた後の view にする */
-const createView = async (
-  mdmark: unknown,
-  options: { saved?: { line: number; uri: string } } = {},
-) => {
+const createView = async ({
+  mdmark,
+  options = {},
+}: {
+  mdmark: unknown;
+  options?: { saved?: { line: number; uri: string } };
+}) => {
   const { createDocumentView } = await loadDocumentView();
-  const root = createRoot(placed);
+  const root = createRoot({ placed });
   const element = document.createElement("div");
   root.append(element);
   const view = createDocumentView({
@@ -65,10 +68,10 @@ afterEach(() => {
 test("test_render", async () => {
   // 準備
   const { mdmark, record } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   // 実行
-  view.render(renderMessage("# 1 回目"));
-  view.render(renderMessage("# 2 回目"));
+  view.render(renderMessage({ markdown: "# 1 回目" }));
+  view.render(renderMessage({ markdown: "# 2 回目" }));
   // 検証
   expect(record.mount).toHaveBeenCalledTimes(1);
   expect(record.update).toHaveBeenCalledTimes(1);
@@ -80,13 +83,13 @@ test("test_render", async () => {
 test("test_render_when_config_changed", async () => {
   // 準備
   const { mdmark, record } = createMdmark();
-  const { view } = await createView(mdmark);
-  view.render(renderMessage("# 本文"));
+  const { view } = await createView({ mdmark });
+  view.render(renderMessage({ markdown: "# 本文" }));
   scroller().scrollTop = 200;
   expect(scroller().scrollTop).toBe(200);
   const config = { features: { callout: false } };
   // 実行
-  view.render(renderMessage("# 本文", { config }));
+  view.render(renderMessage({ markdown: "# 本文", options: { config } }));
   // 検証
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
@@ -102,7 +105,7 @@ test("test_render_when_config_changed", async () => {
 test("test_render_when_aliases_changed", async () => {
   // 準備
   const { mdmark, record } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   const aliases = [
     {
       alias_type: "term" as const,
@@ -112,9 +115,9 @@ test("test_render_when_aliases_changed", async () => {
       description: "Markdown を HTML にすること",
     },
   ];
-  view.render(renderMessage("# レンダリング"));
+  view.render(renderMessage({ markdown: "# レンダリング" }));
   // 実行
-  view.render({ ...renderMessage("# レンダリング"), aliases });
+  view.render({ ...renderMessage({ markdown: "# レンダリング" }), aliases });
   // 検証
   const firstCall = record.mount.mock.calls[0] as unknown[];
   expect(firstCall[0]).not.toHaveProperty("aliases");
@@ -129,11 +132,15 @@ test("test_render_when_aliases_changed", async () => {
 test("test_render_when_theme", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view, root } = await createView(mdmark);
+  const { view, root } = await createView({ mdmark });
   // 実行
-  view.render(renderMessage("# 本文", { theme: "dark" }));
+  view.render(
+    renderMessage({ markdown: "# 本文", options: { theme: "dark" } }),
+  );
   const fixed = [...root.classList];
-  view.render(renderMessage("# 本文", { theme: "auto" }));
+  view.render(
+    renderMessage({ markdown: "# 本文", options: { theme: "auto" } }),
+  );
   const released = [...root.classList];
   // 検証
   expect(fixed).toContain("mdmark-theme-dark");
@@ -146,7 +153,7 @@ test("test_render_when_theme", async () => {
 test("test_render_when_diff", async () => {
   // 準備
   const { mdmark, record } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   /** `update` が呼ばれた時点の取り出し元の全文（変更後・変更前） */
   let contentsAtUpdate: Promise<string[]> | undefined;
   record.update.mockImplementation(() => {
@@ -160,7 +167,7 @@ test("test_render_when_diff", async () => {
     );
   });
   // 実行: 1 回目
-  view.render(renderMessage("A2", { previous: "A1" }));
+  view.render(renderMessage({ markdown: "A2", options: { previous: "A1" } }));
   // 検証
   const options = record.mount.mock.calls[0]?.[0] as {
     docId: string;
@@ -174,7 +181,7 @@ test("test_render_when_diff", async () => {
     "original",
   ]);
   // 実行: 2 回目（設定は同じ）
-  view.render(renderMessage("A3", { previous: "A1" }));
+  view.render(renderMessage({ markdown: "A3", options: { previous: "A1" } }));
   // 検証
   expect(record.mount).toHaveBeenCalledTimes(1);
   expect(record.update).toHaveBeenCalledWith({ markdown: "A3" });
@@ -185,11 +192,16 @@ test("test_render_when_diff", async () => {
 test("test_render_when_saved_line", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark, {
-    saved: { line: 20, uri: "file:///a.md" },
+  const { view } = await createView({
+    mdmark,
+    options: {
+      saved: { line: 20, uri: "file:///a.md" },
+    },
   });
   // 実行: 1 回目
-  view.render(renderMessage("# 1 回目", { uri: "file:///a.md" }));
+  view.render(
+    renderMessage({ markdown: "# 1 回目", options: { uri: "file:///a.md" } }),
+  );
   const restored = scroller().scrollTop;
   const own = view.takeScroll();
   // scrollToLine(20) で配置する位置と比べる（同じ位置なら動かない）
@@ -197,7 +209,9 @@ test("test_render_when_saved_line", async () => {
   const placedAt = scroller().scrollTop;
   // 実行: 2 回目（設定は同じ）
   scroller().scrollTop = 100;
-  view.render(renderMessage("# 2 回目", { uri: "file:///a.md" }));
+  view.render(
+    renderMessage({ markdown: "# 2 回目", options: { uri: "file:///a.md" } }),
+  );
   // 検証
   expect(restored).toBeGreaterThan(0);
   expect(restored).toBe(placedAt);
@@ -209,11 +223,16 @@ test("test_render_when_saved_line", async () => {
 test("test_render_when_saved_other_uri", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark, {
-    saved: { line: 20, uri: "file:///a.md" },
+  const { view } = await createView({
+    mdmark,
+    options: {
+      saved: { line: 20, uri: "file:///a.md" },
+    },
   });
   // 実行
-  view.render(renderMessage("# 本文", { uri: "file:///b.md" }));
+  view.render(
+    renderMessage({ markdown: "# 本文", options: { uri: "file:///b.md" } }),
+  );
   // 検証
   expect(scroller().scrollTop).toBe(0);
 });
@@ -222,11 +241,15 @@ test("test_render_when_saved_other_uri", async () => {
 test("test_render_when_uri_changed", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark);
-  view.render(renderMessage("# a", { uri: "file:///a.md" }));
+  const { view } = await createView({ mdmark });
+  view.render(
+    renderMessage({ markdown: "# a", options: { uri: "file:///a.md" } }),
+  );
   scroller().scrollTop = 200;
   // 実行
-  view.render(renderMessage("# b", { uri: "file:///b.md" }));
+  view.render(
+    renderMessage({ markdown: "# b", options: { uri: "file:///b.md" } }),
+  );
   // 検証
   expect(scroller().scrollTop).toBe(0);
 });
@@ -235,11 +258,17 @@ test("test_render_when_uri_changed", async () => {
 test("test_render_when_switched_back", async () => {
   // 準備
   const { mdmark, record } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   // 実行
-  view.render(renderMessage("# a", { uri: "file:///a.md" }));
-  view.render(renderMessage("# b", { uri: "file:///b.md" }));
-  view.render(renderMessage("# a", { uri: "file:///a.md" }));
+  view.render(
+    renderMessage({ markdown: "# a", options: { uri: "file:///a.md" } }),
+  );
+  view.render(
+    renderMessage({ markdown: "# b", options: { uri: "file:///b.md" } }),
+  );
+  view.render(
+    renderMessage({ markdown: "# a", options: { uri: "file:///a.md" } }),
+  );
   // 検証
   expect(record.mount).toHaveBeenCalledTimes(3);
   expect(
@@ -253,9 +282,9 @@ test("test_render_when_switched_back", async () => {
 // 配布物を受ける前は描かない（異常系）
 test("test_render_when_not_loaded", async () => {
   // 準備
-  const { view } = await createView(undefined);
+  const { view } = await createView({ mdmark: undefined });
   // 実行・検証
-  expect(() => view.render(renderMessage("# 本文"))).toThrow(
+  expect(() => view.render(renderMessage({ markdown: "# 本文" }))).toThrow(
     "mdmark の配布物を読み込む前に render を受けた",
   );
 });
@@ -264,12 +293,12 @@ test("test_render_when_not_loaded", async () => {
 test("test_detach", async () => {
   // 準備
   const { mdmark, record } = createMdmark();
-  const { view, element } = await createView(mdmark);
-  view.render(renderMessage("# 本文"));
+  const { view, element } = await createView({ mdmark });
+  view.render(renderMessage({ markdown: "# 本文" }));
   // 実行
   view.detach();
   view.attach(element);
-  view.render(renderMessage("# 本文"));
+  view.render(renderMessage({ markdown: "# 本文" }));
   // 検証
   expect(record.destroy).toHaveBeenCalledTimes(1);
   expect(record.mount).toHaveBeenCalledTimes(2);
@@ -279,8 +308,8 @@ test("test_detach", async () => {
 test("test_take_scroll_when_own_scroll", async () => {
   // 準備
   const { mdmark, record } = createMdmark();
-  const { view } = await createView(mdmark);
-  view.render(renderMessage("# 本文"));
+  const { view } = await createView({ mdmark });
+  view.render(renderMessage({ markdown: "# 本文" }));
   view.scrollToLine(20);
   // 実行
   const own = view.takeScroll();
@@ -298,10 +327,10 @@ test("test_take_scroll_when_own_scroll", async () => {
 test("test_current_line", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   // 実行
   const beforeRender = view.currentLine();
-  view.render(renderMessage("# 本文"));
+  view.render(renderMessage({ markdown: "# 本文" }));
   view.scrollToLine(20);
   const afterRender = view.currentLine();
   // 検証
@@ -313,10 +342,10 @@ test("test_current_line", async () => {
 test("test_current_position", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   // 実行
   const beforeRender = view.currentPosition();
-  view.render(renderMessage("# 本文"));
+  view.render(renderMessage({ markdown: "# 本文" }));
   view.scrollToLine(20.5);
   const afterRender = view.currentPosition();
   const line = view.currentLine();
@@ -331,10 +360,12 @@ test("test_current_position", async () => {
 test("test_snapshot", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   // 実行
   const beforeRender = view.snapshot();
-  view.render(renderMessage("# 本文", { uri: "file:///a.md" }));
+  view.render(
+    renderMessage({ markdown: "# 本文", options: { uri: "file:///a.md" } }),
+  );
   view.scrollToLine(20.5);
   const afterRender = view.snapshot();
   // 検証
@@ -347,8 +378,8 @@ test("test_snapshot", async () => {
 test("test_set_zoom", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view, root } = await createView(mdmark);
-  view.render(renderMessage("# 本文"));
+  const { view, root } = await createView({ mdmark });
+  view.render(renderMessage({ markdown: "# 本文" }));
   view.scrollToLine(20);
   view.takeScroll();
   // 実行
@@ -363,7 +394,7 @@ test("test_set_zoom", async () => {
 // 描く前でも倍率を替える（正常系）
 test("test_set_zoom_before_render", async () => {
   // 準備
-  const { view, root } = await createView(undefined);
+  const { view, root } = await createView({ mdmark: undefined });
   // 実行
   view.setZoom(1.5);
   // 検証
@@ -374,7 +405,7 @@ test("test_set_zoom_before_render", async () => {
 test("test_inspect", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   const holder = document.createElement("div");
   holder.innerHTML = `<h1 id="a" class="x">タイトル</h1><img alt="図" src="${PNG_1X1}">`;
   document.body.append(holder);
@@ -408,7 +439,7 @@ test("test_inspect", async () => {
 test("test_inspect_when_play", async () => {
   // 準備
   const { mdmark } = createMdmark();
-  const { view } = await createView(mdmark);
+  const { view } = await createView({ mdmark });
   const holder = document.createElement("div");
   holder.innerHTML = `<video src="${SHORT_WEBM}" preload="auto"></video>`;
   document.body.append(holder);
@@ -424,7 +455,7 @@ test("test_inspect_when_play", async () => {
 test("test_audit", async () => {
   // 準備: `fixtures/preview.js` の script を配置し、隣の `fixtures/test/axe.js` を axe-core の代役にする
   const { mdmark } = createMdmark();
-  const { view, root, element } = await createView(mdmark);
+  const { view, root, element } = await createView({ mdmark });
   const script = document.createElement("script");
   script.type = "module";
   script.src = new URL("../../../fixtures/preview.js", import.meta.url).href;

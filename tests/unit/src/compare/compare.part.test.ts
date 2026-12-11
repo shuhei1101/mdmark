@@ -121,7 +121,9 @@ test("test_render_compare", async () => {
   // 実行
   const html = renderCompare({ names: NAMES, texts: TEXTS, mode: "tabs" });
   // 検証
-  expect(findTag(html, 'class="mdmark-compare"')).toContain('data-mode="tabs"');
+  expect(findTag({ html, needle: 'class="mdmark-compare"' })).toContain(
+    'data-mode="tabs"',
+  );
   const names = [
     ...html.matchAll(/<p class="mdmark-compare-name">([^<]*)<\/p>/g),
   ].map((match) => match[1]);
@@ -136,10 +138,10 @@ test("test_render_compare_when_tabs", async () => {
   // 実行
   const html = renderCompare({ names: NAMES, texts: TEXTS, shown: "tabs" });
   // 検証
-  const group = findTag(html, 'role="group"');
+  const group = findTag({ html, needle: 'role="group"' });
   expect(group).toContain('aria-label="見せ方"');
   const buttons = [
-    ...innerHtml(html, 'role="group"').matchAll(
+    ...innerHtml({ html, needle: 'role="group"' }).matchAll(
       /<button\b([^>]*)>([^<]*)<\/button>/g,
     ),
   ];
@@ -151,15 +153,15 @@ test("test_render_compare_when_tabs", async () => {
   expect(
     buttons.map((button) => button[1]?.includes('aria-pressed="true"')),
   ).toEqual([true, false, false]);
-  const bar = innerHtml(html, "mdmark-compare-bar");
+  const bar = innerHtml({ html, needle: "mdmark-compare-bar" });
   expect(bar.indexOf("mdmark-compare-lead")).toBeGreaterThanOrEqual(0);
   expect(bar.indexOf("mdmark-compare-lead")).toBeLessThan(
     bar.indexOf('role="group"'),
   );
-  expect(innerHtml(html, "mdmark-compare-lead")).toBe("");
-  const body = innerHtml(html, "mdmark-compare-body");
+  expect(innerHtml({ html, needle: "mdmark-compare-lead" })).toBe("");
+  const body = innerHtml({ html, needle: "mdmark-compare-body" });
   expect(body).toContain('class="mdmark-tabs"');
-  expect(matches(body, /mdmark-tab-title/g)).toHaveLength(2);
+  expect(matches({ text: body, pattern: /mdmark-tab-title/g })).toHaveLength(2);
 });
 
 // 横並びは列の見出しを 2 つの文の名前にし、印刷でも 2 列にする（正常系）
@@ -177,12 +179,12 @@ test("test_render_compare_when_side_by_side", async () => {
   });
   // 検証
   expect(html).toContain('class="mdmark-diff-pair"');
-  expect(plainText(innerHtml(html, 'id="mdmark-compare-1-before"'))).toBe(
-    "変更前",
-  );
-  expect(plainText(innerHtml(html, 'id="mdmark-compare-1-after"'))).toBe(
-    "変更後",
-  );
+  expect(
+    plainText(innerHtml({ html, needle: 'id="mdmark-compare-1-before"' })),
+  ).toBe("変更前");
+  expect(
+    plainText(innerHtml({ html, needle: 'id="mdmark-compare-1-after"' })),
+  ).toBe("変更後");
   expect(html).toContain("data-print-pair");
 });
 
@@ -200,8 +202,12 @@ test("test_render_compare_when_narrow", async () => {
   const narrow = renderCompare({ ...options, narrow: true });
   const wide = renderCompare(options);
   // 検証
-  expect(findTag(narrow, 'class="mdmark-compare"')).toContain("data-narrow");
-  expect(findTag(wide, 'class="mdmark-compare"')).not.toContain("data-narrow");
+  expect(findTag({ html: narrow, needle: 'class="mdmark-compare"' })).toContain(
+    "data-narrow",
+  );
+  expect(
+    findTag({ html: wide, needle: 'class="mdmark-compare"' }),
+  ).not.toContain("data-narrow");
 });
 
 // インラインは凡例を読み上げない記号で出し、書き換えた組は削除の後に追加を並べる（正常系）
@@ -218,12 +224,12 @@ test("test_render_compare_when_inline", async () => {
     idPrefix: "mdmark-compare-1",
   });
   // 検証
-  const lead = innerHtml(html, "mdmark-compare-lead");
+  const lead = innerHtml({ html, needle: "mdmark-compare-lead" });
   expect(lead).toMatch(/aria-hidden="true"[^>]*>−</);
   expect(lead).toMatch(/aria-hidden="true"[^>]*>\+</);
   expect(plainText(lead)).toContain("変更前");
   expect(plainText(lead)).toContain("変更後");
-  const body = innerHtml(html, "mdmark-compare-body");
+  const body = innerHtml({ html, needle: "mdmark-compare-body" });
   const deleted = body.indexOf("書き込みは 2 回");
   const added = body.indexOf("書き込みは 1 回");
   expect(deleted).toBeGreaterThanOrEqual(0);
@@ -247,14 +253,14 @@ test("test_render_compare_when_code_and_table", async () => {
     idPrefix: "mdmark-compare-1",
   });
   // 検証
-  const body = innerHtml(html, "mdmark-compare-body");
-  expect(matches(body, /<pre\b/g)).toHaveLength(1);
-  const code = innerHtml(body, "<pre");
+  const body = innerHtml({ html, needle: "mdmark-compare-body" });
+  expect(matches({ text: body, pattern: /<pre\b/g })).toHaveLength(1);
+  const code = innerHtml({ html: body, needle: "<pre" });
   expect(code.indexOf('data-kind="del"')).toBeGreaterThanOrEqual(0);
   expect(code.indexOf('data-kind="del"')).toBeLessThan(
     code.indexOf('data-kind="add"'),
   );
-  expect(matches(body, /<table\b/g)).toHaveLength(1);
+  expect(matches({ text: body, pattern: /<table\b/g })).toHaveLength(1);
 });
 
 // 2 つの文が同じなら、タブ以外で差分なしと文を 1 つだけ出す（正常系）
@@ -286,7 +292,7 @@ test("test_render_compare_when_identical", async () => {
   });
   // 検証
   expect(plainText(inline)).toContain("差分なし");
-  expect(matches(inline, /<p>同じ<\/p>/g)).toHaveLength(1);
+  expect(matches({ text: inline, pattern: /<p>同じ<\/p>/g })).toHaveLength(1);
   expect(plainText(tabs)).not.toContain("差分なし");
 });
 
@@ -335,7 +341,7 @@ test("test_render_compare_when_sources", async () => {
     ],
   });
   // 検証
-  const texts = findTags(html, 'class="mdmark-compare-text"');
+  const texts = findTags({ html, needle: 'class="mdmark-compare-text"' });
   expect(texts).toHaveLength(2);
   expect(texts[0]).toContain(
     'data-source="&lt;b&gt;A&lt;/b&gt; &amp; &quot;B&quot;"',

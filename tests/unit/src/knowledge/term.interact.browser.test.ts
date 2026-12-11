@@ -242,7 +242,13 @@ test("test_attach_term_tips_copy_command_denied", async () => {
 });
 
 /** ポインターの種類を指定したポインターのイベント */
-const pointer = (type: string, pointerType: string): PointerEvent => {
+const pointer = ({
+  type,
+  pointerType,
+}: {
+  type: string;
+  pointerType: string;
+}): PointerEvent => {
   return new PointerEvent(type, {
     pointerType,
     bubbles: type === "pointerdown" || type === "pointerup",
@@ -254,13 +260,19 @@ const pointer = (type: string, pointerType: string): PointerEvent => {
  * `pointerenter`・`pointerleave` は泡立たないため、ブラウザと同じく単語の枠と単語の両方に送信する。
  * `focus()` は既にフォーカスを持つ単語では `focus` を発火しない
  */
-const tap = (wrap: HTMLElement, term: HTMLElement): void => {
-  wrap.dispatchEvent(pointer("pointerenter", "touch"));
-  term.dispatchEvent(pointer("pointerenter", "touch"));
-  term.dispatchEvent(pointer("pointerdown", "touch"));
-  term.dispatchEvent(pointer("pointerup", "touch"));
-  term.dispatchEvent(pointer("pointerleave", "touch"));
-  wrap.dispatchEvent(pointer("pointerleave", "touch"));
+const tap = ({
+  wrap,
+  term,
+}: {
+  wrap: HTMLElement;
+  term: HTMLElement;
+}): void => {
+  wrap.dispatchEvent(pointer({ type: "pointerenter", pointerType: "touch" }));
+  term.dispatchEvent(pointer({ type: "pointerenter", pointerType: "touch" }));
+  term.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
+  term.dispatchEvent(pointer({ type: "pointerup", pointerType: "touch" }));
+  term.dispatchEvent(pointer({ type: "pointerleave", pointerType: "touch" }));
+  wrap.dispatchEvent(pointer({ type: "pointerleave", pointerType: "touch" }));
   term.focus();
 };
 
@@ -288,12 +300,12 @@ test("test_attach_term_tips_when_touch_tapped", async () => {
   detachers.push(attachTermTips({ root, placement: "top" }));
   const { wrap, term } = termParts(root);
   // 実行
-  tap(wrap, term);
+  tap({ wrap, term });
   vi.advanceTimersByTime(1000);
   // 検証
   expect(wrap.classList.contains("is-open")).toBe(true);
   // 実行
-  tap(wrap, term);
+  tap({ wrap, term });
   vi.advanceTimersByTime(1000);
   // 検証
   expect(wrap.classList.contains("is-open")).toBe(false);
@@ -311,14 +323,14 @@ test("test_attach_term_tips_when_touch_outside", async () => {
   const outside = document.createElement("p");
   document.body.append(outside);
   detachers.push(() => outside.remove());
-  tap(wrap, term);
+  tap({ wrap, term });
   // 実行: ツールチップの中のコピーのボタン
-  button?.dispatchEvent(pointer("pointerdown", "touch"));
+  button?.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   vi.advanceTimersByTime(1000);
   // 検証
   expect(wrap.classList.contains("is-open")).toBe(true);
   // 実行: root の外（pointerleave・focusout は送信しない）
-  outside.dispatchEvent(pointer("pointerdown", "touch"));
+  outside.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   vi.advanceTimersByTime(1000);
   // 検証: 単語にフォーカスが残ったままでも、ツールチップを出さない
   expect(wrap.classList.contains("is-open")).toBe(false);
@@ -337,17 +349,17 @@ test("test_attach_term_tips_when_touch_tapped_after_button_focus", async () => {
   detachers.push(attachTermTips({ root, placement: "top" }));
   const { wrap, term } = termParts(root);
   const button = root.querySelector<HTMLElement>("button.mdmark-term-tip-copy");
-  tap(wrap, term);
-  button?.dispatchEvent(pointer("pointerdown", "touch"));
+  tap({ wrap, term });
+  button?.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   button?.focus();
   // 実行: 単語の focusin が pointerdown の後に発火する
-  tap(wrap, term);
+  tap({ wrap, term });
   vi.advanceTimersByTime(1000);
   // 検証
   expect(document.activeElement).toBe(term);
   expect(wrap.classList.contains("is-open")).toBe(false);
   // 実行
-  tap(wrap, term);
+  tap({ wrap, term });
   vi.advanceTimersByTime(1000);
   // 検証
   expect(wrap.classList.contains("is-open")).toBe(true);
@@ -360,9 +372,9 @@ test("test_attach_term_tips_when_mouse_pressed", async () => {
   const root = createRootFromHtml(await termHtml());
   detachers.push(attachTermTips({ root, placement: "top" }));
   const { wrap, term } = termParts(root);
-  wrap.dispatchEvent(pointer("pointerenter", "mouse"));
+  wrap.dispatchEvent(pointer({ type: "pointerenter", pointerType: "mouse" }));
   // 実行
-  term.dispatchEvent(pointer("pointerdown", "mouse"));
+  term.dispatchEvent(pointer({ type: "pointerdown", pointerType: "mouse" }));
   // 検証
   expect(wrap.classList.contains("is-open")).toBe(true);
 });
@@ -382,7 +394,15 @@ const pinnedTableHtml = (options: {
 };
 
 /** 要素の中の点 (x, y) で一番手前に描かれる要素が、`container` の中にあるか */
-const frontmostWithin = (container: Element, x: number, y: number): boolean => {
+const frontmostWithin = ({
+  container,
+  x,
+  y,
+}: {
+  container: Element;
+  x: number;
+  y: number;
+}): boolean => {
   const hit = document.elementFromPoint(x, y);
   return hit !== null && container.contains(hit);
 };
@@ -409,7 +429,9 @@ test("test_attach_term_tips_when_in_pinned_cell", async () => {
   expect(wrap.classList.contains("is-below")).toBe(false);
   expect(cell.classList.contains("is-tip-open")).toBe(true);
   const rect = tip.getBoundingClientRect();
-  expect(frontmostWithin(tip, rect.left + 10, rect.top + 10)).toBe(true);
+  expect(
+    frontmostWithin({ container: tip, x: rect.left + 10, y: rect.top + 10 }),
+  ).toBe(true);
   // 実行: Esc で閉じる
   press("Escape");
   // 検証
@@ -475,9 +497,9 @@ test("test_attach_term_tips_when_footnote_open_in_same_cell", async () => {
     throw new Error("脚注の番号かセルが無い");
   }
   // 実行: 用語を開き、同じセルの脚注の番号へ移る
-  wrap.dispatchEvent(pointer("pointerenter", "mouse"));
-  wrap.dispatchEvent(pointer("pointerleave", "mouse"));
-  sup.dispatchEvent(pointer("pointerenter", "mouse"));
+  wrap.dispatchEvent(pointer({ type: "pointerenter", pointerType: "mouse" }));
+  wrap.dispatchEvent(pointer({ type: "pointerleave", pointerType: "mouse" }));
+  sup.dispatchEvent(pointer({ type: "pointerenter", pointerType: "mouse" }));
   vi.advanceTimersByTime(150);
   // 検証
   expect(wrap.classList.contains("is-open")).toBe(false);

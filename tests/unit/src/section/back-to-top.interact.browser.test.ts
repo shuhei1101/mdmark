@@ -34,7 +34,13 @@ const createElement = (): HTMLElement => {
 };
 
 /** 描く先の要素に先頭へ戻るボタンを付け、後始末のために削除する関数を記録する */
-const attach = async (el: HTMLElement, content: HTMLElement = el) => {
+const attach = async ({
+  el,
+  content = el,
+}: {
+  el: HTMLElement;
+  content?: HTMLElement;
+}) => {
   const { attachBackToTop } = await loadBackToTop();
   const detach = attachBackToTop({ el, content });
   detachers.push(detach);
@@ -112,7 +118,7 @@ afterEach(() => {
 test("test_attach_back_to_top", async () => {
   // 準備
   const el = createElement();
-  await attach(el);
+  await attach({ el });
   const button = findButton(el);
   // 実行
   await scrollPage(VIEWPORT.height - 1);
@@ -142,7 +148,7 @@ test("test_attach_back_to_top_when_obstacle", async () => {
   margin.style.width = "40px";
   margin.style.height = "100%";
   el.append(margin);
-  await attach(el);
+  await attach({ el });
   // 実行
   await scrollPage(VIEWPORT.height);
   // 検証
@@ -155,7 +161,7 @@ test("test_attach_back_to_top_when_obstacle", async () => {
 test("test_attach_back_to_top_when_minimap_added", async () => {
   // 準備
   const el = createElement();
-  await attach(el);
+  await attach({ el });
   await scrollPage(VIEWPORT.height);
   const band = document.createElement("div");
   band.className = "mdmark-diff-minimap";
@@ -179,7 +185,7 @@ test("test_attach_back_to_top_when_pressed", async () => {
   const el = createElement();
   const content = document.createElement("div");
   el.prepend(content);
-  await attach(el, content);
+  await attach({ el, content });
   await scrollPage(VIEWPORT.height);
   const expectedTop = window.scrollY + el.getBoundingClientRect().top;
   const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
@@ -206,7 +212,7 @@ test("test_attach_back_to_top_when_detached", async () => {
   const el = createElement();
   const content = document.createElement("div");
   el.prepend(content);
-  const detach = await attach(el, content);
+  const detach = await attach({ el, content });
   await scrollPage(VIEWPORT.height);
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   findButton(el).click();
@@ -232,7 +238,7 @@ test("test_attach_back_to_top_when_margin_overlaid", async () => {
   margin.style.height = "100%";
   el.append(margin);
   el.setAttribute("data-comment-margin", "overlay");
-  await attach(el);
+  await attach({ el });
   // 実行
   await scrollPage(VIEWPORT.height);
   // 検証

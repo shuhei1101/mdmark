@@ -66,15 +66,18 @@ export const mount = ({ el: element }) => {
   );
 
 /** `render` のメッセージを作る */
-export const renderMessage = (
-  markdown: string,
-  options: {
+export const renderMessage = ({
+  markdown,
+  options = {},
+}: {
+  markdown: string;
+  options?: {
     config?: Record<string, unknown>;
     theme?: "auto" | "light" | "dark";
     previous?: string;
     uri?: string;
-  } = {},
-) => ({
+  };
+}) => ({
   type: "render" as const,
   uri: options.uri ?? "file:///a.md",
   markdown,
@@ -106,10 +109,13 @@ export const sendHostMessage = (data: unknown): void => {
 };
 
 /** 描く先を包む要素（`#mdmark-preview`）を作ってページに配置する。後で削除するため `placed` に記録する */
-export const createRoot = (
-  placed: HTMLElement[],
-  dataset: Record<string, string> = {},
-): HTMLElement => {
+export const createRoot = ({
+  placed,
+  dataset = {},
+}: {
+  placed: HTMLElement[];
+  dataset?: Record<string, string>;
+}): HTMLElement => {
   const root = document.createElement("div");
   root.id = "mdmark-preview";
   root.dataset.configPath = "mdmark.config.yaml";

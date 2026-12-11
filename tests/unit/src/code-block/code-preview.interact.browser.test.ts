@@ -27,20 +27,26 @@ afterEach(() => {
 });
 
 /** `render` が出すコードブロックと同じ構造の HTML */
-const codeBlock = (
-  source: string,
-  options: { markdown?: boolean; raw?: boolean; language?: string } = {},
-): string => {
+const codeBlock = ({
+  source,
+  options = {},
+}: {
+  source: string;
+  options?: { markdown?: boolean; raw?: boolean; language?: string };
+}): string => {
   const { markdown = true, raw = false, language = "markdown" } = options;
   const marks = `${markdown ? " data-mdmark-markdown" : ""}${raw ? " data-mdmark-raw" : ""}`;
   return `<div class="mdmark-code"${marks}><div class="mdmark-code-bar"><span class="mdmark-code-lang"><span class="mdmark-code-lang-name" aria-hidden="true">${language}</span></span></div><pre tabindex="0" aria-label="コード: ${language}"><code class="language-${language}">${source}\n</code></pre></div>`;
 };
 
 /** コードブロックを配置し、コピーのボタンを付けてから描いた結果を付ける */
-const setUp = async (
-  html: string,
-  renderPreview: (el: HTMLElement, markdown: string) => () => void,
-) => {
+const setUp = async ({
+  html,
+  renderPreview,
+}: {
+  html: string;
+  renderPreview: (el: HTMLElement, markdown: string) => () => void;
+}) => {
   const { attachCodeCopy } = await loadCopy();
   const { attachCodePreviews } = await loadPreviews();
   const root = createRootFromHtml(html);
@@ -52,15 +58,21 @@ const setUp = async (
 
 /** 描いた結果の要素に HTML を入れる `renderPreview` */
 const renderInto =
-  (html: string, calls: string[]) =>
-  (el: HTMLElement, markdown: string): (() => void) => {
+  ({ html, calls }: { html: string; calls: string[] }) =>
+  (...[el, markdown]: [el: HTMLElement, markdown: string]): (() => void) => {
     calls.push(markdown);
     el.innerHTML = html;
     return () => {};
   };
 
 /** n 番目のコードブロックの要素 */
-const blockAt = (root: HTMLElement, index: number): HTMLElement =>
+const blockAt = ({
+  root,
+  index,
+}: {
+  root: HTMLElement;
+  index: number;
+}): HTMLElement =>
   root.querySelectorAll<HTMLElement>(":scope > .mdmark-code")[
     index
   ] as HTMLElement;
@@ -69,15 +81,19 @@ const blockAt = (root: HTMLElement, index: number): HTMLElement =>
 test("test_attach_code_previews", async () => {
   // 準備
   const calls: string[] = [];
-  const { root } = await setUp(
-    codeBlock("# 見出し") +
-      codeBlock('import { mount } from "mdmark";', {
-        markdown: false,
-        language: "ts",
+  const { root } = await setUp({
+    html:
+      codeBlock({ source: "# 見出し" }) +
+      codeBlock({
+        source: 'import { mount } from "mdmark";',
+        options: {
+          markdown: false,
+          language: "ts",
+        },
       }),
-    renderInto('<h1 id="a">見出し</h1>', calls),
-  );
-  const block = blockAt(root, 0);
+    renderPreview: renderInto({ html: '<h1 id="a">見出し</h1>', calls }),
+  });
+  const block = blockAt({ root, index: 0 });
   const pre = block.querySelector("pre") as HTMLElement;
   const preview = block.querySelector(".mdmark-code-preview") as HTMLElement;
   const button = block.querySelector(
@@ -101,7 +117,7 @@ test("test_attach_code_previews", async () => {
   expect(button.getAttribute("aria-pressed")).toBe("false");
   expect(calls).toHaveLength(1);
   // 検証: ts のコードブロックにはボタンも描いた結果も無い
-  const ts = blockAt(root, 1);
+  const ts = blockAt({ root, index: 1 });
   expect(ts.querySelector(".mdmark-code-raw")).toBeNull();
   expect(ts.querySelector(".mdmark-code-preview")).toBeNull();
 });
@@ -110,11 +126,11 @@ test("test_attach_code_previews", async () => {
 test("test_attach_code_previews_when_raw", async () => {
   // 準備
   const calls: string[] = [];
-  const { root } = await setUp(
-    codeBlock("# 見出し", { raw: true }),
-    renderInto("<h1>見出し</h1>", calls),
-  );
-  const block = blockAt(root, 0);
+  const { root } = await setUp({
+    html: codeBlock({ source: "# 見出し", options: { raw: true } }),
+    renderPreview: renderInto({ html: "<h1>見出し</h1>", calls }),
+  });
+  const block = blockAt({ root, index: 0 });
   const pre = block.querySelector("pre") as HTMLElement;
   const button = block.querySelector(
     "button.mdmark-code-raw",
@@ -136,11 +152,14 @@ test("test_attach_code_previews_when_raw", async () => {
 // 描けなければ元の Markdown のままにする（異常系）
 test("test_attach_code_previews_when_render_failed", async () => {
   // 準備・実行
-  const { root } = await setUp(codeBlock("# 見出し"), () => {
-    throw new Error("描けない");
+  const { root } = await setUp({
+    html: codeBlock({ source: "# 見出し" }),
+    renderPreview: () => {
+      throw new Error("描けない");
+    },
   });
   // 検証
-  const block = blockAt(root, 0);
+  const block = blockAt({ root, index: 0 });
   expect((block.querySelector("pre") as HTMLElement).hidden).toBe(false);
   expect(block.querySelector(".mdmark-code-raw")).toBeNull();
   expect(block.querySelector(".mdmark-code-preview")).toBeNull();
@@ -150,14 +169,17 @@ test("test_attach_code_previews_when_render_failed", async () => {
 test("test_attach_code_previews_when_detached", async () => {
   // 準備
   const cleanup = vi.fn();
-  const { root, detach } = await setUp(codeBlock("# 見出し"), (el) => {
-    el.innerHTML = "<h1>見出し</h1>";
-    return cleanup;
+  const { root, detach } = await setUp({
+    html: codeBlock({ source: "# 見出し" }),
+    renderPreview: (el) => {
+      el.innerHTML = "<h1>見出し</h1>";
+      return cleanup;
+    },
   });
   // 実行
   detach();
   // 検証
-  const block = blockAt(root, 0);
+  const block = blockAt({ root, index: 0 });
   expect(cleanup).toHaveBeenCalledTimes(1);
   expect(block.querySelector(".mdmark-code-raw")).toBeNull();
   expect(block.querySelector(".mdmark-code-preview")).toBeNull();
@@ -169,8 +191,10 @@ test("test_attach_code_previews_when_nested_raw", async () => {
   // 準備
   const { attachCodeCopy } = await loadCopy();
   const { attachCodePreviews } = await loadPreviews();
-  const renderNested = (el: HTMLElement, markdown: string): (() => void) => {
-    el.innerHTML = `<h2 id="x">${markdown}</h2>${codeBlock("## x", { raw: true })}`;
+  const renderNested = (
+    ...[el, markdown]: [el: HTMLElement, markdown: string]
+  ): (() => void) => {
+    el.innerHTML = `<h2 id="x">${markdown}</h2>${codeBlock({ source: "## x", options: { raw: true } })}`;
     const detachCopy = attachCodeCopy(el);
     const detachPreviews = attachCodePreviews({
       root: el,
@@ -184,10 +208,10 @@ test("test_attach_code_previews_when_nested_raw", async () => {
       detachCopy();
     };
   };
-  const { root } = await setUp(
-    codeBlock("# a") + codeBlock("# b"),
-    renderNested,
-  );
+  const { root } = await setUp({
+    html: codeBlock({ source: "# a" }) + codeBlock({ source: "# b" }),
+    renderPreview: renderNested,
+  });
   // 実行: 入れ子の Raw のボタンを 2 つとも押す
   for (const block of root.querySelectorAll<HTMLElement>(
     ".mdmark-code-preview .mdmark-code",

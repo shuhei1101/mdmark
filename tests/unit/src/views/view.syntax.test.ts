@@ -22,7 +22,7 @@ const BOARD = { group: { column: "状態" } };
 
 /** `div.mdmark-view` の `data-view` を JSON として読み込む */
 const readViewSpec = (html: string): unknown => {
-  const tag = findTag(html, 'class="mdmark-view"');
+  const tag = findTag({ html, needle: 'class="mdmark-view"' });
   const raw = /data-view="([^"]*)"/.exec(tag)?.[1] ?? "";
   return JSON.parse(
     raw
@@ -41,7 +41,7 @@ test("test_build_views", () => {
     columns: { 担当: { filter: {} } },
   });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(readViewSpec(html)).toEqual({
     group: 1,
@@ -49,7 +49,7 @@ test("test_build_views", () => {
     boardDisabled: "",
     icons: { 完了: "archive" },
   });
-  const table = findTag(html, 'class="mdmark-table"');
+  const table = findTag({ html, needle: 'class="mdmark-table"' });
   expect(table).toContain('data-kind="data"');
   expect(table).toContain('data-filter="2:select"');
   expect(html).not.toContain("<!--");
@@ -61,9 +61,9 @@ test("test_build_views_when_group_missing", () => {
   // 準備
   const markdown = viewMarkdown({ board: { group: { column: "優先度" } } });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const warning = outerHtml(html, "mdmark-syntax-warning");
+  const warning = outerHtml({ html, needle: "mdmark-syntax-warning" });
   expect(plainText(warning)).toContain("の列 優先度 は表にありません");
   expect(html.indexOf("mdmark-syntax-warning")).toBeLessThan(
     html.indexOf('class="mdmark-view"'),
@@ -80,9 +80,9 @@ test("test_build_views_when_no_table", () => {
   const markdown =
     '<!-- view: {"board": {"group": {"column": "状態"}}} -->\n\n範囲の段落\n\n<!-- /view -->\n';
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const warning = outerHtml(html, "mdmark-syntax-warning");
+  const warning = outerHtml({ html, needle: "mdmark-syntax-warning" });
   expect(plainText(warning)).toContain("の範囲に、項目にする表がありません");
   expect(html).toContain("<p>範囲の段落</p>");
   expect(html).not.toContain('class="mdmark-view"');
@@ -98,7 +98,7 @@ test("test_build_views_when_unknown_icon", () => {
     },
   });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   const text = plainText(html);
   expect(text).toContain("rocket");
@@ -112,7 +112,7 @@ test("test_build_views_when_unknown_key", () => {
   // 準備
   const markdown = viewMarkdown({ board: BOARD, size: 2 });
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-syntax-warning");
   expect(readViewSpec(html)).toMatchObject({ mode: "board" });
@@ -125,10 +125,10 @@ test("test_build_views_when_disabled", () => {
   // 準備
   const markdown = `<!-- features: {"views": false} -->\n\n${viewMarkdown({ board: BOARD })}`;
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-view");
-  expect(findTag(html, 'class="mdmark-table"')).not.toContain(
+  expect(findTag({ html, needle: 'class="mdmark-table"' })).not.toContain(
     'data-kind="data"',
   );
   expect(html).not.toContain("<!--");
@@ -151,11 +151,11 @@ test("test_build_views_when_sort_columns", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: sorts の true の列（説明）は並べ替えを付け、false の列（タイトル）は付けない。表に無い列（優先度）は filter を持たなくても警告にし、sorts に入れない
   expect(html.match(/mdmark-syntax-warning"/g) ?? []).toHaveLength(1);
   expect(plainText(html)).toContain("優先度");
-  const table = findTag(html, 'class="mdmark-table"');
+  const table = findTag({ html, needle: 'class="mdmark-table"' });
   expect(table).toContain('data-no-sort="0"');
 });
 
@@ -182,9 +182,12 @@ test("test_build_views_when_sort_order", () => {
     view({ 未着手: 1, 完了: "4" }),
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 1 つ目の表だけが data-sort-order を持つ
-  const [first = "", second = ""] = findTags(html, 'class="mdmark-table"');
+  const [first = "", second = ""] = findTags({
+    html,
+    needle: 'class="mdmark-table"',
+  });
   const sortOrder = first.match(/data-sort-order="([^"]*)"/)?.[1] ?? "";
   expect(JSON.parse(sortOrder.replaceAll("&quot;", '"'))).toEqual({
     1: { 未着手: 1, 完了: 4 },

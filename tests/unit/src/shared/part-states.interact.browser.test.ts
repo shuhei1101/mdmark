@@ -26,7 +26,7 @@ afterEach(() => {
 const TREE_HTML = '<div class="mdmark-tree"><ul></ul></div>';
 
 /** 中身の `id` を持つセクションの HTML */
-const sectionHtml = (id: string, body: string): string => {
+const sectionHtml = ({ id, body }: { id: string; body: string }): string => {
   return `<div class="mdmark-section-body" id="${id}">${body}</div>`;
 };
 
@@ -59,8 +59,8 @@ test("test_part_key", async () => {
   const { partKey } = await loadPartStates();
   const root = createRootFromHtml(
     TREE_HTML +
-      sectionHtml("section-a", TREE_HTML + TREE_HTML) +
-      sectionHtml("section-b", TREE_HTML),
+      sectionHtml({ id: "section-a", body: TREE_HTML + TREE_HTML }) +
+      sectionHtml({ id: "section-b", body: TREE_HTML }),
   );
   const trees = [...root.querySelectorAll("div.mdmark-tree")];
   // 実行
@@ -81,10 +81,13 @@ test("test_part_key_when_nested_section", async () => {
   // 準備
   const { partKey } = await loadPartStates();
   const root = createRootFromHtml(
-    sectionHtml(
-      "section-a",
-      TREE_HTML + sectionHtml("section-a-1", TREE_HTML) + TREE_HTML,
-    ),
+    sectionHtml({
+      id: "section-a",
+      body:
+        TREE_HTML +
+        sectionHtml({ id: "section-a-1", body: TREE_HTML }) +
+        TREE_HTML,
+    }),
   );
   const trees = [...root.querySelectorAll("div.mdmark-tree")];
   const third = trees[2];

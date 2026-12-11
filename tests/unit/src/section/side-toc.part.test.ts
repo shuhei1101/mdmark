@@ -14,7 +14,13 @@ const HEADINGS = [
 ] as const;
 
 /** 属性が値なしの構造（`data-open` か `data-open=""`）で付いているかを返却する */
-const hasBooleanAttribute = (tag: string, name: string): boolean => {
+const hasBooleanAttribute = ({
+  tag,
+  name,
+}: {
+  tag: string;
+  name: string;
+}): boolean => {
   return new RegExp(`\\s${name}(?=[\\s=>])`).test(tag);
 };
 
@@ -25,26 +31,32 @@ test("test_render_side_toc", async () => {
   // 実行
   const html = renderSideToc({ headings: [...HEADINGS] });
   // 検証
-  expect(findTag(html, "<aside")).toContain('data-mode="hover"');
-  expect(findTag(html, "<nav")).toContain('aria-label="右側の目次"');
+  expect(findTag({ html, needle: "<aside" })).toContain('data-mode="hover"');
+  expect(findTag({ html, needle: "<nav" })).toContain(
+    'aria-label="右側の目次"',
+  );
   expect(html).toContain(
     '<li><a href="#手引き" data-heading-id="手引き">手引き</a><ul><li><a href="#導入" data-heading-id="導入">導入</a><ul><li><a href="#前提" data-heading-id="前提">前提</a></li></ul></li><li><a href="#使用方法" data-heading-id="使用方法">使用方法</a></li></ul></li>',
   );
-  expect(findTags(html, 'class="mdmark-side-toc-bar"')).toHaveLength(4);
-  expect(findTag(html, "mdmark-side-toc-rail")).toContain('aria-hidden="true"');
-  const toggle = findTag(html, "mdmark-side-toc-toggle");
+  expect(
+    findTags({ html, needle: 'class="mdmark-side-toc-bar"' }),
+  ).toHaveLength(4);
+  expect(findTag({ html, needle: "mdmark-side-toc-rail" })).toContain(
+    'aria-hidden="true"',
+  );
+  const toggle = findTag({ html, needle: "mdmark-side-toc-toggle" });
   expect(toggle).toContain('aria-expanded="false"');
   expect(toggle).toContain('aria-controls="mdmark-side-toc-panel"');
-  expect(findTag(html, "mdmark-side-toc-pin")).toContain(
+  expect(findTag({ html, needle: "mdmark-side-toc-pin" })).toContain(
     'aria-pressed="false"',
   );
-  const pin = innerHtml(html, "mdmark-side-toc-pin");
+  const pin = innerHtml({ html, needle: "mdmark-side-toc-pin" });
   expect(pin).toContain("mdmark-side-toc-pin-off");
   expect(pin).toContain("mdmark-side-toc-pin-on");
   expect(html).toContain('data-fold-all="open"');
   expect(html).toContain('data-fold-all="close"');
   // 目次の頭: まとめて開閉するボタンの並び → ピン止めの順で、タイトルを持たない
-  expect(innerHtml(html, "mdmark-side-toc-head")).toMatch(
+  expect(innerHtml({ html, needle: "mdmark-side-toc-head" })).toMatch(
     /^<div class="mdmark-side-toc-actions">[\s\S]*<\/div><button class="mdmark-side-toc-pin"[\s\S]*<\/button>$/,
   );
   expect(html).not.toContain("mdmark-side-toc-title");
@@ -63,14 +75,16 @@ test("test_render_side_toc_when_fixed_open", async () => {
     pinned: true,
   });
   // 検証
-  const aside = findTag(html, "<aside");
+  const aside = findTag({ html, needle: "<aside" });
   expect(aside).toContain('data-mode="fixed"');
-  expect(hasBooleanAttribute(aside, "data-open")).toBe(true);
-  expect(hasBooleanAttribute(aside, "data-pinned")).toBe(true);
-  expect(findTag(html, "mdmark-side-toc-toggle")).toContain(
+  expect(hasBooleanAttribute({ tag: aside, name: "data-open" })).toBe(true);
+  expect(hasBooleanAttribute({ tag: aside, name: "data-pinned" })).toBe(true);
+  expect(findTag({ html, needle: "mdmark-side-toc-toggle" })).toContain(
     'aria-expanded="true"',
   );
-  expect(findTag(html, "mdmark-side-toc-pin")).toContain('aria-pressed="true"');
+  expect(findTag({ html, needle: "mdmark-side-toc-pin" })).toContain(
+    'aria-pressed="true"',
+  );
 });
 
 // sections が false ならすべて展開・すべて折りたたむを配置しない（正常系）
@@ -85,7 +99,7 @@ test("test_render_side_toc_when_without_sections", async () => {
   });
   // 検証
   expect(html).not.toContain("data-fold-all");
-  expect(innerHtml(html, "mdmark-side-toc-head")).toMatch(
+  expect(innerHtml({ html, needle: "mdmark-side-toc-head" })).toMatch(
     /^<button class="mdmark-side-toc-pin"[\s\S]*<\/button>$/,
   );
 });
@@ -97,10 +111,10 @@ test("test_render_side_toc_when_current", async () => {
   // 実行
   const html = renderSideToc({ headings: [...HEADINGS], current: "前提" });
   // 検証
-  const currentLinks = findTags(html, 'aria-current="location"');
+  const currentLinks = findTags({ html, needle: 'aria-current="location"' });
   expect(currentLinks).toHaveLength(1);
   expect(currentLinks[0]).toContain('href="#前提"');
-  const bars = findTags(html, 'class="mdmark-side-toc-bar"');
+  const bars = findTags({ html, needle: 'class="mdmark-side-toc-bar"' });
   expect(bars.map((bar) => bar.includes("data-current"))).toEqual([
     false,
     false,
@@ -147,12 +161,10 @@ test("test_render_side_toc_when_changed", async () => {
     `<a href="#使用方法" data-heading-id="使用方法" data-changed aria-label="使用方法（変更）">使用方法${marker}</a>`,
   );
   expect(html).toContain('<a href="#導入" data-heading-id="導入">導入</a>');
-  const bars = findTags(html, '<span class="mdmark-side-toc-bar"');
-  expect(bars.map((bar) => hasBooleanAttribute(bar, "data-changed"))).toEqual([
-    true,
-    false,
-    true,
-  ]);
+  const bars = findTags({ html, needle: '<span class="mdmark-side-toc-bar"' });
+  expect(
+    bars.map((bar) => hasBooleanAttribute({ tag: bar, name: "data-changed" })),
+  ).toEqual([true, false, true]);
 });
 
 // 頭の並びに Markdown のボタンを入れる（正常系）
@@ -166,20 +178,22 @@ test("test_render_side_toc_when_markdown_buttons", async () => {
     markdownButtons: true,
   });
   // 検証
-  expect(innerHtml(html, "mdmark-side-toc-head")).toMatch(
+  expect(innerHtml({ html, needle: "mdmark-side-toc-head" })).toMatch(
     /^<div class="mdmark-side-toc-actions">[\s\S]*<\/div><div class="mdmark-side-toc-markdown"[\s\S]*<\/div><button class="mdmark-side-toc-pin"[\s\S]*<\/button>$/,
   );
-  const group = findTag(html, "mdmark-side-toc-markdown");
+  const group = findTag({ html, needle: "mdmark-side-toc-markdown" });
   expect(group).toContain('role="group"');
   expect(group).toContain('aria-label="Markdown"');
-  const buttons = findTags(html, 'class="mdmark-markdown-button"');
+  const buttons = findTags({ html, needle: 'class="mdmark-markdown-button"' });
   expect(buttons).toHaveLength(2);
   expect(buttons[0]).toContain('aria-label="Markdown でコピー"');
   expect(buttons[0]).toContain('title="Markdown でコピー"');
   expect(buttons[0]).toContain('data-markdown="copy"');
   expect(buttons[1]).toContain('aria-label="Markdown でエクスポート"');
   expect(buttons[1]).toContain('data-markdown="export"');
-  expect(findTag(html, 'role="status"')).toContain("mdmark-visually-hidden");
+  expect(findTag({ html, needle: 'role="status"' })).toContain(
+    "mdmark-visually-hidden",
+  );
   expect(html).not.toContain("mdmark-copy-panel");
 });
 
@@ -196,14 +210,14 @@ test("test_render_side_toc_when_markdown_copy_failed", async () => {
     markdownText: "# 見出し",
   });
   // 検証
-  const copy = outerHtml(html, 'data-markdown="copy"');
+  const copy = outerHtml({ html, needle: 'data-markdown="copy"' });
   expect(copy).toContain(iconSvg("circle-alert"));
   const afterHead = html.slice(html.indexOf("mdmark-side-toc-head"));
   const panel = afterHead.slice(afterHead.indexOf("mdmark-copy-panel"));
   expect(panel).toContain(
     "クリップボードにコピーできませんでした（許可されていません）",
   );
-  expect(innerHtml(html, "<textarea")).toBe("# 見出し");
+  expect(innerHtml({ html, needle: "<textarea" })).toBe("# 見出し");
 });
 
 // オフのときは配置しない（正常系）

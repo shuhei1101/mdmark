@@ -59,7 +59,13 @@ const createMermaidRoot = (
 ): HTMLElement => createRootFromHtml(sources.map(codeBlock).join(""));
 
 /** `css` の色の値を、試しの要素の color で rgb() の文字にする */
-const computedColor = (scope: HTMLElement, value: string): string => {
+const computedColor = ({
+  scope,
+  value,
+}: {
+  scope: HTMLElement;
+  value: string;
+}): string => {
   const probe = document.createElement("span");
   probe.style.color = value;
   scope.append(probe);
@@ -75,10 +81,13 @@ const rgbToHex = (rgb: string): string => {
 };
 
 /** attachMermaid に指定する引数を作る */
-const attachOptions = (
-  root: HTMLElement,
-  overrides: { importModule?: SyntaxImport; isCurrent?: () => boolean } = {},
-) => ({
+const attachOptions = ({
+  root,
+  overrides = {},
+}: {
+  root: HTMLElement;
+  overrides?: { importModule?: SyntaxImport; isCurrent?: () => boolean };
+}) => ({
   root,
   scope: root,
   config: resolveConfig({}),
@@ -123,7 +132,9 @@ test("test_attach_mermaid", async () => {
     return importMermaid();
   });
   // 実行
-  const handle = attachMermaid(attachOptions(root, { importModule }));
+  const handle = attachMermaid(
+    attachOptions({ root, overrides: { importModule } }),
+  );
   detachers.push(handle.detach);
   // 検証: 止めている間
   expect(
@@ -166,7 +177,9 @@ test("test_attach_mermaid_when_no_target", async () => {
   );
   const importModule = vi.fn<SyntaxImport>(importMermaid);
   // 実行
-  const handle = attachMermaid(attachOptions(root, { importModule }));
+  const handle = attachMermaid(
+    attachOptions({ root, overrides: { importModule } }),
+  );
   detachers.push(handle.detach);
   await handle.ready;
   // 検証
@@ -184,7 +197,9 @@ test("test_attach_mermaid_when_unavailable", async () => {
   });
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
-  const handle = attachMermaid(attachOptions(root, { importModule }));
+  const handle = attachMermaid(
+    attachOptions({ root, overrides: { importModule } }),
+  );
   detachers.push(handle.detach);
   await handle.ready;
   // 検証
@@ -210,7 +225,7 @@ test("test_attach_mermaid_when_syntax_invalid", async () => {
   const { attachMermaid } = await loadMermaid();
   const root = createMermaidRoot([INVALID, FLOWCHART]);
   // 実行
-  const handle = attachMermaid(attachOptions(root));
+  const handle = attachMermaid(attachOptions({ root }));
   detachers.push(handle.detach);
   await handle.ready;
   // 検証
@@ -234,7 +249,9 @@ test("test_attach_mermaid_when_stale", async () => {
   };
   const render = vi.spyOn(mermaid, "render");
   // 実行
-  const handle = attachMermaid(attachOptions(root, { isCurrent: () => false }));
+  const handle = attachMermaid(
+    attachOptions({ root, overrides: { isCurrent: () => false } }),
+  );
   detachers.push(handle.detach);
   await handle.ready;
   // 検証
@@ -250,7 +267,9 @@ test("test_attach_mermaid_when_embedded", async () => {
   const root = createMermaidRoot();
   const importModule = vi.fn<SyntaxImport>(importMermaid);
   // 実行
-  const handle = attachMermaid(attachOptions(root, { importModule }));
+  const handle = attachMermaid(
+    attachOptions({ root, overrides: { importModule } }),
+  );
   detachers.push(handle.detach);
   await handle.ready;
   // 検証
@@ -269,7 +288,9 @@ test("test_attach_mermaid_when_embedded_without_module", async () => {
   const importModule = vi.fn<SyntaxImport>(importMermaid);
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
-  const handle = attachMermaid(attachOptions(root, { importModule }));
+  const handle = attachMermaid(
+    attachOptions({ root, overrides: { importModule } }),
+  );
   detachers.push(handle.detach);
   await handle.ready;
   // 検証
@@ -305,7 +326,9 @@ test("test_attach_mermaid_when_loader_set", async () => {
   const importModule = vi.fn<SyntaxImport>(importMermaid);
   try {
     // 実行
-    const handle = attachMermaid(attachOptions(root, { importModule }));
+    const handle = attachMermaid(
+      attachOptions({ root, overrides: { importModule } }),
+    );
     detachers.push(handle.detach);
     await handle.ready;
     // 検証
@@ -339,7 +362,9 @@ test("test_attach_mermaid_when_loader_fails", async () => {
       .mockImplementation(() => {});
     try {
       // 実行
-      const handle = attachMermaid(attachOptions(root, { importModule }));
+      const handle = attachMermaid(
+        attachOptions({ root, overrides: { importModule } }),
+      );
       detachers.push(handle.detach);
       await handle.ready;
       // 検証
@@ -378,7 +403,7 @@ test("test_attach_mermaid_when_scheme_changed", async () => {
     render: (...args: unknown[]) => unknown;
   };
   const render = vi.spyOn(mermaid, "render");
-  const handle = attachMermaid(attachOptions(root));
+  const handle = attachMermaid(attachOptions({ root }));
   detachers.push(handle.detach);
   await handle.ready;
   const before = render.mock.calls.length;
@@ -393,7 +418,7 @@ test("test_attach_mermaid_when_scheme_changed", async () => {
     );
     expect(node).not.toBeNull();
     expect(getComputedStyle(node as Element).fill).toBe(
-      computedColor(root, "var(--mdmark-color-surface)"),
+      computedColor({ scope: root, value: "var(--mdmark-color-surface)" }),
     );
   });
   const afterDark = render.mock.calls.length;
@@ -413,7 +438,7 @@ test("test_attach_mermaid_when_detached", async () => {
     render: (...args: unknown[]) => unknown;
   };
   const render = vi.spyOn(mermaid, "render");
-  const handle = attachMermaid(attachOptions(root));
+  const handle = attachMermaid(attachOptions({ root }));
   await handle.ready;
   const before = render.mock.calls.length;
   const zoom = root.querySelector<HTMLButtonElement>(
@@ -447,7 +472,7 @@ const drawOptions = async (
 });
 
 /** 返った HTML を描く先の要素に入れる */
-const place = (scope: HTMLElement, html: string): void => {
+const place = ({ scope, html }: { scope: HTMLElement; html: string }): void => {
   scope.innerHTML = html;
 };
 
@@ -464,7 +489,7 @@ test("test_draw_mermaid_diagram", async () => {
   if (!("html" in result)) {
     throw new Error(`描けなかった: ${result.error}`);
   }
-  place(scope, result.html);
+  place({ scope, html: result.html });
   expect(scope.querySelectorAll("svg[id]")).toHaveLength(1);
   expect(scope.querySelector(".mdmark-mermaid-print")).toBeNull();
   expect(initialize).toHaveBeenCalledTimes(1);
@@ -490,7 +515,9 @@ test("test_draw_mermaid_diagram_when_dark", async () => {
   scope.classList.add("mdmark-theme-dark");
   const lightSurface = (() => {
     scope.classList.replace("mdmark-theme-dark", "mdmark-theme-light");
-    const color = rgbToHex(computedColor(scope, "var(--mdmark-color-surface)"));
+    const color = rgbToHex(
+      computedColor({ scope, value: "var(--mdmark-color-surface)" }),
+    );
     scope.classList.replace("mdmark-theme-light", "mdmark-theme-dark");
     return color;
   })();
@@ -503,7 +530,7 @@ test("test_draw_mermaid_diagram_when_dark", async () => {
     throw new Error(`描けなかった: ${result.error}`);
   }
   expect([...scope.classList]).toEqual(["mdmark", "mdmark-theme-dark"]);
-  place(scope, result.html);
+  place({ scope, html: result.html });
   expect(scope.querySelectorAll("svg[id]")).toHaveLength(2);
   const print = scope.querySelector(".mdmark-mermaid-print");
   expect(print?.getAttribute("aria-hidden")).toBe("true");
@@ -576,7 +603,7 @@ test("test_draw_mermaid_diagram_when_gantt", async () => {
   if (!("html" in result)) {
     throw new Error(`描けなかった: ${result.error}`);
   }
-  place(scope, result.html);
+  place({ scope, html: result.html });
   expect(scope.querySelector("figure")?.getAttribute("data-fit-min")).toBe(
     "0.75",
   );
@@ -586,26 +613,40 @@ test("test_draw_mermaid_diagram_when_gantt", async () => {
 const endMarkerSelectors = (): string[] => {
   const found: string[] = [];
   /** 入れ子の規則のセレクタに親のセレクタを重ねる（`&` があれば置き換え、無ければ子孫にする） */
-  const nest = (parent: string, child: string): string =>
+  const nest = ({
+    parent,
+    child,
+  }: {
+    parent: string;
+    child: string;
+  }): string =>
     parent === ""
       ? child
       : child.includes("&")
         ? child.replaceAll("&", `:is(${parent})`)
         : `:is(${parent}) ${child}`;
-  const walk = (rules: CSSRuleList, parent: string): void => {
+  const walk = ({
+    rules,
+    parent,
+  }: {
+    rules: CSSRuleList;
+    parent: string;
+  }): void => {
     for (const rule of rules) {
       const selector =
-        rule instanceof CSSStyleRule ? nest(parent, rule.selectorText) : parent;
+        rule instanceof CSSStyleRule
+          ? nest({ parent, child: rule.selectorText })
+          : parent;
       if (rule instanceof CSSStyleRule && rule.selectorText.includes("_end")) {
         found.push(selector);
       }
       if ("cssRules" in rule) {
-        walk((rule as CSSGroupingRule).cssRules, selector);
+        walk({ rules: (rule as CSSGroupingRule).cssRules, parent: selector });
       }
     }
   };
   for (const sheet of document.styleSheets) {
-    walk(sheet.cssRules, "");
+    walk({ rules: sheet.cssRules, parent: "" });
   }
   return found;
 };
@@ -615,7 +656,7 @@ test("test_draw_mermaid_diagram_when_end_in_name", async () => {
   // 準備
   const { drawMermaidDiagram } = await loadMermaid();
   const scope = createRootFromHtml("");
-  const text = computedColor(scope, "var(--mdmark-color-text)");
+  const text = computedColor({ scope, value: "var(--mdmark-color-text)" });
   const flowchart = await drawOptions(
     scope,
     "flowchart LR\n  job_end[(記録)] --> B[次]",
@@ -636,7 +677,7 @@ test("test_draw_mermaid_diagram_when_end_in_name", async () => {
     }
     return result.html;
   });
-  place(scope, html.join(""));
+  place({ scope, html: html.join("") });
   const shapes = (selector: string) => [
     ...scope.querySelectorAll<SVGElement>(
       `${selector} :is(rect, path, polygon)`,
@@ -670,7 +711,7 @@ test("test_attach_mermaid_when_small", async () => {
   const root = createMermaidRoot(["flowchart LR\n  A --> B"]);
   root.style.width = "1000px";
   // 実行
-  const handle = attachMermaid(attachOptions(root));
+  const handle = attachMermaid(attachOptions({ root }));
   detachers.push(handle.detach);
   await handle.ready;
   // 検証
@@ -709,7 +750,7 @@ test("test_mermaid_theme_variables", async () => {
     expect(variables[key]).toMatch(/^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/);
   }
   expect(variables.primaryColor).toBe(
-    rgbToHex(computedColor(scope, "var(--mdmark-color-surface)")),
+    rgbToHex(computedColor({ scope, value: "var(--mdmark-color-surface)" })),
   );
   expect(variables.useGradient).toBe(false);
   expect(variables.dropShadow).toBe("none");
@@ -804,7 +845,7 @@ const linkedSvg = (links: readonly string[]): string =>
     '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 100">',
     '<g class="nodes">',
     ...links.map(
-      (link, index) =>
+      (...[link, index]) =>
         `${link}<g class="node" id="n${index}"><text>N${index}</text></g></a>`,
     ),
     "</g>",

@@ -20,5 +20,7 @@ test("test_render_gallery", async () => {
       '<div class="mdmark-gallery" style="--mdmark-gallery-cols: 3"><div class="mdmark-gallery-grid">',
     ),
   ).toBe(true);
-  expect(innerHtml(html, 'class="mdmark-gallery-grid"')).toBe(SLOT_MARKER);
+  expect(innerHtml({ html, needle: 'class="mdmark-gallery-grid"' })).toBe(
+    SLOT_MARKER,
+  );
 });

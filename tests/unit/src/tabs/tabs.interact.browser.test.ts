@@ -39,7 +39,13 @@ const press = (key: string): void => {
 };
 
 /** タブ 1 組の HTML（`group` が無ければ `data-group` を付けない） */
-const tabsHtml = (titles: string[], group?: string): string => {
+const tabsHtml = ({
+  titles,
+  group,
+}: {
+  titles: string[];
+  group?: string;
+}): string => {
   const attribute =
     group === undefined
       ? ""
@@ -54,17 +60,28 @@ const tabsHtml = (titles: string[], group?: string): string => {
 };
 
 /** 描いた要素の中の `mdmark-tabs` のうち `index` 番目で、選んでいるタブの名前 */
-const selectedTitle = (
-  root: HTMLElement,
-  index: number,
-): string | undefined => {
+const selectedTitle = ({
+  root,
+  index,
+}: {
+  root: HTMLElement;
+  index: number;
+}): string | undefined => {
   return root
     .querySelectorAll(".mdmark-tabs")
     [index]?.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
 };
 
 /** 描いた要素の中の `mdmark-tabs` のうち `index` 番目で、名前のタブ */
-const tabOf = (root: HTMLElement, index: number, name: string): HTMLElement => {
+const tabOf = ({
+  root,
+  index,
+  name,
+}: {
+  root: HTMLElement;
+  index: number;
+  name: string;
+}): HTMLElement => {
   const tab = [
     ...(root
       .querySelectorAll(".mdmark-tabs")
@@ -118,11 +135,11 @@ test("test_attach_tabs", async () => {
   const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
   /** 位置のタブだけが選ばれ、フォーカスがあり、その中身だけが見えている */
   const expectSelected = (index: number): void => {
-    tabs.forEach((tab, i) => {
+    tabs.forEach((...[tab, i]) => {
       expect(tab.getAttribute("aria-selected")).toBe(String(i === index));
     });
     expect(document.activeElement).toBe(tabs[index]);
-    panels.forEach((panel, i) => {
+    panels.forEach((...[panel, i]) => {
       expect(panel.hasAttribute("hidden")).toBe(i !== index);
     });
   };
@@ -143,20 +160,24 @@ test("test_attach_tabs_when_group_synced", async () => {
   // 準備
   const { attachTabs } = await loadTabs();
   const first = createRootFromHtml(
-    tabsHtml(["macOS", "Windows"], "os") + tabsHtml(["macOS", "Linux"], "os"),
+    tabsHtml({ titles: ["macOS", "Windows"], group: "os" }) +
+      tabsHtml({ titles: ["macOS", "Linux"], group: "os" }),
   );
   const second = createRootFromHtml(
-    tabsHtml(["macOS", "Windows"], "os") + tabsHtml(["macOS", "Windows"]),
+    tabsHtml({ titles: ["macOS", "Windows"], group: "os" }) +
+      tabsHtml({ titles: ["macOS", "Windows"] }),
   );
   detachers.push(attachTabs({ root: first }), attachTabs({ root: second }));
   // 実行
-  tabOf(first, 0, "Windows").click();
+  tabOf({ root: first, index: 0, name: "Windows" }).click();
   // 検証
-  expect(selectedTitle(first, 0)).toBe("Windows");
-  expect(selectedTitle(second, 0)).toBe("Windows");
-  expect(selectedTitle(first, 1)).toBe("macOS");
-  expect(selectedTitle(second, 1)).toBe("macOS");
-  expect(document.activeElement).toBe(tabOf(first, 0, "Windows"));
+  expect(selectedTitle({ root: first, index: 0 })).toBe("Windows");
+  expect(selectedTitle({ root: second, index: 0 })).toBe("Windows");
+  expect(selectedTitle({ root: first, index: 1 })).toBe("macOS");
+  expect(selectedTitle({ root: second, index: 1 })).toBe("macOS");
+  expect(document.activeElement).toBe(
+    tabOf({ root: first, index: 0, name: "Windows" }),
+  );
   expect(localStorage.getItem("mdmark-tabs:os")).toBe("Windows");
 });
 
@@ -167,14 +188,14 @@ test("test_attach_tabs_when_choice_saved", async () => {
   localStorage.setItem("mdmark-tabs:os", "Windows");
   localStorage.setItem("mdmark-tabs:lang", "Go");
   const root = createRootFromHtml(
-    tabsHtml(["macOS", "Windows"], "os") +
-      tabsHtml(["Python", "TypeScript"], "lang"),
+    tabsHtml({ titles: ["macOS", "Windows"], group: "os" }) +
+      tabsHtml({ titles: ["Python", "TypeScript"], group: "lang" }),
   );
   // 実行
   detachers.push(attachTabs({ root }));
   // 検証
-  expect(selectedTitle(root, 0)).toBe("Windows");
-  expect(selectedTitle(root, 1)).toBe("Python");
+  expect(selectedTitle({ root, index: 0 })).toBe("Windows");
+  expect(selectedTitle({ root, index: 1 })).toBe("Python");
   expect(localStorage.getItem("mdmark-tabs:os")).toBe("Windows");
   expect(localStorage.getItem("mdmark-tabs:lang")).toBe("Go");
 });
@@ -183,15 +204,19 @@ test("test_attach_tabs_when_choice_saved", async () => {
 test("test_attach_tabs_when_detached", async () => {
   // 準備
   const { attachTabs } = await loadTabs();
-  const first = createRootFromHtml(tabsHtml(["macOS", "Windows"], "os"));
-  const second = createRootFromHtml(tabsHtml(["macOS", "Windows"], "os"));
+  const first = createRootFromHtml(
+    tabsHtml({ titles: ["macOS", "Windows"], group: "os" }),
+  );
+  const second = createRootFromHtml(
+    tabsHtml({ titles: ["macOS", "Windows"], group: "os" }),
+  );
   const detachFirst = attachTabs({ root: first });
   detachers.push(attachTabs({ root: second }));
   detachFirst();
   // 実行
-  tabOf(second, 0, "Windows").click();
+  tabOf({ root: second, index: 0, name: "Windows" }).click();
   // 検証
-  expect(selectedTitle(second, 0)).toBe("Windows");
+  expect(selectedTitle({ root: second, index: 0 })).toBe("Windows");
   expect(first.querySelector('[role="tablist"]')).toBeNull();
   expect(first.querySelector("[hidden]")).toBeNull();
   expect(localStorage.getItem("mdmark-tabs:os")).toBe("Windows");
@@ -202,14 +227,18 @@ test("test_attach_tabs_when_group_has_quote", async () => {
   // 準備
   const { attachTabs } = await loadTabs();
   const group = 'a"b\\c]';
-  const first = createRootFromHtml(tabsHtml(["macOS", "Windows"], group));
-  const second = createRootFromHtml(tabsHtml(["macOS", "Windows"], group));
+  const first = createRootFromHtml(
+    tabsHtml({ titles: ["macOS", "Windows"], group }),
+  );
+  const second = createRootFromHtml(
+    tabsHtml({ titles: ["macOS", "Windows"], group }),
+  );
   detachers.push(attachTabs({ root: first }), attachTabs({ root: second }));
   // 実行
-  tabOf(first, 0, "Windows").click();
+  tabOf({ root: first, index: 0, name: "Windows" }).click();
   // 検証
-  expect(selectedTitle(first, 0)).toBe("Windows");
-  expect(selectedTitle(second, 0)).toBe("Windows");
+  expect(selectedTitle({ root: first, index: 0 })).toBe("Windows");
+  expect(selectedTitle({ root: second, index: 0 })).toBe("Windows");
   expect(localStorage.getItem(`mdmark-tabs:${group}`)).toBe("Windows");
 });
 
@@ -267,7 +296,13 @@ test("test_save_tab_choice_when_storage_unavailable", async () => {
 });
 
 /** 見出しを 1 つ持つタブの中身の HTML */
-const panelWithHeading = (title: string, heading?: string): string => {
+const panelWithHeading = ({
+  title,
+  heading,
+}: {
+  title: string;
+  heading?: string;
+}): string => {
   const body =
     heading === undefined ? "" : `<h3 id="${heading}">${heading}</h3>`;
   return `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">${title}</p><p>${title} の手順</p>${body}</div>`;
@@ -279,7 +314,7 @@ test("test_attach_tabs_when_hash_in_tab", async () => {
   const { attachTabs } = await loadTabs();
   localStorage.setItem("mdmark-tabs:os", "macOS");
   const root = createRootFromHtml(
-    `<div class="mdmark-tabs" data-group="os">${panelWithHeading("macOS")}${panelWithHeading("Windows", "注意")}</div>`,
+    `<div class="mdmark-tabs" data-group="os">${panelWithHeading({ title: "macOS" })}${panelWithHeading({ title: "Windows", heading: "注意" })}</div>`,
   );
   const scrolled = vi
     .spyOn(Element.prototype, "scrollIntoView")
@@ -288,7 +323,7 @@ test("test_attach_tabs_when_hash_in_tab", async () => {
   // 実行
   detachers.push(attachTabs({ root }));
   // 検証
-  expect(selectedTitle(root, 0)).toBe("Windows");
+  expect(selectedTitle({ root, index: 0 })).toBe("Windows");
   expect(scrolled).toHaveBeenCalledTimes(1);
   expect(scrolled.mock.contexts[0]).toBe(root.querySelector("h3"));
   expect(localStorage.getItem("mdmark-tabs:os")).toBe("macOS");
@@ -298,9 +333,9 @@ test("test_attach_tabs_when_hash_in_tab", async () => {
 test("test_reveal_tab_target", async () => {
   // 準備
   const { attachTabs, revealTabTarget } = await loadTabs();
-  const inner = `<div class="mdmark-tabs">${panelWithHeading("新")}${panelWithHeading("旧", "注意")}</div>`;
+  const inner = `<div class="mdmark-tabs">${panelWithHeading({ title: "新" })}${panelWithHeading({ title: "旧", heading: "注意" })}</div>`;
   const root = createRootFromHtml(
-    `<div class="mdmark-tabs" data-group="os">${panelWithHeading("macOS")}<div class="mdmark-tab-panel"><p class="mdmark-tab-title">Windows</p>${inner}</div></div>`,
+    `<div class="mdmark-tabs" data-group="os">${panelWithHeading({ title: "macOS" })}<div class="mdmark-tab-panel"><p class="mdmark-tab-title">Windows</p>${inner}</div></div>`,
   );
   detachers.push(attachTabs({ root }));
   const heading = root.querySelector("h3");
@@ -324,7 +359,7 @@ test("test_reveal_tab_target_when_outside", async () => {
   // 準備
   const { attachTabs, revealTabTarget } = await loadTabs();
   const root = createRootFromHtml(
-    `<h2 id="外">外</h2><div class="mdmark-tabs">${panelWithHeading("macOS")}${panelWithHeading("Windows")}</div>`,
+    `<h2 id="外">外</h2><div class="mdmark-tabs">${panelWithHeading({ title: "macOS" })}${panelWithHeading({ title: "Windows" })}</div>`,
   );
   detachers.push(attachTabs({ root }));
   const heading = root.querySelector("h2");
@@ -333,7 +368,7 @@ test("test_reveal_tab_target_when_outside", async () => {
   }
   // 実行・検証
   expect(() => revealTabTarget(heading)).not.toThrow();
-  expect(selectedTitle(root, 0)).toBe("macOS");
+  expect(selectedTitle({ root, index: 0 })).toBe("macOS");
 });
 
 /** 外側の macOS の中に内側のタブを持ち、外側の 2 つ目のタブ名を強調した文書 */
@@ -456,7 +491,7 @@ test("test_attach_tabs_when_position_kept", async () => {
   if (!scroller) {
     throw new Error("スクロールする要素が無い");
   }
-  const short = tabOf(root, 0, "短文");
+  const short = tabOf({ root, index: 0, name: "短文" });
   scroller.scrollTop += topOf(short) - topOf(scroller) - 300;
   const before = topOf(short);
   // 実行
@@ -464,7 +499,7 @@ test("test_attach_tabs_when_position_kept", async () => {
   // 検証
   expect(Math.abs(topOf(short) - before)).toBeLessThanOrEqual(1);
   // 実行
-  const long = tabOf(root, 0, "長文");
+  const long = tabOf({ root, index: 0, name: "長文" });
   const beforeLong = topOf(long);
   long.click();
   // 検証
@@ -480,14 +515,14 @@ test("test_attach_tabs_when_group_above_shrinks", async () => {
     `${heightTabsHtml("len")}${SPACER_HTML}${heightTabsHtml("len")}${SPACER_HTML}`,
   );
   detachers.push(attachTabs({ root }));
-  const short = tabOf(root, 1, "短文");
+  const short = tabOf({ root, index: 1, name: "短文" });
   window.scrollBy(0, topOf(short) - 300);
   const before = topOf(short);
   // 実行
   short.click();
   // 検証
-  expect(selectedTitle(root, 0)).toBe("短文");
-  expect(selectedTitle(root, 1)).toBe("短文");
+  expect(selectedTitle({ root, index: 0 })).toBe("短文");
+  expect(selectedTitle({ root, index: 1 })).toBe("短文");
   expect(Math.abs(topOf(short) - before)).toBeLessThanOrEqual(1);
   window.scrollTo(0, 0);
 });
@@ -499,7 +534,7 @@ test("test_attach_tabs_when_cannot_restore", async () => {
   const { attachTabs } = await loadTabs();
   const root = createRootFromHtml(`${SPACER_HTML}${heightTabsHtml()}`);
   detachers.push(attachTabs({ root }));
-  const short = tabOf(root, 0, "短文");
+  const short = tabOf({ root, index: 0, name: "短文" });
   window.scrollBy(0, topOf(short) - 300);
   // 実行
   short.click();
@@ -527,7 +562,7 @@ test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
     `${heightTabsHtml("len")}${SPACER_HTML}${heightTabsHtml("len")}${SPACER_HTML}`,
   );
   detachers.push(attachTabs({ root }));
-  const short = tabOf(root, 1, "短文");
+  const short = tabOf({ root, index: 1, name: "短文" });
   window.scrollBy(0, topOf(short) - 300);
   const before = topOf(short);
   // 実行: 上にある同じ組のタブと押したタブがどちらも縮む
@@ -536,7 +571,7 @@ test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
   // 検証
   expect(Math.abs(topOf(short) - before)).toBeLessThanOrEqual(1);
   // 実行: 上にある同じ組のタブと押したタブがどちらも伸びる
-  const long = tabOf(root, 1, "長文");
+  const long = tabOf({ root, index: 1, name: "長文" });
   const beforeLong = topOf(long);
   long.click();
   await nextFrames();
@@ -549,7 +584,7 @@ test("test_attach_tabs_when_position_kept_with_anchoring", async () => {
 const overflowTablistHtml = (selected: number): string => {
   const buttons = Array.from(
     { length: 7 },
-    (_, index) =>
+    (...[_, index]) =>
       `<button class="mdmark-tab" type="button" role="tab" aria-selected="${index === selected}" tabindex="${index === selected ? 0 : -1}" style="flex: none; width: 100px">第 ${index + 1} 章</button>`,
   ).join("");
   return `<div class="mdmark-tabs"><div class="mdmark-tablist" role="tablist" style="display: flex; flex-wrap: nowrap; overflow-x: auto; width: 320px; padding: 0">${buttons}</div></div>`;
@@ -565,10 +600,13 @@ const tablistOf = (root: HTMLElement): HTMLElement => {
 };
 
 /** 並びを包む要素の、向きの端のボタン */
-const scrollButtonOf = (
-  tablist: HTMLElement,
-  dir: "start" | "end",
-): HTMLButtonElement => {
+const scrollButtonOf = ({
+  tablist,
+  dir,
+}: {
+  tablist: HTMLElement;
+  dir: "start" | "end";
+}): HTMLButtonElement => {
   const button = tablist.parentElement?.querySelector<HTMLButtonElement>(
     `.mdmark-tablist-scroll[data-dir="${dir}"]`,
   );
@@ -579,16 +617,28 @@ const scrollButtonOf = (
 };
 
 /** 並びの位置のタブを選んだ状態にする */
-const markSelected = (tablist: HTMLElement, selected: number): void => {
+const markSelected = ({
+  tablist,
+  selected,
+}: {
+  tablist: HTMLElement;
+  selected: number;
+}): void => {
   tablist
     .querySelectorAll<HTMLElement>('[role="tab"]')
-    .forEach((tab, index) => {
+    .forEach((...[tab, index]) => {
       tab.setAttribute("aria-selected", String(index === selected));
     });
 };
 
 /** 位置のタブのボタン */
-const tabAt = (tablist: HTMLElement, index: number): HTMLElement => {
+const tabAt = ({
+  tablist,
+  index,
+}: {
+  tablist: HTMLElement;
+  index: number;
+}): HTMLElement => {
   const tab = tablist.querySelectorAll<HTMLElement>('[role="tab"]')[index];
   if (!tab) {
     throw new Error(`タブが無い: ${index}`);
@@ -605,15 +655,17 @@ test("test_reveal_selected_tab", async () => {
   const tablist = tablistOf(root);
   detachers.push(attachTablistScroll(tablist));
   tablist.scrollLeft = 0;
-  markSelected(tablist, 4);
+  markSelected({ tablist, selected: 4 });
   const scrollY = window.scrollY;
   // 実行
   revealSelectedTab(tablist);
   // 検証
-  const end = scrollButtonOf(tablist, "end");
+  const end = scrollButtonOf({ tablist, dir: "end" });
   const right = tablist.getBoundingClientRect().right - end.offsetWidth;
   expect(
-    Math.abs(tabAt(tablist, 4).getBoundingClientRect().right - right),
+    Math.abs(
+      tabAt({ tablist, index: 4 }).getBoundingClientRect().right - right,
+    ),
   ).toBeLessThanOrEqual(1);
   expect(window.scrollY).toBe(scrollY);
 });
@@ -627,7 +679,7 @@ test("test_reveal_selected_tab_when_visible", async () => {
   const tablist = tablistOf(root);
   detachers.push(attachTablistScroll(tablist));
   tablist.scrollLeft = 0;
-  markSelected(tablist, 1);
+  markSelected({ tablist, selected: 1 });
   // 実行
   revealSelectedTab(tablist);
   // 検証
@@ -655,7 +707,7 @@ test("test_reveal_selected_tab_when_last", async () => {
   const tablist = tablistOf(root);
   detachers.push(attachTablistScroll(tablist));
   tablist.scrollLeft = 0;
-  markSelected(tablist, 6);
+  markSelected({ tablist, selected: 6 });
   // 実行
   revealSelectedTab(tablist);
   await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -665,11 +717,11 @@ test("test_reveal_selected_tab_when_last", async () => {
   ).toBeLessThanOrEqual(1);
   expect(
     Math.abs(
-      tabAt(tablist, 6).getBoundingClientRect().right -
+      tabAt({ tablist, index: 6 }).getBoundingClientRect().right -
         tablist.getBoundingClientRect().right,
     ),
   ).toBeLessThanOrEqual(1);
-  expect(scrollButtonOf(tablist, "end").hidden).toBe(true);
+  expect(scrollButtonOf({ tablist, dir: "end" }).hidden).toBe(true);
 });
 
 // 残りがある側のボタンだけを出し、押すと並びを動かす（正常系）
@@ -694,8 +746,8 @@ test("test_attach_tablist_scroll", async () => {
   const tablist = tablistOf(root);
   detachers.push(attachTablistScroll(tablist));
   await nextFrames();
-  const start = scrollButtonOf(tablist, "start");
-  const end = scrollButtonOf(tablist, "end");
+  const start = scrollButtonOf({ tablist, dir: "start" });
+  const end = scrollButtonOf({ tablist, dir: "end" });
   // 検証: 付けた直後
   expect(start.hidden).toBe(true);
   expect(end.hidden).toBe(false);
@@ -703,7 +755,7 @@ test("test_attach_tablist_scroll", async () => {
     expect(button.getAttribute("aria-hidden")).toBe("true");
     expect(button.getAttribute("tabindex")).toBe("-1");
   }
-  const first = tabAt(tablist, 0);
+  const first = tabAt({ tablist, index: 0 });
   first.focus();
   // 実行
   end.click();
@@ -732,11 +784,11 @@ test("test_attach_tablist_scroll_when_laid_out_later", async () => {
   await nextFrames();
   // 検証
   const list = tablist.getBoundingClientRect();
-  const tab = tabAt(tablist, 6).getBoundingClientRect();
+  const tab = tabAt({ tablist, index: 6 }).getBoundingClientRect();
   expect(tab.left).toBeGreaterThanOrEqual(list.left - 1);
   expect(tab.right).toBeLessThanOrEqual(list.right + 1);
-  expect(scrollButtonOf(tablist, "end").hidden).toBe(true);
-  expect(scrollButtonOf(tablist, "start").hidden).toBe(false);
+  expect(scrollButtonOf({ tablist, dir: "end" }).hidden).toBe(true);
+  expect(scrollButtonOf({ tablist, dir: "start" }).hidden).toBe(false);
   detach();
   holder.remove();
 });
@@ -762,18 +814,22 @@ test("test_attach_tablist_scroll_when_detached", async () => {
 const manyTabsHtml = (attribute: string): string => {
   const panels = Array.from(
     { length: 7 },
-    (_, index) =>
+    (...[_, index]) =>
       `<div class="mdmark-tab-panel"><p class="mdmark-tab-title">第 ${index + 1} 章 とても長いタブ名</p><p>第 ${index + 1} 章の中身</p></div>`,
   ).join("");
   return `<div class="mdmark-tabs"${attribute}>${panels}</div>`;
 };
 
 /** 並びが `mdmark-tablist-wrap` に包まれ、7 つ目のタブが並びの見える範囲に入っている */
-const expectRevealedInWrap = (
-  root: HTMLElement,
-  lists: HTMLElement[],
-  index: number,
-): void => {
+const expectRevealedInWrap = ({
+  root,
+  lists,
+  index,
+}: {
+  root: HTMLElement;
+  lists: HTMLElement[];
+  index: number;
+}): void => {
   const tablist = lists[index];
   if (!tablist) {
     throw new Error(`並びが無い: ${index}`);
@@ -782,11 +838,11 @@ const expectRevealedInWrap = (
     true,
   );
   const list = tablist.getBoundingClientRect();
-  const tab = tabOf(
+  const tab = tabOf({
     root,
     index,
-    "第 7 章 とても長いタブ名",
-  ).getBoundingClientRect();
+    name: "第 7 章 とても長いタブ名",
+  }).getBoundingClientRect();
   expect(tab.left).toBeGreaterThanOrEqual(list.left - 1);
   expect(tab.right).toBeLessThanOrEqual(list.right + 1);
 };
@@ -802,15 +858,15 @@ test("test_attach_tabs_when_tablist_overflows", async () => {
   detachers.push(attachTabs({ root }));
   await nextFrames();
   const scrollY = window.scrollY;
-  tabOf(root, 0, "第 1 章 とても長いタブ名").focus();
+  tabOf({ root, index: 0, name: "第 1 章 とても長いタブ名" }).focus();
   // 実行
   press("End");
   await nextFrames();
   // 検証
   const lists = [...root.querySelectorAll<HTMLElement>('[role="tablist"]')];
   expect(lists).toHaveLength(3);
-  expectRevealedInWrap(root, lists, 0);
-  expectRevealedInWrap(root, lists, 1);
+  expectRevealedInWrap({ root, lists, index: 0 });
+  expectRevealedInWrap({ root, lists, index: 1 });
   const wrapped = root.querySelectorAll(".mdmark-tabs")[2];
   expect(wrapped?.querySelector(".mdmark-tablist-wrap")).toBeNull();
   expect(wrapped?.querySelector(".mdmark-tablist-scroll")).toBeNull();
@@ -823,21 +879,21 @@ test("test_attach_tabs_when_states", async () => {
   // 準備
   const { attachTabs } = await loadTabs();
   const states = new Map<string, { name: string; marker: string }>();
-  const first = createRootFromHtml(tabsHtml(["macOS", "Windows"]));
+  const first = createRootFromHtml(tabsHtml({ titles: ["macOS", "Windows"] }));
   const detachFirst = attachTabs({ root: first, options: { states } });
-  tabOf(first, 0, "Windows").click();
+  tabOf({ root: first, index: 0, name: "Windows" }).click();
   detachFirst();
   removeRoots();
   // 実行: 同じ HTML を描き直して同じ記録で付ける
-  const same = createRootFromHtml(tabsHtml(["macOS", "Windows"]));
+  const same = createRootFromHtml(tabsHtml({ titles: ["macOS", "Windows"] }));
   detachers.push(attachTabs({ root: same, options: { states } }));
   // 検証
-  expect(selectedTitle(same, 0)).toBe("Windows");
+  expect(selectedTitle({ root: same, index: 0 })).toBe("Windows");
   expect([...states.keys()]).toEqual(["tabs||0"]);
   // 実行: タブ名を変えた HTML に同じ記録で付ける
-  const renamed = createRootFromHtml(tabsHtml(["macOS", "Linux"]));
+  const renamed = createRootFromHtml(tabsHtml({ titles: ["macOS", "Linux"] }));
   detachers.push(attachTabs({ root: renamed, options: { states } }));
   // 検証
-  expect(selectedTitle(renamed, 0)).toBe("macOS");
+  expect(selectedTitle({ root: renamed, index: 0 })).toBe("macOS");
   expect(localStorage.length).toBe(0);
 });

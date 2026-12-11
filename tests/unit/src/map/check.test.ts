@@ -720,7 +720,7 @@ test("test_collect_plain_map_problems_when_mermaid_samples", async () => {
   // 実行
   const failures = files.flatMap((name) =>
     samplesOf(readFileSync(new URL(name, SAMPLES_DIR), "utf8")).flatMap(
-      (source, index) => {
+      (...[source, index]) => {
         const plain = plainMapSourceOf(source);
         if (plain === undefined)
           return [`${name}#${index + 1}: map の図にならない`];

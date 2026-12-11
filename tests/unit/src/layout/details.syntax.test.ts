@@ -23,14 +23,14 @@ test("test_build_details_ranges", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<details class="mdmark-collapsible"><summary>補足</summary>',
   );
-  expect(findTag(html, 'mdmark-collapsible" open')).toBeDefined();
+  expect(findTag({ html, needle: 'mdmark-collapsible" open' })).toBeDefined();
   expect(html).toContain("<summary>実行の例</summary>");
-  expect(innerHtml(html, "mdmark-collapsible")).toContain("中身 A");
+  expect(innerHtml({ html, needle: "mdmark-collapsible" })).toContain("中身 A");
 });
 
 // 閉じのマーカーが無いと囲まずに警告する（異常系）
@@ -38,10 +38,10 @@ test("test_build_details_ranges_when_unclosed", () => {
   // 準備
   const markdown = '<!-- details: {"title": "補足"} -->\n\n段落\n';
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("<details");
-  expect(innerHtml(html, "mdmark-syntax-warning")).toContain(
+  expect(innerHtml({ html, needle: "mdmark-syntax-warning" })).toContain(
     "&lt;!-- /details --&gt;",
   );
   expect(html).toContain("段落");

@@ -4,7 +4,13 @@ export const startTags = (html: string): string[] => {
 };
 
 /** `needle` を含む最初の開始タグを返却する（無ければ例外） */
-export const findTag = (html: string, needle: string): string => {
+export const findTag = ({
+  html,
+  needle,
+}: {
+  html: string;
+  needle: string;
+}): string => {
   const tag = startTags(html).find((candidate) => candidate.includes(needle));
   if (tag === undefined) {
     throw new Error(`開始タグが無い: ${needle}`);
@@ -13,7 +19,13 @@ export const findTag = (html: string, needle: string): string => {
 };
 
 /** `needle` を含む開始タグを全て返却する */
-export const findTags = (html: string, needle: string): string[] => {
+export const findTags = ({
+  html,
+  needle,
+}: {
+  html: string;
+  needle: string;
+}): string[] => {
   return startTags(html).filter((candidate) => candidate.includes(needle));
 };
 
@@ -27,8 +39,14 @@ const tagName = (tag: string): string => {
 };
 
 /** `needle` を含む最初の開始タグの要素の中身を、同じ名前の入れ子を数えて返却する */
-export const innerHtml = (html: string, needle: string): string => {
-  const tag = findTag(html, needle);
+export const innerHtml = ({
+  html,
+  needle,
+}: {
+  html: string;
+  needle: string;
+}): string => {
+  const tag = findTag({ html, needle });
   const name = tagName(tag);
   const start = html.indexOf(tag) + tag.length;
   const pattern = new RegExp(`<${name}\\b[^>]*>|</${name}>`, "g");
@@ -44,9 +62,15 @@ export const innerHtml = (html: string, needle: string): string => {
 };
 
 /** `needle` を含む最初の開始タグから、その要素の閉じタグまでを返却する */
-export const outerHtml = (html: string, needle: string): string => {
-  const tag = findTag(html, needle);
-  return `${tag}${innerHtml(html, needle)}</${tagName(tag)}>`;
+export const outerHtml = ({
+  html,
+  needle,
+}: {
+  html: string;
+  needle: string;
+}): string => {
+  const tag = findTag({ html, needle });
+  return `${tag}${innerHtml({ html, needle })}</${tagName(tag)}>`;
 };
 
 /** タグを取り除き、`&lt;`・`&gt;`・`&amp;` を文字に戻して、画面に出る文字だけにする */
@@ -59,6 +83,12 @@ export const plainText = (html: string): string => {
 };
 
 /** 正規表現（`g` 付き）に合う文字列を全て返却する（合わなければ空） */
-export const matches = (text: string, pattern: RegExp): string[] => {
+export const matches = ({
+  text,
+  pattern,
+}: {
+  text: string;
+  pattern: RegExp;
+}): string[] => {
   return text.match(pattern) ?? [];
 };

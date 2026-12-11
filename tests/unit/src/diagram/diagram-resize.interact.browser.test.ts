@@ -46,7 +46,7 @@ const setUp = async (heights: Map<string, number>, fit = 1000) => {
 };
 
 /** リサイズハンドルを `dy` px だけ縦にドラッグする */
-const drag = (handle: HTMLElement, dy: number): void => {
+const drag = ({ handle, dy }: { handle: HTMLElement; dy: number }): void => {
   const point = { bubbles: true, pointerId: 1, button: 0, clientX: 10 };
   handle.dispatchEvent(
     new PointerEvent("pointerdown", { ...point, clientY: 100 }),
@@ -66,7 +66,7 @@ test("test_attach_diagram_resize", async () => {
   const heights = new Map<string, number>();
   const { viewport, handle, resized } = await setUp(heights);
   // 実行: 200px 下へドラッグする
-  drag(handle, 200);
+  drag({ handle, dy: 200 });
   // 検証
   expect(viewport.style.height).toBe("500px");
   expect(handle.getAttribute("aria-valuenow")).toBe("500");
@@ -137,7 +137,7 @@ test("test_attach_diagram_resize_when_click_without_drag", async () => {
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const { viewport, handle } = await setUp(new Map());
   // 実行: 2px だけ動かして離す
-  drag(handle, 2);
+  drag({ handle, dy: 2 });
   handle.focus();
   await userEvent.keyboard("{Enter}");
   await userEvent.keyboard(" ");

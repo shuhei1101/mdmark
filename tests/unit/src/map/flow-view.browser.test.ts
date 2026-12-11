@@ -54,7 +54,7 @@ const setUp = async (search = "", mermaid = FLOW) => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid, data: DATA })).html,
+    renderDoc({ markdown: mapRange({ mermaid, data: DATA }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   const handle = attachMapFlow({
@@ -410,7 +410,7 @@ test("test_attach_map_flow_when_crowded", async () => {
   // 2 回目以降（広げて配置し直した後と、描いた後に測り直したとき）は印の点の線を返す
   separateWires
     .mockImplementation((value) => ({
-      wires: value.wires.map((wire, index) =>
+      wires: value.wires.map((...[wire, index]) =>
         index === 0 ? { ...wire, points: marked } : wire,
       ),
       crowded: 0,
@@ -602,7 +602,7 @@ test("test_attach_map_flow_when_walk_into_closed_group", async () => {
     ],
   });
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: FLOW, data })).html,
+    renderDoc({ markdown: mapRange({ mermaid: FLOW, data }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -669,8 +669,9 @@ const setUpMeasured = async () => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: MEASURED_FLOW, data: '{"version": 1}' }))
-      .html,
+    renderDoc({
+      markdown: mapRange({ mermaid: MEASURED_FLOW, data: '{"version": 1}' }),
+    }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   const handle = attachMapFlow({
@@ -683,7 +684,7 @@ const setUpMeasured = async () => {
 };
 
 /** 描いたノードの幅と、名前の文字の幅と高さ */
-const nodeBox = (root: HTMLElement, id: string) => {
+const nodeBox = ({ root, id }: { root: HTMLElement; id: string }) => {
   const node = root.querySelector<HTMLElement>(
     `.mdmark-diagram-node[data-node="${id}"]`,
   ) as HTMLElement;
@@ -708,7 +709,7 @@ test("test_attach_map_flow_when_measured_name", async () => {
     ["doc", 10],
     ["user", 16],
   ] as const) {
-    const box = nodeBox(root, id);
+    const box = nodeBox({ root, id });
     expect(box.nameHeight, id).toBeLessThanOrEqual(14 * 1.35 + 0.5);
     expect(
       Math.abs(box.width - (box.nameWidth + padLeft + 28 + 3)),
@@ -722,7 +723,7 @@ test("test_attach_map_flow_when_first_kind_not_pill", async () => {
   // 準備・実行（both は種類 step・outside の順に持ち、step の形状で描く）
   const { root } = await setUpMeasured();
   // 検証（左の余白 10px・右の余白 28px・枠線 3px）
-  const box = nodeBox(root, "both");
+  const box = nodeBox({ root, id: "both" });
   expect(
     Math.abs(box.width - (box.nameWidth + 10 + 28 + 3)),
   ).toBeLessThanOrEqual(1);
@@ -739,7 +740,7 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
   const kept = await setUpMeasured();
   const destroyed = await setUpMeasured();
   destroyed.handle.destroy();
-  const before = nodeBox(destroyed.root, "short").width;
+  const before = nodeBox({ root: destroyed.root, id: "short" }).width;
   // 実行（名前の 1 文字を 20px と測るようにしてから読み込みを終える）
   vi.spyOn(
     CanvasRenderingContext2D.prototype,
@@ -751,8 +752,8 @@ test("test_attach_map_flow_when_fonts_ready", async () => {
   await ready;
   await new Promise((resolve) => requestAnimationFrame(resolve));
   // 検証（abcd は 4 × 20 + 10 + 28 + 3 = 121px で配置し直す。片付けた範囲は描き直さない）
-  expect(nodeBox(kept.root, "short").width).toBeCloseTo(121, 0);
-  expect(nodeBox(destroyed.root, "short").width).toBe(before);
+  expect(nodeBox({ root: kept.root, id: "short" }).width).toBeCloseTo(121, 0);
+  expect(nodeBox({ root: destroyed.root, id: "short" }).width).toBe(before);
 });
 
 /** 補足を指定して構成図を描き、文書と同じく記載の警告とともに付ける */
@@ -760,7 +761,9 @@ const setUpWithData = async (data: string, mermaid = FLOW) => {
   addStyles();
   const { attachMap } = await import("../../../../src/map/index.ts");
   const { resolveConfig } = await loadConfig();
-  const root = createRootFromHtml(renderDoc(mapRange({ mermaid, data })).html);
+  const root = createRootFromHtml(
+    renderDoc({ markdown: mapRange({ mermaid, data }) }).html,
+  );
   const detach = attachMap({
     root,
     config: resolveConfig({ config: { map: CONFIG } }),
@@ -773,7 +776,13 @@ const setUpWithData = async (data: string, mermaid = FLOW) => {
 };
 
 /** 描いた文書の中で CSS 変数を色にした計算値 */
-const resolvedColor = (root: HTMLElement, variable: string): string => {
+const resolvedColor = ({
+  root,
+  variable,
+}: {
+  root: HTMLElement;
+  variable: string;
+}): string => {
   const probe = document.createElement("span");
   probe.style.color = `var(${variable})`;
   root.append(probe);
@@ -812,7 +821,10 @@ test("test_attach_map_flow_when_changes", async () => {
     ".mdmark-diagram-node-name",
   ) as HTMLElement;
   expect(getComputedStyle(name).textDecorationLine).toContain("line-through");
-  const removed = resolvedColor(root, "--mdmark-color-diff-del-sign");
+  const removed = resolvedColor({
+    root,
+    variable: "--mdmark-color-diff-del-sign",
+  });
   const paths = root.querySelectorAll<SVGPathElement>(
     '.mdmark-diagram-wires path[data-wire="mount->marker"]',
   );
@@ -861,7 +873,7 @@ test("test_attach_map_flow_when_mermaid_styles", async () => {
     "  g@{ view: collapsed }",
   ].join("\n");
   const root = createRootFromHtml(
-    renderDoc(`\`\`\`mermaid\n${mermaid}\n\`\`\`\n`).html,
+    renderDoc({ markdown: `\`\`\`mermaid\n${mermaid}\n\`\`\`\n` }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   // 実行
@@ -896,7 +908,7 @@ test("test_attach_map_flow_when_packet_style", async () => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: FLOW, data: DATA })).html,
+    renderDoc({ markdown: mapRange({ mermaid: FLOW, data: DATA }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -941,7 +953,7 @@ test("test_attach_map_flow_when_packet_color_overridden", async () => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: FLOW, data: DATA })).html,
+    renderDoc({ markdown: mapRange({ mermaid: FLOW, data: DATA }) }).html,
   );
   const doc = (root.querySelector<HTMLElement>(".mdmark") ??
     root) as HTMLElement;
@@ -1051,7 +1063,13 @@ test("test_attach_map_flow_when_wire_moved_beyond_edge", async () => {
 });
 
 /** 要素の左上の近くを押し、`dx` px だけ右へ動かして離す（イベントは要素から window まで伝わる） */
-const pressAndRelease = (element: Element, dx: number): void => {
+const pressAndRelease = ({
+  element,
+  dx,
+}: {
+  element: Element;
+  dx: number;
+}): void => {
   const box = element.getBoundingClientRect();
   const point = (offset: number) => ({
     bubbles: true,
@@ -1066,7 +1084,13 @@ const pressAndRelease = (element: Element, dx: number): void => {
 };
 
 /** 描いた図のノード `id` の位置 */
-const nodePosition = (root: HTMLElement, id: string): [number, number] => {
+const nodePosition = ({
+  root,
+  id,
+}: {
+  root: HTMLElement;
+  id: string;
+}): [number, number] => {
   const node = root.querySelector<HTMLElement>(`[data-node="${id}"]`);
   return [
     Number.parseFloat(node?.style.left ?? "NaN"),
@@ -1082,22 +1106,22 @@ test("test_attach_map_flow_when_click_without_drag", async () => {
   const group = root.querySelector<HTMLElement>('[data-group="read"]');
   const corner = group?.querySelector<HTMLElement>(".map-group-resize");
   const segment = root.querySelector<HTMLElement>(".map-wire-hit-segment");
-  const before = nodePosition(root, "data");
+  const before = nodePosition({ root, id: "data" });
   const width = group?.getBoundingClientRect().width;
   // 実行: ノード・グループの角・線の区間を 2px だけ動かして離す
-  pressAndRelease(node, 2);
+  pressAndRelease({ element: node, dx: 2 });
   if (corner) {
-    pressAndRelease(corner, 2);
+    pressAndRelease({ element: corner, dx: 2 });
   }
   if (segment) {
-    pressAndRelease(segment, 2);
+    pressAndRelease({ element: segment, dx: 2 });
   }
   // 検証: 移動のボタンも popover のメニューも無く、位置と大きさが変わらない
   expect(corner).not.toBeNull();
   expect(segment).not.toBeNull();
   expect(root.querySelector(".map-move")).toBeNull();
   expect(document.querySelector("[popover]")).toBeNull();
-  expect(nodePosition(root, "data")).toEqual(before);
+  expect(nodePosition({ root, id: "data" })).toEqual(before);
   expect(group?.getBoundingClientRect().width).toBe(width);
 });
 
@@ -1124,7 +1148,7 @@ test("test_attach_map_flow_when_fullscreen_redrawn", async () => {
   const ids = [...document.querySelectorAll("[id]")].map(
     (element) => element.id,
   );
-  expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
+  expect(ids.filter((...[id, at]) => ids.indexOf(id) !== at)).toEqual([]);
   const modalTips = [
     ...(dialog as HTMLDialogElement).querySelectorAll(
       ".mdmark-diagram-tip[id]",

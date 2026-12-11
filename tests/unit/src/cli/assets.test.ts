@@ -75,10 +75,13 @@ test("test_resolve_asset_file", async () => {
   // 準備
   const { resolveAssetFile } = await loadAssets();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "docs/a.png": "a",
-    "assets/a.png": "a",
-    "assets/b.png": "b",
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/a.png": "a",
+      "assets/a.png": "a",
+      "assets/b.png": "b",
+    },
   });
   const options = {
     docDir: join(dir, "docs"),
@@ -103,7 +106,10 @@ test("test_copy_media", async () => {
   // 準備
   const { copyMedia } = await loadAssets();
   const dir = await createTempDir();
-  await writeFiles(dir, { "docs/media/demo.mp4": VIDEO_BYTES });
+  await writeFiles({
+    root: dir,
+    files: { "docs/media/demo.mp4": VIDEO_BYTES },
+  });
   const markdown = [
     "![操作](media/demo.mp4#t=3)",
     "",
@@ -133,9 +139,12 @@ test("test_copy_media_when_outside", async () => {
   // 準備
   const { copyMedia } = await loadAssets();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "x/demo.mp4": VIDEO_BYTES,
-    "y/demo.mp4": VIDEO_BYTES,
+  await writeFiles({
+    root: dir,
+    files: {
+      "x/demo.mp4": VIDEO_BYTES,
+      "y/demo.mp4": VIDEO_BYTES,
+    },
   });
   const markdown = ["![x](../x/demo.mp4)", "", "![y](../y/demo.mp4)", ""].join(
     "\n",
@@ -179,9 +188,12 @@ test("test_copy_media_when_unwritable", async () => {
   const { copyMedia } = await loadAssets();
   const { CliError } = await import("../../../../src/cli/errors.ts");
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "demo.mp4": VIDEO_BYTES,
-    "out/guide_files": "ファイル",
+  await writeFiles({
+    root: dir,
+    files: {
+      "demo.mp4": VIDEO_BYTES,
+      "out/guide_files": "ファイル",
+    },
   });
   // 実行
   const result = copyMedia({
@@ -201,7 +213,7 @@ test("test_check_missing_files", async () => {
   // 準備
   const { checkMissingFiles } = await loadAssets();
   const dir = await createTempDir();
-  await writeFiles(dir, { "a.png": "a" });
+  await writeFiles({ root: dir, files: { "a.png": "a" } });
   const markdown = [
     "# 文書",
     "",

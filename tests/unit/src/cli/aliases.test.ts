@@ -17,10 +17,13 @@ const loadAliasesModule = (): Promise<
 const createTempDir = useTempDirs();
 
 /** `command` の種類の行 */
-const row = (
-  paths: string[],
-  extra: Record<string, unknown> = {},
-): Record<string, unknown> => {
+const row = ({
+  paths,
+  extra = {},
+}: {
+  paths: string[];
+  extra?: Record<string, unknown>;
+}): Record<string, unknown> => {
   return {
     id: "records",
     paths,
@@ -30,7 +33,13 @@ const row = (
 };
 
 /** 読み込んだ設定を作る */
-const createLoaded = (dir: string, config: Record<string, unknown>) => {
+const createLoaded = ({
+  dir,
+  config,
+}: {
+  dir: string;
+  config: Record<string, unknown>;
+}) => {
   return {
     path: join(dir, "mdmark.config.yaml"),
     dir,
@@ -43,31 +52,40 @@ test("test_load_aliases", async () => {
   // 準備
   const { loadAliases } = await loadAliasesModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "aliases/commands.yaml": [
-      "items:",
-      "  - id: run-test",
-      "    name: テストを実行する",
-      "    command: npm test",
-      "",
-    ].join("\n"),
-    "aliases/servers.yaml": [
-      "items:",
-      "  - id: dev-server",
-      "    name: 開発サーバー",
-      "    url: http://127.0.0.1:8767/",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "aliases/commands.yaml": [
+        "items:",
+        "  - id: run-test",
+        "    name: テストを実行する",
+        "    command: npm test",
+        "",
+      ].join("\n"),
+      "aliases/servers.yaml": [
+        "items:",
+        "  - id: dev-server",
+        "    name: 開発サーバー",
+        "    url: http://127.0.0.1:8767/",
+        "",
+      ].join("\n"),
+    },
   });
-  const loaded = createLoaded(dir, {
-    aliases: [
-      row(["aliases/commands.yaml"], { records: "items" }),
-      row(["aliases/servers.yaml"], {
-        id: "servers",
-        alias_type: "env",
-        records: "items",
-      }),
-    ],
+  const loaded = createLoaded({
+    dir,
+    config: {
+      aliases: [
+        row({ paths: ["aliases/commands.yaml"], extra: { records: "items" } }),
+        row({
+          paths: ["aliases/servers.yaml"],
+          extra: {
+            id: "servers",
+            alias_type: "env",
+            records: "items",
+          },
+        }),
+      ],
+    },
   });
   // 実行
   const result = await loadAliases(loaded);
@@ -89,7 +107,10 @@ test("test_load_aliases_when_no_files", async () => {
   // 準備
   const { loadAliases } = await loadAliasesModule();
   const dir = await createTempDir();
-  const loaded = createLoaded(dir, { aliases: [row(["missing/*.yaml"])] });
+  const loaded = createLoaded({
+    dir,
+    config: { aliases: [row({ paths: ["missing/*.yaml"] })] },
+  });
   // 実行
   const result = await loadAliases(loaded);
   // 検証
@@ -104,11 +125,17 @@ test("test_load_aliases_when_unreadable", async () => {
   // 準備
   const { loadAliases } = await loadAliasesModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "aliases/a.yaml": "items: [1, 2\n",
-    "aliases/b.yaml": "id: run-test\nname: テストを流す\ncommand: npm test\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "aliases/a.yaml": "items: [1, 2\n",
+      "aliases/b.yaml": "id: run-test\nname: テストを流す\ncommand: npm test\n",
+    },
   });
-  const loaded = createLoaded(dir, { aliases: [row(["aliases/*.yaml"])] });
+  const loaded = createLoaded({
+    dir,
+    config: { aliases: [row({ paths: ["aliases/*.yaml"] })] },
+  });
   // 実行
   const result = await loadAliases(loaded);
   // 検証
@@ -129,8 +156,14 @@ test("test_load_aliases_when_disabled_or_null", async () => {
   // 準備
   const { loadAliases } = await loadAliasesModule();
   const dir = await createTempDir();
-  const loaded = createLoaded(dir, {
-    aliases: [row(["none/*.yaml"], { enabled: false }), null],
+  const loaded = createLoaded({
+    dir,
+    config: {
+      aliases: [
+        row({ paths: ["none/*.yaml"], extra: { enabled: false } }),
+        null,
+      ],
+    },
   });
   // 実行
   const result = await loadAliases(loaded);
@@ -144,7 +177,7 @@ test("test_load_aliases_when_no_aliases", async () => {
   // 準備
   const { loadAliases } = await loadAliasesModule();
   const dir = await createTempDir();
-  const loaded = createLoaded(dir, {});
+  const loaded = createLoaded({ dir, config: {} });
   // 実行
   const result = await loadAliases(loaded);
   // 検証

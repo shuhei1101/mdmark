@@ -12,7 +12,7 @@ test("test_render_steps", async () => {
   const html = renderSteps({ items: ["一つ目", "二つ目", "三つ目"], start: 1 });
   // 検証
   expect(html.startsWith('<ol class="mdmark-steps">')).toBe(true);
-  expect(matches(html, /<li>/g)).toHaveLength(3);
+  expect(matches({ text: html, pattern: /<li>/g })).toHaveLength(3);
   expect(html).not.toContain("start=");
 });
 

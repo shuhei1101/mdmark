@@ -4,7 +4,13 @@ import { expect, test } from "vitest";
 const loadUsed = () => import("../../../../src/render/used.ts");
 
 /** 範囲の言語とコードを持つ `<!-- html -->` の範囲 */
-const rangeScriptDoc = (lang: string, code: string): string => {
+const rangeScriptDoc = ({
+  lang,
+  code,
+}: {
+  lang: string;
+  code: string;
+}): string => {
   return [
     "<!-- html -->",
     "",
@@ -50,7 +56,7 @@ test("test_used_library_marks", async () => {
 test("test_collect_range_scripts", async () => {
   // 準備
   const { collectRangeScripts } = await loadUsed();
-  const range = rangeScriptDoc("ts", ESCAPED_SCRIPT);
+  const range = rangeScriptDoc({ lang: "ts", code: ESCAPED_SCRIPT });
   // 実行
   const byConfig = collectRangeScripts({
     markdown: range,
@@ -71,8 +77,11 @@ test("test_collect_range_scripts_when_off_or_no_script", async () => {
   // 準備
   const { collectRangeScripts } = await loadUsed();
   const on = { features: { "html-scripts": true } };
-  const offByMarker = `<!-- features: {"html-scripts": false} -->\n\n${rangeScriptDoc("ts", ESCAPED_SCRIPT)}`;
-  const cssOnly = rangeScriptDoc("css", ".toggle { color: red; }");
+  const offByMarker = `<!-- features: {"html-scripts": false} -->\n\n${rangeScriptDoc({ lang: "ts", code: ESCAPED_SCRIPT })}`;
+  const cssOnly = rangeScriptDoc({
+    lang: "css",
+    code: ".toggle { color: red; }",
+  });
   const outside = ["```ts", ESCAPED_SCRIPT, "```", ""].join("\n");
   // 実行
   const results = [offByMarker, cssOnly, outside].map((markdown) =>

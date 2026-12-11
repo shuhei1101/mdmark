@@ -436,7 +436,13 @@ test("test_start_drag_when_mouse_captured", async () => {
       onClick: () => undefined,
     });
   });
-  const press = (pointerType: string, pointerId: number) =>
+  const press = ({
+    pointerType,
+    pointerId,
+  }: {
+    pointerType: string;
+    pointerId: number;
+  }) =>
     target.dispatchEvent(
       new PointerEvent("pointerdown", {
         bubbles: true,
@@ -449,11 +455,11 @@ test("test_start_drag_when_mouse_captured", async () => {
       }),
     );
   // 実行: マウスで押してから離し、指で押す
-  press("mouse", 7);
+  press({ pointerType: "mouse", pointerId: 7 });
   window.dispatchEvent(
     new PointerEvent("pointerup", { bubbles: true, pointerId: 7 }),
   );
-  press("touch", 8);
+  press({ pointerType: "touch", pointerId: 8 });
   window.dispatchEvent(
     new PointerEvent("pointercancel", { bubbles: true, pointerId: 8 }),
   );

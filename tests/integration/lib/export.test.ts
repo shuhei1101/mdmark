@@ -530,7 +530,7 @@ test("test_normal_when_param_copy_label", async () => {
     root: dir,
     files: {
       "mdmark.config.yaml": "labels:\n  paramCopy: コピー\n",
-      "guide.md": `# ガイド\n\n${wrapDirective("param", STRENGTH_TEXT)}`,
+      "guide.md": `# ガイド\n\n${wrapDirective({ directive: "param", json: STRENGTH_TEXT })}`,
     },
   });
   // 実行

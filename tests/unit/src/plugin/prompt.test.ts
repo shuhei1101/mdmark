@@ -37,8 +37,11 @@ const createPrompt = (overrides: Partial<TestPrompt> = {}): TestPrompt => ({
 /** `content/prompts/{id}.yaml` にプロンプトファイルを書き込み、パッケージの直下を返却する */
 const writePrompt = async (prompt: TestPrompt) => {
   const root = await createTempDir();
-  await writeFiles(root, {
-    [`content/prompts/${prompt.id}.yaml`]: stringify(prompt),
+  await writeFiles({
+    root,
+    files: {
+      [`content/prompts/${prompt.id}.yaml`]: stringify(prompt),
+    },
   });
   return root;
 };

@@ -31,7 +31,7 @@ const setUp = async (data = DATA, args = '{"title": "全体の構成"}') => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ args, mermaid: FLOW, data })).html,
+    renderDoc({ markdown: mapRange({ args, mermaid: FLOW, data }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(

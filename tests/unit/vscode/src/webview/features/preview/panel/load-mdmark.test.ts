@@ -11,7 +11,7 @@ test("test_classify_load_failure", async () => {
   // 準備
   const { classifyLoadFailure } = await loadLoadMdmark();
   const fetchMock = vi.fn(
-    async (_url: string, _init?: RequestInit) =>
+    async (...[_url, _init]: [_url: string, _init?: RequestInit]) =>
       new Response(null, { status: 404 }),
   );
   // 実行

@@ -25,7 +25,9 @@ type MigrateDocumentMarks = (options: {
 /** 移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigrateDocumentMarks = async (): Promise<MigrateDocumentMarks> => {
   const module = (await import(
-    /* @vite-ignore */ pathToFileURL(join(migrationsDirOf(SCRIPT), SCRIPT)).href
+    /* @vite-ignore */ pathToFileURL(
+      join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+    ).href
   )) as { migrateDocumentMarks: MigrateDocumentMarks };
   return module.migrateDocumentMarks;
 };
@@ -34,7 +36,7 @@ const loadMigrateDocumentMarks = async (): Promise<MigrateDocumentMarks> => {
 const loadRewriteLegacyMarks = async (): Promise<RewriteLegacyMarks> => {
   const module = (await import(
     /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf(SCRIPT), "legacy-marks.js"),
+      join(migrationsDirOf({ script: SCRIPT }), "legacy-marks.js"),
     ).href
   )) as { rewriteLegacyMarks: RewriteLegacyMarks };
   return module.rewriteLegacyMarks;
@@ -98,11 +100,14 @@ const createFolder = async (): Promise<{
   configDir: string;
 }> => {
   const configDir = await createTempDir();
-  await writeFiles(configDir, {
-    "mdmark.config.yaml": CONFIG,
-    "index.yaml": INDEX,
-    "docs/stock.md": BUILD_DOCUMENT,
-    "notes/extra.md": INDEX_DOCUMENT,
+  await writeFiles({
+    root: configDir,
+    files: {
+      "mdmark.config.yaml": CONFIG,
+      "index.yaml": INDEX,
+      "docs/stock.md": BUILD_DOCUMENT,
+      "notes/extra.md": INDEX_DOCUMENT,
+    },
   });
   return { config: parse(CONFIG), configDir };
 };

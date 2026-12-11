@@ -50,8 +50,12 @@ test("test_render_map_flow", async () => {
   // 実行
   const { html } = renderMapFlow(await flowArgs());
   // 検証
-  expect(matches(html, /data-group="[^"]+"/g)).toHaveLength(4);
-  expect(new Set(matches(html, /data-node="[^"]+"/g)).size).toBe(10);
+  expect(matches({ text: html, pattern: /data-group="[^"]+"/g })).toHaveLength(
+    4,
+  );
+  expect(
+    new Set(matches({ text: html, pattern: /data-node="[^"]+"/g })).size,
+  ).toBe(10);
   expect(html).not.toContain("mdmark-diagram-legend");
 });
 
@@ -63,25 +67,35 @@ test("test_render_map_flow_when_keyboard", async () => {
   const args = await flowArgs("read");
   const { html } = renderMapFlow(args);
   // 検証
-  const nodes = matches(html, /<div class="[^"]*map-kinded[^"]*"[^>]*>/g);
+  const nodes = matches({
+    text: html,
+    pattern: /<div class="[^"]*map-kinded[^"]*"[^>]*>/g,
+  });
   expect(nodes).toHaveLength(args.layout.nodes.length);
   for (const node of nodes) {
     expect(node).not.toContain("tabindex");
     expect(node).not.toContain("role=");
   }
-  const nodeHits = matches(
-    html,
-    /<div class="[^"]*map-kinded[^"]*"[^>]*><span class="mdmark-diagram-node-hit"[^>]*>/g,
-  );
+  const nodeHits = matches({
+    text: html,
+    pattern:
+      /<div class="[^"]*map-kinded[^"]*"[^>]*><span class="mdmark-diagram-node-hit"[^>]*>/g,
+  });
   expect(nodeHits).toHaveLength(args.layout.nodes.length);
   for (const hit of nodeHits) {
     expect(hit).toContain('tabindex="0"');
     expect(hit).toContain('role="button"');
   }
-  const groups = matches(html, /<g class="map-wire-hit"[\s\S]*?<\/g>/g);
+  const groups = matches({
+    text: html,
+    pattern: /<g class="map-wire-hit"[\s\S]*?<\/g>/g,
+  });
   expect(groups.length).toBeGreaterThan(0);
   for (const group of groups) {
-    const bands = matches(group, /<rect class="map-wire-hit-segment"[^>]*>/g);
+    const bands = matches({
+      text: group,
+      pattern: /<rect class="map-wire-hit-segment"[^>]*>/g,
+    });
     const lengths = bands.map((band) => {
       const w = Number(band.match(/ width="([\d.]+)"/)?.[1]);
       const h = Number(band.match(/ height="([\d.]+)"/)?.[1]);
@@ -131,15 +145,15 @@ test("test_render_map_flow_when_wire_hit_segments", async () => {
   // 実行
   const { html } = renderMapFlow({ ...args, layout });
   // 検証
-  const groups = matches(
-    html,
-    /<g class="map-wire-hit" data-wire="[^"]+"[\s\S]*?<\/g>/g,
-  );
+  const groups = matches({
+    text: html,
+    pattern: /<g class="map-wire-hit" data-wire="[^"]+"[\s\S]*?<\/g>/g,
+  });
   expect(groups).toHaveLength(1);
-  const bands = matches(
-    groups[0] ?? "",
-    /<rect class="map-wire-hit-segment"[^>]*>/g,
-  );
+  const bands = matches({
+    text: groups[0] ?? "",
+    pattern: /<rect class="map-wire-hit-segment"[^>]*>/g,
+  });
   expect(bands).toHaveLength(3);
   expect(bands.map(bandBox)).toEqual([
     [-7, -7, 14, 54],
@@ -202,7 +216,10 @@ test("test_render_map_sequence_when_wire_hit_segments", async () => {
   const group =
     html.match(/<g class="map-wire-hit" data-message="1"[\s\S]*?<\/g>/)?.[0] ??
     "";
-  const bands = matches(group, /<rect class="map-wire-hit-segment"[^>]*>/g);
+  const bands = matches({
+    text: group,
+    pattern: /<rect class="map-wire-hit-segment"[^>]*>/g,
+  });
   expect(bands).toHaveLength(3);
   for (const band of bands) {
     expect(band).not.toContain("tabindex");
@@ -243,14 +260,14 @@ test("test_render_map_flow_when_note_node", async () => {
     terms: { 補足: "意味" },
   });
   // 検証
-  const node = outerHtml(html, 'data-node="data"');
-  const div = findTag(node, 'data-node="data"');
+  const node = outerHtml({ html, needle: 'data-node="data"' });
+  const div = findTag({ html: node, needle: 'data-node="data"' });
   expect(div).not.toContain("tabindex");
   expect(div).not.toContain("role=");
   expect(node).toMatch(
     /^<div[^>]*data-node="data"[^>]*><span class="mdmark-diagram-node-hit"[^>]*><\/span>/,
   );
-  const hit = findTag(node, "mdmark-diagram-node-hit");
+  const hit = findTag({ html: node, needle: "mdmark-diagram-node-hit" });
   expect(hit).toContain('role="button"');
   expect(hit).toContain('tabindex="0"');
   expect(hit).toContain('aria-roledescription="ノード"');
@@ -258,10 +275,10 @@ test("test_render_map_flow_when_note_node", async () => {
   expect(node).toContain('<button class="mdmark-diagram-info');
   expect(node).toMatch(/<span class="mdmark-term"[^>]*>補足<\/span>/);
   // 押せる要素は空で、中にボタン・リンク・フォーカスできる要素を持たない
-  for (const each of matches(
-    html,
-    /<span class="mdmark-diagram-node-hit"[^>]*>[\s\S]*?<\/span>/g,
-  ))
+  for (const each of matches({
+    text: html,
+    pattern: /<span class="mdmark-diagram-node-hit"[^>]*>[\s\S]*?<\/span>/g,
+  }))
     expect(each).toMatch(
       /^<span class="mdmark-diagram-node-hit"[^>]*><\/span>$/,
     );
@@ -304,10 +321,12 @@ test("test_render_map_sequence", async () => {
     focus: undefined,
   });
   // 検証
-  expect(matches(html, /class="map-seq-fragment-tab"/g)).toHaveLength(3);
-  expect(matches(html, /aria-expanded="true"/g).length).toBeGreaterThanOrEqual(
-    3,
-  );
+  expect(
+    matches({ text: html, pattern: /class="map-seq-fragment-tab"/g }),
+  ).toHaveLength(3);
+  expect(
+    matches({ text: html, pattern: /aria-expanded="true"/g }).length,
+  ).toBeGreaterThanOrEqual(3);
 });
 
 // ライフラインの判定の線（正常系）
@@ -334,16 +353,21 @@ test("test_render_map_sequence_when_lifeline_hits", async () => {
     focus: undefined,
   });
   // 検証
-  const attribute = (tag: string, name: string) =>
+  const attribute = ({ tag, name }: { tag: string; name: string }) =>
     new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
   const coordinates = (tag: string) =>
-    ["x1", "y1", "x2", "y2"].map((name) => attribute(tag, name));
-  const lifelines = findTags(html, 'class="mdmark-diagram-lifeline');
-  const hits = findTags(html, 'class="map-lifeline-hit"');
+    ["x1", "y1", "x2", "y2"].map((name) => attribute({ tag, name }));
+  const lifelines = findTags({
+    html,
+    needle: 'class="mdmark-diagram-lifeline',
+  });
+  const hits = findTags({ html, needle: 'class="map-lifeline-hit"' });
   expect(hits).toHaveLength(sequence.participants.length);
   for (const lifeline of lifelines) {
-    const name = attribute(lifeline, "data-lifeline");
-    const hit = hits.find((tag) => attribute(tag, "data-lifeline") === name);
+    const name = attribute({ tag: lifeline, name: "data-lifeline" });
+    const hit = hits.find(
+      (tag) => attribute({ tag, name: "data-lifeline" }) === name,
+    );
     expect(hit?.startsWith("<line")).toBe(true);
     expect(coordinates(hit ?? "")).toEqual(coordinates(lifeline));
   }
@@ -370,7 +394,9 @@ test("test_render_map_band", async () => {
   });
   // 検証
   expect(html).toMatch(/class="map-band[^"]*\bis-idle\b/);
-  expect(matches(html, /class="map-band-seg[^"]*"/g)).toHaveLength(4);
+  expect(
+    matches({ text: html, pattern: /class="map-band-seg[^"]*"/g }),
+  ).toHaveLength(4);
   expect(html).toMatch(/role="slider"[^>]*aria-valuenow="0"/);
   expect(html).toMatch(/aria-valuetext="始める前"/);
   expect(html).toMatch(/<button[^>]*data-dir="-1"[^>]*aria-label="前の手順"/);
@@ -395,7 +421,10 @@ test("test_render_map_band_when_playing", async () => {
     label: "全体の構成の案内",
   });
   // 検証
-  const segments = matches(html, /class="map-band-seg[^"]*"/g);
+  const segments = matches({
+    text: html,
+    pattern: /class="map-band-seg[^"]*"/g,
+  });
   expect(segments[0]).toContain("is-done");
   expect(segments[1]).toContain("is-current");
   expect(segments[1]).toContain("is-playing");
@@ -421,8 +450,8 @@ test("test_render_map_band_when_playback", async () => {
   });
   // 検証
   expect(html).toMatch(/role="slider"[^>]*aria-label="メッセージ"/);
-  const labels = matches(html, /aria-label="([^"]+)"/g).map((item) =>
-    item.replace(/^aria-label="|"$/g, ""),
+  const labels = matches({ text: html, pattern: /aria-label="([^"]+)"/g }).map(
+    (item) => item.replace(/^aria-label="|"$/g, ""),
   );
   expect(labels).toEqual(
     expect.arrayContaining(["前のメッセージ", "次のメッセージ"]),
@@ -430,14 +459,14 @@ test("test_render_map_band_when_playback", async () => {
 });
 
 /** 描いた HTML の、data-wire が wire（属性の中は > をエスケープする）の印の要素の開始タグと中身 */
-const packetsOf = (html: string, wire: string): string[] =>
-  matches(
-    html,
-    new RegExp(
+const packetsOf = ({ html, wire }: { html: string; wire: string }): string[] =>
+  matches({
+    text: html,
+    pattern: new RegExp(
       `<g [^>]*class="map-packet"[^>]*data-wire="${wire.replace(/>/g, "&gt;")}"[^>]*>[\\s\\S]*?</g>`,
       "g",
     ),
-  );
+  });
 
 // データの印（正常系）
 test("test_render_map_flow_when_packets", async () => {
@@ -463,7 +492,7 @@ test("test_render_map_flow_when_packets", async () => {
     ],
   });
   // 検証: 指定した色と形状はそのまま、省いた色は色を持たないノードから出るため灰色
-  const both = packetsOf(html, "mount->marker");
+  const both = packetsOf({ html, wire: "mount->marker" });
   expect(both.length).toBeGreaterThanOrEqual(2);
   for (const item of both) {
     expect(item).toContain('data-shape="square"');
@@ -472,7 +501,7 @@ test("test_render_map_flow_when_packets", async () => {
   }
   expect(both.some((item) => item.includes('keyPoints="1;0"'))).toBe(true);
   expect(both.some((item) => !item.includes('keyPoints="1;0"'))).toBe(true);
-  const forward = packetsOf(html, "marker->data");
+  const forward = packetsOf({ html, wire: "marker->data" });
   expect(forward.length).toBeGreaterThanOrEqual(1);
   for (const item of forward) {
     expect(item).toContain(
@@ -501,7 +530,7 @@ test("test_render_map_flow_when_packets_backward", async () => {
     ],
   });
   // 検証
-  const backward = packetsOf(html, "marker->data");
+  const backward = packetsOf({ html, wire: "marker->data" });
   expect(backward.length).toBeGreaterThanOrEqual(1);
   for (const item of backward) expect(item).toContain('keyPoints="1;0"');
 });
@@ -513,12 +542,12 @@ test("test_render_map_flow_when_group_resize", async () => {
   // 実行
   const { html } = renderMapFlow(await flowArgs());
   // 検証
-  const group = outerHtml(html, 'data-group="store"');
-  expect(findTag(group, "map-group-resize")).toContain(
+  const group = outerHtml({ html, needle: 'data-group="store"' });
+  expect(findTag({ html: group, needle: "map-group-resize" })).toContain(
     'aria-label="データの大きさを変える"',
   );
   for (const side of ["is-left", "is-right", "is-bottom"])
-    expect(findTags(group, "map-group-bar")).toEqual(
+    expect(findTags({ html: group, needle: "map-group-bar" })).toEqual(
       expect.arrayContaining([expect.stringContaining(side)]),
     );
 });
@@ -542,7 +571,7 @@ test("test_render_map_flow_when_unknown_color", async () => {
     ],
   });
   // 検証
-  const items = packetsOf(html, "mount->marker");
+  const items = packetsOf({ html, wire: "mount->marker" });
   expect(items.length).toBeGreaterThanOrEqual(1);
   // 知らない色は省いたときと同じ（色を持つ種類のある図で、色を持たない mount から出るため灰色）
   expect(items[0]).toContain(
@@ -583,16 +612,19 @@ test("test_render_map_flow_when_terms", async () => {
       /data-node="data"[^>]*>[\s\S]*?<span class="mdmark-diagram-node-name">([\s\S]*?)<\/span><\/div>/,
     )?.[1] ?? "";
   expect(
-    matches(name, /<span class="mdmark-term"[^>]*>補足<\/span>/g),
+    matches({
+      text: name,
+      pattern: /<span class="mdmark-term"[^>]*>補足<\/span>/g,
+    }),
   ).toHaveLength(1);
   expect(name).toContain("&lt;b&gt;");
   expect(name).not.toContain("<b>");
   expect(tips).toContain("map の範囲の上書きと説明");
   expect(tips).toContain("内側から配置する");
-  const titles = matches(
-    html,
-    /<button class="map-group-title"[^>]*>[^<]*<\/button>/g,
-  );
+  const titles = matches({
+    text: html,
+    pattern: /<button class="map-group-title"[^>]*>[^<]*<\/button>/g,
+  });
   expect(titles.length).toBeGreaterThan(0);
   for (const title of titles) expect(title).not.toContain("mdmark-term");
 });
@@ -721,10 +753,11 @@ test("test_render_map_flow_when_note_terms", async () => {
     terms: { 補足: "意味" },
   });
   // 検証
-  const noteTips = matches(
-    tips,
-    /<(?:span|div) class="mdmark-diagram-tip[^"]*"[^>]*data-tip-for="(?:node:layout|mount-&gt;marker)"[^>]*>[\s\S]*?<\/(?:span|div)><\/(?:span|div)>(?=<|$)/g,
-  );
+  const noteTips = matches({
+    text: tips,
+    pattern:
+      /<(?:span|div) class="mdmark-diagram-tip[^"]*"[^>]*data-tip-for="(?:node:layout|mount-&gt;marker)"[^>]*>[\s\S]*?<\/(?:span|div)><\/(?:span|div)>(?=<|$)/g,
+  });
   expect(noteTips).toHaveLength(2);
   for (const tip of noteTips) {
     expect(tip).toContain('<span class="mdmark-term">補足</span>を当てる');
@@ -761,9 +794,10 @@ test("test_render_map_sequence_when_notes", async () => {
     terms: { 補足: "意味" },
   });
   // 検証
-  const owners = matches(html, /<g class="map-wire-hit"[\s\S]*?<\/g>/g).filter(
-    (hit) => hit.includes("data-tip-owner"),
-  );
+  const owners = matches({
+    text: html,
+    pattern: /<g class="map-wire-hit"[\s\S]*?<\/g>/g,
+  }).filter((hit) => hit.includes("data-tip-owner"));
   expect(owners).toHaveLength(1);
   expect(owners[0]).toContain('data-message="1"');
   const owner = owners[0]?.match(/data-tip-owner="([^"]+)"/)?.[1] ?? "";
@@ -806,8 +840,8 @@ test("test_render_map_sequence_when_participant_hit", async () => {
   });
   // 検証
   const needle = 'data-node="mount" data-participant="mount"';
-  const head = outerHtml(html, needle);
-  const div = findTag(head, needle);
+  const head = outerHtml({ html, needle });
+  const div = findTag({ html: head, needle });
   expect(div).toContain("map-participant");
   expect(div).not.toContain("tabindex");
   expect(div).not.toContain("role=");
@@ -817,7 +851,7 @@ test("test_render_map_sequence_when_participant_hit", async () => {
   expect(head).toMatch(
     /^<div[^>]*><span class="mdmark-diagram-node-hit"[^>]*><\/span>/,
   );
-  const hit = findTag(head, "mdmark-diagram-node-hit");
+  const hit = findTag({ html: head, needle: "mdmark-diagram-node-hit" });
   expect(hit).toContain('role="button"');
   expect(hit).toContain('tabindex="0"');
   expect(hit).toContain(
@@ -826,10 +860,10 @@ test("test_render_map_sequence_when_participant_hit", async () => {
   expect(hit).toContain('aria-label="mount（選択中）"');
   expect(head).toMatch(/<span class="mdmark-term"[^>]*>mount<\/span>/);
   // 押せる要素は空で、中に用語を持たない
-  const hits = matches(
-    head,
-    /<span class="mdmark-diagram-node-hit"[^>]*>[\s\S]*?<\/span>/g,
-  );
+  const hits = matches({
+    text: head,
+    pattern: /<span class="mdmark-diagram-node-hit"[^>]*>[\s\S]*?<\/span>/g,
+  });
   expect(hits).toHaveLength(1);
   expect(hits[0]).toMatch(
     /^<span class="mdmark-diagram-node-hit"[^>]*><\/span>$/,
@@ -866,14 +900,14 @@ test("test_render_map_sequence_when_hints_off", async () => {
     hints: false,
   });
   // 検証
-  for (const hit of matches(
-    html,
-    /<rect class="map-wire-hit-segment"[^>]*>/g,
-  )) {
+  for (const hit of matches({
+    text: html,
+    pattern: /<rect class="map-wire-hit-segment"[^>]*>/g,
+  })) {
     expect(hit).not.toContain("data-tip-owner");
   }
   expect(tips).not.toContain('role="tooltip"');
-  const owner = findTag(html, 'id="mdmark-note-owner-1-3"');
+  const owner = findTag({ html, needle: 'id="mdmark-note-owner-1-3"' });
   expect(owner).toContain("map-wire-hit");
   expect(owner).toContain('tabindex="0"');
 });
@@ -923,10 +957,13 @@ test("test_render_map_flow_when_annotations", async () => {
     annotations: { mount: [annotation], "mount->marker": [annotation] },
   });
   // 検証
-  const nodeMark = findTag(html, 'id="mdmark-note-owner-1-mount"');
+  const nodeMark = findTag({ html, needle: 'id="mdmark-note-owner-1-mount"' });
   expect(nodeMark).toContain("mdmark-diagram-info");
   expect(nodeMark).toContain('aria-label="「mount」の説明と注記"');
-  const wireHit = findTag(html, 'id="mdmark-note-owner-1-mount-&gt;marker"');
+  const wireHit = findTag({
+    html,
+    needle: 'id="mdmark-note-owner-1-mount-&gt;marker"',
+  });
   expect(wireHit).toContain("map-wire-hit");
   expect(wireHit).toContain("data-tip-owner");
   for (const owner of ["node:mount", "mount-&gt;marker"]) {
@@ -954,7 +991,7 @@ test("test_render_map_flow_when_labeled_wire_tip", async () => {
   });
   // 検証
   const label =
-    findTags(html, 'data-wire="marker-&gt;data"').find((tag) =>
+    findTags({ html, needle: 'data-wire="marker-&gt;data"' }).find((tag) =>
       tag.includes("mdmark-diagram-label"),
     ) ?? "";
   expect(label).toContain('data-tip-owner="marker-&gt;data"');
@@ -969,10 +1006,11 @@ test("test_render_map_flow_when_labeled_wire_tip", async () => {
     html.match(
       /<g class="map-wire-hit" data-wire="mount-&gt;marker"[\s\S]*?<\/g>/,
     )?.[0] ?? "";
-  const owners = matches(
-    unlabeledHit,
-    /<rect class="map-wire-hit-segment"[^>]*data-tip-owner="mount-&gt;marker"[^>]*>/g,
-  );
+  const owners = matches({
+    text: unlabeledHit,
+    pattern:
+      /<rect class="map-wire-hit-segment"[^>]*data-tip-owner="mount-&gt;marker"[^>]*>/g,
+  });
   expect(owners).toHaveLength(1);
 });
 
@@ -1029,8 +1067,8 @@ test("test_render_map_band_when_transition", async () => {
     label: "作業の状態の再生",
   });
   // 検証
-  const labels = matches(html, /aria-label="([^"]+)"/g).map((item) =>
-    item.replace(/^aria-label="|"$/g, ""),
+  const labels = matches({ text: html, pattern: /aria-label="([^"]+)"/g }).map(
+    (item) => item.replace(/^aria-label="|"$/g, ""),
   );
   expect(labels).toEqual(expect.arrayContaining(["前の遷移", "次の遷移"]));
   expect(labels).not.toContain("前のメッセージ");
@@ -1053,8 +1091,8 @@ test("test_render_map_band_when_relation", async () => {
     label: "注文の流れの再生",
   });
   // 検証
-  const labels = matches(html, /aria-label="([^"]+)"/g).map((item) =>
-    item.replace(/^aria-label="|"$/g, ""),
+  const labels = matches({ text: html, pattern: /aria-label="([^"]+)"/g }).map(
+    (item) => item.replace(/^aria-label="|"$/g, ""),
   );
   expect(labels).toEqual(
     expect.arrayContaining(["関係", "前の関係", "次の関係"]),
@@ -1083,7 +1121,9 @@ test("test_render_map_er", async () => {
   // 実行
   const result = renderMapEr(await orderTable(false));
   // 検証
-  expect(matches(result.columns, /class="map-er-column"/g)).toHaveLength(8);
+  expect(
+    matches({ text: result.columns, pattern: /class="map-er-column"/g }),
+  ).toHaveLength(8);
   expect(result.columns).toMatch(
     /data-column="状態"[\s\S]*?<button[^>]*map-er-note/,
   );
@@ -1101,14 +1141,14 @@ test("test_render_map_er_when_annotations", async () => {
     ownerPrefix: "mdmark-note-owner-1-",
   });
   // 検証
-  const button = findTag(
-    result.columns,
-    'id="mdmark-note-owner-1-注文.注文日"',
-  );
+  const button = findTag({
+    html: result.columns,
+    needle: 'id="mdmark-note-owner-1-注文.注文日"',
+  });
   expect(button).toContain("map-er-note");
   expect(button).toContain('aria-label="注文日の注記"');
   const tipId = /aria-describedby="([^"]+)"/.exec(button)?.[1] ?? "";
-  const tip = outerHtml(result.tips, `id="${tipId}"`);
+  const tip = outerHtml({ html: result.tips, needle: `id="${tipId}"` });
   expect(tip).toContain("mdmark-note-tip-heading");
   expect(plainText(tip)).toContain("注記 1");
   expect(plainText(tip)).toContain("注文を確定した日");
@@ -1128,7 +1168,10 @@ test("test_render_map_er_when_hints_off", async () => {
   // 検証
   expect(result.columns).not.toContain('class="map-er-note"');
   expect(result.tips).toBe("");
-  const row = findTag(result.columns, 'id="mdmark-note-owner-1-注文.注文日"');
+  const row = findTag({
+    html: result.columns,
+    needle: 'id="mdmark-note-owner-1-注文.注文日"',
+  });
   expect(row).toContain("map-er-column");
   expect(row).toContain('tabindex="-1"');
 });
@@ -1252,12 +1295,12 @@ test("test_render_map_er_diagram", async () => {
   expect(part.html).toMatch(
     /data-node="注文"[\s\S]*?map-er-toggle[\s\S]*?map-er-columns/,
   );
-  expect(matches(part.html, /class="map-er-cardinality"/g)).toHaveLength(
-    relations.length * 2,
-  );
-  expect(matches(part.html, /class="map-er-label"/g)).toHaveLength(
-    relations.filter((item) => item.label !== undefined).length,
-  );
+  expect(
+    matches({ text: part.html, pattern: /class="map-er-cardinality"/g }),
+  ).toHaveLength(relations.length * 2);
+  expect(
+    matches({ text: part.html, pattern: /class="map-er-label"/g }),
+  ).toHaveLength(relations.filter((item) => item.label !== undefined).length);
   const { MAP_ER } = await loadParts();
   const half = MAP_ER.fanoutSize / 2;
   const marks = [
@@ -1283,14 +1326,14 @@ test("test_render_map_er_diagram", async () => {
 type Box = { left: number; right: number; top: number; bottom: number };
 
 /** 2 つの矩形が重ならないか（辺が接するだけは重ならない） */
-const apart = (a: Box, b: Box): boolean =>
+const apart = ({ a, b }: { a: Box; b: Box }): boolean =>
   a.right <= b.left ||
   b.right <= a.left ||
   a.bottom <= b.top ||
   b.bottom <= a.top;
 
 /** ER 図の単体テストのテーブルのノード（100×40） */
-const erNode = (id: string, x: number, y: number) => ({
+const erNode = ({ id, x, y }: { id: string; x: number; y: number }) => ({
   id,
   x,
   y,
@@ -1310,7 +1353,15 @@ const erWire = (wire: {
 }) => ({ ...wire, label: undefined, merged: undefined });
 
 /** ER 図の単体テストの関連（多重度 `1`・`0..n`、ラベル「テスト」） */
-const erRelation = (id: string, from: string, to: string) => ({
+const erRelation = ({
+  id,
+  from,
+  to,
+}: {
+  id: string;
+  from: string;
+  to: string;
+}) => ({
   id,
   from,
   to,
@@ -1355,10 +1406,10 @@ test("test_render_map_er_fanouts_when_label_nearby", async () => {
     width: 600,
     height: 240,
     nodes: [
-      erNode("A", 0, 0),
-      erNode("B", 500, 0),
-      erNode("C", 0, 200),
-      erNode("D", 500, 200),
+      erNode({ id: "A", x: 0, y: 0 }),
+      erNode({ id: "B", x: 500, y: 0 }),
+      erNode({ id: "C", x: 0, y: 200 }),
+      erNode({ id: "D", x: 500, y: 200 }),
     ],
     groups: [],
     wires: [
@@ -1390,7 +1441,10 @@ test("test_render_map_er_fanouts_when_label_nearby", async () => {
       }),
     ],
   };
-  const relations = [erRelation("r1", "A", "B"), erRelation("r2", "C", "D")];
+  const relations = [
+    erRelation({ id: "r1", from: "A", to: "B" }),
+    erRelation({ id: "r2", from: "C", to: "D" }),
+  ];
   // 実行
   const part = renderMapErFanouts({
     layout,
@@ -1413,11 +1467,14 @@ test("test_render_map_er_fanouts_when_label_nearby", async () => {
   };
   for (const node of layout.nodes)
     expect(
-      apart(box, {
-        left: node.x - MAP_ER.aside,
-        right: node.x + node.w + MAP_ER.aside,
-        top: node.y,
-        bottom: node.y + node.h,
+      apart({
+        a: box,
+        b: {
+          left: node.x - MAP_ER.aside,
+          right: node.x + node.w + MAP_ER.aside,
+          top: node.y,
+          bottom: node.y + node.h,
+        },
       }),
       node.id,
     ).toBe(true);
@@ -1425,7 +1482,8 @@ test("test_render_map_er_fanouts_when_label_nearby", async () => {
     renderMapErMarks({ layout, relations, dim: new Set() }),
   );
   expect(texts).toHaveLength(6);
-  for (const text of texts) expect(apart(box, text), text.name).toBe(true);
+  for (const text of texts)
+    expect(apart({ a: box, b: text }), text.name).toBe(true);
 });
 
 // テーブルのノードの列の行とボタンを、押せる要素の中に入れない（正常系）
@@ -1454,11 +1512,11 @@ test("test_render_map_er_diagram_when_node_hit", async () => {
     fanouts: [],
   });
   // 検証
-  const node = outerHtml(part.html, 'data-node="注文"');
-  const div = findTag(node, 'data-node="注文"');
+  const node = outerHtml({ html: part.html, needle: 'data-node="注文"' });
+  const div = findTag({ html: node, needle: 'data-node="注文"' });
   expect(div).not.toContain("tabindex");
   expect(div).not.toContain("role=");
-  const hit = findTag(node, "mdmark-diagram-node-hit");
+  const hit = findTag({ html: node, needle: "mdmark-diagram-node-hit" });
   expect(hit).toContain('role="button"');
   expect(hit).toContain('tabindex="0"');
   expect(node).toMatch(/<span class="mdmark-diagram-node-hit"[^>]*><\/span>/);
@@ -1494,7 +1552,7 @@ test("test_render_map_er_diagram_when_hints_off", async () => {
     fanouts: [],
   });
   // 検証
-  const node = outerHtml(part.html, 'data-node="注文"');
+  const node = outerHtml({ html: part.html, needle: 'data-node="注文"' });
   expect(node).not.toContain('class="map-er-note"');
   expect(node).toContain("map-er-column");
   expect(part.tips).not.toContain("下書き・確定・発送済み・取り消し");
@@ -1544,7 +1602,9 @@ test("test_render_map_state_diagram", async () => {
   expect(part.html).toMatch(
     /data-node="n1"[\s\S]*?mdmark-diagram-node-kind[^>]*>[\s\S]*?ノート/,
   );
-  expect(matches(part.html, /<g data-loop=/g)).toHaveLength(loops.length);
+  expect(matches({ text: part.html, pattern: /<g data-loop=/g })).toHaveLength(
+    loops.length,
+  );
 });
 
 // リンク先を持つノードをリンクにし、説明のマーカーをリンクの外に配置する（正常系）
@@ -1558,16 +1618,22 @@ test("test_render_map_flow_when_links", async () => {
     notes: { mount: "文書を描く公開関数" },
   });
   // 検証
-  const node = outerHtml(html, 'data-node="mount"');
-  expect(findTag(node, 'data-node="mount"')).toContain("has-link");
-  expect(findTag(node, 'data-node="mount"')).not.toContain("tabindex");
-  const link = findTag(node, "mdmark-diagram-node-link");
+  const node = outerHtml({ html, needle: 'data-node="mount"' });
+  expect(findTag({ html: node, needle: 'data-node="mount"' })).toContain(
+    "has-link",
+  );
+  expect(findTag({ html: node, needle: 'data-node="mount"' })).not.toContain(
+    "tabindex",
+  );
+  const link = findTag({ html: node, needle: "mdmark-diagram-node-link" });
   expect(link).toContain('aria-roledescription="ノード"');
   expect(link).toContain('aria-label="mount"');
   expect(node).toMatch(
     /<a class="mdmark-diagram-node-link" href="https:\/\/example\.com\/spec"[^>]*><\/a>[\s\S]*<button class="mdmark-diagram-info/,
   );
-  expect(matches(html, /class="mdmark-diagram-node-link"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-diagram-node-link"/g }),
+  ).toHaveLength(1);
 });
 
 // 説明を持つグループのタイトルの右にマーカーを配置する（正常系）
@@ -1595,21 +1661,22 @@ test("test_render_map_flow_when_group_note", async () => {
   const results = [renderMapFlow(opened), renderMapFlow(closed)];
   // 検証
   for (const { html, tips } of results) {
-    const markers = matches(
-      html,
-      /<button class="mdmark-diagram-info mdmark-diagram-group-info"[^>]*>/g,
-    );
+    const markers = matches({
+      text: html,
+      pattern:
+        /<button class="mdmark-diagram-info mdmark-diagram-group-info"[^>]*>/g,
+    });
     expect(markers).toHaveLength(1);
     const [marker = ""] = markers;
     expect(marker).toContain('aria-label="「記法の読み取り」の説明"');
     const id = /aria-describedby="([^"]+)"/.exec(marker)?.[1] ?? "";
-    expect(plainText(outerHtml(tips, `id="${id}"`))).toContain(
-      "記法を読み取る部分",
-    );
-    const head = outerHtml(
-      outerHtml(html, 'data-group="read"'),
-      'class="map-group-head"',
-    );
+    expect(
+      plainText(outerHtml({ html: tips, needle: `id="${id}"` })),
+    ).toContain("記法を読み取る部分");
+    const head = outerHtml({
+      html: outerHtml({ html, needle: 'data-group="read"' }),
+      needle: 'class="map-group-head"',
+    });
     expect(head).toContain("mdmark-diagram-group-info");
     expect(head).not.toMatch(
       /<button class="map-group-title"[^>]*>[^<]*<button/,
@@ -1640,18 +1707,21 @@ test("test_render_map_flow_when_hints_off", async () => {
   // 検証
   expect(html).not.toContain("mdmark-diagram-info");
   expect(html).not.toContain("mdmark-diagram-group-info");
-  for (const hit of matches(
-    html,
-    /<rect class="map-wire-hit-segment"[^>]*>/g,
-  )) {
+  for (const hit of matches({
+    text: html,
+    pattern: /<rect class="map-wire-hit-segment"[^>]*>/g,
+  })) {
     expect(hit).not.toContain("data-tip-owner");
   }
   expect(tips).not.toContain('role="tooltip"');
-  const node = findTag(html, 'id="mdmark-note-owner-1-marker"');
+  const node = findTag({ html, needle: 'id="mdmark-note-owner-1-marker"' });
   expect(node).toContain("mdmark-diagram-node-hit");
-  const group = findTag(html, 'id="mdmark-note-owner-1-lib"');
+  const group = findTag({ html, needle: 'id="mdmark-note-owner-1-lib"' });
   expect(group).toContain("map-group-title");
-  const wire = findTag(html, 'id="mdmark-note-owner-1-mount-&gt;marker"');
+  const wire = findTag({
+    html,
+    needle: 'id="mdmark-note-owner-1-mount-&gt;marker"',
+  });
   expect(wire).toContain("map-wire-hit");
   expect(plainText(html)).toContain("map のマーカーの読み取り");
   expect(plainText(html)).toContain("mdmark");
@@ -1710,14 +1780,23 @@ test("test_render_map_class_diagram", async () => {
   expect(part.html).toMatch(
     /data-node="図形"[\s\S]*?mdmark-diagram-node-kind[^>]*>[\s\S]*?«interface»/,
   );
-  const base = outerHtml(part.html, 'data-node="基本図形"');
+  const base = outerHtml({ html: part.html, needle: 'data-node="基本図形"' });
   expect(base).toContain("map-class-toggle");
-  expect(matches(base, /class="map-class-members"/g)).toHaveLength(2);
-  expect(base).toMatch(/描く[\s\S]*?map-class-note/);
-  expect(matches(part.html, /data-end-shape="/g)).toHaveLength(6);
-  expect(matches(part.html, /class="map-class-card"/g)).toHaveLength(2);
   expect(
-    matches(part.html, /class="map-class-label"[^>]*>描く</g),
+    matches({ text: base, pattern: /class="map-class-members"/g }),
+  ).toHaveLength(2);
+  expect(base).toMatch(/描く[\s\S]*?map-class-note/);
+  expect(
+    matches({ text: part.html, pattern: /data-end-shape="/g }),
+  ).toHaveLength(6);
+  expect(
+    matches({ text: part.html, pattern: /class="map-class-card"/g }),
+  ).toHaveLength(2);
+  expect(
+    matches({
+      text: part.html,
+      pattern: /class="map-class-label"[^>]*>描く</g,
+    }),
   ).toHaveLength(1);
   expect(part.html).toMatch(
     /data-node="note_1"[\s\S]*?mdmark-diagram-node-kind[^>]*>[\s\S]*?ノート/,
@@ -1746,14 +1825,17 @@ test("test_render_map_class_diagram_when_linked", async () => {
   // 実行
   const part = renderMapClassDiagram(args);
   // 検証
-  const circle = outerHtml(part.html, 'data-node="円"');
+  const circle = outerHtml({ html: part.html, needle: 'data-node="円"' });
   expect(circle).toContain("has-link");
   expect(circle).toMatch(
     /<a class="mdmark-diagram-node-link" href="\.\/circle\.md"/,
   );
   expect(circle).toContain('class="map-class-members"');
   expect(
-    matches(part.html, /<a class="mdmark-diagram-node-link"/g),
+    matches({
+      text: part.html,
+      pattern: /<a class="mdmark-diagram-node-link"/g,
+    }),
   ).toHaveLength(1);
 });
 
@@ -1805,15 +1887,19 @@ test("test_render_map_class_members", async () => {
   // 検証
   const lists = part.members.split('role="list"').slice(1);
   expect(lists).toHaveLength(2);
-  expect(matches(lists[0] ?? "", /role="listitem"/g)).toHaveLength(2);
-  expect(matches(lists[1] ?? "", /role="listitem"/g)).toHaveLength(1);
+  expect(
+    matches({ text: lists[0] ?? "", pattern: /role="listitem"/g }),
+  ).toHaveLength(2);
+  expect(
+    matches({ text: lists[1] ?? "", pattern: /role="listitem"/g }),
+  ).toHaveLength(1);
   expect(part.members).toMatch(
     /class="map-class-member[^"]*is-static[^"]*"[^>]*>[\s\S]*?数/,
   );
   expect(part.members).toMatch(
     /class="map-class-member[^"]*is-abstract[^"]*"[^>]*>[\s\S]*?描く/,
   );
-  const toggle = findTag(part.toggle, "<button");
+  const toggle = findTag({ html: part.toggle, needle: "<button" });
   expect(toggle).toContain('aria-expanded="true"');
   expect(toggle).toContain('aria-label="基本図形のメンバーを閉じる"');
 });
@@ -1860,11 +1946,15 @@ const archLayout = async () => {
 };
 
 /** 点が矩形の辺の中ほどにあるか */
-const atSide = (
-  point: [number, number] | undefined,
-  rect: { x: number; y: number; w: number; h: number } | undefined,
-  side: "top" | "right" | "bottom" | "left",
-) => {
+const atSide = ({
+  point,
+  rect,
+  side,
+}: {
+  point: [number, number] | undefined;
+  rect: { x: number; y: number; w: number; h: number } | undefined;
+  side: "top" | "right" | "bottom" | "left";
+}) => {
   if (!point || !rect) return false;
   const expected = {
     top: [rect.x + rect.w / 2, rect.y],
@@ -1906,8 +1996,12 @@ test("test_rewire_map_architecture", async () => {
   const node = (id: string) => layout.nodes.find((item) => item.id === id);
   const wire = (id: string) => layout.wires.find((item) => item.id === id);
   const r3 = wire("r3")?.points ?? [];
-  expect(atSide(r3[0], node("api"), "bottom")).toBe(true);
-  expect(atSide(r3.at(-1), node("worker"), "top")).toBe(true);
+  expect(atSide({ point: r3[0], rect: node("api"), side: "bottom" })).toBe(
+    true,
+  );
+  expect(atSide({ point: r3.at(-1), rect: node("worker"), side: "top" })).toBe(
+    true,
+  );
   for (const item of layout.wires) {
     for (const [index, point] of item.points.slice(1).entries()) {
       const previous = item.points[index] as [number, number];
@@ -1915,11 +2009,13 @@ test("test_rewire_map_architecture", async () => {
     }
   }
   const app = layout.groups.find((item) => item.id === "app");
-  expect(atSide(wire("r4")?.points[0], app, "right")).toBe(true);
+  expect(
+    atSide({ point: wire("r4")?.points[0], rect: app, side: "right" }),
+  ).toBe(true);
   // 補足の ends で上の辺へ入る r2 は、どの区間も「API サーバー」の矩形の中を通らない
   const r2 = wire("r2")?.points ?? [];
   const api = node("api") as { x: number; y: number; w: number; h: number };
-  expect(atSide(r2.at(-1), api, "top")).toBe(true);
+  expect(atSide({ point: r2.at(-1), rect: api, side: "top" })).toBe(true);
   for (const [index, point] of r2.slice(1).entries()) {
     const previous = r2[index] as [number, number];
     expect(
@@ -1956,11 +2052,13 @@ test("test_render_map_architecture", async () => {
   // 検証
   for (const id of ["cloud", "app"]) {
     // 開閉の山形のほかに、タイトルのアイコンの svg を持つ
-    const head = innerHtml(
-      outerHtml(part.html, `data-group="${id}"`),
-      'class="map-group-head"',
-    );
-    expect(matches(head, /<svg/g).length).toBeGreaterThanOrEqual(2);
+    const head = innerHtml({
+      html: outerHtml({ html: part.html, needle: `data-group="${id}"` }),
+      needle: 'class="map-group-head"',
+    });
+    expect(
+      matches({ text: head, pattern: /<svg/g }).length,
+    ).toBeGreaterThanOrEqual(2);
   }
   const hub = /<div[^>]*data-node="hub"[^>]*>/.exec(part.html)?.[0] ?? "";
   expect(hub).toContain('data-shape="junction"');
@@ -2012,26 +2110,28 @@ test("test_render_map_c4_diagram", async () => {
     ),
   });
   // 検証
-  const store = outerHtml(part.html, 'data-node="store"');
-  expect(plainText(innerHtml(store, 'class="map-c4-description"'))).toContain(
-    "注文と支払いを受け付ける",
-  );
+  const store = outerHtml({ html: part.html, needle: 'data-node="store"' });
+  expect(
+    plainText(innerHtml({ html: store, needle: 'class="map-c4-description"' })),
+  ).toContain("注文と支払いを受け付ける");
   // 説明の中の用語に下線を付ける
   expect(store).toMatch(
     /class="map-c4-description"[^>]*>[\s\S]*?<span class="mdmark-term[^"]*"[^>]*>支払い</,
   );
-  const pay = outerHtml(part.html, 'data-node="pay"');
+  const pay = outerHtml({ html: part.html, needle: 'data-node="pay"' });
   expect(plainText(pay)).toContain("[External Software System]");
   // 外部の要素は灰色の面で描く class を持つ
-  expect(findTag(part.html, 'data-node="pay"')).toContain("map-c4-external");
-  expect(findTag(part.html, 'data-node="store"')).not.toContain(
+  expect(findTag({ html: part.html, needle: 'data-node="pay"' })).toContain(
     "map-c4-external",
   );
+  expect(
+    findTag({ html: part.html, needle: 'data-node="store"' }),
+  ).not.toContain("map-c4-external");
   for (const [id, title] of [
     ["company", "自社［Enterprise］"],
     ["shop", "通販［Software System］"],
   ]) {
-    const group = outerHtml(part.html, `data-group="${id}"`);
+    const group = outerHtml({ html: part.html, needle: `data-group="${id}"` });
     expect(group).toMatch(/class="map-group[^"]*map-c4-boundary/);
     expect(plainText(group)).toContain(title);
   }
@@ -2120,19 +2220,22 @@ test("test_render_map_mindmap", async () => {
   // 実行
   const part = renderMapMindmap(args);
   // 検証
-  const items = matches(
-    part.html,
-    /<div class="[^"]*map-mindmap-item[^"]*"[^>]*>/g,
-  );
+  const items = matches({
+    text: part.html,
+    pattern: /<div class="[^"]*map-mindmap-item[^"]*"[^>]*>/g,
+  });
   expect(items).toHaveLength(14);
   for (const tag of items) expect(tag).not.toContain("tabindex");
   expect(
-    matches(
-      part.html,
-      /<div class="[^"]*map-mindmap-item[^"]*"[^>]*><span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-roledescription="項目"/g,
-    ),
+    matches({
+      text: part.html,
+      pattern:
+        /<div class="[^"]*map-mindmap-item[^"]*"[^>]*><span class="mdmark-diagram-node-hit" role="button" tabindex="0" aria-roledescription="項目"/g,
+    }),
   ).toHaveLength(14);
-  expect(matches(part.html, /class="mdmark-diagram-info/g)).toHaveLength(2);
+  expect(
+    matches({ text: part.html, pattern: /class="mdmark-diagram-info/g }),
+  ).toHaveLength(2);
   expect(part.html).not.toMatch(
     /<span class="mdmark-diagram-node-hit"[^>]*>(?:(?!<\/span>)[\s\S])*mdmark-diagram-info/,
   );
@@ -2140,25 +2243,32 @@ test("test_render_map_mindmap", async () => {
     tag.includes("map-mindmap-has-toggle"),
   );
   expect(hasToggle).toHaveLength(6);
-  expect(findTag(part.html, 'data-node="root"')).not.toContain(
-    "map-mindmap-has-toggle",
-  );
-  const toggles = matches(
-    part.html,
-    /<span class="mdmark-diagram-node-hit"[^>]*><\/span><button class="map-mindmap-toggle"[^>]*data-mindmap-toggle=/g,
-  );
+  expect(
+    findTag({ html: part.html, needle: 'data-node="root"' }),
+  ).not.toContain("map-mindmap-has-toggle");
+  const toggles = matches({
+    text: part.html,
+    pattern:
+      /<span class="mdmark-diagram-node-hit"[^>]*><\/span><button class="map-mindmap-toggle"[^>]*data-mindmap-toggle=/g,
+  });
   expect(toggles).toHaveLength(6);
-  const team = innerHtml(part.html, 'data-node="体制"');
+  const team = innerHtml({ html: part.html, needle: 'data-node="体制"' });
   expect(team.indexOf("map-mindmap-toggle")).toBeLessThan(
     team.indexOf("mdmark-diagram-node-name"),
   );
-  const toggle = findTag(part.html, 'data-mindmap-toggle="体制"');
+  const toggle = findTag({
+    html: part.html,
+    needle: 'data-mindmap-toggle="体制"',
+  });
   expect(toggle).toContain('aria-expanded="true"');
   expect(toggle).toContain('aria-label="体制の子孫を閉じる"');
   expect(part.html).not.toContain("map-mindmap-grip");
   expect(part.html).not.toContain("data-mindmap-enter");
   expect(part.html).not.toContain("map-mindmap-trail");
-  const branches = matches(part.html, /<path class="map-mindmap-branch[^>]*>/g);
+  const branches = matches({
+    text: part.html,
+    pattern: /<path class="map-mindmap-branch[^>]*>/g,
+  });
   expect(branches).toHaveLength(13);
   for (const tag of branches) expect(tag).toContain('aria-hidden="true"');
   expect(part.html).toContain('data-arrange="tidy"');
@@ -2172,13 +2282,16 @@ test("test_render_map_mindmap_when_collapsed", async () => {
   // 実行
   const part = renderMapMindmap(args);
   // 検証
-  const toggle = outerHtml(part.html, 'data-mindmap-toggle="体制"');
+  const toggle = outerHtml({
+    html: part.html,
+    needle: 'data-mindmap-toggle="体制"',
+  });
   expect(toggle).toContain('aria-expanded="false"');
   expect(toggle).toContain('aria-label="体制の子孫 3 件を開く"');
-  const count = outerHtml(
-    innerHtml(part.html, 'data-node="体制"'),
-    'class="map-mindmap-count"',
-  );
+  const count = outerHtml({
+    html: innerHtml({ html: part.html, needle: 'data-node="体制"' }),
+    needle: 'class="map-mindmap-count"',
+  });
   expect(count).toContain('aria-hidden="true"');
   expect(plainText(count)).toBe("3");
   expect(part.html).not.toContain('data-node="人手が足りない"');
@@ -2192,15 +2305,18 @@ test("test_render_map_mindmap_when_selected", async () => {
   // 実行
   const part = renderMapMindmap(args);
   // 検証
-  const item = (key: string) => findTag(part.html, `data-node="${key}"`);
+  const item = (key: string) =>
+    findTag({ html: part.html, needle: `data-node="${key}"` });
   expect(item("体制")).toContain("data-selected");
-  expect(innerHtml(part.html, 'data-node="体制"')).toContain(
+  expect(innerHtml({ html: part.html, needle: 'data-node="体制"' })).toContain(
     'aria-label="体制（選択中）"',
   );
   expect(item("root")).not.toContain("map-dim");
   expect(item("人手が足りない")).not.toContain("map-dim");
   expect(item("a1")).toContain("map-dim");
-  expect(findTag(part.html, 'data-branch="root-&gt;a1"')).toContain("map-dim");
+  expect(
+    findTag({ html: part.html, needle: 'data-branch="root-&gt;a1"' }),
+  ).toContain("map-dim");
 });
 
 // ヒントがオフなら説明のマーカーを作らず、注記の持ち主の id だけを残す（正常系）
@@ -2216,7 +2332,7 @@ test("test_render_map_mindmap_when_hints_off", async () => {
   // 検証
   expect(part.html).not.toContain("mdmark-diagram-info");
   expect(part.tips).not.toContain('role="tooltip"');
-  expect(innerHtml(part.html, 'data-node="a1"')).toMatch(
+  expect(innerHtml({ html: part.html, needle: 'data-node="a1"' })).toMatch(
     /<span class="mdmark-diagram-node-hit"[^>]*id="mdmark-note-owner-1-a1"/,
   );
 });
@@ -2229,7 +2345,7 @@ test("test_render_map_mindmap_when_terms", async () => {
   // 実行
   const part = renderMapMindmap(args);
   // 検証
-  const inner = innerHtml(part.html, 'data-node="体制"');
+  const inner = innerHtml({ html: part.html, needle: 'data-node="体制"' });
   expect(inner).toMatch(
     /class="mdmark-diagram-node-name"[^>]*>[\s\S]*?class="mdmark-term"/,
   );
@@ -2288,7 +2404,10 @@ const axisGridArgs = async (
 
 /** 項目の開始タグ */
 const axisItems = (html: string) =>
-  matches(html, /<div class="[^"]*map-axis-item[^"]*"[^>]*>/g);
+  matches({
+    text: html,
+    pattern: /<div class="[^"]*map-axis-item[^"]*"[^>]*>/g,
+  });
 
 // 5 種類の項目と押せる要素（正常系）
 test("test_render_map_axis_grid", async () => {
@@ -2309,12 +2428,15 @@ test("test_render_map_axis_grid", async () => {
     );
   }
   const git = parts[2]?.html ?? "";
-  const branches = matches(git, /<button[^>]*data-map-branch="[^"]*"[^>]*>/g);
+  const branches = matches({
+    text: git,
+    pattern: /<button[^>]*data-map-branch="[^"]*"[^>]*>/g,
+  });
   expect(branches).toHaveLength(3);
   for (const tag of branches) expect(tag).toContain('aria-pressed="false"');
-  expect(findTag(parts[0]?.html ?? "", 'class="map-axis-today"')).toContain(
-    'aria-hidden="true"',
-  );
+  expect(
+    findTag({ html: parts[0]?.html ?? "", needle: 'class="map-axis-today"' }),
+  ).toContain('aria-hidden="true"');
 });
 
 // 閉じた section（正常系）
@@ -2331,12 +2453,12 @@ test("test_render_map_axis_grid_when_collapsed", async () => {
   expect(plainText(block.html).replace(/\s+/g, "")).toContain(
     "core（ブロック2件）",
   );
-  expect(findTag(gantt.html, 'data-map-section-toggle="開発"')).toContain(
-    'aria-expanded="false"',
-  );
-  expect(findTag(block.html, 'data-map-section-toggle="core"')).toContain(
-    'aria-expanded="false"',
-  );
+  expect(
+    findTag({ html: gantt.html, needle: 'data-map-section-toggle="開発"' }),
+  ).toContain('aria-expanded="false"');
+  expect(
+    findTag({ html: block.html, needle: 'data-map-section-toggle="core"' }),
+  ).toContain('aria-expanded="false"');
 });
 
 // 中へ入ったときの道筋（正常系）
@@ -2346,7 +2468,10 @@ test("test_render_map_axis_grid_when_entered", async () => {
   // 実行
   const part = renderMapAxisGrid(await axisGridArgs({ entered: "s3" }));
   // 検証
-  const trail = outerHtml(part.html, 'class="map-axis-trail"');
+  const trail = outerHtml({
+    html: part.html,
+    needle: 'class="map-axis-trail"',
+  });
   expect(trail).toContain('aria-label="全体からの道筋"');
   expect(plainText(trail).replace(/\s+/g, " ")).toContain("全体 › 準備");
 });
@@ -2376,11 +2501,13 @@ test("test_render_map_axis_grid_when_selected", async () => {
   // 検証
   expect(kept(gantt.html)).toBe(3);
   for (const key of ["req", "des", "imp"]) {
-    expect(findTag(gantt.html, `data-node="${key}"`)).not.toContain("map-dim");
+    expect(
+      findTag({ html: gantt.html, needle: `data-node="${key}"` }),
+    ).not.toContain("map-dim");
   }
   expect(kept(git.html)).toBe(2);
   expect(kept(journey.html)).toBe(3);
-  expect(innerHtml(gantt.html, 'data-node="des"')).toContain(
+  expect(innerHtml({ html: gantt.html, needle: 'data-node="des"' })).toContain(
     'aria-label="設計する（選択中）"',
   );
 });
@@ -2441,10 +2568,13 @@ test("test_map_class_node_size", async () => {
 });
 
 /** 矩形どうしが重なるか */
-const overlapsRect = (
-  a: { x: number; y: number; w: number; h: number },
-  b: { x: number; y: number; w: number; h: number },
-): boolean =>
+const overlapsRect = ({
+  a,
+  b,
+}: {
+  a: { x: number; y: number; w: number; h: number };
+  b: { x: number; y: number; w: number; h: number };
+}): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 // ラベルがノードとタイトルを避ける（正常系）
@@ -2452,10 +2582,13 @@ test("test_render_map_class_ends_when_label_near_nodes", async () => {
   // 準備
   const { renderMapClassEnds, MAP_ER } = await loadParts();
   const { MAP_LAYOUT } = await loadLayout();
-  const node = (
-    id: string,
-    rect: { x: number; y: number; w: number; h: number },
-  ) => ({
+  const node = ({
+    id,
+    rect,
+  }: {
+    id: string;
+    rect: { x: number; y: number; w: number; h: number };
+  }) => ({
     id,
     ...rect,
     lines: [id],
@@ -2464,9 +2597,9 @@ test("test_render_map_class_ends_when_label_near_nodes", async () => {
   });
   // 縦の区間（x=132、y=100〜300）の左にクラス、右上にノート、中ほどの高さにグループのタイトルの行
   const nodes = [
-    node("左", { x: 0, y: 0, w: 128, h: 400 }),
-    node("note_1", { x: 136, y: 60, w: 200, h: 120 }),
-    node("右", { x: 164, y: 280, w: 120, h: 60 }),
+    node({ id: "左", rect: { x: 0, y: 0, w: 128, h: 400 } }),
+    node({ id: "note_1", rect: { x: 136, y: 60, w: 200, h: 120 } }),
+    node({ id: "右", rect: { x: 164, y: 280, w: 120, h: 60 } }),
   ];
   const groups = [
     {
@@ -2521,27 +2654,31 @@ test("test_render_map_class_ends_when_label_near_nodes", async () => {
   const w = "応答の変換".length * MAP_ER.labelChar;
   const left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
   const rect = { x: left, y: y - MAP_ER.labelLine + 4, w, h: MAP_ER.labelLine };
-  for (const item of nodes) expect(overlapsRect(rect, item)).toBe(false);
+  for (const item of nodes)
+    expect(overlapsRect({ a: rect, b: item })).toBe(false);
   const title = { x: 136, y: 196, w: 300, h: MAP_LAYOUT.groupTitle };
-  expect(overlapsRect(rect, title)).toBe(false);
+  expect(overlapsRect({ a: rect, b: title })).toBe(false);
   // 線のいずれかの区間の周り（区間から 1 文字の幅と 1 行の高さの内側）にある
   const near = Math.abs(left - 132) <= w + MAP_ER.labelChar;
   expect(near).toBe(true);
 });
 
 /** 縦横の折れ線のどれかの区間が、矩形の内側（辺を除く）を通るか（区間を 20 等分した点で確かめる） */
-const polylineEntersRect = (
-  points: Array<[number, number]>,
-  rect: { x: number; y: number; w: number; h: number },
-): boolean => {
-  const inside = (x: number, y: number) =>
+const polylineEntersRect = ({
+  points,
+  rect,
+}: {
+  points: Array<[number, number]>;
+  rect: { x: number; y: number; w: number; h: number };
+}): boolean => {
+  const inside = ({ x, y }: { x: number; y: number }) =>
     x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h;
-  return points.slice(1).some((point, k) => {
+  return points.slice(1).some((...[point, k]) => {
     const previous = points[k] as [number, number];
     for (let step = 0; step <= 20; step += 1) {
       const x = previous[0] + ((point[0] - previous[0]) * step) / 20;
       const y = previous[1] + ((point[1] - previous[1]) * step) / 20;
-      if (inside(x, y)) return true;
+      if (inside({ x, y })) return true;
     }
     return false;
   });
@@ -2595,7 +2732,7 @@ test("test_rewire_map_er_when_near_side", async () => {
     for (const node of placed.nodes) {
       if (node.id === item.from || node.id === item.to) continue;
       expect(
-        polylineEntersRect(item.points, node),
+        polylineEntersRect({ points: item.points, rect: node }),
         `${item.id} が ${node.id} を横切る`,
       ).toBe(false);
     }
@@ -2618,27 +2755,37 @@ test("test_render_map_flow_when_changes", async () => {
     },
   });
   // 検証
-  const user = outerHtml(html, 'data-node="user"');
-  expect(findTag(user, 'data-node="user"')).toContain("map-change-added");
-  const badge = findTag(user, "mdmark-map-change");
+  const user = outerHtml({ html, needle: 'data-node="user"' });
+  expect(findTag({ html: user, needle: 'data-node="user"' })).toContain(
+    "map-change-added",
+  );
+  const badge = findTag({ html: user, needle: "mdmark-map-change" });
   expect(badge).toContain('data-change="added"');
   expect(badge).toContain('aria-hidden="true"');
-  expect(plainText(innerHtml(user, "mdmark-map-change"))).toBe("追加");
-  expect(findTag(user, "mdmark-diagram-node-hit")).toMatch(
+  expect(
+    plainText(innerHtml({ html: user, needle: "mdmark-map-change" })),
+  ).toBe("追加");
+  expect(findTag({ html: user, needle: "mdmark-diagram-node-hit" })).toMatch(
     /aria-label="利用側のページ、追加"/,
   );
   expect(
-    findTag(outerHtml(html, 'data-node="mount"'), 'data-node="mount"'),
+    findTag({
+      html: outerHtml({ html, needle: 'data-node="mount"' }),
+      needle: 'data-node="mount"',
+    }),
   ).toContain("map-change-changed");
   expect(
-    findTag(outerHtml(html, 'data-node="frame"'), 'data-node="frame"'),
+    findTag({
+      html: outerHtml({ html, needle: 'data-node="frame"' }),
+      needle: 'data-node="frame"',
+    }),
   ).toContain("map-change-removed");
-  const wires = findTags(html, 'class="mdmark-diagram-wire').filter((tag) =>
-    tag.includes('data-wire="mount-&gt;marker"'),
+  const wires = findTags({ html, needle: 'class="mdmark-diagram-wire' }).filter(
+    (tag) => tag.includes('data-wire="mount-&gt;marker"'),
   );
   expect(wires.length).toBeGreaterThan(0);
   for (const wire of wires) expect(wire).toContain("map-change-removed");
-  expect(outerHtml(html, 'data-node="data"')).not.toContain(
+  expect(outerHtml({ html, needle: 'data-node="data"' })).not.toContain(
     "mdmark-map-change",
   );
 });
@@ -2693,11 +2840,11 @@ const STYLED = [
 ].join("\n");
 
 /** ノードの開きのタグ */
-const nodeTag = (html: string, id: string) =>
-  matches(
-    html,
-    new RegExp(`<div class="[^"]*"[^>]*data-node="${id}"[^>]*>`),
-  )[0] ?? "";
+const nodeTag = ({ html, id }: { html: string; id: string }) =>
+  matches({
+    text: html,
+    pattern: new RegExp(`<div class="[^"]*"[^>]*data-node="${id}"[^>]*>`),
+  })[0] ?? "";
 
 // style・classDef・linkStyle の色をノードと線に適用し、文字の色をコントラストで決める（正常系）
 test("test_render_map_flow_when_styles", async () => {
@@ -2711,17 +2858,17 @@ test("test_render_map_flow_when_styles", async () => {
     changes: { D: "changed" },
   }).html;
   // 検証
-  expect(nodeTag(html, "A")).toContain("--map-node-fill: #f9f");
-  expect(nodeTag(html, "A")).toContain("--map-node-stroke: #c3c");
-  expect(nodeTag(html, "A")).toContain("--map-node-text: #000000");
+  expect(nodeTag({ html, id: "A" })).toContain("--map-node-fill: #f9f");
+  expect(nodeTag({ html, id: "A" })).toContain("--map-node-stroke: #c3c");
+  expect(nodeTag({ html, id: "A" })).toContain("--map-node-text: #000000");
   for (const id of ["D", "E"]) {
-    expect(nodeTag(html, id)).toContain("--map-node-fill: #ffe08a");
-    expect(nodeTag(html, id)).toContain("--map-node-text: #000000");
+    expect(nodeTag({ html, id })).toContain("--map-node-fill: #ffe08a");
+    expect(nodeTag({ html, id })).toContain("--map-node-text: #000000");
   }
   expect(html).toMatch(
     /data-wire="B-&gt;C"[^>]*stroke: #d33|stroke: #d33[^>]*data-wire="B-&gt;C"/,
   );
-  const changedD = nodeTag(changed, "D");
+  const changedD = nodeTag({ html: changed, id: "D" });
   expect(changedD).toContain("--map-node-fill: #ffe08a");
   expect(changedD).not.toContain("--map-node-stroke");
 });
@@ -2747,7 +2894,7 @@ test("test_render_map_flow_when_wire_ends_and_shapes", async () => {
   expect(html).toMatch(/data-wire="A-&gt;C"[^>]*marker-end="url\([^)]*cross/);
   expect(html).not.toContain('data-wire="H-&gt;I"');
   const shapes = ["L", "M", "N", "O", "P"].map(
-    (id) => nodeTag(html, id).match(/data-shape="([^"]+)"/)?.[1],
+    (id) => nodeTag({ html, id }).match(/data-shape="([^"]+)"/)?.[1],
   );
   expect(shapes).toEqual([
     "lean-right",
@@ -2815,11 +2962,12 @@ test("test_render_map_flow_when_packet_layer", async () => {
   expect(packetsAt).toBeGreaterThan(wiresAt);
   expect(nodeAt).toBeGreaterThan(packetsAt);
   const shapes = ["hub->a", "hub->b", "hub->c"].map(
-    (wire) => /data-shape="([^"]+)"/.exec(packetsOf(html, wire)[0] ?? "")?.[1],
+    (wire) =>
+      /data-shape="([^"]+)"/.exec(packetsOf({ html, wire })[0] ?? "")?.[1],
   );
   expect(shapes).toEqual(["circle", "square", "diamond"]);
   for (const wire of ["hub->a", "hub->b", "hub->c"]) {
-    expect(packetsOf(html, wire)[0]).toContain('data-fill="tinted"');
+    expect(packetsOf({ html, wire })[0]).toContain('data-fill="tinted"');
   }
   expect(html).toContain('data-packet-palette="accent"');
 });
@@ -2837,13 +2985,13 @@ test("test_render_map_flow_when_long_label", async () => {
   const across = renderMapFlow(horizontal).html;
   const down = renderMapFlow(vertical).html;
   // 検証
-  const labelOf = (html: string, wire: string) =>
-    findTags(html, "mdmark-diagram-label").find((tag) =>
+  const labelOf = ({ html, wire }: { html: string; wire: string }) =>
+    findTags({ html, needle: "mdmark-diagram-label" }).find((tag) =>
       tag.includes(`data-wire="${wire.replace(/>/g, "&gt;")}"`),
     ) ?? "";
-  expect(labelOf(across, "a->b")).toContain("data-beside");
-  expect(labelOf(across, "b->c")).not.toContain("data-beside");
-  expect(labelOf(down, "a->b")).toContain("data-beside");
+  expect(labelOf({ html: across, wire: "a->b" })).toContain("data-beside");
+  expect(labelOf({ html: across, wire: "b->c" })).not.toContain("data-beside");
+  expect(labelOf({ html: down, wire: "a->b" })).toContain("data-beside");
 });
 
 // ドラッグを受け持つ要素（正常系）
@@ -2865,13 +3013,16 @@ test("test_render_map_flow_when_drag_owner", async () => {
     "map-group-resize",
     "map-wire-hit",
   ]) {
-    const tags = findTags(html, name).filter(
+    const tags = findTags({ html, needle: name }).filter(
       (tag) => name !== "map-wire-hit" || tag.startsWith("<g "),
     );
     expect(tags.length, name).toBeGreaterThan(0);
     for (const tag of tags) expect(tag, name).toContain("data-drag-owner");
   }
-  for (const tag of matches(html, /<div class="map-group[ "][^>]*>/g)) {
+  for (const tag of matches({
+    text: html,
+    pattern: /<div class="map-group[ "][^>]*>/g,
+  })) {
     expect(tag).not.toContain("data-drag-owner");
   }
 });
@@ -2902,7 +3053,7 @@ test("test_render_map_axis_grid_when_long_label", async () => {
   // 実行
   const { html } = renderMapAxisGrid({ ...base, grid, layout });
   // 検証
-  const labels = findTags(html, "map-axis-wire-label");
+  const labels = findTags({ html, needle: "map-axis-wire-label" });
   expect(labels.length).toBeGreaterThan(0);
   for (const label of labels) expect(label).toContain("data-beside");
 });
@@ -2939,7 +3090,10 @@ test("test_render_map_sequence_when_packet_style", async () => {
     packetStyle: { fill: "ring", palette: "cool" },
   });
   // 検証
-  const groups = matches(html, /<g [^>]*class="map-packet"[^>]*>/g);
+  const groups = matches({
+    text: html,
+    pattern: /<g [^>]*class="map-packet"[^>]*>/g,
+  });
   const shapes = ["0", "1", "2"].map(
     (message) =>
       /data-shape="([^"]+)"/.exec(

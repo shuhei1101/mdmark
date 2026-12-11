@@ -37,8 +37,9 @@ type MigrateRetiredDiagrams = (options: {
 const loadMigrateRetiredDiagrams =
   async (): Promise<MigrateRetiredDiagrams> => {
     const module = (await import(
-      /* @vite-ignore */ pathToFileURL(join(migrationsDirOf(SCRIPT), SCRIPT))
-        .href
+      /* @vite-ignore */ pathToFileURL(
+        join(migrationsDirOf({ script: SCRIPT }), SCRIPT),
+      ).href
     )) as { migrateRetiredDiagrams: MigrateRetiredDiagrams };
     return module.migrateRetiredDiagrams;
   };
@@ -81,11 +82,14 @@ const createFolder = async (
 }> => {
   const configDir = await createTempDir();
   const config = options.config ?? CONFIG;
-  await writeFiles(configDir, {
-    "mdmark.config.yaml": config,
-    "index.yaml": INDEX,
-    "docs/reply.md": options.build ?? RETIRED_DOCUMENT,
-    "notes/extra.md": RETIRED_DOCUMENT,
+  await writeFiles({
+    root: configDir,
+    files: {
+      "mdmark.config.yaml": config,
+      "index.yaml": INDEX,
+      "docs/reply.md": options.build ?? RETIRED_DOCUMENT,
+      "notes/extra.md": RETIRED_DOCUMENT,
+    },
   });
   return {
     config: parse(config),
@@ -161,7 +165,10 @@ test("test_migrate_retired_diagrams_when_extension", async () => {
     build: extension,
     directives: ["flow"],
   });
-  await writeFiles(folder.configDir, { "notes/extra.md": extension });
+  await writeFiles({
+    root: folder.configDir,
+    files: { "notes/extra.md": extension },
+  });
   // 実行
   const result = await migrateRetiredDiagrams({ ...folder, convert });
   // 検証
@@ -204,7 +211,7 @@ test("test_migrate_retired_diagrams_when_bundled", async () => {
   const convert = await loadConvert();
   const bundled = (await import(
     /* @vite-ignore */ pathToFileURL(
-      join(migrationsDirOf(SCRIPT), "retired-diagrams.js"),
+      join(migrationsDirOf({ script: SCRIPT }), "retired-diagrams.js"),
     ).href
   )) as { convertRetiredDiagrams: Convert };
   const fromSource = await createFolder();

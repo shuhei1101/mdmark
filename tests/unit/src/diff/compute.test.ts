@@ -34,7 +34,13 @@ const changedOf = (line: Line): string => {
 };
 
 /** 指定した種類の行のうち、変わった切れを持つものを返却する */
-const pairedLine = (blocks: Block[], kind: "del" | "add"): Line => {
+const pairedLine = ({
+  blocks,
+  kind,
+}: {
+  blocks: Block[];
+  kind: "del" | "add";
+}): Line => {
   const line = allLines(blocks).find(
     (candidate) => candidate.kind === kind && changedOf(candidate) !== "",
   );
@@ -53,8 +59,8 @@ test("test_compute_diff", async () => {
   const result = computeDiff({ before: BEFORE, after: AFTER, segmenter });
   // 検証
   expect(result.counts).toEqual({ del: 2, add: 2 });
-  const del = pairedLine(result.blocks, "del");
-  const add = pairedLine(result.blocks, "add");
+  const del = pairedLine({ blocks: result.blocks, kind: "del" });
+  const add = pairedLine({ blocks: result.blocks, kind: "add" });
   expect(textOf(del)).toBe("差分を色分けして読み込む。");
   expect(changedOf(del)).toBe("差分");
   expect(textOf(add)).toBe("変更を色分けして読み込む。");
@@ -78,8 +84,8 @@ test("test_compute_diff_when_no_segmenter", async () => {
     segmenter: undefined,
   });
   // 検証
-  const del = pairedLine(result.blocks, "del");
-  const add = pairedLine(result.blocks, "add");
+  const del = pairedLine({ blocks: result.blocks, kind: "del" });
+  const add = pairedLine({ blocks: result.blocks, kind: "add" });
   expect(changedOf(del)).toBe("差分");
   expect(changedOf(add)).toBe("変更");
   expect(textOf(del)).toBe("差分を色分けして読み込む。");

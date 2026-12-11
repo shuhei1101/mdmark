@@ -364,14 +364,14 @@ test("test_normal_when_retired_diagram", async () => {
   // 準備
   const el = createElement();
   const markdown = [
-    wrapDirective("flow", INQUIRY_TEXT),
+    wrapDirective({ directive: "flow", json: INQUIRY_TEXT }),
     "間の段落",
     "",
-    wrapDirective("sequence", INQUIRY_SEQ_TEXT),
+    wrapDirective({ directive: "sequence", json: INQUIRY_SEQ_TEXT }),
     "後の段落",
     "",
-    wrapDirective("er", erText(shopEr())),
-    wrapDirective("chart", REPLY_TIME_TEXT),
+    wrapDirective({ directive: "er", json: erText(shopEr()) }),
+    wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
   ].join("\n");
   // 実行
   await mountTracked({ el, opts: { markdown } });
@@ -4159,7 +4159,7 @@ const mountChart = async (
   await mountTracked({
     el,
     opts: {
-      markdown: `${wrapDirective("chart", REPLY_TIME_TEXT)}\n${options.extra ?? ""}`,
+      markdown: `${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}\n${options.extra ?? ""}`,
     },
   });
   const figure = find<HTMLElement>({
@@ -5151,7 +5151,9 @@ const mountParam = async (): Promise<{
   const el = createElement();
   await mountTracked({
     el,
-    opts: { markdown: wrapDirective("param", STRENGTH_TEXT) },
+    opts: {
+      markdown: wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+    },
   });
   return { el, param: find<HTMLElement>({ el, selector: ".mdmark-param" }) };
 };
@@ -5245,7 +5247,7 @@ test("test_error_when_clipboard_denied", async () => {
 // 設定の文言で今の値をコピーするボタンを描き、update で再描画しても同じ文言で描く（正常系）
 test("test_normal_when_param_copy_label_configured", async () => {
   // 準備
-  const part = wrapDirective("param", STRENGTH_TEXT);
+  const part = wrapDirective({ directive: "param", json: STRENGTH_TEXT });
   const markdown = `段落 A\n\n${part}`;
   const el = createElement();
   const el2 = createElement();
@@ -15956,7 +15958,7 @@ const HINT_MAP_SEQUENCE = mapRange({
 // tooltips.diagramPlacement が top なら線・ヒント・グラフの項目のツールチップを持ち主の上に出し、本文の用語は placement のとおり。知らない値は bottom（正常系（図のツールチップを上に出す設定））
 test("test_normal_when_diagram_placement_top", async () => {
   // 準備: 文書の末尾に、グラフと、説明を持つノードの map の構成図と、説明を持つメッセージの map のシーケンス図を配置する
-  const markdown = `${placementMarkdown({ tail: false })}\n${wrapDirective("chart", monthlyChartText("line"))}\n\n${HINT_MAP_FLOW}\n${HINT_MAP_SEQUENCE}\n`;
+  const markdown = `${placementMarkdown({ tail: false })}\n${wrapDirective({ directive: "chart", json: monthlyChartText("line") })}\n\n${HINT_MAP_FLOW}\n${HINT_MAP_SEQUENCE}\n`;
   const el = createElement();
   await mountTracked({
     el,
@@ -16051,12 +16053,12 @@ test("test_normal_when_chart_item_tooltip", async () => {
   const el = createElement();
   el.style.width = "600px";
   const markdown = [
-    wrapDirective("chart", monthlyChartText("line")),
-    wrapDirective("chart", monthlyChartText("bar")),
-    wrapDirective("chart", ABC_PIE_TEXT),
-    wrapDirective("chart", SIX_POINTS_SCATTER_TEXT),
+    wrapDirective({ directive: "chart", json: monthlyChartText("line") }),
+    wrapDirective({ directive: "chart", json: monthlyChartText("bar") }),
+    wrapDirective({ directive: "chart", json: ABC_PIE_TEXT }),
+    wrapDirective({ directive: "chart", json: SIX_POINTS_SCATTER_TEXT }),
     ...ADDED_CHART_DEFINITIONS.slice(0, 8).map((definition) =>
-      wrapDirective("chart", JSON.stringify(definition)),
+      wrapDirective({ directive: "chart", json: JSON.stringify(definition) }),
     ),
   ].join("\n");
   await mountTracked({ el, opts: { markdown } });
@@ -16188,7 +16190,10 @@ test("test_normal_when_drag_on_chart_item", async () => {
   await mountTracked({
     el,
     opts: {
-      markdown: wrapDirective("chart", monthlyChartText("line")),
+      markdown: wrapDirective({
+        directive: "chart",
+        json: monthlyChartText("line"),
+      }),
     },
   });
   const figure = diagramFiguresOf(el)[0] as HTMLElement;
@@ -16410,7 +16415,7 @@ test("test_normal_when_diagram_resized", async () => {
 // diagram-resize がオフの文書と設定では、図にリサイズハンドルを配置しない（正常系（図のリサイズハンドルの機能を解除する））
 test("test_normal_when_diagram_resize_disabled", async () => {
   // 準備
-  const flow = wrapDirective("chart", REPLY_TIME_TEXT);
+  const flow = wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT });
   const el = createElement();
   const el2 = createElement();
   const el3 = createElement();
@@ -28500,7 +28505,7 @@ const MARKDOWN_BUTTON_DOCUMENT = [
   "",
   "本文。",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   '<div class="note">生の HTML</div>',
   "",
 ].join("\n");

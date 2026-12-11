@@ -33,7 +33,13 @@ export const parsed = <T>(text: string): T => {
 };
 
 /** 部品のマーカーで囲んだ文書にする */
-export const wrapDirective = (directive: string, json: string): string => {
+export const wrapDirective = ({
+  directive,
+  json,
+}: {
+  directive: string;
+  json: string;
+}): string => {
   return [
     `<!-- ${directive} -->`,
     "",

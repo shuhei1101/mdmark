@@ -35,18 +35,24 @@ test("test_render_term_tip", async () => {
   });
   // 検証
   // 意味だけ: role="tooltip" で、見出し「用語」だけを持つ
-  expect(findTag(termOnly, 'id="tip-term"')).toContain('role="tooltip"');
+  expect(findTag({ html: termOnly, needle: 'id="tip-term"' })).toContain(
+    'role="tooltip"',
+  );
   expect(termOnly).toContain("話し合いの記録を配置するフォルダ");
   expect(termOnly).toContain(">用語<");
   expect(termOnly).not.toContain("関連文書");
   // 関連文書だけ: role="group" で、見出し「関連文書」とリンクを持ち、「用語」の見出しを持たない
-  expect(findTag(docsOnly, 'id="tip-docs"')).toContain('role="group"');
+  expect(findTag({ html: docsOnly, needle: 'id="tip-docs"' })).toContain(
+    'role="group"',
+  );
   expect(docsOnly).toContain("関連文書");
   expect(docsOnly).not.toContain(">用語<");
   expect(docsOnly).toContain('href="../api.md"');
   expect(docsOnly).toContain("mount・render などの公開関数と引数の一覧");
   // 両方: role="group" で、見出し「用語」の次に「関連文書」が並ぶ
-  expect(findTag(both, 'id="tip-both"')).toContain('role="group"');
+  expect(findTag({ html: both, needle: 'id="tip-both"' })).toContain(
+    'role="group"',
+  );
   expect(both.indexOf(">用語<")).toBeGreaterThan(-1);
   expect(both.indexOf(">用語<")).toBeLessThan(both.indexOf(">関連文書<"));
   expect(both).toContain("文書と用語を並べた YAML のファイル");
@@ -105,15 +111,19 @@ test("test_render_term_tip_avoided", async () => {
     },
   });
   // 検証
-  const word = findTag(html, "mdmark-term-avoided");
+  const word = findTag({ html, needle: "mdmark-term-avoided" });
   expect(word).toContain('class="mdmark-term mdmark-term-avoided"');
   expect(word).toContain('aria-describedby="tip-avoided"');
-  expect(findTag(html, 'id="tip-avoided"')).toContain('role="tooltip"');
+  expect(findTag({ html, needle: 'id="tip-avoided"' })).toContain(
+    'role="tooltip"',
+  );
   // 見出しは「代わりの用語」だけで、代わりの用語の単語と意味が出る
   expect(html).toContain(">代わりの用語<");
   expect(html).not.toContain(">用語<");
   expect(html).not.toContain("関連文書");
-  expect(findTag(html, "mdmark-term-tip-replacement")).toBeDefined();
+  expect(
+    findTag({ html, needle: "mdmark-term-tip-replacement" }),
+  ).toBeDefined();
   expect(html).toContain("ワークスペース");
   expect(html).toContain("話し合いの記録を配置するフォルダ");
   // 指定した `meaning`・`docs` は出ない
@@ -143,8 +153,12 @@ test("test_render_term_tip_below", async () => {
     meaning: "話し合いの記録を配置するフォルダ",
   });
   // 検証
-  expect(findTag(below, "mdmark-term-wrap")).toContain("is-below");
-  expect(findTag(termOnly, "mdmark-term-wrap")).not.toContain("is-below");
+  expect(findTag({ html: below, needle: "mdmark-term-wrap" })).toContain(
+    "is-below",
+  );
+  expect(findTag({ html: termOnly, needle: "mdmark-term-wrap" })).not.toContain(
+    "is-below",
+  );
 });
 
 /** 部品設計『用語のツールチップ』の `AliasCommand` の `alias` */
@@ -285,7 +299,9 @@ test("test_render_term_tip_alias", async () => {
     expect(headings(html)).toEqual([item.heading]);
     expect(html).not.toContain("指定した意味");
     expect(html).not.toContain("../api.md");
-    expect(findTag(html, `id="${item.id}"`)).toContain(`role="${item.role}"`);
+    expect(findTag({ html, needle: `id="${item.id}"` })).toContain(
+      `role="${item.role}"`,
+    );
   }
   const command = results.find(({ item }) => item.id === "tip-alias-command");
   expect(command?.html).toMatch(/<code[^>]*>npm run test:unit<\/code>/);
@@ -347,7 +363,9 @@ test("test_render_term_tip_alias_url_not_http", async () => {
   expect(html).toMatch(
     /<span class="mdmark-term-tip-link"[^>]*>javascript:alert\(1\)<\/span>/,
   );
-  expect(findTag(html, 'id="tip-not-http"')).toContain('role="tooltip"');
+  expect(findTag({ html, needle: 'id="tip-not-http"' })).toContain(
+    'role="tooltip"',
+  );
 });
 
 // エイリアスの値をエスケープする（正常系）
@@ -385,7 +403,7 @@ test("test_render_term_tip_alias_escapes", async () => {
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
   }
-  expect(findTag(url, "href=")).toContain("&quot;");
+  expect(findTag({ html: url, needle: "href=" })).toContain("&quot;");
 });
 
 // replacement の meaning が無ければ代わりの用語の単語だけを出す（正常系）
@@ -414,7 +432,7 @@ test("test_render_term_tip_copy", async () => {
   );
   // 検証
   const labels = ["コピー", "コピーしました", "コピーできませんでした"];
-  states.forEach((html, position) => {
+  states.forEach((...[html, position]) => {
     expect(html).toContain(labels[position] ?? "");
     expect(html).toContain("<svg");
   });

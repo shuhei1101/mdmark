@@ -28,14 +28,17 @@ test("test_run_build", async () => {
   // 準備
   const { runBuild } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["**/*.md"]',
-      "  out: dist/docs.html",
-    ]),
-    "README.md": "# 入口\n",
-    "a.md": "# A\n",
-    "b.md": "# B\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["**/*.md"]',
+        "  out: dist/docs.html",
+      ]),
+      "README.md": "# 入口\n",
+      "a.md": "# A\n",
+      "b.md": "# B\n",
+    },
   });
   const distDir = await writeDist(dir);
   const { io, stdout } = createIo(dir);
@@ -55,15 +58,18 @@ test("test_run_build_when_link_outside_bundle", async () => {
   // 準備
   const { runBuild } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["**/*.md"]',
-      '  exclude: ["下書き/**"]',
-      "  out: dist/docs.html",
-    ]),
-    "README.md": "[メモ](下書き/メモ.md)\n",
-    "a.md": "# A\n",
-    "下書き/メモ.md": "# メモ\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["**/*.md"]',
+        '  exclude: ["下書き/**"]',
+        "  out: dist/docs.html",
+      ]),
+      "README.md": "[メモ](下書き/メモ.md)\n",
+      "a.md": "# A\n",
+      "下書き/メモ.md": "# メモ\n",
+    },
   });
   const distDir = await writeDist(dir);
   const { io, stderr } = createIo(dir);
@@ -84,23 +90,26 @@ test("test_run_build_when_glossary_without_index", async () => {
   // 準備
   const { runBuild } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["*.md"]',
-      '  glossary: ["用語集.md"]',
-      "  out: dist/docs.html",
-    ]),
-    "README.md": "マーカーを記載する。\n",
-    "用語集.md": [
-      '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
-      "",
-      "| 用語 | 意味 |",
-      "| --- | --- |",
-      "| マーカー | HTML コメントで記載する指定 |",
-      "",
-      "<!-- /glossary -->",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["*.md"]',
+        '  glossary: ["用語集.md"]',
+        "  out: dist/docs.html",
+      ]),
+      "README.md": "マーカーを記載する。\n",
+      "用語集.md": [
+        '<!-- glossary: {"term": {"column": "用語"}, "meaning": {"column": "意味"}} -->',
+        "",
+        "| 用語 | 意味 |",
+        "| --- | --- |",
+        "| マーカー | HTML コメントで記載する指定 |",
+        "",
+        "<!-- /glossary -->",
+        "",
+      ].join("\n"),
+    },
   });
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
@@ -123,9 +132,12 @@ test("test_run_build_when_build_missing", async () => {
   const { runBuild } = await loadBuild();
   const { CliError } = await loadMain();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "features:\n  print: true\n",
-    "a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n",
+      "a.md": "# A\n",
+    },
   });
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
@@ -143,12 +155,15 @@ test("test_run_build_when_no_documents", async () => {
   const { runBuild } = await loadBuild();
   const { CliError } = await loadMain();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["nothing/**/*.md"]',
-      "  out: dist/docs.html",
-    ]),
-    "a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["nothing/**/*.md"]',
+        "  out: dist/docs.html",
+      ]),
+      "a.md": "# A\n",
+    },
   });
   const distDir = await writeDist(dir);
   const { io } = createIo(dir);
@@ -164,13 +179,16 @@ test("test_build_site", async () => {
   // 準備
   const { buildSite } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["**/*.md"]',
-      "  out: dist/docs.html",
-    ]),
-    "a.md": "# A\n",
-    "b.md": "# B\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["**/*.md"]',
+        "  out: dist/docs.html",
+      ]),
+      "a.md": "# A\n",
+      "b.md": "# B\n",
+    },
   });
   const distDir = await writeDist(dir);
   // 実行
@@ -187,23 +205,29 @@ test("test_build_site_when_traces_kept", async () => {
   // 準備
   const { buildSite } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "kept/mdmark.config.yaml": createConfig([
-      '  include: ["**/*.md"]',
-      "  out: dist/docs.html",
-    ]),
-    "kept/a.md": "# A\n",
-    "kept/b.md": "# B\n",
-    "hidden/mdmark.config.yaml": createConfig([
-      '  include: ["**/*.md"]',
-      "  out: dist/docs.html",
-    ]),
-    "hidden/a.md": "# A\n",
-    "hidden/b.md": "# B\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "kept/mdmark.config.yaml": createConfig([
+        '  include: ["**/*.md"]',
+        "  out: dist/docs.html",
+      ]),
+      "kept/a.md": "# A\n",
+      "kept/b.md": "# B\n",
+      "hidden/mdmark.config.yaml": createConfig([
+        '  include: ["**/*.md"]',
+        "  out: dist/docs.html",
+      ]),
+      "hidden/a.md": "# A\n",
+      "hidden/b.md": "# B\n",
+    },
   });
   const distDir = await writeDist(dir);
-  await writeFiles(dir, {
-    "dist/index.css": ':root{--mdmark-version:"v0.12.0"}\n.mdmark{}',
+  await writeFiles({
+    root: dir,
+    files: {
+      "dist/index.css": ':root{--mdmark-version:"v0.12.0"}\n.mdmark{}',
+    },
   });
   // 実行
   const kept = await buildSite({
@@ -226,13 +250,16 @@ test("test_build_site_when_entry_outside", async () => {
   // 準備
   const { buildSite } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["**/*.md"]',
-      "  entry: missing.md",
-      "  out: dist/docs.html",
-    ]),
-    "a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["**/*.md"]',
+        "  entry: missing.md",
+        "  out: dist/docs.html",
+      ]),
+      "a.md": "# A\n",
+    },
   });
   const distDir = await writeDist(dir);
   // 実行
@@ -249,7 +276,10 @@ test("test_build_site_when_build_missing", async () => {
   const { buildSite } = await loadBuild();
   const { CliError } = await import("../../../../src/cli/errors.ts");
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": "features:\n  print: true\n" });
+  await writeFiles({
+    root: dir,
+    files: { "mdmark.config.yaml": "features:\n  print: true\n" },
+  });
   const distDir = await writeDist(dir);
   // 実行
   const result = buildSite({ cwd: dir, distDir });
@@ -264,14 +294,17 @@ test("test_build_site_when_shared_image", async () => {
   // 準備
   const { buildSite } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["**/*.md"]',
-      "  out: dist/docs.html",
-    ]),
-    "a.md": "# A\n\n![図](img/a.png)\n",
-    "b.md": "# B\n\n![図](img/a.png)\n",
-    "img/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["**/*.md"]',
+        "  out: dist/docs.html",
+      ]),
+      "a.md": "# A\n\n![図](img/a.png)\n",
+      "b.md": "# B\n\n![図](img/a.png)\n",
+      "img/a.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    },
   });
   const distDir = await writeDist(dir);
   // 実行
@@ -287,14 +320,17 @@ test("test_build_site_without_markdown", async () => {
   // 準備
   const { buildSite } = await loadBuild();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": createConfig([
-      '  include: ["*.mark.md"]',
-      "  out: dist/docs.html",
-      "  entry: a.mark.md",
-    ]),
-    "a.mark.md": '<!-- page: {"scheme": "dark"} -->\n\n# A\n',
-    "b.mark.md": "# B\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": createConfig([
+        '  include: ["*.mark.md"]',
+        "  out: dist/docs.html",
+        "  entry: a.mark.md",
+      ]),
+      "a.mark.md": '<!-- page: {"scheme": "dark"} -->\n\n# A\n',
+      "b.mark.md": "# B\n",
+    },
   });
   const distDir = await writeDist(dir);
   // 実行

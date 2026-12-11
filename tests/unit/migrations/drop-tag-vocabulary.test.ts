@@ -17,7 +17,7 @@ type DropTagVocabularyModule = {
 
 /** 語彙を削除する移行のスクリプトを、それを持つ移行の手順のフォルダから読み込む（実装が無い間は各テストが個別に失敗する） */
 const loadMigration = async (): Promise<DropTagVocabularyModule> =>
-  import(pathToFileURL(join(migrationsDirOf(SCRIPT), SCRIPT)).href);
+  import(pathToFileURL(join(migrationsDirOf({ script: SCRIPT }), SCRIPT)).href);
 
 const createTempDir = useTempDirs();
 
@@ -93,9 +93,12 @@ test("test_run_drop_tag_vocabulary", async () => {
   // 準備
   const { dropTagVocabulary, runDropTagVocabulary } = await loadMigration();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "mdmark.config.yaml": "index: docs/index.yaml\n",
-    "docs/index.yaml": OLD_INDEX,
+  await writeFiles({
+    root,
+    files: {
+      "mdmark.config.yaml": "index: docs/index.yaml\n",
+      "docs/index.yaml": OLD_INDEX,
+    },
   });
   // 実行
   await runDropTagVocabulary(["--config", join(root, "mdmark.config.yaml")]);
@@ -111,7 +114,7 @@ test("test_run_drop_tag_vocabulary_without_index", async () => {
   const { runDropTagVocabulary } = await loadMigration();
   const root = await createTempDir();
   const config = "build:\n  include: ['**/*.md']\n";
-  await writeFiles(root, { "mdmark.config.yaml": config });
+  await writeFiles({ root, files: { "mdmark.config.yaml": config } });
   // 実行
   await runDropTagVocabulary(["--config", join(root, "mdmark.config.yaml")]);
   // 検証

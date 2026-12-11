@@ -24,13 +24,15 @@ test("test_render_diff_minimap", async () => {
   // 実行
   const html = renderDiffMinimap(TOP);
   // 検証
-  expect(findTag(html, "mdmark-diff-minimap")).toContain('aria-hidden="true"');
-  const marks = findTags(html, "mdmark-diff-minimap-mark");
+  expect(findTag({ html, needle: "mdmark-diff-minimap" })).toContain(
+    'aria-hidden="true"',
+  );
+  const marks = findTags({ html, needle: "mdmark-diff-minimap-mark" });
   expect(marks).toHaveLength(6);
   expect(marks[0]).toContain('data-kind="del"');
   expect(marks[0]).toContain("top: 2%");
   expect(marks[1]).toContain('data-kind="add"');
-  const view = findTag(html, "mdmark-diff-minimap-view");
+  const view = findTag({ html, needle: "mdmark-diff-minimap-view" });
   expect(view).toContain("top: 0%");
   expect(view).toContain("height: 18%");
 });

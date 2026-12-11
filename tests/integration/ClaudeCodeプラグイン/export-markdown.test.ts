@@ -20,7 +20,7 @@ const PROJECT_FILES = {
     "",
     "## 件数",
     "",
-    wrapDirective("chart", INQUIRY_COUNT_TEXT),
+    wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   ].join("\n"),
 };
 

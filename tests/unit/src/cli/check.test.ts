@@ -30,18 +30,21 @@ const createCleanDir = async (options?: {
     '  include: ["docs/*.md"]',
     "  out: dist/docs.html",
   ];
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "index: docs/index.yaml",
-      "build:",
-      ...buildLines,
-      "",
-    ].join("\n"),
-    "docs/index.yaml": options?.extraDocs
-      ? `${CLEAN_INDEX}${options.extraDocs}`
-      : CLEAN_INDEX,
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "index: docs/index.yaml",
+        "build:",
+        ...buildLines,
+        "",
+      ].join("\n"),
+      "docs/index.yaml": options?.extraDocs
+        ? `${CLEAN_INDEX}${options.extraDocs}`
+        : CLEAN_INDEX,
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+    },
   });
   return dir;
 };
@@ -148,18 +151,21 @@ const createRootDir = async (options?: {
   files?: Record<string, string>;
 }): Promise<string> => {
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "index: index.yaml",
-      ...(options?.configLines ?? []),
-      "",
-    ].join("\n"),
-    "index.yaml": options?.extraDocs
-      ? `${CLEAN_INDEX}${options.extraDocs}`
-      : CLEAN_INDEX,
-    "a.md": options?.aMarkdown ?? "# A\n",
-    "b.md": "# B\n",
-    ...options?.files,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "index: index.yaml",
+        ...(options?.configLines ?? []),
+        "",
+      ].join("\n"),
+      "index.yaml": options?.extraDocs
+        ? `${CLEAN_INDEX}${options.extraDocs}`
+        : CLEAN_INDEX,
+      "a.md": options?.aMarkdown ?? "# A\n",
+      "b.md": "# B\n",
+      ...options?.files,
+    },
   });
   return dir;
 };
@@ -176,10 +182,13 @@ const BROKEN_EXTENSION = [
 ].join("\n");
 
 /** 設定ファイルのフォルダを `dir` にした読み込み済みの設定を作る */
-const createLoaded = (
-  dir: string,
-  config: Record<string, unknown>,
-): LoadedConfig => {
+const createLoaded = ({
+  dir,
+  config,
+}: {
+  dir: string;
+  config: Record<string, unknown>;
+}): LoadedConfig => {
   return { path: join(dir, "mdmark.config.yaml"), dir, config };
 };
 
@@ -291,13 +300,22 @@ test("test_load_extension_directives", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "extensions/example.js": await readFile(
-      join(import.meta.dirname, "../../../../templates/extensions/example.js"),
-      "utf8",
-    ),
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/example.js": await readFile(
+        join(
+          import.meta.dirname,
+          "../../../../templates/extensions/example.js",
+        ),
+        "utf8",
+      ),
+    },
   });
-  const loaded = createLoaded(dir, { extensions: ["extensions/example.js"] });
+  const loaded = createLoaded({
+    dir,
+    config: { extensions: ["extensions/example.js"] },
+  });
   // 実行
   const result = await loadExtensionDirectives({
     loaded,
@@ -313,8 +331,14 @@ test("test_load_extension_directives_when_browser_api", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, { "extensions/broken.js": BROKEN_EXTENSION });
-  const loaded = createLoaded(dir, { extensions: ["extensions/broken.js"] });
+  await writeFiles({
+    root: dir,
+    files: { "extensions/broken.js": BROKEN_EXTENSION },
+  });
+  const loaded = createLoaded({
+    dir,
+    config: { extensions: ["extensions/broken.js"] },
+  });
   // 実行
   const result = await loadExtensionDirectives({
     loaded,
@@ -336,10 +360,16 @@ test("test_load_extension_directives_when_no_directive", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "extensions/x.js": 'export default { name: "x" };\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/x.js": 'export default { name: "x" };\n',
+    },
   });
-  const loaded = createLoaded(dir, { extensions: ["extensions/x.js"] });
+  const loaded = createLoaded({
+    dir,
+    config: { extensions: ["extensions/x.js"] },
+  });
   // 実行
   const result = await loadExtensionDirectives({
     loaded,
@@ -359,7 +389,7 @@ test("test_load_extension_directives_when_file_missing", async () => {
   // 準備
   const { loadExtensionDirectives } = await loadCheck();
   const dir = await createTempDir();
-  const loaded = createLoaded(dir, { extensions: ["missing.js"] });
+  const loaded = createLoaded({ dir, config: { extensions: ["missing.js"] } });
   const failingImport = async (): Promise<unknown> => {
     throw new Error("無いファイルの拡張は読み込まないはずです");
   };
@@ -379,15 +409,21 @@ test("test_collect_check_documents", async () => {
   // 準備
   const { collectCheckDocuments } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "docs/index.yaml": CLEAN_INDEX,
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
-    "notes/c.md": "# C\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "docs/index.yaml": CLEAN_INDEX,
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+      "notes/c.md": "# C\n",
+    },
   });
-  const loaded = createLoaded(dir, {
-    index: "docs/index.yaml",
-    build: { include: ["docs/b.md", "notes/c.md"], out: "dist/docs.html" },
+  const loaded = createLoaded({
+    dir,
+    config: {
+      index: "docs/index.yaml",
+      build: { include: ["docs/b.md", "notes/c.md"], out: "dist/docs.html" },
+    },
   });
   // 実行
   const documents = await collectCheckDocuments(loaded);
@@ -404,7 +440,7 @@ test("test_collect_check_documents_when_no_index_and_build", async () => {
   // 準備
   const { collectCheckDocuments } = await loadCheck();
   const dir = await createTempDir();
-  const loaded = createLoaded(dir, { version: "v0.3.0" });
+  const loaded = createLoaded({ dir, config: { version: "v0.3.0" } });
   // 実行
   const documents = await collectCheckDocuments(loaded);
   // 検証
@@ -692,14 +728,17 @@ test("test_collect_check_issues_when_base_without_index", async () => {
   // 準備
   const { collectCheckIssues } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": "# A\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": "# A\n",
+    },
   });
   const path = join(dir, "mdmark.config.yaml");
   // 実行
@@ -717,16 +756,19 @@ test("test_collect_check_issues_when_missing_file", async () => {
   // 準備
   const { collectCheckIssues } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "assets:",
-      "  root: none",
-      "build:",
-      '  include: ["a.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "a.md": ["# A", "![図](x.png)", "", "<!-- tabz -->", ""].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "assets:",
+        "  root: none",
+        "build:",
+        '  include: ["a.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "a.md": ["# A", "![図](x.png)", "", "<!-- tabz -->", ""].join("\n"),
+    },
   });
   // 実行
   const issues = await collectCheckIssues({
@@ -743,27 +785,33 @@ test("test_collect_check_issues_when_missing_file", async () => {
 });
 
 /** 読み込めないグラフの定義のマーカー（開きが先頭の行） */
-const BROKEN_CHART = wrapDirective("chart", '{ "type": "nope" }');
+const BROKEN_CHART = wrapDirective({
+  directive: "chart",
+  json: '{ "type": "nope" }',
+});
 
 // 図の点検のずれを最後に返却し、upgrade の呼び方でも点検する（正常系）
 test("test_collect_check_issues_when_diagram", async () => {
   // 準備
   const { collectCheckIssues } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      "build:",
-      '  include: ["docs/*.md"]',
-      "  out: dist/docs.html",
-      "",
-    ].join("\n"),
-    "docs/a.md": [
-      "# A",
-      "",
-      wrapDirective("chart", "{ broken"),
-      "![図](x.png)",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        "build:",
+        '  include: ["docs/*.md"]',
+        "  out: dist/docs.html",
+        "",
+      ].join("\n"),
+      "docs/a.md": [
+        "# A",
+        "",
+        wrapDirective({ directive: "chart", json: "{ broken" }),
+        "![図](x.png)",
+        "",
+      ].join("\n"),
+    },
   });
   const path = join(dir, "mdmark.config.yaml");
   // 実行
@@ -798,11 +846,16 @@ const DIAGRAMS_MARKDOWN = (() => {
   // 定義は 1 行の JSON にして、範囲を 7 行に収める
   const oneLine = (text: string) => JSON.stringify(JSON.parse(text));
   lines.push(
-    ...wrapDirective("flow", oneLine(INQUIRY_TEXT)).split("\n").slice(0, -1),
+    ...wrapDirective({ directive: "flow", json: oneLine(INQUIRY_TEXT) })
+      .split("\n")
+      .slice(0, -1),
   );
   while (lines.length < 19) lines.push("");
   lines.push(
-    ...wrapDirective("sequence", oneLine(INQUIRY_SEQ_TEXT)).split("\n"),
+    ...wrapDirective({
+      directive: "sequence",
+      json: oneLine(INQUIRY_SEQ_TEXT),
+    }).split("\n"),
   );
   return lines.join("\n");
 })();
@@ -853,7 +906,7 @@ test("test_check_diagrams_when_clean", async () => {
   const documents = [
     {
       path: "a.md",
-      markdown: `# A\n\n${wrapDirective("chart", REPLY_TIME_TEXT)}`,
+      markdown: `# A\n\n${wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT })}`,
     },
     { path: "b.md", markdown: "# B\n\n本文\n" },
   ];
@@ -868,12 +921,15 @@ test("test_check_includes", async () => {
   // 準備
   const { checkIncludes } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "",
-    "共通/手順.md": "## 実行\n\nB\n",
-    "app.ts": "1\n2\n3\n",
-    "a.md": '<!-- include: {"path": "b.md"} -->\n',
-    "b.md": '<!-- include: {"path": "a.md"} -->\n',
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "",
+      "共通/手順.md": "## 実行\n\nB\n",
+      "app.ts": "1\n2\n3\n",
+      "a.md": '<!-- include: {"path": "b.md"} -->\n',
+      "b.md": '<!-- include: {"path": "a.md"} -->\n',
+    },
   });
   const markdown = [
     '<!-- include: {"path": "missing.md"} -->',
@@ -1123,11 +1179,17 @@ test("test_collect_mark_names", async () => {
   // 準備
   const { collectMarkNames } = await loadCheck();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "extensions/example.js": await readFile(
-      join(import.meta.dirname, "../../../../templates/extensions/example.js"),
-      "utf8",
-    ),
+  await writeFiles({
+    root: dir,
+    files: {
+      "extensions/example.js": await readFile(
+        join(
+          import.meta.dirname,
+          "../../../../templates/extensions/example.js",
+        ),
+        "utf8",
+      ),
+    },
   });
   const loaded: LoadedConfig = {
     path: join(dir, "mdmark.config.yaml"),

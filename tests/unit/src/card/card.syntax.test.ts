@@ -63,7 +63,7 @@ test("test_build_cards", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<a class="mdmark-card" data-card="link" href="https://example.com/docs/guide">',
@@ -78,7 +78,7 @@ test("test_build_cards_when_inline", () => {
   // 準備
   const markdown = "詳しくは https://example.com/docs を確認する。\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-card");
 });
@@ -88,8 +88,8 @@ test("test_build_cards_when_feature_off", () => {
   // 準備
   const markdown = "https://example.com/docs/guide\n";
   // 実行
-  const { html } = renderDoc(markdown, { cards: false });
+  const { html } = renderDoc({ markdown, features: { cards: false } });
   // 検証
   expect(html).not.toContain("mdmark-card");
-  expect(findTags(html, "<a ")).toHaveLength(1);
+  expect(findTags({ html, needle: "<a " })).toHaveLength(1);
 });

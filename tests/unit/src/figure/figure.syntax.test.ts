@@ -25,7 +25,7 @@ test("test_number_figures", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain("<b>図 1</b>全体の構成");
   expect(html).toContain("<b>図 2</b>");
@@ -53,14 +53,14 @@ test("test_number_figures_when_broken_or_duplicated", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<a href="#fig-missing">図</a>');
   expect(
-    matches(html, /class="mdmark-syntax-warning"/g).length,
+    matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }).length,
   ).toBeGreaterThanOrEqual(2);
   expect(html).toContain("<b>図 2</b>");
-  expect(matches(html, /id="fig-arch"/g)).toHaveLength(1);
+  expect(matches({ text: html, pattern: /id="fig-arch"/g })).toHaveLength(1);
 });
 
 // fig を付けた表の行の詳細に表があっても、親の表の全ての行を図表の囲みに入れる（正常系）
@@ -85,15 +85,17 @@ test("test_number_figures_when_table_has_nested_table", () => {
   ].join("\n");
   for (const table of [true, false]) {
     // 実行
-    const { html } = renderDoc(markdown, { table });
+    const { html } = renderDoc({ markdown, features: { table } });
     // 検証: 図表の囲みの後ろに行が出ず、Done の行が囲みの中にある
-    const figure = outerHtml(html, 'class="mdmark-figure"');
+    const figure = outerHtml({ html, needle: 'class="mdmark-figure"' });
     expect(html.slice(html.indexOf(figure) + figure.length)).not.toContain(
       "<tr",
     );
     expect(figure).toContain('<td data-label="名前">Done</td>');
     // 検証: 番号は親の表の 1 つだけで、中の表に番号を付けない
-    expect(matches(html, /<b>表 \d+<\/b>/g)).toEqual(["<b>表 1</b>"]);
+    expect(matches({ text: html, pattern: /<b>表 \d+<\/b>/g })).toEqual([
+      "<b>表 1</b>",
+    ]);
   }
 });
 
@@ -125,8 +127,11 @@ test("test_number_figures_when_image_figure", async () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
-  const tokens = parseWithRules(markdown, [readImages, numberFigures]);
+  const { html } = renderDoc({ markdown });
+  const tokens = parseWithRules({
+    markdown,
+    rules: [readImages, numberFigures],
+  });
   // 検証
   expect(html).toContain(
     '<figure class="mdmark-figure mdmark-image" id="fig-arch" data-fixed-width style="--mdmark-image-width: 300px">',

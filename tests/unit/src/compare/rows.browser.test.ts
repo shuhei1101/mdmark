@@ -26,7 +26,13 @@ const renderFragment = (markdown: string): DocumentFragment => {
 };
 
 /** Markdown を描いた中身から、セレクタに該当する最初の要素を返却する */
-const renderElement = (markdown: string, selector: string): HTMLElement => {
+const renderElement = ({
+  markdown,
+  selector,
+}: {
+  markdown: string;
+  selector: string;
+}): HTMLElement => {
   const element = renderFragment(markdown).querySelector<HTMLElement>(selector);
   if (element === null) {
     throw new Error(`要素が無い: ${selector}`);
@@ -129,8 +135,8 @@ test("test_pair_list_items", async () => {
   const { pairListItems } = await loadRows();
   // 実行
   const rows = pairListItems({
-    before: renderElement(LIST_BEFORE, "ul"),
-    after: renderElement(LIST_AFTER, "ul"),
+    before: renderElement({ markdown: LIST_BEFORE, selector: "ul" }),
+    after: renderElement({ markdown: LIST_AFTER, selector: "ul" }),
     segmenter: createSegmenter(),
     engine: jsdiffEngine,
   });
@@ -163,8 +169,8 @@ test("test_pair_code_lines", async () => {
   const { pairCodeLines } = await loadRows();
   // 実行
   const row = pairCodeLines({
-    before: renderElement(yamlBlock("3"), "pre"),
-    after: renderElement(yamlBlock("30"), "pre"),
+    before: renderElement({ markdown: yamlBlock("3"), selector: "pre" }),
+    after: renderElement({ markdown: yamlBlock("30"), selector: "pre" }),
     engine: jsdiffEngine,
   });
   // 検証
@@ -201,8 +207,8 @@ test("test_pair_table_rows", async () => {
   const { pairTableRows } = await loadRows();
   // 実行
   const row = pairTableRows({
-    before: renderElement(tableBlock("2"), "table"),
-    after: renderElement(tableBlock("20"), "table"),
+    before: renderElement({ markdown: tableBlock("2"), selector: "table" }),
+    after: renderElement({ markdown: tableBlock("20"), selector: "table" }),
     engine: jsdiffEngine,
   });
   // 検証

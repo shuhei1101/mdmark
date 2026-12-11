@@ -31,7 +31,13 @@ type IndexSchema = SchemaObject & {
 };
 
 /** JSON Schema のキー 1 つを、`INDEX_SHAPE` と同じ型の記載方法（`string[]` など）にする */
-const shapeType = (key: string, property: SchemaProperty): string => {
+const shapeType = ({
+  key,
+  property,
+}: {
+  key: string;
+  property: SchemaProperty;
+}): string => {
   if (property.type === "array") {
     if (property.items?.anyOf !== undefined) {
       return key === "related" ? "doc_related" : "doc_tags";
@@ -49,7 +55,7 @@ const shapeOf = (
   return Object.fromEntries(
     Object.entries(schema.properties ?? {}).map(([key, property]) => [
       key,
-      { type: shapeType(key, property), required: required.has(key) },
+      { type: shapeType({ key, property }), required: required.has(key) },
     ]),
   );
 };
@@ -146,8 +152,13 @@ test("test_normalize_index_when_not_object", async () => {
 });
 
 /** 配列のキーの要素の候補（`anyOf`）のうち、指定した番目のオブジェクトが持つキーの並び */
-const alternativeKeysOf = (property: SchemaProperty | undefined, at: number) =>
-  Object.keys(property?.items?.anyOf?.[at]?.properties ?? {});
+const alternativeKeysOf = ({
+  property,
+  at,
+}: {
+  property: SchemaProperty | undefined;
+  at: number;
+}) => Object.keys(property?.items?.anyOf?.[at]?.properties ?? {});
 
 // JSON Schema が INDEX_SHAPE と同じキー・型・必須を持つ（正常系）
 test("test_normalize_index_matches_json_schema", async () => {
@@ -182,7 +193,10 @@ test("test_normalize_index_matches_json_schema", async () => {
       { type: "object", required: ["name"], additionalProperties: false },
     ],
   });
-  expect(alternativeKeysOf(docProperties.tags, 1)).toEqual(["name", "main"]);
+  expect(alternativeKeysOf({ property: docProperties.tags, at: 1 })).toEqual([
+    "name",
+    "main",
+  ]);
   // 文書の関連の要素は、文字列か `to`・`type`・`when` が必須で `paths` を持つオブジェクトで、件数の上限を配置しない
   expect(docProperties.related?.items).toMatchObject({
     anyOf: [
@@ -205,12 +219,9 @@ test("test_normalize_index_matches_json_schema", async () => {
       },
     ],
   });
-  expect(alternativeKeysOf(docProperties.related, 1)).toEqual([
-    "to",
-    "type",
-    "when",
-    "paths",
-  ]);
+  expect(alternativeKeysOf({ property: docProperties.related, at: 1 })).toEqual(
+    ["to", "type", "when", "paths"],
+  );
   expect(docProperties.related?.maxItems).toBeUndefined();
 });
 
@@ -270,7 +281,7 @@ test("test_normalize_index_when_old_schema", async () => {
 test("test_normalize_index_when_related", async () => {
   // 準備
   const { normalizeIndex } = await loadShape();
-  const manyRelated = Array.from({ length: 9 }, (_, i) => ({
+  const manyRelated = Array.from({ length: 9 }, (...[_, i]) => ({
     to: `doc${i}`,
     type: "references",
     when: "使用方法を確認するとき",

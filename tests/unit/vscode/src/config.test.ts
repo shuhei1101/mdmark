@@ -10,10 +10,13 @@ const loadModule = () => import("../../../../vscode/src/config.ts");
 const SETTINGS = "/s/settings.yaml";
 
 /** メモリのファイルの表から作った `loadConfig` の引数 */
-const loadOptions = (
-  files: Record<string, string>,
-  overrides: { cwd?: string; configPath?: string } = {},
-) => ({
+const loadOptions = ({
+  files,
+  overrides = {},
+}: {
+  files: Record<string, string>;
+  overrides?: { cwd?: string; configPath?: string };
+}) => ({
   cwd: overrides.cwd ?? "/w",
   configPath: overrides.configPath ?? "",
   baseDir: "/w",
@@ -58,7 +61,9 @@ test("test_load_config", async () => {
       "theme: ./t.css\nextensions: [./e.js]\nbuild: { include: ['*.md'], out: a.html }\n",
   };
   // 実行
-  const result = await load(loadOptions(files, { cwd: "/w/docs" }));
+  const result = await load(
+    loadOptions({ files, overrides: { cwd: "/w/docs" } }),
+  );
   // 検証
   expect(result.config).toEqual({ features: { callout: false } });
   expect(result.theme).toBe("/w/docs/t.css");
@@ -73,7 +78,7 @@ test("test_load_config_when_missing", async () => {
   // 準備
   const { loadConfig: load } = await loadModule();
   // 実行
-  const result = await load(loadOptions({}));
+  const result = await load(loadOptions({ files: {} }));
   // 検証
   expect(result.config).toEqual({});
   expect(result.extensions).toEqual([]);
@@ -88,7 +93,7 @@ test("test_load_config_when_assets_root", async () => {
   const { loadConfig: load } = await loadModule();
   const files = { "/w/mdmark.config.yaml": "assets: { root: ./assets }\n" };
   // 実行
-  const result = await load(loadOptions(files, { cwd: "/w" }));
+  const result = await load(loadOptions({ files, overrides: { cwd: "/w" } }));
   // 検証
   expect(result.assetsRoot).toBe("/w/assets");
   expect("assets" in result.config).toBe(false);
@@ -104,7 +109,7 @@ test("test_load_config_when_unreadable", async () => {
       "features:\n  table: false\nx: 1\nlibraries: [a, b}\n",
   };
   // 実行
-  const result = await load(loadOptions(files, { cwd: "/w" }));
+  const result = await load(loadOptions({ files, overrides: { cwd: "/w" } }));
   // 検証
   expect(result.problem?.path).toBe("/w/mdmark.config.yaml");
   expect(result.problem?.line).toBe(4);
@@ -117,7 +122,7 @@ test("test_load_config_when_invalid", async () => {
   const { loadConfig: load } = await loadModule();
   const files = { [SETTINGS]: "features:\n  callout: maybe\n" };
   // 実行
-  const result = await load(loadOptions(files));
+  const result = await load(loadOptions({ files }));
   // 検証
   expect(result.problem?.path).toBe(SETTINGS);
   expect(result.problem?.settingKey).toBe("features.callout");
@@ -134,7 +139,10 @@ test("test_load_config_when_config_path_missing", async () => {
   };
   // 実行
   const result = await load(
-    loadOptions(files, { cwd: "/w", configPath: "missing.yaml" }),
+    loadOptions({
+      files,
+      overrides: { cwd: "/w", configPath: "missing.yaml" },
+    }),
   );
   // 検証
   expect(result.config).toEqual({ features: { callout: false } });
@@ -187,9 +195,12 @@ test("test_load_config_when_aliases", async () => {
   // 準備
   const { loadConfig: load } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": `${TERM_ROW.join("\n")}\n`,
-    "glossary.yaml": GLOSSARY,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${TERM_ROW.join("\n")}\n`,
+      "glossary.yaml": GLOSSARY,
+    },
   });
   // 実行
   const result = await load(
@@ -211,10 +222,13 @@ test("test_load_config_when_aliases_without_nearest", async () => {
   // 準備
   const { loadConfig: load } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "settings/settings.yaml": `${TERM_ROW.join("\n")}\n`,
-    "settings/glossary.yaml": GLOSSARY,
-    "docs/guide.md": "# ガイド\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "settings/settings.yaml": `${TERM_ROW.join("\n")}\n`,
+      "settings/glossary.yaml": GLOSSARY,
+      "docs/guide.md": "# ガイド\n",
+    },
   });
   // 実行
   const result = await load(
@@ -234,15 +248,18 @@ test("test_load_config_when_aliases_missing_files", async () => {
   // 準備
   const { loadConfig: load } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": [
-      ...TERM_ROW,
-      "  - id: missing",
-      "    paths: [missing/*.yaml]",
-      "    alias_type: term",
-      "",
-    ].join("\n"),
-    "glossary.yaml": GLOSSARY,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": [
+        ...TERM_ROW,
+        "  - id: missing",
+        "    paths: [missing/*.yaml]",
+        "    alias_type: term",
+        "",
+      ].join("\n"),
+      "glossary.yaml": GLOSSARY,
+    },
   });
   // 実行
   const result = await load(
@@ -262,9 +279,12 @@ test("test_load_config_when_export", async () => {
   // 準備
   const { loadConfig: load } = await loadModule();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "mdmark.config.yaml": `${TERM_ROW.join("\n")}\n`,
-    "glossary.yaml": GLOSSARY,
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": `${TERM_ROW.join("\n")}\n`,
+      "glossary.yaml": GLOSSARY,
+    },
   });
   // 実行
   const result = await load(
@@ -511,8 +531,8 @@ test("test_load_config_when_labels", async () => {
     "/w/b/mdmark.config.yaml": "labels: コピー\n",
   };
   // 実行
-  const map = await load(loadOptions(files, { cwd: "/w" }));
-  const text = await load(loadOptions(files, { cwd: "/w/b" }));
+  const map = await load(loadOptions({ files, overrides: { cwd: "/w" } }));
+  const text = await load(loadOptions({ files, overrides: { cwd: "/w/b" } }));
   // 検証
   expect(map.config).toEqual({ labels: { paramCopy: "コピー" } });
   expect(text.config).not.toHaveProperty("labels");
@@ -528,8 +548,8 @@ test("test_load_config_when_table", async () => {
     "/w/b/mdmark.config.yaml": "table: through\n",
   };
   // 実行
-  const map = await load(loadOptions(files, { cwd: "/w" }));
-  const text = await load(loadOptions(files, { cwd: "/w/b" }));
+  const map = await load(loadOptions({ files, overrides: { cwd: "/w" } }));
+  const text = await load(loadOptions({ files, overrides: { cwd: "/w/b" } }));
   // 検証
   expect(map.config).toEqual({ table: { pin: "through" } });
   expect(text.config).not.toHaveProperty("table");
@@ -546,8 +566,8 @@ test("test_load_config_when_tooltips_and_syntax", async () => {
     "/w/b/mdmark.config.yaml": "tooltips: bottom\n",
   };
   // 実行
-  const map = await load(loadOptions(files, { cwd: "/w" }));
-  const text = await load(loadOptions(files, { cwd: "/w/b" }));
+  const map = await load(loadOptions({ files, overrides: { cwd: "/w" } }));
+  const text = await load(loadOptions({ files, overrides: { cwd: "/w/b" } }));
   // 検証
   expect(map.config).toEqual({
     tooltips: { placement: "bottom" },
@@ -567,8 +587,8 @@ test("test_load_config_when_code_and_media", async () => {
     "/w/b/mdmark.config.yaml": "code: true\n",
   };
   // 実行
-  const map = await load(loadOptions(files, { cwd: "/w" }));
-  const text = await load(loadOptions(files, { cwd: "/w/b" }));
+  const map = await load(loadOptions({ files, overrides: { cwd: "/w" } }));
+  const text = await load(loadOptions({ files, overrides: { cwd: "/w/b" } }));
   // 検証
   expect(map.config).toEqual({
     code: { wrap: true },
@@ -593,7 +613,7 @@ test("test_load_config_when_all_keys", async () => {
   ).join("");
   const files = { "/w/mdmark.config.yaml": yaml };
   // 実行
-  const loaded = await load(loadOptions(files, { cwd: "/w" }));
+  const loaded = await load(loadOptions({ files, overrides: { cwd: "/w" } }));
   // 検証
   expect(Object.keys(loaded.config).sort()).toEqual(
     MDMARK_CONFIG_KEYS.filter((key) => key !== "assets").sort(),

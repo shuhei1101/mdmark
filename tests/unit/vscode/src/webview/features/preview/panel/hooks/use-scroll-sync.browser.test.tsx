@@ -56,7 +56,9 @@ test("test_use_scroll_sync", async () => {
   await nextFrames();
   const statesBeforeRender = api.states.length;
   // 実行: 描いた後に元の行番号 30 のブロックを先頭へ動かす
-  view.render(renderMessage("# 本文", { uri: "file:///a.md" }));
+  view.render(
+    renderMessage({ markdown: "# 本文", options: { uri: "file:///a.md" } }),
+  );
   scroller().scrollTop = topOfLine(30);
   // 検証
   expect(statesBeforeRender).toBe(0);

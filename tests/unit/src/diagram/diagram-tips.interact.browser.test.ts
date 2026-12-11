@@ -237,7 +237,7 @@ test("test_attach_diagram_tips_when_embedded_hint", async () => {
 test("test_attach_diagram_tips_when_embedded_unique_ids", async () => {
   // 準備
   const { attachDiagramTips } = await loadTips();
-  const { html } = renderDoc(wrapHtml(HINT_BODY));
+  const { html } = renderDoc({ markdown: wrapHtml(HINT_BODY) });
   const roots = [createRootFromHtml(html), createRootFromHtml(html)];
   // 実行
   for (const root of roots) {
@@ -336,7 +336,13 @@ const hintMark = (embedded: ParentNode): HTMLElement => {
 };
 
 /** ポインターの種類を指定したポインターのイベント */
-const pointer = (type: string, pointerType: string): PointerEvent => {
+const pointer = ({
+  type,
+  pointerType,
+}: {
+  type: string;
+  pointerType: string;
+}): PointerEvent => {
   return new PointerEvent(type, {
     pointerType,
     bubbles: type === "pointerdown" || type === "pointerup",
@@ -354,7 +360,7 @@ const tap = (owner: HTMLElement): void => {
     "pointerup",
     "pointerleave",
   ]) {
-    owner.dispatchEvent(pointer(type, "touch"));
+    owner.dispatchEvent(pointer({ type, pointerType: "touch" }));
   }
   owner.focus();
 };
@@ -395,11 +401,11 @@ test("test_attach_diagram_tips_when_touch_outside", async () => {
   detachers.push(() => outside.remove());
   tap(mark);
   // 実行: ツールチップの中
-  tip.dispatchEvent(pointer("pointerdown", "touch"));
+  tip.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   // 検証
   expect(tip.hidden).toBe(false);
   // 実行: 図の外（pointerleave・blur は送信しない）
-  outside.dispatchEvent(pointer("pointerdown", "touch"));
+  outside.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   // 検証
   expect(tip.hidden).toBe(true);
 });
@@ -429,7 +435,7 @@ test("test_attach_diagram_tips_when_touch_embedded_hint", async () => {
   expect(tip.hidden).toBe(true);
   // 実行
   tap(mark);
-  outside.dispatchEvent(pointer("pointerdown", "touch"));
+  outside.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   // 検証
   expect(tip.hidden).toBe(true);
 });
@@ -443,9 +449,9 @@ test("test_attach_diagram_tips_when_mouse_pressed", async () => {
   detachers.push(detach);
   const mark = infoMark(figure);
   const tip = tipOf(mark);
-  mark.dispatchEvent(pointer("pointerenter", "mouse"));
+  mark.dispatchEvent(pointer({ type: "pointerenter", pointerType: "mouse" }));
   // 実行
-  mark.dispatchEvent(pointer("pointerdown", "mouse"));
+  mark.dispatchEvent(pointer({ type: "pointerdown", pointerType: "mouse" }));
   // 検証
   expect(tip.hidden).toBe(false);
 });
@@ -463,7 +469,7 @@ test("test_attach_diagram_tips_when_touch_tip_tapped", async () => {
   tap(mark);
   // 実行: ツールチップの中のタップ（フォーカスできない所なので、持ち主のフォーカスが離れる）
   for (const type of ["pointerdown", "pointerup", "pointerleave"]) {
-    tip.dispatchEvent(pointer(type, "touch"));
+    tip.dispatchEvent(pointer({ type, pointerType: "touch" }));
   }
   mark.blur();
   vi.advanceTimersByTime(1000);
@@ -475,7 +481,9 @@ test("test_attach_diagram_tips_when_touch_tip_tapped", async () => {
 test("test_attach_diagram_tips_when_chart_item", async () => {
   // 準備
   const { attachDiagramTips } = await loadTips();
-  const { root } = createRoot(wrapDirective("chart", REPLY_TIME_TEXT));
+  const { root } = createRoot(
+    wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
+  );
   const chart = root.querySelector<HTMLElement>("figure.mdmark-diagram");
   const map = createFigure();
   if (!chart) {

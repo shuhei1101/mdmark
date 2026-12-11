@@ -25,7 +25,7 @@ const iconBody = async (
   name: "circle-alert" | "code-xml" | "table" | "check",
 ): Promise<string> => {
   const { iconSvg } = await import("../../../../src/shared/icons.part.ts");
-  return innerHtml(iconSvg(name), "<svg");
+  return innerHtml({ html: iconSvg(name), needle: "<svg" });
 };
 
 // 囲みに種類・機能・絞り込みを属性で持たせる（正常系）
@@ -46,7 +46,9 @@ test("test_render_table", async () => {
       '<div class="mdmark-table" data-kind="data" data-features="sort pin filter" data-filter="0:select">',
     ),
   ).toBe(true);
-  expect(innerHtml(html, 'class="mdmark-table-scroll"')).toContain(SLOT_MARKER);
+  expect(innerHtml({ html, needle: 'class="mdmark-table-scroll"' })).toContain(
+    SLOT_MARKER,
+  );
 });
 
 // 閉じた表は折り畳みに入れる（正常系）
@@ -65,7 +67,7 @@ test("test_render_table_when_closed", async () => {
   expect(html).toContain(
     '<details class="mdmark-table-details"><summary>表（3 行）</summary>',
   );
-  expect(findTag(html, "<details")).not.toMatch(/\sopen\b/);
+  expect(findTag({ html, needle: "<details" })).not.toMatch(/\sopen\b/);
 });
 
 // 適用した絞り込みに合わない行を隠し、一致する行が無ければ通知の行を出す（正常系）
@@ -85,7 +87,7 @@ test("test_render_table_when_filtered", async () => {
     filterValues: [{ column: 1, text: "存在しない" }],
   });
   // 検証
-  const body = innerHtml(html, "<tbody");
+  const body = innerHtml({ html, needle: "<tbody" });
   const rows = body.match(/<tr\b[^>]*>/g) ?? [];
   const empty = rows.filter((row) => row.includes("mdmark-table-empty"));
   const dataRows = rows.filter((row) => !row.includes("mdmark-table-empty"));
@@ -112,7 +114,7 @@ test("test_render_table_when_feature_attributes", async () => {
     body: SLOT_MARKER,
   });
   // 検証
-  const wrapper = findTag(html, 'class="mdmark-table"');
+  const wrapper = findTag({ html, needle: 'class="mdmark-table"' });
   expect(wrapper).toContain('data-hide="1"');
   expect(wrapper).toContain('data-total="2:sum"');
   expect(html).not.toContain("mdmark-table-bar");
@@ -150,45 +152,50 @@ test("test_render_table_when_all_features", async () => {
   });
   // 検証: 表の上のバーが無く、表のメニューのボタンを横のスクロールの外に配置する
   expect(html).not.toContain("mdmark-table-bar");
-  const scroll = outerHtml(html, 'class="mdmark-table-scroll"');
+  const scroll = outerHtml({ html, needle: 'class="mdmark-table-scroll"' });
   expect(scroll).not.toContain("mdmark-table-menu");
-  const button = findTag(html, 'class="mdmark-table-menu');
+  const button = findTag({ html, needle: 'class="mdmark-table-menu' });
   expect(button).toContain(
     'aria-label="表のメニュー・1 列を非表示（3 / 3 件）"',
   );
-  const menu = outerHtml(html, "mdmark-table-menu-panel");
+  const menu = outerHtml({ html, needle: "mdmark-table-menu-panel" });
   expect(plainText(menu)).toContain("3 / 3 件を表示");
   expect(menu).toContain('data-action="settings"');
   expect(menu).toContain('data-action="copy"');
   // 検証: 最も右の見えている列の見出しのセルにボタンの余白を取る
-  const headCells = findTags(innerHtml(html, "<thead"), "<th");
+  const headCells = findTags({
+    html: innerHtml({ html, needle: "<thead" }),
+    needle: "<th",
+  });
   expect(headCells[2]).toContain("mdmark-th-menu-space");
   expect(headCells[0]).not.toContain("mdmark-th-menu-space");
   // 検証: 隠した説明の列の見出し・セル・集計のセル
-  const head = innerHtml(html, "<thead");
-  expect(findTags(head, "<th")[1]).toMatch(/\shidden\b/);
-  const body = innerHtml(html, "<tbody");
+  const head = innerHtml({ html, needle: "<thead" });
+  expect(findTags({ html: head, needle: "<th" })[1]).toMatch(/\shidden\b/);
+  const body = innerHtml({ html, needle: "<tbody" });
   const bodyRows = rowsOf(body).filter(
     (row) => !row.includes("mdmark-table-empty"),
   );
   expect(bodyRows).toHaveLength(3);
   for (const row of bodyRows) {
-    expect(findTags(row, "<td")[1]).toMatch(/\shidden\b/);
+    expect(findTags({ html: row, needle: "<td" })[1]).toMatch(/\shidden\b/);
   }
-  const foot = innerHtml(html, "<tfoot");
-  expect(findTags(foot, "<td")[1]).toMatch(/\shidden\b/);
+  const foot = innerHtml({ html, needle: "<tfoot" });
+  expect(findTags({ html: foot, needle: "<td" })[1]).toMatch(/\shidden\b/);
   expect(foot).toContain("合計");
   expect(foot).toContain("25");
   // 検証: 各行の id と行へのリンク、2 行目だけ強調
   const ids = bodyRows.map(
-    (row) => /\sid="([^"]*)"/.exec(findTag(row, "<tr"))?.[1],
+    (row) => /\sid="([^"]*)"/.exec(findTag({ html: row, needle: "<tr" }))?.[1],
   );
   expect(ids).toEqual(["なつめ", "かりん", "ざくろ"]);
   for (const [index, row] of bodyRows.entries()) {
-    expect(findTag(row, "mdmark-row-anchor")).toContain(
+    expect(findTag({ html: row, needle: "mdmark-row-anchor" })).toContain(
       `href="#${ids[index]}"`,
     );
-    const targeted = /\sdata-target\b/.test(findTag(row, "<tr"));
+    const targeted = /\sdata-target\b/.test(
+      findTag({ html: row, needle: "<tr" }),
+    );
     expect(targeted).toBe(index === 1);
   }
 });
@@ -207,37 +214,43 @@ test("test_render_table_menu", async () => {
     hiddenColumns: [1],
   });
   // 検証: 表のメニューのボタン
-  const tag = findTag(button, 'class="mdmark-table-menu');
+  const tag = findTag({ html: button, needle: 'class="mdmark-table-menu' });
   expect(tag).toContain('aria-expanded="false"');
   expect(tag).toContain('title="表のメニュー"');
   expect(tag).toContain('aria-label="表のメニュー・1 列を非表示（2 / 3 件）"');
   expect(tag).toContain('data-state="idle"');
   expect(tag).toContain("is-active");
   expect(tag).not.toContain("aria-haspopup");
-  expect(plainText(outerHtml(button, "mdmark-table-tool-badge"))).toBe("1");
+  expect(
+    plainText(outerHtml({ html: button, needle: "mdmark-table-tool-badge" })),
+  ).toBe("1");
   expect(plainText(button).replace("1", "").trim()).toBe("");
   // 検証: 表のメニュー
-  const panel = findTag(menus, "mdmark-table-menu-panel");
+  const panel = findTag({ html: menus, needle: "mdmark-table-menu-panel" });
   expect(panel).toContain('role="group"');
   expect(panel).toContain('aria-label="表のメニュー"');
   expect(panel).toMatch(/\shidden\b/);
-  expect(plainText(outerHtml(menus, "mdmark-table-count"))).toBe(
-    "2 / 3 件を表示",
-  );
-  const items = findTags(menus, "mdmark-table-menu-item");
+  expect(
+    plainText(outerHtml({ html: menus, needle: "mdmark-table-count" })),
+  ).toBe("2 / 3 件を表示");
+  const items = findTags({ html: menus, needle: "mdmark-table-menu-item" });
   expect(items.map((item) => /data-action="([^"]*)"/.exec(item)?.[1])).toEqual([
     "settings",
     "copy",
   ]);
   // 検証: テーブル設定のパネル
-  expect(findTag(menus, 'class="mdmark-table-settings"')).toMatch(/\shidden\b/);
-  const eyes = findTags(menus, "mdmark-table-settings-eye");
+  expect(
+    findTag({ html: menus, needle: 'class="mdmark-table-settings"' }),
+  ).toMatch(/\shidden\b/);
+  const eyes = findTags({ html: menus, needle: "mdmark-table-settings-eye" });
   expect(eyes).toHaveLength(3);
   expect(eyes[0]).toMatch(/\sdisabled\b/);
   expect(eyes[1]).not.toMatch(/\sdisabled\b/);
   // 検証: コピーの形式のメニュー
-  expect(findTag(menus, 'aria-label="コピーの形式"')).toMatch(/\shidden\b/);
-  const formats = findTags(menus, "data-format=");
+  expect(findTag({ html: menus, needle: 'aria-label="コピーの形式"' })).toMatch(
+    /\shidden\b/,
+  );
+  const formats = findTags({ html: menus, needle: "data-format=" });
   expect(
     formats.map((item) => /data-format="([^"]*)"/.exec(item)?.[1]),
   ).toEqual(["markdown", "tsv"]);
@@ -258,7 +271,7 @@ test("test_render_table_menu_when_copy_failed", async () => {
     copyState: "failed",
   });
   // 検証
-  const tag = findTag(button, 'class="mdmark-table-menu');
+  const tag = findTag({ html: button, needle: 'class="mdmark-table-menu' });
   expect(tag).toContain('data-state="failed"');
   expect(tag).toContain('aria-label="表のメニュー"');
   expect(button).toContain(await iconBody("circle-alert"));
@@ -284,23 +297,25 @@ test("test_render_table_menu_when_totals", async () => {
     openTotals: true,
   });
   // 検証: 表のメニューのボタンと表のメニュー
-  expect(findTag(button, 'class="mdmark-table-menu')).toContain(
-    'aria-expanded="true"',
-  );
-  const panel = outerHtml(menus, "mdmark-table-menu-panel");
-  expect(findTag(panel, "mdmark-table-menu-panel")).not.toMatch(/\shidden\b/);
+  expect(
+    findTag({ html: button, needle: 'class="mdmark-table-menu' }),
+  ).toContain('aria-expanded="true"');
+  const panel = outerHtml({ html: menus, needle: "mdmark-table-menu-panel" });
+  expect(
+    findTag({ html: panel, needle: "mdmark-table-menu-panel" }),
+  ).not.toMatch(/\shidden\b/);
   // 検証: 集計の項目
-  const item = findTag(panel, 'data-action="totals"');
+  const item = findTag({ html: panel, needle: 'data-action="totals"' });
   expect(item).toContain("is-active");
   expect(item).toContain('aria-expanded="true"');
-  expect(outerHtml(panel, 'data-action="totals"')).toContain(
+  expect(outerHtml({ html: panel, needle: 'data-action="totals"' })).toContain(
     "（2 件を非表示にしています）",
   );
   // 検証: 集計のメニューは表のメニューの中にある
-  const submenu = findTag(panel, 'aria-label="表示する集計"');
+  const submenu = findTag({ html: panel, needle: 'aria-label="表示する集計"' });
   expect(submenu).toContain("mdmark-table-submenu");
   expect(submenu).not.toMatch(/\shidden\b/);
-  const checkboxes = findTags(panel, 'type="checkbox"');
+  const checkboxes = findTags({ html: panel, needle: 'type="checkbox"' });
   expect(checkboxes.map((tag) => /value="([^"]*)"/.exec(tag)?.[1])).toEqual([
     "sum",
     "avg",
@@ -328,11 +343,11 @@ test("test_render_table_menu_when_copy_menu_open", async () => {
     openCopy: true,
   });
   // 検証
-  const panel = outerHtml(menus, "mdmark-table-menu-panel");
-  expect(findTag(panel, 'data-action="copy"')).toContain(
+  const panel = outerHtml({ html: menus, needle: "mdmark-table-menu-panel" });
+  expect(findTag({ html: panel, needle: 'data-action="copy"' })).toContain(
     'aria-expanded="true"',
   );
-  const submenu = findTag(panel, 'aria-label="コピーの形式"');
+  const submenu = findTag({ html: panel, needle: 'aria-label="コピーの形式"' });
   expect(submenu).toContain("mdmark-table-submenu");
   expect(submenu).not.toMatch(/\shidden\b/);
   const text = plainText(panel);
@@ -357,15 +372,17 @@ test("test_render_table_menu_when_count_only", async () => {
     openMenu: true,
   });
   // 検証
-  const panel = findTag(menus, "mdmark-table-menu-panel");
+  const panel = findTag({ html: menus, needle: "mdmark-table-menu-panel" });
   expect(panel).toContain('tabindex="-1"');
   expect(panel).not.toMatch(/\shidden\b/);
-  expect(plainText(outerHtml(menus, "mdmark-table-menu-panel")).trim()).toBe(
-    "3 / 3 件を表示",
-  );
-  expect(findTag(button, 'class="mdmark-table-menu')).toContain(
-    'aria-label="表のメニュー（3 / 3 件）"',
-  );
+  expect(
+    plainText(
+      outerHtml({ html: menus, needle: "mdmark-table-menu-panel" }),
+    ).trim(),
+  ).toBe("3 / 3 件を表示");
+  expect(
+    findTag({ html: button, needle: 'class="mdmark-table-menu' }),
+  ).toContain('aria-label="表のメニュー（3 / 3 件）"');
 });
 
 // CSV の表のメニューの最後に「元の CSV を表示」を並べる（正常系）
@@ -392,12 +409,15 @@ test("test_render_table_menu_when_raw", async () => {
     raw: true,
   });
   // 検証
-  const items = findTags(withCopy.menus, "mdmark-table-menu-item");
+  const items = findTags({
+    html: withCopy.menus,
+    needle: "mdmark-table-menu-item",
+  });
   expect(items.map((item) => /data-action="([^"]*)"/.exec(item)?.[1])).toEqual([
     "copy",
     "raw",
   ]);
-  const raw = outerHtml(withCopy.menus, 'data-action="raw"');
+  const raw = outerHtml({ html: withCopy.menus, needle: 'data-action="raw"' });
   expect(raw).toContain(await iconBody("code-xml"));
   expect(plainText(raw)).toBe("元の CSV を表示");
   expect(rawOnly.button).toContain('class="mdmark-table-menu');
@@ -425,19 +445,19 @@ test("test_render_total_rows", async () => {
     ["sum", "avg", "count"],
   );
   // 検証: 合計の行は先頭のセルに名前、集計する列のセルに値
-  const sumCells = findTags(rows[0], "<td");
+  const sumCells = findTags({ html: rows[0], needle: "<td" });
   expect(sumCells).toHaveLength(3);
   expect(sumCells[0]).not.toContain("data-total=");
   expect(sumCells[1]).toContain('data-total="sum"');
   expect(plainText(rows[0])).toContain("合計");
   expect(plainText(rows[0])).toContain("45");
   // 検証: 平均の行の隠した列のセルは hidden
-  const avgCells = findTags(rows[1], "<td");
+  const avgCells = findTags({ html: rows[1], needle: "<td" });
   expect(avgCells[2]).toContain('data-total="avg"');
   expect(avgCells[2]).toMatch(/\shidden\b/);
   expect(plainText(rows[1])).toContain("250");
   // 検証: 先頭の列を集計する件数の行は、名前と値を同じセルに配置する
-  const countCells = findTags(rows[2], "<td");
+  const countCells = findTags({ html: rows[2], needle: "<td" });
   expect(countCells[0]).toContain('data-total="count"');
   expect(plainText(rows[2])).toContain("件数");
   expect(plainText(rows[2])).toContain("4");
@@ -459,7 +479,7 @@ test("test_render_total_rows_when_shown", async () => {
     labels: ["名前", "数量"],
   });
   // 検証
-  const [sumRow, avgRow] = findTags(html, "<tr");
+  const [sumRow, avgRow] = findTags({ html, needle: "<tr" });
   expect(sumRow).toMatch(/\shidden\b/);
   expect(avgRow).not.toMatch(/\shidden\b/);
 });
@@ -476,7 +496,7 @@ test("test_render_copy_panel", async () => {
   });
   // 検証
   expect(html.startsWith('<div class="mdmark-copy-panel"')).toBe(true);
-  const panel = findTag(html, "mdmark-copy-panel");
+  const panel = findTag({ html, needle: "mdmark-copy-panel" });
   expect(panel).toContain('role="group"');
   const labelledBy = /aria-labelledby="([^"]*)"/.exec(panel)?.[1];
   expect(labelledBy).toBeTruthy();
@@ -485,9 +505,9 @@ test("test_render_copy_panel", async () => {
   expect(plainText(html)).toContain(
     "「Markdown の表」の中身を選択しています。",
   );
-  expect(findTag(html, "<textarea")).toMatch(/\sreadonly\b/);
-  expect(innerHtml(html, "<textarea")).toContain("| a&lt;b |");
-  expect(findTag(html, 'aria-label="閉じる"')).toContain("<button");
+  expect(findTag({ html, needle: "<textarea" })).toMatch(/\sreadonly\b/);
+  expect(innerHtml({ html, needle: "<textarea" })).toContain("| a&lt;b |");
+  expect(findTag({ html, needle: 'aria-label="閉じる"' })).toContain("<button");
 });
 
 // 値を選ぶドロワーとボタンを返却する（正常系）
@@ -504,13 +524,15 @@ test("test_render_table_tools", async () => {
   });
   // 検証
   expect(header).toContain("mdmark-sort");
-  expect(findTag(header, 'aria-label="「名前」で絞り込む"')).toContain(
-    "mdmark-filter",
+  expect(
+    findTag({ html: header, needle: 'aria-label="「名前」で絞り込む"' }),
+  ).toContain("mdmark-filter");
+  expect(findTag({ html: header, needle: "mdmark-pin" })).toMatch(/\shidden\b/);
+  expect(findTag({ html: drawer, needle: "mdmark-filter-drawer" })).toMatch(
+    /\shidden\b/,
   );
-  expect(findTag(header, "mdmark-pin")).toMatch(/\shidden\b/);
-  expect(findTag(drawer, "mdmark-filter-drawer")).toMatch(/\shidden\b/);
   expect(drawer).toContain("候補を検索");
-  expect(findTags(drawer, 'type="checkbox"')).toHaveLength(2);
+  expect(findTags({ html: drawer, needle: 'type="checkbox"' })).toHaveLength(2);
   expect(drawer).toContain("絞り込みを解除");
 });
 
@@ -530,8 +552,8 @@ test("test_render_table_tools_when_pin_mode", async () => {
   const each = renderTableTools(options);
   const through = renderTableTools({ ...options, pinMode: "through" });
   // 検証
-  const eachPin = findTag(each.header, "mdmark-pin");
-  const throughPin = findTag(through.header, "mdmark-pin");
+  const eachPin = findTag({ html: each.header, needle: "mdmark-pin" });
+  const throughPin = findTag({ html: through.header, needle: "mdmark-pin" });
   expect(eachPin).toContain('aria-label="「名前」の列をピン止め"');
   expect(throughPin).toContain('aria-label="「名前」の列までピン止め"');
   expect(eachPin).toContain('aria-pressed="true"');
@@ -554,8 +576,8 @@ test("test_render_table_tools_when_unpinned", async () => {
   const unpinned = renderTableTools({ ...options, pinUnpinned: true });
   const pinned = renderTableTools(options);
   // 検証
-  const unpinnedPin = findTag(unpinned.header, "mdmark-pin");
-  const pinnedPin = findTag(pinned.header, "mdmark-pin");
+  const unpinnedPin = findTag({ html: unpinned.header, needle: "mdmark-pin" });
+  const pinnedPin = findTag({ html: pinned.header, needle: "mdmark-pin" });
   const label =
     "「名前」の列をピン止め（表の幅に収まらないため留まっていません）";
   expect(unpinnedPin).toMatch(/class="[^"]*\bis-unpinned\b/);
@@ -581,7 +603,7 @@ test("test_render_table_tools_when_date", async () => {
   // 検証
   expect(drawer).toContain("開始日");
   expect(drawer).toContain("終了日");
-  expect(findTags(drawer, 'type="date"')).toHaveLength(2);
+  expect(findTags({ html: drawer, needle: 'type="date"' })).toHaveLength(2);
 });
 
 // sortable が false の列は並べ替えのボタンにせず、ほかのボタンは付ける（正常系）
@@ -626,7 +648,7 @@ test("test_render_table_when_totals_unreadable", async () => {
     ],
   });
   // 検証: 部品設計の状態『TotalsUnreadable』は合計と平均の 2 行
-  const foot = innerHtml(html, "<tfoot");
+  const foot = innerHtml({ html, needle: "<tfoot" });
   const rows = rowsOf(foot);
   expect(rows.map((row) => /data-total-kind="([^"]*)"/.exec(row)?.[1])).toEqual(
     ["sum", "avg"],
@@ -659,7 +681,10 @@ test("test_render_table_when_totals_hidden", async () => {
     shownTotals: ["sum"],
   });
   // 検証
-  const rows = findTags(innerHtml(html, "<tfoot"), "<tr");
+  const rows = findTags({
+    html: innerHtml({ html, needle: "<tfoot" }),
+    needle: "<tr",
+  });
   expect(rows).toHaveLength(3);
   const hidden = Object.fromEntries(
     rows.map((row) => [
@@ -668,7 +693,9 @@ test("test_render_table_when_totals_hidden", async () => {
     ]),
   );
   expect(hidden).toEqual({ sum: false, avg: true, count: true });
-  expect(findTag(html, 'data-action="totals"')).toContain("is-active");
+  expect(findTag({ html, needle: 'data-action="totals"' })).toContain(
+    "is-active",
+  );
 });
 
 // クリップボードに書き込めなかったときのパネルを表を包む要素の前に出す（正常系）
@@ -694,14 +721,18 @@ test("test_render_table_when_copy_fallback", async () => {
   const afterBar = html.slice(panelAt);
   expect(
     afterBar
-      .slice(outerHtml(afterBar, "mdmark-copy-panel").length)
+      .slice(outerHtml({ html: afterBar, needle: "mdmark-copy-panel" }).length)
       .startsWith('<div class="mdmark-table-scroll"'),
   ).toBe(true);
   expect(panelAt).toBeLessThan(scrollAt);
-  expect(findTag(afterBar, "mdmark-copy-panel")).toContain('role="group"');
+  expect(findTag({ html: afterBar, needle: "mdmark-copy-panel" })).toContain(
+    'role="group"',
+  );
   expect(plainText(afterBar)).toContain("「TSV」の中身を選択しています。");
-  expect(findTag(afterBar, "<textarea")).toMatch(/\sreadonly\b/);
-  expect(innerHtml(afterBar, "<textarea")).toBe("名前\t数量");
+  expect(findTag({ html: afterBar, needle: "<textarea" })).toMatch(
+    /\sreadonly\b/,
+  );
+  expect(innerHtml({ html: afterBar, needle: "<textarea" })).toBe("名前\t数量");
 });
 
 // 行の URL をコピーした結果をマーカーの横の通知に出す（正常系）
@@ -723,18 +754,18 @@ test("test_render_table_when_row_link_notice", async () => {
     rowLinkNotice: "copied",
   });
   // 検証
-  const rows = rowsOf(innerHtml(html, "<tbody")).filter(
+  const rows = rowsOf(innerHtml({ html, needle: "<tbody" })).filter(
     (row) => !row.includes("mdmark-table-empty"),
   );
   expect(rows).toHaveLength(3);
   for (const [index, row] of rows.entries()) {
-    const notice = findTag(row, "mdmark-row-link-notice");
+    const notice = findTag({ html: row, needle: "mdmark-row-link-notice" });
     expect(notice).toContain('role="status"');
     expect(notice.includes('data-state="copied"')).toBe(index === 1);
   }
-  expect(innerHtml(rows[1], "mdmark-row-link-notice")).toContain(
-    "リンクをコピーしました",
-  );
+  expect(
+    innerHtml({ html: rows[1], needle: "mdmark-row-link-notice" }),
+  ).toContain("リンクをコピーしました");
 });
 
 // 開いた折り畳みの見出しを title にし、エスケープする（正常系）
@@ -785,19 +816,22 @@ test("test_render_table_when_long_columns", async () => {
     columns: ["No", "状態", "更新日", "名前", "手順", "説明"],
     rows: [["1", "対応中", "2026-11-01", "表の幅", "測る", "描画を速くする"]],
     long: [5],
-    autoWidths: widths.map((width, column) => ({ column, width })),
+    autoWidths: widths.map((...[width, column]) => ({ column, width })),
   });
   // 検証: 囲みに長文の列と幅の範囲を写す
-  const open = findTag(wrapper, 'class="mdmark-table"');
+  const open = findTag({ html: wrapper, needle: 'class="mdmark-table"' });
   expect(open).toContain('data-long="1 3"');
   expect(open).toContain('data-width="1:20-30 3:-12"');
   // 検証: 自動の列の幅を表と見出しのセルに入れる
-  const table = findTag(auto, "<table");
+  const table = findTag({ html: auto, needle: "<table" });
   expect(table).toContain("data-auto-width");
   expect(table).toContain("--mdmark-auto-table-width:1145px");
-  const heads = findTags(innerHtml(auto, "<thead"), "<th");
+  const heads = findTags({
+    html: innerHtml({ html: auto, needle: "<thead" }),
+    needle: "<th",
+  });
   expect(heads).toHaveLength(6);
-  heads.forEach((head, column) => {
+  heads.forEach((...[head, column]) => {
     expect(head).toContain(`--mdmark-auto-width:${widths[column]}px`);
   });
   // 検証: 部品設計の LongColumnNotSortable は並べ替えを付けない列を写し、その列の見出しを文字のままにする
@@ -815,11 +849,11 @@ test("test_render_table_when_long_columns", async () => {
     long: [2],
     noSort: [2],
   });
-  expect(findTag(notSortable, 'class="mdmark-table"')).toContain(
-    'data-no-sort="2"',
-  );
-  const sortHeads = innerHtml(notSortable, "<thead");
-  expect(findTags(sortHeads, "mdmark-sort")).toHaveLength(2);
+  expect(
+    findTag({ html: notSortable, needle: 'class="mdmark-table"' }),
+  ).toContain('data-no-sort="2"');
+  const sortHeads = innerHtml({ html: notSortable, needle: "<thead" });
+  expect(findTags({ html: sortHeads, needle: "mdmark-sort" })).toHaveLength(2);
   expect(sortHeads).toContain('<span class="mdmark-th-label">説明</span>');
 });
 
@@ -835,7 +869,7 @@ test("test_render_copy_panel_when_tree", async () => {
   });
   // 検証
   expect(plainText(html)).toContain("ツリーのテキストを選択しています。");
-  expect(innerHtml(html, "<textarea")).toBe("src/\n└── index.ts");
+  expect(innerHtml({ html, needle: "<textarea" })).toBe("src/\n└── index.ts");
 });
 
 // 強調する列と色を付ける行を属性にする（正常系）
@@ -857,14 +891,14 @@ test("test_render_table_when_colors", async () => {
     rowColors: [null, "red", null, null],
   });
   // 検証: 強調する列の見出しと各セル
-  const highlighted = findTags(html, "mdmark-col-highlight");
+  const highlighted = findTags({ html, needle: "mdmark-col-highlight" });
   expect(highlighted.filter((tag) => tag.startsWith("<th"))).toHaveLength(1);
   expect(highlighted.filter((tag) => tag.startsWith("<td"))).toHaveLength(4);
   for (const tag of highlighted) {
     expect(tag).toContain('data-color="blue"');
   }
   // 検証: 色を付けた行の tr だけが data-color を持つ
-  const body = innerHtml(html, "<tbody");
+  const body = innerHtml({ html, needle: "<tbody" });
   const rows = (body.match(/<tr\b[^>]*>/g) ?? []).filter(
     (row) => !row.includes("mdmark-table-empty"),
   );
@@ -908,11 +942,14 @@ const MERGED: TableOptions = {
 
 /** 本文の各行の 1 列目の `<th scope="row">` の開始タグと文字 */
 const rowHeadsOf = (html: string): Array<{ tag: string; text: string }> => {
-  return rowsOf(innerHtml(html, "<tbody"))
+  return rowsOf(innerHtml({ html, needle: "<tbody" }))
     .filter((row) => row.includes('scope="row"'))
     .map((row) => {
-      const tag = findTag(row, 'scope="row"');
-      return { tag, text: plainText(innerHtml(row, 'scope="row"')).trim() };
+      const tag = findTag({ html: row, needle: 'scope="row"' });
+      return {
+        tag,
+        text: plainText(innerHtml({ html: row, needle: 'scope="row"' })).trim(),
+      };
     });
 };
 
@@ -923,13 +960,17 @@ test("test_render_table_when_merged", async () => {
   // 実行
   const html = renderTable({ ...MERGED });
   // 検証: 見出し
-  const headRows = rowsOf(innerHtml(html, "<thead"));
+  const headRows = rowsOf(innerHtml({ html, needle: "<thead" }));
   expect(headRows).toHaveLength(2);
-  const upper = outerHtml(headRows[0] ?? "", 'colspan="2"');
-  expect(findTag(upper, 'colspan="2"')).toContain('scope="colgroup"');
+  const upper = outerHtml({ html: headRows[0] ?? "", needle: 'colspan="2"' });
+  expect(findTag({ html: upper, needle: 'colspan="2"' })).toContain(
+    'scope="colgroup"',
+  );
   expect(upper).toContain("上期");
   expect(upper).not.toContain("mdmark-sort");
-  expect(findTags(headRows[1] ?? "", "mdmark-sort").length).toBeGreaterThan(0);
+  expect(
+    findTags({ html: headRows[1] ?? "", needle: "mdmark-sort" }).length,
+  ).toBeGreaterThan(0);
   // 検証: 行見出しと結合
   const heads = rowHeadsOf(html);
   expect(heads).toHaveLength(5);
@@ -1009,8 +1050,10 @@ test("test_render_table_when_columns_specified", async () => {
     check: [2],
   });
   // 検証: 留める列と広く取る列
-  expect(findTag(pinAndWide, 'class="mdmark-table')).toContain('data-pin="1"');
-  const wide = findTags(pinAndWide, "mdmark-wide");
+  expect(
+    findTag({ html: pinAndWide, needle: 'class="mdmark-table' }),
+  ).toContain('data-pin="1"');
+  const wide = findTags({ html: pinAndWide, needle: "mdmark-wide" });
   expect(wide.filter((tag) => tag.startsWith("<th"))).toHaveLength(1);
   expect(wide.filter((tag) => tag.startsWith("<td"))).toHaveLength(2);
   for (const row of rowsOf(pinAndWide).filter((tr) => tr.includes("<td"))) {
@@ -1022,7 +1065,7 @@ test("test_render_table_when_columns_specified", async () => {
     expect(cells[1]).toContain("is-pinned-col");
     expect(cells[2]).not.toContain("is-pinned-col");
   }
-  const pins = findTags(pinAndWide, "mdmark-pin");
+  const pins = findTags({ html: pinAndWide, needle: "mdmark-pin" });
   expect(pins.map((tag) => /aria-pressed="true"/.test(tag))).toEqual([
     false,
     true,
@@ -1031,8 +1074,10 @@ test("test_render_table_when_columns_specified", async () => {
     false,
   ]);
   // 検証: 真偽値の列
-  expect(findTag(check, 'class="mdmark-table')).toContain('data-check="2"');
-  const body = innerHtml(check, "<tbody");
+  expect(findTag({ html: check, needle: 'class="mdmark-table' })).toContain(
+    'data-check="2"',
+  );
+  const body = innerHtml({ html: check, needle: "<tbody" });
   const checkCells =
     body.match(/<td\b[^>]*mdmark-align-center[^>]*>[\s\S]*?<\/td>/g) ?? [];
   expect(checkCells).toHaveLength(4);
@@ -1059,11 +1104,13 @@ test("test_render_check_cell", async () => {
   const yes = renderCheckCell("true");
   const no = renderCheckCell("false");
   // 検証
-  const mark = findTag(yes, "mdmark-check");
+  const mark = findTag({ html: yes, needle: "mdmark-check" });
   expect(mark).toContain('role="img"');
   expect(mark).toContain('aria-label="はい"');
   expect(yes).toContain("<svg");
-  expect(findTag(no, "<span")).toContain('class="mdmark-visually-hidden"');
+  expect(findTag({ html: no, needle: "<span" })).toContain(
+    'class="mdmark-visually-hidden"',
+  );
   expect(plainText(no)).toBe("いいえ");
 });
 
@@ -1082,18 +1129,20 @@ test("test_render_table_settings", async () => {
     pinned: 0,
   });
   // 検証
-  expect(plainText(outerHtml(html, "mdmark-table-settings-title"))).toBe(
-    "表示と並び順",
-  );
-  const items = findTags(html, "mdmark-table-settings-item");
+  expect(
+    plainText(outerHtml({ html, needle: "mdmark-table-settings-title" })),
+  ).toBe("表示と並び順");
+  const items = findTags({ html, needle: "mdmark-table-settings-item" });
   expect(items.map((tag) => /data-column="(\d+)"/.exec(tag)?.[1])).toEqual([
     "3",
     "0",
     "2",
     "1",
   ]);
-  expect(findTags(html, "mdmark-table-settings-grip")).toHaveLength(4);
-  const eyes = findTags(html, "mdmark-table-settings-eye");
+  expect(findTags({ html, needle: "mdmark-table-settings-grip" })).toHaveLength(
+    4,
+  );
+  const eyes = findTags({ html, needle: "mdmark-table-settings-eye" });
   expect(eyes).toHaveLength(4);
   expect(eyes[0]).toContain('aria-pressed="true"');
   expect(eyes[0]).toContain('aria-label="「説明」を表示"');
@@ -1117,11 +1166,13 @@ test("test_render_table_settings_when_reorder_only", async () => {
     pinned: 0,
   });
   // 検証
-  expect(plainText(outerHtml(html, "mdmark-table-settings-title"))).toBe(
-    "並び順",
-  );
+  expect(
+    plainText(outerHtml({ html, needle: "mdmark-table-settings-title" })),
+  ).toBe("並び順");
   expect(html).not.toContain("mdmark-table-settings-eye");
-  expect(findTags(html, "mdmark-table-settings-grip")).toHaveLength(4);
+  expect(findTags({ html, needle: "mdmark-table-settings-grip" })).toHaveLength(
+    4,
+  );
 });
 
 // ピン止めと結合した見出しの範囲で一覧を分け、動かせないつまみを `disabled` にする（正常系）
@@ -1139,8 +1190,10 @@ test("test_render_table_settings_when_groups", async () => {
     pinned: 1,
   });
   // 検証
-  expect(findTags(html, "mdmark-table-settings-group")).toHaveLength(3);
-  const grips = findTags(html, "mdmark-table-settings-grip");
+  expect(
+    findTags({ html, needle: "mdmark-table-settings-group" }),
+  ).toHaveLength(3);
+  const grips = findTags({ html, needle: "mdmark-table-settings-grip" });
   expect(grips).toHaveLength(5);
   expect(grips.map((tag) => /\sdisabled\b/.test(tag))).toEqual([
     true,
@@ -1166,12 +1219,15 @@ test("test_render_table_settings_without_move_menu", async () => {
     pinned: 0,
   });
   // 検証
-  for (const tag of findTags(html, "mdmark-table-settings-grip")) {
+  for (const tag of findTags({ html, needle: "mdmark-table-settings-grip" })) {
     expect(tag).not.toContain("aria-expanded");
     expect(tag).not.toContain("aria-controls");
   }
   expect(html).not.toContain("mdmark-table-move-menu");
-  const list = innerHtml(html, 'class="mdmark-table-settings-list"');
+  const list = innerHtml({
+    html,
+    needle: 'class="mdmark-table-settings-list"',
+  });
   expect(list.replace(/<li\b[\s\S]*?<\/li>/g, "")).toBe("");
 });
 
@@ -1186,11 +1242,15 @@ test("test_render_tree_key_cell", async () => {
     required: true,
   });
   // 検証
-  expect(findTag(html, "<span")).toContain("mdmark-tree-cell");
-  expect(findTags(html, "mdmark-tree-guide")).toHaveLength(1);
-  expect(plainText(outerHtml(html, "mdmark-tree-name"))).toBe("aliases");
-  expect(plainText(outerHtml(html, "mdmark-tree-array"))).toBe("[]");
-  expect(findTags(html, "mdmark-tree-required")).toHaveLength(1);
+  expect(findTag({ html, needle: "<span" })).toContain("mdmark-tree-cell");
+  expect(findTags({ html, needle: "mdmark-tree-guide" })).toHaveLength(1);
+  expect(plainText(outerHtml({ html, needle: "mdmark-tree-name" }))).toBe(
+    "aliases",
+  );
+  expect(plainText(outerHtml({ html, needle: "mdmark-tree-array" }))).toBe(
+    "[]",
+  );
+  expect(findTags({ html, needle: "mdmark-tree-required" })).toHaveLength(1);
   expect(html).not.toContain("mdmark-tree-toggle");
   expect(html).not.toContain("mdmark-tree-copy");
 });
@@ -1207,7 +1267,7 @@ test("test_render_type_cell", async () => {
   expect(badge).toBe(
     '<span class="mdmark-type-badge" data-type="bool">bool</span>',
   );
-  const chipTags = findTags(chips, "mdmark-type-chip");
+  const chipTags = findTags({ html: chips, needle: "mdmark-type-chip" });
   expect(chipTags).toHaveLength(2);
   expect(plainText(chips).replace(/\s+/g, "")).toBe("refcustom");
   expect(empty).toBe("");
@@ -1230,13 +1290,19 @@ test("test_render_tree_tools", async () => {
     controls: "t-example",
   });
   // 検証
-  const toggleTag = findTag(toggle, "<button");
+  const toggleTag = findTag({ html: toggle, needle: "<button" });
   expect(toggleTag).toContain('aria-expanded="false"');
   expect(toggleTag).toContain('aria-label="aliases[] を開く"');
   expect(toggleTag).toContain('title="aliases[] を開く"');
-  expect(findTag(copy, "<button")).toContain('aria-label="全体のパスをコピー"');
-  expect(findTag(copy, "<button")).toContain('title="全体のパスをコピー"');
-  expect(findTag(example, "<button")).toContain('aria-controls="t-example"');
+  expect(findTag({ html: copy, needle: "<button" })).toContain(
+    'aria-label="全体のパスをコピー"',
+  );
+  expect(findTag({ html: copy, needle: "<button" })).toContain(
+    'title="全体のパスをコピー"',
+  );
+  expect(findTag({ html: example, needle: "<button" })).toContain(
+    'aria-controls="t-example"',
+  );
   expect(plainText(example).trim()).toBe("見本を隠す");
 });
 
@@ -1249,7 +1315,7 @@ test("test_render_raw_toggle", async () => {
   const shown = renderRawToggle(true);
   // 検証
   for (const html of [hidden, shown]) {
-    const tag = findTag(html, "<button");
+    const tag = findTag({ html, needle: "<button" });
     expect(tag).toContain('class="mdmark-raw-toggle"');
     expect(tag).toContain('type="button"');
     expect(tag).toContain('aria-label="表で表示"');
@@ -1258,8 +1324,8 @@ test("test_render_raw_toggle", async () => {
     expect(html).toContain(await iconBody("table"));
     expect(plainText(html).trim()).toBe("");
   }
-  expect(findTag(hidden, "<button")).toMatch(/\shidden\b/);
-  expect(findTag(shown, "<button")).not.toMatch(/\shidden\b/);
+  expect(findTag({ html: hidden, needle: "<button" })).toMatch(/\shidden\b/);
+  expect(findTag({ html: shown, needle: "<button" })).not.toMatch(/\shidden\b/);
 });
 
 // 元の CSV を出している間は表と表のメニューのボタンを隠し、表で表示のボタンを出す（正常系）
@@ -1282,13 +1348,25 @@ test("test_render_table_when_raw_shown", async () => {
   // 検証: 表を出している
   expect(table).not.toContain("mdmark-table-bar");
   expect(table).toContain('data-action="raw"');
-  expect(findTag(table, 'class="mdmark-raw"')).toMatch(/\shidden\b/);
-  expect(findTag(table, "mdmark-raw-toggle")).toMatch(/\shidden\b/);
+  expect(findTag({ html: table, needle: 'class="mdmark-raw"' })).toMatch(
+    /\shidden\b/,
+  );
+  expect(findTag({ html: table, needle: "mdmark-raw-toggle" })).toMatch(
+    /\shidden\b/,
+  );
   // 検証: 元の CSV を出している
-  expect(findTag(raw, 'class="mdmark-table-scroll"')).toMatch(/\shidden\b/);
-  expect(findTag(raw, 'class="mdmark-table-menu"')).toMatch(/\shidden\b/);
-  expect(findTag(raw, 'class="mdmark-raw"')).not.toMatch(/\shidden\b/);
-  expect(findTag(raw, "mdmark-raw-toggle")).not.toMatch(/\shidden\b/);
+  expect(findTag({ html: raw, needle: 'class="mdmark-table-scroll"' })).toMatch(
+    /\shidden\b/,
+  );
+  expect(findTag({ html: raw, needle: 'class="mdmark-table-menu"' })).toMatch(
+    /\shidden\b/,
+  );
+  expect(findTag({ html: raw, needle: 'class="mdmark-raw"' })).not.toMatch(
+    /\shidden\b/,
+  );
+  expect(findTag({ html: raw, needle: "mdmark-raw-toggle" })).not.toMatch(
+    /\shidden\b/,
+  );
 });
 
 // キーの階層の表の件数を表のメニューに出し、補った行を数えない（正常系）
@@ -1311,15 +1389,16 @@ test("test_render_table_when_tree_counted", async () => {
   });
   // 検証
   expect(html).not.toContain("mdmark-table-bar");
-  expect(findTag(html, 'class="mdmark-table-menu"')).toContain(
+  expect(findTag({ html, needle: 'class="mdmark-table-menu"' })).toContain(
     'aria-label="表のメニュー（2 / 2 件）"',
   );
-  expect(plainText(outerHtml(html, "mdmark-table-count"))).toBe(
+  expect(plainText(outerHtml({ html, needle: "mdmark-table-count" }))).toBe(
     "2 / 2 件を表示",
   );
-  const headCells = findTags(innerHtml(html, "<thead"), "<th").filter(
-    (cell) => !/\shidden\b/.test(cell),
-  );
+  const headCells = findTags({
+    html: innerHtml({ html, needle: "<thead" }),
+    needle: "<th",
+  }).filter((cell) => !/\shidden\b/.test(cell));
   expect(headCells.at(-1)).toContain("mdmark-th-menu-space");
 });
 
@@ -1382,7 +1461,7 @@ test("test_render_table_when_resized", async () => {
     resizing: 0,
   });
   // 検証
-  const [firstHead] = findTags(html, "<th ");
+  const [firstHead] = findTags({ html, needle: "<th " });
   if (firstHead === undefined) {
     throw new Error("見出しのセルが無い");
   }
@@ -1412,7 +1491,7 @@ test("test_render_copy_panel_when_document_with_reason", async () => {
     "クリップボードにコピーできませんでした（許可されていません）",
   );
   expect(plainText(html)).toContain("Markdown を選択しています。");
-  expect(innerHtml(html, "<textarea")).toBe("# a");
+  expect(innerHtml({ html, needle: "<textarea" })).toBe("# a");
 });
 
 // 値と名前をエスケープした入力欄と案内を返却する（正常系）
@@ -1465,7 +1544,7 @@ const rowOptionsArgs = () =>
   }) as unknown as TableOptions;
 
 /** 部品設計の状態 AddInput の `addInput` */
-const addInputArgs = (key: string, error: string) => ({
+const addInputArgs = ({ key, error }: { key: string; error: string }) => ({
   id: "story-add",
   keyTitle: "行のキー",
   key,
@@ -1480,12 +1559,12 @@ const addInputArgs = (key: string, error: string) => ({
 
 /** HTML の本文の `tr`（見出しの行と `一致する行がありません` の行を除く） */
 const bodyRowsOf = (html: string): string[] =>
-  rowsOf(innerHtml(html, "<tbody")).filter(
+  rowsOf(innerHtml({ html, needle: "<tbody" })).filter(
     (row) => !row.includes("mdmark-table-empty"),
   );
 
 /** `tr` の n 番目の `td` の開始タグ */
-const cellTagOf = (row: string, column: number): string =>
+const cellTagOf = ({ row, column }: { row: string; column: number }): string =>
   row.match(/<td\b[^>]*>/g)?.[column] ?? "";
 
 // 行とセルの class・編集できない行・選択中の行を描く（正常系）
@@ -1503,9 +1582,13 @@ test("test_render_table_when_row_options", async () => {
   const selected = bodyRowsOf(renderTable(selectedArgs));
   // 検証
   expect(rows[2]?.match(/<tr\b[^>]*>/)?.[0]).toContain("is-withdrawn");
-  expect(cellTagOf(rows[3] ?? "", 2)).toContain("is-dirty");
-  expect(cellTagOf(rows[1] ?? "", 2)).not.toContain("mdmark-cell-editable");
-  expect(cellTagOf(rows[0] ?? "", 2)).toContain("mdmark-cell-editable");
+  expect(cellTagOf({ row: rows[3] ?? "", column: 2 })).toContain("is-dirty");
+  expect(cellTagOf({ row: rows[1] ?? "", column: 2 })).not.toContain(
+    "mdmark-cell-editable",
+  );
+  expect(cellTagOf({ row: rows[0] ?? "", column: 2 })).toContain(
+    "mdmark-cell-editable",
+  );
   expect(
     selected.map((row) =>
       row.match(/<tr\b[^>]*>/)?.[0].includes('aria-selected="true"'),
@@ -1540,13 +1623,15 @@ test("test_render_table_when_array_columns", async () => {
   // 実行
   const html = renderTable(args);
   // 検証
-  expect(findTag(html, 'class="mdmark-table"')).toContain(
+  expect(findTag({ html, needle: 'class="mdmark-table"' })).toContain(
     'data-array-columns="4"',
   );
-  const match = outerHtml(html, "mdmark-filter-match");
-  expect(findTag(match, 'data-match="all"')).toContain('aria-pressed="true"');
-  const drawer = outerHtml(html, "mdmark-filter-drawer");
-  const options = findTags(drawer, 'type="checkbox"').map(
+  const match = outerHtml({ html, needle: "mdmark-filter-match" });
+  expect(findTag({ html: match, needle: 'data-match="all"' })).toContain(
+    'aria-pressed="true"',
+  );
+  const drawer = outerHtml({ html, needle: "mdmark-filter-drawer" });
+  const options = findTags({ html: drawer, needle: 'type="checkbox"' }).map(
     (tag) => tag.match(/value="([^"]*)"/)?.[1],
   );
   expect(options).toEqual(["設計", "表", "図"]);
@@ -1566,7 +1651,7 @@ test("test_render_table_when_add_input", async () => {
     ],
     rowKeys: ["t-1", "t-2"],
     addRow: true,
-    addInput: addInputArgs("t-6", ""),
+    addInput: addInputArgs({ key: "t-6", error: "" }),
   } as unknown as TableOptions;
   // 実行
   const html = renderTable(args);
@@ -1580,13 +1665,13 @@ test("test_render_add_input", async () => {
   // 準備
   const { renderAddInput } = await loadTable();
   // 実行
-  const html = renderAddInput(addInputArgs("t-6", ""));
+  const html = renderAddInput(addInputArgs({ key: "t-6", error: "" }));
   // 検証
   const labels = (html.match(/<label\b[\s\S]*?<\/label>/g) ?? []).map((label) =>
     plainText(label.replace(/<input\b[^>]*>/g, "")).trim(),
   );
   expect(labels).toEqual(["行のキー", "タイトル", "状態", "担当", "更新日"]);
-  expect(findTag(html, 'class="mdmark-table-add-key"')).toContain(
+  expect(findTag({ html, needle: 'class="mdmark-table-add-key"' })).toContain(
     'value="t-6"',
   );
   expect(html).not.toContain("aria-invalid");
@@ -1600,12 +1685,12 @@ test("test_render_add_input_when_error", async () => {
   const error =
     "行のキー <b>t-2</b> は既にあるため追加できませんでした。別のキーを入力してください。";
   // 実行
-  const html = renderAddInput(addInputArgs("t-2", error));
+  const html = renderAddInput(addInputArgs({ key: "t-2", error }));
   // 検証
-  const key = findTag(html, 'class="mdmark-table-add-key"');
+  const key = findTag({ html, needle: 'class="mdmark-table-add-key"' });
   expect(key).toContain('aria-invalid="true"');
   expect(key).toContain('aria-describedby="story-add-error"');
-  const message = outerHtml(html, 'id="story-add-error"');
+  const message = outerHtml({ html, needle: 'id="story-add-error"' });
   expect(plainText(message)).toBe(error);
   expect(message).not.toContain("<b>");
 });
@@ -1617,11 +1702,15 @@ test("test_render_filter_match", async () => {
   // 実行
   const html = renderFilterMatch({ label: "タグ", match: "all" });
   // 検証
-  expect(findTag(html, 'class="mdmark-filter-match"')).toContain(
+  expect(findTag({ html, needle: 'class="mdmark-filter-match"' })).toContain(
     'aria-label="タグの絞り込みの方法"',
   );
-  expect(findTag(html, 'data-match="all"')).toContain('aria-pressed="true"');
-  expect(findTag(html, 'data-match="any"')).toContain('aria-pressed="false"');
+  expect(findTag({ html, needle: 'data-match="all"' })).toContain(
+    'aria-pressed="true"',
+  );
+  expect(findTag({ html, needle: 'data-match="any"' })).toContain(
+    'aria-pressed="false"',
+  );
 });
 
 // 狭い幅で隠す列と上揃えの列を属性と class にする（正常系）
@@ -1662,9 +1751,9 @@ test("test_render_table_when_column_display_options", async () => {
   const narrowHtml = renderTable(narrow);
   const topHtml = renderTable(top);
   // 検証
-  expect(findTag(narrowHtml, 'class="mdmark-table"')).toContain(
-    'data-narrow-hide="2:767 3:767"',
-  );
+  expect(
+    findTag({ html: narrowHtml, needle: 'class="mdmark-table"' }),
+  ).toContain('data-narrow-hide="2:767 3:767"');
   const narrowCells = startTags(narrowHtml).filter(
     (tag) => /^<t[hd]\b/.test(tag) && tag.includes("is-narrow-hidden"),
   );
@@ -1672,10 +1761,10 @@ test("test_render_table_when_column_display_options", async () => {
   for (const cell of narrowCells) {
     expect(cell).not.toMatch(/\shidden\b/);
   }
-  expect(findTag(narrowHtml, 'class="mdmark-table-menu"')).not.toContain(
-    "非表示",
-  );
-  expect(findTag(topHtml, 'class="mdmark-table"')).toContain(
+  expect(
+    findTag({ html: narrowHtml, needle: 'class="mdmark-table-menu"' }),
+  ).not.toContain("非表示");
+  expect(findTag({ html: topHtml, needle: 'class="mdmark-table"' })).toContain(
     'data-valign-top="0 1 2 3"',
   );
   const cells = startTags(topHtml).filter((tag) => /^<t[hd]\b/.test(tag));
@@ -1712,14 +1801,14 @@ test("test_render_table_settings_when_narrow_hidden", async () => {
   } as Parameters<typeof renderTableSettings>[0]);
   const plain = renderTableSettings(options);
   // 検証
-  const items = findTags(html, "mdmark-table-settings-item");
+  const items = findTags({ html, needle: "mdmark-table-settings-item" });
   expect(items.map((tag) => /data-column="(\d+)"/.exec(tag)?.[1])).toEqual([
     "0",
     "1",
     "2",
     "3",
   ]);
-  const eyes = findTags(html, "mdmark-table-settings-eye");
+  const eyes = findTags({ html, needle: "mdmark-table-settings-eye" });
   expect(eyes[1]).not.toMatch(/\sdisabled\b/);
   expect(eyes[1]).toContain('aria-label="「状態」を隠す"');
   expect(eyes[2]).toMatch(/\sdisabled\b/);
@@ -1728,13 +1817,15 @@ test("test_render_table_settings_when_narrow_hidden", async () => {
   expect(eyes[3]).toContain(
     'aria-label="「更新日」は幅が狭いため隠れています"',
   );
-  const note = plainText(outerHtml(html, "mdmark-table-settings-note"));
+  const note = plainText(
+    outerHtml({ html, needle: "mdmark-table-settings-note" }),
+  );
   expect(note).toContain("先頭の列は隠せません");
   expect(note).toContain(
     "幅が狭いため隠れている列は、表示を切り替えられません",
   );
   expect(
-    plainText(outerHtml(plain, "mdmark-table-settings-note")),
+    plainText(outerHtml({ html: plain, needle: "mdmark-table-settings-note" })),
   ).not.toContain("幅が狭いため隠れている列");
 });
 
@@ -1781,8 +1872,8 @@ const decodeAttribute = (value: string): string => {
 
 /** ドロワーの候補の `value` を、並んだ順に返却する */
 const drawerOptions = (html: string): (string | undefined)[] => {
-  const drawer = outerHtml(html, "mdmark-filter-drawer");
-  return findTags(drawer, 'type="checkbox"').map(
+  const drawer = outerHtml({ html, needle: "mdmark-filter-drawer" });
+  return findTags({ html: drawer, needle: 'type="checkbox"' }).map(
     (tag) => tag.match(/value="([^"]*)"/)?.[1],
   );
 };
@@ -1841,11 +1932,11 @@ test("test_render_table_when_array_values_rendered", async () => {
   // 実行
   const html = renderTable(args);
   // 検証
-  const rows = rowsOf(innerHtml(html, "<tbody")).filter(
+  const rows = rowsOf(innerHtml({ html, needle: "<tbody" })).filter(
     (row) => !row.includes("mdmark-table-empty"),
   );
   expect(rows).toHaveLength(5);
-  const firstTag = findTags(rows[0] ?? "", "<td")[4] ?? "";
+  const firstTag = findTags({ html: rows[0] ?? "", needle: "<td" })[4] ?? "";
   const values = firstTag.match(/data-values="([^"]*)"/)?.[1];
   expect(JSON.parse(decodeAttribute(values ?? ""))).toEqual(["設計", "表"]);
   expect(drawerOptions(html)).toEqual(["設計", "表", "図"]);
@@ -1881,7 +1972,7 @@ test("test_render_table_when_filter_options", async () => {
   // 実行
   const html = renderTable(args);
   // 検証
-  const wrapper = findTag(html, 'class="mdmark-table"');
+  const wrapper = findTag({ html, needle: 'class="mdmark-table"' });
   const options = wrapper.match(/data-filter-options="([^"]*)"/)?.[1];
   expect(JSON.parse(decodeAttribute(options ?? ""))).toEqual({
     1: ["未着手", "停止中", "進行中", "完了"],
@@ -1965,7 +2056,7 @@ test("test_render_table_when_sort_order", async () => {
   const withoutSort = render({ features: ["pin", "filter"] });
   // 検証
   const sortOrderOf = (html: string) =>
-    findTag(html, 'class="mdmark-table"').match(
+    findTag({ html, needle: 'class="mdmark-table"' }).match(
       /data-sort-order="([^"]*)"/,
     )?.[1];
   const namesOf = (html: string) =>

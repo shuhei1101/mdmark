@@ -14,7 +14,13 @@ type Anchor = { line: number; top: number; collapsed?: boolean };
 const placed: HTMLElement[] = [];
 
 /** 要素をページの末尾に配置する */
-const place = <T extends HTMLElement>(element: T, parent?: HTMLElement): T => {
+const place = <T extends HTMLElement>({
+  element,
+  parent,
+}: {
+  element: T;
+  parent?: HTMLElement;
+}): T => {
   (parent ?? document.body).append(element);
   if (parent === undefined) {
     placed.push(element);
@@ -23,7 +29,13 @@ const place = <T extends HTMLElement>(element: T, parent?: HTMLElement): T => {
 };
 
 /** 元の行番号と高さを持つ要素を作る */
-const block = (line: number, height: number): HTMLElement => {
+const block = ({
+  line,
+  height,
+}: {
+  line: number;
+  height: number;
+}): HTMLElement => {
   const element = document.createElement("div");
   element.dataset.sourceLine = String(line);
   element.style.height = `${height}px`;
@@ -42,9 +54,15 @@ afterEach(() => {
 });
 
 /** 幅 `width`（px）の要素に `markdown` を `mount` で描き、描いた要素を返却する */
-const mountDocument = (markdown: string, width: number): HTMLElement => {
+const mountDocument = ({
+  markdown,
+  width,
+}: {
+  markdown: string;
+  width: number;
+}): HTMLElement => {
   addStyles();
-  const element = place(document.createElement("div"));
+  const element = place({ element: document.createElement("div") });
   element.style.width = `${width}px`;
   handles.push(mount({ el: element, markdown }));
   return element;
@@ -59,27 +77,39 @@ const pageScroller = (): Element => {
 test("test_collect_anchors", async () => {
   // 準備
   const { collectAnchors } = await loadScroll();
-  const scroller = place(document.createElement("div"));
+  const scroller = place({ element: document.createElement("div") });
   scroller.style.cssText = "height: 300px; overflow-y: auto;";
-  const root = place(document.createElement("div"), scroller);
+  const root = place({
+    element: document.createElement("div"),
+    parent: scroller,
+  });
   // 行が 0・2・2（2 つ目の中）・1・5 の要素を上から並べる
-  place(block(0, 40), root);
-  const second = place(block(2, 100), root);
-  place(block(2, 50), second);
-  place(block(1, 40), root);
-  place(block(5, 40), root);
+  place({ element: block({ line: 0, height: 40 }), parent: root });
+  const second = place({
+    element: block({ line: 2, height: 100 }),
+    parent: root,
+  });
+  place({ element: block({ line: 2, height: 50 }), parent: second });
+  place({ element: block({ line: 1, height: 40 }), parent: root });
+  place({ element: block({ line: 5, height: 40 }), parent: root });
   // 実行
   const anchors = collectAnchors({ root, scroller });
   // 検証
   expect(anchors.map((anchor: Anchor) => anchor.line)).toEqual([0, 2, 5]);
   const tops = anchors.map((anchor: Anchor) => anchor.top);
-  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  expect(tops).toEqual([...tops].sort((...[a, b]) => a - b));
   expect(new Set(tops).size).toBe(tops.length);
 });
 
 /** 元の行番号と高さを持つ見出しを作る */
-const heading = (line: number, height: number): HTMLElement => {
-  const element = block(line, height);
+const heading = ({
+  line,
+  height,
+}: {
+  line: number;
+  height: number;
+}): HTMLElement => {
+  const element = block({ line, height });
   element.classList.add("mdmark-heading");
   return element;
 };
@@ -96,19 +126,22 @@ const closedBody = (): HTMLElement => {
 test("test_collect_anchors_when_closed_section", async () => {
   // 準備
   const { collectAnchors } = await loadScroll();
-  const scroller = place(document.createElement("div"));
+  const scroller = place({ element: document.createElement("div") });
   scroller.style.cssText = "height: 300px; overflow-y: auto;";
-  const root = place(document.createElement("div"), scroller);
+  const root = place({
+    element: document.createElement("div"),
+    parent: scroller,
+  });
   // 行 0 の見出しと 2 の段落、行 4 の見出しと閉じた中身（6 の段落と、8 の見出しの閉じた入れ子のセクション）、行 12 の見出し
-  place(heading(0, 40), root);
-  place(block(2, 40), root);
-  place(heading(4, 40), root);
-  const body = place(closedBody(), root);
-  place(block(6, 40), body);
-  place(heading(8, 40), body);
-  const nested = place(closedBody(), body);
-  place(block(10, 40), nested);
-  place(heading(12, 40), root);
+  place({ element: heading({ line: 0, height: 40 }), parent: root });
+  place({ element: block({ line: 2, height: 40 }), parent: root });
+  place({ element: heading({ line: 4, height: 40 }), parent: root });
+  const body = place({ element: closedBody(), parent: root });
+  place({ element: block({ line: 6, height: 40 }), parent: body });
+  place({ element: heading({ line: 8, height: 40 }), parent: body });
+  const nested = place({ element: closedBody(), parent: body });
+  place({ element: block({ line: 10, height: 40 }), parent: nested });
+  place({ element: heading({ line: 12, height: 40 }), parent: root });
   // 実行
   const anchors = collectAnchors({ root, scroller });
   // 検証
@@ -125,17 +158,23 @@ test("test_collect_anchors_when_closed_section", async () => {
 test("test_collect_anchors_when_closed_section_in_diff_block", async () => {
   // 準備
   const { collectAnchors } = await loadScroll();
-  const scroller = place(document.createElement("div"));
+  const scroller = place({ element: document.createElement("div") });
   scroller.style.cssText = "height: 300px; overflow-y: auto;";
-  const root = place(document.createElement("div"), scroller);
+  const root = place({
+    element: document.createElement("div"),
+    parent: scroller,
+  });
   // 行 0 の見出し、差分のブロックに包んだ行 4 の見出しと閉じた中身（6 の段落）、行 12 の見出し
-  place(heading(0, 40), root);
-  const wrapper = place(document.createElement("div"), root);
+  place({ element: heading({ line: 0, height: 40 }), parent: root });
+  const wrapper = place({
+    element: document.createElement("div"),
+    parent: root,
+  });
   wrapper.className = "mdmark-diff-block";
-  place(heading(4, 40), wrapper);
-  const body = place(closedBody(), root);
-  place(block(6, 40), body);
-  place(heading(12, 40), root);
+  place({ element: heading({ line: 4, height: 40 }), parent: wrapper });
+  const body = place({ element: closedBody(), parent: root });
+  place({ element: block({ line: 6, height: 40 }), parent: body });
+  place({ element: heading({ line: 12, height: 40 }), parent: root });
   // 実行
   const anchors = collectAnchors({ root, scroller });
   // 検証
@@ -151,12 +190,15 @@ test("test_collect_anchors_when_closed_section_in_diff_block", async () => {
 test("test_collect_anchors_when_zoomed", async () => {
   // 準備
   const { collectAnchors } = await loadScroll();
-  const scroller = place(document.createElement("div"));
+  const scroller = place({ element: document.createElement("div") });
   scroller.style.cssText = "height: 300px; overflow-y: auto;";
-  const root = place(document.createElement("div"), scroller);
+  const root = place({
+    element: document.createElement("div"),
+    parent: scroller,
+  });
   root.style.zoom = "2";
-  place(block(0, 100), root);
-  place(block(5, 100), root);
+  place({ element: block({ line: 0, height: 100 }), parent: root });
+  place({ element: block({ line: 5, height: 100 }), parent: root });
   // 実行
   const anchors = collectAnchors({ root, scroller });
   // 検証
@@ -167,11 +209,14 @@ test("test_collect_anchors_when_zoomed", async () => {
 test("test_collect_anchors_when_scaled", async () => {
   // 準備
   const { collectAnchors } = await loadScroll();
-  const scroller = place(document.createElement("div"));
+  const scroller = place({ element: document.createElement("div") });
   scroller.style.cssText = "height: 300px; overflow-y: auto;";
-  const root = place(document.createElement("div"), scroller);
-  place(block(0, 100), root);
-  place(block(5, 100), root);
+  const root = place({
+    element: document.createElement("div"),
+    parent: scroller,
+  });
+  place({ element: block({ line: 0, height: 100 }), parent: root });
+  place({ element: block({ line: 5, height: 100 }), parent: root });
   // 実行
   const anchors = collectAnchors({ root, scroller, scale: 2 });
   // 検証
@@ -268,7 +313,10 @@ test("test_fractional_line_for_top_when_round_trip", async () => {
 test("test_top_inset_when_band", async () => {
   // 準備
   const { topInset } = await loadScroll();
-  const root = mountDocument("# 手引き\n\n## 導入\n\n段落\n", 390);
+  const root = mountDocument({
+    markdown: "# 手引き\n\n## 導入\n\n段落\n",
+    width: 390,
+  });
   const band = root.querySelector(".mdmark-side-toc") as HTMLElement;
   // 実行
   const inset = topInset({ root, scroller: pageScroller() });
@@ -281,7 +329,10 @@ test("test_top_inset_when_band", async () => {
 test("test_top_inset_when_scaled", async () => {
   // 準備
   const { topInset } = await loadScroll();
-  const root = mountDocument("# 手引き\n\n## 導入\n\n段落\n", 390);
+  const root = mountDocument({
+    markdown: "# 手引き\n\n## 導入\n\n段落\n",
+    width: 390,
+  });
   const band = root.querySelector(".mdmark-side-toc") as HTMLElement;
   // 実行
   const inset = topInset({ root, scroller: pageScroller(), scale: 2 });
@@ -294,7 +345,10 @@ test("test_top_inset_when_scaled", async () => {
 test("test_top_inset_when_wide", async () => {
   // 準備
   const { topInset } = await loadScroll();
-  const root = mountDocument("# 手引き\n\n## 導入\n\n段落\n", 1280);
+  const root = mountDocument({
+    markdown: "# 手引き\n\n## 導入\n\n段落\n",
+    width: 1280,
+  });
   // 実行
   const inset = topInset({ root, scroller: pageScroller() });
   // 検証
@@ -306,7 +360,7 @@ test("test_top_inset_when_wide", async () => {
 test("test_top_inset_when_no_side_toc", async () => {
   // 準備
   const { topInset } = await loadScroll();
-  const root = mountDocument("段落だけの文書\n", 390);
+  const root = mountDocument({ markdown: "段落だけの文書\n", width: 390 });
   // 実行
   const inset = topInset({ root, scroller: pageScroller() });
   // 検証

@@ -33,7 +33,7 @@ test("test_use_document_view", async () => {
     render: (message: ReturnType<typeof renderMessage>) => void;
   };
   view.useMdmark(mdmark as never);
-  view.render(renderMessage("# 本文"));
+  view.render(renderMessage({ markdown: "# 本文" }));
   rerender(<Probe />);
   rerender(<Probe />);
   const destroyedBeforeUnmount = record.destroy.mock.calls.length;

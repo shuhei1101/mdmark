@@ -15,12 +15,14 @@ test("test_render_diff_block", async () => {
     html: "<p>確認する項目は表のとおりです。</p>",
   });
   // 検証
-  const wrapper = findTag(html, "mdmark-diff-block");
+  const wrapper = findTag({ html, needle: "mdmark-diff-block" });
   expect(wrapper).toMatch(/^<div\b/);
   expect(wrapper).toContain('data-kind="add"');
-  const inner = innerHtml(html, "mdmark-diff-block");
+  const inner = innerHtml({ html, needle: "mdmark-diff-block" });
   expect(inner).toContain("追加:");
-  expect(outerHtml(inner, 'aria-hidden="true"')).toContain("+");
+  expect(outerHtml({ html: inner, needle: 'aria-hidden="true"' })).toContain(
+    "+",
+  );
   expect(inner).toContain("<p>確認する項目は表のとおりです。</p>");
 });
 
@@ -35,7 +37,9 @@ test("test_render_diff_block_when_deleted", async () => {
     html: '<p data-source-line="4">リリースの前日までに、変更履歴の下書きを用意しておきます。</p><h2 data-source-line="6" id="リリースの後">リリースの後</h2>',
   });
   // 検証
-  expect(findTag(html, "mdmark-diff-block")).toContain('data-kind="del"');
+  expect(findTag({ html, needle: "mdmark-diff-block" })).toContain(
+    'data-kind="del"',
+  );
   expect(html).toContain("削除:");
   expect(html).toContain("−");
   expect(html).not.toContain("data-source-line");
@@ -55,11 +59,11 @@ test("test_render_diff_block_when_row", async () => {
   });
   // 検証
   expect(html).toMatch(/^<tr\b/);
-  const row = findTag(html, "mdmark-diff-block");
+  const row = findTag({ html, needle: "mdmark-diff-block" });
   expect(row).toMatch(/^<tr\b/);
   expect(row).toContain('data-kind="del"');
   expect(html).not.toContain("<div");
-  const firstCell = outerHtml(html, "<td");
+  const firstCell = outerHtml({ html, needle: "<td" });
   expect(firstCell).toContain("削除:");
   expect(firstCell).toContain("−");
   expect(firstCell).toContain("配布物");

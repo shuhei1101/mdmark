@@ -144,28 +144,31 @@ test("test_load_server_prompts_when_prompt_missing", async () => {
   const { loadServerPrompts } = await loadMcp();
   const { PromptError } = await import("../../../../src/plugin/prompt.ts");
   const root = await createTempDir();
-  await writeFiles(root, {
-    "content/prompts/mcp/mdmark/instructions.yaml": stringify({
-      id: "mcp/mdmark/instructions",
-      name: "mdmark の MCP の instructions",
-      description: "mdmark の MCP サーバーの使用方法を伝える",
-      kind: "instructions",
-      lang: "ja",
-      vars: {
-        location: {
-          type: "string",
-          required: true,
-          description: "常駐サーバーが動いている場所",
-          example: "tmux のセッション s",
+  await writeFiles({
+    root,
+    files: {
+      "content/prompts/mcp/mdmark/instructions.yaml": stringify({
+        id: "mcp/mdmark/instructions",
+        name: "mdmark の MCP の instructions",
+        description: "mdmark の MCP サーバーの使用方法を伝える",
+        kind: "instructions",
+        lang: "ja",
+        vars: {
+          location: {
+            type: "string",
+            required: true,
+            description: "常駐サーバーが動いている場所",
+            example: "tmux のセッション s",
+          },
         },
-      },
-      parts: [
-        {
-          id: "location",
-          texts: [{ lang: "ja", text: "{{ location }}で動く\n" }],
-        },
-      ],
-    }),
+        parts: [
+          {
+            id: "location",
+            texts: [{ lang: "ja", text: "{{ location }}で動く\n" }],
+          },
+        ],
+      }),
+    },
   });
   // 実行・検証
   await expect(

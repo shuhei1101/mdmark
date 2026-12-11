@@ -142,7 +142,7 @@ test("test_decorate_tables", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     'data-kind="data" data-features="sort pin filter resize" data-filter="0:select"',
@@ -167,9 +167,9 @@ test("test_decorate_tables_when_range_not_closed", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /data-kind="data"/g)).toHaveLength(2);
+  expect(matches({ text: html, pattern: /data-kind="data"/g })).toHaveLength(2);
   expect(html).toContain("mdmark-syntax-warning");
   expect(html).toContain("&lt;!-- /table --&gt;");
 });
@@ -192,7 +192,7 @@ test("test_decorate_tables_when_features", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 囲みの属性
   expect(html).toContain(
     'data-features="sort pin filter resize count columns total copy rowlink"',
@@ -200,12 +200,12 @@ test("test_decorate_tables_when_features", () => {
   expect(html).toContain('data-hide="1"');
   expect(html).toContain('data-total="2:sum"');
   // 検証: 行の ID（見出しの ID `みかん` と重ならない）
-  const rowIds = findTags(html, "<tr")
+  const rowIds = findTags({ html, needle: "<tr" })
     .map((tag) => /\sid="([^"]*)"/.exec(tag)?.[1])
     .filter((id) => id !== undefined);
   expect(rowIds).toEqual(["りんご", "みかん-1", "みかん-2"]);
   // 検証: 先頭のセルの行へのリンク
-  const hrefs = findTags(html, "mdmark-row-anchor").map(
+  const hrefs = findTags({ html, needle: "mdmark-row-anchor" }).map(
     (tag) => /\shref="([^"]*)"/.exec(tag)?.[1],
   );
   expect(hrefs).toEqual(["#りんご", "#みかん-1", "#みかん-2"]);
@@ -228,9 +228,11 @@ test("test_decorate_tables_when_total_unreadable", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 警告は合計と平均の 2 つで、どちらも表の前にある
-  expect(matches(html, /<div class="mdmark-syntax-warning"/g)).toHaveLength(2);
+  expect(
+    matches({ text: html, pattern: /<div class="mdmark-syntax-warning"/g }),
+  ).toHaveLength(2);
   const table = html.indexOf('<div class="mdmark-table"');
   expect(table).toBeGreaterThan(0);
   expect(html.lastIndexOf("mdmark-syntax-warning")).toBeLessThan(table);
@@ -258,7 +260,7 @@ test("test_decorate_tables_when_total_readable", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-syntax-warning");
 });
@@ -268,7 +270,7 @@ test("test_decorate_tables_when_feature_off", () => {
   // 準備
   const markdown = "## 変数\n\n| 列 |\n| --- |\n| x |\n";
   // 実行
-  const { html } = renderDoc(markdown, { table: false });
+  const { html } = renderDoc({ markdown, features: { table: false } });
   // 検証
   expect(html).toMatch(/<table tabindex="0" aria-label="[^"]*">/);
   expect(html).not.toContain("mdmark-table");
@@ -299,7 +301,7 @@ test("test_decorate_tables_when_collapse_title", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<details class="mdmark-table-details"><summary>表（3 行）</summary>',
@@ -333,25 +335,38 @@ test("test_decorate_tables_when_row_detail_has_table", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 親の囲みの外に行が出ない
-  const parent = outerHtml(html, 'data-kind="data"');
+  const parent = outerHtml({ html, needle: 'data-kind="data"' });
   expect(html.slice(html.indexOf(parent) + parent.length)).not.toContain("<tr");
   // 検証: 親の行のセルの列名が親の表の見出しになり、行の数と行へのリンクが親の行だけになる
-  const parentTable = outerHtml(parent, "<table ");
+  const parentTable = outerHtml({ html: parent, needle: "<table " });
   expect(parentTable).toContain('<td data-label="数量">2</td>');
-  expect(matches(parentTable, /data-label="名前"/g)).toHaveLength(2);
-  expect(matches(parentTable, /data-label="数量"/g)).toHaveLength(2);
+  expect(
+    matches({ text: parentTable, pattern: /data-label="名前"/g }),
+  ).toHaveLength(2);
+  expect(
+    matches({ text: parentTable, pattern: /data-label="数量"/g }),
+  ).toHaveLength(2);
   expect(parent).toContain("<summary>表（2 行）</summary>");
-  expect(findTags(parentTable, 'id="todo"')).toHaveLength(1);
-  expect(findTags(parentTable, 'id="done"')).toHaveLength(1);
+  expect(findTags({ html: parentTable, needle: 'id="todo"' })).toHaveLength(1);
+  expect(findTags({ html: parentTable, needle: 'id="done"' })).toHaveLength(1);
   // 検証: 詳細の行の中の表は既定の種類の囲みに入り、中の表の見出しで列名を付け、行のリンクを持たない
-  const nested = outerHtml(parentTable, 'data-kind="default"');
-  expect(matches(nested, /data-label="引数"/g)).toHaveLength(1);
-  expect(matches(nested, /data-label="値"/g)).toHaveLength(1);
-  expect(findTags(nested, "<tr").filter((tag) => tag.includes(" id="))).toEqual(
-    [],
+  const nested = outerHtml({
+    html: parentTable,
+    needle: 'data-kind="default"',
+  });
+  expect(matches({ text: nested, pattern: /data-label="引数"/g })).toHaveLength(
+    1,
   );
+  expect(matches({ text: nested, pattern: /data-label="値"/g })).toHaveLength(
+    1,
+  );
+  expect(
+    findTags({ html: nested, needle: "<tr" }).filter((tag) =>
+      tag.includes(" id="),
+    ),
+  ).toEqual([]);
   // 検証: 数として読み込めない値の警告が無い
   expect(html).not.toContain("mdmark-syntax-warning");
 });
@@ -375,14 +390,18 @@ test("test_decorate_tables_when_row_detail_has_table_without_mark", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 親の表が既定の種類の囲みに入り、Done の行が親の表の中にある
-  const parent = outerHtml(html, 'data-kind="default"');
+  const parent = outerHtml({ html, needle: 'data-kind="default"' });
   expect(html.slice(html.indexOf(parent) + parent.length)).not.toContain("<tr");
-  const parentTable = outerHtml(parent, "<table ");
+  const parentTable = outerHtml({ html: parent, needle: "<table " });
   expect(parentTable).toContain('<td data-label="説明">b</td>');
-  expect(matches(parentTable, /data-label="名前"/g)).toHaveLength(2);
-  expect(matches(parentTable, /data-label="説明"/g)).toHaveLength(2);
+  expect(
+    matches({ text: parentTable, pattern: /data-label="名前"/g }),
+  ).toHaveLength(2);
+  expect(
+    matches({ text: parentTable, pattern: /data-label="説明"/g }),
+  ).toHaveLength(2);
 });
 
 // 行の詳細の中の表には、その表を囲む表のマーカーだけを当て、外の表のマーカーの指定を適用しない（正常系）
@@ -420,9 +439,9 @@ test("test_decorate_tables_when_row_detail_has_marked_table", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 親の表は外の表のマーカー、1 つ目の中の表は中のマーカー、2 つ目の中の表は既定の種類になる
-  const wrappers = findTags(html, 'class="mdmark-table"');
+  const wrappers = findTags({ html, needle: 'class="mdmark-table"' });
   expect(wrappers).toHaveLength(3);
   expect(wrappers[0]).toContain('data-kind="data"');
   expect(wrappers[0]).toContain('data-filter="0:select"');
@@ -450,16 +469,19 @@ test("test_decorate_tables_when_colors", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 金額の列の見出しと 2 つのセル
-  const highlighted = findTags(html, "mdmark-col-highlight");
+  const highlighted = findTags({ html, needle: "mdmark-col-highlight" });
   expect(highlighted.filter((tag) => tag.startsWith("<th"))).toHaveLength(1);
   expect(highlighted.filter((tag) => tag.startsWith("<td"))).toHaveLength(2);
   for (const tag of highlighted) {
     expect(tag).toContain('data-color="blue"');
   }
   // 検証: 本文の行の色
-  const rows = matches(html, /<tr\b[^>]*data-color="[a-z]+"[^>]*>/g);
+  const rows = matches({
+    text: html,
+    pattern: /<tr\b[^>]*data-color="[a-z]+"[^>]*>/g,
+  });
   expect(rows.map((row) => /data-color="([a-z]+)"/.exec(row)?.[1])).toEqual([
     "green",
     "red",
@@ -483,23 +505,23 @@ test("test_decorate_tables_when_columns_specified", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 囲みの属性
-  const wrapper = findTags(html, 'class="mdmark-table"')[0] ?? "";
+  const wrapper = findTags({ html, needle: 'class="mdmark-table"' })[0] ?? "";
   expect(wrapper).toContain('data-pin="1"');
   expect(wrapper).toContain('data-check="3"');
   // 検証: 広く取る列と真偽値の列の class
-  const wide = findTags(html, "mdmark-wide");
+  const wide = findTags({ html, needle: "mdmark-wide" });
   expect(wide.filter((tag) => tag.startsWith("<th"))).toHaveLength(1);
   expect(wide.filter((tag) => tag.startsWith("<td"))).toHaveLength(3);
-  const centered = findTags(html, "mdmark-align-center");
+  const centered = findTags({ html, needle: "mdmark-align-center" });
   expect(centered.filter((tag) => tag.startsWith("<th"))).toHaveLength(1);
   expect(centered.filter((tag) => tag.startsWith("<td"))).toHaveLength(3);
   // 検証: 真偽値のセル
-  const checkCells = matches(
-    html,
-    /<td\b[^>]*mdmark-align-center[^>]*>[\s\S]*?<\/td>/g,
-  );
+  const checkCells = matches({
+    text: html,
+    pattern: /<td\b[^>]*mdmark-align-center[^>]*>[\s\S]*?<\/td>/g,
+  });
   expect(checkCells).toHaveLength(3);
   const [yes = "", no = "", other = ""] = checkCells;
   expect(yes).toContain('data-value="true"');
@@ -531,9 +553,9 @@ test("test_decorate_tables_when_long_columns", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const wrapper = findTags(html, 'class="mdmark-table"')[0] ?? "";
+  const wrapper = findTags({ html, needle: 'class="mdmark-table"' })[0] ?? "";
   expect(wrapper).toContain('data-long="1 3"');
   expect(wrapper).toContain('data-width="1:20-30 3:-12"');
   expect(wrapper).toContain('data-filter="0:select 1:text 3:select"');
@@ -554,12 +576,12 @@ test("test_decorate_tables_when_nowrap_long_column", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const wrapper = findTags(html, 'class="mdmark-table"')[0] ?? "";
+  const wrapper = findTags({ html, needle: 'class="mdmark-table"' })[0] ?? "";
   expect(wrapper).toContain('data-long="1"');
   expect(wrapper).toContain('data-filter="1:text"');
-  const wideTags = findTags(html, "mdmark-wide");
+  const wideTags = findTags({ html, needle: "mdmark-wide" });
   expect(wideTags.filter((tag) => tag.startsWith("<th"))).toHaveLength(1);
   expect(wideTags.filter((tag) => tag.startsWith("<td"))).toHaveLength(1);
 });
@@ -710,32 +732,32 @@ test("test_decorate_tables_when_cells_merged", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const marked = outerHtml(html, 'data-kind="data"');
+  const marked = outerHtml({ html, needle: 'data-kind="data"' });
   const thead = marked.slice(
     marked.indexOf("<thead"),
     marked.indexOf("</thead>"),
   );
-  expect(matches(thead, /<tr/g)).toHaveLength(2);
+  expect(matches({ text: thead, pattern: /<tr/g })).toHaveLength(2);
   const firstRow = thead.slice(0, thead.indexOf("</tr>"));
-  const headCells = findTags(firstRow, "<th").filter(
+  const headCells = findTags({ html: firstRow, needle: "<th" }).filter(
     (tag) => !tag.startsWith("<thead"),
   );
   expect(headCells[1]).toContain('colspan="2"');
   expect(headCells[1]).toContain('scope="colgroup"');
   expect(firstRow).not.toContain("&lt;&lt;");
   const tbody = marked.slice(marked.indexOf("<tbody"));
-  const rowHeads = findTags(tbody, '<th scope="row"');
+  const rowHeads = findTags({ html: tbody, needle: '<th scope="row"' });
   expect(rowHeads).toHaveLength(3);
   expect(rowHeads[0]).toContain('rowspan="3"');
   for (const cell of rowHeads.slice(1)) {
     expect(cell).toContain('data-merge="up"');
     expect(cell).toContain("hidden");
   }
-  expect(matches(tbody, /<th[^>]*data-merge="up"[^>]*>A<\/th>/g)).toHaveLength(
-    2,
-  );
+  expect(
+    matches({ text: tbody, pattern: /<th[^>]*data-merge="up"[^>]*>A<\/th>/g }),
+  ).toHaveLength(2);
   expect(marked).toContain('data-merge-columns="0"');
   const plain = html.slice(html.lastIndexOf("<table"));
   expect(plain).toContain("^^");
@@ -760,9 +782,9 @@ test("test_decorate_tables_when_merge_invalid", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const warnings = findTags(html, 'class="mdmark-syntax-warning"');
+  const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });
   expect(warnings).toHaveLength(1);
   const warning = html.slice(
     html.indexOf("mdmark-syntax-warning"),
@@ -773,7 +795,7 @@ test("test_decorate_tables_when_merge_invalid", () => {
   expect(warning).toContain("&lt;&lt;");
   const table = html.slice(html.indexOf("<table"));
   const thead = table.slice(table.indexOf("<thead"), table.indexOf("</thead>"));
-  expect(matches(thead, /<tr/g)).toHaveLength(1);
+  expect(matches({ text: thead, pattern: /<tr/g })).toHaveLength(1);
   expect(table).toContain("^^");
   expect(table).toContain("&lt;&lt;");
   expect(table).not.toContain("rowspan");
@@ -969,9 +991,9 @@ test("test_decorate_tables_when_no_sort", () => {
     ),
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const wrappers = findTags(html, 'class="mdmark-table"');
+  const wrappers = findTags({ html, needle: 'class="mdmark-table"' });
   expect(wrappers).toHaveLength(5);
   const [a, b, c, d, e] = wrappers.map((wrapper) => wrapper ?? "");
   expect(a).toContain('data-no-sort="2"');
@@ -1005,9 +1027,12 @@ test("test_decorate_tables_when_view_long_column", () => {
     }),
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const [viewA = "", viewB = ""] = findTags(html, 'class="mdmark-table"');
+  const [viewA = "", viewB = ""] = findTags({
+    html,
+    needle: 'class="mdmark-table"',
+  });
   expect(viewA).toMatch(/data-features="[^"]*\bsort\b/);
   expect(viewA).toContain('data-long="2"');
   expect(viewA).toContain('data-no-sort="2"');
@@ -1080,9 +1105,9 @@ test("test_decorate_tables_when_sort_order", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 表 A だけが data-sort-order を持つ
-  const wrappers = findTags(html, 'class="mdmark-table"');
+  const wrappers = findTags({ html, needle: 'class="mdmark-table"' });
   expect(wrappers).toHaveLength(5);
   const [a = "", ...rest] = wrappers;
   const sortOrder = a.match(/data-sort-order="([^"]*)"/)?.[1] ?? "";
@@ -1101,7 +1126,7 @@ test("test_decorate_tables_when_sort_order", () => {
         (segment.match(/class="mdmark-syntax-warning"/g) ?? []).length,
     );
   expect(warned).toEqual([0, 1, 1, 0, 0]);
-  expect(matches(plainText(html), /columns\.状態\.sort_order/g)).toHaveLength(
-    2,
-  );
+  expect(
+    matches({ text: plainText(html), pattern: /columns\.状態\.sort_order/g }),
+  ).toHaveLength(2);
 });

@@ -14,15 +14,17 @@ test("test_render_image_opener", async () => {
     img: '<img src="a.png" alt="売上">',
   });
   // 検証
-  const button = findTag(html, 'class="mdmark-image-open"');
+  const button = findTag({ html, needle: 'class="mdmark-image-open"' });
   expect(button.startsWith("<button")).toBe(true);
   expect(button).toContain('aria-label="画像を拡大: 売上&lt;推移&gt;"');
-  const inner = innerHtml(html, 'class="mdmark-image-open"');
+  const inner = innerHtml({ html, needle: 'class="mdmark-image-open"' });
   expect(inner).toContain('<img src="a.png" alt="売上">');
   expect(inner).toContain(
     '<span class="mdmark-image-open-icon" aria-hidden="true">',
   );
-  expect(innerHtml(html, 'class="mdmark-image-open-icon"')).toContain("<svg");
+  expect(
+    innerHtml({ html, needle: 'class="mdmark-image-open-icon"' }),
+  ).toContain("<svg");
 });
 
 // icon が false ならアイコンを配置しない（正常系）
@@ -36,7 +38,7 @@ test("test_render_image_opener_when_no_icon", async () => {
     icon: false,
   });
   // 検証
-  expect(innerHtml(html, 'class="mdmark-image-open"')).toBe(
+  expect(innerHtml({ html, needle: 'class="mdmark-image-open"' })).toBe(
     '<img src="a.gif" alt="ビルド">',
   );
   expect(html).not.toContain("mdmark-image-open-icon");
@@ -60,7 +62,7 @@ test("test_render_image_figure", async () => {
       '<figure class="mdmark-figure mdmark-image" data-align="center" style="--mdmark-image-width: 300px">',
     ),
   ).toBe(true);
-  expect(innerHtml(html, 'class="mdmark-image-open"')).toContain(
+  expect(innerHtml({ html, needle: 'class="mdmark-image-open"' })).toContain(
     'src="screen-light.svg"',
   );
   expect(html).toContain(
@@ -81,9 +83,11 @@ test("test_render_image_figure_when_render", async () => {
     gif: true,
   });
   // 検証
-  expect(findTags(html, "<button")).toHaveLength(0);
-  expect(findTag(html, "<figure")).toMatch(/class="[^"]*\bmdmark-only-dark\b/);
-  expect(findTag(html, "<img")).toContain("data-gif");
+  expect(findTags({ html, needle: "<button" })).toHaveLength(0);
+  expect(findTag({ html, needle: "<figure" })).toMatch(
+    /class="[^"]*\bmdmark-only-dark\b/,
+  );
+  expect(findTag({ html, needle: "<img" })).toContain("data-gif");
 });
 
 // lightbox が false ならボタンで包まない（正常系）
@@ -98,8 +102,8 @@ test("test_render_image_figure_when_no_lightbox", async () => {
     lightbox: false,
   });
   // 検証
-  expect(findTags(html, "<button")).toHaveLength(0);
-  expect(findTag(html, "<img")).toContain("data-nolightbox");
+  expect(findTags({ html, needle: "<button" })).toHaveLength(0);
+  expect(findTag({ html, needle: "<img" })).toContain("data-nolightbox");
 });
 
 // サブ図の番号と id を付ける（正常系）
@@ -115,8 +119,10 @@ test("test_render_image_figure_when_sub_figure", async () => {
     label: "図 2b",
   });
   // 検証
-  expect(findTag(html, "<figure")).toContain('id="fig-schemes-b"');
-  expect(innerHtml(html, "<figcaption")).toBe("<b>図 2b</b>暗い配色");
+  expect(findTag({ html, needle: "<figure" })).toContain('id="fig-schemes-b"');
+  expect(innerHtml({ html, needle: "<figcaption" })).toBe(
+    "<b>図 2b</b>暗い配色",
+  );
 });
 
 // 高さの上限と data-fixed-width を付ける（正常系）
@@ -136,10 +142,10 @@ test("test_render_image_figure_when_max_height", async () => {
     fixedWidth: true,
   });
   // 検証
-  const limitedFigure = findTag(limited, "<figure");
+  const limitedFigure = findTag({ html: limited, needle: "<figure" });
   expect(limitedFigure).toContain("--mdmark-media-max-height: 40dvh");
   expect(limitedFigure).not.toContain("data-fixed-width");
-  const fixedFigure = findTag(fixed, "<figure");
+  const fixedFigure = findTag({ html: fixed, needle: "<figure" });
   expect(fixedFigure).toContain("data-fixed-width");
   expect(fixedFigure).toContain("--mdmark-image-width: 400px");
 });

@@ -24,7 +24,7 @@ const setUp = async () => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: ER, data: ER_DATA })).html,
+    renderDoc({ markdown: mapRange({ mermaid: ER, data: ER_DATA }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -38,12 +38,12 @@ const setUp = async () => {
 };
 
 /** テーブルのノード */
-const tableOf = (root: HTMLElement, name: string) =>
+const tableOf = ({ root, name }: { root: HTMLElement; name: string }) =>
   root.querySelector<HTMLElement>(`[data-node="${name}"]`) as HTMLElement;
 
 /** テーブルの種類の行を押して選ぶ（4px 未満の動きで離す） */
-const select = (root: HTMLElement, name: string) => {
-  const head = tableOf(root, name).querySelector<HTMLElement>(
+const select = ({ root, name }: { root: HTMLElement; name: string }) => {
+  const head = tableOf({ root, name }).querySelector<HTMLElement>(
     ".mdmark-diagram-node-kind",
   ) as HTMLElement;
   const box = head.getBoundingClientRect();
@@ -63,7 +63,7 @@ test("test_attach_map_er", async () => {
   // 準備・実行
   const root = await setUp();
   // 検証
-  const order = tableOf(root, "注文");
+  const order = tableOf({ root, name: "注文" });
   expect(order.querySelectorAll(".map-er-column")).toHaveLength(8);
   const { MAP_ER } = await loadParts();
   const rows = [...order.querySelectorAll<HTMLElement>(".map-er-column")];
@@ -91,11 +91,13 @@ test("test_attach_map_er_when_path_selected", async () => {
   // 準備
   const root = await setUp();
   // 実行
-  select(root, "顧客");
-  select(root, "明細");
+  select({ root, name: "顧客" });
+  select({ root, name: "明細" });
   // 検証
   expect(root.querySelectorAll("button.map-er-fanout")).toHaveLength(3);
-  expect(tableOf(root, "支払い").classList.contains("map-dim")).toBe(true);
+  expect(tableOf({ root, name: "支払い" }).classList.contains("map-dim")).toBe(
+    true,
+  );
 });
 
 // 列を閉じる（正常系）
@@ -103,11 +105,11 @@ test("test_attach_map_er_when_columns_collapsed", async () => {
   // 準備
   const root = await setUp();
   // 実行
-  tableOf(root, "注文")
+  tableOf({ root, name: "注文" })
     .querySelector<HTMLButtonElement>("button.map-er-toggle")
     ?.click();
   // 検証
-  const order = tableOf(root, "注文");
+  const order = tableOf({ root, name: "注文" });
   expect(order.querySelectorAll(".map-er-column")).toHaveLength(0);
   const toggle = order.querySelector<HTMLButtonElement>("button.map-er-toggle");
   expect(toggle?.textContent).toBe("");
@@ -129,13 +131,13 @@ test("test_attach_map_er_when_relayout_column_tip", async () => {
   // 準備
   const root = await setUp();
   const toggleOf = () =>
-    tableOf(root, "注文").querySelector<HTMLButtonElement>(
+    tableOf({ root, name: "注文" }).querySelector<HTMLButtonElement>(
       "button.map-er-toggle",
     );
   toggleOf()?.click();
   toggleOf()?.click();
   // 実行
-  const note = tableOf(root, "注文").querySelector<HTMLButtonElement>(
+  const note = tableOf({ root, name: "注文" }).querySelector<HTMLButtonElement>(
     '[data-column="状態"] button.map-er-note',
   ) as HTMLButtonElement;
   note.focus();

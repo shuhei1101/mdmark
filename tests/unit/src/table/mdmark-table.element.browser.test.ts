@@ -113,10 +113,13 @@ const shownKeys = (element: HTMLElement): string[] => {
 };
 
 /** 列の見出しの並べ替えのボタン */
-const sortButton = (
-  element: HTMLElement,
-  column: number,
-): HTMLButtonElement => {
+const sortButton = ({
+  element,
+  column,
+}: {
+  element: HTMLElement;
+  column: number;
+}): HTMLButtonElement => {
   const button = element
     .querySelectorAll<HTMLTableCellElement>("thead th")
     [column]?.querySelector<HTMLButtonElement>(".mdmark-sort");
@@ -127,7 +130,13 @@ const sortButton = (
 };
 
 /** 状態の列の絞り込みで値を 1 つ選ぶ */
-const filterState = (element: HTMLElement, value: string): void => {
+const filterState = ({
+  element,
+  value,
+}: {
+  element: HTMLElement;
+  value: string;
+}): void => {
   element.querySelector<HTMLButtonElement>(".mdmark-filter")?.click();
   const drawer = element.querySelector<HTMLElement>(
     ".mdmark-filter-drawer:not([hidden])",
@@ -179,7 +188,7 @@ test("test_disconnected_callback", async () => {
   const whileRemoved = shownKeys(element);
   parent?.append(element);
   await flush();
-  sortButton(element, 3).click();
+  sortButton({ element, column: 3 }).click();
   // 検証
   expect(whileRemoved).toEqual(["R1", "R2", "R3", "R4", "R5"]);
   expect(shownKeys(element)).toEqual(["R2", "R5", "R1", "R3", "R4"]);
@@ -255,8 +264,8 @@ test("test_render_now_when_rows_reassigned", async () => {
   element.columns = columns();
   element.rows = rows();
   await flush();
-  sortButton(element, 3).click();
-  filterState(element, "進行中");
+  sortButton({ element, column: 3 }).click();
+  filterState({ element, value: "進行中" });
   // 実行
   element.rows = [
     ...rows(),
@@ -449,7 +458,7 @@ test("test_render_now_when_state_assigned", async () => {
   expect(shownKeys(element)).toEqual(["R2", "R3"]);
   expect(element.state).toEqual(assignedState());
   // 実行
-  sortButton(element, 0).click();
+  sortButton({ element, column: 0 }).click();
   // 検証
   expect(details).toHaveLength(1);
   expect(Object.keys(details[0] as object).sort()).toEqual(
@@ -466,7 +475,7 @@ const createKeyedTable = (
 ): TableElement => {
   const element = createTable();
   element.columns = columns();
-  element.rows = rows().map((row, index) => ({
+  element.rows = rows().map((...[row, index]) => ({
     ...row,
     key: `T-${index + 1}`,
   }));
@@ -475,7 +484,13 @@ const createKeyedTable = (
 };
 
 /** 入力行を開き、行のキーを入れて「追加」を押す */
-const submitKey = (element: HTMLElement, key: string): void => {
+const submitKey = ({
+  element,
+  key,
+}: {
+  element: HTMLElement;
+  key: string;
+}): void => {
   if (!element.querySelector(".mdmark-table-add-input")) {
     element
       .querySelector<HTMLButtonElement>(".mdmark-table-add-button")
@@ -518,19 +533,19 @@ test("test_render_now_when_row_added_with_key", async () => {
     }
   });
   // 実行・検証: 空のキー
-  submitKey(element, "");
+  submitKey({ element, key: "" });
   expect(details).toHaveLength(0);
   expect(addError(element)).toBe(
     "行のキーが空のため追加できませんでした。行のキーを入力してください。",
   );
   // 実行・検証: 既にあるキー
-  submitKey(element, "T-3");
+  submitKey({ element, key: "T-3" });
   expect(details).toHaveLength(0);
   expect(addError(element)).toBe(
     "行のキー T-3 は既にあるため追加できませんでした。別のキーを入力してください。",
   );
   // 実行・検証: 取り消される
-  submitKey(element, "T-6");
+  submitKey({ element, key: "T-6" });
   expect(details).toEqual([
     { key: "T-6", values: { title: "", state: "", owner: "", updated: "" } },
   ]);
@@ -576,7 +591,7 @@ test("test_render_now_when_add_input_skipped", async () => {
       ".mdmark-table-add-input input.mdmark-table-add-value",
     ),
   ].map((input) => input.closest("label")?.textContent?.trim() ?? "");
-  submitKey(element, "T-6");
+  submitKey({ element, key: "T-6" });
   // 検証
   expect(labels).toEqual(["タイトル", "状態", "担当", "更新日"]);
   expect(element.querySelectorAll("thead th")).toHaveLength(5);
@@ -598,7 +613,7 @@ test("test_render_now_when_validate_key_throws", async () => {
   const added = vi.fn();
   element.addEventListener("mdmark-row-add", added);
   // 実行
-  submitKey(element, "T-6");
+  submitKey({ element, key: "T-6" });
   // 検証
   expect(added).not.toHaveBeenCalled();
   expect(element.querySelector(".mdmark-table-add-input")).not.toBeNull();
@@ -613,7 +628,7 @@ test("test_focus_row", async () => {
   await loadElement();
   const element = createTable() as StatefulTable;
   element.columns = columns();
-  element.rows = rows().map((row, index) => ({
+  element.rows = rows().map((...[row, index]) => ({
     ...row,
     key: `T-${index + 1}`,
   }));
@@ -628,7 +643,13 @@ test("test_focus_row", async () => {
 });
 
 /** セルの文字の `offset` 文字目の前を座標つきで押す */
-const clickBefore = (cell: HTMLElement, offset: number): void => {
+const clickBefore = ({
+  cell,
+  offset,
+}: {
+  cell: HTMLElement;
+  offset: number;
+}): void => {
   const node = [...cell.childNodes].find(
     (child) => child.nodeType === Node.TEXT_NODE,
   );
@@ -668,7 +689,7 @@ test("test_render_now_when_edit_caret", async () => {
       : row,
   );
   await flush();
-  const cellOf = (key: string, column: number) => {
+  const cellOf = ({ key, column }: { key: string; column: number }) => {
     const row = bodyRows(element).find((tr) => tr.dataset.key === key);
     const cell = row?.children[column];
     if (!(cell instanceof HTMLElement)) {
@@ -677,14 +698,14 @@ test("test_render_now_when_edit_caret", async () => {
     return cell;
   };
   // 実行
-  clickBefore(cellOf("R2", 2), 2);
-  const owner = cellOf("R2", 2).querySelector("input");
+  clickBefore({ cell: cellOf({ key: "R2", column: 2 }), offset: 2 });
+  const owner = cellOf({ key: "R2", column: 2 }).querySelector("input");
   const ownerSelection = [owner?.selectionStart, owner?.selectionEnd];
   owner?.dispatchEvent(
     new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
   );
-  clickBefore(cellOf("R2", 3), 2);
-  const updated = cellOf("R2", 3).querySelector("input");
+  clickBefore({ cell: cellOf({ key: "R2", column: 3 }), offset: 2 });
+  const updated = cellOf({ key: "R2", column: 3 }).querySelector("input");
   // 検証
   expect(ownerSelection).toEqual([2, 2]);
   expect([updated?.selectionStart, updated?.selectionEnd]).toEqual([
@@ -713,9 +734,9 @@ test("test_render_now_when_key_messages_given", async () => {
     details.push((event as CustomEvent).detail);
   });
   // 実行
-  submitKey(element, "");
+  submitKey({ element, key: "" });
   const empty = addError(element);
-  submitKey(element, "R1");
+  submitKey({ element, key: "R1" });
   const duplicated = addError(element);
   // 検証
   expect([empty, duplicated]).toEqual([

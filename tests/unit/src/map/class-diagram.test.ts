@@ -120,12 +120,14 @@ test("test_class_part_inputs", async () => {
   expect(closed.ends.filter((end) => end.shape !== undefined)).toHaveLength(6);
   expect(closed.ends.filter((end) => end.card !== undefined)).toHaveLength(2);
   expect(closed.ends.some((end) => end.wire === "r7" && end.shape)).toBe(false);
-  const heightOf = (inputs: typeof open, id: string) =>
+  const heightOf = ({ inputs, id }: { inputs: typeof open; id: string }) =>
     inputs.overrides[id]?.size?.h ?? Number.NaN;
-  expect(heightOf(closed, "基本図形")).toBeLessThan(heightOf(open, "基本図形"));
+  expect(heightOf({ inputs: closed, id: "基本図形" })).toBeLessThan(
+    heightOf({ inputs: open, id: "基本図形" }),
+  );
   // 描画器はメンバー 2 行（属性 1・メソッド 1）と区切り線 2 本の分だけ、閉じたクラスより高い
-  expect(heightOf(open, "描画器")).toBeGreaterThan(
-    heightOf(closed, "基本図形"),
+  expect(heightOf({ inputs: open, id: "描画器" })).toBeGreaterThan(
+    heightOf({ inputs: closed, id: "基本図形" }),
   );
   expect(open.classes.find((item) => item.id === "図形")?.annotation).toBe(
     "interface",

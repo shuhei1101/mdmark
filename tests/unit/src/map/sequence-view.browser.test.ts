@@ -34,7 +34,7 @@ const setUp = async () => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: SEQUENCE })).html,
+    renderDoc({ markdown: mapRange({ mermaid: SEQUENCE }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -178,12 +178,14 @@ test("test_attach_map_sequence_when_actor_default", async () => {
   const { resolveConfig } = await loadConfig();
   const mermaid =
     "sequenceDiagram\n  actor U as 読者\n  participant P\n  U->>P: 開く\n";
-  const iconOf = (root: HTMLElement, id: string) =>
+  const iconOf = ({ root, id }: { root: HTMLElement; id: string }) =>
     root
       .querySelector(`[data-participant="${id}"] .mdmark-map-icon`)
       ?.getAttribute("data-icon") ?? null;
   const attachWith = (kinds: Record<string, { icon: string }>) => {
-    const root = createRootFromHtml(renderDoc(mapRange({ mermaid })).html);
+    const root = createRootFromHtml(
+      renderDoc({ markdown: mapRange({ mermaid }) }).html,
+    );
     const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
     handles.push(
       attachMapSequence({
@@ -198,9 +200,9 @@ test("test_attach_map_sequence_when_actor_default", async () => {
   const withoutActor = attachWith({});
   const withActor = attachWith({ actor: { icon: "smile" } });
   // 検証
-  expect(iconOf(withoutActor, "U")).toBe("user");
-  expect(iconOf(withoutActor, "P")).toBeNull();
-  expect(iconOf(withActor, "U")).toBe("smile");
+  expect(iconOf({ root: withoutActor, id: "U" })).toBe("user");
+  expect(iconOf({ root: withoutActor, id: "P" })).toBeNull();
+  expect(iconOf({ root: withActor, id: "U" })).toBe("smile");
   // 人のアイコンは種類の行に svg で描かれる
   expect(
     withoutActor.querySelector(
@@ -224,7 +226,13 @@ const dimmedKeys = (root: HTMLElement): string[] =>
     .sort();
 
 /** 参加者を押して選び、Esc で解いて、選んだときに薄くした要素を返却する */
-const dimmedWhenSelected = (root: HTMLElement, id: string): string[] => {
+const dimmedWhenSelected = ({
+  root,
+  id,
+}: {
+  root: HTMLElement;
+  id: string;
+}): string[] => {
   const head = root.querySelector<HTMLElement>(
     `.map-participant[data-participant="${id}"]`,
   ) as HTMLElement;
@@ -247,11 +255,15 @@ const messageCountOf = async (id: string): Promise<number> => {
 };
 
 /** ポインターの出来事を発火する */
-const point = (
-  target: Element,
-  type: "pointerover" | "pointerout",
-  options: { pointerType?: string; relatedTarget?: Element | null } = {},
-) =>
+const point = ({
+  target,
+  type,
+  options = {},
+}: {
+  target: Element;
+  type: "pointerover" | "pointerout";
+  options?: { pointerType?: string; relatedTarget?: Element | null };
+}) =>
   target.dispatchEvent(
     new PointerEvent(type, {
       bubbles: true,
@@ -261,23 +273,27 @@ const point = (
     }),
   );
 
-const lifelineHitOf = (root: HTMLElement, id: string) =>
+const lifelineHitOf = ({ root, id }: { root: HTMLElement; id: string }) =>
   root.querySelector(`.map-lifeline-hit[data-lifeline="${id}"]`) as Element;
-const headOf = (root: HTMLElement, id: string) =>
+const headOf = ({ root, id }: { root: HTMLElement; id: string }) =>
   root.querySelector(`.map-participant[data-participant="${id}"]`) as Element;
 
 // ライフラインのポインターの強調（正常系）
 test("test_attach_map_sequence_when_participant_hovered", async () => {
   // 準備
   const root = await setUp();
-  const expected = dimmedWhenSelected(root, "mount");
+  const expected = dimmedWhenSelected({ root, id: "mount" });
   const stored = JSON.stringify(states.get("1"));
-  const hit = lifelineHitOf(root, "mount");
+  const hit = lifelineHitOf({ root, id: "mount" });
   // 実行
-  point(hit, "pointerover");
+  point({ target: hit, type: "pointerover" });
   const hovered = dimmedKeys(root);
   const packets = root.querySelectorAll(".map-packets-hover").length;
-  point(hit, "pointerout", { relatedTarget: document.body });
+  point({
+    target: hit,
+    type: "pointerout",
+    options: { relatedTarget: document.body },
+  });
   // 検証
   expect(expected.length).toBeGreaterThan(0);
   expect(hovered).toEqual(expected);
@@ -291,15 +307,15 @@ test("test_attach_map_sequence_when_participant_hovered", async () => {
 test("test_attach_map_sequence_when_hovered_while_selected", async () => {
   // 準備
   const root = await setUp();
-  (headOf(root, "mount") as HTMLElement).click();
+  (headOf({ root, id: "mount" }) as HTMLElement).click();
   const before = dimmedKeys(root);
   // 実行
-  point(
-    root.querySelector(
+  point({
+    target: root.querySelector(
       '.map-participant[data-participant="layout"] .mdmark-diagram-node-hit',
     ) as Element,
-    "pointerover",
-  );
+    type: "pointerover",
+  });
   // 検証
   expect(dimmedKeys(root)).toEqual(before);
   expect(root.querySelector(".map-packets-hover")).toBeNull();
@@ -309,15 +325,19 @@ test("test_attach_map_sequence_when_hovered_while_selected", async () => {
 test("test_attach_map_sequence_when_hovered_after_unselect", async () => {
   // 準備
   const root = await setUp();
-  const expected = dimmedWhenSelected(root, "mount");
+  const expected = dimmedWhenSelected({ root, id: "mount" });
   // 実行: 箱を押して選び、もう一度押して解き、同じ箱にポインターを合わせる
-  point(headOf(root, "mount"), "pointerover");
-  (headOf(root, "mount") as HTMLElement).click();
-  (headOf(root, "mount") as HTMLElement).click();
-  point(headOf(root, "mount"), "pointerover");
+  point({ target: headOf({ root, id: "mount" }), type: "pointerover" });
+  (headOf({ root, id: "mount" }) as HTMLElement).click();
+  (headOf({ root, id: "mount" }) as HTMLElement).click();
+  point({ target: headOf({ root, id: "mount" }), type: "pointerover" });
   const afterUnselect = dimmedKeys(root);
-  point(headOf(root, "mount"), "pointerout", { relatedTarget: document.body });
-  point(headOf(root, "mount"), "pointerover");
+  point({
+    target: headOf({ root, id: "mount" }),
+    type: "pointerout",
+    options: { relatedTarget: document.body },
+  });
+  point({ target: headOf({ root, id: "mount" }), type: "pointerover" });
   // 検証
   expect(afterUnselect).toEqual([]);
   expect(dimmedKeys(root)).toEqual(expected);
@@ -328,7 +348,11 @@ test("test_attach_map_sequence_when_hovered_by_touch", async () => {
   // 準備
   const root = await setUp();
   // 実行
-  point(lifelineHitOf(root, "mount"), "pointerover", { pointerType: "touch" });
+  point({
+    target: lifelineHitOf({ root, id: "mount" }),
+    type: "pointerover",
+    options: { pointerType: "touch" },
+  });
   // 検証
   expect(dimmedKeys(root)).toEqual([]);
   expect(root.querySelector(".map-packets-hover")).toBeNull();
@@ -338,7 +362,7 @@ test("test_attach_map_sequence_when_hovered_by_touch", async () => {
 test("test_attach_map_sequence_when_hovered_on_name", async () => {
   // 準備
   const root = await setUp();
-  const expected = dimmedWhenSelected(root, "mount");
+  const expected = dimmedWhenSelected({ root, id: "mount" });
   const name = root.querySelector(
     '.map-participant[data-participant="mount"] .mdmark-diagram-node-name',
   ) as Element;
@@ -346,10 +370,10 @@ test("test_attach_map_sequence_when_hovered_on_name", async () => {
     '.map-participant[data-participant="mount"] .mdmark-diagram-node-hit',
   ) as Element;
   // 実行
-  point(name, "pointerover");
+  point({ target: name, type: "pointerover" });
   const onName = dimmedKeys(root);
-  point(hit, "pointerover");
-  point(hit, "pointerout", { relatedTarget: name });
+  point({ target: hit, type: "pointerover" });
+  point({ target: hit, type: "pointerout", options: { relatedTarget: name } });
   // 検証
   expect(onName).toEqual(expected);
   expect(dimmedKeys(root)).toEqual(expected);
@@ -359,15 +383,15 @@ test("test_attach_map_sequence_when_hovered_on_name", async () => {
 test("test_attach_map_sequence_when_hovered_after_escape", async () => {
   // 準備
   const root = await setUp();
-  (headOf(root, "mount") as HTMLElement).click();
+  (headOf({ root, id: "mount" }) as HTMLElement).click();
   // 実行
-  point(headOf(root, "mount"), "pointerover");
+  point({ target: headOf({ root, id: "mount" }), type: "pointerover" });
   root
     .querySelector(".mdmark-map figure")
     ?.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
-  point(headOf(root, "mount"), "pointerover");
+  point({ target: headOf({ root, id: "mount" }), type: "pointerover" });
   // 検証
   expect(dimmedKeys(root)).toEqual([]);
   expect(root.querySelector(".map-packets-hover")).toBeNull();
@@ -382,7 +406,9 @@ test("test_attach_map_sequence_when_list", async () => {
   const { resolveConfig } = await loadConfig();
   const mermaid =
     "sequenceDiagram\n  participant user as 利用側のページ\n  participant mount as mount\n  participant parse as 記法の読み取り\n  user->>mount: 設定と Markdown\n  mount->>parse: map の範囲\n  parse-->>mount: 読み取った図\n  mount-->>user: 描いた文書\n";
-  const root = createRootFromHtml(renderDoc(mapRange({ mermaid })).html);
+  const root = createRootFromHtml(
+    renderDoc({ markdown: mapRange({ mermaid }) }).html,
+  );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
     attachMapSequence({
@@ -416,7 +442,7 @@ test("test_attach_map_sequence_when_packet_style", async () => {
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
   const root = createRootFromHtml(
-    renderDoc(mapRange({ mermaid: SEQUENCE })).html,
+    renderDoc({ markdown: mapRange({ mermaid: SEQUENCE }) }).html,
   );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
@@ -431,7 +457,7 @@ test("test_attach_map_sequence_when_packet_style", async () => {
     }),
   );
   // 実行: mount の参加者の箱にポインターを乗せる
-  point(lifelineHitOf(root, "mount"), "pointerover");
+  point({ target: lifelineHitOf({ root, id: "mount" }), type: "pointerover" });
   // 検証
   const packets = root.querySelectorAll(".map-packets-hover .map-packet");
   expect(packets.length).toBeGreaterThan(0);
@@ -457,7 +483,7 @@ const pressStill = (element: Element): void => {
 };
 
 /** 参加者 `id` の箱 */
-const participantBox = (root: HTMLElement, id: string) =>
+const participantBox = ({ root, id }: { root: HTMLElement; id: string }) =>
   root.querySelector(`.map-participant[data-participant="${id}"]`) as Element;
 
 // 参加者を動かさずに押しても移動のボタンを出さない（正常系）
@@ -465,7 +491,7 @@ test("test_attach_map_sequence_when_click_without_drag", async () => {
   // 準備
   const root = await setUp();
   // 実行: 2 人目の参加者の箱を動かさずに押す
-  pressStill(participantBox(root, "mount"));
+  pressStill(participantBox({ root, id: "mount" }));
   // 検証: 選ばれ、移動のボタンも popover のメニューも無く、並び順が変わらない
   await vi.waitFor(() => {
     expect(saved().selected).toEqual(["mount"]);

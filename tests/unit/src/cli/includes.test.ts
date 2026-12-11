@@ -14,12 +14,15 @@ test("test_collect_includes", async () => {
   const root = await createTempDir();
   const markdown =
     '# 案内\n\n<!-- include: {"path": "共通/手順.md", "heading": "実行"} -->\n';
-  await writeFiles(root, {
-    "mdmark.config.yaml": "",
-    "docs/guide.md": markdown,
-    "docs/共通/手順.md":
-      '## 準備\n\nA\n\n## 実行\n\n<!-- include: {"path": "../../src/app.ts", "heading": "L1"} -->\n',
-    "src/app.ts": "export const a = 1;\n",
+  await writeFiles({
+    root,
+    files: {
+      "mdmark.config.yaml": "",
+      "docs/guide.md": markdown,
+      "docs/共通/手順.md":
+        '## 準備\n\nA\n\n## 実行\n\n<!-- include: {"path": "../../src/app.ts", "heading": "L1"} -->\n',
+      "src/app.ts": "export const a = 1;\n",
+    },
   });
   // 実行
   const result = await collectIncludes({
@@ -53,13 +56,16 @@ test("test_collect_includes_when_problems", async () => {
     '<!-- include: {"path": "a.md"} -->',
     "",
   ].join("\n");
-  await writeFiles(parent, {
-    "outside.md": "外\n",
-    "root/docs/guide.md": markdown,
-    "root/docs/共通/手順.md": "## 準備\n\nA\n",
-    "root/docs/src/app.ts": "1\n2\n3\n4\n5\n",
-    "root/docs/a.md": '<!-- include: {"path": "b.md"} -->\n',
-    "root/docs/b.md": '<!-- include: {"path": "a.md"} -->\n',
+  await writeFiles({
+    root: parent,
+    files: {
+      "outside.md": "外\n",
+      "root/docs/guide.md": markdown,
+      "root/docs/共通/手順.md": "## 準備\n\nA\n",
+      "root/docs/src/app.ts": "1\n2\n3\n4\n5\n",
+      "root/docs/a.md": '<!-- include: {"path": "b.md"} -->\n',
+      "root/docs/b.md": '<!-- include: {"path": "a.md"} -->\n',
+    },
   });
   // 実行
   const result = await collectIncludes({
@@ -96,10 +102,13 @@ test("test_collect_includes_when_legacy", async () => {
     '<!-- include: {"path": "共通/手順.md"} -->',
     "",
   ].join("\n");
-  await writeFiles(root, {
-    "mdmark.config.yaml": "",
-    "docs/guide.md": markdown,
-    "docs/共通/手順.md": "## 実行\n\nA\n",
+  await writeFiles({
+    root,
+    files: {
+      "mdmark.config.yaml": "",
+      "docs/guide.md": markdown,
+      "docs/共通/手順.md": "## 実行\n\nA\n",
+    },
   });
   // 実行
   const result = await collectIncludes({
@@ -119,10 +128,13 @@ test("test_collect_includes_when_heading_named", async () => {
   const root = await createTempDir();
   const markdown =
     '# 案内\n\n<!-- include: {"path": "共通/手順.md", "heading": "cleanup"} -->\n';
-  await writeFiles(root, {
-    "mdmark.config.yaml": "",
-    "docs/guide.md": markdown,
-    "docs/共通/手順.md": "## 準備\n\nA\n\n## 片付け {#cleanup}\n\nB\n",
+  await writeFiles({
+    root,
+    files: {
+      "mdmark.config.yaml": "",
+      "docs/guide.md": markdown,
+      "docs/共通/手順.md": "## 準備\n\nA\n\n## 片付け {#cleanup}\n\nB\n",
+    },
   });
   // 実行
   const result = await collectIncludes({

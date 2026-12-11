@@ -32,23 +32,29 @@ const stepsYaml = (lines: string[]): string => {
 };
 
 /** 一時フォルダのパッケージに `migrations/{バージョン}/` のファイルを配置する */
-const writeMigrations = async (
-  packageDir: string,
-  files: Record<string, string>,
-): Promise<void> => {
+const writeMigrations = async ({
+  packageDir,
+  files,
+}: {
+  packageDir: string;
+  files: Record<string, string>;
+}): Promise<void> => {
   const prefixed = Object.fromEntries(
     Object.entries(files).map(([path, text]) => [`migrations/${path}`, text]),
   );
-  await writeFiles(packageDir, prefixed);
+  await writeFiles({ root: packageDir, files: prefixed });
 };
 
 /** 設定だけを持つ当て先と、設定ファイルの絶対パスを作る */
-const createTarget = async (
-  config: string,
-  overrides?: Partial<MigrationTarget>,
-): Promise<{ dir: string; target: MigrationTarget }> => {
+const createTarget = async ({
+  config,
+  overrides,
+}: {
+  config: string;
+  overrides?: Partial<MigrationTarget>;
+}): Promise<{ dir: string; target: MigrationTarget }> => {
   const dir = await createTempDir();
-  await writeFiles(dir, { "mdmark.config.yaml": config });
+  await writeFiles({ root: dir, files: { "mdmark.config.yaml": config } });
   return {
     dir,
     target: {
@@ -212,12 +218,15 @@ test("test_load_migration_versions", async () => {
     "    from: legacy",
     "    to: renamed",
   ]);
-  await writeMigrations(packageDir, {
-    "v0.3.0/steps.yaml": body,
-    "v0.4.0/steps.yaml": body,
-    "v0.10.0/steps.yaml": body,
-    "next/steps.yaml": body,
-    "no-steps.yaml": "entries: []\n",
+  await writeMigrations({
+    packageDir,
+    files: {
+      "v0.3.0/steps.yaml": body,
+      "v0.4.0/steps.yaml": body,
+      "v0.10.0/steps.yaml": body,
+      "next/steps.yaml": body,
+      "no-steps.yaml": "entries: []\n",
+    },
   });
   // 実行
   const versions = await loadMigrationVersions({
@@ -237,13 +246,16 @@ test("test_load_migration_versions_when_steps_invalid", async () => {
   const { loadMigrationVersions } = await loadModule();
   const { CliError } = await loadMain();
   const packageDir = await createTempDir();
-  await writeMigrations(packageDir, {
-    "v0.4.0/steps.yaml": stepsYaml([
-      "  - description: op が無い",
-      "    file: config",
-      "    from: legacy",
-      "    to: renamed",
-    ]),
+  await writeMigrations({
+    packageDir,
+    files: {
+      "v0.4.0/steps.yaml": stepsYaml([
+        "  - description: op が無い",
+        "    file: config",
+        "    from: legacy",
+        "    to: renamed",
+      ]),
+    },
   });
   // 実行
   const result = loadMigrationVersions({
@@ -263,14 +275,17 @@ test("test_load_migration_versions_when_script_outside", async () => {
   const { loadMigrationVersions } = await loadModule();
   const { CliError } = await loadMain();
   const packageDir = await createTempDir();
-  await writeMigrations(packageDir, {
-    "v0.4.0/steps.yaml": stepsYaml([
-      "  - op: call",
-      "    description: 外のスクリプトを実行する",
-      "    script: ../x.mjs",
-      "    files: [config]",
-    ]),
-    "x.mjs": "process.exit(0);\n",
+  await writeMigrations({
+    packageDir,
+    files: {
+      "v0.4.0/steps.yaml": stepsYaml([
+        "  - op: call",
+        "    description: 外のスクリプトを実行する",
+        "    script: ../x.mjs",
+        "    files: [config]",
+      ]),
+      "x.mjs": "process.exit(0);\n",
+    },
   });
   // 実行
   const result = loadMigrationVersions({
@@ -470,7 +485,9 @@ test("test_step_files_when_no_index", async () => {
 test("test_apply_step", async () => {
   // 準備
   const { applyStep } = await loadModule();
-  const { dir, target } = await createTarget("legacy: 1\ntitle: タイトル\n");
+  const { dir, target } = await createTarget({
+    config: "legacy: 1\ntitle: タイトル\n",
+  });
   const version = createVersion([RENAME_STEP]);
   // 実行
   await applyStep({ step: RENAME_STEP, version, target });
@@ -483,9 +500,9 @@ test("test_apply_step", async () => {
 test("test_apply_step_keeps_flow_style", async () => {
   // 準備
   const { applyStep } = await loadModule();
-  const { dir, target } = await createTarget(
-    'legacy: 1\nbuild:\n  include: ["**/*.md"]\n',
-  );
+  const { dir, target } = await createTarget({
+    config: 'legacy: 1\nbuild:\n  include: ["**/*.md"]\n',
+  });
   const version = createVersion([RENAME_STEP]);
   // 実行
   await applyStep({ step: RENAME_STEP, version, target });
@@ -506,8 +523,11 @@ test("test_apply_step_when_asked", async () => {
     key: "count",
     ask: "件数を入れてください",
   };
-  const { dir, target } = await createTarget("title: タイトル\n", {
-    answers: new Map([[step, "3"]]),
+  const { dir, target } = await createTarget({
+    config: "title: タイトル\n",
+    overrides: {
+      answers: new Map([[step, "3"]]),
+    },
   });
   const version = createVersion([step]);
   // 実行
@@ -528,7 +548,7 @@ test("test_apply_step_when_index_missing", async () => {
     from: "a",
     to: "b",
   };
-  const { dir, target } = await createTarget("title: タイトル\n");
+  const { dir, target } = await createTarget({ config: "title: タイトル\n" });
   const version = createVersion([step]);
   // 実行
   const result = applyStep({ step, version, target });
@@ -545,14 +565,17 @@ test("test_apply_step_when_script_fails", async () => {
   const { applyStep } = await loadModule();
   const { CliError } = await loadMain();
   const scriptDir = await createTempDir();
-  await writeFiles(scriptDir, { "fail.mjs": "process.exit(1);\n" });
+  await writeFiles({
+    root: scriptDir,
+    files: { "fail.mjs": "process.exit(1);\n" },
+  });
   const step: MigrationStep = {
     op: "call",
     description: "設定をスクリプトで修正する",
     script: "fail.mjs",
     files: ["config"],
   };
-  const { target } = await createTarget("title: タイトル\n");
+  const { target } = await createTarget({ config: "title: タイトル\n" });
   const version = createVersion([step], "v0.5.0", scriptDir);
   // 実行
   const result = applyStep({ step, version, target });
@@ -568,8 +591,11 @@ test("test_apply_step_when_script_prints", async () => {
   // 準備
   const { applyStep } = await loadModule();
   const scriptDir = await createTempDir();
-  await writeFiles(scriptDir, {
-    "print.mjs": 'process.stdout.write("a\\n\\nb\\n");\n',
+  await writeFiles({
+    root: scriptDir,
+    files: {
+      "print.mjs": 'process.stdout.write("a\\n\\nb\\n");\n',
+    },
   });
   const step: MigrationStep = {
     op: "call",
@@ -577,7 +603,7 @@ test("test_apply_step_when_script_prints", async () => {
     script: "print.mjs",
     files: ["config"],
   };
-  const { target } = await createTarget("title: タイトル\n");
+  const { target } = await createTarget({ config: "title: タイトル\n" });
   const version = createVersion([step], "v0.5.0", scriptDir);
   // 実行
   const lines = await applyStep({ step, version, target });
@@ -591,9 +617,12 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
   const { applyStep } = await loadModule();
   const { CliError } = await loadMain();
   const scriptDir = await createTempDir();
-  await writeFiles(scriptDir, {
-    "fail.mjs":
-      'process.stderr.write("行を分けてください\\n");\nprocess.exit(1);\n',
+  await writeFiles({
+    root: scriptDir,
+    files: {
+      "fail.mjs":
+        'process.stderr.write("行を分けてください\\n");\nprocess.exit(1);\n',
+    },
   });
   const step: MigrationStep = {
     op: "call",
@@ -601,7 +630,7 @@ test("test_apply_step_when_script_fails_with_stderr", async () => {
     script: "fail.mjs",
     files: ["config"],
   };
-  const { target } = await createTarget("title: タイトル\n");
+  const { target } = await createTarget({ config: "title: タイトル\n" });
   const version = createVersion([step], "v0.5.0", scriptDir);
   // 実行
   const error = await applyStep({ step, version, target }).catch(

@@ -12,10 +12,10 @@ test("test_render_layout_columns", async () => {
   // 実行
   const html = renderLayoutColumns({ columns: ["<p>左</p>", "<p>右</p>"] });
   // 検証
-  expect(findTag(html, "mdmark-layout-columns")).toBe(
+  expect(findTag({ html, needle: "mdmark-layout-columns" })).toBe(
     '<div class="mdmark-layout-columns" data-count="2">',
   );
-  expect(findTags(html, '"mdmark-layout-column"')).toHaveLength(2);
+  expect(findTags({ html, needle: '"mdmark-layout-column"' })).toHaveLength(2);
   expect(html).toContain("<p>左</p>");
   expect(html).toContain("<p>右</p>");
 });

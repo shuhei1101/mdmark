@@ -81,17 +81,23 @@ const createFixture = async (options?: {
 }> => {
   const work = await createTempDir();
   const packageDir = await createTempDir();
-  await writeFiles(work, {
-    "mdmark.config.yaml": options?.config ?? OLD_CONFIG,
-    "docs/index.yaml": CLEAN_INDEX,
-    "docs/a.md": "# A\n\n<!-- note -->\n",
-    "docs/b.md": "# B\n\n<!-- note -->\n",
+  await writeFiles({
+    root: work,
+    files: {
+      "mdmark.config.yaml": options?.config ?? OLD_CONFIG,
+      "docs/index.yaml": CLEAN_INDEX,
+      "docs/a.md": "# A\n\n<!-- note -->\n",
+      "docs/b.md": "# B\n\n<!-- note -->\n",
+    },
   });
-  await writeFiles(packageDir, {
-    "migrations/v0.4.0/steps.yaml": STEPS_V040,
-    "migrations/v0.5.0/steps.yaml": options?.stepsV050 ?? STEPS_V050,
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
-    ...options?.packageFiles,
+  await writeFiles({
+    root: packageDir,
+    files: {
+      "migrations/v0.4.0/steps.yaml": STEPS_V040,
+      "migrations/v0.5.0/steps.yaml": options?.stepsV050 ?? STEPS_V050,
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+      ...options?.packageFiles,
+    },
   });
   return {
     work,
@@ -114,7 +120,7 @@ test("test_write_config_version", async () => {
     '  include: ["**/*.md"]',
     "",
   ].join("\n");
-  await writeFiles(work, { "mdmark.config.yaml": before });
+  await writeFiles({ root: work, files: { "mdmark.config.yaml": before } });
   const configPath = join(work, "mdmark.config.yaml");
   // 実行
   await writeConfigVersion({ configPath, version: "v0.5.0" });
@@ -129,8 +135,11 @@ test("test_write_config_version_when_missing", async () => {
   // 準備
   const { writeConfigVersion } = await loadModule();
   const work = await createTempDir();
-  await writeFiles(work, {
-    "mdmark.config.yaml": "legacy: 1\ntitle: タイトル\n",
+  await writeFiles({
+    root: work,
+    files: {
+      "mdmark.config.yaml": "legacy: 1\ntitle: タイトル\n",
+    },
   });
   const configPath = join(work, "mdmark.config.yaml");
   // 実行
@@ -480,7 +489,7 @@ test("test_run_upgrade_when_script_prints", async () => {
   // 検証
   expect(code).toBe(0);
   const index = stdout.findIndex(
-    (line, position) =>
+    (...[line, position]) =>
       line.startsWith("v0.5.0 の手順「") &&
       stdout[position + 1] === "  除外しました",
   );
@@ -497,8 +506,11 @@ test("test_run_upgrade_when_settings", async () => {
   const { runUpgrade } = await loadModule();
   const fixture = await createFixture();
   const terminal = await createTempDir();
-  await writeFiles(terminal, {
-    "settings.yaml": "# 端末の設定\nversion: v0.3.0\nlegacy: 1\n",
+  await writeFiles({
+    root: terminal,
+    files: {
+      "settings.yaml": "# 端末の設定\nversion: v0.3.0\nlegacy: 1\n",
+    },
   });
   const settingsPath = join(terminal, "settings.yaml");
   vi.stubEnv("MDMARK_CONFIG", settingsPath);
@@ -553,8 +565,11 @@ test("test_run_upgrade_when_settings_with_config_call", async () => {
     },
   });
   const terminal = await createTempDir();
-  await writeFiles(terminal, {
-    "settings.yaml": "version: v0.3.0\n",
+  await writeFiles({
+    root: terminal,
+    files: {
+      "settings.yaml": "version: v0.3.0\n",
+    },
   });
   const settingsPath = join(terminal, "settings.yaml");
   vi.stubEnv("MDMARK_CONFIG", settingsPath);
@@ -690,7 +705,7 @@ const CALL_DOCUMENTS_STEPS = (script: string) =>
   ].join("\n");
 
 /** 集めた絶対パスを、基準のフォルダからの相対パスにして並べる */
-const relativeSorted = (dir: string, paths: string[]) =>
+const relativeSorted = ({ dir, paths }: { dir: string; paths: string[] }) =>
   paths.map((path) => relative(dir, path).split(sep).join("/")).sort();
 
 // Schema に合わない build の include から集める（正常系）
@@ -698,15 +713,21 @@ test("test_collect_script_documents", async () => {
   // 準備
   const { collectScriptDocuments } = await loadModule();
   const work = await createTempDir();
-  await writeFiles(work, {
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
+  await writeFiles({
+    root: work,
+    files: {
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+    },
   });
   const raw = { version: "v0.3.0", build: { include: ["docs/*.md"] } };
   // 実行
   const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
-  expect(relativeSorted(work, paths)).toEqual(["docs/a.md", "docs/b.md"]);
+  expect(relativeSorted({ dir: work, paths })).toEqual([
+    "docs/a.md",
+    "docs/b.md",
+  ]);
 });
 
 // 文字 1 つの値を並びにし、文字でない要素を飛ばす（正常系）
@@ -714,15 +735,18 @@ test("test_collect_script_documents_when_values_not_strings", async () => {
   // 準備
   const { collectScriptDocuments } = await loadModule();
   const work = await createTempDir();
-  await writeFiles(work, {
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
+  await writeFiles({
+    root: work,
+    files: {
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+    },
   });
   const raw = { build: { include: ["docs/*.md", 1], exclude: "docs/b.md" } };
   // 実行
   const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
-  expect(relativeSorted(work, paths)).toEqual(["docs/a.md"]);
+  expect(relativeSorted({ dir: work, paths })).toEqual(["docs/a.md"]);
 });
 
 // 索引のフォルダの外を指す docs[].path も集める（正常系）
@@ -730,22 +754,25 @@ test("test_collect_script_documents_when_index_points_outside", async () => {
   // 準備
   const { collectScriptDocuments } = await loadModule();
   const work = await createTempDir();
-  await writeFiles(work, {
-    "docs/index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: c",
-      "    path: ../notes/c.md",
-      "    title: C",
-      "",
-    ].join("\n"),
-    "notes/c.md": "# C\n",
+  await writeFiles({
+    root: work,
+    files: {
+      "docs/index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: c",
+        "    path: ../notes/c.md",
+        "    title: C",
+        "",
+      ].join("\n"),
+      "notes/c.md": "# C\n",
+    },
   });
   const raw = { index: "docs/index.yaml" };
   // 実行
   const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
-  expect(relativeSorted(work, paths)).toContain("notes/c.md");
+  expect(relativeSorted({ dir: work, paths })).toContain("notes/c.md");
 });
 
 // 無いファイルを指す docs[].path は飛ばす（正常系）
@@ -753,21 +780,24 @@ test("test_collect_script_documents_when_index_path_missing", async () => {
   // 準備
   const { collectScriptDocuments } = await loadModule();
   const work = await createTempDir();
-  await writeFiles(work, {
-    "docs/index.yaml": [
-      "schema: 2",
-      "docs:",
-      "  - id: missing",
-      "    path: missing.md",
-      "    title: Missing",
-      "",
-    ].join("\n"),
+  await writeFiles({
+    root: work,
+    files: {
+      "docs/index.yaml": [
+        "schema: 2",
+        "docs:",
+        "  - id: missing",
+        "    path: missing.md",
+        "    title: Missing",
+        "",
+      ].join("\n"),
+    },
   });
   const raw = { index: "docs/index.yaml" };
   // 実行
   const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
-  expect(relativeSorted(work, paths)).not.toContain("docs/missing.md");
+  expect(relativeSorted({ dir: work, paths })).not.toContain("docs/missing.md");
 });
 
 // YAML として読めない索引は飛ばし、build の文書だけを集める（正常系）
@@ -775,10 +805,13 @@ test("test_collect_script_documents_when_index_unreadable", async () => {
   // 準備
   const { collectScriptDocuments } = await loadModule();
   const work = await createTempDir();
-  await writeFiles(work, {
-    "docs/index.yaml": "docs: [\n  - : :\n",
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
+  await writeFiles({
+    root: work,
+    files: {
+      "docs/index.yaml": "docs: [\n  - : :\n",
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+    },
   });
   const raw = {
     index: "docs/index.yaml",
@@ -787,7 +820,10 @@ test("test_collect_script_documents_when_index_unreadable", async () => {
   // 実行
   const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
-  expect(relativeSorted(work, paths)).toEqual(["docs/a.md", "docs/b.md"]);
+  expect(relativeSorted({ dir: work, paths })).toEqual([
+    "docs/a.md",
+    "docs/b.md",
+  ]);
 });
 
 // build が Schema に合わない設定でも、点検のずれで文書を戻す（異常系）
@@ -841,24 +877,30 @@ test("test_run_upgrade_when_document_outside_config_dir", async () => {
   const root = await createTempDir();
   const packageDir = await createTempDir();
   const work = join(root, "work");
-  await writeFiles(root, {
-    "work/mdmark.config.yaml": OLD_CONFIG,
-    "work/docs/index.yaml": [
-      CLEAN_INDEX.trimEnd(),
-      "  - id: outside",
-      "    path: ../../outside.md",
-      "    title: Outside",
-      "",
-    ].join("\n"),
-    "work/docs/a.md": "# A\n\n<!-- note -->\n",
-    "work/docs/b.md": "# B\n\n<!-- note -->\n",
-    "outside.md": "# Outside\n\n<!-- note -->\n",
+  await writeFiles({
+    root,
+    files: {
+      "work/mdmark.config.yaml": OLD_CONFIG,
+      "work/docs/index.yaml": [
+        CLEAN_INDEX.trimEnd(),
+        "  - id: outside",
+        "    path: ../../outside.md",
+        "    title: Outside",
+        "",
+      ].join("\n"),
+      "work/docs/a.md": "# A\n\n<!-- note -->\n",
+      "work/docs/b.md": "# B\n\n<!-- note -->\n",
+      "outside.md": "# Outside\n\n<!-- note -->\n",
+    },
   });
-  await writeFiles(packageDir, {
-    "migrations/v0.4.0/steps.yaml": STEPS_V040,
-    "migrations/v0.5.0/steps.yaml": CALL_DOCUMENTS_STEPS("rewrite.mjs"),
-    "migrations/v0.5.0/rewrite.mjs": REWRITE_BUILD_DOCUMENTS,
-    "docs/guide/変更履歴.mark.md": CHANGELOG,
+  await writeFiles({
+    root: packageDir,
+    files: {
+      "migrations/v0.4.0/steps.yaml": STEPS_V040,
+      "migrations/v0.5.0/steps.yaml": CALL_DOCUMENTS_STEPS("rewrite.mjs"),
+      "migrations/v0.5.0/rewrite.mjs": REWRITE_BUILD_DOCUMENTS,
+      "docs/guide/変更履歴.mark.md": CHANGELOG,
+    },
   });
   const { io } = createIo(work);
   // 実行
@@ -894,13 +936,19 @@ test("test_collect_script_documents_when_include_matches_folder", async () => {
   // 準備
   const { collectScriptDocuments } = await loadModule();
   const work = await createTempDir();
-  await writeFiles(work, {
-    "docs/a.md": "# A\n",
-    "docs/sub/c.md": "# C\n",
+  await writeFiles({
+    root: work,
+    files: {
+      "docs/a.md": "# A\n",
+      "docs/sub/c.md": "# C\n",
+    },
   });
   const raw = { build: { include: ["docs/**"] } };
   // 実行
   const paths = await collectScriptDocuments({ dir: work, raw });
   // 検証
-  expect(relativeSorted(work, paths)).toEqual(["docs/a.md", "docs/sub/c.md"]);
+  expect(relativeSorted({ dir: work, paths })).toEqual([
+    "docs/a.md",
+    "docs/sub/c.md",
+  ]);
 });

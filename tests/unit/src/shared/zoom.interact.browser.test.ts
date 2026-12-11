@@ -27,10 +27,13 @@ const TOOLS_HTML = [
 ].join("");
 
 /** 幅 600px・高さ 400px の表示する枠に、幅 1100・高さ 300 の中身を配置し、拡大・縮小・移動を付ける */
-const setUp = async (
-  onChange?: (zoom: number, fit: number) => void,
-  percentBase?: "fit" | "content",
-) => {
+const setUp = async ({
+  onChange,
+  percentBase,
+}: {
+  onChange?: (zoom: number, fit: number) => void;
+  percentBase?: "fit" | "content";
+} = {}) => {
   const { attachZoom } = await loadZoom();
   const root = createRootFromHtml(
     `${TOOLS_HTML}<div class="viewport" tabindex="0" style="width: 600px; height: 400px; overflow: auto"><div class="sizer"><div class="content" style="width: 1100px; height: 300px"></div></div></div>`,
@@ -54,7 +57,13 @@ const setUp = async (
 };
 
 /** スクリーンリーダー向けの名前でボタンを探す */
-const button = (root: ParentNode, name: string): HTMLButtonElement => {
+const button = ({
+  root,
+  name,
+}: {
+  root: ParentNode;
+  name: string;
+}): HTMLButtonElement => {
   const found = root.querySelector<HTMLButtonElement>(
     `button[aria-label="${name}"]`,
   );
@@ -73,12 +82,12 @@ const zoomText = (root: ParentNode): string => {
 test("test_attach_zoom", async () => {
   // 準備
   const onChange = vi.fn();
-  const { root, viewport } = await setUp(onChange);
+  const { root, viewport } = await setUp({ onChange });
   // 検証: 収まる倍率で始める
   expect(zoomText(root)).toBe("55%");
-  expect(button(root, "縮小").disabled).toBe(false);
+  expect(button({ root, name: "縮小" }).disabled).toBe(false);
   // 実行
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   // 検証
   expect(zoomText(root)).toBe("68%");
   // 実行
@@ -93,11 +102,11 @@ test("test_attach_zoom", async () => {
 // 全体が収まる倍率を 100% として出す（正常系）
 test("test_attach_zoom_when_percent_base_fit", async () => {
   // 準備
-  const { root } = await setUp(undefined, "fit");
+  const { root } = await setUp({ percentBase: "fit" });
   // 検証: 収まる倍率を 100% で始める
   expect(zoomText(root)).toBe("100%");
   // 実行
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   // 検証
   expect(zoomText(root)).toBe("125%");
   expect(
@@ -110,8 +119,8 @@ test("test_attach_zoom_when_panned", async () => {
   // 準備
   vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(() => {});
   const { root, viewport } = await setUp();
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   const before = viewport.scrollLeft;
   // 実行: 矢印キー
   viewport.focus();
@@ -141,7 +150,7 @@ test("test_attach_zoom_when_detached", async () => {
   const before = zoomText(root);
   // 実行
   zoom.detach();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   // 検証
   expect(zoomText(root)).toBe(before);
 });
@@ -155,13 +164,13 @@ const setUpWithLink = async () => {
   link.href = "#node-link";
   link.textContent = "ノード";
   view.root.querySelector(".content")?.append(link);
-  button(view.root, "拡大").click();
-  button(view.root, "拡大").click();
+  button({ root: view.root, name: "拡大" }).click();
+  button({ root: view.root, name: "拡大" }).click();
   return { ...view, link };
 };
 
 /** リンクの上で押し、横へ dx 動かして離す */
-const dragOnLink = (link: HTMLElement, dx: number): void => {
+const dragOnLink = ({ link, dx }: { link: HTMLElement; dx: number }): void => {
   const point = { bubbles: true, pointerId: 1, button: 0, clientY: 100 };
   link.dispatchEvent(
     new PointerEvent("pointerdown", { ...point, clientX: 300 }),
@@ -184,7 +193,7 @@ test("test_attach_zoom_when_dragged_on_link", async () => {
   try {
     const before = viewport.scrollLeft;
     // 実行: 動かした後の click
-    dragOnLink(link, 40);
+    dragOnLink({ link, dx: 40 });
     const first = new MouseEvent("click", { bubbles: true, cancelable: true });
     link.dispatchEvent(first);
     // 検証
@@ -192,7 +201,7 @@ test("test_attach_zoom_when_dragged_on_link", async () => {
     expect(first.defaultPrevented).toBe(true);
     expect(reached).toHaveLength(0);
     // 実行: 動かした後に click が来ないまま、次のタスクで別の click
-    dragOnLink(link, 40);
+    dragOnLink({ link, dx: 40 });
     await new Promise((resolve) => setTimeout(resolve, 0));
     const later = new MouseEvent("click", { bubbles: true, cancelable: true });
     document.body.dispatchEvent(later);
@@ -221,7 +230,7 @@ test("test_attach_zoom_when_link_pressed", async () => {
   const { viewport, link } = await setUpWithLink();
   const before = viewport.scrollLeft;
   // 実行
-  dragOnLink(link, 3);
+  dragOnLink({ link, dx: 3 });
   const click = new MouseEvent("click", { bubbles: true, cancelable: true });
   link.dispatchEvent(click);
   // 検証
@@ -254,8 +263,8 @@ test("test_attach_zoom_when_drag_threshold", async () => {
     },
   });
   detachers.push(() => zoom.detach());
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   viewport.scrollLeft = 200;
   const before = viewport.scrollLeft;
   const point = { bubbles: true, pointerId: 1, button: 0, clientY: 100 };
@@ -452,21 +461,21 @@ test("test_zoom_control_of", async () => {
 // 全体が収まる倍率の 0.25 倍と 5 倍で止める（正常系）
 test("test_attach_zoom_when_bounds", async () => {
   // 準備
-  const { root } = await setUp(undefined, "fit");
+  const { root } = await setUp({ percentBase: "fit" });
   // 実行
   for (let i = 0; i < 10; i += 1) {
-    button(root, "縮小").click();
+    button({ root, name: "縮小" }).click();
   }
   // 検証
   expect(zoomText(root)).toBe("25%");
-  expect(button(root, "縮小").disabled).toBe(true);
+  expect(button({ root, name: "縮小" }).disabled).toBe(true);
   // 実行
   for (let i = 0; i < 20; i += 1) {
-    button(root, "拡大").click();
+    button({ root, name: "拡大" }).click();
   }
   // 検証
   expect(zoomText(root)).toBe("500%");
-  expect(button(root, "拡大").disabled).toBe(true);
+  expect(button({ root, name: "拡大" }).disabled).toBe(true);
 });
 
 // 全体が収まる倍率以下の間だけ data-at-fit を付ける（正常系）
@@ -475,11 +484,11 @@ test("test_attach_zoom_when_at_fit", async () => {
   const { root, viewport } = await setUp();
   const opened = viewport.hasAttribute("data-at-fit");
   // 実行
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
   const zoomed = viewport.hasAttribute("data-at-fit");
   viewport.focus();
   await userEvent.keyboard("0");
-  button(root, "縮小").click();
+  button({ root, name: "縮小" }).click();
   // 検証
   expect(opened).toBe(true);
   expect(zoomed).toBe(false);
@@ -511,10 +520,13 @@ test("test_attach_zoom_when_tall_at_fit", async () => {
 });
 
 /** 表示する枠の上の点に指を置いた Touch を作る */
-const touchAt = (
-  target: Element,
-  finger: { id: number; x: number; y: number },
-): Touch => {
+const touchAt = ({
+  target,
+  finger,
+}: {
+  target: Element;
+  finger: { id: number; x: number; y: number };
+}): Touch => {
   return new Touch({
     identifier: finger.id,
     target,
@@ -524,15 +536,19 @@ const touchAt = (
 };
 
 /** 中点 `center` を挟んで横に `gap` だけ離した 2 本の指の touch のイベントを発火し、イベントを返却する */
-const pinch = (
-  target: Element,
-  type: "touchstart" | "touchmove",
-  fingers: { center: { x: number; y: number }; gap: number },
-): TouchEvent => {
+const pinch = ({
+  target,
+  type,
+  fingers,
+}: {
+  target: Element;
+  type: "touchstart" | "touchmove";
+  fingers: { center: { x: number; y: number }; gap: number };
+}): TouchEvent => {
   const { center, gap } = fingers;
   const touches = [
-    touchAt(target, { id: 1, x: center.x - gap / 2, y: center.y }),
-    touchAt(target, { id: 2, x: center.x + gap / 2, y: center.y }),
+    touchAt({ target, finger: { id: 1, x: center.x - gap / 2, y: center.y } }),
+    touchAt({ target, finger: { id: 2, x: center.x + gap / 2, y: center.y } }),
   ];
   const event = new TouchEvent(type, {
     bubbles: true,
@@ -557,15 +573,23 @@ test("test_attach_zoom_when_pinched", async () => {
     y: (viewport.scrollTop + 200) / start,
   };
   // 実行
-  pinch(viewport, "touchstart", { center, gap: 100 });
-  const move = pinch(viewport, "touchmove", { center, gap: 200 });
+  pinch({
+    target: viewport,
+    type: "touchstart",
+    fingers: { center, gap: 100 },
+  });
+  const move = pinch({
+    target: viewport,
+    type: "touchmove",
+    fingers: { center, gap: 200 },
+  });
   // 検証
   expect(scale()).toBeCloseTo(start * 2, 3);
   expect((viewport.scrollLeft + 300) / scale()).toBeCloseTo(pointBefore.x, 0);
   expect((viewport.scrollTop + 200) / scale()).toBeCloseTo(pointBefore.y, 0);
   expect(move.defaultPrevented).toBe(true);
   // 実行
-  pinch(viewport, "touchmove", { center, gap: 1 });
+  pinch({ target: viewport, type: "touchmove", fingers: { center, gap: 1 } });
   // 検証
   expect(scale()).toBeCloseTo(zoom.fit() * 0.25, 3);
 });
@@ -589,8 +613,8 @@ test("test_attach_zoom_when_native_touch", async () => {
     touchPan: "native",
   });
   detachers.push(() => zoom.detach());
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   viewport.scrollLeft = 200;
   /** pointerType の指で 40px 左へ動かす */
   const drag = (pointerType: string) => {
@@ -651,8 +675,8 @@ test("test_attach_zoom_when_wheel", async () => {
   // 実行: 開いた直後
   const atFit = wheel({ deltaY: 100 });
   // 実行: 拡大を 2 回押した後
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   const viewportTop = viewport.scrollTop;
   const scrollerTop = scroller.scrollTop;
   const zoomed = wheel({ deltaY: 100 });
@@ -693,8 +717,8 @@ test("test_attach_zoom_when_shift_wheel", async () => {
     viewport.dispatchEvent(event);
     return event;
   };
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   viewport.scrollLeft = 0;
   const scrollerTop = scroller.scrollTop;
   // 実行: 縦の量のまま届く Shift＋ホイールと、横の量で届く Shift＋ホイール
@@ -842,8 +866,8 @@ test("test_attach_zoom_when_drag_owner", async () => {
     dragOwner: "[data-drag-owner]",
   });
   detachers.push(() => zoom.detach());
-  button(root, "拡大").click();
-  button(root, "拡大").click();
+  button({ root, name: "拡大" }).click();
+  button({ root, name: "拡大" }).click();
   const before = viewport.scrollLeft;
   const dragOn = (target: Element) => {
     const point = {
@@ -874,10 +898,10 @@ test("test_attach_zoom_when_drag_owner", async () => {
 // 全体が収まる倍率に対する比を読み、その比の倍率にする（正常系）
 test("test_attach_zoom_when_ratio", async () => {
   // 準備
-  const first = await setUp(undefined, "fit");
-  button(first.root, "拡大").click();
-  button(first.root, "拡大").click();
-  const second = await setUp(undefined, "fit");
+  const first = await setUp({ percentBase: "fit" });
+  button({ root: first.root, name: "拡大" }).click();
+  button({ root: first.root, name: "拡大" }).click();
+  const second = await setUp({ percentBase: "fit" });
   // 実行
   const ratio = first.zoom.ratio();
   second.zoom.setRatio(ratio);

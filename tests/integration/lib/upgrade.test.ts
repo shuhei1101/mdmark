@@ -529,7 +529,7 @@ test("test_normal_when_reapplied", async () => {
 test("test_normal_when_tag_vocabulary_dropped", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  const next = migrationsDirOf("drop-tag-vocabulary.mjs");
+  const next = migrationsDirOf({ script: "drop-tag-vocabulary.mjs" });
   // `steps.yaml` の手順が実行する全てのスクリプトを配置する
   const scripts: Record<string, string> = {};
   for (const name of await readdir(next)) {
@@ -806,7 +806,7 @@ test("test_error_when_diagram_drift", async () => {
 test("test_normal_when_retired_diagrams_migrated", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  const next = migrationsDirOf("retired-diagrams.mjs");
+  const next = migrationsDirOf({ script: "retired-diagrams.mjs" });
   const files: Record<string, string> = {};
   for (const name of await readdir(next)) {
     files[`migrations/v0.5.0/${name}`] = await readFile(
@@ -938,7 +938,7 @@ test("test_normal_when_retired_diagrams_migrated", async () => {
 test("test_normal_when_retired_er_migrated", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  const next = migrationsDirOf("retired-er.mjs");
+  const next = migrationsDirOf({ script: "retired-er.mjs" });
   const files: Record<string, string> = {};
   for (const name of await readdir(next)) {
     files[`migrations/v0.5.0/${name}`] = await readFile(
@@ -1052,7 +1052,7 @@ const RETIRED_MAP_SECOND = [
 test("test_normal_when_retired_map_options_migrated", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  const next = migrationsDirOf("retired-map-options.mjs");
+  const next = migrationsDirOf({ script: "retired-map-options.mjs" });
   const files: Record<string, string> = {};
   for (const name of await readdir(next)) {
     files[`migrations/v0.5.0/${name}`] = await readFile(
@@ -1198,7 +1198,7 @@ const LEGACY_MARK_DOCS = {
 test("test_normal_when_document_marks_migrated", async () => {
   // 準備
   const pkg = packageOf("v0.5.0");
-  const next = migrationsDirOf("marker-json.mjs");
+  const next = migrationsDirOf({ script: "marker-json.mjs" });
   const files: Record<string, string> = {};
   for (const name of await readdir(next)) {
     files[`migrations/v0.5.0/${name}`] = await readFile(

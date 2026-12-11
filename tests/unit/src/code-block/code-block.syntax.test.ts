@@ -117,13 +117,13 @@ test("test_build_code_blocks", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, { syntax: false });
+  const { html } = renderDoc({ markdown, features: { syntax: false } });
   // 検証: タイトルを持つ 1 つ目は figure と figcaption の帯で、言語のラベルがタイトルの前にある
   expect(html).toContain('<figure class="mdmark-code"');
   expect(html).toContain(
     '<figcaption class="mdmark-code-title mdmark-code-bar">',
   );
-  const caption = innerHtml(html, "mdmark-code-title");
+  const caption = innerHtml({ html, needle: "mdmark-code-title" });
   expect(caption).toContain(
     '<span class="mdmark-code-lang-name" aria-hidden="true">ts</span>',
   );
@@ -139,8 +139,10 @@ test("test_build_code_blocks", () => {
   );
   // 検証: コピーのボタンは mount が付けるため、文字列に無い
   expect(html).not.toContain("mdmark-code-copy");
-  expect(matches(html, /<pre/g)).toHaveLength(2);
-  expect(matches(html, /mdmark-code-lines/g)).toHaveLength(1);
+  expect(matches({ text: html, pattern: /<pre/g })).toHaveLength(2);
+  expect(matches({ text: html, pattern: /mdmark-code-lines/g })).toHaveLength(
+    1,
+  );
   expect(html.lastIndexOf("<pre")).toBeGreaterThan(html.indexOf("</figure>"));
   expect(html).not.toContain("<!--");
 });
@@ -159,10 +161,10 @@ test("test_build_code_blocks_when_file_name", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 1 つ目は言語とファイル名のラベル、`code` の class、ファイル名のスクリーンリーダー向けの名前を持つ
-  const [firstPre, secondPre] = findTags(html, "<pre");
-  const [firstCode, secondCode] = findTags(html, "<code");
+  const [firstPre, secondPre] = findTags({ html, needle: "<pre" });
+  const [firstCode, secondCode] = findTags({ html, needle: "<code" });
   expect(html).toContain(
     '<span class="mdmark-code-lang-name" aria-hidden="true">python</span>',
   );
@@ -170,7 +172,9 @@ test("test_build_code_blocks_when_file_name", () => {
   expect(firstCode).toContain('class="language-python"');
   expect(firstPre).toContain('aria-label="コード: hoge.py"');
   // 検証: 2 つ目は言語のラベルを持たず、`code` が class を持たず、スクリーンリーダー向けの名前が `コード`
-  expect(matches(html, /class="mdmark-code-lang"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-code-lang"/g }),
+  ).toHaveLength(1);
   expect(secondCode).not.toContain("class=");
   expect(secondPre).toContain('aria-label="コード"');
 });
@@ -187,7 +191,7 @@ test("test_build_code_blocks_when_tree_with_file_name", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-tree");
   expect(html).toContain(
@@ -203,7 +207,7 @@ test("test_build_code_blocks_when_escaped", () => {
     "\n",
   );
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain("let count = 1; // [!code ++]");
   expect(html).not.toContain("\\!code");
@@ -218,7 +222,7 @@ test("test_build_code_blocks_when_unknown_line_mark", () => {
   // 準備
   const markdown = ["```ts", "foo(); // [!code blink]", "```", ""].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   const warning = html.indexOf("mdmark-syntax-warning");
   expect(warning).toBeGreaterThanOrEqual(0);
@@ -237,7 +241,7 @@ test("test_build_code_blocks_when_no_fence", () => {
     "\n",
   );
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain("mdmark-syntax-warning");
   expect(html).toContain("<p>段落</p>");
@@ -255,15 +259,22 @@ test("test_build_code_blocks_when_disabled", () => {
     "",
   ].join("\n");
   // 実行
-  const { html: on } = renderDoc(markdown);
-  const { html: off } = renderDoc(markdown, { code: false, syntax: false });
+  const { html: on } = renderDoc({ markdown });
+  const { html: off } = renderDoc({
+    markdown,
+    features: { code: false, syntax: false },
+  });
   // 検証
   expect(on).toContain("mdmark-code-lines");
   expect(on).toContain("mdmark-code-bar");
-  expect(findTag(off, "<pre")).not.toContain("mdmark-code-lines");
+  expect(findTag({ html: off, needle: "<pre" })).not.toContain(
+    "mdmark-code-lines",
+  );
   expect(off).not.toContain("mdmark-code-lines");
   expect(off).not.toContain("mdmark-code-bar");
-  expect(findTag(off, "<code")).toContain('class="language-ts"');
+  expect(findTag({ html: off, needle: "<code" })).toContain(
+    'class="language-ts"',
+  );
   expect(off).not.toContain("language-ts:app.ts");
   expect(off).toContain("let count = 1; // [!code ++]");
 });
@@ -282,14 +293,20 @@ test("test_build_code_blocks_when_syntax", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: どちらも帯を持つ部品で、色分けの属性は 1 つ目だけにある
   expect(html).toContain(
     '<code class="language-yml" data-mdmark-syntax="yaml">',
   );
-  expect(matches(html, /data-mdmark-syntax/g)).toHaveLength(1);
-  expect(findTag(html, "language-text")).not.toContain("data-mdmark-syntax");
-  expect(matches(html, /<div class="mdmark-code-bar">/g)).toHaveLength(2);
+  expect(matches({ text: html, pattern: /data-mdmark-syntax/g })).toHaveLength(
+    1,
+  );
+  expect(findTag({ html, needle: "language-text" })).not.toContain(
+    "data-mdmark-syntax",
+  );
+  expect(
+    matches({ text: html, pattern: /<div class="mdmark-code-bar">/g }),
+  ).toHaveLength(2);
 });
 
 // `syntax` がオフなら色分けの属性を付けない（正常系）
@@ -310,12 +327,16 @@ test("test_build_code_blocks_when_syntax_disabled", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 1 つ目は帯を持つ部品、2 つ目は行番号を持つ部品
   expect(html).not.toContain("data-mdmark-syntax");
-  expect(matches(html, /mdmark-code-bar/g)).toHaveLength(2);
-  expect(matches(html, /mdmark-code-numbered/g)).toHaveLength(1);
-  expect(matches(html, /mdmark-code-lines/g)).toHaveLength(1);
+  expect(matches({ text: html, pattern: /mdmark-code-bar/g })).toHaveLength(2);
+  expect(
+    matches({ text: html, pattern: /mdmark-code-numbered/g }),
+  ).toHaveLength(1);
+  expect(matches({ text: html, pattern: /mdmark-code-lines/g })).toHaveLength(
+    1,
+  );
 });
 
 // `code` がオフでも `syntax` がオンなら、行のマーカーを削除せず帯を持たない部品で色分けの属性を付ける（正常系）
@@ -328,7 +349,7 @@ test("test_build_code_blocks_when_code_disabled_with_syntax", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, { code: false });
+  const { html } = renderDoc({ markdown, features: { code: false } });
   // 検証
   expect(html).toContain(
     '<code class="language-ts" data-mdmark-syntax="typescript">',
@@ -345,11 +366,12 @@ test("test_build_code_blocks_when_dockerfile_and_diff", () => {
     .map((language) => `\`\`\`${language}\nx\n\`\`\`\n`)
     .join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const languages = matches(html, /data-mdmark-syntax="([^"]*)"/g).map(
-    (attribute) => /"([^"]*)"/.exec(attribute)?.[1],
-  );
+  const languages = matches({
+    text: html,
+    pattern: /data-mdmark-syntax="([^"]*)"/g,
+  }).map((attribute) => /"([^"]*)"/.exec(attribute)?.[1]);
   expect(languages).toEqual(["dockerfile", "dockerfile", "diff", "diff"]);
 });
 
@@ -367,13 +389,19 @@ test("test_build_code_blocks_when_mermaid", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 1 つ目だけが mermaid の対象で、どちらも色分けの対象でない
-  expect(matches(html, /data-mdmark-mermaid/g)).toHaveLength(1);
-  expect(findTag(html, "data-mdmark-mermaid")).toContain('class="mdmark-code"');
+  expect(matches({ text: html, pattern: /data-mdmark-mermaid/g })).toHaveLength(
+    1,
+  );
+  expect(findTag({ html, needle: "data-mdmark-mermaid" })).toContain(
+    'class="mdmark-code"',
+  );
   expect(html).toContain('<code class="language-mermaid">');
   expect(html).not.toContain("data-mdmark-syntax");
-  expect(matches(html, /<div class="mdmark-code-bar">/g)).toHaveLength(2);
+  expect(
+    matches({ text: html, pattern: /<div class="mdmark-code-bar">/g }),
+  ).toHaveLength(2);
 });
 
 // mermaid がオフなら、ほかの言語と同じコードブロックにする（正常系）
@@ -388,7 +416,7 @@ test("test_build_code_blocks_when_mermaid_disabled", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain('<div class="mdmark-code-bar">');
   expect(html).not.toContain("data-mdmark-mermaid");
@@ -399,7 +427,7 @@ test("test_build_code_blocks_when_mermaid_without_code", () => {
   // 準備
   const markdown = ["```mermaid", "pie", "```", ""].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, { code: false });
+  const { html } = renderDoc({ markdown, features: { code: false } });
   // 検証
   expect(html).toContain("<pre data-mdmark-mermaid");
   expect(html).not.toContain("mdmark-code-bar");
@@ -558,7 +586,10 @@ const codeLineTags = (html: string): string[][] => {
     .split("<pre")
     .slice(1)
     .map((block) =>
-      findTags(block.slice(0, block.indexOf("</pre>")), 'mdmark-code-line"'),
+      findTags({
+        html: block.slice(0, block.indexOf("</pre>")),
+        needle: 'mdmark-code-line"',
+      }),
     );
 };
 
@@ -590,7 +621,7 @@ test("test_build_code_blocks_when_foldable", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, { syntax: false });
+  const { html } = renderDoc({ markdown, features: { syntax: false } });
   // 検証
   const [yaml = [], json = []] = codeLineTags(html);
   expect(yaml).toHaveLength(4);
@@ -625,9 +656,11 @@ test("test_build_code_blocks_when_fold_invalid", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, { syntax: false });
+  const { html } = renderDoc({ markdown, features: { syntax: false } });
   // 検証
-  expect(findTags(html, 'class="mdmark-syntax-warning"')).toHaveLength(1);
+  expect(
+    findTags({ html, needle: 'class="mdmark-syntax-warning"' }),
+  ).toHaveLength(1);
   const warning = html.slice(
     html.indexOf("mdmark-syntax-warning"),
     html.indexOf("<pre"),
@@ -660,9 +693,9 @@ test("test_build_code_blocks_when_focus", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, { syntax: false });
+  const { html } = renderDoc({ markdown, features: { syntax: false } });
   // 検証
-  const pre = findTag(html, "<pre");
+  const pre = findTag({ html, needle: "<pre" });
   expect(pre).toContain("mdmark-code-lines");
   expect(pre).toContain("mdmark-code-has-focus");
   const [lines = []] = codeLineTags(html);
@@ -671,7 +704,7 @@ test("test_build_code_blocks_when_focus", () => {
   expect(lines[2]).toContain('data-kind="warning"');
   expect(lines[3]).not.toContain("data-kind");
   expect(html).not.toContain("[!code");
-  expect(innerHtml(html, "<pre")).not.toContain("//");
+  expect(innerHtml({ html, needle: "<pre" })).not.toContain("//");
 });
 
 // wrap を読み込む（正常系）
@@ -763,10 +796,13 @@ test("test_build_code_blocks_when_markdown", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
-  const { html: off } = renderDoc(markdown, { code: false, syntax: false });
+  const { html } = renderDoc({ markdown });
+  const { html: off } = renderDoc({
+    markdown,
+    features: { code: false, syntax: false },
+  });
   // 検証: code がオンなら markdown・md の包む要素だけが印を持ち、マーカーの後のものだけが raw の印も持つ
-  const wrappers = findTags(html, '<div class="mdmark-code"');
+  const wrappers = findTags({ html, needle: '<div class="mdmark-code"' });
   expect(wrappers).toHaveLength(5);
   expect(wrappers.map((tag) => tag.includes("data-mdmark-markdown"))).toEqual([
     true,

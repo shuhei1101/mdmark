@@ -55,11 +55,13 @@ test("test_render_section_when_h1", async () => {
     body: "<p>中身</p>",
   });
   // 検証
-  expect(findTag(html, "<h1")).toContain('id="手引き"');
-  const heading = innerHtml(html, "<h1");
+  expect(findTag({ html, needle: "<h1" })).toContain('id="手引き"');
+  const heading = innerHtml({ html, needle: "<h1" });
   expect(heading).toContain("mdmark-section-toggle");
-  expect(findTag(heading, "mdmark-section-toggle")).toContain(
+  expect(findTag({ html: heading, needle: "mdmark-section-toggle" })).toContain(
     'aria-expanded="true"',
   );
-  expect(findTag(html, 'id="section-手引き"')).toContain('data-section="open"');
+  expect(findTag({ html, needle: 'id="section-手引き"' })).toContain(
+    'data-section="open"',
+  );
 });

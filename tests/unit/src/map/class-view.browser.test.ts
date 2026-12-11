@@ -30,7 +30,9 @@ const setUp = async (
   const { attachMapClass } = await loadClassView();
   const { parseMapArgs } = await loadSpec();
   const { resolveConfig } = await loadConfig();
-  const root = createRootFromHtml(renderDoc(mapRange({ mermaid, data })).html);
+  const root = createRootFromHtml(
+    renderDoc({ markdown: mapRange({ mermaid, data }) }).html,
+  );
   const range = root.querySelector<HTMLElement>(".mdmark-map") as HTMLElement;
   handles.push(
     attachMapClass({
@@ -46,11 +48,11 @@ const setUp = async (
 };
 
 /** クラスのノード */
-const nodeOf = (root: HTMLElement, id: string) =>
+const nodeOf = ({ root, id }: { root: HTMLElement; id: string }) =>
   root.querySelector<HTMLElement>(`[data-node="${id}"]`) as HTMLElement;
 
 /** 線の点の並び */
-const pointsOf = (root: HTMLElement, wire: string) => {
+const pointsOf = ({ root, wire }: { root: HTMLElement; wire: string }) => {
   const numbers =
     root
       .querySelector(`path.mdmark-diagram-wire[data-wire="${wire}"]`)
@@ -84,7 +86,7 @@ test("test_attach_map_class", async () => {
   // 準備・実行
   const root = await setUp();
   // 検証
-  const base = nodeOf(root, "基本図形");
+  const base = nodeOf({ root, id: "基本図形" });
   const lists = base.querySelectorAll('.map-class-members[role="list"]');
   expect(lists).toHaveLength(2);
   expect(lists[0]?.querySelectorAll('[role="listitem"]')).toHaveLength(2);
@@ -109,11 +111,11 @@ test("test_attach_map_class_when_members_collapsed", async () => {
   // 準備
   const root = await setUp();
   // 実行
-  nodeOf(root, "基本図形")
+  nodeOf({ root, id: "基本図形" })
     .querySelector<HTMLButtonElement>("button.map-class-toggle")
     ?.click();
   // 検証
-  const base = nodeOf(root, "基本図形");
+  const base = nodeOf({ root, id: "基本図形" });
   expect(base.querySelectorAll(".map-class-member")).toHaveLength(0);
   const toggle = base.querySelector<HTMLButtonElement>(
     "button.map-class-toggle",
@@ -138,14 +140,14 @@ test("test_attach_map_class_when_shared_ends", async () => {
   // 実行
   const root = await setUp(source, data);
   // 検証
-  const starts = ["r1", "r2", "r3"].map((wire) => pointsOf(root, wire)[0]);
+  const starts = ["r1", "r2", "r3"].map((wire) => pointsOf({ root, wire })[0]);
   const xs = starts
     .map((point) => point?.[0] ?? Number.NaN)
-    .sort((a, b) => a - b);
+    .sort((...[a, b]) => a - b);
   expect(Math.round((xs[1] as number) - (xs[0] as number))).toBe(16);
   expect(Math.round((xs[2] as number) - (xs[1] as number))).toBe(16);
   for (const wire of ["r1", "r2", "r3"]) {
-    const [first, second] = pointsOf(root, wire);
+    const [first, second] = pointsOf({ root, wire });
     expect(first?.[0]).toBeCloseTo(second?.[0] ?? Number.NaN, 0);
   }
 });
@@ -155,7 +157,7 @@ test("test_attach_map_class_when_note_pressed", async () => {
   // 準備
   const root = await setUp();
   // 実行
-  press(nodeOf(root, "note_1"));
+  press(nodeOf({ root, id: "note_1" }));
   // 検証
   expect(root.querySelectorAll("[data-node][data-selected]")).toHaveLength(0);
   expect(root.querySelectorAll("[data-node].map-dim")).toHaveLength(0);
@@ -181,14 +183,18 @@ test("test_attach_map_class_when_linked", async () => {
   const root = await setUp(source, JSON.stringify({ version: 1 }));
   // 検証
   const linkOf = (id: string) =>
-    nodeOf(root, id).querySelector("a.mdmark-diagram-node-link");
-  expect(nodeOf(root, "受付").classList.contains("has-link")).toBe(true);
+    nodeOf({ root, id }).querySelector("a.mdmark-diagram-node-link");
+  expect(nodeOf({ root, id: "受付" }).classList.contains("has-link")).toBe(
+    true,
+  );
   expect(linkOf("受付")?.getAttribute("href")).toBe("./doc-2");
-  expect(nodeOf(root, "台帳").classList.contains("has-link")).toBe(true);
+  expect(nodeOf({ root, id: "台帳" }).classList.contains("has-link")).toBe(
+    true,
+  );
   expect(linkOf("台帳")?.getAttribute("href")).toBe("./doc-3");
   for (const id of ["危険", "予約"]) {
-    expect(nodeOf(root, id).classList.contains("has-link")).toBe(false);
-    expect(nodeOf(root, id).querySelector("a")).toBeNull();
+    expect(nodeOf({ root, id }).classList.contains("has-link")).toBe(false);
+    expect(nodeOf({ root, id }).querySelector("a")).toBeNull();
   }
 });
 
@@ -213,25 +219,29 @@ test("test_attach_map_class_when_id_link", async () => {
     resolveIdLink,
   );
   // 検証
-  expect(nodeOf(root, "受付").classList.contains("has-link")).toBe(true);
+  expect(nodeOf({ root, id: "受付" }).classList.contains("has-link")).toBe(
+    true,
+  );
   expect(
-    nodeOf(root, "受付")
+    nodeOf({ root, id: "受付" })
       .querySelector("a.mdmark-diagram-node-link")
       ?.getAttribute("href"),
   ).toBe("https://docs.example.com/SC-1");
-  expect(nodeOf(root, "台帳").classList.contains("has-link")).toBe(false);
-  expect(nodeOf(root, "台帳").querySelector("a")).toBeNull();
+  expect(nodeOf({ root, id: "台帳" }).classList.contains("has-link")).toBe(
+    false,
+  );
+  expect(nodeOf({ root, id: "台帳" }).querySelector("a")).toBeNull();
 });
 
 /** 矩形どうしが重なるか */
-const overlaps = (a: DOMRect, b: DOMRect): boolean =>
+const overlaps = ({ a, b }: { a: DOMRect; b: DOMRect }): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /** クラスのメンバーの文字が、メンバーの行とクラスのノードの中に収まる */
-const expectTextsInside = (root: HTMLElement, id: string) => {
-  const node = nodeOf(root, id).getBoundingClientRect();
+const expectTextsInside = ({ root, id }: { root: HTMLElement; id: string }) => {
+  const node = nodeOf({ root, id }).getBoundingClientRect();
   const texts = [
-    ...nodeOf(root, id).querySelectorAll<HTMLElement>(".map-class-text"),
+    ...nodeOf({ root, id }).querySelectorAll<HTMLElement>(".map-class-text"),
   ];
   expect(texts.length).toBeGreaterThan(0);
   for (const text of texts) {
@@ -266,17 +276,16 @@ test("test_attach_map_class_when_long_members", async () => {
     '{"version": 1, "layout": {"設定": {"width": 320}}}',
   );
   // 検証
-  for (const id of ["検索", "単語"]) expectTextsInside(root, id);
-  expect(nodeOf(root, "設定").getBoundingClientRect().width).toBeCloseTo(
-    320,
-    0,
-  );
+  for (const id of ["検索", "単語"]) expectTextsInside({ root, id });
+  expect(
+    nodeOf({ root, id: "設定" }).getBoundingClientRect().width,
+  ).toBeCloseTo(320, 0);
   const label = [
     ...root.querySelectorAll<SVGTextElement>("text.map-class-label"),
   ].find((item) => item.textContent === "ASGI アプリの生成");
   expect(label).toBeDefined();
   const box = label?.getBoundingClientRect() as DOMRect;
   for (const node of root.querySelectorAll<HTMLElement>("[data-node]")) {
-    expect(overlaps(box, node.getBoundingClientRect())).toBe(false);
+    expect(overlaps({ a: box, b: node.getBoundingClientRect() })).toBe(false);
   }
 });

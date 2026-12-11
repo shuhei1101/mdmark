@@ -157,12 +157,14 @@ test("test_render_document_when_labels_given", async () => {
   // 準備
   const { renderDocument } = await loadRender();
   const { resolveConfig } = await import("../../../../src/config.ts");
-  const markdown = wrapDirective("param", STRENGTH_TEXT);
+  const markdown = wrapDirective({ directive: "param", json: STRENGTH_TEXT });
   const config = { ...resolveConfig({}), labels: { paramCopy: "コピー" } };
   // 実行
   const { html } = renderDocument({ markdown, config });
   // 検証
-  expect(plainText(innerHtml(html, "mdmark-param-copy"))).toBe("コピー");
+  expect(plainText(innerHtml({ html, needle: "mdmark-param-copy" }))).toBe(
+    "コピー",
+  );
   expect(html).not.toContain("今の値をコピーする");
 });
 
@@ -196,7 +198,7 @@ test("test_collect_warnings_when_clean", async () => {
   // 準備
   const { collectWarnings } = await loadRender();
   const markdown = [
-    wrapDirective("chart", REPLY_TIME_TEXT),
+    wrapDirective({ directive: "chart", json: REPLY_TIME_TEXT }),
     '<!-- table: {"kind": "data"} -->',
     "",
     "| 列 | 値 |",
@@ -283,7 +285,9 @@ test("test_render_document_when_references_docs", async () => {
     references,
   });
   // 検証
-  expect(outerHtml(html, "mdmark-backlinks")).toContain(">公開関数の一覧</a>");
+  expect(outerHtml({ html, needle: "mdmark-backlinks" })).toContain(
+    ">公開関数の一覧</a>",
+  );
 });
 
 // 参照の表が無く索引の文書に title が無いときはファイル名で出す（正常系）
@@ -306,7 +310,7 @@ test("test_render_document_when_index_title_missing", async () => {
     docId: "arch",
   });
   // 検証
-  expect(outerHtml(html, "mdmark-backlinks")).toContain(">api</a>");
+  expect(outerHtml({ html, needle: "mdmark-backlinks" })).toContain(">api</a>");
 });
 
 // path を env.path に入れ、エイリアスの行から描く用語集の表のリンク先を描く文書からの相対パスにする（正常系）

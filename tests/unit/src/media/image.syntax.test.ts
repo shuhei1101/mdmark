@@ -10,14 +10,17 @@ import { renderDoc } from "../../helpers/render.ts";
 const loadImages = () => import("../../../../src/media/image.syntax.ts");
 
 /** 画像の属性を読み込むコアルールだけを適用して、`image` のトークンを現れた順に返却する */
-const imageTokens = async (
-  markdown: string,
-  features: Record<string, boolean> = {},
-) => {
+const imageTokens = async ({
+  markdown,
+  features = {},
+}: {
+  markdown: string;
+  features?: Record<string, boolean>;
+}) => {
   const { readImages } = await loadImages();
-  return flattenTokens(parseWithRules(markdown, [readImages], features)).filter(
-    (token) => token.type === "image",
-  );
+  return flattenTokens(
+    parseWithRules({ markdown, rules: [readImages], features }),
+  ).filter((token) => token.type === "image");
 };
 
 // 拡張子で種類を見分ける（正常系）
@@ -124,14 +127,14 @@ test("test_read_images", async () => {
     "",
   ].join("\n");
   // 実行
-  const tokens = await imageTokens(markdown);
-  const { html } = renderDoc(markdown);
+  const tokens = await imageTokens({ markdown });
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(tokens[0]?.meta?.mdmarkImage).toMatchObject({
     width: "300px",
     align: "center",
   });
-  expect(findTag(html, 'src="icon.png"')).toContain(
+  expect(findTag({ html, needle: 'src="icon.png"' })).toContain(
     'style="--mdmark-image-width: 16px"',
   );
   expect(html).not.toContain("{width=");
@@ -142,9 +145,9 @@ test("test_read_images_when_gif", () => {
   // 準備
   const markdown = "![ビルド](build.gif)\n";
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTag(html, "<img")).toContain("data-gif");
+  expect(findTag({ html, needle: "<img" })).toContain("data-gif");
 });
 
 // 読み込めない属性を警告にする（異常系）
@@ -153,15 +156,17 @@ test("test_read_images_when_unreadable", async () => {
   const { IMAGE_ATTRIBUTE_NAMES } = await loadImages();
   const markdown = "![グラフ](chart.png){width=big align=center foo}\n";
   // 実行
-  const { html } = renderDoc(markdown);
-  const tokens = await imageTokens(markdown);
+  const { html } = renderDoc({ markdown });
+  const tokens = await imageTokens({ markdown });
   // 検証
-  const warnings = findTags(html, 'class="mdmark-syntax-warning"');
+  const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });
   expect(warnings).toHaveLength(1);
   expect(html.indexOf('class="mdmark-syntax-warning"')).toBeLessThan(
     html.indexOf('src="chart.png"'),
   );
-  const warning = plainText(innerHtml(html, 'class="mdmark-syntax-warning"'));
+  const warning = plainText(
+    innerHtml({ html, needle: 'class="mdmark-syntax-warning"' }),
+  );
   for (const text of ["width=big", "foo", ...IMAGE_ATTRIBUTE_NAMES]) {
     expect(warning).toContain(text);
   }
@@ -175,7 +180,7 @@ test("test_read_images_when_feature_off", () => {
   // 準備
   const markdown = "![グラフ](chart.png){width=300}\n";
   // 実行
-  const { html } = renderDoc(markdown, { images: false });
+  const { html } = renderDoc({ markdown, features: { images: false } });
   // 検証
   expect(html).toContain("{width=300}");
 });
@@ -190,7 +195,7 @@ test("test_build_image_figures", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<figure class="mdmark-figure mdmark-image" data-align="center" data-fixed-width style="--mdmark-image-width: 300px">',
@@ -198,13 +203,13 @@ test("test_build_image_figures", () => {
   expect(html).toContain(
     '<figcaption class="mdmark-figure-caption">売上の推移</figcaption>',
   );
-  const figures = findTags(html, "<figure");
+  const figures = findTags({ html, needle: "<figure" });
   expect(figures).toHaveLength(2);
   expect(figures[1]).toMatch(/class="[^"]*\bmdmark-only-dark\b/);
-  expect(findTag(html, "arch-dark.png")).toContain(
+  expect(findTag({ html, needle: "arch-dark.png" })).toContain(
     'src="arch-dark.png#only-dark"',
   );
-  expect(findTags(html, "<button")).toHaveLength(0);
+  expect(findTags({ html, needle: "<button" })).toHaveLength(0);
 });
 
 // 動画と音声を再生バー付きの図にする（正常系）
@@ -217,9 +222,9 @@ test("test_build_image_figures_when_media", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証: 動画
-  const video = findTag(html, "<video");
+  const video = findTag({ html, needle: "<video" });
   for (const attribute of [
     "controls",
     "autoplay",
@@ -230,9 +235,11 @@ test("test_build_image_figures_when_media", () => {
   ]) {
     expect(video).toContain(attribute);
   }
-  const media = findTags(html, "mdmark-media");
+  const media = findTags({ html, needle: "mdmark-media" });
   expect(media.filter((tag) => tag.startsWith("<figure"))).toHaveLength(2);
-  expect(findTags(html, 'class="mdmark-media-print"')).toHaveLength(1);
+  expect(findTags({ html, needle: 'class="mdmark-media-print"' })).toHaveLength(
+    1,
+  );
   // 検証: 文の中の音声は段落の後ろに配置する
   const paragraph = /<p>読み上げは[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
   expect(paragraph).not.toContain("<img");
@@ -249,9 +256,9 @@ test("test_build_image_figures_when_link", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTags(html, "<figure")).toHaveLength(0);
+  expect(findTags({ html, needle: "<figure" })).toHaveLength(0);
 });
 
 // media がオフなら動画を画像として描く（正常系）
@@ -259,10 +266,12 @@ test("test_build_image_figures_when_media_off", () => {
   // 準備
   const markdown = "![操作](demo.mp4)\n";
   // 実行
-  const { html } = renderDoc(markdown, { media: false });
+  const { html } = renderDoc({ markdown, features: { media: false } });
   // 検証
   expect(html).not.toContain("<video");
-  expect(innerHtml(html, "mdmark-image")).toContain('src="demo.mp4"');
+  expect(innerHtml({ html, needle: "mdmark-image" })).toContain(
+    'src="demo.mp4"',
+  );
 });
 
 // modal と thumbnail を読み込む（正常系）
@@ -348,7 +357,7 @@ test("test_read_images_when_table_cell", async () => {
     "",
   ].join("\n");
   // 実行
-  const tokens = await imageTokens(markdown);
+  const tokens = await imageTokens({ markdown });
   // 検証
   const meta = (src: string) =>
     tokens.find((token) => token.attrGet("src") === src)?.meta?.mdmarkImage as
@@ -368,22 +377,22 @@ test("test_read_images_when_opener_unreadable", async () => {
     "",
   ].join("\n");
   // 実行
-  const tokens = await imageTokens(markdown);
-  const { html } = renderDoc(markdown);
+  const tokens = await imageTokens({ markdown });
+  const { html } = renderDoc({ markdown });
   // 検証
   for (const token of tokens) {
     expect(
       (token.meta?.mdmarkImage as ImageAttributes | undefined)?.opener,
     ).toBe(false);
   }
-  const warnings = findTags(html, 'class="mdmark-syntax-warning"');
+  const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });
   expect(warnings).toHaveLength(2);
   expect(html.indexOf('class="mdmark-syntax-warning"')).toBeLessThan(
     html.indexOf("voice.mp3"),
   );
-  expect(plainText(innerHtml(html, 'class="mdmark-syntax-warning"'))).toContain(
-    "thumbnail",
-  );
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-syntax-warning"' })),
+  ).toContain("thumbnail");
 });
 
 // 表のセル・段落・文の途中の動画を再生のボタンにする（正常系）
@@ -402,22 +411,25 @@ test("test_build_image_figures_when_opener", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).not.toMatch(/<video\b/);
   const cell = /<td[^>]*>[\s\S]*?m1\.mp4[\s\S]*?<\/td>/.exec(html)?.[0] ?? "";
   expect(cell).toContain('class="mdmark-media-open"');
-  expect(plainText(innerHtml(cell, "mdmark-media-open-caption"))).toBe(
-    "手順 1",
-  );
-  const figure = innerHtml(html, 'class="mdmark-media-inline-figure"');
+  expect(
+    plainText(innerHtml({ html: cell, needle: "mdmark-media-open-caption" })),
+  ).toBe("手順 1");
+  const figure = innerHtml({
+    html,
+    needle: 'class="mdmark-media-inline-figure"',
+  });
   expect(figure).toContain('data-media-src="demo.mp4"');
   const sentence = /<p>手順は [\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
   expect(sentence).toContain('data-media-src="steps.mp4"');
   expect(sentence.indexOf("mdmark-media-open")).toBeLessThan(
     sentence.indexOf("で確認する"),
   );
-  expect(findTag(html, 'data-media-src="m2.mp4"')).toContain(
+  expect(findTag({ html, needle: 'data-media-src="m2.mp4"' })).toContain(
     "mdmark-media-thumb",
   );
 });
@@ -429,10 +441,10 @@ test("test_build_image_figures_when_opener_media_off", () => {
     "\n",
   );
   // 実行
-  const { html } = renderDoc(markdown, { media: false });
+  const { html } = renderDoc({ markdown, features: { media: false } });
   // 検証
   expect(html).not.toContain("mdmark-media-open");
-  expect(findTag(html, "<img")).toContain('src="m1.mp4"');
+  expect(findTag({ html, needle: "<img" })).toContain('src="m1.mp4"');
 });
 
 // 属性の無い動画を既定の幅で描き、属性とページの設定を優先する（正常系）
@@ -454,12 +466,12 @@ test("test_build_image_figures_when_default_video_width", () => {
     config,
   }).html;
   // 検証: 設定の既定の幅
-  const figures = findTags(byConfig, "<figure");
+  const figures = findTags({ html: byConfig, needle: "<figure" });
   expect(figures[0]).toContain("--mdmark-image-width: 50%");
   expect(figures[1]).toContain("--mdmark-image-width: 320px");
   expect(figures[2]).not.toContain("--mdmark-image-width");
   // 検証: ページの設定を優先する
-  const pageFigures = findTags(byPage, "<figure");
+  const pageFigures = findTags({ html: byPage, needle: "<figure" });
   expect(pageFigures[0]).toContain("--mdmark-image-width: 80%");
   expect(pageFigures[1]).toContain("--mdmark-image-width: 320px");
   expect(pageFigures[2]).not.toContain("--mdmark-image-width");
@@ -580,7 +592,7 @@ test("test_build_image_figures_when_media_max_height", () => {
     config: resolveConfig({}),
   }).html;
   // 検証: 設定の高さの上限と属性
-  const figures = findTags(byConfig, "<figure");
+  const figures = findTags({ html: byConfig, needle: "<figure" });
   expect(figures[0]).toContain("--mdmark-media-max-height: 60dvh");
   expect(figures[1]).toContain("--mdmark-media-max-height: 40dvh");
   expect(figures[2]).toContain("--mdmark-media-max-height: 60dvh");
@@ -589,11 +601,11 @@ test("test_build_image_figures_when_media_max_height", () => {
   expect(figures[0]).not.toContain("data-fixed-width");
   expect(figures[4]).not.toContain("--mdmark-media-max-height");
   // 検証: ページの設定を優先する
-  const pageFigures = findTags(byPage, "<figure");
+  const pageFigures = findTags({ html: byPage, needle: "<figure" });
   expect(pageFigures[0]).toContain("--mdmark-media-max-height: 100dvh");
   expect(pageFigures[2]).toContain("--mdmark-media-max-height: 100dvh");
   // 検証: 既定の 80% は配置しない
-  const defaultFigures = findTags(byDefault, "<figure");
+  const defaultFigures = findTags({ html: byDefault, needle: "<figure" });
   expect(defaultFigures[0]).not.toContain("--mdmark-media-max-height");
   expect(defaultFigures[2]).not.toContain("--mdmark-media-max-height");
 });

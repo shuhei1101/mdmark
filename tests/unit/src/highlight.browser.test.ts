@@ -292,8 +292,8 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
   // 準備
   const { highlightCodeBlocks } = await loadHighlight();
   const root = document.createElement("div");
-  root.innerHTML = renderDoc(
-    [
+  root.innerHTML = renderDoc({
+    markdown: [
       "```dockerfile",
       "FROM node:22",
       "```",
@@ -304,7 +304,7 @@ test("test_highlight_code_blocks_when_dockerfile_and_diff", async () => {
       "```",
       "",
     ].join("\n"),
-  ).html;
+  }).html;
   const importModule = createImport();
   // 実行
   await highlightCodeBlocks({

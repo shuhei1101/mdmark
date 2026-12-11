@@ -51,10 +51,13 @@ test("test_check_guide_source", async () => {
   const { checkGuideSource } = await loadBuildPlugin();
   const root = await createTempDir();
   const entries = [createEntry("a"), createEntry("b")];
-  await writeFiles(root, {
-    "plugin/guide-index.yaml": guideYaml(entries),
-    "docs/a.md": "# A\n",
-    "docs/b.md": "# B\n",
+  await writeFiles({
+    root,
+    files: {
+      "plugin/guide-index.yaml": guideYaml(entries),
+      "docs/a.md": "# A\n",
+      "docs/b.md": "# B\n",
+    },
   });
   // 実行
   const result = await checkGuideSource({ root });
@@ -68,9 +71,15 @@ test("test_check_guide_source_when_page_missing", async () => {
   // 準備
   const { checkGuideSource } = await loadBuildPlugin();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "plugin/guide-index.yaml": guideYaml([createEntry("a"), createEntry("b")]),
-    "docs/a.md": "# A\n",
+  await writeFiles({
+    root,
+    files: {
+      "plugin/guide-index.yaml": guideYaml([
+        createEntry("a"),
+        createEntry("b"),
+      ]),
+      "docs/a.md": "# A\n",
+    },
   });
   // 実行
   const result = await checkGuideSource({ root });
@@ -85,16 +94,19 @@ test("test_check_guide_source_when_invalid", async () => {
   // 準備
   const { checkGuideSource } = await loadBuildPlugin();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "plugin/guide-index.yaml": [
-      "schema: 1",
-      "guides:",
-      "  - name: a",
-      "    summary: a の概要",
-      "    page: docs/a.md",
-      "",
-    ].join("\n"),
-    "docs/a.md": "# A\n",
+  await writeFiles({
+    root,
+    files: {
+      "plugin/guide-index.yaml": [
+        "schema: 1",
+        "guides:",
+        "  - name: a",
+        "    summary: a の概要",
+        "    page: docs/a.md",
+        "",
+      ].join("\n"),
+      "docs/a.md": "# A\n",
+    },
   });
   // 実行
   const result = await checkGuideSource({ root });
@@ -124,15 +136,18 @@ test("test_list_embedded_packages", async () => {
   // 準備
   const { listEmbeddedPackages } = await loadBuildPlugin();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "node_modules/pkg/dist/a.mjs": "export {};\n",
-    "node_modules/pkg/dist/a.mjs.map": JSON.stringify({
-      version: 3,
-      sources: [
-        "../../node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/x.js",
-        "../src/y.ts",
-      ],
-    }),
+  await writeFiles({
+    root,
+    files: {
+      "node_modules/pkg/dist/a.mjs": "export {};\n",
+      "node_modules/pkg/dist/a.mjs.map": JSON.stringify({
+        version: 3,
+        sources: [
+          "../../node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/x.js",
+          "../src/y.ts",
+        ],
+      }),
+    },
   });
   const metafile = createMetafile(["node_modules/pkg/dist/a.mjs"]);
   // 実行
@@ -146,7 +161,10 @@ test("test_list_embedded_packages_when_no_map", async () => {
   // 準備
   const { listEmbeddedPackages } = await loadBuildPlugin();
   const root = await createTempDir();
-  await writeFiles(root, { "node_modules/pkg/dist/a.mjs": "export {};\n" });
+  await writeFiles({
+    root,
+    files: { "node_modules/pkg/dist/a.mjs": "export {};\n" },
+  });
   const metafile = createMetafile(["node_modules/pkg/dist/a.mjs"]);
   // 実行
   const result = listEmbeddedPackages({ metafile, root });
@@ -156,18 +174,21 @@ test("test_list_embedded_packages_when_no_map", async () => {
 
 /** まとめたパッケージ `pkg`（ソースマップが `ajv` を指す）を一時フォルダに配置する */
 const writeBundledPackage = async (root: string): Promise<Metafile> => {
-  await writeFiles(root, {
-    "node_modules/pkg/package.json": JSON.stringify({
-      name: "pkg",
-      version: "1.2.3",
-      license: "MIT",
-    }),
-    "node_modules/pkg/LICENSE": "PKG LICENSE TEXT",
-    "node_modules/pkg/dist/a.mjs": "export {};\n",
-    "node_modules/pkg/dist/a.mjs.map": JSON.stringify({
-      version: 3,
-      sources: ["../../node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/x.js"],
-    }),
+  await writeFiles({
+    root,
+    files: {
+      "node_modules/pkg/package.json": JSON.stringify({
+        name: "pkg",
+        version: "1.2.3",
+        license: "MIT",
+      }),
+      "node_modules/pkg/LICENSE": "PKG LICENSE TEXT",
+      "node_modules/pkg/dist/a.mjs": "export {};\n",
+      "node_modules/pkg/dist/a.mjs.map": JSON.stringify({
+        version: 3,
+        sources: ["../../node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/x.js"],
+      }),
+    },
   });
   await mkdir(join(root, "plugin"), { recursive: true });
   return createMetafile(["node_modules/pkg/dist/a.mjs"]);
@@ -179,7 +200,10 @@ test("test_write_plugin_licenses", async () => {
   const { writePluginLicenses } = await loadBuildPlugin();
   const root = await createTempDir();
   const metafile = await writeBundledPackage(root);
-  await writeFiles(root, { "scripts/licenses/ajv.txt": "AJV LICENSE TEXT" });
+  await writeFiles({
+    root,
+    files: { "scripts/licenses/ajv.txt": "AJV LICENSE TEXT" },
+  });
   // 実行
   await writePluginLicenses({ metafile, root });
   // 検証
@@ -218,9 +242,12 @@ test("test_remove_plugin_outputs", async () => {
   // 準備
   const { removePluginOutputs } = await loadBuildPlugin();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "plugin/scripts/pre-tool-use.js": "export {};\n",
-    "plugin/.mcp.json": "{}\n",
+  await writeFiles({
+    root,
+    files: {
+      "plugin/scripts/pre-tool-use.js": "export {};\n",
+      "plugin/.mcp.json": "{}\n",
+    },
   });
   // 実行
   removePluginOutputs(root);
@@ -249,9 +276,12 @@ test("test_build_plugin_when_guide_invalid", async () => {
   // 準備
   const { buildPlugin } = await loadBuildPlugin();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "src/plugin/pre-tool-use.ts": "export {};\n",
-    "plugin/guide-index.yaml": guideYaml([createEntry("a")]),
+  await writeFiles({
+    root,
+    files: {
+      "src/plugin/pre-tool-use.ts": "export {};\n",
+      "plugin/guide-index.yaml": guideYaml([createEntry("a")]),
+    },
   });
   // 実行
   const problems = await buildPlugin({

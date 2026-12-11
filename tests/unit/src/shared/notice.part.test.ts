@@ -4,7 +4,13 @@ import { expect, test } from "vitest";
 const loadNotice = () => import("../../../../src/shared/notice.part.ts");
 
 /** 通知ブロックの HTML を、タイトルとマーカーの名前（エスケープ済み）から組み立てる */
-const expectedNotice = (title: string, escapedName: string): string => {
+const expectedNotice = ({
+  title,
+  escapedName,
+}: {
+  title: string;
+  escapedName: string;
+}): string => {
   return `<div class="mdmark-notice" role="status"><strong class="mdmark-notice-title">${title}</strong><p>表示に使用するライブラリ（<code>${escapedName}</code>）を読み込めませんでした。ネットワークにつながっているかを確認して、ページを再読み込みしてください。</p></div>`;
 };
 
@@ -15,7 +21,9 @@ test("test_render_notice", async () => {
   // 実行
   const html = renderNotice({ name: "chart" });
   // 検証
-  expect(html).toBe(expectedNotice("この図を表示できません", "chart"));
+  expect(html).toBe(
+    expectedNotice({ title: "この図を表示できません", escapedName: "chart" }),
+  );
 });
 
 // 図でないマーカーのタイトルを返却する（正常系）
@@ -25,7 +33,9 @@ test("test_render_notice_when_block", async () => {
   // 実行
   const html = renderNotice({ name: "tabs", figure: false });
   // 検証
-  expect(html).toBe(expectedNotice("この箇所を表示できません", "tabs"));
+  expect(html).toBe(
+    expectedNotice({ title: "この箇所を表示できません", escapedName: "tabs" }),
+  );
 });
 
 // 拡張を読み込めないときの本文を返却する（正常系）

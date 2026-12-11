@@ -6,8 +6,8 @@ test("test_build_pagebreaks", () => {
   // 準備
   const markdown = "前\n\n<!-- pagebreak -->\n\n後\n";
   // 実行
-  const on = renderDoc(markdown).html;
-  const off = renderDoc(markdown, { pagebreak: false }).html;
+  const on = renderDoc({ markdown }).html;
+  const off = renderDoc({ markdown, features: { pagebreak: false } }).html;
   // 検証
   expect(on).toContain(
     '<div class="mdmark-pagebreak" aria-hidden="true"></div>',

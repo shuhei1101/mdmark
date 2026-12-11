@@ -18,11 +18,15 @@ export type IndexOptions = {
 };
 
 /** 機能のオン・オフを重ねた設定で Markdown を描き、元の行番号の属性を除いた HTML と機能を返却する */
-export const renderDoc = (
-  markdown: string,
-  features: Record<string, boolean> = {},
-  indexOptions: IndexOptions = {},
-): ReturnType<typeof renderDocument> => {
+export const renderDoc = ({
+  markdown,
+  features = {},
+  indexOptions = {},
+}: {
+  markdown: string;
+  features?: Record<string, boolean>;
+  indexOptions?: IndexOptions;
+}): ReturnType<typeof renderDocument> => {
   const config = resolveConfig({ config: { features } });
   const rendered = renderDocument({ markdown, config, ...indexOptions });
   return { ...rendered, html: stripSourceLine(rendered.html) };

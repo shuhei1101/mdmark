@@ -500,7 +500,7 @@ test("test_convert_retired_er_when_unconvertible", async () => {
   );
   const markdown = `${ranges.join("\n\n")}\n`;
   const lines = markdown.split("\n");
-  const starts = lines.flatMap((line, index) =>
+  const starts = lines.flatMap((...[line, index]) =>
     line === "<!-- er -->" ? [index + 1] : [],
   );
   // 実行

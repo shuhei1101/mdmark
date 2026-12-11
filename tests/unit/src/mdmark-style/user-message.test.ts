@@ -67,28 +67,29 @@ test("test_render_user_message", async () => {
   // 実行
   const node = await renderUserMessage($, userEvent("WS を作る"), next);
   // 検証
-  const band = findNodes(
+  const band = findNodes({
     node,
-    (n) =>
+    match: (n) =>
       n.type === "Box" &&
       n.props.backgroundColor ===
         styleColor({ name: "userBand", theme: "dark" }),
-  );
+  });
   expect(band).toHaveLength(1);
   expect(textOf(node)).toContain("❯");
   expect(
-    findNodes(node, (n) => n.type === "Text" && n.props.underline === true).map(
-      textOf,
-    ),
+    findNodes({
+      node,
+      match: (n) => n.type === "Text" && n.props.underline === true,
+    }).map(textOf),
   ).toEqual(["WS"]);
   expect(textOf(node)).toContain("[1]");
-  const cards = findNodes(
+  const cards = findNodes({
     node,
-    (n) =>
+    match: (n) =>
       n.type === "Box" &&
       n.props.display === "none" &&
       JSON.stringify(n.props.hover) === JSON.stringify({ display: "flex" }),
-  );
+  });
   expect(cards).toHaveLength(1);
   expect(textOf(node)).toContain("[1] WS: 話し合いの記録を配置するフォルダ");
 });
@@ -174,10 +175,16 @@ test("test_render_term_text", async () => {
     width: 80,
   });
   // 検証
-  const keyed = findNodes(node, (n) => n.type === "Box" && "key" in n.props);
+  const keyed = findNodes({
+    node,
+    match: (n) => n.type === "Box" && "key" in n.props,
+  });
   expect(new Set(keyed.map((n) => n.props.key)).size).toBe(2);
   for (const box of keyed) {
-    const cards = findNodes(box, (n) => n.props.position === "absolute");
+    const cards = findNodes({
+      node: box,
+      match: (n) => n.props.position === "absolute",
+    });
     expect(cards).toHaveLength(1);
   }
 });
@@ -200,10 +207,15 @@ test("test_render_term_text_when_card_off", async () => {
   });
   // 検証
   expect(
-    findNodes(node, (n) => n.type === "Text" && n.props.underline === true),
+    findNodes({
+      node,
+      match: (n) => n.type === "Text" && n.props.underline === true,
+    }),
   ).toHaveLength(1);
   expect(textOf(node)).toContain("[1]");
-  expect(findNodes(node, (n) => n.props.position === "absolute")).toEqual([]);
+  expect(
+    findNodes({ node, match: (n) => n.props.position === "absolute" }),
+  ).toEqual([]);
 });
 
 // 行内の記法を描く（正常系）
@@ -224,7 +236,10 @@ test("test_render_term_text_when_inline_marks", async () => {
   });
   // 検証
   const textNode = (text: string) =>
-    findNodes(node, (n) => n.type === "Text" && textOf(n) === text)[0];
+    findNodes({
+      node,
+      match: (n) => n.type === "Text" && textOf(n) === text,
+    })[0];
   expect(textNode(" 完了 ")?.props).toEqual(
     expect.objectContaining({
       backgroundColor: color("accentGreenBg"),

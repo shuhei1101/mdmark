@@ -16,7 +16,7 @@ test("test_find_config_file", async () => {
   // 準備
   const { findConfigFile } = await loadModule();
   const root = await createTempDir();
-  await writeFiles(root, { "mdmark.config.yaml": "features: {}\n" });
+  await writeFiles({ root, files: { "mdmark.config.yaml": "features: {}\n" } });
   const cwd = join(root, "a", "b");
   await mkdir(cwd, { recursive: true });
   // 実行
@@ -30,9 +30,12 @@ test("test_find_config_file_when_explicit", async () => {
   // 準備
   const { findConfigFile } = await loadModule();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "mdmark.config.yaml": "features: {}\n",
-    "docs/mdmark.config.yaml": "features: {}\n",
+  await writeFiles({
+    root,
+    files: {
+      "mdmark.config.yaml": "features: {}\n",
+      "docs/mdmark.config.yaml": "features: {}\n",
+    },
   });
   // 実行
   const found = await findConfigFile({
@@ -61,8 +64,11 @@ test("test_load_config", async () => {
   // 準備
   const { loadConfig } = await loadModule();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "mdmark.config.yaml": 'build:\n  include: ["*.md"]\n  out: a.html\n',
+  await writeFiles({
+    root,
+    files: {
+      "mdmark.config.yaml": 'build:\n  include: ["*.md"]\n  out: a.html\n',
+    },
   });
   // 実行
   const loaded = await loadConfig(join(root, "mdmark.config.yaml"));
@@ -77,8 +83,11 @@ test("test_load_config_when_yaml_broken", async () => {
   const { loadConfig } = await loadModule();
   const { CliError } = await loadMain();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "mdmark.config.yaml": "features:\n  print: true\n table: false\n",
+  await writeFiles({
+    root,
+    files: {
+      "mdmark.config.yaml": "features:\n  print: true\n table: false\n",
+    },
   });
   // 実行
   const result = loadConfig(join(root, "mdmark.config.yaml"));
@@ -93,7 +102,10 @@ test("test_require_config_when_invalid", async () => {
   const { requireConfig } = await loadModule();
   const { CliError } = await loadMain();
   const root = await createTempDir();
-  await writeFiles(root, { "mdmark.config.yaml": "libraries: chart.js\n" });
+  await writeFiles({
+    root,
+    files: { "mdmark.config.yaml": "libraries: chart.js\n" },
+  });
   // 実行
   const result = requireConfig({ cwd: root });
   // 検証

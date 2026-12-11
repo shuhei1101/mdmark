@@ -30,14 +30,20 @@ test("test_render_diff_html", async () => {
     after: AFTER,
   });
   // 検証
-  const group = findTag(html, 'aria-label="HTML の見方"');
+  const group = findTag({ html, needle: 'aria-label="HTML の見方"' });
   expect(group).toContain('role="group"');
-  expect(findTag(html, 'data-view="source"')).toContain('aria-pressed="true"');
-  expect(findTag(html, 'data-view="rendered"')).toContain(
+  expect(findTag({ html, needle: 'data-view="source"' })).toContain(
+    'aria-pressed="true"',
+  );
+  expect(findTag({ html, needle: 'data-view="rendered"' })).toContain(
     'aria-pressed="false"',
   );
-  expect(findTag(html, 'data-pane="rendered"')).toMatch(/\bhidden\b/);
-  expect(findTag(html, 'data-pane="source"')).not.toMatch(/\bhidden\b/);
+  expect(findTag({ html, needle: 'data-pane="rendered"' })).toMatch(
+    /\bhidden\b/,
+  );
+  expect(findTag({ html, needle: 'data-pane="source"' })).not.toMatch(
+    /\bhidden\b/,
+  );
   expect(plainText(html)).toContain("ソース");
   expect(plainText(html)).toContain("プレビュー");
   expect(plainText(html)).toContain("HTML");
@@ -51,7 +57,7 @@ test("test_render_diff_html_when_unchanged", async () => {
   const html = renderDiffHtml({ changed: false, lines: LINES });
   // 検証
   expect(plainText(html)).toContain("HTML");
-  expect(findTags(html, "mdmark-diff-html-label")).toHaveLength(1);
+  expect(findTags({ html, needle: "mdmark-diff-html-label" })).toHaveLength(1);
   expect(html).not.toContain("aria-pressed");
   expect(html).not.toContain("HTML の見方");
 });

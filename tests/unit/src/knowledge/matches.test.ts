@@ -75,20 +75,29 @@ const chartDefinition = (name: string): string[] => {
 };
 
 /** 一致の行・始まり・終わりで本文を切り出した文字 */
-const cut = (
-  body: string,
-  match: { line: number; start: number; end: number },
-): string => {
+const cut = ({
+  body,
+  match,
+}: {
+  body: string;
+  match: { line: number; start: number; end: number };
+}): string => {
   return (body.split("\n")[match.line - 1] ?? "").slice(match.start, match.end);
 };
 
 /** 本文の頭からの位置を、1 から数える行に修正する */
-const lineOf = (body: string, offset: number): number => {
+const lineOf = ({ body, offset }: { body: string; offset: number }): number => {
   return body.slice(0, offset).split("\n").length;
 };
 
 /** 本文を読み込んだトークンと、文書 `guide` の辞書 */
-const prepare = (body: string, index: MdmarkIndex = MATCH_INDEX) => {
+const prepare = ({
+  body,
+  index = MATCH_INDEX,
+}: {
+  body: string;
+  index?: MdmarkIndex;
+}) => {
   const { tokens, features } = parseDocument({
     body,
     docId: "guide",
@@ -168,12 +177,12 @@ test("test_collect_matches_returns_avoided_terms", async () => {
   for (const match of guide) {
     expect(match).toMatchObject({ ...WS_TARGET, text: "作業場", line: 3 });
   }
-  expect(guide.map((match) => cut(guideBody, match))).toEqual([
+  expect(guide.map((match) => cut({ body: guideBody, match }))).toEqual([
     "作業場",
     "作業場",
   ]);
   expect(guide.map((match) => match.start)).toEqual(
-    guide.map((match) => match.start).sort((a, b) => a - b),
+    guide.map((match) => match.start).sort((...[a, b]) => a - b),
   );
   expect(result.avoided.api).toEqual([]);
 });
@@ -192,7 +201,7 @@ test("test_collect_matches_when_avoided_contains_term", async () => {
   const byDocument = result.byDocument.guide ?? [];
   expect(byDocument).toHaveLength(1);
   expect(byDocument[0]).toMatchObject({ ...WS_TARGET, text: "ワークスペース" });
-  expect(byDocument.map((match) => cut(guideBody, match))).toEqual([
+  expect(byDocument.map((match) => cut({ body: guideBody, match }))).toEqual([
     "ワークスペース",
   ]);
   const avoided = result.avoided.guide ?? [];
@@ -201,7 +210,7 @@ test("test_collect_matches_when_avoided_contains_term", async () => {
     ...WS_TARGET,
     text: "共有ワークスペース",
   });
-  expect(avoided.map((match) => cut(guideBody, match))).toEqual([
+  expect(avoided.map((match) => cut({ body: guideBody, match }))).toEqual([
     "共有ワークスペース",
   ]);
 });
@@ -368,7 +377,7 @@ test("test_collect_matches_lists_every_occurrence", async () => {
     ["WS", 3, 11, 13],
     ["ワークスペース", 3, 19, 26],
   ]);
-  expect(guide.map((match) => cut(body, match))).toEqual([
+  expect(guide.map((match) => cut({ body, match }))).toEqual([
     "ワークスペース",
     "WS",
     "ワークスペース",
@@ -522,7 +531,7 @@ test("test_collect_matches_when_diagram_term_is_alias", async () => {
   // 系列の `{{公開関数}}` は用語の 1 件だけで、文書 `api` は返らない
   const guide = matches.byDocument.guide ?? [];
   expect(
-    guide.map((match) => [match.kind, match.id, cut(body, match)]),
+    guide.map((match) => [match.kind, match.id, cut({ body, match })]),
   ).toEqual([["term", "fn", "公開関数"]]);
   expect(matches.targets).toEqual([
     {
@@ -553,7 +562,7 @@ test("test_embedded_html_matches", async () => {
     "<!-- /html -->",
     "",
   ].join("\n");
-  const { tokens, dictionary } = prepare(body);
+  const { tokens, dictionary } = prepare({ body });
   // 実行
   const matches = embeddedHtmlMatches({ body, tokens, dictionary });
   // 検証
@@ -565,9 +574,9 @@ test("test_embedded_html_matches", async () => {
     "ワークスペース",
     "ワークスペース",
   ]);
-  expect(matches.map((match) => lineOf(body, match.offset))).toEqual([
-    4, 5, 6, 7, 9,
-  ]);
+  expect(
+    matches.map((match) => lineOf({ body, offset: match.offset })),
+  ).toEqual([4, 5, 6, 7, 9]);
   // 本文の位置で切り出した文字が、一致した文字と同じ
   for (const match of matches) {
     expect(body.slice(match.offset, match.end)).toBe(match.word);
@@ -611,7 +620,7 @@ test("test_diagram_term_matches", async () => {
     "<!-- /flow -->",
     "",
   ].join("\n");
-  const { tokens, dictionary } = prepare(body);
+  const { tokens, dictionary } = prepare({ body });
   // 実行
   const matches = diagramTermMatches({ body, tokens, dictionary, html: true });
   // 検証
@@ -647,7 +656,7 @@ test("test_diagram_term_matches_when_notation_differs", async () => {
     "<!-- /chart -->",
     "",
   ].join("\n");
-  const { tokens, dictionary } = prepare(body, index);
+  const { tokens, dictionary } = prepare({ body, index });
   // 実行
   const found = diagramTermMatches({ body, tokens, dictionary, html: false });
   // 検証
@@ -675,14 +684,14 @@ test("test_map_term_matches", async () => {
     "```",
     "",
   ].join("\n");
-  const { tokens, dictionary } = prepare(body);
+  const { tokens, dictionary } = prepare({ body });
   // 実行
   const matches = mapTermMatches({ body, tokens, dictionary });
   // 検証
   expect(matches.map((match) => match.word)).toEqual(["ワークスペース"]);
   const [match] = matches;
   expect(body.slice(match?.offset, match?.end)).toBe("ワークスペース");
-  expect(lineOf(body, match?.offset ?? 0)).toBe(5);
+  expect(lineOf({ body, offset: match?.offset ?? 0 })).toBe(5);
 });
 
 // シーケンス図の参加者の名前とメッセージ・注記の文を照合する（正常系）
@@ -703,7 +712,7 @@ test("test_map_term_matches_when_sequence", async () => {
     "<!-- /map -->",
     "",
   ].join("\n");
-  const { tokens, dictionary } = prepare(body);
+  const { tokens, dictionary } = prepare({ body });
   // 実行
   const matches = mapTermMatches({ body, tokens, dictionary });
   // 検証
@@ -829,7 +838,7 @@ test("test_collect_matches_when_diagram_term_is_alias_word", async () => {
   // 検証
   // 段落の `公開関数` の 1 件だけで、定義の `{{公開関数}}` の位置は無い
   const guide = result.byDocument.guide ?? [];
-  expect(guide.map((match) => cut(body, match))).toEqual(["公開関数"]);
+  expect(guide.map((match) => cut({ body, match }))).toEqual(["公開関数"]);
   expect(guide[0]?.line).toBe(body.split("\n").indexOf("公開関数を呼ぶ。") + 1);
 });
 

@@ -32,7 +32,7 @@ test("test_collect_warnings_rule", () => {
     20: ["```tree", "src/", "│   │   └── deep.ts", "```"],
   });
   // 実行
-  const { warnings } = renderDoc(markdown);
+  const { warnings } = renderDoc({ markdown });
   // 検証
   expect(warnings.map(({ line, kind }) => ({ line, kind }))).toEqual([
     { line: 3, kind: "syntax_warning" },
@@ -73,7 +73,7 @@ test("test_collect_warnings_rule_when_marks", () => {
     ],
   });
   // 実行
-  const { warnings } = renderDoc(markdown);
+  const { warnings } = renderDoc({ markdown });
   // 検証
   expect(warnings.map(({ line }) => line)).toEqual([3, 11, 20]);
 });
@@ -98,7 +98,7 @@ test("test_collect_warnings_rule_when_mark_notes", () => {
     17: ["<!-- section: closed -->"],
   });
   // 実行
-  const { warnings } = renderDoc(markdown);
+  const { warnings } = renderDoc({ markdown });
   // 検証
   expect(
     warnings.map(({ line, kind, legacySyntax }) => ({
@@ -131,7 +131,7 @@ test("test_record_mark_notes", () => {
     ],
   });
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
   expect(html).not.toContain("mdmark-syntax-warning");
   expect(html).not.toContain("foo");

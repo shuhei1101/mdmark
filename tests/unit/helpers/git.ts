@@ -8,7 +8,9 @@ const execFileAsync = promisify(execFile);
 export const BASE_TAG = "base";
 
 /** フォルダで git を 1 回呼び、標準出力を返却する */
-export const git = async (cwd: string, ...args: string[]): Promise<string> => {
+export const git = async (
+  ...[cwd, ...args]: [cwd: string, ...args: string[]]
+): Promise<string> => {
   const { stdout } = await execFileAsync("git", args, { cwd });
   return stdout;
 };
@@ -22,10 +24,13 @@ export const initRepository = async (dir: string): Promise<void> => {
 };
 
 /** 全ての変更をコミットする */
-export const commitAll = async (
-  dir: string,
-  message: string,
-): Promise<void> => {
+export const commitAll = async ({
+  dir,
+  message,
+}: {
+  dir: string;
+  message: string;
+}): Promise<void> => {
   await git(dir, "add", "-A");
   await git(dir, "commit", "-q", "-m", message);
 };
@@ -58,15 +63,18 @@ export const CHANGE_TOGETHER_INDEX_YAML = [
 export const setUpChangeTogetherRepository = async (
   dir: string,
 ): Promise<void> => {
-  await writeFiles(dir, {
-    "mdmark.config.yaml": "index: index.yaml\n",
-    "index.yaml": CHANGE_TOGETHER_INDEX_YAML,
-    "a.md": "# A\n",
-    "b.md": "# B\n",
+  await writeFiles({
+    root: dir,
+    files: {
+      "mdmark.config.yaml": "index: index.yaml\n",
+      "index.yaml": CHANGE_TOGETHER_INDEX_YAML,
+      "a.md": "# A\n",
+      "b.md": "# B\n",
+    },
   });
   await initRepository(dir);
-  await commitAll(dir, "最初のコミット");
+  await commitAll({ dir, message: "最初のコミット" });
   await git(dir, "tag", BASE_TAG);
-  await writeFiles(dir, { "a.md": "# A\n\n書き換えた。\n" });
-  await commitAll(dir, "a を書き換える");
+  await writeFiles({ root: dir, files: { "a.md": "# A\n\n書き換えた。\n" } });
+  await commitAll({ dir, message: "a を書き換える" });
 };

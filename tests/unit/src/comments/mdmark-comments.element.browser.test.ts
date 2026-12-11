@@ -350,7 +350,7 @@ test("test_define_comments_element", async () => {
 const ICON_MODULE = { default: [["path", { d: "M1 1" }]] };
 
 /** 選んだ箇所のボタンの指定（`checkSelectionActions` の `actions` の 1 件） */
-const selectionAction = (index: number, icon: string) => ({
+const selectionAction = ({ index, icon }: { index: number; icon: string }) => ({
   id: `a${index}`,
   label: `ボタン ${index}`,
   icon,
@@ -366,9 +366,9 @@ test("test_resolve_action_icons", async () => {
   // 実行
   const result = await resolveActionIcons({
     actions: [
-      selectionAction(0, "message-circle-question"),
-      selectionAction(1, "sailboat"),
-      selectionAction(2, "sailboat"),
+      selectionAction({ index: 0, icon: "message-circle-question" }),
+      selectionAction({ index: 1, icon: "sailboat" }),
+      selectionAction({ index: 2, icon: "sailboat" }),
     ],
     importModule,
     fetchHead,
@@ -395,7 +395,7 @@ test("test_resolve_action_icons_when_not_found", async () => {
   );
   // 実行
   const result = await resolveActionIcons({
-    actions: [selectionAction(2, "no-such-icon")],
+    actions: [selectionAction({ index: 2, icon: "no-such-icon" })],
     importModule,
     fetchHead,
   });
@@ -417,7 +417,7 @@ test("test_resolve_action_icons_when_offline", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   // 実行
   const result = await resolveActionIcons({
-    actions: [selectionAction(0, "sailboat")],
+    actions: [selectionAction({ index: 0, icon: "sailboat" })],
     importModule,
     fetchHead,
   });

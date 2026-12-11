@@ -20,8 +20,10 @@ test("test_render_wide", async () => {
     toggle: false,
   });
   // 検証
-  expect(findTag(withToggle, "mdmark-wide-bar")).toContain("<div");
-  const button = findTag(withToggle, "mdmark-wide-toggle");
+  expect(findTag({ html: withToggle, needle: "mdmark-wide-bar" })).toContain(
+    "<div",
+  );
+  const button = findTag({ html: withToggle, needle: "mdmark-wide-toggle" });
   expect(button).toContain('aria-pressed="true"');
   expect(button).toContain('aria-label="広げて表示"');
   expect(withToggle).toContain(

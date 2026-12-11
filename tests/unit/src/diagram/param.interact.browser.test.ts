@@ -29,12 +29,20 @@ const createParamRoot = (): {
   root: HTMLElement;
   definitions: MdmarkParamDefinition[];
 } => {
-  const { root } = createRoot(wrapDirective("param", STRENGTH_TEXT));
+  const { root } = createRoot(
+    wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  );
   return { root, definitions: [parsed<MdmarkParamDefinition>(STRENGTH_TEXT)] };
 };
 
 /** スライダーを値にして `input` を送信する */
-const setSlider = (root: HTMLElement, value: number): void => {
+const setSlider = ({
+  root,
+  value,
+}: {
+  root: HTMLElement;
+  value: number;
+}): void => {
   const slider = root.querySelector<HTMLInputElement>('input[type="range"]');
   if (!slider) {
     throw new Error("スライダーが無い");
@@ -70,7 +78,7 @@ test("test_attach_params", async () => {
   );
   detachers.push(attachParams({ root, definitions }));
   // 実行
-  setSlider(root, 8);
+  setSlider({ root, value: 8 });
   await copy(root);
   // 検証
   await vi.waitFor(() => {
@@ -89,7 +97,7 @@ test("test_attach_params_when_clipboard_denied", async () => {
     new DOMException("denied", "NotAllowedError"),
   );
   detachers.push(attachParams({ root, definitions }));
-  setSlider(root, 8);
+  setSlider({ root, value: 8 });
   // 実行
   await copy(root);
   // 検証

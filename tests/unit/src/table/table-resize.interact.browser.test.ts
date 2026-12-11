@@ -40,12 +40,12 @@ const resizableTable = (): {
   const names = ["名前", "説明", "更新日"];
   const head = names
     .map(
-      (name, column) =>
+      (...[name, column]) =>
         `<th scope="col" data-col="${column}" style="--mdmark-column-min-width: ${INITIAL_MIN_WIDTH}"><span class="mdmark-th"><span class="mdmark-th-label">${name}</span></span><span class="mdmark-col-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="「${name}」の列の幅" data-col="${column}"></span></th>`,
     )
     .join("");
   const body = ["りんご", "描画を速くする", "2026-10-01"]
-    .map((value, column) => `<td data-col="${column}">${value}</td>`)
+    .map((...[value, column]) => `<td data-col="${column}">${value}</td>`)
     .join("");
   const root = createRootFromHtml(
     `<div class="mdmark-table" data-kind="data" data-features="sort pin filter resize"><div class="mdmark-table-scroll"><table><thead><tr>${head}</tr></thead><tbody><tr>${body}</tr></tbody></table></div></div>`,
@@ -62,11 +62,15 @@ const resizableTable = (): {
 };
 
 /** つまみに `pointerdown` から `pointerup` までを送信する（`dx` は横の移動量の px） */
-const drag = (
-  handle: HTMLElement,
-  dx: number,
-  pointerType: "mouse" | "touch" = "mouse",
-): void => {
+const drag = ({
+  handle,
+  dx,
+  pointerType = "mouse",
+}: {
+  handle: HTMLElement;
+  dx: number;
+  pointerType?: "mouse" | "touch";
+}): void => {
   const rect = handle.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -83,7 +87,7 @@ const drag = (
 };
 
 /** つまみにキーを送信する */
-const press = (handle: HTMLElement, key: string): void => {
+const press = ({ handle, key }: { handle: HTMLElement; key: string }): void => {
   handle.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
   );
@@ -116,7 +120,7 @@ test("test_attach_column_resize_when_dragged", async () => {
   );
   const before = headCells.map((cell) => cell.offsetWidth);
   // 実行: 1 列目のつまみを右へ 80px 動かす
-  drag(handles[0], 80);
+  drag({ handle: handles[0], dx: 80 });
   // 検証
   expect(headCells[0].offsetWidth).toBe(before[0] + 80);
   expect(headCells[1].offsetWidth).toBe(before[1]);
@@ -153,7 +157,7 @@ test("test_attach_column_resize_when_auto_width", async () => {
     }),
   );
   // 実行: 1 列目のつまみを右へ 80px 動かす
-  drag(handles[0], 80);
+  drag({ handle: handles[0], dx: 80 });
   // 検証: ほかの列にインラインの幅が入らず、幅を入れるたびに onResize の前に onWidthWritten が呼ばれる
   expect(headCells[1].style.width).toBe("");
   expect(headCells[2].style.width).toBe("");
@@ -180,18 +184,18 @@ test("test_attach_column_resize_when_key", async () => {
   );
   const before = headCells[0].offsetWidth;
   // 実行: → を 2 回
-  press(handles[0], "ArrowRight");
-  press(handles[0], "ArrowRight");
+  press({ handle: handles[0], key: "ArrowRight" });
+  press({ handle: handles[0], key: "ArrowRight" });
   // 検証
   const widened = headCells[0].offsetWidth;
   expect(widened).toBe(before + 32);
   expect(handles[0].getAttribute("aria-valuenow")).toBe(String(widened));
   expect(handles[0].getAttribute("aria-valuetext")).toBe(`${widened}px`);
   // 実行・検証: ← を 1 回
-  press(handles[0], "ArrowLeft");
+  press({ handle: handles[0], key: "ArrowLeft" });
   expect(headCells[0].offsetWidth).toBe(before + 16);
   // 実行・検証: Enter で付けた直後の幅に戻る
-  press(handles[0], "Enter");
+  press({ handle: handles[0], key: "Enter" });
   expect(headCells[0].offsetWidth).toBe(before);
 });
 
@@ -242,12 +246,12 @@ test("test_attach_column_resize_when_clamped", async () => {
     }),
   );
   // 実行: 右へ 2000px
-  drag(handles[0], 2000);
+  drag({ handle: handles[0], dx: 2000 });
   // 検証
   expect(headCells[0].offsetWidth).toBe(200);
   expect(handles[0].getAttribute("aria-valuemax")).toBe("200");
   // 実行: 左へ 2000px
-  drag(handles[0], -2000);
+  drag({ handle: handles[0], dx: -2000 });
   // 検証
   expect(String(headCells[0].offsetWidth)).toBe(
     handles[0].getAttribute("aria-valuemin"),
@@ -276,25 +280,25 @@ test("test_attach_column_resize_when_double_tap", async () => {
   );
   const before = headCells[0].offsetWidth;
   // 実行・検証: 100ms の間隔の 2 回のタップで戻る
-  drag(handles[0], 60, "touch");
+  drag({ handle: handles[0], dx: 60, pointerType: "touch" });
   now += 1000;
-  drag(handles[0], 0, "touch");
+  drag({ handle: handles[0], dx: 0, pointerType: "touch" });
   now += 100;
-  drag(handles[0], 0, "touch");
+  drag({ handle: handles[0], dx: 0, pointerType: "touch" });
   expect(headCells[0].offsetWidth).toBe(before);
   // 実行・検証: 400ms の間隔の 2 回のタップでは戻らない
   now += 1000;
-  drag(handles[0], 60, "touch");
+  drag({ handle: handles[0], dx: 60, pointerType: "touch" });
   now += 1000;
-  drag(handles[0], 0, "touch");
+  drag({ handle: handles[0], dx: 0, pointerType: "touch" });
   now += 400;
-  drag(handles[0], 0, "touch");
+  drag({ handle: handles[0], dx: 0, pointerType: "touch" });
   expect(headCells[0].offsetWidth).toBe(before + 60);
   // 実行・検証: ドラッグの直後 100ms 以内の 1 回のタップでは戻らない
   now += 1000;
-  drag(handles[0], 60, "touch");
+  drag({ handle: handles[0], dx: 60, pointerType: "touch" });
   now += 100;
-  drag(handles[0], 0, "touch");
+  drag({ handle: handles[0], dx: 0, pointerType: "touch" });
   expect(headCells[0].offsetWidth).toBe(before + 120);
 });
 
@@ -313,10 +317,10 @@ test("test_attach_column_resize_when_detached", async () => {
     },
   });
   const before = headCells[0].offsetWidth;
-  press(handles[0], "ArrowRight");
+  press({ handle: handles[0], key: "ArrowRight" });
   // 実行
   detach();
-  press(handles[0], "ArrowRight");
+  press({ handle: handles[0], key: "ArrowRight" });
   // 検証
   expect(headCells[0].style.width).toBe("");
   expect(headCells[0].style.minWidth).toBe("");
@@ -404,8 +408,8 @@ test("test_attach_column_resize_when_content_width", async () => {
     }),
   );
   // 実行
-  drag(handles[0], 400);
-  drag(handles[0], -400);
+  drag({ handle: handles[0], dx: 400 });
+  drag({ handle: handles[0], dx: -400 });
   // 検証
   expect(headCells[0]?.offsetWidth).toBe(320);
   expect(handles[0]?.getAttribute("aria-valuemin")).toBe("320");
@@ -442,7 +446,7 @@ test("test_attach_column_resize_when_attached_after", async () => {
   document.body.append(root);
   refreshValues();
   // 検証
-  handles.forEach((handle, column) => {
+  handles.forEach((...[handle, column]) => {
     const width = headCells[column]?.offsetWidth ?? 0;
     expect(width).toBeGreaterThan(0);
     expect(handle.getAttribute("aria-valuenow")).toBe(String(width));
@@ -478,7 +482,7 @@ test("test_attach_column_resize_when_refreshed_after_max_changed", async () => {
   limit = 500;
   refreshValues();
   // 検証
-  handles.forEach((handle, column) => {
+  handles.forEach((...[handle, column]) => {
     const width = headCells[column]?.offsetWidth ?? 0;
     expect(handle.getAttribute("aria-valuemax")).toBe(
       String(Math.max(500, width)),

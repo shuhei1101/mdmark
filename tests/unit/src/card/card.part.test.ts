@@ -15,16 +15,18 @@ test("test_render_card", async () => {
     title: "mdmark のリポジトリ",
   });
   // 検証
-  expect(findTag(html, 'class="mdmark-card"')).toContain('data-card="link"');
-  expect(plainText(innerHtml(html, 'class="mdmark-card-domain"'))).toBe(
-    "github.com",
+  expect(findTag({ html, needle: 'class="mdmark-card"' })).toContain(
+    'data-card="link"',
   );
-  expect(plainText(innerHtml(html, 'class="mdmark-card-url"'))).toBe(
-    "https://github.com/shuhei1101/mdmark",
-  );
-  expect(plainText(innerHtml(html, 'class="mdmark-card-title"'))).toBe(
-    "mdmark のリポジトリ",
-  );
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-card-domain"' })),
+  ).toBe("github.com");
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-card-url"' })),
+  ).toBe("https://github.com/shuhei1101/mdmark");
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-card-title"' })),
+  ).toBe("mdmark のリポジトリ");
 });
 
 // 添付のカードに拡張子とファイル名を出す（正常系）
@@ -39,13 +41,15 @@ test("test_render_card_when_file", async () => {
     fileKind: "pdf",
   });
   // 検証
-  const tag = findTag(html, 'class="mdmark-card"');
+  const tag = findTag({ html, needle: 'class="mdmark-card"' });
   expect(tag).toContain('data-card="file"');
   expect(tag).toContain('data-file-kind="pdf"');
-  expect(plainText(innerHtml(html, 'class="mdmark-card-domain"'))).toBe("PDF");
-  expect(plainText(innerHtml(html, 'class="mdmark-card-url"'))).toBe(
-    "design.pdf",
-  );
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-card-domain"' })),
+  ).toBe("PDF");
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-card-url"' })),
+  ).toBe("design.pdf");
 });
 
 // タイトルと URL をエスケープする（正常系）

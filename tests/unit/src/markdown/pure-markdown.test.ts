@@ -34,7 +34,7 @@ const DOCUMENT = [
   "",
   "<!-- /table -->",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   '<div class="note">生の HTML</div>',
   "",
   "## 使用方法",
@@ -47,8 +47,8 @@ const DOCUMENT = [
 const FIGURES = [
   "# 図",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
-  wrapDirective("param", STRENGTH_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
+  wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
   wrapHtml("<table><tr><td>セル</td></tr></table>"),
 ].join("\n");
 
@@ -228,7 +228,7 @@ test("test_figure_of_chart", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
   const block = await firstFigureBlock(
-    wrapDirective("chart", INQUIRY_COUNT_TEXT),
+    wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   );
   const definition = parsed<{ title: string; series: { name: string }[] }>(
     INQUIRY_COUNT_TEXT,
@@ -247,7 +247,9 @@ test("test_figure_of_chart", async () => {
 test("test_figure_of_param", async () => {
   // 準備
   const { figureOf } = await loadPureMarkdown();
-  const block = await firstFigureBlock(wrapDirective("param", STRENGTH_TEXT));
+  const block = await firstFigureBlock(
+    wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
+  );
   // 実行
   const { figure } = figureOf({ block, index: 1 });
   // 検証

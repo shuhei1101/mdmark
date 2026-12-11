@@ -70,8 +70,8 @@ const GUIDE = [
   "",
   "## 図",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
-  wrapDirective("param", STRENGTH_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
+  wrapDirective({ directive: "param", json: STRENGTH_TEXT }),
   wrapHtml("<table><tr><td>セル</td></tr></table>"),
 ].join("\n");
 

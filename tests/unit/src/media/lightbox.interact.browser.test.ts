@@ -24,17 +24,30 @@ afterEach(() => {
 });
 
 /** 幅 `width`・高さ `height` の SVG の画像の data: URL */
-const svgUrl = (width: number, height: number): string => {
+const svgUrl = ({
+  width,
+  height,
+}: {
+  width: number;
+  height: number;
+}): string => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#888"/></svg>`;
   return `data:image/svg+xml;base64,${btoa(svg)}`;
 };
 
 /** `render` が出す画像の図（拡大のボタンは付けない） */
-const figureHtml = (
-  alt: string,
-  options: { src?: string; caption?: string; className?: string } = {},
-): string => {
-  const { src = svgUrl(400, 300), caption = alt, className = "" } = options;
+const figureHtml = ({
+  alt,
+  options = {},
+}: {
+  alt: string;
+  options?: { src?: string; caption?: string; className?: string };
+}): string => {
+  const {
+    src = svgUrl({ width: 400, height: 300 }),
+    caption = alt,
+    className = "",
+  } = options;
   return `<figure class="mdmark-figure mdmark-image${className}"><img src="${src}" alt="${alt}"><figcaption class="mdmark-figure-caption">${caption}</figcaption></figure>`;
 };
 
@@ -57,7 +70,13 @@ const openDialog = (root: ParentNode): HTMLDialogElement => {
 };
 
 /** スクリーンリーダー向けの名前でボタンを探す */
-const button = (root: ParentNode, name: string): HTMLButtonElement => {
+const button = ({
+  root,
+  name,
+}: {
+  root: ParentNode;
+  name: string;
+}): HTMLButtonElement => {
   const found = root.querySelector<HTMLButtonElement>(
     `button[aria-label="${name}"]`,
   );
@@ -83,9 +102,12 @@ test("test_collect_lightbox_images", async () => {
   const { attachLightbox, collectLightboxImages } = await loadLightbox();
   const root = createRootFromHtml(
     [
-      figureHtml("1 つ目"),
-      figureHtml("明るい配色だけ", { className: " mdmark-only-light" }),
-      figureHtml("2 つ目"),
+      figureHtml({ alt: "1 つ目" }),
+      figureHtml({
+        alt: "明るい配色だけ",
+        options: { className: " mdmark-only-light" },
+      }),
+      figureHtml({ alt: "2 つ目" }),
     ].join(""),
   );
   root.classList.add("mdmark-theme-dark");
@@ -104,7 +126,11 @@ test("test_attach_lightbox", async () => {
   // 準備
   const { attachLightbox } = await loadLightbox();
   const root = createRootFromHtml(
-    [figureHtml("1 枚目"), figureHtml("2 枚目"), figureHtml("3 枚目")].join(""),
+    [
+      figureHtml({ alt: "1 枚目" }),
+      figureHtml({ alt: "2 枚目" }),
+      figureHtml({ alt: "3 枚目" }),
+    ].join(""),
   );
   // 実行
   detachers.push(attachLightbox(root));
@@ -121,18 +147,18 @@ test("test_attach_lightbox", async () => {
   await userEvent.keyboard("{ArrowRight}");
   // 検証
   expect(countText(dialog)).toBe("3 / 3");
-  expect(button(dialog, "次の画像").disabled).toBe(true);
+  expect(button({ root: dialog, name: "次の画像" }).disabled).toBe(true);
 });
 
 // 拡大中の矢印キーは送信せず動かし、送信すると倍率を戻す（正常系）
 test("test_attach_lightbox_when_zoomed", async () => {
   // 準備
   const { attachLightbox } = await loadLightbox();
-  const wide = svgUrl(3000, 1000);
+  const wide = svgUrl({ width: 3000, height: 1000 });
   const root = createRootFromHtml(
     [
-      figureHtml("広い 1 枚目", { src: wide }),
-      figureHtml("広い 2 枚目", { src: wide }),
+      figureHtml({ alt: "広い 1 枚目", options: { src: wide } }),
+      figureHtml({ alt: "広い 2 枚目", options: { src: wide } }),
     ].join(""),
   );
   detachers.push(attachLightbox(root));
@@ -142,8 +168,8 @@ test("test_attach_lightbox_when_zoomed", async () => {
     expect(zoomText(dialog)).not.toBe("100%");
   });
   const fit = zoomText(dialog);
-  button(dialog, "拡大").click();
-  button(dialog, "拡大").click();
+  button({ root: dialog, name: "拡大" }).click();
+  button({ root: dialog, name: "拡大" }).click();
   const stage = dialog.querySelector<HTMLElement>(".mdmark-lightbox-stage");
   if (!stage) {
     throw new Error("画像の場所が無い");
@@ -156,7 +182,7 @@ test("test_attach_lightbox_when_zoomed", async () => {
   expect(countText(dialog)).toBe("1 / 2");
   expect(stage.scrollLeft - before).toBe(80);
   // 実行: 次の画像へ送信する
-  button(dialog, "次の画像").click();
+  button({ root: dialog, name: "次の画像" }).click();
   // 検証
   expect(countText(dialog)).toBe("2 / 2");
   await vi.waitFor(() => {
@@ -169,7 +195,7 @@ test("test_attach_lightbox_when_closed", async () => {
   // 準備
   const { attachLightbox } = await loadLightbox();
   const root = createRootFromHtml(
-    [figureHtml("1 枚目"), figureHtml("2 枚目")].join(""),
+    [figureHtml({ alt: "1 枚目" }), figureHtml({ alt: "2 枚目" })].join(""),
   );
   detachers.push(attachLightbox(root));
   const opener = openers(root)[0];
@@ -208,7 +234,7 @@ test("test_attach_lightbox_when_closed", async () => {
 test("test_attach_lightbox_when_not_wrapped", async () => {
   // 準備
   const { attachLightbox } = await loadLightbox();
-  const src = svgUrl(40, 40);
+  const src = svgUrl({ width: 40, height: 40 });
   const root = createRootFromHtml(
     [
       `<figure class="mdmark-figure mdmark-image"><img src="${src}" alt="拡大しない" data-nolightbox></figure>`,
@@ -227,7 +253,7 @@ test("test_attach_lightbox_when_cleaned_up", async () => {
   // 準備
   const { attachLightbox } = await loadLightbox();
   const root = createRootFromHtml(
-    [figureHtml("1 枚目"), figureHtml("2 枚目")].join(""),
+    [figureHtml({ alt: "1 枚目" }), figureHtml({ alt: "2 枚目" })].join(""),
   );
   const detach = attachLightbox(root);
   openers(root)[0]?.click();
@@ -247,7 +273,7 @@ test("test_attach_lightbox_when_gif", async () => {
   // 準備
   const { attachLightbox } = await loadLightbox();
   const root = createRootFromHtml(
-    `<figure class="mdmark-figure mdmark-image"><img src="${svgUrl(40, 40)}" alt="ビルド" data-gif></figure>`,
+    `<figure class="mdmark-figure mdmark-image"><img src="${svgUrl({ width: 40, height: 40 })}" alt="ビルド" data-gif></figure>`,
   );
   // 実行
   detachers.push(attachLightbox(root));
@@ -264,7 +290,10 @@ const openZoomed = async (): Promise<{
 }> => {
   const { attachLightbox } = await loadLightbox();
   const root = createRootFromHtml(
-    figureHtml("広い画像", { src: svgUrl(1600, 1000) }),
+    figureHtml({
+      alt: "広い画像",
+      options: { src: svgUrl({ width: 1600, height: 1000 }) },
+    }),
   );
   detachers.push(attachLightbox(root));
   openers(root)[0]?.click();
@@ -273,7 +302,7 @@ const openZoomed = async (): Promise<{
     expect(zoomText(dialog)).not.toBe("100%");
   });
   for (let count = 0; count < 3; count += 1) {
-    button(dialog, "拡大").click();
+    button({ root: dialog, name: "拡大" }).click();
   }
   const stage = dialog.querySelector<HTMLElement>(".mdmark-lightbox-stage");
   if (!stage) {

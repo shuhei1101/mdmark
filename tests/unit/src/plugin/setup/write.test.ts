@@ -115,8 +115,11 @@ test("test_write_settings_when_comment", async () => {
     "  callout: false",
     "",
   ].join("\n");
-  await writeFiles(join(terminal.settingsPath, ".."), {
-    "settings.yaml": before,
+  await writeFiles({
+    root: join(terminal.settingsPath, ".."),
+    files: {
+      "settings.yaml": before,
+    },
   });
   // 実行
   await writeSettings({
@@ -139,8 +142,11 @@ test("test_write_claude_env", async () => {
   // 準備
   const { writeClaudeEnv } = await loadWrite();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "settings.json": JSON.stringify({ model: "x", env: { A: "1" } }),
+  await writeFiles({
+    root: dir,
+    files: {
+      "settings.json": JSON.stringify({ model: "x", env: { A: "1" } }),
+    },
   });
   const path = join(dir, "settings.json");
   // 実行
@@ -161,8 +167,11 @@ test("test_write_claude_env_when_same", async () => {
   // 準備
   const { writeClaudeEnv } = await loadWrite();
   const dir = await createTempDir();
-  await writeFiles(dir, {
-    "settings.json": JSON.stringify({ env: { MDMARK_CONFIG: "/p" } }),
+  await writeFiles({
+    root: dir,
+    files: {
+      "settings.json": JSON.stringify({ env: { MDMARK_CONFIG: "/p" } }),
+    },
   });
   const path = join(dir, "settings.json");
   const before = (await stat(path)).mtimeMs;

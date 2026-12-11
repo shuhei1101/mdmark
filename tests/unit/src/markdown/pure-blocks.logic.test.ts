@@ -22,13 +22,19 @@ const DOCUMENT = [
   "const a = 1;",
   "```",
   "",
-  wrapDirective("chart", INQUIRY_COUNT_TEXT),
+  wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
   "<div>生の HTML</div>",
   "",
 ].join("\n");
 
 /** 指定した文字列を最初に含む行の行番号（1 から） */
-const lineOf = (markdown: string, needle: string): number => {
+const lineOf = ({
+  markdown,
+  needle,
+}: {
+  markdown: string;
+  needle: string;
+}): number => {
   return markdown.split("\n").findIndex((line) => line.includes(needle)) + 1;
 };
 
@@ -47,11 +53,11 @@ test("test_split_pure_blocks", async () => {
     "html",
   ]);
   expect(blocks.map((block) => block.line)).toEqual([
-    lineOf(DOCUMENT, "段落。"),
-    lineOf(DOCUMENT, "<!-- table"),
-    lineOf(DOCUMENT, "```ts"),
-    lineOf(DOCUMENT, "<!-- chart"),
-    lineOf(DOCUMENT, "<div>"),
+    lineOf({ markdown: DOCUMENT, needle: "段落。" }),
+    lineOf({ markdown: DOCUMENT, needle: "<!-- table" }),
+    lineOf({ markdown: DOCUMENT, needle: "```ts" }),
+    lineOf({ markdown: DOCUMENT, needle: "<!-- chart" }),
+    lineOf({ markdown: DOCUMENT, needle: "<div>" }),
   ]);
   expect(blocks[1]?.mark?.name).toBe("table");
   expect(blocks[3]?.mark?.name).toBe("chart");

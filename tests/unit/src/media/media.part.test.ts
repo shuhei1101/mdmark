@@ -20,13 +20,13 @@ test("test_render_media", async () => {
   expect(html.startsWith('<figure class="mdmark-figure mdmark-media"')).toBe(
     true,
   );
-  const video = findTag(html, "<video");
+  const video = findTag({ html, needle: "<video" });
   expect(video).toMatch(/\scontrols\b/);
   expect(video).toContain('preload="metadata"');
   expect(video).toMatch(/\splaysinline\b/);
   expect(video).toContain('aria-label="プレビューを開く操作"');
   expect(video).toContain('poster="demo-poster.png"');
-  const print = findTag(html, 'class="mdmark-media-print"');
+  const print = findTag({ html, needle: 'class="mdmark-media-print"' });
   expect(print).toContain('alt=""');
   expect(print).toContain('src="demo-poster.png"');
 });
@@ -46,11 +46,11 @@ test("test_render_media_when_autoplay", async () => {
     loop: true,
   });
   // 検証
-  const video = findTag(html, "<video");
+  const video = findTag({ html, needle: "<video" });
   expect(video).toMatch(/\sautoplay\b/);
   expect(video).toMatch(/\smuted\b/);
   expect(video).toMatch(/\sloop\b/);
-  expect(findTag(html, "<figure")).toContain(
+  expect(findTag({ html, needle: "<figure" })).toContain(
     'style="--mdmark-image-width: 320px"',
   );
 });
@@ -67,10 +67,10 @@ test("test_render_media_when_audio", async () => {
     caption: "読み上げの見本（3 秒）",
   });
   // 検証
-  const audio = findTag(html, "<audio");
+  const audio = findTag({ html, needle: "<audio" });
   expect(audio).toMatch(/\scontrols\b/);
   expect(audio).not.toContain("playsinline");
-  expect(findTags(html, "mdmark-media-print")).toHaveLength(0);
+  expect(findTags({ html, needle: "mdmark-media-print" })).toHaveLength(0);
 });
 
 /** アイコンの svg を読み込む */
@@ -97,15 +97,17 @@ test("test_render_media_opener", async () => {
     inline: true,
   });
   // 検証
-  const button = findTag(video, 'class="mdmark-media-open"');
+  const button = findTag({ html: video, needle: 'class="mdmark-media-open"' });
   expect(button).toContain('type="button"');
   expect(button).toContain('aria-haspopup="dialog"');
   expect(button).toContain('data-media-kind="video"');
   expect(button).toContain('data-media-src="demo.mp4"');
   expect(video).toContain(iconSvg("play"));
-  expect(plainText(innerHtml(video, 'class="mdmark-media-open-label"'))).toBe(
-    "素材 1",
-  );
+  expect(
+    plainText(
+      innerHtml({ html: video, needle: 'class="mdmark-media-open-label"' }),
+    ),
+  ).toBe("素材 1");
   expect(audio).toContain(iconSvg("volume-2" as Parameters<typeof iconSvg>[0]));
   for (const html of [video, audio]) {
     expect(html).not.toMatch(/<(video|audio)\b/);
@@ -130,13 +132,18 @@ test("test_render_media_opener_when_caption", async () => {
   expect(html.startsWith('<div class="mdmark-media-inline-figure">')).toBe(
     true,
   );
-  const inner = innerHtml(html, 'class="mdmark-media-inline-figure"');
-  expect(findTag(inner, 'class="mdmark-media-open"')).toContain(
-    'data-media-caption="保存までの操作"',
-  );
-  expect(plainText(innerHtml(inner, 'class="mdmark-media-open-caption"'))).toBe(
-    "保存までの操作",
-  );
+  const inner = innerHtml({
+    html,
+    needle: 'class="mdmark-media-inline-figure"',
+  });
+  expect(
+    findTag({ html: inner, needle: 'class="mdmark-media-open"' }),
+  ).toContain('data-media-caption="保存までの操作"');
+  expect(
+    plainText(
+      innerHtml({ html: inner, needle: 'class="mdmark-media-open-caption"' }),
+    ),
+  ).toBe("保存までの操作");
 });
 
 // poster のサムネイルのボタンを描く（正常系）
@@ -153,10 +160,12 @@ test("test_render_media_opener_when_thumbnail", async () => {
     inline: true,
   });
   // 検証
-  const button = findTag(html, "mdmark-media-thumb");
+  const button = findTag({ html, needle: "mdmark-media-thumb" });
   expect(button).toMatch(/class="mdmark-media-open mdmark-media-thumb"/);
   expect(button).toContain('aria-label="素材 2"');
-  expect(findTag(html, "<img")).toBe('<img src="demo-poster.png" alt="">');
+  expect(findTag({ html, needle: "<img" })).toBe(
+    '<img src="demo-poster.png" alt="">',
+  );
   expect(html).not.toContain("mdmark-media-open-label");
 });
 
@@ -175,13 +184,13 @@ test("test_render_media_opener_when_autoplay", async () => {
     inline: true,
   });
   // 検証
-  const button = findTag(html, 'class="mdmark-media-open"');
+  const button = findTag({ html, needle: 'class="mdmark-media-open"' });
   expect(button).toMatch(/\sdata-media-autoplay\b/);
   expect(button).toMatch(/\sdata-media-muted\b/);
   expect(button).toMatch(/\sdata-media-loop\b/);
-  expect(plainText(innerHtml(html, 'class="mdmark-media-open-label"'))).toBe(
-    "demo.mp4",
-  );
+  expect(
+    plainText(innerHtml({ html, needle: 'class="mdmark-media-open-label"' })),
+  ).toBe("demo.mp4");
 });
 
 // 動画に高さの上限を付け、音声には付けない（正常系）
@@ -202,7 +211,7 @@ test("test_render_media_when_max_height", async () => {
     maxHeight: "40%",
   });
   // 検証
-  expect(findTag(video, "<figure")).toContain(
+  expect(findTag({ html: video, needle: "<figure" })).toContain(
     "--mdmark-media-max-height: 40dvh",
   );
   expect(audio).not.toContain("--mdmark-media-max-height");

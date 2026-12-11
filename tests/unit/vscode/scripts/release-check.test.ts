@@ -35,7 +35,7 @@ test("test_check_release_tag_when_invalid_tag", async () => {
   // 実行
   const results = tags.map((tag) => checkReleaseTag({ tag, version: "0.1.0" }));
   // 検証
-  results.forEach((result, index) => {
+  results.forEach((...[result, index]) => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.message).toContain(tags[index] ?? "");

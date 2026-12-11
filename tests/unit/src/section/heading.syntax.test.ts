@@ -51,7 +51,7 @@ test("test_assign_heading_ids", () => {
   // 準備
   const markdown = "# Hello, World!\n\n## 使用方法\n\n## 使用方法\n";
   // 実行
-  const { html } = renderDoc(markdown, { sections: false });
+  const { html } = renderDoc({ markdown, features: { sections: false } });
   // 検証
   for (const [id, text] of [
     ["hello-world", "Hello, World!"],
@@ -70,7 +70,10 @@ test("test_assign_heading_ids_when_anchors_off", () => {
   // 準備
   const markdown = "## 使用方法\n";
   // 実行
-  const { html } = renderDoc(markdown, { sections: false, anchors: false });
+  const { html } = renderDoc({
+    markdown,
+    features: { sections: false, anchors: false },
+  });
   // 検証
   expect(html).toContain('id="使用方法"');
   expect(html).not.toContain("mdmark-anchor");
@@ -81,7 +84,7 @@ test("test_assign_heading_ids_when_named", () => {
   // 準備
   const markdown = "<!-- toc -->\n\n## メモ\n\n## 案 A {#メモ}\n\n## 空 {#}\n";
   // 実行
-  const { html } = renderDoc(markdown, { sections: false });
+  const { html } = renderDoc({ markdown, features: { sections: false } });
   // 検証
   expect(html).toContain('id="メモ-1"');
   expect(html).toContain('id="メモ"');
@@ -100,7 +103,7 @@ test("test_assign_heading_ids_when_name_duplicated", () => {
   // 準備
   const markdown = "## メモ {#memo-c}\n\n## 案 B {#memo-c}\n";
   // 実行
-  const { html } = renderDoc(markdown, { sections: false });
+  const { html } = renderDoc({ markdown, features: { sections: false } });
   // 検証
   expect(html).toContain('id="memo-c"');
   expect(html).toContain('id="案-b"');

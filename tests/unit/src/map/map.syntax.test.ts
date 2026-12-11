@@ -8,9 +8,12 @@ test("test_build_map_ranges", () => {
   // 準備
   const markdown = `${mapRange({ args: '{"title": "全体の構成", "focus": "read"}', mermaid: FLOW, data: DATA })}\n${mapRange({ mermaid: SEQUENCE })}`;
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const opens = matches(html, /<div class="mdmark-map"[^>]*>/g);
+  const opens = matches({
+    text: html,
+    pattern: /<div class="mdmark-map"[^>]*>/g,
+  });
   expect(opens).toHaveLength(2);
   expect(opens[0]).toContain('data-map="1"');
   expect(opens[0]).toContain('data-map-kind="flowchart"');
@@ -20,9 +23,9 @@ test("test_build_map_ranges", () => {
   expect(opens[1]).toContain('data-map="2"');
   expect(opens[1]).toContain('data-map-kind="sequenceDiagram"');
   expect(html).not.toContain("data-mdmark-mermaid");
-  expect(matches(html, /<pre class="mdmark-map-data" hidden>/g)).toHaveLength(
-    1,
-  );
+  expect(
+    matches({ text: html, pattern: /<pre class="mdmark-map-data" hidden>/g }),
+  ).toHaveLength(1);
   expect(html).not.toContain("map-data:");
   // pre の中身は補足の JSON のまま（HTML の特殊文字だけを置き換える）
   const pre =
@@ -45,9 +48,11 @@ test("test_build_map_ranges_when_problems", () => {
     data: '{"version": 1, "layuot": {}}',
   });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /class="mdmark-syntax-warning"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }),
+  ).toHaveLength(1);
   const warning = html.slice(
     html.indexOf("mdmark-syntax-warning"),
     html.indexOf('class="mdmark-map"'),
@@ -63,9 +68,11 @@ test("test_build_map_ranges_when_no_mermaid", () => {
   // 準備
   const markdown = mapRange({ data: DATA });
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(matches(html, /class="mdmark-syntax-warning"/g)).toHaveLength(1);
+  expect(
+    matches({ text: html, pattern: /class="mdmark-syntax-warning"/g }),
+  ).toHaveLength(1);
   expect(html).not.toContain('class="mdmark-map"');
 });
 
@@ -74,7 +81,7 @@ test("test_build_map_ranges_when_disabled", () => {
   // 準備
   const markdown = mapRange({ mermaid: FLOW, data: DATA });
   // 実行
-  const { html } = renderDoc(markdown, { map: false });
+  const { html } = renderDoc({ markdown, features: { map: false } });
   // 検証
   expect(html).not.toContain('class="mdmark-map"');
   expect(html).toContain("data-mdmark-mermaid");
@@ -94,8 +101,16 @@ test("test_build_map_ranges_when_terms", () => {
     ],
   };
   // 実行
-  const on = renderDoc(markdown, {}, { index }).html;
-  const off = renderDoc(markdown, { glossary: false }, { index }).html;
+  const on = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { index },
+  }).html;
+  const off = renderDoc({
+    markdown,
+    features: { glossary: false },
+    indexOptions: { index },
+  }).html;
   // 検証
   const attr =
     on.match(/<div class="mdmark-map"[^>]*data-map-terms="([^"]*)"/)?.[1] ?? "";
@@ -122,8 +137,8 @@ test("test_build_map_ranges_when_annotations", () => {
     "",
   ].join("\n");
   // 実行
-  const on = renderDoc(markdown);
-  const off = renderDoc(markdown, { annotations: false });
+  const on = renderDoc({ markdown });
+  const off = renderDoc({ markdown, features: { annotations: false } });
   // 検証
   const attribute = /data-map-annotations="([^"]*)"/.exec(on.html)?.[1] ?? "";
   expect(JSON.parse(attribute.replaceAll("&quot;", '"'))).toEqual({
@@ -132,12 +147,12 @@ test("test_build_map_ranges_when_annotations", () => {
   });
   expect(off.html).toContain('class="mdmark-map"');
   expect(off.html).not.toContain("data-map-annotations");
-  const missing = renderDoc(
-    `${mapRange({
+  const missing = renderDoc({
+    markdown: `${mapRange({
       mermaid: FLOW,
       data: '{"version": 1, "notes": {"mount": {"annotations": ["missing"]}}}',
     })}\n※[cond]: 条件の補足\n\n本文※[cond]。\n`,
-  );
+  });
   expect(missing.html).toContain('data-map-annotations="{}"');
 });
 
@@ -149,9 +164,12 @@ test("test_build_map_ranges_when_plain", () => {
   // 準備
   const markdown = `${fence("flowchart LR\n  A --> B")}\n${fence("gantt\n  dateFormat YYYY-MM-DD\n  設計 :a1, 2026-01-01, 3d")}\n${mapRange({ mermaid: FLOW })}`;
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const opens = matches(html, /<div class="mdmark-map"[^>]*>/g);
+  const opens = matches({
+    text: html,
+    pattern: /<div class="mdmark-map"[^>]*>/g,
+  });
   expect(opens).toHaveLength(3);
   expect(opens[0]).toContain("data-map-plain");
   expect(opens[0]).toContain('data-map="1"');
@@ -172,7 +190,7 @@ test("test_build_map_ranges_when_plain_front_matter", () => {
     "---\ntitle: 受付\ndisplayMode: compact\n---\nflowchart LR\n  A --> B",
   );
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   const open = html.match(/<div class="mdmark-map"[^>]*>/)?.[0] ?? "";
   expect(open).toContain(
@@ -197,9 +215,12 @@ test("test_build_map_ranges_when_plain_config", () => {
     ),
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const opens = matches(html, /<div class="mdmark-map"[^>]*>/g);
+  const opens = matches({
+    text: html,
+    pattern: /<div class="mdmark-map"[^>]*>/g,
+  });
   expect(opens).toHaveLength(3);
   for (const open of opens) expect(open).toContain("data-map-plain");
   expect(html).not.toContain("data-mdmark-mermaid");
@@ -212,8 +233,8 @@ test("test_build_map_ranges_when_plain_features_off", () => {
   // 準備
   const markdown = fence("flowchart LR\n  A --> B");
   // 実行
-  const mapOff = renderDoc(markdown, { map: false }).html;
-  const mermaidOff = renderDoc(markdown, { mermaid: false }).html;
+  const mapOff = renderDoc({ markdown, features: { map: false } }).html;
+  const mermaidOff = renderDoc({ markdown, features: { mermaid: false } }).html;
   // 検証
   expect(mapOff).not.toContain('class="mdmark-map"');
   expect(mapOff).toContain("data-mdmark-mermaid");

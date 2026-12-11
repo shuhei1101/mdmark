@@ -36,7 +36,9 @@ const references = (svg: string): string[] => {
 test("test_figure_to_svg_chart", async () => {
   // 準備
   const { figureToSvg } = await loadFigureSvg();
-  const html = render({ markdown: wrapDirective("chart", INQUIRY_COUNT_TEXT) });
+  const html = render({
+    markdown: wrapDirective({ directive: "chart", json: INQUIRY_COUNT_TEXT }),
+  });
   const dir = await createTempDir();
   // 実行
   const { svg } = await figureToSvg({
@@ -59,7 +61,7 @@ test("test_figure_to_svg_html_foreign_object", async () => {
   // 準備
   const { figureToSvg } = await loadFigureSvg();
   const dir = await createTempDir();
-  await writeFiles(dir, { "pic.png": PNG });
+  await writeFiles({ root: dir, files: { "pic.png": PNG } });
   const html =
     '<div class="mdmark-html"><table><tr><td>セル</td></tr></table><img src="pic.png" alt="a"><img src="https://example.com/b.png" alt="b"></div>';
   // 実行

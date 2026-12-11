@@ -5,10 +5,13 @@ import type { MdmarkDiagramWire } from "../../../../src/diagram/definition.ts";
 const loadGeometry = () => import("../../../../src/diagram/geometry.ts");
 
 /** 点だけを変えた線 */
-const wire = (
-  id: string,
-  points: Array<[number, number]>,
-): MdmarkDiagramWire => {
+const wire = ({
+  id,
+  points,
+}: {
+  id: string;
+  points: Array<[number, number]>;
+}): MdmarkDiagramWire => {
   return { id, from: "a", to: "b", points, style: {} };
 };
 
@@ -34,14 +37,20 @@ test("test_fit_scale", async () => {
 test("test_jump_paths", async () => {
   // 準備
   const { jumpPaths } = await loadGeometry();
-  const horizontal = wire("h", [
-    [0, 50],
-    [100, 50],
-  ]);
-  const vertical = wire("v", [
-    [50, 0],
-    [50, 100],
-  ]);
+  const horizontal = wire({
+    id: "h",
+    points: [
+      [0, 50],
+      [100, 50],
+    ],
+  });
+  const vertical = wire({
+    id: "v",
+    points: [
+      [50, 0],
+      [50, 100],
+    ],
+  });
   // 実行
   const paths = jumpPaths([horizontal, vertical]);
   // 検証
@@ -56,14 +65,20 @@ test("test_jump_paths", async () => {
 test("test_jump_paths_when_overlap", async () => {
   // 準備
   const { jumpPaths } = await loadGeometry();
-  const first = wire("a", [
-    [0, 50],
-    [100, 50],
-  ]);
-  const second = wire("b", [
-    [20, 50],
-    [80, 50],
-  ]);
+  const first = wire({
+    id: "a",
+    points: [
+      [0, 50],
+      [100, 50],
+    ],
+  });
+  const second = wire({
+    id: "b",
+    points: [
+      [20, 50],
+      [80, 50],
+    ],
+  });
   // 実行
   const paths = jumpPaths([first, second]);
   // 検証

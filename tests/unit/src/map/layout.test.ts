@@ -8,19 +8,27 @@ const loadFlowchart = () => import("../../../../src/map/flowchart.ts");
 type Rect = { x: number; y: number; w: number; h: number };
 
 /** 辺が接するだけは重ならない扱いで、2 つの矩形が重なるか */
-const overlaps = (a: Rect, b: Rect) =>
+const overlaps = ({ a, b }: { a: Rect; b: Rect }) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** 点が矩形の内側（辺を除く）にあるか */
-const strictlyInside = (x: number, y: number, r: Rect) =>
+const strictlyInside = ({ x, y, r }: { x: number; y: number; r: Rect }) =>
   x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
 
 /** 線分が矩形の内側を通るか（縦横の線分だけを扱う。線分の中点を細かく確かめる） */
-const segmentCrosses = (a: [number, number], b: [number, number], r: Rect) => {
+const segmentCrosses = ({
+  a,
+  b,
+  r,
+}: {
+  a: [number, number];
+  b: [number, number];
+  r: Rect;
+}) => {
   for (let step = 0; step <= 20; step += 1) {
     const x = a[0] + ((b[0] - a[0]) * step) / 20;
     const y = a[1] + ((b[1] - a[1]) * step) / 20;
-    if (strictlyInside(x, y, r)) return true;
+    if (strictlyInside({ x, y, r })) return true;
   }
   return false;
 };
@@ -61,7 +69,7 @@ test("test_layout_map", async () => {
   for (const [i, a] of items.entries()) {
     for (const b of items.slice(i + 1)) {
       const nested = a.ancestors?.includes(b.id) || b.ancestors?.includes(a.id);
-      if (!nested) expect(overlaps(a, b), `${a.id} と ${b.id}`).toBe(false);
+      if (!nested) expect(overlaps({ a, b }), `${a.id} と ${b.id}`).toBe(false);
     }
   }
   for (const wire of layout.wires) {
@@ -79,7 +87,7 @@ test("test_layout_map", async () => {
       for (const [k, point] of wire.points.slice(1).entries()) {
         const previous = wire.points[k] as [number, number];
         expect(
-          segmentCrosses(previous, point, rect),
+          segmentCrosses({ a: previous, b: point, r: rect }),
           `${wire.id} が ${rect.id} を横切る`,
         ).toBe(false);
       }
@@ -190,9 +198,13 @@ test("test_route_wires", async () => {
     (item) => item.from === "A" && item.to === "C",
   );
   for (const [k, point] of (wire?.points ?? []).slice(1).entries()) {
-    expect(segmentCrosses(wire?.points[k] as [number, number], point, b)).toBe(
-      false,
-    );
+    expect(
+      segmentCrosses({
+        a: wire?.points[k] as [number, number],
+        b: point,
+        r: b,
+      }),
+    ).toBe(false);
   }
 });
 
@@ -215,8 +227,8 @@ test("test_route_wires_when_nested", async () => {
     let crossings = 0;
     for (const [k, point] of (wire?.points ?? []).slice(1).entries()) {
       const previous = wire?.points[k] as [number, number];
-      const a = strictlyInside(previous[0], previous[1], group);
-      const b = strictlyInside(point[0], point[1], group);
+      const a = strictlyInside({ x: previous[0], y: previous[1], r: group });
+      const b = strictlyInside({ x: point[0], y: point[1], r: group });
       if (a !== b) crossings += 1;
     }
     expect(crossings, id).toBe(1);
@@ -285,7 +297,8 @@ test("test_route_wires_when_via", async () => {
     for (const [k, point] of points.slice(1).entries()) {
       const previous = points[k] as [number, number];
       const ends = node.id === "A" || node.id === "B";
-      if (!ends) expect(segmentCrosses(previous, point, node)).toBe(false);
+      if (!ends)
+        expect(segmentCrosses({ a: previous, b: point, r: node })).toBe(false);
     }
   }
 });
@@ -453,9 +466,9 @@ test("test_layout_map_when_above", async () => {
   expect(node.h).toBe(before.h);
   for (const other of layout.nodes) {
     if (other.id === "mount") continue;
-    expect(overlaps({ ...node, y: node.y - 40, h: node.h + 40 }, other)).toBe(
-      false,
-    );
+    expect(
+      overlaps({ a: { ...node, y: node.y - 40, h: node.h + 40 }, b: other }),
+    ).toBe(false);
   }
 });
 
@@ -517,12 +530,12 @@ test("test_layout_map_when_spread", async () => {
   const plain = place();
   const spread = place(16);
   // 検証（左から右の図の同じ段は縦に、隣の段は横に並ぶ）
-  const nodeOf = (layout: typeof plain, id: string) =>
+  const nodeOf = ({ layout, id }: { layout: typeof plain; id: string }) =>
     layout.nodes.find((node) => node.id === id) as Rect;
   const gaps = (layout: typeof plain) => {
-    const a = nodeOf(layout, "A");
-    const b = nodeOf(layout, "B");
-    const c = nodeOf(layout, "C");
+    const a = nodeOf({ layout, id: "A" });
+    const b = nodeOf({ layout, id: "B" });
+    const c = nodeOf({ layout, id: "C" });
     const [upper, lower] = b.y < c.y ? [b, c] : [c, b];
     return {
       item: lower.y - (upper.y + upper.h),
@@ -536,7 +549,7 @@ test("test_layout_map_when_spread", async () => {
 type Point = [number, number];
 
 /** 2 本の線の、同じ向きで同じ直線の上に重なる区間の長さの合計 */
-const collinearOverlap = (a: Point[], b: Point[]): number => {
+const collinearOverlap = ({ a, b }: { a: Point[]; b: Point[] }): number => {
   let total = 0;
   for (const [i, p] of a.slice(1).entries()) {
     const p0 = a[i] as Point;
@@ -567,10 +580,12 @@ const collinearOverlap = (a: Point[], b: Point[]): number => {
 /** 全ての 2 本の組の、同じ向きで同じ直線の上に重なる区間の長さの合計 */
 const totalOverlap = (wires: Array<{ points: Point[] }>): number =>
   wires
-    .flatMap((a, i) =>
-      wires.slice(i + 1).map((b) => collinearOverlap(a.points, b.points)),
+    .flatMap((...[a, i]) =>
+      wires
+        .slice(i + 1)
+        .map((b) => collinearOverlap({ a: a.points, b: b.points })),
     )
-    .reduce((sum, value) => sum + value, 0);
+    .reduce((...[sum, value]) => sum + value, 0);
 
 // 先に引いた線の区間を避ける（正常系）
 test("test_route_wires_when_used", async () => {
@@ -594,7 +609,13 @@ test("test_route_wires_when_used", async () => {
 type TestWire = { id: string; from: string; to: string; points: Point[] };
 
 /** 並べる処理に渡す配置（ノードと線だけを持つ） */
-const layoutOf = (nodes: Array<Rect & { id: string }>, wires: TestWire[]) => ({
+const layoutOf = ({
+  nodes,
+  wires,
+}: {
+  nodes: Array<Rect & { id: string }>;
+  wires: TestWire[];
+}) => ({
   width: 1000,
   height: 1000,
   nodes: nodes.map((node) => ({
@@ -647,14 +668,14 @@ const corridorLayout = (options: {
       ],
     });
   }
-  return layoutOf(nodes, wires);
+  return layoutOf({ nodes, wires });
 };
 
 /** 線ごとの、L・R の間（y が 0〜300）にかかる縦の区間の x 座標（小さい順） */
 const corridorXs = (wires: Array<{ points: Point[] }>): number[] =>
   wires
     .map((wire) => {
-      const k = wire.points.findIndex((p, index) => {
+      const k = wire.points.findIndex((...[p, index]) => {
         const previous = wire.points[index - 1];
         return (
           previous !== undefined &&
@@ -665,11 +686,11 @@ const corridorXs = (wires: Array<{ points: Point[] }>): number[] =>
       });
       return (wire.points[k] as Point)[0];
     })
-    .sort((a, b) => a - b);
+    .sort((...[a, b]) => a - b);
 
 /** 線が縦横の折れ線か */
 const orthogonal = (points: Point[]): boolean =>
-  points.slice(1).every((p, index) => {
+  points.slice(1).every((...[p, index]) => {
     const previous = points[index] as Point;
     return previous[0] === p[0] || previous[1] === p[1];
   });
@@ -702,8 +723,8 @@ test("test_separate_wires_when_grid_line", async () => {
   for (const wire of result.wires) {
     for (const [k, point] of wire.points.slice(1).entries()) {
       const previous = wire.points[k] as Point;
-      expect(segmentCrosses(previous, point, left)).toBe(false);
-      expect(segmentCrosses(previous, point, right)).toBe(false);
+      expect(segmentCrosses({ a: previous, b: point, r: left })).toBe(false);
+      expect(segmentCrosses({ a: previous, b: point, r: right })).toBe(false);
     }
   }
   expect(result.crowded).toBe(0);
@@ -750,14 +771,14 @@ test("test_separate_wires_when_shared_end", async () => {
       ],
     },
   ];
-  const layout = layoutOf(
-    [
+  const layout = layoutOf({
+    nodes: [
       { id: "N", x: 0, y: 0, w: 100, h: 40 },
       { id: "P", x: 200, y: 80, w: 60, h: 40 },
       { id: "Q", x: -160, y: 80, w: 60, h: 40 },
     ],
     wires,
-  );
+  });
   // 実行
   const result = separateWires(layout);
   // 検証
@@ -792,15 +813,15 @@ test("test_separate_wires_when_end_segment", async () => {
       ],
     },
   ];
-  const layout = layoutOf(
-    [
+  const layout = layoutOf({
+    nodes: [
       { id: "A", x: 0, y: 0, w: 100, h: 40 },
       { id: "B", x: 0, y: 300, w: 100, h: 40 },
       { id: "C", x: 300, y: 230, w: 60, h: 40 },
       { id: "D", x: 300, y: 80, w: 60, h: 40 },
     ],
     wires,
-  );
+  });
   // 実行
   const result = separateWires(layout);
   // 検証
@@ -840,15 +861,15 @@ test("test_separate_wires_when_short_end", async () => {
       ],
     },
   ];
-  const layout = layoutOf(
-    [
+  const layout = layoutOf({
+    nodes: [
       { id: "A", x: 0, y: 0, w: 100, h: 40 },
       { id: "B", x: 0, y: 300, w: 100, h: 40 },
       { id: "C", x: 300, y: 40, w: 60, h: 24 },
       { id: "D", x: 380, y: 35, w: 60, h: 24 },
     ],
     wires,
-  );
+  });
   // 実行
   const result = separateWires(layout);
   // 検証
@@ -882,7 +903,7 @@ const endingWires = (options: {
   endY: number;
   bendY: number;
 }): TestWire[] =>
-  options.farXs.map((farX, index) => ({
+  options.farXs.map((...[farX, index]) => ({
     id: `S${index}->N`,
     from: `S${index}`,
     to: "N",
@@ -904,7 +925,10 @@ test("test_spread_wire_ends", async () => {
     endY: 100,
     bendY: 60,
   });
-  const layout = layoutOf([{ id: "N", x: 0, y: 100, w: 120, h: 40 }], wires);
+  const layout = layoutOf({
+    nodes: [{ id: "N", x: 0, y: 100, w: 120, h: 40 }],
+    wires,
+  });
   // 実行
   const result = spreadWireEnds(layout);
   // 検証
@@ -926,7 +950,7 @@ test("test_spread_wire_ends", async () => {
 test("test_spread_wire_ends_when_short_side", async () => {
   // 準備（幅 48px の N の下の辺の中ほど (24, 40) から出る 4 本。16px 間隔では 64px 要る）
   const { spreadWireEnds } = await loadLayout();
-  const wires: TestWire[] = [-100, -50, 100, 150].map((farX, index) => ({
+  const wires: TestWire[] = [-100, -50, 100, 150].map((...[farX, index]) => ({
     id: `N->T${index}`,
     from: "N",
     to: `T${index}`,
@@ -937,7 +961,10 @@ test("test_spread_wire_ends_when_short_side", async () => {
       [farX, 200],
     ],
   }));
-  const layout = layoutOf([{ id: "N", x: 0, y: 0, w: 48, h: 40 }], wires);
+  const layout = layoutOf({
+    nodes: [{ id: "N", x: 0, y: 0, w: 48, h: 40 }],
+    wires,
+  });
   // 実行
   const result = spreadWireEnds(layout);
   // 検証
@@ -957,7 +984,10 @@ test("test_spread_wire_ends_when_single", async () => {
   // 準備（N の上の辺の中ほどに入る 1 本だけの線）
   const { spreadWireEnds } = await loadLayout();
   const wires = endingWires({ farXs: [-100], endX: 60, endY: 100, bendY: 60 });
-  const layout = layoutOf([{ id: "N", x: 0, y: 100, w: 120, h: 40 }], wires);
+  const layout = layoutOf({
+    nodes: [{ id: "N", x: 0, y: 100, w: 120, h: 40 }],
+    wires,
+  });
   // 実行
   const result = spreadWireEnds(layout);
   // 検証
@@ -990,7 +1020,13 @@ const facingSide = (self: Rect, other: Rect, horizontal = false): Side => {
 const CLEARANCE = 12;
 
 /** 辺の中央から外へ離れの分だけ出た、出入り口の点 */
-const portOf = (rect: Rect, side: Side): [number, number] => {
+const portOf = ({
+  rect,
+  side,
+}: {
+  rect: Rect;
+  side: Side;
+}): [number, number] => {
   const cx = rect.x + rect.w / 2;
   const cy = rect.y + rect.h / 2;
   if (side === "top") return [cx, rect.y - CLEARANCE];
@@ -1002,7 +1038,13 @@ const portOf = (rect: Rect, side: Side): [number, number] => {
 type Laid = Awaited<ReturnType<typeof laid>>;
 
 /** 線の両端とその祖先の ID */
-const allowedOf = (layout: Laid, wire: { from: string; to: string }) => {
+const allowedOf = ({
+  layout,
+  wire,
+}: {
+  layout: Laid;
+  wire: { from: string; to: string };
+}) => {
   const ends = new Set([wire.from, wire.to]);
   return new Set([
     ...ends,
@@ -1013,27 +1055,41 @@ const allowedOf = (layout: Laid, wire: { from: string; to: string }) => {
 };
 
 /** 両端とその祖先以外の矩形 */
-const obstaclesOf = (layout: Laid, wire: { from: string; to: string }) => {
-  const allowed = allowedOf(layout, wire);
+const obstaclesOf = ({
+  layout,
+  wire,
+}: {
+  layout: Laid;
+  wire: { from: string; to: string };
+}) => {
+  const allowed = allowedOf({ layout, wire });
   return [...layout.nodes, ...layout.groups].filter(
     (item) => !allowed.has(item.id),
   );
 };
 
 /** 向いた辺につながる（向いた辺の出入り口が両端とその祖先以外の矩形の内側にあるときは問わない） */
-const expectFacingEnds = (layout: Laid, label: string) => {
+const expectFacingEnds = ({
+  layout,
+  label,
+}: {
+  layout: Laid;
+  label: string;
+}) => {
   for (const wire of layout.wires) {
     const from = layout.nodes.find((node) => node.id === wire.from) as Rect;
     const to = layout.nodes.find((node) => node.id === wire.to) as Rect;
-    const obstacles = obstaclesOf(layout, wire);
+    const obstacles = obstaclesOf({ layout, wire });
     const ends: Array<[Rect, Rect, [number, number]]> = [
       [from, to, wire.points[0] as [number, number]],
       [to, from, wire.points.at(-1) as [number, number]],
     ];
     for (const [self, other, point] of ends) {
       const side = facingSide(self, other);
-      const [px, py] = portOf(self, side);
-      const blocked = obstacles.some((rect) => strictlyInside(px, py, rect));
+      const [px, py] = portOf({ rect: self, side });
+      const blocked = obstacles.some((rect) =>
+        strictlyInside({ x: px, y: py, r: rect }),
+      );
       if (!blocked) {
         expect(sideAt(self, point), `${label} ${wire.from}→${wire.to}`).toBe(
           side,
@@ -1044,14 +1100,20 @@ const expectFacingEnds = (layout: Laid, label: string) => {
 };
 
 /** どの線の区間も両端とその祖先以外の矩形の内側を通らない */
-const expectNoCrossing = (layout: Laid, label: string) => {
+const expectNoCrossing = ({
+  layout,
+  label,
+}: {
+  layout: Laid;
+  label: string;
+}) => {
   for (const wire of layout.wires) {
-    const obstacles = obstaclesOf(layout, wire);
+    const obstacles = obstaclesOf({ layout, wire });
     for (const [k, point] of wire.points.slice(1).entries()) {
       const previous = wire.points[k] as [number, number];
       for (const rect of obstacles) {
         expect(
-          segmentCrosses(previous, point, rect),
+          segmentCrosses({ a: previous, b: point, r: rect }),
           `${label} ${wire.from}→${wire.to} が ${rect.id} を横切る`,
         ).toBe(false);
       }
@@ -1095,9 +1157,13 @@ test("test_route_wires_when_facing_side_blocked", async () => {
   );
   const reserved = { x: b.x, y: b.y - 40, w: b.w, h: 40 };
   for (const [k, point] of points.slice(1).entries()) {
-    expect(segmentCrosses(points[k] as [number, number], point, reserved)).toBe(
-      false,
-    );
+    expect(
+      segmentCrosses({
+        a: points[k] as [number, number],
+        b: point,
+        r: reserved,
+      }),
+    ).toBe(false);
   }
 });
 
@@ -1151,8 +1217,8 @@ test("test_route_wires_when_placement_patterns", async () => {
     // 実行
     const layout = await laid({}, {}, { nodeFit: "height", source });
     // 検証
-    expectFacingEnds(layout, label);
-    expectNoCrossing(layout, label);
+    expectFacingEnds({ layout, label });
+    expectNoCrossing({ layout, label });
   }
 });
 
@@ -1161,13 +1227,13 @@ const passesPoint = (
   points: Array<[number, number]>,
   [px, py]: [number, number],
 ): boolean =>
-  points.slice(1).some((point, k) => {
+  points.slice(1).some((...[point, k]) => {
     const previous = points[k] as [number, number];
-    const between = (v: number, a: number, b: number) =>
+    const between = ({ v, a, b }: { v: number; a: number; b: number }) =>
       v >= Math.min(a, b) && v <= Math.max(a, b);
     if (previous[0] === point[0])
-      return px === point[0] && between(py, previous[1], point[1]);
-    return py === point[1] && between(px, previous[0], point[0]);
+      return px === point[0] && between({ v: py, a: previous[1], b: point[1] });
+    return py === point[1] && between({ v: px, a: previous[0], b: point[0] });
   });
 
 // 両端以外のノードの出入り口の点を通らない（正常系）
@@ -1185,7 +1251,7 @@ test("test_route_wires_when_foreign_port", async () => {
   // 検証
   const d = layout.nodes.find((node) => node.id === "D") as Rect;
   const ports = (["top", "right", "bottom", "left"] as const).map((side) =>
-    portOf(d, side),
+    portOf({ rect: d, side }),
   );
   const points = layout.wires.find((wire) => wire.id === "M->B")?.points ?? [];
   for (const port of ports) {

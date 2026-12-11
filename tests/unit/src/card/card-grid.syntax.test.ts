@@ -19,17 +19,21 @@ test("test_build_card_grid", () => {
   // 準備
   const markdown = CARDS_MARKDOWN;
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTags(html, 'class="mdmark-card-grid"')).toHaveLength(1);
-  const links = findTags(html, "mdmark-card-grid-item");
+  expect(findTags({ html, needle: 'class="mdmark-card-grid"' })).toHaveLength(
+    1,
+  );
+  const links = findTags({ html, needle: "mdmark-card-grid-item" });
   expect(links).toHaveLength(4);
   expect(links[0]).toContain('href="a.md"');
   expect(links[1]).toContain('href="b.md"');
   expect(links[2]).toContain('href="https://example.com/docs"');
   expect(links[3]?.startsWith("<div")).toBe(true);
-  expect(findTag(html, "mdmark-card-grid-icon")).toContain('data-icon="book"');
-  expect(findTags(html, "mdmark-card-grid-icon")).toHaveLength(1);
+  expect(findTag({ html, needle: "mdmark-card-grid-icon" })).toContain(
+    'data-icon="book"',
+  );
+  expect(findTags({ html, needle: "mdmark-card-grid-icon" })).toHaveLength(1);
   const titles = [
     ...html.matchAll(/<span class="mdmark-card-grid-title">(.*?)<\/span>/g),
   ].map((match) => match[1]);
@@ -54,7 +58,7 @@ test("test_build_card_grid_when_not_list", () => {
     "",
   ].join("\n");
   // 実行
-  const { html, warnings } = renderDoc(markdown);
+  const { html, warnings } = renderDoc({ markdown });
   // 検証
   expect(warnings).toHaveLength(1);
   expect(warnings[0]?.message).toContain("リスト");
@@ -70,12 +74,15 @@ test("test_build_card_grid_when_disabled", () => {
   // 準備
   const markdown = CARDS_MARKDOWN;
   // 実行
-  const { html, warnings } = renderDoc(markdown, { "card-grid": false });
+  const { html, warnings } = renderDoc({
+    markdown,
+    features: { "card-grid": false },
+  });
   // 検証
   expect(html).not.toContain("mdmark-card-grid");
   expect(html).not.toContain("<!--");
   expect(warnings).toEqual([]);
-  expect(findTags(html, "<li")).toHaveLength(4);
+  expect(findTags({ html, needle: "<li" })).toHaveLength(4);
 });
 
 // 項目に記載した HTML は mdmark が出した要素にせず、サニタイズで落とす（異常系）
@@ -88,9 +95,9 @@ test("test_build_card_grid_when_item_has_html", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  expect(findTags(html, "mdmark-card-grid-item")).toHaveLength(1);
+  expect(findTags({ html, needle: "mdmark-card-grid-item" })).toHaveLength(1);
   expect(html).not.toContain("<style");
   expect(html).not.toContain("display:none");
 });
@@ -105,7 +112,7 @@ test("test_build_card_grid_when_description_has_link", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   const descriptions = [
     ...html.matchAll(/<p class="mdmark-card-grid-desc">(.*?)<\/p>/g),

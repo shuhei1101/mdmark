@@ -14,14 +14,14 @@ test("test_render_param", async () => {
   // 実行
   const html = renderParam({ definition, state: { id: "p1" } });
   // 検証
-  const range = findTag(html, 'type="range"');
+  const range = findTag({ html, needle: 'type="range"' });
   expect(range).toContain('min="0"');
   expect(range).toContain('max="10"');
   expect(range).toContain('step="1"');
   expect(range).toContain('value="5"');
   expect(html).toContain("今の値（5）");
   expect(html).toContain("既定の値（5）");
-  expect(plainText(innerHtml(html, "mdmark-param-copy"))).toBe(
+  expect(plainText(innerHtml({ html, needle: "mdmark-param-copy" }))).toBe(
     "今の値をコピーする",
   );
 });
@@ -44,8 +44,12 @@ test("test_render_param_when_copy_label", async () => {
     },
   });
   // 検証
-  expect(plainText(innerHtml(html, "mdmark-param-copy"))).toBe("コピー");
-  expect(findTag(html, "mdmark-param-copy")).not.toContain("aria-label");
+  expect(plainText(innerHtml({ html, needle: "mdmark-param-copy" }))).toBe(
+    "コピー",
+  );
+  expect(findTag({ html, needle: "mdmark-param-copy" })).not.toContain(
+    "aria-label",
+  );
   expect(escaped).toContain("&lt;b&gt;写す&lt;/b&gt;");
   expect(escaped).not.toContain("<b>");
 });

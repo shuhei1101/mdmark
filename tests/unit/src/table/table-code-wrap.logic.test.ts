@@ -14,9 +14,10 @@ const lengths = (parts: string[]) => parts.map((part) => [...part].length);
 
 /** 記号を持たない半角の英数字を、指定の文字数だけ並べる */
 const alnum = (count: number) =>
-  Array.from({ length: count }, (_, i) => "abcdefghij0123456789"[i % 20]).join(
-    "",
-  );
+  Array.from(
+    { length: count },
+    (...[_, i]) => "abcdefghij0123456789"[i % 20],
+  ).join("");
 
 // 区切りの記号の後ろで区切る（正常系）
 test("test_code_wrap_parts", async () => {
@@ -75,7 +76,7 @@ test("test_code_wrap_parts_when_short", async () => {
 test("test_code_wrap_parts_when_code_points", async () => {
   // 準備
   const { codeWrapParts } = await loadWrap();
-  const text = Array.from({ length: 40 }, (_, i) =>
+  const text = Array.from({ length: 40 }, (...[_, i]) =>
     i % 3 === 0 ? "😀" : "表",
   ).join("");
   // 実行

@@ -214,7 +214,7 @@ export const shopErFolded = (): MdmarkErDefinition => {
 
 /** 主キー 1 つ・ほかの列 10 個・12 番目に外部キーを持つ `orders` と、その外部キーへ関係を持つ `customers` の定義 */
 export const foldEr = (): MdmarkErDefinition => {
-  const others = Array.from({ length: 10 }, (_, i) => ({
+  const others = Array.from({ length: 10 }, (...[_, i]) => ({
     name: `c${i + 1}`,
     type: "text",
   }));

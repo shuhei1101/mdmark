@@ -21,7 +21,15 @@ const createRoot = (html: string): HTMLElement => {
 };
 
 /** 要素の最初の文字のセクションの、始まりと終わりの位置の間を選んだ範囲 */
-const selectText = (root: HTMLElement, start: number, end: number): Range => {
+const selectText = ({
+  root,
+  start,
+  end,
+}: {
+  root: HTMLElement;
+  start: number;
+  end: number;
+}): Range => {
   const textNode = root.querySelector("p")?.firstChild;
   if (textNode === null || textNode === undefined) {
     throw new Error("段落の文字が無い");
@@ -45,7 +53,7 @@ test("test_draft_from_range", async () => {
   const before = "0123456789".repeat(4);
   const after = "ABCDEFGHIJ";
   const root = createRoot(`<p>${before}導入の手順${after}</p>`);
-  const range = selectText(root, 40, 45);
+  const range = selectText({ root, start: 40, end: 45 });
   // 実行
   const draft = draftFromRange({ root, range, body: "手順の数を 3 にする" });
   // 検証
@@ -62,7 +70,7 @@ test("test_draft_from_range_when_spaces", async () => {
   // 準備
   const { draftFromRange } = await loadAnchor();
   const root = createRoot("<p>導入の 手順 を整える。</p>");
-  const range = selectText(root, 3, 7);
+  const range = selectText({ root, start: 3, end: 7 });
   // 実行
   const draft = draftFromRange({ root, range, body: "  本文  " });
   // 検証
@@ -77,7 +85,7 @@ test("test_draft_from_range_when_block_end", async () => {
   // 準備
   const { draftFromRange } = await loadAnchor();
   const root = createRoot("\n<p>先頭で選ぶ。</p>\n");
-  const range = selectText(root, 0, 2);
+  const range = selectText({ root, start: 0, end: 2 });
   // 実行
   const draft = draftFromRange({ root, range, body: "本文" });
   // 検証
@@ -106,7 +114,15 @@ const TEXT = "導入の手順を整える。次に実行の手順を確認する
 const SECOND = TEXT.lastIndexOf("手順");
 
 /** `quote` が「手順」のコメント */
-const comment = (id: string, prefix: string, suffix: string) => {
+const comment = ({
+  id,
+  prefix,
+  suffix,
+}: {
+  id: string;
+  prefix: string;
+  suffix: string;
+}) => {
   return { id, quote: "手順", prefix, suffix, body: `本文 ${id}` };
 };
 
@@ -114,7 +130,11 @@ const comment = (id: string, prefix: string, suffix: string) => {
 test("test_locate_comments", async () => {
   // 準備
   const { locateComments } = await loadAnchor();
-  const target = comment("c1", "次に実行の", "を確認する。");
+  const target = comment({
+    id: "c1",
+    prefix: "次に実行の",
+    suffix: "を確認する。",
+  });
   // 実行
   const { anchors, orphans } = locateComments({
     text: TEXT,
@@ -132,7 +152,11 @@ test("test_locate_comments_when_context_changed", async () => {
   // 準備
   const { locateComments } = await loadAnchor();
   const text = "導入の手順を整える。";
-  const target = comment("c1", "書き換わった前", "書き換わった後");
+  const target = comment({
+    id: "c1",
+    prefix: "書き換わった前",
+    suffix: "書き換わった後",
+  });
   // 実行
   const { anchors, orphans } = locateComments({ text, comments: [target] });
   // 検証
@@ -145,7 +169,11 @@ test("test_locate_comments_when_context_changed", async () => {
 test("test_locate_comments_when_ambiguous", async () => {
   // 準備
   const { locateComments } = await loadAnchor();
-  const target = comment("c1", "書き換わった前", "書き換わった後");
+  const target = comment({
+    id: "c1",
+    prefix: "書き換わった前",
+    suffix: "書き換わった後",
+  });
   // 実行
   const { anchors, orphans } = locateComments({
     text: TEXT,
@@ -160,8 +188,16 @@ test("test_locate_comments_when_ambiguous", async () => {
 test("test_locate_comments_when_same_place", async () => {
   // 準備
   const { locateComments } = await loadAnchor();
-  const first = comment("c1", "次に実行の", "を確認する。");
-  const second = comment("c2", "次に実行の", "を確認する。");
+  const first = comment({
+    id: "c1",
+    prefix: "次に実行の",
+    suffix: "を確認する。",
+  });
+  const second = comment({
+    id: "c2",
+    prefix: "次に実行の",
+    suffix: "を確認する。",
+  });
   // 実行
   const { anchors, orphans } = locateComments({
     text: TEXT,
@@ -181,7 +217,11 @@ const IGNORED_TEXT = "手順を整える。\n導入の 手順を「整える」�
 const MATCH_IGNORE = "「」";
 
 /** 前後の文字で 2 行目の「手順」を指すコメント */
-const IGNORED_TARGET = comment("c1", "導入の", "を整える");
+const IGNORED_TARGET = comment({
+  id: "c1",
+  prefix: "導入の",
+  suffix: "を整える",
+});
 
 // 空白と指定した文字を除外して前後の文字で箇所を決め、除外する前の位置に戻す（正常系）
 test("test_locate_comments_when_match_ignored", async () => {

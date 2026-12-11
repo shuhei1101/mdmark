@@ -62,7 +62,7 @@ const foldToggle = (line: HTMLElement | undefined): HTMLButtonElement => {
 
 /** 行のうち `hidden` を持つ行の番号（1 から）を返却する */
 const hiddenLineNumbers = (lines: HTMLElement[]): number[] => {
-  return lines.flatMap((line, index) => (line.hidden ? [index + 1] : []));
+  return lines.flatMap((...[line, index]) => (line.hidden ? [index + 1] : []));
 };
 
 /** Shift を押しながら要素を押す */
@@ -162,7 +162,7 @@ test("test_attach_code_folds_when_hovered", async () => {
   detachers.push(attachCodeFolds({ root }));
   const lines = codeLines(root);
   const activeLines = (): number[] =>
-    lines.flatMap((line, index) =>
+    lines.flatMap((...[line, index]) =>
       line.hasAttribute("data-guide-active") ? [index + 1] : [],
     );
   // 実行・検証: 3 行目に乗せると 3 行目だけが範囲になる
@@ -174,11 +174,15 @@ test("test_attach_code_folds_when_hovered", async () => {
 });
 
 /** 要素の上の指定した位置へ `pointermove` を送る */
-const movePointer = (
-  target: Element,
-  clientX: number,
-  clientY: number,
-): void => {
+const movePointer = ({
+  target,
+  clientX,
+  clientY,
+}: {
+  target: Element;
+  clientX: number;
+  clientY: number;
+}): void => {
   target.dispatchEvent(
     new PointerEvent("pointermove", { bubbles: true, clientX, clientY }),
   );
@@ -203,19 +207,19 @@ test("test_attach_code_folds_when_fold_column_hovered", async () => {
   const lineY = lineBox.top + lineBox.height / 2;
   const textX = lineBox.right - 4;
   // 実行・検証: 4 行目の高さでボタンの列に乗せると付く
-  movePointer(fourth, columnX, lineY);
+  movePointer({ target: fourth, clientX: columnX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(true);
   // 実行・検証: 4 行目の文字の上へ動かすと外れる
-  movePointer(fourth, textX, lineY);
+  movePointer({ target: fourth, clientX: textX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(false);
   // 実行・検証: もう一度列に乗せて付けた後、pointerleave で外れる
-  movePointer(fourth, columnX, lineY);
+  movePointer({ target: fourth, clientX: columnX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(true);
   pre.dispatchEvent(new PointerEvent("pointerleave"));
   expect(pre.hasAttribute("data-fold-hover")).toBe(false);
   // 実行・検証: 削除した後は列に乗せても付かない
   detach();
-  movePointer(fourth, columnX, lineY);
+  movePointer({ target: fourth, clientX: columnX, clientY: lineY });
   expect(pre.hasAttribute("data-fold-hover")).toBe(false);
 });
 

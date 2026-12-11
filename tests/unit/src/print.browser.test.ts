@@ -57,10 +57,13 @@ const createRoot = (): HTMLElement => {
 };
 
 /** 印刷の受け取りを付け、後始末のために削除する関数を記録する */
-const attachTracked = async (
-  root: HTMLElement,
-  isEnabled: () => boolean,
-): Promise<() => void> => {
+const attachTracked = async ({
+  root,
+  isEnabled,
+}: {
+  root: HTMLElement;
+  isEnabled: () => boolean;
+}): Promise<() => void> => {
   const { attachPrint } = await loadPrint();
   const detach = attachPrint({ root, isEnabled });
   detachers.push(detach);
@@ -68,7 +71,13 @@ const attachTracked = async (
 };
 
 /** 要素の中の折り畳みを id で返却する */
-const findDetails = (root: HTMLElement, id: string): HTMLDetailsElement => {
+const findDetails = ({
+  root,
+  id,
+}: {
+  root: HTMLElement;
+  id: string;
+}): HTMLDetailsElement => {
   const details = root.querySelector<HTMLDetailsElement>(`#${id}`);
   if (!details) {
     throw new Error(`折り畳みが無い: ${id}`);
@@ -87,40 +96,40 @@ afterEach(() => {
 test("test_attach_print", async () => {
   // 準備
   const root = createRoot();
-  await attachTracked(root, () => true);
+  await attachTracked({ root, isEnabled: () => true });
   // 実行
   window.dispatchEvent(new Event("beforeprint"));
   // 検証
-  expect(findDetails(root, "closed").open).toBe(true);
-  expect(findDetails(root, "opened").open).toBe(true);
+  expect(findDetails({ root, id: "closed" }).open).toBe(true);
+  expect(findDetails({ root, id: "opened" }).open).toBe(true);
   // 実行
   window.dispatchEvent(new Event("afterprint"));
   // 検証
-  expect(findDetails(root, "closed").open).toBe(false);
-  expect(findDetails(root, "opened").open).toBe(true);
+  expect(findDetails({ root, id: "closed" }).open).toBe(false);
+  expect(findDetails({ root, id: "opened" }).open).toBe(true);
 });
 
 // 印刷の機能がオフなら開かない（正常系）
 test("test_attach_print_when_disabled", async () => {
   // 準備
   const root = createRoot();
-  await attachTracked(root, () => false);
+  await attachTracked({ root, isEnabled: () => false });
   // 実行
   window.dispatchEvent(new Event("beforeprint"));
   // 検証
-  expect(findDetails(root, "closed").open).toBe(false);
+  expect(findDetails({ root, id: "closed" }).open).toBe(false);
 });
 
 // 削除した後は受け取らない（正常系）
 test("test_attach_print_when_detached", async () => {
   // 準備
   const root = createRoot();
-  const detach = await attachTracked(root, () => true);
+  const detach = await attachTracked({ root, isEnabled: () => true });
   detach();
   // 実行
   window.dispatchEvent(new Event("beforeprint"));
   // 検証
-  expect(findDetails(root, "closed").open).toBe(false);
+  expect(findDetails({ root, id: "closed" }).open).toBe(false);
 });
 
 // 印刷の前に閉じたセクション・行の詳細・タブの中身を出し、後に戻す（正常系）
@@ -137,7 +146,7 @@ test("test_attach_print_when_syntax", async () => {
     }),
   );
   root.querySelectorAll<HTMLElement>('[role="tab"]')[1].click();
-  await attachTracked(root, () => true);
+  await attachTracked({ root, isEnabled: () => true });
   const section = root.querySelector<HTMLElement>('[id="section-閉じる"]');
   const detail = root.querySelector<HTMLElement>("tr.mdmark-row-detail");
   const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
@@ -182,7 +191,7 @@ test("test_attach_print_when_tree", async () => {
       placement: "top",
     }),
   );
-  await attachTracked(root, () => true);
+  await attachTracked({ root, isEnabled: () => true });
   const button = [
     ...root.querySelectorAll<HTMLElement>(".mdmark-tree-toggle"),
   ].find((candidate) => candidate.textContent?.trim() === "src/");
@@ -233,7 +242,7 @@ test("test_attach_print_when_code_folded", async () => {
       placement: "top",
     }),
   );
-  await attachTracked(root, () => true);
+  await attachTracked({ root, isEnabled: () => true });
   const lines = [...root.querySelectorAll<HTMLElement>(".mdmark-code-line")];
   const inner = root.querySelector<HTMLDetailsElement>(
     "details.markdown-alert-note details.markdown-alert-tip",

@@ -577,7 +577,7 @@ test("test_attach_interactions_when_compare_has_code_fold", async () => {
     "button.mdmark-code-fold",
   );
   const hidden = () =>
-    lines.flatMap((line, index) => (line.hidden ? [index + 1] : []));
+    lines.flatMap((...[line, index]) => (line.hidden ? [index + 1] : []));
   const folded = hidden();
   toggles?.[0]?.click();
   // 検証: 畳んだ行を 1 回の押下で開く

@@ -9,7 +9,7 @@ const loadIncludes = () => import("../../../../src/render/includes.ts");
 /** 1〜12 行目に `line N` を持つ本文 */
 const TWELVE_LINES = Array.from(
   { length: 12 },
-  (_, index) => `line ${index + 1}`,
+  (...[_, index]) => `line ${index + 1}`,
 ).join("\n");
 
 // 取り込んだ文書のフォルダを基準に解き、Markdown の `#L` は見出しにする（正常系）
@@ -51,13 +51,17 @@ test("test_expand_includes", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, {}, { includes });
+  const { html } = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { includes },
+  });
   // 検証
-  const wrappers = findTags(html, 'class="mdmark-include"');
+  const wrappers = findTags({ html, needle: 'class="mdmark-include"' });
   expect(wrappers).toHaveLength(3);
   const parts = html.split('class="mdmark-include"').slice(1);
-  expect(findTags(parts[0] ?? "", "<h2")).toHaveLength(2);
-  expect(findTags(parts[1] ?? "", "<h2")).toHaveLength(1);
+  expect(findTags({ html: parts[0] ?? "", needle: "<h2" })).toHaveLength(2);
+  expect(findTags({ html: parts[1] ?? "", needle: "<h2" })).toHaveLength(1);
   expect(parts[1]).toContain("実行の本文");
   expect(parts[1]).not.toContain("準備の本文");
   expect(parts[2]).toContain("language-ts");
@@ -81,9 +85,13 @@ test("test_expand_includes_when_missing", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown, {}, { includes });
+  const { html } = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { includes },
+  });
   // 検証
-  const warnings = findTags(html, 'class="mdmark-syntax-warning"');
+  const warnings = findTags({ html, needle: 'class="mdmark-syntax-warning"' });
   expect(warnings).toHaveLength(3);
   expect(html).toContain("missing.md");
   expect(html).toContain("無い見出し");
@@ -99,12 +107,18 @@ test("test_expand_includes_when_circular", () => {
   };
   const markdown = '<!-- include: {"path": "a.md"} -->\n';
   // 実行
-  const { html } = renderDoc(markdown, {}, { includes });
+  const { html } = renderDoc({
+    markdown,
+    features: {},
+    indexOptions: { includes },
+  });
   // 検証
   expect(html.split("a の段落")).toHaveLength(2);
   expect(html.split("b の段落")).toHaveLength(2);
-  expect(findTags(html, 'class="mdmark-syntax-warning"')).toHaveLength(1);
-  expect(innerHtml(html, "mdmark-syntax-warning")).toContain(
+  expect(
+    findTags({ html, needle: 'class="mdmark-syntax-warning"' }),
+  ).toHaveLength(1);
+  expect(innerHtml({ html, needle: "mdmark-syntax-warning" })).toContain(
     "a.md → b.md → a.md",
   );
 });
@@ -177,9 +191,13 @@ test("test_expand_includes_when_frontmatter", () => {
   };
   const markdown = '<!-- include: {"path": "共通/手順.md"} -->\n';
   // 実行
-  const { html } = renderDoc(markdown, { frontmatter: true }, { includes });
+  const { html } = renderDoc({
+    markdown,
+    features: { frontmatter: true },
+    indexOptions: { includes },
+  });
   // 検証
-  expect(findTags(html, "<h2")).toHaveLength(1);
+  expect(findTags({ html, needle: "<h2" })).toHaveLength(1);
   expect(html).toContain("実行の本文");
   expect(html).not.toContain("title: 手順");
   expect(html).not.toContain("mdmark-frontmatter");

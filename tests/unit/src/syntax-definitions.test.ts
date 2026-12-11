@@ -38,10 +38,13 @@ const omittedValue = (description: string): unknown => {
 };
 
 /** ガイド『記法』の見出し `## {title}` の節の「機能の名前は `…`」の機能。無ければ `undefined` */
-const guideSectionFeature = (
-  lines: string[],
-  title: string,
-): string | undefined => {
+const guideSectionFeature = ({
+  lines,
+  title,
+}: {
+  lines: string[];
+  title: string;
+}): string | undefined => {
   for (let i = lines.indexOf(`## ${title}`) + 1; i < lines.length; i++) {
     if (lines[i]?.startsWith("## ")) {
       return undefined;
@@ -59,11 +62,13 @@ const guideMarkFeatures = (lines: string[]): Record<string, string> => {
   const features: Record<string, string> = {};
   const start = lines.indexOf("## 一覧");
   const end = lines.findIndex(
-    (line, index) => index > start && line.startsWith("<!-- /table"),
+    (...[line, index]) => index > start && line.startsWith("<!-- /table"),
   );
   for (const line of lines.slice(start, end)) {
     const row = line.match(/^\| \[([^\]]+)\]\(#[^)]+\) \| (.*?) \| /);
-    const feature = row ? guideSectionFeature(lines, row[1] ?? "") : undefined;
+    const feature = row
+      ? guideSectionFeature({ lines, title: row[1] ?? "" })
+      : undefined;
     for (const mark of (row?.[2] ?? "").matchAll(/<!-- ([a-z][a-z0-9-]*)/g)) {
       if (mark[1] !== undefined && feature !== undefined) {
         features[mark[1]] ??= feature;

@@ -61,7 +61,13 @@ const footnoteWithLinkHtml = async (): Promise<string> => {
 };
 
 /** ポインターの種類を指定したポインターのイベント */
-const pointer = (type: string, pointerType: string): PointerEvent => {
+const pointer = ({
+  type,
+  pointerType,
+}: {
+  type: string;
+  pointerType: string;
+}): PointerEvent => {
   return new PointerEvent(type, {
     pointerType,
     bubbles: type === "pointerdown" || type === "pointerup",
@@ -80,13 +86,19 @@ const click = (element: HTMLElement): boolean => {
  * `pointerenter`・`pointerleave` は泡立たないため、ブラウザと同じく `sup` とリンクの両方に送信する。
  * `focus()` は既にフォーカスを持つリンクでは `focus` を発火しない
  */
-const tap = (ref: HTMLElement, link: HTMLElement): boolean => {
-  ref.dispatchEvent(pointer("pointerenter", "touch"));
-  link.dispatchEvent(pointer("pointerenter", "touch"));
-  link.dispatchEvent(pointer("pointerdown", "touch"));
-  link.dispatchEvent(pointer("pointerup", "touch"));
-  link.dispatchEvent(pointer("pointerleave", "touch"));
-  ref.dispatchEvent(pointer("pointerleave", "touch"));
+const tap = ({
+  ref,
+  link,
+}: {
+  ref: HTMLElement;
+  link: HTMLElement;
+}): boolean => {
+  ref.dispatchEvent(pointer({ type: "pointerenter", pointerType: "touch" }));
+  link.dispatchEvent(pointer({ type: "pointerenter", pointerType: "touch" }));
+  link.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
+  link.dispatchEvent(pointer({ type: "pointerup", pointerType: "touch" }));
+  link.dispatchEvent(pointer({ type: "pointerleave", pointerType: "touch" }));
+  ref.dispatchEvent(pointer({ type: "pointerleave", pointerType: "touch" }));
   link.focus();
   return click(link);
 };
@@ -305,14 +317,14 @@ test("test_attach_footnotes_when_touch_tapped", async () => {
   detachers.push(attachFootnotes({ root, placement: "top" }));
   const { ref, link, list, item } = footnoteParts(root);
   // 実行
-  const firstPrevented = tap(ref, link);
+  const firstPrevented = tap({ ref, link });
   vi.advanceTimersByTime(1000);
   // 検証
   expect(ref.classList.contains("is-open")).toBe(true);
   expect(list.open).toBe(false);
   expect(firstPrevented).toBe(true);
   // 実行
-  tap(ref, link);
+  tap({ ref, link });
   vi.advanceTimersByTime(1000);
   // 検証
   expect(ref.classList.contains("is-open")).toBe(false);
@@ -332,14 +344,14 @@ test("test_attach_footnotes_when_touch_outside", async () => {
   const outside = document.createElement("p");
   document.body.append(outside);
   detachers.push(() => outside.remove());
-  tap(ref, link);
+  tap({ ref, link });
   // 実行: ツールチップの中のリンク
-  inner?.dispatchEvent(pointer("pointerdown", "touch"));
+  inner?.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   vi.advanceTimersByTime(1000);
   // 検証
   expect(ref.classList.contains("is-open")).toBe(true);
   // 実行: root の外（pointerleave・focusout は送信しない）
-  outside.dispatchEvent(pointer("pointerdown", "touch"));
+  outside.dispatchEvent(pointer({ type: "pointerdown", pointerType: "touch" }));
   vi.advanceTimersByTime(1000);
   // 検証: 番号にフォーカスが残ったままでも、ツールチップを出さない
   expect(ref.classList.contains("is-open")).toBe(false);
@@ -357,11 +369,11 @@ test("test_attach_footnotes_when_touch_reopened", async () => {
   const root = createRootFromHtml(await footnoteHtml());
   detachers.push(attachFootnotes({ root, placement: "top" }));
   const { ref, link } = footnoteParts(root);
-  tap(ref, link);
-  tap(ref, link);
+  tap({ ref, link });
+  tap({ ref, link });
   vi.advanceTimersByTime(1000);
   // 実行
-  const prevented = tap(ref, link);
+  const prevented = tap({ ref, link });
   vi.advanceTimersByTime(1000);
   // 検証
   expect(ref.classList.contains("is-dismissed")).toBe(false);
@@ -378,10 +390,10 @@ test("test_attach_footnotes_when_mouse_clicked", async () => {
   detachers.push(attachFootnotes({ root, placement: "top" }));
   const { ref, link, list, item } = footnoteParts(root);
   // 実行
-  ref.dispatchEvent(pointer("pointerenter", "mouse"));
-  link.dispatchEvent(pointer("pointerenter", "mouse"));
-  link.dispatchEvent(pointer("pointerdown", "mouse"));
-  link.dispatchEvent(pointer("pointerup", "mouse"));
+  ref.dispatchEvent(pointer({ type: "pointerenter", pointerType: "mouse" }));
+  link.dispatchEvent(pointer({ type: "pointerenter", pointerType: "mouse" }));
+  link.dispatchEvent(pointer({ type: "pointerdown", pointerType: "mouse" }));
+  link.dispatchEvent(pointer({ type: "pointerup", pointerType: "mouse" }));
   click(link);
   // 検証
   expect(ref.classList.contains("is-open")).toBe(false);

@@ -9,7 +9,7 @@ const loadGallery = () => import("../../../../src/media/gallery.syntax.ts");
 
 /** 文書の最初のギャラリーのマーカーを返却する */
 const galleryMark = async (markdown: string) => {
-  const mark = parseWithRules(markdown, []).find(
+  const mark = parseWithRules({ markdown, rules: [] }).find(
     (token) => token.type === "mdmark_mark" && token.meta?.name === "gallery",
   );
   if (mark === undefined) {
@@ -20,7 +20,7 @@ const galleryMark = async (markdown: string) => {
 
 /** `count` 枚の画像だけの段落を並べた Markdown を返却する */
 const imageParagraphs = (count: number): string[] => {
-  return Array.from({ length: count }, (_, index) => [
+  return Array.from({ length: count }, (...[_, index]) => [
     `![画像 ${index + 1}](img-${index + 1}.png "画像 ${index + 1}")`,
     "",
   ]).flat();
@@ -56,13 +56,13 @@ test("test_build_gallery", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
   expect(html).toContain(
     '<div class="mdmark-gallery" style="--mdmark-gallery-cols: 3"><div class="mdmark-gallery-grid">',
   );
-  const grid = innerHtml(html, 'class="mdmark-gallery-grid"');
-  expect(findTags(grid, "mdmark-image")).toHaveLength(2);
+  const grid = innerHtml({ html, needle: 'class="mdmark-gallery-grid"' });
+  expect(findTags({ html: grid, needle: "mdmark-image" })).toHaveLength(2);
   expect(html).not.toContain("範囲の中の文");
 });
 
@@ -82,13 +82,13 @@ test("test_build_gallery_when_numbered", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  const outer = findTag(html, 'id="fig-shots"');
+  const outer = findTag({ html, needle: 'id="fig-shots"' });
   expect(outer).toMatch(/^<figure class="mdmark-figure"/);
   expect(html).toContain("<b>図 1</b>");
-  expect(findTag(html, 'id="fig-shots-a"')).toMatch(/^<figure/);
-  expect(findTag(html, 'id="fig-shots-b"')).toMatch(/^<figure/);
+  expect(findTag({ html, needle: 'id="fig-shots-a"' })).toMatch(/^<figure/);
+  expect(findTag({ html, needle: 'id="fig-shots-b"' })).toMatch(/^<figure/);
   expect(html).toContain("<b>図 1a</b>開く");
   expect(html).toContain("<b>図 1b</b>記載する");
 });
@@ -107,15 +107,15 @@ test("test_build_gallery_when_empty_or_too_many", () => {
     "",
   ];
   // 実行
-  const emptyHtml = renderDoc(empty.join("\n")).html;
-  const manyHtml = renderDoc(many.join("\n")).html;
+  const emptyHtml = renderDoc({ markdown: empty.join("\n") }).html;
+  const manyHtml = renderDoc({ markdown: many.join("\n") }).html;
   // 検証: 範囲の前の警告
   expect(emptyHtml).toContain('class="mdmark-syntax-warning"');
   expect(manyHtml.indexOf('class="mdmark-syntax-warning"')).toBeLessThan(
     manyHtml.indexOf("mdmark-gallery"),
   );
   // 検証: 27 枚目は id とサブ図の番号を持たない
-  const figures = findTags(manyHtml, "mdmark-image");
+  const figures = findTags({ html: manyHtml, needle: "mdmark-image" });
   expect(figures).toHaveLength(27);
   expect(figures[25]).toContain('id="fig-many-z"');
   expect(figures[26]).not.toContain("id=");
@@ -139,9 +139,9 @@ test("test_build_gallery_when_max_height", () => {
     "",
   ].join("\n");
   // 実行
-  const { html } = renderDoc(markdown);
+  const { html } = renderDoc({ markdown });
   // 検証
-  for (const figure of findTags(html, "mdmark-image")) {
+  for (const figure of findTags({ html, needle: "mdmark-image" })) {
     expect(figure).not.toContain("--mdmark-media-max-height");
   }
   const warning = html.indexOf('class="mdmark-syntax-warning"');

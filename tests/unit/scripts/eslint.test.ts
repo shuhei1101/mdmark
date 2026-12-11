@@ -13,9 +13,7 @@ type RunCall = { command: string; args: string[]; cwd: string };
 const createRun = (exitCodeOf: (command: string) => number) => {
   const calls: RunCall[] = [];
   const run = async (
-    command: string,
-    args: string[],
-    cwd: string,
+    ...[command, args, cwd]: [command: string, args: string[], cwd: string]
   ): Promise<number> => {
     calls.push({ command, args, cwd });
     return exitCodeOf(command);
@@ -28,8 +26,11 @@ test("test_run_eslint", async () => {
   // 準備
   const { runEslint } = await loadModule();
   const root = await createTempDir();
-  await writeFiles(root, {
-    "tools/eslint/node_modules/eslint/package.json": "{}",
+  await writeFiles({
+    root,
+    files: {
+      "tools/eslint/node_modules/eslint/package.json": "{}",
+    },
   });
   const { calls, run } = createRun(() => 0);
 
