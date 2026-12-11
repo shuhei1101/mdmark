@@ -43,7 +43,7 @@ settings:
     type: Record<string, string>
     required: false
     default: '`{}`'
-    description: マーカーの名前から外部ライブラリのモジュールの URL を参照する。既定の対応表に重ね、同じ名前は URL を上書きし、無い名前は追加する。モジュールの `draw(slot, options)` には、マーカーの名前の後ろの JSON のオブジェクト（引数の無いマーカーは `{}`）を指定する
+    description: マーカーの名前から外部ライブラリのモジュールの URL を参照する。既定の対応表に重ね、同じ名前は URL を上書きし、無い名前は追加する。モジュールの `draw({ slot, options })` には、マーカーの名前の後ろの JSON のオブジェクト（引数の無いマーカーは `{}`）を指定する
     allowed: キーは英小文字で始まり英小文字・数字・`-` だけを持つマーカーの名前。値は URL（相対 URL はページの `document.baseURI` を基準に解決する）。文字列でない値は無視する
     reload: reload
     refs:

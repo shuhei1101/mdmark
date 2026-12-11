@@ -10,7 +10,7 @@ scenarios:
       - name: 外部ライブラリのマーカーを持つ Markdown
         description: '段落の間に、JSON のオブジェクトの引数 `{"label": "売上"}` を持つテスト用のマーカーを持つ文書'
       - name: Mock
-        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。外部ライブラリの代役は、`draw(slot, options)` が受けた `options` の `label` をマーカーの場所に記載するモジュールを返却し、受けた要求を数える
+        description: jsDelivr を、ビルドした `dist/` を同じパスで返却する手元の応答に差し替える。外部ライブラリの代役は、`draw({ slot, options })` が受けた `options` の `label` をマーカーの場所に記載するモジュールを返却し、受けた要求を数える
         notes: テスト用のマーカーは、設定の `libraries` で対応表に追加する
     flow: |-
       <!-- map -->
@@ -25,7 +25,7 @@ scenarios:
         M->>M: マーカーから対応表のモジュールの URL を参照する
         M->>X: モジュールを要求
         X-->>M: モジュール
-        M->>X: draw(slot, {label: "売上"})
+        M->>X: draw({slot, options: {label: "売上"}})
         M-->>P: マーカーの場所に外部ライブラリが描く
         P-->>U: 文書を表示
       ```

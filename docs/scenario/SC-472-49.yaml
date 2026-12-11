@@ -25,7 +25,7 @@ scenarios:
         M->>M: 拡張のマーカーをマーカーの場所に置き換える
         M->>X: load でモジュールを読み込む
         X-->>M: モジュール
-        M->>X: draw(slot, {options: {target: "world"}, definition: undefined})
+        M->>X: draw({slot, value: {options: {target: "world"}, definition: undefined}})
         M-->>P: マーカーの場所に拡張が描く
         P-->>U: 文書を表示
       ```
