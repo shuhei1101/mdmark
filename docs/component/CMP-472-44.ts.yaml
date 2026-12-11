@@ -26,12 +26,17 @@ states:
         value: loading
       - name: spinner
         value: 'true'
+  - name: Identical
+    description: compare の範囲の 2 つの文に変更が無い
+    args:
+      - name: kind
+        value: identical
 lead: 差分の場所に、行の代わりに出す短い文（変更が無い・比較対象が無い・読み込んでいる）。HTML 文字列を返却する。
 args:
   - name: kind
     type: enum
     required: true
-    choices: '`same`（`選んだ 2 つのリビジョンの本文に、変更はありません。`）・`single`（`この文書のリビジョンは 1 つだけのため、比較対象のリビジョンがありません。`）・`loading`（`変更を読み込んでいます`）'
+    choices: '`same`（`選んだ 2 つのリビジョンの本文に、変更はありません。`）・`single`（`この文書のリビジョンは 1 つだけのため、比較対象のリビジョンがありません。`）・`loading`（`変更を読み込んでいます`）・`identical`（`差分なし`）'
     description: 出す文
   - name: spinner
     type: boolean

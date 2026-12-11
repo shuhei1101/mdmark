@@ -1,0 +1,264 @@
+id: CMP-928-1
+visibility: internal
+title: 2つの文を比べる
+lead: compare の範囲の 2 つの文を、名前のタブ・左右に並べた 2 列・1 つにまとめたインラインの 3 つの見せ方で出し、範囲の上の見せ方のボタンで切り替える。`render` は 2 つの文を名前のタイトルつきで順に出し、`mount` が見せ方のボタンと差分の色を付ける。HTML 文字列を返却する。
+implementation: src/compare/compare.part.ts#renderCompare
+story: Parts/Compare
+test_file: tests/integration/lib/compare.story.test.ts
+status: planned
+args:
+  - name: names
+    type: array
+    required: true
+    description: 2 つの文の名前（区切りの見出しの行内の HTML）を記載した順に
+  - name: texts
+    type: array
+    required: true
+    description: 2 つの文の描いた HTML（区切りの見出しを除く）を記載した順に
+  - name: mode
+    type: enum
+    required: false
+    default: '`tabs`'
+    choices: '`tabs`・`side-by-side`・`inline`'
+    description: マーカーの `mode`。`div.mdmark-compare` の `data-mode` にする
+  - name: shown
+    type: enum
+    required: false
+    default: なし（見せ方のボタンを付けず、2 つの文を名前のタイトルつきで順に出す）
+    choices: '`tabs`・`side-by-side`・`inline`'
+    description: '`mount` が出している見せ方。指定すると見せ方のボタンを付けてその見せ方で出し、そのボタンを `aria-pressed="true"` にする'
+  - name: selected
+    type: integer
+    required: false
+    default: '0'
+    choices: 0・1
+    enabled_when: '`shown` が `tabs` のとき'
+    description: タブで選んだ文の位置
+  - name: rows
+    type: array
+    required: false
+    default: なし（差分の色を付けない）
+    enabled_when: '`shown` が `side-by-side`・`inline` のとき'
+    description: 2 つの文を差分の比べ方で比べた、向かい合う 1 組のブロックの並び（2 つ目の文の順。削除したブロックは 1 つ目の文の位置）（要素はオブジェクト）
+  - name: rows[].kind
+    type: enum
+    required: true
+    choices: '`same`・`change`・`add`・`del`'
+    description: '`same` は変えていないブロック、`change` は変更したブロックの対、`add` は 2 つ目の文だけのブロック、`del` は 1 つ目の文だけのブロック'
+  - name: rows[].unit
+    type: enum
+    required: true
+    choices: '`block`・`line`・`row`'
+    description: 比べた単位。`block` はブロックの全体、`line` はコードブロックの行、`row` は表の行
+  - name: rows[].before
+    type: string
+    required: false
+    enabled_when: '`kind` が `same`・`change`・`del` のとき'
+    description: 1 つ目の文のブロックの描いた HTML。`unit` が `line`・`row` のときは、1 つ目の文の行だけを持ち、変えた行に `data-kind="del"` を付けたコードブロック・表
+  - name: rows[].after
+    type: string
+    required: false
+    enabled_when: '`kind` が `same`・`change`・`add` のとき'
+    description: 2 つ目の文のブロックの描いた HTML。`unit` が `line`・`row` のときは、2 つ目の文の行だけを持ち、変えた行に `data-kind="add"` を付けたコードブロック・表
+  - name: rows[].merged
+    type: string
+    required: false
+    enabled_when: '`unit` が `line`・`row` で、`kind` が `change` のとき'
+    description: インラインの見せ方で出す、2 つの文の行を 1 つにまとめたコードブロック・表の HTML。削除した行を追加した行の前に配置し、変えた行に `data-kind` を付ける
+  - name: collapse
+    type: enum
+    required: false
+    default: none
+    choices: '`none`・`closed`・`open`'
+    description: 範囲を折り畳みに入れるかと、既定の開閉
+  - name: title
+    type: string
+    required: false
+    default: なし（`比較（{2 つの文の名前を・で並べたもの}）`）
+    enabled_when: '`collapse` が `closed`・`open` のとき'
+    description: 折り畳みの見出し（`collapse.title` の値）。`summary` の文字にする
+events:
+  - name: 見せ方を選ぶ
+    when: 見せ方のボタンを押すか、ボタンにフォーカスがあるときに Enter・Space を押す
+    value: ボタンの `data-mode` と `aria-pressed`
+    description: '`mount` が押した見せ方で範囲を再び描き、フォーカスを押したボタンに保つ。読者が選んだ見せ方は再び描くまで保持し、描く先の幅が 48rem 未満の間は横並びをインラインで出し、幅が戻ると読者が選んだ見せ方に戻す（マーカーの `mode` には戻らない）。選んだ見せ方は保存しない'
+  - name: 文を選ぶ
+    when: タブの見せ方でタブを押すか、タブにフォーカスがあるときに左右の矢印・Home・End を押す
+    value: 選んだタブの `aria-selected`
+    description: '`mount` が選んだ文の中身だけを出す。部品設計『タブ』のタブを選ぶと同じで、タブの組と選んだタブ名の保存は持たない'
+  - name: 印刷する
+    when: '`window` の `beforeprint`・`afterprint`'
+    description: '`mount` が `beforeprint` でタブの見せ方の範囲を `shown` を持たない状態（2 つの文を名前のタイトルつきで順に出す）にし、横並びの範囲は描く先の幅が 48rem 未満でも横並びで描き、`afterprint` で印刷の前の表示に戻す。見せ方のボタンは印刷の媒体で出さない'
+states:
+  - name: Unmounted
+    description: '`render` が出した状態。2 つの文が名前をタイトルにして縦に並び、見せ方のボタンと差分の色が無い（印刷のタブの見せ方もこの見え方）'
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: mode
+        value: tabs
+    notes:
+      中身: '`texts` は、変更前が 3 項目の箇条書き、変更後が 2 項目めの文字を書き換え、3 項目めを削除し、末尾に 1 項目を追加した箇条書き。以降の状態も同じ'
+  - name: Tabs
+    description: タブの見せ方で 1 つ目の文を選んだ。バーの左にタブの並び、右に見せ方のボタンがあり、`タブ` が押した状態
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: tabs
+      - name: selected
+        value: '0'
+  - name: TabsSecond
+    description: タブの見せ方で 2 つ目の文を選んだ
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: tabs
+      - name: selected
+        value: '1'
+  - name: SideBySide
+    description: 横並びの見せ方。左の列の見出しが `変更前`、右が `変更後` で、書き換えた項目は左右に向かい合い、削除・追加した項目の反対の列は斜線の空き。左右の色の面の間が空いている
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: mode
+        value: side-by-side
+      - name: shown
+        value: side-by-side
+    notes:
+      中身: '`rows` は、1 項目めが `same`、2 項目めが `change`、3 項目めが `del`、追加した項目が `add`。どれも `unit` が `block`'
+  - name: Inline
+    description: インラインの見せ方。バーの左に凡例（`−` と `変更前`、`+` と `変更後`）、右に見せ方のボタンがあり、1 つの並びの中で削除したブロックが削除の色、追加したブロックが追加の色
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: mode
+        value: inline
+      - name: shown
+        value: inline
+    notes:
+      中身: '`rows` は SideBySide と同じ'
+  - name: CodeAndTable
+    description: インラインの見せ方で、コードブロックと表を行の単位で比べた。コードブロックは 1 つにまとまり、変えた行だけが追加した行・削除した行の色と行頭の `+`・`-` を持ち、表は変えた行だけが差分のブロックの色を持つ
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: inline
+    notes:
+      中身: '`rows` は、5 行の `yaml` のコードブロックの 3 行めを書き換えた `unit` が `line` の組と、3 行の表の 2 行めの 1 つのセルを書き換えた `unit` が `row` の組'
+  - name: CodeAndTableSideBySide
+    description: 横並びの見せ方で CodeAndTable と同じ 2 つの文。左右のコードブロックと表は、変えた行だけに色を持ち、反対の列の同じ高さに行の空きを持つ
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: side-by-side
+    notes:
+      中身: '`rows` は CodeAndTable と同じ'
+  - name: Identical
+    description: 2 つの文が同じ。インラインの見せ方で、`差分なし` の文と色を持たない段落を 1 つだけ出す
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: inline
+    notes:
+      中身: '`rows` は `kind` が `same` の段落の組だけ'
+  - name: Narrow
+    description: 描く先の幅が 48rem 未満で、横並びを選んでいた範囲。見せ方のボタンは `タブ`・`インライン` の 2 つで、`インライン` が押した状態
+    viewport: mobile
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: mode
+        value: side-by-side
+      - name: shown
+        value: inline
+    notes:
+      中身: '`rows` は SideBySide と同じ'
+  - name: NarrowLongNames
+    description: 描く先の幅が 48rem 未満で、2 つの文の名前が長いタブの見せ方。見せ方のボタンをタブの並びの上の行に配置し、2 つのタブが並びの幅を分け合って、長い名前はタブの中で折り返す
+    viewport: mobile
+    args:
+      - name: names
+        value: '["設定ファイルを分ける前の読み込みの順番","設定ファイルを分けた後の読み込みの順番"]'
+      - name: shown
+        value: tabs
+      - name: selected
+        value: '0'
+  - name: Closed
+    description: 閉じた折り畳み（`closed`）。見出し `比較（変更前・変更後）` だけが見える
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: tabs
+      - name: collapse
+        value: closed
+  - name: OpenTitle
+    description: 開いた折り畳みと `collapse.title`。見出し `設定の読み込み` の下に見せ方のボタンとタブの見せ方が見える
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: tabs
+      - name: collapse
+        value: open
+      - name: title
+        value: 設定の読み込み
+  - name: Dark
+    description: ダークの配色で SideBySide と同じ範囲
+    args:
+      - name: names
+        value: '["変更前","変更後"]'
+      - name: shown
+        value: side-by-side
+uses:
+  - component: CMP-472-22#
+    how: タブの見せ方。`titles` に `names`、`selected` に `selected` を指定し、中身に `texts` を差し込む。タブの並びは見せ方のボタンと同じバーに配置する
+  - component: CMP-472-67#
+    how: 横並びの見せ方。`rows` の `kind`・`before`・`after` を指定し、`before.heading`・`after.heading` に 2 つの文の名前を指定する
+  - component: CMP-472-43#
+    how: インラインの見せ方の `unit` が `block` の組の色（`change` は `del` のブロックの後に `add` のブロック）と、表の変えた行（`unit` `row`）
+  - component: CMP-472-18#
+    how: '`unit` が `line` の組のコードブロック。変えた行を `kind` が `del`・`add` の行にする'
+  - component: CMP-472-44#
+    how: 2 つの文が同じときの `差分なし`（`kind` `identical`）
+accessibility:
+  keyboard: 見せ方のボタンは Tab で移り、Enter と Space で押す。左右の矢印でも隣のボタンへフォーカスを移す（押さない）。タブは部品設計『タブ』と同じく左右の矢印・Home・End で移って選ぶ
+  rules:
+    - 見せ方のボタンは `role="group"`・`aria-label="見せ方"` の中の `button` で、出している見せ方のボタンを `aria-pressed="true"` で示す（部品設計『ビュー』の切り替えと同じ）。押した状態は濃い背景でも示し、色だけに頼らない
+    - 差分の色は、ブロックと表の行は差分のブロックの `追加:`・`削除:`、コードブロックの行は代わりの文字 `追加した行`・`削除した行` で伝える
+    - インラインの見せ方の凡例の `−`・`+` は `aria-hidden` にし、名前を文字で出す
+    - '`差分なし` は描いたときから出ている文で、`role="status"` を持たない'
+    - '描く先の幅が 48rem 未満のときの横並びのボタンは `display: none` にし、読み上げとフォーカスから除外する'
+    - 横並びの斜線の空きとコードブロックの行の空きは `aria-hidden` にする
+refs:
+  - to: IF-472-34
+    item: flows[正常系（2 つの文を比べる範囲）]
+    type: references
+    when: インターフェース定義『文書をHTML文字列にする』の 2 つの文を比べる範囲のフローを変えるときに、この部品の `render` の出力と突き合わせる。
+  - to: IF-472-35
+    item: flows[正常系（2 つの文の見せ方を切り替える）]
+    type: references
+    when: インターフェース定義『文書を描く』の 2 つの文を比べる範囲のフローを変えるときに、この部品の外観と挙動を突き合わせる。
+notes:
+  HTML: '`render` は `<div class="mdmark-compare" data-mode="{mode}"><div class="mdmark-compare-text"><p class="mdmark-compare-name">{名前}</p>{中身}</div>…</div>` を出す。`shown` を指定すると頭に `div.mdmark-compare-bar` を配置し、バーの中に見せ方ごとの左の要素（タブの並び・凡例。横並びは無し）と `<div class="mdmark-compare-modes" role="group" aria-label="見せ方">` の 3 つの `button`（`data-mode` が `tabs`・`side-by-side`・`inline`、文言が `タブ`・`横並び`・`インライン`）を並べ、`div.mdmark-compare-body` に見せ方の中身を入れる。2 つの文が同じで `shown` が `tabs` でないときは、中身の頭に `差分なし` を配置する。`collapse` が `closed`・`open` のときは `mdmark-compare` を `<details class="mdmark-collapsible"><summary>{title}</summary>` に入れる（`open` のときは `details` に `open` を付ける）'
+  外観: '見せ方のボタンの並びは 3 つの見せ方でバーの右端の同じ位置にある。描く先の幅が 48rem 未満のときは、コンテナクエリで横並びのボタンを `display: none` にし、タブの見せ方では見せ方のボタンをタブの並びの上の行へ移して、2 つのタブが並びの幅を分け合い、長い名前をタブの中で折り返す。横並びの列の間は 3rem（色の面が列の外へ広がる幅の左 1.75rem・右 0.75rem に 0.5rem を足した値）。印刷の媒体では見せ方のボタンを出さず、横並びは幅によらず 2 列。モックは `docs/mock/components/compare/`（確認ログの決定: 色分けの単位は B、`差分なし`、ボタンの文言 `タブ`・`横並び`・`インライン`）'
+  再利用と新規作成の判定: |-
+    | 候補 | 判定 | 理由 |
+    | --- | --- | --- |
+    | タブの見せ方 | 既存を使用する（部品設計『タブ』） | 名前のタブで中身を切り替える役割が同じ |
+    | 横並びの見せ方 | 既存を広げる（部品設計『左右に並べる差分』に `before.heading`・`after.heading` を追加） | 2 つの本文のブロックの対を左右に向かい合わせる知識が同じで、列の見出しの文字だけが違う。見出しの文字は分岐用の引数でなく値 |
+    | ブロック・表の行の差分の色 | 既存を使用する（部品設計『差分のブロック』） | 役割が同じ |
+    | コードブロックの変えた行の色 | 既存を使用する（部品設計『コードブロック』の追加した行・削除した行） | 行の単位で追加・削除を示す役割が同じ |
+    | `差分なし` の文 | 既存を広げる（部品設計『差分の状態の文』の `kind` に `identical` を追加） | 差分の場所に行の代わりに出す短い文の知識が同じで、文言だけが違う |
+    | 見せ方のボタン | 別に新規作成する | 部品設計『ビュー』の切り替えと作法は同じだが、ビューの中の要素で部品として切り出されておらず、同じ見た目のコードは 2 か所目 |
+    | インラインの凡例 | 別に新規作成する | 同じ役割の既存が無い |
+tags:
+  - name: topic:差分
+    main: true
+  - name: topic:部品
+  - name: topic:タブ

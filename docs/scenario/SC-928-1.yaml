@@ -107,7 +107,7 @@ scenarios:
 
       <!-- /map -->
     expected:
-      - '`インライン` のボタンにフォーカスがあり、選ばれている状態が支援技術に伝わる属性（`aria-pressed` か `aria-checked`）で `true`'
+      - '`インライン` のボタンにフォーカスがあり、`aria-pressed` が `true`'
       - インラインの見せ方で表示されている
       - 削除・追加の項目に、スクリーンリーダー向けの名前 `削除:`・`追加:` がある
     test: test_normal_when_keyboard
