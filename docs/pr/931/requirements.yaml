@@ -47,7 +47,7 @@ use_cases:
 docs:
   - page: docs/guide/API.mark.md
     new: false
-    change: registerExtension の Error（名前の重なり）の条件を、features と図の部品を除く記法のマーカーに修正する
+    change: registerExtension の directive の説明と Error（名前の重なり）の条件を、features・page と図の部品・廃止した flow・sequence を除く記法のマーカーに修正する
     status: done
     updated_by: planner
     updated_at: '2026-12-11T06:13:46.434729+00:00'
@@ -59,6 +59,12 @@ docs:
     new: false
     change: マーカーの一覧と、拡張で上書きできるマーカー（図の部品）の記述を、記法・機能の定義と一致させる（テストで突き合わせる）
     status: todo
+  - page: docs/guide/カスタマイズ-拡張を登録する.md
+    new: false
+    change: registerExtension で使用できない名前を、features・page と図の部品・廃止した flow・sequence を除く記法のマーカーに修正する
+    status: done
+    updated_by: planner
+    updated_at: '2026-12-11T06:18:01.376713+00:00'
 scope_out:
   - item: 設定・マーカーの引数に由来しない内部の値の `??` の代替（src/bundle-module.ts の `TS_LOADERS[...] ?? "js"`・src/diagram/diagram.part.ts の `MAP_TOOL_ICONS[...] ?? "ellipsis"` など、表に無いキーの代替）
     reason: 設定・記法の定義が持つ既定の複製ではなく、表の引き当ての代替で 1 か所にしか無いため対応しない
